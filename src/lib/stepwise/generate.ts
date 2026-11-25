@@ -21,7 +21,12 @@ import {
   type Eq,
   type Term,
 } from "./equation";
-import { objectParticle, toParticle, topicParticle, withParticle } from "./josa";
+import {
+  objectParticle,
+  toParticle,
+  topicParticle,
+  withParticle,
+} from "./josa";
 import {
   abs,
   absLatex,
@@ -52,7 +57,8 @@ export function rng(seed: number) {
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-  const int = (lo: number, hi: number) => lo + Math.floor(next() * (hi - lo + 1));
+  const int = (lo: number, hi: number) =>
+    lo + Math.floor(next() * (hi - lo + 1));
   const nonZero = (lo: number, hi: number) => {
     for (;;) {
       const v = int(lo, hi);
@@ -67,7 +73,13 @@ export function rng(seed: number) {
     }
     return a;
   }
-  return { next, int, nonZero, shuffle, pick: <T>(xs: readonly T[]) => xs[Math.floor(next() * xs.length)]! };
+  return {
+    next,
+    int,
+    nonZero,
+    shuffle,
+    pick: <T>(xs: readonly T[]) => xs[Math.floor(next() * xs.length)]!,
+  };
 }
 type Rng = ReturnType<typeof rng>;
 
@@ -76,9 +88,16 @@ type Rng = ReturnType<typeof rng>;
 /** 1 쉬움 → 4 어려움: 1 양수 · 괄호 하나, 2 괄호 + 상수 정리, 3 음수, 4 양변에 x. */
 export type Tier = 1 | 2 | 3 | 4;
 
-export type StepKind = "distribute" | "combine" | "moveX" | "moveConst" | "divide";
+export type StepKind =
+  "distribute" | "combine" | "moveX" | "moveConst" | "divide";
 
-export const STEP_KINDS: readonly StepKind[] = ["distribute", "combine", "moveX", "moveConst", "divide"];
+export const STEP_KINDS: readonly StepKind[] = [
+  "distribute",
+  "combine",
+  "moveX",
+  "moveConst",
+  "divide",
+];
 
 export const STEP_KIND_LABEL: Record<StepKind, string> = {
   distribute: "괄호 풀기",
@@ -107,15 +126,23 @@ export function makeProblem(tier: Tier, seed: number): Problem {
 function draw(tier: Tier, r: Rng): { eq: Eq; x: number } | null {
   if (tier === 1) {
     if (r.next() < 0.5) {
-      const a = r.int(2, 6), x = r.int(1, 9), b = r.int(1, 9);
+      const a = r.int(2, 6),
+        x = r.int(1, 9),
+        b = r.int(1, 9);
       return { eq: mkEq([xt(a), nt(b)], [nt(a * x + b)]), x };
     }
-    const a = r.int(2, 5), b = r.int(1, 6), x = r.int(1, 8);
+    const a = r.int(2, 5),
+      b = r.int(1, 6),
+      x = r.int(1, 8);
     return { eq: mkEq([gt(a, inner(b))], [nt(a * (x + b))]), x };
   }
   if (tier === 2) {
-    const a = r.int(2, 5), b = r.int(1, 6), e = r.int(1, 9), x = r.int(1, 8);
-    if (r.next() < 0.25) return { eq: mkEq([gt(a, inner(b))], [nt(a * (x + b))]), x };
+    const a = r.int(2, 5),
+      b = r.int(1, 6),
+      e = r.int(1, 9),
+      x = r.int(1, 8);
+    if (r.next() < 0.25)
+      return { eq: mkEq([gt(a, inner(b))], [nt(a * (x + b))]), x };
     return { eq: mkEq([gt(a, inner(b)), nt(e)], [nt(a * (x + b) + e)]), x };
   }
   if (tier === 3) {
@@ -126,7 +153,8 @@ function draw(tier: Tier, r: Rng): { eq: Eq; x: number } | null {
     const f = r.int(0, 2);
     let out: { eq: Eq; x: number };
     if (f === 0) out = { eq: mkEq([xt(a), nt(b)], [nt(a * x + b)]), x };
-    else if (f === 1) out = { eq: mkEq([gt(a, inner(b))], [nt(a * (x + b))]), x };
+    else if (f === 1)
+      out = { eq: mkEq([gt(a, inner(b))], [nt(a * (x + b))]), x };
     else out = { eq: mkEq([gt(a, inner(b)), nt(e)], [nt(a * (x + b) + e)]), x };
     const hasNeg = x < 0 || b < 0 || a < 0 || (f === 2 && e < 0);
     return hasNeg ? out : null;
@@ -158,7 +186,12 @@ const hasGroup = (e: Eq) => [...e.l, ...e.r].some((t) => t.k === "g");
 /** 이 식에서 할 다음 일 — 겉모양만 보고 정한다. 끝(x = v)이면 null. */
 export function nextKind(e: Eq): StepKind | null {
   if (hasGroup(e)) return "distribute";
-  if (consts(e.l).length > 1 || xs(e.l).length > 1 || consts(e.r).length > 1 || xs(e.r).length > 1)
+  if (
+    consts(e.l).length > 1 ||
+    xs(e.l).length > 1 ||
+    consts(e.r).length > 1 ||
+    xs(e.r).length > 1
+  )
     return "combine";
   if (xs(e.r).length > 0) return "moveX";
   if (consts(e.l).length > 0 && xs(e.l).length > 0) return "moveConst";
@@ -201,7 +234,10 @@ const m = (latex: string) => `$${latex}$`;
 /** 크기만(부호 뺀) x 항 — LaTeX 와 읽는 글. */
 function xWord(c: Rat) {
   const one = Math.abs(c.n) === 1 && c.d === 1;
-  return { latex: one ? "x" : `${absLatex(c)}x`, plain: one ? "x" : `${absPlain(c)}x` };
+  return {
+    latex: one ? "x" : `${absLatex(c)}x`,
+    plain: one ? "x" : `${absPlain(c)}x`,
+  };
 }
 const numWord = (v: Rat) => ({ latex: absLatex(v), plain: absPlain(v) });
 
@@ -237,6 +273,55 @@ export function promptFor(e: Eq, kind: StepKind): string {
   }
 }
 
+/** 풀이 한 줄의 «쓴 규칙 · 한 일» — 실제 풀이처럼(원장님 2026-11-25 «왜 일어났는지, 어떤 법칙이 쓰였는지»). */
+export interface StepNote {
+  rule: string;
+  /** «괄호를 풀면» · «양변에서 $4$를 빼면» — «면»으로 끝난다. */
+  act: string;
+}
+
+export const STEP_RULE: Record<StepKind, string> = {
+  distribute: "분배법칙",
+  combine: "동류항 계산",
+  moveX: "등식의 성질",
+  moveConst: "등식의 성질",
+  divide: "등식의 성질",
+};
+
+export function actionFor(e: Eq, kind: StepKind): StepNote {
+  const act =
+    kind === "combine"
+      ? "동류항끼리 계산하면"
+      : promptFor(e, kind).replace(/\?$/, "");
+  return { rule: STEP_RULE[kind], act };
+}
+
+/** 이 식에 «할 수 있는» 일들 — 다른 일을 고른 오답을 지을 때 쓴다. */
+export function applicableKinds(e: Eq): StepKind[] {
+  const out: StepKind[] = [];
+  if (hasGroup(e)) return ["distribute"];
+  if (
+    consts(e.l).length > 1 ||
+    xs(e.l).length > 1 ||
+    consts(e.r).length > 1 ||
+    xs(e.r).length > 1
+  )
+    out.push("combine");
+  if (xs(e.r).length > 0) out.push("moveX");
+  if (consts(e.l).length > 0 && xs(e.l).length > 0) out.push("moveConst");
+  const lx = xs(e.l)[0];
+  if (
+    xs(e.l).length === 1 &&
+    consts(e.l).length === 0 &&
+    xs(e.r).length === 0 &&
+    lx &&
+    lx.k === "x" &&
+    !ratEq(lx.c, ONE)
+  )
+    out.push("divide");
+  return out;
+}
+
 /* ── 실수 규칙 ─────────────────────────────────────────────── */
 
 export interface Mistake {
@@ -245,6 +330,8 @@ export interface Mistake {
   tag: string;
   /** 학생에게 보일 까닭 — 한두 문장. */
   reason: string;
+  /** 학생이 실제로 «한 일»이 바른 일과 다를 때 그 말(예: 나누기 대신 «양변에서 $5$를 빼면»). */
+  act?: string;
 }
 
 function scale(t: Term, f: Rat): Term {
@@ -253,14 +340,21 @@ function scale(t: Term, f: Rat): Term {
   return t;
 }
 
-function replaceFirstGroup(e: Eq, make: (mm: Rat, inn: readonly Term[]) => Term[]): Eq | null {
+function replaceFirstGroup(
+  e: Eq,
+  make: (mm: Rat, inn: readonly Term[]) => Term[],
+): Eq | null {
   for (const sideKey of ["l", "r"] as const) {
     const side = e[sideKey];
     const i = side.findIndex((t) => t.k === "g");
     if (i < 0) continue;
     const g = side[i]!;
     if (g.k !== "g") continue;
-    const side2 = expandOthers([...side.slice(0, i), ...make(g.m, g.t), ...side.slice(i + 1)]);
+    const side2 = expandOthers([
+      ...side.slice(0, i),
+      ...make(g.m, g.t),
+      ...side.slice(i + 1),
+    ]);
     const other = expandOthers(sideKey === "l" ? e.r : e.l);
     return sideKey === "l" ? mkEq(side2, other) : mkEq(other, side2);
   }
@@ -281,19 +375,26 @@ export function mistakesFor(e: Eq, kind: StepKind): Mistake[] {
       if (!grp || grp.k !== "g") break;
       const mm = grp.m;
       const mW = m(ratLatex(mm));
-      const push = (eqv: Eq | null, tag: string, reason: string) => eqv && out.push({ eq: eqv, tag, reason });
+      const push = (eqv: Eq | null, tag: string, reason: string) =>
+        eqv && out.push({ eq: eqv, tag, reason });
       push(
         replaceFirstGroup(e, (k, inn) => [scale(inn[0]!, k), ...inn.slice(1)]),
         "분배를 첫 항에만",
         `괄호 안의 모든 항에 ${mW}${objectParticle(absPlain(mm))} 곱해야 해요.`,
       );
       push(
-        replaceFirstGroup(e, (k, inn) => [scale(inn[0]!, k), ...inn.slice(1).map((t) => scale(scale(t, k), rat(-1)))]),
+        replaceFirstGroup(e, (k, inn) => [
+          scale(inn[0]!, k),
+          ...inn.slice(1).map((t) => scale(scale(t, k), rat(-1))),
+        ]),
         "곱할 때 부호",
         `${mW}${withParticle(absPlain(mm))} 괄호 안 수를 곱한 결과의 부호를 다시 확인해 보세요.`,
       );
       push(
-        replaceFirstGroup(e, (k, inn) => [inn[0]!, ...inn.slice(1).map((t) => scale(t, k))]),
+        replaceFirstGroup(e, (k, inn) => [
+          inn[0]!,
+          ...inn.slice(1).map((t) => scale(t, k)),
+        ]),
         "x항에 곱하지 않음",
         `x항에도 ${mW}${objectParticle(absPlain(mm))} 곱해야 해요.`,
       );
@@ -340,7 +441,9 @@ export function mistakesFor(e: Eq, kind: StepKind): Mistake[] {
       break;
     }
     case "moveConst": {
-      const a = L.a, b = L.b, rb = R.b;
+      const a = L.a,
+        b = L.b,
+        rb = R.b;
       const bW = numWord(b);
       const verbBoth = isNeg(b) ? "더해야" : "빼야";
       out.push({
@@ -367,9 +470,15 @@ export function mistakesFor(e: Eq, kind: StepKind): Mistake[] {
       break;
     }
     case "moveX": {
-      const a = L.a, b = L.b, c = R.a, d = R.b;
+      const a = L.a,
+        b = L.b,
+        c = R.a,
+        d = R.b;
       const cW = xWord(c);
-      const lhs = (k: Rat, s: Rat): Term[] => [...(isZero(k) ? [] : [xt(k)]), ...(isZero(s) ? [] : [nt(s)])];
+      const lhs = (k: Rat, s: Rat): Term[] => [
+        ...(isZero(k) ? [] : [xt(k)]),
+        ...(isZero(s) ? [] : [nt(s)]),
+      ];
       out.push({
         eq: mkEq(lhs(add(a, c), b), rhs(d)),
         tag: "이항할 때 부호",
@@ -383,6 +492,7 @@ export function mistakesFor(e: Eq, kind: StepKind): Mistake[] {
       out.push({
         eq: mkEq(lhs(a, sub(b, c)), rhs(d)),
         tag: "x항과 상수항 혼동",
+        act: addPhrase(nt(neg(c)), "면?").replace(/\?$/, ""),
         reason: `${m(cW.latex)}는 x항이에요. x항은 x항끼리 계산해요.`,
       });
       out.push({
@@ -393,12 +503,14 @@ export function mistakesFor(e: Eq, kind: StepKind): Mistake[] {
       break;
     }
     case "divide": {
-      const a = L.a, v = R.b;
+      const a = L.a,
+        v = R.b;
       const aL = ratLatex(a);
       const aP = absPlain(a);
       out.push({
         eq: mkEq([xt(1)], rhs(sub(v, a))),
         tag: "나누기 대신 빼기",
+        act: `양변에서 ${m(aL)}${objectParticle(aP)} 빼면`,
         reason: `${m(`${aL}x`)}는 ${m(aL)}${withParticle(aP)} x의 곱이에요. 나누어야 x만 남아요.`,
       });
       if (!isZero(v))
@@ -410,12 +522,14 @@ export function mistakesFor(e: Eq, kind: StepKind): Mistake[] {
       out.push({
         eq: mkEq([xt(1)], rhs(mul(v, a))),
         tag: "나누기 대신 곱하기",
+        act: `양변에 ${m(aL)}${objectParticle(aP)} 곱하면`,
         reason: `x의 계수 ${m(aL)}${objectParticle(aP)} 없애려면 양변을 ${m(aL)}${toParticle(aP)} 나누어요.`,
       });
       out.push({
         eq: mkEq([xt(1)], rhs(neg(div(v, a)))),
         tag: "나눌 때 부호",
-        reason: "부호를 다시 확인해 보세요. 부호가 같은 두 수를 나누면 양수예요.",
+        reason:
+          "부호를 다시 확인해 보세요. 부호가 같은 두 수를 나누면 양수예요.",
       });
       break;
     }
@@ -427,27 +541,87 @@ const rhs = (v: Rat): Term[] => (isZero(v) ? [] : [nt(v)]);
 
 /* ── 보기 ─────────────────────────────────────────────── */
 
-export interface EqChoice {
+/** 보기 = 풀이 한 줄(쓴 규칙 · 한 일 · 결과 식). */
+export interface EqChoice extends StepNote {
   eq: Eq;
   latex: string;
+  /** 이 보기가 «했다»고 말하는 일. */
+  claimed: StepKind;
   tag?: string;
   reason?: string;
 }
 
-/** 바른 식 하나 + 오답 셋 — 해집합이 같은 오답 · 겹치는 겉모양은 뺀다. 셋이 안 되면 null. */
-function choicesFor(before: Eq, kind: StepKind, r: Rng): { choices: EqChoice[]; answerIndex: number } | null {
-  const correct = applyKind(before, kind);
-  const seen = new Set([toLatex(correct)]);
+const MISNAMED_REASON =
+  "식은 맞게 바뀌었지만, 이 줄에서 한 일은 그게 아니에요. 무엇이 어떻게 바뀌었는지 보세요.";
+
+/**
+ * 바른 줄 하나 + 오답 셋. 오답은 세 갈래:
+ *   ㉠ 같은 일을 하다 틀린 결과(실수 규칙) ㉡ 다른 일을 하다 틀린 결과 ㉢ 결과는 맞는데 «한 일»을 잘못 댄 줄.
+ * ㉠ · ㉡ 은 지금 식과 해집합이 같으면(다른 맞는 길) 뺀다. ㉢ 은 그 일을 실제로 하면 그 식이 안 나올 때만.
+ */
+function choicesFor(
+  before: Eq,
+  kind: StepKind,
+  r: Rng,
+): { choices: EqChoice[]; answerIndex: number } | null {
+  const correctEq = applyKind(before, kind);
+  const correct: EqChoice = {
+    eq: correctEq,
+    latex: toLatex(correctEq),
+    claimed: kind,
+    ...actionFor(before, kind),
+  };
+  const key = (c: { act: string; latex: string }) => `${c.act}|${c.latex}`;
+  const wrongResult = (k: StepKind): EqChoice[] => {
+    const note = actionFor(before, k);
+    return r
+      .shuffle(mistakesFor(before, k))
+      .filter((mk) => !equivalent(before, mk.eq))
+      .map((mk) => ({
+        eq: mk.eq,
+        latex: toLatex(mk.eq),
+        claimed: k,
+        ...note,
+        act: mk.act ?? note.act,
+        tag: mk.tag,
+        reason: mk.reason,
+      }));
+  };
+  const same = wrongResult(kind);
+  const others = r.shuffle(applicableKinds(before).filter((k) => k !== kind));
+  const other = others.flatMap(wrongResult);
+  // 옮기는 단계는 «동류항끼리 계산하면»으로 잘못 대기 쉽다 — 할 수 없는 일이어도 그렇게 말하는 줄은 틀린 줄이다.
+  const misnameKinds = [
+    ...others,
+    ...(kind === "moveConst" || kind === "moveX" ? (["combine"] as const) : []),
+  ];
+  const misnamed: EqChoice[] = [...new Set(misnameKinds)]
+    .filter((k) => toLatex(applyKind(before, k)) !== correct.latex)
+    .map((k) => ({
+      ...correct,
+      claimed: k,
+      ...actionFor(before, k),
+      tag: "한 일 혼동",
+      reason: MISNAMED_REASON,
+    }))
+    .filter((c) => c.act !== correct.act);
+  const order: EqChoice[] = [];
+  if (misnamed.length && r.next() < 0.5) order.push(misnamed[0]!);
+  for (let i = 0; i < Math.max(same.length, other.length); i++) {
+    if (same[i]) order.push(same[i]!);
+    if (other[i]) order.push(other[i]!);
+  }
+  const seen = new Set([key(correct)]);
   const pool: EqChoice[] = [];
-  for (const mk of r.shuffle(mistakesFor(before, kind))) {
-    const latex = toLatex(mk.eq);
-    if (seen.has(latex) || equivalent(before, mk.eq)) continue;
-    seen.add(latex);
-    pool.push({ eq: mk.eq, latex, tag: mk.tag, reason: mk.reason });
+  for (const c of order) {
+    if (pool.length === 3) break;
+    if (seen.has(key(c))) continue;
+    seen.add(key(c));
+    pool.push(c);
   }
   if (pool.length < 3) return null;
-  const all = r.shuffle([{ eq: correct, latex: toLatex(correct) }, ...pool.slice(0, 3)]);
-  return { choices: all, answerIndex: all.findIndex((c) => c.eq === correct) };
+  const all = r.shuffle([correct, ...pool]);
+  return { choices: all, answerIndex: all.indexOf(correct) };
 }
 
 /* ── 문항: 안내 풀이 ─────────────────────────────────────────────── */
@@ -469,9 +643,19 @@ export interface GuidedItem {
 }
 
 /** 자동 채움이 모든 단계를 덮을 때 그래도 물을 단계 — 앞일수록 실수가 잦다. */
-const ASK_PRIORITY: StepKind[] = ["moveX", "moveConst", "distribute", "combine", "divide"];
+const ASK_PRIORITY: StepKind[] = [
+  "moveX",
+  "moveConst",
+  "distribute",
+  "combine",
+  "divide",
+];
 
-export function buildGuidedItem(tier: Tier, seed: number, mastered: ReadonlySet<StepKind>): GuidedItem {
+export function buildGuidedItem(
+  tier: Tier,
+  seed: number,
+  mastered: ReadonlySet<StepKind>,
+): GuidedItem {
   for (let t = 0; t < 200; t++) {
     const problem = makeProblem(tier, seed + t * 1000003);
     const r = rng(seed * 31 + t);
@@ -484,7 +668,13 @@ export function buildGuidedItem(tier: Tier, seed: number, mastered: ReadonlySet<
         ok = false;
         break;
       }
-      steps.push({ kind, before: cur, prompt: promptFor(cur, kind), ...c, autoFilled: mastered.has(kind) });
+      steps.push({
+        kind,
+        before: cur,
+        prompt: "다음 줄은?",
+        ...c,
+        autoFilled: mastered.has(kind),
+      });
       cur = next;
     }
     if (!ok || steps.length === 0) continue;
@@ -500,7 +690,14 @@ export function buildGuidedItem(tier: Tier, seed: number, mastered: ReadonlySet<
 
 /** 한 종류의 단계만 묻는 다시 확인 — 그 단계가 있는 새 문제를 찾는다. */
 export function buildRecheckItem(kind: StepKind, seed: number): GuidedItem {
-  const tiers: Tier[] = kind === "moveX" ? [4] : kind === "combine" ? [2, 3] : kind === "distribute" ? [3, 2] : [3, 4, 2];
+  const tiers: Tier[] =
+    kind === "moveX"
+      ? [4]
+      : kind === "combine"
+        ? [2, 3]
+        : kind === "distribute"
+          ? [3, 2]
+          : [3, 4, 2];
   const others = new Set(STEP_KINDS.filter((k) => k !== kind));
   for (let t = 0; t < 400; t++) {
     const tier = tiers[t % tiers.length]!;
@@ -519,6 +716,8 @@ export interface FindErrorItem {
   problem: Problem;
   /** 풀이의 줄들 — 하나만 틀렸고, 그 뒤 줄은 틀린 줄에서 바르게 이어 간다. */
   lines: Eq[];
+  /** 줄마다 쓴 규칙 · 한 일 — 틀린 줄도 «한 일»은 바르게 말하고 결과만 틀린다. */
+  notes: StepNote[];
   answerIndex: number;
   kind: StepKind;
   tag: string;
@@ -537,16 +736,40 @@ export function buildFindErrorItem(tier: Tier, seed: number): FindErrorItem {
     for (const mk of r.shuffle(mistakesFor(before, kind))) {
       if (equivalent(before, mk.eq)) continue;
       const tail = solvePath(mk.eq);
-      const lines = [...path.slice(0, k).map((p) => p.eq), mk.eq, ...tail.map((p) => p.eq)];
+      const lines = [
+        ...path.slice(0, k).map((p) => p.eq),
+        mk.eq,
+        ...tail.map((p) => p.eq),
+      ];
+      const kinds = [
+        ...path.slice(0, k).map((p) => p.kind),
+        kind,
+        ...tail.map((p) => p.kind),
+      ];
       if (lines.length < 3 || lines.length > 4) continue;
       const last = lines[lines.length - 1]!;
       const sol = solutionOf(last);
-      if (nextKind(last) !== null || sol.kind !== "one" || !isInt(sol.x)) continue;
+      if (nextKind(last) !== null || sol.kind !== "one" || !isInt(sol.x))
+        continue;
       if (new Set(lines.map(toLatex)).size !== lines.length) continue;
-      return { type: "findError", problem, lines, answerIndex: k, kind, tag: mk.tag, reason: mk.reason };
+      const notes = kinds.map((kk, i) =>
+        actionFor(i === 0 ? problem.eq : lines[i - 1]!, kk),
+      );
+      return {
+        type: "findError",
+        problem,
+        lines,
+        notes,
+        answerIndex: k,
+        kind,
+        tag: mk.tag,
+        reason: mk.reason,
+      };
     }
   }
-  throw new Error(`buildFindErrorItem: no problem for tier ${tier} seed ${seed}`);
+  throw new Error(
+    `buildFindErrorItem: no problem for tier ${tier} seed ${seed}`,
+  );
 }
 
 /* ── 문항: 답 고르기(안내 없이) ─────────────────────────────────────────────── */
@@ -564,6 +787,7 @@ export interface AnswerItem {
   answerIndex: number;
   /** 풀이 보기에 보일 바른 줄들. */
   solution: Eq[];
+  solutionNotes: StepNote[];
 }
 
 /** 한 단계에서 실수하고 나머지를 바르게 푼 값들 — 학생이 실제로 낼 법한 오답. */
@@ -593,18 +817,33 @@ export function buildAnswerItem(tier: Tier, seed: number): AnswerItem {
     pick.push({ value: v, latex, tag });
   };
   const fromMistakes = mistakeValues(problem);
-  const ints = r.shuffle(fromMistakes.filter((m) => isInt(m.value) && Math.abs(m.value.n) <= 60));
+  const ints = r.shuffle(
+    fromMistakes.filter((m) => isInt(m.value) && Math.abs(m.value.n) <= 60),
+  );
   for (const mv of ints) if (pick.length < 3) consider(mv.value, mv.tag);
-  for (const mv of r.shuffle(fromMistakes)) if (pick.length < 3) consider(mv.value, mv.tag);
-  for (const v of [neg(x), add(x, ONE), sub(x, ONE), add(x, rat(2)), sub(x, rat(2))])
+  for (const mv of r.shuffle(fromMistakes))
+    if (pick.length < 3) consider(mv.value, mv.tag);
+  for (const v of [
+    neg(x),
+    add(x, ONE),
+    sub(x, ONE),
+    add(x, rat(2)),
+    sub(x, rat(2)),
+  ])
     if (pick.length < 3) consider(v);
-  const all = r.shuffle([{ value: x, latex: ratLatex(x) }, ...pick.slice(0, 3)]);
+  const all = r.shuffle([
+    { value: x, latex: ratLatex(x) },
+    ...pick.slice(0, 3),
+  ]);
   return {
     type: "answer",
     problem,
     choices: all,
     answerIndex: all.findIndex((c) => ratEq(c.value, x)),
     solution: solvePath(problem.eq).map((p) => p.eq),
+    solutionNotes: solvePath(problem.eq).map((p, i, all) =>
+      actionFor(i === 0 ? problem.eq : all[i - 1]!.eq, p.kind),
+    ),
   };
 }
 
@@ -625,7 +864,8 @@ export interface WhyItem {
   answerIndex: number;
 }
 
-const leftOnly = (e: Eq, f: (side: readonly Term[]) => Term[]) => combine(mkEq(f(e.l), e.r));
+const leftOnly = (e: Eq, f: (side: readonly Term[]) => Term[]) =>
+  combine(mkEq(f(e.l), e.r));
 
 function opAdd(t: Term): OpChoice {
   return { text: addPhrase(t, "다"), apply: (e) => addBoth(e, t) };
@@ -634,7 +874,10 @@ function opMul(f: Rat, text: string): OpChoice {
   return { text, apply: (e) => mulBoth(e, f) };
 }
 
-function opsFor(before: Eq, kind: StepKind): { correct: OpChoice; distractors: OpChoice[] } | null {
+function opsFor(
+  before: Eq,
+  kind: StepKind,
+): { correct: OpChoice; distractors: OpChoice[] } | null {
   const L = linearOf(before.l);
   const R = linearOf(before.r);
   if (kind === "moveConst") {
@@ -667,7 +910,10 @@ function opsFor(before: Eq, kind: StepKind): { correct: OpChoice; distractors: O
           apply: (e) => leftOnly(e, (s) => [...s, t]),
         },
         opAdd(nt(neg(R.a))),
-        opMul(div(ONE, c), `양변을 ${m(absLatex(c))}${toParticle(absPlain(c))} 나눈다`),
+        opMul(
+          div(ONE, c),
+          `양변을 ${m(absLatex(c))}${toParticle(absPlain(c))} 나눈다`,
+        ),
       ],
     };
   }
@@ -676,7 +922,10 @@ function opsFor(before: Eq, kind: StepKind): { correct: OpChoice; distractors: O
     const w = divisorWord(a);
     const na = divisorWord(neg(a));
     return {
-      correct: opMul(div(ONE, a), `양변을 ${m(w.latex)}${toParticle(w.plain)} 나눈다`),
+      correct: opMul(
+        div(ONE, a),
+        `양변을 ${m(w.latex)}${toParticle(w.plain)} 나눈다`,
+      ),
       distractors: [
         opAdd(nt(neg(a))),
         opMul(a, `양변에 ${m(w.latex)}${objectParticle(w.plain)} 곱한다`),
@@ -684,7 +933,10 @@ function opsFor(before: Eq, kind: StepKind): { correct: OpChoice; distractors: O
           text: `왼쪽만 ${m(w.latex)}${toParticle(w.plain)} 나눈다`,
           apply: (e) => leftOnly(e, (s) => s.map((u) => scale(u, div(ONE, a)))),
         },
-        opMul(div(ONE, neg(a)), `양변을 ${m(na.latex)}${toParticle(na.plain)} 나눈다`),
+        opMul(
+          div(ONE, neg(a)),
+          `양변을 ${m(na.latex)}${toParticle(na.plain)} 나눈다`,
+        ),
       ],
     };
   }
@@ -696,7 +948,9 @@ export function buildWhyItem(tier: Tier, seed: number): WhyItem {
     const problem = makeProblem(tier, seed + t * 1000037);
     const r = rng(seed * 19 + t);
     const path = solvePath(problem.eq);
-    const idx = r.shuffle(path.map((_, i) => i)).filter((i) => ["moveConst", "moveX", "divide"].includes(path[i]!.kind));
+    const idx = r
+      .shuffle(path.map((_, i) => i))
+      .filter((i) => ["moveConst", "moveX", "divide"].includes(path[i]!.kind));
     for (const k of idx) {
       const before = k === 0 ? problem.eq : path[k - 1]!.eq;
       const after = path[k]!.eq;

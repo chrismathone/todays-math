@@ -55,22 +55,30 @@
 .sourceLabel { font-size: 12px; font-weight: 550; color: #8496b1; }
 .question { font-size: 20px; line-height: 1.65; margin-top: 8px; word-break: keep-all; overflow-wrap: anywhere; }
 
-.trail { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
-.trailTitle { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
-.trailList { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
-.line { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 8px; padding-bottom: 6px; font-size: 14px; }
+.trailList { list-style: none; padding: 12px 0 4px; margin: 12px 0 0; display: grid; gap: 10px; border-top: 1px solid var(--line); }
+.line { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 8px; font-size: 14px; }
+.lineBody { display: grid; gap: 2px; min-width: 0; }
+.lineMath { font-size: 18px; overflow-wrap: anywhere; }
+.blankLine {
+  display: inline-grid; place-items: center; width: 120px; height: 34px; border: 1.5px dashed #9db8e1; border-radius: 8px;
+  background: var(--soft); color: #345fc1; font-weight: 650;
+}
+/* 쓴 규칙 · 한 일 — 풀이 줄과 보기에 같은 모양 */
+.stepNote { display: block; font-size: 13px; color: var(--muted); line-height: 1.5; word-break: keep-all; }
+.rule {
+  display: inline-block; margin-right: 4px; padding: 0 6px; border-radius: 5px; background: #eef2f8;
+  color: #3d64cf; font-size: 11px; font-weight: 700; line-height: 1.7; vertical-align: 1px;
+}
+.choiceLine { display: grid; gap: 3px; }
 .mark { color: var(--green); font-size: 12px; padding-top: 2px; }
 .markHelp { color: var(--amber); }
 .markAuto { color: var(--muted); }
-.empty { padding: 4px 0 8px; font-size: 13px; color: var(--muted); }
 
 .panel { padding: 18px; width: 100%; min-width: 0; }
 .panelHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; font-size: 12px; line-height: 1.5; }
 .count { color: var(--muted); font-variant-numeric: tabular-nums; }
-.bridge { margin-bottom: 12px; color: var(--green); font-size: 13px; }
 .prompt { font-size: 22px; line-height: 1.65; font-weight: 650; margin-bottom: 15px; letter-spacing: -.025em; word-break: keep-all; }
 .live { margin-bottom: 18px; padding: 17px; border: 1px solid #dce7fb; border-radius: 14px; background: var(--soft); color: #294e87; }
-.liveCaption { display: block; font-size: 12px; color: var(--muted); }
 .liveMath { display: block; margin-top: 6px; font-size: 22px; line-height: 1.5; overflow-wrap: anywhere; }
 .liveArrow { display: block; font-size: 13px; color: var(--muted); margin: 4px 0; }
 
@@ -78,7 +86,7 @@
 .choicesList { grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(58px, auto); }
 .choiceButton {
   display: flex; align-items: center; gap: 7px; width: 100%; height: 100%; min-height: 74px; padding: 8px 12px;
-  text-align: left; background: var(--paper); border: 2px solid #dce4ef; border-radius: 13px;
+  position: relative; padding-right: 34px; text-align: left; background: var(--paper); border: 2px solid #dce4ef; border-radius: 13px;
   color: #203d64; font-size: 18px; font-weight: 500; line-height: 1.5; cursor: pointer;
   transition: background .12s, border-color .12s;
 }
@@ -87,13 +95,14 @@
 .choiceButton:disabled { cursor: default; color: var(--muted); }
 .choiceWrong { background: var(--amber-bg); border-color: var(--amber); }
 .choiceRight { background: var(--green-bg); border-color: var(--green); color: var(--green); }
-.choiceNumber {
-  display: grid; place-items: center; width: 22px; height: 22px; flex: 0 0 22px; border-radius: 50%;
+.choiceKey {
+  /* 보기 번호 — 우하단. 키 모양(흰 면 · 테두리 · 아래 두께)은 마우스 기기에서 NumberKey 가 입힌다(D-145). */
+  position: absolute; right: 9px; bottom: 8px;
+  display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px;
   background: #eef2f8; color: #7287a5; font-size: 11px; font-weight: 750; font-variant-numeric: tabular-nums;
 }
 .choiceCopy { min-width: 0; overflow-wrap: anywhere; }
 .choiceText { font-size: 16px; font-weight: 600; word-break: keep-all; }
-.again { margin-left: auto; font-size: 12px; color: var(--amber); }
 
 .feedback { margin-top: 15px; padding: 12px 14px; background: var(--amber-bg); color: var(--amber); border-radius: 9px; font-size: 14px; }
 .reveal { padding: 17px; background: var(--soft); border-radius: 10px; margin: 0 0 16px; display: grid; gap: 8px; font-size: 15px; }
@@ -108,11 +117,6 @@
 .primary:hover { background: #2448bd; }
 .quiet { border-color: transparent; background: transparent; color: #6b809f; padding-left: 0; font-size: 12px; }
 .quiet:hover { background: transparent; color: var(--ink); }
-.keys { display: flex; gap: 4px; align-items: center; font-size: 12px; color: var(--muted); }
-.keys kbd {
-  font: inherit; min-width: 20px; text-align: center; padding: 0 3px; border: 1px solid var(--line);
-  border-bottom-width: 2px; border-radius: 4px; background: var(--paper);
-}
 
 .card { border-radius: 21px; background: var(--paper); padding: 18px; }
 .resultBanner { display: flex; align-items: start; gap: 15px; margin-bottom: 18px; }
@@ -155,13 +159,11 @@
   .choiceButton { font-size: 16px; min-height: 58px; }
   /* 폰 폭에서는 식이 두 줄로 꺾이지 않게 한 줄에 하나(시안의 2열에서 바꾼 것) */
   .choices { grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(58px, auto); }
-  .keys { display: none; }
   .rowWide { grid-template-columns: minmax(0, 1fr) auto; }
   .rowWide > :nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
   .bottom { padding: 0 12px 20px; }
 }
 @container (max-width: 350px) {
-  .choiceNumber { display: none; }
   .prompt { font-size: 19px; }
 }
 @media (pointer: coarse) {

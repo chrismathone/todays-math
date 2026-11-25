@@ -9,9 +9,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MathText } from "@/components/math/MathText";
 import { answerKey, useAnswerKeys } from "@/components/math-srs/useAnswerKeys";
+import { EnterKey, NumberKey } from "@/components/math-srs/AnswerKeyCaps";
 import { toLatex, type Eq } from "@/lib/stepwise/equation";
 import {
   STEP_KIND_LABEL,
+  type StepNote,
   type GuidedItem,
   type StepKind,
 } from "@/lib/stepwise/generate";
@@ -25,7 +27,6 @@ import {
   type RoundItem,
   type RoundRole,
 } from "@/lib/stepwise/round";
-import { objectParticle } from "@/lib/stepwise/josa";
 import s from "./stepwise.module.css";
 
 const m = (latex: string) => `$${latex}$`;
@@ -305,9 +306,6 @@ export function StepwiseDemo({ initialSeed }: { initialSeed: number }) {
         )}
       </main>
       <footer className={s.bottom}>
-        <span>
-          이 시안에서 푼 기록만 표시합니다. 문제는 엔진이 매번 새로 만듭니다.
-        </span>
         <button type="button" className={s.bottomButton} onClick={restart}>
           처음부터
         </button>
@@ -427,52 +425,84 @@ function ItemView(p: ItemProps) {
   );
 }
 
-function Trail({ st, item }: { st: State; item: GuidedItem }) {
-  const doneSteps = item.steps.slice(
-    0,
-    st.phase === "itemDone" ? item.steps.length : st.step,
+/** 풀이 한 줄 — 쓴 규칙 · 한 일, 그 아래 식. 실제 풀이처럼. */
+function NoteLine({
+  note,
+  eq,
+  mark,
+  tone,
+}: {
+  note?: StepNote;
+  eq: Eq;
+  mark?: string;
+  tone?: string;
+}) {
+  return (
+    <li className={s.line}>
+      <span className={`${s.mark} ${tone ?? ""}`}>{mark ?? ""}</span>
+      <div className={s.lineBody}>
+        {note && (
+          <span className={s.stepNote}>
+            <span className={s.rule}>{note.rule}</span>{" "}
+            <MathText text={note.act} />
+          </span>
+        )}
+        <span className={s.lineMath}>
+          <MathText text={eqText(eq)} />
+        </span>
+      </div>
+    </li>
   );
+}
+
+function Trail({ st, item }: { st: State; item: GuidedItem }) {
+  const done = st.phase === "itemDone";
+  const doneSteps = item.steps.slice(0, done ? item.steps.length : st.step);
   const recFor = (i: number) =>
     st.records.find(
       (r) =>
         r.round === st.round && r.itemIndex === st.index && r.stepIndex === i,
     );
   return (
-    <details className={s.trail} open>
-      <summary className={s.trailTitle}>
-        풀이 노트 · {doneSteps.length}줄
-      </summary>
-      {doneSteps.length === 0 ? (
-        <p className={s.empty}>아직 첫 줄을 쓰기 전이에요.</p>
-      ) : (
-        <ol className={s.trailList}>
-          {doneSteps.map((step, i) => {
-            const r = recFor(i);
-            const cls = step.autoFilled
-              ? s.markAuto
-              : r && !firstTry(r)
-                ? s.markHelp
-                : "";
-            const mark = step.autoFilled
-              ? "채움"
-              : r && !firstTry(r)
-                ? "↳"
-                : "✓";
-            return (
-              <li key={i} className={s.line}>
-                <span
-                  className={`${s.mark} ${cls}`}
-                  aria-label={step.autoFilled ? "자동으로 채운 줄" : undefined}
-                >
-                  {mark}
-                </span>
-                <MathText text={eqText(step.choices[step.answerIndex]!.eq)} />
-              </li>
-            );
-          })}
-        </ol>
+    <ol className={s.trailList} aria-label="풀이">
+      {doneSteps.map((step, i) => {
+        const r = recFor(i);
+        const c = step.choices[step.answerIndex]!;
+        const help = r && !firstTry(r);
+        return (
+          <NoteLine
+            key={i}
+            note={c}
+            eq={c.eq}
+            mark={step.autoFilled ? "채움" : help ? "↳" : "✓"}
+            tone={step.autoFilled ? s.markAuto : help ? s.markHelp : ""}
+          />
+        );
+      })}
+      {!done && (
+        <li className={s.line}>
+          <span className={s.mark} />
+          <span className={s.blankLine} aria-label="다음 줄">
+            ?
+          </span>
+        </li>
       )}
-    </details>
+    </ol>
+  );
+}
+
+/** 보기 · 풀이 보기 안의 한 줄 — 규칙 · 한 일, 그 아래 식. */
+function ChoiceLine({ note, eq }: { note?: StepNote; eq: Eq }) {
+  return (
+    <span className={s.choiceLine}>
+      {note && (
+        <span className={s.stepNote}>
+          <span className={s.rule}>{note.rule}</span>{" "}
+          <MathText text={note.act} />
+        </span>
+      )}
+      <MathText text={eqText(eq)} />
+    </span>
   );
 }
 
@@ -500,9 +530,8 @@ function Choice({
       data-answer-control=""
       onClick={() => onChoose(index)}
     >
-      <span className={s.choiceNumber}>{index + 1}</span>
       <span className={s.choiceCopy}>{children}</span>
-      {wrong && <span className={s.again}>다시</span>}
+      <NumberKey index={index} className={s.choiceKey} />
     </button>
   );
 }
@@ -513,11 +542,9 @@ function Question({ st, onChoose, onReveal, onUnderstood }: ItemProps) {
   let head: React.ReactNode;
   let prompt: React.ReactNode;
   let live: React.ReactNode = null;
-  let bridge: React.ReactNode = null;
   let options: React.ReactNode[] = [];
   let list = false;
   let revealBody: React.ReactNode = null;
-  const cur = current(st);
 
   if (it.type === "guided") {
     const step = it.steps[st.step]!;
@@ -525,49 +552,24 @@ function Question({ st, onChoose, onReveal, onUnderstood }: ItemProps) {
     const nth = asked.indexOf(step) + 1;
     head = (
       <>
-        <span className={s.label}>
-          {role === "recheck"
-            ? `다시 확인 · ${STEP_KIND_LABEL[step.kind]}`
-            : STEP_KIND_LABEL[step.kind]}
-        </span>
+        <span className={s.label}>{ROLE_LABEL[role]}</span>
         <span className={s.count}>
           {nth} / {asked.length} 단계
         </span>
       </>
     );
-    if (
-      role === "focused" &&
-      st.step === firstAsked(it, 0) &&
-      it.steps.some((x) => x.autoFilled)
-    )
-      bridge = (
-        <p className={s.bridge}>
-          앞에서 처음에 맞힌 단계는 풀이 노트에 채워 두었어요.
-        </p>
-      );
-    if (role === "recheck" && st.picks.length === 0)
-      bridge = (
-        <p className={s.bridge}>
-          앞에서 헷갈린 {STEP_KIND_LABEL[step.kind]}
-          {objectParticle(STEP_KIND_LABEL[step.kind])} 새 식으로 확인해요.
-        </p>
-      );
     prompt = <MathText text={step.prompt} />;
-    live = (
-      <div className={s.live}>
-        <span className={s.liveCaption}>지금 식</span>
-        <span className={s.liveMath}>
-          <MathText text={eqText(step.before)} />
-        </span>
-      </div>
-    );
+    list = true;
     options = step.choices.map((c) => (
-      <MathText key={c.latex} text={m(c.latex)} />
+      <ChoiceLine key={`${c.act}|${c.latex}`} note={c} eq={c.eq} />
     ));
     revealBody = (
       <>
-        <strong>이 단계의 풀이</strong>
-        <MathText text={eqText(step.choices[step.answerIndex]!.eq)} />
+        <strong>이 줄</strong>
+        <ChoiceLine
+          note={step.choices[step.answerIndex]!}
+          eq={step.choices[step.answerIndex]!.eq}
+        />
       </>
     );
   } else if (it.type === "findError") {
@@ -579,7 +581,9 @@ function Question({ st, onChoose, onReveal, onUnderstood }: ItemProps) {
     );
     prompt = "이 풀이에서 처음으로 틀린 줄은?";
     list = true;
-    options = it.lines.map((l, i) => <MathText key={i} text={eqText(l)} />);
+    options = it.lines.map((l, i) => (
+      <ChoiceLine key={i} note={it.notes[i]} eq={l} />
+    ));
     const before =
       it.answerIndex === 0 ? it.problem.eq : it.lines[it.answerIndex - 1]!;
     revealBody = (
@@ -597,11 +601,6 @@ function Question({ st, onChoose, onReveal, onUnderstood }: ItemProps) {
         <span className={s.count}>답 고르기</span>
       </>
     );
-    bridge = (
-      <p className={s.bridge}>
-        이번에는 단계 안내가 없어요. 머릿속으로 풀고 답을 고르세요.
-      </p>
-    );
     prompt = <MathText text={`$x$의 값은?`} />;
     options = it.choices.map((c) => (
       <MathText key={c.latex} text={m(`x = ${c.latex}`)} />
@@ -611,7 +610,7 @@ function Question({ st, onChoose, onReveal, onUnderstood }: ItemProps) {
         <strong>풀이</strong>
         <div className={s.revealLines}>
           {it.solution.map((l, i) => (
-            <MathText key={i} text={eqText(l)} />
+            <ChoiceLine key={i} note={it.solutionNotes[i]} eq={l} />
           ))}
         </div>
       </>
@@ -619,9 +618,7 @@ function Question({ st, onChoose, onReveal, onUnderstood }: ItemProps) {
   } else {
     head = (
       <>
-        <span className={s.label}>
-          무엇을 했나 · {STEP_KIND_LABEL[it.kind]}
-        </span>
+        <span className={s.label}>무엇을 했나</span>
         <span className={s.count}>이유 고르기</span>
       </>
     );
@@ -655,7 +652,6 @@ function Question({ st, onChoose, onReveal, onUnderstood }: ItemProps) {
   return (
     <>
       <div className={s.panelHead}>{head}</div>
-      {bridge}
       <div className={s.prompt} role="heading" aria-level={2}>
         {prompt}
       </div>
@@ -671,7 +667,7 @@ function Question({ st, onChoose, onReveal, onUnderstood }: ItemProps) {
               aria-keyshortcuts="Enter"
               onClick={onUnderstood}
             >
-              이해했어요 ↵
+              이해했어요 <EnterKey />
             </button>
           </div>
         </>
@@ -704,12 +700,6 @@ function Question({ st, onChoose, onReveal, onUnderstood }: ItemProps) {
             >
               아직 모르겠어요
             </button>
-            <span className={s.keys}>
-              {Array.from({ length: cur.count }, (_, i) => (
-                <kbd key={i}>{i + 1}</kbd>
-              ))}{" "}
-              바로 선택
-            </span>
           </div>
         </>
       )}
@@ -761,7 +751,7 @@ function ItemDone({ st, onNext }: ItemProps) {
           aria-keyshortcuts="Enter"
           onClick={onNext}
         >
-          {isLast ? "한 바퀴 정리 ↵" : "다음 문제 ↵"}
+          {isLast ? "한 바퀴 정리" : "다음 문제"} <EnterKey />
         </button>
       </div>
     </>
@@ -819,10 +809,7 @@ function RoundSummary({
         </span>
         <div>
           <h2 className={s.resultTitle}>{st.round + 1}바퀴를 마쳤어요.</h2>
-          <p className={s.muted}>
-            안내 없이 고른 답: {indep.status.label}. 다음 바퀴는 새 문제로
-            이어집니다.
-          </p>
+          <p className={s.muted}>안내 없이 고른 답: {indep.status.label}</p>
         </div>
       </div>
       <div className={s.rows}>
@@ -853,7 +840,7 @@ function RoundSummary({
           aria-keyshortcuts="Enter"
           onClick={onNext}
         >
-          다음 바퀴 ↵
+          다음 바퀴 <EnterKey />
         </button>
       </div>
     </section>

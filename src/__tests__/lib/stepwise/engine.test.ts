@@ -4,6 +4,7 @@ import {
   buildFindErrorItem,
   buildGuidedItem,
   buildWhyItem,
+  applyKind,
   makeProblem,
   type Tier,
 } from "@/lib/stepwise/generate";
@@ -35,7 +36,9 @@ describe("problem generation", () => {
 
   it("varies with the seed", () => {
     for (const tier of TIERS) {
-      const seen = new Set(SEEDS.slice(0, 40).map((s) => toLatex(makeProblem(tier, s).eq)));
+      const seen = new Set(
+        SEEDS.slice(0, 40).map((s) => toLatex(makeProblem(tier, s).eq)),
+      );
       expect(seen.size).toBeGreaterThan(20);
     }
   });
@@ -74,22 +77,41 @@ describe("guided item", () => {
       }
   });
 
-  it("offers four distinct choices whose distractors are not equivalent and carry a reason", () => {
+  it("offers four distinct solution lines; each wrong one is a wrong result or a misnamed action", () => {
+    let misnamed = 0;
+    let otherAction = 0;
     for (const tier of TIERS)
       for (const seed of SEEDS) {
         const item = buildGuidedItem(tier, seed, new Set());
         for (const step of item.steps) {
           expect(step.choices).toHaveLength(4);
-          const latex = step.choices.map((c) => toLatex(c.eq));
-          expect(new Set(latex).size).toBe(4);
+          expect(
+            new Set(step.choices.map((c) => `${c.act}|${toLatex(c.eq)}`)).size,
+          ).toBe(4);
+          const right = step.choices[step.answerIndex]!;
+          expect(right.claimed).toBe(step.kind);
+          expect(toLatex(right.eq)).toBe(
+            toLatex(applyKind(step.before, step.kind)),
+          );
+          expect(right.act).toMatch(/면$/);
           step.choices.forEach((c, i) => {
             if (i === step.answerIndex) return;
-            expect(equivalent(step.before, c.eq)).toBe(false);
             expect(c.reason && c.reason.length).toBeTruthy();
             expect(c.tag && c.tag.length).toBeTruthy();
+            expect(c.act).toMatch(/면$/);
+            if (equivalent(step.before, c.eq)) {
+              // 결과는 맞는데 한 일을 잘못 댄 줄 — 그 일을 실제로 하면 이 식이 안 나온다
+              misnamed++;
+              expect(c.claimed).not.toBe(step.kind);
+              expect(toLatex(applyKind(step.before, c.claimed))).not.toBe(
+                toLatex(c.eq),
+              );
+            } else if (c.claimed !== step.kind) otherAction++;
           });
         }
       }
+    expect(misnamed).toBeGreaterThan(50);
+    expect(otherAction).toBeGreaterThan(50);
   });
 
   it("places the answer in varied positions", () => {
@@ -101,7 +123,13 @@ describe("guided item", () => {
   });
 
   it("auto-fills mastered step kinds but always asks at least one step", () => {
-    const all = new Set(["distribute", "combine", "moveConst", "moveX", "divide"] as const);
+    const all = new Set([
+      "distribute",
+      "combine",
+      "moveConst",
+      "moveX",
+      "divide",
+    ] as const);
     for (const seed of SEEDS.slice(0, 80)) {
       const item = buildGuidedItem(2, seed, new Set(["divide"]));
       for (const s of item.steps)
@@ -111,9 +139,13 @@ describe("guided item", () => {
     }
   });
 
-  it("names the operation in the prompt with correct particles", () => {
-    const item = buildGuidedItem(1, 5, new Set());
-    for (const s of item.steps) expect(s.prompt).toMatch(/면\?$/);
+  it("asks for the next line and names a rule on every choice", () => {
+    const item = buildGuidedItem(2, 5, new Set());
+    for (const s of item.steps) {
+      expect(s.prompt).toBe("다음 줄은?");
+      for (const c of s.choices)
+        expect(["분배법칙", "동류항 계산", "등식의 성질"]).toContain(c.rule);
+    }
   });
 });
 
@@ -131,6 +163,7 @@ describe("find-error item", () => {
       });
       expect(broken).toEqual([item.answerIndex]);
       expect(item.reason.length).toBeGreaterThan(0);
+      expect(item.notes).toHaveLength(item.lines.length);
       // the wrong path ends at a wrong value
       const last = item.lines[item.lines.length - 1]!;
       expect(toLatex(last)).not.toBe(`x = ${item.problem.x}`);
@@ -138,7 +171,9 @@ describe("find-error item", () => {
   });
 
   it("places the error on varied lines", () => {
-    const pos = new Set(SEEDS.slice(0, 80).map((s) => buildFindErrorItem(4, s).answerIndex));
+    const pos = new Set(
+      SEEDS.slice(0, 80).map((s) => buildFindErrorItem(4, s).answerIndex),
+    );
     expect(pos.size).toBeGreaterThanOrEqual(3);
   });
 });
@@ -151,10 +186,15 @@ describe("answer item", () => {
         expect(item.choices).toHaveLength(4);
         expect(new Set(item.choices.map((c) => c.latex)).size).toBe(4);
         const solving = item.choices.filter((c) =>
-          ratEq(evalSide(item.problem.eq.l, c.value), evalSide(item.problem.eq.r, c.value)),
+          ratEq(
+            evalSide(item.problem.eq.l, c.value),
+            evalSide(item.problem.eq.r, c.value),
+          ),
         );
         expect(solving).toHaveLength(1);
-        expect(ratToNumber(item.choices[item.answerIndex]!.value)).toBe(item.problem.x);
+        expect(ratToNumber(item.choices[item.answerIndex]!.value)).toBe(
+          item.problem.x,
+        );
       }
   });
 });
@@ -197,7 +237,10 @@ describe("josa", () => {
       for (const seed of SEEDS.slice(0, 60)) {
         for (const s of buildGuidedItem(tier, seed, new Set()).steps) {
           texts.push(s.prompt);
-          s.choices.forEach((c) => c.reason && texts.push(c.reason));
+          s.choices.forEach((c) => {
+            texts.push(c.act);
+            if (c.reason) texts.push(c.reason);
+          });
         }
         texts.push(...buildWhyItem(tier, seed).choices.map((c) => c.text));
       }
