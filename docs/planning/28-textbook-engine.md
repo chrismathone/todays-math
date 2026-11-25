@@ -42,3 +42,5 @@
 ## 4. 진행
 
 - 2026-11-25 — 문서 작성. 0단계를 Codex 트랙 `textbook-engine-census` 에 맡김(지시서 `tracks/briefs/textbook-engine-census.md`).
+- 2026-11-25 — **0단계 끝**(`tracks/reports/textbook-engine-census.md`): 중1 · 중2 8,502행 → ⓐ 155 · ⓑ 2,673 · ⓒ 5,674(그림 3,327행 연결 · 522행 직접 열람 — 나머지 그림 행은 표본만). 1단계 트랙 9개 제안 → 원장님 «T1 부터».
+- 2026-11-25 — **T1 끝 · main 병합 · 배포**(`tracks/reports/textbook-engine-t1.md`): 새 30유형(출처 `textbook-20261125` — RPM 출처와 분리 · 승인 목록 `textbook-engine-t1/approved-types.json`) · 기존 재사용 15 · 대체 원장 470행 · 보류 74행. 기존 1,517키 출력 불변. 🔴 **아직 적재 · 잠금 전** — 30유형은 `unloaded-types.json` 에 빚으로 적었다(2단계에서 갚는다).
