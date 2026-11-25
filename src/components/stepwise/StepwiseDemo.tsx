@@ -1,0 +1,995 @@
+"use client";
+
+/**
+ * 단계별 풀이 고르기 — /dev 시안 (2026-11-25).
+ * 단계와 답을 **번호로만** 고른다(숫자 입력 없음). 한 바퀴 5문항, 끝나면 새 바퀴(문제가 끊기지 않는다).
+ * 기록은 이 화면을 연 동안에만 — DB 저장 없음.
+ * 흐름 근거: docs/planning/stepwise-solve-handoff-20261125.md §8(원장님 · Codex 합의).
+ */
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { MathText } from "@/components/math/MathText";
+import { answerKey, useAnswerKeys } from "@/components/math-srs/useAnswerKeys";
+import { toLatex, type Eq } from "@/lib/stepwise/equation";
+import {
+  STEP_KIND_LABEL,
+  type GuidedItem,
+  type StepKind,
+} from "@/lib/stepwise/generate";
+import {
+  ROLE_LABEL,
+  ROUND_ROLES,
+  buildRoundItem,
+  firstTry,
+  weakKinds,
+  type QuestionRecord,
+  type RoundItem,
+  type RoundRole,
+} from "@/lib/stepwise/round";
+import { objectParticle } from "@/lib/stepwise/josa";
+import s from "./stepwise.module.css";
+
+const m = (latex: string) => `$${latex}$`;
+const eqText = (e: Eq) => m(toLatex(e));
+
+interface LoggedItem {
+  round: number;
+  index: number;
+  role: RoundRole;
+  item: RoundItem;
+}
+
+interface State {
+  seed: number;
+  round: number;
+  index: number;
+  item: RoundItem;
+  /** 안내 풀이에서 지금 묻는 단계(자동 채움은 건너뛴다). */
+  step: number;
+  picks: number[];
+  revealed: boolean;
+  shownAt: number;
+  firstMs?: number;
+  feedback: string;
+  phase: "question" | "itemDone" | "roundDone";
+  records: QuestionRecord[];
+  log: LoggedItem[];
+  startedAt: number;
+  /** 마지막으로 답한 때 — 연습 시간은 이것으로 센다(그릴 때 시계를 읽지 않는다). */
+  lastAt: number;
+}
+
+function firstAsked(item: RoundItem, from: number) {
+  if (item.type !== "guided") return 0;
+  let i = from;
+  while (i < item.steps.length && item.steps[i]!.autoFilled) i++;
+  return i;
+}
+
+/** 자동 채움 단계를 기록으로 남긴다(성공으로 세지 않는다). */
+function autoRecords(
+  st: Pick<State, "round" | "index" | "item">,
+  from: number,
+  to: number,
+): QuestionRecord[] {
+  if (st.item.type !== "guided") return [];
+  return st.item.steps.slice(from, to).map((step, k) => ({
+    round: st.round,
+    itemIndex: st.index,
+    role: ROUND_ROLES[st.index]!,
+    kind: step.kind,
+    stepIndex: from + k,
+    picks: [],
+    answerIndex: step.answerIndex,
+    revealed: false,
+    autoFilled: true,
+  }));
+}
+
+function enterItem(
+  prev: Omit<
+    State,
+    | "item"
+    | "step"
+    | "picks"
+    | "revealed"
+    | "shownAt"
+    | "feedback"
+    | "phase"
+    | "firstMs"
+  >,
+): State {
+  const item = buildRoundItem(prev.round, prev.index, prev.seed, prev.records);
+  const step = firstAsked(item, 0);
+  const base = { ...prev, item, step: 0 };
+  return {
+    ...prev,
+    item,
+    step,
+    picks: [],
+    revealed: false,
+    shownAt: Date.now(),
+    feedback: "",
+    phase: "question",
+    records: [...prev.records, ...autoRecords(base, 0, step)],
+    log: [
+      ...prev.log,
+      {
+        round: prev.round,
+        index: prev.index,
+        role: ROUND_ROLES[prev.index]!,
+        item,
+      },
+    ],
+  };
+}
+
+function freshState(seed: number): State {
+  const now = Date.now();
+  return enterItem({
+    seed,
+    round: 0,
+    index: 0,
+    records: [],
+    log: [],
+    startedAt: now,
+    lastAt: now,
+  });
+}
+
+/** 지금 물음의 보기 수 · 정답 번호 · 단계 종류. */
+function current(st: State): {
+  answerIndex: number;
+  count: number;
+  kind?: StepKind;
+} {
+  const it = st.item;
+  if (it.type === "guided") {
+    const step = it.steps[st.step]!;
+    return {
+      answerIndex: step.answerIndex,
+      count: step.choices.length,
+      kind: step.kind,
+    };
+  }
+  if (it.type === "findError")
+    return {
+      answerIndex: it.answerIndex,
+      count: it.lines.length,
+      kind: it.kind,
+    };
+  if (it.type === "why")
+    return {
+      answerIndex: it.answerIndex,
+      count: it.choices.length,
+      kind: it.kind,
+    };
+  return { answerIndex: it.answerIndex, count: it.choices.length };
+}
+
+function wrongFeedback(st: State, pick: number): string {
+  const it = st.item;
+  if (it.type === "guided")
+    return it.steps[st.step]!.choices[pick]!.reason ?? "다시 생각해 보세요.";
+  if (it.type === "findError")
+    return "그 줄은 바로 앞 줄에서 바르게 이어졌어요. 줄마다 앞 줄과 비교해 보세요.";
+  if (it.type === "why")
+    return "그렇게 하면 아랫줄이 나오지 않아요. 무엇이 없어졌는지 보세요.";
+  return "이 값을 x에 넣어 보세요. 양변이 같아지지 않아요.";
+}
+
+export function StepwiseDemo({ initialSeed }: { initialSeed: number }) {
+  const [st, setSt] = useState<State>(() => freshState(initialSeed));
+  const [view, setView] = useState<"student" | "teacher">("student");
+  const [announce, setAnnounce] = useState("");
+  const scope = useRef<HTMLDivElement>(null);
+  const lastAction = useRef(0);
+  useAnswerKeys(scope);
+
+  const choose = useCallback((pick: number) => {
+    if (Date.now() - lastAction.current < 250) return;
+    lastAction.current = Date.now();
+    setSt((prev) => {
+      if (
+        prev.phase !== "question" ||
+        prev.revealed ||
+        prev.picks.includes(pick)
+      )
+        return prev;
+      const cur = current(prev);
+      const picks = [...prev.picks, pick];
+      const firstMs = prev.firstMs ?? Date.now() - prev.shownAt;
+      if (pick === cur.answerIndex) {
+        setAnnounce("맞았어요.");
+        return advance({ ...prev, picks, firstMs }, false);
+      }
+      const revealed = picks.length >= 2;
+      const feedback = wrongFeedback(prev, pick);
+      setAnnounce(
+        revealed ? "풀이를 확인해 보세요." : feedback.replace(/\$/g, ""),
+      );
+      return { ...prev, picks, firstMs, revealed, feedback };
+    });
+  }, []);
+
+  const reveal = useCallback(() => {
+    setSt((prev) =>
+      prev.phase === "question"
+        ? { ...prev, revealed: true, feedback: "" }
+        : prev,
+    );
+    setAnnounce("풀이를 열었어요.");
+  }, []);
+
+  const understood = useCallback(() => {
+    setSt((prev) =>
+      prev.phase === "question" && prev.revealed ? advance(prev, true) : prev,
+    );
+  }, []);
+
+  const next = useCallback(() => {
+    setSt((prev) => {
+      if (prev.phase === "itemDone") {
+        if (prev.index + 1 < ROUND_ROLES.length)
+          return enterItem({ ...prev, index: prev.index + 1 });
+        return { ...prev, phase: "roundDone" };
+      }
+      if (prev.phase === "roundDone")
+        return enterItem({ ...prev, round: prev.round + 1, index: 0 });
+      return prev;
+    });
+  }, []);
+
+  const restart = useCallback(() => {
+    setSt(freshState(Date.now() % 100000));
+    setView("student");
+  }, []);
+
+  // 새 물음이 뜨면 첫 보기로 포커스 — 키보드만으로 이어 간다.
+  useEffect(() => {
+    if (view !== "student") return;
+    const el = scope.current?.querySelector<HTMLButtonElement>(
+      st.phase === "question" && !st.revealed
+        ? "[data-answer-control]:not(:disabled)"
+        : "[data-primary]",
+    );
+    el?.focus({ preventScroll: true });
+  }, [st.index, st.step, st.phase, st.revealed, st.round, view]);
+
+  return (
+    <div className={s.root} ref={scope}>
+      <header className={s.top}>
+        <div className={s.brand}>
+          오늘 수학 <span className={s.proto}>단계별 풀이 · 시안</span>
+        </div>
+        <div className={s.switch} aria-label="보기 전환">
+          <button
+            type="button"
+            className={s.switchButton}
+            aria-pressed={view === "student"}
+            onClick={() => setView("student")}
+          >
+            학생 연습
+          </button>
+          <button
+            type="button"
+            className={s.switchButton}
+            aria-pressed={view === "teacher"}
+            onClick={() => setView("teacher")}
+          >
+            선생님 보기
+          </button>
+        </div>
+      </header>
+      <main className={s.body}>
+        {view === "teacher" ? (
+          <Teacher st={st} />
+        ) : (
+          <>
+            <Progress st={st} />
+            {st.phase === "roundDone" ? (
+              <RoundSummary
+                st={st}
+                onNext={next}
+                onTeacher={() => setView("teacher")}
+              />
+            ) : (
+              <ItemView
+                st={st}
+                onChoose={choose}
+                onReveal={reveal}
+                onUnderstood={understood}
+                onNext={next}
+              />
+            )}
+          </>
+        )}
+      </main>
+      <footer className={s.bottom}>
+        <span>
+          이 시안에서 푼 기록만 표시합니다. 문제는 엔진이 매번 새로 만듭니다.
+        </span>
+        <button type="button" className={s.bottomButton} onClick={restart}>
+          처음부터
+        </button>
+      </footer>
+      <div className={s.sr} role="status" aria-live="polite">
+        {announce}
+      </div>
+    </div>
+  );
+}
+
+/** 맞혔거나(revealed=false) 풀이를 보고 이해했을 때 — 기록을 남기고 다음 단계 · 문항으로. */
+function advance(prev: State, viaReveal: boolean): State {
+  const cur = current(prev);
+  const it = prev.item;
+  const rec: QuestionRecord = {
+    round: prev.round,
+    itemIndex: prev.index,
+    role: ROUND_ROLES[prev.index]!,
+    kind: cur.kind,
+    stepIndex: it.type === "guided" ? prev.step : undefined,
+    picks: prev.picks,
+    answerIndex: cur.answerIndex,
+    revealed: viaReveal,
+    autoFilled: false,
+    firstMs: prev.firstMs,
+  };
+  const records = [...prev.records, rec];
+  prev = { ...prev, lastAt: Date.now() };
+  if (it.type === "guided") {
+    const nextStep = firstAsked(it, prev.step + 1);
+    const withAuto = [
+      ...records,
+      ...autoRecords(prev, prev.step + 1, nextStep),
+    ];
+    if (nextStep < it.steps.length)
+      return {
+        ...prev,
+        records: withAuto,
+        step: nextStep,
+        picks: [],
+        revealed: false,
+        feedback: "",
+        firstMs: undefined,
+        shownAt: Date.now(),
+      };
+    return {
+      ...prev,
+      records: withAuto,
+      step: it.steps.length,
+      phase: "itemDone",
+      feedback: "",
+      revealed: false,
+    };
+  }
+  return { ...prev, records, phase: "itemDone", feedback: "", revealed: false };
+}
+
+function Progress({ st }: { st: State }) {
+  const done =
+    st.phase === "roundDone" ? 5 : st.index + (st.phase === "itemDone" ? 1 : 0);
+  const label =
+    st.phase === "roundDone"
+      ? "한 바퀴 마무리"
+      : ROLE_LABEL[ROUND_ROLES[st.index]!];
+  return (
+    <div className={s.progress}>
+      <div className={s.progressHead}>
+        <strong>오늘의 풀이 연습 · {label}</strong>
+        <span>
+          {st.round + 1}바퀴 · {Math.min(st.index + 1, 5)} / 5
+        </span>
+      </div>
+      <div
+        className={s.track}
+        role="progressbar"
+        aria-label="한 바퀴 진행"
+        aria-valuenow={done}
+        aria-valuemin={0}
+        aria-valuemax={5}
+      >
+        <span
+          className={s.trackFill}
+          style={{ width: `${(done / 5) * 100}%` }}
+        />
+      </div>
+    </div>
+  );
+}
+
+interface ItemProps {
+  st: State;
+  onChoose: (i: number) => void;
+  onReveal: () => void;
+  onUnderstood: () => void;
+  onNext: () => void;
+}
+
+function ItemView(p: ItemProps) {
+  const { st } = p;
+  const it = st.item;
+  return (
+    <div className={s.workspace}>
+      <aside className={s.source}>
+        <span className={s.sourceLabel}>
+          {it.type === "findError" ? "이 방정식의 풀이" : "풀 방정식"}
+        </span>
+        <div className={s.question}>
+          <MathText text={eqText(it.problem.eq)} />
+        </div>
+        {it.type === "guided" && <Trail st={st} item={it} />}
+      </aside>
+      <section className={s.panel} aria-label="지금 물음">
+        {st.phase === "itemDone" ? <ItemDone {...p} /> : <Question {...p} />}
+      </section>
+    </div>
+  );
+}
+
+function Trail({ st, item }: { st: State; item: GuidedItem }) {
+  const doneSteps = item.steps.slice(
+    0,
+    st.phase === "itemDone" ? item.steps.length : st.step,
+  );
+  const recFor = (i: number) =>
+    st.records.find(
+      (r) =>
+        r.round === st.round && r.itemIndex === st.index && r.stepIndex === i,
+    );
+  return (
+    <details className={s.trail} open>
+      <summary className={s.trailTitle}>
+        풀이 노트 · {doneSteps.length}줄
+      </summary>
+      {doneSteps.length === 0 ? (
+        <p className={s.empty}>아직 첫 줄을 쓰기 전이에요.</p>
+      ) : (
+        <ol className={s.trailList}>
+          {doneSteps.map((step, i) => {
+            const r = recFor(i);
+            const cls = step.autoFilled
+              ? s.markAuto
+              : r && !firstTry(r)
+                ? s.markHelp
+                : "";
+            const mark = step.autoFilled
+              ? "채움"
+              : r && !firstTry(r)
+                ? "↳"
+                : "✓";
+            return (
+              <li key={i} className={s.line}>
+                <span
+                  className={`${s.mark} ${cls}`}
+                  aria-label={step.autoFilled ? "자동으로 채운 줄" : undefined}
+                >
+                  {mark}
+                </span>
+                <MathText text={eqText(step.choices[step.answerIndex]!.eq)} />
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </details>
+  );
+}
+
+function Choice({
+  index,
+  wrong,
+  right,
+  disabled,
+  onChoose,
+  children,
+}: {
+  index: number;
+  wrong: boolean;
+  right: boolean;
+  disabled: boolean;
+  onChoose: (i: number) => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      className={`${s.choiceButton} ${wrong ? s.choiceWrong : ""} ${right ? s.choiceRight : ""}`}
+      disabled={disabled || wrong}
+      aria-keyshortcuts={answerKey(index)}
+      data-answer-control=""
+      onClick={() => onChoose(index)}
+    >
+      <span className={s.choiceNumber}>{index + 1}</span>
+      <span className={s.choiceCopy}>{children}</span>
+      {wrong && <span className={s.again}>다시</span>}
+    </button>
+  );
+}
+
+function Question({ st, onChoose, onReveal, onUnderstood }: ItemProps) {
+  const it = st.item;
+  const role = ROUND_ROLES[st.index]!;
+  let head: React.ReactNode;
+  let prompt: React.ReactNode;
+  let live: React.ReactNode = null;
+  let bridge: React.ReactNode = null;
+  let options: React.ReactNode[] = [];
+  let list = false;
+  let revealBody: React.ReactNode = null;
+  const cur = current(st);
+
+  if (it.type === "guided") {
+    const step = it.steps[st.step]!;
+    const asked = it.steps.filter((x) => !x.autoFilled);
+    const nth = asked.indexOf(step) + 1;
+    head = (
+      <>
+        <span className={s.label}>
+          {role === "recheck"
+            ? `다시 확인 · ${STEP_KIND_LABEL[step.kind]}`
+            : STEP_KIND_LABEL[step.kind]}
+        </span>
+        <span className={s.count}>
+          {nth} / {asked.length} 단계
+        </span>
+      </>
+    );
+    if (
+      role === "focused" &&
+      st.step === firstAsked(it, 0) &&
+      it.steps.some((x) => x.autoFilled)
+    )
+      bridge = (
+        <p className={s.bridge}>
+          앞에서 처음에 맞힌 단계는 풀이 노트에 채워 두었어요.
+        </p>
+      );
+    if (role === "recheck" && st.picks.length === 0)
+      bridge = (
+        <p className={s.bridge}>
+          앞에서 헷갈린 {STEP_KIND_LABEL[step.kind]}
+          {objectParticle(STEP_KIND_LABEL[step.kind])} 새 식으로 확인해요.
+        </p>
+      );
+    prompt = <MathText text={step.prompt} />;
+    live = (
+      <div className={s.live}>
+        <span className={s.liveCaption}>지금 식</span>
+        <span className={s.liveMath}>
+          <MathText text={eqText(step.before)} />
+        </span>
+      </div>
+    );
+    options = step.choices.map((c) => (
+      <MathText key={c.latex} text={m(c.latex)} />
+    ));
+    revealBody = (
+      <>
+        <strong>이 단계의 풀이</strong>
+        <MathText text={eqText(step.choices[step.answerIndex]!.eq)} />
+      </>
+    );
+  } else if (it.type === "findError") {
+    head = (
+      <>
+        <span className={s.label}>틀린 줄 찾기</span>
+        <span className={s.count}>{it.lines.length}줄 풀이</span>
+      </>
+    );
+    prompt = "이 풀이에서 처음으로 틀린 줄은?";
+    list = true;
+    options = it.lines.map((l, i) => <MathText key={i} text={eqText(l)} />);
+    const before =
+      it.answerIndex === 0 ? it.problem.eq : it.lines[it.answerIndex - 1]!;
+    revealBody = (
+      <>
+        <strong>{it.answerIndex + 1}번 줄이 틀렸어요</strong>
+        <MathText text={it.reason} />
+        <span className={s.small}>바로 앞 식</span>
+        <MathText text={eqText(before)} />
+      </>
+    );
+  } else if (it.type === "answer") {
+    head = (
+      <>
+        <span className={s.label}>새 문제 · 단계 안내 없이</span>
+        <span className={s.count}>답 고르기</span>
+      </>
+    );
+    bridge = (
+      <p className={s.bridge}>
+        이번에는 단계 안내가 없어요. 머릿속으로 풀고 답을 고르세요.
+      </p>
+    );
+    prompt = <MathText text={`$x$의 값은?`} />;
+    options = it.choices.map((c) => (
+      <MathText key={c.latex} text={m(`x = ${c.latex}`)} />
+    ));
+    revealBody = (
+      <>
+        <strong>풀이</strong>
+        <div className={s.revealLines}>
+          {it.solution.map((l, i) => (
+            <MathText key={i} text={eqText(l)} />
+          ))}
+        </div>
+      </>
+    );
+  } else {
+    head = (
+      <>
+        <span className={s.label}>
+          무엇을 했나 · {STEP_KIND_LABEL[it.kind]}
+        </span>
+        <span className={s.count}>이유 고르기</span>
+      </>
+    );
+    prompt = "윗줄에서 아랫줄로 바뀔 때 한 일은?";
+    live = (
+      <div className={s.live}>
+        <span className={s.liveMath}>
+          <MathText text={eqText(it.before)} />
+        </span>
+        <span className={s.liveArrow} aria-hidden="true">
+          ↓
+        </span>
+        <span className={s.liveMath}>
+          <MathText text={eqText(it.after)} />
+        </span>
+      </div>
+    );
+    options = it.choices.map((c) => (
+      <span key={c.text} className={s.choiceText}>
+        <MathText text={c.text} />
+      </span>
+    ));
+    revealBody = (
+      <>
+        <strong>한 일</strong>
+        <MathText text={it.choices[it.answerIndex]!.text} />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <div className={s.panelHead}>{head}</div>
+      {bridge}
+      <div className={s.prompt} role="heading" aria-level={2}>
+        {prompt}
+      </div>
+      {live}
+      {st.revealed ? (
+        <>
+          <div className={s.reveal}>{revealBody}</div>
+          <div className={s.actions}>
+            <button
+              type="button"
+              className={`${s.button} ${s.primary}`}
+              data-primary=""
+              aria-keyshortcuts="Enter"
+              onClick={onUnderstood}
+            >
+              이해했어요 ↵
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className={`${s.choices} ${list ? s.choicesList : ""}`}>
+            {options.map((node, i) => (
+              <Choice
+                key={i}
+                index={i}
+                wrong={st.picks.includes(i)}
+                right={false}
+                disabled={false}
+                onChoose={onChoose}
+              >
+                {node}
+              </Choice>
+            ))}
+          </div>
+          {st.feedback && (
+            <div className={s.feedback} role="status">
+              <MathText text={st.feedback} />
+            </div>
+          )}
+          <div className={s.actions}>
+            <button
+              type="button"
+              className={`${s.button} ${s.quiet}`}
+              onClick={onReveal}
+            >
+              아직 모르겠어요
+            </button>
+            <span className={s.keys}>
+              {Array.from({ length: cur.count }, (_, i) => (
+                <kbd key={i}>{i + 1}</kbd>
+              ))}{" "}
+              바로 선택
+            </span>
+          </div>
+        </>
+      )}
+    </>
+  );
+}
+
+function ItemDone({ st, onNext }: ItemProps) {
+  const it = st.item;
+  const mine = st.records.filter(
+    (r) => r.round === st.round && r.itemIndex === st.index && !r.autoFilled,
+  );
+  const clean = mine.length > 0 && mine.every(firstTry);
+  const isLast = st.index + 1 >= ROUND_ROLES.length;
+  let detail: React.ReactNode = null;
+  if (it.type === "guided")
+    detail = (
+      <MathText
+        text={eqText(
+          it.steps[it.steps.length - 1]!.choices[
+            it.steps[it.steps.length - 1]!.answerIndex
+          ]!.eq,
+        )}
+      />
+    );
+  else if (it.type === "findError")
+    detail = <MathText text={`${it.answerIndex + 1}번 줄 — ${it.reason}`} />;
+  else if (it.type === "answer")
+    detail = <MathText text={m(`x = ${it.problem.x}`)} />;
+  else detail = <MathText text={it.choices[it.answerIndex]!.text} />;
+  return (
+    <>
+      <div className={s.resultBanner}>
+        <span className={s.resultIcon} aria-hidden="true">
+          ✓
+        </span>
+        <div>
+          <h2 className={s.resultTitle}>
+            {clean ? "처음 선택으로 해냈어요." : "다시 생각해서 마쳤어요."}
+          </h2>
+          <div className={s.muted}>{detail}</div>
+        </div>
+      </div>
+      <div className={s.actions}>
+        <button
+          type="button"
+          className={`${s.button} ${s.primary}`}
+          data-primary=""
+          aria-keyshortcuts="Enter"
+          onClick={onNext}
+        >
+          {isLast ? "한 바퀴 정리 ↵" : "다음 문제 ↵"}
+        </button>
+      </div>
+    </>
+  );
+}
+
+function statusOf(recs: QuestionRecord[]): {
+  label: string;
+  tone: "good" | "help" | "";
+} {
+  const asked = recs.filter((r) => !r.autoFilled);
+  if (asked.length === 0) return { label: "아직 확인 전", tone: "" };
+  if (asked.some((r) => r.revealed))
+    return { label: "풀이 보고 확인", tone: "help" };
+  if (asked.every(firstTry)) return { label: "첫 선택 정답", tone: "good" };
+  return { label: "다시 골라 정답", tone: "help" };
+}
+
+const toneClass = (t: "good" | "help" | "") =>
+  t === "good" ? s.tagGood : t === "help" ? s.tagHelp : "";
+
+function RoundSummary({
+  st,
+  onNext,
+  onTeacher,
+}: {
+  st: State;
+  onNext: () => void;
+  onTeacher: () => void;
+}) {
+  const rows = ROUND_ROLES.map((role, i) => {
+    const recs = st.records.filter(
+      (r) => r.round === st.round && r.itemIndex === i,
+    );
+    const asked = recs.filter((r) => !r.autoFilled);
+    const auto = recs.length - asked.length;
+    const first = asked.filter(firstTry).length;
+    const status = statusOf(recs);
+    const desc =
+      role === "full" || role === "focused" || role === "recheck"
+        ? `물은 단계 ${asked.length} · 처음 선택 정답 ${first}${auto ? ` · 자동 채움 ${auto}(성공으로 세지 않음)` : ""}`
+        : role === "answer"
+          ? "단계 안내 없이 고른 답"
+          : role === "findError"
+            ? "풀이에서 처음 틀린 줄"
+            : "";
+    return { role, desc, status };
+  });
+  const indep = rows.find((r) => r.role === "answer")!;
+  return (
+    <section className={s.card}>
+      <div className={s.resultBanner}>
+        <span className={s.resultIcon} aria-hidden="true">
+          ✓
+        </span>
+        <div>
+          <h2 className={s.resultTitle}>{st.round + 1}바퀴를 마쳤어요.</h2>
+          <p className={s.muted}>
+            안내 없이 고른 답: {indep.status.label}. 다음 바퀴는 새 문제로
+            이어집니다.
+          </p>
+        </div>
+      </div>
+      <div className={s.rows}>
+        {rows.map((r) => (
+          <div key={r.role} className={s.row}>
+            <div>
+              <h3>{ROLE_LABEL[r.role]}</h3>
+              <p>{r.desc}</p>
+            </div>
+            <span className={`${s.tag} ${toneClass(r.status.tone)}`}>
+              {r.status.label}
+            </span>
+          </div>
+        ))}
+      </div>
+      <div className={s.actions}>
+        <button
+          type="button"
+          className={`${s.button} ${s.quiet}`}
+          onClick={onTeacher}
+        >
+          학습 기록 보기
+        </button>
+        <button
+          type="button"
+          className={`${s.button} ${s.primary}`}
+          data-primary=""
+          aria-keyshortcuts="Enter"
+          onClick={onNext}
+        >
+          다음 바퀴 ↵
+        </button>
+      </div>
+    </section>
+  );
+}
+
+function Teacher({ st }: { st: State }) {
+  const minutes = Math.max(0, Math.round((st.lastAt - st.startedAt) / 60000));
+  const asked = st.records.filter((r) => !r.autoFilled);
+  const indep = st.records.filter((r) => r.role === "answer");
+  const indepFirst = indep.filter(firstTry).length;
+  const weak = [...weakKinds(st.records)];
+  const rows = useMemo(
+    () =>
+      st.log.map((entry) => {
+        const recs = st.records.filter(
+          (r) => r.round === entry.round && r.itemIndex === entry.index,
+        );
+        return { entry, recs, status: statusOf(recs) };
+      }),
+    [st.log, st.records],
+  );
+  return (
+    <>
+      <section className={s.card}>
+        <p className={s.small}>단계별 풀이 · 학습 관찰 (체험)</p>
+        <h2 className={s.resultTitle}>어디에서 멈췄는지</h2>
+        <div className={s.stats}>
+          <span>
+            연습 <strong>{minutes}분</strong>
+          </span>
+          <span>
+            답한 물음 <strong>{asked.length}</strong>
+          </span>
+          <span>
+            처음 선택 정답 <strong>{asked.filter(firstTry).length}</strong>
+          </span>
+          <span>
+            안내 없는 새 문제 첫 정답{" "}
+            <strong>
+              {indepFirst} / {indep.length}
+            </strong>
+          </span>
+        </div>
+        <div className={s.rows}>
+          {rows.length === 0 && (
+            <p className={s.muted}>학생 연습을 하면 기록이 생깁니다.</p>
+          )}
+          {rows.map(({ entry, recs, status }) => (
+            <div
+              key={`${entry.round}-${entry.index}`}
+              className={`${s.row} ${s.rowWide}`}
+            >
+              <div>
+                <h3>
+                  {entry.round + 1}-{entry.index + 1}. {ROLE_LABEL[entry.role]}
+                </h3>
+                <div className={s.small}>
+                  <MathText text={eqText(entry.item.problem.eq)} />
+                </div>
+              </div>
+              <div>
+                {recs.length === 0 ? (
+                  <p>진행 중</p>
+                ) : (
+                  recs.map((r, i) => (
+                    <RecordLine key={i} r={r} item={entry.item} />
+                  ))
+                )}
+              </div>
+              <span className={`${s.tag} ${toneClass(status.tone)}`}>
+                {status.label}
+              </span>
+            </div>
+          ))}
+        </div>
+      </section>
+      <h2 className={s.sectionTitle}>다음 수업에서 확인할 것</h2>
+      <div className={s.concepts}>
+        {weak.length === 0 ? (
+          <div className={s.concept}>
+            아직 없음<p>틀렸거나 풀이를 연 단계가 생기면 여기에 모입니다.</p>
+          </div>
+        ) : (
+          weak.map((k) => (
+            <div key={k} className={s.concept}>
+              {STEP_KIND_LABEL[k]}
+              <p>
+                처음 선택에서 틀렸거나 풀이를 열었고, 그 뒤 처음 선택으로 맞힌
+                적이 없어요.
+              </p>
+            </div>
+          ))
+        )}
+      </div>
+      <p className={s.note}>
+        한 번의 선택은 원인을 확정하지 않습니다. 네 개 중 하나를 고르면 우연히
+        맞을 수도 있어서, 단서가 나온 단계는 다른 식으로 다시 확인합니다.
+        자동으로 채운 단계는 성공으로 세지 않습니다.
+      </p>
+    </>
+  );
+}
+
+function RecordLine({ r, item }: { r: QuestionRecord; item: RoundItem }) {
+  if (r.autoFilled)
+    return (
+      <p>
+        {r.kind ? STEP_KIND_LABEL[r.kind] : "단계"}: 자동 채움 (성공으로 세지
+        않음)
+      </p>
+    );
+  const first = r.picks[0];
+  let clue = "";
+  if (first !== undefined && first !== r.answerIndex) {
+    if (item.type === "guided" && r.stepIndex !== undefined)
+      clue = item.steps[r.stepIndex]!.choices[first]!.tag ?? "";
+    else if (item.type === "answer")
+      clue = item.choices[first]!.tag ?? "값 확인";
+    else if (item.type === "findError")
+      clue = `${first + 1}번 줄을 골랐음 · 실제 오류: ${item.tag}`;
+    else clue = "한 일 구별";
+  }
+  const label = r.kind ? STEP_KIND_LABEL[r.kind] : "답";
+  const result = r.revealed
+    ? first === undefined
+      ? "고르기 전에 풀이를 열었어요"
+      : "두 번 틀려 풀이를 확인"
+    : firstTry(r)
+      ? "첫 선택 정답"
+      : "다시 골라 정답";
+  return (
+    <p>
+      {label}: {result}
+      {first !== undefined ? ` · 첫 선택 ${first + 1}번` : ""}
+      {clue ? ` · 확인할 단서: ${clue}` : ""}
+    </p>
+  );
+}

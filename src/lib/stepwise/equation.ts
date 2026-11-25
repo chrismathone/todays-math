@@ -12,7 +12,6 @@ import {
   ONE,
   rat,
   ratEq,
-  ratLatex,
   sub,
   div,
   ZERO,
@@ -31,8 +30,14 @@ export interface Eq {
   readonly r: Side;
 }
 
-export const xt = (c: Rat | number): Term => ({ k: "x", c: typeof c === "number" ? rat(c) : c });
-export const nt = (v: Rat | number): Term => ({ k: "n", v: typeof v === "number" ? rat(v) : v });
+export const xt = (c: Rat | number): Term => ({
+  k: "x",
+  c: typeof c === "number" ? rat(c) : c,
+});
+export const nt = (v: Rat | number): Term => ({
+  k: "n",
+  v: typeof v === "number" ? rat(v) : v,
+});
 export const gt = (m: Rat | number, t: Term[]): Term => ({
   k: "g",
   m: typeof m === "number" ? rat(m) : m,
@@ -49,7 +54,10 @@ function termBody(t: Term): { neg: boolean; body: string } {
     return { neg: isNeg(t.c), body: one ? "x" : `${absLatex(t.c)}x` };
   }
   const one = Math.abs(t.m.n) === 1 && t.m.d === 1;
-  return { neg: isNeg(t.m), body: `${one ? "" : absLatex(t.m)}(${sideLatex(t.t)})` };
+  return {
+    neg: isNeg(t.m),
+    body: `${one ? "" : absLatex(t.m)}(${sideLatex(t.t)})`,
+  };
 }
 
 export function sideLatex(side: Side): string {
@@ -91,9 +99,7 @@ export function evalSide(side: Side, x: Rat): Rat {
 }
 
 export type Solution =
-  | { kind: "one"; x: Rat }
-  | { kind: "none" }
-  | { kind: "all" };
+  { kind: "one"; x: Rat } | { kind: "none" } | { kind: "all" };
 
 export function solutionOf(e: Eq): Solution {
   const l = linearOf(e.l);
@@ -122,7 +128,9 @@ function scaleTerm(t: Term, f: Rat): Term {
 
 /** 괄호를 푼다(분배법칙) — 항을 모으지는 않는다. */
 export function expandSide(side: Side): Term[] {
-  return side.flatMap((t) => (t.k === "g" ? t.t.map((u) => scaleTerm(u, t.m)) : [t]));
+  return side.flatMap((t) =>
+    t.k === "g" ? t.t.map((u) => scaleTerm(u, t.m)) : [t],
+  );
 }
 
 /** 동류항끼리 — x 항이 먼저, 0 인 항은 지운다. */
@@ -144,7 +152,12 @@ export function addBoth(e: Eq, t: Term): Eq {
 
 /** 양변에 같은 수를 곱하고 정리한다(나눌 때는 역수). */
 export function mulBoth(e: Eq, f: Rat): Eq {
-  return combine(eq(e.l.map((t) => scaleTerm(t, f)), e.r.map((t) => scaleTerm(t, f))));
+  return combine(
+    eq(
+      e.l.map((t) => scaleTerm(t, f)),
+      e.r.map((t) => scaleTerm(t, f)),
+    ),
+  );
 }
 
 export { ONE, neg };
