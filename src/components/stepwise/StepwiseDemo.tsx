@@ -580,7 +580,8 @@ function Question({ st, onChoose, onReveal, onUnderstood }: ItemProps) {
       </>
     );
     prompt = <MathText text={step.prompt} />;
-    list = true;
+    // 보기 넷은 2×2 — 짧은 식이 한쪽으로 몰리지 않게(원장님 2026-11-26). 폰 폭은 한 줄에 하나.
+    list = false;
     options = step.choices.map((c) => (
       <ChoiceLine
         key={`${c.act}|${c.latex}`}
