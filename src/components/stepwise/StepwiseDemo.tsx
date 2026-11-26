@@ -6,7 +6,14 @@
  * 기록은 이 화면을 연 동안에만 — DB 저장 없음.
  * 흐름 근거: docs/planning/stepwise-solve-handoff-20261125.md §8(원장님 · Codex 합의).
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { MathText } from "@/components/math/MathText";
 import { answerKey, useAnswerKeys } from "@/components/math-srs/useAnswerKeys";
 import { EnterKey, NumberKey } from "@/components/math-srs/AnswerKeyCaps";
@@ -31,6 +38,13 @@ import {
   type RoundRole,
 } from "@/lib/stepwise/round";
 import s from "./stepwise.module.css";
+import {
+  BOARD_FONTS,
+  BoardInk,
+  GOOGLE_FONTS_HREF,
+  Ink,
+  type BoardFont,
+} from "./boardInk";
 
 const m = (latex: string) => `$${latex}$`;
 const eqText = (e: Eq) => m(toLatex(e));
@@ -199,6 +213,9 @@ export function StepwiseDemo({ initialSeed }: { initialSeed: number }) {
   const [st, setSt] = useState<State>(() => freshState(initialSeed));
   const [view, setView] = useState<"student" | "teacher">("student");
   const [board, setBoard] = useState<Board>("chalk");
+  const fontId = useSyncExternalStore(subscribeFont, readFont, () => "default");
+  const font = BOARD_FONTS.find((f) => f.id === fontId) ?? BOARD_FONTS[0]!;
+  const pickFont = useCallback((id: string) => writeFont(id), []);
   const [announce, setAnnounce] = useState("");
   const scope = useRef<HTMLDivElement>(null);
   const lastAction = useRef(0);
@@ -276,6 +293,8 @@ export function StepwiseDemo({ initialSeed }: { initialSeed: number }) {
 
   return (
     <div className={s.root} ref={scope}>
+      {/* 시안에서만 — 손글씨 글꼴 후보를 Google Fonts 에서 읽는다(정식 화면은 글꼴 파일을 저장소에) */}
+      <link rel="stylesheet" href={GOOGLE_FONTS_HREF} />
       <header className={s.top}>
         <div className={s.brand}>
           오늘 수학 <span className={s.proto}>단계별 풀이 · 시안</span>
@@ -319,6 +338,7 @@ export function StepwiseDemo({ initialSeed }: { initialSeed: number }) {
           </div>
         </div>
       </header>
+      <FontList fontId={fontId} onPick={pickFont} />
       <main className={s.body}>
         {view === "teacher" ? (
           <Teacher st={st} />
@@ -335,6 +355,7 @@ export function StepwiseDemo({ initialSeed }: { initialSeed: number }) {
               <ItemView
                 st={st}
                 board={board}
+                font={font}
                 onChoose={choose}
                 onReveal={reveal}
                 onUnderstood={understood}
@@ -439,6 +460,75 @@ function Progress({ st }: { st: State }) {
 }
 
 type Board = "chalk" | "white";
+const FONT_KEY = "stepwise.boardFont";
+const FONT_EVENT = "stepwise-board-font";
+/** 고른 글꼴 — 이 브라우저에만 기억한다(저장소를 못 써도 이 화면을 연 동안은 유지). */
+let fontMemory: string | null = null;
+function readFont(): string {
+  if (fontMemory) return fontMemory;
+  try {
+    const saved = localStorage.getItem(FONT_KEY);
+    if (saved && BOARD_FONTS.some((f) => f.id === saved)) return saved;
+  } catch {
+    /* 저장소를 못 쓰면 기본 */
+  }
+  return "default";
+}
+function writeFont(id: string) {
+  fontMemory = id;
+  try {
+    localStorage.setItem(FONT_KEY, id);
+  } catch {
+    /* 무시 */
+  }
+  window.dispatchEvent(new Event(FONT_EVENT));
+}
+function subscribeFont(cb: () => void) {
+  window.addEventListener(FONT_EVENT, cb);
+  window.addEventListener("storage", cb);
+  return () => {
+    window.removeEventListener(FONT_EVENT, cb);
+    window.removeEventListener("storage", cb);
+  };
+}
+
+/** 판 글씨의 글꼴 — 손글씨면 앱 글꼴을 뒤에 둔다(없는 글자 대비). */
+function fontStyle(
+  font: BoardFont | undefined,
+): React.CSSProperties | undefined {
+  return font?.family
+    ? { fontFamily: `${font.family}, var(--font-pretendard), sans-serif` }
+    : undefined;
+}
+
+/** 왼쪽 글꼴 목록 — 누르면 판과 보기 칠판의 글씨가 바뀐다. */
+function FontList({
+  fontId,
+  onPick,
+}: {
+  fontId: string;
+  onPick: (id: string) => void;
+}) {
+  return (
+    <nav className={s.fontList} aria-label="칠판 글꼴">
+      <p className={s.fontListTitle}>칠판 글꼴</p>
+      {BOARD_FONTS.map((f) => (
+        <button
+          key={f.id}
+          type="button"
+          className={s.fontButton}
+          aria-pressed={f.id === fontId}
+          onClick={() => onPick(f.id)}
+        >
+          <span className={s.fontSample} style={fontStyle(f)}>
+            2x + 4 = 19
+          </span>
+          <span className={s.fontName}>{f.label}</span>
+        </button>
+      ))}
+    </nav>
+  );
+}
 
 /** 판에 쓰는 시간 — 글이 길수록 길게, 그래도 기다리게 하지 않는다(0.3 ~ 1.1초). */
 function writeStyle(text: string, delayMs = 0): React.CSSProperties {
@@ -452,6 +542,7 @@ function writeStyle(text: string, delayMs = 0): React.CSSProperties {
 interface ItemProps {
   st: State;
   board?: Board;
+  font?: BoardFont;
   onChoose: (i: number) => void;
   onReveal: () => void;
   onUnderstood: () => void;
@@ -467,54 +558,63 @@ function ItemView(p: ItemProps) {
       <aside className={s.source}>
         <div
           className={`${s.board} ${p.board === "white" ? s.boardWhite : s.boardChalk}`}
+          style={fontStyle(p.font)}
         >
-          <span className={s.sourceLabel}>{src.label}</span>
-          {src.lines.map((line, i) => (
-            <div
-              key={`${st.round}-${st.index}-${i}`}
-              className={`${s.question} ${s.write}`}
-              style={writeStyle(line, i * 250)}
-            >
-              <MathText text={line} />
-            </div>
-          ))}
-          {it.type === "guided" && <Trail st={st} item={it} />}
-          {it.type === "concept" && it.lines && (
-            <ol className={s.trailList} aria-label="풀이">
-              {it.lines.map((line, i) => (
-                <li key={`${st.round}-${st.index}-${i}`} className={s.line}>
-                  <span className={s.mark} />
-                  {line === "?" && st.phase !== "itemDone" ? (
-                    <span className={s.blankLine} aria-label="고를 줄">
-                      ?
-                    </span>
-                  ) : (
-                    <span
-                      className={`${s.lineMath} ${s.write}`}
-                      style={writeStyle(line, i * 300)}
-                    >
-                      {line === "?" ? (
-                        <span className={s.circled}>
-                          <MathText text={it.choices[it.answerIndex]!.text} />
-                        </span>
-                      ) : (
-                        <MathText text={line} />
-                      )}
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ol>
-          )}
-          {st.phase === "itemDone" && <BoardFinish st={st} />}
+          <BoardInk font={p.font ?? BOARD_FONTS[0]!}>
+            <span className={s.sourceLabel}>{src.label}</span>
+            {src.lines.map((line, i) => (
+              <div
+                key={`${st.round}-${st.index}-${i}`}
+                className={`${s.question} ${s.write}`}
+                style={writeStyle(line, i * 250)}
+              >
+                <Ink text={line} />
+              </div>
+            ))}
+            {it.type === "guided" && <Trail st={st} item={it} />}
+            {it.type === "concept" && it.lines && (
+              <ol className={s.trailList} aria-label="풀이">
+                {it.lines.map((line, i) => (
+                  <li key={`${st.round}-${st.index}-${i}`} className={s.line}>
+                    <span className={s.mark} />
+                    {line === "?" && st.phase !== "itemDone" ? (
+                      <span className={s.blankLine} aria-label="고를 줄">
+                        ?
+                      </span>
+                    ) : (
+                      <span
+                        className={`${s.lineMath} ${s.write}`}
+                        style={writeStyle(line, i * 300)}
+                      >
+                        {line === "?" ? (
+                          <span className={s.circled}>
+                            <Ink text={it.choices[it.answerIndex]!.text} />
+                          </span>
+                        ) : (
+                          <Ink text={line} />
+                        )}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            )}
+            {st.phase === "itemDone" && <BoardFinish st={st} />}
+          </BoardInk>
         </div>
         <div
           className={`${s.tray} ${p.board === "white" ? s.boardWhite : s.boardChalk}`}
           aria-hidden="true"
         />
       </aside>
-      <section className={s.panel} aria-label="지금 물음">
-        {st.phase === "itemDone" ? <ItemDone {...p} /> : <Question {...p} />}
+      <section
+        className={`${s.panel} ${s.board} ${s.questionBoard} ${p.board === "white" ? s.boardWhite : s.boardChalk}`}
+        style={fontStyle(p.font)}
+        aria-label="지금 물음"
+      >
+        <BoardInk font={p.font ?? BOARD_FONTS[0]!}>
+          {st.phase === "itemDone" ? <ItemDone {...p} /> : <Question {...p} />}
+        </BoardInk>
       </section>
     </div>
   );
@@ -555,7 +655,7 @@ function BoardFinish({ st }: { st: State }) {
       <div className={s.boardNote}>
         <div className={s.write} style={writeStyle(it.reason)}>
           <span className={s.circled}>{it.answerIndex + 1}번 줄</span>{" "}
-          <MathText text={it.reason} />
+          <Ink text={it.reason} />
         </div>
       </div>
     );
@@ -563,15 +663,15 @@ function BoardFinish({ st }: { st: State }) {
     body = (
       <div className={s.boardNote}>
         <div className={s.write}>
-          <MathText text={eqText(it.before)} />
+          <Ink text={eqText(it.before)} />
         </div>
         <div className={s.write} style={writeStyle("", 300)}>
           <span className={s.circled}>
-            <MathText text={it.choices[it.answerIndex]!.text} />
+            <Ink text={it.choices[it.answerIndex]!.text} />
           </span>
         </div>
         <div className={s.write} style={writeStyle("", 600)}>
-          <MathText text={eqText(it.after)} />
+          <Ink text={eqText(it.after)} />
         </div>
       </div>
     );
@@ -580,7 +680,7 @@ function BoardFinish({ st }: { st: State }) {
       <div className={s.boardNote}>
         <div className={s.write}>
           <span className={s.circled}>
-            <MathText text={it.choices[it.answerIndex]!.text} />
+            <Ink text={it.choices[it.answerIndex]!.text} />
           </span>
         </div>
         {/* 대입은 동그라미 친 보기에 두 쪽 값이 이미 있다 — 첫 줄(값)은 되풀이하지 않는다 */}
@@ -591,7 +691,7 @@ function BoardFinish({ st }: { st: State }) {
               className={s.write}
               style={writeStyle(line, 300 + i * 300)}
             >
-              <MathText text={line} />
+              <Ink text={line} />
             </div>
           ),
         )}
@@ -602,7 +702,7 @@ function BoardFinish({ st }: { st: State }) {
       <div className={s.boardNote}>
         {it.explain.map((line, i) => (
           <div key={i} className={s.write} style={writeStyle(line, i * 300)}>
-            <MathText text={line} />
+            <Ink text={line} />
           </div>
         ))}
       </div>
@@ -645,8 +745,7 @@ function NoteLine({
             className={`${s.stepNote} ${s.write}`}
             style={writeStyle(note.rule + note.act)}
           >
-            <span className={s.rule}>{note.rule}</span>{" "}
-            <MathText text={note.act} />
+            <span className={s.rule}>{note.rule}</span> <Ink text={note.act} />
           </span>
         )}
         <span
@@ -655,10 +754,10 @@ function NoteLine({
         >
           {circled ? (
             <span className={s.circled}>
-              <MathText text={eqText(eq)} />
+              <Ink text={eqText(eq)} />
             </span>
           ) : (
-            <MathText text={eqText(eq)} />
+            <Ink text={eqText(eq)} />
           )}
         </span>
       </div>
@@ -730,11 +829,10 @@ function ChoiceLine({ note, eq }: { note?: StepNote; eq?: Eq }) {
     <span className={s.choiceLine}>
       {note && (
         <span className={s.stepNote}>
-          <span className={s.rule}>{note.rule}</span>{" "}
-          <MathText text={note.act} />
+          <span className={s.rule}>{note.rule}</span> <Ink text={note.act} />
         </span>
       )}
-      {eq && <MathText text={eqText(eq)} />}
+      {eq && <Ink text={eqText(eq)} />}
     </span>
   );
 }
@@ -745,6 +843,7 @@ function Choice({
   right,
   disabled,
   onChoose,
+  note,
   children,
 }: {
   index: number;
@@ -753,11 +852,13 @@ function Choice({
   disabled: boolean;
   onChoose: (i: number) => void;
   children: React.ReactNode;
+  /** 방금 틀린 보기 위에 덮어 보일 까닭 — 칠판이 늘지 않게 보기 자리 안에서(원장님 2026-11-26). */
+  note?: string;
 }) {
   return (
     <button
       type="button"
-      className={`${s.choiceButton} ${s.choiceBoard} ${wrong ? s.choiceWrong : ""} ${right ? s.choiceRight : ""}`}
+      className={`${s.choiceButton} ${wrong ? s.choiceWrong : ""} ${right ? s.choiceRight : ""}`}
       disabled={disabled || wrong}
       aria-keyshortcuts={answerKey(index)}
       data-answer-control=""
@@ -765,18 +866,25 @@ function Choice({
     >
       <span className={s.choiceCopy}>{children}</span>
       <NumberKey index={index} className={s.choiceKey} />
+      {note && (
+        <span
+          className={`${s.choiceNote} ${index === 0 ? s.choiceNoteBelow : ""}`}
+          role="status"
+        >
+          <Ink text={note} />
+        </span>
+      )}
     </button>
   );
 }
 
-function Question({ st, board, onChoose, onReveal, onUnderstood }: ItemProps) {
+function Question({ st, onChoose, onReveal, onUnderstood }: ItemProps) {
   const it = st.item;
   const role = ROUND_ROLES[st.index]!;
   let head: React.ReactNode;
   let prompt: React.ReactNode;
   let live: React.ReactNode = null;
   let options: React.ReactNode[] = [];
-  let list = false;
   let revealBody: React.ReactNode = null;
 
   if (it.type === "guided") {
@@ -791,9 +899,7 @@ function Question({ st, board, onChoose, onReveal, onUnderstood }: ItemProps) {
         </span>
       </>
     );
-    prompt = <MathText text={step.prompt} />;
-    // 보기 넷은 2×2 — 짧은 식이 한쪽으로 몰리지 않게(원장님 2026-11-26). 폰 폭은 한 줄에 하나.
-    list = false;
+    prompt = <Ink text={step.prompt} />;
     options = step.choices.map((c) => (
       <ChoiceLine
         key={`${c.act}|${c.latex}`}
@@ -818,7 +924,6 @@ function Question({ st, board, onChoose, onReveal, onUnderstood }: ItemProps) {
       </>
     );
     prompt = "이 풀이에서 처음으로 틀린 줄은?";
-    list = true;
     options = it.lines.map((l, i) => (
       <ChoiceLine key={i} note={it.notes[i]} eq={l} />
     ));
@@ -827,9 +932,9 @@ function Question({ st, board, onChoose, onReveal, onUnderstood }: ItemProps) {
     revealBody = (
       <>
         <strong>{it.answerIndex + 1}번 줄이 틀렸어요</strong>
-        <MathText text={it.reason} />
+        <Ink text={it.reason} />
         <span className={s.small}>바로 앞 식</span>
-        <MathText text={eqText(before)} />
+        <Ink text={eqText(before)} />
       </>
     );
   } else if (it.type === "answer") {
@@ -839,9 +944,9 @@ function Question({ st, board, onChoose, onReveal, onUnderstood }: ItemProps) {
         <span className={s.count}>답 고르기</span>
       </>
     );
-    prompt = <MathText text={`$x$의 값은?`} />;
+    prompt = <Ink text={`$x$의 값은?`} />;
     options = it.choices.map((c) => (
-      <MathText key={c.latex} text={m(`x = ${c.latex}`)} />
+      <Ink key={c.latex} text={m(`x = ${c.latex}`)} />
     ));
     revealBody = (
       <>
@@ -860,21 +965,20 @@ function Question({ st, board, onChoose, onReveal, onUnderstood }: ItemProps) {
         <span className={s.count}>개념 물음</span>
       </>
     );
-    prompt = <MathText text={it.prompt} />;
-    list = it.form === "moveMeaning";
+    prompt = <Ink text={it.prompt} />;
     options = it.choices.map((c) => (
       <span key={c.text} className={s.choiceText}>
-        <MathText text={c.text} />
+        <Ink text={c.text} />
       </span>
     ));
     revealBody = (
       <>
         <strong>
-          <MathText text={it.choices[it.answerIndex]!.text} />
+          <Ink text={it.choices[it.answerIndex]!.text} />
         </strong>
         {it.explain.map((line, i) => (
           <div key={i}>
-            <MathText text={line} />
+            <Ink text={line} />
           </div>
         ))}
       </>
@@ -890,25 +994,25 @@ function Question({ st, board, onChoose, onReveal, onUnderstood }: ItemProps) {
     live = (
       <div className={s.live}>
         <span className={s.liveMath}>
-          <MathText text={eqText(it.before)} />
+          <Ink text={eqText(it.before)} />
         </span>
         <span className={s.liveArrow} aria-hidden="true">
           ↓
         </span>
         <span className={s.liveMath}>
-          <MathText text={eqText(it.after)} />
+          <Ink text={eqText(it.after)} />
         </span>
       </div>
     );
     options = it.choices.map((c) => (
       <span key={c.text} className={s.choiceText}>
-        <MathText text={c.text} />
+        <Ink text={c.text} />
       </span>
     ));
     revealBody = (
       <>
         <strong>한 일</strong>
-        <MathText text={it.choices[it.answerIndex]!.text} />
+        <Ink text={it.choices[it.answerIndex]!.text} />
       </>
     );
   }
@@ -937,9 +1041,7 @@ function Question({ st, board, onChoose, onReveal, onUnderstood }: ItemProps) {
         </>
       ) : (
         <>
-          <div
-            className={`${s.choices} ${list ? s.choicesList : ""} ${board === "white" ? s.boardWhite : s.boardChalk}`}
-          >
+          <div className={`${s.choices} ${s.choicesList}`}>
             {options.map((node, i) => (
               <Choice
                 key={i}
@@ -948,16 +1050,16 @@ function Question({ st, board, onChoose, onReveal, onUnderstood }: ItemProps) {
                 right={false}
                 disabled={false}
                 onChoose={onChoose}
+                note={
+                  st.feedback && st.picks[st.picks.length - 1] === i
+                    ? st.feedback
+                    : undefined
+                }
               >
                 {node}
               </Choice>
             ))}
           </div>
-          {st.feedback && (
-            <div className={s.feedback} role="status">
-              <MathText text={st.feedback} />
-            </div>
-          )}
           <div className={s.actions}>
             <button
               type="button"

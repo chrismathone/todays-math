@@ -240,15 +240,133 @@
 .actionsEnd { justify-content: flex-end; }
 @media (prefers-reduced-motion: reduce) { .circled { animation: none; } }
 
-/* 보기마다 간이 칠판 — 틀만 얇게, 받침 · 분필은 없다(원장님 2026-11-26 «항목별로 간이 칠판 · 하단 분필이나 이런건 말고»). */
-.choices .choiceBoard {
-  border: 7px solid transparent; border-radius: 0; border-image: var(--board-frame) var(--frame-slice) stretch;
-  background: var(--board-surface) repeat var(--board-base); background-clip: padding-box; color: var(--board-ink);
-  box-shadow: inset 0 2px 6px var(--recess); padding: 10px 40px 10px 14px;
+/* 칠판 글꼴 목록 — 넓은 화면은 왼쪽에 붙고, 좁으면 머리 아래 한 줄로 */
+.fontList {
+  position: fixed; left: 16px; top: 76px; width: 188px; max-height: calc(100dvh - 92px); overflow-y: auto;
+  display: grid; gap: 4px; padding: 10px; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; z-index: 5;
 }
-.choices .choiceBoard:not(:disabled):hover { background: var(--board-surface) repeat var(--board-base); filter: brightness(1.12); border-color: transparent; }
-.choices .choiceBoard .stepNote { color: var(--board-ink); opacity: .88; }
-.choices .choiceBoard .rule { background: transparent; border: 1px solid currentColor; color: var(--board-tag); }
-.choices .choiceBoard.choiceWrong { color: var(--board-ink); opacity: .55; box-shadow: inset 0 0 0 2px var(--amber); }
-.choices .choiceBoard.choiceRight { box-shadow: inset 0 0 0 2px var(--green); }
-.choices .choiceBoard .choiceKey { right: 7px; bottom: 6px; }
+.fontListTitle { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 2px; }
+.fontButton {
+  display: grid; gap: 0; text-align: left; padding: 4px 9px; border: 1.5px solid transparent; border-radius: 9px;
+  background: #203e34; color: #f4f5e9; cursor: pointer;
+}
+.fontButton:hover { border-color: #9bb1df; }
+.fontButton[aria-pressed="true"] { border-color: var(--blue); box-shadow: 0 0 0 2px #c9d6fb; }
+.fontSample { font-size: 17px; line-height: 1.25; }
+.fontName { font-size: 11px; opacity: .8; }
+@container (max-width: 1239px) {
+  .fontList {
+    position: static; width: auto; max-width: 780px; max-height: none; margin: 10px auto 0; padding: 8px 18px;
+    display: flex; gap: 6px; overflow-x: auto; background: transparent; border: 0;
+  }
+  .fontListTitle { display: none; }
+  .fontButton { flex: 0 0 auto; }
+}
+/* 손글씨 수식 — 숫자 · 기호를 그 글꼴로, 분수는 위아래로 */
+.hand { line-height: 1.35; }
+.handMath { white-space: nowrap; letter-spacing: .02em; }
+.handFrac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; font-size: .8em; line-height: 1.05; margin: 0 .12em; }
+.handNum { border-bottom: 1.5px solid currentColor; padding: 0 .15em; }
+
+/* ── 넓은 화면: 왼쪽 풀이 칠판 · 오른쪽 물음 칠판(원장님 2026-11-26 «좌우로 — 세로 스크롤이 안 생기게, 공간 활용»).
+   보기 넷은 물음 칠판 안에 분필 상자로 적는다(«큰 칠판 안에 4개의 보기»). 좁으면 위아래로. ── */
+.questionBoard { padding: calc(var(--frame-width) + 13px) calc(var(--frame-width) + 14px) calc(var(--frame-width) + 14px); }
+.questionBoard .label { color: var(--board-tag); }
+.questionBoard .count, .questionBoard .small, .questionBoard .muted { color: var(--board-ink); opacity: .75; }
+.questionBoard .prompt { color: var(--board-ink); }
+.questionBoard .choices { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; gap: 8px; }
+.questionBoard .choiceButton {
+  min-height: 50px; padding: 8px 40px 8px 12px; background: transparent; color: var(--board-ink); border-radius: 10px;
+  border: 2px dashed color-mix(in srgb, var(--board-ink) 42%, transparent);
+}
+.questionBoard .choiceButton:not(:disabled):hover {
+  background: color-mix(in srgb, var(--board-ink) 8%, transparent); border-color: color-mix(in srgb, var(--board-ink) 80%, transparent);
+}
+.questionBoard .choiceWrong { opacity: .45; border-color: var(--board-accent); color: var(--board-ink); background: transparent; }
+.questionBoard .stepNote { color: var(--board-ink); opacity: .88; }
+.questionBoard .rule { background: transparent; border: 1px solid currentColor; color: var(--board-tag); }
+.questionBoard .choiceText { color: var(--board-ink); }
+.questionBoard .feedback { background: transparent; border: 1.5px dashed var(--board-accent); color: var(--board-accent); }
+.questionBoard .reveal { background: color-mix(in srgb, var(--board-ink) 7%, transparent); color: var(--board-ink); }
+.questionBoard .quiet { color: var(--board-ink); opacity: .75; }
+.questionBoard .quiet:hover { color: var(--board-ink); opacity: 1; }
+.questionBoard .actions { margin-top: auto; padding-top: 12px; }
+
+@container (min-width: 960px) {
+  .top, .body, .bottom { max-width: 1180px; }
+  .workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; padding: 18px; }
+  .source { padding: 0; }
+  .panel.questionBoard { min-height: 430px; }
+}
+@container (min-width: 1240px) {
+  /* 왼쪽 글꼴 목록(폭 188 + 여백) 자리를 비우고 가운데 — @container 는 .root 자신이 아니라 자식에만 걸린다 */
+  .top, .body, .bottom { max-width: 1120px; margin-left: max(220px, calc((100cqw - 1120px) / 2)); margin-right: auto; }
+}
+.questionBoard .button { font-family: var(--font-pretendard), system-ui, sans-serif; }
+
+/* 크게(원장님 2026-11-26 «좀 더 키워야겠다 전체적으로. 잘 안 보이네») — 판과 물음 칠판의 글씨 · 보기 */
+.board .sourceLabel, .questionBoard .label, .questionBoard .count { font-size: 14px; }
+.board .question { font-size: 30px; }
+.board .lineMath { font-size: 25px; }
+.board .stepNote { font-size: 16px; }
+.board .rule { font-size: 13px; padding: 0 7px; }
+.board .line { grid-template-columns: 30px minmax(0, 1fr); }
+.board .mark { font-size: 15px; }
+.board .boardNote { font-size: 19px; }
+.board .boardResult { font-size: 20px; }
+.questionBoard .prompt { font-size: 27px; margin-bottom: 14px; }
+.questionBoard .choiceButton { font-size: 21px; min-height: 58px; padding: 9px 44px 9px 14px; }
+.questionBoard .choiceText { font-size: 20px; }
+.questionBoard .feedback, .questionBoard .reveal { font-size: 17px; }
+.questionBoard .quiet { font-size: 14px; }
+.questionBoard .choiceKey { min-width: 22px; height: 22px; font-size: 13px; }
+.questionBoard .button { font-size: 16px; min-height: 46px; padding: 0 20px; }
+.board .blankLine { width: 150px; height: 40px; font-size: 18px; }
+@container (min-width: 960px) {
+  .board { min-height: 500px; }
+  .panel.questionBoard { min-height: 500px; }
+}
+@container (max-width: 600px) {
+  .board .question { font-size: 25px; }
+  .board .lineMath { font-size: 22px; }
+  .questionBoard .prompt { font-size: 23px; }
+  .questionBoard .choiceButton { font-size: 19px; }
+  .questionBoard .choiceText { font-size: 18px; }
+}
+
+/* 좌우 칠판 높이를 같게 — 더 긴 쪽에 맞춰 둘이 같이 늘고, 오른쪽 칠판의 아래 끝은 왼쪽 판의 틀(받침 위)에 맞춘다(원장님 «우측 칠판이 더 커지는데»). */
+@container (min-width: 960px) {
+  .workspace { align-items: stretch; }
+  .source { display: flex; flex-direction: column; }
+  .source > .board { flex: 1 1 auto; }
+  .panel.questionBoard { margin-bottom: calc(var(--tray-height) + var(--tray-overlap)); min-height: 0; }
+  .board { min-height: 480px; }
+}
+
+/* 틀린 보기 — 보기는 그대로 보이고, 그 위에 첨삭 말풍선이 붙는다(원장님 «말풍선 같은 느낌으로 덧붙인다 — 첨삭 느낌»).
+   말풍선은 판 위에 떠 있어 판이 늘지 않는다. 보기에는 분필 줄 하나만 긋는다. */
+.questionBoard .choiceWrong { opacity: 1; }
+.questionBoard .choiceWrong .choiceCopy { opacity: .75; }
+.questionBoard .choiceWrong::after {
+  content: ""; position: absolute; left: 10px; right: 40px; top: 50%; height: 2px; pointer-events: none;
+  background: var(--board-accent); opacity: .75; transform: rotate(-1.2deg); border-radius: 2px;
+}
+.choiceNote {
+  position: absolute; z-index: 3; right: 30px; bottom: calc(100% - 10px); max-width: min(78%, 360px);
+  padding: 7px 13px 8px; border: 2px solid var(--board-accent, #875510); border-radius: 14px;
+  background: var(--board-base, #fff); color: var(--board-accent, #875510);
+  font-size: 15px; line-height: 1.4; font-weight: 600; text-align: left; word-break: keep-all;
+  box-shadow: 0 4px 10px #0000003d; transform: rotate(-1.5deg); pointer-events: none;
+  animation: noteIn 200ms ease-out both;
+}
+.choiceNote::after {
+  /* 꼬리 — 아래 보기를 가리킨다 */
+  content: ""; position: absolute; left: 26px; bottom: -9px; width: 14px; height: 14px;
+  background: var(--board-base, #fff); border-right: 2px solid var(--board-accent, #875510); border-bottom: 2px solid var(--board-accent, #875510);
+  transform: rotate(45deg);
+}
+/* 첫 보기는 위에 물음이 있어 아래로 연다 — 꼬리는 위를 가리킨다 */
+.choiceNoteBelow { bottom: auto; top: calc(100% - 10px); }
+.choiceNoteBelow::after { bottom: auto; top: -9px; transform: rotate(225deg); }
+@keyframes noteIn { from { opacity: 0; transform: translateY(4px) rotate(-1.5deg); } to { opacity: 1; transform: rotate(-1.5deg); } }
+@media (prefers-reduced-motion: reduce) { .choiceNote { animation: none; } }
