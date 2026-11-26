@@ -479,7 +479,28 @@ function Trail({ st, item }: { st: State; item: GuidedItem }) {
           />
         );
       })}
-      {!done && (
+      {!done && item.steps[st.step]?.ask === "why" && (
+        <li className={s.line}>
+          <span className={s.mark} />
+          <div className={s.lineBody}>
+            <span className={s.stepNote}>
+              <span className={s.blankNote} aria-label="이 줄의 까닭">
+                ?
+              </span>
+            </span>
+            <span className={s.lineMath}>
+              <MathText
+                text={eqText(
+                  item.steps[st.step]!.choices[
+                    item.steps[st.step]!.answerIndex
+                  ]!.eq,
+                )}
+              />
+            </span>
+          </div>
+        </li>
+      )}
+      {!done && item.steps[st.step]?.ask !== "why" && (
         <li className={s.line}>
           <span className={s.mark} />
           <span className={s.blankLine} aria-label="다음 줄">
@@ -492,7 +513,7 @@ function Trail({ st, item }: { st: State; item: GuidedItem }) {
 }
 
 /** 보기 · 풀이 보기 안의 한 줄 — 규칙 · 한 일, 그 아래 식. */
-function ChoiceLine({ note, eq }: { note?: StepNote; eq: Eq }) {
+function ChoiceLine({ note, eq }: { note?: StepNote; eq?: Eq }) {
   return (
     <span className={s.choiceLine}>
       {note && (
@@ -501,7 +522,7 @@ function ChoiceLine({ note, eq }: { note?: StepNote; eq: Eq }) {
           <MathText text={note.act} />
         </span>
       )}
-      <MathText text={eqText(eq)} />
+      {eq && <MathText text={eqText(eq)} />}
     </span>
   );
 }
@@ -561,7 +582,11 @@ function Question({ st, onChoose, onReveal, onUnderstood }: ItemProps) {
     prompt = <MathText text={step.prompt} />;
     list = true;
     options = step.choices.map((c) => (
-      <ChoiceLine key={`${c.act}|${c.latex}`} note={c} eq={c.eq} />
+      <ChoiceLine
+        key={`${c.act}|${c.latex}`}
+        note={c}
+        eq={step.ask === "why" ? undefined : c.eq}
+      />
     ));
     revealBody = (
       <>
@@ -622,7 +647,7 @@ function Question({ st, onChoose, onReveal, onUnderstood }: ItemProps) {
         <span className={s.count}>이유 고르기</span>
       </>
     );
-    prompt = "윗줄에서 아랫줄로 바뀔 때 한 일은?";
+    prompt = "윗줄에 한 번 하면 아랫줄이 되는 일은?";
     live = (
       <div className={s.live}>
         <span className={s.liveMath}>

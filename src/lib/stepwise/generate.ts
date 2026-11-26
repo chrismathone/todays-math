@@ -11,10 +11,12 @@ import {
   equivalent,
   eq as mkEq,
   expand,
+  formKey,
   gt,
   linearOf,
   mulBoth,
   nt,
+  sameForm,
   solutionOf,
   toLatex,
   xt,
@@ -288,11 +290,22 @@ export const STEP_RULE: Record<StepKind, string> = {
   divide: "등식의 성질",
 };
 
+/** 분배법칙의 «한 일» — 괄호 앞의 수를 짚는다(«괄호를 풀면»보다 까닭이 보인다). */
+function distributeAct(e: Eq): string {
+  const gs = [...e.l, ...e.r].filter((t) => t.k === "g");
+  const g = gs[0];
+  if (gs.length !== 1 || !g || g.k !== "g")
+    return "괄호 앞의 수를 괄호 안 각 항에 곱하면";
+  return `${m(ratLatex(g.m))}${objectParticle(absPlain(g.m))} 괄호 안 각 항에 곱하면`;
+}
+
 export function actionFor(e: Eq, kind: StepKind): StepNote {
   const act =
     kind === "combine"
       ? "동류항끼리 계산하면"
-      : promptFor(e, kind).replace(/\?$/, "");
+      : kind === "distribute"
+        ? distributeAct(e)
+        : promptFor(e, kind).replace(/\?$/, "");
   return { rule: STEP_RULE[kind], act };
 }
 
@@ -571,7 +584,7 @@ function choicesFor(
     claimed: kind,
     ...actionFor(before, kind),
   };
-  const key = (c: { act: string; latex: string }) => `${c.act}|${c.latex}`;
+  const key = (c: { act: string; eq: Eq }) => `${c.act}|${formKey(c.eq)}`;
   const wrongResult = (k: StepKind): EqChoice[] => {
     const note = actionFor(before, k);
     return r
@@ -596,7 +609,7 @@ function choicesFor(
     ...(kind === "moveConst" || kind === "moveX" ? (["combine"] as const) : []),
   ];
   const misnamed: EqChoice[] = [...new Set(misnameKinds)]
-    .filter((k) => toLatex(applyKind(before, k)) !== correct.latex)
+    .filter((k) => !sameForm(applyKind(before, k), correctEq))
     .map((k) => ({
       ...correct,
       claimed: k,
@@ -624,11 +637,130 @@ function choicesFor(
   return { choices: all, answerIndex: all.indexOf(correct) };
 }
 
+/**
+ * 할 수 있는 일이 하나뿐인 단계(괄호 풀기)는 다음 줄을 보여 주고 **까닭**을 고른다(Codex 합의 2026-11-26).
+ * 보기마다 «그 일을 실제로 하면 나오는 줄»을 계산해 두고, 그 줄이 보여 준 줄과 같은 꼴이면 뺀다 —
+ * 맞는 까닭을 오답으로 만들지 않는다. 틀렸을 때는 그 일의 실제 결과를 보여 준다.
+ */
+function reasonChoicesFor(
+  before: Eq,
+  r: Rng,
+): { choices: EqChoice[]; answerIndex: number } | null {
+  const after = applyKind(before, "distribute");
+  const correct: EqChoice = {
+    eq: after,
+    latex: toLatex(after),
+    claimed: "distribute",
+    ...actionFor(before, "distribute"),
+  };
+  const g = before.l.find((t) => t.k === "g");
+  if (!g || g.k !== "g" || before.r.some((t) => t.k === "g")) return null;
+  const mW = m(ratLatex(g.m));
+  const mP = absPlain(g.m);
+  const mk = (
+    rule: string,
+    claimed: StepKind,
+    act: string,
+    eqv: Eq | null,
+    tag: string,
+  ): EqChoice | null =>
+    eqv && {
+      eq: eqv,
+      latex: toLatex(eqv),
+      claimed,
+      rule,
+      act,
+      tag,
+      reason: `그렇게 하면 나오는 줄: ${m(toLatex(eqv))}`,
+    };
+  const rule = STEP_RULE.distribute;
+  const sameRule = [
+    mk(
+      rule,
+      "distribute",
+      `${mW}${objectParticle(mP)} 괄호 안 첫 항에만 곱하면`,
+      replaceFirstGroup(before, (k, inn) => [
+        scale(inn[0]!, k),
+        ...inn.slice(1),
+      ]),
+      "분배를 첫 항에만",
+    ),
+    mk(
+      rule,
+      "distribute",
+      `${mW}${objectParticle(mP)} 괄호 안 수에만 곱하면`,
+      replaceFirstGroup(before, (k, inn) => [
+        inn[0]!,
+        ...inn.slice(1).map((t) => scale(t, k)),
+      ]),
+      "x항에 곱하지 않음",
+    ),
+    mk(
+      rule,
+      "distribute",
+      `${mW}${objectParticle(mP)} 괄호 안 수에 더하면`,
+      replaceFirstGroup(before, (k, inn) => [
+        inn[0]!,
+        ...inn.slice(1).map((t) => (t.k === "n" ? nt(add(t.v, k)) : t)),
+      ]),
+      "곱 대신 더함",
+    ),
+  ];
+  const outside = before.l.find((t) => t.k === "n");
+  const otherRule = [
+    outside && outside.k === "n"
+      ? mk(
+          STEP_RULE.moveConst,
+          "moveConst",
+          addPhrase(nt(neg(outside.v)), "면?").replace(/\?$/, ""),
+          mkEq(
+            before.l.filter((t) => t !== outside),
+            combine(mkEq([...before.r, nt(neg(outside.v))], [])).l,
+          ),
+          "한 일 혼동",
+        )
+      : null,
+    !ratEq(abs(g.m), ONE)
+      ? mk(
+          STEP_RULE.divide,
+          "divide",
+          `양변을 ${mW}${toParticle(mP)} 나누면`,
+          mulBoth(before, div(ONE, g.m)),
+          "한 일 혼동",
+        )
+      : null,
+    mk(
+      STEP_RULE.combine,
+      "combine",
+      "동류항끼리 계산하면",
+      combine(before),
+      "한 일 혼동",
+    ),
+  ];
+  const ok = (c: EqChoice | null): c is EqChoice =>
+    !!c && !sameForm(c.eq, after) && c.act !== correct.act;
+  const a = r.shuffle(sameRule.filter(ok));
+  const b = r.shuffle(otherRule.filter(ok));
+  const order: EqChoice[] = [];
+  const first = r.next() < 0.5 ? b : a;
+  const second = first === a ? b : a;
+  for (let i = 0; i < 3; i++) {
+    if (first[i]) order.push(first[i]!);
+    if (second[i]) order.push(second[i]!);
+  }
+  const pool = order.slice(0, 3);
+  if (pool.length < 3) return null;
+  const all = r.shuffle([correct, ...pool]);
+  return { choices: all, answerIndex: all.indexOf(correct) };
+}
+
 /* ── 문항: 안내 풀이 ─────────────────────────────────────────────── */
 
 export interface GuidedStep {
   kind: StepKind;
   before: Eq;
+  /** next — 다음 줄을 고른다 · why — 다음 줄을 보여 주고 그 까닭을 고른다(괄호 풀기). */
+  ask: "next" | "why";
   prompt: string;
   choices: EqChoice[];
   answerIndex: number;
@@ -663,7 +795,8 @@ export function buildGuidedItem(
     let cur = problem.eq;
     let ok = true;
     for (const { kind, eq: next } of solvePath(problem.eq)) {
-      const c = choicesFor(cur, kind, r);
+      const why = kind === "distribute";
+      const c = why ? reasonChoicesFor(cur, r) : choicesFor(cur, kind, r);
       if (!c) {
         ok = false;
         break;
@@ -671,7 +804,8 @@ export function buildGuidedItem(
       steps.push({
         kind,
         before: cur,
-        prompt: "다음 줄은?",
+        ask: why ? "why" : "next",
+        prompt: why ? "이 줄이 나온 까닭은?" : "다음 줄은?",
         ...c,
         autoFilled: mastered.has(kind),
       });
@@ -956,7 +1090,6 @@ export function buildWhyItem(tier: Tier, seed: number): WhyItem {
       const after = path[k]!.eq;
       const ops = opsFor(before, path[k]!.kind);
       if (!ops) continue;
-      const target = toLatex(after);
       const seen = new Set([ops.correct.text]);
       const ds = r.shuffle(ops.distractors).filter((d) => {
         if (seen.has(d.text)) return false;
@@ -966,7 +1099,7 @@ export function buildWhyItem(tier: Tier, seed: number): WhyItem {
         } catch {
           return false;
         }
-        if (toLatex(res) === target) return false;
+        if (sameForm(res, after)) return false;
         seen.add(d.text);
         return true;
       });

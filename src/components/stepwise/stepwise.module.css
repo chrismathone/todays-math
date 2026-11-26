@@ -63,6 +63,10 @@
   display: inline-grid; place-items: center; width: 120px; height: 34px; border: 1.5px dashed #9db8e1; border-radius: 8px;
   background: var(--soft); color: #345fc1; font-weight: 650;
 }
+.blankNote {
+  display: inline-grid; place-items: center; min-width: 64px; height: 22px; border: 1.5px dashed #9db8e1; border-radius: 6px;
+  background: var(--soft); color: #345fc1; font-weight: 650;
+}
 /* 쓴 규칙 · 한 일 — 풀이 줄과 보기에 같은 모양 */
 .stepNote { display: block; font-size: 13px; color: var(--muted); line-height: 1.5; word-break: keep-all; }
 .rule {

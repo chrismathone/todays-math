@@ -75,6 +75,30 @@ export function toLatex(e: Eq): string {
   return `${sideLatex(e.l)} = ${sideLatex(e.r)}`;
 }
 
+/** 한 변의 항들 — 차례를 뺀 꼴(부호를 붙인 항 글자의 정렬). */
+function sideShape(side: Side): string {
+  return side
+    .map((t) => {
+      const { neg: n, body } = termBody(t);
+      return (n ? "-" : "+") + body;
+    })
+    .sort()
+    .join(" ");
+}
+
+/**
+ * 같은 줄인가 — 항의 차례 · 양변의 자리만 다른 것은 같은 줄로 본다(`3x + 18 = 30` 과 `18 + 3x = 30`).
+ * 글자 비교로 «다른 줄»이라 하면 맞는 줄을 오답으로 낼 수 있다(Codex 2026-11-26).
+ */
+export function sameForm(p: Eq, q: Eq): boolean {
+  return formKey(p) === formKey(q);
+}
+
+/** `sameForm` 의 열쇠 — 같은 줄이면 같은 글자. */
+export function formKey(e: Eq): string {
+  return [sideShape(e.l), sideShape(e.r)].sort().join(" = ");
+}
+
 /* ── 값 · 해 ─────────────────────────────────────────────── */
 
 /** 한 변을 A·x + B 로 — 겉모양을 버린 «뜻». */

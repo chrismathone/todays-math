@@ -9,10 +9,14 @@ import {
   type Tier,
 } from "@/lib/stepwise/generate";
 import {
+  eq,
   equivalent,
   evalSide,
+  nt,
+  sameForm,
   solutionOf,
   toLatex,
+  xt,
 } from "@/lib/stepwise/equation";
 import { rat, ratEq, ratToNumber } from "@/lib/stepwise/rational";
 import {
@@ -84,6 +88,7 @@ describe("guided item", () => {
       for (const seed of SEEDS) {
         const item = buildGuidedItem(tier, seed, new Set());
         for (const step of item.steps) {
+          if (step.ask === "why") continue;
           expect(step.choices).toHaveLength(4);
           expect(
             new Set(step.choices.map((c) => `${c.act}|${toLatex(c.eq)}`)).size,
@@ -100,11 +105,11 @@ describe("guided item", () => {
             expect(c.tag && c.tag.length).toBeTruthy();
             expect(c.act).toMatch(/면$/);
             if (equivalent(step.before, c.eq)) {
-              // 결과는 맞는데 한 일을 잘못 댄 줄 — 그 일을 실제로 하면 이 식이 안 나온다
+              // 결과는 맞는데 한 일을 잘못 댄 줄 — 그 일을 실제로 하면 이 식이 안 나온다(항 차례만 다른 것도 같은 줄)
               misnamed++;
               expect(c.claimed).not.toBe(step.kind);
-              expect(toLatex(applyKind(step.before, c.claimed))).not.toBe(
-                toLatex(c.eq),
+              expect(sameForm(applyKind(step.before, c.claimed), c.eq)).toBe(
+                false,
               );
             } else if (c.claimed !== step.kind) otherAction++;
           });
@@ -142,10 +147,55 @@ describe("guided item", () => {
   it("asks for the next line and names a rule on every choice", () => {
     const item = buildGuidedItem(2, 5, new Set());
     for (const s of item.steps) {
-      expect(s.prompt).toBe("다음 줄은?");
+      expect(s.prompt).toBe(
+        s.ask === "why" ? "이 줄이 나온 까닭은?" : "다음 줄은?",
+      );
       for (const c of s.choices)
         expect(["분배법칙", "동류항 계산", "등식의 성질"]).toContain(c.rule);
     }
+  });
+
+  it("asks the reason for the bracket step; no wrong reason produces the shown line", () => {
+    let otherRule = 0;
+    let steps = 0;
+    for (const tier of TIERS)
+      for (const seed of SEEDS) {
+        for (const step of buildGuidedItem(tier, seed, new Set()).steps) {
+          expect(step.ask).toBe(step.kind === "distribute" ? "why" : "next");
+          if (step.ask !== "why") continue;
+          steps++;
+          const shown = applyKind(step.before, "distribute");
+          expect(step.choices).toHaveLength(4);
+          expect(new Set(step.choices.map((c) => c.act)).size).toBe(4);
+          const right = step.choices[step.answerIndex]!;
+          expect(sameForm(right.eq, shown)).toBe(true);
+          expect(right.act).toMatch(/괄호 안 각 항에 곱하면$/);
+          step.choices.forEach((c, i) => {
+            if (i === step.answerIndex) return;
+            // 그 일을 실제로 한 결과가 보여 준 줄과 다르다 — 맞는 까닭을 오답으로 내지 않는다
+            expect(sameForm(c.eq, shown)).toBe(false);
+            expect(c.reason).toContain(toLatex(c.eq));
+            if (c.claimed !== "distribute") {
+              otherRule++;
+              expect(sameForm(applyKind(step.before, c.claimed), shown)).toBe(
+                false,
+              );
+            }
+          });
+        }
+      }
+    expect(steps).toBeGreaterThan(300);
+    expect(otherRule).toBeGreaterThan(300);
+  });
+});
+
+describe("sameForm", () => {
+  it("ignores term order and side swap, not values", () => {
+    const a = eq([xt(3), nt(18)], [nt(30)]);
+    expect(sameForm(a, eq([nt(18), xt(3)], [nt(30)]))).toBe(true);
+    expect(sameForm(a, eq([nt(30)], [xt(3), nt(18)]))).toBe(true);
+    expect(sameForm(a, eq([xt(3), nt(-18)], [nt(30)]))).toBe(false);
+    expect(sameForm(a, eq([xt(3)], [nt(12)]))).toBe(false);
   });
 });
 
