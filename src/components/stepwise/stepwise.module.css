@@ -399,3 +399,15 @@
 .questionBoard.wordBoard .choiceButton { font-size: 18px; min-height: 48px; padding: 6px 42px 6px 12px; }
 .questionBoard.wordBoard .choiceText { font-size: 18px; }
 .questionBoard.wordBoard .choices { gap: 6px; }
+
+/* 마친 뒤 오른쪽 칠판 — 도장과 결과 한 줄을 가운데에 */
+.doneStage { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; min-height: 0; }
+.doneStage .stamp { position: relative; left: auto; top: auto; transform: rotate(-9deg); animation-name: stampDownInFlow; }
+.doneStage .boardResult { margin: 0; padding: 0; text-align: center; }
+@keyframes stampDownInFlow {
+  0% { opacity: 0; transform: rotate(-19deg) scale(2.3); }
+  55% { opacity: 1; transform: rotate(-8deg) scale(.9); }
+  75% { transform: rotate(-9.5deg) scale(1.04); }
+  100% { opacity: 1; transform: rotate(-9deg) scale(1); }
+}
+.questionBoard .actionsEnd { margin-top: 0; }

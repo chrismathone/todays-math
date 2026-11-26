@@ -794,18 +794,7 @@ function BoardFinish({ st }: { st: State }) {
         ))}
       </div>
     );
-  const summary = doneSummary(st);
-  return (
-    <>
-      {body}
-      <p
-        className={`${s.boardResult} ${s.write}`}
-        style={writeStyle(summary, 500)}
-      >
-        {summary}
-      </p>
-    </>
-  );
+  return <>{body}</>;
 }
 
 /** 풀이 한 줄 — 쓴 규칙 · 한 일, 그 아래 식. 실제 풀이처럼. */
@@ -1310,15 +1299,19 @@ function Question({ st, onChoose, onReveal, onUnderstood }: ItemProps) {
 
 function ItemDone({ st, onNext }: ItemProps) {
   const isLast = st.index + 1 >= rolesFor(st.mode).length;
+  const summary = doneSummary(st);
   return (
     <>
-      {/* 다 풀면 오른쪽 칠판에 «참 잘했어요» 도장을 쾅(원장님 2026-11-26) — 그림은 Codex 제작 */}
-      <span
-        key={`${st.round}-${st.index}`}
-        className={s.stamp}
-        role="img"
-        aria-label="참 잘했어요"
-      />
+      {/* 다 풀면 오른쪽 칠판에 «참 잘했어요» 도장을 쾅, 그 아래 결과 한 줄(원장님 2026-11-26) — 그림은 Codex 제작 */}
+      <div className={s.doneStage} key={`${st.round}-${st.index}`}>
+        <span className={s.stamp} role="img" aria-label="참 잘했어요" />
+        <p
+          className={`${s.boardResult} ${s.write}`}
+          style={writeStyle(summary, 700)}
+        >
+          {summary}
+        </p>
+      </div>
       <div className={`${s.actions} ${s.actionsEnd}`}>
         <button
           type="button"
