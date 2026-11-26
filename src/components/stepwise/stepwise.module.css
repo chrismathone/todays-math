@@ -197,7 +197,10 @@
   position: relative; isolation: isolate; color: var(--board-ink);
   padding: calc(var(--frame-width) + 13px) calc(var(--frame-width) + 12px) calc(var(--frame-width) + 14px);
   filter: drop-shadow(0 4px 5px #231b172e);
+  /* 처음부터 풀이 다섯 줄이 들어갈 자리 — 줄은 위에서부터 채워지고 판은 커지지 않는다(넘칠 때만 늘어난다). */
+  min-height: 430px;
 }
+@container (max-width: 600px) { .board { min-height: 400px; } }
 .board::before, .board::after { content: ""; position: absolute; pointer-events: none; }
 .board::before {
   z-index: -1; inset: var(--frame-width); background: var(--board-surface) repeat var(--board-base);
