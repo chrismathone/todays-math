@@ -352,21 +352,37 @@
   background: var(--board-accent); opacity: .75; transform: rotate(-1.2deg); border-radius: 2px;
 }
 .choiceNote {
-  position: absolute; z-index: 3; right: 30px; bottom: calc(100% - 10px); max-width: min(78%, 360px);
-  padding: 7px 13px 8px; border: 2px solid var(--board-accent, #875510); border-radius: 14px;
-  background: var(--board-base, #fff); color: var(--board-accent, #875510);
-  font-size: 15px; line-height: 1.4; font-weight: 600; text-align: left; word-break: keep-all;
-  box-shadow: 0 4px 10px #0000003d; transform: rotate(-1.5deg); pointer-events: none;
+  /* 틀린 보기 상자 안, 보기 글 아래에 붙는다 — 다른 보기를 가리지 않는다 */
+  position: relative; flex: 1 0 100%; align-self: flex-start; margin: 10px 0 2px; max-width: 100%;
+  padding: 6px 12px 7px; border: 2px solid var(--board-accent, #875510); border-radius: 12px;
+  background: color-mix(in srgb, var(--board-base, #fff) 85%, transparent); color: var(--board-accent, #875510);
+  font-size: 15px; line-height: 1.4; font-weight: 600; text-align: left; word-break: keep-all; pointer-events: none;
   animation: noteIn 200ms ease-out both;
 }
 .choiceNote::after {
-  /* 꼬리 — 아래 보기를 가리킨다 */
-  content: ""; position: absolute; left: 26px; bottom: -9px; width: 14px; height: 14px;
-  background: var(--board-base, #fff); border-right: 2px solid var(--board-accent, #875510); border-bottom: 2px solid var(--board-accent, #875510);
+  /* 꼬리 — 위의 보기 글을 가리킨다 */
+  content: ""; position: absolute; left: 22px; top: -8px; width: 12px; height: 12px;
+  background: var(--board-base, #fff); border-left: 2px solid var(--board-accent, #875510); border-top: 2px solid var(--board-accent, #875510);
   transform: rotate(45deg);
 }
-/* 첫 보기는 위에 물음이 있어 아래로 연다 — 꼬리는 위를 가리킨다 */
-.choiceNoteBelow { bottom: auto; top: calc(100% - 10px); }
-.choiceNoteBelow::after { bottom: auto; top: -9px; transform: rotate(225deg); }
-@keyframes noteIn { from { opacity: 0; transform: translateY(4px) rotate(-1.5deg); } to { opacity: 1; transform: rotate(-1.5deg); } }
+.questionBoard .choiceWrong { flex-wrap: wrap; cursor: not-allowed; }
+.questionBoard .choiceWrong .choiceKey { opacity: .35; }
+.questionBoard .choiceWrong::after { top: 22px; }
+@keyframes noteIn { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .choiceNote { animation: none; } }
+
+/* «참 잘했어요» 도장 — 위에서 크게 내려와 쾅 찍히고 살짝 튄다 */
+.stamp {
+  position: absolute; left: 50%; top: 44%; width: min(220px, 52%); aspect-ratio: 1; pointer-events: none; z-index: 2;
+  background: url("/images/stepwise/stamps/well-done.svg") center / contain no-repeat;
+  transform: translate(-50%, -50%) rotate(-12deg); animation: stampDown 520ms cubic-bezier(.2, .9, .3, 1.2) 150ms both;
+}
+@keyframes stampDown {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(-22deg) scale(2.3); }
+  55% { opacity: 1; transform: translate(-50%, -50%) rotate(-11deg) scale(.9); }
+  75% { transform: translate(-50%, -50%) rotate(-12.5deg) scale(1.04); }
+  100% { opacity: 1; transform: translate(-50%, -50%) rotate(-12deg) scale(1); }
+}
+.questionBoard:has(.stamp) { animation: boardThud 260ms ease-out 440ms both; }
+@keyframes boardThud { 0%, 100% { translate: 0 0; } 30% { translate: 0 3px; } 60% { translate: 0 -1px; } }
+@media (prefers-reduced-motion: reduce) { .stamp, .questionBoard:has(.stamp) { animation: none; } }

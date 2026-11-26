@@ -626,11 +626,19 @@ function doneSummary(st: State): string {
     (r) => r.round === st.round && r.itemIndex === st.index && !r.autoFilled,
   );
   const first = mine.filter(firstTry).length;
-  const clean = mine.length > 0 && first === mine.length;
-  const head = clean ? "처음 선택으로 해냈어요" : "다시 생각해서 마쳤어요";
-  return st.item.type === "guided" && mine.length > 1
-    ? `${head} · ${mine.length}단계 중 ${first}단계 첫 선택`
-    : head;
+  const n = mine.length;
+  if (st.item.type === "guided" && n > 1) {
+    if (first === n) return `${n}단계 모두 한 번에 맞혔어요`;
+    if (first === 0)
+      return mine.some((r) => r.revealed)
+        ? `${n}단계 모두 다시 생각해서 마쳤어요`
+        : `${n}단계 모두 다시 골라서 맞혔어요`;
+    return `${n}단계 중 ${first}단계를 한 번에 맞혔어요`;
+  }
+  if (first === n && n > 0) return "한 번에 맞혔어요";
+  return mine.some((r) => r.revealed)
+    ? "풀이를 보고 마쳤어요"
+    : "다시 골라서 맞혔어요";
 }
 
 /** 문항을 마치면 판에 마무리를 쓴다 — 아직 판에 없는 답 · 까닭, 그리고 맨 아래 결과 한 줄(원장님 2026-11-26 «칠판에 마무리»). */
@@ -867,10 +875,7 @@ function Choice({
       <span className={s.choiceCopy}>{children}</span>
       <NumberKey index={index} className={s.choiceKey} />
       {note && (
-        <span
-          className={`${s.choiceNote} ${index === 0 ? s.choiceNoteBelow : ""}`}
-          role="status"
-        >
+        <span className={s.choiceNote} role="status">
           <Ink text={note} />
         </span>
       )}
@@ -1078,17 +1083,26 @@ function Question({ st, onChoose, onReveal, onUnderstood }: ItemProps) {
 function ItemDone({ st, onNext }: ItemProps) {
   const isLast = st.index + 1 >= ROUND_ROLES.length;
   return (
-    <div className={`${s.actions} ${s.actionsEnd}`}>
-      <button
-        type="button"
-        className={`${s.button} ${s.primary}`}
-        data-primary=""
-        aria-keyshortcuts="Enter"
-        onClick={onNext}
-      >
-        {isLast ? "한 바퀴 정리" : "다음 문제"} <EnterKey />
-      </button>
-    </div>
+    <>
+      {/* 다 풀면 오른쪽 칠판에 «참 잘했어요» 도장을 쾅(원장님 2026-11-26) — 그림은 Codex 제작 */}
+      <span
+        key={`${st.round}-${st.index}`}
+        className={s.stamp}
+        role="img"
+        aria-label="참 잘했어요"
+      />
+      <div className={`${s.actions} ${s.actionsEnd}`}>
+        <button
+          type="button"
+          className={`${s.button} ${s.primary}`}
+          data-primary=""
+          aria-keyshortcuts="Enter"
+          onClick={onNext}
+        >
+          {isLast ? "한 바퀴 정리" : "다음 문제"} <EnterKey />
+        </button>
+      </div>
+    </>
   );
 }
 
