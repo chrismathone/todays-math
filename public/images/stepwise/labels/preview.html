@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 작성 라벨 미리보기</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; padding: 26px 16px; background: #eeeae2; color: #242621; font: 15px system-ui, sans-serif; }
+main { max-width: 960px; margin: auto; }
+h1 { margin: 0 0 18px; font-size: 24px; }
+h2 { margin: 0 0 8px; font-size: 15px; }
+.gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.board { padding: 15px 17px; border-radius: 9px; box-shadow: inset 0 2px 8px #0003; }
+.chalk { background: #203e34 url(../boards/chalkboard-surface.png); color: #f4f5e9; --chip: #addfff; --check: #ffdf86; }
+.white { background: #f8f9f7 url(../boards/whiteboard-surface.png); color: #20252a; --chip: #164e9b; --check: #a02e3b; }
+.step { padding: 11px 0; }
+.step + .step { border-top: 1px solid color-mix(in srgb,currentColor 21%,transparent); }
+.line { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 7px; font-size: 13px; }
+img { display: block; width: 76px; height: 22px; }
+.chip { display: inline-flex; align-items: center; min-height: 22px; padding: 0 5px; border: 1px solid currentColor; border-radius: 5px; font-weight: 700; color: var(--chip); }
+.check { color: var(--check); font-weight: 700; }
+.math { margin: 6px 0 0; font: 21px Georgia,serif; }
+@media (max-width: 740px) { .gallery { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body><main>
+<h1>AI 작성 라벨 미리보기</h1>
+<div class="gallery">
+<section><h2>칠판</h2>
+<div class="board chalk">
+<div class="step"><div class="line"><img src="ai-written-chalk.svg" width="76" height="22" alt="AI 작성"><span class="chip">분배법칙</span><span>괄호를 풀면</span></div><p class="math">x + x + 2 = 90</p></div>
+<div class="step"><div class="line"><span class="check" aria-label="완료">✓</span><span class="chip">동류항 계산</span><span>동류항끼리 계산하면</span></div><p class="math">3x + 6 = 90</p></div>
+</div></section>
+<section><h2>화이트보드</h2>
+<div class="board white">
+<div class="step"><div class="line"><img src="ai-written-white.svg" width="76" height="22" alt="AI 작성"><span class="chip">분배법칙</span><span>괄호를 풀면</span></div><p class="math">x + x + 2 = 90</p></div>
+<div class="step"><div class="line"><span class="check" aria-label="완료">✓</span><span class="chip">동류항 계산</span><span>동류항끼리 계산하면</span></div><p class="math">3x + 6 = 90</p></div>
+</div></section>
+</div></main></body>
+</html>

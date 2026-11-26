@@ -797,6 +797,11 @@ function BoardFinish({ st }: { st: State }) {
   return <>{body}</>;
 }
 
+/** «AI 작성» — 학생이 아니라 프로그램이 적은 줄이라는 라벨(원장님 2026-11-26 · 그림은 Codex 제작). */
+function AiLabel() {
+  return <span className={s.aiLabel} role="img" aria-label="AI 작성" />;
+}
+
 /** 풀이 한 줄 — 쓴 규칙 · 한 일, 그 아래 식. 실제 풀이처럼. */
 function NoteLine({
   note,
@@ -804,6 +809,7 @@ function NoteLine({
   mark,
   tone,
   circled,
+  auto,
 }: {
   note?: StepNote;
   eq: Eq;
@@ -811,6 +817,8 @@ function NoteLine({
   tone?: string;
   /** 마지막 답 — 노란 분필 동그라미. */
   circled?: boolean;
+  /** 학생이 고르지 않고 프로그램이 적어 준 줄 — «AI 작성» 라벨. */
+  auto?: boolean;
 }) {
   return (
     <li className={s.line}>
@@ -821,6 +829,7 @@ function NoteLine({
             className={`${s.stepNote} ${s.write}`}
             style={writeStyle(note.rule + note.act)}
           >
+            {auto && <AiLabel />}
             <span className={s.rule}>{note.rule}</span> <Ink text={note.act} />
           </span>
         )}
@@ -860,8 +869,9 @@ function Trail({ st, item }: { st: State; item: GuidedItem }) {
             key={i}
             note={c}
             eq={c.eq}
-            mark={step.autoFilled ? "채움" : help ? "↳" : "✓"}
+            mark={step.autoFilled ? "" : help ? "↳" : "✓"}
             tone={step.autoFilled ? s.markAuto : help ? s.markHelp : ""}
+            auto={step.autoFilled}
             circled={done && i === item.steps.length - 1}
           />
         );
@@ -954,12 +964,19 @@ function WordTrail({ st, item }: { st: State; item: WordItem }) {
       {item.stages.slice(0, upto).map((g, i) => {
         const r = recFor(i);
         const help = r && !firstTry(r);
-        const mark = g.autoFilled ? "채움" : help ? "↳" : "✓";
+        const mark = g.autoFilled ? "" : help ? "↳" : "✓";
         const tone = g.autoFilled ? s.markAuto : help ? s.markHelp : "";
         if (g.stage === "solve") {
           const c = g.step.choices[g.step.answerIndex]!;
           return (
-            <NoteLine key={i} note={c} eq={c.eq} mark={mark} tone={tone} />
+            <NoteLine
+              key={i}
+              note={c}
+              eq={c.eq}
+              mark={mark}
+              tone={tone}
+              auto={g.autoFilled}
+            />
           );
         }
         return (
@@ -1364,7 +1381,7 @@ function RoundSummary({
       role === "focused" ||
       role === "recheck" ||
       role.startsWith("word")
-        ? `물은 단계 ${asked.length} · 처음 선택 정답 ${first}${auto ? ` · 자동 채움 ${auto}(성공으로 세지 않음)` : ""}`
+        ? `물은 단계 ${asked.length} · 처음 선택 정답 ${first}${auto ? ` · AI 작성 ${auto}(성공으로 세지 않음)` : ""}`
         : role === "answer"
           ? "단계 안내 없이 고른 답"
           : role === "findError"
@@ -1535,9 +1552,9 @@ function Teacher({ st }: { st: State }) {
       </div>
       <p className={s.note}>
         한 번의 선택은 원인을 확정하지 않습니다. 네 개 중 하나를 고르면 우연히
-        맞을 수도 있어서, 단서가 나온 단계는 다른 식으로 다시 확인합니다.
-        자동으로 채운 단계는 성공으로 세지 않습니다. 개념은 근거를 묻는 문항과
-        적용하는 문항을 둘 다 처음 선택으로 맞혀야 확인으로 봅니다.
+        맞을 수도 있어서, 단서가 나온 단계는 다른 식으로 다시 확인합니다. AI
+        작성 단계(자동으로 채운 단계)는 성공으로 세지 않습니다. 개념은 근거를
+        묻는 문항과 적용하는 문항을 둘 다 처음 선택으로 맞혀야 확인으로 봅니다.
       </p>
     </>
   );
@@ -1547,7 +1564,7 @@ function RecordLine({ r, item }: { r: QuestionRecord; item: RoundItem }) {
   if (r.autoFilled)
     return (
       <p>
-        {r.kind ? STEP_KIND_LABEL[r.kind] : "단계"}: 자동 채움 (성공으로 세지
+        {r.kind ? STEP_KIND_LABEL[r.kind] : "단계"}: AI 작성 (성공으로 세지
         않음)
       </p>
     );

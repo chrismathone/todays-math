@@ -411,3 +411,11 @@
   100% { opacity: 1; transform: rotate(-9deg) scale(1); }
 }
 .questionBoard .actionsEnd { margin-top: 0; }
+
+/* «AI 작성» 라벨 — 규칙 칩 앞. 그림은 판마다(Codex 제작 · public/images/stepwise/labels/) */
+.boardChalk { --ai-label: url("/images/stepwise/labels/ai-written-chalk.svg"); }
+.boardWhite { --ai-label: url("/images/stepwise/labels/ai-written-white.svg"); }
+.aiLabel {
+  display: inline-block; height: 22px; aspect-ratio: 76 / 22; margin-right: 6px; vertical-align: -6px;
+  background: var(--ai-label) left center / contain no-repeat;
+}
