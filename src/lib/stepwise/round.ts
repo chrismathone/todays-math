@@ -26,8 +26,13 @@ import {
   type ConceptItem,
 } from "./concept";
 
+import { buildWordItem, type WordItem, type WordKind } from "./word";
+
 export type RoundItem =
-  GuidedItem | FindErrorItem | AnswerItem | WhyItem | ConceptItem;
+  GuidedItem | FindErrorItem | AnswerItem | WhyItem | ConceptItem | WordItem;
+
+/** 시안의 두 갈래 — 식만(8문항 바퀴) · 활용 문제(유형 넷 바퀴). */
+export type RoundMode = "eq" | "word";
 
 export type RoundRole =
   | "conceptSolution"
@@ -37,7 +42,11 @@ export type RoundRole =
   | "findError"
   | "conceptDistribute"
   | "answer"
-  | "recheck";
+  | "recheck"
+  | "wordConsecutive"
+  | "wordAge"
+  | "wordPrice"
+  | "wordSpeed";
 
 export const ROUND_ROLES: readonly RoundRole[] = [
   "conceptSolution",
@@ -50,7 +59,29 @@ export const ROUND_ROLES: readonly RoundRole[] = [
   "recheck",
 ];
 
+/** 활용 문제 바퀴 — 유형 넷을 차례로(원장님 2026-11-26 «전부»). */
+export const WORD_ROLES: readonly RoundRole[] = [
+  "wordConsecutive",
+  "wordAge",
+  "wordPrice",
+  "wordSpeed",
+];
+
+const WORD_ROLE_KIND: Partial<Record<RoundRole, WordKind>> = {
+  wordConsecutive: "consecutive",
+  wordAge: "age",
+  wordPrice: "price",
+  wordSpeed: "speed",
+};
+
+export const rolesFor = (mode: RoundMode): readonly RoundRole[] =>
+  mode === "word" ? WORD_ROLES : ROUND_ROLES;
+
 export const ROLE_LABEL: Record<RoundRole, string> = {
+  wordConsecutive: "활용 · 연속하는 수",
+  wordAge: "활용 · 나이",
+  wordPrice: "활용 · 개수와 금액",
+  wordSpeed: "활용 · 거리 · 속력 · 시간",
   conceptSolution: "해의 뜻",
   conceptEquality: "이항의 뜻",
   conceptDistribute: "분배법칙의 뜻",
@@ -93,6 +124,7 @@ const GUIDED_ROLES: ReadonlySet<RoundRole> = new Set([
   "full",
   "focused",
   "recheck",
+  ...WORD_ROLES,
 ]);
 
 /**
@@ -132,9 +164,17 @@ export const GROUND_FORMS: ReadonlySet<string> = new Set([
 export function recordTags(
   item: RoundItem,
   kind?: StepKind,
+  stageIndex?: number,
 ): { form: string; concept?: Concept } {
   if (item.type === "concept")
     return { form: item.form, concept: item.concept };
+  if (item.type === "word") {
+    const stage =
+      stageIndex !== undefined ? item.stages[stageIndex] : undefined;
+    if (stage && stage.stage !== "solve")
+      return { form: `word-${stage.stage}` };
+    return { form: "step", concept: kind ? KIND_CONCEPT[kind] : undefined };
+  }
   if (item.type === "answer") return { form: "answer", concept: "solution" };
   const form = item.type === "guided" ? "step" : item.type;
   return { form, concept: kind ? KIND_CONCEPT[kind] : undefined };
@@ -187,11 +227,19 @@ export function buildRoundItem(
   index: number,
   seed: number,
   records: readonly QuestionRecord[],
+  mode: RoundMode = "eq",
 ): RoundItem {
   const s = roundSeed(seed, round, index);
-  const role = ROUND_ROLES[index]!;
+  const role = rolesFor(mode)[index]!;
+  const wordKind = WORD_ROLE_KIND[role];
+  if (wordKind) return buildWordItem(wordKind, s, masteredKinds(records));
   const cycle = <T>(xs: T[]) => xs[round % xs.length]!;
   switch (role) {
+    case "wordConsecutive":
+    case "wordAge":
+    case "wordPrice":
+    case "wordSpeed":
+      throw new Error("활용 문제는 위에서 만든다");
     case "conceptSolution":
       return buildSubstituteItem(round === 0 ? 1 : cycle<Tier>([2, 4, 3]), s);
     case "conceptEquality":

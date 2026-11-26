@@ -386,3 +386,16 @@
 .questionBoard:has(.stamp) { animation: boardThud 260ms ease-out 440ms both; }
 @keyframes boardThud { 0%, 100% { translate: 0 0; } 30% { translate: 0 3px; } 60% { translate: 0 -1px; } }
 @media (prefers-reduced-motion: reduce) { .stamp, .questionBoard:has(.stamp) { animation: none; } }
+
+/* 활용 문제 — 판 맨 위의 문제 글(식보다 작게, 줄 간격 넉넉히) */
+.story { font-size: 19px; line-height: 1.65; margin-top: 6px; word-break: keep-all; }
+
+/* 활용 문제는 줄이 많다 — 판 글씨 · 간격을 조금 줄여 한 화면에 들인다 */
+.wordBoard .trailList { gap: 4px; padding-top: 8px; margin-top: 8px; }
+.wordBoard .lineMath { font-size: 21px; }
+.wordBoard .stepNote { font-size: 14px; }
+.wordBoard .story { font-size: 18px; line-height: 1.55; }
+.questionBoard.wordBoard .prompt { font-size: 22px; margin-bottom: 10px; }
+.questionBoard.wordBoard .choiceButton { font-size: 18px; min-height: 48px; padding: 6px 42px 6px 12px; }
+.questionBoard.wordBoard .choiceText { font-size: 18px; }
+.questionBoard.wordBoard .choices { gap: 6px; }

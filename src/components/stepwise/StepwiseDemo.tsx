@@ -27,17 +27,19 @@ import {
 import { CONCEPT_LABEL, type Concept } from "@/lib/stepwise/concept";
 import {
   ROLE_LABEL,
-  ROUND_ROLES,
   buildRoundItem,
   conceptStatus,
   firstTry,
   recordTags,
+  rolesFor,
+  type RoundMode,
   weakKinds,
   type QuestionRecord,
   type RoundItem,
   type RoundRole,
 } from "@/lib/stepwise/round";
 import s from "./stepwise.module.css";
+import type { WordItem } from "@/lib/stepwise/word";
 import {
   BOARD_FONTS,
   BoardInk,
@@ -48,12 +50,12 @@ import {
 
 const m = (latex: string) => `$${latex}$`;
 const eqText = (e: Eq) => m(toLatex(e));
-const ROUND_LEN = ROUND_ROLES.length;
 
 /** 왼쪽 칸 · 교사 기록에 보일 문제 — 개념 문항은 방정식이 아닐 수 있다. */
 function sourceOf(item: RoundItem): { label: string; lines: string[] } {
   if (item.type === "concept")
     return { label: item.sourceLabel, lines: item.source };
+  if (item.type === "word") return { label: "문제", lines: [item.story] };
   return {
     label: item.type === "findError" ? "이 방정식의 풀이" : "풀 방정식",
     lines: [eqText(item.problem.eq)],
@@ -68,6 +70,8 @@ interface LoggedItem {
 }
 
 interface State {
+  /** 식만 · 활용 문제 — 바퀴의 문항이 달라진다. */
+  mode: RoundMode;
   seed: number;
   round: number;
   index: number;
@@ -87,26 +91,51 @@ interface State {
   lastAt: number;
 }
 
+/** 여러 단계로 묻는 문항(안내 풀이 · 활용 문제)의 단계들 — 그 밖은 null. */
+function multiSteps(
+  item: RoundItem,
+): { autoFilled: boolean; answerIndex: number; kind?: StepKind }[] | null {
+  if (item.type === "guided")
+    return item.steps.map((x) => ({
+      autoFilled: x.autoFilled,
+      answerIndex: x.answerIndex,
+      kind: x.kind,
+    }));
+  if (item.type === "word")
+    return item.stages.map((g) =>
+      g.stage === "solve"
+        ? {
+            autoFilled: g.autoFilled,
+            answerIndex: g.step.answerIndex,
+            kind: g.step.kind,
+          }
+        : { autoFilled: false, answerIndex: g.answerIndex },
+    );
+  return null;
+}
+
 function firstAsked(item: RoundItem, from: number) {
-  if (item.type !== "guided") return 0;
+  const steps = multiSteps(item);
+  if (!steps) return 0;
   let i = from;
-  while (i < item.steps.length && item.steps[i]!.autoFilled) i++;
+  while (i < steps.length && steps[i]!.autoFilled) i++;
   return i;
 }
 
 /** 자동 채움 단계를 기록으로 남긴다(성공으로 세지 않는다). */
 function autoRecords(
-  st: Pick<State, "round" | "index" | "item">,
+  st: Pick<State, "round" | "index" | "item" | "mode">,
   from: number,
   to: number,
 ): QuestionRecord[] {
-  if (st.item.type !== "guided") return [];
-  return st.item.steps.slice(from, to).map((step, k) => ({
+  const steps = multiSteps(st.item);
+  if (!steps) return [];
+  return steps.slice(from, to).map((step, k) => ({
     round: st.round,
     itemIndex: st.index,
-    role: ROUND_ROLES[st.index]!,
+    role: rolesFor(st.mode)[st.index]!,
     kind: step.kind,
-    ...recordTags(st.item, step.kind),
+    ...recordTags(st.item, step.kind, from + k),
     stepIndex: from + k,
     picks: [],
     answerIndex: step.answerIndex,
@@ -128,7 +157,13 @@ function enterItem(
     | "firstMs"
   >,
 ): State {
-  const item = buildRoundItem(prev.round, prev.index, prev.seed, prev.records);
+  const item = buildRoundItem(
+    prev.round,
+    prev.index,
+    prev.seed,
+    prev.records,
+    prev.mode,
+  );
   const step = firstAsked(item, 0);
   const base = { ...prev, item, step: 0 };
   return {
@@ -146,16 +181,17 @@ function enterItem(
       {
         round: prev.round,
         index: prev.index,
-        role: ROUND_ROLES[prev.index]!,
+        role: rolesFor(prev.mode)[prev.index]!,
         item,
       },
     ],
   };
 }
 
-function freshState(seed: number): State {
+function freshState(seed: number, mode: RoundMode = "eq"): State {
   const now = Date.now();
   return enterItem({
+    mode,
     seed,
     round: 0,
     index: 0,
@@ -180,6 +216,16 @@ function current(st: State): {
       count: step.choices.length,
       kind: step.kind,
     };
+  }
+  if (it.type === "word") {
+    const g = it.stages[st.step]!;
+    return g.stage === "solve"
+      ? {
+          answerIndex: g.step.answerIndex,
+          count: g.step.choices.length,
+          kind: g.step.kind,
+        }
+      : { answerIndex: g.answerIndex, count: g.choices.length };
   }
   if (it.type === "findError")
     return {
@@ -206,6 +252,14 @@ function wrongFeedback(st: State, pick: number): string {
     return "그렇게 하면 아랫줄이 나오지 않아요. 무엇이 없어졌는지 보세요.";
   if (it.type === "concept")
     return it.choices[pick]!.reason ?? "다시 생각해 보세요.";
+  if (it.type === "word") {
+    const g = it.stages[st.step]!;
+    return (
+      (g.stage === "solve"
+        ? g.step.choices[pick]!.reason
+        : g.choices[pick]!.reason) ?? "다시 생각해 보세요."
+    );
+  }
   return "이 값을 x에 넣어 보세요. 양변이 같아지지 않아요.";
 }
 
@@ -265,7 +319,7 @@ export function StepwiseDemo({ initialSeed }: { initialSeed: number }) {
   const next = useCallback(() => {
     setSt((prev) => {
       if (prev.phase === "itemDone") {
-        if (prev.index + 1 < ROUND_ROLES.length)
+        if (prev.index + 1 < rolesFor(prev.mode).length)
           return enterItem({ ...prev, index: prev.index + 1 });
         return { ...prev, phase: "roundDone" };
       }
@@ -276,7 +330,7 @@ export function StepwiseDemo({ initialSeed }: { initialSeed: number }) {
   }, []);
 
   const restart = useCallback(() => {
-    setSt(freshState(Date.now() % 100000));
+    setSt((prev) => freshState(Date.now() % 100000, prev.mode));
     setView("student");
   }, []);
 
@@ -300,6 +354,29 @@ export function StepwiseDemo({ initialSeed }: { initialSeed: number }) {
           오늘 수학 <span className={s.proto}>단계별 풀이 · 시안</span>
         </div>
         <div className={s.topTools}>
+          <div className={s.switch} aria-label="문제 갈래">
+            {(
+              [
+                ["eq", "식"],
+                ["word", "활용"],
+              ] as const
+            ).map(([mode, label]) => (
+              <button
+                key={mode}
+                type="button"
+                className={s.switchButton}
+                aria-pressed={st.mode === mode}
+                onClick={() => {
+                  setSt((prev) =>
+                    prev.mode === mode ? prev : freshState(prev.seed, mode),
+                  );
+                  setView("student");
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
           <div className={s.switch} aria-label="판 고르기">
             <button
               type="button"
@@ -384,10 +461,10 @@ function advance(prev: State, viaReveal: boolean): State {
   const rec: QuestionRecord = {
     round: prev.round,
     itemIndex: prev.index,
-    role: ROUND_ROLES[prev.index]!,
+    role: rolesFor(prev.mode)[prev.index]!,
     kind: cur.kind,
-    ...recordTags(it, cur.kind),
-    stepIndex: it.type === "guided" ? prev.step : undefined,
+    ...recordTags(it, cur.kind, multiSteps(it) ? prev.step : undefined),
+    stepIndex: multiSteps(it) ? prev.step : undefined,
     picks: prev.picks,
     answerIndex: cur.answerIndex,
     revealed: viaReveal,
@@ -396,13 +473,14 @@ function advance(prev: State, viaReveal: boolean): State {
   };
   const records = [...prev.records, rec];
   prev = { ...prev, lastAt: Date.now() };
-  if (it.type === "guided") {
+  const steps = multiSteps(it);
+  if (steps) {
     const nextStep = firstAsked(it, prev.step + 1);
     const withAuto = [
       ...records,
       ...autoRecords(prev, prev.step + 1, nextStep),
     ];
-    if (nextStep < it.steps.length)
+    if (nextStep < steps.length)
       return {
         ...prev,
         records: withAuto,
@@ -416,7 +494,7 @@ function advance(prev: State, viaReveal: boolean): State {
     return {
       ...prev,
       records: withAuto,
-      step: it.steps.length,
+      step: steps.length,
       phase: "itemDone",
       feedback: "",
       revealed: false,
@@ -426,14 +504,14 @@ function advance(prev: State, viaReveal: boolean): State {
 }
 
 function Progress({ st }: { st: State }) {
+  const roles = rolesFor(st.mode);
+  const ROUND_LEN = roles.length;
   const done =
     st.phase === "roundDone"
       ? ROUND_LEN
       : st.index + (st.phase === "itemDone" ? 1 : 0);
   const label =
-    st.phase === "roundDone"
-      ? "한 바퀴 마무리"
-      : ROLE_LABEL[ROUND_ROLES[st.index]!];
+    st.phase === "roundDone" ? "한 바퀴 마무리" : ROLE_LABEL[roles[st.index]!];
   return (
     <div className={s.progress}>
       <div className={s.progressHead}>
@@ -557,7 +635,7 @@ function ItemView(p: ItemProps) {
     <div className={s.workspace}>
       <aside className={s.source}>
         <div
-          className={`${s.board} ${p.board === "white" ? s.boardWhite : s.boardChalk}`}
+          className={`${s.board} ${p.board === "white" ? s.boardWhite : s.boardChalk} ${it.type === "word" ? s.wordBoard : ""}`}
           style={fontStyle(p.font)}
         >
           <BoardInk font={p.font ?? BOARD_FONTS[0]!}>
@@ -565,13 +643,14 @@ function ItemView(p: ItemProps) {
             {src.lines.map((line, i) => (
               <div
                 key={`${st.round}-${st.index}-${i}`}
-                className={`${s.question} ${s.write}`}
+                className={`${it.type === "word" ? s.story : s.question} ${s.write}`}
                 style={writeStyle(line, i * 250)}
               >
                 <Ink text={line} />
               </div>
             ))}
             {it.type === "guided" && <Trail st={st} item={it} />}
+            {it.type === "word" && <WordTrail st={st} item={it} />}
             {it.type === "concept" && it.lines && (
               <ol className={s.trailList} aria-label="풀이">
                 {it.lines.map((line, i) => (
@@ -608,7 +687,7 @@ function ItemView(p: ItemProps) {
         />
       </aside>
       <section
-        className={`${s.panel} ${s.board} ${s.questionBoard} ${p.board === "white" ? s.boardWhite : s.boardChalk}`}
+        className={`${s.panel} ${s.board} ${s.questionBoard} ${p.board === "white" ? s.boardWhite : s.boardChalk} ${it.type === "word" ? s.wordBoard : ""}`}
         style={fontStyle(p.font)}
         aria-label="지금 물음"
       >
@@ -627,7 +706,7 @@ function doneSummary(st: State): string {
   );
   const first = mine.filter(firstTry).length;
   const n = mine.length;
-  if (st.item.type === "guided" && n > 1) {
+  if ((st.item.type === "guided" || st.item.type === "word") && n > 1) {
     if (first === n) return `${n}단계 모두 한 번에 맞혔어요`;
     if (first === 0)
       return mine.some((r) => r.revealed)
@@ -831,6 +910,105 @@ function Trail({ st, item }: { st: State; item: GuidedItem }) {
   );
 }
 
+/** 글로 쓴 한 줄(활용 문제의 x로 나타내기 · 식 세우기 · 답) — 이름표 칩, 그 아래 글. */
+function TextLine({
+  title,
+  text,
+  mark,
+  tone,
+  circled,
+}: {
+  title: string;
+  text: string;
+  mark?: string;
+  tone?: string;
+  circled?: boolean;
+}) {
+  return (
+    <li className={s.line}>
+      <span className={`${s.mark} ${tone ?? ""}`}>{mark ?? ""}</span>
+      <div className={s.lineBody}>
+        <span className={`${s.stepNote} ${s.write}`}>
+          <span className={s.rule}>{title}</span>
+        </span>
+        <span
+          className={`${s.lineMath} ${s.write}`}
+          style={writeStyle(text, 300)}
+        >
+          {circled ? (
+            <span className={s.circled}>
+              <Ink text={text} />
+            </span>
+          ) : (
+            <Ink text={text} />
+          )}
+        </span>
+      </div>
+    </li>
+  );
+}
+
+/** 활용 문제의 판 — 단계마다 한 줄씩 쌓이고, 다음 자리는 «?». 마치면 답 줄에 동그라미. */
+function WordTrail({ st, item }: { st: State; item: WordItem }) {
+  const done = st.phase === "itemDone";
+  const upto = done ? item.stages.length : st.step;
+  const recFor = (i: number) =>
+    st.records.find(
+      (r) =>
+        r.round === st.round && r.itemIndex === st.index && r.stepIndex === i,
+    );
+  const cur = item.stages[st.step];
+  return (
+    <ol className={s.trailList} aria-label="풀이">
+      {item.stages.slice(0, upto).map((g, i) => {
+        const r = recFor(i);
+        const help = r && !firstTry(r);
+        const mark = g.autoFilled ? "채움" : help ? "↳" : "✓";
+        const tone = g.autoFilled ? s.markAuto : help ? s.markHelp : "";
+        if (g.stage === "solve") {
+          const c = g.step.choices[g.step.answerIndex]!;
+          return (
+            <NoteLine key={i} note={c} eq={c.eq} mark={mark} tone={tone} />
+          );
+        }
+        return (
+          <TextLine
+            key={i}
+            title={g.stage === "answer" ? "답" : g.title}
+            text={g.line}
+            mark={mark}
+            tone={tone}
+            circled={g.stage === "answer"}
+          />
+        );
+      })}
+      {!done && cur?.stage === "solve" && cur.step.ask === "why" && (
+        <li className={s.line}>
+          <span className={s.mark} />
+          <div className={s.lineBody}>
+            <span className={s.stepNote}>
+              <span className={s.blankNote} aria-label="이 줄의 까닭">
+                ?
+              </span>
+            </span>
+            <span className={s.lineMath}>
+              <Ink text={eqText(cur.step.choices[cur.step.answerIndex]!.eq)} />
+            </span>
+          </div>
+        </li>
+      )}
+      {!done && !(cur?.stage === "solve" && cur.step.ask === "why") && (
+        <li className={s.line}>
+          <span className={s.mark} />
+          <span className={s.blankLine} aria-label="다음 줄">
+            ?
+          </span>
+        </li>
+      )}
+    </ol>
+  );
+}
+
 /** 보기 · 풀이 보기 안의 한 줄 — 규칙 · 한 일, 그 아래 식. */
 function ChoiceLine({ note, eq }: { note?: StepNote; eq?: Eq }) {
   return (
@@ -885,7 +1063,7 @@ function Choice({
 
 function Question({ st, onChoose, onReveal, onUnderstood }: ItemProps) {
   const it = st.item;
-  const role = ROUND_ROLES[st.index]!;
+  const role = rolesFor(st.mode)[st.index]!;
   let head: React.ReactNode;
   let prompt: React.ReactNode;
   let live: React.ReactNode = null;
@@ -921,6 +1099,54 @@ function Question({ st, onChoose, onReveal, onUnderstood }: ItemProps) {
         />
       </>
     );
+  } else if (it.type === "word") {
+    const g = it.stages[st.step]!;
+    const asked = it.stages.filter((x) => !x.autoFilled);
+    const nth = asked.indexOf(g) + 1;
+    head = (
+      <>
+        <span className={s.label}>
+          {g.stage === "solve" ? "식 풀기" : g.title}
+        </span>
+        <span className={s.count}>
+          {nth} / {asked.length} 단계
+        </span>
+      </>
+    );
+    if (g.stage === "solve") {
+      const step = g.step;
+      prompt = <Ink text={step.prompt} />;
+      options = step.choices.map((c) => (
+        <ChoiceLine
+          key={`${c.act}|${c.latex}`}
+          note={c}
+          eq={step.ask === "why" ? undefined : c.eq}
+        />
+      ));
+      revealBody = (
+        <>
+          <strong>이 줄</strong>
+          <ChoiceLine
+            note={step.choices[step.answerIndex]!}
+            eq={step.choices[step.answerIndex]!.eq}
+          />
+        </>
+      );
+    } else {
+      prompt = <Ink text={g.prompt} />;
+      options = g.choices.map((c) => (
+        <span key={c.text} className={s.choiceText}>
+          <Ink text={c.text} />
+        </span>
+      ));
+      revealBody = (
+        <>
+          <strong>
+            <Ink text={g.choices[g.answerIndex]!.text} />
+          </strong>
+        </>
+      );
+    }
   } else if (it.type === "findError") {
     head = (
       <>
@@ -1081,7 +1307,7 @@ function Question({ st, onChoose, onReveal, onUnderstood }: ItemProps) {
 }
 
 function ItemDone({ st, onNext }: ItemProps) {
-  const isLast = st.index + 1 >= ROUND_ROLES.length;
+  const isLast = st.index + 1 >= rolesFor(st.mode).length;
   return (
     <>
       {/* 다 풀면 오른쪽 칠판에 «참 잘했어요» 도장을 쾅(원장님 2026-11-26) — 그림은 Codex 제작 */}
@@ -1130,7 +1356,7 @@ function RoundSummary({
   onNext: () => void;
   onTeacher: () => void;
 }) {
-  const rows = ROUND_ROLES.map((role, i) => {
+  const rows = rolesFor(st.mode).map((role, i) => {
     const recs = st.records.filter(
       (r) => r.round === st.round && r.itemIndex === i,
     );
@@ -1139,7 +1365,10 @@ function RoundSummary({
     const first = asked.filter(firstTry).length;
     const status = statusOf(recs);
     const desc =
-      role === "full" || role === "focused" || role === "recheck"
+      role === "full" ||
+      role === "focused" ||
+      role === "recheck" ||
+      role.startsWith("word")
         ? `물은 단계 ${asked.length} · 처음 선택 정답 ${first}${auto ? ` · 자동 채움 ${auto}(성공으로 세지 않음)` : ""}`
         : role === "answer"
           ? "단계 안내 없이 고른 답"
@@ -1150,7 +1379,7 @@ function RoundSummary({
               : "";
     return { role, desc, status };
   });
-  const indep = rows.find((r) => r.role === "answer")!;
+  const indep = rows.find((r) => r.role === "answer");
   return (
     <section className={s.card}>
       <div className={s.resultBanner}>
@@ -1159,7 +1388,9 @@ function RoundSummary({
         </span>
         <div>
           <h2 className={s.resultTitle}>{st.round + 1}바퀴를 마쳤어요.</h2>
-          <p className={s.muted}>안내 없이 고른 답: {indep.status.label}</p>
+          {indep && (
+            <p className={s.muted}>안내 없이 고른 답: {indep.status.label}</p>
+          )}
         </div>
       </div>
       <div className={s.rows}>
@@ -1335,13 +1566,27 @@ function RecordLine({ r, item }: { r: QuestionRecord; item: RoundItem }) {
     else if (item.type === "findError")
       clue = `${first + 1}번 줄을 골랐음 · 실제 오류: ${item.tag}`;
     else if (item.type === "concept") clue = item.choices[first]!.tag ?? "";
-    else clue = "한 일 구별";
+    else if (item.type === "word" && r.stepIndex !== undefined) {
+      const g = item.stages[r.stepIndex]!;
+      clue =
+        (g.stage === "solve"
+          ? g.step.choices[first]!.tag
+          : g.choices[first]!.tag) ?? "";
+    } else clue = "한 일 구별";
   }
+  const wordStage =
+    item.type === "word" && r.stepIndex !== undefined
+      ? item.stages[r.stepIndex]
+      : undefined;
   const label = r.kind
     ? STEP_KIND_LABEL[r.kind]
     : item.type === "concept"
       ? CONCEPT_LABEL[item.concept]
-      : "답";
+      : wordStage && wordStage.stage !== "solve"
+        ? wordStage.stage === "answer"
+          ? "묻는 답"
+          : wordStage.title
+        : "답";
   const result = r.revealed
     ? first === undefined
       ? "고르기 전에 풀이를 열었어요"

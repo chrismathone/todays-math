@@ -52,3 +52,12 @@ export function withParticle(word: string): "과" | "와" {
 export function toParticle(word: string): "으로" | "로" {
   return finalOf(word) === "other" ? "으로" : "로";
 }
+
+export function subjectParticle(word: string): "이" | "가" {
+  return finalOf(word) === "none" ? "가" : "이";
+}
+
+/** «48이라는 조건» · «12라는 조건» */
+export function quoteParticle(word: string): "이라는" | "라는" {
+  return finalOf(word) === "none" ? "라는" : "이라는";
+}

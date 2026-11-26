@@ -83,7 +83,7 @@ export function rng(seed: number) {
     pick: <T>(xs: readonly T[]) => xs[Math.floor(next() * xs.length)]!,
   };
 }
-type Rng = ReturnType<typeof rng>;
+export type Rng = ReturnType<typeof rng>;
 
 /* ── 문제 ─────────────────────────────────────────────── */
 
@@ -294,6 +294,9 @@ export const STEP_RULE: Record<StepKind, string> = {
 function distributeAct(e: Eq): string {
   const gs = [...e.l, ...e.r].filter((t) => t.k === "g");
   const g = gs[0];
+  // 괄호 앞이 1 · −1 뿐이면(활용 문제의 x + (x + 1) …) 곱할 수가 없다 — 괄호만 푼다
+  if (gs.every((t) => t.k === "g" && Math.abs(t.m.n) === 1 && t.m.d === 1))
+    return "괄호를 풀면";
   if (gs.length !== 1 || !g || g.k !== "g")
     return "괄호 앞의 수를 괄호 안 각 항에 곱하면";
   return `${m(ratLatex(g.m))}${objectParticle(absPlain(g.m))} 괄호 안 각 항에 곱하면`;
@@ -783,6 +786,65 @@ const ASK_PRIORITY: StepKind[] = [
   "divide",
 ];
 
+/**
+ * 주어진 식의 풀이 단계 — 단계마다 보기를 짓는다. 지을 수 없으면 null.
+ * 괄호 풀기는 «까닭 고르기»가 먼저, 안 되면(괄호가 오른쪽 · 여럿) «다음 줄», 그것도 안 되고 괄호 앞이 ±1 뿐이면 묻지 않고 채운다.
+ */
+export function guidedStepsFor(
+  eq0: Eq,
+  r: Rng,
+  mastered: ReadonlySet<StepKind>,
+): GuidedStep[] | null {
+  const steps: GuidedStep[] = [];
+  let cur = eq0;
+  for (const { kind, eq: next } of solvePath(eq0)) {
+    let why = kind === "distribute";
+    let c = why ? reasonChoicesFor(cur, r) : choicesFor(cur, kind, r);
+    if (!c && why) {
+      why = false;
+      c = choicesFor(cur, kind, r);
+    }
+    if (!c && kind === "distribute") {
+      const only: EqChoice = {
+        eq: next,
+        latex: toLatex(next),
+        claimed: kind,
+        ...actionFor(cur, kind),
+      };
+      steps.push({
+        kind,
+        before: cur,
+        ask: "next",
+        prompt: "다음 줄은?",
+        choices: [only],
+        answerIndex: 0,
+        autoFilled: true,
+      });
+      cur = next;
+      continue;
+    }
+    if (!c) return null;
+    steps.push({
+      kind,
+      before: cur,
+      ask: why ? "why" : "next",
+      prompt: why ? "이 줄이 나온 까닭은?" : "다음 줄은?",
+      ...c,
+      autoFilled: mastered.has(kind),
+    });
+    cur = next;
+  }
+  if (steps.length === 0) return null;
+  if (steps.every((s) => s.autoFilled)) {
+    const k = ASK_PRIORITY.find((p) =>
+      steps.some((s) => s.kind === p && s.choices.length > 1),
+    );
+    const s = k && steps.find((x) => x.kind === k && x.choices.length > 1);
+    if (s) s.autoFilled = false;
+  }
+  return steps;
+}
+
 export function buildGuidedItem(
   tier: Tier,
   seed: number,
@@ -790,34 +852,8 @@ export function buildGuidedItem(
 ): GuidedItem {
   for (let t = 0; t < 200; t++) {
     const problem = makeProblem(tier, seed + t * 1000003);
-    const r = rng(seed * 31 + t);
-    const steps: GuidedStep[] = [];
-    let cur = problem.eq;
-    let ok = true;
-    for (const { kind, eq: next } of solvePath(problem.eq)) {
-      const why = kind === "distribute";
-      const c = why ? reasonChoicesFor(cur, r) : choicesFor(cur, kind, r);
-      if (!c) {
-        ok = false;
-        break;
-      }
-      steps.push({
-        kind,
-        before: cur,
-        ask: why ? "why" : "next",
-        prompt: why ? "이 줄이 나온 까닭은?" : "다음 줄은?",
-        ...c,
-        autoFilled: mastered.has(kind),
-      });
-      cur = next;
-    }
-    if (!ok || steps.length === 0) continue;
-    if (steps.every((s) => s.autoFilled)) {
-      const k = ASK_PRIORITY.find((p) => steps.some((s) => s.kind === p))!;
-      const s = steps.find((x) => x.kind === k)!;
-      s.autoFilled = false;
-    }
-    return { type: "guided", problem, steps };
+    const steps = guidedStepsFor(problem.eq, rng(seed * 31 + t), mastered);
+    if (steps) return { type: "guided", problem, steps };
   }
   throw new Error(`buildGuidedItem: no problem for tier ${tier} seed ${seed}`);
 }
