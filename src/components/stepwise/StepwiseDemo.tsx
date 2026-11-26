@@ -929,7 +929,9 @@ function TextLine({
       <span className={`${s.mark} ${tone ?? ""}`}>{mark ?? ""}</span>
       <div className={s.lineBody}>
         <span className={`${s.stepNote} ${s.write}`}>
-          <span className={s.rule}>{title}</span>
+          <span className={s.rule}>
+            <Ink text={title} />
+          </span>
         </span>
         <span
           className={`${s.lineMath} ${s.write}`}
@@ -1106,7 +1108,7 @@ function Question({ st, onChoose, onReveal, onUnderstood }: ItemProps) {
     head = (
       <>
         <span className={s.label}>
-          {g.stage === "solve" ? "식 풀기" : g.title}
+          <Ink text={g.stage === "solve" ? "식 풀기" : g.title} />
         </span>
         <span className={s.count}>
           {nth} / {asked.length} 단계
@@ -1585,7 +1587,7 @@ function RecordLine({ r, item }: { r: QuestionRecord; item: RoundItem }) {
       : wordStage && wordStage.stage !== "solve"
         ? wordStage.stage === "answer"
           ? "묻는 답"
-          : wordStage.title
+          : wordStage.title.replace(/\$/g, "")
         : "답";
   const result = r.revealed
     ? first === undefined

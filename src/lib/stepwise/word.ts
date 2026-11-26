@@ -155,7 +155,7 @@ function consecutive(r: Rng): Draft {
       r,
       {
         stage: "represent",
-        title: "x로 나타내기",
+        title: "$x$로 나타내기",
         prompt: "가장 작은 수를 $x$라 하면, 세 수는?",
         line: `가장 작은 수를 ${m("x")}라 하면 세 수는 ${trio(d, 2 * d)}`,
       },
@@ -260,7 +260,7 @@ function age(r: Rng): Draft | null {
       r,
       {
         stage: "represent",
-        title: "x로 나타내기",
+        title: "$x$로 나타내기",
         prompt: `지금 아들의 나이를 ${m("x")}살이라 하면, 지금 아버지의 나이와 ${k}년 후 두 사람의 나이는?`,
         line: `지금 아들을 ${m("x")}살이라 하면 ${rep(`x + ${D}`, `x + ${k}`, `x + ${D + k}`)}`,
       },
@@ -375,7 +375,7 @@ function price(r: Rng): Draft {
       r,
       {
         stage: "represent",
-        title: "x로 나타내기",
+        title: "$x$로 나타내기",
         prompt: `${A}의 개수를 ${m("x")}개라 하면, ${B}의 개수는?`,
         line: `${A}${objectParticle(A)} ${m("x")}개라 하면 ${B}${topicParticle(B)} ${m(`${N} - x`)}개`,
       },
@@ -487,7 +487,7 @@ function speed(r: Rng): Draft | null {
       r,
       {
         stage: "represent",
-        title: "x로 나타내기",
+        title: "$x$로 나타내기",
         prompt: `형이 출발한 지 ${m("x")}분 후에 만난다고 하면, 만날 때까지 두 사람이 걸은 시간은?`,
         line: `만날 때까지 ${rep("x", `x + ${t0}`)}`,
       },
