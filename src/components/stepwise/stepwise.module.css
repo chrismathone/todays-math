@@ -197,6 +197,7 @@
   position: relative; isolation: isolate; color: var(--board-ink);
   padding: calc(var(--frame-width) + 13px) calc(var(--frame-width) + 12px) calc(var(--frame-width) + 14px);
   filter: drop-shadow(0 4px 5px #231b172e);
+  display: flex; flex-direction: column;
   /* 처음부터 풀이 다섯 줄이 들어갈 자리 — 줄은 위에서부터 채워지고 판은 커지지 않는다(넘칠 때만 늘어난다). */
   min-height: 430px;
 }
@@ -227,3 +228,14 @@
 @keyframes boardWrite { from { clip-path: inset(-4px 100% -4px 0); } to { clip-path: inset(-4px 0 -4px 0); } }
 .write { animation: boardWrite 600ms steps(18, end) both; }
 @media (prefers-reduced-motion: reduce) { .write { animation: none; } }
+
+/* 마무리 — 답에 노란 분필 동그라미, 판 맨 아래에 결과 한 줄 */
+@keyframes circleIn { from { clip-path: inset(0 100% 0 0 round 50%); } to { clip-path: inset(-6px -6px -6px -6px); } }
+.circled {
+  display: inline-block; padding: 0 12px; border: 2px solid var(--board-accent, #c9a227); border-radius: 48% 52% 50% 46% / 60% 55% 58% 52%;
+  transform: rotate(-1.5deg); animation: circleIn 500ms ease-out 350ms both;
+}
+.boardNote { display: grid; gap: 6px; margin-top: 12px; padding-top: 12px; font-size: 16px; line-height: 1.6; border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent); word-break: keep-all; }
+.boardResult { margin: auto 0 0; padding-top: 16px; font-size: 16px; font-weight: 650; color: var(--board-accent); }
+.actionsEnd { justify-content: flex-end; }
+@media (prefers-reduced-motion: reduce) { .circled { animation: none; } }

@@ -493,17 +493,20 @@ function ItemView(p: ItemProps) {
                       className={`${s.lineMath} ${s.write}`}
                       style={writeStyle(line, i * 300)}
                     >
-                      <MathText
-                        text={
-                          line === "?" ? it.choices[it.answerIndex]!.text : line
-                        }
-                      />
+                      {line === "?" ? (
+                        <span className={s.circled}>
+                          <MathText text={it.choices[it.answerIndex]!.text} />
+                        </span>
+                      ) : (
+                        <MathText text={line} />
+                      )}
                     </span>
                   )}
                 </li>
               ))}
             </ol>
           )}
+          {st.phase === "itemDone" && <BoardFinish st={st} />}
         </div>
         <div
           className={`${s.tray} ${p.board === "white" ? s.boardWhite : s.boardChalk}`}
@@ -517,17 +520,121 @@ function ItemView(p: ItemProps) {
   );
 }
 
+/** 마친 문항의 결과 — 물은 단계 수 · 처음 선택 정답 수. */
+function doneSummary(st: State): string {
+  const mine = st.records.filter(
+    (r) => r.round === st.round && r.itemIndex === st.index && !r.autoFilled,
+  );
+  const first = mine.filter(firstTry).length;
+  const clean = mine.length > 0 && first === mine.length;
+  const head = clean ? "처음 선택으로 해냈어요" : "다시 생각해서 마쳤어요";
+  return st.item.type === "guided" && mine.length > 1
+    ? `${head} · ${mine.length}단계 중 ${first}단계 첫 선택`
+    : head;
+}
+
+/** 문항을 마치면 판에 마무리를 쓴다 — 아직 판에 없는 답 · 까닭, 그리고 맨 아래 결과 한 줄(원장님 2026-11-26 «칠판에 마무리»). */
+function BoardFinish({ st }: { st: State }) {
+  const it = st.item;
+  let body: React.ReactNode = null;
+  if (it.type === "answer")
+    body = (
+      <ol className={s.trailList} aria-label="풀이">
+        {it.solution.map((l, i) => (
+          <NoteLine
+            key={i}
+            note={it.solutionNotes[i]}
+            eq={l}
+            circled={i === it.solution.length - 1}
+          />
+        ))}
+      </ol>
+    );
+  else if (it.type === "findError")
+    body = (
+      <div className={s.boardNote}>
+        <div className={s.write} style={writeStyle(it.reason)}>
+          <span className={s.circled}>{it.answerIndex + 1}번 줄</span>{" "}
+          <MathText text={it.reason} />
+        </div>
+      </div>
+    );
+  else if (it.type === "why")
+    body = (
+      <div className={s.boardNote}>
+        <div className={s.write}>
+          <MathText text={eqText(it.before)} />
+        </div>
+        <div className={s.write} style={writeStyle("", 300)}>
+          <span className={s.circled}>
+            <MathText text={it.choices[it.answerIndex]!.text} />
+          </span>
+        </div>
+        <div className={s.write} style={writeStyle("", 600)}>
+          <MathText text={eqText(it.after)} />
+        </div>
+      </div>
+    );
+  else if (it.type === "concept" && !it.lines)
+    body = (
+      <div className={s.boardNote}>
+        <div className={s.write}>
+          <span className={s.circled}>
+            <MathText text={it.choices[it.answerIndex]!.text} />
+          </span>
+        </div>
+        {/* 대입은 동그라미 친 보기에 두 쪽 값이 이미 있다 — 첫 줄(값)은 되풀이하지 않는다 */}
+        {(it.form === "substitute" ? it.explain.slice(1) : it.explain).map(
+          (line, i) => (
+            <div
+              key={i}
+              className={s.write}
+              style={writeStyle(line, 300 + i * 300)}
+            >
+              <MathText text={line} />
+            </div>
+          ),
+        )}
+      </div>
+    );
+  else if (it.type === "concept")
+    body = (
+      <div className={s.boardNote}>
+        {it.explain.map((line, i) => (
+          <div key={i} className={s.write} style={writeStyle(line, i * 300)}>
+            <MathText text={line} />
+          </div>
+        ))}
+      </div>
+    );
+  const summary = doneSummary(st);
+  return (
+    <>
+      {body}
+      <p
+        className={`${s.boardResult} ${s.write}`}
+        style={writeStyle(summary, 500)}
+      >
+        {summary}
+      </p>
+    </>
+  );
+}
+
 /** 풀이 한 줄 — 쓴 규칙 · 한 일, 그 아래 식. 실제 풀이처럼. */
 function NoteLine({
   note,
   eq,
   mark,
   tone,
+  circled,
 }: {
   note?: StepNote;
   eq: Eq;
   mark?: string;
   tone?: string;
+  /** 마지막 답 — 노란 분필 동그라미. */
+  circled?: boolean;
 }) {
   return (
     <li className={s.line}>
@@ -546,7 +653,13 @@ function NoteLine({
           className={`${s.lineMath} ${s.write}`}
           style={writeStyle(toLatex(eq), note ? 450 : 0)}
         >
-          <MathText text={eqText(eq)} />
+          {circled ? (
+            <span className={s.circled}>
+              <MathText text={eqText(eq)} />
+            </span>
+          ) : (
+            <MathText text={eqText(eq)} />
+          )}
         </span>
       </div>
     </li>
@@ -574,6 +687,7 @@ function Trail({ st, item }: { st: State; item: GuidedItem }) {
             eq={c.eq}
             mark={step.autoFilled ? "채움" : help ? "↳" : "✓"}
             tone={step.autoFilled ? s.markAuto : help ? s.markHelp : ""}
+            circled={done && i === item.steps.length - 1}
           />
         );
       })}
@@ -858,63 +972,19 @@ function Question({ st, onChoose, onReveal, onUnderstood }: ItemProps) {
 }
 
 function ItemDone({ st, onNext }: ItemProps) {
-  const it = st.item;
-  const mine = st.records.filter(
-    (r) => r.round === st.round && r.itemIndex === st.index && !r.autoFilled,
-  );
-  const clean = mine.length > 0 && mine.every(firstTry);
   const isLast = st.index + 1 >= ROUND_ROLES.length;
-  let detail: React.ReactNode = null;
-  if (it.type === "guided")
-    detail = (
-      <MathText
-        text={eqText(
-          it.steps[it.steps.length - 1]!.choices[
-            it.steps[it.steps.length - 1]!.answerIndex
-          ]!.eq,
-        )}
-      />
-    );
-  else if (it.type === "findError")
-    detail = <MathText text={`${it.answerIndex + 1}번 줄 — ${it.reason}`} />;
-  else if (it.type === "answer")
-    detail = <MathText text={m(`x = ${it.problem.x}`)} />;
-  else if (it.type === "concept")
-    detail = (
-      <>
-        {it.explain.map((line, i) => (
-          <div key={i}>
-            <MathText text={line} />
-          </div>
-        ))}
-      </>
-    );
-  else detail = <MathText text={it.choices[it.answerIndex]!.text} />;
   return (
-    <>
-      <div className={s.resultBanner}>
-        <span className={s.resultIcon} aria-hidden="true">
-          ✓
-        </span>
-        <div>
-          <h2 className={s.resultTitle}>
-            {clean ? "처음 선택으로 해냈어요." : "다시 생각해서 마쳤어요."}
-          </h2>
-          <div className={s.muted}>{detail}</div>
-        </div>
-      </div>
-      <div className={s.actions}>
-        <button
-          type="button"
-          className={`${s.button} ${s.primary}`}
-          data-primary=""
-          aria-keyshortcuts="Enter"
-          onClick={onNext}
-        >
-          {isLast ? "한 바퀴 정리" : "다음 문제"} <EnterKey />
-        </button>
-      </div>
-    </>
+    <div className={`${s.actions} ${s.actionsEnd}`}>
+      <button
+        type="button"
+        className={`${s.button} ${s.primary}`}
+        data-primary=""
+        aria-keyshortcuts="Enter"
+        onClick={onNext}
+      >
+        {isLast ? "한 바퀴 정리" : "다음 문제"} <EnterKey />
+      </button>
+    </div>
   );
 }
 
