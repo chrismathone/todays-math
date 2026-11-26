@@ -1317,11 +1317,18 @@ function Question({ st, onChoose, onReveal, onUnderstood }: ItemProps) {
 function ItemDone({ st, onNext }: ItemProps) {
   const isLast = st.index + 1 >= rolesFor(st.mode).length;
   const summary = doneSummary(st);
+  // 도장은 한 번에 맞힌 문항에만(원장님 2026-11-26) — 물은 단계를 모두 첫 선택으로 맞혔을 때
+  const mine = st.records.filter(
+    (r) => r.round === st.round && r.itemIndex === st.index && !r.autoFilled,
+  );
+  const clean = mine.length > 0 && mine.every(firstTry);
   return (
     <>
       {/* 다 풀면 오른쪽 칠판에 «참 잘했어요» 도장을 쾅, 그 아래 결과 한 줄(원장님 2026-11-26) — 그림은 Codex 제작 */}
       <div className={s.doneStage} key={`${st.round}-${st.index}`}>
-        <span className={s.stamp} role="img" aria-label="참 잘했어요" />
+        {clean && (
+          <span className={s.stamp} role="img" aria-label="참 잘했어요" />
+        )}
         <p
           className={`${s.boardResult} ${s.write}`}
           style={writeStyle(summary, 700)}
