@@ -3,17 +3,17 @@
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; padding: 28px 16px 32px; background: #eeeae2; color: #292623; font: 15px system-ui, sans-serif; }
-main { max-width: 944px; margin: auto; }
+main { max-width: 900px; margin: auto; }
 h1 { margin: 0 0 18px; font-size: 23px; }
-.gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px; align-items: start; }
+.gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 25px 24px; align-items: start; }
 figure { margin: 0; min-width: 0; }
 figcaption { margin: 0 0 7px; font-size: 14px; font-weight: 650; }
-.chalkboard { --surface: url(chalkboard-surface.png); --frame: url(chalkboard-frame.svg); --tray: url(chalkboard-tray.svg); --tools: url(chalkboard-tools.svg); --tools-width: 72px; --base: #203e34; --ink: #f4f5e9; --accent: #ffdf86; --tag: #addfff; }
-.whiteboard { --surface: url(whiteboard-surface.png); --frame: url(whiteboard-frame.svg); --tray: url(whiteboard-tray.svg); --tools: url(whiteboard-tools.svg); --tools-width: 90px; --base: #f8f9f7; --ink: #20252a; --accent: #a02e3b; --tag: #164e9b; }
-.board { position: relative; padding: 27px 26px 22px; color: var(--ink); filter: drop-shadow(0 4px 5px #231b172e); }
+.chalkboard { --surface: url(chalkboard-surface.png); --frame: url(chalkboard-frame.svg); --tray: url(chalkboard-tray.svg); --tools: url(chalkboard-tools.svg); --frame-slice: 26; --frame-width: 26px; --tray-height: 36px; --tray-overlap: -8px; --tray-side: 8px; --tools-width: 268px; --tools-height: 43px; --tools-left: 12px; --tools-bottom: 9px; --recess: #101b15a8; --base: #203e34; --ink: #f4f5e9; --accent: #ffdf86; --tag: #addfff; }
+.whiteboard { --surface: url(whiteboard-surface.png); --frame: url(whiteboard-frame.svg); --tray: url(whiteboard-tray.svg); --tools: url(whiteboard-tools.svg); --frame-slice: 18; --frame-width: 18px; --tray-height: 30px; --tray-overlap: -6px; --tray-side: 7px; --tools-width: 272px; --tools-height: 36px; --tools-left: 12px; --tools-bottom: 7px; --recess: #48535b65; --base: #f8f9f7; --ink: #20252a; --accent: #a02e3b; --tag: #164e9b; }
+.board { position: relative; isolation: isolate; padding: calc(var(--frame-width) + 13px) calc(var(--frame-width) + 12px) calc(var(--frame-width) + 14px); color: var(--ink); filter: drop-shadow(0 4px 5px #231b172e); }
 .board::before, .board::after { content: ""; position: absolute; pointer-events: none; }
-.board::before { z-index: -1; inset: 6px; background: var(--surface) repeat var(--base); border-radius: 4px; }
-.board::after { inset: 0; border: 16px solid transparent; border-image: var(--frame) 16 stretch; }
+.board::before { z-index: -1; inset: var(--frame-width); background: var(--surface) repeat var(--base); box-shadow: inset 0 3px 9px var(--recess); }
+.board::after { inset: 0; border: var(--frame-width) solid transparent; border-image: var(--frame) var(--frame-slice) stretch; }
 .equation { margin: 0 0 8px; font: 600 22px Georgia, serif; }
 ol { list-style: none; padding: 0; margin: 0; }
 li { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 0 8px; border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent); padding: 4px 0; }
@@ -21,8 +21,8 @@ li { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap:
 .todo { font-size: 13px; }
 .math { grid-column: 2; font: 17px Georgia, serif; }
 .answer { color: var(--accent); }
-.tray { position: relative; height: 16px; margin: -3px 6px 0; background: var(--tray) center / 100% 100% no-repeat; filter: drop-shadow(0 3px 3px #231b1736); }
-.tray::after { content: ""; position: absolute; bottom: 8px; left: 16px; width: var(--tools-width); height: 14px; background: var(--tools) center / contain no-repeat; }
+.tray { position: relative; height: var(--tray-height); margin: var(--tray-overlap) var(--tray-side) 0; background: var(--tray) center / 100% 100% no-repeat; filter: drop-shadow(0 3px 3px #231b1736); }
+.tray::after { content: ""; position: absolute; bottom: var(--tools-bottom); left: var(--tools-left); width: var(--tools-width); height: var(--tools-height); background: var(--tools) center / contain no-repeat; }
 @media (max-width: 700px) { .gallery { grid-template-columns: 1fr; } }
 </style></head><body><main><h1>풀이 보드 미리보기</h1><div class="gallery">
 <figure class="chalkboard"><figcaption>칠판 · 3줄</figcaption>

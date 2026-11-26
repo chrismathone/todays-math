@@ -1,4 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="160" height="18" viewBox="0 0 160 18" preserveAspectRatio="none"><defs><linearGradient id="rail" x2="0" y2="1"><stop stop-color="#edf1f3"/><stop offset=".42" stop-color="#adb5bb"/><stop offset=".5" stop-color="#686e73"/><stop offset=".7" stop-color="#969fa5"/><stop offset="1" stop-color="#565f66"/></linearGradient></defs>
-<path d="M2 1h156l2 6-2 7-5 3H7l-5-3-2-7z" fill="url(#rail)"/>
-<path d="M2 8h156" stroke="#edf1f3" stroke-opacity=".6"/>
-<path d="M6 15h148" stroke="#686e73" stroke-opacity=".6"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="30" viewBox="0 0 600 30" preserveAspectRatio="none">
+<defs>
+<linearGradient id="deck" x2="0" y2="1"><stop offset="0" stop-color="#65707b"/><stop offset="0.31" stop-color="#a2aeb7"/><stop offset="0.82" stop-color="#dde4e9"/><stop offset="1" stop-color="#f4f7f8"/></linearGradient>
+<linearGradient id="front" x2="0" y2="1"><stop offset="0" stop-color="#fbffff"/><stop offset="0.23" stop-color="#c6d0d8"/><stop offset="0.53" stop-color="#a2afb8"/><stop offset="0.86" stop-color="#7a8691"/><stop offset="1" stop-color="#49545e"/></linearGradient>
+</defs>
+<path d="M17 1h566l16 18H1z" fill="url(#deck)" stroke="#6e7c88" stroke-width="1" stroke-linejoin="round"/>
+<path d="M17 2h566" stroke="#626e78" stroke-width="2"/>
+<path d="M10 13h580" stroke="#768691" stroke-opacity=".55" stroke-width="2"/>
+<path d="M1 19h598v5l-9 5H10l-9 -5z" fill="url(#front)" stroke="#6b7781" stroke-width="1" stroke-linejoin="round"/>
+<path d="M4 19.5h592" stroke="#f7fcff" stroke-opacity=".9"/>
+<path d="M10 27h580" stroke="#66747f" stroke-opacity=".58"/>
+</svg>
