@@ -375,13 +375,13 @@
 .stamp {
   position: absolute; left: 50%; top: 44%; width: min(220px, 52%); aspect-ratio: 1; pointer-events: none; z-index: 2;
   background: url("/images/stepwise/stamps/well-done.svg") center / contain no-repeat;
-  transform: translate(-50%, -50%) rotate(-12deg); animation: stampDown 520ms cubic-bezier(.2, .9, .3, 1.2) 150ms both;
+  transform: translate(-50%, -50%) rotate(-9deg); animation: stampDown 520ms cubic-bezier(.2, .9, .3, 1.2) 150ms both;
 }
 @keyframes stampDown {
-  0% { opacity: 0; transform: translate(-50%, -50%) rotate(-22deg) scale(2.3); }
-  55% { opacity: 1; transform: translate(-50%, -50%) rotate(-11deg) scale(.9); }
-  75% { transform: translate(-50%, -50%) rotate(-12.5deg) scale(1.04); }
-  100% { opacity: 1; transform: translate(-50%, -50%) rotate(-12deg) scale(1); }
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(-19deg) scale(2.3); }
+  55% { opacity: 1; transform: translate(-50%, -50%) rotate(-8deg) scale(.9); }
+  75% { transform: translate(-50%, -50%) rotate(-9.5deg) scale(1.04); }
+  100% { opacity: 1; transform: translate(-50%, -50%) rotate(-9deg) scale(1); }
 }
 .questionBoard:has(.stamp) { animation: boardThud 260ms ease-out 440ms both; }
 @keyframes boardThud { 0%, 100% { translate: 0 0; } 30% { translate: 0 3px; } 60% { translate: 0 -1px; } }
