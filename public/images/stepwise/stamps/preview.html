@@ -2,39 +2,42 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>참 잘했어요 도장 미리보기</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>참 잘했어요 도장 시안</title>
 <style>
 * { box-sizing: border-box; }
-body { margin: 0; padding: 32px 16px; color: #292623; background: #eeeae2; font: 15px system-ui, sans-serif; }
-main { width: min(100%, 896px); margin: auto; }
-h2 { font-size: 16px; margin: 24px 0 10px; }
-h1 { margin: 0 0 20px; font-size: 24px; }
-.gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-figure { margin: 0; }
-figcaption { margin-bottom: 7px; font-weight: 650; }
-.board { min-height: 270px; display: grid; place-items: center; border-radius: 8px; box-shadow: inset 0 2px 8px #0003; }
-.chalk { background: #203e34 url(../boards/chalkboard-surface.png); }
-.white { background: #f8f9f7 url(../boards/whiteboard-surface.png); }
-img { display: block; transform: rotate(-9deg); }
-@media (max-width: 560px) { .gallery { grid-template-columns: 1fr; } }
+body { margin: 0; padding: 26px 16px; background: #eeeae2; color: #292623; font: 15px system-ui, sans-serif; }
+main { max-width: 1030px; margin: auto; }
+h1 { margin: 0 0 18px; font-size: 25px; }
+h2 { margin: 22px 0 8px; font-size: 15px; }
+.gallery { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.gallery.white { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+figure { margin: 0; min-width: 0; }
+.surface { display: grid; place-items: center; min-height: 238px; border-radius: 8px; box-shadow: inset 0 2px 8px #0003; background: #203e34 url(../boards/chalkboard-surface.png); }
+.white .surface { min-height: 176px; background: #f8f9f7 url(../boards/whiteboard-surface.png); }
+img { display: block; max-width: 100%; height: auto; }
+figcaption { padding-top: 5px; font-weight: 650; }
+@media (max-width: 920px) { .gallery.white { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 500px) { .gallery { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body><main>
-<h1>참 잘했어요 도장 미리보기</h1>
-<h2>160px</h2>
-<div class="gallery">
-<figure><figcaption>칠판 · 두 줄 · 160px</figcaption><div class="board chalk"><img src="well-done.svg" width="160" height="160" alt="참 잘했어요"></div></figure>
-<figure><figcaption>칠판 · 한 줄 · 160px</figcaption><div class="board chalk"><img src="well-done-alt.svg" width="160" height="160" alt="참 잘했어요"></div></figure>
-<figure><figcaption>화이트보드 · 두 줄 · 160px</figcaption><div class="board white"><img src="well-done.svg" width="160" height="160" alt="참 잘했어요"></div></figure>
-<figure><figcaption>화이트보드 · 한 줄 · 160px</figcaption><div class="board white"><img src="well-done-alt.svg" width="160" height="160" alt="참 잘했어요"></div></figure>
+<h1>참 잘했어요 도장 시안</h1>
+<h2>칠판 · 220px</h2>
+<div class="gallery chalk">
+<figure><div class="surface"><img src="stamp-a.svg" alt="웃는 얼굴 칭찬 도장의 ‘참 잘했어요’ 도안" width="220" height="220"></div><figcaption>A · 웃는 얼굴 칭찬 도장</figcaption></figure>
+<figure><div class="surface"><img src="stamp-b.svg" alt="꽃 테두리 도장의 ‘참 잘했어요’ 도안" width="220" height="220"></div><figcaption>B · 꽃 테두리 도장</figcaption></figure>
+<figure><div class="surface"><img src="stamp-c.svg" alt="사각 낙관의 ‘참 잘했어요’ 도안" width="220" height="220"></div><figcaption>C · 사각 낙관</figcaption></figure>
+<figure><div class="surface"><img src="stamp-d.svg" alt="굵은 한 줄 원형의 ‘참 잘했어요’ 도안" width="220" height="220"></div><figcaption>D · 굵은 한 줄 원형</figcaption></figure>
+<figure><div class="surface"><img src="stamp-e.svg" alt="캐릭터 칭찬 도장의 ‘참 잘했어요’ 도안" width="220" height="220"></div><figcaption>E · 캐릭터 칭찬 도장</figcaption></figure>
 </div>
-<h2>220px</h2>
-<div class="gallery">
-<figure><figcaption>칠판 · 두 줄 · 220px</figcaption><div class="board chalk"><img src="well-done.svg" width="220" height="220" alt="참 잘했어요"></div></figure>
-<figure><figcaption>칠판 · 한 줄 · 220px</figcaption><div class="board chalk"><img src="well-done-alt.svg" width="220" height="220" alt="참 잘했어요"></div></figure>
-<figure><figcaption>화이트보드 · 두 줄 · 220px</figcaption><div class="board white"><img src="well-done.svg" width="220" height="220" alt="참 잘했어요"></div></figure>
-<figure><figcaption>화이트보드 · 한 줄 · 220px</figcaption><div class="board white"><img src="well-done-alt.svg" width="220" height="220" alt="참 잘했어요"></div></figure>
+<h2>화이트보드 · 160px</h2>
+<div class="gallery white">
+<figure><div class="surface"><img src="stamp-a.svg" alt="웃는 얼굴 칭찬 도장의 ‘참 잘했어요’ 도안" width="160" height="160"></div><figcaption>A · 웃는 얼굴 칭찬 도장</figcaption></figure>
+<figure><div class="surface"><img src="stamp-b.svg" alt="꽃 테두리 도장의 ‘참 잘했어요’ 도안" width="160" height="160"></div><figcaption>B · 꽃 테두리 도장</figcaption></figure>
+<figure><div class="surface"><img src="stamp-c.svg" alt="사각 낙관의 ‘참 잘했어요’ 도안" width="160" height="160"></div><figcaption>C · 사각 낙관</figcaption></figure>
+<figure><div class="surface"><img src="stamp-d.svg" alt="굵은 한 줄 원형의 ‘참 잘했어요’ 도안" width="160" height="160"></div><figcaption>D · 굵은 한 줄 원형</figcaption></figure>
+<figure><div class="surface"><img src="stamp-e.svg" alt="캐릭터 칭찬 도장의 ‘참 잘했어요’ 도안" width="160" height="160"></div><figcaption>E · 캐릭터 칭찬 도장</figcaption></figure>
 </div>
 </main></body>
 </html>

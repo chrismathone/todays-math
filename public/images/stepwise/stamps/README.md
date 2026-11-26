@@ -1,15 +1,24 @@
-# 참 잘했어요 도장
+# 참 잘했어요 도장 시안
 
-| 파일 | 크기 | 용도 |
-| --- | ---: | --- |
-| `well-done.svg` | 27,952 B | 두 줄 기본안. 160px에서도 글자가 크게 읽힌다. |
-| `well-done-alt.svg` | 28,297 B | 띄어쓰기를 넣은 한 줄 비교안. 글줄 폭은 153 단위다. |
-| `preview.html` | 2,637 B | 칠판과 화이트보드에서 160px와 220px로 비교 |
+| 파일 | 시안 | 글꼴 | SVG 용량 |
+| --- | --- | --- | ---: |
+| `stamp-a.svg` | 호를 따라 쓴 글자와 큰 웃는 얼굴 | Jua | 23,931 B |
+| `stamp-b.svg` | 꽃잎 테두리와 굵은 한 줄 | Jua | 25,804 B |
+| `stamp-c.svg` | 오른쪽 열부터 읽는 세로 붓글씨 낙관 | Nanum Brush Script | 29753 B |
+| `stamp-d.svg` | 장식 없는 굵은 원과 거친 인주 결 | Black Han Sans | 25,439 B |
+| `stamp-e.svg` | 직접 그린 고양이 칭찬 도장 | Jua | 26,423 B |
 
-두 SVG의 viewBox는 240 × 240이고 배경은 투명하다. Jua Regular의 한글 윤곽을 fontTools의 SVGPathPen으로 추출했다. 인주색은 `#DF493C`이며, 칠판 위에서 읽기 쉽도록 아래쪽 윤곽에 옅은 밝은 가장자리를 뒀다. 얕은 변위 필터와 미세한 잉크 마스크를 적용했다.
+각 SVG는 240 × 240 viewBox와 투명 배경을 사용한다. fontTools의 SVGPathPen으로 한글 윤곽을 추출했다. 도장마다 한 가지 인주색을 사용했고, 잉크 마스크와 변위 필터로 종이에 찍힌 결을 만들었다. 기존 `well-done.svg`와 `well-done-alt.svg`도 이 폴더에 있다.
 
-기본안은 160px(모바일) 또는 220px(데스크톱)에 반시계 방향 9°를 권장한다. 원형 칭찬 도장의 글자 비중과 단순한 장식을 참고해 도안을 구성했다. [마플샵 원형 칭찬 도장](https://marpple.shop/kr/cell_maba/products/21632979) · [G마켓 원형 칭찬 도장](https://m.gmarket.co.kr/n/minishop/prahastamp?all=true&p=1)
+[비교 미리보기](http://localhost:3002/images/stepwise/stamps/preview.html)는 칠판에서 220px, 화이트보드에서 160px로 표시한다.
 
-## 글꼴 고지
+## 글꼴 출처와 라이선스
 
-Jua Regular · Copyright 2018 The Jua Project Authors · SIL Open Font License 1.1. SVG에는 문구의 윤곽만 포함한다. [Google Fonts Jua 원본](https://github.com/google/fonts/tree/main/ofl/jua) · [OFL 전문](https://raw.githubusercontent.com/google/fonts/main/ofl/jua/OFL.txt)
+- Jua Regular · Copyright 2018 The Jua Project Authors. [원본과 SIL Open Font License 1.1](https://github.com/google/fonts/tree/main/ofl/jua)
+- Nanum Brush Script · Copyright © 2010 NHN Corporation. [원본과 SIL Open Font License 1.1](https://github.com/google/fonts/tree/main/ofl/nanumbrushscript)
+- Black Han Sans · Copyright 2015 The Black Han Sans Project Authors. [원본과 SIL Open Font License 1.1](https://github.com/google/fonts/tree/main/ofl/blackhansans)
+
+
+## 고른 안 (2026-11-26)
+
+원장님이 **D · 굵은 한 줄 원형**을 고르셨다. 글자가 원 테두리에 걸쳐 있어 글자 패스만 가운데 기준 0.87배로 줄였고(`stamp-d.svg`), 화면이 쓰는 `well-done.svg` 는 이 D 의 사본이다.
