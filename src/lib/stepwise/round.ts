@@ -1,7 +1,8 @@
 /**
- * 한 바퀴(5문항) — 2026-11-25 원장님 · Codex 합의의 압축 시연판.
- *   1 모든 단계 고르기 → 2 처음에 맞힌 종류는 자동 채움 · 핵심만 → 3 틀린 줄 찾기
- *   → 4 안내 없이 답 고르기 → 5 앞에서 틀린 판단을 새 식으로 다시 확인(없으면 «무엇을 했나»).
+ * 한 바퀴(8문항) — 원장님 · Codex 합의의 압축 시연판(2026-11-25, 개념 문항은 11-26).
+ *   1 해의 뜻 → 2 모든 단계 고르기 → 3 이항의 뜻 → 4 핵심만(자동 채움) → 5 틀린 줄 찾기
+ *   → 6 분배법칙의 뜻 → 7 안내 없이 답 고르기 → 8 다시 확인(약한 단계 · 아직 한쪽만 확인한 개념 · 없으면 «무엇을 했나»).
+ * «이해했다»는 한 개념을 근거를 묻는 꼴과 적용하는 꼴, 서로 다른 두 꼴에서 첫 선택으로 맞혔을 때(`conceptStatus`).
  * 바퀴가 끝나면 씨앗을 바꿔 새 바퀴 — 문제가 끊기지 않는다(하루 30분 목표).
  */
 import {
@@ -17,14 +18,42 @@ import {
   type Tier,
   type WhyItem,
 } from "./generate";
+import {
+  buildDistributeValueItem,
+  buildMoveMeaningItem,
+  buildSubstituteItem,
+  type Concept,
+  type ConceptItem,
+} from "./concept";
 
-export type RoundItem = GuidedItem | FindErrorItem | AnswerItem | WhyItem;
+export type RoundItem =
+  GuidedItem | FindErrorItem | AnswerItem | WhyItem | ConceptItem;
 
-export type RoundRole = "full" | "focused" | "findError" | "answer" | "recheck";
+export type RoundRole =
+  | "conceptSolution"
+  | "full"
+  | "conceptEquality"
+  | "focused"
+  | "findError"
+  | "conceptDistribute"
+  | "answer"
+  | "recheck";
 
-export const ROUND_ROLES: readonly RoundRole[] = ["full", "focused", "findError", "answer", "recheck"];
+export const ROUND_ROLES: readonly RoundRole[] = [
+  "conceptSolution",
+  "full",
+  "conceptEquality",
+  "focused",
+  "findError",
+  "conceptDistribute",
+  "answer",
+  "recheck",
+];
 
 export const ROLE_LABEL: Record<RoundRole, string> = {
+  conceptSolution: "해의 뜻",
+  conceptEquality: "이항의 뜻",
+  conceptDistribute: "분배법칙의 뜻",
   full: "풀이 따라가기",
   focused: "핵심 단계만",
   findError: "틀린 줄 찾기",
@@ -39,6 +68,10 @@ export interface QuestionRecord {
   role: RoundRole;
   /** 단계 물음 · 틀린 줄 · 무엇을 했나의 단계 종류. 답 고르기는 없다. */
   kind?: StepKind;
+  /** 문항의 꼴 — 근거를 묻나(substitute · moveMeaning · distributeValue · why) 적용하나(step · findError · answer). */
+  form?: string;
+  /** 이 물음이 보여 주는 개념(동류항 정리 단계는 없음). */
+  concept?: Concept;
   stepIndex?: number;
   /** 고른 보기 번호(0부터) — 차례대로. */
   picks: number[];
@@ -51,15 +84,84 @@ export interface QuestionRecord {
   firstMs?: number;
 }
 
-export const firstTry = (r: QuestionRecord) => !r.revealed && !r.autoFilled && r.picks[0] === r.answerIndex;
-const missed = (r: QuestionRecord) => !r.autoFilled && (r.revealed || (r.picks.length > 0 && r.picks[0] !== r.answerIndex));
-const GUIDED_ROLES: ReadonlySet<RoundRole> = new Set(["full", "focused", "recheck"]);
+export const firstTry = (r: QuestionRecord) =>
+  !r.revealed && !r.autoFilled && r.picks[0] === r.answerIndex;
+const missed = (r: QuestionRecord) =>
+  !r.autoFilled &&
+  (r.revealed || (r.picks.length > 0 && r.picks[0] !== r.answerIndex));
+const GUIDED_ROLES: ReadonlySet<RoundRole> = new Set([
+  "full",
+  "focused",
+  "recheck",
+]);
 
-/** 가장 최근의 안내 단계 기록이 «처음에 맞힘»인 종류 — 다음 문제에서 자동으로 채운다. */
-export function masteredKinds(records: readonly QuestionRecord[]): Set<StepKind> {
-  const latest = new Map<StepKind, QuestionRecord>();
-  for (const r of records) if (r.kind && GUIDED_ROLES.has(r.role) && !r.autoFilled) latest.set(r.kind, r);
-  return new Set([...latest].filter(([, r]) => firstTry(r)).map(([k]) => k));
+/**
+ * 안내 단계에서 **최근 두 번** 모두 처음에 맞힌 종류 — 다음 문제에서 자동으로 채운다.
+ * 한 번이면 우연 · 패턴 인식으로도 건너뛰게 된다(Codex 2026-11-26).
+ */
+export function masteredKinds(
+  records: readonly QuestionRecord[],
+): Set<StepKind> {
+  const byKind = new Map<StepKind, QuestionRecord[]>();
+  for (const r of records)
+    if (r.kind && GUIDED_ROLES.has(r.role) && !r.autoFilled)
+      byKind.set(r.kind, [...(byKind.get(r.kind) ?? []), r]);
+  return new Set(
+    [...byKind]
+      .filter(([, rs]) => rs.length >= 2 && rs.slice(-2).every(firstTry))
+      .map(([k]) => k),
+  );
+}
+
+const KIND_CONCEPT: Partial<Record<StepKind, Concept>> = {
+  distribute: "distribute",
+  moveConst: "equality",
+  moveX: "equality",
+  divide: "equality",
+};
+
+/** 근거를 묻는 꼴 — 나머지(step · findError · answer)는 적용하는 꼴. */
+export const GROUND_FORMS: ReadonlySet<string> = new Set([
+  "substitute",
+  "moveMeaning",
+  "distributeValue",
+  "why",
+]);
+
+/** 물음의 꼴과 개념 — 기록을 남길 때 붙인다. */
+export function recordTags(
+  item: RoundItem,
+  kind?: StepKind,
+): { form: string; concept?: Concept } {
+  if (item.type === "concept")
+    return { form: item.form, concept: item.concept };
+  if (item.type === "answer") return { form: "answer", concept: "solution" };
+  const form = item.type === "guided" ? "step" : item.type;
+  return { form, concept: kind ? KIND_CONCEPT[kind] : undefined };
+}
+
+export interface ConceptState {
+  /** 근거를 묻는 꼴을 처음 선택으로 맞혔다. */
+  ground: boolean;
+  /** 적용하는 꼴을 처음 선택으로 맞혔다. */
+  apply: boolean;
+}
+
+/** 개념마다 근거 · 적용을 처음 선택으로 맞혔나 — 둘 다면 «다른 문제에서도 확인했어요». */
+export function conceptStatus(
+  records: readonly QuestionRecord[],
+): Record<Concept, ConceptState> {
+  const out: Record<Concept, ConceptState> = {
+    solution: { ground: false, apply: false },
+    equality: { ground: false, apply: false },
+    distribute: { ground: false, apply: false },
+  };
+  for (const r of records) {
+    if (!r.concept || !r.form || !firstTry(r)) continue;
+    if (GROUND_FORMS.has(r.form)) out[r.concept].ground = true;
+    else out[r.concept].apply = true;
+  }
+  return out;
 }
 
 /** 틀렸거나 풀이를 연 종류 가운데, 그 뒤에 처음에 맞히지 못한 것 — 최근 것이 뒤에 온다. */
@@ -90,12 +192,22 @@ export function buildRoundItem(
   const role = ROUND_ROLES[index]!;
   const cycle = <T>(xs: T[]) => xs[round % xs.length]!;
   switch (role) {
+    case "conceptSolution":
+      return buildSubstituteItem(round === 0 ? 1 : cycle<Tier>([2, 4, 3]), s);
+    case "conceptEquality":
+      return buildMoveMeaningItem(round === 0 ? 1 : cycle<Tier>([3, 4, 2]), s);
+    case "conceptDistribute":
+      return buildDistributeValueItem(s, round > 0);
     case "full":
       return round === 0
         ? buildGuidedItem(2, s, new Set())
         : buildGuidedItem(cycle<Tier>([2, 3, 4]), s, masteredKinds(records));
     case "focused":
-      return buildGuidedItem(round === 0 ? 3 : cycle<Tier>([4, 2, 3]), s, masteredKinds(records));
+      return buildGuidedItem(
+        round === 0 ? 3 : cycle<Tier>([4, 2, 3]),
+        s,
+        masteredKinds(records),
+      );
     case "findError":
       return buildFindErrorItem(4, s);
     case "answer":
@@ -103,7 +215,22 @@ export function buildRoundItem(
     case "recheck": {
       const weak = [...weakKinds(records)];
       const kind = weak[weak.length - 1];
-      return kind ? buildRecheckItem(kind, s) : buildWhyItem(4, s);
+      if (kind) return buildRecheckItem(kind, s);
+      // 한쪽 꼴로만 확인한 개념 — 다른 꼴로 다시 묻는다
+      const st = conceptStatus(records);
+      if (st.distribute.ground && !st.distribute.apply)
+        return buildRecheckItem("distribute", s);
+      if (st.distribute.apply && !st.distribute.ground)
+        return buildDistributeValueItem(s, true);
+      if (st.equality.ground && !st.equality.apply)
+        return buildRecheckItem("moveConst", s);
+      if (st.equality.apply && !st.equality.ground)
+        return buildMoveMeaningItem(4, s);
+      if (st.solution.ground && !st.solution.apply)
+        return buildAnswerItem(4, s);
+      if (st.solution.apply && !st.solution.ground)
+        return buildSubstituteItem(4, s);
+      return buildWhyItem(4, s);
     }
   }
 }

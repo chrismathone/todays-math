@@ -17,11 +17,14 @@ import {
   type GuidedItem,
   type StepKind,
 } from "@/lib/stepwise/generate";
+import { CONCEPT_LABEL, type Concept } from "@/lib/stepwise/concept";
 import {
   ROLE_LABEL,
   ROUND_ROLES,
   buildRoundItem,
+  conceptStatus,
   firstTry,
+  recordTags,
   weakKinds,
   type QuestionRecord,
   type RoundItem,
@@ -31,6 +34,17 @@ import s from "./stepwise.module.css";
 
 const m = (latex: string) => `$${latex}$`;
 const eqText = (e: Eq) => m(toLatex(e));
+const ROUND_LEN = ROUND_ROLES.length;
+
+/** 왼쪽 칸 · 교사 기록에 보일 문제 — 개념 문항은 방정식이 아닐 수 있다. */
+function sourceOf(item: RoundItem): { label: string; lines: string[] } {
+  if (item.type === "concept")
+    return { label: item.sourceLabel, lines: item.source };
+  return {
+    label: item.type === "findError" ? "이 방정식의 풀이" : "풀 방정식",
+    lines: [eqText(item.problem.eq)],
+  };
+}
 
 interface LoggedItem {
   round: number;
@@ -78,6 +92,7 @@ function autoRecords(
     itemIndex: st.index,
     role: ROUND_ROLES[st.index]!,
     kind: step.kind,
+    ...recordTags(st.item, step.kind),
     stepIndex: from + k,
     picks: [],
     answerIndex: step.answerIndex,
@@ -175,12 +190,15 @@ function wrongFeedback(st: State, pick: number): string {
     return "그 줄은 바로 앞 줄에서 바르게 이어졌어요. 줄마다 앞 줄과 비교해 보세요.";
   if (it.type === "why")
     return "그렇게 하면 아랫줄이 나오지 않아요. 무엇이 없어졌는지 보세요.";
+  if (it.type === "concept")
+    return it.choices[pick]!.reason ?? "다시 생각해 보세요.";
   return "이 값을 x에 넣어 보세요. 양변이 같아지지 않아요.";
 }
 
 export function StepwiseDemo({ initialSeed }: { initialSeed: number }) {
   const [st, setSt] = useState<State>(() => freshState(initialSeed));
   const [view, setView] = useState<"student" | "teacher">("student");
+  const [board, setBoard] = useState<Board>("chalk");
   const [announce, setAnnounce] = useState("");
   const scope = useRef<HTMLDivElement>(null);
   const lastAction = useRef(0);
@@ -262,23 +280,43 @@ export function StepwiseDemo({ initialSeed }: { initialSeed: number }) {
         <div className={s.brand}>
           오늘 수학 <span className={s.proto}>단계별 풀이 · 시안</span>
         </div>
-        <div className={s.switch} aria-label="보기 전환">
-          <button
-            type="button"
-            className={s.switchButton}
-            aria-pressed={view === "student"}
-            onClick={() => setView("student")}
-          >
-            학생 연습
-          </button>
-          <button
-            type="button"
-            className={s.switchButton}
-            aria-pressed={view === "teacher"}
-            onClick={() => setView("teacher")}
-          >
-            선생님 보기
-          </button>
+        <div className={s.topTools}>
+          <div className={s.switch} aria-label="판 고르기">
+            <button
+              type="button"
+              className={s.switchButton}
+              aria-pressed={board === "chalk"}
+              onClick={() => setBoard("chalk")}
+            >
+              칠판
+            </button>
+            <button
+              type="button"
+              className={s.switchButton}
+              aria-pressed={board === "white"}
+              onClick={() => setBoard("white")}
+            >
+              화이트보드
+            </button>
+          </div>
+          <div className={s.switch} aria-label="보기 전환">
+            <button
+              type="button"
+              className={s.switchButton}
+              aria-pressed={view === "student"}
+              onClick={() => setView("student")}
+            >
+              학생 연습
+            </button>
+            <button
+              type="button"
+              className={s.switchButton}
+              aria-pressed={view === "teacher"}
+              onClick={() => setView("teacher")}
+            >
+              선생님 보기
+            </button>
+          </div>
         </div>
       </header>
       <main className={s.body}>
@@ -296,6 +334,7 @@ export function StepwiseDemo({ initialSeed }: { initialSeed: number }) {
             ) : (
               <ItemView
                 st={st}
+                board={board}
                 onChoose={choose}
                 onReveal={reveal}
                 onUnderstood={understood}
@@ -326,6 +365,7 @@ function advance(prev: State, viaReveal: boolean): State {
     itemIndex: prev.index,
     role: ROUND_ROLES[prev.index]!,
     kind: cur.kind,
+    ...recordTags(it, cur.kind),
     stepIndex: it.type === "guided" ? prev.step : undefined,
     picks: prev.picks,
     answerIndex: cur.answerIndex,
@@ -366,7 +406,9 @@ function advance(prev: State, viaReveal: boolean): State {
 
 function Progress({ st }: { st: State }) {
   const done =
-    st.phase === "roundDone" ? 5 : st.index + (st.phase === "itemDone" ? 1 : 0);
+    st.phase === "roundDone"
+      ? ROUND_LEN
+      : st.index + (st.phase === "itemDone" ? 1 : 0);
   const label =
     st.phase === "roundDone"
       ? "한 바퀴 마무리"
@@ -376,7 +418,7 @@ function Progress({ st }: { st: State }) {
       <div className={s.progressHead}>
         <strong>오늘의 풀이 연습 · {label}</strong>
         <span>
-          {st.round + 1}바퀴 · {Math.min(st.index + 1, 5)} / 5
+          {st.round + 1}바퀴 · {Math.min(st.index + 1, ROUND_LEN)} / {ROUND_LEN}
         </span>
       </div>
       <div
@@ -385,19 +427,31 @@ function Progress({ st }: { st: State }) {
         aria-label="한 바퀴 진행"
         aria-valuenow={done}
         aria-valuemin={0}
-        aria-valuemax={5}
+        aria-valuemax={ROUND_LEN}
       >
         <span
           className={s.trackFill}
-          style={{ width: `${(done / 5) * 100}%` }}
+          style={{ width: `${(done / ROUND_LEN) * 100}%` }}
         />
       </div>
     </div>
   );
 }
 
+type Board = "chalk" | "white";
+
+/** 판에 쓰는 시간 — 글이 길수록 길게, 그래도 기다리게 하지 않는다(0.3 ~ 1.1초). */
+function writeStyle(text: string, delayMs = 0): React.CSSProperties {
+  const len = text.replace(/\$|\\[a-z]+|[{}\s]/g, "").length;
+  return {
+    animationDuration: `${Math.min(1100, Math.max(300, len * 45))}ms`,
+    animationDelay: `${delayMs}ms`,
+  };
+}
+
 interface ItemProps {
   st: State;
+  board?: Board;
   onChoose: (i: number) => void;
   onReveal: () => void;
   onUnderstood: () => void;
@@ -407,16 +461,54 @@ interface ItemProps {
 function ItemView(p: ItemProps) {
   const { st } = p;
   const it = st.item;
+  const src = sourceOf(it);
   return (
     <div className={s.workspace}>
       <aside className={s.source}>
-        <span className={s.sourceLabel}>
-          {it.type === "findError" ? "이 방정식의 풀이" : "풀 방정식"}
-        </span>
-        <div className={s.question}>
-          <MathText text={eqText(it.problem.eq)} />
+        <div
+          className={`${s.board} ${p.board === "white" ? s.boardWhite : s.boardChalk}`}
+        >
+          <span className={s.sourceLabel}>{src.label}</span>
+          {src.lines.map((line, i) => (
+            <div
+              key={`${st.round}-${st.index}-${i}`}
+              className={`${s.question} ${s.write}`}
+              style={writeStyle(line, i * 250)}
+            >
+              <MathText text={line} />
+            </div>
+          ))}
+          {it.type === "guided" && <Trail st={st} item={it} />}
+          {it.type === "concept" && it.lines && (
+            <ol className={s.trailList} aria-label="풀이">
+              {it.lines.map((line, i) => (
+                <li key={`${st.round}-${st.index}-${i}`} className={s.line}>
+                  <span className={s.mark} />
+                  {line === "?" && st.phase !== "itemDone" ? (
+                    <span className={s.blankLine} aria-label="고를 줄">
+                      ?
+                    </span>
+                  ) : (
+                    <span
+                      className={`${s.lineMath} ${s.write}`}
+                      style={writeStyle(line, i * 300)}
+                    >
+                      <MathText
+                        text={
+                          line === "?" ? it.choices[it.answerIndex]!.text : line
+                        }
+                      />
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ol>
+          )}
         </div>
-        {it.type === "guided" && <Trail st={st} item={it} />}
+        <div
+          className={`${s.tray} ${p.board === "white" ? s.boardWhite : s.boardChalk}`}
+          aria-hidden="true"
+        />
       </aside>
       <section className={s.panel} aria-label="지금 물음">
         {st.phase === "itemDone" ? <ItemDone {...p} /> : <Question {...p} />}
@@ -442,12 +534,18 @@ function NoteLine({
       <span className={`${s.mark} ${tone ?? ""}`}>{mark ?? ""}</span>
       <div className={s.lineBody}>
         {note && (
-          <span className={s.stepNote}>
+          <span
+            className={`${s.stepNote} ${s.write}`}
+            style={writeStyle(note.rule + note.act)}
+          >
             <span className={s.rule}>{note.rule}</span>{" "}
             <MathText text={note.act} />
           </span>
         )}
-        <span className={s.lineMath}>
+        <span
+          className={`${s.lineMath} ${s.write}`}
+          style={writeStyle(toLatex(eq), note ? 450 : 0)}
+        >
           <MathText text={eqText(eq)} />
         </span>
       </div>
@@ -641,6 +739,32 @@ function Question({ st, onChoose, onReveal, onUnderstood }: ItemProps) {
         </div>
       </>
     );
+  } else if (it.type === "concept") {
+    head = (
+      <>
+        <span className={s.label}>{ROLE_LABEL[role]}</span>
+        <span className={s.count}>개념 물음</span>
+      </>
+    );
+    prompt = <MathText text={it.prompt} />;
+    list = it.form === "moveMeaning";
+    options = it.choices.map((c) => (
+      <span key={c.text} className={s.choiceText}>
+        <MathText text={c.text} />
+      </span>
+    ));
+    revealBody = (
+      <>
+        <strong>
+          <MathText text={it.choices[it.answerIndex]!.text} />
+        </strong>
+        {it.explain.map((line, i) => (
+          <div key={i}>
+            <MathText text={line} />
+          </div>
+        ))}
+      </>
+    );
   } else {
     head = (
       <>
@@ -755,6 +879,16 @@ function ItemDone({ st, onNext }: ItemProps) {
     detail = <MathText text={`${it.answerIndex + 1}번 줄 — ${it.reason}`} />;
   else if (it.type === "answer")
     detail = <MathText text={m(`x = ${it.problem.x}`)} />;
+  else if (it.type === "concept")
+    detail = (
+      <>
+        {it.explain.map((line, i) => (
+          <div key={i}>
+            <MathText text={line} />
+          </div>
+        ))}
+      </>
+    );
   else detail = <MathText text={it.choices[it.answerIndex]!.text} />;
   return (
     <>
@@ -823,7 +957,9 @@ function RoundSummary({
           ? "단계 안내 없이 고른 답"
           : role === "findError"
             ? "풀이에서 처음 틀린 줄"
-            : "";
+            : role.startsWith("concept")
+              ? "개념의 근거를 묻는 물음"
+              : "";
     return { role, desc, status };
   });
   const indep = rows.find((r) => r.role === "answer")!;
@@ -879,6 +1015,7 @@ function Teacher({ st }: { st: State }) {
   const indep = st.records.filter((r) => r.role === "answer");
   const indepFirst = indep.filter(firstTry).length;
   const weak = [...weakKinds(st.records)];
+  const concepts = conceptStatus(st.records);
   const rows = useMemo(
     () =>
       st.log.map((entry) => {
@@ -925,7 +1062,7 @@ function Teacher({ st }: { st: State }) {
                   {entry.round + 1}-{entry.index + 1}. {ROLE_LABEL[entry.role]}
                 </h3>
                 <div className={s.small}>
-                  <MathText text={eqText(entry.item.problem.eq)} />
+                  <MathText text={sourceOf(entry.item).lines.join(" · ")} />
                 </div>
               </div>
               <div>
@@ -944,6 +1081,26 @@ function Teacher({ st }: { st: State }) {
           ))}
         </div>
       </section>
+      <h2 className={s.sectionTitle}>개념 확인</h2>
+      <div className={s.concepts}>
+        {(Object.keys(CONCEPT_LABEL) as Concept[]).map((c) => {
+          const cs = concepts[c];
+          const label =
+            cs.ground && cs.apply
+              ? "다른 문제에서도 확인했어요"
+              : cs.ground
+                ? "근거만 확인 — 적용은 아직"
+                : cs.apply
+                  ? "적용만 확인 — 근거는 아직"
+                  : "아직 확인 전";
+          return (
+            <div key={c} className={s.concept}>
+              {CONCEPT_LABEL[c]}
+              <p>{label}</p>
+            </div>
+          );
+        })}
+      </div>
       <h2 className={s.sectionTitle}>다음 수업에서 확인할 것</h2>
       <div className={s.concepts}>
         {weak.length === 0 ? (
@@ -965,7 +1122,8 @@ function Teacher({ st }: { st: State }) {
       <p className={s.note}>
         한 번의 선택은 원인을 확정하지 않습니다. 네 개 중 하나를 고르면 우연히
         맞을 수도 있어서, 단서가 나온 단계는 다른 식으로 다시 확인합니다.
-        자동으로 채운 단계는 성공으로 세지 않습니다.
+        자동으로 채운 단계는 성공으로 세지 않습니다. 개념은 근거를 묻는 문항과
+        적용하는 문항을 둘 다 처음 선택으로 맞혀야 확인으로 봅니다.
       </p>
     </>
   );
@@ -988,9 +1146,14 @@ function RecordLine({ r, item }: { r: QuestionRecord; item: RoundItem }) {
       clue = item.choices[first]!.tag ?? "값 확인";
     else if (item.type === "findError")
       clue = `${first + 1}번 줄을 골랐음 · 실제 오류: ${item.tag}`;
+    else if (item.type === "concept") clue = item.choices[first]!.tag ?? "";
     else clue = "한 일 구별";
   }
-  const label = r.kind ? STEP_KIND_LABEL[r.kind] : "답";
+  const label = r.kind
+    ? STEP_KIND_LABEL[r.kind]
+    : item.type === "concept"
+      ? CONCEPT_LABEL[item.concept]
+      : "답";
   const result = r.revealed
     ? first === undefined
       ? "고르기 전에 풀이를 열었어요"

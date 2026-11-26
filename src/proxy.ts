@@ -194,6 +194,8 @@ export const proxy = auth(async (req) => {
       pathname.startsWith("/brand/") ||
       // 진도판 테마 그림(판 · 탈것) — 학생 화면 · 관리자 미리보기가 같이 쓰는 공개 그림(2026-09-30)
       pathname.startsWith("/images/journey/") ||
+      // 단계별 풀이의 칠판 · 화이트보드 그림(장식) — /dev 시안이 로그인 없이 읽는다(2026-11-26)
+      pathname.startsWith("/images/stepwise/") ||
       pathname.startsWith("/audio/math-learning/") ||
       // 성적표 PDF 의 자체 글꼴(OFL) — 쿠키 없는 렌더러가 읽는다. 이름으로만 연다.
       pathname === "/fonts/NotoSerifKR-subset.woff2" ||

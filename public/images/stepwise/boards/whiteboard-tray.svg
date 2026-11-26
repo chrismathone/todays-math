@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="18" viewBox="0 0 160 18" preserveAspectRatio="none"><defs><linearGradient id="rail" x2="0" y2="1"><stop stop-color="#edf1f3"/><stop offset=".42" stop-color="#adb5bb"/><stop offset=".5" stop-color="#686e73"/><stop offset=".7" stop-color="#969fa5"/><stop offset="1" stop-color="#565f66"/></linearGradient></defs>
+<path d="M2 1h156l2 6-2 7-5 3H7l-5-3-2-7z" fill="url(#rail)"/>
+<path d="M2 8h156" stroke="#edf1f3" stroke-opacity=".6"/>
+<path d="M6 15h148" stroke="#686e73" stroke-opacity=".6"/></svg>
