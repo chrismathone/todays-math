@@ -757,7 +757,7 @@ function Choice({
   return (
     <button
       type="button"
-      className={`${s.choiceButton} ${wrong ? s.choiceWrong : ""} ${right ? s.choiceRight : ""}`}
+      className={`${s.choiceButton} ${s.choiceBoard} ${wrong ? s.choiceWrong : ""} ${right ? s.choiceRight : ""}`}
       disabled={disabled || wrong}
       aria-keyshortcuts={answerKey(index)}
       data-answer-control=""
@@ -769,7 +769,7 @@ function Choice({
   );
 }
 
-function Question({ st, onChoose, onReveal, onUnderstood }: ItemProps) {
+function Question({ st, board, onChoose, onReveal, onUnderstood }: ItemProps) {
   const it = st.item;
   const role = ROUND_ROLES[st.index]!;
   let head: React.ReactNode;
@@ -937,7 +937,9 @@ function Question({ st, onChoose, onReveal, onUnderstood }: ItemProps) {
         </>
       ) : (
         <>
-          <div className={`${s.choices} ${list ? s.choicesList : ""}`}>
+          <div
+            className={`${s.choices} ${list ? s.choicesList : ""} ${board === "white" ? s.boardWhite : s.boardChalk}`}
+          >
             {options.map((node, i) => (
               <Choice
                 key={i}
