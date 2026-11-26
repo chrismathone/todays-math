@@ -182,14 +182,14 @@
 .boardChalk {
   --board-surface: url("/images/stepwise/boards/chalkboard-surface.png"); --board-frame: url("/images/stepwise/boards/chalkboard-frame.svg");
   --board-tray: url("/images/stepwise/boards/chalkboard-tray.svg"); --board-tools: url("/images/stepwise/boards/chalkboard-tools.svg");
-  --frame-slice: 26; --frame-width: 26px; --tray-height: 36px; --tray-overlap: -8px; --tray-side: 8px;
+  --frame-slice: 26; --frame-width: 16px; --tray-height: 36px; --tray-overlap: -8px; --tray-side: 8px;
   --tools-width: 268px; --tools-height: 43px; --tools-left: 12px; --tools-bottom: 9px; --recess: #101b15a8;
   --board-base: #203e34; --board-ink: #f4f5e9; --board-accent: #ffdf86; --board-tag: #addfff;
 }
 .boardWhite {
   --board-surface: url("/images/stepwise/boards/whiteboard-surface.png"); --board-frame: url("/images/stepwise/boards/whiteboard-frame.svg");
   --board-tray: url("/images/stepwise/boards/whiteboard-tray.svg"); --board-tools: url("/images/stepwise/boards/whiteboard-tools.svg");
-  --frame-slice: 18; --frame-width: 18px; --tray-height: 30px; --tray-overlap: -6px; --tray-side: 7px;
+  --frame-slice: 18; --frame-width: 11px; --tray-height: 30px; --tray-overlap: -6px; --tray-side: 7px;
   --tools-width: 272px; --tools-height: 36px; --tools-left: 12px; --tools-bottom: 7px; --recess: #48535b65;
   --board-base: #f8f9f7; --board-ink: #20252a; --board-accent: #a02e3b; --board-tag: #164e9b;
 }
