@@ -103,39 +103,43 @@ export function buildSubstituteItem(tier: Tier, seed: number): ConceptItem {
     const v = rat(r.next() < 0.5 ? p.x : p.x + r.nonZero(-2, 2));
     const L = evalSide(p.eq.l, v);
     const R = evalSide(p.eq.r, v);
-    const wL = wrongEval(p.eq.l, v);
-    if (!wL) continue;
-    const hasXRight = linearOf(p.eq.r).a.n !== 0;
-    const wR = hasXRight ? wrongEval(p.eq.r, v) : v;
-    if (!wR || ratEq(wR, R)) continue;
-    const say = (l: Rat, rr: Rat, yes: boolean) =>
-      `왼쪽 ${num(l)} · 오른쪽 ${num(rr)} · ${yes ? "해예요" : "해가 아니에요"}`;
     const same = ratEq(L, R);
-    const correct: ConceptChoice = { text: say(L, R, same) };
-    const wrongs: ConceptChoice[] = [
-      {
-        text: say(L, R, !same),
-        tag: "해의 판단",
-        reason: "두 쪽의 값이 같으면 해, 다르면 해가 아니에요.",
-      },
-      {
-        text: say(wL, R, ratEq(wL, R)),
+    // 보기 넷은 두 값 {p, q} 를 왼쪽 · 오른쪽에 놓는 네 조합 — 판단은 늘 값과 맞는다(검토 2026-11-26:
+    // 앞뒤가 안 맞는 보기를 지우고 가장 많이 겹치는 값 쌍을 고르면 100% 맞혔다).
+    //   해가 아니면 {L, R} — 학생이 한쪽을 다른 쪽 값으로 본 실수가 들어간다.
+    //   해이면 {L, w} — w 는 한 변을 잘못 계산한 값(상수 빼먹기 · 계수 빼먹기).
+    const w = same ? wrongEval(p.eq.l, v) : R;
+    if (!w || ratEq(w, L)) continue;
+    const say = (l: Rat, rr: Rat) =>
+      `왼쪽 ${num(l)} · 오른쪽 ${num(rr)} · ${ratEq(l, rr) ? "해예요" : "해가 아니에요"}`;
+    const correct: ConceptChoice = { text: say(L, R) };
+    const leftAgain = `왼쪽의 $x$ 자리에 ${num(v)}${objectParticle(absPlain(v))} 넣어 다시 계산해 보세요.`;
+    const rightAgain = `오른쪽의 $x$ 자리에도 ${num(v)}${objectParticle(absPlain(v))} 넣어 계산해 보세요.`;
+    const pairs: [Rat, Rat][] = same
+      ? [
+          [w, L],
+          [L, w],
+          [w, w],
+        ]
+      : [
+          [R, R],
+          [L, L],
+          [R, L],
+        ];
+    const wrongs: ConceptChoice[] = pairs.map(([l, rr]) => {
+      const badL = !ratEq(l, L);
+      const badR = !ratEq(rr, R);
+      return {
+        text: say(l, rr),
         tag: "대입 계산",
-        reason: `왼쪽의 $x$ 자리에 ${num(v)}${objectParticle(absPlain(v))} 넣어 다시 계산해 보세요.`,
-      },
-      {
-        text: say(L, wR, ratEq(L, wR)),
-        tag: hasXRight ? "대입 계산" : "넣은 값을 오른쪽 값으로 봄",
-        reason: hasXRight
-          ? `오른쪽의 $x$ 자리에도 ${num(v)}${objectParticle(absPlain(v))} 넣어 계산해 보세요.`
-          : "오른쪽 값은 넣은 값이 아니라 식에 적힌 값이에요.",
-      },
-      {
-        text: say(wL, R, !ratEq(wL, R)),
-        tag: "대입 계산",
-        reason: `왼쪽의 $x$ 자리에 ${num(v)}${objectParticle(absPlain(v))} 넣어 다시 계산해 보세요.`,
-      },
-    ];
+        reason:
+          badL && badR
+            ? `양쪽 모두 ${num(v)}${objectParticle(absPlain(v))} 넣어 다시 계산해 보세요.`
+            : badL
+              ? leftAgain
+              : rightAgain,
+      };
+    });
     const vText = `x = ${ratLatex(v)}`;
     const item = finish(
       {
@@ -309,43 +313,60 @@ export function buildDistributeValueItem(
     const v = r.int(1, 4);
     const A = k * (v + b);
     const B = k * v + b;
-    if (A === B) continue;
+    // 괄호 없는 식을 잘못 셈 — b 를 빼먹은 값 «k × v». 괄호 식과의 크기 순서가 바른 값과 같아
+    // «괄호 쪽이 크다/작다»만으로는 못 가른다
+    const B2 = k * v;
+    if (A === B || B2 === A || B2 === B) continue;
+    // 두 값의 자릿수가 같게 — 아니면 «가장 긴 보기»가 바른 값을 가린다
+    if (String(B2).length !== String(B).length) continue;
     const e1 = sideLatex([gt(k, [xt(1), nt(b)])]);
     const e2 = sideLatex([xt(k), nt(b)]);
     const e3 = sideLatex([xt(k), nt(k * b)]);
+    const plus = (n: number) => (n < 0 ? ` - ${-n}` : ` + ${n}`);
+    // 괄호 있는 식이 «가»일지 «나»일지는 섞는다(검토 2026-11-26: 늘 «가 > 나»라 계산 없이 맞혔다).
+    const bracketFirst = r.next() < 0.5;
+    const [ga, na] = bracketFirst ? [A, B] : [B, A];
     const pair = (x: number, y: number) =>
       `가 ${m(String(x))} · 나 ${m(String(y))}`;
-    const plus = (n: number) => (n < 0 ? ` - ${-n}` : ` + ${n}`);
+    const calcBracket = m(
+      `${k} \\times (${v}${plus(b)}) = ${k} \\times ${v + b} = ${A}`,
+    );
+    const calcPlain = m(`${k} \\times ${v}${plus(b)} = ${B}`);
     const item = finish(
       {
         type: "concept",
         form: "distributeValue",
         concept: "distribute",
         sourceLabel: "두 식",
-        source: [`가 ${m(e1)}`, `나 ${m(e2)}`],
+        source: bracketFirst
+          ? [`가 ${m(e1)}`, `나 ${m(e2)}`]
+          : [`가 ${m(e2)}`, `나 ${m(e1)}`],
         prompt: `${m(`x = ${v}`)}일 때 두 식의 값은?`,
         explain: [
-          `가 ${m(`${k} \\times (${v}${plus(b)}) = ${k} \\times ${v + b} = ${A}`)}`,
-          `나 ${m(`${k} \\times ${v}${plus(b)} = ${B}`)}`,
+          `${bracketFirst ? "가" : "나"} ${calcBracket}`,
+          `${bracketFirst ? "나" : "가"} ${calcPlain}`,
           `값이 달라요. 괄호 앞의 ${m(String(k))}${topicParticle(String(k))} 괄호 안 두 항에 모두 곱해져서 ${m(e1)} ${m("=")} ${m(e3)}예요.`,
         ],
       },
-      { text: pair(A, B) },
+      { text: pair(ga, na) },
+      // 보기 넷 — 괄호 없는 식의 값 둘(바른 B · b 를 빼먹은 B2) × (두 식을 다르게 · 같다고) 의 네 조합:
+      //   (A, B)✓ · (A, B2) · (B, B) · (B2, B2). 같은 값 보기에 나온 수가 다른 값 보기 둘에 하나씩 들어가
+      //   «같은 값 보기의 수로 만든 쌍»을 찾아도 둘이 남는다(검토 2026-11-27 2차: 1,200/1,200).
       [
+        {
+          text: bracketFirst ? pair(A, B2) : pair(B2, A),
+          tag: "항 빠뜨림",
+          reason: `괄호가 없는 식은 ${m(`${k} \\times ${v}`)}에 ${m(String(b))}${objectParticle(absPlain(rat(b)))} 더해요.`,
+        },
         {
           text: pair(B, B),
           tag: "두 식을 같다고 봄",
-          reason: "가에서는 괄호 안을 먼저 계산한 뒤 곱해요.",
+          reason: "괄호가 있는 식은 괄호 안을 먼저 계산한 뒤 곱해요.",
         },
         {
-          text: pair(A, A),
+          text: pair(B2, B2),
           tag: "두 식을 같다고 봄",
-          reason: "나에서는 곱한 뒤 더해요. 괄호가 없어요.",
-        },
-        {
-          text: pair(B, A),
-          tag: "괄호의 뜻",
-          reason: "가는 괄호 안을 먼저 계산해요. 두 값을 다시 계산해 보세요.",
+          reason: `괄호가 있는 식은 괄호 안을 먼저 계산한 뒤 곱하고, 괄호가 없는 식은 ${m(`${k} \\times ${v}`)}에 ${m(String(b))}${objectParticle(absPlain(rat(b)))} 더해요.`,
         },
       ],
       r,

@@ -23,6 +23,7 @@ import {
   STEP_KIND_LABEL,
   type StepNote,
   type GuidedItem,
+  type GuidedStep,
   type StepKind,
 } from "@/lib/stepwise/generate";
 import { CONCEPT_LABEL, type Concept } from "@/lib/stepwise/concept";
@@ -93,14 +94,21 @@ interface State {
 }
 
 /** 여러 단계로 묻는 문항(안내 풀이 · 활용 문제)의 단계들 — 그 밖은 null. */
-function multiSteps(
-  item: RoundItem,
-): { autoFilled: boolean; answerIndex: number; kind?: StepKind }[] | null {
+function multiSteps(item: RoundItem):
+  | {
+      autoFilled: boolean;
+      answerIndex: number;
+      kind?: StepKind;
+      /** 고를 것이 없어 채운 줄(보기 하나). */
+      forced?: boolean;
+    }[]
+  | null {
   if (item.type === "guided")
     return item.steps.map((x) => ({
       autoFilled: x.autoFilled,
       answerIndex: x.answerIndex,
       kind: x.kind,
+      forced: x.choices.length === 1,
     }));
   if (item.type === "word")
     return item.stages.map((g) =>
@@ -109,6 +117,7 @@ function multiSteps(
             autoFilled: g.autoFilled,
             answerIndex: g.step.answerIndex,
             kind: g.step.kind,
+            forced: g.step.choices.length === 1,
           }
         : { autoFilled: false, answerIndex: g.answerIndex },
     );
@@ -142,6 +151,7 @@ function autoRecords(
     answerIndex: step.answerIndex,
     revealed: false,
     autoFilled: true,
+    forced: step.forced,
   }));
 }
 
@@ -1157,6 +1167,50 @@ function Choice({
   );
 }
 
+/**
+ * 풀이 단계의 물음 · 보기 · 풀이 보기.
+ * «다음 줄» 보기 넷이 같은 규칙 · 한 일을 말하면(검토 2026-11-26 뒤로 늘 그렇다) 그 말은 물음 위에 한 번만 적고
+ * 보기에는 식만 둔다 — 같은 문장을 네 번 읽지 않게.
+ */
+function stepQuestion(step: GuidedStep): {
+  prompt: React.ReactNode;
+  options: React.ReactNode[];
+  revealBody: React.ReactNode;
+} {
+  const first = step.choices[0]!;
+  const shared =
+    step.ask === "next" &&
+    step.choices.every((c) => c.act === first.act && c.rule === first.rule);
+  return {
+    prompt: shared ? (
+      <>
+        <span className={`${s.stepNote} ${s.promptNote}`}>
+          <span className={s.rule}>{first.rule}</span> <Ink text={first.act} />
+        </span>
+        <Ink text={step.prompt} />
+      </>
+    ) : (
+      <Ink text={step.prompt} />
+    ),
+    options: step.choices.map((c) => (
+      <ChoiceLine
+        key={`${c.act}|${c.latex}`}
+        note={shared ? undefined : c}
+        eq={step.ask === "why" ? undefined : c.eq}
+      />
+    )),
+    revealBody: (
+      <>
+        <strong>이 줄</strong>
+        <ChoiceLine
+          note={step.choices[step.answerIndex]!}
+          eq={step.choices[step.answerIndex]!.eq}
+        />
+      </>
+    ),
+  };
+}
+
 function Question({ st, onChoose, onReveal, onUnderstood }: ItemProps) {
   const it = st.item;
   const role = rolesFor(st.mode)[st.index]!;
@@ -1178,23 +1232,7 @@ function Question({ st, onChoose, onReveal, onUnderstood }: ItemProps) {
         </span>
       </>
     );
-    prompt = <Ink text={step.prompt} />;
-    options = step.choices.map((c) => (
-      <ChoiceLine
-        key={`${c.act}|${c.latex}`}
-        note={c}
-        eq={step.ask === "why" ? undefined : c.eq}
-      />
-    ));
-    revealBody = (
-      <>
-        <strong>이 줄</strong>
-        <ChoiceLine
-          note={step.choices[step.answerIndex]!}
-          eq={step.choices[step.answerIndex]!.eq}
-        />
-      </>
-    );
+    ({ prompt, options, revealBody } = stepQuestion(step));
   } else if (it.type === "word") {
     const g = it.stages[st.step]!;
     const asked = it.stages.filter((x) => !x.autoFilled);
@@ -1210,24 +1248,7 @@ function Question({ st, onChoose, onReveal, onUnderstood }: ItemProps) {
       </>
     );
     if (g.stage === "solve") {
-      const step = g.step;
-      prompt = <Ink text={step.prompt} />;
-      options = step.choices.map((c) => (
-        <ChoiceLine
-          key={`${c.act}|${c.latex}`}
-          note={c}
-          eq={step.ask === "why" ? undefined : c.eq}
-        />
-      ));
-      revealBody = (
-        <>
-          <strong>이 줄</strong>
-          <ChoiceLine
-            note={step.choices[step.answerIndex]!}
-            eq={step.choices[step.answerIndex]!.eq}
-          />
-        </>
-      );
+      ({ prompt, options, revealBody } = stepQuestion(g.step));
     } else {
       prompt = <Ink text={g.prompt} />;
       options = g.choices.map((c) => (
@@ -1649,20 +1670,37 @@ function Teacher({ st }: { st: State }) {
         한 번의 선택은 원인을 확정하지 않습니다. 네 개 중 하나를 고르면 우연히
         맞을 수도 있어서, 단서가 나온 단계는 다른 식으로 다시 확인합니다. AI
         작성 단계(자동으로 채운 단계)는 성공으로 세지 않습니다. 개념은 근거를
-        묻는 문항과 적용하는 문항을 둘 다 처음 선택으로 맞혀야 확인으로 봅니다.
+        묻는 문항과 적용하는 문항을 각각 최근 두 번 연달아 처음 선택으로 맞혀야
+        확인으로 보고, 그 뒤에 틀리면 다시 내려갑니다. 단계는 최근 세 번 연달아
+        맞혀야 AI 작성으로 넘기고, 세 번 넘긴 뒤에는 한 번 다시 묻습니다.
       </p>
     </>
   );
 }
 
 function RecordLine({ r, item }: { r: QuestionRecord; item: RoundItem }) {
-  if (r.autoFilled)
+  if (r.autoFilled) {
+    // 고를 것이 없는 단계(괄호 앞이 1 뿐인 괄호 풀기)와 익혀서 넘긴 단계를 가른다(검토 2026-11-27)
+    const step =
+      r.stepIndex === undefined
+        ? undefined
+        : item.type === "guided"
+          ? item.steps[r.stepIndex]
+          : item.type === "word"
+            ? (() => {
+                const g = item.stages[r.stepIndex!];
+                return g?.stage === "solve" ? g.step : undefined;
+              })()
+            : undefined;
+    const why =
+      step && step.choices.length === 1 ? "고를 것 없는 단계" : "익힌 단계";
     return (
       <p>
-        {r.kind ? STEP_KIND_LABEL[r.kind] : "단계"}: AI 작성 (성공으로 세지
-        않음)
+        {r.kind ? STEP_KIND_LABEL[r.kind] : "단계"}: AI 작성 · {why} (성공으로
+        세지 않음)
       </p>
     );
+  }
   const first = r.picks[0];
   let clue = "";
   if (first !== undefined && first !== r.answerIndex) {

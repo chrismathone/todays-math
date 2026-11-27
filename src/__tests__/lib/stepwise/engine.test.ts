@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  guidedStepsFor,
+  mistakesFor,
+  rng,
   buildAnswerItem,
   buildFindErrorItem,
   buildGuidedItem,
@@ -12,6 +15,8 @@ import {
   eq,
   equivalent,
   evalSide,
+  gt,
+  linearOf,
   nt,
   sameForm,
   solutionOf,
@@ -81,9 +86,7 @@ describe("guided item", () => {
       }
   });
 
-  it("offers four distinct solution lines; each wrong one is a wrong result or a misnamed action", () => {
-    let misnamed = 0;
-    let otherAction = 0;
+  it("offers four distinct solution lines; every wrong one is a wrong result of the same action", () => {
     for (const tier of TIERS)
       for (const seed of SEEDS) {
         const item = buildGuidedItem(tier, seed, new Set());
@@ -103,20 +106,31 @@ describe("guided item", () => {
             if (i === step.answerIndex) return;
             expect(c.reason && c.reason.length).toBeTruthy();
             expect(c.tag && c.tag.length).toBeTruthy();
-            expect(c.act).toMatch(/면$/);
-            if (equivalent(step.before, c.eq)) {
-              // 결과는 맞는데 한 일을 잘못 댄 줄 — 그 일을 실제로 하면 이 식이 안 나온다(항 차례만 다른 것도 같은 줄)
-              misnamed++;
-              expect(c.claimed).not.toBe(step.kind);
-              expect(sameForm(applyKind(step.before, c.claimed), c.eq)).toBe(
-                false,
-              );
-            } else if (c.claimed !== step.kind) otherAction++;
+            // 검토 2026-11-26 — 한 일은 넷 다 같고(이름만 틀린 줄 · 다른 일을 한 줄 없음), 오답은 바른 식과 해가 다르다
+            expect(c.act).toBe(right.act);
+            expect(c.claimed).toBe(step.kind);
+            expect(equivalent(step.before, c.eq)).toBe(false);
           });
         }
       }
-    expect(misnamed).toBeGreaterThan(50);
-    expect(otherAction).toBeGreaterThan(50);
+  });
+
+  it("says the right sign rule when dividing", () => {
+    let seen = 0;
+    for (const tier of TIERS)
+      for (const seed of SEEDS)
+        for (const step of buildGuidedItem(tier, seed, new Set()).steps) {
+          if (step.kind !== "divide") continue;
+          const L = linearOf(step.before.l);
+          const R = linearOf(step.before.r);
+          for (const c of step.choices)
+            if (c.tag === "나눌 때 부호") {
+              seen++;
+              const same = L.a.n < 0 === R.b.n < 0;
+              expect(c.reason).toContain(same ? "같은 두 수" : "다른 두 수");
+            }
+        }
+    expect(seen).toBeGreaterThan(50);
   });
 
   it("places the answer in varied positions", () => {
@@ -156,7 +170,6 @@ describe("guided item", () => {
   });
 
   it("asks the reason for the bracket step; no wrong reason produces the shown line", () => {
-    let otherRule = 0;
     let steps = 0;
     for (const tier of TIERS)
       for (const seed of SEEDS) {
@@ -169,23 +182,52 @@ describe("guided item", () => {
           expect(new Set(step.choices.map((c) => c.act)).size).toBe(4);
           const right = step.choices[step.answerIndex]!;
           expect(sameForm(right.eq, shown)).toBe(true);
-          expect(right.act).toMatch(/괄호 안 각 항에 곱하면$/);
+          expect(right.act).toMatch(/괄호 안 모든 항에 곱하면$/);
+          // 넷은 «x항에 곱했나 × 수에 곱했나»의 네 조합
+          const acts = step.choices.map((c) => c.act).join(" / ");
+          expect(acts).toMatch(/x항에만 곱하면/);
+          expect(acts).toMatch(/숫자에만 곱하면/);
+          expect(acts).toMatch(/곱하지 않고 괄호만 풀면/);
           step.choices.forEach((c, i) => {
             if (i === step.answerIndex) return;
             // 그 일을 실제로 한 결과가 보여 준 줄과 다르다 — 맞는 까닭을 오답으로 내지 않는다
             expect(sameForm(c.eq, shown)).toBe(false);
             expect(c.reason).toContain(toLatex(c.eq));
-            if (c.claimed !== "distribute") {
-              otherRule++;
-              expect(sameForm(applyKind(step.before, c.claimed), shown)).toBe(
-                false,
-              );
-            }
           });
         }
       }
     expect(steps).toBeGreaterThan(300);
-    expect(otherRule).toBeGreaterThan(300);
+  });
+
+  it("can ask the bracket step as a next line (recheck of applying it)", () => {
+    for (const seed of SEEDS.slice(0, 60)) {
+      const item = buildGuidedItem(3, seed, new Set(), {
+        distributeAsk: "next",
+      });
+      for (const st of item.steps)
+        if (st.kind === "distribute" && st.choices.length > 1)
+          expect(st.ask).toBe("next");
+    }
+  });
+
+  it("works on brackets with the number first (word problem «13 − x»)", () => {
+    // 700(13 − x): «숫자에만 곱하면»의 줄은 13 에만 곱한 줄이어야 한다(검토 2026-11-26 — 51% 가 x항에 곱한 줄을 보였다)
+    const e = eq([xt(500), gt(700, [nt(13), xt(-1)])], [nt(7300)]);
+    const steps = guidedStepsFor(e, rng(1), new Set())!;
+    const st = steps.find((x) => x.kind === "distribute")!;
+    expect(st.ask).toBe("why");
+    const only = st.choices.find((c) => c.act.endsWith("숫자에만 곱하면"))!;
+    expect(toLatex(only.eq)).toBe("500x + 9100 - x = 7300");
+    const xOnly = st.choices.find((c) => c.act.endsWith("x항에만 곱하면"))!;
+    expect(toLatex(xOnly.eq)).toBe("500x + 13 - 700x = 7300");
+  });
+
+  it("offers wrong lines when like x-terms are combined (word problem «500x − 700x»)", () => {
+    const e = eq([xt(500), nt(9100), xt(-700)], [nt(7300)]);
+    const ms = mistakesFor(e, "combine").map((m) => toLatex(m.eq));
+    expect(ms).toContain("1200x + 9100 = 7300");
+    expect(ms).toContain("200x + 9100 = 7300");
+    expect(ms).toContain("500x + 9100 = 7300");
   });
 });
 

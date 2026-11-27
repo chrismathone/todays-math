@@ -64,17 +64,19 @@ describe("분배법칙의 뜻 — 두 식의 값", () => {
       for (const signed of [false, true]) {
         const it = buildDistributeValueItem(seed, signed);
         expect(new Set(it.choices.map((c) => c.text)).size).toBe(4);
-        const k = Number(it.source[0]!.match(/\$(-?\d+)\(/)![1]);
+        // 괄호 있는 식이 가일 수도 나일 수도 있다(검토 2026-11-26)
+        const bi = it.source.findIndex((x) => x.includes("("));
+        const k = Number(it.source[bi]!.match(/\$(-?\d+)\(/)![1]);
         const b = Number(
-          it.source[1]!.match(/([+-]) (\d+)\$$/)!
+          it.source[1 - bi]!.match(/([+-]) (\d+)\$$/)!
             .slice(1)
             .join("")
             .replace(" ", ""),
         );
         const v = Number(it.prompt.match(/x = (-?\d+)/)![1]);
-        const [a, bb] = nums(it.choices[it.answerIndex]!.text);
-        expect(a).toBe(k * (v + b));
-        expect(bb).toBe(k * v + b);
+        const vals = nums(it.choices[it.answerIndex]!.text);
+        expect(vals[bi]).toBe(k * (v + b));
+        expect(vals[1 - bi]).toBe(k * v + b);
         if (!signed) expect(b).toBeGreaterThan(0);
       }
   });

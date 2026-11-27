@@ -427,3 +427,6 @@
 .questionBoard.wordBoard .choiceButton { padding-right: 12px; }
 .questionBoard .choiceWrong .choiceKey { align-self: flex-start; margin-top: 6px; }
 .questionBoard .choiceWrong::after { left: 46px; right: 12px; }
+
+/* «다음 줄» — 넷이 같은 규칙 · 한 일이면 물음 위에 한 번만(검토 2026-11-26 뒤) */
+.promptNote { display: block; margin-bottom: 6px; font-size: 17px; font-weight: 500; }
