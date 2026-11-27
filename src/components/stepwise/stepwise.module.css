@@ -419,3 +419,11 @@
   display: inline-block; height: 22px; aspect-ratio: 76 / 22; margin-right: 6px; vertical-align: -6px;
   background: var(--ai-label) left center / contain no-repeat;
 }
+
+/* 보기 번호를 맨 앞에(원장님 2026-11-27 «번호가 가장 앞에 있어야겠다») */
+.choiceKey { position: static; flex: none; align-self: center; }
+.choiceButton { padding-right: 12px; }
+.questionBoard .choiceButton { padding-right: 14px; gap: 12px; }
+.questionBoard.wordBoard .choiceButton { padding-right: 12px; }
+.questionBoard .choiceWrong .choiceKey { align-self: flex-start; margin-top: 6px; }
+.questionBoard .choiceWrong::after { left: 46px; right: 12px; }

@@ -9,6 +9,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -609,12 +610,94 @@ function FontList({
 }
 
 /** 판에 쓰는 시간 — 글이 길수록 길게, 그래도 기다리게 하지 않는다(0.3 ~ 1.1초). */
-function writeStyle(text: string, delayMs = 0): React.CSSProperties {
+/** 한 줄을 쓰는 시간 — 글자 수에 비례(0.3 ~ 1.1초). */
+function writeMs(text: string): number {
   const len = text.replace(/\$|\\[a-z]+|[{}\s]/g, "").length;
+  return Math.min(1100, Math.max(300, len * 45));
+}
+
+function writeStyle(text: string, delayMs = 0): React.CSSProperties {
   return {
-    animationDuration: `${Math.min(1100, Math.max(300, len * 45))}ms`,
+    animationDuration: `${writeMs(text)}ms`,
     animationDelay: `${delayMs}ms`,
   };
+}
+
+/**
+ * 판에 글을 줄 순서대로 쓴다(원장님 2026-11-27 «모든 줄이 한번에 하지 말고 줄 순서대로»).
+ * 접힌 줄의 실제 위치를 재서, 윗줄을 다 쓴 뒤 다음 줄을 왼쪽부터 드러낸다.
+ */
+function WriteLines({
+  className,
+  text,
+  delayMs = 0,
+}: {
+  className?: string;
+  text: string;
+  delayMs?: number;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || typeof el.animate !== "function") return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const box = el.getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    // 글자 상자를 줄로 묶는다 — 세로로 겹치면 같은 줄
+    const rows: { top: number; bottom: number; right: number }[] = [];
+    for (const r of Array.from(range.getClientRects())) {
+      if (r.width === 0 || r.height === 0) continue;
+      const top = r.top - box.top;
+      const bottom = r.bottom - box.top;
+      const right = r.right - box.left;
+      const row = rows.find((w) => top < w.bottom - 2 && bottom > w.top + 2);
+      if (row) {
+        row.top = Math.min(row.top, top);
+        row.bottom = Math.max(row.bottom, bottom);
+        row.right = Math.max(row.right, right);
+      } else rows.push({ top, bottom, right });
+    }
+    if (rows.length === 0) return;
+    rows.sort((a, b) => a.top - b.top);
+    const W = box.width + 4;
+    // 줄 k 의 경계 — 위는 윗줄과의 가운데, 아래는 다음 줄과의 가운데
+    const edge = (k: number) =>
+      k <= 0
+        ? -6
+        : k >= rows.length
+          ? box.height + 6
+          : (rows[k - 1]!.bottom + rows[k]!.top) / 2;
+    const shape = (k: number, x: number) =>
+      `polygon(-6px -6px, ${W}px -6px, ${W}px ${edge(k)}px, ${x}px ${edge(k)}px, ${x}px ${edge(k + 1)}px, -6px ${edge(k + 1)}px)`;
+    const durs = rows.map((r) =>
+      Math.max(260, Math.min(1100, (r.right / Math.max(1, box.width)) * 1000)),
+    );
+    const total = durs.reduce((a, b) => a + b, 0);
+    const frames: Keyframe[] = [];
+    let t = 0;
+    rows.forEach((r, k) => {
+      frames.push({
+        offset: t / total,
+        clipPath: shape(k, -6),
+        easing: "steps(16, end)",
+      });
+      t += durs[k]!;
+      frames.push({ offset: t / total, clipPath: shape(k, r.right + 4) });
+    });
+    frames[frames.length - 1]!.clipPath = shape(rows.length - 1, W);
+    const anim = el.animate(frames, {
+      duration: total,
+      delay: delayMs,
+      fill: "backwards",
+    });
+    return () => anim.cancel();
+  }, [text, delayMs]);
+  return (
+    <div ref={ref} className={className}>
+      <Ink text={text} />
+    </div>
+  );
 }
 
 interface ItemProps {
@@ -641,13 +724,12 @@ function ItemView(p: ItemProps) {
           <BoardInk font={p.font ?? BOARD_FONTS[0]!}>
             <span className={s.sourceLabel}>{src.label}</span>
             {src.lines.map((line, i) => (
-              <div
+              <WriteLines
                 key={`${st.round}-${st.index}-${i}`}
-                className={`${it.type === "word" ? s.story : s.question} ${s.write}`}
-                style={writeStyle(line, i * 250)}
-              >
-                <Ink text={line} />
-              </div>
+                className={it.type === "word" ? s.story : s.question}
+                text={line}
+                delayMs={i * 250}
+              />
             ))}
             {it.type === "guided" && <Trail st={st} item={it} />}
             {it.type === "word" && <WordTrail st={st} item={it} />}
@@ -932,18 +1014,24 @@ function TextLine({
             <Ink text={title} />
           </span>
         </span>
-        <span
-          className={`${s.lineMath} ${s.write}`}
-          style={writeStyle(text, 300)}
-        >
-          {circled ? (
-            <span className={s.circled}>
-              <Ink text={text} />
-            </span>
-          ) : (
-            <Ink text={text} />
-          )}
-        </span>
+        {text.split("\n").map((row, r, rows) => (
+          <span
+            key={r}
+            className={`${s.lineMath} ${s.write}`}
+            style={writeStyle(
+              row,
+              300 + rows.slice(0, r).reduce((t, x) => t + writeMs(x), 0),
+            )}
+          >
+            {circled ? (
+              <span className={s.circled}>
+                <Ink text={row} />
+              </span>
+            ) : (
+              <Ink text={row} />
+            )}
+          </span>
+        ))}
       </div>
     </li>
   );
@@ -1058,8 +1146,8 @@ function Choice({
       data-answer-control=""
       onClick={() => onChoose(index)}
     >
-      <span className={s.choiceCopy}>{children}</span>
       <NumberKey index={index} className={s.choiceKey} />
+      <span className={s.choiceCopy}>{children}</span>
       {note && (
         <span className={s.choiceNote} role="status">
           <Ink text={note} />

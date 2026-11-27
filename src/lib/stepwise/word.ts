@@ -48,6 +48,7 @@ export interface WordPick {
   choices: ConceptChoice[];
   answerIndex: number;
   /** 맞히면 판에 적힐 줄(MathText). */
+  /** 판에 적는 줄 — `\n` 으로 풀이처럼 줄을 나눈다. */
   line: string;
   autoFilled: false;
   /** 식 세우기의 보기 식들 — 시험이 뜻을 견준다. */
@@ -157,7 +158,7 @@ function consecutive(r: Rng): Draft {
         stage: "represent",
         title: "$x$로 나타내기",
         prompt: "가장 작은 수를 $x$라 하면, 세 수는?",
-        line: `가장 작은 수를 ${m("x")}라 하면 세 수는 ${trio(d, 2 * d)}`,
+        line: `가장 작은 수를 ${m("x")}라 하면\n세 수: ${trio(d, 2 * d)}`,
       },
       { text: trio(d, 2 * d) },
       [
@@ -262,7 +263,7 @@ function age(r: Rng): Draft | null {
         stage: "represent",
         title: "$x$로 나타내기",
         prompt: `지금 아들의 나이를 ${m("x")}살이라 하면, 지금 아버지의 나이와 ${k}년 후 두 사람의 나이는?`,
-        line: `지금 아들을 ${m("x")}살이라 하면 ${rep(`x + ${D}`, `x + ${k}`, `x + ${D + k}`)}`,
+        line: `지금: 아들 ${m("x")}살, 아버지 ${m(`x + ${D}`)}살\n${k}년 후: 아들 ${m(`x + ${k}`)}살, 아버지 ${m(`x + ${D + k}`)}살`,
       },
       { text: rep(`x + ${D}`, `x + ${k}`, `x + ${D + k}`) },
       [
@@ -377,7 +378,7 @@ function price(r: Rng): Draft {
         stage: "represent",
         title: "$x$로 나타내기",
         prompt: `${A}의 개수를 ${m("x")}개라 하면, ${B}의 개수는?`,
-        line: `${A}${objectParticle(A)} ${m("x")}개라 하면 ${B}${topicParticle(B)} ${m(`${N} - x`)}개`,
+        line: `${A}: ${m("x")}개\n${B}: ${m(`${N} - x`)}개`,
       },
       { text: `${m(`${N} - x`)}개` },
       [
@@ -489,7 +490,7 @@ function speed(r: Rng): Draft | null {
         stage: "represent",
         title: "$x$로 나타내기",
         prompt: `형이 출발한 지 ${m("x")}분 후에 만난다고 하면, 만날 때까지 두 사람이 걸은 시간은?`,
-        line: `만날 때까지 ${rep("x", `x + ${t0}`)}`,
+        line: `형이 걸은 시간: ${m("x")}분\n동생이 걸은 시간: ${m(`x + ${t0}`)}분`,
       },
       { text: rep("x", `x + ${t0}`) },
       [
