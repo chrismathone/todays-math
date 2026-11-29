@@ -102,7 +102,8 @@ describe("T2 expression families", () => {
           reduced.d * BigInt(125),
         );
         const [step, final] = math(p.solution)[i]!.split("=");
-        expect(sameFrac(value(step!), v)).toBe(true);
+        expect(step).not.toBe(final);
+        expect(sameFrac(value(step!, step === expr ? vars : {}), v)).toBe(true);
         expect(final).toBe(answers[i]);
         results.add(answers[i]!);
       });
@@ -112,6 +113,15 @@ describe("T2 expression families", () => {
     expect(
       [...results].filter((v) => v.includes("dfrac")).length,
     ).toBeGreaterThan(45);
+  });
+  it("shows the original expression when substitution already gives the reduced result", () => {
+    // Public seed 20260987, variant 0, with the E01 key salt used by generateMiddleProblem.
+    const p = sample("E01", 20260987 + 1804230335);
+    expect(p.content).toBe(
+      "$x=3$일 때 다음 식의 값을 구하시오.\n(1) $-2x^{2}$\n(2) $\\dfrac{2}{x}$\n(3) $x^{2}$",
+    );
+    expect(p.answer).toBe("(1) $-18$\n(2) $\\dfrac{2}{3}$\n(3) $9$");
+    expect(math(p.solution)[1]).toBe("\\dfrac{2}{x}=\\dfrac{2}{3}");
   });
   it("preserves symbolic values and the requested direction in each notation exercise", () => {
     const directions = new Set<boolean>();

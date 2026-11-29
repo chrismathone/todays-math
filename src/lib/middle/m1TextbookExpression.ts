@@ -179,10 +179,15 @@ function substitutions(rng: Rng): Body {
         const v = symbol === "x" ? x : y;
         return v.n < 0 || v.d !== 1 ? brackets(texQ(v)) : texQ(v);
       });
+  const worked = items.map(({ s, value }) => {
+    const numeric = substituted(s);
+    const result = texQ(value);
+    return math(`${numeric === result ? s : numeric}=${result}`);
+  });
   return {
     content: `${given}일 때 다음 식의 값을 구하시오.\n${numbered(items.map((item) => math(item.s)))}`,
     answer: numbered(items.map((item) => math(texQ(item.value)))),
-    solution: `각 문자 자리에 주어진 값을 넣어 계산한다.\n${numbered(items.map((item) => math(substituted(item.s) + "=" + texQ(item.value))))}`,
+    solution: `각 문자 자리에 주어진 값을 넣어 계산한다.\n${numbered(worked)}`,
     facts: {
       two: Number(two),
       count,
