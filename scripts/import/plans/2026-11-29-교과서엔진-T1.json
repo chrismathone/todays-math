@@ -1,0 +1,108 @@
+{
+  "label": "교과서엔진-T1-30유형",
+  "seedBase": 20261129,
+  "targets": [
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "유리수의 덧셈과 뺄셈",
+      "variants": 3,
+      "typeKeys": [
+        "textbook-20261125|교과서 수와 연산|C01"
+      ]
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "유리수의 곱셈",
+      "variants": 3,
+      "typeKeys": [
+        "textbook-20261125|교과서 수와 연산|C02",
+        "textbook-20261125|교과서 수와 연산|C03",
+        "textbook-20261125|교과서 수와 연산|C04",
+        "textbook-20261125|교과서 수와 연산|C08"
+      ]
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "유리수의 나눗셈",
+      "variants": 3,
+      "typeKeys": [
+        "textbook-20261125|교과서 수와 연산|C05",
+        "textbook-20261125|교과서 수와 연산|C06",
+        "textbook-20261125|교과서 수와 연산|C07",
+        "textbook-20261125|교과서 수와 연산|O06"
+      ]
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "공약수와 최대공약수",
+      "variants": 3,
+      "typeKeys": [
+        "textbook-20261125|교과서 수와 연산|N01",
+        "textbook-20261125|교과서 수와 연산|N03",
+        "textbook-20261125|교과서 수와 연산|N04",
+        "textbook-20261125|교과서 수와 연산|N07",
+        "textbook-20261125|교과서 수와 연산|N08"
+      ]
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "공배수와 최소공배수",
+      "variants": 3,
+      "typeKeys": [
+        "textbook-20261125|교과서 수와 연산|N02",
+        "textbook-20261125|교과서 수와 연산|F05"
+      ]
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "소수와 거듭제곱",
+      "variants": 3,
+      "typeKeys": [
+        "textbook-20261125|교과서 수와 연산|N05",
+        "textbook-20261125|교과서 수와 연산|N06",
+        "textbook-20261125|교과서 수와 연산|F02",
+        "textbook-20261125|교과서 수와 연산|F06"
+      ]
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "소인수분해",
+      "variants": 3,
+      "typeKeys": [
+        "textbook-20261125|교과서 수와 연산|N09",
+        "textbook-20261125|교과서 수와 연산|F01",
+        "textbook-20261125|교과서 수와 연산|F03",
+        "textbook-20261125|교과서 수와 연산|F04",
+        "textbook-20261125|교과서 수와 연산|F07"
+      ]
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "정수와 유리수",
+      "variants": 3,
+      "typeKeys": [
+        "textbook-20261125|교과서 수와 연산|O01",
+        "textbook-20261125|교과서 수와 연산|O05"
+      ]
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "수의 대소관계",
+      "variants": 3,
+      "typeKeys": [
+        "textbook-20261125|교과서 수와 연산|O02",
+        "textbook-20261125|교과서 수와 연산|O03",
+        "textbook-20261125|교과서 수와 연산|O04"
+      ]
+    }
+  ]
+}
