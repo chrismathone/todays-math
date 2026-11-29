@@ -1,0 +1,183 @@
+
+ RUN  v4.1.11 /Volumes/새 볼륨/today-worktrees/textbook-engine-t2
+
+ ✓ src/__tests__/unit/middleTextbookIntegration.test.ts (6 tests) 680ms
+     ✓ preserves all 1517 existing keys at three frozen seeds  583ms
+ ✓ src/__tests__/unit/middleM1Top5b.test.ts (105 tests) 2562ms
+     ✓ 69X — 형제 중 가장 닮은 것이 기준선을 넘지 않는다  439ms
+ ✓ src/__tests__/unit/middleNotationAll.test.ts (1581 tests) 9581ms
+ ✓ src/__tests__/unit/middleJosaAll.test.ts (1571 tests) 8688ms
+ ✓ src/__tests__/unit/middleM1Top5e.test.ts (102 tests) 7427ms
+       ✓ 지면이 깨끗하다 — 렌더·냄새·조사·맨 숫자·그림 지시  331ms
+     ✓ 84X — 변형 $0$..11 이 서로 다르다  1231ms
+     ✓ `84X` — 살아남는 구간의 **모임**이 세 가지로 갈린다  364ms
+     ✓ `84X` — 구간마다 «왜 살고 죽는지»가 그래프와 맞는다 (660판)  460ms
+     ✓ 🔴 네 유형 전부 660판에서 700px 미만이다  629ms
+     ✓ 84X — 최빈 정답이 660판의 $12$% 미만이다  376ms
+     ✓ 🔴 지면 수 조합이 답과 부딪히지 않는다 — 그리고 **널 모형**과 견준다 (660판)  447ms
+     ✓ 81X — 형제 중 가장 닮은 것이 기준선 최댓값보다 안 닮았다  441ms
+     ✓ 네 유형 모두 — 660판 전량에 그 문장들이 있다  469ms
+ ✓ src/__tests__/unit/middleM3Func.test.ts (649 tests) 6845ms
+     ✓ 넓은 씨앗(60×3)에서도 42유형 전량이 던지지 않고 검산을 통과한다  506ms
+       ✓ 그림 유형의 figureSpec 이 전부 그려진다 — 곡선 밖 mark 면 엔진이 던진다  4895ms
+ ✓ src/__tests__/unit/middleM1Geo3.test.ts (106 tests) 5293ms
+     ✓ 02 중심각의 크기와 호의 길이  482ms
+     ✓ 05 중심각의 크기와 부채꼴의 넓이  462ms
+     ✓ 11 부채꼴에서 색칠한 부분의 둘레의 길이와 넓이  401ms
+     ✓ 12 색칠한 부분의 둘레의 길이  515ms
+     ✓ 13 색칠한 부분의 넓이 (1)  530ms
+     ✓ 18 도형을 회전시켰을 때 움직인 거리  378ms
+ ✓ src/__tests__/unit/middleM1StatFig.test.ts (86 tests) 4940ms
+     ✓ 01 줄기와 잎 그림의 이해  377ms
+     ✓ 04 히스토그램의 이해  355ms
+     ✓ 05 히스토그램에서 직사각형의 넓이  380ms
+     ✓ 06 일부가 보이지 않는 히스토그램  393ms
+     ✓ 07 도수분포다각형의 이해  342ms
+     ✓ 08 도수분포다각형의 넓이  354ms
+     ✓ 10 두 도수분포다각형의 비교  343ms
+     ✓ 12 상대도수 구하기  352ms
+     ✓ 13 상대도수의 분포표의 이해  365ms
+     ✓ 14 일부가 보이지 않는 상대도수의 분포표  345ms
+     ✓ 17 상대도수의 분포를 나타낸 그래프  367ms
+     ✓ 18 일부가 보이지 않는 상대도수의 분포를 나타낸 그래프  377ms
+     ✓ 19 도수의 총합이 다른 두 집단의 비교  362ms
+ ✓ src/__tests__/unit/middleM1Top5c.test.ts (113 tests) 4838ms
+       ✓ 🔴 ㉴ 정답 쏠림 — 씨앗 블록 셋에서 최빈 정답이 모두 12% 미만이다  302ms
+     ✓ 🔴 네 유형 전부 660판에서 700px 미만이다  415ms
+     ✓ 73X — 형제 중 가장 닮은 것이 기준선 최댓값보다 안 닮았다  416ms
+ ✓ src/__tests__/unit/middleM2Quad.test.ts (103 tests) 4647ms
+     ✓ 02 평행사변형의 성질⑴  370ms
+     ✓ 03 평행사변형의 성질⑵  391ms
+     ✓ 04 평행사변형의 성질의 응용 대변의 길이  362ms
+     ✓ 05 평행사변형의 성질의 응용 대각의 크기  444ms
+     ✓ 06 평행사변형의 성질의 응용 대각선의 성질  416ms
+     ✓ 07 평행사변형이 되는 조건⑴  354ms
+     ✓ 08 평행사변형이 되는 조건 ⑵  418ms
+     ✓ 09 평행사변형이 되는 조건의 응용⑴  406ms
+     ✓ 10 평행사변형과 넓이 대각선에 의해 나누어지는 경우  365ms
+     ✓ 11 평행사변형과 넓이 내부의 한 점이 주어지는 경우  359ms
+     ✓ 12 평행사변형의 성질의 응용 두 내각의 이등분선이 주어진 경우  353ms
+     ✓ 13 평행사변형이 되는 조건의 응용 ⑵  356ms
+ ✓ src/__tests__/unit/middleFigureRenderable.test.ts (6 tests) 30721ms
+     ✓ 활용 08·09·10 은 값까지 훑어 제품 경로로 그린다  21616ms
+     ✓ 활용 10 표 6행 전량이 그려진다 (한 씨앗의 일부만 보면 표가 샌다)  2296ms
+     ✓ 그림 지시 13유형은 스펙을 싣고 제품 경로로 그린다  6297ms
+ ✓ src/__tests__/unit/middleBankFixChoices.test.ts (3 tests) 4085ms
+     ✓ all registered middle types: direct choices are distinct, seeds 0..99  3924ms
+ ✓ src/__tests__/unit/middleM3Top5a.test.ts (80 tests) 3716ms
+       ✓ 🔴 변형 폭 — 제품이 세트를 만드는 예산 안에서 12문항이 나온다 (220씨앗)  406ms
+ ✓ src/__tests__/unit/middleM1Solid.test.ts (363 tests) 3365ms
+     ✓ 씨앗을 넓게 훑어도 던지지 않는다 (attempt 소진 없음)  335ms
+ ✓ src/__tests__/unit/middleM1Top5a.test.ts (86 tests) 2719ms
+     ✓ 65X — 형제 중 가장 닮은 것이 기준선 최댓값보다 안 닮았다  421ms
+ ✓ src/__tests__/unit/middleM2Top5c.test.ts (107 tests) 2526ms
+     ✓ `111X` — 기약 가드만 **487,630** · 지름길까지 **421,735** (창 **62**)  1371ms
+ ✓ src/__tests__/unit/middleM2Top5f.test.ts (113 tests) 2627ms
+       ✓ 지면이 깨끗하다 — 냄새·조사·(으)로·맨 숫자·그림·상한·기약·되풀이·산술·말 (블록 넷 × 800판)  301ms
+ ✓ src/__tests__/unit/middleM1Top5h.test.ts (99 tests) 2513ms
+     ✓ 93X — 형제 중 가장 닮은 것이 기준선 최댓값보다 안 닮았다  368ms
+ ✓ src/__tests__/unit/middleM1Top5d.test.ts (90 tests) 2487ms
+     ✓ 77X — 형제 중 가장 닮은 것이 기준선 최댓값보다 안 닮았다  422ms
+ ✓ src/__tests__/unit/middleM1Top5i.test.ts (79 tests) 2450ms
+     ✓ 97X — 형제 중 가장 닮은 것이 기준선 최댓값보다 안 닮았다  427ms
+ ✓ src/__tests__/unit/middleM1Top3.test.ts (99 tests) 2242ms
+     ✓ `52V` — 경계 두 줄이 실제로 끝점을 지나게 하는 $a$ 다  695ms
+     ✓ 51V — 형제 중 가장 닮은 것이 실측값보다 안 닮았다  414ms
+ ✓ src/__tests__/unit/middleM1Prop.test.ts (154 tests) 2287ms
+ ✓ src/__tests__/unit/middleM3Stat2.test.ts (83 tests) 2219ms
+     ✓ 🔴 **스펙을 실은 유형은 전부 제품 경로가 그린다** — 손 목록 없이  1073ms
+ ✓ src/__tests__/unit/middleM1Degenerate.test.ts (291 tests) 2197ms
+ ✓ src/__tests__/unit/middleM1Top4.test.ts (94 tests) 2294ms
+     ✓ 61W — 형제 중 가장 닮은 것이 기준선 최댓값보다 안 닮았다  452ms
+ ✓ src/__tests__/unit/middleM1Top5g.test.ts (91 tests) 2415ms
+     ✓ 89X — 형제 중 가장 닮은 것이 기준선 최댓값보다 안 닮았다  452ms
+ ✓ src/__tests__/unit/middleM2Top5e.test.ts (102 tests) 2107ms
+       ✓ 🔴 변형 폭과 정답 쏠림 (씨앗 블록 4 × 800판)  467ms
+ ✓ src/__tests__/unit/middleM1Top5f.test.ts (94 tests) 2252ms
+     ✓ 🔴 네 유형 전부 660판에서 700px 미만이다  370ms
+ ✓ src/__tests__/unit/middleM2Top5a.test.ts (96 tests) 1857ms
+ ✓ src/__tests__/unit/middleM2Top5j.test.ts (99 tests) 2087ms
+ ✓ src/__tests__/unit/middleFloatingLength.test.ts (3 tests) 1596ms
+     ✓ v2 그림은 `labels` 에 길이 글자를 두지 않는다 (elem-1 은 아래 검사)  1029ms
+     ✓ elem-1 그림에 길이 글자가 있으면 그 그림은 치수선을 **그린다**  544ms
+ ✓ src/__tests__/unit/middleM1Num.test.ts (493 tests) 1574ms
+       ✓ 씨앗별 독립 검산 — 발문 수치·구조를 다시 계산한다  915ms
+ ✓ src/__tests__/unit/middleM2Top5g.test.ts (102 tests) 1533ms
+ ✓ src/__tests__/unit/middleM1Geo2.test.ts (198 tests) 1452ms
+ ✓ src/__tests__/unit/middleM2Top5d.test.ts (88 tests) 1386ms
+ ✓ src/__tests__/unit/middleM2Top5i.test.ts (87 tests) 1522ms
+ ✓ src/__tests__/unit/middleM2Top5b.test.ts (119 tests) 1426ms
+ ✓ src/__tests__/unit/middleM2Top4.test.ts (106 tests) 1228ms
+ ✓ src/__tests__/unit/middleM1Geo1.test.ts (211 tests) 1179ms
+ ✓ src/__tests__/unit/middleM3Top4.test.ts (67 tests) 1179ms
+ ✓ src/__tests__/unit/middleFigureReference.test.ts (3 tests) 1025ms
+     ✓ 🔴 **그림이 없는 문항은 그림을 가리키지 않는다** — 전 유형  1004ms
+ ✓ src/__tests__/unit/middleRealScene.test.ts (44 tests) 1037ms
+       ✓ 5유형 전부가 실제로 그려진다  712ms
+ ✓ src/__tests__/unit/middleM2Top2.test.ts (61 tests) 918ms
+       ✓ 지면이 깨끗하다 — 렌더·냄새·조사·맨 숫자·그림 지시  342ms
+ ✓ src/__tests__/unit/middleM2Top3.test.ts (72 tests) 869ms
+ ✓ src/__tests__/unit/middleM2NumProb.test.ts (205 tests) 872ms
+       ✓ 실제로 나가는 그림이 모두 그려지고 지면 등급이 하나다  631ms
+ ✓ src/__tests__/unit/middleM2Line.test.ts (141 tests) 818ms
+         ✓ 그림 유형 넷의 figureSpec 이 실제로 그려진다 — 직선 밖 mark 면 엔진이 던진다  517ms
+ ✓ src/__tests__/unit/middleM2System.test.ts (158 tests) 789ms
+ ✓ src/__tests__/unit/middleM3Trig.test.ts (439 tests) 785ms
+     ✓ 넓은 씨앗(300×4)에서도 35유형 전량이 검산을 통과한다  351ms
+ ✓ src/__tests__/unit/middleM3Poly.test.ts (537 tests) 788ms
+ ✓ src/__tests__/unit/middleM3Top3.test.ts (64 tests) 751ms
+     ✓ 🔴 판정기 모집단에 3차 물결 넷이 들어 있다 — 등록 전에도 «아무도 안 쟀다»가 안 되게  364ms
+ ✓ src/__tests__/unit/middleM2Top5h.test.ts (100 tests) 726ms
+ ✓ src/__tests__/unit/middleM1Top.test.ts (44 tests) 544ms
+     ✓ 🔴 중등에 `심화중`·`심화상` 이 실제로 생겼다 (D-116 ⑴)  437ms
+ ✓ src/__tests__/unit/middleM3Top5b.test.ts (65 tests) 581ms
+ ✓ src/__tests__/unit/bankDecideMiddleLoader.test.ts (2 tests) 664ms
+     ✓ 등록 유형 전부 × 씨앗 세 개: 승인된 보기·명령 경계·숫자 표현 외의 산출은 바뀌지 않는다  661ms
+ ✓ src/__tests__/unit/middleM3Quad.test.ts (303 tests) 425ms
+ ✓ src/__tests__/unit/middleTierYeonsan.test.ts (7 tests) 492ms
+     ✓ 873유형에서 연산으로 판정되는 집합이 실측 그대로다  422ms
+ ✓ src/__tests__/unit/middleRestDegenerate.test.ts (30 tests) 489ms
+ ✓ src/__tests__/unit/middleTextbookOrder.test.ts (15 tests) 427ms
+ ✓ src/__tests__/unit/middleBankFixSampling.test.ts (4 tests) 447ms
+     ✓ 2-2|평행선 사이의 선분의 길이의 비|09: 2000 seeds × 3 variants, unchanged successful output  340ms
+ ✓ src/__tests__/unit/middleM2Func.test.ts (82 tests) 474ms
+         ✓ 그림 유형 셋의 figureSpec 이 실제로 그려진다 — 직선 밖 mark 면 엔진이 던진다  407ms
+ ✓ src/__tests__/unit/middleM1Stat.test.ts (89 tests) 304ms
+ ✓ src/__tests__/unit/middleTextbookExpression.test.ts (8 tests) 352ms
+ ✓ src/__tests__/unit/middleTextbookEquation.test.ts (11 tests) 321ms
+ ✓ src/__tests__/unit/middleM1Top2.test.ts (67 tests) 278ms
+ ✓ src/__tests__/unit/middleM1Extra.test.ts (566 tests | 128 skipped) 300ms
+ ✓ src/__tests__/unit/middleM2Mono.test.ts (127 tests) 267ms
+ ✓ src/__tests__/unit/middleTextbookCalc.test.ts (13 tests) 267ms
+ ✓ src/__tests__/unit/middleM3Tangent.test.ts (86 tests) 254ms
+ ✓ src/__tests__/unit/middleM3AngleApply.test.ts (121 tests) 250ms
+ ✓ src/__tests__/unit/middleTextbookLinear.test.ts (6 tests) 235ms
+ ✓ src/__tests__/unit/middleTextbookLedger.test.ts (2 tests) 203ms
+ ✓ src/__tests__/unit/middleM1Expr.test.ts (241 tests) 201ms
+ ✓ src/__tests__/unit/middleM3Top2.test.ts (36 tests) 196ms
+ ✓ src/__tests__/unit/middleLinearApply.test.ts (402 tests) 161ms
+ ✓ src/__tests__/unit/middleM1Calc.test.ts (224 tests) 154ms
+ ✓ src/__tests__/unit/middleTextbookNumber.test.ts (14 tests) 136ms
+ ✓ src/__tests__/unit/middleM3Top.test.ts (19 tests) 132ms
+ ✓ src/__tests__/unit/middleTextbookFactor.test.ts (23 tests) 127ms
+ ✓ src/__tests__/unit/middleM1Types10.test.ts (70 tests) 121ms
+ ✓ src/__tests__/unit/middleM3Root.test.ts (396 tests) 121ms
+ ✓ src/__tests__/unit/middleM2Geo.test.ts (340 tests) 122ms
+ ✓ src/__tests__/unit/middleBankFixPremises.test.ts (7 tests) 101ms
+ ✓ src/__tests__/unit/middleM2.test.ts (150 tests) 61ms
+ ✓ src/__tests__/unit/middleM2Center.test.ts (172 tests) 64ms
+ ✓ src/__tests__/unit/middleTop5XPageLock.test.ts (67 tests) 65ms
+ ✓ src/__tests__/unit/middleTopM2.test.ts (13 tests) 57ms
+ ✓ src/__tests__/unit/middleTypeCoverage.test.ts (3 tests) 52ms
+ ✓ src/__tests__/unit/middleM2Pytha.test.ts (84 tests) 45ms
+ ✓ src/__tests__/unit/middleM3.test.ts (85 tests) 45ms
+ ✓ src/__tests__/unit/middleTextbookAlgebra.test.ts (4 tests) 23ms
+ ✓ src/__tests__/unit/middleCombo.test.ts (25 tests) 40ms
+ ✓ src/__tests__/unit/middleGenListing.test.ts (10 tests) 20ms
+
+ Test Files  92 passed (92)
+      Tests  13854 passed | 128 skipped (13982)
+   Start at  21:40:50
+   Duration  74.21s (transform 4.66s, setup 12.88s, import 18.89s, tests 167.74s, environment 17.59s)
+
+JSON report written to /Volumes/새 볼륨/today-worktrees/textbook-engine-t2/docs/planning/tracks/reports/textbook-engine-t2/middle-all.json

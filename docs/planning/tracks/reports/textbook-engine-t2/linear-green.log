@@ -1,0 +1,8 @@
+
+ RUN  v4.1.11 /Volumes/새 볼륨/today-worktrees/today_/textbook-t2-linear
+
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  21:25:22
+   Duration  827ms (transform 278ms, setup 337ms, import 17ms, tests 251ms, environment 176ms)

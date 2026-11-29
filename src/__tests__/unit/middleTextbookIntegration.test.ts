@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import baseline from "../../../docs/planning/tracks/reports/textbook-engine-t1/legacy-baseline.json";
 import approval from "../../../docs/planning/tracks/reports/textbook-engine-t1/approved-types.json";
+import t2Approval from "../../../docs/planning/tracks/reports/textbook-engine-t2/approved-types.json";
 import migration from "../../../docs/planning/tracks/reports/textbook-engine-t1/provenance-migration.json";
 import { createRng } from "@/lib/elementary/rng";
 import { generateMiddleProblem, registeredTypes } from "@/lib/middle/generate";
@@ -15,16 +16,17 @@ import {
 } from "../../../scripts/middle/listing";
 import { middlePreviewHtml } from "../../../scripts/middle/preview";
 
-describe("T1 registry and compatibility", () => {
+describe("textbook registry and T1 compatibility", () => {
   it("keeps the approved grade, section and operation tier under its own source", () => {
     const listed = filterEntries(registeredTypes(), {
       grade: "중1",
       book: "textbook-20261125",
     });
+    const approvals = [...approval.types, ...t2Approval.types];
     expect(listed.map((e) => e.key).sort()).toEqual(
-      approval.types.map((e) => e.key).sort(),
+      approvals.map((e) => e.key).sort(),
     );
-    for (const approved of approval.types) {
+    for (const approved of approvals) {
       const entry = listed.find((e) => e.key === approved.key)!;
       expect(entry.handler(createRng(1)).difficulty).toBe(
         approved.declaredDifficulty,

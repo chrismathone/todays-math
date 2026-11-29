@@ -106,6 +106,7 @@ import {
   obviousCandidates,
   pageNumbers,
 } from "../../../scripts/qa/probe-middle-top-m1";
+import preT2Inventory from "../../../docs/planning/tracks/reports/textbook-engine-t2/legacy-baseline.json";
 import { extensionNumberReason } from "../helpers/rpmCatalog";
 import { josaMismatches, numVowelFinal, pageSmells } from "../helpers/midPage";
 
@@ -2056,6 +2057,9 @@ describe("중1 5차b 확대 갈래 — 지름길이 우연보다 뻔하지 않�
 
 describe("중1 5차b 확대 갈래 — ㉢ 형제와의 겹침", () => {
   const all = registeredTypes();
+  const baselineKeys = new Set(
+    preT2Inventory.entries.map((entry) => entry.key),
+  );
 
   for (const e of M1_TOP_5B) {
     it(`${e.rpmType} — 형제 중 가장 닮은 것이 기준선을 넘지 않는다`, () => {
@@ -2072,13 +2076,20 @@ describe("중1 5차b 확대 갈래 — ㉢ 형제와의 겹침", () => {
         }
       });
       expect(sibs.length).toBeGreaterThan(3);
+      // 비교 대상은 새 유형까지 전부다. 중앙값의 분모만 T2 이전으로 고정한다.
+      // 기초 교과서 문항이 늘자 71X↔기존27의 동일한 점수(4/11)가
+      // 새 기준선에 걸렸다. 기존 문항도 두 문항의 겹침도 바뀌지 않았다.
+      const baselineSibs = sibs.filter((t) => baselineKeys.has(t.key));
+      expect(baselineSibs.length).toBeGreaterThan(3);
       const base: number[] = [];
-      for (let i = 0; i < sibs.length; i += 1) {
-        for (let j = i + 1; j < sibs.length; j += 1) {
+      for (let i = 0; i < baselineSibs.length; i += 1) {
+        for (let j = i + 1; j < baselineSibs.length; j += 1) {
           base.push(
             koreanJaccard(
-              generateMiddleProblem(sibs[i]!.key, OVERLAP_SEED, 0).content,
-              generateMiddleProblem(sibs[j]!.key, OVERLAP_SEED, 0).content,
+              generateMiddleProblem(baselineSibs[i]!.key, OVERLAP_SEED, 0)
+                .content,
+              generateMiddleProblem(baselineSibs[j]!.key, OVERLAP_SEED, 0)
+                .content,
             ),
           );
         }

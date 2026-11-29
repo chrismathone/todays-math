@@ -1,0 +1,2525 @@
+{
+  "scope": {
+    "groups": 12,
+    "rowsRead": 233,
+    "replacementRows": 191,
+    "deferredRows": 42
+  },
+  "groups": [
+    {
+      "groupId": "m1-b-substitution",
+      "decision": "기존 06 재사용·E01과 E06 확장",
+      "reason": "기존 06은 분수 대입 역수항에 맞는다. 단항식과 인수의 곱·몫·거듭제곱·복수 소문항의 정수와 분수 대입 및 여러 값의 비교·정렬은 새 키에서 생성한다.",
+      "typeKeys": [
+        "1-1|문자의 사용과 식의 계산|06",
+        "textbook-20261125|교과서 문자와 식|E01",
+        "textbook-20261125|교과서 문자와 식|E06"
+      ],
+      "reviewedCodes": [
+        "J10301-A14-001",
+        "J10301-A23-001",
+        "J10301-A31-001",
+        "J10301-A36-001",
+        "J10301-A42-001",
+        "J10301-A44-001",
+        "J10301-A46-001",
+        "J10301-A49-001",
+        "J10301-A52-001",
+        "J10301-A56-001",
+        "J10301-A62-001",
+        "J10301-A64-001",
+        "J10301-A67-001",
+        "J10301-A73-001",
+        "J10301-A93-001",
+        "J10301-A94-001",
+        "J10301-B02-001",
+        "J10301-B03-001",
+        "J10301-B04-001",
+        "J10301-B05-001",
+        "J10301-B24-001",
+        "J10301-B25-001",
+        "J10301-B26-001",
+        "J10301-B27-001",
+        "J10301-B28-001",
+        "J10301-B29-001",
+        "J10301-B30-001",
+        "J10301-B31-001",
+        "J10301-B32-001",
+        "J10301-B33-001",
+        "J10301-B34-001",
+        "J10301-B35-001",
+        "J10301-B36-001",
+        "J10301-B37-001",
+        "J10301-B38-001",
+        "J10301-B39-001",
+        "J10301-B40-001",
+        "J10301-B41-001",
+        "J10301-B42-001",
+        "J10301-B43-001",
+        "J10301-B44-001",
+        "J10301-B45-001",
+        "J10301-B46-001",
+        "J10301-B47-001",
+        "J10301-B48-001",
+        "J10301-B49-001",
+        "J10301-B50-001",
+        "J10301-B51-001",
+        "J10301-B52-001",
+        "J10301-B53-001",
+        "J10301-B54-001",
+        "J10301-B55-001",
+        "J10301-B56-001",
+        "J10301-B57-001",
+        "J10301-B58-001",
+        "J10301-B59-001",
+        "J10301-B60-001",
+        "J10301-B63-001",
+        "J10301-B64-001",
+        "J10301-B65-001",
+        "J10301-B66-001",
+        "J10301-B71-001",
+        "J10301-B73-001",
+        "J10301-B76-001",
+        "J10301-B81-001",
+        "J10301-B87-001",
+        "J10301-B88-001",
+        "J10301-B89-001",
+        "J10301-B94-001",
+        "J10301-B96-001",
+        "J10301-C01-001",
+        "J10301-C20-001",
+        "J10301-C21-001",
+        "J10301-C22-001",
+        "J10301-C23-001",
+        "J10301-C24-001",
+        "J10301-C25-001",
+        "J10301-C26-001",
+        "J10301-C27-001",
+        "J10301-C28-001",
+        "J10301-C29-001",
+        "J10301-C30-001",
+        "J10301-C31-001",
+        "J10301-C32-001",
+        "J10301-C33-001",
+        "J10301-C34-001",
+        "J10301-C35-001",
+        "J10301-C36-001",
+        "J10301-C37-001",
+        "J10301-C38-001",
+        "J10301-C39-001",
+        "J10301-C40-001",
+        "J10301-C41-001",
+        "J10301-C42-001",
+        "J10301-C43-001",
+        "J10301-C44-001",
+        "J10301-C45-001",
+        "J10301-C46-001",
+        "J10301-C47-001",
+        "J10301-C48-001",
+        "J10301-C49-001",
+        "J10301-C50-001",
+        "J10301-C51-001",
+        "J10301-C52-001",
+        "J10301-C53-001",
+        "J10301-C54-001",
+        "J10301-C55-001",
+        "J10301-C56-001",
+        "J10301-C59-001",
+        "J10301-C85-001",
+        "J10301-C87-001",
+        "J10301-C91-001",
+        "J10301-C92-001",
+        "J10301-C97-001",
+        "J10301-C98-001",
+        "J10301-D01-001",
+        "J10301-D03-001",
+        "J10301-D27-001"
+      ]
+    },
+    {
+      "groupId": "m1-b-poly-attributes",
+      "decision": "기존 22 재사용·E02 확장",
+      "reason": "정수 계수 고차 다항식의 차수 단독 질의에는 기존 22를 쓴다. 항 목록·분수 분배·두 변수 계수와 속성 여러 개의 결합은 E02로 확장한다.",
+      "typeKeys": [
+        "1-1|문자의 사용과 식의 계산|22",
+        "textbook-20261125|교과서 문자와 식|E02"
+      ],
+      "reviewedCodes": [
+        "J10302-A16-001",
+        "J10302-A31-001",
+        "J10302-A32-001",
+        "J10302-A35-001",
+        "J10302-A36-001",
+        "J10302-A37-001",
+        "J10302-A38-001",
+        "J10302-A39-001",
+        "J10302-A40-001",
+        "J10302-A41-001",
+        "J10302-A42-001",
+        "J10302-A43-001",
+        "J10302-A44-001",
+        "J10302-A50-001",
+        "J10302-A51-001",
+        "J10302-A52-001",
+        "J10302-A53-001",
+        "J10302-A54-001",
+        "J10302-A55-001",
+        "J10302-A56-001",
+        "J10302-A57-001",
+        "J10302-A58-001",
+        "J10302-A59-001",
+        "J10302-A64-001",
+        "J10302-A68-001",
+        "J10302-A70-001",
+        "J10302-A73-001",
+        "J10302-A76-001",
+        "J10302-A79-001",
+        "J10302-A80-001",
+        "J10302-A81-001",
+        "J10302-A82-001",
+        "J10302-A83-001",
+        "J10302-A84-001",
+        "J10302-A85-001",
+        "J10302-A86-001",
+        "J10302-A87-001",
+        "J10302-A88-001",
+        "J10302-A94-001",
+        "J10302-A95-001",
+        "J10302-A96-001",
+        "J10302-A97-001",
+        "J10302-A98-001",
+        "J10302-A99-001",
+        "J10302-B01-001",
+        "J10302-B02-001",
+        "J10302-B03-001",
+        "J10302-B04-001",
+        "J10302-B09-001",
+        "J10302-B10-001",
+        "J10302-B17-001",
+        "J10302-B20-001"
+      ]
+    },
+    {
+      "groupId": "m1-b-symbols",
+      "decision": "기존 01 재사용·E03 확장",
+      "reason": "기존 01은 반복 곱을 한 문자로 나눈 몫이다. 숫자 인수·괄호·왼쪽부터 나눈 몫·연산 기호 복원·복수 문항에는 새로운 표기 쌍을 사용한다.",
+      "typeKeys": [
+        "1-1|문자의 사용과 식의 계산|01",
+        "textbook-20261125|교과서 문자와 식|E03"
+      ],
+      "reviewedCodes": [
+        "J10301-A15-001",
+        "J10301-A16-001",
+        "J10301-A29-001",
+        "J10301-A63-001",
+        "J10301-A66-001",
+        "J10301-A74-001",
+        "J10301-A89-001",
+        "J10301-A90-001",
+        "J10301-A91-001",
+        "J10301-A99-001",
+        "J10301-B01-001",
+        "J10301-B10-001",
+        "J10301-B11-001",
+        "J10301-B12-001",
+        "J10301-B13-001",
+        "J10301-B14-001",
+        "J10301-B15-001",
+        "J10301-B16-001",
+        "J10301-B17-001",
+        "J10301-B18-001",
+        "J10301-B19-001",
+        "J10301-B69-001",
+        "J10301-B85-001",
+        "J10301-B86-001",
+        "J10301-B95-001",
+        "J10301-B97-001",
+        "J10301-B98-001",
+        "J10301-C06-001",
+        "J10301-C07-001",
+        "J10301-C08-001",
+        "J10301-C09-001",
+        "J10301-C10-001",
+        "J10301-C11-001",
+        "J10301-C12-001",
+        "J10301-C13-001",
+        "J10301-C14-001",
+        "J10301-C15-001",
+        "J10301-C61-001",
+        "J10301-C75-001",
+        "J10301-D02-001"
+      ]
+    },
+    {
+      "groupId": "m1-b-poly-classify",
+      "decision": "E04 확장",
+      "reason": "단항식·일차식·동류항 가운데 요구한 종류를 세거나 고른다. 특히 상수, 소거되는 일차항, 문자 분모를 보기에서 구별한다.",
+      "typeKeys": [
+        "textbook-20261125|교과서 문자와 식|E04"
+      ],
+      "reviewedCodes": [
+        "J10302-A15-001",
+        "J10302-A17-001",
+        "J10302-A23-001",
+        "J10302-A25-001",
+        "J10302-A28-001",
+        "J10302-A65-001",
+        "J10302-A71-001",
+        "J10302-B11-001",
+        "J10302-B12-001",
+        "J10302-B15-001"
+      ]
+    },
+    {
+      "groupId": "v-m1-core-polynomial-attributes-04b6dd97",
+      "decision": "E05 부분 대응",
+      "reason": "첨부 보기 4개를 재독했다. 한 이차식에 관한 속성 판별 두 행은 E05, 여러 식을 함께 조사하는 나머지 두 행은 보류한다.",
+      "typeKeys": [
+        "textbook-20261125|교과서 문자와 식|E05"
+      ],
+      "reviewedCodes": [
+        "J10302-B24-001",
+        "J10302-B27-001",
+        "J10302-B28-001",
+        "J10302-B29-001"
+      ]
+    },
+    {
+      "groupId": "m1-b-poly-truth",
+      "decision": "E05 신규",
+      "reason": "한 일차식의 속성과 지정 입력의 대입값 진술에 각각 OX를 답한다.",
+      "typeKeys": [
+        "textbook-20261125|교과서 문자와 식|E05"
+      ],
+      "reviewedCodes": [
+        "J10302-A12-001",
+        "J10302-A13-001"
+      ]
+    },
+    {
+      "groupId": "v-m1-core-linear-expression-choice-04b6dd97",
+      "decision": "E04 부분 대응",
+      "reason": "두 첨부 보기를 재독했다. 일차식을 둘 고르는 한 행을 E04에 대응한다. 여러 변수 곱과 세 정답이 있는 행은 보류한다.",
+      "typeKeys": [
+        "textbook-20261125|교과서 문자와 식|E04"
+      ],
+      "reviewedCodes": [
+        "J10302-B25-001",
+        "J10302-B26-001"
+      ]
+    },
+    {
+      "groupId": "v-m1-core-growing-grid-44e2a2a5",
+      "decision": "시안 필요·보류",
+      "reason": "단계마다 가로와 세로 점 수가 함께 늘어나는 격자를 읽어 일반항을 써야 한다. 시안 필요.",
+      "typeKeys": [],
+      "reviewedCodes": [
+        "J10301-D06-001"
+      ]
+    },
+    {
+      "groupId": "v-m1-core-symbolic-partition-area-44e2a2a5",
+      "decision": "시안 필요·보류",
+      "reason": "밑변과 높이를 나눈 삼각형의 두 음영 조각을 그림에서 읽어 넓이식을 세워야 한다. 시안 필요.",
+      "typeKeys": [],
+      "reviewedCodes": [
+        "J10301-D11-001"
+      ]
+    },
+    {
+      "groupId": "v-m1-core-shared-matchstick-chain-44e2a2a5",
+      "decision": "시안 필요·보류",
+      "reason": "그림에서 공유하는 변을 찾아 일반항을 쓰고 특정 단계의 값을 구해야 한다. 기존 성냥개비 역산 문제와 발문이 달라 시안 필요.",
+      "typeKeys": [],
+      "reviewedCodes": [
+        "J10301-D18-001"
+      ]
+    },
+    {
+      "groupId": "v-m1-core-symbol-product-truth-44e2a2a5",
+      "decision": "E03 기호 판별 대응",
+      "reason": "첨부의 반복 인수와 분수 꼴 등식 두 개를 확인했다. E03에서 기호를 생략한 두 결과가 맞는지 OX로 묻는다.",
+      "typeKeys": [
+        "textbook-20261125|교과서 문자와 식|E03"
+      ],
+      "reviewedCodes": [
+        "J10301-D26-001"
+      ]
+    },
+    {
+      "groupId": "v-m1-core-overlap-strip-44e2a2a5",
+      "decision": "시안 필요·보류",
+      "reason": "겹친 정사각형의 그림을 읽어 겹침 횟수에서 띠의 둘레와 넓이 두 식을 구성한다. 시안 필요.",
+      "typeKeys": [],
+      "reviewedCodes": [
+        "J10301-D29-001"
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "id": "e5cab251-67da-4781-b527-591aac8022da",
+      "problemCode": "J10301-A14-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "1-1|문자의 사용과 식의 계산|06",
+      "reason": "세 분수 값을 각 분모의 문자에 대입하여 세 역수 항의 부호 있는 합을 구한다. 견본 입력 a=-\\dfrac{1}{3}, b=\\dfrac{1}{3}, c=-\\dfrac{1}{2}, 식 \\dfrac{3}{a}-\\dfrac{3}{b}-\\dfrac{5}{c}, 답 $-8$.",
+      "sampleSeed": 31,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "5e119a5936d3764e0a1669217cf289fb47ceadd16170a5590f36981c822cbdd8"
+    },
+    {
+      "id": "b47c3de6-0fb6-44f5-af77-1ebaccf29f92",
+      "problemCode": "J10301-A23-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E06",
+      "reason": "두 문자에 대입한 5개 식의 값을 서로 비교해 나머지 넷과 다른 하나를 고른다. 견본 입력 x=-1, y=1, 제시한 식 2x^{2}-3, -\\dfrac{y}{x}-2, 3xy+2, 2y^{2}-3, -y-1, 답 ⑤.",
+      "sampleSeed": 7,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "32f8b87815f2ada4d10897e8d8bdb294fd96621fd510e35048c9249b3e471192"
+    },
+    {
+      "id": "2f56e8c8-548a-404e-a1f6-4b8371199be0",
+      "problemCode": "J10301-A44-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E06",
+      "reason": "한 문자에 대입한 5개 식의 값을 큰 순서로 나열한다. 견본 입력 x=-\\dfrac{3}{2}, 제시한 식 -2x-5, \\dfrac{1}{x^{2}}-3, -\\dfrac{3}{x}-5, -3x^{3}+1, 3x^{2}+1, 답 ㄹ, ㅁ, ㄱ, ㄴ, ㄷ.",
+      "sampleSeed": 87,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "36e6527f8879e74626d348482acb5b14c9f2736f3b5fd055c66f76b93e344d1c"
+    },
+    {
+      "id": "767fb584-4ca1-4b2e-80a1-aad49ce7fd56",
+      "problemCode": "J10301-A49-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "음수를 대입해 괄호 안의 부호와 거듭제곱 밖의 계수를 구별하고 각 소문항의 값을 구한다. 견본 입력 x=-\\dfrac{1}{4}, 식 x^{3}, -x^{2}, \\left(-x\\right)^{2}, 답 (1) $-\\dfrac{1}{64}$ (2) $-\\dfrac{1}{16}$ (3) $\\dfrac{1}{16}$.",
+      "sampleSeed": 367,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "f0aef6a228bda5edcab82a660abc847207f69a1342448c2467e337073249ad76"
+    },
+    {
+      "id": "a2348365-aabe-42b1-bad8-5ef73974468c",
+      "problemCode": "J10301-A52-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "두 분수 값을 바꾸어 분자·분모에 넣은 두 몫의 차를 계산한다. 견본 입력 x=-\\dfrac{1}{3}, y=\\dfrac{2}{3}, 식 \\dfrac{x}{y}-\\dfrac{4y}{3x}, 답 $\\dfrac{13}{6}$.",
+      "sampleSeed": 3658,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "78683347c8a3488e3c8b502c35c1873ba049c290007853982e2b58dfac8b4be8"
+    },
+    {
+      "id": "2b92202c-6a21-4e31-a94c-cf6b3c260468",
+      "problemCode": "J10301-A56-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "분수 입력의 제곱을 분모에 넣어 몫을 구한다. 견본 입력 x=\\dfrac{3}{2}, 식 -\\dfrac{3}{4x^{2}}, 답 $-\\dfrac{1}{3}$.",
+      "sampleSeed": 4598,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "772cc2472081aea9b000b2beb39d448385f9662b51d095379dc5bc4344a5482e"
+    },
+    {
+      "id": "32d951f1-952b-4d7b-b77b-790bb3da7615",
+      "problemCode": "J10301-A62-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E06",
+      "reason": "두 문자에 대입한 5개 식의 값을 서로 비교해 나머지 넷과 다른 하나를 고른다. 견본 입력 x=-1, y=1, 제시한 식 \\dfrac{3y}{x}-3, -3x^{2}-4, 2y-8, y^{2}-7, \\dfrac{x}{y}-5, 답 ②.",
+      "sampleSeed": 18,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "7ab5f2a7424e0ff49f70914de795e59cb671a4d920c40be5381672e5bd28f4ad"
+    },
+    {
+      "id": "ee32a6a4-1e3e-478a-b627-8fd476c42f22",
+      "problemCode": "J10301-A64-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "두 정수를 부호 있는 제곱항과 일차항에 대입해 합을 구한다. 견본 입력 x=1, y=-1, 식 -x^{2}+3y, 답 $-4$.",
+      "sampleSeed": 598,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "c8b1b67fac020b878583c4152fd767fcccdb14a8d0819c3b60637c51a4abad4c"
+    },
+    {
+      "id": "a5894c99-b74a-4ecf-b389-65eb60f5804e",
+      "problemCode": "J10301-A67-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "1-1|문자의 사용과 식의 계산|06",
+      "reason": "부호가 다른 두 단위분수를 각 분모의 문자에 대입하여 두 분수식의 차를 구한다. 견본 입력 x=-\\dfrac{1}{2}, y=\\dfrac{1}{5}, 식 \\dfrac{7}{x}-\\dfrac{2}{y}, 답 $-24$.",
+      "sampleSeed": 26,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "ed09c88c6d233a4351bedb0e514dc5501a44f79dd9206c46c7d2e8dbf16f553e"
+    },
+    {
+      "id": "f9ee5f12-b065-444d-9d1b-84800b0acda1",
+      "problemCode": "J10301-A93-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "한 정수를 일차항·일차식·거듭제곱·분모에 각각 대입해 네 값을 순서대로 구한다. 견본 입력 x=-2, 식 \\dfrac{5}{4}x, -\\dfrac{1}{x}, 3x+2, -6x^{3}, 답 (1) $-\\dfrac{5}{2}$ (2) $\\dfrac{1}{2}$ (3) $-4$ (4) $48$.",
+      "sampleSeed": 16326,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "68d7e11535f484fe317fcb0603db6ae89abb71d136d1f9d78522e79a899ce7cc"
+    },
+    {
+      "id": "25faf14c-b63b-4923-a18b-61a113fae0bf",
+      "problemCode": "J10301-B02-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "음의 정수를 정수 계수 일차식에 넣어 값을 구한다. 견본 입력 x=-2, 식 4x+2, 답 $-6$.",
+      "sampleSeed": 1474,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "0788a3bf70c0bacca62f4733e56e802d6f5cb9bcf10eb1fb087e594bee42c7e9"
+    },
+    {
+      "id": "0e5a2a65-16db-4770-8315-4fec2a9ae210",
+      "problemCode": "J10301-B03-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "분수 입력을 정수 계수 일차식에 대입한다. 견본 입력 x=\\dfrac{5}{4}, 식 -2x-5, 답 $-\\dfrac{15}{2}$.",
+      "sampleSeed": 1697,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "f6e490dd6512deb4c9aa07de5d5b1529ef8cc196b9fb6bd3263ad5190cb35fa4"
+    },
+    {
+      "id": "b9a1c356-57b7-4ae8-bc44-17d5a86d9ec2",
+      "problemCode": "J10301-B04-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "음수를 대입해 괄호 안의 부호와 거듭제곱 밖의 계수를 구별하고 각 소문항의 값을 구한다. 견본 입력 x=-3, 식 \\left(-x\\right)^{2}, -3x^{2}, \\left(-x\\right)^{3}, x^{3}, 답 (1) $9$ (2) $-27$ (3) $27$ (4) $-27$.",
+      "sampleSeed": 4331,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "c7eb9b4dcac54e7c958e69d7c353ddea13de395391342d1612b7730fbf3828db"
+    },
+    {
+      "id": "f7b32dca-9c33-496e-80bc-8a1b045a9581",
+      "problemCode": "J10301-B05-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "음수를 대입해 괄호 안의 부호와 거듭제곱 밖의 계수를 구별하고 각 소문항의 값을 구한다. 견본 입력 x=-\\dfrac{3}{2}, 식 x^{3}, -x^{2}, x^{2}, \\left(-x\\right)^{2}, 답 (1) $-\\dfrac{27}{8}$ (2) $-\\dfrac{9}{4}$ (3) $\\dfrac{9}{4}$ (4) $\\dfrac{9}{4}$.",
+      "sampleSeed": 2445,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "603303199e0556ffa66148504790c6a5f5ccd6e7d284323fe08d4af4e7669f7a"
+    },
+    {
+      "id": "8dcfd2db-7a3f-4a6a-b110-67cb085d5058",
+      "problemCode": "J10301-B24-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "한 정수를 계수와 상수항이 있는 일차식에 대입한다. 견본 입력 x=-3, 식 -x+4, 답 $7$.",
+      "sampleSeed": 244,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "6ee45354cf256dd30d363c7f08f3dd778c12aa5ecbacc403bb76c71ffc45406c"
+    },
+    {
+      "id": "1d9d4cfc-99f3-4a77-b6cc-d1cdb0b3f294",
+      "problemCode": "J10301-B25-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "한 정수를 계수와 상수항이 있는 일차식에 대입한다. 견본 입력 x=-2, 식 x+3, 답 $1$.",
+      "sampleSeed": 755,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "3990561d67531a9bd6f097c91a0d2451ee398f662bdad312f6e8f3d6b9683add"
+    },
+    {
+      "id": "14c1778f-3d27-4d5d-9940-2daaf1fed75a",
+      "problemCode": "J10301-B26-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "정수 입력에 분수 계수를 곱한 뒤 상수항과 합친다. 견본 입력 x=-4, 식 \\dfrac{3}{2}x+5, 답 $-1$.",
+      "sampleSeed": 1189,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "5fb7dacdb4de953569db9325c9a3b44f00d1a9b81d10f8ef49ca4e952cc8b1d5"
+    },
+    {
+      "id": "eca9ce38-bf75-45d5-a94c-9fa26f5eca45",
+      "problemCode": "J10301-B27-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "정수의 제곱항과 상수항을 차례로 계산한다. 견본 입력 x=-1, 식 -x^{2}+4, 답 $3$.",
+      "sampleSeed": 482,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "805e23f6de90079420a66e1ce7821333bdd056f310cb7af8d67c7af9d6f14419"
+    },
+    {
+      "id": "aea39ee8-2e4e-4288-9db4-1f2f9aa81b58",
+      "problemCode": "J10301-B28-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "정수 입력을 두 일차 인수에 넣고 분수 계수를 곱한다. 견본 입력 x=-2, 식 \\dfrac{3}{4}\\left(x+4\\right)\\left(x+5\\right), 답 $\\dfrac{9}{2}$.",
+      "sampleSeed": 1029,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "d0f231ddffd2517e333d1f95ba6c84612b5bcb1674ca29e23cc64bc32ea7e650"
+    },
+    {
+      "id": "2c69b8af-72f5-45c3-8abc-edbd4c394e0d",
+      "problemCode": "J10301-B29-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "주어진 정수를 정수 계수와 문자의 곱에 대입한다. 견본 입력 x=-3, 식 2x, 답 $-6$.",
+      "sampleSeed": 324,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "3dd169c9e68ab19e471976af45f546d76e8b584250eff7616774bec6b5f1df85"
+    },
+    {
+      "id": "d4e28925-4b93-4fd8-8c66-0906af1fdc78",
+      "problemCode": "J10301-B30-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "한 정수를 계수와 상수항이 있는 일차식에 대입한다. 견본 입력 x=-2, 식 -5x+5, 답 $15$.",
+      "sampleSeed": 749,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "e91eaedcdfca73d14be94658eb9c7c572447a9ec791a853708293058c9c47f7f"
+    },
+    {
+      "id": "74a0232f-bc3d-4d76-aee6-bd5070ba9019",
+      "problemCode": "J10301-B31-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "분수 계수의 제곱항에 정수를 대입하여 상수항과 합친다. 견본 입력 x=1, 식 \\dfrac{2}{3}x^{2}+5, 답 $\\dfrac{17}{3}$.",
+      "sampleSeed": 1105,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "6cc3e58fb435f173ed701b65ff914a2cf315eb0e01dafdd0ac6f4593385000bf"
+    },
+    {
+      "id": "aa55c76f-fa47-4fd4-9cb6-6999c7df1af3",
+      "problemCode": "J10301-B32-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "음의 입력값의 부호를 먼저 바꾼 뒤 세제곱한다. 견본 입력 x=-3, 식 \\left(-x\\right)^{3}, 답 $27$.",
+      "sampleSeed": 3485,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "3ee088cc96dad5a47756aa8e884e522db88fbc13be61173d08498d4e43cbd53d"
+    },
+    {
+      "id": "79cdb1c6-47fe-4efb-9873-2b51a4ba2e0e",
+      "problemCode": "J10301-B33-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "음의 정수 계수를 제곱한 문자값에 곱한다. 견본 입력 x=-1, 식 -6x^{2}, 답 $-6$.",
+      "sampleSeed": 6311,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "3ca8987e398dbadd4120784d983019620eaadfcad1cf44de33a59870b35aa415"
+    },
+    {
+      "id": "6fbec164-2fe8-4107-8fb4-aa07d4e72d3d",
+      "problemCode": "J10301-B34-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "부호가 다른 정수 둘의 제곱항을 더한다. 견본 입력 x=-1, y=2, 식 x^{2}+5y^{2}, 답 $21$.",
+      "sampleSeed": 2045,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "3463e31d8608bedf362fc1000d999b7093faf607070b2a9fa55b1ec2a10743fc"
+    },
+    {
+      "id": "afe331af-b4f1-4fdc-a0b1-2431ab6ff97e",
+      "problemCode": "J10301-B35-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "두 문자에 정수를 넣어 계수와 한 문자의 곱을 다른 문자로 나눈다. 견본 입력 x=3, y=-2, 식 \\dfrac{3x}{y}, 답 $-\\dfrac{9}{2}$.",
+      "sampleSeed": 26362,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "fcb716f04c8fe96682c6360c722572a585765b4ab312a288dc05d0c958c75168"
+    },
+    {
+      "id": "f7693aec-778c-469b-bf8d-275216b8b0d1",
+      "problemCode": "J10301-B36-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "정수 둘을 문자 곱에 대입하고 계수와 함께 곱한다. 견본 입력 x=-2, y=2, 식 3xy, 답 $-12$.",
+      "sampleSeed": 1825,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "3f33bd055c805bd2613c68b1c271a49039a132a44736d3291e9ac2833ef0da62"
+    },
+    {
+      "id": "2e939f10-bcf9-4bdb-b97f-cdc890140851",
+      "problemCode": "J10301-B37-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "두 문자에 정수를 넣어 계수와 한 문자의 곱을 다른 문자로 나눈다. 견본 입력 x=-2, y=1, 식 \\dfrac{4x}{y}, 답 $-8$.",
+      "sampleSeed": 27042,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "52b7a8a77d85e15e53215a41937b3fcfd34c613e9c714b48b7c3d184ef01c29a"
+    },
+    {
+      "id": "3eb8519c-15ef-40d3-80c3-13f9efc41cd1",
+      "problemCode": "J10301-B38-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "한 정수의 세제곱을 분모에 대입하고 다른 정수의 일차항을 더한다. 견본 입력 x=-3, y=2, 식 \\dfrac{1}{x^{3}}+y, 답 $\\dfrac{53}{27}$.",
+      "sampleSeed": 22888,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "14ab70aec5d6ed8efa3f9d6301ea6d90c9084d0505143f4e827926b3554decf8"
+    },
+    {
+      "id": "7ca4d280-f7fc-4d84-8b27-6ba8e9a563d3",
+      "problemCode": "J10301-B39-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "분수 값을 분모에 대입한 항에 다른 문자의 일차항을 더한다. 견본 입력 x=-\\dfrac{1}{3}, y=\\dfrac{5}{3}, 식 -\\dfrac{1}{x}+4y, 답 $\\dfrac{29}{3}$.",
+      "sampleSeed": 4088,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "44eda7d4d5073058230bdd2285f00432519c9332d39d0d6ef2246d6c44c1e7fe"
+    },
+    {
+      "id": "3966db4d-fe2f-4e20-a6af-10bab796dec2",
+      "problemCode": "J10301-B40-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "부호가 다른 분수 둘을 대입해 문자 곱의 값을 구한다. 견본 입력 x=\\dfrac{3}{2}, y=-\\dfrac{1}{3}, 식 -6xy, 답 $3$.",
+      "sampleSeed": 7081,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "8e66f209e69f9c9b33d8b11ff9d31d10325b4e21f01fa9d794648a292c7a03c3"
+    },
+    {
+      "id": "91cf5f6d-8f4d-453d-ba76-2c7bcd45574d",
+      "problemCode": "J10301-B41-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "두 분수의 제곱항을 대입하여 더한다. 견본 입력 x=\\dfrac{2}{3}, y=-\\dfrac{5}{4}, 식 x^{2}+2y^{2}, 답 $\\dfrac{257}{72}$.",
+      "sampleSeed": 4172,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "b77cb77b2c3772fb7e7fee1f4253bd9ed57f8ef2a1181ee59c9e68c27f2e9289"
+    },
+    {
+      "id": "28561315-ff29-40f8-83ed-a8ca3acaf90d",
+      "problemCode": "J10301-B42-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "한 분수의 일차항과 다른 분수의 제곱을 분모로 하는 항을 합친다. 견본 입력 x=\\dfrac{2}{3}, y=-\\dfrac{2}{3}, 식 4x+\\dfrac{1}{y^{2}}, 답 $\\dfrac{59}{12}$.",
+      "sampleSeed": 26283,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "41a8287f15919d63def689050c6c914fe7150c0fb4b1b8ff84bb92d214c5c006"
+    },
+    {
+      "id": "36c08ac6-81a1-4096-96bf-99586f2a3c74",
+      "problemCode": "J10301-B43-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "음의 정수를 정수 계수 일차식에 넣어 값을 구한다. 견본 입력 x=-2, 식 x+3, 답 $1$.",
+      "sampleSeed": 755,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "ce062a55d1a2a4f50248b43e47515774d984bf0c81c9e8259da79263f8e3c5aa"
+    },
+    {
+      "id": "c2248441-159d-46ee-b406-1269dc495b0c",
+      "problemCode": "J10301-B44-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "음의 정수를 정수 계수 일차식에 넣어 값을 구한다. 견본 입력 x=-2, 식 4x+2, 답 $-6$.",
+      "sampleSeed": 1474,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "129a25c620f9c229576b8dbacde498c681ec05a7e01f702cb4473df0c2eff9a2"
+    },
+    {
+      "id": "47ce4d37-0b8f-4763-84fe-7fc365f30529",
+      "problemCode": "J10301-B45-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "정수 입력에 분수 계수를 곱한 뒤 상수항과 합친다. 견본 입력 x=4, 식 \\dfrac{5}{4}x-2, 답 $3$.",
+      "sampleSeed": 1306,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "04f0db3078d4617abb800167a25649bc5eac35b8d86ea7106bed514bd3664474"
+    },
+    {
+      "id": "e597f49f-55a0-4df7-b921-ece3531c419f",
+      "problemCode": "J10301-B46-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "음의 정수를 세제곱한 항과 상수항을 합친다. 견본 입력 x=-3, 식 x^{3}+4, 답 $-23$.",
+      "sampleSeed": 1391,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "1003f26350aa309c71a1cfbb992f04ed773d1c162ca4499cefc35ec7896d56a8"
+    },
+    {
+      "id": "ac87d329-820f-490b-a966-831a44f1e32b",
+      "problemCode": "J10301-B47-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "두 일차 인수에 대입하여 한 인수가 0이 되는 분수 계수의 곱을 구한다. 견본 입력 x=-3, 식 \\dfrac{5}{3}\\left(x-3\\right)\\left(x+3\\right), 답 $0$.",
+      "sampleSeed": 6707,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "ca3e428fad90c65243ecff7c96ca05786a25863cc4bb4b75d4284e1e88a270a6"
+    },
+    {
+      "id": "9a26950e-3b21-498c-8b42-ceabfec0c77b",
+      "problemCode": "J10301-B48-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "주어진 정수를 정수 계수와 문자의 곱에 대입한다. 견본 입력 x=-4, 식 -4x, 답 $16$.",
+      "sampleSeed": 380,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "07b5d649f5a1e7c39c83ca4de587e17afa6c23208d0134cfaede3022511cac1d"
+    },
+    {
+      "id": "dbf10e16-1b84-4fc2-a960-c2c16972cbc3",
+      "problemCode": "J10301-B49-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "한 정수를 계수와 상수항이 있는 일차식에 대입한다. 견본 입력 x=-2, 식 x+3, 답 $1$.",
+      "sampleSeed": 755,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "ff0a3fe3850f83158d9c5583566d3bcfc1f311026fdcee683f6f0861b05c9dd8"
+    },
+    {
+      "id": "a596e8f6-2533-41be-b85f-685204f03639",
+      "problemCode": "J10301-B50-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "분수 계수의 제곱항에 정수를 대입하여 상수항과 합친다. 견본 입력 x=2, 식 -\\dfrac{1}{2}x^{2}-2, 답 $-4$.",
+      "sampleSeed": 1157,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "8529c2c4113fde4eb85e80bbcd771112f2f14add74be8d615390caa1eb89b76c"
+    },
+    {
+      "id": "9bf9fea7-9a1f-4f1a-82e7-597f7fa18e50",
+      "problemCode": "J10301-B51-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "괄호 안 문자의 부호를 바꾼 뒤 제곱한다. 견본 입력 x=1, 식 \\left(-x\\right)^{2}, 답 $1$.",
+      "sampleSeed": 23,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "92da8d643240937551805d384f7239b90f33c01849af9c152f80771bf502494b"
+    },
+    {
+      "id": "639b027e-d91c-41eb-b23e-b426fa6fc3b7",
+      "problemCode": "J10301-B52-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "제곱항에 음의 분수 계수를 곱해 값을 구한다. 견본 입력 x=4, 식 -\\dfrac{1}{2}x^{2}, 답 $-8$.",
+      "sampleSeed": 7528,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "10e942f607df29f983d6b2fc9efd504e3effaac215feca8cec5bec1b10b5d08c"
+    },
+    {
+      "id": "e1e44846-10e2-4d43-a3c2-507b60ad7c67",
+      "problemCode": "J10301-B53-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "두 정수를 각각 제곱과 세제곱에 대입해 합친다. 견본 입력 x=3, y=-3, 식 x^{2}+4y^{3}, 답 $-99$.",
+      "sampleSeed": 5087,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "c8d5ab17699eddf3e7b5213db68100f34e71534ca5b70b2c5ddfe1247328b23f"
+    },
+    {
+      "id": "e7552ae6-4ed9-422d-9b94-c15c56f7941a",
+      "problemCode": "J10301-B54-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "정수 둘을 문자 곱에 대입하고 계수와 함께 곱한다. 견본 입력 x=1, y=-4, 식 5xy, 답 $-20$.",
+      "sampleSeed": 4212,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "340622a5f5bed0ea0ca768ff783ecc1a7916c6a315f48a93a23ad9ed9a477fd6"
+    },
+    {
+      "id": "9686b51b-f6d5-441d-a28e-1c7325652d8a",
+      "problemCode": "J10301-B55-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "정수 입력의 일차항을 분자로, 다른 입력의 제곱을 분모로 하는 몫을 구한다. 견본 입력 x=3, y=-3, 식 \\dfrac{2x}{y^{2}}, 답 $\\dfrac{2}{3}$.",
+      "sampleSeed": 14327,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "ab42342895f22f11eb5d0e0625e8c9f2684e7f10e0e71e3db81bb0319ab5ca46"
+    },
+    {
+      "id": "62059247-6bc9-40f8-98e4-ed9afc1411e3",
+      "problemCode": "J10301-B56-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "제곱을 분모로 하는 항과 다른 문자의 세제곱항에 정수를 대입해 합친다. 견본 입력 x=-4, y=2, 식 \\dfrac{5}{x^{2}}+y^{3}, 답 $\\dfrac{133}{16}$.",
+      "sampleSeed": 12232,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "55897c5355836285f54eaed45e125865b102d1e3f6fb6cbb8424f66f8fbda302"
+    },
+    {
+      "id": "82002074-42c6-4942-ad00-9d0beef77a25",
+      "problemCode": "J10301-B57-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "분수 값을 분모에 대입한 항에 다른 문자의 일차항을 더한다. 견본 입력 x=-\\dfrac{1}{3}, y=\\dfrac{5}{3}, 식 -\\dfrac{1}{x}+4y, 답 $\\dfrac{29}{3}$.",
+      "sampleSeed": 4088,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "7a7aeb51516fb2e285145d7704d6e8c7e76faec5ca3ccdba3793eb2ede05e1f3"
+    },
+    {
+      "id": "e4315cad-838a-4539-8cb9-355b9390d0f0",
+      "problemCode": "J10301-B58-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "부호가 다른 분수 둘을 대입해 문자 곱의 값을 구한다. 견본 입력 x=\\dfrac{3}{2}, y=-\\dfrac{1}{2}, 식 -6xy, 답 $\\dfrac{9}{2}$.",
+      "sampleSeed": 3351,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "29b18839c0fa065f6b6abc2ed6357f4878a11b59be26302394fd80363eacdda3"
+    },
+    {
+      "id": "789d4266-d6a3-4555-adcc-0a0aa5863f25",
+      "problemCode": "J10301-B59-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "두 분수의 제곱을 이용해 제곱항과 역수의 제곱항을 더한다. 견본 입력 x=-\\dfrac{1}{4}, y=\\dfrac{1}{2}, 식 \\dfrac{4}{3}x^{2}+\\dfrac{6}{y^{2}}, 답 $\\dfrac{289}{12}$.",
+      "sampleSeed": 8919,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "a90d68af06e1f5050a3e0d4fa9670fb359035b69f9cb808f7dd8e43b1235a346"
+    },
+    {
+      "id": "3887cb9d-2b6d-4e60-b40f-6c1740917896",
+      "problemCode": "J10301-B60-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "분수 값을 일차항과 다른 문자의 제곱항에 대입하여 차를 계산한다. 견본 입력 x=\\dfrac{5}{4}, y=-\\dfrac{1}{4}, 식 -x^{2}+y, 답 $-\\dfrac{29}{16}$.",
+      "sampleSeed": 26537,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "73bf46bf5c0c29ead6bc6f157b7e958ea592964f240306fb8bfc740048197f4d"
+    },
+    {
+      "id": "aeb1ef87-0bf4-4d21-b301-d2ec4da25eb7",
+      "problemCode": "J10301-B64-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E06",
+      "reason": "한 문자에 대입한 5개 식의 값을 서로 비교해 나머지 넷과 다른 하나를 고른다. 견본 입력 x=-3, 제시한 식 2x^{3}+61, x+10, -\\dfrac{6}{x}+5, \\dfrac{27}{x^{2}}+2, x^{2}-2, 답 ④.",
+      "sampleSeed": 27,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "fe13c133a2770f5b56284b2318a3d345d25469e5b112b905b7bd76fb8024a83f"
+    },
+    {
+      "id": "ca32c511-8e48-4b32-8aa6-82c8b972132c",
+      "problemCode": "J10301-B65-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E06",
+      "reason": "두 문자에 대입한 5개 식의 값을 서로 비교해 나머지 넷과 다른 하나를 고른다. 견본 입력 x=-3, y=-3, 제시한 식 \\dfrac{3x}{y}-4, y^{2}-10, \\dfrac{y}{x}-2, 3x+8, -3x^{2}+22, 답 ⑤.",
+      "sampleSeed": 1,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "f81c268a151e2a82b49296eb5f8430a5f2c9063c0ba6c54538de68a170863fdd"
+    },
+    {
+      "id": "166afa73-20ca-4542-baf0-478646867e71",
+      "problemCode": "J10301-B66-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "1-1|문자의 사용과 식의 계산|06",
+      "reason": "부호가 다른 두 단위분수를 각 분모의 문자에 대입하여 두 분수식의 차를 구한다. 견본 입력 x=-\\dfrac{1}{2}, y=\\dfrac{1}{5}, 식 \\dfrac{7}{x}-\\dfrac{2}{y}, 답 $-24$.",
+      "sampleSeed": 26,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "3173ac12351521c7853ac78f0a14ec6aeb57b0dc8fc3b602eb0ecc95539b6184"
+    },
+    {
+      "id": "8fd6c1b7-195c-42b1-bf1e-2f69cf4c3ed1",
+      "problemCode": "J10301-B76-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "한 정수의 제곱에서 다른 정수의 일차항을 빼서 값을 구한다. 견본 입력 x=1, y=-3, 식 x^{2}-y, 답 $4$.",
+      "sampleSeed": 21351,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "5efe91f7a4ece7b91b0bf3dc83bcec4afc34ee430f1a2e2ea2185dab2d79aacd"
+    },
+    {
+      "id": "03bb2c8f-9446-498b-b700-ff156272c89c",
+      "problemCode": "J10301-B81-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E06",
+      "reason": "한 문자에 대입한 5개 식의 값을 서로 비교해 나머지 넷과 다른 하나를 고른다. 견본 입력 x=-2, 제시한 식 \\dfrac{8}{x^{2}}+4, -3x^{3}-18, \\dfrac{6}{x}+9, -x^{2}+7, x+8, 답 ④.",
+      "sampleSeed": 47,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "5a050aaaf68d86af69349ac65b51c146605d1b5acdae7e8195624697f51016f0"
+    },
+    {
+      "id": "46abd95f-631d-4b6c-b3c8-f2fbd5919e4f",
+      "problemCode": "J10301-B87-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "음수를 대입해 괄호 안의 부호와 거듭제곱 밖의 계수를 구별하고 각 소문항의 값을 구한다. 견본 입력 x=-2, 식 -\\dfrac{1}{2x^{2}}, \\left(-x\\right)^{2}, x^{3}, -3x^{2}, 답 (1) $-\\dfrac{1}{8}$ (2) $4$ (3) $-8$ (4) $-12$.",
+      "sampleSeed": 8066,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "6e73a1d2a431feb56cb3f5aa7ef38ac7e5b4bc90887ed9c2c86bd8fd84b8107a"
+    },
+    {
+      "id": "2d015c0e-b7eb-40de-a0d7-8dc04d4bd397",
+      "problemCode": "J10301-B88-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "정수와 분수를 각각 제곱과 세제곱에 대입해 계수와 곱한다. 견본 입력 x=3, y=-\\dfrac{1}{2}, 식 \\dfrac{3}{4}x^{2}y^{3}, 답 $-\\dfrac{27}{32}$.",
+      "sampleSeed": 880,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "70254efe47c73a0ea88aba3139a5b66c85dd56ab5d50784851b296a1f3ac0f6c"
+    },
+    {
+      "id": "e7d603f2-ade9-4aa8-a1b1-a313f4497947",
+      "problemCode": "J10301-B89-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E06",
+      "reason": "두 문자에 대입한 5개 식의 값을 서로 비교해 나머지 넷과 다른 하나를 고른다. 견본 입력 x=-2, y=-3, 제시한 식 -3y^{2}+21, \\dfrac{2y}{x}-8, -3y-14, -\\dfrac{9x}{y}+1, -2xy+7, 답 ①.",
+      "sampleSeed": 34,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "bae1961a7442ef08b03a98b40cb311e7fa53306a3f074d925d8d75b8d0778437"
+    },
+    {
+      "id": "bcec30a5-6aa2-4481-b7b4-c1f1c5b4b529",
+      "problemCode": "J10301-C20-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "한 정수를 계수와 상수항이 있는 일차식에 대입한다. 견본 입력 x=4, 식 x+5, 답 $9$.",
+      "sampleSeed": 61,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "4f50be7c936b5ce1ac91469008f4c4b70424e29eebf4ec7513a82a1f5399a5fa"
+    },
+    {
+      "id": "2c2a0ee3-199f-4a7a-aae4-073a9ff10ca1",
+      "problemCode": "J10301-C21-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "한 정수를 계수와 상수항이 있는 일차식에 대입한다. 견본 입력 x=2, 식 4x+2, 답 $10$.",
+      "sampleSeed": 632,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "3911a6f2484f8e57fed17ae1ee3dfbc7080ca58355e15094a0f6905e31c1652d"
+    },
+    {
+      "id": "743edab7-1cc4-4dce-a12d-4add0d6ef0a0",
+      "problemCode": "J10301-C22-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "정수 입력에 분수 계수를 곱한 뒤 상수항과 합친다. 견본 입력 x=3, 식 -\\dfrac{4}{3}x+3, 답 $-1$.",
+      "sampleSeed": 617,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "ccca1acd93fd69f6ebdea857d75cf11081861a98605f7a86df8b42aba37cc81d"
+    },
+    {
+      "id": "e58fcf12-0907-4b34-90de-4c443222e9b5",
+      "problemCode": "J10301-C23-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "정수의 제곱항과 상수항을 차례로 계산한다. 견본 입력 x=3, 식 -x^{2}-5, 답 $-14$.",
+      "sampleSeed": 6310,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "1a4745937ed6a042549cbd9a7003f6b7122ae0b2244060a8cefa90739d763352"
+    },
+    {
+      "id": "9389de8b-d5fb-4065-baf3-4914361b2187",
+      "problemCode": "J10301-C24-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "정수 입력을 두 일차 인수에 넣고 분수 계수를 곱한다. 견본 입력 x=-1, 식 \\dfrac{1}{4}\\left(x-2\\right)\\left(x-5\\right), 답 $\\dfrac{9}{2}$.",
+      "sampleSeed": 558,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "f6e42889f8ac8067cf0e98d39554e25192399fb528d64b5ee768f8d232a8b94f"
+    },
+    {
+      "id": "4eac92e5-ebca-4a4b-a184-e31ec3b232c5",
+      "problemCode": "J10301-C25-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "주어진 정수를 정수 계수와 문자의 곱에 대입한다. 견본 입력 x=2, 식 -3x, 답 $-6$.",
+      "sampleSeed": 771,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "e6f3e41f23875a6d8b91a48805eb85012be4619c7dc926da54210bbf12479597"
+    },
+    {
+      "id": "c39d704a-97dd-4f9f-948a-7c0dbf3008a0",
+      "problemCode": "J10301-C26-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "한 정수를 계수와 상수항이 있는 일차식에 대입한다. 견본 입력 x=-1, 식 -2x-3, 답 $-1$.",
+      "sampleSeed": 477,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "8d40f056c9efd70a008f1ef1bdd19160e78edad92c8cea05f76cadc277220f7a"
+    },
+    {
+      "id": "18464da7-a19d-4921-b461-86152fa21ef2",
+      "problemCode": "J10301-C27-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "분수 계수의 제곱항에 정수를 대입하여 상수항과 합친다. 견본 입력 x=-4, 식 \\dfrac{5}{2}x^{2}-1, 답 $39$.",
+      "sampleSeed": 270,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "1b83ef4b815dc93030b461425a6ad3b413ef67206996756344cb85026cd45751"
+    },
+    {
+      "id": "11ddfeac-f6c9-4cc3-a685-ef856065e828",
+      "problemCode": "J10301-C28-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "괄호 안 문자의 부호를 바꾼 뒤 제곱한다. 견본 입력 x=-4, 식 \\left(-x\\right)^{2}, 답 $16$.",
+      "sampleSeed": 657,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "580cdb0a3be2f9a54634ce5b4debba9336e76dbc57449b0e3ddcd617a0cd5a34"
+    },
+    {
+      "id": "01484381-bce5-40a6-bc02-4711d00f87da",
+      "problemCode": "J10301-C29-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "음의 정수 계수를 제곱한 문자값에 곱한다. 견본 입력 x=-2, 식 -6x^{2}, 답 $-24$.",
+      "sampleSeed": 3990,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "f9fb7e1ba1e3f22b948a7c5f944147aff9d0775b01f83e983e589dfc565dd7c9"
+    },
+    {
+      "id": "c789c0c2-9b7d-4a8c-87b3-2d7c854eaf9f",
+      "problemCode": "J10301-C30-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "부호가 다른 정수 둘의 제곱항을 더한다. 견본 입력 x=3, y=-1, 식 x^{2}+y^{2}, 답 $10$.",
+      "sampleSeed": 7515,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "3885129e01e02ec0b4a3aac0b0df10076f198155b02551560163b70b5784476f"
+    },
+    {
+      "id": "a07bfd01-4b92-4fa9-be46-b8bab31f1ff1",
+      "problemCode": "J10301-C31-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "두 문자에 정수를 넣어 계수와 한 문자의 곱을 다른 문자로 나눈다. 견본 입력 x=1, y=-3, 식 \\dfrac{3x}{y}, 답 $-1$.",
+      "sampleSeed": 14600,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "07eac220ae4f8ce19a247411d2fb89b4500ec5caa64c644b73c38969cef455cc"
+    },
+    {
+      "id": "9592f615-1fdc-4477-9094-9b910b357d54",
+      "problemCode": "J10301-C32-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "정수 둘을 문자 곱에 대입하고 계수와 함께 곱한다. 견본 입력 x=-4, y=3, 식 -2xy, 답 $24$.",
+      "sampleSeed": 702,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "ff9cb4c3c6fc66fc2900a28a073f8c0bba4a2f8bc72dd63aacd7e8fc2337b337"
+    },
+    {
+      "id": "56cf9830-409b-4ee5-9528-66c9b25cc691",
+      "problemCode": "J10301-C33-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "두 문자에 정수를 넣어 계수와 한 문자의 곱을 다른 문자로 나눈다. 견본 입력 x=-4, y=2, 식 -\\dfrac{3x}{y}, 답 $6$.",
+      "sampleSeed": 20589,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "15922b588b6e25626ed6b5f2dfa199179b952b89e45fbe506767c5177d62590a"
+    },
+    {
+      "id": "ffb84842-5a17-43c2-8f86-9d850a98bf6d",
+      "problemCode": "J10301-C34-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "문자에 정수를 대입해 역수 항과 다른 문자의 일차항을 합친다. 견본 입력 x=2, y=-4, 식 -\\dfrac{6}{x}+y, 답 $-7$.",
+      "sampleSeed": 12106,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "3be4a20d7e95bd22b6d7f497b7497dee6e0442307538554e783fbf6edcbbaef7"
+    },
+    {
+      "id": "a1a39a19-8481-4bab-9781-590b9fd8bd86",
+      "problemCode": "J10301-C35-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "분수 값을 분모에 대입한 항에 다른 문자의 일차항을 더한다. 견본 입력 x=-\\dfrac{5}{3}, y=\\dfrac{5}{4}, 식 \\dfrac{4}{x}+4y, 답 $\\dfrac{13}{5}$.",
+      "sampleSeed": 18691,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "0155cc0f791560edd838060612c5fc9d5ebf488b96f483cd1c20b4d7d693043c"
+    },
+    {
+      "id": "ad791ba6-9673-4aca-866a-7b6dd084533a",
+      "problemCode": "J10301-C36-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "부호가 다른 분수 둘을 대입해 문자 곱의 값을 구한다. 견본 입력 x=-\\dfrac{3}{2}, y=\\dfrac{5}{3}, 식 4xy, 답 $-10$.",
+      "sampleSeed": 6120,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "e58086201e175c6079c183269cf1554944f6f22d9e60c80840b19398249bad03"
+    },
+    {
+      "id": "ee7f8ba5-53cb-4823-b780-70a68fbc9a69",
+      "problemCode": "J10301-C37-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "두 분수의 제곱항을 대입하여 더한다. 견본 입력 x=\\dfrac{1}{2}, y=-\\dfrac{5}{4}, 식 x^{2}+4y^{2}, 답 $\\dfrac{13}{2}$.",
+      "sampleSeed": 5942,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "2ee136fcb4f3bae32c7608d3ae524dcfdd26ab91574f2cf1c53406a436beb6b2"
+    },
+    {
+      "id": "3c12f037-cd40-4124-a66d-cfc12e8c8817",
+      "problemCode": "J10301-C38-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "한 분수의 일차항과 다른 분수의 제곱을 분모로 하는 항을 합친다. 견본 입력 x=-\\dfrac{1}{2}, y=\\dfrac{3}{2}, 식 5x+\\dfrac{1}{y^{2}}, 답 $-\\dfrac{37}{18}$.",
+      "sampleSeed": 7634,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "6d3ea09491034d9f38a08be1aea26e68af12f745cb68c417e08661f70e1001d7"
+    },
+    {
+      "id": "3f66c21f-ca26-4f37-a0ce-40b010af402a",
+      "problemCode": "J10301-C39-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "음의 정수를 정수 계수 일차식에 넣어 값을 구한다. 견본 입력 x=-1, 식 -2x-3, 답 $-1$.",
+      "sampleSeed": 477,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "c5d9cb6bcffdd07cc2576821b0177fa820bca06306d6d167974d31964ea5153e"
+    },
+    {
+      "id": "c8a98eef-5834-4fef-be58-544f079ae309",
+      "problemCode": "J10301-C40-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "음의 정수를 정수 계수 일차식에 넣어 값을 구한다. 견본 입력 x=-2, 식 -4x+5, 답 $13$.",
+      "sampleSeed": 925,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "af0cd376093ccc1cb2bc537568cfc3240b9bca330dd2e0664d6e109d8cec8859"
+    },
+    {
+      "id": "82a0b879-439d-400d-bc14-e97e45dc6ce9",
+      "problemCode": "J10301-C41-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "정수 입력에 분수 계수를 곱한 뒤 상수항과 합친다. 견본 입력 x=-3, 식 \\dfrac{1}{3}x-3, 답 $-4$.",
+      "sampleSeed": 953,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "2427f324f76942ebe1ac0ffaf488089fa6e04b5801be679281dd9c2ab18ef9d1"
+    },
+    {
+      "id": "ce76d033-414e-4b2b-a94a-b524c37a650a",
+      "problemCode": "J10301-C42-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "정수의 제곱항과 상수항을 차례로 계산한다. 견본 입력 x=-2, 식 x^{2}-5, 답 $-1$.",
+      "sampleSeed": 6539,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "d9c5b732ed3fe96518d538602908e80d6ff2ff810ecb53bc55c9d9c880974ca5"
+    },
+    {
+      "id": "28705ba0-a48c-47ba-abfb-387753f4c402",
+      "problemCode": "J10301-C43-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "두 일차 인수에 대입하여 한 인수가 0이 되는 분수 계수의 곱을 구한다. 견본 입력 x=2, 식 -\\dfrac{5}{4}\\left(x-1\\right)\\left(x-2\\right), 답 $0$.",
+      "sampleSeed": 5671,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "dafd625830133db8080681fa2c4562c106ff774c558726a15648405985bcf018"
+    },
+    {
+      "id": "302fc580-f9eb-44bc-8f6c-f0b0c4987f74",
+      "problemCode": "J10301-C44-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "주어진 정수를 정수 계수와 문자의 곱에 대입한다. 견본 입력 x=1, 식 5x, 답 $5$.",
+      "sampleSeed": 117,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "46f5dbd5a239b0e3b0a7e8f8bfbf74e8e3a3b0cbc9c6fb917260b34152f0ac0b"
+    },
+    {
+      "id": "0e4505b6-ec57-47fc-a2af-41044b6f49be",
+      "problemCode": "J10301-C45-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "한 정수를 계수와 상수항이 있는 일차식에 대입한다. 견본 입력 x=2, 식 4x+2, 답 $10$.",
+      "sampleSeed": 632,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "73e5ddf60748e60e5ae056b392ac976e7551347a56d5a5a3cbc1646881295921"
+    },
+    {
+      "id": "5da19f60-6bc8-4201-ad89-9dccdc1d5592",
+      "problemCode": "J10301-C46-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "분수 계수의 제곱항에 정수를 대입하여 상수항과 합친다. 견본 입력 x=4, 식 -\\dfrac{1}{3}x^{2}-3, 답 $-\\dfrac{25}{3}$.",
+      "sampleSeed": 586,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "5561d6be607673a2cd6e931c53f292e7d2acedba582e050cf249d786066ae341"
+    },
+    {
+      "id": "b24eff29-5f80-4d21-b73e-831a0138d61c",
+      "problemCode": "J10301-C47-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "괄호 안 문자의 부호를 바꾼 뒤 제곱한다. 견본 입력 x=-1, 식 \\left(-x\\right)^{2}, 답 $1$.",
+      "sampleSeed": 732,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "b3f3e04551aee1476581c49683bb187a9fa1855362fb276e98c8f879bb30aa61"
+    },
+    {
+      "id": "75690317-c80b-4c9b-a6df-5935d3aa5939",
+      "problemCode": "J10301-C48-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "제곱항에 음의 분수 계수를 곱해 값을 구한다. 견본 입력 x=3, 식 -\\dfrac{5}{2}x^{2}, 답 $-\\dfrac{45}{2}$.",
+      "sampleSeed": 5906,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "5dfb1906d0d2546381de20e2ee6eb0d0e5bde0303b13c32a62c43a6d606da2d8"
+    },
+    {
+      "id": "2a35b527-f214-40b9-8301-65b7a27cb27a",
+      "problemCode": "J10301-C49-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "부호가 다른 두 정수를 제곱항과 다른 문자의 일차항에 대입한다. 견본 입력 x=2, y=-2, 식 x^{2}+2y, 답 $0$.",
+      "sampleSeed": 22773,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "cff211f54836311e507ac59f8fe860d89431d700012c6eca443bb591fabb2da5"
+    },
+    {
+      "id": "1c3c329e-ef69-405d-97c8-8087d40bcf1e",
+      "problemCode": "J10301-C50-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "정수 둘을 문자 곱에 대입하고 계수와 함께 곱한다. 견본 입력 x=4, y=-2, 식 -2xy, 답 $16$.",
+      "sampleSeed": 2339,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "eab74ca753a566ba23d27c6ecabf5f2e7a700e225f0ec739c2c15c6b222de510"
+    },
+    {
+      "id": "8ddf3bbd-037b-45f6-a973-01dac35f37c9",
+      "problemCode": "J10301-C51-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "정수 입력의 일차항을 분자로, 다른 입력의 제곱을 분모로 하는 몫을 구한다. 견본 입력 x=-2, y=4, 식 -\\dfrac{x}{y^{2}}, 답 $\\dfrac{1}{8}$.",
+      "sampleSeed": 6848,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "40dc83502fedfde55479ceb5f8a7228c8feb0f0bdd32cee386431b4717c50d94"
+    },
+    {
+      "id": "078ac780-0131-41d3-b220-2f32b47f748c",
+      "problemCode": "J10301-C52-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "제곱의 역수 항과 다른 문자의 제곱항을 더한다. 견본 입력 x=1, y=-2, 식 -\\dfrac{4}{x^{2}}+y^{2}, 답 $0$.",
+      "sampleSeed": 24665,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "f3d4e310fcd8cec327d192b4e32fb62e58ca8813298d23e2df9ea7c00c8d3971"
+    },
+    {
+      "id": "5ccfd91d-e0f8-49fe-9b55-6eb15697a997",
+      "problemCode": "J10301-C53-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "분수 값을 분모에 대입한 항에 다른 문자의 일차항을 더한다. 견본 입력 x=-\\dfrac{5}{3}, y=\\dfrac{5}{4}, 식 \\dfrac{4}{x}+4y, 답 $\\dfrac{13}{5}$.",
+      "sampleSeed": 18691,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "6e31b001b39882df731c6c80b9b9082f54c3a2e51061b54d668f544134cc6dc4"
+    },
+    {
+      "id": "a61c453b-5042-4cbb-ab4b-0736a201958a",
+      "problemCode": "J10301-C54-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "부호가 다른 분수 둘을 대입해 문자 곱의 값을 구한다. 견본 입력 x=\\dfrac{1}{3}, y=-\\dfrac{1}{3}, 식 -6xy, 답 $\\dfrac{2}{3}$.",
+      "sampleSeed": 8566,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "abc55b5bec8a399eaf851ddadbf2b608383b7e316af3750a946462a458e07dea"
+    },
+    {
+      "id": "b0e06f9e-5599-4ef3-9646-3821684a7ad5",
+      "problemCode": "J10301-C55-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "두 분수의 제곱을 이용해 제곱항과 역수의 제곱항을 더한다. 견본 입력 x=\\dfrac{2}{3}, y=-\\dfrac{5}{3}, 식 -3x^{2}+\\dfrac{3}{y^{2}}, 답 $-\\dfrac{19}{75}$.",
+      "sampleSeed": 11639,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "9330ecca327b8371dd7f375ff57e72a17c783c6d116c2e5fa5c13bceffd4ca04"
+    },
+    {
+      "id": "c7ec32da-51d7-4945-9543-3ab9eb4260ad",
+      "problemCode": "J10301-C56-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "분수 값을 일차항과 다른 문자의 제곱항에 대입하여 차를 계산한다. 견본 입력 x=-\\dfrac{3}{2}, y=\\dfrac{1}{2}, 식 -x^{2}+5y, 답 $\\dfrac{1}{4}$.",
+      "sampleSeed": 1131,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "421347ee43c91263f795b37974f65b35cd8c3e4689a2091d65e3cab98b51caf1"
+    },
+    {
+      "id": "80c7b35f-a901-44dc-8d92-9857570920bd",
+      "problemCode": "J10301-C85-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "분수의 세제곱을 포함한 분자와 다른 분수의 제곱인 분모의 몫을 구한다. 견본 입력 x=-\\dfrac{3}{2}, y=\\dfrac{1}{3}, 식 -\\dfrac{2x^{3}}{y^{2}}, 답 $\\dfrac{243}{4}$.",
+      "sampleSeed": 2760,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "053fbe0cdf2ac4d3fc171a619f866206ac9f21e6b79927a9ac1c8e39e40fbd16"
+    },
+    {
+      "id": "78c5f8ac-3bbf-447e-a957-e475b73481ab",
+      "problemCode": "J10301-C87-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "한 정수를 일차 단항식·일차식·거듭제곱항·거듭제곱과 상수의 합에 넣어 네 답을 구한다. 견본 입력 x=-4, 식 -5x^{2}, -2x, -2x^{2}+3, x-1, 답 (1) $-80$ (2) $8$ (3) $-29$ (4) $-5$.",
+      "sampleSeed": 16956,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "ff906cbddf199d551246bd1bf45c5ec814c68805c49555c44fc558f98adf1c88"
+    },
+    {
+      "id": "a99d9a02-ddea-4444-9d79-2aeda156b4ab",
+      "problemCode": "J10301-C91-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "두 분수의 제곱을 분자와 분모에 각각 넣고 계수를 곱한다. 견본 입력 x=\\dfrac{3}{2}, y=-\\dfrac{3}{2}, 식 \\dfrac{x^{2}}{y^{2}}, 답 $1$.",
+      "sampleSeed": 2680,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "138550ec55b1c6e3546d3c374c5b9de92b9d69f1f75e2917f8ff011fe9eca40f"
+    },
+    {
+      "id": "75940f10-3abc-41ab-ac40-08f9838823e5",
+      "problemCode": "J10301-C92-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "두 분수의 제곱을 분자와 분모에 각각 넣고 계수를 곱한다. 견본 입력 x=-\\dfrac{5}{4}, y=\\dfrac{3}{2}, 식 -\\dfrac{x^{2}}{y^{2}}, 답 $-\\dfrac{25}{36}$.",
+      "sampleSeed": 24563,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "265fb0e493faac20981f9b56fdc63ddf8d2045f594130ff9861d103f68a4a839"
+    },
+    {
+      "id": "0c5ee681-9f8e-4650-8ca3-5996e592629f",
+      "problemCode": "J10301-C97-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E06",
+      "reason": "두 문자에 대입한 5개 식의 값을 서로 비교해 나머지 넷과 다른 하나를 고른다. 견본 입력 x=-2, y=-3, 제시한 식 -3xy+9, -3x^{2}+7, x-3, -\\dfrac{4y}{x}+1, 3y+4, 답 ①.",
+      "sampleSeed": 24,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "5dd8eaf203ce1191aeb6ef308a8f647093caa5bac9bfaff489f38b82744e64ce"
+    },
+    {
+      "id": "4ef5395c-7e61-49d3-af0e-3a19e8f7d304",
+      "problemCode": "J10301-C98-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E06",
+      "reason": "한 문자에 대입한 4개 식의 값을 큰 순서로 나열한다. 견본 입력 x=-4, 제시한 식 -\\dfrac{2}{x^{2}}+5, -x^{2}-2, x^{3}-4, -\\dfrac{2}{x}+4, 답 ㄱ, ㄹ, ㄴ, ㄷ.",
+      "sampleSeed": 219,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "1227c7c7e325277fc902bea6a24051edfda6fef9f003d1e618a9da2ceaa2ffcd"
+    },
+    {
+      "id": "538fec20-9349-47d9-8fd2-10706ba88c25",
+      "problemCode": "J10301-D01-001",
+      "groupId": "m1-b-substitution",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "reason": "정수 하나를 일차 단항식·상수항이 있는 일차식·거듭제곱과 상수항의 식에 각각 넣는다. 견본 입력 x=1, 식 3x^{2}+1, -\\dfrac{5}{2}x+6, -x, 답 (1) $4$ (2) $\\dfrac{7}{2}$ (3) $-1$.",
+      "sampleSeed": 24744,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "7931b290aef885349c3f347bc4801c8ecceb39359a97f8ccdd2f3be71d085cdb"
+    },
+    {
+      "id": "dbaa8014-78e7-4aeb-baae-ae7f0815dcf2",
+      "problemCode": "J10302-A16-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "항의 개수, 일차항의 계수, 상수항을 추출해 세 수의 합을 구한다. 견본 다항식 -\\dfrac{1}{3}x^{2}+2x-1, 구할 식 a+b+c, 답 $4$.",
+      "sampleSeed": 1228,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "a9a26c2e90fbcc8141ad6bb2152675ad73c5566b60543ef92848aa17e3c4eac0"
+    },
+    {
+      "id": "08d324ec-e4a0-4953-9fd8-955831e1e835",
+      "problemCode": "J10302-A31-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "이차항·일차항의 계수와 상수항을 차례로 정해 부호 있는 일차결합의 값을 구한다. 견본 다항식 -3x-6-\\dfrac{5}{3}x^{2}, 구할 식 -2a+b+2c, 답 $-\\dfrac{35}{3}$.",
+      "sampleSeed": 3,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "d839cc1efa996c513e6473077614ab3836a00b46138f705369b0396f15ce806c"
+    },
+    {
+      "id": "eebcebe4-5355-4cc3-b7b3-d22773803db8",
+      "problemCode": "J10302-A32-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "두 문자를 쓴 다항식에서 부호를 포함한 모든 항, 상수항과 각 문자의 계수를 각각 답한다. 견본 다항식 -\\dfrac{1}{4}y+4-x, 답 (1) $-\\dfrac{1}{4}y$, $4$, $-x$ (2) $4$ (3) $-1$ (4) $-\\dfrac{1}{4}$.",
+      "sampleSeed": 79,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "9fd5b91744a146b6a04a2fb760df978527a8127f4ff31e295621dc068252ac9e"
+    },
+    {
+      "id": "4279e0be-3813-4524-9d82-bd325bfbc5db",
+      "problemCode": "J10302-A35-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "두 문자 항과 상수로 된 다항식에서 각 항을 부호와 함께 쓰고 상수항을 분리한다. 견본 다항식 -2-y-6x, 답 (1) $-2$, $-y$, $-6x$ (2) $-2$.",
+      "sampleSeed": 133,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "3a49494d27223a9053479064618e13f2ae3a2131786d7a27b6b04922d9b9b5d7"
+    },
+    {
+      "id": "f2845963-7342-464e-9b56-0381e3174c9b",
+      "problemCode": "J10302-A36-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "한 문자 일차식의 두 항을 부호와 함께 나열한 뒤 상수항을 구한다. 견본 다항식 -6x+1, 답 (1) $-6x$, $1$ (2) $1$.",
+      "sampleSeed": 468,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "002e4e3b5aa779887802e014ba405c58f08f88ab3ade79c53f430c573bcb283b"
+    },
+    {
+      "id": "7a84e834-0f53-4c92-ab20-b38d977678be",
+      "problemCode": "J10302-A37-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "분수 계수의 일차항과 상수항을 나열하고 그중 상수항을 구한다. 견본 다항식 1+\\dfrac{1}{3}x, 답 (1) $1$, $\\dfrac{1}{3}x$ (2) $1$.",
+      "sampleSeed": 506,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "95967152bda37d8ddb69bb69e75b498b1cd52ee3d53fab6bab1157a5d32a8d2e"
+    },
+    {
+      "id": "31687ad6-5250-4f6e-a702-a5240a3a22c0",
+      "problemCode": "J10302-A38-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "한 분모 아래 일차항과 상수가 있는 식에서 각 항을 분모로 나눈 뒤 항과 상수항을 구한다. 견본 다항식 \\dfrac{5x+1}{2}, 답 (1) $\\dfrac{5}{2}x$, $\\dfrac{1}{2}$ (2) $\\dfrac{1}{2}$.",
+      "sampleSeed": 870,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "ee47a98d5d3bcfec40512234a6ce89a303e04e4f551615fd5b2e351490378bbc"
+    },
+    {
+      "id": "72b51d59-2d2d-41ec-8d48-1be6797afcdf",
+      "problemCode": "J10302-A39-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "두 문자 항과 상수로 된 다항식에서 각 항을 부호와 함께 쓰고 상수항을 분리한다. 견본 다항식 -y+x-3, 답 (1) $-y$, $x$, $-3$ (2) $-3$.",
+      "sampleSeed": 271,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "95e4f2649c8b3a598a8fb06de57938382e170e7cc8532ea74ca91ae43366062a"
+    },
+    {
+      "id": "4228fb71-661d-4c93-bac1-0fea4f8011a1",
+      "problemCode": "J10302-A40-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "1-1|문자의 사용과 식의 계산|22",
+      "reason": "정수 계수 다항식에서 가장 높은 지수를 찾아 차수를 답한다. 견본 다항식 4x^{2}+4x+4, 답 $2$.",
+      "sampleSeed": 12,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "e924c54619ec1c618c4177582a99f428e14c205097def47629d83f44df8a75d8"
+    },
+    {
+      "id": "eec8b37f-a48a-4979-b8ec-10a65f63492b",
+      "problemCode": "J10302-A41-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "세제곱항과 상수로 이루어진 다항식의 차수를 구한다. 견본 다항식 1+x^{3}, 답 $3$.",
+      "sampleSeed": 1722,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "3845cba2f18fd9be0f27fdfebf85626985582c4e8c9d58d8de70af9b76557f12"
+    },
+    {
+      "id": "d14ccc8c-ef6e-4520-9d68-8841be12c6ee",
+      "problemCode": "J10302-A42-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "일차식 전체가 상수 분모 위에 놓인 다항식의 차수를 판별한다. 견본 다항식 \\dfrac{-5x-7}{5}, 답 $1$.",
+      "sampleSeed": 365,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "ee94a0bf3d44ddff6f33297160dc2e0c4c958f9ff6f03918602fcb132d9a892c"
+    },
+    {
+      "id": "7559a693-1ebe-434d-bbd1-935032ce283d",
+      "problemCode": "J10302-A43-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "분수 계수를 포함한 이차식의 항 순서에 관계없이 최고차수를 구한다. 견본 다항식 3+x-\\dfrac{2}{3}x^{2}, 답 $2$.",
+      "sampleSeed": 882,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "4329b4b3143ffd17e2f0e6ed1fcc25dc239863dd0df17320145a23d006328876"
+    },
+    {
+      "id": "b40a8917-1cde-4ef5-b121-c816327dfaa1",
+      "problemCode": "J10302-A44-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "상수와 일차항인 두 항에서 차수를 판별한다. 견본 다항식 -2x-4, 답 $1$.",
+      "sampleSeed": 187,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "6f9ee818dfb7d2c293cde4bebf70bb35c470823a69878252014fde3150a09777"
+    },
+    {
+      "id": "2accc223-e181-4f2f-9b6e-c53def906dc1",
+      "problemCode": "J10302-A50-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "두 문자 항과 상수로 된 다항식에서 각 항을 부호와 함께 쓰고 상수항을 분리한다. 견본 다항식 2y-x+4, 답 (1) $2y$, $-x$, $4$ (2) $4$.",
+      "sampleSeed": 66,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "042d37f7d519e812103d501914613c786ebe22313689695e85f0f157733ebf44"
+    },
+    {
+      "id": "1cbc9134-4445-4a4a-935c-b69eb86cdd54",
+      "problemCode": "J10302-A51-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "이차항과 상수로 된 다항식에서 부호 있는 항과 상수항을 쓴다. 견본 다항식 -x^{2}+2, 답 (1) $-x^{2}$, $2$ (2) $2$.",
+      "sampleSeed": 813,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "741d957ec7d1690b302867be48b02cd8a5850e86985477af7610ab1a937df19b"
+    },
+    {
+      "id": "c5902597-a93a-4885-96d6-42fd3a8d2ca9",
+      "problemCode": "J10302-A52-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "분수 계수를 포함한 이차식의 세 항과 상수항을 각각 쓴다. 견본 다항식 \\dfrac{5}{4}x^{2}+\\dfrac{5}{3}+\\dfrac{5}{2}x, 답 (1) $\\dfrac{5}{4}x^{2}$, $\\dfrac{5}{3}$, $\\dfrac{5}{2}x$ (2) $\\dfrac{5}{3}$.",
+      "sampleSeed": 98,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "c1dfeeeef85b8990080cda1da11b43b652de061485609ad33818de257ea21431"
+    },
+    {
+      "id": "46e2e7a1-1b34-4638-98b3-790f0ea3c257",
+      "problemCode": "J10302-A53-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "한 분모 아래 일차항과 상수가 있는 식에서 각 항을 분모로 나눈 뒤 항과 상수항을 구한다. 견본 다항식 \\dfrac{-2x-7}{2}, 답 (1) $-x$, $-\\dfrac{7}{2}$ (2) $-\\dfrac{7}{2}$.",
+      "sampleSeed": 737,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "e07d089f07fc298e6797aae7af2cc7fb00a3ffcc2e3d5b248e2c3a41644aff23"
+    },
+    {
+      "id": "1dee7778-cd1e-4df1-bc0b-f5db4550d410",
+      "problemCode": "J10302-A54-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "두 문자 항과 분수 상수항을 구분해 부호 있는 모든 항과 상수항을 쓴다. 견본 다항식 \\dfrac{3}{2}x-\\dfrac{1}{2}+\\dfrac{3}{2}y, 답 (1) $\\dfrac{3}{2}x$, $-\\dfrac{1}{2}$, $\\dfrac{3}{2}y$ (2) $-\\dfrac{1}{2}$.",
+      "sampleSeed": 73,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "7b1159c042e01231b5f2724d46fb65d64a67ff44b20204348ee1dde23a0fd95e"
+    },
+    {
+      "id": "3ab0ac35-cd54-4bd4-a43e-1009c41fc424",
+      "problemCode": "J10302-A55-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "1-1|문자의 사용과 식의 계산|22",
+      "reason": "정수 계수 다항식에서 가장 높은 지수를 찾아 차수를 답한다. 견본 다항식 -4x^{3}-3x+5, 답 $3$.",
+      "sampleSeed": 34,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "98de837fc9566a1ce8463b55752a3a38dd8e232985559687cd34e06253ee96b1"
+    },
+    {
+      "id": "af410c4c-a37a-42af-9cab-a7259cc13a4a",
+      "problemCode": "J10302-A56-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "단항식의 문자에 붙은 지수에서 차수를 구한다. 견본 다항식 -x^{2}, 답 $2$.",
+      "sampleSeed": 1446,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "0290f5afc03062ea736a8a30a05658ee904031e31427a2649db80cb6ea77cc97"
+    },
+    {
+      "id": "180d4c1d-cd24-4fd2-8350-a6dad8776c04",
+      "problemCode": "J10302-A57-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "상수로 나눈 이차항·일차항의 다항식에서 차수를 판별한다. 견본 다항식 \\dfrac{-x+x^{2}}{4}, 답 $2$.",
+      "sampleSeed": 336,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "25801d08586185682374957d2c0686050711ff2b7a5e0ead2e2ab46828c1b8d3"
+    },
+    {
+      "id": "24dafadb-02d8-4b2c-9add-8c8f54b2ebc5",
+      "problemCode": "J10302-A58-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "일차 단항식의 지수와 차수를 구한다. 견본 다항식 x, 답 $1$.",
+      "sampleSeed": 448,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "012cca8cad387bd537023ab5609cdd00b707dd1f3fa2749754be19a55be5e056"
+    },
+    {
+      "id": "b9de8d67-66b8-44b5-9e48-66528876ea06",
+      "problemCode": "J10302-A59-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "상수항과 제곱항으로 된 식에서 가장 높은 차수를 찾는다. 견본 다항식 -1-6x^{2}, 답 $2$.",
+      "sampleSeed": 552,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "663c69bfb937a578785e8d6e2e61ef37b47472e1ccd294a6693c97304cb6524e"
+    },
+    {
+      "id": "292a1070-74ec-46be-8420-e0e5bf2d684f",
+      "problemCode": "J10302-A64-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "두 문자의 계수 중 분수가 들어 있는 식에서 두 계수의 합을 구한다. 견본 다항식 5y+\\dfrac{1}{2}x-\\dfrac{4}{3}, 구할 식 a+b, 답 $\\dfrac{11}{2}$.",
+      "sampleSeed": 2409,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "e7066cbb99342c2478094e61b171f8975aa5ff76345c1b467c7a351ed85c3e8f"
+    },
+    {
+      "id": "81b80131-9a60-4d9f-b8c7-def304cb1f07",
+      "problemCode": "J10302-A68-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "다항식 차수와 일차항의 계수, 상수항을 찾아 세 값의 곱을 구한다. 견본 다항식 \\dfrac{3}{2}x^{2}+2x+3, 구할 식 abc, 답 $12$.",
+      "sampleSeed": 788,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "3a33b6c6662b0e33940fe93306e1174695f9dbd1b04ba19c2c52efc4a13061a9"
+    },
+    {
+      "id": "381fabe5-e565-42d1-befb-8018bed894a5",
+      "problemCode": "J10302-A70-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "다항식 차수·이차항 계수·상수항의 부호 있는 일차결합을 구한다. 견본 다항식 -1-3x-\\dfrac{2}{3}x^{2}, 구할 식 -a+b+c, 답 $-\\dfrac{11}{3}$.",
+      "sampleSeed": 405,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "38e09d6689219c1860f747ab39fbe0254ce9c928e60a9278ce97388da9ff22ef"
+    },
+    {
+      "id": "5bf3dc58-86ad-423f-b516-3fcca29950c1",
+      "problemCode": "J10302-A73-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "이차식에서 일차항의 분수 계수와 상수항을 읽어 곱한다. 견본 다항식 -\\dfrac{1}{4}-\\dfrac{1}{3}x-\\dfrac{5}{2}x^{2}, 구할 식 ab, 답 $\\dfrac{1}{12}$.",
+      "sampleSeed": 1341,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "2079199d227b6c2600692312904018ba4aaf15e3bfd6732c6049434b837b66ad"
+    },
+    {
+      "id": "cca58928-a34c-44e0-a3b8-046ec9236441",
+      "problemCode": "J10302-A79-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "두 문자 항과 상수로 된 다항식에서 각 항을 부호와 함께 쓰고 상수항을 분리한다. 견본 다항식 2y-2x-5, 답 (1) $2y$, $-2x$, $-5$ (2) $-5$.",
+      "sampleSeed": 376,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "59ae1125fe5b691f3608d1f4a2723bda90259b949e4a15889f7f2b40a8236ee5"
+    },
+    {
+      "id": "e2a14112-1334-453d-870f-8dc6a897dfbb",
+      "problemCode": "J10302-A80-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "한 문자 일차식의 두 항을 부호와 함께 나열한 뒤 상수항을 구한다. 견본 다항식 -2x+2, 답 (1) $-2x$, $2$ (2) $2$.",
+      "sampleSeed": 160,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "0e3e84f6cc67cb88df330024c2a53b6787c4d688035f7315fe937e71ce319d7c"
+    },
+    {
+      "id": "7d8f8bcf-0f53-4e79-ab68-5f2b3ff50d9d",
+      "problemCode": "J10302-A81-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "분수 계수의 일차항과 상수항을 나열하고 그중 상수항을 구한다. 견본 다항식 \\dfrac{1}{3}x+\\dfrac{1}{2}, 답 (1) $\\dfrac{1}{3}x$, $\\dfrac{1}{2}$ (2) $\\dfrac{1}{2}$.",
+      "sampleSeed": 933,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "5925180d3a4390af077c5603f3f592c22934dc954938a47b46d957df41ee70c8"
+    },
+    {
+      "id": "7b2de72b-f17f-46b5-a69d-9295ddc2ed0c",
+      "problemCode": "J10302-A82-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "한 분모 아래 일차항과 상수가 있는 식에서 각 항을 분모로 나눈 뒤 항과 상수항을 구한다. 견본 다항식 \\dfrac{-4-5x}{6}, 답 (1) $-\\dfrac{2}{3}$, $-\\dfrac{5}{6}x$ (2) $-\\dfrac{2}{3}$.",
+      "sampleSeed": 498,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "41e21fe07a506f26d4c99bb274441865c28b5bcc840c4ac27be012f6e0ad249c"
+    },
+    {
+      "id": "685d6332-dca2-4dbc-bfdd-5fe5f46b60da",
+      "problemCode": "J10302-A83-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "두 문자 항과 상수로 된 다항식에서 각 항을 부호와 함께 쓰고 상수항을 분리한다. 견본 다항식 2y-3+6x, 답 (1) $2y$, $-3$, $6x$ (2) $-3$.",
+      "sampleSeed": 106,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "ff2ff74236c28116991f3178f1f03fc45b04114de195d776ca7d6c3007d04af6"
+    },
+    {
+      "id": "e4a7d93d-c1d2-4d05-a1b0-fa72f063a9b7",
+      "problemCode": "J10302-A84-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "1-1|문자의 사용과 식의 계산|22",
+      "reason": "정수 계수 다항식에서 가장 높은 지수를 찾아 차수를 답한다. 견본 다항식 7x^{2}+2x+6, 답 $2$.",
+      "sampleSeed": 46,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "f5bb266bd7994026ed32a63e16223e1d8273cf5560ea46817e2ac3b4b5d5a348"
+    },
+    {
+      "id": "9f297656-0d23-4b93-bb1e-d090bffacfae",
+      "problemCode": "J10302-A85-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "세제곱항과 상수로 이루어진 다항식의 차수를 구한다. 견본 다항식 x^{3}+3, 답 $3$.",
+      "sampleSeed": 1025,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "7152d72bd55a88c247155e380edb89f2caf79092cded08c178d88d1c3aeae919"
+    },
+    {
+      "id": "cf21b5f4-931a-4ad4-85bc-1b4dc2782c2a",
+      "problemCode": "J10302-A86-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "일차식 전체가 상수 분모 위에 놓인 다항식의 차수를 판별한다. 견본 다항식 \\dfrac{6-x}{6}, 답 $1$.",
+      "sampleSeed": 872,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "42d227db565f4deec033960ea1420dd4c10ccb09a46c3cee4b53ac847c7aecbe"
+    },
+    {
+      "id": "57eee784-f289-48c2-bf80-ad5412a722cd",
+      "problemCode": "J10302-A87-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "분수 계수를 포함한 이차식의 항 순서에 관계없이 최고차수를 구한다. 견본 다항식 -2-\\dfrac{3}{2}x+2x^{2}, 답 $2$.",
+      "sampleSeed": 375,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "ec1129a6360b27e744d38f482197296f29066cf5239df230a196fd14d6dea786"
+    },
+    {
+      "id": "eb1c9801-0144-45ce-b808-f55d40c587c1",
+      "problemCode": "J10302-A88-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "상수와 일차항인 두 항에서 차수를 판별한다. 견본 다항식 -3x-1, 답 $1$.",
+      "sampleSeed": 6,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "f0defd69783a9d89f55ec823f82dd62d6b5b5e3c95f3abac379a408dec01c5ee"
+    },
+    {
+      "id": "603b1c7d-e12f-47bc-9640-b929bcd34f2f",
+      "problemCode": "J10302-A94-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "두 문자 항과 상수로 된 다항식에서 각 항을 부호와 함께 쓰고 상수항을 분리한다. 견본 다항식 -4y-x-1, 답 (1) $-4y$, $-x$, $-1$ (2) $-1$.",
+      "sampleSeed": 272,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "def8cd9fe9bf721651a3b0e5b953881602146c2bd47ea979a2edeae02f73694e"
+    },
+    {
+      "id": "f2e995bc-1a54-4d49-a5d4-4ca07d2f5eca",
+      "problemCode": "J10302-A95-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "이차항과 상수로 된 다항식에서 부호 있는 항과 상수항을 쓴다. 견본 다항식 1+6x^{2}, 답 (1) $1$, $6x^{2}$ (2) $1$.",
+      "sampleSeed": 191,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "8e33541d8462597ab63c14147db81400f3bc88ba3633059dfc8b17450c1b0614"
+    },
+    {
+      "id": "d25a6913-cb20-4b70-b500-4ef10418773f",
+      "problemCode": "J10302-A96-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "분수 계수를 포함한 이차식의 세 항과 상수항을 각각 쓴다. 견본 다항식 -4x-1+\\dfrac{5}{2}x^{2}, 답 (1) $-4x$, $-1$, $\\dfrac{5}{2}x^{2}$ (2) $-1$.",
+      "sampleSeed": 1270,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "c565d80beb22ecba77817e519e44f146951b7102453d1895e0a204463b7a81f3"
+    },
+    {
+      "id": "23dec943-f2cb-44a3-b4af-7886e51cc509",
+      "problemCode": "J10302-A97-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "한 분모 아래 일차항과 상수가 있는 식에서 각 항을 분모로 나눈 뒤 항과 상수항을 구한다. 견본 다항식 \\dfrac{-7+4x}{6}, 답 (1) $-\\dfrac{7}{6}$, $\\dfrac{2}{3}x$ (2) $-\\dfrac{7}{6}$.",
+      "sampleSeed": 428,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "9ae45fd121ae24be19f64080ac309b1b45f10da7fec4713a7787889351316f88"
+    },
+    {
+      "id": "aeb33dbd-ae65-4b63-9f68-71ee2de63c07",
+      "problemCode": "J10302-A98-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "두 문자 항과 분수 상수항을 구분해 부호 있는 모든 항과 상수항을 쓴다. 견본 다항식 -2y+2x-\\dfrac{1}{2}, 답 (1) $-2y$, $2x$, $-\\dfrac{1}{2}$ (2) $-\\dfrac{1}{2}$.",
+      "sampleSeed": 410,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "106dfa28b22b351e30334e9ff6613cc0043f442236a9a35ebc11454a0f254431"
+    },
+    {
+      "id": "8a468c50-ba11-4f44-ab23-0db76b0e0071",
+      "problemCode": "J10302-A99-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "1-1|문자의 사용과 식의 계산|22",
+      "reason": "정수 계수 다항식에서 가장 높은 지수를 찾아 차수를 답한다. 견본 다항식 -3x^{3}+x+1, 답 $3$.",
+      "sampleSeed": 17,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "055af0978b3f6d155a41344b2517daa793aeb4b274b73cff290c634a81a81e68"
+    },
+    {
+      "id": "6abeeeaf-e4fd-4998-ad34-5acbc92a3efd",
+      "problemCode": "J10302-B01-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "단항식의 문자에 붙은 지수에서 차수를 구한다. 견본 다항식 x^{2}, 답 $2$.",
+      "sampleSeed": 362,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "73e03d12b25f1b4d3d3a10c522d2a39c3719b09386dd80c4d70bd523b384512e"
+    },
+    {
+      "id": "dd698ff1-2617-4a24-88ca-b59158ac1cde",
+      "problemCode": "J10302-B02-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "상수로 나눈 이차항·일차항의 다항식에서 차수를 판별한다. 견본 다항식 \\dfrac{5x^{2}-4x}{6}, 답 $2$.",
+      "sampleSeed": 2802,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "908c03c02a81e0f51f515acf454b623c2d96b0f977ea849d756521bed6c07f3d"
+    },
+    {
+      "id": "60c8b3a6-049a-4ed1-92aa-d3d8ac519bad",
+      "problemCode": "J10302-B03-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "일차 단항식의 지수와 차수를 구한다. 견본 다항식 5x, 답 $1$.",
+      "sampleSeed": 316,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "35902284aaaec0aaa301e2cd76a325d1c1478556666e01a90a2947a0157dd371"
+    },
+    {
+      "id": "f93ff339-39aa-4fd3-9148-a91d195284aa",
+      "problemCode": "J10302-B04-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "상수항과 제곱항으로 된 식에서 가장 높은 차수를 찾는다. 견본 다항식 -4-3x^{2}, 답 $2$.",
+      "sampleSeed": 1197,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "1a725f11142741f4cbb825432b360fa1019049c2b46f848637633f67ba755a64"
+    },
+    {
+      "id": "d868c04d-d3fb-469d-8e74-1d174f8f61d6",
+      "problemCode": "J10302-B10-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "이차항·일차항의 계수와 상수항, 차수를 네 소문항에 순서대로 쓴다. 견본 다항식 -\\dfrac{1}{4}x^{2}+3+2x, 답 (1) $-\\dfrac{1}{4}$ (2) $2$ (3) $3$ (4) $2$.",
+      "sampleSeed": 8,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "ab8c27be689d33ed4d628b74f271c88ebf01a8fd4e0d9446fcdb3858f02f957c"
+    },
+    {
+      "id": "3d8f91cd-c868-4d31-b8be-19ced9ceba79",
+      "problemCode": "J10302-B20-001",
+      "groupId": "m1-b-poly-attributes",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "reason": "이차식의 차수·일차항 계수·상수항을 찾아 세 수의 합을 구한다. 견본 다항식 4+\\dfrac{3}{2}x^{2}+x, 구할 식 a+b+c, 답 $7$.",
+      "sampleSeed": 2743,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "3425486a8a4b23d985cabb3fd5d41edc31615964c6606ed81f9b69ddbc912d3a"
+    },
+    {
+      "id": "a26536b5-a45a-42cb-82e2-8b47988a9d2c",
+      "problemCode": "J10301-A15-001",
+      "groupId": "m1-b-symbols",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "reason": "같은 괄호 인수가 반복된 곱에서 음의 계수·문자와 인수의 제곱을 묶어 곱셈 기호를 생략한다. 견본의 식 x\\times \\left(y+2\\right)\\times \\left(-2\\right)\\times \\left(y+2\\right)에 대한 답은 $-2x\\left(y+2\\right)^{2}$이다.",
+      "sampleSeed": 1042,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "25ffdd8cc0a53893d6934f61715008bef39e0387dd7ad8fb0155f6b5cd0c2477"
+    },
+    {
+      "id": "39790fae-0ee5-4bd2-83db-4b4efa8b00fe",
+      "problemCode": "J10301-A66-001",
+      "groupId": "m1-b-symbols",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "reason": "한 분수의 분자 전체를 괄호로 묶고, 두 항의 곱셈과 상수로 나누는 기호를 복원한다. 견본의 식 \\dfrac{8x+6y}{5}에 대한 답은 $\\left(8\\times x+6\\times y\\right)\\div 5$이다.",
+      "sampleSeed": 414,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "7a59cce4e59577056d14ff07ebae4941e882c0a08757beab0ac8d14ed1a54d03"
+    },
+    {
+      "id": "160cf815-29c7-4848-934d-8660376c3940",
+      "problemCode": "J10301-B10-001",
+      "groupId": "m1-b-symbols",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "reason": "문자 뒤의 양의 수를 앞으로 옮겨 곱셈 기호 없이 쓴다. 견본의 식 x\\times 2에 대한 답은 $2x$이다.",
+      "sampleSeed": 25,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "d0bfd3e562c79be2811af3b134f2471d1db6d39251e686a263c7eecf5d419101"
+    },
+    {
+      "id": "62a3b7ac-1ed2-47ff-aabd-61623c7a3836",
+      "problemCode": "J10301-B11-001",
+      "groupId": "m1-b-symbols",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "reason": "세 문자와 음의 계수의 곱을 문자 순서·계수 부호를 갖춘 한 단항식으로 쓴다. 견본의 식 x\\times y\\times z\\times \\left(-7\\right)에 대한 답은 $-7xyz$이다.",
+      "sampleSeed": 2330,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "7f41c2b145bff64b2b7540399aba6d91144c3449456f9d85998ad9eb301c42c5"
+    },
+    {
+      "id": "618d2fd9-72de-4e0c-a9ba-80bd7c344191",
+      "problemCode": "J10301-B12-001",
+      "groupId": "m1-b-symbols",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "reason": "반복한 문자 인수들을 모아 각 문자의 반복 횟수를 지수로 쓴다. 견본의 식 x\\times y\\times x\\times x\\times y\\times y에 대한 답은 $x^{3}y^{3}$이다.",
+      "sampleSeed": 76,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "a1fd99f903d1bd4d922e8425ae8479a2547fe8bd227acae8de033bb1d885a660"
+    },
+    {
+      "id": "118065de-6ae5-41a1-9555-cb114e51f43b",
+      "problemCode": "J10301-B13-001",
+      "groupId": "m1-b-symbols",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "reason": "괄호를 하나의 인수로 취급하고 분수 계수를 앞에 적어 곱셈 기호를 생략한다. 견본의 식 \\left(8\\times x+6\\right)\\times \\dfrac{1}{7}에 대한 답은 $\\dfrac{1}{7}\\left(8x+6\\right)$이다.",
+      "sampleSeed": 718,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "e1fd6f6ad17b4bd2aa8c4cadc5e9c4900863bcdfb91c64d4ef79110b3655b235"
+    },
+    {
+      "id": "6b20366a-a288-4728-be54-ad808ab3ad3c",
+      "problemCode": "J10301-B14-001",
+      "groupId": "m1-b-symbols",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "reason": "괄호를 하나의 인수로 취급하고 분수 계수를 앞에 적어 곱셈 기호를 생략한다. 견본의 식 \\left(6\\times x+5\\right)\\times \\dfrac{1}{3}에 대한 답은 $\\dfrac{1}{3}\\left(6x+5\\right)$이다.",
+      "sampleSeed": 404,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "c079cc42d878d0b0fe5c76105345dfc84c38eb04b3492efe3c4870801a97cc6b"
+    },
+    {
+      "id": "2c33ed4d-6b64-4003-a411-cd8c563c3b15",
+      "problemCode": "J10301-B15-001",
+      "groupId": "m1-b-symbols",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "reason": "문자를 양의 정수로 나눈 식을 하나의 분수로 바꾼다. 견본의 식 x\\div 3에 대한 답은 $\\dfrac{x}{3}$이다.",
+      "sampleSeed": 191,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "481651db86ebb00eca260cae1ee7ab4d4c01a790b58127202114e26d539dc16c"
+    },
+    {
+      "id": "a442bee0-74e9-45f4-9c50-8c5d66c7d995",
+      "problemCode": "J10301-B16-001",
+      "groupId": "m1-b-symbols",
+      "typeKey": "1-1|문자의 사용과 식의 계산|01",
+      "reason": "계수와 한 문자의 곱을 다른 문자로 나눈 식을 분수로 쓰고 연산 기호를 생략한다. 견본의 식 6\\times x\\div z에 대한 답은 $\\dfrac{6x}{z}$이다.",
+      "sampleSeed": 70,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "f655bf8993d209ea571d318061a8a19421383959a895b9b4ac17e4b9eda1c607"
+    },
+    {
+      "id": "965abb2e-0233-4475-8ec2-f11cb06e54d2",
+      "problemCode": "J10301-B17-001",
+      "groupId": "m1-b-symbols",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "reason": "왼쪽부터 연달아 문자로 나눈 식을 두 문자의 곱이 분모인 하나의 분수로 쓴다. 견본의 식 x\\div y\\div z에 대한 답은 $\\dfrac{x}{yz}$이다.",
+      "sampleSeed": 273,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "ac9ed6774400682a3d3b7983543bd9f92a0362294ea896ebecf2a558a4f4f008"
+    },
+    {
+      "id": "fdcde96c-9199-432d-b4eb-994548afb5c0",
+      "problemCode": "J10301-B18-001",
+      "groupId": "m1-b-symbols",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "reason": "합을 괄호로 묶은 인수와 한 문자의 곱을 분자에 두고 다른 문자를 분모에 쓴다. 견본의 식 \\left(x+3\\right)\\times y\\div z에 대한 답은 $\\dfrac{y\\left(x+3\\right)}{z}$이다.",
+      "sampleSeed": 451,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "8df89cf73c81281064ce1c73b34753d9dd5d6a5f00f0662ac6c7c20a6ade67dc"
+    },
+    {
+      "id": "7dcd65b1-dae0-475e-9e7d-7c2a46ad7715",
+      "problemCode": "J10301-B19-001",
+      "groupId": "m1-b-symbols",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "reason": "수를 문자로 나눈 다음 정수로 다시 나누어 숫자와 문자의 곱을 분모로 정리한다. 견본의 식 15\\div y\\div 7에 대한 답은 $\\dfrac{15}{7y}$이다.",
+      "sampleSeed": 969,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "44515711e001a5ffb335149623542678d74345308863370a5dc144e453bce46d"
+    },
+    {
+      "id": "adedf183-f50d-4ade-be7b-41a92e301788",
+      "problemCode": "J10301-C06-001",
+      "groupId": "m1-b-symbols",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "reason": "문자 뒤의 양의 수를 앞으로 옮겨 곱셈 기호 없이 쓴다. 견본의 식 x\\times 2에 대한 답은 $2x$이다.",
+      "sampleSeed": 565,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "201195f5e599676034ce08f839c24bd9a860e6c17cfa2e9844e2d91bcda2cf1a"
+    },
+    {
+      "id": "3ad2aa7d-63f7-4920-b528-aa3bbfc7239f",
+      "problemCode": "J10301-C07-001",
+      "groupId": "m1-b-symbols",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "reason": "세 문자와 음의 계수의 곱을 문자 순서·계수 부호를 갖춘 한 단항식으로 쓴다. 견본의 식 y\\times z\\times x\\times \\left(-8\\right)에 대한 답은 $-8xyz$이다.",
+      "sampleSeed": 560,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "c32cbba8a5a5927c9823a1d54cfe917235daa8a609cfbb67f3bb693c77c64570"
+    },
+    {
+      "id": "8e88a02c-d1cd-4a45-96c4-d8301790d114",
+      "problemCode": "J10301-C08-001",
+      "groupId": "m1-b-symbols",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "reason": "반복한 문자 인수들을 모아 각 문자의 반복 횟수를 지수로 쓴다. 견본의 식 y\\times x\\times y\\times x\\times x\\times y\\times \\left(-5\\right)에 대한 답은 $-5x^{3}y^{3}$이다.",
+      "sampleSeed": 192,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "85fe22c8c3fc0c2b543d4bb69c6d0cbcd7dba4cbab901bd73a530ed828ac92e4"
+    },
+    {
+      "id": "4768b848-65c8-4ece-8236-94ba897ba14b",
+      "problemCode": "J10301-C09-001",
+      "groupId": "m1-b-symbols",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "reason": "괄호를 하나의 인수로 취급하고 분수 계수를 앞에 적어 곱셈 기호를 생략한다. 견본의 식 \\left(8\\times x+4\\right)\\times \\dfrac{1}{6}에 대한 답은 $\\dfrac{1}{6}\\left(8x+4\\right)$이다.",
+      "sampleSeed": 334,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "e43346fe322d303ed4b20c4873cc9be845685dfb81f197eaed4655e71e75a1d8"
+    },
+    {
+      "id": "6e3b3b78-504e-4891-9687-297f9c8fa5f1",
+      "problemCode": "J10301-C10-001",
+      "groupId": "m1-b-symbols",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "reason": "괄호를 하나의 인수로 취급하고 분수 계수를 앞에 적어 곱셈 기호를 생략한다. 견본의 식 \\left(7\\times x-1\\right)\\times \\dfrac{1}{7}에 대한 답은 $\\dfrac{1}{7}\\left(7x-1\\right)$이다.",
+      "sampleSeed": 704,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "951a0114e856ccdf6e9e6aba0994d3a929f189ca2510032af88fcefa6dc76e77"
+    },
+    {
+      "id": "98993846-50bd-4193-b509-71a3c65ce862",
+      "problemCode": "J10301-C11-001",
+      "groupId": "m1-b-symbols",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "reason": "문자를 양의 정수로 나눈 식을 하나의 분수로 바꾼다. 견본의 식 x\\div 5에 대한 답은 $\\dfrac{x}{5}$이다.",
+      "sampleSeed": 366,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "3a539ca41e40aa3d1bb3f93c83706edccd1e2268dbfdef0cf768ce2309fbc3a2"
+    },
+    {
+      "id": "0c6ee12a-d3d6-422e-b99b-8d12fca90f6a",
+      "problemCode": "J10301-C12-001",
+      "groupId": "m1-b-symbols",
+      "typeKey": "1-1|문자의 사용과 식의 계산|01",
+      "reason": "계수와 한 문자의 곱을 다른 문자로 나눈 식을 분수로 쓰고 연산 기호를 생략한다. 견본의 식 8\\times x\\div z에 대한 답은 $\\dfrac{8x}{z}$이다.",
+      "sampleSeed": 4,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "f0e4d1794821078b5b721307ae4e608ff07dc805c81ccf5f1d5df5a17b52c7f0"
+    },
+    {
+      "id": "acb785be-6bc1-408b-8581-9a2f66891712",
+      "problemCode": "J10301-C13-001",
+      "groupId": "m1-b-symbols",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "reason": "왼쪽부터 연달아 문자로 나눈 식을 두 문자의 곱이 분모인 하나의 분수로 쓴다. 견본의 식 x\\div y\\div z에 대한 답은 $\\dfrac{x}{yz}$이다.",
+      "sampleSeed": 666,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "53a0cf78c678acd054d0bc391e4e3556c07dca36a7836b3c6faf59d2a3e8ce20"
+    },
+    {
+      "id": "bc545ef7-b69c-4ccd-9c49-84e0b81f04d8",
+      "problemCode": "J10301-C14-001",
+      "groupId": "m1-b-symbols",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "reason": "합을 괄호로 묶은 인수와 한 문자의 곱을 분자에 두고 다른 문자를 분모에 쓴다. 견본의 식 \\left(x+3\\right)\\times y\\div z에 대한 답은 $\\dfrac{y\\left(x+3\\right)}{z}$이다.",
+      "sampleSeed": 166,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "4f3add2e8cb1862e5c8fd15cdb86d1f2c3c95b0d8629f5d91054ee6605ed42a3"
+    },
+    {
+      "id": "08112940-ebd5-4421-a31b-cea7f7aed637",
+      "problemCode": "J10301-C15-001",
+      "groupId": "m1-b-symbols",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "reason": "수를 문자로 나눈 다음 정수로 다시 나누어 숫자와 문자의 곱을 분모로 정리한다. 견본의 식 22\\div y\\div 3에 대한 답은 $\\dfrac{22}{3y}$이다.",
+      "sampleSeed": 1207,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "25c8a38f504b448e1ad5c3a41fbb57f2491c88a1ea5a39a5ba2f93f5d4dcbe0b"
+    },
+    {
+      "id": "ab4b34e9-9b71-44d9-8c6f-eccec40b8631",
+      "problemCode": "J10301-C75-001",
+      "groupId": "m1-b-symbols",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "reason": "반복 인수를 거듭제곱으로 쓰는 곱, 문자로 나누는 몫, 곱과 몫의 차를 세 소문항에서 기호 없이 쓴다. 견본의 식 x\\times y\\times y\\times x, 7\\times x\\div y, x\\times 8-7\\div y에 대한 답은 (1) $x^{2}y^{2}$ (2) $\\dfrac{7x}{y}$ (3) $8x-\\dfrac{7}{y}$이다.",
+      "sampleSeed": 16358,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "410bae9913871f067f217dc96ee628af83749f5ffa2cf2312de24da10eaafd09"
+    },
+    {
+      "id": "49075788-0b34-408c-8a54-3af91734e4e9",
+      "problemCode": "J10302-A15-001",
+      "groupId": "m1-b-poly-classify",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E04",
+      "reason": "문자 분모와 일차항의 소거를 포함한 후보 가운데 일차식을 고른다. 견본 후보 -4, -4x+4, \\dfrac{x-4}{4}, \\left(x+4\\right)-x, \\dfrac{4}{x}, 답 ②, ③.",
+      "sampleSeed": 13,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "50ee50a6b4bf713b5fd84a804ff908040364f03f9b67e04ad43265b3f27ffcf4"
+    },
+    {
+      "id": "23c95d6a-16ae-44f0-88a4-32c07d4a225e",
+      "problemCode": "J10302-A17-001",
+      "groupId": "m1-b-poly-classify",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E04",
+      "reason": "하나의 항으로 된 식을 찾아 목록의 단항식 개수를 구한다. 견본 후보 -\\dfrac{1}{3}xy, 7, -\\dfrac{1}{3}x^{2}, \\dfrac{x+7}{7}, x-7y, 답 $3$개.",
+      "sampleSeed": 73,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "709dba229f026bb635c64f02a255d34ff78b9ce3899079cb5e8149926ea94926"
+    },
+    {
+      "id": "42f4dc32-a4c6-457e-a9b6-a9755caf4b81",
+      "problemCode": "J10302-A23-001",
+      "groupId": "m1-b-poly-classify",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E04",
+      "reason": "분모에 문자가 있는 식과 고차식을 함께 보고 일차식 개수를 구한다. 견본 후보 \\dfrac{7}{x}, \\left(x+7\\right)-x, \\dfrac{x+6}{7}, 6x^{2}+7, 6, 답 $1$개.",
+      "sampleSeed": 89,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "98cafe6e102d1e4717c5e158927f5752425b5907b3ed49d9a1b383c653245d60"
+    },
+    {
+      "id": "39a0616a-87e0-4f6c-b277-4d496a10f2d1",
+      "problemCode": "J10302-A25-001",
+      "groupId": "m1-b-poly-classify",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E04",
+      "reason": "영이 곱해지거나 일차항이 소거되는 식을 제외하여 일차식을 센다. 견본 후보 \\dfrac{x-6}{7}, \\dfrac{7}{x}, \\left(x+7\\right)-x, -6, 0\\times x+7, 답 $1$개.",
+      "sampleSeed": 59,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "bb402671574661945ea445dad395e41c41b83c0726055572d2c4c9c3e1e23b87"
+    },
+    {
+      "id": "e5310589-bd74-4f6e-b1f3-c5b52f75c847",
+      "problemCode": "J10302-A28-001",
+      "groupId": "m1-b-poly-classify",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E04",
+      "reason": "분수 계수인 일차식과 고차식 등을 차수로 구별하여 일차식인 식 둘을 고른다. 견본 후보 \\dfrac{x+8}{6}, \\dfrac{1}{6}x, 8x^{2}+6, \\dfrac{6}{x}, \\left(x+6\\right)-x, 답 ①, ②.",
+      "sampleSeed": 19,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "1591e7ce4207b78785a44582d957908b28253fdac809cea6bd45ed7fa1e79b9e"
+    },
+    {
+      "id": "ebd3f933-755b-4770-9fae-1993323b1035",
+      "problemCode": "J10302-A65-001",
+      "groupId": "m1-b-poly-classify",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E04",
+      "reason": "부호·분수 계수와 항의 수를 확인해 단항식인 식을 모두 고른다. 견본 후보 2, -\\dfrac{1}{3}x^{2}, x-2y, -7x+2, 2x^{2}-7, 답 ①, ②.",
+      "sampleSeed": 3,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "14d46d9bc787ee2d7043430d01ab553f07efe607938177d14427ef5778d5ed28"
+    },
+    {
+      "id": "dc0ae552-3274-44d9-9938-59ca84b5ddac",
+      "problemCode": "J10302-A71-001",
+      "groupId": "m1-b-poly-classify",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E04",
+      "reason": "주어진 일차 단항식과 문자·지수가 모두 같은 후보의 개수를 구한다. 견본 후보 6x, 6y^{2}, -6y, 6xy, 4, 답 $1$개.",
+      "sampleSeed": 31,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "b55ca4416a58e1400a9420c3e4a0e8a3997aab383eea8672c54d031830db28a2"
+    },
+    {
+      "id": "3f3ac404-ffd2-4ab9-a495-4245d3cf51c4",
+      "problemCode": "J10302-B11-001",
+      "groupId": "m1-b-poly-classify",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E04",
+      "reason": "문자 분모와 상수 또는 이차항을 가려내고 일차식만 고른다. 견본 후보 -8x+8, \\left(x+8\\right)-x, \\dfrac{x-8}{8}, -8x^{2}+8, \\dfrac{8}{x}, 답 ①, ③.",
+      "sampleSeed": 17,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "7cb82e06285328d9391366e3f74eaa3475f11ead1f8c5b721170fff05f4305fa"
+    },
+    {
+      "id": "5504cb8f-ea84-420b-829b-e6fc1f681a9b",
+      "problemCode": "J10302-B12-001",
+      "groupId": "m1-b-poly-classify",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E04",
+      "reason": "분모에 문자가 있는 식과 고차식을 함께 보고 일차식 개수를 구한다. 견본 후보 -4, \\dfrac{7}{x}, -4x^{2}+7, 0\\times x+7, \\dfrac{x-4}{7}, 답 $1$개.",
+      "sampleSeed": 192,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "d8eb66c8339b3f423128e08f52c6e1d47d8bfcf03763881aaf1ec7d691e1ce29"
+    },
+    {
+      "id": "297723b7-77da-4ad0-b902-0953abb1f1bd",
+      "problemCode": "J10302-B15-001",
+      "groupId": "m1-b-poly-classify",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E04",
+      "reason": "문자 분모와 상수 또는 이차항을 가려내고 일차식만 고른다. 견본 후보 \\dfrac{x+8}{6}, \\dfrac{1}{6}x, 8x^{2}+6, \\dfrac{6}{x}, \\left(x+6\\right)-x, 답 ①, ②.",
+      "sampleSeed": 19,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "7a765f3cfcbeaea5ca19bbcb9b628ae79eeee1907e932bcd1055b067273288e5"
+    },
+    {
+      "id": "fc367324-ce0f-429d-bd84-5a5b3435f7b5",
+      "problemCode": "J10302-B27-001",
+      "groupId": "v-m1-core-polynomial-attributes-04b6dd97",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E05",
+      "reason": "첨부 보기의 이차식에 대해 차수·항 개수·계수·상수항 설명의 참거짓을 판단하고 참인 설명을 고른다. 견본 다항식 -x^{2}+6x+6, 답 ②, ⑤.",
+      "sampleSeed": 38,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "5a7737660ca7e9c64b8bef77dff93decca2fe2eebf79fe052445c00a9ab52c31"
+    },
+    {
+      "id": "4c0a8e01-4641-4242-84e0-5b9476750426",
+      "problemCode": "J10302-B28-001",
+      "groupId": "v-m1-core-polynomial-attributes-04b6dd97",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E05",
+      "reason": "첨부 보기의 이차식에 대해 차수·항 개수·계수·상수항 설명의 참거짓을 판단하고 참인 설명을 고른다. 견본 다항식 -6x^{2}-3x-2, 답 ①, ⑤.",
+      "sampleSeed": 2,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "72424e76a46a54ca0c8a19795c75eb0c0c8d206bd230e33ce16c99f4cfedf084"
+    },
+    {
+      "id": "e8db66ac-6be6-4371-bd5c-cf0291b05673",
+      "problemCode": "J10302-A12-001",
+      "groupId": "m1-b-poly-truth",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E05",
+      "reason": "일차식의 차수·계수·상수항·지정 입력의 대입값이라는 네 진술에 각각 OX를 답한다. 견본 다항식 -2x+3, 답 (1) ○ (2) ○ (3) × (4) ×.",
+      "sampleSeed": 7,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "9faca7c73bfdd06fbb91a2cae37c352dc07abbbb837803b0f7c6023487dd8728"
+    },
+    {
+      "id": "f2eba776-b3c5-415e-9c3d-fbdef8148989",
+      "problemCode": "J10302-A13-001",
+      "groupId": "m1-b-poly-truth",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E05",
+      "reason": "일차식의 차수·계수·상수항·지정 입력의 대입값이라는 네 진술에 각각 OX를 답한다. 견본 다항식 -6x-3, 답 (1) × (2) × (3) ○ (4) ○.",
+      "sampleSeed": 21,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "5a5ae47f9318325d672fd3c9c5d3a140fc618d49fa125f362d5e3c3f71b79176"
+    },
+    {
+      "id": "4e7ca5c0-39e7-496a-9108-8099d8200776",
+      "problemCode": "J10302-B25-001",
+      "groupId": "v-m1-core-linear-expression-choice-04b6dd97",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E04",
+      "reason": "문자 분모와 상수 또는 이차항을 가려내고 일차식만 고른다. 견본 후보 \\dfrac{3}{x}, -x^{2}+3, \\dfrac{x-1}{3}, 0\\times x+3, -x+3, 답 ③, ⑤.",
+      "sampleSeed": 287,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "c8ca77b6748a1ef73c949870e8d0d8cc67cd133b62770822c687aa2d5e75f62e"
+    },
+    {
+      "id": "3a559ee9-341a-4e62-ba3f-2370c66cee87",
+      "problemCode": "J10301-D26-001",
+      "groupId": "v-m1-core-symbol-product-truth-44e2a2a5",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "reason": "첨부의 두 등식처럼 반복 문자의 곱과 곱·몫의 기호 생략이 동치인지 각각 OX로 판정한다. 견본의 등식 x\\times 5\\times x\\div y=\\dfrac{10x}{y}, y\\times x\\times x\\times x=x^{3}y에 대한 답은 (1) × (2) ○이다.",
+      "sampleSeed": 36,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "c94e02ac9df5814f0b9ac90bd41b32980440cd558aa97b3d49e9905541a08e6e"
+    }
+  ],
+  "deferred": [
+    {
+      "id": "e0350a38-2565-4b43-8f2e-281f422250c2",
+      "problemCode": "J10301-A31-001",
+      "groupId": "m1-b-substitution",
+      "reason": "상수항을 모르는 일차식의 서로 다른 두 대입값을 빼서 상수항을 소거해야 한다."
+    },
+    {
+      "id": "c8f1f243-0227-4614-9cda-16e946a6ab63",
+      "problemCode": "J10301-A36-001",
+      "groupId": "m1-b-substitution",
+      "reason": "같은 일차식의 두 입력에 대해 두 대입값의 차를 구하는 요구가 남는다."
+    },
+    {
+      "id": "8bc4e4f6-a6bc-4c5e-b48b-fce0e56d7864",
+      "problemCode": "J10301-A42-001",
+      "groupId": "m1-b-substitution",
+      "reason": "일차식 둘과 거듭제곱의 몫, 제곱·곱 혼합식까지 네 식을 한 묶음으로 대조할 견본이 없다."
+    },
+    {
+      "id": "8335cdd0-371a-4e46-a7f6-94d76680cab6",
+      "problemCode": "J10301-A46-001",
+      "groupId": "m1-b-substitution",
+      "reason": "분수 입력에 대해 분수 계수가 든 일차식 둘과 이차식 둘을 나란히 계산하는 견본을 확정하지 못했다."
+    },
+    {
+      "id": "3cedc5af-f39a-456e-93d4-48d04a494cc5",
+      "problemCode": "J10301-A73-001",
+      "groupId": "m1-b-substitution",
+      "reason": "상수항을 모르는 일차식의 서로 다른 두 대입값을 빼서 상수항을 소거해야 한다."
+    },
+    {
+      "id": "b853f718-4156-45e1-99f4-38cbfb9a199c",
+      "problemCode": "J10301-A94-001",
+      "groupId": "m1-b-substitution",
+      "reason": "두 문자에 대입하는 네 소문항에 합이나 곱을 통째로 묶는 분자·분모 또는 인수까지 맞춘 견본이 없다."
+    },
+    {
+      "id": "12d849e3-9a71-4ac9-9a9d-9b116d8b11ee",
+      "problemCode": "J10301-B63-001",
+      "groupId": "m1-b-substitution",
+      "reason": "두 문자에 대입하는 네 소문항에 합이나 곱을 통째로 묶는 분자·분모 또는 인수까지 맞춘 견본이 없다."
+    },
+    {
+      "id": "4dd497fa-57f9-4e6d-b5f1-987911bfb925",
+      "problemCode": "J10301-B71-001",
+      "groupId": "m1-b-substitution",
+      "reason": "절댓값 두 개의 내부 식을 각각 대입한 뒤 두 절댓값의 차를 구해야 한다."
+    },
+    {
+      "id": "70f08af4-6e99-4db4-9b39-778b6599b378",
+      "problemCode": "J10301-B73-001",
+      "groupId": "m1-b-substitution",
+      "reason": "세 문자의 곱을 분모로 둔 대칭적인 세 곱의 합을 대입하는 견본이 없다."
+    },
+    {
+      "id": "5c49ac24-6b11-4af0-bdae-675884dbf8fa",
+      "problemCode": "J10301-B94-001",
+      "groupId": "m1-b-substitution",
+      "reason": "두 문자 항의 합을 통째로 문자로 나누는 구조를 유지한 견본이 없다."
+    },
+    {
+      "id": "0fc652b8-2088-4502-a634-272134790260",
+      "problemCode": "J10301-B96-001",
+      "groupId": "m1-b-substitution",
+      "reason": "서로 다른 일차식의 항 순서 또는 하나의 분수로 묶인 일차식을 포함하는 전체 소문항 구성이 필요하다."
+    },
+    {
+      "id": "c712360d-c802-4fec-9c20-ab1bb183000c",
+      "problemCode": "J10301-C01-001",
+      "groupId": "m1-b-substitution",
+      "reason": "서로 다른 일차식의 항 순서 또는 하나의 분수로 묶인 일차식을 포함하는 전체 소문항 구성이 필요하다."
+    },
+    {
+      "id": "222887f6-994f-4dcb-ad64-6b4dc42db3a4",
+      "problemCode": "J10301-C59-001",
+      "groupId": "m1-b-substitution",
+      "reason": "두 문자의 일차항과 이차항 네 개를 한 식에 대입해야 한다."
+    },
+    {
+      "id": "04870074-58c7-4ac0-9af6-7093f616a427",
+      "problemCode": "J10301-D03-001",
+      "groupId": "m1-b-substitution",
+      "reason": "두 문자에 대입하는 네 소문항에 합이나 곱을 통째로 묶는 분자·분모 또는 인수까지 맞춘 견본이 없다."
+    },
+    {
+      "id": "435cf0a6-7e1f-4656-bde0-c3306db04266",
+      "problemCode": "J10301-D27-001",
+      "groupId": "m1-b-substitution",
+      "reason": "제공된 문제와 해설의 마지막 소문항 표기를 서로 확인할 수 없고, 두 문자와 역수의 합까지 묶은 대응도 미확정이다."
+    },
+    {
+      "id": "a32d43fa-e920-48ec-98fa-abda73cd498c",
+      "problemCode": "J10302-A76-001",
+      "groupId": "m1-b-poly-attributes",
+      "reason": "소수 계수와 소수 상수항을 그대로 읽어 항 개수와 더하는 표기 견본을 확정하지 못했다."
+    },
+    {
+      "id": "0de14698-a8dd-4576-9c3d-8d3b5ce79d66",
+      "problemCode": "J10302-B09-001",
+      "groupId": "m1-b-poly-attributes",
+      "reason": "삼차식에서 네 속성을 구한 다음 각기 다른 가중치를 준 합을 계산하는 발문이 필요하다."
+    },
+    {
+      "id": "add3db8e-b608-47d5-bc8f-67bc352e58de",
+      "problemCode": "J10302-B17-001",
+      "groupId": "m1-b-poly-attributes",
+      "reason": "두 문자 곱이 있는 삼차식의 총차수와 최고차항 계수·상수항의 곱을 함께 묻는다."
+    },
+    {
+      "id": "0d24d81f-13ad-46ae-aae9-ea87d29df364",
+      "problemCode": "J10301-A16-001",
+      "groupId": "m1-b-symbols",
+      "reason": "기호를 생략한 목표식을 주고 같은 값이 되는 연산식을 여러 후보에서 찾는 역방향 선택을 묻는다."
+    },
+    {
+      "id": "49df2310-19ea-41db-a8d2-23a492459acc",
+      "problemCode": "J10301-A29-001",
+      "groupId": "m1-b-symbols",
+      "reason": "나누는 수 자체가 분수인 식, 덧셈 속 곱과 몫을 함께 바꾸는 세 소문항이 필요하다."
+    },
+    {
+      "id": "f04bc806-8729-4e5e-9738-9b576412edf7",
+      "problemCode": "J10301-A63-001",
+      "groupId": "m1-b-symbols",
+      "reason": "네 식에 두 곱의 합, 뺄셈 속 몫, 음수를 문자로 나눈 후 다시 곱하는 연산이 함께 있다."
+    },
+    {
+      "id": "b2042df0-4673-4256-ab3c-e7c0d7714303",
+      "problemCode": "J10301-A74-001",
+      "groupId": "m1-b-symbols",
+      "reason": "두 문자 합의 곱과 두 문자 차를 분모로 한 몫이 한 식에 함께 들어가야 한다."
+    },
+    {
+      "id": "7d6f8e5a-7f87-472c-aafe-c65ee781d15e",
+      "problemCode": "J10301-A89-001",
+      "groupId": "m1-b-symbols",
+      "reason": "분수 계수·반복 문자·괄호 인수 등 네 곱의 생략을 모두 갖춘 묶음이 필요하다."
+    },
+    {
+      "id": "921c27b6-a403-45b9-848f-712ad233bdc2",
+      "problemCode": "J10301-A90-001",
+      "groupId": "m1-b-symbols",
+      "reason": "양·음의 상수 또는 문자·괄호식으로 나누는 네 가지 분수 변환을 한 묶음에서 확인하지 못했다."
+    },
+    {
+      "id": "a1347c45-b8dc-4608-babf-056b98f2608f",
+      "problemCode": "J10301-A91-001",
+      "groupId": "m1-b-symbols",
+      "reason": "곱과 나눗셈이 얽힌 네 소문항에 음수로 나누기와 합으로 나누기까지 포함되어 있다."
+    },
+    {
+      "id": "1128f7bc-4682-4e5a-b0e4-f61943df5391",
+      "problemCode": "J10301-A99-001",
+      "groupId": "m1-b-symbols",
+      "reason": "문자의 반복 곱, 소수 계수, 음의 몫, 나눗셈 안의 나눗셈을 한꺼번에 요구한다."
+    },
+    {
+      "id": "056c5543-206a-47f3-a80e-2817260f209f",
+      "problemCode": "J10301-B01-001",
+      "groupId": "m1-b-symbols",
+      "reason": "곱과 나눗셈의 연쇄, 분모의 괄호, 반복 인수까지 포함한 네 식 전체의 대응을 확인하지 못했다."
+    },
+    {
+      "id": "df5e7f3e-d226-4bcb-8aa7-7c1880a947db",
+      "problemCode": "J10301-B69-001",
+      "groupId": "m1-b-symbols",
+      "reason": "단위분수를 곱하거나 나눈 식과 그 복합 몫을 다시 나누는 네 경우를 각각 정리해야 한다."
+    },
+    {
+      "id": "1df15bb3-6c7c-4c2b-9cb2-3d1baab02ac4",
+      "problemCode": "J10301-B85-001",
+      "groupId": "m1-b-symbols",
+      "reason": "여러 합·곱·몫의 기호 생략에서 동치인 식의 조합을 골라야 한다. 반복 인수의 두 등식 OX만으로는 부족하다."
+    },
+    {
+      "id": "ce43e886-9223-4d6c-a0e0-e47726a44d2b",
+      "problemCode": "J10301-B86-001",
+      "groupId": "m1-b-symbols",
+      "reason": "거듭제곱과 분수 계수의 연산, 괄호 전개까지 거쳐 한 문자식으로 정리하는 요구가 남는다."
+    },
+    {
+      "id": "39e45406-31f7-437e-b428-049878d4de21",
+      "problemCode": "J10301-B95-001",
+      "groupId": "m1-b-symbols",
+      "reason": "정수배, 음수배, 여러 문자의 곱, 괄호, 반복 인수를 다루는 다섯 소문항 전체가 필요하다."
+    },
+    {
+      "id": "a2be0cc3-c72c-4374-9f47-a2d7215d68ac",
+      "problemCode": "J10301-B97-001",
+      "groupId": "m1-b-symbols",
+      "reason": "단위분수로 다시 나누는 식과 음의 문자로 나누는 식을 포함한 여섯 소문항이다."
+    },
+    {
+      "id": "3c1e135d-2768-4f58-b73c-518f8e115b4d",
+      "problemCode": "J10301-B98-001",
+      "groupId": "m1-b-symbols",
+      "reason": "여섯 식에 합·차·거듭제곱을 섞고 상수에서 문자를 뺀 식으로 나누는 항도 있다."
+    },
+    {
+      "id": "05ec454e-41a0-4ff6-9a61-94337e6bfff9",
+      "problemCode": "J10301-C61-001",
+      "groupId": "m1-b-symbols",
+      "reason": "둘 이상의 항에 분포한 곱셈과 나눗셈, 괄호가 있는 분자의 변환을 함께 묻는다."
+    },
+    {
+      "id": "a8482829-9038-478d-93fb-7e7b16283a4c",
+      "problemCode": "J10301-D02-001",
+      "groupId": "m1-b-symbols",
+      "reason": "상수·음수·문자로 나누기 외에 두 몫의 합과 연속 나눗셈까지 다섯 소문항에서 확인해야 한다."
+    },
+    {
+      "id": "feac16b8-6e33-4409-a830-75425c0438a9",
+      "problemCode": "J10302-B24-001",
+      "groupId": "v-m1-core-polynomial-attributes-04b6dd97",
+      "reason": "첨부 보기는 서로 다른 네 다항식 각각의 속성을 OX로 묻는다. 한 다항식에 여러 설명을 붙인 견본과 다르다."
+    },
+    {
+      "id": "eec6990e-53ee-458a-8a22-550d521aaab4",
+      "problemCode": "J10302-B29-001",
+      "groupId": "v-m1-core-polynomial-attributes-04b6dd97",
+      "reason": "보기 속 여러 다항식에 대해 단항식·일차식·상수항 없는 식의 개수를 동시에 세어 진술을 판정해야 한다."
+    },
+    {
+      "id": "5d070ee9-10bb-494e-be14-f2fcfedbc1f3",
+      "problemCode": "J10302-B26-001",
+      "groupId": "v-m1-core-linear-expression-choice-04b6dd97",
+      "reason": "첨부 보기에는 두 문자의 곱, 소수·분수 계수와 세제곱이 함께 있고 정답이 세 식이다. 이 조합의 전부 고르기는 미확정이다."
+    },
+    {
+      "id": "289fa57f-89d7-45fa-b991-af7e39e96a09",
+      "problemCode": "J10301-D06-001",
+      "groupId": "v-m1-core-growing-grid-44e2a2a5",
+      "reason": "단계마다 가로와 세로 점 수가 함께 늘어나는 격자를 읽어 일반항을 써야 한다. 시안 필요."
+    },
+    {
+      "id": "76cea3b4-3b4c-49b1-a3c2-58b9aecdd95b",
+      "problemCode": "J10301-D11-001",
+      "groupId": "v-m1-core-symbolic-partition-area-44e2a2a5",
+      "reason": "밑변과 높이를 나눈 삼각형의 두 음영 조각을 그림에서 읽어 넓이식을 세워야 한다. 시안 필요."
+    },
+    {
+      "id": "b7a703ac-43d7-4d91-b144-58a4f9cdae92",
+      "problemCode": "J10301-D18-001",
+      "groupId": "v-m1-core-shared-matchstick-chain-44e2a2a5",
+      "reason": "그림에서 공유하는 변을 찾아 일반항을 쓰고 특정 단계의 값을 구해야 한다. 기존 성냥개비 역산 문제와 발문이 달라 시안 필요."
+    },
+    {
+      "id": "8e870cae-937a-4f9c-b0f5-70031b0faa18",
+      "problemCode": "J10301-D29-001",
+      "groupId": "v-m1-core-overlap-strip-44e2a2a5",
+      "reason": "겹친 정사각형의 그림을 읽어 겹침 횟수에서 띠의 둘레와 넓이 두 식을 구성한다. 시안 필요."
+    }
+  ]
+}

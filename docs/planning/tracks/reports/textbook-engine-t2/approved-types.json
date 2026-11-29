@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 1,
+  "rpmBook": "textbook-20261125",
+  "scope": "T2 registration approval list; not DB/load approval; not RPM provenance",
+  "types": [
+    {
+      "key": "textbook-20261125|교과서 문자와 식|L01",
+      "grade": "중1",
+      "unitSection": "일차식의 뜻Ⅱ",
+      "rpmBook": "textbook-20261125",
+      "rpmMinor": "교과서 문자와 식",
+      "rpmType": "L01",
+      "rpmTitle": "단항식과 일차식에 수를 곱하거나 나누기",
+      "declaredDifficulty": "기본",
+      "publicDifficulty": "연산"
+    },
+    {
+      "key": "textbook-20261125|교과서 문자와 식|L02",
+      "grade": "중1",
+      "unitSection": "일차식의 뜻Ⅱ",
+      "rpmBook": "textbook-20261125",
+      "rpmMinor": "교과서 문자와 식",
+      "rpmType": "L02",
+      "rpmTitle": "문자와 차수에 따라 동류항 모으기",
+      "declaredDifficulty": "기본",
+      "publicDifficulty": "연산"
+    },
+    {
+      "key": "textbook-20261125|교과서 문자와 식|L03",
+      "grade": "중1",
+      "unitSection": "일차식의 뜻Ⅱ",
+      "rpmBook": "textbook-20261125",
+      "rpmMinor": "교과서 문자와 식",
+      "rpmType": "L03",
+      "rpmTitle": "괄호와 분수를 포함한 두 식의 합과 차",
+      "declaredDifficulty": "응용",
+      "publicDifficulty": "응용"
+    },
+    {
+      "key": "textbook-20261125|교과서 문자와 식|L04",
+      "grade": "중1",
+      "unitSection": "일차식의 뜻Ⅱ",
+      "rpmBook": "textbook-20261125",
+      "rpmMinor": "교과서 문자와 식",
+      "rpmType": "L04",
+      "rpmTitle": "잘못 뺀 일차식에서 바른 합 구하기",
+      "declaredDifficulty": "응용",
+      "publicDifficulty": "응용"
+    },
+    {
+      "key": "textbook-20261125|교과서 문자와 식|L05",
+      "grade": "중1",
+      "unitSection": "일차식의 뜻Ⅱ",
+      "rpmBook": "textbook-20261125",
+      "rpmMinor": "교과서 문자와 식",
+      "rpmType": "L05",
+      "rpmTitle": "동류항인 두 항의 쌍 고르기",
+      "declaredDifficulty": "기본",
+      "publicDifficulty": "기본"
+    },
+    {
+      "key": "textbook-20261125|교과서 문자와 식|E01",
+      "grade": "중1",
+      "unitSection": "문자의 사용과 식의 값",
+      "rpmBook": "textbook-20261125",
+      "rpmMinor": "교과서 문자와 식",
+      "rpmType": "E01",
+      "rpmTitle": "유리수를 대입하여 여러 식의 값 구하기",
+      "declaredDifficulty": "기본",
+      "publicDifficulty": "기본"
+    },
+    {
+      "key": "textbook-20261125|교과서 문자와 식|E02",
+      "grade": "중1",
+      "unitSection": "일차식의 뜻Ⅰ",
+      "rpmBook": "textbook-20261125",
+      "rpmMinor": "교과서 문자와 식",
+      "rpmType": "E02",
+      "rpmTitle": "다항식의 항과 계수 조사하기",
+      "declaredDifficulty": "기본",
+      "publicDifficulty": "기본"
+    },
+    {
+      "key": "textbook-20261125|교과서 문자와 식|E03",
+      "grade": "중1",
+      "unitSection": "문자의 사용과 식의 값",
+      "rpmBook": "textbook-20261125",
+      "rpmMinor": "교과서 문자와 식",
+      "rpmType": "E03",
+      "rpmTitle": "곱과 몫의 기호 생략·복원과 동치 판별",
+      "declaredDifficulty": "기본",
+      "publicDifficulty": "기본"
+    },
+    {
+      "key": "textbook-20261125|교과서 문자와 식|E04",
+      "grade": "중1",
+      "unitSection": "일차식의 뜻Ⅰ",
+      "rpmBook": "textbook-20261125",
+      "rpmMinor": "교과서 문자와 식",
+      "rpmType": "E04",
+      "rpmTitle": "항의 모양과 차수로 식 분류하기",
+      "declaredDifficulty": "기본",
+      "publicDifficulty": "기본"
+    },
+    {
+      "key": "textbook-20261125|교과서 문자와 식|E05",
+      "grade": "중1",
+      "unitSection": "일차식의 뜻Ⅰ",
+      "rpmBook": "textbook-20261125",
+      "rpmMinor": "교과서 문자와 식",
+      "rpmType": "E05",
+      "rpmTitle": "다항식의 성질에 관한 설명 판별하기",
+      "declaredDifficulty": "기본",
+      "publicDifficulty": "기본"
+    },
+    {
+      "key": "textbook-20261125|교과서 문자와 식|E06",
+      "grade": "중1",
+      "unitSection": "문자의 사용과 식의 값",
+      "rpmBook": "textbook-20261125",
+      "rpmMinor": "교과서 문자와 식",
+      "rpmType": "E06",
+      "rpmTitle": "여러 식에 대입한 값 비교하기",
+      "declaredDifficulty": "응용",
+      "publicDifficulty": "응용"
+    },
+    {
+      "key": "textbook-20261125|교과서 문자와 식|Q01",
+      "grade": "중1",
+      "unitSection": "방정식과 그 해",
+      "rpmBook": "textbook-20261125",
+      "rpmMinor": "교과서 문자와 식",
+      "rpmType": "Q01",
+      "rpmTitle": "항등식의 계수와 상수항 비교",
+      "declaredDifficulty": "응용",
+      "publicDifficulty": "응용"
+    },
+    {
+      "key": "textbook-20261125|교과서 문자와 식|Q02",
+      "grade": "중1",
+      "unitSection": "일차방정식의 활용(해의 응용)",
+      "rpmBook": "textbook-20261125",
+      "rpmMinor": "교과서 문자와 식",
+      "rpmType": "Q02",
+      "rpmTitle": "해의 관계를 이용한 일차방정식의 상수",
+      "declaredDifficulty": "응용",
+      "publicDifficulty": "응용"
+    },
+    {
+      "key": "textbook-20261125|교과서 문자와 식|Q03",
+      "grade": "중1",
+      "unitSection": "방정식과 그 해",
+      "rpmBook": "textbook-20261125",
+      "rpmMinor": "교과서 문자와 식",
+      "rpmType": "Q03",
+      "rpmTitle": "등식·항등식·일차방정식 판별",
+      "declaredDifficulty": "기본",
+      "publicDifficulty": "기본"
+    },
+    {
+      "key": "textbook-20261125|교과서 문자와 식|Q04",
+      "grade": "중1",
+      "unitSection": "방정식과 그 해",
+      "rpmBook": "textbook-20261125",
+      "rpmMinor": "교과서 문자와 식",
+      "rpmType": "Q04",
+      "rpmTitle": "대입과 풀이로 방정식의 해 판별",
+      "declaredDifficulty": "기본",
+      "publicDifficulty": "기본"
+    },
+    {
+      "key": "textbook-20261125|교과서 문자와 식|Q05",
+      "grade": "중1",
+      "unitSection": "등식의 성질",
+      "rpmBook": "textbook-20261125",
+      "rpmMinor": "교과서 문자와 식",
+      "rpmType": "Q05",
+      "rpmTitle": "등식에서 유도한 식의 참과 거짓",
+      "declaredDifficulty": "응용",
+      "publicDifficulty": "응용"
+    },
+    {
+      "key": "textbook-20261125|교과서 문자와 식|Q06",
+      "grade": "중1",
+      "unitSection": "일차방정식의 활용(해의 응용)",
+      "rpmBook": "textbook-20261125",
+      "rpmMinor": "교과서 문자와 식",
+      "rpmType": "Q06",
+      "rpmTitle": "해의 범위와 자연수 조건",
+      "declaredDifficulty": "응용",
+      "publicDifficulty": "응용"
+    },
+    {
+      "key": "textbook-20261125|교과서 문자와 식|Q07",
+      "grade": "중1",
+      "unitSection": "일차방정식의 풀이",
+      "rpmBook": "textbook-20261125",
+      "rpmMinor": "교과서 문자와 식",
+      "rpmType": "Q07",
+      "rpmTitle": "비례식과 소수 계수 일차방정식의 풀이",
+      "declaredDifficulty": "응용",
+      "publicDifficulty": "응용"
+    },
+    {
+      "key": "textbook-20261125|교과서 문자와 식|Q08",
+      "grade": "중1",
+      "unitSection": "일차방정식의 활용(증가와 감소, 원가와 정가)",
+      "rpmBook": "textbook-20261125",
+      "rpmMinor": "교과서 문자와 식",
+      "rpmType": "Q08",
+      "rpmTitle": "적립금과 할인 적용 후의 분할 납부액",
+      "declaredDifficulty": "응용",
+      "publicDifficulty": "응용"
+    },
+    {
+      "key": "textbook-20261125|교과서 문자와 식|Q09",
+      "grade": "중1",
+      "unitSection": "일차방정식의 풀이",
+      "rpmBook": "textbook-20261125",
+      "rpmMinor": "교과서 문자와 식",
+      "rpmType": "Q09",
+      "rpmTitle": "일차방정식 풀이의 첫 오류와 바른 해",
+      "declaredDifficulty": "응용",
+      "publicDifficulty": "응용"
+    }
+  ]
+}

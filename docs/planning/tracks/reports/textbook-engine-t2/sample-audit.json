@@ -1,0 +1,3971 @@
+{
+  "summary": {
+    "newTypes": 20,
+    "rows": 440,
+    "sourceKeys": 31,
+    "hashCheckedRows": 180,
+    "sampleHashMismatches": []
+  },
+  "samples": [
+    {
+      "id": "e5cab251-67da-4781-b527-591aac8022da",
+      "problemCode": "J10301-A14-001",
+      "typeKey": "1-1|문자의 사용과 식의 계산|06",
+      "sampleSeed": 31,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "2b782a4d34d749ab12d6f972f0570a40c56e6cf034ee2f421a3fe9c6a2630819",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "a26536b5-a45a-42cb-82e2-8b47988a9d2c",
+      "problemCode": "J10301-A15-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "sampleSeed": 1042,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "1d7f0b6132fb49623f7f83f18d7e8fd047fa91327292757b5c05f19150bf2d91",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "b47c3de6-0fb6-44f5-af77-1ebaccf29f92",
+      "problemCode": "J10301-A23-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E06",
+      "sampleSeed": 7,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "4e58385dedb7e6dee85ffb3fff3ff64777ff812ca3951dc3d9e0556c1f292a3f",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "2f56e8c8-548a-404e-a1f6-4b8371199be0",
+      "problemCode": "J10301-A44-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E06",
+      "sampleSeed": 87,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "e25a11cfc3d8962c3f06e497411ded62b8f704dba382de4fd839bf5c95ee5663",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "767fb584-4ca1-4b2e-80a1-aad49ce7fd56",
+      "problemCode": "J10301-A49-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 367,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "de97b7bc2b228d5fb871f564f87f9288860c3112c1436936e5207d39417b0de8",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "a2348365-aabe-42b1-bad8-5ef73974468c",
+      "problemCode": "J10301-A52-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 3658,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "8221045b37a720dc3fa9500ec4a16cbd5f57f5261f78525b9455baf6ada6e04b",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "2b92202c-6a21-4e31-a94c-cf6b3c260468",
+      "problemCode": "J10301-A56-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 4598,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "c0c25f9c0013d5d2c47a3cc7eeaed898cdca3bb2b45cefcfbe6d0997208d8074",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "32d951f1-952b-4d7b-b77b-790bb3da7615",
+      "problemCode": "J10301-A62-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E06",
+      "sampleSeed": 18,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "7f1203910a7a73a0d3135155f438e345f79f4fcd8bfe6b4c4c1d398128e81ff8",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "ee32a6a4-1e3e-478a-b627-8fd476c42f22",
+      "problemCode": "J10301-A64-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 598,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "d8976da016dc2fceda7e5a8c6ba8d7d92a88373210d59b92603ca8814e093f95",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "39790fae-0ee5-4bd2-83db-4b4efa8b00fe",
+      "problemCode": "J10301-A66-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "sampleSeed": 414,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "b7331653e20197e2521d27a25d89a55ecca7fb19c7712216676d4c108c23ef2d",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "a5894c99-b74a-4ecf-b389-65eb60f5804e",
+      "problemCode": "J10301-A67-001",
+      "typeKey": "1-1|문자의 사용과 식의 계산|06",
+      "sampleSeed": 26,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "f9a76c1405bec4d95530db4ad47801905d97329f6748d8f60b9f01b29e07e0fd",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "f9ee5f12-b065-444d-9d1b-84800b0acda1",
+      "problemCode": "J10301-A93-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 16326,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "77bec7f63e94a289b80c622df555d0aea2aaf8fa424388da5d751cdfb3a8fb4d",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "25faf14c-b63b-4923-a18b-61a113fae0bf",
+      "problemCode": "J10301-B02-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 1474,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "bca2dade35f3155c32b74ac60758d15d2b54f366f35414d833c10682e35f7e12",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "0e5a2a65-16db-4770-8315-4fec2a9ae210",
+      "problemCode": "J10301-B03-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 1697,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "e8fcbce1c1e4ed9414c11328554d1eb6f7ba0ba6b5fba951c0fbaed7d95553e9",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "b9a1c356-57b7-4ae8-bc44-17d5a86d9ec2",
+      "problemCode": "J10301-B04-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 4331,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "685d7578afcc5acd50319d6a26c7d60c038263fd976452c8d517789307fa36e0",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "f7b32dca-9c33-496e-80bc-8a1b045a9581",
+      "problemCode": "J10301-B05-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 2445,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "af3a7fffee10473800ed8a1bae0d805f2984d7ba1888542dbb96cf58e5d86651",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "160cf815-29c7-4848-934d-8660376c3940",
+      "problemCode": "J10301-B10-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "sampleSeed": 25,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "e31d68fa002841db15fa8d0766d524cc6772b075593f919106c91b8060cf1114",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "62a3b7ac-1ed2-47ff-aabd-61623c7a3836",
+      "problemCode": "J10301-B11-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "sampleSeed": 2330,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "77832f0f3939e9c5d5b57968ab0e1f932fc1c53988cf79622f34f6171aaa1b93",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "618d2fd9-72de-4e0c-a9ba-80bd7c344191",
+      "problemCode": "J10301-B12-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "sampleSeed": 76,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "32c4c40f8fc5dfca8fa7edcbe720e8c386b1f566592969586543caf790051625",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "118065de-6ae5-41a1-9555-cb114e51f43b",
+      "problemCode": "J10301-B13-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "sampleSeed": 718,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "74ee6ffac4dba0d3619826b9e1a14f5393633f275892e5d8ebefba2bd1062297",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "6b20366a-a288-4728-be54-ad808ab3ad3c",
+      "problemCode": "J10301-B14-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "sampleSeed": 404,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "23f62b8e9bddb37571744c7b1c7b718755e92c86518205b77bcad7f0e556260b",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "2c33ed4d-6b64-4003-a411-cd8c563c3b15",
+      "problemCode": "J10301-B15-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "sampleSeed": 191,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "d10e4667619f4fd202c290d835c6b9a6677afb439c071c76e8ec046e92e09d6d",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "a442bee0-74e9-45f4-9c50-8c5d66c7d995",
+      "problemCode": "J10301-B16-001",
+      "typeKey": "1-1|문자의 사용과 식의 계산|01",
+      "sampleSeed": 70,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "0650683ca0161d15390b392d290295eb503c377b45728975eae3d9ab065fe2cf",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "965abb2e-0233-4475-8ec2-f11cb06e54d2",
+      "problemCode": "J10301-B17-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "sampleSeed": 273,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "f149119998413b68fae99534213375d8cf51d6343e562788dbf0ac8fbf10cddf",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "fdcde96c-9199-432d-b4eb-994548afb5c0",
+      "problemCode": "J10301-B18-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "sampleSeed": 451,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "96b5f04147c09398889fce3f86f3537c9816505e1c29a57e4ca3ebad34ec1207",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "7dcd65b1-dae0-475e-9e7d-7c2a46ad7715",
+      "problemCode": "J10301-B19-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "sampleSeed": 969,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "4a10846e017b2e26d692f9b4848af68d85757af000440c3b4ff0e84bda27a814",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "8dcfd2db-7a3f-4a6a-b110-67cb085d5058",
+      "problemCode": "J10301-B24-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 244,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "895100c3bc4169422fcdb1dc1e8951ef3134ade140458b5aec51b863b1f747ce",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "1d9d4cfc-99f3-4a77-b6cc-d1cdb0b3f294",
+      "problemCode": "J10301-B25-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 755,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "db3d35f5eb154bd97805de3e8bed8324ed5b2a41b5eb6dd24f2961e33aad77d6",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "14c1778f-3d27-4d5d-9940-2daaf1fed75a",
+      "problemCode": "J10301-B26-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 1189,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "7210da1e1070bb0ab915584f49d97d3f883018232a50e72c049479106623eecd",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "eca9ce38-bf75-45d5-a94c-9fa26f5eca45",
+      "problemCode": "J10301-B27-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 482,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "4df99eefa6c7fc7a728e709a1fbbec6dceecff55416449616674247e159243ee",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "aea39ee8-2e4e-4288-9db4-1f2f9aa81b58",
+      "problemCode": "J10301-B28-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 1029,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "6dd306d83b6ba302b9b446f551c63c0100e605e57f9f409144e61a82c594c7d8",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "2c69b8af-72f5-45c3-8abc-edbd4c394e0d",
+      "problemCode": "J10301-B29-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 324,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "af0ca815be7df5da8f1e8601df28983562aff2a0ae42d66b69895e5130a251be",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "d4e28925-4b93-4fd8-8c66-0906af1fdc78",
+      "problemCode": "J10301-B30-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 749,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "bc6b155b585180ab91bc1111c37522e8b1609293248532e207c41721455513ba",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "74a0232f-bc3d-4d76-aee6-bd5070ba9019",
+      "problemCode": "J10301-B31-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 1105,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "6d66002ce80074a58446b57ab1a5fb8d81435b7378bf859a3d3d1664245342e7",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "aa55c76f-fa47-4fd4-9cb6-6999c7df1af3",
+      "problemCode": "J10301-B32-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 3485,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "005d91a530461e5bb03ceb77e6e93d35f42cd2c6b8ea464101952fbc589aca6a",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "79cdb1c6-47fe-4efb-9873-2b51a4ba2e0e",
+      "problemCode": "J10301-B33-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 6311,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "3fd80393c8095f26da8709864bfb4cf6b26b3397fc3cceaaebd559b4190f84e5",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "6fbec164-2fe8-4107-8fb4-aa07d4e72d3d",
+      "problemCode": "J10301-B34-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 2045,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "0c15b5ac08be4c7fbc891b9096e9005ee46e0bb57d5616e6a3dee1ed0d99b779",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "afe331af-b4f1-4fdc-a0b1-2431ab6ff97e",
+      "problemCode": "J10301-B35-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 26362,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "a166a4ea80e25eb1803217d879d0d4b0a39a120b0d66e7b649156d950c90c229",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "f7693aec-778c-469b-bf8d-275216b8b0d1",
+      "problemCode": "J10301-B36-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 1825,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "8935fdcd65048ab21f210dfe90b4452520cab494a9f32f9d406c3a1eee4c6b74",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "2e939f10-bcf9-4bdb-b97f-cdc890140851",
+      "problemCode": "J10301-B37-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 27042,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "7ccb3053325453d2d59eb3f69c5ab84679c030065b062bdc9512c7e90f5cd74a",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "3eb8519c-15ef-40d3-80c3-13f9efc41cd1",
+      "problemCode": "J10301-B38-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 22888,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "5299f538f57e411f117c1956344e0e279daebad40caf408fe55a82d9133be0de",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "7ca4d280-f7fc-4d84-8b27-6ba8e9a563d3",
+      "problemCode": "J10301-B39-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 4088,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "09826a6e97c4db69ef5070234754d7be8e46011483a848bcedb64a05e8966e41",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "3966db4d-fe2f-4e20-a6af-10bab796dec2",
+      "problemCode": "J10301-B40-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 7081,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "f6ed21c68f50aefb805de42c05cc7e4849ffd50f25b512575fd3cedc865eeb86",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "91cf5f6d-8f4d-453d-ba76-2c7bcd45574d",
+      "problemCode": "J10301-B41-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 4172,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "a9845b35b307931cb34421ff8a4154f0b411c724b83e38312c2547417780ae4a",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "28561315-ff29-40f8-83ed-a8ca3acaf90d",
+      "problemCode": "J10301-B42-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 26283,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "d909904390e1ffdddb6f31507490d76e42fda0e7a4ac06c5b8596b7ed4c326dd",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "36c08ac6-81a1-4096-96bf-99586f2a3c74",
+      "problemCode": "J10301-B43-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 755,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "db3d35f5eb154bd97805de3e8bed8324ed5b2a41b5eb6dd24f2961e33aad77d6",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "c2248441-159d-46ee-b406-1269dc495b0c",
+      "problemCode": "J10301-B44-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 1474,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "bca2dade35f3155c32b74ac60758d15d2b54f366f35414d833c10682e35f7e12",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "47ce4d37-0b8f-4763-84fe-7fc365f30529",
+      "problemCode": "J10301-B45-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 1306,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "c41fae15642190d53677790b9ff41c8be0240852e438ecb1a57ad6bf78985285",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "e597f49f-55a0-4df7-b921-ece3531c419f",
+      "problemCode": "J10301-B46-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 1391,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "a931ef8eddfc148a8b82899d209b92cce6a2cbefc1caa2db47f29b054761d126",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "ac87d329-820f-490b-a966-831a44f1e32b",
+      "problemCode": "J10301-B47-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 6707,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "cd1255c6624f38d36dd17427236702472836d4d635c7f5836152947d9bd95ba1",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "9a26950e-3b21-498c-8b42-ceabfec0c77b",
+      "problemCode": "J10301-B48-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 380,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "96c26253b6bfdb68f035f5c21c7be993ce9d38ba6a3f9ff3cc60a609db74c598",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "dbf10e16-1b84-4fc2-a960-c2c16972cbc3",
+      "problemCode": "J10301-B49-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 755,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "db3d35f5eb154bd97805de3e8bed8324ed5b2a41b5eb6dd24f2961e33aad77d6",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "a596e8f6-2533-41be-b85f-685204f03639",
+      "problemCode": "J10301-B50-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 1157,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "4b330ca78798a9f4cdb4c7d9ddc82aee2d177c70d88d642e888c0fb8e1fa20f8",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "9bf9fea7-9a1f-4f1a-82e7-597f7fa18e50",
+      "problemCode": "J10301-B51-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 23,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "b5c2b13d705962ae32b5975ce9d6cc18f8b8616e0c99a98cbaa7e7b7932a9d3e",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "639b027e-d91c-41eb-b23e-b426fa6fc3b7",
+      "problemCode": "J10301-B52-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 7528,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "2e3c104e990a90b04a8f2c5f45d505c76b8984c5a44c44eaa854125f37cd0ddc",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "e1e44846-10e2-4d43-a3c2-507b60ad7c67",
+      "problemCode": "J10301-B53-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 5087,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "caf51dfe509ea542b6cf9b71184562b45d85eb930a55759e691df5d2e5b2a564",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "e7552ae6-4ed9-422d-9b94-c15c56f7941a",
+      "problemCode": "J10301-B54-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 4212,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "3192c46bd40c14042db223b38d2e6102c39b430837cfcc03dd1dff22e23d6b65",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "9686b51b-f6d5-441d-a28e-1c7325652d8a",
+      "problemCode": "J10301-B55-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 14327,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "81508563365da423f3b1b92a830b7c06357016e1e83c51236379a4fdfe568613",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "62059247-6bc9-40f8-98e4-ed9afc1411e3",
+      "problemCode": "J10301-B56-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 12232,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "92ae5446744d55a8cd09dc658571d2f61e09db880003977f6bd87246442b696d",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "82002074-42c6-4942-ad00-9d0beef77a25",
+      "problemCode": "J10301-B57-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 4088,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "09826a6e97c4db69ef5070234754d7be8e46011483a848bcedb64a05e8966e41",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "e4315cad-838a-4539-8cb9-355b9390d0f0",
+      "problemCode": "J10301-B58-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 3351,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "c591f76f4814560bd79bb08feda03ec45e9cbb7797c39bd994dc85e792f05410",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "789d4266-d6a3-4555-adcc-0a0aa5863f25",
+      "problemCode": "J10301-B59-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 8919,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "a2cac96b0cd169bd55cc825637e5bdbd49d6ff8d433634bce55a10b6cf709711",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "3887cb9d-2b6d-4e60-b40f-6c1740917896",
+      "problemCode": "J10301-B60-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 26537,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "3762e5b85354cd692101802963eca19fbb88c11430b4292e6e9278e30e75e06e",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "aeb1ef87-0bf4-4d21-b301-d2ec4da25eb7",
+      "problemCode": "J10301-B64-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E06",
+      "sampleSeed": 27,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "3c87514ef8bacfb047db426b2986072163ef578cf1676aa2ece8f6389f8cb429",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "ca32c511-8e48-4b32-8aa6-82c8b972132c",
+      "problemCode": "J10301-B65-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E06",
+      "sampleSeed": 1,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "fb8a3a821964d3160321dab60c9d7c870549d7f7b489db58e9317a2928f5aa36",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "166afa73-20ca-4542-baf0-478646867e71",
+      "problemCode": "J10301-B66-001",
+      "typeKey": "1-1|문자의 사용과 식의 계산|06",
+      "sampleSeed": 26,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "f9a76c1405bec4d95530db4ad47801905d97329f6748d8f60b9f01b29e07e0fd",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "8fd6c1b7-195c-42b1-bf1e-2f69cf4c3ed1",
+      "problemCode": "J10301-B76-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 21351,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "553c3a0fcb06da2b231de83eb6d1dceb3fb39dbc78a9e99e01244d34ad43893c",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "03bb2c8f-9446-498b-b700-ff156272c89c",
+      "problemCode": "J10301-B81-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E06",
+      "sampleSeed": 47,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "dfd3d1056b563c3b43d27f3deb9291419424c0143c0037732420b460d148ef8a",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "46abd95f-631d-4b6c-b3c8-f2fbd5919e4f",
+      "problemCode": "J10301-B87-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 8066,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "2ece0a77d5eac9f75054e497ade4d3e8aef7057b5c75f2a9313ad9fea79909e3",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "2d015c0e-b7eb-40de-a0d7-8dc04d4bd397",
+      "problemCode": "J10301-B88-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 880,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "87441f53a5068e47180463fdfb46046a86054f723eaf02c503745e58d2e646fa",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "e7d603f2-ade9-4aa8-a1b1-a313f4497947",
+      "problemCode": "J10301-B89-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E06",
+      "sampleSeed": 34,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "c987bf4f1f0bdadda8b073a080df4a2cb6b295c157f8101bf049880c728f4a68",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "adedf183-f50d-4ade-be7b-41a92e301788",
+      "problemCode": "J10301-C06-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "sampleSeed": 565,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "e31d68fa002841db15fa8d0766d524cc6772b075593f919106c91b8060cf1114",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "3ad2aa7d-63f7-4920-b528-aa3bbfc7239f",
+      "problemCode": "J10301-C07-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "sampleSeed": 560,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "53fab25a834a34b9ed13fd44247865c01d710056fa7c855d000be45002692a37",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "8e88a02c-d1cd-4a45-96c4-d8301790d114",
+      "problemCode": "J10301-C08-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "sampleSeed": 192,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "bd4a44533d7e2a8c4248d621f169d7c2dfb12cc0786862696cd92ed809272b08",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "4768b848-65c8-4ece-8236-94ba897ba14b",
+      "problemCode": "J10301-C09-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "sampleSeed": 334,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "b03377e5fa782b640b163f30837246e99e3bc8de8aa7bd4940425452bdece9a6",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "6e3b3b78-504e-4891-9687-297f9c8fa5f1",
+      "problemCode": "J10301-C10-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "sampleSeed": 704,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "c1ee580b2bf12d30fb5ffe867edc60404ab2ae0a906cb19569a7163e25681b16",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "98993846-50bd-4193-b509-71a3c65ce862",
+      "problemCode": "J10301-C11-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "sampleSeed": 366,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "0c1c1f491abbf8bb0976f0d3ecc455de79b087947683535adf85dd27f8e808f1",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "0c6ee12a-d3d6-422e-b99b-8d12fca90f6a",
+      "problemCode": "J10301-C12-001",
+      "typeKey": "1-1|문자의 사용과 식의 계산|01",
+      "sampleSeed": 4,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "174ade5397e6d319429dc84452f1ab91798f51573d633a4baf304780b90f7a01",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "acb785be-6bc1-408b-8581-9a2f66891712",
+      "problemCode": "J10301-C13-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "sampleSeed": 666,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "f149119998413b68fae99534213375d8cf51d6343e562788dbf0ac8fbf10cddf",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "bc545ef7-b69c-4ccd-9c49-84e0b81f04d8",
+      "problemCode": "J10301-C14-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "sampleSeed": 166,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "96b5f04147c09398889fce3f86f3537c9816505e1c29a57e4ca3ebad34ec1207",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "08112940-ebd5-4421-a31b-cea7f7aed637",
+      "problemCode": "J10301-C15-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "sampleSeed": 1207,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "b7e51e06e930fc1df3ee2c646caaa7ff4c796eed391eba2fa3cb80de6726c895",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "bcec30a5-6aa2-4481-b7b4-c1f1c5b4b529",
+      "problemCode": "J10301-C20-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 61,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "a785c6004fea33c9523ecc7389d1d31b29cee1fd5e9a4bdcf4f3e97048a40a7c",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "2c2a0ee3-199f-4a7a-aae4-073a9ff10ca1",
+      "problemCode": "J10301-C21-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 632,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "5adc0065f83fc6bb1bbb1879b18bf6bf444274845004eb726e5f732f0f8c47bf",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "743edab7-1cc4-4dce-a12d-4add0d6ef0a0",
+      "problemCode": "J10301-C22-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 617,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "2e4ba54efc322f3ae83854e045dee58dba8f8aae22ce9d8477e1724745bd5668",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "e58fcf12-0907-4b34-90de-4c443222e9b5",
+      "problemCode": "J10301-C23-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 6310,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "ed356e735a5769f031e40763333b480819ce715777c293b2da22562b068f814c",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "9389de8b-d5fb-4065-baf3-4914361b2187",
+      "problemCode": "J10301-C24-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 558,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "9f8a3011e31863abfa9288fae3419f368b0ef8b2ff1b6126677e35caa3b9bdb6",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "4eac92e5-ebca-4a4b-a184-e31ec3b232c5",
+      "problemCode": "J10301-C25-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 771,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "80f774b2999d352cf2d8510f3ffd69858697daa42ede4cb36e7cf8315da55bd8",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "c39d704a-97dd-4f9f-948a-7c0dbf3008a0",
+      "problemCode": "J10301-C26-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 477,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "3700a29ac57ef043d8b80a553f73b0a9851d901216735a841e97693efed2f79b",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "18464da7-a19d-4921-b461-86152fa21ef2",
+      "problemCode": "J10301-C27-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 270,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "3ca1cf15da813d771124c756c9c11564b944b4562932a0a65a86963652b21a77",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "11ddfeac-f6c9-4cc3-a685-ef856065e828",
+      "problemCode": "J10301-C28-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 657,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "90745d8108a41a9faf9a5f23b86e4308a761cdac6ff8e1ee0f07d2d506f6c18f",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "01484381-bce5-40a6-bc02-4711d00f87da",
+      "problemCode": "J10301-C29-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 3990,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "90bfbe69f8f419eb8730c8f3f6d17d2ad95fd03a387b4f137f12f6bf6c83dc43",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "c789c0c2-9b7d-4a8c-87b3-2d7c854eaf9f",
+      "problemCode": "J10301-C30-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 7515,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "d55b87c38cf9db43179b2e0269db32f0d05c1ac2b533daad9f32c1172d7aa3df",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "a07bfd01-4b92-4fa9-be46-b8bab31f1ff1",
+      "problemCode": "J10301-C31-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 14600,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "183319c031f46f89a3af3032a0326eaf8f7fce6c11820f17ab570b70a2c9614c",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "9592f615-1fdc-4477-9094-9b910b357d54",
+      "problemCode": "J10301-C32-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 702,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "e9703fbe051a02fdfa3debbffc3bae1ab3f6c4ffa0bea6706d210d04a7af5ea4",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "56cf9830-409b-4ee5-9528-66c9b25cc691",
+      "problemCode": "J10301-C33-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 20589,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "52546eea006ccf23a1e629f08008a0fbedabcaa32e2d5245967d8a304bd8493a",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "ffb84842-5a17-43c2-8f86-9d850a98bf6d",
+      "problemCode": "J10301-C34-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 12106,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "3d732589ae1c36bccd6c27b7a7839e6b9790026bb375271448c7eb7b1340f9db",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "a1a39a19-8481-4bab-9781-590b9fd8bd86",
+      "problemCode": "J10301-C35-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 18691,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "e9ebe1618cd594ddd8e470b1be532d9545d9d216eee85c9a84bc586eb0aeeffe",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "ad791ba6-9673-4aca-866a-7b6dd084533a",
+      "problemCode": "J10301-C36-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 6120,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "b2b1b4562f715b613768db9feac6a0c761cf61b42acf6c91fae0779cbf6c4f41",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "ee7f8ba5-53cb-4823-b780-70a68fbc9a69",
+      "problemCode": "J10301-C37-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 5942,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "6deca0987a68cbe00a4099c8c3a34d6c1244ed8fbb9dee4bcb4a542dec6bf2a0",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "3c12f037-cd40-4124-a66d-cfc12e8c8817",
+      "problemCode": "J10301-C38-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 7634,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "1f59923c3fc347060c445de16aa87e0ad6179ef8f9ae7e5288656bf820259cc3",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "3f66c21f-ca26-4f37-a0ce-40b010af402a",
+      "problemCode": "J10301-C39-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 477,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "3700a29ac57ef043d8b80a553f73b0a9851d901216735a841e97693efed2f79b",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "c8a98eef-5834-4fef-be58-544f079ae309",
+      "problemCode": "J10301-C40-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 925,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "86053d4f4315716e4f607b1f00ea863ddae6873e46912139e11df0de155c86b8",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "82a0b879-439d-400d-bc14-e97e45dc6ce9",
+      "problemCode": "J10301-C41-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 953,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "6eeac45f2ebc2e6b450c23980ad43f2bc9680a6deddd8c41836871c3549a86e9",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "ce76d033-414e-4b2b-a94a-b524c37a650a",
+      "problemCode": "J10301-C42-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 6539,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "611d492d54d99d05da3c29b1fa0c8842957f1d65e43f2da2a055c7b29c898425",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "28705ba0-a48c-47ba-abfb-387753f4c402",
+      "problemCode": "J10301-C43-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 5671,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "822b035b2d80edd1d23b1410ed1dffaf9b401531273201c5b9e4454d074eae0a",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "302fc580-f9eb-44bc-8f6c-f0b0c4987f74",
+      "problemCode": "J10301-C44-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 117,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "e3cc05e16f186800eb9de5e2b823c07cd4f31e327fb261fe486cdd31c559fc88",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "0e4505b6-ec57-47fc-a2af-41044b6f49be",
+      "problemCode": "J10301-C45-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 632,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "5adc0065f83fc6bb1bbb1879b18bf6bf444274845004eb726e5f732f0f8c47bf",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "5da19f60-6bc8-4201-ad89-9dccdc1d5592",
+      "problemCode": "J10301-C46-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 586,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "583ae9f706571facac707972f5e2c6c5b2a4d68caa885fe013f4460d86206d7d",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "b24eff29-5f80-4d21-b73e-831a0138d61c",
+      "problemCode": "J10301-C47-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 732,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "53e1a1b690bd929a59ba263e8bd2b81b3dd54d8bb5ab62835f6ed2790dd9c2be",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "75690317-c80b-4c9b-a6df-5935d3aa5939",
+      "problemCode": "J10301-C48-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 5906,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "9f5df3ad16cf6b80a60254476c2c907b192c49c3b2e737bf3982ab59f5383174",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "2a35b527-f214-40b9-8301-65b7a27cb27a",
+      "problemCode": "J10301-C49-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 22773,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "4273c9f09f89f9e0e7ad744c6678e516764627bfebd5a2f648733d23bc8450ac",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "1c3c329e-ef69-405d-97c8-8087d40bcf1e",
+      "problemCode": "J10301-C50-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 2339,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "8c9b92f3714eee90ff54bee6adb8a23e27783489de5efc7a0b79d153196e69a2",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "8ddf3bbd-037b-45f6-a973-01dac35f37c9",
+      "problemCode": "J10301-C51-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 6848,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "ed5e767e58ef25193e2b2048f66356ca9807d48285044d340aa2266be9122ae6",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "078ac780-0131-41d3-b220-2f32b47f748c",
+      "problemCode": "J10301-C52-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 24665,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "68fd8470fb46da08b5ff6aeaf9299042e7a2a0e1d21f91dbc885bcd34fb9c97b",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "5ccfd91d-e0f8-49fe-9b55-6eb15697a997",
+      "problemCode": "J10301-C53-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 18691,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "e9ebe1618cd594ddd8e470b1be532d9545d9d216eee85c9a84bc586eb0aeeffe",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "a61c453b-5042-4cbb-ab4b-0736a201958a",
+      "problemCode": "J10301-C54-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 8566,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "297aa108e3069c67a74ce416f192d9fbdb3448c39eef1d6b2fcefd662c1d25e2",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "b0e06f9e-5599-4ef3-9646-3821684a7ad5",
+      "problemCode": "J10301-C55-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 11639,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "a4e4dff2efe21ba7a4a8f44b649665a44d91ab32a03a009c0c81323bb3562da9",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "c7ec32da-51d7-4945-9543-3ab9eb4260ad",
+      "problemCode": "J10301-C56-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 1131,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "61ba868d4a09b271a0caff1b658fcf6579d7587cb8e9aeea3fa27642191b727b",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "ab4b34e9-9b71-44d9-8c6f-eccec40b8631",
+      "problemCode": "J10301-C75-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "sampleSeed": 16358,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "bf1020538a87f8235f2a70669fdea8b87d280340d2463bb064bc984459280c5f",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "80c7b35f-a901-44dc-8d92-9857570920bd",
+      "problemCode": "J10301-C85-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 2760,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "ba6a774d8736f62a4621025002f22ce998e357bf0983aefd80f4e39fc704a9f4",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "78c5f8ac-3bbf-447e-a957-e475b73481ab",
+      "problemCode": "J10301-C87-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 16956,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "85e08a1c435f4f7757524b92ddc611630a0d8b7b5586d782f5e4c8e01b0b7b4a",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "a99d9a02-ddea-4444-9d79-2aeda156b4ab",
+      "problemCode": "J10301-C91-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 2680,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "92aea1ac7dadf13cbdd3d9924917befab3de711ae9b83f40d3f63a0cb5677390",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "75940f10-3abc-41ab-ac40-08f9838823e5",
+      "problemCode": "J10301-C92-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 24563,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "eeb65d8490ab3273ceb5a6fff3946ef1708c15222722bc272f6de45d718d7720",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "0c5ee681-9f8e-4650-8ca3-5996e592629f",
+      "problemCode": "J10301-C97-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E06",
+      "sampleSeed": 24,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "de2f9b6ebe145a85b8a597384e44eeb1d728d7723a7567afb6bbce70371926e9",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "4ef5395c-7e61-49d3-af0e-3a19e8f7d304",
+      "problemCode": "J10301-C98-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E06",
+      "sampleSeed": 219,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "2d04e4757a88bf44a95b0b9433d677cb532659a90cf01a56a5c792d495659790",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "538fec20-9349-47d9-8fd2-10706ba88c25",
+      "problemCode": "J10301-D01-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E01",
+      "sampleSeed": 24744,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "ccd7b7d46fbc9e368fc9a93cdc1be90b2a7cac9337c45f5fcdce5fbebe5c1bbb",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "3a559ee9-341a-4e62-ba3f-2370c66cee87",
+      "problemCode": "J10301-D26-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E03",
+      "sampleSeed": 36,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "c8f44590ee0211224f744e07dae554f0dd4f0f3c253d420d9f77568c02a0ce51",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "e8db66ac-6be6-4371-bd5c-cf0291b05673",
+      "problemCode": "J10302-A12-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E05",
+      "sampleSeed": 7,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "2b8e1796af005f324d4f0f228c4806baf3dd787de04107e51fe556bc02cff0d8",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "f2eba776-b3c5-415e-9c3d-fbdef8148989",
+      "problemCode": "J10302-A13-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E05",
+      "sampleSeed": 21,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "5b437be2a14d72242f57c2e8e94ba3c9a5f666df2d8338fb992b2d2d12dc5768",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "49075788-0b34-408c-8a54-3af91734e4e9",
+      "problemCode": "J10302-A15-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E04",
+      "sampleSeed": 13,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "bdb843ef29a9a1afae20c17b99fe1124c5a626b2f66b77dd2363db4bf3678595",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "dbaa8014-78e7-4aeb-baae-ae7f0815dcf2",
+      "problemCode": "J10302-A16-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 1228,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "aa319c0646515f603937bb4a1d6a7abe3ad75840cfd67f0a2addb95045ff65c9",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "23c95d6a-16ae-44f0-88a4-32c07d4a225e",
+      "problemCode": "J10302-A17-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E04",
+      "sampleSeed": 73,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "56a3f162225c5843ceaae8c89126d4192766f067915b638b15b83050e7661bc3",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "42f4dc32-a4c6-457e-a9b6-a9755caf4b81",
+      "problemCode": "J10302-A23-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E04",
+      "sampleSeed": 89,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "d880022237dd3810fce53b32957362e30e563d6b9e5140ea6162c9b0db49b773",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "39a0616a-87e0-4f6c-b277-4d496a10f2d1",
+      "problemCode": "J10302-A25-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E04",
+      "sampleSeed": 59,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "43431fc9e256d42c78dd59eeebf6b79c788a111366e9220a9458fc7274fef46e",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "e5310589-bd74-4f6e-b1f3-c5b52f75c847",
+      "problemCode": "J10302-A28-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E04",
+      "sampleSeed": 19,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "a6c5381025eb3e40619a6368bc93b835d0942f84118f251f1eb8eac5753bcf11",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "08d324ec-e4a0-4953-9fd8-955831e1e835",
+      "problemCode": "J10302-A31-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 3,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "ca8359c87f6e4ec5ed198df3f8717d22659f74e2aa6a9dcb941abcaecf3bc1f7",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "eebcebe4-5355-4cc3-b7b3-d22773803db8",
+      "problemCode": "J10302-A32-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 79,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "0f95d800e6775539a68b2d5c10f202052f55ab48b93f682a0277c6e03df50e35",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "4279e0be-3813-4524-9d82-bd325bfbc5db",
+      "problemCode": "J10302-A35-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 133,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "dfabefca90b796f2e5167400e16b2eca3862fcbdd9e2706bbfee6d4dc4de7367",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "f2845963-7342-464e-9b56-0381e3174c9b",
+      "problemCode": "J10302-A36-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 468,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "3f5d0ae38c0b37e3295357d8638c2f3707264725180a2d0d484770b89f1c000f",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "7a84e834-0f53-4c92-ab20-b38d977678be",
+      "problemCode": "J10302-A37-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 506,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "c6e2cb7f92c2a722c9a98043f1bd2c1175829e7e6fa93b064cf6bbe3a02e3265",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "31687ad6-5250-4f6e-a702-a5240a3a22c0",
+      "problemCode": "J10302-A38-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 870,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "9fd0f9c5ec0bc0540e7e805744b36ada0991304977283a338f7733ffd7135b2b",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "72b51d59-2d2d-41ec-8d48-1be6797afcdf",
+      "problemCode": "J10302-A39-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 271,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "927a6882bf409a738c87ddb2ffffaed9e6c288cdacc8fdf2dfe84f925a9f9b81",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "4228fb71-661d-4c93-bac1-0fea4f8011a1",
+      "problemCode": "J10302-A40-001",
+      "typeKey": "1-1|문자의 사용과 식의 계산|22",
+      "sampleSeed": 12,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "bf64fac56ce6f53a8d2f55a864287c4f25ed830bd92558d6a5211623a8718a7f",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "eec8b37f-a48a-4979-b8ec-10a65f63492b",
+      "problemCode": "J10302-A41-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 1722,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "4b6b69f589f9d9472cfd33557a363348d6ac5e269db6e0fe2d79f8832e146d62",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "d14ccc8c-ef6e-4520-9d68-8841be12c6ee",
+      "problemCode": "J10302-A42-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 365,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "7c677cf790fef424f3d4accd39646296594181d98eafbdcd0abf2355e54d8934",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "7559a693-1ebe-434d-bbd1-935032ce283d",
+      "problemCode": "J10302-A43-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 882,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "29243f50afbea8ba71cfb9aecac01d8e3e00b40cc9f9caff359bc56f19acb745",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "b40a8917-1cde-4ef5-b121-c816327dfaa1",
+      "problemCode": "J10302-A44-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 187,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "eeea8dff3d23346d2256f4f9a139fce0aa2b74b399dcc5b0ba62672ca5feca93",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "2accc223-e181-4f2f-9b6e-c53def906dc1",
+      "problemCode": "J10302-A50-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 66,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "09bdf5c3c3225a8448de4e927e4d6e7fddc122e89c3e2ad44561b26688a4f7d0",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "1cbc9134-4445-4a4a-935c-b69eb86cdd54",
+      "problemCode": "J10302-A51-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 813,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "d36c7bf1bfe48df9ee336e127e1af754f421fb3ada15e849c619741fb9ef6b7c",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "c5902597-a93a-4885-96d6-42fd3a8d2ca9",
+      "problemCode": "J10302-A52-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 98,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "b58f45bfcf00636828b0d11383ec4763e94a8da51bb1a55e8e9fb59b06947885",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "46e2e7a1-1b34-4638-98b3-790f0ea3c257",
+      "problemCode": "J10302-A53-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 737,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "49503ec22773ac6e9c00d67c649096923092903e3fece6f829f3e733bc7e8ffc",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "1dee7778-cd1e-4df1-bc0b-f5db4550d410",
+      "problemCode": "J10302-A54-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 73,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "d402e35fb4270b9ded1e67712a07cbe39a152cb962baa29005f4a5c2d11973ee",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "3ab0ac35-cd54-4bd4-a43e-1009c41fc424",
+      "problemCode": "J10302-A55-001",
+      "typeKey": "1-1|문자의 사용과 식의 계산|22",
+      "sampleSeed": 34,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "919005002deae7e2d230f05d673044e9f0174dbc502f06b72ce8477349391e52",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "af410c4c-a37a-42af-9cab-a7259cc13a4a",
+      "problemCode": "J10302-A56-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 1446,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "a6f165e1f9187f50d814849e39963f8a8748e003b81bf9189c447f40ca81ad1a",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "180d4c1d-cd24-4fd2-8350-a6dad8776c04",
+      "problemCode": "J10302-A57-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 336,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "485b3f19fcb52ff64b681bbc88a83b1dc5b35b1e0bc82a0089f228318d48bc47",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "24dafadb-02d8-4b2c-9add-8c8f54b2ebc5",
+      "problemCode": "J10302-A58-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 448,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "a7d1d3f1b56968ce412ef8b6c1d3b8bf085f8e5be318077b37c393ee13e4f892",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "b9de8d67-66b8-44b5-9e48-66528876ea06",
+      "problemCode": "J10302-A59-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 552,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "dcbaefb24bfffe672a1a83e16f9fc0d8935abcd1a2a6a8a7d492a36f2216b288",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "292a1070-74ec-46be-8420-e0e5bf2d684f",
+      "problemCode": "J10302-A64-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 2409,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "553067f59b0f8889b5d89169dff70ea88f44819a34875f4e13a0e25b93bdd341",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "ebd3f933-755b-4770-9fae-1993323b1035",
+      "problemCode": "J10302-A65-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E04",
+      "sampleSeed": 3,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "d7be07ca2a266f80c249eadc1a6ff066f3c01f2b77df718b1c725a3312bbcf7f",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "81b80131-9a60-4d9f-b8c7-def304cb1f07",
+      "problemCode": "J10302-A68-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 788,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "f556a6f9960da4ce8a4cbad64b3cdeda6f6a437e1c1e81294984a8029feb9653",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "381fabe5-e565-42d1-befb-8018bed894a5",
+      "problemCode": "J10302-A70-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 405,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "bfc2bed20ff50ae433e67b914d705834281330591581023e194a7143fe980677",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "dc0ae552-3274-44d9-9938-59ca84b5ddac",
+      "problemCode": "J10302-A71-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E04",
+      "sampleSeed": 31,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "c78f6986344f6c6c9deaf54b34b034de67bd4bdc354faf799a241672ce56064e",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "5bf3dc58-86ad-423f-b516-3fcca29950c1",
+      "problemCode": "J10302-A73-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 1341,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "85d8533c1def559aa24beb29aefe15f50d9581b81ed48103b3b22d3a8b919e8c",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "cca58928-a34c-44e0-a3b8-046ec9236441",
+      "problemCode": "J10302-A79-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 376,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "1771b0805f3b8b9ccdc12446ef42db1e1390c20236dae33f3bbdc832ef8e3359",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "e2a14112-1334-453d-870f-8dc6a897dfbb",
+      "problemCode": "J10302-A80-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 160,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "a96b3bbd9b292eed00293557e44d180580767e4c7691743e5bbad44b0e1f4563",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "7d8f8bcf-0f53-4e79-ab68-5f2b3ff50d9d",
+      "problemCode": "J10302-A81-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 933,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "016bb5320d8207bcfa67edd16a0b9afcb5d2b0e679dc31aaf2807c225aad75cc",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "7b2de72b-f17f-46b5-a69d-9295ddc2ed0c",
+      "problemCode": "J10302-A82-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 498,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "1b0f988922dea7332810983e16e526ed8cf2afd2bc34cd048ce5fac9de04fc73",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "685d6332-dca2-4dbc-bfdd-5fe5f46b60da",
+      "problemCode": "J10302-A83-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 106,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "d70374ef9ecc8caab85c0f56e2c6a3a0ee71ab80928f0b9282ea722bf4cf9344",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "e4a7d93d-c1d2-4d05-a1b0-fa72f063a9b7",
+      "problemCode": "J10302-A84-001",
+      "typeKey": "1-1|문자의 사용과 식의 계산|22",
+      "sampleSeed": 46,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "f22b6d4b1f557462b800029bb6c8876d5347cbf74ec70c6f1b35acd690855abe",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "9f297656-0d23-4b93-bb1e-d090bffacfae",
+      "problemCode": "J10302-A85-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 1025,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "59293b866c85fd9ada9d9499d6a6eb351e95ef041910585afaca08a8b1b8c911",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "cf21b5f4-931a-4ad4-85bc-1b4dc2782c2a",
+      "problemCode": "J10302-A86-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 872,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "30ad377b744ce6e94708810417c663479570e2643390d8df10dac5742d443e95",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "57eee784-f289-48c2-bf80-ad5412a722cd",
+      "problemCode": "J10302-A87-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 375,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "ce89323f75478d6324122fae73c7d737f264353858ed30251d9ff0b656a31c81",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "eb1c9801-0144-45ce-b808-f55d40c587c1",
+      "problemCode": "J10302-A88-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 6,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "afd32d232edd2c8bebcc0cc9ab28e5cf1ff4159c525de6978a5d5044ae42efaa",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "603b1c7d-e12f-47bc-9640-b929bcd34f2f",
+      "problemCode": "J10302-A94-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 272,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "bd3ac2582359a839e05017a8af221bda12406eb06beaafe044f34561a08c2908",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "f2e995bc-1a54-4d49-a5d4-4ca07d2f5eca",
+      "problemCode": "J10302-A95-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 191,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "7ea873ac13088e54a2473cb41af8c0fa07309ba78a373ecbc8132e5c5ff62435",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "d25a6913-cb20-4b70-b500-4ef10418773f",
+      "problemCode": "J10302-A96-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 1270,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "d1c217e3544ce925e0ad222d76ca00d134feba5a9fcbbcdf491ee99a82148382",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "23dec943-f2cb-44a3-b4af-7886e51cc509",
+      "problemCode": "J10302-A97-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 428,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "912bbcbf2294e841e74ba63092d820c09b0408bd0089babbbfc3858a04f57dcd",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "aeb33dbd-ae65-4b63-9f68-71ee2de63c07",
+      "problemCode": "J10302-A98-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 410,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "f0f303b0338a769be05e85f889b5a5fe8869b789ea3880ad206cedbaf27f3f28",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "8a468c50-ba11-4f44-ab23-0db76b0e0071",
+      "problemCode": "J10302-A99-001",
+      "typeKey": "1-1|문자의 사용과 식의 계산|22",
+      "sampleSeed": 17,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "b76f6d06ea1ae1af107997c6480cfe49451a030c564f3cf4249b13fd69766a1e",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "6abeeeaf-e4fd-4998-ad34-5acbc92a3efd",
+      "problemCode": "J10302-B01-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 362,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "8d5b366bf5fbca5315122daaeface73aa9b0eb1dc91959f7409be069ffb479ea",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "dd698ff1-2617-4a24-88ca-b59158ac1cde",
+      "problemCode": "J10302-B02-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 2802,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "f12f74c6e9cf321e34c46d4e9011c4d000dc0c54544de18873ff4e5ea67e7bdf",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "60c8b3a6-049a-4ed1-92aa-d3d8ac519bad",
+      "problemCode": "J10302-B03-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 316,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "c2ebc7e923fef0b5ae29fbdcefea9601090dc708ed1c3dce2229f43042964c9c",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "f93ff339-39aa-4fd3-9148-a91d195284aa",
+      "problemCode": "J10302-B04-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 1197,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "c0f0391b27c48d9da01876fe8cceaac7224a1c6307967718cbf356057cb04ceb",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "d868c04d-d3fb-469d-8e74-1d174f8f61d6",
+      "problemCode": "J10302-B10-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 8,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "12fe79464007ecee7c22a1d28deaed591cd4c48b1d63b382f4646a82ca32ee07",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "3f3ac404-ffd2-4ab9-a495-4245d3cf51c4",
+      "problemCode": "J10302-B11-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E04",
+      "sampleSeed": 17,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "705a6982ce71e6e7c2e2536784c2f612b1324ac195eb950bd25788d0b6659907",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "5504cb8f-ea84-420b-829b-e6fc1f681a9b",
+      "problemCode": "J10302-B12-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E04",
+      "sampleSeed": 192,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "e288b4b7c62985f5784ae298d83b86d0f76d569bc471d1914064948c7353173d",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "297723b7-77da-4ad0-b902-0953abb1f1bd",
+      "problemCode": "J10302-B15-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E04",
+      "sampleSeed": 19,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "a6c5381025eb3e40619a6368bc93b835d0942f84118f251f1eb8eac5753bcf11",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "3d8f91cd-c868-4d31-b8be-19ced9ceba79",
+      "problemCode": "J10302-B20-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E02",
+      "sampleSeed": 2743,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "57f5ec155a4d181f581caef8bd38769dc8fef809adec733870ddd44dc9f5b54e",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "4e7ca5c0-39e7-496a-9108-8099d8200776",
+      "problemCode": "J10302-B25-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E04",
+      "sampleSeed": 287,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "0db1a10991d0aec18fa8fe29660c95d549cd2dc86fa5eaf010f5a749ce4dd1ec",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "fc367324-ce0f-429d-bd84-5a5b3435f7b5",
+      "problemCode": "J10302-B27-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E05",
+      "sampleSeed": 38,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "094b9543233bd58f9a428406dd9776bcccbc019ac0799f39a490f045e553c49b",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "4c0a8e01-4641-4242-84e0-5b9476750426",
+      "problemCode": "J10302-B28-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|E05",
+      "sampleSeed": 2,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "b71dd47047a51cf8421026e05af3cdf7479acbab1e886e2d4d509b0c9fc44d3a",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "9b438aaf-e7b2-40eb-b701-c7622cfc4330",
+      "problemCode": "J10303-A17-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L02",
+      "sampleSeed": 1461,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "dbefc83e77ab9c251b71b99b49acc6f8fbdc2cda8dde6925fc428f3a1780bbe0",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "15e1805b-6b1d-45fa-bd59-c6cec68e78b2",
+      "problemCode": "J10303-A18-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 14031,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "9cc9d0d1c643c8cbd1d479e23b49c614ee5f3190c360bc3aef92b56eeeb1e8f3",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "04c27ecb-81f8-4989-84cb-def2ee4e3915",
+      "problemCode": "J10303-A22-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L02",
+      "sampleSeed": 1461,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "dbefc83e77ab9c251b71b99b49acc6f8fbdc2cda8dde6925fc428f3a1780bbe0",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "f9214868-dea8-40da-88b3-e59752ae8462",
+      "problemCode": "J10303-A23-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 9569,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "2f5b0821ad63055ed9dadc0d390a35d0381cde8ec8efc915cc5d19bb627a8d14",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "dc583f0d-2b70-479e-8080-3a5c54ce79b9",
+      "problemCode": "J10303-A26-001",
+      "typeKey": "1-1|문자의 사용과 식의 계산|18",
+      "sampleSeed": 6,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "1f99d2f7d8b7eb9be2b741b6e543da18f4aa0ac286c6f4da481d39cfdd57b100",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "1dd01097-aa49-423d-bab2-347a66bd2edd",
+      "problemCode": "J10303-A33-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 29351,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "14f941574632b901ccd31d0c3031b45fec3760c31f7f47fb2acdbe58fd9e55c8",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "ab067aa4-dace-4d6f-9d3c-94cef492197c",
+      "problemCode": "J10303-A34-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 33552,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "473cf14edf0deca9af8d45b3cbd1bf7f3ef45adaaa522fb88d2696a0357a3021",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "a493fcf2-f3a5-4794-aa35-342587ed56a6",
+      "problemCode": "J10303-A39-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L02",
+      "sampleSeed": 2365,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "c2a1109cfc6938ff6080536d5e35986dc8b20c29cfc7fc603d469bb414770aa8",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "60f5b140-e24f-4631-aa7c-3d88568c6eb4",
+      "problemCode": "J10303-A40-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 20166,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "f9c8f810ed7cdc2a1ea5aa0590b238d48818659463c5a173c44baac5920fe783",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "0a22ac5d-b05d-43c7-8fb8-a3ca8283a9f3",
+      "problemCode": "J10303-A41-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 27613,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "dbc4b45def663721d7e5f806d0e75aa21f16feaaec423dad74ea20e329d86efc",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "1e3d0fa0-6c49-4e51-b3b2-766b6ab6d4fe",
+      "problemCode": "J10303-A45-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 29820,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "6851a3c43559392ce81356bdfd3e1715877e4b48199eca59039859e884f7053c",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "73e49d3a-fd88-4a2e-a425-3f7a80bc0369",
+      "problemCode": "J10303-A47-001",
+      "typeKey": "1-1|문자의 사용과 식의 계산|18",
+      "sampleSeed": 9,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "29bd1c0e91779fcab64f553a79e9c0ed41e35a77ddbb8d9ad3643b2787f951d6",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "f8d13e96-dd67-4e64-90f1-764f4c287068",
+      "problemCode": "J10303-A50-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 23513,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "dd80bd242a185bbb35d66ff7bc058256842aed4dc1db9069498d5e686d7a7ba2",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "ad794b03-e617-4c34-b962-a366d66ec6f5",
+      "problemCode": "J10303-A52-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L04",
+      "sampleSeed": 84,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "f121cfff7c7699be1c10a210520b9d346a3e540cb2ffb52afc6e8a2f33394036",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "49c4f800-841e-44d6-bce0-c0e6bbd0de08",
+      "problemCode": "J10303-A63-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 13438,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "676daf9e0cacd4c1b5b65615949bc469818d93daf90b35d720c540adcdae26be",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "d75882dc-6b21-4e71-b23b-490283f5a505",
+      "problemCode": "J10303-A65-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 9462,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "4c6e392754e93861eb1a7617417bc219eefcf3f455c7c8d13e67c743522ac661",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "67e22b0a-61b7-4e17-b192-e56f3a7e10e8",
+      "problemCode": "J10303-A66-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 9033,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "49e37bc8270103798ddf76d3ccdc657edb908d657c8f94908bab35cbe5e61db6",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "a91cb831-9cc2-4279-b77b-df0716c913ac",
+      "problemCode": "J10303-A67-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 7079,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "bbc3080d84e9e456b193fa2002afe1075ac2561ddb6d58438a3bf16e1c65597e",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "8e81eaa4-968b-4016-b56c-fdae57f47ecf",
+      "problemCode": "J10303-A69-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L02",
+      "sampleSeed": 558,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "8c0a9a3659722348841e4064cdd58a6d8dad8dcd1830cdc7248161d399c2ffe0",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "1fcee104-ae07-4c22-ba82-2eb9f47ac6d8",
+      "problemCode": "J10303-A70-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L02",
+      "sampleSeed": 10838,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "ea301da998ecc15e7e838c81b45959ef0ddcb29b4e09c0367210d2f32c156b4c",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "9f54216c-63da-44b9-b4bb-e113ca5131dd",
+      "problemCode": "J10303-A71-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 15828,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "f97cce888ecc5855e4a7229d1d18bc6c0ba287e556e5bc251e2e941859b3c44e",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "28914a2b-a901-4c5d-be04-82dd7db44776",
+      "problemCode": "J10303-A72-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 10423,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "023cf41f88c618874cd3585e23b4b9ffa98223ad5fd5601e5e50f4b3be7b6b3c",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "ea7ac894-c578-4335-bf0c-745ab36f606e",
+      "problemCode": "J10303-A73-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 24724,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "4b1e4ede09c15f7716ee7133e3f964e59e86e8b989b8bc68d367aec471f46790",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "e15d6e55-d1a8-49f8-94de-b52174954479",
+      "problemCode": "J10303-A76-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 1420,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "55cdd98be5fd4b1cd69e6a6173bed35e592c570a43ea36d923b690d35f9e7d19",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "f205de01-9525-4a6f-b6a2-bfd75e40b36b",
+      "problemCode": "J10303-A78-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L02",
+      "sampleSeed": 3322,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "b3680d2e6ab72b5038ad7b5f385990e00625f245300bb95e2b53070a68e1bfc3",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "3b1f8099-08fc-45a6-a9b4-b06a35b35db2",
+      "problemCode": "J10303-A79-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 13530,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "e057cac1b9ded1127df8a6af77c1ae336b8b83e6ce703389e078d33f5abcea6b",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "0caf7031-2e8b-4662-a29a-43c0cddcdd4d",
+      "problemCode": "J10303-A80-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 2091,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "3c1fbf820efeec4749bf29c8818c712cb02af392e67e0da1388267151839e4da",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "e0e2d88c-0322-4f97-87b6-acd0ae4b136c",
+      "problemCode": "J10303-A81-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 10065,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "90b973151fc8140f1fb5a1f3c85649076ef8be7fb19038fb73e9a6cc65b91058",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "74867ade-68d1-4851-8e22-938ef4fcb7f4",
+      "problemCode": "J10303-A82-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 8926,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "72c2e7d454115b50e975b6c8c60885387dd88576b14e8359849c30a287139725",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "ac704bee-d507-4cc2-9012-79132b9ecafa",
+      "problemCode": "J10303-A83-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 4138,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "65ee5566957af682ed3a0fd3843bd7855aea2c500332d59d5046f04d088806fe",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "f8e42795-e3da-4ecd-8360-f8b58838704c",
+      "problemCode": "J10303-A84-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 3814,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "e205723d3ba1fc1ee90f52ca8d9f73c2ea2e0d587dc963a9bfcd4006a62b38a0",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "fece2715-c49f-4174-bb17-9853c441a17b",
+      "problemCode": "J10303-A85-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 11740,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "18c1d02fcadf922e75f5d18ffc40681235e4ba7010c7a6a0acacf587efe2b323",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "79d9d979-bfc5-46f8-8e0c-331ad27b640b",
+      "problemCode": "J10303-A86-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 5739,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "c4c66e993b1cfa1b3a776511325c7450b785320df46827f91bcbd31ad854b813",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "9d5773a8-c4d0-4b75-9b3a-d9e4a013b53c",
+      "problemCode": "J10303-A87-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 5546,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "14a20ddc92f1d2b170481bb93e7e690c3ddd65369eb14efaa5b8bc6af78d60b2",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "23bd625f-578c-4958-a567-0061c95ceaff",
+      "problemCode": "J10303-A88-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 3131,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "c10e4650aeea2b4299b022cddb58566745b9a91fc23c4f14d5260bdd97b2adab",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "72d3fad2-c803-4c8c-96e7-9609bbb47f1b",
+      "problemCode": "J10303-A90-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 2322,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "3dfc45293048efe9a2db915f982f989eec3947bff428815a82286be83f90a224",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "7bccc563-21e8-4490-86f9-5685ce887469",
+      "problemCode": "J10303-A92-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 6345,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "25802155bdd2a12bd7a1ed1ee98787d4e356f363904c059136fc2468dedfeffa",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "a2bf0e39-0ebd-49c4-8ab9-b8af4dc20647",
+      "problemCode": "J10303-A93-001",
+      "typeKey": "1-1|문자의 사용과 식의 계산|11",
+      "sampleSeed": 82,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "e039cf2b08880b2c6d93b4dedaee9f19dec450966e2ad90091797d7b11a36977",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "3b705e8d-f816-49c4-aba8-9e5a750339e1",
+      "problemCode": "J10303-A94-001",
+      "typeKey": "1-1|문자의 사용과 식의 계산|11",
+      "sampleSeed": 50,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "a94c5aadc1bf4e78269ab48e35faae4b19435a15061d5f84f50ecf130a2de18e",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "1d96ca07-03f9-42b6-884f-73b9c4022465",
+      "problemCode": "J10303-A95-001",
+      "typeKey": "1-1|문자의 사용과 식의 계산|11",
+      "sampleSeed": 29,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "00996213f394a00e06fbae8ef7d9df8539ef3573127e47bd70fd80380d275504",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "baa8333b-9bb7-471e-be73-ee1f2226451e",
+      "problemCode": "J10303-A96-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 10617,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "5f9a8b44129d550eed92afbc6a2b518d9fa4d1ce2490e85494426bd6cde23245",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "eedfe94c-f86f-47b0-b838-f7abedf7d9a1",
+      "problemCode": "J10303-A97-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 1947,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "557186fdb67ef2aec464b1dca17eb0a9cb0b0c673489b24688c4e28390682968",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "911fe712-898d-4c23-9f80-2ab8e374a16a",
+      "problemCode": "J10303-A98-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 8814,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "cdbd336218b5fcfd6660a443606da779f23c1eaba6241cf6a16ca6a0ad0bbafd",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "6aaacc60-da29-42ff-8a0a-59c5d71ce4b1",
+      "problemCode": "J10303-A99-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 2146,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "dd7d4100c07ed01ba29f55e145242813ee1015eb08956284f971beb11e6bdae7",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "79542d5e-2a34-433b-9238-496d06897c00",
+      "problemCode": "J10303-B01-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 50,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "2dabd5d70694e68efbf5b25c59b246145470132ca039723fef8b37134bb1f983",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "193a4f83-f930-4d1d-b045-aa5b4a1b8d02",
+      "problemCode": "J10303-B02-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 3595,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "c8b110775695d78b295b63110bb2220a93ff43c8ee72e4444ad4a08130b79751",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "d9d82e2c-bc0c-4c57-99bf-986a8afe2190",
+      "problemCode": "J10303-B03-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 3476,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "feff8e0908238ad8dd01a9ec706133010a8831547354f00bacc7d3b221f73cb0",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "a33a003d-6b64-4240-b9fa-6e45927da5c7",
+      "problemCode": "J10303-B04-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 3013,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "8000c94ea5d4cd6e788580f81ded67bf7d8b0540e173dc1ebadf7e3fea8fcd41",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "960a08cc-b7a9-45b0-859a-4b5dc21915f3",
+      "problemCode": "J10303-B05-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 3013,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "8000c94ea5d4cd6e788580f81ded67bf7d8b0540e173dc1ebadf7e3fea8fcd41",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "93e7857b-d027-4804-9536-be608235f36a",
+      "problemCode": "J10303-B06-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 4650,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "d1a3b6d3a49f94db8cdc7b5a4f1e5ebe804820cff921e2f9392f9444e87db123",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "0044366c-e516-4847-bb39-3a7e33beab51",
+      "problemCode": "J10303-B07-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 5130,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "1dde36384069fc1df8175c265ad6ad78aa4718eb6fd5c2929b80ec909b4d2755",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "51d23301-ea86-4758-9383-b43ddf1aa549",
+      "problemCode": "J10303-B09-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 7614,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "e1f5395294bd4233dbc206ede37bd49b4352d048c266618fa167f87fe05fad78",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "98a13944-1e85-43b4-af3c-c56008f014f0",
+      "problemCode": "J10303-B11-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 6345,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "25802155bdd2a12bd7a1ed1ee98787d4e356f363904c059136fc2468dedfeffa",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "294085d3-8736-41c2-8b8c-99ce4e7c4c24",
+      "problemCode": "J10303-B12-001",
+      "typeKey": "1-1|문자의 사용과 식의 계산|11",
+      "sampleSeed": 104,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "43ec0205c74994e532e18f8ea131f06cbd9e960fc6604d9ade4f7650f95bbec4",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "ef762ac9-b920-4627-a35c-74ff7cf029fd",
+      "problemCode": "J10303-B13-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 2132,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "30854890da460d9336c3627f3e69af09622864f7fe454c9f5d60867222b0c3be",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "38a6cf21-0a9e-4247-b558-27b697b0d6cd",
+      "problemCode": "J10303-B14-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 3713,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "ce66fa0c6762d5f2c121ed0ceddefcb393d41fea3e0eb2d9f272766a5f1e7584",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "323908f9-a48a-4051-b56a-b2a00697bfe7",
+      "problemCode": "J10303-B15-001",
+      "typeKey": "1-1|문자의 사용과 식의 계산|11",
+      "sampleSeed": 24,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "4e4f17e484aaa4f7f9ea2e9b016f74143c69d17edd1cb1e2b63fdf282290d786",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "2424201b-6589-4720-b35a-76dca2ea91de",
+      "problemCode": "J10303-B16-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 8882,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "76f4855aaf53bb461ab434352ecba70f2d7cedf71ca7999c996e0d21d9510eeb",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "b603eb7b-0e44-4301-9d6b-e9877dd6e395",
+      "problemCode": "J10303-B17-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 11131,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "76790ab5741af633335ae55595e9eb25920f63d417edf732999430307e99cf2d",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "216fd45b-eff3-41e4-bf09-2fdce717154f",
+      "problemCode": "J10303-B18-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L02",
+      "sampleSeed": 5305,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "7fe4a1eb2555bef6fb60f7cf77ea018e8b3c24d3e911cc8bc60c406e83bd949c",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "0d2c29e1-c5f1-484e-8b39-4f278dd8605b",
+      "problemCode": "J10303-B19-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L02",
+      "sampleSeed": 7485,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "6c2712a6534b3532497b4004649b9d63c3630c856fd97a2525fb791983f7f2df",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "0ccfd5ef-7dd8-4484-a777-d31ec66a1bb6",
+      "problemCode": "J10303-B20-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L02",
+      "sampleSeed": 6343,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "9dcd944787990149e4812d1804b7ea710f5b3ab5c74d2e477107047897064475",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "fbc7db40-6904-4cd9-8fe8-1bcfa5006996",
+      "problemCode": "J10303-B21-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L02",
+      "sampleSeed": 8670,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "b5c37c3f7ad1928bbbd96c967991288669452537858b13212bd493b1b6a18895",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "49c9e21a-27df-4d40-b3d5-74c0d8acc70b",
+      "problemCode": "J10303-B22-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L02",
+      "sampleSeed": 499,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "fa59fe8a81786244d8267ed7e6d9dfb0af1394c355334eae7cb918dcaf310067",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "32a07498-68e8-4f2f-94c3-83ba82668e88",
+      "problemCode": "J10303-B23-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 6569,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "9e340b947b24334307b4bbc0d04f6d7ca2e4c45c0c5dfa81a0f8c5bc3384a446",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "71c0b27f-ad8f-4404-a32c-9485b48c82d8",
+      "problemCode": "J10303-B24-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 16629,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "b2e853fd815ebbe9fa545549e7983506c688907b1d52f2bff9ed62b74e0b5ea7",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "72372340-bd78-433a-85cb-fc5cab50bf8f",
+      "problemCode": "J10303-B25-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 28031,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "60b2bd2a8b25a376610eb6fd83dfbf7e7ee3279a41043ad20b661a9a0b35693e",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "c3b4eea7-5591-4693-a241-bc9cb19139e0",
+      "problemCode": "J10303-B26-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 24700,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "462995afb35f2bc9066563a1a4e1d2aad44745cbe9b96f6a51633a3e9f1ae01e",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "4180723e-c72b-4cc6-96fd-f3b7b733a100",
+      "problemCode": "J10303-B27-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 5771,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "583d5c515730d51607eba30a9c14f17f55effd07f6b2dcd5064f479737eb4a95",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "a0257854-813f-44de-9ce1-979410d5f4cc",
+      "problemCode": "J10303-B28-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 29831,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "bdca47870479c2f09036d468c5c4205b4800ee93d9d681c5782bcbfa302fda95",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "44eb88aa-daf4-4acc-bde2-03e90154acb7",
+      "problemCode": "J10303-B29-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 26767,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "325a3a1f3048b567716f5ac7b38182996c24319134bfb10e5d378fc7f4cca809",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "1872303a-1db8-4129-b12c-39e9b6babeb8",
+      "problemCode": "J10303-B30-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 26406,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "09dd9000e0881b38ec1e6845179b4d5a48811cb30285593c865544d94510025a",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "b1381432-b644-49ba-8455-edcedf7816c0",
+      "problemCode": "J10303-B32-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L02",
+      "sampleSeed": 3689,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "ed6f987cf667fc81b577ab1d0ef8d910bb50e7c0ddf274b270d1eeb9a5daa072",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "1cba708e-9834-4a5d-80be-50698d13c9d6",
+      "problemCode": "J10303-B33-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L02",
+      "sampleSeed": 6362,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "b75f1607685018f38697f6f46961725130b7c32ee1b15dd177e87f3bc0a1ced6",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "6a0dcc42-cfe9-4ac9-bb6b-26d8f0dac923",
+      "problemCode": "J10303-B34-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L02",
+      "sampleSeed": 6343,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "9dcd944787990149e4812d1804b7ea710f5b3ab5c74d2e477107047897064475",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "a86d5133-64ad-4f3a-bbae-259caac5d3fa",
+      "problemCode": "J10303-B35-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L02",
+      "sampleSeed": 8713,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "ab23558e4f98582b237aaafcc95d14b531dac5b77f2f9aced6d750b2703a212e",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "e14591a6-db68-4299-a488-6891f1164907",
+      "problemCode": "J10303-B36-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L02",
+      "sampleSeed": 10213,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "f5ce72e0934d62050212a6ce3bd796ff0b4ea4df830a63a17300865c5ee03178",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "9aedc199-0e01-4f94-8dbd-01e5fa81ef6c",
+      "problemCode": "J10303-B37-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 38204,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "fe69935ee6e9f3e90e72d57d92b3929f98e108f324258e850e3365fe7e59e3de",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "0b29ddd7-a273-407f-8e10-31bb10756217",
+      "problemCode": "J10303-B38-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 31802,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "68be9ba969b3683da5c2f0e2afca6e722400429a9618f631f192bf6bb8c68ef5",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "bb7c23dc-c638-451f-8930-1edc5250ae4c",
+      "problemCode": "J10303-B39-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 29959,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "230dacc357d092413962da69380c76e07ab78f95b4c8bd325e127d02033e0ee7",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "20124a92-8aff-4cad-a78b-332d7cc4fb2b",
+      "problemCode": "J10303-B40-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 33338,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "c0cc44f60e4ef927440a2f568c2fc8b4fb596fc0e08ccf3cf0bc7c6d97c938fa",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "e8dc24d3-e776-4bd2-a236-e2e65f79f1af",
+      "problemCode": "J10303-B41-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 21635,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "82c778a30012e937a26a572c213405b5ab8123c710ae095643b3042dc141380e",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "15524781-4208-43d0-97c9-daacdb0e1b42",
+      "problemCode": "J10303-B42-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 31666,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "5d507ff1b1d8882343e2fb0d1975f195fec21b1a46b37d04b927463dbfb7f376",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "cde58095-6483-4266-b1e6-ddebfd02da0c",
+      "problemCode": "J10303-B43-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 25880,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "55f6d6834ce94747a07ad44fa89d781c251a516f1c5cd3ec62c8fe1d4cdeb9e2",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "3d63b41c-5d4c-4637-8c5e-58b864ee45f4",
+      "problemCode": "J10303-B44-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 24426,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "515f65f68765a4af9e9f9a1012f1d200d2069bc604bdb956ad7352384279a1b4",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "341ba349-88bb-4765-99c6-0164311696aa",
+      "problemCode": "J10303-B45-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 24334,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "89ba5993b8d7037a2ed0f7e12a59aac06412108c31803bf0dad29bcb332fdc74",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "c154b65c-d20b-4d30-a61a-e6d90e3db2bd",
+      "problemCode": "J10303-B46-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L02",
+      "sampleSeed": 10618,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "6941b9d160f048dfcf76b32604c9677eb90b84477c723eacee15b124d5d98864",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "fefe2d80-5404-41d2-bb42-aca0b96f47ce",
+      "problemCode": "J10303-B47-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 17175,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "c31d47538fa4a2eab1ff6866f208554ec1bc1fae40e9547a8a50094349fd062c",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "65b94be6-6249-4f0b-ae8b-12224a9b75de",
+      "problemCode": "J10303-B49-001",
+      "typeKey": "1-1|문자의 사용과 식의 계산|18",
+      "sampleSeed": 0,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "b180358e9a862c837115e5718b83c1b7ac205835febf4f8d6a837765b7805fb5",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "b422026e-2480-4c2a-98e9-a572175ffb57",
+      "problemCode": "J10303-B52-001",
+      "typeKey": "1-1|문자의 사용과 식의 계산|18",
+      "sampleSeed": 13,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "d4440687815960180e79b75bdc359f1d7141a0fe95e64430ab2d03e7bbb822f3",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "03620fe1-be97-4782-8198-70f663f57576",
+      "problemCode": "J10303-B57-001",
+      "typeKey": "1-1|문자의 사용과 식의 계산|18",
+      "sampleSeed": 14,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "619ebf2331628227c8cf1893f4978410b10dafff4e5b8fc0ab1f943e8eedaabb",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "437529bc-f181-412e-96c5-79e77d4ee025",
+      "problemCode": "J10303-B69-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L04",
+      "sampleSeed": 0,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "04345a5cb9fa56743bfa0181ac00d6fbc134a1f13718495c3349c1175971c807",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "5bede9f5-dc91-4001-8721-deb1030c3eb3",
+      "problemCode": "J10303-B73-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 9745,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "48d0cfe8c1d34afe3d239e36be70b8343ea0904be8ee9b77c565b2e54205fdd3",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "b6c094c3-836d-4e18-8742-1ca35a6fdb17",
+      "problemCode": "J10303-B74-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L02",
+      "sampleSeed": 4090,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "6d2b6a41534e43678abc860a21fd54e7f5074dfacd5d5bcc480ec56e72d80137",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "2f5e5623-ee59-4069-9552-5c3324eb0f65",
+      "problemCode": "J10303-B75-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 806,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "fbd5ea8054b32d5fbca65ac0e4e0c848090c8d1113fc1e36560d303a5c29a23b",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "0c988b6b-1fc0-4415-a85b-90024f474c52",
+      "problemCode": "J10303-B76-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 10439,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "1f4668398fce2c30ac70b424f69af1a777d9823a566cda5e2c66df5b1dce8dd8",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "95c60f1e-ccd2-4704-a103-44516dd34c2e",
+      "problemCode": "J10303-B78-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 6979,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "bdf2bcfb7ef17486031fd617540107fb121eaa920d2a7452113eb07afc4229ac",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "dfdfc7cb-cbfb-4711-8aed-c97392a4276a",
+      "problemCode": "J10303-B79-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 160,
+      "sampleVariant": 5,
+      "contentAnswerSha256": "9704387b5cf96627ce5e3462600b5e52912453ebc1750368cc909ca69e8a4b93",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "1d6a9d71-7ccd-4178-9aa9-bafed6b32253",
+      "problemCode": "J10303-B81-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 5431,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "e2002c8f2379b459e289509467cc1a2ba0845b8bb5b769817a1bef6d6a880c57",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "78b8b90d-f530-42f4-aad6-f31f5b264757",
+      "problemCode": "J10303-B82-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 3520,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "70c0e60fa814bd7a8689e8265f09340dc7632fbd203fdaac76eac396507f1b51",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "57f0c1f9-5113-4833-8766-eb0b42b4f7b7",
+      "problemCode": "J10303-B83-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 4687,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "0db5812d29c86651242ab406d1b78c31cebcc9d48ac44f0d534e13e1467282bb",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "06291ca5-3447-490f-8ef4-3d5131dcfc51",
+      "problemCode": "J10303-B84-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 6595,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "2c48037cb0b1d222267b1b9bb960e9a2f4740f7926d1d9c43f594ca17833dd68",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "0a010d37-9810-48fa-b144-ec9c83a44baf",
+      "problemCode": "J10303-B85-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 679,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "044758a1b9f22781c0522a2dd5e595a61529fdcaed396fa89dfe5a49d3e58247",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "3559c1a3-989e-4c37-92f9-fc3cf2e1da92",
+      "problemCode": "J10303-B86-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 3852,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "d888f43074e5c6c69f6fca5e1852d21476b32079ac17f8b3323ea3f7e5ee9353",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "db3bd772-c37b-4e68-b945-d1ddd6ba404c",
+      "problemCode": "J10303-B87-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 6122,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "16ce82c0bb4cc5445589eb42a32188ea6f85c15bfaa3ad19fdd73c6460e34dd3",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "ce20022f-93fd-4b76-bee1-bb965e797519",
+      "problemCode": "J10303-B88-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 6590,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "46f7d3f15ce7bcadd106725c1a8c2b8878981a4f132a8665ffc5694b39c25485",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "e714777e-5eba-47ad-aa22-ee08e9979fc0",
+      "problemCode": "J10303-B89-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 11505,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "9f8878075a70085195563cd4e4b8cb6b137e79f47885ea3ae6d75296ed438a7a",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "2e91f38c-505c-492b-ac30-5f8eab3049ea",
+      "problemCode": "J10303-B91-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 10307,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "92abdae37ca4e0a6f757bb4da85ea33245f19ec7f298ca8d432a6f90200bdc86",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "e86d6e09-6053-4bce-aeda-1bb8dc70be77",
+      "problemCode": "J10303-B93-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 4376,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "25d634d5e03607299aee91148f0222ddd9abf4b78a3695b5bc7f4ab3557a89fa",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "060be5cc-50e1-4565-996d-4f2059fa6b45",
+      "problemCode": "J10303-B94-001",
+      "typeKey": "1-1|문자의 사용과 식의 계산|11",
+      "sampleSeed": 82,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "e039cf2b08880b2c6d93b4dedaee9f19dec450966e2ad90091797d7b11a36977",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "237f876a-6c5f-4daa-92ba-33ca76c8eee9",
+      "problemCode": "J10303-B95-001",
+      "typeKey": "1-1|문자의 사용과 식의 계산|11",
+      "sampleSeed": 21,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "12d4491b2f436016f5a32ab0908d65c67792404f95db036d240347d69dbd0190",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "de4fef12-2b28-4258-addb-8df52ffaca28",
+      "problemCode": "J10303-B96-001",
+      "typeKey": "1-1|문자의 사용과 식의 계산|11",
+      "sampleSeed": 72,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "d95444577c4b4f56827a30e41dbd1321846e60dcbb1fc0a869017c18de1979ff",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "6a3ac956-e4f6-4af3-a5e4-529faa491b05",
+      "problemCode": "J10303-B97-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 11835,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "11161fbde0378f905074640d43f787b5ee1d4f0f3e2c90f372bd4cb7c9e952c7",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "0606263e-71d2-4771-a4c5-cd7411c34848",
+      "problemCode": "J10303-B98-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 11549,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "abd79b74505a77e190cb1802d93781cb2004f9c9a40b9a456b348a8280ac6aa9",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "eeca73ee-1b26-4027-a902-b600f2da4221",
+      "problemCode": "J10303-B99-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 3942,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "9099d75e574b9abb525e82330fd37245bf1e1f1208567b045859dbc8d095c108",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "c88741b6-1c80-444e-b4f1-f169972a3308",
+      "problemCode": "J10303-C01-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 8948,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "db9325249b8821a9a6e51e1e6f45f3053b3cb4ce600e9b54fd5f2e570ff649b2",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "072a9bd5-1d5e-45b1-a192-b1df04740ba9",
+      "problemCode": "J10303-C02-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 6435,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "3b15e329cb9149dbfa44b81dde850d92f7d93426c033a84da346c5fa7a242124",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "f9c2db82-ed3f-4bcc-b193-956b860c501e",
+      "problemCode": "J10303-C03-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 8095,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "e205723d3ba1fc1ee90f52ca8d9f73c2ea2e0d587dc963a9bfcd4006a62b38a0",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "2fa4aaf0-c4be-4dca-83cd-01756dfd8106",
+      "problemCode": "J10303-C04-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 5177,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "16fa4d5adcb12c16b26a0dc22cea8f6e8fa623ef5e031d03ad48a66d2e381f26",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "2e7e36f9-c136-4baf-8bb9-f0a4bbcd943a",
+      "problemCode": "J10303-C05-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 5348,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "f68daa73ef7272c9597675ba0eca4e1ae71a269df6623243463ff5e615a25521",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "2315e830-40b0-4eac-b0a8-194ef77a1acf",
+      "problemCode": "J10303-C06-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 581,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "70aab3aea3aecd749ce89f7d3ef069857fe43f5e6c69c666c666ece91ee2164c",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "2d70e5ea-3e26-4418-8b7e-9cd982779102",
+      "problemCode": "J10303-C07-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 7624,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "7185a733b2838c812e43430bcd305b93c07d4ee15c3df530a45beb1306dcf322",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "f2625ce4-1015-4b5c-9d78-57dbf002443b",
+      "problemCode": "J10303-C08-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 11037,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "0b8bb72a59b6498499f16e11693957521eaec05efa34df152d93f13f23f4ec29",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "55a392b4-53ec-496f-804c-62dd4b8a37d2",
+      "problemCode": "J10303-C10-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 10307,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "92abdae37ca4e0a6f757bb4da85ea33245f19ec7f298ca8d432a6f90200bdc86",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "ec1be292-e9cf-41e3-9cd7-0191d4cb3ace",
+      "problemCode": "J10303-C12-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 4376,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "25d634d5e03607299aee91148f0222ddd9abf4b78a3695b5bc7f4ab3557a89fa",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "2328bc11-9907-4b68-9929-49492f2d909b",
+      "problemCode": "J10303-C13-001",
+      "typeKey": "1-1|문자의 사용과 식의 계산|11",
+      "sampleSeed": 39,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "e01e61906e3253e768227a14ec0fd1070e980421a4f437be85740d4f10b91e1e",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "90b7f3b4-cf1b-4312-aeea-484944fa9b2d",
+      "problemCode": "J10303-C14-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 2132,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "30854890da460d9336c3627f3e69af09622864f7fe454c9f5d60867222b0c3be",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "26ddcc21-03aa-440e-a369-6ede15e59c8b",
+      "problemCode": "J10303-C15-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 2625,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "b0c475527af553d9040d5f2b11982737bd73714ad4e488225638e52085f9262a",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "3445332f-57e3-4ff8-abec-9df5474d8c9e",
+      "problemCode": "J10303-C16-001",
+      "typeKey": "1-1|문자의 사용과 식의 계산|11",
+      "sampleSeed": 24,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "4e4f17e484aaa4f7f9ea2e9b016f74143c69d17edd1cb1e2b63fdf282290d786",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "0938861e-b40a-4ffb-b4a8-3392d5ffaae3",
+      "problemCode": "J10303-C17-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 1312,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "b70bdb597e0d04a1d2c80c420975f82064bbde732f3b473af1fab655a7a528b6",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "f7f9598e-ae1a-43f9-bd54-205b256695ff",
+      "problemCode": "J10303-C18-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 11131,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "76790ab5741af633335ae55595e9eb25920f63d417edf732999430307e99cf2d",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "80e291a5-18f5-4b14-b36d-19b6a64f2eda",
+      "problemCode": "J10303-C19-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L02",
+      "sampleSeed": 543,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "4f6c7b9eafcce676aa57e0b6d95d35401fc93d578981004566c2e41ffe3508ae",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "c20f6fc9-3577-4391-b823-43579b76426a",
+      "problemCode": "J10303-C20-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L02",
+      "sampleSeed": 7422,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "8f857c41037eb35b1d9647d9f0967653e0773cca9546c130a1bf76300972c52f",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "569c1d5a-85a6-4b83-93db-597a60ef94ae",
+      "problemCode": "J10303-C21-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L02",
+      "sampleSeed": 867,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "b0e004b4d8c162146dc6f0772d3a5a122e8edbecd6fb6c1c1ab1f2f5551418d9",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "47df53e5-5965-492c-a943-42ecc926aa5b",
+      "problemCode": "J10303-C22-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L02",
+      "sampleSeed": 3998,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "f1272dda28bf52bbaa90f00935da3531595efbfb6312ac9c636ef51524dd65eb",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "a770a1e8-123d-4601-a63a-0b5596a49691",
+      "problemCode": "J10303-C23-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L02",
+      "sampleSeed": 11204,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "33a7695f5781ddd61dc88782ce784accae8cd0d118a8aeae07cc499530308c2a",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "f1b0c73b-19d5-40ef-b3fa-0f792faddb0e",
+      "problemCode": "J10303-C24-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 28738,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "be675edae6241c28b4a19892211aee790810c65a88ca4709e1a2e9fe4d140d19",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "0dbac4bb-32d5-481b-b001-8b6d5b774e23",
+      "problemCode": "J10303-C25-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 18727,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "f69cb4baa799db226e7b2b95cee5a4fd6aa0c2923f2ea27b84451634629c398f",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "20043ece-82fa-4c35-8fee-cab1b235202e",
+      "problemCode": "J10303-C26-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 38545,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "928bfc74d71b50be24551a22304f788a9854c1eaa823f2474f5a70e6fd5c0f88",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "6af001e0-9466-4772-ad14-a4bb7274307b",
+      "problemCode": "J10303-C27-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 13743,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "4615657c4256e5e02677186c0db23f3713b1bcc94ddebb6cce4e5f8ef3917032",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "2d536e29-ac1f-40da-9699-cedb323d3650",
+      "problemCode": "J10303-C28-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 36275,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "50850fc05d74147c9f4bfe5a51cfe4c150fbaf668daa3c4cf1a5cb974f2091cf",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "af349cf1-2b02-4866-a6b5-0e8a650049e7",
+      "problemCode": "J10303-C29-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 4831,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "d01372be1f7f5feef0bbee7e3f8d77156ee561535c7b13b9dfe45149b7af9679",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "f4928957-0b53-4646-9241-f4303b9a82e2",
+      "problemCode": "J10303-C30-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 1172,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "2df5994dc2950e672c1e85dab5bd7a909e4f14e8ac55809b33ef657f23df723f",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "4cc62fcf-3a1d-4739-9b46-60c4b68bf30f",
+      "problemCode": "J10303-C31-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 20485,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "bc81715d1ba8f9b661bd86d0b6f75a99c9d264247ee89d2ccd9150b2e31852d6",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "1cfadfde-5cbf-4623-9e6f-8e699413975d",
+      "problemCode": "J10303-C33-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L02",
+      "sampleSeed": 1181,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "d39bac8400856d3cdd23a210351d77eb84ef5b5c176cac632fcb6f2f5cee5e71",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "a19fd649-02ce-4b2c-af50-d7637872c9c1",
+      "problemCode": "J10303-C34-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L02",
+      "sampleSeed": 320,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "3682a5ac4a1ca00780c9edb528a2a9e5518ff036c1c7ad04641f8e18ec72cd57",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "55377bf3-7d23-44cf-b43a-f59b17d6ad67",
+      "problemCode": "J10303-C35-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L02",
+      "sampleSeed": 6343,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "9dcd944787990149e4812d1804b7ea710f5b3ab5c74d2e477107047897064475",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "439adbe0-ba17-4083-bebe-06f496cf2699",
+      "problemCode": "J10303-C36-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L02",
+      "sampleSeed": 8713,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "ab23558e4f98582b237aaafcc95d14b531dac5b77f2f9aced6d750b2703a212e",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "041f5217-6fd8-4872-ad76-c71cd40297f1",
+      "problemCode": "J10303-C37-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L02",
+      "sampleSeed": 9256,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "c4c808e2a01696f3a2a03114e82c9efb321fe79237f35e0886c7ab3395bf9231",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "7a2c460c-f47f-4cda-9555-fbe48140307e",
+      "problemCode": "J10303-C38-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 4143,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "30824b55c79e22d452ac0f44e95b82dd8d348d82f944ec1b2772a0eed70b25f8",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "e7ef304d-6353-4a47-b854-86e15515b97b",
+      "problemCode": "J10303-C39-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 21697,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "159eb1ffaf8613f6d781f3c27cdad8edcfce9874c97b470872236c55d8bd1016",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "c463065c-a06d-4e04-84fb-084a7752f560",
+      "problemCode": "J10303-C40-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 28738,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "be675edae6241c28b4a19892211aee790810c65a88ca4709e1a2e9fe4d140d19",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "c72bd48f-f72a-46f1-b3aa-02b082fcb577",
+      "problemCode": "J10303-C41-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 33822,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "e377b9b6ca60dc66cfd8cb392eea16a444b199e23639305955f891db69783166",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "8bb8f825-01b6-4ccd-8ccc-2ddd46513eca",
+      "problemCode": "J10303-C42-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 18073,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "fb94a143f79fb93dac87dd6a5809c5b165aada08304bf7e4aae6c79b2d1e5605",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "7012fe03-f28d-4a5a-9b57-aebd3d208d5b",
+      "problemCode": "J10303-C43-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 39985,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "22c694087be7c4fd88d72fc1915258e805de6e6478b0329ade12da2dc619a22e",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "9fe77aeb-2e6a-4ea8-a532-be1d55feb0ca",
+      "problemCode": "J10303-C44-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 21078,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "1f46d5670a715787a8ad16a26f5637f3ea5d8ee2ae119e3d0472cee617791c0b",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "7c4010f9-936b-4e9a-89d1-87614e721d0f",
+      "problemCode": "J10303-C45-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 36885,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "6f64b42f6afe07b94cc6017905ffd2840c64c684a1e52a864ec1a91833a836d7",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "43ef85c9-4d4c-4383-b71d-b345b4932a12",
+      "problemCode": "J10303-C46-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 6592,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "93d28c9276da2568c26610cae56715c193f9382589b503832eb4bfd95ad3ca2b",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "a52a5ed9-2b71-4110-994e-ad2358172684",
+      "problemCode": "J10303-C49-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 3678,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "006fcb0b3bf4994a3db7cf037c0b6ac6efec5dc899fcdf457f701b5d02774334",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "50511cea-82a8-4cec-ab34-eca37e029701",
+      "problemCode": "J10303-C50-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 3706,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "9d9f1e7fd771f16f112997a3179c15961b948cb89bfa1febc815282cd0575b8a",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "5fe160f9-7e9d-4528-b07b-1878108031ab",
+      "problemCode": "J10303-C58-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L02",
+      "sampleSeed": 117,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "58a62c3ab9d7df5df3b6a29e447262712403f10e31a5d1f95cb8f3a0927aefbf",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "70fb86e7-6db3-44a1-b167-962e63ceb20b",
+      "problemCode": "J10303-C60-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 1420,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "55cdd98be5fd4b1cd69e6a6173bed35e592c570a43ea36d923b690d35f9e7d19",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "cfccdf32-7641-491c-963d-d699735f4264",
+      "problemCode": "J10303-C61-001",
+      "typeKey": "1-1|문자의 사용과 식의 계산|11",
+      "sampleSeed": 27,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "b7335fab226465a925edb714677c7f122b808e71d3305fb9bfe4829e9c255423",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "49a630e2-de90-4f1d-87d6-0c076efd2cd2",
+      "problemCode": "J10303-C62-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 1111,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "612f48cde3ca21aa04a5b540f853b1679b3ceeeebe2222a7d1fabb02955b1d8f",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "48344d08-5898-4bb8-ba0b-2671d063f3cf",
+      "problemCode": "J10303-C63-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 6527,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "474768ea8adf3737da8491ec09b8103e75093a74b495c7b956ce802c5cbaf062",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "6f9ee451-8ff0-4662-be98-e60d0755fe9f",
+      "problemCode": "J10303-C64-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 4538,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "4ced8802318e8178e998441c7fc417510a48414d2a722df635423c40e603854c",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "26be20a5-18b4-4578-8d2a-00cbe1f49deb",
+      "problemCode": "J10303-C65-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 26722,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "1589ce0ab8fdb3f01177427982498f1ed5fcd893ba5904a2e996f84f00be5098",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "e1652df5-ce1f-42ca-bc16-8e9e07567146",
+      "problemCode": "J10303-C66-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 10777,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "98239fa12e5bd5ed6361a20b076790b5c8b982677d5d4276f9f7530844826e73",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "7bea6969-bbd0-4f6e-8e23-908e28dea686",
+      "problemCode": "J10303-C67-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 6527,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "474768ea8adf3737da8491ec09b8103e75093a74b495c7b956ce802c5cbaf062",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "4e44affa-8c77-4bbf-b975-40522abc49e0",
+      "problemCode": "J10303-C68-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 1111,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "612f48cde3ca21aa04a5b540f853b1679b3ceeeebe2222a7d1fabb02955b1d8f",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "03ffb05d-d1f6-4665-87c1-396467c46d8e",
+      "problemCode": "J10303-C69-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 22425,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "4e91a6ff51ea29f76855dc7d171a4c84da8f625acdc57fdb31e1dc920e5ac57e",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "faed4a62-6227-443a-8586-bc1d5680646b",
+      "problemCode": "J10303-C70-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 27758,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "9a89c6169197bb67a42a178f83849e8773d54832156217f76e0a9cfa33532a53",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "e97b8768-61ca-48fb-84ce-69f5a57e1215",
+      "problemCode": "J10303-C72-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 29207,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "ad0013fe1a6c0a3abfb28f3e4399e140c439d74b9cffd86510780f427fbd2e2a",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "ca8b82c8-db44-4bd2-b5eb-5a9cd0901739",
+      "problemCode": "J10303-C74-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 23900,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "ce507dc34ca1b9e8c257815c738224eee65ca5e019e14b75084eefd6b7817287",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "c594121f-2221-48cb-acd9-c30e59ae33b3",
+      "problemCode": "J10303-C75-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 1119,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "4af064780ef7439fa858c37532f1fd3c2ce1a506cec75c218bcd21bca069f19c",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "37503b39-e597-4c36-af09-ec67d32bac4d",
+      "problemCode": "J10303-C76-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L01",
+      "sampleSeed": 10139,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "efeb3d9b2e58b54cf3652b3d149ae218771d601f08c3b2ddef5653ac44476685",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "016fa075-397a-4523-9d87-46d6fddf9a89",
+      "problemCode": "J10303-C77-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 25114,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "6a98b0b9f8ad01decff72a8607c3768d6737396ab9c97ec07f5b95e11af1f38e",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "f875ba71-36b7-4df1-a45e-836838075a27",
+      "problemCode": "J10303-C89-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L05",
+      "sampleSeed": 1,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "03b144dbf778be01077e20fbf84139d94921e285a545538602239e46612e22fe",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "b16730f8-775a-47d1-9122-ab294a0c8d58",
+      "problemCode": "J10303-C92-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 20769,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "f0e35fd629a7769cc479aaf0ad073191b5ba8ecfa3a049a2a3fbb0c3b7b07b3e",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "6f1c2b50-367b-418c-b6cc-1c2932856338",
+      "problemCode": "J10303-C93-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|L03",
+      "sampleSeed": 7062,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "3f07636dc65368d31633687d59ca1d0bf27e3cd4fbb6d74272b296834d2e9762",
+      "reviewedHashMatched": true
+    },
+    {
+      "id": "e21889a0-fab7-414b-a2d8-11955276d2e0",
+      "problemCode": "J10304-A23-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "sampleSeed": 20261141,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "d83685943e7d652a806b180f8c29bc3f653cf77a632b62a35629df48f1488492",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "4a418d44-7f52-416f-bbe4-9ea1e38b0c1c",
+      "problemCode": "J10304-A25-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q04",
+      "sampleSeed": 20261130,
+      "sampleVariant": 4,
+      "contentAnswerSha256": "32d71c414d18cb319a9040d85fce32c1874439c9a863beaac004f48c2c9db286",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "9bed4777-9783-439e-9a1a-4ce03711ad3b",
+      "problemCode": "J10304-A28-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q03",
+      "sampleSeed": 20261167,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "c9f6181e0d347c18c7f4b5b9dd093583da2ddf29f4c8b4a3b6d29944b544ce48",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "3edf8fbf-3aac-40ef-a7d3-be8f6d9081f7",
+      "problemCode": "J10304-A31-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "sampleSeed": 20261137,
+      "sampleVariant": 2,
+      "contentAnswerSha256": "593af26ac97a1527e8f3cd5e60be3483c96a28377ce5d8d835b525b71d7ffff9",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "0ff983f8-393d-461e-b419-bda4de5b8220",
+      "problemCode": "J10304-A35-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "sampleSeed": 20261134,
+      "sampleVariant": 4,
+      "contentAnswerSha256": "46de3d48c2c35ced4bbec573ee354d287337c62de23677341c895ff91923dc81",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "081f0e85-ef89-498b-ac4c-cc1b0bd3e808",
+      "problemCode": "J10304-A37-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "sampleSeed": 20261129,
+      "sampleVariant": 1,
+      "contentAnswerSha256": "75c7a0078fee65814b9f779c5a0610129f409df1a85adb4fb94de7a048407ac9",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "b4fb52b6-e283-4c78-8795-fb0d09c91b4a",
+      "problemCode": "J10304-A39-001",
+      "typeKey": "1-1|일차방정식의 풀이|05",
+      "sampleSeed": 20261129,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "283fc945632d75e6b6917c18b85987a47c17e9f2b31f84400b7a80516a755b3c",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "2823fe5a-9095-487a-bf73-77b237caf25a",
+      "problemCode": "J10304-A43-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q04",
+      "sampleSeed": 20261129,
+      "sampleVariant": 3,
+      "contentAnswerSha256": "cb06ff2a8fc7ddad33a7671fb4fd0a1c903ffb2a676947df31ea34f2f0968839",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "509ea9f5-1c50-4a61-8afd-0d60633bd8f9",
+      "problemCode": "J10304-A44-001",
+      "typeKey": "1-1|일차방정식의 풀이|31",
+      "sampleSeed": 20261129,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "3d4a39e422803c3222600e3803c8cb624a9b35416d678e7e6570b91c42281fb0",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "750f5415-c0c1-46f2-b5ad-96bee09668e2",
+      "problemCode": "J10304-A45-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q03",
+      "sampleSeed": 20261136,
+      "sampleVariant": 1,
+      "contentAnswerSha256": "99a3efe82495e4cfcdc2eb2dda47397f2c7bd7a6bec36ec6359882275935e629",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "50f58d97-6e9c-4771-ab43-9467c44b5c12",
+      "problemCode": "J10304-A56-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "sampleSeed": 20261155,
+      "sampleVariant": 3,
+      "contentAnswerSha256": "361e61c436b6e51ba9682512a5516cb364f67f16d0ea61122a2f1afae786b35f",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "dab26c17-bcc6-46f7-ada8-b8494367ecd3",
+      "problemCode": "J10304-A57-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "sampleSeed": 20261131,
+      "sampleVariant": 3,
+      "contentAnswerSha256": "3ef8ba31292b2b09095461153addd5992604d9d6733d1cad3f56cbab4dd8b440",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "d1225870-f8bd-40aa-8173-73e0261e65d1",
+      "problemCode": "J10304-A58-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "sampleSeed": 20261134,
+      "sampleVariant": 1,
+      "contentAnswerSha256": "013075a6790c184051a833b78b3418fd94ad11b73f5bf4ba84302a835f231328",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "80f0baf2-3cb4-4ad3-a824-f2bc3e21f9a5",
+      "problemCode": "J10304-A69-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "sampleSeed": 20261169,
+      "sampleVariant": 2,
+      "contentAnswerSha256": "7866d4195c4f926ad59f39a7b84ec28db6124bc710ab5ad08c5b2a720b89ad57",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "74e28434-84d6-450c-a554-c71bbba6f5a6",
+      "problemCode": "J10304-A70-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "sampleSeed": 20261157,
+      "sampleVariant": 2,
+      "contentAnswerSha256": "c35829724577855aecff5fb37ed1df69ac87d5a723e804c2c9f966b8338f566c",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "60e69681-9dfc-4bfc-adb6-56bc59be294f",
+      "problemCode": "J10304-A71-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "sampleSeed": 20261150,
+      "sampleVariant": 3,
+      "contentAnswerSha256": "11a441dc27717ee00902ea592d9a722f15e11b064fa1c96f130a431a7e36c222",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "30b549a8-3a43-4a17-bbc7-7cc20524a106",
+      "problemCode": "J10304-A73-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q03",
+      "sampleSeed": 20261169,
+      "sampleVariant": 4,
+      "contentAnswerSha256": "2de3bafe28205e965a527f56e32a1e5f6602cd4aab06eb9bd67a1ed827c92e08",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "b750f5f7-e2ea-4d17-9c2e-aaf849d2b6fe",
+      "problemCode": "J10304-A75-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q03",
+      "sampleSeed": 20261139,
+      "sampleVariant": 3,
+      "contentAnswerSha256": "3ed7f6ce05b735afe06fe5f4c7b95a0fd8685738468717312b52d4901bf13eb6",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "a4ca61fb-df39-4609-887b-dfbb9dd44a72",
+      "problemCode": "J10304-A76-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "sampleSeed": 20261134,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "df12994f7d2ab06d68b49da673fab4193cd0b2393a443c31c74978ed60411b90",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "7662c795-5981-4882-a576-31230e72d758",
+      "problemCode": "J10304-A77-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "sampleSeed": 20261146,
+      "sampleVariant": 3,
+      "contentAnswerSha256": "782198f6140ddd3ff55e003cb13ce17e0db67e574e76176470e68fda1daafded",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "cb746d85-2b6b-48d9-addf-f0ab5c37a23e",
+      "problemCode": "J10304-A78-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q04",
+      "sampleSeed": 20261129,
+      "sampleVariant": 2,
+      "contentAnswerSha256": "8a20e444e0d31226bc2fddaf8394a55b30f640fa77bcb03b58858605e70272a5",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "d0d59b31-26a4-4a7d-a735-2911187ea89a",
+      "problemCode": "J10304-A84-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "sampleSeed": 20261130,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "e5be4376dd5f768c40fd984af8175cabfc734283e8e45d0be3fb921efe257d39",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "0f5a695b-4345-44b5-9fde-5775a3238d30",
+      "problemCode": "J10304-A86-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q04",
+      "sampleSeed": 20261129,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "0047fb6b8a2cd6678212d7232ee37a323da7e71457d0540c336714f250691df6",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "cc5f9411-e8b3-4bd2-b7b0-494a6ded0123",
+      "problemCode": "J10304-A98-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "sampleSeed": 20261185,
+      "sampleVariant": 1,
+      "contentAnswerSha256": "aeae1d59d6f4a35b63ee2d7cc767ed9a0ca7bbe0e40f4e00480e19400b360e73",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "82292435-e2aa-4380-85da-7e57d42c64e7",
+      "problemCode": "J10304-A99-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "sampleSeed": 20261175,
+      "sampleVariant": 2,
+      "contentAnswerSha256": "f0dc5b922006c04ddebb23eeaad47289207c33cad79cd40954e40e2951adc649",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "c5c8cf5f-3e69-4abd-a5a1-846c02a514ee",
+      "problemCode": "J10304-B01-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "sampleSeed": 20261151,
+      "sampleVariant": 1,
+      "contentAnswerSha256": "18155afc0974b80ef0293ab6b352eb4f4ee0aec307c5cd0bdf460e7c09f5d0d2",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "ad0c52b2-0264-4fed-bbf6-46181939f90f",
+      "problemCode": "J10304-B12-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "sampleSeed": 20261191,
+      "sampleVariant": 4,
+      "contentAnswerSha256": "a705ad5fe7fc10daade547d3f4860c84aa61646ab8c2e0ef22a4564953903fcb",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "342bd00e-337a-442f-b18d-32194b2811b5",
+      "problemCode": "J10304-B13-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "sampleSeed": 20261206,
+      "sampleVariant": 3,
+      "contentAnswerSha256": "7b0887a41f5f39efeccca425d5558314dc85cf09650b9d94b218cab30877e872",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "ed1faf42-428d-4d73-b81b-4cf5c57184a7",
+      "problemCode": "J10304-B14-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "sampleSeed": 20261173,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "d5954bd49d00947f7d71e8c742d5262248ebe71a00acd905d8f9de731dcfa974",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "c1b2e625-d431-4967-84a7-9d861737e64b",
+      "problemCode": "J10304-B19-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q03",
+      "sampleSeed": 20261175,
+      "sampleVariant": 4,
+      "contentAnswerSha256": "f5da189f66acea47387dbe35e931161140ba9213aa1587cd23ba516597876e3e",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "69c77d0a-d8e0-4ff0-b4d8-06d75942ffc6",
+      "problemCode": "J10304-B22-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q03",
+      "sampleSeed": 20261130,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "52468aa2c1165a9fcbebc1a31112f23ff1c0c1aa28109815f259b4c6bf60fb46",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "6688f55a-c063-46dc-9a8b-507bdeb95a56",
+      "problemCode": "J10304-B25-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "sampleSeed": 20261137,
+      "sampleVariant": 1,
+      "contentAnswerSha256": "42af9c836da07902f378985e3cee92d5f79a804f5c21b89ceb0d385c17092706",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "b274788a-9b94-4259-9e61-9ed11c6a7f6e",
+      "problemCode": "J10304-B29-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "sampleSeed": 20261148,
+      "sampleVariant": 4,
+      "contentAnswerSha256": "d44aa111a57f1770d6df1b9405afadcded33251fb6ae1ef3df3e44f74b110ae6",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "bb460812-467d-4108-93f6-dff05f1338e2",
+      "problemCode": "J10304-B34-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q03",
+      "sampleSeed": 20261214,
+      "sampleVariant": 3,
+      "contentAnswerSha256": "07aa9d5aed18be0bf3a0fb04171855c0bcde33ad455c448390b74c2644da179e",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "fa4456ad-880b-4ea1-b8e4-844b85788bac",
+      "problemCode": "J10304-B36-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q03",
+      "sampleSeed": 20261144,
+      "sampleVariant": 4,
+      "contentAnswerSha256": "5cbaa155079f0e108e929156af7cbbd9b5e3e1e3850ae5792354ccf12a5da391",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "5a8c5680-a9ef-43e6-9163-f4e394780342",
+      "problemCode": "J10304-B37-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q03",
+      "sampleSeed": 20261228,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "86dbd8db31901f542259ac1a58010ff74a3a77a3cdb87c32fe9ee4a98800fd3a",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "b48cf65b-5801-44f0-8ac6-ce6ddf791b2d",
+      "problemCode": "J10304-B38-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q03",
+      "sampleSeed": 20261133,
+      "sampleVariant": 3,
+      "contentAnswerSha256": "25af24be9b74e9d7dc6038c73abb8ddb7614efe71ab73bb2dca5ad592437a189",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "4db5b2a1-e4a2-4793-a493-0cbae429d9a4",
+      "problemCode": "J10304-B39-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q03",
+      "sampleSeed": 20261131,
+      "sampleVariant": 2,
+      "contentAnswerSha256": "c877f8dcad37e6970c64b0d9c045b12ab1c36abb9b0e55a167eaae0241faef19",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "c66a3851-19c9-4152-8cfa-5abedd7b2908",
+      "problemCode": "J10304-B40-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q03",
+      "sampleSeed": 20261143,
+      "sampleVariant": 1,
+      "contentAnswerSha256": "53439f567aeee18387bfbb15beb22cd10529d3b566b227eba11e89a984c3b11d",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "ca14c537-d26e-459c-b161-e1c40a6f0aff",
+      "problemCode": "J10304-B41-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q03",
+      "sampleSeed": 20261157,
+      "sampleVariant": 1,
+      "contentAnswerSha256": "4dc5d54157a8f5974aecbc47cc60125ae6bf583e3481897ee298902bd87010db",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "c49d9d98-1268-4988-95a4-f2e58f8bcf69",
+      "problemCode": "J10305-A33-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q05",
+      "sampleSeed": 20261130,
+      "sampleVariant": 3,
+      "contentAnswerSha256": "ce2b960e795c3c6d756e8f2f5b6120c19a473499a44f45e9f0af05c2806c4694",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "f59bf67e-9b4a-436b-b76f-7e619fdd239e",
+      "problemCode": "J10305-A34-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q05",
+      "sampleSeed": 20261129,
+      "sampleVariant": 4,
+      "contentAnswerSha256": "f77c609f7ac0548c3d1e7d1b6f046d2dc44f3a78d08874dcc31da09bc0a63f3c",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "41e51acb-6978-4f78-a9b8-3f9a94325991",
+      "problemCode": "J10305-A35-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q05",
+      "sampleSeed": 20261132,
+      "sampleVariant": 1,
+      "contentAnswerSha256": "8576b9f785bdfb104a0ae5965011889351065f6b8c9702510817d57b36df400f",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "0bed2085-f182-4ce6-a0c9-a59bf5993168",
+      "problemCode": "J10306-A18-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q07",
+      "sampleSeed": 20261129,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "c449837a2aa89579fe9a72927f0526cb6b9c37c686b7f73bf2da92b48183dc1f",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "08df2a79-c256-4e94-9111-0e32b329c5c8",
+      "problemCode": "J10306-A24-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q07",
+      "sampleSeed": 20261129,
+      "sampleVariant": 4,
+      "contentAnswerSha256": "6ef37d963f781d389914d017295247b60def91c802804caa333906af3be8887d",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "b8d89b62-88b8-4bac-9d98-6ac817f45619",
+      "problemCode": "J10306-A45-001",
+      "typeKey": "1-1|일차방정식의 풀이|10",
+      "sampleSeed": 20261129,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "24d55ae0289785d914e346a4a2c95576435fbad20b685b11fe05bf54e1255b45",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "4c6ddd27-c0a8-4f13-8b18-2844bab4a758",
+      "problemCode": "J10306-A54-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q07",
+      "sampleSeed": 20261129,
+      "sampleVariant": 1,
+      "contentAnswerSha256": "bd321e8944e8365ab45229d95e95256706df96be77250108980f067f367ed4af",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "e8b3d638-0e93-42e9-8558-025d75349b2a",
+      "problemCode": "J10306-A58-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q09",
+      "sampleSeed": 20261130,
+      "sampleVariant": 1,
+      "contentAnswerSha256": "38b596dd77e5e280de54f2414e5118a7dd98ffcaadc081e3d119ef3d9abf9eca",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "a80a7012-87e9-44b3-9e69-4d96269cbd92",
+      "problemCode": "J10306-A59-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q04",
+      "sampleSeed": 20261129,
+      "sampleVariant": 1,
+      "contentAnswerSha256": "db3e66add22930a0ba289e6b53ec5113b608ff0d20c3fd4f55775105037e5160",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "362a495d-ad6e-4784-9341-331b60b82c05",
+      "problemCode": "J10307-A15-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q06",
+      "sampleSeed": 20261129,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "ff3da827cd6172bfd40479c48bf994501029497a7ff9cff2a65552ba48b22591",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "0bcefeba-d1fc-431a-bb60-d22b402d0e01",
+      "problemCode": "J10307-A17-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q02",
+      "sampleSeed": 20261155,
+      "sampleVariant": 1,
+      "contentAnswerSha256": "5ebb47c5ad824684fe9ae826a72458405a36378fcfa93d8d762ec6229928cbcf",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "ab2dd394-3466-46f1-a328-ea582ae150b8",
+      "problemCode": "J10307-A21-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q02",
+      "sampleSeed": 20261181,
+      "sampleVariant": 4,
+      "contentAnswerSha256": "3b32b37254ba144c9c017b5be4944ed74bd385467f63b8dc959d60ab67754568",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "db057952-1782-469d-bd28-5e93e5acc75a",
+      "problemCode": "J10307-A23-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q02",
+      "sampleSeed": 20261131,
+      "sampleVariant": 2,
+      "contentAnswerSha256": "1bd565aaaae0fba3a00a6fcf6b93dcd861dd47baea0a127d68beaed2dfe503b3",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "5f5ec8f0-7a9d-4612-885e-b309ce1d1800",
+      "problemCode": "J10307-A24-001",
+      "typeKey": "1-1|일차방정식의 풀이|15",
+      "sampleSeed": 20261129,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "2405ccf9b4b94abe8940a918d5e3e07cee433a009ed28758b79f3370a0b1198a",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "5d744f52-0ad8-4dcc-b85e-a5b811735cc6",
+      "problemCode": "J10307-A25-001",
+      "typeKey": "1-1|일차방정식의 풀이|27",
+      "sampleSeed": 20261129,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "6d2d17e21a6b987b4b7b8828e99764f9fd45e1b864f9543f6f2c327bd13ac6f4",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "d1b81ac8-98e7-4d80-b37f-71a2b7ca0c12",
+      "problemCode": "J10307-A26-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q06",
+      "sampleSeed": 20261129,
+      "sampleVariant": 1,
+      "contentAnswerSha256": "f6afe16e0560a1e6d672ab0211f63dde8b4f9f84611009f7b5989664b348806c",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "a36f8d9d-3efc-4221-8e00-f14831845410",
+      "problemCode": "J10307-A27-001",
+      "typeKey": "1-1|일차방정식의 풀이|16",
+      "sampleSeed": 20261129,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "c5a29946d30b4514ae5f74ac7bbd3b044e786d7e1551ba8ce53fbb9ddf5c2d87",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "90188b29-eac4-460b-97c3-276cfaac48d8",
+      "problemCode": "J10307-A29-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q02",
+      "sampleSeed": 20261132,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "e6d32ea80e81f6ab5c2f02872a32c0353d8c589e223aabb80ad550d1d8921ff9",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "ec9ccfb5-80dc-49a2-a2a8-34fc905bc9d0",
+      "problemCode": "J10307-A30-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q02",
+      "sampleSeed": 20261134,
+      "sampleVariant": 3,
+      "contentAnswerSha256": "849fe9aaa4f26401180a81302e3ee4547840e8ae9c01c94ad19940d0424c20a1",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "32452b73-ab7c-4818-8dc8-b142ac8bbafa",
+      "problemCode": "J10307-A32-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q02",
+      "sampleSeed": 20261140,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "b75c954268de9f8a49a36e95400680566d065a334adfd6f7944f95f1a548b085",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "32dfdb35-6f36-47ff-9ced-914d26f3ebae",
+      "problemCode": "J10307-A33-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q02",
+      "sampleSeed": 20261136,
+      "sampleVariant": 4,
+      "contentAnswerSha256": "f5097793e050638b1713c58c833143edc133db926af93b70ebac6d51e6f54f24",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "ebcc971a-1e84-47f3-9616-7a903e61979d",
+      "problemCode": "J10307-A34-001",
+      "typeKey": "1-1|일차방정식의 풀이|16",
+      "sampleSeed": 20261129,
+      "sampleVariant": 1,
+      "contentAnswerSha256": "b95b8c0a738be5ce7e52fc01e34135f751d0989bf6713192eaae75301290de3f",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "86586af4-d6e7-45f3-a73b-3e6b2399a4ef",
+      "problemCode": "J10307-A35-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q02",
+      "sampleSeed": 20261162,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "464dd7f3e14917e26ce87fac86150edfdc3a697831f73445e3502f4d2cf4196a",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "2847a5f5-a793-4bda-bb5f-daafda9d0ab6",
+      "problemCode": "J10307-A38-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q02",
+      "sampleSeed": 20261132,
+      "sampleVariant": 2,
+      "contentAnswerSha256": "ea489aba46401055b583e6d3db42fdd074df974bc2128aa3c08c8b059df5e097",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "8acc91a4-dbd9-42c8-a01a-e369b2553f6f",
+      "problemCode": "J10307-A40-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q02",
+      "sampleSeed": 20261178,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "2bf5a7732fa1d62dd89a6f875cc987ebb224429bb8619ade7a37bcd6542f6c0e",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "ed94ef33-e28f-47db-b52f-4d1c619cb6d6",
+      "problemCode": "J10307-A43-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q02",
+      "sampleSeed": 20261142,
+      "sampleVariant": 1,
+      "contentAnswerSha256": "25593175ede8e1b7e2623d76d93b23c340acffc67090dc78f60a7a8c67b126f5",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "746dbbe7-a3b4-40f6-badd-9f92a2ac0be8",
+      "problemCode": "J10307-A44-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q02",
+      "sampleSeed": 20261137,
+      "sampleVariant": 3,
+      "contentAnswerSha256": "c6c27e6a665252e5dc94101bbde4b75b2672cbdafb9182bad378ec6db8a4b4e5",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "f507656e-cd8d-4e2f-8276-ab9053d0ce53",
+      "problemCode": "J10307-A47-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q02",
+      "sampleSeed": 20261166,
+      "sampleVariant": 1,
+      "contentAnswerSha256": "a60330d993059e496c27a7c681ab69d1d44ebbc54ef4a1238e3b080033196199",
+      "reviewedHashMatched": null
+    },
+    {
+      "id": "9d945670-e4bb-4dab-a2a8-ae300925adef",
+      "problemCode": "J10310-A16-001",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q08",
+      "sampleSeed": 20261129,
+      "sampleVariant": 0,
+      "contentAnswerSha256": "6bcae2f1cb39f84c04f0617177fab8ac02d0f4e02f8681389143bfdb52475697",
+      "reviewedHashMatched": null
+    }
+  ]
+}

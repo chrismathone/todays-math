@@ -25,6 +25,9 @@ import { M1_TEXTBOOK_CALC } from "./m1TextbookCalc";
 import { M1_TEXTBOOK_NUMBER } from "./m1TextbookNumber";
 import { M1_TEXTBOOK_ORDER } from "./m1TextbookOrder";
 import { M1_TEXTBOOK_FACTOR } from "./m1TextbookFactor";
+import { M1_TEXTBOOK_LINEAR } from "./m1TextbookLinear";
+import { M1_TEXTBOOK_EXPRESSION } from "./m1TextbookExpression";
+import { M1_TEXTBOOK_EQUATION } from "./m1TextbookEquation";
 import { M1EXTRA_TYPES } from "./m1Extra";
 import { M1_EXPR } from "./m1Expr";
 import { M1_GEO1 } from "./m1Geo1";
@@ -146,6 +149,10 @@ const ALL: TypeEntry[] = [
   ...M1_TEXTBOOK_NUMBER,
   ...M1_TEXTBOOK_ORDER,
   ...M1_TEXTBOOK_FACTOR,
+  // 교과서 T2 — 기존 키와 별도 난수 흐름으로 문자식·방정식을 확장한다.
+  ...M1_TEXTBOOK_LINEAR,
+  ...M1_TEXTBOOK_EXPRESSION,
+  ...M1_TEXTBOOK_EQUATION,
 ];
 
 const BY_KEY = new Map<string, TypeEntry>();

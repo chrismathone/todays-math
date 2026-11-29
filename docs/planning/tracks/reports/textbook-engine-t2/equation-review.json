@@ -1,0 +1,1070 @@
+{
+  "scope": {
+    "groups": 22,
+    "rowsRead": 82,
+    "replacementRows": 69,
+    "deferredRows": 13
+  },
+  "groups": [
+    {
+      "groupId": "m1-b-identity-parameter",
+      "decision": "기존 키 재사용·교과서 새 키",
+      "reason": "기존 05의 두 상수 합과 31의 단일 상수는 재사용한다. 두 상수를 각각 답하거나 부호·분모·괄호가 있는 식에서 곱이나 차를 묻는 경우 Q01이 해당 조건을 생성한다. 기존 91은 두 미지수가 함께 걸린 연립 조건이다.",
+      "typeKeys": [
+        "1-1|일차방정식의 풀이|05",
+        "1-1|일차방정식의 풀이|31",
+        "textbook-20261125|교과서 문자와 식|Q01"
+      ],
+      "reviewedCodes": [
+        "J10304-A23-001",
+        "J10304-A31-001",
+        "J10304-A35-001",
+        "J10304-A37-001",
+        "J10304-A39-001",
+        "J10304-A44-001",
+        "J10304-A56-001",
+        "J10304-A57-001",
+        "J10304-A58-001",
+        "J10304-A69-001",
+        "J10304-A70-001",
+        "J10304-A71-001",
+        "J10304-A76-001",
+        "J10304-A77-001",
+        "J10304-A84-001",
+        "J10304-A98-001",
+        "J10304-A99-001",
+        "J10304-B01-001",
+        "J10304-B12-001",
+        "J10304-B13-001",
+        "J10304-B14-001",
+        "J10304-B25-001",
+        "J10304-B29-001"
+      ]
+    },
+    {
+      "groupId": "m1-b-equation-parameter",
+      "decision": "기존 키 재사용·교과서 새 키",
+      "reason": "기존 15·16·27로 재현되는 지정근·공통근 문제를 먼저 대응했다. 양변의 분모·매개변수, 해의 배수, 후속 방정식은 Q02, 해의 부호와 자연수 개수는 Q06이 생성한다. 기존 17의 자연근 갈래는 집합 자체를 묻는다.",
+      "typeKeys": [
+        "1-1|일차방정식의 풀이|15",
+        "1-1|일차방정식의 풀이|16",
+        "1-1|일차방정식의 풀이|27",
+        "textbook-20261125|교과서 문자와 식|Q02",
+        "textbook-20261125|교과서 문자와 식|Q06"
+      ],
+      "reviewedCodes": [
+        "J10307-A15-001",
+        "J10307-A17-001",
+        "J10307-A21-001",
+        "J10307-A23-001",
+        "J10307-A24-001",
+        "J10307-A25-001",
+        "J10307-A26-001",
+        "J10307-A27-001",
+        "J10307-A29-001",
+        "J10307-A30-001",
+        "J10307-A32-001",
+        "J10307-A33-001",
+        "J10307-A34-001",
+        "J10307-A35-001",
+        "J10307-A38-001",
+        "J10307-A40-001",
+        "J10307-A43-001",
+        "J10307-A44-001",
+        "J10307-A47-001"
+      ]
+    },
+    {
+      "groupId": "m1-b-identity",
+      "decision": "교과서 새 키",
+      "reason": "기존 04는 개수만 답한다. Q03은 두 항등식의 위치를 답하거나 다른 문자의 제곱항이 소거되는 후보까지 판별해 개수를 답한다.",
+      "typeKeys": [
+        "textbook-20261125|교과서 문자와 식|Q03"
+      ],
+      "reviewedCodes": [
+        "J10304-A45-001",
+        "J10304-A73-001",
+        "J10304-A75-001",
+        "J10304-B19-001",
+        "J10304-B22-001",
+        "J10304-B34-001",
+        "J10304-B37-001"
+      ]
+    },
+    {
+      "groupId": "m1-b-equation-candidate",
+      "decision": "교과서 새 키",
+      "reason": "Q04는 공통 후보 또는 보기별 후보와 각 식의 양변을 대조해 한 개·두 개·각 항목 판정으로 답한다. 기존 33은 개수만 묻는다. 항상 참인 등식을 묻는 한 행은 원문 기준으로 Q03에 대응한다.",
+      "typeKeys": [
+        "textbook-20261125|교과서 문자와 식|Q03",
+        "textbook-20261125|교과서 문자와 식|Q04"
+      ],
+      "reviewedCodes": [
+        "J10304-A25-001",
+        "J10304-A28-001",
+        "J10304-A43-001",
+        "J10304-A78-001",
+        "J10304-A86-001"
+      ]
+    },
+    {
+      "groupId": "m1-b-linear-equation",
+      "decision": "기존 키 재사용·교과서 새 키",
+      "reason": "정수 계수 양변의 괄호 풀이는 기존 10을 쓴다. 기존 14에는 미지수인 비의 후항·기약분수 후속 요구가 없고 11에는 소수 괄호 전개가 없어 Q07에서 다룬다.",
+      "typeKeys": [
+        "1-1|일차방정식의 풀이|10",
+        "textbook-20261125|교과서 문자와 식|Q07"
+      ],
+      "reviewedCodes": [
+        "J10306-A18-001",
+        "J10306-A24-001",
+        "J10306-A45-001",
+        "J10306-A54-001"
+      ]
+    },
+    {
+      "groupId": "v-m1-core-equality-transform-9aea8011",
+      "decision": "교과서 새 키",
+      "reason": "그림은 후보 식 목록이다. 두 문자의 배수 관계에서 출발해 후보 전체 중 그 관계가 보장하는 두 식을 고른다.",
+      "typeKeys": [
+        "textbook-20261125|교과서 문자와 식|Q05"
+      ],
+      "reviewedCodes": [
+        "J10305-A33-001",
+        "J10305-A34-001",
+        "J10305-A35-001"
+      ]
+    },
+    {
+      "groupId": "v-m1-core-linear-equation-kind-eec1e7ef",
+      "decision": "교과서 새 키",
+      "reason": "보기 그림에서 이차항이 양변에서 소거되는 후보와 이차항이 남는 후보를 확인했다. 각 식을 정리해 일차방정식 개수를 센다.",
+      "typeKeys": [
+        "textbook-20261125|교과서 문자와 식|Q03"
+      ],
+      "reviewedCodes": [
+        "J10304-B36-001",
+        "J10304-B39-001",
+        "J10304-B40-001"
+      ]
+    },
+    {
+      "groupId": "v-m1-core-area-change-linear-8d167eb1",
+      "decision": "보류",
+      "reason": "시안 필요. 직각삼각형의 밑변 축소·높이 증가와 겹친 두 넓이의 차를 읽어야 한다. 활용 56의 한 삼각형 밑변 역산과 조건이 다르다. 시안 필요. 사다리꼴의 아랫변을 늘인 그림과 넓이 증가량으로 연장 길이를 찾는다. 활용 57은 기존 두 밑변의 차를 주므로 대신하지 않는다.",
+      "typeKeys": [],
+      "reviewedCodes": [
+        "J10312-A12-001",
+        "J10312-A24-001"
+      ]
+    },
+    {
+      "groupId": "v-m1-core-equality-kind-choice-eec1e7ef",
+      "decision": "교과서 새 키",
+      "reason": "보기 그림은 등식·부등식·식의 목록이다. 등호 없는 식과 부등식을 구별하고 등식 두 개를 모두 표시한다.",
+      "typeKeys": [
+        "textbook-20261125|교과서 문자와 식|Q03"
+      ],
+      "reviewedCodes": [
+        "J10304-B38-001",
+        "J10304-B41-001"
+      ]
+    },
+    {
+      "groupId": "v-m1-core-picture-balance-9aea8011",
+      "decision": "보류",
+      "reason": "시안 필요. 두 구매 묶음에서 종류별 그림 개수를 세고 서로 다른 물건 사이의 교환비를 정해야 한다. 계수만 인쇄한 등식은 구성 읽기를 생략한다. 시안 필요. 접시저울의 양쪽 공·추 개수와 평형을 읽어 공 여러 개의 무게를 구해야 한다. 등식 변형 문항만으로는 저울을 해석할 수 없다.",
+      "typeKeys": [],
+      "reviewedCodes": [
+        "J10305-A31-001",
+        "J10305-A32-001"
+      ]
+    },
+    {
+      "groupId": "m1-b-discount-installments",
+      "decision": "교과서 새 키",
+      "reason": "먼저 정액 적립금을 차감하고 남은 금액에 정률 할인을 적용한 뒤 같은 금액으로 나누어 한 달분을 구한다.",
+      "typeKeys": [
+        "textbook-20261125|교과서 문자와 식|Q08"
+      ],
+      "reviewedCodes": [
+        "J10310-A16-001"
+      ]
+    },
+    {
+      "groupId": "v-m1-core-equal-equation-roots-3af2eda7",
+      "decision": "교과서 새 키",
+      "reason": "그림 속 목록을 읽어 여러 방정식의 해를 각각 구하고, 같은 해가 나오는 두 식을 모두 고른다. 견본에도 정수·소수·분수 표현이 있다.",
+      "typeKeys": [
+        "textbook-20261125|교과서 문자와 식|Q04"
+      ],
+      "reviewedCodes": [
+        "J10306-A59-001"
+      ]
+    },
+    {
+      "groupId": "v-m1-core-equal-side-sum-3af2eda7",
+      "decision": "보류",
+      "reason": "시안 필요. 삼각형의 꼭짓점이 이웃 변과 공유되는 배치에서 각 변의 네 수를 선별한 뒤 서로 다른 두 문자를 구해야 한다.",
+      "typeKeys": [],
+      "reviewedCodes": [
+        "J10306-A57-001"
+      ]
+    },
+    {
+      "groupId": "v-m1-core-equation-first-wrong-step-3af2eda7",
+      "decision": "교과서 새 키",
+      "reason": "그림의 풀이 줄을 앞에서부터 검사해 처음 동치가 깨진 단계와 올바른 해를 함께 구한다. 견본은 소수 계수를 정수화할 때 한 상수에 배수를 빠뜨린 경우다.",
+      "typeKeys": [
+        "textbook-20261125|교과서 문자와 식|Q09"
+      ],
+      "reviewedCodes": [
+        "J10306-A58-001"
+      ]
+    },
+    {
+      "groupId": "v-m1-core-equation-step-operation-9aea8011",
+      "decision": "보류",
+      "reason": "시안 필요. 저울에서 실제로 같은 양을 덜어낸 장면과 식의 전개·이항·나눗셈 단계 중 어느 단계가 대응하는지 함께 제시해야 한다.",
+      "typeKeys": [],
+      "reviewedCodes": [
+        "J10305-A36-001"
+      ]
+    },
+    {
+      "groupId": "v-m1-core-growing-boundary-pattern-71d53f43",
+      "decision": "보류",
+      "reason": "시안 필요. 정사각형 테두리 배열의 점과 표의 위치를 대응시키고 여러 빈칸의 값을 합산한다. 활용 28은 수열의 한 항만 구한다.",
+      "typeKeys": [],
+      "reviewedCodes": [
+        "J10313-A18-001"
+      ]
+    },
+    {
+      "groupId": "v-m1-core-growing-cross-pattern-71d53f43",
+      "decision": "보류",
+      "reason": "시안 필요. X자 모양의 네 방향이 자라는 그림에서 단계별 일반식과 개수에서 단계를 되찾는 두 답이 필요하다. 활용 21·29는 한 줄 배열의 역산만 묻는다.",
+      "typeKeys": [],
+      "reviewedCodes": [
+        "J10313-A17-001"
+      ]
+    },
+    {
+      "groupId": "v-m1-core-growing-open-pattern-71d53f43",
+      "decision": "보류",
+      "reason": "시안 필요. 위가 열린 모양에서 양 옆과 밑변에 겹치는 점을 읽고 역산해야 한다. 활용 21·29의 도형 연결 규칙과 다르다.",
+      "typeKeys": [],
+      "reviewedCodes": [
+        "J10313-A15-001"
+      ]
+    },
+    {
+      "groupId": "v-m1-core-joined-block-pattern-71d53f43",
+      "decision": "보류",
+      "reason": "시안 필요. 처음 붙인 블록과 그 뒤로 반복되는 입체 모형을 구별해 총 블록 수를 세고 반복 횟수를 찾아야 한다.",
+      "typeKeys": [],
+      "reviewedCodes": [
+        "J10313-A16-001"
+      ]
+    },
+    {
+      "groupId": "v-m1-core-segment-linear-equation-3af2eda7",
+      "decision": "보류",
+      "reason": "시안 필요. 분할된 직사각형 두 부분의 긴 변과 전체 길이 표식을 읽어 방정식을 세워야 한다. 풀이 10은 완성된 일차방정식만 제공한다.",
+      "typeKeys": [],
+      "reviewedCodes": [
+        "J10306-A56-001"
+      ]
+    },
+    {
+      "groupId": "v-m1-core-ticket-ratio-total-99edbb2e",
+      "decision": "보류",
+      "reason": "시안 필요. 요금표의 무료 대상, 두 유료 인원수의 배수 관계, 총인원을 함께 사용해 입장료 총합을 구한다. 활용 06의 주어진 총액에서 개수를 구하는 문제와 다르다.",
+      "typeKeys": [],
+      "reviewedCodes": [
+        "J10308-A31-001"
+      ]
+    },
+    {
+      "groupId": "v-m1-core-trapezoid-area-inverse-8d167eb1",
+      "decision": "보류",
+      "reason": "시안 필요. 그림의 아랫변과 수직 높이가 고정된 사다리꼴에서 윗변을 역산한다. 활용 57은 아랫변의 수치 대신 두 밑변의 차를 주므로 그대로 대응하지 않는다.",
+      "typeKeys": [],
+      "reviewedCodes": [
+        "J10312-A23-001"
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "id": "e21889a0-fab7-414b-a2d8-11955276d2e0",
+      "problemCode": "J10304-A23-001",
+      "groupId": "m1-b-identity-parameter",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "reason": "양변에서 부호가 붙은 미지 계수와 상수항을 확인한 뒤 두 상수의 곱을 구한다. 견본의 답은 -18이다.",
+      "sampleSeed": 20261141,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "6630d4a7f5b6c805721ac3e111d0014e6bd73ec52f786dc31084b0eeb4efa510"
+    },
+    {
+      "id": "4a418d44-7f52-416f-bbe4-9ea1e38b0c1c",
+      "problemCode": "J10304-A25-001",
+      "groupId": "m1-b-equation-candidate",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q04",
+      "reason": "후보별로 다른 수를 각 방정식에 대입하여 해인 후보 두 개를 모두 고른다. 견본의 답은 ④, ⑤이다.",
+      "sampleSeed": 20261130,
+      "sampleVariant": 4,
+      "sourceRecordSha256": "aa0133e4c8f7ccc7c459fe9f486a3db455709174a36672d76c22d9a2934f8fba"
+    },
+    {
+      "id": "9bed4777-9783-439e-9a1a-4ce03711ad3b",
+      "problemCode": "J10304-A28-001",
+      "groupId": "m1-b-equation-candidate",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q03",
+      "reason": "보기의 부등식을 제외하고 나머지 식에서는 동류항 정리와 분배법칙으로 항상 참인 두 등식을 모두 고른다. 견본의 답은 ④, ⑤이다.",
+      "sampleSeed": 20261167,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "1be14dda01bd7982673f1360bb959b24ad4ef3029eb4706c92cfedc5a04cf216"
+    },
+    {
+      "id": "3edf8fbf-3aac-40ef-a7d3-be8f6d9081f7",
+      "problemCode": "J10304-A31-001",
+      "groupId": "m1-b-identity-parameter",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "reason": "한 상수가 일차식 전체를 곱하고 다른 상수가 더해진 꼴이다. 계수 비교로 첫 상수를 얻은 뒤 상수항에서 둘째 상수를 구해 곱한다. 견본의 답은 12이다.",
+      "sampleSeed": 20261137,
+      "sampleVariant": 2,
+      "sourceRecordSha256": "d08889398c0bbb99d63cdfa4369d564053da41bc3251f3445ae70603319bea83"
+    },
+    {
+      "id": "0ff983f8-393d-461e-b419-bda4de5b8220",
+      "problemCode": "J10304-A35-001",
+      "groupId": "m1-b-identity-parameter",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "reason": "양변의 분모를 처리하여 분자의 미지 계수와 분수 밖의 미지 상수를 각각 구한다. 견본의 답은 a=\\dfrac{1}{2}, b=-\\dfrac{17}{4}이다.",
+      "sampleSeed": 20261134,
+      "sampleVariant": 4,
+      "sourceRecordSha256": "63dbfc5eeafcad1fe1901450ccc611492d86a3240bb476eb18e6b62ced5b8c70"
+    },
+    {
+      "id": "081f0e85-ef89-498b-ac4c-cc1b0bd3e808",
+      "problemCode": "J10304-A37-001",
+      "groupId": "m1-b-identity-parameter",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "reason": "한쪽의 미지 계수와 다른 쪽 괄호 안의 미지 상수를 항별로 비교하여 차를 계산한다. 견본의 답은 5이다.",
+      "sampleSeed": 20261129,
+      "sampleVariant": 1,
+      "sourceRecordSha256": "3b24add0fb0d2915408e4a1d75e71d4dbeb1456a44ee6892f1a88c70122b7363"
+    },
+    {
+      "id": "b4fb52b6-e283-4c78-8795-fb0d09c91b4a",
+      "problemCode": "J10304-A39-001",
+      "groupId": "m1-b-identity-parameter",
+      "typeKey": "1-1|일차방정식의 풀이|05",
+      "reason": "기존 유형에서 한쪽 미지 계수와 반대쪽 미지 상수항을 항별로 비교하고 두 상수의 합을 구한다. 견본의 답은 -1이다.",
+      "sampleSeed": 20261129,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "de5dbc9d8e27f1f74dbe3776cf59e839810ecea42a16e2d1a71edaa8fcca4fc2"
+    },
+    {
+      "id": "2823fe5a-9095-487a-bf73-77b237caf25a",
+      "problemCode": "J10304-A43-001",
+      "groupId": "m1-b-equation-candidate",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q04",
+      "reason": "후보마다 지정된 수를 대입하여 네 개 방정식 각각의 참·거짓을 순서대로 표시한다. 분수 후보도 포함한다. 견본의 답은 (1) ○ (2) × (3) ○ (4) ○이다.",
+      "sampleSeed": 20261129,
+      "sampleVariant": 3,
+      "sourceRecordSha256": "cccb97d759bb1df7ce1cfd24e32584d2bd28534458f11d1de598a8fc10c23de3"
+    },
+    {
+      "id": "509ea9f5-1c50-4a61-8afd-0d60633bd8f9",
+      "problemCode": "J10304-A44-001",
+      "groupId": "m1-b-identity-parameter",
+      "typeKey": "1-1|일차방정식의 풀이|31",
+      "reason": "기존 유형의 해가 무수히 많다는 조건은 모든 x에서 성립한다는 조건과 같다. 한 괄호를 전개한 뒤 계수와 상수항이 동시에 일치할 단일 상수를 구한다. 견본의 답은 4이다.",
+      "sampleSeed": 20261129,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "11a1c60694795afc6d2c4ce81f747eb066ef15ec12f85bf06b4ad22641aaba00"
+    },
+    {
+      "id": "750f5415-c0c1-46f2-b5ad-96bee09668e2",
+      "problemCode": "J10304-A45-001",
+      "groupId": "m1-b-identity",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q03",
+      "reason": "보기의 부등식을 제외하고 나머지 식에서는 동류항 정리와 분배법칙으로 항상 참인 두 등식을 모두 고른다. 견본의 답은 ①, ③이다.",
+      "sampleSeed": 20261136,
+      "sampleVariant": 1,
+      "sourceRecordSha256": "63fb2c8d3d6919609b86ca8a49ea29906182d5eef18623133ff85bebdc6fd867"
+    },
+    {
+      "id": "50f58d97-6e9c-4771-ab43-9467c44b5c12",
+      "problemCode": "J10304-A56-001",
+      "groupId": "m1-b-identity-parameter",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "reason": "하나의 일차식에서 미지 일차항 계수와 상수항을 읽어 두 값을 순서대로 답한다. 견본의 답은 a=-6, b=-5이다.",
+      "sampleSeed": 20261155,
+      "sampleVariant": 3,
+      "sourceRecordSha256": "178af56d7dd58eabc24be7719c7e8f09cf4456ece4cc3d1685bb713fa87f2d83"
+    },
+    {
+      "id": "dab26c17-bcc6-46f7-ada8-b8494367ecd3",
+      "problemCode": "J10304-A57-001",
+      "groupId": "m1-b-identity-parameter",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "reason": "양변에 나뉜 미지 문자 중 하나가 음의 상수항으로 주어진다. 항별로 부호를 처리하여 두 상수를 각각 답한다. 견본의 답은 a=4, b=-4이다.",
+      "sampleSeed": 20261131,
+      "sampleVariant": 3,
+      "sourceRecordSha256": "5678ff82a35ee537a11c9b7e454f9cebf7fb291388fbe8cfaa48906df53071fd"
+    },
+    {
+      "id": "d1225870-f8bd-40aa-8173-73e0261e65d1",
+      "problemCode": "J10304-A58-001",
+      "groupId": "m1-b-identity-parameter",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "reason": "상수항을 먼저 쓴 좌변의 음의 미지 계수와 우변의 상수항을 비교하고 두 값을 각각 답한다. 견본의 답은 a=4, b=-5이다.",
+      "sampleSeed": 20261134,
+      "sampleVariant": 1,
+      "sourceRecordSha256": "8509cb34077dfcf065f0fef790624050f157442dfdf246724b873b4ba4ac821a"
+    },
+    {
+      "id": "80f0baf2-3cb4-4ad3-a824-f2bc3e21f9a5",
+      "problemCode": "J10304-A69-001",
+      "groupId": "m1-b-identity-parameter",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "reason": "하나의 일차식에서 미지 일차항 계수와 상수항을 읽어 두 값을 순서대로 답한다. 견본의 답은 a=6, b=-6이다.",
+      "sampleSeed": 20261169,
+      "sampleVariant": 2,
+      "sourceRecordSha256": "f2f43fd00f87de84ac22beabde2c1ede06c12ade08f28e749572ce8a66dcddb5"
+    },
+    {
+      "id": "74e28434-84d6-450c-a554-c71bbba6f5a6",
+      "problemCode": "J10304-A70-001",
+      "groupId": "m1-b-identity-parameter",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "reason": "양변에 나뉜 미지 문자 중 하나가 음의 상수항으로 주어진다. 항별로 부호를 처리하여 두 상수를 각각 답한다. 견본의 답은 a=-1, b=-1이다.",
+      "sampleSeed": 20261157,
+      "sampleVariant": 2,
+      "sourceRecordSha256": "8ce004345a3805be8936997347a50934a028411a14dd40cd6a15a20e770799fe"
+    },
+    {
+      "id": "60e69681-9dfc-4bfc-adb6-56bc59be294f",
+      "problemCode": "J10304-A71-001",
+      "groupId": "m1-b-identity-parameter",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "reason": "상수항을 먼저 쓴 좌변의 음의 미지 계수와 우변의 상수항을 비교하고 두 값을 각각 답한다. 견본의 답은 a=-4, b=-6이다.",
+      "sampleSeed": 20261150,
+      "sampleVariant": 3,
+      "sourceRecordSha256": "92664ed5b8d8ead655ff183afeab06b532a730f1530887b532411caaed5a9b29"
+    },
+    {
+      "id": "30b549a8-3a43-4a17-bbc7-7cc20524a106",
+      "problemCode": "J10304-A73-001",
+      "groupId": "m1-b-identity",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q03",
+      "reason": "각 후보의 양변을 정리하여 특정 값에서만 성립하거나 항상 거짓인 등식과 항등식을 구별한다. 동류항 정리와 분배법칙으로 얻는 두 항등식 모두가 정답이다. 견본의 답은 ①, ④이다.",
+      "sampleSeed": 20261169,
+      "sampleVariant": 4,
+      "sourceRecordSha256": "f2a13ac58b74837d6c7c0047b58f6fcd929086915ae647cb76301e01ac97ffd5"
+    },
+    {
+      "id": "b750f5f7-e2ea-4d17-9c2e-aaf849d2b6fe",
+      "problemCode": "J10304-A75-001",
+      "groupId": "m1-b-identity",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q03",
+      "reason": "등호 없는 식도 포함된 보기에서 동류항·분배법칙으로 양변이 항상 같은 두 식을 고른다. 견본의 답은 ②, ⑤이다.",
+      "sampleSeed": 20261139,
+      "sampleVariant": 3,
+      "sourceRecordSha256": "71aa764a9d6cd1e663ed0da42e20e19d6138c84a9d2e4a5942c1a4e39efa1384"
+    },
+    {
+      "id": "a4ca61fb-df39-4609-887b-dfbb9dd44a72",
+      "problemCode": "J10304-A76-001",
+      "groupId": "m1-b-identity-parameter",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "reason": "일차항 계수가 미지수와 주어진 수의 합 또는 차이다. 계수와 상수항에서 얻은 두 상수를 더한다. 견본의 답은 16이다.",
+      "sampleSeed": 20261134,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "ef405c8b0e6c03b10a78192f7603fd6007388a48ba5b0fba402e6155ded16fae"
+    },
+    {
+      "id": "7662c795-5981-4882-a576-31230e72d758",
+      "problemCode": "J10304-A77-001",
+      "groupId": "m1-b-identity-parameter",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "reason": "분수인 일차식을 전개하고 반대쪽 음의 분수 상수항까지 비교하여 두 상수의 차를 구한다. 견본의 답은 \\dfrac{3}{2}이다.",
+      "sampleSeed": 20261146,
+      "sampleVariant": 3,
+      "sourceRecordSha256": "ba28a9b83646eaa8f3086cfaa2fcfa685e92f7866058b335b6cca57dada3ef29"
+    },
+    {
+      "id": "cb746d85-2b6b-48d9-addf-f0ab5c37a23e",
+      "problemCode": "J10304-A78-001",
+      "groupId": "m1-b-equation-candidate",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q04",
+      "reason": "하나의 공통 후보값을 다섯 일차방정식에 넣고 그 값을 해로 갖는 식 하나를 고른다. 견본의 답은 ③이다.",
+      "sampleSeed": 20261129,
+      "sampleVariant": 2,
+      "sourceRecordSha256": "af447445e53c77967223576983f95544056e4a90eb1e0beb0914704cb58b94a6"
+    },
+    {
+      "id": "d0d59b31-26a4-4a7d-a735-2911187ea89a",
+      "problemCode": "J10304-A84-001",
+      "groupId": "m1-b-identity-parameter",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "reason": "두 괄호의 내부가 서로 반대인 두 곱을 비교하여 모든 x에 대해 성립시키는 미지 배수를 구한다. 견본의 답은 2이다.",
+      "sampleSeed": 20261130,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "2fee8cb040b740b474763462c6d4e2e9c3c1a2d54639ff8349cf2bba4ca7c251"
+    },
+    {
+      "id": "0f5a695b-4345-44b5-9fde-5775a3238d30",
+      "problemCode": "J10304-A86-001",
+      "groupId": "m1-b-equation-candidate",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q04",
+      "reason": "각 방정식에 딸린 수를 따로 대입하여 그 수가 해인 식 하나를 고른다. 견본의 답은 ②이다.",
+      "sampleSeed": 20261129,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "6574901ab095541fe5b23562fd6d94466c8d58f45f8242da5e62221349fc1575"
+    },
+    {
+      "id": "cc5f9411-e8b3-4bd2-b7b0-494a6ded0123",
+      "problemCode": "J10304-A98-001",
+      "groupId": "m1-b-identity-parameter",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "reason": "하나의 일차식에서 미지 일차항 계수와 상수항을 읽어 두 값을 순서대로 답한다. 견본의 답은 a=-3, b=4이다.",
+      "sampleSeed": 20261185,
+      "sampleVariant": 1,
+      "sourceRecordSha256": "ef2536df4a3f69219ad2d7fe91d67a5c22e98f16518908fe15be34380267410b"
+    },
+    {
+      "id": "82292435-e2aa-4380-85da-7e57d42c64e7",
+      "problemCode": "J10304-A99-001",
+      "groupId": "m1-b-identity-parameter",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "reason": "양변에 나뉜 미지 문자 중 하나가 음의 상수항으로 주어진다. 항별로 부호를 처리하여 두 상수를 각각 답한다. 견본의 답은 a=6, b=4이다.",
+      "sampleSeed": 20261175,
+      "sampleVariant": 2,
+      "sourceRecordSha256": "131ddd67822a63b95f0e45b2edba5da4f7a3889e11d28242a1bf897f96558c7f"
+    },
+    {
+      "id": "c5c8cf5f-3e69-4abd-a5a1-846c02a514ee",
+      "problemCode": "J10304-B01-001",
+      "groupId": "m1-b-identity-parameter",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "reason": "상수항을 먼저 쓴 좌변의 음의 미지 계수와 우변의 상수항을 비교하고 두 값을 각각 답한다. 견본의 답은 a=1, b=3이다.",
+      "sampleSeed": 20261151,
+      "sampleVariant": 1,
+      "sourceRecordSha256": "fd8cddaa593d06b7de4b8d6cd0497e15a7671fb38b2f08180de7893bbd0ba710"
+    },
+    {
+      "id": "ad0c52b2-0264-4fed-bbf6-46181939f90f",
+      "problemCode": "J10304-B12-001",
+      "groupId": "m1-b-identity-parameter",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "reason": "하나의 일차식에서 미지 일차항 계수와 상수항을 읽어 두 값을 순서대로 답한다. 견본의 답은 a=-6, b=-2이다.",
+      "sampleSeed": 20261191,
+      "sampleVariant": 4,
+      "sourceRecordSha256": "f3d135946f6138364bc70c978053c23da483d4f70d070b8335bee31b2dd02ea2"
+    },
+    {
+      "id": "342bd00e-337a-442f-b18d-32194b2811b5",
+      "problemCode": "J10304-B13-001",
+      "groupId": "m1-b-identity-parameter",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "reason": "양변에 나뉜 미지 문자 중 하나가 음의 상수항으로 주어진다. 항별로 부호를 처리하여 두 상수를 각각 답한다. 견본의 답은 a=-2, b=6이다.",
+      "sampleSeed": 20261206,
+      "sampleVariant": 3,
+      "sourceRecordSha256": "17d86a0170b2e768b399463b26dd265383a423df83f5608a421a645dae051f75"
+    },
+    {
+      "id": "ed1faf42-428d-4d73-b81b-4cf5c57184a7",
+      "problemCode": "J10304-B14-001",
+      "groupId": "m1-b-identity-parameter",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "reason": "상수항을 먼저 쓴 좌변의 음의 미지 계수와 우변의 상수항을 비교하고 두 값을 각각 답한다. 견본의 답은 a=3, b=2이다.",
+      "sampleSeed": 20261173,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "b5e6bc65edd17527a63413d414681f4d9a5bc29f38a22471d2eebacd5b4401a4"
+    },
+    {
+      "id": "c1b2e625-d431-4967-84a7-9d861737e64b",
+      "problemCode": "J10304-B19-001",
+      "groupId": "m1-b-identity",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q03",
+      "reason": "각 후보의 양변을 정리하여 특정 값에서만 성립하거나 항상 거짓인 등식과 항등식을 구별한다. 동류항 정리와 분배법칙으로 얻는 두 항등식 모두가 정답이다. 견본의 답은 ②, ④이다.",
+      "sampleSeed": 20261175,
+      "sampleVariant": 4,
+      "sourceRecordSha256": "72e55b0221650d50285f402e92d2c1a3f55809f18a30c23aa215e6f247419a1e"
+    },
+    {
+      "id": "69c77d0a-d8e0-4ff0-b4d8-06d75942ffc6",
+      "problemCode": "J10304-B22-001",
+      "groupId": "m1-b-identity",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q03",
+      "reason": "양변에서 같은 다른 문자의 제곱항이 소거되는 후보를 포함하여 모든 항등식의 개수를 센다. 견본의 답은 4개이다.",
+      "sampleSeed": 20261130,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "26f0a2c60e71c9d1e2ac2db81abf86005bf1c92b9e70f931009ef85ede2092c1"
+    },
+    {
+      "id": "6688f55a-c063-46dc-9a8b-507bdeb95a56",
+      "problemCode": "J10304-B25-001",
+      "groupId": "m1-b-identity-parameter",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "reason": "미지 일차항과 주어진 일차항을 모으고 반대쪽 괄호를 푼 뒤 미지 계수와 상수의 합을 구한다. 견본의 답은 -2이다.",
+      "sampleSeed": 20261137,
+      "sampleVariant": 1,
+      "sourceRecordSha256": "a450b19c1dc9d2c04cb1504990b94ca0ab84d738e04449437c80c7f878f35e0d"
+    },
+    {
+      "id": "b274788a-9b94-4259-9e61-9ed11c6a7f6e",
+      "problemCode": "J10304-B29-001",
+      "groupId": "m1-b-identity-parameter",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q01",
+      "reason": "좌변 상수항이 두 상수의 합이고 한 상수가 우변의 일차항 계수이기도 하다. 일치 조건에서 합을 구한다. 견본의 답은 1이다.",
+      "sampleSeed": 20261148,
+      "sampleVariant": 4,
+      "sourceRecordSha256": "0d0e578119be7c7141d1cf50753943c52e7981715ac819bd3fbeb42c970a3b05"
+    },
+    {
+      "id": "bb460812-467d-4108-93f6-dff05f1338e2",
+      "problemCode": "J10304-B34-001",
+      "groupId": "m1-b-identity",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q03",
+      "reason": "각 후보의 양변을 정리하여 특정 값에서만 성립하거나 항상 거짓인 등식과 항등식을 구별한다. 동류항 정리와 분배법칙으로 얻는 두 항등식 모두가 정답이다. 견본의 답은 ②, ⑤이다.",
+      "sampleSeed": 20261214,
+      "sampleVariant": 3,
+      "sourceRecordSha256": "42f9a69e1db7a8829519768768b5ff2e4abddd2874274754809a7099c4181aff"
+    },
+    {
+      "id": "fa4456ad-880b-4ea1-b8e4-844b85788bac",
+      "problemCode": "J10304-B36-001",
+      "groupId": "v-m1-core-linear-equation-kind-eec1e7ef",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q03",
+      "reason": "보기 그림에서 이차항이 양변에서 소거되는 후보와 이차항이 남는 후보를 확인했다. 각 식을 정리해 일차방정식 개수를 센다. 견본의 답은 4개이다.",
+      "sampleSeed": 20261144,
+      "sampleVariant": 4,
+      "sourceRecordSha256": "33b90aaf7bacf26b6821fc34991cff4eb298b0e99fdba12ed6f5573beb7a4dcb"
+    },
+    {
+      "id": "5a8c5680-a9ef-43e6-9163-f4e394780342",
+      "problemCode": "J10304-B37-001",
+      "groupId": "m1-b-identity",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q03",
+      "reason": "각 후보의 양변을 정리하여 특정 값에서만 성립하거나 항상 거짓인 등식과 항등식을 구별한다. 동류항 정리와 분배법칙으로 얻는 두 항등식 모두가 정답이다. 견본의 답은 ①, ②이다.",
+      "sampleSeed": 20261228,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "1cbd9d32234c6a418864e847945c4ba4ccf80137e61c6ef6aab5be53d0a408e5"
+    },
+    {
+      "id": "b48cf65b-5801-44f0-8ac6-ce6ddf791b2d",
+      "problemCode": "J10304-B38-001",
+      "groupId": "v-m1-core-equality-kind-choice-eec1e7ef",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q03",
+      "reason": "보기 그림은 등식·부등식·식의 목록이다. 등호 없는 식과 부등식을 구별하고 등식 두 개를 모두 표시한다. 견본의 답은 ③, ⑤이다.",
+      "sampleSeed": 20261133,
+      "sampleVariant": 3,
+      "sourceRecordSha256": "82b1c01c64a2f1b474e94aa7d6b0d317e74bd49c6d3a359bccf3aa24152118fc"
+    },
+    {
+      "id": "4db5b2a1-e4a2-4793-a493-0cbae429d9a4",
+      "problemCode": "J10304-B39-001",
+      "groupId": "v-m1-core-linear-equation-kind-eec1e7ef",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q03",
+      "reason": "보기 그림의 이차식, 이차항과 일차항이 함께 소거되는 식, 일차방정식을 구분하여 개수를 센다. 견본의 답은 2개이다.",
+      "sampleSeed": 20261131,
+      "sampleVariant": 2,
+      "sourceRecordSha256": "64b6ad8970484716222c38ce97b8fd5e26fa9a0ffa50bc0ef077c98db1180fd0"
+    },
+    {
+      "id": "c66a3851-19c9-4152-8cfa-5abedd7b2908",
+      "problemCode": "J10304-B40-001",
+      "groupId": "v-m1-core-linear-equation-kind-eec1e7ef",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q03",
+      "reason": "보기 그림의 등호 없는 식·일차항이 소거되는 식을 걸러 내고 일차방정식인 두 후보를 모두 가린다. 견본의 답은 ①, ③이다.",
+      "sampleSeed": 20261143,
+      "sampleVariant": 1,
+      "sourceRecordSha256": "0318acf5762a8fe6af6255c5edeb56d3883818518de9f534d6e02055131438c8"
+    },
+    {
+      "id": "ca14c537-d26e-459c-b161-e1c40a6f0aff",
+      "problemCode": "J10304-B41-001",
+      "groupId": "v-m1-core-equality-kind-choice-eec1e7ef",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q03",
+      "reason": "그림의 여섯 보기에는 수 사이의 등식과 문자가 있는 등식이 섞여 있다. 견본은 여섯 항목 각각에 ○·×를 적어 세 등식의 위치를 전부 가린다. 견본의 답은 (1) ○ (2) × (3) ○ (4) × (5) ○ (6) ×이다.",
+      "sampleSeed": 20261157,
+      "sampleVariant": 1,
+      "sourceRecordSha256": "977a8c1b073b76e0a67d0b685a66bbd5f92df93342014487fa6ec60fac5f3380"
+    },
+    {
+      "id": "c49d9d98-1268-4988-95a4-f2e58f8bcf69",
+      "problemCode": "J10305-A33-001",
+      "groupId": "v-m1-core-equality-transform-9aea8011",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q05",
+      "reason": "그림은 후보 식 목록이다. 두 문자의 배수 관계에서 출발해 후보 전체 중 그 관계가 보장하는 두 식을 고른다. 견본의 답은 ②, ③이다.",
+      "sampleSeed": 20261130,
+      "sampleVariant": 3,
+      "sourceRecordSha256": "41be04693e9e04ad26d10b4b92ce6d0462fca8475442995abfe9a8f615225f08"
+    },
+    {
+      "id": "f59bf67e-9b4a-436b-b76f-7e619fdd239e",
+      "problemCode": "J10305-A34-001",
+      "groupId": "v-m1-core-equality-transform-9aea8011",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q05",
+      "reason": "그림에서 읽은 공통 조건 a=b와 네 항목의 판정에 맞추어 공통 조건 아래 각 변형의 참·거짓을 순서대로 답한다. 견본의 답은 (1) × (2) ○ (3) × (4) ○이다.",
+      "sampleSeed": 20261129,
+      "sampleVariant": 4,
+      "sourceRecordSha256": "da4e5d4694a84a362f808f5b33e1b74a93126b4d603a991585a66d3fa443aeb3"
+    },
+    {
+      "id": "41e51acb-6978-4f78-a9b8-3f9a94325991",
+      "problemCode": "J10305-A35-001",
+      "groupId": "v-m1-core-equality-transform-9aea8011",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q05",
+      "reason": "그림은 전제와 결론이 각각 다른 네 항목이다. 견본도 매 항목의 전제에 따라 두 변형이 동치인지 개별 판정한다. 견본의 답은 (1) ○ (2) × (3) × (4) ×이다.",
+      "sampleSeed": 20261132,
+      "sampleVariant": 1,
+      "sourceRecordSha256": "92796c4f54f200c6411ae7069b814d750444c2962189c12f9ebbfc6a68eaf97d"
+    },
+    {
+      "id": "0bed2085-f182-4ce6-a0c9-a59bf5993168",
+      "problemCode": "J10306-A18-001",
+      "groupId": "m1-b-linear-equation",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q07",
+      "reason": "분수와 소수를 포함하는 비례식에서 외항·내항의 곱으로 해를 구하고 기약분수의 분모에서 분자를 뺀다. 견본의 답은 -4이다.",
+      "sampleSeed": 20261129,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "c8fbc6140e9c306e1c4e2d8ab0f12601bec55ee3316b2888cbd7602c5ed446e5"
+    },
+    {
+      "id": "08df2a79-c256-4e94-9111-0e32b329c5c8",
+      "problemCode": "J10306-A24-001",
+      "groupId": "m1-b-linear-equation",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q07",
+      "reason": "한 비의 두 항이 모두 미지수를 포함한다. 비례식의 두 곱을 같게 놓아 일차방정식을 풀고 비의 후항이 0이 아님을 확인한다. 견본의 답은 x=\\dfrac{8}{7}이다.",
+      "sampleSeed": 20261129,
+      "sampleVariant": 4,
+      "sourceRecordSha256": "cfb7d85bf97c81ea4b67b876d904a83766920dbb2a23df67fea8ea95d55c710d"
+    },
+    {
+      "id": "b8d89b62-88b8-4bac-9d98-6ac817f45619",
+      "problemCode": "J10306-A45-001",
+      "groupId": "m1-b-linear-equation",
+      "typeKey": "1-1|일차방정식의 풀이|10",
+      "reason": "기존 유형의 양변에 있는 괄호를 풀고 음의 계수를 분배하여 한 개의 해를 구한다. 견본의 답은 x=5이다.",
+      "sampleSeed": 20261129,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "d5552e7e7fedd778cc02de247aff0c8eca57d7bdcd90fd9e9c6595a1ed973e8d"
+    },
+    {
+      "id": "4c6ddd27-c0a8-4f13-8b18-2844bab4a758",
+      "problemCode": "J10306-A54-001",
+      "groupId": "m1-b-linear-equation",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q07",
+      "reason": "한 변에 소수 계수 일차식, 다른 변에 소수 계수 괄호의 배수가 있다. 계수를 정수화하고 분배하여 해를 구한다. 견본의 답은 x=1이다.",
+      "sampleSeed": 20261129,
+      "sampleVariant": 1,
+      "sourceRecordSha256": "65935f30e77b394004c5c3b0d37fee7619209bb285dccc25e9a47769689145d2"
+    },
+    {
+      "id": "e8b3d638-0e93-42e9-8558-025d75349b2a",
+      "problemCode": "J10306-A58-001",
+      "groupId": "v-m1-core-equation-first-wrong-step-3af2eda7",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q09",
+      "reason": "그림의 풀이 줄을 앞에서부터 검사해 처음 동치가 깨진 단계와 올바른 해를 함께 구한다. 견본은 소수 계수를 정수화할 때 한 상수에 배수를 빠뜨린 경우다. 견본의 답은 (1), x=1이다.",
+      "sampleSeed": 20261130,
+      "sampleVariant": 1,
+      "sourceRecordSha256": "5346e366f9a32340f6e0a5a78ab9eb75e8d7a6f8ce66c873f6c24f8dd580a284"
+    },
+    {
+      "id": "a80a7012-87e9-44b3-9e69-4d96269cbd92",
+      "problemCode": "J10306-A59-001",
+      "groupId": "v-m1-core-equal-equation-roots-3af2eda7",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q04",
+      "reason": "그림 속 목록을 읽어 여러 방정식의 해를 각각 구하고, 같은 해가 나오는 두 식을 모두 고른다. 견본에도 정수·소수·분수 표현이 있다. 견본의 답은 ③, ⑤이다.",
+      "sampleSeed": 20261129,
+      "sampleVariant": 1,
+      "sourceRecordSha256": "a70733b201f0374f13f884ad4ce45aa3d7aa3e8d066220a3c989e245843499b3"
+    },
+    {
+      "id": "362a495d-ad6e-4784-9341-331b60b82c05",
+      "problemCode": "J10307-A15-001",
+      "groupId": "m1-b-equation-parameter",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q06",
+      "reason": "분수식에서 해가 양수가 되는 매개변수 범위를 구하여 제시된 다섯 수 중 하나를 고른다. 견본의 답은 ③이다.",
+      "sampleSeed": 20261129,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "8c055fa0cca8a9184444389e28de987724711675eb0834e640f5f7c9147b2bf6"
+    },
+    {
+      "id": "0bcefeba-d1fc-431a-bb60-d22b402d0e01",
+      "problemCode": "J10307-A17-001",
+      "groupId": "m1-b-equation-parameter",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q02",
+      "reason": "양변의 서로 다른 분모에 같은 매개변수 식이 반복된다. 주어진 음의 해를 대입하여 매개변수를 결정한다. 견본의 답은 \\dfrac{9}{8}이다.",
+      "sampleSeed": 20261155,
+      "sampleVariant": 1,
+      "sourceRecordSha256": "265d69b59080b3860e1612c363821bfa819ea079a4e9ef871b26e7662593150d"
+    },
+    {
+      "id": "ab2dd394-3466-46f1-a328-ea582ae150b8",
+      "problemCode": "J10307-A21-001",
+      "groupId": "m1-b-equation-parameter",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q02",
+      "reason": "서로 다른 분모가 있는 양변에서 매개변수가 두 분자에 걸려 있다. 지정한 음의 해를 넣고 상수를 기약분수로 구한다. 견본의 답은 -\\dfrac{15}{7}이다.",
+      "sampleSeed": 20261181,
+      "sampleVariant": 4,
+      "sourceRecordSha256": "27d647448312590353ccd80599822ad0e60ec6a151f97b7700a9bb7fbc87cd2d"
+    },
+    {
+      "id": "db057952-1782-469d-bd28-5e93e5acc75a",
+      "problemCode": "J10307-A23-001",
+      "groupId": "m1-b-equation-parameter",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q02",
+      "reason": "매개변수가 한 변의 분자와 다른 변의 분수 밖에 걸려 있다. 지정한 음의 해를 대입하고 분모를 처리하여 상수 하나를 구한다. 견본의 답은 \\dfrac{8}{7}이다.",
+      "sampleSeed": 20261131,
+      "sampleVariant": 2,
+      "sourceRecordSha256": "2121dfcc2b32f87989456f7450eb4b7fdb00860fbad18dffb1b01b2b57e0b313"
+    },
+    {
+      "id": "5f5ec8f0-7a9d-4612-885e-b309ce1d1800",
+      "problemCode": "J10307-A24-001",
+      "groupId": "m1-b-equation-parameter",
+      "typeKey": "1-1|일차방정식의 풀이|15",
+      "reason": "기존 유형의 분수 갈래에서 지정된 해를 넣고 일차식의 미지 상수를 역산한다. 견본에서는 상수가 분자 안에 있다. 견본의 답은 -17이다.",
+      "sampleSeed": 20261129,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "b3fe4da6e81c9fb5edf253ebcb216a7b5e78f04446f655fe63e0355df747d77b"
+    },
+    {
+      "id": "5d744f52-0ad8-4dcc-b85e-a5b811735cc6",
+      "problemCode": "J10307-A25-001",
+      "groupId": "m1-b-equation-parameter",
+      "typeKey": "1-1|일차방정식의 풀이|27",
+      "reason": "기존 유형의 첫 정수 계수 방정식에서 구한 해를 둘째 방정식에 넣어 하나의 상수를 구한다. 견본의 답은 22이다.",
+      "sampleSeed": 20261129,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "d92228eb9c3d5505056f4d4e79edb98f4cca17623496216dc1460d5707b0940d"
+    },
+    {
+      "id": "d1b81ac8-98e7-4d80-b37f-71a2b7ca0c12",
+      "problemCode": "J10307-A26-001",
+      "groupId": "m1-b-equation-parameter",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q06",
+      "reason": "자연수인 해와 자연수인 매개변수의 조건을 함께 사용하여 가능한 매개변수의 개수를 센다. 견본의 답은 8개이다.",
+      "sampleSeed": 20261129,
+      "sampleVariant": 1,
+      "sourceRecordSha256": "f68f9e6e1ed681f3fd7bc0e547229fafa53fddb42da57885143f6418e5301480"
+    },
+    {
+      "id": "a36f8d9d-3efc-4221-8e00-f14831845410",
+      "problemCode": "J10307-A27-001",
+      "groupId": "m1-b-equation-parameter",
+      "typeKey": "1-1|일차방정식의 풀이|16",
+      "reason": "기존 유형에서 정수 계수 방정식의 해를 다른 정수 계수 방정식에 넣는다. 대입 뒤 상수가 유일하고 두 방정식 모두 그 해만 갖는다. 견본의 답은 -4이다.",
+      "sampleSeed": 20261129,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "c8c5dd0c6e17237a112f0f081de4b795cc78c7de33889eda2e436246721969e5"
+    },
+    {
+      "id": "90188b29-eac4-460b-97c3-276cfaac48d8",
+      "problemCode": "J10307-A29-001",
+      "groupId": "m1-b-equation-parameter",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q02",
+      "reason": "매개변수가 일차항의 계수와 반대쪽 분수식의 상수항에 동시에 들어 있다. 지정된 해를 대입해 상수 하나를 결정한다. 견본의 답은 36이다.",
+      "sampleSeed": 20261132,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "cd4414cb305959639781aa9e0fe3252dd2366172ff1aba911d2389db076e4a84"
+    },
+    {
+      "id": "ec9ccfb5-80dc-49a2-a2a8-34fc905bc9d0",
+      "problemCode": "J10307-A30-001",
+      "groupId": "m1-b-equation-parameter",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q02",
+      "reason": "지정된 해를 미지 배수가 곱해진 일차식에 넣어 매개변수를 구한 뒤 그 값을 소수 계수 방정식에 넣고 새 해를 구한다. 견본의 답은 x=-\\dfrac{17}{4}이다.",
+      "sampleSeed": 20261134,
+      "sampleVariant": 3,
+      "sourceRecordSha256": "27eb42360087a6c1910329702c2a43815a4db013f65b10b084e129236d530994"
+    },
+    {
+      "id": "32452b73-ab7c-4818-8dc8-b142ac8bbafa",
+      "problemCode": "J10307-A32-001",
+      "groupId": "m1-b-equation-parameter",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q02",
+      "reason": "미지 배수가 붙은 괄호와 매개변수·변수 곱이 있는 두 분수항의 차에서 지정근을 대입하여 매개변수를 역산한다. 견본의 답은 -\\dfrac{2}{5}이다.",
+      "sampleSeed": 20261140,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "9304d405eb07dd7aac7aef2ebd39d828290bf05d7516935819e6510b012e590a"
+    },
+    {
+      "id": "32dfdb35-6f36-47ff-9ced-914d26f3ebae",
+      "problemCode": "J10307-A33-001",
+      "groupId": "m1-b-equation-parameter",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q02",
+      "reason": "지정근으로 첫 식의 미지 계수를 구하고 독립된 둘째 소수 계수 방정식의 해도 구해 두 값을 순서대로 답한다. 견본의 답은 a=\\dfrac{23}{6}, b=-6이다.",
+      "sampleSeed": 20261136,
+      "sampleVariant": 4,
+      "sourceRecordSha256": "10c09e371b5982c2a0d9a2f3364014d3e9ee230629b480187fd687f37cd0875a"
+    },
+    {
+      "id": "ebcc971a-1e84-47f3-9616-7a903e61979d",
+      "problemCode": "J10307-A34-001",
+      "groupId": "m1-b-equation-parameter",
+      "typeKey": "1-1|일차방정식의 풀이|16",
+      "reason": "기존 유형에서 정수 계수 방정식의 해를 다른 정수 계수 방정식에 넣는다. 대입 뒤 상수가 유일하고 두 방정식 모두 그 해만 갖는다. 견본의 답은 19이다.",
+      "sampleSeed": 20261129,
+      "sampleVariant": 1,
+      "sourceRecordSha256": "5cd533452ce704626c93547ea1da8fb65cd150397b8f4a4d2b5a9e36c9dd5ef9"
+    },
+    {
+      "id": "86586af4-d6e7-45f3-a73b-3e6b2399a4ef",
+      "problemCode": "J10307-A35-001",
+      "groupId": "m1-b-equation-parameter",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q02",
+      "reason": "괄호와 소수 계수가 있는 첫 식의 해를 구하여 미지 배수와 미지 상수항을 포함하는 둘째 식에 대입한다. 견본의 답은 \\dfrac{2}{7}이다.",
+      "sampleSeed": 20261162,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "f37a86d0507e1dd8aad1864a49b8022a7953ff295db974713a0503ced1b2f4b9"
+    },
+    {
+      "id": "2847a5f5-a793-4bda-bb5f-daafda9d0ab6",
+      "problemCode": "J10307-A38-001",
+      "groupId": "m1-b-equation-parameter",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q02",
+      "reason": "분모를 처리해 공통근을 구하고 그 근에서 둘째 식의 상수를 얻은 뒤 공통근에서 상수를 뺀다. 견본의 답은 -\\dfrac{44}{3}이다.",
+      "sampleSeed": 20261132,
+      "sampleVariant": 2,
+      "sourceRecordSha256": "5165e1043ab822d07b2d4f09481950ca866ff38605b72ef717894553831c0dfd"
+    },
+    {
+      "id": "8acc91a4-dbd9-42c8-a01a-e369b2553f6f",
+      "problemCode": "J10307-A40-001",
+      "groupId": "m1-b-equation-parameter",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q02",
+      "reason": "분수와 소수, 괄호가 함께 있는 첫 식을 푼 뒤 같은 해를 가지는 둘째 식의 상수를 결정한다. 견본의 답은 -11이다.",
+      "sampleSeed": 20261178,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "46e7ca0ce3b71f29bc84c49012cf3c1f4499b19ce42c075e285b71514e1b3a24"
+    },
+    {
+      "id": "ed94ef33-e28f-47db-b52f-4d1c619cb6d6",
+      "problemCode": "J10307-A43-001",
+      "groupId": "m1-b-equation-parameter",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q02",
+      "reason": "한 방정식의 해에 주어진 배수를 곱한 값을 다른 방정식에 대입하여 분수식의 미지 상수를 구한다. 견본의 답은 -25이다.",
+      "sampleSeed": 20261142,
+      "sampleVariant": 1,
+      "sourceRecordSha256": "b8860df1866241535e439e12196d4c6923349485df8571d997ed3e78dc0c3967"
+    },
+    {
+      "id": "746dbbe7-a3b4-40f6-badd-9f92a2ac0be8",
+      "problemCode": "J10307-A44-001",
+      "groupId": "m1-b-equation-parameter",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q02",
+      "reason": "지정근을 두 변에 넣고 한쪽 괄호의 안에 있는 매개변수 하나를 구한다. 견본의 답은 2이다.",
+      "sampleSeed": 20261137,
+      "sampleVariant": 3,
+      "sourceRecordSha256": "9453f3f69eeff38ccf74dfb86341f6372bca9babb35894c5a8b5a3b5987d6124"
+    },
+    {
+      "id": "f507656e-cd8d-4e2f-8276-ab9053d0ce53",
+      "problemCode": "J10307-A47-001",
+      "groupId": "m1-b-equation-parameter",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q02",
+      "reason": "지정된 해를 넣고 괄호를 풀어 양변의 매개변수 항을 모은다. 견본의 답은 7이다.",
+      "sampleSeed": 20261166,
+      "sampleVariant": 1,
+      "sourceRecordSha256": "91252bec73d2969d810b273055484ee15b76f6b5bcb459ab3e1c1ee7fee5afe4"
+    },
+    {
+      "id": "9d945670-e4bb-4dab-a2a8-ae300925adef",
+      "problemCode": "J10310-A16-001",
+      "groupId": "m1-b-discount-installments",
+      "typeKey": "textbook-20261125|교과서 문자와 식|Q08",
+      "reason": "먼저 정액 적립금을 차감하고 남은 금액에 정률 할인을 적용한 뒤 같은 금액으로 나누어 한 달분을 구한다. 견본의 답은 3750원이다.",
+      "sampleSeed": 20261129,
+      "sampleVariant": 0,
+      "sourceRecordSha256": "6fa4c4ac17496bd1380e6050312f74eabad4d7eb9f19c09832c365be6f7d1771"
+    }
+  ],
+  "deferred": [
+    {
+      "id": "e90ea35e-f0e3-4faa-82fe-1f1a67422cd2",
+      "problemCode": "J10305-A31-001",
+      "groupId": "v-m1-core-picture-balance-9aea8011",
+      "reason": "시안 필요. 두 구매 묶음에서 종류별 그림 개수를 세고 서로 다른 물건 사이의 교환비를 정해야 한다. 계수만 인쇄한 등식은 구성 읽기를 생략한다."
+    },
+    {
+      "id": "4c88cfa8-ac11-42a1-8b4c-f4a96fac52d8",
+      "problemCode": "J10305-A32-001",
+      "groupId": "v-m1-core-picture-balance-9aea8011",
+      "reason": "시안 필요. 접시저울의 양쪽 공·추 개수와 평형을 읽어 공 여러 개의 무게를 구해야 한다. 등식 변형 문항만으로는 저울을 해석할 수 없다."
+    },
+    {
+      "id": "33e865cf-6ba2-44ef-8547-7c72d342e7d3",
+      "problemCode": "J10305-A36-001",
+      "groupId": "v-m1-core-equation-step-operation-9aea8011",
+      "reason": "시안 필요. 저울에서 실제로 같은 양을 덜어낸 장면과 식의 전개·이항·나눗셈 단계 중 어느 단계가 대응하는지 함께 제시해야 한다."
+    },
+    {
+      "id": "27d915fd-6a36-4c0f-9b2c-6ab5b9819938",
+      "problemCode": "J10306-A56-001",
+      "groupId": "v-m1-core-segment-linear-equation-3af2eda7",
+      "reason": "시안 필요. 분할된 직사각형 두 부분의 긴 변과 전체 길이 표식을 읽어 방정식을 세워야 한다. 풀이 10은 완성된 일차방정식만 제공한다."
+    },
+    {
+      "id": "fee50a2d-3b00-47e1-b816-3545539fe46d",
+      "problemCode": "J10306-A57-001",
+      "groupId": "v-m1-core-equal-side-sum-3af2eda7",
+      "reason": "시안 필요. 삼각형의 꼭짓점이 이웃 변과 공유되는 배치에서 각 변의 네 수를 선별한 뒤 서로 다른 두 문자를 구해야 한다."
+    },
+    {
+      "id": "82cf8788-eb5f-4fbf-bea0-94293155b011",
+      "problemCode": "J10308-A31-001",
+      "groupId": "v-m1-core-ticket-ratio-total-99edbb2e",
+      "reason": "시안 필요. 요금표의 무료 대상, 두 유료 인원수의 배수 관계, 총인원을 함께 사용해 입장료 총합을 구한다. 활용 06의 주어진 총액에서 개수를 구하는 문제와 다르다."
+    },
+    {
+      "id": "5e814eed-6721-460b-acf8-2365185c5f63",
+      "problemCode": "J10312-A12-001",
+      "groupId": "v-m1-core-area-change-linear-8d167eb1",
+      "reason": "시안 필요. 직각삼각형의 밑변 축소·높이 증가와 겹친 두 넓이의 차를 읽어야 한다. 활용 56의 한 삼각형 밑변 역산과 조건이 다르다."
+    },
+    {
+      "id": "e8b95fc9-8a4d-42c5-bb4a-9f87eca86e28",
+      "problemCode": "J10312-A23-001",
+      "groupId": "v-m1-core-trapezoid-area-inverse-8d167eb1",
+      "reason": "시안 필요. 그림의 아랫변과 수직 높이가 고정된 사다리꼴에서 윗변을 역산한다. 활용 57은 아랫변의 수치 대신 두 밑변의 차를 주므로 그대로 대응하지 않는다."
+    },
+    {
+      "id": "489a53e2-c7e6-4382-a5b5-ea2f302606ea",
+      "problemCode": "J10312-A24-001",
+      "groupId": "v-m1-core-area-change-linear-8d167eb1",
+      "reason": "시안 필요. 사다리꼴의 아랫변을 늘인 그림과 넓이 증가량으로 연장 길이를 찾는다. 활용 57은 기존 두 밑변의 차를 주므로 대신하지 않는다."
+    },
+    {
+      "id": "2dc43464-77f2-44a8-9a1f-e2c03c9edb59",
+      "problemCode": "J10313-A15-001",
+      "groupId": "v-m1-core-growing-open-pattern-71d53f43",
+      "reason": "시안 필요. 위가 열린 모양에서 양 옆과 밑변에 겹치는 점을 읽고 역산해야 한다. 활용 21·29의 도형 연결 규칙과 다르다."
+    },
+    {
+      "id": "95d63da8-ae2c-486b-8de0-e8f129a76ac6",
+      "problemCode": "J10313-A16-001",
+      "groupId": "v-m1-core-joined-block-pattern-71d53f43",
+      "reason": "시안 필요. 처음 붙인 블록과 그 뒤로 반복되는 입체 모형을 구별해 총 블록 수를 세고 반복 횟수를 찾아야 한다."
+    },
+    {
+      "id": "2a0ce3bb-7986-462d-9397-1c49e4e5ba67",
+      "problemCode": "J10313-A17-001",
+      "groupId": "v-m1-core-growing-cross-pattern-71d53f43",
+      "reason": "시안 필요. X자 모양의 네 방향이 자라는 그림에서 단계별 일반식과 개수에서 단계를 되찾는 두 답이 필요하다. 활용 21·29는 한 줄 배열의 역산만 묻는다."
+    },
+    {
+      "id": "f43365f1-9533-4aa6-8a39-3b1cbb02dfae",
+      "problemCode": "J10313-A18-001",
+      "groupId": "v-m1-core-growing-boundary-pattern-71d53f43",
+      "reason": "시안 필요. 정사각형 테두리 배열의 점과 표의 위치를 대응시키고 여러 빈칸의 값을 합산한다. 활용 28은 수열의 한 항만 구한다."
+    }
+  ]
+}

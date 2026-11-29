@@ -1,0 +1,101 @@
+{
+  "numTotalTestSuites": 1686,
+  "numPassedTestSuites": 1680,
+  "numFailedTestSuites": 6,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 13981,
+  "numPassedTests": 13850,
+  "numFailedTests": 3,
+  "numPendingTests": 128,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1795955802443,
+  "success": false,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "중1 5차b 확대 갈래 — ㉢ 형제와의 겹침"
+          ],
+          "fullName": "중1 5차b 확대 갈래 — ㉢ 형제와의 겹침 71X — 형제 중 가장 닮은 것이 기준선을 넘지 않는다",
+          "status": "failed",
+          "title": "71X — 형제 중 가장 닮은 것이 기준선을 넘지 않는다",
+          "duration": 69.91658300000017,
+          "failureMessages": [
+            "AssertionError: 1-1|문자의 사용과 식의 계산|71X 가장 닮은 형제 0.364: expected 0.36363636363636365 to be less than 0.35\n    at /Volumes/새 볼륨/today-worktrees/textbook-engine-t2/src/__tests__/unit/middleM1Top5b.test.ts:2098:62\n    at file:///Users/pss/Desktop/creative/today_/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///Users/pss/Desktop/creative/today_/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///Users/pss/Desktop/creative/today_/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///Users/pss/Desktop/creative/today_/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///Users/pss/Desktop/creative/today_/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///Users/pss/Desktop/creative/today_/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///Users/pss/Desktop/creative/today_/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64"
+          ],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1795955843948,
+      "endTime": 1795955846482.9539,
+      "status": "failed",
+      "message": "",
+      "name": "/Volumes/새 볼륨/today-worktrees/textbook-engine-t2/src/__tests__/unit/middleM1Top5b.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "중등 전 유형(1567) × 씨앗 200 — 흉한 표기(㈀~㈆)를 적지 않는다"
+          ],
+          "fullName": "중등 전 유형(1567) × 씨앗 200 — 흉한 표기(㈀~㈆)를 적지 않는다 'textbook-20261125|교과서 문자와 식|E01'",
+          "status": "failed",
+          "title": "'textbook-20261125|교과서 문자와 식|E01'",
+          "duration": 12.079917000000933,
+          "failureMessages": [
+            "AssertionError: expected [ '씨앗 60 [해설] 뜻 없는 등식을 적었다' ] to deeply equal []\n    at /Volumes/새 볼륨/today-worktrees/textbook-engine-t2/src/__tests__/unit/middleNotationAll.test.ts:249:44\n    at file:///Users/pss/Desktop/creative/today_/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///Users/pss/Desktop/creative/today_/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///Users/pss/Desktop/creative/today_/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///Users/pss/Desktop/creative/today_/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///Users/pss/Desktop/creative/today_/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///Users/pss/Desktop/creative/today_/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///Users/pss/Desktop/creative/today_/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+          ],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1795955804420,
+      "endTime": 1795955813489.1223,
+      "status": "failed",
+      "message": "",
+      "name": "/Volumes/새 볼륨/today-worktrees/textbook-engine-t2/src/__tests__/unit/middleNotationAll.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "T1 registry and compatibility"
+          ],
+          "fullName": "T1 registry and compatibility keeps the approved grade, section and operation tier under its own source",
+          "status": "failed",
+          "title": "keeps the approved grade, section and operation tier under its own source",
+          "duration": 37.668542,
+          "failureMessages": [
+            "AssertionError: expected [ …(50) ] to deeply equal [ …(30) ]\n    at /Volumes/새 볼륨/today-worktrees/textbook-engine-t2/src/__tests__/unit/middleTextbookIntegration.test.ts:24:45\n    at file:///Users/pss/Desktop/creative/today_/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///Users/pss/Desktop/creative/today_/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///Users/pss/Desktop/creative/today_/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///Users/pss/Desktop/creative/today_/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///Users/pss/Desktop/creative/today_/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///Users/pss/Desktop/creative/today_/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///Users/pss/Desktop/creative/today_/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64"
+          ],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1795955866947,
+      "endTime": 1795955867557.974,
+      "status": "failed",
+      "message": "",
+      "name": "/Volumes/새 볼륨/today-worktrees/textbook-engine-t2/src/__tests__/unit/middleTextbookIntegration.test.ts"
+    }
+  ],
+  "filteredToFailedResults": true
+}

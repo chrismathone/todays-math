@@ -1,0 +1,52 @@
+
+ RUN  v4.1.11 /Volumes/새 볼륨/today-worktrees/today_/textbook-t2-expression
+
+ ❯ src/__tests__/unit/middleTextbookExpression.test.ts (7 tests | 2 failed) 308ms
+     × registers the textbook families and varies their seeded questions 59ms
+   × compares all printed substitution results and preserves the requested ordering 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/__tests__/unit/middleTextbookExpression.test.ts > T2 expression families > registers the textbook families and varies their seeded questions
+AssertionError: expected [ 'E01', 'E02', 'E03', 'E04', 'E05' ] to deeply equal [ 'E01', 'E02', 'E03', 'E04', …(2) ]
+
+- Expected
++ Received
+
+@@ -2,7 +2,6 @@
+    "E01",
+    "E02",
+    "E03",
+    "E04",
+    "E05",
+-   "E06",
+  ]
+
+ ❯ src/__tests__/unit/middleTextbookExpression.test.ts:54:58
+     52| describe("T2 expression families", () => {
+     53|   it("registers the textbook families and varies their seeded question…
+     54|     expect(M1_TEXTBOOK_EXPRESSION.map((e) => e.rpmType)).toEqual([
+       |                                                          ^
+     55|       "E01",
+     56|       "E02",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/__tests__/unit/middleTextbookExpression.test.ts > compares all printed substitution results and preserves the requested ordering
+TypeError: Cannot read properties of undefined (reading 'handler')
+ ❯ sample src/__tests__/unit/middleTextbookExpression.test.ts:36:16
+     34| function sample(id: string, seed: number) {
+     35|   const entry = M1_TEXTBOOK_EXPRESSION.find((e) => e.rpmType === id)!;
+     36|   return entry.handler(createRng(seed));
+       |                ^
+     37| }
+     38| function simpleAnswer(v: Frac) {
+ ❯ src/__tests__/unit/middleTextbookExpression.test.ts:322:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 5 passed (7)
+   Start at  21:23:21
+   Duration  1.02s (transform 227ms, setup 353ms, import 19ms, tests 308ms, environment 283ms)

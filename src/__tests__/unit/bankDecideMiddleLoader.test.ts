@@ -157,17 +157,22 @@ describe("B5: 중등 적재 행의 실제 오답 배선", () => {
         "utf8",
       ),
     );
-    // 2026-11-25 교과서 엔진 T1 — 승인 목록(approved-types.json)의 30유형만 더 허용한다.
-    const textbook = JSON.parse(
-      readFileSync(
-        "docs/planning/tracks/reports/textbook-engine-t1/approved-types.json",
-        "utf8",
-      ),
-    ) as { types: { key: string }[] };
+    // 교과서 엔진 T1·T2 — 두 승인 목록의 키만 추가하며 T1은 그대로 보존한다.
+    const textbookKeys = ["textbook-engine-t1", "textbook-engine-t2"].flatMap(
+      (track) => {
+        const approval = JSON.parse(
+          readFileSync(
+            `docs/planning/tracks/reports/${track}/approved-types.json`,
+            "utf8",
+          ),
+        ) as { types: { key: string }[] };
+        return approval.types.map((type) => type.key);
+      },
+    );
     expect(added).toEqual(
       [
         ...plans[1].targets.flatMap((t: { typeKeys: string[] }) => t.typeKeys),
-        ...textbook.types.map((t) => t.key),
+        ...textbookKeys,
       ].sort(),
     );
     expect(before.templates.length).toBeGreaterThan(1000);
