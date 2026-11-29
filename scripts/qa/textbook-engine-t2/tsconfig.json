@@ -1,0 +1,19 @@
+{
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": {
+    "incremental": false,
+    "noEmit": true,
+    "types": ["node"],
+    "typeRoots": ["../../../node_modules/@types"]
+  },
+  "include": [
+    "../../../src/lib/middle/**/*.ts",
+    "../../../src/__tests__/unit/middleTextbook*.ts",
+    "../../../src/__tests__/unit/middleTypeCoverage.test.ts",
+    "../../../src/__tests__/unit/middleTierYeonsan.test.ts",
+    "../../../src/__tests__/unit/middleM1Top5b.test.ts",
+    "../../../src/__tests__/unit/bankDecideMiddleLoader.test.ts",
+    "./*.ts"
+  ],
+  "exclude": ["../../../node_modules"]
+}

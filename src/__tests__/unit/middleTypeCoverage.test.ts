@@ -25,6 +25,7 @@ import { describe, expect, it } from "vitest";
 import { registeredTypes } from "../../lib/middle/generate";
 import { extensionNumberReason } from "../helpers/rpmCatalog";
 import textbookApproval from "../../../docs/planning/tracks/reports/textbook-engine-t1/approved-types.json";
+import textbookT2Approval from "../../../docs/planning/tracks/reports/textbook-engine-t2/approved-types.json";
 
 const TEST_DIR = path.resolve(process.cwd(), "src/__tests__/unit");
 const SELF = "middleTypeCoverage.test.ts";
@@ -45,7 +46,7 @@ const authoredStems = JSON.parse(
   grade: string;
   unitSection: string;
 }[];
-const textbookStems = textbookApproval.types;
+const textbookStems = [...textbookApproval.types, ...textbookT2Approval.types];
 const textbookKeys = new Set(textbookStems.map((e) => e.key));
 
 function middleTestSources(): { file: string; src: string }[] {
@@ -82,7 +83,7 @@ describe("중학 유형 시험 커버리지 — 분모를 지킨다", () => {
     ).toEqual([]);
   });
 
-  it("RPM은 색인 정본, 자작 12유형·교과서 30유형은 각 승인 목록과 정확히 같다", () => {
+  it("RPM은 색인 정본, 자작 12유형·교과서 T1·T2는 각 승인 목록과 정확히 같다", () => {
     // 왜: 세션마다 중단원 이름을 **손으로 적는다**. 정본은 「일차함수와 그 그래프」
     // 뒤에 **얇은 공백(U+2009)** 을 쓰는데 보통 공백으로 적으면 어디서도 안 걸린다 —
     // 실제로 m2Func 가 그렇게 등록돼 있었고, 그 자리를 고치는 날 다른 시험의
@@ -105,8 +106,8 @@ describe("중학 유형 시험 커버리지 — 분모를 지킨다", () => {
         .sort(),
     ).toEqual([...authoredKeys].sort());
     expect(textbookApproval.rpmBook).toBe("textbook-20261125");
-    expect(textbookStems).toHaveLength(30);
-    expect([...textbookKeys].sort()).toEqual(
+    expect(textbookApproval.types).toHaveLength(30);
+    expect(textbookApproval.types.map((e) => e.key).sort()).toEqual(
       [
         "C01",
         "C02",
@@ -142,6 +143,16 @@ describe("중학 유형 시험 커버리지 — 분모를 지킨다", () => {
         .map((id) => `textbook-20261125|교과서 수와 연산|${id}`)
         .sort(),
     );
+    expect(textbookT2Approval.rpmBook).toBe("textbook-20261125");
+    expect(textbookT2Approval.types.length).toBeGreaterThan(0);
+    expect(textbookKeys.size).toBe(textbookStems.length);
+    for (const entry of textbookT2Approval.types) {
+      expect(entry.rpmMinor).toBe("교과서 문자와 식");
+      expect(entry.key).toBe(
+        `${entry.rpmBook}|${entry.rpmMinor}|${entry.rpmType}`,
+      );
+      expect(entry.rpmType).toMatch(/^[ELQ]\d{2}$/);
+    }
     expect(
       registeredTypes()
         .filter((e) => e.rpmBook === "textbook-20261125")

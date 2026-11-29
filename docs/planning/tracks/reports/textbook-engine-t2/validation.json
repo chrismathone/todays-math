@@ -1,0 +1,89 @@
+{
+  "date": "2026-11-29",
+  "branch": "phase/textbook-engine-t2",
+  "baselineCommit": "d3f5d43675953e925d51b67b220a905ea909d683",
+  "counts": {
+    "sourceRows": 500,
+    "groups": 43,
+    "acceptedRows": 440,
+    "deferredRows": 60,
+    "fullyAcceptedGroups": 18,
+    "partlyAcceptedGroups": 5,
+    "fullyDeferredGroups": 20,
+    "newTypes": 20,
+    "reusedTypes": 11,
+    "newTypeRows": 408,
+    "reusedTypeRows": 32
+  },
+  "vitest": {
+    "command": "python3 scripts/qa/textbook-engine-t2/run-relevant-tests.py",
+    "maxWorkers": 3,
+    "singleSessionAtATime": true,
+    "files": 92,
+    "passed": 13854,
+    "skipped": 128,
+    "failed": 0,
+    "durationSeconds": 74.21,
+    "success": true,
+    "report": "middle-all.json"
+  },
+  "legacy": {
+    "keys": 1547,
+    "samples": 4641,
+    "changes": []
+  },
+  "preview": {
+    "types": 31,
+    "samples": 93,
+    "seeds": [
+      20261129,
+      173,
+      9049
+    ],
+    "strictKatexErrors": 0,
+    "figureErrors": 0,
+    "viewportWidths": [
+      800,
+      390
+    ],
+    "browser": "Orca single pinned page",
+    "renderKatexErrors": 0,
+    "horizontalOverflows": 0,
+    "fontErrors": 0
+  },
+  "ledger": {
+    "rebuildCheck": true,
+    "guardTestsPassed": 7,
+    "sampleReplay": {
+      "newTypes": 20,
+      "rows": 440,
+      "sourceKeys": 31,
+      "hashCheckedRows": 180,
+      "sampleHashMismatches": []
+    }
+  },
+  "typecheck": {
+    "command": "node --max-old-space-size=4096 node_modules/typescript/bin/tsc --project scripts/qa/textbook-engine-t2/tsconfig.json --pretty false",
+    "exitCode": 0,
+    "scope": "middle engine, textbook tests, changed registration tests and T2 QA TypeScript"
+  },
+  "eslint": {
+    "exitCode": 0,
+    "scope": "changed TypeScript files including integration and QA tools"
+  },
+  "visualChecks": [
+    "E01-mobile.png",
+    "E02.png",
+    "L03.png",
+    "Q02.png",
+    "Q09.png"
+  ],
+  "externalPreviewDirectory": "/Volumes/새 볼륨/today-backups/textbook-engine-t2-preview",
+  "dbWrites": 0,
+  "dbLoads": 0,
+  "dbLocks": 0,
+  "paidApiCalls": 0,
+  "productionBuilds": 0,
+  "pushes": 0,
+  "mainMerge": false
+}

@@ -1,0 +1,1201 @@
+{
+  "summary": {
+    "types": 31,
+    "samples": 93,
+    "seeds": [
+      20261129,
+      173,
+      9049
+    ],
+    "strictKatexErrors": 0,
+    "figureErrors": 0,
+    "viewportWidths": [
+      800,
+      390
+    ],
+    "browser": "Orca single pinned page",
+    "renderKatexErrors": 0,
+    "horizontalOverflows": 0,
+    "fontErrors": 0
+  },
+  "results": [
+    {
+      "key": "1-1|문자의 사용과 식의 계산|01",
+      "title": "곱셈 기호와 나눗셈 기호의 생략",
+      "unitSection": "문자의 사용과 식의 값",
+      "declaredDifficulty": "기본",
+      "publicDifficulties": [
+        "연산"
+      ],
+      "seeds": [
+        20261129,
+        173,
+        9049
+      ],
+      "file": "01-8dc969e8.html",
+      "contentSha256": "ea63b34da2aca7fc82d2b4f9f58e061a5ae6bbf6ca6b6b3abaede49ac1bf1d9a",
+      "strictErrors": [],
+      "figureErrors": [],
+      "measurements": [
+        {
+          "width": 800,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 800
+        },
+        {
+          "width": 390,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 390
+        }
+      ]
+    },
+    {
+      "key": "1-1|문자의 사용과 식의 계산|06",
+      "title": "식의 값 구하기 분모에 분수 대입하기",
+      "unitSection": "문자의 사용과 식의 값",
+      "declaredDifficulty": "응용",
+      "publicDifficulties": [
+        "응용"
+      ],
+      "seeds": [
+        20261129,
+        173,
+        9049
+      ],
+      "file": "06-0d67ff16.html",
+      "contentSha256": "325ae237a8bbf8b355309197c082dcf1794a5f871b0a163d8a0395cfa83aadd6",
+      "strictErrors": [],
+      "figureErrors": [],
+      "measurements": [
+        {
+          "width": 800,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 800
+        },
+        {
+          "width": 390,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 390
+        }
+      ]
+    },
+    {
+      "key": "1-1|문자의 사용과 식의 계산|11",
+      "title": "일차식과 수의 곱셈 나눗셈",
+      "unitSection": "일차식의 뜻Ⅱ",
+      "declaredDifficulty": "기본",
+      "publicDifficulties": [
+        "연산"
+      ],
+      "seeds": [
+        20261129,
+        173,
+        9049
+      ],
+      "file": "11-d8bbc16e.html",
+      "contentSha256": "8e9901c9156d0505f3ddd19f9072f8ae57eebbb823c3e30b9ad18d0bd58d900c",
+      "strictErrors": [],
+      "figureErrors": [],
+      "measurements": [
+        {
+          "width": 800,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 800
+        },
+        {
+          "width": 390,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 390
+        }
+      ]
+    },
+    {
+      "key": "1-1|문자의 사용과 식의 계산|18",
+      "title": "바르게 계산한 식 구하기",
+      "unitSection": "일차식의 뜻Ⅱ",
+      "declaredDifficulty": "심화하",
+      "publicDifficulties": [
+        "심화하"
+      ],
+      "seeds": [
+        20261129,
+        173,
+        9049
+      ],
+      "file": "18-45095e60.html",
+      "contentSha256": "9eb6057b1456f33c56d12d98468eb03488f36b2e2699f075f7eca91b5f98b0f3",
+      "strictErrors": [],
+      "figureErrors": [],
+      "measurements": [
+        {
+          "width": 800,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 800
+        },
+        {
+          "width": 390,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 390
+        }
+      ]
+    },
+    {
+      "key": "1-1|문자의 사용과 식의 계산|22",
+      "title": "다항식의 차수",
+      "unitSection": "일차식의 뜻Ⅰ",
+      "declaredDifficulty": "기본",
+      "publicDifficulties": [
+        "기본"
+      ],
+      "seeds": [
+        20261129,
+        173,
+        9049
+      ],
+      "file": "22-6ea2112d.html",
+      "contentSha256": "7bf275a0d127d527f49337fd25f0bd21c1498630d352a4c192acb04e91523271",
+      "strictErrors": [],
+      "figureErrors": [],
+      "measurements": [
+        {
+          "width": 800,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 800
+        },
+        {
+          "width": 390,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 390
+        }
+      ]
+    },
+    {
+      "key": "1-1|일차방정식의 풀이|05",
+      "title": "항등식이 되는 조건",
+      "unitSection": "방정식과 그 해",
+      "declaredDifficulty": "응용",
+      "publicDifficulties": [
+        "응용"
+      ],
+      "seeds": [
+        20261129,
+        173,
+        9049
+      ],
+      "file": "05-0aea3a1b.html",
+      "contentSha256": "44d4aa98e1a07d411d88c96ac6ec448cd9e0e1c2052d129dbdf2bb73bf3ad559",
+      "strictErrors": [],
+      "figureErrors": [],
+      "measurements": [
+        {
+          "width": 800,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 800
+        },
+        {
+          "width": 390,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 390
+        }
+      ]
+    },
+    {
+      "key": "1-1|일차방정식의 풀이|10",
+      "title": "일차방정식의 풀이",
+      "unitSection": "일차방정식의 풀이",
+      "declaredDifficulty": "기본",
+      "publicDifficulties": [
+        "연산"
+      ],
+      "seeds": [
+        20261129,
+        173,
+        9049
+      ],
+      "file": "10-fd706097.html",
+      "contentSha256": "a33cb3b013b92493414d7cf0d14616a39150fc0ce72845cfc4bf942b8f95748c",
+      "strictErrors": [],
+      "figureErrors": [],
+      "measurements": [
+        {
+          "width": 800,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 800
+        },
+        {
+          "width": 390,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 390
+        }
+      ]
+    },
+    {
+      "key": "1-1|일차방정식의 풀이|15",
+      "title": "일차방정식의 해가 주어진 경우",
+      "unitSection": "일차방정식의 활용(해의 응용)",
+      "declaredDifficulty": "응용",
+      "publicDifficulties": [
+        "응용"
+      ],
+      "seeds": [
+        20261129,
+        173,
+        9049
+      ],
+      "file": "15-4c6b0455.html",
+      "contentSha256": "936268bdf56a4f48e5ed679164c81c0304339991bfcc37056e0e1cadc43cd208",
+      "strictErrors": [],
+      "figureErrors": [],
+      "measurements": [
+        {
+          "width": 800,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 800
+        },
+        {
+          "width": 390,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 390
+        }
+      ]
+    },
+    {
+      "key": "1-1|일차방정식의 풀이|16",
+      "title": "두 일차방정식의 해가 서로 같은 경우",
+      "unitSection": "일차방정식의 활용(해의 응용)",
+      "declaredDifficulty": "심화하",
+      "publicDifficulties": [
+        "심화하"
+      ],
+      "seeds": [
+        20261129,
+        173,
+        9049
+      ],
+      "file": "16-581e9b06.html",
+      "contentSha256": "4bdd8b1b1e27ace740ce3825e218914ff70ed495b89627684f450ecb36480822",
+      "strictErrors": [],
+      "figureErrors": [],
+      "measurements": [
+        {
+          "width": 800,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 800
+        },
+        {
+          "width": 390,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 390
+        }
+      ]
+    },
+    {
+      "key": "1-1|일차방정식의 풀이|27",
+      "title": "해가 같은 두 방정식",
+      "unitSection": "일차방정식의 활용(해의 응용)",
+      "declaredDifficulty": "응용",
+      "publicDifficulties": [
+        "응용"
+      ],
+      "seeds": [
+        20261129,
+        173,
+        9049
+      ],
+      "file": "27-3143cd3e.html",
+      "contentSha256": "3853890e10e0fe4388262c86dad5bb9ae4844491ef56d3383407a495eddaa7a1",
+      "strictErrors": [],
+      "figureErrors": [],
+      "measurements": [
+        {
+          "width": 800,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 800
+        },
+        {
+          "width": 390,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 390
+        }
+      ]
+    },
+    {
+      "key": "1-1|일차방정식의 풀이|31",
+      "title": "해가 무수히 많은 방정식의 조건",
+      "unitSection": "일차방정식의 활용(해의 응용)",
+      "declaredDifficulty": "심화하",
+      "publicDifficulties": [
+        "심화하"
+      ],
+      "seeds": [
+        20261129,
+        173,
+        9049
+      ],
+      "file": "31-236d032b.html",
+      "contentSha256": "29246b8ed21de80e423a692c9dd15ccfde9810d8cb2ca3e9a3b1bdf16a2af245",
+      "strictErrors": [],
+      "figureErrors": [],
+      "measurements": [
+        {
+          "width": 800,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 800
+        },
+        {
+          "width": 390,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 390
+        }
+      ]
+    },
+    {
+      "key": "textbook-20261125|교과서 문자와 식|E01",
+      "title": "유리수를 대입하여 여러 식의 값 구하기",
+      "unitSection": "문자의 사용과 식의 값",
+      "declaredDifficulty": "기본",
+      "publicDifficulties": [
+        "기본"
+      ],
+      "seeds": [
+        20261129,
+        173,
+        9049
+      ],
+      "file": "E01-9933dfe0.html",
+      "contentSha256": "d3bf0f7f668a27245dd9ee0b2887b4c8eb21db86ff92d78866fb7e71fd8710aa",
+      "strictErrors": [],
+      "figureErrors": [],
+      "measurements": [
+        {
+          "width": 800,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 800
+        },
+        {
+          "width": 390,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 390
+        }
+      ]
+    },
+    {
+      "key": "textbook-20261125|교과서 문자와 식|E02",
+      "title": "다항식의 항과 계수 조사하기",
+      "unitSection": "일차식의 뜻Ⅰ",
+      "declaredDifficulty": "기본",
+      "publicDifficulties": [
+        "기본"
+      ],
+      "seeds": [
+        20261129,
+        173,
+        9049
+      ],
+      "file": "E02-29246035.html",
+      "contentSha256": "d45a83be0cc0361becd94db762c421b5608cf7baaaa7ab653f44d7940a389efc",
+      "strictErrors": [],
+      "figureErrors": [],
+      "measurements": [
+        {
+          "width": 800,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 800
+        },
+        {
+          "width": 390,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 390
+        }
+      ]
+    },
+    {
+      "key": "textbook-20261125|교과서 문자와 식|E03",
+      "title": "곱과 몫의 기호 생략·복원과 동치 판별",
+      "unitSection": "문자의 사용과 식의 값",
+      "declaredDifficulty": "기본",
+      "publicDifficulties": [
+        "기본"
+      ],
+      "seeds": [
+        20261129,
+        173,
+        9049
+      ],
+      "file": "E03-d318b421.html",
+      "contentSha256": "14fd67a54fecfb79386ada9203bd8281df91691adc65da2f067d327931483ac2",
+      "strictErrors": [],
+      "figureErrors": [],
+      "measurements": [
+        {
+          "width": 800,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 800
+        },
+        {
+          "width": 390,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 390
+        }
+      ]
+    },
+    {
+      "key": "textbook-20261125|교과서 문자와 식|E04",
+      "title": "항의 모양과 차수로 식 분류하기",
+      "unitSection": "일차식의 뜻Ⅰ",
+      "declaredDifficulty": "기본",
+      "publicDifficulties": [
+        "기본"
+      ],
+      "seeds": [
+        20261129,
+        173,
+        9049
+      ],
+      "file": "E04-daeddb12.html",
+      "contentSha256": "e1339fcef34aa28ba76cab136d0a85eb18c2ba2a2439c401943a9c888cb89b17",
+      "strictErrors": [],
+      "figureErrors": [],
+      "measurements": [
+        {
+          "width": 800,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 800
+        },
+        {
+          "width": 390,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 390
+        }
+      ]
+    },
+    {
+      "key": "textbook-20261125|교과서 문자와 식|E05",
+      "title": "다항식의 성질에 관한 설명 판별하기",
+      "unitSection": "일차식의 뜻Ⅰ",
+      "declaredDifficulty": "기본",
+      "publicDifficulties": [
+        "기본"
+      ],
+      "seeds": [
+        20261129,
+        173,
+        9049
+      ],
+      "file": "E05-a1ce3f9b.html",
+      "contentSha256": "e6c2daf04b05e039025cf24801a70dc5400e74bc4966c1bb350f5f959ea18dbd",
+      "strictErrors": [],
+      "figureErrors": [],
+      "measurements": [
+        {
+          "width": 800,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 800
+        },
+        {
+          "width": 390,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 390
+        }
+      ]
+    },
+    {
+      "key": "textbook-20261125|교과서 문자와 식|E06",
+      "title": "여러 식에 대입한 값 비교하기",
+      "unitSection": "문자의 사용과 식의 값",
+      "declaredDifficulty": "응용",
+      "publicDifficulties": [
+        "응용"
+      ],
+      "seeds": [
+        20261129,
+        173,
+        9049
+      ],
+      "file": "E06-6b207369.html",
+      "contentSha256": "795a8713a15e2302e3e2a313b2f8ddf7312a3362122432f909fe28290e0a8487",
+      "strictErrors": [],
+      "figureErrors": [],
+      "measurements": [
+        {
+          "width": 800,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 800
+        },
+        {
+          "width": 390,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 390
+        }
+      ]
+    },
+    {
+      "key": "textbook-20261125|교과서 문자와 식|L01",
+      "title": "단항식과 일차식에 수를 곱하거나 나누기",
+      "unitSection": "일차식의 뜻Ⅱ",
+      "declaredDifficulty": "기본",
+      "publicDifficulties": [
+        "연산"
+      ],
+      "seeds": [
+        20261129,
+        173,
+        9049
+      ],
+      "file": "L01-2d2afafa.html",
+      "contentSha256": "7157b478d2e6f3a66a6f45d952228959242d12197cc3cd8dc207407d639e32bb",
+      "strictErrors": [],
+      "figureErrors": [],
+      "measurements": [
+        {
+          "width": 800,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 800
+        },
+        {
+          "width": 390,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 390
+        }
+      ]
+    },
+    {
+      "key": "textbook-20261125|교과서 문자와 식|L02",
+      "title": "문자와 차수에 따라 동류항 모으기",
+      "unitSection": "일차식의 뜻Ⅱ",
+      "declaredDifficulty": "기본",
+      "publicDifficulties": [
+        "연산"
+      ],
+      "seeds": [
+        20261129,
+        173,
+        9049
+      ],
+      "file": "L02-84ccf05a.html",
+      "contentSha256": "b282791657efa7969d7c24e7a402b5655a868d2acdc21dc12bc5ca206f4c4a2f",
+      "strictErrors": [],
+      "figureErrors": [],
+      "measurements": [
+        {
+          "width": 800,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 800
+        },
+        {
+          "width": 390,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 390
+        }
+      ]
+    },
+    {
+      "key": "textbook-20261125|교과서 문자와 식|L03",
+      "title": "괄호와 분수를 포함한 두 식의 합과 차",
+      "unitSection": "일차식의 뜻Ⅱ",
+      "declaredDifficulty": "응용",
+      "publicDifficulties": [
+        "응용"
+      ],
+      "seeds": [
+        20261129,
+        173,
+        9049
+      ],
+      "file": "L03-d511ec4f.html",
+      "contentSha256": "bf60fe6baa8c3bfc3196a94d1bc79410eedd4331b4784fe2065e4c46f7730987",
+      "strictErrors": [],
+      "figureErrors": [],
+      "measurements": [
+        {
+          "width": 800,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 800
+        },
+        {
+          "width": 390,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 390
+        }
+      ]
+    },
+    {
+      "key": "textbook-20261125|교과서 문자와 식|L04",
+      "title": "잘못 뺀 일차식에서 바른 합 구하기",
+      "unitSection": "일차식의 뜻Ⅱ",
+      "declaredDifficulty": "응용",
+      "publicDifficulties": [
+        "응용"
+      ],
+      "seeds": [
+        20261129,
+        173,
+        9049
+      ],
+      "file": "L04-3e8565ca.html",
+      "contentSha256": "70da8802d85c2bf815bbb98f2328738bcba12fd225e2bc837e938a2627b17b99",
+      "strictErrors": [],
+      "figureErrors": [],
+      "measurements": [
+        {
+          "width": 800,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 800
+        },
+        {
+          "width": 390,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 390
+        }
+      ]
+    },
+    {
+      "key": "textbook-20261125|교과서 문자와 식|L05",
+      "title": "동류항인 두 항의 쌍 고르기",
+      "unitSection": "일차식의 뜻Ⅱ",
+      "declaredDifficulty": "기본",
+      "publicDifficulties": [
+        "기본"
+      ],
+      "seeds": [
+        20261129,
+        173,
+        9049
+      ],
+      "file": "L05-fb9b0ebc.html",
+      "contentSha256": "6b5ba966e35d525f7f66b90f8f5fb058c5201cc840b17728227fb15fcb252b32",
+      "strictErrors": [],
+      "figureErrors": [],
+      "measurements": [
+        {
+          "width": 800,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 800
+        },
+        {
+          "width": 390,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 390
+        }
+      ]
+    },
+    {
+      "key": "textbook-20261125|교과서 문자와 식|Q01",
+      "title": "항등식의 계수와 상수항 비교",
+      "unitSection": "방정식과 그 해",
+      "declaredDifficulty": "응용",
+      "publicDifficulties": [
+        "응용"
+      ],
+      "seeds": [
+        20261129,
+        173,
+        9049
+      ],
+      "file": "Q01-afe31857.html",
+      "contentSha256": "d087192797b5da3c5fdf2b781e5cff7c7c40299221664f675cb15e4ad7278b3a",
+      "strictErrors": [],
+      "figureErrors": [],
+      "measurements": [
+        {
+          "width": 800,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 800
+        },
+        {
+          "width": 390,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 390
+        }
+      ]
+    },
+    {
+      "key": "textbook-20261125|교과서 문자와 식|Q02",
+      "title": "해의 관계를 이용한 일차방정식의 상수",
+      "unitSection": "일차방정식의 활용(해의 응용)",
+      "declaredDifficulty": "응용",
+      "publicDifficulties": [
+        "응용"
+      ],
+      "seeds": [
+        20261129,
+        173,
+        9049
+      ],
+      "file": "Q02-512f9be2.html",
+      "contentSha256": "c0618451b3f919ee8a2d791076016994e88846c01eab4b6a90d22698e4975c51",
+      "strictErrors": [],
+      "figureErrors": [],
+      "measurements": [
+        {
+          "width": 800,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 800
+        },
+        {
+          "width": 390,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 390
+        }
+      ]
+    },
+    {
+      "key": "textbook-20261125|교과서 문자와 식|Q03",
+      "title": "등식·항등식·일차방정식 판별",
+      "unitSection": "방정식과 그 해",
+      "declaredDifficulty": "기본",
+      "publicDifficulties": [
+        "기본"
+      ],
+      "seeds": [
+        20261129,
+        173,
+        9049
+      ],
+      "file": "Q03-3d6b4409.html",
+      "contentSha256": "ad2fb32b1498d93d51486f5f35f1157aad10cf8dc31491f5656ffeed892bb06a",
+      "strictErrors": [],
+      "figureErrors": [],
+      "measurements": [
+        {
+          "width": 800,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 800
+        },
+        {
+          "width": 390,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 390
+        }
+      ]
+    },
+    {
+      "key": "textbook-20261125|교과서 문자와 식|Q04",
+      "title": "대입과 풀이로 방정식의 해 판별",
+      "unitSection": "방정식과 그 해",
+      "declaredDifficulty": "기본",
+      "publicDifficulties": [
+        "기본"
+      ],
+      "seeds": [
+        20261129,
+        173,
+        9049
+      ],
+      "file": "Q04-3bd6091d.html",
+      "contentSha256": "c6fdc33db404aea6685ca70702f9c1acaadc8f06b31ac07b807c747177982e33",
+      "strictErrors": [],
+      "figureErrors": [],
+      "measurements": [
+        {
+          "width": 800,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 800
+        },
+        {
+          "width": 390,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 390
+        }
+      ]
+    },
+    {
+      "key": "textbook-20261125|교과서 문자와 식|Q05",
+      "title": "등식에서 유도한 식의 참과 거짓",
+      "unitSection": "등식의 성질",
+      "declaredDifficulty": "응용",
+      "publicDifficulties": [
+        "응용"
+      ],
+      "seeds": [
+        20261129,
+        173,
+        9049
+      ],
+      "file": "Q05-03ab061e.html",
+      "contentSha256": "9633ea65bae9b8f2f1fae1fae68c55db80bbbcdbfc55905b2aa5632222b89582",
+      "strictErrors": [],
+      "figureErrors": [],
+      "measurements": [
+        {
+          "width": 800,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 800
+        },
+        {
+          "width": 390,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 390
+        }
+      ]
+    },
+    {
+      "key": "textbook-20261125|교과서 문자와 식|Q06",
+      "title": "해의 범위와 자연수 조건",
+      "unitSection": "일차방정식의 활용(해의 응용)",
+      "declaredDifficulty": "응용",
+      "publicDifficulties": [
+        "응용"
+      ],
+      "seeds": [
+        20261129,
+        173,
+        9049
+      ],
+      "file": "Q06-2e00008f.html",
+      "contentSha256": "93065b9f8b2f1bb08cbceb973e17841613ba7628e5dc5fdd63b5b5bf305e19c4",
+      "strictErrors": [],
+      "figureErrors": [],
+      "measurements": [
+        {
+          "width": 800,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 800
+        },
+        {
+          "width": 390,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 390
+        }
+      ]
+    },
+    {
+      "key": "textbook-20261125|교과서 문자와 식|Q07",
+      "title": "비례식과 소수 계수 일차방정식의 풀이",
+      "unitSection": "일차방정식의 풀이",
+      "declaredDifficulty": "응용",
+      "publicDifficulties": [
+        "응용"
+      ],
+      "seeds": [
+        20261129,
+        173,
+        9049
+      ],
+      "file": "Q07-dd8aba10.html",
+      "contentSha256": "40163548e9664da621b7e09143a61448b973121e986ce11afe1567517ca44ad6",
+      "strictErrors": [],
+      "figureErrors": [],
+      "measurements": [
+        {
+          "width": 800,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 800
+        },
+        {
+          "width": 390,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 390
+        }
+      ]
+    },
+    {
+      "key": "textbook-20261125|교과서 문자와 식|Q08",
+      "title": "적립금과 할인 적용 후의 분할 납부액",
+      "unitSection": "일차방정식의 활용(증가와 감소, 원가와 정가)",
+      "declaredDifficulty": "응용",
+      "publicDifficulties": [
+        "응용"
+      ],
+      "seeds": [
+        20261129,
+        173,
+        9049
+      ],
+      "file": "Q08-6f95fe6d.html",
+      "contentSha256": "5747f4d3844631dcbfeb9e16fbdfe1e23cea886b599d7a0e6df3d4b743c11e0d",
+      "strictErrors": [],
+      "figureErrors": [],
+      "measurements": [
+        {
+          "width": 800,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 800
+        },
+        {
+          "width": 390,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 390
+        }
+      ]
+    },
+    {
+      "key": "textbook-20261125|교과서 문자와 식|Q09",
+      "title": "일차방정식 풀이의 첫 오류와 바른 해",
+      "unitSection": "일차방정식의 풀이",
+      "declaredDifficulty": "응용",
+      "publicDifficulties": [
+        "응용"
+      ],
+      "seeds": [
+        20261129,
+        173,
+        9049
+      ],
+      "file": "Q09-0dfb9763.html",
+      "contentSha256": "b1c660b91837b072255e8f7ebd2dc612cf8817082cb7267c979626ed9aa77ab7",
+      "strictErrors": [],
+      "figureErrors": [],
+      "measurements": [
+        {
+          "width": 800,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 800
+        },
+        {
+          "width": 390,
+          "bodyFontLoaded": true,
+          "fontsFailed": [],
+          "items": 3,
+          "katexErrors": 0,
+          "overflows": [],
+          "viewportWidth": 390
+        }
+      ]
+    }
+  ]
+}
