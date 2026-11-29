@@ -1,0 +1,32 @@
+
+ RUN  v4.1.11 /Volumes/새 볼륨/today-worktrees/today_/textbook-t2-equation
+
+ ❯ src/__tests__/unit/middleTextbookEquation.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/__tests__/unit/middleTextbookEquation.test.ts [ src/__tests__/unit/middleTextbookEquation.test.ts ]
+Error: Failed to resolve import "@/lib/middle/m1TextbookEquation" from "src/__tests__/unit/middleTextbookEquation.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /Volumes/새 볼륨/today-worktrees/today_/textbook-t2-equation/src/__tests__/unit/middleTextbookEquation.test.ts:3:37
+  1  |  import { describe, expect, it } from "vitest";
+  2  |  import { createRng } from "@/lib/elementary/rng";
+  3  |  import { M1_TEXTBOOK_EQUATION } from "@/lib/middle/m1TextbookEquation";
+     |                                        ^
+  4  |  import { assertChoiceCount, assertChoiceMarks, CHOICE_MARKS } from "@/lib/problem/choiceCountRule";
+  5  |  import { assertChooseAllAnswerCount } from "@/lib/problem/chooseAllRule";
+ ❯ TransformPluginContext._formatLog ../../../../../Users/pss/Desktop/creative/today_/node_modules/vite/dist/node/chunks/node.js:31066:39
+ ❯ TransformPluginContext.error ../../../../../Users/pss/Desktop/creative/today_/node_modules/vite/dist/node/chunks/node.js:31063:14
+ ❯ normalizeUrl ../../../../../Users/pss/Desktop/creative/today_/node_modules/vite/dist/node/chunks/node.js:28008:18
+ ❯ ../../../../../Users/pss/Desktop/creative/today_/node_modules/vite/dist/node/chunks/node.js:28076:30
+ ❯ TransformPluginContext.transform ../../../../../Users/pss/Desktop/creative/today_/node_modules/vite/dist/node/chunks/node.js:28044:4
+ ❯ EnvironmentPluginContainer.transform ../../../../../Users/pss/Desktop/creative/today_/node_modules/vite/dist/node/chunks/node.js:30851:14
+ ❯ loadAndTransform ../../../../../Users/pss/Desktop/creative/today_/node_modules/vite/dist/node/chunks/node.js:20619:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  21:18:11
+   Duration  861ms (transform 334ms, setup 513ms, import 0ms, tests 0ms, environment 254ms)
