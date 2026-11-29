@@ -1,0 +1,32 @@
+
+ RUN  v4.1.11 /Volumes/새 볼륨/today-worktrees/today_/textbook-t2-linear
+
+ ❯ src/__tests__/unit/middleTextbookLinear.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/__tests__/unit/middleTextbookLinear.test.ts [ src/__tests__/unit/middleTextbookLinear.test.ts ]
+Error: Failed to resolve import "@/lib/middle/m1TextbookLinear" from "src/__tests__/unit/middleTextbookLinear.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /Volumes/새 볼륨/today-worktrees/today_/textbook-t2-linear/src/__tests__/unit/middleTextbookLinear.test.ts:4:35
+  2  |  import { createRng } from "@/lib/elementary/rng";
+  3  |  import { evalTex, sameFrac } from "@/lib/middle/judge/texArith";
+  4  |  import { M1_TEXTBOOK_LINEAR } from "@/lib/middle/m1TextbookLinear";
+     |                                      ^
+  5  |  import { choiceCountOf } from "@/lib/problem/choiceCountRule";
+  6  |  // Read the worksheet independently. The judge performs unreduced BigInt arithmetic.
+ ❯ TransformPluginContext._formatLog ../../../../../Users/pss/Desktop/creative/today_/node_modules/vite/dist/node/chunks/node.js:31066:39
+ ❯ TransformPluginContext.error ../../../../../Users/pss/Desktop/creative/today_/node_modules/vite/dist/node/chunks/node.js:31063:14
+ ❯ normalizeUrl ../../../../../Users/pss/Desktop/creative/today_/node_modules/vite/dist/node/chunks/node.js:28008:18
+ ❯ ../../../../../Users/pss/Desktop/creative/today_/node_modules/vite/dist/node/chunks/node.js:28076:30
+ ❯ TransformPluginContext.transform ../../../../../Users/pss/Desktop/creative/today_/node_modules/vite/dist/node/chunks/node.js:28044:4
+ ❯ EnvironmentPluginContainer.transform ../../../../../Users/pss/Desktop/creative/today_/node_modules/vite/dist/node/chunks/node.js:30851:14
+ ❯ loadAndTransform ../../../../../Users/pss/Desktop/creative/today_/node_modules/vite/dist/node/chunks/node.js:20619:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  21:16:19
+   Duration  724ms (transform 287ms, setup 437ms, import 0ms, tests 0ms, environment 207ms)
