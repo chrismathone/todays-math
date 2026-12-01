@@ -10,7 +10,7 @@ const { visible, connection, notFound } = vi.hoisted(() => ({
 vi.mock("next/server", () => ({ connection }));
 vi.mock("next/navigation", () => ({ notFound }));
 vi.mock("@/lib/devPageAccess", () => ({ devPageVisible: visible }));
-import Page from "./page";
+import Page from "./page.dev";
 import { SimpleHifi } from "./SimpleHifi";
 
 afterEach(() => vi.clearAllMocks());

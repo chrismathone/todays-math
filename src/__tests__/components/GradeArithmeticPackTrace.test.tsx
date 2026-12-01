@@ -1,7 +1,7 @@
 import { resolve } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
-import GradePrint from "@/app/dev/arithmetic/grade-print/page";
+import GradePrint from "@/app/dev/arithmetic/grade-print/page.dev";
 import { ArithmeticPackUnavailable } from "@/lib/arithmetic-v2/presentation/packAssets";
 
 vi.mock("next/server", async (original) => ({

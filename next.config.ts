@@ -35,7 +35,24 @@ const ontologyTraceExcludes = [
     ),
   ),
 ];
+// /dev 화면 가운데 운영에서 열지 않는 것은 `page.dev.tsx` · `route.dev.ts` 다 — 운영 빌드
+// (NODE_ENV=production)는 그 확장자를 모르므로 엔트리로 컴파일하지 않는다. 개발 서버 · 시험 ·
+// e2e(`next dev`)에서는 그대로 열린다. 검수용 운영 빌드에 넣으려면 INCLUDE_DEV_PAGES=1.
+// 운영에 남는 /dev 화면(`page.tsx`)은 원장에게 여는 것뿐이다 — `devPageGuardCoverage.test.ts`.
+// (2026-12-01, 빌드 메모리 P2 — `docs/planning/build-memory-plan-20261128.md`)
+const DEV_ONLY_PAGE_EXTENSIONS = ["dev.tsx", "dev.ts"];
+const includeDevOnlyPages =
+  process.env.NODE_ENV !== "production" ||
+  process.env.INCLUDE_DEV_PAGES === "1";
+
 const nextConfig: NextConfig = {
+  pageExtensions: [
+    ...(includeDevOnlyPages ? DEV_ONLY_PAGE_EXTENSIONS : []),
+    "tsx",
+    "ts",
+    "jsx",
+    "js",
+  ],
   // Type errors must fail every production build, including Vercel builds.
   // The build checks the shipped code only (tsconfig.build.json leaves out
   // src/__tests__ and scripts): the full project needed 6.5 GB and the Vercel

@@ -43,10 +43,14 @@ for (const root of [".next/server", ".next/static"]) {
   if (!bytes) throw new Error(`No JavaScript to inspect at ${root}`);
   console.log(root, bytes);
 }
+// The /dev arithmetic routes are page.dev.tsx / route.dev.ts and only ship in
+// INCLUDE_DEV_PAGES=1 builds — check their traces when they are there.
 for (const entry of [
   "api/arithmetic/v2/packs/route",
-  "dev/arithmetic/packs/route",
-  "dev/arithmetic/grade-print/page",
+  ...[
+    "dev/arithmetic/packs/route",
+    "dev/arithmetic/grade-print/page",
+  ].filter((dev) => existsSync(`.next/server/app/${dev}.js`)),
 ]) {
   const trace = `.next/server/app/${entry}.js.nft.json`;
   const included = existsSync(trace)

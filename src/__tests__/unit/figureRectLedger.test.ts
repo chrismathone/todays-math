@@ -164,7 +164,10 @@ describe("proofLabel — 증명 갈래", () => {
 
 describe("전후 비교 지면 — 원장이 없으면 멈춘다", () => {
   it("가정값으로 내려가는 경로가 **코드에 없다**", () => {
-    const src = readFileSync("src/app/dev/figure-print-size/page.tsx", "utf8");
+    const src = readFileSync(
+      "src/app/dev/figure-print-size/page.dev.tsx",
+      "utf8",
+    );
     expect(src).toContain("가정값으로 내려가지 않는다");
     expect(src).not.toContain("assumedSourceMm");
     expect(src).not.toContain("ASSUMED_CROP_DPI");

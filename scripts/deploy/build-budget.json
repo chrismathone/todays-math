@@ -1,5 +1,5 @@
 {
-  "note": "P3a — docs/planning/build-memory-plan-20261128.md. baseline: 141a7d065 local clean build (Turbopack, maps off). Raise a limit only on purpose, in its own commit.",
+  "note": "P3a — docs/planning/build-memory-plan-20261128.md. baseline: P2 local clean build (2026-12-01, /dev closed pages out) (Turbopack, maps off). Raise a limit only on purpose, in its own commit.",
   "limits": {
     "serverJsBytes": 110000000,
     "serverMaxChunkBytes": 6000000,
@@ -10,9 +10,9 @@
     "largeServerChunks": 2
   },
   "baseline": {
-    "serverJsBytes": 80896724,
+    "serverJsBytes": 72026460,
     "serverMaxChunkBytes": 4615092,
-    "staticJsBytes": 26302578,
+    "staticJsBytes": 20677208,
     "staticMaxChunkBytes": 1807791,
     "largeServerChunks": 2
   },

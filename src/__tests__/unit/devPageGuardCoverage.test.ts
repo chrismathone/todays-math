@@ -48,7 +48,8 @@ function pageFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) return pageFiles(full);
-    return entry.name === "page.tsx" ? [full] : [];
+    // `page.dev.tsx` 는 운영 빌드에 안 들지만 INCLUDE_DEV_PAGES=1 검수 빌드에는 든다 — 같이 지킨다.
+    return /^page(\.dev)?\.tsx$/.test(entry.name) ? [full] : [];
   });
 }
 
@@ -111,6 +112,47 @@ describe("[/dev 접근] 가드를 안 단 화면이 없다", () => {
       (file) => !hasProductionGuard(readFileSync(file, "utf8")),
     ).map(rel);
     expect(unguarded).toEqual([]);
+  });
+});
+
+describe("[/dev 운영 빌드] 운영에 드는 /dev 화면은 원장에게 여는 것뿐이다", () => {
+  // 운영에서 늘 닫히는 화면을 운영 빌드에 넣으면 메모리만 쓴다(2026-11-28 Vercel OOM).
+  // 그런 화면은 `page.dev.tsx` 로 — next.config 의 pageExtensions 가 운영 빌드에서 뺀다.
+  const shipped = FILES.filter((file) => path.basename(file) === "page.tsx");
+
+  it("운영에 남은 화면이 있고, 전부 원장에게 연다", () => {
+    expect(shipped.length).toBeGreaterThan(0);
+    const closed = shipped
+      .filter(
+        (file) =>
+          !/devPageVisible\(\{\s*directorOnly:\s*true\s*\}\)/.test(
+            stripComments(readFileSync(file, "utf8")),
+          ),
+      )
+      .map(rel);
+    expect(closed).toEqual([]);
+  });
+
+  it("운영 빌드는 dev 확장자를 모르고, 개발 · 시험은 안다", async () => {
+    const load = async () => {
+      vi.resetModules();
+      return (await import("../../../next.config")).default.pageExtensions;
+    };
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("INCLUDE_DEV_PAGES", "");
+    expect(await load()).toEqual(["tsx", "ts", "jsx", "js"]);
+    vi.stubEnv("INCLUDE_DEV_PAGES", "1");
+    expect(await load()).toContain("dev.tsx");
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("INCLUDE_DEV_PAGES", "");
+    expect(await load()).toEqual([
+      "dev.tsx",
+      "dev.ts",
+      "tsx",
+      "ts",
+      "jsx",
+      "js",
+    ]);
   });
 });
 
