@@ -5,7 +5,8 @@ import { STUDIO_AI_IMAGE_BUDGET } from "@/lib/studio-ai/limits";
 export const SCAN_PHOTO_BUCKET = "concept-blank-scan-private";
 const host = /^https:\/\/[a-z0-9]{20}\.supabase\.co$/;
 const uuid = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
-const objectPath = new RegExp(`^${uuid}/${uuid}/${uuid}$`);
+// 답안 사진 `교사/제출/사진` · 1쪽 이름 사진 `교사/names/촬영/사진`(nameCapture.ts).
+const objectPath = new RegExp(`^${uuid}/(?:names/)?${uuid}/${uuid}$`);
 const maxBytes = Math.floor(((STUDIO_AI_IMAGE_BUDGET - 32) * 3) / 4);
 const digest = (bytes: Uint8Array) =>
   createHash("sha256").update(bytes).digest("hex");
