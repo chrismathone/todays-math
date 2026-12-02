@@ -21,7 +21,7 @@ export type ScanPhotoNotePlacement = { x: number; y: number; say: string };
 
 const SAY_SIZE = 5.6; // mm — A4 사진 위 손글씨 한 줄(원장님 2026-12-02 «글자가 잘 안 보인다»)
 const SAY_LEAD = 6;
-const SAY_MIN = 4.2;
+const SAY_MIN = 5;
 
 /** 손으로 그은 듯한 물결 — 반 파장 2.4mm · 높이 0.7mm, 기운 줄을 따라간다. */
 export function wavyPath(x0: number, y0: number, x1: number, y1: number) {
@@ -131,6 +131,70 @@ export function ScanPhotoInk({
             : 0;
           return (
             <g key={`pen-${slotId}-${i}`} data-markup-pen="" data-draft={draft}>
+              {/* 말을 먼저 — 밑줄과 번호가 그 위에 온다 */}
+              {place.say && fit ? (
+                <g
+                  transform={`rotate(${angle.toFixed(2)} ${place.say.x} ${place.say.baseline})`}
+                >
+                  {/* 말 앞에도 같은 번호(H1) */}
+                  <circle
+                    className={s.redBadge}
+                    cx={place.say.x + 2.7}
+                    cy={
+                      place.say.baseline -
+                      (fit.lines.length - 1) * fit.size * 1.05 -
+                      fit.size * 0.34
+                    }
+                    r="2.7"
+                  />
+                  <text
+                    className={s.badgeText}
+                    x={place.say.x + 2.7}
+                    y={
+                      place.say.baseline -
+                      (fit.lines.length - 1) * fit.size * 1.05 -
+                      fit.size * 0.34
+                    }
+                    dy=".35em"
+                    textAnchor="middle"
+                  >
+                    {number}
+                  </text>
+                  {/* 옅은 흰 바탕 — 학생 획과 인쇄 줄이 빨간 글자를 가르지 않게 */}
+                  {fit.lines.map((line, k) => (
+                    <rect
+                      key={`bg-${k}`}
+                      className={s.sayBacking}
+                      x={place.say!.x + SCAN_SAY_BADGE_MM - 0.8}
+                      y={
+                        place.say!.baseline -
+                        (fit.lines.length - 1 - k) * fit.size * 1.05 -
+                        fit.size * 0.86
+                      }
+                      width={scanSayWidth(line, fit.size) + 1.6}
+                      height={fit.size * 1.06}
+                      rx="1.2"
+                    />
+                  ))}
+                  <text
+                    className={s.placedMarkup}
+                    style={{ fontSize: `${fit.size.toFixed(1)}px` }}
+                  >
+                    {fit.lines.map((line, k) => (
+                      <tspan
+                        key={k}
+                        x={place.say!.x + SCAN_SAY_BADGE_MM}
+                        y={
+                          place.say!.baseline -
+                          (fit.lines.length - 1 - k) * fit.size * 1.05
+                        }
+                      >
+                        {line}
+                      </tspan>
+                    ))}
+                  </text>
+                </g>
+              ) : null}
               {place.underline.map((u, k) => (
                 <path
                   key={k}
@@ -153,53 +217,6 @@ export function ScanPhotoInk({
               >
                 {badge ?? number}
               </text>
-              {place.say && fit ? (
-                <g
-                  transform={`rotate(${angle.toFixed(2)} ${place.say.x} ${place.say.baseline})`}
-                >
-                  {/* 말 앞에도 같은 번호(H1) */}
-                  <circle
-                    className={s.redBadge}
-                    cx={place.say.x + 2.3}
-                    cy={
-                      place.say.baseline -
-                      (fit.lines.length - 1) * fit.size * 1.05 -
-                      fit.size * 0.34
-                    }
-                    r="2.3"
-                  />
-                  <text
-                    className={s.badgeText}
-                    x={place.say.x + 2.3}
-                    y={
-                      place.say.baseline -
-                      (fit.lines.length - 1) * fit.size * 1.05 -
-                      fit.size * 0.34
-                    }
-                    dy=".35em"
-                    textAnchor="middle"
-                  >
-                    {number}
-                  </text>
-                  <text
-                    className={s.placedMarkup}
-                    style={{ fontSize: `${fit.size.toFixed(1)}px` }}
-                  >
-                    {fit.lines.map((line, k) => (
-                      <tspan
-                        key={k}
-                        x={place.say!.x + SCAN_SAY_BADGE_MM}
-                        y={
-                          place.say!.baseline -
-                          (fit.lines.length - 1 - k) * fit.size * 1.05
-                        }
-                      >
-                        {line}
-                      </tspan>
-                    ))}
-                  </text>
-                </g>
-              ) : null}
             </g>
           );
         }),

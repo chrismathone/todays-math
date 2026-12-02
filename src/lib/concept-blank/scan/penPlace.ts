@@ -27,10 +27,11 @@ const PAGE_H = 297;
 const STRIP_MM = 15;
 const MIN_ROW_MM = 5;
 const RULE_PITCH_MM = 7.94;
-/** 마지막 인쇄 줄과 문항 사이 점선 사이 — 지면 CSS 로 약 6mm */
-const MARGIN_MM = 4.8;
-const SAY_MM = 5.6;
-const MARGIN_SAY_MM = 4.4;
+/** 마지막 인쇄 줄과 문항 사이 점선 사이 — 지면 CSS 로 약 6.1mm */
+const MARGIN_MM = 5.9;
+/** 폰 폭에서 학생 글씨만큼 보이게(원장님 2026-12-03 «조금만 더 잘 보이면») — 줄 간격 7.94mm 안에 든다 */
+const SAY_MM = 6.4;
+const MARGIN_SAY_MM = 6;
 const MIN_FREE_MM = 42;
 
 /**
@@ -159,7 +160,7 @@ export function findScanPenRows(photo: ScanGray, box: ScanBox): ScanPenRow[] {
       // 인쇄 줄 가까이 0.8mm 는 뺀다 — 줄 자체와 윗줄에서 내려온 획.
       const ya = Math.round((penY(top, left, mmx) + 0.8) * sy);
       const yb = Math.round(
-        (penY(bottom, left, mmx) - (margin ? 0.3 : 0.8)) * sy,
+        (penY(bottom, left, mmx) - (margin ? 1.3 : 0.8)) * sy,
       );
       for (let y = Math.max(0, ya); y < Math.min(photo.height, yb); y++)
         if (photo.data[y * photo.width + x] < inkDark) cols[x - x0]++;
@@ -202,8 +203,8 @@ export function scanSayWidth(text: string, size: number) {
   );
 }
 /** 말 앞 번호 원이 차지하는 폭(mm) */
-export const SCAN_SAY_BADGE_MM = 5.6;
-const SAY_MIN_MM = 4.2;
+export const SCAN_SAY_BADGE_MM = 6.2;
+const SAY_MIN_MM = 5;
 
 const norm = (s: string) => s.normalize("NFC").replace(/\s+/g, " ").trim();
 
@@ -256,29 +257,27 @@ export function placeScanNotes(input: {
         ? marginRow.ink[1] + 3
         : null);
   const margin = marginStart != null ? marginRow : undefined;
-  const free: NonNullable<ScanNotePlace["say"]>[] = [
+  type Spot = NonNullable<ScanNotePlace["say"]>;
+  const marginSpot = (start: number): Spot => ({
+    x: start,
+    baseline: penY(marginRow!.bottom, input.box.x, start) - 0.3,
+    width: input.box.x + input.box.width - 2 - start,
+    slope: marginRow!.bottom.slope,
+    size: MARGIN_SAY_MM,
+  });
+  const free: Spot[] = [
     ...emptyRows.map((r) => ({
       x: input.box.x + 2,
-      baseline: penY(r.bottom, input.box.x, input.box.x + 2) - 1.6,
+      baseline: penY(r.bottom, input.box.x, input.box.x + 2) - 1.2,
       width: input.box.width - 4,
       slope: r.bottom.slope,
       size: SAY_MM,
     })),
-    ...(margin
-      ? [
-          {
-            x: marginStart!,
-            baseline: penY(margin.bottom, input.box.x, marginStart!) - 0.6,
-            width: input.box.x + input.box.width - 2 - marginStart!,
-            slope: margin.bottom.slope,
-            size: MARGIN_SAY_MM,
-          },
-        ]
-      : []),
+    ...(margin ? [marginSpot(marginStart!)] : []),
     ...written
       .map((r) => ({
         x: r.ink![1] + 8,
-        baseline: penY(r.bottom, input.box.x, r.ink![1] + 8) - 1.6,
+        baseline: penY(r.bottom, input.box.x, r.ink![1] + 8) - 1.2,
         width: input.box.x + input.box.width - 2 - (r.ink![1] + 8),
         slope: r.bottom.slope,
         size: SAY_MM,
@@ -286,24 +285,26 @@ export function placeScanNotes(input: {
       .filter((f) => f.width >= MIN_FREE_MM)
       .sort((a, b) => b.width - a.width),
   ];
-  // 한 줄로 들어가는 첫 빈자리 — 없으면 가장 넓은 곳(화면이 줄여 두 줄로 쓴다).
+  // 마지막 자리: 글씨 끝자락이 걸친 여백 띠 — 흰 바탕이 획을 덮어 읽힌다.
+  // 글줄 오른쪽에 두 줄로 쓰면 윗줄이 밑줄 친 글줄로 올라간다(2026-12-03 실제 사진).
+  let spare: Spot | null =
+    marginRow && !margin ? marginSpot(input.box.x + 2) : null;
+  const oneLine = (f: Spot, say: string) =>
+    scanSayWidth(say, SAY_MIN_MM) + SCAN_SAY_BADGE_MM <= f.width;
   const take = (say: string) => {
+    const at = free.findIndex((f) => oneLine(f, say));
+    if (at >= 0) return free.splice(at, 1)[0];
+    if (spare) {
+      const spot = spare;
+      spare = null;
+      return spot;
+    }
     if (!free.length) return null;
-    let at = free.findIndex(
-      (f) =>
-        scanSayWidth(
-          say,
-          Math.max(SAY_MIN_MM, Math.min(f.size, SAY_MIN_MM + 0.4)),
-        ) +
-          SCAN_SAY_BADGE_MM <=
-        f.width,
+    const widest = free.reduce(
+      (best, f, i) => (f.width > free[best].width ? i : best),
+      0,
     );
-    if (at < 0)
-      at = free.reduce(
-        (best, f, i) => (f.width > free[best].width ? i : best),
-        0,
-      );
-    return free.splice(at, 1)[0];
+    return free.splice(widest, 1)[0];
   };
   return input.notes.map(({ quote, say: words }) => {
     const start = text.indexOf(norm(quote));
