@@ -21,6 +21,7 @@ import {
 } from "./grade";
 import type { ScanMarkupResult } from "@/contracts/conceptBlankScanMarkup.contract";
 import { saveScanMarkupSnapshot } from "./markupStore";
+import { placeScanPageNotes } from "./penPlace.server";
 import { readScanPageWithName, SCAN_READ_PROMPT_VERSION } from "./read";
 import { scanConfig, type ScanConfig, type ScanModel } from "./model";
 import type { ScanPhotoStorage } from "./storage.server";
@@ -363,6 +364,38 @@ export async function runScanJob(
             job.id,
           ),
         );
+        // 사진 위 자리(H1) — 모델 호출 없이 펴진 사진에서 잰다. 못 재면 칸 단위로 물러난다.
+        const pagePhoto = evidence.photos.find(
+          (photo) => photo.page_number === page.number,
+        );
+        const pageNotes: ScanMarkupResult["notes"] =
+          (markup as ScanMarkupResult | undefined)?.notes ?? [];
+        const places =
+          markupEnabled && pagePhoto && pageNotes.length
+            ? await placeScanPageNotes({
+                photo: {
+                  registration: pagePhoto.registration,
+                  bytes: () =>
+                    deps.storage.read(
+                      pagePhoto.object_key,
+                      pagePhoto.content_sha256,
+                      pagePhoto.mime_type,
+                    ),
+                },
+                layout: issue.layout.pages.find(
+                  (p) => p.part === "student" && p.number === page.number,
+                ),
+                notes: pageNotes,
+                texts: new Map(
+                  evidence.readings
+                    .filter((read) => read.photo_id === pagePhoto.id)
+                    .map((read) => [read.slot_id, read.text]),
+                ),
+              }).catch(async (error: unknown) => {
+                await deps.onError?.(error);
+                return pageNotes.map(() => null);
+              })
+            : [];
         await deps.db.transaction(async (tx) => {
           await context(tx, true);
           const persisted = await scanEvidence(tx, job.submissionId);
@@ -411,9 +444,11 @@ export async function runScanJob(
                 photoId: photo.id,
                 promptVersion,
                 model,
-                notes:
-                  markup?.notes.filter((note) => note.targetId === target.id) ??
-                  [],
+                notes: pageNotes.filter((note) => note.targetId === target.id),
+                places: pageNotes
+                  .map((note, index) => [note, places[index] ?? null] as const)
+                  .filter(([note]) => note.targetId === target.id)
+                  .map(([, place]) => place),
                 failed:
                   !!promptVersion &&
                   !!markup?.dropped.some(

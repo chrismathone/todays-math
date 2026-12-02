@@ -1,0 +1,330 @@
+/**
+ * 사진 위 빨간 펜의 자리 — H1 «빨간 펜»(docs/planning/cb-scan-markup-plan-20261126.md §6.5).
+ *
+ * 펴진 사진(A4 mm 와 비례)에서 답 칸의 인쇄 줄을 찾아 학생이 쓴 글줄을 나누고,
+ * 첨삭의 인용이 든 글줄 전체에 물결 밑줄을 긋고, 빈 줄(없으면 글줄 오른쪽 빈자리)에 말을 쓴다.
+ * 모델이 준 좌표는 쓰지 않는다. 자리를 못 찾으면 null — 화면은 칸 단위로 물러난다.
+ */
+import type { ScanBox } from "@/contracts/conceptBlankScanIssued.contract";
+import type { ScanNotePlace } from "@/contracts/conceptBlankScanMarkup.contract";
+
+export type ScanGray = { width: number; height: number; data: Uint8Array };
+/** 기울어진 인쇄 줄 하나 — y = c + slope·(x − 칸 왼쪽), mm */
+export type ScanPenLine = { c: number; slope: number };
+export type ScanPenRow = {
+  top: ScanPenLine;
+  bottom: ScanPenLine;
+  /** 학생 잉크의 가로 범위(mm) — 없으면 빈 줄 */
+  ink: [number, number] | null;
+  /** 마지막 인쇄 줄 아래의 좁은 띠(문항 사이 점선 위) — 글줄이 아니라 빨간 글을 쓸 여백 */
+  margin?: true;
+};
+export const penY = (line: ScanPenLine, left: number, x: number) =>
+  line.c + line.slope * (x - left);
+
+const PAGE_W = 210;
+const PAGE_H = 297;
+const STRIP_MM = 15;
+const MIN_ROW_MM = 5;
+const RULE_PITCH_MM = 7.94;
+/** 마지막 인쇄 줄과 문항 사이 점선 사이 — 지면 CSS 로 약 6mm */
+const MARGIN_MM = 4.8;
+const SAY_MM = 5.6;
+const MARGIN_SAY_MM = 4.4;
+const MIN_FREE_MM = 42;
+
+/**
+ * 답 칸 하나의 글줄. 칸을 세로 띠로 나눠 띠마다 «가운데값» 밝기의 얇은 골(인쇄 줄)을 찾고,
+ * 기울기를 맞춰 띠들을 꿴다(폰 사진은 펴도 2mm 넘게 기울 수 있다 — 2026-12-02 실제 사진).
+ * 가운데값은 글씨 획에 흔들리지 않는다. 인쇄 줄을 못 꿰면 [].
+ */
+export function findScanPenRows(photo: ScanGray, box: ScanBox): ScanPenRow[] {
+  const sx = photo.width / PAGE_W;
+  const sy = photo.height / PAGE_H;
+  const left = box.x;
+  const yA = Math.max(0, Math.round((box.y - 2.5) * sy));
+  const yB = Math.min(
+    photo.height,
+    Math.round((box.y + box.height + 2.5) * sy),
+  );
+  const strips = Math.floor((box.width - 2) / STRIP_MM);
+  if (strips < 3 || yB - yA < 20) return [];
+  const half = Math.max(2, Math.round(0.9 * sy));
+  const points: { x: number; y: number }[] = [];
+  for (let k = 0; k < strips; k++) {
+    const xa = Math.round((box.x + 1 + k * STRIP_MM) * sx);
+    const xb = Math.round((box.x + 1 + (k + 1) * STRIP_MM) * sx);
+    const prof: number[] = [];
+    const v = new Uint8Array(xb - xa);
+    for (let y = yA; y < yB; y++) {
+      for (let x = xa; x < xb; x++) v[x - xa] = photo.data[y * photo.width + x];
+      v.sort();
+      prof.push(v[v.length >> 1]);
+    }
+    for (let i = half; i < prof.length - half; i++) {
+      let lo = 255;
+      let hi = 0;
+      for (let j = i - half; j <= i + half; j++) {
+        lo = Math.min(lo, prof[j]);
+        hi = Math.max(hi, prof[j]);
+      }
+      if (prof[i] === lo && hi - lo >= 6 && prof[i - 1] !== lo)
+        points.push({ x: box.x + 1 + (k + 0.5) * STRIP_MM, y: (yA + i) / sy });
+    }
+  }
+  // 기울기를 하나 골라 펴면 같은 줄의 골들이 한 높이에 모인다.
+  let best: { slope: number; lines: number[]; score: number } | null = null;
+  for (let slope = -0.04; slope <= 0.04001; slope += 0.002) {
+    const ys = points
+      .map((p) => p.y - slope * (p.x - left))
+      .sort((a, b) => a - b);
+    const lines: number[] = [];
+    let score = 0;
+    for (let i = 0; i < ys.length;) {
+      let j = i;
+      while (j + 1 < ys.length && ys[j + 1] - ys[i] <= 0.8) j++;
+      const support = j - i + 1;
+      if (support >= Math.max(3, Math.ceil(strips * 0.5))) {
+        lines.push(ys.slice(i, j + 1).reduce((a, b) => a + b, 0) / support);
+        score += support;
+      }
+      i = j + 1;
+    }
+    if (!best || score > best.score) best = { slope, lines, score };
+  }
+  if (!best || !best.lines.length) return [];
+  const { slope } = best;
+  // 인쇄 줄은 같은 간격(지면 CSS 로 7.94mm)으로 선다. 그 간격의 사슬에 드는 골만 줄로 본다 —
+  // 발문 글줄 · 문항 사이 점선 · 학생이 그린 동그라미는 사슬에서 빠진다.
+  const gaps = best.lines
+    .slice(1)
+    .map((c, i) => c - best!.lines[i])
+    .filter((g) => g >= 6.5 && g <= 9.5)
+    .sort((x, y) => x - y);
+  const pitch = gaps.length ? gaps[gaps.length >> 1] : RULE_PITCH_MM;
+  // 사슬의 점수: 든 줄 수 − 빠진 칸(건너뛴 간격) — 동점이면 간격에 더 꼭 맞는 쪽.
+  let chain: number[] = [];
+  let chainScore = -Infinity;
+  for (const anchor of best.lines) {
+    const linked = best.lines.filter((c) => {
+      const k = Math.round((c - anchor) / pitch);
+      return Math.abs(c - (anchor + k * pitch)) <= 1.2;
+    });
+    const steps = linked.map((c) => Math.round((c - anchor) / pitch));
+    const missing =
+      Math.max(...steps) - Math.min(...steps) + 1 - new Set(steps).size;
+    const residual = linked.reduce(
+      (sum, c) =>
+        sum + Math.abs(c - anchor - Math.round((c - anchor) / pitch) * pitch),
+      0,
+    );
+    const score = new Set(steps).size - 0.6 * missing - 0.05 * residual;
+    if (score > chainScore) {
+      chain = linked;
+      chainScore = score;
+    }
+  }
+  const rules = chain.filter(
+    (c, i, all) =>
+      c >= box.y + 2.5 &&
+      c <= box.y + box.height + 2 &&
+      (i === 0 || c - all[i - 1] >= pitch * 0.85),
+  );
+  if (!rules.length) return [];
+  // 학생은 인쇄 줄 «위»에 쓴다 — 글줄은 앞 줄(첫 줄이면 한 간격 위, 칸 위 끝까지)과 그 인쇄 줄 사이다.
+  const edges = [Math.max(box.y - 1.5, rules[0] - pitch), ...rules];
+  const sample: number[] = [];
+  for (let y = yA; y < yB; y += 4)
+    for (
+      let x = Math.round((box.x + 1) * sx);
+      x < (box.x + box.width - 1) * sx;
+      x += 4
+    )
+      sample.push(photo.data[y * photo.width + x]);
+  sample.sort((a, b) => a - b);
+  const paper = sample[Math.floor(sample.length * 0.7)];
+  const inkDark = paper - 55;
+  const rows: ScanPenRow[] = [];
+  edges.push(edges.at(-1)! + MARGIN_MM);
+  for (let i = 0; i + 1 < edges.length; i++) {
+    const margin = i + 2 === edges.length;
+    const top = { c: edges[i], slope };
+    const bottom = { c: edges[i + 1], slope };
+    if (!margin && bottom.c - top.c < MIN_ROW_MM) continue;
+    const x0 = Math.round((box.x + 1) * sx);
+    const x1 = Math.round((box.x + box.width - 1) * sx);
+    const cols = new Uint16Array(x1 - x0);
+    for (let x = x0; x < x1; x++) {
+      const mmx = x / sx;
+      // 인쇄 줄 가까이 0.8mm 는 뺀다 — 줄 자체와 윗줄에서 내려온 획.
+      const ya = Math.round((penY(top, left, mmx) + 0.8) * sy);
+      const yb = Math.round(
+        (penY(bottom, left, mmx) - (margin ? 0.3 : 0.8)) * sy,
+      );
+      for (let y = Math.max(0, ya); y < Math.min(photo.height, yb); y++)
+        if (photo.data[y * photo.width + x] < inkDark) cols[x - x0]++;
+    }
+    const win = Math.max(2, Math.round(1.5 * sx));
+    const need = Math.max(4, Math.round(0.6 * win));
+    let first = -1;
+    let lastInk = -1;
+    let sum = 0;
+    for (let k = 0; k < cols.length; k++) {
+      sum += cols[k];
+      if (k >= win) sum -= cols[k - win];
+      if (sum >= need) {
+        if (first < 0) first = k - win + 1;
+        lastInk = k;
+      }
+    }
+    rows.push({
+      top,
+      bottom,
+      ...(margin ? { margin: true as const } : {}),
+      ink:
+        first >= 0 && (lastInk - first) / sx >= 4
+          ? [box.x + 1 + Math.max(0, first) / sx, box.x + 1 + lastInk / sx]
+          : null,
+    });
+  }
+  return rows;
+}
+
+/** Gaegu 700 의 대략 폭(mm) — 한글은 글자 크기의 0.92, 그 밖은 0.5. */
+export function scanSayWidth(text: string, size: number) {
+  return [...text].reduce(
+    (n, ch) =>
+      n +
+      (/[\u1100-\u11ff\u3130-\u318f\uac00-\ud7a3\u3000-\u9fff]/u.test(ch)
+        ? size * 0.92
+        : size * 0.5),
+    0,
+  );
+}
+/** 말 앞 번호 원이 차지하는 폭(mm) */
+export const SCAN_SAY_BADGE_MM = 5.6;
+const SAY_MIN_MM = 4.2;
+
+const norm = (s: string) => s.normalize("NFC").replace(/\s+/g, " ").trim();
+
+/**
+ * 한 칸의 첨삭들에 자리를 준다. 인용이 든 글줄은 읽은 글에서 인용의 자리를
+ * 글줄들의 잉크 길이에 비례해 나눠 찾는다(줄마다 글씨 크기가 비슷하다는 가정 — 글줄 전체를 긋는 까닭).
+ */
+export function placeScanNotes(input: {
+  box: ScanBox;
+  rows: readonly ScanPenRow[];
+  text: string;
+  notes: readonly { quote: string; say: string }[];
+}): (ScanNotePlace | null)[] {
+  // 동그라미 끝자락 같은 짧은 잉크는 글줄로 치지 않는다.
+  const longest = Math.max(
+    0,
+    ...input.rows.map((r) => (r.ink && !r.margin ? r.ink[1] - r.ink[0] : 0)),
+  );
+  const written = input.rows.filter(
+    (r) =>
+      !r.margin && r.ink && r.ink[1] - r.ink[0] >= Math.max(10, longest * 0.45),
+  );
+  if (!written.length) return input.notes.map(() => null);
+  const text = norm(input.text);
+  const lengths = written.map((r) => r.ink![1] - r.ink![0]);
+  const total = lengths.reduce((a, b) => a + b, 0);
+  const rowAt = (offset: number) => {
+    const target = (offset / Math.max(1, text.length)) * total;
+    let acc = 0;
+    for (let i = 0; i < written.length; i++) {
+      acc += lengths[i];
+      if (target < acc) return i;
+    }
+    return written.length - 1;
+  };
+  // 말을 쓸 자리: 마지막 글줄 아래의 빈 줄들 → 글줄 오른쪽 빈자리.
+  // 말을 쓸 자리: 마지막 글줄 아래의 빈 줄 → 문항 사이 여백 띠 → 글줄 오른쪽 빈자리.
+  const lastInk = input.rows.findLastIndex((r) => written.includes(r));
+  const emptyRows = input.rows
+    .slice(lastInk + 1)
+    .filter((r) => !r.margin && !r.ink);
+  // 여백 띠는 동그라미 끝자락 같은 짧은 잉크가 왼쪽에 걸려 있으면 그 뒤부터 쓴다.
+  const marginRow = input.rows.find((r) => r.margin);
+  const marginStart =
+    marginRow &&
+    (!marginRow.ink
+      ? input.box.x + 2
+      : marginRow.ink[1] - marginRow.ink[0] <= 15 &&
+          marginRow.ink[1] < input.box.x + input.box.width / 3
+        ? marginRow.ink[1] + 3
+        : null);
+  const margin = marginStart != null ? marginRow : undefined;
+  const free: NonNullable<ScanNotePlace["say"]>[] = [
+    ...emptyRows.map((r) => ({
+      x: input.box.x + 2,
+      baseline: penY(r.bottom, input.box.x, input.box.x + 2) - 1.6,
+      width: input.box.width - 4,
+      slope: r.bottom.slope,
+      size: SAY_MM,
+    })),
+    ...(margin
+      ? [
+          {
+            x: marginStart!,
+            baseline: penY(margin.bottom, input.box.x, marginStart!) - 0.6,
+            width: input.box.x + input.box.width - 2 - marginStart!,
+            slope: margin.bottom.slope,
+            size: MARGIN_SAY_MM,
+          },
+        ]
+      : []),
+    ...written
+      .map((r) => ({
+        x: r.ink![1] + 8,
+        baseline: penY(r.bottom, input.box.x, r.ink![1] + 8) - 1.6,
+        width: input.box.x + input.box.width - 2 - (r.ink![1] + 8),
+        slope: r.bottom.slope,
+        size: SAY_MM,
+      }))
+      .filter((f) => f.width >= MIN_FREE_MM)
+      .sort((a, b) => b.width - a.width),
+  ];
+  // 한 줄로 들어가는 첫 빈자리 — 없으면 가장 넓은 곳(화면이 줄여 두 줄로 쓴다).
+  const take = (say: string) => {
+    if (!free.length) return null;
+    let at = free.findIndex(
+      (f) =>
+        scanSayWidth(
+          say,
+          Math.max(SAY_MIN_MM, Math.min(f.size, SAY_MIN_MM + 0.4)),
+        ) +
+          SCAN_SAY_BADGE_MM <=
+        f.width,
+    );
+    if (at < 0)
+      at = free.reduce(
+        (best, f, i) => (f.width > free[best].width ? i : best),
+        0,
+      );
+    return free.splice(at, 1)[0];
+  };
+  return input.notes.map(({ quote, say: words }) => {
+    const start = text.indexOf(norm(quote));
+    if (start < 0) return null;
+    const from = rowAt(start);
+    const to = rowAt(start + norm(quote).length - 1);
+    const lines = written.slice(from, to + 1).map((r) => ({
+      x0: r.ink![0],
+      y0: penY(r.bottom, input.box.x, r.ink![0]) - 0.9,
+      x1: r.ink![1],
+      y1: penY(r.bottom, input.box.x, r.ink![1]) - 0.9,
+    }));
+    const end = lines.at(-1)!;
+    const say = take(words);
+    return {
+      underline: lines,
+      badge: {
+        x: Math.min(input.box.x + input.box.width - 2.5, end.x1 + 3.5),
+        y: end.y1 - 2.4,
+      },
+      say,
+    };
+  });
+}

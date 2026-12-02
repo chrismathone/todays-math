@@ -441,10 +441,18 @@
 }
 .placedMarkup {
   fill: #c8141c;
-  font-size: 5px;
+  font-size: 5.6px;
   stroke: white;
-  stroke-width: 0.55;
+  stroke-width: 1.1;
+  stroke-linejoin: round;
   -webkit-text-stroke: unset;
+}
+.redWave {
+  fill: none;
+  stroke: #c8141c;
+  stroke-width: 0.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .markupNotes ul {
   list-style: none;

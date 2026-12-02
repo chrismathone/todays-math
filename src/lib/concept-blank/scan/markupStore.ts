@@ -5,6 +5,8 @@ import {
   type ScanMarkupAction,
   type ScanMarkupEntry,
   type ScanMarkupTarget,
+  type ScanNotePlace,
+  scanNotePlaceSchema,
 } from "@/contracts/conceptBlankScanMarkup.contract";
 import { scanDatabaseError, type ScanDatabase, type ScanSql } from "./database";
 import { ScanAccessError, type ScanIdentity } from "./issuance";
@@ -20,11 +22,12 @@ type MarkupEvent = {
   notes: ScanMarkupEntry[];
   removed_note_id: string | null;
   teacher_id: string | null;
+  layout: { places?: Record<string, unknown> } | null;
 };
 
 async function markupEvents(tx: ScanSql, id: string) {
   return tx.query<MarkupEvent>(
-    `SELECT id,grade_id,photo_id,sequence,action,notes,removed_note_id,teacher_id
+    `SELECT id,grade_id,photo_id,sequence,action,notes,removed_note_id,teacher_id,layout
      FROM concept_blank_scan_markup WHERE submission_id=$1::uuid ORDER BY sequence`,
     [id],
   );
@@ -37,24 +40,33 @@ export async function saveScanMarkupSnapshot(
     gradeId: string;
     photoId: string;
     notes: ScanMarkupEntry["note"][];
+    /** 말마다 사진 위 자리 — 같은 차례 · 없으면 null */
+    places?: readonly (ScanNotePlace | null)[];
     failed: boolean;
     promptVersion: string | null;
     model: string | null;
   },
 ) {
+  const entries = input.notes.map((note) => ({ id: randomUUID(), note }));
+  const placed = Object.fromEntries(
+    entries.flatMap(({ id }, i) =>
+      input.places?.[i] ? [[id, input.places[i]]] : [],
+    ),
+  );
   await tx.query(
     `INSERT INTO concept_blank_scan_markup
-     (id,submission_id,grade_id,photo_id,sequence,action,status,notes,prompt_version,requested_model)
-     VALUES ($1::uuid,$2::uuid,$3::uuid,$4::uuid,1,'snapshot',$5::text,$6::jsonb,$7::text,$8::text)`,
+     (id,submission_id,grade_id,photo_id,sequence,action,status,notes,prompt_version,requested_model,layout)
+     VALUES ($1::uuid,$2::uuid,$3::uuid,$4::uuid,1,'snapshot',$5::text,$6::jsonb,$7::text,$8::text,$9::jsonb)`,
     [
       randomUUID(),
       input.submissionId,
       input.gradeId,
       input.photoId,
       input.notes.length ? "ready" : input.failed ? "failed" : "empty",
-      JSON.stringify(input.notes.map((note) => ({ id: randomUUID(), note }))),
+      JSON.stringify(entries),
       input.promptVersion,
       input.model,
+      Object.keys(placed).length ? JSON.stringify({ places: placed }) : null,
     ],
   );
 }
@@ -130,7 +142,20 @@ export function getScanMarkup(
 ) {
   return db
     .transaction(async (tx) => {
-      const { targets } = await markupContext(actor, id, tx);
+      const { targets, events } = await markupContext(actor, id, tx);
+      // 자리는 처음 스냅숏이 잰 것 — 글을 고쳐도 같은 말 id 의 자리는 그대로다.
+      const places = new Map<string, ScanNotePlace>();
+      for (const event of events)
+        for (const [noteId, place] of Object.entries(
+          event.layout?.places ?? {},
+        )) {
+          const parsed = scanNotePlaceSchema.safeParse(place);
+          if (parsed.success) places.set(noteId, parsed.data);
+        }
+      const place = (noteId: string) => {
+        const found = places.get(noteId);
+        return found ? { place: found } : {};
+      };
       return {
         targets: targets.flatMap<ScanMarkupTarget>(
           ({ grade, draft, published }) => {
@@ -142,6 +167,7 @@ export function getScanMarkup(
                   notes: draft.notes.map(({ id, note }) => ({
                     id,
                     ...note,
+                    ...place(id),
                     published: published.some(
                       (entry) =>
                         entry.id === id &&
@@ -159,6 +185,7 @@ export function getScanMarkup(
                       id,
                       slotId: note.slotId,
                       say: note.say,
+                      ...place(id),
                     })),
                   },
                 ]

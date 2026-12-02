@@ -80,4 +80,47 @@ describe("red notes on the scan photo", () => {
     expect(lines.join(" ")).toBe(say);
     for (const line of lines) expect([...line].length).toBeLessThanOrEqual(14);
   });
+
+  it("draws H1 red pen when the note has a measured place: wavy underline, line-end number, numbered note in the free row", () => {
+    const say = "0은 어느 쪽인지 답해 보세요.";
+    const { container } = render(
+      <ScanPhotoInk
+        photo={photo}
+        grades={[]}
+        marks={[
+          {
+            slotId: "s1",
+            number: 2,
+            draft: false,
+            says: [say],
+            places: [
+              {
+                underline: [{ x0: 25, y0: 70, x1: 150, y1: 69 }],
+                badge: { x: 154, y: 67 },
+                say: {
+                  x: 23,
+                  baseline: 86,
+                  width: 160,
+                  slope: -0.008,
+                  size: 5.6,
+                },
+              },
+            ],
+          },
+        ]}
+      />,
+    );
+    const pen = container.querySelector("[data-markup-pen]")!;
+    const wave = pen.querySelector("path")!.getAttribute("d")!;
+    expect(wave.startsWith("M25.00 70.00")).toBe(true);
+    expect(wave.endsWith("150.00 69.00")).toBe(true);
+    expect((wave.match(/Q/g) ?? []).length).toBeGreaterThan(40);
+    expect(pen.textContent).toContain(say);
+    expect(
+      [...pen.querySelectorAll("text")].filter((t) => t.textContent === "2"),
+    ).toHaveLength(2);
+    // 자리를 잰 칸은 칸 테두리 · 칸 아래 글로 그리지 않는다
+    expect(container.querySelector("polygon")).toBeNull();
+    expect(container.querySelector("[data-markup-say]")).toBeNull();
+  });
 });

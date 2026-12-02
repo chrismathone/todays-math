@@ -91,6 +91,7 @@ export function ScanResults({
           number: numbers.get(note.slotId)!,
           draft: draft && (previous?.draft ?? true),
           says: [...(previous?.says ?? []), note.say],
+          places: [...(previous?.places ?? []), note.place ?? null],
         });
       }
     }

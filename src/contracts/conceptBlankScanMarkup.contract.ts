@@ -27,6 +27,28 @@ export const scanMarkupNoteSchema = z.strictObject({
 });
 export type ScanMarkupNote = z.infer<typeof scanMarkupNoteSchema>;
 
+const mm = z.number().min(-10).max(310);
+/** 사진 위 자리(A4 mm) — 코드가 펴진 사진에서 잰 것(penPlace.ts). 모델 좌표가 아니다. */
+export const scanNotePlaceSchema = z.strictObject({
+  /** 인용이 든 글줄 전체의 물결 밑줄 */
+  underline: z.array(z.strictObject({ x0: mm, y0: mm, x1: mm, y1: mm })).max(8),
+  /** 밑줄 끝의 빨간 원 번호 */
+  badge: z.strictObject({ x: mm, y: mm }),
+  /** 말을 쓸 빈자리 — 없으면 말은 결과 목록에만 */
+  say: z
+    .strictObject({
+      x: mm,
+      baseline: mm,
+      width: z.number().min(0).max(220),
+      /** 사진 기울기(mm/mm) — 글을 줄과 나란히 */
+      slope: z.number().min(-0.1).max(0.1),
+      /** 이 자리에 들어가는 가장 큰 글자(mm) */
+      size: z.number().min(3).max(8),
+    })
+    .nullable(),
+});
+export type ScanNotePlace = z.infer<typeof scanNotePlaceSchema>;
+
 export const SCAN_MARKUP_DROP_REASONS = [
   "malformed",
   "unknown-target",
@@ -73,6 +95,7 @@ const publicNote = z.strictObject({
   id: z.uuid(),
   slotId: scanMarkupNoteSchema.shape.slotId,
   say: scanMarkupNoteSchema.shape.say,
+  place: scanNotePlaceSchema.nullable().optional(),
 });
 const studentTarget = z.strictObject({
   gradeId: z.uuid(),
@@ -82,7 +105,11 @@ const teacherTarget = z.strictObject({
   gradeId: z.uuid(),
   sequence: z.number().int().nonnegative(),
   notes: z.array(
-    scanMarkupNoteSchema.extend({ id: z.uuid(), published: z.boolean() }),
+    scanMarkupNoteSchema.extend({
+      id: z.uuid(),
+      published: z.boolean(),
+      place: scanNotePlaceSchema.nullable().optional(),
+    }),
   ),
 });
 const markupTarget = z.union([studentTarget, teacherTarget]);

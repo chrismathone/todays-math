@@ -259,6 +259,57 @@ describe("authenticated scan HTTP routes with local PostgreSQL", () => {
       );
     }
   });
+  it("serves the measured photo place of each note to the teacher draft and, once published, to the student", async () => {
+    // H1 «빨간 펜»(원장님 2026-12-02): 채점 때 잰 자리는 첫 스냅숏의 layout 에 말 id 로 남는다.
+    const { draft, read, post, id } = await gradedMarkup();
+    const place = {
+      underline: [{ x0: 20, y0: 64, x1: 160, y1: 63 }],
+      badge: { x: 164, y: 61 },
+      say: { x: 20, baseline: 86, width: 170, slope: -0.006, size: 5.6 },
+    };
+    await local.db.query(
+      "ALTER TABLE concept_blank_scan_markup DISABLE TRIGGER cb_scan_markup_immutable",
+    );
+    try {
+      await local.db.query(
+        `UPDATE concept_blank_scan_markup SET layout=$2::jsonb WHERE submission_id=$1::uuid AND grade_id=$3::uuid AND action='snapshot'`,
+        [
+          id,
+          JSON.stringify({ places: { [draft.notes[0].id]: place } }),
+          draft.gradeId,
+        ],
+      );
+    } finally {
+      await local.db.query(
+        "ALTER TABLE concept_blank_scan_markup ENABLE TRIGGER cb_scan_markup_immutable",
+      );
+    }
+    mocks.auth.mockResolvedValue(teacher());
+    const teacherNote = (await read()).targets.find(
+      (t: { gradeId: string }) => t.gradeId === draft.gradeId,
+    ).notes[0];
+    expect(teacherNote.place).toEqual(place);
+    mocks.auth.mockResolvedValue(student());
+    expect((await read()).targets).toEqual([]);
+    mocks.auth.mockResolvedValue(teacher());
+    expect(
+      (
+        await post({
+          action: "publish",
+          gradeId: draft.gradeId,
+          sequence: draft.sequence,
+          requestId: randomUUID(),
+        })
+      ).status,
+    ).toBe(200);
+    mocks.auth.mockResolvedValue(student());
+    expect((await read()).targets[0].notes[0]).toEqual({
+      id: draft.notes[0].id,
+      slotId: draft.notes[0].slotId,
+      say: draft.notes[0].say,
+      place,
+    });
+  });
   it("keeps only published allowlisted fields, retains the prior publication through edits, and removes explicitly", async () => {
     const { draft, read, post, id } = await gradedMarkup();
     expect(model).toHaveBeenCalledTimes(2);
