@@ -90,6 +90,7 @@ export function ScanResults({
           slotId: note.slotId,
           number: numbers.get(note.slotId)!,
           draft: draft && (previous?.draft ?? true),
+          says: [...(previous?.says ?? []), note.say],
         });
       }
     }

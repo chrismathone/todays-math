@@ -3,8 +3,46 @@ import s from "./scan.module.css";
 
 type Photo = ScanSubmissionView["photos"][number];
 type Grade = ScanSubmissionView["grades"][number];
-export type ScanPhotoMark = { slotId: string; number: number; draft: boolean };
+export type ScanPhotoMark = {
+  slotId: string;
+  number: number;
+  draft: boolean;
+  /** 빨간 글 — 답 칸 바로 아래 줄에 쓴다(원장님 2026-12-02 «답 칸 바로 아래»). */
+  says?: readonly string[];
+};
 export type ScanPhotoNotePlacement = { x: number; y: number; say: string };
+
+const SAY_SIZE = 5; // mm — A4 사진 위 손글씨 한 줄
+const SAY_LEAD = 5.6;
+
+/** Gaegu 의 대략 폭으로 칸 폭 안에서 낱말 단위로 줄을 나눈다(낱말이 칸보다 길면 글자로 자른다). */
+export function wrapScanSay(text: string, width: number) {
+  const advance = (ch: string) =>
+    /[\u1100-\u11ff\u3130-\u318f\uac00-\ud7a3\u3000-\u9fff]/u.test(ch)
+      ? SAY_SIZE * 0.92
+      : SAY_SIZE * 0.5;
+  const measure = (t: string) => [...t].reduce((n, ch) => n + advance(ch), 0);
+  const lines: string[] = [];
+  let line = "";
+  for (const word of text.trim().split(/\s+/u)) {
+    const next = line ? `${line} ${word}` : word;
+    if (measure(next) <= width) {
+      line = next;
+      continue;
+    }
+    if (line) lines.push(line);
+    line = "";
+    for (const ch of word) {
+      if (measure(line + ch) > width && line) {
+        lines.push(line);
+        line = "";
+      }
+      line += ch;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
 
 const verdictPaths = {
   correct: "M-2.5 0 C-2.4-3.4 3-3.7 2.7 0 S-2.8 3.4-2.5 0 Z",
@@ -48,6 +86,52 @@ export function ScanPhotoInk({
             d={verdictPaths[grade.label]}
             transform={`translate(${Math.max(5, anchor.x - 5)} ${Math.max(5, anchor.y - 4)})`}
           />
+        );
+      })}
+      {marks.map(({ slotId, number, draft, says = [] }) => {
+        const points = slots.get(slotId);
+        if (!points || !says.length) return null;
+        const left = Math.min(...points.map((point) => point.x));
+        const right = Math.max(...points.map((point) => point.x));
+        const y = Math.max(...points.map((point) => point.y)) + SAY_LEAD;
+        const lines = says.flatMap((say, i) =>
+          wrapScanSay(say, Math.max(40, right - left - 8)).map((text, j) => ({
+            text,
+            badge: j === 0 ? (i === 0 ? number : null) : null,
+          })),
+        );
+        return (
+          <g key={`say-${slotId}`} data-markup-say="" data-draft={draft}>
+            {lines.map(({ text, badge }, index) => {
+              const top = Math.min(292, y + index * SAY_LEAD);
+              return (
+                <g key={index}>
+                  {badge !== null ? (
+                    <>
+                      <circle
+                        className={s.redBadge}
+                        cx={left + 2.6}
+                        cy={top - 1.6}
+                        r="2.6"
+                      />
+                      <text
+                        className={s.badgeText}
+                        x={left + 2.6}
+                        y={top - 1.6}
+                        dy=".35em"
+                        textAnchor="middle"
+                      >
+                        {badge}
+                      </text>
+                    </>
+                  ) : null}
+                  <text className={s.placedMarkup} x={left + 7} y={top}>
+                    {text}
+                  </text>
+                </g>
+              );
+            })}
+          </g>
         );
       })}
       {marks.map(({ slotId, number, draft }) => {
