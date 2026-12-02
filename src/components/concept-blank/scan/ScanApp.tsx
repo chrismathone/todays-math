@@ -24,6 +24,7 @@ import { encodeScanPhoto, SCAN_PHOTO_ACCEPT } from "./image";
 import { scanIsPublished } from "./view";
 import { ScanPhotoPreview } from "./ScanPhoto";
 import { ScanResults } from "./ScanResults";
+import { SCAN_JOB_DETAIL, ScanProgress, scanJobLabel } from "./ScanProgress";
 import s from "./scan.module.css";
 
 const stateName = {
@@ -48,6 +49,7 @@ export default function ScanApp({
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState<{ label: string; at: number }>();
   const [deleting, setDeleting] = useState(false);
   const [loadVersion, setLoadVersion] = useState(0);
   const [observedAt, setObservedAt] = useState(0);
@@ -173,6 +175,7 @@ export default function ScanApp({
   const photoInput = (file?: File) => {
     if (!file || !view) return;
     void run(async () => {
+      setProgress({ label: "사진을 올리는 중", at: Date.now() });
       try {
         const encoded = await encodeScanPhoto(file);
         const result = await source.photo(view.id, {
@@ -191,16 +194,22 @@ export default function ScanApp({
         );
       } finally {
         await refresh();
+        setProgress(undefined);
       }
     });
   };
   const job = (kind: "read" | "grade") =>
     run(async () => {
       if (!view) return;
+      setProgress({
+        label: kind === "read" ? "사진에서 답을 읽는 중" : "답을 채점하는 중",
+        at: Date.now(),
+      });
       try {
         await source.job(view.id, { revision: view.revision, kind });
       } finally {
         await refresh();
+        setProgress(undefined);
       }
     });
   // 1쪽짜리 지면처럼 읽기가 촬영 때 끝난 답안도 바로 채점한다(운영 작업 줄은 읽기 뒤 채점을 스스로 잇는다).
@@ -240,8 +249,18 @@ export default function ScanApp({
     : view?.state === "checking"
       ? "읽은 답 확인"
       : "답안 촬영";
+  const jobStarted = view?.job ? Date.parse(view.job.startedAt) : undefined;
   return (
     <main className={s.app}>
+      {view?.job && !canReclaim ? (
+        <ScanProgress
+          label={scanJobLabel(view.job)}
+          detail={SCAN_JOB_DETAIL}
+          startedAt={jobStarted}
+        />
+      ) : progress ? (
+        <ScanProgress label={progress.label} startedAt={progress.at} />
+      ) : null}
       <section
         className={`${s.surface} ${view?.role === "teacher" && published ? s.teacher : ""}`}
       >

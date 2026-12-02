@@ -5,6 +5,7 @@ import type { ScanNameCaptureView } from "@/contracts/conceptBlankScanName.contr
 import { encodeScanPhoto, SCAN_PHOTO_ACCEPT } from "./image";
 import type { ScanSource } from "./api";
 import s from "./scan.module.css";
+import { SCAN_JOB_DETAIL, ScanProgress } from "./ScanProgress";
 
 export function ScanNameCapture({
   issueId,
@@ -22,6 +23,7 @@ export function ScanNameCapture({
         undefined),
   );
   const [view, setView] = useState<ScanNameCaptureView>();
+  const [uploading, setUploading] = useState<number>();
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [picker, setPicker] = useState(false),
@@ -102,12 +104,19 @@ export function ScanNameCapture({
   const photo = (file?: File) => {
     if (!file) return;
     void act(async () => {
-      const image = await encodeScanPhoto(file);
-      const result = await source.nameStart({
-        printedSheetId: issueId,
-        requestId: crypto.randomUUID(),
-        imageDataUrl: image.dataUrl,
-      });
+      setUploading(Date.now());
+      const result = await (async () => {
+        try {
+          const image = await encodeScanPhoto(file);
+          return await source.nameStart({
+            printedSheetId: issueId,
+            requestId: crypto.randomUUID(),
+            imageDataUrl: image.dataUrl,
+          });
+        } finally {
+          setUploading(undefined);
+        }
+      })();
       const url = new URL(window.location.href);
       url.searchParams.set("nameCapture", result.id);
       window.history.replaceState(null, "", url);
@@ -127,6 +136,18 @@ export function ScanNameCapture({
   const waiting = busy || !!view?.job;
   return (
     <section aria-label="1쪽 촬영">
+      {view?.job ? (
+        <ScanProgress
+          label={
+            view.job === "waiting"
+              ? "앞선 요청을 기다리는 중"
+              : "1쪽에서 이름과 답을 읽는 중"
+          }
+          detail={SCAN_JOB_DETAIL}
+        />
+      ) : uploading ? (
+        <ScanProgress label="사진을 올리는 중" startedAt={uploading} />
+      ) : null}
       <p className={s.notice}>
         채점하기 전의 답안을 1쪽부터 찍어 주세요. QR과 네 모서리 표식이 모두
         나오게 한 쪽 전체를 찍습니다. 1쪽의 이름을 읽어 학생을 찾습니다.
@@ -253,8 +274,10 @@ export function ScanNameCapture({
           <div className={s.pickerBody}>
             {view.writtenName?.text ? (
               <p>
-                읽은 이름: {view.writtenName.text}. 이름이 같은 학생을 위에
-                두었습니다.
+                읽은 이름: {view.writtenName.text}.{" "}
+                {view.students.some((student) => student.candidate)
+                  ? "이름이 같은 학생을 위에 두었습니다."
+                  : "명단에서 같은 이름을 찾지 못했습니다. 이름이나 반으로 찾아 주세요."}
               </p>
             ) : null}
             <label>

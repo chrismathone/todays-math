@@ -18,6 +18,12 @@ import type { ScanDatabase, ScanSql } from "./database";
 /** Only canonical Unicode composition and whitespace. No fuzzy/phonetic/case matching. */
 export const normalizeScanName = (s: string) =>
   s.normalize("NFC").replace(/\s/gu, "");
+/** 명단의 구분 꼬리(«김재윤A» · «김민정2» · «이서연(중2)»)를 뗀 이름 — 고르기 창의 위 순서에만 쓴다(자동 연결은 정확히 같을 때만). */
+export const looseScanName = (s: string) => {
+  const key = normalizeScanName(s);
+  const bare = key.replace(/(?:\([^)]*\)|[A-Za-z0-9_.-])+$/u, "");
+  return bare.length >= 2 ? bare : key;
+};
 export function matchWrittenScanName(
   name: ScanWrittenName,
   students: readonly { id: string; name: string }[],

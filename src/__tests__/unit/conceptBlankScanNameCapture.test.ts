@@ -397,3 +397,17 @@ it("never attaches a second answer to a student who already submitted this sheet
     chooseScanNameStudent(world.teacher, job.id, world.studentA, local.db),
   ).rejects.toMatchObject({ status: 409, message: /이미 제출/ });
 });
+it("lifts a roster name with a class suffix to the top of the picker without linking it automatically", async () => {
+  // 운영 2026-12-02: 종이 «김재윤» · 명단 «김재윤A» — «위에 두었습니다»라 해 놓고 위에 없었다.
+  const suffixed = randomUUID();
+  await local.db.query(
+    `INSERT INTO student(id,class_id,name,updated_at) VALUES($1::uuid,$2::uuid,'김재윤A',CURRENT_TIMESTAMP)`,
+    [suffixed, world.classA],
+  );
+  const { job, deps } = await capture("김재윤");
+  await runScanNameCapture(job, deps);
+  const v = await getScanNameCapture(world.teacher, job.id, local.db);
+  expect(v).toMatchObject({ result: "none", submissionId: null });
+  expect(v.students[0]).toMatchObject({ id: suffixed, candidate: true });
+  expect(v.students.filter((s) => s.candidate)).toHaveLength(1);
+});

@@ -117,6 +117,42 @@ describe("scan confirmation and evidence UI", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(job).not.toHaveBeenCalled();
   });
+  it("floats a spinning progress card in the middle while the answer is graded", async () => {
+    // 원장님 2026-12-02 «분석중일때 무슨 작업이 진행중인지 화면가운데 로딩 프로그레스».
+    const grading = {
+      ...view,
+      job: { kind: "grade" as const, startedAt: new Date().toISOString() },
+    };
+    render(
+      <ScanApp
+        destination={{
+          p: view.printedSheetId,
+          page: 1,
+          part: "student",
+          submission: view.id,
+        }}
+        source={{
+          ...scanSource,
+          issue: vi.fn().mockResolvedValue({
+            id: view.printedSheetId,
+            role: "student",
+            title: "개념 백지",
+            pageCount: 1,
+            snapshot: view.snapshot,
+            students: [view.student],
+          }),
+          get: vi.fn().mockResolvedValue(grading),
+          photoUrl: source.photoUrl,
+          job: vi.fn(),
+        }}
+      />,
+    );
+    const label = await screen.findByText("답을 채점하는 중");
+    const card = label.closest("[role=status]")!;
+    expect(card).toHaveTextContent("화면을 떠나도 계속됩니다.");
+    expect(card.previousElementSibling).toHaveAttribute("aria-hidden", "true");
+  });
+
   it("opens a confidently read field from the photo and lets a failed draft be discarded", async () => {
     const ref = createRef<{ focus: (slotId: string) => void }>();
     const onDirty = vi.fn();

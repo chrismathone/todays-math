@@ -15,7 +15,11 @@ import {
   scanSubmissionAccess,
   type ScanIdentity,
 } from "./issuance";
-import { matchWrittenScanName, scanNameCandidates } from "./name";
+import {
+  looseScanName,
+  matchWrittenScanName,
+  scanNameCandidates,
+} from "./name";
 import { existingScanSubmission, SCAN_ALREADY_SUBMITTED } from "./submission";
 import { inspectScanPhoto } from "./photo.server";
 import { prepareScanPhoto } from "./flatten.server";
@@ -298,6 +302,7 @@ export async function getScanNameCapture(
     ? { text: row.written_name ?? "", status: row.written_name_status }
     : null;
   const match = name ? matchWrittenScanName(name, students) : null;
+  const loose = name?.text ? looseScanName(name.text) : null;
   const q = search.trim().slice(0, 100).toLocaleLowerCase();
   const filtered = students
     .filter((s) => `${s.name} ${s.className}`.toLocaleLowerCase().includes(q))
@@ -305,7 +310,9 @@ export async function getScanNameCapture(
       id: s.id,
       name: s.name,
       className: s.className,
-      candidate: !!match?.candidateIds.includes(s.id),
+      candidate:
+        !!match?.candidateIds.includes(s.id) ||
+        (!!loose && looseScanName(s.name) === loose),
     }))
     .sort((a, b) => Number(b.candidate) - Number(a.candidate));
   return scanNameCaptureViewSchema.parse({
