@@ -5,6 +5,7 @@ import QRCode from "qrcode";
 import { openScanTestDb } from "../helpers/conceptBlankScanDb";
 import { nextScanSheet, scanWorld } from "../helpers/conceptBlankScanFixture";
 import { scanCorrectionInputSchema } from "@/contracts/conceptBlankScanApi.contract";
+import { SCAN_CORNERS_MISSING } from "@/contracts/conceptBlankScanPhoto.contract";
 import {
   beginScanSubmission,
   getScanSubmission,
@@ -154,7 +155,7 @@ describe("scan submissions, staged photos and immutable answers", () => {
       addScanPhoto(
         world.student,
         a.id,
-        { revision: 0, imageDataUrl: await photo("key") },
+        { revision: 0, allowUnmatched: true, imageDataUrl: await photo("key") },
         deps(),
       ),
     ).rejects.toThrow(/채점표/);
@@ -162,14 +163,18 @@ describe("scan submissions, staged photos and immutable answers", () => {
       addScanPhoto(
         world.student,
         a.id,
-        { revision: 0, imageDataUrl: await photo("student", randomUUID()) },
+        {
+          revision: 0,
+          allowUnmatched: true,
+          imageDataUrl: await photo("student", randomUUID()),
+        },
         deps(),
       ),
     ).rejects.toThrow(/다른 발행/);
     const first = await addScanPhoto(
       world.student,
       a.id,
-      { revision: 0, imageDataUrl: await photo() },
+      { revision: 0, allowUnmatched: true, imageDataUrl: await photo() },
       deps(),
     );
     let view = await getScanSubmission(world.student, a.id, local.db);
@@ -179,7 +184,7 @@ describe("scan submissions, staged photos and immutable answers", () => {
       addScanPhoto(
         world.student,
         a.id,
-        { revision: 0, imageDataUrl: await photo() },
+        { revision: 0, allowUnmatched: true, imageDataUrl: await photo() },
         deps(),
       ),
     ).rejects.toThrow(/최신/);
@@ -190,7 +195,11 @@ describe("scan submissions, staged photos and immutable answers", () => {
     await addScanPhoto(
       world.student,
       a.id,
-      { revision: view.revision, imageDataUrl: await photo() },
+      {
+        revision: view.revision,
+        allowUnmatched: true,
+        imageDataUrl: await photo(),
+      },
       deps(),
     );
     view = await getScanSubmission(world.student, a.id, local.db);
@@ -213,6 +222,33 @@ describe("scan submissions, staged photos and immutable answers", () => {
       ),
     ).toBe(true);
   });
+  it("stops a photo whose four corner marks did not register before storing or reading it, unless the teacher goes ahead", async () => {
+    // 원장님 2026-12-02: 운영 사진 셋이 모두 모서리 표식이 잘려 사진 위 첨삭이 한 번도 안 그려졌다.
+    const a = await start();
+    const uploads = vi.mocked(storage.upload).mock.calls.length;
+    await expect(
+      addScanPhoto(
+        world.student,
+        a.id,
+        { revision: 0, imageDataUrl: await photo() },
+        deps(),
+      ),
+    ).rejects.toMatchObject({ status: 400, message: SCAN_CORNERS_MISSING });
+    expect(vi.mocked(storage.upload).mock.calls.length).toBe(uploads);
+    expect(
+      (await getScanSubmission(world.student, a.id, local.db)).photos,
+    ).toEqual([]);
+    await addScanPhoto(
+      world.student,
+      a.id,
+      { revision: 0, allowUnmatched: true, imageDataUrl: await photo() },
+      deps(),
+    );
+    expect(
+      (await getScanSubmission(world.student, a.id, local.db)).photos,
+    ).toHaveLength(1);
+  });
+
   it("keeps a staged metadata row on upload failure and will not promote an older in-flight upload", async () => {
     const a = await start();
     const imageDataUrl = await photo();
@@ -220,7 +256,7 @@ describe("scan submissions, staged photos and immutable answers", () => {
       addScanPhoto(
         world.student,
         a.id,
-        { revision: 0, imageDataUrl },
+        { revision: 0, allowUnmatched: true, imageDataUrl },
         {
           ...deps(),
           storage: {
@@ -248,7 +284,7 @@ describe("scan submissions, staged photos and immutable answers", () => {
     const old = addScanPhoto(
       world.student,
       a.id,
-      { revision: view.revision, imageDataUrl },
+      { revision: view.revision, allowUnmatched: true, imageDataUrl },
       {
         ...deps(),
         storage: {
@@ -267,7 +303,7 @@ describe("scan submissions, staged photos and immutable answers", () => {
     const latest = await addScanPhoto(
       world.student,
       a.id,
-      { revision: view.revision, imageDataUrl },
+      { revision: view.revision, allowUnmatched: true, imageDataUrl },
       deps(),
     );
     unblock();
@@ -281,7 +317,7 @@ describe("scan submissions, staged photos and immutable answers", () => {
     const added = await addScanPhoto(
       world.student,
       a.id,
-      { revision: 0, imageDataUrl: await photo() },
+      { revision: 0, allowUnmatched: true, imageDataUrl: await photo() },
       deps(),
     );
     const slot = world.snapshot.pages[0].slots[0];

@@ -187,7 +187,11 @@ async function gradedMarkup() {
       { width: 700, margin: 4 },
     );
     const uploadResponse = await upload(
-      req(`/submissions/${id}/photos`, "POST", { revision: 0, imageDataUrl }),
+      req(`/submissions/${id}/photos`, "POST", {
+        revision: 0,
+        allowUnmatched: true,
+        imageDataUrl,
+      }),
       ctx(id),
     );
     expect(uploadResponse.status).toBe(201);
@@ -626,6 +630,7 @@ describe("authenticated scan HTTP routes with local PostgreSQL", () => {
     response = await upload(
       req(`/submissions/${id}/photos`, "POST", {
         revision: 0,
+        allowUnmatched: true,
         imageDataUrl: dataUrl,
       }),
       ctx(id),
@@ -762,7 +767,11 @@ it("guards every name route and joins an uncertain teacher capture only after ex
     { width: 700 },
   );
   const response = await nameStart(
-    req("/name-captures", "POST", { ...payload(), imageDataUrl }),
+    req("/name-captures", "POST", {
+      ...payload(),
+      allowUnmatched: true,
+      imageDataUrl,
+    }),
   );
   expect(response.status).toBe(202);
   const {

@@ -13,7 +13,10 @@ import {
   type ScanStartInput,
 } from "@/contracts/conceptBlankScanApi.contract";
 import type { ScanSubmissionState } from "@/contracts/conceptBlankScan.contract";
-import { scanRegistrationSchema } from "@/contracts/conceptBlankScanPhoto.contract";
+import {
+  SCAN_CORNERS_MISSING,
+  scanRegistrationSchema,
+} from "@/contracts/conceptBlankScanPhoto.contract";
 import { scanDatabaseError, type ScanDatabase, type ScanSql } from "./database";
 import {
   ScanAccessError,
@@ -391,6 +394,8 @@ export async function addScanPhoto(
   )!;
   const prepared = await prepareScanPhoto(inspected, page);
   const registration = prepared.registration;
+  if (registration.status !== "matched" && !parsed.allowUnmatched)
+    throw new ScanAccessError(SCAN_CORNERS_MISSING, 400);
   const photoId = randomUUID(),
     objectKey = `${initial.issue.userId}/${id}/${photoId}`;
   // Stage metadata BEFORE uploading, so a crashed/failed upload still has a deletion candidate.

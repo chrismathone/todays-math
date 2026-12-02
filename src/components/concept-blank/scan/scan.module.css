@@ -500,3 +500,79 @@
   height: 28px;
   border-width: 3px;
 }
+
+/* 모서리 안내 — 원장님 2026-12-02 «확 눈에 띄어야». 경고색 굵은 테두리와 종이 그림. */
+.cornerGuide {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin: 12px 0;
+  padding: 14px 16px;
+  border: 2px solid var(--learn-danger);
+  border-radius: 8px;
+  background: var(--learn-danger-bg);
+  text-align: left;
+}
+.cornerGuide strong {
+  display: block;
+  font-size: 16px;
+  color: var(--learn-danger);
+}
+.cornerGuide p {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+.cornerPage {
+  flex: none;
+  width: 56px;
+  height: 74px;
+}
+.cornerDesk {
+  fill: #8b7a66;
+}
+.cornerPaper {
+  fill: #fff;
+}
+.cornerMark {
+  fill: none;
+  stroke: #111;
+  stroke-width: 1;
+}
+.cornerRing {
+  fill: none;
+  stroke: var(--learn-danger);
+  stroke-width: 1.4;
+}
+.cornerLayer {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(0 0 0 / 45%);
+}
+.cornerRetry {
+  width: min(360px, 100%);
+  padding: 20px;
+  border: 3px solid var(--learn-danger);
+  border-radius: 10px;
+  background: #fff;
+  text-align: center;
+}
+.cornerRetry .cornerPage {
+  width: 84px;
+  height: 111px;
+}
+.cornerRetry h2 {
+  margin: 10px 0 6px;
+  font-size: 18px;
+  color: var(--learn-danger);
+}
+.cornerRetry p {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+.cornerRetry .actions {
+  justify-content: center;
+}

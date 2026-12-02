@@ -7,7 +7,7 @@ export type ScanPhotoMark = {
   slotId: string;
   number: number;
   draft: boolean;
-  /** 빨간 글 — 답 칸 바로 아래 줄에 쓴다(원장님 2026-12-02 «답 칸 바로 아래»). */
+  /** 빨간 글 — 답 칸 안 맨 아래 줄에 쓴다(원장님 2026-12-02 · 실제 사진 시안). */
   says?: readonly string[];
 };
 export type ScanPhotoNotePlacement = { x: number; y: number; say: string };
@@ -93,17 +93,23 @@ export function ScanPhotoInk({
         if (!points || !says.length) return null;
         const left = Math.min(...points.map((point) => point.x));
         const right = Math.max(...points.map((point) => point.x));
-        const y = Math.max(...points.map((point) => point.y)) + SAY_LEAD;
+        const top = Math.min(...points.map((point) => point.y));
+        const bottom = Math.max(...points.map((point) => point.y));
         const lines = says.flatMap((say, i) =>
           wrapScanSay(say, Math.max(40, right - left - 8)).map((text, j) => ({
             text,
             badge: j === 0 ? (i === 0 ? number : null) : null,
           })),
         );
+        // 칸 안 맨 아래 줄부터 위로 쌓는다 — 학생은 위 줄부터 쓰고, 칸 밖은 다음 문항의 글이다(실제 사진 2026-12-02).
+        const first = Math.max(
+          top + SAY_SIZE,
+          bottom - 1.6 - (lines.length - 1) * SAY_LEAD,
+        );
         return (
           <g key={`say-${slotId}`} data-markup-say="" data-draft={draft}>
             {lines.map(({ text, badge }, index) => {
-              const top = Math.min(292, y + index * SAY_LEAD);
+              const baseline = first + index * SAY_LEAD;
               return (
                 <g key={index}>
                   {badge !== null ? (
@@ -111,13 +117,13 @@ export function ScanPhotoInk({
                       <circle
                         className={s.redBadge}
                         cx={left + 2.6}
-                        cy={top - 1.6}
+                        cy={baseline - 1.6}
                         r="2.6"
                       />
                       <text
                         className={s.badgeText}
                         x={left + 2.6}
-                        y={top - 1.6}
+                        y={baseline - 1.6}
                         dy=".35em"
                         textAnchor="middle"
                       >
@@ -125,7 +131,7 @@ export function ScanPhotoInk({
                       </text>
                     </>
                   ) : null}
-                  <text className={s.placedMarkup} x={left + 7} y={top}>
+                  <text className={s.placedMarkup} x={left + 7} y={baseline}>
                     {text}
                   </text>
                 </g>

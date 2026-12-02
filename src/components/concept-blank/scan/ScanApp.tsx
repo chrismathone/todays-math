@@ -26,6 +26,8 @@ import { ScanPhotoPreview } from "./ScanPhoto";
 import { ScanResults } from "./ScanResults";
 import { SCAN_JOB_DETAIL, ScanProgress, scanJobLabel } from "./ScanProgress";
 import s from "./scan.module.css";
+import { ScanCornerGuide, ScanCornerRetry } from "./ScanCornerGuide";
+import { SCAN_CORNERS_MISSING } from "@/contracts/conceptBlankScanPhoto.contract";
 
 const stateName = {
   capturing: "촬영 중",
@@ -57,6 +59,7 @@ export default function ScanApp({
   const pickerButton = useRef<HTMLButtonElement>(null);
   const deleteButton = useRef<HTMLButtonElement>(null);
   const camera = useRef<HTMLInputElement>(null);
+  const [cornerFile, setCornerFile] = useState<File>();
   const upload = useRef<HTMLInputElement>(null);
   const startKey = useRef<{ studentId?: string; requestId: string }>(undefined);
   const acceptView = useCallback(
@@ -172,16 +175,31 @@ export default function ScanApp({
       });
       await open(result.id);
     });
-  const photoInput = (file?: File) => {
+  const photoInput = (file?: File, allowUnmatched = false) => {
     if (!file || !view) return;
+    setCornerFile(undefined);
     void run(async () => {
       setProgress({ label: "사진을 올리는 중", at: Date.now() });
       try {
         const encoded = await encodeScanPhoto(file);
-        const result = await source.photo(view.id, {
-          revision: view.revision,
-          imageDataUrl: encoded.dataUrl,
-        });
+        const result = await source
+          .photo(view.id, {
+            revision: view.revision,
+            imageDataUrl: encoded.dataUrl,
+            ...(allowUnmatched ? { allowUnmatched } : {}),
+          })
+          .catch((cause: unknown) => {
+            // 모서리를 못 맞춘 사진 — 오류 줄 대신 다시 찍기 창을 띄운다.
+            if (
+              cause instanceof Error &&
+              cause.message === SCAN_CORNERS_MISSING
+            ) {
+              setCornerFile(file);
+              return null;
+            }
+            throw cause;
+          });
+        if (!result) return;
         setPage(result.page);
         setNotice(
           [
@@ -252,6 +270,16 @@ export default function ScanApp({
   const jobStarted = view?.job ? Date.parse(view.job.startedAt) : undefined;
   return (
     <main className={s.app}>
+      {cornerFile ? (
+        <ScanCornerRetry
+          onRetake={() => {
+            setCornerFile(undefined);
+            camera.current?.click();
+          }}
+          onProceed={() => photoInput(cornerFile, true)}
+          onCancel={() => setCornerFile(undefined)}
+        />
+      ) : null}
       {view?.job && !canReclaim ? (
         <ScanProgress
           label={scanJobLabel(view.job)}
@@ -314,10 +342,8 @@ export default function ScanApp({
                         : "학생 정보를 불러오고 있습니다."}
                     </p>
                   </div>
-                  <p className={s.notice}>
-                    채점하기 전의 답안을 찍어 주세요. QR과 네 모서리 표식이 모두
-                    나오게 한 쪽 전체를 찍습니다.
-                  </p>
+                  <p className={s.notice}>채점하기 전의 답안을 찍어 주세요.</p>
+                  <ScanCornerGuide />
                   <button
                     type="button"
                     className={s.primary}
@@ -458,10 +484,8 @@ export default function ScanApp({
                   ) : (
                     <div className={s.camera}>
                       <h2>{page}쪽 찍기</h2>
-                      <p>
-                        QR과 네 모서리 표식이 모두 나오게 한 쪽 전체를 찍습니다.
-                        기울어져도 반듯하게 펴서 저장합니다.
-                      </p>
+                      <ScanCornerGuide />
+                      <p>기울어져도 반듯하게 펴서 저장합니다.</p>
                       <div className={s.actions}>
                         <button
                           className={s.primary}

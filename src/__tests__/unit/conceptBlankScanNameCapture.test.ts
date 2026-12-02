@@ -2,6 +2,7 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
 import QRCode from "qrcode";
+import { SCAN_CORNERS_MISSING } from "@/contracts/conceptBlankScanPhoto.contract";
 import { openScanTestDb } from "../helpers/conceptBlankScanDb";
 import { nextScanSheet, scanWorld } from "../helpers/conceptBlankScanFixture";
 import {
@@ -51,7 +52,12 @@ async function capture(text: string, status = "read") {
   );
   const job = await startScanNameCapture(
     world.teacher,
-    { printedSheetId: world.issued.id, requestId: randomUUID(), imageDataUrl },
+    {
+      printedSheetId: world.issued.id,
+      requestId: randomUUID(),
+      allowUnmatched: true,
+      imageDataUrl,
+    },
     { db: local.db, storage, origin },
   );
   const model: ScanModel = async (r) =>
@@ -225,7 +231,7 @@ it("shares four slots and FIFO with answer reads; queued names resume without a 
   await addScanPhoto(
     world.student,
     normal.id,
-    { revision: 0, imageDataUrl },
+    { revision: 0, allowUnmatched: true, imageDataUrl },
     { db: local.db, storage, origin },
   );
   const normalView = await getScanSubmission(
@@ -357,6 +363,7 @@ it("does not schedule an active name capture twice for the same upload request",
   const input = {
     printedSheetId: world.issued.id,
     requestId: randomUUID(),
+    allowUnmatched: true,
     imageDataUrl,
   };
   const first = await startScanNameCapture(world.teacher, input, {
@@ -410,4 +417,30 @@ it("lifts a roster name with a class suffix to the top of the picker without lin
   expect(v).toMatchObject({ result: "none", submissionId: null });
   expect(v.students[0]).toMatchObject({ id: suffixed, candidate: true });
   expect(v.students.filter((s) => s.candidate)).toHaveLength(1);
+});
+
+it("stops a first-page photo whose corner marks did not register before any AI reading", async () => {
+  await nextScanSheet(local, world);
+  const imageDataUrl = await QRCode.toDataURL(
+    `${origin}/concept-blank/scan?p=${world.issued.id}&page=1&part=student`,
+    { width: 700 },
+  );
+  const before = await local.db.query<{ n: number }>(
+    `SELECT count(*)::int AS n FROM concept_blank_scan_name_capture`,
+  );
+  await expect(
+    startScanNameCapture(
+      world.teacher,
+      {
+        printedSheetId: world.issued.id,
+        requestId: randomUUID(),
+        imageDataUrl,
+      },
+      { db: local.db, storage, origin },
+    ),
+  ).rejects.toMatchObject({ status: 400, message: SCAN_CORNERS_MISSING });
+  const after = await local.db.query<{ n: number }>(
+    `SELECT count(*)::int AS n FROM concept_blank_scan_name_capture`,
+  );
+  expect(after[0].n).toBe(before[0].n);
 });

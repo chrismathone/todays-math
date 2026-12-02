@@ -7,7 +7,10 @@ import {
   type ScanWrittenName,
 } from "@/contracts/conceptBlankScanName.contract";
 import { scanReadSchema } from "@/contracts/conceptBlankScan.contract";
-import { scanRegistrationSchema } from "@/contracts/conceptBlankScanPhoto.contract";
+import {
+  SCAN_CORNERS_MISSING,
+  scanRegistrationSchema,
+} from "@/contracts/conceptBlankScanPhoto.contract";
 import type { ScanDatabase, ScanSql } from "./database";
 import {
   loadScanIssue,
@@ -117,6 +120,8 @@ export async function startScanNameCapture(
     (p) => p.part === "student" && p.number === 1,
   )!;
   const prepared = await prepareScanPhoto(image, page);
+  if (prepared.registration.status !== "matched" && !parsed.allowUnmatched)
+    throw new ScanAccessError(SCAN_CORNERS_MISSING, 400);
   const newId = randomUUID(),
     photoId = randomUUID();
   const photo = {

@@ -62,7 +62,7 @@ async function captured() {
     await addScanPhoto(
       world.student,
       id,
-      { revision: view.revision, imageDataUrl },
+      { revision: view.revision, allowUnmatched: true, imageDataUrl },
       { db: local.db, storage, origin },
     );
   }

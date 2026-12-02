@@ -38,7 +38,7 @@ const photo = {
 };
 
 describe("red notes on the scan photo", () => {
-  it("writes each note under its answer box, numbered, inside the box width", () => {
+  it("writes each note on the bottom line inside its answer box, numbered, within the box width", () => {
     const say = "수가 아니라 기호 자체를 부르는 이름을 써 보세요.";
     const { container } = render(
       <ScanPhotoInk
@@ -53,7 +53,9 @@ describe("red notes on the scan photo", () => {
     );
     expect(lines.map((t) => t.textContent).join(" ")).toBe(say);
     for (const line of lines) {
-      expect(Number(line.getAttribute("y"))).toBeGreaterThan(89.1);
+      // 칸 안 맨 아래 줄 — 칸 밖(다음 문항의 글)으로 나가지 않는다.
+      expect(Number(line.getAttribute("y"))).toBeLessThan(89.1);
+      expect(Number(line.getAttribute("y"))).toBeGreaterThan(74);
       expect(Number(line.getAttribute("x"))).toBeGreaterThanOrEqual(21);
     }
     expect(group.querySelector("circle")).not.toBeNull();

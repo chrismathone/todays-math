@@ -5,6 +5,8 @@ import type { ScanNameCaptureView } from "@/contracts/conceptBlankScanName.contr
 import { encodeScanPhoto, SCAN_PHOTO_ACCEPT } from "./image";
 import type { ScanSource } from "./api";
 import s from "./scan.module.css";
+import { ScanCornerGuide, ScanCornerRetry } from "./ScanCornerGuide";
+import { SCAN_CORNERS_MISSING } from "@/contracts/conceptBlankScanPhoto.contract";
 import { SCAN_JOB_DETAIL, ScanProgress } from "./ScanProgress";
 
 export function ScanNameCapture({
@@ -30,6 +32,7 @@ export function ScanNameCapture({
     [query, setQuery] = useState("");
   const input = useRef<HTMLInputElement>(null),
     camera = useRef<HTMLInputElement>(null),
+    [cornerFile, setCornerFile] = useState<File>(),
     opener = useRef<HTMLButtonElement>(null),
     autoOpened = useRef<string | null>(null),
     linking = useRef(false),
@@ -101,8 +104,9 @@ export function ScanNameCapture({
       setBusy(false);
     }
   };
-  const photo = (file?: File) => {
+  const photo = (file?: File, allowUnmatched = false) => {
     if (!file) return;
+    setCornerFile(undefined);
     void act(async () => {
       setUploading(Date.now());
       const result = await (async () => {
@@ -112,11 +116,23 @@ export function ScanNameCapture({
             printedSheetId: issueId,
             requestId: crypto.randomUUID(),
             imageDataUrl: image.dataUrl,
+            ...(allowUnmatched ? { allowUnmatched } : {}),
           });
+        } catch (cause) {
+          // 모서리를 못 맞춘 사진 — AI 에 보내기 전에 멈췄다. 다시 찍기 창을 띄운다.
+          if (
+            cause instanceof Error &&
+            cause.message === SCAN_CORNERS_MISSING
+          ) {
+            setCornerFile(file);
+            return null;
+          }
+          throw cause;
         } finally {
           setUploading(undefined);
         }
       })();
+      if (!result) return;
       const url = new URL(window.location.href);
       url.searchParams.set("nameCapture", result.id);
       window.history.replaceState(null, "", url);
@@ -136,6 +152,16 @@ export function ScanNameCapture({
   const waiting = busy || !!view?.job;
   return (
     <section aria-label="1쪽 촬영">
+      {cornerFile ? (
+        <ScanCornerRetry
+          onRetake={() => {
+            setCornerFile(undefined);
+            camera.current?.click();
+          }}
+          onProceed={() => photo(cornerFile, true)}
+          onCancel={() => setCornerFile(undefined)}
+        />
+      ) : null}
       {view?.job ? (
         <ScanProgress
           label={
@@ -149,9 +175,10 @@ export function ScanNameCapture({
         <ScanProgress label="사진을 올리는 중" startedAt={uploading} />
       ) : null}
       <p className={s.notice}>
-        채점하기 전의 답안을 1쪽부터 찍어 주세요. QR과 네 모서리 표식이 모두
-        나오게 한 쪽 전체를 찍습니다. 1쪽의 이름을 읽어 학생을 찾습니다.
+        채점하기 전의 답안을 1쪽부터 찍어 주세요. 1쪽의 이름을 읽어 학생을
+        찾습니다.
       </p>
+      <ScanCornerGuide />
       <p className={s.meta}>
         사진은 답과 이름을 읽고 채점하려고 외부 AI(Claude)로 보냅니다.
       </p>

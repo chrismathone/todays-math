@@ -44,6 +44,7 @@ async function photo() {
     id,
     {
       revision: 0,
+      allowUnmatched: true,
       imageDataUrl: await QRCode.toDataURL(
         `${origin}/concept-blank/scan?p=${world.issued.id}&page=1&part=student`,
         { width: 700, margin: 4 },

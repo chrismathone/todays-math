@@ -11,6 +11,14 @@ import { ScanAnswers } from "@/components/concept-blank/scan/ScanAnswers";
 import { ScanResults } from "@/components/concept-blank/scan/ScanResults";
 import { ScanPhoto } from "@/components/concept-blank/scan/ScanPhoto";
 import ScanApp from "@/components/concept-blank/scan/ScanApp";
+import { SCAN_CORNERS_MISSING } from "@/contracts/conceptBlankScanPhoto.contract";
+import { ScanRequestError } from "@/components/concept-blank/scan/api";
+vi.mock("@/components/concept-blank/scan/image", async (load) => ({
+  ...(await load<typeof import("@/components/concept-blank/scan/image")>()),
+  encodeScanPhoto: vi.fn(async () => ({
+    dataUrl: "data:image/jpeg;base64,AA",
+  })),
+}));
 import { scanSource } from "@/components/concept-blank/scan/api";
 import type { ScanSubmissionView } from "@/contracts/conceptBlankScanApi.contract";
 const source = {
@@ -151,6 +159,67 @@ describe("scan confirmation and evidence UI", () => {
     const card = label.closest("[role=status]")!;
     expect(card).toHaveTextContent("화면을 떠나도 계속됩니다.");
     expect(card.previousElementSibling).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("stops a photo whose corner marks were cut off with a loud retake card, and can still go ahead", async () => {
+    // 원장님 2026-12-02 «촬영시에 모서리를 촬영해야한다고 경고 · 확 눈에 띄어야».
+    const capturing = {
+      ...view,
+      state: "capturing" as const,
+      photos: [],
+      readings: [],
+    };
+    const photo = vi
+      .fn()
+      .mockRejectedValueOnce(new ScanRequestError(SCAN_CORNERS_MISSING, 400))
+      .mockResolvedValueOnce({ page: 1 });
+    const { container } = render(
+      <ScanApp
+        destination={{
+          p: view.printedSheetId,
+          page: 1,
+          part: "student",
+          submission: view.id,
+        }}
+        source={{
+          ...scanSource,
+          issue: vi.fn().mockResolvedValue({
+            id: view.printedSheetId,
+            role: "student",
+            title: "개념 백지",
+            pageCount: 1,
+            snapshot: view.snapshot,
+            students: [view.student],
+          }),
+          get: vi.fn().mockResolvedValue(capturing),
+          photoUrl: source.photoUrl,
+          photo,
+          job: vi.fn(),
+        }}
+      />,
+    );
+    expect(
+      await screen.findByText(
+        "네 모서리의 작은 네모가 모두 사진에 들어와야 합니다.",
+      ),
+    ).toBeVisible();
+    const file = new File(["x"], "a.jpg", { type: "image/jpeg" });
+    fireEvent.change(
+      container.querySelector('input[aria-label="카메라 사진"]')!,
+      {
+        target: { files: [file] },
+      },
+    );
+    const card = await screen.findByRole("alertdialog");
+    expect(card).toHaveTextContent(
+      "모서리 네모가 사진에 다 들어오지 않았습니다",
+    );
+    expect(screen.queryByRole("alert")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "이대로 올리기" }));
+    await waitFor(() => expect(photo).toHaveBeenCalledTimes(2));
+    expect(photo.mock.calls[0][1]).not.toHaveProperty("allowUnmatched");
+    expect(photo.mock.calls[1][1]).toMatchObject({ allowUnmatched: true });
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
   });
 
   it("opens a confidently read field from the photo and lets a failed draft be discarded", async () => {

@@ -43,6 +43,7 @@ export const scanNameCaptureInputSchema = z.strictObject({
   printedSheetId: z.uuid(),
   requestId: z.uuid(),
   imageDataUrl: z.string().min(1).max(STUDIO_AI_IMAGE_BUDGET),
+  allowUnmatched: z.boolean().optional(),
 });
 export const scanNameCaptureActionSchema = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("choose"), studentId: z.uuid() }),
