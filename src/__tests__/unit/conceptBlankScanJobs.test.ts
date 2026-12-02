@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createHash, randomUUID } from "node:crypto";
 import QRCode from "qrcode";
 import { openScanTestDb } from "../helpers/conceptBlankScanDb";
-import { scanWorld } from "../helpers/conceptBlankScanFixture";
+import { nextScanSheet, scanWorld } from "../helpers/conceptBlankScanFixture";
 import { beginScanJob, runScanJob } from "@/lib/concept-blank/scan/jobs";
 import {
   beginScanSubmission,
@@ -47,6 +47,7 @@ afterAll(async () => {
   await local?.pg.close();
 });
 async function captured() {
+  await nextScanSheet(local, world);
   const { id } = await beginScanSubmission(
     world.student,
     { printedSheetId: world.issued.id, requestId: randomUUID() },
@@ -226,6 +227,7 @@ describe("durable reading, input freeze and immediate publication", () => {
     expect(rows[0].request_key).not.toBe(rows[1].request_key);
   });
   it("rejects missing pages before any job and locks captured input while reading", async () => {
+    await nextScanSheet(local, world);
     const a = await beginScanSubmission(
       world.student,
       { printedSheetId: world.issued.id, requestId: randomUUID() },

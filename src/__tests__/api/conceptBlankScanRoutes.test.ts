@@ -11,7 +11,7 @@ import {
 import { randomUUID } from "node:crypto";
 import QRCode from "qrcode";
 import { openScanTestDb } from "../helpers/conceptBlankScanDb";
-import { scanWorld } from "../helpers/conceptBlankScanFixture";
+import { nextScanSheet, scanWorld } from "../helpers/conceptBlankScanFixture";
 import { scanConfig, type ScanModel } from "@/lib/concept-blank/scan/model";
 import type { ScanPhotoStorage } from "@/lib/concept-blank/scan/storage.server";
 const mocks = vi.hoisted(() => ({
@@ -113,7 +113,9 @@ beforeAll(async () => {
 afterAll(async () => {
   await local?.pg.close();
 });
-beforeEach(() => {
+beforeEach(async () => {
+  // 시험지 하나 · 학생 하나에 제출은 하나(2026-12-02) — 시험마다 새 시험지.
+  await nextScanSheet(local, world);
   // 로컬 `.env` 의 AUTH_URL 이 같은 출처 검사에 섞이지 않게(워크트리에는 `.env` 가 없어 초록이었다).
   vi.stubEnv("AUTH_URL", origin);
   vi.stubEnv("NEXTAUTH_URL", "");
@@ -134,6 +136,7 @@ async function flush() {
 }
 const studentText = "대응하는 변의 길이가 같습니다.";
 async function gradedMarkup() {
+  await nextScanSheet(local, world);
   mocks.auth.mockResolvedValue(student());
   vi.stubEnv("CONCEPT_BLANK_SCAN_MARKUP", "on");
   model.mockImplementationOnce(async (r) => {

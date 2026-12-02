@@ -25,7 +25,7 @@ export default function IssuePrint({
     let alive = true;
     if (!pending.current)
       pending.current = (async () => {
-        // Keep request retry identity; the server also reuses the same content/font edition across tabs.
+        // Keep request retry identity: a reload reuses this sheet, a new print click issues a new one.
         const current = new URL(window.location.href);
         let requestId = current.searchParams.get("issueRequest");
         if (

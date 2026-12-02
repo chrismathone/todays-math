@@ -16,6 +16,7 @@ import {
   type ScanIdentity,
 } from "./issuance";
 import { matchWrittenScanName, scanNameCandidates } from "./name";
+import { existingScanSubmission, SCAN_ALREADY_SUBMITTED } from "./submission";
 import { inspectScanPhoto } from "./photo.server";
 import { prepareScanPhoto } from "./flatten.server";
 import { readScanPageWithName, SCAN_READ_PROMPT_VERSION } from "./read";
@@ -203,6 +204,9 @@ async function linkCapture(
       );
     return { id: row.submission_id };
   }
+  // 시험지 하나 · 학생 하나에 제출은 하나 — 이미 낸 학생에게 새 답안을 붙이지 않는다.
+  if (await existingScanSubmission(tx, issue.id, studentId))
+    throw new ScanAccessError(SCAN_ALREADY_SUBMITTED, 409);
   const photo = photoSchema.parse(row.photo),
     readings = z.array(scanReadSchema).parse(row.readings);
   const result =
@@ -366,7 +370,15 @@ export async function runScanNameCapture(
           (deps.config ?? scanConfig()).model,
         ],
       );
-      if (match.studentId)
+      // 이름이 이미 낸 학생과 맞으면 붙이지 않고 둔다 — 교사가 고르면 그때 까닭을 알린다.
+      if (
+        match.studentId &&
+        !(await existingScanSubmission(
+          tx,
+          current.printed_sheet_id,
+          match.studentId,
+        ))
+      )
         await linkCapture(
           actor,
           saved,

@@ -171,23 +171,44 @@ export async function beginScanSubmission(
   return db
     .transaction(async (tx) => {
       await scanSubmissionAccess(actor, parsed.printedSheetId, studentId, tx);
-      const id = randomUUID();
-      await tx.query(
-        `INSERT INTO concept_blank_scan_submission (id,printed_sheet_id,student_id,captured_student_id,captured_teacher_id,request_id) VALUES($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::uuid,$6::uuid) ON CONFLICT(request_id) DO NOTHING`,
-        [
-          id,
+      const byRequest = () =>
+        tx.query<ScanSubmissionRow>(
+          `SELECT * FROM concept_blank_scan_submission WHERE request_id=$1::uuid`,
+          [parsed.requestId],
+        );
+      let [row] = await byRequest();
+      if (!row) {
+        // 시험지 하나 · 학생 하나에 제출은 하나 — 다시 찍으면 처음 제출을 연다(채점 뒤에도).
+        const existing = await existingScanSubmission(
+          tx,
           parsed.printedSheetId,
           studentId,
-          actor.kind === "student" ? actor.id : null,
-          actor.kind === "teacher" ? actor.id : null,
-          parsed.requestId,
-        ],
-      );
-      const [row] = await tx.query<ScanSubmissionRow>(
-        `SELECT * FROM concept_blank_scan_submission WHERE request_id=$1::uuid`,
-        [parsed.requestId],
-      );
+        );
+        if (existing) return { id: existing };
+        await tx.query(
+          `INSERT INTO concept_blank_scan_submission (id,printed_sheet_id,student_id,captured_student_id,captured_teacher_id,request_id) VALUES($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::uuid,$6::uuid) ON CONFLICT DO NOTHING`,
+          [
+            randomUUID(),
+            parsed.printedSheetId,
+            studentId,
+            actor.kind === "student" ? actor.id : null,
+            actor.kind === "teacher" ? actor.id : null,
+            parsed.requestId,
+          ],
+        );
+        [row] = await byRequest();
+        if (!row) {
+          // 같은 순간 다른 요청이 먼저 만들었다 — 그 제출을 연다.
+          const raced = await existingScanSubmission(
+            tx,
+            parsed.printedSheetId,
+            studentId,
+          );
+          if (raced) return { id: raced };
+        }
+      }
       if (
+        !row ||
         row.printed_sheet_id !== parsed.printedSheetId ||
         row.student_id !== studentId ||
         (actor.kind === "student"
@@ -202,6 +223,23 @@ export async function beginScanSubmission(
     })
     .catch(scanDatabaseError);
 }
+
+/** 이 시험지 · 이 학생의 제출(하나뿐이다 — DB 유일 색인 `cb_scan_sheet_student`). */
+export async function existingScanSubmission(
+  sql: ScanSql,
+  printedSheetId: string,
+  studentId: string,
+  except?: string,
+) {
+  const [row] = await sql.query<{ id: string }>(
+    `SELECT id FROM concept_blank_scan_submission WHERE printed_sheet_id=$1::uuid AND student_id=$2::uuid${except ? " AND id<>$3::uuid" : ""}`,
+    except ? [printedSheetId, studentId, except] : [printedSheetId, studentId],
+  );
+  return row?.id;
+}
+
+export const SCAN_ALREADY_SUBMITTED =
+  "이 학생은 이 시험지를 이미 제출했습니다. 기존 답안에서 확인해 주세요.";
 
 export async function getScanSubmission(
   actor: ScanIdentity,

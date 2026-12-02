@@ -3,14 +3,17 @@ import { afterAll, beforeAll, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
 import QRCode from "qrcode";
 import { openScanTestDb } from "../helpers/conceptBlankScanDb";
-import { scanWorld } from "../helpers/conceptBlankScanFixture";
+import { nextScanSheet, scanWorld } from "../helpers/conceptBlankScanFixture";
 import {
   startScanNameCapture,
   runScanNameCapture,
   getScanNameCapture,
   chooseScanNameStudent,
 } from "@/lib/concept-blank/scan/nameCapture";
-import { getScanSubmission } from "@/lib/concept-blank/scan/submission";
+import {
+  beginScanSubmission,
+  getScanSubmission,
+} from "@/lib/concept-blank/scan/submission";
 import { beginScanJob } from "@/lib/concept-blank/scan/jobs";
 import { scanConfig, type ScanModel } from "@/lib/concept-blank/scan/model";
 import type { ScanPhotoStorage } from "@/lib/concept-blank/scan/storage.server";
@@ -41,6 +44,7 @@ afterAll(async () => {
   await local?.pg.close();
 });
 async function capture(text: string, status = "read") {
+  await nextScanSheet(local, world);
   const imageDataUrl = await QRCode.toDataURL(
     `${origin}/concept-blank/scan?p=${world.issued.id}&page=1&part=student`,
     { width: 700 },
@@ -367,4 +371,29 @@ it("does not schedule an active name capture twice for the same upload request",
     origin,
   });
   expect(replay).toEqual({ id: first.id, jobId: null });
+});
+it("never attaches a second answer to a student who already submitted this sheet", async () => {
+  // 시험지 하나 · 학생 하나에 제출은 하나(2026-12-02).
+  await local.db.query("UPDATE student SET name=$2::text WHERE id=$1::uuid", [
+    world.studentA,
+    "한번만",
+  ]);
+  const { job, deps } = await capture("한번만");
+  // capture 가 새 시험지를 발행했다 — studentA 가 그 시험지를 먼저 낸다.
+  await beginScanSubmission(
+    world.teacher,
+    {
+      printedSheetId: world.issued.id,
+      studentId: world.studentA,
+      requestId: randomUUID(),
+    },
+    local.db,
+  );
+  await runScanNameCapture(job, deps);
+  const v = await getScanNameCapture(world.teacher, job.id, local.db);
+  expect(v.result).toBe("matched");
+  expect(v.submissionId).toBeNull();
+  await expect(
+    chooseScanNameStudent(world.teacher, job.id, world.studentA, local.db),
+  ).rejects.toMatchObject({ status: 409, message: /이미 제출/ });
 });

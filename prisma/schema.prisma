@@ -3219,6 +3219,7 @@ model ConceptBlankScanSubmission {
   usageCalls ConceptBlankScanUsageCall[]
   @@index([studentId, createdAt], map: "cb_scan_student")
   @@index([printedSheetId], map: "cb_scan_sheet")
+  @@unique([printedSheetId, studentId], map: "cb_scan_sheet_student")
   @@map("concept_blank_scan_submission")
 }
 

@@ -205,13 +205,6 @@ export async function issueScanPaper(
       ]),
     )
     .digest("hex");
-  const samePaper = async (sql: ScanSql) => {
-    const [row] = await sql.query<{ id: string }>(
-      `SELECT id FROM concept_blank_printed_sheet WHERE user_id=$1::uuid AND branch_id IS NOT DISTINCT FROM $2::uuid AND render_artifact->>'publicationKey'=$3::text ORDER BY created_at,id LIMIT 1`,
-      [actor.id, viewer.branchId ?? null, publicationKey],
-    );
-    return row ?? null;
-  };
   const existing = async () => {
     const [row] = await deps.db
       .query<{ id: string }>(
@@ -232,7 +225,9 @@ export async function issueScanPaper(
       );
     return { id: issue.id };
   };
-  const prior = (await existing()) ?? (await samePaper(deps.db));
+  // 인쇄 한 번이 시험지 하나다(원장님 2026-12-02 «나»). 같은 고르기를 다시 인쇄한 재시험지는
+  // 새 번호를 받아 새로 채점된다 — 같은 요청(새로고침 · 재시도)만 같은 시험지로 돌아간다.
+  const prior = await existing();
   if (prior) return prior;
   const id = randomUUID();
   const rendered = await deps.render(id, parsed.selection);
@@ -256,7 +251,7 @@ export async function issueScanPaper(
   const hash = createHash("sha256")
     .update(JSON.stringify(artifact))
     .digest("hex");
-  const result = await deps.db
+  await deps.db
     .transaction(async (tx) => {
       const current = await scanTeacher(tx, actor.id);
       if (current.branchId !== viewer.branchId)
@@ -265,13 +260,11 @@ export async function issueScanPaper(
           409,
         );
       // A short transaction only: no database lock is held during Chromium rendering.
-      // Cross-process clicks for the same publication converge to one immutable row.
+      // Concurrent retries of one print request converge to one immutable row.
       await tx.query(
         `SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtextextended($1::text,0))`,
-        ["cb-scan-issue:" + actor.id + ":" + publicationKey],
+        ["cb-scan-issue:" + actor.id + ":" + parsed.requestId],
       );
-      const winner = await samePaper(tx);
-      if (winner) return winner;
       await tx.query(
         `INSERT INTO concept_blank_printed_sheet
       (id,user_id,created_by,branch_id,request_id,sheet_code,snapshot,layout,render_artifact,artifact_sha256)
@@ -288,10 +281,9 @@ export async function issueScanPaper(
           hash,
         ],
       );
-      return null;
     })
     .catch(scanDatabaseError);
-  return result ?? (await existing())!;
+  return (await existing())!;
 }
 
 export async function readIssuedScanArtifact(

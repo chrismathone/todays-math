@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createHash, randomUUID } from "node:crypto";
 import QRCode from "qrcode";
 import { openScanTestDb } from "../helpers/conceptBlankScanDb";
-import { scanWorld } from "../helpers/conceptBlankScanFixture";
+import { nextScanSheet, scanWorld } from "../helpers/conceptBlankScanFixture";
 import { scanCorrectionInputSchema } from "@/contracts/conceptBlankScanApi.contract";
 import {
   beginScanSubmission,
@@ -40,12 +40,15 @@ const photo = (part = "student", p = world.issued.id) =>
     width: 700,
     margin: 4,
   });
-const start = (requestId = randomUUID()) =>
-  beginScanSubmission(
+const start = async (requestId?: string) => {
+  // 요청 번호를 주면 같은 요청의 되풀이를 본다 — 시험지는 그대로.
+  if (!requestId) await nextScanSheet(local, world);
+  return beginScanSubmission(
     world.student,
-    { printedSheetId: world.issued.id, requestId },
+    { printedSheetId: world.issued.id, requestId: requestId ?? randomUUID() },
     local.db,
   );
+};
 beforeAll(async () => {
   local = await openScanTestDb();
   world = await scanWorld(local);

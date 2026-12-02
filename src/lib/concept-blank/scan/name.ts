@@ -10,7 +10,9 @@ import {
 import {
   assertScanEditable,
   assertScanRevision,
+  existingScanSubmission,
   loadScanSubmission,
+  SCAN_ALREADY_SUBMITTED,
 } from "./submission";
 import type { ScanDatabase, ScanSql } from "./database";
 /** Only canonical Unicode composition and whitespace. No fuzzy/phonetic/case matching. */
@@ -85,6 +87,15 @@ export async function changeScanStudent(
       parsed.studentId,
       tx,
     );
+    if (
+      await existingScanSubmission(
+        tx,
+        row.printed_sheet_id,
+        parsed.studentId,
+        id,
+      )
+    )
+      throw new ScanAccessError(SCAN_ALREADY_SUBMITTED, 409);
     await tx.query(
       `UPDATE concept_blank_scan_submission SET student_id=$2::uuid,name_match_method='teacher-picked',revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE id=$1::uuid`,
       [id, parsed.studentId],

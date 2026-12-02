@@ -52,11 +52,32 @@ export async function scanWorld(
   };
   const teacher = { kind: "teacher" as const, id: world.userA },
     student = { kind: "student" as const, id: world.studentA };
-  const issued = await issueScanPaper(
+  const issued = await issueSheet(local, teacher, selection, snapshot, layout);
+  return {
+    ...world,
+    teacher,
+    student,
+    issued,
+    snapshot,
+    layout,
+    selection,
+  };
+}
+
+function issueSheet(
+  local: Awaited<ReturnType<typeof openScanTestDb>>,
+  teacher: { kind: "teacher"; id: string },
+  selection: Parameters<typeof createScanSnapshot>[0],
+  snapshot: ReturnType<typeof createScanSnapshot>,
+  layout: ScanIssuedLayout,
+  publicationEdition?: string,
+) {
+  return issueScanPaper(
     teacher,
     { requestId: randomUUID(), selection },
     {
       db: local.db,
+      publicationEdition,
       render: async () => ({
         snapshot,
         layout,
@@ -72,5 +93,24 @@ export async function scanWorld(
       }),
     },
   );
-  return { ...world, teacher, student, issued, snapshot, layout };
+}
+
+/**
+ * 같은 교사 · 같은 내용의 시험지를 한 장 더 발행한다. 시험지 하나 · 학생 하나에 제출은 하나라
+ * (2026-12-02), 한 학생으로 새 제출이 필요한 시험은 새 시험지를 쓴다. `world.issued` 를 바꾼다 —
+ * 그 뒤의 QR · 시작 요청은 새 시험지로 간다.
+ */
+export async function nextScanSheet(
+  local: Awaited<ReturnType<typeof openScanTestDb>>,
+  world: Awaited<ReturnType<typeof scanWorld>>,
+) {
+  world.issued = await issueSheet(
+    local,
+    world.teacher,
+    world.selection,
+    world.snapshot,
+    world.layout,
+  );
+  // 같은 고르기를 다시 인쇄해도 새 시험지다(원장님 2026-12-02 «나»).
+  return world.issued;
 }

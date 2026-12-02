@@ -93,13 +93,15 @@ describe("issued paper identity and current ownerScope", () => {
     const first = await issueScanPaper(actor, { requestId, selection }, deps);
     const again = await issueScanPaper(actor, { requestId, selection }, deps);
     expect(first.id).toBe(again.id);
+    expect(render).toHaveBeenCalledTimes(1);
+    // 다시 인쇄하면 새 시험지다(원장님 2026-12-02 «나») — 재시험지가 지난 결과를 열지 않는다.
     const freshClick = await issueScanPaper(
       actor,
       { requestId: randomUUID(), selection },
       deps,
     );
-    expect(freshClick.id).toBe(first.id);
-    expect(render).toHaveBeenCalledTimes(1);
+    expect(freshClick.id).not.toBe(first.id);
+    expect(render).toHaveBeenCalledTimes(2);
     expect(
       await readIssuedScanPaper(actor, first.id, "key", local.db),
     ).toContain("private answer key");
@@ -112,7 +114,7 @@ describe("issued paper identity and current ownerScope", () => {
     ).rejects.toThrow(/다른 고르기/);
   });
 
-  it("concurrent first clicks keep exactly one publication row after both renderers finish", async () => {
+  it("concurrent retries of one print request keep exactly one publication row", async () => {
     const before = await local.db.query<{ count: string }>(
       `SELECT count(*)::text AS count FROM concept_blank_printed_sheet`,
     );
@@ -130,11 +132,12 @@ describe("issued paper identity and current ownerScope", () => {
         return rendered;
       },
     };
+    const requestId = randomUUID();
     const [a, b] = await Promise.all(
       [1, 2].map(() =>
         issueScanPaper(
           { kind: "teacher", id: world.userA },
-          { requestId: randomUUID(), selection },
+          { requestId, selection },
           deps,
         ),
       ),

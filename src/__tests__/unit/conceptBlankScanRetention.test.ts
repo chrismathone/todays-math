@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { randomUUID } from "node:crypto";
 import QRCode from "qrcode";
 import { openScanTestDb } from "../helpers/conceptBlankScanDb";
-import { scanWorld } from "../helpers/conceptBlankScanFixture";
+import { nextScanSheet, scanWorld } from "../helpers/conceptBlankScanFixture";
 import {
   addScanPhoto,
   beginScanSubmission,
@@ -33,6 +33,7 @@ afterAll(async () => {
   await local?.pg.close();
 });
 async function photo() {
+  await nextScanSheet(local, world);
   const { id } = await beginScanSubmission(
     world.student,
     { printedSheetId: world.issued.id, requestId: randomUUID() },
