@@ -588,3 +588,29 @@
 .cornerRetry .actions {
   justify-content: center;
 }
+
+/* 펜으로 첨삭한 답안 사진 — 결과 화면의 중심. 폰에서는 화면 가로 끝까지. */
+.inkedPhotos {
+  display: grid;
+  gap: 16px;
+  margin-block: 16px;
+}
+.inkedPhotos figure {
+  margin: 0;
+}
+.inkedPhotos .stripPhoto img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.inkedPhotos figcaption {
+  margin-top: 4px;
+  color: var(--learn-muted, inherit);
+  font-size: 14px;
+}
+@media (max-width: 700px) {
+  .inkedPhotos {
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
+  }
+}

@@ -215,11 +215,13 @@ describe("scan confirmation and evidence UI", () => {
       "모서리 네모가 사진에 다 들어오지 않았습니다",
     );
     expect(screen.queryByRole("alert")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "이대로 올리기" }));
-    await waitFor(() => expect(photo).toHaveBeenCalledTimes(2));
-    expect(photo.mock.calls[0][1]).not.toHaveProperty("allowUnmatched");
-    expect(photo.mock.calls[1][1]).toMatchObject({ allowUnmatched: true });
+    // 원장님 2026-12-03: 표식 넷이 아니면 올리지 않는다 — 다시 찍기 · 닫기뿐이다.
+    expect(screen.queryByRole("button", { name: "이대로 올리기" })).toBeNull();
+    expect(screen.getByRole("button", { name: "다시 찍기" })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "닫기" }));
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    expect(photo).toHaveBeenCalledTimes(1);
+    expect(photo.mock.calls[0][1]).not.toHaveProperty("allowUnmatched");
   });
 
   it("opens a confidently read field from the photo and lets a failed draft be discarded", async () => {
@@ -362,4 +364,79 @@ it("shows written-name mismatch and linkage method in teacher results", () => {
   expect(screen.getByText(/김다른/)).toBeTruthy();
   expect(screen.getByText(/학생 계정으로 제출$/)).toBeTruthy();
   expect(screen.getByText(/이 학생과 다릅니다/)).toBeTruthy();
+});
+
+it("shows the student only the pen-marked photo, full width, once the photo matched and markup exists", async () => {
+  // 원장님 2026-12-03 «사진 위에 펜으로 그린 것처럼 첨삭된 화면만 보여 주면 된다» — 문항 아래 빨간 글 목록이 아니다.
+  const matched = {
+    ...view,
+    state: "graded" as const,
+    photos: [
+      {
+        ...view.photos[0],
+        registration: {
+          version: 1 as const,
+          status: "matched" as const,
+          transform: [1000 / 210, 0, 0, 0, 1400 / 297, 0, 0, 0, 1],
+          qrErrorMm: 0,
+          slots: [
+            {
+              slotId: "s1",
+              points: [
+                { x: 0.1, y: 0.2 },
+                { x: 0.9, y: 0.2 },
+                { x: 0.9, y: 0.3 },
+                { x: 0.1, y: 0.3 },
+              ],
+            },
+          ],
+        },
+      },
+    ],
+    grades: [
+      {
+        id: "00000000-0000-4000-8000-000000000006",
+        targetId: "t1",
+        page: 1,
+        questionId: "q1",
+        slotIds: ["s1"],
+        unit: "문항" as const,
+        label: "partial" as const,
+        reason: "대응하는 변의 길이를 더 설명해야 합니다.",
+        directlyEntered: false,
+        origin: "model" as const,
+        sequence: 1,
+        at: "2026-11-25T00:00:00.000Z",
+      },
+    ],
+  };
+  const markup = vi.fn().mockResolvedValue({
+    targets: [
+      {
+        gradeId: "00000000-0000-4000-8000-000000000006",
+        notes: [
+          {
+            id: "00000000-0000-4000-8000-000000000007",
+            slotId: "s1",
+            say: "변의 길이를 비교해 보세요.",
+          },
+        ],
+      },
+    ],
+  });
+  render(
+    <ScanResults
+      view={matched}
+      busy={false}
+      source={{ ...source, markup }}
+      save={vi.fn()}
+      onPage={vi.fn()}
+    />,
+  );
+  const photos = await screen.findByLabelText("첨삭한 답안 사진");
+  expect(await screen.findByAltText("1쪽 촬영 사진")).toBeVisible();
+  await waitFor(() => expect(photos.querySelector("svg")).toBeTruthy());
+  expect(screen.queryByText("뜻을 쓰시오.")).toBeNull();
+  expect(screen.queryByText(matched.grades[0].reason)).toBeNull();
+  expect(screen.queryByRole("button", { name: /사진 대조/ })).toBeNull();
 });

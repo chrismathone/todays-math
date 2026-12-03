@@ -55,6 +55,11 @@ import {
 } from "@/app/api/concept-blank/scan/submissions/[id]/markup/route";
 import { changeScanMarkup } from "@/lib/concept-blank/scan/markupStore";
 import { overrideScanGrade } from "@/lib/concept-blank/scan/submission";
+vi.mock("@/lib/concept-blank/scan/flatten.server", async (original) =>
+  (await import("../helpers/scanMatchedPrepare")).matchedPrepare(
+    await original(),
+  ),
+);
 let local: Awaited<ReturnType<typeof openScanTestDb>>,
   world: Awaited<ReturnType<typeof scanWorld>>;
 const origin = "https://today.example.test",
@@ -189,7 +194,6 @@ async function gradedMarkup() {
     const uploadResponse = await upload(
       req(`/submissions/${id}/photos`, "POST", {
         revision: 0,
-        allowUnmatched: true,
         imageDataUrl,
       }),
       ctx(id),
@@ -344,6 +348,7 @@ describe("authenticated scan HTTP routes with local PostgreSQL", () => {
               id: draft.notes[0].id,
               slotId: draft.notes[0].slotId,
               say: draft.notes[0].say,
+              ...(draft.notes[0].place ? { place: draft.notes[0].place } : {}),
             },
           ],
         },
@@ -681,7 +686,6 @@ describe("authenticated scan HTTP routes with local PostgreSQL", () => {
     response = await upload(
       req(`/submissions/${id}/photos`, "POST", {
         revision: 0,
-        allowUnmatched: true,
         imageDataUrl: dataUrl,
       }),
       ctx(id),
@@ -820,7 +824,6 @@ it("guards every name route and joins an uncertain teacher capture only after ex
   const response = await nameStart(
     req("/name-captures", "POST", {
       ...payload(),
-      allowUnmatched: true,
       imageDataUrl,
     }),
   );

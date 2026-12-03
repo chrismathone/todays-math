@@ -19,6 +19,11 @@ import {
   runScanJobAndQueue,
 } from "@/lib/concept-blank/scan/queue";
 import type { ScanPhotoStorage } from "@/lib/concept-blank/scan/storage.server";
+vi.mock("@/lib/concept-blank/scan/flatten.server", async (original) =>
+  (await import("../helpers/scanMatchedPrepare")).matchedPrepare(
+    await original(),
+  ),
+);
 let local: Awaited<ReturnType<typeof openScanTestDb>>,
   world: Awaited<ReturnType<typeof scanWorld>>;
 const origin = "https://today.example.test",
@@ -62,7 +67,7 @@ async function captured() {
     await addScanPhoto(
       world.student,
       id,
-      { revision: view.revision, allowUnmatched: true, imageDataUrl },
+      { revision: view.revision, imageDataUrl },
       { db: local.db, storage, origin },
     );
   }

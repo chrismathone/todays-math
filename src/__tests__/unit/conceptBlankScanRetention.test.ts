@@ -15,6 +15,11 @@ import {
   purgeScanPhotos,
 } from "@/lib/concept-blank/scan/retention";
 import type { ScanPhotoStorage } from "@/lib/concept-blank/scan/storage.server";
+vi.mock("@/lib/concept-blank/scan/flatten.server", async (original) =>
+  (await import("../helpers/scanMatchedPrepare")).matchedPrepare(
+    await original(),
+  ),
+);
 let local: Awaited<ReturnType<typeof openScanTestDb>>,
   world: Awaited<ReturnType<typeof scanWorld>>;
 const origin = "https://today.example.test";
@@ -44,7 +49,6 @@ async function photo() {
     id,
     {
       revision: 0,
-      allowUnmatched: true,
       imageDataUrl: await QRCode.toDataURL(
         `${origin}/concept-blank/scan?p=${world.issued.id}&page=1&part=student`,
         { width: 700, margin: 4 },

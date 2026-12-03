@@ -104,7 +104,7 @@ export function ScanNameCapture({
       setBusy(false);
     }
   };
-  const photo = (file?: File, allowUnmatched = false) => {
+  const photo = (file?: File) => {
     if (!file) return;
     setCornerFile(undefined);
     void act(async () => {
@@ -116,7 +116,6 @@ export function ScanNameCapture({
             printedSheetId: issueId,
             requestId: crypto.randomUUID(),
             imageDataUrl: image.dataUrl,
-            ...(allowUnmatched ? { allowUnmatched } : {}),
           });
         } catch (cause) {
           // 모서리를 못 맞춘 사진 — AI 에 보내기 전에 멈췄다. 다시 찍기 창을 띄운다.
@@ -158,7 +157,6 @@ export function ScanNameCapture({
             setCornerFile(undefined);
             camera.current?.click();
           }}
-          onProceed={() => photo(cornerFile, true)}
           onCancel={() => setCornerFile(undefined)}
         />
       ) : null}

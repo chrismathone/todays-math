@@ -9,7 +9,6 @@ import type {
 import { ScanWrittenName } from "./ScanWrittenName";
 import { ScanPhoto, ScanPhotoPreview } from "./ScanPhoto";
 import { ScanMarkupNotes } from "./ScanMarkupNotes";
-import { PaperStrip } from "@/components/paper-strip/PaperStrip";
 import type {
   ScanMarkupAction,
   ScanMarkupTarget,
@@ -51,7 +50,6 @@ export function ScanResults({
     role: typeof role;
     targets: ScanMarkupTarget[];
   }>();
-  const [scrollNonce, setScrollNonce] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
     void source.markup?.(id, controller.signal).then(
@@ -99,10 +97,41 @@ export function ScanResults({
   };
   const showPage = (page: number) => {
     setPhotoPage(page);
-    setScrollNonce((nonce) => nonce + 1);
     setStudentPhoto(true);
     onPage(page);
   };
+  // 결과의 중심은 펜으로 첨삭한 사진 한 장 — 화면 폭 가득(원장님 2026-12-03
+  // «사진 위에 펜으로 그린 것처럼 첨삭된 화면만 보여 주면 된다»).
+  const inked =
+    !!currentMarkup &&
+    view.photos.some((image) => image.registration.status === "matched");
+  const inkedPhotos = inked ? (
+    <div className={s.inkedPhotos} aria-label="첨삭한 답안 사진">
+      {view.photos.map((image) => (
+        <figure key={image.id}>
+          <ScanPhotoPreview
+            photo={image}
+            submissionId={id}
+            source={source}
+            ink={{
+              grades: grades.filter((item) => item.page === image.page),
+              marks: marksForPage(image.page),
+            }}
+          />
+          {view.photos.length > 1 ? (
+            <figcaption>{image.page}쪽</figcaption>
+          ) : null}
+        </figure>
+      ))}
+    </div>
+  ) : null;
+  if (inked && !teacher)
+    return (
+      <section aria-label="답안 결과">
+        <ScanWrittenName view={view} />
+        {inkedPhotos}
+      </section>
+    );
   return (
     <section aria-label="답안 결과">
       <ScanWrittenName view={view} />
@@ -147,39 +176,7 @@ export function ScanResults({
           확인 필요 첫 항목으로
         </button>
       </div>
-      {currentMarkup && view.photos.length > 0 && (teacher || studentPhoto) ? (
-        <div className={s.resultPhotos}>
-          <PaperStrip
-            label="답안 사진"
-            hint="사진을 누르면 크게 봅니다."
-            maxScale={0.32}
-            scrollTo={photo ? { key: photo.id, nonce: scrollNonce } : undefined}
-            pages={view.photos.map((image) => ({
-              key: image.id,
-              node: (
-                <ScanPhotoPreview
-                  photo={image}
-                  submissionId={id}
-                  source={source}
-                  ink={{
-                    grades: grades.filter((item) => item.page === image.page),
-                    marks: marksForPage(image.page),
-                  }}
-                />
-              ),
-              caption: `${image.page}쪽 · ${image.available ? "촬영됨" : "사진 만료·삭제"}`,
-              enlargeLabel: image.available
-                ? `${image.page}쪽 사진 확대`
-                : undefined,
-            }))}
-          />
-          {!teacher ? (
-            <button type="button" onClick={() => setStudentPhoto(false)}>
-              사진 접기
-            </button>
-          ) : null}
-        </div>
-      ) : null}
+      {inkedPhotos}
       <div className={teacher && !currentMarkup ? s.resultSplit : undefined}>
         {!currentMarkup && photo && (teacher || studentPhoto) ? (
           <aside className={s.evidencePhoto}>

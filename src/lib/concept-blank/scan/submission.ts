@@ -394,7 +394,8 @@ export async function addScanPhoto(
   )!;
   const prepared = await prepareScanPhoto(inspected, page);
   const registration = prepared.registration;
-  if (registration.status !== "matched" && !parsed.allowUnmatched)
+  // 네 모서리 표식이 다 찍힌 사진만 받는다 — 아니면 다시 찍게 한다(원장님 2026-12-03).
+  if (registration.status !== "matched")
     throw new ScanAccessError(SCAN_CORNERS_MISSING, 400);
   const photoId = randomUUID(),
     objectKey = `${initial.issue.userId}/${id}/${photoId}`;

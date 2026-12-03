@@ -1,8 +1,9 @@
 // @vitest-environment node
-import { afterAll, beforeAll, expect, it } from "vitest";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { randomUUID } from "node:crypto";
 import QRCode from "qrcode";
 import { SCAN_CORNERS_MISSING } from "@/contracts/conceptBlankScanPhoto.contract";
+import { scanMatchedBypass } from "../helpers/scanMatchedPrepare";
 import { openScanTestDb } from "../helpers/conceptBlankScanDb";
 import { nextScanSheet, scanWorld } from "../helpers/conceptBlankScanFixture";
 import {
@@ -18,6 +19,11 @@ import {
 import { beginScanJob } from "@/lib/concept-blank/scan/jobs";
 import { scanConfig, type ScanModel } from "@/lib/concept-blank/scan/model";
 import type { ScanPhotoStorage } from "@/lib/concept-blank/scan/storage.server";
+vi.mock("@/lib/concept-blank/scan/flatten.server", async (original) =>
+  (await import("../helpers/scanMatchedPrepare")).matchedPrepare(
+    await original(),
+  ),
+);
 let local: Awaited<ReturnType<typeof openScanTestDb>>,
   world: Awaited<ReturnType<typeof scanWorld>>;
 const objects = new Map<string, Buffer>(),
@@ -55,7 +61,6 @@ async function capture(text: string, status = "read") {
     {
       printedSheetId: world.issued.id,
       requestId: randomUUID(),
-      allowUnmatched: true,
       imageDataUrl,
     },
     { db: local.db, storage, origin },
@@ -231,7 +236,7 @@ it("shares four slots and FIFO with answer reads; queued names resume without a 
   await addScanPhoto(
     world.student,
     normal.id,
-    { revision: 0, allowUnmatched: true, imageDataUrl },
+    { revision: 0, imageDataUrl },
     { db: local.db, storage, origin },
   );
   const normalView = await getScanSubmission(
@@ -363,7 +368,6 @@ it("does not schedule an active name capture twice for the same upload request",
   const input = {
     printedSheetId: world.issued.id,
     requestId: randomUUID(),
-    allowUnmatched: true,
     imageDataUrl,
   };
   const first = await startScanNameCapture(world.teacher, input, {
@@ -428,17 +432,22 @@ it("stops a first-page photo whose corner marks did not register before any AI r
   const before = await local.db.query<{ n: number }>(
     `SELECT count(*)::int AS n FROM concept_blank_scan_name_capture`,
   );
-  await expect(
-    startScanNameCapture(
-      world.teacher,
-      {
-        printedSheetId: world.issued.id,
-        requestId: randomUUID(),
-        imageDataUrl,
-      },
-      { db: local.db, storage, origin },
-    ),
-  ).rejects.toMatchObject({ status: 400, message: SCAN_CORNERS_MISSING });
+  scanMatchedBypass.on = false;
+  try {
+    await expect(
+      startScanNameCapture(
+        world.teacher,
+        {
+          printedSheetId: world.issued.id,
+          requestId: randomUUID(),
+          imageDataUrl,
+        },
+        { db: local.db, storage, origin },
+      ),
+    ).rejects.toMatchObject({ status: 400, message: SCAN_CORNERS_MISSING });
+  } finally {
+    scanMatchedBypass.on = true;
+  }
   const after = await local.db.query<{ n: number }>(
     `SELECT count(*)::int AS n FROM concept_blank_scan_name_capture`,
   );

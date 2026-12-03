@@ -120,7 +120,7 @@ export async function startScanNameCapture(
     (p) => p.part === "student" && p.number === 1,
   )!;
   const prepared = await prepareScanPhoto(image, page);
-  if (prepared.registration.status !== "matched" && !parsed.allowUnmatched)
+  if (prepared.registration.status !== "matched")
     throw new ScanAccessError(SCAN_CORNERS_MISSING, 400);
   const newId = randomUUID(),
     photoId = randomUUID();

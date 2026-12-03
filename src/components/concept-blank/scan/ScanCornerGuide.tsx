@@ -42,14 +42,12 @@ export function ScanCornerGuide() {
   );
 }
 
-/** 모서리를 맞추지 못한 사진 — 다시 찍기를 먼저 권하고, 그래도 올릴 길을 남긴다. */
+/** 모서리를 맞추지 못한 사진 — 올리지 않고 다시 찍게 한다(원장님 2026-12-03). */
 export function ScanCornerRetry({
   onRetake,
-  onProceed,
   onCancel,
 }: {
   onRetake: () => void;
-  onProceed: () => void;
   onCancel: () => void;
 }) {
   return (
@@ -65,15 +63,12 @@ export function ScanCornerRetry({
           모서리 네모가 사진에 다 들어오지 않았습니다
         </h2>
         <p>
-          종이 둘레에 책상이 조금 보이게 한 걸음 떨어져서 다시 찍어 주세요.
-          이대로 올리면 답은 읽고 채점하지만 사진 위 첨삭은 그려지지 않습니다.
+          네 모서리의 네모가 모두 보여야 채점하고 사진 위에 첨삭합니다. 종이
+          둘레에 책상이 조금 보이게 한 걸음 떨어져서 다시 찍어 주세요.
         </p>
         <div className={s.actions}>
           <button type="button" className={s.primary} onClick={onRetake}>
             다시 찍기
-          </button>
-          <button type="button" onClick={onProceed}>
-            이대로 올리기
           </button>
           <button type="button" onClick={onCancel}>
             닫기

@@ -22,7 +22,6 @@ export const scanPhotoInputSchema = z.strictObject({
   revision: scanRevisionSchema,
   imageDataUrl: z.string().min(1).max(STUDIO_AI_IMAGE_BUDGET),
   /** 모서리를 못 맞춘 사진이라도 이대로 올린다(교사가 «이대로 진행»을 고른 때). */
-  allowUnmatched: z.boolean().optional(),
 });
 export const scanJobInputSchema = z.strictObject({
   revision: scanRevisionSchema,

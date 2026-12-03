@@ -175,7 +175,7 @@ export default function ScanApp({
       });
       await open(result.id);
     });
-  const photoInput = (file?: File, allowUnmatched = false) => {
+  const photoInput = (file?: File) => {
     if (!file || !view) return;
     setCornerFile(undefined);
     void run(async () => {
@@ -186,7 +186,6 @@ export default function ScanApp({
           .photo(view.id, {
             revision: view.revision,
             imageDataUrl: encoded.dataUrl,
-            ...(allowUnmatched ? { allowUnmatched } : {}),
           })
           .catch((cause: unknown) => {
             // 모서리를 못 맞춘 사진 — 오류 줄 대신 다시 찍기 창을 띄운다.
@@ -276,7 +275,6 @@ export default function ScanApp({
             setCornerFile(undefined);
             camera.current?.click();
           }}
-          onProceed={() => photoInput(cornerFile, true)}
           onCancel={() => setCornerFile(undefined)}
         />
       ) : null}
