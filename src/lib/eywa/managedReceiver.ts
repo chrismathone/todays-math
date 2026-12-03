@@ -30,9 +30,16 @@ export async function receiveEvent(raw: string, bindingId: string) {
     throw new EywaAccessError("binding_mismatch");
   const bodyHash = sha256(raw);
   try {
-    await db.eywaInbox.create({
-      data: { eventId: event.eventId, bindingId, bodyHash, payload: event },
-    });
+    // 에이와는 «받음»에 머문 알림을 15초 뒤 다시 보낸다 — 이미 있으면 넣지 않는다(중복 키 오류 기록을 남기지 않게).
+    if (
+      !(await db.eywaInbox.findUnique({
+        where: { eventId: event.eventId },
+        select: { eventId: true },
+      }))
+    )
+      await db.eywaInbox.create({
+        data: { eventId: event.eventId, bindingId, bodyHash, payload: event },
+      });
   } catch (error) {
     if (
       !(error instanceof Prisma.PrismaClientKnownRequestError) ||
@@ -201,23 +208,37 @@ export async function processBinding(bindingId: string, limit = 10) {
                     relationResult.unresolvedProgress)
                 ) {
                   const reviewId = randomUUID();
-                  await tx.accountAuditLog.create({
-                    data: {
-                      id: reviewId,
+                  // 같은 «확인 필요»(미결 학생 · 진도 줄 · 충돌)가 매번 다시 적히지 않게 — 내용이 바뀔 때만 남긴다.
+                  const previous = await tx.accountAuditLog.findFirst({
+                    where: {
                       action: "eywa.relation_conflicts",
-                      outcome: "denied",
-                      details: {
-                        bindingId,
-                        snapshotId: snapshot.manifest.snapshotId,
-                        eventId: event.eventId,
-                        reason: "관계 충돌",
-                        reviewId,
-                        conflicts: relationResult.conflicts,
-                        deferredStudents: relationResult.deferredStudents,
-                        unresolvedProgress: relationResult.unresolvedProgress,
-                      },
+                      details: { path: ["bindingId"], equals: bindingId },
                     },
+                    orderBy: { createdAt: "desc" },
+                    select: { details: true },
                   });
+                  if (
+                    !previous ||
+                    conflictSummary(previous.details) !==
+                      conflictSummary(relationResult)
+                  )
+                    await tx.accountAuditLog.create({
+                      data: {
+                        id: reviewId,
+                        action: "eywa.relation_conflicts",
+                        outcome: "denied",
+                        details: {
+                          bindingId,
+                          snapshotId: snapshot.manifest.snapshotId,
+                          eventId: event.eventId,
+                          reason: "관계 충돌",
+                          reviewId,
+                          conflicts: relationResult.conflicts,
+                          deferredStudents: relationResult.deferredStudents,
+                          unresolvedProgress: relationResult.unresolvedProgress,
+                        },
+                      },
+                    });
                   await tx.eywaBinding.update({
                     where: { id: bindingId },
                     data: {
@@ -297,6 +318,18 @@ export async function processBinding(bindingId: string, limit = 10) {
     });
   }
   return { busy: false, results };
+}
+function conflictSummary(value: unknown) {
+  const v = (value ?? {}) as {
+    conflicts?: unknown;
+    deferredStudents?: unknown;
+    unresolvedProgress?: unknown;
+  };
+  return JSON.stringify([
+    v.conflicts ?? [],
+    v.deferredStudents ?? 0,
+    v.unresolvedProgress ?? 0,
+  ]);
 }
 async function finishEvent(
   bindingId: string,
