@@ -36,7 +36,10 @@ vi.mock("@/lib/errorLog/withErrorLog", () => ({
 import { GET, POST } from "@/app/api/classes/[id]/student-accounts/route";
 import { POST as issueOne } from "@/app/api/students/[id]/account/route";
 import { refreshManagedBinding } from "@/lib/eywa/managedAccounts";
-import { planBulkStudentAccounts } from "@/lib/learn/bulkStudentAccounts";
+import {
+  autoIssueBindingStudentAccounts,
+  planBulkStudentAccounts,
+} from "@/lib/learn/bulkStudentAccounts";
 
 const classId = "40000000-0000-4000-8000-000000000001";
 const branchId = "50000000-0000-4000-8000-000000000001";
@@ -688,5 +691,43 @@ describe("class bulk account issuance", () => {
         [{ studentId: "elsewhere", loginId: "김민서" }],
       )[0].status,
     ).toBe("duplicate_name");
+  });
+
+  it("issues accounts automatically after an eywa sync with the same rules and no human issuer", async () => {
+    // 원장님 2026-12-03 «에이와와 연동시켜서 자동으로 학생 계정이 생성되게».
+    addStudent(1, "김같음");
+    addStudent(2, "김같음");
+    addStudent(3, "이연락없음", null);
+    const ready = addStudent(4, "박준비");
+    state.db = {
+      ...state.db,
+      class: {
+        ...(state.db as { class: object }).class,
+        findMany: vi.fn(async () => [{ id: classId }]),
+      },
+    };
+    const first = await autoIssueBindingStudentAccounts(bindingId);
+    expect(first).toMatchObject({ classes: 1, issued: 1, failed: [] });
+    expect(state.accounts).toEqual([
+      expect.objectContaining({
+        studentId: ready.id,
+        loginId: "박준비",
+        passwordHash: "hash:0042",
+        issuedById: null,
+        mustChangePassword: true,
+      }),
+    ]);
+    // 동기화가 방금 끝났으니 다시 불러오지 않는다.
+    expect(refreshManagedBinding).not.toHaveBeenCalled();
+    expect(state.audit).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        actorId: null,
+        action: "student_auth.auto_issue",
+      }),
+    });
+    // 두 번째 동기화는 아무것도 바꾸지 않는다 — 이미 있는 계정의 비밀번호를 되돌리지 않는다.
+    const again = await autoIssueBindingStudentAccounts(bindingId);
+    expect(again.issued).toBe(0);
+    expect(state.create).toHaveBeenCalledTimes(1);
   });
 });

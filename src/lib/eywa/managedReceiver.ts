@@ -8,6 +8,7 @@ import {
   reconcileManagedAccounts,
 } from "./managedAccounts";
 import { applyEywaRelations } from "./managedRelations";
+import { autoIssueBindingStudentAccounts } from "@/lib/learn/bulkStudentAccounts";
 import { EywaAccessError, controlOrderError } from "./managedPolicy";
 import {
   bindingConfig,
@@ -219,6 +220,12 @@ export async function processBinding(bindingId: string, limit = 10) {
           );
         }
         await finishEvent(bindingId, lease.token, event, status);
+        // 원장님 2026-12-03 — 반 · 학생이 들어온 뒤 계정 없는 재원생에게 학생 계정을 만든다.
+        // 동기화의 성패와 묶지 않는다(실패해도 다음 동기화에서 다시 한다).
+        if (status === "applied" || status === "conflict")
+          await autoIssueBindingStudentAccounts(bindingId).catch(() =>
+            console.error("Unable to auto-issue student accounts."),
+          );
         batchStatus = status;
         results.push({ eventId: row.eventId, status });
       } catch (error) {
