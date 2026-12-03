@@ -129,7 +129,35 @@ export async function processBinding(bindingId: string, limit = 10) {
         if (issue && issue !== "control_superseded")
           throw new EywaAccessError(issue);
         let status = "applied";
-        if (fresh.control.enabled && fresh.control.healthy) {
+        // 30분마다 오는 «확인» 이벤트(reconcile)만 모인 묶음은 전체 스냅숏을 받지 않는다 — 권한(control)만
+        // 맞추고 계정 대응을 다시 본다. 반 · 학생 · 수강이 바뀌면 eywa 가 content · security 이벤트를 따로 보낸다
+        // (하루 한 번 full_digest 도). 원장님 2026-12-03 «변경된 것만 가져오면 되잖아».
+        const controlOnly = events.every(
+          (item) => eventSchema.parse(item.payload).kind === "reconcile",
+        );
+        if (controlOnly && fresh.control.enabled && fresh.control.healthy) {
+          status = await db.$transaction(
+            async (tx) => {
+              const binding = await assertFence(tx, bindingId, lease.token);
+              if (
+                binding.mode === "active" &&
+                fresh.control.mode === "active" &&
+                !binding.retiredAt
+              )
+                await reconcileManagedAccounts(
+                  tx,
+                  binding,
+                  fresh.control,
+                  fresh.started,
+                );
+              const conflicts = await tx.eywaManagedAccount.count({
+                where: { bindingId, status: { in: ["candidate", "conflict"] } },
+              });
+              return conflicts ? "conflict" : "applied";
+            },
+            { timeout: 60_000, isolationLevel: "Serializable" },
+          );
+        } else if (fresh.control.enabled && fresh.control.healthy) {
           const snapshot = await fetchSnapshot(config);
           const collections = validateCompleteSnapshot(
             snapshot.manifest,
@@ -222,7 +250,7 @@ export async function processBinding(bindingId: string, limit = 10) {
         await finishEvent(bindingId, lease.token, event, status);
         // 원장님 2026-12-03 — 반 · 학생이 들어온 뒤 계정 없는 재원생에게 학생 계정을 만든다.
         // 동기화의 성패와 묶지 않는다(실패해도 다음 동기화에서 다시 한다).
-        if (status === "applied" || status === "conflict")
+        if (!controlOnly && (status === "applied" || status === "conflict"))
           await autoIssueBindingStudentAccounts(bindingId).catch(() =>
             console.error("Unable to auto-issue student accounts."),
           );
