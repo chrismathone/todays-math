@@ -20,6 +20,7 @@ import {
 } from "./issuance";
 import {
   looseScanName,
+  similarScanName,
   matchWrittenScanName,
   scanNameCandidates,
 } from "./name";
@@ -309,17 +310,32 @@ export async function getScanNameCapture(
   const match = name ? matchWrittenScanName(name, students) : null;
   const loose = name?.text ? looseScanName(name.text) : null;
   const q = search.trim().slice(0, 100).toLocaleLowerCase();
-  const filtered = students
-    .filter((s) => `${s.name} ${s.className}`.toLocaleLowerCase().includes(q))
-    .map((s) => ({
+  const readText = name?.status === "read" ? name.text : "";
+  const rows = students.map((s) => {
+    const candidate =
+      !!match?.candidateIds.includes(s.id) ||
+      (!!loose && looseScanName(s.name) === loose);
+    return {
       id: s.id,
       name: s.name,
       className: s.className,
-      candidate:
-        !!match?.candidateIds.includes(s.id) ||
-        (!!loose && looseScanName(s.name) === loose),
-    }))
-    .sort((a, b) => Number(b.candidate) - Number(a.candidate));
+      candidate,
+      similar: !candidate && !!readText && similarScanName(readText, s.name),
+    };
+  });
+  // 같은 이름이 없고 비슷한 이름이 꼭 하나면 그 학생을 권한다 — 연결은 교사가 누를 때만.
+  const near = rows.filter((s) => s.similar);
+  const suggestion =
+    match?.result === "none" &&
+    !rows.some((s) => s.candidate) &&
+    near.length === 1
+      ? { id: near[0].id, name: near[0].name, className: near[0].className }
+      : null;
+  const rank = (s: (typeof rows)[number]) =>
+    s.candidate ? 2 : s.similar ? 1 : 0;
+  const filtered = rows
+    .filter((s) => `${s.name} ${s.className}`.toLocaleLowerCase().includes(q))
+    .sort((a, b) => rank(b) - rank(a));
   return scanNameCaptureViewSchema.parse({
     id,
     printedSheetId: row.printed_sheet_id,
@@ -328,6 +344,7 @@ export async function getScanNameCapture(
     lastError: row.last_error,
     writtenName: name,
     result: match?.result ?? null,
+    suggestion,
     students: filtered.slice(0, 50),
     hasMoreStudents: filtered.length > 50,
   });

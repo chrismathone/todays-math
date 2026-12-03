@@ -24,6 +24,45 @@ export const looseScanName = (s: string) => {
   const bare = key.replace(/(?:\([^)]*\)|[A-Za-z0-9_.-])+$/u, "");
   return bare.length >= 2 ? bare : key;
 };
+/** 한글 음절을 초성·중성·종성 낱자로 푼다 — 손글씨를 잘못 읽는 일은 대개 받침·모음 한 획이다. */
+const jamo = (s: string) =>
+  [...s].flatMap((ch) => {
+    const code = ch.charCodeAt(0) - 0xac00;
+    if (code < 0 || code > 11171) return [ch];
+    const parts = [
+      `i${Math.floor(code / 588)}`,
+      `m${Math.floor((code % 588) / 28)}`,
+    ];
+    return code % 28 ? [...parts, `f${code % 28}`] : parts;
+  });
+/** 낱자 단위 편집 거리. */
+export function scanNameDistance(a: string, b: string) {
+  const x = jamo(normalizeScanName(a)),
+    y = jamo(normalizeScanName(b));
+  let prev = Array.from({ length: y.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= x.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= y.length; j++)
+      row[j] = Math.min(
+        prev[j] + 1,
+        row[j - 1] + 1,
+        prev[j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1),
+      );
+    prev = row;
+  }
+  return prev[y.length];
+}
+/**
+ * 읽은 이름과 명단 이름이 «한두 획» 다른가 — 고르기 창의 권하기에만 쓴다(자동 연결은 정확히 같을 때만).
+ * 글자 수가 같아야 하고, 두 글자 이름은 낱자 하나 · 세 글자 이상은 둘까지. 같은 이름은 «비슷함»이 아니다.
+ */
+export function similarScanName(written: string, roster: string) {
+  const a = normalizeScanName(written),
+    b = looseScanName(roster);
+  if (!a || a === b || [...a].length !== [...b].length) return false;
+  const d = scanNameDistance(a, b);
+  return d > 0 && d <= ([...a].length <= 2 ? 1 : 2);
+}
 export function matchWrittenScanName(
   name: ScanWrittenName,
   students: readonly { id: string; name: string }[],

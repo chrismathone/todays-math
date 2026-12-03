@@ -62,8 +62,15 @@ export const scanNameCaptureViewSchema = z.strictObject({
       name: z.string(),
       className: z.string(),
       candidate: z.boolean(),
+      /** 읽은 이름과 한두 획 다른 명단 이름 — 위에 둘 뿐 자동 연결하지 않는다. */
+      similar: z.boolean().optional(),
     }),
   ),
+  /** 같은 이름이 없고 비슷한 이름이 꼭 하나일 때 권하는 학생. */
+  suggestion: z
+    .object({ id: z.uuid(), name: z.string(), className: z.string() })
+    .nullable()
+    .optional(),
   hasMoreStudents: z.boolean(),
 });
 export type ScanNameCaptureView = z.infer<typeof scanNameCaptureViewSchema>;

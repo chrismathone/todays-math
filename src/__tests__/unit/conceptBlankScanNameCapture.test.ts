@@ -423,6 +423,35 @@ it("lifts a roster name with a class suffix to the top of the picker without lin
   expect(v.students.filter((s) => s.candidate)).toHaveLength(1);
 });
 
+it("suggests the one roster name a jamo away from a misread name, without linking it", async () => {
+  // 운영 2026-12-03: 종이 «김재윤» 을 «긴재윤» 으로 읽었다 — 받침 하나 차이.
+  const near = randomUUID();
+  await local.db.query(
+    `INSERT INTO student(id,class_id,name,updated_at) VALUES($1::uuid,$2::uuid,'박서준',CURRENT_TIMESTAMP)`,
+    [near, world.classA],
+  );
+  const { job, deps } = await capture("박서순");
+  await runScanNameCapture(job, deps);
+  const v = await getScanNameCapture(world.teacher, job.id, local.db);
+  expect(v).toMatchObject({ result: "none", submissionId: null });
+  expect(v.suggestion).toMatchObject({ id: near, name: "박서준" });
+  expect(v.students[0]).toMatchObject({
+    id: near,
+    candidate: false,
+    similar: true,
+  });
+  // 비슷한 이름이 둘이면 하나를 권하지 않는다 — 위에 두기만 한다.
+  await local.db.query(
+    `INSERT INTO student(id,class_id,name,updated_at) VALUES($1::uuid,$2::uuid,'박서순B',CURRENT_TIMESTAMP)`,
+    [randomUUID(), world.classA],
+  );
+  const again = await capture("박서줌");
+  await runScanNameCapture(again.job, again.deps);
+  const w = await getScanNameCapture(world.teacher, again.job.id, local.db);
+  expect(w.suggestion).toBeNull();
+  expect(w.students.filter((s) => s.similar)).toHaveLength(2);
+});
+
 it("stops a first-page photo whose corner marks did not register before any AI reading", async () => {
   await nextScanSheet(local, world);
   const imageDataUrl = await QRCode.toDataURL(

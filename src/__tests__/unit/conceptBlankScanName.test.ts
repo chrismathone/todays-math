@@ -6,6 +6,8 @@ import { seedWorld } from "../helpers/textbookPglite";
 import { scanWorld } from "../helpers/conceptBlankScanFixture";
 import {
   matchWrittenScanName,
+  scanNameDistance,
+  similarScanName,
   scanNameCandidates,
   saveScanWrittenName,
   changeScanStudent,
@@ -58,6 +60,20 @@ it("matches exactly one normalized name, never a similar name, and never chooses
     normalizeWrittenScanName('{"written_name":{"status":"read","text":""}}'),
   ).toEqual({ status: "unreadable", text: "" });
 });
+it("measures name closeness by jamo — one stroke-level slip is near, a different name is not", () => {
+  expect(scanNameDistance("긴재윤", "김재윤")).toBe(1);
+  expect(scanNameDistance("김재운", "김재윤")).toBe(1);
+  expect(scanNameDistance("김재윤", "김재윤")).toBe(0);
+  expect(similarScanName("긴재윤", "김재윤A")).toBe(true);
+  expect(similarScanName("긴재윤", "김재윤")).toBe(true);
+  expect(similarScanName("이민", "이빈")).toBe(true);
+  // 두 글자 이름은 한 획만 · 같은 이름은 «비슷함»이 아니다 · 글자 수가 다르면 다른 이름.
+  expect(similarScanName("이민", "이빔")).toBe(false);
+  expect(similarScanName("김재윤", "김재윤")).toBe(false);
+  expect(similarScanName("김재윤", "박서준")).toBe(false);
+  expect(similarScanName("김재", "김재윤")).toBe(false);
+});
+
 it("extracts the page-one name separately; later pages cannot supply identity", async () => {
   const page = world.snapshot.pages[0];
   const model = async (r: { prompt: string }) => {

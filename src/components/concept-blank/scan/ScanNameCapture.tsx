@@ -57,6 +57,7 @@ export function ScanNameCapture({
         next.writtenName &&
         !next.job &&
         !next.submissionId &&
+        !next.suggestion &&
         autoOpened.current !== next.id
       ) {
         autoOpened.current = next.id;
@@ -279,13 +280,28 @@ export function ScanNameCapture({
                   }`
                 : "이름을 또렷하게 읽지 못했습니다."}
           </p>
+          {view.suggestion ? (
+            <>
+              <p>
+                비슷한 이름: {view.suggestion.name} ·{" "}
+                {view.suggestion.className}
+              </p>
+              <button
+                type="button"
+                disabled={waiting}
+                onClick={() => choose(view.suggestion!.id)}
+              >
+                {view.suggestion.name} 학생으로 연결
+              </button>
+            </>
+          ) : null}
           <button
             ref={opener}
             type="button"
             disabled={waiting}
             onClick={() => setPicker(true)}
           >
-            학생 고르기
+            {view.suggestion ? "다른 학생 고르기" : "학생 고르기"}
           </button>
         </>
       ) : null}
@@ -302,7 +318,9 @@ export function ScanNameCapture({
                 읽은 이름: {view.writtenName.text}.{" "}
                 {view.students.some((student) => student.candidate)
                   ? "이름이 같은 학생을 위에 두었습니다."
-                  : "명단에서 같은 이름을 찾지 못했습니다. 이름이나 반으로 찾아 주세요."}
+                  : view.students.some((student) => student.similar)
+                    ? "같은 이름은 없어 비슷한 이름을 위에 두었습니다."
+                    : "명단에서 같은 이름을 찾지 못했습니다. 이름이나 반으로 찾아 주세요."}
               </p>
             ) : null}
             <label>
@@ -313,7 +331,11 @@ export function ScanNameCapture({
             {view.students.map((student) => (
               <div className={s.rosterRow} key={student.id}>
                 <span>
-                  {student.candidate ? "이름 같음 · " : ""}
+                  {student.candidate
+                    ? "이름 같음 · "
+                    : student.similar
+                      ? "비슷한 이름 · "
+                      : ""}
                   {student.name} · {student.className}
                 </span>
                 <button
