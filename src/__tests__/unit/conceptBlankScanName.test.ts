@@ -20,6 +20,7 @@ import {
   beginScanSubmission,
   getScanSubmission,
 } from "@/lib/concept-blank/scan/submission";
+import { scanSubmissionAccess } from "@/lib/concept-blank/scan/issuance";
 let local: Awaited<ReturnType<typeof openScanTestDb>>,
   world: Awaited<ReturnType<typeof scanWorld>>;
 beforeAll(async () => {
@@ -140,6 +141,66 @@ it("searches the whole authorized roster, excludes other owners/branches, and re
       { studentId: other.studentA, revision: view.revision },
       local.db,
     ),
+  ).rejects.toThrow();
+});
+
+it("lists an eywa student by today's enrollment in the issuer's class, not by the representative class", async () => {
+  // 운영 2026-12-03: 황혜린 · 서지원의 대표 반은 허주연 선생님 반이지만 에이와 기준으로 남정화 선생님 반(BS1D)에도
+  // 지금 다닌다. 남정화 선생님이 뽑은 지면의 명단에서 빠졌다.
+  const binding = randomUUID(),
+    otherClass = randomUUID();
+  await local.db.query(
+    `INSERT INTO eywa_binding(id,tenant_id,target_branch_id,source_epoch,mode,enabled,healthy,security_revision,tenant_revocation_generation,lease_expires_at,updated_at)
+     VALUES($1::uuid,$2::uuid,$3::uuid,$4::uuid,'active',true,true,1,1,CURRENT_TIMESTAMP + interval '1 day',CURRENT_TIMESTAMP)`,
+    [binding, randomUUID(), world.branchId, randomUUID()],
+  );
+  await local.db.query(
+    `INSERT INTO "class"(id,user_id,name,grade,difficulty_ratio,branch_id,updated_at) VALUES($1::uuid,$2::uuid,'다른 선생님 반','중1','{}',$3::uuid,CURRENT_TIMESTAMP)`,
+    [otherClass, world.userB, world.branchId],
+  );
+  const student = async (name: string) => {
+    const id = randomUUID();
+    await local.db.query(
+      `INSERT INTO student(id,class_id,name,eywa_binding_id,updated_at) VALUES($1::uuid,$2::uuid,$3::text,$4::uuid,CURRENT_TIMESTAMP)`,
+      [id, otherClass, name, binding],
+    );
+    return id;
+  };
+  const enroll = (studentId: string, classId: string, ended = false) =>
+    local.db.query(
+      `INSERT INTO student_enrollment(id,binding_id,source_id,student_id,class_id,starts_on,ends_on,is_transferred)
+       VALUES($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::uuid,DATE '2026-01-01',$6::date,$7::boolean)`,
+      [
+        randomUUID(),
+        binding,
+        randomUUID(),
+        studentId,
+        classId,
+        ended ? "2026-02-01" : null,
+        ended,
+      ],
+    );
+  const current = await student("황혜린"),
+    former = await student("서가은");
+  await enroll(current, otherClass);
+  await enroll(current, world.classA);
+  await enroll(former, otherClass);
+  await enroll(former, world.classA, true);
+  const ids = (
+    await scanNameCandidates(world.teacher, world.issued.id, local.db)
+  ).map((s) => s.id);
+  expect(ids).toContain(current);
+  expect(ids).not.toContain(former);
+  const row = (
+    await scanNameCandidates(world.teacher, world.issued.id, local.db)
+  ).find((s) => s.id === current);
+  expect(row?.classId).toBe(world.classA);
+  // 고른 뒤 제출 권한도 같은 기준이다.
+  await expect(
+    scanSubmissionAccess(world.teacher, world.issued.id, current, local.db),
+  ).resolves.toMatchObject({ student: { id: current } });
+  await expect(
+    scanSubmissionAccess(world.teacher, world.issued.id, former, local.db),
   ).rejects.toThrow();
 });
 

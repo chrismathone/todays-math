@@ -14,6 +14,7 @@ import {
   type ScanPaperArtifact,
 } from "@/contracts/conceptBlankScanIssued.contract";
 import { withinOwnerScope, type ScopeViewer } from "@/lib/ownerScope";
+import { kstRelationshipDay } from "@/lib/eywa/relationPolicy";
 import { workspaceMenuPolicy } from "@/lib/workspaceMenuPolicy";
 import { scanDatabaseError, type ScanDatabase, type ScanSql } from "./database";
 import { matchScanLayout } from "./layout";
@@ -157,20 +158,26 @@ export async function scanSubmissionAccess(
   const issue = await loadScanIssue(issueId, sql);
   const issuer = await scanTeacher(sql, issue.userId);
   issueAllowed(issuer, issue);
-  const [student] = await sql.query<ScanStudent>(
-    `SELECT s.id,s.name,s.class_id AS "classId",c.name AS "className",c.user_id AS "ownerId",c.branch_id AS "branchId"
-    FROM student s JOIN "class" c ON c.id=s.class_id WHERE s.id=$1::uuid AND s.eywa_withdrawn_at IS NULL`,
-    [z.uuid().parse(studentId)],
+  const rows = await scanStudentClasses(sql, `s.id=$1::uuid`, [
+    z.uuid().parse(studentId),
+  ]);
+  const issuerRows = rows.filter((r) =>
+    withinOwnerScope(issuer, r.ownerId, r.branchId),
   );
-  if (!student || !withinOwnerScope(issuer, student.ownerId, student.branchId))
+  if (!issuerRows.length)
     throw new ScanAccessError(
       "발행 교사가 현재 맡은 학생의 답안만 제출할 권한이 있습니다.",
     );
+  let student = issuerRows[0];
   if (actor.kind === "teacher") {
     const viewer = await scanTeacher(sql, actor.id);
     issueAllowed(viewer, issue);
-    if (!withinOwnerScope(viewer, student.ownerId, student.branchId))
+    const both = issuerRows.find((r) =>
+      withinOwnerScope(viewer, r.ownerId, r.branchId),
+    );
+    if (!both)
       throw new ScanAccessError("이 학생의 답안을 볼 권한이 없습니다.");
+    student = both;
   }
   return { issue, student };
 }
@@ -375,6 +382,34 @@ export async function getScanIssueView(
   });
 }
 
+/**
+ * 학생과 «지금 다니는 반»의 짝. 에이와 학생의 대표 반(`student.class_id`)은 권한의 근거가 아니다 —
+ * 오늘의 수강(`student_enrollment`, `currentEnrollmentWhere` 와 같은 규칙 · 휴원 포함)으로 정한다.
+ * 에이와가 아닌 학생은 대표 반 하나.
+ */
+async function scanStudentClasses(
+  sql: ScanSql,
+  where: string,
+  params: unknown[],
+): Promise<ScanStudent[]> {
+  const day = `$${params.length + 1}::date`;
+  return sql.query<ScanStudent>(
+    `SELECT * FROM (
+       SELECT s.id,s.name,c.id AS "classId",c.name AS "className",c.user_id AS "ownerId",c.branch_id AS "branchId"
+         FROM student s JOIN "class" c ON c.id=s.class_id
+        WHERE s.eywa_binding_id IS NULL AND s.eywa_withdrawn_at IS NULL AND ${where}
+       UNION
+       SELECT s.id,s.name,c.id,c.name,c.user_id,c.branch_id
+         FROM student s JOIN student_enrollment e ON e.student_id=s.id JOIN "class" c ON c.id=e.class_id
+        WHERE s.eywa_binding_id IS NOT NULL AND NOT s.is_test AND s.eywa_withdrawn_at IS NULL
+          AND e.ended_at IS NULL AND e.starts_on <= ${day}
+          AND (e.ends_on IS NULL OR (NOT e.is_transferred AND e.ends_on >= ${day}) OR (e.is_transferred AND e.ends_on > ${day}))
+          AND ${where}
+     ) t ORDER BY "className",name,id,"classId"`,
+    [...params, kstRelationshipDay()],
+  );
+}
+
 /** Full authorized roster; matching must not use the picker window. */
 export async function scanIssueStudents(
   actor: ScanIdentity,
@@ -391,15 +426,23 @@ export async function scanIssueStudents(
     const viewer = await scanTeacher(sql, actor.id);
     issueAllowed(viewer, issue);
     // Coarse server-side selection first; withinOwnerScope is the sole final authorization predicate.
-    const candidates = await sql.query<ScanStudent>(
-      `SELECT s.id,s.name,s.class_id AS "classId",c.name AS "className",c.user_id AS "ownerId",c.branch_id AS "branchId" FROM student s JOIN "class" c ON c.id=s.class_id WHERE s.eywa_withdrawn_at IS NULL AND (c.user_id=$1::uuid OR c.branch_id=$2::uuid OR $3::boolean) ORDER BY c.name,s.name,s.id`,
+    const candidates = await scanStudentClasses(
+      sql,
+      `(c.user_id=$1::uuid OR c.branch_id=$2::uuid OR $3::boolean)`,
       [issuer.id, issuer.branchId ?? null, issuer.isSuperAdmin === true],
     );
-    students = candidates.filter(
-      (s) =>
-        withinOwnerScope(issuer, s.ownerId, s.branchId) &&
-        withinOwnerScope(viewer, s.ownerId, s.branchId),
-    );
+    // 한 학생이 여러 반에 다니면 두 사람의 범위에 함께 드는 첫 반 하나로 한 줄.
+    const seen = new Set<string>();
+    students = candidates.filter((s) => {
+      if (
+        seen.has(s.id) ||
+        !withinOwnerScope(issuer, s.ownerId, s.branchId) ||
+        !withinOwnerScope(viewer, s.ownerId, s.branchId)
+      )
+        return false;
+      seen.add(s.id);
+      return true;
+    });
   }
   return students;
 }
