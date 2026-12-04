@@ -18,6 +18,24 @@ import type { ScanSource } from "./api";
 import { latestScanGrades, scanNumbers } from "./view";
 import s from "./scan.module.css";
 
+const LABEL_NAMES = {
+  correct: "충족",
+  partial: "일부 충족",
+  incorrect: "미충족",
+  review: "",
+} as const;
+const markName = (label: keyof typeof SCAN_GRADE_MARKS) =>
+  `${SCAN_GRADE_MARKS[label]}${LABEL_NAMES[label] ? ` ${LABEL_NAMES[label]}` : ""}`;
+type Tab = "photo" | "notes";
+const TABS: { id: Tab; label: string }[] = [
+  { id: "photo", label: "사진" },
+  { id: "notes", label: "첨삭" },
+];
+
+/**
+ * 결과 — «사진 | 첨삭» 두 탭(원장님 2026-12-04 «사진과 첨삭을 별도 탭으로 분리» · «상단 결과도 마찬가지»,
+ * Codex 협의 C 가 안). 교사는 첨삭에서, 학생은 사진에서 시작한다. 탭 위에는 이름 예외와 개수 한 줄뿐.
+ */
 export function ScanResults({
   view,
   busy,
@@ -32,18 +50,26 @@ export function ScanResults({
   save: (input: ScanOverrideInput) => Promise<void>;
   onPage: (page: number) => void;
 }) {
+  const teacher = view.role === "teacher";
   const [onlyReview, setOnlyReview] = useState(false);
   const [photoPage, setPhotoPage] = useState(1);
-  const [studentPhoto, setStudentPhoto] = useState(false);
-  const firstReview = useRef<HTMLElement>(null);
+  const [tab, setTab] = useState<Tab>(teacher ? "notes" : "photo");
+  /** 첨삭 카드의 «사진에서 보기»가 가리키는 문항 — 사진 탭에서 그 칸을 짚고, 돌아올 카드를 기억한다. */
+  const [look, setLook] = useState<{
+    targetId: string;
+    page: number;
+    question: number;
+    slotIds: string[];
+  }>();
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const lookHead = useRef<HTMLParagraphElement>(null);
   const grades = latestScanGrades(view);
-  const shown = onlyReview
-    ? grades.filter((g) => g.label === "review")
-    : grades;
+  const reviews = grades.filter((g) => g.label === "review").length;
+  const shown =
+    onlyReview && reviews ? grades.filter((g) => g.label === "review") : grades;
   const units = [...new Set(grades.map((g) => g.unit))];
   const numbers = scanNumbers(view);
   const photo = view.photos.find((p) => p.page === photoPage);
-  const teacher = view.role === "teacher";
   const { id, revision, role } = view;
   const [markup, setMarkup] = useState<{
     id: string;
@@ -95,20 +121,53 @@ export function ScanResults({
     }
     return [...marks.values()];
   };
-  const showPage = (page: number) => {
-    setPhotoPage(page);
-    setStudentPhoto(true);
-    onPage(page);
+  const select = (next: Tab, focus = true) => {
+    setTab(next);
+    if (focus)
+      requestAnimationFrame(() =>
+        tabRefs.current[TABS.findIndex((t) => t.id === next)]?.focus(),
+      );
   };
-  // 결과의 중심은 펜으로 첨삭한 사진 한 장 — 화면 폭 가득(원장님 2026-12-03
-  // «사진 위에 펜으로 그린 것처럼 첨삭된 화면만 보여 주면 된다»).
+  const lookAt = (grade: (typeof grades)[number], question: number) => {
+    setLook({
+      targetId: grade.targetId,
+      page: grade.page,
+      question,
+      slotIds: grade.slotIds,
+    });
+    setPhotoPage(grade.page);
+    onPage(grade.page);
+    setTab("photo");
+  };
+  useEffect(() => {
+    if (!look || tab !== "photo") return;
+    const frame = requestAnimationFrame(() => {
+      document
+        .getElementById(`scan-result-page-${look.page}`)
+        ?.scrollIntoView?.({ block: "start" });
+      lookHead.current?.focus();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [look, tab]);
+  const backToCard = () => {
+    const target = look?.targetId;
+    setTab("notes");
+    requestAnimationFrame(() => {
+      const card = target
+        ? document.getElementById(`scan-grade-${target}`)
+        : null;
+      card?.scrollIntoView?.({ block: "center" });
+      card?.focus();
+    });
+  };
+  // 결과의 중심은 펜으로 첨삭한 사진 — 폰에서는 화면 폭에 맞춘 한 쪽(원장님 2026-12-03).
   const inked =
     !!currentMarkup &&
     view.photos.some((image) => image.registration.status === "matched");
   const inkedPhotos = inked ? (
     <div className={s.inkedPhotos} aria-label="첨삭한 답안 사진">
       {view.photos.map((image) => (
-        <figure key={image.id}>
+        <figure key={image.id} id={`scan-result-page-${image.page}`}>
           <ScanPhotoPreview
             photo={image}
             submissionId={id}
@@ -116,6 +175,8 @@ export function ScanResults({
             ink={{
               grades: grades.filter((item) => item.page === image.page),
               marks: marksForPage(image.page),
+              spots: view.questionSpots ?? [],
+              highlight: look?.page === image.page ? look.slotIds : [],
             }}
           />
           {view.photos.length > 1 ? (
@@ -125,223 +186,289 @@ export function ScanResults({
       ))}
     </div>
   ) : null;
+  // 학생은 첨삭한 사진만(원장님 2026-12-03 «첨삭된 화면만 보여 주면 된다»).
   if (inked && !teacher)
     return (
       <section aria-label="답안 결과">
-        <ScanWrittenName view={view} />
+        <ScanWrittenName view={view} compact />
         {inkedPhotos}
       </section>
     );
+  const panel = (which: Tab) => ({
+    role: "tabpanel" as const,
+    id: `scan-result-${which}`,
+    "aria-labelledby": `scan-result-tab-${which}`,
+    hidden: tab !== which,
+  });
   return (
     <section aria-label="답안 결과">
-      <ScanWrittenName view={view} />
-      <p>○ 충족 · △ 일부 충족 · × 미충족 · 확인 필요</p>
-      <p className={s.meta}>
-        확인 필요는 오답으로 세지 않습니다. 교사가 판정과 까닭을 고칠 수
-        있습니다.
-      </p>
+      <ScanWrittenName view={view} compact />
       {units.map((unit) => (
         <p className={s.counts} key={unit}>
-          {Object.entries(SCAN_GRADE_MARKS)
+          {(["correct", "partial", "incorrect", "review"] as const)
             .map(
-              ([label, mark]) =>
-                `${mark} ${grades.filter((g) => g.unit === unit && g.label === label).length}${unit}`,
+              (label) =>
+                [
+                  label,
+                  grades.filter((g) => g.unit === unit && g.label === label)
+                    .length,
+                ] as const,
             )
+            .filter(([, count]) => count > 0)
+            .map(([label, count]) => `${markName(label)} ${count}${unit}`)
             .join(" · ")}
         </p>
       ))}
-      <div className={s.actions}>
-        <label className={s.inline}>
-          <input
-            type="checkbox"
-            checked={onlyReview}
-            onChange={(e) => setOnlyReview(e.target.checked)}
-          />
-          확인 필요만 보기
-        </label>
-        <button
-          type="button"
-          disabled={!grades.some((g) => g.label === "review")}
-          onClick={() => {
-            setOnlyReview(false);
-            requestAnimationFrame(() => {
-              firstReview.current?.focus();
-              firstReview.current?.scrollIntoView({
-                behavior: "smooth",
-                block: "center",
-              });
-            });
-          }}
-        >
-          확인 필요 첫 항목으로
-        </button>
+      {reviews ? (
+        <p className={s.meta}>확인 필요는 오답으로 세지 않습니다.</p>
+      ) : null}
+      <div className={s.resultTabs} role="tablist" aria-label="결과 보기">
+        {TABS.map((t, index) => (
+          <button
+            key={t.id}
+            ref={(node) => {
+              tabRefs.current[index] = node;
+            }}
+            type="button"
+            role="tab"
+            id={`scan-result-tab-${t.id}`}
+            aria-selected={tab === t.id}
+            aria-controls={`scan-result-${t.id}`}
+            tabIndex={tab === t.id ? 0 : -1}
+            onClick={() => select(t.id, false)}
+            onKeyDown={(event) => {
+              const next =
+                event.key === "Home"
+                  ? 0
+                  : event.key === "End"
+                    ? TABS.length - 1
+                    : event.key === "ArrowRight" || event.key === "ArrowLeft"
+                      ? (index + 1) % TABS.length
+                      : null;
+              if (next === null) return;
+              event.preventDefault();
+              select(TABS[next].id);
+            }}
+          >
+            {t.label}
+            {t.id === "notes" && reviews ? ` · 확인 필요 ${reviews}` : ""}
+          </button>
+        ))}
       </div>
-      {inkedPhotos}
-      <div className={teacher && !currentMarkup ? s.resultSplit : undefined}>
-        {!currentMarkup && photo && (teacher || studentPhoto) ? (
-          <aside className={s.evidencePhoto}>
-            <label>
-              대조할 쪽
-              <select
-                value={photoPage}
-                onChange={(e) => showPage(Number(e.target.value))}
-              >
-                {view.snapshot.pages.map((p) => (
-                  <option key={p.number} value={p.number}>
-                    {p.number}쪽
-                  </option>
-                ))}
-              </select>
-            </label>
-            <ScanPhoto
-              photo={photo}
-              submissionId={view.id}
-              source={source}
-              numbers={numbers}
-            />
-            {!teacher ? (
-              <button type="button" onClick={() => setStudentPhoto(false)}>
-                사진 접기
-              </button>
-            ) : null}
-          </aside>
+      <div {...panel("photo")}>
+        {look ? (
+          <div className={s.lookBar}>
+            <p tabIndex={-1} ref={lookHead}>
+              {look.page}쪽 · 문항 {look.question}
+            </p>
+            <button type="button" onClick={backToCard}>
+              문항 {look.question} 첨삭으로
+            </button>
+          </div>
         ) : null}
-        <div>
-          {!shown.length ? (
-            <p className={s.notice}>확인 필요한 항목이 없습니다.</p>
-          ) : null}
-          {shown.map((grade) => {
-            const page = view.snapshot.pages.find(
-              (p) => p.number === grade.page,
-            )!;
-            const question = page.questions.find(
-              (q) => q.id === grade.questionId,
-            )!;
-            const history = view.grades.filter(
-              (g) => g.targetId === grade.targetId,
-            );
-            const markupTarget = targets.get(grade.id);
-            const automatic = history.find((g) => g.origin !== "teacher");
+        {inkedPhotos ??
+          (photo ? (
+            <>
+              {view.snapshot.pages.length > 1 ? (
+                <label>
+                  쪽
+                  <select
+                    value={photoPage}
+                    onChange={(e) => {
+                      setPhotoPage(Number(e.target.value));
+                      onPage(Number(e.target.value));
+                    }}
+                  >
+                    {view.snapshot.pages.map((p) => (
+                      <option key={p.number} value={p.number}>
+                        {p.number}쪽
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : null}
+              <ScanPhoto
+                photo={photo}
+                submissionId={view.id}
+                source={source}
+                numbers={numbers}
+              />
+            </>
+          ) : (
+            <p className={s.notice}>이 쪽의 사진이 없습니다.</p>
+          ))}
+      </div>
+      <div {...panel("notes")}>
+        {reviews ? (
+          <label className={s.inline}>
+            <input
+              type="checkbox"
+              checked={onlyReview}
+              onChange={(e) => setOnlyReview(e.target.checked)}
+            />
+            확인 필요 {reviews}개만 보기
+          </label>
+        ) : null}
+        {shown.map((grade) => {
+          const page = view.snapshot.pages.find(
+            (p) => p.number === grade.page,
+          )!;
+          const question = page.questions.find(
+            (q) => q.id === grade.questionId,
+          )!;
+          const history = view.grades.filter(
+            (g) => g.targetId === grade.targetId,
+          );
+          const markupTarget = targets.get(grade.id);
+          const automatic = history.find((g) => g.origin !== "teacher");
+          const answer = (slotId: string) => {
+            const correction = view.corrections
+              .filter((c) => c.slotId === slotId)
+              .at(-1);
+            if (correction)
+              return correction.resolution === "text"
+                ? correction.text
+                : correction.resolution === "blank"
+                  ? "빈 답"
+                  : "확인하기 어려움";
+            const read = view.readings.find((r) => r.slotId === slotId);
             return (
-              <article
-                className={s.resultRow}
-                key={grade.targetId}
-                tabIndex={-1}
-                ref={
-                  grade.targetId ===
-                  grades.find((g) => g.label === "review")?.targetId
-                    ? firstReview
-                    : undefined
-                }
-              >
-                <header>
-                  <h3>
-                    {grade.page}쪽 · 문항 {question.number}
+              read?.text || (read?.status === "blank" ? "빈 답" : "못 읽음")
+            );
+          };
+          return (
+            <article
+              className={s.resultRow}
+              key={grade.targetId}
+              id={`scan-grade-${grade.targetId}`}
+              tabIndex={-1}
+            >
+              <header>
+                <h3>
+                  {grade.page}쪽 · 문항 {question.number}
+                  {grade.slotIds.length > 1 ? (
                     <span className={s.meta}>
                       확인 번호{" "}
                       {grade.slotIds.map((id) => numbers.get(id)).join(" · ")}
                     </span>
-                  </h3>
-                  <strong className={s.mark} data-grade={grade.label}>
-                    {SCAN_GRADE_MARKS[grade.label]}
-                  </strong>
-                </header>
-                <PaperText text={question.prompt} />
-                <p
-                  className={
-                    grade.label === "partial" || grade.label === "review"
-                      ? s.notice
-                      : undefined
-                  }
-                >
-                  {grade.reason}
+                  ) : null}
+                </h3>
+                <strong className={s.mark} data-grade={grade.label}>
+                  {markName(grade.label)}
+                </strong>
+              </header>
+              <PaperText text={question.prompt} />
+              {teacher ? (
+                <dl className={s.answerLine}>
+                  {grade.slotIds.map((slotId) => (
+                    <div key={slotId}>
+                      <dt>
+                        학생 답
+                        {grade.slotIds.length > 1
+                          ? ` ${numbers.get(slotId)}`
+                          : ""}
+                      </dt>
+                      <dd>{answer(slotId)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : null}
+              <p
+                className={
+                  grade.label === "partial" || grade.label === "review"
+                    ? s.notice
+                    : undefined
+                }
+              >
+                {grade.reason}
+              </p>
+              {markupTarget ? (
+                <ScanMarkupNotes
+                  target={markupTarget}
+                  numbers={numbers}
+                  save={changeMarkup}
+                  busy={busy}
+                />
+              ) : null}
+              {grade.directlyEntered ? (
+                <p className={s.tag}>직접 입력한 답 포함</p>
+              ) : null}
+              {grade.origin === "teacher" ? (
+                <p className={s.tag}>
+                  교사 수정 · {new Date(grade.at).toLocaleString("ko-KR")}
                 </p>
-                {markupTarget ? (
-                  <ScanMarkupNotes
-                    target={markupTarget}
-                    numbers={numbers}
-                    save={changeMarkup}
-                    busy={busy}
-                  />
-                ) : null}
-                {grade.directlyEntered ? (
-                  <p className={s.tag}>직접 입력한 답 포함</p>
-                ) : null}
-                {grade.origin === "teacher" ? (
-                  <p className={s.tag}>
-                    교사 수정 · {new Date(grade.at).toLocaleString("ko-KR")}
-                  </p>
-                ) : null}
-                <button type="button" onClick={() => showPage(grade.page)}>
-                  사진 대조 · {grade.page}쪽 문항 {question.number}
+              ) : null}
+              <div className={s.actions}>
+                <button
+                  type="button"
+                  aria-label={`${grade.page}쪽 문항 ${question.number} 사진에서 보기`}
+                  onClick={() => lookAt(grade, question.number)}
+                >
+                  사진에서 보기
                 </button>
                 {teacher ? (
-                  <>
-                    <dl className={s.evidence}>
-                      {grade.slotIds.map((slotId) => {
-                        const read = view.readings.find(
-                          (r) => r.slotId === slotId,
-                        );
-                        const correction = view.corrections
-                          .filter((c) => c.slotId === slotId)
-                          .at(-1);
-                        return (
-                          <div key={slotId}>
-                            <dt>
-                              확인 번호 {numbers.get(slotId)} · 처음 읽은 글
-                            </dt>
-                            <dd>
-                              {read?.text ||
-                                (read?.status === "blank"
-                                  ? "빈 답"
-                                  : "못 읽음")}
-                            </dd>
-                            <dt>직접 입력</dt>
-                            <dd>
-                              {correction
-                                ? correction.resolution === "text"
-                                  ? correction.text
-                                  : correction.resolution === "blank"
-                                    ? "종이에도 빈 답"
-                                    : "확인하기 어려움"
-                                : "없음"}
-                            </dd>
-                          </div>
-                        );
-                      })}
-                      <div>
-                        <dt>처음 자동 판정</dt>
-                        <dd>
-                          {automatic
-                            ? `${SCAN_GRADE_MARKS[automatic.label]} · ${automatic.reason}`
-                            : "교사 확인"}
-                        </dd>
-                      </div>
-                    </dl>
-                    <details>
-                      <summary>판정 이력</summary>
-                      {history.map((entry) => (
-                        <p key={entry.id}>
-                          {entry.origin === "teacher"
-                            ? "교사 수정"
-                            : "자동 판정"}{" "}
-                          · {SCAN_GRADE_MARKS[entry.label]} · {entry.reason}
-                        </p>
-                      ))}
-                    </details>
-                    <GradeEdit
-                      key={`${grade.targetId}:${grade.sequence}`}
-                      view={view}
-                      grade={grade}
-                      busy={busy}
-                      save={save}
-                    />
-                  </>
+                  <GradeEdit
+                    key={`${grade.targetId}:${grade.sequence}`}
+                    view={view}
+                    grade={grade}
+                    busy={busy}
+                    save={save}
+                  />
                 ) : null}
-              </article>
-            );
-          })}
-        </div>
+              </div>
+              {teacher ? (
+                <details>
+                  <summary>읽기와 판정 이력</summary>
+                  <dl className={s.evidence}>
+                    {grade.slotIds.map((slotId) => {
+                      const read = view.readings.find(
+                        (r) => r.slotId === slotId,
+                      );
+                      const correction = view.corrections
+                        .filter((c) => c.slotId === slotId)
+                        .at(-1);
+                      return (
+                        <div key={slotId}>
+                          <dt>
+                            확인 번호 {numbers.get(slotId)} · 처음 읽은 글
+                          </dt>
+                          <dd>
+                            {read?.text ||
+                              (read?.status === "blank" ? "빈 답" : "못 읽음")}
+                          </dd>
+                          <dt>직접 입력</dt>
+                          <dd>
+                            {correction
+                              ? correction.resolution === "text"
+                                ? correction.text
+                                : correction.resolution === "blank"
+                                  ? "종이에도 빈 답"
+                                  : "확인하기 어려움"
+                              : "없음"}
+                          </dd>
+                        </div>
+                      );
+                    })}
+                    <div>
+                      <dt>처음 자동 판정</dt>
+                      <dd>
+                        {automatic
+                          ? `${SCAN_GRADE_MARKS[automatic.label]} · ${automatic.reason}`
+                          : "교사 확인"}
+                      </dd>
+                    </div>
+                  </dl>
+                  {history.map((entry) => (
+                    <p key={entry.id}>
+                      {entry.origin === "teacher" ? "교사 수정" : "자동 판정"} ·{" "}
+                      {SCAN_GRADE_MARKS[entry.label]} · {entry.reason}
+                    </p>
+                  ))}
+                </details>
+              ) : null}
+            </article>
+          );
+        })}
       </div>
     </section>
   );

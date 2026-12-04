@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createRef } from "react";
 import {
   act,
+  cleanup,
   fireEvent,
   render,
   screen,
@@ -465,7 +466,7 @@ describe("scan confirmation and evidence UI", () => {
       />,
     );
     expect(screen.getByText(result.grades[0].reason)).toBeInTheDocument();
-    expect(screen.getByText(/△ 1문항/)).toBeInTheDocument();
+    expect(screen.getByText("△ 일부 충족 1문항")).toBeInTheDocument();
     expect(screen.queryByText(/종합 점수|— 점/)).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "판정 고치기" }),
@@ -571,4 +572,352 @@ it("shows the student only the pen-marked photo, full width, once the photo matc
   expect(screen.queryByText("뜻을 쓰시오.")).toBeNull();
   expect(screen.queryByText(matched.grades[0].reason)).toBeNull();
   expect(screen.queryByRole("button", { name: /사진 대조/ })).toBeNull();
+});
+
+describe("the in-app camera inside the scan screen", () => {
+  const capturePage = (number: number) => ({
+    number,
+    width: 210 as const,
+    height: 297 as const,
+    markers: [
+      { id: "tl" as const, x: 6.5, y: 6.5 },
+      { id: "tr" as const, x: 203.5, y: 6.5 },
+      { id: "br" as const, x: 203.5, y: 290.5 },
+      { id: "bl" as const, x: 6.5, y: 290.5 },
+    ],
+    qr: { x: 176.77, y: 6.35, width: 20, height: 20 },
+  });
+  const corners = [
+    { x: 5, y: 5 },
+    { x: 95, y: 5 },
+    { x: 95, y: 135 },
+    { x: 5, y: 135 },
+  ];
+  const twoPages = {
+    ...view.snapshot,
+    pageCount: 2,
+    pages: [
+      view.snapshot.pages[0],
+      {
+        number: 2,
+        form: "term" as const,
+        questions: [{ id: "q2", number: 2, prompt: "뜻을 쓰시오." }],
+        slots: [
+          { id: "s2", questionId: "q2", kind: "answer" as const, label: "답" },
+        ],
+      },
+    ],
+  };
+  const issue = (role: "student" | "teacher") => ({
+    id: view.printedSheetId,
+    role,
+    title: "개념 백지",
+    pageCount: 2,
+    capture: [capturePage(1), capturePage(2)],
+    students: [view.student],
+    hasMoreStudents: false,
+    submissions: [],
+  });
+  const photoOf = (page: number) => ({
+    ...view.photos[0],
+    id: `00000000-0000-4000-8000-00000000010${page}`,
+    page,
+  });
+  function liveCamera() {
+    let now: { page: number | null; ready: boolean } = {
+      page: null,
+      ready: false,
+    };
+    return {
+      show: (page: number) => {
+        now = { page, ready: true };
+      },
+      props: {
+        available: true,
+        interval: 5,
+        open: vi.fn(async () => ({
+          frame: () => ({
+            small: { data: new Uint8ClampedArray(4), width: 100, height: 140 },
+            scale: 1,
+            crop: () => ({
+              image: { data: new Uint8ClampedArray(4), width: 1, height: 1 },
+              x: 0,
+              y: 0,
+            }),
+          }),
+          shot: async () => new File(["x"], "shot.jpg", { type: "image/jpeg" }),
+          stop: vi.fn(),
+        })),
+        read: () => ({
+          corners: now.page ? corners : [null, null, null, null],
+          qr: now.page ? ("read" as const) : ("unchecked" as const),
+          page: now.page,
+          ready: now.ready,
+          paper: now.page ? corners : null,
+        }),
+      },
+    };
+  }
+
+  it("takes page after page without closing, each saved against the latest revision", async () => {
+    const camera = liveCamera();
+    const capturing = {
+      ...view,
+      snapshot: twoPages,
+      state: "capturing" as const,
+      photos: [],
+      readings: [],
+    };
+    const get = vi
+      .fn()
+      .mockResolvedValueOnce(capturing)
+      .mockResolvedValueOnce({
+        ...capturing,
+        revision: 4,
+        photos: [photoOf(1)],
+      })
+      .mockResolvedValue({
+        ...capturing,
+        revision: 5,
+        photos: [photoOf(1), photoOf(2)],
+      });
+    const photo = vi
+      .fn()
+      .mockResolvedValueOnce({ page: 1 })
+      .mockResolvedValueOnce({ page: 2 });
+    render(
+      <ScanApp
+        destination={{
+          p: view.printedSheetId,
+          page: 1,
+          part: "student",
+          submission: view.id,
+        }}
+        source={{
+          ...scanSource,
+          issue: vi.fn().mockResolvedValue(issue("student")),
+          get,
+          photo,
+          photoUrl: source.photoUrl,
+          job: vi.fn(),
+        }}
+        liveCamera={camera.props}
+      />,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "사진 찍기" }));
+    const dialog = await screen.findByRole("dialog", { name: /쪽 찍기/ });
+    act(() => camera.show(1));
+    const shutter = () => screen.getByRole("button", { name: /^찍기/ });
+    await waitFor(() => expect(shutter()).toBeEnabled());
+    fireEvent.click(shutter());
+    await waitFor(() => expect(dialog).toHaveTextContent("1쪽을 저장했습니다"));
+    expect(photo.mock.calls[0][1]).toMatchObject({ revision: 3 });
+    act(() => camera.show(2));
+    await waitFor(() => expect(shutter()).toBeEnabled());
+    fireEvent.click(shutter());
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(photo.mock.calls[1][1]).toMatchObject({ revision: 4 });
+  });
+
+  it("reads the name from page 1, holds page 2 until the student is found, then saves it", async () => {
+    const camera = liveCamera();
+    const linked = "00000000-0000-4000-8000-000000000077";
+    const nameStart = vi
+      .fn()
+      .mockResolvedValue({ id: "00000000-0000-4000-8000-000000000066" });
+    const nameGet = vi.fn().mockResolvedValue({
+      id: "00000000-0000-4000-8000-000000000066",
+      printedSheetId: view.printedSheetId,
+      submissionId: linked,
+      job: null,
+      lastError: null,
+      writtenName: { text: "학생", status: "read" },
+      result: "exact",
+      suggestion: null,
+      students: [],
+      hasMoreStudents: false,
+    });
+    const afterLink = {
+      ...view,
+      id: linked,
+      role: "teacher" as const,
+      snapshot: twoPages,
+      state: "capturing" as const,
+      photos: [photoOf(1)],
+      readings: [],
+    };
+    const get = vi
+      .fn()
+      .mockResolvedValueOnce(afterLink)
+      .mockResolvedValue({
+        ...afterLink,
+        revision: 4,
+        photos: [photoOf(1), photoOf(2)],
+      });
+    const photo = vi.fn().mockResolvedValue({ page: 2 });
+    render(
+      <ScanApp
+        destination={{ p: view.printedSheetId, page: 1, part: "student" }}
+        source={{
+          ...scanSource,
+          issue: vi.fn().mockResolvedValue(issue("teacher")),
+          get,
+          photo,
+          nameStart,
+          nameGet,
+          photoUrl: source.photoUrl,
+          job: vi.fn(),
+        }}
+        liveCamera={camera.props}
+      />,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "1쪽 찍기" }));
+    const dialog = await screen.findByRole("dialog", { name: /쪽 찍기/ });
+    const shutter = () => screen.getByRole("button", { name: /^찍기/ });
+    act(() => camera.show(2));
+    await waitFor(() =>
+      expect(dialog).toHaveTextContent("1쪽부터 찍어 주세요"),
+    );
+    expect(shutter()).toBeDisabled();
+    act(() => camera.show(1));
+    await waitFor(() => expect(shutter()).toBeEnabled());
+    fireEvent.click(shutter());
+    await waitFor(() => expect(nameStart).toHaveBeenCalledTimes(1));
+    act(() => camera.show(2));
+    await waitFor(() => expect(shutter()).toBeEnabled());
+    fireEvent.click(shutter());
+    // 이름 읽기가 학생을 찾으면 담아 둔 2쪽을 그 답안에 올린다
+    await waitFor(() => expect(photo).toHaveBeenCalledTimes(1));
+    expect(photo.mock.calls[0][0]).toBe(linked);
+    expect(nameStart).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("results in two tabs — 사진 | 첨삭 (원장님 2026-12-04)", () => {
+  const graded = (role: "teacher" | "student") => ({
+    ...view,
+    role,
+    state: "graded" as const,
+    writtenName: {
+      text: "학생",
+      status: "read" as const,
+      result: "matched" as const,
+      method: "name-exact" as const,
+    },
+    photos: [
+      {
+        ...view.photos[0],
+        registration: {
+          version: 1 as const,
+          status: "matched" as const,
+          transform: [1, 0, 0, 0, 1, 0, 0, 0, 1],
+          qrErrorMm: 0.2,
+          slots: [
+            {
+              slotId: "s1",
+              points: [
+                { x: 0.1, y: 0.2 },
+                { x: 0.9, y: 0.2 },
+                { x: 0.9, y: 0.3 },
+                { x: 0.1, y: 0.3 },
+              ],
+            },
+          ],
+        },
+      },
+    ],
+    readings: [
+      {
+        ...view.readings[0],
+        status: "read" as const,
+        text: "같은 수를 더한다",
+      },
+    ],
+    grades: [
+      {
+        id: "00000000-0000-4000-8000-000000000006",
+        targetId: "t1",
+        page: 1,
+        questionId: "q1",
+        slotIds: ["s1"],
+        unit: "문항" as const,
+        label: "review" as const,
+        reason: "읽은 답을 확인해야 합니다.",
+        directlyEntered: false,
+        origin: "rule" as const,
+        sequence: 1,
+        at: "2026-11-25T00:00:00.000Z",
+      },
+    ],
+  });
+  const mount = (role: "teacher" | "student") =>
+    render(
+      <ScanResults
+        view={graded(role)}
+        busy={false}
+        source={source}
+        save={vi.fn()}
+        onPage={vi.fn()}
+      />,
+    );
+
+  it("opens the teacher on 첨삭 and the student on 사진, with one count line on top", () => {
+    mount("teacher");
+    expect(screen.getByRole("tab", { name: /첨삭/ })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(
+      screen.getByRole("tab", { name: "첨삭 · 확인 필요 1" }),
+    ).toBeVisible();
+    expect(screen.getByText("확인 필요 1문항")).toBeInTheDocument();
+    // 이름이 맞으면 한 줄 — 회색 상자를 띄우지 않는다
+    expect(
+      screen.getByText("종이의 이름 학생 · 이름으로 찾음"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/○ 충족 · △ 일부 충족/)).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "확인 필요 첫 항목으로" }),
+    ).toBeNull();
+    // 학생 답을 카드 위쪽에
+    expect(screen.getAllByText("같은 수를 더한다")[0]).toBeVisible();
+    cleanup();
+    mount("student");
+    expect(screen.getByRole("tab", { name: "사진" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(screen.queryByText("종이의 이름 학생 · 이름으로 찾음")).toBeNull();
+  });
+
+  it("goes from a card to the photo and back to the same card", async () => {
+    mount("teacher");
+    fireEvent.click(
+      screen.getByRole("button", { name: "1쪽 문항 1 사진에서 보기" }),
+    );
+    expect(screen.getByRole("tab", { name: "사진" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(screen.getByText("1쪽 · 문항 1", { selector: "p" })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "문항 1 첨삭으로" }));
+    expect(screen.getByRole("tab", { name: /첨삭/ })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await waitFor(() =>
+      expect(document.activeElement?.id).toBe("scan-grade-t1"),
+    );
+  });
+
+  it("switches tabs with the arrow keys", () => {
+    mount("teacher");
+    const notes = screen.getByRole("tab", { name: /첨삭/ });
+    fireEvent.keyDown(notes, { key: "ArrowLeft" });
+    expect(screen.getByRole("tab", { name: "사진" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(document.getElementById("scan-result-notes")).not.toBeVisible();
+  });
 });

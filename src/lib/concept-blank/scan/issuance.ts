@@ -367,6 +367,19 @@ export async function getScanIssueView(
     id: issue.id,
     title: issue.snapshot.selection.title || "개념 백지",
     pageCount: issue.snapshot.pageCount,
+    capture: issue.layout.pages.flatMap((page) =>
+      page.part === "student" && page.markers && page.qr
+        ? [
+            {
+              number: page.number,
+              width: page.width,
+              height: page.height,
+              markers: page.markers,
+              qr: page.qr,
+            },
+          ]
+        : [],
+    ),
     role: actor.kind,
     students: filtered
       .slice(0, 50)

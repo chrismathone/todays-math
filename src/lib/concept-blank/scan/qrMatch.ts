@@ -255,8 +255,7 @@ export function findScanPageByMarkers(
   )
     return null;
   const slack = Math.min(image.width, image.height) * 0.01;
-  type Match = NonNullable<ReturnType<typeof matchScanQrTemplate>>;
-  const perPage = new Map<number, Match>();
+  const perPage = new Map<number, ScanQrMatch>();
   const started = Date.now();
   const visit = (chosen: ScanPoint[]) => {
     if (Date.now() - started > budgetMs) return;
@@ -298,7 +297,19 @@ export function findScanPageByMarkers(
     }
   };
   visit([]);
-  // 쪽마다 QR 글이 한 글자(page=N)만 달라 무늬의 96% 가 같다 — 쪽은 «서로 다른 칸»에서만 가른다.
+  return decideScanPage(perPage, templates);
+}
+
+export type ScanQrMatch = NonNullable<ReturnType<typeof matchScanQrTemplate>>;
+
+/**
+ * 쪽마다 맞대 본 결과에서 쪽 하나를 고른다 — 문턱을 넘고, 쪽끼리 서로 다른 칸이 그 쪽 무늬일 때만.
+ * 쪽마다 QR 글이 한 글자(page=N)만 달라 무늬의 96% 가 같다 — 쪽은 «서로 다른 칸»에서만 가른다.
+ */
+export function decideScanPage(
+  perPage: ReadonlyMap<number, ScanQrMatch>,
+  templates: ScanQrTemplate[],
+): { page: number; agreement: number; geometry: ScanQrGeometry } | null {
   const ranked = [...perPage.entries()]
     .filter(([, m]) => m.agreement >= SCAN_QR_MATCH_MIN)
     .sort((a, b) => b[1].agreement - a[1].agreement);

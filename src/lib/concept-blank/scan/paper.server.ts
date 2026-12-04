@@ -1,7 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import QRCode from "qrcode";
-import type { Page } from "puppeteer-core";
 import type {
   ConceptBlankBank,
   ConceptBlankSelection,
@@ -15,85 +14,15 @@ import {
   planSheet,
   sheetHasContent,
 } from "@/components/concept-blank/paper/paginate";
-import { launchExportBrowser } from "@/lib/export/pdfServer";
 import { composeSheets } from "../compose";
 import { createScanSnapshot } from "./snapshot";
 import { matchScanLayout, scanQrUrl } from "./layout";
-import { scanFontCss, scanFontFingerprint } from "./fonts.server";
-import { createScanRenderQueue, ScanPaperError } from "./renderQueue";
 import { scanPaperCss } from "./paperCss.server";
 import { measureScanPaper } from "./paperMeasure";
-import { scanPaperDocument } from "./paperDocument";
+import { withPage } from "./paperPage.server";
+import { ScanPaperError } from "./renderQueue";
+import { scanFontFingerprint } from "./fonts.server";
 export { scanPaperDocument } from "./paperDocument";
-
-// Keeps our renderer to one Chromium per process. No database lock spans rendering.
-const renderQueue = createScanRenderQueue();
-async function withPage<T>(
-  artifact: ScanPaperArtifact,
-  run: (page: Page) => Promise<T>,
-) {
-  if (
-    artifact.fontFingerprint &&
-    artifact.fontFingerprint !== scanFontFingerprint()
-  )
-    throw new ScanPaperError("저장된 지면의 글꼴 판을 확인해야 합니다.");
-  return renderQueue(async (signal) => {
-    let browser: Awaited<ReturnType<typeof launchExportBrowser>> | undefined;
-    try {
-      browser = await launchExportBrowser();
-      signal.throwIfAborted();
-      signal.addEventListener(
-        "abort",
-        () => {
-          void browser?.close().catch(() => undefined);
-        },
-        { once: true },
-      );
-      const page = await browser.newPage();
-      await page.setJavaScriptEnabled(false);
-      await page.setRequestInterception(true);
-      page.on("request", (request) => {
-        void (/^(data:|about:blank)/.test(request.url())
-          ? request.continue()
-          : request.abort());
-      });
-      await page.emulateMediaType("print");
-      await page.setContent(
-        scanPaperDocument(
-          artifact.fontFingerprint
-            ? { ...artifact, css: scanFontCss("embedded") + artifact.css }
-            : artifact,
-        ),
-        { waitUntil: "load" },
-      );
-      await page.evaluate(async () => {
-        await Promise.all(
-          ["Noto Serif KR", "Pretendard"].flatMap((family) =>
-            [400, 700, 800].map(async (weight) => {
-              if (
-                !(
-                  await document.fonts.load(
-                    `${weight} 16px "${family}"`,
-                    "가힣국문수학9A",
-                  )
-                ).length
-              )
-                throw new Error("발행 글꼴을 읽지 못했습니다.");
-            }),
-          ),
-        );
-        await document.fonts.ready;
-        await Promise.all([...document.images].map((img) => img.decode()));
-      });
-      return await run(page);
-    } catch (error) {
-      if (signal.aborted) throw signal.reason;
-      throw error;
-    } finally {
-      await browser?.close();
-    }
-  });
-}
 
 /** Reuse only identical frozen content/layout/font editions, including the QR origin. */
 export function scanPublicationEdition(

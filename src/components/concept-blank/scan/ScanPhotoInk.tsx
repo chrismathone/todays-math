@@ -5,6 +5,7 @@ import {
   scanSayWidth,
 } from "@/lib/concept-blank/scan/penPlace";
 import s from "./scan.module.css";
+import { ScanVerdictMarks } from "./ScanVerdictMarks";
 
 type Photo = ScanSubmissionView["photos"][number];
 type Grade = ScanSubmissionView["grades"][number];
@@ -74,23 +75,23 @@ function fitSay(text: string, width: number, max = SAY_SIZE) {
   };
 }
 
-const verdictPaths = {
-  correct: "M-2.5 0 C-2.4-3.4 3-3.7 2.7 0 S-2.8 3.4-2.5 0 Z",
-  partial: "M-2.8 2.2 L0-3.1 2.9 2.1 Z",
-  incorrect: "M-2.5-2.4 L2.4 2.3 M2.4-2.5 L-2.5 2.5",
-};
-
 /** Flattened photos and verified future placements share the A4 millimetre coordinate system. */
 export function ScanPhotoInk({
   photo,
   grades,
   marks,
   placements = [],
+  spots = [],
+  highlight = [],
 }: {
   photo: Photo;
   grades: readonly Grade[];
   marks: readonly ScanPhotoMark[];
   placements?: readonly ScanPhotoNotePlacement[];
+  /** 문항 번호 자리(A4 mm) — ○·△·× 를 번호에 쓴다 */
+  spots?: NonNullable<ScanSubmissionView["questionSpots"]>;
+  /** 첨삭 탭의 «사진에서 보기»가 가리키는 답 칸 */
+  highlight?: readonly string[];
 }) {
   if (photo.registration.status !== "matched") return null;
   const slots = new Map(
@@ -106,18 +107,6 @@ export function ScanPhotoInk({
       preserveAspectRatio="none"
       aria-hidden="true"
     >
-      {grades.map((grade) => {
-        const anchor = slots.get(grade.slotIds[0])?.[0];
-        if (!anchor || grade.label === "review") return null;
-        return (
-          <path
-            key={grade.id}
-            className={s.redPen}
-            d={verdictPaths[grade.label]}
-            transform={`translate(${Math.max(5, anchor.x - 5)} ${Math.max(5, anchor.y - 4)})`}
-          />
-        );
-      })}
       {marks.map(({ slotId, number, draft, says = [], places = [] }) =>
         says.map((say, i) => {
           const place = places[i];
@@ -306,6 +295,21 @@ export function ScanPhotoInk({
           {say}
         </text>
       ))}
+      {highlight.map((slotId) => {
+        const points = slots.get(slotId);
+        return points ? (
+          <polygon
+            key={`look-${slotId}`}
+            className={s.lookSlot}
+            points={points.map((p) => `${p.x},${p.y}`).join(" ")}
+          />
+        ) : null;
+      })}
+      <ScanVerdictMarks
+        grades={grades}
+        slots={slots}
+        spots={spots.filter((spot) => spot.page === photo.page)}
+      />
     </svg>
   );
 }

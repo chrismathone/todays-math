@@ -48,6 +48,15 @@ export async function scanWorld(
         slotId: s.id,
         box: { x: 20, y: 50 + i * 25, width: 160, height: 20 },
       })),
+      // 문항 번호는 그 문항 첫 답 칸 왼쪽 위 — 사진 위 ○·△·× 자리(원장님 2026-12-04)
+      questions: p.questions.map((q) => {
+        const first = p.slots.findIndex((s) => s.questionId === q.id);
+        return {
+          questionId: q.id,
+          box: { x: 12, y: 44 + first * 25, width: 170, height: 26 },
+          number: { x: 12, y: 44 + first * 25, width: 8, height: 5 },
+        };
+      }),
     })),
   };
   const teacher = { kind: "teacher" as const, id: world.userA },

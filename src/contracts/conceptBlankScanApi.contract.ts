@@ -9,6 +9,10 @@ import {
   scanSubmissionStateSchema,
 } from "./conceptBlankScan.contract";
 import { scanRegistrationSchema } from "./conceptBlankScanPhoto.contract";
+import {
+  SCAN_MARKER_IDS,
+  scanBoxSchema,
+} from "./conceptBlankScanIssued.contract";
 import { STUDIO_AI_IMAGE_BUDGET } from "@/lib/studio-ai/limits";
 
 const id = z.string().min(1).max(240);
@@ -139,6 +143,23 @@ export const scanSubmissionViewSchema = z.strictObject({
   ),
   corrections: z.array(correction),
   grades: z.array(grade),
+  /**
+   * 문항 번호를 인쇄한 자리(A4 mm) — 사진 위 ○·△·× 를 그 번호에 쓴다(원장님 2026-12-04 «문항위에다가»).
+   * 번호를 재지 못한 옛 지면에는 없다 — 그때는 첫 답 칸 곁에 쓴다.
+   */
+  questionSpots: z
+    .array(
+      z.strictObject({
+        page: z.number().int().positive(),
+        questionId: id,
+        x: z.number().finite().nonnegative(),
+        y: z.number().finite().nonnegative(),
+        width: z.number().finite().positive(),
+        height: z.number().finite().positive(),
+      }),
+    )
+    .max(8000)
+    .optional(),
 });
 export type ScanSubmissionView = z.infer<typeof scanSubmissionViewSchema>;
 export type ScanStartInput = z.infer<typeof scanStartInputSchema>;
@@ -147,10 +168,32 @@ export type ScanCorrectionInput = z.infer<typeof scanCorrectionInputSchema>;
 export type ScanOverrideInput = z.infer<typeof scanOverrideInputSchema>;
 export type ScanJobInput = z.infer<typeof scanJobInputSchema>;
 
+/**
+ * 화면 안 카메라가 프레임마다 네 모서리 · QR 을 찾는 자리 — 학생지 쪽마다 표식 넷과 QR 상자(mm)만.
+ * 답 칸 · 정답은 내려보내지 않는다(원장님 2026-12-04 «전용 카메라 앱»).
+ */
+export const scanCapturePageSchema = z.strictObject({
+  number: z.number().int().positive(),
+  width: z.literal(210),
+  height: z.literal(297),
+  markers: z
+    .array(
+      z.strictObject({
+        id: z.enum(SCAN_MARKER_IDS),
+        x: z.number().finite().nonnegative(),
+        y: z.number().finite().nonnegative(),
+      }),
+    )
+    .length(4),
+  qr: scanBoxSchema,
+});
+export type ScanCapturePage = z.infer<typeof scanCapturePageSchema>;
+
 export const scanIssueViewSchema = z.strictObject({
   id: z.uuid(),
   title: z.string(),
   pageCount: z.number().int().positive(),
+  capture: z.array(scanCapturePageSchema).max(4000).optional(),
   role: z.enum(["student", "teacher"]),
   students: z.array(
     z.strictObject({ id: z.uuid(), name: z.string(), className: z.string() }),

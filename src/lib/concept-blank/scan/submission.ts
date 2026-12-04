@@ -300,6 +300,21 @@ export async function getScanSubmission(
           : null,
         lastError: row.last_error,
         snapshot: toStudentScanSnapshot(issue.snapshot),
+        questionSpots: issue.layout.pages.flatMap((page) =>
+          page.part === "student"
+            ? (page.questions ?? []).flatMap((q) =>
+                q.number
+                  ? [
+                      {
+                        page: page.number,
+                        questionId: q.questionId,
+                        ...q.number,
+                      },
+                    ]
+                  : [],
+              )
+            : [],
+        ),
         photos: evidence.photos.map((p) => ({
           id: p.id,
           page: p.page_number,

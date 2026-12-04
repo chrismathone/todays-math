@@ -38,6 +38,20 @@ export const scanLayoutPageSchema = z
       .optional(),
     qr: scanBoxSchema.optional(),
     slots: z.array(z.strictObject({ slotId, box: scanBoxSchema })).max(8000),
+    /**
+     * 문항마다 인쇄한 자리 — 사진 위 ○·△·× 를 문항 번호 위에 쓴다(원장님 2026-12-04 «문항위에다가»).
+     * `number` 는 번호 글자의 상자. 2026-12-04 전에 발행한 행에는 없을 수 있다(읽는 쪽이 먼저 나간다).
+     */
+    questions: z
+      .array(
+        z.strictObject({
+          questionId: slotId,
+          box: scanBoxSchema,
+          number: scanBoxSchema.optional(),
+        }),
+      )
+      .max(2000)
+      .optional(),
   })
   .superRefine((page, ctx) => {
     const contained = (box: z.infer<typeof scanBoxSchema>) =>
@@ -55,7 +69,10 @@ export const scanLayoutPageSchema = z
     }
     if (
       (page.qr && !contained(page.qr)) ||
-      page.slots.some((s) => !contained(s.box))
+      page.slots.some((s) => !contained(s.box)) ||
+      page.questions?.some(
+        (q) => !contained(q.box) || (q.number && !contained(q.number)),
+      )
     )
       ctx.addIssue({
         code: "custom",
