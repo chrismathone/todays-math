@@ -43,6 +43,11 @@ import type { scanRuntime } from "./runtime.server";
 
 import { changeScanMarkup, getScanMarkup } from "./markupStore";
 import { scanMarkupActionSchema } from "@/contracts/conceptBlankScanMarkup.contract";
+import {
+  scanRecordChoicesQuerySchema,
+  scanRecordsQuerySchema,
+} from "@/contracts/conceptBlankScanRecords.contract";
+import { listScanRecords, scanRecordChoices } from "./records";
 
 export type ScanRouteContext = { params: Promise<{ id: string }> };
 export type ScanPhotoRouteContext = {
@@ -50,6 +55,13 @@ export type ScanPhotoRouteContext = {
 };
 const json = (data: unknown, status = 200) =>
   Response.json({ data }, { status, headers: scanNoStore });
+
+function scanRecordsParams(request: Request) {
+  const params = new URL(request.url).searchParams;
+  if (new Set(params.keys()).size !== params.size)
+    throw new ScanAccessError("요청 값이 올바르지 않습니다.", 400);
+  return Object.fromEntries(params);
+}
 /** The local E2E harness uses this same HTTP boundary with explicit local dependencies. */
 export function createScanHttpHandlers(deps: {
   runtime: typeof scanRuntime;
@@ -84,6 +96,24 @@ export function createScanHttpHandlers(deps: {
       });
   };
   return {
+    listRecords: (request: Request) =>
+      scanHttp(async () => {
+        const who = await actor(request, true);
+        const query = scanRecordsQuerySchema.parse(scanRecordsParams(request));
+        return json(
+          await listScanRecords(who, query, deps.runtime(request).db),
+        );
+      }),
+    recordChoices: (request: Request) =>
+      scanHttp(async () => {
+        const who = await actor(request, true);
+        const query = scanRecordChoicesQuerySchema.parse(
+          scanRecordsParams(request),
+        );
+        return json(
+          await scanRecordChoices(who, query, deps.runtime(request).db),
+        );
+      }),
     nameStart: (request: Request) =>
       scanHttp(async () => {
         const who = await actor(request, true),

@@ -156,7 +156,7 @@ describe("🔴 학생이 할 수 있는 것 전부 — 늘거나 넓어지면 �
 });
 
 describe("개념 백지 학생 관문 — 실제 새 라우트에서 역방향 전수 검사", () => {
-  it("교사 발행·판정 수정·사진 삭제·cron을 제외한 메서드만 연다", () => {
+  it("교사 발행·채점 기록·판정 수정·사진 삭제·cron을 제외한 메서드만 연다", () => {
     const root = path.join(process.cwd(), "src/app/api/concept-blank/scan");
     const walk = (dir: string): string[] =>
       readdirSync(dir).flatMap((name) => {
@@ -172,6 +172,8 @@ describe("개념 백지 학생 관문 — 실제 새 라우트에서 역방향 �
       "POST /name-captures",
       "GET /name-captures/x1",
       "POST /name-captures/x1",
+      "GET /records/choices",
+      "GET /submissions",
       "POST /submissions/x1/student",
       "POST /submissions/x1/override",
       "POST /submissions/x1/markup",
@@ -204,7 +206,7 @@ describe("개념 백지 학생 관문 — 실제 새 라우트에서 역방향 �
         ).toBe("forbidden");
       }
     }
-    expect(found).toHaveLength(18);
+    expect(found).toHaveLength(20);
     expect(anonymousLearnGate("GET", "/concept-blank/scan")).toEqual({
       kind: "allow",
     });

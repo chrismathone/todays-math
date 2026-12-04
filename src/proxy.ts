@@ -89,9 +89,15 @@ function rejected(
   const privateInsight = /^\/api\/students\/[^/]+\/math-srs\/insight$/.test(
     pathname,
   );
+  const privateScanRecords =
+    (req.method === "GET" || req.method === "HEAD") &&
+    (pathname === "/api/concept-blank/scan/submissions" ||
+      pathname === "/api/concept-blank/scan/records/choices");
+  if (privateScanRecords)
+    response.headers.set("Cache-Control", "private, no-store");
   return logRejectedResponse({
     route: privateInsight ? "/api/students/[id]/math-srs/insight" : pathname,
-    ...(privateInsight ? { metadataOnly: true } : {}),
+    ...(privateInsight || privateScanRecords ? { metadataOnly: true } : {}),
     request: req,
     response,
     userId: who.userId,

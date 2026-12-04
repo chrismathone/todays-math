@@ -65,18 +65,12 @@ export type ScanStudent = {
 };
 export { scanIssueInputSchema } from "@/contracts/conceptBlankScanIssued.contract";
 
-/** Issuer eligibility uses today's account/menu/scope, not a claim in the QR. */
-export async function scanTeacher(
-  sql: ScanSql,
-  id: string,
-): Promise<ScopeViewer> {
-  const [row] = await sql.query<AccountRow>(
-    `SELECT u.id,u.role,u.approval_status AS "approvalStatus",u.deleted_at AS "deletedAt",u.suspended_at AS "suspendedAt",
+const SCAN_TEACHER_ROWS = `SELECT u.id,u.role,u.approval_status AS "approvalStatus",u.deleted_at AS "deletedAt",u.suspended_at AS "suspendedAt",
     u.is_admin AS "isAdmin",u.is_super_admin AS "isSuperAdmin",u.branch_id AS "branchId",u.branch_role AS "branchRole",u.disabled_menus AS "disabledMenus",
     b.disabled_menus AS "branchDisabled",b.owner_disabled_menus AS "ownerDisabled",b.menu_revision AS "branchMenuRevision"
-    FROM "user" u LEFT JOIN branch b ON b.id=u.branch_id WHERE u.id=$1::uuid`,
-    [z.uuid().parse(id)],
-  );
+    FROM "user" u LEFT JOIN branch b ON b.id=u.branch_id`;
+
+function requireScanTeacher(row?: AccountRow): ScopeViewer {
   if (
     !row ||
     row.role !== "director" ||
@@ -110,6 +104,38 @@ export async function scanTeacher(
         !!row.branchId &&
         (row.branchRole === "owner" || row.branchRole === "manager")),
   };
+}
+
+/** Issuer eligibility uses today's account/menu/scope, not a claim in the QR. */
+export async function scanTeacher(
+  sql: ScanSql,
+  id: string,
+): Promise<ScopeViewer> {
+  const [row] = await sql.query<AccountRow>(
+    `${SCAN_TEACHER_ROWS} WHERE u.id=$1::uuid`,
+    [z.uuid().parse(id)],
+  );
+  return requireScanTeacher(row);
+}
+
+/** Batch the same current-account check for the records query's candidate issuers. */
+export async function scanTeachers(
+  sql: ScanSql,
+  ids: string[],
+): Promise<ScopeViewer[]> {
+  if (!ids.length) return [];
+  const rows = await sql.query<AccountRow>(
+    `${SCAN_TEACHER_ROWS} WHERE u.id=ANY($1::uuid[])`,
+    [ids],
+  );
+  return rows.flatMap((row) => {
+    try {
+      return [requireScanTeacher(row)];
+    } catch (error) {
+      if (error instanceof ScanAccessError) return [];
+      throw error;
+    }
+  });
 }
 
 export async function loadScanIssue(
@@ -400,15 +426,8 @@ export async function getScanIssueView(
  * 오늘의 수강(`student_enrollment`, `currentEnrollmentWhere` 와 같은 규칙 · 휴원 포함)으로 정한다.
  * 에이와가 아닌 학생은 대표 반 하나.
  */
-async function scanStudentClasses(
-  sql: ScanSql,
-  where: string,
-  params: unknown[],
-): Promise<ScanStudent[]> {
-  const day = `$${params.length + 1}::date`;
-  return sql.query<ScanStudent>(
-    `SELECT * FROM (
-       SELECT s.id,s.name,c.id AS "classId",c.name AS "className",c.user_id AS "ownerId",c.branch_id AS "branchId"
+export function scanStudentClassesSql(where: string, day: string): string {
+  return `SELECT s.id,s.name,c.id AS "classId",c.name AS "className",c.user_id AS "ownerId",c.branch_id AS "branchId"
          FROM student s JOIN "class" c ON c.id=s.class_id
         WHERE s.eywa_binding_id IS NULL AND s.eywa_withdrawn_at IS NULL AND ${where}
        UNION
@@ -417,8 +436,17 @@ async function scanStudentClasses(
         WHERE s.eywa_binding_id IS NOT NULL AND NOT s.is_test AND s.eywa_withdrawn_at IS NULL
           AND e.ended_at IS NULL AND e.starts_on <= ${day}
           AND (e.ends_on IS NULL OR (NOT e.is_transferred AND e.ends_on >= ${day}) OR (e.is_transferred AND e.ends_on > ${day}))
-          AND ${where}
-     ) t ORDER BY "className",name,id,"classId"`,
+          AND ${where}`;
+}
+
+async function scanStudentClasses(
+  sql: ScanSql,
+  where: string,
+  params: unknown[],
+): Promise<ScanStudent[]> {
+  const day = `$${params.length + 1}::date`;
+  return sql.query<ScanStudent>(
+    `${scanStudentClassesSql(where, day)} ORDER BY "className",name,id,"classId"`,
     [...params, kstRelationshipDay()],
   );
 }

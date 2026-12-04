@@ -87,6 +87,24 @@ describe("⑵ 감사 기록에 줄을 쌓지 않는다", () => {
 });
 
 describe("⑶ 관문의 API 거절도 오류 기록에", () => {
+  it("채점 기록의 검색어와 커서를 관문 거절 로그에서도 숨긴다", async () => {
+    session.mockReturnValue(account());
+    const data = [
+      ["/api/concept-blank/scan/records/choices", "q=fixture-private-search"],
+      ["/api/concept-blank/scan/submissions", "cursor=fixture-private-cursor"],
+    ];
+    for (const [path, query] of data) {
+      const res = await run("GET", `${path}?${query}`);
+      expect(res.status).toBe(403);
+      expect(res.headers.get("Cache-Control")).toBe("private, no-store");
+    }
+    const entries = await logged();
+    expect(entries.map((entry) => entry.route)).toEqual(
+      data.map(([path]) => path),
+    );
+    expect(JSON.stringify(entries)).not.toMatch(/fixture-private/);
+  });
+
   it("메뉴가 없는 원장의 API — 403 문구·상태는 그대로, 한 줄이 남고 머리에 번호", async () => {
     session.mockReturnValue(account());
     const res = await run("POST", "/api/tests/generate");

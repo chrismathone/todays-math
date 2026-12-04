@@ -98,8 +98,12 @@ export type ScanGradeRow = {
 };
 export const SCAN_UNUSED_PHOTO_DAYS = 7;
 export const SCAN_USED_PHOTO_DAYS = 30;
-export const scanPublished = (row: ScanSubmissionRow) =>
-  row.state === "graded" || row.state === "teacher-corrected";
+export const SCAN_PUBLISHED_STATES: readonly ScanSubmissionState[] = [
+  "graded",
+  "teacher-corrected",
+];
+export const scanPublished = (row: Pick<ScanSubmissionRow, "state">) =>
+  SCAN_PUBLISHED_STATES.includes(row.state);
 export const scanPhotoAvailable = (photo: ScanPhotoRow, now = new Date()) =>
   !photo.deleted_at && !photo.delete_requested_at && photo.expires_at > now;
 export function assertScanRevision(row: ScanSubmissionRow, revision: number) {

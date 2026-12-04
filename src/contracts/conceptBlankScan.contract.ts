@@ -3,6 +3,7 @@ import {
   CONCEPT_BLANK_FORMS,
   conceptBlankSelectionSchema,
   figureItemSchema,
+  sectionKeySchema,
 } from "./conceptBlank.contract";
 
 /** v1 freezes print-time content. Never rebuild a saved snapshot from today's bank. */
@@ -36,6 +37,12 @@ export const scanQuestionSchema = z.strictObject({
   prompt: nonempty,
   figure: figureItemSchema.optional(),
 });
+export const scanClassificationSchema = z.strictObject({
+  source: z.enum(["concept", "ox", "apply", "figure"]),
+  sourceId: id,
+  section: sectionKeySchema,
+  conceptId: id.optional(),
+});
 export const scanTargetSchema = z.strictObject({
   id,
   questionId: id,
@@ -48,6 +55,8 @@ export const scanTargetSchema = z.strictObject({
     .max(10),
   /** A has region-level writing but concept-level judgments; no invented matching rule. */
   manualReviewReason: nonempty.optional(),
+  /** Frozen on new issues only. Older snapshots have no classification. */
+  classification: scanClassificationSchema.optional(),
 });
 const pageBase = z.strictObject({
   number: positiveInt,
@@ -203,6 +212,7 @@ export const scanSubmissionSchema = z
 export type ScanSnapshot = z.infer<typeof scanSnapshotSchema>;
 export type ScanPage = z.infer<typeof scanPageSchema>;
 export type ScanTarget = z.infer<typeof scanTargetSchema>;
+export type ScanClassification = z.infer<typeof scanClassificationSchema>;
 export type ScanRead = z.infer<typeof scanReadSchema>;
 export type ScanCorrection = z.infer<typeof scanCorrectionSchema>;
 export type ScanGrade = z.infer<typeof scanGradeSchema>;
