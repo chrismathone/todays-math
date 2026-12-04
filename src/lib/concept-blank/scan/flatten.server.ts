@@ -3,8 +3,11 @@ import { createHash } from "node:crypto";
 import sharp from "sharp";
 import type { ScanLayoutPage } from "@/contracts/conceptBlankScanIssued.contract";
 import type { ScanRegistration } from "@/contracts/conceptBlankScanPhoto.contract";
-import type { inspectScanPhoto } from "./photo.server";
-import { registerScanPhoto } from "./registration";
+import { noteRefusedScanPhoto, type inspectScanPhoto } from "./photo.server";
+import {
+  registerScanPhoto,
+  type ScanRegistrationDiagnosis,
+} from "./registration";
 import {
   flattenedScanRegistration,
   flattenedScanSize,
@@ -23,12 +26,26 @@ export async function prepareScanPhoto(
   hash: string;
   registration: ScanRegistration;
 }> {
+  let diagnosis: ScanRegistrationDiagnosis | undefined;
   const registration = registerScanPhoto(
     inspected.pixels,
     page,
     inspected.geometry,
+    (d) => (diagnosis = d),
   );
-  if (registration.status !== "matched")
+  if (registration.status !== "matched") {
+    // 화면 문구는 하나(SCAN_CORNERS_MISSING)라 까닭은 기록에만 — 원장님 2026-12-04.
+    await noteRefusedScanPhoto(
+      inspected.bytes,
+      inspected.mime,
+      `네 모서리 맞춤 실패: ${registration.reason}`,
+      {
+        width: inspected.width,
+        height: inspected.height,
+        page: inspected.qr.page,
+        registration: diagnosis ?? null,
+      },
+    );
     return {
       bytes: inspected.bytes,
       mime: inspected.mime,
@@ -37,6 +54,7 @@ export async function prepareScanPhoto(
       hash: inspected.hash,
       registration,
     };
+  }
   const size = flattenedScanSize(registration.transform, page);
   const pixels = warpScanPage(
     inspected.pixels,

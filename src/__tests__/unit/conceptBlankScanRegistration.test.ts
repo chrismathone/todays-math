@@ -4,6 +4,8 @@ import type { ScanLayoutPage } from "@/contracts/conceptBlankScanIssued.contract
 import { scanRegistrationSchema } from "@/contracts/conceptBlankScanPhoto.contract";
 import {
   registerScanPhoto,
+  SCAN_QR_TOLERANCE_MM,
+  type ScanRegistrationDiagnosis,
   fitScanHomography,
   projectScanPoint,
   scanQrDataCorners,
@@ -123,6 +125,49 @@ describe("trusted paper to photo registration", () => {
     expect(result.status).toBe("matched");
     if (result.status !== "matched") throw new Error(result.reason);
     expect(result.slots[0].points[0].y * image.height).toBeCloseTo(989.5, 1);
+  });
+  it("accepts a sheet whose printed QR sits 1.8 mm below its layout spot — measured on a real sheet", () => {
+    // 2026-12-04 운영 지면 b36ed0f5: 반듯이 편 사진에서도 QR 이 0.5~0.8mm 아래 · 종이가 휘면 1.25 를 넘었다.
+    const { image, qr } = picture();
+    const shifted = {
+      ...qr,
+      corners: qr.corners.map((p) => ({ x: p.x, y: p.y + 1.8 * 4 })),
+    };
+    let diagnosis: ScanRegistrationDiagnosis | undefined;
+    const result = registerScanPhoto(
+      image,
+      layout,
+      shifted,
+      (d) => (diagnosis = d),
+    );
+    expect(result.status).toBe("matched");
+    expect(diagnosis).toMatchObject({
+      candidates: [1, 1, 1, 1],
+      offPage: 0,
+      matches: 1,
+    });
+    expect(diagnosis!.bestQrErrorMm).toBeGreaterThan(1.5);
+    expect(diagnosis!.bestQrErrorMm).toBeLessThan(SCAN_QR_TOLERANCE_MM);
+    expect(SCAN_QR_TOLERANCE_MM).toBeLessThan(3);
+  });
+  it("tells the log why it failed: which corner had no mark, or how far the QR was off", () => {
+    let missing: ScanRegistrationDiagnosis | undefined;
+    const lost = picture(2);
+    registerScanPhoto(lost.image, layout, lost.qr, (d) => (missing = d));
+    expect(missing).toMatchObject({
+      candidates: [1, 1, 0, 1],
+      bestQrErrorMm: null,
+      matches: 0,
+    });
+    let far: ScanRegistrationDiagnosis | undefined;
+    const { image, qr } = picture();
+    const moved = {
+      ...qr,
+      corners: qr.corners.map((p) => ({ x: p.x + 12, y: p.y })),
+    };
+    registerScanPhoto(image, layout, moved, (d) => (far = d));
+    expect(far!.matches).toBe(0);
+    expect(far!.bestQrErrorMm).toBeGreaterThan(SCAN_QR_TOLERANCE_MM);
   });
   it("does not use the markers' own fitting residual as proof of correctness", () => {
     const { image, qr } = picture();

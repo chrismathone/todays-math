@@ -253,11 +253,33 @@ export function scanMarkerCandidates(
   return candidates;
 }
 
+/**
+ * 네 표식이 맞춘 종이에서 QR 이 이만큼 안에 있어야 한다(mm). 이 값이 맞는 조합 하나만 남긴다.
+ * 처음 값 1.25 는 설계값이었다. 2026-12-04 운영 지면(b36ed0f5)을 재 보니, 반듯이 편 사진에서도
+ * 인쇄된 QR 이 지면 좌표보다 0.5~0.8mm 아래에 있었다(통과한 1쪽 0.78). 종이가 3mm 쯤 휘면 1.25 를 넘어
+ * «모서리가 안 보인다»로 거절됐다. 틀린 표식(글자 «ㅁ» 등)을 고르면 QR 이 수 mm ~ 수십 mm 어긋나므로
+ * 2.5 로도 가른다. 여러 조합이 맞으면 여전히 거절한다.
+ */
+export const SCAN_QR_TOLERANCE_MM = 2.5;
+
+/** 맞추지 못한 까닭을 오류 기록에 남기려고 — 화면 문구는 하나다(SCAN_CORNERS_MISSING). */
+export type ScanRegistrationDiagnosis = {
+  /** 표식마다 찾은 후보 수 — tl · tr · br · bl 차례 */
+  candidates: number[];
+  /** 네 후보 조합 가운데 QR 과 가장 가까웠던 오차(mm) — 조합을 못 만들었으면 null */
+  bestQrErrorMm: number | null;
+  /** QR 은 맞았는데 종이 귀가 사진 밖으로 나간 조합 수 */
+  offPage: number;
+  /** 모든 검사를 지난 조합 수 — 1 이어야 맞춘 것이다 */
+  matches: number;
+};
+
 /** QR predicts the search only. Four separate marks fit the page; QR is the independent check. */
 export function registerScanPhoto(
   image: ScanPixels,
   layout: ScanLayoutPage,
   qr: ScanQrGeometry,
+  diagnose?: (diagnosis: ScanRegistrationDiagnosis) => void,
 ): ScanRegistration {
   const uncertain = (reason: string): ScanRegistration => ({
     version: 1,
@@ -311,13 +333,21 @@ export function registerScanPhoto(
         p.y > qrBounds.bottom,
     ),
   );
+  const diagnosis: ScanRegistrationDiagnosis = {
+    candidates: found.map((points) => points.length),
+    bestQrErrorMm: null,
+    offPage: 0,
+    matches: 0,
+  };
   if (
     found.some((points) => points.length === 0) ||
     found.reduce((total, points) => total * points.length, 1) > 4096
-  )
+  ) {
+    diagnose?.(diagnosis);
     return uncertain(
       "네 모서리 표식을 분명하게 맞추지 못했습니다. 쪽·문항 목록에서 확인해 주세요.",
     );
+  }
   const matches: ScanRegistration[] = [];
   const visit = (centres: ScanPoint[]) => {
     if (matches.length > 1) return;
@@ -334,8 +364,13 @@ export function registerScanPhoto(
           localScale(transform, p),
       ),
     );
-    // Design thresholds, not measured phone accuracy. Fail closed; never relax after retry.
-    if (!Number.isFinite(qrErrorMm) || qrErrorMm > 1.25) return;
+    if (
+      Number.isFinite(qrErrorMm) &&
+      (diagnosis.bestQrErrorMm === null || qrErrorMm < diagnosis.bestQrErrorMm)
+    )
+      diagnosis.bestQrErrorMm = qrErrorMm;
+    // Fail closed; never relax after retry.
+    if (!Number.isFinite(qrErrorMm) || qrErrorMm > SCAN_QR_TOLERANCE_MM) return;
     const pageCorners = boxPoints({
       x: 0,
       y: 0,
@@ -352,8 +387,10 @@ export function registerScanPhoto(
           p.x > image.width + slack ||
           p.y > image.height + slack,
       )
-    )
+    ) {
+      diagnosis.offPage++;
       return;
+    }
     const slots = layout.slots.map((slot) => ({
       slotId: slot.slotId,
       points: boxPoints(slot.box).map((p) => {
@@ -371,6 +408,8 @@ export function registerScanPhoto(
     if (result.success) matches.push(result.data);
   };
   visit([]);
+  diagnosis.matches = matches.length;
+  diagnose?.(diagnosis);
   return matches.length === 1
     ? matches[0]
     : uncertain(

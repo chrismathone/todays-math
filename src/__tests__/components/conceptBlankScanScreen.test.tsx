@@ -78,6 +78,7 @@ const view: ScanSubmissionView = {
   corrections: [],
   grades: [],
 };
+const OTHER = "00000000-0000-4000-8000-000000000009";
 beforeEach(() => vi.clearAllMocks());
 describe("scan confirmation and evidence UI", () => {
   it("shows persisted queue waiting without a busy error or automatic retry POST", async () => {
@@ -222,6 +223,83 @@ describe("scan confirmation and evidence UI", () => {
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
     expect(photo).toHaveBeenCalledTimes(1);
     expect(photo.mock.calls[0][1]).not.toHaveProperty("allowUnmatched");
+  });
+
+  it("opens the one half-taken answer when a teacher scans a page 2 QR, instead of the first screen", async () => {
+    // 원장님 2026-12-04 «전혀 이어서 찍기가 되지 않고 첫화면부터».
+    const capturing = {
+      ...view,
+      role: "teacher" as const,
+      state: "capturing" as const,
+      photos: [],
+      readings: [],
+    };
+    const entry = (id: string, state: "capturing" | "graded") => ({
+      id,
+      studentId: view.student.id,
+      studentName: "학생",
+      state,
+      createdAt: "2026-12-04T04:44:51.000Z",
+    });
+    const issue = (submissions: ReturnType<typeof entry>[]) =>
+      vi.fn().mockResolvedValue({
+        id: view.printedSheetId,
+        role: "teacher",
+        title: "개념 백지",
+        pageCount: 2,
+        students: [],
+        hasMoreStudents: false,
+        submissions,
+      });
+    const get = vi.fn().mockResolvedValue(capturing);
+    const replace = vi.spyOn(window.history, "replaceState");
+    const { unmount } = render(
+      <ScanApp
+        destination={{ p: view.printedSheetId, page: 2, part: "student" }}
+        source={{
+          ...scanSource,
+          issue: issue([entry(view.id, "capturing"), entry(OTHER, "graded")]),
+          get,
+          photoUrl: source.photoUrl,
+        }}
+      />,
+    );
+    await waitFor(() =>
+      expect(get).toHaveBeenCalledWith(view.id, expect.anything()),
+    );
+    expect(
+      await screen.findByRole("button", { name: "다른 답안 보기" }),
+    ).toBeVisible();
+    expect(screen.queryByRole("button", { name: "1쪽 찍기" })).toBeNull();
+    expect(String(replace.mock.calls.at(-1)?.[2])).toContain(
+      `submission=${view.id}`,
+    );
+    unmount();
+
+    // 둘 이상이면 고르게 한다 — 펼친 목록에서 «이어 찍기».
+    get.mockClear();
+    render(
+      <ScanApp
+        destination={{ p: view.printedSheetId, page: 2, part: "student" }}
+        source={{
+          ...scanSource,
+          issue: issue([
+            entry(view.id, "capturing"),
+            entry(OTHER, "capturing"),
+          ]),
+          get,
+          photoUrl: source.photoUrl,
+          nameGet: vi.fn(),
+        }}
+      />,
+    );
+    expect(
+      await screen.findAllByRole("button", { name: "이어 찍기" }),
+    ).toHaveLength(2);
+    expect(
+      screen.getAllByRole("button", { name: "이어 찍기" })[0],
+    ).toBeVisible();
+    expect(get).not.toHaveBeenCalled();
   });
 
   it("tells the person at the camera why a photo was refused, in a card over the screen", async () => {

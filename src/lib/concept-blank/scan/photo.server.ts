@@ -6,6 +6,11 @@ import {
   STUDIO_AI_IMAGE_BUDGET,
   STUDIO_AI_TOO_LARGE,
 } from "@/lib/studio-ai/limits";
+import {
+  ERROR_LOG_IMAGE_MAX_BYTES,
+  SCAN_REFUSED_PHOTO_ACTION,
+} from "@/contracts/errorLogValues";
+import { noteErrorLog } from "@/lib/errorLog/scope";
 import { parseScanQr } from "./layout";
 import type { ScanPixels, ScanQrGeometry } from "./registration";
 
@@ -15,6 +20,41 @@ export class ScanPhotoError extends Error {
     super(message);
     this.name = "ScanPhotoError";
   }
+}
+
+/**
+ * 거절한 사진을 이 요청의 오류 기록에 붙인다 — 요청이 실패할 때만 저장되고(`scope.ts`),
+ * 사진은 7일 뒤 지운다(`purge.ts` · SCAN_REFUSED_PHOTO_RETENTION_DAYS). 상한(2MB)을 넘으면 줄여 싣는다.
+ */
+export async function noteRefusedScanPhoto(
+  bytes: Buffer,
+  mime: string,
+  detail: string,
+  context: Record<string, unknown> = {},
+): Promise<void> {
+  let data = bytes,
+    type = mime;
+  for (const scale of [1, 0.75, 0.5]) {
+    if (data.length <= ERROR_LOG_IMAGE_MAX_BYTES) break;
+    try {
+      const { width = 0 } = await sharp(bytes).metadata();
+      data = await sharp(bytes)
+        .resize(Math.max(1, Math.round(width * scale)))
+        .jpeg({ quality: 80 })
+        .toBuffer();
+      type = "image/jpeg";
+    } catch {
+      break;
+    }
+  }
+  noteErrorLog({
+    action: SCAN_REFUSED_PHOTO_ACTION,
+    detail,
+    context: { scanPhoto: { mime, bytes: bytes.length, ...context } },
+    ...(data.length <= ERROR_LOG_IMAGE_MAX_BYTES
+      ? { image: `data:${type};base64,${data.toString("base64")}` }
+      : {}),
+  });
 }
 
 /**
@@ -177,10 +217,15 @@ export async function inspectScanPhoto(
     );
   }
   const decoded = await readScanQr(image);
-  if (!decoded)
+  if (!decoded) {
+    await noteRefusedScanPhoto(bytes, match[1], "QR 을 읽지 못한 사진", {
+      width: image.width,
+      height: image.height,
+    });
     throw new ScanPhotoError(
       "사진 속 QR을 읽지 못했습니다. QR과 네 모서리가 모두 보이게 다시 찍어 주세요.",
     );
+  }
   let qr;
   try {
     qr = parseScanQr(decoded.data, expected.origin);
@@ -234,10 +279,16 @@ export async function inspectScanPhoto(
     jsQR(scratch, image.width, image.height, {
       inversionAttempts: "dontInvert",
     })
-  )
+  ) {
+    await noteRefusedScanPhoto(bytes, match[1], "QR 이 여럿으로 읽힌 사진", {
+      width: image.width,
+      height: image.height,
+      page: qr.page,
+    });
     throw new ScanPhotoError(
       "사진에 QR이 여러 개 있습니다. 한 쪽씩 찍어 주세요.",
     );
+  }
   return {
     qr,
     geometry,

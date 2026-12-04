@@ -49,6 +49,8 @@ export const clientErrorBatchSchema = z.strictObject({
 export const errorLogPurgeResponseSchema = z.strictObject({
   data: z.strictObject({
     deleted: z.number().int().min(0),
+    /** 보관 기간이 지나 사진만 지운 개념 백지 거절 사진 수(SCAN_REFUSED_PHOTO_RETENTION_DAYS) */
+    photosDeleted: z.number().int().min(0),
     /** 이 시각보다 앞선 줄을 지웠다(ISO) */
     cutoff: z.string(),
   }),

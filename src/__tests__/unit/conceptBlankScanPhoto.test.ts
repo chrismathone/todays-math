@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
+import { randomBytes } from "node:crypto";
 import sharp from "sharp";
 import QRCode from "qrcode";
 import {
@@ -8,6 +9,14 @@ import {
 } from "@/lib/concept-blank/scan/photo.server";
 import jsQR from "jsqr";
 import { scanQrUrl } from "@/lib/concept-blank/scan/layout";
+import {
+  createErrorLogNotes,
+  runWithErrorLogNotes,
+} from "@/lib/errorLog/scope";
+import {
+  ERROR_LOG_IMAGE_MAX_BYTES,
+  SCAN_REFUSED_PHOTO_ACTION,
+} from "@/contracts/errorLogValues";
 
 const id = "00000000-0000-4000-8000-000000000001";
 const origin = "https://today.aywa.co.kr";
@@ -176,5 +185,36 @@ describe("actual uploaded photo inspection", () => {
       (await photo()).replace("image/png", "image/jpeg"),
     ])
       await expect(inspectScanPhoto(image, expected)).rejects.toThrow();
+  });
+  it("attaches a refused photo to that request's error log, shrunk under the image cap", async () => {
+    // 원장님 2026-12-04 «실패한 사진도 왜 실패했는지 로그 체크하기 위해 일부 수집».
+    // 잡음 사진 — PNG 가 이미지 상한(2MB)은 넘고 사진 상한(3,000,000자)은 안 넘는다.
+    const big = await sharp(randomBytes(840 * 840 * 3), {
+      raw: { width: 840, height: 840, channels: 3 },
+    })
+      .png()
+      .toBuffer();
+    expect(big.length).toBeGreaterThan(ERROR_LOG_IMAGE_MAX_BYTES);
+    const notes = createErrorLogNotes();
+    await expect(
+      runWithErrorLogNotes(notes, () =>
+        inspectScanPhoto(`data:image/png;base64,${big.toString("base64")}`, {
+          ...expected,
+        }),
+      ),
+    ).rejects.toThrow(/QR을 읽지 못했습니다/);
+    expect(notes.action).toBe(SCAN_REFUSED_PHOTO_ACTION);
+    expect(notes.details.join()).toMatch(/QR/);
+    expect(notes.context.scanPhoto).toMatchObject({
+      mime: "image/png",
+      bytes: big.length,
+      width: 840,
+      height: 840,
+    });
+    const image = notes.image!;
+    expect(image).toMatch(/^data:image\/jpeg;base64,/);
+    expect(
+      Buffer.from(image.split(",")[1], "base64").length,
+    ).toBeLessThanOrEqual(ERROR_LOG_IMAGE_MAX_BYTES);
   });
 });

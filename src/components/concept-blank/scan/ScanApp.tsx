@@ -67,6 +67,9 @@ export default function ScanApp({
   const [refused, setRefused] = useState<string>();
   const upload = useRef<HTMLInputElement>(null);
   const startKey = useRef<{ studentId?: string; requestId: string }>(undefined);
+  // 원장님 2026-12-04 «전혀 이어서 찍기가 되지 않고 첫화면부터» — 2쪽 이후의 QR 로 열었고
+  // 찍다 만 답안이 하나뿐이면 그 답안을 바로 연다. 여럿이면 펼친 «이전에 찍은 답안»에서 고른다.
+  const resume = useRef(!destination.submission && destination.page > 1);
   const acceptView = useCallback(
     (next: ScanSubmissionView) => {
       if (next.printedSheetId !== destination.p)
@@ -86,10 +89,27 @@ export default function ScanApp({
         if (controller.signal.aborted) return;
         setIssue(next);
         if (next.role === "student") setStudent(next.students[0]);
-        if (destination.submission)
-          acceptView(
-            await source.get(destination.submission, controller.signal),
-          );
+        const capturing =
+          resume.current && next.role === "teacher"
+            ? next.submissions.filter((entry) => entry.state === "capturing")
+            : [];
+        const resumeId = capturing.length === 1 ? capturing[0].id : undefined;
+        resume.current = false;
+        const opening = destination.submission ?? resumeId;
+        if (opening) {
+          acceptView(await source.get(opening, controller.signal));
+          if (resumeId)
+            window.history.replaceState(
+              null,
+              "",
+              scanDestination({
+                p: destination.p,
+                page: destination.page,
+                part: destination.part,
+                submission: resumeId,
+              }),
+            );
+        }
       } catch (cause) {
         if (!controller.signal.aborted)
           setError(
@@ -101,6 +121,7 @@ export default function ScanApp({
   }, [
     destination.p,
     destination.page,
+    destination.part,
     destination.submission,
     source,
     acceptView,
@@ -369,7 +390,11 @@ export default function ScanApp({
                 </>
               )}
               {issue.submissions.length ? (
-                <details>
+                <details
+                  open={issue.submissions.some(
+                    (entry) => entry.state === "capturing",
+                  )}
+                >
                   <summary>이전에 찍은 답안</summary>
                   <ul className={s.checklist}>
                     {issue.submissions.map((entry) => (
@@ -387,7 +412,9 @@ export default function ScanApp({
                           disabled={busy}
                           onClick={() => void run(() => open(entry.id))}
                         >
-                          답안 열기
+                          {entry.state === "capturing"
+                            ? "이어 찍기"
+                            : "답안 열기"}
                         </button>
                       </li>
                     ))}
@@ -618,8 +645,10 @@ export default function ScanApp({
                   disabled={busy}
                   onClick={() =>
                     window.location.assign(
+                      // 1쪽으로 — 2쪽 QR 로 연 화면이 같은 답안을 다시 열지 않게(resume).
                       scanDestination({
                         ...destination,
+                        page: 1,
                         submission: undefined,
                       }),
                     )

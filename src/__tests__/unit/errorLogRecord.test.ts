@@ -14,6 +14,7 @@ import { prismaTestDouble } from "@/mocks/prismaTestDouble";
 import {
   ERROR_LOG_IMAGE_MAX_BYTES,
   ERROR_LOG_RETENTION_DAYS,
+  SCAN_REFUSED_PHOTO_ACTION,
 } from "@/contracts/errorLogValues";
 import {
   recordErrorLog,
@@ -370,5 +371,36 @@ describe(`보관 ${ERROR_LOG_RETENTION_DAYS}일`, () => {
     const left = await rows();
     expect(left.map((r) => r.id)).toEqual([newer.id]);
     expect(prismaTestDouble.__errorLogImageRows()).toHaveLength(0);
+  });
+
+  it("개념 백지에서 거절한 사진은 7일 뒤 사진만 지우고 줄은 남긴다", async () => {
+    const now = new Date("2026-12-31T00:00:00.000Z");
+    const day = 24 * 60 * 60 * 1000;
+    const at = (id: string, days: number) =>
+      (prismaTestDouble.__errorLogRows().find((r) => r.id === id)!.createdAt =
+        new Date(now.getTime() - days * day));
+    for (const action of [
+      SCAN_REFUSED_PHOTO_ACTION,
+      SCAN_REFUSED_PHOTO_ACTION,
+      "figure-redraw",
+    ])
+      await recordErrorLog({
+        source: "server",
+        kind: "api-rejected",
+        action,
+        image: png(10),
+      });
+    const [old, fresh, figure] = await rows();
+    at(old.id, 8);
+    at(fresh.id, 6);
+    at(figure.id, 30);
+
+    const result = await purgeExpiredErrorLogs(now);
+    expect(result).toMatchObject({ deleted: 0, photosDeleted: 1 });
+    expect((await rows()).map((r) => [r.id, !!r.image])).toEqual([
+      [old.id, false],
+      [fresh.id, true],
+      [figure.id, true],
+    ]);
   });
 });
