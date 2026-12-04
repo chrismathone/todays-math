@@ -93,6 +93,33 @@ describe("student questions and their answer keys", () => {
     expect(planSheet(sheet).tally).toBe("맞은 개수 ____ / 3");
   });
 
+  it("marks the printed number of every question, so a photo can carry ○ △ × on it (2026-12-04)", () => {
+    const entries = [
+      entry,
+      { ...entry, id: "clear-map-second" },
+      { ...entry, id: "clear-map-third" },
+    ];
+    const sheets = (["term", "cloze", "map"] as const).map(
+      (form) => composeSheets(selection(form), bank(entries))[0],
+    );
+    const { container } = render(
+      <ConceptBlankPaper sheets={sheets} view="student" />,
+    );
+    const questions = container.querySelectorAll(
+      '[data-cb-part="student"] [data-cb-question]',
+    );
+    expect(questions.length).toBeGreaterThanOrEqual(9);
+    for (const question of questions) {
+      const numbers = question.querySelectorAll("[data-cb-qn]");
+      expect(numbers, question.getAttribute("data-cb-question")!).toHaveLength(
+        1,
+      );
+      expect(numbers[0].textContent).toContain(
+        question.getAttribute("data-cb-question")!,
+      );
+    }
+  });
+
   it("keeps legacy maps and their two-cell grading, and refuses a mixed old/new map mode", () => {
     const old = composeSheets(selection("map"), bank([legacy]))[0];
     expect(old.form === "map" && old.questionMode).toBeUndefined();
