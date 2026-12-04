@@ -267,7 +267,8 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     // 157: 개념 백지 H2 직접 선택 — 저장·재열기·학생지/채점표 실물 검수 대기.
     // 158: 개념 백지 P1 QR·네 모서리 표식의 실물 인쇄/폰 촬영 대기(2026-11-25).
     // 159: condition-box-boundary-20261204 — (가)·(나) 조건 상자 경계 · (나) 앞 «•»(문제 추출 13번).
-    expect(ITEMS.length).toBe(159);
+    // 160: named-quantity-italic-20261205 — «넓이를 S라 할 때»의 S 기울임(문제 추출 16번).
+    expect(ITEMS.length).toBe(160);
     expect(ITEMS).toContainEqual(
       expect.objectContaining({
         id: "concept-blank-pick-20261112",

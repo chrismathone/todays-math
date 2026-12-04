@@ -4048,7 +4048,8 @@ export const ITEMS: PrintCheckItem[] = [
   },
   {
     id: "condition-box-boundary-20261204",
-    title: "(가)·(나) 조건 상자 — 발문이 상자 밖에 · 항목마다 한 줄 · (나) 앞 «•» 없음",
+    title:
+      "(가)·(나) 조건 상자 — 발문이 상자 밖에 · 항목마다 한 줄 · (나) 앞 «•» 없음",
     changed:
       "원장님 2026-12-04 «문제 13번 추출 버그». ① 상자 마지막 항목이 마침표 없이 끝나면(«(나) f(0)=2») 뒤 발문이 상자 안으로 들어가던 것을 " +
       "문단 경계로 끊는다(`keepMeaningfulParagraphs` · 인식 블록의 상자 경계 `rawBoxEnd`). ② 라벨이 있는 항목((나) · ㄴ. · 나.) 앞의 구분자 «•» 를 지운다 — " +
@@ -4065,6 +4066,24 @@ export const ITEMS: PrintCheckItem[] = [
       "문제 추출에서 (가)·(나) 조건 상자 문항(화원고 수2 기말 2쪽 13번을 다시 인식) · 〈보기〉 ㄱ·ㄴ·ㄷ 문항 · 불릿 상자 문항을 담은 시험지 한 장 + HWPX 한 부",
     status: "대기",
     changedOn: "2026-12-04",
+  },
+  {
+    id: "named-quantity-italic-20261205",
+    title: "«넓이를 S라 할 때»의 S — 점 이름이 아니라 양이면 기울인 글자",
+    changed:
+      "원장님 2026-12-04 «문제 16번» · 2026-12-05 «추천 방식으로». 홀로 쓰인 대문자는 점 · 도형 이름으로 보고 정자로 세우는데, " +
+      "같은 문장에서 가장 가까운 앞 명사가 넓이 · 부피 · 길이 · 개수 · 확률 · 값 · 합 같은 양이면 기울인다. 그 글자가 양으로 정해지면 같은 문항의 «S의 값»도 같이. " +
+      "같은 글자가 «점 S»로도 쓰인 문항은 전처럼 정자.",
+    look: "(시안) ① «넓이를 S라 할 때 · S의 값»의 S 가 둘 다 기울인 글자인가. ② «교점을 P라 할 때» · «점 A» · «원 O» 는 전처럼 정자인가. ③ «삼각형 ABC의 넓이를 S»에서 ABC 는 정자 · S 는 기울임인가. ④ HWPX 를 한글에서 열어도 같은가.",
+    lookFromSource: false,
+    evidence: [
+      "src/lib/math/textPreprocess.ts(italicizeNamedQuantities)",
+      "src/__tests__/unit/namedQuantityItalic.test.ts",
+    ],
+    needs:
+      "넓이 · 부피를 글자로 이름 붙인 문항(화원고 수2 기말 16번) · 점 이름 문항 · 삼각형 이름 문항을 담은 시험지 한 장 + HWPX 한 부",
+    status: "대기",
+    changedOn: "2026-12-05",
   },
 ];
 
