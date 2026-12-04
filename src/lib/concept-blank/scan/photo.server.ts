@@ -11,7 +11,12 @@ import {
   SCAN_REFUSED_PHOTO_ACTION,
 } from "@/contracts/errorLogValues";
 import { noteErrorLog } from "@/lib/errorLog/scope";
+import type {
+  ScanIssuedLayout,
+  ScanQr,
+} from "@/contracts/conceptBlankScanIssued.contract";
 import { parseScanQr } from "./layout";
+import { findScanPageByMarkers, scanQrTemplates } from "./qrMatch";
 import type { ScanPixels, ScanQrGeometry } from "./registration";
 
 export class ScanPhotoError extends Error {
@@ -113,9 +118,11 @@ function decodeQr(image: ScanPixels, scale = 1): ScanQrRead | null {
 export async function readScanQr(
   image: ScanPixels,
   budgetMs = QR_RETRY_BUDGET_MS,
+  /** 원본 그대로 풀기를 이미 해 봤으면 false — 큰 사진에서 한 번에 수백 ms 다. */
+  tryPlain = true,
 ): Promise<ScanQrRead | null> {
   const started = Date.now();
-  const plain = decodeQr(image);
+  const plain = tryPlain ? decodeQr(image) : null;
   if (plain) return plain;
   const spent = () => Date.now() - started >= budgetMs;
   if (spent()) return null;
@@ -170,7 +177,13 @@ export async function readScanQr(
 /** Server checks the decoded file and its QR; request page/part/dimensions are never authoritative. */
 export async function inspectScanPhoto(
   imageDataUrl: string,
-  expected: { printedSheetId: string; pageCount: number; origin: string },
+  expected: {
+    printedSheetId: string;
+    pageCount: number;
+    origin: string;
+    /** 있으면 QR 을 못 풀어도 네 모서리 + 인쇄한 QR 무늬 맞대기로 쪽을 찾는다(qrMatch.ts). */
+    layout?: ScanIssuedLayout;
+  },
 ) {
   if (imageDataUrl.length > STUDIO_AI_IMAGE_BUDGET)
     throw new ScanPhotoError(STUDIO_AI_TOO_LARGE);
@@ -216,8 +229,24 @@ export async function inspectScanPhoto(
       "사진을 열 수 없습니다. 다른 사진으로 다시 올려 주세요.",
     );
   }
-  const decoded = await readScanQr(image);
-  if (!decoded) {
+  // 그대로 풀리면 그것으로 · 안 풀리면 네 모서리로 종이를 잡고 인쇄한 QR 과 맞대어 본다(빠르다) ·
+  // 그것도 안 되면 줄이고 선명하게 만든 사본으로 다시 푼다(느리다 — 시간 상한).
+  let decoded = decodeQr(image);
+  const matched =
+    !decoded && expected.layout
+      ? findScanPageByMarkers(
+          image,
+          expected.layout.pages,
+          scanQrTemplates(
+            expected.origin,
+            expected.printedSheetId,
+            expected.pageCount,
+          ),
+        )
+      : null;
+  if (!decoded && !matched)
+    decoded = await readScanQr(image, QR_RETRY_BUDGET_MS, false);
+  if (!decoded && !matched) {
     await noteRefusedScanPhoto(bytes, match[1], "QR 을 읽지 못한 사진", {
       width: image.width,
       height: image.height,
@@ -226,14 +255,30 @@ export async function inspectScanPhoto(
       "사진 속 QR을 읽지 못했습니다. QR과 네 모서리가 모두 보이게 다시 찍어 주세요.",
     );
   }
-  let qr;
-  try {
-    qr = parseScanQr(decoded.data, expected.origin);
-  } catch {
-    throw new ScanPhotoError(
-      "이 서비스의 발행 QR이 아닙니다. 저장 전 옛 지면은 새로 발행해 주세요.",
-    );
-  }
+  if (matched)
+    noteErrorLog({
+      context: {
+        qrMatchedByMarkers: {
+          page: matched.page,
+          agreement: matched.agreement,
+        },
+      },
+    });
+  let qr: ScanQr;
+  if (decoded)
+    try {
+      qr = parseScanQr(decoded.data, expected.origin);
+    } catch {
+      throw new ScanPhotoError(
+        "이 서비스의 발행 QR이 아닙니다. 저장 전 옛 지면은 새로 발행해 주세요.",
+      );
+    }
+  else
+    qr = {
+      printedSheetId: expected.printedSheetId,
+      page: matched!.page,
+      part: "student",
+    };
   if (qr.part === "key")
     throw new ScanPhotoError(
       "채점표 사진은 제출할 수 없습니다. 학생 답안을 찍어 주세요.",
@@ -244,10 +289,9 @@ export async function inspectScanPhoto(
     );
   if (qr.page > expected.pageCount)
     throw new ScanPhotoError("저장된 지면에 없는 쪽 번호입니다.");
-  const geometry: ScanQrGeometry = {
-    version: decoded.version,
-    corners: decoded.corners,
-  };
+  const geometry: ScanQrGeometry = decoded
+    ? { version: decoded.version, corners: decoded.corners }
+    : matched!.geometry;
   // A photo must contain one page. Mask the first code only in a scratch copy, never in stored/AI bytes.
   const scratch = new Uint8ClampedArray(image.data),
     corners = geometry.corners;

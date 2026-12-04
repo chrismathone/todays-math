@@ -17,6 +17,7 @@ import {
   ERROR_LOG_IMAGE_MAX_BYTES,
   SCAN_REFUSED_PHOTO_ACTION,
 } from "@/contracts/errorLogValues";
+import { bentPage, bentPhoto } from "../helpers/conceptBlankScanBentPhoto";
 
 const id = "00000000-0000-4000-8000-000000000001";
 const origin = "https://today.aywa.co.kr";
@@ -158,6 +159,55 @@ describe("actual uploaded photo inspection", () => {
     };
     expect(await readScanQr(image)).not.toBeNull();
     expect(await readScanQr(image, 0)).toBeNull();
+  });
+  it("accepts a curled sheet's photo whose QR no reader decodes, by its four marks and the printed QR's cells", async () => {
+    // 2026-12-04 운영 2쪽: 네 표식이 다 보이는데 «QR을 읽지 못했습니다» — 말린 귀에서 QR 칸이 밀렸다.
+    const { image } = bentPhoto({ sheet: id, page: 2, curl: 1 });
+    const png = await sharp(Buffer.from(image.data), {
+      raw: { width: image.width, height: image.height, channels: 4 },
+    })
+      .removeAlpha()
+      .png()
+      .toBuffer();
+    const imageDataUrl = `data:image/png;base64,${png.toString("base64")}`;
+    const layout = {
+      version: 1 as const,
+      pages: [bentPage(1), bentPage(2), bentPage(3)],
+    };
+    // 발행 지면의 자리를 모르면(옛 호출) 지금처럼 거절한다 — 그래야 아래 통과가 맞대기의 몫이다.
+    await expect(inspectScanPhoto(imageDataUrl, expected)).rejects.toThrow(
+      /QR을 읽지 못했습니다/,
+    );
+    const notes = createErrorLogNotes();
+    const result = await runWithErrorLogNotes(notes, () =>
+      inspectScanPhoto(imageDataUrl, { ...expected, layout }),
+    );
+    expect(result.qr).toEqual({ printedSheetId: id, page: 2, part: "student" });
+    expect(result.geometry.version).toBe(6);
+    expect(result.bytes.equals(png)).toBe(true);
+    // 판독기로 읽은 것이 아니라는 기록 — 운영에서 얼마나 자주 이 길로 오는지 센다.
+    expect(notes.context.qrMatchedByMarkers).toMatchObject({ page: 2 });
+    // 다른 지면의 휜 사진은 이 길로도 들어오지 못한다.
+    const stranger = bentPhoto({
+      sheet: "00000000-0000-4000-8000-000000000002",
+      page: 2,
+      curl: 1,
+    }).image;
+    const strangerPng = await sharp(Buffer.from(stranger.data), {
+      raw: { width: stranger.width, height: stranger.height, channels: 4 },
+    })
+      .removeAlpha()
+      .png()
+      .toBuffer();
+    await expect(
+      inspectScanPhoto(
+        `data:image/png;base64,${strangerPng.toString("base64")}`,
+        {
+          ...expected,
+          layout,
+        },
+      ),
+    ).rejects.toThrow(/QR을 읽지 못했습니다|다른 발행/);
   });
   it("rejects answer keys, another issue, out-of-range pages and multiple page QRs", async () => {
     for (const image of [

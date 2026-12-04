@@ -111,6 +111,7 @@ export async function startScanNameCapture(
     printedSheetId: issue.id,
     pageCount: issue.snapshot.pageCount,
     origin: deps.origin,
+    layout: issue.layout,
   });
   if (image.qr.page !== 1)
     throw new ScanAccessError(

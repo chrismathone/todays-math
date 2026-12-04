@@ -388,6 +388,7 @@ export async function addScanPhoto(
     printedSheetId: initial.issue.id,
     pageCount: initial.issue.snapshot.pageCount,
     origin: deps.origin,
+    layout: initial.issue.layout,
   });
   const page = initial.issue.layout.pages.find(
     (p) => p.part === "student" && p.number === inspected.qr.page,

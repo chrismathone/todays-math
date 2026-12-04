@@ -2,6 +2,8 @@
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { randomUUID } from "node:crypto";
 import QRCode from "qrcode";
+import sharp from "sharp";
+import { bentPhoto } from "../helpers/conceptBlankScanBentPhoto";
 import { SCAN_CORNERS_MISSING } from "@/contracts/conceptBlankScanPhoto.contract";
 import { scanMatchedBypass } from "../helpers/scanMatchedPrepare";
 import { openScanTestDb } from "../helpers/conceptBlankScanDb";
@@ -382,6 +384,33 @@ it("does not schedule an active name capture twice for the same upload request",
     origin,
   });
   expect(replay).toEqual({ id: first.id, jobId: null });
+});
+it("takes a curled page 1 whose QR no reader decodes — the issued layout reaches the photo check", async () => {
+  // 2026-12-04 운영: 1쪽 이름 촬영도 같은 사진 검사를 지난다 — 쪽 자리가 거기까지 가야 한다.
+  await nextScanSheet(local, world);
+  const { image } = bentPhoto({
+    sheet: world.issued.id,
+    page: 1,
+    curl: 1,
+    origin,
+    layout: world.layout.pages[0],
+  });
+  const png = await sharp(Buffer.from(image.data), {
+    raw: { width: image.width, height: image.height, channels: 4 },
+  })
+    .removeAlpha()
+    .png()
+    .toBuffer();
+  const started = await startScanNameCapture(
+    world.teacher,
+    {
+      printedSheetId: world.issued.id,
+      requestId: randomUUID(),
+      imageDataUrl: `data:image/png;base64,${png.toString("base64")}`,
+    },
+    { db: local.db, storage, origin },
+  );
+  expect(started.id).toBeTruthy();
 });
 it("never attaches a second answer to a student who already submitted this sheet", async () => {
   // 시험지 하나 · 학생 하나에 제출은 하나(2026-12-02).

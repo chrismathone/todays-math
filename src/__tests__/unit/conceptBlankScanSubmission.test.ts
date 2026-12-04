@@ -2,6 +2,8 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createHash, randomUUID } from "node:crypto";
 import QRCode from "qrcode";
+import sharp from "sharp";
+import { bentPhoto } from "../helpers/conceptBlankScanBentPhoto";
 import { openScanTestDb } from "../helpers/conceptBlankScanDb";
 import { nextScanSheet, scanWorld } from "../helpers/conceptBlankScanFixture";
 import { scanCorrectionInputSchema } from "@/contracts/conceptBlankScanApi.contract";
@@ -400,5 +402,35 @@ describe("scan submissions, staged photos and immutable answers", () => {
     await expect(
       overrideScanGrade(world.teacher, a.id, override, local.db),
     ).rejects.toThrow(/최신/);
+  });
+});
+
+describe("curled photos", () => {
+  it("takes a curled page whose QR no reader decodes — the issued layout reaches the photo check", async () => {
+    // 2026-12-04 운영 2쪽. 쪽 자리(layout)가 사진 검사까지 가야 네 표식 · 인쇄한 QR 칸으로 쪽을 찾는다.
+    const a = await start();
+    const { image } = bentPhoto({
+      sheet: world.issued.id,
+      page: 1,
+      curl: 1,
+      origin,
+      layout: world.layout.pages[0],
+    });
+    const png = await sharp(Buffer.from(image.data), {
+      raw: { width: image.width, height: image.height, channels: 4 },
+    })
+      .removeAlpha()
+      .png()
+      .toBuffer();
+    const added = await addScanPhoto(
+      world.student,
+      a.id,
+      {
+        revision: 0,
+        imageDataUrl: `data:image/png;base64,${png.toString("base64")}`,
+      },
+      deps(),
+    );
+    expect(added.page).toBe(1);
   });
 });

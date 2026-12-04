@@ -320,18 +320,17 @@ export function registerScanPhoto(
     top: Math.min(...qr.corners.map((p) => p.y)) - padding,
     bottom: Math.max(...qr.corners.map((p) => p.y)) + padding,
   };
+  const outsideQr = (p: ScanPoint) =>
+    p.x < qrBounds.left ||
+    p.x > qrBounds.right ||
+    p.y < qrBounds.top ||
+    p.y > qrBounds.bottom;
   const found = markers.map((m) =>
     scanMarkerCandidates(
       image,
       projectScanPoint(estimate, m),
       localScale(estimate, m),
-    ).filter(
-      (p) =>
-        p.x < qrBounds.left ||
-        p.x > qrBounds.right ||
-        p.y < qrBounds.top ||
-        p.y > qrBounds.bottom,
-    ),
+    ).filter(outsideQr),
   );
   const diagnosis: ScanRegistrationDiagnosis = {
     candidates: found.map((points) => points.length),
@@ -339,16 +338,92 @@ export function registerScanPhoto(
     offPage: 0,
     matches: 0,
   };
-  if (
-    found.some((points) => points.length === 0) ||
-    found.reduce((total, points) => total * points.length, 1) > 4096
-  ) {
-    diagnose?.(diagnosis);
-    return uncertain(
+  const missing = () =>
+    uncertain(
       "네 모서리 표식을 분명하게 맞추지 못했습니다. 쪽·문항 목록에서 확인해 주세요.",
     );
+  const tooMany = (sets: ScanPoint[][]) =>
+    sets.reduce((total, points) => total * points.length, 1) > 4096;
+  if (tooMany(found)) {
+    diagnose?.(diagnosis);
+    return missing();
   }
+  let matches = fitMarkerSets(image, layout, qr, sourceQr, found, diagnosis);
+  // 종이가 휘면 작은 QR 에서 넓힌 짐작이 먼 아래 귀에서 수 cm 빗나간다(2026-12-04 운영 2쪽: 위 둘만 찾음).
+  // 그때만 사진 귀퉁이에서 찾은 후보를 더해 다시 맞춘다 — 판정(QR 오차 · 종이 안 · 하나뿐)은 같다.
+  if (matches.length === 0) {
+    const wide = scanCornerCandidates(image, layout).map((extra, k) => {
+      const merged = [...found[k]];
+      for (const p of extra.filter(outsideQr))
+        if (
+          !merged.some((q) => distance(p, q) < localScale(estimate, markers[k]))
+        )
+          merged.push(p);
+      return merged;
+    });
+    diagnosis.candidates = wide.map((points) => points.length);
+    if (
+      !tooMany(wide) &&
+      wide.some((points, k) => points.length > found[k].length)
+    )
+      matches = fitMarkerSets(image, layout, qr, sourceQr, wide, diagnosis);
+  }
+  diagnosis.matches = matches.length;
+  diagnose?.(diagnosis);
+  if (diagnosis.candidates.some((n) => n === 0)) return missing();
+  return matches.length === 1
+    ? matches[0]
+    : uncertain(
+        "QR과 네 모서리의 위치를 하나로 확정하지 못했습니다. 번호 표시 없이 확인해 주세요.",
+      );
+}
+
+/**
+ * 사진 귀퉁이 넷에서 표식 후보를 모은다 — QR 없이, 종이가 사진의 긴 변을 51% ~ 100% 채운다고 보고.
+ * QR 이 가리키는 자리가 빗나갔을 때(종이가 휨) · QR 을 못 풀었을 때(qrMatch.ts) 쓴다.
+ */
+export function scanCornerCandidates(
+  image: ScanPixels,
+  page: ScanLayoutPage,
+): ScanPoint[][] {
+  const markers = page.markers;
+  if (!markers) return [[], [], [], []];
+  const spanX = markers[1].x - markers[0].x,
+    spanY = markers[3].y - markers[0].y;
+  const portrait = image.height >= image.width;
+  const long = Math.max(image.width, image.height);
+  const found: ScanPoint[][] = [[], [], [], []];
+  for (const fill of [1, 0.8, 0.64, 0.51]) {
+    const scale = (fill * long) / page.height;
+    const halfX = ((portrait ? spanX : spanY) / 2) * scale,
+      halfY = ((portrait ? spanY : spanX) / 2) * scale;
+    const cx = image.width / 2,
+      cy = image.height / 2;
+    [
+      { x: cx - halfX, y: cy - halfY },
+      { x: cx + halfX, y: cy - halfY },
+      { x: cx + halfX, y: cy + halfY },
+      { x: cx - halfX, y: cy + halfY },
+    ].forEach((p, k) => {
+      for (const c of scanMarkerCandidates(image, p, scale))
+        if (!found[k].some((q) => distance(q, c) < scale)) found[k].push(c);
+    });
+  }
+  return found;
+}
+
+/** 표식 후보 조합마다 종이를 맞추고, QR 이 그 종이의 제자리에 있는 조합만 남긴다(둘이면 거기서 멈춘다). */
+function fitMarkerSets(
+  image: ScanPixels,
+  layout: ScanLayoutPage,
+  qr: ScanQrGeometry,
+  sourceQr: ScanPoint[],
+  found: ScanPoint[][],
+  diagnosis: ScanRegistrationDiagnosis,
+): ScanRegistration[] {
+  const markers = layout.markers!;
   const matches: ScanRegistration[] = [];
+  if (found.some((points) => points.length === 0)) return matches;
   const visit = (centres: ScanPoint[]) => {
     if (matches.length > 1) return;
     if (centres.length < 4) {
@@ -408,11 +483,5 @@ export function registerScanPhoto(
     if (result.success) matches.push(result.data);
   };
   visit([]);
-  diagnosis.matches = matches.length;
-  diagnose?.(diagnosis);
-  return matches.length === 1
-    ? matches[0]
-    : uncertain(
-        "QR과 네 모서리의 위치를 하나로 확정하지 못했습니다. 번호 표시 없이 확인해 주세요.",
-      );
+  return matches;
 }

@@ -10,6 +10,7 @@ import {
   projectScanPoint,
   scanQrDataCorners,
 } from "@/lib/concept-blank/scan/registration";
+import { bentPhoto } from "../helpers/conceptBlankScanBentPhoto";
 
 const layout = {
   part: "student",
@@ -168,6 +169,53 @@ describe("trusted paper to photo registration", () => {
     registerScanPhoto(image, layout, moved, (d) => (far = d));
     expect(far!.matches).toBe(0);
     expect(far!.bestQrErrorMm).toBeGreaterThan(SCAN_QR_TOLERANCE_MM);
+  });
+  it("finds the far corners from the photo's own corners when a curled QR points the search away", () => {
+    // 2026-12-04 운영 2쪽: 말린 귀의 QR 이 둘레 종이보다 세로로 15% 짧게 찍혔다. 20mm QR 로 280mm 아래를
+    // 짐작하니 아래 두 표식 자리가 4cm 넘게 빗나가 «네 모서리가 안 보인다»로 거절됐다 — 네 표식은 다 보였다.
+    const frame = [
+      { x: 178, y: 113 },
+      { x: 1738, y: 110 },
+      { x: 1838, y: 2440 },
+      { x: 106, y: 2490 },
+    ]; // 그 사진의 표식 자리 × 0.8
+    const bent = bentPhoto({
+      sheet: "b36ed0f5-660e-4793-8392-4ea9b7bb8208",
+      page: 2,
+      curl: 0,
+      squash: 0.15,
+      frame,
+    });
+    // QR 판독기가 내는 귀 — 한가운데를 두고 세로로 15% 짧다.
+    const middle = (bent.qrCorners[0].y + bent.qrCorners[3].y) / 2;
+    const squashed = {
+      version: 6,
+      corners: bent.qrCorners.map((p) => ({
+        x: p.x,
+        y: middle + (p.y - middle) * 0.85,
+      })),
+    };
+    let diagnosis: ScanRegistrationDiagnosis | undefined;
+    const result = registerScanPhoto(
+      bent.image,
+      bent.layout,
+      squashed,
+      (d) => (diagnosis = d),
+    );
+    expect(result.status).toBe("matched");
+    if (result.status !== "matched") throw new Error(result.reason);
+    expect(diagnosis).toMatchObject({ candidates: [1, 1, 1, 1], matches: 1 });
+    // 답 칸은 휘지 않은 종이 그대로의 자리 — 표식 넷이 정한다.
+    const truth = projectScanPoint(
+      fitScanHomography(bent.layout.markers!, frame)!,
+      bent.layout.slots[0].box,
+    );
+    expect(
+      Math.abs(result.slots[0].points[0].x * bent.image.width - truth.x),
+    ).toBeLessThan(3);
+    expect(
+      Math.abs(result.slots[0].points[0].y * bent.image.height - truth.y),
+    ).toBeLessThan(3);
   });
   it("does not use the markers' own fitting residual as proof of correctness", () => {
     const { image, qr } = picture();
