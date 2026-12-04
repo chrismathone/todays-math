@@ -466,7 +466,13 @@ describe("scan confirmation and evidence UI", () => {
       />,
     );
     expect(screen.getByText(result.grades[0].reason)).toBeInTheDocument();
-    expect(screen.getByText("△ 일부 충족 1문항")).toBeInTheDocument();
+    // ○ · △ · × 는 글자가 아니라 색연필 자국 — 개수 줄의 글은 낱말과 수만
+    expect(screen.getByText("일부 충족 1문항")).toBeInTheDocument();
+    expect(
+      screen
+        .getByText("일부 충족 1문항")
+        .querySelector('[data-pencil="partial"]'),
+    ).not.toBeNull();
     expect(screen.queryByText(/종합 점수|— 점/)).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "판정 고치기" }),
@@ -888,6 +894,61 @@ describe("results in two tabs — 사진 | 첨삭 (원장님 2026-12-04)", () =>
       "true",
     );
     expect(screen.queryByText("종이의 이름 학생 · 이름으로 찾음")).toBeNull();
+  });
+
+  it("marks each card's question number with the red pencil, like grading on paper (원장님 «채점을 색연필화»)", () => {
+    const base = graded("teacher");
+    const marks = (["correct", "partial", "incorrect"] as const).map(
+      (label, i) => ({
+        ...base.grades[0],
+        id: `00000000-0000-4000-8000-00000000001${i}`,
+        targetId: `t-${label}`,
+        label,
+      }),
+    );
+    render(
+      <ScanResults
+        view={{ ...base, grades: [...marks, base.grades[0]] }}
+        busy={false}
+        source={source}
+        save={vi.fn()}
+        onPage={vi.fn()}
+      />,
+    );
+    const notes = document.getElementById("scan-result-notes")!;
+    expect(notes).toBeVisible();
+    for (const label of ["correct", "partial", "incorrect", "review"]) {
+      const number = notes.querySelector(`h3 [data-grade="${label}"]`)!;
+      // 번호 «1» 위에 그 판정의 색연필 자국 하나
+      expect(number).toHaveTextContent(/^1$/);
+      expect(
+        number.querySelectorAll(`svg[data-pencil="${label}"]`),
+      ).toHaveLength(1);
+      expect(number.querySelector("svg")).toHaveAttribute(
+        "aria-hidden",
+        "true",
+      );
+    }
+    // 판정은 낱말로 — 글자 ○ △ × 는 카드에 없다
+    expect(
+      [...notes.querySelectorAll("article header strong")].map(
+        (el) => el.textContent,
+      ),
+    ).toEqual(["충족", "일부 충족", "미충족", "확인 필요"]);
+    expect(notes.querySelector("article header")!.textContent).not.toMatch(
+      /[○△×]/,
+    );
+    // 개수 줄도 같은 색연필
+    expect(
+      screen.getByText("충족 1문항").querySelector('[data-pencil="correct"]'),
+    ).not.toBeNull();
+    expect(
+      screen
+        .getByText("미충족 1문항")
+        .querySelector('[data-pencil="incorrect"]'),
+    ).not.toBeNull();
+    // 사진 위 자국의 표지(data-verdict)는 카드 자국에 붙지 않는다
+    expect(notes.querySelector("[data-verdict]")).toBeNull();
   });
 
   it("goes from a card to the photo and back to the same card", async () => {

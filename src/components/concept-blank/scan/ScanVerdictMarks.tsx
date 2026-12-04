@@ -52,38 +52,98 @@ function Mark({
   size,
   seed,
   filter,
+  onPhoto = true,
 }: {
   label: Grade["label"];
   at: Point;
   size: number;
   seed: string;
   filter: string;
+  /** 사진 위 자국만 `data-verdict` 를 단다(사진 끄기 시험이 그것을 센다). */
+  onPhoto?: boolean;
 }) {
   const h = hash(seed);
   const d = SHAPES[label][h % 2];
   const turn = ((h >>> 3) % 21) - 12; // -12° ~ 8°
   const grow = 0.94 + ((h >>> 9) % 13) / 100;
   const r = size * grow;
+  // 화면 글 곁의 자국은 사진보다 작게 보이므로 심을 굵게 — 같은 획이 색연필로 읽히게.
+  const lead = onPhoto ? LEAD : LEAD * 1.6;
   // 결(필터)은 mm 공간에서 — 크기를 키운 안쪽에 걸면 떨림도 같이 커진다.
   return (
     <g
       className={label === "review" ? s.pencilReview : s.pencil}
       filter={`url(#${filter})`}
-      data-verdict={label}
+      data-verdict={onPhoto ? label : undefined}
     >
       <g
         transform={`translate(${at.x.toFixed(2)} ${at.y.toFixed(2)}) rotate(${turn}) scale(${r.toFixed(3)})`}
       >
-        <path d={d} strokeWidth={LEAD / r} />
+        <path d={d} strokeWidth={lead / r} />
         {/* 같은 획을 한 번 더 옅게 — 색연필의 결 */}
         <path
           d={d}
-          strokeWidth={(LEAD * 0.55) / r}
+          strokeWidth={(lead * 0.55) / r}
           transform="translate(0.03 0.025)"
           opacity={0.45}
         />
       </g>
     </g>
+  );
+}
+
+/** 색연필의 결 — 획을 mm 공간에서 조금 흔든다. */
+function PencilGrain({ id }: { id: string }) {
+  return (
+    <defs>
+      <filter id={id} x="-20%" y="-20%" width="140%" height="140%">
+        <feTurbulence
+          type="fractalNoise"
+          baseFrequency="1.6"
+          numOctaves="2"
+          seed="7"
+        />
+        <feDisplacementMap in="SourceGraphic" scale="0.45" />
+      </filter>
+    </defs>
+  );
+}
+
+/**
+ * 글 사이의 ○·△·× — 사진 위 자국과 같은 획 · 같은 색연필(첨삭 카드의 문항 번호 · 개수 줄).
+ * 원장님 2026-12-04 «채점을 색연필화하는건 반영안했나?» — 교사는 첨삭 탭에서 시작하는데 거기에는 글자 ○ 뿐이었다.
+ * 장식이다(aria-hidden) — 판정의 낱말은 곁의 글이 말한다.
+ */
+export function PencilGlyph({
+  label,
+  seed,
+  className,
+}: {
+  label: Grade["label"];
+  seed: string;
+  className?: string;
+}) {
+  const filter = `pencil-${useId().replace(/:/g, "")}`;
+  // 사진의 번호 위 자국과 같은 mm 크기 — 상자 20mm 안에 그린다.
+  return (
+    <svg
+      className={className}
+      viewBox="-10 -10 20 20"
+      aria-hidden="true"
+      focusable="false"
+      data-pencil={label}
+    >
+      <PencilGrain id={filter} />
+      <Mark
+        label={label}
+        // △ 는 아래가 넓다 — 조금 올려 번호가 세모 안쪽에 앉게.
+        at={{ x: 0, y: label === "partial" ? -1.4 : 0 }}
+        size={SIZE.number[label]}
+        seed={seed}
+        filter={filter}
+        onPhoto={false}
+      />
+    </svg>
   );
 }
 
@@ -151,17 +211,7 @@ export function ScanVerdictMarks({
   if (!marks.length) return null;
   return (
     <g data-verdict-marks="">
-      <defs>
-        <filter id={filter} x="-20%" y="-20%" width="140%" height="140%">
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="1.6"
-            numOctaves="2"
-            seed="7"
-          />
-          <feDisplacementMap in="SourceGraphic" scale="0.45" />
-        </filter>
-      </defs>
+      <PencilGrain id={filter} />
       {marks.map((mark) => (
         <g key={mark.key}>
           <Mark

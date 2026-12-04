@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import type {
   ScanRecordRow,
   ScanRecordsQuery,
@@ -327,9 +328,15 @@ export default function ScanRecordsApp({
   return (
     <main className={s.app}>
       <section className={`${s.surface} ${s.teacher}`}>
-        <header className={s.head}>
-          <p>개념 백지</p>
-          <h1>채점 기록</h1>
+        <header className={`${s.head} ${r.head}`}>
+          <div>
+            <p>개념 백지</p>
+            <h1>채점 기록</h1>
+          </div>
+          {/* 출제 화면은 채점 기록을 새 탭으로 연다 — 뒤로 가기가 없어 길을 화면에 둔다(원장님 2026-12-04 «이전으로 갈 수가 없네»). */}
+          <Link className={s.link} href="/#conceptBlank">
+            개념 백지 출제로
+          </Link>
         </header>
         <div className={s.body}>
           {openId ? null : (

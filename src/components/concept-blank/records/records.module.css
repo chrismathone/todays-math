@@ -1,5 +1,13 @@
 /* 채점 기록 — 사진 채점 화면(scan.module.css)의 틀과 토큰을 그대로 쓰고, 거르기 줄 · 제출 목록 표만 더한다.
    기본은 전체 목록(원장님 2026-12-04 «기본적으로 전체가 보이게 리스트뷰»). */
+/* 머리 — 제목 곁에 출제 화면으로 가는 길 */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
 .filters {
   display: flex;
   flex-wrap: wrap;

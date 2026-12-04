@@ -264,17 +264,68 @@
   align-items: start;
   gap: 12px;
 }
+/* 판정의 낱말 — 자국은 번호 위 색연필이 맡고, 낱말은 같은 빨강으로 곁에. */
 .mark {
-  font-size: 24px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #c8141c;
   white-space: nowrap;
 }
 .mark[data-grade="review"] {
-  font-size: 14px;
+  color: #52617a;
+}
+/* 카드의 문항 번호 — 종이에 채점하듯 번호 위에 빨간 색연필(원장님 2026-12-04 «채점을 색연필화»). */
+.markedNumber {
+  position: relative;
+  display: inline-block;
+  min-width: 1.5em;
+  margin: 0 0.5em 0 0.45em;
+  text-align: center;
+  font-weight: 700;
+  isolation: isolate;
+  /* 흰 테두리 — 지나가는 × 획 위에서도 번호가 읽힌다 */
+  text-shadow:
+    0 0 2px var(--learn-surface),
+    0 0 2px var(--learn-surface),
+    0 0 3px var(--learn-surface);
+}
+/* 자국은 번호 뒤에 — × 가 지나가도 번호는 읽힌다(색연필은 인쇄 글자를 덮지 않는다). */
+.numberPencil {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 50%;
+  display: block;
+  width: 2.7em;
+  height: 2.7em;
+  overflow: visible;
+  opacity: 0.88;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+/* 확인 필요 «?» 는 번호를 가리지 않게 오른쪽 위 곁에. */
+.markedNumber[data-grade="review"] .numberPencil {
+  z-index: 0;
+  left: 100%;
+  width: 2.2em;
+  height: 2.2em;
+  transform: translate(-20%, -65%);
 }
 .counts {
   font-variant-numeric: tabular-nums;
   border-bottom: 1px solid var(--learn-track);
   padding-bottom: 10px;
+}
+.count {
+  white-space: nowrap;
+}
+.countPencil {
+  display: inline-block;
+  width: 1.6em;
+  height: 1.6em;
+  margin-right: 2px;
+  overflow: visible;
+  vertical-align: -0.45em;
 }
 .resultSplit {
   display: grid;

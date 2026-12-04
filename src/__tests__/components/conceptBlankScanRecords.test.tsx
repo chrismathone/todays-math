@@ -163,6 +163,20 @@ describe("채점 기록 — 기본은 전체 목록 (원장님 2026-12-04 «기�
     expect(screen.queryByRole("button", { name: "학생별" })).toBeNull();
   });
 
+  it("keeps a way back to the issue screen — the records open in a new tab with no back history (원장님 «이전으로 갈 수가 없네»)", async () => {
+    mount(sources([row(1)]));
+    await screen.findByText("지면 1");
+    expect(
+      screen.getByRole("link", { name: "개념 백지 출제로" }),
+    ).toHaveAttribute("href", "/#conceptBlank");
+    // 한 답안을 연 뒤에도 그대로
+    fireEvent.click(rowOf("지면 1").querySelector("button")!);
+    await screen.findByRole("button", { name: "목록으로" });
+    expect(
+      screen.getByRole("link", { name: "개념 백지 출제로" }),
+    ).toHaveAttribute("href", "/#conceptBlank");
+  });
+
   it("shows date, student, sheet, state, photo pages and the published counts — never a total score", async () => {
     const s = sources([
       row(1),

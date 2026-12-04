@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { PaperText } from "@/components/concept-blank/paper/PaperParts";
 import { SCAN_GRADE_MARKS } from "@/contracts/conceptBlankScan.contract";
 import type {
@@ -9,6 +9,7 @@ import type {
 import { ScanWrittenName } from "./ScanWrittenName";
 import { ScanPhoto, ScanPhotoPreview } from "./ScanPhoto";
 import { ScanMarkupNotes } from "./ScanMarkupNotes";
+import { PencilGlyph } from "./ScanVerdictMarks";
 import type {
   ScanMarkupAction,
   ScanMarkupTarget,
@@ -18,14 +19,13 @@ import type { ScanSource } from "./api";
 import { latestScanGrades, scanNumbers } from "./view";
 import s from "./scan.module.css";
 
-const LABEL_NAMES = {
+/** 판정의 낱말 — ○ · △ · × 는 글자가 아니라 색연필 자국(`PencilGlyph`)으로 곁에 그린다. */
+const LABEL_WORDS = {
   correct: "충족",
   partial: "일부 충족",
   incorrect: "미충족",
-  review: "",
+  review: "확인 필요",
 } as const;
-const markName = (label: keyof typeof SCAN_GRADE_MARKS) =>
-  `${SCAN_GRADE_MARKS[label]}${LABEL_NAMES[label] ? ` ${LABEL_NAMES[label]}` : ""}`;
 type Tab = "photo" | "notes";
 const TABS: { id: Tab; label: string }[] = [
   { id: "photo", label: "사진" },
@@ -221,8 +221,19 @@ export function ScanResults({
                 ] as const,
             )
             .filter(([, count]) => count > 0)
-            .map(([label, count]) => `${markName(label)} ${count}${unit}`)
-            .join(" · ")}
+            .map(([label, count], index) => (
+              <Fragment key={label}>
+                {index ? " · " : null}
+                <span className={s.count}>
+                  <PencilGlyph
+                    label={label}
+                    seed={`count-${label}`}
+                    className={s.countPencil}
+                  />
+                  {`${LABEL_WORDS[label]} ${count}${unit}`}
+                </span>
+              </Fragment>
+            ))}
         </p>
       ))}
       {reviews ? (
@@ -370,7 +381,16 @@ export function ScanResults({
             >
               <header>
                 <h3>
-                  {grade.page}쪽 · 문항 {question.number}
+                  {grade.page}쪽 · 문항{" "}
+                  {/* 종이에 채점하듯 번호 위에 빨간 색연필(확인 필요는 번호 곁에 회색 «?») */}
+                  <span className={s.markedNumber} data-grade={grade.label}>
+                    {question.number}
+                    <PencilGlyph
+                      label={grade.label}
+                      seed={grade.targetId}
+                      className={s.numberPencil}
+                    />
+                  </span>
                   {grade.slotIds.length > 1 ? (
                     <span className={s.meta}>
                       확인 번호{" "}
@@ -379,7 +399,7 @@ export function ScanResults({
                   ) : null}
                 </h3>
                 <strong className={s.mark} data-grade={grade.label}>
-                  {markName(grade.label)}
+                  {LABEL_WORDS[grade.label]}
                 </strong>
               </header>
               <PaperText text={question.prompt} />
