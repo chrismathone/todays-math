@@ -37,6 +37,20 @@ export const textbookBookSummarySchema = z.strictObject({
   updatedAt: textbookDateSchema,
   draftEditionId: z.uuid().nullable(),
   latestPublishedEditionId: z.uuid().nullable(),
+  /** 목록 한 줄에 보일 범위 · 분량 — 여는 판본(주인은 초안, 그 밖은 최근 발행본)의 것. 판본이 없으면 null (2026-12-04) */
+  overview: z
+    .strictObject({
+      schoolLevel: z.string().max(12).nullable(),
+      grade: z.int().nullable(),
+      semester: z.int().nullable(),
+      firstSection: z.string().max(300).nullable(),
+      lastSection: z.string().max(300).nullable(),
+      sectionUnitCount: z.int().min(0),
+      problemCount: z.int().min(0),
+      sectionCount: z.int().min(0),
+    })
+    .nullable()
+    .optional(),
 });
 export const textbookBookListSchema = z.strictObject({
   data: z.array(textbookBookSummarySchema).max(1000),

@@ -244,21 +244,8 @@ button.pickerItem[aria-current="true"] {
   justify-content: flex-end;
   gap: 8px;
 }
-.bookForm + .muted,
-.importForm + .muted {
+.bookForm + .muted {
   margin-top: 8px;
-}
-.importPanel {
-  container-type: inline-size;
-}
-.importForm {
-  display: grid;
-  grid-template-columns: minmax(120px, 180px) minmax(0, 1fr) auto;
-  align-items: end;
-  gap: 8px;
-}
-.importForm input[type="file"] {
-  min-width: 0;
 }
 
 @container (max-width: 1120px) {
@@ -280,15 +267,6 @@ button.pickerItem[aria-current="true"] {
 @container (max-width: 480px) {
   .bookSettings {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@container (max-width: 600px) {
-  .importForm {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .importForm > .field:first-child {
-    grid-column: 1 / -1;
-    max-width: 180px;
   }
 }
 
@@ -348,6 +326,83 @@ button.pickerItem[aria-current="true"] {
   border: 1px solid var(--learn-track);
   border-radius: 8px;
   background: var(--learn-surface);
+}
+
+/* «만든 교재» — 한 줄에 제목 | 범위 | 분량 | 만든 때 | 상태 | 열기 (2026-12-04). 줄에 hover 없음(D-30) */
+.bookTable {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--learn-track);
+  border-radius: 8px;
+  background: var(--learn-surface);
+  font-size: 14px;
+}
+.bookTable th,
+.bookTable td {
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--learn-track);
+}
+.bookTable tbody tr:last-child th,
+.bookTable tbody tr:last-child td {
+  border-bottom: 0;
+}
+.bookTable thead th {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--learn-muted);
+  white-space: nowrap;
+}
+.bookTable tbody th {
+  font-weight: 600;
+}
+.bookTable td:nth-child(3),
+.bookTable td:nth-child(4),
+.bookTable td:nth-child(5) {
+  white-space: nowrap;
+}
+.bookTable td:last-child {
+  width: 1%;
+  text-align: right;
+}
+.bookRange {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+}
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+@media (max-width: 800px) {
+  .bookTable thead {
+    display: none;
+  }
+  .bookTable tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 12px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--learn-track);
+  }
+  .bookTable th,
+  .bookTable td {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+  .bookTable td:last-child {
+    grid-column: 2;
+    grid-row: 1 / span 5;
+    align-self: center;
+  }
 }
 
 .workspace {

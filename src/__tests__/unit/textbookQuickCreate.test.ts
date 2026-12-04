@@ -19,6 +19,8 @@ import {
 import type { TextbookActor } from "@/lib/textbook/access";
 import type { TextbookDb, TextbookSql } from "@/lib/textbook/server/sql";
 import { getEditionDetail } from "@/lib/textbook/server/editions";
+import { listBooks } from "@/lib/textbook/server/books";
+import { sectionTitleTex } from "@/lib/concept-blank/sections";
 import { putAsset, linkEditionAssets } from "@/lib/textbook/server/blobs";
 import { getSection } from "@/lib/textbook/server/sections";
 import { getConceptIndex } from "@/lib/textbook/server/quickCreate/context";
@@ -628,6 +630,28 @@ describe("quick create curriculum and validation", () => {
         `SELECT "id","updated_at","content" FROM "problem" ORDER BY "id"`,
       ),
     ).toMatchObject({ rows: beforeBank.rows });
+  });
+  it("the book list shows each book's range and size, so same-titled books can be told apart (2026-12-04)", async () => {
+    const result = await createQuickTextbook(db, actor, input(), deps);
+    const listed = (await listBooks(db, actor)).find(
+      (book) => book.id === result.book.id,
+    )!;
+    const sectionCount = (
+      await db.query<{ n: number }>(
+        `SELECT count(*)::int AS n FROM "textbook_section" WHERE "edition_id"=$1::uuid`,
+        [result.book.draftEditionId],
+      )
+    )[0].n;
+    expect(listed.overview).toEqual({
+      schoolLevel: "elementary",
+      grade: 3,
+      semester: input().semester,
+      firstSection: sectionTitleTex(e3[0].section),
+      lastSection: sectionTitleTex(e3.at(-1)!.section),
+      sectionUnitCount: e3.length,
+      problemCount: result.problemCount,
+      sectionCount,
+    });
   });
   it.each(["basic", "standard", "challenge"] as const)(
     "selects only exact eligible %s tiers",

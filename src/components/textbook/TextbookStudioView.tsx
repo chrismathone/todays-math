@@ -82,6 +82,7 @@ import { buildSectionPreview } from "@/components/textbook/previewModel";
 import { simpleSectionLabels } from "@/components/textbook/simpleNavigation";
 import styles from "@/components/textbook/textbook.module.css";
 import { AutoCreatePanel } from "./AutoCreatePanel";
+import { BookTable } from "./BookTable";
 import {
   httpQuickCreateApi,
   type QuickCreateApi,
@@ -1845,6 +1846,8 @@ export function TextbookStudioView({
                   activeEditionId:
                     result.book.draftEditionId ??
                     result.book.latestPublishedEditionId,
+                  overview: result.book.overview ?? null,
+                  createdAt: result.book.createdAt,
                 };
                 setBooks((current) => [
                   ...(current ?? []).filter(
@@ -1871,26 +1874,13 @@ export function TextbookStudioView({
             />
           ) : null}
           {books.length > 0 ? (
-            <section className={styles.panel} aria-label="만든 교재">
-              <h2>만든 교재</h2>
-              <ul className={styles.list}>
-                {books.map((book) => (
-                  <li className={styles.book} key={book.bookId}>
-                    <span>
-                      {book.title}
-                      {book.archived ? " · 보관" : ""}
-                    </span>
-                    <button
-                      type="button"
-                      className={styles.button}
-                      disabled={!book.activeEditionId || busy}
-                      onClick={() => void openBook(book)}
-                    >
-                      열기
-                    </button>
-                  </li>
-                ))}
-              </ul>
+            <section className={styles.panel}>
+              <h2 id="textbook-made-books">만든 교재</h2>
+              <BookTable
+                books={books}
+                busy={busy}
+                onOpen={(book) => void openBook(book)}
+              />
             </section>
           ) : null}
           <div className={styles.row}>

@@ -1473,3 +1473,38 @@ describe("T03 — 승인한 이동이 같은 이동을 다시 물어 올 때 (�
     expect(prompt()).toBeVisible();
   });
 });
+
+describe("만든 교재 목록 — 같은 제목을 가르는 한 줄 (2026-12-04)", () => {
+  it("범위 · 분량 · 만든 때 · 상태를 칸으로 보여 준다", async () => {
+    const listed = {
+      ...book,
+      title: "중2 1학기 자동 교재",
+      createdAt: "2026-12-04T10:50:41.819Z",
+      overview: {
+        schoolLevel: "middle",
+        grade: 2,
+        semester: 1,
+        firstSection: "유리수와 소수",
+        lastSection: "다항식의 곱셈과 나눗셈",
+        sectionUnitCount: 8,
+        problemCount: 64,
+        sectionCount: 101,
+      },
+    };
+    render(
+      <TextbookStudioView
+        api={api({ listBooks: vi.fn(async () => [listed]) })}
+      />,
+    );
+    const table = await screen.findByRole("table", { name: "만든 교재" });
+    const row = within(table).getAllByRole("row")[1];
+    expect(row).toHaveTextContent("중2 1학기 자동 교재");
+    expect(row).toHaveTextContent("중2 1학기");
+    expect(row).toHaveTextContent("유리수와 소수 ~ 다항식의 곱셈과 나눗셈");
+    expect(row).toHaveTextContent("소단원 8개");
+    expect(row).toHaveTextContent("64문제 · 101구획");
+    expect(row).toHaveTextContent("12월 4일 19:50");
+    expect(row).toHaveTextContent("초안");
+    expect(within(row).getByRole("button", { name: "열기" })).toBeEnabled();
+  });
+});

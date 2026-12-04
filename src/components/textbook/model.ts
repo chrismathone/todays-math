@@ -208,6 +208,20 @@ export type BookSummary = {
   shared: boolean;
   archived: boolean;
   activeEditionId: string | null;
+  /** 목록 한 줄의 범위 · 분량 · 만든 때(2026-12-04 — 같은 제목의 교재를 가른다). 모르면 없다 */
+  overview?: BookOverview | null;
+  createdAt?: string;
+};
+
+export type BookOverview = {
+  schoolLevel: string | null;
+  grade: number | null;
+  semester: number | null;
+  firstSection: string | null;
+  lastSection: string | null;
+  sectionUnitCount: number;
+  problemCount: number;
+  sectionCount: number;
 };
 
 export type StudioIssue = {
