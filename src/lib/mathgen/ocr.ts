@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { normalizeMathgenText } from "@/lib/math/normalizeMathgenText";
+import { parseProblemContent } from "@/lib/problem/parseProblemContent";
 import { blocksToMarkdown } from "./blocksToMarkdown";
 import type { MathgenProblemData } from "./contracts";
 
@@ -122,6 +123,17 @@ export function nativeFromMetadata(ocr: MathgenProblemData): NativeOcrItem {
     images: [],
     figures: [],
   };
+}
+
+/**
+ * 구조 없이 글로만 온 인식(옛 봉투)의 유형 — `nativeQuestionType` 과 같은 근거만 쓴다:
+ * 끝에 ①~⑤ 보기 다섯이 있고 단답형·서술형·서답형·주관식 표기가 없을 때만 객관식. 그 밖은 짐작하지 않는다.
+ */
+export function legacyQuestionType(content: string) {
+  if (/단답형|서술형|논술형|서답형|주관식/.test(content)) return undefined;
+  return parseProblemContent(content).choices.length === 5
+    ? ("multiple-choice" as const)
+    : undefined;
 }
 
 export function nativeQuestionType(ocr: MathgenProblemData) {

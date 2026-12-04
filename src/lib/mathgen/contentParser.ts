@@ -219,6 +219,9 @@ const INNER_ITEM_LABEL_RE =
 const INNER_LABEL_ANY_RE =
   /(?:[•·▪◦○〇ㅇ]\s*|(?<=[.．])\s+)(?:[ㄱ-ㅎ]\s*\.|[（(]\s*[가-힣]\s*[)）])/;
 const INNER_LABEL_ANY_G = new RegExp(INNER_LABEL_ANY_RE.source, "g");
+/** 마커 블록 안 항목 라벨 — 맨 앞·줄머리·불릿 뒤의 (가)/ㄱ. 만 센다(문장 속 «(가)에서» 참조는 뒤 한글로 가른다). */
+const BLOCK_ITEM_LABEL_G =
+  /(?:^|\n|[•·▪◦○〇ㅇ])\s*(?:[ㄱ-ㅎ]\s*\.|[（(]\s*[가-힣]\s*[)）](?![가-힣]))/g;
 const BULLET_LEAD_RE = /^[•·▪◦○〇]/;
 const INNER_BULLET_RE = /[•·▪◦○〇]\s/;
 const QUESTION_END_RE =
@@ -1097,6 +1100,22 @@ const rawBoxEnd = (raws: ContentBlock[]): number | null => {
       // #14 변종: 다음 raw 가 항목 라벨/불릿으로 시작하면 박스 연속(분리 금지).
       if (nxt.type === "text" && NEXT_ITEM_START_RE.test(nxt.value || ""))
         return null;
+      // 항목 둘 이상이 마커 블록 안에 다 들고 뒤 블록에 항목 라벨이 더 없으면 자기완결 상자다 —
+      // 뒤가 수식으로 시작하는 발문(`$f(2)$의 값이 …`)이어도 상자 밖이다(원장님 2026-12-04 «13번»:
+      // 아래 «산문 박스» 규칙이 (나) 뒤 발문을 상자에 넣었다).
+      if (
+        ITEM_LEAD_RE.test(rest) &&
+        [...rest.matchAll(BLOCK_ITEM_LABEL_G)].length >= 2 &&
+        !raws
+          .slice(i + 1)
+          .some(
+            (b) =>
+              b.type === "text" &&
+              (NEXT_ITEM_START_RE.test(b.value || "") ||
+                INNER_LABEL_ANY_RE.test(b.value || "")),
+          )
+      )
+        return i + 1;
       // 다사중 #13 변종: 첫 항목이 인라인 수식 분리로 쪼개진 다항목 라벨 박스.
       if (ITEM_LEAD_RE.test(rest) && nxt.type === "equation") {
         const labels: number[] = [];
