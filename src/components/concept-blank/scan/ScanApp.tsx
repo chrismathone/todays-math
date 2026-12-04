@@ -23,7 +23,7 @@ import { scanCameraAvailable, type ScanCameraOpener } from "./cameraFeed";
 import { ScanWrittenName } from "./ScanWrittenName";
 import { scanSource, type ScanSource } from "./api";
 import { encodeScanPhoto, SCAN_PHOTO_ACCEPT } from "./image";
-import { scanIsPublished } from "./view";
+import { SCAN_STATE_NAMES, scanIsPublished } from "./view";
 import { ScanPhotoPreview } from "./ScanPhoto";
 import { ScanResults } from "./ScanResults";
 import { SCAN_JOB_DETAIL, ScanProgress, scanJobLabel } from "./ScanProgress";
@@ -35,13 +35,7 @@ import {
 } from "./ScanCornerGuide";
 import { SCAN_CORNERS_MISSING } from "@/contracts/conceptBlankScanPhoto.contract";
 
-const stateName = {
-  capturing: "촬영 중",
-  read: "답 읽는 중",
-  checking: "읽은 답 확인",
-  graded: "결과 공개",
-  "teacher-corrected": "교사 수정",
-};
+const stateName = SCAN_STATE_NAMES;
 export default function ScanApp({
   destination,
   source = scanSource,

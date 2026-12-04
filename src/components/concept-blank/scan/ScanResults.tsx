@@ -55,6 +55,8 @@ export function ScanResults({
   const [photoPage, setPhotoPage] = useState(1);
   const [tab, setTab] = useState<Tab>(teacher ? "notes" : "photo");
   /** 첨삭 카드의 «사진에서 보기»가 가리키는 문항 — 사진 탭에서 그 칸을 짚고, 돌아올 카드를 기억한다. */
+  /** 교사만 — 같은 쪽을 «첨삭 표시» ↔ «제출 사진»(원장님 2026-12-04 «업로드된 사진 데이터 및 첨삭 사진 데이터도 한번에»). */
+  const [showInk, setShowInk] = useState(true);
   const [look, setLook] = useState<{
     targetId: string;
     page: number;
@@ -172,12 +174,16 @@ export function ScanResults({
             photo={image}
             submissionId={id}
             source={source}
-            ink={{
-              grades: grades.filter((item) => item.page === image.page),
-              marks: marksForPage(image.page),
-              spots: view.questionSpots ?? [],
-              highlight: look?.page === image.page ? look.slotIds : [],
-            }}
+            ink={
+              teacher && !showInk
+                ? undefined
+                : {
+                    grades: grades.filter((item) => item.page === image.page),
+                    marks: marksForPage(image.page),
+                    spots: view.questionSpots ?? [],
+                    highlight: look?.page === image.page ? look.slotIds : [],
+                  }
+            }
           />
           {view.photos.length > 1 ? (
             <figcaption>{image.page}쪽</figcaption>
@@ -264,6 +270,25 @@ export function ScanResults({
             <button type="button" onClick={backToCard}>
               문항 {look.question} 첨삭으로
             </button>
+          </div>
+        ) : null}
+        {inkedPhotos ? (
+          <div className={s.inkSwitch} role="group" aria-label="사진 보기">
+            {(
+              [
+                [true, "첨삭 표시"],
+                [false, "제출 사진"],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={showInk === value}
+                onClick={() => setShowInk(value)}
+              >
+                {label}
+              </button>
+            ))}
           </div>
         ) : null}
         {inkedPhotos ??

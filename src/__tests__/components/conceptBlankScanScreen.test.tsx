@@ -910,6 +910,53 @@ describe("results in two tabs — 사진 | 첨삭 (원장님 2026-12-04)", () =>
     );
   });
 
+  it("lets the teacher see the same page with and without the red pencil (원장님 «업로드된 사진 및 첨삭 사진»)", async () => {
+    render(
+      <ScanResults
+        view={graded("teacher")}
+        busy={false}
+        source={{
+          ...source,
+          markup: vi.fn().mockResolvedValue({ targets: [] }),
+        }}
+        save={vi.fn()}
+        onPage={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByRole("tab", { name: "사진" }));
+    const inked = await screen.findByRole("button", { name: "첨삭 표시" });
+    expect(inked).toHaveAttribute("aria-pressed", "true");
+    await waitFor(() =>
+      expect(document.querySelector('[data-verdict="review"]')).not.toBeNull(),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "제출 사진" }));
+    expect(screen.getByRole("button", { name: "제출 사진" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(document.querySelector('[data-verdict="review"]')).toBeNull();
+    expect(document.querySelector("img")).not.toBeNull();
+  });
+
+  it("does not offer the switch to the student — the student sees the marked page only", async () => {
+    render(
+      <ScanResults
+        view={graded("student")}
+        busy={false}
+        source={{
+          ...source,
+          markup: vi.fn().mockResolvedValue({ targets: [] }),
+        }}
+        save={vi.fn()}
+        onPage={vi.fn()}
+      />,
+    );
+    await waitFor(() =>
+      expect(document.querySelector('[data-verdict="review"]')).not.toBeNull(),
+    );
+    expect(screen.queryByRole("button", { name: "제출 사진" })).toBeNull();
+  });
+
   it("switches tabs with the arrow keys", () => {
     mount("teacher");
     const notes = screen.getByRole("tab", { name: /첨삭/ });

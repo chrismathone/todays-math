@@ -59,7 +59,12 @@ button.primaryButton:disabled {
   font: inherit;
   font-weight: 600;
 }
-button.secondaryButton:enabled:hover {
+a.secondaryButton {
+  text-decoration: none;
+  white-space: nowrap;
+}
+button.secondaryButton:enabled:hover,
+a.secondaryButton:hover {
   border-color: var(--b-accent);
   color: var(--b-accent);
 }

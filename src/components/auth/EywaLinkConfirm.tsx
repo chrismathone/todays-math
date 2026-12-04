@@ -9,7 +9,7 @@ import {
   EYWA_LINK_TITLE,
   type EywaLinkRequest,
 } from "@/contracts/eywaLink.contract";
-import { EYWA_STUDIO_PATH, readEywaSsoEntry } from "@/lib/eywa/ssoEntry";
+import { eywaSsoLanding, readEywaSsoEntry } from "@/lib/eywa/ssoEntry";
 import styles from "./auth.module.css";
 
 /** AuthForm 의 연결 실패 문구와 같다 */
@@ -57,11 +57,9 @@ export function EywaLinkConfirm({ body }: { body: string }) {
         setAlert(typeof message === "string" ? message : NETWORK_ERROR);
         return;
       }
-      router.push(
-        action === "link" && readEywaSsoEntry(payload?.data?.entry)
-          ? EYWA_STUDIO_PATH
-          : "/",
-      );
+      const entry =
+        action === "link" ? readEywaSsoEntry(payload?.data?.entry) : undefined;
+      router.push(entry ? eywaSsoLanding(entry) : "/");
       router.refresh();
       succeeded = true;
       setLeaving(true);

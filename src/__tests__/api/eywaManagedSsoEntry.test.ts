@@ -246,6 +246,7 @@ function finishSwitch(
 describe("managed SSO entry", () => {
   it.each([
     ["studio", "/studio#studio"],
+    ["concept-blank-records", "/concept-blank/records"],
     [undefined, "/?entry=login"],
     ["https://outside.example/studio", "/?entry=login"],
   ])(
@@ -265,6 +266,11 @@ describe("managed SSO entry", () => {
 
   it.each([
     [{ user: { id: "other-account" } }, "studio", "/studio#studio"],
+    [
+      { user: { id: "other-account" } },
+      "concept-blank-records",
+      "/concept-blank/records",
+    ],
     [{ student: { accountId: "student-account" } }, "studio", "/studio#studio"],
     [{ user: { id: "other-account" } }, undefined, "/?entry=login"],
   ])(

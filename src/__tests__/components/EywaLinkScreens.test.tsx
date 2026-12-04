@@ -248,6 +248,7 @@ describe("확인 화면 — 누르면", () => {
 
   it.each([
     ["연결", "studio", "/studio#studio"],
+    ["연결", "concept-blank-records", "/concept-blank/records"],
     ["연결", "https://outside.example", "/"],
     ["연결 안 함", "studio", "/"],
   ])("[%s] 응답의 entry=%s → %s", async (label, entry, destination) => {

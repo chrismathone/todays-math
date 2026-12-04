@@ -543,9 +543,18 @@ describe("⑶ 🔴 이메일/비밀번호 로그인은 연결을 만들지 않�
 });
 
 describe("⑷ 끝에서 끝 — 연결 안 된 SSO → 비밀번호 로그인 → [연결] → 다음 SSO 는 곧장", () => {
-  it.each(["", "&entry=studio"])(
-    "연결 후 기존 로그인과 문제 추출 흐름이 이어진다 (%s)",
-    async (entryQuery) => {
+  it.each([
+    ["", undefined, LOGIN_LANDING],
+    ["&entry=studio", "studio", "/studio#studio"],
+    // 에이와 «AI 개념 백지 채점» 카드(2026-12-04)
+    [
+      "&entry=concept-blank-records",
+      "concept-blank-records",
+      "/concept-blank/records",
+    ],
+  ])(
+    "연결 후 기존 로그인과 목적지 흐름이 이어진다 (%s)",
+    async (entryQuery, entry, landing) => {
       seed({ eywaUserId: null, eywaLinkedAt: null });
 
       // ① 연결 안 된 표 → 연결 대기 쿠키 + 로그인 화면
@@ -580,7 +589,7 @@ describe("⑷ 끝에서 끝 — 연결 안 된 SSO → 비밀번호 로그인 �
       );
       expect(linked.status).toBe(200);
       expect(await linked.json()).toEqual({
-        data: entryQuery ? { linked: true, entry: "studio" } : { linked: true },
+        data: entry ? { linked: true, entry } : { linked: true },
       });
       expect(director().eywaUserId).toBe(SUB);
       expect(director().eywaLinkedAt).toBeInstanceOf(Date);
@@ -589,9 +598,7 @@ describe("⑷ 끝에서 끝 — 연결 안 된 SSO → 비밀번호 로그인 �
       // ④ 다른 브라우저(쿠키 없음)에서 다음 표 → 곧장 로그인
       resetRequest();
       const next = await get(`?token=${ssoToken()}${entryQuery}`);
-      expect(next.headers.get("location")).toBe(
-        `${TEST_ORIGIN}${entryQuery ? "/studio#studio" : LOGIN_LANDING}`,
-      );
+      expect(next.headers.get("location")).toBe(`${TEST_ORIGIN}${landing}`);
       const token = await decodeSessionToken(sessionCookieFromJar()!);
       expect(token?.id).toBe(DIRECTOR_ID);
       expect(emailLookups().length).toBe(1); // ② 비밀번호 로그인의 한 번뿐 — SSO 쪽은 0

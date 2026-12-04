@@ -12,7 +12,7 @@
 import { createHmac, hkdfSync, timingSafeEqual } from "node:crypto";
 
 import { z } from "zod";
-import { EYWA_STUDIO_ENTRY } from "@/lib/eywa/ssoEntry";
+import { EYWA_SSO_ENTRY_NAMES } from "@/lib/eywa/ssoEntry";
 
 export const EYWA_LINK_PENDING_COOKIE = "eywa-link-pending";
 export const EYWA_LINK_PENDING_SECONDS = 600;
@@ -26,7 +26,7 @@ const pendingSchema = z.strictObject({
   name: z.string().max(200),
   email: z.string().max(255),
   exp: z.number().int().nonnegative(),
-  entry: z.literal(EYWA_STUDIO_ENTRY).optional(),
+  entry: z.enum(EYWA_SSO_ENTRY_NAMES).optional(),
 });
 export type EywaLinkPending = z.infer<typeof pendingSchema>;
 

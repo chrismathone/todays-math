@@ -1120,6 +1120,15 @@ export default function ConceptBlankView({
                   : `${workspaceLibraryLabel(branchId)}에 저장`}
             </button>
           )}
+          {/* 사진 채점 제출을 학생별 · 지면별로 모아 본다(원장님 2026-12-04 · W1). 새 탭 — 출제 중이던 고르기를 잃지 않게. */}
+          <a
+            className={s.secondaryButton}
+            href="/concept-blank/records"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            채점 기록
+          </a>
           {printHref ? (
             <a
               className={s.primaryButton}

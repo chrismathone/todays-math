@@ -16,14 +16,20 @@ import {
 } from "./managedTransport";
 import { accountUsable, EywaAccessError } from "./managedPolicy";
 import { provisionAutomaticBinding } from "./managedProvisioning";
-import { readEywaSsoEntry, type EywaSsoEntry } from "./ssoEntry";
+import {
+  EYWA_SSO_ENTRY_NAMES,
+  readEywaSsoEntry,
+  type EywaSsoEntry,
+} from "./ssoEntry";
 import { equalSecret, s256, sha256, verifyAssertion } from "./sync-contract";
 
 export const EYWA_V2_PROVIDER = "eywa-managed";
 export const EYWA_V2_COOKIE = "eywa-v2-handshake";
 export const EYWA_V2_TICKET = "eywa-v2-ticket";
 export const opaque = () => randomBytes(32).toString("base64url");
-const SSO_HANDLE_PATTERN = /^[A-Za-z0-9_-]{43}(?:\.(studio))?$/;
+const SSO_HANDLE_PATTERN = new RegExp(
+  `^[A-Za-z0-9_-]{43}(?:\\.(${EYWA_SSO_ENTRY_NAMES.join("|")}))?$`,
+);
 
 // The stored hash covers the entire handle or ticket, including the entry.
 function ssoHandle(entry: EywaSsoEntry | undefined) {

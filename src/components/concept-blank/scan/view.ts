@@ -27,3 +27,12 @@ export function latestScanGrades(view: ScanSubmissionView) {
 }
 export const scanIsPublished = (view: ScanSubmissionView) =>
   view.state === "graded" || view.state === "teacher-corrected";
+
+/** 제출 상태의 이름 — 촬영 화면과 채점 기록이 같이 쓴다. */
+export const SCAN_STATE_NAMES = {
+  capturing: "촬영 중",
+  read: "답 읽는 중",
+  checking: "읽은 답 확인",
+  graded: "결과 공개",
+  "teacher-corrected": "교사 수정",
+} as const;
