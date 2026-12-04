@@ -22,6 +22,10 @@ it("classifies each of A–E by its frozen coordinates and separates source IDs 
   const snapshot = createScanSnapshot(selection, FIXTURE_BANK);
   const classified = deriveScanClassification(snapshot, FIXTURE_BANK);
   expect([...classified.values()].every(Boolean)).toBe(true);
+  for (const page of snapshot.pages) {
+    for (const target of page.targets)
+      expect(target.classification).toEqual(classified.get(target.id));
+  }
   const lookup = (form: string, sourceId: string) =>
     snapshot.pages
       .filter((p) => p.form === form)

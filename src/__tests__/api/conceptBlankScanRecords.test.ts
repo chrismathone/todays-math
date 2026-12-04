@@ -398,6 +398,10 @@ it("applies KST midnights and pages authorized rows by timestamp and ID while fr
 
 it("counts published latest grades and keeps photo availability separate from stored pages", async () => {
   const world = await scanWorld(local, ["term", "cloze", "map", "recall"]);
+  for (const page of world.snapshot.pages) {
+    for (const target of page.targets) delete target.classification;
+  }
+  await nextScanSheet(local, world);
   const id = await insertSubmission(world);
   const targets = world.snapshot.pages.flatMap((p) => p.targets);
   const [target, reviewed] = targets;
