@@ -3,6 +3,7 @@ import type { Page } from "puppeteer-core";
 import type { ScanPaperArtifact } from "@/contracts/conceptBlankScanIssued.contract";
 import { launchExportBrowser } from "@/lib/export/pdfServer";
 import { scanFontCss, scanFontFingerprint } from "./fonts.server";
+import { measureScanPaper } from "./paperMeasure";
 import { scanPaperDocument } from "./paperDocument";
 import { createScanRenderQueue, ScanPaperError } from "./renderQueue";
 
@@ -76,5 +77,20 @@ export async function withPage<T>(
     } finally {
       await browser?.close();
     }
+  });
+}
+
+/**
+ * 저장된 지면을 그대로 다시 잰다 — 번호 자리를 재기 전에 발행한 지면의 문항 번호 자리를 곁 표에 적을 때(2026-12-04).
+ * 같은 HTML · 글꼴이라 답 칸 자리도 같게 나와야 한다 — 다르면 쓰지 않는다(적는 쪽이 견준다).
+ */
+export function measureIssuedScanArtifact(
+  artifact: ScanPaperArtifact,
+  snapshot: Parameters<typeof measureScanPaper>[0],
+) {
+  return withPage(artifact, async (page) => {
+    // tsx(esbuild)로 부르면 함수에 `__name` 도우미가 붙는다 — 페이지에는 없다. Next 빌드는 붙이지 않는다.
+    await page.evaluate("globalThis.__name = globalThis.__name || ((f) => f)");
+    return page.evaluate(measureScanPaper, snapshot);
   });
 }

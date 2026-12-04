@@ -3178,11 +3178,23 @@ model ConceptBlankPrintedSheet {
   branch Branch? @relation(fields: [branchId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   submissions ConceptBlankScanSubmission[]
   nameCaptures ConceptBlankScanNameCapture[]
+  questionSpot ConceptBlankPrintedSheetSpot?
   @@unique([userId, requestId], map: "concept_blank_printed_sheet_user_id_request_id_key")
   @@index([userId, createdAt], map: "cb_printed_owner")
   @@index([branchId, createdAt], map: "cb_printed_branch")
   @@index([sheetCode], map: "cb_printed_code")
   @@map("concept_blank_printed_sheet")
+}
+
+/// 번호 자리를 재기 전에 발행한 지면의 문항 번호 자리(2026-12-04) — 발행 지면은 고칠 수 없어 곁 표에 한 번 적는다.
+model ConceptBlankPrintedSheetSpot {
+  printedSheetId String   @id @map("printed_sheet_id") @db.Uuid
+  pages          Json
+  gapMm          Float    @map("gap_mm")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  printedSheet   ConceptBlankPrintedSheet @relation(fields: [printedSheetId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("concept_blank_printed_sheet_spot")
 }
 
 model ConceptBlankScanSubmission {

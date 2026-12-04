@@ -14,6 +14,10 @@ import {
 } from "@/contracts/conceptBlankScanApi.contract";
 import type { ScanSubmissionState } from "@/contracts/conceptBlankScan.contract";
 import {
+  scanSheetSpotPagesSchema,
+  type ScanIssuedLayout,
+} from "@/contracts/conceptBlankScanIssued.contract";
+import {
   SCAN_CORNERS_MISSING,
   scanRegistrationSchema,
 } from "@/contracts/conceptBlankScanPhoto.contract";
@@ -248,6 +252,36 @@ export async function existingScanSubmission(
 export const SCAN_ALREADY_SUBMITTED =
   "이 학생은 이 시험지를 이미 제출했습니다. 기존 답안에서 확인해 주세요.";
 
+/**
+ * 문항 번호를 인쇄한 자리 — 발행 때 잰 것, 없으면(2026-12-04 20:09 전 발행) 곁 표에 다시 재어 적은 것.
+ * 둘 다 없으면 빈 목록 — 사진 위 ○·△·× 는 첫 답 칸 곁에 쓴다.
+ */
+async function questionSpots(
+  sql: ScanSql,
+  printedSheetId: string,
+  layout: ScanIssuedLayout,
+) {
+  const students = layout.pages.filter((page) => page.part === "student");
+  const measuredLater = students.some((page) => !page.questions?.length)
+    ? await sql
+        .query<{ pages: unknown }>(
+          `SELECT pages FROM concept_blank_printed_sheet_spot WHERE printed_sheet_id=$1::uuid`,
+          [printedSheetId],
+        )
+        .then(([row]) => (row ? scanSheetSpotPagesSchema.parse(row.pages) : []))
+    : [];
+  return students.flatMap((page) =>
+    (page.questions?.length
+      ? page.questions
+      : (measuredLater.find((p) => p.number === page.number)?.questions ?? [])
+    ).flatMap((q) =>
+      q.number
+        ? [{ page: page.number, questionId: q.questionId, ...q.number }]
+        : [],
+    ),
+  );
+}
+
 export async function getScanSubmission(
   actor: ScanIdentity,
   id: string,
@@ -263,6 +297,7 @@ export async function getScanSubmission(
         true,
       );
       const evidence = await scanEvidence(tx, id);
+      const spots = await questionSpots(tx, issue.id, issue.layout);
       const targets = new Map(
         issue.snapshot.pages.flatMap((page) =>
           page.targets.map((target) => [target.id, { page, target }] as const),
@@ -304,21 +339,7 @@ export async function getScanSubmission(
           : null,
         lastError: row.last_error,
         snapshot: toStudentScanSnapshot(issue.snapshot),
-        questionSpots: issue.layout.pages.flatMap((page) =>
-          page.part === "student"
-            ? (page.questions ?? []).flatMap((q) =>
-                q.number
-                  ? [
-                      {
-                        page: page.number,
-                        questionId: q.questionId,
-                        ...q.number,
-                      },
-                    ]
-                  : [],
-              )
-            : [],
-        ),
+        questionSpots: spots,
         photos: evidence.photos.map((p) => ({
           id: p.id,
           page: p.page_number,
