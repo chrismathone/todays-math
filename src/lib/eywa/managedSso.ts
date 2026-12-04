@@ -16,15 +16,27 @@ import {
 } from "./managedTransport";
 import { accountUsable, EywaAccessError } from "./managedPolicy";
 import { provisionAutomaticBinding } from "./managedProvisioning";
+import { readEywaSsoEntry, type EywaSsoEntry } from "./ssoEntry";
 import { equalSecret, s256, sha256, verifyAssertion } from "./sync-contract";
 
 export const EYWA_V2_PROVIDER = "eywa-managed";
 export const EYWA_V2_COOKIE = "eywa-v2-handshake";
 export const EYWA_V2_TICKET = "eywa-v2-ticket";
 export const opaque = () => randomBytes(32).toString("base64url");
+const SSO_HANDLE_PATTERN = /^[A-Za-z0-9_-]{43}(?:\.(studio))?$/;
+
+// The stored hash covers the entire handle or ticket, including the entry.
+function ssoHandle(entry: EywaSsoEntry | undefined) {
+  return entry ? `${opaque()}.${entry}` : opaque();
+}
+
+export function managedSsoTicketEntry(ticket: string | null | undefined) {
+  return readEywaSsoEntry(ticket?.match(SSO_HANDLE_PATTERN)?.[1]);
+}
+
 /** Request-scoped server lookup; expiry evaluation stays outside React render. */
 export async function getPendingSsoSwitch(ticket: string | undefined) {
-  if (!ticket || !/^[A-Za-z0-9_-]{43}$/.test(ticket)) return null;
+  if (!ticket || !SSO_HANDLE_PATTERN.test(ticket)) return null;
   return db.eywaSsoHandoff.findFirst({
     where: {
       id: sha256(ticket),
@@ -50,7 +62,11 @@ export function ssoCookie(
     maxAge,
   };
 }
-export async function beginSso(bindingId: string, origin: string) {
+export async function beginSso(
+  bindingId: string,
+  origin: string,
+  entry?: EywaSsoEntry,
+) {
   const config = bindingConfig(bindingId);
   if (origin !== config.targetBaseUrl)
     throw new EywaAccessError("binding_inactive");
@@ -68,7 +84,7 @@ export async function beginSso(bindingId: string, origin: string) {
     throw new EywaAccessError("binding_inactive");
   const state = opaque();
   const verifier = opaque();
-  const handle = opaque();
+  const handle = ssoHandle(entry);
   await db.eywaSsoHandoff.create({
     data: {
       id: sha256(handle),
@@ -109,20 +125,24 @@ export async function exchangeSso(input: {
   const values = JSON.parse(
     Buffer.from(input.cookie, "base64url").toString("utf8"),
   ) as Record<string, unknown>;
+  const handle =
+    typeof values.handle === "string"
+      ? SSO_HANDLE_PATTERN.exec(values.handle)
+      : null;
   if (
-    ![values.handle, values.state, values.verifier].every(
+    !handle ||
+    ![values.state, values.verifier].every(
       (v) => typeof v === "string" && /^[A-Za-z0-9_-]{43}$/.test(v),
     )
   )
     throw new EywaAccessError("invalid_handshake");
-  const handle = values.handle as string;
   const state = values.state as string;
   const verifier = values.verifier as string;
   if (!equalSecret(input.state, state))
     throw new EywaAccessError("state_mismatch");
   const handoff = await db.eywaSsoHandoff.updateMany({
     where: {
-      id: sha256(handle),
+      id: sha256(handle[0]),
       bindingId: input.bindingId,
       stateHash: sha256(state),
       verifierHash: sha256(verifier),
@@ -194,7 +214,7 @@ export async function exchangeSso(input: {
   if (!mapping) throw new EywaAccessError("mapping_required");
   if (mapping.status !== "confirmed")
     return { candidateId: mapping.id, userId: mapping.userId, ticket: null };
-  const ticket = opaque();
+  const ticket = ssoHandle(readEywaSsoEntry(handle[1]));
   await db.eywaSsoHandoff.create({
     data: {
       id: sha256(ticket),
@@ -212,7 +232,7 @@ export async function exchangeSso(input: {
 }
 
 export async function authorizeManagedSso(ticket: unknown) {
-  if (typeof ticket !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(ticket))
+  if (typeof ticket !== "string" || !SSO_HANDLE_PATTERN.test(ticket))
     return null;
   try {
     const handoff = await db.eywaSsoHandoff.findUnique({

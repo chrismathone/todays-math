@@ -4,20 +4,23 @@ import { sameOriginMutation } from "@/lib/accountAccess";
 import {
   EYWA_V2_PROVIDER,
   EYWA_V2_TICKET,
+  managedSsoTicketEntry,
   ssoCookie,
 } from "@/lib/eywa/managedSso";
+import { eywaSsoLanding } from "@/lib/eywa/ssoEntry";
 import { withErrorLog } from "@/lib/errorLog/withErrorLog";
 async function post(request: NextRequest) {
   if (!sameOriginMutation(request)) return new Response(null, { status: 403 });
   const input = await request.formData();
   let destination = "/login?eywa=retry";
   if (input.get("confirm") === "yes") {
+    const ticket = request.cookies.get(EYWA_V2_TICKET)?.value;
     try {
       await signIn(EYWA_V2_PROVIDER, {
-        ticket: request.cookies.get(EYWA_V2_TICKET)?.value,
+        ticket,
         redirect: false,
       });
-      destination = "/?entry=login";
+      destination = eywaSsoLanding(managedSsoTicketEntry(ticket));
     } catch {
       /* Single-use tickets are never revived. */
     }

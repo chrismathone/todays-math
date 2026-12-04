@@ -5,8 +5,10 @@ import {
   EYWA_V2_COOKIE,
   EYWA_V2_PROVIDER,
   EYWA_V2_TICKET,
+  managedSsoTicketEntry,
   ssoCookie,
 } from "@/lib/eywa/managedSso";
+import { eywaSsoLanding } from "@/lib/eywa/ssoEntry";
 import { withErrorLog } from "@/lib/errorLog/withErrorLog";
 async function get(request: NextRequest) {
   const headers = {
@@ -22,7 +24,9 @@ async function get(request: NextRequest) {
       bindingId: p.get("bindingId") ?? "",
       origin: request.nextUrl.origin,
     });
-    let destination = "/?entry=login";
+    let destination: string = eywaSsoLanding(
+      managedSsoTicketEntry(result.ticket),
+    );
     const session = await auth();
     if (result.candidateId)
       destination = `/account/eywa-managed?candidate=${result.candidateId}`;

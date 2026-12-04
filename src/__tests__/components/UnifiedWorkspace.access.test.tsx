@@ -480,10 +480,14 @@ afterEach(() => {
 
 describe("per-account workspace menu access", () => {
   it("inherits SRS permission for the knowledge workroom without adding a stored menu permission", () => {
-    const { unmount } = render(<UnifiedWorkspace initialData={initialData} allowedMenus={["srs"]} />);
+    const { unmount } = render(
+      <UnifiedWorkspace initialData={initialData} allowedMenus={["srs"]} />,
+    );
     expect(nav().getByRole("button", { name: "지식 작업실" })).toBeVisible();
     unmount();
-    render(<UnifiedWorkspace initialData={initialData} allowedMenus={["concept"]} />);
+    render(
+      <UnifiedWorkspace initialData={initialData} allowedMenus={["concept"]} />,
+    );
     expect(nav().queryByRole("button", { name: "지식 작업실" })).toBeNull();
   });
   it.each(["bank", "studio"] as const)(
@@ -528,7 +532,9 @@ describe("per-account workspace menu access", () => {
       expect(restore).toBeEnabled();
       fireEvent.click(restore);
       await waitFor(() => {
-        expect(window.location.hash).toBe(source === "bank" ? "#bank" : "#export");
+        expect(window.location.hash).toBe(
+          source === "bank" ? "#bank" : "#export",
+        );
         expect(screen.getByDisplayValue("소속 메뉴 초안")).toBeVisible();
       });
       expect(
@@ -1026,15 +1032,15 @@ describe("per-account workspace menu access", () => {
     window.history.replaceState(
       null,
       "",
-      "/?extraction=saved-extraction#studio",
+      "/studio?extraction=saved-extraction#studio",
     );
-    fetchMock.mockImplementation(async () => response(["studio", "library"]));
+    fetchMock.mockImplementation(async () => response(["library", "studio"]));
     const view = render(
       <UnifiedWorkspace
         initialData={initialData}
         currentUser={user}
         storageScope="teacher-one"
-        allowedMenus={["studio", "library"]}
+        allowedMenus={["library", "studio"]}
       />,
     );
     expect(await screen.findByTestId("studio-document-id")).toHaveTextContent(
@@ -1655,7 +1661,10 @@ describe("per-account workspace menu access", () => {
 describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
   const ALL = WORKSPACE_MENUS.map((menu) => menu.id);
   const MATH_ONLY = ALL.filter((menu) => workspaceMenuProduct(menu) === "math");
-  const MATH_SIDEBAR = [...MATH_ONLY.filter((menu) => menu !== "export"), "ontology"];
+  const MATH_SIDEBAR = [
+    ...MATH_ONLY.filter((menu) => menu !== "export"),
+    "ontology",
+  ];
   const brand = () => screen.getByRole("button", { name: /제품 고르기/ });
   const ENGLISH_NAV = [
     "오늘의 작업",
@@ -2112,12 +2121,16 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
   });
   it("지식 작업실에서는 별개 제작 도구의 CLI 연결 설정을 숨기고 다른 수학 메뉴에서는 보존한다", async () => {
     render(<UnifiedWorkspace initialData={initialData} allowedMenus={ALL} />);
-    expect(screen.getByRole("button", { name: "AI 연결 설정" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "AI 연결 설정" }),
+    ).toBeInTheDocument();
     fireEvent.click(nav().getByRole("button", { name: "지식 작업실" }));
     await waitFor(() => expect(window.location.hash).toBe("#ontology"));
     expect(screen.queryByRole("button", { name: "AI 연결 설정" })).toBeNull();
     fireEvent.click(nav().getByRole("button", { name: "오늘의 작업" }));
-    expect(screen.getByRole("button", { name: "AI 연결 설정" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "AI 연결 설정" }),
+    ).toBeInTheDocument();
   });
 
   it("제품 목록에서 Tab 으로 초점이 목록 밖으로 나가면 닫힌다 (검토 #13)", () => {
@@ -2155,7 +2168,9 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
       await screen.findByRole("button", { name: "저장한 작업 불러오기" }),
     );
     await waitFor(() =>
-      expect(screen.getByRole("textbox", { name: "제목" })).toHaveValue("수학 시험지"),
+      expect(screen.getByRole("textbox", { name: "제목" })).toHaveValue(
+        "수학 시험지",
+      ),
     );
     expect(await screen.findByText("현재 시험지")).toBeVisible();
     fireEvent.click(brand());
@@ -2168,6 +2183,8 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
     fireEvent.click(screen.getByRole("option", { name: "오늘 수학" }));
     fireEvent.click(nav().getByRole("button", { name: "시험지 만들기" }));
     expect(await screen.findByText("현재 시험지")).toBeVisible();
-    expect(screen.getByRole("textbox", { name: "제목" })).toHaveValue("수학 시험지");
+    expect(screen.getByRole("textbox", { name: "제목" })).toHaveValue(
+      "수학 시험지",
+    );
   });
 });
