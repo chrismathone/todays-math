@@ -40,7 +40,6 @@ import {
   type BookSummary,
   type ConceptDraft,
   type EditionDetail,
-  type ImportMode,
   type NamedChoice,
   type MeasuredPageRef,
   type OutlineUnit,
@@ -61,7 +60,6 @@ import {
   AssignmentPanel,
   BookList,
   ConfigPanel,
-  ImportPanel,
   LectureLink,
   ObservationForm,
   Outline,
@@ -295,10 +293,6 @@ export function TextbookStudioView({
   const [pendingNav, setPendingNav] = useState<PendingNav | null>(null);
   /** «저장 후 이동»이 도는 동안 — 같은 단추를 두 번 누르지 못하게 한다 */
   const [leaving, setLeaving] = useState(false);
-  const [importNote, setImportNote] = useState<string | null>(null);
-  /** 가져오기가 돌려준 오류 — 판본 검수 항목(`issues`)과 섞지 않는다 */
-  const [importIssues, setImportIssues] = useState<StudioIssue[]>([]);
-  const [importError, setImportError] = useState<string | null>(null);
   /** 내보낸 교환 파일 — 그 판본 · 그 revision 의 것만 보여 준다 */
   const [exportLink, setExportLink] = useState<{
     editionId: string;
@@ -307,7 +301,6 @@ export function TextbookStudioView({
     label: string;
   } | null>(null);
   const exportEpoch = useRef(0);
-  const [showImport, setShowImport] = useState(false);
   const [newSectionTitle, setNewSectionTitle] = useState("");
   const [newSectionKey, setNewSectionKey] = useState("");
   const [newTemplateKey, setNewTemplateKey] = useState("basic");
@@ -498,21 +491,13 @@ export function TextbookStudioView({
   useEffect(() => {
     listEpoch.current += 1;
   }, [openEditionId, showManual]);
-  /** 가져오기 양식을 펴 둔 채로는 만든 교재로 옮기지 않는다 — 고른 파일이 사라진다 */
-  const importOpenRef = useRef(false);
-  useEffect(() => {
-    importOpenRef.current = showImport;
-  }, [showImport]);
-  const createdAt = useRef(new WeakMap<object, number>());
   const trackedQuickApi = useMemo<QuickCreateApi>(
     () => ({
       listUnits: (scope) => quickApi.listUnits(scope),
       create: async (input) => {
         const epoch = listEpoch.current;
         try {
-          const result = await quickApi.create(input);
-          createdAt.current.set(result, epoch);
-          return result;
+          return await quickApi.create(input);
         } catch (reason) {
           if (listEpoch.current !== epoch)
             setNotice(`교재를 만들지 못했습니다. ${messageOf(reason)}`);
@@ -1867,14 +1852,11 @@ export function TextbookStudioView({
                   ),
                   book,
                 ]);
-                // 생성을 기다리는 사이 다른 교재를 열었거나(열고 있거나) 목록을 떠났다 돌아왔으면 화면을 옮기지 않는다.
+                // 지금 다른 교재를 열고 있거나 다른 작업이 도는 중이면 그 화면을 밀어내지 않고 알리기만 한다.
+                // 목록에 있으면(잠깐 다른 교재를 봤다 돌아왔어도) 만든 교재를 바로 연다 — 생성 단추 화면으로 돌아오면
+                // «안 만들어졌다» 로 읽혀 같은 교재를 거듭 만들게 된다(원장님 2026-12-04, 같은 교재 세 권).
                 // 이 함수는 생성을 시작한 때의 것이라 지금 상태는 ref 로 본다.
-                if (
-                  createdAt.current.get(result) !== listEpoch.current ||
-                  editionRef.current !== null ||
-                  busyOps.current > 0 ||
-                  importOpenRef.current
-                ) {
+                if (editionRef.current !== null || busyOps.current > 0) {
                   setNotice(
                     `${book.title} 교재를 만들었습니다. 목록에서 열 수 있습니다.${result.warnings.length ? ` ${result.warnings.join(" ")}` : ""}`,
                   );
@@ -1919,13 +1901,6 @@ export function TextbookStudioView({
               onClick={() => setShowManual((value) => !value)}
             >
               직접 원고 만들기
-            </button>
-            <button
-              type="button"
-              className={styles.button}
-              onClick={() => setShowImport((value) => !value)}
-            >
-              기존 원고 가져오기
             </button>
           </div>
           {showManual ? (
@@ -2049,48 +2024,6 @@ export function TextbookStudioView({
                   .finally(() => setBusy(false));
               }}
               onOpen={(book) => void openBook(book)}
-              onImport={() => setShowImport(true)}
-            />
-          ) : null}
-          {showImport ? (
-            <ImportPanel
-              busy={busy}
-              note={importNote}
-              error={importError}
-              issues={importIssues}
-              onSubmit={(mode: ImportMode, file: File) => {
-                setBusy(true);
-                setImportNote(null);
-                setImportError(null);
-                setImportIssues([]);
-                api
-                  .importPackage({
-                    mode,
-                    file,
-                    fileName: file.name,
-                    requestId: newRequestId(),
-                  })
-                  .then((result) => {
-                    // 판본 검수 항목과 섞지 않는다 — 가져오기 칸 옆에만 보인다
-                    setImportIssues(result.issues);
-                    if ("rejected" in result) {
-                      setImportError(
-                        "가져오지 못했습니다. 아래 항목을 고친 뒤 다시 올려 주세요.",
-                      );
-                      return;
-                    }
-                    if (result.mode === "archive") {
-                      setImportNote("읽기 전용 보관본입니다.");
-                      return;
-                    }
-                    setBooks((current) => [...(current ?? []), result.book]);
-                    setImportNote(`${result.book.title} 원고를 만들었습니다.`);
-                  })
-                  .catch((reason: unknown) =>
-                    setImportError(`가져오지 못했습니다. ${messageOf(reason)}`),
-                  )
-                  .finally(() => setBusy(false));
-              }}
             />
           ) : null}
         </div>

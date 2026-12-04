@@ -1765,7 +1765,7 @@ describe("B03 보완 — 생성 양식이 화면에서 사라진 뒤", () => {
     ).toBeVisible();
   });
 
-  it("다른 교재를 열었다가 목록으로 돌아와 있어도 새 교재로 끌고 가지 않는다 — 목록에 올리고 알린다", async () => {
+  it("다른 교재를 열었다가 목록으로 돌아와 있으면 만든 교재를 바로 연다 — 버튼 화면으로 돌아와 «안 됐다»로 오해하지 않는다 (2026-12-04)", async () => {
     const request = deferred<QuickCreateResult>();
     const openEdition = vi.fn(async () => editionOf());
     await start(api({ openEdition }), request.promise);
@@ -1777,13 +1777,12 @@ describe("B03 보완 — 생성 양식이 화면에서 사라진 뒤", () => {
     await act(async () => {
       request.resolve(result);
     });
-    expect(openEdition).toHaveBeenCalledOnce();
+    await waitFor(() =>
+      expect(openEdition).toHaveBeenLastCalledWith("edition-new"),
+    );
     expect(
-      await screen.findByText(
-        "중2 수와 식 교재를 만들었습니다. 목록에서 열 수 있습니다.",
-      ),
+      await screen.findByText(/8문제와 3개 개념을 담았습니다\./),
     ).toBeVisible();
-    expect(screen.getAllByRole("button", { name: "열기" })).toHaveLength(2);
   });
 });
 

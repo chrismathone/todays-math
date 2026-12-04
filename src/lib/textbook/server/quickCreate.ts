@@ -45,6 +45,7 @@ import {
 } from "./items";
 import { runOnce } from "./requests";
 import { EDITION_MAX_SECTIONS, SECTION_MAX_BYTES } from "./sections";
+import { sectionLimitMessage } from "./quickCreate/sectionLimit";
 import { SQL_NOW, type TextbookDb, type TextbookSql, uuidList } from "./sql";
 import {
   appendConceptAndRecall,
@@ -362,7 +363,7 @@ export async function createQuickTextbook(
         if (!sections.length) throw invalid("교재에 넣을 구성요소가 없습니다.");
         if (sections.length > EDITION_MAX_SECTIONS)
           throw invalid(
-            `교재 구획은 ${EDITION_MAX_SECTIONS}개까지입니다. 범위를 줄여 주세요.`,
+            sectionLimitMessage(sections, units.length, EDITION_MAX_SECTIONS),
           );
         if (
           [...assets.values()].reduce(
