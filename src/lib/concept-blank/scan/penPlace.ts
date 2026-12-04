@@ -8,7 +8,20 @@
 import type { ScanBox } from "@/contracts/conceptBlankScanIssued.contract";
 import type { ScanNotePlace } from "@/contracts/conceptBlankScanMarkup.contract";
 
-export type ScanGray = { width: number; height: number; data: Uint8Array };
+export type ScanGray = {
+  width: number;
+  height: number;
+  data: Uint8Array;
+  /** 1 = 선생님 빨간 펜(같은 크기) — 학생 잉크로 세지 않고 말을 그 위에 쓰지 않는다 */
+  teacher?: Uint8Array;
+};
+/**
+ * 선생님이 종이에 직접 쓴 빨간 펜(원장님 2026-12-04 «선생님이 첨삭한 글씨는 알아서 걸러서»).
+ * 빨강 · 분홍만 — 연필 · 검정 · 파란 펜은 학생 글, 누런 그늘은 종이다.
+ */
+export function scanTeacherInk(r: number, g: number, b: number) {
+  return r - g >= 60 && r - b >= 45 && r >= 110 && g < 175;
+}
 /** 기울어진 인쇄 줄 하나 — y = c + slope·(x − 칸 왼쪽), mm */
 export type ScanPenLine = { c: number; slope: number };
 export type ScanPenRow = {
@@ -16,6 +29,8 @@ export type ScanPenRow = {
   bottom: ScanPenLine;
   /** 학생 잉크의 가로 범위(mm) — 없으면 빈 줄 */
   ink: [number, number] | null;
+  /** 선생님 빨간 펜의 가로 범위(mm) — 이 범위에는 말을 쓰지 않는다 */
+  marked?: [number, number];
   /** 마지막 인쇄 줄 아래의 좁은 띠(문항 사이 점선 위) — 글줄이 아니라 빨간 글을 쓸 여백 */
   margin?: true;
 };
@@ -58,7 +73,11 @@ export function findScanPenRows(photo: ScanGray, box: ScanBox): ScanPenRow[] {
     const prof: number[] = [];
     const v = new Uint8Array(xb - xa);
     for (let y = yA; y < yB; y++) {
-      for (let x = xa; x < xb; x++) v[x - xa] = photo.data[y * photo.width + x];
+      // 선생님 빨간 펜은 종이로 본다 — 인쇄 줄 찾기를 흔들지 않게.
+      for (let x = xa; x < xb; x++) {
+        const i = y * photo.width + x;
+        v[x - xa] = photo.teacher?.[i] ? 255 : photo.data[i];
+      }
       v.sort();
       prof.push(v[v.length >> 1]);
     }
@@ -155,6 +174,7 @@ export function findScanPenRows(photo: ScanGray, box: ScanBox): ScanPenRow[] {
     const x0 = Math.round((box.x + 1) * sx);
     const x1 = Math.round((box.x + box.width - 1) * sx);
     const cols = new Uint16Array(x1 - x0);
+    const tcols = new Uint16Array(x1 - x0);
     for (let x = x0; x < x1; x++) {
       const mmx = x / sx;
       // 인쇄 줄 가까이 0.8mm 는 뺀다 — 줄 자체와 윗줄에서 내려온 획.
@@ -162,30 +182,41 @@ export function findScanPenRows(photo: ScanGray, box: ScanBox): ScanPenRow[] {
       const yb = Math.round(
         (penY(bottom, left, mmx) - (margin ? 1.3 : 0.8)) * sy,
       );
-      for (let y = Math.max(0, ya); y < Math.min(photo.height, yb); y++)
-        if (photo.data[y * photo.width + x] < inkDark) cols[x - x0]++;
+      for (let y = Math.max(0, ya); y < Math.min(photo.height, yb); y++) {
+        const i = y * photo.width + x;
+        if (photo.teacher?.[i]) tcols[x - x0]++;
+        else if (photo.data[i] < inkDark) cols[x - x0]++;
+      }
     }
     const win = Math.max(2, Math.round(1.5 * sx));
     const need = Math.max(4, Math.round(0.6 * win));
-    let first = -1;
-    let lastInk = -1;
-    let sum = 0;
-    for (let k = 0; k < cols.length; k++) {
-      sum += cols[k];
-      if (k >= win) sum -= cols[k - win];
-      if (sum >= need) {
-        if (first < 0) first = k - win + 1;
-        lastInk = k;
+    const span = (counts: Uint16Array, minMm: number) => {
+      let first = -1;
+      let lastInk = -1;
+      let sum = 0;
+      for (let k = 0; k < counts.length; k++) {
+        sum += counts[k];
+        if (k >= win) sum -= counts[k - win];
+        if (sum >= need) {
+          if (first < 0) first = k - win + 1;
+          lastInk = k;
+        }
       }
-    }
+      return first >= 0 && (lastInk - first) / sx >= minMm
+        ? ([box.x + 1 + Math.max(0, first) / sx, box.x + 1 + lastInk / sx] as [
+            number,
+            number,
+          ])
+        : null;
+    };
+    // 선생님 표시는 짧아도(✓ · 동그라미 한 획) 자리를 막는다.
+    const marked = photo.teacher ? span(tcols, 1.5) : null;
     rows.push({
       top,
       bottom,
       ...(margin ? { margin: true as const } : {}),
-      ink:
-        first >= 0 && (lastInk - first) / sx >= 4
-          ? [box.x + 1 + Math.max(0, first) / sx, box.x + 1 + lastInk / sx]
-          : null,
+      ink: span(cols, 4),
+      ...(marked ? { marked } : {}),
     });
   }
   return rows;
@@ -245,16 +276,25 @@ export function placeScanNotes(input: {
   const lastInk = input.rows.findLastIndex((r) => written.includes(r));
   const emptyRows = input.rows
     .slice(lastInk + 1)
-    .filter((r) => !r.margin && !r.ink);
+    .filter((r) => !r.margin && !r.ink && !r.marked);
   // 여백 띠는 동그라미 끝자락 같은 짧은 잉크가 왼쪽에 걸려 있으면 그 뒤부터 쓴다.
   const marginRow = input.rows.find((r) => r.margin);
+  // 여백 띠의 선생님 표시는 학생 잉크처럼 «앞에 걸린 것»으로 본다.
+  const marginInk =
+    marginRow &&
+    (marginRow.ink && marginRow.marked
+      ? ([
+          Math.min(marginRow.ink[0], marginRow.marked[0]),
+          Math.max(marginRow.ink[1], marginRow.marked[1]),
+        ] as [number, number])
+      : (marginRow.ink ?? marginRow.marked ?? null));
   const marginStart =
     marginRow &&
-    (!marginRow.ink
+    (!marginInk
       ? input.box.x + 2
-      : marginRow.ink[1] - marginRow.ink[0] <= 15 &&
-          marginRow.ink[1] < input.box.x + input.box.width / 3
-        ? marginRow.ink[1] + 3
+      : marginInk[1] - marginInk[0] <= 15 &&
+          marginInk[1] < input.box.x + input.box.width / 3
+        ? marginInk[1] + 3
         : null);
   const margin = marginStart != null ? marginRow : undefined;
   type Spot = NonNullable<ScanNotePlace["say"]>;
@@ -275,10 +315,11 @@ export function placeScanNotes(input: {
     })),
     ...(margin ? [marginSpot(marginStart!)] : []),
     ...written
-      .map((r) => ({
-        x: r.ink![1] + 8,
-        baseline: penY(r.bottom, input.box.x, r.ink![1] + 8) - 1.2,
-        width: input.box.x + input.box.width - 2 - (r.ink![1] + 8),
+      .map((r) => ({ r, end: Math.max(r.ink![1], r.marked?.[1] ?? 0) + 8 }))
+      .map(({ r, end }) => ({
+        x: end,
+        baseline: penY(r.bottom, input.box.x, end) - 1.2,
+        width: input.box.x + input.box.width - 2 - end,
         slope: r.bottom.slope,
         size: SAY_MM,
       }))

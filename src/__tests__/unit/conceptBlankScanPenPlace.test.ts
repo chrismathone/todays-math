@@ -118,6 +118,65 @@ describe("red pen placement on a flattened scan photo", () => {
     ).toEqual([null]);
   });
 
+  it("keeps the teacher's red writing out of the student's rows and does not write the note over it", () => {
+    // 원장님 2026-12-04 «선생님이 첨삭한 글씨는 알아서 걸러서 첨삭할 수 있게»
+    const { photo, rules } = sheet(0, [
+      [20, 170],
+      [20, 110],
+    ]);
+    const teacher = new Uint8Array(photo.data.length);
+    const red = (x0: number, x1: number, base: number) => {
+      for (let x = x0 * PX; x < x1 * PX; x++) {
+        if (x % 7 > 4) continue;
+        for (let dy = 1.2; dy < 4.5; dy += 0.25) {
+          const i = Math.round((base - dy) * PX) * photo.width + x;
+          photo.data[i] = 90; // 빨간 펜은 회색으로 바꾸면 어둡다
+          teacher[i] = 1;
+        }
+      }
+    };
+    red(120, 175, rules[1]); // 학생 둘째 줄 오른쪽 빈자리에 선생님 글
+    red(30, 120, rules[2]); // 학생 글 아래 빈 줄에 선생님 글
+    const rows = findScanPenRows({ ...photo, teacher }, box).filter(
+      (r) => !r.margin,
+    );
+    expect(rows[1].ink![1]).toBeLessThan(115);
+    expect(rows[1].marked![1]).toBeGreaterThan(170);
+    expect(rows[2].ink).toBeNull();
+    expect(rows[2].marked).toBeTruthy();
+    const [place] = placeScanNotes({
+      box,
+      rows: findScanPenRows({ ...photo, teacher }, box),
+      text: "양수는 0보다 큰 수이고 음수는 0보다 작은 수이다 0은 양수도 음수도 아니다",
+      notes: [
+        {
+          quote: "0은 양수도 음수도 아니다",
+          say: "0은 어느 쪽인지 답해 보세요.",
+        },
+      ],
+    });
+    // 밑줄은 학생 글에만 — 선생님 글까지 늘어나지 않는다
+    expect(place!.underline.at(-1)!.x1).toBeLessThan(115);
+    // 말은 선생님 글이 든 빈 줄(rules[2] 위)이 아니고 그 글을 덮지도 않는다
+    const say = place!.say!;
+    const onTeacherRow = Math.abs(say.baseline - (rules[2] - 1.2)) < 1;
+    const overRightGap =
+      Math.abs(say.baseline - (rules[1] - 1.2)) < 1 && say.x < 176;
+    expect(onTeacherRow).toBe(false);
+    expect(overRightGap).toBe(false);
+  });
+
+  it("classifies saturated red ink as the teacher's and dark grey or blue as the student's", async () => {
+    const { scanTeacherInk } =
+      await import("@/lib/concept-blank/scan/penPlace");
+    expect(scanTeacherInk(200, 50, 60)).toBe(true);
+    expect(scanTeacherInk(230, 120, 140)).toBe(true); // 연한 빨강 · 분홍
+    expect(scanTeacherInk(60, 60, 65)).toBe(false); // 연필
+    expect(scanTeacherInk(40, 50, 120)).toBe(false); // 파란 펜
+    expect(scanTeacherInk(228, 225, 215)).toBe(false); // 종이
+    expect(scanTeacherInk(200, 170, 120)).toBe(false); // 누런 그늘
+  });
+
   it("returns no rows for a blank photo with no printed rules", () => {
     const photo = {
       width: 840,
