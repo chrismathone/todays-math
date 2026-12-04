@@ -224,6 +224,60 @@ describe("scan confirmation and evidence UI", () => {
     expect(photo.mock.calls[0][1]).not.toHaveProperty("allowUnmatched");
   });
 
+  it("tells the person at the camera why a photo was refused, in a card over the screen", async () => {
+    // 원장님 2026-12-04 «왜 거절되었는지 촬영하는 사용자 입장에선 이유도 알 수 없는데» —
+    // 2쪽이 세 번 거절됐는데 이유 줄은 화면 맨 위(찍기 단추 위로 밀려 안 보이는 자리)에만 있었다.
+    const capturing = {
+      ...view,
+      state: "capturing" as const,
+      photos: [],
+      readings: [],
+    };
+    const reason =
+      "사진 속 QR을 읽지 못했습니다. QR과 네 모서리가 모두 보이게 다시 찍어 주세요.";
+    const photo = vi.fn().mockRejectedValue(new ScanRequestError(reason, 400));
+    const { container } = render(
+      <ScanApp
+        destination={{
+          p: view.printedSheetId,
+          page: 1,
+          part: "student",
+          submission: view.id,
+        }}
+        source={{
+          ...scanSource,
+          issue: vi.fn().mockResolvedValue({
+            id: view.printedSheetId,
+            role: "student",
+            title: "개념 백지",
+            pageCount: 1,
+            snapshot: view.snapshot,
+            students: [view.student],
+          }),
+          get: vi.fn().mockResolvedValue(capturing),
+          photoUrl: source.photoUrl,
+          photo,
+          job: vi.fn(),
+        }}
+      />,
+    );
+    await screen.findByText(
+      "네 모서리의 작은 네모가 모두 사진에 들어와야 합니다.",
+    );
+    fireEvent.change(
+      container.querySelector('input[aria-label="카메라 사진"]')!,
+      { target: { files: [new File(["x"], "a.jpg", { type: "image/jpeg" })] } },
+    );
+    const card = await screen.findByRole("alertdialog");
+    expect(card).toHaveTextContent("사진을 저장하지 못했습니다");
+    expect(card).toHaveTextContent(reason);
+    expect(screen.getByRole("button", { name: "다시 찍기" })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "닫기" }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    // 닫은 뒤에도 이유는 화면에 남는다.
+    expect(screen.getByRole("alert")).toHaveTextContent(reason);
+  });
+
   it("opens a confidently read field from the photo and lets a failed draft be discarded", async () => {
     const ref = createRef<{ focus: (slotId: string) => void }>();
     const onDirty = vi.fn();

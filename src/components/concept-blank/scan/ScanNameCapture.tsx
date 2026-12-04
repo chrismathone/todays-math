@@ -5,7 +5,11 @@ import type { ScanNameCaptureView } from "@/contracts/conceptBlankScanName.contr
 import { encodeScanPhoto, SCAN_PHOTO_ACCEPT } from "./image";
 import type { ScanSource } from "./api";
 import s from "./scan.module.css";
-import { ScanCornerGuide, ScanCornerRetry } from "./ScanCornerGuide";
+import {
+  ScanCornerGuide,
+  ScanCornerRetry,
+  scanPhotoRefusal,
+} from "./ScanCornerGuide";
 import { SCAN_CORNERS_MISSING } from "@/contracts/conceptBlankScanPhoto.contract";
 import { SCAN_JOB_DETAIL, ScanProgress } from "./ScanProgress";
 
@@ -33,6 +37,7 @@ export function ScanNameCapture({
   const input = useRef<HTMLInputElement>(null),
     camera = useRef<HTMLInputElement>(null),
     [cornerFile, setCornerFile] = useState<File>(),
+    [refused, setRefused] = useState<string>(),
     opener = useRef<HTMLButtonElement>(null),
     autoOpened = useRef<string | null>(null),
     linking = useRef(false),
@@ -108,6 +113,7 @@ export function ScanNameCapture({
   const photo = (file?: File) => {
     if (!file) return;
     setCornerFile(undefined);
+    setRefused(undefined);
     void act(async () => {
       setUploading(Date.now());
       const result = await (async () => {
@@ -127,6 +133,8 @@ export function ScanNameCapture({
             setCornerFile(file);
             return null;
           }
+          // 그 밖의 거절 — 까닭을 찍는 사람 눈앞에.
+          setRefused(scanPhotoRefusal(cause));
           throw cause;
         } finally {
           setUploading(undefined);
@@ -152,13 +160,18 @@ export function ScanNameCapture({
   const waiting = busy || !!view?.job;
   return (
     <section aria-label="1쪽 촬영">
-      {cornerFile ? (
+      {cornerFile || refused ? (
         <ScanCornerRetry
+          reason={cornerFile ? undefined : refused}
           onRetake={() => {
             setCornerFile(undefined);
+            setRefused(undefined);
             camera.current?.click();
           }}
-          onCancel={() => setCornerFile(undefined)}
+          onCancel={() => {
+            setCornerFile(undefined);
+            setRefused(undefined);
+          }}
         />
       ) : null}
       {view?.job ? (

@@ -6,6 +6,12 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
+vi.mock("@/components/concept-blank/scan/image", async (load) => ({
+  ...(await load<typeof import("@/components/concept-blank/scan/image")>()),
+  encodeScanPhoto: vi.fn(async () => ({
+    dataUrl: "data:image/jpeg;base64,AA",
+  })),
+}));
 import { ScanNameCapture } from "@/components/concept-blank/scan/ScanNameCapture";
 import type { ScanSource } from "@/components/concept-blank/scan/api";
 import type { ScanNameCaptureView } from "@/contracts/conceptBlankScanName.contract";
@@ -78,4 +84,26 @@ it("offers the one similar roster name as a single tap and links only when press
     }),
   );
   await waitFor(() => expect(onLinked).toHaveBeenCalled());
+});
+
+it("shows why the first-page photo was refused in a card over the screen", async () => {
+  // 원장님 2026-12-04 «왜 거절되었는지 촬영하는 사용자 입장에선 이유도 알 수 없는데»
+  const reason =
+    "사진 속 QR을 읽지 못했습니다. QR과 네 모서리가 모두 보이게 다시 찍어 주세요.";
+  const source = {
+    nameStart: vi.fn(async () => {
+      throw new Error(reason);
+    }),
+  } as unknown as ScanSource;
+  const { container } = render(
+    <ScanNameCapture issueId={issueId} source={source} onLinked={vi.fn()} />,
+  );
+  fireEvent.change(container.querySelector('input[capture="environment"]')!, {
+    target: { files: [new File(["x"], "a.jpg", { type: "image/jpeg" })] },
+  });
+  const card = await screen.findByRole("alertdialog");
+  expect(card.textContent).toContain("사진을 저장하지 못했습니다");
+  expect(card.textContent).toContain(reason);
+  fireEvent.click(screen.getByRole("button", { name: "닫기" }));
+  await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
 });

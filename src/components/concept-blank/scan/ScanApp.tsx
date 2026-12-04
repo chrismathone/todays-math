@@ -26,7 +26,11 @@ import { ScanPhotoPreview } from "./ScanPhoto";
 import { ScanResults } from "./ScanResults";
 import { SCAN_JOB_DETAIL, ScanProgress, scanJobLabel } from "./ScanProgress";
 import s from "./scan.module.css";
-import { ScanCornerGuide, ScanCornerRetry } from "./ScanCornerGuide";
+import {
+  ScanCornerGuide,
+  ScanCornerRetry,
+  scanPhotoRefusal,
+} from "./ScanCornerGuide";
 import { SCAN_CORNERS_MISSING } from "@/contracts/conceptBlankScanPhoto.contract";
 
 const stateName = {
@@ -60,6 +64,7 @@ export default function ScanApp({
   const deleteButton = useRef<HTMLButtonElement>(null);
   const camera = useRef<HTMLInputElement>(null);
   const [cornerFile, setCornerFile] = useState<File>();
+  const [refused, setRefused] = useState<string>();
   const upload = useRef<HTMLInputElement>(null);
   const startKey = useRef<{ studentId?: string; requestId: string }>(undefined);
   const acceptView = useCallback(
@@ -178,10 +183,14 @@ export default function ScanApp({
   const photoInput = (file?: File) => {
     if (!file || !view) return;
     setCornerFile(undefined);
+    setRefused(undefined);
     void run(async () => {
       setProgress({ label: "사진을 올리는 중", at: Date.now() });
       try {
-        const encoded = await encodeScanPhoto(file);
+        const encoded = await encodeScanPhoto(file).catch((cause: unknown) => {
+          setRefused(scanPhotoRefusal(cause));
+          throw cause;
+        });
         const result = await source
           .photo(view.id, {
             revision: view.revision,
@@ -196,6 +205,8 @@ export default function ScanApp({
               setCornerFile(file);
               return null;
             }
+            // 그 밖의 거절 — 까닭을 찍는 사람 눈앞에(이유 줄은 찍기 단추 위로 밀려 안 보인다).
+            setRefused(scanPhotoRefusal(cause));
             throw cause;
           });
         if (!result) return;
@@ -269,13 +280,18 @@ export default function ScanApp({
   const jobStarted = view?.job ? Date.parse(view.job.startedAt) : undefined;
   return (
     <main className={s.app}>
-      {cornerFile ? (
+      {cornerFile || refused ? (
         <ScanCornerRetry
+          reason={cornerFile ? undefined : refused}
           onRetake={() => {
             setCornerFile(undefined);
+            setRefused(undefined);
             camera.current?.click();
           }}
-          onCancel={() => setCornerFile(undefined)}
+          onCancel={() => {
+            setCornerFile(undefined);
+            setRefused(undefined);
+          }}
         />
       ) : null}
       {view?.job && !canReclaim ? (
