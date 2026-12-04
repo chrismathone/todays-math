@@ -1,86 +1,125 @@
-/* 채점 기록 — 사진 채점 화면(scan.module.css)의 틀과 토큰을 그대로 쓰고, 목록 | 고른 답안의 배치만 더한다. */
-.modes {
-  display: inline-flex;
-  margin-bottom: 12px;
-  border: 1px solid var(--learn-control);
-  border-radius: 8px;
-  overflow: hidden;
-}
-/* 두 겹 클래스 — 화면 전체 단추 규칙(.app button, 0-1-1)을 이긴다. */
-.modes.modes button {
-  min-height: 40px;
-  border: 0;
-  border-radius: 0;
-  color: var(--learn-muted);
-}
-.modes.modes button + button {
-  border-left: 1px solid var(--learn-control);
-}
-.modes.modes button[aria-pressed="true"] {
-  background: var(--learn-accent);
-  color: #fff;
-}
+/* 채점 기록 — 사진 채점 화면(scan.module.css)의 틀과 토큰을 그대로 쓰고, 거르기 줄 · 제출 목록 표만 더한다.
+   기본은 전체 목록(원장님 2026-12-04 «기본적으로 전체가 보이게 리스트뷰»). */
 .filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 20px;
-  padding-bottom: 12px;
+  align-items: center;
+  gap: 10px 24px;
+  padding-bottom: 16px;
   border-bottom: 1px solid var(--learn-track);
 }
 .filter {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   min-width: 0;
 }
+/* 두 겹 클래스 — 화면 전체 규칙(.app label 의 세로 쌓기 · .app button, 0-1-1)을 이긴다. */
+.filters.filters label {
+  display: inline;
+  margin: 0;
+}
 .filterName {
+  flex-shrink: 0;
+  white-space: nowrap;
   color: var(--learn-muted);
+  font-size: 13px;
   font-weight: 600;
 }
-.filterValue {
-  font-weight: 700;
-}
-.filter select,
-.filter input {
+.filters.filters button,
+.filters.filters select,
+.filters.filters input {
+  height: 40px;
   min-height: 40px;
-  padding: 6px 10px;
+  padding: 6px 12px;
   border: 1px solid var(--learn-control);
   border-radius: 8px;
   background: var(--learn-surface);
   color: var(--learn-ink);
   font: inherit;
 }
-.panes {
-  display: grid;
-  gap: 20px;
-  margin-top: 16px;
+.filters.filters .pick {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
 }
-.rows {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.empty {
+  margin: 24px 0;
+  color: var(--learn-muted);
 }
-.rows li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 0;
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 제출 목록 — 한 줄에 한 제출. 행은 누르는 자리가 아니다(D-30: 행 hover · 손가락 없음 — «열기» 단추만). */
+.table {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.table th {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--learn-control);
+  color: var(--learn-muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+.table td {
+  padding: 10px 8px;
   border-bottom: 1px solid var(--learn-track);
+  vertical-align: middle;
 }
-/* 고른 줄 — 표시일 뿐 누르는 자리가 아니다(D-30: 행에 hover · 손가락 없음). */
-.rows li[aria-current="true"] {
-  box-shadow: inset 3px 0 0 var(--learn-accent);
-  padding-left: 10px;
+.when {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
-.rowText {
-  display: grid;
-  min-width: 0;
+.who strong {
+  display: block;
+  font-weight: 700;
 }
-.rowText .meta,
-.rowText span {
-  margin: 2px 0 0;
+.sub {
+  display: block;
+  color: var(--learn-muted);
+  font-size: 12px;
+}
+.state,
+.photo {
+  white-space: nowrap;
+  color: var(--learn-muted);
+}
+.verdicts {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.open {
+  width: 1%;
+  text-align: right;
+}
+.table button {
+  min-height: 36px;
+  padding: 6px 14px;
+  white-space: nowrap;
+}
+.more {
+  margin-top: 12px;
+}
+
+.detailHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--learn-track);
 }
 .detailHead h2 {
   margin: 0;
@@ -90,31 +129,56 @@
 .detailHead h2:focus {
   outline: none;
 }
-.back {
-  margin-bottom: 8px;
+.detailHead p {
+  margin: 4px 0 0;
 }
-/* 폰: 목록 → 답안으로 쌓는다(한 쪽 폭을 사진에). */
-@media (max-width: 959px) {
-  .panes[data-open] .list {
+
+/* 폰: 표의 한 줄을 세 줄로 쌓는다 — 날짜 · 학생 / 지면 / 상태 · 사진 · 판정, «열기»는 오른쪽 가운데. */
+@media (max-width: 719px) {
+  .table thead {
     display: none;
   }
-  .panes:not([data-open]) .detail {
+  .table tr {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    padding: 12px 76px 12px 0;
+    border-bottom: 1px solid var(--learn-track);
+  }
+  .table td {
+    padding: 0;
+    border: 0;
+  }
+  .who {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .who strong,
+  .who .sub {
+    display: inline;
+  }
+  .who .sub {
+    margin-left: 6px;
+  }
+  .sheet {
+    flex-basis: 100%;
+  }
+  .state,
+  .photo,
+  .verdicts {
+    font-size: 13px;
+    white-space: normal;
+  }
+  .verdicts:empty {
     display: none;
   }
-}
-/* PC: 목록과 고른 답안을 나란히 — 사진은 오른쪽 한 폭을 다 쓴다. */
-@media (min-width: 960px) {
-  .panes {
-    grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
-    align-items: start;
-  }
-  .list {
-    position: sticky;
-    top: 16px;
-    max-height: calc(100vh - 32px);
-    overflow: auto;
-  }
-  .back {
-    display: none;
+  .open {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    width: auto;
+    transform: translateY(-50%);
   }
 }

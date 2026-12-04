@@ -60,6 +60,8 @@ const sheetQuery = (printedSheetId: string, extra = {}) =>
     ...day,
     ...extra,
   });
+const allQuery = (extra = {}) =>
+  scanRecordsQuerySchema.parse({ by: "all", ...day, ...extra });
 const empty = { items: [], nextCursor: null };
 const pick = (
   kind: "class" | "student" | "sheet",
@@ -225,6 +227,83 @@ it("uses the current sheet and class fences for lists and all picker kinds", asy
   await expect(
     scanRecordChoices(peer, pick("class"), local.db),
   ).rejects.toMatchObject({ status: 403 });
+});
+
+it("lists everything the viewer may see by default, and narrows by student and sheet together (원장님 2026-12-04)", async () => {
+  vi.stubEnv("AUTH_SECRET", randomUUID());
+  const own = await scanWorld(local),
+    other = await scanWorld(local);
+  const studentB = randomUUID();
+  await local.db.query(
+    `INSERT INTO "student"(id,class_id,name,updated_at) VALUES ($1::uuid,$2::uuid,'학생 둘',now())`,
+    [studentB, own.classA],
+  );
+  const a = await insertSubmission(own);
+  const firstSheet = own.issued.id;
+  await nextScanSheet(local, own); // own.issued 가 새 지면으로 바뀐다
+  const b = await insertSubmission(own, {
+    studentId: studentB,
+    createdAt: "2030-12-04T01:00:00.000Z",
+  });
+  const foreign = await insertSubmission(other);
+  const ids = async (
+    actor: { kind: "teacher"; id: string },
+    query = allQuery(),
+  ) =>
+    (await listScanRecords(actor, query, local.db)).items.map(
+      (row) => row.submissionId,
+    );
+
+  // 기본 — 고르지 않아도 범위 안 전체, 최신순. 다른 지점 · 다른 강사의 것은 없다.
+  expect(await ids(own.teacher)).toEqual([b, a]);
+  expect(await ids(teacher(own.userB))).toEqual([]);
+  expect(await ids(other.teacher)).toEqual([foreign]);
+  // 거르기는 겹쳐진다.
+  expect(await ids(own.teacher, allQuery({ studentId: studentB }))).toEqual([
+    b,
+  ]);
+  expect(
+    await ids(own.teacher, allQuery({ printedSheetId: firstSheet })),
+  ).toEqual([a]);
+  expect(
+    await ids(
+      own.teacher,
+      allQuery({ studentId: studentB, printedSheetId: firstSheet }),
+    ),
+  ).toEqual([]);
+  // 다른 지점의 학생 · 지면을 넣어도 새지 않는다.
+  expect(
+    await ids(own.teacher, allQuery({ studentId: other.studentA })),
+  ).toEqual([]);
+  expect(
+    await ids(own.teacher, allQuery({ printedSheetId: other.issued.id })),
+  ).toEqual([]);
+  expect(await ids(own.teacher, allQuery({ classId: other.classA }))).toEqual(
+    [],
+  );
+  // 같은 지점 원장은 지점 전체를 본다 — 그래도 다른 지점은 아니다.
+  await local.db.query(
+    `UPDATE "user" SET is_admin=true,branch_role='owner'::branch_role WHERE id=$1::uuid`,
+    [own.userB],
+  );
+  expect(await ids(teacher(own.userB))).toEqual([b, a]);
+  // 커서는 거르기 묶음에 묶인다.
+  const page = await listScanRecords(
+    own.teacher,
+    allQuery({ limit: 1 }),
+    local.db,
+  );
+  expect(page.items.map((row) => row.submissionId)).toEqual([b]);
+  const cursor = page.nextCursor!;
+  expect(await ids(own.teacher, allQuery({ limit: 1, cursor }))).toEqual([a]);
+  for (const changed of [
+    allQuery({ limit: 1, cursor, studentId: studentB }),
+    allQuery({ limit: 1, cursor, printedSheetId: firstSheet }),
+    studentQuery(own.studentA, { limit: 1, cursor }),
+  ])
+    await expect(
+      listScanRecords(own.teacher, changed, local.db),
+    ).rejects.toMatchObject({ status: 400 });
 });
 
 it("enforces the same current enrollment row and exclusive transfer day", async () => {

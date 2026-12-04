@@ -54,6 +54,14 @@ const withinRange = <T extends { from: string; to: string }>(
 };
 export const scanRecordsQuerySchema = z
   .discriminatedUnion("by", [
+    /** 기본 목록 — 보는 교사의 범위 안 제출 전체, 최신순(원장님 2026-12-04 «기본적으로 전체가 보이게 리스트뷰»).
+     *  학생 · 지면은 좁히는 거르기다. `student` · `sheet` 는 열려 있던 옛 화면을 위해 남긴다. */
+    z.strictObject({
+      by: z.literal("all"),
+      studentId: uuid.optional(),
+      printedSheetId: uuid.optional(),
+      ...queryBase,
+    }),
     z.strictObject({
       by: z.literal("student"),
       studentId: uuid,

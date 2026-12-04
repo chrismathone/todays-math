@@ -135,8 +135,12 @@ const LATEST_GRADES = `SELECT DISTINCT ON (g.target_id)
 const cursorPosition = z.tuple([z.iso.datetime(), z.uuid()]);
 const invalidCursor = () =>
   new ScanAccessError("목록의 다음 쪽을 다시 불러와 주세요.", 400);
-const queryTarget = (query: ScanRecordsQuery) =>
-  query.by === "student" ? query.studentId : query.printedSheetId;
+/** 세 꼴(`all` · 옛 `student` · 옛 `sheet`)을 학생 · 지면 거르기 둘로 — 없으면 거르지 않는다. */
+const queryFilters = (query: ScanRecordsQuery) => ({
+  studentId: query.by === "sheet" ? undefined : query.studentId?.toLowerCase(),
+  sheetId:
+    query.by === "student" ? undefined : query.printedSheetId?.toLowerCase(),
+});
 
 function cursorSignature(
   viewerId: string,
@@ -145,11 +149,13 @@ function cursorSignature(
 ) {
   const secret = process.env.AUTH_SECRET;
   if (!secret) throw new Error("채점 기록 커서 서명 설정이 없습니다.");
+  const { studentId, sheetId } = queryFilters(query);
   const scope = [
-    "concept-blank/scan/records/v1",
+    "concept-blank/scan/records/v2",
     viewerId,
     query.by,
-    queryTarget(query).toLowerCase(),
+    studentId ?? null,
+    sheetId ?? null,
     query.classId?.toLowerCase() ?? null,
     query.from,
     query.to,
@@ -203,16 +209,13 @@ export async function listScanRecords(
 ): Promise<ScanRecordsPage> {
   const viewer = await recordsViewer(actor, sql);
   const cursor = decodeCursor(viewer.id, query);
-  const byStudent = query.by === "student";
-  const scope = await recordsScope(
-    sql,
-    viewer,
-    byStudent ? undefined : query.printedSheetId,
-  );
+  const { studentId, sheetId } = queryFilters(query);
+  const scope = await recordsScope(sql, viewer, sheetId);
   const rows = await sql.query<ListedRecord>(
-    `WITH ${scopedRecords(byStudent ? "s.id=$8::uuid" : undefined)}, page AS (
+    `WITH ${scopedRecords("($8::uuid IS NULL OR s.id=$8::uuid)")}, page AS (
       SELECT r.* FROM records r
-      WHERE ${byStudent ? "r.student_id" : "r.sheet_id"}=$8::uuid AND ${IN_KST_PERIOD}
+      WHERE ($8::uuid IS NULL OR r.student_id=$8::uuid)
+        AND ($14::uuid IS NULL OR r.sheet_id=$14::uuid) AND ${IN_KST_PERIOD}
         AND ($11::timestamptz IS NULL OR (r.created_at,r.id) < ($11::timestamptz,$12::uuid))
       ORDER BY r.created_at DESC,r.id DESC LIMIT $13::integer
     )
@@ -240,12 +243,13 @@ export async function listScanRecords(
       ...scope,
       kstRelationshipDay(),
       query.classId ?? null,
-      queryTarget(query),
+      studentId ?? null,
       query.from,
       query.to,
       cursor?.[0] ?? null,
       cursor?.[1] ?? null,
       query.limit + 1,
+      sheetId ?? null,
     ],
   );
   const items = rows.slice(0, query.limit).map((row): ScanRecordRow => ({
@@ -386,7 +390,7 @@ export async function latestScanTargetResults(
       ...scope,
       kstRelationshipDay(),
       null,
-      queryTarget(query),
+      input.studentId,
       query.from,
       query.to,
     ],

@@ -58,9 +58,9 @@ export const scanRecordsSource: ScanRecordsSource = {
       "/api/concept-blank/scan/submissions",
       {
         by: query.by,
-        ...(query.by === "student"
-          ? { studentId: query.studentId }
-          : { printedSheetId: query.printedSheetId }),
+        studentId: query.by === "sheet" ? undefined : query.studentId,
+        printedSheetId:
+          query.by === "student" ? undefined : query.printedSheetId,
         classId: query.classId,
         from: query.from,
         to: query.to,

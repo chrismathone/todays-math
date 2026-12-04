@@ -21,7 +21,6 @@ import s from "@/components/concept-blank/scan/scan.module.css";
 import r from "./records.module.css";
 import { scanRecordsSource, type ScanRecordsSource } from "./recordsSource";
 
-type By = "student" | "sheet";
 type Picked = { id: string; label: string };
 type Period = "7" | "30" | "custom";
 const DAY = 86_400_000;
@@ -62,7 +61,6 @@ function photoLine(row: ScanRecordRow) {
 
 /** 주소의 고르기 — 폰의 뒤로 가기가 목록으로 돌아오고, 같은 주소를 다시 열면 같은 자리다. */
 type UrlState = {
-  by: By;
   student?: string;
   sheet?: string;
   class?: string;
@@ -75,7 +73,6 @@ function readUrl(search: string): UrlState {
   const params = new URLSearchParams(search);
   const period = params.get("period");
   return {
-    by: params.get("by") === "sheet" ? "sheet" : "student",
     student: params.get("student") ?? undefined,
     sheet: params.get("sheet") ?? undefined,
     class: params.get("class") ?? undefined,
@@ -87,7 +84,6 @@ function readUrl(search: string): UrlState {
 }
 function writeUrl(state: UrlState) {
   const params = new URLSearchParams();
-  params.set("by", state.by);
   for (const key of [
     "student",
     "sheet",
@@ -102,7 +98,8 @@ function writeUrl(state: UrlState) {
 }
 
 /**
- * 채점 기록 — 교사가 학생별(기본) · 지면별로 사진 채점 제출을 모아 보고, 한 답안을 골라 «사진 | 첨삭» 결과를 같은 화면에서 본다
+ * 채점 기록 — 교사가 볼 수 있는 사진 채점 제출 전체를 최신순 목록으로 보고(반 · 학생 · 지면 · 기간으로 좁힌다),
+ * 한 답안을 열어 «사진 | 첨삭» 결과를 본다. 원장님 2026-12-04 «기본적으로 전체가 보이게 리스트뷰»
  * (원장님 2026-12-04 · 리드 · Codex 합의 W1 — `docs/planning/tracks/reports/cb-scan-records-consult-codex-20261204.md`).
  * 목록은 사진을 하나도 받지 않는다 — 사진은 고른 답안의 결과 화면이 보이는 쪽만 받는다.
  */
@@ -117,7 +114,7 @@ export default function ScanRecordsApp({
 }) {
   const [url, setUrl] = useState<UrlState>(() =>
     typeof window === "undefined"
-      ? { by: "student", period: "30" }
+      ? { period: "30" }
       : readUrl(window.location.search),
   );
   const [labels, setLabels] = useState<Record<string, string>>({});
@@ -150,25 +147,16 @@ export default function ScanRecordsApp({
           from: kstDaysBefore(today, (url.period === "7" ? 7 : 30) - 1),
           to: today,
         };
-  const target = url.by === "student" ? url.student : url.sheet;
-  const query: ScanRecordsQuery | null = target
-    ? url.by === "student"
-      ? {
-          by: "student",
-          studentId: target,
-          classId: url.class,
-          ...range,
-          limit: 20,
-        }
-      : {
-          by: "sheet",
-          printedSheetId: target,
-          classId: url.class,
-          ...range,
-          limit: 20,
-        }
-    : null;
-  const queryKey = query ? JSON.stringify(query) : "";
+  // 기본은 전체 목록 — 반 · 학생 · 지면은 좁히는 거르기다(원장님 2026-12-04 «기본적으로 전체가 보이게 리스트뷰»).
+  const query: ScanRecordsQuery = {
+    by: "all",
+    ...(url.student ? { studentId: url.student } : {}),
+    ...(url.sheet ? { printedSheetId: url.sheet } : {}),
+    ...(url.class ? { classId: url.class } : {}),
+    ...range,
+    limit: 20,
+  };
+  const queryKey = JSON.stringify(query);
 
   const go = useCallback((next: UrlState, push = false) => {
     setUrl(next);
@@ -188,9 +176,8 @@ export default function ScanRecordsApp({
   const rows = current?.rows ?? [];
   const cursor = current?.cursor ?? null;
   const error = current?.error ?? "";
-  const loading = (!!queryKey && !current) || moreLoading;
+  const loading = !current || moreLoading;
   useEffect(() => {
-    if (!queryKey) return;
     const controller = new AbortController();
     source
       .list(JSON.parse(queryKey) as ScanRecordsQuery, controller.signal)
@@ -221,7 +208,7 @@ export default function ScanRecordsApp({
   }, [queryKey, source]);
 
   const more = async () => {
-    if (!query || !current?.cursor) return;
+    if (!current?.cursor) return;
     const key = queryKey;
     setMoreLoading(true);
     try {
@@ -295,15 +282,47 @@ export default function ScanRecordsApp({
   };
 
   const row = rows.find((item) => item.submissionId === openId);
-  const studentLabel =
-    (url.student && labels[url.student]) ||
-    (url.by === "student" && rows[0]?.student.name) ||
-    "";
-  const sheetLabel =
-    (url.sheet && labels[url.sheet]) ||
-    (url.by === "sheet" && rows[0]?.sheetTitle) ||
-    "";
-  const classLabel = (url.class && labels[url.class]) || "";
+  const studentLabel = url.student
+    ? labels[url.student] || rows[0]?.student.name || "고른 학생"
+    : "전체 학생";
+  const sheetLabel = url.sheet
+    ? labels[url.sheet] || rows[0]?.sheetTitle || "고른 지면"
+    : "전체 지면";
+  const classLabel = url.class ? labels[url.class] || "고른 반" : "전체 반";
+  const filter = (
+    kind: "class" | "student" | "sheet",
+    name: string,
+    value: string,
+  ) => (
+    <div className={r.filter}>
+      <span className={r.filterName}>{name}</span>
+      <button
+        type="button"
+        className={r.pick}
+        ref={
+          kind === "class"
+            ? classOpener
+            : kind === "student"
+              ? studentOpener
+              : sheetOpener
+        }
+        aria-haspopup="dialog"
+        aria-label={`${name} 고르기 — ${value}`}
+        onClick={() => setPicking(kind)}
+      >
+        {value}
+      </button>
+      {url[kind] ? (
+        <button
+          type="button"
+          aria-label={`${name} 거르기 해제`}
+          onClick={() => go({ ...url, [kind]: undefined, open: undefined })}
+        >
+          해제
+        </button>
+      ) : null}
+    </div>
+  );
 
   return (
     <main className={s.app}>
@@ -313,248 +332,194 @@ export default function ScanRecordsApp({
           <h1>채점 기록</h1>
         </header>
         <div className={s.body}>
-          <div className={r.modes} role="group" aria-label="찾는 방법">
-            {(
-              [
-                ["student", "학생별"],
-                ["sheet", "지면별"],
-              ] as const
-            ).map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={url.by === value}
-                onClick={() => go({ ...url, by: value, open: undefined })}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <div className={r.filters}>
-            <div className={r.filter}>
-              <span className={r.filterName}>반</span>
-              <span className={r.filterValue}>{classLabel || "전체 반"}</span>
-              <button
-                type="button"
-                ref={classOpener}
-                onClick={() => setPicking("class")}
-              >
-                반 고르기
-              </button>
-              {url.class ? (
-                <button
-                  type="button"
-                  onClick={() =>
-                    go({ ...url, class: undefined, open: undefined })
-                  }
-                >
-                  전체 반
-                </button>
-              ) : null}
-            </div>
-            {url.by === "student" ? (
+          {openId ? null : (
+            <div className={r.filters}>
               <div className={r.filter}>
-                <span className={r.filterName}>학생</span>
-                <span className={r.filterValue}>
-                  {url.student ? studentLabel || "고른 학생" : "고르지 않음"}
-                </span>
-                <button
-                  type="button"
-                  className={url.student ? undefined : s.primary}
-                  ref={studentOpener}
-                  onClick={() => setPicking("student")}
+                <label className={r.filterName} htmlFor="scan-records-period">
+                  기간
+                </label>
+                <select
+                  id="scan-records-period"
+                  value={url.period}
+                  onChange={(event) => {
+                    const period = event.target.value as Period;
+                    go({
+                      ...url,
+                      period,
+                      open: undefined,
+                      ...(period === "custom"
+                        ? { from: range.from, to: range.to }
+                        : { from: undefined, to: undefined }),
+                    });
+                  }}
                 >
-                  학생 고르기
-                </button>
-              </div>
-            ) : (
-              <div className={r.filter}>
-                <span className={r.filterName}>지면</span>
-                <span className={r.filterValue}>
-                  {url.sheet ? sheetLabel || "고른 지면" : "고르지 않음"}
-                </span>
-                <button
-                  type="button"
-                  className={url.sheet ? undefined : s.primary}
-                  ref={sheetOpener}
-                  onClick={() => setPicking("sheet")}
-                >
-                  지면 고르기
-                </button>
-              </div>
-            )}
-            <div className={r.filter}>
-              <label className={r.filterName} htmlFor="scan-records-period">
-                기간
-              </label>
-              <select
-                id="scan-records-period"
-                value={url.period}
-                onChange={(event) => {
-                  const period = event.target.value as Period;
-                  go({
-                    ...url,
-                    period,
-                    open: undefined,
-                    ...(period === "custom"
-                      ? { from: range.from, to: range.to }
-                      : { from: undefined, to: undefined }),
-                  });
-                }}
-              >
-                <option value="7">최근 7일</option>
-                <option value="30">최근 30일</option>
-                <option value="custom">기간 선택</option>
-              </select>
-              {url.period === "custom" ? (
-                <>
-                  <input
-                    type="date"
-                    aria-label="시작 날짜"
-                    value={url.from ?? range.from}
-                    max={today}
-                    onChange={(event) =>
-                      event.target.value &&
-                      go({ ...url, from: event.target.value, open: undefined })
-                    }
-                  />
-                  <input
-                    type="date"
-                    aria-label="끝 날짜"
-                    value={url.to ?? range.to}
-                    max={today}
-                    onChange={(event) =>
-                      event.target.value &&
-                      go({ ...url, to: event.target.value, open: undefined })
-                    }
-                  />
-                </>
-              ) : null}
-            </div>
-          </div>
-
-          <div className={r.panes} data-open={openId ? "" : undefined}>
-            <section className={r.list} aria-label="제출 목록">
-              {!target ? (
-                <p className={s.meta}>
-                  {url.by === "student"
-                    ? "학생을 고르면 그 학생의 제출이 나옵니다."
-                    : "지면을 고르면 그 지면의 학생별 제출이 나옵니다."}
-                </p>
-              ) : null}
-              {error ? <p role="alert">{error}</p> : null}
-              {target && !loading && !error && !rows.length ? (
-                <p className={s.meta}>이 기간에 제출이 없습니다.</p>
-              ) : null}
-              <ul className={r.rows}>
-                {rows.map((item) => {
-                  const name =
-                    url.by === "student"
-                      ? item.sheetTitle
-                      : `${item.student.name} · ${item.student.className}`;
-                  const verdicts = verdictLine(item);
-                  return (
-                    <li
-                      key={item.submissionId}
-                      aria-current={
-                        item.submissionId === openId ? "true" : undefined
+                  <option value="7">최근 7일</option>
+                  <option value="30">최근 30일</option>
+                  <option value="custom">기간 선택</option>
+                </select>
+                {url.period === "custom" ? (
+                  <>
+                    <input
+                      type="date"
+                      aria-label="시작 날짜"
+                      value={url.from ?? range.from}
+                      max={today}
+                      onChange={(event) =>
+                        event.target.value &&
+                        go({
+                          ...url,
+                          from: event.target.value,
+                          open: undefined,
+                        })
                       }
-                    >
-                      <div className={r.rowText}>
-                        <strong>{name}</strong>
-                        <span className={s.meta}>
-                          {kstDay(item.submittedAt)} ·{" "}
-                          {SCAN_STATE_NAMES[item.state]} · {photoLine(item)}
-                        </span>
-                        {verdicts ? (
-                          <span className={s.meta}>{verdicts}</span>
-                        ) : null}
-                      </div>
-                      <button
-                        type="button"
-                        aria-label={`${kstDay(item.submittedAt)} ${name} 열기`}
-                        onClick={() =>
-                          go({ ...url, open: item.submissionId }, true)
-                        }
-                      >
-                        열기
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
+                    />
+                    <input
+                      type="date"
+                      aria-label="끝 날짜"
+                      value={url.to ?? range.to}
+                      max={today}
+                      onChange={(event) =>
+                        event.target.value &&
+                        go({ ...url, to: event.target.value, open: undefined })
+                      }
+                    />
+                  </>
+                ) : null}
+              </div>
+              {filter("class", "반", classLabel)}
+              {filter("student", "학생", studentLabel)}
+              {filter("sheet", "지면", sheetLabel)}
+            </div>
+          )}
+
+          {openId ? null : (
+            <section aria-label="제출 목록">
+              {error ? <p role="alert">{error}</p> : null}
+              {!loading && !error && !rows.length ? (
+                <p className={r.empty}>이 기간에 제출이 없습니다.</p>
+              ) : null}
+              {rows.length ? (
+                <table className={r.table}>
+                  <thead>
+                    <tr>
+                      <th scope="col">제출일</th>
+                      <th scope="col">학생</th>
+                      <th scope="col">지면</th>
+                      <th scope="col">상태</th>
+                      <th scope="col">사진</th>
+                      <th scope="col">판정</th>
+                      <th scope="col">
+                        <span className={r.hidden}>열기</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((item) => {
+                      const verdicts = verdictLine(item);
+                      const when = kstDay(item.submittedAt);
+                      return (
+                        <tr key={item.submissionId}>
+                          <td className={r.when}>{when}</td>
+                          <td className={r.who}>
+                            <strong>{item.student.name}</strong>
+                            <span className={r.sub}>
+                              {item.student.className}
+                            </span>
+                          </td>
+                          <td className={r.sheet}>{item.sheetTitle}</td>
+                          <td className={r.state}>
+                            {SCAN_STATE_NAMES[item.state]}
+                          </td>
+                          <td className={r.photo}>{photoLine(item)}</td>
+                          <td className={r.verdicts}>{verdicts}</td>
+                          <td className={r.open}>
+                            <button
+                              type="button"
+                              aria-label={`${when} ${item.student.name} ${item.sheetTitle} 열기`}
+                              onClick={() =>
+                                go({ ...url, open: item.submissionId }, true)
+                              }
+                            >
+                              열기
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              ) : null}
               {loading ? <p role="status">불러오는 중</p> : null}
               {cursor && !loading ? (
-                <button type="button" onClick={() => void more()}>
+                <button
+                  type="button"
+                  className={r.more}
+                  onClick={() => void more()}
+                >
                   더 보기
                 </button>
               ) : null}
             </section>
+          )}
 
-            <section className={r.detail} aria-label="고른 답안">
-              {openId ? (
-                <>
-                  <div className={r.detailHead}>
-                    <button
-                      type="button"
-                      className={r.back}
-                      onClick={() => go({ ...url, open: undefined })}
-                    >
-                      목록으로
-                    </button>
-                    <h2 tabIndex={-1} ref={detailHead}>
-                      {detail
-                        ? `${detail.student.name} · ${
-                            row?.sheetTitle ?? "개념 백지"
-                          }`
-                        : "답안"}
-                    </h2>
-                    {detail ? (
-                      <p className={s.meta}>
-                        {detail.student.className}
-                        {row ? ` · 제출 ${kstDay(row.submittedAt)}` : ""} ·{" "}
-                        {SCAN_STATE_NAMES[detail.state]}
-                      </p>
-                    ) : null}
-                  </div>
-                  {detailError ? <p role="alert">{detailError}</p> : null}
-                  {!detail && !detailError ? (
-                    <p role="status">답안을 여는 중</p>
+          {openId ? (
+            <section aria-label="고른 답안">
+              <div className={r.detailHead}>
+                <button
+                  type="button"
+                  onClick={() => go({ ...url, open: undefined })}
+                >
+                  목록으로
+                </button>
+                <div>
+                  <h2 tabIndex={-1} ref={detailHead}>
+                    {detail
+                      ? `${detail.student.name} · ${row?.sheetTitle ?? "개념 백지"}`
+                      : "답안"}
+                  </h2>
+                  {detail ? (
+                    <p className={s.meta}>
+                      {detail.student.className}
+                      {row ? ` · 제출 ${kstDay(row.submittedAt)}` : ""} ·{" "}
+                      {SCAN_STATE_NAMES[detail.state]}
+                    </p>
                   ) : null}
-                  {detail && scanIsPublished(detail) ? (
-                    <ScanResults
-                      view={detail}
-                      busy={busy}
-                      source={scan}
-                      save={save}
-                      onPage={() => {}}
-                    />
-                  ) : null}
-                  {detail && !scanIsPublished(detail) ? (
-                    <div className={s.notice}>
-                      <p>
-                        아직 결과를 공개하지 않은 답안입니다 —{" "}
-                        {SCAN_STATE_NAMES[detail.state]}.
-                      </p>
-                      <a
-                        className={s.link}
-                        href={scanDestination({
-                          p: detail.printedSheetId,
-                          page: 1,
-                          part: "student",
-                          submission: detail.id,
-                        })}
-                      >
-                        촬영 화면에서 이어 하기
-                      </a>
-                    </div>
-                  ) : null}
-                </>
-              ) : (
-                <p className={s.meta}>목록에서 답안을 열면 여기에 나옵니다.</p>
-              )}
+                </div>
+              </div>
+              {detailError ? <p role="alert">{detailError}</p> : null}
+              {!detail && !detailError ? (
+                <p role="status">답안을 여는 중</p>
+              ) : null}
+              {detail && scanIsPublished(detail) ? (
+                <ScanResults
+                  view={detail}
+                  busy={busy}
+                  source={scan}
+                  save={save}
+                  onPage={() => {}}
+                />
+              ) : null}
+              {detail && !scanIsPublished(detail) ? (
+                <div className={s.notice}>
+                  <p>
+                    아직 결과를 공개하지 않은 답안입니다 —{" "}
+                    {SCAN_STATE_NAMES[detail.state]}.
+                  </p>
+                  <a
+                    className={s.link}
+                    href={scanDestination({
+                      p: detail.printedSheetId,
+                      page: 1,
+                      part: "student",
+                      submission: detail.id,
+                    })}
+                  >
+                    촬영 화면에서 이어 하기
+                  </a>
+                </div>
+              ) : null}
             </section>
-          </div>
+          ) : null}
         </div>
       </section>
       {picking ? (

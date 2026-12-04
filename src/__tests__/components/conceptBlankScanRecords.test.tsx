@@ -21,10 +21,7 @@ import {
   type ScanSource,
 } from "@/components/concept-blank/scan/api";
 import type { ScanSubmissionView } from "@/contracts/conceptBlankScanApi.contract";
-import type {
-  ScanRecordRow,
-  ScanRecordsQuery,
-} from "@/contracts/conceptBlankScanRecords.contract";
+import type { ScanRecordRow } from "@/contracts/conceptBlankScanRecords.contract";
 
 const STUDENT = "00000000-0000-4000-8000-000000000003";
 const SHEET = "00000000-0000-4000-8000-000000000002";
@@ -130,46 +127,43 @@ beforeEach(() =>
 );
 afterEach(() => vi.clearAllMocks());
 
-describe("채점 기록 (W1 — 원장님 2026-12-04)", () => {
-  it("starts by student and asks for a student before listing anything", async () => {
-    const s = sources([row(1)]);
-    mount(s);
-    expect(screen.getByRole("button", { name: "학생별" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    expect(
-      screen.getByText("학생을 고르면 그 학생의 제출이 나옵니다."),
-    ).toBeInTheDocument();
-    expect(s.list).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "학생 고르기" }));
-    const dialog = await screen.findByRole("dialog", { name: "학생 고르기" });
-    fireEvent.click(
-      await within(dialog).findByRole("button", {
-        name: "학생 · 중1 A 고르기",
+const rowOf = (text: string) => screen.getByText(text).closest("tr")!;
+
+describe("채점 기록 — 기본은 전체 목록 (원장님 2026-12-04 «기본적으로 전체가 보이게 리스트뷰»)", () => {
+  it("lists every visible submission at once, newest first, before anything is picked", async () => {
+    const s = sources([
+      row(1),
+      row(2, {
+        student: {
+          id: "00000000-0000-4000-8000-000000000004",
+          name: "다른 학생",
+          className: "중1 B",
+        },
       }),
-    );
+    ]);
+    mount(s);
     await screen.findByText("지면 1");
-    // 최근 30일, KST 날짜 — 오늘 포함 30일
+    expect(screen.getByText("다른 학생")).toBeInTheDocument();
+    // 최근 30일, KST 날짜 — 오늘 포함 30일. 학생 · 지면 · 반은 묻지 않는다.
     expect(s.list).toHaveBeenLastCalledWith(
-      expect.objectContaining<Partial<ScanRecordsQuery>>({
-        by: "student",
-        studentId: STUDENT,
+      {
+        by: "all",
         from: "2026-11-05",
         to: "2026-12-04",
         limit: 20,
-      }),
+      },
       expect.anything(),
     );
-    expect(window.location.search).toContain(`student=${STUDENT}`);
+    expect(
+      screen.getByRole("columnheader", { name: "학생" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "학생 고르기 — 전체 학생" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "학생별" })).toBeNull();
   });
 
-  it("shows date, state, photo pages and the published counts — never a total score", async () => {
-    window.history.replaceState(
-      null,
-      "",
-      `/concept-blank/records?by=student&student=${STUDENT}`,
-    );
+  it("shows date, student, sheet, state, photo pages and the published counts — never a total score", async () => {
     const s = sources([
       row(1),
       row(2, {
@@ -188,72 +182,92 @@ describe("채점 기록 (W1 — 원장님 2026-12-04)", () => {
       }),
     ]);
     mount(s);
-    const first = (await screen.findByText("지면 1")).closest("li")!;
-    expect(first).toHaveTextContent("12.4 · 결과 공개 · 사진 2/2쪽");
+    await screen.findByText("지면 1");
+    const first = rowOf("지면 1");
+    expect(first).toHaveTextContent("12.4");
+    expect(first).toHaveTextContent("학생중1 A");
+    expect(first).toHaveTextContent("결과 공개");
+    expect(first).toHaveTextContent("사진 2/2쪽");
     expect(first).toHaveTextContent("○ 3 · △ 1 · 확인 필요 1");
     expect(first).not.toHaveTextContent(/점|총점/);
-    const second = screen.getByText("지면 2").closest("li")!;
-    expect(second).toHaveTextContent("읽은 답 확인 · 사진 보존 기간 지남");
+    const second = rowOf("지면 2");
+    expect(second).toHaveTextContent("읽은 답 확인");
+    expect(second).toHaveTextContent("사진 보존 기간 지남");
     expect(second).not.toHaveTextContent("○");
     // 목록은 사진을 하나도 받지 않는다
     expect(s.scan.photoUrl).not.toHaveBeenCalled();
   });
 
-  it("opens one answer beside the list with the same result view, and goes back", async () => {
-    window.history.replaceState(
-      null,
-      "",
-      `/concept-blank/records?by=student&student=${STUDENT}`,
-    );
+  it("opens one answer in place of the list with the same result view, and goes back", async () => {
     const s = sources([row(1)]);
     mount(s);
     fireEvent.click(
-      await screen.findByRole("button", { name: "12.4 지면 1 열기" }),
+      await screen.findByRole("button", { name: "12.4 학생 지면 1 열기" }),
     );
     await screen.findByRole("heading", { name: "학생 · 지면 1" });
     expect(s.get).toHaveBeenCalledWith(SUB(1), expect.anything());
     expect(screen.getByRole("tab", { name: /첨삭/ })).toBeInTheDocument();
     expect(screen.getByText("뜻을 바르게 썼습니다.")).toBeInTheDocument();
     expect(window.location.search).toContain(`open=${SUB(1)}`);
-    expect(screen.getByText("지면 1").closest("li")).toHaveAttribute(
-      "aria-current",
-      "true",
-    );
+    expect(screen.queryByRole("table")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "목록으로" }));
-    expect(
-      screen.getByText("목록에서 답안을 열면 여기에 나옵니다."),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole("table")).toBeInTheDocument();
+    // 돌아와도 목록을 다시 묻지 않는다
+    expect(s.list).toHaveBeenCalledTimes(1);
   });
 
-  it("switches to by-sheet, listing students of one sheet", async () => {
-    const s = sources([
-      row(1, { student: { id: STUDENT, name: "학생", className: "중1 A" } }),
-    ]);
+  it("narrows by student and by sheet, together, and clears each", async () => {
+    const s = sources([row(1)]);
     mount(s);
-    fireEvent.click(screen.getByRole("button", { name: "지면별" }));
-    expect(
-      screen.getByText("지면을 고르면 그 지면의 학생별 제출이 나옵니다."),
-    ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "지면 고르기" }));
-    const dialog = await screen.findByRole("dialog", { name: "지면 고르기" });
+    await screen.findByText("지면 1");
+    fireEvent.click(
+      screen.getByRole("button", { name: "학생 고르기 — 전체 학생" }),
+    );
+    let dialog = await screen.findByRole("dialog", { name: "학생 고르기" });
+    fireEvent.click(
+      await within(dialog).findByRole("button", {
+        name: "학생 · 중1 A 고르기",
+      }),
+    );
+    await waitFor(() =>
+      expect(s.list).toHaveBeenLastCalledWith(
+        expect.objectContaining({ by: "all", studentId: STUDENT }),
+        expect.anything(),
+      ),
+    );
+    expect(window.location.search).toContain(`student=${STUDENT}`);
+    fireEvent.click(
+      screen.getByRole("button", { name: "지면 고르기 — 전체 지면" }),
+    );
+    dialog = await screen.findByRole("dialog", { name: "지면 고르기" });
     fireEvent.click(
       await within(dialog).findByRole("button", {
         name: "합동과 대칭 · 12.3 · 2쪽 고르기",
       }),
     );
-    await screen.findByText("학생 · 중1 A");
+    await waitFor(() =>
+      expect(s.list).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          studentId: STUDENT,
+          printedSheetId: SHEET,
+        }),
+        expect.anything(),
+      ),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "학생 거르기 해제" }));
+    await waitFor(() =>
+      expect(s.list).toHaveBeenLastCalledWith(
+        expect.not.objectContaining({ studentId: STUDENT }),
+        expect.anything(),
+      ),
+    );
     expect(s.list).toHaveBeenLastCalledWith(
-      expect.objectContaining({ by: "sheet", printedSheetId: SHEET }),
+      expect.objectContaining({ printedSheetId: SHEET }),
       expect.anything(),
     );
   });
 
   it("narrows by class and period, and loads more with the cursor", async () => {
-    window.history.replaceState(
-      null,
-      "",
-      `/concept-blank/records?by=student&student=${STUDENT}`,
-    );
     const s = sources([row(1)], "next-1");
     mount(s);
     await screen.findByText("지면 1");
@@ -264,7 +278,9 @@ describe("채점 기록 (W1 — 원장님 2026-12-04)", () => {
         expect.anything(),
       ),
     );
-    fireEvent.click(screen.getByRole("button", { name: "반 고르기" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "반 고르기 — 전체 반" }),
+    );
     const dialog = await screen.findByRole("dialog", { name: "반 고르기" });
     fireEvent.click(
       await within(dialog).findByRole("button", { name: "중1 A 고르기" }),
@@ -275,6 +291,9 @@ describe("채점 기록 (W1 — 원장님 2026-12-04)", () => {
         expect.anything(),
       ),
     );
+    expect(
+      screen.getByRole("button", { name: "반 고르기 — 중1 A" }),
+    ).toBeInTheDocument();
     fireEvent.click(await screen.findByRole("button", { name: "더 보기" }));
     await screen.findByText("더 본 지면");
     expect(s.list).toHaveBeenLastCalledWith(
@@ -283,11 +302,29 @@ describe("채점 기록 (W1 — 원장님 2026-12-04)", () => {
     expect(screen.queryByRole("button", { name: "더 보기" })).toBeNull();
   });
 
+  it("keeps an old by-student address working as a student filter", async () => {
+    window.history.replaceState(
+      null,
+      "",
+      `/concept-blank/records?by=student&student=${STUDENT}`,
+    );
+    const s = sources([row(1)]);
+    mount(s);
+    await screen.findByText("지면 1");
+    expect(s.list).toHaveBeenLastCalledWith(
+      expect.objectContaining({ by: "all", studentId: STUDENT }),
+      expect.anything(),
+    );
+    expect(
+      screen.getByRole("button", { name: "학생 고르기 — 학생" }),
+    ).toBeInTheDocument();
+  });
+
   it("says why an answer is not shown yet and links to the capture screen", async () => {
     window.history.replaceState(
       null,
       "",
-      `/concept-blank/records?by=student&student=${STUDENT}&open=${SUB(1)}`,
+      `/concept-blank/records?open=${SUB(1)}`,
     );
     const s = sources([row(1, { state: "capturing", published: false })]);
     s.get.mockResolvedValueOnce({
@@ -308,19 +345,21 @@ describe("채점 기록 (W1 — 원장님 2026-12-04)", () => {
   });
 
   it("shows the server's refusal instead of an empty list", async () => {
-    window.history.replaceState(
-      null,
-      "",
-      `/concept-blank/records?by=student&student=${STUDENT}`,
-    );
     const s = sources([]);
-    s.list.mockRejectedValueOnce(
-      new Error("이 학생의 기록을 볼 권한이 없습니다."),
-    );
+    s.list.mockRejectedValueOnce(new Error("기록을 볼 권한이 없습니다."));
     mount(s);
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "이 학생의 기록을 볼 권한이 없습니다.",
+      "기록을 볼 권한이 없습니다.",
     );
     expect(screen.queryByText("이 기간에 제출이 없습니다.")).toBeNull();
+  });
+
+  it("says so when the period has no submission", async () => {
+    const s = sources([]);
+    mount(s);
+    expect(
+      await screen.findByText("이 기간에 제출이 없습니다."),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("table")).toBeNull();
   });
 });
