@@ -9,6 +9,7 @@ import {
   type StudioFigure,
   type StudioRect,
 } from "./studioHelpers";
+import { inkProbeFromGrey, type InkProbe } from "@/lib/mathgen/growPageBoxes";
 
 /** Decode only the supplied crop pixels; cancellation also covers image loading. */
 export function studioImageCanvas(
@@ -98,6 +99,36 @@ export function studioCropImage(canvas: HTMLCanvasElement, rect: StudioRect) {
     pixels.height,
   );
   return output.toDataURL("image/png");
+}
+
+/**
+ * 쪽 그림의 잉크 탐침(쪽 좌표 0~1000) — 문제 영역 넓히기(`growPageBoxes`)의 근거.
+ * 긴 변 1000칸으로 줄여 한 번만 읽는다. 픽셀을 못 읽으면 null(넓히지 않는다).
+ */
+export function studioInkProbe(canvas: HTMLCanvasElement): InkProbe | null {
+  try {
+    if (!canvas.width || !canvas.height) return null;
+    const scale = Math.min(1, 1000 / Math.max(canvas.width, canvas.height));
+    const width = Math.max(1, Math.round(canvas.width * scale));
+    const height = Math.max(1, Math.round(canvas.height * scale));
+    const small = document.createElement("canvas");
+    small.width = width;
+    small.height = height;
+    const context = small.getContext("2d", { willReadFrequently: true });
+    if (!context || typeof context.getImageData !== "function") return null;
+    context.fillStyle = "#fff";
+    context.fillRect(0, 0, width, height);
+    context.drawImage(canvas, 0, 0, width, height);
+    const { data } = context.getImageData(0, 0, width, height);
+    const grey = new Uint8Array(width * height);
+    for (let i = 0; i < grey.length; i++)
+      grey[i] =
+        (data[i * 4] * 299 + data[i * 4 + 1] * 587 + data[i * 4 + 2] * 114) /
+        1000;
+    return inkProbeFromGrey(grey, width, height);
+  } catch {
+    return null;
+  }
 }
 
 export function studioAiRect(

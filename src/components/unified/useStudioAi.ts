@@ -19,11 +19,13 @@ import {
   studioCropImage,
   studioFiguresEqual,
   studioImageCanvas,
+  studioInkProbe,
   studioRectsOverlap,
   studioRotateCanvas,
 } from "./studioAiHelpers";
 
 import { StudioAiQueue } from "./studioAiQueue";
+import { growPageBoxes } from "@/lib/mathgen/growPageBoxes";
 import type { DevAiDetectedGrade } from "@/lib/dev-ai/contracts";
 import {
   assembleOcrText,
@@ -678,8 +680,22 @@ export function useStudioAi({
       );
       const detected: StudioCrop[] = [];
       let invalid = 0;
-      for (const item of recognized) {
-        const rect = studioAiRect(item.bbox);
+      // 크롭 전에 넓힌다 — 단의 마지막 문제는 아래로, 두 단 지면은 홈 쪽으로(원장님 2026-12-04 «16번»).
+      // 이미 있는 크롭(원장님이 고친 영역 포함)은 바꾸지 않고 장애물로만 쓴다.
+      const boxes = growPageBoxes(
+        recognized.map((item) => item.bbox),
+        {
+          ink: studioInkProbe(page.canvas),
+          fixed: existing.map(({ rect }) => ({
+            left: rect.x * 1000,
+            top: rect.y * 1000,
+            width: rect.width * 1000,
+            height: rect.height * 1000,
+          })),
+        },
+      );
+      for (const [index, item] of recognized.entries()) {
+        const rect = studioAiRect(boxes[index]);
         if (!rect) {
           invalid++;
           continue;
