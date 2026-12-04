@@ -417,6 +417,8 @@ export default function StudioView({
   >({});
   const previewCache = useRef(new Map<string, StudioPagePreview>());
   const previewController = useRef<AbortController | null>(null);
+  /** «이 순서로 시작»이 걸어 둔 전체 자동 인식 — 쪽이 그려지고 AI 가 준비되면 한 번 돈다. */
+  const autoRecognizeOnStart = useRef(false);
   const previewRequests = useRef(new Map<string, AbortSignal>());
   // One user-retry lane beside the serial initial pass bounds expensive renders.
   const previewRetries = useRef<{
@@ -1086,6 +1088,9 @@ export default function StudioView({
     chooseSource(first.sourceId, first.page);
     setStep("crop");
     setOrderToast("");
+    // 원장님 2026-12-04 «'이 순서로 시작' 하면 자동으로 전체 인식 진행» — 쪽이 그려지고
+    // AI 연결이 확인되면 아래 효과가 «전체 페이지 자동 인식»과 같은 길로 한 번 넣는다.
+    autoRecognizeOnStart.current = true;
   }
   useEffect(() => {
     if (!orderToast) return;
@@ -2398,13 +2403,21 @@ export default function StudioView({
     );
   }
 
-  function recognizeSource(allPages = true) {
+  function recognizeSource(allPages = true, auto = false) {
     if (!currentSource) return;
-    const pages = allPages
-      ? livePages
-      : livePages.filter(
-          (page) => page.sourceId === sourceId && page.page === pageNumber,
-        );
+    const pages = (
+      allPages
+        ? livePages
+        : livePages.filter(
+            (page) => page.sourceId === sourceId && page.page === pageNumber,
+          )
+    ).filter(
+      // 자동 시작은 이미 문항 상자가 있는 쪽을 다시 부르지 않는다(유료 호출 · 고친 상자 보존).
+      (page) =>
+        !auto ||
+        !crops.some((crop) => studioPageKey(crop) === studioPageKey(page)),
+    );
+    if (!pages.length) return;
     const tasks: StudioAiPageTask[] = pages.map(({ sourceId: id, page }) => {
       const source = sources.find((item) => item.id === id)!;
       return {
@@ -2418,9 +2431,28 @@ export default function StudioView({
       };
     });
     void studioAi.recognizePages(tasks, {
-      force: !allPages || livePages.length === 1,
+      // 자동 시작은 강제하지 않는다 — 이미 끝난 쪽·도는 쪽은 `enqueuePage` 가 건너뛴다.
+      force: !auto && (!allPages || livePages.length === 1),
     });
   }
+  const autoRecognizeReady =
+    step === "crop" &&
+    pageReady &&
+    studioAi.available &&
+    !sourceRecognizing &&
+    !busy;
+  const runAutoRecognize = useEffectEvent(() => recognizeSource(true, true));
+  useEffect(() => {
+    if (!autoRecognizeOnStart.current) return;
+    // 시작 뒤 영역 지정을 떠나면(쪽 순서로 되돌아가는 등) 미뤄 둔 자동 인식은 버린다.
+    if (step !== "crop" || !active) {
+      autoRecognizeOnStart.current = false;
+      return;
+    }
+    if (!autoRecognizeReady) return;
+    autoRecognizeOnStart.current = false;
+    runAutoRecognize();
+  }, [step, active, autoRecognizeReady]);
 
   /** Every composition entry appends pending crops without replacing the existing worksheet. */
   function addProblems(exportAfter = false) {

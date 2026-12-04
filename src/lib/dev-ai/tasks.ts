@@ -4,6 +4,7 @@ import {
   MathgenProblemDataSchema,
   NativeOcrItemSchema,
   nativeFromMetadata,
+  legacyQuestionType,
   nativeQuestionType,
   normalizeNativeOcr,
 } from "@/lib/mathgen/ocr";
@@ -27,7 +28,10 @@ import { CLEANUP_SYSTEM } from "@/lib/mathgen/sourcePrompts";
 import { validateSolution } from "@/lib/mathgen/solutionValidator";
 import { resolveMCAnswer } from "@/lib/mathgen/answers";
 import { parseProblemContent } from "@/lib/problem/parseProblemContent";
-import { blocksToMarkdown } from "@/lib/mathgen/blocksToMarkdown";
+import {
+  blocksToMarkdown,
+  boxParagraphsToMarkdown,
+} from "@/lib/mathgen/blocksToMarkdown";
 import { DIFFICULTY_LADDER, type Difficulty } from "@/contracts/difficulty";
 import { repairJsonString } from "@/lib/ai/jsonRepair";
 import { textHead } from "@/lib/errorLog/describe";
@@ -193,7 +197,7 @@ ${buildMathgenDetectionPrompt()}
 원문에 정답이 인쇄된 경우에만 answer에 옮긴다. 그렇지 않으면 빈 문자열이다. solution은 항상 빈 문자열이다.
 ${FIGURES}
 figures의 bbox는 잘라낸 INPUT 이미지 전체의 왼쪽 위 (0,0), 오른쪽 아래 (1000,1000) 기준이다. 원본 페이지 좌표가 아니다.
-출력 형식: {"content":"문제와 보기","answer":"","solution":"","warnings":[],"figures":[]}
+출력 형식은 맨 끝 «최종 출력» 규칙의 {"items":[문항 객체 하나],"upsideDown":false} 하나다. 본문·보기를 {"content":"…"} 한 글로 이어 붙여 답하지 않는다 — 그러면 상자·보기·유형 구조가 사라진다.
 ${buildMathgenOcrPrompt(QUESTION_TYPE)}
 ${DIFFICULTY}`;
 }
@@ -474,9 +478,16 @@ export function parseDevAiResult(
       return undefined;
     return valid;
   };
+  // 블록 없는 인식 글(옛 봉투)의 상자 표기 줄은 블록 길과 같은 인용 상자로 — 원장님 2026-12-04 «13번».
+  const recognizedText = (content: string, structured: boolean) =>
+    normalizeMathgenText(
+      structured || (action !== "ocr" && action !== "page-ocr")
+        ? content
+        : boxParagraphsToMarkdown(content),
+    );
   const result: DevAiResult = {
     ...parsed,
-    content: normalizeMathgenText(parsed.content),
+    content: recognizedText(parsed.content, Boolean(parsed.ocr)),
     answer: normalizeMathgenAnswer(parsed.answer),
     solution: normalizeMathgenText(parsed.solution),
     ...(detectedGrade === undefined ? {} : { detectedGrade }),
@@ -486,7 +497,7 @@ export function parseDevAiResult(
         const type = action === "page-ocr" ? questionType(rawType) : undefined;
         return {
           ...problem,
-          content: normalizeMathgenText(problem.content),
+          content: recognizedText(problem.content, Boolean(problem.ocr)),
           answer: normalizeMathgenAnswer(problem.answer),
           ...(type === undefined ? {} : { questionType: type }),
           ...(rawFigures === undefined ? {} : { figures: figures(rawFigures) }),
@@ -551,7 +562,10 @@ export function parseDevAiResult(
       throw new Error(
         "문제 내용을 읽지 못했습니다. 잘라낸 영역을 확인해 주세요.",
       );
-    const type = questionType(rawQuestionType);
+    // 옛 봉투에는 유형이 없다 — 구조 길(`nativeQuestionType`)과 같은 규칙으로 끝의 보기 다섯만 본다.
+    const type =
+      questionType(rawQuestionType) ??
+      (result.ocr ? undefined : legacyQuestionType(result.content));
     // 난이도는 해설 모델을 고르는 데만 쓴다 — 사다리 밖 값은 조용히 버린다(경고 없음).
     const difficulty = (DIFFICULTY_LADDER as readonly unknown[]).includes(
       rawDifficulty,

@@ -162,6 +162,9 @@ const boxToBlockquote = (value: string): string => {
   const items = v
     .split(/\s*(?=•)/)
     .map((s) => s.trim())
+    // 제 라벨((나)·ㄴ.·나.)이 있는 항목 앞의 `•` 는 인식이 넣은 구분자다 — 지면에 없다
+    // (원장님 2026-12-04 «13번 (나) 앞 •»). 라벨 없는 불릿 항목(«• 첫째»)은 원문 불릿이라 둔다.
+    .map((s) => s.replace(/^•\s*(?=\([가-힣]\)|[가-힣ㄱ-ㅎ]\.\s)/, ""))
     .filter(Boolean);
   const lines = items.length > 0 ? items : v ? [v] : [];
   // Separate the label/items as paragraphs, retaining source bullets and keeping
@@ -177,6 +180,35 @@ const boxToBlockquote = (value: string): string => {
     return [`> ${boxHeaderMarkdown(kind, cols)}`, ...body].join("\n>\n");
   }
   return body.join("\n>\n");
+};
+
+/** 문단 머리의 상자 표기 — 발문 속 참조(`<조건>을`)는 뒤에 한글이 붙어 가른다. */
+const BOX_PARAGRAPH_RE = /^<(?:보기|조건|상자)(?::cols=[1-3])?>(?![가-힣])/;
+/** 상자 머리 줄 뒤에 홑 줄바꿈으로 이어지는 항목 줄 — 그 밖의 줄(발문·보기)은 상자 밖이다. */
+const BOX_ITEM_LINE_RE = /^\s*(?:•|\([가-힣]\)|[가-힣ㄱ-ㅎ]\.\s|\[그림\d+\])/;
+
+/**
+ * 이어 붙인 글(블록이 없는 인식 결과)의 상자 표기 문단을 블록 길과 **같은** 인용 상자로 바꾼다.
+ *
+ * 문항 인식이 구조(`items`) 대신 옛 봉투(`{"content": …}`)로 답하면 블록 값의 상자 표기
+ * (`<조건> (가) … • (나) …`)가 글에 한 줄로 남는다. 상자로 바꾸는 일은 `blocksToMarkdown` 안에만
+ * 있어 그 줄이 카드·지면에 날것으로 찍혔다(원장님 2026-12-04 «13번»). 이미 인용 상자(`> `)인 줄과
+ * 상자 표기가 없는 글은 손대지 않는다.
+ */
+export const boxParagraphsToMarkdown = (content: string): string => {
+  if (!/<(?:보기|조건|상자)/.test(content)) return content;
+  return content
+    .split(/\n{2,}/)
+    .map((paragraph) => {
+      const lines = paragraph.split("\n");
+      if (!BOX_PARAGRAPH_RE.test(lines[0].trimStart())) return paragraph;
+      let end = 1;
+      while (end < lines.length && BOX_ITEM_LINE_RE.test(lines[end])) end++;
+      const box = boxToBlockquote(lines.slice(0, end).join("\n"));
+      const rest = lines.slice(end).join("\n").trim();
+      return rest ? `${box}\n\n${rest}` : box;
+    })
+    .join("\n\n");
 };
 
 /** 인라인 직렬화 (문장 내 / 보기 내) — text 는 그대로, 수식은 `$…$`. */
