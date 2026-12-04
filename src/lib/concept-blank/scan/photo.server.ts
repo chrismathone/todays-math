@@ -17,6 +17,41 @@ export class ScanPhotoError extends Error {
   }
 }
 
+/**
+ * 폰 사진은 조금만 흐려도 QR 이 한 번에 안 읽힌다(2026-12-04 운영 — 같은 지면의 2쪽이 세 번 거절).
+ * 그대로 읽고, 안 되면 선명하게 만든 사본으로 다시 읽는다. 사본은 QR 읽기에만 쓰고
+ * 좌표는 원래 사진과 같다(크기를 바꾸지 않는다). 발행 지면을 그려 흐림을 준 48장에서
+ * 그대로 7장 → 사다리 26장(sigma 1.2 흐림은 12/12 · 1.6 은 11/12).
+ */
+const QR_RETRY_SHARPEN = [
+  { sigma: 2, m1: 2, m2: 4 },
+  { sigma: 1.2, m1: 2, m2: 4 },
+  { sigma: 3, m1: 2, m2: 8 },
+] as const;
+async function readScanQr(image: ScanPixels) {
+  const read = (data: Uint8ClampedArray) =>
+    jsQR(data, image.width, image.height, { inversionAttempts: "dontInvert" });
+  const plain = read(image.data);
+  if (plain) return plain;
+  for (const options of QR_RETRY_SHARPEN) {
+    const sharpened = await sharp(Buffer.from(image.data.buffer), {
+      raw: { width: image.width, height: image.height, channels: 4 },
+    })
+      .sharpen(options)
+      .raw()
+      .toBuffer();
+    const again = read(
+      new Uint8ClampedArray(
+        sharpened.buffer,
+        sharpened.byteOffset,
+        sharpened.length,
+      ),
+    );
+    if (again) return again;
+  }
+  return null;
+}
+
 /** Server checks the decoded file and its QR; request page/part/dimensions are never authoritative. */
 export async function inspectScanPhoto(
   imageDataUrl: string,
@@ -66,9 +101,7 @@ export async function inspectScanPhoto(
       "사진을 열 수 없습니다. 다른 사진으로 다시 올려 주세요.",
     );
   }
-  const decoded = jsQR(image.data, image.width, image.height, {
-    inversionAttempts: "dontInvert",
-  });
+  const decoded = await readScanQr(image);
   if (!decoded)
     throw new ScanPhotoError(
       "사진 속 QR을 읽지 못했습니다. QR과 네 모서리가 모두 보이게 다시 찍어 주세요.",
