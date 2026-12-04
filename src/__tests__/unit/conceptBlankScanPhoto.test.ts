@@ -2,7 +2,10 @@
 import { describe, expect, it } from "vitest";
 import sharp from "sharp";
 import QRCode from "qrcode";
-import { inspectScanPhoto } from "@/lib/concept-blank/scan/photo.server";
+import {
+  inspectScanPhoto,
+  readScanQr,
+} from "@/lib/concept-blank/scan/photo.server";
 import jsQR from "jsqr";
 import { scanQrUrl } from "@/lib/concept-blank/scan/layout";
 
@@ -83,6 +86,69 @@ describe("actual uploaded photo inspection", () => {
     }
     // 저장 · AI 로 가는 바이트는 올린 그대로 — 선명하게 만든 사본은 QR 읽기에만 쓴다.
     expect(result.bytes.equals(buffer)).toBe(true);
+  });
+  it("reads a large phone photo's QR on a smaller copy and maps the corners back onto the photo", async () => {
+    // 폰 사진은 긴 변 3,000 ~ 4,000px — 흐린 QR 은 줄인 사본에서 읽히는 일이 많고, 줄이는 것은 싸다.
+    const qr = await QRCode.toBuffer(
+      scanQrUrl(origin, { printedSheetId: id, page: 2, part: "student" }),
+      { errorCorrectionLevel: "M", margin: 4, scale: 6 },
+    );
+    const buffer = await sharp(
+      await sharp({
+        create: { width: 3000, height: 4000, channels: 3, background: "white" },
+      })
+        .composite([{ input: qr, left: 2200, top: 200 }])
+        .png()
+        .toBuffer(),
+    )
+      .blur(3)
+      .jpeg({ quality: 90 })
+      .toBuffer();
+    const { data, info } = await sharp(buffer)
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    expect(
+      jsQR(new Uint8ClampedArray(data), info.width, info.height, {
+        inversionAttempts: "dontInvert",
+      }),
+    ).toBeNull();
+    const result = await inspectScanPhoto(
+      `data:image/jpeg;base64,${buffer.toString("base64")}`,
+      expected,
+    );
+    expect(result.qr.page).toBe(2);
+    expect(result.width).toBe(3000);
+    // QR 의 첫 칸은 (2200 + 여백 24, 200 + 24) — 줄인 사본의 좌표가 아니라 원래 사진의 좌표여야 한다.
+    const [topLeft] = result.geometry.corners;
+    expect(Math.abs(topLeft.x - 2224)).toBeLessThan(8);
+    expect(Math.abs(topLeft.y - 224)).toBeLessThan(8);
+  });
+  it("stops trying copies once the retry time is spent", async () => {
+    // 2026-12-04 운영: 다시 읽기가 큰 사진을 통째로 세 번 다뤄 거절 한 번에 38초가 걸렸다.
+    const qr = await QRCode.toBuffer(
+      scanQrUrl(origin, { printedSheetId: id, page: 2, part: "student" }),
+      { errorCorrectionLevel: "M", margin: 4, scale: 4 },
+    );
+    const { data, info } = await sharp(
+      await sharp({
+        create: { width: 900, height: 1200, channels: 3, background: "white" },
+      })
+        .composite([{ input: qr, left: 560, top: 50 }])
+        .png()
+        .toBuffer(),
+    )
+      .blur(2.4)
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    const image = {
+      data: new Uint8ClampedArray(data),
+      width: info.width,
+      height: info.height,
+    };
+    expect(await readScanQr(image)).not.toBeNull();
+    expect(await readScanQr(image, 0)).toBeNull();
   });
   it("rejects answer keys, another issue, out-of-range pages and multiple page QRs", async () => {
     for (const image of [

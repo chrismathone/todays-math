@@ -18,36 +18,111 @@ export class ScanPhotoError extends Error {
 }
 
 /**
- * 폰 사진은 조금만 흐려도 QR 이 한 번에 안 읽힌다(2026-12-04 운영 — 같은 지면의 2쪽이 세 번 거절).
- * 그대로 읽고, 안 되면 선명하게 만든 사본으로 다시 읽는다. 사본은 QR 읽기에만 쓰고
- * 좌표는 원래 사진과 같다(크기를 바꾸지 않는다). 발행 지면을 그려 흐림을 준 48장에서
- * 그대로 7장 → 사다리 26장(sigma 1.2 흐림은 12/12 · 1.6 은 11/12).
+ * 폰 사진은 조금만 흐려도 QR 이 한 번에 안 읽힌다(2026-12-04 운영 — 같은 지면의 2쪽이 거절).
+ * 그대로 읽고, 안 되면 긴 변 2,400px 로 줄인 사본 → 그 사본을 회색으로 선명하게 만든 것 순서로 다시 읽는다.
+ * 사본은 QR 읽기에만 쓰고, 찾은 자리는 원래 사진의 좌표로 되돌린다.
+ * 첫 판(12-04 오전)은 원래 크기 컬러 사진을 세 번 선명하게 만들어 운영에서 거절 한 번에 38초가 걸렸다 —
+ * 그래서 다시 읽기는 시간 상한(QR_RETRY_BUDGET_MS)을 넘기면 새 사본을 만들지 않는다.
+ * 발행 지면 2쪽을 폰 사진 크기로 그려 흐림 · 기울기 · JPEG 를 준 60장: 그대로 20 · 첫 판 31 · 이 사다리 35.
  */
+const QR_RETRY_LONG_SIDE = 2400;
 const QR_RETRY_SHARPEN = [
   { sigma: 2, m1: 2, m2: 4 },
   { sigma: 1.2, m1: 2, m2: 4 },
   { sigma: 3, m1: 2, m2: 8 },
 ] as const;
-async function readScanQr(image: ScanPixels) {
-  const read = (data: Uint8ClampedArray) =>
-    jsQR(data, image.width, image.height, { inversionAttempts: "dontInvert" });
-  const plain = read(image.data);
+const QR_RETRY_BUDGET_MS = 4000;
+type ScanQrRead = {
+  data: string;
+  version: number;
+  corners: ScanQrGeometry["corners"];
+};
+const rgba = (
+  data: Uint8ClampedArray | Buffer,
+  width: number,
+  height: number,
+): ScanPixels => ({
+  data:
+    data instanceof Uint8ClampedArray
+      ? data
+      : new Uint8ClampedArray(data.buffer, data.byteOffset, data.length),
+  width,
+  height,
+});
+function decodeQr(image: ScanPixels, scale = 1): ScanQrRead | null {
+  const found = jsQR(image.data, image.width, image.height, {
+    inversionAttempts: "dontInvert",
+  });
+  if (!found) return null;
+  const back = (p: { x: number; y: number }) => ({
+    x: (p.x + 0.5) * scale - 0.5,
+    y: (p.y + 0.5) * scale - 0.5,
+  });
+  const l = found.location;
+  return {
+    data: found.data,
+    version: found.version,
+    corners: [
+      back(l.topLeftCorner),
+      back(l.topRightCorner),
+      back(l.bottomRightCorner),
+      back(l.bottomLeftCorner),
+    ],
+  };
+}
+export async function readScanQr(
+  image: ScanPixels,
+  budgetMs = QR_RETRY_BUDGET_MS,
+): Promise<ScanQrRead | null> {
+  const started = Date.now();
+  const plain = decodeQr(image);
   if (plain) return plain;
-  for (const options of QR_RETRY_SHARPEN) {
-    const sharpened = await sharp(Buffer.from(image.data.buffer), {
-      raw: { width: image.width, height: image.height, channels: 4 },
-    })
-      .sharpen(options)
-      .raw()
-      .toBuffer();
-    const again = read(
-      new Uint8ClampedArray(
-        sharpened.buffer,
-        sharpened.byteOffset,
-        sharpened.length,
-      ),
+  const spent = () => Date.now() - started >= budgetMs;
+  if (spent()) return null;
+  const raw = () =>
+    sharp(
+      Buffer.from(image.data.buffer, image.data.byteOffset, image.data.length),
+      {
+        raw: { width: image.width, height: image.height, channels: 4 },
+      },
     );
-    if (again) return again;
+  const long = Math.max(image.width, image.height);
+  const factor = Math.min(1, QR_RETRY_LONG_SIDE / long);
+  let base = image;
+  if (factor < 1) {
+    const small = await raw()
+      .resize(
+        Math.round(image.width * factor),
+        Math.round(image.height * factor),
+      )
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    base = rgba(small.data, small.info.width, small.info.height);
+    const read = decodeQr(base, image.width / base.width);
+    if (read || spent()) return read;
+  }
+  for (const options of QR_RETRY_SHARPEN) {
+    // 한 채널로 선명하게 만든다 — 컬러 네 채널보다 싸고, jsQR 도 어차피 밝기만 본다.
+    const sharpened = await sharp(
+      Buffer.from(base.data.buffer, base.data.byteOffset, base.data.length),
+      { raw: { width: base.width, height: base.height, channels: 4 } },
+    )
+      .greyscale()
+      .sharpen(options)
+      .extractChannel(0)
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    const grey = sharpened.data,
+      out = new Uint8ClampedArray(grey.length * 4);
+    for (let i = 0, j = 0; i < grey.length; i++, j += 4) {
+      out[j] = out[j + 1] = out[j + 2] = grey[i];
+      out[j + 3] = 255;
+    }
+    const read = decodeQr(
+      rgba(out, sharpened.info.width, sharpened.info.height),
+      image.width / sharpened.info.width,
+    );
+    if (read || spent()) return read;
   }
   return null;
 }
@@ -126,12 +201,7 @@ export async function inspectScanPhoto(
     throw new ScanPhotoError("저장된 지면에 없는 쪽 번호입니다.");
   const geometry: ScanQrGeometry = {
     version: decoded.version,
-    corners: [
-      decoded.location.topLeftCorner,
-      decoded.location.topRightCorner,
-      decoded.location.bottomRightCorner,
-      decoded.location.bottomLeftCorner,
-    ],
+    corners: decoded.corners,
   };
   // A photo must contain one page. Mask the first code only in a scratch copy, never in stored/AI bytes.
   const scratch = new Uint8ClampedArray(image.data),

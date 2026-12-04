@@ -599,19 +599,20 @@ export default function ScanApp({
                       답을 읽습니다.
                     </p>
                   ) : null}
-                  {view.state !== "checking" ? (
-                    <button
-                      type="button"
-                      className={s.primary}
-                      disabled={locked || !!missing.length}
-                      onClick={() => void job("read")}
-                    >
-                      {view.lastError ? "다시 읽기" : "답 읽기"}
-                    </button>
-                  ) : null}
                 </>
               )}
+              {/* 원장님 2026-12-04 — 폰에서 «답 읽기 · 다른 답안 보기 · 새로 불러오기»를 한 줄에. */}
               <div className={s.actions}>
+                {!published && view.state !== "checking" ? (
+                  <button
+                    type="button"
+                    className={s.primary}
+                    disabled={locked || !!missing.length}
+                    onClick={() => void job("read")}
+                  >
+                    {view.lastError ? "다시 읽기" : "답 읽기"}
+                  </button>
+                ) : null}
                 <button
                   type="button"
                   disabled={busy}
