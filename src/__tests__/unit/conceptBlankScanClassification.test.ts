@@ -151,3 +151,33 @@ it("leaves conflicting, moved or missing entries unconfirmed and accepts a froze
     "classification",
   );
 });
+
+it("freezes each classified target's level at issue time from the same bank row (원장님 2026-12-07 «가능한 모든 팩터들로»)", () => {
+  const snapshot = createScanSnapshot(selection, FIXTURE_BANK);
+  const levelOf = new Map(
+    [
+      ...FIXTURE_BANK.concepts,
+      ...FIXTURE_BANK.ox,
+      ...FIXTURE_BANK.apply,
+      ...FIXTURE_BANK.figures,
+    ].map((row) => [row.id, row.level]),
+  );
+  let checked = 0;
+  for (const page of snapshot.pages)
+    for (const target of page.targets) {
+      const c = target.classification!;
+      // A형은 목표 개념, 나머지는 문항의 출처 행
+      expect(target.level).toBe(levelOf.get(c.conceptId ?? c.sourceId));
+      checked++;
+    }
+  expect(checked).toBeGreaterThan(10);
+  // 학생에게 가는 지면에는 싣지 않는다(목표는 교사 쪽 칸)
+  expect(JSON.stringify(toStudentScanSnapshot(snapshot))).not.toMatch(
+    /"level":"[하중상]"/,
+  );
+  // 옛 지면(난이도 칸 없음)도 그대로 읽힌다
+  const legacy = structuredClone(snapshot);
+  for (const page of legacy.pages)
+    for (const target of page.targets) delete target.level;
+  expect(() => scanSnapshotSchema.parse(legacy)).not.toThrow();
+});

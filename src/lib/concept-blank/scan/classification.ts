@@ -1,4 +1,7 @@
-import type { ConceptBlankBank } from "@/contracts/conceptBlank.contract";
+import type {
+  ConceptBlankBank,
+  ConceptBlankLevel,
+} from "@/contracts/conceptBlank.contract";
 import type {
   ScanClassification,
   ScanPage,
@@ -21,14 +24,49 @@ function targetSource(form: ScanPage["form"], kind: ScanTarget["kind"]) {
   }
 }
 
+type Verified = {
+  classification: ScanClassification;
+  level: ConceptBlankLevel;
+};
+
 /** The print-time and legacy-reader mapping. Null means «분류 미확인». */
 export function deriveScanClassification(
   snapshot: ScanSnapshot,
   bank: ConceptBlankBank,
 ): Map<string, ScanClassification | null> {
+  return new Map(
+    [...verifiedTargets(snapshot, bank)].map(([id, v]) => [
+      id,
+      v?.classification ?? null,
+    ]),
+  );
+}
+
+/**
+ * 목표의 난이도 — 분류와 같은 확인을 지난 목표만(원장님 2026-12-07 «가능한 모든 팩터들로» · Codex 협의 (나)).
+ * 🔴 발행 때만 부른다. 옛 지면을 읽을 때 부르면 지금 은행의 난이도를 그때 것으로 소급하게 된다.
+ */
+export function deriveScanLevels(
+  snapshot: ScanSnapshot,
+  bank: ConceptBlankBank,
+): Map<string, ConceptBlankLevel> {
+  const levels = new Map<string, ConceptBlankLevel>();
+  for (const [id, v] of verifiedTargets(snapshot, bank))
+    if (v) levels.set(id, v.level);
+  return levels;
+}
+
+function verifiedTargets(
+  snapshot: ScanSnapshot,
+  bank: ConceptBlankBank,
+): Map<string, Verified | null> {
   const rows = new Map<
     string,
-    { source: ScanClassification["source"]; section: string } | null
+    {
+      source: ScanClassification["source"];
+      section: string;
+      level: ConceptBlankLevel;
+    } | null
   >();
   const collections = {
     concept: bank.concepts,
@@ -40,7 +78,9 @@ export function deriveScanClassification(
     for (const row of collections[source]) {
       rows.set(
         row.id,
-        rows.has(row.id) ? null : { source, section: row.section },
+        rows.has(row.id)
+          ? null
+          : { source, section: row.section, level: row.level },
       );
     }
   }
@@ -53,7 +93,7 @@ export function deriveScanClassification(
         p.blankSectionKey,
       ]),
     );
-  const result = new Map<string, ScanClassification | null>();
+  const result = new Map<string, Verified | null>();
   for (const page of snapshot.pages) {
     const questions = new Map(page.questions.map((q) => [q.id, q]));
     for (const target of page.targets) {
@@ -74,10 +114,13 @@ export function deriveScanClassification(
         continue;
 
       result.set(target.id, {
-        source,
-        sourceId: question.sourceId,
-        section: row.section,
-        ...(source === "concept" ? { conceptId: rowId } : {}),
+        classification: {
+          source,
+          sourceId: question.sourceId,
+          section: row.section,
+          ...(source === "concept" ? { conceptId: rowId } : {}),
+        },
+        level: row.level,
       });
     }
   }

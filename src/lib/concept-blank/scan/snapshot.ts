@@ -23,7 +23,7 @@ import { composeSheets } from "../compose";
 import { encodeSheetCode } from "../sheetCode";
 import { clozeSentence, termAnswer, termPrompt } from "../questions";
 import { termIsKeyword } from "../audit";
-import { deriveScanClassification } from "./classification";
+import { deriveScanClassification, deriveScanLevels } from "./classification";
 
 const plain = (s: string) =>
   splitBlankSentence(s)
@@ -295,10 +295,13 @@ export function createScanSnapshot(
     pages,
   };
   const classifications = deriveScanClassification(snapshot, bank);
+  const levels = deriveScanLevels(snapshot, bank);
   for (const page of pages) {
     for (const target of page.targets) {
       const classification = classifications.get(target.id);
       if (classification) target.classification = classification;
+      const level = levels.get(target.id);
+      if (level) target.level = level;
     }
   }
   return scanSnapshotSchema.parse(snapshot);
