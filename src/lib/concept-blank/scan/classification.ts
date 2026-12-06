@@ -24,6 +24,20 @@ function targetSource(form: ScanPage["form"], kind: ScanTarget["kind"]) {
   }
 }
 
+export function scanTargetSource(
+  form: ScanPage["form"],
+  question: ScanPage["questions"][number],
+  target: ScanTarget,
+) {
+  const source = targetSource(form, target.kind);
+  if (!source) return null;
+  if (form !== "recall") return { source, rowId: question.sourceId };
+  const prefix = `${question.id}.grade-`;
+  return target.id.startsWith(prefix)
+    ? { source, rowId: target.id.slice(prefix.length) }
+    : null;
+}
+
 type Verified = {
   classification: ScanClassification;
   level: ConceptBlankLevel;
@@ -99,16 +113,13 @@ function verifiedTargets(
     for (const target of page.targets) {
       result.set(target.id, null);
       const question = questions.get(target.questionId);
-      const source = targetSource(page.form, target.kind);
-      if (!question || !source) continue;
-
-      const recall = page.form === "recall";
-      const prefix = `${question.id}.grade-`;
-      if (recall && !target.id.startsWith(prefix)) continue;
-      const rowId = recall ? target.id.slice(prefix.length) : question.sourceId;
+      if (!question) continue;
+      const identity = scanTargetSource(page.form, question, target);
+      if (!identity) continue;
+      const { source, rowId } = identity;
       const row = rows.get(rowId);
       if (!row || row.source !== source || !sections.has(row.section)) continue;
-      if (recall && question.sourceId !== row.section) continue;
+      if (page.form === "recall" && question.sourceId !== row.section) continue;
       if (question.figure && question.figure.section !== row.section) continue;
       if (picks && picks.get(`${page.form}:${source}:${rowId}`) !== row.section)
         continue;

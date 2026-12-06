@@ -12,7 +12,10 @@ import {
   type ScanPhotoInput,
   type ScanStartInput,
 } from "@/contracts/conceptBlankScanApi.contract";
-import type { ScanSubmissionState } from "@/contracts/conceptBlankScan.contract";
+import {
+  SCAN_PUBLISHED_STATES,
+  type ScanSubmissionState,
+} from "@/contracts/conceptBlankScan.contract";
 import {
   scanSheetSpotPagesSchema,
   type ScanIssuedLayout,
@@ -102,10 +105,6 @@ export type ScanGradeRow = {
 };
 export const SCAN_UNUSED_PHOTO_DAYS = 7;
 export const SCAN_USED_PHOTO_DAYS = 30;
-export const SCAN_PUBLISHED_STATES: readonly ScanSubmissionState[] = [
-  "graded",
-  "teacher-corrected",
-];
 export const scanPublished = (row: Pick<ScanSubmissionRow, "state">) =>
   SCAN_PUBLISHED_STATES.includes(row.state);
 export const scanPhotoAvailable = (photo: ScanPhotoRow, now = new Date()) =>

@@ -1,12 +1,13 @@
 import type { ScanSubmissionView } from "@/contracts/conceptBlankScanApi.contract";
+import {
+  SCAN_NO_MODEL_ROW_REASON,
+  scanReviewCauses,
+  scanSlotNumbers,
+} from "@/lib/concept-blank/scan/reviewCause";
 
 /** Display identity belongs to the frozen page/slot order, never the current uncertainty filter. */
 export function scanNumbers(view: ScanSubmissionView) {
-  return new Map(
-    view.snapshot.pages
-      .flatMap((page) => page.slots)
-      .map((slot, i) => [slot.id, i + 1]),
-  );
+  return scanSlotNumbers(view.snapshot.pages);
 }
 export function latestScanGrades(view: ScanSubmissionView) {
   const latest = new Map<string, ScanSubmissionView["grades"][number]>();
@@ -37,8 +38,6 @@ export const SCAN_STATE_NAMES = {
   "teacher-corrected": "교사 수정",
 } as const;
 
-/** 자동 채점이 이 칸의 판정을 돌려주지 않았을 때 남는 자리표 글(`grade.ts`) */
-const NO_MODEL_ROW = "채점 응답을 확인해야 합니다.";
 const clip = (text: string) =>
   [...text].length > 40 ? `${[...text].slice(0, 40).join("")}…` : text;
 
@@ -52,33 +51,40 @@ export function scanReviewWhy(
   grade: ScanSubmissionView["grades"][number],
 ): string[] {
   if (grade.label !== "review") return [];
-  if (grade.origin === "teacher") return [grade.reason];
   const numbers = scanNumbers(view);
   const labels = new Map(
     view.snapshot.pages.flatMap((p) => p.slots).map((s) => [s.id, s.label]),
   );
-  const lines: string[] = [];
-  for (const slotId of grade.slotIds) {
-    const at = `확인 번호 ${numbers.get(slotId)} · ${labels.get(slotId) ?? "답 칸"}`;
-    const read = view.readings.find((r) => r.slotId === slotId);
-    const correction = read
-      ? view.corrections.filter((c) => c.readId === read.id).at(-1)
-      : undefined;
-    if (correction) {
-      if (correction.resolution === "review")
-        lines.push(
-          `${at} — ${correction.by === "student" ? "학생이" : "교사가"} «확인하기 어려움»으로 남겼습니다.`,
-        );
-    } else if (!read) lines.push(`${at} — 읽은 기록이 없습니다.`);
-    else if (read.status === "uncertain")
-      lines.push(
-        `${at} — 글씨를 확실히 읽지 못했습니다. 읽은 글 «${clip(read.text)}»`,
+  const reads = new Map(view.readings.map((read) => [read.slotId, read]));
+  const corrections = new Map(
+    view.corrections.map((entry) => [entry.readId, entry]),
+  );
+  return scanReviewCauses(
+    { ...grade, modelRowMissing: grade.reason === SCAN_NO_MODEL_ROW_REASON },
+    (slotId) => {
+      const read = reads.get(slotId);
+      return (
+        read && {
+          status: read.status,
+          resolution: corrections.get(read.id)?.resolution,
+        }
       );
-    else if (read.status === "unreadable")
-      lines.push(`${at} — 쓴 글을 읽지 못했습니다.`);
-  }
-  if (lines.length) return lines;
-  if (grade.reason === NO_MODEL_ROW)
-    return ["자동 채점이 이 문항의 판정을 돌려주지 않았습니다."];
-  return [grade.reason];
+    },
+  ).map(({ code, slotId }) => {
+    if (slotId === null)
+      return code === "no-model-row"
+        ? "자동 채점이 이 문항의 판정을 돌려주지 않았습니다."
+        : grade.reason;
+    const at = `확인 번호 ${numbers.get(slotId)} · ${labels.get(slotId) ?? "답 칸"}`;
+    switch (code) {
+      case "marked-unsure":
+        return `${at} — ${corrections.get(reads.get(slotId)!.id)?.by === "student" ? "학생이" : "교사가"} «확인하기 어려움»으로 남겼습니다.`;
+      case "no-read":
+        return `${at} — 읽은 기록이 없습니다.`;
+      case "read-uncertain":
+        return `${at} — 글씨를 확실히 읽지 못했습니다. 읽은 글 «${clip(reads.get(slotId)!.text)}»`;
+      case "read-unreadable":
+        return `${at} — 쓴 글을 읽지 못했습니다.`;
+    }
+  });
 }

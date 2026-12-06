@@ -21,6 +21,7 @@ import {
 } from "./output";
 import type { ScanMarkupResult } from "@/contracts/conceptBlankScanMarkup.contract";
 import { validateScanMarkupNotes } from "./markup";
+import { SCAN_NO_MODEL_ROW_REASON } from "./reviewCause";
 
 export const SCAN_GRADE_PROMPT_VERSION = "cb-scan-semantic-20261125-v2-json";
 /** 첨삭을 함께 묻는 판 — 켤 때만 쓴다. 판을 바꾸면 결과 열쇠가 바뀌므로 기존 판은 그대로 둔다. */
@@ -132,7 +133,7 @@ export async function gradeScanPage(
       results.set(target.id, {
         ...base,
         label: "review",
-        reason: "채점 응답을 확인해야 합니다.",
+        reason: SCAN_NO_MODEL_ROW_REASON,
       });
     }
   }

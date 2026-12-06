@@ -187,6 +187,19 @@ export const scanSubmissionStateSchema = z.enum([
   "graded",
   "teacher-corrected",
 ]);
+export const SCAN_PUBLISHED_STATES: readonly z.infer<
+  typeof scanSubmissionStateSchema
+>[] = ["graded", "teacher-corrected"];
+export const SCAN_REVIEW_CAUSE_CODES = [
+  "read-uncertain",
+  "read-unreadable",
+  "marked-unsure",
+  "no-read",
+  "no-model-row",
+  "manual",
+  "model",
+  "teacher",
+] as const;
 export const scanSubmissionSchema = z
   .strictObject({
     id,

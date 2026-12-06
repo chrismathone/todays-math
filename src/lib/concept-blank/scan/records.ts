@@ -2,6 +2,7 @@ import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import {
+  SCAN_PUBLISHED_STATES,
   scanSnapshotSchema,
   type ScanClassification,
   type ScanPage,
@@ -17,8 +18,10 @@ import {
 } from "@/contracts/conceptBlankScanRecords.contract";
 import { kstRelationshipDay } from "@/lib/eywa/relationPolicy";
 import type { ScopeViewer } from "@/lib/ownerScope";
-import { getConceptBlankBankForSections } from "../bank/runtime";
-import { deriveScanClassification } from "./classification";
+import {
+  scanPublishedClassifications,
+  type ScanClassificationBasis,
+} from "./publishedClassification";
 import type { ScanSql } from "./database";
 import {
   ScanAccessError,
@@ -27,11 +30,7 @@ import {
   scanTeachers,
   type ScanIdentity,
 } from "./issuance";
-import {
-  SCAN_PUBLISHED_STATES,
-  type ScanGradeRow,
-  type ScanSubmissionRow,
-} from "./submission";
+import type { ScanGradeRow, ScanSubmissionRow } from "./submission";
 
 type ChoicesQuery = z.infer<typeof scanRecordChoicesQuerySchema>;
 
@@ -357,7 +356,7 @@ export type ScanTargetResult = {
   targetId: string;
   targetKind: ScanTarget["kind"];
   classification: ScanClassification | null;
-  classificationBasis: "frozen" | "legacy-bank" | "unconfirmed";
+  classificationBasis: ScanClassificationBasis;
   gradeId: string;
   sequence: number;
   label: ScanGradeRow["label"];
@@ -406,23 +405,11 @@ export async function latestScanTargetResults(
   return rows.flatMap((row) => {
     const snapshot = scanSnapshotSchema.parse(row.snapshot);
     const grades = new Map(row.grades.map((g) => [g.target_id, g]));
-    const needsFallback = snapshot.pages.some((page) =>
-      page.targets.some(
-        (target) => !target.classification && grades.has(target.id),
-      ),
-    );
-    const legacy = needsFallback
-      ? deriveScanClassification(
-          snapshot,
-          getConceptBlankBankForSections(snapshot.selection.sections),
-        )
-      : undefined;
+    const classify = scanPublishedClassifications(snapshot);
     return snapshot.pages.flatMap((page) =>
       page.targets.flatMap((target): ScanTargetResult[] => {
         const grade = grades.get(target.id);
         if (!grade) return [];
-        const classification =
-          target.classification ?? legacy?.get(target.id) ?? null;
         return [
           {
             studentId: row.student_id,
@@ -435,12 +422,7 @@ export async function latestScanTargetResults(
             questionId: target.questionId,
             targetId: target.id,
             targetKind: target.kind,
-            classification,
-            classificationBasis: target.classification
-              ? "frozen"
-              : classification
-                ? "legacy-bank"
-                : "unconfirmed",
+            ...classify(target),
             gradeId: grade.id,
             sequence: grade.sequence,
             label: grade.label,
