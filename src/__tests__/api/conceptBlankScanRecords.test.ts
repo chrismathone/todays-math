@@ -13,6 +13,7 @@ import {
   latestScanTargetResults,
 } from "@/lib/concept-blank/scan/records";
 import { getScanSubmission } from "@/lib/concept-blank/scan/submission";
+import { recordScanSubmissionContext } from "@/lib/concept-blank/scan/submissionContext";
 import {
   readIssuedScanArtifact,
   scanSubmissionAccess,
@@ -20,6 +21,8 @@ import {
 import { nextScanSheet, scanWorld } from "../helpers/conceptBlankScanFixture";
 import { openScanTestDb } from "../helpers/conceptBlankScanDb";
 import { GET as submissionsGet } from "@/app/api/concept-blank/scan/submissions/route";
+import { GET as submissionGet } from "@/app/api/concept-blank/scan/submissions/[id]/route";
+import { GET as photoGet } from "@/app/api/concept-blank/scan/submissions/[id]/photos/[photoId]/route";
 import { GET as choicesGet } from "@/app/api/concept-blank/scan/records/choices/route";
 import { settleErrorLogWrites } from "@/lib/errorLog/withErrorLog";
 
@@ -85,7 +88,7 @@ async function insertSubmission(
     `INSERT INTO concept_blank_scan_submission
       (id,printed_sheet_id,student_id,captured_teacher_id,request_id,created_at)
       VALUES ($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::uuid,$6::timestamptz)`,
-    [id, world.issued.id, studentId, world.userA, randomUUID(), createdAt],
+    [id, world.issued.id, studentId, world.teacher.id, randomUUID(), createdAt],
   );
   return id;
 }
@@ -103,6 +106,16 @@ async function addClass(
     [id, owner, name, branch],
   );
   return id;
+}
+
+async function publishSubmission(id: string) {
+  await local.db.transaction(async (tx) => {
+    await tx.query(
+      `UPDATE concept_blank_scan_submission SET state='graded',graded_at=now() WHERE id=$1::uuid`,
+      [id],
+    );
+    await recordScanSubmissionContext(tx, id);
+  });
 }
 
 it("uses the current sheet and class fences for lists and all picker kinds", async () => {
@@ -473,6 +486,412 @@ it("applies KST midnights and pages authorized rows by timestamp and ID while fr
       local.db,
     ),
   ).resolves.toEqual(empty);
+});
+
+it("moves a published record into the new teacher's list as a summary without opening detail or a photo", async () => {
+  vi.stubEnv("AUTH_SECRET", randomUUID());
+  const world = await scanWorld(local);
+  const elsewhere = await scanWorld(local);
+  const peer = teacher(world.userB);
+  const principal = teacher(elsewhere.userB);
+  const newClass = await addClass(world, "합성 새 반", peer.id);
+  await local.db.query(
+    `UPDATE "user" SET branch_id=$2::uuid,is_admin=true,branch_role='owner' WHERE id=$1::uuid`,
+    [principal.id, world.branchId],
+  );
+  await local.db.query(
+    `UPDATE student SET branch_id=$2::uuid,name='합성 이동 학생' WHERE id=$1::uuid`,
+    [world.studentA, world.branchId],
+  );
+  const sheetId = world.issued.id;
+  const id = await insertSubmission(world);
+  const photoId = randomUUID();
+  await local.db.query(
+    `INSERT INTO concept_blank_scan_photo(id,submission_id,page_number,version,is_current,
+       bucket,object_key,content_sha256,mime_type,width,height,registration,expires_at)
+     VALUES ($1::uuid,$2::uuid,1,1,true,'fixture-bucket','private-photo-key',repeat('0',64),
+       'image/jpeg',210,297,'{"version":1,"status":"uncertain","reason":"합성 자료"}'::jsonb,now() + interval '1 day')`,
+    [photoId, id],
+  );
+  await local.db.query(
+    `INSERT INTO concept_blank_scan_grade(id,submission_id,target_id,sequence,label,reason,directly_entered,evidence,origin)
+     VALUES ($1::uuid,$2::uuid,$3::text,1,'review','합성 판정 사유',false,'{"readIds":[],"correctionIds":[]}'::jsonb,'rule')`,
+    [randomUUID(), id, world.snapshot.pages[0].targets[0].id],
+  );
+  await publishSubmission(id);
+  const query = sheetQuery(sheetId);
+  const [before] = (await listScanRecords(world.teacher, query, local.db))
+    .items;
+  expect(before).toMatchObject({
+    access: "full",
+    pages: { saved: 1, viewable: 1 },
+    student: { classAtTime: { basis: "local", name: "중2A" } },
+    verdicts: { review: 1 },
+  });
+  const legacySheet = await nextScanSheet(local, world);
+  const legacy = await insertSubmission(world, {
+    createdAt: "2030-12-04T01:00:00Z",
+  });
+  await local.db.query(
+    `INSERT INTO concept_blank_scan_submission_context(submission_id,student_id,student_link_method,context_basis,class_basis)
+     VALUES ($1::uuid,$2::uuid,'teacher-selected','legacy-unknown','legacy-unknown')`,
+    [legacy, world.studentA],
+  );
+  await expect(
+    listScanRecords(world.teacher, sheetQuery(legacySheet.id), local.db),
+  ).resolves.toMatchObject({
+    items: [{ submissionId: legacy, access: "full" }],
+  });
+  await local.db.query(
+    `UPDATE student SET class_id=$2::uuid WHERE id=$1::uuid`,
+    [world.studentA, newClass],
+  );
+  for (const actor of [peer, principal]) {
+    const { items } = await listScanRecords(actor, query, local.db);
+    expect(items).toEqual([
+      {
+        ...before,
+        access: "summary",
+        pages: { ...before.pages, saved: 0, viewable: 0 },
+        student: {
+          ...before.student,
+          className: "합성 새 반",
+          classAtTime: null,
+        },
+      },
+    ]);
+    await expect(
+      listScanRecords(actor, sheetQuery(legacySheet.id), local.db),
+    ).resolves.toEqual(empty);
+    await expect(
+      listScanRecords(actor, { ...query, classId: world.classA }, local.db),
+    ).resolves.toEqual(empty);
+    await expect(
+      scanRecordChoices(
+        actor,
+        pick("student", newClass, "합성 이동"),
+        local.db,
+      ),
+    ).resolves.toEqual({
+      items: [
+        { id: world.studentA, label: "합성 이동 학생", detail: "합성 새 반" },
+      ],
+    });
+    await expect(
+      scanRecordChoices(
+        actor,
+        pick("student", world.classA, "합성 이동"),
+        local.db,
+      ),
+    ).resolves.toEqual({ items: [] });
+  }
+  await expect(
+    listScanRecords(world.teacher, query, local.db),
+  ).resolves.toEqual(empty);
+  await expect(
+    scanRecordChoices(
+      world.teacher,
+      pick("student", undefined, "합성 이동"),
+      local.db,
+    ),
+  ).resolves.toEqual({ items: [] });
+
+  const peerWorld = { ...world, teacher: peer };
+  await nextScanSheet(local, peerWorld);
+  const full = await insertSubmission(peerWorld, {
+    createdAt: "2030-12-04T02:00:00Z",
+  });
+  const paginated = studentQuery(world.studentA, {
+    limit: 1,
+    classId: newClass,
+  });
+  const page = await listScanRecords(peer, paginated, local.db);
+  expect(page).toMatchObject({
+    items: [{ submissionId: full, access: "full" }],
+  });
+  expect(page.nextCursor).toBeTruthy();
+  await expect(
+    listScanRecords(peer, { ...paginated, cursor: page.nextCursor! }, local.db),
+  ).resolves.toEqual({
+    items: [(await listScanRecords(peer, query, local.db)).items[0]],
+    nextCursor: null,
+  });
+
+  const signedUrl = vi.fn();
+  mocks.runtime.mockReturnValue({
+    db: local.db,
+    storage: () => ({ bucket: "fixture-bucket", signedUrl }),
+  });
+  mocks.log.mockResolvedValue(true);
+  const url = "https://test.example/api/concept-blank/scan/submissions";
+  for (const actor of [peer, principal]) {
+    mocks.auth.mockResolvedValue({
+      user: {
+        id: actor.id,
+        role: "director",
+        approvalStatus: "approved",
+        menus: ["conceptBlank"],
+      },
+    });
+    const list = await submissionsGet(
+      new Request(
+        `${url}?by=sheet&printedSheetId=${sheetId}&${new URLSearchParams(day)}`,
+      ),
+    );
+    expect(list.status).toBe(200);
+    expect(
+      scanRecordsPageSchema.parse((await list.json()).data).items,
+    ).toMatchObject([{ submissionId: id, access: "summary" }]);
+    const detail = await submissionGet(new Request(`${url}/${id}`), {
+      params: Promise.resolve({ id }),
+    });
+    const photo = await photoGet(
+      new Request(`${url}/${id}/photos/${photoId}`),
+      {
+        params: Promise.resolve({ id, photoId }),
+      },
+    );
+    expect(detail.status).toBe(403);
+    expect(photo.status).toBe(403);
+  }
+  expect(signedUrl).not.toHaveBeenCalled();
+
+  await local.db.query(
+    `UPDATE "user" SET is_super_admin=true WHERE id=$1::uuid`,
+    [elsewhere.userA],
+  );
+  await expect(
+    listScanRecords(elsewhere.teacher, query, local.db),
+  ).resolves.toEqual(empty);
+  // Seed the post-transfer state in PGlite. Ordinary roster edits cannot move a branch.
+  await local.db.transaction(async (tx) => {
+    await tx.query(
+      "ALTER TABLE student DISABLE TRIGGER eywa_student_branch_guard",
+    );
+    await tx.query(
+      `UPDATE student SET branch_id=$2::uuid,class_id=$3::uuid WHERE id=$1::uuid`,
+      [world.studentA, elsewhere.branchId, elsewhere.classA],
+    );
+    await tx.query(
+      "ALTER TABLE student ENABLE TRIGGER eywa_student_branch_guard",
+    );
+  });
+  for (const actor of [world.teacher, peer, principal, elsewhere.teacher]) {
+    await expect(listScanRecords(actor, query, local.db)).resolves.toEqual(
+      empty,
+    );
+    await expect(
+      listScanRecords(actor, { ...paginated, cursor: undefined }, local.db),
+    ).resolves.toEqual(empty);
+    await expect(
+      scanRecordChoices(
+        actor,
+        pick("student", undefined, "합성 이동"),
+        local.db,
+      ),
+    ).resolves.toEqual({ items: [] });
+  }
+  await expect(
+    listScanRecords(peer, { ...paginated, cursor: page.nextCursor! }, local.db),
+  ).resolves.toEqual(empty);
+});
+
+it("shows withdrawal and end-of-math summaries only to the current branch manager", async () => {
+  const world = await scanWorld(local);
+  const manager = teacher(world.userB);
+  const binding = randomUUID();
+  await local.db.query(
+    `INSERT INTO eywa_binding(id,tenant_id,target_branch_id,source_epoch,mode,enabled,healthy,lease_expires_at,updated_at)
+     VALUES ($1::uuid,$2::uuid,$3::uuid,$4::uuid,'active',true,true,now() + interval '1 day',now())`,
+    [binding, randomUUID(), world.branchId, randomUUID()],
+  );
+  await local.db.query(
+    `UPDATE student SET branch_id=$2::uuid,eywa_binding_id=$3::uuid,name='합성 수강 학생' WHERE id=$1::uuid`,
+    [world.studentA, world.branchId, binding],
+  );
+  await local.db.query(
+    `INSERT INTO student_enrollment(id,binding_id,source_id,student_id,class_id,starts_on)
+     VALUES ($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::uuid,$6::date)`,
+    [
+      randomUUID(),
+      binding,
+      randomUUID(),
+      world.studentA,
+      world.classA,
+      kstRelationshipDay(),
+    ],
+  );
+  const id = await insertSubmission(world);
+  await publishSubmission(id);
+  await local.db.query(
+    `UPDATE "user" SET is_admin=true,branch_role='manager' WHERE id=$1::uuid`,
+    [manager.id],
+  );
+  const query = sheetQuery(world.issued.id);
+  for (const [sourceStatus, label] of [
+    ["withdrawn", "퇴원"],
+    ["active", "수학 수강 종료"],
+  ]) {
+    await local.db.query(
+      `UPDATE student SET source_status=$2::text,eywa_withdrawn_at=now() WHERE id=$1::uuid`,
+      [world.studentA, sourceStatus],
+    );
+    await expect(
+      listScanRecords(manager, query, local.db),
+    ).resolves.toMatchObject({
+      items: [
+        { submissionId: id, access: "summary", student: { className: label } },
+      ],
+      nextCursor: null,
+    });
+    await expect(
+      scanRecordChoices(manager, pick("student", undefined, label), local.db),
+    ).resolves.toEqual({
+      items: [{ id: world.studentA, label: "합성 수강 학생", detail: label }],
+    });
+    await expect(
+      listScanRecords(world.teacher, query, local.db),
+    ).resolves.toEqual(empty);
+    await expect(
+      listScanRecords(manager, { ...query, classId: world.classA }, local.db),
+    ).resolves.toEqual(empty);
+    await expect(
+      scanRecordChoices(
+        manager,
+        pick("student", world.classA, label),
+        local.db,
+      ),
+    ).resolves.toEqual({ items: [] });
+  }
+  await local.db.query(`UPDATE "user" SET is_admin=false WHERE id=$1::uuid`, [
+    manager.id,
+  ]);
+  await expect(listScanRecords(manager, query, local.db)).resolves.toEqual(
+    empty,
+  );
+});
+
+it("requires a live matching binding and rejects test students at publication or at read time", async () => {
+  const world = await scanWorld(local);
+  const peer = teacher(world.userB);
+  const newClass = await addClass(world, "합성 에이와 반", peer.id);
+  const binding = randomUUID();
+  const epoch = randomUUID();
+  const today = kstRelationshipDay();
+  await local.db.query(
+    `INSERT INTO eywa_binding(id,tenant_id,target_branch_id,source_epoch,mode,enabled,healthy,lease_expires_at,updated_at)
+     VALUES ($1::uuid,$2::uuid,$3::uuid,$4::uuid,'active',true,true,now() + interval '1 day',now())`,
+    [binding, randomUUID(), world.branchId, epoch],
+  );
+  await local.db.query(
+    `UPDATE student SET branch_id=$2::uuid,eywa_binding_id=$3::uuid,name='합성 연결 학생',is_test=true WHERE id=$1::uuid`,
+    [world.studentA, world.branchId, binding],
+  );
+  await local.db.query(
+    `INSERT INTO student_enrollment(id,binding_id,source_id,student_id,class_id,starts_on,ends_on)
+     VALUES ($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::uuid,$6::date,$6::date)`,
+    [randomUUID(), binding, randomUUID(), world.studentA, world.classA, today],
+  );
+  const testSheet = world.issued.id;
+  await publishSubmission(await insertSubmission(world));
+  await local.db.query(`UPDATE student SET is_test=false WHERE id=$1::uuid`, [
+    world.studentA,
+  ]);
+  await nextScanSheet(local, world);
+  const id = await insertSubmission(world);
+  await publishSubmission(id);
+  const query = studentQuery(world.studentA);
+  const candidates = pick("student", newClass, "합성 연결");
+  await expect(listScanRecords(peer, query, local.db)).resolves.toEqual(empty);
+
+  await local.db.query(
+    `INSERT INTO student_enrollment(id,binding_id,source_id,student_id,class_id,starts_on,on_hold)
+     VALUES ($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::uuid,$6::date,true)`,
+    [randomUUID(), binding, randomUUID(), world.studentA, newClass, today],
+  );
+  await local.db.query(
+    `UPDATE "user" SET is_admin=true,branch_role='manager' WHERE id=$1::uuid`,
+    [peer.id],
+  );
+  await expect(
+    listScanRecords(peer, sheetQuery(world.issued.id), local.db),
+  ).resolves.toMatchObject({ items: [{ submissionId: id, access: "full" }] });
+  await expect(
+    listScanRecords(peer, { ...query, classId: newClass }, local.db),
+  ).resolves.toEqual(empty);
+  await expect(scanRecordChoices(peer, candidates, local.db)).resolves.toEqual({
+    items: [],
+  });
+  await local.db.query(
+    `UPDATE "user" SET is_admin=false,branch_role='teacher' WHERE id=$1::uuid`,
+    [peer.id],
+  );
+  // 휴원도 현재 수강이고, 전출 종료일은 제외한다. 대표 class_id는 여전히 발행 교사 반이다.
+  await local.db.query(
+    `UPDATE student_enrollment SET is_transferred=true WHERE student_id=$1::uuid`,
+    [world.studentA],
+  );
+  await expect(listScanRecords(peer, query, local.db)).resolves.toMatchObject({
+    items: [
+      {
+        submissionId: id,
+        access: "summary",
+        student: { className: "합성 에이와 반" },
+      },
+    ],
+    nextCursor: null,
+  });
+  await expect(
+    listScanRecords(peer, sheetQuery(testSheet), local.db),
+  ).resolves.toEqual(empty);
+  await expect(
+    listScanRecords(world.teacher, query, local.db),
+  ).resolves.toEqual(empty);
+  await expect(
+    scanRecordChoices(peer, candidates, local.db),
+  ).resolves.toMatchObject({
+    items: [{ id: world.studentA, detail: "합성 에이와 반" }],
+  });
+  const expectHidden = async () => {
+    await expect(listScanRecords(peer, query, local.db)).resolves.toEqual(
+      empty,
+    );
+    await expect(
+      scanRecordChoices(peer, candidates, local.db),
+    ).resolves.toEqual({ items: [] });
+  };
+
+  await local.db.query(`UPDATE student SET is_test=true WHERE id=$1::uuid`, [
+    world.studentA,
+  ]);
+  await expectHidden();
+  await local.db.query(`UPDATE student SET is_test=false WHERE id=$1::uuid`, [
+    world.studentA,
+  ]);
+  await local.db.query(
+    `UPDATE eywa_binding SET source_epoch=$2::uuid WHERE id=$1::uuid`,
+    [binding, randomUUID()],
+  );
+  await expectHidden();
+  await local.db.query(
+    `UPDATE eywa_binding SET source_epoch=$2::uuid,lease_expires_at=TIMESTAMP '2000-01-01' WHERE id=$1::uuid`,
+    [binding, epoch],
+  );
+  await expectHidden();
+  await local.db.query(
+    `UPDATE eywa_binding SET lease_expires_at=now() + interval '1 day',retired_at=now() WHERE id=$1::uuid`,
+    [binding],
+  );
+  await expectHidden();
+  await local.db.query(
+    `UPDATE eywa_binding SET retired_at=NULL WHERE id=$1::uuid`,
+    [binding],
+  );
+  await local.db.query(
+    `UPDATE student SET eywa_binding_id=NULL,class_id=$2::uuid WHERE id=$1::uuid`,
+    [world.studentA, newClass],
+  );
+  await expectHidden();
 });
 
 it("counts published latest grades and keeps photo availability separate from stored pages", async () => {

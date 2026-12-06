@@ -255,6 +255,29 @@ describe("채점 기록 — 기본은 전체 목록 (원장님 2026-12-04 «기�
     expect(s.list).toHaveBeenCalledTimes(1);
   });
 
+  it("shows only the current student status and verdict counts for a summary row", async () => {
+    const s = sources([
+      row(1, {
+        access: "summary",
+        student: { id: STUDENT, name: "학생", className: "수학 수강 종료" },
+        pages: { total: 2, saved: 0, viewable: 0 },
+      }),
+      row(2, { access: "full" }),
+    ]);
+    mount(s);
+    await screen.findByText("요약만");
+    const summary = rowOf("지면 1");
+    expect(summary).toHaveTextContent("수학 수강 종료");
+    expect(summary).toHaveTextContent("○ 3 · △ 1 · 확인 필요 1");
+    expect(summary).not.toHaveTextContent("사진");
+    expect(within(summary).queryByRole("button")).toBeNull();
+    expect(within(summary).queryByRole("link")).toBeNull();
+    expect(
+      within(rowOf("지면 2")).getByRole("button", { name: /열기/ }),
+    ).toBeEnabled();
+    expect(s.get).not.toHaveBeenCalled();
+  });
+
   it("narrows by student and by sheet, together, and clears each", async () => {
     const s = sources([row(1)]);
     mount(s);

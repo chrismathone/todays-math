@@ -440,6 +440,7 @@ export default function ScanRecordsApp({
                     {rows.map((item) => {
                       const verdicts = verdictLine(item);
                       const when = kstDay(item.submittedAt);
+                      const summary = item.access === "summary";
                       return (
                         <tr key={item.submissionId}>
                           <td className={r.when}>{when}</td>
@@ -455,18 +456,24 @@ export default function ScanRecordsApp({
                           <td className={r.state}>
                             {SCAN_STATE_NAMES[item.state]}
                           </td>
-                          <td className={r.photo}>{photoLine(item)}</td>
+                          <td className={r.photo}>
+                            {summary ? null : photoLine(item)}
+                          </td>
                           <td className={r.verdicts}>{verdicts}</td>
                           <td className={r.open}>
-                            <button
-                              type="button"
-                              aria-label={`${when} ${item.student.name} ${item.sheetTitle} 열기`}
-                              onClick={() =>
-                                go({ ...url, open: item.submissionId }, true)
-                              }
-                            >
-                              열기
-                            </button>
+                            {summary ? (
+                              <span className={r.summary}>요약만</span>
+                            ) : (
+                              <button
+                                type="button"
+                                aria-label={`${when} ${item.student.name} ${item.sheetTitle} 열기`}
+                                onClick={() =>
+                                  go({ ...url, open: item.submissionId }, true)
+                                }
+                              >
+                                열기
+                              </button>
+                            )}
                           </td>
                         </tr>
                       );

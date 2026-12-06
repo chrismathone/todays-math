@@ -86,44 +86,104 @@ async function recordsScope(
   return [...viewerValues(viewer), JSON.stringify(issuers)];
 }
 
-// This is the same issuer + viewer intersection used by detail. The class filter
-// belongs inside the shared-class lookup, before choosing a representative class.
+const SHEET_TITLE = `COALESCE(NULLIF(btrim(p.snapshot #>> '{selection,title}'), ''), '개념 백지')`;
+
+// This is the same issuer + viewer intersection used by detail.
 const SCOPED_SHEETS = `issuers AS (
   SELECT * FROM jsonb_to_recordset($5::jsonb)
     AS i(id uuid, "branchId" uuid, "isAdmin" boolean, "isSuperAdmin" boolean)
 ), sheets AS (
-  SELECT p.id,p.user_id,p.snapshot,p.created_at,
-    COALESCE(NULLIF(btrim(p.snapshot #>> '{selection,title}'), ''), '개념 백지') AS title
+  SELECT p.id,p.user_id,p.snapshot,p.created_at,${SHEET_TITLE} AS title
   FROM concept_blank_printed_sheet p JOIN issuers i ON i.id=p.user_id
   WHERE ${withinScope(VIEWER, "p.user_id", "p.branch_id")}
     AND ${withinScope(ISSUER, "p.user_id", "p.branch_id")}
 )`;
 
-function scopedRecords(studentPredicate = "TRUE") {
+function scopedRecords(
+  studentPredicate = "TRUE",
+  submissionPredicate = "TRUE",
+) {
+  // Prefer the requested class so the list can filter full rows after resolving access.
   return `${SCOPED_SHEETS}, current_classes AS (
     ${scanStudentClassesSql(
-      `($7::uuid IS NULL OR c.id=$7::uuid)
-        AND ${withinScope(VIEWER, "c.user_id", "c.branch_id")} AND ${studentPredicate}`,
+      `${withinScope(VIEWER, "c.user_id", "c.branch_id")} AND ${studentPredicate}`,
       "$6::date",
     )}
   ), records AS (
     SELECT sub.id,sub.student_id,sub.created_at,sub.graded_at,sub.state,
-      p.id AS sheet_id,p.title,p.snapshot,sc.name AS student_name,sc."className" AS class_name
+      p.id AS sheet_id,p.title,p.snapshot,
+      sc.name AS student_name,sc."className" AS class_name,sc."classId" AS class_id
     FROM concept_blank_scan_submission sub
     JOIN sheets p ON p.id=sub.printed_sheet_id
     JOIN issuers i ON i.id=p.user_id
     JOIN LATERAL (
-      SELECT sc.name,sc."className" FROM current_classes sc
+      SELECT sc.name,sc."className",sc."classId" FROM current_classes sc
       WHERE sc.id=sub.student_id AND ${withinScope(ISSUER, 'sc."ownerId"', 'sc."branchId"')}
+      ORDER BY (sc."classId" IS NOT DISTINCT FROM $7::uuid) DESC,sc."className",sc."classId"
+      LIMIT 1
+    ) sc ON TRUE
+    WHERE ${submissionPredicate}
+  )`;
+}
+
+/** The list and student picker share this scope. Detail still uses scanSubmissionAccess. */
+function listingRecords(
+  viewer: ScopeViewer,
+  studentPredicate = "TRUE",
+  submissionPredicate = "TRUE",
+) {
+  const managesBranch =
+    viewer.isAdmin === true &&
+    (viewer.branchRole === "owner" || viewer.branchRole === "manager");
+  const summaryScope = {
+    ...VIEWER,
+    isAdmin: String(managesBranch),
+    isSuperAdmin: "FALSE",
+  };
+  return `${scopedRecords(studentPredicate, submissionPredicate)}, visible_records AS (
+    SELECT r.id,r.student_id,r.created_at,r.graded_at,r.state,
+      r.sheet_id,r.title,r.snapshot,r.student_name,r.class_name,'full' AS access
+    FROM records r
+    WHERE $7::uuid IS NULL OR r.class_id=$7::uuid
+    UNION ALL
+    SELECT sub.id,sub.student_id,sub.created_at,sub.graded_at,sub.state,
+      p.id,${SHEET_TITLE},p.snapshot,s.name,
+      CASE WHEN sc."className" IS NOT NULL THEN sc."className"
+           WHEN s.source_status='withdrawn' THEN '퇴원'
+           WHEN s.eywa_withdrawn_at IS NOT NULL THEN '수학 수강 종료'
+           ELSE '현재 반 없음' END,
+      'summary'
+    FROM concept_blank_scan_submission sub
+    JOIN concept_blank_printed_sheet p ON p.id=sub.printed_sheet_id
+    JOIN student s ON s.id=sub.student_id AND s.branch_id=$2::uuid AND s.is_test IS FALSE
+    JOIN concept_blank_scan_submission_context ctx
+      ON ctx.submission_id=sub.id AND ctx.student_id=s.id AND ctx.context_basis='recorded'
+      AND ctx.student_branch_id=s.branch_id AND ctx.is_test IS NOT TRUE
+      AND ctx.eywa_binding_id IS NOT DISTINCT FROM s.eywa_binding_id
+    LEFT JOIN eywa_binding b ON b.id=s.eywa_binding_id AND b.target_branch_id=s.branch_id
+      AND b.retired_at IS NULL AND b.enabled AND b.healthy AND b.mode='active'
+      AND b.lease_expires_at > (statement_timestamp() AT TIME ZONE 'UTC')
+    LEFT JOIN LATERAL (
+      SELECT sc."className" FROM current_classes sc
+      WHERE sc.id=s.id AND ($7::uuid IS NULL OR sc."classId"=$7::uuid)
+        AND s.source_status IS DISTINCT FROM 'withdrawn' AND s.eywa_withdrawn_at IS NULL
+        AND ${withinScope(summaryScope, 'sc."ownerId"', 'sc."branchId"')}
       ORDER BY sc."className",sc."classId"
       LIMIT 1
     ) sc ON TRUE
+    WHERE ${studentPredicate} AND ${submissionPredicate}
+      AND ((s.eywa_binding_id IS NULL AND ctx.eywa_source_epoch IS NULL)
+           OR ctx.eywa_source_epoch=b.source_epoch)
+      AND (sc."className" IS NOT NULL OR (${managesBranch} AND $7::uuid IS NULL))
+      -- A class filter can narrow full access, but cannot turn it into summary access.
+      AND NOT EXISTS (SELECT 1 FROM records r WHERE r.id=sub.id)
   )`;
 }
 
 // Keep the submitted timestamp unwrapped so Postgres can use the date-range index.
-const IN_KST_PERIOD = `r.created_at >= ($9::date::timestamp AT TIME ZONE 'Asia/Seoul')
-  AND r.created_at < (($10::date + 1)::timestamp AT TIME ZONE 'Asia/Seoul')`;
+const inKstPeriod = (alias: string) =>
+  `${alias}.created_at >= ($9::date::timestamp AT TIME ZONE 'Asia/Seoul')
+  AND ${alias}.created_at < (($10::date + 1)::timestamp AT TIME ZONE 'Asia/Seoul')`;
 const PUBLISHED = `r.state IN (${SCAN_PUBLISHED_STATES.map((state) => `'${state}'`).join(",")})`;
 const LATEST_GRADES = `SELECT DISTINCT ON (g.target_id)
     g.id,g.target_id,g.label,g.origin,g.directly_entered,g.sequence,g.created_at
@@ -189,6 +249,7 @@ function decodeCursor(viewerId: string, query: ScanRecordsQuery) {
 
 type ListedRecord = Pick<ScanSubmissionRow, "state" | "graded_at"> & {
   id: string;
+  access: NonNullable<ScanRecordRow["access"]>;
   sheet_id: string;
   title: string;
   student_id: string;
@@ -214,23 +275,26 @@ export async function listScanRecords(
   const { studentId, sheetId } = queryFilters(query);
   const scope = await recordsScope(sql, viewer, sheetId);
   const rows = await sql.query<ListedRecord>(
-    `WITH ${scopedRecords("($8::uuid IS NULL OR s.id=$8::uuid)")}, page AS (
-      SELECT r.* FROM records r
-      WHERE ($8::uuid IS NULL OR r.student_id=$8::uuid)
-        AND ($14::uuid IS NULL OR r.sheet_id=$14::uuid) AND ${IN_KST_PERIOD}
-        AND ($11::timestamptz IS NULL OR (r.created_at,r.id) < ($11::timestamptz,$12::uuid))
+    `WITH ${listingRecords(
+      viewer,
+      "($8::uuid IS NULL OR s.id=$8::uuid)",
+      `($8::uuid IS NULL OR sub.student_id=$8::uuid)
+        AND ($14::uuid IS NULL OR sub.printed_sheet_id=$14::uuid) AND ${inKstPeriod("sub")}
+        AND ($11::timestamptz IS NULL OR (sub.created_at,sub.id) < ($11::timestamptz,$12::uuid))`,
+    )}, page AS (
+      SELECT r.* FROM visible_records r
       ORDER BY r.created_at DESC,r.id DESC LIMIT $13::integer
     )
-    SELECT r.id,r.sheet_id,r.title,r.student_id,r.student_name,r.class_name,r.created_at,r.graded_at,r.state,
+    SELECT r.id,r.access,r.sheet_id,r.title,r.student_id,r.student_name,r.class_name,r.created_at,r.graded_at,r.state,
       ${PUBLISHED} AS published, (r.snapshot->>'pageCount')::int AS total, photos.*, verdicts.*,
       ctx.class_basis AS context_class_basis, ctx.class_name AS context_class_name
     FROM page r
-    LEFT JOIN concept_blank_scan_submission_context ctx ON ctx.submission_id=r.id
+    LEFT JOIN concept_blank_scan_submission_context ctx ON ctx.submission_id=r.id AND r.access='full'
     CROSS JOIN LATERAL (
       SELECT count(*)::int AS saved,
         count(*) FILTER (WHERE p.delete_requested_at IS NULL AND p.expires_at > statement_timestamp())::int AS viewable
       FROM concept_blank_scan_photo p
-      WHERE p.submission_id=r.id AND p.is_current AND p.deleted_at IS NULL
+      WHERE r.access='full' AND p.submission_id=r.id AND p.is_current AND p.deleted_at IS NULL
     ) photos
     CROSS JOIN LATERAL (
       SELECT count(*) FILTER (WHERE g.label='correct')::int AS correct,
@@ -258,6 +322,7 @@ export async function listScanRecords(
   );
   const items = rows.slice(0, query.limit).map((row): ScanRecordRow => ({
     submissionId: row.id,
+    access: row.access,
     printedSheetId: row.sheet_id,
     sheetTitle: row.title,
     student: {
@@ -316,9 +381,9 @@ export async function scanRecordChoices(
   const scope = await recordsScope(sql, viewer);
   if (query.kind === "student") {
     const items = await sql.query<Choice>(
-      `WITH ${scopedRecords()}
+      `WITH ${listingRecords(viewer)}
       SELECT r.student_id AS id,r.student_name AS label,min(r.class_name) AS detail
-      FROM records r
+      FROM visible_records r
       WHERE strpos(lower(r.student_name || ' ' || r.class_name),lower($8::text)) > 0
       GROUP BY r.student_id,r.student_name
       ORDER BY r.student_name,r.student_id LIMIT 200`,
@@ -390,7 +455,7 @@ export async function latestScanTargetResults(
     `WITH ${scopedRecords("s.id=$8::uuid")}
     SELECT r.id,r.sheet_id,r.student_id,r.created_at,r.graded_at,r.snapshot,
       (SELECT jsonb_agg(to_jsonb(g)) FROM (${LATEST_GRADES}) g) AS grades
-    FROM records r WHERE r.student_id=$8::uuid AND ${IN_KST_PERIOD} AND ${PUBLISHED}
+    FROM records r WHERE r.student_id=$8::uuid AND ${inKstPeriod("r")} AND ${PUBLISHED}
       AND EXISTS (SELECT 1 FROM concept_blank_scan_grade g WHERE g.submission_id=r.id)
     ORDER BY r.created_at DESC,r.id DESC`,
     [

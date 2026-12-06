@@ -7,7 +7,7 @@ import { scanSubmissionStateSchema } from "./conceptBlankScan.contract";
  * `docs/planning/tracks/reports/cb-scan-records-consult-codex-20261204.md` (W1).
  *
  * `GET /api/concept-blank/scan/submissions` — 교사 전용. 목록에는 사진 주소 · 판독 원문 · 첨삭 글 · 손글씨 이름 · 버킷 키가 없다.
- * 한 제출의 쪽 · 판정 · 첨삭은 기존 `GET /api/concept-blank/scan/submissions/{id}` 로 읽고, 사진은 보이는 쪽만 기존 60초 서명 주소로 받는다.
+ * `full` 제출의 쪽 · 판정 · 첨삭은 기존 `GET /api/concept-blank/scan/submissions/{id}` 로 읽고, 사진은 보이는 쪽만 기존 60초 서명 주소로 받는다.
  * 총점 · 종합 점수는 만들지 않는다(23 · 26 §13) — 개수는 목표 수다.
  */
 
@@ -87,16 +87,18 @@ export const scanRecordVerdictsSchema = z.strictObject({
 });
 export const scanRecordRowSchema = z.strictObject({
   submissionId: uuid,
+  /** 옛 응답에서 빠진 경우는 full. summary는 목록의 집계만 읽을 수 있다. */
+  access: z.enum(["full", "summary"]).optional(),
   printedSheetId: uuid,
   /** 지면 제목 — 비었으면 «개념 백지» */
   sheetTitle: z.string().min(1).max(200),
   student: z.strictObject({
     id: uuid,
     name: z.string().min(1).max(100),
-    /** 보는 교사의 범위 안에서 정한 반 한 곳(여럿이면 서버가 하나로 — 제출 한 줄) */
+    /** 보는 교사의 범위 안에서 정한 현재 반 한 곳 또는 요약 열람 대상의 수강 상태. */
     className: z.string().min(1).max(100),
     /**
-     * 처음 공개할 때의 반(원장님 2026-12-07 «채점 기록이 학생에게 남을 수 있게»). 공개 전 답안은 null.
+     * 처음 공개할 때의 반(원장님 2026-12-07 «채점 기록이 학생에게 남을 수 있게»). 공개 전 답안과 요약 행은 null.
      * single · local 만 이름이 있다 — ambiguous · none 은 «미확인», legacy-unknown 은 그 표가 서기 전에 공개된 답안.
      */
     classAtTime: z
@@ -120,7 +122,7 @@ export const scanRecordRowSchema = z.strictObject({
   pages: z.strictObject({
     /** 지면의 학생 쪽 수 */
     total: count,
-    /** 지금 판의 사진이 저장된 쪽 */
+    /** 지금 판의 사진이 저장된 쪽. 요약 행은 0. */
     saved: count,
     /** 그 가운데 아직 열 수 있는 쪽(보존 기간 · 삭제 요청 전) */
     viewable: count,

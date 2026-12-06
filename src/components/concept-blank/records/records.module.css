@@ -113,6 +113,11 @@
   width: 1%;
   text-align: right;
 }
+.summary {
+  color: var(--learn-muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
 .table button {
   min-height: 36px;
   padding: 6px 14px;
