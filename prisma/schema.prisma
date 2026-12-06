@@ -418,6 +418,7 @@ model EywaSyncLedger {
 model Student {
   conceptBlankSubmissions ConceptBlankScanSubmission[] @relation("cbSubmissionStudent")
   conceptBlankCaptures ConceptBlankScanSubmission[] @relation("cbCaptureStudent")
+  conceptBlankContexts ConceptBlankScanSubmissionContext[] @relation("cbContextStudent")
   conceptBlankCorrections ConceptBlankScanCorrection[] @relation("cbCorrectionStudent")
 
   commercialWorkbookGrades CommercialWorkbookGradeEvent[]
@@ -3228,11 +3229,41 @@ model ConceptBlankScanSubmission {
   reads ConceptBlankScanRead[]
   corrections ConceptBlankScanCorrection[]
   grades ConceptBlankScanGrade[]
+  context ConceptBlankScanSubmissionContext?
   usageCalls ConceptBlankScanUsageCall[]
   @@index([studentId, createdAt], map: "cb_scan_student")
   @@index([printedSheetId], map: "cb_scan_sheet")
   @@unique([printedSheetId, studentId], map: "cb_scan_sheet_student")
   @@map("concept_blank_scan_submission")
+}
+
+/// 답안을 처음 공개할 때의 학생 · 반 · 지점 · 에이와 연결(2026-12-07 «채점 기록이 학생에게 남을 수 있게») — 한 번 적고 고치지 않는다.
+model ConceptBlankScanSubmissionContext {
+  submissionId      String   @id @map("submission_id") @db.Uuid
+  studentId         String   @map("student_id") @db.Uuid
+  studentLinkMethod String   @map("student_link_method")
+  contextBasis      String   @map("context_basis")
+  isTest            Boolean? @map("is_test")
+  schoolLevel       String?  @map("school_level") @db.VarChar(2)
+  schoolGrade       Int?     @map("school_grade")
+  studentBranchId   String?  @map("student_branch_id") @db.Uuid
+  eywaBindingId     String?  @map("eywa_binding_id") @db.Uuid
+  eywaSourceEpoch   String?  @map("eywa_source_epoch") @db.Uuid
+  eywaStudentId     String?  @map("eywa_student_id") @db.Uuid
+  classBasis        String   @map("class_basis")
+  classId           String?  @map("class_id") @db.Uuid
+  className         String?  @map("class_name") @db.VarChar(100)
+  classGrade        String?  @map("class_grade") @db.VarChar(10)
+  classBranchId     String?  @map("class_branch_id") @db.Uuid
+  classOwnerId      String?  @map("class_owner_id") @db.Uuid
+  eywaClassId       String?  @map("eywa_class_id") @db.Uuid
+  enrollmentId      String?  @map("enrollment_id") @db.Uuid
+  recordedAt        DateTime @default(now()) @map("recorded_at") @db.Timestamptz(3)
+  submission        ConceptBlankScanSubmission @relation(fields: [submissionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  student           Student  @relation("cbContextStudent", fields: [studentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([studentId], map: "cb_scan_context_student")
+  @@map("concept_blank_scan_submission_context")
 }
 
 model ConceptBlankScanPhoto {

@@ -95,6 +95,23 @@ export const scanRecordRowSchema = z.strictObject({
     name: z.string().min(1).max(100),
     /** 보는 교사의 범위 안에서 정한 반 한 곳(여럿이면 서버가 하나로 — 제출 한 줄) */
     className: z.string().min(1).max(100),
+    /**
+     * 처음 공개할 때의 반(원장님 2026-12-07 «채점 기록이 학생에게 남을 수 있게»). 공개 전 답안은 null.
+     * single · local 만 이름이 있다 — ambiguous · none 은 «미확인», legacy-unknown 은 그 표가 서기 전에 공개된 답안.
+     */
+    classAtTime: z
+      .strictObject({
+        basis: z.enum([
+          "single",
+          "local",
+          "ambiguous",
+          "none",
+          "legacy-unknown",
+        ]),
+        name: z.string().min(1).max(100).nullable(),
+      })
+      .nullable()
+      .optional(),
   }),
   submittedAt: z.iso.datetime(),
   gradedAt: z.iso.datetime().nullable(),

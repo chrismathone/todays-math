@@ -110,6 +110,42 @@ describe("durable reading, input freeze and immediate publication", () => {
     expect(view.job).toBeNull();
     expect(view.lastError).toBeNull();
     expect(view.grades.length).toBeGreaterThan(0);
+    // 처음 공개한 트랜잭션이 그때의 학생 · 반을 한 번 적는다(원장님 2026-12-07 «채점 기록이 학생에게 남을 수 있게»)
+    const context = async () =>
+      local.db.query<Record<string, unknown>>(
+        `SELECT student_id::text,student_link_method,context_basis,class_basis,class_id::text,class_name,class_branch_id::text,is_test
+           FROM concept_blank_scan_submission_context WHERE submission_id=$1::uuid`,
+        [id],
+      );
+    const first = await context();
+    expect(first).toEqual([
+      {
+        student_id: world.studentA,
+        student_link_method: "student-account",
+        context_basis: "recorded",
+        class_basis: "local",
+        class_id: world.classA,
+        class_name: view.student.className,
+        class_branch_id: world.branchId,
+        is_test: false,
+      },
+    ]);
+    // 반을 옮겨도 · 다시 공개해도 그때 반은 그대로 — 표는 고치기를 거절한다
+    await local.db.query(
+      `UPDATE "class" SET name='옮긴 뒤 이름' WHERE id=$1::uuid`,
+      [world.classA],
+    );
+    await expect(
+      local.db.query(
+        `UPDATE concept_blank_scan_submission_context SET class_name='다른 반' WHERE submission_id=$1::uuid`,
+        [id],
+      ),
+    ).rejects.toThrow(/immutable/);
+    expect(await context()).toEqual(first);
+    await local.db.query(`UPDATE "class" SET name=$2::text WHERE id=$1::uuid`, [
+      world.classA,
+      view.student.className,
+    ]);
   });
   it("keeps a fifth job waiting and finishes it without another student click", async () => {
     const store = createDatabaseScanUsageStore(local.db);

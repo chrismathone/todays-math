@@ -51,6 +51,22 @@ function verdictLine(row: ScanRecordRow) {
     .map(([mark, n]) => `${mark} ${n}`)
     .join(" · ");
 }
+/**
+ * 학생 아래 반 줄 — 공개한 답안은 «그때 반»(처음 공개할 때 적은 반), 지금 반이 다르면 둘째 줄에 «지금 반».
+ * 원장님 2026-12-07 «채점 기록이 학생에게 남을 수 있게» · 문구는 Codex 협의 §3. 공개 전 답안은 지금 반 하나.
+ */
+function classLines(row: ScanRecordRow): string[] {
+  const now = row.student.className;
+  const then = row.student.classAtTime;
+  if (!then) return [now];
+  const first =
+    then.name !== null
+      ? `그때 반 ${then.name}`
+      : then.basis === "legacy-unknown"
+        ? "그때 반 기록 없음"
+        : "그때 반 미확인";
+  return then.name === now ? [first] : [first, `지금 반 ${now}`];
+}
 function photoLine(row: ScanRecordRow) {
   const { total, saved, viewable } = row.pages;
   if (!saved) return "사진 없음";
@@ -429,9 +445,11 @@ export default function ScanRecordsApp({
                           <td className={r.when}>{when}</td>
                           <td className={r.who}>
                             <strong>{item.student.name}</strong>
-                            <span className={r.sub}>
-                              {item.student.className}
-                            </span>
+                            {classLines(item).map((line) => (
+                              <span className={r.sub} key={line}>
+                                {line}
+                              </span>
+                            ))}
                           </td>
                           <td className={r.sheet}>{item.sheetTitle}</td>
                           <td className={r.state}>

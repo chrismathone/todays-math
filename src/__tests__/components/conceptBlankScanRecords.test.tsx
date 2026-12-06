@@ -212,6 +212,31 @@ describe("채점 기록 — 기본은 전체 목록 (원장님 2026-12-04 «기�
     expect(s.scan.photoUrl).not.toHaveBeenCalled();
   });
 
+  it("names the class the answer was published in, and today's class only when it differs (원장님 2026-12-07)", async () => {
+    const at = (
+      n: number,
+      classAtTime: ScanRecordRow["student"]["classAtTime"],
+      className = "중1 A",
+    ) =>
+      row(n, {
+        student: { id: STUDENT, name: "학생", className, classAtTime },
+      });
+    mount(
+      sources([
+        at(1, { basis: "local", name: "중1 A" }),
+        at(2, { basis: "single", name: "중1 A" }, "중2 B"),
+        at(3, { basis: "legacy-unknown", name: null }),
+        at(4, { basis: "ambiguous", name: null }),
+      ]),
+    );
+    await screen.findByText("지면 1");
+    expect(rowOf("지면 1")).toHaveTextContent("학생그때 반 중1 A");
+    expect(rowOf("지면 1")).not.toHaveTextContent("지금 반");
+    expect(rowOf("지면 2")).toHaveTextContent("그때 반 중1 A지금 반 중2 B");
+    expect(rowOf("지면 3")).toHaveTextContent("그때 반 기록 없음지금 반 중1 A");
+    expect(rowOf("지면 4")).toHaveTextContent("그때 반 미확인지금 반 중1 A");
+  });
+
   it("opens one answer in place of the list with the same result view, and goes back", async () => {
     const s = sources([row(1)]);
     mount(s);

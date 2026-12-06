@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   CONCEPT_BLANK_FORMS,
+  CONCEPT_BLANK_LEVELS,
   conceptBlankSelectionSchema,
   figureItemSchema,
   sectionKeySchema,
@@ -57,6 +58,11 @@ export const scanTargetSchema = z.strictObject({
   manualReviewReason: nonempty.optional(),
   /** Frozen on new issues only. Older snapshots have no classification. */
   classification: scanClassificationSchema.optional(),
+  /**
+   * 그 문항의 난이도 — 발행 때 분류와 같은 확인을 지난 목표에만 얼린다(원장님 2026-12-07 «가능한 모든 팩터들로» ·
+   * Codex 협의 (나)). 읽는 판을 먼저 내고 쓰는 판을 나중에 — 없는 옛 지면은 지금 은행으로 소급하지 않는다.
+   */
+  level: z.enum(CONCEPT_BLANK_LEVELS).optional(),
 });
 const pageBase = z.strictObject({
   number: positiveInt,

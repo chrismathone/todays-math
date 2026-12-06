@@ -578,6 +578,21 @@ it("counts published latest grades and keeps photo availability separate from st
     review: 1,
     ungraded: targets.length - 2,
   });
+  // 그때 반 — 맥락 표가 서기 전에 공개된 답안은 «기록 없음»으로 채운다(지금 반으로 채우지 않는다 · 원장님 2026-12-07)
+  expect(
+    (await listScanRecords(world.teacher, query, local.db)).items[0]?.student
+      .classAtTime,
+  ).toBeNull();
+  await local.db.query(
+    `INSERT INTO concept_blank_scan_submission_context(submission_id,student_id,student_link_method,context_basis,class_basis)
+     VALUES ($1::uuid,$2::uuid,'teacher-selected','legacy-unknown','legacy-unknown')`,
+    [id, world.studentA],
+  );
+  expect(
+    scanRecordsPageSchema.parse(
+      await listScanRecords(world.teacher, query, local.db),
+    ).items[0]?.student.classAtTime,
+  ).toEqual({ basis: "legacy-unknown", name: null });
   const newest = await writeGrade(target.id, "incorrect", 2, true);
   await setState("teacher-corrected", true);
   expect(

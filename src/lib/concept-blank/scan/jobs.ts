@@ -24,6 +24,7 @@ import { saveScanMarkupSnapshot } from "./markupStore";
 import { placeScanPageNotes } from "./penPlace.server";
 import { readScanPageWithName, SCAN_READ_PROMPT_VERSION } from "./read";
 import { scanConfig, type ScanConfig, type ScanModel } from "./model";
+import { recordScanSubmissionContext } from "./submissionContext";
 import type { ScanPhotoStorage } from "./storage.server";
 import {
   assertScanRevision,
@@ -477,6 +478,9 @@ export async function runScanJob(
         `UPDATE concept_blank_scan_submission SET state=$2::text,job_id=NULL,job_kind=NULL,job_started_at=NULL,job_waiting=false,job_actor=NULL,revision=revision+1,last_error=NULL,graded_at=CASE WHEN $2::text='graded' THEN CURRENT_TIMESTAMP ELSE graded_at END,updated_at=CURRENT_TIMESTAMP WHERE id=$1::uuid`,
         [job.submissionId, job.kind === "read" ? "checking" : "graded"],
       );
+      // 처음 공개할 때의 학생 · 반 · 지점을 같은 트랜잭션에서 한 번(다시 채점하면 그대로 둔다 — 원장님 2026-12-07)
+      if (job.kind === "grade")
+        await recordScanSubmissionContext(tx, job.submissionId);
     });
   } catch (error) {
     const queued =

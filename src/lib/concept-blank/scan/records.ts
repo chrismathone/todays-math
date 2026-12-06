@@ -195,6 +195,9 @@ type ListedRecord = Pick<ScanSubmissionRow, "state" | "graded_at"> & {
   student_id: string;
   student_name: string;
   class_name: string;
+  context_class_basis:
+    NonNullable<ScanRecordRow["student"]["classAtTime"]>["basis"] | null;
+  context_class_name: string | null;
   created_at: Date;
   published: boolean;
   total: number;
@@ -220,8 +223,10 @@ export async function listScanRecords(
       ORDER BY r.created_at DESC,r.id DESC LIMIT $13::integer
     )
     SELECT r.id,r.sheet_id,r.title,r.student_id,r.student_name,r.class_name,r.created_at,r.graded_at,r.state,
-      ${PUBLISHED} AS published, (r.snapshot->>'pageCount')::int AS total, photos.*, verdicts.*
+      ${PUBLISHED} AS published, (r.snapshot->>'pageCount')::int AS total, photos.*, verdicts.*,
+      ctx.class_basis AS context_class_basis, ctx.class_name AS context_class_name
     FROM page r
+    LEFT JOIN concept_blank_scan_submission_context ctx ON ctx.submission_id=r.id
     CROSS JOIN LATERAL (
       SELECT count(*)::int AS saved,
         count(*) FILTER (WHERE p.delete_requested_at IS NULL AND p.expires_at > statement_timestamp())::int AS viewable
@@ -260,6 +265,9 @@ export async function listScanRecords(
       id: row.student_id,
       name: row.student_name,
       className: row.class_name,
+      classAtTime: row.context_class_basis
+        ? { basis: row.context_class_basis, name: row.context_class_name }
+        : null,
     },
     submittedAt: row.created_at.toISOString(),
     gradedAt: row.graded_at?.toISOString() ?? null,
