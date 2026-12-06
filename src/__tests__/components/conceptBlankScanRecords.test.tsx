@@ -278,6 +278,39 @@ describe("채점 기록 — 기본은 전체 목록 (원장님 2026-12-04 «기�
     expect(s.get).not.toHaveBeenCalled();
   });
 
+  it("keeps the class at publication on a summary row and does not read a status word as a class", async () => {
+    mount(
+      sources([
+        row(1, {
+          access: "summary",
+          student: {
+            id: STUDENT,
+            name: "학생",
+            className: "퇴원",
+            rosterStatus: "withdrawn",
+            classAtTime: { basis: "single", name: "중2A" },
+          },
+        }),
+        row(2, {
+          access: "summary",
+          student: {
+            id: STUDENT,
+            name: "학생",
+            className: "중2B",
+            classAtTime: { basis: "local", name: "중2A" },
+          },
+        }),
+      ]),
+    );
+    await screen.findByText("지면 1");
+    const withdrawn = rowOf("지면 1");
+    expect(withdrawn).toHaveTextContent("그때 반 중2A");
+    expect(withdrawn).toHaveTextContent("퇴원");
+    expect(withdrawn).not.toHaveTextContent("지금 반 퇴원");
+    expect(rowOf("지면 2")).toHaveTextContent("그때 반 중2A");
+    expect(rowOf("지면 2")).toHaveTextContent("지금 반 중2B");
+  });
+
   it("narrows by student and by sheet, together, and clears each", async () => {
     const s = sources([row(1)]);
     mount(s);

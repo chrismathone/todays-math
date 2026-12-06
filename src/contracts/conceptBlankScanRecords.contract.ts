@@ -98,7 +98,12 @@ export const scanRecordRowSchema = z.strictObject({
     /** 보는 교사의 범위 안에서 정한 현재 반 한 곳 또는 요약 열람 대상의 수강 상태. */
     className: z.string().min(1).max(100),
     /**
-     * 처음 공개할 때의 반(원장님 2026-12-07 «채점 기록이 학생에게 남을 수 있게»). 공개 전 답안과 요약 행은 null.
+     * 요약 행의 학생에게 지금 반이 없을 때의 까닭 — withdrawn(«퇴원» · source_status) · math-ended(«수학 수강 종료» ·
+     * eywa_withdrawn_at 만) · no-class(«현재 반 없음»). 이때 className 은 그 낱말이다. 지금 반이 있으면 칸이 없다.
+     */
+    rosterStatus: z.enum(["withdrawn", "math-ended", "no-class"]).optional(),
+    /**
+     * 처음 공개할 때의 반(원장님 2026-12-07 «채점 기록이 학생에게 남을 수 있게»). 공개 전 답안은 null. 요약 행은 그 반이 보는 사람의 지점일 때만.
      * single · local 만 이름이 있다 — ambiguous · none 은 «미확인», legacy-unknown 은 그 표가 서기 전에 공개된 답안.
      */
     classAtTime: z

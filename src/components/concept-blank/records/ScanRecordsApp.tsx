@@ -65,7 +65,9 @@ function classLines(row: ScanRecordRow): string[] {
       : then.basis === "legacy-unknown"
         ? "그때 반 기록 없음"
         : "그때 반 미확인";
-  return then.name === now ? [first] : [first, `지금 반 ${now}`];
+  if (then.name === now) return [first];
+  // 지금 반이 없으면 className 은 «퇴원» 같은 상태 낱말이다 — «지금 반 퇴원»으로 읽히지 않게
+  return [first, row.student.rosterStatus ? now : `지금 반 ${now}`];
 }
 function photoLine(row: ScanRecordRow) {
   const { total, saved, viewable } = row.pages;

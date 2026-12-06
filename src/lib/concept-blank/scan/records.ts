@@ -142,7 +142,8 @@ function listingRecords(
   };
   return `${scopedRecords(studentPredicate, submissionPredicate)}, visible_records AS (
     SELECT r.id,r.student_id,r.created_at,r.graded_at,r.state,
-      r.sheet_id,r.title,r.snapshot,r.student_name,r.class_name,'full' AS access
+      r.sheet_id,r.title,r.snapshot,r.student_name,r.class_name,'full' AS access,
+      NULL::text AS roster_status
     FROM records r
     WHERE $7::uuid IS NULL OR r.class_id=$7::uuid
     UNION ALL
@@ -152,7 +153,11 @@ function listingRecords(
            WHEN s.source_status='withdrawn' THEN '퇴원'
            WHEN s.eywa_withdrawn_at IS NOT NULL THEN '수학 수강 종료'
            ELSE '현재 반 없음' END,
-      'summary'
+      'summary',
+      CASE WHEN sc."className" IS NOT NULL THEN NULL
+           WHEN s.source_status='withdrawn' THEN 'withdrawn'
+           WHEN s.eywa_withdrawn_at IS NOT NULL THEN 'math-ended'
+           ELSE 'no-class' END
     FROM concept_blank_scan_submission sub
     JOIN concept_blank_printed_sheet p ON p.id=sub.printed_sheet_id
     JOIN student s ON s.id=sub.student_id AND s.branch_id=$2::uuid AND s.is_test IS FALSE
@@ -250,6 +255,7 @@ function decodeCursor(viewerId: string, query: ScanRecordsQuery) {
 type ListedRecord = Pick<ScanSubmissionRow, "state" | "graded_at"> & {
   id: string;
   access: NonNullable<ScanRecordRow["access"]>;
+  roster_status: NonNullable<ScanRecordRow["student"]["rosterStatus"]> | null;
   sheet_id: string;
   title: string;
   student_id: string;
@@ -285,11 +291,12 @@ export async function listScanRecords(
       SELECT r.* FROM visible_records r
       ORDER BY r.created_at DESC,r.id DESC LIMIT $13::integer
     )
-    SELECT r.id,r.access,r.sheet_id,r.title,r.student_id,r.student_name,r.class_name,r.created_at,r.graded_at,r.state,
+    SELECT r.id,r.access,r.roster_status,r.sheet_id,r.title,r.student_id,r.student_name,r.class_name,r.created_at,r.graded_at,r.state,
       ${PUBLISHED} AS published, (r.snapshot->>'pageCount')::int AS total, photos.*, verdicts.*,
       ctx.class_basis AS context_class_basis, ctx.class_name AS context_class_name
     FROM page r
-    LEFT JOIN concept_blank_scan_submission_context ctx ON ctx.submission_id=r.id AND r.access='full'
+    LEFT JOIN concept_blank_scan_submission_context ctx ON ctx.submission_id=r.id
+      AND (r.access='full' OR ctx.class_branch_id IS NULL OR ctx.class_branch_id=$2::uuid)
     CROSS JOIN LATERAL (
       SELECT count(*)::int AS saved,
         count(*) FILTER (WHERE p.delete_requested_at IS NULL AND p.expires_at > statement_timestamp())::int AS viewable
@@ -329,6 +336,7 @@ export async function listScanRecords(
       id: row.student_id,
       name: row.student_name,
       className: row.class_name,
+      ...(row.roster_status ? { rosterStatus: row.roster_status } : {}),
       classAtTime: row.context_class_basis
         ? { basis: row.context_class_basis, name: row.context_class_name }
         : null,

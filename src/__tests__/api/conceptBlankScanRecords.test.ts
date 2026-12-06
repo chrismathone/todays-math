@@ -556,7 +556,8 @@ it("moves a published record into the new teacher's list as a summary without op
         student: {
           ...before.student,
           className: "합성 새 반",
-          classAtTime: null,
+          // 그때 반은 같은 지점의 반이라 요약에도 남는다 — 학생이 옮겨도 기록이 그때 반을 잃지 않는다
+          classAtTime: { basis: "local", name: "중2A" },
         },
       },
     ]);
@@ -728,9 +729,9 @@ it("shows withdrawal and end-of-math summaries only to the current branch manage
     [manager.id],
   );
   const query = sheetQuery(world.issued.id);
-  for (const [sourceStatus, label] of [
-    ["withdrawn", "퇴원"],
-    ["active", "수학 수강 종료"],
+  for (const [sourceStatus, label, rosterStatus] of [
+    ["withdrawn", "퇴원", "withdrawn"],
+    ["active", "수학 수강 종료", "math-ended"],
   ]) {
     await local.db.query(
       `UPDATE student SET source_status=$2::text,eywa_withdrawn_at=now() WHERE id=$1::uuid`,
@@ -740,7 +741,11 @@ it("shows withdrawal and end-of-math summaries only to the current branch manage
       listScanRecords(manager, query, local.db),
     ).resolves.toMatchObject({
       items: [
-        { submissionId: id, access: "summary", student: { className: label } },
+        {
+          submissionId: id,
+          access: "summary",
+          student: { className: label, rosterStatus },
+        },
       ],
       nextCursor: null,
     });
