@@ -16,7 +16,7 @@ import type {
 } from "@/contracts/conceptBlankScanMarkup.contract";
 import type { ScanPhotoMark } from "./ScanPhotoInk";
 import type { ScanSource } from "./api";
-import { latestScanGrades, scanNumbers } from "./view";
+import { latestScanGrades, scanNumbers, scanReviewWhy } from "./view";
 import s from "./scan.module.css";
 
 /** 판정의 낱말 — ○ · △ · × 는 글자가 아니라 색연필 자국(`PencilGlyph`)으로 곁에 그린다. */
@@ -418,15 +418,26 @@ export function ScanResults({
                   ))}
                 </dl>
               ) : null}
-              <p
-                className={
-                  grade.label === "partial" || grade.label === "review"
-                    ? s.notice
-                    : undefined
-                }
-              >
-                {grade.reason}
-              </p>
+              {grade.label === "review" ? (
+                // 확인 필요는 어느 칸이 왜 걸렸는지 칸마다(원장님 2026-12-07)
+                <div
+                  className={`${s.notice} ${s.reviewWhy}`}
+                  data-review-why=""
+                >
+                  {scanReviewWhy(view, grade).map((line) => (
+                    <p key={line}>{line}</p>
+                  ))}
+                  <p className={s.meta}>
+                    {teacher
+                      ? "사진에서 보고 판정을 고르세요."
+                      : "선생님이 사진을 보고 판정합니다."}
+                  </p>
+                </div>
+              ) : (
+                <p className={grade.label === "partial" ? s.notice : undefined}>
+                  {grade.reason}
+                </p>
+              )}
               {markupTarget ? (
                 <ScanMarkupNotes
                   target={markupTarget}

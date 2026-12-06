@@ -896,6 +896,42 @@ describe("results in two tabs — 사진 | 첨삭 (원장님 2026-12-04)", () =>
     expect(screen.queryByText("종이의 이름 학생 · 이름으로 찾음")).toBeNull();
   });
 
+  it("says on a «확인 필요» card which box was unsure and why, then what to do (원장님 2026-12-07)", () => {
+    const doubtful = (role: "teacher" | "student") => {
+      const base = graded(role);
+      return {
+        ...base,
+        readings: [
+          { ...base.readings[0], status: "uncertain" as const, text: "○" },
+        ],
+      };
+    };
+    const show = (role: "teacher" | "student") =>
+      render(
+        <ScanResults
+          view={doubtful(role)}
+          busy={false}
+          source={source}
+          save={vi.fn()}
+          onPage={vi.fn()}
+        />,
+      );
+    show("teacher");
+    const why = document.querySelector("[data-review-why]")!;
+    expect(why).toHaveTextContent(
+      "확인 번호 1 · 답 — 글씨를 확실히 읽지 못했습니다. 읽은 글 «○»",
+    );
+    expect(why).toHaveTextContent("사진에서 보고 판정을 고르세요.");
+    // 뭉뚱그린 자리표 글은 까닭 자리에 다시 쓰지 않는다
+    expect(why).not.toHaveTextContent("읽은 답을 확인해야 합니다.");
+    cleanup();
+    show("student");
+    fireEvent.click(screen.getByRole("tab", { name: /첨삭/ }));
+    expect(document.querySelector("[data-review-why]")).toHaveTextContent(
+      "선생님이 사진을 보고 판정합니다.",
+    );
+  });
+
   it("marks each card's question number with the red pencil, like grading on paper (원장님 «채점을 색연필화»)", () => {
     const base = graded("teacher");
     const marks = (["correct", "partial", "incorrect"] as const).map(
