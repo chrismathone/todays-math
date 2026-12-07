@@ -74,17 +74,6 @@ export interface ReferenceRow {
   createdAt: Date;
 }
 
-/** 문제은행에서 «시험지 제목 + 문항 번호»로 맞춘 문항(원본 `Question.source` · `questionNum`) */
-export interface BankQuestionRow {
-  id: string;
-  source: string | null;
-  questionNum: number | null;
-  content: string;
-  choices: unknown;
-  answer: string | null;
-  type: string;
-}
-
 export interface ReferenceItem {
   id: string;
   questionNumber: number | null;
@@ -98,16 +87,7 @@ export interface ReferenceItem {
   reviewNote: string | null;
   createdAt: string;
   examPaperTitle: string | null;
-  bankQuestion: {
-    id: string;
-    content: string;
-    choices: unknown;
-    answer: string | null;
-    type: string;
-  } | null;
 }
-
-const bankKey = (source: string, num: number) => `${source}::${num}`;
 
 /** 목록의 시험지 id 들 — 제목을 읽으려고 */
 export function referencePaperIds(items: readonly ReferenceRow[]): string[] {
@@ -118,26 +98,20 @@ export function referencePaperIds(items: readonly ReferenceRow[]): string[] {
   ];
 }
 
-/** 원본 응답 줄 — 시험지 제목(출처) · 문제은행 원문 */
+/**
+ * 원본 응답 줄 — 시험지 제목(출처).
+ * 원본의 «문제은행 원문»(`Question` 을 시험지 제목 + 번호로 맞춘 칸)은 걷었다 — A안에서 `mathlab_question` 은
+ * 쓰는 곳도 복사할 행도 없어 늘 빈칸이 되는 죽은 코드다(리드 2026-12-07).
+ */
 export function mapReferenceItems(
   items: readonly ReferenceRow[],
   papers: readonly { id: string; title: string }[],
-  bankQuestions: readonly BankQuestionRow[],
 ): ReferenceItem[] {
   const paperTitle = new Map(papers.map((p) => [p.id, p.title]));
-  const bank = new Map(
-    bankQuestions
-      .filter((q) => q.source && q.questionNum !== null)
-      .map((q) => [bankKey(q.source!, q.questionNum!), q]),
-  );
   return items.map((item) => {
     const title = item.examPaperId
       ? (paperTitle.get(item.examPaperId) ?? null)
       : null;
-    const match =
-      title && item.questionNumber
-        ? (bank.get(bankKey(title, item.questionNumber)) ?? null)
-        : null;
     return {
       id: item.id,
       questionNumber: item.questionNumber,
@@ -151,15 +125,6 @@ export function mapReferenceItems(
       reviewNote: item.reviewNote,
       createdAt: item.createdAt.toISOString(),
       examPaperTitle: title,
-      bankQuestion: match
-        ? {
-            id: match.id,
-            content: match.content,
-            choices: match.choices,
-            answer: match.answer,
-            type: match.type,
-          }
-        : null,
     };
   });
 }

@@ -157,7 +157,7 @@ describe("참조 문항(레퍼런스)", () => {
     ).toEqual({ total: 160, pending: 5, approved: 142, rejected: 9 });
   });
 
-  it("화면 줄 — 시험지 제목 · 문제은행 원문(제목 + 번호로 맞춘 것)", () => {
+  it("화면 줄 — 시험지 제목(출처) · 문제은행 원문 칸은 없다(A안 — 리드 2026-12-07)", () => {
     const createdAt = new Date("2026-12-06T01:20:00.000Z");
     const rows = mapReferenceItems(
       [
@@ -191,17 +191,6 @@ describe("참조 문항(레퍼런스)", () => {
         },
       ],
       [{ id: "p1", title: "가람중 2026 1학기 중간" }],
-      [
-        {
-          id: "q1",
-          source: "가람중 2026 1학기 중간",
-          questionNum: 7,
-          content: "본문",
-          choices: null,
-          answer: "9",
-          type: "short_answer",
-        },
-      ],
     );
     expect(rows[0]).toEqual({
       id: "r1",
@@ -216,15 +205,9 @@ describe("참조 문항(레퍼런스)", () => {
       reviewNote: null,
       createdAt: createdAt.toISOString(),
       examPaperTitle: "가람중 2026 1학기 중간",
-      bankQuestion: {
-        id: "q1",
-        content: "본문",
-        choices: null,
-        answer: "9",
-        type: "short_answer",
-      },
     });
-    expect(rows[1]).toMatchObject({ examPaperTitle: null, bankQuestion: null });
+    expect(rows[1]).toMatchObject({ examPaperTitle: null });
+    expect(rows[1]).not.toHaveProperty("bankQuestion");
   });
 
   it("검토 — 상태 · 시각 · 검토자 · 사유는 보낸 때만", () => {
