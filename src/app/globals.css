@@ -110,6 +110,30 @@
 }
 
 /**
+ * 오늘 영어의 색(D-148) — 작업실 틀(`[data-product="english"]`)이나 문서 맨 위의 제품 표지
+ * (`html[data-workspace-product="english"]` — `workspaceProductBoot.ts`)가 영어일 때.
+ * 문서 맨 위에 두는 까닭(원장님 2026-12-08 «새로고침하면 잠깐 수학이 보였다가 영어로» · «간혹 파란색»):
+ * 영어인지는 주소의 `#english…` 로 정해지는데 서버는 그것을 못 본다. 그리기 전에 그 표지를 달아 첫 화면부터 영어 색이고,
+ * 작업실 밖으로 띄우는 창(그림 편집 등)도 같은 색을 받는다.
+ */
+html[data-workspace-product="english"],
+[data-product="english"] {
+  --learn-accent: #b54458;
+  --learn-accent-hover: #96364a;
+  --learn-soft: #fbeef0;
+  --learn-soft-hover: #f5dfe4;
+  --learn-line: #e9c7cd;
+  --learn-line-soft: #f0dde2;
+  --learn-wash: #fcf8f9;
+  --learn-focus: #d993a2;
+  --learn-control: #d5bdc3;
+  --learn-track: #e8dce0;
+  --learn-bg: #f8f5f6;
+  --accent: var(--learn-accent);
+  --blue: var(--learn-accent);
+}
+
+/**
  * ⚠️ **여기서 색을 두 번 정의하지 말 것.**
  *
  * 예전에는 이 블록 뒤쪽에 `--color-g-blue: #1a73e8` 처럼 **리터럴이 한 벌 더** 있었고,

@@ -3,6 +3,7 @@ import type { BankData } from "./types";
 import type { SessionUser } from "@/lib/session";
 import { getAccountAccess } from "@/lib/accountAccess";
 import { fadingGate } from "@/lib/fading/enabled";
+import { WORKSPACE_PRODUCT_BOOT_SCRIPT } from "./workspaceProductBoot";
 
 /** Shared authenticated entry for the main page and existing /studio links. */
 export default async function WorkspacePage({
@@ -24,25 +25,31 @@ export default async function WorkspacePage({
     chapters: [],
   };
   return (
-    <UnifiedWorkspace
-      key={user.id}
-      initialData={initialData}
-      deferBankMetadata
-      storageScope={user.id}
-      fadingGate={fadingGate()}
-      examReportTestId={examReportTestId}
-      currentUser={{
-        ...user,
-        branchId: account?.branchId ?? null,
-        isAdmin: account?.isAdmin ?? false,
-        isSuperAdmin: account?.isSuperAdmin ?? false,
-        canManageClasses: account?.menus.includes("teaching") ?? false,
-      }}
-      allowedMenus={
-        account?.role === "reviewer" && !account.isAdmin
-          ? []
-          : (account?.menus ?? [])
-      }
-    />
+    <>
+      {/* 서버가 못 보는 주소 `#english…` 를 그리기 전에 읽어 영어 표지를 단다 — 새로고침에 수학이 비치지 않게(2026-12-08) */}
+      <script
+        dangerouslySetInnerHTML={{ __html: WORKSPACE_PRODUCT_BOOT_SCRIPT }}
+      />
+      <UnifiedWorkspace
+        key={user.id}
+        initialData={initialData}
+        deferBankMetadata
+        storageScope={user.id}
+        fadingGate={fadingGate()}
+        examReportTestId={examReportTestId}
+        currentUser={{
+          ...user,
+          branchId: account?.branchId ?? null,
+          isAdmin: account?.isAdmin ?? false,
+          isSuperAdmin: account?.isSuperAdmin ?? false,
+          canManageClasses: account?.menus.includes("teaching") ?? false,
+        }}
+        allowedMenus={
+          account?.role === "reviewer" && !account.isAdmin
+            ? []
+            : (account?.menus ?? [])
+        }
+      />
+    </>
   );
 }

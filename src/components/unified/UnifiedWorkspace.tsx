@@ -12,6 +12,7 @@ import { workspaceLibraryLabel } from "@/contracts/accountAccess.contract";
 import type { DocumentSharing } from "@/contracts/privateWorkspace.contract";
 import cloudStyles from "./PrivateLibrary.module.css";
 import { forgetPrivateExtraction } from "./privateStudioSessionStore";
+import { WORKSPACE_PRODUCT_ATTRIBUTE } from "./workspaceProductBoot";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -19,6 +20,7 @@ import {
   useCallback,
   useEffect,
   useEffectEvent,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -571,6 +573,15 @@ function UnifiedWorkspaceContent({
   const productLabel =
     WORKSPACE_PRODUCTS.find((item) => item.id === product)?.label ??
     "오늘 수학";
+  // 문서 맨 위 제품 표지(`workspaceProductBoot.ts`) — 그리기 전 스크립트가 주소를 보고 단 것을, 주소를 읽은 뒤에는 이
+  // 작업실의 제품으로 고쳐 단다(그 전에는 건드리지 않는다 — 수학 첫 화면이 영어 표지를 지우면 다시 수학이 비친다).
+  // 칠하기 전에 바꾼다 — 제품을 바꾼 화면과 표지의 색이 한 장면도 어긋나지 않게.
+  useLayoutEffect(() => {
+    if (!navigationReady) return;
+    const root = document.documentElement;
+    root.setAttribute(WORKSPACE_PRODUCT_ATTRIBUTE, product);
+    return () => root.removeAttribute(WORKSPACE_PRODUCT_ATTRIBUTE);
+  }, [navigationReady, product]);
   // 탭 제목 — 제품은 화면 안에서 바뀌어 서버 metadata(수학 제목)가 그대로 남는다(원장님 2026-12-08
   // «오늘 영어로 접속했는데 브라우저 탭에도 여전히 오늘 수학»). 영어일 때만 바꾸고 떠나면 원래 제목으로.
   useEffect(() => {

@@ -43,10 +43,10 @@ describe("작업실 공용 CSS 의 강조색", () => {
     expect(bareBlues(css)).toEqual([]);
   });
 
-  it("영어 작업실은 새로 뺀 선 · 바탕 변수도 제 색으로 바꾼다", () => {
-    const css = readFileSync(join(ROOT, "unified/Workroom.module.css"), "utf8");
+  it("영어 색 변수는 작업실 틀과 문서 맨 위 표지 둘 다에서 바뀐다 — 새로 뺀 선 · 바탕 변수까지", () => {
+    const css = readFileSync(join(__dirname, "../../app/globals.css"), "utf8");
     const english = css.match(
-      /\.workspace\[data-product="english"\]\s*\{([^}]*)\}/,
+      /html\[data-workspace-product="english"\],\s*\[data-product="english"\]\s*\{([^}]*)\}/,
     )?.[1];
     expect(english).toBeDefined();
     for (const token of [
@@ -58,8 +58,32 @@ describe("작업실 공용 CSS 의 강조색", () => {
       "--learn-line-soft",
       "--learn-wash",
       "--learn-focus",
+      "--learn-bg",
     ])
       expect(english).toMatch(new RegExp(`${token}:\\s*#`));
+    // 작업실 CSS 에 한 벌 더 두지 않는다(값이 두 곳이면 한쪽만 고쳐진다)
+    const workroom = readFileSync(
+      join(ROOT, "unified/Workroom.module.css"),
+      "utf8",
+    );
+    expect(workroom).not.toMatch(/--learn-accent:\s*#/);
+  });
+
+  it("영어 틀의 규칙마다 문서 맨 위 표지 쪽 짝이 있고, 표지는 영어인데 틀이 아직 수학이면 가린다", () => {
+    const css = readFileSync(join(ROOT, "unified/Workroom.module.css"), "utf8");
+    const selectors = [...css.matchAll(/([^{}]+)\{/g)].flatMap((m) =>
+      m[1].split(",").map((x) => x.replace(/\/\*[\s\S]*?\*\//g, "").trim()),
+    );
+    const prefix = '.workspace[data-product="english"] ';
+    const english = selectors.filter((x) => x.startsWith(prefix));
+    expect(english.length).toBeGreaterThan(10);
+    for (const selector of english)
+      expect(selectors).toContain(
+        `:global(html[data-workspace-product="english"]) .workspace ${selector.slice(prefix.length)}`,
+      );
+    expect(selectors).toContain(
+      ':global(html[data-workspace-product="english"]) .workspace[data-product="math"] > *',
+    );
   });
 
   it("검사기는 변수의 대체값은 넘기고 맨 글자는 잡는다", () => {

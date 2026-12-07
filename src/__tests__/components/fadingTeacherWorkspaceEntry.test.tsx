@@ -9,6 +9,13 @@ vi.mock("@/lib/unifiedPreview", () => ({
 vi.mock("@/components/unified/UnifiedWorkspace", () => ({
   default: "workspace",
 }));
+/** 작업실 페이지는 그리기 전 스크립트와 작업실을 함께 낸다(2026-12-08 — 새로고침에 수학이 비치지 않게) — 작업실 요소만 꺼낸다 */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const workspaceOf = (page: any) =>
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  ([] as any[])
+    .concat(page.props.children)
+    .find((child) => child?.type === "workspace");
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.clearAllMocks();
@@ -20,14 +27,16 @@ describe("작업실 서버 문 전달", () => {
     async (gate) => {
       vi.stubEnv("MATH_FADING", gate);
       mocks.account.mockResolvedValue(null);
-      const page = await WorkspacePage({
-        user: {
-          id: "teacher",
-          name: "교사",
-          email: "teacher@example.com",
-          isAdmin: false,
-        },
-      });
+      const page = workspaceOf(
+        await WorkspacePage({
+          user: {
+            id: "teacher",
+            name: "교사",
+            email: "teacher@example.com",
+            isAdmin: false,
+          },
+        }),
+      );
       // 모르는 값은 꺼짐, 값이 없으면 켜짐이다(2026-10-06).
       expect(page.props.fadingGate).toBe(
         gate === "unknown" ? "off" : (gate ?? "on"),

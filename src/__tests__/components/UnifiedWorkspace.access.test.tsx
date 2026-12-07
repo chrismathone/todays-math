@@ -2347,6 +2347,25 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
     expect(document.title).toBe("오늘 영어 · 선생님의 영어 작업실");
   });
 
+  it("문서 맨 위 제품 표지는 주소를 읽은 작업실의 제품을 따르고, 떠나면 걷는다(새로고침에 수학이 비치지 않게 — 2026-12-08)", () => {
+    const html = document.documentElement;
+    // 그리기 전 스크립트가 영어 주소를 보고 단 표지
+    html.setAttribute("data-workspace-product", "english");
+    const { unmount } = render(
+      <UnifiedWorkspace initialData={initialData} allowedMenus={ALL} />,
+    );
+    // 주소가 비었다 — 작업실은 수학으로 열리고 표지도 수학으로 고친다(가려 둔 틀이 다시 보인다)
+    expect(html).toHaveAttribute("data-workspace-product", "math");
+    fireEvent.click(brand());
+    fireEvent.click(screen.getByRole("option", { name: "오늘 영어" }));
+    expect(html).toHaveAttribute("data-workspace-product", "english");
+    fireEvent.click(brand());
+    fireEvent.click(screen.getByRole("option", { name: "오늘 수학" }));
+    expect(html).toHaveAttribute("data-workspace-product", "math");
+    unmount();
+    expect(html).not.toHaveAttribute("data-workspace-product");
+  });
+
   it("옆 메뉴의 «AI 작업 연결» 판은 수학 제품에만 선다 (검토 #3)", async () => {
     render(<UnifiedWorkspace initialData={initialData} allowedMenus={ALL} />);
     expect(
