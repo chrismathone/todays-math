@@ -1,0 +1,95 @@
+/**
+ * 오늘 영어 «문제 추출» ③ — 읽기 모델 답(글) → 계약의 칸(`englishExtract.contract.ts`).
+ *
+ * 차례: 코드 울타리만 걷고 `JSON.parse`(`modelJson.ts` — 🔴 수학 JSON 복구 금지) → 빠진 칸은 기본값("" · [] · null) →
+ * 배점은 수나 «2.7» 같은 글자만 수로 → 결정적 표기 맞춤(`normalize.ts`) → 계약 스키마로 확인.
+ * 약속한 꼴(JSON 객체)이 아니거나 계약을 못 지나면 «못 읽음»(`EnglishExtractUnreadableError` — 502)이다.
+ */
+import {
+  englishExtractReadResponseSchema,
+  type EnglishExtractReadResponse,
+} from "@/contracts/englishExtract.contract";
+
+import {
+  EnglishExtractUnreadableError,
+  isJsonRecord,
+  parseEnglishModelJson,
+} from "./modelJson";
+import { normalizeEnglishExtractValue } from "./normalize";
+
+const text = (value: unknown) =>
+  typeof value === "string"
+    ? value
+    : typeof value === "number" && Number.isFinite(value)
+      ? String(value)
+      : "";
+
+/** 글자 목록 — 글자 하나만 왔으면 그 하나의 목록, 글자가 아닌 것은 뺀다 */
+const texts = (value: unknown): string[] =>
+  Array.isArray(value)
+    ? value.flatMap((item) => {
+        const one = text(item);
+        return typeof item === "string" || one ? [one] : [];
+      })
+    : typeof value === "string" && value.trim()
+      ? [value]
+      : [];
+
+const textOrNull = (value: unknown) => text(value).trim() || null;
+
+/** [2.7점] → 2.7 — 수나 수만 든 글자. 계약의 범위(0~100) 밖은 null */
+function pointsOf(value: unknown): number | null {
+  const n =
+    typeof value === "number"
+      ? value
+      : typeof value === "string" && /^\s*\d+(?:\.\d+)?\s*$/.test(value)
+        ? Number(value)
+        : NaN;
+  return Number.isFinite(n) && n >= 0 && n <= 100 ? n : null;
+}
+
+const WARNINGS_MAX = 20;
+const WARNING_CHARS = 300;
+const warningsOf = (value: unknown) =>
+  texts(value)
+    .map((w) => w.trim().slice(0, WARNING_CHARS))
+    .filter(Boolean)
+    .slice(0, WARNINGS_MAX);
+
+export function parseEnglishExtractRead(
+  kind: "group" | "question",
+  answer: string,
+): EnglishExtractReadResponse {
+  const raw = parseEnglishModelJson(answer);
+  if (!isJsonRecord(raw)) throw new EnglishExtractUnreadableError();
+  const read =
+    kind === "group"
+      ? {
+          kind,
+          fields: normalizeEnglishExtractValue({
+            instruction: text(raw.instruction),
+            passage: text(raw.passage),
+            notes: texts(raw.notes),
+            warnings: warningsOf(raw.warnings),
+          }),
+        }
+      : {
+          kind,
+          fields: normalizeEnglishExtractValue({
+            prompt: text(raw.prompt),
+            points: pointsOf(raw.points),
+            given: text(raw.given),
+            passage: text(raw.passage),
+            notes: texts(raw.notes),
+            options: texts(raw.options),
+            optionHeader: texts(raw.optionHeader).length
+              ? texts(raw.optionHeader)
+              : null,
+            figure: textOrNull(raw.figure),
+            warnings: warningsOf(raw.warnings),
+          }),
+        };
+  const checked = englishExtractReadResponseSchema.safeParse(read);
+  if (!checked.success) throw new EnglishExtractUnreadableError();
+  return checked.data;
+}

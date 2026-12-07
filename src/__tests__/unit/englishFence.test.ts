@@ -109,6 +109,9 @@ const NEVER_FORBIDDEN = [
   // 사슬 검사(아래 «폴더 예외는 여기서 재지 않는다»)가 그 길을 지킨다.
   "scripts/qa/english-bench/",
   "scripts/qa/english-listening/",
+  // 오늘 영어 «문제 추출» 실물 점검(2026-12-07) — 영어 쪽 도구 폴더. 라우트와 같은 서버 함수를 부르고 어디서도 import 되지 않는다
+  // (리드 · 사람만 실행 — 실제 모델을 부른다).
+  "scripts/qa/english-extract/",
   // Claude 기능 일곱 갈래 평가 시험(2026-10-22) — 그 하나가 영어 사진 읽기(`readEnglishPhoto`)다. 자체 `vitest.config.mts` 로만
   // 돌고(DB · 네트워크 없음 — README), 어디서도 import 되지 않는다. 수학 제품 모듈이 아니라 두 제품의 실제 서버 함수를 나란히 재는 시험이다.
   "scripts/qa/claude-api-evaluation/features/features.test.ts",

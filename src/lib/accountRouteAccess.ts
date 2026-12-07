@@ -139,6 +139,13 @@ export function englishRouteAllowed(
     return read ? school || maker || library : method === "POST" && maker;
   if (/^\/api\/english\/sets\/[^/]+$/.test(path))
     return (read || method === "PUT" || method === "DELETE") && library;
+  // 오늘 영어 «문제 추출»(2026-12-07) — 수학 «문제 추출»과 같은 메뉴(`studio`)로 연다. 영어 메뉴 값을 따로 두지 않는다.
+  // 쪽 그림 · 조각 그림이 외부 모델로 나간다(수학과 같다). 라우트도 이 함수로 다시 본다(`english/extract/handler.server.ts`).
+  if (
+    path === "/api/english/extract/page" ||
+    path === "/api/english/extract/read"
+  )
+    return method === "POST" && allowed.includes("studio");
   return false;
 }
 export function accountRouteAllowed(
