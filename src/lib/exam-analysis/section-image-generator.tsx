@@ -25,9 +25,10 @@ import { RESVG_FAMILY, SECTION_FONTS, loadImageFonts } from "./image-fonts";
 export { SECTION_IMAGE_VERSION, RENDERABLE_SECTION_KEYS };
 export type { SectionMeta };
 // Turbopack 네이티브 모듈 정적 import 회피 → 런타임 require (chart-image-generator 패턴)
-// eslint-disable-next-line @typescript-eslint/no-require-imports
+/* eslint-disable @typescript-eslint/no-require-imports -- 네이티브 모듈(serverExternalPackages)은 실행 때 require */
 const getResvg = () =>
   require("@resvg/resvg-js").Resvg as typeof import("@resvg/resvg-js").Resvg;
+/* eslint-enable @typescript-eslint/no-require-imports */
 
 // 오늘의수학 이식: mathlab 은 jsdelivr 의 Noto Sans/Serif CJK KR OTF 를 tmpdir 로 받아 썼다.
 // 저장소의 Noto Sans KR TTF · Noto Serif KR OTF 를 읽는다(`image-fonts.ts`) — 하나라도 없으면 던진다.

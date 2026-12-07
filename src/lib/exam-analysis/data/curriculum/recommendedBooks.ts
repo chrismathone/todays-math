@@ -699,8 +699,8 @@ export interface LevelRecommendation {
   recommendedBookTypes: string[];
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function recommendLevelByPerformance(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   questions: any[],
 ): LevelRecommendation {
   // 정답 여부가 있는 문제만 필터링 (학생 답안지 분석 시)

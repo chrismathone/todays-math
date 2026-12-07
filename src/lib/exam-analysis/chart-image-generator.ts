@@ -7,9 +7,10 @@
 
 // 오늘의수학 이식: mathlab 그대로 — 바꾼 것은 글꼴(저장소 파일 · 시스템 글꼴 없음)뿐이다.
 // Turbopack에서 네이티브 모듈 정적 import 불가 → 런타임 require
-// eslint-disable-next-line @typescript-eslint/no-require-imports
+/* eslint-disable @typescript-eslint/no-require-imports -- 네이티브 모듈(serverExternalPackages)은 실행 때 require */
 const getResvg = () =>
   require("@resvg/resvg-js").Resvg as typeof import("@resvg/resvg-js").Resvg;
+/* eslint-enable @typescript-eslint/no-require-imports */
 import { CHART_FONTS, RESVG_FAMILY, loadImageFonts } from "./image-fonts";
 // 유형·능력 라벨/색/축은 chart-axes 로 이관 (과목별 분리) — 여기선 난이도 색만 직접 쓴다.
 import { DIFFICULTY_COLORS } from "./constants";
