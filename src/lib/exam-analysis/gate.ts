@@ -1,0 +1,58 @@
+/**
+ * 기출분석 메뉴 관문 — 화면 · 관문(proxy) · 라우트가 같은 판정을 쓴다(순수 함수 · 브라우저 · 서버 공용).
+ *
+ * 열기 전(`EXAM_ANALYSIS_OPEN = false`, `src/contracts/accountAccess.contract.ts`)에는 최고관리자만 연다 —
+ * 개발 서버(NODE_ENV !== "production")에서도 같다. 연 뒤로는 계정의 실제 메뉴(개인 ∩ 지점)에 `examAnalysis` 가 있어야 한다.
+ * 세션 메뉴는 이미 같은 규칙으로 걸러져 오지만(`workspaceMenuPolicy.server.ts`), 판정을 메뉴에만 맡기지 않는다.
+ */
+import {
+  EXAM_ANALYSIS_OPEN,
+  type AccountAccess,
+} from "@/contracts/accountAccess.contract";
+
+export const EXAM_ANALYSIS_API = "/api/exam-analysis";
+
+export function examAnalysisAllowed(
+  account: Pick<AccountAccess, "approvalStatus" | "menus" | "isSuperAdmin">,
+  open: boolean = EXAM_ANALYSIS_OPEN,
+): boolean {
+  return (
+    account.approvalStatus === "approved" &&
+    (open || account.isSuperAdmin === true) &&
+    account.menus.includes("examAnalysis")
+  );
+}
+
+/** `/api/exam-analysis` 와 그 아래 — `/api/exam-analysis-x` 는 아니다 */
+export function isExamAnalysisApiPath(path: string): boolean {
+  return path === EXAM_ANALYSIS_API || path.startsWith(`${EXAM_ANALYSIS_API}/`);
+}
+
+/** 열기 전 막힌 사람에게는 있는 줄도 모르게 404 — 연 뒤로는 다른 메뉴처럼 403 */
+export function examAnalysisHiddenStatus(
+  open: boolean = EXAM_ANALYSIS_OPEN,
+): 403 | 404 {
+  return open ? 403 : 404;
+}
+
+/** 시험지가 보이는 범위 — 최고관리자는 전부, 지점 사람은 자기 지점 전부(같은 지점끼리 서로 보고 고친다), 지점이 없으면 없음 */
+export function examPaperScopeOf(
+  account: Pick<AccountAccess, "isSuperAdmin" | "branchId">,
+): { branchId?: string } | null {
+  if (account.isSuperAdmin === true) return {};
+  return account.branchId ? { branchId: account.branchId } : null;
+}
+
+/** 지점이 없는 계정(지금은 최고관리자 한 명)이 시험지를 올리려 할 때 — 화면은 단추 자리에 이 문장을 보인다 */
+export const EXAM_ANALYSIS_NO_BRANCH_MESSAGE =
+  "지점에 속한 계정에서 올릴 수 있습니다";
+
+/**
+ * 시험지를 올리면 어느 지점의 것이 되나 — **판정은 여기 하나**(리드 2026-12-07 (b)).
+ * 지점이 없으면 null(라우트는 403 · 화면은 단추 대신 `EXAM_ANALYSIS_NO_BRANCH_MESSAGE`). 최고관리자도 자기 지점으로만 올린다.
+ */
+export function examAnalysisUploadBranch(
+  account: Pick<AccountAccess, "branchId">,
+): string | null {
+  return account.branchId ? account.branchId : null;
+}
