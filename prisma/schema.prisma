@@ -157,6 +157,9 @@ enum BranchRole {
 }
 
 model Branch {
+  mathlabExamPapers MathlabExamPaper[]
+  mathlabNearbyGroups MathlabTenantNearbyGroup[]
+  mathlabQuestions MathlabQuestion[]
   conceptBlankSheets ConceptBlankPrintedSheet[]
 
   id        String   @id @default(uuid()) @db.Uuid
@@ -180,6 +183,11 @@ model Branch {
 // ─────────────────────────────────────────────
 
 model User {
+  mathlabExamPapersTeacher MathlabExamPaper[] @relation("MathlabExamPaperTeacher")
+  mathlabAnalyses MathlabExamAnalysis[] @relation("MathlabExamAnalysisAnalyzedBy")
+  mathlabExtensions MathlabExamAnalysisExtension[] @relation("MathlabExamAnalysisExtensionLastRunBy")
+  mathlabArticleCopyEvents MathlabArticleCopyEvent[]
+  mathlabQuestionsCreated MathlabQuestion[] @relation("MathlabCreatedQuestions")
   conceptBlankSheets ConceptBlankPrintedSheet[] @relation("cbSheetOwner")
   conceptBlankSheetsCreated ConceptBlankPrintedSheet[] @relation("cbSheetCreator")
   conceptBlankCaptures ConceptBlankScanSubmission[] @relation("cbCaptureTeacher")
@@ -416,6 +424,7 @@ model EywaSyncLedger {
 }
 
 model Student {
+  mathlabExamPapers MathlabExamPaper[]
   conceptBlankSubmissions ConceptBlankScanSubmission[] @relation("cbSubmissionStudent")
   conceptBlankCaptures ConceptBlankScanSubmission[] @relation("cbCaptureStudent")
   conceptBlankCorrections ConceptBlankScanCorrection[] @relation("cbCorrectionStudent")
@@ -3397,4 +3406,453 @@ model ConceptBlankScanNameCapture {
   submission ConceptBlankScanSubmission? @relation(fields:[submissionId],references:[id],onDelete:NoAction,onUpdate:NoAction)
   @@index([teacherId,printedSheetId,createdAt],map:"cb_scan_name_capture_teacher")
   @@map("concept_blank_scan_name_capture")
+}
+
+// ═════════════════════════════════════════════════════════════
+// mathlab «기출분석» 이식 — 표 16개(2026-12-04, docs/planning/mathlab-merge-review-20261204.md §3)
+// 모델은 Mathlab 접두사 · 표는 mathlab_* · 칸은 snake_case. 기존 표와 합치지 않는다.
+// 원본 mathlab 과의 이름 차이: tenantId → branchId(Branch uuid) · User/Student 참조는 uuid.
+// 행의 id(cuid 문자열)는 그대로 복사한다 — JSON 안에서 서로를 가리킨다.
+// ═════════════════════════════════════════════════════════════
+
+enum MathlabExamPaperStatus {
+  PENDING
+  ANALYZING
+  COMPLETED
+  FAILED
+
+  @@map("mathlab_exam_paper_status")
+}
+
+enum MathlabExamSubject {
+  MATH
+  ENGLISH
+
+  @@map("mathlab_exam_subject")
+}
+
+enum MathlabQuestionDifficulty {
+  BASIC
+  MEDIUM
+  HIGH
+  HIGHEST
+
+  @@map("mathlab_question_difficulty")
+}
+
+enum MathlabQuestionType {
+  MULTIPLE_CHOICE
+  SHORT_ANSWER
+  ESSAY
+
+  @@map("mathlab_question_type")
+}
+
+model MathlabConcept {
+  id           String   @id @default(cuid())
+  subjectId    String   @map("subject_id")
+  title        String   @db.VarChar(200)
+  fullContent  String   @map("full_content")
+  visualAssets Json?    @map("visual_assets")
+  sortOrder    Int      @default(0) @map("sort_order")
+  conceptCode  String?  @unique @map("concept_code") @db.VarChar(20)
+  grade        String?  @db.VarChar(20)
+  semester     Int?
+  chapter      String?  @db.VarChar(100)
+  section      String?  @db.VarChar(100)
+  sectionSub   String?  @map("section_sub") @db.VarChar(100)
+  category     String?  @db.VarChar(20)
+  part         String?  @db.VarChar(20)
+  source       String?  @db.VarChar(200)
+  keywords     String?
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  questions MathlabQuestion[]
+
+  @@index([subjectId])
+  @@index([subjectId, sortOrder])
+  @@index([conceptCode])
+  @@map("mathlab_concept")
+}
+
+model MathlabQuestion {
+  id              String                    @id @default(cuid())
+  bookCode        String                    @map("book_code") @db.VarChar(10)
+  chapter         String                    @db.VarChar(200)
+  section         String?                   @db.VarChar(200)
+  questionNum     Int                       @map("question_num")
+  pageNum         Int?                      @map("page_num")
+  difficulty      MathlabQuestionDifficulty
+  type            MathlabQuestionType
+  content         String
+  choices         Json?
+  answer          String
+  explanation     String?
+  scoringCriteria String?                   @map("scoring_criteria")
+  source          String?                   @db.VarChar(200)
+  sourceTag       String?                   @map("source_tag") @db.VarChar(100)
+  diagramSpec     Json?                     @map("diagram_spec")
+  diagramSVG      String?                   @map("diagram_svg")
+  choiceColumns   Int?                      @map("choice_columns")
+  domain          String?                   @db.VarChar(30)
+  abilityDomain   String?                   @map("ability_domain") @db.VarChar(30)
+  conceptId       String?                   @map("concept_id")
+  branchId        String?                   @map("branch_id") @db.Uuid
+  createdById     String?                   @map("created_by_id") @db.Uuid
+  examPaperId     String?                   @map("exam_paper_id")
+  isDraft         Boolean                   @default(false) @map("is_draft")
+  draftBatchId    String?                   @map("draft_batch_id") @db.VarChar(40)
+  draftOwnerId    String?                   @map("draft_owner_id") @db.Uuid
+  variantOfId     String?                   @map("variant_of_id")
+  variantSeed     Int?                      @map("variant_seed")
+  variantSource   String?                   @map("variant_source") @db.VarChar(20)
+  createdAt       DateTime                  @default(now()) @map("created_at")
+  updatedAt       DateTime                  @updatedAt @map("updated_at")
+
+  concept   MathlabConcept?   @relation(fields: [conceptId], references: [id], onDelete: SetNull)
+  branch    Branch?           @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  createdBy User?             @relation("MathlabCreatedQuestions", fields: [createdById], references: [id], onDelete: SetNull)
+  examPaper MathlabExamPaper? @relation("MathlabExamPaperQuestions", fields: [examPaperId], references: [id], onDelete: SetNull)
+  variantOf MathlabQuestion?  @relation("MathlabQuestionVariants", fields: [variantOfId], references: [id], onDelete: Cascade)
+  variants  MathlabQuestion[] @relation("MathlabQuestionVariants")
+
+  @@unique([variantOfId, variantSeed])
+  @@index([bookCode])
+  @@index([bookCode, chapter])
+  @@index([difficulty])
+  @@index([type])
+  @@index([domain])
+  @@index([conceptId])
+  @@index([examPaperId])
+  @@index([isDraft, draftOwnerId])
+  @@index([draftBatchId])
+  @@index([variantOfId])
+  @@index([branchId])
+  @@index([createdById])
+  @@map("mathlab_question")
+}
+
+model MathlabSchool {
+  id              String    @id @default(cuid())
+  schoolCode      String?   @unique @map("school_code") @db.VarChar(20)
+  name            String    @db.VarChar(100)
+  schoolType      String    @map("school_type") @db.VarChar(20)
+  regionCode      String?   @map("region_code") @db.VarChar(10)
+  regionName      String?   @map("region_name") @db.VarChar(30)
+  city            String    @db.VarChar(50)
+  district        String    @db.VarChar(50)
+  address         String?   @db.VarChar(300)
+  latitude        Float?
+  longitude       Float?
+  foundationType  String?   @map("foundation_type") @db.VarChar(20)
+  coeducationType String?   @map("coeducation_type") @db.VarChar(20)
+  highSchoolType  String?   @map("high_school_type") @db.VarChar(30)
+  phoneNumber     String?   @map("phone_number") @db.VarChar(30)
+  homepageUrl     String?   @map("homepage_url") @db.VarChar(300)
+  foundationDate  String?   @map("foundation_date") @db.VarChar(20)
+  zoneId          String?   @map("zone_id") @db.VarChar(30)
+  eduSupportCode  String?   @map("edu_support_code") @db.VarChar(20)
+  eduSupportName  String?   @map("edu_support_name") @db.VarChar(50)
+  nearbyGroupId   String?   @map("nearby_group_id") @db.VarChar(50)
+  createdAt       DateTime  @default(now()) @map("created_at")
+  dataUpdatedAt   DateTime? @map("data_updated_at")
+
+  examPapers MathlabExamPaper[]
+
+  @@index([city, district])
+  @@index([schoolType])
+  @@index([regionCode])
+  @@index([name])
+  @@index([zoneId])
+  @@index([nearbyGroupId])
+  @@map("mathlab_school")
+}
+
+model MathlabTenantNearbyGroup {
+  id        String   @id @default(cuid())
+  branchId  String   @map("branch_id") @db.Uuid
+  schoolId  String   @map("school_id")
+  groupId   String   @map("group_id") @db.VarChar(50)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@unique([branchId, schoolId])
+  @@index([branchId, groupId])
+  @@index([groupId])
+  @@map("mathlab_tenant_nearby_group")
+}
+
+model MathlabExamPaper {
+  id                     String                 @id @default(cuid())
+  branchId               String                 @map("branch_id") @db.Uuid
+  teacherId              String                 @map("teacher_id") @db.Uuid
+  studentId              String?                @map("student_id") @db.Uuid
+  title                  String                 @db.VarChar(200)
+  subject                MathlabExamSubject     @default(MATH)
+  grade                  String                 @db.VarChar(30)
+  category               String?                @db.VarChar(50)
+  unit                   String?                @db.VarChar(200)
+  examScope              Json?                  @map("exam_scope")
+  /// 학교가 공지한 실측 성적 지표(과목평균·응시자수·성취도 분포). 대부분 영원히 null — 기본값으로 채우지 않는다.
+  examStats              Json?                  @map("exam_stats")
+  schoolName             String?                @map("school_name") @db.VarChar(100)
+  schoolId               String?                @map("school_id") @db.VarChar(50)
+  examType               String                 @default("blank") @map("exam_type") @db.VarChar(20)
+  fileUrls               String                 @map("file_urls")
+  fileType               String                 @map("file_type") @db.VarChar(20)
+  status                 MathlabExamPaperStatus @default(PENDING)
+  analysisStep           Int                    @default(0) @map("analysis_step")
+  errorMessage           String?                @map("error_message")
+  extractedToBankAt      DateTime?              @map("extracted_to_bank_at")
+  extractedQuestionCount Int?                   @map("extracted_question_count")
+  extractApproved        Boolean                @default(false) @map("extract_approved")
+  extractApprovedBy      String?                @map("extract_approved_by") @db.Uuid
+  extractApprovedAt      DateTime?              @map("extract_approved_at")
+  extractAttempts        Int                    @default(0) @map("extract_attempts")
+  lastExtractError       String?                @map("last_extract_error")
+  createdAt              DateTime               @default(now()) @map("created_at")
+  updatedAt              DateTime               @updatedAt @map("updated_at")
+
+  branch             Branch                    @relation(fields: [branchId], references: [id])
+  teacher            User                      @relation("MathlabExamPaperTeacher", fields: [teacherId], references: [id])
+  student            Student?                  @relation(fields: [studentId], references: [id])
+  school             MathlabSchool?            @relation(fields: [schoolId], references: [id])
+  analyses           MathlabExamAnalysis[]
+  extractedQuestions MathlabQuestion[]         @relation("MathlabExamPaperQuestions")
+  articleCopyEvents  MathlabArticleCopyEvent[]
+
+  @@index([branchId])
+  @@index([teacherId])
+  @@index([branchId, subject])
+  @@index([schoolId])
+  @@index([status, extractApproved, extractedToBankAt])
+  @@map("mathlab_exam_paper")
+}
+
+model MathlabExamAnalysis {
+  id              String    @id @default(cuid())
+  examPaperId     String    @map("exam_paper_id")
+  questions       Json
+  summary         Json?
+  markDetection   Json?     @map("mark_detection")
+  crossValidation Json?     @map("cross_validation")
+  modelVersion    String?   @map("model_version") @db.VarChar(50)
+  totalQuestions  Int?      @map("total_questions")
+  totalPoints     Int?      @map("total_points")
+  earnedPoints    Int?      @map("earned_points")
+  analyzedAt      DateTime? @map("analyzed_at")
+  analyzedBy      String?   @map("analyzed_by") @db.Uuid
+  createdAt       DateTime  @default(now()) @map("created_at")
+
+  examPaper      MathlabExamPaper               @relation(fields: [examPaperId], references: [id], onDelete: Cascade)
+  extensions     MathlabExamAnalysisExtension[]
+  analyzedByUser User?                          @relation("MathlabExamAnalysisAnalyzedBy", fields: [analyzedBy], references: [id])
+
+  @@index([examPaperId])
+  @@index([analyzedBy])
+  @@map("mathlab_exam_analysis")
+}
+
+model MathlabExamAnalysisExtension {
+  id           String    @id @default(cuid())
+  analysisId   String    @map("analysis_id")
+  agentType    String    @map("agent_type") @db.VarChar(30)
+  result       Json
+  errorMessage String?   @map("error_message")
+  lastRunBy    String?   @map("last_run_by") @db.Uuid
+  lastRunAt    DateTime? @map("last_run_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  analysis      MathlabExamAnalysis @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+  lastRunByUser User?               @relation("MathlabExamAnalysisExtensionLastRunBy", fields: [lastRunBy], references: [id])
+
+  @@unique([analysisId, agentType])
+  @@index([analysisId])
+  @@index([lastRunBy])
+  @@map("mathlab_exam_analysis_extension")
+}
+
+model MathlabArticleCopyEvent {
+  id          String   @id @default(cuid())
+  examPaperId String   @map("exam_paper_id")
+  userId      String   @map("user_id") @db.Uuid
+  copiedAt    DateTime @default(now()) @map("copied_at")
+
+  examPaper MathlabExamPaper @relation(fields: [examPaperId], references: [id], onDelete: Cascade)
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([examPaperId])
+  @@index([userId])
+  @@index([copiedAt])
+  @@map("mathlab_article_copy_event")
+}
+
+model MathlabExamErrorPattern {
+  id                String             @id @default(cuid())
+  subject           MathlabExamSubject
+  name              String             @db.VarChar(200)
+  description       String
+  errorType         String             @default("concept") @map("error_type") @db.VarChar(30)
+  frequency         Int                @default(0)
+  severity          Int                @default(1)
+  wrongExamples     Json?              @map("wrong_examples")
+  correctExamples   Json?              @map("correct_examples")
+  feedbackMessage   String?            @map("feedback_message")
+  detectionKeywords Json?              @map("detection_keywords")
+  isActive          Boolean            @default(true) @map("is_active")
+  createdAt         DateTime           @default(now()) @map("created_at")
+  updatedAt         DateTime           @updatedAt @map("updated_at")
+
+  @@index([subject])
+  @@map("mathlab_exam_error_pattern")
+}
+
+model MathlabExamPromptTemplate {
+  id        String             @id @default(cuid())
+  subject   MathlabExamSubject
+  agentType String             @map("agent_type") @db.VarChar(30)
+  name      String             @db.VarChar(200)
+  version   Int                @default(1)
+  template  String
+  variables Json?
+  isActive  Boolean            @default(true) @map("is_active")
+  isDefault Boolean            @default(false) @map("is_default")
+  createdBy String?            @map("created_by") @db.Uuid
+  createdAt DateTime           @default(now()) @map("created_at")
+  updatedAt DateTime           @updatedAt @map("updated_at")
+
+  @@unique([subject, agentType, version])
+  @@index([subject, agentType, isActive])
+  @@map("mathlab_exam_prompt_template")
+}
+
+model MathlabExamSchoolTrend {
+  id             String             @id @default(cuid())
+  branchId       String             @map("branch_id") @db.Uuid
+  subject        MathlabExamSubject
+  grade          String             @db.VarChar(30)
+  period         String             @db.VarChar(30)
+  schoolName     String?            @map("school_name") @db.VarChar(100)
+  trendData      Json               @map("trend_data")
+  sampleSize     Int                @default(0) @map("sample_size")
+  createdAt      DateTime           @default(now()) @map("created_at")
+  updatedAt      DateTime           @updatedAt @map("updated_at")
+  trendSummary   Json?              @map("trend_summary")
+  aiInsight      String?            @map("ai_insight")
+  topicFrequency Json?              @map("topic_frequency")
+
+  @@index([branchId, subject, grade])
+  @@index([period])
+  @@index([schoolName])
+  @@map("mathlab_exam_school_trend")
+}
+
+model MathlabExamQuestionReference {
+  id             String             @id @default(cuid())
+  subject        MathlabExamSubject
+  grade          String             @db.VarChar(30)
+  difficulty     String             @db.VarChar(20)
+  questionType   String             @map("question_type") @db.VarChar(30)
+  content        String
+  answer         String?
+  source         String?            @db.VarChar(200)
+  metadata       Json?
+  createdAt      DateTime           @default(now()) @map("created_at")
+  reviewStatus   String             @default("pending") @map("review_status") @db.VarChar(20)
+  examPaperId    String?            @map("exam_paper_id")
+  analysisId     String?            @map("analysis_id")
+  questionNumber Int?               @map("question_number")
+  confidence     Float?
+  topicHierarchy String?            @map("topic_hierarchy") @db.VarChar(300)
+  reviewedAt     DateTime?          @map("reviewed_at")
+  reviewedBy     String?            @map("reviewed_by") @db.Uuid
+  reviewNote     String?            @map("review_note")
+
+  @@index([subject, grade])
+  @@index([difficulty])
+  @@index([reviewStatus])
+  @@index([examPaperId])
+  @@map("mathlab_exam_question_reference")
+}
+
+model MathlabExamFeedback {
+  id             String    @id @default(cuid())
+  branchId       String    @map("branch_id") @db.Uuid
+  examPaperId    String    @map("exam_paper_id")
+  analysisId     String?   @map("analysis_id")
+  questionNumber Int?      @map("question_number")
+  feedbackType   String    @map("feedback_type") @db.VarChar(30)
+  correction     Json?
+  comment        String?
+  teacherId      String    @map("teacher_id") @db.Uuid
+  status         String    @default("pending") @db.VarChar(20)
+  processedAt    DateTime? @map("processed_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  @@index([branchId])
+  @@index([examPaperId])
+  @@index([status])
+  @@index([feedbackType])
+  @@map("mathlab_exam_feedback")
+}
+
+model MathlabLearnedPattern {
+  id            String             @id @default(cuid())
+  subject       MathlabExamSubject
+  patternType   String             @map("pattern_type") @db.VarChar(30)
+  description   String
+  confidence    Float              @default(0.5)
+  sourceCount   Int                @default(1) @map("source_count")
+  rule          Json?
+  isAutoApplied Boolean            @default(false) @map("is_auto_applied")
+  isActive      Boolean            @default(true) @map("is_active")
+  createdAt     DateTime           @default(now()) @map("created_at")
+  updatedAt     DateTime           @updatedAt @map("updated_at")
+
+  @@index([subject, patternType])
+  @@index([isActive, isAutoApplied])
+  @@map("mathlab_learned_pattern")
+}
+
+model MathlabMetadataCalibration {
+  id               String             @id @default(cuid())
+  subject          MathlabExamSubject
+  field            String             @db.VarChar(20)
+  kind             String             @db.VarChar(12)
+  globalBias       Float              @default(0) @map("global_bias")
+  bucketShifts     Json               @default("{}") @map("bucket_shifts")
+  totalCorrections Int                @default(0) @map("total_corrections")
+  stats            Json?
+  updatedAt        DateTime           @updatedAt @map("updated_at")
+  createdAt        DateTime           @default(now()) @map("created_at")
+
+  @@unique([subject, field])
+  @@index([subject])
+  @@map("mathlab_metadata_calibration")
+}
+
+model MathlabMetadataCorrectionLog {
+  id             String   @id @default(cuid())
+  examPaperId    String   @map("exam_paper_id")
+  branchId       String?  @map("branch_id") @db.Uuid
+  questionNumber String   @map("question_number") @db.VarChar(20)
+  field          String   @db.VarChar(20)
+  aiValue        String?  @map("ai_value") @db.VarChar(220)
+  fromValue      String?  @map("from_value") @db.VarChar(220)
+  toValue        String?  @map("to_value") @db.VarChar(220)
+  topic          String?  @db.VarChar(220)
+  questionType   String?  @map("question_type") @db.VarChar(40)
+  aiDifficulty   String?  @map("ai_difficulty") @db.VarChar(10)
+  grade          String?  @db.VarChar(30)
+  userId         String   @map("user_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([field])
+  @@index([examPaperId, questionNumber])
+  @@index([branchId])
+  @@index([createdAt])
+  @@index([field, topic])
+  @@map("mathlab_metadata_correction_log")
 }
