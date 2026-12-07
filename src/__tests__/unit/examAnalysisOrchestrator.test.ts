@@ -170,6 +170,24 @@ describe("runExtendedAnalysis", () => {
     expect(second.complete).toHaveBeenCalledTimes(1);
   });
 
+  it("AI 응답 원문이 실린 실패 사유는 저장하지도 돌려주지도 않는다 — 아는 문구만, 나머지는 한 줄", async () => {
+    const { store, saved } = memoryStore();
+    const raw = "비밀 원문 {깨진 JSON";
+    const { llm } = scriptedLlm([raw, raw, raw, raw, raw, raw]);
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const out = await runExtendedAnalysis(
+      { analysisId: ID, agentTypes: ["commentary"] },
+      { llm, store },
+    );
+    spy.mockRestore();
+    warn.mockRestore();
+    const row = saved.find((x) => x.agentType === "commentary")!.row;
+    expect(row.errorMessage).toBeTruthy();
+    expect(row.errorMessage).not.toContain("비밀");
+    expect(JSON.stringify(out)).not.toContain("비밀");
+  });
+
   it("폴백 사유가 남은 캐시는 다시 부른다", async () => {
     const { store } = memoryStore({
       extensions: {

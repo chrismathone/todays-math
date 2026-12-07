@@ -25,7 +25,16 @@ import {
 } from "../shared/question-format";
 import { readExamStats, hasAnyExamStats } from "../shared/exam-stats";
 import { toExamSubjectKey } from "../shared/subject";
-import type { ExamAnalysisLlm } from "../shared/commentary-llm";
+import {
+  knownAiFailureMessage,
+  type ExamAnalysisLlm,
+} from "../shared/commentary-llm";
+
+/**
+ * 저장 · 응답하는 실패 사유 — 아는 문구만 그대로(`knownAiFailureMessage`), 나머지는 이 한 줄.
+ * mathlab 은 `e.message` 를 그대로 남겨 파싱 실패 때 AI 응답 원문이 확장 레코드와 화면에 실렸다.
+ */
+const AGENT_FAILED = "AI 분석에 실패했습니다. 다시 시도해 주세요.";
 
 /** 확장 분석이 읽는 기본 분석 한 건 — `mathlab_exam_analysis` + 시험지의 과목 · 실측 지표 */
 export interface StoredAnalysis {
@@ -268,13 +277,13 @@ export async function runExtendedAnalysis(
         }
       }
       const fallbackMsg = agent.lastAiFailure
-        ? `AI 실패(폴백): ${agent.lastAiFailure}`
+        ? `AI 실패(폴백): ${knownAiFailureMessage(new Error(agent.lastAiFailure), AGENT_FAILED)}`
         : null;
       await save(agentType, jsonResult, fallbackMsg);
 
       results.push({ agentType, result: agentResult, status: "completed" });
     } catch (e) {
-      const errorMsg = e instanceof Error ? e.message : "에이전트 실행 실패";
+      const errorMsg = knownAiFailureMessage(e, AGENT_FAILED);
       await save(agentType, {}, errorMsg);
       results.push({
         agentType,
@@ -371,13 +380,13 @@ export async function runExtendedAnalysis(
         }
       }
       const fallbackMsg = agent.lastAiFailure
-        ? `AI 실패(폴백): ${agent.lastAiFailure}`
+        ? `AI 실패(폴백): ${knownAiFailureMessage(new Error(agent.lastAiFailure), AGENT_FAILED)}`
         : null;
       await save(agentType, jsonResult, fallbackMsg);
 
       return { agentType, result: agentResult, status: "completed" as const };
     } catch (e) {
-      const errorMsg = e instanceof Error ? e.message : "에이전트 실행 실패";
+      const errorMsg = knownAiFailureMessage(e, AGENT_FAILED);
       await save(agentType, {}, errorMsg);
       return {
         agentType,

@@ -13,6 +13,9 @@ export type FakeTables = {
   correction: Row[];
   school: Row[];
   user: Row[];
+  /** 총평 갈래(ea-commentary) — 학원 이름 · 네이버 복사 기록. 없으면 빈 표 */
+  branch?: Row[];
+  articleCopy?: Row[];
 };
 
 let seq = 0;
@@ -68,6 +71,8 @@ const eq = (a: unknown, b: unknown) =>
     : a === b;
 
 export function createFakeDb(t: FakeTables) {
+  t.branch ??= [];
+  t.articleCopy ??= [];
   const relations: Record<
     string,
     Record<string, (row: Row) => Row[] | Row | null>
@@ -80,11 +85,14 @@ export function createFakeDb(t: FakeTables) {
     analysis: {
       extensions: (r) => t.extension.filter((e) => e.analysisId === r.id),
       analyzedByUser: (r) => t.user.find((u) => u.id === r.analyzedBy) ?? null,
+      examPaper: (r) => t.paper.find((p) => p.id === r.examPaperId) ?? null,
     },
     extension: {},
     correction: {},
     school: {},
     user: {},
+    branch: {},
+    articleCopy: {},
   };
   const childTable: Record<string, keyof FakeTables> = {
     analyses: "analysis",
@@ -92,6 +100,7 @@ export function createFakeDb(t: FakeTables) {
     teacher: "user",
     analyzedByUser: "user",
     school: "school",
+    examPaper: "paper",
   };
 
   function matches(
@@ -106,6 +115,16 @@ export function createFakeDb(t: FakeTables) {
         return (cond as Where[]).some((w) => matches(table, row, w));
       if (key === "AND")
         return (cond as Where[]).every((w) => matches(table, row, w));
+      // 겹친 유일 열쇠(`analysisId_agentType: { analysisId, agentType }`) — 칸 이름이 아니면 펼쳐 맞춘다
+      if (
+        key.includes("_") &&
+        !(key in row) &&
+        cond &&
+        typeof cond === "object" &&
+        !Array.isArray(cond) &&
+        !(cond instanceof Date)
+      )
+        return matches(table, row, cond as Where);
       const rel = relations[table]![key];
       if (rel) {
         const kids = rel(row);
@@ -172,7 +191,7 @@ export function createFakeDb(t: FakeTables) {
   }
 
   function model(table: keyof FakeTables, prefix: string) {
-    const rows = () => t[table];
+    const rows = () => t[table]!;
     const find = (
       args: {
         where?: Where;
@@ -257,6 +276,22 @@ export function createFakeDb(t: FakeTables) {
         apply(row, args.data);
         return shape(table, row, args);
       },
+      upsert: async (
+        args: { where: Where; create: Row; update: Row } & Row,
+      ) => {
+        const row = rows().find((x) => matches(table, x, args.where));
+        if (row) {
+          apply(row, args.update);
+          return shape(table, row, args);
+        }
+        const created: Row = {
+          id: cuid(prefix),
+          createdAt: new Date(),
+          ...clone(args.create),
+        };
+        rows().push(created);
+        return shape(table, created, args);
+      },
       updateMany: async (args: { where: Where; data: Row }) => {
         const list = rows().filter((x) => matches(table, x, args.where));
         for (const row of list) apply(row, args.data);
@@ -294,10 +329,13 @@ export function createFakeDb(t: FakeTables) {
     mathlabExamAnalysisExtension: model("extension", "e"),
     mathlabMetadataCorrectionLog: model("correction", "c"),
     mathlabSchool: model("school", "s"),
+    mathlabArticleCopyEvent: model("articleCopy", "k"),
+    branch: model("branch", "b"),
     mathlabExamPromptTemplate: { findFirst: async () => null },
     mathlabExamErrorPattern: { findMany: async () => [] },
     mathlabExamQuestionReference: { findMany: async () => [] },
     $queryRaw: async () => [],
+    // 둘째 인자(격리 수준 등)는 받지 않는다 — 메모리 DB 는 한 번에 하나라 뜻이 없다
     $transaction: async <T>(fn: (tx: unknown) => Promise<T>): Promise<T> => {
       const snapshot = clone(t);
       try {

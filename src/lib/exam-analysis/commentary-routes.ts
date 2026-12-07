@@ -14,6 +14,7 @@ import { COMMENTARY_V4_PROMPT_VERSION } from "./constants";
 import { weightedAverageDifficulty } from "./difficulty";
 import { sumPoints } from "./points";
 import { SECTION_IMAGE_VERSION, type SectionMeta } from "./section-blocks";
+import { knownAiFailureMessage } from "./shared/commentary-llm";
 import { formatDistribution, isEssay } from "./shared/question-format";
 import type { AnalyzedQuestion, BasicAnalysisResult } from "./types";
 
@@ -145,6 +146,21 @@ export function cachedV4(
 }
 
 // ── 메타(총평 바탕) ──
+
+/**
+ * 블로그 글을 쓸 만한 총평인가 — 총평 글과 주목 문항 목록. mathlab 은 «결과가 있나»만 봤는데, 실패한 총평은 `{}`
+ * (사유와 함께) · V4 만 머지된 것은 `v4_*` 만 남아, 글 만들기가 프롬프트를 짓다 `undefined.map` 으로 죽었다.
+ */
+export function isCommentaryReady(result: unknown): boolean {
+  if (!result || typeof result !== "object" || Array.isArray(result))
+    return false;
+  const r = result as Record<string, unknown>;
+  return (
+    typeof r.overall_comment === "string" &&
+    r.overall_comment.trim() !== "" &&
+    Array.isArray(r.notable_questions)
+  );
+}
 
 export function isMetadataReady(
   ext: { result: unknown; errorMessage: string | null } | null,
@@ -304,13 +320,14 @@ export function naverSectionKey(paperId: string, section: string): string {
   return `naver-sections/${paperId}/${section}.png`;
 }
 
-export const SECTION_UPLOAD_MAX_BYTES = 8_000_000;
+/** 공개 버킷의 상한과 같다(리드가 5MiB 로 만들었다 — mathlab 은 8MB). 넘으면 버킷이 아니라 여기서 400 */
+export const SECTION_UPLOAD_MAX_BYTES = 5 * 1024 * 1024;
 const PNG_SIGNATURE = Buffer.from([
   0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
 ]);
 
 /**
- * `data:image/png;base64,…` → PNG 바이트. 0 바이트 · 8MB 초과는 거절(mathlab 그대로).
+ * `data:image/png;base64,…` → PNG 바이트. 0 바이트 · 5MiB 초과는 거절(mathlab 은 8MB — 공개 버킷 상한에 맞췄다).
  * 오늘의수학에서 더함: **PNG 머리(8바이트)도 본다** — 공개 버킷이라 PNG 라고 적힌 아무 바이트나 올리지 않는다.
  */
 export function decodePngDataUrl(
@@ -323,7 +340,7 @@ export function decodePngDataUrl(
   if (buffer.length === 0 || buffer.length > SECTION_UPLOAD_MAX_BYTES)
     return {
       ok: false,
-      message: "이미지 크기가 올바르지 않습니다 (0 또는 8MB 초과)",
+      message: "이미지 크기가 올바르지 않습니다 (0 또는 5MB 초과)",
     };
   if (!buffer.subarray(0, 8).equals(PNG_SIGNATURE))
     return { ok: false, message: "PNG 이미지가 아닙니다" };
@@ -502,21 +519,15 @@ export function mergeArticleEdit(
 
 // ── 블로그 글 NDJSON 차례(generate-article POST) ──
 
-/** 화면에 그대로 내도 되는 실패 문구 — 우리가 던지는 것만 */
-const ARTICLE_ERROR_PASSTHROUGH = new Set([
-  "AI 응답을 받지 못했습니다",
-  "AI 응답이 비어있습니다",
-  "총평 생성에 필요한 설정이 없습니다",
-]);
-
 /**
  * mathlab 은 error.message 를 그대로 보냈다 — 파싱 실패 문구에는 AI 응답 앞뒤 200자가 붙고,
  * 한국어라 화이트리스트(toUserFacingError)도 지나간다. 아는 문구만 내고 나머지는 한 줄로.
  */
 export function articleErrorMessage(error: unknown): string {
-  const msg = error instanceof Error ? error.message : "";
-  if (ARTICLE_ERROR_PASSTHROUGH.has(msg)) return msg;
-  return "블로그 글을 만들지 못했습니다. 다시 시도해 주세요.";
+  return knownAiFailureMessage(
+    error,
+    "블로그 글을 만들지 못했습니다. 다시 시도해 주세요.",
+  );
 }
 
 export type ArticleStreamEvent =

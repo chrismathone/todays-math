@@ -85,6 +85,27 @@ export type LlmTextResult = ExamAnalysisLlmReply;
 
 const FAILED = "AI 응답을 받지 못했습니다";
 
+/**
+ * 화면 · 확장 레코드에 그대로 내도 되는 실패 문구 — **우리가 던지는 것만**.
+ * mathlab 은 `error.message` 를 그대로 저장 · 응답했다. 파싱 실패 문구(«AI 총평 JSON 파싱 실패: …»,
+ * «V4 JSON 객체 미발견: …»)에는 AI 응답 앞 200자가 붙고, 한국어라 `toUserFacingError` 도 지나간다.
+ * 원문은 서버 로그(console.error)에만 남는다.
+ */
+export const KNOWN_AI_FAILURE_MESSAGES: ReadonlySet<string> = new Set([
+  FAILED,
+  "AI 응답이 비어있습니다",
+  "AI 응답을 읽지 못했습니다",
+  "총평 생성에 필요한 설정이 없습니다",
+]);
+
+export function knownAiFailureMessage(
+  error: unknown,
+  fallback: string,
+): string {
+  const message = error instanceof Error ? error.message : "";
+  return KNOWN_AI_FAILURE_MESSAGES.has(message) ? message : fallback;
+}
+
 function toRequest(req: LlmTextRequest): ExamAnalysisLlmRequest {
   return {
     label: req.label,

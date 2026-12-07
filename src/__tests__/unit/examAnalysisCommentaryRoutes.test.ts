@@ -14,6 +14,7 @@ import {
   cachedV4,
   chartImageKey,
   decodePngDataUrl,
+  isCommentaryReady,
   isMetadataReady,
   isPublicImagePaperId,
   mergeArticleEdit,
@@ -122,6 +123,22 @@ describe("V4 · 메타", () => {
     ).toBe(false);
     expect(isMetadataReady(null)).toBe(false);
   });
+
+  it("블로그 글의 바탕 총평 — 총평 글과 주목 문항 목록이 있어야 준비됨", () => {
+    const ok = { overall_comment: "총평", notable_questions: [] };
+    expect(isCommentaryReady(ok)).toBe(true);
+    // 실패한 총평은 {} 로 저장된다(오케스트레이터) · V4 만 머지된 것도 총평이 아니다
+    expect(isCommentaryReady({})).toBe(false);
+    expect(isCommentaryReady({ v4_exam_overview: {}, _v4_meta: {} })).toBe(
+      false,
+    );
+    expect(
+      isCommentaryReady({ overall_comment: " ", notable_questions: [] }),
+    ).toBe(false);
+    expect(isCommentaryReady({ overall_comment: "총평" })).toBe(false);
+    expect(isCommentaryReady(null)).toBe(false);
+    expect(isCommentaryReady([ok])).toBe(false);
+  });
 });
 
 describe("공개 그림 두 라우트", () => {
@@ -213,7 +230,7 @@ describe("섹션 그림 올리기", () => {
     expect(sanitizeSectionName("a".repeat(60))).toHaveLength(40);
   });
 
-  it("PNG dataURL 만 · 0 바이트 · 8MB 초과 · PNG 가 아닌 바이트는 거절", () => {
+  it("PNG dataURL 만 · 0 바이트 · 5MiB(공개 버킷 상한) 초과 · PNG 가 아닌 바이트는 거절", () => {
     const ok = decodePngDataUrl(
       `data:image/png;base64,${PNG.toString("base64")}`,
     );
