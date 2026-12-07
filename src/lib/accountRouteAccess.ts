@@ -1,5 +1,6 @@
 import {
   canOutputFrom,
+  englishExtractOpenFor,
   normalizeWorkspaceMenus,
   type AccountAccess,
   type WorkspaceMenu,
@@ -14,6 +15,10 @@ import {
   ontologyOperationRoute,
   ontologyPublisherRoute,
 } from "./math-ontology/access/readPolicy";
+
+/** 오늘 영어 «문제 추출»의 API 둘 */
+export const isEnglishExtractApiPath = (path: string) =>
+  path === "/api/english/extract/page" || path === "/api/english/extract/read";
 
 const under = (path: string, base: string) =>
   path === base || path.startsWith(`${base}/`);
@@ -141,10 +146,7 @@ export function englishRouteAllowed(
     return (read || method === "PUT" || method === "DELETE") && library;
   // 오늘 영어 «문제 추출»(2026-12-07) — 수학 «문제 추출»과 같은 메뉴(`studio`)로 연다. 영어 메뉴 값을 따로 두지 않는다.
   // 쪽 그림 · 조각 그림이 외부 모델로 나간다(수학과 같다). 라우트도 이 함수로 다시 본다(`english/extract/handler.server.ts`).
-  if (
-    path === "/api/english/extract/page" ||
-    path === "/api/english/extract/read"
-  )
+  if (isEnglishExtractApiPath(path))
     return method === "POST" && allowed.includes("studio");
   return false;
 }
@@ -327,6 +329,9 @@ export function accountRouteAllowed(
   if (path === "/api/units") return any("bank", "studio", "teaching");
   // 오늘의 영어(D-148) — 자료·세트·생성 API 와 크롬 없는 인쇄 페이지(`/english/sets/{id}/print`) 둘 다.
   // `/api` 밖 경로는 아래에서 기본 통과라, 인쇄 페이지를 여기 적지 않으면 메뉴를 끈 계정도 연다.
+  // 오늘 영어 «문제 추출»은 열기 전(`ENGLISH_EXTRACT_OPEN`)에는 최고관리자만 — 메뉴 값이 수학과 같은 studio 라 메뉴로 못 가른다
+  if (isEnglishExtractApiPath(path) && !englishExtractOpenFor(account))
+    return false;
   if (under(path, "/api/english") || under(path, "/english"))
     return englishRouteAllowed(account.menus, method, path);
   if (path === "/api/concept-blank/bank")

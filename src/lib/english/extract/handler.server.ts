@@ -13,6 +13,7 @@ import "server-only";
 
 import type { ZodType } from "zod";
 
+import { englishExtractOpenFor } from "@/contracts/accountAccess.contract";
 import { englishRouteAllowed } from "@/lib/accountRouteAccess";
 import { recordAudit } from "@/lib/audit";
 import {
@@ -217,6 +218,8 @@ export function englishExtractHandler<Input, Output>(
       const user = access.user!;
       // 메뉴(지점 상한 · 원장 · 개인 설정을 거친 세션의 메뉴) — 관문과 같은 규칙을 라우트도 본다
       if (
+        // 열기 전(`ENGLISH_EXTRACT_OPEN`)에는 최고관리자만 — 관문 `accountRouteAllowed` 와 같은 판정
+        !englishExtractOpenFor(user) ||
         !englishRouteAllowed(
           user.menus ?? [],
           request.method,

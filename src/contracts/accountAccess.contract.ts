@@ -71,6 +71,20 @@ export const ALL_WORKSPACE_MENUS: WorkspaceMenu[] = WORKSPACE_MENUS.map(
  */
 export const EXAM_ANALYSIS_OPEN = false;
 
+/**
+ * 오늘 영어 «문제 추출»(뷰 `english-studio` · API `/api/english/extract/*`)을 모두에게 열었나(2026-12-07).
+ * 메뉴 값은 수학 «문제 추출»과 같은 `studio` 라 메뉴로는 가를 수 없다 — 그래서 이 값으로 막는다. 꺼져 있는 동안 옆 메뉴 ·
+ * 화면 · API 를 여는 사람은 최고관리자뿐이다(② 잘라내기까지 선 화면을 원장님이 운영에서 먼저 확인하신다).
+ * **여는 것은 이 값을 true 로 바꾸는 커밋 하나다.** 시험 `englishExtractRoutes.test.ts` · `UnifiedWorkspace.access.test.tsx`.
+ */
+export const ENGLISH_EXTRACT_OPEN = false;
+export function englishExtractOpenFor(
+  account: { isSuperAdmin?: boolean | null },
+  open: boolean = ENGLISH_EXTRACT_OPEN,
+): boolean {
+  return open || account.isSuperAdmin === true;
+}
+
 /** 아직 모두에게 열지 않은 메뉴 — 최고관리자가 아니면 서비스에서 끈 메뉴로 본다(지점 원장의 메뉴 고르기에도 안 보인다). */
 export function workspacePreviewMenusUnavailable(
   account: { isSuperAdmin?: boolean | null },

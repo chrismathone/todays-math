@@ -18,7 +18,11 @@ vi.mock("@/lib/studio-ai/api", async (original) => ({
 
 import { POST as pagePost } from "@/app/api/english/extract/page/route";
 import { POST as readPost } from "@/app/api/english/extract/read/route";
-import type { AccountAccess } from "@/contracts/accountAccess.contract";
+import {
+  ENGLISH_EXTRACT_OPEN,
+  englishExtractOpenFor,
+  type AccountAccess,
+} from "@/contracts/accountAccess.contract";
 import {
   englishExtractPageResponseSchema,
   englishExtractReadResponseSchema,
@@ -107,11 +111,14 @@ const readAnswer =
   }) +
   "\n```";
 
+// 열기 전(`ENGLISH_EXTRACT_OPEN = false`)에는 최고관리자만 — 아래 «열기 전» 시험이 일반 계정을 본다
 const director = {
   id: "teacher",
   name: "teacher",
   email: "teacher@example.test",
+  // 검수 계정 판정(`authorizeStudio`)은 isAdmin 을 본다 — 그 시험이 살도록 isAdmin 은 끈 채 열기 판정만 켠다
   isAdmin: false,
+  isSuperAdmin: true,
   menus: ["studio"],
 };
 
@@ -177,10 +184,48 @@ describe("문지기 — 수학 «문제 추출»과 같은 authorizeStudio · �
     },
   );
 
-  it("관문(accountRouteAllowed)도 studio 메뉴로 연다 — POST 만", () => {
+  it.each([PAGE, READ])(
+    "%s 열기 전(ENGLISH_EXTRACT_OPEN = false)에는 studio 메뉴가 있어도 최고관리자가 아니면 403 · 모델을 부르지 않는다",
+    async (path) => {
+      expect(ENGLISH_EXTRACT_OPEN).toBe(false);
+      vi.mocked(getSessionUser).mockResolvedValue({
+        ...director,
+        isAdmin: false,
+        isSuperAdmin: false,
+      } as never);
+      const body =
+        path === PAGE ? { imageDataUrl: pageUrl, sourceName: null } : readBody;
+      const send = path === PAGE ? pagePost : readPost;
+      expect((await send(post(path, body))).status).toBe(403);
+      expect(runModelApi).not.toHaveBeenCalled();
+    },
+  );
+
+  it("열기 판정 — 연 뒤로는 메뉴대로, 열기 전에는 최고관리자만", () => {
+    expect(englishExtractOpenFor({ isSuperAdmin: true })).toBe(true);
+    expect(englishExtractOpenFor({ isSuperAdmin: false })).toBe(false);
+    expect(englishExtractOpenFor({})).toBe(false);
+    expect(englishExtractOpenFor({ isSuperAdmin: false }, true)).toBe(true);
+  });
+
+  it("관문(accountRouteAllowed)도 studio 메뉴로 연다 — POST 만 · 열기 전에는 최고관리자만", () => {
+    expect(
+      accountRouteAllowed(
+        {
+          isAdmin: false,
+          isSuperAdmin: false,
+          branchId: null,
+          branchRole: null,
+          approvalStatus: "approved",
+          menus: ["studio"],
+        } as AccountAccess,
+        "POST",
+        PAGE,
+      ),
+    ).toBe(false);
     const account: AccountAccess = {
-      isAdmin: false,
-      isSuperAdmin: false,
+      isAdmin: true,
+      isSuperAdmin: true,
       branchId: null,
       branchRole: null,
       approvalStatus: "approved",

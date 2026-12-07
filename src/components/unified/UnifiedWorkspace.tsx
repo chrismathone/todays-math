@@ -32,6 +32,7 @@ import {
   WORKSPACE_MENUS,
   WORKSPACE_PRODUCTS,
   canOutputFrom,
+  englishExtractOpenFor,
   workspaceMenuInSidebar,
   workspaceMenusOf,
   type WorkspaceMenu,
@@ -499,6 +500,7 @@ function UnifiedWorkspaceContent({
   const canUseWorksheetDrafts = WORKSHEET_DRAFT_MENUS.some((menu) =>
     enabledMenus.has(menu),
   );
+  const englishExtractOpen = englishExtractOpenFor(currentUser ?? {});
   /** 영어 제품을 쓸 수 있나 — 메뉴 값이 수학과 같은 영어 «문제 추출»은 이것까지 본다. */
   const englishProduct = workspaceMenusOf("english").some((menu) =>
     enabledMenus.has(menu),
@@ -508,10 +510,11 @@ function UnifiedWorkspaceContent({
       view === "export"
         ? canOutput
         : view === "english-studio"
-          ? // 수학만 쓰는 계정이 주소로 영어 제품에 들어와 갇히지 않게 — 영어 메뉴가 하나는 있어야 한다
-            englishProduct && enabledMenus.has("studio")
+          ? // 수학만 쓰는 계정이 주소로 영어 제품에 들어와 갇히지 않게 — 영어 메뉴가 하나는 있어야 한다.
+            // 열기 전(`ENGLISH_EXTRACT_OPEN`)에는 최고관리자만 — 메뉴 값이 수학과 같은 studio 라 메뉴로 못 가른다
+            englishExtractOpen && englishProduct && enabledMenus.has("studio")
           : enabledMenus.has(menuOf(view)),
-    [canOutput, enabledMenus, englishProduct],
+    [canOutput, enabledMenus, englishProduct, englishExtractOpen],
   );
   const firstMenu = [...enabledMenus].find((menu) => menu !== "export");
   const defaultView: View | null =
