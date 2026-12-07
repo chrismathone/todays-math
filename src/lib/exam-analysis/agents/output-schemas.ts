@@ -7,8 +7,8 @@
  *
  * 🔴 프롬프트의 «출력 형식»을 고치면 여기도 같이 고친다 — `examAnalysisAgents.test.ts` 가
  *    «출력 형식 그대로의 답이 스키마를 지나는가»를 에이전트마다 본다.
- * Claude 구조화 출력의 규칙(모든 객체 `additionalProperties: false`, 최소 · 최대 · 길이 제약 없음)은
- * `assertClaudeJsonSchema` 가 지킨다. 그래서 수 범위(0~100 등)는 스키마가 아니라 프롬프트 · 파싱이 맡는다.
+ * Claude 구조화 출력의 규칙(모든 객체 `additionalProperties: false`, 최소 · 최대 · 길이 제약 · 재귀 없음)은
+ * `assertClaudeJsonSchema` 가 지키고, 시험이 스키마를 따로 끝까지 걸어 센 수와 견준다. 그래서 수 범위(0~100 등)는 스키마가 아니라 프롬프트 · 파싱이 맡는다.
  */
 import { z } from "zod";
 
@@ -174,6 +174,10 @@ const scoreLevelPlan = z.strictObject({
   common_traps: z.array(z.string()),
 });
 
+/**
+ * 구조화 출력이 받지 않는(또는 우리가 쓰지 않기로 한) 키. fetch 전송이라 SDK 가 대신 걷어 주지 않는다 —
+ * 하나라도 남으면 400 이다(리드 2026-12-07). 재귀(`$ref` · `$defs`)와 `oneOf` · `not` · 조건문도 막는다.
+ */
 const UNSUPPORTED = [
   "minimum",
   "maximum",
@@ -183,25 +187,48 @@ const UNSUPPORTED = [
   "minLength",
   "maxLength",
   "pattern",
+  "format",
   "minItems",
   "maxItems",
   "prefixItems",
   "uniqueItems",
+  "contains",
+  "minContains",
+  "maxContains",
+  "minProperties",
+  "maxProperties",
   "patternProperties",
+  "propertyNames",
+  "dependentSchemas",
+  "dependentRequired",
+  "unevaluatedProperties",
+  "unevaluatedItems",
+  "$ref",
+  "$defs",
+  "definitions",
+  "$dynamicRef",
+  "oneOf",
+  "not",
+  "if",
+  "then",
+  "else",
 ] as const;
 
 /**
  * Claude 구조화 출력이 받는 모양인지 — 어긋나면 어디가 왜인지 던진다.
  * 모든 객체는 `additionalProperties: false` 이고 모든 속성이 `required` 다(빠뜨리면 모델이 칸을 건너뛴다).
+ * 돌려주는 값은 **걸어 본 스키마 칸의 수** — 시험이 스키마 JSON 을 따로 끝까지 걸어 센 수와 견준다
+ * (이 검사가 내려가지 않는 갈래가 생기면 수가 갈린다).
  */
 export function assertClaudeJsonSchema(
   schema: Readonly<Record<string, unknown>>,
   at = "$",
-): void {
+): number {
   for (const key of UNSUPPORTED) {
     if (key in schema)
       throw new Error(`${at}: 구조화 출력이 받지 않는 키 ${key}`);
   }
+  let visited = 1;
   if (schema.type === "object") {
     if (schema.additionalProperties !== false)
       throw new Error(`${at}: additionalProperties 는 false 여야 한다`);
@@ -212,21 +239,25 @@ export function assertClaudeJsonSchema(
     const required = new Set((schema.required ?? []) as string[]);
     for (const [k, sub] of Object.entries(props)) {
       if (!required.has(k)) throw new Error(`${at}.${k}: required 에 없다`);
-      assertClaudeJsonSchema(sub, `${at}.${k}`);
+      visited += assertClaudeJsonSchema(sub, `${at}.${k}`);
     }
   }
   if (schema.type === "array" && schema.items)
-    assertClaudeJsonSchema(schema.items as Record<string, unknown>, `${at}[]`);
+    visited += assertClaudeJsonSchema(
+      schema.items as Record<string, unknown>,
+      `${at}[]`,
+    );
   for (const k of ["anyOf", "allOf"] as const) {
     const alts = schema[k];
     if (Array.isArray(alts))
-      alts.forEach((alt, i) =>
-        assertClaudeJsonSchema(
+      alts.forEach((alt, i) => {
+        visited += assertClaudeJsonSchema(
           alt as Record<string, unknown>,
           `${at}.${k}${i}`,
-        ),
-      );
+        );
+      });
   }
+  return visited;
 }
 
 /** zod → Claude 가 받는 JSON 스키마(`$schema` 머리는 뗀다) */

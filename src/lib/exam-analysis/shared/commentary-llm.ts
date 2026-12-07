@@ -47,6 +47,11 @@ export interface ExamAnalysisLlmReply {
   text: string;
   /** `stop_reason === 'max_tokens'` — 호출부가 부분 복구를 시도한다 */
   truncated: boolean;
+  /**
+   * `stop_reason === 'refusal'` — 구조화 출력이어도 글이 스키마를 안 따를 수 있다.
+   * 호출부는 관대한 파싱으로 떨어지고, 그것도 실패하면 늘 가던 실패 길로 간다(리드 2026-12-07).
+   */
+  refused?: boolean;
 }
 
 /**
@@ -118,16 +123,17 @@ async function call(
     );
     throw new Error(FAILED);
   }
+  const refused = reply.refused === true;
   if (!reply.text.trim()) {
     console.error(
-      `[commentary-llm] ${req.label} 빈 응답 (truncated=${reply.truncated})`,
+      `[commentary-llm] ${req.label} 빈 응답 (truncated=${reply.truncated} refused=${refused})`,
     );
     throw new Error(FAILED);
   }
   console.log(
-    `[commentary-llm] ${req.label} ${Date.now() - started}ms (truncated=${reply.truncated})`,
+    `[commentary-llm] ${req.label} ${Date.now() - started}ms (truncated=${reply.truncated} refused=${refused})`,
   );
-  return { text: reply.text, truncated: reply.truncated };
+  return { text: reply.text, truncated: reply.truncated, refused };
 }
 
 /**

@@ -297,6 +297,132 @@ describe("확장 분석 에이전트 — 구조화 출력 스키마", () => {
   });
 });
 
+/**
+ * 스키마 JSON 을 규칙 검사(assertClaudeJsonSchema)와 **따로** 끝까지 걷는다 — 이름 맵(properties · $defs …)만
+ * 빼고 만나는 객체는 전부 스키마 칸이다. 규칙 검사가 어느 갈래로 안 내려가면 센 수가 갈린다.
+ */
+function walkAll(
+  node: unknown,
+  visit: (schema: Record<string, unknown>, at: string) => void,
+  at = "$",
+  isMap = false,
+): void {
+  if (Array.isArray(node)) {
+    node.forEach((n, i) => walkAll(n, visit, `${at}[${i}]`));
+    return;
+  }
+  if (!node || typeof node !== "object") return;
+  const obj = node as Record<string, unknown>;
+  if (!isMap) visit(obj, at);
+  for (const [k, v] of Object.entries(obj)) {
+    const childIsMap =
+      !isMap &&
+      [
+        "properties",
+        "$defs",
+        "definitions",
+        "patternProperties",
+        "dependentSchemas",
+      ].includes(k);
+    walkAll(v, visit, `${at}.${k}`, childIsMap);
+  }
+}
+
+/** Claude 구조화 출력이 받지 않는(또는 우리가 쓰지 않기로 한) 키 — 시험이 따로 든다 */
+const FORBIDDEN_KEYS = [
+  "minimum",
+  "maximum",
+  "exclusiveMinimum",
+  "exclusiveMaximum",
+  "multipleOf",
+  "minLength",
+  "maxLength",
+  "pattern",
+  "format",
+  "minItems",
+  "maxItems",
+  "prefixItems",
+  "uniqueItems",
+  "contains",
+  "minContains",
+  "maxContains",
+  "minProperties",
+  "maxProperties",
+  "patternProperties",
+  "propertyNames",
+  "dependentSchemas",
+  "dependentRequired",
+  "unevaluatedProperties",
+  "unevaluatedItems",
+  "$ref",
+  "$defs",
+  "definitions",
+  "$dynamicRef",
+  "oneOf",
+  "not",
+  "if",
+  "then",
+  "else",
+];
+
+describe("확장 분석 에이전트 — 스키마를 끝까지 걸어 센다", () => {
+  it.each(AGENTS)(
+    "%s: 받지 않는 키 · 열린 객체 · 빠진 required 가 어디에도 없고, 규칙 검사가 모든 칸을 셌다",
+    (_t, make) => {
+      const schema = make(scriptedLlm([]).llm).outputSchema as Record<
+        string,
+        unknown
+      >;
+      const seen: string[] = [];
+      const bad: string[] = [];
+      walkAll(schema, (node, at) => {
+        seen.push(at);
+        for (const k of FORBIDDEN_KEYS) if (k in node) bad.push(`${at} ${k}`);
+        if (node.type === "object") {
+          if (node.additionalProperties !== false) bad.push(`${at} 열린 객체`);
+          const req = new Set((node.required ?? []) as string[]);
+          for (const k of Object.keys((node.properties ?? {}) as object))
+            if (!req.has(k)) bad.push(`${at}.${k} required 아님`);
+        }
+      });
+      expect(bad).toEqual([]);
+      expect(seen.length).toBeGreaterThan(5);
+      expect(assertClaudeJsonSchema(schema)).toBe(seen.length);
+    },
+  );
+
+  it("규칙 검사는 재귀 · oneOf · not · 숫자/글자 제약을 잡는다", () => {
+    const obj = (extra: Record<string, unknown>) => ({
+      type: "object",
+      properties: { a: { type: "string", ...extra } },
+      required: ["a"],
+      additionalProperties: false,
+    });
+    expect(() => assertClaudeJsonSchema(obj({ $ref: "#" }))).toThrow(/\$ref/);
+    expect(() =>
+      assertClaudeJsonSchema({ ...obj({}), $defs: { n: { type: "string" } } }),
+    ).toThrow(/\$defs/);
+    expect(() => assertClaudeJsonSchema(obj({ oneOf: [] }))).toThrow(/oneOf/);
+    expect(() => assertClaudeJsonSchema(obj({ not: {} }))).toThrow(/not/);
+    expect(() => assertClaudeJsonSchema(obj({ format: "email" }))).toThrow(
+      /format/,
+    );
+    expect(() =>
+      assertClaudeJsonSchema({
+        type: "array",
+        items: { type: "number", multipleOf: 2 },
+      }),
+    ).toThrow(/multipleOf/);
+    expect(() =>
+      assertClaudeJsonSchema({
+        type: "array",
+        items: { type: "string" },
+        minItems: 2,
+      }),
+    ).toThrow(/minItems/);
+  });
+});
+
 describe("확장 분석 에이전트 — 부르는 모양과 폴백", () => {
   it.each(AGENTS)(
     "%s: json_schema · 본문 4096 + 생각 여유 · 시간 제한 · temperature 없음",
@@ -337,6 +463,46 @@ describe("확장 분석 에이전트 — 부르는 모양과 폴백", () => {
     const agent = new WeaknessAgent(llm);
     const out = await agent.run(input());
     expect(JSON.stringify(out)).not.toContain("dfrac");
+  });
+
+  it("잘린 답(max_tokens)은 관대한 파싱으로 — 그래도 못 읽으면 규칙 기반 · 사유는 한국어 한 줄", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const full = JSON.stringify(SAMPLE.weakness);
+    const { llm } = scriptedLlm([{ text: full.slice(0, 80), truncated: true }]);
+    const agent = new WeaknessAgent(llm);
+    const out = await agent.run(input());
+    expect(agent.lastAiFailure).toBe("AI 응답을 읽지 못했습니다");
+    expect(out).toHaveProperty("difficulty_weakness");
+    expect(warn).toHaveBeenCalled();
+    spy.mockRestore();
+    warn.mockRestore();
+  });
+
+  it("거절(refusal)로 끝난 답 — 앞뒤 말 사이에 JSON 이 있으면 읽고, 없으면 규칙 기반", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const wrapped = `다음과 같습니다.\n${JSON.stringify(SAMPLE["exam-prep"])}\n이상입니다.`;
+    const a = new ExamPrepAgent(
+      scriptedLlm([{ text: wrapped, truncated: false, refused: true }]).llm,
+    );
+    const outA = (await a.run(input())) as Record<string, unknown>;
+    expect(a.lastAiFailure).toBeNull();
+    expect(outA.time_management).toBe("배분");
+
+    const b = new WeaknessAgent(
+      scriptedLlm([
+        {
+          text: "이 요청은 도울 수 없습니다.",
+          truncated: false,
+          refused: true,
+        },
+      ]).llm,
+    );
+    await b.run(input());
+    expect(b.lastAiFailure).toBe("AI 응답을 읽지 못했습니다");
+    spy.mockRestore();
+    warn.mockRestore();
   });
 
   it("코드 펜스로 감싼 답도 읽는다(mathlab 그대로)", async () => {

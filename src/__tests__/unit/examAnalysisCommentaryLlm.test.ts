@@ -19,18 +19,26 @@ import {
 } from "@/lib/exam-analysis/shared/commentary-llm";
 
 function fakeLlm(
-  reply: { text: string; truncated?: boolean } | Error,
+  reply: { text: string; truncated?: boolean; refused?: boolean } | Error,
   deltas: string[] = [],
 ) {
   const complete = vi.fn(async (_req: ExamAnalysisLlmRequest) => {
     if (reply instanceof Error) throw reply;
-    return { text: reply.text, truncated: reply.truncated ?? false };
+    return {
+      text: reply.text,
+      truncated: reply.truncated ?? false,
+      refused: reply.refused,
+    };
   });
   const stream = vi.fn(
     async (_req: ExamAnalysisLlmRequest, onText: (d: string) => void) => {
       if (reply instanceof Error) throw reply;
       for (const d of deltas) onText(d);
-      return { text: reply.text, truncated: reply.truncated ?? false };
+      return {
+        text: reply.text,
+        truncated: reply.truncated ?? false,
+        refused: reply.refused,
+      };
     },
   );
   const llm: ExamAnalysisLlm = { complete, stream };
@@ -91,7 +99,24 @@ describe("generateText — 보내는 모양", () => {
       { label: "v3", user: "u", maxTokens: 10, timeoutMs: 10 },
       llm,
     );
-    expect(out).toEqual({ text: '{"a":', truncated: true });
+    expect(out).toEqual({ text: '{"a":', truncated: true, refused: false });
+  });
+
+  it("거절(refusal) 표시를 그대로 넘긴다(호출부가 관대한 파싱으로 떨어진다)", async () => {
+    const { llm } = fakeLlm({
+      text: "도울 수 없습니다",
+      truncated: false,
+      refused: true,
+    });
+    const out = await generateText(
+      { label: "weakness", user: "u", maxTokens: 10, timeoutMs: 10 },
+      llm,
+    );
+    expect(out).toEqual({
+      text: "도울 수 없습니다",
+      truncated: false,
+      refused: true,
+    });
   });
 });
 

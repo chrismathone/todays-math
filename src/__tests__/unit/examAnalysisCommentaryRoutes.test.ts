@@ -27,6 +27,7 @@ import {
   publicBaseUrl,
   readArticleVariables,
   readExamScopeMeta,
+  readTemplatePut,
   replaceChartTokens,
   resolveTemplate,
   runArticleStream,
@@ -231,15 +232,37 @@ describe("섹션 그림 올리기", () => {
   });
 });
 
-describe("총평 템플릿 — 분석본 → 지점 → 기본", () => {
-  it("차례대로 고르고 출처를 알려 준다", () => {
+describe("총평 템플릿 — 분석본 → 코드 기본(지점 기본값 없음 · 리드 2026-12-07)", () => {
+  it("분석본 설정이 있으면 그것, 없으면 코드 기본", () => {
     const cfg = { ...DEFAULT_TEMPLATE, themeId: "nyt" };
-    expect(resolveTemplate(cfg, null).source).toBe("analysis");
-    expect(resolveTemplate(null, cfg).source).toBe("branch");
-    expect(resolveTemplate(null, null)).toEqual({
+    expect(resolveTemplate(cfg).source).toBe("analysis");
+    expect(resolveTemplate(null)).toEqual({
       config: DEFAULT_TEMPLATE,
       source: "default",
     });
+  });
+
+  it("저장 요청 — config 는 정규화해 받고, 지점 기본값 저장(saveAsTenantDefault)은 값이 무엇이든 400", () => {
+    const ok = readTemplatePut({
+      config: { ...DEFAULT_TEMPLATE, blocks: [{ id: "없는블록" }] },
+    });
+    expect(ok.ok).toBe(true);
+    if (ok.ok)
+      expect(ok.config.blocks.map((b) => b.id)).not.toContain("없는블록");
+    for (const v of [true, false, "yes", null]) {
+      expect(
+        readTemplatePut({ config: DEFAULT_TEMPLATE, saveAsTenantDefault: v }),
+      ).toEqual({
+        ok: false,
+        message: "지점 기본 템플릿 저장은 지원하지 않습니다",
+      });
+    }
+    for (const bad of [null, "x", {}, { config: "x" }, { config: null }]) {
+      expect(readTemplatePut(bad)).toEqual({
+        ok: false,
+        message: "config 가 필요합니다",
+      });
+    }
   });
 });
 

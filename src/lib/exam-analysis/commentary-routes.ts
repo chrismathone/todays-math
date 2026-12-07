@@ -330,23 +330,42 @@ export function decodePngDataUrl(
   return { ok: true, buffer };
 }
 
-// ── 총평 템플릿(분석본 → 지점 → 코드 기본) ──
+// ── 총평 템플릿(분석본 → 코드 기본) ──
 
-export type TemplateSource = "analysis" | "branch" | "default";
+export type TemplateSource = "analysis" | "default";
 
 /**
- * mathlab 은 지점 기본값을 `Tenant.settings.commentaryTemplate` 에 두었다. 오늘의수학 `Branch` 에는
- * 그런 칸이 없다 — 지점 기본값은 읽는 쪽 · 쓰는 쪽을 라우트가 주입한다(칸이 생기기 전에는 없음으로).
+ * mathlab 은 «분석본 → 지점 기본값(`Tenant.settings.commentaryTemplate`) → 코드 기본» 셋이었다.
+ * 오늘의수학 `Branch` 에는 그런 칸이 없어 **지점 기본값을 뺐다**(리드 2026-12-07 — 원장님이 원하시면
+ * Branch 에 칸을 더한다 · DB 먼저). 화면에도 «지점 기본값으로 저장»을 그리지 않는다.
  */
-export function resolveTemplate(
-  analysisRaw: unknown,
-  branchRaw: unknown,
-): { config: CommentaryTemplateConfig; source: TemplateSource } {
+export function resolveTemplate(analysisRaw: unknown): {
+  config: CommentaryTemplateConfig;
+  source: TemplateSource;
+} {
   if (analysisRaw)
     return { config: parseTemplateConfig(analysisRaw), source: "analysis" };
-  if (branchRaw)
-    return { config: parseTemplateConfig(branchRaw), source: "branch" };
   return { config: DEFAULT_TEMPLATE, source: "default" };
+}
+
+/**
+ * 템플릿 PUT 본문 — `{ config }` 만 받는다. config 는 진입부에서 정규화한다(모르는 블록 · 변형 제거, mathlab 그대로).
+ * `saveAsTenantDefault` 는 **값이 무엇이든** 거절한다 — 지점 기본값이 없는데 조용히 무시하면
+ * 부른 쪽은 저장됐다고 믿는다.
+ */
+export function readTemplatePut(
+  body: unknown,
+):
+  | { ok: true; config: CommentaryTemplateConfig }
+  | { ok: false; message: string } {
+  if (!body || typeof body !== "object" || Array.isArray(body))
+    return { ok: false, message: "config 가 필요합니다" };
+  const b = body as Record<string, unknown>;
+  if (Object.hasOwn(b, "saveAsTenantDefault"))
+    return { ok: false, message: "지점 기본 템플릿 저장은 지원하지 않습니다" };
+  if (!b.config || typeof b.config !== "object" || Array.isArray(b.config))
+    return { ok: false, message: "config 가 필요합니다" };
+  return { ok: true, config: parseTemplateConfig(b.config) };
 }
 
 // ── 블로그 글 ──

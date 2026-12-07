@@ -100,7 +100,7 @@ export abstract class BaseAgent<TResult> {
   protected async aiAnalysis(input: AgentInput): Promise<TResult> {
     const prompt = this.buildPrompt(input);
 
-    const { text } = await generateText(
+    const { text, truncated, refused } = await generateText(
       {
         label: this.agentType,
         user: prompt,
@@ -111,13 +111,13 @@ export abstract class BaseAgent<TResult> {
       this.llm,
     );
     if (!text) throw new Error("AI 응답이 비어있습니다");
-
-    // 코드 펜스 제거
-    const cleaned = text
-      .replace(/```(?:json)?\s*/g, "")
-      .replace(/```\s*$/g, "")
-      .trim();
-    const parsed = JSON.parse(cleaned);
+    if (truncated || refused) {
+      // 구조화 출력이 끝까지 안 갔다 — 스키마를 안 따를 수 있어 관대한 파싱으로 떨어진다
+      console.warn(
+        `[${this.agentType}] 응답이 끝나지 않음(${truncated ? "max_tokens" : "refusal"}) — 관대한 파싱`,
+      );
+    }
+    const parsed = parseAgentJson(text);
     // 수식 정규화 하네스: 모든 문자열 필드에 normalizeMathText 적용
     // (\dfrac→\frac, \text{한글} 제거, $A$$B$→$A$ $B$, literal \n 복원 등)
     const normalized = deepNormalizeMath(parsed);
@@ -143,4 +143,33 @@ export abstract class BaseAgent<TResult> {
     if (ratio >= thresholdHigh / 2) return "medium";
     return "low";
   }
+}
+
+/**
+ * 에이전트 답 → JSON 객체. mathlab 그대로 코드 펜스를 떼고 읽고, 못 읽으면 앞뒤 말을 걷어 첫 `{` ~ 끝 `}` 를
+ * 한 번 더 읽는다(거절 · 잘림으로 구조화 출력이 깨졌을 때). 그래도 못 읽으면 한국어 한 줄로 던진다 —
+ * 이 문구가 확장 레코드의 실패 사유(«AI 실패(폴백): …»)로 저장되므로 파서의 영문 오류를 남기지 않는다.
+ */
+export function parseAgentJson(text: string): Record<string, unknown> {
+  const cleaned = text
+    .replace(/```(?:json)?\s*/g, "")
+    .replace(/```\s*$/g, "")
+    .trim();
+  const start = cleaned.indexOf("{");
+  const end = cleaned.lastIndexOf("}");
+  for (const candidate of [
+    cleaned,
+    start >= 0 && end > start ? cleaned.slice(start, end + 1) : null,
+  ]) {
+    if (candidate === null) continue;
+    try {
+      const value: unknown = JSON.parse(candidate);
+      // 에이전트 답은 늘 객체다(스키마의 뿌리) — 배열 · 수 · 글은 «못 읽음»
+      if (value && typeof value === "object" && !Array.isArray(value))
+        return value as Record<string, unknown>;
+    } catch {
+      /* 다음 후보 */
+    }
+  }
+  throw new Error("AI 응답을 읽지 못했습니다");
 }

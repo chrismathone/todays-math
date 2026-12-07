@@ -96,7 +96,9 @@ export function fixtureBasicAnalysis(): BasicAnalysisResult {
 
 /** 답을 차례대로 돌려주는 가짜 전송 — 실제 AI 를 부르지 않는다. */
 export function scriptedLlm(
-  replies: Array<string | Error | { text: string; truncated: boolean }>,
+  replies: Array<
+    string | Error | { text: string; truncated: boolean; refused?: boolean }
+  >,
 ) {
   const queue = [...replies];
   const next = () => {
