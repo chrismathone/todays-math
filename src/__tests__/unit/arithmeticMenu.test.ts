@@ -52,9 +52,11 @@ const ARITHMETIC_ROUTES: [string, string][] = [
 ];
 
 describe("메뉴 자리 · 제품", () => {
-  it("«시험지 만들기» 바로 아래에 «연산대장», 수학 제품에 딸린다(옆 메뉴 순서)", () => {
+  it("구분선 아래 첫 줄 — «내 시험지» 다음 · «교재 제작» 앞에 «연산대장», 수학 제품에 딸린다(옆 메뉴 순서)", () => {
     const ids = WORKSPACE_MENUS.map((m) => m.id);
-    expect(ids.indexOf("arithmetic")).toBe(ids.indexOf("bank") + 1);
+    // 원장님 2026-12-07 «공용 메뉴는 상단에, 과목별 특색 메뉴는 하단으로 · 구분선 기준» — 연산대장은 수학만의 메뉴
+    expect(ids.indexOf("arithmetic")).toBe(ids.indexOf("library") + 1);
+    expect(ids.indexOf("textbook")).toBe(ids.indexOf("arithmetic") + 1);
     expect(WORKSPACE_MENUS.find((m) => m.id === "arithmetic")?.label).toBe(
       "연산대장",
     );
@@ -78,7 +80,9 @@ describe("메뉴 자리 · 제품", () => {
       label: "연산대장",
       permission: "arithmetic",
     });
-    expect(options[index - 1]?.permission).toBe("bank");
+    // 옆 메뉴와 같은 차례 — 구분선 아래 첫 줄(원장님 2026-12-07)
+    expect(options[index - 1]?.permission).toBe("library");
+    expect(options[index + 1]?.permission).toBe("textbook");
     expect(
       workspaceMenuOptionsOf("english", null).some(
         (o) => o.permission === "arithmetic",

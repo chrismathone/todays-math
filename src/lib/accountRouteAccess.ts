@@ -6,6 +6,10 @@ import {
 } from "@/contracts/accountAccess.contract";
 import { canUseExamStudy } from "./examStudyAccess";
 import {
+  examAnalysisAllowed,
+  isExamAnalysisApiPath,
+} from "./exam-analysis/gate";
+import {
   ontologyReadRoute,
   ontologyOperationRoute,
   ontologyPublisherRoute,
@@ -325,6 +329,8 @@ export function accountRouteAllowed(
   // 개념 백지 — 발행·사진 채점도 기존 메뉴를 따른다. 각 라우트가 소유/학생 범위를 다시 확인한다.
   if (under(path, "/concept-blank") || under(path, "/api/concept-blank/scan"))
     return any("conceptBlank");
+  // 기출분석(2026-12-07) — 열기 전에는 최고관리자만(`EXAM_ANALYSIS_OPEN`). 각 라우트가 지점 범위를 다시 본다.
+  if (isExamAnalysisApiPath(path)) return examAnalysisAllowed(account);
   if (under(path, "/api")) return false; // Newly added resource routes must declare their menu.
   return true; // Images/fonts and established static assets are not feature endpoints.
 }

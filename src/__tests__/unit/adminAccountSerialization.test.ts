@@ -129,12 +129,16 @@ describe("관리자 계정 응답", () => {
       vi.stubEnv("ENGLISH_LISTENING_TEACHER_IDS", "");
       vi.stubEnv("ENGLISH_LISTENING_ENABLED", "true");
       const open = managedAccount(input);
-      expect(open.unavailableMenus).toEqual([]);
+      // 기출분석은 열기 전(EXAM_ANALYSIS_OPEN)이라 최고관리자 밖에는 서비스에서 끈 메뉴다(2026-12-07)
+      expect(open.unavailableMenus).toEqual(["examAnalysis"]);
       expect(open.configuredMenus).toContain("english-listening");
       expect(open.menus.includes("english-listening")).toBe(branchId === null);
       vi.stubEnv("ENGLISH_LISTENING_ENABLED", "false");
       const off = managedAccount(input);
-      expect(off.unavailableMenus).toEqual(["english-listening"]);
+      expect(off.unavailableMenus).toEqual([
+        "english-listening",
+        "examAnalysis",
+      ]);
       expect(off.configuredMenus).toContain("english-listening");
       expect(off.menus).not.toContain("english-listening");
       expect(off.branchMenus).toEqual(

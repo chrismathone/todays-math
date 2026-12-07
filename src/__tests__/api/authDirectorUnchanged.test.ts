@@ -80,7 +80,10 @@ vi.mock("@/lib/db", () => ({
 
 import { CredentialsSignin } from "next-auth";
 
-import { ALL_WORKSPACE_MENUS } from "@/contracts/accountAccess.contract";
+import {
+  ALL_WORKSPACE_MENUS,
+  workspacePreviewMenus,
+} from "@/contracts/accountAccess.contract";
 import { auth, handlers, signIn } from "@/lib/auth";
 
 import {
@@ -119,7 +122,10 @@ function seedDirector(overrides: Record<string, unknown> = {}) {
 }
 
 // Listening is an ordinary menu: a teacher who never disabled it has it, like the rest.
-const MENUS_WITHOUT_STUDIO = ALL_WORKSPACE_MENUS.filter((m) => m !== "studio");
+// 열기 전 메뉴(기출분석 — `EXAM_ANALYSIS_OPEN`)는 최고관리자가 아닌 원장의 토큰에 없다
+const MENUS_WITHOUT_STUDIO = ALL_WORKSPACE_MENUS.filter(
+  (m) => m !== "studio" && !workspacePreviewMenus().includes(m),
+);
 
 beforeAll(async () => {
   assertTestAuthEnv();
@@ -338,7 +344,8 @@ describe("① 원장 세션 — auth() 와 /api/auth/session 이 돌려주는 �
 
   it("passes the authenticated token version to transactional writers and keeps legacy version zero", async () => {
     seedDirector({ sessionVersion: 7 });
-    await signInDirector(); carryJarToNextRequest();
+    await signInDirector();
+    carryJarToNextRequest();
     expect((await auth())?.user?.sessionVersion).toBe(7);
     seedDirector({ sessionVersion: 8 });
     expect(await auth()).toBeNull();
