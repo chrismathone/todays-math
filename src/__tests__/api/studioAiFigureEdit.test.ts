@@ -68,6 +68,9 @@ beforeEach(() => {
   vi.stubEnv("AUTH_URL", origin);
   for (const name of ["GEMINI", "DEEPSEEK", "ANTHROPIC", "OPENAI"])
     vi.stubEnv(`${name}_API_KEY`, "unit-test-key");
+  // 자동 배정의 기본을 잰다 — 기계의 `.env` 가 도형 모델을 되돌려 두었어도(`STUDIO_AI_FIGURE_VENDOR=gemini`) 같은 답이 나와야 한다.
+  for (const name of ["STUDIO_AI_FIGURE_VENDOR", "STUDIO_AI_ANTHROPIC_MODEL"])
+    vi.stubEnv(name, "");
   vi.mocked(getSessionUser).mockResolvedValue({
     id: "teacher",
     name: "teacher",
@@ -92,7 +95,8 @@ describe("POST /api/studio/ai figure-edit", () => {
     expect(await response.json()).toEqual({
       provider: "auto",
       action: "figure-edit",
-      model: "gemini-3.8-flash",
+      // 3f392242f(2026-11-11 원장님 «처음부터 끝까지 전부 sonnet으로»)부터 도형의 자동 배정은 Claude Sonnet 5.5 다.
+      model: "claude-sonnet-5-5",
       result: {
         content: "",
         answer: "",
@@ -103,8 +107,8 @@ describe("POST /api/studio/ai figure-edit", () => {
     });
     expect(runModelApi).toHaveBeenCalledTimes(1);
     expect(vi.mocked(runModelApi).mock.calls[0][0]).toMatchObject({
-      vendor: "gemini",
-      model: "gemini-3.8-flash",
+      vendor: "anthropic",
+      model: "claude-sonnet-5-5",
       imageDataUrl: body.imageDataUrl,
     });
     expect(renderFigureSpec).not.toHaveBeenCalled();

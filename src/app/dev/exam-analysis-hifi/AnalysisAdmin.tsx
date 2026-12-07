@@ -19,6 +19,7 @@ import w from "@/components/unified/Workroom.module.css";
 
 import { DIFF_COLORS, diffInk } from "./BasicAnalysis";
 import a from "./AnalysisAdmin.module.css";
+import { KST_OFFSET_MS } from "@/lib/kstDate";
 
 /**
  * mathlab «분석 관리»(기출 분석 관리 — app/(teacher)/(account)/exam-analysis/admin/page.tsx)를 옮긴 시안.
@@ -578,7 +579,8 @@ const TEACHER_ROWS: readonly TeacherUsageRow[] = TEACHER_SEEDS.map((t) => ({
 
 /* ───────────── 날짜 · 글 다듬기 — 시각 대로 한국 시간으로 ───────────── */
 
-const KST_MS = 9 * 60 * 60 * 1000;
+// «+9시간»은 `src/lib/kstDate.ts` 한 곳에만 적는다(`kstDate.test.ts` 가 지킨다).
+const KST_MS = KST_OFFSET_MS;
 const pad2 = (n: number) => String(n).padStart(2, "0");
 function kst(iso: string) {
   const d = new Date(new Date(iso).getTime() + KST_MS);

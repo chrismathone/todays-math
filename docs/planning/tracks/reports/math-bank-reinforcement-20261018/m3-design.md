@@ -157,7 +157,8 @@ DB·인증·AI 클라이언트·적재기를 import하지 않는다. 의존성�
 코드 작성 전에 로컬 Next의 `node_modules/next/dist/docs/01-app/02-guides/testing/vitest.md`를 읽었다.
 
 ```sh
-node_modules/.bin/vitest run --config docs/planning/tracks/reports/math-bank-reinforcement-20261018/m3-vitest.config.mts
+# 증거 JSON 을 다시 쓰려면 M3_REINFORCEMENT_EVIDENCE=1 (2026-12-07 부터 — 없으면 셈만 하고 파일은 안 건드린다)
+M3_REINFORCEMENT_EVIDENCE=1 node_modules/.bin/vitest run --config docs/planning/tracks/reports/math-bank-reinforcement-20261018/m3-vitest.config.mts
 node_modules/.bin/tsc --noEmit --project docs/planning/tracks/reports/math-bank-reinforcement-20261018/m3-tsconfig.json
 ```
 

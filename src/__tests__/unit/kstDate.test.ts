@@ -10,7 +10,12 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { KST_OFFSET_MS, kstDateOf, kstDateTimeLabel } from "@/lib/kstDate";
+import {
+  KST_OFFSET_MS,
+  kstDateOf,
+  kstDateTimeLabel,
+  kstKoreanDateTime,
+} from "@/lib/kstDate";
 
 describe("🔴 학원 날짜(KST) — 서버 시계의 UTC 자정이 아니다", () => {
   it("UTC 15:00 = KST 다음날 0시", () => {
@@ -29,6 +34,23 @@ describe("🔴 학원 날짜(KST) — 서버 시계의 UTC 자정이 아니다",
     const at = new Date("2026-09-15T15:30:00.000Z");
     expect(kstDateTimeLabel(at)).toBe(`${kstDateOf(at)} 00:30 KST`);
     expect(kstDateTimeLabel("not-a-date")).toBe("시각 확인 필요");
+  });
+
+  it("화면 시각 글은 ICU 판을 타지 않는다 — ko-KR «2026. 9. 22. 오후 12:00» 모양 그대로", () => {
+    // Node 24.22 · ICU 79.1 의 Intl 은 같은 시각을 «2026/9/22 오후 12:00»로 낸다 — 그래서 손으로 짠다.
+    expect(kstKoreanDateTime("2026-09-22T03:00:00.000Z")).toBe(
+      "2026. 9. 22. 오후 12:00",
+    );
+    expect(kstKoreanDateTime("2026-09-22T04:05:00.000Z")).toBe(
+      "2026. 9. 22. 오후 01:05",
+    );
+    expect(kstKoreanDateTime(new Date("2026-09-21T15:30:00.000Z"))).toBe(
+      "2026. 9. 22. 오전 12:30",
+    );
+    expect(kstKoreanDateTime("2026-12-31T15:00:00.000Z")).toBe(
+      "2027. 1. 1. 오전 12:00",
+    );
+    expect(kstKoreanDateTime("not-a-date")).toBe("시각 확인 필요");
   });
 });
 
