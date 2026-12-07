@@ -9,10 +9,10 @@ import {
   mkdtempSync,
   mkdirSync,
   readFileSync,
-  rmSync,
   statSync,
   writeFileSync,
 } from "node:fs";
+import { rm } from "node:fs/promises";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { Prisma } from "@prisma/client";
@@ -235,7 +235,7 @@ async function main() {
         retainedTemporaryReceipts: 0,
       };
     } finally {
-      rmSync(scratch, { recursive: true, force: true });
+      await rm(scratch, { recursive: true, force: true });
     }
   }
   const chunks = Math.ceil(

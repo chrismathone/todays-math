@@ -114,6 +114,7 @@ async function main() {
         originProblemId: null,
         sourceMaterialId: null,
       }));
+      // exam-wiring: 테스트 — 로컬 격리 DB(127.0.0.1:54335) 하네스 픽스처. 공유 DB 의 초5 행을 읽어 복사만 한다.
       for (let i = 0; i < data.length; i += 500)
         await local.problem.createMany({
           data: data.slice(i, i + 500) as never,

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { mkdtempSync, writeFileSync, rmSync, mkdirSync } from "node:fs";
+import { mkdtempSync, writeFileSync, mkdirSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -8,7 +9,7 @@ import {
   verifySourceInputManifest,
 } from "../../../scripts/ontology/census/inputs";
 describe("actual source input failpoints", () => {
-  it("rejects changed actual bytes, missing files and duplicate input paths", () => {
+  it("rejects changed actual bytes, missing files and duplicate input paths", async () => {
     const root = mkdtempSync(join(tmpdir(), "ontology-source-"));
     try {
       mkdirSync(join(root, "src"));
@@ -28,7 +29,7 @@ describe("actual source input failpoints", () => {
       ).toThrow();
       expect(() => port.read("../outside")).toThrow();
     } finally {
-      rmSync(root, { recursive: true, force: true });
+      await rm(root, { recursive: true, force: true });
     }
   });
 });

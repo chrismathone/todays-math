@@ -805,6 +805,7 @@ export function createPrismaVerifiedBatchStore(
               return got as StoredCandidate[];
             },
             async insert(row, id) {
+              // exam-wiring: 기출아님 — 자체 엔진이 낸 검증 문항(source=manual)만 넣는다. 원본 시험지가 없다.
               await tx.problem.create({
                 data: {
                   ...row,

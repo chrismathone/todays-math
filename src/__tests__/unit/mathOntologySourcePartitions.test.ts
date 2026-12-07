@@ -1,5 +1,6 @@
 import { it, expect } from "vitest";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -16,7 +17,7 @@ import {
   loadSourcePartitionManifest,
   readSourcePartitionArtifact,
 } from "@/lib/math-ontology/sources/partitions";
-it("packages every primary focus once, closes cross-partition endpoint metadata, and rejects unapproved/tampered artifacts", () => {
+it("packages every primary focus once, closes cross-partition endpoint metadata, and rejects unapproved/tampered artifacts", async () => {
   const origin = {
     repositoryPath: "fixture.ts",
     pointer: "/0",
@@ -118,6 +119,6 @@ it("packages every primary focus once, closes cross-partition endpoint metadata,
       ),
     ).toThrow(/hash/);
   } finally {
-    rmSync(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, force: true });
   }
 });

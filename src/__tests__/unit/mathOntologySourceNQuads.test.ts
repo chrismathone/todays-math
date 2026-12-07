@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { MATH_ONTOLOGY_SOURCE_NAMESPACES } from "@/contracts/mathOntologySource.contract";
@@ -56,7 +57,7 @@ describe("actual bounded full-source RDF build step", () => {
       );
       expect(receipt.byteHash).toBe(sourceByteDigest(actual));
     } finally {
-      rmSync(root, { recursive: true, force: true });
+      await rm(root, { recursive: true, force: true });
     }
   });
 });
