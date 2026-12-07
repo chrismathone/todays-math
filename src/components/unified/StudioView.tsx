@@ -73,6 +73,7 @@ import {
   studioRotateCanvas,
 } from "./studioAiHelpers";
 import { getStudioEndpoints } from "@/lib/studio-ai/endpoints";
+import { studioFilesForExamAnalysis } from "@/lib/exam-analysis/studioBridge";
 import type { SchoolLevel, StudioProblem, StudioViewProps } from "./types";
 import {
   studioCartAddLabel,
@@ -336,7 +337,20 @@ export default function StudioView({
   stepRequest,
   exportRequest,
   onPageOrderChange,
+  onExamAnalysis,
+  newDocumentFiles,
 }: StudioViewProps & {
+  /**
+   * 문제 추출 → 기출분석(검토서 §6 A안 · 원장님 2026-12-07 안 1) — 단계 띠 «새로 시작» 왼쪽의
+   * [기출분석 하기]가 이 작업의 파일 전부를 넘긴다. 작업실은 메뉴를 모른다: 껍데기가 계정의 실제 메뉴에
+   * «문제 추출»과 «기출분석»이 둘 다 켜졌을 때만 넘긴다(`examAnalysisStudioBridgeOpen`). 안 넘기면 단추도 없다.
+   */
+  onExamAnalysis?: (files: File[]) => void;
+  /**
+   * 기출분석 시험지의 [문제 추출로 열기] — 고른 자료(`documentId` = `exam-{시험지 id}`)가 계정에 아직 없으면
+   * 그 id 로 새 작업을 시작하고, 이 함수가 내준 시험지 원본을 가져온다. 있으면 부르지 않고 그 자료를 연다.
+   */
+  newDocumentFiles?: () => Promise<File[]>;
   canExport?: boolean;
   active?: boolean;
   /**
@@ -483,7 +497,13 @@ export default function StudioView({
   const busy = importingBusy || restoring;
   const [sessionStore] = useState(
     () =>
-      new StudioSessionStore(storageScope, documentId, { autoResume: false }),
+      new StudioSessionStore(
+        storageScope,
+        documentId,
+        newDocumentFiles
+          ? { autoResume: false, createIfMissing: true }
+          : { autoResume: false },
+      ),
   );
   const reportDocument = useEffectEvent(() =>
     onDocumentChange?.(sessionStore.documentId),
@@ -1473,6 +1493,12 @@ export default function StudioView({
       await importFiles(files, data);
     },
   );
+  /** 기출분석 시험지에서 연 자료가 아직 없다 — 시험지 원본을 가져와 새 작업으로 연다(`newDocumentFiles`). */
+  const startNewDocument = useEffectEvent(async (current: () => boolean) => {
+    if (!newDocumentFiles) return;
+    const files = await newDocumentFiles();
+    if (current() && files.length) await importFiles(files);
+  });
   useEffect(() => {
     let cancelled = false;
     const epoch = storageEpoch.current;
@@ -1483,6 +1509,10 @@ export default function StudioView({
         if (cancelled || epoch !== storageEpoch.current) return;
         if (saved?.data.sources.length)
           await restoreSaved(saved.data, saved.originals);
+        else
+          await startNewDocument(
+            () => !cancelled && epoch === storageEpoch.current,
+          );
         if (cancelled || epoch !== storageEpoch.current) return;
         storageReady.current = true;
         setSessionSave("저장됨");
@@ -3192,6 +3222,26 @@ export default function StudioView({
               </button>
             </>
           ) : null}
+          {/*
+          문제 추출 → 기출분석(원장님 2026-12-07 안 1 — «새로 시작» 왼쪽). 원본이 있을 때만 서고,
+          «새로 시작»처럼 쪽 순서 단계에서는 숨는다. 넘기는 것은 이 작업의 파일 전부(쪽 순서 차례) —
+          기출분석 «시험지 업로드» 양식이 파일이 붙은 채 열리고, 분석은 선생님이 [업로드]를 눌러야 시작한다.
+        */}
+          {onExamAnalysis &&
+            sources.some(
+              (source) => source.kind !== "sample" && source.original,
+            ) && (
+              <button
+                hidden={step === "order"}
+                type="button"
+                disabled={busy}
+                onClick={() =>
+                  onExamAnalysis(studioFilesForExamAnalysis(sources, pageOrder))
+                }
+              >
+                기출분석 하기
+              </button>
+            )}
           <button
             hidden={step === "order"}
             ref={restartButton}
