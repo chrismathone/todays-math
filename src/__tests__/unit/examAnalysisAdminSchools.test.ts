@@ -1,4 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// 거리 식은 기본 분석 갈래의 nearby-school-data 것 — 그 파일이 DB 를 끌고 온다(여기서는 안 쓴다)
+vi.mock("@/lib/db", () => ({ db: {} }));
 
 import {
   buildExamLabelsMap,

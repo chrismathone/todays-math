@@ -20,7 +20,10 @@ import {
   NUMERIC_FIELDS,
   toLevel,
   type AnalysisLike,
+  calibrateQuestions,
+  EXAM_CALIBRATION_APPLY,
 } from "@/lib/exam-analysis/calibration";
+import type { AnalyzedQuestion } from "@/lib/exam-analysis/types";
 
 /**
  * mathlab `lib/exam-analysis/calibration.ts`(보정 엔진 — 측정 전용) 의 이식.
@@ -343,5 +346,61 @@ describe("loadCalibrationSet — 저장된 맵 읽기", () => {
       totalCorrections: 12,
     });
     expect(set.categorical.topic).toEqual({ a: { b: 3 } });
+  });
+});
+
+describe("분석 이음매 — calibrateQuestions · 적용 스위치", () => {
+  const aq = (over: Record<string, unknown> = {}) =>
+    ({
+      question_number: 1,
+      question_format: "objective",
+      difficulty: "2",
+      question_type: "number",
+      ability_domain: "calculation",
+      points: 4,
+      topic: "중1 > 소인수분해",
+      ...over,
+    }) as unknown as AnalyzedQuestion;
+
+  it("기본은 끈다 — mathlab 2026-06-02 «측정 전용»(교차검증에서 문항 정확도 악화)", () => {
+    expect(EXAM_CALIBRATION_APPLY).toBe(false);
+  });
+
+  it("빈 보정 묶음 — 문항이 글자 하나 다르지 않다(ai_ 칸도 안 생긴다)", () => {
+    const qs = [aq(), aq({ question_number: 2, difficulty: "5" })];
+    const before = JSON.stringify(qs);
+    const out = calibrateQuestions({ numeric: {}, categorical: {} })(qs);
+    expect(JSON.stringify(out)).toBe(before);
+    expect(JSON.stringify(qs)).toBe(before);
+  });
+
+  it("보정이 있으면 원본 규칙 — 수치는 Δ 를 더하고 범주는 초고신뢰 remap · 원래 값은 ai_<칸>", () => {
+    const set = {
+      numeric: {
+        difficulty: {
+          field: "difficulty",
+          kind: "numeric" as const,
+          globalBias: 0,
+          bucketShifts: { "number:2": 1 },
+          generatedAt: "t",
+          totalCorrections: 9,
+        },
+      },
+      categorical: {
+        question_type: { number: { change_relation: 12 } },
+      },
+    };
+    const [one, two] = calibrateQuestions(set)([
+      aq(),
+      aq({ question_number: 2, question_type: "shape_measure" }),
+    ]);
+    expect(one).toMatchObject({
+      difficulty: "3",
+      ai_difficulty: "2",
+      question_type: "change_relation",
+      ai_question_type: "number",
+    });
+    expect(two).not.toHaveProperty("ai_difficulty");
+    expect(two).not.toHaveProperty("ai_question_type");
   });
 });

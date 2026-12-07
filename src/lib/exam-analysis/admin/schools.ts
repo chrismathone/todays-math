@@ -2,40 +2,22 @@ import type { Prisma } from "@prisma/client";
 
 import type { SchoolGroupAction } from "@/contracts/examAnalysisAdmin.contract";
 
+import { haversineDistance } from "../nearby-school-data";
+
+export { haversineDistance };
+
 /**
  * 학교 관리 — mathlab `admin/schools`(화면 · API). 최고관리자가 학교 DB(`mathlab_school`)를 보고,
  * 학교마다 «주변 학교 묶음»(`nearby_group_id` — 총평의 주변 학교 비교가 먼저 읽는 기본 묶음)을 고친다.
- *
- * 거리 계산(`haversineDistance`)은 원본 `nearby-school-data.ts` 의 것이다. 그 파일의 주인은 기본 분석
- * 갈래(ea-core)라 여기서는 같은 식을 한 벌 두고, B 걸음에서 그쪽 것을 쓰게 바꾼다.
+ * 서버 쪽 계산이다(거리 식은 기본 분석 갈래의 `nearby-school-data` 것 — DB 를 끌고 온다).
+ * 화면이 쓰는 글 · 상수는 `schoolLabels.ts` 에 있다.
  */
-
-/** 원본 REGIONS — NEIS 시도 코드 */
-export const SCHOOL_REGIONS = [
-  { code: "B10", name: "서울" },
-  { code: "C10", name: "부산" },
-  { code: "D10", name: "대구" },
-  { code: "E10", name: "인천" },
-  { code: "F10", name: "광주" },
-  { code: "G10", name: "대전" },
-  { code: "H10", name: "울산" },
-  { code: "I10", name: "세종" },
-  { code: "J10", name: "경기" },
-  { code: "K10", name: "강원" },
-  { code: "M10", name: "충북" },
-  { code: "N10", name: "충남" },
-  { code: "P10", name: "전북" },
-  { code: "Q10", name: "전남" },
-  { code: "R10", name: "경북" },
-  { code: "S10", name: "경남" },
-  { code: "T10", name: "제주" },
-] as const;
-
-export const SCHOOL_TYPE_LABEL: Record<string, string> = {
-  middle: "중학교",
-  high: "고등학교",
-  elementary: "초등학교",
-};
+export {
+  nearbyStageLabel,
+  SCHOOL_REGIONS,
+  SCHOOL_TYPE_LABEL,
+  zoneMatchPercent,
+} from "./schoolLabels";
 
 /** 한 쪽의 학교 수(원본 50) · 그 끝(원본은 끝이 없었다) */
 export const SCHOOL_PAGE_LIMIT = 50;
@@ -69,16 +51,6 @@ export function schoolListQuery(params: URLSearchParams) {
     Math.max(1, intOr(params.get("limit"), SCHOOL_PAGE_LIMIT)),
   );
   return { where, region, page, limit, skip: (page - 1) * limit };
-}
-
-/** 학구도 매칭 비율(%) */
-export function zoneMatchPercent(stats: {
-  zoneMatched: number;
-  total: number;
-}) {
-  return stats.total > 0
-    ? Math.round((stats.zoneMatched / stats.total) * 100)
-    : 0;
 }
 
 /** 목록 줄마다 보유 기출 수 · 라벨 */
@@ -211,25 +183,6 @@ export function buildExamLabelsMap(
 /** 4단계 확장의 최소 학교 수 */
 export const MIN_NEARBY = 5;
 
-/** 원본 nearby-school-data.ts 의 Haversine (km) */
-export function haversineDistance(
-  lat1: number,
-  lon1: number,
-  lat2: number,
-  lon2: number,
-): number {
-  const R = 6371;
-  const dLat = ((lat2 - lat1) * Math.PI) / 180;
-  const dLon = ((lon2 - lon1) * Math.PI) / 180;
-  const a =
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLon / 2) *
-      Math.sin(dLon / 2);
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
 export interface NearbyCenter {
   id: string;
   latitude: number | null;
@@ -340,20 +293,6 @@ export function nearbyByStage(
     stage,
     sameDistrictCount: schools.filter((s) => s.sameDistrict).length,
   };
-}
-
-/** 원본 STAGE_LABELS — 0 = 묶음 */
-export function nearbyStageLabel(stage: number, centerDistrict: string | null) {
-  const d = centerDistrict || "같은 구/군";
-  return (
-    {
-      0: "그룹",
-      1: `${d} 5km`,
-      2: `${d} 10km`,
-      3: "전체 5km",
-      4: "전체 10km",
-    }[stage] ?? ""
-  );
 }
 
 /** 묶음 저장 — 중심 학교 id 를 묶음 id 로, 중심 학교도 묶음에 넣는다(원본) */

@@ -9,19 +9,11 @@
  * ⚠️ 측정 전용(mathlab 2026-06-02 부터) — 새 분석에 자동 반영하지 않는다. 관리 콘솔 «기출분석 관리»의
  * «난이도 보정» 탭과 분석 품질 지표가 읽는다. 적용 함수(applyCalibration 등)는 원본에 있어 함께 옮겼다.
  *
- * 계산식 · 문턱은 원본 그대로다. 다른 것은 둘:
- *  - 옛 난이도 이름 표(`LEGACY_DIFFICULTY_LEVEL`)를 이 파일 안에 둔다 — 원본은 `./constants` 의
- *    `DIFFICULTY_LEGACY_MAP` 을 읽는데, 그 파일의 주인은 기본 분석 갈래(ea-core)다. B 걸음에서 그쪽으로 잇는다.
- *  - 저장된 맵 읽기(`loadCalibrationSet`)는 DB 를 직접 받지 않고 «행을 내주는 함수»를 받는다.
+ * 계산식 · 문턱은 원본 그대로다. 다른 것은 하나 — 저장된 맵 읽기(`loadCalibrationSet`)는 DB 를 직접 받지 않고
+ * «행을 내주는 함수»를 받는다. 옛 난이도 이름 표는 기본 분석 갈래의 `shared/constants` 것을 쓴다.
  */
-
-/** 옛 난이도 이름 → 1~5 (원본 shared/constants `DIFFICULTY_LEGACY_MAP` 과 같은 값) */
-const LEGACY_DIFFICULTY_LEVEL: Readonly<Record<string, string>> = {
-  concept: "1",
-  pattern: "2",
-  reasoning: "4",
-  creative: "5",
-};
+import type { ExamQuestionCalibration } from "./engine";
+import { DIFFICULTY_LEGACY_MAP } from "./shared/constants";
 
 /** 버킷 채택 최소 표본 수 */
 export const CALIBRATION_MIN_SAMPLES = 5;
@@ -35,7 +27,7 @@ export const CONFUSION_REMAP_MIN_SAMPLES = 10;
 export function toLevel(raw: unknown): number {
   if (raw == null) return 0;
   const key = String(raw);
-  const norm = LEGACY_DIFFICULTY_LEVEL[key] || key;
+  const norm = DIFFICULTY_LEGACY_MAP[key] || key;
   const n = parseInt(norm, 10);
   return n >= 1 && n <= 5 ? n : 0;
 }
@@ -465,6 +457,56 @@ export async function loadCalibrationSet(
     }
   }
   return set;
+}
+
+// ══════════════════════════════════════════════════════════════
+// 새 분석에 적용 — 엔진의 보정 이음매(`AnalyzeExamInput.calibrate`)
+// ══════════════════════════════════════════════════════════════
+
+/**
+ * 새 분석에 보정을 적용하는가 — **끈다**(mathlab 2026-06-02 부터 그대로).
+ * 9개교 · 85교정 교차검증에서 문항별 정확도가 나빠졌다(정확도 54%→40%, MAE 0.516→0.707) — 난이도는 학교 상대라
+ * 전역 보정맵이 맞지 않는다. 누적 교정은 «난이도 보정» 탭 · 분석 품질 지표의 측정으로만 쓴다.
+ * 켜는 것은 원장님 결정이다 — 켜면 분석 라우트가 저장된 보정을 읽어 엔진에 넘긴다.
+ */
+export const EXAM_CALIBRATION_APPLY = false;
+
+/**
+ * 저장된 보정 묶음 → 엔진의 보정 함수 — mathlab `runAnalysisPass` «통합 보정 플라이휠» 그대로.
+ * 수치형은 Δ 가산, 범주형은 초고신뢰 remap. 바꾼 칸의 원래 값은 `ai_<칸>` 에 남긴다. 받은 배열은 고치지 않는다.
+ */
+export function calibrateQuestions(
+  set: CalibrationSet,
+): ExamQuestionCalibration {
+  return (questions) =>
+    questions.map((q) => {
+      const m = { ...q } as unknown as QRec;
+      let changed = false;
+      for (const cfg of NUMERIC_FIELDS) {
+        const applied = applyNumericField(
+          m,
+          cfg,
+          set.numeric[cfg.field] ?? null,
+        );
+        if (applied != null) {
+          m[cfg.aiKey] = m[cfg.valueKey];
+          m[cfg.valueKey] = applied;
+          changed = true;
+        }
+      }
+      for (const cfg of CATEGORICAL_FIELDS) {
+        const remap = applyCategoricalRemap(
+          String(m[cfg.valueKey] ?? ""),
+          set.categorical[cfg.field] ?? null,
+        );
+        if (remap && remap !== String(m[cfg.valueKey])) {
+          m[cfg.aiKey] = m[cfg.valueKey];
+          m[cfg.valueKey] = remap;
+          changed = true;
+        }
+      }
+      return changed ? (m as unknown as typeof q) : q;
+    });
 }
 
 // ══════════════════════════════════════════════════════════════

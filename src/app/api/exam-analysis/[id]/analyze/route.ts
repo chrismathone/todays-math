@@ -8,6 +8,7 @@ import {
   examUnavailable,
 } from "@/lib/exam-analysis/access.server";
 import { runExamAnalysis } from "@/lib/exam-analysis/analyzeRun.server";
+import { examAnalyzeCalibration } from "@/lib/exam-analysis/calibrationApply.server";
 import { examFileStorage } from "@/lib/exam-analysis/storage";
 
 export const runtime = "nodejs";
@@ -29,7 +30,8 @@ async function handlePost(request: Request, { params }: Params) {
   if (!storage) return examUnavailable("시험지 저장소가 준비되지 않았습니다.");
   const outcome = await runExamAnalysis(
     { paperId: id, scope: actor.scope, userId: actor.account.id },
-    { storage },
+    // 보정은 꺼져 있다(`EXAM_CALIBRATION_APPLY` — mathlab 과 같은 «측정 전용») → undefined, AI 값 그대로
+    { storage, calibrate: await examAnalyzeCalibration() },
   );
   switch (outcome.kind) {
     case "not-found":
