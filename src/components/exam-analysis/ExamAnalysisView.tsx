@@ -59,8 +59,25 @@ type Screen =
   | { kind: "upload" }
   | { kind: "paper"; id: string };
 
-export default function ExamAnalysisView() {
-  const [screen, setScreen] = useState<Screen>({ kind: "papers" });
+export default function ExamAnalysisView({
+  initialUpload,
+  onOpenInStudio,
+}: {
+  /**
+   * 문제 추출의 [기출분석 하기]가 넘긴 파일(검토서 §6 A안 · 원장님 2026-12-07) — 이 파일을 붙인 «시험지 업로드»로 연다.
+   * 처음 그릴 때만 읽는다(작업실은 그때 이 화면을 새로 그린다 — `key`). 취소하거나 올리면 다시 붙이지 않는다.
+   */
+  initialUpload?: readonly File[];
+  /**
+   * 시험지 원본을 «문제 추출»로 연다(같은 A안). 🔴 «문제 추출»과 «기출분석»이 둘 다 켜진 계정에만 작업실이 넘긴다 —
+   * 없으면 [문제 추출로 열기]를 그리지 않는다.
+   */
+  onOpenInStudio?: (paperId: string) => void;
+} = {}) {
+  const [screen, setScreen] = useState<Screen>(
+    initialUpload?.length ? { kind: "upload" } : { kind: "papers" },
+  );
+  const [carried, setCarried] = useState(initialUpload);
   // 목록이 알려 준다(지점이 없는 계정은 올리지 못한다). 처음 읽기 전에는 단추 자리를 비워 둔다.
   const [canUpload, setCanUpload] = useState<boolean | null>(null);
   const top = (tab: Tab) => (
@@ -92,12 +109,21 @@ export default function ExamAnalysisView() {
         <>
           {top("papers")}
           <UploadForm
-            onDone={(id) => setScreen({ kind: "paper", id })}
-            onCancel={() => setScreen({ kind: "papers" })}
+            initialFiles={carried}
+            onDone={(id) => {
+              setCarried(undefined);
+              setScreen({ kind: "paper", id });
+            }}
+            onCancel={() => {
+              setCarried(undefined);
+              setScreen({ kind: "papers" });
+            }}
           />
         </>
       )}
-      {screen.kind === "paper" && <PaperScreen id={screen.id} />}
+      {screen.kind === "paper" && (
+        <PaperScreen id={screen.id} onOpenInStudio={onOpenInStudio} />
+      )}
     </>
   );
 }
@@ -555,7 +581,13 @@ function CommentList({ qs }: { qs: readonly AQ[] }) {
 
 const POLL_MS = 4000;
 
-function PaperScreen({ id }: { id: string }) {
+function PaperScreen({
+  id,
+  onOpenInStudio,
+}: {
+  id: string;
+  onOpenInStudio?: (paperId: string) => void;
+}) {
   const [detail, setDetail] = useState<ExamPaperDetail | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [sub, setSub] = useState<Sub>("basic");
@@ -699,15 +731,29 @@ function PaperScreen({ id }: { id: string }) {
         qs={analysis ? qs : []}
         version={version ? `prompt ${version}` : null}
         actions={
-          canStart ? (
-            <button
-              type="button"
-              className={w.primaryButton}
-              onClick={() => void startAnalysis()}
-            >
-              분석 실행
-            </button>
-          ) : undefined
+          <>
+            {/* A안(원장님 2026-12-07) — mathlab «문제은행에 추가» 자리. 공용 문제은행 대신 이 시험지 원본을 «문제 추출»로 연다.
+                문제 추출은 분석 결과를 쓰지 않으므로 원본이 있으면 분석 상태와 상관없이 선다(시안 `/dev/exam-analysis-hifi`). */}
+            {onOpenInStudio && detail.fileCount > 0 && (
+              <button
+                type="button"
+                className={w.outlineButton}
+                onClick={() => onOpenInStudio(detail.id)}
+              >
+                <Icon name="crop" size={18} />
+                문제 추출로 열기
+              </button>
+            )}
+            {canStart && (
+              <button
+                type="button"
+                className={w.primaryButton}
+                onClick={() => void startAnalysis()}
+              >
+                분석 실행
+              </button>
+            )}
+          </>
         }
       />
       {analyzing && (

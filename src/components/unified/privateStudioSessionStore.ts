@@ -187,7 +187,11 @@ export class PrivateStudioSessionStore {
       }
       this.id = latest.id;
     }
-    if (await this.recovery.get(`deleted:${this.id}`)) {
+    const createIfMissing = Boolean(
+      this.selectedId && this.options.createIfMissing,
+    );
+    const deleted = Boolean(await this.recovery.get(`deleted:${this.id}`));
+    if (deleted && !createIfMissing) {
       if (this.selectedId)
         throw new Error(
           "삭제한 자료입니다. 내 시험지에서 다른 자료를 열어 주세요.",
@@ -195,7 +199,10 @@ export class PrivateStudioSessionStore {
       this.id = undefined;
       return null;
     }
-    const cached = await this.recovery.get<Recovery>(this.id);
+    // 지운 자료의 이 브라우저 사본은 되살리지 않는다 — 시험지에서 다시 열면 서버에 있는 것만 본다.
+    const cached = deleted
+      ? undefined
+      : await this.recovery.get<Recovery>(this.id);
     if (cached?.pending) {
       this.revision = cached.revision;
       this.title = cached.title;
@@ -210,6 +217,19 @@ export class PrivateStudioSessionStore {
     try {
       document = await this.client.get(this.id);
     } catch (cause) {
+      if (
+        createIfMissing &&
+        cause instanceof PrivateCloudError &&
+        cause.status === 404
+      ) {
+        // 아직 없는(또는 지운) 시험지의 자료 — 이 id 로 새로 시작한다. 지운 표시와 옛 사본은 걷는다:
+        // 남겨 두면 첫 저장이 «삭제한 자료»로 막히고, 다음에 열 때 옛 사본이 되살아난다.
+        if (deleted) {
+          await this.keep(`deleted:${this.id}`, false);
+          await this.keep(this.id, null);
+        }
+        return null;
+      }
       if (
         !this.selectedId &&
         cause instanceof PrivateCloudError &&
