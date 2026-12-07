@@ -131,7 +131,11 @@ export interface WeightedDifficulty {
  * 좌우하는 정도)'를 잘 나타낸다. 배점 합이 0(배점 미인식)이면 영향력 가중만으로 폴백.
  */
 export function weightedAverageDifficulty(
-  questions: readonly AnalyzedQuestion[] | null | undefined,
+  // 화면(기출분석 머리)은 문항 꼴이 달라 난이도 · 배점 두 칸만 넘긴다 — 식은 이 한 곳(ea-polish)
+  questions:
+    | readonly Pick<AnalyzedQuestion, "difficulty" | "points">[]
+    | null
+    | undefined,
 ): WeightedDifficulty {
   if (!questions || questions.length === 0)
     return { avg: 0, usedPoints: false, total: 0 };

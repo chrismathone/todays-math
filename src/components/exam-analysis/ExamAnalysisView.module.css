@@ -112,8 +112,15 @@
   width: 96px;
 }
 .openCell {
-  width: 104px;
+  width: 160px;
   text-align: right;
+}
+/* [열기] + 휴지통(«내 시험지» 행의 지우기 단추 — PrivateLibrary .actions) */
+.rowActions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
 }
 
 /* 거른 결과가 없을 때 · 아직 연 화면이 아닐 때 */
@@ -127,15 +134,17 @@
 
 /* ── 시안에 없던 자리 — mathlab 화면에서 옮긴 것(원장님 확인 대기) ── */
 
-/* 지점이 없는 계정: [시험지 올리기] 자리에 까닭 한 줄(누를 수 있는데 막히는 단추를 두지 않는다) */
+/* 지점이 없는 계정: [시험지 올리기] 자리에 까닭 한 줄(누를 수 있는데 막히는 단추를 두지 않는다).
+   넓으면 한 줄, 좁으면 줄바꿈(D-07 합의 2026-12-07 — --learn-muted 는 흰 면 5.37:1 · 작업실 배경 4.96:1) */
 .uploadNote {
   margin: 0;
   color: var(--learn-muted);
   font-size: 13px;
-  white-space: nowrap;
+  word-break: keep-all;
 }
 
-/* 분석 실패 · 재분석 권유 — mathlab AnalysisDetail 의 붉은 띠 */
+/* 알림 띠 — 모양 하나(여백 · 8px 모서리), 색 두 갈래(D-07 합의 2026-12-07).
+   실패는 위험색(role="alert"), 이전 판 · 문항 누락 · 배점 불일치 · 배점 인식 불안정 권유는 주의색(role="status"). */
 .alert {
   display: flex;
   flex-direction: column;
@@ -144,11 +153,17 @@
   padding: 10px 12px;
   border: 1px solid var(--learn-track);
   border-radius: 8px;
-  background: var(--learn-danger-bg);
-  color: var(--learn-danger);
   font-size: 13px;
   line-height: 1.6;
   word-break: keep-all;
+}
+.alert[data-tone="danger"] {
+  background: var(--learn-danger-bg);
+  color: var(--learn-danger);
+}
+.alert[data-tone="warning"] {
+  background: var(--learn-warning-bg);
+  color: var(--learn-warning);
 }
 .alert strong {
   font-size: 13px;

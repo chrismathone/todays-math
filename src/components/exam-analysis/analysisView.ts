@@ -2,7 +2,16 @@ import type { ExamQuestionPatch } from "@/contracts/examAnalysis.contract";
 import { HIGH_SCHOOL_CURRICULUM } from "@/lib/exam-analysis/data/curriculum/highSchoolCurriculum";
 import { MIDDLE_SCHOOL_CURRICULUM } from "@/lib/exam-analysis/data/curriculum/middleSchoolCurriculum";
 import type { GradeCurriculum } from "@/lib/exam-analysis/data/curriculum/types";
-import { questionLevel } from "@/lib/exam-analysis/shared/difficulty";
+import {
+  questionLevel,
+  weightedAverageDifficulty,
+  type WeightedDifficulty,
+} from "@/lib/exam-analysis/shared/difficulty";
+import {
+  formatPoints,
+  roundPoints,
+  sumPoints,
+} from "@/lib/exam-analysis/shared/points";
 import type { AnalyzedQuestion } from "@/lib/exam-analysis/types";
 
 /**
@@ -66,8 +75,77 @@ export function toAQ(q: AnalyzedQuestion): AQ {
       typeof q.confidence === "number"
         ? Math.max(0, Math.min(1, q.confidence))
         : 0,
-    ...(q.ai_comment ? { comment: q.ai_comment } : {}),
+    ...(q.ai_comment ? { comment: displayAiComment(q.ai_comment) } : {}),
   };
+}
+
+/**
+ * 누락 문항의 시스템 코멘트는 «⚠️ …»로 저장된다(`engine.ts` 의 자리 채움 문항). 저장값은 두고 화면에서만 표지를 걷는다(D-08).
+ * 학습 대책의 근거 목록은 이미 그 문장을 빼고 있다(`shared/question-evidence.ts`).
+ */
+export function displayAiComment(raw: string): string {
+  return raw.replace(/^\s*\u26A0\uFE0F?\s*/u, "");
+}
+
+/**
+ * 머리의 «시험 난이도» — 공용 `weightedAverageDifficulty`(mathlab `shared/difficulty.ts`) 그대로.
+ * 유효 배점이 하나라도 있으면 배점 × 영향력 가중(배점을 못 읽은 문항은 평균에 들지 않는다), 배점 가중합이 0이면 영향력 가중만.
+ * `total` 이 0이면 판독한 문항이 없다 — 머리는 «미판독». `useAi` 는 선생님이 고치기 전 AI 값으로.
+ */
+export function headDifficulty(
+  qs: readonly AQ[],
+  useAi = false,
+): WeightedDifficulty {
+  return weightedAverageDifficulty(
+    qs.map((q) => {
+      const lv = useAi && q.aiDiff !== undefined ? q.aiDiff : q.diff;
+      return {
+        difficulty: lv === null ? null : String(lv),
+        points: q.noPoints ? null : q.points,
+      };
+    }),
+  );
+}
+
+/**
+ * 배점 신뢰 조건 — mathlab `AnalysisResultView.tsx` 의 `checkPointsReliable` 그대로.
+ * 문항 절반을 넘게 배점을 못 읽었거나(0점 포함), 합계가 기준(분석의 만점 · 없으면 100)에서 15%를 넘게 벗어나면 믿지 않는다 —
+ * 그때 화면은 배점 분포 · 서술형 분석 · 문항별 배점 · 변별력을 숨기고 까닭(`reason`)을 적는다.
+ */
+export type PointsCheck = {
+  reliable: boolean;
+  pointsSum: number;
+  total: number;
+  deviationPct: number;
+  reason: string;
+};
+export function checkPointsReliable(
+  qs: readonly AQ[],
+  expectedTotal: number | null | undefined,
+): PointsCheck {
+  const total =
+    expectedTotal && expectedTotal > 0 ? roundPoints(expectedTotal) : 100;
+  const nullCount = qs.filter((q) => q.noPoints || q.points === 0).length;
+  const pointsSum = sumPoints(qs.map((q) => (q.noPoints ? null : q.points)));
+  const deviationPct =
+    total > 0 ? Math.round((Math.abs(pointsSum - total) / total) * 100) : 0;
+  if (nullCount > qs.length * 0.5)
+    return {
+      reliable: false,
+      pointsSum,
+      total,
+      deviationPct,
+      reason: `${nullCount}개 문항의 배점을 인식하지 못했습니다`,
+    };
+  if (deviationPct > 15)
+    return {
+      reliable: false,
+      pointsSum,
+      total,
+      deviationPct,
+      reason: `배점 합계 ${formatPoints(pointsSum)}점 (기준 ${total}점, ${deviationPct}% 차이)`,
+    };
+  return { reliable: true, pointsSum, total, deviationPct, reason: "" };
 }
 
 /** 화면의 고침(시안 꼴) → 교정 요청 본문. 고칠 칸이 없으면 null */

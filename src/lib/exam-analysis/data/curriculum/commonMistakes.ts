@@ -572,7 +572,7 @@ export const COMMON_MISTAKES: UnitMistakes[] = [
         ],
         prevention: [
           "D > 0: 서로 다른 두 실근, D = 0: 중근, D < 0: 서로 다른 두 허근",
-          "근의 합 = -b/a (부호 주의!), 근의 곱 = c/a",
+          "근의 합 = -b/a (부호 주의), 근의 곱 = c/a",
         ],
       },
     ],

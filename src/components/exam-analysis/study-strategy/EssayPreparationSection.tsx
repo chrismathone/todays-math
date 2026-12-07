@@ -14,6 +14,7 @@ import {
 } from "./constants";
 import { ESSAY_ADVANCED_GUIDES } from "@/lib/exam-analysis/data/curriculum-strategies";
 import { renderInlineMath } from "@/lib/exam-analysis/rendering";
+import { displayAiComment } from "../analysisView";
 
 /**
  * 배점별 서술 분량 가이드.
@@ -154,7 +155,7 @@ export function EssayPreparationSection({
                   {q.ai_comment && (
                     <p className="text-[11px] text-[var(--learn-muted)] leading-relaxed mt-1.5">
                       {renderInlineMath(
-                        q.ai_comment,
+                        displayAiComment(q.ai_comment),
                         `essay-c-${q.question_number}`,
                       )}
                     </p>
