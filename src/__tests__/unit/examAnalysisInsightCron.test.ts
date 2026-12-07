@@ -29,7 +29,10 @@ import {
   storedInsightRowOf,
 } from "@/lib/exam-analysis/insightRecords";
 import { schoolTrendRowId } from "@/lib/exam-analysis/schoolTrendAggregate";
-import type { TrendInsight } from "@/lib/exam-analysis/trendInsight";
+import type {
+  InsightTextModel,
+  TrendInsight,
+} from "@/lib/exam-analysis/trendInsight";
 
 /**
  * 학교 경향 인사이트 배치를 운영에 잇는 속 — 5분 cron(검토서 §6 ①) · 학교별 집계(④) · 저장 꼴.
@@ -262,7 +265,7 @@ describe("runInsightBranch — 인사이트 칸과 학교별 집계를 같은 �
     const a = paper();
     const copy = paper({ schoolName: "한빛 중학교" });
     const { store, rows } = memoryStore([a, copy]);
-    const callModel = vi.fn(async () => JSON.stringify(GOOD));
+    const callModel = vi.fn<InsightTextModel>(async () => JSON.stringify(GOOD));
     const result = await runInsightBranch({
       branchId: BR,
       subject: "MATH",
