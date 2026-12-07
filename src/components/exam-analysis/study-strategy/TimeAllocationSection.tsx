@@ -208,7 +208,7 @@ export function TimeAllocationSection({
                 hasSpecificTips && timeTips.savingTips.length > 0
                   ? timeTips.savingTips.slice(0, 3)
                   : [
-                      "모르는 문제는 3분 고민 후 표시하고 넘기세요. 마지막에 재도전!",
+                      "모르는 문제는 3분 고민 후 표시하고 넘기세요. 마지막에 다시 푸세요.",
                     ]
               }
               bgColor="bg-[var(--learn-soft)]"

@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   type ReactNode,
+  type RefObject,
 } from "react";
 
 import Icon from "@/components/unified/WorkspaceIcon";
@@ -25,12 +26,17 @@ import {
   type ExamStats,
 } from "@/lib/exam-analysis/shared/exam-stats";
 import {
+  checkPointsReliable,
+  headDifficulty,
   type AQ,
   type Level,
   type QFormat,
   type TopicGroup,
 } from "./analysisView";
 import b from "./BasicAnalysis.module.css";
+import v from "./ExamAnalysisView.module.css";
+import { PickGroup, PickList, PickOption } from "./PickField";
+import { PickerDialog } from "@/components/picker-dialog/PickerDialog";
 import {
   QUESTION_FEEDBACK_TYPES,
   questionFeedbackBody,
@@ -81,7 +87,6 @@ const DIFF_LEVEL_LABELS: Record<Level, string> = {
   4: "심화",
   5: "최고난도",
 };
-const LEVEL_WEIGHTS: Record<Level, number> = { 1: 1, 2: 1, 3: 2, 4: 5, 5: 10 };
 
 const ABILITIES: readonly { key: string; label: string; color: string }[] = [
   { key: "calculation", label: "계산력", color: "var(--learn-accent)" },
@@ -118,20 +123,6 @@ const round1 = (n: number) => Math.round(n * 10) / 10;
 const pts = (n: number) => String(round1(n));
 const sum = (ns: readonly number[]) => round1(ns.reduce((a, v) => a + v, 0));
 
-/** shared/difficulty::weightedAverageDifficulty — 배점 × 영향력(3단계 2배 · 4단계 5배 · 5단계 10배) */
-export function weightedAverage(qs: readonly AQ[], useAi = false) {
-  let num = 0;
-  let den = 0;
-  for (const q of qs) {
-    const lv = useAi && q.aiDiff !== undefined ? q.aiDiff : q.diff;
-    if (lv === null) continue;
-    // 배점을 못 읽은 문항은 영향력 가중치만(원본 «배점이 인식되지 않으면 영향력 가중치만 적용»)
-    const wgt = LEVEL_WEIGHTS[lv] * (q.noPoints ? 1 : q.points);
-    num += wgt * lv;
-    den += wgt;
-  }
-  return den > 0 ? num / den : 0;
-}
 export const avgConfidence = (qs: readonly AQ[]) =>
   qs.length
     ? Math.round((qs.reduce((a, q) => a + q.conf, 0) / qs.length) * 100)
@@ -315,22 +306,31 @@ function NumberLine({
   avg,
   aiAvg,
   wide = false,
+  unread = false,
 }: {
   avg: number;
   aiAvg?: number;
   wide?: boolean;
+  /** 판독한 문항이 없다 — 눈금만 그리고 표지는 세우지 않는다 */
+  unread?: boolean;
 }) {
   const pos = (v: number) => ((Math.max(1, Math.min(5, v)) - 1) / 4) * 100;
-  const shift = aiAvg !== undefined && Math.abs(aiAvg - avg) >= 0.05;
+  const shift =
+    !unread &&
+    aiAvg !== undefined &&
+    aiAvg > 0 &&
+    Math.abs(aiAvg - avg) >= 0.05;
   return (
     <span className={b.line} data-wide={wide || undefined}>
       <span className={b.lineMarks}>
-        <span className={b.lineMark} style={{ left: `${pos(avg)}%` }}>
-          {avg.toFixed(1)}
-          <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true">
-            <polygon points="5,6 0,0 10,0" fill="currentColor" />
-          </svg>
-        </span>
+        {!unread && (
+          <span className={b.lineMark} style={{ left: `${pos(avg)}%` }}>
+            {avg.toFixed(1)}
+            <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true">
+              <polygon points="5,6 0,0 10,0" fill="currentColor" />
+            </svg>
+          </span>
+        )}
       </span>
       <span className={b.lineTrack} />
       {shift && aiAvg !== undefined && (
@@ -370,8 +370,13 @@ export function PaperHead({
   actions?: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const avg = weightedAverage(qs);
-  const aiAvg = weightedAverage(qs, true);
+  // 공용 weightedAverageDifficulty(analysisView.headDifficulty) — 유효 배점이 하나라도 있으면 배점 가중, 없으면 영향력 가중
+  const head = headDifficulty(qs);
+  const avg = head.avg;
+  const aiAvg = headDifficulty(qs, true).avg;
+  // 판독한 문항이 없으면 «0.0단계» 대신 «미판독»(원본 v3 UNKNOWN_LABEL)
+  const unread = head.total === 0;
+  const avgLabel = head.usedPoints ? "배점·영향력 가중평균" : "영향력 가중평균";
   const conf = avgConfidence(qs);
   const total = sum(qs.map((q) => q.points));
   const counts = LEVELS.map((lv) => qs.filter((q) => q.diff === lv).length);
@@ -418,13 +423,17 @@ export function PaperHead({
           >
             <span className={b.diffLeft}>
               <span className={b.diffLabel}>시험 난이도</span>
-              <NumberLine avg={avg} />
+              <NumberLine avg={avg} unread={unread} />
             </span>
             <span className={b.diffRight}>
-              <span className={b.diffValue}>{avg.toFixed(1)}단계</span>
-              <span className={b.diffNote}>
-                {qs.length}문항 배점·영향력 가중평균
+              <span className={b.diffValue}>
+                {unread ? "미판독" : `${avg.toFixed(1)}단계`}
               </span>
+              {!unread && (
+                <span className={b.diffNote}>
+                  {head.total}문항 {avgLabel}
+                </span>
+              )}
               {corrections.length > 0 && (
                 <span className={b.diffEdited}>
                   선생님 교정 {corrections.length}건 반영
@@ -439,12 +448,24 @@ export function PaperHead({
         <div className={b.dialogHead}>
           <div>
             <h3 id="diff-h" className={b.dialogTitle}>
-              시험 난이도 <span>{avg.toFixed(1)}단계</span>
-              <span className={b.mutedText}> ({DIFF_LEVEL_LABELS[level]})</span>
+              시험 난이도{" "}
+              {unread ? (
+                <span>미판독</span>
+              ) : (
+                <>
+                  <span>{avg.toFixed(1)}단계</span>
+                  <span className={b.mutedText}>
+                    {" "}
+                    ({DIFF_LEVEL_LABELS[level]})
+                  </span>
+                </>
+              )}
             </h3>
-            <p className={b.small}>
-              배점·영향력 가중평균 {avg.toFixed(2)}/5 · 총 {qs.length}문항
-            </p>
+            {!unread && (
+              <p className={b.small}>
+                {avgLabel} {avg.toFixed(2)}/5 · 총 {head.total}문항
+              </p>
+            )}
           </div>
           <button
             type="button"
@@ -466,24 +487,26 @@ export function PaperHead({
             영향력 가중치만 적용)
           </p>
           <div className={b.dialogLine}>
-            <NumberLine avg={avg} aiAvg={aiAvg} wide />
+            <NumberLine avg={avg} aiAvg={aiAvg} wide unread={unread} />
           </div>
-          <p className={b.center}>
-            {Math.abs(aiAvg - avg) >= 0.05 ? (
-              <>
-                AI 분석 <s className={b.mutedText}>{aiAvg.toFixed(1)}</s> →
-                선생님 교정 후 <strong>{avg.toFixed(1)}단계</strong>
-                <span className={b.mutedText}>
-                  {" "}
-                  ({corrections.length}건 반영)
-                </span>
-              </>
-            ) : (
-              <>
-                배점·영향력 가중평균 <strong>{avg.toFixed(2)}</strong> / 5단계
-              </>
-            )}
-          </p>
+          {!unread && (
+            <p className={b.center}>
+              {Math.abs(aiAvg - avg) >= 0.05 && aiAvg > 0 ? (
+                <>
+                  AI 분석 <s className={b.mutedText}>{aiAvg.toFixed(1)}</s> →
+                  선생님 교정 후 <strong>{avg.toFixed(1)}단계</strong>
+                  <span className={b.mutedText}>
+                    {" "}
+                    ({corrections.length}건 반영)
+                  </span>
+                </>
+              ) : (
+                <>
+                  {avgLabel} <strong>{avg.toFixed(2)}</strong> / 5단계
+                </>
+              )}
+            </p>
+          )}
           <p className={b.small}>난이도별 문항 분포</p>
           <ul className={b.distList}>
             {LEVELS.map((lv, i) => (
@@ -942,8 +965,16 @@ function Pie({
   );
 }
 
-function DifficultyDonut({ qs }: { qs: readonly AQ[] }) {
-  const [mode, setMode] = useState<"difficulty" | "points">("difficulty");
+function DifficultyDonut({
+  qs,
+  showPoints,
+}: {
+  qs: readonly AQ[];
+  /** 배점 신뢰 조건을 지났나 — 못 지나면 배점 분포를 숨긴다(원본은 `pointsData` 를 넘기지 않는다) */
+  showPoints: boolean;
+}) {
+  const [picked, setMode] = useState<"difficulty" | "points">("difficulty");
+  const mode = showPoints ? picked : "difficulty";
   const diff = LEVELS.map((lv) => {
     const count = qs.filter((q) => q.diff === lv).length;
     return {
@@ -975,15 +1006,17 @@ function DifficultyDonut({ qs }: { qs: readonly AQ[] }) {
         <span className={b.pill}>
           {mode === "difficulty" ? `총 ${qs.length}문항` : `총 ${totalPts}점`}
         </span>
-        <Seg
-          label="분포 기준"
-          items={[
-            ["difficulty", "난이도"],
-            ["points", "배점"],
-          ]}
-          value={mode}
-          onChange={setMode}
-        />
+        {showPoints && (
+          <Seg
+            label="분포 기준"
+            items={[
+              ["difficulty", "난이도"],
+              ["points", "배점"],
+            ]}
+            value={mode}
+            onChange={setMode}
+          />
+        )}
       </div>
       <div className={b.chartBody}>
         <div className={b.chartArea}>
@@ -1965,79 +1998,73 @@ function EnumCell({
   );
 }
 
+/** 단원 칸 — 지금 단원 한 줄 + 연필. 고르는 일은 표 밖의 고르기 창(D-159 — 학년의 단원표가 길다) */
 function TopicCell({
   q,
-  groups,
-  onPatch,
+  canEdit,
+  onEdit,
 }: {
   q: AQ;
-  groups: readonly TopicGroup[];
-  onPatch: Patch;
+  canEdit: boolean;
+  onEdit: (q: AQ, opener: HTMLButtonElement) => void;
 }) {
-  const [editing, setEditing] = useState(false);
-  const [value, setValue] = useState("");
-  if (editing) {
-    return (
-      <div className={b.editRow}>
-        <select
-          aria-label={`${q.no}번 단원`}
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-        >
-          <option value="">선택</option>
-          {groups.map((g) => (
-            <optgroup key={g.label} label={g.label}>
-              {g.options.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
-        <button
-          type="button"
-          className={`${b.mini} ${b.iconBtn}`}
-          data-tone="ok"
-          aria-label="저장"
-          onClick={() => {
-            if (value && value !== q.topic) onPatch(q.no, { topic: value });
-            setEditing(false);
-          }}
-        >
-          <Icon name="check" size={14} />
-        </button>
-        <button
-          type="button"
-          className={`${b.mini} ${b.iconBtn}`}
-          aria-label="취소"
-          onClick={() => setEditing(false)}
-        >
-          <Icon name="close" size={14} />
-        </button>
-      </div>
-    );
-  }
   return (
     <div className={b.cellWithEdit}>
       <span className={b.clamp1}>{q.topic || "–"}</span>
-      {groups.length > 0 && (
+      {canEdit && (
         <button
           type="button"
           className={`${b.mini} ${b.pencil}`}
           aria-label={`${q.no}번 단원 수정`}
-          onClick={() => {
-            const known = groups.some((g) =>
-              g.options.some((o) => o.value === q.topic),
-            );
-            setValue(known ? q.topic : "");
-            setEditing(true);
-          }}
+          aria-haspopup="dialog"
+          onClick={(e) => onEdit(q, e.currentTarget)}
         >
           <Pencil size={12} />
         </button>
       )}
     </div>
+  );
+}
+
+/** 문항 단원 고르기 창 — 학년의 교육과정 표(대단원 묶음 · 소단원 줄). 고르면 바로 고치고 닫는다 */
+function TopicPicker({
+  q,
+  groups,
+  opener,
+  onPatch,
+  onClose,
+}: {
+  q: AQ;
+  groups: readonly TopicGroup[];
+  opener: RefObject<HTMLButtonElement | null>;
+  onPatch: Patch;
+  onClose: () => void;
+}) {
+  return (
+    <PickerDialog
+      title={`${q.no}번 단원 고르기`}
+      onClose={onClose}
+      returnFocus={opener}
+    >
+      <PickList>
+        {groups.map((g) => (
+          <PickGroup key={g.label} name={g.label}>
+            {g.options.map((o) => (
+              <PickOption
+                key={o.value}
+                pressed={o.value === q.topic}
+                onPick={() => {
+                  if (o.value !== q.topic) onPatch(q.no, { topic: o.value });
+                  onClose();
+                }}
+              >
+                {o.label}
+              </PickOption>
+            ))}
+          </PickGroup>
+        ))}
+      </PickList>
+    </PickerDialog>
   );
 }
 
@@ -2244,6 +2271,14 @@ function QuestionTable({
   const edited = qs.filter(
     (q) => q.aiDiff !== undefined && q.aiDiff !== q.diff,
   );
+  // 단원 고르기 창 — 표 밖에 하나(칸 안에 그리면 표 칸의 글자 설정을 물려받는다)
+  const [topicFor, setTopicFor] = useState<string | null>(null);
+  const topicOpener = useRef<HTMLButtonElement | null>(null);
+  const editTopic = (q: AQ, opener: HTMLButtonElement) => {
+    topicOpener.current = opener;
+    setTopicFor(q.no);
+  };
+  const topicQ = topicFor ? qs.find((q) => q.no === topicFor) : undefined;
   const sections = (["objective", "short_answer", "essay"] as const)
     .map((f) => ({ f, list: qs.filter((q) => q.format === f) }))
     .filter((g) => g.list.length > 0);
@@ -2295,7 +2330,8 @@ function QuestionTable({
                 key={f}
                 format={f}
                 list={list}
-                groups={groups}
+                canEditTopic={groups.length > 0}
+                onEditTopic={editTopic}
                 onPatch={onPatch}
                 feedback={feedback}
               />
@@ -2303,6 +2339,15 @@ function QuestionTable({
           </tbody>
         </table>
       </div>
+      {topicQ && (
+        <TopicPicker
+          q={topicQ}
+          groups={groups}
+          opener={topicOpener}
+          onPatch={onPatch}
+          onClose={() => setTopicFor(null)}
+        />
+      )}
     </Card>
   );
 }
@@ -2310,13 +2355,15 @@ function QuestionTable({
 function GroupRows({
   format,
   list,
-  groups,
+  canEditTopic,
+  onEditTopic,
   onPatch,
   feedback,
 }: {
   format: QFormat;
   list: readonly AQ[];
-  groups: readonly TopicGroup[];
+  canEditTopic: boolean;
+  onEditTopic: (q: AQ, opener: HTMLButtonElement) => void;
   onPatch: Patch;
   feedback?: QuestionFeedbackTarget;
 }) {
@@ -2366,7 +2413,7 @@ function GroupRows({
               />
             </td>
             <td className={b.topicCell}>
-              <TopicCell q={q} groups={groups} onPatch={onPatch} />
+              <TopicCell q={q} canEdit={canEditTopic} onEdit={onEditTopic} />
             </td>
             <td data-c="" className={b.ptsCell}>
               <PointsCell q={q} onPatch={onPatch} />
@@ -2392,11 +2439,14 @@ function GroupRows({
 
 export function BasicAnalysis({
   qs,
+  totalPoints = null,
   topicGroups,
   onPatch,
   feedback,
 }: {
   qs: readonly AQ[];
+  /** 분석의 만점(`analysis.totalPoints`) — 배점 신뢰 조건의 기준. 없으면 100 */
+  totalPoints?: number | null;
   /** 단원 고르기 — 시험지 학년의 교육과정(`topicGroupsOf`) */
   topicGroups: readonly TopicGroup[];
   onPatch: Patch;
@@ -2405,17 +2455,30 @@ export function BasicAnalysis({
 }) {
   if (qs.length === 0)
     return <p className={b.small}>분석된 문항이 없습니다.</p>;
+  // 배점 신뢰 조건(원본 AnalysisResultView `checkPointsReliable`) — 못 지나면 배점 기반 넷을 숨기고 까닭을 적는다.
+  // 표의 배점 교정은 그대로다(고치면 다시 잰다).
+  const pointsCheck = checkPointsReliable(qs, totalPoints);
+  const reliable = pointsCheck.reliable;
   return (
     <div className={`${b.root} ${b.basic}`}>
       <ConfidenceRow qs={qs} />
+      {!reliable && (
+        <div className={v.alert} data-tone="warning" role="status">
+          <strong>배점 인식 불안정</strong>
+          <span>
+            {pointsCheck.reason} — 배점 기반 분석(배점 분포, 서술형 분석, 문항별
+            배점, 변별력)이 숨겨집니다. 난이도·유형·단원 분석은 정상 표시됩니다.
+          </span>
+        </div>
+      )}
       <div className={b.grid2}>
-        <DifficultyDonut qs={qs} />
+        <DifficultyDonut qs={qs} showPoints={reliable} />
         <AbilityRadar qs={qs} />
       </div>
       <TopicSection qs={qs} />
-      <EssaySection qs={qs} />
-      <PointsChart qs={qs} />
-      <DiscriminationSection qs={qs} />
+      {reliable && <EssaySection qs={qs} />}
+      {reliable && <PointsChart qs={qs} />}
+      {reliable && <DiscriminationSection qs={qs} />}
       <QuestionTable
         qs={qs}
         groups={topicGroups}

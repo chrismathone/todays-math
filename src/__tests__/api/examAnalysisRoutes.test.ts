@@ -598,17 +598,40 @@ describe("시험지 — 학교 공지 지표 · 지우기", () => {
     expect(h.storage.remove).toHaveBeenCalledWith([keyA1]);
   });
 
-  it("분석 중에는 지우지 않는다", async () => {
+  it("🔴 분석 중이면 409 — 지우지 않는다(분석 행이 사라진 시험지에 결과가 붙지 않게 · ea-polish)", async () => {
     h.tables.paper[0]!.status = "ANALYZING";
     h.tables.paper[0]!.updatedAt = new Date();
-    expect(
-      (
-        await paperRoute.DELETE(
-          req("DELETE", "/api/exam-analysis/pA"),
-          ctx({ id: "pA" }),
-        )
-      ).status,
-    ).toBe(400);
+    const res = await paperRoute.DELETE(
+      req("DELETE", "/api/exam-analysis/pA"),
+      ctx({ id: "pA" }),
+    );
+    expect(res.status).toBe(409);
+    expect((await res.json()).error.message).toBe(
+      "분석 중인 시험지는 지울 수 없습니다. 끝난 뒤 지워 주세요.",
+    );
+    expect(h.tables.paper.some((p) => p.id === "pA")).toBe(true);
+    expect(h.storage.remove).not.toHaveBeenCalled();
+  });
+
+  it("시간 제한을 넘겨 갇힌 분석(목록이 실패로 돌리는 것)은 지울 수 있다", async () => {
+    h.tables.paper[0]!.status = "ANALYZING";
+    h.tables.paper[0]!.updatedAt = new Date(Date.now() - 7 * 60_000);
+    const res = await paperRoute.DELETE(
+      req("DELETE", "/api/exam-analysis/pA"),
+      ctx({ id: "pA" }),
+    );
+    expect(res.status).toBe(200);
+    expect(h.tables.paper.some((p) => p.id === "pA")).toBe(false);
+  });
+
+  it("원본 파일 지우기가 실패해도 시험지는 지워진다(mathlab 과 같다)", async () => {
+    h.storage.remove.mockRejectedValueOnce(new Error("storage down"));
+    const res = await paperRoute.DELETE(
+      req("DELETE", "/api/exam-analysis/pA"),
+      ctx({ id: "pA" }),
+    );
+    expect(res.status).toBe(200);
+    expect(h.tables.paper.some((p) => p.id === "pA")).toBe(false);
   });
 });
 

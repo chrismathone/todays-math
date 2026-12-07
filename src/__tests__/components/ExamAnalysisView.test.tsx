@@ -19,6 +19,11 @@ import { resetCommentaryRuns } from "@/components/exam-analysis/commentary/comme
 import { DEFAULT_TEMPLATE } from "@/lib/exam-analysis/blocks/default-template";
 import type { AnalyzedQuestion } from "@/lib/exam-analysis/types";
 import { buildTrendDashboard } from "@/lib/exam-analysis/trendDashboard";
+import { topicGroupsOf } from "@/components/exam-analysis/analysisView";
+import { installDialogPolyfill } from "../helpers/textbookContentPicker";
+
+// 확인 창(ConfirmDialog) · 고르기 창(PickerDialog)은 showModal 로 연다 — jsdom 에는 없다
+installDialogPolyfill();
 
 // 블로그용 총평지 캡처 — 누를 때만 싣는 모듈(동적 import)도 대역으로 잡힌다
 const domToPng = vi.hoisted(() =>
@@ -223,9 +228,26 @@ describe("목록", () => {
     fireEvent.change(screen.getByRole("combobox", { name: "총평" }), {
       target: { value: "none" },
     });
-    fireEvent.change(screen.getByRole("combobox", { name: "만든 사람" }), {
-      target: { value: "t2" },
-    });
+    // 만든 사람 — 범위가 넓으면 길어진다: 칸에는 고른 것 한 줄, 목록은 고르기 창(D-159)
+    expect(
+      screen.queryByRole("combobox", { name: "만든 사람" }),
+    ).not.toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "만든 사람 고르기: 전체" }),
+    );
+    const owners = screen.getByRole("dialog", { name: "만든 사람 고르기" });
+    expect(
+      within(owners)
+        .getAllByRole("button", { pressed: false })
+        .map((b) => b.textContent),
+    ).toEqual(["강사 가", "원장 나"]);
+    fireEvent.click(within(owners).getByRole("button", { name: "원장 나" }));
+    expect(
+      screen.queryByRole("dialog", { name: "만든 사람 고르기" }),
+    ).not.toBeInTheDocument();
+    expect(
+      await screen.findByRole("button", { name: "만든 사람 고르기: 원장 나" }),
+    ).toBeInTheDocument();
     await waitFor(() => {
       const url = new URL(calls.at(-1)!.url, "http://x");
       expect(Object.fromEntries(url.searchParams)).toEqual({
@@ -242,7 +264,7 @@ describe("목록", () => {
     routes = papersRoute({ canUpload: false });
     render(<ExamAnalysisView />);
     expect(
-      await screen.findByText("지점에 속한 계정에서 올릴 수 있습니다"),
+      await screen.findByText("시험지를 올리려면 소속 지점이 필요합니다."),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "시험지 올리기" }),
@@ -1035,5 +1057,518 @@ describe("AI 시험 총평(ea-commentary)", () => {
       ),
     ).toBeInTheDocument();
     expect(calls.some((c) => c.url.endsWith("/analyze-extended"))).toBe(false);
+  });
+});
+
+/* ───────────── ea-polish — 1단계 화면 D-07 합의(리드 · Codex 2026-12-07) ───────────── */
+
+describe("ea-polish · 목록", () => {
+  it("머리 문장 — 1단계에서 하는 일만(D-08)", async () => {
+    routes = papersRoute();
+    render(<ExamAnalysisView />);
+    expect(
+      await screen.findByText(
+        "시험지의 문항별 단원 · 난이도 · 유형을 분석합니다.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("🔴 지우기 — [열기] 옆 휴지통 · 확인 창(제목 · 원본 파일 문장) · 지운 뒤 목록을 다시 읽는다", async () => {
+    let deleted = false;
+    routes = (c) => {
+      if (c.method === "DELETE" && c.url === "/api/exam-analysis/p1") {
+        deleted = true;
+        return ok({ data: { id: "p1" } });
+      }
+      if (c.method === "GET" && c.url.startsWith("/api/exam-analysis?")) {
+        const all = list();
+        return ok(
+          deleted
+            ? {
+                data: all.data.slice(1),
+                meta: { ...all.meta, total: 1 },
+              }
+            : all,
+        );
+      }
+      return undefined;
+    };
+    render(<ExamAnalysisView />);
+    const table = await screen.findByRole("table", { name: "시험지 목록" });
+    const first = within(table).getAllByRole("row")[1]!;
+    const trash = within(first).getByRole("button", { name: "시험지 지우기" });
+    // 열기와 따로 선다 — 같은 칸 안 [열기] 다음
+    expect(
+      within(first)
+        .getAllByRole("button")
+        .map((b) => b.getAttribute("aria-label") ?? b.textContent),
+    ).toEqual([
+      "가람중 2026 1학기 중간",
+      "가람중 2026 1학기 중간 열기",
+      "시험지 지우기",
+    ]);
+    fireEvent.click(trash);
+    const dialog = screen.getByRole("dialog", {
+      name: "‘가람중 2026 1학기 중간’ 시험지를 지울까요?",
+    });
+    expect(dialog).toHaveTextContent(
+      "원본 파일과 분석 결과도 함께 지워집니다.",
+    );
+    expect(calls.some((c) => c.method === "DELETE")).toBe(false);
+    fireEvent.click(within(dialog).getByRole("button", { name: "지우기" }));
+    await waitFor(() =>
+      expect(
+        within(screen.getByRole("table", { name: "시험지 목록" })).getAllByRole(
+          "row",
+        ),
+      ).toHaveLength(2),
+    );
+    expect(
+      calls.filter((c) => c.method === "DELETE").map((c) => c.url),
+    ).toEqual(["/api/exam-analysis/p1"]);
+    expect(
+      calls.filter(
+        (c) => c.method === "GET" && c.url.startsWith("/api/exam-analysis?"),
+      ),
+    ).toHaveLength(2);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("🔴 분석 중인 시험지는 휴지통이 꺼져 있다", async () => {
+    const all = list();
+    routes = (c) =>
+      c.method === "GET" && c.url.startsWith("/api/exam-analysis?")
+        ? ok({
+            ...all,
+            data: [{ ...all.data[0]!, status: "ANALYZING" }, all.data[1]!],
+          })
+        : undefined;
+    render(<ExamAnalysisView />);
+    await screen.findByRole("table", { name: "시험지 목록" });
+    const [busy, idle] = screen.getAllByRole("button", {
+      name: "시험지 지우기",
+    });
+    expect(busy).toBeDisabled();
+    expect(idle).toBeEnabled();
+  });
+
+  it("지우기가 거절되면(그 사이 분석이 시작됨) 창 안에 서버 문장 · 목록은 그대로", async () => {
+    routes = (c) =>
+      c.method === "DELETE"
+        ? ok(
+            {
+              error: {
+                code: "CONFLICT",
+                message:
+                  "분석 중인 시험지는 지울 수 없습니다. 끝난 뒤 지워 주세요.",
+              },
+            },
+            409,
+          )
+        : papersRoute()(c);
+    render(<ExamAnalysisView />);
+    await screen.findByRole("table", { name: "시험지 목록" });
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "시험지 지우기" })[0]!,
+    );
+    const dialog = screen.getByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "지우기" }));
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+      "분석 중인 시험지는 지울 수 없습니다.",
+    );
+    expect(
+      calls.filter(
+        (c) => c.method === "GET" && c.url.startsWith("/api/exam-analysis?"),
+      ),
+    ).toHaveLength(1);
+  });
+
+  it("🔴 탭 — 고른 탭만 Tab 차례 · ←/→ · Home/End · aria-controls ↔ 패널 aria-labelledby", async () => {
+    routes = (c) =>
+      papersRoute()(c) ??
+      (c.method === "GET" && c.url.includes("/trends")
+        ? ok({ error: { code: "NOT_FOUND", message: "없음" } }, 404)
+        : undefined);
+    render(<ExamAnalysisView />);
+    await screen.findByRole("table", { name: "시험지 목록" });
+    const papers = screen.getByRole("tab", { name: "시험지" });
+    const trends = screen.getByRole("tab", { name: "학교 경향" });
+    expect(papers).toHaveAttribute("tabindex", "0");
+    expect(trends).toHaveAttribute("tabindex", "-1");
+    const panel = screen.getByRole("tabpanel");
+    expect(papers.getAttribute("aria-controls")).toBe(panel.id);
+    expect(panel.getAttribute("aria-labelledby")).toBe(papers.id);
+    expect(panel).toContainElement(
+      screen.getByRole("table", { name: "시험지 목록" }),
+    );
+
+    papers.focus();
+    fireEvent.keyDown(papers, { key: "ArrowRight" });
+    expect(screen.getByRole("tab", { name: "학교 경향" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(screen.getByRole("tab", { name: "학교 경향" })).toHaveFocus();
+    expect(screen.getByRole("tabpanel").getAttribute("aria-labelledby")).toBe(
+      screen.getByRole("tab", { name: "학교 경향" }).id,
+    );
+    fireEvent.keyDown(screen.getByRole("tab", { name: "학교 경향" }), {
+      key: "Home",
+    });
+    expect(screen.getByRole("tab", { name: "시험지" })).toHaveFocus();
+    fireEvent.keyDown(screen.getByRole("tab", { name: "시험지" }), {
+      key: "End",
+    });
+    expect(screen.getByRole("tab", { name: "학교 경향" })).toHaveFocus();
+    fireEvent.keyDown(screen.getByRole("tab", { name: "학교 경향" }), {
+      key: "ArrowLeft",
+    });
+    expect(screen.getByRole("tab", { name: "시험지" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(screen.getByRole("tab", { name: "시험지" })).toHaveFocus();
+  });
+});
+
+describe("ea-polish · 시험지 한 장", () => {
+  const withQs = (
+    questions: AnalyzedQuestion[],
+    over: Partial<NonNullable<ExamPaperDetail["analysis"]>> = {},
+  ) =>
+    detail({
+      analysis: { ...detail().analysis!, questions, ...over },
+    });
+
+  it("🔴 하위 탭 — 고른 탭만 Tab 차례 · ←/→ · Home/End · 패널 연결", async () => {
+    await openPaper(detail());
+    const basic = screen.getByRole("tab", { name: "기본 분석" });
+    expect(basic).toHaveAttribute("tabindex", "0");
+    const panel = screen.getByRole("tabpanel");
+    expect(basic.getAttribute("aria-controls")).toBe(panel.id);
+    expect(panel.getAttribute("aria-labelledby")).toBe(basic.id);
+    basic.focus();
+    fireEvent.keyDown(basic, { key: "ArrowRight" });
+    const comments = screen.getByRole("tab", { name: /AI 코멘트/ });
+    expect(comments).toHaveAttribute("aria-selected", "true");
+    expect(comments).toHaveFocus();
+    expect(comments).toHaveAttribute("tabindex", "0");
+    expect(screen.getByRole("tab", { name: "기본 분석" })).toHaveAttribute(
+      "tabindex",
+      "-1",
+    );
+    fireEvent.keyDown(comments, { key: "End" });
+    expect(screen.getByRole("tab", { name: "학습 대책" })).toHaveFocus();
+    fireEvent.keyDown(screen.getByRole("tab", { name: "학습 대책" }), {
+      key: "ArrowRight",
+    });
+    expect(screen.getByRole("tab", { name: "기본 분석" })).toHaveFocus();
+    fireEvent.keyDown(screen.getByRole("tab", { name: "기본 분석" }), {
+      key: "ArrowLeft",
+    });
+    expect(screen.getByRole("tab", { name: "학습 대책" })).toHaveFocus();
+    fireEvent.keyDown(screen.getByRole("tab", { name: "학습 대책" }), {
+      key: "Home",
+    });
+    expect(screen.getByRole("tab", { name: "기본 분석" })).toHaveFocus();
+  });
+
+  it("🔴 머리 난이도 — 배점을 못 읽은 문항은 배점 가중에 들지 않는다(공용 weightedAverageDifficulty)", async () => {
+    await openPaper(
+      withQs([
+        q(1, { difficulty: "2", points: 5 }),
+        q(2, { difficulty: "4", points: null }),
+      ]),
+    );
+    const card = screen.getByRole("button", {
+      name: "시험 난이도 판단 기준 보기",
+    });
+    expect(card).toHaveTextContent("2.0단계");
+    expect(card).toHaveTextContent("2문항 배점·영향력 가중평균");
+  });
+
+  it("배점을 하나도 못 읽었으면 영향력 가중평균이라 적는다", async () => {
+    await openPaper(
+      withQs([
+        q(1, { difficulty: "2", points: null }),
+        q(2, { difficulty: "4", points: null }),
+      ]),
+    );
+    const card = screen.getByRole("button", {
+      name: "시험 난이도 판단 기준 보기",
+    });
+    expect(card).toHaveTextContent("3.7단계");
+    expect(card).toHaveTextContent("2문항 영향력 가중평균");
+  });
+
+  it("🔴 판독한 문항이 없으면 머리는 «0.0단계»가 아니라 «미판독»", async () => {
+    await openPaper(
+      withQs([q(1, { difficulty: null }), q(2, { difficulty: null })]),
+    );
+    const card = screen.getByRole("button", {
+      name: "시험 난이도 판단 기준 보기",
+    });
+    expect(card).toHaveTextContent("미판독");
+    expect(card).not.toHaveTextContent("0.0");
+  });
+
+  it("🔴 배점 신뢰 조건을 못 지나면 배점 분포 · 서술형 분석 · 문항별 배점 · 변별력을 숨기고 까닭 한 줄 · 표의 배점 교정은 그대로", async () => {
+    await openPaper(
+      withQs(
+        [
+          q(1, { points: null }),
+          q(2, { question_format: "essay", difficulty: "4", points: null }),
+          q(3, { points: 5 }),
+        ],
+        { totalPoints: 5 },
+      ),
+    );
+    const band = screen.getByText(/배점 인식 불안정/).closest("[data-tone]")!;
+    expect(band).toHaveAttribute("data-tone", "warning");
+    expect(band).toHaveTextContent(
+      "2개 문항의 배점을 인식하지 못했습니다 — 배점 기반 분석(배점 분포, 서술형 분석, 문항별 배점, 변별력)이 숨겨집니다.",
+    );
+    // 배점 분포 — 난이도 분포 칸의 [난이도 | 배점] 고르기가 없다(원본 DifficultyDonutChart 의 pointsData 없음)
+    expect(
+      within(screen.getByRole("region", { name: "난이도 분포" })).queryByRole(
+        "group",
+        { name: "분포 기준" },
+      ),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("region", { name: "서술형 문항 집중 분석" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("region", { name: "문항별 배점" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("region", { name: "변별력 분석" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "단원별 출제현황" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "1번 배점 수정" }),
+    ).toBeInTheDocument();
+  });
+
+  it("배점을 믿을 수 있으면 넷 다 보이고 까닭 줄은 없다", async () => {
+    await openPaper(detail());
+    expect(screen.queryByText(/배점 인식 불안정/)).not.toBeInTheDocument();
+    expect(
+      within(screen.getByRole("region", { name: "난이도 분포" })).getByRole(
+        "group",
+        { name: "분포 기준" },
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "서술형 문항 집중 분석" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "문항별 배점" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "변별력 분석" }),
+    ).toBeInTheDocument();
+  });
+
+  it("🔴 알림 띠 두 갈래 — 실패는 위험색 alert · 이전 판 권유는 주의색 status", async () => {
+    await openPaper(
+      detail({
+        status: "FAILED",
+        errorMessage: "분석하지 못했습니다.",
+        analysis: {
+          ...detail().analysis!,
+          modelVersion: "claude-sonnet-4 / prompt v1.4.0",
+        },
+      }),
+    );
+    expect(screen.getByRole("alert")).toHaveAttribute("data-tone", "danger");
+    const stale = screen.getByText(/이전 버전\(/).closest('[role="status"]')!;
+    expect(stale).toHaveAttribute("data-tone", "warning");
+    expect(
+      within(stale as HTMLElement).getByRole("button", {
+        name: "최신 버전으로 재분석",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("문항 누락 · 배점 불일치 권유도 주의색 status", async () => {
+    await openPaper(
+      withQs([q(1), q(2)], {
+        summary: {
+          difficulty_distribution: {},
+          type_distribution: {},
+          completeness: {
+            status: "incomplete",
+            reason: "선언 문항 3개 중 2개만 분석되었습니다",
+            declaredQuestions: 3,
+            emittedQuestions: 2,
+            filledQuestions: 0,
+            pointsSum: 10,
+            pointsShortfall: 5,
+            retried: false,
+          },
+        },
+      }),
+    );
+    const band = screen
+      .getByText("자동 분석에서 문항이 누락되었습니다")
+      .closest('[role="status"]')!;
+    expect(band).toHaveAttribute("data-tone", "warning");
+  });
+
+  it("🔴 누락 문항의 시스템 코멘트 — 저장된 경고 이모지는 AI 코멘트 탭에서 걷는다", async () => {
+    await openPaper(
+      withQs([
+        q(1),
+        q(2, {
+          difficulty: null,
+          ai_comment:
+            "⚠️ 이 문항은 자동 분석에 실패했습니다. 시험지를 확인하고 점수와 정보를 직접 입력해 주세요.",
+        }),
+      ]),
+    );
+    fireEvent.click(screen.getByRole("tab", { name: /AI 코멘트/ }));
+    expect(
+      screen.getByText(
+        "이 문항은 자동 분석에 실패했습니다. 시험지를 확인하고 점수와 정보를 직접 입력해 주세요.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/⚠/)).not.toBeInTheDocument();
+  });
+
+  it("🔴 문항 단원 교정 — 표에는 지금 단원 한 줄 + 연필, 고르기는 고르기 창(D-159)", async () => {
+    await openPaper(detail(), (c) =>
+      c.method === "PATCH" ? ok({ data: { ok: true } }) : undefined,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "1번 단원 수정" }));
+    expect(
+      screen.queryByRole("combobox", { name: "1번 단원" }),
+    ).not.toBeInTheDocument();
+    const dialog = screen.getByRole("dialog", { name: "1번 단원 고르기" });
+    const target = topicGroupsOf("중1")
+      .flatMap((g) => g.options)
+      .find((o) => o.value !== q(1).topic)!;
+    // 지금 단원은 눌린 꼴
+    expect(
+      within(dialog).getAllByRole("button", { pressed: true }).length,
+    ).toBeLessThanOrEqual(1);
+    fireEvent.click(
+      within(dialog).getAllByRole("button", { name: target.label })[0]!,
+    );
+    expect(
+      screen.queryByRole("dialog", { name: "1번 단원 고르기" }),
+    ).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(calls.find((c) => c.method === "PATCH")).toEqual({
+        url: "/api/exam-analysis/p1/questions/1",
+        method: "PATCH",
+        body: { topic: target.value, analysisId: "a1" },
+      }),
+    );
+  });
+});
+
+describe("ea-polish · 올리기", () => {
+  const file = (name: string, type: string, size: number) => {
+    const f = new File(["%PDF-1.7"], name, { type });
+    Object.defineProperty(f, "size", { value: size });
+    return f;
+  };
+  const pick = (files: File[]) =>
+    fireEvent.change(document.querySelector('input[type="file"]')!, {
+      target: { files },
+    });
+  async function openUpload(
+    extra?: (c: Call) => Response | Promise<Response> | undefined,
+  ) {
+    routes = (c) => extra?.(c) ?? papersRoute()(c);
+    render(<ExamAnalysisView />);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "시험지 올리기" }),
+    );
+  }
+
+  it("🔴 출제범위 — 양식에는 고른 것 한 줄 + 단추 하나, 계층 · 여러 개 고르기는 고르기 창 안(D-159)", async () => {
+    await openUpload();
+    fireEvent.change(screen.getByRole("combobox", { name: /학년/ }), {
+      target: { value: "중1" },
+    });
+    // 양식에 소단원 칩 · 전체선택이 펼쳐지지 않는다
+    expect(
+      screen.queryByRole("button", { name: "전체선택" }),
+    ).not.toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "출제범위 고르기: 고른 단원 없음" }),
+    );
+    const dialog = screen.getByRole("dialog", { name: "출제범위 고르기" });
+    fireEvent.click(within(dialog).getByRole("button", { name: "전체선택" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "닫기" }));
+    expect(
+      screen.queryByRole("dialog", { name: "출제범위 고르기" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", {
+        name: /^출제범위 고르기: \d+개 소단원 선택됨$/,
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("🔴 올리는 중에는 양식을 잠근다 — 파일 고르기 · 빼기 · 입력 · 닫기 · 놓는 자리 표시, 실패하면 다시 풀린다", async () => {
+    let release: (r: Response) => void = () => {};
+    await openUpload((c) =>
+      c.url === "/api/exam-analysis/signed-upload-urls"
+        ? new Promise<Response>((done) => {
+            release = done;
+          })
+        : undefined,
+    );
+    pick([file("시험지.pdf", "application/pdf", 1000)]);
+    fireEvent.change(screen.getByPlaceholderText("예: 2025 1학기 중간고사"), {
+      target: { value: "새 시험지" },
+    });
+    fireEvent.change(screen.getByRole("combobox", { name: /학년/ }), {
+      target: { value: "중1" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "업로드" }));
+    const input =
+      document.querySelector<HTMLInputElement>('input[type="file"]')!;
+    await waitFor(() => expect(input).toBeDisabled());
+    expect(input.closest("label")).toHaveAttribute("data-locked");
+    expect(
+      screen.getByRole("button", { name: "시험지.pdf 제거" }),
+    ).toBeDisabled();
+    expect(
+      screen.getByPlaceholderText("예: 2025 1학기 중간고사"),
+    ).toBeDisabled();
+    expect(screen.getByRole("combobox", { name: /학년/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "닫기" })).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: /^출제범위 고르기/ }),
+    ).toBeDisabled();
+    // 끌어 놓아도 붙지 않는다
+    fireEvent.drop(input.closest("label")!, {
+      dataTransfer: { files: [file("또.pdf", "application/pdf", 10)] },
+    });
+    expect(screen.queryByText("또.pdf")).not.toBeInTheDocument();
+
+    release(
+      ok(
+        { error: { code: "UNAVAILABLE", message: "저장소가 꺼져 있습니다." } },
+        503,
+      ),
+    );
+    expect(
+      await screen.findByText("저장소가 꺼져 있습니다."),
+    ).toBeInTheDocument();
+    expect(input).toBeEnabled();
+    expect(input.closest("label")).not.toHaveAttribute("data-locked");
+    expect(
+      screen.getByRole("button", { name: "시험지.pdf 제거" }),
+    ).toBeEnabled();
+    expect(
+      screen.getByPlaceholderText("예: 2025 1학기 중간고사"),
+    ).toBeEnabled();
   });
 });

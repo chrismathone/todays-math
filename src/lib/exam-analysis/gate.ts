@@ -43,13 +43,17 @@ export function examPaperScopeOf(
   return account.branchId ? { branchId: account.branchId } : null;
 }
 
-/** 지점이 없는 계정(지금은 최고관리자 한 명)이 시험지를 올리려 할 때 — 화면은 단추 자리에 이 문장을 보인다 */
+/** 지점이 없는 계정(지금은 최고관리자 한 명)이 시험지를 올리거나 학교 경향을 볼 때 — 라우트의 403 문장 */
 export const EXAM_ANALYSIS_NO_BRANCH_MESSAGE =
   "지점에 속한 계정에서 올릴 수 있습니다";
 
+/** 지점이 없는 계정의 [시험지 올리기] 자리 — 화면의 한 줄(D-07 합의 2026-12-07 · 13px 보조 글자) */
+export const EXAM_ANALYSIS_UPLOAD_NOTE =
+  "시험지를 올리려면 소속 지점이 필요합니다.";
+
 /**
  * 시험지를 올리면 어느 지점의 것이 되나 — **판정은 여기 하나**(리드 2026-12-07 (b)).
- * 지점이 없으면 null(라우트는 403 · 화면은 단추 대신 `EXAM_ANALYSIS_NO_BRANCH_MESSAGE`). 최고관리자도 자기 지점으로만 올린다.
+ * 지점이 없으면 null(라우트는 403 · 화면은 단추 대신 `EXAM_ANALYSIS_UPLOAD_NOTE`). 최고관리자도 자기 지점으로만 올린다.
  */
 export function examAnalysisUploadBranch(
   account: Pick<AccountAccess, "branchId">,

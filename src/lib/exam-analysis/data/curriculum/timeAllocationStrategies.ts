@@ -794,7 +794,7 @@ export const TIME_ALLOCATION_STRATEGIES: TimeAllocationStrategy[] = [
       "해가 없음/모든 실수 → 특수 경우",
     ],
     timeSavingTips: [
-      "음수 곱/나눔 → 부등호 방향 바뀜 (★)",
+      "음수 곱/나눔 → 부등호 방향 바뀜",
       "a ≤ x < b → 수직선 구간 표시",
       "정수해 개수 → 수직선에서 세기",
     ],
@@ -1243,7 +1243,7 @@ export const TIME_ALLOCATION_STRATEGIES: TimeAllocationStrategy[] = [
     ],
     timeSavingTips: [
       "먼저 인수분해 가능한지 확인",
-      "근의 공식 분모는 2a (a 아님!)",
+      "근의 공식 분모는 2a (a 아님)",
       "활용: 답 구한 후 조건(양수, 자연수) 확인",
     ],
   },
@@ -1492,7 +1492,7 @@ export const TIME_ALLOCATION_STRATEGIES: TimeAllocationStrategy[] = [
     ],
     timeSavingTips: [
       "(x-a)로 나눈 나머지 = P(a)",
-      "(x+a)로 나눈 나머지 = P(-a) (부호 주의!)",
+      "(x+a)로 나눈 나머지 = P(-a) (부호 주의)",
       "이차식 나머지: R(x) = ax+b로 놓고 두 조건",
     ],
   },
@@ -1539,7 +1539,7 @@ export const TIME_ALLOCATION_STRATEGIES: TimeAllocationStrategy[] = [
     ],
     timeSavingTips: [
       "i¹=i, i²=-1, i³=-i, i⁴=1 (4개 주기)",
-      "α+β = -b/a (마이너스 주의!)",
+      "α+β = -b/a (마이너스 주의)",
       "이차부등식: 그래프 먼저 그리기",
     ],
   },
