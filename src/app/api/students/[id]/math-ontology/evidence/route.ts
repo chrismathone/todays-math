@@ -11,4 +11,6 @@ async function handleGet(
 export const GET = withErrorLog(
   "/api/students/[id]/math-ontology/evidence",
   handleGet,
+  // 학생 기록을 읽는 길 — math-srs/insight 처럼 거절 기록에 질의 · 경로 값을 싣지 않는다.
+  { metadataOnly: true },
 );
