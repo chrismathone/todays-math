@@ -6,7 +6,11 @@ import {
   ENGLISH_MOCK_EXAMS,
   ENGLISH_MOCK_SETS,
 } from "@/mocks/handlers/english";
-import { englishViewMenu, isEnglishView } from "@/components/english/views";
+import {
+  englishViewMenu,
+  isEnglishPanelView,
+  isEnglishView,
+} from "@/components/english/views";
 import { bankUiItem } from "../fixtures/englishBankUi";
 import { Harness, installDialogShim, makeLog } from "./EnglishStudio.harness";
 
@@ -74,6 +78,11 @@ describe("English bank workspace integration", () => {
   it("uses the existing library permission and persists the tray across menu switches", async () => {
     expect(isEnglishView("english-questions")).toBe(true);
     expect(englishViewMenu("english-questions")).toBe("english-library");
+    // 영어 «문제 추출»은 새 메뉴 값 없이 수학 «문제 추출»(studio)을 본다 — 영어 패널이 아니라 작업실 영어판이다
+    expect(isEnglishView("english-studio")).toBe(true);
+    expect(englishViewMenu("english-studio")).toBe("studio");
+    expect(isEnglishPanelView("english-studio")).toBe(false);
+    expect(isEnglishPanelView("english-questions")).toBe(true);
     render(
       <Harness
         initialView="english-questions"

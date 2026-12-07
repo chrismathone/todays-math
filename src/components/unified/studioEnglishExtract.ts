@@ -1,0 +1,459 @@
+/**
+ * 오늘 영어 «문제 추출»(2026-12-07 원장님 «시안이 왜 필요해. 수학하고 같은 디자인하면되잖아») — 수학 작업실
+ * (`StudioView`)의 영어판이 쓰는 순수 함수와 쪽 인식 요청. 화면은 수학 그대로이고 다른 것은 셋이다.
+ *  ⑴ 쪽 인식 — `POST /api/english/extract/page`(계약 `englishExtract.contract.ts`). 쪽마다 영역(문항 · 같이 쓰는 머리)을 받는다.
+ *  ⑵ 묶기 — 살아 있는 쪽 차례대로, 인식이 끝난 쪽을 `assembleEnglishExam` 에 넣어 문항 하나 = 크롭 하나를 만든다.
+ *  ⑶ 크롭 그림 — 머리 조각들 + 본문 조각들을 위에서 아래로 이어 붙인 한 장(조각 사이 흰 띠 24px · 폭은 가장 넓은 조각).
+ *     ③ 읽기(`/api/english/extract/read`)가 받는 그림과 같다 — 시험대 `read.mts` 의 `stitch` 를 본떴다.
+ * 수학 쪽 뿌리(`studio-ai` · `mathgen` …)는 이 파일을 부르지 않는다(영어 울타리). 영어 → 작업실 공용 부품은 된다.
+ */
+import {
+  englishExtractPageRequestSchema,
+  englishExtractPageResponseSchema,
+  type EnglishExtractBox,
+  type EnglishExtractExam,
+  type EnglishExtractPageRegions,
+  type EnglishExtractPageRequest,
+  type EnglishExtractPageResponse,
+  type EnglishExtractPart,
+  type EnglishExtractRegion,
+} from "@/contracts/englishExtract.contract";
+import {
+  assembleEnglishExam,
+  parseEnglishExtractLabel,
+} from "@/lib/english/extract/assemble";
+import { AI_IMAGE_BUDGET, fitAiImageDataUrl } from "./aiImageBudget";
+import { readAiJson } from "./aiResponse";
+import { studioImageCanvas } from "./studioAiHelpers";
+import type {
+  StudioCrop,
+  StudioEnglishCrop,
+  StudioEnglishPart,
+  StudioRect,
+} from "./studioHelpers";
+import { studioPageKey } from "./studioPageOrder";
+import type { SchoolLevel } from "./types";
+
+export const ENGLISH_EXTRACT_PAGE_ENDPOINT = "/api/english/extract/page";
+/** 조각 사이 흰 띠(px) — 시험대 · ③ 읽기와 같다. */
+export const STUDIO_ENGLISH_STITCH_GAP = 24;
+
+/** 인식한 영역 하나 — 계약의 영역에 잘라 둔 그림과 «고침» 표시를 더했다(세션에 그대로 남는다). */
+export interface StudioEnglishRegion extends EnglishExtractRegion {
+  /** 그 영역만 잘라 둔 그림(PNG) — 쪽을 다시 그리지 않고 문항 그림을 다시 이어 붙이는 재료. */
+  image: string;
+  /** 원장님이 상자를 끌어 고쳤다 — 쪽을 다시 인식해도 지킨다(수학 «고친 크롭은 지킨다»). */
+  edited?: boolean;
+}
+
+/** 영어판의 묶기 재료 — 세션(`StudioSessionData.english`)에 담긴다. */
+export interface StudioEnglishWork {
+  /** 쪽 열쇠(`studioPageKey`)마다 인식한 영역. 인식이 끝난 쪽만 있다. */
+  pages: Record<string, StudioEnglishRegion[]>;
+  /** 지운 문항 · 머리의 열쇠(묶기의 key). 다시 묶어도 되살리지 않는다 — 그 쪽을 다시 인식하면 걷는다. */
+  removed: string[];
+}
+export const EMPTY_STUDIO_ENGLISH_WORK: StudioEnglishWork = {
+  pages: {},
+  removed: [],
+};
+
+export interface StudioEnglishQuestion {
+  /** 크롭 id — 묶기의 열쇠에서 만든다(다시 묶어도 같은 문항은 같은 크롭). */
+  id: string;
+  key: string;
+  label: string;
+  groupKeys: string[];
+  /** 이어 붙이는 차례의 조각과 그 조각의 잘라 둔 그림. */
+  parts: (StudioEnglishPart & { image: string })[];
+}
+
+export const studioEnglishRegionKey = (pageKey: string, index: number) =>
+  `${pageKey}#${index}`;
+
+function regionAddress(key: string) {
+  const split = key.lastIndexOf("#");
+  return split < 0
+    ? null
+    : { pageKey: key.slice(0, split), index: Number(key.slice(split + 1)) };
+}
+
+/** 영역 열쇠로 그 영역을 찾는다 — 머리 이름표(from · to)를 읽을 때. */
+export function studioEnglishRegionAt(
+  pages: Readonly<Record<string, readonly StudioEnglishRegion[]>>,
+  key: string,
+): StudioEnglishRegion | undefined {
+  const address = regionAddress(key);
+  return address ? pages[address.pageKey]?.[address.index] : undefined;
+}
+
+/** 묶기의 열쇠(«쪽 열쇠 #영역 차례») → 화면 속성에 써도 되는 크롭 id */
+export const studioEnglishCropId = (key: string) =>
+  `english-${key.replace(/[^\w가-힣]+/g, "-")}`;
+
+/** 계약의 상자(쪽 0~1000) ↔ 작업실의 영역(쪽 0~1) */
+export function studioEnglishRect(box: EnglishExtractBox): StudioRect {
+  const x = Math.min(1, Math.max(0, box.left / 1000));
+  const y = Math.min(1, Math.max(0, box.top / 1000));
+  return {
+    x,
+    y,
+    width: Math.min(1 - x, box.width / 1000),
+    height: Math.min(1 - y, box.height / 1000),
+  };
+}
+export function studioEnglishBox(rect: StudioRect): EnglishExtractBox {
+  return {
+    left: rect.x * 1000,
+    top: rect.y * 1000,
+    width: rect.width * 1000,
+    height: rect.height * 1000,
+  };
+}
+const sameBox = (a: EnglishExtractBox, b: EnglishExtractBox) =>
+  a.left === b.left &&
+  a.top === b.top &&
+  a.width === b.width &&
+  a.height === b.height;
+
+/**
+ * 살아 있는 쪽 차례대로 묶는다 — 인식이 끝난 쪽이 이어지는 동안을 한 묶음으로. 아직 안 끝난(또는 실패한) 쪽을
+ * 건너 «이어지는» 영역을 앞 쪽 문항에 붙이면 엉뚱한 번호가 선다. 그 자리는 묶음을 끊어 이름 없는 문항으로 두고,
+ * 빈 쪽이 차면 다시 묶어 바로잡는다(쪽이 하나 끝날 때마다 다시 묶는다 — 수학처럼 진행을 따라가며 본다).
+ */
+export function studioEnglishExam(
+  livePages: readonly { sourceId: string; page: number }[],
+  pages: Readonly<Record<string, readonly EnglishExtractRegion[]>>,
+): EnglishExtractExam {
+  const runs: EnglishExtractPageRegions[][] = [[]];
+  for (const page of livePages) {
+    const pageKey = studioPageKey(page);
+    const regions = pages[pageKey];
+    if (!regions) {
+      if (runs.at(-1)!.length) runs.push([]);
+      continue;
+    }
+    runs.at(-1)!.push({ pageKey, regions });
+  }
+  const exams = runs
+    .filter((run) => run.length)
+    .map((run) => assembleEnglishExam(run));
+  return {
+    groups: exams.flatMap((exam) => exam.groups),
+    questions: exams.flatMap((exam) => exam.questions),
+  };
+}
+
+/** 묶은 문항마다 조각(영역 열쇠 · 원본 · 쪽 · 영역 · 그림)을 찾는다. 지운 문항은 빼고 지운 머리는 뗀다. */
+export function studioEnglishQuestions(
+  exam: EnglishExtractExam,
+  pages: Readonly<Record<string, readonly StudioEnglishRegion[]>>,
+  removed: readonly string[],
+): StudioEnglishQuestion[] {
+  const gone = new Set(removed);
+  const groups = new Map(
+    exam.groups
+      .filter((group) => !gone.has(group.key))
+      .map((group) => [group.key, group]),
+  );
+  const locate = (
+    part: EnglishExtractPart,
+    group?: string,
+  ): StudioEnglishPart & { image: string } => {
+    const regions = pages[part.pageKey] ?? [];
+    const index = regions.findIndex((region) => sameBox(region.box, part.box));
+    const [sourceId, page] = JSON.parse(part.pageKey) as [string, number];
+    return {
+      key: studioEnglishRegionKey(part.pageKey, index),
+      sourceId,
+      page,
+      rect: studioEnglishRect(part.box),
+      role: part.role,
+      ...(group ? { group } : {}),
+      image: regions[index]?.image ?? "",
+    };
+  };
+  return exam.questions
+    .filter((question) => !gone.has(question.key))
+    .map((question) => {
+      const groupKeys = question.groupKeys.filter((key) => groups.has(key));
+      return {
+        id: studioEnglishCropId(question.key),
+        key: question.key,
+        label: question.label,
+        groupKeys,
+        parts: [
+          ...groupKeys.flatMap((key) =>
+            groups.get(key)!.parts.map((part) => locate(part, key)),
+          ),
+          ...question.parts.map((part) => locate(part)),
+        ],
+      };
+    });
+}
+
+const partsSignature = (parts: readonly StudioEnglishPart[]) =>
+  JSON.stringify(parts.map((part) => [part.key, part.rect]));
+const sameEnglish = (a: StudioEnglishCrop | undefined, b: StudioEnglishCrop) =>
+  Boolean(
+    a &&
+    a.key === b.key &&
+    a.label === b.label &&
+    a.groupKeys.join("\n") === b.groupKeys.join("\n") &&
+    partsSignature(a.parts) === partsSignature(b.parts),
+  );
+/** 이어 붙여야 하는 문항 — 머리가 붙었거나 본문 조각이 둘 이상 */
+export const studioEnglishNeedsStitch = (english: StudioEnglishCrop) =>
+  english.parts.length > 1;
+
+/**
+ * 묶은 문항을 크롭으로 — 문항 하나 = 크롭 하나. 같은 문항 · 같은 조각이면 그 크롭을 그대로 둔다(이어 붙인 그림 유지).
+ * 조각이 바뀐 크롭은 `stitch` 로 돌려준다 — 그림은 화면이 이어 붙여 넣는다(그때까지는 첫 본문 조각 그림).
+ * 손으로 그린 문항(영어 칸에 열쇠가 없다)은 그대로 남긴다. 아무것도 안 바뀌면 같은 배열을 돌려준다.
+ */
+export function studioEnglishCrops(
+  previous: readonly StudioCrop[],
+  questions: readonly StudioEnglishQuestion[],
+  source: (sourceId: string) => {
+    name: string;
+    grade: string;
+    level: SchoolLevel;
+  },
+): { crops: StudioCrop[]; stitch: StudioCrop[] } {
+  const byId = new Map(previous.map((crop) => [crop.id, crop]));
+  const stitch: StudioCrop[] = [];
+  const derived = questions.map((question): StudioCrop => {
+    const english: StudioEnglishCrop = {
+      key: question.key,
+      label: question.label,
+      groupKeys: question.groupKeys,
+      // 조각 그림은 쪽 영역에 한 번만 둔다 — 크롭에는 이어 붙인 한 장만
+      parts: question.parts.map((part) => ({
+        key: part.key,
+        sourceId: part.sourceId,
+        page: part.page,
+        rect: part.rect,
+        role: part.role,
+        ...(part.group ? { group: part.group } : {}),
+      })),
+    };
+    const existing = byId.get(question.id);
+    if (existing && sameEnglish(existing.english, english)) return existing;
+    const own =
+      question.parts.find((part) => part.role === "own") ?? question.parts[0];
+    const partsChanged =
+      !existing?.english ||
+      partsSignature(existing.english.parts) !== partsSignature(english.parts);
+    const meta = source(own.sourceId);
+    const crop: StudioCrop = existing
+      ? {
+          ...existing,
+          sourceId: own.sourceId,
+          page: own.page,
+          rect: own.rect,
+          english,
+          ...(partsChanged
+            ? {
+                image: own.image || existing.image,
+                reviewed: false,
+                revision: (existing.revision ?? 0) + 1,
+              }
+            : {}),
+        }
+      : {
+          id: question.id,
+          sourceId: own.sourceId,
+          sourceLabel: meta.name,
+          page: own.page,
+          rect: own.rect,
+          image: own.image,
+          content: "",
+          answer: "",
+          solution: "",
+          grade: meta.grade,
+          level: meta.level,
+          mode: "image",
+          english,
+        };
+    if (partsChanged && studioEnglishNeedsStitch(english)) stitch.push(crop);
+    return crop;
+  });
+  const derivedIds = new Set(derived.map((crop) => crop.id));
+  const kept = previous.filter(
+    (crop) => !crop.english?.key && !derivedIds.has(crop.id),
+  );
+  const crops = [...derived, ...kept];
+  const unchanged =
+    crops.length === previous.length &&
+    crops.every((crop, index) => crop === previous[index]);
+  return { crops: unchanged ? (previous as StudioCrop[]) : crops, stitch };
+}
+
+/** 겹침 — 같은 단의 영역은 서로 겹치지 않으므로, 작은 쪽의 절반 넘게 겹치면 같은 자리다. */
+function sameSpot(a: StudioRect, b: StudioRect) {
+  const width = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
+  const height = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
+  if (width <= 0 || height <= 0) return false;
+  return (
+    (width * height) / Math.min(a.width * a.height, b.width * b.height) > 0.5
+  );
+}
+
+/**
+ * 쪽을 (다시) 인식한 결과를 넣는다 — 수학 규칙 «고친 크롭은 지킨다»: 원장님이 고친 영역과 손으로 그린 영역
+ * (`fixed`)은 그대로 두고, 그 자리와 겹치는 새 영역은 버린다. 고치지 않은 옛 영역은 새 영역으로 바뀐다.
+ */
+export function studioEnglishMergePage(
+  previous: readonly StudioEnglishRegion[] | undefined,
+  next: readonly StudioEnglishRegion[],
+  fixed: readonly StudioRect[],
+): StudioEnglishRegion[] {
+  const kept = (previous ?? []).filter((region) => region.edited);
+  const taken = [
+    ...kept.map((region) => studioEnglishRect(region.box)),
+    ...fixed,
+  ];
+  return [
+    ...kept,
+    ...next.filter(
+      (region) =>
+        !taken.some((rect) => sameSpot(rect, studioEnglishRect(region.box))),
+    ),
+  ];
+}
+
+/** 조각 상자를 끌어 고쳤다 — 그 영역의 상자 · 그림을 바꾸고 «고침»을 단다. */
+export function studioEnglishMoveRegion(
+  work: StudioEnglishWork,
+  key: string,
+  rect: StudioRect,
+  image: string,
+): StudioEnglishWork {
+  const address = regionAddress(key);
+  const regions = address && work.pages[address.pageKey];
+  if (!address || !regions?.[address.index]) return work;
+  return {
+    ...work,
+    pages: {
+      ...work.pages,
+      [address.pageKey]: regions.map((region, index) =>
+        index === address.index
+          ? { ...region, box: studioEnglishBox(rect), image, edited: true }
+          : region,
+      ),
+    },
+  };
+}
+
+/** 쪽의 영역을 바꿀 때 그 쪽에서 지운 문항 · 머리 표시는 걷는다(열쇠의 차례가 새 영역의 것이 된다). */
+export const studioEnglishForgetRemoved = (
+  removed: readonly string[],
+  pageKey: string,
+) => removed.filter((key) => regionAddress(key)?.pageKey !== pageKey);
+
+/** 머리 이름표 — «[3~4]» · 범위가 안 인쇄된 ※ 안내는 «[서술형 1~]». */
+export function studioEnglishGroupLabel(
+  from: string | null,
+  to: string | null,
+) {
+  const start = parseEnglishExtractLabel(from);
+  const end = parseEnglishExtractLabel(to);
+  if (start && end && start.section === end.section)
+    return `[${start.section ? `${start.section} ` : ""}${start.n}~${end.n}]`;
+  return `[${from ?? ""}~${to ?? ""}]`;
+}
+
+/** 문항 이름 — 인쇄된 이름, 모르면 «번호 없음». */
+export const studioEnglishLabel = (english: StudioEnglishCrop) =>
+  english.label || "번호 없음";
+
+/** 이어 붙이는 자리 — 조각마다 위 좌표, 폭은 가장 넓은 조각, 조각 사이 흰 띠. */
+export function studioEnglishStitchLayout(
+  sizes: readonly { width: number; height: number }[],
+  gap = STUDIO_ENGLISH_STITCH_GAP,
+) {
+  let height = 0;
+  const tops = sizes.map((size, index) => {
+    const top = height;
+    height += size.height + (index < sizes.length - 1 ? gap : 0);
+    return top;
+  });
+  return {
+    width: Math.max(0, ...sizes.map((size) => size.width)),
+    height,
+    tops,
+  };
+}
+
+/** 흰 바탕에 조각을 왼쪽에 맞춰 위에서 아래로 그린 한 장(PNG). */
+export function drawStudioEnglishStitch(
+  pieces: readonly HTMLCanvasElement[],
+): string {
+  if (!pieces.length) throw new Error("문제 이미지를 만들 수 없습니다.");
+  const layout = studioEnglishStitchLayout(pieces);
+  const canvas = document.createElement("canvas");
+  canvas.width = layout.width;
+  canvas.height = layout.height;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("문제 이미지를 만들 수 없습니다.");
+  context.fillStyle = "#fff";
+  context.fillRect(0, 0, layout.width, layout.height);
+  pieces.forEach((piece, index) =>
+    context.drawImage(piece, 0, layout.tops[index]),
+  );
+  return canvas.toDataURL("image/png");
+}
+
+/** 잘라 둔 조각 그림들을 읽어 이어 붙인다. */
+export async function studioEnglishStitch(
+  images: readonly string[],
+  signal?: AbortSignal,
+): Promise<string> {
+  const pieces = await Promise.all(
+    images.map((image) => studioImageCanvas(image, signal)),
+  );
+  return drawStudioEnglishStitch(pieces);
+}
+
+/**
+ * 쪽 하나를 인식한다 — 수학 쪽 인식과 같은 쪽 그림을 보내고 계약대로 읽는다. 운영 본문 상한(413)은 수학과 같은
+ * 예산으로 줄여 보낸다(`aiImageBudget.ts`). 모델 답을 고치는 일(JSON 복구)은 서버가 영어용으로 한다.
+ */
+export async function requestStudioEnglishPage(
+  request: EnglishExtractPageRequest,
+  signal: AbortSignal,
+): Promise<EnglishExtractPageResponse> {
+  let image = await fitAiImageDataUrl(
+    request.imageDataUrl,
+    AI_IMAGE_BUDGET,
+    signal,
+  );
+  const send = () =>
+    fetch(ENGLISH_EXTRACT_PAGE_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(
+        englishExtractPageRequestSchema.parse({
+          ...request,
+          imageDataUrl: image.dataUrl,
+        }),
+      ),
+      signal,
+    });
+  let response = await send();
+  if (response.status === 413) {
+    // 예산 안인데도 잘렸다 — 실제 천장이 더 낮다. 절반 예산으로 한 번만 더 보낸다(수학과 같다).
+    image = await fitAiImageDataUrl(
+      request.imageDataUrl,
+      Math.floor(image.dataUrl.length / 2),
+      signal,
+    );
+    response = await send();
+  }
+  const body = englishExtractPageResponseSchema.safeParse(
+    await readAiJson(response),
+  );
+  if (!body.success)
+    throw new Error("쪽 인식 결과를 확인하지 못했습니다. 다시 시도해 주세요.");
+  return body.data;
+}

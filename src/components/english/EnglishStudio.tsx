@@ -57,14 +57,14 @@ import {
   storeExam,
   type Load,
 } from "./englishClient";
-import type { EnglishNotice, EnglishView } from "./views";
+import type { EnglishNotice, EnglishPanelView, EnglishView } from "./views";
 import type { EnglishBankMakerSeed } from "@/contracts/englishBank.contract";
 import s from "./EnglishStudio.module.css";
 
-export type { EnglishNotice, EnglishView } from "./views";
+export type { EnglishNotice, EnglishPanelView, EnglishView } from "./views";
 
 export type EnglishStudioProps = {
-  view: EnglishView;
+  view: EnglishPanelView;
   allowedMenus?: WorkspaceMenu[];
   onNavigate: (view: EnglishView) => void;
   /** 셸 modal «english-exam» — 창은 여기서 그린다(셸 `<dialog>` 가 아니다) */
@@ -94,7 +94,10 @@ function PersistentView({
   return <div hidden={!active}>{active || visited ? children : null}</div>;
 }
 
-const HEADERS: Record<EnglishView, { title: string; description: string }> = {
+const HEADERS: Record<
+  EnglishPanelView,
+  { title: string; description: string }
+> = {
   english: {
     title: "오늘의 작업",
     description: "시험 범위와 자료를 정리하고, 필요한 문제를 준비하세요.",

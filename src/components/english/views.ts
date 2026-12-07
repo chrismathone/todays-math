@@ -9,18 +9,28 @@ export const ENGLISH_VIEWS = [
   "english-maker",
   "english-library",
   "english-questions",
+  "english-studio",
 ] as const;
 export type EnglishView = (typeof ENGLISH_VIEWS)[number];
+/**
+ * 영어 패널(`EnglishStudio`)이 그리는 뷰. «문제 추출»(`english-studio`, 2026-12-07)은 수학 작업실(`StudioView`)의
+ * 영어판이 그린다 — 원장님 «수학하고 같은 디자인하면되잖아». 메뉴 값은 수학 «문제 추출»과 같은 `studio` 다.
+ */
+export type EnglishPanelView = Exclude<EnglishView, "english-studio">;
 
 export const isEnglishView = (value: string): value is EnglishView =>
   (ENGLISH_VIEWS as readonly string[]).includes(value);
+export const isEnglishPanelView = (value: string): value is EnglishPanelView =>
+  isEnglishView(value) && value !== "english-studio";
 
 export const englishViewMenu = (view: EnglishView): WorkspaceMenu =>
   view === "english"
     ? "english-school"
     : view === "english-questions"
       ? "english-library"
-      : view;
+      : view === "english-studio"
+        ? "studio"
+        : view;
 
 /** 셸 알림 줄 — `role="status"` / `"alert"` (토스트 없음). 기본은 status */
 export type EnglishNotice = (

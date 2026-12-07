@@ -256,10 +256,12 @@ function StudioProbe({
   canExport,
   documentId,
   onExport,
+  subject = "math",
 }: {
   canExport: boolean;
   documentId?: string;
   onExport: () => void;
+  subject?: "math" | "english";
 }) {
   const [value, setValue] = useState("");
   useEffect(() => {
@@ -278,6 +280,7 @@ function StudioProbe({
         자료 출력 단계 열기
       </button>
       <span data-testid="studio-document-id">{documentId ?? ""}</span>
+      <span data-testid="studio-subject">{subject}</span>
     </>
   );
 }
@@ -1677,6 +1680,14 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
     "내 문제 세트",
     "AI 문제 제작",
   ];
+  // «문제 추출»(studio) 권한이 있으면 영어에도 금 위 공용 차례 «시험지 만들기» 다음에 선다(2026-12-07)
+  const ENGLISH_NAV_WITH_STUDIO = [
+    "오늘의 작업",
+    "시험지 만들기",
+    "문제 추출",
+    "내 문제 세트",
+    "AI 문제 제작",
+  ];
   const SET_ID = "73000000-0000-4000-8000-000000000001";
 
   it.each([
@@ -1758,21 +1769,96 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
     // 구분선 기준(원장님 2026-12-07 «공용 메뉴는 상단에, 과목별 특색 메뉴는 하단으로»):
     // 수학만의 «연산대장»은 금 아래 첫 줄 — 영어에 짝이 없는 메뉴는 전부 아래 묶음이다
     expect(groupStarts()).toEqual(["연산대장"]);
-    const mathIcons = ["오늘의 작업", "시험지 만들기"].map(iconOf);
+    const mathIcons = ["오늘의 작업", "시험지 만들기", "문제 추출"].map(iconOf);
     const mathFolder = iconOf("내 시험지");
 
     fireEvent.click(brand());
     fireEvent.click(screen.getByRole("option", { name: "오늘 영어" }));
     await screen.findByRole("heading", { name: "영어 패널" });
-    expect(labels()).toEqual([...ENGLISH_NAV, "영어듣기", "자료은행"]);
+    expect(labels()).toEqual([
+      ...ENGLISH_NAV_WITH_STUDIO,
+      "영어듣기",
+      "자료은행",
+    ]);
     // 영어만의 «AI 문제 제작»은 금 아래 첫 줄
     expect(groupStarts()).toEqual(["AI 문제 제작"]);
     // 같은 자리 · 같은 일의 메뉴는 그림도 같다
-    expect(["오늘의 작업", "시험지 만들기"].map(iconOf)).toEqual(mathIcons);
+    expect(["오늘의 작업", "시험지 만들기", "문제 추출"].map(iconOf)).toEqual(
+      mathIcons,
+    );
     expect(iconOf("내 문제 세트")).toBe(mathFolder);
     // 한 제품 안에서 같은 그림이 두 번 서지 않는다(접힌 옆 메뉴는 그림만 보인다)
     const english = labels().map((name) => iconOf(name!));
     expect(new Set(english).size).toBe(english.length);
+  });
+
+  it("영어 «문제 추출»은 수학 작업실의 영어판을 따로 띄운다 — 주소 · 제품 · 뒤로가기는 다른 영어 뷰와 같다", async () => {
+    render(<UnifiedWorkspace initialData={initialData} allowedMenus={ALL} />);
+    fireEvent.click(brand());
+    fireEvent.click(screen.getByRole("option", { name: "오늘 영어" }));
+    await screen.findByRole("heading", { name: "영어 패널" });
+    fireEvent.click(nav().getByRole("button", { name: "문제 추출" }));
+    expect(window.location.hash).toBe("#english-studio");
+    expect(nav().getByRole("button", { name: "문제 추출" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(brand()).toHaveAccessibleName("제품 고르기 — 오늘 영어");
+    // 영어판 하나만 떴다 — 수학 작업실 · 영어 패널은 보이지 않는다
+    expect(
+      screen.getAllByTestId("studio-subject").map((item) => item.textContent),
+    ).toEqual(["english"]);
+    expect(screen.getByTestId("studio-document-id")).toBeEmptyDOMElement();
+    expect(screen.getByTestId("studio-export-access")).toHaveTextContent(
+      "false",
+    );
+    expect(screen.queryByRole("heading", { name: "영어 패널" })).toBeNull();
+
+    // 수학 «문제 추출»로 가면 수학 작업실이 따로 뜬다 — 영어판은 숨김으로 남는다
+    act(() => {
+      window.history.pushState(null, "", "/#studio");
+      window.dispatchEvent(new Event("popstate"));
+    });
+    expect(brand()).toHaveAccessibleName("제품 고르기 — 오늘 수학");
+    expect(
+      screen.getAllByTestId("studio-subject").map((item) => item.textContent),
+    ).toEqual(["math", "english"]);
+    act(() => {
+      window.history.pushState(null, "", "/#english-studio");
+      window.dispatchEvent(new Event("popstate"));
+    });
+    expect(brand()).toHaveAccessibleName("제품 고르기 — 오늘 영어");
+    expect(window.location.hash).toBe("#english-studio");
+    expect(mocks.studioMount).toHaveBeenCalledTimes(2);
+  });
+
+  it("«문제 추출»(studio) 권한이 없으면 영어 옆 메뉴에 없고, 영어 메뉴가 없는 계정은 #english-studio 로 영어에 들어오지 못한다", async () => {
+    window.history.replaceState(null, "", "/#english-studio");
+    const { unmount } = render(
+      <UnifiedWorkspace
+        initialData={initialData}
+        allowedMenus={["english-school", "english-library"]}
+      />,
+    );
+    expect(await screen.findByTestId("english-view")).toHaveTextContent(
+      "english",
+    );
+    expect(window.location.hash).toBe("#english");
+    expect(nav().queryByRole("button", { name: "문제 추출" })).toBeNull();
+    expect(screen.queryByTestId("studio-subject")).toBeNull();
+    unmount();
+
+    // 수학 «문제 추출»만 있는 계정 — 같은 권한이지만 영어 제품이 없으니 수학에 머문다
+    mocks.englishMount.mockClear();
+    window.history.replaceState(null, "", "/#english-studio");
+    render(
+      <UnifiedWorkspace initialData={initialData} allowedMenus={["studio"]} />,
+    );
+    await waitFor(() => expect(window.location.hash).toBe("#studio"));
+    expect(
+      screen.getAllByTestId("studio-subject").map((item) => item.textContent),
+    ).toEqual(["math"]);
+    expect(mocks.englishMount).not.toHaveBeenCalled();
   });
 
   it("금은 아래 묶음의 첫 메뉴에 붙는다 — 공통 메뉴가 하나도 없으면 금도 없다", () => {
@@ -1904,7 +1990,7 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
       nav()
         .getAllByRole("button")
         .map((button) => button.getAttribute("aria-label")),
-    ).toEqual([...ENGLISH_NAV, "영어듣기", "자료은행"]);
+    ).toEqual([...ENGLISH_NAV_WITH_STUDIO, "영어듣기", "자료은행"]);
     expect(nav().getByRole("button", { name: "오늘의 작업" })).toHaveAttribute(
       "aria-current",
       "page",

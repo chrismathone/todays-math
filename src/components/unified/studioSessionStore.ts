@@ -4,6 +4,7 @@ import type { SchoolLevel } from "./types";
 import type { StudioAiPageJob } from "./useStudioAi";
 import { PrivateStudioSessionStore } from "./privateStudioSessionStore";
 import type { DocumentSharing } from "@/contracts/privateWorkspace.contract";
+import type { StudioEnglishWork } from "./studioEnglishExtract";
 
 export interface StoredStudioSource {
   id: string;
@@ -28,6 +29,8 @@ export interface StudioSessionData {
   grade: string;
   level: SchoolLevel;
   completedPages?: StudioAiPageJob[];
+  /** 오늘 영어 «문제 추출»의 묶기 재료(쪽마다 인식한 영역 · 지운 문항). 수학 작업에는 없다. */
+  english?: StudioEnglishWork;
 }
 
 interface Envelope {
@@ -44,6 +47,11 @@ export interface StudioSessionStoreOptions {
    * 내 시험지에서 지운 뒤 다시 누른 것도 새로 시작한다. 계정 저장소(scope)가 있을 때만 뜻이 있다.
    */
   createIfMissing?: boolean;
+  /**
+   * 계정 저장소로 보내지 않고 이 브라우저(IndexedDB)에만 둔다 — 오늘 영어 «문제 추출»(2026-12-07).
+   * 영어 저장 자리가 아직 없다: 계정 저장소의 «추출한 자료»는 수학의 내 시험지에 선다.
+   */
+  localOnly?: boolean;
 }
 
 const DB_NAME = "today-math-studio-v1";
@@ -268,16 +276,21 @@ export class StudioSessionStore {
     documentId?: string,
     options: StudioSessionStoreOptions = {},
   ) {
-    this.store = scope
-      ? new PrivateStudioSessionStore(
-          scope,
-          documentId,
-          () => new LocalStudioSessionStore(scope).load(),
-          undefined,
-          undefined,
-          options,
-        )
-      : new LocalStudioSessionStore(undefined, options, documentId);
+    this.store =
+      scope && !options.localOnly
+        ? new PrivateStudioSessionStore(
+            scope,
+            documentId,
+            () => new LocalStudioSessionStore(scope).load(),
+            undefined,
+            undefined,
+            options,
+          )
+        : new LocalStudioSessionStore(
+            options.localOnly ? scope : undefined,
+            options,
+            documentId,
+          );
   }
   load() {
     return this.store.load();
