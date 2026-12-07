@@ -242,21 +242,25 @@ describe("총평 템플릿 — 분석본 → 코드 기본(지점 기본값 없�
     });
   });
 
-  it("저장 요청 — config 는 정규화해 받고, 지점 기본값 저장(saveAsTenantDefault)은 값이 무엇이든 400", () => {
+  it("저장 요청 — config 는 정규화해 받는다 · 지점 기본값 저장은 true 일 때만 400(옮겨 온 화면이 false 를 실어 보낸다)", () => {
     const ok = readTemplatePut({
       config: { ...DEFAULT_TEMPLATE, blocks: [{ id: "없는블록" }] },
     });
     expect(ok.ok).toBe(true);
     if (ok.ok)
       expect(ok.config.blocks.map((b) => b.id)).not.toContain("없는블록");
-    for (const v of [true, false, "yes", null]) {
-      expect(
-        readTemplatePut({ config: DEFAULT_TEMPLATE, saveAsTenantDefault: v }),
-      ).toEqual({
-        ok: false,
-        message: "지점 기본 템플릿 저장은 지원하지 않습니다",
-      });
-    }
+    // 칸 없음 통과 · false 통과 · true 400
+    expect(readTemplatePut({ config: DEFAULT_TEMPLATE }).ok).toBe(true);
+    expect(
+      readTemplatePut({ config: DEFAULT_TEMPLATE, saveAsTenantDefault: false })
+        .ok,
+    ).toBe(true);
+    expect(
+      readTemplatePut({ config: DEFAULT_TEMPLATE, saveAsTenantDefault: true }),
+    ).toEqual({
+      ok: false,
+      message: "지점 기본 템플릿 저장은 지원하지 않습니다",
+    });
     for (const bad of [null, "x", {}, { config: "x" }, { config: null }]) {
       expect(readTemplatePut(bad)).toEqual({
         ok: false,

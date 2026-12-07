@@ -350,8 +350,9 @@ export function resolveTemplate(analysisRaw: unknown): {
 
 /**
  * 템플릿 PUT 본문 — `{ config }` 만 받는다. config 는 진입부에서 정규화한다(모르는 블록 · 변형 제거, mathlab 그대로).
- * `saveAsTenantDefault` 는 **값이 무엇이든** 거절한다 — 지점 기본값이 없는데 조용히 무시하면
- * 부른 쪽은 저장됐다고 믿는다.
+ * `saveAsTenantDefault === true` 만 400 이다 — 지점 기본값이 없는데 조용히 무시하면 부른 쪽은 저장됐다고 믿는다.
+ * 칸이 없거나 `false` 면 통과(mathlab 화면은 늘 `false` 를 실어 보낸다 · 리드 2026-12-07). 오늘의수학 화면은
+ * 그 칸을 아예 싣지 않는다.
  */
 export function readTemplatePut(
   body: unknown,
@@ -361,7 +362,7 @@ export function readTemplatePut(
   if (!body || typeof body !== "object" || Array.isArray(body))
     return { ok: false, message: "config 가 필요합니다" };
   const b = body as Record<string, unknown>;
-  if (Object.hasOwn(b, "saveAsTenantDefault"))
+  if (b.saveAsTenantDefault === true)
     return { ok: false, message: "지점 기본 템플릿 저장은 지원하지 않습니다" };
   if (!b.config || typeof b.config !== "object" || Array.isArray(b.config))
     return { ok: false, message: "config 가 필요합니다" };
