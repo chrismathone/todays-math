@@ -27,7 +27,6 @@ import {
   PaperHead,
   SchoolStats,
 } from "./BasicAnalysis";
-import { AnalysisAdmin } from "./AnalysisAdmin";
 import s from "./ExamAnalysisHifi.module.css";
 import { SchoolTrends } from "./SchoolTrends";
 import { UploadForm } from "./UploadForm";
@@ -38,8 +37,9 @@ import { UploadForm } from "./UploadForm";
  * ⚠️ 아무것도 저장 · 호출하지 않는다. 단추는 화면 넘김과 보기 바꾸기만 한다.
  */
 
-/** 탭 셋(시험지 · 학교 경향 · 분석 관리) + 시험지 한 장 + 시험지 올리기 */
-type Tab = "papers" | "trends" | "admin";
+/** 탭 둘(시험지 · 학교 경향) + 시험지 한 장 + 시험지 올리기.
+ *  «분석 관리»는 관리 콘솔(최고관리자)로 옮겼다 — 시안 `/dev/exam-analysis-hifi/admin`(원장님 2026-12-07) */
+type Tab = "papers" | "trends";
 type Screen = Tab | "paper" | "upload";
 
 /* ───────────── 작업실 껍데기 — 실제 옆 메뉴와 같은 클래스 ───────────── */
@@ -232,7 +232,6 @@ function Pager({ text }: { text: string }) {
 const PAGE_TABS: readonly (readonly [Tab, string])[] = [
   ["papers", "시험지"],
   ["trends", "학교 경향"],
-  ["admin", "분석 관리"],
 ];
 
 function PageTabs({
@@ -592,8 +591,7 @@ function PaperScreen() {
 
 export function ExamAnalysisHifi() {
   const [screen, setScreen] = useState<Screen>("papers");
-  const tab: Tab =
-    screen === "trends" || screen === "admin" ? screen : "papers";
+  const tab: Tab = screen === "trends" ? screen : "papers";
   const top = (
     <ListTop tab={tab} onTab={setScreen} onUpload={() => setScreen("upload")} />
   );
@@ -610,12 +608,6 @@ export function ExamAnalysisHifi() {
           <>
             {top}
             <SchoolTrends />
-          </>
-        )}
-        {screen === "admin" && (
-          <>
-            {top}
-            <AnalysisAdmin />
           </>
         )}
         {screen === "upload" && (

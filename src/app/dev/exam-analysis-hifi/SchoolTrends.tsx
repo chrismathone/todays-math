@@ -741,33 +741,25 @@ export function SchoolTrends() {
 
       {stats.totalExams > 0 && (
         <>
-          {/* ── 난이도 분포 · 문항 유형 분포 ── */}
-          <div className={t.pair}>
+          {/* ── 분포 셋 — 난이도 · 유형 · 형식 (원장님 2026-12-07 «카드 크기 맞게 · 디자인 개편 괜찮음»).
+               셋 다 같은 막대 줄로 그리고 한 줄에 나란히 세워 높이를 맞춘다. 난이도만 코발트 계단,
+               유형 · 형식은 분류라 코발트 한 색 */}
+          <div className={t.trio}>
             <section className={t.card} aria-labelledby={`${panelId}-diff`}>
               <h3 id={`${panelId}-diff`} className={t.title}>
                 난이도 분포
               </h3>
               <ul className={t.diffList}>
                 {data.distributions.difficulty.map((d) => (
-                  <li key={d.difficulty} className={t.diffRow}>
-                    <span className={t.diffName}>
-                      {DIFF_LABELS[d.difficulty] || d.difficulty}
-                    </span>
-                    <span className={t.track}>
-                      <span
-                        className={t.fill}
-                        style={{
-                          width: `${Math.max(d.pct, 5)}%`,
-                          background: levelColor(d.difficulty),
-                          color: levelInk(d.difficulty),
-                        }}
-                      >
-                        {d.count}문항
-                      </span>
-                    </span>
-                    <span className={t.muted}>{d.pct}%</span>
-                    <span className={t.muted}>평균 {d.avgPoints}점</span>
-                  </li>
+                  <DistRow
+                    key={d.difficulty}
+                    name={DIFF_LABELS[d.difficulty] || d.difficulty}
+                    count={d.count}
+                    pct={d.pct}
+                    extra={`평균 ${d.avgPoints}점`}
+                    color={levelColor(d.difficulty)}
+                    ink={levelInk(d.difficulty)}
+                  />
                 ))}
               </ul>
             </section>
@@ -776,70 +768,64 @@ export function SchoolTrends() {
               <h3 id={`${panelId}-type`} className={t.title}>
                 문항 유형 분포
               </h3>
-              <ul className={t.tiles}>
+              <ul className={t.diffList}>
                 {data.distributions.questionType.map((x) => (
-                  <li key={x.questionType} className={t.tile}>
-                    <div className={t.tileHead}>
-                      <span className={t.tileName}>
-                        {TYPE_LABELS[x.questionType] || x.questionType}
-                      </span>
-                      <span
-                        className={t.badge}
-                        title="평균 난이도"
-                        style={{
-                          background: levelColor(x.avgDifficulty),
-                          color: levelInk(x.avgDifficulty),
-                        }}
-                      >
-                        {DIFF_LABELS[x.avgDifficulty] || x.avgDifficulty}
-                      </span>
-                    </div>
-                    <div className={t.big}>{x.count}문항</div>
-                    <div className={t.muted}>{x.pct}%</div>
-                  </li>
+                  <DistRow
+                    key={x.questionType}
+                    name={TYPE_LABELS[x.questionType] || x.questionType}
+                    count={x.count}
+                    pct={x.pct}
+                    extra={`난이도 ${DIFF_LABELS[x.avgDifficulty] || x.avgDifficulty}`}
+                    extraTitle="평균 난이도"
+                  />
+                ))}
+              </ul>
+            </section>
+
+            <section className={t.card} aria-labelledby={`${panelId}-fmt`}>
+              <h3 id={`${panelId}-fmt`} className={t.title}>
+                문항 형식 분포
+              </h3>
+              <ul className={t.diffList}>
+                {data.distributions.questionFormat.map((f) => (
+                  <DistRow
+                    key={f.format}
+                    name={FORMAT_LABELS[f.format] || f.format}
+                    count={f.count}
+                    pct={f.pct}
+                    extra={`평균 ${f.avgPoints}점`}
+                  />
                 ))}
               </ul>
             </section>
           </div>
 
-          {/* ── 형식 분포 · 과목·학년별 출제 분포 ── */}
-          <div className={t.pair}>
-            <section className={t.card} aria-labelledby={`${panelId}-fmt`}>
-              <h3 id={`${panelId}-fmt`} className={t.title}>
-                문항 형식 분포
+          {/* ── 과목·학년별 출제 분포 — 한 줄 전체 · 줄마다 막대와 포함 단원 (topic 첫 세그먼트 집계이지 교과서가 아니다) ── */}
+          {data.subjectTrends.length > 0 && (
+            <section className={t.card} aria-labelledby={`${panelId}-subj`}>
+              <h3 id={`${panelId}-subj`} className={t.title}>
+                과목·학년별 출제 분포
               </h3>
-              <ul className={`${t.tiles} ${t.tilesThree}`}>
-                {data.distributions.questionFormat.map((f) => (
-                  <li key={f.format} className={`${t.tile} ${t.tileCenter}`}>
-                    <div className={t.tileName}>
-                      {FORMAT_LABELS[f.format] || f.format}
-                    </div>
-                    <div className={t.big}>{f.count}문항</div>
-                    <div className={t.muted}>
-                      {f.pct}% (평균 {f.avgPoints}점)
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </section>
-
-            {/* topic 첫 세그먼트 집계이지 교과서가 아니다 */}
-            {data.subjectTrends.length > 0 && (
-              <section className={t.card} aria-labelledby={`${panelId}-subj`}>
-                <h3 id={`${panelId}-subj`} className={t.title}>
-                  과목·학년별 출제 분포
-                </h3>
-                <ul className={t.subjects}>
-                  {data.subjectTrends.map((x) => (
-                    <li key={x.subject} className={t.subject}>
-                      <div className={t.subjectHead}>
-                        <span className={t.tileName}>{x.subject}</span>
-                        <span className={t.accentText}>
-                          {x.count}문항 ({x.pct}%)
-                        </span>
-                      </div>
+              <ul className={t.subjects}>
+                {data.subjectTrends.map((x) => (
+                  <li key={x.subject} className={t.subjectRow}>
+                    <span className={t.diffName}>{x.subject}</span>
+                    <span className={t.track}>
+                      <span
+                        className={t.fill}
+                        style={{
+                          width: `${Math.max(x.pct, 5)}%`,
+                          background: "var(--learn-accent)",
+                          color: "var(--learn-on-accent)",
+                        }}
+                      >
+                        {x.count}문항
+                      </span>
+                    </span>
+                    <span className={t.subjectPct}>{x.pct}%</span>
+                    <span className={t.subjectChapters}>
                       {x.chapters.length > 0 && (
-                        <div className={t.muted}>
+                        <>
                           포함 단원:{" "}
                           {x.chapters
                             .slice(0, 4)
@@ -847,14 +833,14 @@ export function SchoolTrends() {
                             .join(" ")}
                           {x.chapters.length > 4 &&
                             ` 외 ${x.chapters.length - 4}개`}
-                        </div>
+                        </>
                       )}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-          </div>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {/* ── 출제 특징 통계 4카드 ── */}
           {data.featureCards.length > 0 && (
@@ -1063,6 +1049,47 @@ export function SchoolTrends() {
 }
 
 /* ───────────── 서브 컴포넌트 ───────────── */
+
+/** 분포 한 줄 — 이름 · 막대(문항 수) · 비율 · 덧말. 난이도 · 유형 · 형식이 같은 줄을 쓴다 */
+function DistRow({
+  name,
+  count,
+  pct,
+  extra,
+  extraTitle,
+  color = "var(--learn-accent)",
+  ink = "var(--learn-on-accent)",
+}: {
+  name: string;
+  count: number;
+  pct: number;
+  extra: string;
+  extraTitle?: string;
+  color?: string;
+  ink?: string;
+}) {
+  return (
+    <li className={t.diffRow}>
+      <span className={t.diffName}>{name}</span>
+      <span className={t.track}>
+        <span
+          className={t.fill}
+          style={{
+            width: `${Math.max(pct, 5)}%`,
+            background: color,
+            color: ink,
+          }}
+        >
+          {count}문항
+        </span>
+      </span>
+      <span className={t.muted}>{pct}%</span>
+      <span className={t.muted} title={extraTitle}>
+        {extra}
+      </span>
+    </li>
+  );
+}
 
 function StatCard({
   label,

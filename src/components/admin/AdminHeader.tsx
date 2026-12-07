@@ -8,10 +8,17 @@ export default function AdminHeader({
   identity,
   active = "branches",
   isSuperAdmin = true,
+  showExamAnalysis = false,
 }: {
   identity: { name: string; email: string };
-  active?: "srs" | "branches" | "eywa";
+  active?: "srs" | "branches" | "eywa" | "examAnalysis";
   isSuperAdmin?: boolean;
+  /**
+   * «기출분석 관리»(mathlab 분석 관리 — 레퍼런스 · 피드백/학습 · 난이도 보정 · 강사) 링크.
+   * 원장님 2026-12-07 «분석 관리는 관리자 메뉴로 — 일반 사용자에게 의미 없음». 최고관리자에게만 선다.
+   * 기출분석 메뉴를 열기 전까지는 기본 꺼짐(운영 콘솔에 빈 화면으로 가는 링크를 세우지 않는다).
+   */
+  showExamAnalysis?: boolean;
 }) {
   return (
     <header className={s.header}>
@@ -48,6 +55,15 @@ export default function AdminHeader({
               >
                 <NavigationPending icon="◷" /> SRS 현황
               </Link>
+              {showExamAnalysis && (
+                <Link
+                  className={s.workroomLink}
+                  href="/admin/exam-analysis"
+                  aria-current={active === "examAnalysis" ? "page" : undefined}
+                >
+                  <NavigationPending icon="▤" /> 기출분석 관리
+                </Link>
+              )}
             </>
           ) : (
             <Link className={s.workroomLink} href="/branch">
