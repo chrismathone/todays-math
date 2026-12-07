@@ -60,15 +60,6 @@ export function mapCounts(items: readonly ExamUploadItem[]) {
   return { mapped, unmapped };
 }
 
-/** 원본 formatBytes */
-export function formatBytes(bytes: number): string {
-  if (bytes === 0) return "0 B";
-  const k = 1024;
-  const sizes = ["B", "KB", "MB", "GB"];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return `${(bytes / Math.pow(k, i)).toFixed(1)} ${sizes[i]}`;
-}
-
 export type UploadSortKey =
   | "title"
   | "branch"
@@ -138,42 +129,6 @@ export function uploadGradeOptions(items: readonly ExamUploadItem[]): string[] {
   return Array.from(
     new Set(items.map((i) => i.grade).filter((g): g is string => !!g)),
   ).sort();
-}
-
-/** 시험지 원본이 놓이는 저장소 폴더(mathlab 꼴 열쇠) */
-export const EXAM_UPLOAD_FOLDER = "exam-analysis";
-
-/**
- * `file_urls`(쉼표로 이은 것) → 저장소 열쇠. mathlab 공개 URL(`…/uploads/exam-analysis/x.jpg`)과
- * 열쇠 그대로(`exam-analysis/x.jpg`) 둘 다 읽는다. 시험지 폴더 밖 · `..` 가 든 것은 버린다(지우기의 안전).
- */
-export function storagePathsOf(fileUrls: string | null | undefined): string[] {
-  if (!fileUrls) return [];
-  const out: string[] = [];
-  for (const raw of fileUrls.split(",")) {
-    const item = raw.trim();
-    if (!item) continue;
-    let key: string | null = null;
-    if (/^https?:\/\//.test(item)) {
-      const m = item.match(/\/(exam-analysis\/[^?#]+)(?:[?#].*)?$/);
-      key = m ? decodeURIComponent(m[1]) : null;
-    } else if (item.startsWith(`${EXAM_UPLOAD_FOLDER}/`)) {
-      key = item;
-    }
-    if (!key || key.split("/").some((s) => s === ".." || s === "")) continue;
-    out.push(key);
-  }
-  return out;
-}
-
-/** 저장소 목록 → 사용량(원본은 첫 1,000개만 센다) */
-export function storageUsageOf(
-  files: readonly { name: string; metadata?: { size?: number } | null }[],
-) {
-  return {
-    totalSize: files.reduce((sum, f) => sum + (f.metadata?.size || 0), 0),
-    fileCount: files.length,
-  };
 }
 
 /** 한 번에 받는 시험지 수의 끝 — 화면은 전부(원본 1,000)를 받아 브라우저에서 거른다 */

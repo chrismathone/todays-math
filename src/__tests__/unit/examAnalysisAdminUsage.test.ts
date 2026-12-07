@@ -8,11 +8,8 @@ import {
 } from "@/lib/exam-analysis/admin/teacherUsage";
 import {
   filterAndSortUploads,
-  formatBytes,
   mapCounts,
   mapStateOf,
-  storagePathsOf,
-  storageUsageOf,
   uploadGradeOptions,
   type ExamUploadItem,
   type UploadSortKey,
@@ -178,12 +175,6 @@ describe("업로드 정리 — 원본 admin/exam-uploads", () => {
     ).toEqual({ mapped: 1, unmapped: 1 });
   });
 
-  it("크기 글 — 원본 formatBytes", () => {
-    expect(formatBytes(0)).toBe("0 B");
-    expect(formatBytes(1536)).toBe("1.5 KB");
-    expect(formatBytes(104 * 1024 * 1024)).toBe("104.0 MB");
-  });
-
   it("거르기 · 정렬 — 검색은 제목 · 학교 · 선생님", () => {
     const items = [
       upload({
@@ -227,26 +218,6 @@ describe("업로드 정리 — 원본 admin/exam-uploads", () => {
     // 문항 수 없는 것은 -1 로 센다(원본)
     expect(ids({}, { key: "questions", dir: "desc" })).toEqual(["b", "a", "c"]);
     expect(uploadGradeOptions(items)).toEqual(["중1", "중2"]);
-  });
-
-  it("저장소 경로 — 공개 URL · 열쇠 그대로 둘 다 읽는다 · 남의 것은 버린다", () => {
-    expect(
-      storagePathsOf(
-        "https://x.supabase.co/storage/v1/object/public/uploads/exam-analysis/a.pdf,exam-analysis/b.jpg, https://elsewhere.test/c.png ,",
-      ),
-    ).toEqual(["exam-analysis/a.pdf", "exam-analysis/b.jpg"]);
-    expect(storagePathsOf("")).toEqual([]);
-    expect(storagePathsOf("exam-analysis/../secret")).toEqual([]);
-  });
-
-  it("저장소 사용량 — 파일 크기 합 · 개수", () => {
-    expect(
-      storageUsageOf([
-        { name: "a", metadata: { size: 10 } },
-        { name: "b", metadata: null },
-        { name: "c", metadata: { size: 5 } },
-      ]),
-    ).toEqual({ totalSize: 15, fileCount: 3 });
   });
 });
 
