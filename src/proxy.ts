@@ -22,6 +22,10 @@ import {
 import { routeAccessFor } from "@/lib/routeAccess";
 import { isTextbookEditorialRead } from "@/lib/textbook/render/editorialAssets";
 import { accountRouteAllowed } from "@/lib/accountRouteAccess";
+import {
+  examAnalysisHiddenStatus,
+  isExamAnalysisApiPath,
+} from "@/lib/exam-analysis/gate";
 import { ontologyMachineRoute } from "@/lib/math-ontology/access/readPolicy";
 import { recordAudit } from "@/lib/audit";
 import { isLabPath } from "@/lib/labPath";
@@ -289,6 +293,20 @@ export const proxy = auth(async (req) => {
         },
       });
     if (!allowed) {
+      // 기출분석은 열기 전(`EXAM_ANALYSIS_OPEN`) 최고관리자 밖에는 있는 줄도 모르게 404(2026-12-07).
+      if (
+        account.approvalStatus === "approved" &&
+        isExamAnalysisApiPath(pathname) &&
+        examAnalysisHiddenStatus() === 404
+      )
+        return rejected(
+          req,
+          NextResponse.json(
+            { error: { code: "NOT_FOUND", message: "찾을 수 없습니다." } },
+            { status: 404 },
+          ),
+          { userId: user.id },
+        );
       if (pathname.startsWith("/api/"))
         return rejected(
           req,

@@ -5,6 +5,7 @@ import {
   WORKSPACE_PRODUCTS,
   WORKSPACE_SELECTABLE_MENUS,
   workspaceMenuOptionsOf,
+  workspacePreviewMenus,
   type WorkspaceMenu,
   type WorkspaceProduct,
 } from "./accountAccess.contract";
@@ -31,9 +32,12 @@ export type BranchOwnerMenus = {
 };
 
 const currentMenuSchema = z.enum(WORKSPACE_MENUS.map((menu) => menu.id));
-/** 관리 화면에서 고르는 메뉴(«시험지 · 내보내기»는 2026-10-19부터 고르지 않는다 — 저장값만 보존). */
+/** 관리 화면에서 고르는 메뉴(«시험지 · 내보내기»는 2026-10-19부터 고르지 않는다 — 저장값만 보존).
+ *  아직 모두에게 열지 않은 메뉴(`EXAM_ANALYSIS_OPEN`)도 원장은 고르지 않는다 — 지난 값은 보존한다. */
 const SELECTABLE = new Set<string>(
-  WORKSPACE_SELECTABLE_MENUS.map((menu) => menu.id),
+  WORKSPACE_SELECTABLE_MENUS.map((menu) => menu.id).filter(
+    (menu) => !workspacePreviewMenus().includes(menu),
+  ),
 );
 export const branchOwnerMenusUpdateSchema = z.strictObject({
   menus: z
@@ -53,16 +57,18 @@ export function branchOwnerMenuItems(
   branchId: string,
 ): BranchOwnerMenuItem[] {
   return WORKSPACE_PRODUCTS.flatMap(({ id: product }) =>
-    workspaceMenuOptionsOf(product, branchId).map((option) => {
-      const open = !ceilingDisabled.includes(option.permission);
-      return {
-        menu: option.permission,
-        label: option.label,
-        product,
-        open,
-        on: open && !ownerDisabled.includes(option.permission),
-      };
-    }),
+    workspaceMenuOptionsOf(product, branchId)
+      .filter((option) => SELECTABLE.has(option.permission))
+      .map((option) => {
+        const open = !ceilingDisabled.includes(option.permission);
+        return {
+          menu: option.permission,
+          label: option.label,
+          product,
+          open,
+          on: open && !ownerDisabled.includes(option.permission),
+        };
+      }),
   );
 }
 

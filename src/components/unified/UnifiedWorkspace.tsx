@@ -177,6 +177,15 @@ const OntologyWorkspace = dynamic(
     ),
   },
 );
+const ExamAnalysisView = dynamic(
+  () => import("@/components/exam-analysis/ExamAnalysisView"),
+  {
+    ssr: false,
+    loading: () => (
+      <WorkProgress className={s.loading} label="기출분석을 여는 중입니다…" />
+    ),
+  },
+);
 const EnglishStudio = dynamic(
   () => import("@/components/english/EnglishStudio"),
   {
@@ -211,8 +220,11 @@ const EnglishResourceBank = dynamic(
 type View = Exclude<WorkspaceMenu, "english-school"> | EnglishView | "ontology";
 /**
  * 옆 메뉴의 짜임은 두 제품이 한 벌이다(원장님 2026-10-08 «왼쪽에 많은 탭을 둬도 되지만 편의상 수학 · 영어로
- * 구분한 것 — 통일»). `common` 은 두 제품에 같은 자리 · 같은 일로 서는 메뉴(오늘의 작업 → 시험지 만들기 →
- * 문항을 얻는 길 → 내 보관함)이고 위에 선다. `own` 은 그 제품에만 있는 메뉴이고 금 아래에 선다.
+ * 구분한 것 — 통일»). **구분선이 기준이다**(원장님 2026-12-07 «공용 메뉴는 상단에, 별도 과목별 특색 메뉴는
+ * 하단으로 · 구분선 기준»): `common` 은 두 제품에 다 있는 메뉴이고 금 위에, 같은 차례로 선다 —
+ * 오늘의 작업 → 시험지 만들기 → 문제 추출 → 기출분석 → 내 보관함. `own` 은 그 제품에만 있는 메뉴이고 금 아래에 선다.
+ * 영어의 문제 추출 · 기출분석은 기능이 생길 때 같은 차례에 끼운다(그때까지 수학 «문제 추출»은 공용 자리에 둔다).
+ * 🔴 수학 «기출분석»(`examAnalysis`)도 금 위 — «문제 추출» 다음 · «내 시험지» 앞이다(영어에도 생긴다).
  * 같은 자리의 메뉴는 그림(`icon`)과 좁은 화면의 짧은 이름(`short`)도 맞춘다.
  */
 type NavItem = {
@@ -238,17 +250,18 @@ const mathNav: NavItem[] = [
     group: "common",
   },
   {
-    id: "arithmetic",
-    label: "연산대장",
-    short: "연산대장",
-    icon: "calculator",
-    group: "common",
-  },
-  {
     id: "studio",
     label: "문제 추출",
     short: "문제 추출",
     icon: "crop",
+    group: "common",
+  },
+  // 2026-12-07 원장님 — 금 위(두 과목 공용 · 영어에도 생길 메뉴), «문제 추출» 바로 다음. 열기 전에는 최고관리자만(EXAM_ANALYSIS_OPEN)
+  {
+    id: "examAnalysis",
+    label: "기출분석",
+    short: "기출분석",
+    icon: "exam",
     group: "common",
   },
   {
@@ -266,6 +279,14 @@ const mathNav: NavItem[] = [
     group: "common",
   },
   // 여기부터 수학만의 메뉴 — 금 아래
+  // 연산대장은 수학만의 메뉴라 금 아래 첫 줄(원장님 2026-12-07 — 전에는 «시험지 만들기» 바로 아래였다)
+  {
+    id: "arithmetic",
+    label: "연산대장",
+    short: "연산대장",
+    icon: "calculator",
+    group: "own",
+  },
   {
     id: "textbook",
     label: "교재 제작",
@@ -311,7 +332,7 @@ const mathNav: NavItem[] = [
     group: "own",
   },
 ];
-/** 오늘의 영어 옆 메뉴 — 위 넷은 수학의 같은 자리와 짝이고, 영어듣기 · 자료은행은 영어만의 메뉴다. */
+/** 오늘의 영어 옆 메뉴 — 위 셋은 수학의 같은 자리와 짝이고, AI 문제 제작 · 영어듣기 · 자료은행은 영어만의 메뉴다. */
 const englishNav: NavItem[] = [
   {
     id: "english",
@@ -328,13 +349,6 @@ const englishNav: NavItem[] = [
     group: "common",
   },
   {
-    id: "english-maker",
-    label: "AI 문제 제작",
-    short: "AI 제작",
-    icon: "spark",
-    group: "common",
-  },
-  {
     id: "english-library",
     label: "내 문제 세트",
     short: "문제 세트",
@@ -342,6 +356,14 @@ const englishNav: NavItem[] = [
     group: "common",
   },
   // 여기부터 영어만의 메뉴 — 금 아래
+  // AI 문제 제작은 영어만의 메뉴라 금 아래 첫 줄(원장님 2026-12-07)
+  {
+    id: "english-maker",
+    label: "AI 문제 제작",
+    short: "AI 제작",
+    icon: "spark",
+    group: "own",
+  },
   {
     id: "english-listening",
     label: "영어듣기",
@@ -660,6 +682,8 @@ function UnifiedWorkspaceContent({
     crops: StudioCrop[];
   }>();
   const [opened, setOpened] = useState<Set<View>>(() => new Set());
+  // 기출분석에서 옆 메뉴 «기출분석»을 다시 누르면 목록으로(시험지 화면에 «목록으로» 단추를 두지 않는다 — 원장님 2026-12-07)
+  const [examAnalysisHome, setExamAnalysisHome] = useState(0);
   const [bankEntry, setBankEntry] = useState<{
     q?: string;
     grade?: string;
@@ -1671,42 +1695,33 @@ function UnifiedWorkspaceContent({
             </div>
           )}
         </div>
-        {product === "english"
-          ? canCreateEnglishExam &&
-            view !== "english-listening" &&
-            view !== "english-bank" && (
-              <button
-                className={s.newButton}
-                aria-label="새 시험 등록"
-                title={sidebarCollapsed ? "새 시험 등록" : undefined}
-                onClick={() => setModal("english-exam")}
-              >
-                <Icon name="plus" />
-                <span>새 시험 등록</span>
-              </button>
-            )
-          : // 수학의 «새 시험지 만들기» 단추는 걷었다(원장님 2026-10-17) — 새 시험지는 홈 · «내 시험지»의 «새 시험지»로 만든다.
-            // 🔴 둘 다 없는 계정(출력 · 자료 제작 메뉴만)에는 새 시험지를 여는 길이 이것뿐이라 그때만 남긴다.
-            canCreate &&
-            !can("library") &&
-            !can("home") && (
-              <button
-                className={s.newButton}
-                aria-label="새 시험지 만들기"
-                title={sidebarCollapsed ? "새 시험지 만들기" : undefined}
-                onClick={() => setModal("new")}
-              >
-                <Icon name="plus" />
-                <span>새 시험지 만들기</span>
-              </button>
-            )}
+        {/* 옆 메뉴는 두 제품이 같은 짜임 — 브랜드 바로 아래가 메뉴다.
+            영어의 «새 시험 등록» 단추는 걷었다(원장님 2026-12-07 «오늘 영어 좌측메뉴도 구조를 오늘 수학과 동일하게»).
+            시험 등록은 «오늘의 작업» 머리의 단추로 연다 — 등록 권한(english-school)이 곧 그 화면의 권한이라 길이 끊기지 않는다.
+            수학의 «새 시험지 만들기» 단추도 걷었다(원장님 2026-10-17) — 새 시험지는 홈 · «내 시험지»의 «새 시험지»로 만든다.
+            🔴 수학은 둘 다 없는 계정(출력 · 자료 제작 메뉴만)에 새 시험지를 여는 길이 이것뿐이라 그때만 남긴다. */}
+        {product === "math" && canCreate && !can("library") && !can("home") && (
+          <button
+            className={s.newButton}
+            aria-label="새 시험지 만들기"
+            title={sidebarCollapsed ? "새 시험지 만들기" : undefined}
+            onClick={() => setModal("new")}
+          >
+            <Icon name="plus" />
+            <span>새 시험지 만들기</span>
+          </button>
+        )}
         <WorkspaceNavigation
           items={availableNav}
           view={view}
           ownStart={ownStart}
           collapsed={sidebarCollapsed}
           outputCount={selected.length}
-          onNavigate={navigate}
+          onNavigate={(id) => {
+            if (id === "examAnalysis" && view === "examAnalysis")
+              setExamAnalysisHome((n) => n + 1);
+            navigate(id);
+          }}
           onPrepare={(id) => {
             if (id === "bank" || id === "studio") {
               void (id === "bank" ? loadMathBuilder() : loadStudioView()).catch(
@@ -2094,6 +2109,15 @@ function UnifiedWorkspaceContent({
                   />
                 </main>
               )}
+              {can("examAnalysis") &&
+                (opened.has("examAnalysis") || view === "examAnalysis") && (
+                  <main
+                    hidden={view !== "examAnalysis"}
+                    className={s.viewContent}
+                  >
+                    <ExamAnalysisView key={examAnalysisHome} />
+                  </main>
+                )}
               {can("ontology") &&
                 (opened.has("ontology") || view === "ontology") && (
                   <main hidden={view !== "ontology"} className={s.viewContent}>

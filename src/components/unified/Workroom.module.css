@@ -40,13 +40,6 @@
   color: #e1cbd2;
   scrollbar-color: #805e6c transparent;
 }
-.workspace[data-product="english"] .newButton {
-  background: var(--learn-accent);
-  border-color: #cb6578;
-}
-.workspace[data-product="english"] .newButton:hover {
-  background: var(--learn-accent-hover);
-}
 .workspace[data-product="english"] .navigation button {
   color: #d9c2ca;
 }
