@@ -2631,7 +2631,8 @@ describe("문항 읽기를 맡는 함수(오늘 영어 ③ · 2026-12-08)", () =
       signal: AbortSignal,
       mode: StudioAiCropReadMode,
     ) => Promise<
-      Partial<StudioCrop> | ((current: StudioCrop) => Partial<StudioCrop>)
+      | Partial<StudioCrop>
+      | ((current: StudioCrop) => Partial<StudioCrop> | null)
     >,
     initial = [crop("a"), crop("b")],
   ) {
@@ -2786,6 +2787,66 @@ describe("문항 읽기를 맡는 함수(오늘 영어 ③ · 2026-12-08)", () =
       reviewed: false,
       revision: 1,
     });
+  });
+
+  it("고침 함수를 돌려주면 판으로 버리지 않는다 — 읽는 사이 · 기다리는 사이 판만 오른 고침이 있어도 넣고, null 이면 버린다(리드 검토 ③ · 2026-12-08)", async () => {
+    const gates = [
+      deferred<(current: StudioCrop) => Partial<StudioCrop> | null>(),
+      deferred<(current: StudioCrop) => Partial<StudioCrop> | null>(),
+    ];
+    const reader = vi
+      .fn<
+        (
+          item: StudioCrop,
+        ) => Promise<(current: StudioCrop) => Partial<StudioCrop> | null>
+      >()
+      .mockReturnValueOnce(gates[0].promise)
+      .mockReturnValueOnce(gates[1].promise)
+      .mockResolvedValue((current) => ({ content: `읽음 ${current.id}` }));
+    const { result } = mountReader(reader, [crop("a"), crop("b"), crop("c")]);
+    let pending!: Promise<void>;
+    act(() => {
+      pending = result.current.processCrops("ocr", ["a", "b", "c"]);
+    });
+    await waitFor(() => expect(reader).toHaveBeenCalledTimes(2));
+    // 읽는 사이(a) · 기다리는 사이(c) 출력 방식을 바꿔 판이 올랐다
+    act(() =>
+      result.current.setCrops((previous) =>
+        previous.map((item) =>
+          item.id === "a" || item.id === "c"
+            ? { ...item, mode: "text", modeManual: true, revision: 1 }
+            : item,
+        ),
+      ),
+    );
+    gates[0].resolve((current) => ({ content: `읽음 ${current.id}` }));
+    gates[1].resolve(() => null);
+    await act(() => pending);
+    // c 는 버리지 않고 기다린 뒤의 크롭(바뀐 출력 방식)으로 읽는다
+    expect(reader.mock.calls[2][0]).toMatchObject({ id: "c", mode: "text" });
+    expect(result.current.crops).toEqual([
+      expect.objectContaining({
+        id: "a",
+        content: "읽음 a",
+        mode: "text",
+        reviewed: false,
+        revision: 2,
+      }),
+      expect.objectContaining({ id: "b", content: "" }),
+      expect.objectContaining({
+        id: "c",
+        content: "읽음 c",
+        mode: "text",
+        revision: 2,
+      }),
+    ]);
+    expect(
+      result.current.cropJobs.map((job) => [job.cropId, job.state]),
+    ).toEqual([
+      ["a", "complete"],
+      ["b", "cancelled"],
+      ["c", "complete"],
+    ]);
   });
 
   it("③ 을 떠나면 아직 시작 안 한 읽기만 대기열에서 뺀다 — 도는 것은 끝까지 받는다(리드 검토 4)", async () => {

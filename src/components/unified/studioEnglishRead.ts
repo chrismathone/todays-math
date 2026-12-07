@@ -215,6 +215,21 @@ export function studioEnglishSaveHead(
   };
 }
 
+/** 지금 크롭들에서 그 머리의 조각 지문 — 머리를 쓰는 문항이 없으면 undefined. */
+export function studioEnglishHeadSignature(
+  crops: readonly StudioCrop[],
+  key: string,
+): string | undefined {
+  for (const crop of crops) {
+    if (!crop.english?.groupKeys.includes(key)) continue;
+    const head = studioEnglishReadBundle(crop.english).heads.find(
+      (item) => item.key === key,
+    );
+    if (head) return studioEnglishPartsSignature(head.parts);
+  }
+  return undefined;
+}
+
 /** 머리 글이 바뀌었나 — 보이는 글(발문 줄 · 공통 지문 · 각주)만 본다. 모델 경고만 바뀐 것은 같은 글이다. */
 export const studioEnglishHeadTextChanged = (
   before: EnglishExtractGroupFields | undefined,
@@ -225,17 +240,23 @@ export const studioEnglishHeadTextChanged = (
 
 /**
  * 읽은 문항 칸을 넣는 고침 — 넣을 때의 문항(`current`)에 `read` 만 갈아 끼운다(읽는 사이 바뀐 이름 · 머리 열쇠를 되돌리지
- * 않는다). 읽는 사이 칸이 바뀌었으면(손으로 고쳤다) 넣지 않는다.
+ * 않는다). 맞는지는 판이 아니라 «읽은 조각 지문»으로 가린다(리드 검토 ③ · 2026-12-08) — 출력 방식 · 이름 · 검수 표시처럼
+ * 판만 올린 고침으로는 버리지 않는다. 버리는(null) 것은 둘: 본문 조각이 바뀌었다(«다시 읽기 필요»로 남아 자동 읽기가 새
+ * 조각을 읽는다) · 읽는 사이 칸이 바뀌었다(손으로 고쳤다 — 덮지 않는다).
  */
 export const studioEnglishReadPatch =
   (
     target: StudioEnglishCrop,
     read: StudioEnglishRead<EnglishExtractQuestionFields>,
   ) =>
-  (current: StudioCrop): Partial<StudioCrop> =>
-    current.english && current.english.read === target.read
+  (current: StudioCrop): Partial<StudioCrop> | null =>
+    current.english &&
+    studioEnglishPartsSignature(
+      studioEnglishReadBundle(current.english).own,
+    ) === read.parts &&
+    current.english.read === target.read
       ? { english: { ...current.english, read } }
-      : {};
+      : null;
 
 /**
  * 머리를 고쳤다 — 그 머리를 쓰는 문항 가운데 검수 완료였던 것은 검수를 푼다(보이는 글이 바뀌었다).

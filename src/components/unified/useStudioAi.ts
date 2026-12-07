@@ -100,12 +100,15 @@ export type StudioAiCropReader = (
   signal: AbortSignal,
   mode: StudioAiCropReadMode,
 ) => Promise<
-  Partial<StudioCrop> | ((current: StudioCrop) => Partial<StudioCrop>)
+  Partial<StudioCrop> | ((current: StudioCrop) => Partial<StudioCrop> | null)
 >;
 /**
  * 읽기의 뜻 — `processCrops(…, mode)` 로 받아 그 작업 항목에만 붙여 읽기 함수에 넘긴다(기본 auto). 다시 시도는 실패한
  * 작업의 뜻을 그대로 쓴다. 작업이 끝나면(성공 · 실패 · 취소 · 버림) 같이 사라져 다음 작업에 남지 않는다(리드 검토 2026-12-08).
- * 고침 함수를 돌려주면 넣을 때의 크롭에 맞춰 부른다 — 읽는 사이 바뀐 칸을 시작 때의 복사본으로 되돌리지 않는다.
+ * 고침 함수를 돌려주면 넣을 때의 크롭에 맞춰 부른다 — 읽는 사이 바뀐 칸을 시작 때의 복사본으로 되돌리지 않는다. 이때는
+ * 맞는지도 그 함수가 가린다(null 이면 버린다 · 영어 — 읽은 조각 지문): 판이 올랐다는 것만으로 버리지 않는다(리드 검토 ③).
+ * 고침 그대로를 돌려주면 수학 크롭과 같은 규칙이다(시작한 뒤 판이 바뀌었으면 버린다).
+ * 읽기는 시작할 때의 크롭을 읽는다 — 기다리는 사이 바뀐 크롭을 대기열에 넣을 때의 복사본으로 읽지 않는다.
  */
 export type StudioAiCropReadMode = "auto" | "explicit" | "force";
 
@@ -995,57 +998,87 @@ export function useStudioAi({
       entry.skipped = true;
       update({ state: "cancelled" });
     };
+    // 바뀐 칸이 있으면 검수를 풀고 판을 올린다 — 넣을 때의 크롭에 맞춰 센다
+    const withReview = (
+      current: StudioCrop,
+      patch: Partial<StudioCrop>,
+    ): Partial<StudioCrop> =>
+      (Object.keys(patch) as (keyof StudioCrop)[]).some(
+        (key) => JSON.stringify(patch[key]) !== JSON.stringify(current[key]),
+      )
+        ? { ...patch, reviewed: false, revision: (current.revision ?? 0) + 1 }
+        : patch;
+    const reader = job.action === "ocr" ? latest.current.cropReader : undefined;
     try {
       if (stale()) return;
-      if (!matches()) return skip();
-      if (job.action === "solution" && !snapshot.content.trim())
-        throw new Error(
-          "문제 내용을 먼저 입력하거나 문자 인식을 실행해 주세요.",
-        );
-      update({ state: "running", startedAt: Date.now() });
-      const reader =
-        job.action === "ocr" ? latest.current.cropReader : undefined;
       if (reader) {
+        const start = latest.current.crops.find(
+          (crop) => crop.id === snapshot.id,
+        );
+        if (!start) return skip();
+        update({ state: "running", startedAt: Date.now() });
         const result = await reader(
-          snapshot,
+          start,
           controller.signal,
           entry.mode ?? "auto",
         );
         if (stale()) return;
-        if (!matches()) return skip();
-        // 바뀐 칸이 있으면 검수를 풀고 판을 올린다 — 넣을 때의 크롭에 맞춰 센다
-        const patchFor = (current: StudioCrop): Partial<StudioCrop> => {
-          const patch = typeof result === "function" ? result(current) : result;
-          const changed = (Object.keys(patch) as (keyof StudioCrop)[]).some(
-            (key) =>
-              JSON.stringify(patch[key]) !== JSON.stringify(current[key]),
+        if (typeof result === "function") {
+          // 읽기 함수가 맞는지를 가린다 — 판 · 출력 방식 · 검수 표시가 바뀐 것으로는 버리지 않는다
+          const patchFor = (current: StudioCrop) => {
+            const patch = result(current);
+            return patch && withReview(current, patch);
+          };
+          const now = latest.current.crops.find(
+            (crop) => crop.id === snapshot.id,
           );
-          return changed
-            ? {
-                ...patch,
-                reviewed: false,
-                revision: (current.revision ?? 0) + 1,
-              }
-            : patch;
-        };
-        const appliedPatch = patchFor(snapshot);
+          const applied = now && patchFor(now);
+          if (!now || !applied) return skip();
+          entry.expected = { ...now, ...applied };
+          setCrops((previous) =>
+            stale()
+              ? previous
+              : previous.map((crop) => {
+                  if (crop.id !== snapshot.id) return crop;
+                  const patch = patchFor(crop);
+                  return patch ? { ...crop, ...patch } : crop;
+                }),
+          );
+          update({ state: "complete" });
+          return;
+        }
+        // 고침 그대로 — 수학 크롭과 같은 규칙(시작한 뒤 판이 바뀌었으면 버린다)
+        if (
+          !cropSnapshotMatches(
+            latest.current.crops.find((crop) => crop.id === snapshot.id),
+            start,
+          )
+        )
+          return skip();
+        const appliedPatch = withReview(start, result);
         pendingCropApplications.current.push({
           entry,
-          expected: { ...snapshot, ...appliedPatch },
+          expected: { ...start, ...appliedPatch },
         });
-        entry.expected = { ...snapshot, ...appliedPatch };
+        entry.expected = { ...start, ...appliedPatch };
         setCrops((previous) =>
           stale()
             ? previous
             : previous.map((crop) =>
-                cropSnapshotMatches(crop, snapshot)
-                  ? { ...crop, ...patchFor(crop) }
+                cropSnapshotMatches(crop, start)
+                  ? { ...crop, ...appliedPatch }
                   : crop,
               ),
         );
         update({ state: "complete" });
         return;
       }
+      if (!matches()) return skip();
+      if (job.action === "solution" && !snapshot.content.trim())
+        throw new Error(
+          "문제 내용을 먼저 입력하거나 문자 인식을 실행해 주세요.",
+        );
+      update({ state: "running", startedAt: Date.now() });
       const response = await ai.run(
         {
           action: job.action,

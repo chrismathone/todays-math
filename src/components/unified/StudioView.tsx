@@ -98,6 +98,7 @@ import {
   requestStudioEnglishRead,
   studioEnglishCropReadState,
   studioEnglishHeadEdited,
+  studioEnglishHeadSignature,
   studioEnglishHeadTextChanged,
   studioEnglishNeedsRead,
   studioEnglishReadBundle,
@@ -779,6 +780,13 @@ export default function StudioView({
             shared,
           );
           if (response.kind !== "group" || !mounted.current) return;
+          // 읽는 사이 머리 조각이 바뀌었으면 버린다 — «다시 읽기 필요»로 남아 자동 읽기가 새 조각을 읽는다.
+          // 판(출력 방식 · 검수 표시)은 보지 않는다 — 읽은 조각 지문으로만 가린다(리드 검토 ③)
+          if (
+            studioEnglishHeadSignature(latestCrops.current, head.key) !==
+            signature
+          )
+            return;
           englishHeadsRead.current.set(head.key, signature);
           // 읽는 동안 원장님이 머리를 고쳤으면 덮지 않는다(수학 «고친 문항은 덮지 않는다»)
           if (latestEnglishWork.current.heads?.[head.key] !== before) return;
@@ -810,7 +818,8 @@ export default function StudioView({
       signal,
     );
     if (response.kind !== "question") return {};
-    // 넣을 때의 문항에 `read` 만 — 읽는 사이 바뀐 이름을 되돌리지 않는다(리드 검토 6)
+    // 넣을 때의 문항에 `read` 만 — 읽는 사이 바뀐 이름을 되돌리지 않는다(리드 검토 6). 맞는지는 판이 아니라 본문 조각
+    // 지문으로 가린다(리드 검토 ③) — 출력 방식 · 검수 표시를 바꿔도 넣고, 조각이 바뀌었으면 버린다(«다시 읽기 필요»)
     return studioEnglishReadPatch(target, {
       fields: response.fields,
       parts: studioEnglishPartsSignature(bundle.own),

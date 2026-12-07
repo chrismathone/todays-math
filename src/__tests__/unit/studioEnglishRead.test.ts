@@ -324,25 +324,49 @@ describe("읽기의 뜻 — 자동 · 누른 읽기 · 처음부터(리드 검�
     expect(studioEnglishHeadTextChanged(undefined, headFields())).toBe(true);
   });
 
-  it("읽은 칸은 그때의 문항에 넣는다 — 읽는 동안 바뀐 이름은 그대로, 읽는 동안 칸이 바뀌었으면 넣지 않는다", () => {
+  it("읽은 칸은 그때의 문항에 넣는다 — 판만 오른 고침(이름 · 출력 방식 · 검수 표시)은 버릴 까닭이 아니다. 본문 조각이 바뀌었거나 손으로 고쳤으면 버린다(null)", () => {
     const three = byLabel(cropsOf(allPages()), "3");
-    const read = { fields: questionFields({ prompt: "읽음" }), parts: "p" };
+    const own = studioEnglishReadBundle(three.english!).own;
+    const read = {
+      fields: questionFields({ prompt: "읽음" }),
+      parts: studioEnglishPartsSignature(own),
+    };
     const patch = studioEnglishReadPatch(three.english!, read);
     const renamed = {
       ...three,
+      mode: "image" as const,
+      modeManual: true,
+      reviewed: true,
+      revision: 7,
       english: { ...three.english!, label: "3-1" },
     };
     expect(patch(renamed)).toEqual({
       english: { ...renamed.english, read },
     });
+    // ② 에서 본문 조각을 옮겼다 — 읽은 조각과 지문이 다르다
+    const moved = {
+      ...three,
+      english: {
+        ...three.english!,
+        parts: three.english!.parts.map((part) =>
+          part.role === "own"
+            ? {
+                ...part,
+                rect: { ...part.rect, height: part.rect.height + 0.01 },
+              }
+            : part,
+        ),
+      },
+    };
+    expect(patch(moved)).toBeNull();
     const handEdited = {
       ...three,
       english: {
         ...three.english!,
-        read: { fields: questionFields(), parts: "p", edited: true as const },
+        read: { ...read, fields: questionFields(), edited: true as const },
       },
     };
-    expect(patch(handEdited)).toEqual({});
+    expect(patch(handEdited)).toBeNull();
   });
 });
 

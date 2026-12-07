@@ -95,7 +95,10 @@ const passage =
   "M: Hi.\nW: Hello (   ) _____ [go/went] <u>this</u>.\n\nSecond paragraph.";
 let readRespond: (body: ReadBody) => Response;
 /** 읽기 응답을 붙잡아 둔다 — 풀면 그때의 `readRespond` 로 답한다. 끊으면(취소) 끊김으로 돌아간다. */
-let holdReads = false;
+let holdReads: boolean | ((body: ReadBody) => boolean) = false;
+/** 이번 응답의 3번 발문 · 머리 발문 줄(비우면 보통 응답) */
+let prompt3Now = prompt3;
+let headText: string | null = null;
 const heldReads: (() => void)[] = [];
 const releaseReads = () => {
   holdReads = false;
@@ -113,7 +116,8 @@ const readResponse = (body: ReadBody) =>
     ? Response.json({
         kind: "group",
         fields: {
-          instruction: `[머리 ${++headCount}] 다음 글을 읽고 물음에 답하시오.`,
+          instruction:
+            headText ?? `[머리 ${++headCount}] 다음 글을 읽고 물음에 답하시오.`,
           passage: "Shared passage.",
           notes: ["*foothold 발판, 기반"],
           warnings: [],
@@ -122,7 +126,7 @@ const readResponse = (body: ReadBody) =>
     : Response.json({
         kind: "question",
         fields: {
-          prompt: body.label === "3" ? prompt3 : `${body.label}번 발문`,
+          prompt: body.label === "3" ? prompt3Now : `${body.label}번 발문`,
           points: 2.7,
           given: "",
           passage,
@@ -148,6 +152,8 @@ beforeEach(() => {
   headCount = 0;
   readRespond = readResponse;
   holdReads = false;
+  prompt3Now = prompt3;
+  headText = null;
   heldReads.length = 0;
   holdImages = false;
   heldImages.length = 0;
@@ -194,7 +200,12 @@ beforeEach(() => {
             Number(/page(\d+)$/.exec(String(body.imageDataUrl))?.[1]),
           );
         if (url === ENGLISH_READ) {
-          if (!holdReads) return readRespond(body as unknown as ReadBody);
+          if (
+            !(typeof holdReads === "function"
+              ? holdReads(body as unknown as ReadBody)
+              : holdReads)
+          )
+            return readRespond(body as unknown as ReadBody);
           return new Promise<Response>((resolve, reject) => {
             heldReads.push(() =>
               resolve(readRespond(body as unknown as ReadBody)),
@@ -1021,5 +1032,119 @@ describe("④ 로 담기 — 수학 ③ 과 같은 자리", () => {
           problem.content === "",
       ),
     ).toBe(true);
+  });
+});
+
+/**
+ * 영어 읽기 결과는 판이 아니라 «읽은 조각 지문»으로 가린다(리드 검토 ③ · 2026-12-08). 출력 방식 · 이름 · 검수 표시처럼
+ * 판만 올린 고침은 결과를 버릴 까닭이 아니다. 조각이 바뀌었으면 버리고 «다시 읽기 필요» — 자동 읽기가 새 조각을 읽는다.
+ */
+describe("읽기 결과는 읽은 조각 지문으로 가린다", () => {
+  const toCrop = (view: ReturnType<typeof open>) =>
+    view.rerender(
+      <DevAiProvider>
+        <StudioView
+          subject="english"
+          onAdd={vi.fn()}
+          onExport={vi.fn()}
+          stepRequest={{ id: 1, step: "crop" }}
+        />
+      </DevAiProvider>,
+    );
+
+  it("읽는 사이 «출력»을 원본 이미지로 바꿔도 읽은 결과가 들어간다", async () => {
+    open();
+    await startExam();
+    await review();
+    await readAll();
+    goToPage(0);
+    await screen.findByRole("article", { name: "문항 3 인식 결과" });
+    const output = () =>
+      within(card("3")).getByRole("combobox", { name: "문항 3 출력 방식" });
+    expect(output()).toHaveDisplayValue("인식한 텍스트");
+    holdReads = (body) => body.kind === "question";
+    prompt3Now = "새로 읽은 발문";
+    fireEvent.click(
+      within(card("3")).getByRole("button", { name: "다시 인식" }),
+    );
+    await waitFor(() => expect(heldReads).toHaveLength(1));
+    fireEvent.change(output(), { target: { value: "image" } });
+    releaseReads();
+    await waitFor(() =>
+      expect(within(card("3")).getByText("새로 읽은 발문")).toBeVisible(),
+    );
+    expect(output()).toHaveDisplayValue("원본 이미지");
+    expect(within(card("3")).getByText("인식 완료")).toBeVisible();
+  });
+
+  it("읽는 사이 ② 에서 본문 조각을 옮기면 결과는 버리고 «다시 읽기 필요» — ③ 으로 돌아오면 새 조각을 읽는다", async () => {
+    const view = open();
+    await startExam();
+    await review();
+    await readAll();
+    goToPage(0);
+    await screen.findByRole("article", { name: "문항 3 인식 결과" });
+    holdReads = (body) => body.kind === "question";
+    prompt3Now = "옛 조각을 읽은 발문";
+    fireEvent.click(
+      within(card("3")).getByRole("button", { name: "다시 인식" }),
+    );
+    await waitFor(() => expect(heldReads).toHaveLength(1));
+    // 읽는 동안 단계 띠는 막혀 있다 — 바깥 단계 요청으로 ② 로 가서 3번 본문을 옮긴다
+    toCrop(view);
+    await screen.findByRole("button", { name: "선택" });
+    await moveBox("3", 1);
+    releaseReads();
+    await settle();
+    holdReads = true;
+    prompt3Now = "새 조각을 읽은 발문";
+    await review();
+    goToPage(0);
+    await waitFor(() => expect(heldReads).toHaveLength(1));
+    expect(reads().at(-1)).toMatchObject({ kind: "question", label: "3" });
+    expect(within(card("3")).getByText("다시 읽기 필요")).toBeVisible();
+    expect(within(card("3")).queryByText("옛 조각을 읽은 발문")).toBeNull();
+    releaseReads();
+    await waitFor(() =>
+      expect(within(card("3")).getByText("새 조각을 읽은 발문")).toBeVisible(),
+    );
+    expect(within(card("3")).getByText("인식 완료")).toBeVisible();
+  });
+
+  it("머리도 같다 — 읽는 사이 ② 에서 머리 조각을 옮기면 머리 결과는 버리고, ③ 으로 돌아오면 새 조각을 읽는다", async () => {
+    const view = open();
+    await startExam();
+    await review();
+    await readAll();
+    goToPage(0);
+    await screen.findByRole("article", { name: "문항 3 인식 결과" });
+    const before = instructionOf("3");
+    holdReads = (body) => body.kind === "group";
+    headText = "옛 조각을 읽은 머리";
+    fireEvent.click(
+      within(card("3")).getByRole("button", { name: "다시 인식" }),
+    );
+    await waitFor(() => expect(heldReads).toHaveLength(1));
+    toCrop(view);
+    await screen.findByRole("button", { name: "선택" });
+    await moveBox("[3~4]", 1);
+    releaseReads();
+    await settle();
+    holdReads = true;
+    headText = null;
+    await review();
+    goToPage(0);
+    await waitFor(() =>
+      expect(reads().at(-1)).toMatchObject({ kind: "group", label: null }),
+    );
+    expect(within(card("4")).getByText("다시 읽기 필요")).toBeVisible();
+    expect(within(head("4")).queryByText("옛 조각을 읽은 머리")).toBeNull();
+    expect(instructionOf("4")).toBe(before);
+    releaseReads();
+    await waitFor(() =>
+      expect(within(card("4")).getByText("인식 완료")).toBeVisible(),
+    );
+    expect(instructionOf("4")).not.toBe(before);
+    expect(instructionOf("4")).toMatch(/^\[머리 \d+\]/);
   });
 });
