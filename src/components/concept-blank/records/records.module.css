@@ -195,3 +195,11 @@
     transform: translateY(-50%);
   }
 }
+
+/* 요약 상세의 «확인 필요» 까닭 — 칸마다 한 줄. 답안 화면과 달리 끝에 할 일 줄이 없다. */
+.summaryWhy p {
+  margin: 0 0 4px;
+}
+.summaryWhy p:last-child {
+  margin: 0;
+}

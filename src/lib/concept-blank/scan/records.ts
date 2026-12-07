@@ -10,11 +10,14 @@ import {
 } from "@/contracts/conceptBlankScan.contract";
 import {
   scanRecordsQuerySchema,
+  scanRecordSummarySchema,
   type scanRecordChoicesQuerySchema,
   type ScanRecordChoices,
   type ScanRecordRow,
   type ScanRecordsPage,
   type ScanRecordsQuery,
+  type ScanRecordSummary,
+  type ScanRecordSummaryTarget,
 } from "@/contracts/conceptBlankScanRecords.contract";
 import { kstRelationshipDay } from "@/lib/eywa/relationPolicy";
 import type { ScopeViewer } from "@/lib/ownerScope";
@@ -24,13 +27,24 @@ import {
 } from "./publishedClassification";
 import type { ScanSql } from "./database";
 import {
+  SCAN_NO_MODEL_ROW_REASON,
+  scanGradeUnit,
+  scanReviewCauses,
+  scanSlotNumbers,
+} from "./reviewCause";
+import {
   ScanAccessError,
   scanStudentClassesSql,
   scanTeacher,
   scanTeachers,
   type ScanIdentity,
 } from "./issuance";
-import type { ScanGradeRow, ScanSubmissionRow } from "./submission";
+import type {
+  ScanCorrectionRow,
+  ScanGradeRow,
+  ScanReadRow,
+  ScanSubmissionRow,
+} from "./submission";
 
 type ChoicesQuery = z.infer<typeof scanRecordChoicesQuerySchema>;
 
@@ -271,6 +285,58 @@ type ListedRecord = Pick<ScanSubmissionRow, "state" | "graded_at"> & {
   viewable: number;
 } & ScanRecordRow["verdicts"];
 
+// One list row. The summary detail reads the same columns for its header.
+const RECORD_COLUMNS = `r.id,r.access,r.roster_status,r.sheet_id,r.title,r.student_id,r.student_name,r.class_name,r.created_at,r.graded_at,r.state,
+      ${PUBLISHED} AS published, (r.snapshot->>'pageCount')::int AS total, photos.*, verdicts.*,
+      ctx.class_basis AS context_class_basis, ctx.class_name AS context_class_name`;
+const RECORD_FROM_PAGE = `FROM page r
+    LEFT JOIN concept_blank_scan_submission_context ctx ON ctx.submission_id=r.id
+      AND (r.access='full' OR ctx.class_branch_id IS NULL OR ctx.class_branch_id=$2::uuid)
+    CROSS JOIN LATERAL (
+      SELECT count(*)::int AS saved,
+        count(*) FILTER (WHERE p.delete_requested_at IS NULL AND p.expires_at > statement_timestamp())::int AS viewable
+      FROM concept_blank_scan_photo p
+      WHERE r.access='full' AND p.submission_id=r.id AND p.is_current AND p.deleted_at IS NULL
+    ) photos
+    CROSS JOIN LATERAL (
+      SELECT count(*) FILTER (WHERE g.label='correct')::int AS correct,
+        count(*) FILTER (WHERE g.label='partial')::int AS partial,
+        count(*) FILTER (WHERE g.label='incorrect')::int AS incorrect,
+        count(*) FILTER (WHERE g.label='review')::int AS review,
+        count(*) FILTER (WHERE g.label IS NULL)::int AS ungraded
+      FROM jsonb_array_elements(r.snapshot->'pages') AS p(page)
+      CROSS JOIN LATERAL jsonb_array_elements(p.page->'targets') AS t(target)
+      LEFT JOIN (${LATEST_GRADES}) g ON g.target_id=t.target->>'id'
+    ) verdicts`;
+
+const recordRow = (row: ListedRecord): ScanRecordRow => ({
+  submissionId: row.id,
+  access: row.access,
+  printedSheetId: row.sheet_id,
+  sheetTitle: row.title,
+  student: {
+    id: row.student_id,
+    name: row.student_name,
+    className: row.class_name,
+    ...(row.roster_status ? { rosterStatus: row.roster_status } : {}),
+    classAtTime: row.context_class_basis
+      ? { basis: row.context_class_basis, name: row.context_class_name }
+      : null,
+  },
+  submittedAt: row.created_at.toISOString(),
+  gradedAt: row.graded_at?.toISOString() ?? null,
+  state: row.state,
+  published: row.published,
+  pages: { total: row.total, saved: row.saved, viewable: row.viewable },
+  verdicts: {
+    correct: row.correct,
+    partial: row.partial,
+    incorrect: row.incorrect,
+    review: row.review,
+    ungraded: row.ungraded,
+  },
+});
+
 export async function listScanRecords(
   actor: ScanIdentity,
   query: ScanRecordsQuery,
@@ -291,28 +357,7 @@ export async function listScanRecords(
       SELECT r.* FROM visible_records r
       ORDER BY r.created_at DESC,r.id DESC LIMIT $13::integer
     )
-    SELECT r.id,r.access,r.roster_status,r.sheet_id,r.title,r.student_id,r.student_name,r.class_name,r.created_at,r.graded_at,r.state,
-      ${PUBLISHED} AS published, (r.snapshot->>'pageCount')::int AS total, photos.*, verdicts.*,
-      ctx.class_basis AS context_class_basis, ctx.class_name AS context_class_name
-    FROM page r
-    LEFT JOIN concept_blank_scan_submission_context ctx ON ctx.submission_id=r.id
-      AND (r.access='full' OR ctx.class_branch_id IS NULL OR ctx.class_branch_id=$2::uuid)
-    CROSS JOIN LATERAL (
-      SELECT count(*)::int AS saved,
-        count(*) FILTER (WHERE p.delete_requested_at IS NULL AND p.expires_at > statement_timestamp())::int AS viewable
-      FROM concept_blank_scan_photo p
-      WHERE r.access='full' AND p.submission_id=r.id AND p.is_current AND p.deleted_at IS NULL
-    ) photos
-    CROSS JOIN LATERAL (
-      SELECT count(*) FILTER (WHERE g.label='correct')::int AS correct,
-        count(*) FILTER (WHERE g.label='partial')::int AS partial,
-        count(*) FILTER (WHERE g.label='incorrect')::int AS incorrect,
-        count(*) FILTER (WHERE g.label='review')::int AS review,
-        count(*) FILTER (WHERE g.label IS NULL)::int AS ungraded
-      FROM jsonb_array_elements(r.snapshot->'pages') AS p(page)
-      CROSS JOIN LATERAL jsonb_array_elements(p.page->'targets') AS t(target)
-      LEFT JOIN (${LATEST_GRADES}) g ON g.target_id=t.target->>'id'
-    ) verdicts
+    SELECT ${RECORD_COLUMNS} ${RECORD_FROM_PAGE}
     ORDER BY r.created_at DESC,r.id DESC`,
     [
       ...scope,
@@ -327,33 +372,7 @@ export async function listScanRecords(
       sheetId ?? null,
     ],
   );
-  const items = rows.slice(0, query.limit).map((row): ScanRecordRow => ({
-    submissionId: row.id,
-    access: row.access,
-    printedSheetId: row.sheet_id,
-    sheetTitle: row.title,
-    student: {
-      id: row.student_id,
-      name: row.student_name,
-      className: row.class_name,
-      ...(row.roster_status ? { rosterStatus: row.roster_status } : {}),
-      classAtTime: row.context_class_basis
-        ? { basis: row.context_class_basis, name: row.context_class_name }
-        : null,
-    },
-    submittedAt: row.created_at.toISOString(),
-    gradedAt: row.graded_at?.toISOString() ?? null,
-    state: row.state,
-    published: row.published,
-    pages: { total: row.total, saved: row.saved, viewable: row.viewable },
-    verdicts: {
-      correct: row.correct,
-      partial: row.partial,
-      incorrect: row.incorrect,
-      review: row.review,
-      ungraded: row.ungraded,
-    },
-  }));
+  const items = rows.slice(0, query.limit).map(recordRow);
   const last = items.at(-1);
   if (!last || rows.length <= query.limit) return { items, nextCursor: null };
   const body = Buffer.from(
@@ -363,6 +382,119 @@ export async function listScanRecords(
     items,
     nextCursor: `${body}.${cursorSignature(viewer.id, query, body).toString("base64url")}`,
   };
+}
+
+type SummaryGrade = Pick<
+  ScanGradeRow,
+  "target_id" | "label" | "origin" | "directly_entered" | "sequence"
+> & { created_at: string; model_row_missing: boolean };
+type SummaryRead = Pick<ScanReadRow, "slot_id" | "status"> & {
+  resolution: ScanCorrectionRow["resolution"] | null;
+};
+
+/**
+ * 요약 상세 — 목록에 보이는 답안(listingRecords 와 같은 판정)의 문항별 최신 공개 판정. 안 보이는 답안 · 공개 전 답안은 없는 답안과 같은 404.
+ * 사진 · 읽은 글 · 직접 입력한 글 · 판정 글 · 첨삭은 읽지도 않는다 — «확인 필요»의 까닭은 읽은 상태 코드와 칸 번호로만 짚는다.
+ */
+export async function scanRecordSummary(
+  actor: ScanIdentity,
+  submissionId: string,
+  sql: ScanSql,
+): Promise<ScanRecordSummary> {
+  const viewer = await recordsViewer(actor, sql);
+  const id = z.uuid().safeParse(submissionId);
+  const notFound = () => new ScanAccessError("답안을 찾을 수 없습니다.", 404);
+  if (!id.success) throw notFound();
+  const scope = await recordsScope(sql, viewer);
+  const [row] = await sql.query<
+    ListedRecord & {
+      snapshot: unknown;
+      grades: SummaryGrade[];
+      readings: SummaryRead[];
+    }
+  >(
+    `WITH ${listingRecords(
+      viewer,
+      "s.id=(SELECT x.student_id FROM concept_blank_scan_submission x WHERE x.id=$8::uuid)",
+      "sub.id=$8::uuid",
+    )}, page AS (
+      SELECT r.* FROM visible_records r WHERE r.id=$8::uuid AND ${PUBLISHED}
+    )
+    SELECT ${RECORD_COLUMNS}, r.snapshot,
+      (SELECT COALESCE(jsonb_agg(to_jsonb(g)), '[]'::jsonb) FROM (
+        SELECT DISTINCT ON (g.target_id) g.target_id,g.label,g.origin,g.directly_entered,g.sequence,g.created_at,
+          (g.reason=$9::text) AS model_row_missing
+        FROM concept_blank_scan_grade g WHERE g.submission_id=r.id
+        ORDER BY g.target_id,g.sequence DESC
+      ) g) AS grades,
+      (SELECT COALESCE(jsonb_agg(to_jsonb(cr)), '[]'::jsonb) FROM (
+        SELECT rd.slot_id,rd.status,(
+          SELECT c.resolution FROM concept_blank_scan_correction c
+          WHERE c.submission_id=r.id AND c.read_id=rd.id
+          ORDER BY c.sequence DESC LIMIT 1
+        ) AS resolution
+        FROM concept_blank_scan_read rd
+        JOIN concept_blank_scan_photo ph ON ph.id=rd.photo_id AND ph.is_current
+        WHERE rd.submission_id=r.id
+      ) cr) AS readings
+    ${RECORD_FROM_PAGE}`,
+    [
+      ...scope,
+      kstRelationshipDay(),
+      null,
+      id.data.toLowerCase(),
+      SCAN_NO_MODEL_ROW_REASON,
+    ],
+  );
+  if (!row) throw notFound();
+  const snapshot = scanSnapshotSchema.parse(row.snapshot);
+  const numbers = scanSlotNumbers(snapshot.pages);
+  const reads = new Map(row.readings.map((read) => [read.slot_id, read]));
+  const grades = new Map(row.grades.map((grade) => [grade.target_id, grade]));
+  const targets = snapshot.pages.flatMap((page) => {
+    const questions = new Map(page.questions.map((q) => [q.id, q]));
+    const labels = new Map(page.slots.map((slot) => [slot.id, slot.label]));
+    return page.targets.flatMap((target): ScanRecordSummaryTarget[] => {
+      const grade = grades.get(target.id);
+      if (!grade) return [];
+      const question = questions.get(target.questionId)!;
+      return [
+        {
+          targetId: target.id,
+          page: page.number,
+          questionNumber: question.number,
+          prompt: question.prompt,
+          unit: scanGradeUnit(page, target),
+          slotNumbers: target.slotIds.map((slotId) => numbers.get(slotId)!),
+          label: grade.label,
+          origin: grade.origin,
+          directlyEntered: grade.directly_entered,
+          gradedAt: new Date(grade.created_at).toISOString(),
+          reviewCauses: scanReviewCauses(
+            {
+              label: grade.label,
+              origin: grade.origin,
+              slotIds: target.slotIds,
+              modelRowMissing: grade.model_row_missing,
+            },
+            (slotId) => reads.get(slotId),
+          ).map(({ code, slotId }) => ({
+            code,
+            slot:
+              slotId === null
+                ? null
+                : { number: numbers.get(slotId)!, label: labels.get(slotId)! },
+          })),
+        },
+      ];
+    });
+  });
+  if (targets.length !== grades.size)
+    throw new Error("저장된 판정 대상을 확인해야 합니다.");
+  targets.sort(
+    (a, b) => a.page - b.page || a.slotNumbers[0] - b.slotNumbers[0],
+  );
+  return scanRecordSummarySchema.parse({ record: recordRow(row), targets });
 }
 
 export async function scanRecordChoices(

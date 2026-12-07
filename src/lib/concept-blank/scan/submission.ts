@@ -34,6 +34,7 @@ import { inspectScanPhoto } from "./photo.server";
 import { prepareScanPhoto } from "./flatten.server";
 import type { ScanPhotoStorage } from "./storage.server";
 import { toStudentScanSnapshot } from "./snapshot";
+import { scanGradeUnit } from "./reviewCause";
 
 export type ScanSubmissionRow = {
   id: string;
@@ -373,19 +374,7 @@ export async function getScanSubmission(
               if (!found)
                 throw new Error("저장된 판정 대상을 확인해야 합니다.");
               const { page, target } = found;
-              const slots = page.slots.filter((s) =>
-                target.slotIds.includes(s.id),
-              );
-              const unit =
-                page.form === "recall"
-                  ? "개념"
-                  : target.kind === "cloze"
-                    ? "빈칸"
-                    : slots.every((s) => s.kind === "figure-tag")
-                      ? "이름표"
-                      : slots.every((s) => s.kind === "figure-line")
-                        ? "설명 칸"
-                        : "문항";
+              const unit = scanGradeUnit(page, target);
               return {
                 id: g.id,
                 targetId: g.target_id,

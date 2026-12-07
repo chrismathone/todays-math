@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { scanSubmissionStateSchema } from "./conceptBlankScan.contract";
+import {
+  SCAN_REVIEW_CAUSE_CODES,
+  scanGradeLabelSchema,
+  scanSubmissionStateSchema,
+} from "./conceptBlankScan.contract";
 
 /**
  * 채점 기록 — 교사가 학생별 · 지면별로 사진 채점 제출을 모아 본다(원장님 2026-12-04 «학생별 채점 데이터를 전부 db화 시켜서
@@ -140,6 +144,50 @@ export const scanRecordsPageSchema = z.strictObject({
   nextCursor: z.string().min(1).max(512).nullable(),
 });
 export type ScanRecordsPage = z.infer<typeof scanRecordsPageSchema>;
+
+/**
+ * 요약 상세 — 목록에 보이는 답안 한 건의 문항별 최신 공개 판정(원장님 2026-12-07 «요약 상세도 진행해»).
+ * `GET /api/concept-blank/scan/submissions/{id}/summary` — 교사 전용, 목록과 같은 판정으로 보이는 답안만(안 되면 없는 답안과 같은 404).
+ * 🔴 싣지 않는 것: 사진 · 읽은 글 · 직접 입력한 글 · 판정 글(모델 · 교사가 쓴 까닭) · 첨삭 · 손글씨 이름 · 누가 «확인하기 어려움»을 남겼는지.
+ * 문항 글은 발행한 지면의 글이다(학생 답이 아니다). 판정을 고치는 길은 없다 — 고치기 · 사진은 `full` 답안의 기존 상세에서만.
+ */
+export const scanRecordSummaryTargetSchema = z.strictObject({
+  targetId: z.string().min(1).max(240),
+  page: z.number().int().positive(),
+  questionNumber: z.number().int().positive(),
+  /** 발행한 지면의 문항 글 */
+  prompt: z.string().min(1).max(20_000),
+  unit: z.enum(["문항", "빈칸", "이름표", "설명 칸", "개념"]),
+  /** 지면 전체에서 센 확인 번호 — 답안 화면의 «확인 번호»와 같다. */
+  slotNumbers: z.array(z.number().int().positive()).min(1).max(4),
+  label: scanGradeLabelSchema,
+  origin: z.enum(["rule", "model", "teacher"]),
+  directlyEntered: z.boolean(),
+  gradedAt: z.iso.datetime(),
+  /** «확인 필요»의 까닭 — 코드와 칸만. 칸이 없는 까닭(teacher · model · manual · no-model-row)은 slot 이 null. */
+  reviewCauses: z
+    .array(
+      z.strictObject({
+        code: z.enum(SCAN_REVIEW_CAUSE_CODES),
+        slot: z
+          .strictObject({
+            number: z.number().int().positive(),
+            label: z.string().min(1).max(200),
+          })
+          .nullable(),
+      }),
+    )
+    .max(8),
+});
+export type ScanRecordSummaryTarget = z.infer<
+  typeof scanRecordSummaryTargetSchema
+>;
+export const scanRecordSummarySchema = z.strictObject({
+  /** 목록의 그 행과 같은 값 — 주소로 바로 연 때도 머리줄을 그린다. */
+  record: scanRecordRowSchema,
+  targets: z.array(scanRecordSummaryTargetSchema).max(8000),
+});
+export type ScanRecordSummary = z.infer<typeof scanRecordSummarySchema>;
 
 /** 학생 · 반 · 지면 고르기(PickerDialog) — 보는 교사의 범위 안. `GET /api/concept-blank/scan/records/choices` */
 export const scanRecordChoicesQuerySchema = z.strictObject({

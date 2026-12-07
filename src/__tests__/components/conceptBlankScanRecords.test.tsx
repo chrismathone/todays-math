@@ -21,7 +21,10 @@ import {
   type ScanSource,
 } from "@/components/concept-blank/scan/api";
 import type { ScanSubmissionView } from "@/contracts/conceptBlankScanApi.contract";
-import type { ScanRecordRow } from "@/contracts/conceptBlankScanRecords.contract";
+import type {
+  ScanRecordRow,
+  ScanRecordSummary,
+} from "@/contracts/conceptBlankScanRecords.contract";
 
 const STUDENT = "00000000-0000-4000-8000-000000000003";
 const SHEET = "00000000-0000-4000-8000-000000000002";
@@ -88,6 +91,54 @@ const view = (id: string): ScanSubmissionView => ({
   ],
 });
 
+const summaryOf = (record: ScanRecordRow): ScanRecordSummary => ({
+  record,
+  targets: [
+    {
+      targetId: "t1",
+      page: 1,
+      questionNumber: 1,
+      prompt: "합동의 뜻을 쓰시오.",
+      unit: "문항",
+      slotNumbers: [1],
+      label: "correct",
+      origin: "model",
+      directlyEntered: false,
+      gradedAt: "2026-12-04T00:00:00.000Z",
+      reviewCauses: [],
+    },
+    {
+      targetId: "t2",
+      page: 2,
+      questionNumber: 3,
+      prompt: "대응변의 성질을 쓰시오.",
+      unit: "문항",
+      slotNumbers: [4, 5],
+      label: "review",
+      origin: "rule",
+      directlyEntered: true,
+      gradedAt: "2026-12-04T00:00:00.000Z",
+      reviewCauses: [
+        { code: "read-uncertain", slot: { number: 4, label: "답" } },
+        { code: "marked-unsure", slot: { number: 5, label: "까닭" } },
+      ],
+    },
+    {
+      targetId: "t3",
+      page: 2,
+      questionNumber: 4,
+      prompt: "넓이가 같은 까닭을 쓰시오.",
+      unit: "문항",
+      slotNumbers: [6],
+      label: "review",
+      origin: "teacher",
+      directlyEntered: false,
+      gradedAt: "2026-12-05T01:00:00.000Z",
+      reviewCauses: [{ code: "teacher", slot: null }],
+    },
+  ],
+});
+
 function sources(rows: ScanRecordRow[], next: string | null = null) {
   const list = vi.fn<ScanRecordsSource["list"]>(async (query) =>
     query.cursor
@@ -102,6 +153,9 @@ function sources(rows: ScanRecordRow[], next: string | null = null) {
           ? [{ id: STUDENT, label: "학생", detail: "중1 A" }]
           : [{ id: SHEET, label: "합동과 대칭", detail: "12.3 · 2쪽" }],
   }));
+  const summary = vi.fn<ScanRecordsSource["summary"]>(async (id) =>
+    summaryOf(rows.find((item) => item.submissionId === id) ?? row(1)),
+  );
   const get = vi.fn(async (id: string) => view(id));
   const scan = {
     ...scanSource,
@@ -109,7 +163,14 @@ function sources(rows: ScanRecordRow[], next: string | null = null) {
     photoUrl: vi.fn().mockResolvedValue("https://example.test/photo"),
     markup: vi.fn().mockResolvedValue({ targets: [] }),
   } as unknown as ScanSource;
-  return { source: { list, choices }, scan, list, choices, get };
+  return {
+    source: { list, choices, summary },
+    scan,
+    list,
+    choices,
+    summary,
+    get,
+  };
 }
 const mount = (s: ReturnType<typeof sources>) =>
   render(<ScanRecordsApp source={s.source} scan={s.scan} now={() => NOW} />);
@@ -270,11 +331,99 @@ describe("채점 기록 — 기본은 전체 목록 (원장님 2026-12-04 «기�
     expect(summary).toHaveTextContent("수학 수강 종료");
     expect(summary).toHaveTextContent("○ 3 · △ 1 · 확인 필요 1");
     expect(summary).not.toHaveTextContent("사진");
-    expect(within(summary).queryByRole("button")).toBeNull();
+    // 요약 행은 판정만 여는 단추 하나 — 기존 상세 «열기»는 없다.
+    expect(
+      within(summary)
+        .getAllByRole("button")
+        .map((b) => b.textContent),
+    ).toEqual(["판정 보기"]);
     expect(within(summary).queryByRole("link")).toBeNull();
     expect(
       within(rowOf("지면 2")).getByRole("button", { name: /열기/ }),
     ).toBeEnabled();
+    expect(s.get).not.toHaveBeenCalled();
+    expect(s.summary).not.toHaveBeenCalled();
+  });
+
+  it("opens a summary row's per-question verdicts without the answer screen, photos or written reasons", async () => {
+    const s = sources([
+      row(1, {
+        access: "summary",
+        student: {
+          id: STUDENT,
+          name: "학생",
+          className: "중2B",
+          classAtTime: { basis: "local", name: "중2A" },
+        },
+        pages: { total: 2, saved: 0, viewable: 0 },
+      }),
+    ]);
+    mount(s);
+    await screen.findByText("지면 1");
+    fireEvent.click(
+      within(rowOf("지면 1")).getByRole("button", {
+        name: "12.4 학생 지면 1 판정 보기",
+      }),
+    );
+    const heading = await screen.findByRole("heading", {
+      name: "학생 · 지면 1",
+    });
+    await waitFor(() => expect(heading).toHaveFocus());
+    expect(s.summary).toHaveBeenCalledWith(SUB(1), expect.anything());
+    expect(window.location.search).toBe(`?summary=${SUB(1)}`);
+    const detail = screen.getByRole("region", { name: "고른 답안 요약" });
+    expect(detail).toHaveTextContent(
+      "그때 반 중2A · 지금 반 중2B · 제출 12.4 · 결과 공개",
+    );
+    expect(detail).toHaveTextContent(
+      "판정만 보는 요약입니다. 사진 · 답 · 첨삭은 열리지 않습니다.",
+    );
+    expect(detail).toHaveTextContent("충족 1문항 · 확인 필요 2문항");
+    const cards = detail.querySelectorAll("[data-summary-target]");
+    expect(cards).toHaveLength(3);
+    expect(cards[0]).toHaveTextContent("1쪽 · 문항 1");
+    expect(cards[0]).toHaveTextContent("충족");
+    expect(cards[0]).toHaveTextContent("합동의 뜻을 쓰시오.");
+    expect(cards[0].querySelector("[data-review-why]")).toBeNull();
+    expect(cards[1]).toHaveTextContent("확인 번호 4 · 5");
+    expect(cards[1]).toHaveTextContent(
+      "확인 번호 4 · 답 — 글씨를 확실히 읽지 못했습니다.",
+    );
+    expect(cards[1]).toHaveTextContent(
+      "확인 번호 5 · 까닭 — «확인하기 어려움»으로 남겼습니다.",
+    );
+    expect(cards[1]).toHaveTextContent("직접 입력한 답 포함");
+    expect(cards[2]).toHaveTextContent("교사가 확인 필요로 골랐습니다.");
+    expect(cards[2]).toHaveTextContent("교사 수정");
+    // 읽기 전용 — 고치기 · 사진에서 보기 · 탭이 없다. 단추는 «목록으로» 하나.
+    expect(
+      within(detail)
+        .getAllByRole("button")
+        .map((b) => b.textContent),
+    ).toEqual(["목록으로"]);
+    expect(detail).not.toHaveTextContent("학생 답");
+    expect(s.get).not.toHaveBeenCalled();
+    expect(s.scan.photoUrl).not.toHaveBeenCalled();
+    expect(s.scan.markup).not.toHaveBeenCalled();
+
+    fireEvent.click(within(detail).getByRole("button", { name: "목록으로" }));
+    await screen.findByRole("region", { name: "제출 목록" });
+    expect(window.location.search).toBe("");
+  });
+
+  it("opens the summary detail straight from its address and shows a refusal as a message", async () => {
+    window.history.replaceState(
+      null,
+      "",
+      `/concept-blank/records?summary=${SUB(7)}`,
+    );
+    const s = sources([]);
+    s.summary.mockRejectedValueOnce(new Error("답안을 찾을 수 없습니다."));
+    mount(s);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "답안을 찾을 수 없습니다.",
+    );
+    expect(screen.queryByRole("region", { name: "제출 목록" })).toBeNull();
     expect(s.get).not.toHaveBeenCalled();
   });
 

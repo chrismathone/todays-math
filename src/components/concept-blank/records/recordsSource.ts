@@ -1,19 +1,25 @@
 import {
   scanRecordChoicesSchema,
   scanRecordsPageSchema,
+  scanRecordSummarySchema,
   type ScanRecordChoices,
   type ScanRecordsPage,
   type ScanRecordsQuery,
+  type ScanRecordSummary,
 } from "@/contracts/conceptBlankScanRecords.contract";
 import { ScanRequestError } from "@/components/concept-blank/scan/api";
 
-/** 채점 기록의 목록 · 고르기 — 화면은 이 둘만 안다(시험에서는 가짜로 바꿔 끼운다). 한 답안은 기존 `scanSource` 로 연다. */
+/**
+ * 채점 기록의 목록 · 고르기 · 요약 상세 — 화면은 이 셋만 안다(시험에서는 가짜로 바꿔 끼운다).
+ * `full` 답안은 기존 `scanSource` 로 연다. `summary` 답안은 문항별 판정만 읽는 요약 상세로.
+ */
 export type ScanRecordsSource = {
   list(query: ScanRecordsQuery, signal?: AbortSignal): Promise<ScanRecordsPage>;
   choices(
     query: { kind: "class" | "student" | "sheet"; classId?: string; q: string },
     signal?: AbortSignal,
   ): Promise<ScanRecordChoices>;
+  summary(id: string, signal?: AbortSignal): Promise<ScanRecordSummary>;
 };
 
 async function get<T>(
@@ -25,7 +31,8 @@ async function get<T>(
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(params))
     if (value !== undefined && value !== "") search.set(key, String(value));
-  const response = await fetch(`${path}?${search}`, {
+  const qs = search.toString();
+  const response = await fetch(qs ? `${path}?${qs}` : path, {
     credentials: "same-origin",
     cache: "no-store",
     signal,
@@ -75,6 +82,13 @@ export const scanRecordsSource: ScanRecordsSource = {
       "/api/concept-blank/scan/records/choices",
       query,
       (value) => scanRecordChoicesSchema.parse(value),
+      signal,
+    ),
+  summary: (id, signal) =>
+    get(
+      `/api/concept-blank/scan/submissions/${encodeURIComponent(id)}/summary`,
+      {},
+      (value) => scanRecordSummarySchema.parse(value),
       signal,
     ),
 };

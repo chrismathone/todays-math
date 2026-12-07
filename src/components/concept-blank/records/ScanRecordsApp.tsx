@@ -4,6 +4,7 @@ import Link from "next/link";
 import type {
   ScanRecordRow,
   ScanRecordsQuery,
+  ScanRecordSummary,
 } from "@/contracts/conceptBlankScanRecords.contract";
 import type { ScanSubmissionView } from "@/contracts/conceptBlankScanApi.contract";
 import { PickerDialog } from "@/components/picker-dialog/PickerDialog";
@@ -21,6 +22,7 @@ import { scanDestination } from "@/lib/concept-blank/scan/navigation";
 import s from "@/components/concept-blank/scan/scan.module.css";
 import r from "./records.module.css";
 import { scanRecordsSource, type ScanRecordsSource } from "./recordsSource";
+import { ScanRecordSummaryView } from "./ScanRecordSummaryView";
 
 type Picked = { id: string; label: string };
 type Period = "7" | "30" | "custom";
@@ -87,6 +89,8 @@ type UrlState = {
   from?: string;
   to?: string;
   open?: string;
+  /** 요약 상세로 연 답안 — `open`(기존 상세)과 따로 둔다. 권한이 다른 두 화면이 한 주소 칸을 나눠 쓰지 않게. */
+  summary?: string;
 };
 function readUrl(search: string): UrlState {
   const params = new URLSearchParams(search);
@@ -99,6 +103,7 @@ function readUrl(search: string): UrlState {
     from: params.get("from") ?? undefined,
     to: params.get("to") ?? undefined,
     open: params.get("open") ?? undefined,
+    summary: params.get("summary") ?? undefined,
   };
 }
 function writeUrl(state: UrlState) {
@@ -110,6 +115,7 @@ function writeUrl(state: UrlState) {
     "from",
     "to",
     "open",
+    "summary",
   ] as const)
     if (state[key]) params.set(key, state[key]!);
   if (state.period !== "30") params.set("period", state.period);
@@ -150,6 +156,12 @@ export default function ScanRecordsApp({
   const [opened, setOpened] = useState<{
     id: string;
     view?: ScanSubmissionView;
+    error: string;
+  }>();
+  /** 요약 상세로 연 답안 — 그 제출 ID 와 같이 둔다. */
+  const [glanced, setGlanced] = useState<{
+    id: string;
+    data?: ScanRecordSummary;
     error: string;
   }>();
   const [busy, setBusy] = useState(false);
@@ -289,6 +301,37 @@ export default function ScanRecordsApp({
     if (detailId) detailHead.current?.focus();
   }, [detailId]);
 
+  // 요약 상세 — 목록과 같은 판정으로 보이는 답안의 문항별 판정만(사진 · 답 · 첨삭 없음).
+  const summaryId = url.open ? undefined : url.summary;
+  const glance = glanced?.id === summaryId ? glanced : undefined;
+  const summary = glance?.data;
+  useEffect(() => {
+    if (!summaryId) return;
+    const controller = new AbortController();
+    source.summary(summaryId, controller.signal).then(
+      (data) => {
+        if (!controller.signal.aborted)
+          setGlanced({ id: summaryId, data, error: "" });
+      },
+      (cause) => {
+        if (!controller.signal.aborted)
+          setGlanced({
+            id: summaryId,
+            error:
+              cause instanceof Error
+                ? cause.message
+                : "판정을 불러오지 못했습니다.",
+          });
+      },
+    );
+    return () => controller.abort();
+  }, [summaryId, source]);
+  const summaryLoaded = summary?.record.submissionId;
+  useEffect(() => {
+    if (summaryLoaded) detailHead.current?.focus();
+  }, [summaryLoaded]);
+  const listing = !openId && !summaryId;
+
   const save = async (input: Parameters<typeof scan.override>[1]) => {
     if (!detail) return;
     setBusy(true);
@@ -357,7 +400,7 @@ export default function ScanRecordsApp({
           </Link>
         </header>
         <div className={s.body}>
-          {openId ? null : (
+          {listing ? (
             <div className={r.filters}>
               <div className={r.filter}>
                 <label className={r.filterName} htmlFor="scan-records-period">
@@ -415,9 +458,9 @@ export default function ScanRecordsApp({
               {filter("student", "학생", studentLabel)}
               {filter("sheet", "지면", sheetLabel)}
             </div>
-          )}
+          ) : null}
 
-          {openId ? null : (
+          {listing ? (
             <section aria-label="제출 목록">
               {error ? <p role="alert">{error}</p> : null}
               {!loading && !error && !rows.length ? (
@@ -442,7 +485,7 @@ export default function ScanRecordsApp({
                     {rows.map((item) => {
                       const verdicts = verdictLine(item);
                       const when = kstDay(item.submittedAt);
-                      const summary = item.access === "summary";
+                      const summaryRow = item.access === "summary";
                       return (
                         <tr key={item.submissionId}>
                           <td className={r.when}>{when}</td>
@@ -459,12 +502,27 @@ export default function ScanRecordsApp({
                             {SCAN_STATE_NAMES[item.state]}
                           </td>
                           <td className={r.photo}>
-                            {summary ? null : photoLine(item)}
+                            {summaryRow ? (
+                              <span className={r.summary}>요약만</span>
+                            ) : (
+                              photoLine(item)
+                            )}
                           </td>
                           <td className={r.verdicts}>{verdicts}</td>
                           <td className={r.open}>
-                            {summary ? (
-                              <span className={r.summary}>요약만</span>
+                            {summaryRow ? (
+                              <button
+                                type="button"
+                                aria-label={`${when} ${item.student.name} ${item.sheetTitle} 판정 보기`}
+                                onClick={() =>
+                                  go(
+                                    { ...url, summary: item.submissionId },
+                                    true,
+                                  )
+                                }
+                              >
+                                판정 보기
+                              </button>
                             ) : (
                               <button
                                 type="button"
@@ -494,7 +552,39 @@ export default function ScanRecordsApp({
                 </button>
               ) : null}
             </section>
-          )}
+          ) : null}
+
+          {summaryId ? (
+            <section aria-label="고른 답안 요약">
+              <div className={r.detailHead}>
+                <button
+                  type="button"
+                  onClick={() => go({ ...url, summary: undefined })}
+                >
+                  목록으로
+                </button>
+                <div>
+                  <h2 tabIndex={-1} ref={detailHead}>
+                    {summary
+                      ? `${summary.record.student.name} · ${summary.record.sheetTitle}`
+                      : "답안 요약"}
+                  </h2>
+                  {summary ? (
+                    <p className={s.meta}>
+                      {[
+                        ...classLines(summary.record),
+                        `제출 ${kstDay(summary.record.submittedAt)}`,
+                        SCAN_STATE_NAMES[summary.record.state],
+                      ].join(" · ")}
+                    </p>
+                  ) : null}
+                </div>
+              </div>
+              {glance?.error ? <p role="alert">{glance.error}</p> : null}
+              {!glance ? <p role="status">판정을 여는 중</p> : null}
+              {summary ? <ScanRecordSummaryView summary={summary} /> : null}
+            </section>
+          ) : null}
 
           {openId ? (
             <section aria-label="고른 답안">

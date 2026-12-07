@@ -5,11 +5,13 @@ import {
   scanRecordChoicesSchema,
   scanRecordsPageSchema,
   scanRecordsQuerySchema,
+  scanRecordSummarySchema,
 } from "@/contracts/conceptBlankScanRecords.contract";
 import { kstRelationshipDay } from "@/lib/eywa/relationPolicy";
 import {
   listScanRecords,
   scanRecordChoices,
+  scanRecordSummary,
   latestScanTargetResults,
 } from "@/lib/concept-blank/scan/records";
 import { getScanSubmission } from "@/lib/concept-blank/scan/submission";
@@ -24,6 +26,7 @@ import { GET as submissionsGet } from "@/app/api/concept-blank/scan/submissions/
 import { GET as submissionGet } from "@/app/api/concept-blank/scan/submissions/[id]/route";
 import { GET as photoGet } from "@/app/api/concept-blank/scan/submissions/[id]/photos/[photoId]/route";
 import { GET as choicesGet } from "@/app/api/concept-blank/scan/records/choices/route";
+import { GET as summaryGet } from "@/app/api/concept-blank/scan/submissions/[id]/summary/route";
 import { settleErrorLogWrites } from "@/lib/errorLog/withErrorLog";
 
 const mocks = vi.hoisted(() => ({
@@ -1170,4 +1173,223 @@ it("keeps the GET envelope private, rejects student or stale accounts, and omits
     [world.userA],
   );
   expect((await submissionsGet(list)).status).toBe(403);
+});
+
+it("opens a listed record's per-question verdicts with the list's own fence and no photo, answer or written reason (요약 상세)", async () => {
+  vi.stubEnv("AUTH_SECRET", randomUUID());
+  // 쪽이 여럿인 지면 — 확인 번호가 지면 전체에서 이어지는지도 본다.
+  const world = await scanWorld(local, ["term", "cloze", "map", "recall"]);
+  const elsewhere = await scanWorld(local);
+  const peer = teacher(world.userB);
+  const principal = teacher(elsewhere.userB);
+  const newClass = await addClass(world, "합성 새 반", peer.id);
+  await local.db.query(
+    `UPDATE "user" SET branch_id=$2::uuid,is_admin=true,branch_role='owner' WHERE id=$1::uuid`,
+    [principal.id, world.branchId],
+  );
+  await local.db.query(
+    `UPDATE student SET branch_id=$2::uuid WHERE id=$1::uuid`,
+    [world.studentA, world.branchId],
+  );
+  const pages = world.snapshot.pages;
+  const located = pages.flatMap((page) =>
+    page.targets.map((target) => ({ page, target })),
+  );
+  const firstAt = located[0];
+  const secondAt = located.find((item) => item.page.number > 1)!;
+  expect(secondAt).toBeDefined();
+  const [first, second] = [firstAt.target, secondAt.target];
+  const slots = pages.flatMap((page) => page.slots);
+  // 확인 번호는 지면 전체에서 센다.
+  const slotNumber = (slotId: string) =>
+    slots.findIndex((slot) => slot.id === slotId) + 1;
+  const slotLabel = (slotId: string) =>
+    slots.find((slot) => slot.id === slotId)!.label;
+  const id = await insertSubmission(world);
+  const photoId = randomUUID();
+  await local.db.query(
+    `INSERT INTO concept_blank_scan_photo(id,submission_id,page_number,version,is_current,
+       bucket,object_key,content_sha256,mime_type,width,height,registration,expires_at)
+     VALUES ($1::uuid,$2::uuid,1,1,true,'fixture-bucket','fixture-photo-key',repeat('0',64),
+       'image/jpeg',210,297,'{"version":1,"status":"uncertain","reason":"합성 자료"}'::jsonb,now() + interval '1 day')`,
+    [photoId, id],
+  );
+  await local.db.query(
+    `INSERT INTO concept_blank_scan_read (id,submission_id,photo_id,slot_id,status,text,prompt_version,requested_model)
+     VALUES ($1::uuid,$2::uuid,$3::uuid,$4::text,'uncertain','fixture-private-answer','fixture-prompt','fixture-model')`,
+    [randomUUID(), id, photoId, first.slotIds[0]],
+  );
+  const grade = (
+    targetId: string,
+    sequence: number,
+    label: string,
+    origin: "rule" | "model" | "teacher",
+  ) =>
+    local.db.query(
+      `INSERT INTO concept_blank_scan_grade
+        (id,submission_id,target_id,sequence,label,reason,directly_entered,evidence,origin,teacher_id,prompt_version,requested_model)
+       VALUES ($1::uuid,$2::uuid,$3::text,$4::int,$5::text,'fixture-written-reason',false,
+               '{"readIds":[],"correctionIds":[]}'::jsonb,$6::text,$7::uuid,
+               CASE WHEN $6::text='model' THEN 'fixture-prompt' END,
+               CASE WHEN $6::text='model' THEN 'fixture-model' END)`,
+      [
+        randomUUID(),
+        id,
+        targetId,
+        sequence,
+        label,
+        origin,
+        origin === "teacher" ? world.userA : null,
+      ],
+    );
+  await grade(first.id, 1, "review", "rule");
+  await grade(second.id, 1, "correct", "model");
+  // Not yet published: the summary detail is closed for everyone, like the list's verdicts.
+  await expect(
+    scanRecordSummary(world.teacher, id, local.db),
+  ).rejects.toMatchObject({ status: 404 });
+  await publishSubmission(id);
+  // A teacher's later «확인 필요» replaces the model's verdict — the latest sequence wins.
+  await grade(second.id, 2, "review", "teacher");
+  await local.db.query(
+    `UPDATE concept_blank_scan_submission SET state='teacher-corrected' WHERE id=$1::uuid`,
+    [id],
+  );
+
+  const expected = [firstAt, secondAt].map(({ page, target }) => ({
+    targetId: target.id,
+    page: page.number,
+    questionNumber: page.questions.find((q) => q.id === target.questionId)!
+      .number,
+    prompt: page.questions.find((q) => q.id === target.questionId)!.prompt,
+    slotNumbers: target.slotIds.map(slotNumber),
+  }));
+  const targetsFor = () => [
+    {
+      ...expected[0],
+      label: "review",
+      origin: "rule",
+      reviewCauses: [
+        {
+          code: "read-uncertain",
+          slot: {
+            number: slotNumber(first.slotIds[0]),
+            label: slotLabel(first.slotIds[0]),
+          },
+        },
+      ],
+    },
+    {
+      ...expected[1],
+      label: "review",
+      origin: "teacher",
+      reviewCauses: [{ code: "teacher", slot: null }],
+    },
+  ];
+  const query = sheetQuery(world.issued.id);
+  const [fullRow] = (await listScanRecords(world.teacher, query, local.db))
+    .items;
+  const full = await scanRecordSummary(world.teacher, id, local.db);
+  expect(full.record).toEqual(fullRow);
+  expect(full.targets).toMatchObject(targetsFor());
+  expect(full.targets).toHaveLength(2);
+
+  await local.db.query(
+    `UPDATE student SET class_id=$2::uuid WHERE id=$1::uuid`,
+    [world.studentA, newClass],
+  );
+  for (const actor of [peer, principal]) {
+    const [row] = (await listScanRecords(actor, query, local.db)).items;
+    expect(row).toMatchObject({ submissionId: id, access: "summary" });
+    const summary = await scanRecordSummary(actor, id, local.db);
+    expect(summary.record).toEqual(row);
+    expect(summary.targets).toMatchObject(targetsFor());
+    expect(JSON.stringify(summary)).not.toMatch(
+      /fixture-(photo|bucket|private|written|model|prompt)/,
+    );
+    expect(
+      scanRecordSummarySchema.parse(JSON.parse(JSON.stringify(summary))),
+    ).toEqual(summary);
+  }
+  // The old teacher lost both the row and the summary detail. Unknown and malformed IDs look the same.
+  for (const [actor, target] of [
+    [world.teacher, id],
+    [peer, randomUUID()],
+    [peer, "not-a-uuid"],
+    [elsewhere.teacher, id],
+  ] as const)
+    await expect(
+      scanRecordSummary(actor, target, local.db),
+    ).rejects.toMatchObject({ status: 404 });
+
+  // legacy-unknown never opens through summary access.
+  const legacySheet = await nextScanSheet(local, world);
+  const legacy = await insertSubmission(world, {
+    createdAt: "2030-12-04T01:00:00Z",
+  });
+  await local.db.query(
+    `UPDATE concept_blank_scan_submission SET state='graded',graded_at=now() WHERE id=$1::uuid`,
+    [legacy],
+  );
+  await local.db.query(
+    `INSERT INTO concept_blank_scan_submission_context(submission_id,student_id,student_link_method,context_basis,class_basis)
+     VALUES ($1::uuid,$2::uuid,'teacher-selected','legacy-unknown','legacy-unknown')`,
+    [legacy, world.studentA],
+  );
+  expect(legacySheet.id).toBeTruthy();
+  await expect(scanRecordSummary(peer, legacy, local.db)).rejects.toMatchObject(
+    { status: 404 },
+  );
+
+  const signedUrl = vi.fn();
+  mocks.runtime.mockReturnValue({
+    db: local.db,
+    storage: () => ({ bucket: "fixture-bucket", signedUrl }),
+  });
+  mocks.log.mockResolvedValue(true);
+  const url = `https://test.example/api/concept-blank/scan/submissions/${id}/summary`;
+  const call = () =>
+    summaryGet(new Request(url), { params: Promise.resolve({ id }) });
+  for (const [session, status] of [
+    [null, 401],
+    [{ student: { studentId: world.studentA } }, 403],
+  ] as const) {
+    mocks.auth.mockResolvedValue(session);
+    const response = await call();
+    expect(response.status).toBe(status);
+    expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+  }
+  mocks.auth.mockResolvedValue({
+    user: {
+      id: peer.id,
+      role: "director",
+      approvalStatus: "approved",
+      menus: ["conceptBlank"],
+    },
+  });
+  const response = await call();
+  expect(response.status).toBe(200);
+  expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+  const body = scanRecordSummarySchema.parse((await response.json()).data);
+  expect(body.record).toMatchObject({ submissionId: id, access: "summary" });
+  expect(signedUrl).not.toHaveBeenCalled();
+
+  // Moving to another branch closes it on both sides, as the list does.
+  await local.db.transaction(async (tx) => {
+    await tx.query(
+      "ALTER TABLE student DISABLE TRIGGER eywa_student_branch_guard",
+    );
+    await tx.query(
+      `UPDATE student SET branch_id=$2::uuid,class_id=$3::uuid WHERE id=$1::uuid`,
+      [world.studentA, elsewhere.branchId, elsewhere.classA],
+    );
+    await tx.query(
+      "ALTER TABLE student ENABLE TRIGGER eywa_student_branch_guard",
+    );
+  });
+  for (const actor of [world.teacher, peer, principal, elsewhere.teacher])
+    await expect(scanRecordSummary(actor, id, local.db)).rejects.toMatchObject({
+      status: 404,
+    });
+  expect((await call()).status).toBe(404);
 });

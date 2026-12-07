@@ -1,6 +1,8 @@
 import type { ScanSubmissionView } from "@/contracts/conceptBlankScanApi.contract";
+import type { ScanRecordSummaryTarget } from "@/contracts/conceptBlankScanRecords.contract";
 import {
   SCAN_NO_MODEL_ROW_REASON,
+  SCAN_SLOT_CAUSE_WORDS,
   scanReviewCauses,
   scanSlotNumbers,
 } from "@/lib/concept-blank/scan/reviewCause";
@@ -28,6 +30,14 @@ export function latestScanGrades(view: ScanSubmissionView) {
 }
 export const scanIsPublished = (view: ScanSubmissionView) =>
   view.state === "graded" || view.state === "teacher-corrected";
+
+/** 판정의 낱말 — 답안 화면과 채점 기록의 요약 상세가 같이 쓴다. ○ · △ · × 는 곁에 색연필 자국으로 그린다. */
+export const SCAN_LABEL_WORDS = {
+  correct: "충족",
+  partial: "일부 충족",
+  incorrect: "미충족",
+  review: "확인 필요",
+} as const;
 
 /** 제출 상태의 이름 — 촬영 화면과 채점 기록이 같이 쓴다. */
 export const SCAN_STATE_NAMES = {
@@ -76,15 +86,33 @@ export function scanReviewWhy(
         ? "자동 채점이 이 문항의 판정을 돌려주지 않았습니다."
         : grade.reason;
     const at = `확인 번호 ${numbers.get(slotId)} · ${labels.get(slotId) ?? "답 칸"}`;
+    const words = SCAN_SLOT_CAUSE_WORDS[code];
     switch (code) {
       case "marked-unsure":
-        return `${at} — ${corrections.get(reads.get(slotId)!.id)?.by === "student" ? "학생이" : "교사가"} «확인하기 어려움»으로 남겼습니다.`;
-      case "no-read":
-        return `${at} — 읽은 기록이 없습니다.`;
+        return `${at} — ${corrections.get(reads.get(slotId)!.id)?.by === "student" ? "학생이" : "교사가"} ${words}`;
       case "read-uncertain":
-        return `${at} — 글씨를 확실히 읽지 못했습니다. 읽은 글 «${clip(reads.get(slotId)!.text)}»`;
-      case "read-unreadable":
-        return `${at} — 쓴 글을 읽지 못했습니다.`;
+        return `${at} — ${words} 읽은 글 «${clip(reads.get(slotId)!.text)}»`;
+      default:
+        return `${at} — ${words}`;
     }
   });
+}
+
+/** 칸이 없는 «확인 필요»의 까닭 — 요약 상세는 판정 글을 싣지 않으므로 누가 · 무엇이 남겼는지만. */
+const SUMMARY_WHOLE_CAUSE = {
+  "no-model-row": "자동 채점이 이 문항의 판정을 돌려주지 않았습니다.",
+  model: "자동 채점이 확인 필요로 판정했습니다.",
+  manual: "교사가 확인해야 하는 문항입니다.",
+  teacher: "교사가 확인 필요로 골랐습니다.",
+} as const;
+
+/**
+ * 채점 기록의 요약 상세에서 «확인 필요»의 까닭 — 답안 화면(`scanReviewWhy`)과 같은 낱말이되 읽은 글 · 누가 남겼는지 · 판정 글은 없다.
+ */
+export function scanSummaryWhy(target: ScanRecordSummaryTarget): string[] {
+  return target.reviewCauses.map(({ code, slot }) =>
+    code in SCAN_SLOT_CAUSE_WORDS
+      ? `${slot ? `확인 번호 ${slot.number} · ${slot.label}` : "답 칸"} — ${SCAN_SLOT_CAUSE_WORDS[code as keyof typeof SCAN_SLOT_CAUSE_WORDS]}`
+      : SUMMARY_WHOLE_CAUSE[code as keyof typeof SUMMARY_WHOLE_CAUSE],
+  );
 }

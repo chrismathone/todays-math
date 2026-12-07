@@ -16,16 +16,16 @@ import type {
 } from "@/contracts/conceptBlankScanMarkup.contract";
 import type { ScanPhotoMark } from "./ScanPhotoInk";
 import type { ScanSource } from "./api";
-import { latestScanGrades, scanNumbers, scanReviewWhy } from "./view";
+import {
+  latestScanGrades,
+  SCAN_LABEL_WORDS,
+  scanNumbers,
+  scanReviewWhy,
+} from "./view";
 import s from "./scan.module.css";
 
 /** 판정의 낱말 — ○ · △ · × 는 글자가 아니라 색연필 자국(`PencilGlyph`)으로 곁에 그린다. */
-const LABEL_WORDS = {
-  correct: "충족",
-  partial: "일부 충족",
-  incorrect: "미충족",
-  review: "확인 필요",
-} as const;
+const LABEL_WORDS = SCAN_LABEL_WORDS;
 type Tab = "photo" | "notes";
 const TABS: { id: Tab; label: string }[] = [
   { id: "photo", label: "사진" },

@@ -47,7 +47,11 @@ import {
   scanRecordChoicesQuerySchema,
   scanRecordsQuerySchema,
 } from "@/contracts/conceptBlankScanRecords.contract";
-import { listScanRecords, scanRecordChoices } from "./records";
+import {
+  listScanRecords,
+  scanRecordChoices,
+  scanRecordSummary,
+} from "./records";
 
 export type ScanRouteContext = { params: Promise<{ id: string }> };
 export type ScanPhotoRouteContext = {
@@ -103,6 +107,12 @@ export function createScanHttpHandlers(deps: {
         return json(
           await listScanRecords(who, query, deps.runtime(request).db),
         );
+      }),
+    recordSummary: (request: Request, context: ScanRouteContext) =>
+      scanHttp(async () => {
+        const who = await actor(request, true),
+          { id } = await context.params;
+        return json(await scanRecordSummary(who, id, deps.runtime(request).db));
       }),
     recordChoices: (request: Request) =>
       scanHttp(async () => {
