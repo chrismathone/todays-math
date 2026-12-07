@@ -48,6 +48,11 @@ export interface ExamClaudeRequest {
   signal?: AbortSignal;
   /** 답 글 조각이 올 때마다(생각 블록은 빼고) */
   onText?: (chunk: string) => void;
+  /**
+   * 구조화 출력 — 있으면 `output_config.format = { type: "json_schema", schema }` 로 받은 그대로 싣는다.
+   * 스키마가 API 제약(모든 object 에 additionalProperties: false 등)을 지키는지는 부르는 쪽이 본다.
+   */
+  jsonSchema?: Record<string, unknown>;
 }
 
 export interface ExamClaudeResult {
@@ -149,7 +154,12 @@ export async function callClaude(
   const body: Record<string, unknown> = {
     model,
     max_tokens: request.maxTokens,
-    output_config: { effort: request.effort ?? "low" },
+    output_config: {
+      effort: request.effort ?? "low",
+      ...(request.jsonSchema
+        ? { format: { type: "json_schema", schema: request.jsonSchema } }
+        : {}),
+    },
     stream: true,
     messages: [{ role: "user", content }],
   };

@@ -132,6 +132,49 @@ describe("요청 모양", () => {
     expect(body).not.toHaveProperty("thinking");
   });
 
+  it("구조화 출력: jsonSchema 가 있으면 output_config.format 으로 받은 그대로 싣는다", async () => {
+    fetchMock.mockResolvedValue(new Response(okStream(["{}"])));
+    const schema = {
+      type: "object",
+      properties: { overall: { type: "string" } },
+      required: ["overall"],
+      additionalProperties: false,
+    };
+    await callClaude(
+      {
+        prompt: "p",
+        maxTokens: 100,
+        timeoutMs: 1000,
+        effort: "medium",
+        jsonSchema: schema,
+      },
+      { fetch: fetchMock },
+    );
+    const body = JSON.parse(String(fetchMock.mock.calls[0]![1]!.body));
+    expect(body.output_config).toEqual({
+      effort: "medium",
+      format: { type: "json_schema", schema },
+    });
+  });
+
+  it("구조화 출력: jsonSchema 가 없으면 format 이 없다(본문은 전과 같다)", async () => {
+    fetchMock.mockResolvedValue(new Response(okStream(["{}"])));
+    await callClaude(
+      { prompt: "p", maxTokens: 100, timeoutMs: 1000 },
+      { fetch: fetchMock },
+    );
+    const body = JSON.parse(String(fetchMock.mock.calls[0]![1]!.body));
+    expect(body.output_config).toEqual({ effort: "low" });
+    expect(body.output_config).not.toHaveProperty("format");
+    expect(Object.keys(body)).toEqual([
+      "model",
+      "max_tokens",
+      "output_config",
+      "stream",
+      "messages",
+    ]);
+  });
+
   it("키는 ANTHROPIC_API_KEY 에서만 읽고 헤더로 보낸다", async () => {
     fetchMock.mockResolvedValue(new Response(okStream(["{}"])));
     await callClaude(
