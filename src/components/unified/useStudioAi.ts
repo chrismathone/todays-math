@@ -98,7 +98,16 @@ export type StudioAiPageRecognizer = (
 export type StudioAiCropReader = (
   crop: StudioCrop,
   signal: AbortSignal,
-) => Promise<Partial<StudioCrop>>;
+  mode: StudioAiCropReadMode,
+) => Promise<
+  Partial<StudioCrop> | ((current: StudioCrop) => Partial<StudioCrop>)
+>;
+/**
+ * 읽기의 뜻 — `processCrops(…, mode)` 로 받아 그 작업 항목에만 붙여 읽기 함수에 넘긴다(기본 auto). 다시 시도는 실패한
+ * 작업의 뜻을 그대로 쓴다. 작업이 끝나면(성공 · 실패 · 취소 · 버림) 같이 사라져 다음 작업에 남지 않는다(리드 검토 2026-12-08).
+ * 고침 함수를 돌려주면 넣을 때의 크롭에 맞춰 부른다 — 읽는 사이 바뀐 칸을 시작 때의 복사본으로 되돌리지 않는다.
+ */
+export type StudioAiCropReadMode = "auto" | "explicit" | "force";
 
 export interface StudioAiPageProgress {
   done: number;
@@ -121,6 +130,8 @@ interface CropEntry {
   job: StudioAiCropJob;
   controller: AbortController;
   promise: Promise<void>;
+  /** 읽기의 뜻(`cropReader` 에만 쓴다) */
+  mode?: StudioAiCropReadMode;
   skipped?: boolean;
   upsideDown?: boolean;
   expected?: StudioCrop;
@@ -385,6 +396,22 @@ export function useStudioAi({
         }
       }
       publishCrops();
+    },
+    [publishCrops],
+  );
+
+  /** 아직 시작 안 한 작업만 뺀다 — 도는 것은 끝까지 받는다(오늘 영어 ③ 을 떠날 때 · 리드 검토 2026-12-08). */
+  const cancelQueuedCrops = useCallback(
+    (action: CropAction) => {
+      let cancelled = false;
+      for (const entry of cropEntries.current.values()) {
+        if (entry.job.action === action && entry.job.state === "queued") {
+          entry.job = { ...entry.job, state: "cancelled" };
+          entry.controller.abort();
+          cancelled = true;
+        }
+      }
+      if (cancelled) publishCrops();
     },
     [publishCrops],
   );
@@ -979,18 +1006,29 @@ export function useStudioAi({
       const reader =
         job.action === "ocr" ? latest.current.cropReader : undefined;
       if (reader) {
-        const patch = await reader(snapshot, controller.signal);
+        const result = await reader(
+          snapshot,
+          controller.signal,
+          entry.mode ?? "auto",
+        );
         if (stale()) return;
         if (!matches()) return skip();
-        const changed = (Object.keys(patch) as (keyof StudioCrop)[]).some(
-          (key) => JSON.stringify(patch[key]) !== JSON.stringify(snapshot[key]),
-        );
-        const appliedPatch: Partial<StudioCrop> = {
-          ...patch,
-          ...(changed
-            ? { reviewed: false, revision: (snapshot.revision ?? 0) + 1 }
-            : {}),
+        // 바뀐 칸이 있으면 검수를 풀고 판을 올린다 — 넣을 때의 크롭에 맞춰 센다
+        const patchFor = (current: StudioCrop): Partial<StudioCrop> => {
+          const patch = typeof result === "function" ? result(current) : result;
+          const changed = (Object.keys(patch) as (keyof StudioCrop)[]).some(
+            (key) =>
+              JSON.stringify(patch[key]) !== JSON.stringify(current[key]),
+          );
+          return changed
+            ? {
+                ...patch,
+                reviewed: false,
+                revision: (current.revision ?? 0) + 1,
+              }
+            : patch;
         };
+        const appliedPatch = patchFor(snapshot);
         pendingCropApplications.current.push({
           entry,
           expected: { ...snapshot, ...appliedPatch },
@@ -1001,7 +1039,7 @@ export function useStudioAi({
             ? previous
             : previous.map((crop) =>
                 cropSnapshotMatches(crop, snapshot)
-                  ? { ...crop, ...appliedPatch }
+                  ? { ...crop, ...patchFor(crop) }
                   : crop,
               ),
         );
@@ -1192,7 +1230,11 @@ export function useStudioAi({
     }
   }
 
-  function enqueueCrop(id: string, action: CropAction): CropEntry | undefined {
+  function enqueueCrop(
+    id: string,
+    action: CropAction,
+    mode?: StudioAiCropReadMode,
+  ): CropEntry | undefined {
     if (!mounted.current || !available) return;
     const key = cropKey(id, action);
     const previous = cropEntries.current.get(key);
@@ -1214,6 +1256,7 @@ export function useStudioAi({
       job: { cropId: id, action, state: "queued" },
       controller: new AbortController(),
       promise: Promise.resolve(),
+      ...(mode ? { mode } : {}),
     };
     cropEntries.current.set(key, entry);
     cropWave.current.keys.add(key);
@@ -1224,7 +1267,11 @@ export function useStudioAi({
     return entry;
   }
 
-  async function processCrops(action: CropAction, ids: string[]) {
+  async function processCrops(
+    action: CropAction,
+    ids: string[],
+    mode?: StudioAiCropReadMode,
+  ) {
     if (
       !Array.from(cropEntries.current.values()).some((entry) =>
         cropBusy(entry.job),
@@ -1234,7 +1281,7 @@ export function useStudioAi({
       setMessage("");
     }
     const entries = [...new Set(ids)].flatMap((id) => {
-      const entry = enqueueCrop(id, action);
+      const entry = enqueueCrop(id, action, mode);
       return entry ? [entry] : [];
     });
     await Promise.all(entries.map((entry) => entry.promise));
@@ -1258,8 +1305,10 @@ export function useStudioAi({
   }
 
   async function retryCrop(id: string, action: CropAction) {
-    if (cropEntries.current.get(cropKey(id, action))?.job.state === "error")
-      await processCrops(action, [id]);
+    const failed = cropEntries.current.get(cropKey(id, action));
+    // 다시 시도는 실패한 작업과 같은 뜻으로(읽기 — «다시 인식»이 실패했으면 다시 처음부터)
+    if (failed?.job.state === "error")
+      await processCrops(action, [id], failed.mode);
   }
 
   async function retry() {
@@ -1355,6 +1404,7 @@ export function useStudioAi({
     cancel,
     cancelCrop,
     cancelCropJob,
+    cancelQueuedCrops,
     retryCrop,
     isCropBusy: (id: string, action?: CropAction) =>
       cropJobs.some(

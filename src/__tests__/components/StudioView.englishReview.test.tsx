@@ -94,6 +94,20 @@ const prompt3 = "어법상 <u>틀린</u> 것은? <script>alert(1)</script>";
 const passage =
   "M: Hi.\nW: Hello (   ) _____ [go/went] <u>this</u>.\n\nSecond paragraph.";
 let readRespond: (body: ReadBody) => Response;
+/** 읽기 응답을 붙잡아 둔다 — 풀면 그때의 `readRespond` 로 답한다. 끊으면(취소) 끊김으로 돌아간다. */
+let holdReads = false;
+const heldReads: (() => void)[] = [];
+const releaseReads = () => {
+  holdReads = false;
+  for (const release of heldReads.splice(0)) release();
+};
+/** 그림 읽기(이어 붙이기)를 붙잡아 둔다 */
+let holdImages = false;
+const heldImages: (() => void)[] = [];
+const releaseImages = () => {
+  holdImages = false;
+  for (const release of heldImages.splice(0)) release();
+};
 const readResponse = (body: ReadBody) =>
   body.kind === "group"
     ? Response.json({
@@ -133,7 +147,20 @@ beforeEach(() => {
   posts.length = 0;
   headCount = 0;
   readRespond = readResponse;
+  holdReads = false;
+  heldReads.length = 0;
+  holdImages = false;
+  heldImages.length = 0;
   vi.stubGlobal("indexedDB", {});
+  for (const name of [
+    "setPointerCapture",
+    "releasePointerCapture",
+    "hasPointerCapture",
+  ])
+    Object.defineProperty(HTMLElement.prototype, name, {
+      configurable: true,
+      value: () => false,
+    });
   vi.stubGlobal(
     "ResizeObserver",
     class {
@@ -149,7 +176,9 @@ beforeEach(() => {
       onload: (() => void) | null = null;
       onerror: (() => void) | null = null;
       set src(value: string) {
-        if (value) queueMicrotask(() => this.onload?.());
+        if (!value) return;
+        if (holdImages) heldImages.push(() => this.onload?.());
+        else queueMicrotask(() => this.onload?.());
       }
     },
   );
@@ -164,8 +193,19 @@ beforeEach(() => {
           return pageResponse(
             Number(/page(\d+)$/.exec(String(body.imageDataUrl))?.[1]),
           );
-        if (url === ENGLISH_READ)
-          return readRespond(body as unknown as ReadBody);
+        if (url === ENGLISH_READ) {
+          if (!holdReads) return readRespond(body as unknown as ReadBody);
+          return new Promise<Response>((resolve, reject) => {
+            heldReads.push(() =>
+              resolve(readRespond(body as unknown as ReadBody)),
+            );
+            init.signal?.addEventListener(
+              "abort",
+              () => reject(new DOMException("취소", "AbortError")),
+              { once: true },
+            );
+          });
+        }
         return Response.json({ error: "수학 경로" }, { status: 500 });
       }
       return Response.json({
@@ -200,6 +240,12 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  for (const name of [
+    "setPointerCapture",
+    "releasePointerCapture",
+    "hasPointerCapture",
+  ])
+    delete (HTMLElement.prototype as unknown as Record<string, unknown>)[name];
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -258,6 +304,29 @@ async function review() {
   await waitFor(() => expect(tab).toBeEnabled());
   fireEvent.click(tab);
 }
+/** ② 로 가서 그 쪽의 상자를 아래(1) · 위(-1)로 옮긴다 */
+async function moveBox(name: string, direction: 1 | -1, page = 0) {
+  if (!screen.queryByRole("button", { name: "선택" }))
+    fireEvent.click(steps().getByRole("button", { name: /1 영역 지정/ }));
+  goToPage(page);
+  await waitFor(() => expect(boxes(name)).toHaveLength(1));
+  fireEvent.click(screen.getByRole("button", { name: "선택" }));
+  const box = boxes(name)[0];
+  const top = box.style.top;
+  box.focus();
+  fireEvent.keyDown(box, {
+    key: direction > 0 ? "ArrowDown" : "ArrowUp",
+    shiftKey: true,
+  });
+  await waitFor(() => expect(boxes(name)[0].style.top).not.toBe(top));
+}
+const settle = () =>
+  act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 60));
+  });
+const instructionOf = (label: string) =>
+  within(head(label)).queryByText(/^\[머리 \d+\]|손으로 고친 머리/)
+    ?.textContent;
 /** 다 읽을 때까지 — 머리 8 + 문항 29 */
 async function readAll(total = 37) {
   await waitFor(() => expect(reads()).toHaveLength(total), { timeout: 5000 });
@@ -532,5 +601,289 @@ describe("다시 읽기 필요 · 실패", () => {
         .slice(38)
         .map((body) => body.kind),
     ).toEqual(["group", "question"]);
+  });
+});
+
+describe("리드 검토(2026-12-08) — 읽기 경로", () => {
+  it("1 · «다시 인식»을 곧 취소해도 처음부터 읽기가 남지 않는다 — 손으로 고친 머리를 자동 읽기가 덮지 않는다", async () => {
+    open();
+    await startExam();
+    await review();
+    await readAll();
+    goToPage(0);
+    holdReads = true;
+    fireEvent.click(
+      within(
+        await screen.findByRole("article", { name: "문항 3 인식 결과" }),
+      ).getByRole("button", { name: "다시 인식" }),
+    );
+    await waitFor(() => expect(reads()).toHaveLength(38));
+    fireEvent.click(within(card("3")).getByRole("button", { name: "취소" }));
+    await waitFor(() =>
+      expect(within(card("3")).queryByText(/문제 인식/)).toBeNull(),
+    );
+    holdReads = false;
+    // 공통 머리를 손으로 고친다
+    fireEvent.click(
+      within(card("3")).getByRole("button", { name: "내용 수정" }),
+    );
+    fireEvent.change(within(card("3")).getByLabelText("발문 줄"), {
+      target: { value: "손으로 고친 머리" },
+    });
+    fireEvent.click(within(card("3")).getByRole("button", { name: "저장" }));
+    expect(instructionOf("4")).toBe("손으로 고친 머리");
+    // ② 에서 3번 본문을 조금 옮기고 돌아온다 — 본문만 다시 읽는다
+    await moveBox("3", 1);
+    await review();
+    goToPage(0);
+    await waitFor(() =>
+      expect(within(card("3")).getByText("인식 완료")).toBeVisible(),
+    );
+    expect(reads().slice(38)).toEqual([
+      expect.objectContaining({ kind: "question", label: "3" }),
+    ]);
+    expect(instructionOf("3")).toBe("손으로 고친 머리");
+    expect(instructionOf("4")).toBe("손으로 고친 머리");
+  });
+
+  it("1 · 손으로 고친 머리 · 문항은 조각이 바뀌어도 자동 읽기 · «전체 문자 인식»이 덮지 않는다 — 카드의 «다시 인식»만 덮는다", async () => {
+    open();
+    await startExam();
+    await review();
+    await readAll();
+    goToPage(0);
+    await screen.findByRole("article", { name: "문항 3 인식 결과" });
+    fireEvent.click(
+      within(card("3")).getByRole("button", { name: "내용 수정" }),
+    );
+    fireEvent.change(within(card("3")).getByLabelText("발문 줄"), {
+      target: { value: "손으로 고친 머리" },
+    });
+    fireEvent.change(within(card("3")).getByLabelText("발문"), {
+      target: { value: "손으로 고친 발문" },
+    });
+    fireEvent.click(within(card("3")).getByRole("button", { name: "저장" }));
+    await moveBox("3", 1);
+    await moveBox("[3~4]", 1);
+    await review();
+    goToPage(0);
+    await settle();
+    expect(reads()).toHaveLength(37);
+    expect(within(card("3")).getByText("다시 읽기 필요")).toBeVisible();
+    expect(within(card("4")).getByText("다시 읽기 필요")).toBeVisible();
+    expect(within(card("3")).getByText("손으로 고친 발문")).toBeVisible();
+    expect(instructionOf("4")).toBe("손으로 고친 머리");
+    expect(
+      screen.getByRole("button", { name: "전체 문자 인식" }),
+    ).toBeDisabled();
+    // 원장님이 누른 읽기는 고친 칸도 다시 읽는다
+    fireEvent.click(
+      within(card("3")).getByRole("button", { name: "다시 인식" }),
+    );
+    await waitFor(() =>
+      expect(within(card("3")).getByText("인식 완료")).toBeVisible(),
+    );
+    expect(
+      reads()
+        .slice(37)
+        .map((body) => [body.kind, body.label]),
+    ).toEqual([
+      ["group", null],
+      ["question", "3"],
+    ]);
+    expect(card("3").querySelector("u")).toHaveTextContent("틀린");
+    expect(instructionOf("4")).toMatch(/^\[머리 \d+\]/);
+    expect(within(card("4")).getByText("인식 완료")).toBeVisible();
+  });
+
+  it("2 · «다시 인식»으로 머리 글이 바뀌면 그 머리를 쓰는 검수 완료 문항의 검수를 푼다 — 글이 같으면 그대로", async () => {
+    open();
+    await startExam();
+    await review();
+    await readAll();
+    goToPage(0);
+    await screen.findByRole("article", { name: "문항 4 인식 결과" });
+    fireEvent.click(
+      within(card("4")).getByRole("button", { name: "이 문항 검수 완료" }),
+    );
+    fireEvent.click(
+      within(card("3")).getByRole("button", { name: "다시 인식" }),
+    );
+    await waitFor(() => expect(reads()).toHaveLength(39));
+    await waitFor(() =>
+      expect(within(card("4")).getByText("검수 전")).toBeVisible(),
+    );
+    // 같은 글로 다시 읽으면 검수는 그대로
+    const same = instructionOf("3")!;
+    readRespond = (body) =>
+      body.kind === "group"
+        ? Response.json({
+            kind: "group",
+            fields: {
+              instruction: same,
+              passage: "Shared passage.",
+              notes: ["*foothold 발판, 기반"],
+              warnings: ["흐립니다."],
+            },
+          })
+        : readResponse(body);
+    fireEvent.click(
+      within(card("4")).getByRole("button", { name: "이 문항 검수 완료" }),
+    );
+    await waitFor(() =>
+      expect(
+        within(card("3")).getByRole("button", { name: "다시 인식" }),
+      ).toBeEnabled(),
+    );
+    fireEvent.click(
+      within(card("3")).getByRole("button", { name: "다시 인식" }),
+    );
+    await waitFor(() => expect(reads()).toHaveLength(41));
+    await waitFor(() =>
+      expect(within(card("3")).queryByText(/문제 인식/)).toBeNull(),
+    );
+    expect(within(card("4")).getByText("검수 완료")).toBeVisible();
+  });
+
+  it("3 · 편집 창이 열린 채 읽기 결과가 들어오면 — 안 고친 칸은 새 결과를 두고, 고친 칸은 덮지 않고 알린다", async () => {
+    let failing = true;
+    readRespond = (body) =>
+      failing &&
+      (body.kind === "group" || body.label === "3" || body.label === "4")
+        ? Response.json(
+            { error: "AI 서버가 응답하지 않습니다." },
+            { status: 503 },
+          )
+        : readResponse(body);
+    open();
+    await startExam();
+    await review();
+    goToPage(0);
+    await waitFor(() =>
+      expect(within(card("3")).getByRole("alert")).toBeVisible(),
+    );
+    await waitFor(() =>
+      expect(within(card("4")).getByRole("alert")).toBeVisible(),
+    );
+    // 안 읽은 3 · 4 의 편집 창을 연다 — 3 은 그대로, 4 는 발문을 고친다
+    fireEvent.click(
+      within(card("3")).getByRole("button", { name: "내용 수정" }),
+    );
+    fireEvent.click(
+      within(card("4")).getByRole("button", { name: "내용 수정" }),
+    );
+    fireEvent.change(within(card("4")).getByLabelText("발문"), {
+      target: { value: "손으로 고친 발문" },
+    });
+    failing = false;
+    const before = reads().length;
+    fireEvent.click(screen.getByRole("button", { name: "전체 문자 인식" }));
+    await waitFor(() =>
+      expect(
+        reads()
+          .slice(before)
+          .filter((body) => body.label === "3" || body.label === "4"),
+      ).toHaveLength(2),
+    );
+    await waitFor(() =>
+      expect(screen.queryAllByText(/문제 인식 (대기 )?중/)).toEqual([]),
+    );
+    // 3 — 아무것도 안 고치고 저장하면 새 결과가 남는다(빈 칸 · 빈 머리를 저장하지 않는다)
+    fireEvent.click(within(card("3")).getByRole("button", { name: "저장" }));
+    expect(card("3").querySelector("u")).toHaveTextContent("틀린");
+    expect(instructionOf("3")).toMatch(/^\[머리 \d+\]/);
+    // 4 — 고친 발문은 새 결과를 덮지 않고 알린다 · 다시 저장하면 고친 내용으로
+    fireEvent.click(within(card("4")).getByRole("button", { name: "저장" }));
+    expect(
+      within(card("4")).getByText(
+        "편집하는 동안 새 인식 결과가 들어왔습니다. 다시 저장하면 고친 내용으로 덮습니다.",
+      ),
+    ).toBeVisible();
+    expect(within(card("4")).getByLabelText("발문")).toHaveValue(
+      "손으로 고친 발문",
+    );
+    fireEvent.click(within(card("4")).getByRole("button", { name: "저장" }));
+    expect(within(card("4")).getByText("손으로 고친 발문")).toBeVisible();
+    expect(instructionOf("4")).toMatch(/^\[머리 \d+\]/);
+  });
+
+  it("4 · ② 로 돌아가면 아직 시작 안 한 읽기는 나가지 않는다 — 돌던 것은 받고, ③ 으로 돌아오면 나머지를 읽는다", async () => {
+    const view = open();
+    await startExam();
+    holdReads = true;
+    await review();
+    await waitFor(() => expect(reads()).toHaveLength(2));
+    // 읽는 동안 단계 띠의 ② 는 막혀 있다 — 바깥(작업 공간)의 단계 요청으로 ② 로 간다
+    expect(steps().getByRole("button", { name: /1 영역 지정/ })).toBeDisabled();
+    view.rerender(
+      <DevAiProvider>
+        <StudioView
+          subject="english"
+          onAdd={vi.fn()}
+          onExport={vi.fn()}
+          stepRequest={{ id: 1, step: "crop" }}
+        />
+      </DevAiProvider>,
+    );
+    expect(
+      await screen.findByRole("button", { name: "선택" }),
+    ).toBeInTheDocument();
+    releaseReads();
+    await settle();
+    await settle();
+    const started = reads().filter((body) => body.kind === "question");
+    expect(
+      started.every((body) => body.label === "1" || body.label === "2"),
+    ).toBe(true);
+    expect(reads().length).toBeLessThanOrEqual(3);
+    await review();
+    await readAll();
+    expect(reads()).toHaveLength(37);
+  });
+
+  it("5 · 머리 조각이 A → B → A 로 돌아와도 다시 읽는다(«다시 읽기 필요»에 갇히지 않는다)", async () => {
+    open();
+    await startExam();
+    await review();
+    await readAll();
+    await moveBox("[3~4]", 1);
+    await review();
+    goToPage(0);
+    await waitFor(() => expect(reads()).toHaveLength(38));
+    await waitFor(() =>
+      expect(within(card("3")).getByText("인식 완료")).toBeVisible(),
+    );
+    await moveBox("[3~4]", -1);
+    await review();
+    goToPage(0);
+    await waitFor(() => expect(reads()).toHaveLength(39));
+    expect(reads()[38]).toMatchObject({ kind: "group" });
+    await waitFor(() =>
+      expect(within(card("3")).getByText("인식 완료")).toBeVisible(),
+    );
+    expect(within(card("4")).getByText("인식 완료")).toBeVisible();
+  });
+
+  it("6 · 손으로 누른 읽기도 이어 붙이기가 끝나기를 기다린다", async () => {
+    open();
+    await startExam();
+    await review();
+    await readAll();
+    holdImages = true;
+    await moveBox("3", 1);
+    await review();
+    goToPage(0);
+    await settle();
+    expect(reads()).toHaveLength(37);
+    fireEvent.click(
+      within(card("3")).getByRole("button", { name: "다시 인식" }),
+    );
+    await settle();
+    expect(reads()).toHaveLength(37);
+    releaseImages();
+    await waitFor(() => expect(reads()).toHaveLength(38));
+    await waitFor(() =>
+      expect(within(card("3")).getByText("인식 완료")).toBeVisible(),
+    );
   });
 });

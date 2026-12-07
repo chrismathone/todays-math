@@ -33,6 +33,7 @@ import type {
   StudioCrop,
   StudioEnglishCrop,
   StudioEnglishPart,
+  StudioEnglishRead,
 } from "./studioHelpers";
 
 export const ENGLISH_EXTRACT_READ_ENDPOINT = "/api/english/extract/read";
@@ -90,6 +91,14 @@ export async function studioEnglishReadImage(
 
 export type StudioEnglishReadState = "unread" | "stale" | "read";
 
+/**
+ * 읽기의 뜻(리드 검토 2026-12-08) — 한 작업에만 붙는다(`useStudioAi` 의 작업 항목). 끝나면(성공 · 실패 · 취소 · 버림) 같이 사라진다.
+ *  - auto: ③ 에 들어설 때 · 조각이 바뀔 때 · «전체 문자 인식». 안 읽었거나 조각이 바뀐 칸만, 손으로 고친 칸은 두고.
+ *  - explicit: 카드의 «문자 인식» · «다시 인식»(안 읽은 칸이 남은 문항). 조각이 바뀐 칸은 손으로 고친 것도 읽는다.
+ *  - force: 카드의 «다시 인식»(다 읽은 문항). 머리까지 처음부터.
+ */
+export type StudioEnglishReadMode = "auto" | "explicit" | "force";
+
 /** 읽은 칸이 지금 조각을 읽은 것인가 — 없으면 unread, 지문이 다르면 stale. */
 export const studioEnglishReadState = (
   read: { parts: string } | undefined,
@@ -100,6 +109,20 @@ export const studioEnglishReadState = (
     : read.parts === studioEnglishPartsSignature(parts)
       ? "read"
       : "stale";
+
+/** 이 칸을 이 뜻의 읽기가 읽어야 하나 */
+export function studioEnglishNeedsRead(
+  read: { parts: string; edited?: true } | undefined,
+  parts: readonly StudioEnglishPart[],
+  mode: StudioEnglishReadMode,
+): boolean {
+  const state = studioEnglishReadState(read, parts);
+  return (
+    mode === "force" ||
+    state === "unread" ||
+    (state === "stale" && (mode === "explicit" || !read?.edited))
+  );
+}
 
 /**
  * 문항 카드의 읽기 상태 — 본문을 아직 안 읽었으면 unread. 본문 · 붙은 머리 가운데 하나라도 안 읽었거나 조각이 바뀌었으면
@@ -121,16 +144,25 @@ export function studioEnglishCropReadState(
     : "read";
 }
 
-/** 지금 읽어야 하는 문항(목록 차례) — 본문이나 붙은 머리를 안 읽었거나 조각이 바뀐 문항. */
+/**
+ * 자동 읽기 · «전체 문자 인식»이 읽을 문항(목록 차례) — 본문이나 붙은 머리를 안 읽었거나 조각이 바뀐 문항.
+ * 손으로 고친 칸만 바뀐 문항과 검수 완료 문항은 뺀다(카드의 «다시 인식»으로 읽는다).
+ */
 export function studioEnglishReadTargets(
   crops: readonly StudioCrop[],
   heads: Heads,
 ): StudioCrop[] {
-  return crops.filter(
-    (crop) =>
-      crop.english &&
-      studioEnglishCropReadState(crop.english, heads) !== "read",
-  );
+  return crops.filter((crop) => {
+    // 검수 완료 문항은 읽지 않는다(수학 검수 완료 잠금 · «전체 해설 생성»과 같다)
+    if (!crop.english || crop.reviewed) return false;
+    const bundle = studioEnglishReadBundle(crop.english);
+    return (
+      studioEnglishNeedsRead(crop.english.read, bundle.own, "auto") ||
+      bundle.heads.some((head) =>
+        studioEnglishNeedsRead(heads?.[head.key], head.parts, "auto"),
+      )
+    );
+  });
 }
 
 /** 이 문항의 읽기가 읽는 조각 묶음 전부(본문 + 머리)의 지문 — 자동 읽기가 같은 묶음을 두 번 시도하지 않게 적어 두는 열쇠. */
@@ -168,15 +200,42 @@ export function studioEnglishSaveHead(
   key: string,
   fields: EnglishExtractGroupFields,
   parts: readonly StudioEnglishPart[],
+  edited = false,
 ): StudioEnglishWork {
   return {
     ...work,
     heads: {
       ...work.heads,
-      [key]: { fields, parts: studioEnglishPartsSignature(parts) },
+      [key]: {
+        fields,
+        parts: studioEnglishPartsSignature(parts),
+        ...(edited ? { edited: true as const } : {}),
+      },
     },
   };
 }
+
+/** 머리 글이 바뀌었나 — 보이는 글(발문 줄 · 공통 지문 · 각주)만 본다. 모델 경고만 바뀐 것은 같은 글이다. */
+export const studioEnglishHeadTextChanged = (
+  before: EnglishExtractGroupFields | undefined,
+  after: EnglishExtractGroupFields,
+): boolean =>
+  JSON.stringify(studioEnglishHeadDraft(before)) !==
+  JSON.stringify(studioEnglishHeadDraft(after));
+
+/**
+ * 읽은 문항 칸을 넣는 고침 — 넣을 때의 문항(`current`)에 `read` 만 갈아 끼운다(읽는 사이 바뀐 이름 · 머리 열쇠를 되돌리지
+ * 않는다). 읽는 사이 칸이 바뀌었으면(손으로 고쳤다) 넣지 않는다.
+ */
+export const studioEnglishReadPatch =
+  (
+    target: StudioEnglishCrop,
+    read: StudioEnglishRead<EnglishExtractQuestionFields>,
+  ) =>
+  (current: StudioCrop): Partial<StudioCrop> =>
+    current.english && current.english.read === target.read
+      ? { english: { ...current.english, read } }
+      : {};
 
 /**
  * 머리를 고쳤다 — 그 머리를 쓰는 문항 가운데 검수 완료였던 것은 검수를 푼다(보이는 글이 바뀌었다).

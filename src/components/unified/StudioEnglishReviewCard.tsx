@@ -43,6 +43,19 @@ import styles from "./StudioReviewPane.module.css";
 type Action = "ocr" | "figures" | "solution";
 const CIRCLED = "①②③④⑤⑥⑦⑧⑨⑩";
 const LOCKED_HINT = "수정하려면 검수 완료를 취소하세요.";
+const READ_ARRIVED =
+  "편집하는 동안 새 인식 결과가 들어왔습니다. 다시 저장하면 고친 내용으로 덮습니다.";
+/** 편집을 연 뒤 칸이 바뀌었나 견주는 열쇠 */
+const readKey = (read: unknown) => JSON.stringify(read ?? null);
+
+/**
+ * 편집을 열 때의 모습(리드 검토 3) — `origin` 은 «원장님이 이 칸을 고쳤나»를, `seen` 은 «편집을 연 뒤(또는 알린 뒤) 읽기
+ * 결과가 들어왔나»를 견준다. 안 고친 칸은 저장하지 않고(새 결과가 남는다), 고친 칸 위에 새 결과가 들어왔으면 덮지 않고 알린다.
+ */
+interface EditBase {
+  origin: { question: string; heads: Record<string, string> };
+  seen: { question: string; heads: Record<string, string> };
+}
 
 /** 영어판 검수가 `StudioReviewPane` 에 더 넘기는 것 */
 export interface StudioReviewEnglish {
@@ -225,6 +238,8 @@ export default function StudioEnglishReviewCard({
   const [headDrafts, setHeadDrafts] = useState<
     Record<string, StudioEnglishHeadDraft>
   >({});
+  const [base, setBase] = useState<EditBase | null>(null);
+  const [arrived, setArrived] = useState(false);
   const jobs = allJobs.filter((job) => job.cropId === crop.id);
   const activeJob = jobs.find((job) =>
     ["queued", "running"].includes(job.state),
@@ -239,55 +254,89 @@ export default function StudioEnglishReviewCard({
     ...heads.flatMap((head) => head.read?.fields.warnings ?? []),
   ];
 
+  const seenNow = (): EditBase["seen"] => ({
+    question: readKey(english.read),
+    heads: Object.fromEntries(
+      heads.map((head) => [head.key, readKey(head.read)]),
+    ),
+  });
   const startEdit = () => {
     if (busy) return;
     onSelect(crop.id);
-    setDraft(studioEnglishQuestionDraft(fields));
-    setHeadDrafts(
-      Object.fromEntries(
-        heads.map((head) => [
-          head.key,
-          studioEnglishHeadDraft(head.read?.fields),
-        ]),
-      ),
+    const questionDraft = studioEnglishQuestionDraft(fields);
+    const drafts = Object.fromEntries(
+      heads.map((head) => [
+        head.key,
+        studioEnglishHeadDraft(head.read?.fields),
+      ]),
     );
+    setDraft(questionDraft);
+    setHeadDrafts(drafts);
+    setBase({
+      origin: {
+        question: JSON.stringify(questionDraft),
+        heads: Object.fromEntries(
+          Object.entries(drafts).map(([key, value]) => [
+            key,
+            JSON.stringify(value),
+          ]),
+        ),
+      },
+      seen: seenNow(),
+    });
+    setArrived(false);
     setEditing(true);
+  };
+  const closeEdit = () => {
+    setEditing(false);
+    setArrived(false);
+    setBase(null);
   };
   const saveEdit = () => {
     const next = studioEnglishQuestionFromDraft(draft, fields);
-    if (!next) return;
-    for (const head of heads) {
-      const headDraft = headDrafts[head.key];
-      if (
-        headDraft &&
-        JSON.stringify(headDraft) !==
-          JSON.stringify(studioEnglishHeadDraft(head.read?.fields))
-      )
-        review.onSaveHead(
-          head.key,
-          studioEnglishHeadFromDraft(headDraft, head.read?.fields),
-          head.parts,
-        );
-    }
+    if (!next || !base) return;
+    // 원장님이 고친 칸만 저장한다 — 안 고친 칸은 그사이 들어온 읽기 결과를 그대로 둔다
+    const questionChanged = JSON.stringify(draft) !== base.origin.question;
+    const changedHeads = heads.filter(
+      (head) =>
+        headDrafts[head.key] &&
+        JSON.stringify(headDrafts[head.key]) !== base.origin.heads[head.key],
+    );
+    // 고친 칸 위에 읽기 결과가 들어왔으면 덮지 않고 알린다 — 한 번 알린 뒤 다시 저장하면 고친 내용으로 덮는다
+    const seen = seenNow();
     if (
-      JSON.stringify(draft) !==
-      JSON.stringify(studioEnglishQuestionDraft(fields))
+      (questionChanged && seen.question !== base.seen.question) ||
+      changedHeads.some(
+        (head) => seen.heads[head.key] !== base.seen.heads[head.key],
+      )
     ) {
+      setBase({ ...base, seen });
+      setArrived(true);
+      return;
+    }
+    for (const head of changedHeads)
+      review.onSaveHead(
+        head.key,
+        studioEnglishHeadFromDraft(headDrafts[head.key], head.read?.fields),
+        head.parts,
+      );
+    if (questionChanged) {
       onSelect(crop.id);
       onUpdate(crop.id, {
         english: {
           ...english,
-          // 고친 칸은 지금 본문 조각을 읽은 것으로 적는다 — 자동 읽기가 덮지 않는다
+          // 고친 칸은 지금 본문 조각을 읽은 것으로, 손으로 고친 것으로 적는다 — 자동 읽기가 덮지 않는다
           read: {
             fields: next,
             parts: studioEnglishPartsSignature(
               studioEnglishReadBundle(english).own,
             ),
+            edited: true,
           },
         },
       });
     }
-    setEditing(false);
+    closeEdit();
   };
   const setHead = (key: string, patch: Partial<StudioEnglishHeadDraft>) =>
     setHeadDrafts((previous) => ({
@@ -333,7 +382,7 @@ export default function StudioEnglishReviewCard({
           </button>
           {editing ? (
             <>
-              <button type="button" onClick={() => setEditing(false)}>
+              <button type="button" onClick={closeEdit}>
                 취소
               </button>
               <button
@@ -383,6 +432,11 @@ export default function StudioEnglishReviewCard({
       {state === "stale" && !busy && (
         <p className={styles.warning}>
           조각이 바뀌었습니다. 다시 인식해 주세요.
+        </p>
+      )}
+      {editing && arrived && (
+        <p className={styles.warning} role="status">
+          {READ_ARRIVED}
         </p>
       )}
       {heads.map((head) => (

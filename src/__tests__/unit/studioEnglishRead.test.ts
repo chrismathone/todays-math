@@ -59,7 +59,10 @@ import {
   studioEnglishQuestionDraft,
   studioEnglishQuestionFromDraft,
   studioEnglishReadBundle,
+  studioEnglishHeadTextChanged,
+  studioEnglishNeedsRead,
   studioEnglishReadKey,
+  studioEnglishReadPatch,
   studioEnglishReadState,
   studioEnglishReadTargets,
   studioEnglishSaveHead,
@@ -218,6 +221,128 @@ describe("읽기 묶음 — 머리는 한 번, 문항은 본문 조각만", () =
     expect(
       studioEnglishReadTargets(done, rest).map((crop) => crop.english!.label),
     ).toEqual(["3", "4"]);
+  });
+});
+
+describe("읽기의 뜻 — 자동 · 누른 읽기 · 처음부터(리드 검토 2026-12-08)", () => {
+  it("자동 읽기는 손으로 고친 칸을 조각이 바뀌어도 덮지 않는다 — 누른 읽기는 덮고, 처음부터는 다 읽은 것도 읽는다", () => {
+    const pages = allPages();
+    const three = byLabel(cropsOf(pages), "3");
+    const own = studioEnglishReadBundle(three.english!).own;
+    const now = studioEnglishPartsSignature(own);
+    const read = { fields: questionFields(), parts: now };
+    const edited = { ...read, edited: true as const };
+    const staleRead = { ...read, parts: "옛 조각" };
+    const staleEdited = { ...edited, parts: "옛 조각" };
+    const table = (mode: "auto" | "explicit" | "force") =>
+      [undefined, read, edited, staleRead, staleEdited].map((item) =>
+        studioEnglishNeedsRead(item, own, mode),
+      );
+    expect(table("auto")).toEqual([true, false, false, true, false]);
+    expect(table("explicit")).toEqual([true, false, false, true, true]);
+    expect(table("force")).toEqual([true, true, true, true, true]);
+  });
+
+  it("읽을 문항(자동 · «전체 문자 인식») — 검수 완료 문항은 빼고(수학 검수 잠금), 손으로 고친 칸만 바뀐 문항도 뺀다", () => {
+    const pages = allPages();
+    const done = cropsOf(pages).map((crop) => readNow(crop));
+    const work = headsRead(done);
+    const key = byLabel(done, "3").english!.groupKeys[0];
+    // 머리 [3~4] 를 손으로 고친 뒤 ② 에서 조각이 바뀌었다 — 3 · 4 는 «다시 읽기 필요»지만 자동으로는 읽지 않는다
+    const heads = {
+      ...work,
+      [key]: { ...work[key], parts: "옛 조각", edited: true as const },
+    };
+    expect(studioEnglishCropReadState(byLabel(done, "3").english!, heads)).toBe(
+      "stale",
+    );
+    expect(studioEnglishReadTargets(done, heads)).toEqual([]);
+    // 손으로 고치지 않은 머리면 읽는다 — 검수 완료인 4번은 빼고
+    const plain = { ...work, [key]: { ...work[key], parts: "옛 조각" } };
+    const reviewed = done.map((crop) =>
+      crop.english?.label === "4" ? { ...crop, reviewed: true } : crop,
+    );
+    expect(
+      studioEnglishReadTargets(reviewed, plain).map(
+        (crop) => crop.english!.label,
+      ),
+    ).toEqual(["3"]);
+    // 본문을 손으로 고친 뒤 조각이 바뀐 문항도 자동으로는 읽지 않는다
+    const five = byLabel(done, "5");
+    const bodyEdited = done.map((crop) =>
+      crop === five
+        ? {
+            ...crop,
+            english: {
+              ...crop.english!,
+              read: {
+                ...crop.english!.read!,
+                parts: "옛",
+                edited: true as const,
+              },
+            },
+          }
+        : crop,
+    );
+    expect(studioEnglishReadTargets(bodyEdited, work)).toEqual([]);
+  });
+
+  it("손으로 고친 머리는 «고친 것»으로 적는다 — 읽은 머리는 적지 않는다", () => {
+    const pages = allPages();
+    const head = studioEnglishReadBundle(byLabel(cropsOf(pages), "3").english!)
+      .heads[0];
+    const work: StudioEnglishWork = { pages, removed: [] };
+    expect(
+      studioEnglishSaveHead(work, head.key, headFields(), head.parts).heads![
+        head.key
+      ],
+    ).not.toHaveProperty("edited");
+    expect(
+      studioEnglishSaveHead(work, head.key, headFields(), head.parts, true)
+        .heads![head.key].edited,
+    ).toBe(true);
+  });
+
+  it("머리 글이 바뀌었나 — 발문 줄 · 공통 지문 · 각주만 본다(모델 경고만 바뀐 것은 같다)", () => {
+    expect(studioEnglishHeadTextChanged(headFields(), headFields())).toBe(
+      false,
+    );
+    expect(
+      studioEnglishHeadTextChanged(
+        headFields(),
+        headFields({ warnings: ["흐립니다."] }),
+      ),
+    ).toBe(false);
+    for (const patch of [
+      { instruction: "다른 발문 줄" },
+      { passage: "Other." },
+      { notes: [] },
+    ])
+      expect(
+        studioEnglishHeadTextChanged(headFields(), headFields(patch)),
+      ).toBe(true);
+    expect(studioEnglishHeadTextChanged(undefined, headFields())).toBe(true);
+  });
+
+  it("읽은 칸은 그때의 문항에 넣는다 — 읽는 동안 바뀐 이름은 그대로, 읽는 동안 칸이 바뀌었으면 넣지 않는다", () => {
+    const three = byLabel(cropsOf(allPages()), "3");
+    const read = { fields: questionFields({ prompt: "읽음" }), parts: "p" };
+    const patch = studioEnglishReadPatch(three.english!, read);
+    const renamed = {
+      ...three,
+      english: { ...three.english!, label: "3-1" },
+    };
+    expect(patch(renamed)).toEqual({
+      english: { ...renamed.english, read },
+    });
+    const handEdited = {
+      ...three,
+      english: {
+        ...three.english!,
+        read: { fields: questionFields(), parts: "p", edited: true as const },
+      },
+    };
+    expect(patch(handEdited)).toEqual({});
   });
 });
 

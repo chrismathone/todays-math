@@ -113,6 +113,11 @@ export interface StudioEnglishRead<Fields> {
   fields: Fields;
   /** 읽은 조각 묶음의 지문(`studioEnglishPartsSignature`) */
   parts: string;
+  /**
+   * 원장님이 손으로 고친 칸 — 자동 읽기 · «전체 문자 인식»은 조각이 바뀌어도 덮지 않는다(수학 «전체 디지털화»가
+   * 내용이 있는 문항을 다시 읽지 않는 것과 같다). 카드의 «다시 인식»만 덮는다.
+   */
+  edited?: true;
 }
 
 export const STUDIO_QUESTION_TYPES = {

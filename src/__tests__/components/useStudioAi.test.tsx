@@ -3,6 +3,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   useStudioAi,
+  type StudioAiCropReadMode,
   type StudioAiPage,
   type StudioAiPageTask,
 } from "@/components/unified/useStudioAi";
@@ -2628,7 +2629,10 @@ describe("문항 읽기를 맡는 함수(오늘 영어 ③ · 2026-12-08)", () =
     reader: (
       crop: StudioCrop,
       signal: AbortSignal,
-    ) => Promise<Partial<StudioCrop>>,
+      mode: StudioAiCropReadMode,
+    ) => Promise<
+      Partial<StudioCrop> | ((current: StudioCrop) => Partial<StudioCrop>)
+    >,
     initial = [crop("a"), crop("b")],
   ) {
     return renderHook(
@@ -2721,5 +2725,101 @@ describe("문항 읽기를 맡는 함수(오늘 영어 ③ · 2026-12-08)", () =
     ]);
     await act(() => result.current.retryCrop("a", "ocr"));
     expect(result.current.crops[0].content).toBe("읽음");
+  });
+
+  it("읽기의 뜻은 그 작업에만 — 기본은 auto, 다시 시도는 실패한 작업의 뜻 그대로, 취소한 작업의 뜻은 다음 작업에 남지 않는다(리드 검토 1)", async () => {
+    const gate = deferred<Partial<StudioCrop>>();
+    const reader = vi
+      .fn<
+        (
+          item: StudioCrop,
+          signal: AbortSignal,
+          mode: StudioAiCropReadMode,
+        ) => Promise<Partial<StudioCrop>>
+      >()
+      .mockRejectedValueOnce(new Error("글을 읽지 못했습니다."))
+      .mockResolvedValueOnce({})
+      .mockReturnValueOnce(gate.promise)
+      .mockResolvedValue({});
+    const { result } = mountReader(reader, [crop("a")]);
+    await act(() => result.current.processCrops("ocr", ["a"], "force"));
+    expect(reader.mock.calls[0][2]).toBe("force");
+    await act(() => result.current.retryCrop("a", "ocr"));
+    expect(reader.mock.calls[1][2]).toBe("force");
+    // 처음부터 읽기를 누르고 곧 취소했다 — 다음 작업(자동)은 처음부터가 아니다
+    let pending!: Promise<void>;
+    act(() => {
+      pending = result.current.processCrops("ocr", ["a"], "force");
+    });
+    await waitFor(() => expect(reader).toHaveBeenCalledTimes(3));
+    act(() => result.current.cancelCropJob("a", "ocr"));
+    await act(() => pending);
+    await act(() => result.current.processCrops("ocr", ["a"]));
+    expect(reader.mock.calls.map((call) => call[2])).toEqual([
+      "force",
+      "force",
+      "force",
+      "auto",
+    ]);
+  });
+
+  it("고침 함수를 돌려주면 넣을 때의 문항에 맞춘다 — 읽는 동안 바뀐 이름은 되돌리지 않는다(리드 검토 6)", async () => {
+    const gate = deferred<(current: StudioCrop) => Partial<StudioCrop>>();
+    const reader = vi.fn(() => gate.promise);
+    const { result } = mountReader(reader, [crop("a")]);
+    let pending!: Promise<void>;
+    act(() => {
+      pending = result.current.processCrops("ocr", ["a"]);
+    });
+    await waitFor(() => expect(reader).toHaveBeenCalledTimes(1));
+    // 이름만 바뀌었다 — 판은 그대로라 읽은 결과는 버리지 않는다
+    act(() =>
+      result.current.setCrops((previous) =>
+        previous.map((item) => ({ ...item, sourceLabel: "새 이름" })),
+      ),
+    );
+    gate.resolve((current) => ({ content: `${current.sourceLabel} 읽음` }));
+    await act(() => pending);
+    expect(result.current.crops[0]).toMatchObject({
+      sourceLabel: "새 이름",
+      content: "새 이름 읽음",
+      reviewed: false,
+      revision: 1,
+    });
+  });
+
+  it("③ 을 떠나면 아직 시작 안 한 읽기만 대기열에서 뺀다 — 도는 것은 끝까지 받는다(리드 검토 4)", async () => {
+    const gates = [
+      deferred<Partial<StudioCrop>>(),
+      deferred<Partial<StudioCrop>>(),
+    ];
+    const reader = vi
+      .fn<(item: StudioCrop) => Promise<Partial<StudioCrop>>>()
+      .mockReturnValueOnce(gates[0].promise)
+      .mockReturnValueOnce(gates[1].promise)
+      .mockResolvedValue({ content: "늦게 읽음" });
+    const { result } = mountReader(reader, [crop("a"), crop("b"), crop("c")]);
+    let pending!: Promise<void>;
+    act(() => {
+      pending = result.current.processCrops("ocr", ["a", "b", "c"]);
+    });
+    await waitFor(() => expect(reader).toHaveBeenCalledTimes(2));
+    act(() => result.current.cancelQueuedCrops("ocr"));
+    expect(
+      result.current.cropJobs.map((job) => [job.cropId, job.state]),
+    ).toEqual([
+      ["a", "running"],
+      ["b", "running"],
+      ["c", "cancelled"],
+    ]);
+    gates[0].resolve({ content: "읽음 a" });
+    gates[1].resolve({ content: "읽음 b" });
+    await act(() => pending);
+    expect(reader).toHaveBeenCalledTimes(2);
+    expect(result.current.crops.map((item) => item.content)).toEqual([
+      "읽음 a",
+      "읽음 b",
+      "",
+    ]);
   });
 });

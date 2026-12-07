@@ -68,6 +68,7 @@ import type {
 import {
   useStudioAi,
   type StudioAiCropReader,
+  type StudioAiCropReadMode,
   type StudioAiPageRecognizer,
   type StudioAiPageTask,
 } from "./useStudioAi";
@@ -97,10 +98,12 @@ import {
   requestStudioEnglishRead,
   studioEnglishCropReadState,
   studioEnglishHeadEdited,
+  studioEnglishHeadTextChanged,
+  studioEnglishNeedsRead,
   studioEnglishReadBundle,
   studioEnglishReadImage,
   studioEnglishReadKey,
-  studioEnglishReadState,
+  studioEnglishReadPatch,
   studioEnglishReadTargets,
   studioEnglishSaveHead,
   StudioEnglishSharedReads,
@@ -465,6 +468,13 @@ export default function StudioView({
   const englishReadsArmed = useRef(false);
   /** 자동 읽기가 시도한 조각 묶음(`studioEnglishReadKey`) — 같은 묶음은 한 번만. ③ 에 다시 들어서면 비운다. */
   const englishReadsTried = useRef(new Map<string, string>());
+  /**
+   * 원장님이 누른 읽기 가운데 이어 붙이기를 기다리는 것(문항 → 읽기의 뜻, 또는 실패한 작업의 다시 시도). 이어 붙이기 전에
+   * 보내면 읽는 사이 그림이 바뀌어 «읽는 동안 고친 문항»으로 결과를 버린다 — 돈만 든다(리드 검토 6). ③ 을 떠나면 비운다.
+   */
+  const englishReadsWaiting = useRef(
+    new Map<string, StudioAiCropReadMode | "retry">(),
+  );
   const armEnglishReads = () => {
     if (!english) return;
     englishReadsArmed.current = true;
@@ -717,7 +727,8 @@ export default function StudioView({
    * 영어판 ③ 읽기(2026-12-08) — 수학 «문자 인식»(`ocr`) 자리의 크롭 작업으로 돈다(대기열 · 진행 띠 · 다시 시도 · 취소가 같다).
    * 문항 하나의 작업: 붙은 머리 가운데 지금 조각을 안 읽은 것을 먼저 읽고(같은 머리는 한 번 — `englishHeadReads` 가 묶는다),
    * 본문 조각만 이어 붙여 읽는다. 머리 칸은 머리 열쇠마다 영어 작업에, 문항 칸은 크롭의 `english.read` 에 둔다.
-   * «다시 인식»(이미 다 읽은 문항)은 머리까지 새로 읽는다(`englishForcedReads` — 성공하면 걷는다).
+   * 무엇을 읽을지는 그 작업의 뜻(`mode` — 작업 항목에만 붙어 끝나면 사라진다 · 리드 검토 2026-12-08)이 정한다:
+   * 자동은 손으로 고친 칸을 두고, 카드의 «다시 인식»은 덮고, 다 읽은 문항의 «다시 인식»은 머리까지 처음부터 읽는다.
    */
   const latestEnglishWork = useRef(englishWork);
   useEffect(() => {
@@ -725,26 +736,26 @@ export default function StudioView({
   }, [englishWork]);
   const [englishHeadReads] = useState(() => new StudioEnglishSharedReads());
   /**
-   * 이 화면에서 읽기를 마친 머리(«머리 열쇠 \n 조각 지문»). 머리 칸은 상태(`englishWork`)로 들어가 다음 그림 뒤에야
-   * `latestEnglishWork` 에 보인다 — 그 사이 대기열의 다음 문항이 같은 머리를 또 읽지 않게 바로 적어 둔다.
+   * 머리마다 이 화면에서 마지막으로 읽은 조각 지문(머리 열쇠 → 지문). 머리 칸은 상태(`englishWork`)로 들어가 다음 그림
+   * 뒤에야 `latestEnglishWork` 에 보인다 — 그 사이 대기열의 다음 문항이 같은 머리를 또 읽지 않게 바로 적어 둔다.
+   * 머리마다 하나라 조각이 A → B → A 로 돌아오면 다시 읽는다(리드 검토 5).
    */
-  const englishHeadsDone = useRef(new Set<string>());
-  const englishForcedReads = useRef(new Set<string>());
-  const readEnglishCrop: StudioAiCropReader = async (crop, signal) => {
+  const englishHeadsRead = useRef(new Map<string, string>());
+  const readEnglishCrop: StudioAiCropReader = async (crop, signal, mode) => {
     const work = latestEnglishWork.current;
     const target = crop.english;
     if (!target) throw new Error("문항을 찾지 못했습니다.");
-    const forced = englishForcedReads.current.has(crop.id);
     const bundle = studioEnglishReadBundle(target);
     for (const head of bundle.heads) {
       const before = work.heads?.[head.key];
-      const id = `${head.key}\n${studioEnglishPartsSignature(head.parts)}`;
+      const signature = studioEnglishPartsSignature(head.parts);
       if (
-        !forced &&
-        (studioEnglishReadState(before, head.parts) === "read" ||
-          englishHeadsDone.current.has(id))
+        !studioEnglishNeedsRead(before, head.parts, mode) ||
+        (mode !== "force" &&
+          englishHeadsRead.current.get(head.key) === signature)
       )
         continue;
+      const id = `${head.key}\n${signature}`;
       await englishHeadReads.read(
         id,
         async (shared) => {
@@ -762,20 +773,23 @@ export default function StudioView({
             shared,
           );
           if (response.kind !== "group" || !mounted.current) return;
-          englishHeadsDone.current.add(id);
-          const fields = response.fields;
+          englishHeadsRead.current.set(head.key, signature);
           // 읽는 동안 원장님이 머리를 고쳤으면 덮지 않는다(수학 «고친 문항은 덮지 않는다»)
+          if (latestEnglishWork.current.heads?.[head.key] !== before) return;
+          const fields = response.fields;
           setEnglishWork((current) =>
             current.heads?.[head.key] !== before
               ? current
               : studioEnglishSaveHead(current, head.key, fields, head.parts),
           );
+          // 머리 글이 바뀌었으면 그 머리를 쓰는 검수 완료 문항의 검수를 푼다 — 손으로 고친 것과 같은 규칙(리드 검토 2)
+          if (studioEnglishHeadTextChanged(before?.fields, fields))
+            setCrops((previous) => studioEnglishHeadEdited(previous, head.key));
         },
         signal,
       );
     }
-    if (!forced && studioEnglishReadState(target.read, bundle.own) === "read")
-      return {};
+    if (!studioEnglishNeedsRead(target.read, bundle.own, mode)) return {};
     const response = await requestStudioEnglishRead(
       {
         imageDataUrl: await studioEnglishReadImage(
@@ -790,16 +804,11 @@ export default function StudioView({
       signal,
     );
     if (response.kind !== "question") return {};
-    englishForcedReads.current.delete(crop.id);
-    return {
-      english: {
-        ...target,
-        read: {
-          fields: response.fields,
-          parts: studioEnglishPartsSignature(bundle.own),
-        },
-      },
-    };
+    // 넣을 때의 문항에 `read` 만 — 읽는 사이 바뀐 이름을 되돌리지 않는다(리드 검토 6)
+    return studioEnglishReadPatch(target, {
+      fields: response.fields,
+      parts: studioEnglishPartsSignature(bundle.own),
+    });
   };
   const studioAi = useStudioAi({
     pageRecognizer: english ? recognizeEnglishPage : undefined,
@@ -1085,25 +1094,46 @@ export default function StudioView({
   // 쪽 인식이 도는 동안은 읽지 않는다 — 다음 쪽이 끝나야 쪽을 넘는 문항의 조각이 다 선다.
   const englishPagesBusy =
     studioAi.pageProgress.queued + studioAi.pageProgress.running;
+  // 이어 붙이기가 끝난 문항 — 읽는 동안 그림이 바뀌면 «읽는 동안 고친 문항»으로 결과를 버린다
+  const englishStitched = (crop: StudioCrop) =>
+    Boolean(
+      crop.english &&
+      (!studioEnglishNeedsStitch(crop.english) ||
+        crop.english.imageParts ===
+          studioEnglishPartsSignature(crop.english.parts)),
+    );
   const runEnglishReads = useEffectEvent(() => {
     if (step !== "review") {
+      // ③ 을 떠나면 아직 시작 안 한 읽기는 빼고, 도는 것만 받는다(리드 검토 4 — 진행 중인 것은 끊지 않는다)
       englishReadsArmed.current = false;
+      englishReadsWaiting.current.clear();
+      studioAi.cancelQueuedCrops("ocr");
       return;
     }
-    if (!englishReadsArmed.current || englishPagesBusy || !studioAi.available)
-      return;
+    if (!studioAi.available) return;
+    // 원장님이 누른 읽기 가운데 이어 붙이기가 끝난 것
+    const ready = new Map<StudioAiCropReadMode, string[]>();
+    for (const [id, mode] of englishReadsWaiting.current) {
+      const crop = crops.find((item) => item.id === id);
+      if (!crop?.english) {
+        englishReadsWaiting.current.delete(id);
+        continue;
+      }
+      if (!englishStitched(crop) || studioAi.isCropBusy(id)) continue;
+      englishReadsWaiting.current.delete(id);
+      if (mode === "retry") void studioAi.retryCrop(id, "ocr");
+      else ready.set(mode, [...(ready.get(mode) ?? []), id]);
+    }
+    for (const [mode, ids] of ready)
+      void studioAi.processCrops("ocr", ids, mode);
+    if (!englishReadsArmed.current || englishPagesBusy) return;
     const targets = studioEnglishReadTargets(crops, englishWork.heads).filter(
-      (crop) => {
-        const target = crop.english!;
-        return (
-          !studioAi.isCropBusy(crop.id) &&
-          // 이어 붙이기가 끝난 뒤에 — 읽는 동안 그림이 바뀌면 «읽는 동안 고친 문항»으로 결과를 버린다
-          (!studioEnglishNeedsStitch(target) ||
-            target.imageParts === studioEnglishPartsSignature(target.parts)) &&
-          englishReadsTried.current.get(crop.id) !==
-            studioEnglishReadKey(target)
-        );
-      },
+      (crop) =>
+        !studioAi.isCropBusy(crop.id) &&
+        !englishReadsWaiting.current.has(crop.id) &&
+        englishStitched(crop) &&
+        englishReadsTried.current.get(crop.id) !==
+          studioEnglishReadKey(crop.english!),
     );
     if (!targets.length) return;
     for (const crop of targets)
@@ -1114,6 +1144,7 @@ export default function StudioView({
     void studioAi.processCrops(
       "ocr",
       targets.map((crop) => crop.id),
+      "auto",
     );
   });
   useEffect(() => {
@@ -1127,17 +1158,29 @@ export default function StudioView({
     studioAi.available,
     studioAi.cropJobs,
   ]);
-  /** 카드의 «문자 인식» · «다시 인식» — 이미 다 읽은 문항이면 머리까지 새로 읽는다. */
-  function runEnglishCropReads(ids: readonly string[]) {
+  /**
+   * 원장님이 누른 읽기 — 이어 붙이기가 끝난 문항은 바로, 아니면 끝나기를 기다렸다가(`englishReadsWaiting`) 보낸다.
+   * `mode` 를 안 주면 카드의 뜻: 다 읽은 문항이면 머리까지 처음부터(force), 아니면 손으로 고친 칸도 다시(explicit).
+   */
+  function requestEnglishReads(
+    ids: readonly string[],
+    mode?: StudioAiCropReadMode | "retry",
+  ) {
+    const now = new Map<StudioAiCropReadMode, string[]>();
     for (const id of ids) {
-      const target = crops.find((crop) => crop.id === id)?.english;
-      if (
-        target &&
-        studioEnglishCropReadState(target, englishWork.heads) === "read"
-      )
-        englishForcedReads.current.add(id);
+      const crop = crops.find((item) => item.id === id);
+      if (!crop?.english) continue;
+      const next =
+        mode ??
+        (studioEnglishCropReadState(crop.english, englishWork.heads) === "read"
+          ? "force"
+          : "explicit");
+      if (!englishStitched(crop)) englishReadsWaiting.current.set(id, next);
+      else if (next === "retry") void studioAi.retryCrop(id, "ocr");
+      else now.set(next, [...(now.get(next) ?? []), id]);
     }
-    void studioAi.processCrops("ocr", [...ids]);
+    for (const [next, list] of now)
+      void studioAi.processCrops("ocr", list, next);
   }
   /** 머리 이름표 «[3~4]» — 머리의 첫 영역이 범위를 안다. */
   const englishHeadLabel = (key: string) => {
@@ -1150,7 +1193,9 @@ export default function StudioView({
     fields: Parameters<typeof studioEnglishSaveHead>[2],
     parts: Parameters<typeof studioEnglishSaveHead>[3],
   ) {
-    setEnglishWork((work) => studioEnglishSaveHead(work, key, fields, parts));
+    setEnglishWork((work) =>
+      studioEnglishSaveHead(work, key, fields, parts, true),
+    );
     setCrops((previous) => studioEnglishHeadEdited(previous, key));
   }
 
@@ -2197,8 +2242,8 @@ export default function StudioView({
     setEnglishWork(EMPTY_STUDIO_ENGLISH_WORK);
     englishReadsArmed.current = false;
     englishReadsTried.current.clear();
-    englishForcedReads.current.clear();
-    englishHeadsDone.current.clear();
+    englishReadsWaiting.current.clear();
+    englishHeadsRead.current.clear();
     setActiveCropId("");
     setSelectedBoxId("");
     setCropTool("add-problem");
@@ -3300,9 +3345,11 @@ export default function StudioView({
           className={styles.secondaryButton}
           disabled={!studioAi.available || !englishReadTargets.length}
           onClick={() =>
-            void studioAi.processCrops(
-              "ocr",
-              englishReadTargets.map((crop) => crop.id),
+            requestEnglishReads(
+              englishReadTargets
+                .filter((crop) => !studioAi.isCropBusy(crop.id))
+                .map((crop) => crop.id),
+              "auto",
             )
           }
         >
@@ -3998,11 +4045,15 @@ export default function StudioView({
                 onUpdate={updateCropById}
                 onRun={(action, ids) =>
                   english && action === "ocr"
-                    ? runEnglishCropReads(ids)
+                    ? requestEnglishReads(ids)
                     : void studioAi.processCrops(action, ids)
                 }
                 onCancel={(id, action) => studioAi.cancelCropJob(id, action)}
-                onRetry={(id, action) => void studioAi.retryCrop(id, action)}
+                onRetry={(id, action) =>
+                  english && action === "ocr"
+                    ? requestEnglishReads([id], "retry")
+                    : void studioAi.retryCrop(id, action)
+                }
                 onCrop={(crop, figure) => {
                   if (crop) selectCrop(crop.id);
                   setStep("crop");
