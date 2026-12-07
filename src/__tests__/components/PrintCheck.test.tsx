@@ -23,6 +23,8 @@ describe("실물 출력 검수 목록 — 데이터", () => {
    * 아무도 모른다. 항목을 늘리거나 줄이면 이 숫자도 같이 고쳐야 한다 — 그게 의도다.
    */
   it("항목 수가 바뀌면 알아차린다", () => {
+    // 163: 기출분석 그림 · 글 셋 추가(2026-12-07 — mathlab 에서 옮긴 차트 PNG · 섹션 PNG · 네이버 복사 HTML.
+    //     글꼴이 Noto Sans/Serif CJK → 저장소 Noto Sans/Serif KR 로 바뀌어 mathlab 그림과 다를 수 있다.)
     // 120: 수학 보강 두 항목과 정답지 실측 분할 항목 추가(2026-10-18).
     //     Claude 승인 보강 묶음의 파일 검증과 실물 출력 대기를 구분해 남긴다.
     // 117: arithmetic-basic-preset-heading-20261016 추가 (2026-10-16 — 기초 연산
@@ -268,7 +270,7 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     // 158: 개념 백지 P1 QR·네 모서리 표식의 실물 인쇄/폰 촬영 대기(2026-11-25).
     // 159: condition-box-boundary-20261204 — (가)·(나) 조건 상자 경계 · (나) 앞 «•»(문제 추출 13번).
     // 160: named-quantity-italic-20261205 — «넓이를 S라 할 때»의 S 기울임(문제 추출 16번).
-    expect(ITEMS.length).toBe(160);
+    expect(ITEMS.length).toBe(163);
     expect(ITEMS).toContainEqual(
       expect.objectContaining({
         id: "concept-blank-pick-20261112",

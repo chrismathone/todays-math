@@ -4085,6 +4085,77 @@ export const ITEMS: PrintCheckItem[] = [
     status: "대기",
     changedOn: "2026-12-05",
   },
+  {
+    id: "exam-analysis-chart-png-20261207",
+    title:
+      "기출분석 차트 PNG 넷(난이도 · 능력 · 단원 · 변별력) — 네이버 블로그에 붙는 그림",
+    changed:
+      "mathlab 의 차트 PNG 를 그대로 옮겼다(`chart-image-generator.ts`). 바뀐 것은 글꼴뿐 — mathlab 은 실행 때 jsdelivr 에서 " +
+      "Noto Sans **CJK** KR OTF 를 받아 썼고, 오늘의수학은 저장소의 Noto Sans KR TTF 400 · 700 을 읽고 시스템 글꼴을 섞지 않는다. " +
+      "🔴 CJK → KR 로 판이 바뀌어 글자 폭 · 자간 · 숫자 모양이 mathlab 그림과 조금 다를 수 있다.",
+    look:
+      "(시안) mathlab 운영본 그림(검토서 §5 1단계 «기준선» 캡처)과 나란히 놓고 ① 한글 · 숫자 · «%» 가 빠지거나 □ 로 나오지 않는가. " +
+      "② 범례 · 막대 끝 숫자 · 도넛 가운데 «TOTAL» 이 칸을 넘치거나 겹치지 않는가(글꼴 폭이 달라진 탓). ③ 굵은 글자가 굵게 나오는가. " +
+      "④ 네이버 블로그 편집기에 붙여 «발행 미리보기»에서도 같은가.",
+    lookFromSource: false,
+    evidence: [
+      "src/lib/exam-analysis/chart-image-generator.ts(svgToPng) · src/lib/exam-analysis/image-fonts.ts",
+      "src/__tests__/unit/examAnalysisImages.test.ts · src/__tests__/unit/examAnalysisImageFonts.test.ts",
+      "docs/planning/mathlab-merge-review-20261204.md §5 1단계 · 위험 5",
+    ],
+    needs:
+      "수학 시험지 하나의 분석 · 총평이 끝난 뒤 `/api/exam-analysis/{시험지id}/chart/{difficulty|ability-radar|topic-bar|discrimination}` 네 장 — 같은 시험지의 mathlab 그림과 함께",
+    blockedBy:
+      "라우트가 아직 없다 — ea-core(바탕)가 main 에 들어간 뒤 B 걸음에서 잇는다. 그 전에는 `examAnalysisImages.test.ts` 로 PNG 만 뜬다.",
+    status: "대기",
+    changedOn: "2026-12-07",
+  },
+  {
+    id: "exam-analysis-section-png-20261207",
+    title: "기출분석 섹션 PNG(intro — 머리글 + KPI 띠) — 네이버 붙여넣기용",
+    changed:
+      "mathlab `section-image-generator.tsx` 그대로(satori → resvg). 글꼴은 저장소의 Noto Sans KR TTF · Noto Serif KR OTF(500 · 700, 한글 전체). " +
+      "🔴 resvg 는 파일 안 가족 이름으로만 글꼴을 찾는다 — mathlab 은 받은 글꼴 이름이 «Noto Serif CJK KR» 이라 «Noto Serif KR» 이 안 맞아 " +
+      "명조 머리글이 아마 고딕으로 나왔을 것이다. 오늘의수학은 이름을 맞춰 **머리글 · KPI 숫자가 실제로 명조**로 나온다 — mathlab 그림과 다르다.",
+    look:
+      "(시안) ① 머리글(큰 글)과 KPI 숫자(3.2 · 17 · 2 · 100)가 명조, 머리 위 작은 빨간 글 · 부제 · KPI 이름이 고딕인가. " +
+      "② 긴 머리글이 오른쪽 끝에서 잘리지 않고 줄을 바꾸는가. ③ 수식이 든 부제가 «$» 없이 평문(1/2 · x²)으로 나오는가. " +
+      "④ 원장님이 «명조 머리글»과 mathlab 의 «고딕 머리글» 중 어느 쪽을 원하시는가 — 다르면 고친다.",
+    lookFromSource: false,
+    evidence: [
+      "src/lib/exam-analysis/section-image-generator.tsx(toResvgFamilies · renderNodeToPng) · src/lib/exam-analysis/image-fonts.ts(internalFamily)",
+      "src/__tests__/unit/examAnalysisImages.test.ts(«머리글 · 숫자는 명조»)",
+    ],
+    needs:
+      "총평(V3)이 있는 수학 시험지의 `/api/exam-analysis/{시험지id}/section-image/intro`",
+    blockedBy:
+      "라우트가 아직 없다 — ea-core(바탕)가 main 에 들어간 뒤 B 걸음에서 잇는다.",
+    status: "대기",
+    changedOn: "2026-12-07",
+  },
+  {
+    id: "exam-analysis-blog-html-20261207",
+    title:
+      "기출분석 네이버 복사 HTML(V3) · 블로그 글 — 네이버 편집기에 붙였을 때",
+    changed:
+      "mathlab `naver-v3-renderer.ts` · `article-generator.ts` 를 그대로 옮겼다(서식 · 문구 · 인라인 스타일). AI 호출만 Claude 하나로 바뀌었다 — " +
+      "글의 내용은 호출마다 다르지만 틀(표 · 띠 · 그림 자리)은 같아야 한다. 글 속 차트 그림은 공개 차트 주소(`/chart/*?v=v2`)를 가리킨다.",
+    look:
+      "(시안) 네이버 블로그 편집기에 «서식 복사»로 붙여 ① 표 · 색 띠 · 굵은 글이 mathlab 에서 붙인 것과 같은 모양인가. " +
+      "② 차트 네 장이 로그인 없이(시크릿 창) 보이는가 — 안 보이면 공개 그림 라우트 · 허용 목록 문제다. " +
+      "③ 수식이 «$…$» 그대로 찍히지 않는가. ④ 영문 유형 키(change_relation 따위)가 글에 나오지 않는가 — 소문자 키는 원본도 거르지 않는다.",
+    lookFromSource: false,
+    evidence: [
+      "src/lib/exam-analysis/naver-v3-renderer.ts · src/lib/exam-analysis/article-generator.ts · src/lib/exam-analysis/commentary-routes.ts(replaceChartTokens)",
+      "src/__tests__/unit/examAnalysisNaverCopy.test.ts · src/__tests__/unit/examAnalysisArticle.test.ts",
+    ],
+    needs:
+      "총평이 있는 수학 시험지 하나 — 네이버 블로그 임시 글 하나(발행하지 않는다)",
+    blockedBy:
+      "화면 · 라우트가 아직 없다 — ea-core(바탕)가 main 에 들어간 뒤 B 걸음에서 잇는다.",
+    status: "대기",
+    changedOn: "2026-12-07",
+  },
 ];
 
 /** 한 번에 다 보려면 어떤 시험지를 뽑아야 하나. */
