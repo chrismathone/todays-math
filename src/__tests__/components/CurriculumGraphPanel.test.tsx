@@ -7,6 +7,7 @@ import CurriculumGraphPanel from "@/components/math-srs/CurriculumGraphPanel";
 import {
   getCourseDashboard,
   getCourseStudentDetail,
+  getLearningInsightV2,
   saveCourseStudentPlan,
 } from "@/components/math-srs/courseApi";
 import type { PrerequisiteTeacherEvidence } from "@/contracts/mathPrerequisite.contract";
@@ -27,10 +28,14 @@ vi.mock("next/dynamic", () => ({
     };
   },
 }));
+// 학생 상세 칸에 학습 근거 판(`LearningInsightPanel` — 4b494b8b6)이 같이 선다. 이 시험은 그 판을 재지 않는다 —
+// 읽기 실패로 두어(CourseDashboard.test 와 같다) 연결도 칸만 본다.
 vi.mock("@/components/math-srs/courseApi", () => ({
   getCourseDashboard: vi.fn(),
   getCourseStudentDetail: vi.fn(),
   saveCourseStudentPlan: vi.fn(),
+  getLearningInsightV2: vi.fn(),
+  inquireLearningInsightV2: vi.fn(),
 }));
 
 const detailApi = vi.mocked(getCourseStudentDetail);
@@ -150,6 +155,11 @@ function candidateCount() {
 
 beforeEach(() => {
   vi.resetAllMocks();
+  vi.mocked(getLearningInsightV2).mockResolvedValue({
+    ok: false,
+    status: 503,
+    message: "시범 근거를 불러올 수 없습니다.",
+  });
 });
 
 describe("교육과정 연결도", () => {

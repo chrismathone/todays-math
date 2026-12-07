@@ -12,11 +12,11 @@ import {
   ExplorerActionConflict,
 } from "@/lib/math-explorers/engine";
 import {
-  definitionCard,
   definitionDue,
   definitionNeedsRead,
   definitionOptions,
   definitionQuestionId,
+  definitionSessionCard,
 } from "@/lib/math-explorers/definition-cards";
 import {
   expeditionCourseRecommendation,
@@ -79,7 +79,9 @@ function solveDefinitionStep(state: StoredSrsState, now: Date) {
   if (definitionNeedsRead(state.explorers!.profile, session))
     return explorerAction(state, { type: "read", questionId }, now);
   const task = session.queue[session.index];
-  const card = definitionCard(task.cardId);
+  // The session's own card — a memory review may vary examples and the answer key
+  // (70b95fd03, `reviewVariant`), and the engine grades against this same card.
+  const card = definitionSessionCard(session, task.cardId);
   const correct =
     task.kind === 0
       ? [0, 1]
@@ -368,7 +370,7 @@ describe("a 초5 student walking the expedition keeps a readable record", () => 
         firstDay,
       );
     const task = session().queue[session().index];
-    const card = definitionCard(task.cardId);
+    const card = definitionSessionCard(session(), task.cardId);
     const order = definitionOptions(session(), task);
     const wrong =
       task.kind === 0
@@ -450,7 +452,7 @@ describe("a 초5 student walking the expedition keeps a readable record", () => 
         const questionId = definitionQuestionId(session());
         const wrong = [
           definitionOptions(session(), task).indexOf(
-            1 - Number(definitionCard(task.cardId).truth),
+            1 - Number(definitionSessionCard(session(), task.cardId).truth),
           ),
         ];
         for (let i = 0; i < 2; i++)

@@ -18,6 +18,7 @@ import ExamAnalysisView from "@/components/exam-analysis/ExamAnalysisView";
 import { resetCommentaryRuns } from "@/components/exam-analysis/commentary/commentaryRuns";
 import { DEFAULT_TEMPLATE } from "@/lib/exam-analysis/blocks/default-template";
 import type { AnalyzedQuestion } from "@/lib/exam-analysis/types";
+import { buildTrendDashboard } from "@/lib/exam-analysis/trendDashboard";
 
 // 총평지 서체는 빌드가 싣는다 — 시험에서는 대역(ea-commentary)
 vi.mock(
@@ -253,14 +254,64 @@ describe("목록", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("학교 경향 탭은 아직 화면이 없다는 한 줄뿐 — 거짓 단추 없음", async () => {
-    routes = papersRoute();
+  it("학교 경향 탭 — 지점 · 집계 · 저장된 인사이트를 읽기만 한다(AI 를 부르는 요청 없음)", async () => {
+    const insight = {
+      kind: "scope",
+      insight: {
+        overallTrend: "저장된 요약 문장",
+        keyPatterns: ["패턴"],
+        difficultyAnalysis: "난이도",
+        topicFocus: "단원",
+        preparationTips: ["팁"],
+      },
+      sampleSize: 1,
+      duplicatesSkipped: 0,
+      generatedAt: "2026-12-07T05:20:00.000Z",
+    };
+    const dashboard = buildTrendDashboard([
+      [
+        {
+          difficulty: "3",
+          question_type: "number",
+          points: 5,
+          topic: "중1 수학 > 소인수분해 > 소인수분해",
+        },
+      ],
+    ]);
+    routes = (c) =>
+      papersRoute()(c) ??
+      (c.method !== "GET"
+        ? undefined
+        : c.url.startsWith("/api/exam-analysis/trends/branches")
+          ? ok({
+              data: {
+                canPick: false,
+                current: {
+                  id: "a0000000-0000-4000-8000-00000000000a",
+                  name: "가지점",
+                },
+                options: [],
+              },
+            })
+          : c.url.startsWith("/api/exam-analysis/trends/insights")
+            ? ok({ data: insight })
+            : c.url.startsWith("/api/exam-analysis/trends?mode=dashboard")
+              ? ok({ data: { ...dashboard, duplicatesSkipped: 0 } })
+              : undefined);
     render(<ExamAnalysisView />);
     await screen.findByRole("table", { name: "시험지 목록" });
     fireEvent.click(screen.getByRole("tab", { name: "학교 경향" }));
+    expect(await screen.findByText("저장된 요약 문장")).toBeInTheDocument();
     expect(
-      screen.getByText("학교 경향은 아직 열지 않았습니다."),
-    ).toBeInTheDocument();
+      screen.queryByText("학교 경향은 아직 열지 않았습니다."),
+    ).not.toBeInTheDocument();
+    // 원장 · 강사 화면에는 지점 고르기가 없다
+    expect(
+      screen.queryByRole("button", { name: /지점 고르기/ }),
+    ).not.toBeInTheDocument();
+    expect(
+      calls.filter((c) => c.url.includes("/trends")).map((c) => c.method),
+    ).not.toContain("POST");
   });
 });
 

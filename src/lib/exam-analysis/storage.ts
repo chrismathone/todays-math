@@ -16,6 +16,11 @@ export const EXAM_KEY_PREFIX = "exam-analysis/";
 export const EXAM_FILE_MAX_BYTES = 20 * 1024 * 1024;
 export const EXAM_FILES_MAX_TOTAL_BYTES = 23 * 1024 * 1024;
 export const EXAM_FILES_MAX_COUNT = 10;
+/**
+ * 원본 읽기 주소가 사는 시간 — 화면이 받자마자 읽는다(Supabase 는 요청이 시작될 때 본다). 파일 열 개를 차례로 읽어도
+ * 넉넉하고, 새더라도 오래 열려 있지 않게 몇 분으로 둔다.
+ */
+export const EXAM_READ_URL_SECONDS = 300;
 
 export type ExamFileMime =
   "application/pdf" | "image/png" | "image/jpeg" | "image/webp";
@@ -132,6 +137,8 @@ export interface ExamFileStorage {
   readonly bucket: string;
   /** 브라우저가 PUT 할 서명 주소(한 번 쓰고 끝) */
   createUploadUrl(key: string): Promise<string>;
+  /** 브라우저가 원본을 바로 읽을 서명 주소(`EXAM_READ_URL_SECONDS` 동안) — 기출분석 → 문제 추출(검토서 §6 A안) */
+  createReadUrl(key: string): Promise<string>;
   read(key: string): Promise<ExamStoredFile>;
   remove(keys: readonly string[]): Promise<void>;
 }
@@ -240,6 +247,38 @@ export function createExamFileStorage(
         signed.username ||
         signed.password ||
         signed.pathname !== `/storage/v1/object/upload/sign/${path}` ||
+        !signed.searchParams.get("token")
+      )
+        throw new ExamStorageError("sign");
+      return signed.toString();
+    },
+    async createReadUrl(key) {
+      const path = objectPath(key);
+      await privateBucket();
+      const value = (await json(
+        await request(`object/sign/${path}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ expiresIn: EXAM_READ_URL_SECONDS }),
+        }),
+      )) as { signedURL?: unknown } | null;
+      if (typeof value?.signedURL !== "string")
+        throw new ExamStorageError("sign");
+      let signed: URL;
+      try {
+        signed = new URL(
+          value.signedURL.startsWith("/object/")
+            ? `${base}${value.signedURL}`
+            : value.signedURL,
+        );
+      } catch {
+        throw new ExamStorageError("sign");
+      }
+      if (
+        signed.origin !== config.url ||
+        signed.username ||
+        signed.password ||
+        signed.pathname !== `/storage/v1/object/sign/${path}` ||
         !signed.searchParams.get("token")
       )
         throw new ExamStorageError("sign");

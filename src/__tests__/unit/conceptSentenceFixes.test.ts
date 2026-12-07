@@ -46,13 +46,16 @@ describe("카드 보정 표 — 확정 파일 그대로", () => {
   it("원본 파일은 옮겨 온 판 그대로다(고치지 않는다 — 고칠 것은 이 표로)", () => {
     // PROVENANCE.md 의 SHA(b58df583…)는 패키지 원본 값이고, 저장소 판은 옮길 때 포맷만 지났다(d6ed9a39a).
     // 그 옮겨 온 판을 잠근다 — 원본을 일부러 바꿀 때만(원장님 결정) 이 값을 함께 바꾼다.
+    // 바꾼 이력: 18c0a280e(2026-10-22) — `g5-round-up` 의 경계 살피기 설명 한 칸만 고쳤다
+    // («이미 끝자리가 0이면 …» → «30을 십의 자리까지 올림할 때는 일의 자리가 0이므로 30 그대로야.»).
+    // 근거 `docs/planning/tracks/reports/srs-remaining-experience-20261022.md` L01. 그 커밋이 이 값을 안 바꿔 갱신(48960ceb… → 60040684…).
     const source = readFileSync(
       resolve(ROOT, "src/lib/math-explorers/definition-content.ts"),
       "utf8",
     );
     const lf = source.replace(/\r\n/g, "\n");
     expect(createHash("sha256").update(lf, "utf8").digest("hex")).toBe(
-      "48960ceb98f5d50124be295593cf2c2b8244e4be6d850586a09bd9b18f936bb6",
+      "600406845c6a1b24e55cf0ec10b0320150254347d16c0d0b5c9aedc2f6fb0425",
     );
   });
 

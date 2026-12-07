@@ -20,9 +20,16 @@ export const FINAL_SEED = 20261020;
 const reportDir =
   "docs/planning/tracks/reports/math-bank-reinforcement-20261018";
 const sha = (s: string) => createHash("sha256").update(s, "utf8").digest("hex");
+/**
+ * 증거 파일은 2026-10-20 의 기록이다 — 시험(`m3Reinforcement20261018.test.tsx`)은 기본 설정의 전체 실행에도
+ * 들어 있어, 쓸 때마다 렌더러가 바뀐 만큼 추적 파일 넷이 다시 쓰였다(2026-12-07 리드). 다시 만들 때만
+ * `M3_REINFORCEMENT_EVIDENCE=1` 로 쓰고, 그 밖에는 같은 값을 셈만 한다(돌려주는 SHA · 요약은 같다).
+ * 초4 짝(`elementaryReinforcement20261018.test.tsx` 의 `G4_REINFORCEMENT_EVIDENCE`)과 같은 결.
+ */
 const writeJson = (name: string, value: unknown) => {
   const bytes = JSON.stringify(value, null, 2) + "\n";
-  writeFileSync(path.join(reportDir, name), bytes, "utf8");
+  if (process.env.M3_REINFORCEMENT_EVIDENCE === "1")
+    writeFileSync(path.join(reportDir, name), bytes, "utf8");
   return sha(bytes);
 };
 const units = new Map([

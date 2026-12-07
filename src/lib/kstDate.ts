@@ -20,6 +20,22 @@ export function kstDateOf(at: Date): string {
 export function kstDateTimeLabel(at: Date | string): string {
   const date = at instanceof Date ? at : new Date(at);
   if (Number.isNaN(date.getTime())) return "시각 확인 필요";
-  const clock = new Date(date.getTime() + KST_OFFSET_MS).toISOString().slice(11, 16);
+  const clock = new Date(date.getTime() + KST_OFFSET_MS)
+    .toISOString()
+    .slice(11, 16);
   return `${kstDateOf(date)} ${clock} KST`;
+}
+
+/**
+ * 화면의 학원 시각 «2026. 9. 22. 오후 12:00» — `Intl.DateTimeFormat("ko-KR", { 연 · 월 · 일 numeric, 시 · 분 2-digit })`
+ * 이 내던 글자를 그대로 손으로 짠다. Intl 에 맡기면 ICU 판마다 글자가 갈린다(Node 24.22 · ICU 79.1 은
+ * «2026/9/22 오후 12:00»를 낸다 — 기계마다 시험이 갈렸다). 시는 12시간 두 자리(«오후 01:05» · «오전 12:30»).
+ */
+export function kstKoreanDateTime(at: Date | string): string {
+  const date = at instanceof Date ? at : new Date(at);
+  if (Number.isNaN(date.getTime())) return "시각 확인 필요";
+  const kst = new Date(date.getTime() + KST_OFFSET_MS);
+  const hour = kst.getUTCHours();
+  const two = (value: number) => String(value).padStart(2, "0");
+  return `${kst.getUTCFullYear()}. ${kst.getUTCMonth() + 1}. ${kst.getUTCDate()}. ${hour < 12 ? "오전" : "오후"} ${two(hour % 12 || 12)}:${two(kst.getUTCMinutes())}`;
 }

@@ -5,8 +5,8 @@ import {
   mkdirSync,
   readFileSync,
   readdirSync,
-  rmSync,
 } from "node:fs";
+import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve, sep } from "node:path";
 import { createConceptBlankBankReader } from "../../../src/lib/concept-blank/bank/runtime";
@@ -93,42 +93,53 @@ for (const file of readdirSync(app, { recursive: true, encoding: "utf8" })) {
   )
     throw new Error(`Unrelated route traces the concept blank bank: ${file}`);
 }
-for (const [consumer, expected, scope] of consumers) {
-  const trace = join(app, `${consumer}.js.nft.json`);
-  const { files } = JSON.parse(readFileSync(trace, "utf8")) as {
-    files: string[];
-  };
-  const traced = [
-    ...new Set(
-      files
-        .map((file) => resolve(dirname(trace), file))
-        .filter((file) => dirname(file) === resolve(data)),
-    ),
-  ];
-  const actual = traced.map((file) => basename(file)).sort();
-  if (JSON.stringify(actual) !== JSON.stringify(expected.slice().sort()))
-    throw new Error(`${consumer}: unexpected bank trace: ${actual.join(", ")}`);
+// 임시 폴더는 `fs/promises` 의 `rm` 으로 지운다(`rmSync` 는 한글 경로에서 노드가 죽는다 — noRmSync.test.ts).
+// 이 패키지는 CommonJS 라 맨 위 `await` 를 못 쓴다 — 그래서 함수 하나로 감쌌다.
+async function main() {
+  for (const [consumer, expected, scope] of consumers) {
+    const trace = join(app, `${consumer}.js.nft.json`);
+    const { files } = JSON.parse(readFileSync(trace, "utf8")) as {
+      files: string[];
+    };
+    const traced = [
+      ...new Set(
+        files
+          .map((file) => resolve(dirname(trace), file))
+          .filter((file) => dirname(file) === resolve(data)),
+      ),
+    ];
+    const actual = traced.map((file) => basename(file)).sort();
+    if (JSON.stringify(actual) !== JSON.stringify(expected.slice().sort()))
+      throw new Error(
+        `${consumer}: unexpected bank trace: ${actual.join(", ")}`,
+      );
 
-  const isolated = mkdtempSync(join(tmpdir(), "concept-blank-trace-"));
-  try {
-    const directory = join(isolated, data);
-    mkdirSync(directory, { recursive: true });
-    for (const file of traced) {
-      if (omitted !== `${consumer}:${basename(file)}`)
-        cpSync(file, join(directory, basename(file)));
+    const isolated = mkdtempSync(join(tmpdir(), "concept-blank-trace-"));
+    try {
+      const directory = join(isolated, data);
+      mkdirSync(directory, { recursive: true });
+      for (const file of traced) {
+        if (omitted !== `${consumer}:${basename(file)}`)
+          cpSync(file, join(directory, basename(file)));
+      }
+      const bank = createConceptBlankBankReader(directory);
+      const size =
+        scope === "grade"
+          ? bank.getGrade("초5").concepts.length
+          : bank.getBank().concepts.length;
+      if (size === 0) throw new Error("Empty concept blank bank");
+    } catch (error) {
+      throw new Error(`Bank smoke failed for ${consumer}`, { cause: error });
+    } finally {
+      await rm(isolated, { recursive: true, force: true });
     }
-    const bank = createConceptBlankBankReader(directory);
-    const size =
-      scope === "grade"
-        ? bank.getGrade("초5").concepts.length
-        : bank.getBank().concepts.length;
-    if (size === 0) throw new Error("Empty concept blank bank");
-  } catch (error) {
-    throw new Error(`Bank smoke failed for ${consumer}`, { cause: error });
-  } finally {
-    rmSync(isolated, { recursive: true, force: true });
   }
+  console.log(
+    `Concept blank bank trace smoke passed for ${consumers.length} consumers`,
+  );
 }
-console.log(
-  `Concept blank bank trace smoke passed for ${consumers.length} consumers`,
-);
+
+main().catch((error: unknown) => {
+  console.error(error);
+  process.exitCode = 1;
+});

@@ -20,7 +20,8 @@ export class ExamRequestError extends Error {
 
 const FALLBACK = "요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.";
 
-async function call<T>(url: string, init?: RequestInit): Promise<T> {
+/** 공용 요청 — 관리 콘솔 «기출분석 관리»(`admin/adminClient.ts`)도 이것을 쓴다 */
+export async function call<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, {
     ...init,
     headers: init?.body ? { "content-type": "application/json" } : undefined,

@@ -16,6 +16,7 @@ import Icon from "@/components/unified/WorkspaceIcon";
 import lib from "@/components/unified/PrivateLibrary.module.css";
 import tv from "@/components/unified/TeachingView.module.css";
 import w from "@/components/unified/Workroom.module.css";
+import { KST_OFFSET_MS } from "@/lib/kstDate";
 
 import { DIFF_COLORS, diffInk } from "./BasicAnalysis";
 import a from "./AnalysisAdmin.module.css";
@@ -578,10 +579,9 @@ const TEACHER_ROWS: readonly TeacherUsageRow[] = TEACHER_SEEDS.map((t) => ({
 
 /* ───────────── 날짜 · 글 다듬기 — 시각 대로 한국 시간으로 ───────────── */
 
-const KST_MS = 9 * 60 * 60 * 1000;
 const pad2 = (n: number) => String(n).padStart(2, "0");
 function kst(iso: string) {
-  const d = new Date(new Date(iso).getTime() + KST_MS);
+  const d = new Date(new Date(iso).getTime() + KST_OFFSET_MS);
   return {
     y: d.getUTCFullYear(),
     m: d.getUTCMonth() + 1,
