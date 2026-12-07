@@ -125,11 +125,39 @@ export const scanSnapshotSchema = z
       });
   });
 
+/** 읽는 모델이 칸마다 돌려주는 표지 — 이 차례가 저장 · 화면의 차례다. 판정에는 쓰지 않는 관찰 기록. */
+export const SCAN_READ_TAGS = [
+  "clear",
+  "faint",
+  "erased",
+  "outside",
+  "red-overlap",
+  "blank",
+] as const;
+/** «확인 필요»의 까닭 곁에 다는 표지 — 또렷함 · 빈칸은 까닭이 아니다(원장님 2026-12-07 «? 이유 저장도 진행해»). */
+export const SCAN_READ_MARKS = [
+  "faint",
+  "erased",
+  "outside",
+  "red-overlap",
+] as const;
+export const scanReadTagsSchema = z
+  .array(z.enum(SCAN_READ_TAGS))
+  .max(SCAN_READ_TAGS.length);
+/** 아는 표지만 한 번씩, 정해진 차례로 — 모르는 값 · 배열이 아닌 꼴은 걷는다(모델 응답 · 저장된 값 모두). */
+export function scanReadTagsOf(
+  value: unknown,
+): (typeof SCAN_READ_TAGS)[number][] {
+  return Array.isArray(value)
+    ? SCAN_READ_TAGS.filter((tag) => value.includes(tag))
+    : [];
+}
 export const scanReadSchema = z
   .strictObject({
     id,
     status: z.enum(["read", "uncertain", "unreadable", "blank"]),
     text,
+    tags: scanReadTagsSchema.optional(),
   })
   .superRefine((r, ctx) => {
     if (

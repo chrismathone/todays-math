@@ -304,7 +304,7 @@ export async function runScanJob(
             );
           for (const reading of readings)
             await tx.query(
-              `INSERT INTO concept_blank_scan_read(id,submission_id,photo_id,slot_id,status,text,prompt_version,requested_model) VALUES($1::uuid,$2::uuid,$3::uuid,$4::text,$5::text,$6::text,$7::text,$8::text) ON CONFLICT(photo_id,slot_id) DO NOTHING`,
+              `INSERT INTO concept_blank_scan_read(id,submission_id,photo_id,slot_id,status,text,prompt_version,requested_model,tags) VALUES($1::uuid,$2::uuid,$3::uuid,$4::text,$5::text,$6::text,$7::text,$8::text,$9::jsonb) ON CONFLICT(photo_id,slot_id) DO NOTHING`,
               [
                 randomUUID(),
                 job.submissionId,
@@ -314,6 +314,7 @@ export async function runScanJob(
                 reading.text,
                 SCAN_READ_PROMPT_VERSION,
                 config.model,
+                JSON.stringify(reading.tags ?? []),
               ],
             );
         });
@@ -323,6 +324,7 @@ export async function runScanJob(
         let markup: ScanMarkupResult | undefined;
         let recoveredLegacy = false;
         const modelTargets = new Set<string>();
+        const unanswered = new Set<string>();
         const identity = createHash("sha256")
           .update(
             JSON.stringify(
@@ -358,6 +360,8 @@ export async function runScanJob(
             signal,
             onMalformedOutput: deps.onError,
             onModelTargets: (ids) => ids.forEach((id) => modelTargets.add(id)),
+            onModelRowsMissing: (ids) =>
+              ids.forEach((id) => unanswered.add(id)),
           },
           deps.model(
             `grade:${job.submissionId}:${page.number}:${identity}`,
@@ -420,7 +424,7 @@ export async function runScanJob(
               : null;
             const model = promptVersion ? config.gradeModel : null;
             await tx.query(
-              `INSERT INTO concept_blank_scan_grade(id,submission_id,target_id,sequence,label,reason,directly_entered,evidence,origin,prompt_version,requested_model) VALUES($1::uuid,$2::uuid,$3::text,$4::int,$5::text,$6::text,$7::boolean,$8::jsonb,$9::text,$10::text,$11::text)`,
+              `INSERT INTO concept_blank_scan_grade(id,submission_id,target_id,sequence,label,reason,directly_entered,evidence,origin,prompt_version,requested_model,model_row_missing) VALUES($1::uuid,$2::uuid,$3::text,$4::int,$5::text,$6::text,$7::boolean,$8::jsonb,$9::text,$10::text,$11::text,$12::boolean)`,
               [
                 gradeId,
                 job.submissionId,
@@ -433,6 +437,7 @@ export async function runScanJob(
                 modelTargets.has(target.id) ? "model" : "rule",
                 promptVersion,
                 model,
+                modelTargets.has(target.id) && unanswered.has(target.id),
               ],
             );
             if (markupEnabled) {

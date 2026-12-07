@@ -29,6 +29,8 @@ import type { ScanSql } from "./database";
 import {
   SCAN_NO_MODEL_ROW_REASON,
   scanGradeUnit,
+  scanManualReviewReason,
+  scanModelRowMissingSql,
   scanReviewCauses,
   scanSlotNumbers,
 } from "./reviewCause";
@@ -390,11 +392,12 @@ type SummaryGrade = Pick<
 > & { created_at: string; model_row_missing: boolean };
 type SummaryRead = Pick<ScanReadRow, "slot_id" | "status"> & {
   resolution: ScanCorrectionRow["resolution"] | null;
+  tags: string[] | null;
 };
 
 /**
  * 요약 상세 — 목록에 보이는 답안(listingRecords 와 같은 판정)의 문항별 최신 공개 판정. 안 보이는 답안 · 공개 전 답안은 없는 답안과 같은 404.
- * 사진 · 읽은 글 · 직접 입력한 글 · 판정 글 · 첨삭은 읽지도 않는다 — «확인 필요»의 까닭은 읽은 상태 코드와 칸 번호로만 짚는다.
+ * 사진 · 읽은 글 · 직접 입력한 글 · 판정 글 · 첨삭은 읽지도 않는다 — «확인 필요»의 까닭은 읽은 상태 코드 · 읽기 표지와 칸 번호로만 짚는다.
  */
 export async function scanRecordSummary(
   actor: ScanIdentity,
@@ -424,12 +427,12 @@ export async function scanRecordSummary(
     SELECT ${RECORD_COLUMNS}, r.snapshot,
       (SELECT COALESCE(jsonb_agg(to_jsonb(g)), '[]'::jsonb) FROM (
         SELECT DISTINCT ON (g.target_id) g.target_id,g.label,g.origin,g.directly_entered,g.sequence,g.created_at,
-          (g.reason=$9::text) AS model_row_missing
+          ${scanModelRowMissingSql("g", "$9::text")} AS model_row_missing
         FROM concept_blank_scan_grade g WHERE g.submission_id=r.id
         ORDER BY g.target_id,g.sequence DESC
       ) g) AS grades,
       (SELECT COALESCE(jsonb_agg(to_jsonb(cr)), '[]'::jsonb) FROM (
-        SELECT rd.slot_id,rd.status,(
+        SELECT rd.slot_id,rd.status,rd.tags,(
           SELECT c.resolution FROM concept_blank_scan_correction c
           WHERE c.submission_id=r.id AND c.read_id=rd.id
           ORDER BY c.sequence DESC LIMIT 1
@@ -477,15 +480,21 @@ export async function scanRecordSummary(
               origin: grade.origin,
               slotIds: target.slotIds,
               modelRowMissing: grade.model_row_missing,
+              manual: scanManualReviewReason(page, target) !== undefined,
             },
             (slotId) => reads.get(slotId),
-          ).map(({ code, slotId }) => ({
-            code,
-            slot:
-              slotId === null
-                ? null
-                : { number: numbers.get(slotId)!, label: labels.get(slotId)! },
-          })),
+          ).map((cause) =>
+            cause.slotId === null
+              ? { code: cause.code, slot: null, marks: [] }
+              : {
+                  code: cause.code,
+                  slot: {
+                    number: numbers.get(cause.slotId)!,
+                    label: labels.get(cause.slotId)!,
+                  },
+                  marks: cause.marks,
+                },
+          ),
         },
       ];
     });

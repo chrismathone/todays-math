@@ -14,6 +14,7 @@ import {
 } from "@/contracts/conceptBlankScanApi.contract";
 import {
   SCAN_PUBLISHED_STATES,
+  scanReadTagsOf,
   type ScanSubmissionState,
 } from "@/contracts/conceptBlankScan.contract";
 import {
@@ -34,7 +35,11 @@ import { inspectScanPhoto } from "./photo.server";
 import { prepareScanPhoto } from "./flatten.server";
 import type { ScanPhotoStorage } from "./storage.server";
 import { toStudentScanSnapshot } from "./snapshot";
-import { scanGradeUnit } from "./reviewCause";
+import {
+  scanGradeUnit,
+  scanManualReviewReason,
+  scanModelRowMissing,
+} from "./reviewCause";
 
 export type ScanSubmissionRow = {
   id: string;
@@ -81,6 +86,8 @@ export type ScanReadRow = {
   slot_id: string;
   status: "read" | "blank" | "uncertain" | "unreadable";
   text: string;
+  /** 읽는 모델이 본 표지 — NULL 은 2026-12-07 표지 칸이 서기 전의 읽기 */
+  tags: unknown;
 };
 export type ScanCorrectionRow = {
   id: string;
@@ -103,6 +110,8 @@ export type ScanGradeRow = {
   sequence: number;
   created_at: Date;
   evidence: { readIds: string[]; correctionIds: string[] };
+  /** 자동 채점이 판정을 돌려주지 않음 — NULL 은 2026-12-07 칸이 서기 전의 판정 */
+  model_row_missing: boolean | null;
 };
 export const SCAN_UNUSED_PHOTO_DAYS = 7;
 export const SCAN_USED_PHOTO_DAYS = 30;
@@ -356,6 +365,7 @@ export async function getScanSubmission(
           slotId: r.slot_id,
           status: r.status,
           text: r.text,
+          tags: r.tags == null ? null : scanReadTagsOf(r.tags),
         })),
         corrections: evidence.corrections.map((c) => ({
           id: c.id,
@@ -386,6 +396,9 @@ export async function getScanSubmission(
                 reason: g.reason,
                 directlyEntered: g.directly_entered,
                 origin: g.origin,
+                modelRowMissing: scanModelRowMissing(g),
+                manualReview:
+                  scanManualReviewReason(page, target) !== undefined,
                 sequence: g.sequence,
                 at: g.created_at.toISOString(),
               };

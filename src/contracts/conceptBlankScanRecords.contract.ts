@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+  SCAN_READ_MARKS,
   SCAN_REVIEW_CAUSE_CODES,
   scanGradeLabelSchema,
   scanSubmissionStateSchema,
@@ -164,7 +165,10 @@ export const scanRecordSummaryTargetSchema = z.strictObject({
   origin: z.enum(["rule", "model", "teacher"]),
   directlyEntered: z.boolean(),
   gradedAt: z.iso.datetime(),
-  /** «확인 필요»의 까닭 — 코드와 칸만. 칸이 없는 까닭(teacher · model · manual · no-model-row)은 slot 이 null. */
+  /**
+   * «확인 필요»의 까닭 — 코드와 칸만. 칸이 없는 까닭(teacher · model · manual · no-model-row)은 slot 이 null.
+   * marks 는 읽는 모델이 그 칸에서 본 표지(못 읽음 · 확실히 못 읽음에만 — 학생 답이 아니다).
+   */
   reviewCauses: z
     .array(
       z.strictObject({
@@ -175,6 +179,7 @@ export const scanRecordSummaryTargetSchema = z.strictObject({
             label: z.string().min(1).max(12_000),
           })
           .nullable(),
+        marks: z.array(z.enum(SCAN_READ_MARKS)).max(SCAN_READ_MARKS.length),
       }),
     )
     .max(8),

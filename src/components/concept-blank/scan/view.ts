@@ -1,9 +1,9 @@
 import type { ScanSubmissionView } from "@/contracts/conceptBlankScanApi.contract";
 import type { ScanRecordSummaryTarget } from "@/contracts/conceptBlankScanRecords.contract";
 import {
-  SCAN_NO_MODEL_ROW_REASON,
   SCAN_SLOT_CAUSE_WORDS,
   scanReviewCauses,
+  scanSlotCauseWords,
   scanSlotNumbers,
 } from "@/lib/concept-blank/scan/reviewCause";
 
@@ -70,30 +70,31 @@ export function scanReviewWhy(
     view.corrections.map((entry) => [entry.readId, entry]),
   );
   return scanReviewCauses(
-    { ...grade, modelRowMissing: grade.reason === SCAN_NO_MODEL_ROW_REASON },
+    { ...grade, manual: grade.manualReview },
     (slotId) => {
       const read = reads.get(slotId);
       return (
         read && {
           status: read.status,
           resolution: corrections.get(read.id)?.resolution,
+          tags: read.tags,
         }
       );
     },
-  ).map(({ code, slotId }) => {
-    if (slotId === null)
-      return code === "no-model-row"
+  ).map((cause) => {
+    if (cause.slotId === null)
+      return cause.code === "no-model-row"
         ? "자동 채점이 이 문항의 판정을 돌려주지 않았습니다."
         : grade.reason;
+    const { code, slotId, marks } = cause;
     const at = `확인 번호 ${numbers.get(slotId)} · ${labels.get(slotId) ?? "답 칸"}`;
-    const words = SCAN_SLOT_CAUSE_WORDS[code];
     switch (code) {
       case "marked-unsure":
-        return `${at} — ${corrections.get(reads.get(slotId)!.id)?.by === "student" ? "학생이" : "교사가"} ${words}`;
+        return `${at} — ${corrections.get(reads.get(slotId)!.id)?.by === "student" ? "학생이" : "교사가"} ${SCAN_SLOT_CAUSE_WORDS[code]}`;
       case "read-uncertain":
-        return `${at} — ${words} 읽은 글 «${clip(reads.get(slotId)!.text)}»`;
+        return `${at} — ${scanSlotCauseWords(code, marks)} 읽은 글 «${clip(reads.get(slotId)!.text)}»`;
       default:
-        return `${at} — ${words}`;
+        return `${at} — ${scanSlotCauseWords(code, marks)}`;
     }
   });
 }
@@ -110,9 +111,9 @@ const SUMMARY_WHOLE_CAUSE = {
  * 채점 기록의 요약 상세에서 «확인 필요»의 까닭 — 답안 화면(`scanReviewWhy`)과 같은 낱말이되 읽은 글 · 누가 남겼는지 · 판정 글은 없다.
  */
 export function scanSummaryWhy(target: ScanRecordSummaryTarget): string[] {
-  return target.reviewCauses.map(({ code, slot }) =>
+  return target.reviewCauses.map(({ code, slot, marks }) =>
     code in SCAN_SLOT_CAUSE_WORDS
-      ? `${slot ? `확인 번호 ${slot.number} · ${slot.label}` : "답 칸"} — ${SCAN_SLOT_CAUSE_WORDS[code as keyof typeof SCAN_SLOT_CAUSE_WORDS]}`
+      ? `${slot ? `확인 번호 ${slot.number} · ${slot.label}` : "답 칸"} — ${scanSlotCauseWords(code as keyof typeof SCAN_SLOT_CAUSE_WORDS, marks)}`
       : SUMMARY_WHOLE_CAUSE[code as keyof typeof SUMMARY_WHOLE_CAUSE],
   );
 }

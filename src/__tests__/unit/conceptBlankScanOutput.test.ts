@@ -77,7 +77,7 @@ it.each(wraps)(
         wrap(data),
         slots.map((s) => s.id),
       ),
-    ).toEqual(slots);
+    ).toEqual(slots.map((s) => ({ ...s, tags: [] })));
     expect(normalizeWrittenScanName(wrap(data))).toEqual(name);
   },
 );

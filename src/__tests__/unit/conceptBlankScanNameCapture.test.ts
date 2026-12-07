@@ -165,6 +165,66 @@ it("persists ambiguity and no-match without creating a submission; manual choice
   ).toMatchObject({ result: "mismatch", method: "teacher-picked" });
 });
 
+// 원장님 2026-12-07 «? 이유 저장도 진행해» — 1쪽을 이름 촬영으로 먼저 읽어도 읽는 모델이 본 표지가 답안의 읽기 기록까지 간다.
+// 표지 칸이 서기 전에 읽어 둔 촬영은 표지를 모른다 — 빈 표지로 지어내지 않고 비워 둔다.
+it("carries the reader's marks from a name capture into the answer's readings, and leaves an older capture's marks unknown", async () => {
+  const tagsOf = async (submissionId: string) =>
+    (
+      await local.db.query<{ tags: unknown }>(
+        `SELECT tags FROM concept_blank_scan_read WHERE submission_id=$1::uuid ORDER BY slot_id`,
+        [submissionId],
+      )
+    ).map((row) => row.tags);
+  const marked = await capture("홍 길동");
+  const model: ScanModel = async (r) =>
+    JSON.stringify({
+      written_name: { text: "홍 길동", status: "read" },
+      slots: JSON.parse(r.prompt.split("\n").at(-1)!).slots.map(
+        (s: { id: string }) => ({
+          id: s.id,
+          text: "흐린 답",
+          status: "uncertain",
+          tags: ["outside", "faint"],
+        }),
+      ),
+    });
+  await runScanNameCapture(marked.job, { ...marked.deps, model: () => model });
+  // 앞 시험이 같은 이름을 하나 더 넣었다 — 교사가 고르는 길로 붙인다
+  await chooseScanNameStudent(
+    world.teacher,
+    marked.job.id,
+    world.studentA,
+    local.db,
+  );
+  const tags = await tagsOf(marked.job.id);
+  expect(tags.length).toBeGreaterThan(0);
+  expect(tags).toEqual(tags.map(() => ["faint", "outside"]));
+  expect(
+    (
+      await getScanSubmission(world.teacher, marked.job.id, local.db)
+    ).readings.map((read) => read.tags),
+  ).toEqual(tags);
+
+  const older = await capture("등록되지 않은 이름");
+  await runScanNameCapture(older.job, older.deps);
+  // 표지를 몰랐던 때의 저장 꼴 — 읽은 칸에 tags 가 없다
+  await local.db.query(
+    `UPDATE concept_blank_scan_name_capture
+        SET readings=(SELECT jsonb_agg(r - 'tags') FROM jsonb_array_elements(readings) r)
+      WHERE id=$1::uuid`,
+    [older.job.id],
+  );
+  await chooseScanNameStudent(
+    world.teacher,
+    older.job.id,
+    world.studentA,
+    local.db,
+  );
+  const unknown = await tagsOf(older.job.id);
+  expect(unknown.length).toBeGreaterThan(0);
+  expect(unknown).toEqual(unknown.map(() => null));
+});
+
 it("shares four slots and FIFO with answer reads; queued names resume without a second paid attempt", async () => {
   const { createDatabaseScanUsageStore } =
     await import("@/lib/concept-blank/scan/usageDatabase");

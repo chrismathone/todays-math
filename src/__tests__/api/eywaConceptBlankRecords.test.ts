@@ -453,6 +453,94 @@ it("sends slot-number review codes and changes the submission day's hash on teac
   });
 });
 
+// 원장님 2026-12-07 «? 이유 저장도 진행해» — 피드의 까닭 코드도 그때 적은 값을 따른다. 교사 확인 문항(manual)은 흐린 칸에
+// 가려지지 않고, «판정 응답 없음»은 채점 때 적은 값으로(그 칸이 서기 전 판정만 글로) 가른다. 읽기 표지는 계약에 없어 내보내지 않는다.
+it("keeps a teacher-check code beside a blurred box and trusts the stored «unanswered» flag, without sending reader marks", async () => {
+  const world = await scanWorld(local, ["recall", "term", "cloze"]);
+  const link = await binding(world.branchId);
+  const pupil = await student(world, link);
+  const id = await submission(world, pupil);
+  const pages = world.snapshot.pages;
+  const numbers = new Map(
+    pages.flatMap((page) => page.slots).map((slot, i) => [slot.id, i + 1]),
+  );
+  const at = (form: string) =>
+    pages.find((page) => page.form === form)!.targets[0];
+  const recall = at("recall"),
+    term = at("term"),
+    cloze = at("cloze");
+  for (const page of pages) {
+    const photoId = randomUUID();
+    await local.db.query(
+      `INSERT INTO concept_blank_scan_photo
+         (id,submission_id,page_number,version,is_current,bucket,object_key,content_sha256,mime_type,width,height,registration,expires_at)
+       VALUES ($1::uuid,$2::uuid,$3::int,1,true,'fixture-bucket',$4::text,repeat('b',64),'image/png',90,100,
+               '{"status":"uncertain"}'::jsonb,now()+interval '1 day')`,
+      [photoId, id, page.number, `fixture-photo-key-${photoId}`],
+    );
+    for (const slot of page.slots)
+      await local.db.query(
+        `INSERT INTO concept_blank_scan_read (id,submission_id,photo_id,slot_id,status,text,prompt_version,requested_model,tags)
+         VALUES ($1::uuid,$2::uuid,$3::uuid,$4::text,$5::text,'fixture-private-answer','fixture-prompt','fixture-model',$6::jsonb)`,
+        [
+          randomUUID(),
+          id,
+          photoId,
+          slot.id,
+          slot.id === recall.slotIds[0] ? "uncertain" : "read",
+          slot.id === recall.slotIds[0] ? '["faint"]' : "[]",
+        ],
+      );
+  }
+  const verdict = (
+    targetId: string,
+    origin: "rule" | "model",
+    reason: string,
+    missing: boolean | null,
+  ) =>
+    local.db.query(
+      `INSERT INTO concept_blank_scan_grade
+        (id,submission_id,target_id,sequence,label,reason,directly_entered,evidence,origin,prompt_version,requested_model,model_row_missing,created_at)
+       VALUES ($1::uuid,$2::uuid,$3::text,1,'review',$4::text,false,'{"readIds":[],"correctionIds":[]}'::jsonb,$5::text,
+               CASE WHEN $5::text='model' THEN 'fixture-prompt' END,CASE WHEN $5::text='model' THEN 'fixture-model' END,
+               $6::boolean,$7::timestamptz)`,
+      [randomUUID(), id, targetId, reason, origin, missing, publishedAt],
+    );
+  await verdict(
+    recall.id,
+    "rule",
+    "자유 서술은 교사가 확인해야 합니다.",
+    false,
+  );
+  await verdict(term.id, "model", "채점 응답을 확인해야 합니다.", null);
+  await verdict(cloze.id, "model", "채점 응답을 확인해야 합니다.", false);
+  await publish(world, id, pupil, link);
+  const day = await (await link.day()).json();
+  const causes = new Map(
+    day.rows[0].targets.map((t: { targetId: string; reviewCause: unknown }) => [
+      t.targetId,
+      t.reviewCause,
+    ]),
+  );
+  expect(causes.get(recall.id)).toEqual([
+    { code: "manual", slotNumbers: recall.slotIds.map((s) => numbers.get(s)) },
+    { code: "read-uncertain", slotNumbers: [numbers.get(recall.slotIds[0])] },
+  ]);
+  expect(causes.get(term.id)).toEqual([
+    {
+      code: "no-model-row",
+      slotNumbers: term.slotIds.map((s) => numbers.get(s)),
+    },
+  ]);
+  expect(causes.get(cloze.id)).toEqual([
+    { code: "model", slotNumbers: cloze.slotIds.map((s) => numbers.get(s)) },
+  ]);
+  expect(JSON.stringify(day)).not.toMatch(
+    /marks|faint|fixture-(private|prompt|model)/,
+  );
+  expect(eywaConceptBlankRecordDaySchema.parse(day)).toEqual(day);
+});
+
 it("reads frozen levels, exact picks and old classifications without filling levels from today's bank", async () => {
   const world = await scanWorld(local);
   const link = await binding(world.branchId);

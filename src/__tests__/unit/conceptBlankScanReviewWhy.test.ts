@@ -66,12 +66,14 @@ const read = (
   slotId: string,
   status: Read["status"],
   text: string,
+  tags: Read["tags"] = null,
 ): Read => ({
   id: uuid(n),
   slotId,
   photoId: uuid(99),
   status,
   text,
+  tags,
 });
 const grade = (patch: Partial<Grade>): Grade => ({
   id: uuid(50),
@@ -84,6 +86,8 @@ const grade = (patch: Partial<Grade>): Grade => ({
   reason: "읽은 답을 확인해야 합니다.",
   directlyEntered: false,
   origin: "rule",
+  modelRowMissing: false,
+  manualReview: false,
   sequence: 1,
   at: "2026-12-04T10:00:00.000Z",
   ...patch,
@@ -173,12 +177,23 @@ describe("why a verdict is «확인 필요»", () => {
       read(2, "p2.q10.mark", "read", "○"),
       read(3, "p2.q10.reason", "read", "까닭"),
     ]);
+    // 판정 응답 없음은 채점할 때 적은 값으로 가른다 — 판정 글이 그 문장과 같아도 모델이 돌려준 판정이면 그 글 그대로
+    expect(
+      scanReviewWhy(
+        clear,
+        grade({
+          origin: "model",
+          reason: "채점 응답을 확인해야 합니다.",
+          modelRowMissing: true,
+        }),
+      ),
+    ).toEqual(["자동 채점이 이 문항의 판정을 돌려주지 않았습니다."]);
     expect(
       scanReviewWhy(
         clear,
         grade({ origin: "model", reason: "채점 응답을 확인해야 합니다." }),
       ),
-    ).toEqual(["자동 채점이 이 문항의 판정을 돌려주지 않았습니다."]);
+    ).toEqual(["채점 응답을 확인해야 합니다."]);
     expect(
       scanReviewWhy(
         clear,
@@ -209,5 +224,62 @@ describe("why a verdict is «확인 필요»", () => {
         }),
       ),
     ).toEqual([]);
+  });
+
+  // 원장님 2026-12-07 «? 이유 저장도 진행해» — 읽는 모델이 그 칸에서 본 표지를 까닭 곁에 단다.
+  it("adds what the reader saw on an unsure or unread box, and nothing for a clear mark or a teacher's «확인하기 어려움»", () => {
+    const view = sheet([
+      read(1, "p1.q1.answer", "read", "x=4", ["clear"]),
+      read(2, "p2.q10.mark", "uncertain", "○", ["faint", "erased"]),
+      read(3, "p2.q10.reason", "unreadable", "", ["red-overlap", "clear"]),
+    ]);
+    expect(scanReviewWhy(view, grade({}))).toEqual([
+      "확인 번호 2 · ○× 표시 — 글씨를 확실히 읽지 못했습니다(흐림 · 지운 자국). 읽은 글 «○»",
+      "확인 번호 3 · 까닭 줄 전체 — 쓴 글을 읽지 못했습니다(빨간 글씨와 겹침).",
+    ]);
+    const noted = sheet(
+      [
+        read(1, "p1.q1.answer", "read", "x=4"),
+        read(2, "p2.q10.mark", "uncertain", "○", ["outside"]),
+        read(3, "p2.q10.reason", "read", "까닭", ["blank"]),
+      ],
+      [
+        {
+          id: uuid(70),
+          readId: uuid(2),
+          slotId: "p2.q10.mark",
+          resolution: "review",
+          text: "",
+          directlyEntered: true,
+          by: "teacher",
+          sequence: 1,
+          at: "2026-12-04T09:59:00.000Z",
+        },
+      ],
+    );
+    expect(scanReviewWhy(noted, grade({}))).toEqual([
+      "확인 번호 2 · ○× 표시 — 교사가 «확인하기 어려움»으로 남겼습니다.",
+    ]);
+  });
+
+  // 교사가 확인해야 하는 문항(A 자유 서술 · 옛 뜻 · 예 지도)에 흐린 칸이 있으면 둘 다 — 칸의 까닭이 문항의 까닭을 가리지 않는다.
+  it("keeps a teacher-check question's own reason alongside the unsure box", () => {
+    const view = sheet([
+      read(1, "p1.q1.answer", "read", "x=4"),
+      read(2, "p2.q10.mark", "uncertain", "○", ["faint"]),
+      read(3, "p2.q10.reason", "read", "까닭"),
+    ]);
+    expect(
+      scanReviewWhy(
+        view,
+        grade({
+          manualReview: true,
+          reason: "자유 서술은 교사가 확인해야 합니다.",
+        }),
+      ),
+    ).toEqual([
+      "자유 서술은 교사가 확인해야 합니다.",
+      "확인 번호 2 · ○× 표시 — 글씨를 확실히 읽지 못했습니다(흐림). 읽은 글 «○»",
+    ]);
   });
 });

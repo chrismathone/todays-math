@@ -21,7 +21,10 @@ import {
 } from "./output";
 import type { ScanMarkupResult } from "@/contracts/conceptBlankScanMarkup.contract";
 import { validateScanMarkupNotes } from "./markup";
-import { SCAN_NO_MODEL_ROW_REASON } from "./reviewCause";
+import {
+  SCAN_NO_MODEL_ROW_REASON,
+  scanManualReviewReason,
+} from "./reviewCause";
 
 export const SCAN_GRADE_PROMPT_VERSION = "cb-scan-semantic-20261125-v2-json";
 /** 첨삭을 함께 묻는 판 — 켤 때만 쓴다. 판을 바꾸면 결과 열쇠가 바뀌므로 기존 판은 그대로 둔다. */
@@ -43,6 +46,8 @@ export async function gradeScanPage(
     onMalformedOutput?: ScanOutputReporter;
     /** Server audit metadata: deterministic decisions are never recorded as model decisions. */
     onModelTargets?: (ids: readonly string[]) => void;
+    /** 자동 채점이 판정을 돌려주지 않은(빠뜨렸거나 꼴이 깨진) 목표 — «확인 필요»로 두고 그 사실을 그때 적는다. */
+    onModelRowsMissing?: (ids: readonly string[]) => void;
     /** 첨삭을 함께 묻는다(계획 §6.2). 없으면 기존 판의 요청과 한 글자도 다르지 않다. */
     markup?: {
       originalReadings?: readonly ScanRead[];
@@ -87,20 +92,7 @@ export async function gradeScanPage(
     });
     const directlyEntered = target.slotIds.some((id) => corrections.has(id));
     const base = { id: target.id, directlyEntered };
-    const manualReviewReason =
-      target.manualReviewReason ??
-      (page.form === "recall"
-        ? "자유 서술은 교사가 확인해야 합니다."
-        : page.form === "map" &&
-            target.slotIds.some((id) =>
-              page.slots.some(
-                (slot) =>
-                  slot.id === id &&
-                  (slot.kind === "meaning" || slot.kind === "example"),
-              ),
-            )
-          ? "옛 뜻·예 지도는 교사가 확인해야 합니다."
-          : undefined);
+    const manualReviewReason = scanManualReviewReason(page, target);
     if (
       manualReviewReason ||
       answers.some((a) => a.status === "unreadable" || a.status === "uncertain")
@@ -171,20 +163,21 @@ export async function gradeScanPage(
         : {}),
     });
     const rows = scanOutputRows(raw, "grades");
-    let invalidFields = 0;
+    const missing: string[] = [];
     for (const candidate of candidates) {
       const matches = rows.get(candidate.id);
-      if (matches?.length !== 1) {
-        invalidFields++;
-        continue;
-      }
-      const parsed = scanGradeSchema.safeParse({
-        ...(matches[0] as object),
-        directlyEntered: results.get(candidate.id)!.directlyEntered,
-      });
-      if (parsed.success) results.set(candidate.id, parsed.data);
-      else invalidFields++;
+      const parsed =
+        matches?.length === 1
+          ? scanGradeSchema.safeParse({
+              ...(matches[0] as object),
+              directlyEntered: results.get(candidate.id)!.directlyEntered,
+            })
+          : undefined;
+      if (parsed?.success) results.set(candidate.id, parsed.data);
+      else missing.push(candidate.id);
     }
+    const invalidFields = missing.length;
+    if (missing.length) input.onModelRowsMissing?.(missing);
     if (invalidFields)
       await input.onMalformedOutput?.(
         new ScanOutputError("grade", invalidFields),

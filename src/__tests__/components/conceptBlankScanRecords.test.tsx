@@ -85,6 +85,8 @@ const view = (id: string): ScanSubmissionView => ({
       reason: "뜻을 바르게 썼습니다.",
       directlyEntered: false,
       origin: "model",
+      modelRowMissing: false,
+      manualReview: false,
       sequence: 1,
       at: "2026-12-04T00:00:00.000Z",
     },
@@ -119,8 +121,16 @@ const summaryOf = (record: ScanRecordRow): ScanRecordSummary => ({
       directlyEntered: true,
       gradedAt: "2026-12-04T00:00:00.000Z",
       reviewCauses: [
-        { code: "read-uncertain", slot: { number: 4, label: "답" } },
-        { code: "marked-unsure", slot: { number: 5, label: "까닭" } },
+        {
+          code: "read-uncertain",
+          slot: { number: 4, label: "답" },
+          marks: ["faint", "erased"],
+        },
+        {
+          code: "marked-unsure",
+          slot: { number: 5, label: "까닭" },
+          marks: [],
+        },
       ],
     },
     // 한 문항의 빈칸 둘 — 학생 답이 없으니 «빈칸 1» · «빈칸 2»로 가른다.
@@ -135,7 +145,7 @@ const summaryOf = (record: ScanRecordRow): ScanRecordSummary => ({
       origin: "teacher",
       directlyEntered: false,
       gradedAt: "2026-12-05T01:00:00.000Z",
-      reviewCauses: [{ code: "teacher", slot: null }],
+      reviewCauses: [{ code: "teacher", slot: null, marks: [] }],
     },
     {
       targetId: "t4",
@@ -407,7 +417,7 @@ describe("채점 기록 — 기본은 전체 목록 (원장님 2026-12-04 «기�
     expect(cards[0].querySelector("[data-review-why]")).toBeNull();
     expect(cards[1]).toHaveTextContent("확인 번호 4 · 5");
     expect(cards[1]).toHaveTextContent(
-      "확인 번호 4 · 답 — 글씨를 확실히 읽지 못했습니다.",
+      "확인 번호 4 · 답 — 글씨를 확실히 읽지 못했습니다(흐림 · 지운 자국).",
     );
     expect(cards[1]).toHaveTextContent(
       "확인 번호 5 · 까닭 — «확인하기 어려움»으로 남겼습니다.",

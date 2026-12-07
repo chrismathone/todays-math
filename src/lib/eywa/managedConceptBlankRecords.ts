@@ -20,6 +20,8 @@ import { scanDatabase } from "@/lib/concept-blank/scan/database.server";
 import { scanPublishedClassifications } from "@/lib/concept-blank/scan/publishedClassification";
 import {
   SCAN_NO_MODEL_ROW_REASON,
+  scanManualReviewReason,
+  scanModelRowMissingSql,
   scanReviewCauses,
   scanSlotNumbers,
 } from "@/lib/concept-blank/scan/reviewCause";
@@ -95,7 +97,7 @@ const FEED_SQL = `SELECT r.*
                bool_or(latest.label='review' AND latest.origin<>'teacher') AS has_slot_review
         FROM (
           SELECT DISTINCT ON (g.target_id) g.target_id,g.sequence,g.label,g.origin,g.created_at,
-                 (g.reason=$6::text) AS model_row_missing
+                 ${scanModelRowMissingSql("g", "$6::text")} AS model_row_missing
             FROM concept_blank_scan_grade g WHERE g.submission_id=s.id
             ORDER BY g.target_id,g.sequence DESC
         ) latest
@@ -164,6 +166,7 @@ function projectSubmission(row: FeedSubmission): EywaConceptBlankRecordRow {
           origin: grade.origin,
           slotIds: target.slotIds,
           modelRowMissing: grade.model_row_missing,
+          manual: scanManualReviewReason(page, target) !== undefined,
         },
         (slotId) => reads.get(slotId),
       );

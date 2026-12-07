@@ -261,7 +261,7 @@ async function linkCapture(
   );
   for (const reading of readings)
     await tx.query(
-      `INSERT INTO concept_blank_scan_read(id,submission_id,photo_id,slot_id,status,text,prompt_version,requested_model) VALUES($1::uuid,$2::uuid,$3::uuid,$4::text,$5::text,$6::text,$7::text,$8::text)`,
+      `INSERT INTO concept_blank_scan_read(id,submission_id,photo_id,slot_id,status,text,prompt_version,requested_model,tags) VALUES($1::uuid,$2::uuid,$3::uuid,$4::text,$5::text,$6::text,$7::text,$8::text,$9::jsonb)`,
       [
         randomUUID(),
         row.id,
@@ -271,6 +271,8 @@ async function linkCapture(
         reading.text,
         row.read_prompt_version ?? SCAN_READ_PROMPT_VERSION,
         row.requested_model ?? (config ?? scanConfig()).model,
+        // 표지 칸이 서기 전에 읽어 둔 촬영은 표지를 모른다 — 빈 표지로 지어내지 않는다.
+        reading.tags === undefined ? null : JSON.stringify(reading.tags),
       ],
     );
   await tx.query(

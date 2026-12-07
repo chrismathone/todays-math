@@ -3304,6 +3304,8 @@ model ConceptBlankScanRead {
   text String
   promptVersion String @map("prompt_version")
   requestedModel String @map("requested_model")
+  /// 읽는 모델이 본 표지(흐림 · 지운 자국 …) — NULL 은 2026-12-07 칸이 서기 전의 읽기
+  tags Json?
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   submission ConceptBlankScanSubmission @relation(fields: [submissionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   photo ConceptBlankScanPhoto @relation(fields: [photoId, submissionId], references: [id, submissionId], onDelete: NoAction, onUpdate: NoAction)
@@ -3346,6 +3348,8 @@ model ConceptBlankScanGrade {
   teacherId String? @map("teacher_id") @db.Uuid
   promptVersion String? @map("prompt_version")
   requestedModel String? @map("requested_model")
+  /// 자동 채점이 이 목표의 판정을 돌려주지 않음 — NULL 은 2026-12-07 칸이 서기 전의 판정
+  modelRowMissing Boolean? @map("model_row_missing")
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   submission ConceptBlankScanSubmission @relation(fields: [submissionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   teacher User? @relation("cbGradeTeacher", fields: [teacherId], references: [id], onDelete: NoAction, onUpdate: NoAction)

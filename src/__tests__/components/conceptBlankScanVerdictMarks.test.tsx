@@ -20,6 +20,8 @@ const grade = (
   reason: "까닭",
   directlyEntered: false,
   origin: "model",
+  modelRowMissing: false,
+  manualReview: false,
   sequence: 1,
   at: "2026-12-04T00:00:00.000Z",
 });

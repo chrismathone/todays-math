@@ -5,6 +5,7 @@ import {
   scanGradeLabelSchema,
   scanGradeSchema,
   scanReadSchema,
+  scanReadTagsSchema,
   scanSlotSchema,
   scanSubmissionStateSchema,
 } from "./conceptBlankScan.contract";
@@ -94,6 +95,10 @@ const grade = z.strictObject({
   reason: scanGradeSchema.shape.reason,
   directlyEntered: z.boolean(),
   origin: z.enum(["rule", "model", "teacher"]),
+  /** 자동 채점이 이 목표의 판정을 돌려주지 않았다(채점 때 적은 값 — 옛 판정은 서버가 판정 글로 가른다) */
+  modelRowMissing: z.boolean(),
+  /** 발행 스냅숏이 교사 확인으로 정한 목표 — 흐린 칸이 있어도 이 까닭을 함께 보인다 */
+  manualReview: z.boolean(),
   sequence: z.number().int().positive(),
   at: z.iso.datetime(),
 });
@@ -139,6 +144,8 @@ export const scanSubmissionViewSchema = z.strictObject({
       photoId: z.uuid(),
       status: scanReadSchema.shape.status,
       text: z.string(),
+      /** 읽는 모델이 본 표지 — null 은 2026-12-07 표지 칸이 서기 전의 읽기 */
+      tags: scanReadTagsSchema.nullable(),
     }),
   ),
   corrections: z.array(correction),

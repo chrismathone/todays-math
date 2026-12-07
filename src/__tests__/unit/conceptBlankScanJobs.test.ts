@@ -410,6 +410,162 @@ describe("durable reading, input freeze and immediate publication", () => {
       ),
     ).toBe(true);
   });
+  // 원장님 2026-12-07 «? 이유 저장도 진행해» — 읽는 모델이 본 표지와 «자동 채점이 판정을 돌려주지 않음»을 그때 적는다.
+  // 전에는 표지를 버렸고, 응답 없음은 판정 글이 고정 문장과 같은지로 갈랐다.
+  it("stores the reader's marks with each reading and whether the grader answered each target", async () => {
+    const id = await captured();
+    const [firstSlot, secondSlot] = world.snapshot.pages
+      .flatMap((page) => page.slots)
+      .map((slot) => slot.id);
+    const reader = vi.fn<ScanModel>(async (request) => {
+      const inventory = JSON.parse(request.prompt.split("\n").at(-1)!);
+      return JSON.stringify({
+        slots: inventory.slots.map((s: { id: string }) =>
+          s.id === firstSlot
+            ? {
+                id: s.id,
+                status: "uncertain",
+                text: "흐린 답",
+                tags: ["erased", "faint", "erased"],
+              }
+            : s.id === secondSlot
+              ? { id: s.id, status: "read", text: "또렷한 답", tags: ["clear"] }
+              : { id: s.id, status: "read", text: "종이에 적힌 답", tags: [] },
+        ),
+      });
+    });
+    await runScanJob(await begin(id, "read"), {
+      db: local.db,
+      storage,
+      config,
+      model: () => reader,
+    });
+    const tags = new Map(
+      (
+        await local.db.query<{ slot_id: string; tags: unknown }>(
+          `SELECT slot_id,tags FROM concept_blank_scan_read WHERE submission_id=$1::uuid`,
+          [id],
+        )
+      ).map((row) => [row.slot_id, row.tags]),
+    );
+    expect(tags.get(firstSlot)).toEqual(["faint", "erased"]);
+    expect(tags.get(secondSlot)).toEqual(["clear"]);
+    expect(
+      [...tags].filter(([slot]) => slot !== firstSlot && slot !== secondSlot),
+    ).toEqual(
+      [...tags]
+        .filter(([slot]) => slot !== firstSlot && slot !== secondSlot)
+        .map(([slot]) => [slot, []]),
+    );
+    // 한 번은 첫 판정을 빠뜨린다 — 그 목표만 «응답 없음»
+    let skipped: string | undefined;
+    const grader = vi.fn<ScanModel>(async (request) => {
+      const candidates: { id: string }[] = JSON.parse(
+        request.prompt.split("\n").at(-1)!,
+      );
+      skipped ??= candidates[0].id;
+      return JSON.stringify({
+        grades: candidates
+          .filter(({ id }) => id !== skipped)
+          .map(({ id }) => ({
+            id,
+            label: "review",
+            reason: "채점 응답을 확인해야 합니다.",
+          })),
+      });
+    });
+    await runScanJob(await begin(id, "grade"), {
+      db: local.db,
+      storage,
+      config,
+      model: () => grader,
+    });
+    expect(skipped).toBeDefined();
+    const rows = await local.db.query<{
+      target_id: string;
+      origin: string;
+      label: string;
+      model_row_missing: boolean | null;
+    }>(
+      `SELECT target_id,origin,label,model_row_missing FROM concept_blank_scan_grade WHERE submission_id=$1::uuid`,
+      [id],
+    );
+    expect(rows.find((row) => row.target_id === skipped)).toMatchObject({
+      origin: "model",
+      label: "review",
+      model_row_missing: true,
+    });
+    // 모델이 돌려준 판정은 글이 그 문장과 같아도 «응답 없음»이 아니다 · 규칙 판정도 아니다
+    expect(
+      rows
+        .filter((row) => row.target_id !== skipped)
+        .map((row) => row.model_row_missing),
+    ).toEqual(rows.filter((row) => row.target_id !== skipped).map(() => false));
+    expect(rows.some((row) => row.origin === "rule")).toBe(true);
+    expect(rows.filter((row) => row.origin === "model").length).toBeGreaterThan(
+      1,
+    );
+    const view = await getScanSubmission(world.student, id, local.db);
+    expect(view.readings.find((r) => r.slotId === firstSlot)?.tags).toEqual([
+      "faint",
+      "erased",
+    ]);
+    // 교사 확인 목표(옛 뜻 · 예 지도)는 발행 스냅숏에서 알아본다 — 판정 글을 견주지 않는다
+    expect(
+      view.grades.map((g) => [g.targetId, g.modelRowMissing, g.manualReview]),
+    ).toEqual(
+      view.grades.map((g) => [
+        g.targetId,
+        g.targetId === skipped,
+        g.reason === "옛 뜻·예 지도는 교사가 확인해야 합니다.",
+      ]),
+    );
+    expect(view.grades.some((g) => g.manualReview)).toBe(true);
+  });
+
+  it("refuses marks outside the reader's list and an «unanswered» flag on anything but a model's «확인 필요»", async () => {
+    await local.db.query(
+      `CREATE TEMP TABLE read_probe (LIKE concept_blank_scan_read INCLUDING DEFAULTS INCLUDING CONSTRAINTS)`,
+    );
+    await local.db.query(
+      `CREATE TEMP TABLE grade_probe (LIKE concept_blank_scan_grade INCLUDING DEFAULTS INCLUDING CONSTRAINTS)`,
+    );
+    const readRow = (tags: string | null) =>
+      local.db.query(
+        `INSERT INTO read_probe(id,submission_id,photo_id,slot_id,status,text,prompt_version,requested_model,tags)
+         VALUES($1::uuid,$1::uuid,$1::uuid,'s','uncertain','글','v','m',$2::jsonb)`,
+        [randomUUID(), tags],
+      );
+    await readRow(null);
+    await readRow("[]");
+    await readRow('["faint","erased","outside","red-overlap","clear","blank"]');
+    for (const bad of [
+      '["bogus"]',
+      '"faint"',
+      '[["faint"]]',
+      '{"faint":true}',
+      "[1]",
+    ])
+      await expect(readRow(bad), bad).rejects.toThrow(/tags/);
+    const gradeRow = (origin: string, label: string, missing: boolean | null) =>
+      local.db.query(
+        `INSERT INTO grade_probe(id,submission_id,target_id,sequence,label,reason,directly_entered,evidence,origin,prompt_version,requested_model,model_row_missing)
+         VALUES($1::uuid,$1::uuid,'t',1,$2::text,'까닭',false,'{"readIds":[],"correctionIds":[]}'::jsonb,$3::text,
+           CASE WHEN $3::text='model' THEN 'v' END,CASE WHEN $3::text='model' THEN 'm' END,$4::boolean)`,
+        [randomUUID(), label, origin, missing],
+      );
+    await gradeRow("model", "review", true);
+    await gradeRow("model", "partial", false);
+    await gradeRow("rule", "review", null);
+    await expect(gradeRow("rule", "review", true)).rejects.toThrow(
+      /model_row_missing/,
+    );
+    await expect(gradeRow("model", "correct", true)).rejects.toThrow(
+      /model_row_missing/,
+    );
+    await local.db.query(`DROP TABLE read_probe`);
+    await local.db.query(`DROP TABLE grade_probe`);
+  });
   it("retains a completed grade page through failure, hides it before publication, and never pays for it again", async () => {
     const id = await captured();
     await runScanJob(await begin(id, "read"), {

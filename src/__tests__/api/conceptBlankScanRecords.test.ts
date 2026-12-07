@@ -1175,6 +1175,134 @@ it("keeps the GET envelope private, rejects student or stale accounts, and omits
   expect((await submissionsGet(list)).status).toBe(403);
 });
 
+// 원장님 2026-12-07 «? 이유 저장도 진행해» — 요약 상세의 까닭도 그때 적은 값을 따른다: 읽는 모델의 표지,
+// 교사 확인 문항의 까닭(흐린 칸에 가려지지 않는다), 채점 때 적은 «판정 응답 없음»(그 칸이 서기 전 판정만 글로 가른다).
+it("names the reader's marks, keeps a teacher-check reason beside a blurred box, and trusts the stored «unanswered» flag (요약 상세 · ? 이유)", async () => {
+  const world = await scanWorld(local, ["recall", "term", "cloze"]);
+  const pages = world.snapshot.pages;
+  const at = (form: string) => {
+    const page = pages.find((p) => p.form === form)!;
+    return { page, target: page.targets[0] };
+  };
+  const recall = at("recall"),
+    term = at("term"),
+    cloze = at("cloze");
+  const id = await insertSubmission(world);
+  for (const page of pages) {
+    const photoId = randomUUID();
+    await local.db.query(
+      `INSERT INTO concept_blank_scan_photo(id,submission_id,page_number,version,is_current,
+         bucket,object_key,content_sha256,mime_type,width,height,registration,expires_at)
+       VALUES ($1::uuid,$2::uuid,$3::int,1,true,'fixture-bucket',$4::text,repeat('2',64),
+         'image/jpeg',210,297,'{"version":1,"status":"uncertain","reason":"합성 자료"}'::jsonb,now() + interval '1 day')`,
+      [photoId, id, page.number, `fixture-photo-${page.number}`],
+    );
+    for (const slot of page.slots)
+      await local.db.query(
+        `INSERT INTO concept_blank_scan_read (id,submission_id,photo_id,slot_id,status,text,prompt_version,requested_model,tags)
+         VALUES ($1::uuid,$2::uuid,$3::uuid,$4::text,$5::text,'fixture-private-answer','fixture-prompt','fixture-model',$6::jsonb)`,
+        [
+          randomUUID(),
+          id,
+          photoId,
+          slot.id,
+          slot.id === recall.target.slotIds[0] ? "uncertain" : "read",
+          slot.id === recall.target.slotIds[0]
+            ? '["red-overlap","clear","faint"]'
+            : '["clear"]',
+        ],
+      );
+  }
+  const grade = (
+    targetId: string,
+    label: string,
+    origin: "rule" | "model",
+    reason: string,
+    missing: boolean | null,
+  ) =>
+    local.db.query(
+      `INSERT INTO concept_blank_scan_grade
+        (id,submission_id,target_id,sequence,label,reason,directly_entered,evidence,origin,prompt_version,requested_model,model_row_missing)
+       VALUES ($1::uuid,$2::uuid,$3::text,1,$4::text,$5::text,false,'{"readIds":[],"correctionIds":[]}'::jsonb,$6::text,
+               CASE WHEN $6::text='model' THEN 'fixture-prompt' END,
+               CASE WHEN $6::text='model' THEN 'fixture-model' END,$7::boolean)`,
+      [randomUUID(), id, targetId, label, reason, origin, missing],
+    );
+  await grade(
+    recall.target.id,
+    "review",
+    "rule",
+    "자유 서술은 교사가 확인해야 합니다.",
+    false,
+  );
+  // 표지 칸이 서기 전의 판정 — 고정 문장으로만 «응답 없음»을 안다
+  await grade(
+    term.target.id,
+    "review",
+    "model",
+    "채점 응답을 확인해야 합니다.",
+    null,
+  );
+  // 채점 때 «응답 있음»으로 적은 판정 — 모델의 글이 우연히 그 문장과 같아도 «응답 없음»이 아니다
+  await grade(
+    cloze.target.id,
+    "review",
+    "model",
+    "채점 응답을 확인해야 합니다.",
+    false,
+  );
+  await publishSubmission(id);
+
+  const summary = await scanRecordSummary(world.teacher, id, local.db);
+  const causes = new Map(
+    summary.targets.map((t) => [t.targetId, t.reviewCauses]),
+  );
+  const slots = pages.flatMap((p) => p.slots);
+  const recallSlot = recall.target.slotIds[0];
+  expect(causes.get(recall.target.id)).toEqual([
+    { code: "manual", slot: null, marks: [] },
+    {
+      code: "read-uncertain",
+      slot: {
+        number: slots.findIndex((s) => s.id === recallSlot) + 1,
+        label: slots.find((s) => s.id === recallSlot)!.label,
+      },
+      marks: ["faint", "red-overlap"],
+    },
+  ]);
+  expect(causes.get(term.target.id)).toEqual([
+    { code: "no-model-row", slot: null, marks: [] },
+  ]);
+  expect(causes.get(cloze.target.id)).toEqual([
+    { code: "model", slot: null, marks: [] },
+  ]);
+  expect(JSON.stringify(summary)).not.toMatch(
+    /fixture-(photo|private|prompt|model)/,
+  );
+
+  // 답안 화면도 같은 값을 받는다 — 표지 · 응답 없음 · 교사 확인
+  const view = await getScanSubmission(world.teacher, id, local.db);
+  const viewGrade = (targetId: string) =>
+    view.grades.find((g) => g.targetId === targetId)!;
+  expect(viewGrade(recall.target.id)).toMatchObject({
+    manualReview: true,
+    modelRowMissing: false,
+  });
+  expect(viewGrade(term.target.id)).toMatchObject({
+    manualReview: false,
+    modelRowMissing: true,
+  });
+  expect(viewGrade(cloze.target.id)).toMatchObject({
+    manualReview: false,
+    modelRowMissing: false,
+  });
+  expect(view.readings.find((r) => r.slotId === recallSlot)?.tags).toEqual([
+    "clear",
+    "faint",
+    "red-overlap",
+  ]);
+});
+
 it("opens a listed record's per-question verdicts with the list's own fence and no photo, answer or written reason (요약 상세)", async () => {
   vi.stubEnv("AUTH_SECRET", randomUUID());
   // 쪽이 여럿인 지면 — 확인 번호가 지면 전체에서 이어지는지도 본다.
