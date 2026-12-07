@@ -381,6 +381,89 @@ describe("cron 의 SQL — 지점 상태 · 표시 줄 · 잠금과 임대", () 
     expect((await loadInsightMarks(db, "MATH")).get(OTHER)).toEqual(done);
   });
 
+  it("풀 때 AI 사용량을 표시 줄에 더한다 — 확인을 바꿀 때도 · 임대만 풀 때도", async () => {
+    const B5 = "55555555-5555-4555-8555-555555555555";
+    const use = (calls: number, cost: number | null) => ({
+      model: "claude-sonnet-5-5",
+      calls,
+      inputTokens: 1000 * calls,
+      outputTokens: 800 * calls,
+      cacheReadInputTokens: 0,
+      cacheCreationInputTokens: 0,
+      costNanoUsd: cost,
+      costUsd: cost === null ? null : cost / 1e9,
+    });
+    const claim = () =>
+      claimInsightBranch(db, {
+        branchId: B5,
+        subject: "MATH",
+        now: T0,
+        leaseUntil: new Date(T0.getTime() + 60_000),
+      });
+    expect(await claim()).toBe(true);
+    await releaseInsightBranch(db, {
+      branchId: B5,
+      subject: "MATH",
+      mark: null,
+      usage: use(1, 10_000_000),
+      now: T0,
+    });
+    expect(await claim()).toBe(true);
+    const done: InsightMark = {
+      version: "1",
+      paperCount: 3,
+      lastPaperUpdatedAt: null,
+      retry: false,
+      checkedAt: T0.toISOString(),
+      leaseUntil: null,
+    };
+    await releaseInsightBranch(db, {
+      branchId: B5,
+      subject: "MATH",
+      mark: done,
+      usage: use(2, 20_000_000),
+      now: T0,
+    });
+    const mark = (await loadInsightMarks(db, "MATH")).get(B5)!;
+    expect(mark).toMatchObject({
+      version: "1",
+      paperCount: 3,
+      leaseUntil: null,
+    });
+    expect(mark.usage).toEqual({ ...use(3, 30_000_000), costUsd: 0.03 });
+
+    // 값을 모르는 호출이 섞이면 비용은 null(지어내지 않는다) · 토큰은 더한다
+    expect(await claim()).toBe(true);
+    await releaseInsightBranch(db, {
+      branchId: B5,
+      subject: "MATH",
+      mark: null,
+      usage: use(1, null),
+      now: T0,
+    });
+    const after = (await loadInsightMarks(db, "MATH")).get(B5)!;
+    expect(after.usage).toMatchObject({
+      calls: 4,
+      inputTokens: 4000,
+      costNanoUsd: null,
+      costUsd: null,
+    });
+    expect(after.version).toBe("1");
+
+    // 사용량이 없으면 그대로
+    expect(await claim()).toBe(true);
+    await releaseInsightBranch(db, {
+      branchId: B5,
+      subject: "MATH",
+      mark: null,
+      usage: null,
+      now: T0,
+    });
+    expect((await loadInsightMarks(db, "MATH")).get(B5)!.usage).toMatchObject({
+      calls: 4,
+    });
+  });
+
   it("표시 줄은 학교별 목록 · 인사이트 칸 고르기에 안 걸린다", async () => {
     await upsertTrendRow(
       db,

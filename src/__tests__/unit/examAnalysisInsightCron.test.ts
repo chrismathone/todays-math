@@ -434,6 +434,56 @@ describe("runInsightCron — 5분마다 · 바뀐 지점만 · 지점마다 잠�
     return { deps, marks, released, ran };
   }
 
+  it("AI 사용량(토큰 · 비용)을 지점 표시 줄에 넘긴다 — 끝까지 돈 지점도 · 남긴 지점도 · 던진 지점은 null", async () => {
+    const usage = {
+      model: "claude-sonnet-5-5",
+      calls: 2,
+      inputTokens: 2100,
+      outputTokens: 1600,
+      cacheReadInputTokens: 0,
+      cacheCreationInputTokens: 0,
+      costNanoUsd: 20_200_000,
+      costUsd: 0.0202,
+    };
+    const got: Array<[string, unknown]> = [];
+    const f = cronDeps({
+      listBranchStates: async () => [
+        { branchId: "b1", paperCount: 2, lastPaperUpdatedAt: T0 },
+        { branchId: "b2", paperCount: 1, lastPaperUpdatedAt: T0 },
+        { branchId: "b3", paperCount: 1, lastPaperUpdatedAt: T0 },
+      ],
+      runBranch: async (branchId) => {
+        if (branchId === "b3") throw new Error("db");
+        return {
+          status: "ready",
+          aiCalls: 2,
+          ruleFallbacks: 0,
+          saved: 4,
+          removed: 0,
+          kept: 0,
+          deferred: branchId === "b2" ? 1 : 0,
+          retryPending: false,
+          schoolRows: 1,
+          usage,
+        };
+      },
+      release: async (branchId, _mark, u) => {
+        got.push([branchId, u]);
+      },
+    });
+    const result = await runInsightCron(f.deps);
+    expect(got).toEqual([
+      ["b1", usage],
+      ["b2", usage],
+      ["b3", null],
+    ]);
+    expect(result.branches.map((b) => b.outcome)).toEqual([
+      "done",
+      "deferred",
+      "error",
+    ]);
+  });
+
   it("바뀐 지점을 돌고 마지막 확인을 «그때의 시험지 수 · 마지막 변경»으로 남긴다", async () => {
     const f = cronDeps();
     f.marks.set("b2", {

@@ -43,6 +43,7 @@ import {
 } from "./examAnalysisClient";
 import s from "./ExamAnalysisView.module.css";
 import { UploadForm } from "./UploadForm";
+import { SchoolTrendsPanel } from "./trends/SchoolTrendsPanel";
 
 /**
  * 기출분석(옆 메뉴 «기출분석») — 시안 `/dev/exam-analysis-hifi` 의 Wire B «목록 표 → 시험지 한 장» · Hi-fi H1.
@@ -84,7 +85,7 @@ export default function ExamAnalysisView() {
       {screen.kind === "trends" && (
         <>
           {top("trends")}
-          <SchoolTrendsSlot />
+          <SchoolTrendsPanel />
         </>
       )}
       {screen.kind === "upload" && (
@@ -152,11 +153,6 @@ function ListTop({
       </div>
     </>
   );
-}
-
-/** «학교 경향» — 다른 갈래(ea-trends)가 이 자리를 채운다. 지금은 화면이 없다는 사실만 적는다(거짓 단추 없음). */
-function SchoolTrendsSlot() {
-  return <p className={s.empty}>학교 경향은 아직 열지 않았습니다.</p>;
 }
 
 /* ───────────── 목록 ───────────── */

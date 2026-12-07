@@ -10,6 +10,7 @@
  *
  * DB · 전송 · 시각은 밖에서 넣는다 — 이 파일은 운영 DB 도 유료 API 도 모른다.
  */
+import type { ExamAnalysisUsageRecord } from "./usage";
 import { dedupeExams, type InsightPaper } from "./examIdentity";
 import {
   INSIGHT_VERSION,
@@ -202,18 +203,28 @@ export interface InsightCronDeps {
   runBranch(
     branchId: string,
     shouldStop: () => boolean,
-  ): Promise<InsightBranchResult>;
+  ): Promise<InsightBranchRun>;
   /**
    * 임대를 푼다. mark 가 있으면 «마지막 확인»을 그것으로 바꾸고, null 이면 앞의 확인을 그대로 둔 채 임대만 푼다.
+   * 그 실행의 AI 사용량(없거나 모르면 null)은 표시 줄의 누계에 더한다 — 끝까지 못 돈 실행도 돈은 들었다.
    */
-  release(branchId: string, mark: InsightMark | null): Promise<void>;
+  release(
+    branchId: string,
+    mark: InsightMark | null,
+    usage: ExamAnalysisUsageRecord | null,
+  ): Promise<void>;
   now(): Date;
 }
+
+/** cron 이 지점 하나를 돈 결과 — 그 실행의 AI 사용량을 곁들인다(전송을 감싼 쪽이 센다) */
+export type InsightBranchRun = InsightBranchResult & {
+  usage?: ExamAnalysisUsageRecord | null;
+};
 
 export interface InsightCronBranch {
   branchId: string;
   outcome: BranchOutcome;
-  result?: InsightBranchResult;
+  result?: InsightBranchRun;
 }
 
 export interface InsightCronResult {
@@ -256,8 +267,10 @@ export async function runInsightCron(
     }
     const state = stateBy.get(branchId);
     let mark: InsightMark | null = null;
+    let usage: ExamAnalysisUsageRecord | null = null;
     try {
       const run = await deps.runBranch(branchId, overBudget);
+      usage = run.usage ?? null;
       const outcome: BranchOutcome =
         run.status === "waiting"
           ? "waiting"
@@ -279,7 +292,7 @@ export async function runInsightCron(
       result.errors.push({ branchId, error });
       result.branches.push({ branchId, outcome: "error" });
     } finally {
-      await deps.release(branchId, mark);
+      await deps.release(branchId, mark, usage);
     }
   }
   return result;

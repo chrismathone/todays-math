@@ -15,7 +15,6 @@ export {
   normalizeSchoolName,
   readExamMeta,
   readFileHashes,
-  withFileHashes,
   type DedupeResult,
   type ExamMeta,
   type FilterScope,

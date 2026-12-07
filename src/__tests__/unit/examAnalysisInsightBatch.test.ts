@@ -13,7 +13,6 @@ import {
   readExamMeta,
   readFileHashes,
   runInsightBatch,
-  withFileHashes,
   type InsightPaper,
   type StoredInsightRow,
 } from "@/lib/exam-analysis/insightBatch";
@@ -642,34 +641,8 @@ describe("insightScopeForFilter — 화면의 거르기가 어느 칸을 보이�
 });
 
 describe("exam_scope.fileSha256 — 올린 파일의 sha256 을 칸 추가 없이 둔다(검토서 §6 ③)", () => {
+  // 적는 쪽은 ea-core 의 올리기 라우트 — `examAnalysisTrendRoutes.test.ts` 가 같은 파일 두 번을 끝까지 대어 본다
   const H1 = "a".repeat(64);
-  const H2 = "B".repeat(64);
-
-  it("올릴 때 — 신형 객체에는 칸을 더하고, 옛 배열은 topics 로 감싸고, 빈 값이면 새로", () => {
-    expect(
-      withFileHashes({ topics: ["일차식"], examYear: 2026, examSemester: 1 }, [
-        H2,
-        H1,
-        H1,
-      ]),
-    ).toEqual({
-      topics: ["일차식"],
-      examYear: 2026,
-      examSemester: 1,
-      fileSha256: [H1, "b".repeat(64)],
-    });
-    expect(withFileHashes(["일차식"], [H1])).toEqual({
-      topics: ["일차식"],
-      fileSha256: [H1],
-    });
-    expect(withFileHashes(null, [H1])).toEqual({ fileSha256: [H1] });
-  });
-
-  it("sha256 이 아닌 값은 버린다 · 남는 것이 없으면 칸을 두지 않는다", () => {
-    expect(withFileHashes({ examYear: 2026 }, ["xyz", ""])).toEqual({
-      examYear: 2026,
-    });
-  });
 
   it("해시가 없는 시험지(복사해 온 장)는 메타 열쇠(학교 · 학년 · 과목 · 연도 · 학기 · 중간/기말 · 문항 수)로만 가른다", () => {
     const meta = {
@@ -688,7 +661,7 @@ describe("exam_scope.fileSha256 — 올린 파일의 sha256 을 칸 추가 없�
     };
     const a = copied();
     const b = copied({ schoolName: "한빛 중학교" });
-    const uploaded = copied({ examScope: withFileHashes(meta, [H1]) });
+    const uploaded = copied({ examScope: { ...meta, fileSha256: [H1] } });
     const final = copied({ examScope: { ...meta, examCategory: "FINAL" } });
     const otherCount = copied({ questionCount: 23 });
     const otherGrade = copied({ grade: "중2" });

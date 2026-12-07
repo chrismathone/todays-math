@@ -15,6 +15,7 @@ import type { TrendBranchOption } from "@/contracts/examAnalysisTrends.contract"
 
 import { INSIGHT_PERIOD } from "./insightBatch";
 import {
+  addInsightUsage,
   insightMarkId,
   insightMarkRecord,
   insightRowPrefix,
@@ -23,6 +24,7 @@ import {
 } from "./insightRecords";
 import type { BranchPaperState } from "./insightCron";
 import { schoolTrendRowPrefix } from "./schoolTrendAggregate";
+import type { ExamAnalysisUsageRecord } from "./usage";
 import type { StoredTrendRow } from "./trendHandlers";
 
 export interface TrendSql {
@@ -356,33 +358,41 @@ export function claimInsightBranch(
   });
 }
 
-/** 임대를 푼다 — mark 가 있으면 «마지막 확인»을 바꾸고, null 이면 앞의 확인을 둔 채 임대만 푼다 */
-export async function releaseInsightBranch(
-  db: TrendSql,
+const usageField = (usage: ExamAnalysisUsageRecord | null) =>
+  usage ? { usage } : {};
+
+/**
+ * 임대를 푼다 — mark 가 있으면 «마지막 확인»을 바꾸고, null 이면 앞의 확인을 둔 채 임대만 푼다.
+ * 그 실행의 AI 사용량은 표시 줄의 누계에 더한다(짧은 트랜잭션 — 임대를 쥔 쪽만 부른다).
+ */
+export function releaseInsightBranch(
+  db: TrendDatabase,
   args: {
     branchId: string;
     subject: string;
     mark: InsightMark | null;
+    usage?: ExamAnalysisUsageRecord | null;
     now: Date;
   },
 ): Promise<void> {
-  if (args.mark) {
+  const id = insightMarkId(args.branchId, args.subject);
+  return db.transaction(async (tx) => {
+    const [row] = await tx.query<{ trendData: unknown }>(
+      `SELECT "trend_data" AS "trendData" FROM ${TABLE}
+        WHERE "id" = $1::text FOR UPDATE`,
+      [id],
+    );
+    const stored = row ? readInsightMark(row.trendData) : null;
+    const base = args.mark ?? stored;
+    if (!base) return;
     await upsertTrendRow(
-      db,
+      tx,
       insightMarkRecord(args.branchId, args.subject, {
-        ...args.mark,
+        ...base,
         leaseUntil: null,
+        ...usageField(addInsightUsage(stored?.usage, args.usage)),
       }),
       args.now,
     );
-    return;
-  }
-  await db.query(
-    `UPDATE ${TABLE}
-        SET "trend_data" = jsonb_set("trend_data", '{leaseUntil}', 'null'::jsonb),
-            "updated_at" = ${AT(2)}
-      WHERE "id" = $1::text
-      RETURNING "id"`,
-    [insightMarkId(args.branchId, args.subject), args.now.toISOString()],
-  );
+  });
 }

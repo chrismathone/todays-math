@@ -64,8 +64,8 @@ const sha256List = (values: readonly unknown[]) =>
   ].sort();
 
 /**
- * 올린 파일의 sha256 — `exam_scope.fileSha256`(칸 추가 없음, 검토서 §6 ③). 없거나 모양이 다르면 null
- * (파일로는 합치지 않는다).
+ * 올린 파일의 sha256 — `exam_scope.fileSha256`(칸 추가 없음, 검토서 §6 ③). 적는 곳은 ea-core 의 올리기 라우트
+ * 하나다(`api/exam-analysis` POST). 없거나 모양이 다르면 null(파일로는 합치지 않는다).
  */
 export function readFileHashes(examScope: unknown): string[] | null {
   if (!examScope || typeof examScope !== "object" || Array.isArray(examScope))
@@ -74,25 +74,6 @@ export function readFileHashes(examScope: unknown): string[] | null {
   if (!Array.isArray(raw)) return null;
   const hashes = sha256List(raw);
   return hashes.length ? hashes : null;
-}
-
-/**
- * 올릴 때 `exam_scope` 에 파일 sha256 을 더한다. 옛 배열(단원 목록)은 `topics` 로 감싼다.
- * sha256 이 아닌 값은 버리고, 남는 것이 없으면 칸을 두지 않는다.
- */
-export function withFileHashes(
-  examScope: unknown,
-  hashes: readonly string[],
-): Record<string, unknown> {
-  const base: Record<string, unknown> = Array.isArray(examScope)
-    ? { topics: examScope }
-    : examScope && typeof examScope === "object"
-      ? { ...(examScope as Record<string, unknown>) }
-      : {};
-  const list = sha256List(hashes);
-  if (list.length) base.fileSha256 = list;
-  else delete base.fileSha256;
-  return base;
 }
 
 const compact = (s: string) => s.normalize("NFC").replace(/\s+/g, "");

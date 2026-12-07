@@ -9,6 +9,7 @@
  *   인사이트 칸의 id 머리(`insight:`)에 안 걸려 배치가 지우지 않는다.
  * 🔴 학교별 경향 목록(trends GET)은 `period = 'ai-insight'` 줄을 빼고 읽는다(둘 다 이 period 다).
  */
+import type { ExamAnalysisUsageRecord } from "./usage";
 import {
   INSIGHT_PERIOD,
   INSIGHT_VERSION,
@@ -139,6 +140,11 @@ export interface InsightMark {
   checkedAt: string;
   /** 다른 cron 실행이 이 지점을 돌고 있으면 그 기한(ISO) */
   leaseUntil: string | null;
+  /**
+   * 이 지점의 인사이트 AI 사용량 누계(토큰 · 비용) — 기본 분석이 분석 행 `summary.usage` 에 두듯
+   * 배치는 지점 표시 줄에 둔다(`usage.ts` 의 꼴). 풀 때마다 그 실행의 사용량을 더한다.
+   */
+  usage?: ExamAnalysisUsageRecord | null;
 }
 
 const MARK_KIND = "insight-mark";
@@ -181,5 +187,61 @@ export function readInsightMark(trendData: unknown): InsightMark | null {
     retry: t.retry === true,
     checkedAt: t.checkedAt,
     leaseUntil: isoOrNull(t.leaseUntil),
+    ...withUsage(readUsage(t.usage)),
+  };
+}
+
+/** 사용량이 있을 때만 칸을 둔다 */
+const withUsage = (usage: ExamAnalysisUsageRecord | null) =>
+  usage ? { usage } : {};
+
+const nonNegInt = (v: unknown): v is number =>
+  typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
+
+function readUsage(v: unknown): ExamAnalysisUsageRecord | null {
+  if (!isRecord(v) || typeof v.model !== "string") return null;
+  const counts = [
+    v.calls,
+    v.inputTokens,
+    v.outputTokens,
+    v.cacheReadInputTokens,
+    v.cacheCreationInputTokens,
+  ];
+  if (!counts.every(nonNegInt)) return null;
+  const cost = nonNegInt(v.costNanoUsd) ? v.costNanoUsd : null;
+  return {
+    model: v.model,
+    calls: v.calls as number,
+    inputTokens: v.inputTokens as number,
+    outputTokens: v.outputTokens as number,
+    cacheReadInputTokens: v.cacheReadInputTokens as number,
+    cacheCreationInputTokens: v.cacheCreationInputTokens as number,
+    costNanoUsd: cost,
+    costUsd: cost === null ? null : Math.round(cost / 100_000) / 10_000,
+  };
+}
+
+/** 사용량 누계 — 값을 모르는 비용이 한 번이라도 섞이면 비용은 null(모르는 값을 0 으로 지어내지 않는다) */
+export function addInsightUsage(
+  total: ExamAnalysisUsageRecord | null | undefined,
+  more: ExamAnalysisUsageRecord | null | undefined,
+): ExamAnalysisUsageRecord | null {
+  if (!more) return total ?? null;
+  if (!total) return more;
+  const cost =
+    total.costNanoUsd !== null && more.costNanoUsd !== null
+      ? total.costNanoUsd + more.costNanoUsd
+      : null;
+  return {
+    model: more.model,
+    calls: total.calls + more.calls,
+    inputTokens: total.inputTokens + more.inputTokens,
+    outputTokens: total.outputTokens + more.outputTokens,
+    cacheReadInputTokens:
+      total.cacheReadInputTokens + more.cacheReadInputTokens,
+    cacheCreationInputTokens:
+      total.cacheCreationInputTokens + more.cacheCreationInputTokens,
+    costNanoUsd: cost,
+    costUsd: cost === null ? null : Math.round(cost / 100_000) / 10_000,
   };
 }

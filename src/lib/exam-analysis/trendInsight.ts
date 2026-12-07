@@ -42,6 +42,31 @@ export const trendInsightSchema = z.object({
 });
 export type TrendInsight = z.infer<typeof trendInsightSchema>;
 
+const TEXT = { type: "string" } as const;
+const TEXTS = { type: "array", items: TEXT } as const;
+/**
+ * 같은 칸을 Claude 구조화 출력(`output_config.format`)으로 — 군말 · 코드 울타리 없는 JSON 을 받는다.
+ * 비었는지(min) 는 스키마가 아니라 `trendInsightSchema` 가 읽을 때 본다.
+ */
+export const TREND_INSIGHT_JSON_SCHEMA = {
+  type: "object",
+  properties: {
+    overallTrend: TEXT,
+    keyPatterns: TEXTS,
+    difficultyAnalysis: TEXT,
+    topicFocus: TEXT,
+    preparationTips: TEXTS,
+  },
+  required: [
+    "overallTrend",
+    "keyPatterns",
+    "difficultyAnalysis",
+    "topicFocus",
+    "preparationTips",
+  ],
+  additionalProperties: false,
+} as const;
+
 /** 한 번 부를 때의 한도 — Sonnet 5.5 low 로 출력 평균 790 · 최대 수백 토큰(12-07 실측). 생각 토큰 몫을 둔다 */
 export const INSIGHT_MODEL_MAX_TOKENS = 4096;
 /** 실측 평균 7.0초 · 최대 7.9초 */
