@@ -132,7 +132,7 @@
 }
 .queueChips button[data-state="running"] b,
 .queueChips button[data-state="rendering"] b {
-  color: #3159df;
+  color: var(--learn-accent);
 }
 .queueChips button[data-state="complete"] b,
 .queueChips button[data-state="empty"] b {
@@ -272,8 +272,8 @@
   gap: 8px;
   padding: 4px 10px;
   border-bottom: 1px solid var(--studio-line);
-  background: #edf2ff;
-  color: #2448bb;
+  background: var(--learn-soft);
+  color: var(--learn-accent-hover);
 }
 .aiFeedback[role="alert"],
 .aiWarnings {
@@ -291,7 +291,7 @@
   padding: 6px 10px;
   border: 1px solid var(--studio-line);
   background: white;
-  color: #2448bb;
+  color: var(--learn-accent-hover);
 }
 .aiFeedback button {
   flex-shrink: 0;
@@ -393,7 +393,7 @@
   color: var(--studio-ink);
 }
 .secondaryButton:hover:not(:disabled) {
-  background: #edf2ff;
+  background: var(--learn-soft);
   border-color: #a7b8e9;
 }
 .restartDialog {
@@ -448,7 +448,7 @@
   padding: 9px 16px;
   color: var(--studio-muted);
   border-inline: 1px solid var(--studio-line);
-  background: #f8faff;
+  background: var(--learn-wash);
   font-size: var(--text-body, 14px);
 }
 .error {
@@ -535,7 +535,7 @@
   line-height: 1.4;
 }
 .pageTools button:hover:not(:disabled) {
-  background: #edf2ff;
+  background: var(--learn-soft);
 }
 .pageTools label {
   display: flex;
@@ -573,7 +573,7 @@
   overflow: auto;
 }
 .dragOver {
-  background: #eaf0ff;
+  background: var(--learn-soft);
   border-color: var(--studio-primary);
 }
 .uploadIllustration {
@@ -583,9 +583,9 @@
   height: 64px;
   flex-shrink: 0;
   margin-bottom: 16px;
-  border: 1px solid #c4d1f7;
+  border: 1px solid var(--learn-line);
   border-radius: 16px;
-  background: #eaf0ff;
+  background: var(--learn-soft);
   color: var(--studio-primary);
 }
 .uploadCopy h2 {
@@ -625,7 +625,7 @@
   padding: 8px;
   border: 0;
   background: transparent;
-  color: #2448bb;
+  color: var(--learn-accent-hover);
   font-weight: 600;
 }
 .sampleLink button:hover:not(:disabled),
@@ -650,7 +650,7 @@
   background: white;
   border: 1px solid #b9c7df;
   border-radius: var(--control-radius, 8px);
-  color: #2448bb;
+  color: var(--learn-accent-hover);
   font-size: var(--text-body, 14px);
   font-weight: 600;
 }
@@ -881,9 +881,9 @@
   font-size: var(--text-body, 14px);
 }
 .cropToolButtons > button[aria-pressed="true"] {
-  background: #eaf0ff;
+  background: var(--learn-soft);
   border-color: #8eaaff;
-  color: #2448bb;
+  color: var(--learn-accent-hover);
   font-weight: 700;
 }
 .cropToolButtons > button:hover:not(:disabled) {
@@ -1060,8 +1060,8 @@
   min-width: 28px;
   height: 28px;
   border-radius: 6px;
-  background: #eaf0ff;
-  color: #2448bb;
+  background: var(--learn-soft);
+  color: var(--learn-accent-hover);
   font-size: var(--text-body, 14px);
   font-weight: 750;
 }
@@ -1110,7 +1110,7 @@
 .segmented button[aria-pressed="true"] {
   background: white;
   border-color: #9fb4ee;
-  color: #2448bb;
+  color: var(--learn-accent-hover);
   font-weight: 600;
   box-shadow: 0 1px 3px #172b4d0f;
 }
@@ -1131,8 +1131,8 @@
   width: 48px;
   height: 48px;
   margin-bottom: 16px;
-  background: #edf2ff;
-  border: 1px solid #c4d1f7;
+  background: var(--learn-soft);
+  border: 1px solid var(--learn-line);
   border-radius: 10px;
   color: var(--studio-primary);
 }
@@ -1168,10 +1168,10 @@
   flex-shrink: 0;
   width: 26px;
   height: 26px;
-  border: 1px solid #c4d1f7;
+  border: 1px solid var(--learn-line);
   border-radius: 50%;
-  color: #2448bb;
-  background: #edf2ff;
+  color: var(--learn-accent-hover);
+  background: var(--learn-soft);
   font-size: var(--text-body, 14px);
   font-weight: 650;
 }
@@ -1209,7 +1209,7 @@
   border-radius: 7px;
 }
 .cropItem[aria-pressed="true"] {
-  background: #edf2ff;
+  background: var(--learn-soft);
   border: 2px solid var(--studio-primary);
   padding: 9px;
 }
@@ -1314,7 +1314,7 @@
   padding: 8px 0;
   background: transparent;
   border: 0;
-  color: #2448bb;
+  color: var(--learn-accent-hover);
   text-align: left;
   font-size: var(--text-body, 14px);
 }
@@ -1421,8 +1421,8 @@
 }
 .outputMode label:has(input:checked) {
   border-color: var(--studio-primary);
-  background: #edf2ff;
-  color: #2448bb;
+  background: var(--learn-soft);
+  color: var(--learn-accent-hover);
   font-weight: 650;
 }
 .outputMode label:has(input:disabled) {
@@ -1712,7 +1712,7 @@
 .editorTools button[aria-pressed="true"]:where(:not(.primaryButton)) {
   background: #e7edfb;
   border-color: #cbd8f3;
-  color: #3159df;
+  color: var(--learn-accent);
 }
 .editorTabs b {
   font-size: var(--text-caption, 12px);

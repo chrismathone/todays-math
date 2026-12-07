@@ -439,6 +439,8 @@ const productOf = (view: View | null): WorkspaceProduct =>
     view === "english-bank")
     ? "english"
     : "math";
+/** 영어 제품일 때의 탭 제목 — 수학은 `src/app/(main)/page.tsx` metadata «오늘 수학 · 선생님의 수학 작업실» */
+const ENGLISH_WORKSPACE_TITLE = "오늘 영어 · 선생님의 영어 작업실";
 /** 세트 딥링크 `/?set=<uuid>#english` 의 id 모양 */
 const SET_LINK = /^[0-9a-f-]{36}$/i;
 const WORKSHEET_DRAFT_MENUS = ["bank", "studio", "library"] as const;
@@ -569,6 +571,16 @@ function UnifiedWorkspaceContent({
   const productLabel =
     WORKSPACE_PRODUCTS.find((item) => item.id === product)?.label ??
     "오늘 수학";
+  // 탭 제목 — 제품은 화면 안에서 바뀌어 서버 metadata(수학 제목)가 그대로 남는다(원장님 2026-12-08
+  // «오늘 영어로 접속했는데 브라우저 탭에도 여전히 오늘 수학»). 영어일 때만 바꾸고 떠나면 원래 제목으로.
+  useEffect(() => {
+    if (product !== "english") return;
+    const previous = document.title;
+    document.title = ENGLISH_WORKSPACE_TITLE;
+    return () => {
+      document.title = previous;
+    };
+  }, [product]);
   /** 권한 있는 제품만(25 §1.1) — 하나뿐이면 고르기 단추 없이 지금 모습 그대로 */
   const products = WORKSPACE_PRODUCTS.filter((item) =>
     workspaceMenusOf(item.id).some(

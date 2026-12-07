@@ -27,6 +27,9 @@
   --learn-accent-hover: #96364a;
   --learn-soft: #fbeef0;
   --learn-soft-hover: #f5dfe4;
+  --learn-line: #e9c7cd;
+  --learn-line-soft: #f0dde2;
+  --learn-wash: #fcf8f9;
   --learn-focus: #d993a2;
   --learn-control: #d5bdc3;
   --learn-track: #e8dce0;
@@ -112,7 +115,7 @@
   z-index: 100;
   padding: 12px 20px;
   background: #fff;
-  border: 2px solid #3159df;
+  border: 2px solid var(--learn-accent);
   border-radius: 8px;
   font-weight: 700;
 }
@@ -408,8 +411,8 @@
 }
 .profilePanel a:hover,
 .profilePanel button:hover {
-  background: #edf2ff;
-  color: #3159df;
+  background: var(--learn-soft);
+  color: var(--learn-accent);
 }
 .accountButton > span:first-child {
   display: grid;
@@ -655,7 +658,7 @@
   margin: 0;
   padding: 4px 10px 4px 15px;
   min-height: 46px;
-  background: #eaf2ff;
+  background: var(--learn-soft);
   border: 1px solid #c7d8f6;
   border-radius: 8px;
   color: #335680;
@@ -757,7 +760,7 @@
   white-space: nowrap;
 }
 .primaryButton {
-  background: #3159df;
+  background: var(--learn-accent);
   color: #fff;
 }
 .primaryButton:hover {
@@ -783,7 +786,7 @@
   font-weight: 700;
 }
 .libraryTools > strong > span {
-  color: #3159df;
+  color: var(--learn-accent);
   margin-left: 6px;
 }
 .libraryTools label {
@@ -798,7 +801,7 @@
   color: #8091ab;
 }
 .libraryTools label:focus-within {
-  border-color: #3159df;
+  border-color: var(--learn-accent);
 }
 .libraryTools label > button {
   display: grid;
@@ -838,7 +841,7 @@
   place-items: center;
   width: 43px;
   height: 48px;
-  border: 1px solid #dce5f5;
+  border: 1px solid var(--learn-line-soft);
   border-radius: 7px;
   background: #f5f8ff;
   color: #6484bf;
@@ -873,7 +876,7 @@
   width: 100%;
   min-height: var(--control-height, 44px);
   border-top: 1px solid #e9edf5;
-  color: #3159df;
+  color: var(--learn-accent);
   font-weight: 600;
   font-size: var(--text-body, 14px);
 }
@@ -902,7 +905,7 @@
   padding: 0 10px;
   border: 1px solid #c4d1e4;
   border-radius: 8px;
-  color: #3159df;
+  color: var(--learn-accent);
   font-size: 14px;
   white-space: nowrap;
 }
@@ -942,7 +945,7 @@
   height: 56px;
   color: #5d7ebe;
   border-radius: 12px;
-  background: #edf2fc;
+  background: var(--learn-soft);
   margin-bottom: 16px;
 }
 .libraryEmpty h2 {
@@ -1058,8 +1061,8 @@
   width: 44px;
   height: 47px;
   border-radius: 10px;
-  background: #edf2ff;
-  color: #3159df;
+  background: var(--learn-soft);
+  color: var(--learn-accent);
   flex-shrink: 0;
 }
 .startChoices > button:nth-child(2) > span:first-child {
@@ -1121,9 +1124,9 @@
   gap: 10px;
   height: 54px;
   padding: 4px 4px 4px 14px;
-  border: 1.5px solid #3159df;
+  border: 1.5px solid var(--learn-accent);
   border-radius: 9px;
-  color: #3159df;
+  color: var(--learn-accent);
 }
 .commandSearch input {
   flex: 1;
@@ -1142,7 +1145,7 @@
   height: var(--control-height, 44px);
   padding: 0 15px;
   border-radius: var(--control-radius, 8px);
-  background: #3159df;
+  background: var(--learn-accent);
   color: #fff;
   font-size: var(--text-body, 14px);
 }
@@ -1193,8 +1196,8 @@
   flex-shrink: 0;
   font-size: var(--text-caption, 12px);
   border-radius: 8px;
-  background: #edf2ff;
-  color: #3159df;
+  background: var(--learn-soft);
+  color: var(--learn-accent);
 }
 .helpContent strong {
   font-size: var(--text-body, 14px);
@@ -1364,10 +1367,10 @@
   .navigation button.navActive {
     background: #eef3ff;
     box-shadow: none;
-    color: #3159df;
+    color: var(--learn-accent);
   }
   .navigation button.navActive svg {
-    color: #3159df;
+    color: var(--learn-accent);
   }
   .navShort {
     display: inline;
@@ -1384,7 +1387,7 @@
     font-size: var(--text-caption, 12px);
     padding: 0 4px;
     border-radius: 5px;
-    background: #3159df;
+    background: var(--learn-accent);
     color: #fff;
     border: 1px solid white;
   }
@@ -1600,7 +1603,7 @@
 }
 .sidebarToggle:hover {
   background: #f1f5fc;
-  color: #3159df;
+  color: var(--learn-accent);
 }
 @media (min-width: 761px) {
   .workspace[data-sidebar-collapsed="true"] .sidebar {

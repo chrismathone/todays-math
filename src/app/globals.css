@@ -88,6 +88,10 @@
   --learn-nav: #14243d;
   --learn-soft: #edf2ff;
   --learn-soft-hover: #e1e9ff;
+  /* 강조색이 옅게 든 선 · 바탕 — 작업실 CSS 가 글자 그대로 적던 값(2026-12-08 영어에서 파랗게 보이던 것). */
+  --learn-line: #c4d1f7;
+  --learn-line-soft: #dce5f5;
+  --learn-wash: #f8faff;
   --learn-neutral: #edf0f6;
   --learn-track: #dde3ec;
   --learn-control: #b8c4d6;

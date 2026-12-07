@@ -142,7 +142,7 @@
 .segment button.segmentActive {
   background: #fff;
   border-color: #d2dff6;
-  color: #3159df;
+  color: var(--learn-accent);
   box-shadow: 0 1px 3px #23467c09;
 }
 label.checkField {
@@ -211,7 +211,7 @@ label.checkField {
   min-width: 0;
   column-gap: 9px;
   padding: 8px 10px 4px;
-  background: #f8faff;
+  background: var(--learn-wash);
   border: 1px solid #e2e8f3;
   border-radius: 7px;
 }
@@ -331,7 +331,7 @@ label.checkField {
 }
 .orderActions button:hover:not(:disabled) {
   background: #e9effa;
-  color: #3159df;
+  color: var(--learn-accent);
 }
 .orderActions button:last-child:hover {
   background: #fae7e4;
@@ -373,7 +373,7 @@ label.checkField {
   padding: 8px 12px 8px 16px;
   border: 1px solid #c7d8f6;
   border-radius: 8px;
-  background: #eaf2ff;
+  background: var(--learn-soft);
   box-shadow: 0 6px 24px #243d6026;
   color: #335680;
   font-size: 14px;

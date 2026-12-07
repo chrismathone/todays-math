@@ -109,11 +109,11 @@
 }
 
 .cancel:hover {
-  background: #edf2fc;
+  background: var(--learn-soft);
 }
 
 .cancel:focus-visible {
-  outline: 2px solid #3159df;
+  outline: 2px solid var(--learn-accent);
   outline-offset: 2px;
 }
 
@@ -124,7 +124,7 @@
   left: 0;
   height: 2px;
   overflow: hidden;
-  background: #dce5f5;
+  background: var(--learn-line-soft);
 }
 
 .fill,

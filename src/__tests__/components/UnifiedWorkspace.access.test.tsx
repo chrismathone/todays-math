@@ -2326,6 +2326,27 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
     expect(screen.getByTestId("product-badge")).toHaveTextContent("영");
   });
 
+  it("브라우저 탭 제목은 제품을 따른다 — 영어로 바꾸면 «오늘 영어», 수학으로 돌아오면 원래 제목(원장님 2026-12-08)", () => {
+    const mathTitle = "오늘 수학 · 선생님의 수학 작업실";
+    document.title = mathTitle;
+    const { unmount } = render(
+      <UnifiedWorkspace initialData={initialData} allowedMenus={ALL} />,
+    );
+    expect(document.title).toBe(mathTitle);
+    fireEvent.click(brand());
+    fireEvent.click(screen.getByRole("option", { name: "오늘 영어" }));
+    expect(document.title).toBe("오늘 영어 · 선생님의 영어 작업실");
+    fireEvent.click(brand());
+    fireEvent.click(screen.getByRole("option", { name: "오늘 수학" }));
+    expect(document.title).toBe(mathTitle);
+    unmount();
+
+    render(
+      <UnifiedWorkspace initialData={initialData} allowedMenus={["english"]} />,
+    );
+    expect(document.title).toBe("오늘 영어 · 선생님의 영어 작업실");
+  });
+
   it("옆 메뉴의 «AI 작업 연결» 판은 수학 제품에만 선다 (검토 #3)", async () => {
     render(<UnifiedWorkspace initialData={initialData} allowedMenus={ALL} />);
     expect(

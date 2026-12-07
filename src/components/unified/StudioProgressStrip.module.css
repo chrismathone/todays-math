@@ -28,10 +28,10 @@
 }
 .trigger:hover,
 .trigger[aria-expanded="true"] {
-  background: #edf2fc;
+  background: var(--learn-soft);
 }
 .trigger:focus-visible {
-  outline: 2px solid #3159df;
+  outline: 2px solid var(--learn-accent);
   outline-offset: -3px;
 }
 .overall,
@@ -55,7 +55,7 @@
   background: #26745e;
 }
 .indicator[data-active="true"] {
-  background: #3159df;
+  background: var(--learn-accent);
 }
 .summaries {
   gap: 20px;
@@ -81,7 +81,7 @@
   position: absolute;
   inset: auto 0 0;
   height: 2px;
-  background: #dce5f5;
+  background: var(--learn-line-soft);
 }
 .track > span {
   display: block;
@@ -90,7 +90,7 @@
   transition: width 180ms ease;
 }
 .summary[data-active="true"] .track > span {
-  background: #3159df;
+  background: var(--learn-accent);
 }
 .trailing {
   flex: none;
