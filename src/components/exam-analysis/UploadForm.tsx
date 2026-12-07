@@ -3,16 +3,19 @@
 import {
   useId,
   useMemo,
+  useRef,
   useState,
   type ChangeEvent,
   type DragEvent,
   type FormEvent,
 } from "react";
 
+import { PickerDialog } from "@/components/picker-dialog/PickerDialog";
 import Icon from "@/components/unified/WorkspaceIcon";
 import w from "@/components/unified/Workroom.module.css";
 
 import { uploadExamPaper } from "./examAnalysisClient";
+import { PickField } from "./PickField";
 import s from "./UploadForm.module.css";
 
 /**
@@ -606,21 +609,25 @@ function flattenTopics(units: CurriculumUnit[]): string[] {
   return result;
 }
 
-function ScopeSelector({
+/**
+ * 출제범위 — 양식에는 고른 것 한 줄 + 단추 하나, 대단원 · 중단원 · 소단원 고르기는 공용 고르기 창 안(D-159).
+ * 창 안의 짜임 · 문구는 mathlab `ExamScopeSelector` 그대로(전체선택 · 선택해제 · 대단원 접기 · 칩). 고르면 바로 걸린다.
+ */
+function ScopeField({
   grade,
   category,
   selectedTopics,
   onChange,
+  disabled,
 }: {
   grade: string;
   category: string;
   selectedTopics: string[];
   onChange: (topics: string[]) => void;
+  disabled: boolean;
 }) {
-  const [expandedChapters, setExpandedChapters] = useState<Set<string>>(
-    new Set(),
-  );
-
+  const opener = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
   const curriculumInfo = useMemo(
     () => getCurriculumKey(grade, category),
     [grade, category],
@@ -629,9 +636,53 @@ function ScopeSelector({
     if (!curriculumInfo) return [];
     return curriculumInfo.curriculum[curriculumInfo.key] || [];
   }, [curriculumInfo]);
-  const allTopics = useMemo(() => flattenTopics(units), [units]);
-
   if (!units.length) return null;
+  return (
+    <div className={s.field}>
+      <span className={s.label}>출제범위 (단원 선택)</span>
+      <PickField
+        label="출제범위"
+        showLabel={false}
+        block
+        value={
+          selectedTopics.length > 0
+            ? `${selectedTopics.length}개 소단원 선택됨`
+            : "고른 단원 없음"
+        }
+        opener={opener}
+        disabled={disabled}
+        onOpen={() => setOpen(true)}
+      />
+      {open && (
+        <PickerDialog
+          title="출제범위 고르기"
+          onClose={() => setOpen(false)}
+          returnFocus={opener}
+        >
+          <ScopeSelector
+            units={units}
+            selectedTopics={selectedTopics}
+            onChange={onChange}
+          />
+        </PickerDialog>
+      )}
+    </div>
+  );
+}
+
+function ScopeSelector({
+  units,
+  selectedTopics,
+  onChange,
+}: {
+  units: CurriculumUnit[];
+  selectedTopics: string[];
+  onChange: (topics: string[]) => void;
+}) {
+  const [expandedChapters, setExpandedChapters] = useState<Set<string>>(
+    new Set(),
+  );
+  const allTopics = useMemo(() => flattenTopics(units), [units]);
 
   const toggleChapter = (name: string) => {
     setExpandedChapters((prev) => {
@@ -664,7 +715,6 @@ function ScopeSelector({
   return (
     <div className={s.scope} role="group" aria-label="출제범위 (단원 선택)">
       <div className={s.scopeHead}>
-        <span className={s.label}>출제범위 (단원 선택)</span>
         <span className={s.scopeTools}>
           <button
             type="button"
@@ -875,6 +925,8 @@ export function UploadForm({
   const [issue, setIssue] = useState<Issue | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
+  // 올리는 중 — 보낸 파일 · 정보가 화면에서도 그대로 있게 양식을 잠근다(D-30 · 실패하면 다시 풀린다)
+  const locked = busy !== null;
 
   // 파일명에서 메타데이터 자동 채움
   const autoFillFromFilename = (filename: string) => {
@@ -892,6 +944,7 @@ export function UploadForm({
   };
 
   const addFiles = (newFiles: File[]) => {
+    if (locked) return;
     const { valid, errors } = checkFiles(newFiles);
     const room = MAX_FILES - files.length;
     if (valid.length > room) {
@@ -915,7 +968,7 @@ export function UploadForm({
   const handleDragOver = (e: DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    setIsDragging(true);
+    if (!locked) setIsDragging(true);
   };
 
   const handleDragLeave = (e: DragEvent) => {
@@ -932,6 +985,7 @@ export function UploadForm({
   };
 
   const removeFile = (index: number) => {
+    if (locked) return;
     setFiles((prev) => prev.filter((_, i) => i !== index));
   };
 
@@ -947,6 +1001,7 @@ export function UploadForm({
     if (totalBytes > MAX_TOTAL_BYTES) return setIssue("total");
     setIssue(null);
     setFailure(null);
+    setBusy("올릴 준비 중");
     try {
       const id = await uploadExamPaper(
         files,
@@ -1000,7 +1055,7 @@ export function UploadForm({
           type="button"
           className={`${s.iconBtn} ${s.sm}`}
           aria-label="닫기"
-          disabled={busy !== null}
+          disabled={locked}
           onClick={onCancel}
         >
           <Icon name="close" size={20} />
@@ -1019,6 +1074,7 @@ export function UploadForm({
           <label
             className={s.drop}
             data-dragging={isDragging ? "" : undefined}
+            data-locked={locked ? "" : undefined}
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
@@ -1028,6 +1084,7 @@ export function UploadForm({
               className={s.fileInput}
               accept=".pdf,.jpg,.jpeg,.png,.webp"
               multiple
+              disabled={locked}
               onChange={handleFileSelect}
             />
             <Icon name="upload" size={24} />
@@ -1061,6 +1118,7 @@ export function UploadForm({
                     type="button"
                     className={`${s.iconBtn} ${s.sm}`}
                     aria-label={`${f.name} 제거`}
+                    disabled={locked}
                     onClick={() => removeFile(i)}
                   >
                     <Icon name="close" size={16} />
@@ -1086,6 +1144,7 @@ export function UploadForm({
               type="text"
               className={s.control}
               value={title}
+              disabled={locked}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="예: 2025 1학기 중간고사"
             />
@@ -1096,6 +1155,7 @@ export function UploadForm({
             <select
               className={s.control}
               value={grade}
+              disabled={locked}
               onChange={(e) => {
                 setGrade(e.target.value);
                 setCategory("");
@@ -1117,6 +1177,7 @@ export function UploadForm({
               <select
                 className={s.control}
                 value={category}
+                disabled={locked}
                 onChange={(e) => {
                   setCategory(e.target.value);
                   setExamScope([]);
@@ -1138,6 +1199,7 @@ export function UploadForm({
               type="text"
               className={s.control}
               value={schoolName}
+              disabled={locked}
               onChange={(e) => setSchoolName(e.target.value)}
               placeholder="선택 사항"
             />
@@ -1154,6 +1216,7 @@ export function UploadForm({
                 <select
                   className={s.control}
                   value={examYear}
+                  disabled={locked}
                   onChange={(e) => setExamYear(e.target.value)}
                 >
                   <option value="">선택</option>
@@ -1170,6 +1233,7 @@ export function UploadForm({
                 <select
                   className={s.control}
                   value={examSemester}
+                  disabled={locked}
                   onChange={(e) => setExamSemester(e.target.value)}
                 >
                   <option value="">선택</option>
@@ -1182,6 +1246,7 @@ export function UploadForm({
                 <select
                   className={s.control}
                   value={examCategory}
+                  disabled={locked}
                   onChange={(e) => setExamCategory(e.target.value)}
                 >
                   <option value="">선택</option>
@@ -1196,11 +1261,12 @@ export function UploadForm({
         </div>
 
         {grade && (
-          <ScopeSelector
+          <ScopeField
             grade={grade}
             category={category}
             selectedTopics={examScope}
             onChange={setExamScope}
+            disabled={locked}
           />
         )}
 

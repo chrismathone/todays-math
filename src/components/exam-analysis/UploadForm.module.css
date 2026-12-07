@@ -97,7 +97,8 @@
   color: var(--learn-muted);
   text-align: center;
 }
-.drop:hover,
+/* 올리는 중(data-locked)에는 놓는 자리가 반응하지 않는다 — 누를 수 없는 것은 hover 도 없다(D-30) */
+.drop:not([data-locked]):hover,
 .drop[data-dragging] {
   border-color: var(--learn-accent);
 }
@@ -183,7 +184,7 @@
   background: transparent;
   color: var(--learn-muted);
 }
-.root .iconBtn:hover {
+.root .iconBtn:hover:not(:disabled) {
   background: var(--learn-neutral);
   color: var(--learn-ink);
 }
@@ -222,16 +223,17 @@
   gap: 12px;
 }
 
-/* 출제범위 */
+/* 출제범위 — 고르기 창(PickerDialog) 안의 몸통. 이름은 창 제목이 대신하고 도구(전체선택 · 선택해제)는 오른쪽 */
 .scope {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  padding: 16px 20px;
 }
 .scopeHead {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 8px;
 }
 .scopeTools {

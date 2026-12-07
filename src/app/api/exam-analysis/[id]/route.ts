@@ -6,10 +6,12 @@ import { noteErrorLog } from "@/lib/errorLog/scope";
 import {
   examAnalysisActor,
   examBadRequest,
+  examConflict,
   examNotFound,
   readExamJson,
 } from "@/lib/exam-analysis/access.server";
 import {
+  EXAM_ANALYSIS_STUCK_MS,
   findScopedPaper,
   readExamPaperDetail,
 } from "@/lib/exam-analysis/papers.server";
@@ -115,15 +117,23 @@ async function handlePatch(request: Request, { params }: Params) {
   );
 }
 
-/** DELETE /api/exam-analysis/[id] — 시험지 · 분석(연쇄) · 원본 파일 */
+/**
+ * DELETE /api/exam-analysis/[id] — 시험지 · 분석(연쇄) · 원본 파일.
+ * 지울 수 있는 범위 = 볼 수 있는 범위(`findScopedPaper` — mathlab DELETE 가 `getExamScope` 범위에서 지우는 것과 같다).
+ */
 async function handleDelete(request: Request, { params }: Params) {
   const { actor, response } = await examAnalysisActor(request);
   if (response) return response;
   const { id } = await params;
   const existing = await findScopedPaper(actor.scope, id);
   if (!existing) return examNotFound();
-  if (existing.status === "ANALYZING")
-    return examBadRequest(
+  // 분석 중이면 409(mathlab 에는 없던 막음 — 분석 행이 사라진 시험지에 결과가 붙지 않게 · ea-polish).
+  // 시간 제한을 넘겨 갇힌 분석은 목록이 실패로 돌리는 것과 같은 기준으로 «분석 중»이 아니다.
+  if (
+    existing.status === "ANALYZING" &&
+    existing.updatedAt.getTime() > Date.now() - EXAM_ANALYSIS_STUCK_MS
+  )
+    return examConflict(
       "분석 중인 시험지는 지울 수 없습니다. 끝난 뒤 지워 주세요.",
     );
   await db.mathlabExamPaper.delete({ where: { id: existing.id } });

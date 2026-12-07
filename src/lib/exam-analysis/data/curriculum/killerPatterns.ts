@@ -672,7 +672,7 @@ export const KILLER_QUESTION_TYPES: KillerQuestionType[] = [
         frequency: "자주출제",
         trapDescription: "√a + √b = √(a+b)로 계산",
         solutionKey: [
-          "√a + √b ≠ √(a+b) (성립 안 함!)",
+          "√a + √b ≠ √(a+b) (성립 안 함)",
           "√a × √b = √(ab) (이것만 성립)",
           "덧셈/뺄셈은 근호 안이 같을 때만 가능",
         ],
@@ -1676,7 +1676,7 @@ export const KILLER_QUESTION_TYPES: KillerQuestionType[] = [
         frequency: "자주출제",
         trapDescription: "sin θ + cos θ = 1로 착각",
         solutionKey: [
-          "sin²θ + cos²θ = 1 (제곱의 합!)",
+          "sin²θ + cos²θ = 1 (제곱의 합)",
           "tan θ = sin θ / cos θ",
           "1 + tan²θ = sec²θ",
         ],
@@ -1737,7 +1737,7 @@ export const KILLER_QUESTION_TYPES: KillerQuestionType[] = [
         frequency: "자주출제",
         trapDescription: "a² = b² + c² - 2bc cos A에서 마지막 항 부호",
         solutionKey: [
-          "a² = b² + c² - 2bc cos A (빼기!)",
+          "a² = b² + c² - 2bc cos A (빼기)",
           "cos A = (b² + c² - a²) / 2bc",
           "A가 둔각이면 cos A < 0",
         ],
@@ -2275,7 +2275,7 @@ export const KILLER_QUESTION_TYPES: KillerQuestionType[] = [
         trapDescription: "√n을 n으로 착각",
         solutionKey: [
           "신뢰구간: x̄ ± z × σ/√n",
-          "분모는 √n (n이 아님!)",
+          "분모는 √n (n이 아님)",
           "n이 커지면 구간 폭이 좁아짐",
         ],
         exampleSetup: "n = 100, σ = 10, x̄ = 50일 때, 95% 신뢰구간은?",
@@ -2379,7 +2379,7 @@ export const KILLER_QUESTION_TYPES: KillerQuestionType[] = [
         trapDescription: "(cos x)' = sin x로 착각",
         solutionKey: [
           "(sin x)' = cos x",
-          "(cos x)' = -sin x (마이너스!)",
+          "(cos x)' = -sin x (마이너스)",
           "(tan x)' = sec²x",
         ],
         exampleSetup: "(sin x + cos x)'을 구하시오.",
@@ -2408,7 +2408,7 @@ export const KILLER_QUESTION_TYPES: KillerQuestionType[] = [
         frequency: "자주출제",
         trapDescription: "(f/g)' = (f'g + fg')/g²로 착각",
         solutionKey: [
-          "(f/g)' = (f'g - fg')/g² (빼기!)",
+          "(f/g)' = (f'g - fg')/g² (빼기)",
           "분자: 분자 미분 × 분모 - 분자 × 분모 미분",
           "분모: 분모의 제곱",
         ],
@@ -3364,7 +3364,7 @@ export const KILLER_QUESTION_TYPES: KillerQuestionType[] = [
         solutionKey: [
           "D > 0: 서로 다른 두 실근, D = 0: 중근, D < 0: 서로 다른 두 허근",
           '"실근을 가진다" (중근 포함) → D ≥ 0',
-          "근과 계수의 관계: α + β = -b/a (부호 주의!), αβ = c/a",
+          "근과 계수의 관계: α + β = -b/a (부호 주의), αβ = c/a",
         ],
         exampleSetup: "x² + 2x + k = 0이 실근을 가지려면 k의 범위는?",
       },

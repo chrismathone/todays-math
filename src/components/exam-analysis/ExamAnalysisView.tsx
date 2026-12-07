@@ -1,7 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 
+import { PickerDialog } from "@/components/picker-dialog/PickerDialog";
+import ConfirmDialog from "@/components/unified/ConfirmDialog";
 import Icon from "@/components/unified/WorkspaceIcon";
 import WorkProgress from "@/components/unified/WorkProgress";
 import WorkspacePageHeader from "@/components/unified/WorkspacePageHeader";
@@ -16,7 +25,7 @@ import type {
   ExamPaperStatus,
 } from "@/contracts/examAnalysis.contract";
 import { ANALYZING_STEP_LOGS } from "@/lib/exam-analysis/analyzing-progress-copy";
-import { EXAM_ANALYSIS_NO_BRANCH_MESSAGE } from "@/lib/exam-analysis/gate";
+import { EXAM_ANALYSIS_UPLOAD_NOTE } from "@/lib/exam-analysis/gate";
 import {
   extractPromptVersion,
   isStalePromptVersion,
@@ -36,6 +45,7 @@ import { CommentarySection } from "./commentary/CommentarySection";
 import { prepareCommentaryAfterAnalysis } from "./commentary/commentaryRuns";
 import {
   analyzeExamPaper,
+  deleteExamPaper,
   generateCommentary,
   generateCommentaryMetadata,
   listExamPapers,
@@ -45,6 +55,7 @@ import {
   type ExamListParams,
 } from "./examAnalysisClient";
 import s from "./ExamAnalysisView.module.css";
+import { PickField, PickList, PickOption } from "./PickField";
 import { StudyStrategyTab } from "./StudyStrategyTab";
 import { UploadForm } from "./UploadForm";
 import { SchoolTrendsPanel } from "./trends/SchoolTrendsPanel";
@@ -84,34 +95,38 @@ export default function ExamAnalysisView({
   const [carried, setCarried] = useState(initialUpload);
   // 목록이 알려 준다(지점이 없는 계정은 올리지 못한다). 처음 읽기 전에는 단추 자리를 비워 둔다.
   const [canUpload, setCanUpload] = useState<boolean | null>(null);
-  const top = (tab: Tab) => (
-    <ListTop
-      tab={tab}
-      canUpload={canUpload}
-      onTab={(next) => setScreen({ kind: next })}
-      onUpload={() => setScreen({ kind: "upload" })}
-    />
-  );
+  const uid = useId();
+  const ids: TabIds<Tab> = {
+    tab: (t) => `${uid}-tab-${t}`,
+    panel: (t) => `${uid}-panel-${t}`,
+  };
+  if (screen.kind === "paper")
+    return <PaperScreen id={screen.id} onOpenInStudio={onOpenInStudio} />;
+  // 올리기 양식은 «시험지» 탭 안이다. 탭 줄은 한 자리에 그대로 둔다 — 화살표로 옮겨도 초점이 탭에 남는다.
+  const tab: Tab = screen.kind === "trends" ? "trends" : "papers";
   return (
     <>
-      {screen.kind === "papers" && (
-        <>
-          {top("papers")}
+      <ListTop
+        ids={ids}
+        tab={tab}
+        canUpload={canUpload}
+        onTab={(next) => setScreen({ kind: next })}
+        onUpload={() => setScreen({ kind: "upload" })}
+      />
+      <section
+        role="tabpanel"
+        id={ids.panel(tab)}
+        aria-labelledby={ids.tab(tab)}
+        tabIndex={0}
+      >
+        {screen.kind === "papers" && (
           <ListScreen
             onCanUpload={setCanUpload}
             onOpen={(id) => setScreen({ kind: "paper", id })}
           />
-        </>
-      )}
-      {screen.kind === "trends" && (
-        <>
-          {top("trends")}
-          <SchoolTrendsPanel />
-        </>
-      )}
-      {screen.kind === "upload" && (
-        <>
-          {top("papers")}
+        )}
+        {screen.kind === "trends" && <SchoolTrendsPanel />}
+        {screen.kind === "upload" && (
           <UploadForm
             initialFiles={carried}
             onDone={(id) => {
@@ -123,13 +138,45 @@ export default function ExamAnalysisView({
               setScreen({ kind: "papers" });
             }}
           />
-        </>
-      )}
-      {screen.kind === "paper" && (
-        <PaperScreen id={screen.id} onOpenInStudio={onOpenInStudio} />
-      )}
+        )}
+      </section>
     </>
   );
+}
+
+/* ───────────── 탭 줄의 키 — 수업 관리(`TeachingView` 의 moveTab)와 같다 ───────────── */
+
+type TabIds<T extends string> = {
+  tab: (id: T) => string;
+  panel: (id: T) => string;
+};
+
+/** 고른 탭만 Tab 차례에 있고(roving tabindex), ←/→ 는 돌아 옆 탭 · Home/End 는 처음 · 끝. 옮기면 그 탭을 고른다. */
+function tabKeyTarget(
+  key: string,
+  index: number,
+  length: number,
+): number | null {
+  if (key === "Home") return 0;
+  if (key === "End") return length - 1;
+  if (key === "ArrowRight") return (index + 1) % length;
+  if (key === "ArrowLeft") return (index + length - 1) % length;
+  return null;
+}
+
+function moveTab<T extends string>(
+  event: KeyboardEvent<HTMLButtonElement>,
+  order: readonly T[],
+  current: T,
+  ids: TabIds<T>,
+  onChange: (next: T) => void,
+) {
+  const next = tabKeyTarget(event.key, order.indexOf(current), order.length);
+  if (next === null) return;
+  event.preventDefault();
+  const target = order[next]!;
+  if (target !== current) onChange(target);
+  document.getElementById(ids.tab(target))?.focus();
 }
 
 /* ───────────── 머리 · 탭 ───────────── */
@@ -140,21 +187,24 @@ const PAGE_TABS: readonly (readonly [Tab, string])[] = [
 ];
 
 function ListTop({
+  ids,
   tab,
   canUpload,
   onTab,
   onUpload,
 }: {
+  ids: TabIds<Tab>;
   tab: Tab;
   canUpload: boolean | null;
   onTab: (t: Tab) => void;
   onUpload: () => void;
 }) {
+  const order = PAGE_TABS.map(([id]) => id);
   return (
     <>
       <WorkspacePageHeader
         title="기출분석"
-        description="시험지를 올리면 문항마다 단원 · 난이도 · 유형을 나누고 시험 총평을 만듭니다."
+        description="시험지의 문항별 단원 · 난이도 · 유형을 분석합니다."
       >
         {canUpload === true && (
           <button type="button" className={w.primaryButton} onClick={onUpload}>
@@ -164,7 +214,7 @@ function ListTop({
         )}
         {/* 지점이 없는 계정(최고관리자 등)은 올리면 403 이다 — 누를 수 있는데 막히는 단추 대신 까닭을 그 자리에 */}
         {canUpload === false && (
-          <p className={s.uploadNote}>{EXAM_ANALYSIS_NO_BRANCH_MESSAGE}</p>
+          <p className={s.uploadNote}>{EXAM_ANALYSIS_UPLOAD_NOTE}</p>
         )}
       </WorkspacePageHeader>
       <div role="tablist" aria-label="기출분석 메뉴" className={tv.tabs}>
@@ -173,8 +223,11 @@ function ListTop({
             key={id}
             type="button"
             role="tab"
+            id={ids.tab(id)}
             aria-selected={tab === id}
+            aria-controls={ids.panel(id)}
             tabIndex={tab === id ? 0 : -1}
+            onKeyDown={(e) => moveTab(e, order, tab, ids, onTab)}
             onClick={() => onTab(id)}
           >
             {label}
@@ -246,6 +299,20 @@ function ListScreen({
   const [filters, setFilters] = useState<Filters>(NO_FILTER);
   const [query, setQuery] = useState(""); // 찾기 칸은 멈춘 뒤 0.3초에 반영
   const [page, setPage] = useState(1);
+  // 지운 뒤 같은 조건으로 다시 읽는다
+  const [reload, setReload] = useState(0);
+  const uid = useId();
+  // [만든 사람] — 범위가 넓으면 길어진다: 칸에는 고른 사람 한 줄, 목록은 고르기 창(D-159)
+  const ownerOpener = useRef<HTMLButtonElement>(null);
+  const [ownersOpen, setOwnersOpen] = useState(false);
+  // 시험지 지우기 — 작업실의 확인 창(ConfirmDialog, «내 시험지» 지우기와 같은 부품)
+  const removeOpener = useRef<HTMLButtonElement | null>(null);
+  const [removing, setRemoving] = useState<{
+    id: string;
+    title: string;
+  } | null>(null);
+  const [removeBusy, setRemoveBusy] = useState(false);
+  const [removeError, setRemoveError] = useState<string | null>(null);
   const params: ExamListParams = useMemo(
     () => ({
       page,
@@ -264,7 +331,7 @@ function ListScreen({
       query,
     ],
   );
-  const key = JSON.stringify(params);
+  const key = `${JSON.stringify(params)}#${reload}`;
   const [result, setResult] = useState<{
     key: string;
     data?: ExamPaperListResponse;
@@ -313,8 +380,30 @@ function ListScreen({
   const total = data?.meta.total ?? 0;
   const rows = data?.data ?? [];
   const pages = Math.max(1, data?.meta.totalPages ?? 1);
+  const owners = data?.meta.owners ?? [];
+  const ownerName = filters.teacherId
+    ? (owners.find((o) => o.id === filters.teacherId)?.name ?? "고른 사람")
+    : "전체";
+  const remove = async () => {
+    if (!removing) return;
+    setRemoveBusy(true);
+    setRemoveError(null);
+    try {
+      await deleteExamPaper(removing.id);
+      setRemoving(null);
+      // 쪽의 마지막 한 장을 지웠으면 앞 쪽으로
+      if (rows.length === 1 && page > 1) setPage((n) => n - 1);
+      else setReload((n) => n + 1);
+    } catch (error) {
+      setRemoveError(
+        error instanceof Error ? error.message : "지우지 못했습니다.",
+      );
+    } finally {
+      setRemoveBusy(false);
+    }
+  };
   const filterFields: readonly {
-    key: Exclude<keyof Filters, "q">;
+    key: Exclude<keyof Filters, "q" | "teacherId">;
     name: string;
     all: string;
     options: readonly (readonly [string, string])[];
@@ -341,12 +430,6 @@ function ListScreen({
         v,
         SUMMARY_BADGE[v][1],
       ]),
-    },
-    {
-      key: "teacherId",
-      name: "만든 사람",
-      all: "전체",
-      options: (data?.meta.owners ?? []).map((o) => [o.id, o.name]),
     },
   ];
 
@@ -376,6 +459,12 @@ function ListScreen({
               </span>
             ))}
           </div>
+          <PickField
+            label="만든 사람"
+            value={ownerName}
+            opener={ownerOpener}
+            onOpen={() => setOwnersOpen(true)}
+          />
           <div className={lib.filterFind}>
             <input
               type="search"
@@ -437,6 +526,7 @@ function ListScreen({
                       <td className={lib.titleCell}>
                         <button
                           type="button"
+                          id={`${uid}-paper-${p.id}`}
                           className={lib.titleButton}
                           onClick={() => onOpen(p.id)}
                         >
@@ -453,14 +543,39 @@ function ListScreen({
                       <td className={s.ownerCell}>{p.teacher.name}</td>
                       <td className={lib.updatedCell}>{day(p.createdAt)}</td>
                       <td className={s.openCell}>
-                        <button
-                          type="button"
-                          className={w.outlineButton}
-                          aria-label={`${p.title} 열기`}
-                          onClick={() => onOpen(p.id)}
-                        >
-                          열기
-                        </button>
+                        <span className={s.rowActions}>
+                          <button
+                            type="button"
+                            className={w.outlineButton}
+                            aria-label={`${p.title} 열기`}
+                            onClick={() => onOpen(p.id)}
+                          >
+                            열기
+                          </button>
+                          {/* 열기와 따로 선 휴지통(mathlab ExamPaperList 의 자리) — 꼴은 «내 시험지» 행의 지우기 단추.
+                              보이는 행 = 볼 수 있는 범위 = 지울 수 있는 범위(DELETE 가 같은 범위로 찾는다).
+                              분석 중이면 끈다 — 서버도 409 로 거절한다. */}
+                          <span className={lib.actions}>
+                            <button
+                              type="button"
+                              aria-label="시험지 지우기"
+                              aria-describedby={`${uid}-paper-${p.id}`}
+                              title={
+                                p.status === "ANALYZING"
+                                  ? "분석 중에는 지울 수 없습니다"
+                                  : "시험지 지우기"
+                              }
+                              disabled={p.status === "ANALYZING"}
+                              onClick={(e) => {
+                                removeOpener.current = e.currentTarget;
+                                setRemoveError(null);
+                                setRemoving({ id: p.id, title: p.title });
+                              }}
+                            >
+                              <Icon name="trash" />
+                            </button>
+                          </span>
+                        </span>
                       </td>
                     </tr>
                   ))}
@@ -507,6 +622,41 @@ function ListScreen({
           </span>
         </div>
       )}
+      {ownersOpen && (
+        <PickerDialog
+          title="만든 사람 고르기"
+          size="fit"
+          onClose={() => setOwnersOpen(false)}
+          returnFocus={ownerOpener}
+        >
+          <PickList>
+            {[{ id: "", name: "전체" }, ...owners].map((o) => (
+              <PickOption
+                key={o.id || "all"}
+                pressed={o.id === filters.teacherId}
+                onPick={() => {
+                  if (o.id !== filters.teacherId) change({ teacherId: o.id });
+                  setOwnersOpen(false);
+                }}
+              >
+                {o.name}
+              </PickOption>
+            ))}
+          </PickList>
+        </PickerDialog>
+      )}
+      {removing && (
+        <ConfirmDialog
+          title={`‘${removing.title}’ 시험지를 지울까요?`}
+          description="원본 파일과 분석 결과도 함께 지워집니다."
+          confirmLabel="지우기"
+          busy={removeBusy}
+          error={removeError}
+          returnFocus={removeOpener}
+          onConfirm={() => void remove()}
+          onCancel={() => setRemoving(null)}
+        />
+      )}
     </>
   );
 }
@@ -527,14 +677,17 @@ function paperTabs(
 }
 
 function SubTabs<T extends string>({
+  ids,
   items,
   value,
   onChange,
 }: {
+  ids: TabIds<T>;
   items: readonly (readonly [T, string, string?])[];
   value: T;
   onChange: (v: T) => void;
 }) {
+  const order = items.map(([id]) => id);
   return (
     <div
       role="tablist"
@@ -546,8 +699,11 @@ function SubTabs<T extends string>({
           key={id}
           type="button"
           role="tab"
+          id={ids.tab(id)}
           aria-selected={value === id}
+          aria-controls={ids.panel(id)}
           tabIndex={value === id ? 0 : -1}
+          onKeyDown={(e) => moveTab(e, order, value, ids, onChange)}
           onClick={() => onChange(id)}
         >
           {label}
@@ -600,6 +756,11 @@ function PaperScreen({
   const [run, setRun] = useState<{ startedAt: number } | null>(null);
   const [runError, setRunError] = useState<string | null>(null);
   const [patchError, setPatchError] = useState<string | null>(null);
+  const uid = useId();
+  const subIds: TabIds<Sub> = {
+    tab: (t) => `${uid}-subtab-${t}`,
+    panel: (t) => `${uid}-subpanel-${t}`,
+  };
 
   useEffect(() => {
     let alive = true;
@@ -798,7 +959,7 @@ function PaperScreen({
         />
       )}
       {runError && (
-        <p className={s.alert} role="alert">
+        <p className={s.alert} data-tone="danger" role="alert">
           {runError}
         </p>
       )}
@@ -806,7 +967,7 @@ function PaperScreen({
         !runError &&
         detail.status === "FAILED" &&
         detail.errorMessage && (
-          <p className={s.alert} role="alert">
+          <p className={s.alert} data-tone="danger" role="alert">
             {detail.errorMessage}
           </p>
         )}
@@ -821,7 +982,7 @@ function PaperScreen({
             onRefresh={refreshDetail}
           />
           {!analyzing && stale && (
-            <div className={s.alert} role="status">
+            <div className={s.alert} data-tone="warning" role="status">
               <strong>
                 이전 버전({version ?? "구버전"})으로 분석된 시험지입니다 — 현재{" "}
                 {CURRENT_PROMPT_VERSION.MATH}
@@ -847,7 +1008,7 @@ function PaperScreen({
             </div>
           )}
           {!analyzing && !stale && completeness?.status === "incomplete" && (
-            <div className={s.alert} role="status">
+            <div className={s.alert} data-tone="warning" role="status">
               <strong>
                 {completeness.pointsShortfall < 0
                   ? "분석된 배점이 시험지 만점과 맞지 않습니다"
@@ -880,31 +1041,44 @@ function PaperScreen({
             </div>
           )}
           {patchError && (
-            <p className={s.alert} role="alert">
+            <p className={s.alert} data-tone="danger" role="alert">
               {patchError}
             </p>
           )}
-          <SubTabs<Sub> items={paperTabs(qs)} value={sub} onChange={setSub} />
-          {sub === "basic" && (
-            <BasicAnalysis
-              qs={qs}
-              topicGroups={topicGroups}
-              onPatch={onPatch}
-              feedback={
-                analysis
-                  ? {
-                      examPaperId: detail.id,
-                      analysisId: analysis.id,
-                      questions: analysis.questions,
-                    }
-                  : undefined
-              }
-            />
-          )}
-          {sub === "comments" && <CommentList qs={qs} />}
-          {sub === "strategy" && (
-            <StudyStrategyTab questions={analysis.questions} />
-          )}
+          <SubTabs<Sub>
+            ids={subIds}
+            items={paperTabs(qs)}
+            value={sub}
+            onChange={setSub}
+          />
+          <section
+            role="tabpanel"
+            id={subIds.panel(sub)}
+            aria-labelledby={subIds.tab(sub)}
+            tabIndex={0}
+          >
+            {sub === "basic" && (
+              <BasicAnalysis
+                qs={qs}
+                totalPoints={analysis.totalPoints}
+                topicGroups={topicGroups}
+                onPatch={onPatch}
+                feedback={
+                  analysis
+                    ? {
+                        examPaperId: detail.id,
+                        analysisId: analysis.id,
+                        questions: analysis.questions,
+                      }
+                    : undefined
+                }
+              />
+            )}
+            {sub === "comments" && <CommentList qs={qs} />}
+            {sub === "strategy" && (
+              <StudyStrategyTab questions={analysis.questions} />
+            )}
+          </section>
         </>
       )}
     </PaperFrame>

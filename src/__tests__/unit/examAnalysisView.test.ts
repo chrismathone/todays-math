@@ -4,9 +4,13 @@
  */
 import { describe, expect, it } from "vitest";
 import {
+  checkPointsReliable,
+  displayAiComment,
+  headDifficulty,
   toAQ,
   toQuestionPatch,
   topicGroupsOf,
+  type AQ,
 } from "@/components/exam-analysis/analysisView";
 import { HIGH_SCHOOL_CURRICULUM } from "@/lib/exam-analysis/data/curriculum/highSchoolCurriculum";
 import { canonicalTopic } from "@/lib/exam-analysis/unitName";
@@ -159,5 +163,104 @@ describe("topicGroupsOf — 단원 고르기", () => {
   it("학년을 모르면 빈 목록(연필을 그리지 않는다)", () => {
     expect(topicGroupsOf(null)).toEqual([]);
     expect(topicGroupsOf("초5")).toEqual([]);
+  });
+});
+
+/* ───────────── ea-polish — 머리 난이도 · 배점 신뢰 · 시스템 코멘트 표지 ───────────── */
+
+const aq = (no: number, diff: AQ["diff"], points: number | null): AQ =>
+  toAQ({
+    ...base,
+    question_number: no,
+    difficulty: diff === null ? null : String(diff),
+    points,
+  });
+
+describe("headDifficulty — 공용 weightedAverageDifficulty 그대로(mathlab shared/difficulty.ts:117)", () => {
+  it("🔴 배점이 하나라도 있으면 배점 가중 — 배점을 못 읽은 문항은 평균에 들지 않는다(배점 1로 치지 않는다)", () => {
+    // 2단계 5점 + 4단계 배점 미판독 → 배점 가중합은 2단계 문항뿐 → 2.0(예전 화면은 4단계를 배점 1로 넣어 3.0)
+    expect(headDifficulty([aq(1, 2, 5), aq(2, 4, null)])).toEqual({
+      avg: 2,
+      usedPoints: true,
+      total: 2,
+    });
+  });
+
+  it("배점 가중합이 0이면 영향력 가중만", () => {
+    // 2단계(가중 1) + 4단계(가중 5) → (2 + 20) / 6
+    const r = headDifficulty([aq(1, 2, null), aq(2, 4, null)]);
+    expect(r.usedPoints).toBe(false);
+    expect(r.avg).toBeCloseTo(22 / 6, 10);
+    expect(r.total).toBe(2);
+  });
+
+  it("판독한 문항이 없으면 total 0(머리는 «미판독»)", () => {
+    expect(headDifficulty([aq(1, null, 5)])).toEqual({
+      avg: 0,
+      usedPoints: false,
+      total: 0,
+    });
+  });
+
+  it("AI 원본 값으로도 같은 식", () => {
+    const edited = toAQ({
+      ...base,
+      difficulty: "5",
+      ai_difficulty: "1",
+      points: 4,
+    });
+    expect(headDifficulty([edited], true).avg).toBe(1);
+    expect(headDifficulty([edited]).avg).toBe(5);
+  });
+});
+
+describe("checkPointsReliable — mathlab AnalysisResultView.tsx:46 그대로", () => {
+  it("문항의 절반을 넘게 배점을 못 읽었으면(0점 포함) 믿지 않는다", () => {
+    const r = checkPointsReliable(
+      [aq(1, 2, 5), aq(2, 2, null), aq(3, 2, 0)],
+      null,
+    );
+    expect(r.reliable).toBe(false);
+    expect(r.reason).toBe("2개 문항의 배점을 인식하지 못했습니다");
+  });
+
+  it("합계가 기준(만점, 없으면 100)에서 15%를 넘게 벗어나면 믿지 않는다", () => {
+    const r = checkPointsReliable([aq(1, 2, 40), aq(2, 2, 40)], null);
+    expect(r).toMatchObject({
+      reliable: false,
+      pointsSum: 80,
+      total: 100,
+      deviationPct: 20,
+      reason: "배점 합계 80점 (기준 100점, 20% 차이)",
+    });
+  });
+
+  it("기준 만점 안에서 15% 이내면 믿는다 · 만점이 주어지면 그것이 기준", () => {
+    expect(checkPointsReliable([aq(1, 2, 5), aq(2, 2, 5)], 10).reliable).toBe(
+      true,
+    );
+    expect(
+      checkPointsReliable([aq(1, 2, 45), aq(2, 2, 45)], null).reliable,
+    ).toBe(true);
+  });
+});
+
+describe("displayAiComment — 누락 문항의 시스템 코멘트 표지는 화면에서만 걷는다", () => {
+  it("맨 앞 경고 이모지와 뒤 빈칸만 걷는다(저장값은 그대로)", () => {
+    const stored =
+      "⚠️ 이 문항은 자동 분석에 실패했습니다. 시험지를 확인하고 점수와 정보를 직접 입력해 주세요.";
+    expect(displayAiComment(stored)).toBe(
+      "이 문항은 자동 분석에 실패했습니다. 시험지를 확인하고 점수와 정보를 직접 입력해 주세요.",
+    );
+    expect(displayAiComment("⚠마지막 문항")).toBe("마지막 문항");
+    expect(displayAiComment("소인수분해의 뜻을 쓴다.")).toBe(
+      "소인수분해의 뜻을 쓴다.",
+    );
+  });
+
+  it("toAQ 의 코멘트(AI 코멘트 탭)도 걷은 글", () => {
+    expect(
+      toAQ({ ...base, ai_comment: "⚠️ 마지막 문항이 누락되었습니다." }).comment,
+    ).toBe("마지막 문항이 누락되었습니다.");
   });
 });

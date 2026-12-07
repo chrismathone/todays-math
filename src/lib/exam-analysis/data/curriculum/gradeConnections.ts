@@ -854,7 +854,7 @@ export const GRADE_CONNECTIONS: GradeConnection[] = [
     ],
     importance: "critical",
     warning:
-      "**⚠️ 매우 중요!** 피타고라스 정리는 기하 전 영역에서 핵심적으로 사용됩니다.",
+      "매우 중요 — 피타고라스 정리는 기하 전 영역에서 핵심적으로 사용됩니다.",
     checkItems: [
       "a² + b² = c² (빗변² = 나머지 두 변²의 합)을 정확히 아는가?",
       "피타고라스의 수(3-4-5, 5-12-13, 8-15-17)를 암기하는가?",
@@ -1024,8 +1024,7 @@ export const GRADE_CONNECTIONS: GradeConnection[] = [
     toGrade: "고1~고3",
     toTopics: ["인수분해", "다항식의 연산", "나머지정리", "미분", "적분"],
     importance: "critical",
-    warning:
-      "**⚠️ 가장 중요!** 곱셈 공식은 고등 수학 모든 문제에서 사용됩니다.",
+    warning: "가장 중요 — 곱셈 공식은 고등 수학 모든 문제에서 사용됩니다.",
     checkItems: [
       "(a+b)² = a² + 2ab + b²를 즉시 적용하는가?",
       "(a-b)² = a² - 2ab + b²를 즉시 적용하는가?",
@@ -1079,8 +1078,7 @@ export const GRADE_CONNECTIONS: GradeConnection[] = [
     toGrade: "고1~고3",
     toTopics: ["이차방정식", "이차함수", "미분", "적분"],
     importance: "critical",
-    warning:
-      "**⚠️ 가장 중요!** 인수분해 공식은 고등 수학 전 과정의 핵심 도구입니다.",
+    warning: "가장 중요 — 인수분해 공식은 고등 수학 전 과정의 핵심 도구입니다.",
     checkItems: [
       "a² + 2ab + b² = (a+b)²를 즉시 적용하는가?",
       "a² - 2ab + b² = (a-b)²를 즉시 적용하는가?",
