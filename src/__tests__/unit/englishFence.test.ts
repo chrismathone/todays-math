@@ -107,6 +107,13 @@ const NEVER_FORBIDDEN = [
   // 모델 벤치 — 영어 쪽 도구 폴더(제품 프롬프트 · 파서 · 검증기 · 품질 검사를 그대로 부른다, 25 §12). 어디서도 import 되지 않음
   "scripts/qa/english-bench/",
   "scripts/qa/english-listening/",
+  // Claude 기능 일곱 갈래 평가 시험(2026-10-22) — 그 하나가 영어 사진 읽기(`readEnglishPhoto`)다. 자체 `vitest.config.mts` 로만
+  // 돌고(DB · 네트워크 없음 — README), 어디서도 import 되지 않는다. 수학 제품 모듈이 아니라 두 제품의 실제 서버 함수를 나란히 재는 시험이다.
+  "scripts/qa/claude-api-evaluation/features/features.test.ts",
+  "scripts/qa/claude-api-evaluation/features/guards.test.ts",
+  // 남은 SRS 정책 확인의 브라우저 장면(2026-10-22) — 실제 통합 셸(`UnifiedWorkspace` — 영어를 불러도 되는 곳)을 띄운다.
+  // 메모리 응답만 쓰고(README) 어디서도 import 되지 않는다.
+  "scripts/qa/srs-remaining-policy/fixture.tsx",
 ];
 
 /** ⑵ 표·모델 접근이 허용되는 곳(브리프 §1.7 ⑵ + `prismaTestDouble.ts` 의 합성 한 줄) */
@@ -711,6 +718,26 @@ describe("영어 울타리 — ⑴ import 사슬", () => {
 
   it("문제은행·시험지·엔진·AI·자동 출제·복습·탐험·스크립트 쪽에서는 몇 단계를 돌아가도 영어 모듈에 닿지 않는다", () => {
     expect(chainLeaks()).toEqual([]);
+  });
+
+  it("scripts/ 아래 파일 이름으로 적은 예외는 실재하고 운반책이 아니다 — 아무도 가져가지 않는다", () => {
+    // 폴더 예외(english-bench/ · english-listening/)는 여기서 재지 않는다 — 폴더 안 도우미(`english-bench/cli.ts`)를
+    // 다른 스크립트가 빌려 쓰는데, 그 도우미는 영어 모듈에 닿지 않아 위 사슬 검사가 따로 지킨다.
+    const named = NEVER_FORBIDDEN.filter(
+      (p) => p.startsWith("scripts/") && !p.endsWith("/"),
+    );
+    expect(named.length).toBeGreaterThan(1);
+    const scanned = [...SCAN.graph.keys()].map(rel);
+    // ai 트랙의 탐침은 이 워크트리에 없다(위 머리말) — 나머지는 실재해야 한다
+    for (const p of named)
+      if (p !== "scripts/qa/probe-english-generate-live.ts")
+        expect(scanned, p).toContain(p);
+    const carriedBy: string[] = [];
+    for (const [file, edges] of SCAN.graph)
+      for (const { target } of edges)
+        if (named.includes(rel(target)))
+          carriedBy.push(`${rel(file)} → ${rel(target)}`);
+    expect(carriedBy).toEqual([]);
   });
 
   it("셸 · 영어 화면 · 영어 API 는 금지 뿌리가 아니다 (quick 울타리를 베끼면 셸이 막힌다)", () => {

@@ -4,7 +4,7 @@ import { DataFactory } from "n3";
 import type { WorkspaceAnswer } from "@/components/math-ontology/source";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { teacherGate } from "@/lib/math-srs/courseTeacherRoutes";
+import { teacherGate } from "@/lib/math-srs/teacherGate";
 import {
   accessibleClassesWhere,
   loadOperationalRosterSummary,

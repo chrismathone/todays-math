@@ -12,7 +12,7 @@ vi.mock("@/lib/auth", () => ({
     user: { id: "00000000-0000-4000-8000-000000000001", sessionVersion: 1 },
   }),
 }));
-vi.mock("@/lib/math-srs/courseTeacherRoutes", () => ({
+vi.mock("@/lib/math-srs/teacherGate", () => ({
   teacherGate: async () => ({
     account: { id: "00000000-0000-4000-8000-000000000001" },
     response: null,
