@@ -1723,6 +1723,14 @@
   color: var(--learn-on-accent);
   font-size: 12px;
 }
+/* 피드백이 거절됐을 때 — 서버 문장 한 줄(창 안) */
+.feedbackError {
+  margin: 0;
+  color: var(--learn-danger);
+  font-size: 12px;
+  font-weight: 400;
+  word-break: keep-all;
+}
 .sent {
   display: inline-flex;
   align-items: center;

@@ -43,7 +43,7 @@ export const examFeedbackCreateSchema = z.object({
   feedbackType: z.enum(EXAM_FEEDBACK_TYPES, {
     error: `피드백 유형은 ${EXAM_FEEDBACK_TYPES.join(", ")} 중 하나여야 합니다`,
   }),
-  /** 구체 교정값(JSON) — 원본 화면은 보내지 않는다 */
+  /** 신고 때의 문항 스냅숏(JSON — 원본 `QuestionFeedbackButton` 이 보낸다: 난이도 · 유형 · 단원 · 배점 + AI 원본) */
   correction: z.json().nullish(),
   comment: z.string().max(2000).nullish(),
 });

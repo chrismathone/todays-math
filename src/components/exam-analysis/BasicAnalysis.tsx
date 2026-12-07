@@ -31,6 +31,13 @@ import {
   type TopicGroup,
 } from "./analysisView";
 import b from "./BasicAnalysis.module.css";
+import {
+  QUESTION_FEEDBACK_TYPES,
+  questionFeedbackBody,
+  sendQuestionFeedback,
+  type QuestionFeedbackTarget,
+} from "./questionFeedback";
+import type { ExamFeedbackType } from "@/contracts/examAnalysisAdmin.contract";
 
 /**
  * 기출분석 시험지 한 장 — 시안 `/dev/exam-analysis-hifi/BasicAnalysis.tsx`(Hi-fi H1 «mathlab 화면 그대로»)를 옮겼다.
@@ -42,7 +49,8 @@ import b from "./BasicAnalysis.module.css";
  * 원본의 «마우스를 올리면 밝아지는 범례 · 표 행»은 D-30(누르는 것만 반응)에 따라 뺐다.
  * 시안과 다른 곳: 문항 꼴은 `analysisView.ts` 가 저장된 분석에서 만든다 · 판독 못 한 난이도(null)는 분포 ·
  * 평균에서 빼고 «–» 로 보인다 · 학교 공지 지표는 저장한다 · 총평 띠는 저장된 총평을 읽기만 한다(만들기 · 블로그 ·
- * 주변 · 연도는 다른 갈래) · 단원 고르기는 학년의 교육과정 표 · «피드백» 칸은 받는 곳이 없어 그리지 않는다.
+ * 주변 · 연도는 다른 갈래) · 단원 고르기는 학년의 교육과정 표 · «피드백» 칸은 `POST /api/exam-analysis/feedback` 에
+ * 보낸다(신고 때 문항 스냅숏 포함 — `questionFeedback.ts`) · 받을 시험지 · 분석을 모르면(`feedback` 없음) 칸을 그리지 않는다.
  */
 
 /* ───────────── 원본 상수 ───────────── */
@@ -2141,14 +2149,145 @@ function PointsCell({ q, onPatch }: { q: AQ; onPatch: Patch }) {
   );
 }
 
+/**
+ * 문항 피드백 — mathlab `QuestionFeedbackButton`(유형 고르기 → 내용(선택) → 제출). 꼴은 시안 H1 의 칸 그대로.
+ * 신고 때의 문항 스냅숏을 같이 보낸다(`questionFeedbackBody`). 거절되면 서버 문장을 창 안에 보이고 다시 낼 수 있다.
+ */
+function FeedbackCell({
+  q,
+  target,
+}: {
+  q: AQ;
+  target: QuestionFeedbackTarget;
+}) {
+  const [open, setOpen] = useState(false);
+  const [picked, setPicked] = useState<ExamFeedbackType | null>(null);
+  const [comment, setComment] = useState("");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [sent, setSent] = useState(false);
+  const text = useRef<HTMLTextAreaElement>(null);
+  const close = () => {
+    setOpen(false);
+    setPicked(null);
+    setComment("");
+    setError(null);
+  };
+  const ref = useOutside(open, close);
+  // 유형을 고르면 메뉴 단추가 사라진다 — 초점을 내용 칸으로
+  useEffect(() => {
+    if (picked) text.current?.focus();
+  }, [picked]);
+  if (sent)
+    return (
+      <span className={b.sent}>
+        <Icon name="check" size={12} />
+        완료
+      </span>
+    );
+  const submit = async () => {
+    if (!picked) return;
+    setSending(true);
+    setError(null);
+    try {
+      await sendQuestionFeedback(
+        questionFeedbackBody(target, q.no, picked, comment),
+      );
+      setSent(true);
+      setOpen(false);
+    } catch (e) {
+      setError(
+        e instanceof Error && e.message
+          ? e.message
+          : "피드백 접수에 실패했습니다",
+      );
+    } finally {
+      setSending(false);
+    }
+  };
+  return (
+    <div className={b.pop} ref={ref}>
+      <button
+        type="button"
+        className={`${b.mini} ${b.feedbackBtn}`}
+        aria-expanded={open}
+        aria-label={`${q.no}번 피드백`}
+        onClick={() => {
+          if (open) close();
+          else setOpen(true);
+        }}
+      >
+        <Icon name="warning" size={12} />
+        피드백
+      </button>
+      {open && (
+        <div className={b.popPanel} data-menu="" data-end="">
+          {picked ? (
+            <div className={b.feedbackForm}>
+              <span>
+                {QUESTION_FEEDBACK_TYPES.find((f) => f.value === picked)?.label}
+              </span>
+              <textarea
+                ref={text}
+                aria-label={`${q.no}번 피드백 내용`}
+                rows={3}
+                maxLength={2000}
+                placeholder={
+                  "상세 내용 입력 (선택사항)\n예: 단원이 잘못 분류됨"
+                }
+                value={comment}
+                disabled={sending}
+                onChange={(e) => setComment(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") close();
+                }}
+              />
+              {error && (
+                <p className={b.feedbackError} role="alert">
+                  {error}
+                </p>
+              )}
+              <button
+                type="button"
+                className={`${b.mini} ${b.submitBtn}`}
+                disabled={sending}
+                onClick={() => void submit()}
+              >
+                {sending ? "전송중..." : "제출"}
+              </button>
+            </div>
+          ) : (
+            QUESTION_FEEDBACK_TYPES.map((f) => (
+              <button
+                key={f.value}
+                type="button"
+                className={`${b.mini} ${b.menuItem}`}
+                onClick={() => setPicked(f.value)}
+              >
+                <i
+                  className={b.dot}
+                  style={{ background: "var(--learn-muted)" }}
+                />
+                {f.label}
+              </button>
+            ))
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function QuestionTable({
   qs,
   groups,
   onPatch,
+  feedback,
 }: {
   qs: readonly AQ[];
   groups: readonly TopicGroup[];
   onPatch: Patch;
+  feedback?: QuestionFeedbackTarget;
 }) {
   const edited = qs.filter(
     (q) => q.aiDiff !== undefined && q.aiDiff !== q.diff,
@@ -2191,6 +2330,11 @@ function QuestionTable({
               <th style={{ width: 72 }} data-c="">
                 신뢰도
               </th>
+              {feedback && (
+                <th style={{ width: 80 }} data-c="">
+                  피드백
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -2201,6 +2345,7 @@ function QuestionTable({
                 list={list}
                 groups={groups}
                 onPatch={onPatch}
+                feedback={feedback}
               />
             ))}
           </tbody>
@@ -2215,16 +2360,18 @@ function GroupRows({
   list,
   groups,
   onPatch,
+  feedback,
 }: {
   format: QFormat;
   list: readonly AQ[];
   groups: readonly TopicGroup[];
   onPatch: Patch;
+  feedback?: QuestionFeedbackTarget;
 }) {
   return (
     <>
       <tr className={b.groupRow} data-f={format}>
-        <td colSpan={7}>
+        <td colSpan={feedback ? 8 : 7}>
           <b>{FORMATS.find((f) => f.key === format)?.label}</b>
           <small>{list.length}문항</small>
         </td>
@@ -2277,6 +2424,11 @@ function GroupRows({
                 {pct}%
               </span>
             </td>
+            {feedback && (
+              <td data-c="">
+                <FeedbackCell q={q} target={feedback} />
+              </td>
+            )}
           </tr>
         );
       })}
@@ -2290,11 +2442,14 @@ export function BasicAnalysis({
   qs,
   topicGroups,
   onPatch,
+  feedback,
 }: {
   qs: readonly AQ[];
   /** 단원 고르기 — 시험지 학년의 교육과정(`topicGroupsOf`) */
   topicGroups: readonly TopicGroup[];
   onPatch: Patch;
+  /** 문항별 «피드백» 을 받을 시험지 · 분석 — 없으면 그 칸을 그리지 않는다 */
+  feedback?: QuestionFeedbackTarget;
 }) {
   if (qs.length === 0)
     return <p className={b.small}>분석된 문항이 없습니다.</p>;
@@ -2309,7 +2464,12 @@ export function BasicAnalysis({
       <EssaySection qs={qs} />
       <PointsChart qs={qs} />
       <DiscriminationSection qs={qs} />
-      <QuestionTable qs={qs} groups={topicGroups} onPatch={onPatch} />
+      <QuestionTable
+        qs={qs}
+        groups={topicGroups}
+        onPatch={onPatch}
+        feedback={feedback}
+      />
     </div>
   );
 }
