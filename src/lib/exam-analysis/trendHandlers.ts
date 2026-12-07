@@ -48,11 +48,12 @@ export interface TrendReadStore {
   loadPapers(branchId: string, subject: string): Promise<InsightPaper[]>;
   /** 시험지 id → 가장 최근 분석의 questions JSON */
   loadQuestions(paperIds: string[]): Promise<Map<string, unknown>>;
-  /** 원본 where(지점 · 과목 · 학교명 포함) · updated_at 내림차순 · 50줄 — `excludePeriod` 줄은 빼고 */
+  /** 원본 where(지점 · 과목 · 학년 · 학교명 포함) · updated_at 내림차순 · 50줄 — `excludePeriod` 줄은 빼고 */
   listSchoolTrendRows(args: {
     branchId: string;
     subject: string;
     schoolName?: string;
+    grade?: string;
     excludePeriod: string;
   }): Promise<StoredTrendRow[]>;
   loadInsightRow(id: string): Promise<{
@@ -103,6 +104,7 @@ export function createTrendHandlers(deps: TrendHandlerDeps) {
       branchId: viewer.branchId,
       subject: TRENDS_SUBJECT,
       ...(schoolName ? { schoolName } : {}),
+      ...(grade ? { grade } : {}),
       excludePeriod: INSIGHT_PERIOD,
     });
     return jsonOk(schoolTrendListResponseSchema, {

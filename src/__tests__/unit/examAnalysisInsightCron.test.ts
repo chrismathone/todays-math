@@ -355,6 +355,47 @@ describe("runInsightBranch — 인사이트 칸과 학교별 집계를 같은 �
     ).toBe(false);
     expect(second.removed).toBeGreaterThan(0);
   });
+
+  it("🔴 지점 분리 — 그 지점의 시험지로만 세고, 그 지점의 줄만 쓰고 지운다", async () => {
+    const OTHER = "22222222-2222-4222-8222-222222222222";
+    const byBranch = new Map([
+      [BR, [paper({ schoolName: "한빛중" })]],
+      [OTHER, [paper({ schoolName: "가람고", grade: "고1" })]],
+    ]);
+    const { store, rows } = memoryStore([]);
+    const asked: string[] = [];
+    store.loadPapers = async (branchId) => {
+      asked.push(branchId);
+      return byBranch.get(branchId) ?? [];
+    };
+    const removedFrom: string[] = [];
+    const remove = store.removeRows;
+    store.removeRows = async (branchId, ids) => {
+      removedFrom.push(branchId);
+      return remove(branchId, ids);
+    };
+    const run = (branchId: string) =>
+      runInsightBranch({
+        branchId,
+        subject: "MATH",
+        store,
+        callModel: async () => JSON.stringify(GOOD),
+        now: () => at(60),
+      });
+    await run(BR);
+    await run(OTHER);
+    byBranch.set(OTHER, []);
+    await run(OTHER);
+
+    expect(asked).toEqual([BR, OTHER, OTHER]);
+    expect(new Set(removedFrom)).toEqual(new Set([OTHER]));
+    // 내 지점의 줄은 남고 내 시험지만 셌다
+    const mine = [...rows.values()].filter((r) => r.branchId === BR);
+    expect(mine.length).toBeGreaterThan(0);
+    expect(mine.every((r) => String(r.id).includes(`:${BR}:`))).toBe(true);
+    expect(mine.map((r) => r.schoolName)).not.toContain("가람고");
+    expect([...rows.values()].some((r) => r.branchId === OTHER)).toBe(false);
+  });
 });
 
 describe("runInsightCron — 5분마다 · 바뀐 지점만 · 지점마다 잠금", () => {

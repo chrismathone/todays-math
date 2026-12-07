@@ -142,7 +142,7 @@ export async function loadSchoolRowIds(
 }
 
 /**
- * 학교별 경향 목록 — 원본 where(지점 · 과목 · 학교명 «포함») · updated_at 내림차순 · 50줄.
+ * 학교별 경향 목록 — 원본 where(지점 · 과목 · 학년 · 학교명 «포함») · updated_at 내림차순 · 50줄.
  * `excludePeriod` 줄(인사이트 칸 · 표시 줄)은 뺀다. «포함»은 `strpos` 라 `%` · `_` 가 글자 그대로다.
  */
 export function listSchoolTrendRows(
@@ -151,6 +151,7 @@ export function listSchoolTrendRows(
     branchId: string;
     subject: string;
     schoolName?: string;
+    grade?: string;
     excludePeriod: string;
   },
 ): Promise<StoredTrendRow[]> {
@@ -162,6 +163,7 @@ export function listSchoolTrendRows(
       WHERE "branch_id" = $1::uuid AND "subject" = ${SUBJECT(2)}
         AND "period" <> $3::text
         AND ($4::text IS NULL OR strpos(coalesce("school_name", ''), $4::text) > 0)
+        AND ($5::text IS NULL OR "grade" = $5::text)
       ORDER BY "updated_at" DESC, "id"
       LIMIT 50`,
     [
@@ -169,6 +171,7 @@ export function listSchoolTrendRows(
       args.subject,
       args.excludePeriod,
       args.schoolName ? args.schoolName : null,
+      args.grade ? args.grade : null,
     ],
   );
 }

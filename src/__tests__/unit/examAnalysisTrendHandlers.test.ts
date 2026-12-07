@@ -177,6 +177,31 @@ describe("GET /api/exam-analysis/trends", () => {
     });
   });
 
+  it("🔴 지점 분리 — 다른 지점 사람은 자기 지점만 묻는다(시험지 · 학교별 줄 · 인사이트 칸)", async () => {
+    const OTHER = "22222222-2222-4222-8222-222222222222";
+    const { handlers, store, resolveViewer } = setup([paper()]);
+    resolveViewer.mockResolvedValue({ branchId: OTHER });
+    await handlers.getTrends(get("/api/exam-analysis/trends?mode=dashboard"));
+    await handlers.getTrends(get("/api/exam-analysis/trends?grade=%EC%A4%911"));
+    await handlers.getInsights(get("/api/exam-analysis/trends/insights"));
+    expect(vi.mocked(store.loadPapers).mock.calls).toEqual([
+      [OTHER, "MATH"],
+      [OTHER, "MATH"],
+    ]);
+    expect(store.listSchoolTrendRows).toHaveBeenCalledWith({
+      branchId: OTHER,
+      subject: "MATH",
+      grade: "중1",
+      excludePeriod: INSIGHT_PERIOD,
+    });
+    expect(store.loadInsightRow).toHaveBeenCalledWith(
+      insightRowId(OTHER, "MATH", { grade: "", schoolKey: null }),
+    );
+    expect(
+      vi.mocked(store.loadInsightRow).mock.calls.flat().join(),
+    ).not.toContain(BR);
+  });
+
   it("거르기 값이 너무 길면 400 · 권한이 없으면 관문의 응답 그대로", async () => {
     const { handlers } = setup([]);
     const long = encodeURIComponent("가".repeat(101));

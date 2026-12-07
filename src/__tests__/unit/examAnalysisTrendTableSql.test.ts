@@ -211,6 +211,73 @@ describe("trendTableSql — 같은 줄을 덮고 · 머리로 고르고 · 지�
   });
 });
 
+describe("🔴 지점 분리 — 다른 지점의 줄은 읽지도 덮지도 않는다", () => {
+  it("목록 · 인사이트 칸 · 학교별 id 는 그 지점 것만 · 같은 id 로 다른 지점이 쓰면 덮지 않는다", async () => {
+    const mine = insightRowId(BR, "MATH", { grade: "", schoolKey: null });
+    await upsertTrendRow(db, insightRec("", null), T0);
+    const before = await loadInsightRow(db, mine);
+
+    const theirSchool = {
+      id: schoolTrendRowId(OTHER, "MATH", "중1", "한빛중"),
+      branchId: OTHER,
+      subject: "MATH",
+      grade: "중1",
+      period: "2026-12",
+      schoolName: "한빛중",
+      trendData: {},
+      trendSummary: { focusAreas: [] },
+      sampleSize: 9,
+    };
+    await upsertTrendRow(db, theirSchool, T0);
+    await upsertTrendRow(
+      db,
+      {
+        ...insightRec("", null),
+        id: insightRowId(OTHER, "MATH", { grade: "", schoolKey: null }),
+        branchId: OTHER,
+      },
+      T0,
+    );
+    // 다른 지점이 내 줄의 id 로 써도 덮이지 않는다
+    await upsertTrendRow(
+      db,
+      { ...insightRec("", null), branchId: OTHER, sampleSize: 99 },
+      T0,
+    );
+    expect(await loadInsightRow(db, mine)).toEqual(before);
+
+    const list = await listSchoolTrendRows(db, {
+      branchId: BR,
+      subject: "MATH",
+      excludePeriod: "ai-insight",
+    });
+    expect(list.map((r) => r.id)).not.toContain(theirSchool.id);
+    expect(list.every((r) => r.id.startsWith(`school:${BR}:`))).toBe(true);
+    expect(
+      (await loadInsightRows(db, BR, "MATH")).every((r) =>
+        r.id.startsWith(`insight:${BR}:`),
+      ),
+    ).toBe(true);
+    expect(await loadSchoolRowIds(db, BR, "MATH")).not.toContain(
+      theirSchool.id,
+    );
+    expect(await loadSchoolRowIds(db, OTHER, "MATH")).toEqual([theirSchool.id]);
+  });
+
+  it("학년을 주면 그 학년 줄만(원본 API 와 같다 — 화면은 학교명만 보낸다)", async () => {
+    const grades = (grade?: string) =>
+      listSchoolTrendRows(db, {
+        branchId: BR,
+        subject: "MATH",
+        excludePeriod: "ai-insight",
+        ...(grade ? { grade } : {}),
+      }).then((rows) => rows.map((r) => r.grade).sort());
+    expect(await grades()).toEqual(["고1", "중1"]);
+    expect(await grades("중1")).toEqual(["중1"]);
+    expect(await grades("중3")).toEqual([]);
+  });
+});
+
 describe("cron 의 SQL — 지점 상태 · 표시 줄 · 잠금과 임대", () => {
   it("지점마다 시험지 수와 가장 늦은 변경 시각(ISO)", async () => {
     await pg.exec(`INSERT INTO mathlab_exam_paper VALUES

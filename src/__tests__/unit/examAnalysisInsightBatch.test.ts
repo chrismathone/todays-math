@@ -671,6 +671,45 @@ describe("exam_scope.fileSha256 — 올린 파일의 sha256 을 칸 추가 없�
     });
   });
 
+  it("해시가 없는 시험지(복사해 온 장)는 메타 열쇠(학교 · 학년 · 과목 · 연도 · 학기 · 중간/기말 · 문항 수)로만 가른다", () => {
+    const meta = {
+      topics: [],
+      examYear: 2026,
+      examSemester: 1,
+      examCategory: "MIDTERM",
+    };
+    const copied = (over: Partial<InsightPaper> = {}) => {
+      const examScope = over.examScope ?? meta;
+      return paper({
+        ...over,
+        examScope,
+        fileHashes: readFileHashes(examScope),
+      });
+    };
+    const a = copied();
+    const b = copied({ schoolName: "한빛 중학교" });
+    const uploaded = copied({ examScope: withFileHashes(meta, [H1]) });
+    const final = copied({ examScope: { ...meta, examCategory: "FINAL" } });
+    const otherCount = copied({ questionCount: 23 });
+    const otherGrade = copied({ grade: "중2" });
+    expect([a, b].map((p) => p.fileHashes)).toEqual([null, null]);
+    const { representatives, duplicateOf } = dedupeExams([
+      a,
+      b,
+      uploaded,
+      final,
+      otherCount,
+      otherGrade,
+    ]);
+    expect(representatives.map((p) => p.id)).toEqual([
+      a.id,
+      final.id,
+      otherCount.id,
+      otherGrade.id,
+    ]);
+    expect(duplicateOf).toEqual({ [b.id]: a.id, [uploaded.id]: a.id });
+  });
+
   it("읽기 — 없거나 모양이 다르면 null(파일로는 합치지 않는다)", () => {
     expect(readFileHashes({ fileSha256: [H1, "xyz"] })).toEqual([H1]);
     expect(readFileHashes({ fileSha256: "a" })).toBeNull();
