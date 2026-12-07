@@ -8,7 +8,9 @@
  *  - 문항 칸 — 발문 · 배점 · 주어진 문장 · 지문 · 각주 · 보기 ①~⑤(표 보기는 머리줄 + 칸) · 도표 설명.
  *  - 읽기 보기는 `<u>…</u>` 만 밑줄로(`EnglishUnderlineText`), 다른 꺾쇠는 글자 그대로 — HTML 로 넣지 않는다.
  *    빈칸 `_____` · `(   )` · `[x/y]` · 문단 사이 빈 줄 · 대화 줄바꿈은 그대로(`white-space: pre-wrap`).
- *  - 수학 칸(LaTeX · 정답 · 해설 · 난이도 · 도형 · 출력 고르기)은 없다.
+ *  - 수학 칸(LaTeX · 정답 · 해설 · 난이도 · 도형)은 없다.
+ *  - 바닥의 «출력»(원본 이미지 · 인식한 텍스트)과 «담음 · 반영 전 · 반영»은 수학 카드와 같은 자리(④ — 2026-12-08). 지금 조각을 다
+ *    읽은 문항만 «인식한 텍스트»를 고를 수 있다(`studioEnglishOutput.ts`).
  */
 import { useState, type ReactNode } from "react";
 
@@ -36,6 +38,12 @@ import {
   type StudioEnglishHeadDraft,
 } from "./studioEnglishRead";
 import type { StudioCrop, StudioEnglishPart } from "./studioHelpers";
+import { studioCartLabel, type StudioCartState } from "./studioCart";
+import { StudioCartChip } from "./StudioCartPanel";
+import {
+  englishExtractReadOf,
+  studioEnglishOutputMode,
+} from "./studioEnglishOutput";
 import { studioCropWorkKind, studioWorkName } from "./studioWorkNames";
 import WorkProgress from "./WorkProgress";
 import styles from "./StudioReviewPane.module.css";
@@ -216,6 +224,8 @@ export default function StudioEnglishReviewCard({
   onRun,
   onCancel,
   onRetry,
+  cartState,
+  onReflect,
 }: {
   crop: StudioCrop;
   activeId: string;
@@ -227,11 +237,20 @@ export default function StudioEnglishReviewCard({
   onRun: (action: Action, ids: string[]) => void;
   onCancel: (id: string, action: Action) => void;
   onRetry: (id: string, action: Action) => void;
+  /** 담은 목록에서 이 문항의 자리(«담음» · «반영 전») — 수학 카드와 같다 */
+  cartState?: (crop: StudioCrop) => StudioCartState;
+  onReflect?: (id: string) => void;
 }) {
   const english = crop.english!;
   const label = studioEnglishLabel(english);
   const heads = studioEnglishCropHeads(english, review.heads);
   const state = studioEnglishCropReadState(english, review.heads);
+  // ④ 로 나갈 방식 — 지금 조각을 다 읽지 않았으면 원본 이미지(수학 «인식 전»과 같다)
+  const output = studioEnglishOutputMode(
+    crop,
+    englishExtractReadOf(crop, review.heads),
+  );
+  const cart = cartState?.(crop);
   const fields = english.read?.fields;
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(() => studioEnglishQuestionDraft(fields));
@@ -600,6 +619,25 @@ export default function StudioEnglishReviewCard({
           </p>
         ))}
       <div className={styles.cardFooter}>
+        <label>
+          출력
+          <select
+            aria-label={`문항 ${label} 출력 방식`}
+            value={output.mode}
+            disabled={editing || locked}
+            title={locked ? LOCKED_HINT : undefined}
+            onChange={(event) =>
+              onUpdate(crop.id, {
+                mode: event.target.value as StudioCrop["mode"],
+              })
+            }
+          >
+            <option value="image">원본 이미지</option>
+            <option value="text" disabled={!output.canText}>
+              인식한 텍스트
+            </option>
+          </select>
+        </label>
         {locked && <span className={styles.lockNote}>{LOCKED_HINT}</span>}
         <button
           type="button"
@@ -608,6 +646,22 @@ export default function StudioEnglishReviewCard({
         >
           {locked ? "검수 완료 취소" : "이 문항 검수 완료"}
         </button>
+        {/* 수학 카드와 같은 자리 — 표시와 «반영»은 한 덩어리로 줄 오른쪽 끝 */}
+        {cart && studioCartLabel(cart) && (
+          <span className={styles.cartSlot} data-studio-cart-slot>
+            <StudioCartChip state={cart} />
+            {cart === "stale" && onReflect && (
+              <button
+                type="button"
+                aria-label={`문항 ${label} 고친 내용 반영`}
+                disabled={busy || editing}
+                onClick={() => onReflect(crop.id)}
+              >
+                반영
+              </button>
+            )}
+          </span>
+        )}
       </div>
     </article>
   );

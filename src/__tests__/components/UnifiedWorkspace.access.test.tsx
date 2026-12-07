@@ -33,6 +33,8 @@ import {
   DRAFT_STORE_KEY,
 } from "@/components/unified/draftStore";
 import { privateServer } from "../fixtures/privateCloud";
+import { englishExtractSample } from "../fixtures/englishExtractSheet";
+import type { StudioProblem } from "@/components/unified/types";
 
 const mocks = vi.hoisted(() => ({
   replace: vi.fn(),
@@ -257,11 +259,17 @@ function StudioProbe({
   canExport,
   documentId,
   onExport,
+  onAdd,
+  picked,
+  stepRequest,
   subject = "math",
 }: {
   canExport: boolean;
   documentId?: string;
   onExport: () => void;
+  onAdd?: (problems: StudioProblem[]) => void;
+  picked?: StudioProblem[];
+  stepRequest?: { step: string };
   subject?: "math" | "english";
 }) {
   const [value, setValue] = useState("");
@@ -282,6 +290,15 @@ function StudioProbe({
       </button>
       <span data-testid="studio-document-id">{documentId ?? ""}</span>
       <span data-testid="studio-subject">{subject}</span>
+      <span data-testid={`studio-picked-${subject}`}>
+        {picked?.map((problem) => problem.id).join(",") ?? ""}
+      </span>
+      <span data-testid={`studio-step-${subject}`}>{stepRequest?.step}</span>
+      {subject === "english" && (
+        <button onClick={() => onAdd?.(englishExtractSample())}>
+          영어 문항 담기
+        </button>
+      )}
     </>
   );
 }
@@ -1835,8 +1852,9 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
       screen.getAllByTestId("studio-subject").map((item) => item.textContent),
     ).toEqual(["english"]);
     expect(screen.getByTestId("studio-document-id")).toBeEmptyDOMElement();
+    // ④ 양식 구성 · 출력은 수학 «문제 추출»과 같은 출력 권한으로 열린다(2026-12-08)
     expect(screen.getByTestId("studio-export-access")).toHaveTextContent(
-      "false",
+      "true",
     );
     expect(screen.queryByRole("heading", { name: "영어 패널" })).toBeNull();
 
@@ -1856,6 +1874,66 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
     expect(brand()).toHaveAccessibleName("제품 고르기 — 오늘 영어");
     expect(window.location.hash).toBe("#english-studio");
     expect(mocks.studioMount).toHaveBeenCalledTimes(2);
+  });
+
+  it("영어 «문제 추출» ④ — 담은 목록은 수학 시험지와 따로, 화면은 수학 ④ 그대로, «2 문항 검토»는 영어판 ③ 으로", async () => {
+    render(
+      <UnifiedWorkspace
+        initialData={initialData}
+        allowedMenus={ALL}
+        currentUser={{ ...user, isAdmin: true, isSuperAdmin: true }}
+      />,
+    );
+    fireEvent.click(brand());
+    fireEvent.click(screen.getByRole("option", { name: "오늘 영어" }));
+    await screen.findByRole("heading", { name: "영어 패널" });
+    fireEvent.click(nav().getByRole("button", { name: "문제 추출" }));
+    fireEvent.click(screen.getByRole("button", { name: "영어 문항 담기" }));
+    expect(screen.getByTestId("studio-picked-english")).toHaveTextContent(
+      "sample-3,sample-4,sample-5,sample-19",
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "자료 출력 단계 열기" }),
+    );
+    // 수학 ④ 와 같은 화면 — 영어 작업실은 숨는다(같은 주소)
+    expect(
+      await screen.findByRole("heading", { name: "시험지 만들기" }),
+    ).toBeVisible();
+    expect(window.location.hash).toBe("#english-studio");
+    expect(screen.queryByRole("heading", { name: "자료 패널" })).toBeNull();
+    const steps = within(
+      screen.getByRole("navigation", { name: "제작 단계 이동" }),
+    );
+    expect(
+      steps.getByRole("button", { name: /3 양식 구성·출력 4/ }),
+    ).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("tab", { name: /문제 순서/ }));
+    expect(
+      within(screen.getByRole("tabpanel", { name: /문제 순서/ }))
+        .getAllByRole("listitem")
+        .map((item) => item.querySelector("strong")?.textContent),
+    ).toEqual(["1쪽 3번", "1쪽 4번", "1쪽 5번", "2쪽 19번"]);
+    expect(
+      screen.queryByRole("checkbox", { name: /정답 · 해설지 포함/ }),
+    ).toBeNull();
+
+    // «2 문항 검토» — 영어 작업실의 ③ 으로(담은 목록은 그대로)
+    fireEvent.click(steps.getByRole("button", { name: /2 문항 검토/ }));
+    expect(screen.getByRole("heading", { name: "자료 패널" })).toBeVisible();
+    expect(screen.getByTestId("studio-step-english")).toHaveTextContent(
+      "review",
+    );
+    expect(screen.queryByRole("heading", { name: "시험지 만들기" })).toBeNull();
+    expect(screen.getByTestId("studio-picked-english")).toHaveTextContent(
+      "sample-3,sample-4,sample-5,sample-19",
+    );
+
+    // 수학 시험지에는 영어 문항이 없다
+    act(() => {
+      window.history.pushState(null, "", "/#studio");
+      window.dispatchEvent(new Event("popstate"));
+    });
+    expect(screen.getByTestId("studio-picked-math")).toBeEmptyDOMElement();
   });
 
   it("«문제 추출»(studio) 권한이 없으면 영어 옆 메뉴에 없고, 영어 메뉴가 없는 계정은 #english-studio 로 영어에 들어오지 못한다", async () => {

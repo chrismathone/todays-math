@@ -1,0 +1,39 @@
+"use client";
+
+import { useState } from "react";
+
+import EnglishExtractOutput from "@/components/english/EnglishExtractOutput";
+import type { StudioProblem } from "@/components/unified/types";
+import { ENGLISH_EXTRACT_PRINT_DEFAULT } from "@/components/unified/useEnglishExtractCart";
+
+import { englishExtractSample } from "./sample";
+
+/** 견본 문항을 담은 ④ — 차례 · 빼기 · 서식은 이 화면 안에서만 바뀐다(저장하지 않는다). */
+export function EnglishExtractPaperPreview() {
+  const [picked, setPicked] = useState<StudioProblem[]>(englishExtractSample);
+  const [print, setPrint] = useState(ENGLISH_EXTRACT_PRINT_DEFAULT);
+  return (
+    <EnglishExtractOutput
+      picked={picked}
+      onReorder={setPicked}
+      onRemove={(problem) =>
+        setPicked((current) => current.filter((item) => item.id !== problem.id))
+      }
+      print={print}
+      onTitleChange={(title) => setPrint((current) => ({ ...current, title }))}
+      onOptionsChange={(patch) =>
+        setPrint((current) => ({
+          ...current,
+          options: { ...current.options, ...patch },
+        }))
+      }
+      onMetaChange={(patch) =>
+        setPrint((current) => ({
+          ...current,
+          meta: { ...current.meta, ...patch },
+        }))
+      }
+      onGoToStep={() => undefined}
+    />
+  );
+}

@@ -10,6 +10,7 @@ import { arithmeticTypeTitle } from "@/lib/arithmetic-v2/presentation/text";
 import { arithmeticGroupInstructionMarkup } from "@/lib/arithmeticOutputLayout";
 import { PAPER_COLORS } from "../tokens";
 import { readablePaperColor } from "../readableColor";
+import { EnglishExtractHeadsSlot } from "../EnglishPrintRenderer";
 import type { PrintOptions, PrintTemplate, ProblemReview } from "../types";
 
 /** One shared first row, also rendered unchanged by the measurement pass. */
@@ -34,6 +35,8 @@ export function ProblemHeader({
   const metadata = [topic, difficulty].filter(Boolean).join(" · ");
   return (
     <>
+      {/* 오늘 영어 «문제 추출»의 같이 쓰는 머리 — 묶음의 첫 문항 번호 위에 한 번(그릴 머리가 없으면 아무것도 없다) */}
+      <EnglishExtractHeadsSlot problem={problem} />
       {sectionHeading && (
         <h3
           data-arithmetic-type-heading

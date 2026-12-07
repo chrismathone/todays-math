@@ -1,0 +1,135 @@
+/**
+ * 오늘 영어 «문제 추출» ④ 양식 구성 · 출력(2026-12-08 원장님 «수학과 동일한 프로그래스») — 영어판 작업실이 담는 문항.
+ *
+ * 수학은 크롭을 `studioProblem` 으로 시험지 문항으로 바꾼다. 영어는 그 위에 영어 칸(`englishExtract`)을 더한다.
+ *  - 글 모드: ③ 에서 읽은 칸(문항 · 같이 쓰는 머리)을 싣는다. 영어 글은 `content` 에 넣지 않는다 — 수학 파서
+ *    (`NativeProblem` · `parseProblemContent` · KaTeX)는 `$15` 를 수식으로 읽는다. 지면은 영어 렌더러가 그린다.
+ *  - 그림 모드: 이어 붙인 한 장(`croppedImage` — 머리 조각 + 본문 조각).
+ *  - 기본은 읽은 칸이 있으면 글, 도표 · 그림이 있는 문항(`figure != null`)은 그림 — 도표만 따로 잘라 둔 것이 없다.
+ *    원장님이 고른 것(`modeManual`)이 이긴다.
+ *  - 지금 조각을 다 읽지 않았으면(③ 의 «unread» · «다시 읽기 필요») 글을 고를 수 없고 그림으로 나간다 — 수학이 문자 인식
+ *    전인 크롭을 원본 이미지로 내는 것과 같다(`studioProblem` — 글 모드여도 인식한 글이 없으면 그림). 옛 칸은 지금 조각과
+ *    다른 글일 수 있어 싣지 않는다.
+ * 담은 목록 · «담음» · «반영 전»은 수학 장부(`studioCart.ts`)에 영어 칸 비교를 더한다 — 머리를 고쳐도 문항 판 번호는 그대로라
+ * (`studioEnglishHeadEdited`) 판 번호만 보면 옛 머리가 지면에 남는다.
+ */
+import type {
+  EnglishExtractGroupFields,
+  EnglishExtractQuestionFields,
+} from "@/contracts/englishExtract.contract";
+import {
+  studioCartState,
+  type StudioCartRemoval,
+  type StudioCartState,
+} from "./studioCart";
+import type { StudioEnglishHeadRead } from "./studioEnglishExtract";
+import { studioEnglishCropReadState } from "./studioEnglishRead";
+import { studioProblem, type StudioCrop } from "./studioHelpers";
+import type {
+  StudioEnglishExtract,
+  StudioEnglishExtractHead,
+  StudioProblem,
+} from "./types";
+
+/** ③ 에서 읽은 칸 — 지금 조각을 다 읽은 문항만 있다(아니면 문항 칸 null · 머리 없음). */
+export interface StudioEnglishRead {
+  question: EnglishExtractQuestionFields | null;
+  heads: { key: string; fields: EnglishExtractGroupFields | null }[];
+}
+
+type Heads = Readonly<Record<string, StudioEnglishHeadRead>> | undefined;
+
+/**
+ * ③ 의 읽은 칸 — 문항 칸은 크롭의 `english.read`, 머리 칸은 영어 작업의 `heads[머리 열쇠]`(`studioEnglishRead.ts`).
+ * 읽기 상태(`studioEnglishCropReadState`)가 «read» 일 때만 꺼낸다.
+ */
+export function englishExtractReadOf(
+  crop: StudioCrop,
+  heads: Heads,
+): StudioEnglishRead {
+  const english = crop.english;
+  if (!english?.read || studioEnglishCropReadState(english, heads) !== "read")
+    return { question: null, heads: [] };
+  return {
+    question: english.read.fields,
+    heads: english.groupKeys.flatMap((key) => {
+      const head = heads?.[key];
+      // 조각이 없는 머리 열쇠는 읽기 묶음에 없다(`studioEnglishReadBundle`) — 지면에도 그리지 않는다
+      return head ? [{ key, fields: head.fields }] : [];
+    }),
+  };
+}
+
+/** 이 문항이 나갈 방식과, 글을 고를 수 있는지(문항 칸 · 머리 칸이 다 있을 때만). */
+export function studioEnglishOutputMode(
+  crop: StudioCrop,
+  read: StudioEnglishRead,
+): { mode: "text" | "image"; canText: boolean } {
+  const canText =
+    read.question !== null && read.heads.every((head) => head.fields !== null);
+  if (!canText || !read.question) return { mode: "image", canText: false };
+  if (crop.modeManual) return { mode: crop.mode, canText };
+  return { mode: read.question.figure ? "image" : "text", canText };
+}
+
+/** 시험지 문항에 실을 영어 칸 — 그림 모드면 문항 칸 · 머리 칸이 없다. */
+export function studioEnglishExtractFields(
+  crop: StudioCrop,
+  read: StudioEnglishRead,
+): StudioEnglishExtract {
+  const text =
+    studioEnglishOutputMode(crop, read).mode === "text" && read.question;
+  return {
+    mode: text ? "text" : "image",
+    label: crop.english?.label ?? "",
+    question: text ? read.question : null,
+    heads: text
+      ? read.heads.map((head): StudioEnglishExtractHead => ({
+          key: head.key,
+          fields: head.fields!,
+        }))
+      : [],
+  };
+}
+
+/** 영어판 작업실의 크롭 → 시험지 문항. 영어 글은 영어 칸에만 있다. */
+export function studioEnglishExtractProblem(
+  crop: StudioCrop,
+  read: StudioEnglishRead,
+): StudioProblem {
+  const englishExtract = studioEnglishExtractFields(crop, read);
+  return {
+    ...studioProblem(crop),
+    // 수학 파서가 영어 글을 읽지 않게 — 글 모드여도 content 는 비운다
+    content: "",
+    figureUrls: [],
+    figureDims: [],
+    figureSourceMm: [],
+    croppedImage: englishExtract.mode === "text" ? undefined : crop.image,
+    englishExtract,
+  };
+}
+
+const extractKey = (value: StudioEnglishExtract | undefined) =>
+  value
+    ? JSON.stringify([value.mode, value.label, value.question, value.heads])
+    : "";
+
+/**
+ * 담은 목록에서 이 문항의 자리 — 수학 장부(`studioCartState`)에, 담은 판의 영어 칸이 지금 내보낼 칸과 다르면 «반영 전».
+ * (머리를 고쳤거나 · 다시 읽어야 하게 됐거나 · 출력 방식을 바꿨다)
+ */
+export function studioEnglishCartState(
+  crop: StudioCrop,
+  read: StudioEnglishRead,
+  picked: readonly StudioProblem[],
+  removed: readonly StudioCartRemoval[],
+): StudioCartState {
+  const state = studioCartState(crop, [...picked], [...removed]);
+  if (state !== "picked") return state;
+  const entry = picked.find((problem) => problem.id === crop.id);
+  return extractKey(entry?.englishExtract) ===
+    extractKey(studioEnglishExtractFields(crop, read))
+    ? "picked"
+    : "stale";
+}

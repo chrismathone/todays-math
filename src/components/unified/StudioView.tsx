@@ -108,6 +108,12 @@ import {
   studioEnglishSaveHead,
   StudioEnglishSharedReads,
 } from "./studioEnglishRead";
+import {
+  englishExtractReadOf,
+  studioEnglishCartState,
+  studioEnglishExtractProblem,
+  studioEnglishOutputMode,
+} from "./studioEnglishOutput";
 import type { DevAiDetectedGrade } from "@/lib/dev-ai/contracts";
 import { useStudioDemo, useStudioDemoFile } from "./useStudioDemo";
 import {
@@ -871,8 +877,27 @@ export default function StudioView({
     pageCrops: storedCrops,
     onPageOrderChange,
   });
+  /**
+   * 크롭 → 시험지 문항. 영어판은 영어 칸(`englishExtract`)을 싣는다 — 글 모드는 ③ 에서 읽은 칸, 아니면 이어 붙인 한 장
+   * (④ — 2026-12-08 `studioEnglishOutput.ts`). 영어 글은 수학 본문(`content`)에 넣지 않는다.
+   */
+  const toProblem = (crop: StudioCrop) =>
+    english
+      ? studioEnglishExtractProblem(
+          crop,
+          englishExtractReadOf(crop, englishWork.heads),
+        )
+      : studioProblem(crop);
+  // 영어판은 담은 판의 영어 칸까지 견준다 — 머리를 고치면 문항 판 번호는 그대로라 판 번호만 보면 옛 머리가 나간다.
   const cartState = (crop: StudioCrop) =>
-    studioCartState(crop, cart.picked, cart.removed);
+    english
+      ? studioEnglishCartState(
+          crop,
+          englishExtractReadOf(crop, englishWork.heads),
+          cart.picked,
+          cart.removed,
+        )
+      : studioCartState(crop, cart.picked, cart.removed);
   const [cartOpen, setCartOpen] = useState(false);
   const cartToggle = useRef<HTMLButtonElement>(null);
   const cartPanelId = useId();
@@ -914,7 +939,7 @@ export default function StudioView({
         onlySolutionChanged(entry.studioCrop, crop),
       );
     });
-    if (reflect.length) cart.add(reflect.map(studioProblem));
+    if (reflect.length) cart.add(reflect.map(toProblem));
     // 장부(`cart`)는 매 렌더 새 객체다 — 판이 바뀐 문항이 있을 때만 위에서 걸러 넣는다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [solutionJobsDone, crops, cart.picked]);
@@ -2938,7 +2963,7 @@ export default function StudioView({
     // 적어 둔다 — ④ «원본 편집»으로 이 문항을 다시 열 때 검수 상태가 되살아나게.
     const crop = crops.find((item) => item.id === id);
     if (crop && studioCropStatusOnly(patch) && cartState(crop) === "picked")
-      cart.add([studioProblem(applyStudioCropEdit(crop, patch))]);
+      cart.add([toProblem(applyStudioCropEdit(crop, patch))]);
   }
 
   function selectCrop(id: string) {
@@ -3080,7 +3105,7 @@ export default function StudioView({
     cart.syncPageOrder();
     // 뺀 것은 건너뛴다 — 원장님 2026-09-21 확정 «안 넣는다». 뺀 것은 목록의 «다시 담기»로만.
     if (pendingCrops.length) {
-      cart.add(pendingCrops.map(studioProblem));
+      cart.add(pendingCrops.map(toProblem));
       setNotice(`${pendingCrops.length}문항을 내 시험지에 담았습니다.`);
     }
     if (exportAfter && (cart.picked.length || pendingCrops.length)) {
@@ -3106,7 +3131,7 @@ export default function StudioView({
   function reflectCrop(id: string) {
     const crop = crops.find((item) => item.id === id);
     if (!crop || cartState(crop) !== "stale") return;
-    cart.add([studioProblem(crop)]);
+    cart.add([toProblem(crop)]);
     setNotice("고친 내용을 시험지에 반영했습니다.");
   }
 
@@ -3127,7 +3152,7 @@ export default function StudioView({
   /** 목록 줄의 «다시 담기» — 작업실에 그 문항이 있으면 지금 판을, 없으면 뺄 때의 판을 되돌린다. */
   function restoreToCartFromStudio(problem: StudioProblem) {
     const crop = crops.find((item) => item.id === problem.id);
-    cart.restore(crop ? studioProblem(crop) : problem);
+    cart.restore(crop ? toProblem(crop) : problem);
     setNotice("문제를 다시 담았습니다.");
   }
 
@@ -3768,9 +3793,10 @@ export default function StudioView({
           }
           canOrder={sources.length > 0 && !studioAi.running && !busy}
           canCrop={livePages.length > 0 && !busy && !studioAi.running}
-          // ③ 은 문항이 있으면 연다(영어판도 같다 — 넘어갈 때 읽는다). 영어판은 ④ 양식 구성을 세우지 않는다.
+          // ③ 은 문항이 있으면 연다(영어판도 같다 — 넘어갈 때 읽는다). 영어판 ④ 는 셸이 열어 줄 때만 세운다
+          // (갈 수 없는 자리는 흐리게도 세우지 않는다 — 수학은 늘 세우고 권한으로 흐린다).
           canReview={crops.length > 0}
-          showExport={!english}
+          showExport={!english || canExport}
           cropStepLabel={english ? "문제 잘라내기" : undefined}
           canExport={canExport && !compositionBlocked}
           canCompose={cart.picked.length + pendingCount > 0}
@@ -4513,7 +4539,14 @@ export default function StudioView({
                   const title = crop.english
                     ? studioEnglishLabel(crop.english)
                     : `문제 ${String(index + 1).padStart(2, "0")}`;
-                  const detail = `${crop.page}쪽 · ${crop.grade} · ${crop.mode === "text" && crop.content.trim() ? "텍스트" : "이미지"}`;
+                  // 영어판은 ④ 로 나갈 방식(읽은 칸이 있어야 텍스트) — 영어 글은 `content` 에 없다
+                  const textOut = crop.english
+                    ? studioEnglishOutputMode(
+                        crop,
+                        englishExtractReadOf(crop, englishWork.heads),
+                      ).mode === "text"
+                    : crop.mode === "text" && crop.content.trim();
+                  const detail = `${crop.page}쪽 · ${crop.grade} · ${textOut ? "텍스트" : "이미지"}`;
                   return (
                     <button
                       key={crop.id}
@@ -4691,9 +4724,11 @@ export default function StudioView({
             picked={cart.picked}
             removed={cart.removed}
             canExport={canExport}
+            stateOf={english ? cartState : undefined}
             onJump={(id) => {
               setCartOpen(false);
               setStep("review");
+              armEnglishReads();
               selectCrop(id);
             }}
             onRemove={removeFromCart}
@@ -4937,7 +4972,7 @@ export default function StudioView({
               <span>
                 {!crops.length
                   ? "원본을 가져와 첫 문제를 선택하세요"
-                  : english
+                  : english && !canExport
                     ? `${reviewedCount}문항 검수 완료`
                     : `${reviewedCount}문항 검수 완료 · 이 원본 ${pickedHereCount}문항 담음 · ${pendingCount}문항 추가 예정`}
               </span>
@@ -4974,7 +5009,7 @@ export default function StudioView({
                 <Icon name="arrow" />
               </button>
             </>
-          ) : english ? null : (
+          ) : english && !canExport ? null : (
             <>
               {/* 시험지 전체의 담은 수 — 1280px 에서 위 «M문항 담음» 줄이 숨어도 개수가 여기 남는다. */}
               <button
@@ -5047,7 +5082,7 @@ export default function StudioView({
         <h2 id={restartTitleId}>새로 시작할까요?</h2>
         <p id={restartDescriptionId}>
           원본과 자른 문제, 검수 내용을 지웁니다.
-          {!english && (
+          {(!english || canExport) && (
             <>
               <br />
               이미 내 시험지에 담은 문항은 유지됩니다.

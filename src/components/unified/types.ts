@@ -5,8 +5,36 @@ import type { StudioCrop } from "./studioHelpers";
 import type { EnglishBankQuestion } from "@/contracts/englishQuestionBank.contract";
 import type { QuestionRepresentation } from "@/contracts/questionFormats.contract";
 import type { NativeDescriptivePrint } from "@/lib/print/descriptive";
+// 계약은 zod 만 부른다 — 영어 모듈이 아니다(영어 울타리 밖)
+import type {
+  EnglishExtractGroupFields,
+  EnglishExtractQuestionFields,
+} from "@/contracts/englishExtract.contract";
 
 export type SchoolLevel = "elementary" | "secondary";
+
+/** 오늘 영어 «문제 추출»의 같이 쓰는 머리 — 열쇠는 묶기의 머리 열쇠. */
+export interface StudioEnglishExtractHead {
+  key: string;
+  fields: EnglishExtractGroupFields;
+}
+
+/**
+ * 오늘 영어 «문제 추출» 문항(2026-12-08 «수학과 동일한 프로그래스»)의 지면 칸. 은행 문항(`english`)과 다른 칸이다.
+ * 글 모드는 영어 렌더러(`EnglishPrintRenderer` 의 `ExtractQuestion` · `ExtractHeads`)만 그린다 — 영어 글은
+ * `content` 에 넣지 않아 수학 파서 · KaTeX 를 타지 않는다. 그림 모드는 `croppedImage`(이어 붙인 한 장)다.
+ */
+export interface StudioEnglishExtract {
+  mode: "text" | "image";
+  /** 인쇄된 이름 — "5" · "서술형 1" · ""(모름). */
+  label: string;
+  /** 글 모드의 문항 칸 — 그림 모드는 null. 배점(`points`)은 데이터에만 두고 지면에 찍지 않는다. */
+  question: EnglishExtractQuestionFields | null;
+  /** 이 문항에 붙는 머리(차례대로) — 글 모드만. */
+  heads: StudioEnglishExtractHead[];
+  /** 지면에서 이 문항 앞에 그리는 머리 — ④ 가 지면 차례로 정한다(범위는 지면 번호). 없으면 안 그린다. */
+  drawHeads?: StudioEnglishExtractHead[];
+}
 
 export interface StudioProblem {
   /** Render-only r2 author payload; not part of saved worksheet schemas. */
@@ -29,6 +57,8 @@ export interface StudioProblem {
     displayNumber: number;
     includePassage: boolean;
   };
+  /** 오늘 영어 «문제 추출» 문항 — 위 은행 문항(`english`)과 따로다. */
+  englishExtract?: StudioEnglishExtract;
   ocr?: MathgenProblemData;
   /** Full, nonrecursive source/edit snapshot; printable URLs remain derived output. */
   studioCrop?: StudioCrop;

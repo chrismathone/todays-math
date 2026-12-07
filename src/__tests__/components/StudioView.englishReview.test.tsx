@@ -257,10 +257,15 @@ function pdf(name: string) {
   });
   return file;
 }
-function open() {
+function open(props: Partial<Parameters<typeof StudioView>[0]> = {}) {
   return render(
     <DevAiProvider>
-      <StudioView subject="english" onAdd={vi.fn()} onExport={vi.fn()} />
+      <StudioView
+        subject="english"
+        onAdd={vi.fn()}
+        onExport={vi.fn()}
+        {...props}
+      />
     </DevAiProvider>,
   );
 }
@@ -393,9 +398,12 @@ describe("③ 읽기 — 머리는 한 번, 문항은 본문 조각만", () => {
     // 빈칸 · 괄호 칸 · 대괄호 고르기 · 대화 줄바꿈 · 문단 사이 빈 줄은 그대로, 지문 속 <u> 도 밑줄
     expect(passageField.textContent).toBe(passage.replace(/<\/?u>/g, ""));
     expect(passageField.querySelector("u")).toHaveTextContent("this");
-    // 수학 칸은 없다
-    for (const name of [/정답/, /해설/, /출력/, /도형/, /배점 표시/])
+    // 수학 칸은 없다 — «출력»(원본 이미지 · 인식한 텍스트)은 수학 카드와 같은 자리에 있다(④ — en-x-output)
+    for (const name of [/정답/, /해설/, /도형/, /배점 표시/])
       expect(within(three).queryByText(name)).toBeNull();
+    expect(
+      within(three).getByRole("combobox", { name: "문항 3 출력 방식" }),
+    ).toHaveDisplayValue("인식한 텍스트");
     expect(screen.queryByRole("checkbox", { name: "배점 표시" })).toBeNull();
     // 모델 경고는 수학 경고 줄 꼴로 — 5번은 2쪽
     goToPage(1);
@@ -885,5 +893,133 @@ describe("리드 검토(2026-12-08) — 읽기 경로", () => {
     await waitFor(() =>
       expect(within(card("3")).getByText("인식 완료")).toBeVisible(),
     );
+  });
+});
+
+/**
+ * ④ 로 담기(2026-12-08 · en-x-output) — 수학 ③ 과 같은 자리 · 같은 단추(«담은 문항» · «N문항 담기» · «담고 내보내기»),
+ * 카드 바닥의 «출력» · «담음» · «반영 전» · «반영». 담는 문항은 영어 칸(`englishExtract`)을 싣고, 영어 글은 수학 본문에 없다.
+ */
+describe("④ 로 담기 — 수학 ③ 과 같은 자리", () => {
+  type Added = import("@/components/unified/types").StudioProblem[];
+  const added = (onAdd: ReturnType<typeof vi.fn>, call = -1) =>
+    onAdd.mock.calls.at(call)![0] as Added;
+  const byLabel = (problems: Added, label: string) =>
+    problems.find((problem) => problem.englishExtract?.label === label)!;
+
+  it("다 읽으면 «29문항 담기» — 읽은 칸을 글 모드로 싣고(머리 포함), 영어 글은 수학 본문에 넣지 않는다", async () => {
+    const onAdd = vi.fn();
+    const onExport = vi.fn();
+    open({ onAdd, onExport });
+    await startExam();
+    await review();
+    await readAll();
+    expect(screen.getByRole("button", { name: /담은 문항 0/ })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "29문항 담기" }));
+    const problems = added(onAdd);
+    expect(problems).toHaveLength(29);
+    const three = byLabel(problems, "3");
+    expect(three.englishExtract).toMatchObject({
+      mode: "text",
+      label: "3",
+      question: { prompt: prompt3, passage, points: 2.7 },
+    });
+    expect(three.englishExtract!.heads).toHaveLength(1);
+    expect(three.englishExtract!.heads[0]!.fields.instruction).toMatch(
+      /^\[머리 \d\] 다음 글을 읽고/,
+    );
+    expect(problems.every((problem) => problem.content === "")).toBe(true);
+    expect(three.croppedImage).toBeUndefined();
+    goToPage(0);
+    await screen.findByRole("article", { name: "문항 3 인식 결과" });
+    expect(within(card("3")).getByText("담음")).toBeVisible();
+    expect(screen.getByRole("button", { name: /담은 문항 29/ })).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: /내보내기/ }));
+    expect(onExport).toHaveBeenCalledTimes(1);
+  });
+
+  it("«출력»을 원본 이미지로 바꾸면 «반영 전» — «반영»이 이어 붙인 한 장으로 다시 담는다", async () => {
+    const onAdd = vi.fn();
+    open({ onAdd });
+    await startExam();
+    await review();
+    await readAll();
+    fireEvent.click(screen.getByRole("button", { name: "29문항 담기" }));
+    goToPage(0);
+    await screen.findByRole("article", { name: "문항 3 인식 결과" });
+    fireEvent.change(
+      within(card("3")).getByRole("combobox", { name: "문항 3 출력 방식" }),
+      { target: { value: "image" } },
+    );
+    expect(within(card("3")).getByText("반영 전")).toBeVisible();
+    fireEvent.click(
+      within(card("3")).getByRole("button", { name: "문항 3 고친 내용 반영" }),
+    );
+    const [three] = added(onAdd);
+    expect(three!.englishExtract).toMatchObject({
+      mode: "image",
+      label: "3",
+      question: null,
+      heads: [],
+    });
+    expect(three!.croppedImage).toMatch(/^data:image\//);
+    expect(within(card("3")).getByText("담음")).toBeVisible();
+  });
+
+  it("같이 쓰는 머리를 고치면 그 머리를 쓰는 담은 문항(3 · 4)이 «반영 전» — 판 번호가 그대로여도", async () => {
+    const onAdd = vi.fn();
+    open({ onAdd });
+    await startExam();
+    await review();
+    await readAll();
+    fireEvent.click(screen.getByRole("button", { name: "29문항 담기" }));
+    goToPage(0);
+    await screen.findByRole("article", { name: "문항 4 인식 결과" });
+    fireEvent.click(
+      within(card("4")).getByRole("button", { name: "내용 수정" }),
+    );
+    fireEvent.change(within(card("4")).getByLabelText("발문 줄"), {
+      target: { value: "[3~4] 고친 발문 줄" },
+    });
+    fireEvent.click(within(card("4")).getByRole("button", { name: "저장" }));
+    expect(within(card("3")).getByText("반영 전")).toBeVisible();
+    expect(within(card("4")).getByText("반영 전")).toBeVisible();
+    expect(within(card("1")).getByText("담음")).toBeVisible();
+    fireEvent.click(
+      within(card("3")).getByRole("button", { name: "문항 3 고친 내용 반영" }),
+    );
+    expect(added(onAdd)[0]!.englishExtract!.heads[0]!.fields.instruction).toBe(
+      "[3~4] 고친 발문 줄",
+    );
+  });
+
+  it("못 읽은 문항은 «인식한 텍스트»를 고를 수 없고 원본 이미지로 담긴다(수학 «인식 전»과 같다)", async () => {
+    readRespond = () => Response.json({ error: "읽기 실패" }, { status: 502 });
+    const onAdd = vi.fn();
+    open({ onAdd });
+    await startExam();
+    await review();
+    await waitFor(() => expect(reads().length).toBeGreaterThan(0));
+    await waitFor(() =>
+      expect(screen.queryAllByText(/문제 인식 (대기 )?중/)).toEqual([]),
+    );
+    goToPage(0);
+    await screen.findByRole("article", { name: "문항 3 인식 결과" });
+    const output = within(card("3")).getByRole("combobox", {
+      name: "문항 3 출력 방식",
+    });
+    expect(output).toHaveDisplayValue("원본 이미지");
+    expect(
+      within(output).getByRole("option", { name: "인식한 텍스트" }),
+    ).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "29문항 담기" }));
+    expect(
+      added(onAdd).every(
+        (problem) =>
+          problem.englishExtract?.mode === "image" &&
+          problem.croppedImage &&
+          problem.content === "",
+      ),
+    ).toBe(true);
   });
 });

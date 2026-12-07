@@ -46,6 +46,8 @@ interface Props {
   settingsSlots?: PrintOptionsSlots;
   /** Arithmetic output has a key only, with no solution pages. */
   answersOnly?: boolean;
+  /** 정답이 없는 지면(오늘 영어 «문제 추출») — 서식 설정에 «정답 · 해설» 칸이 없다. */
+  noAnswerKey?: boolean;
   /** Saved retry plans preserve both designated slots and cannot add, remove, or reorder. */
   fixedComposition?: boolean;
   /** Read-only plans have no workspace draft storage actions. */
@@ -94,6 +96,7 @@ export default function WorksheetEditor({
   sheetTag,
   settingsSlots,
   answersOnly = false,
+  noAnswerKey = false,
   fixedComposition = false,
   draftActions = true,
   beforeOutput,
@@ -496,6 +499,7 @@ export default function WorksheetEditor({
             >
               <PrintOptionsPanel
                 answersOnly={answersOnly}
+                noAnswerKey={noAnswerKey}
                 groupedArithmetic={Boolean(arithmeticRounds)}
                 title={title}
                 setTitle={setTitle}

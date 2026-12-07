@@ -75,6 +75,7 @@ import TodayMathMark from "@/components/brand/TodayMathMark";
 import { DevAiProvider } from "./useDevAi";
 import DevAiStatusPanel from "./DevAiStatusPanel";
 import s from "./Workroom.module.css";
+import { useEnglishExtractCart } from "./useEnglishExtractCart";
 import type { WorkspaceIdentity } from "./WorkspaceAccount";
 import type { FadingGate } from "@/lib/fading/enabled";
 import { SrsWorkspaceView } from "@/components/fading/teacher/SrsWorkspaceView";
@@ -201,6 +202,19 @@ const EnglishStudio = dynamic(
     ssr: false,
     loading: () => (
       <WorkProgress className={s.loading} label="오늘 영어를 여는 중입니다…" />
+    ),
+  },
+);
+/** 영어 «문제 추출» ④ — 수학 ④ 의 `WorksheetEditor` 를 영어 렌더러로 감싼 것(2026-12-08). 열 때 불러온다. */
+const EnglishExtractOutput = dynamic(
+  () => import("@/components/english/EnglishExtractOutput"),
+  {
+    ssr: false,
+    loading: () => (
+      <WorkProgress
+        className={s.loading}
+        label="시험지 미리보기를 준비하는 중입니다…"
+      />
     ),
   },
 );
@@ -690,6 +704,20 @@ function UnifiedWorkspaceContent({
     id: number;
   }>();
   const studioExportSequence = useRef(0);
+  /**
+   * 영어 «문제 추출» ④(2026-12-08 원장님 «수학과 동일한 프로그래스») — 담은 목록 · 서식은 수학 시험지(`selected` · 초안 ·
+   * 문제은행 · 배지)와 따로 둔다(`useEnglishExtractCart`). ④ 는 영어 작업실과 같은 주소(#english-studio)에서 작업실을 숨기고
+   * 띄운다 — 수학 ④ 가 작업실을 숨기고 뜨는 것과 같다. 단계 띠 «1 · 2»는 영어 작업실의 그 단계로 돌아간다.
+   */
+  const englishCart = useEnglishExtractCart();
+  const [englishStage, setEnglishStage] = useState<"studio" | "export">(
+    "studio",
+  );
+  const [englishStepRequest, setEnglishStepRequest] = useState<{
+    id: number;
+    step: "upload" | "crop" | "review";
+  }>();
+  const [englishCropCount, setEnglishCropCount] = useState<number>();
   const [extraction, setExtraction] = useState<{
     id?: string;
     version: number;
@@ -817,6 +845,8 @@ function UnifiedWorkspaceContent({
         return false;
       setView(next);
       if (next !== "studio") setStudioExportRequest(undefined);
+      // 옆 메뉴 «문제 추출»(영어)은 작업실로 — 수학 메뉴가 ④ 에서 작업실로 돌아가는 것과 같다
+      if (next === "english-studio") setEnglishStage("studio");
       setOpened((current) =>
         current.has(next) ? current : new Set([...current, next]),
       );
@@ -2233,26 +2263,63 @@ function UnifiedWorkspaceContent({
                 )}
               {/* 오늘의 영어(D-148) — 개념·SRS 블록과 같은 결로 마운트를 유지한다. `worksheetView` 에 넣지 않는다 */}
               {/*
-                영어 «문제 추출»(2026-12-07) — 수학 작업실을 그대로 쓰는 영어판을 따로 띄운다. 시험지 · 담기 · 계정 자료 ·
-                기출분석은 넘기지 않는다(작업실이 그 단추를 세우지 않는다). 수학 작업실과 상태를 나누지 않는다.
+                영어 «문제 추출»(2026-12-07) — 수학 작업실을 그대로 쓰는 영어판을 따로 띄운다. 계정 자료 · 기출분석은
+                넘기지 않는다(작업실이 그 단추를 세우지 않는다). 수학 작업실과 상태를 나누지 않는다 — 담은 목록도 영어 것(④ — 2026-12-08).
               */}
               {hydrated &&
                 can("english-studio") &&
                 (opened.has("english-studio") || view === "english-studio") && (
                   <main
-                    hidden={view !== "english-studio"}
+                    hidden={
+                      view !== "english-studio" || englishStage === "export"
+                    }
                     className={s.studioContent}
                   >
                     <StudioView
                       key={`english:${storageScope ?? "preview"}`}
                       subject="english"
-                      active={view === "english-studio"}
-                      onAdd={() => {}}
-                      onExport={() => {}}
-                      canExport={false}
+                      active={
+                        view === "english-studio" && englishStage === "studio"
+                      }
+                      picked={englishCart.picked}
+                      removed={englishCart.removed}
+                      onAdd={englishCart.add}
+                      onRemove={englishCart.remove}
+                      onRemoveAll={englishCart.removeAll}
+                      onRestore={englishCart.restore}
+                      onPageOrderChange={englishCart.pageOrderChange}
+                      onExport={() => {
+                        setEnglishStage("export");
+                        window.scrollTo({ top: 0, behavior: "instant" });
+                      }}
+                      canExport={canOutputFrom(allowedMenus, "studio")}
+                      stepRequest={englishStepRequest}
+                      onCropCountChange={setEnglishCropCount}
                       storageScope={storageScope}
                     />
                   </main>
+                )}
+              {hydrated &&
+                can("english-studio") &&
+                view === "english-studio" &&
+                englishStage === "export" && (
+                  <EnglishExtractOutput
+                    picked={englishCart.picked}
+                    onReorder={englishCart.reorder}
+                    onRemove={englishCart.remove}
+                    print={englishCart.print}
+                    onTitleChange={englishCart.changeTitle}
+                    onOptionsChange={englishCart.changeOptions}
+                    onMetaChange={englishCart.changeMeta}
+                    cropCount={englishCropCount}
+                    onGoToStep={(step) => {
+                      setEnglishStage("studio");
+                      setEnglishStepRequest((current) => ({
+                        id: (current?.id ?? 0) + 1,
+                        step,
+                      }));
+                    }}
+                  />
                 )}
               {canEnglish &&
                 ([...opened].some((item) => isEnglishPanelView(item)) ||

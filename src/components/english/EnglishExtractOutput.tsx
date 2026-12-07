@@ -1,0 +1,118 @@
+"use client";
+
+/**
+ * 오늘 영어 «문제 추출» ④ 양식 구성 · 출력(2026-12-08 원장님 «수학과 동일한 프로그래스» · «수학하고 같은 디자인하면되잖아»).
+ *
+ * 새 화면이 아니다 — 수학 ④ 의 `WorksheetEditor`(지면 · 인쇄 · PDF · HWPX · 단계 띠)를 영어 렌더러로 감싸 띄운다
+ * (본보기 `EnglishExamOutput`). 영어에서 다른 것은 지면에 영어 문항을 그리는 부품 하나다(`EnglishExtractQuestion`).
+ *  - 담은 목록은 셸(`UnifiedWorkspace`)이 수학 시험지와 **따로** 둔다 — 수학 초안 · 문제은행 · «시험지 구성» 배지와 섞이지 않는다.
+ *    계정 저장은 원장님 결정 대기라 하지 않는다(화면 상태 — 새로 고침하면 지워진다).
+ *  - 같이 쓰는 머리는 지면 차례대로 정한다(`englishExtractSheetProblems` — 묶음마다 한 번 · 범위는 지면 번호).
+ *  - 추출 문항에는 정답이 없다 — «정답 · 해설» 칸을 세우지 않는다(`noAnswerKey`).
+ */
+import { useMemo } from "react";
+
+import WorksheetEditor from "@/components/unified/WorksheetEditor";
+import { EnglishPrintRendererProvider } from "@/components/unified/print/EnglishPrintRenderer";
+import type { PrintMeta, PrintOptions } from "@/components/unified/print/types";
+import type { StudioProblem } from "@/components/unified/types";
+import type { EnglishExtractPrint } from "@/components/unified/useEnglishExtractCart";
+
+import { englishExtractSheetProblems } from "./englishExtractSheet";
+import { ENGLISH_PRINT_RENDERER } from "./print/englishPrintRenderer";
+import s from "./EnglishExamBuilder.module.css";
+
+export { ENGLISH_EXTRACT_PRINT_DEFAULT } from "@/components/unified/useEnglishExtractCart";
+
+const NOTHING = () => undefined;
+
+export default function EnglishExtractOutput({
+  picked,
+  onReorder,
+  onRemove,
+  print,
+  onTitleChange,
+  onOptionsChange,
+  onMetaChange,
+  cropCount,
+  onGoToStep,
+}: {
+  /** 영어 담은 목록(지면 차례). */
+  picked: StudioProblem[];
+  /** 차례를 바꾼 담은 목록 — 담은 목록의 문항 그대로. */
+  onReorder: (next: StudioProblem[]) => void;
+  onRemove: (problem: StudioProblem) => void;
+  print: EnglishExtractPrint;
+  onTitleChange: (title: string) => void;
+  onOptionsChange: (patch: Partial<PrintOptions>) => void;
+  onMetaChange: (patch: Partial<PrintMeta>) => void;
+  /** 영어판 작업실의 문항 수 — «2 문항 검토» 배지(모르면 없다). */
+  cropCount?: number;
+  /** 단계 띠 «1 범위 설정» · «2 문항 검토» — 영어판 작업실의 그 단계로. */
+  onGoToStep: (step: "upload" | "crop" | "review") => void;
+}) {
+  const selected = useMemo(() => englishExtractSheetProblems(picked), [picked]);
+  const original = (problem: StudioProblem) =>
+    picked.find((item) => item.id === problem.id) ?? problem;
+  const reorder = (next: StudioProblem[]) => onReorder(next.map(original));
+  function move(index: number, direction: number) {
+    const next = [...picked];
+    const target = index + direction;
+    if (!next[index] || !next[target]) return;
+    [next[index], next[target]] = [next[target]!, next[index]!];
+    onReorder(next);
+  }
+  // 도표 · 그림이 있는 문항을 글로 내면 도표가 빠진다 — 지금은 도표만 따로 잘라 둔 것이 없다
+  const figureAsText = picked.flatMap((problem, index) =>
+    problem.englishExtract?.mode === "text" &&
+    problem.englishExtract.question?.figure
+      ? [index + 1]
+      : [],
+  );
+  return (
+    <EnglishPrintRendererProvider value={ENGLISH_PRINT_RENDERER}>
+      <WorksheetEditor
+        builderScrollFrame
+        noAnswerKey
+        draftActions={false}
+        selected={selected}
+        title={print.title}
+        setTitle={onTitleChange}
+        columns={print.options.columns}
+        answers={false}
+        savedAt=""
+        printOptions={print.options}
+        printMeta={print.meta}
+        setPrintOptions={onOptionsChange}
+        setPrintMeta={onMetaChange}
+        setColumns={(columns) =>
+          onOptionsChange({ columns: columns === 1 ? 1 : 2 })
+        }
+        setAnswers={NOTHING}
+        save={NOTHING}
+        restore={NOTHING}
+        download={NOTHING}
+        toggle={(problem) => onRemove(original(problem))}
+        move={move}
+        reorder={reorder}
+        // 문제은행 · 수학 초안 길은 없다 — 작업실(영어판)만
+        allowedMenus={["studio"]}
+        navigate={() => onGoToStep("upload")}
+        cropCount={cropCount}
+        onGoToStep={onGoToStep}
+        cloudSaveStatus="담은 문항은 이 화면에만 둡니다. 새로 고침하면 지워집니다."
+        outputNotice={
+          figureAsText.length ? (
+            <section className={s.notice} aria-label="영어 출력 확인">
+              <p>
+                {figureAsText.map((number) => `${number}번`).join(" · ")}은 도표
+                · 그림이 있는 문항입니다. 글로 출력하면 도표가 지면에 나오지
+                않습니다.
+              </p>
+            </section>
+          ) : undefined
+        }
+      />
+    </EnglishPrintRendererProvider>
+  );
+}

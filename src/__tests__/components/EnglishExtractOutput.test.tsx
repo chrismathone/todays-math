@@ -1,0 +1,180 @@
+/**
+ * 영어 «문제 추출» ④ 양식 구성 · 출력(2026-12-08 원장님 «수학과 동일한 프로그래스»). 수학 ④ 의 `WorksheetEditor` 를
+ * 영어 렌더러로 감싸 띄운다(`EnglishExamOutput` 본보기). 단계 띠는 수학 ④ 그대로, 지면에 영어 문항이 그려진다.
+ */
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import EnglishExtractOutput, {
+  ENGLISH_EXTRACT_PRINT_DEFAULT,
+} from "@/components/english/EnglishExtractOutput";
+import type { StudioProblem } from "@/components/unified/types";
+import { englishExtractSample } from "../fixtures/englishExtractSheet";
+
+vi.mock("@/components/unified/print/useMeasuredPages", () => ({
+  useMeasuredPages: (_template: unknown, problems: unknown[]) => ({
+    pages: problems.length
+      ? [
+          {
+            indices: problems.map((_, index) => index),
+            scales: problems.map(() => 1),
+          },
+        ]
+      : [],
+    ready: true,
+    layoutError: false,
+    fontError: false,
+    fontStyle: {},
+    measureNode: null,
+  }),
+}));
+
+beforeEach(() => {
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
+  Element.prototype.scrollTo = vi.fn();
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+function open(picked: StudioProblem[] = englishExtractSample()) {
+  const props = {
+    picked,
+    onReorder: vi.fn(),
+    onRemove: vi.fn(),
+    print: ENGLISH_EXTRACT_PRINT_DEFAULT,
+    onTitleChange: vi.fn(),
+    onOptionsChange: vi.fn(),
+    onMetaChange: vi.fn(),
+    cropCount: 29,
+    onGoToStep: vi.fn(),
+  };
+  const view = render(<EnglishExtractOutput {...props} />);
+  const paper = view.container.querySelector<HTMLElement>(
+    "[data-mathgen-document]",
+  )!;
+  return { ...props, ...view, paper };
+}
+
+describe("영어 ④ — 수학 ④ 그대로", () => {
+  it("단계 띠는 수학 ④ 와 같다 — «2 문항 검토»는 영어판 작업실 ③ 으로", () => {
+    const { onGoToStep } = open();
+    const steps = within(
+      screen.getByRole("navigation", { name: "제작 단계 이동" }),
+    );
+    expect(
+      steps.getAllByRole("button").map((button) => button.textContent),
+    ).toEqual(["1 범위 설정", "2 문항 검토 29", "3 양식 구성·출력 4"]);
+    fireEvent.click(steps.getByRole("button", { name: /2 문항 검토/ }));
+    expect(onGoToStep).toHaveBeenCalledWith("review");
+    fireEvent.click(steps.getByRole("button", { name: "1 범위 설정" }));
+    expect(onGoToStep).toHaveBeenLastCalledWith("upload");
+    expect(
+      screen.getByRole("heading", { level: 1, name: "시험지 만들기" }),
+    ).toBeInTheDocument();
+  });
+
+  it("인쇄 · HWPX · PDF 는 수학과 같은 단추 — 정답 · 해설 칸 · 수학 초안 저장 · 문제은행 길은 없다", () => {
+    open();
+    for (const name of [/인쇄 \/ PDF 저장/, "HWPX 내보내기", "PDF 내려받기"])
+      expect(screen.getByRole("button", { name })).toBeEnabled();
+    expect(screen.queryByText("정답 · 해설")).toBeNull();
+    expect(
+      screen.queryByRole("checkbox", { name: /정답 · 해설지 포함/ }),
+    ).toBeNull();
+    expect(screen.queryByRole("button", { name: /작업 저장/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /문제 더 담기/ })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: /작업 파일 내보내기/ }),
+    ).toBeNull();
+  });
+
+  it("지면에 영어 문항이 그려진다 — 머리 한 번 · `$15` 는 수식이 아니다 · 그림 모드는 <img>", () => {
+    const { paper } = open();
+    const text = paper.textContent ?? "";
+    expect(text.split("[1~2] 다음 글을 읽고, 물음에 답하시오.")).toHaveLength(
+      2,
+    );
+    expect(text.split("Lions kept away from the farm")).toHaveLength(2);
+    expect(text).toContain("Each light cost about $15.");
+    expect(paper.querySelector(".katex")).toBeNull();
+    expect(
+      paper.querySelectorAll("[data-english-extract-question]"),
+    ).toHaveLength(3);
+    const images = paper.querySelectorAll("img");
+    expect(images).toHaveLength(1);
+    expect(images[0]!.getAttribute("src")).toMatch(/^data:image\/svg\+xml/);
+    // 밑줄은 <u> — HWPX 가 `closest("u")` 로 밑줄을 옮긴다
+    expect(
+      Array.from(paper.querySelectorAll("u")).map((u) => u.textContent),
+    ).toEqual(["would", "NOT", "moving"]);
+    // 주어진 문장 상자 — HWPX 는 계산된 테두리를 상자로 옮긴다
+    const given = paper.querySelector<HTMLElement>(
+      "[data-english-extract-given]",
+    )!;
+    expect(getComputedStyle(given).borderTopStyle).toBe("solid");
+    expect(getComputedStyle(given).borderTopWidth).toBe("1px");
+    // 문단은 <p> 하나씩 — HWPX 가 문단으로 옮긴다
+    expect(
+      Array.from(
+        paper.querySelectorAll('[aria-label="지문"] p'),
+        (p) => p.textContent,
+      ),
+    ).toEqual([
+      "(A) The first paragraph begins here, and it ends here.",
+      "(B) W: Hi.\nM: Hello.\nW: Did you bring the ( ① ) tickets?",
+    ]);
+  });
+
+  it("문제 순서 칸은 원본 자리 «1쪽 3번»으로, 빼기는 담은 목록의 그 문항을 돌려준다", () => {
+    const picked = englishExtractSample();
+    const { onRemove, onReorder } = open(picked);
+    fireEvent.click(screen.getByRole("tab", { name: /문제 순서/ }));
+    const order = within(screen.getByRole("tabpanel", { name: /문제 순서/ }));
+    expect(
+      order
+        .getAllByRole("listitem")
+        .map((item) => item.querySelector("strong")?.textContent),
+    ).toEqual(["1쪽 3번", "1쪽 4번", "1쪽 5번", "2쪽 19번"]);
+    fireEvent.click(order.getByRole("button", { name: "1번 문제 빼기" }));
+    expect(onRemove).toHaveBeenCalledWith(picked[0]);
+    fireEvent.click(order.getByRole("button", { name: "2번 문제 아래로" }));
+    expect(onReorder).toHaveBeenCalledWith([
+      picked[0],
+      picked[2],
+      picked[1],
+      picked[3],
+    ]);
+  });
+
+  it("도표 · 그림이 있는 문항을 글로 내면 도표가 빠진다고 알린다", () => {
+    const picked = englishExtractSample();
+    picked[0] = {
+      ...picked[0]!,
+      englishExtract: {
+        ...picked[0]!.englishExtract!,
+        question: {
+          ...picked[0]!.englishExtract!.question!,
+          figure: "a chart",
+        },
+      },
+    };
+    open(picked);
+    expect(screen.getByLabelText("영어 출력 확인")).toHaveTextContent(
+      "1번은 도표 · 그림이 있는 문항입니다. 글로 출력하면 도표가 지면에 나오지 않습니다.",
+    );
+  });
+});

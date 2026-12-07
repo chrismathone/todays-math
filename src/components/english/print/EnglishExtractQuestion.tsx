@@ -1,0 +1,236 @@
+/**
+ * 오늘 영어 «문제 추출» 문항을 수학 ④ 지면(`WorksheetPrint` 의 여섯 템플릿)에 그린다(2026-12-08 «수학과 동일한 프로그래스»).
+ * 템플릿 · 번호 · 쪽 나눔 · 인쇄 · PDF · HWPX 는 수학 그대로다. 공용 지면은 영어를 import 하지 못해(영어 울타리) 이 부품을
+ * 컨텍스트로 받는다(`EnglishPrintRenderer` 의 `ExtractQuestion` · `ExtractHeads` — `englishPrintRenderer.tsx` 가 꽂는다).
+ *
+ * 오늘 영어 지면 규칙을 따른다.
+ *  - `<u>…</u>` 는 글자 밑줄 — ③ 검수 카드와 같은 `EnglishUnderlineText` 에 지면 밑줄(`EnglishPrint.module.css .underline` —
+ *    굵기 1px · 기준선 아래 0.3em). 발문 · 지문 · 보기 · 머리 어디서나. 짝이 깨졌으면 글자 그대로. 글을 HTML 로 넣지 않는다.
+ *  - 지문은 빈 줄에서 문단(`splitPassageParagraphs`), 문단 사이 10px(`ENGLISH_PARAGRAPH_GAP`) — 대화 줄바꿈은 그대로.
+ *  - 보기 줄은 `englishOptionLayout`(번호뿐인 보기는 글 속 번호가 곧 보기). 표 보기는 머리줄 (A)(B) + 칸.
+ *  - 배점은 찍지 않는다(D-148 «배점 없음» — 데이터에는 남는다). 정답 · 해설은 없다.
+ * HWPX 는 계산된 글꼴 · `<u>` · 테두리 · 문단(p · li · td)을 읽는다(`hwpxLayout.ts`) — 스타일은 칸에 바로 둔다.
+ */
+import type {
+  StudioEnglishExtract,
+  StudioEnglishExtractHead,
+} from "@/components/unified/types";
+import {
+  ENGLISH_CHOICE_MARKS,
+  englishOptionLayout,
+} from "@/lib/english/options";
+import {
+  englishExtractGivenAfterPassage,
+  englishExtractOptionTable,
+} from "@/lib/english/extract/sheet";
+
+import { EnglishUnderlineText } from "../EnglishPromptText";
+
+import {
+  ENGLISH_PARAGRAPH_GAP,
+  splitPassageParagraphs,
+} from "./englishPaperLayout";
+import print from "./EnglishPrint.module.css";
+
+/** 글 한 토막 — `<u>…</u>` 만 글자 밑줄(③ 검수 카드와 같은 부품), 다른 꺾쇠는 글자 그대로. */
+export function EnglishExtractText({ text }: { text: string }) {
+  return (
+    <EnglishUnderlineText text={text} underlineClassName={print.underline} />
+  );
+}
+
+function Paragraphs({ text, label }: { text: string; label: string }) {
+  const paragraphs = text.trim() ? splitPassageParagraphs(text) : [];
+  if (!paragraphs.length) return null;
+  return (
+    <div aria-label={label} data-english-extract-passage="">
+      {paragraphs.map((paragraph, order) => (
+        <p
+          key={order}
+          lang="en"
+          style={{
+            margin: order ? `${ENGLISH_PARAGRAPH_GAP}px 0 0` : 0,
+            whiteSpace: "pre-wrap",
+          }}
+        >
+          <EnglishExtractText text={paragraph} />
+        </p>
+      ))}
+    </div>
+  );
+}
+
+function Notes({ notes }: { notes: readonly string[] }) {
+  const lines = notes.filter((note) => note.trim());
+  if (!lines.length) return null;
+  return (
+    <ul
+      aria-label="각주"
+      data-english-extract-notes=""
+      style={{
+        listStyle: "none",
+        margin: "4px 0 0",
+        padding: 0,
+        fontSize: "0.85em",
+        textAlign: "right",
+      }}
+    >
+      {lines.map((note, order) => (
+        <li key={order}>
+          <EnglishExtractText text={note} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** 지면에서 그 묶음의 첫 문항 앞에 한 번 — 발문 줄(범위는 지면 번호) · 공통 지문 · 각주. */
+export function EnglishExtractHeads({
+  heads,
+}: {
+  heads: readonly StudioEnglishExtractHead[];
+}) {
+  return (
+    <>
+      {heads.map((head) => (
+        <section
+          key={head.key}
+          aria-label="같이 쓰는 머리"
+          data-english-extract-head=""
+          style={{ margin: "0 0 10px", whiteSpace: "pre-wrap" }}
+        >
+          {head.fields.instruction.trim() && (
+            <p
+              data-english-extract-instruction=""
+              style={{ margin: "0 0 6px", fontWeight: 600 }}
+            >
+              <EnglishExtractText text={head.fields.instruction} />
+            </p>
+          )}
+          <Paragraphs text={head.fields.passage} label="공통 지문" />
+          <Notes notes={head.fields.notes} />
+        </section>
+      ))}
+    </>
+  );
+}
+
+function Given({ text }: { text: string }) {
+  if (!text.trim()) return null;
+  return (
+    <div
+      data-english-extract-given=""
+      style={{
+        border: "1px solid #444",
+        padding: "6px 10px",
+        margin: "6px 0",
+        whiteSpace: "pre-wrap",
+      }}
+    >
+      <Paragraphs text={text} label="주어진 글" />
+    </div>
+  );
+}
+
+function Options({
+  question,
+}: {
+  question: NonNullable<StudioEnglishExtract["question"]>;
+}) {
+  const table = englishExtractOptionTable(question);
+  if (table)
+    return (
+      <table
+        aria-label="보기"
+        data-english-extract-options="table"
+        lang="en"
+        style={{ borderCollapse: "collapse", margin: "6px 0 0" }}
+      >
+        <thead>
+          <tr>
+            <th />
+            {table.header.map((cell, order) => (
+              <th
+                key={order}
+                style={{
+                  fontWeight: 400,
+                  padding: "0 14px 0 6px",
+                  textAlign: "left",
+                }}
+              >
+                {cell}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {table.rows.map((row, index) => (
+            <tr key={index}>
+              <td style={{ paddingRight: 6, verticalAlign: "top" }}>
+                {ENGLISH_CHOICE_MARKS[index] ?? `${index + 1}.`}
+              </td>
+              {row.map((cell, order) => (
+                <td
+                  key={order}
+                  style={{ padding: "0 14px 0 6px", verticalAlign: "top" }}
+                >
+                  <EnglishExtractText text={cell} />
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    );
+  // 번호뿐인 보기는 글 속 번호(«( ① )» · «①<u>»)가 곧 보기다 — 발문 · 주어진 글 · 지문을 같이 본다
+  const layout = englishOptionLayout({
+    prompt: [question.prompt, question.given, question.passage].join("\n"),
+    options: question.options,
+  });
+  if (layout.omitted || !layout.lines.length) return null;
+  return (
+    <ol
+      aria-label="보기"
+      data-english-extract-options="lines"
+      lang="en"
+      style={{ listStyle: "none", padding: 0, margin: "6px 0 0" }}
+    >
+      {layout.lines.map((line, index) => (
+        <li key={index} style={{ display: "flex", gap: 8 }}>
+          <span>{line.mark}</span>
+          <span>
+            <EnglishExtractText text={line.text} />
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** 글 모드 문항의 본문 — 번호는 템플릿이 찍는다. 발문 → (상자) → 지문 → 각주 → (요약문 상자) → 보기. */
+export function EnglishExtractQuestion({
+  content,
+}: {
+  content: StudioEnglishExtract;
+}) {
+  const question = content.question;
+  if (!question) return null;
+  const givenAfter = englishExtractGivenAfterPassage(question.prompt);
+  return (
+    <article
+      data-english-extract-question={content.label}
+      style={{ whiteSpace: "pre-wrap" }}
+    >
+      {question.prompt.trim() && (
+        <p data-english-extract-prompt="" style={{ margin: 0 }}>
+          <EnglishExtractText text={question.prompt} />
+        </p>
+      )}
+      {!givenAfter && <Given text={question.given} />}
+      <Paragraphs text={question.passage} label="지문" />
+      <Notes notes={question.notes} />
+      {givenAfter && <Given text={question.given} />}
+      <Options question={question} />
+    </article>
+  );
+}

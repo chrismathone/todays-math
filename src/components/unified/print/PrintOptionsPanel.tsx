@@ -35,6 +35,7 @@ export interface PrintOptionsSlots {
 
 export function PrintOptionsPanel({
   answersOnly = false,
+  noAnswerKey = false,
   groupedArithmetic = false,
   title,
   setTitle,
@@ -50,6 +51,8 @@ export function PrintOptionsPanel({
    */
   slots?: PrintOptionsSlots;
   answersOnly?: boolean;
+  /** 정답이 없는 지면(오늘 영어 «문제 추출») — «정답 · 해설» 칸을 세우지 않는다. */
+  noAnswerKey?: boolean;
   groupedArithmetic?: boolean;
   title: string;
   setTitle: (title: string) => void;
@@ -383,16 +386,18 @@ export function PrintOptionsPanel({
           <p className={s.subtle}>이미지에 포함된 배점은 그대로 남습니다.</p>
         )}
       </fieldset>
-      <fieldset className={s.optionGroup}>
-        <legend>{answersOnly ? "정답지" : "정답 · 해설"}</legend>
-        {toggle(
-          "showAnswers",
-          answersOnly ? "정답지 포함" : "정답 · 해설지 포함",
-        )}
-        {options.showAnswers &&
-          !answersOnly &&
-          toggle("quickAnswerOnly", "빠른 정답만 (해설 생략)")}
-      </fieldset>
+      {!noAnswerKey && (
+        <fieldset className={s.optionGroup}>
+          <legend>{answersOnly ? "정답지" : "정답 · 해설"}</legend>
+          {toggle(
+            "showAnswers",
+            answersOnly ? "정답지 포함" : "정답 · 해설지 포함",
+          )}
+          {options.showAnswers &&
+            !answersOnly &&
+            toggle("quickAnswerOnly", "빠른 정답만 (해설 생략)")}
+        </fieldset>
+      )}
       <button
         className={s.secondaryButton}
         onClick={() => onOptions({ ...DEFAULT_PRINT_OPTIONS })}
