@@ -119,6 +119,13 @@ const paths = {
   pen: <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />,
   /** 브랜드 자리 고르기 단추의 ▾ (D-148 · 시안 C) */
   down: <path d="m6 9 6 6 6-6" />,
+  /** 기출분석(2026-12-07 시안 `/dev/exam-analysis-hifi`) — 시험지 위 막대, 24px · 1.8px 둥근 선 */
+  exam: (
+    <>
+      <path d="M6 3h8l4 4v14H6ZM14 3v5h4" />
+      <path d="M9 17v-3m3 3v-6m3 6v-4" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 const assetIcons = new Set<string>([
   "home",

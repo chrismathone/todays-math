@@ -177,6 +177,15 @@ const OntologyWorkspace = dynamic(
     ),
   },
 );
+const ExamAnalysisView = dynamic(
+  () => import("@/components/exam-analysis/ExamAnalysisView"),
+  {
+    ssr: false,
+    loading: () => (
+      <WorkProgress className={s.loading} label="기출분석을 여는 중입니다…" />
+    ),
+  },
+);
 const EnglishStudio = dynamic(
   () => import("@/components/english/EnglishStudio"),
   {
@@ -249,6 +258,14 @@ const mathNav: NavItem[] = [
     label: "문제 추출",
     short: "문제 추출",
     icon: "crop",
+    group: "common",
+  },
+  // 2026-12-07 원장님 — 금 위(두 과목 공용 · 영어에도 생길 메뉴), «문제 추출» 바로 다음. 열기 전에는 최고관리자만(EXAM_ANALYSIS_OPEN)
+  {
+    id: "examAnalysis",
+    label: "기출분석",
+    short: "기출분석",
+    icon: "exam",
     group: "common",
   },
   {
@@ -660,6 +677,8 @@ function UnifiedWorkspaceContent({
     crops: StudioCrop[];
   }>();
   const [opened, setOpened] = useState<Set<View>>(() => new Set());
+  // 기출분석에서 옆 메뉴 «기출분석»을 다시 누르면 목록으로(시험지 화면에 «목록으로» 단추를 두지 않는다 — 원장님 2026-12-07)
+  const [examAnalysisHome, setExamAnalysisHome] = useState(0);
   const [bankEntry, setBankEntry] = useState<{
     q?: string;
     grade?: string;
@@ -1706,7 +1725,11 @@ function UnifiedWorkspaceContent({
           ownStart={ownStart}
           collapsed={sidebarCollapsed}
           outputCount={selected.length}
-          onNavigate={navigate}
+          onNavigate={(id) => {
+            if (id === "examAnalysis" && view === "examAnalysis")
+              setExamAnalysisHome((n) => n + 1);
+            navigate(id);
+          }}
           onPrepare={(id) => {
             if (id === "bank" || id === "studio") {
               void (id === "bank" ? loadMathBuilder() : loadStudioView()).catch(
@@ -2094,6 +2117,15 @@ function UnifiedWorkspaceContent({
                   />
                 </main>
               )}
+              {can("examAnalysis") &&
+                (opened.has("examAnalysis") || view === "examAnalysis") && (
+                  <main
+                    hidden={view !== "examAnalysis"}
+                    className={s.viewContent}
+                  >
+                    <ExamAnalysisView key={examAnalysisHome} />
+                  </main>
+                )}
               {can("ontology") &&
                 (opened.has("ontology") || view === "ontology") && (
                   <main hidden={view !== "ontology"} className={s.viewContent}>

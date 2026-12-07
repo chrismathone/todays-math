@@ -1734,6 +1734,8 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
       "시험지 만들기",
       "연산대장",
       "문제 추출",
+      // 2026-12-07 원장님 — 금 위(영어에도 생길 메뉴), «문제 추출» 바로 다음
+      "기출분석",
       "내 시험지",
       "교재 제작",
       "수업 · 학생 관리",
@@ -1742,6 +1744,13 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
       "오늘의 기억 · SRS",
       "지식 작업실",
     ]);
+    // 옆 메뉴 차례 = 관리 화면 체크 칸 차례(WORKSPACE_MENUS) — 내보내기(옆 메뉴 줄 없음) · 지식 작업실(SRS 에 딸림)만 다르다
+    expect(labels().filter((name) => name !== "지식 작업실")).toEqual(
+      WORKSPACE_MENUS.filter(
+        (menu) =>
+          workspaceMenuProduct(menu.id) === "math" && menu.id !== "export",
+      ).map((menu) => menu.label),
+    );
     // 수학: 금은 «교재 제작» 위 — 영어에 짝이 없는 메뉴는 전부 아래 묶음이다
     expect(groupStarts()).toEqual(["교재 제작"]);
     const mathIcons = ["오늘의 작업", "시험지 만들기"].map(iconOf);
