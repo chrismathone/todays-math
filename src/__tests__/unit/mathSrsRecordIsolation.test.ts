@@ -18,7 +18,14 @@ import {
 const root = join(__dirname, "../../..");
 const SKIP = new Set(["node_modules", ".next", "__tests__"]);
 // 이 브라우저 QA 서버도 __tests__와 같은 메모리 DB mock이다. 운영 경로 허용 목록은 넓히지 않는다.
-const TEST_FIXTURES = new Set(["scripts/qa/math-prerequisite/server.test.ts"]);
+// 교사 인사이트 평가 시험 셋(2026-10-22 · 자체 `vitest.config.mts`, `envDir:false`)도 같다 — 합성 기록을 메모리에서
+// 만들 뿐 DB · 환경 파일이 없다. `mathSrsQuickFence.test.ts` 의 `TEST_HARNESSES` 와 같은 이름들이다. 이름 하나씩만.
+const TEST_FIXTURES = new Set([
+  "scripts/qa/math-prerequisite/server.test.ts",
+  "scripts/qa/math-insight-eval/capture.test.ts",
+  "scripts/qa/math-insight-eval/counterexamples.test.ts",
+  "scripts/qa/math-insight-eval/guards.test.ts",
+]);
 function files(dir: string): string[] {
   return readdirSync(join(root, dir), { withFileTypes: true }).flatMap(
     (entry) =>
@@ -69,6 +76,12 @@ const RECORD_MODULES = [
 ];
 /** 지금 그 모듈을 부르는 곳 — 학생 학습·통합 탐험·강사 기록 보기·DB 없는 QA 시뮬레이터. */
 const HARNESS = "scripts/qa/srs-e5-harness/";
+/**
+ * 지식 지도(온톨로지) 운영 시험 묶음(2026-10-23) — `run-postgres.mjs` 가 띄운 127.0.0.1 임시 PostgreSQL
+ * (`/ontology_operations_qa`)에만 붙는다. 기록 · 표에 닿는 파일은 모두 그 묶음의 `harness.ts` 에서 db 를 받고,
+ * 따로 여는 연결도 그 주소(`localDatabaseUrl`)로만 연다 — 아래 «온톨로지 시험 묶음은 격리 DB 로 묶여 있다»가 지킨다.
+ */
+const ONTOLOGY_PG_SUITE = "scripts/qa/ontology-full-operations/";
 const ALLOWED = [
   "src/lib/math-srs/",
   "src/lib/math-explorers/",
@@ -88,7 +101,32 @@ const ALLOWED = [
   HARNESS,
   // Owner-authorized aggregate-only READ ONLY comparison; it never runs student actions.
   "scripts/qa/measure-sweep-20261020.ts",
+  ONTOLOGY_PG_SUITE,
+  // 교사 인사이트 화면 장면 생성기(2026-10-22) — DB · 환경 파일 · 모델 호출 없음. 고정 커밋의 순수 함수만 불러 합성 기록을 만들고
+  // 공개 투영만 남긴다(README). 기록 모듈의 이름은 그 커밋과 바이트를 대조할 파일 목록에 적힌다.
+  "scripts/qa/math-insight-ui/generate-v2.ts",
+  // 교사 인사이트 최종 원천 검토 요청서(2026-10-22) — 고정 커밋의 «소스 코드»를 `git show` 로 읽어 싣는다. 학생 기록 · DB 없음.
+  "scripts/qa/math-insight-eval/freeze_final_review.py",
+  // 남은 SRS 정책 확인(2026-10-22) — 합성 기록만 메모리에서 돌린다(README «No … database»). `srsRemainingPolicy.test.ts` 가 가져간다.
+  "scripts/qa/srs-remaining-policy/memory.ts",
 ];
+/**
+ * 교사가 학생 한 명의 기록을 «정해진 읽기 꼴»로 보는 서버 모듈 — 2026-10-22 ~ 23 에 들어왔다.
+ * 문지기(`teacherGate` · 학생 소유 · 지점)를 지난 뒤에만 저장소 모듈(`readSrsState` · `changeSrsState`)로 읽고 쓰며,
+ * 내보내는 것은 투영(판 번호 · 소단원 · 횟수 · 날짜 · 문항 id)뿐이다 — 문항 글 · 보기 · 답은 싣지 않는다.
+ * 문제은행 · 시험지 · 작업실 · 내보내기 · 자동 출제가 아니다. 폴더째 열지 않는다 — 이 이름들만.
+ */
+const TEACHER_RECORD_READERS = new Set([
+  // 학생 인사이트(`/api/students/[id]/math-srs/insight` 의 몸) — 코스 근거만 투영한다(`snapshot.ts` · `v2Snapshot.ts`)
+  "src/lib/math-insight/routes.ts",
+  "src/lib/math-insight/v2Routes.ts",
+  // 지식 지도의 «코스 계획 정하기» 행동 — 교사 승인 뒤, 교사 끝점(`courseTeacherRoutes`)과 같은 전이(`setCoursePlan`)를 같은 저장 길로
+  "src/lib/math-ontology/actions/coursePlan.ts",
+  "src/lib/math-ontology/actions/service.ts",
+  // 지식 지도 원천 읽기 — 권한 확인과 한 트랜잭션에서 읽고(`parseSrsState`), 글 · 답은 `retainedLearning.ts` 투영 밖으로 안 나간다
+  "src/lib/math-ontology/sources/database.ts",
+  "src/lib/math-ontology/sources/retainedLearning.ts",
+]);
 // 2026-10-03 교재와 기존 학습 통합 승인: 현재 학생의 읽기·복습 시작·인증 경로만.
 // 교재 원고/문제은행/내보내기에는 학습 미션을 싣지 않는다. textbook/ 전체를 허용하지 않는다.
 const TEXTBOOK_STUDENT_ENTRYPOINTS = new Set([
@@ -155,9 +193,21 @@ describe("보기형 전용 문항이 사는 기록의 격리", () => {
       .filter(
         (path) =>
           !ALLOWED.some((prefix) => path.startsWith(prefix)) &&
-          !TEXTBOOK_STUDENT_ENTRYPOINTS.has(path),
+          !TEXTBOOK_STUDENT_ENTRYPOINTS.has(path) &&
+          !TEACHER_RECORD_READERS.has(path),
       );
     expect(outside).toEqual([]);
+  });
+
+  it("이름으로 연 교사 읽기 · QA 자리는 실제로 기록 모듈을 부른다 — 안 부르게 되면 목록에서 걷는다", () => {
+    const referencing = new Set(
+      sources.filter((s) => recordReference.test(s.text)).map((s) => s.path),
+    );
+    const named = [
+      ...TEACHER_RECORD_READERS,
+      ...ALLOWED.filter((entry) => /\.(tsx?|py|mjs)$/.test(entry)),
+    ];
+    expect(named.filter((path) => !referencing.has(path))).toEqual([]);
   });
 
   it("복습 기록 표를 직접 읽는 곳은 저장소 모듈 하나뿐이다", () => {
@@ -168,11 +218,44 @@ describe("보기형 전용 문항이 사는 기록의 격리", () => {
         .map((s) => s.path)
         .sort(),
     ).toEqual([
+      // 지식 지도 원천 목록 — 운영 모델 이름(«StudentSrsState»)을 원천 마디로 올릴 뿐 표를 읽지 않는다(DB 연결 없음)
+      "scripts/ontology/census/collect.ts",
       "scripts/qa/apply-student-srs-migration.ts",
+      // 온톨로지 운영 시험 묶음 — 격리 임시 DB 에 합성 기록을 만들고 읽는다(아래 «격리 DB 로 묶여 있다» 시험)
+      "scripts/qa/ontology-full-operations/actions.postgres.test.ts",
+      "scripts/qa/ontology-full-operations/evidence.postgres.test.ts",
+      "scripts/qa/ontology-full-operations/followup.postgres.test.ts",
+      "scripts/qa/ontology-full-operations/harness.ts",
       // 로컬 하네스가 test_s 의 «로컬» 기록을 비운다 — 공유 DB 에는 못 닿는다(아래 시험)
       "scripts/qa/srs-e5-harness/reset-student.ts",
+      // 지식 지도 원천 읽기 — 권한 확인과 같은 트랜잭션에서 판 번호 · 수정 시각(원천 표지)까지 읽는다.
+      // 저장소의 포트(`SrsStateTable`)는 수정 시각을 주지 않는다. 읽기만 한다(아래 «저장소 밖은 읽기만» 시험).
+      "src/lib/math-ontology/sources/database.ts",
+      // 위 읽기의 트랜잭션 형(`Pick<Prisma.TransactionClient, …>`)에 모델 이름이 적힐 뿐이다
+      "src/lib/math-ontology/sources/databaseAccess.ts",
       "src/lib/math-srs/serverStore.ts",
     ]);
+  });
+
+  it("운영 코드에서 저장소 모듈 밖은 표를 읽기만 한다 — 쓰기 · 지우기는 `serverStore.ts` 의 `changeSrsState` 한 길", () => {
+    const write =
+      /studentSrsState\s*\.\s*(?:create|createMany|update|updateMany|upsert|delete|deleteMany)\b|(?:insert\s+into|update|delete\s+from)\s+"?student_srs_state/i;
+    expect(
+      sources
+        .filter(
+          (s) =>
+            s.path.startsWith("src/") &&
+            s.path !== "src/lib/math-srs/serverStore.ts" &&
+            write.test(s.text),
+        )
+        .map((s) => s.path),
+    ).toEqual([]);
+    // 자가 시험 — 쓰기 모양은 잡고 읽기 모양은 안 잡는다
+    expect(write.test("await tx.studentSrsState.update({ where })")).toBe(true);
+    expect(write.test('UPDATE "student_srs_state" SET')).toBe(true);
+    expect(write.test("await tx.studentSrsState.findUnique({ where })")).toBe(
+      false,
+    );
   });
 
   it("하네스는 로컬 DB 로 묶여 있다 — 복습 기록에 닿는 하네스 파일은 모두 127.0.0.1:54335 가 아니면 던진다", () => {
@@ -186,6 +269,45 @@ describe("보기형 전용 문항이 사는 기록의 격리", () => {
     const unbound = touching
       .filter(
         (s) => !/127\.0\.0\.1:54335/.test(s.raw) || !/local only/.test(s.raw),
+      )
+      .map((s) => s.path);
+    expect(unbound).toEqual([]);
+  });
+
+  it("온톨로지 시험 묶음은 격리 DB 로 묶여 있다 — harness.ts 가 127.0.0.1 · /ontology_operations_qa 가 아니면 던지고, 기록에 닿는 다른 파일은 그 db 만 쓴다", () => {
+    const table = /studentSrsState|student_srs_state|StudentSrsState/;
+    const suite = sources.filter((s) => s.path.startsWith(ONTOLOGY_PG_SUITE));
+    const harness = suite.find(
+      (s) => s.path === `${ONTOLOGY_PG_SUITE}harness.ts`,
+    );
+    expect(harness).toBeDefined();
+    expect(harness!.text).toMatch(/hostname !== "127\.0\.0\.1"/);
+    expect(harness!.text).toMatch(/pathname !== "\/ontology_operations_qa"/);
+    expect(harness!.text).toMatch(
+      /throw new Error\("Not an isolated local QA database"\)/,
+    );
+    // harness 의 db 는 그 주소 하나로만 연다 — 앱의 `@/lib/db` 는 비워 둔다
+    expect(harness!.text).toMatch(
+      /vi\.mock\("@\/lib\/db", \(\) => \(\{ db: \{\} \}\)\)/,
+    );
+    const touching = suite.filter(
+      (s) =>
+        s !== harness && (recordReference.test(s.text) || table.test(s.text)),
+    );
+    expect(touching.length).toBeGreaterThan(0);
+    const opened = (text: string) =>
+      text.match(/new PrismaClient\(/g)?.length ?? 0;
+    const local = (text: string) =>
+      text.match(
+        /new PrismaClient\(\s*\{\s*datasources:\s*\{\s*db:\s*\{\s*url:\s*`?(?:\$\{)?localDatabaseUrl\b/g,
+      )?.length ?? 0;
+    const unbound = touching
+      .filter(
+        (s) =>
+          !/from "\.\/harness"/.test(s.text) ||
+          /from "@\/lib\/db"/.test(s.text) ||
+          /DATABASE_URL/.test(s.text) ||
+          opened(s.text) !== local(s.text),
       )
       .map((s) => s.path);
     expect(unbound).toEqual([]);
