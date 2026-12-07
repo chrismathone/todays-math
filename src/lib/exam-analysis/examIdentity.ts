@@ -52,6 +52,30 @@ export function readExamMeta(examScope: unknown): ExamMeta {
   return { year, semester, examCategory };
 }
 
+const SHA256 = /^[0-9a-f]{64}$/;
+const sha256List = (values: readonly unknown[]) =>
+  [
+    ...new Set(
+      values
+        .filter((v): v is string => typeof v === "string")
+        .map((v) => v.trim().toLowerCase())
+        .filter((v) => SHA256.test(v)),
+    ),
+  ].sort();
+
+/**
+ * 올린 파일의 sha256 — `exam_scope.fileSha256`(칸 추가 없음, 검토서 §6 ③). 적는 곳은 ea-core 의 올리기 라우트
+ * 하나다(`api/exam-analysis` POST). 없거나 모양이 다르면 null(파일로는 합치지 않는다).
+ */
+export function readFileHashes(examScope: unknown): string[] | null {
+  if (!examScope || typeof examScope !== "object" || Array.isArray(examScope))
+    return null;
+  const raw = (examScope as Record<string, unknown>).fileSha256;
+  if (!Array.isArray(raw)) return null;
+  const hashes = sha256List(raw);
+  return hashes.length ? hashes : null;
+}
+
 const compact = (s: string) => s.normalize("NFC").replace(/\s+/g, "");
 
 /** «가람 고등학교» = «가람고» · «경신여자고등학교» = «경신여고» */

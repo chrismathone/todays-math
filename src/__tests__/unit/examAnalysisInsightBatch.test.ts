@@ -11,6 +11,7 @@ import {
   normalizeSchoolName,
   planInsightRefresh,
   readExamMeta,
+  readFileHashes,
   runInsightBatch,
   type InsightPaper,
   type StoredInsightRow,
@@ -511,6 +512,51 @@ describe("runInsightBatch — 계획대로 부르고 저장한다", () => {
     expect(result).toMatchObject({ aiCalls: 1, ruleFallbacks: 1 });
   });
 
+  it("다시 해 볼 칸이 남았는지 알린다 — 실패 횟수가 끝에 닿으면 남지 않는다", async () => {
+    const a = paper();
+    const failed = fakeDeps([a], [], true);
+    expect((await runInsightBatch(failed.deps)).retryPending).toBe(true);
+    expect((await runInsightBatch(fakeDeps([a], []).deps)).retryPending).toBe(
+      false,
+    );
+
+    const stored = failed.saved.map((s) => ({
+      id: s.id,
+      fingerprint: (s as unknown as { fingerprint: string }).fingerprint,
+      source: "rule" as const,
+      aiAttempts: INSIGHT_MAX_AI_ATTEMPTS - 1,
+    }));
+    const last = fakeDeps([a], stored, true);
+    const result = await runInsightBatch(last.deps);
+    expect(result.ruleFallbacks).toBe(1);
+    expect(
+      last.saved.every((s) => s.aiAttempts === INSIGHT_MAX_AI_ATTEMPTS),
+    ).toBe(true);
+    expect(result.retryPending).toBe(false);
+  });
+
+  it("시간이 다 되면 새 묶음을 시작하지 않고 남긴 수를 알린다 — 지울 줄은 지운다", async () => {
+    const a = paper({ schoolName: "한빛중", grade: "중1" });
+    const b = paper({ schoolName: "가람고", grade: "고1" });
+    const f = fakeDeps(
+      [a, b],
+      [{ id: "gone", fingerprint: "x", source: "ai", aiAttempts: 0 }],
+    );
+    let started = 0;
+    const result = await runInsightBatch({
+      ...f.deps,
+      shouldStop: () => started >= 1,
+      generate: async (ids: string[]) => {
+        started += 1;
+        return `ai:${ids.join(",")}`;
+      },
+    });
+    expect(result.aiCalls).toBe(1);
+    expect(result.deferred).toBe(2); // 묶음 셋(전체 · 한빛중 · 가람고) 중 둘
+    expect(f.removed).toEqual(["gone"]);
+    expect(result.status).toBe("ready");
+  });
+
   it("기다리는 동안에는 아무것도 부르지도 지우지도 않는다", async () => {
     const a = paper({ updatedAt: LATER });
     const f = fakeDeps(
@@ -591,5 +637,57 @@ describe("insightScopeForFilter — 화면의 거르기가 어느 칸을 보이�
     ).toEqual({
       kind: "none",
     });
+  });
+});
+
+describe("exam_scope.fileSha256 — 올린 파일의 sha256 을 칸 추가 없이 둔다(검토서 §6 ③)", () => {
+  // 적는 쪽은 ea-core 의 올리기 라우트 — `examAnalysisTrendRoutes.test.ts` 가 같은 파일 두 번을 끝까지 대어 본다
+  const H1 = "a".repeat(64);
+
+  it("해시가 없는 시험지(복사해 온 장)는 메타 열쇠(학교 · 학년 · 과목 · 연도 · 학기 · 중간/기말 · 문항 수)로만 가른다", () => {
+    const meta = {
+      topics: [],
+      examYear: 2026,
+      examSemester: 1,
+      examCategory: "MIDTERM",
+    };
+    const copied = (over: Partial<InsightPaper> = {}) => {
+      const examScope = over.examScope ?? meta;
+      return paper({
+        ...over,
+        examScope,
+        fileHashes: readFileHashes(examScope),
+      });
+    };
+    const a = copied();
+    const b = copied({ schoolName: "한빛 중학교" });
+    const uploaded = copied({ examScope: { ...meta, fileSha256: [H1] } });
+    const final = copied({ examScope: { ...meta, examCategory: "FINAL" } });
+    const otherCount = copied({ questionCount: 23 });
+    const otherGrade = copied({ grade: "중2" });
+    expect([a, b].map((p) => p.fileHashes)).toEqual([null, null]);
+    const { representatives, duplicateOf } = dedupeExams([
+      a,
+      b,
+      uploaded,
+      final,
+      otherCount,
+      otherGrade,
+    ]);
+    expect(representatives.map((p) => p.id)).toEqual([
+      a.id,
+      final.id,
+      otherCount.id,
+      otherGrade.id,
+    ]);
+    expect(duplicateOf).toEqual({ [b.id]: a.id, [uploaded.id]: a.id });
+  });
+
+  it("읽기 — 없거나 모양이 다르면 null(파일로는 합치지 않는다)", () => {
+    expect(readFileHashes({ fileSha256: [H1, "xyz"] })).toEqual([H1]);
+    expect(readFileHashes({ fileSha256: "a" })).toBeNull();
+    expect(readFileHashes(["일차식"])).toBeNull();
+    expect(readFileHashes(null)).toBeNull();
+    expect(readFileHashes({ fileSha256: [] })).toBeNull();
   });
 });
