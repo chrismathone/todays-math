@@ -24,7 +24,11 @@ import {
   studioEnglishGroupLabel,
   studioEnglishMergePage,
   studioEnglishMoveRegion,
+  studioEnglishPageBoxes,
+  studioEnglishPartsSignature,
   studioEnglishQuestions,
+  studioEnglishRegionAt,
+  studioEnglishWithIds,
   studioEnglishStitchLayout,
   type StudioEnglishRegion,
   type StudioEnglishWork,
@@ -51,6 +55,7 @@ const withImages = (
 ): StudioEnglishRegion[] =>
   regions.map((region, index) => ({
     ...region,
+    id: `r${page}-${index}`,
     image: `data:image/png;base64,${page}-${index}`,
   }));
 const allPages = (): StudioEnglishWork["pages"] =>
@@ -65,6 +70,17 @@ const source = () => ({
   grade: "고1",
   level: "secondary" as const,
 });
+
+/** 이어 붙이기가 끝난 크롭 — 그림과 그 그림을 만든 조각 묶음의 지문 */
+const stitched = (crops: StudioCrop[]) =>
+  crops.map((crop) => ({
+    ...crop,
+    image: `stitched:${crop.id}`,
+    english: crop.english && {
+      ...crop.english,
+      imageParts: studioEnglishPartsSignature(crop.english.parts),
+    },
+  }));
 
 const region = (
   patch: Partial<EnglishExtractRegion> = {},
@@ -105,7 +121,7 @@ describe("묶기 — 살아 있는 쪽 차례대로", () => {
     ]);
     // 조각은 영역 열쇠 · 쪽 좌표(0~1) · 잘라 둔 그림을 안다
     expect(three.parts[0]).toMatchObject({
-      key: `${studioPageKey({ sourceId: "yj", page: 1 })}#0`,
+      key: `${studioPageKey({ sourceId: "yj", page: 1 })}#r1-0`,
       sourceId: "yj",
       page: 1,
       group: three.groupKeys[0],
@@ -211,8 +227,8 @@ describe("크롭 — 문항 하나 = 크롭 하나", () => {
       pages,
       [],
     );
-    const first = studioEnglishCrops([], questions, source).crops.map(
-      (crop) => ({ ...crop, image: `stitched:${crop.id}`, reviewed: true }),
+    const first = stitched(studioEnglishCrops([], questions, source).crops).map(
+      (crop) => ({ ...crop, reviewed: true }),
     );
     const manual: StudioCrop = {
       ...first[0],
@@ -247,11 +263,10 @@ describe("고치기", () => {
     const pages = allPages();
     const work: StudioEnglishWork = { pages, removed: [] };
     const exam = studioEnglishExam(live, pages);
-    const before = studioEnglishCrops(
-      [],
-      studioEnglishQuestions(exam, pages, []),
-      source,
-    ).crops;
+    const before = stitched(
+      studioEnglishCrops([], studioEnglishQuestions(exam, pages, []), source)
+        .crops,
+    );
     const head = exam.groups[0];
     const moved = studioEnglishMoveRegion(
       work,
@@ -284,6 +299,7 @@ describe("고치기", () => {
         label: "1",
         box: { left: 60, top: 100, width: 420, height: 200 },
       }),
+      id: "k1",
       image: "old-1",
       edited: true,
     };
@@ -292,6 +308,7 @@ describe("고치기", () => {
         label: "2",
         box: { left: 60, top: 400, width: 420, height: 200 },
       }),
+      id: "k2",
       image: "old-2",
     };
     const next = [
@@ -321,6 +338,8 @@ describe("고치기", () => {
       { x: 0.51, y: 0.1, width: 0.42, height: 0.2 },
     ]);
     expect(merged.map((item) => item.image)).toEqual(["old-1", "new-2"]);
+    // 고친 영역 · 같은 자리의 새 영역은 옛 열쇠를 잇는다
+    expect(merged.map((item) => item.id)).toEqual(["k1", "k2"]);
   });
 
   it("머리 이름표 — «[3~4]» · 범위가 안 인쇄된 ※ 안내는 «[서술형 1~]»", () => {
@@ -450,5 +469,190 @@ describe("쪽 인식 요청 — 계약 꼴", () => {
         new AbortController().signal,
       ),
     ).rejects.toThrow("쪽 그림을 읽지 못했습니다.");
+  });
+});
+
+describe("검토 반영(2026-12-07 리드)", () => {
+  const counter = () => {
+    let next = 0;
+    return () => `new-${++next}`;
+  };
+  const fresh = (page: number) =>
+    fixture.pages[page - 1].regions.map((item, index) => ({
+      ...item,
+      image: `data:image/png;base64,again-${page}-${index}`,
+    }));
+
+  it("B · 다시 인식해 고친 영역이 앞에 서도 문항의 열쇠 · 크롭 id 는 그 문항의 것이다 — 상태가 옮겨 가지 않는다", () => {
+    const pages = allPages();
+    const page2 = studioPageKey(live[1]);
+    const first = studioEnglishCrops(
+      [],
+      studioEnglishQuestions(studioEnglishExam(live, pages), pages, []),
+      source,
+    ).crops;
+    const idOf = (crops: StudioCrop[], label: string) =>
+      crops.find((crop) => crop.english?.label === label)!.id;
+    // 5번에 유형을 정하고, 6번 첫 본문 조각을 고친다
+    const typed = first.map((crop) =>
+      crop.english?.label === "5"
+        ? { ...crop, questionType: "multiple-choice" as const }
+        : crop,
+    );
+    const sixHead = pages[page2].findIndex((item) => item.label === "6");
+    const moved = studioEnglishMoveRegion(
+      { pages, removed: [] },
+      `${page2}#${pages[page2][sixHead].id}`,
+      { x: 0.066, y: 0.7, width: 0.42, height: 0.2 },
+      "data:image/png;base64,moved",
+    );
+    expect(moved.pages[page2][sixHead].edited).toBe(true);
+    // 2쪽 다시 인식 — 고친 6번 조각은 지키고 나머지는 새 결과로(같은 자리면 같은 열쇠를 잇는다)
+    const merged = {
+      ...moved.pages,
+      [page2]: studioEnglishMergePage(
+        moved.pages[page2],
+        fresh(2),
+        [],
+        counter(),
+      ),
+    };
+    expect(merged[page2][0].edited).toBe(true);
+    expect(merged[page2].map((item) => item.id).sort()).toEqual(
+      pages[page2].map((item) => item.id).sort(),
+    );
+    const again = studioEnglishCrops(
+      typed,
+      studioEnglishQuestions(studioEnglishExam(live, merged), merged, []),
+      source,
+    ).crops;
+    for (const label of ["5", "6", "7"])
+      expect(idOf(again, label)).toBe(idOf(first, label));
+    expect(
+      again.find((crop) => crop.english?.label === "5")!.questionType,
+    ).toBe("multiple-choice");
+    expect(
+      again.find((crop) => crop.english?.label === "6")!.questionType,
+    ).toBeUndefined();
+  });
+
+  it("B · 다시 인식에서 새로 나온 자리는 새 열쇠를 받는다", () => {
+    const merged = studioEnglishMergePage(
+      [
+        {
+          ...region({ box: { left: 60, top: 100, width: 420, height: 200 } }),
+          id: "keep",
+          image: "a",
+        },
+      ],
+      [
+        {
+          ...region({ box: { left: 61, top: 101, width: 420, height: 200 } }),
+          image: "a2",
+        },
+        {
+          ...region({
+            label: "2",
+            box: { left: 60, top: 500, width: 420, height: 200 },
+          }),
+          image: "b",
+        },
+      ],
+      [],
+      counter(),
+    );
+    expect(merged.map((item) => [item.id, item.image])).toEqual([
+      ["keep", "a2"],
+      ["new-1", "b"],
+    ]);
+  });
+
+  it("B · 열쇠 칸 전에 저장한 작업은 자리 번호를 열쇠로 받는다 — 그때의 문항 열쇠 · 지운 표시가 그대로 맞는다", () => {
+    const pageKey = studioPageKey(live[0]);
+    const old = fixture.pages[0].regions.map((item, index) => ({
+      ...item,
+      image: `i${index}`,
+    })) as unknown as StudioEnglishRegion[];
+    const work = studioEnglishWithIds({
+      pages: { [pageKey]: old },
+      removed: [`${pageKey}#0`],
+    });
+    expect(work.pages[pageKey].map((item) => item.id)).toEqual(
+      old.map((_, index) => String(index)),
+    );
+    expect(studioEnglishRegionAt(work.pages, `${pageKey}#0`)).toBe(
+      work.pages[pageKey][0],
+    );
+    // 이미 열쇠가 있으면 그대로(같은 값)
+    expect(studioEnglishWithIds(work)).toBe(work);
+  });
+
+  it("C · 다음 단으로 이어지는 머리 조각도 그 머리의 범위로 «[3~4]» 라 부른다", () => {
+    const pageKey = studioPageKey({ sourceId: "yj", page: 1 });
+    const regions: StudioEnglishRegion[] = [
+      region({
+        kind: "group",
+        label: "",
+        from: "3",
+        to: "4",
+        box: { left: 60, top: 800, width: 420, height: 150 },
+      }),
+      region({
+        kind: "group",
+        label: "",
+        continues: true,
+        box: { left: 510, top: 60, width: 420, height: 120 },
+      }),
+      region({
+        label: "3",
+        box: { left: 510, top: 200, width: 420, height: 300 },
+      }),
+      region({
+        label: "4",
+        box: { left: 510, top: 520, width: 420, height: 300 },
+      }),
+    ].map((item, index) => ({ ...item, id: `g${index}`, image: `i${index}` }));
+    const pages = { [pageKey]: regions };
+    const crops = studioEnglishCrops(
+      [],
+      studioEnglishQuestions(
+        studioEnglishExam([{ sourceId: "yj", page: 1 }], pages),
+        pages,
+        [],
+      ),
+      source,
+    ).crops;
+    const boxes = studioEnglishPageBoxes(crops, pages, "yj", 1);
+    expect(boxes.map((box) => box.label)).toEqual(["[3~4]", "[3~4]", "3", "4"]);
+    // 머리 상자는 한 번씩만 — 3 · 4 가 같이 써도
+    expect(new Set(boxes.map((box) => box.id)).size).toBe(4);
+  });
+
+  it("D · 이어 붙인 그림이 지금 조각 묶음으로 만든 것이 아니면 다시 붙인다 — 되살린 뒤에도", () => {
+    const pages = allPages();
+    const questions = studioEnglishQuestions(
+      studioEnglishExam(live, pages),
+      pages,
+      [],
+    );
+    // 이어 붙이기 전에 닫혀 저장된 크롭 — 그림은 첫 본문 조각 · 지문 없음
+    const saved = studioEnglishCrops([], questions, source).crops;
+    const restored = studioEnglishCrops(saved, questions, source);
+    expect(restored.crops).toBe(saved);
+    expect(restored.stitch.map((crop) => crop.english?.label)).toContain("3");
+    // 지금 조각으로 이어 붙였다고 적힌 크롭은 다시 붙이지 않는다
+    const stitched = saved.map((crop) =>
+      crop.english && crop.english.parts.length > 1
+        ? {
+            ...crop,
+            image: "stitched",
+            english: {
+              ...crop.english,
+              imageParts: studioEnglishPartsSignature(crop.english.parts),
+            },
+          }
+        : crop,
+    );
+    expect(studioEnglishCrops(stitched, questions, source).stitch).toEqual([]);
   });
 });

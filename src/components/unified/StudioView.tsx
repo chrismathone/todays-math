@@ -76,16 +76,17 @@ import {
   studioEnglishCrops,
   studioEnglishExam,
   studioEnglishForgetRemoved,
-  studioEnglishGroupLabel,
   studioEnglishLabel,
   studioEnglishMergePage,
   studioEnglishMoveRegion,
+  studioEnglishPageBoxes,
+  studioEnglishPartsSignature,
   studioEnglishQuestions,
   studioEnglishRect,
-  studioEnglishRegionAt,
   studioEnglishStitch,
+  studioEnglishWithIds,
+  type StudioEnglishFreshRegion,
   type StudioEnglishQuestion,
-  type StudioEnglishRegion,
   type StudioEnglishWork,
 } from "./studioEnglishExtract";
 import type { DevAiDetectedGrade } from "@/lib/dev-ai/contracts";
@@ -121,12 +122,7 @@ import {
   studioProblem,
   studioRectBetween,
 } from "./studioHelpers";
-import type {
-  StudioCrop,
-  StudioEnglishPart,
-  StudioRect,
-  StudioFigure,
-} from "./studioHelpers";
+import type { StudioCrop, StudioRect, StudioFigure } from "./studioHelpers";
 import styles from "./StudioView.module.css";
 
 const StudioFigureEditor = lazy(() => import("./figure-editor"));
@@ -308,15 +304,6 @@ function Icon({
   );
 }
 
-/** 영어판 쪽 위 상자 하나 — 문항의 본문 조각, 또는 같이 쓰는 머리 조각(한 번만 그린다). */
-interface StudioEnglishBox {
-  id: string;
-  cropId: string;
-  part: StudioEnglishPart;
-  label: string;
-  /** 손으로 그린 문항 — 영역이 크롭 자신이다. */
-  manual: boolean;
-}
 const STUDIO_ENGLISH_GRADE = /^(초[1-6]|중[1-3]|고[1-3])$/;
 
 function readImage(file: File, signal: AbortSignal): Promise<HTMLImageElement> {
@@ -650,7 +637,7 @@ export default function StudioView({
       signal,
     );
     const regions = response.regions.flatMap(
-      (region): StudioEnglishRegion[] => {
+      (region): StudioEnglishFreshRegion[] => {
         try {
           return [
             {
@@ -738,7 +725,7 @@ export default function StudioView({
   // 문제 추출 시연(원장님 2026-11-11) — 시연 계정이 시연 PDF 를 열면 AI 응답을 녹화본으로 답한다(`useStudioDemo.ts`).
   useStudioDemo(sources);
   // 시연 계정에게만 — 서버에 둔 시연 시험지를 이 PC 에 파일 없이 연다(원장님 2026-11-11 «어디서든 아이디로»)
-  const demoFile = useStudioDemoFile();
+  const demoFile = useStudioDemoFile(!english);
   const recognizingPage = studioAi.isPageBusy(sourceId, pageNumber);
   /** 담은 문항 장부 — 시험지의 담은 목록 하나에서 센다(`studioCart.ts`). */
   const cart = useStudioCart({
@@ -757,6 +744,11 @@ export default function StudioView({
   const [cartOpen, setCartOpen] = useState(false);
   const cartToggle = useRef<HTMLButtonElement>(null);
   const cartPanelId = useId();
+  // 수학판 · 영어판이 한 화면에 같이 떠 있다 — 고정 id 면 서로의 설명을 읽는다(리드 검토 F)
+  const domId = useId();
+  const keyboardHelpId = `${domId}-crop-keyboard-help`;
+  const restartTitleId = `${domId}-restart-title`;
+  const restartDescriptionId = `${domId}-restart-description`;
   // 시험지에 이 판 그대로 담긴 것은 한꺼번에 인식·해설에서 뺀다(전에는 `crop.added` 가 그 일을 했다).
   const unreadCrops = crops.filter(
     (crop) => !crop.content.trim() && cartState(crop) !== "picked",
@@ -854,38 +846,9 @@ export default function StudioView({
     pageCrops.length && inspectedPages[pageKey] === pageSignature,
   );
   /** 영어판 쪽 위 상자 — 이 쪽에 있는 문항 조각 전부, 같이 쓰는 머리는 한 번만. */
-  const englishBoxes: StudioEnglishBox[] = [];
-  if (english) {
-    const heads = new Set<string>();
-    for (const crop of crops) {
-      if (!crop.english) continue;
-      for (const part of crop.english.parts) {
-        if (part.sourceId !== sourceId || part.page !== pageNumber) continue;
-        if (part.role === "group") {
-          if (heads.has(part.key)) continue;
-          heads.add(part.key);
-          const region = studioEnglishRegionAt(englishWork.pages, part.key);
-          englishBoxes.push({
-            id: `group~${part.key}`,
-            cropId: crop.id,
-            part,
-            label: studioEnglishGroupLabel(
-              region?.from ?? null,
-              region?.to ?? null,
-            ),
-            manual: false,
-          });
-        } else
-          englishBoxes.push({
-            id: `${crop.id}~${part.key}`,
-            cropId: crop.id,
-            part,
-            label: studioEnglishLabel(crop.english),
-            manual: !crop.english.key,
-          });
-      }
-    }
-  }
+  const englishBoxes = english
+    ? studioEnglishPageBoxes(crops, englishWork.pages, sourceId, pageNumber)
+    : [];
   const pageReady = Boolean(
     currentPageIndex >= 0 &&
     rendered &&
@@ -918,25 +881,40 @@ export default function StudioView({
     readyToCrop && readyToCrop.width >= 8 && readyToCrop.height >= 8,
   );
 
-  /** 이어 붙인 문항 그림 — 그동안 조각이 또 바뀌었으면 버린다(늦게 온 옛 그림이 새 조각을 덮지 않게). */
+  /**
+   * 이어 붙인 문항 그림 — 그동안 조각이 또 바뀌었으면 버린다(늦게 온 옛 그림이 새 조각을 덮지 않게).
+   * 그림과 함께 어느 조각 묶음으로 만들었는지(`imageParts`)를 적는다 — 실패했거나 끝나기 전에 닫혀 저장된 크롭은
+   * 이것이 비어 있어, 다음 묶기(되살린 뒤 포함)가 다시 붙인다. 같은 묶음을 붙이는 중이면 또 시작하지 않는다.
+   */
+  const stitching = useRef(new Map<string, string>());
   function stitchEnglishCrop(question: StudioEnglishQuestion) {
-    const signature = (parts: readonly StudioEnglishPart[]) =>
-      JSON.stringify(parts.map((part) => [part.key, part.rect]));
-    const expected = signature(question.parts);
+    const expected = studioEnglishPartsSignature(question.parts);
+    if (stitching.current.get(question.id) === expected) return;
+    stitching.current.set(question.id, expected);
+    const settle = () => {
+      if (stitching.current.get(question.id) === expected)
+        stitching.current.delete(question.id);
+    };
     void studioEnglishStitch(question.parts.map((part) => part.image))
       .then((image) => {
+        settle();
         if (!mounted.current) return;
         setCrops((previous) =>
           previous.map((crop) =>
             crop.id === question.id &&
             crop.english &&
-            signature(crop.english.parts) === expected
-              ? { ...crop, image }
+            studioEnglishPartsSignature(crop.english.parts) === expected
+              ? {
+                  ...crop,
+                  image,
+                  english: { ...crop.english, imageParts: expected },
+                }
               : crop,
           ),
         );
       })
       .catch((cause: unknown) => {
+        settle();
         if (mounted.current)
           setError(
             cause instanceof Error
@@ -1705,7 +1683,9 @@ export default function StudioView({
         );
         studioAi.restorePageJobs(restored.completedPages ?? []);
         if (english)
-          setEnglishWork(restored.english ?? EMPTY_STUDIO_ENGLISH_WORK);
+          setEnglishWork(
+            studioEnglishWithIds(restored.english ?? EMPTY_STUDIO_ENGLISH_WORK),
+          );
         setNotice("이전 문제 추출 작업을 복원했습니다.");
       }
       setError(errors.join("\n"));
@@ -2250,27 +2230,25 @@ export default function StudioView({
       next.height < 0.005 &&
       cropTool === "add-problem"
     ) {
-      const crop = pageCrops.find((crop) =>
-        (english && crop.english
-          ? crop.english.parts
-              .filter(
-                (part) =>
-                  part.sourceId === sourceId && part.page === pageNumber,
-              )
-              .map((part) => part.rect)
-          : [crop.rect]
-        ).some(
-          (rect) =>
-            next.x >= rect.x &&
-            next.x <= rect.x + rect.width &&
-            next.y >= rect.y &&
-            next.y <= rect.y + rect.height,
-        ),
-      );
-      if (crop) {
-        selectBox(crop.id);
-        setCropTool("select");
-        return;
+      const hit = (rect: StudioRect) =>
+        next.x >= rect.x &&
+        next.x <= rect.x + rect.width &&
+        next.y >= rect.y &&
+        next.y <= rect.y + rect.height;
+      if (english) {
+        // 누른 상자를 이 쪽에서 고른다 — 쪽을 넘는 문항의 뒤 조각이어도 첫 조각 쪽으로 넘기지 않는다
+        const box = englishBoxes.find((item) => hit(item.part.rect));
+        if (box) {
+          selectEnglishBox(box.id);
+          return;
+        }
+      } else {
+        const crop = pageCrops.find((crop) => hit(crop.rect));
+        if (crop) {
+          selectBox(crop.id);
+          setCropTool("select");
+          return;
+        }
       }
     }
     saveCrop(next);
@@ -2566,11 +2544,21 @@ export default function StudioView({
     setSelectedBoxId(id);
   }
 
+  /**
+   * 영어판 상자를 고른다 — 그 문항과 상자만 고르고 쪽은 그대로 둔다(리드 검토 A). 쪽을 넘는 문항의 뒤 조각 · 다른 쪽에서
+   * 시작하는 문항의 머리를 눌러 첫 조각의 쪽으로 넘어가면 누른 상자가 사라져 끌 수 없다.
+   * 목록 · 앞뒤 단추로 문항을 고를 때만 첫 조각의 쪽으로 간다(`selectCrop`).
+   */
   function selectEnglishBox(id: string) {
     const box = englishBoxes.find((item) => item.id === id);
-    if (!box || recognizingPage) return;
-    selectCrop(box.cropId);
+    const crop = box && crops.find((item) => item.id === box.cropId);
+    if (!crop || recognizingPage) return;
+    cancelSelection();
+    setActiveCropId(crop.id);
     setSelectedBoxId(id);
+    setCropTool("select");
+    setLevel(crop.level);
+    setGrade(crop.grade);
   }
 
   /**
@@ -2729,7 +2717,12 @@ export default function StudioView({
       const next = livePages[currentPageIndex + 1];
       chooseSource(next.sourceId, next.page);
     } else {
-      selectCrop(pageCrops[0].id);
+      // 영어판은 이 쪽의 첫 상자를 고른다 — 앞 쪽에서 이어진 문항이어도 앞 쪽으로 돌려보내지 않는다(리드 검토 A)
+      const box = english
+        ? englishBoxes.find((item) => item.part.role === "own")
+        : undefined;
+      if (box) selectEnglishBox(box.id);
+      else selectCrop(pageCrops[0].id);
       // 다른 쪽이나 도형이 아직 도는 동안에는 넘기지 않는다 — 아래 막대 단추로 넘어간다.
       // 영어판은 ③ 읽기 · 검수가 다음 갈래다 — 마지막 쪽에서 머문다.
       if (!english && !studioAi.running) setStep("review");
@@ -3552,10 +3545,13 @@ export default function StudioView({
           )}
           {step === "upload" ? (
             <>
-              <button type="button" onClick={loadSample} disabled={busy}>
-                <Icon name="file" />
-                예제로 시작
-              </button>
+              {/* 예제 지면은 수학이다 — 영어판에는 세우지 않는다(리드 검토 E) */}
+              {!english && (
+                <button type="button" onClick={loadSample} disabled={busy}>
+                  <Icon name="file" />
+                  예제로 시작
+                </button>
+              )}
               {/*
               띠의 «파일 가져오기»는 지름길이다 — 이 단계의 본 자리(끌어 놓기 칸)에
               «내 컴퓨터에서 선택»이 그대로 있다. 그래서 채운 단추로 세우지 않는다
@@ -3680,7 +3676,10 @@ export default function StudioView({
       >
         <Icon name={crops.length ? "check" : "file"} />
         <span>
-          {notice || "파일을 가져오거나 예제 지면으로 자르기를 연습하세요."}
+          {notice ||
+            (english
+              ? "시험지 파일을 가져오세요."
+              : "파일을 가져오거나 예제 지면으로 자르기를 연습하세요.")}
         </span>
       </div>
 
@@ -3827,12 +3826,14 @@ export default function StudioView({
               <span className={styles.fileHint}>
                 PDF, JPG, PNG, WebP 등 · 파일당 최대 40 MB
               </span>
-              <div className={styles.sampleLink}>
-                준비한 자료가 없나요?{" "}
-                <button type="button" onClick={loadSample} disabled={busy}>
-                  예제 지면 둘러보기 <span aria-hidden="true">↗</span>
-                </button>
-              </div>
+              {!english && (
+                <div className={styles.sampleLink}>
+                  준비한 자료가 없나요?{" "}
+                  <button type="button" onClick={loadSample} disabled={busy}>
+                    예제 지면 둘러보기 <span aria-hidden="true">↗</span>
+                  </button>
+                </div>
+              )}
               {demoFile ? (
                 <div className={styles.sampleLink}>
                   시연 계정{" "}
@@ -3911,7 +3912,7 @@ export default function StudioView({
                       aria-label="문제 자르기 영역"
                       aria-busy={recognizingPage}
                       aria-disabled={recognizingPage}
-                      aria-describedby="studio-crop-keyboard-help"
+                      aria-describedby={keyboardHelpId}
                       onPointerDown={beginCrop}
                       onPointerMove={moveCrop}
                       onPointerUp={endCrop}
@@ -4032,10 +4033,7 @@ export default function StudioView({
                   </div>
                 )}
               </div>
-              <div
-                id="studio-crop-keyboard-help"
-                className={styles.keyboardHelp}
-              >
+              <div id={keyboardHelpId} className={styles.keyboardHelp}>
                 방향키: 이동 · Shift + 방향키: 크게 이동 · Enter: 자르기 ·
                 우클릭 / Esc: 취소
               </div>
@@ -4709,8 +4707,8 @@ export default function StudioView({
       <dialog
         ref={restartDialog}
         className={styles.restartDialog}
-        aria-labelledby="studio-restart-title"
-        aria-describedby="studio-restart-description"
+        aria-labelledby={restartTitleId}
+        aria-describedby={restartDescriptionId}
         onCancel={(event) => {
           event.preventDefault();
           setRestartOpen(false);
@@ -4729,8 +4727,8 @@ export default function StudioView({
           });
         }}
       >
-        <h2 id="studio-restart-title">새로 시작할까요?</h2>
-        <p id="studio-restart-description">
+        <h2 id={restartTitleId}>새로 시작할까요?</h2>
+        <p id={restartDescriptionId}>
           원본과 자른 문제, 검수 내용을 지웁니다.
           {!english && (
             <>

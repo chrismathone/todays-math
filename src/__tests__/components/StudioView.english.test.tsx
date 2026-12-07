@@ -13,6 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import StudioView from "@/components/unified/StudioView";
 import { DevAiProvider } from "@/components/unified/useDevAi";
 import type { StudioSessionData } from "@/components/unified/studioSessionStore";
+import { studioEnglishPartsSignature } from "@/components/unified/studioEnglishExtract";
 import type { EnglishExtractPageRegions } from "@/contracts/englishExtract.contract";
 
 /**
@@ -84,6 +85,7 @@ vi.mock("@/components/math/ProblemContent", () => ({
 
 const ENGLISH_PAGE = "/api/english/extract/page";
 const posts: { url: string; body: Record<string, unknown> }[] = [];
+const gets: string[] = [];
 let respond: (page: number) => Response;
 const pageResponse = (page: number) =>
   Response.json({
@@ -102,6 +104,7 @@ beforeEach(() => {
   store.constructed = [];
   store.saves = [];
   posts.length = 0;
+  gets.length = 0;
   respond = pageResponse;
   vi.stubGlobal(
     "ResizeObserver",
@@ -136,6 +139,10 @@ beforeEach(() => {
           );
         return Response.json({ error: "수학 경로" }, { status: 500 });
       }
+      gets.push(url);
+      // 시연 계정 — 수학 시연 시험지가 있다(영어판은 묻지도 않는다)
+      if (url.includes("file=info"))
+        return Response.json({ name: "시연 시험지.pdf" });
       // 개발용 AI 연결은 꺼져 있다 — 영어 쪽 인식은 그것을 보지 않는다
       return Response.json({
         enabled: false,
@@ -206,7 +213,7 @@ const listLabels = () =>
 const boxes = (name: string) =>
   screen.queryAllByRole("button", { name: `${name} 영역` });
 
-async function startExam() {
+async function startExam(expected: readonly string[] = LABELS) {
   const input = screen.getByLabelText("PDF 또는 이미지 파일 가져오기");
   await waitFor(() => expect(input).toBeEnabled());
   await act(async () => {
@@ -217,13 +224,50 @@ async function startExam() {
   const start = await screen.findByRole("button", { name: "이 순서로 시작 →" });
   await waitFor(() => expect(start).toBeEnabled());
   fireEvent.click(start);
-  await waitFor(() => expect(listLabels()).toEqual(LABELS));
+  await waitFor(() => expect(listLabels()).toEqual(expected));
 }
 const goToPage = (index: number) =>
   fireEvent.change(screen.getByRole("combobox", { name: "페이지 선택" }), {
     target: { value: String(index) },
   });
 const lastSave = () => store.saves.at(-1) as StudioSessionData;
+const pageSelect = () => screen.getByRole("combobox", { name: "페이지 선택" });
+const editorHeading = () => screen.getByRole("heading", { level: 3 });
+const questionType = () => screen.getByRole("combobox", { name: /문제 유형/ });
+/**
+ * 쪽을 넘는 문항 — 3쪽 첫 영역(8번 자리)을 2쪽 7번에 «이어지는» 조각으로, 8쪽 첫머리에 7쪽 서술형 3 의
+ * 이어지는 조각을 둔다. 7 · 서술형 3 은 앞 쪽에서 시작해 다음 쪽 위로 이어진다(8번은 없어진다).
+ */
+const crossPage = (page: number) => {
+  const regions = fixture.pages[page - 1].regions;
+  if (page === 3)
+    return Response.json({
+      regions: regions.map((region) =>
+        region.label === "8"
+          ? { ...region, label: "", continues: true }
+          : region,
+      ),
+      columns: 2,
+      detectedGrade: null,
+      warnings: [],
+    });
+  if (page === 8)
+    return Response.json({
+      regions: [
+        {
+          ...regions[0],
+          label: "",
+          continues: true,
+          box: { left: 66, top: 40, width: 420, height: 50 },
+        },
+        ...regions,
+      ],
+      columns: 2,
+      detectedGrade: null,
+      warnings: [],
+    });
+  return pageResponse(page);
+};
 /** 다시 인식한 쪽의 답에서 한 문항을 뺀다 — 그 문항이 목록에서 사라지면 새 결과가 들어와 다시 묶인 것이다. */
 const respondWithout = (target: number, label: string) => {
   respond = (page) =>
@@ -483,5 +527,139 @@ describe("수학 동작은 그대로", () => {
     expect(
       screen.getByRole("button", { name: "3 양식 구성·출력 0" }),
     ).toBeInTheDocument();
+  });
+});
+
+describe("검토 반영(2026-12-07 리드)", () => {
+  it("A · 쪽을 넘는 문항의 상자를 눌러도 그 쪽에 머문다 — 고르고 끌고 «영역 확인»까지", async () => {
+    respond = crossPage;
+    open();
+    await startExam(LABELS.filter((label) => label !== "8"));
+    goToPage(2); // 원본 3쪽 — 2쪽에서 시작한 7번의 이어지는 조각이 맨 위에 있다
+    await waitFor(() => expect(boxes("7")).toHaveLength(1));
+    fireEvent.click(screen.getByRole("button", { name: "선택" }));
+    fireEvent.keyDown(boxes("7")[0], { key: "Enter" });
+    expect(pageSelect()).toHaveValue("2");
+    expect(boxes("7")[0]).toHaveAttribute("aria-pressed", "true");
+    expect(editorHeading()).toHaveTextContent("7");
+    const top = boxes("7")[0].style.top;
+    fireEvent.keyDown(boxes("7")[0], { key: "ArrowDown", shiftKey: true });
+    await waitFor(() => expect(boxes("7")[0].style.top).not.toBe(top));
+    expect(pageSelect()).toHaveValue("2");
+
+    // 마지막 쪽이 앞 쪽 문항(서술형 3)의 이어지는 조각으로 시작해도 «영역 확인»이 앞 쪽으로 돌려보내지 않는다
+    goToPage(7);
+    await waitFor(() => expect(boxes("서술형 3")).toHaveLength(1));
+    fireEvent.click(screen.getByRole("button", { name: "영역 확인" }));
+    expect(pageSelect()).toHaveValue("7");
+    // 목록에서 고르면 그 문항이 시작하는 쪽으로 간다(수학 그대로)
+    fireEvent.click(
+      within(screen.getByLabelText("자른 문제 목록")).getByRole("button", {
+        name: /^7/,
+      }),
+    );
+    expect(pageSelect()).toHaveValue("1");
+  });
+
+  it("B · 쪽을 다시 인식해도 문항마다의 상태는 그 문항에 남는다 — 앞 영역을 고쳐 둔 때에도", async () => {
+    open();
+    await startExam();
+    goToPage(1);
+    await waitFor(() => expect(boxes("5")).toHaveLength(1));
+    fireEvent.click(screen.getByRole("button", { name: "선택" }));
+    fireEvent.keyDown(boxes("5")[0], { key: "Enter" });
+    expect(editorHeading()).toHaveTextContent("5");
+    fireEvent.change(questionType(), { target: { value: "multiple-choice" } });
+    const six = boxes("6")[0];
+    const top = six.style.top;
+    fireEvent.keyDown(six, { key: "ArrowDown", shiftKey: true });
+    await waitFor(() => expect(boxes("6")[0].style.top).not.toBe(top));
+    expect(editorHeading()).toHaveTextContent("6");
+
+    respondWithout(2, "7");
+    fireEvent.click(
+      screen.getByRole("button", { name: "현재 2쪽만 다시 인식" }),
+    );
+    await waitFor(() => expect(listLabels()).not.toContain("7"));
+    expect(editorHeading()).toHaveTextContent("6");
+    expect(questionType()).toHaveValue("");
+    fireEvent.keyDown(boxes("5")[0], { key: "Enter" });
+    expect(editorHeading()).toHaveTextContent("5");
+    expect(questionType()).toHaveValue("multiple-choice");
+  });
+
+  it("D · 이어 붙인 크롭은 그 그림을 만든 조각 묶음을 적어 저장한다 — 비어 있으면 되살린 뒤 다시 붙인다", async () => {
+    // 세션 저장소 대역이 불리도록
+    vi.stubGlobal("indexedDB", {});
+    open();
+    await startExam();
+    await waitFor(() => {
+      const many = (lastSave()?.crops ?? []).filter(
+        (crop) => crop.english && crop.english.parts.length > 1,
+      );
+      expect(many.length).toBeGreaterThan(0);
+      for (const crop of many)
+        expect(crop.english!.imageParts).toBe(
+          studioEnglishPartsSignature(crop.english!.parts),
+        );
+    });
+    // 한 쪽짜리 문항은 이어 붙이지 않는다
+    expect(
+      lastSave().crops.find((crop) => crop.english?.label === "1")!.english!
+        .imageParts,
+    ).toBeUndefined();
+  });
+
+  it("E · ① 에 수학 예제 · 수학 시연 시험지가 없다 — 시연 파일을 묻지도 않는다", async () => {
+    const english = open();
+    const input = screen.getByLabelText("PDF 또는 이미지 파일 가져오기");
+    await waitFor(() => expect(input).toBeEnabled());
+    expect(screen.queryByRole("button", { name: /예제/ })).toBeNull();
+    expect(screen.queryByText(/예제/)).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "시연 시험지 열기" }),
+    ).toBeNull();
+    expect(gets.filter((url) => url.includes("file=info"))).toEqual([]);
+    english.unmount();
+
+    // 수학은 그대로 — 같은 계정이면 수학 화면에는 선다
+    render(
+      <DevAiProvider>
+        <StudioView onAdd={vi.fn()} onExport={vi.fn()} />
+      </DevAiProvider>,
+    );
+    expect(
+      await screen.findByRole("button", { name: "시연 시험지 열기" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /예제로 시작/ })).toBeVisible();
+  });
+
+  it("F · 수학판과 같이 떠도 id 가 겹치지 않고, 영어판 «새로 시작» 창은 담은 문항 줄 없이 읽힌다", async () => {
+    render(
+      <DevAiProvider>
+        <StudioView onAdd={vi.fn()} onExport={vi.fn()} />
+        <StudioView subject="english" onAdd={vi.fn()} onExport={vi.fn()} />
+      </DevAiProvider>,
+    );
+    await waitFor(() =>
+      expect(
+        screen.getAllByLabelText("PDF 또는 이미지 파일 가져오기")[1],
+      ).toBeEnabled(),
+    );
+    const ids = Array.from(document.querySelectorAll("[id]")).map(
+      (element) => element.id,
+    );
+    expect(ids.filter((id, index) => ids.indexOf(id) !== index)).toEqual([]);
+    const [math, english] = screen.getAllByRole("dialog", { hidden: true });
+    expect(math).toHaveAccessibleDescription(
+      "원본과 자른 문제, 검수 내용을 지웁니다.이미 내 시험지에 담은 문항은 유지됩니다.",
+    );
+    // 닫힌 창은 이름을 셈하지 않는다(숨김) — 이름표가 제 창의 제목을 가리키는지 본다
+    expect(
+      document.getElementById(english.getAttribute("aria-labelledby")!),
+    ).toBe(within(english).getByRole("heading", { hidden: true }));
+    expect(english).toHaveAccessibleDescription(
+      "원본과 자른 문제, 검수 내용을 지웁니다.",
+    );
   });
 });

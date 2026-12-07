@@ -12,7 +12,6 @@ import {
   englishExtractPageResponseSchema,
   type EnglishExtractBox,
   type EnglishExtractExam,
-  type EnglishExtractPageRegions,
   type EnglishExtractPageRequest,
   type EnglishExtractPageResponse,
   type EnglishExtractPart,
@@ -38,8 +37,14 @@ export const ENGLISH_EXTRACT_PAGE_ENDPOINT = "/api/english/extract/page";
 /** 조각 사이 흰 띠(px) — 시험대 · ③ 읽기와 같다. */
 export const STUDIO_ENGLISH_STITCH_GAP = 24;
 
-/** 인식한 영역 하나 — 계약의 영역에 잘라 둔 그림과 «고침» 표시를 더했다(세션에 그대로 남는다). */
+/** 인식한 영역 하나 — 계약의 영역에 화면이 붙인 열쇠 · 잘라 둔 그림 · «고침» 표시를 더했다(세션에 그대로 남는다). */
 export interface StudioEnglishRegion extends EnglishExtractRegion {
+  /**
+   * 화면이 처음 받을 때 붙인 열쇠 — 영역 열쇠 · 문항 열쇠 · 크롭 id 가 이것에서 나온다. 쪽 안 자리 번호로 만들면
+   * 다시 인식 · 병합으로 자리가 밀릴 때 문항마다의 상태(유형 · 고른 문항)가 다른 문항으로 옮겨 간다(리드 검토 B).
+   * 다시 인식하면 같은 자리의 옛 영역 열쇠를 잇는다(`studioEnglishMergePage`).
+   */
+  id: string;
   /** 그 영역만 잘라 둔 그림(PNG) — 쪽을 다시 그리지 않고 문항 그림을 다시 이어 붙이는 재료. */
   image: string;
   /** 원장님이 상자를 끌어 고쳤다 — 쪽을 다시 인식해도 지킨다(수학 «고친 크롭은 지킨다»). */
@@ -57,6 +62,35 @@ export const EMPTY_STUDIO_ENGLISH_WORK: StudioEnglishWork = {
   pages: {},
   removed: [],
 };
+/** 막 받은 영역 — 열쇠는 병합이 붙인다. */
+export type StudioEnglishFreshRegion = Omit<StudioEnglishRegion, "id"> & {
+  id?: string;
+};
+
+/**
+ * 열쇠가 없는 영역(열쇠 칸을 넣기 전에 저장한 작업)에 자리 번호를 열쇠로 붙인다 — 그때의 열쇠
+ * «쪽 열쇠 #자리»와 글자까지 같아, 지운 문항 표시 · 크롭 id 가 그대로 맞는다.
+ */
+export function studioEnglishWithIds(
+  work: StudioEnglishWork,
+): StudioEnglishWork {
+  const missing = Object.values(work.pages).some((regions) =>
+    regions.some((region) => !region.id),
+  );
+  if (!missing) return work;
+  return {
+    ...work,
+    pages: Object.fromEntries(
+      Object.entries(work.pages).map(([pageKey, regions]) => [
+        pageKey,
+        regions.map((region, index) => ({
+          ...region,
+          id: region.id || String(index),
+        })),
+      ]),
+    ),
+  };
+}
 
 export interface StudioEnglishQuestion {
   /** 크롭 id — 묶기의 열쇠에서 만든다(다시 묶어도 같은 문항은 같은 크롭). */
@@ -68,14 +102,15 @@ export interface StudioEnglishQuestion {
   parts: (StudioEnglishPart & { image: string })[];
 }
 
-export const studioEnglishRegionKey = (pageKey: string, index: number) =>
-  `${pageKey}#${index}`;
+/** 영역 열쇠 «쪽 열쇠 #영역 열쇠» */
+export const studioEnglishRegionKey = (pageKey: string, id: string) =>
+  `${pageKey}#${id}`;
 
 function regionAddress(key: string) {
   const split = key.lastIndexOf("#");
   return split < 0
     ? null
-    : { pageKey: key.slice(0, split), index: Number(key.slice(split + 1)) };
+    : { pageKey: key.slice(0, split), id: key.slice(split + 1) };
 }
 
 /** 영역 열쇠로 그 영역을 찾는다 — 머리 이름표(from · to)를 읽을 때. */
@@ -84,10 +119,12 @@ export function studioEnglishRegionAt(
   key: string,
 ): StudioEnglishRegion | undefined {
   const address = regionAddress(key);
-  return address ? pages[address.pageKey]?.[address.index] : undefined;
+  return address
+    ? pages[address.pageKey]?.find((region) => region.id === address.id)
+    : undefined;
 }
 
-/** 묶기의 열쇠(«쪽 열쇠 #영역 차례») → 화면 속성에 써도 되는 크롭 id */
+/** 묶기의 열쇠(«쪽 열쇠 #영역 열쇠») → 화면 속성에 써도 되는 크롭 id */
 export const studioEnglishCropId = (key: string) =>
   `english-${key.replace(/[^\w가-힣]+/g, "-")}`;
 
@@ -123,9 +160,12 @@ const sameBox = (a: EnglishExtractBox, b: EnglishExtractBox) =>
  */
 export function studioEnglishExam(
   livePages: readonly { sourceId: string; page: number }[],
-  pages: Readonly<Record<string, readonly EnglishExtractRegion[]>>,
+  pages: Readonly<Record<string, readonly StudioEnglishRegion[]>>,
 ): EnglishExtractExam {
-  const runs: EnglishExtractPageRegions[][] = [[]];
+  const runs: {
+    pageKey: string;
+    regions: readonly StudioEnglishRegion[];
+  }[][] = [[]];
   for (const page of livePages) {
     const pageKey = studioPageKey(page);
     const regions = pages[pageKey];
@@ -137,7 +177,30 @@ export function studioEnglishExam(
   }
   const exams = runs
     .filter((run) => run.length)
-    .map((run) => assembleEnglishExam(run));
+    .map((run) => {
+      // 묶기의 열쇠는 «쪽 열쇠 #자리» — 화면은 자리가 아니라 영역 열쇠로 부른다
+      const stable = new Map<string, string>(
+        run.flatMap(({ pageKey, regions }) =>
+          regions.map((region, index): [string, string] => [
+            `${pageKey}#${index}`,
+            studioEnglishRegionKey(pageKey, region.id),
+          ]),
+        ),
+      );
+      const keyOf = (key: string) => stable.get(key) ?? key;
+      const exam = assembleEnglishExam(run);
+      return {
+        groups: exam.groups.map((group) => ({
+          ...group,
+          key: keyOf(group.key),
+        })),
+        questions: exam.questions.map((question) => ({
+          ...question,
+          key: keyOf(question.key),
+          groupKeys: question.groupKeys.map(keyOf),
+        })),
+      };
+    });
   return {
     groups: exams.flatMap((exam) => exam.groups),
     questions: exams.flatMap((exam) => exam.questions),
@@ -164,7 +227,10 @@ export function studioEnglishQuestions(
     const index = regions.findIndex((region) => sameBox(region.box, part.box));
     const [sourceId, page] = JSON.parse(part.pageKey) as [string, number];
     return {
-      key: studioEnglishRegionKey(part.pageKey, index),
+      key: studioEnglishRegionKey(
+        part.pageKey,
+        regions[index]?.id ?? String(index),
+      ),
       sourceId,
       page,
       rect: studioEnglishRect(part.box),
@@ -192,8 +258,11 @@ export function studioEnglishQuestions(
     });
 }
 
-const partsSignature = (parts: readonly StudioEnglishPart[]) =>
-  JSON.stringify(parts.map((part) => [part.key, part.rect]));
+/** 조각 묶음의 지문 — 조각 열쇠와 상자. 이어 붙인 그림이 어느 묶음으로 만든 것인지 적는 데도 쓴다. */
+export const studioEnglishPartsSignature = (
+  parts: readonly StudioEnglishPart[],
+) => JSON.stringify(parts.map((part) => [part.key, part.rect]));
+const partsSignature = studioEnglishPartsSignature;
 const sameEnglish = (a: StudioEnglishCrop | undefined, b: StudioEnglishCrop) =>
   Boolean(
     a &&
@@ -208,7 +277,8 @@ export const studioEnglishNeedsStitch = (english: StudioEnglishCrop) =>
 
 /**
  * 묶은 문항을 크롭으로 — 문항 하나 = 크롭 하나. 같은 문항 · 같은 조각이면 그 크롭을 그대로 둔다(이어 붙인 그림 유지).
- * 조각이 바뀐 크롭은 `stitch` 로 돌려준다 — 그림은 화면이 이어 붙여 넣는다(그때까지는 첫 본문 조각 그림).
+ * 그림이 지금 조각 묶음으로 이어 붙인 것이 아닌 크롭(`english.imageParts` 가 다르다 — 조각이 바뀌었거나, 이어 붙이기가
+ * 실패했거나 끝나기 전에 닫혀 저장됐다)은 `stitch` 로 돌려준다 — 그림은 화면이 이어 붙여 넣는다(그때까지는 첫 본문 조각 그림).
  * 손으로 그린 문항(영어 칸에 열쇠가 없다)은 그대로 남긴다. 아무것도 안 바뀌면 같은 배열을 돌려준다.
  */
 export function studioEnglishCrops(
@@ -237,13 +307,24 @@ export function studioEnglishCrops(
         ...(part.group ? { group: part.group } : {}),
       })),
     };
+    const signature = partsSignature(english.parts);
+    // ③ 읽기가 이 그림을 읽는다 — 지금 조각 묶음으로 만든 그림이 아니면 다시 이어 붙인다
+    const needsStitch = (crop: StudioCrop) =>
+      studioEnglishNeedsStitch(english) &&
+      crop.english?.imageParts !== signature;
     const existing = byId.get(question.id);
-    if (existing && sameEnglish(existing.english, english)) return existing;
+    if (existing && sameEnglish(existing.english, english)) {
+      if (needsStitch(existing)) stitch.push(existing);
+      return existing;
+    }
     const own =
       question.parts.find((part) => part.role === "own") ?? question.parts[0];
     const partsChanged =
       !existing?.english ||
-      partsSignature(existing.english.parts) !== partsSignature(english.parts);
+      partsSignature(existing.english.parts) !== signature;
+    // 이름만 바뀐 문항은 이어 붙인 그림과 그 지문을 그대로 둔다
+    if (!partsChanged && existing?.english?.imageParts)
+      english.imageParts = existing.english.imageParts;
     const meta = source(own.sourceId);
     const crop: StudioCrop = existing
       ? {
@@ -275,7 +356,7 @@ export function studioEnglishCrops(
           mode: "image",
           english,
         };
-    if (partsChanged && studioEnglishNeedsStitch(english)) stitch.push(crop);
+    if (needsStitch(crop)) stitch.push(crop);
     return crop;
   });
   const derivedIds = new Set(derived.map((crop) => crop.id));
@@ -301,24 +382,40 @@ function sameSpot(a: StudioRect, b: StudioRect) {
 
 /**
  * 쪽을 (다시) 인식한 결과를 넣는다 — 수학 규칙 «고친 크롭은 지킨다»: 원장님이 고친 영역과 손으로 그린 영역
- * (`fixed`)은 그대로 두고, 그 자리와 겹치는 새 영역은 버린다. 고치지 않은 옛 영역은 새 영역으로 바뀐다.
+ * (`fixed`)은 그대로 두고, 그 자리와 겹치는 새 영역은 버린다. 고치지 않은 옛 영역은 새 영역으로 바뀐다 —
+ * 같은 자리의 새 영역은 옛 영역의 열쇠를 잇고(그 문항의 크롭 · 상태가 그대로 남는다), 새 자리는 새 열쇠를 받는다.
  */
 export function studioEnglishMergePage(
   previous: readonly StudioEnglishRegion[] | undefined,
-  next: readonly StudioEnglishRegion[],
+  next: readonly StudioEnglishFreshRegion[],
   fixed: readonly StudioRect[],
+  newId: () => string = () => crypto.randomUUID(),
 ): StudioEnglishRegion[] {
-  const kept = (previous ?? []).filter((region) => region.edited);
+  const old = previous ?? [];
+  const kept = old.filter((region) => region.edited);
   const taken = [
     ...kept.map((region) => studioEnglishRect(region.box)),
     ...fixed,
   ];
+  const used = new Set(kept.map((region) => region.id));
+  const replaced = old.filter((region) => !region.edited);
   return [
     ...kept,
-    ...next.filter(
-      (region) =>
-        !taken.some((rect) => sameSpot(rect, studioEnglishRect(region.box))),
-    ),
+    ...next
+      .filter(
+        (region) =>
+          !taken.some((rect) => sameSpot(rect, studioEnglishRect(region.box))),
+      )
+      .map((region): StudioEnglishRegion => {
+        const rect = studioEnglishRect(region.box);
+        const same = replaced.find(
+          (item) =>
+            !used.has(item.id) && sameSpot(studioEnglishRect(item.box), rect),
+        );
+        const id = same?.id ?? newId();
+        used.add(id);
+        return { ...region, id };
+      }),
   ];
 }
 
@@ -331,13 +428,14 @@ export function studioEnglishMoveRegion(
 ): StudioEnglishWork {
   const address = regionAddress(key);
   const regions = address && work.pages[address.pageKey];
-  if (!address || !regions?.[address.index]) return work;
+  if (!address || !regions?.some((region) => region.id === address.id))
+    return work;
   return {
     ...work,
     pages: {
       ...work.pages,
-      [address.pageKey]: regions.map((region, index) =>
-        index === address.index
+      [address.pageKey]: regions.map((region) =>
+        region.id === address.id
           ? { ...region, box: studioEnglishBox(rect), image, edited: true }
           : region,
       ),
@@ -345,7 +443,7 @@ export function studioEnglishMoveRegion(
   };
 }
 
-/** 쪽의 영역을 바꿀 때 그 쪽에서 지운 문항 · 머리 표시는 걷는다(열쇠의 차례가 새 영역의 것이 된다). */
+/** 쪽을 다시 인식하면 그 쪽에서 지운 문항 · 머리 표시는 걷는다 — 수학처럼 다시 인식은 그 쪽을 새로 받는다. */
 export const studioEnglishForgetRemoved = (
   removed: readonly string[],
   pageKey: string,
@@ -366,6 +464,56 @@ export function studioEnglishGroupLabel(
 /** 문항 이름 — 인쇄된 이름, 모르면 «번호 없음». */
 export const studioEnglishLabel = (english: StudioEnglishCrop) =>
   english.label || "번호 없음";
+
+/** 영어판 쪽 위 상자 하나 — 문항의 본문 조각, 또는 같이 쓰는 머리 조각(한 번만 그린다). */
+export interface StudioEnglishBox {
+  id: string;
+  cropId: string;
+  part: StudioEnglishPart;
+  label: string;
+  /** 손으로 그린 문항 — 영역이 크롭 자신이다. */
+  manual: boolean;
+}
+
+/**
+ * 한 쪽 위의 상자 — 그 쪽에 있는 문항 조각 전부, 같이 쓰는 머리는 한 번만. 머리 이름표는 그 머리(`part.group` —
+ * 머리의 첫 영역)의 범위로 부른다: 다음 단으로 이어지는 머리 조각은 제 영역에 범위가 없다(리드 검토 C).
+ */
+export function studioEnglishPageBoxes(
+  crops: readonly StudioCrop[],
+  pages: Readonly<Record<string, readonly StudioEnglishRegion[]>>,
+  sourceId: string,
+  page: number,
+): StudioEnglishBox[] {
+  const boxes: StudioEnglishBox[] = [];
+  const heads = new Set<string>();
+  for (const crop of crops) {
+    if (!crop.english) continue;
+    for (const part of crop.english.parts) {
+      if (part.sourceId !== sourceId || part.page !== page) continue;
+      if (part.role === "group") {
+        if (heads.has(part.key)) continue;
+        heads.add(part.key);
+        const head = studioEnglishRegionAt(pages, part.group ?? part.key);
+        boxes.push({
+          id: `group~${part.key}`,
+          cropId: crop.id,
+          part,
+          label: studioEnglishGroupLabel(head?.from ?? null, head?.to ?? null),
+          manual: false,
+        });
+      } else
+        boxes.push({
+          id: `${crop.id}~${part.key}`,
+          cropId: crop.id,
+          part,
+          label: studioEnglishLabel(crop.english),
+          manual: !crop.english.key,
+        });
+    }
+  }
+  return boxes;
+}
 
 /** 이어 붙이는 자리 — 조각마다 위 좌표, 폭은 가장 넓은 조각, 조각 사이 흰 띠. */
 export function studioEnglishStitchLayout(

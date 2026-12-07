@@ -70,7 +70,8 @@ export interface StudioCrop {
 /** 오늘 영어 «문제 추출» — 문항을 이루는 조각 하나(쪽 위 상자 하나). */
 export interface StudioEnglishPart {
   /**
-   * 영역 열쇠 «쪽 열쇠 #영역 차례»(`studioEnglishRegionKey`). 손으로 그린 문항은 크롭 id 다.
+   * 영역 열쇠 «쪽 열쇠 #영역 열쇠»(`studioEnglishRegionKey` — 영역 열쇠는 화면이 받을 때 붙인 `StudioEnglishRegion.id`,
+   * 쪽 안 자리 번호가 아니다). 손으로 그린 문항은 크롭 id 다.
    * 같이 쓰는 머리 조각은 그 머리를 쓰는 문항끼리 열쇠가 같다 — 고치면 그 문항들을 다 다시 이어 붙인다.
    */
   key: string;
@@ -91,6 +92,11 @@ export interface StudioEnglishCrop {
   groupKeys: string[];
   /** 이어 붙이는 차례 — 머리 조각들, 그다음 본문 조각들. */
   parts: StudioEnglishPart[];
+  /**
+   * 크롭 그림(`image`)을 이어 붙인 조각 묶음의 지문(`studioEnglishPartsSignature`). 지금 조각과 다르면 다시 이어 붙인다 —
+   * 이어 붙이기가 실패했거나 끝나기 전에 닫혀 첫 조각 그림만 저장된 크롭도 되살린 뒤 바로잡힌다(③ 읽기가 이 그림을 읽는다).
+   */
+  imageParts?: string;
 }
 
 export const STUDIO_QUESTION_TYPES = {
