@@ -925,7 +925,7 @@ describe("AI 시험 총평(ea-commentary)", () => {
     }
   });
 
-  it("총평이 있는 시험지의 재분석 띠에만 «총평/블로그 글은 삭제됩니다» 한 줄", async () => {
+  it("총평이 있는 시험지의 재분석 띠에만 «총평도 다시 만듭니다» 한 줄", async () => {
     const stale = (commentary: ExamPaperDetail["commentary"]) =>
       detail({
         commentary,
@@ -933,7 +933,9 @@ describe("AI 시험 총평(ea-commentary)", () => {
       });
     await openPaper(stale(detail().commentary), templateRoute);
     expect(
-      screen.getByText("기존 분석 결과와 총평/블로그 글은 삭제됩니다."),
+      screen.getByText(
+        "기존 분석 결과는 지우고 다시 분석합니다. 총평이 있던 시험지는 총평도 다시 만듭니다.",
+      ),
     ).toBeInTheDocument();
   });
 
@@ -948,7 +950,9 @@ describe("AI 시험 총평(ea-commentary)", () => {
       screen.getByText(/이전 버전\(v1\.5\.2\)으로 분석된 시험지입니다/),
     ).toBeInTheDocument();
     expect(
-      screen.queryByText("기존 분석 결과와 총평/블로그 글은 삭제됩니다."),
+      screen.queryByText(
+        "기존 분석 결과는 지우고 다시 분석합니다. 총평이 있던 시험지는 총평도 다시 만듭니다.",
+      ),
     ).not.toBeInTheDocument();
   });
 

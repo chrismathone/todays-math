@@ -1,11 +1,11 @@
-// 메모리 DB · 가짜 Claude · 가짜 그림 렌더 · 가짜 공개 버킷 — 운영 · 공유 DB 와 유료 API 에 닿지 않는다.
+// 메모리 DB · 가짜 Claude · 가짜 공개 버킷 — 운영 · 공유 DB 와 유료 API 에 닿지 않는다.
 /**
- * 총평 · 그림 라우트(`/api/exam-analysis/[id]/…`, ea-commentary) — mathlab 의 켜진 길만(V2 블로그 글 · V4 는 옮기지 않았다).
+ * 총평 · 템플릿 · 섹션 그림 올리기 라우트(`/api/exam-analysis/[id]/…`, ea-commentary) — mathlab 의 켜진 길만
+ * (V2 블로그 글 · V4 · 서버에서 그리던 공개 차트 · 섹션 PNG 는 옮기지 않았다).
  * 지키는 것:
  * - 범위 — 같은 지점만 · 다른 지점은 404 · 영어 시험지는 이 메뉴에 없다(404).
  * - AI 는 바탕 전송(callClaude) 하나 · 든 토큰은 분석 행 `summary.usage` 에 더한다.
  * - 실패 문구에 AI 응답 원문을 싣지 않는다.
- * - 🔴 공개 그림 둘은 로그인 없이 PNG 만 · 없는 것은 모두 같은 404(본문 없음) · 다시 그리기는 로그인한 같은 지점만.
  * - 템플릿 PUT 의 `saveAsTenantDefault: true` 만 400.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -23,8 +23,6 @@ const h = vi.hoisted(() => ({
   tables: null as unknown as FakeTables,
   db: null as unknown as ReturnType<typeof createFakeDb>,
   callClaude: vi.fn(),
-  charts: vi.fn(),
-  section: vi.fn(),
   upload: vi.fn(),
   bucketReady: true,
 }));
@@ -59,16 +57,6 @@ vi.mock("@/lib/exam-analysis/claudeTransport", async (load) => ({
   ...(await load<typeof import("@/lib/exam-analysis/claudeTransport")>()),
   callClaude: h.callClaude,
 }));
-vi.mock("@/lib/exam-analysis/chart-image-generator", async (load) => ({
-  ...(await load<typeof import("@/lib/exam-analysis/chart-image-generator")>()),
-  generateAllChartImages: h.charts,
-}));
-vi.mock("@/lib/exam-analysis/section-image-generator", async (load) => ({
-  ...(await load<
-    typeof import("@/lib/exam-analysis/section-image-generator")
-  >()),
-  renderSectionImage: h.section,
-}));
 vi.mock("@/lib/exam-analysis/public-bucket.server", () => ({
   sectionImageBucket: () => (h.bucketReady ? { upload: h.upload } : null),
 }));
@@ -77,13 +65,9 @@ import * as extended from "@/app/api/exam-analysis/[id]/analyze-extended/route";
 import * as metadata from "@/app/api/exam-analysis/[id]/generate-metadata/route";
 import * as copy from "@/app/api/exam-analysis/[id]/article-copy/route";
 import * as template from "@/app/api/exam-analysis/[id]/template/route";
-import * as chart from "@/app/api/exam-analysis/[id]/chart/[type]/route";
-import * as sectionImage from "@/app/api/exam-analysis/[id]/section-image/[section]/route";
 import * as upload from "@/app/api/exam-analysis/[id]/upload-section-image/route";
-import { CHART_VERSION } from "@/lib/exam-analysis/chart-image-generator";
 import { ExamClaudeError } from "@/lib/exam-analysis/claudeTransport";
 import { DEFAULT_TEMPLATE } from "@/lib/exam-analysis/blocks/default-template";
-import { SECTION_IMAGE_VERSION } from "@/lib/exam-analysis/section-blocks";
 
 const A = "a0000000-0000-4000-8000-00000000000a";
 const B = "b0000000-0000-4000-8000-00000000000b";
@@ -239,15 +223,6 @@ beforeEach(() => {
   h.db = createFakeDb(h.tables);
   h.account = who("teacher");
   h.callClaude.mockReset();
-  h.charts.mockReset();
-  h.charts.mockImplementation(async () => ({
-    difficulty: PNG.toString("base64"),
-    abilityRadar: PNG.toString("base64"),
-    topicBar: PNG.toString("base64"),
-    discrimination: PNG.toString("base64"),
-  }));
-  h.section.mockReset();
-  h.section.mockImplementation(async () => PNG);
   h.upload.mockReset();
   h.upload.mockImplementation(
     async (id: string, section: string) =>
@@ -506,140 +481,6 @@ describe("article-copy · template", () => {
       await template.GET(req("GET", "/x"), ctx({ id: PA }))
     ).json();
     expect(after.data.source).toBe("analysis");
-  });
-});
-
-describe("🔴 공개 그림 — 로그인 없이 PNG 만", () => {
-  beforeEach(() => {
-    h.account = null;
-  });
-  const empty404 = async (res: Response) => {
-    expect(res.status).toBe(404);
-    expect(await res.text()).toBe("");
-    expect(res.headers.get("content-type")).toBeNull();
-  };
-
-  it("차트 — 로그인 없이 PNG · 처음 한 번만 그리고 판과 함께 둔다", async () => {
-    const res = await chart.GET(
-      req("GET", "/x"),
-      ctx({ id: PA, type: "difficulty" }),
-    );
-    expect(res.status).toBe(200);
-    expect(res.headers.get("content-type")).toBe("image/png");
-    expect(res.headers.get("cache-control")).toBe("private, no-store");
-    expect(res.headers.get("x-content-type-options")).toBe("nosniff");
-    expect(Buffer.from(await res.arrayBuffer()).equals(PNG)).toBe(true);
-    expect(extOf("aA", "blog-article")!.result).toMatchObject({
-      chartVersion: CHART_VERSION,
-    });
-    await chart.GET(req("GET", "/x"), ctx({ id: PA, type: "topic-bar" }));
-    expect(h.charts).toHaveBeenCalledTimes(1);
-  });
-
-  it("다른 지점 시험지도 같은 PNG 를 준다(주소를 아는 사람이 보는 것이 쓰임새)", async () => {
-    expect(
-      (await chart.GET(req("GET", "/x"), ctx({ id: PB, type: "difficulty" })))
-        .status,
-    ).toBe(200);
-  });
-
-  it.each([
-    ["모르는 차트", { id: PA, type: "constructor" }],
-    ["cuid 가 아닌 id", { id: "pA", type: "difficulty" }],
-    ["없는 시험지", { id: "czzzzzzzzzzzzzzzzzzzzzzz1", type: "difficulty" }],
-    ["영어 시험지", { id: PENG, type: "difficulty" }],
-    ["분석 전 시험지", { id: PNEW, type: "difficulty" }],
-  ])("%s — 같은 404 · 본문 없음 · 그리지 않는다", async (_n, params) => {
-    await empty404(await chart.GET(req("GET", "/x"), ctx(params)));
-    expect(h.charts).not.toHaveBeenCalled();
-  });
-
-  it("다시 그리기(?regen=1)는 로그인한 같은 지점 사람만 — 그 밖은 조용히 저장본", async () => {
-    await chart.GET(req("GET", "/x"), ctx({ id: PA, type: "difficulty" }));
-    await chart.GET(
-      req("GET", "/x?regen=1"),
-      ctx({ id: PA, type: "difficulty" }),
-    );
-    h.account = who("other");
-    await chart.GET(
-      req("GET", "/x?regen=1"),
-      ctx({ id: PA, type: "difficulty" }),
-    );
-    expect(h.charts).toHaveBeenCalledTimes(1);
-    h.account = who("teacher");
-    await chart.GET(
-      req("GET", "/x?regen=1"),
-      ctx({ id: PA, type: "difficulty" }),
-    );
-    expect(h.charts).toHaveBeenCalledTimes(2);
-  });
-
-  it("옛 판 캐시는 버리고 다시 그린다", async () => {
-    h.tables.extension.push(
-      ext("aA", "blog-article", {
-        title: "글",
-        chartImages: { difficulty: "QQ==" },
-        chartVersion: "v1",
-      }),
-    );
-    await chart.GET(req("GET", "/x"), ctx({ id: PA, type: "difficulty" }));
-    expect(h.charts).toHaveBeenCalledTimes(1);
-    expect(extOf("aA", "blog-article")!.result).toMatchObject({
-      title: "글",
-      chartVersion: CHART_VERSION,
-    });
-  });
-
-  it("섹션 — 로그인 없이 PNG · 판과 함께 둔다 · 모르는 섹션 · 없는 시험지는 같은 404", async () => {
-    const res = await sectionImage.GET(
-      req("GET", "/x"),
-      ctx({ id: PA, section: "intro" }),
-    );
-    expect(res.status).toBe(200);
-    expect(res.headers.get("content-type")).toBe("image/png");
-    expect(res.headers.get("x-section-version")).toBe(SECTION_IMAGE_VERSION);
-    expect(extOf("aA", "section-images")!.result).toMatchObject({
-      version: SECTION_IMAGE_VERSION,
-    });
-    const [, commentary, meta, kpi] = h.section.mock.calls[0]!;
-    expect(commentary).toMatchObject({ blog_headline: "머리글" });
-    expect(meta).toMatchObject({
-      grade: "중2",
-      totalQuestions: FIXTURE_QUESTIONS.length,
-    });
-    expect(kpi).toMatchObject({ essayCount: 2 });
-    await sectionImage.GET(req("GET", "/x"), ctx({ id: PA, section: "intro" }));
-    expect(h.section).toHaveBeenCalledTimes(1);
-    await empty404(
-      await sectionImage.GET(
-        req("GET", "/x"),
-        ctx({ id: PA, section: "outro" }),
-      ),
-    );
-    await empty404(
-      await sectionImage.GET(
-        req("GET", "/x"),
-        ctx({ id: PENG, section: "intro" }),
-      ),
-    );
-    await empty404(
-      await sectionImage.GET(
-        req("GET", "/x"),
-        ctx({ id: "pA", section: "intro" }),
-      ),
-    );
-  });
-
-  it("그림 생성 실패는 500 · 본문 없음(원인은 로그에만)", async () => {
-    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
-    h.charts.mockRejectedValue(new Error("resvg 내부 오류 /src/lib"));
-    const res = await chart.GET(
-      req("GET", "/x"),
-      ctx({ id: PA, type: "difficulty" }),
-    );
-    spy.mockRestore();
-    expect(res.status).toBe(500);
-    expect(await res.text()).toBe("");
   });
 });
 

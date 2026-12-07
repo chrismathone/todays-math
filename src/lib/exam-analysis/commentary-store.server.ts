@@ -91,34 +91,3 @@ export async function scopedPaperWithLatest(scope: ExamScope, paperId: string) {
   });
   return { paper, analysis };
 }
-
-/** 공개 그림 두 라우트 — 로그인 없이 시험지 id 로만 찾는다(수학 · 최신 분석). 없으면 null */
-export async function publicLatestAnalysis(paperId: string) {
-  const paper = await db.mathlabExamPaper.findFirst({
-    where: { id: paperId, subject: "MATH" },
-    select: {
-      id: true,
-      title: true,
-      grade: true,
-      schoolName: true,
-      subject: true,
-    },
-  });
-  if (!paper) return null;
-  const analysis = await db.mathlabExamAnalysis.findFirst({
-    where: { examPaperId: paper.id },
-    orderBy: { createdAt: "desc" },
-    select: {
-      id: true,
-      questions: true,
-      summary: true,
-      extensions: {
-        where: {
-          agentType: { in: ["commentary", "blog-article", "section-images"] },
-        },
-        select: { agentType: true, result: true },
-      },
-    },
-  });
-  return analysis ? { paper, analysis } : null;
-}

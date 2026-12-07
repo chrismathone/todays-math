@@ -4,6 +4,7 @@
  * 화면 · 클립보드 · 저장소는 가짜로 넣는다 — 차례와 문구만 본다.
  */
 import { describe, expect, it, vi } from "vitest";
+import { koImg } from "@/lib/exam-analysis/section-blocks";
 
 import {
   BLOG_SHEET_CACHE_TTL_MS,
@@ -77,6 +78,12 @@ describe("블로그용 총평지 — 글 조각", () => {
         para: "함수가 늘었다. 둘째 문장은 빠진다.",
       }),
     ).toBe("출제 특징 — 함수가 늘었다.");
+  });
+
+  it("캡션의 수식은 평문으로 · 난이도 영문은 한글로(네이버는 KaTeX 를 못 그린다)", () => {
+    expect(koImg("$\\frac{1}{2}$ 와 Lv3 · Level 5")).toBe(
+      "1/2 와 3단계 · 5단계",
+    );
   });
 
   it("시험 이름은 학교 · 연도 · 학기 · 시험 종류(examScope)", () => {

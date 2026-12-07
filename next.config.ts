@@ -156,8 +156,6 @@ const nextConfig: NextConfig = {
     "mathjax-full",
     "puppeteer-core",
     "@sparticuz/chromium-min",
-    // 기출분석 차트 · 섹션 PNG 의 SVG → PNG(네이티브 .node) — 묶으면 플랫폼 바이너리를 못 찾는다.
-    "@resvg/resvg-js",
   ],
   // Assets read by Node/Python at runtime must travel with production route bundles.
   outputFileTracingExcludes: {
@@ -264,23 +262,6 @@ const nextConfig: NextConfig = {
       "./scripts/hwpx/*.py",
       "./vendor/hwpx/**/*.py",
       "./vendor/hwpx/template/**/*",
-    ],
-    // 기출분석 차트 · 섹션 PNG(네이버 붙여넣기용)는 글꼴을 파일에서 읽는다 — 실행 때 바깥에서
-    // 받지 않는다(20-lessons 2026-10-08 · 10-18). 글꼴 목록 SSOT: src/lib/exam-analysis/image-fonts.ts
-    // 시험: src/__tests__/unit/examAnalysisImageFonts.test.ts
-    "/api/exam-analysis/*/chart/**": [
-      "./public/textbook/editorial/fonts/NotoSansKR-400.ttf",
-      "./public/textbook/editorial/fonts/NotoSansKR-700.ttf",
-    ],
-    "/api/exam-analysis/*/generate-article/**": [
-      "./public/textbook/editorial/fonts/NotoSansKR-400.ttf",
-      "./public/textbook/editorial/fonts/NotoSansKR-700.ttf",
-    ],
-    "/api/exam-analysis/*/section-image/**": [
-      "./public/textbook/editorial/fonts/NotoSansKR-400.ttf",
-      "./public/textbook/editorial/fonts/NotoSansKR-700.ttf",
-      "./data/fonts/noto-serif-kr/NotoSerifKR-Medium.otf",
-      "./data/fonts/noto-serif-kr/NotoSerifKR-Bold.otf",
     ],
   },
 

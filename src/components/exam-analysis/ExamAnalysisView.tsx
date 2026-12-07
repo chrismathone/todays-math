@@ -682,8 +682,8 @@ function PaperScreen({
   const refreshDetail = () => {
     readExamPaper(detail.id).then(setDetail, () => {});
   };
-  // 재분석은 이 분석본에 매인 총평 · 블로그 글을 지운다(템플릿만 남는다) — 총평이 있을 때 한 줄로 알린다
-  const reanalysisDropsCommentary = detail.commentary.state === "ready";
+  // 재분석은 이 분석본에 매인 총평을 지우고(템플릿만 남는다) 끝나면 총평을 다시 만든다(mathlab 그대로) — 총평이 있을 때 한 줄로 알린다
+  const reanalysisRebuildsCommentary = detail.commentary.state === "ready";
   const onPatch = (no: string, patch: Partial<AQ>) => {
     if (!analysis) return;
     const body = toQuestionPatch(patch, analysis.id);
@@ -831,8 +831,11 @@ function PaperScreen({
                 있습니다. 재분석으로 최신 분석을 받으세요. 재분석이 실패하면
                 지금 분석이 그대로 남습니다.
               </span>
-              {reanalysisDropsCommentary && (
-                <span>기존 분석 결과와 총평/블로그 글은 삭제됩니다.</span>
+              {reanalysisRebuildsCommentary && (
+                <span>
+                  기존 분석 결과는 지우고 다시 분석합니다. 총평이 있던 시험지는
+                  총평도 다시 만듭니다.
+                </span>
               )}
               <button
                 type="button"
@@ -861,8 +864,11 @@ function PaperScreen({
                   다시 시도하세요.
                 </span>
               )}
-              {reanalysisDropsCommentary && (
-                <span>기존 분석 결과와 총평/블로그 글은 삭제됩니다.</span>
+              {reanalysisRebuildsCommentary && (
+                <span>
+                  기존 분석 결과는 지우고 다시 분석합니다. 총평이 있던 시험지는
+                  총평도 다시 만듭니다.
+                </span>
               )}
               <button
                 type="button"

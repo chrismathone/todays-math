@@ -1,5 +1,6 @@
 /**
- * 총평 · 그림 라우트의 **순수한 속** — mathlab `src/app/api/exam-analysis/[id]/*` 에서 떼어 냈다.
+ * 총평 · 템플릿 · 섹션 그림 올리기 라우트의 **순수한 속** — mathlab `src/app/api/exam-analysis/[id]/*` 에서 떼어 냈다.
+ * 서버에서 그리던 차트 · 섹션 PNG(공개 주소)는 걷었다 — 켜진 화면 길이 부르지 않는다(리드 2026-12-07).
  *
  * 라우트 파일은 바탕(ea-core)의 인증 · DB · 저장소를 잇는 일만 하고(B 걸음), 판단은 여기서 한다 —
  * 그래야 DB 없이 시험으로 지킬 수 있다. 값 · 문구 · 차례는 mathlab 그대로이고, 바꾼 곳은 그 자리에 적었다.
@@ -9,11 +10,7 @@ import {
   parseTemplateConfig,
 } from "./blocks/default-template";
 import type { CommentaryTemplateConfig } from "./blocks/types";
-import { CHART_VERSION } from "./chart-image-generator";
-import { weightedAverageDifficulty } from "./difficulty";
-import { sumPoints } from "./points";
-import { SECTION_IMAGE_VERSION, type SectionMeta } from "./section-blocks";
-import { formatDistribution, isEssay } from "./shared/question-format";
+import { formatDistribution } from "./shared/question-format";
 import type { AnalyzedQuestion, BasicAnalysisResult } from "./types";
 
 // ── 확장 레코드 키(mathlab 그대로) ──
@@ -21,8 +18,6 @@ import type { AnalyzedQuestion, BasicAnalysisResult } from "./types";
 export const EXTENSION_KEYS = {
   commentary: "commentary",
   metadata: "metadata",
-  blogArticle: "blog-article",
-  sectionImages: "section-images",
   template: "template",
 } as const;
 
@@ -92,135 +87,6 @@ export function isMetadataReady(
   );
 }
 
-// ── 공개 그림 두 라우트 ──
-
-/** 차트 주소의 이름 → 저장된 PNG 칸 이름(mathlab TYPE_MAP 그대로) */
-export const CHART_TYPE_MAP: Readonly<Record<string, string>> = Object.freeze({
-  difficulty: "difficulty",
-  "type-radar": "typeRadar",
-  "ability-radar": "abilityRadar",
-  "combined-radar": "combinedRadar",
-  "topic-bar": "topicBar",
-  discrimination: "discrimination",
-});
-
-export function chartImageKey(type: string): string | null {
-  return Object.hasOwn(CHART_TYPE_MAP, type) ? CHART_TYPE_MAP[type]! : null;
-}
-
-/**
- * 공개 그림 라우트가 받는 시험지 id — Prisma `cuid()`(`c` + 소문자 · 숫자 24자) 모양만.
- * 로그인 없이 열리는 곳이라 짧은 · 순번 · 다른 꼴의 id 로는 DB 까지 가지 않는다.
- * 🔴 cuid 는 «겹치지 않는» id 이지 «비밀» id 가 아니다(시각 · 순번이 섞인다) — 보고에 적었다.
- */
-export function isPublicImagePaperId(id: string): boolean {
-  return /^c[a-z0-9]{24}$/.test(id);
-}
-
-/** 차트 PNG 캐시(blog-article 확장 안 chartImages) — 판이 다르거나 regen 이면 버린다 */
-export function pickCachedChart(
-  articleResult: unknown,
-  imageKey: string,
-  forceRegen: boolean,
-): string | undefined {
-  if (forceRegen || !articleResult || typeof articleResult !== "object")
-    return undefined;
-  const r = articleResult as Record<string, unknown>;
-  if (r.chartVersion !== CHART_VERSION) return undefined;
-  const images = r.chartImages as Record<string, unknown> | undefined;
-  const b64 = images?.[imageKey];
-  return typeof b64 === "string" && b64 ? b64 : undefined;
-}
-
-/** 기존 블로그 글 데이터를 지키며 차트만 갈아 끼운다 */
-export function mergeChartCache(
-  articleResult: unknown,
-  generated: Record<string, string>,
-): Record<string, unknown> {
-  const prev =
-    articleResult &&
-    typeof articleResult === "object" &&
-    !Array.isArray(articleResult)
-      ? (articleResult as Record<string, unknown>)
-      : {};
-  return { ...prev, chartImages: generated, chartVersion: CHART_VERSION };
-}
-
-export interface SectionCache {
-  images?: Record<string, string>;
-  version?: string;
-}
-
-export function pickCachedSection(
-  cache: unknown,
-  section: string,
-  forceRegen: boolean,
-): string | undefined {
-  if (forceRegen || !cache || typeof cache !== "object") return undefined;
-  const c = cache as SectionCache;
-  if (c.version !== SECTION_IMAGE_VERSION) return undefined;
-  const b64 = c.images?.[section];
-  return typeof b64 === "string" && b64 ? b64 : undefined;
-}
-
-export function mergeSectionCache(
-  cache: unknown,
-  section: string,
-  b64: string,
-): Required<SectionCache> {
-  const c = (cache && typeof cache === "object" ? cache : {}) as SectionCache;
-  const prev = c.version === SECTION_IMAGE_VERSION ? (c.images ?? {}) : {};
-  return {
-    images: { ...prev, [section]: b64 },
-    version: SECTION_IMAGE_VERSION,
-  };
-}
-
-/** 섹션 그림의 머리 · KPI — section-image 라우트 그대로 */
-export function sectionInputs(
-  paper: { title: string; grade: string; schoolName: string | null },
-  questionsRaw: unknown,
-): {
-  meta: SectionMeta;
-  kpi: { avgDifficulty: string; killerPct: number; essayCount: number };
-} {
-  const questions = readQuestions(questionsRaw);
-  const total = questions.length || 1;
-  return {
-    meta: {
-      examTitle: paper.title,
-      grade: paper.grade,
-      schoolName: paper.schoolName,
-      totalQuestions: questions.length,
-      totalPoints: sumPoints(questions.map((q) => q.points)),
-    },
-    kpi: {
-      avgDifficulty: weightedAverageDifficulty(questions).avg.toFixed(1),
-      killerPct: Math.round(
-        (questions.filter((q) => ["4", "5"].includes(String(q.difficulty)))
-          .length /
-          total) *
-          100,
-      ),
-      essayCount: questions.filter(isEssay).length,
-    },
-  };
-}
-
-/** 공개 그림 응답 머리 — 공유 캐시에 섞지 않는다(mathlab 그대로) */
-export function pngHeaders(
-  length: number,
-  version: { name: "X-Chart-Version" | "X-Section-Version"; value: string },
-): Record<string, string> {
-  return {
-    "Content-Type": "image/png",
-    "Content-Length": String(length),
-    "Cache-Control": "private, no-store",
-    "X-Content-Type-Options": "nosniff",
-    [version.name]: version.value,
-  };
-}
-
 // ── 섹션 그림 올리기(공개 버킷) ──
 
 /** 네이버가 가져가는 섹션 그림을 두는 공개 버킷(리드 2026-12-07 — 버킷은 리드가 만든다) */
@@ -231,6 +97,14 @@ export function sanitizeSectionName(raw: unknown): string {
   return String(raw ?? "")
     .replace(/[^a-zA-Z0-9_-]/g, "")
     .slice(0, 40);
+}
+
+/**
+ * 버킷 열쇠에 넣는 시험지 id — Prisma `cuid()`(`c` + 소문자 · 숫자 24자) 모양만(경로를 넘거나 다른 꼴이면 올리지 않는다).
+ * 🔴 cuid 는 «겹치지 않는» id 이지 «비밀» id 가 아니다(시각 · 순번이 섞인다) — 올린 그림 주소는 누구나 열 수 있다.
+ */
+export function isCuidPaperId(id: string): boolean {
+  return /^c[a-z0-9]{24}$/.test(id);
 }
 
 /** 버킷 안 열쇠 — mathlab 꼴 그대로 `naver-sections/{시험지id}/{섹션}.png` */

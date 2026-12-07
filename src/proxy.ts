@@ -22,7 +22,6 @@ import {
 import { routeAccessFor } from "@/lib/routeAccess";
 import { isTextbookEditorialRead } from "@/lib/textbook/render/editorialAssets";
 import { accountRouteAllowed } from "@/lib/accountRouteAccess";
-import { isExamAnalysisPublicImageRead } from "@/lib/exam-analysis/public-image-paths";
 import {
   examAnalysisHiddenStatus,
   isExamAnalysisApiPath,
@@ -224,14 +223,6 @@ export const proxy = auth(async (req) => {
       pathname.startsWith("/figures-svg/") ||
       pathname.startsWith("/api/shared-figures/"))
   )
-    return NextResponse.next();
-  /**
-   * 🔴 기출분석 공개 그림 둘 — 차트 PNG · 총평 섹션 PNG(ea-commentary, 리드 2026-12-07).
-   * 네이버 블로그 글이 이 주소를 가리켜 로그인 없이 읽힌다. 경로는 cuid 꼴 시험지 id 와 이름을 댄 차트 · 섹션만
-   * (`src/lib/exam-analysis/public-image-paths.ts`) — 메뉴 관문(닫힌 동안 404)보다 먼저 보낸다.
-   * 그 밖의 기출분석 경로는 아래 규칙 그대로다. 학생 세션은 위에서 이미 끝났다.
-   */
-  if (isExamAnalysisPublicImageRead(req.method, pathname))
     return NextResponse.next();
   const isPublic =
     ((req.method === "GET" || req.method === "HEAD") && pathname === "/") ||

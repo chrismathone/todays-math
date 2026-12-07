@@ -1,32 +1,23 @@
 /**
- * 총평 · 블로그 · 그림 라우트의 순수한 속(`commentary-routes.ts`) — mathlab 라우트 아홉에서 떼어 냈다.
+ * 총평 · 템플릿 · 섹션 그림 올리기 라우트의 순수한 속(`commentary-routes.ts`) — mathlab 라우트에서 떼어 냈다.
  * 라우트는 B 걸음에서 바탕(ea-core)의 인증 · DB · 저장소를 잇고, 판단은 여기 것을 부른다.
  */
 import { describe, expect, it } from "vitest";
 
 import { FIXTURE_QUESTIONS } from "../helpers/examAnalysisFixture";
 import { DEFAULT_TEMPLATE } from "@/lib/exam-analysis/blocks/default-template";
-import { CHART_VERSION } from "@/lib/exam-analysis/chart-image-generator";
 import {
   EXAM_ANALYSIS_PUBLIC_BUCKET,
   SECTION_UPLOAD_MAX_BYTES,
-  chartImageKey,
   decodePngDataUrl,
+  isCuidPaperId,
   isMetadataReady,
-  isPublicImagePaperId,
-  mergeChartCache,
-  mergeSectionCache,
   naverSectionKey,
-  pickCachedChart,
-  pickCachedSection,
-  pngHeaders,
   readTemplatePut,
   resolveTemplate,
   sanitizeSectionName,
-  sectionInputs,
   toBasicAnalysis,
 } from "@/lib/exam-analysis/commentary-routes";
-import { SECTION_IMAGE_VERSION } from "@/lib/exam-analysis/section-blocks";
 
 const PAPER = "cl9z8x7w6v5u4t3s2r1q0p9o8";
 const PNG = Buffer.from([
@@ -78,16 +69,9 @@ describe("메타", () => {
   });
 });
 
-describe("공개 그림 두 라우트", () => {
-  it("차트 이름은 알려진 여섯만 — 프로토타입 키도 막는다", () => {
-    expect(chartImageKey("ability-radar")).toBe("abilityRadar");
-    expect(chartImageKey("constructor")).toBeNull();
-    expect(chartImageKey("__proto__")).toBeNull();
-    expect(chartImageKey("x")).toBeNull();
-  });
-
-  it("시험지 id 는 cuid 꼴만 받는다", () => {
-    expect(isPublicImagePaperId(PAPER)).toBe(true);
+describe("섹션 그림 올리기", () => {
+  it("버킷 열쇠의 시험지 id 는 cuid 꼴만", () => {
+    expect(isCuidPaperId(PAPER)).toBe(true);
     for (const bad of [
       "1",
       "abc",
@@ -96,68 +80,9 @@ describe("공개 그림 두 라우트", () => {
       "C" + PAPER.slice(1),
       "00000000-0000-0000-0000-000000000000",
     ])
-      expect(isPublicImagePaperId(bad)).toBe(false);
+      expect(isCuidPaperId(bad)).toBe(false);
   });
 
-  it("차트 캐시는 같은 판일 때만 · regen 이면 버린다 · 글은 지킨다", () => {
-    const art = {
-      title: "글",
-      chartImages: { difficulty: "QUJD" },
-      chartVersion: CHART_VERSION,
-    };
-    expect(pickCachedChart(art, "difficulty", false)).toBe("QUJD");
-    expect(pickCachedChart(art, "difficulty", true)).toBeUndefined();
-    expect(
-      pickCachedChart({ ...art, chartVersion: "v1" }, "difficulty", false),
-    ).toBeUndefined();
-    const merged = mergeChartCache(art, { difficulty: "TkVX" });
-    expect(merged).toMatchObject({
-      title: "글",
-      chartVersion: CHART_VERSION,
-      chartImages: { difficulty: "TkVX" },
-    });
-  });
-
-  it("섹션 캐시도 같은 판일 때만 · 판이 다르면 갈아엎는다", () => {
-    const c = { images: { intro: "QQ==" }, version: SECTION_IMAGE_VERSION };
-    expect(pickCachedSection(c, "intro", false)).toBe("QQ==");
-    expect(
-      pickCachedSection({ ...c, version: "v1" }, "intro", false),
-    ).toBeUndefined();
-    expect(
-      mergeSectionCache(
-        { images: { old: "x" }, version: "v1" },
-        "intro",
-        "Qg==",
-      ),
-    ).toEqual({
-      images: { intro: "Qg==" },
-      version: SECTION_IMAGE_VERSION,
-    });
-  });
-
-  it("섹션 KPI — 킬러(4 · 5단계) 비중 · 서술형 수 · 배점 합", () => {
-    const { meta, kpi } = sectionInputs(
-      { title: "t", grade: "중2", schoolName: null },
-      FIXTURE_QUESTIONS,
-    );
-    expect(meta.totalPoints).toBe(100);
-    expect(kpi.killerPct).toBe(50);
-    expect(kpi.essayCount).toBe(2);
-  });
-
-  it("응답 머리 — 공유 캐시에 섞지 않고 형식을 못 박는다", () => {
-    expect(pngHeaders(10, { name: "X-Chart-Version", value: "v3" })).toEqual({
-      "Content-Type": "image/png",
-      "Content-Length": "10",
-      "Cache-Control": "private, no-store",
-      "X-Content-Type-Options": "nosniff",
-      "X-Chart-Version": "v3",
-    });
-  });
-});
-
-describe("섹션 그림 올리기", () => {
   it("버킷 · 열쇠는 mathlab 꼴(naver-sections/{id}/{섹션}.png) · 섹션 이름은 걸러 40자", () => {
     expect(EXAM_ANALYSIS_PUBLIC_BUCKET).toBe("exam-analysis-public");
     expect(naverSectionKey(PAPER, "intro")).toBe(

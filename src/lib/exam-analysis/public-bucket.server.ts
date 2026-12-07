@@ -2,7 +2,7 @@ import "server-only";
 
 import {
   EXAM_ANALYSIS_PUBLIC_BUCKET,
-  isPublicImagePaperId,
+  isCuidPaperId,
   naverSectionKey,
 } from "./commentary-routes";
 import { readExamStorageConfig, type ExamStorageConfig } from "./storage";
@@ -55,10 +55,7 @@ export function createSectionImageBucket(
   };
   return {
     async upload(paperId, section, png) {
-      if (
-        !isPublicImagePaperId(paperId) ||
-        !/^[a-zA-Z0-9_-]{1,40}$/.test(section)
-      )
+      if (!isCuidPaperId(paperId) || !/^[a-zA-Z0-9_-]{1,40}$/.test(section))
         throw new PublicBucketError("key");
       const info = await request(`bucket/${bucket}`);
       const value = info.ok
