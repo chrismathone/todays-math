@@ -1,11 +1,6 @@
 import { createHash } from "node:crypto";
-import {
-  cpSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -71,7 +66,7 @@ describe("concept blank deployment data", () => {
     );
   });
 
-  it("only opens the requested grade and rejects a changed pack on a fresh read", () => {
+  it("only opens the requested grade and rejects a changed pack on a fresh read", async () => {
     const folder = mkdtempSync(join(tmpdir(), "concept-blank-bank-"));
     try {
       const gradeFile = join(folder, "e5plus.json");
@@ -88,7 +83,7 @@ describe("concept blank deployment data", () => {
       ).toThrow("Invalid concept blank bank part: e5plus");
       expect(() => reader.getGrade("초6")).toThrow(/ENOENT/);
     } finally {
-      rmSync(folder, { recursive: true, force: true });
+      await rm(folder, { recursive: true, force: true });
     }
   });
 });
