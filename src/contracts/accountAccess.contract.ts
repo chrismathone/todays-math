@@ -17,6 +17,9 @@ export const WORKSPACE_MENUS = [
   // 관문 `/api/arithmetic/**` · 연산 학습지 자료 경로가 이 메뉴를 본다(두 CHECK 는 `20261016120000_menu_arithmetic`).
   { id: "arithmetic", label: "연산대장" },
   { id: "studio", label: "문제 추출" },
+  // 2026-12-07 — mathlab 기출분석 이식. 원장님: 옆 메뉴 금 위(두 과목 공용 — 영어에도 생길 메뉴) ·
+  // «문제 추출» 바로 다음, 보관함(시험지 · 내보내기 / 내 시험지) 앞. 🔴 열기 전에는 최고관리자만 — 아래 `EXAM_ANALYSIS_OPEN`.
+  { id: "examAnalysis", label: "기출분석" },
   // 저장된 메뉴 값과 DB CHECK 호환용. 출력 권한·관리 선택·옆 메뉴에는 쓰지 않는다.
   { id: "export", label: "시험지 · 내보내기" },
   { id: "library", label: "내 시험지" },
@@ -27,9 +30,6 @@ export const WORKSPACE_MENUS = [
   // D-150 — «오늘의 개념» 바로 아래(원장님 캡처). 고정 문항 개념 백지 · 인쇄 페이지 관문 `/concept-blank`.
   { id: "conceptBlank", label: "개념 백지" },
   { id: "srs", label: "오늘의 기억 · SRS" },
-  // 2026-12-07 — mathlab 기출분석 이식. «오늘의 기억 · SRS» 바로 아래(시안 `/dev/exam-analysis-hifi`).
-  // 🔴 열기 전에는 최고관리자만 — 아래 `EXAM_ANALYSIS_OPEN`.
-  { id: "examAnalysis", label: "기출분석" },
   { id: "english-school", label: "학교별 내신 대비", product: "english" },
   { id: "english-maker", label: "문제 만들기", product: "english" },
   { id: "english-library", label: "문제 보관함", product: "english" },
@@ -42,6 +42,7 @@ export const workspaceMenuSchema = z.enum([
   "bank",
   "arithmetic",
   "studio",
+  "examAnalysis",
   "export",
   "library",
   "textbook",
@@ -49,7 +50,6 @@ export const workspaceMenuSchema = z.enum([
   "concept",
   "conceptBlank",
   "srs",
-  "examAnalysis",
   "english",
   "english-school",
   "english-maker",

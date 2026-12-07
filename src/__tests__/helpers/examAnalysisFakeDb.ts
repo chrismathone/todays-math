@@ -120,12 +120,8 @@ export function createFakeDb(t: FakeTables) {
     });
   }
 
-  function shape(
-    table: keyof FakeTables,
-    row: Row,
-    args: { select?: Row; include?: Row } = {},
-  ): Row {
-    const spec = args.select ?? args.include;
+  function shape(table: keyof FakeTables, row: Row, args: Row = {}): Row {
+    const spec = (args.select ?? args.include) as Row | undefined;
     const out: Row = args.select ? {} : clone(row);
     if (!spec) return out;
     for (const [key, val] of Object.entries(spec)) {

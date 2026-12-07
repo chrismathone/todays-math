@@ -83,6 +83,8 @@ describe("account menu product tabs", () => {
     "시험지 만들기",
     "연산대장",
     "문제 추출",
+    // 2026-12-07 — «문제 추출» 바로 다음(금 위 공용 메뉴)
+    "기출분석",
     "내 시험지",
     "교재 제작",
     "수업 · 학생 관리",
@@ -134,7 +136,7 @@ describe("account menu product tabs", () => {
       ).not.toBeInTheDocument();
       expect(screen.queryByText("추가 기능 권한")).not.toBeInTheDocument();
       expect(panel().getByRole("group")).toHaveAccessibleName(
-        "오늘 수학 2 / 10",
+        "오늘 수학 2 / 11",
       );
     },
   );
@@ -188,7 +190,7 @@ describe("account menu product tabs", () => {
     expect(
       screen.queryByLabelText("시험지 · 내보내기"),
     ).not.toBeInTheDocument();
-    expect(panel().getByRole("group")).toHaveAccessibleName("오늘 수학 3 / 10");
+    expect(panel().getByRole("group")).toHaveAccessibleName("오늘 수학 3 / 11");
     expect(onLockChange).toHaveBeenLastCalledWith(true);
     fireEvent.click(tab("오늘 영어"));
     expect(screen.getByRole("checkbox", { name: "문제 만들기" })).toBeChecked();
@@ -215,7 +217,7 @@ describe("account menu product tabs", () => {
   it("keeps legacy export hidden and uncounted when every selectable menu is off", () => {
     review({ ...pendingAccount, menus: ["export"] });
     expect(labels()).toEqual(mathLabels);
-    expect(panel().getByRole("group")).toHaveAccessibleName("오늘 수학 0 / 10");
+    expect(panel().getByRole("group")).toHaveAccessibleName("오늘 수학 0 / 11");
     expect(
       screen.queryByLabelText("시험지 · 내보내기"),
     ).not.toBeInTheDocument();
@@ -229,7 +231,7 @@ describe("account menu product tabs", () => {
       fireEvent.click(screen.getByRole("checkbox", { name }));
       expect(labels()).toEqual(mathLabels);
       expect(panel().getByRole("group")).toHaveAccessibleName(
-        "오늘 수학 1 / 10",
+        "오늘 수학 1 / 11",
       );
       expect(
         screen.queryByLabelText("시험지 · 내보내기"),

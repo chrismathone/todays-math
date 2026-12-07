@@ -68,9 +68,11 @@ const policyAccount = (who: Who) => ({
 });
 
 describe("메뉴 자리", () => {
-  it("«기출분석»은 «오늘의 기억 · SRS» 바로 아래", () => {
+  it("«기출분석»은 «문제 추출» 바로 다음(금 위 공용 메뉴) — 관리 화면 체크 칸 · enum 도 같은 차례", () => {
     const ids = WORKSPACE_MENUS.map((m) => m.id) as string[];
-    expect(ids.indexOf("examAnalysis")).toBe(ids.indexOf("srs") + 1);
+    expect(ids.indexOf("examAnalysis")).toBe(ids.indexOf("studio") + 1);
+    const options = workspaceMenuSchema.options as readonly string[];
+    expect(options.indexOf("examAnalysis")).toBe(options.indexOf("studio") + 1);
     expect(WORKSPACE_MENUS.find((m) => m.id === "examAnalysis")?.label).toBe(
       "기출분석",
     );

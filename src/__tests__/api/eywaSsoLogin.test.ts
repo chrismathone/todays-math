@@ -140,7 +140,10 @@ vi.mock("@/lib/db", async () => {
 
 import { CredentialsSignin } from "next-auth";
 
-import { ALL_WORKSPACE_MENUS } from "@/contracts/accountAccess.contract";
+import {
+  ALL_WORKSPACE_MENUS,
+  workspacePreviewMenus,
+} from "@/contracts/accountAccess.contract";
 import { POST as linkPost } from "@/app/api/account/eywa-link/route";
 import { GET } from "@/app/api/sso/eywa/route";
 import { signIn } from "@/lib/auth";
@@ -252,7 +255,10 @@ const emailLookups = () =>
       ([args]) => (args as { where: Row }).where.email !== undefined,
     );
 
-const MENUS_WITHOUT_STUDIO = ALL_WORKSPACE_MENUS.filter((m) => m !== "studio");
+// 열기 전 메뉴(기출분석 — `EXAM_ANALYSIS_OPEN`)는 최고관리자가 아닌 원장의 토큰에 없다
+const MENUS_WITHOUT_STUDIO = ALL_WORKSPACE_MENUS.filter(
+  (m) => m !== "studio" && !workspacePreviewMenus().includes(m),
+);
 
 beforeAll(async () => {
   assertTestAuthEnv();
