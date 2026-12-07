@@ -27,6 +27,9 @@ export const WORKSPACE_MENUS = [
   // D-150 — «오늘의 개념» 바로 아래(원장님 캡처). 고정 문항 개념 백지 · 인쇄 페이지 관문 `/concept-blank`.
   { id: "conceptBlank", label: "개념 백지" },
   { id: "srs", label: "오늘의 기억 · SRS" },
+  // 2026-12-07 — mathlab 기출분석 이식. «오늘의 기억 · SRS» 바로 아래(시안 `/dev/exam-analysis-hifi`).
+  // 🔴 열기 전에는 최고관리자만 — 아래 `EXAM_ANALYSIS_OPEN`.
+  { id: "examAnalysis", label: "기출분석" },
   { id: "english-school", label: "학교별 내신 대비", product: "english" },
   { id: "english-maker", label: "문제 만들기", product: "english" },
   { id: "english-library", label: "문제 보관함", product: "english" },
@@ -46,6 +49,7 @@ export const workspaceMenuSchema = z.enum([
   "concept",
   "conceptBlank",
   "srs",
+  "examAnalysis",
   "english",
   "english-school",
   "english-maker",
@@ -57,6 +61,28 @@ export type WorkspaceMenu = z.infer<typeof workspaceMenuSchema>;
 export const ALL_WORKSPACE_MENUS: WorkspaceMenu[] = WORKSPACE_MENUS.map(
   (menu) => menu.id,
 );
+/**
+ * 기출분석을 모두에게 열었나(2026-12-07). 꺼져 있는 동안 옆 메뉴 · 화면 · API 를 여는 사람은 최고관리자뿐이다
+ * (개발 서버도 같다) — 일반 원장 · 강사 · 검수 계정에는 메뉴가 없고 `/api/exam-analysis/**` 는 404 다.
+ * 메뉴 값은 «끄는 목록»이라 코드에 메뉴를 넣는 순간 모든 계정에 켜진다 — 그래서 이 값으로 막아 둔다.
+ * **여는 것은 이 값을 true 로 바꾸는 커밋 하나다**(그 뒤로는 개인 메뉴 ∩ 지점 메뉴대로). 시험 `examAnalysisGate.test.ts`.
+ */
+export const EXAM_ANALYSIS_OPEN = false;
+
+/** 아직 모두에게 열지 않은 메뉴 — 최고관리자가 아니면 서비스에서 끈 메뉴로 본다(지점 원장의 메뉴 고르기에도 안 보인다). */
+export function workspacePreviewMenusUnavailable(
+  account: { isSuperAdmin?: boolean | null },
+  open: boolean = EXAM_ANALYSIS_OPEN,
+): WorkspaceMenu[] {
+  return open || account.isSuperAdmin === true ? [] : ["examAnalysis"];
+}
+/** 지점 원장 · 에이와가 고르지 않는 메뉴(열기 전 메뉴) — 지난 값은 보존한다. */
+export function workspacePreviewMenus(
+  open: boolean = EXAM_ANALYSIS_OPEN,
+): WorkspaceMenu[] {
+  return open ? [] : ["examAnalysis"];
+}
+
 /** 관리 화면에서 고르는 메뉴. 저장된 export 값은 지우지 않는다. */
 export const WORKSPACE_SELECTABLE_MENUS = WORKSPACE_MENUS.filter(
   (menu) => menu.id !== "export",

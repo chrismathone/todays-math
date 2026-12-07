@@ -24,11 +24,11 @@ const MIGRATIONS = path.join(process.cwd(), "prisma", "migrations");
  * DB 먼저 · 코드 나중 — CHECK 에는 이미 넓혀 두었지만 코드의 메뉴에는 아직 없는 값.
  * CHECK 가 코드보다 **넓은** 것은 안전하다(위 사고는 좁아서 났다). 그래도 목록으로 적어 두어
  * 같음 비교를 그대로 지킨다.
- * - «기출분석»(examAnalysis): `20261204120000_mathlab_exam_analysis` 로 공유 DB 에 적용(원장님 2026-12-07).
- *   코드 메뉴에 더하면 모든 계정에 켜지므로 데이터 복사 뒤 메뉴를 열 때 더한다 — 그때 여기서 뺀다
- *   (아래 «아직 코드에 없다» 시험이 운다).
+ * - «기출분석»(examAnalysis)은 2026-12-07 코드 메뉴에 들어와 여기서 뺐다(CHECK 는
+ *   `20261204120000_mathlab_exam_analysis` 로 공유 DB 에 먼저 적용). 모든 계정에 켜지지 않게
+ *   `EXAM_ANALYSIS_OPEN = false` 가 최고관리자 밖에는 막는다(`examAnalysisGate.test.ts`).
  */
-const DB_FIRST_PENDING = ["examAnalysis"] as const;
+const DB_FIRST_PENDING = [] as const;
 
 /** 마이그레이션을 이름 차례로 읽어 `user_disabled_menus_valid` 의 마지막 ADD CONSTRAINT 목록을 꺼낸다. */
 function lastMenuCheck(): string[] | null {

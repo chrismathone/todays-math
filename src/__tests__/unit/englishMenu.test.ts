@@ -43,8 +43,8 @@ describe("English menu compatibility", () => {
       workspaceMenuSchema.options.filter((menu) => menu !== "english"),
     ).toEqual(ALL_WORKSPACE_MENUS);
     // Ten since the textbook menu («교재 제작») joined the math product on 2026-10-03;
-    // export는 저장값만 유지하고 표시 메뉴에서는 빠진다(2026-10-19).
-    expect(workspaceMenusOf("math")).toHaveLength(10);
+    // export는 저장값만 유지하고 표시 메뉴에서는 빠진다(2026-10-19). 11 — «기출분석»(2026-12-07).
+    expect(workspaceMenusOf("math")).toHaveLength(11);
     expect(workspaceMenusOf("math")).toContain("textbook");
     expect(workspaceMenusOf("math")).toContain("arithmetic");
     expect(workspaceMenusOf("english")).toEqual([
