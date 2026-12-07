@@ -343,6 +343,12 @@ export class DevAiParseError extends Error {
  */
 const RESULT_OPENING =
   /^\{\s*"(?:answer|solution|items|content|problems|detectedGrade|questionType|figures|warnings)"\s*:/;
+/**
+ * 배열의 원소(`[` · `,` 뒤)나 칸의 값(`"칸":` 뒤)으로 든 덩어리는 결과 객체가 아니라 그 안의 한 조각이다.
+ * 잘린 페이지 응답(`{"problems":[{"content":…},{"content":…` )에서 끝난 첫 문항 하나를 결과로 주워
+ * «JSON 이 잘렸다»(`DevAiParseError("json")` — 운영 길은 한 번 다시 묻는다)가 일반 오류로 바뀌었다.
+ */
+const NESTED_VALUE_BEFORE = /(?:[[,]|"\s*:)\s*$/;
 function embeddedResultObject(raw: string): unknown {
   // `lastIndexOf("{", -1)` 은 맨 앞 `{` 를 다시 돌려준다 — 0 에서 멈춰야 끝난다.
   for (
@@ -351,6 +357,8 @@ function embeddedResultObject(raw: string): unknown {
     start = start === 0 ? -1 : raw.lastIndexOf("{", start - 1)
   ) {
     if (!RESULT_OPENING.test(raw.slice(start, start + 40))) continue;
+    if (NESTED_VALUE_BEFORE.test(raw.slice(Math.max(0, start - 80), start)))
+      continue;
     let depth = 0;
     let inString = false;
     for (let at = start; at < raw.length; at++) {

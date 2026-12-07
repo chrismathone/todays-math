@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync, rmSync, readFileSync } from "node:fs";
+import { mkdtempSync, writeFileSync, readFileSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import {
@@ -72,11 +73,11 @@ test("a completed call log replays without another model request and rejects cha
     );
     assert.deepEqual(JSON.parse(readFileSync(logFile)), record);
   } finally {
-    rmSync(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, force: true });
   }
 });
 
-test("two benchmark drivers cannot multiply the three-call limit", () => {
+test("two benchmark drivers cannot multiply the three-call limit", async () => {
   const root = mkdtempSync(path.join(os.tmpdir(), "cb-lock-test-"));
   try {
     const release = acquireModelRun(root);
@@ -85,11 +86,11 @@ test("two benchmark drivers cannot multiply the three-call limit", () => {
     const next = acquireModelRun(root);
     next();
   } finally {
-    rmSync(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, force: true });
   }
 });
 
-test("a changed image cannot be silently resumed", () => {
+test("a changed image cannot be silently resumed", async () => {
   const root = mkdtempSync(path.join(os.tmpdir(), "cb-synthetic-test-"));
   try {
     const file = path.join(root, "masked.jpg");
@@ -105,7 +106,7 @@ test("a changed image cannot be silently resumed", () => {
     ];
     assert.throws(() => freezeInputFiles(root, updated, []), /bytes changed/);
   } finally {
-    rmSync(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, force: true });
   }
 });
 test("copied result or unknown plan cannot skip a different trial", () => {

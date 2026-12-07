@@ -413,6 +413,60 @@ describe("② 학생 세션 → 기존 API 전수", () => {
     expect(denied.status).toBe(403);
     expect([...anonymous.db, ...student.db, ...denied.db]).toEqual([]);
   });
+  /**
+   * 온톨로지 라우트는 스위치(`MATH_ONTOLOGY_OPERATIONS`)가 꺼져 있으면 세션을 읽기 전에 503 을 낸다 — 아래 전수는
+   * 그 503 = 503 만 본다. 그래서 여기서는 스위치를 **켜고** 같은 라우트를 진짜 학생 쿠키로 부른다.
+   * `production.server.ts` 의 `auth()` 는 `teacherGate`(→ `authorizeAccount`) 를 지난 **뒤에만** 불린다 —
+   * 학생은 그 문에서 로그인 안 한 사람과 같이 막혀야 하고, DB 를 한 줄도 건드리면 안 된다.
+   */
+  it("ontology routes (switched on) deny a real student session at the teacher gate before identity or storage", async () => {
+    vi.stubEnv("MATH_ONTOLOGY_OPERATIONS", "on");
+    try {
+      const files = ROUTE_FILES.filter((f) =>
+        rel(f).includes("/math-ontology/"),
+      );
+      expect(
+        files.length,
+        "온톨로지 라우트를 못 찾았다",
+      ).toBeGreaterThanOrEqual(10);
+      const bad: string[] = [];
+      let sessionGated = 0;
+      for (const file of files) {
+        const mod = (await import(toAlias(file))) as Record<string, unknown>;
+        const { url, params } = routeTarget(file);
+        for (const method of HTTP_METHODS) {
+          const handler = mod[method];
+          if (typeof handler !== "function") continue;
+          const call = handler as (
+            req: NextRequest,
+            ctx: unknown,
+          ) => Promise<Response>;
+          const anonymous = await callRoute(call, method, url, params, null);
+          const student = await callRoute(
+            call,
+            method,
+            url,
+            params,
+            studentCookie,
+          );
+          if (anonymous.status === 401) sessionGated += 1;
+          if (
+            !DENIED.has(anonymous.status) ||
+            !judge(anonymous, student) ||
+            anonymous.db.length
+          )
+            bad.push(
+              `${method} ${rel(file)}: 로그인 안 함 ${anonymous.status} ${anonymous.db.join(",")} · 학생 ${student.status} ${student.db.join(",")}`,
+            );
+        }
+      }
+      expect(bad).toEqual([]);
+      // 서명으로 들어오는 publish/stage 말고는 전부 세션 문(401)에서 멈춰야 한다 — 0 이면 스위치가 안 먹은 것이다
+      expect(sessionGated).toBeGreaterThanOrEqual(files.length - 1);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
   it("🔴 모든 라우트 × 내보낸 메서드 — 학생은 «로그인 안 한 사람» 이상을 못 얻는다", async () => {
     expect(
       ROUTE_FILES.length,
@@ -581,6 +635,9 @@ describe("② 모집단 — auth() 를 부르는 파일은 전부 어딘가에�
       "src/lib/english/listening/runtime/http.ts",
       // Above: genuine encrypted session; exact student methods, teacher-only correction denied.
       "src/lib/concept-blank/scan/http.ts",
+      // 온톨로지 운영 문 — `auth()` 는 teacherGate(accountAccess) 를 지난 뒤 JWT 의 sessionVersion 을 읽을 때만.
+      // 위 «ontology routes (switched on) …» 가 스위치를 켜고 진짜 학생 쿠키로 모든 온톨로지 라우트를 부른다.
+      "src/lib/math-ontology/actions/production.server.ts",
     ]);
     const uncategorised = callers.filter(
       (f) =>

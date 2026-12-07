@@ -18,6 +18,7 @@ import {
   scanIsPublished,
 } from "@/components/concept-blank/scan/view";
 import { SCAN_GRADE_MARKS } from "@/contracts/conceptBlankScan.contract";
+import { kstDateOf } from "@/lib/kstDate";
 import { scanDestination } from "@/lib/concept-blank/scan/navigation";
 import s from "@/components/concept-blank/scan/scan.module.css";
 import r from "./records.module.css";
@@ -28,8 +29,7 @@ type Picked = { id: string; label: string };
 type Period = "7" | "30" | "custom";
 const DAY = 86_400_000;
 /** KST 의 오늘(YYYY-MM-DD) — 기간은 한국 날짜로 묻는다. */
-const kstToday = (now: number) =>
-  new Date(now + 9 * 3_600_000).toISOString().slice(0, 10);
+const kstToday = (now: number) => kstDateOf(new Date(now));
 const kstDaysBefore = (today: string, days: number) =>
   new Date(Date.parse(`${today}T00:00:00Z`) - days * DAY)
     .toISOString()

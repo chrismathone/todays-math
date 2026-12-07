@@ -5,7 +5,8 @@
  * 2026-11-28 의 OOM 은 데이터가 코드로 묶여 서버 청크가 11MB 씩 두 벌, 그 위에 서버 소스맵
  * 336MB 가 얹힌 것이었다. 그 모양이 다시 생기면 빌드가 끝난 자리에서 바로 운다.
  */
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -16,8 +17,8 @@ import {
 import budget from "../../../scripts/deploy/build-budget.json";
 
 const dirs: string[] = [];
-afterEach(() => {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true });
+afterEach(async () => {
+  for (const dir of dirs.splice(0)) await rm(dir, { recursive: true });
 });
 
 /** 파일 이름 → 바이트 수(같은 숫자는 같은 내용이 아니도록 이름을 섞는다). */
