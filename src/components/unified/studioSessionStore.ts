@@ -38,6 +38,12 @@ interface Envelope {
 
 export interface StudioSessionStoreOptions {
   autoResume?: boolean;
+  /**
+   * 고른 자료(`documentId`)가 계정에 없으면 그 id 로 새 자료를 시작한다 — 기출분석 시험지의
+   * [문제 추출로 열기]가 시험지마다 정해진 id(`exam-{시험지 id}`)를 열 때만 쓴다(`studioBridge.ts`).
+   * 내 시험지에서 지운 뒤 다시 누른 것도 새로 시작한다. 계정 저장소(scope)가 있을 때만 뜻이 있다.
+   */
+  createIfMissing?: boolean;
 }
 
 const DB_NAME = "today-math-studio-v1";
