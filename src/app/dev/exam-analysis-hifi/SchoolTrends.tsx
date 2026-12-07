@@ -4,7 +4,11 @@ import { useId, useMemo, useState } from "react";
 
 import Icon from "@/components/unified/WorkspaceIcon";
 import lib from "@/components/unified/PrivateLibrary.module.css";
-import w from "@/components/unified/Workroom.module.css";
+import {
+  dedupeExams,
+  insightScopeForFilter,
+  type InsightPaper,
+} from "@/lib/exam-analysis/examIdentity";
 
 import { DIFF_COLORS, diffInk } from "./BasicAnalysis";
 import t from "./SchoolTrends.module.css";
@@ -16,8 +20,13 @@ import t from "./SchoolTrends.module.css";
  * 틀(면 · 글자 · 단추 · 탭)은 오늘의수학 것이고, 난이도만 코발트 밝기 계단(DIFF_COLORS)이다.
  * 오늘의수학은 수학뿐이라 원본의 «과목 탭(수학 · 영어)»은 뺐다.
  *
+ * 원장님 2026-12-07 «인사이트 생성을 새 시험지가 업로드될때마다 알아서 배치 돌릴 수 있도록해.
+ * 중복시험지로 하지 않도록 알아서» — [인사이트 생성] · [데이터 집계] 단추를 걷었다. 시험지 분석이 끝나면
+ * 배치가 저절로 다시 만든다(`src/lib/exam-analysis/insightBatch.ts`). 집계 · 인사이트 모두 **같은 시험은
+ * 한 장만 센다**(`examIdentity.ts` — 이 시안도 그 함수로 거른다).
+ *
  * ⚠️ 저장 · 호출 없음. 아래 학교 · 시험지 · 문항은 전부 **지어낸 자료**(고정 씨앗으로 만든 값)다.
- * 단추는 이 화면 안의 상태만 바꾼다(AI 호출 대신 원본 라우트의 규칙 기반 대체 경로를 쓴다).
+ * 인사이트는 AI 대신 원본 라우트의 규칙 기반 대체 경로로 그린다.
  */
 
 /* ───────────── 원본 타입 ───────────── */
@@ -291,18 +300,140 @@ function makePaper(
   };
 }
 
-const FX_PAPERS: readonly FxPaper[] = [
-  makePaper("한빛중", "중1", [5, 8, 5, 3, 1], 6, 1),
-  makePaper("한빛중", "중1", [6, 7, 4, 2, 1], 5, 2),
-  makePaper("한빛중", "중2", [4, 7, 7, 4, 2], 6, 3),
-  makePaper("다온중", "중2", [5, 6, 5, 3, 1], 5, 4),
-  makePaper("하늘중", "중1", [6, 7, 5, 2, 1], 5, 5),
-  makePaper("누리중", "중3", [3, 6, 7, 5, 2], 6, 6),
-  makePaper("별빛중", "중3", [4, 6, 6, 4, 2], 6, 7),
-  makePaper("가람고", "고1", [4, 7, 8, 7, 3], 8, 8),
-  makePaper("새봄고", "고1", [3, 5, 6, 5, 2], 6, 9),
-  makePaper("푸른고", "고1", [3, 6, 7, 6, 3], 7, 10),
+/** 올린 시험지 한 장 — 같은 시험을 가르는 데 쓰는 정보(학기 · 시험 종류 · 올린 시각)를 붙인다 */
+interface FxUpload extends FxPaper {
+  id: string;
+  /** 올린 사람이 적은 학교 이름(표기가 달라도 같은 학교로 본다) */
+  schoolWritten: string;
+  semester: 1 | 2;
+  exam: "MIDTERM" | "FINAL";
+  uploadedAt: string;
+}
+const upload = (
+  id: string,
+  p: FxPaper,
+  semester: 1 | 2,
+  exam: FxUpload["exam"],
+  uploadedAt: string,
+  schoolWritten = p.school,
+): FxUpload => ({ ...p, id, schoolWritten, semester, exam, uploadedAt });
+
+const FX_UPLOADS: readonly FxUpload[] = [
+  upload(
+    "p1",
+    makePaper("한빛중", "중1", [5, 8, 5, 3, 1], 6, 1),
+    1,
+    "FINAL",
+    "2026-07-08T10:00:00+09:00",
+  ),
+  upload(
+    "p2",
+    makePaper("한빛중", "중1", [6, 7, 4, 2, 1], 5, 2),
+    2,
+    "MIDTERM",
+    "2026-10-20T10:00:00+09:00",
+  ),
+  upload(
+    "p3",
+    makePaper("한빛중", "중2", [4, 7, 7, 4, 2], 6, 3),
+    2,
+    "MIDTERM",
+    "2026-10-20T11:00:00+09:00",
+  ),
+  upload(
+    "p4",
+    makePaper("다온중", "중2", [5, 6, 5, 3, 1], 5, 4),
+    2,
+    "MIDTERM",
+    "2026-10-21T10:00:00+09:00",
+  ),
+  upload(
+    "p5",
+    makePaper("하늘중", "중1", [6, 7, 5, 2, 1], 5, 5),
+    2,
+    "MIDTERM",
+    "2026-10-22T10:00:00+09:00",
+  ),
+  upload(
+    "p6",
+    makePaper("누리중", "중3", [3, 6, 7, 5, 2], 6, 6),
+    2,
+    "MIDTERM",
+    "2026-10-23T10:00:00+09:00",
+  ),
+  upload(
+    "p7",
+    makePaper("별빛중", "중3", [4, 6, 6, 4, 2], 6, 7),
+    2,
+    "MIDTERM",
+    "2026-10-24T10:00:00+09:00",
+  ),
+  upload(
+    "p8",
+    makePaper("가람고", "고1", [4, 7, 8, 7, 3], 8, 8),
+    2,
+    "MIDTERM",
+    "2026-10-27T10:00:00+09:00",
+  ),
+  upload(
+    "p9",
+    makePaper("새봄고", "고1", [3, 5, 6, 5, 2], 6, 9),
+    2,
+    "MIDTERM",
+    "2026-10-28T10:00:00+09:00",
+  ),
+  upload(
+    "p10",
+    makePaper("푸른고", "고1", [3, 6, 7, 6, 3], 7, 10),
+    2,
+    "MIDTERM",
+    "2026-10-29T10:00:00+09:00",
+  ),
+  // 같은 시험(한빛중 중1 2학기 중간)의 학생 답안지를 다른 선생님이 또 올렸다 — 한 장만 센다
+  upload(
+    "p11",
+    makePaper("한빛중", "중1", [6, 7, 4, 2, 1], 5, 2),
+    2,
+    "MIDTERM",
+    "2026-11-03T10:00:00+09:00",
+    "한빛 중학교",
+  ),
 ];
+
+const toInsightPaper = (u: FxUpload): InsightPaper => ({
+  id: u.id,
+  subject: "MATH",
+  grade: u.grade,
+  category: null,
+  schoolId: null,
+  schoolName: u.schoolWritten,
+  examScope: {
+    topics: [],
+    examYear: 2026,
+    examSemester: u.semester,
+    examCategory: u.exam,
+  },
+  fileHashes: null,
+  status: "COMPLETED",
+  createdAt: new Date(u.uploadedAt),
+  updatedAt: new Date(u.uploadedAt),
+  latestAnalysisId: `${u.id}-a`,
+  questionCount: u.questions.length,
+});
+
+/** 같은 시험은 가장 먼저 올린 한 장만 — 집계 · 인사이트 모두 이것만 센다 */
+const DEDUPED = dedupeExams(FX_UPLOADS.map(toInsightPaper));
+const FX_BY_ID = new Map(FX_UPLOADS.map((u) => [u.id, u]));
+const FX_PAPERS: readonly FxUpload[] = DEDUPED.representatives.map((r) =>
+  FX_BY_ID.get(r.id)!,
+);
+/** 대표 id → 걸러 낸 사본 수 */
+const DUP_COUNT = Object.values(DEDUPED.duplicateOf).reduce(
+  (m, rep) => m.set(rep, (m.get(rep) ?? 0) + 1),
+  new Map<string, number>(),
+);
+/** 지어낸 자료 — 배치가 마지막으로 돈 시각 */
+const INSIGHT_GENERATED_AT = "12월 7일 14:20";
 
 /* ───────────── 원본 계산 — api/exam-analysis/trends (GET dashboard) ───────────── */
 
@@ -572,11 +703,8 @@ function buildSchoolTrends(papers: readonly FxPaper[]): SchoolTrend[] {
   return out;
 }
 
-/** 지어낸 자료 — 앞선 집계가 «앞 학교 셋»까지만 되어 있었다고 본다(나머지는 데이터 집계를 눌러야 생긴다) */
+/** 학교 · 학년별 집계 — 배치가 시험지 분석이 끝날 때마다 다시 집계해 둔다(같은 시험은 한 장) */
 const ALL_TRENDS = buildSchoolTrends(FX_PAPERS);
-const INITIAL_AGGREGATED: readonly string[] = ALL_TRENDS.slice(0, 3).map(
-  (x) => x.id,
-);
 
 /* ───────────── 원본 계산 — api/exam-analysis/trends/insights(규칙 기반 경로) ───────────── */
 
@@ -640,42 +768,37 @@ function ruleBasedInsight(data: DashboardData): TrendInsight {
 export function SchoolTrends() {
   const [grade, setGrade] = useState("");
   const [schoolSearch, setSchoolSearch] = useState("");
-  const [insight, setInsight] = useState<TrendInsight | null>(null);
   const [schoolExpanded, setSchoolExpanded] = useState(false);
-  const [aggregated, setAggregated] =
-    useState<readonly string[]>(INITIAL_AGGREGATED);
-  const [aggregateNote, setAggregateNote] = useState("");
   const panelId = useId();
 
-  // 대시보드 — 학년 · 학교명(포함) 으로 거른 시험지를 실시간 집계
-  const data = useMemo(
+  // 대시보드 — 학년 · 학교명(포함) 으로 거른 시험지(같은 시험은 한 장)를 실시간 집계
+  const shown = useMemo(
     () =>
-      buildDashboard(
-        FX_PAPERS.filter(
-          (p) =>
-            (!grade || p.grade === grade) &&
-            (!schoolSearch || p.school.includes(schoolSearch)),
-        ),
+      FX_PAPERS.filter(
+        (p) =>
+          (!grade || p.grade === grade) &&
+          (!schoolSearch || p.school.includes(schoolSearch)),
       ),
     [grade, schoolSearch],
   );
+  const data = useMemo(() => buildDashboard(shown), [shown]);
   const { stats } = data;
+  const skipped = shown.reduce((n, p) => n + (DUP_COUNT.get(p.id) ?? 0), 0);
+
+  // 인사이트 — 배치가 거르기 칸(전체 · 학년 · 학교 · 학교×학년)마다 만들어 둔 것을 보인다.
+  // 학교명 검색에 여러 학교가 걸리면 맞는 칸이 없다
+  const scope = insightScopeForFilter({
+    representatives: DEDUPED.representatives,
+    grade,
+    schoolSearch,
+  });
+  const insight: TrendInsight | null =
+    scope.kind === "scope" ? ruleBasedInsight(data) : null;
 
   // 학교별 경향 — 집계해 둔 기록 중 학교명으로만 거른다(학년 거르기는 걸리지 않는다)
   const schoolTrends = ALL_TRENDS.filter(
-    (x) =>
-      aggregated.includes(x.id) &&
-      (!schoolSearch || (x.schoolName ?? "").includes(schoolSearch)),
+    (x) => !schoolSearch || (x.schoolName ?? "").includes(schoolSearch),
   );
-
-  const aggregateSchools = () => {
-    const created = ALL_TRENDS.filter((x) => !aggregated.includes(x.id)).length;
-    const updated = ALL_TRENDS.length - created;
-    setAggregated(ALL_TRENDS.map((x) => x.id));
-    setAggregateNote(
-      `학교 ${ALL_TRENDS.length}개 집계 완료 (생성: ${created}, 업데이트: ${updated})`,
-    );
-  };
 
   return (
     <div className={t.root}>
@@ -726,7 +849,11 @@ export function SchoolTrends() {
 
       {/* ── 통계 카드 4개 ── */}
       <section className={t.stats} aria-label="분석 요약">
-        <StatCard label="분석된 시험지" value={`${stats.totalExams}개`} />
+        <StatCard
+          label="분석된 시험지"
+          value={`${stats.totalExams}개`}
+          note={skipped > 0 ? `같은 시험 사본 ${skipped}장 제외` : undefined}
+        />
         <StatCard label="전체 문항 수" value={`${stats.totalQuestions}문항`} />
         <StatCard
           label="시험지당 평균"
@@ -935,13 +1062,11 @@ export function SchoolTrends() {
               <h3 id={`${panelId}-ai`} className={t.title}>
                 AI 트렌드 인사이트
               </h3>
-              <button
-                type="button"
-                className={w.outlineButton}
-                onClick={() => setInsight(ruleBasedInsight(data))}
-              >
-                {insight ? "재생성" : "인사이트 생성"}
-              </button>
+              {insight && (
+                <span className={t.muted}>
+                  시험지 {stats.totalExams}장 기준 · {INSIGHT_GENERATED_AT} 갱신
+                </span>
+              )}
             </div>
 
             {insight ? (
@@ -970,9 +1095,15 @@ export function SchoolTrends() {
               </div>
             ) : (
               <p className={t.hint}>
-                &quot;인사이트 생성&quot; 버튼을 눌러 AI 분석을 시작하세요
+                {scope.kind === "manySchools"
+                  ? `학교 ${scope.count}곳이 검색됐습니다. 학교를 하나로 좁히면 그 학교의 인사이트가 보입니다.`
+                  : "이 조건의 인사이트가 없습니다."}
               </p>
             )}
+            <p className={t.foot}>
+              시험지 분석이 끝나면 저절로 다시 만듭니다. 같은 시험은 한 장만
+              셉니다.
+            </p>
           </section>
 
           {/* ── 학교별 출제 경향 (접이식) ── */}
@@ -1000,23 +1131,10 @@ export function SchoolTrends() {
 
             {schoolExpanded && (
               <div id={panelId} className={t.accBody}>
-                <div className={t.aggRow}>
-                  <button
-                    type="button"
-                    className={w.primaryButton}
-                    onClick={aggregateSchools}
-                  >
-                    데이터 집계
-                  </button>
-                  <span className={t.muted}>
-                    {schoolTrends.length}개 학교 데이터
-                  </span>
-                  {aggregateNote && (
-                    <span className={t.muted} role="status">
-                      {aggregateNote}
-                    </span>
-                  )}
-                </div>
+                <p className={`${t.aggRow} ${t.muted}`}>
+                  {schoolTrends.length}개 학교 데이터 · 시험지 분석이 끝나면
+                  저절로 다시 집계합니다
+                </p>
 
                 {schoolTrends.length > 0 ? (
                   <ul className={t.schoolGrid}>
@@ -1027,10 +1145,7 @@ export function SchoolTrends() {
                     ))}
                   </ul>
                 ) : (
-                  <p className={t.hint}>
-                    집계된 데이터가 없습니다. &quot;데이터 집계&quot; 버튼을
-                    눌러 시험 데이터를 집계하세요.
-                  </p>
+                  <p className={t.hint}>집계된 데이터가 없습니다.</p>
                 )}
               </div>
             )}
@@ -1095,10 +1210,12 @@ function StatCard({
   label,
   value,
   accent,
+  note,
 }: {
   label: string;
   value: string;
   accent?: boolean;
+  note?: string;
 }) {
   return (
     <div className={t.stat}>
@@ -1106,6 +1223,7 @@ function StatCard({
       <p className={t.statValue} data-accent={accent || undefined}>
         {value}
       </p>
+      {note && <p className={t.muted}>{note}</p>}
     </div>
   );
 }

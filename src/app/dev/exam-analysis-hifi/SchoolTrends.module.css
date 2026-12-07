@@ -253,6 +253,16 @@
   text-align: center;
   word-break: keep-all;
 }
+/* 카드 밑 한 줄 — 저절로 다시 만든다는 알림(원장님 2026-12-07) */
+.foot {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--learn-track);
+  color: var(--learn-muted);
+  font-size: 12px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
 
 /* ───────── 학교별 출제 경향(접이식) ───────── */
 .accTitle {
