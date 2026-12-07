@@ -5,6 +5,8 @@
  *  일반 원장 · 강사 · reviewer 는 메뉴 없음 · API 404, 최고관리자는 열림, 상수를 켜면 메뉴 권한대로.»
  * 여는 것은 `EXAM_ANALYSIS_OPEN` 을 true 로 바꾸는 커밋 하나다(`src/contracts/accountAccess.contract.ts`).
  */
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -201,4 +203,44 @@ describe("관문(proxy) — 닫힌 동안 API 는 404", () => {
     const res = await run("GET", "/api/exam-analysis");
     expect(res.headers.get("x-middleware-next")).toBe("1");
   });
+});
+
+describe("🔴 전수 — `/api/exam-analysis` 아래 모든 라우트 파일의 모든 메서드", () => {
+  const root = path.join(process.cwd(), "src/app/api/exam-analysis");
+  const walk = (dir: string): string[] =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+      e.isDirectory()
+        ? walk(path.join(dir, e.name))
+        : e.name === "route.ts"
+          ? [path.join(dir, e.name)]
+          : [],
+    );
+  const routes = walk(root).flatMap((file) => {
+    const url = `/api/exam-analysis/${path
+      .relative(root, path.dirname(file))
+      .split(path.sep)
+      .map((p) => (p.startsWith("[") ? "x1" : p))
+      .join("/")}`.replace(/\/$/, "");
+    return [
+      ...readFileSync(file, "utf8").matchAll(
+        /export const (GET|POST|PUT|PATCH|DELETE)\b/g,
+      ),
+    ].map((m) => [m[1]!, url] as const);
+  });
+
+  it("비어 있는 전수가 아니다", () => {
+    expect(routes.length).toBeGreaterThanOrEqual(10);
+    expect(routes).toContainEqual(["POST", "/api/exam-analysis/x1/analyze"]);
+  });
+
+  it.each(routes)(
+    "%s %s — 최고관리자만 지나고, 원장 · 강사 · 검수 계정은 막힌다",
+    (method, url) => {
+      expect(accountRouteAllowed(account("superAdmin"), method, url)).toBe(
+        true,
+      );
+      for (const who of ["owner", "teacher", "reviewer"] as const)
+        expect(accountRouteAllowed(account(who), method, url)).toBe(false);
+    },
+  );
 });
