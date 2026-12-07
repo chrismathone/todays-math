@@ -11,6 +11,7 @@ import { z } from "zod";
 import {
   scanIssueViewSchema,
   scanSubmissionViewSchema,
+  SCAN_REVIEW_BASIS_HEADER,
   type ScanStartInput,
   type ScanPhotoInput,
   type ScanCorrectionInput,
@@ -39,12 +40,12 @@ async function request<T>(
     credentials: "same-origin",
     cache: "no-store",
     signal,
-    ...(body === undefined
-      ? {}
-      : {
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
-        }),
+    // 이 화면은 «?» 이유 저장의 새 칸을 읽는다 — 묻지 않는 옛 화면에는 서버가 그 전 꼴로 낸다.
+    headers: {
+      [SCAN_REVIEW_BASIS_HEADER]: "1",
+      ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+    },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
   const value = await response.json().catch(() => null);
   if (!response.ok)

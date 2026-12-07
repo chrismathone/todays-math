@@ -14,7 +14,19 @@ import {
   scanRecordSummary,
   latestScanTargetResults,
 } from "@/lib/concept-blank/scan/records";
-import { getScanSubmission } from "@/lib/concept-blank/scan/submission";
+import {
+  getScanSubmission,
+  scanViewForClient,
+} from "@/lib/concept-blank/scan/submission";
+import {
+  SCAN_REVIEW_BASIS_HEADER,
+  scanSubmissionViewSchema,
+} from "@/contracts/conceptBlankScanApi.contract";
+import { scanReviewWhy } from "@/components/concept-blank/scan/view";
+import {
+  SCAN_NO_MODEL_ROW_REASON,
+  scanModelRowMissingSql,
+} from "@/lib/concept-blank/scan/reviewCause";
 import { recordScanSubmissionContext } from "@/lib/concept-blank/scan/submissionContext";
 import {
   readIssuedScanArtifact,
@@ -1301,6 +1313,97 @@ it("names the reader's marks, keeps a teacher-check reason beside a blurred box,
     "faint",
     "red-overlap",
   ]);
+
+  // 새 칸은 화면이 머리글로 물을 때만 — 그 전 판 화면(엄격한 계약)은 그 전 꼴을 받는다(배포 전에 열어 둔 탭 · Codex 검토)
+  mocks.log.mockResolvedValue(true);
+  mocks.runtime.mockReturnValue({ db: local.db });
+  mocks.auth.mockResolvedValue({
+    user: {
+      id: world.teacher.id,
+      role: "director",
+      approvalStatus: "approved",
+      menus: ["conceptBlank"],
+    },
+  });
+  const url = `https://test.example/api/concept-blank/scan/submissions/${id}`;
+  const params = { params: Promise.resolve({ id }) };
+  const asked = { headers: { [SCAN_REVIEW_BASIS_HEADER]: "1" } };
+  const body = async (response: Response) => {
+    expect(response.status).toBe(200);
+    return (await response.json()).data;
+  };
+  const askedView = await body(
+    await submissionGet(new Request(url, asked), params),
+  );
+  const plainView = await body(await submissionGet(new Request(url), params));
+  expect(askedView).toEqual(JSON.parse(JSON.stringify(view)));
+  expect(plainView).toEqual(scanViewForClient(askedView, false));
+  for (const g of plainView.grades) {
+    expect(g).not.toHaveProperty("modelRowMissing");
+    expect(g).not.toHaveProperty("manualReview");
+  }
+  for (const r of plainView.readings) expect(r).not.toHaveProperty("tags");
+  const askedSummary = await body(
+    await summaryGet(new Request(`${url}/summary`, asked), params),
+  );
+  const plainSummary = await body(
+    await summaryGet(new Request(`${url}/summary`), params),
+  );
+  expect(askedSummary).toEqual(JSON.parse(JSON.stringify(summary)));
+  const plainCauses = plainSummary.targets.flatMap(
+    (t: { reviewCauses: object[] }) => t.reviewCauses,
+  );
+  expect(plainCauses.length).toBeGreaterThan(0);
+  for (const cause of plainCauses) expect(cause).not.toHaveProperty("marks");
+
+  // 되돌린 서버의 응답(새 칸 없음)도 새 화면이 읽는다 — 까닭은 그 전 규칙(판정 글 · 칸의 까닭만)으로
+  const legacy = scanSubmissionViewSchema.parse(plainView);
+  expect(scanRecordSummarySchema.parse(plainSummary).targets).toHaveLength(
+    summary.targets.length,
+  );
+  const why = (targetId: string) =>
+    scanReviewWhy(
+      legacy,
+      legacy.grades.find((g) => g.targetId === targetId)!,
+    );
+  expect(why(term.target.id)).toEqual([
+    "자동 채점이 이 문항의 판정을 돌려주지 않았습니다.",
+  ]);
+  expect(why(recall.target.id)).toHaveLength(1);
+  expect(why(recall.target.id)[0]).toMatch(
+    /글씨를 확실히 읽지 못했습니다\. 읽은 글/,
+  );
+  // 새 응답이면 교사 확인 까닭이 앞에 서고, 표지가 괄호에 붙는다
+  const fresh = scanSubmissionViewSchema.parse(askedView);
+  const freshWhy = scanReviewWhy(
+    fresh,
+    fresh.grades.find((g) => g.targetId === recall.target.id)!,
+  );
+  expect(freshWhy).toHaveLength(2);
+  expect(freshWhy[1]).toMatch(
+    /읽지 못했습니다\(흐림 · 빨간 글씨와 겹침\)\. 읽은 글/,
+  );
+});
+
+it("reads an old verdict as «unanswered» in SQL only for a model's «확인 필요» with the fixed reason (요약 상세 · 에이와 피드)", async () => {
+  const rows = await local.db.query<{ name: string; missing: boolean }>(
+    `SELECT g.name, ${scanModelRowMissingSql("g", "$1::text")} AS missing
+       FROM (VALUES
+         ('old model review', NULL::boolean, 'model', 'review', $1::text),
+         ('old model correct', NULL::boolean, 'model', 'correct', $1::text),
+         ('old rule review', NULL::boolean, 'rule', 'review', $1::text),
+         ('stored false', false, 'model', 'review', $1::text),
+         ('stored true', true, 'model', 'review', '다른 글')
+       ) g(name, model_row_missing, origin, label, reason)`,
+    [SCAN_NO_MODEL_ROW_REASON],
+  );
+  expect(Object.fromEntries(rows.map((r) => [r.name, r.missing]))).toEqual({
+    "old model review": true,
+    "old model correct": false,
+    "old rule review": false,
+    "stored false": false,
+    "stored true": true,
+  });
 });
 
 it("opens a listed record's per-question verdicts with the list's own fence and no photo, answer or written reason (요약 상세)", async () => {

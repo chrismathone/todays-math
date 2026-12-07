@@ -7,6 +7,7 @@ import {
   scanPhotoInputSchema,
   scanStartInputSchema,
   scanSubmissionViewSchema,
+  type ScanSubmissionView,
   type ScanCorrectionInput,
   type ScanOverrideInput,
   type ScanPhotoInput,
@@ -289,6 +290,35 @@ async function questionSpots(
         : [],
     ),
   );
+}
+
+/** 값의 칸 몇을 뺀 얕은 복사 — 새 칸을 모르는 옛 화면의 응답을 지을 때 쓴다. */
+export const scanWithoutKeys = <T extends object, K extends keyof T>(
+  value: T,
+  keys: readonly K[],
+) =>
+  Object.fromEntries(
+    Object.entries(value).filter(
+      ([key]) => !(keys as readonly PropertyKey[]).includes(key),
+    ),
+  ) as Omit<T, K>;
+
+/**
+ * 새 칸(읽기 표지 · 판정 응답 없음 · 교사 확인 문항)을 묻지 않은 화면에는 그 전 꼴 그대로 — 그 전 판 화면의 계약은 모르는 칸을
+ * 거절해서 배포 전에 열어 둔 탭이 «새로고침» 오류로 막힌다(Codex 검토 · `SCAN_REVIEW_BASIS_HEADER`).
+ */
+export function scanViewForClient(
+  view: ScanSubmissionView,
+  basis: boolean,
+): ScanSubmissionView {
+  if (basis) return view;
+  return {
+    ...view,
+    readings: view.readings.map((read) => scanWithoutKeys(read, ["tags"])),
+    grades: view.grades.map((grade) =>
+      scanWithoutKeys(grade, ["modelRowMissing", "manualReview"]),
+    ),
+  };
 }
 
 export async function getScanSubmission(

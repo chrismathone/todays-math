@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { randomUUID } from "node:crypto";
+import { z } from "zod";
 import QRCode from "qrcode";
 import sharp from "sharp";
 import { bentPhoto } from "../helpers/conceptBlankScanBentPhoto";
@@ -206,12 +207,27 @@ it("carries the reader's marks from a name capture into the answer's readings, a
   ).toEqual(tags);
 
   const older = await capture("등록되지 않은 이름");
-  await runScanNameCapture(older.job, older.deps);
-  // 표지를 몰랐던 때의 저장 꼴 — 읽은 칸에 tags 가 없다
+  await runScanNameCapture(older.job, { ...older.deps, model: () => model });
+  // readings 는 옛 판이 엄격하게 읽던 꼴 그대로여야 한다 — 되돌려도 학생 고르기가 깨지지 않게. 표지는 옆 칸에만.
+  const [stored] = await local.db.query<{
+    readings: unknown;
+    reading_tags: unknown;
+  }>(
+    `SELECT readings,reading_tags FROM concept_blank_scan_name_capture WHERE id=$1::uuid`,
+    [older.job.id],
+  );
+  const legacyRead = z.strictObject({
+    id: z.string(),
+    status: z.enum(["read", "uncertain", "unreadable", "blank"]),
+    text: z.string(),
+  });
+  expect(z.array(legacyRead).safeParse(stored.readings).success).toBe(true);
+  expect(Object.values(stored.reading_tags as object)).toEqual(
+    (stored.readings as unknown[]).map(() => ["faint", "outside"]),
+  );
+  // 표지 칸이 서기 전의 촬영 — 표지를 모른다
   await local.db.query(
-    `UPDATE concept_blank_scan_name_capture
-        SET readings=(SELECT jsonb_agg(r - 'tags') FROM jsonb_array_elements(readings) r)
-      WHERE id=$1::uuid`,
+    `UPDATE concept_blank_scan_name_capture SET reading_tags=NULL WHERE id=$1::uuid`,
     [older.job.id],
   );
   await chooseScanNameStudent(

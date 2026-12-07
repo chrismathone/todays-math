@@ -49,16 +49,19 @@ export function scanManualReviewReason(
 export function scanModelRowMissing(grade: {
   model_row_missing: boolean | null;
   origin: "rule" | "model" | "teacher";
+  label: ScanGrade["label"];
   reason: string;
 }) {
   return (
     grade.model_row_missing ??
-    (grade.origin === "model" && grade.reason === SCAN_NO_MODEL_ROW_REASON)
+    (grade.origin === "model" &&
+      grade.label === "review" &&
+      grade.reason === SCAN_NO_MODEL_ROW_REASON)
   );
 }
 /** `reasonParam` 은 형을 붙인 자리표 그대로(예: "$9::text") — 모든 자리표에 형을 쓰는 규칙을 부르는 쪽에서 지킨다. */
 export const scanModelRowMissingSql = (alias: string, reasonParam: string) =>
-  `COALESCE(${alias}.model_row_missing, ${alias}.origin='model' AND ${alias}.reason=${reasonParam})`;
+  `COALESCE(${alias}.model_row_missing, ${alias}.origin='model' AND ${alias}.label='review' AND ${alias}.reason=${reasonParam})`;
 
 /** 읽기 표지 가운데 까닭 곁에 다는 것만, 정해진 차례로. */
 export function scanReadMarks(

@@ -2,6 +2,7 @@ import type { ScanSubmissionView } from "@/contracts/conceptBlankScanApi.contrac
 import type { ScanRecordSummaryTarget } from "@/contracts/conceptBlankScanRecords.contract";
 import {
   SCAN_SLOT_CAUSE_WORDS,
+  scanModelRowMissing,
   scanReviewCauses,
   scanSlotCauseWords,
   scanSlotNumbers,
@@ -70,7 +71,14 @@ export function scanReviewWhy(
     view.corrections.map((entry) => [entry.readId, entry]),
   );
   return scanReviewCauses(
-    { ...grade, manual: grade.manualReview },
+    {
+      ...grade,
+      // 새 칸이 없는 응답(되돌린 서버)이면 그 전처럼 — 판정 응답 없음은 판정 글로 가르고, 교사 확인 문항은 칸의 까닭이 없을 때만.
+      modelRowMissing:
+        grade.modelRowMissing ??
+        scanModelRowMissing({ ...grade, model_row_missing: null }),
+      manual: grade.manualReview ?? false,
+    },
     (slotId) => {
       const read = reads.get(slotId);
       return (
@@ -113,7 +121,7 @@ const SUMMARY_WHOLE_CAUSE = {
 export function scanSummaryWhy(target: ScanRecordSummaryTarget): string[] {
   return target.reviewCauses.map(({ code, slot, marks }) =>
     code in SCAN_SLOT_CAUSE_WORDS
-      ? `${slot ? `확인 번호 ${slot.number} · ${slot.label}` : "답 칸"} — ${scanSlotCauseWords(code as keyof typeof SCAN_SLOT_CAUSE_WORDS, marks)}`
+      ? `${slot ? `확인 번호 ${slot.number} · ${slot.label}` : "답 칸"} — ${scanSlotCauseWords(code as keyof typeof SCAN_SLOT_CAUSE_WORDS, marks ?? [])}`
       : SUMMARY_WHOLE_CAUSE[code as keyof typeof SUMMARY_WHOLE_CAUSE],
   );
 }

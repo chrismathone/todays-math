@@ -5,6 +5,10 @@
 import { describe, expect, it } from "vitest";
 import type { ScanSubmissionView } from "@/contracts/conceptBlankScanApi.contract";
 import { scanReviewWhy } from "@/components/concept-blank/scan/view";
+import {
+  SCAN_NO_MODEL_ROW_REASON,
+  scanModelRowMissing,
+} from "@/lib/concept-blank/scan/reviewCause";
 
 const uuid = (n: number) =>
   `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -281,5 +285,44 @@ describe("why a verdict is «확인 필요»", () => {
       "자유 서술은 교사가 확인해야 합니다.",
       "확인 번호 2 · ○× 표시 — 글씨를 확실히 읽지 못했습니다(흐림). 읽은 글 «○»",
     ]);
+  });
+  it("reads an old verdict as «unanswered» only when it is a model's «확인 필요» with the fixed reason — a stored flag always wins", () => {
+    const old = { model_row_missing: null, reason: SCAN_NO_MODEL_ROW_REASON };
+    expect(
+      scanModelRowMissing({ ...old, origin: "model", label: "review" }),
+    ).toBe(true);
+    // 모델의 판정 글이 우연히 그 문장과 같아도 «확인 필요»가 아니면 응답 없음이 아니다(Codex 검토)
+    for (const label of ["correct", "partial", "incorrect"] as const)
+      expect(scanModelRowMissing({ ...old, origin: "model", label })).toBe(
+        false,
+      );
+    expect(
+      scanModelRowMissing({ ...old, origin: "rule", label: "review" }),
+    ).toBe(false);
+    expect(
+      scanModelRowMissing({
+        model_row_missing: false,
+        reason: SCAN_NO_MODEL_ROW_REASON,
+        origin: "model",
+        label: "review",
+      }),
+    ).toBe(false);
+    // 칸이 없는 응답(되돌린 서버)이면 화면도 같은 규칙으로 가른다
+    const view = sheet([
+      read(1, "p1.q1.answer", "read", "x=4"),
+      read(2, "p2.q10.mark", "read", "○"),
+      read(3, "p2.q10.reason", "read", "까닭"),
+    ]);
+    const legacy = (label: "review" | "correct") =>
+      scanReviewWhy(view, {
+        ...grade({ origin: "model", reason: SCAN_NO_MODEL_ROW_REASON }),
+        label,
+        modelRowMissing: undefined,
+        manualReview: undefined,
+      });
+    expect(legacy("review")).toEqual([
+      "자동 채점이 이 문항의 판정을 돌려주지 않았습니다.",
+    ]);
+    expect(legacy("correct")).toEqual([]);
   });
 });

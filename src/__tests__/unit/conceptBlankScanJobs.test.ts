@@ -545,8 +545,27 @@ describe("durable reading, input freeze and immediate publication", () => {
       '[["faint"]]',
       '{"faint":true}',
       "[1]",
+      "null",
+      // 아는 값만이어도 일곱 개는 넘친다 — 길이 절이 따로 막는다
+      JSON.stringify(Array(7).fill("clear")),
     ])
       await expect(readRow(bad), bad).rejects.toThrow(/tags/);
+    // 이름 촬영의 표지는 칸 id → 표지의 객체만
+    const nameTags = (tags: string | null) =>
+      local.db.query(
+        `SELECT 1 FROM (VALUES($1::jsonb)) v(reading_tags)
+          WHERE NOT (reading_tags IS NULL OR jsonb_typeof(reading_tags) = 'object')`,
+        [tags],
+      );
+    expect(
+      (
+        await local.db.query<{ def: string }>(
+          `SELECT pg_get_constraintdef(oid) AS def FROM pg_constraint WHERE conname='concept_blank_scan_name_capture_reading_tags_check'`,
+        )
+      )[0]?.def,
+    ).toMatch(/jsonb_typeof\(reading_tags\) = 'object'/);
+    expect(await nameTags('{"s":["faint"]}')).toEqual([]);
+    expect(await nameTags('["faint"]')).toHaveLength(1);
     const gradeRow = (origin: string, label: string, missing: boolean | null) =>
       local.db.query(
         `INSERT INTO grade_probe(id,submission_id,target_id,sequence,label,reason,directly_entered,evidence,origin,prompt_version,requested_model,model_row_missing)
@@ -740,6 +759,118 @@ describe("durable reading, input freeze and immediate publication", () => {
     }
   });
 
+  it("marks a recovered v2 grade's skipped and broken targets as unanswered under the v2 prompt, and keeps them through a later page's failure", async () => {
+    vi.stubEnv("CONCEPT_BLANK_SCAN_MARKUP", "on");
+    try {
+      const id = await captured();
+      await runScanJob(await begin(id, "read"), {
+        db: local.db,
+        storage,
+        config,
+        model: () => fakeRead(),
+      });
+      const candidates = (request: { prompt: string }) =>
+        (
+          JSON.parse(request.prompt.split("\n").at(-1)!) as { id: string }[]
+        ).map(({ id }) => id);
+      // 첨삭 판(v3) 요청이 앞서 받아 둔 v2 응답을 다시 쓴다 — 고른 목표의 줄은 빠지거나(skip) 꼴이 깨졌다(break)
+      const recovered =
+        (spoil: "skip" | "break", seen: string[][]): ScanModel =>
+        async (request) => {
+          expect(request.recover).toBeDefined();
+          request.recover!.onRecovered?.();
+          const ids = candidates(request);
+          seen.push(ids);
+          return JSON.stringify({
+            grades: ids.flatMap((id, index) =>
+              index === 0 && spoil === "skip"
+                ? []
+                : [
+                    {
+                      id,
+                      label: index === 0 ? "maybe" : "partial",
+                      reason: "필수 뜻 일부가 빠졌습니다.",
+                    },
+                  ],
+            ),
+          });
+        };
+      const firstPage: string[][] = [];
+      const skip = recovered("skip", firstPage);
+      let count = 0;
+      await runScanJob(await begin(id, "grade"), {
+        db: local.db,
+        storage,
+        config,
+        model: () => async (request) => {
+          if (++count === 2) throw new Error("Local interrupted grade");
+          return skip(request);
+        },
+      });
+      const rows = () =>
+        local.db.query<{
+          id: string;
+          target_id: string;
+          model_row_missing: boolean | null;
+          prompt_version: string | null;
+          label: string;
+        }>(
+          "SELECT id,target_id,model_row_missing,prompt_version,label FROM concept_blank_scan_grade WHERE submission_id=$1::uuid ORDER BY target_id,sequence",
+          [id],
+        );
+      const v2 = "cb-scan-semantic-20261125-v2-json";
+      const before = await rows();
+      const [skipped] = firstPage[0];
+      expect(before.find((row) => row.target_id === skipped)).toMatchObject({
+        model_row_missing: true,
+        prompt_version: v2,
+        label: "review",
+      });
+
+      // 다음 쪽이 실패한 뒤 다시 돌려도 이미 저장된 첫 쪽은 다시 채점하지 않고 «응답 없음»을 그대로 둔다
+      const secondPage: string[][] = [];
+      await runScanJob(await begin(id, "grade"), {
+        db: local.db,
+        storage,
+        config,
+        model: () => recovered("break", secondPage),
+      });
+      expect((await getScanSubmission(world.student, id, local.db)).state).toBe(
+        "graded",
+      );
+      expect(secondPage).toHaveLength(1);
+      const after = await rows();
+      expect(after).toEqual(expect.arrayContaining(before));
+      expect(after.filter((row) => row.target_id === skipped)).toHaveLength(1);
+      const [broken, ...answered] = secondPage[0];
+      expect(after.find((row) => row.target_id === broken)).toMatchObject({
+        model_row_missing: true,
+        prompt_version: v2,
+        label: "review",
+      });
+      for (const target of answered)
+        expect(
+          after.find((row) => row.target_id === target),
+          target,
+        ).toMatchObject({
+          model_row_missing: false,
+          prompt_version: v2,
+          label: "partial",
+        });
+      // 모델에 보내지 않은 목표(규칙 판정)는 «응답 없음»이 아니다
+      const sent = new Set([...firstPage[0], ...secondPage[0]]);
+      expect(
+        after
+          .filter((row) => !sent.has(row.target_id))
+          .every(
+            (row) =>
+              row.model_row_missing === false && row.prompt_version === null,
+          ),
+      ).toBe(true);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
   it("reclaims only an expired application job, never an active paid call or a live job", async () => {
     const id = await captured();
     await begin(id, "read");

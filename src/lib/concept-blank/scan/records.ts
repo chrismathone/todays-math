@@ -41,11 +41,12 @@ import {
   scanTeachers,
   type ScanIdentity,
 } from "./issuance";
-import type {
-  ScanCorrectionRow,
-  ScanGradeRow,
-  ScanReadRow,
-  ScanSubmissionRow,
+import {
+  scanWithoutKeys,
+  type ScanCorrectionRow,
+  type ScanGradeRow,
+  type ScanReadRow,
+  type ScanSubmissionRow,
 } from "./submission";
 
 type ChoicesQuery = z.infer<typeof scanRecordChoicesQuerySchema>;
@@ -399,6 +400,23 @@ type SummaryRead = Pick<ScanReadRow, "slot_id" | "status"> & {
  * 요약 상세 — 목록에 보이는 답안(listingRecords 와 같은 판정)의 문항별 최신 공개 판정. 안 보이는 답안 · 공개 전 답안은 없는 답안과 같은 404.
  * 사진 · 읽은 글 · 직접 입력한 글 · 판정 글 · 첨삭은 읽지도 않는다 — «확인 필요»의 까닭은 읽은 상태 코드 · 읽기 표지와 칸 번호로만 짚는다.
  */
+/** 표지를 묻지 않은 화면(그 전 판 — 엄격한 계약)에는 그 전 꼴 그대로(`scanViewForClient` 와 같은 까닭). */
+export function scanSummaryForClient(
+  summary: ScanRecordSummary,
+  basis: boolean,
+): ScanRecordSummary {
+  if (basis) return summary;
+  return {
+    ...summary,
+    targets: summary.targets.map((target) => ({
+      ...target,
+      reviewCauses: target.reviewCauses.map((cause) =>
+        scanWithoutKeys(cause, ["marks"]),
+      ),
+    })),
+  };
+}
+
 export async function scanRecordSummary(
   actor: ScanIdentity,
   submissionId: string,

@@ -179,7 +179,11 @@ export const scanRecordSummaryTargetSchema = z.strictObject({
             label: z.string().min(1).max(12_000),
           })
           .nullable(),
-        marks: z.array(z.enum(SCAN_READ_MARKS)).max(SCAN_READ_MARKS.length),
+        /** 읽는 모델이 본 표지 — `SCAN_REVIEW_BASIS_HEADER` 로 물을 때만 싣는다 */
+        marks: z
+          .array(z.enum(SCAN_READ_MARKS))
+          .max(SCAN_READ_MARKS.length)
+          .optional(),
       }),
     )
     .max(8),

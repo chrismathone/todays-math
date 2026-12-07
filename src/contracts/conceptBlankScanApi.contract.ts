@@ -95,10 +95,13 @@ const grade = z.strictObject({
   reason: scanGradeSchema.shape.reason,
   directlyEntered: z.boolean(),
   origin: z.enum(["rule", "model", "teacher"]),
-  /** 자동 채점이 이 목표의 판정을 돌려주지 않았다(채점 때 적은 값 — 옛 판정은 서버가 판정 글로 가른다) */
-  modelRowMissing: z.boolean(),
-  /** 발행 스냅숏이 교사 확인으로 정한 목표 — 흐린 칸이 있어도 이 까닭을 함께 보인다 */
-  manualReview: z.boolean(),
+  /**
+   * 자동 채점이 이 목표의 판정을 돌려주지 않았다(채점 때 적은 값 — 옛 판정은 서버가 판정 글로 가른다).
+   * 화면이 `SCAN_REVIEW_BASIS_HEADER` 로 물을 때만 싣는다 — 없는 응답(되돌린 서버)이면 화면이 판정 글로 가른다.
+   */
+  modelRowMissing: z.boolean().optional(),
+  /** 발행 스냅숏이 교사 확인으로 정한 목표 — 흐린 칸이 있어도 이 까닭을 함께 보인다(물을 때만 · 없으면 그 전처럼) */
+  manualReview: z.boolean().optional(),
   sequence: z.number().int().positive(),
   at: z.iso.datetime(),
 });
@@ -145,7 +148,8 @@ export const scanSubmissionViewSchema = z.strictObject({
       status: scanReadSchema.shape.status,
       text: z.string(),
       /** 읽는 모델이 본 표지 — null 은 2026-12-07 표지 칸이 서기 전의 읽기 */
-      tags: scanReadTagsSchema.nullable(),
+      /** 읽는 모델이 본 표지 — `null` 은 표지 칸이 서기 전의 읽기 · 물을 때만 싣는다 */
+      tags: scanReadTagsSchema.nullable().optional(),
     }),
   ),
   corrections: z.array(correction),
@@ -169,6 +173,12 @@ export const scanSubmissionViewSchema = z.strictObject({
     .optional(),
 });
 export type ScanSubmissionView = z.infer<typeof scanSubmissionViewSchema>;
+/**
+ * «?» 이유 저장(2026-12-07)의 새 칸 — 읽기 표지 · 판정 응답 없음 · 교사 확인 문항 · 요약 상세의 표지 — 을 받겠다는 요청 머리글(값 "1").
+ * 그 전 판 화면의 응답 계약은 모르는 칸을 거절하므로(엄격) 묻는 화면에만 싣는다 — 배포 전에 열어 둔 탭이 «새로고침» 오류로 막히지 않게.
+ * 옛 서버는 머리글을 무시하므로(되돌림) 새 화면은 이 칸이 없는 응답도 읽는다. 질의 값이 아닌 까닭: 요약의 질의는 모르는 값을 400 으로 거절한다.
+ */
+export const SCAN_REVIEW_BASIS_HEADER = "x-scan-review-basis";
 export type ScanStartInput = z.infer<typeof scanStartInputSchema>;
 export type ScanPhotoInput = z.infer<typeof scanPhotoInputSchema>;
 export type ScanCorrectionInput = z.infer<typeof scanCorrectionInputSchema>;

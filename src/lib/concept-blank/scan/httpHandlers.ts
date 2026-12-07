@@ -21,6 +21,7 @@ import {
   scanPhotoInputSchema,
   scanRevisionSchema,
   scanStartInputSchema,
+  SCAN_REVIEW_BASIS_HEADER,
 } from "@/contracts/conceptBlankScanApi.contract";
 import { cronSecretMatches } from "@/lib/cronSecret";
 import {
@@ -31,6 +32,7 @@ import {
 import {
   beginScanSubmission,
   getScanSubmission,
+  scanViewForClient,
   addScanPhoto,
   correctScanAnswer,
   overrideScanGrade,
@@ -52,7 +54,12 @@ import {
   listScanRecords,
   scanRecordChoices,
   scanRecordSummary,
+  scanSummaryForClient,
 } from "./records";
+
+/** 화면이 «?» 이유 저장의 새 칸을 묻는가 — 묻지 않으면 그 전 꼴로 낸다(`SCAN_REVIEW_BASIS_HEADER`). */
+const wantsReviewBasis = (request: Request) =>
+  request.headers.get(SCAN_REVIEW_BASIS_HEADER) === "1";
 
 export type ScanRouteContext = { params: Promise<{ id: string }> };
 export type ScanPhotoRouteContext = {
@@ -117,7 +124,10 @@ export function createScanHttpHandlers(deps: {
             scanRecordsParams(request),
           );
         return json(
-          await scanRecordSummary(who, id, deps.runtime(request).db, query),
+          scanSummaryForClient(
+            await scanRecordSummary(who, id, deps.runtime(request).db, query),
+            wantsReviewBasis(request),
+          ),
         );
       }),
     recordChoices: (request: Request) =>
@@ -248,7 +258,7 @@ export function createScanHttpHandlers(deps: {
               gradeAfterRead: true,
             }),
           );
-        return json(view);
+        return json(scanViewForClient(view, wantsReviewBasis(request)));
       }),
     photo: (request: Request, context: ScanRouteContext) =>
       scanHttp(async () => {

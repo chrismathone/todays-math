@@ -3426,6 +3426,8 @@ model ConceptBlankScanNameCapture {
   requestId String @unique @map("request_id") @db.Uuid
   photo Json
   readings Json?
+  /// 칸 id → 읽는 모델이 본 표지(readings 는 옛 판이 엄격하게 읽어 옆에 둔다) — NULL 은 2026-12-07 칸이 서기 전의 촬영
+  readingTags Json? @map("reading_tags")
   readPromptVersion String? @map("read_prompt_version")
   requestedModel String? @map("requested_model")
   writtenName String? @map("written_name")
