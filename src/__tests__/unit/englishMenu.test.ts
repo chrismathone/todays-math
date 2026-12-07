@@ -34,8 +34,9 @@ describe("English menu compatibility", () => {
       WORKSPACE_MENUS.slice(-5).map(({ id, label }) => [id, label]),
     ).toEqual([
       ["english-school", "학교별 내신 대비"],
-      ["english-maker", "문제 만들기"],
+      // 구분선 기준(원장님 2026-12-07) — 영어만의 «문제 만들기»(옆 메뉴 «AI 문제 제작»)는 금 아래 첫 줄
       ["english-library", "문제 보관함"],
+      ["english-maker", "문제 만들기"],
       ["english-listening", "영어듣기"],
       ["english-bank", "자료은행"],
     ]);
@@ -48,7 +49,9 @@ describe("English menu compatibility", () => {
     expect(workspaceMenusOf("math")).toContain("textbook");
     expect(workspaceMenusOf("math")).toContain("arithmetic");
     expect(workspaceMenusOf("english")).toEqual([
-      ...englishMenus,
+      "english-school",
+      "english-library",
+      "english-maker",
       "english-listening",
       "english-bank",
     ]);

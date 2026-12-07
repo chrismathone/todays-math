@@ -78,14 +78,15 @@ describe("account menu product tabs", () => {
       expect(back.searchParams.get(key)).toBe(value);
     expect(back.hash).toBe("#admin-main");
   });
+  // 옆 메뉴와 같은 차례 — 구분선 기준(원장님 2026-12-07): 수학만의 «연산대장»은 금 아래 첫 줄
   const mathLabels = [
     "오늘의 작업",
     "시험지 만들기",
-    "연산대장",
     "문제 추출",
     // 2026-12-07 — «문제 추출» 바로 다음(금 위 공용 메뉴)
     "기출분석",
     "내 시험지",
+    "연산대장",
     "교재 제작",
     "수업 · 학생 관리",
     "오늘의 개념",
@@ -144,10 +145,11 @@ describe("account menu product tabs", () => {
   it("expands the legacy grant into three independently editable English menus", () => {
     const { onLockChange } = review({ ...pendingAccount, menus: ["english"] });
     fireEvent.click(tab("오늘 영어"));
+    // 영어만의 «문제 만들기»(옆 메뉴 «AI 문제 제작»)는 금 아래 첫 줄(원장님 2026-12-07)
     expect(labels()).toEqual([
       "학교별 내신 대비",
-      "문제 만들기",
       "문제 보관함",
+      "문제 만들기",
       "영어듣기",
       "자료은행",
     ]);
