@@ -92,15 +92,22 @@ export function WorksheetPrint({
   const Template = TEMPLATE_COMPONENTS[options.template];
   const questions = useMeasuredPages(Template, problems, options, meta);
   const hasEnglish = problems.some((problem) => problem.variant.english);
+  // 오늘 영어 «문제 추출» 문항에는 정답이 없다 — 그것만 있는 지면은 정답 · 해설 쪽을 만들지 않는다(2026-12-08).
+  const showAnswers =
+    options.showAnswers &&
+    !(
+      problems.length > 0 &&
+      problems.every((problem) => problem.variant.englishExtract)
+    );
   const englishAnswers = useMeasuredPages(
     EnglishAnswerPage,
-    hasEnglish && options.showAnswers ? ordinaryProblems : EMPTY,
+    hasEnglish && showAnswers ? ordinaryProblems : EMPTY,
     options,
     meta,
     true,
   );
   const mathAnswers = useMeasuredAnswerPages(
-    !hasEnglish && options.showAnswers ? ordinaryProblems : EMPTY,
+    !hasEnglish && showAnswers ? ordinaryProblems : EMPTY,
     options,
     meta,
   );
@@ -118,8 +125,8 @@ export function WorksheetPrint({
       answers.pages.length,
     ]),
     descriptiveItems.length > 0 &&
-      (options.template === "pyeongga" || options.showAnswers),
-    questions.ready && (!options.showAnswers || answers.ready),
+      (options.template === "pyeongga" || showAnswers),
+    questions.ready && (!showAnswers || answers.ready),
   );
   const scaled =
     questions.pages.some((page) => page.scales.some((scale) => scale < 1)) ||
@@ -128,6 +135,14 @@ export function WorksheetPrint({
   // output instead of silently shrinking a complete passage into unreadable type.
   const oversizedEnglish =
     scaled && selected.some((problem) => problem.english);
+  // 영어 «문제 추출»도 같은 규칙 — 줄어든 것이 글 모드 문항일 때만 멈춘다. 그림 모드는 원본 한 장이라 수학처럼 줄여 싣는다.
+  const oversizedEnglishExtract = questions.pages.some((page) =>
+    page.indices.some(
+      (index, offset) =>
+        problems[index]?.variant.englishExtract?.mode === "text" &&
+        page.scales[offset] < 1,
+    ),
+  );
   const oversizedDescriptive =
     options.template !== "pyeongga" &&
     questions.pages.some((page) =>
@@ -140,18 +155,19 @@ export function WorksheetPrint({
   const ready =
     questions.ready &&
     !oversizedEnglish &&
+    !oversizedEnglishExtract &&
     !oversizedDescriptive &&
     descriptiveReady &&
     !descriptiveOverflow &&
     !questions.layoutError &&
-    (!options.showAnswers || (answers.ready && !answers.layoutError));
+    (!showAnswers || (answers.ready && !answers.layoutError));
   useEffect(() => {
     onReady(ready);
     return () => onReady(false);
   }, [ready, onReady]);
   const descriptiveAnswerItems =
     options.template === "pyeongga" ? descriptiveItems : [];
-  const rubricItems = options.showAnswers ? descriptiveItems : [];
+  const rubricItems = showAnswers ? descriptiveItems : [];
   const total =
     questions.pages.length +
     descriptiveAnswerItems.length +
@@ -253,9 +269,11 @@ export function WorksheetPrint({
       : "",
     oversizedEnglish
       ? "한 쪽에 들어가지 않는 영어 지문 또는 문항이 있어 출력을 멈췄습니다. 1단·좁은 여백으로 바꾸거나 원본 세트의 분량을 조정해 주세요."
-      : scaled && !oversizedDescriptive
-        ? "한 쪽보다 긴 문제는 내용이 잘리지 않도록 해당 문제만 축소했습니다."
-        : "",
+      : oversizedEnglishExtract
+        ? "한 쪽에 들어가지 않는 영어 지문이 있어 출력을 멈췄습니다. 1단·좁은 여백으로 바꾸거나 그 문항을 원본 이미지로 출력해 주세요."
+        : scaled && !oversizedDescriptive
+          ? "한 쪽보다 긴 문제는 내용이 잘리지 않도록 해당 문제만 축소했습니다."
+          : "",
   ]
     .filter(Boolean)
     .join("\n");
@@ -357,7 +375,7 @@ export function WorksheetPrint({
         </div>
       </div>
       {questions.measureNode}
-      {options.showAnswers && answers.measureNode}
+      {showAnswers && answers.measureNode}
     </div>
   );
 }

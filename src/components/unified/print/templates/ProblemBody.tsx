@@ -12,6 +12,16 @@ function EnglishQuestion({
   return <Question content={content} />;
 }
 
+/** 오늘 영어 «문제 추출» 문항(글 모드) — 영어 글은 수학 파서(`UnifiedProblem` · KaTeX)를 타지 않는다. */
+function EnglishExtractQuestion({
+  content,
+}: {
+  content: NonNullable<ProblemReview["variant"]["englishExtract"]>;
+}) {
+  const { ExtractQuestion } = useEnglishPrintRenderer();
+  return <ExtractQuestion content={content} />;
+}
+
 /** Keep the unified math/figure renderer and its display-only elementary fractions. */
 export function ProblemBody({
   problem,
@@ -35,6 +45,8 @@ export function ProblemBody({
     >
       {problem.english ? (
         <EnglishQuestion content={problem.english} />
+      ) : problem.englishExtract?.mode === "text" ? (
+        <EnglishExtractQuestion content={problem.englishExtract} />
       ) : (
         <UnifiedProblem
           problem={problem}

@@ -160,6 +160,8 @@ export default function StudioReviewPane(props: Props) {
                   onRun={props.onRun}
                   onCancel={props.onCancel}
                   onRetry={props.onRetry}
+                  cartState={props.cartState}
+                  onReflect={props.onReflect}
                 />
               ) : (
                 <ReviewCard

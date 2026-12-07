@@ -1,5 +1,9 @@
 import type { EnglishPrintRenderer } from "@/components/unified/print/EnglishPrintRenderer";
 import {
+  EnglishExtractHeads,
+  EnglishExtractQuestion,
+} from "./EnglishExtractQuestion";
+import {
   EnglishWorksheetAnswer,
   EnglishWorksheetQuestion,
 } from "./EnglishWorksheetQuestion";
@@ -10,4 +14,6 @@ export const ENGLISH_PRINT_RENDERER: EnglishPrintRenderer = {
   Answer: ({ content, quick }) => (
     <EnglishWorksheetAnswer content={content} quick={quick ?? false} />
   ),
+  ExtractQuestion: EnglishExtractQuestion,
+  ExtractHeads: EnglishExtractHeads,
 };
