@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   schoolTrendListResponseSchema,
+  trendBranchesResponseSchema,
   trendDashboardResponseSchema,
   trendInsightResponseSchema,
 } from "@/contracts/examAnalysisTrends.contract";
@@ -15,6 +16,7 @@ import {
 import {
   createTrendHandlers,
   type TrendReadStore,
+  type TrendViewer,
 } from "@/lib/exam-analysis/trendHandlers";
 
 /**
@@ -23,6 +25,18 @@ import {
  */
 
 const BR = "11111111-1111-4111-8111-111111111111";
+const B3 = "33333333-3333-4333-8333-333333333333";
+const B4 = "44444444-4444-4444-8444-444444444444";
+/** 분석이 끝난 시험지가 있는 지점 — 가장 최근 것부터 */
+let BRANCHES = [
+  { id: B4, name: "나지점", paperCount: 2 },
+  { id: B3, name: "다지점", paperCount: 1 },
+];
+const NAMES = new Map([
+  [BR, "라지점"],
+  [B3, "다지점"],
+  [B4, "나지점"],
+]);
 const T0 = new Date("2026-12-07T05:00:00.000Z");
 let seq = 0;
 function paper(over: Partial<InsightPaper> = {}): InsightPaper {
@@ -117,8 +131,12 @@ function setup(papers: InsightPaper[]) {
       const row = rows.find((r) => r.id === id);
       return row ? (row as never) : null;
     }),
+    listAnalyzedBranches: vi.fn(async () => BRANCHES),
+    branchName: vi.fn(async (id: string) => NAMES.get(id) ?? null),
   };
-  const resolveViewer = vi.fn(async () => ({ branchId: BR }));
+  const resolveViewer = vi.fn<
+    (request: Request) => Promise<TrendViewer | Response>
+  >(async () => ({ branchId: BR }));
   const handlers = createTrendHandlers({ resolveViewer, store });
   return { store, handlers, resolveViewer };
 }
@@ -293,5 +311,196 @@ describe("GET /api/exam-analysis/trends/insights — 저장된 것을 읽기만"
       duplicatesSkipped: 0,
       generatedAt: null,
     });
+  });
+});
+
+describe("🔴 최고관리자만 지점을 고른다 — `branch` 는 최고관리자일 때만 읽는다", () => {
+  const ALL: TrendViewer = { allBranches: true };
+  const keep = BRANCHES;
+  const restore = () => {
+    BRANCHES = keep;
+  };
+
+  it("최고관리자 — 고른 지점의 시험지 · 학교별 줄 · 인사이트 칸", async () => {
+    const { handlers, store, resolveViewer } = setup([paper()]);
+    resolveViewer.mockResolvedValue(ALL);
+    await handlers.getTrends(
+      get(`/api/exam-analysis/trends?mode=dashboard&branch=${B3}`),
+    );
+    await handlers.getTrends(get(`/api/exam-analysis/trends?branch=${B3}`));
+    await handlers.getInsights(
+      get(`/api/exam-analysis/trends/insights?branch=${B3}`),
+    );
+    expect(vi.mocked(store.loadPapers).mock.calls).toEqual([
+      [B3, "MATH"],
+      [B3, "MATH"],
+    ]);
+    expect(store.listSchoolTrendRows).toHaveBeenCalledWith(
+      expect.objectContaining({ branchId: B3 }),
+    );
+    expect(store.loadInsightRow).toHaveBeenCalledWith(
+      insightRowId(B3, "MATH", { grade: "", schoolKey: null }),
+    );
+  });
+
+  it("최고관리자가 고르지 않았으면 가장 최근에 분석이 끝난 지점", async () => {
+    const { handlers, store, resolveViewer } = setup([paper()]);
+    resolveViewer.mockResolvedValue(ALL);
+    await handlers.getTrends(get("/api/exam-analysis/trends?mode=dashboard"));
+    expect(store.loadPapers).toHaveBeenCalledWith(B4, "MATH");
+  });
+
+  it("최고관리자 — 분석이 끝난 시험지가 아무 데도 없으면 빈 집계 · 빈 목록 · 인사이트 없음", async () => {
+    BRANCHES = [];
+    try {
+      const { handlers, store, resolveViewer } = setup([paper()]);
+      resolveViewer.mockResolvedValue(ALL);
+      const dash = trendDashboardResponseSchema.parse(
+        await (
+          await handlers.getTrends(
+            get("/api/exam-analysis/trends?mode=dashboard"),
+          )
+        ).json(),
+      );
+      expect(dash.data.stats.totalExams).toBe(0);
+      expect(dash.data.duplicatesSkipped).toBe(0);
+      const list = schoolTrendListResponseSchema.parse(
+        await (
+          await handlers.getTrends(get("/api/exam-analysis/trends"))
+        ).json(),
+      );
+      expect(list.data).toEqual([]);
+      const ins = trendInsightResponseSchema.parse(
+        await (
+          await handlers.getInsights(get("/api/exam-analysis/trends/insights"))
+        ).json(),
+      );
+      expect(ins.data).toEqual({ kind: "none" });
+      expect(store.loadPapers).not.toHaveBeenCalled();
+      expect(store.listSchoolTrendRows).not.toHaveBeenCalled();
+    } finally {
+      restore();
+    }
+  });
+
+  it("최고관리자가 보낸 `branch` 가 지점 id 모양이 아니면 400", async () => {
+    const { handlers, resolveViewer } = setup([paper()]);
+    resolveViewer.mockResolvedValue(ALL);
+    const res = await handlers.getTrends(
+      get("/api/exam-analysis/trends?mode=dashboard&branch=x"),
+    );
+    expect(res.status).toBe(400);
+  });
+
+  it("🔴 원장 · 강사가 보낸 `branch` 는 무시한다 — 모양이 틀려도 400 이 아니라 자기 지점", async () => {
+    const { handlers, store } = setup([paper()]);
+    for (const branch of [B3, "x"]) {
+      const a = await handlers.getTrends(
+        get(`/api/exam-analysis/trends?mode=dashboard&branch=${branch}`),
+      );
+      const b = await handlers.getTrends(
+        get(`/api/exam-analysis/trends?branch=${branch}`),
+      );
+      const c = await handlers.getInsights(
+        get(`/api/exam-analysis/trends/insights?branch=${branch}`),
+      );
+      const d = await handlers.getBranches(
+        get(`/api/exam-analysis/trends/branches?branch=${branch}`),
+      );
+      expect([a.status, b.status, c.status, d.status]).toEqual([
+        200, 200, 200, 200,
+      ]);
+    }
+    expect(
+      vi.mocked(store.loadPapers).mock.calls.every(([id]) => id === BR),
+    ).toBe(true);
+    expect(
+      vi
+        .mocked(store.listSchoolTrendRows)
+        .mock.calls.every(([args]) => args.branchId === BR),
+    ).toBe(true);
+    expect(
+      vi
+        .mocked(store.loadInsightRow)
+        .mock.calls.every(([id]) => id.startsWith(`insight:${BR}:`)),
+    ).toBe(true);
+    expect(store.listAnalyzedBranches).not.toHaveBeenCalled();
+  });
+});
+
+describe("GET /api/exam-analysis/trends/branches — 어느 지점을 보나", () => {
+  it("원장 · 강사 — 고르기 없음 · 자기 지점", async () => {
+    const { handlers } = setup([]);
+    const res = await handlers.getBranches(
+      get(`/api/exam-analysis/trends/branches?branch=${B3}`),
+    );
+    expect(trendBranchesResponseSchema.parse(await res.json()).data).toEqual({
+      canPick: false,
+      current: { id: BR, name: "라지점" },
+      options: [],
+    });
+  });
+
+  it("최고관리자 — 고를 지점 목록 · 처음 값은 가장 최근에 분석이 끝난 지점 · 주소의 `branch` 로 다시 연다", async () => {
+    const { handlers, resolveViewer } = setup([]);
+    resolveViewer.mockResolvedValue({ allBranches: true });
+    const read = async (q = "") =>
+      trendBranchesResponseSchema.parse(
+        await (
+          await handlers.getBranches(
+            get(`/api/exam-analysis/trends/branches${q}`),
+          )
+        ).json(),
+      ).data;
+    expect(await read()).toEqual({
+      canPick: true,
+      current: { id: B4, name: "나지점" },
+      options: BRANCHES,
+    });
+    expect((await read(`?branch=${B3}`)).current).toEqual({
+      id: B3,
+      name: "다지점",
+    });
+    // 분석된 시험지가 없어도 있는 지점이면 그 지점(빈 화면)
+    expect((await read(`?branch=${BR}`)).current).toEqual({
+      id: BR,
+      name: "라지점",
+    });
+    // 없는 지점 · 모양이 틀린 값이면 처음 값
+    expect(
+      (await read("?branch=55555555-5555-4555-8555-555555555555")).current,
+    ).toEqual({ id: B4, name: "나지점" });
+    expect((await read("?branch=x")).current).toEqual({
+      id: B4,
+      name: "나지점",
+    });
+  });
+
+  it("최고관리자 — 분석된 시험지가 아무 데도 없으면 current 없음", async () => {
+    const { handlers, resolveViewer } = setup([]);
+    resolveViewer.mockResolvedValue({ allBranches: true });
+    const keep = BRANCHES;
+    BRANCHES = [];
+    try {
+      const res = await handlers.getBranches(
+        get("/api/exam-analysis/trends/branches"),
+      );
+      expect(trendBranchesResponseSchema.parse(await res.json()).data).toEqual({
+        canPick: true,
+        current: null,
+        options: [],
+      });
+    } finally {
+      BRANCHES = keep;
+    }
+  });
+
+  it("관문이 막으면 그 응답 그대로", async () => {
+    const { handlers, resolveViewer } = setup([]);
+    resolveViewer.mockResolvedValue(new Response(null, { status: 403 }));
+    expect(
+      (await handlers.getBranches(get("/api/exam-analysis/trends/branches")))
+        .status,
+    ).toBe(403);
   });
 });

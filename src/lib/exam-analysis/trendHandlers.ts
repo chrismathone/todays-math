@@ -8,13 +8,21 @@
  * - 학교별 경향 목록: 배치가 집계해 둔 줄. 🔴 `period = 'ai-insight'` 줄(인사이트 칸 · 지점 표시 줄)은 뺀다 —
  *   저장소가 거르고, 여기서 한 번 더 거른다.
  * - 인사이트: 배치가 만들어 둔 칸을 읽기만 한다(누를 때마다 AI 를 부르지 않는다).
+ * - 지점: 원장 · 강사는 자기 지점. 최고관리자는 지점이 없어 `branch` 로 고른다 — 고르지 않았으면 가장 최근에
+ *   분석이 끝난 시험지의 지점(리드 2026-12-07). 🔴 `branch` 는 최고관리자일 때만 읽는다.
  */
+import { z } from "zod";
+
 import {
   schoolTrendListResponseSchema,
+  trendBranchesQuerySchema,
+  trendBranchesResponseSchema,
   trendDashboardResponseSchema,
   trendInsightResponseSchema,
   trendInsightsQuerySchema,
   trendsQuerySchema,
+  type TrendBranchOption,
+  type TrendBranches,
   type TrendInsightState,
 } from "@/contracts/examAnalysisTrends.contract";
 import { jsonOk, validationError } from "@/lib/apiResponse";
@@ -23,15 +31,17 @@ import { insightScopeForFilter, type InsightPaper } from "./examIdentity";
 import { INSIGHT_PERIOD, insightRowId } from "./insightBatch";
 import { insightViewOf } from "./insightRecords";
 import { schoolTrendCardOf } from "./schoolTrendAggregate";
-import { buildTrendDashboard, selectTrendPapers } from "./trendDashboard";
+import {
+  buildTrendDashboard,
+  emptyTrendDashboard,
+  selectTrendPapers,
+} from "./trendDashboard";
 
 /** 오늘의수학 기출분석은 수학만 */
 export const TRENDS_SUBJECT = "MATH";
 
-export interface TrendViewer {
-  /** 이 사람이 보는 지점 */
-  branchId: string;
-}
+/** 관문을 지난 사람 — 지점 사람은 그 지점, 최고관리자는 모든 지점(고른다) */
+export type TrendViewer = { branchId: string } | { allBranches: true };
 
 export interface StoredTrendRow {
   id: string;
@@ -61,6 +71,9 @@ export interface TrendReadStore {
     trendSummary: unknown;
     sampleSize: number;
   } | null>;
+  /** 분석이 끝난 시험지가 있는 지점 — 가장 최근에 분석이 끝난 지점부터 */
+  listAnalyzedBranches(subject: string): Promise<TrendBranchOption[]>;
+  branchName(branchId: string): Promise<string | null>;
 }
 
 export interface TrendHandlerDeps {
@@ -72,8 +85,29 @@ export interface TrendHandlerDeps {
 const queryOf = (request: Request) =>
   Object.fromEntries(new URL(request.url).searchParams.entries());
 
+const branchIdSchema = z.object({ branch: z.string().uuid() });
+const isBranchId = (v: string | undefined): v is string =>
+  branchIdSchema.safeParse({ branch: v }).success;
+
 export function createTrendHandlers(deps: TrendHandlerDeps) {
   const { store } = deps;
+
+  /**
+   * 이 요청이 보는 지점 — null 이면 볼 지점이 없다(최고관리자 · 분석된 시험지 없음).
+   * 🔴 `branch` 는 최고관리자일 때만 읽는다 — 다른 사람 것은 모양도 따지지 않고 버린다.
+   */
+  async function branchOf(
+    viewer: TrendViewer,
+    branch: string | undefined,
+  ): Promise<string | null | Response> {
+    if ("branchId" in viewer) return viewer.branchId;
+    if (branch !== undefined && branch !== "") {
+      const asked = branchIdSchema.safeParse({ branch });
+      return asked.success ? asked.data.branch : validationError(asked.error);
+    }
+    const [latest] = await store.listAnalyzedBranches(TRENDS_SUBJECT);
+    return latest?.id ?? null;
+  }
 
   async function getTrends(request: Request): Promise<Response> {
     const viewer = await deps.resolveViewer(request);
@@ -81,9 +115,15 @@ export function createTrendHandlers(deps: TrendHandlerDeps) {
     const parsed = trendsQuerySchema.safeParse(queryOf(request));
     if (!parsed.success) return validationError(parsed.error);
     const { mode, grade = "", schoolName = "" } = parsed.data;
+    const branchId = await branchOf(viewer, parsed.data.branch);
+    if (branchId instanceof Response) return branchId;
 
     if (mode === "dashboard") {
-      const papers = await store.loadPapers(viewer.branchId, TRENDS_SUBJECT);
+      if (branchId === null)
+        return jsonOk(trendDashboardResponseSchema, {
+          data: { ...emptyTrendDashboard(), duplicatesSkipped: 0 },
+        });
+      const papers = await store.loadPapers(branchId, TRENDS_SUBJECT);
       const { shown, duplicatesSkipped } = selectTrendPapers({
         papers,
         grade,
@@ -100,8 +140,10 @@ export function createTrendHandlers(deps: TrendHandlerDeps) {
       });
     }
 
+    if (branchId === null)
+      return jsonOk(schoolTrendListResponseSchema, { data: [] });
     const rows = await store.listSchoolTrendRows({
-      branchId: viewer.branchId,
+      branchId,
       subject: TRENDS_SUBJECT,
       ...(schoolName ? { schoolName } : {}),
       ...(grade ? { grade } : {}),
@@ -120,8 +162,12 @@ export function createTrendHandlers(deps: TrendHandlerDeps) {
     const parsed = trendInsightsQuerySchema.safeParse(queryOf(request));
     if (!parsed.success) return validationError(parsed.error);
     const { grade = "", schoolName = "" } = parsed.data;
+    const branchId = await branchOf(viewer, parsed.data.branch);
+    if (branchId instanceof Response) return branchId;
+    if (branchId === null)
+      return jsonOk(trendInsightResponseSchema, { data: { kind: "none" } });
 
-    const papers = await store.loadPapers(viewer.branchId, TRENDS_SUBJECT);
+    const papers = await store.loadPapers(branchId, TRENDS_SUBJECT);
     const { representatives } = selectTrendPapers({
       papers,
       grade: "",
@@ -138,7 +184,7 @@ export function createTrendHandlers(deps: TrendHandlerDeps) {
       data = scope;
     } else {
       const row = await store.loadInsightRow(
-        insightRowId(viewer.branchId, TRENDS_SUBJECT, scope),
+        insightRowId(branchId, TRENDS_SUBJECT, scope),
       );
       const view = row ? insightViewOf(row) : null;
       data = view
@@ -160,5 +206,46 @@ export function createTrendHandlers(deps: TrendHandlerDeps) {
     return jsonOk(trendInsightResponseSchema, { data });
   }
 
-  return { getTrends, getInsights };
+  /**
+   * 어느 지점을 보나 — 원장 · 강사는 자기 지점(고르기 없음). 최고관리자는 고를 목록과 지금 지점:
+   * 주소의 `branch` 가 있는 지점이면 그것(분석된 시험지가 없어도), 아니면 가장 최근에 분석이 끝난 지점.
+   */
+  async function getBranches(request: Request): Promise<Response> {
+    const viewer = await deps.resolveViewer(request);
+    if (viewer instanceof Response) return viewer;
+    const parsed = trendBranchesQuerySchema.safeParse(queryOf(request));
+    if (!parsed.success) return validationError(parsed.error);
+
+    let data: TrendBranches;
+    if ("branchId" in viewer) {
+      data = {
+        canPick: false,
+        current: {
+          id: viewer.branchId,
+          name: (await store.branchName(viewer.branchId)) ?? "",
+        },
+        options: [],
+      };
+    } else {
+      const options = await store.listAnalyzedBranches(TRENDS_SUBJECT);
+      const asked = parsed.data.branch;
+      const picked = isBranchId(asked)
+        ? (options.find((o) => o.id === asked) ??
+          (await store
+            .branchName(asked)
+            .then((name) =>
+              name === null ? null : { id: asked, name, paperCount: 0 },
+            )))
+        : null;
+      const current = picked ?? options[0] ?? null;
+      data = {
+        canPick: true,
+        current: current ? { id: current.id, name: current.name } : null,
+        options,
+      };
+    }
+    return jsonOk(trendBranchesResponseSchema, { data });
+  }
+
+  return { getTrends, getInsights, getBranches };
 }

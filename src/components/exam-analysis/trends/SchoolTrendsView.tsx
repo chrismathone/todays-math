@@ -15,6 +15,7 @@ import {
   TREND_TYPE_LABELS,
 } from "@/lib/exam-analysis/trendKeys";
 
+import { BranchPickerField, type BranchPickerProps } from "./BranchPicker";
 import { levelColor, levelInk } from "./levelColors";
 import t from "./SchoolTrends.module.css";
 
@@ -62,6 +63,10 @@ export interface SchoolTrendsViewProps {
   schoolExpanded: boolean;
   onSchoolExpandedChange(open: boolean): void;
   error?: string | null;
+  /** 최고관리자만 — 어느 지점을 볼지 고른다(원장 · 강사는 주지 않는다) */
+  branchPicker?: BranchPickerProps;
+  /** 빈 화면의 «시험지를 업로드하고…» 줄 — 올릴 지점이 없는 최고관리자는 끈다 */
+  uploadHint?: boolean;
 }
 
 export function SchoolTrendsView(props: SchoolTrendsViewProps) {
@@ -84,6 +89,7 @@ export function SchoolTrendsView(props: SchoolTrendsViewProps) {
           role="group"
           aria-label="출제 경향 거르기"
         >
+          {props.branchPicker && <BranchPickerField {...props.branchPicker} />}
           <div className={lib.filterSelects}>
             <span
               className={`${lib.filterField} ${t.only}`}
@@ -464,7 +470,9 @@ export function SchoolTrendsView(props: SchoolTrendsViewProps) {
           {stats.totalExams === 0 && (
             <div className={t.empty}>
               <p>분석된 시험지가 없습니다</p>
-              <p className={t.muted}>시험지를 업로드하고 분석을 실행하세요</p>
+              {props.uploadHint !== false && (
+                <p className={t.muted}>시험지를 업로드하고 분석을 실행하세요</p>
+              )}
             </div>
           )}
         </>

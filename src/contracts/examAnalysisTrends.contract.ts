@@ -7,19 +7,54 @@
  * - `GET /api/exam-analysis/trends/insights?grade=&schoolName=` — 배치가 만들어 둔 인사이트를 읽는다.
  *   **누를 때마다 AI 를 부르지 않는다**(원장님 2026-12-07 — 원본 POST 는 없앴다).
  * 원본의 POST 둘(전체 집계 · 학교별 집계)도 없앴다 — 배치가 한다(검토서 §6 ④).
+ * - `GET /api/exam-analysis/trends/branches?branch=` — 어느 지점을 보나. 최고관리자는 지점이 없어 고른다
+ *   (리드 2026-12-07 — 처음 값은 가장 최근에 분석이 끝난 시험지의 지점 · 주소의 `branch` 로 다시 연다).
+ *
+ * 🔴 `branch` 는 **최고관리자일 때만** 읽는다. 원장 · 강사가 보내면 (모양이 틀려도) 무시하고 자기 지점만 쓴다.
  */
 import { z } from "zod";
+
+/** 최고관리자가 고른 지점 — 모양(uuid)은 최고관리자일 때만 따진다(다른 사람 것은 읽지 않으니 막지도 않는다) */
+const branchParam = z.string().max(100).optional();
 
 export const trendsQuerySchema = z.object({
   mode: z.enum(["dashboard"]).optional(),
   grade: z.string().trim().max(30).optional(),
   schoolName: z.string().trim().max(100).optional(),
+  branch: branchParam,
 });
 export type TrendsQuery = z.infer<typeof trendsQuerySchema>;
 
 export const trendInsightsQuerySchema = z.object({
   grade: z.string().trim().max(30).optional(),
   schoolName: z.string().trim().max(100).optional(),
+  branch: branchParam,
+});
+
+export const trendBranchesQuerySchema = z.object({ branch: branchParam });
+
+export const trendBranchSchema = z.object({
+  id: z.string().uuid(),
+  name: z.string(),
+});
+export const trendBranchOptionSchema = trendBranchSchema.extend({
+  /** 분석이 끝난 시험지 수(같은 시험 사본 포함) */
+  paperCount: z.number().int().nonnegative(),
+});
+export type TrendBranchOption = z.infer<typeof trendBranchOptionSchema>;
+
+/** 지금 보는 지점 — 원장 · 강사는 고를 수 없고(`options` 빈 목록), 최고관리자만 고른다 */
+export const trendBranchesSchema = z.object({
+  canPick: z.boolean(),
+  /** null = 볼 지점이 없다(최고관리자: 분석된 시험지가 아직 없다) */
+  current: trendBranchSchema.nullable(),
+  /** 분석이 끝난 시험지가 있는 지점 — 가장 최근에 분석이 끝난 지점부터 */
+  options: z.array(trendBranchOptionSchema),
+});
+export type TrendBranches = z.infer<typeof trendBranchesSchema>;
+
+export const trendBranchesResponseSchema = z.object({
+  data: trendBranchesSchema,
 });
 
 const count = z.number().int().nonnegative();

@@ -11,6 +11,8 @@
  * 🔴 파라미터마다 형을 붙인다 — Prisma 6 은 문자열을 TEXT, 정수를 INT8, null 을 UNKNOWN 으로 보내고
  * 문맥으로 형을 추론하게 두지 않는다(20 번 문서 2026-11-25). 시간은 ISO 글로 보내고 글로 받는다.
  */
+import type { TrendBranchOption } from "@/contracts/examAnalysisTrends.contract";
+
 import { INSIGHT_PERIOD } from "./insightBatch";
 import {
   insightMarkId,
@@ -211,6 +213,40 @@ export async function removeTrendRows(
       RETURNING "id"`,
     [branchId, [...ids]],
   );
+}
+
+/* ───────────── 최고관리자의 지점 고르기 ───────────── */
+
+/**
+ * 분석이 끝난 시험지가 있는 지점 — 가장 최근에 분석이 끝난 지점부터(그 첫째가 최고관리자의 처음 값).
+ * 분석 중 · 실패한 시험지는 세지도 차례에 넣지도 않는다.
+ */
+export async function listAnalyzedBranches(
+  db: TrendSql,
+  subject: string,
+): Promise<TrendBranchOption[]> {
+  return db.query<TrendBranchOption>(
+    `SELECT b."id"::text AS "id", b."name" AS "name",
+            count(*)::int AS "paperCount"
+       FROM "mathlab_exam_paper" p
+       JOIN "branch" b ON b."id" = p."branch_id"
+      WHERE p."subject" = ${SUBJECT(1)}
+        AND p."status" = $2::text::"mathlab_exam_paper_status"
+      GROUP BY b."id", b."name"
+      ORDER BY max(p."updated_at") DESC, b."name", b."id"`,
+    [subject, "COMPLETED"],
+  );
+}
+
+export async function loadBranchName(
+  db: TrendSql,
+  branchId: string,
+): Promise<string | null> {
+  const [row] = await db.query<{ name: string }>(
+    `SELECT "name" FROM "branch" WHERE "id" = $1::uuid`,
+    [branchId],
+  );
+  return row?.name ?? null;
 }
 
 /* ───────────── cron ───────────── */

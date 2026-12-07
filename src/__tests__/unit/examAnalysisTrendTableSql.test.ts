@@ -22,6 +22,8 @@ import {
   listSchoolTrendRows,
   loadInsightMarks,
   loadInsightRow,
+  listAnalyzedBranches,
+  loadBranchName,
   loadInsightRows,
   loadSchoolRowIds,
   releaseInsightBranch,
@@ -69,7 +71,12 @@ beforeAll(async () => {
     "id" TEXT PRIMARY KEY,
     "branch_id" UUID NOT NULL,
     "subject" "mathlab_exam_subject" NOT NULL DEFAULT 'MATH',
-    "updated_at" TIMESTAMP(3) NOT NULL
+    "updated_at" TIMESTAMP(3) NOT NULL,
+    "status" "mathlab_exam_paper_status" NOT NULL DEFAULT 'COMPLETED'
+  );`);
+  await pg.exec(`CREATE TABLE "branch" (
+    "id" UUID PRIMARY KEY,
+    "name" VARCHAR(100) NOT NULL
   );`);
 });
 
@@ -415,6 +422,34 @@ describe("시험지가 다 지워진 지점", () => {
       paperCount: 0,
       lastPaperUpdatedAt: null,
     });
+  });
+});
+
+describe("최고관리자의 지점 고르기 — 분석이 끝난 시험지가 있는 지점", () => {
+  const B3 = "33333333-3333-4333-8333-333333333333";
+  const B4 = "44444444-4444-4444-8444-444444444444";
+
+  it("가장 최근에 분석이 끝난 지점부터 · 분석 중인 시험지는 세지도 차례에 넣지도 않는다 · 과목이 다르면 뺀다", async () => {
+    await pg.exec(`INSERT INTO branch VALUES
+      ('${BR}', '라지점'), ('${OTHER}', '가지점'), ('${B3}', '다지점'), ('${B4}', '나지점');`);
+    await pg.exec(`INSERT INTO mathlab_exam_paper VALUES
+      ('y1', '${B3}', 'MATH', '2026-12-07 06:00:00.000', 'COMPLETED'),
+      ('y2', '${B3}', 'MATH', '2026-12-07 09:00:00.000', 'ANALYZING'),
+      ('y3', '${B4}', 'MATH', '2026-12-07 07:00:00.000', 'COMPLETED'),
+      ('y4', '${B4}', 'MATH', '2026-12-07 06:30:00.000', 'COMPLETED'),
+      ('y5', '${BR}', 'ENGLISH', '2026-12-09 00:00:00.000', 'COMPLETED');`);
+    expect(await listAnalyzedBranches(db, "MATH")).toEqual([
+      { id: B4, name: "나지점", paperCount: 2 },
+      { id: B3, name: "다지점", paperCount: 1 },
+      { id: OTHER, name: "가지점", paperCount: 1 },
+    ]);
+  });
+
+  it("지점 이름 — 없으면 null", async () => {
+    expect(await loadBranchName(db, B3)).toBe("다지점");
+    expect(
+      await loadBranchName(db, "55555555-5555-4555-8555-555555555555"),
+    ).toBeNull();
   });
 });
 

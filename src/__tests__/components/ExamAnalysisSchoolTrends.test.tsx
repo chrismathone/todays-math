@@ -6,7 +6,7 @@ import {
   within,
 } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type {
   SchoolTrendCardView,
@@ -21,6 +21,10 @@ import {
 } from "@/components/exam-analysis/trends/SchoolTrendsView";
 import { buildTrendDashboard } from "@/lib/exam-analysis/trendDashboard";
 import { server } from "@/mocks/server";
+
+import { installDialogPolyfill } from "../helpers/textbookContentPicker";
+
+installDialogPolyfill();
 
 /**
  * 기출분석 «학교 경향» 탭 — 시안 H1 `SchoolTrends.tsx` 그대로(원장님 2026-12-07).
@@ -215,10 +219,93 @@ describe("SchoolTrendsView — 시안 H1 그대로", () => {
   });
 });
 
+const B3 = "33333333-3333-4333-8333-333333333333";
+const B4 = "44444444-4444-4444-8444-444444444444";
+const OPTIONS = [
+  { id: B4, name: "나지점", paperCount: 2 },
+  { id: B3, name: "다지점", paperCount: 1 },
+];
+
+describe("SchoolTrendsView — 최고관리자의 지점 고르기(PickerDialog · D-159)", () => {
+  it("고르기가 없으면 지점 칸도 없다(원장 · 강사)", () => {
+    view();
+    expect(screen.queryByRole("button", { name: /지점 고르기/ })).toBeNull();
+  });
+
+  it("지금 고른 지점 한 줄과 단추 하나 — 열면 지점 목록 · 고르면 걸고 닫는다", () => {
+    const onPick = vi.fn();
+    view({
+      branchPicker: {
+        current: { id: B4, name: "나지점" },
+        options: OPTIONS,
+        onPick,
+      },
+    });
+    const field = screen.getByRole("button", { name: "지점 고르기: 나지점" });
+    expect(field).toHaveAttribute("aria-haspopup", "dialog");
+    fireEvent.click(field);
+    const dialog = screen.getByRole("dialog", { name: "지점 고르기" });
+    const mine = within(dialog).getByRole("button", { name: /나지점/ });
+    expect(mine).toHaveAttribute("aria-pressed", "true");
+    expect(mine).toHaveTextContent("시험지 2장");
+    fireEvent.click(within(dialog).getByRole("button", { name: /다지점/ }));
+    expect(onPick).toHaveBeenCalledWith(B3);
+    expect(screen.queryByRole("dialog", { name: "지점 고르기" })).toBeNull();
+  });
+
+  it("고른 지점을 다시 누르면 고르기 없이 닫는다", () => {
+    const onPick = vi.fn();
+    view({
+      branchPicker: {
+        current: { id: B4, name: "나지점" },
+        options: OPTIONS,
+        onPick,
+      },
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: "지점 고르기: 나지점" }),
+    );
+    const dialog = screen.getByRole("dialog", { name: "지점 고르기" });
+    fireEvent.click(within(dialog).getByRole("button", { name: /나지점/ }));
+    expect(onPick).not.toHaveBeenCalled();
+    expect(screen.queryByRole("dialog", { name: "지점 고르기" })).toBeNull();
+  });
+
+  it("고를 지점이 없으면 «분석된 시험지가 없습니다» 한 줄", () => {
+    view({
+      branchPicker: { current: null, options: [], onPick: vi.fn() },
+      dashboard: { ...buildTrendDashboard([]), duplicatesSkipped: 0 },
+      insight: { kind: "none" },
+      uploadHint: false,
+    });
+    expect(screen.getByText("분석된 시험지가 없습니다")).toBeInTheDocument();
+    expect(
+      screen.queryByText("시험지를 업로드하고 분석을 실행하세요"),
+    ).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "지점 고르기: 고른 지점 없음" }),
+    ).toBeInTheDocument();
+  });
+});
+
+const BR = "11111111-1111-4111-8111-111111111111";
+/** 원장 · 강사 — 고르기 없음 · 자기 지점 */
+const ownBranch = () =>
+  http.get("*/api/exam-analysis/trends/branches", () =>
+    HttpResponse.json({
+      data: {
+        canPick: false,
+        current: { id: BR, name: "라지점" },
+        options: [],
+      },
+    }),
+  );
+
 describe("SchoolTrendsPanel — 세 라우트를 읽는다(인사이트를 만들지 않는다)", () => {
   it("대시보드 · 인사이트를 읽고, 펼치면 학교별 목록 · 거르기가 바뀌면 다시 읽는다", async () => {
     const seen: string[] = [];
     server.use(
+      ownBranch(),
       http.get("*/api/exam-analysis/trends", ({ request }) => {
         const url = new URL(request.url);
         seen.push(`trends?${url.searchParams.toString()}`);
@@ -250,8 +337,34 @@ describe("SchoolTrendsPanel — 세 라우트를 읽는다(인사이트를 만�
     expect(seen).toContain("insights?grade=%EC%A4%911");
   });
 
+  it("새로고침하면 대시보드 · 인사이트를 다시 읽는다", async () => {
+    const seen: string[] = [];
+    server.use(
+      ownBranch(),
+      http.get("*/api/exam-analysis/trends", ({ request }) => {
+        seen.push(`trends?${new URL(request.url).searchParams.toString()}`);
+        return HttpResponse.json({ data: DASH });
+      }),
+      http.get("*/api/exam-analysis/trends/insights", () => {
+        seen.push("insights");
+        return HttpResponse.json({ data: INSIGHT });
+      }),
+    );
+    render(<SchoolTrendsPanel />);
+    await screen.findByText("전반 요약 문장");
+    const before = seen.filter((x) => x === "trends?mode=dashboard").length;
+    fireEvent.click(screen.getByRole("button", { name: "새로고침" }));
+    await waitFor(() =>
+      expect(seen.filter((x) => x === "trends?mode=dashboard").length).toBe(
+        before + 1,
+      ),
+    );
+    expect(seen.filter((x) => x === "insights").length).toBe(before + 1);
+  });
+
   it("실패하면 «데이터 로드 실패»", async () => {
     server.use(
+      ownBranch(),
       http.get("*/api/exam-analysis/trends", () =>
         HttpResponse.json(
           { error: { code: "INTERNAL_ERROR", message: "x" } },
@@ -266,5 +379,121 @@ describe("SchoolTrendsPanel — 세 라우트를 읽는다(인사이트를 만�
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "데이터 로드 실패",
     );
+  });
+});
+
+describe("SchoolTrendsPanel — 최고관리자는 지점을 고르고 주소의 `branch` 로 다시 연다", () => {
+  const start = window.location.href;
+  afterEach(() => window.history.replaceState(null, "", start));
+
+  function superAdmin(current: { id: string; name: string } | null) {
+    const seen: string[] = [];
+    server.use(
+      http.get("*/api/exam-analysis/trends/branches", ({ request }) => {
+        const asked = new URL(request.url).searchParams.get("branch");
+        seen.push(`branches?${new URL(request.url).searchParams.toString()}`);
+        const picked = OPTIONS.find((o) => o.id === asked);
+        return HttpResponse.json({
+          data: {
+            canPick: true,
+            current: picked ? { id: picked.id, name: picked.name } : current,
+            options: current ? OPTIONS : [],
+          },
+        });
+      }),
+      http.get("*/api/exam-analysis/trends", ({ request }) => {
+        const url = new URL(request.url);
+        seen.push(`trends?${url.searchParams.toString()}`);
+        return url.searchParams.get("mode") === "dashboard"
+          ? HttpResponse.json({ data: DASH })
+          : HttpResponse.json({ data: CARDS });
+      }),
+      http.get("*/api/exam-analysis/trends/insights", ({ request }) => {
+        seen.push(`insights?${new URL(request.url).searchParams.toString()}`);
+        return HttpResponse.json({ data: INSIGHT });
+      }),
+    );
+    return seen;
+  }
+
+  it("주소의 `branch` 로 연다 · 그 지점으로 읽는다 · 고르면 주소를 바꾸고(화면 자리 #은 그대로) 다시 읽는다", async () => {
+    window.history.replaceState(null, "", `/?branch=${B3}#examAnalysis`);
+    const seen = superAdmin({ id: B4, name: "나지점" });
+    render(<SchoolTrendsPanel />);
+    expect(
+      await screen.findByRole("button", { name: "지점 고르기: 다지점" }),
+    ).toBeInTheDocument();
+    await screen.findByText("전반 요약 문장");
+    expect(seen[0]).toBe(`branches?branch=${B3}`);
+    expect(seen).toContain(`trends?mode=dashboard&branch=${B3}`);
+    expect(seen).toContain(`insights?branch=${B3}`);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "지점 고르기: 다지점" }),
+    );
+    fireEvent.click(
+      within(screen.getByRole("dialog", { name: "지점 고르기" })).getByRole(
+        "button",
+        { name: /나지점/ },
+      ),
+    );
+    expect(
+      await screen.findByRole("button", { name: "지점 고르기: 나지점" }),
+    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(seen).toContain(`trends?mode=dashboard&branch=${B4}`),
+    );
+    expect(seen).toContain(`insights?branch=${B4}`);
+    const url = new URL(window.location.href);
+    expect(url.searchParams.get("branch")).toBe(B4);
+    expect(url.hash).toBe("#examAnalysis");
+  });
+
+  it("주소에 없으면 서버가 정한 처음 값(가장 최근에 분석이 끝난 지점) — 주소는 그대로", async () => {
+    window.history.replaceState(null, "", "/#examAnalysis");
+    const seen = superAdmin({ id: B4, name: "나지점" });
+    render(<SchoolTrendsPanel />);
+    expect(
+      await screen.findByRole("button", { name: "지점 고르기: 나지점" }),
+    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(seen).toContain(`trends?mode=dashboard&branch=${B4}`),
+    );
+    expect(seen[0]).toBe("branches?");
+    expect(new URL(window.location.href).searchParams.has("branch")).toBe(
+      false,
+    );
+  });
+
+  it("분석된 시험지가 아무 데도 없으면 «분석된 시험지가 없습니다» 한 줄 — 집계 · 인사이트를 묻지 않는다", async () => {
+    const seen = superAdmin(null);
+    render(<SchoolTrendsPanel />);
+    expect(
+      await screen.findByText("분석된 시험지가 없습니다"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("시험지를 업로드하고 분석을 실행하세요"),
+    ).toBeNull();
+    expect(seen.filter((x) => !x.startsWith("branches"))).toEqual([]);
+  });
+
+  it("원장 · 강사 — 고르기가 없고 `branch` 를 보내지 않는다(주소에 있어도)", async () => {
+    window.history.replaceState(null, "", `/?branch=${B3}#examAnalysis`);
+    const seen: string[] = [];
+    server.use(
+      ownBranch(),
+      http.get("*/api/exam-analysis/trends", ({ request }) => {
+        seen.push(`trends?${new URL(request.url).searchParams.toString()}`);
+        return HttpResponse.json({ data: DASH });
+      }),
+      http.get("*/api/exam-analysis/trends/insights", ({ request }) => {
+        seen.push(`insights?${new URL(request.url).searchParams.toString()}`);
+        return HttpResponse.json({ data: INSIGHT });
+      }),
+    );
+    render(<SchoolTrendsPanel />);
+    await screen.findByText("전반 요약 문장");
+    expect(screen.queryByRole("button", { name: /지점 고르기/ })).toBeNull();
+    expect(seen.some((x) => x.includes("branch="))).toBe(false);
   });
 });
