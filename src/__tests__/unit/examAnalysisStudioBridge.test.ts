@@ -8,24 +8,61 @@ import {
   studioFilesForExamAnalysis,
 } from "@/lib/exam-analysis/studioBridge";
 import { documentIdSchema } from "@/contracts/privateWorkspace.contract";
+import {
+  EXAM_ANALYSIS_OPEN,
+  type AccountAccess,
+  type WorkspaceMenu,
+} from "@/contracts/accountAccess.contract";
 
 /**
  * 기출분석 ↔ 문제 추출 양방향(검토서 §6 A안 · 원장님 2026-12-07).
  * 화면 없이 정할 수 있는 규칙 — 두 메뉴가 다 켜졌나 · 시험지와 «추출한 자료»의 짝 · 넘기는 파일과 차례.
  */
 describe("두 길이 서는 조건 — 계정의 실제 메뉴에 둘 다", () => {
-  const menus =
-    (...on: string[]) =>
-    (menu: string) =>
-      on.includes(menu);
+  const account = (
+    menus: WorkspaceMenu[],
+    over: Partial<Pick<AccountAccess, "approvalStatus" | "isSuperAdmin">> = {},
+  ) => ({
+    approvalStatus: "approved" as AccountAccess["approvalStatus"],
+    isSuperAdmin: false,
+    menus,
+    ...over,
+  });
 
-  it("문제 추출과 기출분석이 둘 다 켜졌을 때만 열린다", () => {
-    expect(examAnalysisStudioBridgeOpen(menus("studio", "examAnalysis"))).toBe(
-      true,
+  it("연 뒤: 문제 추출과 기출분석이 둘 다 켜졌을 때만 열린다", () => {
+    const open = true;
+    expect(
+      examAnalysisStudioBridgeOpen(account(["studio", "examAnalysis"]), open),
+    ).toBe(true);
+    expect(examAnalysisStudioBridgeOpen(account(["studio"]), open)).toBe(false);
+    expect(examAnalysisStudioBridgeOpen(account(["examAnalysis"]), open)).toBe(
+      false,
     );
-    expect(examAnalysisStudioBridgeOpen(menus("studio"))).toBe(false);
-    expect(examAnalysisStudioBridgeOpen(menus("examAnalysis"))).toBe(false);
-    expect(examAnalysisStudioBridgeOpen(menus())).toBe(false);
+    expect(examAnalysisStudioBridgeOpen(account([]), open)).toBe(false);
+    expect(
+      examAnalysisStudioBridgeOpen(
+        account(["studio", "examAnalysis"], { approvalStatus: "pending" }),
+        open,
+      ),
+    ).toBe(false);
+  });
+
+  it("🔴 열기 전(EXAM_ANALYSIS_OPEN = false): 최고관리자만 — 메뉴가 새어 들어와도 원장 · 강사는 닫힌다", () => {
+    expect(EXAM_ANALYSIS_OPEN).toBe(false);
+    expect(
+      examAnalysisStudioBridgeOpen(account(["studio", "examAnalysis"])),
+    ).toBe(false);
+    expect(
+      examAnalysisStudioBridgeOpen(
+        account(["studio", "examAnalysis"], { isSuperAdmin: true }),
+      ),
+    ).toBe(true);
+    // 최고관리자라도 «문제 추출»을 꺼 두었으면 닫힌다
+    expect(
+      examAnalysisStudioBridgeOpen(
+        account(["examAnalysis"], { isSuperAdmin: true }),
+      ),
+    ).toBe(false);
   });
 });
 

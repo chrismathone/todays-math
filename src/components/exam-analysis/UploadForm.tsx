@@ -805,29 +805,73 @@ const ISSUE_TEXT: Record<Issue, string> = {
   grade: "학년을 선택하세요",
   total: `한 시험지는 ${MAX_TOTAL_MB}MB 까지입니다. 파일을 줄여 주세요.`,
 };
+/** 넘겨받은 파일이 열 개를 넘을 때 — mathlab 서버 문장(`MAX_FILES_PER_REQUEST`) 그대로. 빼기 전에는 올리지 않는다. */
+const COUNT_TEXT = `한 번에 최대 ${MAX_FILES}개 파일만 처리합니다`;
+
+/** 형식 · 크기 검사 — 고르기 · 끌어 놓기 · 다른 화면이 넘긴 파일 모두(개수는 부르는 쪽이 본다) */
+function checkFiles(newFiles: readonly File[]): {
+  valid: File[];
+  errors: string[];
+} {
+  const errors: string[] = [];
+  const valid = newFiles.filter((f) => {
+    const ext = "." + f.name.split(".").pop()?.toLowerCase();
+    if (!ALLOWED_EXTENSIONS.includes(ext) || !ALLOWED_TYPES.has(f.type)) {
+      errors.push(`${f.name}: 허용되지 않는 형식`);
+      return false;
+    }
+    if (f.size > MAX_FILE_SIZE_BYTES) {
+      errors.push(
+        `${f.name}: ${MAX_FILE_SIZE_MB}MB 초과 (PDF는 분할 업로드 권장)`,
+      );
+      return false;
+    }
+    return true;
+  });
+  return { valid, errors };
+}
 
 export function UploadForm({
   onDone,
   onCancel,
+  initialFiles,
 }: {
   /** 만든 시험지의 id */
   onDone: (id: string) => void;
   onCancel: () => void;
+  /**
+   * 문제 추출의 [기출분석 하기]가 넘긴 파일(검토서 §6 A안 · 원장님 2026-12-07) — 붙인 채 열고 첫 파일 이름에서 정보를 채운다
+   * (고른 파일과 같은 규칙). 열 개를 넘어도 자르지 않는다 — 무엇을 뺄지는 선생님이 고르고, 그 전에는 올리지 않는다.
+   * 분석은 지금처럼 선생님이 [업로드] 뒤 시험지 화면에서 시작한다. 처음 그릴 때만 읽는다.
+   */
+  initialFiles?: readonly File[];
 }) {
   const headId = useId();
-  const [files, setFiles] = useState<File[]>([]);
-  const [title, setTitle] = useState("");
-  const [grade, setGrade] = useState("");
-  const [category, setCategory] = useState("");
-  const [schoolName, setSchoolName] = useState("");
-  const [examYear, setExamYear] = useState(""); // "2024"
-  const [examSemester, setExamSemester] = useState(""); // "1" | "2"
-  const [examCategory, setExamCategory] = useState(""); // MIDTERM | FINAL | MOCK | OTHER
+  const [initial] = useState(() => {
+    const { valid, errors } = checkFiles(initialFiles ?? []);
+    return {
+      files: valid,
+      errors,
+      parsed: valid[0] ? parseFilename(valid[0].name) : null,
+    };
+  });
+  const [files, setFiles] = useState<File[]>(initial.files);
+  const [title, setTitle] = useState(initial.parsed?.title ?? "");
+  const [grade, setGrade] = useState(initial.parsed?.grade ?? "");
+  const [category, setCategory] = useState(initial.parsed?.category ?? "");
+  const [schoolName, setSchoolName] = useState(initial.parsed?.school ?? "");
+  const [examYear, setExamYear] = useState(initial.parsed?.examYear ?? ""); // "2024"
+  const [examSemester, setExamSemester] = useState(
+    initial.parsed?.examSemester ?? "",
+  ); // "1" | "2"
+  const [examCategory, setExamCategory] = useState(
+    initial.parsed?.examCategory ?? "",
+  ); // MIDTERM | FINAL | MOCK | OTHER
   const [examScope, setExamScope] = useState<string[]>([]);
   const [isDragging, setIsDragging] = useState(false);
-  const [autoFilled, setAutoFilled] = useState(false);
+  const [autoFilled, setAutoFilled] = useState(initial.parsed !== null);
   // 원본은 토스트 — 시안은 자리에 글로 둔다. 파일 거절은 올린 자리 밑에, 제출 검사는 단추 위에.
-  const [fileErrors, setFileErrors] = useState<string[]>([]);
+  const [fileErrors, setFileErrors] = useState<string[]>(initial.errors);
   const [issue, setIssue] = useState<Issue | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
@@ -848,21 +892,7 @@ export function UploadForm({
   };
 
   const addFiles = (newFiles: File[]) => {
-    const errors: string[] = [];
-    const valid = newFiles.filter((f) => {
-      const ext = "." + f.name.split(".").pop()?.toLowerCase();
-      if (!ALLOWED_EXTENSIONS.includes(ext) || !ALLOWED_TYPES.has(f.type)) {
-        errors.push(`${f.name}: 허용되지 않는 형식`);
-        return false;
-      }
-      if (f.size > MAX_FILE_SIZE_BYTES) {
-        errors.push(
-          `${f.name}: ${MAX_FILE_SIZE_MB}MB 초과 (PDF는 분할 업로드 권장)`,
-        );
-        return false;
-      }
-      return true;
-    });
+    const { valid, errors } = checkFiles(newFiles);
     const room = MAX_FILES - files.length;
     if (valid.length > room) {
       errors.push(`파일은 ${MAX_FILES}개까지 올릴 수 있습니다.`);
@@ -910,6 +940,8 @@ export function UploadForm({
     e.preventDefault();
     if (busy) return;
     if (!files.length) return setIssue("files");
+    // 넘겨받은 파일이 열 개를 넘으면 — 문장은 이미 단추 위에 있다
+    if (files.length > MAX_FILES) return;
     if (!title.trim()) return setIssue("title");
     if (!grade) return setIssue("grade");
     if (totalBytes > MAX_TOTAL_BYTES) return setIssue("total");
@@ -948,13 +980,15 @@ export function UploadForm({
 
   // 원본 토스트는 잠깐 뜨고 사라진다 — 시안은 걸린 까닭이 풀리면 글을 거둔다.
   const issueText =
-    (issue === "files" && !files.length) ||
-    (issue === "title" && !title.trim()) ||
-    (issue === "grade" && !grade)
-      ? ISSUE_TEXT[issue]
-      : issue === "total" && totalBytes > MAX_TOTAL_BYTES
-        ? ISSUE_TEXT.total
-        : null;
+    files.length > MAX_FILES
+      ? COUNT_TEXT
+      : (issue === "files" && !files.length) ||
+          (issue === "title" && !title.trim()) ||
+          (issue === "grade" && !grade)
+        ? ISSUE_TEXT[issue]
+        : issue === "total" && totalBytes > MAX_TOTAL_BYTES
+          ? ISSUE_TEXT.total
+          : null;
 
   const categories = CATEGORY_OPTIONS[grade];
 

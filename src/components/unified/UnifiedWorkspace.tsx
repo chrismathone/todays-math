@@ -75,6 +75,12 @@ import s from "./Workroom.module.css";
 import type { WorkspaceIdentity } from "./WorkspaceAccount";
 import type { FadingGate } from "@/lib/fading/enabled";
 import { SrsWorkspaceView } from "@/components/fading/teacher/SrsWorkspaceView";
+import { examAnalysisUploadBranch } from "@/lib/exam-analysis/gate";
+import {
+  examAnalysisStudioBridgeOpen,
+  examPaperExtractionId,
+  examPaperIdOfExtraction,
+} from "@/lib/exam-analysis/studioBridge";
 const loadMathBuilder = () =>
   import("@/components/exam-builder/MathExamBuilder");
 const MathExamBuilder = dynamic(loadMathBuilder, {
@@ -493,6 +499,18 @@ function UnifiedWorkspaceContent({
     firstMenu === "english-school" ? "english" : (firstMenu ?? null);
   const hasMenus = defaultView !== null;
   const canCreate = canUseWorksheetDrafts;
+  /**
+   * 기출분석 ↔ 문제 추출(검토서 §6 A안 · 원장님 2026-12-07) — 🔴 계정의 실제 메뉴에 «문제 추출»과 «기출분석»이 둘 다
+   * 켜졌을 때만 두 길을 넘긴다(열기 전에는 최고관리자만 — `examAnalysisAllowed`). 메뉴를 모르는 두 화면은 넘겨받을 때만
+   * 단추를 세운다. 작업실은 승인된 계정에만 열리고, 원본을 읽는 라우트가 관문 · 범위를 다시 본다.
+   */
+  const examStudioBridge =
+    Boolean(storageScope) &&
+    examAnalysisStudioBridgeOpen({
+      approvalStatus: "approved",
+      menus: allowedMenus,
+      isSuperAdmin: currentUser?.isSuperAdmin === true,
+    });
   const canEnglish = englishNav.some(
     (item) => isEnglishView(item.id) && can(item.id),
   );
@@ -684,6 +702,11 @@ function UnifiedWorkspaceContent({
   const [opened, setOpened] = useState<Set<View>>(() => new Set());
   // 기출분석에서 옆 메뉴 «기출분석»을 다시 누르면 목록으로(시험지 화면에 «목록으로» 단추를 두지 않는다 — 원장님 2026-12-07)
   const [examAnalysisHome, setExamAnalysisHome] = useState(0);
+  /** 문제 추출의 [기출분석 하기]가 넘긴 파일 — 그 판(`home`)의 기출분석 화면만 «시험지 업로드»에 붙여 연다 */
+  const [examUpload, setExamUpload] = useState<{
+    home: number;
+    files: File[];
+  }>();
   const [bankEntry, setBankEntry] = useState<{
     q?: string;
     grade?: string;
@@ -1394,6 +1417,38 @@ function UnifiedWorkspaceContent({
     setImportRequest({ id: Date.now(), files });
     navigate("studio");
   }
+  /** 문제 추출의 [기출분석 하기] — 그 파일을 붙인 «시험지 업로드»로 간다. 올리기 · 분석은 선생님이 누를 때. */
+  function sendToExamAnalysis(files: File[]) {
+    if (!examStudioBridge || !files.length) return;
+    const home = examAnalysisHome + 1;
+    setExamAnalysisHome(home);
+    setExamUpload({ home, files });
+    navigate("examAnalysis");
+  }
+  /**
+   * 기출분석 시험지의 [문제 추출로 열기] — 시험지마다 정해진 «추출한 자료»(`exam-{시험지 id}`)를 연다.
+   * 전에 만든 것이 있으면 그것을, 없으면 문제 추출이 시험지 원본으로 새로 시작한다(`newDocumentFiles`).
+   */
+  function openExamPaperInStudio(paperId: string) {
+    const id = examPaperExtractionId(paperId);
+    if (!examStudioBridge || !id) return;
+    if (extraction.id !== id) {
+      setStudioExportRequest(undefined);
+      setExtraction((current) => ({ id, version: current.version + 1 }));
+    }
+    navigate("studio");
+  }
+  /** 지금 연 자료가 기출분석 시험지의 것이면 — 아직 없을 때 그 원본으로 새로 시작한다(주소로 다시 열어도) */
+  const examPaperOfExtraction =
+    examStudioBridge && extraction.id
+      ? examPaperIdOfExtraction(extraction.id)
+      : null;
+  const examPaperFiles = examPaperOfExtraction
+    ? () =>
+        import("@/components/exam-analysis/studioBridgeClient").then((module) =>
+          module.loadExamPaperStudioFiles(examPaperOfExtraction),
+        )
+    : undefined;
   async function receiveDraft(file: File | undefined) {
     if (!canUseWorksheetDrafts || !file) return;
     try {
@@ -2054,6 +2109,14 @@ function UnifiedWorkspaceContent({
                       restoreRequest={studioRestoreRequest}
                       storageScope={storageScope}
                       documentId={extraction.id}
+                      newDocumentFiles={examPaperFiles}
+                      onExamAnalysis={
+                        // 지점이 없는 계정은 시험지를 올리지 못한다 — 막히는 길 대신 단추를 세우지 않는다
+                        examStudioBridge &&
+                        examAnalysisUploadBranch({ branchId: branchId ?? null })
+                          ? sendToExamAnalysis
+                          : undefined
+                      }
                       branchId={branchId}
                       onDocumentChange={(id) => {
                         if (!storageScope) return;
@@ -2115,7 +2178,17 @@ function UnifiedWorkspaceContent({
                     hidden={view !== "examAnalysis"}
                     className={s.viewContent}
                   >
-                    <ExamAnalysisView key={examAnalysisHome} />
+                    <ExamAnalysisView
+                      key={examAnalysisHome}
+                      initialUpload={
+                        examUpload?.home === examAnalysisHome
+                          ? examUpload.files
+                          : undefined
+                      }
+                      onOpenInStudio={
+                        examStudioBridge ? openExamPaperInStudio : undefined
+                      }
+                    />
                   </main>
                 )}
               {can("ontology") &&

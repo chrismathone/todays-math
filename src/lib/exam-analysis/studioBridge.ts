@@ -10,6 +10,11 @@
  * - 🔴 두 길 모두 계정의 실제 메뉴(개인 ∩ 지점)에 `studio` 와 `examAnalysis` 가 둘 다 켜졌을 때만 선다
  *   (원장님 «지점마다 온/오프가 다르니까 둘다 온 되는 경우에만»).
  */
+import {
+  EXAM_ANALYSIS_OPEN,
+  type AccountAccess,
+} from "@/contracts/accountAccess.contract";
+import { examAnalysisAllowed } from "./gate";
 
 /** 기출분석은 한 번에 10개까지 — mathlab `signed-upload-urls` 의 `MAX_FILES_PER_REQUEST`. */
 export const EXAM_ANALYSIS_MAX_FILES = 10;
@@ -27,13 +32,15 @@ export const EXAM_PAPER_EXTRACTION_PREFIX = "exam-";
 /** 시험지 id 꼴 — Prisma `cuid()`(mathlab 에서 복사한 id 도 같은 꼴). 자료 id 규칙(100자 · 영숫자)보다 좁다. */
 const PAPER_ID = /^[a-z0-9]{20,40}$/;
 
-export type ExamAnalysisBridgeMenu = "studio" | "examAnalysis";
-
-/** 두 길이 서는가 — 메뉴 판정(`can`)은 화면 껍데기가 가진 것을 그대로 받는다. */
+/**
+ * 두 길이 서는가 — 계정의 실제 메뉴(개인 ∩ 지점)에 «문제 추출»(`studio`)이 있고 기출분석 관문(`examAnalysisAllowed`)을
+ * 지날 때만. 기출분석을 열기 전(`EXAM_ANALYSIS_OPEN = false`)에는 최고관리자만 참이다.
+ */
 export function examAnalysisStudioBridgeOpen(
-  can: (menu: ExamAnalysisBridgeMenu) => boolean,
+  account: Pick<AccountAccess, "approvalStatus" | "menus" | "isSuperAdmin">,
+  open: boolean = EXAM_ANALYSIS_OPEN,
 ): boolean {
-  return can("studio") && can("examAnalysis");
+  return account.menus.includes("studio") && examAnalysisAllowed(account, open);
 }
 
 export function examPaperExtractionId(paperId: string): string | null {
@@ -47,6 +54,14 @@ export function examPaperIdOfExtraction(documentId: string): string | null {
   const paperId = documentId.slice(EXAM_PAPER_EXTRACTION_PREFIX.length);
   return PAPER_ID.test(paperId) ? paperId : null;
 }
+
+/**
+ * `GET /api/exam-analysis/[id]/files` — 시험지 원본의 서명된 읽기 주소(몇 분만 산다 · 저장된 차례 그대로).
+ * `name` 은 저장소 키의 끝 칸(`{uuid}.pdf` 따위) — 확장자를 알 만큼만 내고 지점 폴더는 내지 않는다.
+ */
+export type ExamPaperOriginalsResponse = {
+  data: { title: string; files: { url: string; name: string }[] };
+};
 
 export interface StudioBridgeSource {
   id: string;
