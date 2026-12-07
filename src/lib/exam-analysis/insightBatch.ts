@@ -14,6 +14,8 @@ export {
   insightScopeForFilter,
   normalizeSchoolName,
   readExamMeta,
+  readFileHashes,
+  withFileHashes,
   type DedupeResult,
   type ExamMeta,
   type FilterScope,
@@ -240,6 +242,11 @@ export interface InsightBatchDeps<TInsight> {
   save(write: InsightRowWrite<TInsight>): Promise<void>;
   remove(ids: string[]): Promise<void>;
   now(): Date;
+  /**
+   * 새 묶음을 시작하기 전에 묻는다 — true 면 남은 묶음을 이번에는 하지 않는다(함수 실행 시간 상한).
+   * 이미 저장한 칸은 새 지문을 가져 다음 배치는 남은 것만 한다.
+   */
+  shouldStop?(): boolean;
 }
 
 export interface InsightBatchResult {
@@ -250,6 +257,10 @@ export interface InsightBatchResult {
   saved: number;
   removed: number;
   kept: number;
+  /** 시간이 다 되어 시작하지 않은 묶음 수 — 0 이 아니면 이 지점을 다음 배치에서 이어서 돈다 */
+  deferred: number;
+  /** AI 가 실패해 규칙 기반 글로 두었고 아직 다시 해 볼 횟수가 남은 칸이 있다 */
+  retryPending: boolean;
 }
 
 /** 한 지점 · 과목을 한 번 돈다. 같은 지점을 둘이 동시에 돌리지 않게 막는 것은 부르는 쪽(잠금)의 일이다 */
@@ -275,6 +286,8 @@ export async function runInsightBatch<TInsight>(
     saved: 0,
     removed: 0,
     kept: plan.keep.length,
+    deferred: 0,
+    retryPending: false,
   };
   if (plan.status === "waiting") return result;
 
@@ -283,7 +296,11 @@ export async function runInsightBatch<TInsight>(
     dupCount.set(rep, (dupCount.get(rep) ?? 0) + 1);
   }
 
-  for (const job of plan.jobs) {
+  for (const [index, job] of plan.jobs.entries()) {
+    if (deps.shouldStop?.()) {
+      result.deferred = plan.jobs.length - index;
+      break;
+    }
     const paperIds = job.papers.map((p) => p.id);
     let insight: TInsight;
     let ok = true;
@@ -297,6 +314,9 @@ export async function runInsightBatch<TInsight>(
     }
     const generatedAt = deps.now();
     for (const scope of job.scopes) {
+      const aiAttempts = ok ? 0 : scope.priorAiAttempts + 1;
+      if (!ok && aiAttempts < INSIGHT_MAX_AI_ATTEMPTS)
+        result.retryPending = true;
       await deps.save({
         id: scope.rowId,
         branchId: deps.branchId,
@@ -306,7 +326,7 @@ export async function runInsightBatch<TInsight>(
         schoolName: scope.schoolName,
         fingerprint: job.fingerprint,
         source: ok ? "ai" : "rule",
-        aiAttempts: ok ? 0 : scope.priorAiAttempts + 1,
+        aiAttempts,
         sampleSize: scope.papers.length,
         paperIds,
         duplicatesSkipped: scope.papers.reduce(

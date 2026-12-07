@@ -52,6 +52,49 @@ export function readExamMeta(examScope: unknown): ExamMeta {
   return { year, semester, examCategory };
 }
 
+const SHA256 = /^[0-9a-f]{64}$/;
+const sha256List = (values: readonly unknown[]) =>
+  [
+    ...new Set(
+      values
+        .filter((v): v is string => typeof v === "string")
+        .map((v) => v.trim().toLowerCase())
+        .filter((v) => SHA256.test(v)),
+    ),
+  ].sort();
+
+/**
+ * 올린 파일의 sha256 — `exam_scope.fileSha256`(칸 추가 없음, 검토서 §6 ③). 없거나 모양이 다르면 null
+ * (파일로는 합치지 않는다).
+ */
+export function readFileHashes(examScope: unknown): string[] | null {
+  if (!examScope || typeof examScope !== "object" || Array.isArray(examScope))
+    return null;
+  const raw = (examScope as Record<string, unknown>).fileSha256;
+  if (!Array.isArray(raw)) return null;
+  const hashes = sha256List(raw);
+  return hashes.length ? hashes : null;
+}
+
+/**
+ * 올릴 때 `exam_scope` 에 파일 sha256 을 더한다. 옛 배열(단원 목록)은 `topics` 로 감싼다.
+ * sha256 이 아닌 값은 버리고, 남는 것이 없으면 칸을 두지 않는다.
+ */
+export function withFileHashes(
+  examScope: unknown,
+  hashes: readonly string[],
+): Record<string, unknown> {
+  const base: Record<string, unknown> = Array.isArray(examScope)
+    ? { topics: examScope }
+    : examScope && typeof examScope === "object"
+      ? { ...(examScope as Record<string, unknown>) }
+      : {};
+  const list = sha256List(hashes);
+  if (list.length) base.fileSha256 = list;
+  else delete base.fileSha256;
+  return base;
+}
+
 const compact = (s: string) => s.normalize("NFC").replace(/\s+/g, "");
 
 /** «가람 고등학교» = «가람고» · «경신여자고등학교» = «경신여고» */
