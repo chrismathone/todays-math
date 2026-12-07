@@ -511,7 +511,8 @@ describe("난이도 보정", () => {
     db.mathlabExamAnalysis.findMany.mockResolvedValue([analysis("p1")]);
     const { body } = await json(await recompute.POST(req("POST", "/x")));
     const keys = db.mathlabMetadataCalibration.upsert.mock.calls.map(
-      ([a]: [{ where: { subject_field: unknown } }]) => a.where.subject_field,
+      (call) =>
+        (call[0] as { where: { subject_field: unknown } }).where.subject_field,
     );
     expect(keys).toEqual(
       ["difficulty", "points", "topic", "question_type", "ability_domain"].map(
