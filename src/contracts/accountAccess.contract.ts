@@ -13,13 +13,14 @@ export type WorkspaceProduct = (typeof WORKSPACE_PRODUCTS)[number]["id"];
 export const WORKSPACE_MENUS = [
   { id: "home", label: "오늘의 작업" },
   { id: "bank", label: "시험지 만들기" },
-  // 원장님 2026-10-16 — «시험지 만들기» 바로 아래. 그동안 bank 에 얹혀 관리 콘솔이 켜고 끌 수 없었다.
-  // 관문 `/api/arithmetic/**` · 연산 학습지 자료 경로가 이 메뉴를 본다(두 CHECK 는 `20261016120000_menu_arithmetic`).
-  { id: "arithmetic", label: "연산대장" },
   { id: "studio", label: "문제 추출" },
   // 저장된 메뉴 값과 DB CHECK 호환용. 출력 권한·관리 선택·옆 메뉴에는 쓰지 않는다.
   { id: "export", label: "시험지 · 내보내기" },
   { id: "library", label: "내 시험지" },
+  // 원장님 2026-10-16 메뉴로 섬(그동안 bank 에 얹혀 관리 콘솔이 켜고 끌 수 없었다). 2026-12-07 구분선 기준 —
+  // 수학만의 메뉴라 금 아래 첫 줄로 내렸다(전에는 «시험지 만들기» 바로 아래).
+  // 관문 `/api/arithmetic/**` · 연산 학습지 자료 경로가 이 메뉴를 본다(두 CHECK 는 `20261016120000_menu_arithmetic`).
+  { id: "arithmetic", label: "연산대장" },
   { id: "textbook", label: "교재 제작" },
   { id: "teaching", label: "수업 · 학생 관리" },
   // D-124 ⑽ — «수업 · 학생 관리» 바로 아래. 강의 목록은 서비스 공용, 쓰기는 isAdmin 만(⑼).
@@ -28,8 +29,9 @@ export const WORKSPACE_MENUS = [
   { id: "conceptBlank", label: "개념 백지" },
   { id: "srs", label: "오늘의 기억 · SRS" },
   { id: "english-school", label: "학교별 내신 대비", product: "english" },
-  { id: "english-maker", label: "문제 만들기", product: "english" },
   { id: "english-library", label: "문제 보관함", product: "english" },
+  // 2026-12-07 구분선 기준 — 영어만의 메뉴라 금 아래 첫 줄(옆 메뉴 «AI 문제 제작»)
+  { id: "english-maker", label: "문제 만들기", product: "english" },
   { id: "english-listening", label: "영어듣기", product: "english" },
   { id: "english-bank", label: "자료은행", product: "english" },
 ] as const;
@@ -37,10 +39,10 @@ export const WORKSPACE_MENUS = [
 export const workspaceMenuSchema = z.enum([
   "home",
   "bank",
-  "arithmetic",
   "studio",
   "export",
   "library",
+  "arithmetic",
   "textbook",
   "teaching",
   "concept",
@@ -48,8 +50,8 @@ export const workspaceMenuSchema = z.enum([
   "srs",
   "english",
   "english-school",
-  "english-maker",
   "english-library",
+  "english-maker",
   "english-listening",
   "english-bank",
 ]);
@@ -172,14 +174,14 @@ export function workspaceMenuOptionsOf(
         permission: "english-school",
       },
       {
-        id: "english-maker",
-        label: "문제 만들기",
-        permission: "english-maker",
-      },
-      {
         id: "english-library",
         label: "문제 보관함",
         permission: "english-library",
+      },
+      {
+        id: "english-maker",
+        label: "문제 만들기",
+        permission: "english-maker",
       },
       {
         id: "english-listening",

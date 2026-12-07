@@ -339,6 +339,7 @@ vi.mock("@/components/english/EnglishStudio", () => ({
     openSetRequest,
     onSetOpened,
     newExamOpen,
+    onNewExam,
     onNotice,
   }: {
     view: string;
@@ -346,6 +347,7 @@ vi.mock("@/components/english/EnglishStudio", () => ({
     openSetRequest?: { id: string; version: number };
     onSetOpened: () => void;
     newExamOpen: boolean;
+    onNewExam: () => void;
     onNotice: (message: string, tone?: "status" | "alert") => void;
   }) {
     useEffect(() => {
@@ -358,6 +360,8 @@ vi.mock("@/components/english/EnglishStudio", () => ({
         <span data-testid="english-bank-seed">{bankSeed?.requestId ?? ""}</span>
         <span data-testid="english-open-set">{openSetRequest?.id ?? ""}</span>
         <span data-testid="english-new-exam">{String(newExamOpen)}</span>
+        {/* 영어 화면 머리의 «새 시험 등록»을 대신한다 — 옆 메뉴에는 그 단추가 없다(원장님 2026-12-07) */}
+        <button onClick={onNewExam}>영어 화면 새 시험 등록</button>
         <button
           onClick={() => {
             mocks.englishSetOpened();
@@ -1666,11 +1670,12 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
     "ontology",
   ];
   const brand = () => screen.getByRole("button", { name: /제품 고르기/ });
+  // 구분선 기준(원장님 2026-12-07): 위는 두 제품에 다 있는 메뉴, 아래는 그 제품만의 메뉴 — «AI 문제 제작»은 아래 첫 줄
   const ENGLISH_NAV = [
     "오늘의 작업",
     "시험지 만들기",
-    "AI 문제 제작",
     "내 문제 세트",
+    "AI 문제 제작",
   ];
   const SET_ID = "73000000-0000-4000-8000-000000000001";
 
@@ -1696,10 +1701,9 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
         "aria-current",
         "page",
       );
-      if (menu !== "english-school")
-        expect(
-          screen.queryByRole("button", { name: "새 시험 등록" }),
-        ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "새 시험 등록" }),
+      ).not.toBeInTheDocument();
     },
   );
 
@@ -1732,9 +1736,9 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
     expect(labels()).toEqual([
       "오늘의 작업",
       "시험지 만들기",
-      "연산대장",
       "문제 추출",
       "내 시험지",
+      "연산대장",
       "교재 제작",
       "수업 · 학생 관리",
       "오늘의 개념",
@@ -1742,8 +1746,9 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
       "오늘의 기억 · SRS",
       "지식 작업실",
     ]);
-    // 수학: 금은 «교재 제작» 위 — 영어에 짝이 없는 메뉴는 전부 아래 묶음이다
-    expect(groupStarts()).toEqual(["교재 제작"]);
+    // 구분선 기준(원장님 2026-12-07 «공용 메뉴는 상단에, 과목별 특색 메뉴는 하단으로»):
+    // 수학만의 «연산대장»은 금 아래 첫 줄 — 영어에 짝이 없는 메뉴는 전부 아래 묶음이다
+    expect(groupStarts()).toEqual(["연산대장"]);
     const mathIcons = ["오늘의 작업", "시험지 만들기"].map(iconOf);
     const mathFolder = iconOf("내 시험지");
 
@@ -1751,7 +1756,8 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
     fireEvent.click(screen.getByRole("option", { name: "오늘 영어" }));
     await screen.findByRole("heading", { name: "영어 패널" });
     expect(labels()).toEqual([...ENGLISH_NAV, "영어듣기", "자료은행"]);
-    expect(groupStarts()).toEqual(["영어듣기"]);
+    // 영어만의 «AI 문제 제작»은 금 아래 첫 줄
+    expect(groupStarts()).toEqual(["AI 문제 제작"]);
     // 같은 자리 · 같은 일의 메뉴는 그림도 같다
     expect(["오늘의 작업", "시험지 만들기"].map(iconOf)).toEqual(mathIcons);
     expect(iconOf("내 문제 세트")).toBe(mathFolder);
@@ -1874,13 +1880,14 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
       await screen.findByRole("heading", { name: "영어 패널" }),
     ).toBeVisible();
     expect(window.location.hash).toBe("#english");
-    expect(screen.getByRole("button", { name: "새 시험 등록" })).toBeVisible();
+    // 옆 메뉴 짜임은 수학과 같다 — 브랜드 바로 아래가 메뉴다(원장님 2026-12-07 «새 시험 등록 제거»)
+    expect(screen.queryByRole("button", { name: "새 시험 등록" })).toBeNull();
     expect(
       screen.queryByRole("button", { name: "새 시험지 만들기" }),
     ).toBeNull();
   });
 
-  it("영어로 넘어가면 허용된 영어 메뉴와 새 시험 등록이 보이고 수학 메뉴도 유지된다", async () => {
+  it("영어로 넘어가면 허용된 영어 메뉴가 보이고 새 시험 등록은 영어 화면에서 연다 · 수학 메뉴도 유지된다", async () => {
     render(<UnifiedWorkspace initialData={initialData} allowedMenus={ALL} />);
     fireEvent.click(brand());
     fireEvent.click(screen.getByRole("option", { name: "오늘 영어" }));
@@ -1900,7 +1907,8 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
     expect(screen.getByTestId("english-view")).toHaveTextContent("english");
     // 옆 메뉴는 두 제품이 한 벌이다 — 수학에 없는 캡션 줄은 영어에도 없다(원장님 2026-10-08)
     expect(screen.queryByText("오늘 영어", { selector: "p" })).toBeNull();
-    expect(screen.getByRole("button", { name: "새 시험 등록" })).toBeVisible();
+    // 옆 메뉴에 «새 시험 등록» 단추가 없다 — 수학과 같은 짜임(원장님 2026-12-07)
+    expect(screen.queryByRole("button", { name: "새 시험 등록" })).toBeNull();
     expect(
       screen.queryByRole("button", { name: "새 시험지 만들기" }),
     ).toBeNull();
@@ -1908,8 +1916,10 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
     expect(brand()).toHaveAccessibleName("제품 고르기 — 오늘 영어");
     expect(screen.queryByRole("banner")).toBeNull();
 
-    // 옆 메뉴 파란 단추 → 셸 modal «english-exam» 이 영어 뷰에 전해진다(창은 영어 뷰가 그린다)
-    fireEvent.click(screen.getByRole("button", { name: "새 시험 등록" }));
+    // 영어 화면의 단추 → 셸 modal «english-exam» 이 영어 뷰에 전해진다(창은 영어 뷰가 그린다)
+    fireEvent.click(
+      screen.getByRole("button", { name: "영어 화면 새 시험 등록" }),
+    );
     expect(screen.getByTestId("english-new-exam")).toHaveTextContent("true");
     expect(screen.queryByRole("dialog")).toBeNull();
 
