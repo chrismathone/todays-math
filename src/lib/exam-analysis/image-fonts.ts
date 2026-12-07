@@ -21,30 +21,48 @@ import path from "node:path";
 export interface ImageFontFile {
   /** 저장소 뿌리에서의 경로 */
   readonly file: string;
+  /** 그림 코드(SVG · satori)가 쓰는 이름 */
   readonly family: "Noto Sans KR" | "Noto Serif KR";
+  /**
+   * 파일 안 name 표의 가족 이름 — resvg 는 **이 이름으로만**(대소문자까지) 글꼴을 찾는다.
+   * 고딕 TTF 는 가변 글꼴을 굵기마다 떠낸 판이라 이름이 «Noto Sans KR Thin» 이다(굵기 값은 400 · 700 이 맞다).
+   * 이름이 안 맞으면 resvg 는 «글자가 있는 아무 글꼴»로 대신 그린다 — 명조 머리글이 고딕으로 나온다.
+   * `examAnalysisImageFonts.test.ts` 가 파일의 name 표와 이 값을 맞대 본다.
+   */
+  readonly internalFamily: "Noto Sans KR Thin" | "Noto Serif KR";
   readonly weight: 400 | 500 | 700;
 }
 
 const SANS_400: ImageFontFile = {
   file: "public/textbook/editorial/fonts/NotoSansKR-400.ttf",
   family: "Noto Sans KR",
+  internalFamily: "Noto Sans KR Thin",
   weight: 400,
 };
 const SANS_700: ImageFontFile = {
   file: "public/textbook/editorial/fonts/NotoSansKR-700.ttf",
   family: "Noto Sans KR",
+  internalFamily: "Noto Sans KR Thin",
   weight: 700,
 };
 const SERIF_500: ImageFontFile = {
   file: "data/fonts/noto-serif-kr/NotoSerifKR-Medium.otf",
   family: "Noto Serif KR",
+  internalFamily: "Noto Serif KR",
   weight: 500,
 };
 const SERIF_700: ImageFontFile = {
   file: "data/fonts/noto-serif-kr/NotoSerifKR-Bold.otf",
   family: "Noto Serif KR",
+  internalFamily: "Noto Serif KR",
   weight: 700,
 };
+
+/** resvg 에 넘길 가족 이름 — 그림 코드의 이름 → 파일 안 이름 */
+export const RESVG_FAMILY = {
+  "Noto Sans KR": SANS_400.internalFamily,
+  "Noto Serif KR": SERIF_700.internalFamily,
+} as const;
 
 /** 차트 PNG(SVG 문자열 → resvg) — 고딕만 쓴다 */
 export const CHART_FONTS: readonly ImageFontFile[] = [SANS_400, SANS_700];

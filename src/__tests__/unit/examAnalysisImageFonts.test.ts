@@ -13,6 +13,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import nextConfig from "../../../next.config";
 import {
   CHART_FONTS,
+  RESVG_FAMILY,
   SECTION_FONTS,
   loadImageFonts,
 } from "@/lib/exam-analysis/image-fonts";
@@ -54,6 +55,30 @@ function hangulCoverage(file: string): number {
   return codes.size;
 }
 
+/** name 표에서 resvg(fontdb)가 쓰는 가족 이름 — 타이포그래피 가족(16)이 있으면 그것, 없으면 가족(1) */
+function familyName(file: string): string {
+  const b = readFileSync(file);
+  const tables = b.readUInt16BE(4);
+  let name = 0;
+  for (let i = 0; i < tables; i++) {
+    const r = 12 + i * 16;
+    if (b.toString("ascii", r, r + 4) === "name") name = b.readUInt32BE(r + 8);
+  }
+  const count = b.readUInt16BE(name + 2);
+  const strings = name + b.readUInt16BE(name + 4);
+  const found = new Map<number, string>();
+  for (let i = 0; i < count; i++) {
+    const r = name + 6 + i * 12;
+    const [platform, , lang, id, len, off] = [0, 2, 4, 6, 8, 10].map((k) =>
+      b.readUInt16BE(r + k),
+    );
+    if (platform !== 3 || lang !== 0x409) continue;
+    const raw = b.subarray(strings + off, strings + off + len);
+    found.set(id, Buffer.from(raw).swap16().toString("utf16le"));
+  }
+  return found.get(16) ?? found.get(1) ?? "";
+}
+
 afterEach(() => vi.unstubAllGlobals());
 
 describe("기출분석 그림 글꼴", () => {
@@ -68,6 +93,20 @@ describe("기출분석 그림 글꼴", () => {
       "Noto Serif KR:500",
       "Noto Serif KR:700",
     ]);
+  });
+
+  it.each(SECTION_FONTS.map((f) => [f.file, f.internalFamily]))(
+    "%s 안의 가족 이름은 %s — resvg 가 이 이름으로만 찾는다",
+    (file, internal) => {
+      expect(familyName(resolve(ROOT, file))).toBe(internal);
+    },
+  );
+
+  it("그림 코드의 이름 → 파일 안 이름", () => {
+    expect(RESVG_FAMILY).toEqual({
+      "Noto Sans KR": "Noto Sans KR Thin",
+      "Noto Serif KR": "Noto Serif KR",
+    });
   });
 
   it.each(SECTION_FONTS.map((f) => [f.file]))(
