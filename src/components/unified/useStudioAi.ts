@@ -89,6 +89,17 @@ export type StudioAiPageRecognizer = (
   commit: () => void;
 }>;
 
+/**
+ * 문항 읽기를 맡는 함수 — 오늘 영어 «문제 추출» ③(2026-12-08)이 `POST /api/english/extract/read` 로 넘긴다.
+ * 수학의 «문자 인식»(`ocr`) 자리에 선다: 대기열 · 진행 띠 · 다시 시도 · 취소 · «읽는 동안 고친 문항은 덮지 않는다»가 같다.
+ * 돌려준 고침을 크롭에 넣는다 — 바뀐 칸이 있으면 검수를 풀고 판을 올린다(수학 문자 인식과 같다). 빈 고침이면 그대로 둔다.
+ * 도형 인식 · 해설은 잇지 않는다.
+ */
+export type StudioAiCropReader = (
+  crop: StudioCrop,
+  signal: AbortSignal,
+) => Promise<Partial<StudioCrop>>;
+
 export interface StudioAiPageProgress {
   done: number;
   total: number;
@@ -169,6 +180,7 @@ export function useStudioAi({
   onDetected,
   onRotatePage,
   pageRecognizer,
+  cropReader,
 }: {
   crops: StudioCrop[];
   setCrops: Dispatch<SetStateAction<StudioCrop[]>>;
@@ -186,6 +198,8 @@ export function useStudioAi({
   onRotatePage?: (sourceId: string, page: number, delta: number) => void;
   /** 넘기면 쪽 인식을 이것이 맡고 개발용 AI 연결(`ai.status`)을 보지 않는다. 수학은 넘기지 않는다. */
   pageRecognizer?: StudioAiPageRecognizer;
+  /** 넘기면 «문자 인식»(`ocr`)을 이것이 맡는다(`StudioAiCropReader`). 수학은 넘기지 않는다. */
+  cropReader?: StudioAiCropReader;
 }) {
   const ai = useDevAi();
   const [queue] = useState(() => new StudioAiQueue());
@@ -196,6 +210,7 @@ export function useStudioAi({
   const provider = ai.status?.providers.find((item) => item.id === ai.provider);
   const available =
     Boolean(pageRecognizer) ||
+    Boolean(cropReader) ||
     Boolean(
       ai.status?.enabled &&
       provider &&
@@ -226,6 +241,7 @@ export function useStudioAi({
     onDetected,
     onRotatePage,
     pageRecognizer,
+    cropReader,
   });
   useLayoutEffect(() => {
     latest.current = {
@@ -236,6 +252,7 @@ export function useStudioAi({
       onDetected,
       onRotatePage,
       pageRecognizer,
+      cropReader,
     };
     for (const { entry, owned } of pendingRotations.current.splice(0)) {
       if (
@@ -959,6 +976,38 @@ export function useStudioAi({
           "문제 내용을 먼저 입력하거나 문자 인식을 실행해 주세요.",
         );
       update({ state: "running", startedAt: Date.now() });
+      const reader =
+        job.action === "ocr" ? latest.current.cropReader : undefined;
+      if (reader) {
+        const patch = await reader(snapshot, controller.signal);
+        if (stale()) return;
+        if (!matches()) return skip();
+        const changed = (Object.keys(patch) as (keyof StudioCrop)[]).some(
+          (key) => JSON.stringify(patch[key]) !== JSON.stringify(snapshot[key]),
+        );
+        const appliedPatch: Partial<StudioCrop> = {
+          ...patch,
+          ...(changed
+            ? { reviewed: false, revision: (snapshot.revision ?? 0) + 1 }
+            : {}),
+        };
+        pendingCropApplications.current.push({
+          entry,
+          expected: { ...snapshot, ...appliedPatch },
+        });
+        entry.expected = { ...snapshot, ...appliedPatch };
+        setCrops((previous) =>
+          stale()
+            ? previous
+            : previous.map((crop) =>
+                cropSnapshotMatches(crop, snapshot)
+                  ? { ...crop, ...appliedPatch }
+                  : crop,
+              ),
+        );
+        update({ state: "complete" });
+        return;
+      }
       const response = await ai.run(
         {
           action: job.action,

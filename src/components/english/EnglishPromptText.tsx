@@ -38,6 +38,29 @@ export function EnglishMarkedText({
   );
 }
 
+/**
+ * 글 하나의 `<u>…</u>` 표기만 밑줄로 그린다 — 유형을 가리지 않는다. 오늘 영어 «문제 추출» ③(2026-12-08)이 읽은 칸에 쓴다:
+ * 읽기는 인쇄된 밑줄을 모두 `<u>` 로 옮기므로 유형과 상관없이 밑줄이다. 다른 꺾쇠(`<script>` · `<b>` · 부등호)는 글자 그대로.
+ */
+export function EnglishUnderlineText({
+  text,
+  underlineClassName,
+  markClassName,
+}: {
+  text: string;
+  underlineClassName?: string;
+  markClassName?: string;
+}) {
+  return (
+    <EnglishUnderlineParts
+      text={text}
+      parts={splitEnglishUnderline(text)}
+      underlineClassName={underlineClassName}
+      markClassName={markClassName}
+    />
+  );
+}
+
 export default function EnglishPromptText({
   question,
   underlineClassName,
@@ -47,13 +70,33 @@ export default function EnglishPromptText({
   underlineClassName?: string;
   markClassName?: string;
 }) {
-  const parts = isEnglishUnderlineType(question.type)
-    ? splitEnglishUnderline(question.prompt)
-    : null;
+  return (
+    <EnglishUnderlineParts
+      text={question.prompt}
+      parts={
+        isEnglishUnderlineType(question.type)
+          ? splitEnglishUnderline(question.prompt)
+          : null
+      }
+      underlineClassName={underlineClassName}
+      markClassName={markClassName}
+    />
+  );
+}
+
+function EnglishUnderlineParts({
+  text,
+  parts,
+  underlineClassName,
+  markClassName,
+}: {
+  text: string;
+  parts: ReturnType<typeof splitEnglishUnderline>;
+  underlineClassName?: string;
+  markClassName?: string;
+}) {
   if (!parts)
-    return (
-      <EnglishMarkedText text={question.prompt} markClassName={markClassName} />
-    );
+    return <EnglishMarkedText text={text} markClassName={markClassName} />;
   return (
     <>
       {parts.map((part, order) =>

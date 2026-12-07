@@ -12,6 +12,7 @@ import {
   englishExtractPageResponseSchema,
   type EnglishExtractBox,
   type EnglishExtractExam,
+  type EnglishExtractGroupFields,
   type EnglishExtractPageRequest,
   type EnglishExtractPageResponse,
   type EnglishExtractPart,
@@ -28,6 +29,7 @@ import type {
   StudioCrop,
   StudioEnglishCrop,
   StudioEnglishPart,
+  StudioEnglishRead,
   StudioRect,
 } from "./studioHelpers";
 import { studioPageKey } from "./studioPageOrder";
@@ -57,7 +59,16 @@ export interface StudioEnglishWork {
   pages: Record<string, StudioEnglishRegion[]>;
   /** 지운 문항 · 머리의 열쇠(묶기의 key). 다시 묶어도 되살리지 않는다 — 그 쪽을 다시 인식하면 걷는다. */
   removed: string[];
+  /**
+   * ③ 에서 읽은 같이 쓰는 머리의 칸 — 머리 열쇠(묶기의 `group.key`)마다 한 벌, 그 머리를 쓰는 문항이 같이 본다.
+   * 읽은 머리 조각 묶음의 지문을 같이 둔다 — ② 에서 머리 조각을 고치면 «다시 읽기 필요»(`studioEnglishRead.ts`).
+   * 이 칸을 넣기 전에 저장한 작업에는 없다.
+   */
+  heads?: Record<string, StudioEnglishHeadRead>;
 }
+/** 같이 쓰는 머리 하나의 읽은 칸 */
+export type StudioEnglishHeadRead =
+  StudioEnglishRead<EnglishExtractGroupFields>;
 export const EMPTY_STUDIO_ENGLISH_WORK: StudioEnglishWork = {
   pages: {},
   removed: [],
@@ -325,6 +336,8 @@ export function studioEnglishCrops(
     // 이름만 바뀐 문항은 이어 붙인 그림과 그 지문을 그대로 둔다
     if (!partsChanged && existing?.english?.imageParts)
       english.imageParts = existing.english.imageParts;
+    // 읽은 칸은 늘 잇는다 — 조각이 바뀌었으면 읽은 지문이 달라 «다시 읽기 필요»로 보인다(지우지 않는다)
+    if (existing?.english?.read) english.read = existing.english.read;
     const meta = source(own.sourceId);
     const crop: StudioCrop = existing
       ? {

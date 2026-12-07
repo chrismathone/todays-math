@@ -1,0 +1,560 @@
+"use client";
+/**
+ * 오늘 영어 «문제 추출» ③ 문항 검토의 카드(2026-12-08 · 원장님 «수학하고 같은 디자인하면되잖아»).
+ *
+ * 수학 검수 카드(`StudioReviewPane` 의 `ReviewCard`)와 같은 꼴 · 같은 클래스다 — 머리 줄(번호 · 인식 상태 · 검수 상태 ·
+ * «문자 인식» · «내용 수정»), 진행 · 실패 줄, 읽기 보기 + 고치기 칸, 경고 줄, 바닥의 «검수 완료». 영어에서 다른 것은 칸뿐이다.
+ *  - 같이 쓰는 머리(발문 줄 · 공통 지문 · 각주)를 문항 칸 위에 한 번. 고치면 그 머리를 쓰는 문항 모두에 반영된다(한 줄로 알린다).
+ *  - 문항 칸 — 발문 · 배점 · 주어진 문장 · 지문 · 각주 · 보기 ①~⑤(표 보기는 머리줄 + 칸) · 도표 설명.
+ *  - 읽기 보기는 `<u>…</u>` 만 밑줄로(`EnglishUnderlineText`), 다른 꺾쇠는 글자 그대로 — HTML 로 넣지 않는다.
+ *    빈칸 `_____` · `(   )` · `[x/y]` · 문단 사이 빈 줄 · 대화 줄바꿈은 그대로(`white-space: pre-wrap`).
+ *  - 수학 칸(LaTeX · 정답 · 해설 · 난이도 · 도형 · 출력 고르기)은 없다.
+ */
+import { useState, type ReactNode } from "react";
+
+import type {
+  EnglishExtractGroupFields,
+  EnglishExtractQuestionFields,
+} from "@/contracts/englishExtract.contract";
+import { EnglishUnderlineText } from "@/components/english/EnglishPromptText";
+import AutoGrowTextarea from "@/components/ui/AutoGrowTextarea";
+import {
+  studioEnglishLabel,
+  studioEnglishPartsSignature,
+} from "./studioEnglishExtract";
+import type { StudioEnglishHeadRead } from "./studioEnglishExtract";
+import {
+  studioEnglishCropHeads,
+  studioEnglishCropReadState,
+  studioEnglishHeadDraft,
+  studioEnglishHeadFromDraft,
+  studioEnglishOptionCells,
+  studioEnglishPointsValue,
+  studioEnglishQuestionDraft,
+  studioEnglishQuestionFromDraft,
+  studioEnglishReadBundle,
+  type StudioEnglishHeadDraft,
+} from "./studioEnglishRead";
+import type { StudioCrop, StudioEnglishPart } from "./studioHelpers";
+import { studioCropWorkKind, studioWorkName } from "./studioWorkNames";
+import WorkProgress from "./WorkProgress";
+import styles from "./StudioReviewPane.module.css";
+
+type Action = "ocr" | "figures" | "solution";
+const CIRCLED = "①②③④⑤⑥⑦⑧⑨⑩";
+const LOCKED_HINT = "수정하려면 검수 완료를 취소하세요.";
+
+/** 영어판 검수가 `StudioReviewPane` 에 더 넘기는 것 */
+export interface StudioReviewEnglish {
+  /** 머리 열쇠마다 읽은 칸(영어 작업의 `heads`) */
+  heads?: Readonly<Record<string, StudioEnglishHeadRead>>;
+  /** 머리 이름표 «[3~4]» */
+  headLabel: (key: string) => string;
+  /** 그 머리를 쓰는 문항 이름(목록 차례) */
+  headUsers: (key: string) => string[];
+  onSaveHead: (
+    key: string,
+    fields: EnglishExtractGroupFields,
+    parts: readonly StudioEnglishPart[],
+  ) => void;
+}
+
+interface Job {
+  cropId: string;
+  action: Action;
+  state: string;
+  startedAt?: number;
+  error?: string;
+}
+
+/** 읽은 글 — `<u>` 만 밑줄, 줄바꿈 · 빈칸 · 여러 칸 띄어쓰기는 그대로 */
+function EnglishText({ text }: { text: string }) {
+  return (
+    <div className={styles.englishText}>
+      <EnglishUnderlineText text={text} />
+    </div>
+  );
+}
+
+function Field({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className={styles.answer}>
+      <strong>{label}</strong>
+      {children}
+    </div>
+  );
+}
+
+function HeadFields({ fields }: { fields: EnglishExtractGroupFields }) {
+  return (
+    <>
+      {fields.instruction.trim() && <EnglishText text={fields.instruction} />}
+      {fields.passage.trim() && <EnglishText text={fields.passage} />}
+      {fields.notes.length > 0 && (
+        <EnglishText text={fields.notes.join("\n")} />
+      )}
+      {fields.warnings.map((warning, index) => (
+        <p className={styles.warning} key={index}>
+          {warning}
+        </p>
+      ))}
+    </>
+  );
+}
+
+function Options({ fields }: { fields: EnglishExtractQuestionFields }) {
+  const header = fields.optionHeader;
+  const rows = fields.options.map((option) =>
+    studioEnglishOptionCells(option, header),
+  );
+  if (header?.length && rows.some(Boolean))
+    return (
+      <table className={styles.englishOptionTable}>
+        <thead>
+          <tr>
+            <td />
+            {header.map((cell, index) => (
+              <th scope="col" key={index}>
+                {cell}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {fields.options.map((option, index) => (
+            <tr key={index}>
+              <th scope="row">{CIRCLED[index] ?? index + 1}</th>
+              {rows[index] ? (
+                rows[index]!.map((cell, order) => (
+                  <td key={order}>
+                    <EnglishUnderlineText text={cell} />
+                  </td>
+                ))
+              ) : (
+                <td colSpan={header.length}>
+                  <EnglishUnderlineText text={option} />
+                </td>
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    );
+  return (
+    <div className={styles.englishText}>
+      {fields.options.map((option, index) => (
+        <div key={index}>
+          {CIRCLED[index] ?? `${index + 1}.`}{" "}
+          <EnglishUnderlineText text={option} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function QuestionFields({ fields }: { fields: EnglishExtractQuestionFields }) {
+  return (
+    <>
+      {(fields.prompt.trim() || fields.points !== null) && (
+        <Field label="발문">
+          <div className={styles.englishText}>
+            <EnglishUnderlineText text={fields.prompt} />
+            {fields.points !== null && ` [${fields.points}점]`}
+          </div>
+        </Field>
+      )}
+      {fields.given.trim() && (
+        <Field label="주어진 문장">
+          <EnglishText text={fields.given} />
+        </Field>
+      )}
+      {fields.passage.trim() && (
+        <Field label="지문">
+          <EnglishText text={fields.passage} />
+        </Field>
+      )}
+      {fields.notes.length > 0 && (
+        <Field label="각주">
+          <EnglishText text={fields.notes.join("\n")} />
+        </Field>
+      )}
+      {fields.options.length > 0 && (
+        <Field label="보기">
+          <Options fields={fields} />
+        </Field>
+      )}
+      {fields.figure?.trim() && (
+        <Field label="도표 설명">
+          <EnglishText text={fields.figure} />
+        </Field>
+      )}
+    </>
+  );
+}
+
+export default function StudioEnglishReviewCard({
+  crop,
+  activeId,
+  jobs: allJobs,
+  available,
+  english: review,
+  onSelect,
+  onUpdate,
+  onRun,
+  onCancel,
+  onRetry,
+}: {
+  crop: StudioCrop;
+  activeId: string;
+  jobs: Job[];
+  available: boolean;
+  english: StudioReviewEnglish;
+  onSelect: (id: string) => void;
+  onUpdate: (id: string, patch: Partial<StudioCrop>) => void;
+  onRun: (action: Action, ids: string[]) => void;
+  onCancel: (id: string, action: Action) => void;
+  onRetry: (id: string, action: Action) => void;
+}) {
+  const english = crop.english!;
+  const label = studioEnglishLabel(english);
+  const heads = studioEnglishCropHeads(english, review.heads);
+  const state = studioEnglishCropReadState(english, review.heads);
+  const fields = english.read?.fields;
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(() => studioEnglishQuestionDraft(fields));
+  const [headDrafts, setHeadDrafts] = useState<
+    Record<string, StudioEnglishHeadDraft>
+  >({});
+  const jobs = allJobs.filter((job) => job.cropId === crop.id);
+  const activeJob = jobs.find((job) =>
+    ["queued", "running"].includes(job.state),
+  );
+  const failed = jobs.find((job) => job.state === "error");
+  const busy = Boolean(activeJob);
+  const locked = Boolean(crop.reviewed);
+  const lockTitle = locked ? LOCKED_HINT : undefined;
+  const validPoints = studioEnglishPointsValue(draft.points) !== undefined;
+  const warnings = [
+    ...(fields?.warnings ?? []),
+    ...heads.flatMap((head) => head.read?.fields.warnings ?? []),
+  ];
+
+  const startEdit = () => {
+    if (busy) return;
+    onSelect(crop.id);
+    setDraft(studioEnglishQuestionDraft(fields));
+    setHeadDrafts(
+      Object.fromEntries(
+        heads.map((head) => [
+          head.key,
+          studioEnglishHeadDraft(head.read?.fields),
+        ]),
+      ),
+    );
+    setEditing(true);
+  };
+  const saveEdit = () => {
+    const next = studioEnglishQuestionFromDraft(draft, fields);
+    if (!next) return;
+    for (const head of heads) {
+      const headDraft = headDrafts[head.key];
+      if (
+        headDraft &&
+        JSON.stringify(headDraft) !==
+          JSON.stringify(studioEnglishHeadDraft(head.read?.fields))
+      )
+        review.onSaveHead(
+          head.key,
+          studioEnglishHeadFromDraft(headDraft, head.read?.fields),
+          head.parts,
+        );
+    }
+    if (
+      JSON.stringify(draft) !==
+      JSON.stringify(studioEnglishQuestionDraft(fields))
+    ) {
+      onSelect(crop.id);
+      onUpdate(crop.id, {
+        english: {
+          ...english,
+          // 고친 칸은 지금 본문 조각을 읽은 것으로 적는다 — 자동 읽기가 덮지 않는다
+          read: {
+            fields: next,
+            parts: studioEnglishPartsSignature(
+              studioEnglishReadBundle(english).own,
+            ),
+          },
+        },
+      });
+    }
+    setEditing(false);
+  };
+  const setHead = (key: string, patch: Partial<StudioEnglishHeadDraft>) =>
+    setHeadDrafts((previous) => ({
+      ...previous,
+      [key]: { ...previous[key], ...patch },
+    }));
+
+  return (
+    <article
+      className={styles.card}
+      data-crop-id={crop.id}
+      data-selected={activeId === crop.id}
+      aria-label={`문항 ${label} 인식 결과`}
+    >
+      <div className={styles.cardHeading}>
+        <button
+          type="button"
+          className={styles.number}
+          onClick={() => onSelect(crop.id)}
+        >
+          문항 {label}
+        </button>
+        {state !== "unread" && (
+          <span>
+            {state === "stale"
+              ? "다시 읽기 필요"
+              : warnings.length && !crop.reviewed
+                ? "인식 확인 필요"
+                : "인식 완료"}
+          </span>
+        )}
+        <span className={crop.reviewed ? styles.confirmed : styles.pending}>
+          {crop.reviewed ? "검수 완료" : "검수 전"}
+        </span>
+        <div className={styles.actions}>
+          <button
+            type="button"
+            disabled={!available || busy || editing || locked}
+            title={lockTitle}
+            onClick={() => onRun("ocr", [crop.id])}
+          >
+            {english.read ? "다시 인식" : "문자 인식"}
+          </button>
+          {editing ? (
+            <>
+              <button type="button" onClick={() => setEditing(false)}>
+                취소
+              </button>
+              <button
+                type="button"
+                className={styles.saveEdit}
+                onClick={saveEdit}
+                disabled={!validPoints}
+              >
+                저장
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              aria-expanded={editing}
+              disabled={busy || locked}
+              title={lockTitle}
+              onClick={startEdit}
+            >
+              내용 수정
+            </button>
+          )}
+        </div>
+      </div>
+      {activeJob && (
+        <WorkProgress
+          label={`${studioWorkName(studioCropWorkKind(activeJob.action)).long} ${activeJob.state === "queued" ? "대기 중" : "중"}`}
+          variant="inline"
+          startedAt={activeJob.startedAt}
+          onCancel={() => onCancel(crop.id, activeJob.action)}
+          cancelLabel="취소"
+        />
+      )}
+      {failed && (
+        <div className={styles.error} role="alert">
+          {failed.error}
+          <button
+            type="button"
+            disabled={!available || busy || editing || locked}
+            title={lockTitle}
+            onClick={() => onRetry(crop.id, failed.action)}
+          >
+            다시 시도
+          </button>
+        </div>
+      )}
+      {state === "stale" && !busy && (
+        <p className={styles.warning}>
+          조각이 바뀌었습니다. 다시 인식해 주세요.
+        </p>
+      )}
+      {heads.map((head) => (
+        <section
+          key={head.key}
+          className={styles.answer}
+          aria-label={`같이 쓰는 머리 ${review.headLabel(head.key)}`}
+        >
+          <strong>같이 쓰는 머리 {review.headLabel(head.key)}</strong>
+          {editing ? (
+            <div className={`${styles.editor} ${styles.englishEditor}`}>
+              <p className={styles.lockNote}>
+                이 머리를 고치면 문항 {review.headUsers(head.key).join(" · ")}에
+                같이 반영됩니다.
+              </p>
+              <label>
+                발문 줄
+                <AutoGrowTextarea
+                  value={headDrafts[head.key]?.instruction ?? ""}
+                  onChange={(event) =>
+                    setHead(head.key, { instruction: event.target.value })
+                  }
+                />
+              </label>
+              <label>
+                공통 지문
+                <AutoGrowTextarea
+                  value={headDrafts[head.key]?.passage ?? ""}
+                  onChange={(event) =>
+                    setHead(head.key, { passage: event.target.value })
+                  }
+                />
+              </label>
+              <label>
+                공통 지문 각주 (줄마다 하나)
+                <AutoGrowTextarea
+                  value={headDrafts[head.key]?.notes ?? ""}
+                  onChange={(event) =>
+                    setHead(head.key, { notes: event.target.value })
+                  }
+                />
+              </label>
+            </div>
+          ) : head.read ? (
+            <HeadFields fields={head.read.fields} />
+          ) : (
+            <p className={styles.muted}>아직 읽지 않았습니다.</p>
+          )}
+        </section>
+      ))}
+      {editing ? (
+        <div className={`${styles.editor} ${styles.englishEditor}`}>
+          <label>
+            발문
+            <AutoGrowTextarea
+              value={draft.prompt}
+              onChange={(event) =>
+                setDraft((previous) => ({
+                  ...previous,
+                  prompt: event.target.value,
+                }))
+              }
+            />
+          </label>
+          <label>
+            배점
+            <input
+              type="number"
+              inputMode="decimal"
+              min={0}
+              max={100}
+              step={0.1}
+              value={draft.points}
+              aria-invalid={!validPoints}
+              onChange={(event) =>
+                setDraft((previous) => ({
+                  ...previous,
+                  points: event.target.value,
+                }))
+              }
+            />
+          </label>
+          <label>
+            주어진 문장
+            <AutoGrowTextarea
+              value={draft.given}
+              onChange={(event) =>
+                setDraft((previous) => ({
+                  ...previous,
+                  given: event.target.value,
+                }))
+              }
+            />
+          </label>
+          <label>
+            지문
+            <AutoGrowTextarea
+              value={draft.passage}
+              onChange={(event) =>
+                setDraft((previous) => ({
+                  ...previous,
+                  passage: event.target.value,
+                }))
+              }
+            />
+          </label>
+          <label>
+            각주 (줄마다 하나)
+            <AutoGrowTextarea
+              value={draft.notes}
+              onChange={(event) =>
+                setDraft((previous) => ({
+                  ...previous,
+                  notes: event.target.value,
+                }))
+              }
+            />
+          </label>
+          {draft.options.map((option, index) => (
+            <label key={index}>
+              보기 {CIRCLED[index] ?? index + 1}
+              <AutoGrowTextarea
+                value={option}
+                onChange={(event) =>
+                  setDraft((previous) => ({
+                    ...previous,
+                    options: previous.options.map((item, order) =>
+                      order === index ? event.target.value : item,
+                    ),
+                  }))
+                }
+              />
+            </label>
+          ))}
+          <label>
+            도표 설명
+            <AutoGrowTextarea
+              value={draft.figure}
+              onChange={(event) =>
+                setDraft((previous) => ({
+                  ...previous,
+                  figure: event.target.value,
+                }))
+              }
+            />
+          </label>
+        </div>
+      ) : fields ? (
+        <QuestionFields fields={fields} />
+      ) : (
+        <p className={styles.muted}>
+          아직 문자 인식 결과가 없습니다. 원본을 인식하거나 내용을 직접 입력해
+          주세요.
+        </p>
+      )}
+      {/* 모델이 «읽기 어려웠던 곳»으로 적은 줄 — 수학 경고 줄 꼴. 머리의 경고는 머리 칸 안에 있다. */}
+      {!editing &&
+        (fields?.warnings ?? []).map((warning, index) => (
+          <p className={styles.warning} key={index}>
+            {warning}
+          </p>
+        ))}
+      <div className={styles.cardFooter}>
+        {locked && <span className={styles.lockNote}>{LOCKED_HINT}</span>}
+        <button
+          type="button"
+          disabled={busy || editing}
+          onClick={() => onUpdate(crop.id, { reviewed: !locked })}
+        >
+          {locked ? "검수 완료 취소" : "이 문항 검수 완료"}
+        </button>
+      </div>
+    </article>
+  );
+}

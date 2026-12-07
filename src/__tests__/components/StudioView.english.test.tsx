@@ -284,7 +284,7 @@ const respondWithout = (target: number, label: string) => {
 };
 
 describe("영어판 단계 띠와 숨기는 것", () => {
-  it("단계 띠는 ①②③까지 — ④ 양식 구성 · 출력이 없고 ③은 다음 갈래에서 연다", async () => {
+  it("단계 띠는 ①②③까지 — ④ 양식 구성 · 출력이 없고, ③ 은 문항이 있으면 열린다(수학 규칙과 같다)", async () => {
     open();
     await startExam();
     const steps = within(
@@ -293,7 +293,7 @@ describe("영어판 단계 띠와 숨기는 것", () => {
     expect(
       steps.getAllByRole("button").map((button) => button.textContent),
     ).toEqual(["쪽 순서", "1 영역 지정", "2 문항 검토 29"]);
-    expect(steps.getByRole("button", { name: /2 문항 검토/ })).toBeDisabled();
+    expect(steps.getByRole("button", { name: /2 문항 검토/ })).toBeEnabled();
     expect(
       within(screen.getByRole("navigation", { name: "원본 범위 작업" }))
         .getAllByRole("button")

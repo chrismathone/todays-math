@@ -1,0 +1,536 @@
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import StudioView from "@/components/unified/StudioView";
+import { DevAiProvider } from "@/components/unified/useDevAi";
+import type { StudioSessionData } from "@/components/unified/studioSessionStore";
+import type { EnglishExtractPageRegions } from "@/contracts/englishExtract.contract";
+
+/**
+ * 오늘 영어 «문제 추출» ③ 문항 검토(2026-12-08 · 원장님 «수학하고 같은 디자인하면되잖아»).
+ * 수학 ③ 문항 검수(`StudioReviewPane`) 그대로에 영어 칸만 넣었다.
+ * - ③ 에 들어서면 읽는다 — 머리는 머리 열쇠마다 한 번(`kind: "group"`), 문항은 본문 조각만(`kind: "question"`).
+ * - 3 · 4번은 같은 머리 칸을 본다. `<u>` 만 밑줄, 다른 꺾쇠는 글자 그대로.
+ * - 고치기 → 저장 → 다시 열기 · ② 에서 조각을 고치면 «다시 읽기 필요» · 실패 → 다시 시도.
+ * 유료 AI 는 부르지 않는다 — 쪽 · 읽기 응답은 계약 꼴의 대역이다.
+ */
+const fixture = JSON.parse(
+  readFileSync(
+    path.resolve(
+      __dirname,
+      "../fixtures/english-extract/yeongjin-g1-regions.json",
+    ),
+    "utf8",
+  ),
+) as { pages: EnglishExtractPageRegions[] };
+
+const store = vi.hoisted(() => ({
+  saved: null as unknown,
+  saves: [] as unknown[],
+}));
+vi.mock("@/components/unified/studioSessionStore", () => ({
+  StudioSessionStore: class {
+    load = async () => store.saved;
+    save = async (data: unknown) => {
+      store.saves.push(structuredClone(data));
+    };
+    clear = async () => {};
+    retain() {}
+    release() {}
+  },
+}));
+vi.mock("pdfjs-dist", () => ({
+  version: "test",
+  GlobalWorkerOptions: {},
+  OPS: {},
+  getDocument: () => ({
+    promise: Promise.resolve({
+      numPages: 8,
+      getPage: async (number: number) => ({
+        cleanup() {},
+        getViewport: ({ scale }: { scale: number }) => ({
+          width: 400 * scale,
+          height: 560 * scale,
+        }),
+        getTextContent: async () => ({ items: [] }),
+        getOperatorList: async () => ({ fnArray: [], argsArray: [] }),
+        render: ({ canvas }: { canvas: HTMLCanvasElement }) => {
+          canvas.dataset.page = String(number);
+          return { promise: Promise.resolve(), cancel() {} };
+        },
+      }),
+      loadingTask: { destroy: async () => {} },
+    }),
+    destroy: async () => {},
+  }),
+}));
+vi.mock("@/components/math/ProblemContent", () => ({
+  ProblemContent: ({ content }: { content: string }) => <div>{content}</div>,
+}));
+
+const ENGLISH_PAGE = "/api/english/extract/page";
+const ENGLISH_READ = "/api/english/extract/read";
+interface ReadBody {
+  imageDataUrl: string;
+  kind: "group" | "question";
+  label: string | null;
+}
+const posts: { url: string; body: Record<string, unknown> }[] = [];
+const reads = () =>
+  posts
+    .filter((post) => post.url === ENGLISH_READ)
+    .map((post) => post.body as unknown as ReadBody);
+let headCount = 0;
+const prompt3 = "어법상 <u>틀린</u> 것은? <script>alert(1)</script>";
+const passage =
+  "M: Hi.\nW: Hello (   ) _____ [go/went] <u>this</u>.\n\nSecond paragraph.";
+let readRespond: (body: ReadBody) => Response;
+const readResponse = (body: ReadBody) =>
+  body.kind === "group"
+    ? Response.json({
+        kind: "group",
+        fields: {
+          instruction: `[머리 ${++headCount}] 다음 글을 읽고 물음에 답하시오.`,
+          passage: "Shared passage.",
+          notes: ["*foothold 발판, 기반"],
+          warnings: [],
+        },
+      })
+    : Response.json({
+        kind: "question",
+        fields: {
+          prompt: body.label === "3" ? prompt3 : `${body.label}번 발문`,
+          points: 2.7,
+          given: "",
+          passage,
+          notes: [],
+          options: ["a", "b", "c", "d", "e"],
+          optionHeader: null,
+          figure: null,
+          warnings: body.label === "5" ? ["밑줄이 흐립니다."] : [],
+        },
+      });
+const pageResponse = (page: number) =>
+  Response.json({
+    regions: fixture.pages[page - 1].regions,
+    columns: 2,
+    detectedGrade: { grade: "고1", confidence: "high", evidence: "영진고" },
+    warnings: [],
+  });
+
+beforeEach(() => {
+  store.saved = null;
+  store.saves = [];
+  posts.length = 0;
+  headCount = 0;
+  readRespond = readResponse;
+  vi.stubGlobal("indexedDB", {});
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
+  vi.stubGlobal(
+    "Image",
+    class {
+      naturalWidth = 420;
+      naturalHeight = 120;
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      set src(value: string) {
+        if (value) queueMicrotask(() => this.onload?.());
+      }
+    },
+  );
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: string, init?: RequestInit) => {
+      const url = String(input);
+      if (init?.method === "POST") {
+        const body = JSON.parse(init.body as string) as Record<string, unknown>;
+        posts.push({ url, body });
+        if (url === ENGLISH_PAGE)
+          return pageResponse(
+            Number(/page(\d+)$/.exec(String(body.imageDataUrl))?.[1]),
+          );
+        if (url === ENGLISH_READ)
+          return readRespond(body as unknown as ReadBody);
+        return Response.json({ error: "수학 경로" }, { status: 500 });
+      }
+      return Response.json({
+        enabled: false,
+        mode: "subscription-cli",
+        defaultProvider: "codex",
+        providers: [],
+      });
+    }),
+  );
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
+    new Proxy({}, { get: () => vi.fn() }) as CanvasRenderingContext2D,
+  );
+  vi.spyOn(HTMLCanvasElement.prototype, "toDataURL").mockImplementation(
+    function (this: HTMLCanvasElement) {
+      return this.dataset.page
+        ? `data:image/png;base64,page${this.dataset.page}`
+        : "data:image/png;base64,Y3JvcA==";
+    },
+  );
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
+    x: 0,
+    y: 0,
+    left: 0,
+    top: 0,
+    right: 1000,
+    bottom: 1400,
+    width: 1000,
+    height: 1400,
+    toJSON() {},
+  });
+});
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+function pdf(name: string) {
+  const file = new File(["%PDF"], name, { type: "application/pdf" });
+  Object.defineProperty(file, "arrayBuffer", {
+    value: async () => new ArrayBuffer(8),
+  });
+  return file;
+}
+function open() {
+  return render(
+    <DevAiProvider>
+      <StudioView subject="english" onAdd={vi.fn()} onExport={vi.fn()} />
+    </DevAiProvider>,
+  );
+}
+const LABELS = [
+  ...Array.from({ length: 24 }, (_, index) => String(index + 1)),
+  ...Array.from({ length: 5 }, (_, index) => `서술형 ${index + 1}`),
+];
+const listLabels = () =>
+  Array.from(
+    screen.getByLabelText("자른 문제 목록").querySelectorAll("strong"),
+  ).map((item) => item.textContent);
+const boxes = (name: string) =>
+  screen.queryAllByRole("button", { name: `${name} 영역` });
+const steps = () =>
+  within(screen.getByRole("navigation", { name: "제작 단계 이동" }));
+const card = (label: string) =>
+  screen.getByRole("article", { name: `문항 ${label} 인식 결과` });
+const head = (label: string) =>
+  within(card(label)).getByRole("region", { name: /같이 쓰는 머리/ });
+const goToPage = (index: number) =>
+  fireEvent.change(screen.getByRole("combobox", { name: "페이지 선택" }), {
+    target: { value: String(index) },
+  });
+const lastSave = () => store.saves.at(-1) as StudioSessionData;
+
+async function startExam() {
+  const input = screen.getByLabelText("PDF 또는 이미지 파일 가져오기");
+  await waitFor(() => expect(input).toBeEnabled());
+  await act(async () => {
+    fireEvent.change(input, {
+      target: { files: [pdf("[영진고][1학년][영어][2019-2-중간].pdf")] },
+    });
+  });
+  const start = await screen.findByRole("button", { name: "이 순서로 시작 →" });
+  await waitFor(() => expect(start).toBeEnabled());
+  fireEvent.click(start);
+  await waitFor(() => expect(listLabels()).toEqual(LABELS));
+}
+async function review() {
+  const tab = steps().getByRole("button", { name: /2 문항 검토/ });
+  await waitFor(() => expect(tab).toBeEnabled());
+  fireEvent.click(tab);
+}
+/** 다 읽을 때까지 — 머리 8 + 문항 29 */
+async function readAll(total = 37) {
+  await waitFor(() => expect(reads()).toHaveLength(total), { timeout: 5000 });
+  await waitFor(() =>
+    expect(screen.queryAllByText(/문제 인식 (대기 )?중/)).toEqual([]),
+  );
+}
+
+describe("③ 읽기 — 머리는 한 번, 문항은 본문 조각만", () => {
+  it("② 에서는 읽지 않고, ③ 에 들어서면 머리 8개 · 문항 29개를 한 번씩 읽는다", async () => {
+    open();
+    await startExam();
+    expect(reads()).toEqual([]);
+    await review();
+    await readAll();
+    const all = reads();
+    expect(all.filter((body) => body.kind === "group")).toHaveLength(8);
+    expect(
+      all.filter((body) => body.kind === "group").map((body) => body.label),
+    ).toEqual(Array(8).fill(null));
+    expect(
+      all
+        .filter((body) => body.kind === "question")
+        .map((body) => body.label)
+        .sort(),
+    ).toEqual([...LABELS].sort());
+    for (const body of all)
+      expect(Object.keys(body).sort()).toEqual([
+        "imageDataUrl",
+        "kind",
+        "label",
+      ]);
+    // ③ 을 오가도 다시 읽지 않는다(읽은 지문이 그대로)
+    fireEvent.click(steps().getByRole("button", { name: /1 영역 지정/ }));
+    await review();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(reads()).toHaveLength(37);
+  });
+
+  it("3 · 4번은 같은 머리 칸을 보이고, <u> 만 밑줄로 · 다른 꺾쇠는 글자로 · 빈칸과 줄바꿈은 그대로 보인다", async () => {
+    open();
+    await startExam();
+    await review();
+    await readAll();
+    goToPage(0);
+    const three = await screen.findByRole("article", {
+      name: "문항 3 인식 결과",
+    });
+    expect(within(head("3")).getByText(/^\[머리 \d\]/).textContent).toBe(
+      within(head("4")).getByText(/^\[머리 \d\]/).textContent,
+    );
+    expect(head("3")).toHaveAccessibleName("같이 쓰는 머리 [3~4]");
+    expect(within(card("1")).queryByRole("region")).toBeNull();
+    const underline = three.querySelector("u");
+    expect(underline).toHaveTextContent("틀린");
+    expect(three.querySelector("script")).toBeNull();
+    expect(
+      within(three).getByText(/<script>alert\(1\)<\/script>/),
+    ).toBeVisible();
+    expect(within(three).getByText(/\[2\.7점\]/)).toBeVisible();
+    const passageField = within(three)
+      .getByText("지문")
+      .parentElement!.querySelector("div")!;
+    // 빈칸 · 괄호 칸 · 대괄호 고르기 · 대화 줄바꿈 · 문단 사이 빈 줄은 그대로, 지문 속 <u> 도 밑줄
+    expect(passageField.textContent).toBe(passage.replace(/<\/?u>/g, ""));
+    expect(passageField.querySelector("u")).toHaveTextContent("this");
+    // 수학 칸은 없다
+    for (const name of [/정답/, /해설/, /출력/, /도형/, /배점 표시/])
+      expect(within(three).queryByText(name)).toBeNull();
+    expect(screen.queryByRole("checkbox", { name: "배점 표시" })).toBeNull();
+    // 모델 경고는 수학 경고 줄 꼴로 — 5번은 2쪽
+    goToPage(1);
+    expect(await screen.findByText("밑줄이 흐립니다.")).toBeVisible();
+    expect(within(card("5")).getByText("인식 확인 필요")).toBeVisible();
+  });
+});
+
+describe("고치기 · 검수 · 다시 열기", () => {
+  it("머리와 문항을 고쳐 저장하면 머리는 3 · 4 모두에 보이고, 다시 열어도 그대로다(다시 읽지 않는다)", async () => {
+    open();
+    await startExam();
+    await review();
+    await readAll();
+    goToPage(0);
+    await screen.findByRole("article", { name: "문항 4 인식 결과" });
+    fireEvent.click(
+      within(card("4")).getByRole("button", { name: "이 문항 검수 완료" }),
+    );
+    expect(within(card("4")).getByText("검수 완료")).toBeVisible();
+    fireEvent.click(
+      within(card("4")).getByRole("button", { name: "검수 완료 취소" }),
+    );
+    fireEvent.click(
+      within(card("3")).getByRole("button", { name: "이 문항 검수 완료" }),
+    );
+    fireEvent.click(
+      within(card("4")).getByRole("button", { name: "내용 수정" }),
+    );
+    expect(
+      within(card("4")).getByText(
+        "이 머리를 고치면 문항 3 · 4에 같이 반영됩니다.",
+      ),
+    ).toBeVisible();
+    fireEvent.change(within(card("4")).getByLabelText("발문 줄"), {
+      target: { value: "[3~4] 고친 발문 줄" },
+    });
+    fireEvent.change(within(card("4")).getByLabelText("발문"), {
+      target: { value: "고친 <u>발문</u>" },
+    });
+    fireEvent.change(within(card("4")).getByLabelText("배점"), {
+      target: { value: "3" },
+    });
+    fireEvent.change(within(card("4")).getByLabelText("보기 ⑤"), {
+      target: { value: "" },
+    });
+    fireEvent.change(within(card("4")).getByLabelText("각주 (줄마다 하나)"), {
+      target: { value: "*a 가\n**b 나" },
+    });
+    fireEvent.click(within(card("4")).getByRole("button", { name: "저장" }));
+    expect(within(head("3")).getByText("[3~4] 고친 발문 줄")).toBeVisible();
+    expect(within(head("4")).getByText("[3~4] 고친 발문 줄")).toBeVisible();
+    const promptField = within(card("4"))
+      .getByText("발문", { selector: "strong" })
+      .parentElement!.querySelector("div")!;
+    expect(promptField.textContent).toBe("고친 발문 [3점]");
+    expect(promptField.querySelector("u")).toHaveTextContent("발문");
+    expect(within(card("4")).getByText(/\[3점\]/)).toBeVisible();
+    // 머리가 바뀌었다 — 검수 완료였던 3번은 검수를 푼다
+    expect(within(card("3")).getByText("검수 전")).toBeVisible();
+
+    await waitFor(() => {
+      const saved = lastSave();
+      const four = saved.crops.find((crop) => crop.english?.label === "4")!;
+      expect(four.english!.read!.fields).toMatchObject({
+        prompt: "고친 <u>발문</u>",
+        points: 3,
+        options: ["a", "b", "c", "d"],
+        notes: ["*a 가", "**b 나"],
+      });
+      expect(
+        saved.english!.heads![four.english!.groupKeys[0]].fields.instruction,
+      ).toBe("[3~4] 고친 발문 줄");
+    });
+
+    // 다시 열기 — 이 브라우저 저장소에서 되살린다(읽기 요청은 다시 나가지 않는다)
+    const saved = lastSave();
+    cleanup();
+    posts.length = 0;
+    store.saved = {
+      data: saved,
+      originals: new Map([
+        [saved.sources[0].id, new Blob(["%PDF"], { type: "application/pdf" })],
+      ]),
+    };
+    vi.spyOn(File.prototype, "arrayBuffer").mockResolvedValue(
+      new ArrayBuffer(8),
+    );
+    open();
+    await waitFor(
+      () => expect(head("4")).toHaveTextContent("[3~4] 고친 발문 줄"),
+      {
+        timeout: 5000,
+      },
+    );
+    expect(within(card("4")).getByText(/\[3점\]/)).toBeVisible();
+    expect(head("3")).toHaveTextContent("[3~4] 고친 발문 줄");
+    expect(reads()).toEqual([]);
+  });
+});
+
+describe("다시 읽기 필요 · 실패", () => {
+  it("② 에서 머리 조각을 고치면 3 · 4가 «다시 읽기 필요» — ③ 으로 돌아오면 그 머리만 다시 읽는다. 실패는 문항마다 알리고 다시 시도한다", async () => {
+    open();
+    await startExam();
+    await review();
+    await readAll();
+
+    fireEvent.click(steps().getByRole("button", { name: /1 영역 지정/ }));
+    goToPage(0);
+    await waitFor(() => expect(boxes("[3~4]")).toHaveLength(1));
+    fireEvent.click(screen.getByRole("button", { name: "선택" }));
+    const box = boxes("[3~4]")[0];
+    const top = box.style.top;
+    box.focus();
+    fireEvent.keyDown(box, { key: "ArrowDown", shiftKey: true });
+    await waitFor(() => expect(boxes("[3~4]")[0].style.top).not.toBe(top));
+
+    // 머리 읽기가 실패한다 — 서버 문구 그대로
+    readRespond = (body) =>
+      body.kind === "group"
+        ? Response.json(
+            { error: "글을 읽지 못했습니다. 다시 시도해 주세요." },
+            { status: 502 },
+          )
+        : readResponse(body);
+    await review();
+    goToPage(0);
+    await waitFor(() =>
+      expect(within(card("3")).getByRole("alert")).toHaveTextContent(
+        "글을 읽지 못했습니다. 다시 시도해 주세요.",
+      ),
+    );
+    expect(within(card("4")).getByRole("alert")).toHaveTextContent(
+      "글을 읽지 못했습니다. 다시 시도해 주세요.",
+    );
+    expect(within(card("3")).getByText("다시 읽기 필요")).toBeVisible();
+    expect(within(card("1")).queryByText("다시 읽기 필요")).toBeNull();
+    // 3 · 4 가 같이 기다린 머리는 한 번만 불렀다 · 본문은 그대로라 다시 읽지 않는다
+    expect(reads().slice(37)).toEqual([
+      expect.objectContaining({ kind: "group", label: null }),
+    ]);
+
+    readRespond = readResponse;
+    fireEvent.click(
+      within(card("3")).getByRole("button", { name: "다시 시도" }),
+    );
+    await waitFor(() =>
+      expect(within(card("3")).getByText("인식 완료")).toBeVisible(),
+    );
+    expect(reads().slice(38)).toEqual([
+      expect.objectContaining({ kind: "group", label: null }),
+    ]);
+    // 4번은 같은 머리를 이제 읽었으므로 다시 시도해도 부를 것이 없다
+    fireEvent.click(
+      within(card("4")).getByRole("button", { name: "다시 시도" }),
+    );
+    await waitFor(() =>
+      expect(within(card("4")).getByText("인식 완료")).toBeVisible(),
+    );
+    expect(reads()).toHaveLength(39);
+  });
+
+  it("문항 읽기가 실패하면 그 카드에 알리고 «다시 시도»로 다시 읽는다 — «다시 인식»은 머리까지 새로 읽는다", async () => {
+    let failFive = true;
+    readRespond = (body) =>
+      body.kind === "question" && body.label === "5" && failFive
+        ? Response.json(
+            {
+              error: "AI 서버가 응답하지 않습니다. 잠시 후 다시 시도해 주세요.",
+            },
+            { status: 503 },
+          )
+        : readResponse(body);
+    open();
+    await startExam();
+    await review();
+    await readAll();
+    goToPage(1);
+    const five = await screen.findByRole("article", {
+      name: "문항 5 인식 결과",
+    });
+    expect(within(five).getByRole("alert")).toHaveTextContent(
+      "AI 서버가 응답하지 않습니다. 잠시 후 다시 시도해 주세요.",
+    );
+    expect(
+      within(five).getByText(/아직 문자 인식 결과가 없습니다/),
+    ).toBeVisible();
+    failFive = false;
+    fireEvent.click(within(five).getByRole("button", { name: "다시 시도" }));
+    await waitFor(() =>
+      expect(within(card("5")).getByText(/5번 발문/)).toBeVisible(),
+    );
+    expect(reads().slice(37)).toEqual([
+      expect.objectContaining({ kind: "question", label: "5" }),
+    ]);
+    fireEvent.click(
+      within(card("5")).getByRole("button", { name: "다시 인식" }),
+    );
+    await waitFor(() => expect(reads()).toHaveLength(40));
+    expect(
+      reads()
+        .slice(38)
+        .map((body) => body.kind),
+    ).toEqual(["group", "question"]);
+  });
+});

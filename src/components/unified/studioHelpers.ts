@@ -97,6 +97,22 @@ export interface StudioEnglishCrop {
    * 이어 붙이기가 실패했거나 끝나기 전에 닫혀 첫 조각 그림만 저장된 크롭도 되살린 뒤 바로잡힌다(③ 읽기가 이 그림을 읽는다).
    */
   imageParts?: string;
+  /**
+   * ③ 읽기 결과(2026-12-08) — 본문 조각만 이어 붙여 읽은 칸(`POST /api/english/extract/read` · kind question)과
+   * 그때 읽은 본문 조각 묶음의 지문(`studioEnglishPartsSignature`). 지금 본문 조각과 지문이 다르면 «다시 읽기 필요».
+   * 같이 쓰는 머리의 칸은 여기 없다 — 머리 열쇠마다 영어 작업(`StudioEnglishWork.heads`)에 한 벌.
+   * 손으로 고쳐 저장한 칸도 여기 둔다(그때의 지문을 적어 자동 읽기가 덮지 않는다).
+   */
+  read?: StudioEnglishRead<
+    import("@/contracts/englishExtract.contract").EnglishExtractQuestionFields
+  >;
+}
+
+/** 읽은 칸과, 그 칸을 읽은 조각 묶음의 지문 — 문항 본문과 같이 쓰는 머리가 같은 꼴을 쓴다. */
+export interface StudioEnglishRead<Fields> {
+  fields: Fields;
+  /** 읽은 조각 묶음의 지문(`studioEnglishPartsSignature`) */
+  parts: string;
 }
 
 export const STUDIO_QUESTION_TYPES = {

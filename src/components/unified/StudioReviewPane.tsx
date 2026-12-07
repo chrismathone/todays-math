@@ -27,6 +27,9 @@ import WorkProgress from "./WorkProgress";
 import { studioCropWorkKind, studioWorkName } from "./studioWorkNames";
 import { studioCartLabel, type StudioCartState } from "./studioCart";
 import { StudioCartChip } from "./StudioCartPanel";
+import StudioEnglishReviewCard, {
+  type StudioReviewEnglish,
+} from "./StudioEnglishReviewCard";
 import styles from "./StudioReviewPane.module.css";
 
 type Action = "ocr" | "figures" | "solution";
@@ -73,6 +76,11 @@ interface Props {
   cartState?: (crop: StudioCrop) => StudioCartState;
   /** «반영 전» 표시 옆의 «반영» — 고친 판을 시험지의 같은 자리에 갈아 넣는다. */
   onReflect?: (id: string) => void;
+  /**
+   * 오늘 영어 «문제 추출» ③(2026-12-08) — 넘기면 영어 문항(`crop.english`)은 영어 카드로 선다(같은 꼴 · 같은 클래스).
+   * 왼쪽 그림 자리는 `original`(그 문항의 이어 붙인 한 장)과 `originalTitle` 을 쓴다.
+   */
+  english?: StudioReviewEnglish & { originalTitle: string };
 }
 
 export default function StudioReviewPane(props: Props) {
@@ -95,14 +103,19 @@ export default function StudioReviewPane(props: Props) {
     <div className={styles.comparison} aria-label="원본과 인식 결과 비교">
       <section className={styles.original} aria-label="검수 원본">
         <header>
-          <strong>원본 · {props.page}쪽</strong>
+          <strong>
+            {props.english?.originalTitle ?? `원본 · ${props.page}쪽`}
+          </strong>
           <button type="button" onClick={() => props.onCrop()}>
             크롭 수정
           </button>
         </header>
         <div className={styles.originalScroll}>
           {props.original ? (
-            <img src={props.original} alt={`${props.page}쪽 검수 원본`} />
+            <img
+              src={props.original}
+              alt={`${props.english?.originalTitle ?? `${props.page}쪽`} 검수 원본`}
+            />
           ) : (
             <WorkProgress label="원본 불러오는 중" variant="inline" />
           )}
@@ -110,30 +123,53 @@ export default function StudioReviewPane(props: Props) {
       </section>
       <section className={styles.results} aria-label="문자·도형 인식 결과">
         <header>
-          <strong>디지털화 결과 · 수식·도형 검수</strong>
+          <strong>
+            {props.english
+              ? "인식 결과 · 문항 검토"
+              : "디지털화 결과 · 수식·도형 검수"}
+          </strong>
           <span>
             {props.crops.length}문항 ·{" "}
             {props.crops.filter((c) => c.reviewed).length}문항 검수 완료
           </span>
-          <label className={styles.scoreToggle}>
-            <input
-              type="checkbox"
-              checked={showScores}
-              onChange={(event) => setShowScores(event.target.checked)}
-            />
-            배점 표시
-          </label>
+          {/* 영어 배점은 발문 끝에 따로 보인다 — 본문 속 배점을 옮기는 이 칸이 없다 */}
+          {!props.english && (
+            <label className={styles.scoreToggle}>
+              <input
+                type="checkbox"
+                checked={showScores}
+                onChange={(event) => setShowScores(event.target.checked)}
+              />
+              배점 표시
+            </label>
+          )}
         </header>
         <div ref={resultPane} className={styles.resultScroll}>
           {props.crops.length ? (
-            props.crops.map((crop) => (
-              <ReviewCard
-                key={crop.id}
-                {...props}
-                crop={crop}
-                showScores={showScores}
-              />
-            ))
+            props.crops.map((crop) =>
+              crop.english && props.english ? (
+                <StudioEnglishReviewCard
+                  key={crop.id}
+                  crop={crop}
+                  activeId={props.activeId}
+                  jobs={props.jobs}
+                  available={props.available}
+                  english={props.english}
+                  onSelect={props.onSelect}
+                  onUpdate={props.onUpdate}
+                  onRun={props.onRun}
+                  onCancel={props.onCancel}
+                  onRetry={props.onRetry}
+                />
+              ) : (
+                <ReviewCard
+                  key={crop.id}
+                  {...props}
+                  crop={crop}
+                  showScores={showScores}
+                />
+              ),
+            )
           ) : (
             <StudioPageEmpty
               job={props.pageJob}

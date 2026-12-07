@@ -67,6 +67,7 @@ import type {
 } from "pdfjs-dist";
 import {
   useStudioAi,
+  type StudioAiCropReader,
   type StudioAiPageRecognizer,
   type StudioAiPageTask,
 } from "./useStudioAi";
@@ -79,16 +80,31 @@ import {
   studioEnglishLabel,
   studioEnglishMergePage,
   studioEnglishMoveRegion,
+  studioEnglishNeedsStitch,
   studioEnglishPageBoxes,
   studioEnglishPartsSignature,
   studioEnglishQuestions,
   studioEnglishRect,
+  studioEnglishRegionAt,
+  studioEnglishGroupLabel,
   studioEnglishStitch,
   studioEnglishWithIds,
   type StudioEnglishFreshRegion,
   type StudioEnglishQuestion,
   type StudioEnglishWork,
 } from "./studioEnglishExtract";
+import {
+  requestStudioEnglishRead,
+  studioEnglishCropReadState,
+  studioEnglishHeadEdited,
+  studioEnglishReadBundle,
+  studioEnglishReadImage,
+  studioEnglishReadKey,
+  studioEnglishReadState,
+  studioEnglishReadTargets,
+  studioEnglishSaveHead,
+  StudioEnglishSharedReads,
+} from "./studioEnglishRead";
 import type { DevAiDetectedGrade } from "@/lib/dev-ai/contracts";
 import { useStudioDemo, useStudioDemoFile } from "./useStudioDemo";
 import {
@@ -368,8 +384,9 @@ export default function StudioView({
   subject = "math",
 }: StudioViewProps & {
   /**
-   * 오늘 영어 «문제 추출»(2026-12-07 원장님 «수학하고 같은 디자인») — 같은 화면의 영어판. ①②만 한다:
-   * 쪽 인식은 `POST /api/english/extract/page`, 시험지 전체를 묶어 문항 하나 = 크롭 하나. 담기 · 해설 · 도형 ·
+   * 오늘 영어 «문제 추출»(2026-12-07 원장님 «수학하고 같은 디자인») — 같은 화면의 영어판. ①②③ 을 한다:
+   * 쪽 인식은 `POST /api/english/extract/page`, 시험지 전체를 묶어 문항 하나 = 크롭 하나. ③ 은 수학 검수 화면에
+   * 영어 칸을 넣었다(읽기 `POST /api/english/extract/read` — 2026-12-08 `studioEnglishRead.ts`). 담기 · 해설 · 도형 ·
    * 양식 구성 · 기출분석 · 보관함 저장은 세우지 않는다. 작업은 계정이 아니라 이 브라우저에 둔다(`localOnly`).
    */
   subject?: "math" | "english";
@@ -438,6 +455,21 @@ export default function StudioView({
   const [englishWork, setEnglishWork] = useState<StudioEnglishWork>(
     EMPTY_STUDIO_ENGLISH_WORK,
   );
+  /*
+   * 영어판 ③ 읽기의 때(2026-12-08) — 수학이 ③ 으로 넘어갈 때(«다음: OCR · 디지털화» → 안 읽은 문항의 문자 인식) 읽는 것과 같다.
+   * ② 에 있는 동안은 미룬다(수학 도형 생성 `figuresDeferred` 와 같은 까닭 — ② 에서 조각을 고치면 같은 문항을 또 읽는다).
+   * 원장님이 ③ 으로 넘어가면 켜고(`armEnglishReads` — 단계 띠 · 아래 «다음» · 시험지 화면의 단계 탭), ③ 에 있는 동안
+   * 인식 결과가 들어와 문항이 새로 서거나 조각이 바뀌면 그 문항을 읽는다(아래 `runEnglishReads`).
+   * 되살린 작업은 켜지 않는다 — 열기만으로 유료 호출을 하지 않는다(수학도 되살릴 때 인식하지 않는다).
+   */
+  const englishReadsArmed = useRef(false);
+  /** 자동 읽기가 시도한 조각 묶음(`studioEnglishReadKey`) — 같은 묶음은 한 번만. ③ 에 다시 들어서면 비운다. */
+  const englishReadsTried = useRef(new Map<string, string>());
+  const armEnglishReads = () => {
+    if (!english) return;
+    englishReadsArmed.current = true;
+    englishReadsTried.current.clear();
+  };
   // 쪽 인식이 끝난 뒤 그 쪽의 손으로 그린 영역을 피하려고 — 결과는 요청을 보낸 뒤의 화면에 들어간다.
   const latestCrops = useRef(storedCrops);
   useEffect(() => {
@@ -531,6 +563,7 @@ export default function StudioView({
   );
   const stepRequested = useEffectEvent((next: "upload" | "crop" | "review") => {
     if (next === "crop" && isPageOrder) stopPendingPageAnalysis();
+    if (next === "review") armEnglishReads();
     setStep(next);
   });
   useEffect(() => {
@@ -670,6 +703,7 @@ export default function StudioView({
           )
           .map((crop) => crop.rect);
         setEnglishWork((work) => ({
+          ...work,
           pages: {
             ...work.pages,
             [key]: studioEnglishMergePage(work.pages[key], regions, fixed),
@@ -679,8 +713,97 @@ export default function StudioView({
       },
     };
   };
+  /*
+   * 영어판 ③ 읽기(2026-12-08) — 수학 «문자 인식»(`ocr`) 자리의 크롭 작업으로 돈다(대기열 · 진행 띠 · 다시 시도 · 취소가 같다).
+   * 문항 하나의 작업: 붙은 머리 가운데 지금 조각을 안 읽은 것을 먼저 읽고(같은 머리는 한 번 — `englishHeadReads` 가 묶는다),
+   * 본문 조각만 이어 붙여 읽는다. 머리 칸은 머리 열쇠마다 영어 작업에, 문항 칸은 크롭의 `english.read` 에 둔다.
+   * «다시 인식»(이미 다 읽은 문항)은 머리까지 새로 읽는다(`englishForcedReads` — 성공하면 걷는다).
+   */
+  const latestEnglishWork = useRef(englishWork);
+  useEffect(() => {
+    latestEnglishWork.current = englishWork;
+  }, [englishWork]);
+  const [englishHeadReads] = useState(() => new StudioEnglishSharedReads());
+  /**
+   * 이 화면에서 읽기를 마친 머리(«머리 열쇠 \n 조각 지문»). 머리 칸은 상태(`englishWork`)로 들어가 다음 그림 뒤에야
+   * `latestEnglishWork` 에 보인다 — 그 사이 대기열의 다음 문항이 같은 머리를 또 읽지 않게 바로 적어 둔다.
+   */
+  const englishHeadsDone = useRef(new Set<string>());
+  const englishForcedReads = useRef(new Set<string>());
+  const readEnglishCrop: StudioAiCropReader = async (crop, signal) => {
+    const work = latestEnglishWork.current;
+    const target = crop.english;
+    if (!target) throw new Error("문항을 찾지 못했습니다.");
+    const forced = englishForcedReads.current.has(crop.id);
+    const bundle = studioEnglishReadBundle(target);
+    for (const head of bundle.heads) {
+      const before = work.heads?.[head.key];
+      const id = `${head.key}\n${studioEnglishPartsSignature(head.parts)}`;
+      if (
+        !forced &&
+        (studioEnglishReadState(before, head.parts) === "read" ||
+          englishHeadsDone.current.has(id))
+      )
+        continue;
+      await englishHeadReads.read(
+        id,
+        async (shared) => {
+          const response = await requestStudioEnglishRead(
+            {
+              imageDataUrl: await studioEnglishReadImage(
+                head.parts,
+                work.pages,
+                "",
+                shared,
+              ),
+              kind: "group",
+              label: null,
+            },
+            shared,
+          );
+          if (response.kind !== "group" || !mounted.current) return;
+          englishHeadsDone.current.add(id);
+          const fields = response.fields;
+          // 읽는 동안 원장님이 머리를 고쳤으면 덮지 않는다(수학 «고친 문항은 덮지 않는다»)
+          setEnglishWork((current) =>
+            current.heads?.[head.key] !== before
+              ? current
+              : studioEnglishSaveHead(current, head.key, fields, head.parts),
+          );
+        },
+        signal,
+      );
+    }
+    if (!forced && studioEnglishReadState(target.read, bundle.own) === "read")
+      return {};
+    const response = await requestStudioEnglishRead(
+      {
+        imageDataUrl: await studioEnglishReadImage(
+          bundle.own,
+          work.pages,
+          crop.image,
+          signal,
+        ),
+        kind: "question",
+        label: target.label,
+      },
+      signal,
+    );
+    if (response.kind !== "question") return {};
+    englishForcedReads.current.delete(crop.id);
+    return {
+      english: {
+        ...target,
+        read: {
+          fields: response.fields,
+          parts: studioEnglishPartsSignature(bundle.own),
+        },
+      },
+    };
+  };
   const studioAi = useStudioAi({
     pageRecognizer: english ? recognizeEnglishPage : undefined,
+    cropReader: english ? readEnglishCrop : undefined,
     crops,
     setCrops,
     activePages: livePages,
@@ -831,6 +954,10 @@ export default function StudioView({
       : crop.sourceId === sourceId && crop.page === pageNumber,
   );
   const reviewedCount = crops.filter((crop) => crop.reviewed).length;
+  /** 영어판 ③ 의 그림 자리 — 이 쪽 문항 가운데 고른 것, 없으면 첫 문항 */
+  const englishReviewCrop = english
+    ? (pageCrops.find((crop) => crop.id === activeCropId) ?? pageCrops[0])
+    : undefined;
   const pageKey = `${sourceId}:${pageNumber}`;
   const pageSignature = JSON.stringify(
     pageCrops.map((crop) => [
@@ -954,6 +1081,78 @@ export default function StudioView({
     // eslint-disable-next-line react-hooks/set-state-in-effect -- 쪽 영역에서 문항 크롭을 다시 묶는다
     if (english) deriveEnglish();
   }, [english, englishWork, livePages]);
+
+  // 쪽 인식이 도는 동안은 읽지 않는다 — 다음 쪽이 끝나야 쪽을 넘는 문항의 조각이 다 선다.
+  const englishPagesBusy =
+    studioAi.pageProgress.queued + studioAi.pageProgress.running;
+  const runEnglishReads = useEffectEvent(() => {
+    if (step !== "review") {
+      englishReadsArmed.current = false;
+      return;
+    }
+    if (!englishReadsArmed.current || englishPagesBusy || !studioAi.available)
+      return;
+    const targets = studioEnglishReadTargets(crops, englishWork.heads).filter(
+      (crop) => {
+        const target = crop.english!;
+        return (
+          !studioAi.isCropBusy(crop.id) &&
+          // 이어 붙이기가 끝난 뒤에 — 읽는 동안 그림이 바뀌면 «읽는 동안 고친 문항»으로 결과를 버린다
+          (!studioEnglishNeedsStitch(target) ||
+            target.imageParts === studioEnglishPartsSignature(target.parts)) &&
+          englishReadsTried.current.get(crop.id) !==
+            studioEnglishReadKey(target)
+        );
+      },
+    );
+    if (!targets.length) return;
+    for (const crop of targets)
+      englishReadsTried.current.set(
+        crop.id,
+        studioEnglishReadKey(crop.english!),
+      );
+    void studioAi.processCrops(
+      "ocr",
+      targets.map((crop) => crop.id),
+    );
+  });
+  useEffect(() => {
+    if (english) runEnglishReads();
+  }, [
+    english,
+    step,
+    crops,
+    englishWork,
+    englishPagesBusy,
+    studioAi.available,
+    studioAi.cropJobs,
+  ]);
+  /** 카드의 «문자 인식» · «다시 인식» — 이미 다 읽은 문항이면 머리까지 새로 읽는다. */
+  function runEnglishCropReads(ids: readonly string[]) {
+    for (const id of ids) {
+      const target = crops.find((crop) => crop.id === id)?.english;
+      if (
+        target &&
+        studioEnglishCropReadState(target, englishWork.heads) === "read"
+      )
+        englishForcedReads.current.add(id);
+    }
+    void studioAi.processCrops("ocr", [...ids]);
+  }
+  /** 머리 이름표 «[3~4]» — 머리의 첫 영역이 범위를 안다. */
+  const englishHeadLabel = (key: string) => {
+    const head = studioEnglishRegionAt(englishWork.pages, key);
+    return studioEnglishGroupLabel(head?.from ?? null, head?.to ?? null);
+  };
+  /** 같이 쓰는 머리를 고쳤다 — 머리 칸 한 벌을 바꾸고, 그 머리를 쓰는 문항의 검수 완료를 푼다. */
+  function saveEnglishHead(
+    key: string,
+    fields: Parameters<typeof studioEnglishSaveHead>[2],
+    parts: Parameters<typeof studioEnglishSaveHead>[3],
+  ) {
+    setEnglishWork((work) => studioEnglishSaveHead(work, key, fields, parts));
+    setCrops((previous) => studioEnglishHeadEdited(previous, key));
+  }
 
   const reconcileGrades = useEffectEvent(() => {
     const decisions = new Map(
@@ -1224,6 +1423,7 @@ export default function StudioView({
         const pages = { ...work.pages };
         delete pages[key];
         return {
+          ...work,
           pages,
           removed: studioEnglishForgetRemoved(work.removed, key),
         };
@@ -1995,6 +2195,10 @@ export default function StudioView({
     setSelection(null);
     setCrops([]);
     setEnglishWork(EMPTY_STUDIO_ENGLISH_WORK);
+    englishReadsArmed.current = false;
+    englishReadsTried.current.clear();
+    englishForcedReads.current.clear();
+    englishHeadsDone.current.clear();
     setActiveCropId("");
     setSelectedBoxId("");
     setCropTool("add-problem");
@@ -2724,7 +2928,7 @@ export default function StudioView({
       if (box) selectEnglishBox(box.id);
       else selectCrop(pageCrops[0].id);
       // 다른 쪽이나 도형이 아직 도는 동안에는 넘기지 않는다 — 아래 막대 단추로 넘어간다.
-      // 영어판은 ③ 읽기 · 검수가 다음 갈래다 — 마지막 쪽에서 머문다.
+      // 영어판은 마지막 쪽에서 머문다 — ③ 으로는 단계 띠 · 아래 «다음: 문항 검토»로 넘어가고, 넘어갈 때 읽는다.
       if (!english && !studioAi.running) setStep("review");
     }
   }
@@ -2917,7 +3121,18 @@ export default function StudioView({
   const doneFigures = figureJobs.filter(
     (job) => job.state === "complete",
   ).length;
-  const digitalCount = crops.filter(studioCropDigitized).length;
+  const englishReadTargets = english
+    ? studioEnglishReadTargets(crops, englishWork.heads)
+    : [];
+  // 영어판은 «지금 조각을 다 읽은 문항» 수(머리 포함) — 수학의 디지털화 셈과 같은 자리
+  const digitalCount = english
+    ? crops.filter(
+        (crop) =>
+          crop.english &&
+          studioEnglishCropReadState(crop.english, englishWork.heads) ===
+            "read",
+      ).length
+    : crops.filter(studioCropDigitized).length;
   /*
    * 원장님 2026-09-20 «전체 해설 생성. 순서대로 해설 생성» — 목록 차례대로 보낸다.
    * 이미 해설이 있으면 건너뛰고, 검수 완료된 문항은 건드리지 않는다(검수 완료 잠금과 같은 규칙).
@@ -3078,7 +3293,22 @@ export default function StudioView({
           이 쪽 다시 인식
         </button>
       ) : null}
-      {step === "review" ? (
+      {step === "review" && english ? (
+        // 영어판 — 수학 «전체 디지털화» 자리. 안 읽었거나 다시 읽기가 필요한 문항만 읽는다(머리는 한 번).
+        <button
+          type="button"
+          className={styles.secondaryButton}
+          disabled={!studioAi.available || !englishReadTargets.length}
+          onClick={() =>
+            void studioAi.processCrops(
+              "ocr",
+              englishReadTargets.map((crop) => crop.id),
+            )
+          }
+        >
+          전체 문자 인식
+        </button>
+      ) : step === "review" ? (
         <>
           <button
             type="button"
@@ -3491,8 +3721,8 @@ export default function StudioView({
           }
           canOrder={sources.length > 0 && !studioAi.running && !busy}
           canCrop={livePages.length > 0 && !busy && !studioAi.running}
-          // 영어판 ③ 읽기 · 검수는 다음 갈래 — 탭은 서되 아직 열지 않는다. ④ 양식 구성은 세우지 않는다.
-          canReview={!english && crops.length > 0}
+          // ③ 은 문항이 있으면 연다(영어판도 같다 — 넘어갈 때 읽는다). 영어판은 ④ 양식 구성을 세우지 않는다.
+          canReview={crops.length > 0}
           showExport={!english}
           cropStepLabel={english ? "문제 잘라내기" : undefined}
           canExport={canExport && !compositionBlocked}
@@ -3504,7 +3734,10 @@ export default function StudioView({
             }
             if (next === "crop" && step === "order") startOrderedPages();
             else setStep(next);
-            if (next === "review") setInspectorOpen(true);
+            if (next === "review") {
+              armEnglishReads();
+              setInspectorOpen(true);
+            }
           }}
         >
           {step === "order" && (
@@ -3750,15 +3983,24 @@ export default function StudioView({
                 crops={pageCrops}
                 allCrops={crops}
                 activeId={activeCropId}
-                original={pageReady ? rendered?.url : undefined}
+                original={
+                  // 영어판의 그림 자리는 고른 문항의 이어 붙인 한 장(머리 + 본문) — ② 와 같은 그림
+                  englishReviewCrop?.image ??
+                  (pageReady ? rendered?.url : undefined)
+                }
                 page={pageNumber}
                 pageJob={currentPageJob}
                 jobs={studioAi.cropJobs ?? []}
                 figureJobs={figureJobs}
                 available={studioAi.available}
-                onSelect={selectCrop}
+                // 영어 카드를 고르면 그 쪽에 머문다 — 쪽을 넘는 문항이 시작하는 쪽으로 옮기지 않는다(②의 리드 검토 A 와 같다)
+                onSelect={english ? setActiveCropId : selectCrop}
                 onUpdate={updateCropById}
-                onRun={(action, ids) => void studioAi.processCrops(action, ids)}
+                onRun={(action, ids) =>
+                  english && action === "ocr"
+                    ? runEnglishCropReads(ids)
+                    : void studioAi.processCrops(action, ids)
+                }
                 onCancel={(id, action) => studioAi.cancelCropJob(id, action)}
                 onRetry={(id, action) => void studioAi.retryCrop(id, action)}
                 onCrop={(crop, figure) => {
@@ -3778,6 +4020,24 @@ export default function StudioView({
                 }
                 cartState={cartState}
                 onReflect={reflectCrop}
+                english={
+                  english
+                    ? {
+                        heads: englishWork.heads,
+                        headLabel: englishHeadLabel,
+                        headUsers: (key) =>
+                          crops
+                            .filter((crop) =>
+                              crop.english?.groupKeys.includes(key),
+                            )
+                            .map((crop) => studioEnglishLabel(crop.english!)),
+                        onSaveHead: saveEnglishHead,
+                        originalTitle: englishReviewCrop?.english
+                          ? `원본 · 문항 ${studioEnglishLabel(englishReviewCrop.english)}`
+                          : `원본 · ${pageNumber}쪽`,
+                      }
+                    : undefined
+                }
               />
             </>
           ) : step === "upload" || !currentSource ? (
@@ -4639,23 +4899,29 @@ export default function StudioView({
               {studioAi.running && remainingLabel ? (
                 <span className={styles.buttonHint}>{remainingLabel} 남음</span>
               ) : null}
-              {!english && (
-                <button
-                  type="button"
-                  className={styles.primaryButton}
-                  disabled={
-                    !crops.length || recognizingPage || studioAi.running
-                  }
-                  title={
-                    studioAi.running
-                      ? "자동 인식이 끝나면 넘어갈 수 있습니다. 도형 생성은 다음 단계에서 시작합니다."
-                      : undefined
-                  }
-                  onClick={digitizeAll}
-                >
-                  다음: OCR · 디지털화 <Icon name="arrow" />
-                </button>
-              )}
+              <button
+                type="button"
+                className={styles.primaryButton}
+                disabled={!crops.length || recognizingPage || studioAi.running}
+                title={
+                  studioAi.running
+                    ? english
+                      ? "자동 인식이 끝나면 넘어갈 수 있습니다. 문항 읽기는 다음 단계에서 시작합니다."
+                      : "자동 인식이 끝나면 넘어갈 수 있습니다. 도형 생성은 다음 단계에서 시작합니다."
+                    : undefined
+                }
+                onClick={
+                  english
+                    ? () => {
+                        armEnglishReads();
+                        setStep("review");
+                      }
+                    : digitizeAll
+                }
+              >
+                {english ? "다음: 문항 검토" : "다음: OCR · 디지털화"}{" "}
+                <Icon name="arrow" />
+              </button>
             </>
           ) : english ? null : (
             <>

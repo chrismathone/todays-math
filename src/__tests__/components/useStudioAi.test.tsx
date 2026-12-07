@@ -2622,3 +2622,104 @@ describe("편집기에서 직접 누른 요청은 대기열 맨 앞으로", () =
     expect(peak).toBe(2);
   });
 });
+
+describe("문항 읽기를 맡는 함수(오늘 영어 ③ · 2026-12-08)", () => {
+  function mountReader(
+    reader: (
+      crop: StudioCrop,
+      signal: AbortSignal,
+    ) => Promise<Partial<StudioCrop>>,
+    initial = [crop("a"), crop("b")],
+  ) {
+    return renderHook(
+      () => {
+        const [crops, setCrops] = useState(initial);
+        const studio = useStudioAi({
+          crops,
+          setCrops,
+          contextKey: "source:1",
+          active: true,
+          onDetected: vi.fn(),
+          cropReader: reader,
+        });
+        return { ...studio, crops, setCrops };
+      },
+      { wrapper: StrictMode },
+    );
+  }
+
+  it("«문자 인식» 자리에 서고(개발용 AI 를 부르지 않는다) 돌려준 고침을 넣는다 — 바뀌면 검수를 풀고 판을 올린다 · 도형은 잇지 않는다", async () => {
+    bridge.enabled = false;
+    const reader = vi.fn(async (item: StudioCrop) => ({
+      content: `읽음 ${item.id}`,
+    }));
+    const { result } = mountReader(reader, [
+      { ...crop("a"), reviewed: true },
+      crop("b"),
+    ]);
+    expect(result.current.available).toBe(true);
+    await act(() => result.current.processCrops("ocr", ["a", "b"]));
+    expect(reader).toHaveBeenCalledTimes(2);
+    expect(bridge.run).not.toHaveBeenCalled();
+    expect(result.current.crops.map((item) => item.content)).toEqual([
+      "읽음 a",
+      "읽음 b",
+    ]);
+    expect(result.current.crops[0]).toMatchObject({
+      reviewed: false,
+      revision: 1,
+    });
+    expect(result.current.figureAi.jobs).toEqual([]);
+    expect(result.current.message).toContain("문자 인식 2문항 완료.");
+  });
+
+  it("빈 고침이면 검수 · 판을 그대로 두고, 읽는 동안 고친 문항은 덮지 않는다", async () => {
+    const gate = deferred<Partial<StudioCrop>>();
+    const reader = vi
+      .fn<(item: StudioCrop) => Promise<Partial<StudioCrop>>>()
+      .mockResolvedValueOnce({})
+      .mockReturnValueOnce(gate.promise);
+    const { result } = mountReader(reader, [
+      { ...crop("a"), reviewed: true },
+      crop("b"),
+    ]);
+    await act(() => result.current.processCrops("ocr", ["a"]));
+    expect(result.current.crops[0]).toMatchObject({ reviewed: true });
+    expect(result.current.crops[0].revision).toBeUndefined();
+    let pending!: Promise<void>;
+    act(() => {
+      pending = result.current.processCrops("ocr", ["b"]);
+    });
+    await waitFor(() => expect(reader).toHaveBeenCalledTimes(2));
+    act(() =>
+      result.current.setCrops((previous) =>
+        previous.map((item) =>
+          item.id === "b" ? { ...item, content: "손으로", revision: 1 } : item,
+        ),
+      ),
+    );
+    gate.resolve({ content: "읽음" });
+    await act(() => pending);
+    expect(result.current.crops[1].content).toBe("손으로");
+  });
+
+  it("실패는 문항마다 — 서버 문구 그대로 남고 다시 시도하면 다시 읽는다", async () => {
+    const reader = vi
+      .fn<(item: StudioCrop) => Promise<Partial<StudioCrop>>>()
+      .mockRejectedValueOnce(
+        new Error("글을 읽지 못했습니다. 다시 시도해 주세요."),
+      )
+      .mockResolvedValueOnce({ content: "읽음" });
+    const { result } = mountReader(reader, [crop("a")]);
+    await act(() => result.current.processCrops("ocr", ["a"]));
+    expect(result.current.cropJobs).toEqual([
+      expect.objectContaining({
+        cropId: "a",
+        state: "error",
+        error: "글을 읽지 못했습니다. 다시 시도해 주세요.",
+      }),
+    ]);
+    await act(() => result.current.retryCrop("a", "ocr"));
+    expect(result.current.crops[0].content).toBe("읽음");
+  });
+});

@@ -312,3 +312,39 @@
   align-items: center;
   gap: 8px;
 }
+
+/*
+ * 오늘 영어 «문제 추출» ③(2026-12-08) — 읽은 글은 줄바꿈 · 빈칸(_____ · (   )) · 문단 사이 빈 줄 · 대화 줄을
+ * 그대로 보인다. 색은 이 판의 것 그대로다(새 색 없음).
+ */
+.englishText {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.8;
+}
+.englishText + .englishText {
+  margin-top: 8px;
+}
+.englishOptionTable {
+  border-collapse: collapse;
+  line-height: 1.6;
+}
+.englishOptionTable th,
+.englishOptionTable td {
+  padding: 2px 14px 2px 0;
+  text-align: left;
+  vertical-align: top;
+  font-weight: 400;
+}
+.englishOptionTable thead th {
+  color: var(--review-muted);
+  font-size: 12px;
+}
+/* 고치기 칸은 내용만큼(`AutoGrowTextarea`) — 수학 칸의 최소 높이 · 손잡이를 쓰지 않는다 */
+.englishEditor textarea {
+  min-height: 0;
+  resize: none;
+}
+.englishEditor input[type="number"] {
+  width: 120px;
+}
