@@ -114,3 +114,66 @@ describe("빈 쪽", () => {
     expect(layout.columns.length).toBeLessThanOrEqual(2);
   });
 });
+
+/**
+ * 쪽 아래 꼬리말(«1학년 영어 8-3» · 학교 · 시험 정보)은 단의 글이 아니다 — 번호표를 안 찍는다(원장님 2026-12-08 «시험지 하단의
+ * 학교나 시험 정보도 크롭으로 이어지던데»). 영진고 8쪽 전부에서 꼬리말은 쪽 높이 93~94%, 두 단의 마지막 글줄이고,
+ * 쪽 가운데 홈을 가로질러 왼쪽 단의 짧은 조각(홈에 닿음) · 오른쪽 단의 짧은 조각(홈에서 시작)으로 잡혔다.
+ */
+describe("쪽 아래 꼬리말", () => {
+  const FOOT = 1028; // 쪽 높이 1100 의 93.5%
+  const footer = (page: ReturnType<typeof twoColumnPage>, y = FOOT) =>
+    textLine(page, 370, 432, y, 15);
+  const ids = (page: { grey: Uint8Array; W: number; H: number }) =>
+    pageLayout(page.grey, page.W, page.H).lines.map((l) => l.id);
+  const body = [
+    ...range(20, 1).map((k) => `L${k}`),
+    ...range(20, 1).map((k) => `R${k}`),
+  ];
+
+  it("두 단 — 가운데 홈을 가로지르는 짧은 마지막 글줄은 글줄에서 뺀다(본문 번호표는 그대로)", () => {
+    const page = twoColumnPage();
+    footer(page);
+    expect(ids(page)).toEqual(body);
+  });
+
+  it("쪽 아래가 아닌 자리의 같은 꼴은 그대로 둔다", () => {
+    const page = twoColumnPage();
+    footer(page, 850); // 쪽 높이의 77%
+    expect(ids(page)).toEqual([
+      ...range(21, 1).map((k) => `L${k}`),
+      ...range(21, 1).map((k) => `R${k}`),
+    ]);
+  });
+
+  it("한쪽 단에만 있는 짧은 조각은 꼬리말이 아니다", () => {
+    const page = twoColumnPage();
+    textLine(page, 340, 398, FOOT, 15); // 왼쪽 단 끝에 닿지만 오른쪽 단 짝이 없다
+    expect(ids(page)).toEqual([
+      ...range(21, 1).map((k) => `L${k}`),
+      ...range(20, 1).map((k) => `R${k}`),
+    ]);
+  });
+
+  it("그 아래 글줄이 더 있으면 꼬리말이 아니다", () => {
+    const page = twoColumnPage();
+    footer(page, 960);
+    textLine(page, T.left[0], T.left[1], 1040, 18);
+    expect(ids(page)).toEqual([
+      ...range(22, 1).map((k) => `L${k}`),
+      ...range(21, 1).map((k) => `R${k}`),
+    ]);
+  });
+
+  it("한 단 — 쪽 가운데의 짧은 마지막 글줄은 빼고, 왼쪽에 붙은 짧은 마지막 글줄은 둔다", () => {
+    const centered = blankPage(T.W, T.H);
+    const leftShort = blankPage(T.W, T.H);
+    for (const page of [centered, leftShort])
+      for (const k of range(20))
+        textLine(page, 60, 740, T.top + k * T.pitch, 18, k * 13);
+    textLine(centered, 370, 432, FOOT, 15);
+    textLine(leftShort, 60, 122, FOOT, 15);
+    expect(ids(centered)).toEqual(range(20, 1).map((k) => `L${k}`));
+    expect(ids(leftShort)).toEqual(range(21, 1).map((k) => `L${k}`));
+  });
+});

@@ -194,7 +194,96 @@ export interface EnglishExtractLayout {
   lines: EnglishExtractLine[];
 }
 
-/** 시험대 `label.mts` 의 글줄 이름 짓기 — 단마다 위에서 아래로 L1… / R1… */
+/** 꼬리말을 찾는 쪽 아래 띠 — 쪽 높이의 85% 아래에서 시작하는 글줄만 본다 */
+const FOOTER_ZONE = 0.85;
+/** 꼬리말 조각은 짧다 — 단 폭의 35% 이하(영진고 «1학년 영어 8-3» 조각은 9%) */
+const FOOTER_NARROW = 0.35;
+/** 조각이 가운데 홈에 «닿는다» — 단 끝에서 이만큼 안(px) */
+const FOOTER_TOUCH = 20;
+
+/** 글줄 하나의 잉크 가로 끝 [x0, x1](선 픽셀 제외) — 잉크가 없으면 null */
+function inkExtent(
+  ink: PageInk,
+  col: Column,
+  span: Span,
+): { x0: number; x1: number } | null {
+  const { W, grey, vrun, lineArt } = ink;
+  let x0 = Infinity,
+    x1 = -Infinity;
+  for (let y = span.a; y < span.b; y++)
+    for (let x = col.x0; x < col.x1; x++) {
+      const i = y * W + x;
+      if (grey[i] < DARK && vrun[i] < lineArt) {
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+      }
+    }
+  return x1 >= x0 ? { x0, x1 } : null;
+}
+
+/**
+ * 쪽 아래 꼬리말(«1학년 영어 8-3» · 학교 · 시험 정보) — 단의 글이 아니라 번호표를 찍지 않는다. 번호표가 없으니 모델이 영역의 끝으로
+ * 고를 수 없고, 안전장치(`segment.ts` 의 이어 붙이기)와 대략 상자 맞추기(`snap.ts`)도 닿지 못한다(원장님 2026-12-08 «시험지
+ * 하단의 학교나 시험 정보도 크롭으로 이어지던데 · 스마트하게 걸러내»).
+ * 꼬리말의 꼴 — 영진고 8쪽 전부에서 잰 것: 쪽 높이 93~94%, 그 단의 마지막 글줄, 쪽 가운데에 짧게 인쇄됐다.
+ *  - 두 단: 왼쪽 단의 짧은 조각이 단 오른쪽 끝(가운데 홈)에 닿고, 같은 높이에 오른쪽 단의 짧은 조각이 단 왼쪽 끝에서 시작한다.
+ *    (본문 글줄은 홈을 넘지 않는다 — 단을 가른 곳이 잉크가 가장 적은 홈이다.)
+ *  - 한 단: 짧은 글줄이 단 가운데에 있다.
+ * 쪽 아래 띠 밖이거나 그 아래 글줄이 더 있으면 꼬리말이 아니다 — 본문을 버리지 않는 쪽으로 좁게 잡는다.
+ * 돌려주는 것은 단마다 뺄 글줄의 차례(그 단 `detectLines` 결과의 번호).
+ */
+export function footerSpans(
+  ink: PageInk,
+  columns: readonly Column[],
+  spans: readonly Span[][],
+): Set<number>[] {
+  const drop = columns.map(() => new Set<number>());
+  const zone = ink.H * FOOTER_ZONE;
+  const lastOf = (c: number) => spans[c].length - 1;
+  const narrow = (c: number, e: { x0: number; x1: number }) =>
+    e.x1 - e.x0 + 1 <= (columns[c].x1 - columns[c].x0) * FOOTER_NARROW;
+  if (columns.length === 2) {
+    const [l, r] = [lastOf(0), lastOf(1)];
+    if (l < 0 || r < 0) return drop;
+    const [ls, rs] = [spans[0][l], spans[1][r]];
+    if (ls.a < zone || rs.a < zone) return drop;
+    // 같은 높이 — 두 조각의 세로 범위가 겹친다
+    if (ls.b <= rs.a || rs.b <= ls.a) return drop;
+    const le = inkExtent(ink, columns[0], ls);
+    const re = inkExtent(ink, columns[1], rs);
+    if (
+      le &&
+      re &&
+      narrow(0, le) &&
+      narrow(1, re) &&
+      le.x1 >= columns[0].x1 - FOOTER_TOUCH &&
+      re.x0 <= columns[1].x0 + FOOTER_TOUCH
+    ) {
+      drop[0].add(l);
+      drop[1].add(r);
+    }
+    return drop;
+  }
+  if (columns.length === 1) {
+    const last = lastOf(0);
+    if (last < 1) return drop;
+    const span = spans[0][last];
+    if (span.a < zone) return drop;
+    const extent = inkExtent(ink, columns[0], span);
+    const col = columns[0];
+    const width = col.x1 - col.x0;
+    if (
+      extent &&
+      narrow(0, extent) &&
+      Math.abs((extent.x0 + extent.x1) / 2 - (col.x0 + col.x1) / 2) <=
+        width * 0.08
+    )
+      drop[0].add(last);
+  }
+  return drop;
+}
+
+/** 시험대 `label.mts` 의 글줄 이름 짓기 — 단마다 위에서 아래로 L1… / R1…(쪽 아래 꼬리말은 빼고 — `footerSpans`) */
 export function pageLayout(
   grey: Uint8Array,
   W: number,
@@ -202,19 +291,23 @@ export function pageLayout(
 ): EnglishExtractLayout {
   const ink = pageInk(grey, W, H);
   const columns = detectColumns(ink, verticalRules(ink));
+  const spans = columns.map((c) => detectLines(ink, c));
+  const footers = footerSpans(ink, columns, spans);
   const lines: EnglishExtractLine[] = [];
   columns.forEach((c, ci) => {
     const prefix = columns.length === 1 ? "L" : ci === 0 ? "L" : "R";
-    detectLines(ink, c).forEach((s, k) =>
-      lines.push({
-        id: `${prefix}${k + 1}`,
-        col: ci,
-        x0: c.x0,
-        x1: c.x1,
-        y0: s.a,
-        y1: s.b,
-      }),
-    );
+    spans[ci]
+      .filter((_, k) => !footers[ci].has(k))
+      .forEach((s, k) =>
+        lines.push({
+          id: `${prefix}${k + 1}`,
+          col: ci,
+          x0: c.x0,
+          x1: c.x1,
+          y0: s.a,
+          y1: s.b,
+        }),
+      );
   });
   return { W, H, ink, columns, lines };
 }
