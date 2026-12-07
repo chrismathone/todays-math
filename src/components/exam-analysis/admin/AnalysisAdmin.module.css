@@ -1,0 +1,1097 @@
+/*
+ * mathlab «분석 관리» 옮김 — 차례 · 문구 · 계산은 원본, 색 · 면 · 글자는 오늘의수학(DESIGN.md).
+ * 원장님 2026-12-07 «내부 스타일을 오늘 수학 스타일로»: 그라데이션 · 색 아이콘 · 카드 그림자 없음,
+ * 분류(유형 · 활동 종류)는 색 없는 칩, 상태(대기 · 해결 · 신뢰도 · 적용)만 뜻이 있어 상태색 + 글자,
+ * 난이도는 코발트 밝기 계단. 글자 크기는 24 / 18 / 16 / 14 / 12 만.
+ * 작업실은 `.workspace button` 에 44px 높이를 준다 — 표 안의 작은 단추는 `.root button.x[type]` 로 풀고,
+ * 표 · 거르기 부품(PrivateLibrary)이 `.library button · input` 에 주는 값은 같은 방식으로 덮는다.
+ * 이 파일은 시안(`dev/exam-analysis-hifi/AnalysisAdmin.module.css`)을 옮긴 것이다 — «문제은행 원문» 칸은 뺐고
+ * (조정자 2026-12-07 ⑤), 탭 셋(학교 · 업로드 정리 · 품질 지표)의 칸을 끝에 더했다.
+ */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  /* 시험지 화면 폭 W3 «넓게» — 1,500px 까지(원장님 2026-12-07) */
+  max-width: 1500px;
+  min-width: 0;
+  color: var(--learn-ink);
+}
+.root .tabs[role="tablist"] {
+  margin: 0;
+}
+.body {
+  min-width: 0;
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+/* 원본 간격 — 레퍼런스 24 · 피드백/학습 32 · 난이도 보정 20 */
+.panel[data-tab="feedback"] {
+  gap: 32px;
+}
+.panel[data-tab="calibration"] {
+  gap: 20px;
+}
+.panel[data-tab="teachers"] {
+  gap: 0;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.faint {
+  margin: 0;
+  color: var(--learn-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.mono {
+  color: var(--learn-muted);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+.note {
+  margin-top: 8px;
+}
+.lead {
+  margin: 0;
+  color: var(--learn-muted);
+  font-size: 14px;
+}
+
+/* 절 머리 — 제목 + 오른쪽 단추 */
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+}
+.sectionHead h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* 카드 — 원본 `bg-white border rounded-sm p-4` */
+.card {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--learn-track);
+  border-radius: 10px;
+  background: var(--learn-surface);
+}
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.empty.bare {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.empty {
+  margin: 0;
+  padding: 32px 16px;
+  border: 1px solid var(--learn-track);
+  border-radius: 10px;
+  background: var(--learn-surface);
+  color: var(--learn-muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+/* 숫자 칸 — 레퍼런스 현황 · 보정 요약 */
+.stats,
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+}
+.stats {
+  gap: 16px;
+}
+.kpis {
+  gap: 12px;
+}
+.stat {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--learn-track);
+  border-radius: 10px;
+  background: var(--learn-surface);
+}
+.stat dt {
+  margin-bottom: 4px;
+  color: var(--learn-muted);
+  font-size: 12px;
+}
+.stat dd {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+.stat dd[data-tone="warn"] {
+  color: var(--learn-warning);
+}
+.stat dd[data-tone="ok"] {
+  color: var(--learn-done);
+}
+.stat dd[data-tone="err"] {
+  color: var(--learn-danger);
+}
+.stat dd.kpiNote {
+  margin-top: 2px;
+  color: var(--learn-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.stat dd.kpiNote[data-tone="ok"] {
+  color: var(--learn-done);
+  font-weight: 600;
+}
+.stat dd.kpiNote[data-tone="warn"] {
+  color: var(--learn-warning);
+  font-weight: 600;
+}
+.stat dd.kpiNote[data-tone="err"] {
+  color: var(--learn-danger);
+  font-weight: 600;
+}
+
+/* 칩 — 기본은 색 없는 분류. 뜻이 있는 것만 data-tone 으로 상태색(항상 글자와 함께) */
+.chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--learn-neutral);
+  color: var(--learn-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.chip[data-tone="ok"] {
+  background: var(--learn-done-bg);
+  color: var(--learn-done);
+}
+.chip[data-tone="info"] {
+  background: var(--learn-soft);
+  color: var(--learn-accent);
+}
+.chip[data-tone="warn"] {
+  background: var(--learn-warning-bg);
+  color: var(--learn-warning);
+}
+.chip[data-tone="err"] {
+  background: var(--learn-danger-bg);
+  color: var(--learn-danger);
+}
+
+/* 레퍼런스 카드 */
+.refRow,
+.patternRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+.refMain,
+.patternMain {
+  display: flex;
+  flex: 1 1 360px;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.refMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.refNo {
+  font-size: 14px;
+  font-weight: 700;
+}
+.refPaper {
+  margin: 0;
+  color: var(--learn-accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+.refPaper .faint {
+  font-weight: 400;
+}
+.refTopic,
+.refComment {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.refComment {
+  color: var(--learn-muted);
+}
+.refActions {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.root input.noteInput {
+  flex: 1 1 160px;
+  width: 200px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--learn-control);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--learn-ink);
+  font: inherit;
+  font-size: 14px;
+}
+.root input.noteInput:focus-visible {
+  outline: 3px solid var(--learn-accent);
+  outline-offset: 0;
+  border-color: var(--learn-accent);
+}
+.root .dangerFill {
+  background: var(--learn-danger);
+}
+.root .dangerFill:hover {
+  background: color-mix(in srgb, var(--learn-danger) 82%, #000);
+}
+.root .dangerText {
+  color: var(--learn-danger);
+}
+.root .dangerText:hover {
+  border-color: var(--learn-danger);
+}
+.root .squareButton {
+  width: 44px;
+  padding: 0;
+}
+
+/* 학습 패턴 카드 */
+.patternType {
+  font-size: 16px;
+  font-weight: 700;
+}
+.card[data-off] {
+  background: var(--learn-bg);
+}
+.card[data-off] .patternType,
+.card[data-off] .refTopic {
+  color: var(--learn-muted);
+}
+/* 켜고 끄기 — 스위치. 켜짐은 코발트 + 손잡이 오른쪽, 이름에 «활성화 · 비활성화»가 읽힌다 */
+.root button.switchButton[type] {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.track {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  border-radius: 10px;
+  background: var(--learn-control);
+}
+.track::after {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  content: "";
+  transition: transform 120ms ease;
+}
+.switchButton[aria-checked="true"] .track {
+  background: var(--learn-accent);
+}
+.switchButton[aria-checked="true"] .track::after {
+  transform: translateX(16px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .track::after {
+    transition: none;
+  }
+}
+
+/* 난이도 보정 안내 */
+.guide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+.guide p {
+  flex: 1 1 360px;
+  max-width: 672px;
+  margin: 0;
+  color: var(--learn-muted);
+  font-size: 14px;
+  line-height: 1.7;
+  word-break: keep-all;
+}
+.guide strong {
+  color: var(--learn-ink);
+}
+
+/* 표 — 거르기 · 표 부품(PrivateLibrary)의 표를 그대로 쓰고 칸 너비 · 정렬만 */
+.root .table th,
+.root .table td {
+  padding: 12px 14px;
+}
+/* PrivateLibrary 의 표는 폭 800 이하에서 «내 시험지» 전용 카드 줄(grid-template-areas)로 바뀐다.
+   이 표들은 그 칸 이름이 없으니 모든 폭에서 표로 둔다 — 좁으면 .scroll 이 가로로 민다. */
+.root .table.table {
+  display: table;
+}
+.root .table.table tbody {
+  display: table-row-group;
+}
+.root .table.table thead {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+}
+.root .table.table tbody tr {
+  display: table-row;
+  padding: 0;
+  border-bottom: 0;
+}
+.root .table.table td {
+  border-bottom: 1px solid var(--learn-track);
+}
+.root .table.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.table col.colNo {
+  width: 80px;
+}
+.table col.colKind {
+  width: 110px;
+}
+.table col.colStatus {
+  width: 90px;
+}
+.table col.colDate {
+  width: 120px;
+}
+.table col.colNum {
+  width: 80px;
+}
+.table col.colWide {
+  width: 100px;
+}
+.table col.colId {
+  width: 110px;
+}
+.table col.colCount {
+  width: 76px;
+}
+.table col.colRecent {
+  width: 104px;
+}
+.table col.colLog {
+  width: 116px;
+}
+.root .center {
+  text-align: center;
+}
+.root .right {
+  text-align: right;
+}
+.strong {
+  font-weight: 700;
+}
+.root .table td.ellipsis {
+  overflow: hidden;
+  color: var(--learn-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.numeric {
+  font-variant-numeric: tabular-nums;
+}
+.root .table td[data-zero] {
+  color: var(--learn-muted);
+  font-weight: 400;
+}
+.scroll {
+  overflow-x: auto;
+}
+.teacherTable {
+  min-width: 640px;
+}
+.count {
+  font-weight: 600;
+}
+.count[data-zero] {
+  color: var(--learn-muted);
+  font-weight: 400;
+}
+
+/* 강사 — 이름 고치기 */
+.nameCell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  min-width: 0;
+}
+.nameText {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.root input.nameInput {
+  flex: 1 1 96px;
+  width: 128px;
+  max-width: 160px;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--learn-accent);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--learn-ink);
+  font: inherit;
+  font-size: 14px;
+}
+.root input.nameInput:focus-visible {
+  outline: 3px solid var(--learn-accent);
+  outline-offset: 0;
+}
+.root button.iconBtn[type] {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--learn-muted);
+}
+.root button.iconBtn[type]:hover:not(:disabled) {
+  border: 0;
+  background: var(--learn-neutral);
+  color: var(--learn-ink);
+}
+.root button.logButton[type] {
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+/* 활동 로그 — 고르기 창 안 */
+.log {
+  margin: 0;
+  padding: 4px 20px;
+  list-style: none;
+}
+.log li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--learn-neutral);
+}
+.log li:last-child {
+  border-bottom: 0;
+}
+.logType {
+  width: 64px;
+  text-align: center;
+}
+.logSchool {
+  max-width: 140px;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.logTitle {
+  flex: 1 1 200px;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--learn-muted);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 고르기 창 머리 — 이름 옆에 붙이고 닫기 단추만 오른쪽 끝에 둔다 */
+.titleAside {
+  margin-right: auto;
+}
+.footRight {
+  margin-left: auto;
+}
+
+/* 알림 — 원본의 toast */
+.toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 40;
+  max-width: min(360px, calc(100vw - 48px));
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--learn-ink);
+  border-radius: 10px;
+  background: var(--learn-ink);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+.toast[data-tone="warn"] {
+  border-color: var(--learn-warning);
+  background: var(--learn-warning-bg);
+  color: var(--learn-warning);
+}
+.toast[data-tone="err"] {
+  border-color: var(--learn-danger);
+  background: var(--learn-danger-bg);
+  color: var(--learn-danger);
+}
+.toast:empty {
+  display: none;
+}
+
+@media (max-width: 1050px) {
+  .root .table th,
+  .root .table td {
+    padding: 10px 8px;
+  }
+  .table col.colId {
+    width: 92px;
+  }
+  .table col.colCount {
+    width: 64px;
+  }
+  .table col.colRecent {
+    width: 88px;
+  }
+  .table col.colLog {
+    width: 96px;
+  }
+  .root button.logButton[type] {
+    padding: 0 8px;
+  }
+}
+@media (max-width: 760px) {
+  .kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stats {
+    gap: 8px;
+  }
+  .stat {
+    padding: 12px;
+  }
+}
+
+/* ══ 탭 셋 — 학교 · 업로드 정리 · 품질 지표(mathlab `admin/{schools,exam-uploads,evolution}` 의 짜임) ══ */
+
+.panel[data-tab="schools"],
+.panel[data-tab="uploads"] {
+  gap: 16px;
+}
+.stats[data-cols="4"],
+.kpis[data-cols="4"] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.kpis[data-cols="5"] {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.kpis[data-cols="6"] {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.stat dd.statSmall {
+  font-size: 18px;
+}
+/* 숫자 칸이 단추인 것 — 업로드 정리 «학교 매핑»(누르면 미매핑만) */
+.root button.statButton[type] {
+  display: block;
+  min-height: 0;
+  padding: 16px;
+  border: 1px solid var(--learn-track);
+  border-radius: 10px;
+  background: var(--learn-surface);
+  color: var(--learn-ink);
+  font: inherit;
+  text-align: left;
+}
+.root button.statButton[type]:hover:not(:disabled) {
+  border-color: var(--learn-accent);
+}
+.root button.statButton[aria-pressed="true"] {
+  border-color: var(--learn-warning);
+  background: var(--learn-warning-bg);
+}
+.statButton > span {
+  display: block;
+}
+.statButton > span:first-child {
+  margin-bottom: 4px;
+  color: var(--learn-muted);
+  font-size: 12px;
+}
+.statButton > span:last-child {
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.statButton [data-tone="ok"] {
+  color: var(--learn-done);
+}
+.statButton [data-tone="warn"] {
+  color: var(--learn-warning);
+}
+
+/* 칩 줄 */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.arrow {
+  color: var(--learn-muted);
+}
+
+/* 줄 세우기 — 칸 머리 안의 단추(행이 아니라 단추가 누르는 곳이다 · D-30) */
+.root button.sortButton[type] {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+}
+.root button.sortButton[type]:hover:not(:disabled) {
+  border: 0;
+  background: transparent;
+  color: var(--learn-accent);
+}
+.sortMark {
+  color: var(--learn-muted);
+  font-size: 12px;
+}
+.table col.colCheck {
+  width: 48px;
+}
+.table col.colSchoolType {
+  width: 100px;
+}
+.table col.colNearby {
+  width: 128px;
+}
+.root .table input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+}
+.sub {
+  display: block;
+  color: var(--learn-muted);
+  font-size: 12px;
+}
+.cellTitle {
+  display: block;
+  max-width: 280px;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.root button.rowButton[type] {
+  min-height: 36px;
+  padding: 0 10px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.tools > span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* 학교 — 주변 학교(행 아래 펼침) */
+.root .table.table td.nearbyCell {
+  padding: 0;
+  background: var(--learn-bg);
+}
+.nearby {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 20px;
+}
+.nearbyHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.nearbyHead h4 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+.nearbyHead h4 > span:not(.chip) {
+  color: var(--learn-muted);
+  font-weight: 400;
+}
+.labels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+.labels > b {
+  font-size: 12px;
+}
+.subTable {
+  width: 100%;
+  border: 1px solid var(--learn-track);
+  border-radius: 8px;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--learn-surface);
+  font-size: 14px;
+  table-layout: fixed;
+}
+.subTable th,
+.subTable td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--learn-neutral);
+  text-align: left;
+}
+.subTable th {
+  color: var(--learn-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.subTable tr:last-child td {
+  border-bottom: 0;
+}
+.subTable td.groupRow {
+  background: var(--learn-bg);
+  color: var(--learn-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.subTable col.colDistance {
+  width: 84px;
+}
+.subTable col.colDistrict {
+  width: 120px;
+}
+.subTable col.colFoundation {
+  width: 72px;
+}
+.subTable col.colExam {
+  width: 30%;
+}
+.subTable col.colRemove {
+  width: 56px;
+}
+.addSearch {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 360px;
+}
+.root input.addInput {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--learn-control);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--learn-ink);
+  font: inherit;
+  font-size: 14px;
+}
+.root input.addInput:focus-visible {
+  outline: 3px solid var(--learn-accent);
+  outline-offset: 0;
+  border-color: var(--learn-accent);
+}
+.addResults {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.root button.addResult[type] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  font-size: 14px;
+  text-align: left;
+}
+
+/* 품질 지표 — 절(왼쪽 줄의 색이 «작동 · 수집 · 참고»를 가른다) */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--learn-track);
+  border-left: 4px solid var(--learn-track);
+  border-radius: 10px;
+  background: var(--learn-surface);
+}
+.section[data-tone="ok"] {
+  border-left-color: var(--learn-done);
+}
+.section[data-tone="warn"] {
+  border-left-color: var(--learn-warning);
+}
+.section > header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+.section > header p {
+  margin: 4px 0 0;
+  color: var(--learn-muted);
+  font-size: 14px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+.subHead {
+  margin: 0 0 6px;
+  color: var(--learn-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.fieldGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.fieldCard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--learn-track);
+  border-radius: 8px;
+}
+.fieldCardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.fieldCardHead > span:last-child {
+  font-size: 12px;
+  font-weight: 600;
+}
+.fieldCardHead [data-tone="ok"],
+.warnLine[data-tone="ok"] {
+  color: var(--learn-done);
+}
+.fieldCardHead [data-tone="warn"],
+.warnLine {
+  color: var(--learn-warning);
+}
+.fieldCardHead [data-tone="err"] {
+  color: var(--learn-danger);
+}
+.fieldCardHead > span:last-child:not([data-tone]) {
+  color: var(--learn-muted);
+  font-weight: 400;
+}
+.bias {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.warnLine {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+.pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 2px 8px;
+  border: 1px solid var(--learn-track);
+  border-radius: 6px;
+  font-size: 12px;
+}
+.pair > span {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.events {
+  display: flex;
+  flex-direction: column;
+  max-height: 256px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.events li,
+.rows li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--learn-neutral);
+  font-size: 12px;
+}
+.events li:last-child,
+.rows li:last-child {
+  border-bottom: 0;
+}
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.push {
+  margin-left: auto;
+  font-weight: 700;
+}
+
+@media (max-width: 1050px) {
+  .kpis[data-cols="5"],
+  .kpis[data-cols="6"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .stats[data-cols="4"],
+  .kpis[data-cols="4"],
+  .kpis[data-cols="5"],
+  .kpis[data-cols="6"],
+  .fieldGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* 지점 고르기 — 고르기 창(PickerDialog · D-159) 안. 창은 맨 위 층이라 `.root` 밖이다 */
+.pickList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 12px 20px 20px;
+  list-style: none;
+}
+.pickList button.pickButton[type] {
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  font-size: 14px;
+  text-align: left;
+}
+.pickList button.pickButton[aria-pressed="true"] {
+  border-color: var(--learn-accent);
+  color: var(--learn-accent);
+}
+.picked {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* 지우기 확인 — 계정 관리의 «삭제 확인»과 같은 자리(단추 아래 한 칸) */
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--learn-danger);
+  border-radius: 10px;
+  background: var(--learn-danger-bg);
+}
+.confirm p {
+  margin: 0;
+  font-size: 14px;
+  word-break: keep-all;
+}
+.confirm > span {
+  display: flex;
+  gap: 8px;
+}
