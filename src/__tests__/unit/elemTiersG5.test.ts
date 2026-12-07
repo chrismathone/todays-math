@@ -1182,7 +1182,20 @@ describe("[초5 1-2] 난이도 4단 확대 (D-72 3차)", () => {
 
       const app = problem("1-2-2", "응용", seed);
       if (app.content.includes("곱셈식")) {
-        const [c, p, q] = nums(app.content) as [number, number, number];
+        // a31ad5254(2026-10-20 초5 블라인드 풀이)부터 발문이 «두 곱셈식»이다 —
+        // «$c$의 약수 …  $1\times c=c$, $p\times q=c$» 라 수가 c · 1 · c · c · p · q · c 차례로 나온다.
+        const appNums = nums(app.content);
+        expect(appNums, app.content).toHaveLength(7);
+        const [c, one, c1, c2, p, q, c3] = appNums as [
+          number,
+          number,
+          number,
+          number,
+          number,
+          number,
+          number,
+        ];
+        expect([one, c1, c2, c3], app.content).toEqual([1, c, c, c]);
         expect(p * q, app.content).toBe(c);
         expect(nums(app.answer), app.content).toEqual([
           1,
