@@ -1,4 +1,5 @@
 import "server-only";
+import { SCAN_READ_TAGS } from "@/contracts/conceptBlankScan.contract";
 
 /** Only the first JSON value: never skip a damaged value in favour of a later answer.
  * Scan balanced containers with quoted/escaped braces; do not use a greedy brace regex. */
@@ -74,10 +75,7 @@ export const SCAN_READ_OUTPUT_SCHEMA = object({
       text: string,
       tags: {
         type: "array",
-        items: {
-          type: "string",
-          enum: ["clear", "faint", "erased", "outside", "red-overlap", "blank"],
-        },
+        items: { type: "string", enum: [...SCAN_READ_TAGS] },
       },
     }),
   },
@@ -94,10 +92,7 @@ export const SCAN_READ_LINES_OUTPUT_SCHEMA = object({
       lines: { type: "array", items: string },
       tags: {
         type: "array",
-        items: {
-          type: "string",
-          enum: ["clear", "faint", "erased", "outside", "red-overlap", "blank"],
-        },
+        items: { type: "string", enum: [...SCAN_READ_TAGS] },
       },
     }),
   },

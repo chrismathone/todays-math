@@ -1386,4 +1386,74 @@ describe("Studio 쪽 차례 연결", () => {
     );
     expect(state.save.mock.calls.at(-1)?.[0].crops).toEqual(crops);
   });
+
+  // 원장님 2026-12-04 «'이 순서로 시작' 하면 자동으로 전체 인식 진행»
+  it("«이 순서로 시작»은 남긴 쪽 전체를 차례대로 한 번 인식에 넣는다", async () => {
+    await upload();
+    fireEvent.click(screen.getAllByRole("button", { name: /선택/ })[1]);
+    fireEvent.click(screen.getByRole("button", { name: "맨 앞" }));
+    fireEvent.click(screen.getByRole("button", { name: "이 순서로 시작 →" }));
+    await waitFor(() => expect(state.recognize).toHaveBeenCalledTimes(1));
+    const [tasks, options] = state.recognize.mock.calls[0] as [
+      StudioAiPageTask[],
+      { force?: boolean },
+    ];
+    expect(tasks.map((task) => task.page)).toEqual([2, 1]);
+    // 이미 끝난 쪽을 다시 부르지 않는다 — 강제 재인식이 아니다.
+    expect(options?.force).toBeFalsy();
+  });
+
+  it("«이 순서로 시작»의 자동 인식은 이미 문항 상자가 있는 쪽을 다시 부르지 않는다", async () => {
+    state.saved = {
+      data: savedSession({
+        sources: [{ id: "a", name: "본문.pdf", kind: "sample", pages: 2 }],
+        crops: [workedPages()[0]],
+        step: "order",
+        pageOrder: [
+          { sourceId: "a", page: 1, out: false },
+          { sourceId: "a", page: 2, out: false },
+        ],
+      }),
+      originals: new Map(),
+    };
+    open();
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "이 순서로 시작 →" }),
+      ).toBeEnabled(),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "이 순서로 시작 →" }));
+    await waitFor(() => expect(state.recognize).toHaveBeenCalledTimes(1));
+    const tasks = state.recognize.mock.calls[0][0] as StudioAiPageTask[];
+    expect(tasks.map((task) => [task.sourceId, task.page])).toEqual([["a", 2]]);
+  });
+
+  it("쪽을 다 인식한 뒤 다시 «이 순서로 시작»을 눌러도 새 인식을 부르지 않는다", async () => {
+    state.saved = {
+      data: savedSession({
+        sources: [{ id: "a", name: "본문.pdf", kind: "sample", pages: 2 }],
+        crops: workedPages(),
+        step: "order",
+        pageOrder: [
+          { sourceId: "a", page: 1, out: false },
+          { sourceId: "a", page: 2, out: false },
+        ],
+      }),
+      originals: new Map(),
+    };
+    open();
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "이 순서로 시작 →" }),
+      ).toBeEnabled(),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "이 순서로 시작 →" }));
+    await screen.findByRole("combobox", { name: "페이지 선택" });
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: /전체 페이지 자동 인식/ }),
+      ).toBeEnabled(),
+    );
+    expect(state.recognize).not.toHaveBeenCalled();
+  });
 });

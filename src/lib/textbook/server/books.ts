@@ -38,10 +38,52 @@ const BOOK_SUMMARY_SQL = `
          ${isoColumn(`t."created_at"`)} AS "createdAt", ${isoColumn(`t."updated_at"`)} AS "updatedAt",
          (SELECT d."id" FROM "textbook_edition" d WHERE d."textbook_id" = t."id" AND d."status" = 'draft') AS "draftEditionId",
          (SELECT p."id" FROM "textbook_edition" p WHERE p."textbook_id" = t."id" AND p."status" = 'published'
-           ORDER BY p."ordinal" DESC LIMIT 1) AS "latestPublishedEditionId"
-    FROM "textbook" t JOIN "user" o ON o."id" = t."user_id"`;
+           ORDER BY p."ordinal" DESC LIMIT 1) AS "latestPublishedEditionId",
+         t."school_level" AS "schoolLevel", t."grade" AS "grade", t."semester" AS "semester",
+         ae."id" AS "overviewEditionId", ae."outline" AS "outline",
+         (SELECT count(*)::int FROM "textbook_section" s WHERE s."edition_id" = ae."id") AS "sectionCount",
+         (SELECT count(*)::int FROM "textbook_item" i WHERE i."edition_id" = ae."id") AS "problemCount"
+    FROM "textbook" t JOIN "user" o ON o."id" = t."user_id"
+    LEFT JOIN LATERAL (
+      SELECT e."id", e."outline" FROM "textbook_edition" e
+       WHERE e."textbook_id" = t."id"
+         AND ((t."user_id" = $1::uuid AND e."status" = 'draft') OR e."status" = 'published')
+       ORDER BY (t."user_id" = $1::uuid AND e."status" = 'draft') DESC, e."ordinal" DESC
+       LIMIT 1
+    ) ae ON true`;
 
-type BookSummaryRow = Omit<TextbookBookSummary, "isOwner">;
+type BookSummaryRow = Omit<TextbookBookSummary, "isOwner" | "overview"> & {
+  schoolLevel: string | null;
+  grade: number | null;
+  semester: number | null;
+  overviewEditionId: string | null;
+  outline: unknown;
+  sectionCount: number | null;
+  problemCount: number | null;
+};
+
+/** 판본 목차(outline.units[].goals)에서 처음 · 끝 소단원과 소단원 수를 읽는다 */
+function overviewOf(row: BookSummaryRow): TextbookBookSummary["overview"] {
+  if (!row.overviewEditionId) return null;
+  const outline = (
+    typeof row.outline === "string" ? JSON.parse(row.outline) : row.outline
+  ) as { units?: Array<{ goals?: unknown }> } | null;
+  const goals = (outline?.units ?? []).flatMap((unit) =>
+    Array.isArray(unit.goals)
+      ? unit.goals.filter((goal): goal is string => typeof goal === "string")
+      : [],
+  );
+  return {
+    schoolLevel: row.schoolLevel,
+    grade: row.grade,
+    semester: row.semester,
+    firstSection: goals[0]?.slice(0, 300) ?? null,
+    lastSection: goals.at(-1)?.slice(0, 300) ?? null,
+    sectionUnitCount: goals.length,
+    problemCount: Number(row.problemCount ?? 0),
+    sectionCount: Number(row.sectionCount ?? 0),
+  };
+}
 
 /** 남의 책이면 초안의 존재를 알리지 않는다 — 공유되는 것은 발행본뿐이다 */
 function toSummary(
@@ -49,10 +91,21 @@ function toSummary(
   actor: TextbookActor,
 ): TextbookBookSummary {
   const isOwner = row.ownerId === actor.id;
+  const {
+    schoolLevel: _schoolLevel,
+    grade: _grade,
+    semester: _semester,
+    overviewEditionId: _overviewEditionId,
+    outline: _outline,
+    sectionCount: _sectionCount,
+    problemCount: _problemCount,
+    ...summary
+  } = row;
   return {
-    ...row,
+    ...summary,
     isOwner,
     draftEditionId: isOwner ? row.draftEditionId : null,
+    overview: overviewOf(row),
   };
 }
 

@@ -309,9 +309,9 @@ describe("whole-page reading and semantic grading", () => {
       ids,
     );
     expect(rows).toEqual([
-      { id: "a", status: "read", text: "쓴 답" },
-      { id: "b", status: "unreadable", text: "" },
-      { id: "c", status: "unreadable", text: "" },
+      { id: "a", status: "read", text: "쓴 답", tags: [] },
+      { id: "b", status: "unreadable", text: "", tags: [] },
+      { id: "c", status: "unreadable", text: "", tags: [] },
     ]);
     expect(
       normalizeScanRead(
@@ -324,6 +324,40 @@ describe("whole-page reading and semantic grading", () => {
         ids,
       )[0]!.status,
     ).toBe("unreadable");
+  });
+
+  // 원장님 2026-12-07 «? 이유 저장도 진행해» — 읽는 모델이 칸마다 돌려주는 표지를 버리지 않는다. 판정에는 쓰지 않는 관찰 기록이라
+  // 모르는 값 · 겹친 값 · 깨진 꼴은 표지만 걷고, 읽은 글과 상태는 그대로 둔다.
+  it("keeps the reader's marks per box — known values once, in a fixed order — without letting them touch the reading", () => {
+    const ids = ["a", "b", "c", "d"];
+    const rows = normalizeScanRead(
+      JSON.stringify({
+        slots: [
+          {
+            id: "a",
+            status: "uncertain",
+            text: "삼각형",
+            tags: ["erased", "faint", "bogus", "faint"],
+          },
+          { id: "b", status: "read", text: "쓴 답", tags: "faint" },
+          { id: "c", status: "blank", text: "모순", tags: ["red-overlap"] },
+          { id: "d", status: "read", text: "쓴 답" },
+        ],
+      }),
+      ids,
+    );
+    expect(rows).toEqual([
+      {
+        id: "a",
+        status: "uncertain",
+        text: "삼각형",
+        tags: ["faint", "erased"],
+      },
+      { id: "b", status: "read", text: "쓴 답", tags: [] },
+      // 읽기는 깨져 «못 읽음»으로 내리되, 그 칸에서 본 표지는 남긴다
+      { id: "c", status: "unreadable", text: "", tags: ["red-overlap"] },
+      { id: "d", status: "read", text: "쓴 답", tags: [] },
+    ]);
   });
 
   it("sends exactly one whole image, no answer key, and fails before a call on oversized images", async () => {

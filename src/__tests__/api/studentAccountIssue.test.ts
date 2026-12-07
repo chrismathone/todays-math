@@ -11,14 +11,13 @@
  * learn-screens 브리프 §1.3 이 더한 것: GET 은 계정이 없어도 **퇴원 여부**를 준다(칸이 «퇴원 — 로그인 막힘»을
  * 그린다) · 계정 상태에 «지금 보는 원장님이 발급했나»(시안 «9월 15일 · 원장님»).
  *
- * 다시 발급 번호는 고정 난수로 뽑게 해서(`generateInitialPassword` 대역) **그 번호를 찾아 다닌다.**
- * 네 자리 숫자는 UUID·bcrypt 해시·시각 안에 우연히 들어 있을 수 있어서, 그 셋을 먼저 걷어 내고 찾는다.
+ * 초기 비밀번호는 발급 · 다시 발급 모두 기본 비밀번호다(D-165 — `STUDENT_DEFAULT_PASSWORD`) — **그 글을 찾아 다닌다.**
+ * 무작위 번호 뽑기(`generateInitialPassword`)는 대역이 부르면 던진다 — 발급이 연락처나 난수로 돌아가지 않았나를 지킨다.
+ * UUID·bcrypt 해시·시각은 먼저 걷어 내고 찾는다.
  */
-import { compare } from "bcryptjs";
+import { compare, hash } from "bcryptjs";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
-const pins = vi.hoisted(() => ({ queue: [] as string[] }));
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/session", () => ({ getSessionUser: vi.fn() }));
@@ -30,9 +29,7 @@ vi.mock("@/lib/db", async () => {
 vi.mock("@/lib/concept/initialPassword", async (orig) => ({
   ...(await orig<object>()),
   generateInitialPassword: vi.fn(() => {
-    const next = pins.queue.shift();
-    if (!next) throw new Error("시험이 뽑을 번호를 안 넣었다");
-    return next;
+    throw new Error("발급은 무작위 번호를 뽑지 않는다 — D-165");
   }),
 }));
 
@@ -44,6 +41,7 @@ import {
 import { POST as reissueRoute } from "@/app/api/students/[id]/account/password/route";
 import {
   STUDENT_ACCOUNT_WITHDRAWN_MESSAGES,
+  STUDENT_DEFAULT_PASSWORD,
   STUDENT_LOGIN_MESSAGES,
   studentAccountIssueResponseSchema,
   studentAccountPanelResponseSchema,
@@ -66,9 +64,10 @@ import {
 import { prismaTestDouble } from "@/mocks/prismaTestDouble";
 
 const ORIGIN = "http://localhost:3000";
-const PIN = "7392";
-const PIN2 = "4816";
-const BRANCH_PASSWORD = "0042";
+/** 학생 연락처 끝 4자리 — D-165 뒤로는 비밀번호가 아니다 */
+const CONTACT_TAIL = "0042";
+/** 학생이 첫 로그인에서 바꾼 번호 */
+const CHANGED_PIN = "5821";
 const BRANCH = "00000000-0000-4000-8000-000000000101";
 
 /** 남의 반(USER_OTHER_ID 소유 CLASS_OTHER) 학생 — 픽스처에 없어 시험이 만든다 */
@@ -91,7 +90,6 @@ beforeEach(async () => {
   resetLearnTestDouble();
   logs.length = 0;
   captureConsole();
-  pins.queue = [PIN, PIN2];
   vi.mocked(getSessionUser).mockResolvedValue({
     id: USER_TEACHER_ID,
     email: "teacher@example.test",
@@ -114,7 +112,7 @@ beforeEach(async () => {
   for (const student of students)
     await prismaTestDouble.student.update({
       where: { id: student.id },
-      data: { phoneLast4: BRANCH_PASSWORD },
+      data: { phoneLast4: CONTACT_TAIL },
     });
   const classes = await prismaTestDouble.class.findMany({
     where: { userId: USER_OTHER_ID },
@@ -124,7 +122,7 @@ beforeEach(async () => {
       data: {
         classId: classes[0]!.id,
         name: "남의반학생",
-        phoneLast4: BRANCH_PASSWORD,
+        phoneLast4: CONTACT_TAIL,
         schoolLevel: null,
         schoolGrade: null,
         eywaStudentId: null,
@@ -215,7 +213,7 @@ describe("발급 — 지점 관리자 이상 · 한 명씩", () => {
     expect(body.data).toMatchObject({
       studentId: MOCK_STUDENT_1.id,
       loginId: "seo-01",
-      initialPassword: BRANCH_PASSWORD,
+      initialPassword: STUDENT_DEFAULT_PASSWORD,
       mustChangePassword: true,
     });
     const [row] = learnRows.studentAccounts();
@@ -226,7 +224,10 @@ describe("발급 — 지점 관리자 이상 · 한 명씩", () => {
       mustChangePassword: true,
       disabledAt: null,
     });
-    expect(await compare(BRANCH_PASSWORD, row!.passwordHash)).toBe(true);
+    expect(await compare(STUDENT_DEFAULT_PASSWORD, row!.passwordHash)).toBe(
+      true,
+    );
+    expect(await compare(CONTACT_TAIL, row!.passwordHash)).toBe(false);
   });
 
   it("지점 관리자 권한이 없는 독립 계정은 발급할 수 없다", async () => {
@@ -325,23 +326,29 @@ describe("발급 — 지점 관리자 이상 · 한 명씩", () => {
     expect(res.status).toBe(403);
     expect(learnRows.studentAccounts()).toEqual([]);
   });
-  it("연락처가 없으면 비밀번호를 임의 생성하지 않고 409로 안내한다", async () => {
+  it("연락처가 없어도 기본 비밀번호로 발급한다 (D-165)", async () => {
     await prismaTestDouble.student.update({
       where: { id: MOCK_STUDENT_1.id },
       data: { phoneLast4: null },
     });
     const response = await issue(MOCK_STUDENT_1.id, "김민서");
-    expect(response.status).toBe(409);
-    expect((await response.json()).error.message).toContain("전화번호");
-    expect(learnRows.studentAccounts()).toEqual([]);
+    expect(response.status).toBe(201);
+    const body = studentAccountIssueResponseSchema.parse(await response.json());
+    expect(body.data.initialPassword).toBe(STUDENT_DEFAULT_PASSWORD);
+    const [row] = learnRows.studentAccounts();
+    expect(row).toMatchObject({ loginId: "김민서", mustChangePassword: true });
+    expect(await compare(STUDENT_DEFAULT_PASSWORD, row!.passwordHash)).toBe(
+      true,
+    );
   });
 });
 
 describe("다시 발급 · 끄기 · 상태", () => {
-  it("다시 발급은 비밀번호만 새로 — 첫 로그인 표시·잠금을 되돌리고 옛 번호는 안 맞는다", async () => {
+  it("다시 발급은 기본 비밀번호로 되돌린다 — 첫 로그인 표시·잠금을 되돌리고 학생이 바꾼 번호는 안 맞는다", async () => {
     await issue(MOCK_STUDENT_1.id, "seo01");
     const [before] = learnRows.studentAccounts();
     patchStudentAccount(before!.id, {
+      passwordHash: await hash(CHANGED_PIN, 4),
       mustChangePassword: false,
       failedCount: 3,
       lockedUntil: new Date(Date.now() + 60_000),
@@ -353,7 +360,7 @@ describe("다시 발급 · 끄기 · 상태", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("cache-control")).toBe("no-store");
     const body = studentAccountIssueResponseSchema.parse(await res.json());
-    expect(body.data.initialPassword).toBe(PIN);
+    expect(body.data.initialPassword).toBe(STUDENT_DEFAULT_PASSWORD);
     const [after] = learnRows.studentAccounts();
     expect(after).toMatchObject({
       id: before!.id,
@@ -362,8 +369,10 @@ describe("다시 발급 · 끄기 · 상태", () => {
       failedCount: 0,
       lockedUntil: null,
     });
-    expect(await compare(PIN, after!.passwordHash)).toBe(true);
-    expect(await compare(BRANCH_PASSWORD, after!.passwordHash)).toBe(false);
+    expect(await compare(STUDENT_DEFAULT_PASSWORD, after!.passwordHash)).toBe(
+      true,
+    );
+    expect(await compare(CHANGED_PIN, after!.passwordHash)).toBe(false);
   });
 
   it("계정이 없는 학생을 다시 발급하면 404", async () => {
@@ -587,7 +596,6 @@ describe("🔴 퇴원 학생에게는 발급 API 도 막는다 — 409 (D-127 ·
     });
     expect(learnRows.studentAccounts()).toEqual([]);
     expect(learnRows.audits()).toEqual([]);
-    expect(pins.queue).toStrictEqual([PIN, PIN2]);
   });
 
   it("다시 발급 · 켜기 — 409 같은 결의 문구 · 번호 · 잠금 · 꺼짐이 그대로", async () => {
@@ -623,7 +631,6 @@ describe("🔴 퇴원 학생에게는 발급 API 도 막는다 — 409 (D-127 ·
       failedCount: 5,
       lockedUntil,
     });
-    expect(pins.queue).toStrictEqual([PIN, PIN2]);
     expect(learnRows.audits().map((a) => a.action)).toStrictEqual([
       "student_account.issue",
     ]);
@@ -661,13 +668,15 @@ describe("🔴 ⑥ 초기 비밀번호는 응답에 한 번 — DB · 로그 · 
   it("발급과 다시 발급을 거친 뒤 모든 흔적을 뒤진다", async () => {
     const first = await issue(MOCK_STUDENT_1.id, "seo01");
     const firstText = scrub(await first.text());
-    expect(firstText.split(BRANCH_PASSWORD).length - 1).toBe(1);
+    expect(firstText.split(STUDENT_DEFAULT_PASSWORD).length - 1).toBe(1);
 
     const again = await reissueRoute(
       req("POST", MOCK_STUDENT_1.id, undefined, "/password"),
       ctx(MOCK_STUDENT_1.id),
     );
-    expect(scrub(await again.text()).split(PIN).length - 1).toBe(1);
+    expect(
+      scrub(await again.text()).split(STUDENT_DEFAULT_PASSWORD).length - 1,
+    ).toBe(1);
 
     const status = await statusRoute(
       req("GET", MOCK_STUDENT_1.id),
@@ -684,9 +693,7 @@ describe("🔴 ⑥ 초기 비밀번호는 응답에 한 번 — DB · 로그 · 
       ["콘솔", console],
       ["상태 응답", statusText],
     ] as const) {
-      expect(text, where).not.toContain(BRANCH_PASSWORD);
-      expect(text, where).not.toContain(PIN);
-      expect(text, where).not.toContain(PIN2);
+      expect(text, where).not.toContain(STUDENT_DEFAULT_PASSWORD);
     }
     // 흔적을 찾을 자리가 **실제로 채워져 있었다** — 빈 곳을 뒤져 «없다»를 내지 않는다
     expect(learnRows.audits().length).toBeGreaterThanOrEqual(2);

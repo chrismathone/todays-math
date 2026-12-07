@@ -1,9 +1,20 @@
 import type { ScanSubmissionView } from "@/contracts/conceptBlankScanApi.contract";
 import s from "./scan.module.css";
-export function ScanWrittenName({ view }: { view: ScanSubmissionView }) {
+/**
+ * 종이에 쓴 이름 — 교사에게만. `compact`(결과 화면): 맞으면 한 줄로 줄이고, 다르거나 · 동명이인 ·
+ * 못 읽은 경우만 상자로 띄운다(원장님 2026-12-04 «상단 결과도 마찬가지», Codex 협의 B3).
+ */
+export function ScanWrittenName({
+  view,
+  compact = false,
+}: {
+  view: ScanSubmissionView;
+  compact?: boolean;
+}) {
   const name = view.writtenName;
   if (view.role !== "teacher") return null;
-  if (!name) return <p className={s.meta}>이름: 아직 읽지 않음</p>;
+  if (!name)
+    return compact ? null : <p className={s.meta}>이름: 아직 읽지 않음</p>;
   const methods = {
     "name-exact": "이름으로 찾음",
     "teacher-picked": "교사가 고름",
@@ -16,6 +27,16 @@ export function ScanWrittenName({ view }: { view: ScanSubmissionView }) {
     unreadable: "읽지 못함",
     blank: "이름 칸 비어 있음",
   };
+  const exception =
+    name.result === "mismatch" ||
+    name.result === "ambiguous" ||
+    name.status !== "read";
+  if (compact && !exception)
+    return (
+      <p className={s.meta}>
+        종이의 이름 {name.text} · {methods[name.method]}
+      </p>
+    );
   return (
     <div className={s.notice}>
       <p>

@@ -9,7 +9,6 @@ import type { Prisma } from "@prisma/client";
 import type { ScopeViewer } from "@/lib/ownerScope";
 
 import { recordAudit } from "@/lib/audit";
-import { generateInitialPassword } from "@/lib/concept/initialPassword";
 import { db } from "@/lib/db";
 import { isPrismaErrorCode } from "@/lib/prismaErrors";
 import { requireOwnedStudent } from "@/lib/ownership";
@@ -21,6 +20,7 @@ import {
 
 import { studentWithdrawn } from "./accountBlock";
 import type { IssueDeps } from "./issueStudentAccount";
+import { STUDENT_DEFAULT_PASSWORD } from "@/contracts/studentAccount.contract";
 import { hashStudentPin } from "./pinHash";
 import {
   canManageStudentAccounts,
@@ -29,10 +29,13 @@ import {
 } from "./studentAccountPolicy";
 
 export function studentIssueDeps(): IssueDeps {
-  let issuancePin: string | undefined;
   let permission:
     { viewer: ScopeViewer; studentId: string; classId: string } | undefined;
-  const beforeWrite = async (tx: Prisma.TransactionClient) => {
+  /** `issuing` — 새로 만드는 쓰기(발급). 다시 발급 · 끄기 · 켜기는 있는 계정을 고친다. */
+  const beforeWrite = async (
+    tx: Prisma.TransactionClient,
+    issuing: boolean,
+  ) => {
     if (!permission || !canManageStudentAccounts(permission.viewer))
       throw new ClassAccessDenied();
     await assertClassWrite(
@@ -41,7 +44,7 @@ export function studentIssueDeps(): IssueDeps {
       permission.classId,
       "student:account",
     );
-    if (issuancePin !== undefined)
+    if (issuing)
       await tx.$queryRaw`SELECT id FROM student WHERE id = ${permission.studentId}::uuid FOR SHARE`;
     const student = await tx.student.findUnique({
       where: { id: permission.studentId },
@@ -55,8 +58,7 @@ export function studentIssueDeps(): IssueDeps {
       !cls ||
       !studentAccountBranchAllowed(permission.viewer, cls.branchId) ||
       (student.branchId != null && student.branchId !== cls.branchId) ||
-      (student.classId !== permission.classId && !student.eywaBindingId) ||
-      (issuancePin !== undefined && student.phoneLast4 !== issuancePin)
+      (student.classId !== permission.classId && !student.eywaBindingId)
     )
       throw new ClassAccessDenied();
     if (student.eywaBindingId)
@@ -64,7 +66,7 @@ export function studentIssueDeps(): IssueDeps {
         tx,
         permission.studentId,
         permission.classId,
-        issuancePin === undefined,
+        !issuing,
       );
   };
   return {
@@ -117,26 +119,16 @@ export function studentIssueDeps(): IssueDeps {
       }),
     createAccount: (data) =>
       db.$transaction(async (tx) => {
-        await beforeWrite(tx);
+        await beforeWrite(tx, true);
         return tx.studentAccount.create({ data });
       }),
     updateAccount: (id, data) =>
       db.$transaction(async (tx) => {
-        await beforeWrite(tx);
+        await beforeWrite(tx, false);
         return tx.studentAccount.update({ where: { id }, data });
       }),
-    generatePin: () => generateInitialPassword(),
-    async initialPinForStudent(studentId) {
-      const student = await db.student.findUnique({
-        where: { id: studentId },
-        select: { phoneLast4: true },
-      });
-      issuancePin =
-        student?.phoneLast4 && /^[0-9]{4}$/.test(student.phoneLast4)
-          ? student.phoneLast4
-          : undefined;
-      return issuancePin ?? null;
-    },
+    // D-165 — 발급 · 다시 발급 모두 기본 비밀번호(첫 로그인에서 바꾼다)
+    initialPassword: () => STUDENT_DEFAULT_PASSWORD,
     hashPin: hashStudentPin,
     now: () => new Date(),
     audit: (entry) => recordAudit(entry),

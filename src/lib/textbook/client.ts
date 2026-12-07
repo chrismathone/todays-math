@@ -523,6 +523,8 @@ function toBook(row: TextbookBookSummary): BookSummary {
     shared: row.visibility === "branch",
     archived: row.archivedAt !== null,
     activeEditionId: row.draftEditionId,
+    overview: row.overview ?? null,
+    createdAt: row.createdAt,
   };
 }
 

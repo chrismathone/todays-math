@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { normalizeMathgenText } from "@/lib/math/normalizeMathgenText";
+import { parseProblemContent } from "@/lib/problem/parseProblemContent";
 import { blocksToMarkdown } from "./blocksToMarkdown";
 import type { MathgenProblemData } from "./contracts";
 
@@ -62,6 +63,28 @@ export const NativeOcrItemSchema = z.object({
 });
 export type NativeOcrItem = z.infer<typeof NativeOcrItemSchema>;
 
+/** 원장님 2026-12-04 «16번» — 영역이 «④»에서 끝나 «⑤»가 잘린 크롭의 경고(보기 수 경고 대신 하나만). */
+export const CHOICES_TAIL_CUT_WARNING =
+  "마지막 보기가 잘렸을 수 있습니다 — 영역을 넓혀 다시 인식해 주세요.";
+
+/** 보기가 ①부터 차례로 다섯 개 미만 — 크롭 아래가 잘렸을 때의 모양. */
+export function choicesTailCut(
+  choices: {
+    number: number;
+    contents: { value: string; rows: string[][] }[];
+  }[],
+): boolean {
+  return (
+    choices.length > 0 &&
+    choices.length < 5 &&
+    choices.every(
+      (c, i) =>
+        c.number === i + 1 &&
+        c.contents.some((b) => b.value.trim() || b.rows.length),
+    )
+  );
+}
+
 /** Preserve explicit completeness signals without guessing types from verbs. */
 export function normalizeNativeOcr(item: NativeOcrItem): {
   ocr: MathgenProblemData;
@@ -104,7 +127,9 @@ export function normalizeNativeOcr(item: NativeOcrItem): {
         : []),
       ...(choicesMissing
         ? [
-            `인식된 객관식 보기는 ${item.choices.length}개입니다. 보기의 번호·내용 또는 원본 전체 개수를 확인할 수 없어 완전성을 보류합니다. 원본을 확인해 주세요.`,
+            choicesTailCut(item.choices)
+              ? CHOICES_TAIL_CUT_WARNING
+              : `인식된 객관식 보기는 ${item.choices.length}개입니다. 보기의 번호·내용 또는 원본 전체 개수를 확인할 수 없어 완전성을 보류합니다. 원본을 확인해 주세요.`,
           ]
         : []),
       ...(item.confidence !== "high"
@@ -122,6 +147,17 @@ export function nativeFromMetadata(ocr: MathgenProblemData): NativeOcrItem {
     images: [],
     figures: [],
   };
+}
+
+/**
+ * 구조 없이 글로만 온 인식(옛 봉투)의 유형 — `nativeQuestionType` 과 같은 근거만 쓴다:
+ * 끝에 ①~⑤ 보기 다섯이 있고 단답형·서술형·서답형·주관식 표기가 없을 때만 객관식. 그 밖은 짐작하지 않는다.
+ */
+export function legacyQuestionType(content: string) {
+  if (/단답형|서술형|논술형|서답형|주관식/.test(content)) return undefined;
+  return parseProblemContent(content).choices.length === 5
+    ? ("multiple-choice" as const)
+    : undefined;
 }
 
 export function nativeQuestionType(ocr: MathgenProblemData) {

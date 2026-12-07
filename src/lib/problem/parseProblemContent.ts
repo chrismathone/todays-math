@@ -121,8 +121,15 @@ const SENTENCE_END = /[.?!。？！][")'\]』」]*$/;
 function keepMeaningfulParagraphs(text: string): string {
   if (!/\n[ \t]*\n/.test(text)) return text;
   const parts = text.split(/\n[ \t]*(?:\n[ \t]*)+/);
+  // 인용 상자(`> `)의 경계는 문장이 안 끝났어도 문단 경계다 — 이으면 뒤 발문이 상자 안으로
+  // 들어가거나(«(나) $f(0)=2$ $f(2)$의 값은?») `>` 가 줄 가운데로 간다(원장님 2026-12-04 «13번»).
+  const quoted = (line: string | undefined) => /^\s*>/.test(line ?? "");
   return parts.reduce((acc, part) =>
-    SENTENCE_END.test(acc.trimEnd()) ? `${acc}\n\n${part}` : `${acc} ${part}`,
+    SENTENCE_END.test(acc.trimEnd()) ||
+    quoted(acc.split("\n").at(-1)) ||
+    quoted(part.split("\n")[0])
+      ? `${acc}\n\n${part}`
+      : `${acc} ${part}`,
   );
 }
 

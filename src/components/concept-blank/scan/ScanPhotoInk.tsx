@@ -1,10 +1,16 @@
 import type { ScanSubmissionView } from "@/contracts/conceptBlankScanApi.contract";
 import type { ScanNotePlace } from "@/contracts/conceptBlankScanMarkup.contract";
 import {
+  layoutScanPenSays,
   SCAN_SAY_BADGE_MM,
+  SCAN_SAY_LEAD_MM,
+  scanBadgeShape,
   scanSayWidth,
-} from "@/lib/concept-blank/scan/penPlace";
+  scanUnderlineShape,
+  wrapScanSay,
+} from "@/lib/concept-blank/scan/sayLayout";
 import s from "./scan.module.css";
+import { ScanVerdictMarks } from "./ScanVerdictMarks";
 
 type Photo = ScanSubmissionView["photos"][number];
 type Grade = ScanSubmissionView["grades"][number];
@@ -21,7 +27,6 @@ export type ScanPhotoNotePlacement = { x: number; y: number; say: string };
 
 const SAY_SIZE = 5.6; // mm — A4 사진 위 손글씨 한 줄(원장님 2026-12-02 «글자가 잘 안 보인다»)
 const SAY_LEAD = 6;
-const SAY_MIN = 5;
 
 /** 손으로 그은 듯한 물결 — 반 파장 2.4mm · 높이 0.7mm, 기운 줄을 따라간다. */
 export function wavyPath(x0: number, y0: number, x1: number, y1: number) {
@@ -39,64 +44,62 @@ export function wavyPath(x0: number, y0: number, x1: number, y1: number) {
   return d;
 }
 
-/** Gaegu 의 대략 폭으로 칸 폭 안에서 낱말 단위로 줄을 나눈다(낱말이 칸보다 길면 글자로 자른다). */
-export function wrapScanSay(text: string, width: number) {
-  const measure = (t: string) => scanSayWidth(t, SAY_SIZE);
-  const lines: string[] = [];
-  let line = "";
-  for (const word of text.trim().split(/\s+/u)) {
-    const next = line ? `${line} ${word}` : word;
-    if (measure(next) <= width) {
-      line = next;
-      continue;
-    }
-    if (line) lines.push(line);
-    line = "";
-    for (const ch of word) {
-      if (measure(line + ch) > width && line) {
-        lines.push(line);
-        line = "";
-      }
-      line += ch;
-    }
-  }
-  if (line) lines.push(line);
-  return lines;
-}
-
-/** 빈자리에 들어가게 글자를 줄이고, 그래도 길면 두 줄로 쓴다. */
-function fitSay(text: string, width: number, max = SAY_SIZE) {
-  for (let size = max; size >= SAY_MIN; size -= 0.2)
-    if (scanSayWidth(text, size) <= width) return { size, lines: [text] };
-  return {
-    size: SAY_MIN,
-    lines: wrapScanSay(text, (width * SAY_SIZE) / SAY_MIN).slice(0, 2),
-  };
-}
-
-const verdictPaths = {
-  correct: "M-2.5 0 C-2.4-3.4 3-3.7 2.7 0 S-2.8 3.4-2.5 0 Z",
-  partial: "M-2.8 2.2 L0-3.1 2.9 2.1 Z",
-  incorrect: "M-2.5-2.4 L2.4 2.3 M2.4-2.5 L-2.5 2.5",
-};
-
 /** Flattened photos and verified future placements share the A4 millimetre coordinate system. */
 export function ScanPhotoInk({
   photo,
   grades,
   marks,
   placements = [],
+  spots = [],
+  highlight = [],
 }: {
   photo: Photo;
   grades: readonly Grade[];
   marks: readonly ScanPhotoMark[];
   placements?: readonly ScanPhotoNotePlacement[];
+  /** 문항 번호 자리(A4 mm) — ○·△·× 를 번호에 쓴다 */
+  spots?: NonNullable<ScanSubmissionView["questionSpots"]>;
+  /** 첨삭 탭의 «사진에서 보기»가 가리키는 답 칸 */
+  highlight?: readonly string[];
 }) {
   if (photo.registration.status !== "matched") return null;
   const slots = new Map(
     photo.registration.slots.map(({ slotId, points }) => [
       slotId,
       points.map(({ x, y }) => ({ x: x * 210, y: y * 297 })),
+    ]),
+  );
+  // 자리를 잰 말들 — 한 쪽을 한 번에 놓아 밑줄 · 번호 · 앞선 말과 겹치지 않게 한다(sayLayout.ts).
+  const pens = marks.flatMap(
+    ({ slotId, number, draft, says = [], places = [] }) =>
+      says.flatMap((say, i) => {
+        const place = places[i];
+        return place
+          ? [
+              {
+                key: `pen-${slotId}-${i}`,
+                slotId,
+                number,
+                draft,
+                say,
+                place,
+              },
+            ]
+          : [];
+      }),
+  );
+  const penSays = layoutScanPenSays(
+    pens.map(({ slotId, say, place }) => {
+      const points = slots.get(slotId);
+      return {
+        text: say,
+        spot: place.say,
+        boxBottom: points ? Math.max(...points.map((p) => p.y)) : undefined,
+      };
+    }),
+    pens.flatMap(({ place }) => [
+      ...place.underline.map(scanUnderlineShape),
+      scanBadgeShape(place.badge),
     ]),
   );
   return (
@@ -106,121 +109,87 @@ export function ScanPhotoInk({
       preserveAspectRatio="none"
       aria-hidden="true"
     >
-      {grades.map((grade) => {
-        const anchor = slots.get(grade.slotIds[0])?.[0];
-        if (!anchor || grade.label === "review") return null;
+      {pens.map(({ key, number, draft, place }, index) => {
+        const fit = penSays[index];
+        const say = place.say;
+        const angle = say ? (Math.atan(say.slope) * 180) / Math.PI : 0;
         return (
-          <path
-            key={grade.id}
-            className={s.redPen}
-            d={verdictPaths[grade.label]}
-            transform={`translate(${Math.max(5, anchor.x - 5)} ${Math.max(5, anchor.y - 4)})`}
-          />
+          <g key={key} data-markup-pen="" data-draft={draft}>
+            {/* 말을 먼저 — 밑줄과 번호가 그 위에 온다. 말은 자리의 글자 밑선에서 아래로만 자란다. */}
+            {say && fit ? (
+              <g
+                transform={`rotate(${angle.toFixed(2)} ${say.x} ${say.baseline})`}
+                data-say-size={fit.size}
+              >
+                {/* 말 앞에도 같은 번호(H1) */}
+                <circle
+                  className={s.redBadge}
+                  cx={say.x + 2.7}
+                  cy={say.baseline - fit.size * 0.34}
+                  r="2.7"
+                />
+                <text
+                  className={s.badgeText}
+                  x={say.x + 2.7}
+                  y={say.baseline - fit.size * 0.34}
+                  dy=".35em"
+                  textAnchor="middle"
+                >
+                  {number}
+                </text>
+                {/* 옅은 흰 바탕 — 학생 획과 인쇄 줄이 빨간 글자를 가르지 않게 */}
+                {fit.lines.map((line, k) => (
+                  <rect
+                    key={`bg-${k}`}
+                    className={s.sayBacking}
+                    x={say.x + SCAN_SAY_BADGE_MM - 0.8}
+                    y={say.baseline + k * SCAN_SAY_LEAD_MM - fit.size * 0.86}
+                    width={scanSayWidth(line, fit.size) + 1.6}
+                    height={fit.size * 1.06}
+                    rx="1.2"
+                  />
+                ))}
+                <text
+                  className={s.placedMarkup}
+                  style={{ fontSize: `${fit.size.toFixed(1)}px` }}
+                >
+                  {fit.lines.map((line, k) => (
+                    <tspan
+                      key={k}
+                      x={say.x + SCAN_SAY_BADGE_MM}
+                      y={say.baseline + k * SCAN_SAY_LEAD_MM}
+                    >
+                      {line}
+                    </tspan>
+                  ))}
+                </text>
+              </g>
+            ) : null}
+            {place.underline.map((u, k) => (
+              <path
+                key={k}
+                className={s.redWave}
+                d={wavyPath(u.x0, u.y0, u.x1, u.y1)}
+              />
+            ))}
+            <circle
+              className={s.redBadge}
+              cx={place.badge.x}
+              cy={place.badge.y}
+              r="2.9"
+            />
+            <text
+              className={s.badgeText}
+              x={place.badge.x}
+              y={place.badge.y}
+              dy=".35em"
+              textAnchor="middle"
+            >
+              {number}
+            </text>
+          </g>
         );
       })}
-      {marks.map(({ slotId, number, draft, says = [], places = [] }) =>
-        says.map((say, i) => {
-          const place = places[i];
-          if (!place) return null;
-          const badge = i === 0 ? number : null;
-          const fit = place.say
-            ? fitSay(say, place.say.width - SCAN_SAY_BADGE_MM, place.say.size)
-            : null;
-          const angle = place.say
-            ? (Math.atan(place.say.slope) * 180) / Math.PI
-            : 0;
-          return (
-            <g key={`pen-${slotId}-${i}`} data-markup-pen="" data-draft={draft}>
-              {/* 말을 먼저 — 밑줄과 번호가 그 위에 온다 */}
-              {place.say && fit ? (
-                <g
-                  transform={`rotate(${angle.toFixed(2)} ${place.say.x} ${place.say.baseline})`}
-                >
-                  {/* 말 앞에도 같은 번호(H1) */}
-                  <circle
-                    className={s.redBadge}
-                    cx={place.say.x + 2.7}
-                    cy={
-                      place.say.baseline -
-                      (fit.lines.length - 1) * fit.size * 1.05 -
-                      fit.size * 0.34
-                    }
-                    r="2.7"
-                  />
-                  <text
-                    className={s.badgeText}
-                    x={place.say.x + 2.7}
-                    y={
-                      place.say.baseline -
-                      (fit.lines.length - 1) * fit.size * 1.05 -
-                      fit.size * 0.34
-                    }
-                    dy=".35em"
-                    textAnchor="middle"
-                  >
-                    {number}
-                  </text>
-                  {/* 옅은 흰 바탕 — 학생 획과 인쇄 줄이 빨간 글자를 가르지 않게 */}
-                  {fit.lines.map((line, k) => (
-                    <rect
-                      key={`bg-${k}`}
-                      className={s.sayBacking}
-                      x={place.say!.x + SCAN_SAY_BADGE_MM - 0.8}
-                      y={
-                        place.say!.baseline -
-                        (fit.lines.length - 1 - k) * fit.size * 1.05 -
-                        fit.size * 0.86
-                      }
-                      width={scanSayWidth(line, fit.size) + 1.6}
-                      height={fit.size * 1.06}
-                      rx="1.2"
-                    />
-                  ))}
-                  <text
-                    className={s.placedMarkup}
-                    style={{ fontSize: `${fit.size.toFixed(1)}px` }}
-                  >
-                    {fit.lines.map((line, k) => (
-                      <tspan
-                        key={k}
-                        x={place.say!.x + SCAN_SAY_BADGE_MM}
-                        y={
-                          place.say!.baseline -
-                          (fit.lines.length - 1 - k) * fit.size * 1.05
-                        }
-                      >
-                        {line}
-                      </tspan>
-                    ))}
-                  </text>
-                </g>
-              ) : null}
-              {place.underline.map((u, k) => (
-                <path
-                  key={k}
-                  className={s.redWave}
-                  d={wavyPath(u.x0, u.y0, u.x1, u.y1)}
-                />
-              ))}
-              <circle
-                className={s.redBadge}
-                cx={place.badge.x}
-                cy={place.badge.y}
-                r="2.9"
-              />
-              <text
-                className={s.badgeText}
-                x={place.badge.x}
-                y={place.badge.y}
-                dy=".35em"
-                textAnchor="middle"
-              >
-                {badge ?? number}
-              </text>
-            </g>
-          );
-        }),
-      )}
       {marks.map(({ slotId, number, draft, says = [], places = [] }) => {
         const points = slots.get(slotId);
         if (!points || !says.length || places.some(Boolean)) return null;
@@ -229,10 +198,12 @@ export function ScanPhotoInk({
         const top = Math.min(...points.map((point) => point.y));
         const bottom = Math.max(...points.map((point) => point.y));
         const lines = says.flatMap((say, i) =>
-          wrapScanSay(say, Math.max(40, right - left - 8)).map((text, j) => ({
-            text,
-            badge: j === 0 ? (i === 0 ? number : null) : null,
-          })),
+          wrapScanSay(say, Math.max(40, right - left - 8), SAY_SIZE).map(
+            (text, j) => ({
+              text,
+              badge: j === 0 ? (i === 0 ? number : null) : null,
+            }),
+          ),
         );
         // 칸 안 맨 아래 줄부터 위로 쌓는다 — 학생은 위 줄부터 쓰고, 칸 밖은 다음 문항의 글이다(실제 사진 2026-12-02).
         const first = Math.max(
@@ -306,6 +277,21 @@ export function ScanPhotoInk({
           {say}
         </text>
       ))}
+      {highlight.map((slotId) => {
+        const points = slots.get(slotId);
+        return points ? (
+          <polygon
+            key={`look-${slotId}`}
+            className={s.lookSlot}
+            points={points.map((p) => `${p.x},${p.y}`).join(" ")}
+          />
+        ) : null;
+      })}
+      <ScanVerdictMarks
+        grades={grades}
+        slots={slots}
+        spots={spots.filter((spot) => spot.page === photo.page)}
+      />
     </svg>
   );
 }

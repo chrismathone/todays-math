@@ -1,0 +1,205 @@
+/* 채점 기록 — 사진 채점 화면(scan.module.css)의 틀과 토큰을 그대로 쓰고, 거르기 줄 · 제출 목록 표만 더한다.
+   기본은 전체 목록(원장님 2026-12-04 «기본적으로 전체가 보이게 리스트뷰»). */
+/* 머리 — 제목 곁에 출제 화면으로 가는 길 */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--learn-track);
+}
+.filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+/* 두 겹 클래스 — 화면 전체 규칙(.app label 의 세로 쌓기 · .app button, 0-1-1)을 이긴다. */
+.filters.filters label {
+  display: inline;
+  margin: 0;
+}
+.filterName {
+  flex-shrink: 0;
+  white-space: nowrap;
+  color: var(--learn-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.filters.filters button,
+.filters.filters select,
+.filters.filters input {
+  height: 40px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--learn-control);
+  border-radius: 8px;
+  background: var(--learn-surface);
+  color: var(--learn-ink);
+  font: inherit;
+}
+.filters.filters .pick {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.empty {
+  margin: 24px 0;
+  color: var(--learn-muted);
+}
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 제출 목록 — 한 줄에 한 제출. 행은 누르는 자리가 아니다(D-30: 행 hover · 손가락 없음 — «열기» 단추만). */
+.table {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.table th {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--learn-control);
+  color: var(--learn-muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+.table td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--learn-track);
+  vertical-align: middle;
+}
+.when {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.who strong {
+  display: block;
+  font-weight: 700;
+}
+.sub {
+  display: block;
+  color: var(--learn-muted);
+  font-size: 12px;
+}
+.state,
+.photo {
+  white-space: nowrap;
+  color: var(--learn-muted);
+}
+.verdicts {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.open {
+  width: 1%;
+  text-align: right;
+}
+.summary {
+  color: var(--learn-muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.table button {
+  min-height: 36px;
+  padding: 6px 14px;
+  white-space: nowrap;
+}
+.more {
+  margin-top: 12px;
+}
+
+.detailHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--learn-track);
+}
+.detailHead h2 {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+.detailHead h2:focus {
+  outline: none;
+}
+.detailHead p {
+  margin: 4px 0 0;
+}
+
+/* 폰: 표의 한 줄을 세 줄로 쌓는다 — 날짜 · 학생 / 지면 / 상태 · 사진 · 판정, «열기»는 오른쪽 가운데. */
+@media (max-width: 719px) {
+  .table thead {
+    display: none;
+  }
+  .table tr {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    padding: 12px 76px 12px 0;
+    border-bottom: 1px solid var(--learn-track);
+  }
+  .table td {
+    padding: 0;
+    border: 0;
+  }
+  .who {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .who strong,
+  .who .sub {
+    display: inline;
+  }
+  .who .sub {
+    margin-left: 6px;
+  }
+  .sheet {
+    flex-basis: 100%;
+  }
+  .state,
+  .photo,
+  .verdicts {
+    font-size: 13px;
+    white-space: normal;
+  }
+  .verdicts:empty {
+    display: none;
+  }
+  .open {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    width: auto;
+    transform: translateY(-50%);
+  }
+}
+
+/* 요약 상세의 «확인 필요» 까닭 — 칸마다 한 줄. 답안 화면과 달리 끝에 할 일 줄이 없다. */
+.summaryWhy p {
+  margin: 0 0 4px;
+}
+.summaryWhy p:last-child {
+  margin: 0;
+}

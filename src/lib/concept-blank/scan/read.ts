@@ -2,6 +2,7 @@ import "server-only";
 import {
   scanPageSchema,
   scanReadSchema,
+  scanReadTagsOf,
   type ScanPage,
   type ScanRead,
 } from "@/contracts/conceptBlankScan.contract";
@@ -96,13 +97,14 @@ export function normalizeScanRead(
     const matches = rows.get(id);
     const row =
       matches?.length === 1 ? (matches[0] as Record<string, unknown>) : null;
-    // Measured tags are observational metadata, not grading input.
+    // 표지는 관찰 기록이다 — 판정에 쓰지 않고, 깨져도 읽기를 깨뜨리지 않는다(원장님 2026-12-07 «? 이유 저장도 진행해»).
+    const tags = scanReadTagsOf(row?.tags);
     const parsed = scanReadSchema.safeParse(
       row && { id: row.id, status: row.status, text: row.text },
     );
     return parsed.success
-      ? parsed.data
-      : { id, status: "unreadable", text: "" };
+      ? { ...parsed.data, tags }
+      : { id, status: "unreadable", text: "", tags };
   });
 }
 

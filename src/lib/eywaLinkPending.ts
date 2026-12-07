@@ -2,7 +2,7 @@
  * eywa 연결 대기 쿠키 (D-139 ⑹) — 올바른 eywa 표를 들고 왔지만 그 `sub` 에 연결된 계정이 없을 때
  * 입구(`GET /api/sso/eywa`)가 심는다. 로그인 화면이 안내 줄을, 확인 화면이 질문을 이 값으로 그린다.
  *
- * 내용 `{sub, name, email, exp}` 는 비밀이 아니지만 **위조되면 안 된다** — 확인 화면의 [연결]이 이 `sub` 를
+ * 내용 `{sub, name, email, exp, entry?}` 는 비밀이 아니지만 **위조되면 안 된다** — 확인 화면의 [연결]이 이 `sub` 를
  * 계정에 묶는다. 그래서 `AUTH_SECRET` 에서 **따로 유도한 열쇠**(HKDF, 용도 문자열로 갈랐다)로 HMAC 서명한다.
  * 세션 쿠키용 열쇠와도, eywa 와 나눠 가진 `EYWA_SSO_SECRET` 과도 다른 열쇠다(eywa 가 이 쿠키를 지을 수 없다).
  *
@@ -12,6 +12,7 @@
 import { createHmac, hkdfSync, timingSafeEqual } from "node:crypto";
 
 import { z } from "zod";
+import { EYWA_SSO_ENTRY_NAMES } from "@/lib/eywa/ssoEntry";
 
 export const EYWA_LINK_PENDING_COOKIE = "eywa-link-pending";
 export const EYWA_LINK_PENDING_SECONDS = 600;
@@ -25,6 +26,7 @@ const pendingSchema = z.strictObject({
   name: z.string().max(200),
   email: z.string().max(255),
   exp: z.number().int().nonnegative(),
+  entry: z.enum(EYWA_SSO_ENTRY_NAMES).optional(),
 });
 export type EywaLinkPending = z.infer<typeof pendingSchema>;
 
@@ -42,15 +44,16 @@ function signature(secret: string, payloadB64: string): Buffer {
 
 /** 표에서 읽은 사람을 10분짜리 쿠키 값으로 봉인한다. 비밀이 없으면 null. */
 export function sealEywaLinkPending(
-  who: { sub: string; name: string; email: string },
+  pending: Omit<EywaLinkPending, "exp">,
   { secret, now }: Keying,
 ): string | null {
   if (!secret) return null;
   const payload: EywaLinkPending = {
-    sub: who.sub,
-    name: who.name,
-    email: who.email,
+    sub: pending.sub,
+    name: pending.name,
+    email: pending.email,
     exp: Math.floor(now.getTime() / 1000) + EYWA_LINK_PENDING_SECONDS,
+    entry: pending.entry,
   };
   const payloadB64 = Buffer.from(JSON.stringify(payload), "utf8").toString(
     "base64url",

@@ -1156,6 +1156,86 @@ const STRAY_AFTER_MASK = new RegExp(`(${MASK_TOKEN})\\$+`, "g");
  *     등) 가 있으면 `\left(...\right)` / `\left\{...\right\}` 로 자동 변환
  *     해서 괄호 높이가 내용에 맞게 늘어난다.
  */
+/**
+ * **양의 이름인 홀 대문자는 기울인다** (원장님 2026-12-04 «16번 S»).
+ *
+ * `uprightGeometryLabels` (4)는 `$A$` 처럼 홀로 쓰인 대문자를 점·도형 라벨로 보고 정자로 세운다.
+ * 그런데 «넓이를 $S$라 할 때»의 S 는 양(변수)이라 기울여야 한다. 수식 안만 보면 둘을 못 가르므로
+ * **앞의 글**을 본다 — 같은 문장 안에서 가장 가까운 명사가 양(넓이·부피·개수 …)이면 양이고,
+ * 점·원·직선 같은 도형 명사가 더 가까우면 라벨이다. 한 글자가 양으로 정해지면 그 글의 같은 글자
+ * 홀 수식(«$S$의 값»)도 같이 기울인다. 같은 글자가 라벨로도 쓰인 글은 손대지 않는다(기본은 정자).
+ *
+ * 기울인다는 표시는 `{S}` — 정자 규칙의 `^[A-Z]…$` 에 안 걸리고, KaTeX·한글 수식 변환 모두 그대로 읽는다.
+ */
+const QUANTITY_NOUNS = [
+  "넓이",
+  "부피",
+  "길이",
+  "둘레",
+  "거리",
+  "높이",
+  "합",
+  "곱",
+  "개수",
+  "값",
+  "확률",
+  "수",
+];
+const LABEL_NOUNS = [
+  "점",
+  "원",
+  "직선",
+  "선분",
+  "반직선",
+  "평면",
+  "중심",
+  "삼각형",
+  "사각형",
+  "도형",
+  "다각형",
+];
+const LONE_CAPITAL_RE = /(?<![$\\])\$\s*([A-Z])\s*\$(?!\$)/g;
+
+const nearestNoun = (before: string, nouns: string[]) =>
+  Math.max(
+    ...nouns.map((n) => {
+      const at = before.lastIndexOf(n);
+      return at < 0 ? -1 : at + n.length;
+    }),
+  );
+
+const loneCapitalRole = (content: string, at: number) => {
+  // 같은 문장만 — 마침표·물음표·줄바꿈 뒤부터. 수식은 지워 명사만 남긴다.
+  const prose = content
+    .slice(0, at)
+    .replace(/\$[^$]*\$/g, " ")
+    .slice(-80);
+  const before = prose.slice(Math.max(prose.search(/[^.?!\n]*$/), 0));
+  const quantity = nearestNoun(before, QUANTITY_NOUNS);
+  const label = nearestNoun(before, LABEL_NOUNS);
+  if (quantity < 0 && label < 0) return "none" as const;
+  return quantity > label ? ("quantity" as const) : ("label" as const);
+};
+
+export const italicizeNamedQuantities = (content: string): string => {
+  if (!/\$\s*[A-Z]\s*\$/.test(content)) return content;
+  const roles = new Map<string, Set<string>>();
+  for (const m of content.matchAll(LONE_CAPITAL_RE)) {
+    const set = roles.get(m[1]) ?? new Set<string>();
+    set.add(loneCapitalRole(content, m.index ?? 0));
+    roles.set(m[1], set);
+  }
+  const italic = new Set(
+    [...roles]
+      .filter(([, r]) => r.has("quantity") && !r.has("label"))
+      .map(([l]) => l),
+  );
+  if (!italic.size) return content;
+  return content.replace(LONE_CAPITAL_RE, (match, letter: string) =>
+    italic.has(letter) ? "$" + "{" + letter + "}" + "$" : match,
+  );
+};
+
 export const preprocessMathText = (content: string): string => {
   // 2) 붙은 수식 떼기·수식 안 줄바꿈·수식 안 `\$` — **짝의 시작 자리를 아는** 한 벌(`segments.ts`).
   //    🔴 예전 `/\$([^$\n]+)\$\$([^$\n]+)\$/` 5회 반복은 앞 인라인의 **닫는** `$` 부터 읽어
@@ -1177,6 +1257,9 @@ export const preprocessMathText = (content: string): string => {
   // 크기로 렌더 → 본문과 글씨 크기 불일치. inner 정규화(아래) *이전* 에
   // 실행해야 쪼개서 생긴 새 `$...$` 도 같은 정규화를 거친다.
   out = extractHangulFromMath(out);
+
+  // 양의 이름인 홀 대문자(«넓이를 $S$라 할 때»)는 기울인다 — 아래 (4) 정자 규칙보다 먼저.
+  out = italicizeNamedQuantities(out);
 
   // `$...$` / `$$...$$` inner 정규화 — applyMathInnerNormalization 한 곳에서
   // 모든 변환 (cleanMalformedLatex, dfrac→frac, unicode, uprightGeometryLabels,
@@ -1433,7 +1516,6 @@ export const preprocessMathText = (content: string): string => {
   return out.replace(PROSE_DOLLAR_G, () => "\\$");
 };
 
-
 /** `\frac` → `\dfrac` — 지수 · 첨자(`^{…}` · `_{…}`) 안은 건너뛴다. */
 function upgradeFracOutsideScripts(s: string): string {
   if (!s.includes("\\frac")) return s;
@@ -1443,7 +1525,11 @@ function upgradeFracOutsideScripts(s: string): string {
   let scripted = 0;
   for (let i = 0; i < s.length; i++) {
     const ch = s[i]!;
-    if (ch === "\\" && s.startsWith("\\frac", i) && !/[a-zA-Z]/.test(s[i + 5] ?? "")) {
+    if (
+      ch === "\\" &&
+      s.startsWith("\\frac", i) &&
+      !/[a-zA-Z]/.test(s[i + 5] ?? "")
+    ) {
       out += scripted > 0 ? "\\frac" : "\\dfrac";
       i += 4;
       continue;

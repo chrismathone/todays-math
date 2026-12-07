@@ -441,6 +441,13 @@ describe("인쇄 옵션 — 날짜 · 인쇄할 지면 · 인쇄 단추 (원장�
 });
 
 describe("인쇄 · 미리보기", () => {
+  it("머리의 «채점 기록»은 고르기와 상관없이 새 탭으로 연다(원장님 2026-12-04 · W1)", () => {
+    renderView();
+    const link = screen.getByRole("link", { name: "채점 기록" });
+    expect(link).toHaveAttribute("href", "/concept-blank/records");
+    expect(link).toHaveAttribute("target", "_blank");
+  });
+
   it("아무것도 안 고르면 인쇄하기가 잠기고 미리보기는 안내 한 줄", () => {
     renderView();
     expect(screen.getByRole("button", { name: "인쇄하기" })).toBeDisabled();

@@ -97,7 +97,7 @@ function issueHarness(owner = "d1") {
       issuedAt: new Date(0), passwordChangedAt: null, lastLoginAt: null, disabledAt: null,
       failedCount: 0, lockedUntil: null }; },
     updateAccount: async () => { throw new Error("쓰지 않는다"); },
-    generatePin: () => "7392", hashPin: async (p: string) => "h(" + p + ")", now: () => new Date(0),
+    initialPassword: () => "7392", hashPin: async (p: string) => "h(" + p + ")", now: () => new Date(0),
     audit: async (e) => { audits.push(e); }, isUniqueViolation: () => false };
   return { deps, audits, created };
 }

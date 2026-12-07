@@ -23,6 +23,7 @@ import { composeSheets } from "../compose";
 import { encodeSheetCode } from "../sheetCode";
 import { clozeSentence, termAnswer, termPrompt } from "../questions";
 import { termIsKeyword } from "../audit";
+import { deriveScanClassification, deriveScanLevels } from "./classification";
 
 const plain = (s: string) =>
   splitBlankSentence(s)
@@ -280,7 +281,7 @@ export function createScanSnapshot(
     }
   }
   const code = selection.pick ? null : encodeSheetCode(selection, bank);
-  return scanSnapshotSchema.parse({
+  const snapshot: ScanSnapshot = {
     version: 1,
     selection,
     sheetCode:
@@ -292,7 +293,18 @@ export function createScanSnapshot(
       .digest("hex")}`,
     pageCount: pages.length,
     pages,
-  });
+  };
+  const classifications = deriveScanClassification(snapshot, bank);
+  const levels = deriveScanLevels(snapshot, bank);
+  for (const page of pages) {
+    for (const target of page.targets) {
+      const classification = classifications.get(target.id);
+      if (classification) target.classification = classification;
+      const level = levels.get(target.id);
+      if (level) target.level = level;
+    }
+  }
+  return scanSnapshotSchema.parse(snapshot);
 }
 
 /** Explicit allowlist: never spread a private question/figure/target into a student response. */

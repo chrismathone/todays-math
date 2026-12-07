@@ -18,6 +18,12 @@ export const scanBoxSchema = z.strictObject({
   height: z.number().finite().positive(),
 });
 export const SCAN_MARKER_IDS = ["tl", "tr", "br", "bl"] as const;
+/** 한 문항을 인쇄한 자리 — `box` 는 문항 전체, `number` 는 번호 글자의 상자. */
+export const scanLayoutQuestionSchema = z.strictObject({
+  questionId: slotId,
+  box: scanBoxSchema,
+  number: scanBoxSchema.optional(),
+});
 export const scanLayoutPageSchema = z
   .strictObject({
     part: z.enum(["student", "key"]),
@@ -38,6 +44,11 @@ export const scanLayoutPageSchema = z
       .optional(),
     qr: scanBoxSchema.optional(),
     slots: z.array(z.strictObject({ slotId, box: scanBoxSchema })).max(8000),
+    /**
+     * 문항마다 인쇄한 자리 — 사진 위 ○·△·× 를 문항 번호 위에 쓴다(원장님 2026-12-04 «문항위에다가»).
+     * `number` 는 번호 글자의 상자. 2026-12-04 전에 발행한 행에는 없을 수 있다(읽는 쪽이 먼저 나간다).
+     */
+    questions: z.array(scanLayoutQuestionSchema).max(2000).optional(),
   })
   .superRefine((page, ctx) => {
     const contained = (box: z.infer<typeof scanBoxSchema>) =>
@@ -55,7 +66,10 @@ export const scanLayoutPageSchema = z
     }
     if (
       (page.qr && !contained(page.qr)) ||
-      page.slots.some((s) => !contained(s.box))
+      page.slots.some((s) => !contained(s.box)) ||
+      page.questions?.some(
+        (q) => !contained(q.box) || (q.number && !contained(q.number)),
+      )
     )
       ctx.addIssue({
         code: "custom",
@@ -136,6 +150,18 @@ export const scanQrSchema = z.strictObject({
   page: z.number().int().positive().max(2000),
   part: z.enum(["student", "key"]),
 });
+/**
+ * 번호 자리를 재기 전(2026-12-04 20:09 전)에 발행한 지면의 문항 자리 — 곁 표 `concept_blank_printed_sheet_spot.pages`.
+ * 발행 지면은 고칠 수 없어 저장된 HTML 을 다시 재어 한 번 적는다(원장님 2026-12-04 «지금 첨삭도 해줄 수 있음 해줘»).
+ */
+export const scanSheetSpotPagesSchema = z
+  .array(
+    z.strictObject({
+      number: z.number().int().positive(),
+      questions: z.array(scanLayoutQuestionSchema).max(2000),
+    }),
+  )
+  .max(4000);
 export type ScanBox = z.infer<typeof scanBoxSchema>;
 export type ScanLayoutPage = z.infer<typeof scanLayoutPageSchema>;
 export type ScanIssuedLayout = z.infer<typeof scanIssuedLayoutSchema>;

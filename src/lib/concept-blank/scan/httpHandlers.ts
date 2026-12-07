@@ -21,6 +21,7 @@ import {
   scanPhotoInputSchema,
   scanRevisionSchema,
   scanStartInputSchema,
+  SCAN_REVIEW_BASIS_HEADER,
 } from "@/contracts/conceptBlankScanApi.contract";
 import { cronSecretMatches } from "@/lib/cronSecret";
 import {
@@ -31,6 +32,7 @@ import {
 import {
   beginScanSubmission,
   getScanSubmission,
+  scanViewForClient,
   addScanPhoto,
   correctScanAnswer,
   overrideScanGrade,
@@ -43,6 +45,21 @@ import type { scanRuntime } from "./runtime.server";
 
 import { changeScanMarkup, getScanMarkup } from "./markupStore";
 import { scanMarkupActionSchema } from "@/contracts/conceptBlankScanMarkup.contract";
+import {
+  scanRecordChoicesQuerySchema,
+  scanRecordsQuerySchema,
+  scanRecordSummaryQuerySchema,
+} from "@/contracts/conceptBlankScanRecords.contract";
+import {
+  listScanRecords,
+  scanRecordChoices,
+  scanRecordSummary,
+  scanSummaryForClient,
+} from "./records";
+
+/** 화면이 «?» 이유 저장의 새 칸을 묻는가 — 묻지 않으면 그 전 꼴로 낸다(`SCAN_REVIEW_BASIS_HEADER`). */
+const wantsReviewBasis = (request: Request) =>
+  request.headers.get(SCAN_REVIEW_BASIS_HEADER) === "1";
 
 export type ScanRouteContext = { params: Promise<{ id: string }> };
 export type ScanPhotoRouteContext = {
@@ -50,6 +67,13 @@ export type ScanPhotoRouteContext = {
 };
 const json = (data: unknown, status = 200) =>
   Response.json({ data }, { status, headers: scanNoStore });
+
+function scanRecordsParams(request: Request) {
+  const params = new URL(request.url).searchParams;
+  if (new Set(params.keys()).size !== params.size)
+    throw new ScanAccessError("요청 값이 올바르지 않습니다.", 400);
+  return Object.fromEntries(params);
+}
 /** The local E2E harness uses this same HTTP boundary with explicit local dependencies. */
 export function createScanHttpHandlers(deps: {
   runtime: typeof scanRuntime;
@@ -84,6 +108,38 @@ export function createScanHttpHandlers(deps: {
       });
   };
   return {
+    listRecords: (request: Request) =>
+      scanHttp(async () => {
+        const who = await actor(request, true);
+        const query = scanRecordsQuerySchema.parse(scanRecordsParams(request));
+        return json(
+          await listScanRecords(who, query, deps.runtime(request).db),
+        );
+      }),
+    recordSummary: (request: Request, context: ScanRouteContext) =>
+      scanHttp(async () => {
+        const who = await actor(request, true),
+          { id } = await context.params,
+          query = scanRecordSummaryQuerySchema.parse(
+            scanRecordsParams(request),
+          );
+        return json(
+          scanSummaryForClient(
+            await scanRecordSummary(who, id, deps.runtime(request).db, query),
+            wantsReviewBasis(request),
+          ),
+        );
+      }),
+    recordChoices: (request: Request) =>
+      scanHttp(async () => {
+        const who = await actor(request, true);
+        const query = scanRecordChoicesQuerySchema.parse(
+          scanRecordsParams(request),
+        );
+        return json(
+          await scanRecordChoices(who, query, deps.runtime(request).db),
+        );
+      }),
     nameStart: (request: Request) =>
       scanHttp(async () => {
         const who = await actor(request, true),
@@ -202,7 +258,7 @@ export function createScanHttpHandlers(deps: {
               gradeAfterRead: true,
             }),
           );
-        return json(view);
+        return json(scanViewForClient(view, wantsReviewBasis(request)));
       }),
     photo: (request: Request, context: ScanRouteContext) =>
       scanHttp(async () => {

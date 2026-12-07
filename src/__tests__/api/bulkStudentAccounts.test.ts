@@ -35,6 +35,7 @@ vi.mock("@/lib/errorLog/withErrorLog", () => ({
 }));
 import { GET, POST } from "@/app/api/classes/[id]/student-accounts/route";
 import { POST as issueOne } from "@/app/api/students/[id]/account/route";
+import { STUDENT_DEFAULT_PASSWORD } from "@/contracts/studentAccount.contract";
 import { refreshManagedBinding } from "@/lib/eywa/managedAccounts";
 import {
   autoIssueBindingStudentAccounts,
@@ -251,7 +252,9 @@ describe("class bulk account issuance", () => {
       ready: 0,
       skipped: 0,
     });
-    expect(state.hash).toHaveBeenCalledWith("0000");
+    // D-165 — 연락처가 아니라 기본 비밀번호로 만든다
+    expect(state.hash).toHaveBeenCalledWith(STUDENT_DEFAULT_PASSWORD);
+    expect(state.hash).not.toHaveBeenCalledWith("0000");
     expect(state.accounts[0]).toMatchObject({
       loginId: "김민서",
       issuedById: viewer.id,
@@ -324,7 +327,7 @@ describe("class bulk account issuance", () => {
     expect(body.data.total).toBe(2);
     expect(body.data.issued).toBe(2);
   });
-  it("reports missing phone and duplicate actual names without inventing IDs or PINs", async () => {
+  it("reports duplicate actual names without inventing IDs, and issues a student without a contact (D-165)", async () => {
     addStudent(1, "홍길동");
     addStudent(2, "홍길동");
     addStudent(3, "김다름", null);
@@ -335,17 +338,19 @@ describe("class bulk account issuance", () => {
       passwordHash: "original",
     });
     const body = await (await POST(request(), context())).json();
-    expect(body.data).toMatchObject({ issued: 0, existing: 1, skipped: 3 });
+    expect(body.data).toMatchObject({ issued: 1, existing: 1, skipped: 2 });
     expect(
       body.data.students.map((student: { status: string }) => student.status),
-    ).toEqual([
-      "duplicate_name",
-      "duplicate_name",
-      "missing_phone",
-      "existing",
-    ]);
-    expect(state.hash).not.toHaveBeenCalled();
+    ).toEqual(["duplicate_name", "duplicate_name", "issued", "existing"]);
+    expect(state.hash).toHaveBeenCalledExactlyOnceWith(
+      STUDENT_DEFAULT_PASSWORD,
+    );
     expect(state.accounts[0].passwordHash).toBe("original");
+    expect(state.accounts[1]).toMatchObject({
+      studentId: fixture.tables.student[2].id,
+      loginId: "김다름",
+      mustChangePassword: true,
+    });
   });
   it("rechecks enrollment after acquiring the student lock", async () => {
     addStudent(1);
@@ -575,7 +580,7 @@ describe("class bulk account issuance", () => {
     expect(state.hash).not.toHaveBeenCalled();
     expect(state.create).not.toHaveBeenCalled();
   });
-  it("rechecks a changed name and contact after acquiring the student lock", async () => {
+  it("rechecks a changed name after acquiring the student lock — a changed contact does not matter (D-165)", async () => {
     const student = addStudent(1, "이전이름", "0042");
     expect(
       (await (await GET(request("GET"), context())).json()).data.ready,
@@ -598,7 +603,9 @@ describe("class bulk account issuance", () => {
       loginId: "변경이름",
       status: "issued",
     });
-    expect(state.hash).toHaveBeenCalledExactlyOnceWith("0000");
+    expect(state.hash).toHaveBeenCalledExactlyOnceWith(
+      STUDENT_DEFAULT_PASSWORD,
+    );
   });
   it("does not merge different students with the same name across simultaneous class POSTs", async () => {
     const first = addStudent(1, "동명이인");
@@ -706,13 +713,22 @@ describe("class bulk account issuance", () => {
         findMany: vi.fn(async () => [{ id: classId }]),
       },
     };
+    const noContact = fixture.tables.student[2];
     const first = await autoIssueBindingStudentAccounts(bindingId);
-    expect(first).toMatchObject({ classes: 1, issued: 1, failed: [] });
+    // 동명이인만 건너뛴다 — 연락처가 없어도 기본 비밀번호로 만든다(D-165)
+    expect(first).toMatchObject({ classes: 1, issued: 2, failed: [] });
     expect(state.accounts).toEqual([
+      expect.objectContaining({
+        studentId: noContact.id,
+        loginId: "이연락없음",
+        passwordHash: `hash:${STUDENT_DEFAULT_PASSWORD}`,
+        issuedById: null,
+        mustChangePassword: true,
+      }),
       expect.objectContaining({
         studentId: ready.id,
         loginId: "박준비",
-        passwordHash: "hash:0042",
+        passwordHash: `hash:${STUDENT_DEFAULT_PASSWORD}`,
         issuedById: null,
         mustChangePassword: true,
       }),
@@ -728,6 +744,6 @@ describe("class bulk account issuance", () => {
     // 두 번째 동기화는 아무것도 바꾸지 않는다 — 이미 있는 계정의 비밀번호를 되돌리지 않는다.
     const again = await autoIssueBindingStudentAccounts(bindingId);
     expect(again.issued).toBe(0);
-    expect(state.create).toHaveBeenCalledTimes(1);
+    expect(state.create).toHaveBeenCalledTimes(2);
   });
 });

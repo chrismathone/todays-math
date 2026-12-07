@@ -427,6 +427,7 @@ model Student {
   mathlabExamPapers MathlabExamPaper[]
   conceptBlankSubmissions ConceptBlankScanSubmission[] @relation("cbSubmissionStudent")
   conceptBlankCaptures ConceptBlankScanSubmission[] @relation("cbCaptureStudent")
+  conceptBlankContexts ConceptBlankScanSubmissionContext[] @relation("cbContextStudent")
   conceptBlankCorrections ConceptBlankScanCorrection[] @relation("cbCorrectionStudent")
 
   commercialWorkbookGrades CommercialWorkbookGradeEvent[]
@@ -3187,11 +3188,23 @@ model ConceptBlankPrintedSheet {
   branch Branch? @relation(fields: [branchId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   submissions ConceptBlankScanSubmission[]
   nameCaptures ConceptBlankScanNameCapture[]
+  questionSpot ConceptBlankPrintedSheetSpot?
   @@unique([userId, requestId], map: "concept_blank_printed_sheet_user_id_request_id_key")
   @@index([userId, createdAt], map: "cb_printed_owner")
   @@index([branchId, createdAt], map: "cb_printed_branch")
   @@index([sheetCode], map: "cb_printed_code")
   @@map("concept_blank_printed_sheet")
+}
+
+/// 번호 자리를 재기 전에 발행한 지면의 문항 번호 자리(2026-12-04) — 발행 지면은 고칠 수 없어 곁 표에 한 번 적는다.
+model ConceptBlankPrintedSheetSpot {
+  printedSheetId String   @id @map("printed_sheet_id") @db.Uuid
+  pages          Json
+  gapMm          Float    @map("gap_mm")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  printedSheet   ConceptBlankPrintedSheet @relation(fields: [printedSheetId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("concept_blank_printed_sheet_spot")
 }
 
 model ConceptBlankScanSubmission {
@@ -3225,11 +3238,41 @@ model ConceptBlankScanSubmission {
   reads ConceptBlankScanRead[]
   corrections ConceptBlankScanCorrection[]
   grades ConceptBlankScanGrade[]
+  context ConceptBlankScanSubmissionContext?
   usageCalls ConceptBlankScanUsageCall[]
   @@index([studentId, createdAt], map: "cb_scan_student")
   @@index([printedSheetId], map: "cb_scan_sheet")
   @@unique([printedSheetId, studentId], map: "cb_scan_sheet_student")
   @@map("concept_blank_scan_submission")
+}
+
+/// 답안을 처음 공개할 때의 학생 · 반 · 지점 · 에이와 연결(2026-12-07 «채점 기록이 학생에게 남을 수 있게») — 한 번 적고 고치지 않는다.
+model ConceptBlankScanSubmissionContext {
+  submissionId      String   @id @map("submission_id") @db.Uuid
+  studentId         String   @map("student_id") @db.Uuid
+  studentLinkMethod String   @map("student_link_method")
+  contextBasis      String   @map("context_basis")
+  isTest            Boolean? @map("is_test")
+  schoolLevel       String?  @map("school_level") @db.VarChar(2)
+  schoolGrade       Int?     @map("school_grade")
+  studentBranchId   String?  @map("student_branch_id") @db.Uuid
+  eywaBindingId     String?  @map("eywa_binding_id") @db.Uuid
+  eywaSourceEpoch   String?  @map("eywa_source_epoch") @db.Uuid
+  eywaStudentId     String?  @map("eywa_student_id") @db.Uuid
+  classBasis        String   @map("class_basis")
+  classId           String?  @map("class_id") @db.Uuid
+  className         String?  @map("class_name") @db.VarChar(100)
+  classGrade        String?  @map("class_grade") @db.VarChar(10)
+  classBranchId     String?  @map("class_branch_id") @db.Uuid
+  classOwnerId      String?  @map("class_owner_id") @db.Uuid
+  eywaClassId       String?  @map("eywa_class_id") @db.Uuid
+  enrollmentId      String?  @map("enrollment_id") @db.Uuid
+  recordedAt        DateTime @default(now()) @map("recorded_at") @db.Timestamptz(3)
+  submission        ConceptBlankScanSubmission @relation(fields: [submissionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  student           Student  @relation("cbContextStudent", fields: [studentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([studentId], map: "cb_scan_context_student")
+  @@map("concept_blank_scan_submission_context")
 }
 
 model ConceptBlankScanPhoto {
@@ -3270,6 +3313,8 @@ model ConceptBlankScanRead {
   text String
   promptVersion String @map("prompt_version")
   requestedModel String @map("requested_model")
+  /// 읽는 모델이 본 표지(흐림 · 지운 자국 …) — NULL 은 2026-12-07 칸이 서기 전의 읽기
+  tags Json?
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   submission ConceptBlankScanSubmission @relation(fields: [submissionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   photo ConceptBlankScanPhoto @relation(fields: [photoId, submissionId], references: [id, submissionId], onDelete: NoAction, onUpdate: NoAction)
@@ -3312,6 +3357,8 @@ model ConceptBlankScanGrade {
   teacherId String? @map("teacher_id") @db.Uuid
   promptVersion String? @map("prompt_version")
   requestedModel String? @map("requested_model")
+  /// 자동 채점이 이 목표의 판정을 돌려주지 않음 — NULL 은 2026-12-07 칸이 서기 전의 판정
+  modelRowMissing Boolean? @map("model_row_missing")
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   submission ConceptBlankScanSubmission @relation(fields: [submissionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   teacher User? @relation("cbGradeTeacher", fields: [teacherId], references: [id], onDelete: NoAction, onUpdate: NoAction)
@@ -3388,6 +3435,8 @@ model ConceptBlankScanNameCapture {
   requestId String @unique @map("request_id") @db.Uuid
   photo Json
   readings Json?
+  /// 칸 id → 읽는 모델이 본 표지(readings 는 옛 판이 엄격하게 읽어 옆에 둔다) — NULL 은 2026-12-07 칸이 서기 전의 촬영
+  readingTags Json? @map("reading_tags")
   readPromptVersion String? @map("read_prompt_version")
   requestedModel String? @map("requested_model")
   writtenName String? @map("written_name")

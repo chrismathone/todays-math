@@ -55,7 +55,12 @@ function usePhoto({ photo, submissionId, source }: Props) {
 /** Actual submitted pixels, also usable inside the common PaperStrip at its supplied scale. */
 export function ScanPhotoPreview(
   props: Props & {
-    ink?: { grades: ScanSubmissionView["grades"]; marks: ScanPhotoMark[] };
+    ink?: {
+      grades: ScanSubmissionView["grades"];
+      marks: ScanPhotoMark[];
+      spots?: NonNullable<ScanSubmissionView["questionSpots"]>;
+      highlight?: readonly string[];
+    };
   },
 ) {
   const image = usePhoto(props);

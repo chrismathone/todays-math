@@ -805,6 +805,55 @@ describe("Studio AI owner", () => {
   });
 });
 
+describe("Studio page detection box growth (원장님 2026-12-04 «16번»)", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("grows the last box of a column over the ink cut off below it before cropping", async () => {
+    const size = 1000;
+    const pixels = new Uint8ClampedArray(size * size * 4).fill(255);
+    for (let y = 795; y < 812; y++)
+      for (let x = 120; x < 300; x++)
+        pixels.fill(0, (y * size + x) * 4, (y * size + x) * 4 + 3);
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+      drawImage: vi.fn(),
+      fillRect: vi.fn(),
+      getImageData: () => ({ data: pixels, width: size, height: size }),
+    } as unknown as CanvasRenderingContext2D);
+    vi.spyOn(HTMLCanvasElement.prototype, "toDataURL").mockReturnValue(
+      "data:image/png;base64,real-crop",
+    );
+    const canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    const value = response("page-ocr");
+    value.result.problems = [
+      {
+        content: "16번",
+        answer: "",
+        bbox: { left: 105, top: 620, width: 400, height: 165 },
+      },
+    ];
+    bridge.run.mockResolvedValue(value);
+    const { result } = mount([]);
+    await act(async () => {
+      await result.current.recognizePage({
+        sourceId: "source",
+        sourceLabel: "sheet.png",
+        page: 1,
+        canvas,
+        imageDataUrl: "data:image/png;base64,page",
+        grade: "고1",
+        level: "secondary",
+      });
+    });
+    const rect = result.current.crops[0].rect;
+    expect(rect.y).toBeCloseTo(0.62);
+    expect(rect.x).toBeCloseTo(0.105);
+    expect(rect.y + rect.height).toBeGreaterThanOrEqual(0.812);
+    expect(rect.y + rect.height).toBeLessThan(0.83);
+  });
+});
+
 describe("Studio figure detection owner", () => {
   const figureResponse = (): DevAiResponse => ({
     ...response("figures"),

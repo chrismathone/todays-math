@@ -1,11 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { beginSso, EYWA_V2_COOKIE, ssoCookie } from "@/lib/eywa/managedSso";
+import { readEywaSsoEntry } from "@/lib/eywa/ssoEntry";
 import { withErrorLog } from "@/lib/errorLog/withErrorLog";
 async function get(request: NextRequest) {
   try {
     const flow = await beginSso(
       request.nextUrl.searchParams.get("bindingId") ?? "",
       request.nextUrl.origin,
+      readEywaSsoEntry(request.nextUrl.searchParams.get("entry")),
     );
     const response = NextResponse.redirect(flow.url, 303);
     response.cookies.set(

@@ -7,12 +7,21 @@ import {
   scanPhotoInputSchema,
   scanStartInputSchema,
   scanSubmissionViewSchema,
+  type ScanSubmissionView,
   type ScanCorrectionInput,
   type ScanOverrideInput,
   type ScanPhotoInput,
   type ScanStartInput,
 } from "@/contracts/conceptBlankScanApi.contract";
-import type { ScanSubmissionState } from "@/contracts/conceptBlankScan.contract";
+import {
+  SCAN_PUBLISHED_STATES,
+  scanReadTagsOf,
+  type ScanSubmissionState,
+} from "@/contracts/conceptBlankScan.contract";
+import {
+  scanSheetSpotPagesSchema,
+  type ScanIssuedLayout,
+} from "@/contracts/conceptBlankScanIssued.contract";
 import {
   SCAN_CORNERS_MISSING,
   scanRegistrationSchema,
@@ -27,6 +36,11 @@ import { inspectScanPhoto } from "./photo.server";
 import { prepareScanPhoto } from "./flatten.server";
 import type { ScanPhotoStorage } from "./storage.server";
 import { toStudentScanSnapshot } from "./snapshot";
+import {
+  scanGradeUnit,
+  scanManualReviewReason,
+  scanModelRowMissing,
+} from "./reviewCause";
 
 export type ScanSubmissionRow = {
   id: string;
@@ -73,6 +87,8 @@ export type ScanReadRow = {
   slot_id: string;
   status: "read" | "blank" | "uncertain" | "unreadable";
   text: string;
+  /** 읽는 모델이 본 표지 — NULL 은 2026-12-07 표지 칸이 서기 전의 읽기 */
+  tags: unknown;
 };
 export type ScanCorrectionRow = {
   id: string;
@@ -95,11 +111,13 @@ export type ScanGradeRow = {
   sequence: number;
   created_at: Date;
   evidence: { readIds: string[]; correctionIds: string[] };
+  /** 자동 채점이 판정을 돌려주지 않음 — NULL 은 2026-12-07 칸이 서기 전의 판정 */
+  model_row_missing: boolean | null;
 };
 export const SCAN_UNUSED_PHOTO_DAYS = 7;
 export const SCAN_USED_PHOTO_DAYS = 30;
-export const scanPublished = (row: ScanSubmissionRow) =>
-  row.state === "graded" || row.state === "teacher-corrected";
+export const scanPublished = (row: Pick<ScanSubmissionRow, "state">) =>
+  SCAN_PUBLISHED_STATES.includes(row.state);
 export const scanPhotoAvailable = (photo: ScanPhotoRow, now = new Date()) =>
   !photo.deleted_at && !photo.delete_requested_at && photo.expires_at > now;
 export function assertScanRevision(row: ScanSubmissionRow, revision: number) {
@@ -244,6 +262,65 @@ export async function existingScanSubmission(
 export const SCAN_ALREADY_SUBMITTED =
   "이 학생은 이 시험지를 이미 제출했습니다. 기존 답안에서 확인해 주세요.";
 
+/**
+ * 문항 번호를 인쇄한 자리 — 발행 때 잰 것, 없으면(2026-12-04 20:09 전 발행) 곁 표에 다시 재어 적은 것.
+ * 둘 다 없으면 빈 목록 — 사진 위 ○·△·× 는 첫 답 칸 곁에 쓴다.
+ */
+async function questionSpots(
+  sql: ScanSql,
+  printedSheetId: string,
+  layout: ScanIssuedLayout,
+) {
+  const students = layout.pages.filter((page) => page.part === "student");
+  const measuredLater = students.some((page) => !page.questions?.length)
+    ? await sql
+        .query<{ pages: unknown }>(
+          `SELECT pages FROM concept_blank_printed_sheet_spot WHERE printed_sheet_id=$1::uuid`,
+          [printedSheetId],
+        )
+        .then(([row]) => (row ? scanSheetSpotPagesSchema.parse(row.pages) : []))
+    : [];
+  return students.flatMap((page) =>
+    (page.questions?.length
+      ? page.questions
+      : (measuredLater.find((p) => p.number === page.number)?.questions ?? [])
+    ).flatMap((q) =>
+      q.number
+        ? [{ page: page.number, questionId: q.questionId, ...q.number }]
+        : [],
+    ),
+  );
+}
+
+/** 값의 칸 몇을 뺀 얕은 복사 — 새 칸을 모르는 옛 화면의 응답을 지을 때 쓴다. */
+export const scanWithoutKeys = <T extends object, K extends keyof T>(
+  value: T,
+  keys: readonly K[],
+) =>
+  Object.fromEntries(
+    Object.entries(value).filter(
+      ([key]) => !(keys as readonly PropertyKey[]).includes(key),
+    ),
+  ) as Omit<T, K>;
+
+/**
+ * 새 칸(읽기 표지 · 판정 응답 없음 · 교사 확인 문항)을 묻지 않은 화면에는 그 전 꼴 그대로 — 그 전 판 화면의 계약은 모르는 칸을
+ * 거절해서 배포 전에 열어 둔 탭이 «새로고침» 오류로 막힌다(Codex 검토 · `SCAN_REVIEW_BASIS_HEADER`).
+ */
+export function scanViewForClient(
+  view: ScanSubmissionView,
+  basis: boolean,
+): ScanSubmissionView {
+  if (basis) return view;
+  return {
+    ...view,
+    readings: view.readings.map((read) => scanWithoutKeys(read, ["tags"])),
+    grades: view.grades.map((grade) =>
+      scanWithoutKeys(grade, ["modelRowMissing", "manualReview"]),
+    ),
+  };
+}
+
 export async function getScanSubmission(
   actor: ScanIdentity,
   id: string,
@@ -259,6 +336,7 @@ export async function getScanSubmission(
         true,
       );
       const evidence = await scanEvidence(tx, id);
+      const spots = await questionSpots(tx, issue.id, issue.layout);
       const targets = new Map(
         issue.snapshot.pages.flatMap((page) =>
           page.targets.map((target) => [target.id, { page, target }] as const),
@@ -300,6 +378,7 @@ export async function getScanSubmission(
           : null,
         lastError: row.last_error,
         snapshot: toStudentScanSnapshot(issue.snapshot),
+        questionSpots: spots,
         photos: evidence.photos.map((p) => ({
           id: p.id,
           page: p.page_number,
@@ -316,6 +395,7 @@ export async function getScanSubmission(
           slotId: r.slot_id,
           status: r.status,
           text: r.text,
+          tags: r.tags == null ? null : scanReadTagsOf(r.tags),
         })),
         corrections: evidence.corrections.map((c) => ({
           id: c.id,
@@ -334,19 +414,7 @@ export async function getScanSubmission(
               if (!found)
                 throw new Error("저장된 판정 대상을 확인해야 합니다.");
               const { page, target } = found;
-              const slots = page.slots.filter((s) =>
-                target.slotIds.includes(s.id),
-              );
-              const unit =
-                page.form === "recall"
-                  ? "개념"
-                  : target.kind === "cloze"
-                    ? "빈칸"
-                    : slots.every((s) => s.kind === "figure-tag")
-                      ? "이름표"
-                      : slots.every((s) => s.kind === "figure-line")
-                        ? "설명 칸"
-                        : "문항";
+              const unit = scanGradeUnit(page, target);
               return {
                 id: g.id,
                 targetId: g.target_id,
@@ -358,6 +426,9 @@ export async function getScanSubmission(
                 reason: g.reason,
                 directlyEntered: g.directly_entered,
                 origin: g.origin,
+                modelRowMissing: scanModelRowMissing(g),
+                manualReview:
+                  scanManualReviewReason(page, target) !== undefined,
                 sequence: g.sequence,
                 at: g.created_at.toISOString(),
               };

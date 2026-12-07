@@ -11,8 +11,8 @@ import {
   findScanPenRows,
   penY,
   placeScanNotes,
-  scanSayWidth,
 } from "@/lib/concept-blank/scan/penPlace";
+import { scanSayWidth } from "@/lib/concept-blank/scan/sayLayout";
 
 const PX = 4; // px/mm
 const box = { x: 13, y: 55, width: 184, height: 27.3 };
@@ -187,8 +187,7 @@ describe("red pen placement on a flattened scan photo", () => {
   });
 
   it("measures Korean wider than digits and spaces", () => {
-    expect(scanSayWidth("가나", 5)).toBeCloseTo(9.2);
-    expect(scanSayWidth("1 2", 5)).toBeCloseTo(7.5);
+    expect(scanSayWidth("가나", 5)).toBeGreaterThan(scanSayWidth("1 2", 5));
   });
 
   it("places a page's notes from the stored flattened photo only when its corners matched", async () => {

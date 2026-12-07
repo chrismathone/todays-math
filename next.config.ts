@@ -172,6 +172,9 @@ const nextConfig: NextConfig = {
     "/concept-blank/print": ["./data/concept-blank/*.json"],
     "/api/concept-blank/bank": ["./data/concept-blank/*.json"],
     "/api/concept-blank/scan/issued/route": ["./data/concept-blank/*.json"],
+    "/api/integrations/eywa/v2/concept-blank-records": [
+      "./data/concept-blank/*.json",
+    ],
     "/api/library/documents/\\[documentId\\]/route": [
       "./data/concept-blank/*.json",
     ],

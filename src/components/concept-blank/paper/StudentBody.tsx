@@ -74,7 +74,9 @@ function RecallBody({
             key={n}
           >
             <div className={styles.zoneHead}>
-              <span className={styles.zoneNo}>{circled(n)}</span>
+              <span className={styles.zoneNo} data-cb-qn="">
+                {circled(n)}
+              </span>
               <span className={styles.zoneTitle} data-cb-zone-title="">
                 <PaperText text={zone.title} />
               </span>
@@ -314,7 +316,9 @@ function MapNode({
     <section className={styles.node} data-cb-node="" data-cb-question={n}>
       <div className={styles.nodeTitle}>
         {questionMode ? (
-          <span className={styles.nodeNumber}>문 {n}</span>
+          <span className={styles.nodeNumber} data-cb-qn="">
+            문 {n}
+          </span>
         ) : (
           <span className={styles.done} />
         )}

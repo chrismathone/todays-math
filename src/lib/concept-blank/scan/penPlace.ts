@@ -7,6 +7,12 @@
  */
 import type { ScanBox } from "@/contracts/conceptBlankScanIssued.contract";
 import type { ScanNotePlace } from "@/contracts/conceptBlankScanMarkup.contract";
+import {
+  layoutScanSay,
+  SCAN_SAY_MIN_MM,
+  scanSayOneLineSize,
+  scanSaySecondLineFits,
+} from "./sayLayout";
 
 export type ScanGray = {
   width: number;
@@ -222,21 +228,6 @@ export function findScanPenRows(photo: ScanGray, box: ScanBox): ScanPenRow[] {
   return rows;
 }
 
-/** Gaegu 700 의 대략 폭(mm) — 한글은 글자 크기의 0.92, 그 밖은 0.5. */
-export function scanSayWidth(text: string, size: number) {
-  return [...text].reduce(
-    (n, ch) =>
-      n +
-      (/[\u1100-\u11ff\u3130-\u318f\uac00-\ud7a3\u3000-\u9fff]/u.test(ch)
-        ? size * 0.92
-        : size * 0.5),
-    0,
-  );
-}
-/** 말 앞 번호 원이 차지하는 폭(mm) */
-export const SCAN_SAY_BADGE_MM = 6.2;
-const SAY_MIN_MM = 5;
-
 const norm = (s: string) => s.normalize("NFC").replace(/\s+/g, " ").trim();
 
 /**
@@ -298,6 +289,8 @@ export function placeScanNotes(input: {
         : null);
   const margin = marginStart != null ? marginRow : undefined;
   type Spot = NonNullable<ScanNotePlace["say"]>;
+  /** 빈 글줄의 자리는 그 줄의 차례(`row`)를 안다 — 말이 두 줄이면 바로 아래 빈 줄까지 맡는다. */
+  type Free = Spot & { row?: number };
   const marginSpot = (start: number): Spot => ({
     x: start,
     baseline: penY(marginRow!.bottom, input.box.x, start) - 0.3,
@@ -305,13 +298,14 @@ export function placeScanNotes(input: {
     slope: marginRow!.bottom.slope,
     size: MARGIN_SAY_MM,
   });
-  const free: Spot[] = [
+  const free: Free[] = [
     ...emptyRows.map((r) => ({
       x: input.box.x + 2,
       baseline: penY(r.bottom, input.box.x, input.box.x + 2) - 1.2,
       width: input.box.width - 4,
       slope: r.bottom.slope,
       size: SAY_MM,
+      row: input.rows.indexOf(r),
     })),
     ...(margin ? [marginSpot(marginStart!)] : []),
     ...written
@@ -327,27 +321,99 @@ export function placeScanNotes(input: {
       .sort((a, b) => b.width - a.width),
   ];
   // 마지막 자리: 글씨 끝자락이 걸친 여백 띠 — 흰 바탕이 획을 덮어 읽힌다.
-  // 글줄 오른쪽에 두 줄로 쓰면 윗줄이 밑줄 친 글줄로 올라간다(2026-12-03 실제 사진).
-  let spare: Spot | null =
+  const spare: Spot | null =
     marginRow && !margin ? marginSpot(input.box.x + 2) : null;
-  const oneLine = (f: Spot, say: string) =>
-    scanSayWidth(say, SAY_MIN_MM) + SCAN_SAY_BADGE_MM <= f.width;
-  const take = (say: string) => {
-    const at = free.findIndex((f) => oneLine(f, say));
-    if (at >= 0) return free.splice(at, 1)[0];
-    if (spare) {
-      const spot = spare;
-      spare = null;
-      return spot;
-    }
-    if (!free.length) return null;
-    const widest = free.reduce(
-      (best, f, i) => (f.width > free[best].width ? i : best),
-      0,
-    );
-    return free.splice(widest, 1)[0];
+  // 저장 꼴은 엄격하다(scanNotePlaceSchema) — 줄 차례는 떼고 낸다.
+  const plain = (f: Free): Spot => ({
+    x: f.x,
+    baseline: f.baseline,
+    width: f.width,
+    slope: f.slope,
+    size: f.size,
+  });
+  /** 한 줄로 줄여 쓰라고 자리에 적는다 — 그리는 쪽이 두 줄로 가지 않는다(sayLayout.ts) */
+  const oneLineOnly = (spot: Spot, say: string): Spot => {
+    const size = scanSayOneLineSize(say, spot);
+    return size >= SCAN_SAY_MIN_MM ? spot : { ...spot, size };
   };
-  return input.notes.map(({ quote, say: words }) => {
+  type Taken = { spot: Spot; size: number } | null;
+  // 말은 위로 자라지 않는다(2026-12-05 서지원 10번 — 윗줄이 밑줄 친 글줄을 덮었다).
+  // ⑴ 한 줄로 드는 자리 ⑵ 바로 아래 빈 줄까지 비어 있는 빈 줄(두 줄 — 아래 줄도 맡는다) ⑶ 한 줄로 줄인다.
+  const take = (
+    say: string,
+    pool: Free[],
+    left: { spare: Spot | null },
+  ): Taken => {
+    const one = pool.findIndex(
+      (f) => layoutScanSay(say, f, 1).size >= SCAN_SAY_MIN_MM,
+    );
+    if (one >= 0) {
+      const spot = plain(pool.splice(one, 1)[0]);
+      return { spot, size: layoutScanSay(say, spot, 1).size };
+    }
+    const two = pool.findIndex(
+      (f) =>
+        f.row !== undefined &&
+        pool.some((g) => g.row === f.row! + 1) &&
+        scanSaySecondLineFits(f, input.box.y + input.box.height),
+    );
+    if (two >= 0) {
+      const spot = pool.splice(two, 1)[0];
+      pool.splice(
+        pool.findIndex((g) => g.row === spot.row! + 1),
+        1,
+      );
+      return { spot: plain(spot), size: layoutScanSay(say, spot, 2).size };
+    }
+    const last = left.spare
+      ? left.spare
+      : pool.length
+        ? plain(
+            pool.splice(
+              pool.reduce(
+                (best, f, i) => (f.width > pool[best].width ? i : best),
+                0,
+              ),
+              1,
+            )[0],
+          )
+        : null;
+    if (left.spare) left.spare = null;
+    if (!last) return null;
+    const spot = oneLineOnly(last, say);
+    return { spot, size: layoutScanSay(say, spot, 1).size };
+  };
+  // 칸이 붐비면 차례가 크기를 가른다 — 긴 말이 좁은 자리에 남지 않게, 차례를 다 견주어
+  // «가장 작은 말이 가장 큰» 배정을 고른다(같으면 첨삭 차례 그대로). 말은 칸마다 셋까지다.
+  const found = input.notes.map(({ quote }) => text.indexOf(norm(quote)) >= 0);
+  const orders = (items: number[]): number[][] =>
+    items.length <= 1
+      ? [items]
+      : items.flatMap((first, k) =>
+          orders(items.filter((_, j) => j !== k)).map((rest) => [
+            first,
+            ...rest,
+          ]),
+        );
+  const placeable = input.notes.flatMap((_, i) => (found[i] ? [i] : []));
+  let best: { spots: Taken[]; worst: number; total: number } | null = null;
+  for (const order of placeable.length <= 4 ? orders(placeable) : [placeable]) {
+    const pool = [...free];
+    const left = { spare };
+    const spots: Taken[] = [];
+    for (const i of order) spots[i] = take(input.notes[i].say, pool, left);
+    const sizes = placeable.map((i) => spots[i]?.size ?? 0);
+    const worst = Math.min(...sizes);
+    const total = sizes.reduce((a, b) => a + b, 0);
+    if (
+      !best ||
+      worst > best.worst + 1e-9 ||
+      (Math.abs(worst - best.worst) < 1e-9 && total > best.total + 1e-9)
+    )
+      best = { spots, worst, total };
+  }
+  const sayOf = (i: number) => best?.spots[i]?.spot ?? null;
+  return input.notes.map(({ quote }, index) => {
     const start = text.indexOf(norm(quote));
     if (start < 0) return null;
     const from = rowAt(start);
@@ -359,7 +425,7 @@ export function placeScanNotes(input: {
       y1: penY(r.bottom, input.box.x, r.ink![1]) - 0.9,
     }));
     const end = lines.at(-1)!;
-    const say = take(words);
+    const say = sayOf(index);
     return {
       underline: lines,
       badge: {

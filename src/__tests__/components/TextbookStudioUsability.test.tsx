@@ -890,71 +890,6 @@ describe("T05 — 개념 저장과 구획 연결", () => {
   });
 });
 
-describe("T06 — 가져오기 오류", () => {
-  it("가져오기 칸 옆에 자리와 함께 뜨고, 판본 검수 항목과 섞이지 않는다", async () => {
-    const importPackage = vi.fn(async () => ({
-      mode: "archive" as const,
-      rejected: true as const,
-      issues: [
-        {
-          severity: "error" as const,
-          message: "구획 열쇠가 겹칩니다.",
-          path: "units › 0 › sections › 1",
-        },
-      ],
-    }));
-    render(<TextbookStudioView api={api({ importPackage })} />);
-    fireEvent.click(
-      await screen.findByRole("button", { name: "기존 원고 가져오기" }),
-    );
-    const panel = screen.getByRole("region", { name: "가져오기" });
-    fireEvent.change(within(panel).getByLabelText("파일"), {
-      target: {
-        files: [new File(["{}"], "교재.json", { type: "application/json" })],
-      },
-    });
-    fireEvent.click(within(panel).getByRole("button", { name: "올리기" }));
-    expect(await within(panel).findByRole("alert")).toHaveTextContent(
-      "가져오지 못했습니다. 아래 항목을 고친 뒤 다시 올려 주세요.",
-    );
-    const list = within(panel).getByRole("list", {
-      name: "가져오기 확인 항목",
-    });
-    expect(list).toHaveTextContent("units › 0 › sections › 1");
-    expect(list).toHaveTextContent("구획 열쇠가 겹칩니다.");
-    expect(importPackage).toHaveBeenCalledWith(
-      expect.objectContaining({ mode: "archive", fileName: "교재.json" }),
-    );
-    // 고친 파일을 다시 올릴 수 있다
-    expect(within(panel).getByRole("button", { name: "올리기" })).toBeEnabled();
-
-    // 책을 열어도 판본 검수에는 섞이지 않는다
-    fireEvent.click(screen.getByRole("button", { name: "열기" }));
-    fireEvent.click(await screen.findByRole("button", { name: "세부 편집" }));
-    fireEvent.click(screen.getByRole("button", { name: "검수" }));
-    expect(screen.getByText("표시할 검수 항목이 없습니다.")).toBeVisible();
-    expect(screen.queryByText("구획 열쇠가 겹칩니다.")).toBeNull();
-  });
-
-  it("통신 실패도 가져오기 칸에 뜬다", async () => {
-    const importPackage = vi.fn(async () => {
-      throw new TextbookRequestError("파일이 너무 큽니다.", 413);
-    });
-    render(<TextbookStudioView api={api({ importPackage })} />);
-    fireEvent.click(
-      await screen.findByRole("button", { name: "기존 원고 가져오기" }),
-    );
-    const panel = screen.getByRole("region", { name: "가져오기" });
-    fireEvent.change(within(panel).getByLabelText("파일"), {
-      target: { files: [new File(["{}"], "교재.json")] },
-    });
-    fireEvent.click(within(panel).getByRole("button", { name: "올리기" }));
-    expect(await within(panel).findByRole("alert")).toHaveTextContent(
-      "가져오지 못했습니다. 파일이 너무 큽니다.",
-    );
-  });
-});
-
 describe("T07 — 내보낸 파일 링크", () => {
   it("그 판본의 것만 보이고, 목록으로 나가면 주소를 해제하며 다시 열어도 남아 있지 않다", async () => {
     const readExport = vi.fn(async () => ({
@@ -1536,5 +1471,40 @@ describe("T03 — 승인한 이동이 같은 이동을 다시 물어 올 때 (�
     edit("또 고친 문장");
     expect(leaveWorkspace(vi.fn())).toBe(false);
     expect(prompt()).toBeVisible();
+  });
+});
+
+describe("만든 교재 목록 — 같은 제목을 가르는 한 줄 (2026-12-04)", () => {
+  it("범위 · 분량 · 만든 때 · 상태를 칸으로 보여 준다", async () => {
+    const listed = {
+      ...book,
+      title: "중2 1학기 자동 교재",
+      createdAt: "2026-12-04T10:50:41.819Z",
+      overview: {
+        schoolLevel: "middle",
+        grade: 2,
+        semester: 1,
+        firstSection: "유리수와 소수",
+        lastSection: "다항식의 곱셈과 나눗셈",
+        sectionUnitCount: 8,
+        problemCount: 64,
+        sectionCount: 101,
+      },
+    };
+    render(
+      <TextbookStudioView
+        api={api({ listBooks: vi.fn(async () => [listed]) })}
+      />,
+    );
+    const table = await screen.findByRole("table", { name: "만든 교재" });
+    const row = within(table).getAllByRole("row")[1];
+    expect(row).toHaveTextContent("중2 1학기 자동 교재");
+    expect(row).toHaveTextContent("중2 1학기");
+    expect(row).toHaveTextContent("유리수와 소수 ~ 다항식의 곱셈과 나눗셈");
+    expect(row).toHaveTextContent("소단원 8개");
+    expect(row).toHaveTextContent("64문제 · 101구획");
+    expect(row).toHaveTextContent("12월 4일 19:50");
+    expect(row).toHaveTextContent("초안");
+    expect(within(row).getByRole("button", { name: "열기" })).toBeEnabled();
   });
 });

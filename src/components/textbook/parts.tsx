@@ -35,7 +35,6 @@ import {
   type BlankForm,
   type BlankPick,
   type BookSummary,
-  type ImportMode,
   type NamedChoice,
   type OutlineUnit,
   type PaperPreviewInput,
@@ -82,7 +81,6 @@ export function BookList({
   onCoverMode,
   onCreate,
   onOpen,
-  onImport,
 }: {
   books: BookSummary[];
   /** 목록 없이 생성 양식으로만 쓸 때 — 다른 자리에 목록이 있으면 «없습니다» 를 내지 않는다 */
@@ -116,7 +114,6 @@ export function BookList({
   onCoverMode: (value: "included" | "separate") => void;
   onCreate: () => void;
   onOpen: (book: BookSummary) => void;
-  onImport: () => void;
 }) {
   const gradeMax = schoolLevel === "elementary" ? 6 : 3;
   return (
@@ -321,9 +318,6 @@ export function BookList({
               onClick={onCreate}
             >
               새 교재
-            </button>
-            <button type="button" className={styles.button} onClick={onImport}>
-              가져오기
             </button>
           </div>
         </div>
@@ -3416,81 +3410,5 @@ export function ConfigPanel({
         </button>
       </fieldset>
     </form>
-  );
-}
-
-export function ImportPanel({
-  onSubmit,
-  busy = false,
-  note = null,
-  error = null,
-  issues = [],
-}: {
-  onSubmit: (mode: ImportMode, file: File) => void;
-  busy?: boolean;
-  note?: string | null;
-  error?: string | null;
-  /** 이 가져오기가 돌려준 항목 — 판본 검수 항목과 다른 것이다 */
-  issues?: readonly StudioIssue[];
-}) {
-  return (
-    <section
-      className={`${styles.panel} ${styles.importPanel}`}
-      aria-label="가져오기"
-    >
-      <h2>가져오기</h2>
-      <form
-        className={styles.importForm}
-        onSubmit={(event) => {
-          event.preventDefault();
-          const data = new FormData(event.currentTarget);
-          const picker = event.currentTarget.elements.namedItem("file");
-          const file =
-            picker instanceof HTMLInputElement ? picker.files?.[0] : undefined;
-          const mode = data.get("mode") === "copy" ? "copy" : "archive";
-          if (!file || file.size === 0) return;
-          onSubmit(mode, file);
-        }}
-      >
-        <label className={styles.field}>
-          <span>방식</span>
-          <select name="mode" defaultValue="archive">
-            <option value="archive">보관본</option>
-            <option value="copy">새 원고</option>
-          </select>
-        </label>
-        <label className={styles.field}>
-          <span>파일</span>
-          <input name="file" type="file" />
-        </label>
-        <button type="submit" className={styles.button} disabled={busy}>
-          {busy ? "올리는 중…" : "올리기"}
-        </button>
-      </form>
-      {note ? <p role="status">{note}</p> : null}
-      {error ? (
-        <p className={styles.alert} role="alert">
-          {error}
-        </p>
-      ) : null}
-      {issues.length > 0 ? (
-        <ul className={styles.list} aria-label="가져오기 확인 항목">
-          {issues.map((issue, index) => (
-            <li key={`${issue.path ?? ""}-${issue.message}-${index}`}>
-              {issue.severity === "error"
-                ? "오류"
-                : issue.severity === "warning"
-                  ? "경고"
-                  : "안내"}
-              {issue.path ? ` · ${issue.path}` : ""} · {issue.message}
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      <p className={styles.muted}>
-        보관본은 읽기 전용입니다. 새 원고는 새 ID를 받습니다. 오류가 있으면 열지
-        않습니다. 파일을 고친 뒤 다시 올릴 수 있습니다.
-      </p>
-    </section>
   );
 }

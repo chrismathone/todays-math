@@ -116,6 +116,14 @@ async function handlePost(request: NextRequest) {
     return finish(request, failure("NOT_FOUND", EYWA_LINK_MESSAGES.expired));
   }
   const sub = pending.sub;
+  const linked = () =>
+    finish(
+      request,
+      NextResponse.json(
+        { data: { linked: true, entry: pending.entry } },
+        { headers: noStore },
+      ),
+    );
   if (
     await db.eywaManagedAccount.findFirst({
       where: {
@@ -141,11 +149,7 @@ async function handlePost(request: NextRequest) {
     db.user.findUnique({ where: { id: me }, select: { eywaUserId: true } }),
     db.user.findUnique({ where: { eywaUserId: sub }, select: { id: true } }),
   ]);
-  if (mine?.eywaUserId === sub)
-    return finish(
-      request,
-      NextResponse.json({ data: { linked: true } }, { headers: noStore }),
-    );
+  if (mine?.eywaUserId === sub) return linked();
   if (mine?.eywaUserId)
     return deny("account-linked", EYWA_LINK_MESSAGES.accountLinked);
   if (holder && holder.id !== me)
@@ -174,10 +178,7 @@ async function handlePost(request: NextRequest) {
     throw error;
   }
   if (changed !== 1) return deny("changed", EYWA_LINK_MESSAGES.changed);
-  return finish(
-    request,
-    NextResponse.json({ data: { linked: true } }, { headers: noStore }),
-  );
+  return linked();
 }
 
 async function handleDelete(request: NextRequest) {
