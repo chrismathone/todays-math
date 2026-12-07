@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { TodayMathMark } from "@/components/brand/TodayMathMark";
 import Icon, {
@@ -17,6 +17,7 @@ import {
   PLAN,
   TOTAL_PAPERS,
   type AQ,
+  type Paper,
   type Status,
 } from "./fixtures";
 import {
@@ -26,7 +27,10 @@ import {
   PaperHead,
   SchoolStats,
 } from "./BasicAnalysis";
+import { AnalysisAdmin } from "./AnalysisAdmin";
 import s from "./ExamAnalysisHifi.module.css";
+import { SchoolTrends } from "./SchoolTrends";
+import { UploadForm } from "./UploadForm";
 
 /**
  * 기출분석 시안 — Wire B «목록 표 → 시험지 한 장» · Hi-fi H1 «mathlab 화면 그대로»(원장님 2026-12-07).
@@ -34,7 +38,9 @@ import s from "./ExamAnalysisHifi.module.css";
  * ⚠️ 아무것도 저장 · 호출하지 않는다. 단추는 화면 넘김과 보기 바꾸기만 한다.
  */
 
-type Screen = "list" | "paper";
+/** 탭 셋(시험지 · 학교 경향 · 분석 관리) + 시험지 한 장 + 시험지 올리기 */
+type Tab = "papers" | "trends" | "admin";
+type Screen = Tab | "paper" | "upload";
 
 /* ───────────── 작업실 껍데기 — 실제 옆 메뉴와 같은 클래스 ───────────── */
 
@@ -77,7 +83,13 @@ function ExamIcon() {
   );
 }
 
-function Shell({ children }: { children: ReactNode }) {
+function Shell({
+  children,
+  onExamAnalysis,
+}: {
+  children: ReactNode;
+  onExamAnalysis: () => void;
+}) {
   return (
     <div
       className={w.workspace}
@@ -136,6 +148,7 @@ function Shell({ children }: { children: ReactNode }) {
                   aria-label={item.label}
                   aria-current={item.icon === "exam" ? "page" : undefined}
                   className={item.icon === "exam" ? w.navActive : ""}
+                  onClick={item.icon === "exam" ? onExamAnalysis : undefined}
                 >
                   {item.icon === "exam" ? (
                     <ExamIcon />
@@ -216,18 +229,33 @@ function Pager({ text }: { text: string }) {
   );
 }
 
-function PageTabs() {
+const PAGE_TABS: readonly (readonly [Tab, string])[] = [
+  ["papers", "시험지"],
+  ["trends", "학교 경향"],
+  ["admin", "분석 관리"],
+];
+
+function PageTabs({
+  value,
+  onChange,
+}: {
+  value: Tab;
+  onChange: (t: Tab) => void;
+}) {
   return (
     <div role="tablist" aria-label="기출분석 메뉴" className={tv.tabs}>
-      <button type="button" role="tab" aria-selected="true">
-        시험지
-      </button>
-      <button type="button" role="tab" aria-selected="false" tabIndex={-1}>
-        학교 경향
-      </button>
-      <button type="button" role="tab" aria-selected="false" tabIndex={-1}>
-        분석 관리
-      </button>
+      {PAGE_TABS.map(([id, label]) => (
+        <button
+          key={id}
+          type="button"
+          role="tab"
+          aria-selected={value === id}
+          tabIndex={value === id ? 0 : -1}
+          onClick={() => onChange(id)}
+        >
+          {label}
+        </button>
+      ))}
     </div>
   );
 }
@@ -266,42 +294,99 @@ function SubTabs<T extends string>({
 
 /* ───────────── 목록 ───────────── */
 
-function ListTop() {
+function ListTop({
+  tab,
+  onTab,
+  onUpload,
+}: {
+  tab: Tab;
+  onTab: (t: Tab) => void;
+  onUpload: () => void;
+}) {
   return (
     <>
       <WorkspacePageHeader
         title="기출분석"
         description="시험지를 올리면 문항마다 단원 · 난이도 · 유형을 나누고 시험 총평을 만듭니다."
       >
-        <button type="button" className={w.primaryButton}>
+        <button type="button" className={w.primaryButton} onClick={onUpload}>
           <Icon name="upload" size={18} />
           시험지 올리기
         </button>
       </WorkspacePageHeader>
-      <PageTabs />
+      <PageTabs value={tab} onChange={onTab} />
     </>
   );
 }
 
-/** 거르기 줄 — «내 시험지»의 거르기 줄(LibraryFilterBar)과 같은 부품 · 같은 차례(거르기 칸 → 찾기 → 결과 수) */
-const FILTERS: readonly (readonly [string, string, readonly string[]])[] = [
-  ["과목", "과목", ["전체 과목", "수학", "영어"]],
-  ["학년", "학년", ["전체 학년", "중1", "중2", "중3", "고1", "고2", "고3"]],
-  ["상태", "분석 상태", ["전체 상태", "완료", "분석 중", "대기", "실패"]],
+/** 거르기 줄 — «내 시험지»의 거르기 줄(LibraryFilterBar)과 같은 부품 · 같은 차례(거르기 칸 → 찾기 → 결과 수).
+ *  과목 칸은 없다 — 오늘의 수학은 수학만 다룬다. 칸은 표에서 눈으로 확인할 수 있는 것만(원장님 2026-12-07). */
+type FilterKey = "grade" | "analysis" | "summary" | "owner";
+type Filters = Record<FilterKey, string> & { q: string };
+const NO_FILTER: Filters = {
+  grade: "",
+  analysis: "",
+  summary: "",
+  owner: "",
+  q: "",
+};
+const gradeOf = (p: Paper) => p.grade.split(" ")[0];
+const uniq = (xs: readonly string[]) => [...new Set(xs)];
+const FILTERS: readonly (readonly [
+  FilterKey,
+  string,
+  string,
+  readonly string[],
+])[] = [
+  ["grade", "학년", "전체 학년", ["중1", "중2", "중3", "고1", "고2", "고3"]],
+  ["analysis", "분석", "전체", uniq(PAPERS.map((p) => p.analysis[1]))],
+  ["summary", "총평", "전체", uniq(PAPERS.map((p) => p.summary[1]))],
+  ["owner", "만든 사람", "전체", uniq(PAPERS.map((p) => p.owner))],
 ];
+const valueOf: Record<FilterKey, (p: Paper) => string> = {
+  grade: gradeOf,
+  analysis: (p) => p.analysis[1],
+  summary: (p) => p.summary[1],
+  owner: (p) => p.owner,
+};
+const isFiltered = (f: Filters) =>
+  Object.values(f).some((v) => v.trim() !== "");
+function filterPapers(f: Filters) {
+  const q = f.q.trim();
+  return PAPERS.filter(
+    (p) =>
+      FILTERS.every(([k]) => !f[k] || valueOf[k](p) === f[k]) &&
+      (!q || p.title.includes(q)),
+  );
+}
 
-function ListFilterBar() {
+function ListFilterBar({
+  value,
+  onChange,
+  count,
+}: {
+  value: Filters;
+  onChange: (next: Filters) => void;
+  count: number;
+}) {
   return (
     <div className={lib.filterBar} role="group" aria-label="시험지 거르기">
       <div className={lib.filterSelects}>
-        {FILTERS.map(([name, label, options]) => (
-          <span key={name} className={lib.filterField}>
+        {FILTERS.map(([key, name, all, options]) => (
+          <span key={key} className={lib.filterField}>
             <span className={lib.filterName} aria-hidden="true">
               {name}
             </span>
-            <select aria-label={label} defaultValue={options[0]}>
+            <select
+              aria-label={name}
+              value={value[key]}
+              onChange={(e) => onChange({ ...value, [key]: e.target.value })}
+            >
+              <option value="">{all}</option>
               {options.map((o) => (
-                <option key={o}>{o}</option>
+                <option key={o} value={o}>
+                  {o}
+                </option>
               ))}
             </select>
           </span>
@@ -313,10 +398,12 @@ function ListFilterBar() {
           className={lib.filterSearch}
           aria-label="시험지 검색"
           placeholder="제목 · 학교로 찾기"
+          value={value.q}
+          onChange={(e) => onChange({ ...value, q: e.target.value })}
         />
         <span className={lib.filterEnd}>
           <p className={lib.filterCount} role="status">
-            <strong>{TOTAL_PAPERS}</strong>개
+            <strong>{count}</strong>개
           </p>
         </span>
       </div>
@@ -329,13 +416,17 @@ const SR = ({ children }: { children: string }) => (
 );
 
 function ListScreen({ onOpen }: { onOpen: () => void }) {
-  const rows = PAPERS.slice(0, 8);
+  const [filters, setFilters] = useState<Filters>(NO_FILTER);
+  const filtered = isFiltered(filters);
+  // 시안 자료는 12장뿐이라, 거르지 않았을 때만 «26개 중 1–8»의 운영 모양을 보인다
+  const matched = filtered ? filterPapers(filters) : PAPERS;
+  const rows = matched.slice(0, 8);
+  const count = filtered ? matched.length : TOTAL_PAPERS;
   return (
     <>
-      <ListTop />
       {/* 거르기 줄 · 표 — «내 시험지»(PrivateLibrary)와 같은 부품. 바깥 여백은 작업실 것을 쓰므로 0 */}
       <div className={lib.library} style={{ padding: 0 }}>
-        <ListFilterBar />
+        <ListFilterBar value={filters} onChange={setFilters} count={count} />
         <div className={lib.board}>
           <table className={lib.table} aria-label="시험지 목록">
             <thead>
@@ -366,7 +457,7 @@ function ListScreen({ onOpen }: { onOpen: () => void }) {
             <tbody>
               {rows.map((p, i) => (
                 <tr key={p.title}>
-                  <td className={lib.numberCell}>{TOTAL_PAPERS - i}</td>
+                  <td className={lib.numberCell}>{count - i}</td>
                   <td className={lib.titleCell}>
                     <button
                       type="button"
@@ -402,7 +493,13 @@ function ListScreen({ onOpen }: { onOpen: () => void }) {
           </table>
         </div>
       </div>
-      <Pager text="26개 중 1–8 · 1 / 4쪽" />
+      {rows.length === 0 ? (
+        <p className={s.empty}>맞는 시험지가 없습니다.</p>
+      ) : (
+        <Pager
+          text={`${count}개 중 1–${rows.length} · 1 / ${Math.ceil(count / 8)}쪽`}
+        />
+      )}
     </>
   );
 }
@@ -447,37 +544,20 @@ function PlanPanel() {
 
 type Sub = "basic" | "comments" | "plan";
 
-function PaperTop({ onBack, qs }: { onBack: () => void; qs: readonly AQ[] }) {
+/** 시험지 머리 — 목록으로 가는 단추는 두지 않는다. 옆 메뉴 «기출분석»을 누르면 목록이다(원장님 2026-12-07). */
+function PaperTop({ qs }: { qs: readonly AQ[] }) {
   return (
     <>
-      <div className={s.backRow}>
-        <button type="button" className={s.back} onClick={onBack}>
-          <span className={s.backIcon}>
-            <Icon name="chevron" size={18} />
-          </span>
-          시험지 목록
-        </button>
-        <span className={s.backRowSide}>
-          <button type="button" className={w.outlineButton}>
-            <span className={s.backIcon}>
-              <Icon name="chevron" size={18} />
-            </span>
-            앞 시험지
-          </button>
-          <button type="button" className={w.outlineButton}>
-            다음 시험지
-            <Icon name="chevron" size={18} />
-          </button>
-        </span>
-      </div>
       <PaperHead
         title="한빛중 2026 1학기 중간"
         grade="중1"
         qs={qs}
         actions={
+          // A안(원장님 2026-12-07) — 공용 문제은행 대신 이 시험지 원본을 «문제 추출»로 연다.
+          // 계정의 실제 메뉴에 «문제 추출»과 «기출분석»이 둘 다 켜져 있을 때만 선다(문구 확정 2026-12-07).
           <button type="button" className={w.outlineButton}>
-            <Icon name="plus" size={18} />
-            문제은행에 추가
+            <Icon name="crop" size={18} />
+            문제 추출로 열기
           </button>
         }
       />
@@ -485,77 +565,7 @@ function PaperTop({ onBack, qs }: { onBack: () => void; qs: readonly AQ[] }) {
   );
 }
 
-/* ───────────── 폭 — 넓은 화면에서 오른쪽이 비는 문제(원장님 2026-12-07) ───────────── */
-
-type Width = "W1" | "W2" | "W3" | "W4";
-const WIDTHS: readonly { id: Width; name: string; note: string }[] = [
-  {
-    id: "W1",
-    name: "지금",
-    note: "본문 1,040px · 왼쪽에 붙임. 넓은 화면에서 오른쪽이 빈다.",
-  },
-  {
-    id: "W2",
-    name: "가운데",
-    note: "mathlab 본문 폭 960px 를 가운데에 둔다. 빈 곳이 양쪽으로 나뉜다.",
-  },
-  {
-    id: "W3",
-    name: "넓게",
-    note: "오늘의 작업 · 내 시험지처럼 1,500px 까지 채운다. 차트 두 칸과 문항 표가 넓어진다.",
-  },
-  {
-    id: "W4",
-    name: "목록 칸",
-    note: "mathlab 처럼 왼쪽에 시험지 목록 칸(280px)을 두고 본문 960px. 화면이 1,400px 보다 좁으면 목록 칸을 숨긴다.",
-  },
-];
-
-const FRAME_STYLE: Record<Width, CSSProperties | undefined> = {
-  W1: undefined,
-  W2: { maxWidth: 960, marginInline: "auto", width: "100%" },
-  W3: { maxWidth: 1500 },
-  W4: { maxWidth: 960, marginInline: "auto", width: "100%" },
-};
-
-function PaperRail() {
-  const [query, setQuery] = useState("");
-  const rows = PAPERS.filter((p) => p.title.includes(query.trim()));
-  return (
-    <aside className={s.rail} aria-label="시험지 목록">
-      <div className={s.railHead}>
-        <strong>시험지</strong>
-        <span>{PAPERS.length}</span>
-      </div>
-      <label className={s.railSearch}>
-        <span className={s.sr}>시험지 찾기</span>
-        <input
-          type="search"
-          placeholder="학교 · 시험 이름"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-      </label>
-      <ul className={s.railList}>
-        {rows.map((p) => (
-          <li key={p.title}>
-            <button
-              type="button"
-              aria-current={p.title === PAPERS[0].title ? "page" : undefined}
-            >
-              <span>{p.title}</span>
-              <small>
-                {p.grade} · {p.questions}문항
-              </small>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </aside>
-  );
-}
-
-function PaperScreen({ width, onBack }: { width: Width; onBack: () => void }) {
+function PaperScreen() {
   const [qs, setQs] = useState<readonly AQ[]>(PAPER_QUESTIONS);
   const [sub, setSub] = useState<Sub>("basic");
   const onPatch = (no: string, patch: Partial<AQ>) =>
@@ -565,9 +575,9 @@ function PaperScreen({ width, onBack }: { width: Width; onBack: () => void }) {
     ["comments", "AI 코멘트", String(qs.length)],
     ["plan", "학습 대책"],
   ];
-  const paper = (
-    <PaperFrame style={FRAME_STYLE[width]}>
-      <PaperTop onBack={onBack} qs={qs} />
+  return (
+    <PaperFrame>
+      <PaperTop qs={qs} />
       <SchoolStats />
       <CommentaryBar />
       <SubTabs<Sub> items={tabs} value={sub} onChange={setSub} />
@@ -576,54 +586,48 @@ function PaperScreen({ width, onBack }: { width: Width; onBack: () => void }) {
       {sub === "plan" && <PlanPanel />}
     </PaperFrame>
   );
-  if (width !== "W4") return paper;
-  return (
-    <div className={s.withRail}>
-      <PaperRail />
-      {paper}
-    </div>
-  );
 }
 
 /* ───────────── 페이지 ───────────── */
 
 export function ExamAnalysisHifi() {
-  const [screen, setScreen] = useState<Screen>("list");
-  const [width, setWidth] = useState<Width>("W1");
-  const currentWidth = WIDTHS.find((x) => x.id === width) ?? WIDTHS[0];
+  const [screen, setScreen] = useState<Screen>("papers");
+  const tab: Tab =
+    screen === "trends" || screen === "admin" ? screen : "papers";
+  const top = (
+    <ListTop tab={tab} onTab={setScreen} onUpload={() => setScreen("upload")} />
+  );
   return (
-    <Shell>
+    <Shell onExamAnalysis={() => setScreen("papers")}>
       <main className={w.viewContent}>
-        {/* 폭을 고르시면 이 줄째 걷는다 */}
-        <section className={s.devbar} aria-label="폭 고르기">
-          <div className={s.devHead}>
-            <strong>시험지 화면의 폭</strong>
-            <span>예시 자료 · 저장하지 않음</span>
-          </div>
-          <div className={s.devGroup} role="group" aria-label="폭">
-            {WIDTHS.map((x) => (
-              <button
-                key={x.id}
-                type="button"
-                aria-pressed={width === x.id}
-                onClick={() => {
-                  setWidth(x.id);
-                  setScreen("paper");
-                }}
-              >
-                {x.id} {x.name}
-              </button>
-            ))}
-          </div>
-          <p className={s.devNote}>
-            {currentWidth.id} — {currentWidth.note}
-          </p>
-        </section>
-        {screen === "list" ? (
-          <ListScreen onOpen={() => setScreen("paper")} />
-        ) : (
-          <PaperScreen width={width} onBack={() => setScreen("list")} />
+        {screen === "papers" && (
+          <>
+            {top}
+            <ListScreen onOpen={() => setScreen("paper")} />
+          </>
         )}
+        {screen === "trends" && (
+          <>
+            {top}
+            <SchoolTrends />
+          </>
+        )}
+        {screen === "admin" && (
+          <>
+            {top}
+            <AnalysisAdmin />
+          </>
+        )}
+        {screen === "upload" && (
+          <>
+            {top}
+            <UploadForm
+              onDone={() => setScreen("papers")}
+              onCancel={() => setScreen("papers")}
+            />
+          </>
+        )}
+        {screen === "paper" && <PaperScreen />}
       </main>
     </Shell>
   );

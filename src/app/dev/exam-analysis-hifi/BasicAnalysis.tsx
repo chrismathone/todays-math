@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import Icon from "@/components/unified/WorkspaceIcon";
 import w from "@/components/unified/Workroom.module.css";
@@ -36,13 +29,17 @@ import b from "./BasicAnalysis.module.css";
 
 /* ───────────── 원본 상수 ───────────── */
 
+/** 오늘의수학 결(DESIGN.md · 05 §2.2) — 난이도는 순서가 있는 값이라 코발트 한 색의 밝기 계단으로.
+ *  흑백으로 복사해도 순서가 남는다. 1 · 2단계 면 위 글자는 잉크, 3 ~ 5단계는 흰 글자. */
 export const DIFF_COLORS: Record<Level, string> = {
-  1: "#22C55E",
-  2: "#84CC16",
-  3: "#F59E0B",
-  4: "#F97316",
-  5: "#EF4444",
+  1: "#c9d6f8",
+  2: "#93abef",
+  3: "#6283e6",
+  4: "#3159df",
+  5: "#1d3891",
 };
+export const diffInk = (lv: number) =>
+  lv < 2.5 ? "var(--learn-ink)" : "#ffffff";
 const LEVELS: readonly Level[] = [1, 2, 3, 4, 5];
 const DIFF_SHORT: Record<Level, string> = {
   1: "기본",
@@ -61,37 +58,46 @@ const DIFF_LEVEL_LABELS: Record<Level, string> = {
 const LEVEL_WEIGHTS: Record<Level, number> = { 1: 1, 2: 1, 3: 2, 4: 5, 5: 10 };
 
 const ABILITIES: readonly { key: Ability; label: string; color: string }[] = [
-  { key: "calculation", label: "계산력", color: "#3B82F6" },
-  { key: "understanding", label: "이해력", color: "#10B981" },
-  { key: "problem_solving", label: "문제해결력", color: "#F97316" },
-  { key: "reasoning", label: "추론력", color: "#8B5CF6" },
+  { key: "calculation", label: "계산력", color: "var(--learn-accent)" },
+  { key: "understanding", label: "이해력", color: "var(--learn-accent)" },
+  { key: "problem_solving", label: "문제해결력", color: "var(--learn-accent)" },
+  { key: "reasoning", label: "추론력", color: "var(--learn-accent)" },
 ];
 const TYPES: readonly { key: QType; label: string; color: string }[] = [
-  { key: "number", label: "수와 연산", color: "#6366F1" },
-  { key: "change_relation", label: "변화와 관계", color: "#8B5CF6" },
-  { key: "shape_measure", label: "도형과 측정", color: "#14B8A6" },
-  { key: "data_possibility", label: "자료와 가능성", color: "#F59E0B" },
+  { key: "number", label: "수와 연산", color: "var(--learn-accent)" },
+  {
+    key: "change_relation",
+    label: "변화와 관계",
+    color: "var(--learn-accent)",
+  },
+  { key: "shape_measure", label: "도형과 측정", color: "var(--learn-accent)" },
+  {
+    key: "data_possibility",
+    label: "자료와 가능성",
+    color: "var(--learn-accent)",
+  },
 ];
+/** 형식은 분류라 색을 쓰지 않는다 — 배점 원그래프의 조각만 회색 밝기로 가른다 */
 const FORMATS: readonly { key: QFormat; label: string; color: string }[] = [
-  { key: "objective", label: "객관식", color: "#3b82f6" },
-  { key: "short_answer", label: "단답형", color: "#f59e0b" },
-  { key: "essay", label: "서술형", color: "#8b5cf6" },
+  { key: "objective", label: "객관식", color: "var(--learn-ink)" },
+  { key: "short_answer", label: "단답형", color: "var(--learn-muted)" },
+  { key: "essay", label: "서술형", color: "var(--learn-control)" },
 ];
-const CHART_COLORS = [
-  "#3b82f6",
-  "#f59e0b",
-  "#ec4899",
-  "#8b5cf6",
-  "#10b981",
-  "#06b6d4",
-  "#ef4444",
-  "#84cc16",
-];
+/** 단원 막대 — 분류에는 색을 쓰지 않는다(코발트 한 색) */
+const CHART_COLORS = ["var(--learn-accent)"];
 const FEEDBACK_TYPES = [
-  { value: "wrong_recognition", label: "인식오류", color: "#f87171" },
-  { value: "wrong_topic", label: "단원오류", color: "#fbbf24" },
-  { value: "wrong_difficulty", label: "난이도오류", color: "#60a5fa" },
-  { value: "other", label: "기타", color: "#9ca3af" },
+  {
+    value: "wrong_recognition",
+    label: "인식오류",
+    color: "var(--learn-muted)",
+  },
+  { value: "wrong_topic", label: "단원오류", color: "var(--learn-muted)" },
+  {
+    value: "wrong_difficulty",
+    label: "난이도오류",
+    color: "var(--learn-muted)",
+  },
+  { value: "other", label: "기타", color: "var(--learn-muted)" },
 ] as const;
 
 /* ───────────── 원본 계산 ───────────── */
@@ -231,31 +237,6 @@ function Card({
   );
 }
 
-function RoundIcon({
-  tone,
-  children,
-}: {
-  tone: "teal" | "violet";
-  children: ReactNode;
-}) {
-  return (
-    <span className={b.roundIcon} data-tone={tone} aria-hidden="true">
-      <svg
-        width="14"
-        height="14"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="white"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        {children}
-      </svg>
-    </span>
-  );
-}
-
 function Seg<T extends string>({
   items,
   value,
@@ -326,15 +307,14 @@ function NumberLine({
   wide?: boolean;
 }) {
   const pos = (v: number) => ((Math.max(1, Math.min(5, v)) - 1) / 4) * 100;
-  const color = diffColor(avg);
   const shift = aiAvg !== undefined && Math.abs(aiAvg - avg) >= 0.05;
   return (
     <span className={b.line} data-wide={wide || undefined}>
       <span className={b.lineMarks}>
-        <span className={b.lineMark} style={{ left: `${pos(avg)}%`, color }}>
+        <span className={b.lineMark} style={{ left: `${pos(avg)}%` }}>
           {avg.toFixed(1)}
           <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true">
-            <polygon points="5,6 0,0 10,0" fill={color} />
+            <polygon points="5,6 0,0 10,0" fill="currentColor" />
           </svg>
         </span>
       </span>
@@ -343,7 +323,7 @@ function NumberLine({
         <span className={b.lineMarks}>
           <span className={b.lineMarkAi} style={{ left: `${pos(aiAvg)}%` }}>
             <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true">
-              <polygon points="5,0 0,6 10,6" fill="#94A3B8" />
+              <polygon points="5,0 0,6 10,6" fill="currentColor" />
             </svg>
             AI {aiAvg.toFixed(1)}
           </span>
@@ -375,7 +355,6 @@ export function PaperHead({
   const dialog = useRef<HTMLDialogElement>(null);
   const avg = weightedAverage(qs);
   const aiAvg = weightedAverage(qs, true);
-  const color = diffColor(avg);
   const conf = avgConfidence(qs);
   const total = sum(qs.map((q) => q.points));
   const counts = LEVELS.map((lv) => qs.filter((q) => q.diff === lv).length);
@@ -411,7 +390,6 @@ export function PaperHead({
         <button
           type="button"
           className={b.diffCard}
-          style={{ borderColor: `${color}66`, backgroundColor: `${color}12` }}
           aria-label="시험 난이도 판단 기준 보기"
           onClick={() => dialog.current?.showModal()}
         >
@@ -419,10 +397,8 @@ export function PaperHead({
             <span className={b.diffLabel}>시험 난이도</span>
             <NumberLine avg={avg} />
           </span>
-          <span className={b.diffRight} style={{ borderColor: `${color}40` }}>
-            <span className={b.diffValue} style={{ color }}>
-              {avg.toFixed(1)}단계
-            </span>
+          <span className={b.diffRight}>
+            <span className={b.diffValue}>{avg.toFixed(1)}단계</span>
             <span className={b.diffNote}>
               {qs.length}문항 배점·영향력 가중평균
             </span>
@@ -439,7 +415,7 @@ export function PaperHead({
         <div className={b.dialogHead}>
           <div>
             <h3 id="diff-h" className={b.dialogTitle}>
-              시험 난이도 <span style={{ color }}>{avg.toFixed(1)}단계</span>
+              시험 난이도 <span>{avg.toFixed(1)}단계</span>
               <span className={b.mutedText}> ({DIFF_LEVEL_LABELS[level]})</span>
             </h3>
             <p className={b.small}>
@@ -472,8 +448,7 @@ export function PaperHead({
             {Math.abs(aiAvg - avg) >= 0.05 ? (
               <>
                 AI 분석 <s className={b.mutedText}>{aiAvg.toFixed(1)}</s> →
-                선생님 교정 후{" "}
-                <strong style={{ color }}>{avg.toFixed(1)}단계</strong>
+                선생님 교정 후 <strong>{avg.toFixed(1)}단계</strong>
                 <span className={b.mutedText}>
                   {" "}
                   ({corrections.length}건 반영)
@@ -481,8 +456,7 @@ export function PaperHead({
               </>
             ) : (
               <>
-                배점·영향력 가중평균{" "}
-                <strong style={{ color }}>{avg.toFixed(2)}</strong> / 5단계
+                배점·영향력 가중평균 <strong>{avg.toFixed(2)}</strong> / 5단계
               </>
             )}
           </p>
@@ -491,7 +465,9 @@ export function PaperHead({
             {LEVELS.map((lv, i) => (
               <li key={lv}>
                 <span>
-                  <i style={{ background: diffColor(lv) }}>{lv}</i>
+                  <i style={{ background: diffColor(lv), color: diffInk(lv) }}>
+                    {lv}
+                  </i>
                   {DIFF_LEVEL_LABELS[lv]}
                 </span>
                 <b>{counts[i]}문항</b>
@@ -505,9 +481,7 @@ export function PaperHead({
                 {corrections.map((q) => (
                   <span key={q.no}>
                     <b>{q.no}번</b> <s>{q.aiDiff}</s> →{" "}
-                    <strong style={{ color: diffColor(q.diff) }}>
-                      {q.diff}
-                    </strong>
+                    <strong>{q.diff}</strong>
                   </span>
                 ))}
               </div>
@@ -782,20 +756,6 @@ export function CommentaryBar() {
     >
       <div className={b.commentaryHead}>
         <div className={b.commentaryTitle}>
-          <span className={b.sparkle} aria-hidden="true">
-            <svg
-              width="15"
-              height="15"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2" />
-            </svg>
-          </span>
           <span>
             <strong>AI 시험 총평</strong>
             {open && <small>전문가 수준의 종합 평가 및 인사이트</small>}
@@ -1007,10 +967,6 @@ function DifficultyDonut({ qs }: { qs: readonly AQ[] }) {
       aria-label={mode === "difficulty" ? "난이도 분포" : "배점 분포"}
     >
       <div className={b.chartHead}>
-        <RoundIcon tone="teal">
-          <circle cx="12" cy="12" r="10" />
-          <path d="M12 2a10 10 0 0 1 0 20" />
-        </RoundIcon>
         <h3>{mode === "difficulty" ? "난이도 분포" : "배점 분포"}</h3>
         <span className={b.pill}>
           {mode === "difficulty" ? `총 ${qs.length}문항` : `총 ${totalPts}점`}
@@ -1108,9 +1064,6 @@ function AbilityRadar({ qs }: { qs: readonly AQ[] }) {
       aria-label={mode === "ability" ? "능력 영역 분포" : "유형 분포"}
     >
       <div className={b.chartHead}>
-        <RoundIcon tone="violet">
-          <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5" />
-        </RoundIcon>
         <h3>{mode === "ability" ? "능력 영역 분포" : "유형 분포"}</h3>
         <span className={b.headGap} />
         <Seg
@@ -1132,16 +1085,10 @@ function AbilityRadar({ qs }: { qs: readonly AQ[] }) {
               role="img"
               aria-label={`${mode === "ability" ? "능력 영역" : "유형"} 분포: ${items.map((i) => `${i.label} ${i.value}문항`).join(", ")}`}
             >
-              <defs>
-                <linearGradient id="radarGradient" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#818CF8" stopOpacity={0.6} />
-                  <stop offset="100%" stopColor="#A78BFA" stopOpacity={0.3} />
-                </linearGradient>
-              </defs>
               <polygon
                 points={ring(1)}
-                fill="#F8FAFC"
-                stroke="#E2E8F0"
+                fill="var(--learn-bg)"
+                stroke="var(--learn-track)"
                 strokeDasharray="3 3"
               />
               {[0.75, 0.5, 0.25].map((f) => (
@@ -1149,7 +1096,7 @@ function AbilityRadar({ qs }: { qs: readonly AQ[] }) {
                   key={f}
                   points={ring(f)}
                   fill="none"
-                  stroke="#E2E8F0"
+                  stroke="var(--learn-track)"
                   strokeDasharray="3 3"
                 />
               ))}
@@ -1162,7 +1109,7 @@ function AbilityRadar({ qs }: { qs: readonly AQ[] }) {
                     y1={cy}
                     x2={x}
                     y2={y}
-                    stroke="#E2E8F0"
+                    stroke="var(--learn-track)"
                     strokeDasharray="3 3"
                   />
                 );
@@ -1172,8 +1119,9 @@ function AbilityRadar({ qs }: { qs: readonly AQ[] }) {
                   .map((it, i) => polar(cx, cy, (R * it.value) / max, angle(i)))
                   .map(([x, y]) => `${x},${y}`)
                   .join(" ")}
-                fill="url(#radarGradient)"
-                stroke="#7C3AED"
+                fill="var(--learn-accent)"
+                fillOpacity={0.14}
+                stroke="var(--learn-accent)"
                 strokeWidth={2}
               />
               {active.map((it, i) => {
@@ -1211,7 +1159,7 @@ function AbilityRadar({ qs }: { qs: readonly AQ[] }) {
                         <i
                           style={{
                             width: `${pct}%`,
-                            background: `linear-gradient(90deg, ${it.color}CC, ${it.color}99)`,
+                            background: it.color,
                           }}
                         />
                       </span>
@@ -1225,7 +1173,6 @@ function AbilityRadar({ qs }: { qs: readonly AQ[] }) {
         <ul className={`${b.legend} ${b.legendWide}`}>
           {items.map((it) => (
             <li key={it.key}>
-              <i style={{ background: it.color }} />
               <span>{it.label}</span>
               <b>{it.value}</b>
               <small>{total ? Math.round((it.value / total) * 100) : 0}%</small>
@@ -1308,7 +1255,6 @@ function TopicSection({ qs }: { qs: readonly AQ[] }) {
                   <span className={b.chevRight} data-open={isOpen || undefined}>
                     <Icon name="chevron" size={14} />
                   </span>
-                  <i style={{ background: color }} />
                   <span>{g.name}</span>
                 </button>
                 <span className={b.topicTrack}>
@@ -1405,7 +1351,7 @@ function EssaySection({ qs }: { qs: readonly AQ[] }) {
       undefined,
     ],
     ["총 배점", `${ePts}점`, `전체의 ${ptsPct}%`, undefined],
-    ["평균 난이도", ESSAY_LABELS[avgKey], "5단계 기준", DIFF_COLORS[avgKey]],
+    ["평균 난이도", ESSAY_LABELS[avgKey], "5단계 기준", undefined],
     [
       "문항당 배점",
       `${(ePts / essays.length).toFixed(1)}점`,
@@ -1420,9 +1366,6 @@ function EssaySection({ qs }: { qs: readonly AQ[] }) {
     >
       <div className={b.essayHead}>
         <span className={b.essayTitle}>
-          <span className={b.essayIcon} aria-hidden="true">
-            <Icon name="paper" size={16} />
-          </span>
           <h3>서술형 문항 집중 분석</h3>
         </span>
         <span className={b.essayBadge}>배점 가중치 {ptsPct}%</span>
@@ -1447,6 +1390,7 @@ function EssaySection({ qs }: { qs: readonly AQ[] }) {
                   style={{
                     width: `${Math.max((d.count / maxD) * 100, 18)}%`,
                     background: DIFF_COLORS[d.lv],
+                    color: diffInk(d.lv),
                   }}
                 >
                   {d.count}
@@ -1562,11 +1506,6 @@ function PointsChart({ qs }: { qs: readonly AQ[] }) {
   return (
     <section className={b.card} aria-label="문항별 배점">
       <div className={b.chartHead}>
-        <RoundIcon tone="violet">
-          <rect x="3" y="3" width="4" height="18" rx="1" />
-          <rect x="10" y="8" width="4" height="13" rx="1" />
-          <rect x="17" y="5" width="4" height="16" rx="1" />
-        </RoundIcon>
         <h3>문항별 배점</h3>
       </div>
       <div className={b.pointsLegend}>
@@ -1597,7 +1536,7 @@ function PointsChart({ qs }: { qs: readonly AQ[] }) {
               x2={x1}
               y1={yPts(t)}
               y2={yPts(t)}
-              stroke="#F1F5F9"
+              stroke="var(--learn-neutral)"
               strokeDasharray="3 3"
             />
           ))}
@@ -1608,7 +1547,7 @@ function PointsChart({ qs }: { qs: readonly AQ[] }) {
               x2={x1}
               y1={yLv(lv)}
               y2={yLv(lv)}
-              stroke="#E2E8F0"
+              stroke="var(--learn-track)"
               strokeDasharray="4 4"
             />
           ))}
@@ -1646,7 +1585,7 @@ function PointsChart({ qs }: { qs: readonly AQ[] }) {
               fillOpacity={0.85}
             />
           ))}
-          <line x1={x0} x2={x1} y1={y1} y2={y1} stroke="#E2E8F0" />
+          <line x1={x0} x2={x1} y1={y1} y2={y1} stroke="var(--learn-track)" />
           {data.map((d, i) => (
             <text
               key={`x${d.name}`}
@@ -1661,7 +1600,7 @@ function PointsChart({ qs }: { qs: readonly AQ[] }) {
           <path
             d={monotonePath(data.map((d, i) => [xAt(i), yLv(d.lv)] as const))}
             fill="none"
-            stroke="#8b5cf6"
+            stroke="var(--learn-ink)"
             strokeWidth={2}
           />
           {data.map((d, i) => (
@@ -1670,8 +1609,8 @@ function PointsChart({ qs }: { qs: readonly AQ[] }) {
               cx={xAt(i)}
               cy={yLv(d.lv)}
               r={3}
-              fill="#8b5cf6"
-              stroke="#fff"
+              fill="var(--learn-ink)"
+              stroke="var(--learn-surface)"
               strokeWidth={2}
             />
           ))}
@@ -1741,30 +1680,30 @@ function PointsChart({ qs }: { qs: readonly AQ[] }) {
 const GRADE_INFO = {
   excellent: {
     label: "우수",
-    color: "#22c55e",
-    bg: "#F0FDF4",
-    border: "#BBF7D0",
+    color: "var(--learn-done)",
+    bg: "var(--learn-done-bg)",
+    border: "var(--learn-track)",
     text: "적절한 난이도와 높은 배점으로 실력 차이가 잘 드러납니다",
   },
   good: {
     label: "양호",
-    color: "#3b82f6",
-    bg: "#EFF6FF",
-    border: "#BFDBFE",
+    color: "var(--learn-accent)",
+    bg: "var(--learn-soft)",
+    border: "var(--learn-track)",
     text: "적절한 난이도로 우리 아이 실력을 잘 평가할 수 있습니다",
   },
   fair: {
     label: "보통",
-    color: "#f59e0b",
-    bg: "#FFFBEB",
-    border: "#FDE68A",
+    color: "var(--learn-muted)",
+    bg: "var(--learn-neutral)",
+    border: "var(--learn-track)",
     text: "배점이 낮아 점수 차이에 큰 영향이 없습니다",
   },
   poor: {
     label: "주의",
-    color: "#ef4444",
-    bg: "#FEF2F2",
-    border: "#FECACA",
+    color: "var(--learn-warning)",
+    bg: "var(--learn-warning-bg)",
+    border: "var(--learn-track)",
     text: "쉬운 문항으로 실력 차이가 잘 드러나지 않습니다",
   },
 } as const;
@@ -1804,7 +1743,12 @@ function DiscriminationSection({ qs }: { qs: readonly AQ[] }) {
           <b>{q.no}번</b>
           <span>
             {q.points}점
-            <i style={{ background: GRADE_INFO[grade].color }}>
+            <i
+              style={{
+                background: GRADE_INFO[grade].bg,
+                color: GRADE_INFO[grade].color,
+              }}
+            >
               {GRADE_INFO[grade].label}
             </i>
           </span>
@@ -1831,11 +1775,10 @@ function DiscriminationSection({ qs }: { qs: readonly AQ[] }) {
           시험 문항이 아이의 실력을 얼마나 정확하게 반영하는지 평가합니다
         </p>
       </div>
-      <div
-        className={b.discBanner}
-        style={{ background: overall.bg, borderColor: overall.border }}
-      >
-        <i style={{ background: overall.color }}>{overall.label}</i>
+      <div className={b.discBanner} style={{ borderColor: overall.border }}>
+        <i style={{ background: overall.bg, color: overall.color }}>
+          {overall.label}
+        </i>
         <span>
           <b>
             평균 변별력 지수:{" "}
@@ -1848,8 +1791,13 @@ function DiscriminationSection({ qs }: { qs: readonly AQ[] }) {
         {(Object.keys(GRADE_INFO) as Grade[]).map((g) => {
           const n = scored.filter((s) => s.grade === g).length;
           return (
-            <div key={g} style={{ background: GRADE_INFO[g].bg }}>
-              <i style={{ background: GRADE_INFO[g].color }}>
+            <div key={g}>
+              <i
+                style={{
+                  background: GRADE_INFO[g].bg,
+                  color: GRADE_INFO[g].color,
+                }}
+              >
                 {GRADE_INFO[g].label}
               </i>
               <b>
@@ -1891,7 +1839,6 @@ function DifficultyCell({ q, onPatch }: { q: AQ; onPatch: Patch }) {
       <button
         type="button"
         className={`${b.mini} ${b.diffBadge}`}
-        style={{ background: DIFF_COLORS[q.diff] }}
         aria-label={`${q.no}번 난이도 ${q.diff} — 눌러서 고치기`}
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
@@ -1905,7 +1852,6 @@ function DifficultyCell({ q, onPatch }: { q: AQ; onPatch: Patch }) {
               key={lv}
               type="button"
               className={`${b.mini} ${b.diffPick}`}
-              style={{ background: DIFF_COLORS[lv] }}
               aria-pressed={lv === q.diff}
               onClick={() => {
                 if (lv !== q.diff)
@@ -1928,7 +1874,6 @@ function EnumCell<K extends string>({
   ai,
   options,
   field,
-  colored,
   onPatch,
 }: {
   q: AQ;
@@ -1936,7 +1881,6 @@ function EnumCell<K extends string>({
   ai?: K;
   options: readonly { key: K; label: string; color: string }[];
   field: "type" | "ability";
-  colored?: boolean;
   onPatch: Patch;
 }) {
   const [open, setOpen] = useState(false);
@@ -1948,7 +1892,6 @@ function EnumCell<K extends string>({
       <button
         type="button"
         className={`${b.mini} ${b.enumBtn}`}
-        style={colored ? { color: cur?.color } : undefined}
         aria-expanded={open}
         title={
           edited
@@ -2297,7 +2240,6 @@ function GroupRows({
                 ai={q.aiAbility}
                 options={ABILITIES}
                 field="ability"
-                colored
                 onPatch={onPatch}
               />
             </td>
@@ -2348,17 +2290,6 @@ export function BasicAnalysis({
 }
 
 /** PaperHead · SchoolStats · CommentaryBar 도 같은 틀(.root) 안에 넣어 쓴다 */
-export function PaperFrame({
-  children,
-  style,
-}: {
-  children: ReactNode;
-  /** 시안의 «폭» 고르기용 — 기본은 .frame 의 1,040px 왼쪽 붙임 */
-  style?: CSSProperties;
-}) {
-  return (
-    <div className={`${b.root} ${b.frame}`} style={style}>
-      {children}
-    </div>
-  );
+export function PaperFrame({ children }: { children: ReactNode }) {
+  return <div className={`${b.root} ${b.frame}`}>{children}</div>;
 }

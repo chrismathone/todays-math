@@ -1,64 +1,5 @@
 /* 기출분석 Hi-fi — 색은 globals.css 의 --learn-* 만 쓴다(DESIGN.md §2.1). 옆 메뉴 · 단추 · 머리 · 탭은 Workroom · 수업 관리 탭 그대로. */
 
-.devbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  margin: 0 0 20px;
-  padding: 10px 14px;
-  border: 1px dashed var(--learn-control);
-  border-radius: 12px;
-  background: var(--learn-surface);
-}
-.devHead {
-  display: grid;
-  gap: 2px;
-  margin-right: auto;
-}
-.devHead strong {
-  font-size: 14px;
-}
-.devHead span,
-.devNote {
-  margin: 0;
-  color: var(--learn-muted);
-  font-size: 12px;
-}
-.devNote {
-  flex: 1 1 100%;
-  line-height: 1.6;
-  word-break: keep-all;
-}
-.devGroup {
-  display: flex;
-  flex-wrap: wrap;
-}
-.devbar .devGroup button {
-  min-height: 40px;
-  padding: 0 14px;
-  border: 1px solid var(--learn-control);
-  border-radius: 0;
-  background: var(--learn-surface);
-  color: var(--learn-ink);
-  font-size: 13px;
-}
-.devbar .devGroup button + button {
-  margin-left: -1px;
-}
-.devbar .devGroup button:first-child {
-  border-radius: 8px 0 0 8px;
-}
-.devbar .devGroup button:last-child {
-  border-radius: 0 8px 8px 0;
-}
-.devbar .devGroup button[aria-pressed="true"] {
-  position: relative;
-  border-color: var(--learn-accent);
-  background: var(--learn-soft);
-  color: var(--learn-accent);
-}
-
 .sr {
   position: absolute;
   width: 1px;
@@ -411,18 +352,6 @@
 .tabCount {
   margin-left: 6px;
   color: var(--learn-muted);
-}
-
-/* 시험지 머리 */
-.back {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin: -6px 0 4px -8px;
-  padding: 0 8px;
-  border: 0;
-  background: transparent;
-  color: var(--learn-accent);
 }
 
 /* 숫자 칸 */
@@ -975,112 +904,6 @@
   }
 }
 
-/* 시험지 한 장 — 목록으로 · 앞뒤 시험지 줄 */
-.backRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.backRow .back {
-  margin: 0;
-}
-.backRowSide {
-  display: flex;
-  gap: 8px;
-}
-
-/* ── 폭 W4: 왼쪽 시험지 목록 칸 (mathlab 처럼) ── */
-.withRail {
-  display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
-  gap: 24px;
-  align-items: start;
-}
-.rail {
-  position: sticky;
-  top: 16px;
-  display: flex;
-  flex-direction: column;
-  max-height: calc(100vh - 32px);
-  border: 1px solid var(--learn-track);
-  border-radius: 12px;
-  background: var(--learn-surface);
-  overflow: hidden;
-}
-.railHead {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--learn-track);
-  font-size: 14px;
-}
-.railHead span {
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--learn-soft);
-  color: var(--learn-accent);
-  font-size: 12px;
-  font-weight: 700;
-}
-.railSearch {
-  display: block;
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--learn-track);
-}
-.railSearch input {
-  display: block;
-  width: 100%;
-  min-height: 40px;
-  padding: 0 12px;
-  border: 1px solid var(--learn-control);
-  border-radius: 8px;
-  font: inherit;
-  font-size: 13px;
-}
-.railList {
-  margin: 0;
-  padding: 6px;
-  list-style: none;
-  overflow-y: auto;
-}
-.rail .railList button {
-  display: grid;
-  gap: 2px;
-  width: 100%;
-  min-height: 52px;
-  padding: 8px 10px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--learn-ink);
-  font-size: 13px;
-  text-align: left;
-}
-.rail .railList button:hover {
-  background: var(--learn-neutral);
-}
-.rail .railList button[aria-current="page"] {
-  background: var(--learn-soft);
-  color: var(--learn-accent);
-  font-weight: 700;
-}
-.rail .railList button small {
-  color: var(--learn-muted);
-  font-size: 12px;
-  font-weight: 400;
-}
-@media (max-width: 1400px) {
-  .withRail {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .rail {
-    display: none;
-  }
-}
-
 /* ── 목록 표의 기출분석 칸 — 표 틀은 «내 시험지»(PrivateLibrary .table) ── */
 .statusCell {
   width: 100px;
@@ -1091,4 +914,13 @@
 .openCell {
   width: 104px;
   text-align: right;
+}
+
+/* 거른 결과가 없을 때 · 아직 옮기지 않은 화면 */
+.empty {
+  margin: 0;
+  padding: 32px 16px;
+  color: var(--learn-muted);
+  font-size: 14px;
+  text-align: center;
 }

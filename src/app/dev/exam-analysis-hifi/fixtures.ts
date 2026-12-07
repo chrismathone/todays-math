@@ -73,16 +73,13 @@ export const PAPERS: readonly Paper[] = [
   },
   {
     title: "가람고 2026 1학기 중간",
-    grade: "고1 영어",
+    grade: "고1 공통수학1",
     questions: 29,
     owner: "김서연",
     analysis: ["ok", "완료"],
     summary: ["ok", "있음"],
     uploaded: "2026.04.30",
-    preview: [
-      false,
-      "어법 문항이 8개로 늘었고 빈칸 추론 두 문항이 점수를 가른다.",
-    ],
+    preview: [false, "다항식의 나머지정리 서술형 두 문항이 점수를 가른다."],
     flow: F("done", "done", "done"),
     next: "열기",
   },
