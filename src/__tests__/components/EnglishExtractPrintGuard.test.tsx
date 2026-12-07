@@ -20,16 +20,18 @@ import { englishExtractSample } from "../fixtures/englishExtractSheet";
 const layout = vi.hoisted(() => ({
   scales: [1, 1, 1, 1] as number[],
   answerCalls: [] as number[],
+  metas: [] as { title?: string; subject?: string }[],
 }));
 vi.mock("@/components/unified/print/useMeasuredPages", () => ({
   useMeasuredPages: (
     _template: unknown,
     problems: unknown[],
     _options: unknown,
-    _meta: unknown,
+    meta: { title?: string; subject?: string },
     answers?: boolean,
   ) => {
     if (answers) layout.answerCalls.push(problems.length);
+    else layout.metas.push(meta);
     return {
       pages: problems.length
         ? [
@@ -65,6 +67,7 @@ vi.mock("@/components/unified/print/useMeasuredAnswerPages", () => ({
 beforeEach(() => {
   layout.scales = [1, 1, 1, 1];
   layout.answerCalls = [];
+  layout.metas = [];
   mathAnswers.calls = [];
   vi.stubGlobal(
     "ResizeObserver",
@@ -77,14 +80,18 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-function preview(options = DEFAULT_PRINT_OPTIONS) {
+function preview(
+  options = DEFAULT_PRINT_OPTIONS,
+  title = "영어",
+  printMeta = DEFAULT_PRINT_META,
+) {
   const ready = vi.fn();
   const view = render(
     <WorksheetPrint
       selected={englishExtractSheetProblems(englishExtractSample())}
-      title="영어"
+      title={title}
       options={options}
-      printMeta={DEFAULT_PRINT_META}
+      printMeta={printMeta}
       onReady={ready}
     />,
     {
@@ -127,5 +134,14 @@ describe("정답 쪽이 없다", () => {
     expect(layout.answerCalls.every((count) => count === 0)).toBe(true);
     expect(screen.queryByText(/정답$/)).toBeNull();
     expect(screen.getByText(/A4 · 1단 · 4문항 · 1쪽/)).toBeInTheDocument();
+  });
+});
+
+describe("영어 지면의 빈 제목 · 과목", () => {
+  it("제목 · 과목을 비우면 수학 기본값이 아니라 «영어 시험지» · «영어»가 찍힌다", () => {
+    preview(DEFAULT_PRINT_OPTIONS, "", { ...DEFAULT_PRINT_META, subject: "" });
+    const meta = layout.metas.at(-1);
+    expect(meta?.title).toBe("영어 시험지");
+    expect(meta?.subject).toBe("영어");
   });
 });

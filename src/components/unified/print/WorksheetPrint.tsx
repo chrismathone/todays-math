@@ -79,10 +79,14 @@ export function WorksheetPrint({
       ]),
     ) as PrintMeta;
     const today = new Date();
+    // 영어 문항만 있는 지면(오늘 영어 «시험지 만들기» · «문제 추출» ④)은 빈 칸을 영어 기본값으로 채운다(2026-12-08).
+    const englishOnly =
+      selected.length > 0 &&
+      selected.every((problem) => problem.english || problem.englishExtract);
     return {
       ...result,
-      title: title || "오늘 수학 학습지",
-      subject: result.subject || "수학",
+      title: title || (englishOnly ? "영어 시험지" : "오늘 수학 학습지"),
+      subject: result.subject || (englishOnly ? "영어" : "수학"),
       grade:
         result.grade ||
         [...new Set(selected.map((p) => p.grade).filter(Boolean))].join(" · "),
