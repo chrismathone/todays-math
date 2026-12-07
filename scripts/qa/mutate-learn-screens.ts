@@ -92,7 +92,7 @@ function fakeIssueDeps(withdrawn: boolean, hasAccount: boolean) {
     findAccountByLoginId: async () => null,
     createAccount: async (d: object) => ({ ...acc, ...d }),
     updateAccount: async (_id: string, d: object) => ({ ...acc, ...d }),
-    generatePin: () => "5809",
+    initialPassword: () => "5809",
     hashPin: async () => "hash",
     now: () => new Date(0),
     audit: async () => {},

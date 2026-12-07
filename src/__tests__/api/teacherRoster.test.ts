@@ -13,8 +13,6 @@ import { compare } from "bcryptjs";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const pins = vi.hoisted(() => ({ queue: [] as string[] }));
-
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/session", () => ({ getSessionUser: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
@@ -26,9 +24,7 @@ vi.mock("@/lib/db", async () => {
 vi.mock("@/lib/concept/initialPassword", async (orig) => ({
   ...(await orig<object>()),
   generateInitialPassword: vi.fn(() => {
-    const next = pins.queue.shift();
-    if (!next) throw new Error("시험이 뽑을 번호를 안 넣었다");
-    return next;
+    throw new Error("발급은 무작위 번호를 뽑지 않는다 — D-165");
   }),
 }));
 
@@ -57,7 +53,10 @@ import { PATCH as branchClassPatch } from "@/app/api/branch/classes/[id]/route";
 import { POST as branchStudentsPost } from "@/app/api/branch/students/route";
 import { PATCH as branchStudentPatch } from "@/app/api/branch/students/[id]/route";
 import type { AccountAccess } from "@/contracts/accountAccess.contract";
-import { studentAccountIssueResponseSchema } from "@/contracts/studentAccount.contract";
+import {
+  STUDENT_DEFAULT_PASSWORD,
+  studentAccountIssueResponseSchema,
+} from "@/contracts/studentAccount.contract";
 import { accountRouteAllowed } from "@/lib/accountRouteAccess";
 import { auth } from "@/lib/auth";
 import { getSessionUser, type SessionUser } from "@/lib/session";
@@ -67,7 +66,6 @@ import { learnRows, resetLearnTestDouble } from "@/mocks/learnTestDouble";
 import { prismaTestDouble, seedUsers } from "@/mocks/prismaTestDouble";
 
 const ORIGIN = "http://localhost:3000";
-const PIN = "7392";
 const STUDENT_CONTACT_TAIL = "0042";
 const BRANCH = "20000000-0000-4000-8000-0000000000b1";
 const FAR_BRANCH = "20000000-0000-4000-8000-0000000000b2";
@@ -136,7 +134,6 @@ async function makeClass(userId: string, name: string) {
 beforeEach(async () => {
   vi.stubEnv("AUTH_URL", ORIGIN);
   resetLearnTestDouble();
-  pins.queue = [PIN];
   seedUsers([
     {
       id: OWNER_ID,
@@ -304,7 +301,6 @@ describe("로그인 발급 · 다시 발급 · 끄기 — 강사는 담당 반 �
   it("자기 반 학생 발급 403 — 계정과 감사 기록이 생기지 않는다", async () => {
     const res = await issue(MOCK_STUDENT_1.id, "kang01");
     expect(res.status).toBe(403);
-    expect(pins.queue).toStrictEqual([PIN]);
     expect(learnRows.studentAccounts()).toEqual([]);
     expect(learnRows.audits()).toEqual([]);
   });
@@ -314,14 +310,17 @@ describe("로그인 발급 · 다시 발급 · 끄기 — 강사는 담당 반 �
     const response = await issue(MOCK_STUDENT_1.id, "kang01");
     expect(response.status).toBe(201);
     const body = studentAccountIssueResponseSchema.parse(await response.json());
-    expect(body.data.initialPassword).toBe(STUDENT_CONTACT_TAIL);
+    expect(body.data.initialPassword).toBe(STUDENT_DEFAULT_PASSWORD);
     const [row] = learnRows.studentAccounts();
     expect(row).toMatchObject({
       studentId: MOCK_STUDENT_1.id,
       loginId: "kang01",
       issuedById: OWNER_ID,
     });
-    expect(await compare(STUDENT_CONTACT_TAIL, row!.passwordHash)).toBe(true);
+    expect(await compare(STUDENT_DEFAULT_PASSWORD, row!.passwordHash)).toBe(
+      true,
+    );
+    expect(await compare(STUDENT_CONTACT_TAIL, row!.passwordHash)).toBe(false);
   });
 
   it("강사는 원장이 발급한 계정의 비밀번호와 로그인 상태를 바꿀 수 없다", async () => {
@@ -334,7 +333,6 @@ describe("로그인 발급 · 다시 발급 · 끄기 — 강사는 담당 반 �
     expect((await setDisabled(MOCK_STUDENT_1.id, false)).status).toBe(403);
     expect((await status(MOCK_STUDENT_1.id)).status).toBe(403);
     expect(learnRows.studentAccounts()).toEqual(before);
-    expect(pins.queue).toStrictEqual([PIN]);
     expect(
       learnRows.audits().map((a) => [a.action, a.userId, a.actorId]),
     ).toStrictEqual([["student_account.issue", OWNER_ID, OWNER_ID]]);

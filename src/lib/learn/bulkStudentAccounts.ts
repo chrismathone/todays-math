@@ -5,7 +5,10 @@ import type {
   BulkStudentAccountResult,
   BulkStudentAccountSummary,
 } from "@/contracts/bulkStudentAccount.contract";
-import { studentLoginIdSchema } from "@/contracts/studentAccount.contract";
+import {
+  STUDENT_DEFAULT_PASSWORD,
+  studentLoginIdSchema,
+} from "@/contracts/studentAccount.contract";
 import { db } from "@/lib/db";
 import { auditData } from "@/lib/audit";
 import { currentEnrollmentWhere } from "@/lib/classAccess";
@@ -62,8 +65,7 @@ export function planBulkStudentAccounts(
       (taken.has(loginId) && taken.get(loginId) !== student.id)
     )
       return { ...base, loginId, status: "duplicate_name" };
-    if (!student.phoneLast4 || !/^[0-9]{4}$/.test(student.phoneLast4))
-      return { ...base, loginId, status: "missing_phone" };
+    // D-165 — 비밀번호는 기본 비밀번호라 연락처가 없어도 만든다(그 전에는 «연락처 없음»으로 건너뛰었다).
     return { ...base, loginId, status: "ready" };
   });
 }
@@ -102,7 +104,7 @@ async function loadClass(
 /**
  * Explicit branch administration authorizes the entire branch, independent of teacher-owned roster grants.
  * `viewer` 가 null 이면 에이와 동기화가 부른 자동 발급이다(원장님 2026-12-03) — 같은 규칙(실명 아이디 ·
- * 전화 끝 4자리 · 동명이인과 연락처 없음은 건너뜀)으로 만들고, 발급자 칸은 비우고 감사에 따로 적는다.
+ * 기본 비밀번호 D-165 · 동명이인은 건너뜀)으로 만들고, 발급자 칸은 비우고 감사에 따로 적는다.
  */
 export async function bulkStudentAccounts(
   viewer: ScopeViewer | null,
@@ -197,8 +199,7 @@ export async function bulkStudentAccounts(
         for (let index = 0; index < results.length; index++) {
           const result = results[index];
           if (result.status !== "ready") continue;
-          const student = students[index];
-          const passwordHash = await hashStudentPin(student.phoneLast4!);
+          const passwordHash = await hashStudentPin(STUDENT_DEFAULT_PASSWORD);
           // ON CONFLICT DO NOTHING handles simultaneous same-student / same-name requests without aborting the batch.
           const created = await tx.studentAccount.createMany({
             data: [
