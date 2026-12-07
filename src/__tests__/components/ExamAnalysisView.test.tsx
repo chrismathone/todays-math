@@ -1,0 +1,581 @@
+/**
+ * 기출분석 화면 — 목록 · 거르기 · 올리기 자리 · 시험지 한 장(기본 분석 · AI 코멘트 · 교정 · 학교 공지 지표 · 분석 실행 ·
+ * 재분석 권유) · 올리기. fetch 대역만 쓴다(운영 · 유료 API 에 닿지 않는다).
+ */
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type {
+  ExamPaperDetail,
+  ExamPaperListResponse,
+} from "@/contracts/examAnalysis.contract";
+import ExamAnalysisView from "@/components/exam-analysis/ExamAnalysisView";
+import type { AnalyzedQuestion } from "@/lib/exam-analysis/types";
+
+const q = (
+  n: number | string,
+  extra: Partial<AnalyzedQuestion> = {},
+): AnalyzedQuestion => ({
+  question_number: n,
+  question_format: "objective",
+  difficulty: "2",
+  difficulty_reason: null,
+  question_type: "number",
+  ability_domain: "calculation",
+  points: 5,
+  topic: "중1 수학 > 소인수분해 > 소인수분해",
+  ai_comment: `${n}번 코멘트`,
+  confidence: 0.9,
+  confidence_reason: null,
+  is_correct: null,
+  student_answer: null,
+  earned_points: null,
+  error_type: null,
+  ...extra,
+});
+
+const list = (
+  over: Partial<ExamPaperListResponse["meta"]> = {},
+): ExamPaperListResponse => ({
+  data: [
+    {
+      id: "p1",
+      title: "가람중 2026 1학기 중간",
+      grade: "중1",
+      category: null,
+      schoolName: "가람중",
+      status: "COMPLETED",
+      analysisStep: 4,
+      createdAt: "2026-05-02T03:00:00.000Z",
+      teacher: { id: "t1", name: "강사 가" },
+      totalQuestions: 2,
+      totalPoints: 10,
+      commentary: "ready",
+    },
+    {
+      id: "p2",
+      title: "누리중 2025 2학기 기말",
+      grade: "중2",
+      category: null,
+      schoolName: null,
+      status: "FAILED",
+      analysisStep: 0,
+      createdAt: "2026-04-01T03:00:00.000Z",
+      teacher: { id: "t2", name: "원장 나" },
+      totalQuestions: null,
+      totalPoints: null,
+      commentary: "none",
+    },
+  ],
+  meta: {
+    page: 1,
+    limit: 20,
+    total: 2,
+    totalPages: 1,
+    owners: [
+      { id: "t1", name: "강사 가" },
+      { id: "t2", name: "원장 나" },
+    ],
+    canUpload: true,
+    ...over,
+  },
+});
+
+const detail = (over: Partial<ExamPaperDetail> = {}): ExamPaperDetail => ({
+  id: "p1",
+  title: "가람중 2026 1학기 중간",
+  grade: "중1",
+  category: null,
+  schoolName: "가람중",
+  schoolId: null,
+  examScope: null,
+  examStats: null,
+  fileType: "pdf",
+  fileCount: 1,
+  status: "COMPLETED",
+  analysisStep: 4,
+  errorMessage: null,
+  createdAt: "2026-05-02T03:00:00.000Z",
+  updatedAt: "2026-05-02T03:00:00.000Z",
+  teacher: { id: "t1", name: "강사 가" },
+  analysis: {
+    id: "a1",
+    questions: [
+      q(1),
+      q(2, { question_format: "essay", difficulty: "4", ai_comment: null }),
+    ],
+    summary: { difficulty_distribution: {}, type_distribution: {} },
+    modelVersion: "claude-sonnet-5-5 / prompt v1.6.0+nr1",
+    totalQuestions: 2,
+    totalPoints: 10,
+    analyzedAt: "2026-05-02T03:00:00.000Z",
+    analyzedBy: { id: "t1", name: "강사 가" },
+  },
+  commentary: {
+    state: "ready",
+    overallComment: "총평 첫 문단.\n\n총평 둘째 문단.",
+  },
+  ...over,
+});
+
+type Call = { url: string; method: string; body: unknown };
+let calls: Call[] = [];
+let routes: (call: Call) => Response | Promise<Response> | undefined;
+const ok = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json" },
+  });
+
+beforeEach(() => {
+  calls = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const call: Call = {
+        url: String(input),
+        method: init?.method ?? "GET",
+        body:
+          typeof init?.body === "string"
+            ? JSON.parse(init.body)
+            : (init?.body ?? null),
+      };
+      calls.push(call);
+      const res = await routes(call);
+      if (!res)
+        throw new Error(`fetch 대역에 없는 요청: ${call.method} ${call.url}`);
+      return res;
+    }),
+  );
+});
+afterEach(() => vi.unstubAllGlobals());
+
+const papersRoute =
+  (meta?: Partial<ExamPaperListResponse["meta"]>) => (c: Call) =>
+    c.method === "GET" && c.url.startsWith("/api/exam-analysis?")
+      ? ok(list(meta))
+      : undefined;
+
+describe("목록", () => {
+  it("표 — 제목 · 학년 줄 · 분석 · 총평 · 만든 사람 · 올린 날, 그리고 [시험지 올리기]", async () => {
+    routes = papersRoute();
+    render(<ExamAnalysisView />);
+    const table = await screen.findByRole("table", { name: "시험지 목록" });
+    const rows = within(table).getAllByRole("row").slice(1);
+    expect(rows).toHaveLength(2);
+    expect(
+      within(rows[0]!).getByText("중1 수학 · 2문항 · 10점 만점"),
+    ).toBeInTheDocument();
+    expect(within(rows[0]!).getByText("완료")).toBeInTheDocument();
+    expect(within(rows[0]!).getByText("있음")).toBeInTheDocument();
+    expect(within(rows[1]!).getByText("실패")).toBeInTheDocument();
+    expect(within(rows[1]!).getByText("원장 나")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "시험지 올리기" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "시험지" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+  });
+
+  it("거르기 칸이 요청에 실린다 — 학년 · 분석 · 총평 · 만든 사람", async () => {
+    routes = papersRoute();
+    render(<ExamAnalysisView />);
+    await screen.findByRole("table", { name: "시험지 목록" });
+    fireEvent.change(screen.getByRole("combobox", { name: "학년" }), {
+      target: { value: "중2" },
+    });
+    fireEvent.change(screen.getByRole("combobox", { name: "분석" }), {
+      target: { value: "FAILED" },
+    });
+    fireEvent.change(screen.getByRole("combobox", { name: "총평" }), {
+      target: { value: "none" },
+    });
+    fireEvent.change(screen.getByRole("combobox", { name: "만든 사람" }), {
+      target: { value: "t2" },
+    });
+    await waitFor(() => {
+      const url = new URL(calls.at(-1)!.url, "http://x");
+      expect(Object.fromEntries(url.searchParams)).toEqual({
+        page: "1",
+        grade: "중2",
+        status: "FAILED",
+        commentary: "none",
+        teacherId: "t2",
+      });
+    });
+  });
+
+  it("🔴 지점이 없는 계정 — [시험지 올리기] 자리에 까닭 한 줄, 누를 단추는 없다", async () => {
+    routes = papersRoute({ canUpload: false });
+    render(<ExamAnalysisView />);
+    expect(
+      await screen.findByText("지점에 속한 계정에서 올릴 수 있습니다"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "시험지 올리기" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("학교 경향 탭은 아직 화면이 없다는 한 줄뿐 — 거짓 단추 없음", async () => {
+    routes = papersRoute();
+    render(<ExamAnalysisView />);
+    await screen.findByRole("table", { name: "시험지 목록" });
+    fireEvent.click(screen.getByRole("tab", { name: "학교 경향" }));
+    expect(
+      screen.getByText("학교 경향은 아직 열지 않았습니다."),
+    ).toBeInTheDocument();
+  });
+});
+
+async function openPaper(
+  d: ExamPaperDetail,
+  extra?: (c: Call) => Response | undefined,
+) {
+  routes = (c) =>
+    extra?.(c) ??
+    papersRoute()(c) ??
+    (c.method === "GET" && c.url === `/api/exam-analysis/${d.id}`
+      ? ok({ data: d })
+      : undefined);
+  render(<ExamAnalysisView />);
+  fireEvent.click(
+    await screen.findByRole("button", { name: `${d.title} 열기` }),
+  );
+  await screen.findByRole("heading", { name: d.title });
+}
+
+describe("시험지 한 장", () => {
+  it("탭은 기본 분석 · AI 코멘트 둘(학습 대책은 다른 갈래) · 총평은 접힌 띠로 읽기만", async () => {
+    await openPaper(detail());
+    const tabs = screen.getAllByRole("tab").map((t) => t.textContent);
+    expect(tabs).toEqual(["기본 분석", "AI 코멘트1"]);
+    const bar = screen.getByRole("region", { name: "AI 시험 총평" });
+    expect(within(bar).getAllByRole("button")).toHaveLength(1); // 펼치기만 — 만들기 · 블로그 · 재분석 없음
+    fireEvent.click(within(bar).getByRole("button", { name: "펼치기" }));
+    expect(within(bar).getByText("총평 둘째 문단.")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "분석 실행" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText("prompt v1.6.0")).toBeInTheDocument();
+  });
+
+  it("AI 코멘트 — 코멘트가 있는 문항 전부", async () => {
+    await openPaper(
+      detail({
+        analysis: {
+          ...detail().analysis!,
+          questions: Array.from({ length: 7 }, (_, i) => q(i + 1)),
+        },
+      }),
+    );
+    fireEvent.click(screen.getByRole("tab", { name: /AI 코멘트/ }));
+    expect(screen.getAllByText(/번 코멘트$/)).toHaveLength(7);
+  });
+
+  it("총평이 없으면 띠를 그리지 않는다", async () => {
+    await openPaper(
+      detail({ commentary: { state: "none", overallComment: null } }),
+    );
+    expect(
+      screen.queryByRole("region", { name: "AI 시험 총평" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("난이도 교정 — 화면을 먼저 바꾸고 그 분석 id 로 PATCH", async () => {
+    await openPaper(detail(), (c) =>
+      c.method === "PATCH" ? ok({ data: { ok: true } }) : undefined,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "1번 난이도 2 — 눌러서 고치기" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "4" }));
+    await waitFor(() =>
+      expect(calls.find((c) => c.method === "PATCH")).toEqual({
+        url: "/api/exam-analysis/p1/questions/1",
+        method: "PATCH",
+        body: { difficulty: "4", analysisId: "a1" },
+      }),
+    );
+    expect(
+      screen.getByRole("button", { name: "1번 난이도 4 — 눌러서 고치기" }),
+    ).toBeInTheDocument();
+  });
+
+  it("교정이 거절되면(그 사이 재분석) 서버 문장을 보이고 서버 값으로 되돌린다", async () => {
+    let patched = false;
+    await openPaper(detail(), (c) => {
+      if (c.method === "PATCH") {
+        patched = true;
+        return ok(
+          {
+            error: {
+              code: "CONFLICT",
+              message: "그 사이 다시 분석되었습니다.",
+            },
+          },
+          409,
+        );
+      }
+      return undefined;
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: "1번 난이도 2 — 눌러서 고치기" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "5" }));
+    expect(
+      await screen.findByText("그 사이 다시 분석되었습니다."),
+    ).toBeInTheDocument();
+    expect(patched).toBe(true);
+    await screen.findByRole("button", { name: "1번 난이도 2 — 눌러서 고치기" });
+  });
+
+  it("학교 공지 지표 — 아는 값만 저장(PATCH examStats) · 저장된 값과 입력자 줄", async () => {
+    const saved = detail({
+      examStats: {
+        subjectAverage: 73.4,
+        examinees: null,
+        standardDeviation: null,
+        achievement: null,
+        source: "학교 공지",
+        enteredBy: "강사 가",
+        enteredAt: "2026-05-10T03:00:00.000Z",
+      },
+    });
+    await openPaper(detail(), (c) =>
+      c.method === "PATCH" && c.url === "/api/exam-analysis/p1"
+        ? ok({ data: saved })
+        : undefined,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: /학교 공지 지표 입력/ }),
+    );
+    fireEvent.change(screen.getByPlaceholderText("73.4"), {
+      target: { value: "73.4" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("학교 공지 / 성적표"), {
+      target: { value: "학교 공지" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "저장" }));
+    await screen.findByRole("region", { name: "학교 공지 지표" });
+    expect(calls.find((c) => c.method === "PATCH")!.body).toEqual({
+      examStats: {
+        subjectAverage: 73.4,
+        examinees: null,
+        standardDeviation: null,
+        achievement: null,
+        source: "학교 공지",
+        enteredBy: null,
+        enteredAt: null,
+      },
+    });
+    expect(
+      screen.getByText(/학교 공지 · 강사 가 입력 · 2026\.05\.10/),
+    ).toBeInTheDocument();
+  });
+
+  it("올린 뒤(분석 없음) — [분석 실행] 이 분석을 부르고 끝나면 다시 읽는다", async () => {
+    const pending = detail({
+      status: "PENDING",
+      analysisStep: 0,
+      analysis: null,
+      commentary: { state: "none", overallComment: null },
+    });
+    let analyzed = false;
+    await openPaper(pending, (c) => {
+      if (c.method === "POST" && c.url === "/api/exam-analysis/p1/analyze") {
+        analyzed = true;
+        return ok({ data: { analysisId: "a1" } });
+      }
+      if (analyzed && c.method === "GET" && c.url === "/api/exam-analysis/p1")
+        return ok({ data: detail() });
+      return undefined;
+    });
+    expect(
+      screen.queryByRole("tab", { name: "기본 분석" }),
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "분석 실행" }));
+    expect(
+      await screen.findByRole("tab", { name: "기본 분석" }),
+    ).toBeInTheDocument();
+    expect(analyzed).toBe(true);
+  });
+
+  it("처음 분석이 실패한 시험지 — 저장된 실패 문장과 [분석 실행]", async () => {
+    await openPaper(
+      detail({
+        status: "FAILED",
+        analysisStep: 0,
+        analysis: null,
+        errorMessage: "분석 시간이 초과되었습니다.",
+      }),
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "분석 시간이 초과되었습니다.",
+    );
+    expect(
+      screen.getByRole("button", { name: "분석 실행" }),
+    ).toBeInTheDocument();
+  });
+
+  it("이전 판으로 분석된 시험지(mathlab 사본) — 재분석 권유와 [최신 버전으로 재분석]", async () => {
+    await openPaper(
+      detail({
+        analysis: {
+          ...detail().analysis!,
+          modelVersion: "gemini-2.5-pro / prompt v1.5.2",
+        },
+      }),
+      (c) =>
+        c.method === "POST" ? ok({ data: { analysisId: "a2" } }) : undefined,
+    );
+    expect(
+      screen.getByText(/이전 버전\(v1\.5\.2\)으로 분석된 시험지입니다/),
+    ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "최신 버전으로 재분석" }),
+    );
+    await waitFor(() =>
+      expect(
+        calls.some(
+          (c) =>
+            c.method === "POST" && c.url === "/api/exam-analysis/p1/analyze",
+        ),
+      ).toBe(true),
+    );
+  });
+
+  it("재분석이 실패하면 서버 문장(옛 분석이 남는다는 말)을 보인다", async () => {
+    await openPaper(
+      detail({
+        analysis: { ...detail().analysis!, modelVersion: "x / prompt v1.5.2" },
+      }),
+      (c) =>
+        c.method === "POST"
+          ? ok(
+              {
+                error: {
+                  code: "ANALYSIS_FAILED",
+                  message:
+                    "분석하지 못했습니다. 기존 분석 결과는 그대로 남아 있습니다.",
+                },
+              },
+              502,
+            )
+          : undefined,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "최신 버전으로 재분석" }),
+    );
+    expect(
+      await screen.findByText(
+        "분석하지 못했습니다. 기존 분석 결과는 그대로 남아 있습니다.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "기본 분석" })).toBeInTheDocument();
+  });
+
+  it("못 읽은 난이도는 «–» — 1로 그리지 않는다", async () => {
+    await openPaper(
+      detail({
+        analysis: {
+          ...detail().analysis!,
+          questions: [q(1, { difficulty: null }), q(2)],
+        },
+      }),
+    );
+    expect(
+      screen.getByRole("button", { name: "1번 난이도 미판독 — 눌러서 고치기" }),
+    ).toHaveTextContent("–");
+  });
+});
+
+describe("올리기", () => {
+  const file = (name: string, type: string, size: number) => {
+    const f = new File(["%PDF-1.7"], name, { type });
+    Object.defineProperty(f, "size", { value: size });
+    return f;
+  };
+  const pick = (files: File[]) =>
+    fireEvent.change(document.querySelector('input[type="file"]')!, {
+      target: { files },
+    });
+
+  it("🔴 파일 하나 20MB 를 넘으면 받지 않는다", async () => {
+    routes = papersRoute();
+    render(<ExamAnalysisView />);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "시험지 올리기" }),
+    );
+    pick([file("큰.pdf", "application/pdf", 21 * 1024 * 1024)]);
+    expect(screen.getByText(/큰\.pdf: 20MB 초과/)).toBeInTheDocument();
+  });
+
+  it("서명 주소 → 저장소에 PUT → 시험지 만들기 → 그 시험지를 연다", async () => {
+    routes = (c) => {
+      if (c.url === "/api/exam-analysis/signed-upload-urls")
+        return ok({
+          data: [
+            {
+              key: "exam-analysis/b/k.pdf",
+              uploadUrl: "https://s.example/upload?token=t",
+              contentType: "application/pdf",
+            },
+          ],
+        });
+      if (c.url.startsWith("https://s.example/"))
+        return new Response("{}", { status: 200 });
+      if (c.method === "POST" && c.url === "/api/exam-analysis")
+        return ok({ data: { id: "p9" } }, 201);
+      if (c.url === "/api/exam-analysis/p9")
+        return ok({
+          data: detail({
+            id: "p9",
+            title: "새 시험지",
+            status: "PENDING",
+            analysis: null,
+          }),
+        });
+      return papersRoute()(c);
+    };
+    render(<ExamAnalysisView />);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "시험지 올리기" }),
+    );
+    pick([file("시험지.pdf", "application/pdf", 1000)]);
+    fireEvent.change(screen.getByPlaceholderText("예: 2025 1학기 중간고사"), {
+      target: { value: "새 시험지" },
+    });
+    fireEvent.change(screen.getByRole("combobox", { name: /학년/ }), {
+      target: { value: "중1" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "업로드" }));
+    expect(
+      await screen.findByRole("heading", { name: "새 시험지" }),
+    ).toBeInTheDocument();
+    expect(calls.map((c) => `${c.method} ${c.url}`)).toEqual(
+      expect.arrayContaining([
+        "POST /api/exam-analysis/signed-upload-urls",
+        "PUT https://s.example/upload?token=t",
+        "POST /api/exam-analysis",
+      ]),
+    );
+    const create = calls.find(
+      (c) => c.method === "POST" && c.url === "/api/exam-analysis",
+    )!;
+    expect(create.body).toMatchObject({
+      title: "새 시험지",
+      grade: "중1",
+      fileKeys: ["exam-analysis/b/k.pdf"],
+    });
+    expect(
+      screen.getByRole("button", { name: "분석 실행" }),
+    ).toBeInTheDocument();
+  });
+});
