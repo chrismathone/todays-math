@@ -52,17 +52,23 @@ export async function recoverStuckAnalyses(
 /** 총평 확장 한 줄 → 상태. 수학 총평은 `overall_comment` 가 있어야 «있음»(mathlab 목록과 같은 판정) */
 export function commentaryStateOf(
   ext: { result: unknown; errorMessage: string | null } | null | undefined,
-): { state: ExamCommentaryState; overallComment: string | null } {
-  if (!ext) return { state: "none", overallComment: null };
-  if (ext.errorMessage) return { state: "failed", overallComment: null };
+): ExamPaperDetail["commentary"] {
+  if (!ext) return { state: "none", overallComment: null, result: null };
+  if (ext.errorMessage)
+    return { state: "failed", overallComment: null, result: null };
   const r = ext.result;
   const comment =
     r && typeof r === "object" && !Array.isArray(r)
       ? (r as Record<string, unknown>).overall_comment
       : null;
   return typeof comment === "string" && comment.trim()
-    ? { state: "ready", overallComment: comment }
-    : { state: "none", overallComment: null };
+    ? {
+        state: "ready",
+        overallComment: comment,
+        // 총평지(V3)가 그리는 전체 — ea-commentary 가 덧붙였다(리드 2026-12-07)
+        result: r as Record<string, unknown>,
+      }
+    : { state: "none", overallComment: null, result: null };
 }
 
 function commentaryWhere(

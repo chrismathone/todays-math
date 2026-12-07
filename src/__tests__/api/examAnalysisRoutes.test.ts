@@ -504,6 +504,36 @@ describe("올리기", () => {
 });
 
 describe("시험지 — 학교 공지 지표 · 지우기", () => {
+  it("총평 — 저장된 결과 전체를 실어 준다(총평지가 그린다) · 없거나 실패면 null(ea-commentary)", async () => {
+    h.account = who("teacher");
+    const read = async () =>
+      (
+        await (
+          await paperRoute.GET(
+            req("GET", "/api/exam-analysis/pA"),
+            ctx({ id: "pA" }),
+          )
+        ).json()
+      ).data.commentary;
+    expect(await read()).toEqual({
+      state: "ready",
+      overallComment: "총평 첫 줄",
+      result: { overall_comment: "총평 첫 줄" },
+    });
+    h.tables.extension[0]!.errorMessage = "실패";
+    expect(await read()).toEqual({
+      state: "failed",
+      overallComment: null,
+      result: null,
+    });
+    h.tables.extension.splice(0, 1);
+    expect(await read()).toEqual({
+      state: "none",
+      overallComment: null,
+      result: null,
+    });
+  });
+
   it("🔴 지표의 입력자 · 시각은 서버가 찍는다(보낸 값은 버린다)", async () => {
     const res = await paperRoute.PATCH(
       req("PATCH", "/api/exam-analysis/pA", {

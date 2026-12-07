@@ -28,13 +28,16 @@ import type { AnalysisCompleteness } from "@/lib/exam-analysis/types";
 import { toAQ, toQuestionPatch, topicGroupsOf, type AQ } from "./analysisView";
 import {
   BasicAnalysis,
-  CommentaryBar,
   PaperFrame,
   PaperHead,
   SchoolStats,
 } from "./BasicAnalysis";
+import { CommentarySection } from "./commentary/CommentarySection";
+import { prepareCommentaryAfterAnalysis } from "./commentary/commentaryRuns";
 import {
   analyzeExamPaper,
+  generateCommentary,
+  generateCommentaryMetadata,
   listExamPapers,
   patchExamQuestion,
   readExamPaper,
@@ -616,19 +619,43 @@ function PaperScreen({ id }: { id: string }) {
 
   const analysis = detail.analysis;
   const startAnalysis = async () => {
+    // 총평이 있던 시험지의 재분석이면 총평까지 다시 만든다(mathlab «재분석 = 완전 최신화» — ea-commentary)
+    const hadCommentary = detail.commentary.state !== "none";
     setRun({ startedAt: Date.now() });
     setRunError(null);
+    let analyzed = false;
     try {
       await analyzeExamPaper(detail.id);
+      analyzed = true;
     } catch (error) {
       setRunError(
         error instanceof Error ? error.message : "분석하지 못했습니다.",
       );
     } finally {
       setRun(null);
-      readExamPaper(detail.id).then(setDetail, () => {});
     }
+    const fresh = await readExamPaper(detail.id).catch(() => null);
+    if (fresh) setDetail(fresh);
+    // 분석이 끝나면 총평 바탕(메타)을 미리 만든다 — 사전 게이트를 지날 때만(ea-commentary)
+    if (analyzed && fresh?.analysis)
+      void prepareCommentaryAfterAnalysis(
+        fresh.id,
+        {
+          hadCommentary,
+          questions: fresh.analysis.questions,
+          totalPoints: fresh.analysis.totalPoints,
+          summary: fresh.analysis.summary,
+        },
+        { generateCommentary, generateCommentaryMetadata },
+      ).then((notice) => {
+        if (notice) readExamPaper(fresh.id).then(setDetail, () => {});
+      });
   };
+  const refreshDetail = () => {
+    readExamPaper(detail.id).then(setDetail, () => {});
+  };
+  // 재분석은 이 분석본에 매인 총평 · 블로그 글을 지운다(템플릿만 남는다) — 총평이 있을 때 한 줄로 알린다
+  const reanalysisDropsCommentary = detail.commentary.state === "ready";
   const onPatch = (no: string, patch: Partial<AQ>) => {
     if (!analysis) return;
     const body = toQuestionPatch(patch, analysis.id);
@@ -744,9 +771,13 @@ function PaperScreen({ id }: { id: string }) {
       {analysis && (
         <>
           <SchoolStats stats={detail.examStats} onSave={onSaveStats} />
-          {detail.commentary.overallComment && (
-            <CommentaryBar comment={detail.commentary.overallComment} />
-          )}
+          <CommentarySection
+            key={detail.id}
+            detail={detail}
+            staleVersion={stale ? (version ?? "구버전") : null}
+            analyzing={analyzing}
+            onRefresh={refreshDetail}
+          />
           {!analyzing && stale && (
             <div className={s.alert} role="status">
               <strong>
@@ -758,6 +789,9 @@ function PaperScreen({ id }: { id: string }) {
                 있습니다. 재분석으로 최신 분석을 받으세요. 재분석이 실패하면
                 지금 분석이 그대로 남습니다.
               </span>
+              {reanalysisDropsCommentary && (
+                <span>기존 분석 결과와 총평/블로그 글은 삭제됩니다.</span>
+              )}
               <button
                 type="button"
                 className={w.outlineButton}
@@ -784,6 +818,9 @@ function PaperScreen({ id }: { id: string }) {
                   추가해 두었습니다. 시험지와 대조해 직접 채우거나, 재분석으로
                   다시 시도하세요.
                 </span>
+              )}
+              {reanalysisDropsCommentary && (
+                <span>기존 분석 결과와 총평/블로그 글은 삭제됩니다.</span>
               )}
               <button
                 type="button"

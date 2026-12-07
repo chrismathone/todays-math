@@ -137,7 +137,16 @@ export type ExamPaperDetail = {
   teacher: ExamPerson;
   analysis: ExamAnalysisView | null;
   /** 저장된 총평 첫머리(읽기만) — 만들기 · 고치기는 다른 갈래 */
-  commentary: { state: ExamCommentaryState; overallComment: string | null };
+  commentary: {
+    state: ExamCommentaryState;
+    overallComment: string | null;
+    /**
+     * 저장된 총평 전체(V3 총평지가 그린다 — ea-commentary). `ready` 일 때만 실리고 그 밖에는 null ·
+     * 칸이 없는 옛 응답은 undefined. 크기: mathlab 데모 시험지 셋의 V3 총평이 JSON 27.5–29.7KB.
+     * 재분석 중에는 옛 총평이 남아 있어 4초마다 다시 읽을 때도 실린다.
+     */
+    result?: Record<string, unknown> | null;
+  };
 };
 
 /** 문항 교정 — mathlab `questions/[questionNumber]` 의 수학 칸 그대로 */
