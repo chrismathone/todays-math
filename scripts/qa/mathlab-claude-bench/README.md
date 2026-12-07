@@ -3,6 +3,8 @@
 mathlab의 운영 분석 경로를 그대로 다시 돌린다. 쓰는 함수는 `analyzeExam`과 `ExamPromptBuilder.buildWithDbContext`다. 모델만 Gemini에서 Claude로 바꿔 저장된 분석과 견준다.
 결과는 `docs/planning/tracks/reports/mathlab-claude-bench-20261204.md`에 있다.
 
+**이 저장소에서는 컴파일하지 않는다.** `run.ts` · `dump-prompt.ts` 는 mathlab 사본의 `bench/` 에 복사해 그 사본의 `@/lib/exam-analysis/*` 로 돈다(아래 3단계). 그래서 `tsconfig.json` 의 `exclude` 에 이 폴더를 넣었다 — 빼면 타입 검사와 운영 빌드(Next 빌드도 타입을 본다)가 «모듈 없음»으로 빨갛다.
+
 **저장소 밖 의존물**
 - 시험지 PDF는 학생 답안이 적힌 원본이라 저장소에 넣지 않는다.
 - mathlab 사본도 저장소 밖에 둔다.
