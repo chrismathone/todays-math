@@ -104,7 +104,9 @@ const NEVER_FORBIDDEN = [
   "src/__tests__/",
   // ai 트랙의 실물 탐침 — 영어 쪽 파일 · 어디서도 import 되지 않음 (리드 D1, 2026-09-30 — HTTP 로 바꾸지 않는다)
   "scripts/qa/probe-english-generate-live.ts",
-  // 모델 벤치 — 영어 쪽 도구 폴더(제품 프롬프트 · 파서 · 검증기 · 품질 검사를 그대로 부른다, 25 §12). 어디서도 import 되지 않음
+  // 모델 벤치 — 영어 쪽 도구 폴더(제품 프롬프트 · 파서 · 검증기 · 품질 검사를 그대로 부른다, 25 §12). 폴더 안 `cli.ts` 만
+  // 수학 쪽 QA(`concept-blank/havruta/review.ts` · `consult-three-way.ts`)가 가져간다 — `cli.ts` 는 영어 모듈에 닿지 않아
+  // 사슬 검사(아래 «폴더 예외는 여기서 재지 않는다»)가 그 길을 지킨다.
   "scripts/qa/english-bench/",
   "scripts/qa/english-listening/",
   // Claude 기능 일곱 갈래 평가 시험(2026-10-22) — 그 하나가 영어 사진 읽기(`readEnglishPhoto`)다. 자체 `vitest.config.mts` 로만
