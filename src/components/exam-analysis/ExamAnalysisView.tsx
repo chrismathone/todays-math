@@ -42,6 +42,7 @@ import {
   type ExamListParams,
 } from "./examAnalysisClient";
 import s from "./ExamAnalysisView.module.css";
+import { StudyStrategyTab } from "./StudyStrategyTab";
 import { UploadForm } from "./UploadForm";
 
 /**
@@ -488,14 +489,15 @@ function ListScreen({
 /* ───────────── 시험지 한 장 — mathlab 시험지 화면 그대로(BasicAnalysis.tsx) ───────────── */
 
 /** 문항 탭 — 탭을 하나 더하려면 이 차례에 한 줄을 더하고 아래 `PaperScreen` 의 본문 분기에 그 탭을 그린다.
- *  «학습 대책»은 다른 갈래(ea-commentary)가 여기에 더한다(지금은 그리지 않는다 — 거짓 탭 없음). */
-type Sub = "basic" | "comments";
+ *  «학습 대책»은 mathlab 의 셋째 탭(수학 · 절 열하나 — `StudyStrategyTab`). */
+type Sub = "basic" | "comments" | "strategy";
 function paperTabs(
   qs: readonly AQ[],
 ): readonly (readonly [Sub, string, string?])[] {
   return [
     ["basic", "기본 분석"],
     ["comments", "AI 코멘트", String(qs.filter((q) => q.comment).length)],
+    ["strategy", "학습 대책"],
   ];
 }
 
@@ -806,6 +808,9 @@ function PaperScreen({ id }: { id: string }) {
             />
           )}
           {sub === "comments" && <CommentList qs={qs} />}
+          {sub === "strategy" && (
+            <StudyStrategyTab questions={analysis.questions} />
+          )}
         </>
       )}
     </PaperFrame>

@@ -252,10 +252,10 @@ async function openPaper(
 }
 
 describe("시험지 한 장", () => {
-  it("탭은 기본 분석 · AI 코멘트 둘(학습 대책은 다른 갈래) · 총평은 접힌 띠로 읽기만", async () => {
+  it("탭은 기본 분석 · AI 코멘트 · 학습 대책 셋 · 총평은 접힌 띠로 읽기만", async () => {
     await openPaper(detail());
     const tabs = screen.getAllByRole("tab").map((t) => t.textContent);
-    expect(tabs).toEqual(["기본 분석", "AI 코멘트1"]);
+    expect(tabs).toEqual(["기본 분석", "AI 코멘트1", "학습 대책"]);
     const bar = screen.getByRole("region", { name: "AI 시험 총평" });
     expect(within(bar).getAllByRole("button")).toHaveLength(1); // 펼치기만 — 만들기 · 블로그 · 재분석 없음
     fireEvent.click(within(bar).getByRole("button", { name: "펼치기" }));
@@ -277,6 +277,25 @@ describe("시험지 한 장", () => {
     );
     fireEvent.click(screen.getByRole("tab", { name: /AI 코멘트/ }));
     expect(screen.getAllByText(/번 코멘트$/)).toHaveLength(7);
+  });
+
+  it("학습 대책 — mathlab 의 절 열하나(채점 없는 시험지는 맞춤 대책 없이 열) · 모두 접기/펼치기", async () => {
+    await openPaper(detail());
+    fireEvent.click(screen.getByRole("tab", { name: "학습 대책" }));
+    const tab = within(screen.getByRole("region", { name: "학습 대책" }));
+    const heads = tab
+      .getAllByRole("button", { expanded: true })
+      .map((b) => b.textContent ?? "");
+    expect(heads).toHaveLength(10);
+    expect(heads[0]).toContain("출제 영역별 상세 분석");
+    expect(heads.some((h) => h.includes("서술형 대비 전략"))).toBe(true);
+    expect(heads.some((h) => h.includes("맞춤형"))).toBe(false);
+    fireEvent.click(tab.getByRole("button", { name: "모든 섹션 접기" }));
+    expect(tab.queryAllByRole("button", { expanded: true })).toHaveLength(0);
+    expect(tab.getAllByRole("button", { expanded: false })).toHaveLength(10);
+    expect(
+      tab.getByRole("button", { name: "모든 섹션 펼치기" }),
+    ).toBeInTheDocument();
   });
 
   it("총평이 없으면 띠를 그리지 않는다", async () => {
