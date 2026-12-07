@@ -1233,8 +1233,7 @@
 }
 .pointsSvg {
   display: block;
-  width: 100%;
-  height: auto;
+  max-width: 100%;
 }
 .axisText {
   fill: #94a3b8;

@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 
 import Icon from "@/components/unified/WorkspaceIcon";
 import w from "@/components/unified/Workroom.module.css";
@@ -1484,6 +1491,18 @@ function niceTicks(max: number) {
 }
 
 function PointsChart({ qs }: { qs: readonly AQ[] }) {
+  // 원본(recharts ResponsiveContainer height=260)처럼 높이 · 글자는 그대로 두고 옆으로만 늘린다
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [W, setW] = useState(960);
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(([e]) =>
+      setW(Math.max(320, Math.round(e.contentRect.width))),
+    );
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const data = qs.map((q, i) => ({
     name: Number.isNaN(parseInt(q.no, 10))
       ? String(i + 1)
@@ -1495,7 +1514,7 @@ function PointsChart({ qs }: { qs: readonly AQ[] }) {
   const maxPts = Math.max(...data.map((d) => d.points), 4);
   const top = Math.ceil(maxPts * 1.15);
   const ticks = niceTicks(top);
-  const [W, H] = [960, 260];
+  const H = 260;
   const [x0, x1, y0, y1] = [60, W - 35 - 60, 8, H - 4 - 30];
   const band = (x1 - x0) / data.length;
   const xAt = (i: number) => x0 + band * (i + 0.5);
@@ -1562,98 +1581,102 @@ function PointsChart({ qs }: { qs: readonly AQ[] }) {
           난이도
         </span>
       </div>
-      <svg
-        className={b.pointsSvg}
-        viewBox={`0 0 ${W} ${H}`}
-        role="img"
-        aria-label={`문항별 배점과 난이도: ${data.map((d) => `${d.name}번 ${d.points}점 ${d.lv}단계`).join(", ")}`}
-      >
-        {ticks.map((t) => (
-          <line
-            key={`g${t}`}
-            x1={x0}
-            x2={x1}
-            y1={yPts(t)}
-            y2={yPts(t)}
-            stroke="#F1F5F9"
-            strokeDasharray="3 3"
-          />
-        ))}
-        {LEVELS.map((lv) => (
-          <line
-            key={`r${lv}`}
-            x1={x0}
-            x2={x1}
-            y1={yLv(lv)}
-            y2={yLv(lv)}
-            stroke="#E2E8F0"
-            strokeDasharray="4 4"
-          />
-        ))}
-        {ticks.map((t) => (
-          <text
-            key={`t${t}`}
-            x={x0 - 8}
-            y={yPts(t)}
-            textAnchor="end"
-            dominantBaseline="central"
-            className={b.axisText}
-          >
-            {t}
+      <div ref={boxRef}>
+        <svg
+          className={b.pointsSvg}
+          width={W}
+          height={H}
+          viewBox={`0 0 ${W} ${H}`}
+          role="img"
+          aria-label={`문항별 배점과 난이도: ${data.map((d) => `${d.name}번 ${d.points}점 ${d.lv}단계`).join(", ")}`}
+        >
+          {ticks.map((t) => (
+            <line
+              key={`g${t}`}
+              x1={x0}
+              x2={x1}
+              y1={yPts(t)}
+              y2={yPts(t)}
+              stroke="#F1F5F9"
+              strokeDasharray="3 3"
+            />
+          ))}
+          {LEVELS.map((lv) => (
+            <line
+              key={`r${lv}`}
+              x1={x0}
+              x2={x1}
+              y1={yLv(lv)}
+              y2={yLv(lv)}
+              stroke="#E2E8F0"
+              strokeDasharray="4 4"
+            />
+          ))}
+          {ticks.map((t) => (
+            <text
+              key={`t${t}`}
+              x={x0 - 8}
+              y={yPts(t)}
+              textAnchor="end"
+              dominantBaseline="central"
+              className={b.axisText}
+            >
+              {t}
+            </text>
+          ))}
+          {LEVELS.map((lv) => (
+            <text
+              key={`l${lv}`}
+              x={x1 + 8}
+              y={yLv(lv)}
+              dominantBaseline="central"
+              className={b.axisTextSm}
+            >
+              {lv}
+            </text>
+          ))}
+          <text x={x0 + 10} y={y0 + 4} className={b.axisTextSm}>
+            배점
           </text>
-        ))}
-        {LEVELS.map((lv) => (
-          <text
-            key={`l${lv}`}
-            x={x1 + 8}
-            y={yLv(lv)}
-            dominantBaseline="central"
-            className={b.axisTextSm}
-          >
-            {lv}
-          </text>
-        ))}
-        <text x={x0 + 10} y={y0 + 4} className={b.axisTextSm}>
-          배점
-        </text>
-        {data.map((d, i) => (
+          {data.map((d, i) => (
+            <path
+              key={`b${d.name}`}
+              d={bar(i, d.points)}
+              fill={d.color}
+              fillOpacity={0.85}
+            />
+          ))}
+          <line x1={x0} x2={x1} y1={y1} y2={y1} stroke="#E2E8F0" />
+          {data.map((d, i) => (
+            <text
+              key={`x${d.name}`}
+              x={xAt(i)}
+              y={y1 + 16}
+              textAnchor="middle"
+              className={b.axisText}
+            >
+              {d.name}
+            </text>
+          ))}
           <path
-            key={`b${d.name}`}
-            d={bar(i, d.points)}
-            fill={d.color}
-            fillOpacity={0.85}
-          />
-        ))}
-        <line x1={x0} x2={x1} y1={y1} y2={y1} stroke="#E2E8F0" />
-        {data.map((d, i) => (
-          <text
-            key={`x${d.name}`}
-            x={xAt(i)}
-            y={y1 + 16}
-            textAnchor="middle"
-            className={b.axisText}
-          >
-            {d.name}
-          </text>
-        ))}
-        <path
-          d={monotonePath(data.map((d, i) => [xAt(i), yLv(d.lv)] as const))}
-          fill="none"
-          stroke="#8b5cf6"
-          strokeWidth={2}
-        />
-        {data.map((d, i) => (
-          <circle
-            key={`d${d.name}`}
-            cx={xAt(i)}
-            cy={yLv(d.lv)}
-            r={3}
-            fill="#8b5cf6"
-            stroke="#fff"
+            d={monotonePath(data.map((d, i) => [xAt(i), yLv(d.lv)] as const))}
+            fill="none"
+            stroke="#8b5cf6"
             strokeWidth={2}
           />
-        ))}
-      </svg>
+          {data.map((d, i) => (
+            <circle
+              key={`d${d.name}`}
+              cx={xAt(i)}
+              cy={yLv(d.lv)}
+              r={3}
+              fill="#8b5cf6"
+              stroke="#fff"
+              strokeWidth={2}
+            />
+          ))}
+        </svg>
+      </div>
       <p className={b.aiComment}>
         <b>AI</b>
         {comment}
@@ -2304,17 +2327,13 @@ function GroupRows({
 export function BasicAnalysis({
   qs,
   onPatch,
-  tableFirst = false,
 }: {
   qs: readonly AQ[];
   onPatch: Patch;
-  tableFirst?: boolean;
 }) {
-  const table = <QuestionTable qs={qs} onPatch={onPatch} />;
   return (
     <div className={`${b.root} ${b.basic}`}>
       <ConfidenceRow qs={qs} />
-      {tableFirst && table}
       <div className={b.grid2}>
         <DifficultyDonut qs={qs} />
         <AbilityRadar qs={qs} />
@@ -2323,12 +2342,23 @@ export function BasicAnalysis({
       <EssaySection qs={qs} />
       <PointsChart qs={qs} />
       <DiscriminationSection qs={qs} />
-      {!tableFirst && table}
+      <QuestionTable qs={qs} onPatch={onPatch} />
     </div>
   );
 }
 
 /** PaperHead · SchoolStats · CommentaryBar 도 같은 틀(.root) 안에 넣어 쓴다 */
-export function PaperFrame({ children }: { children: ReactNode }) {
-  return <div className={`${b.root} ${b.frame}`}>{children}</div>;
+export function PaperFrame({
+  children,
+  style,
+}: {
+  children: ReactNode;
+  /** 시안의 «폭» 고르기용 — 기본은 .frame 의 1,040px 왼쪽 붙임 */
+  style?: CSSProperties;
+}) {
+  return (
+    <div className={`${b.root} ${b.frame}`} style={style}>
+      {children}
+    </div>
+  );
 }

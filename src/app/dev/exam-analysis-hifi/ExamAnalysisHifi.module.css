@@ -198,7 +198,6 @@
 .board {
   overflow: hidden;
   border: 1px solid var(--learn-track);
-  border-top: 2px solid var(--learn-ink);
   border-radius: 10px;
   background: var(--learn-surface);
 }
@@ -990,4 +989,106 @@
 .backRowSide {
   display: flex;
   gap: 8px;
+}
+
+/* ── 폭 W4: 왼쪽 시험지 목록 칸 (mathlab 처럼) ── */
+.withRail {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.rail {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 32px);
+  border: 1px solid var(--learn-track);
+  border-radius: 12px;
+  background: var(--learn-surface);
+  overflow: hidden;
+}
+.railHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--learn-track);
+  font-size: 14px;
+}
+.railHead span {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--learn-soft);
+  color: var(--learn-accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+.railSearch {
+  display: block;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--learn-track);
+}
+.railSearch input {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--learn-control);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 13px;
+}
+.railList {
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  overflow-y: auto;
+}
+.rail .railList button {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--learn-ink);
+  font-size: 13px;
+  text-align: left;
+}
+.rail .railList button:hover {
+  background: var(--learn-neutral);
+}
+.rail .railList button[aria-current="page"] {
+  background: var(--learn-soft);
+  color: var(--learn-accent);
+  font-weight: 700;
+}
+.rail .railList button small {
+  color: var(--learn-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+@media (max-width: 1400px) {
+  .withRail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rail {
+    display: none;
+  }
+}
+
+/* ── 목록 표의 기출분석 칸 — 표 틀은 «내 시험지»(PrivateLibrary .table) ── */
+.statusCell {
+  width: 100px;
+}
+.ownerCell {
+  width: 96px;
+}
+.openCell {
+  width: 104px;
+  text-align: right;
 }
