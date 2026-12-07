@@ -1,7 +1,6 @@
 /**
  * `next/font/google` 대역 — Next 컴파일러가 빌드할 때 바꿔 끼우는 모듈이라 vitest 에서는 함수가 아니다.
- * 총평지 서체(`commentary/v3/sheetFonts.ts`)를 싣는 화면 시험이 쓴다:
- *   vi.mock("next/font/google", async () => (await import("../helpers/nextFontGoogleMock")).default);
+ * 총평지 서체(`commentary/v3/sheetFonts.ts`)를 싣는 화면이 여러 시험에 걸쳐 적재되므로 `vitest.setup.ts` 가 전역으로 건다.
  */
 const loader = (name: string) => () => ({
   className: `font-${name}`,

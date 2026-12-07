@@ -20,11 +20,6 @@ import { DEFAULT_TEMPLATE } from "@/lib/exam-analysis/blocks/default-template";
 import type { AnalyzedQuestion } from "@/lib/exam-analysis/types";
 import { buildTrendDashboard } from "@/lib/exam-analysis/trendDashboard";
 
-// 총평지 서체는 빌드가 싣는다 — 시험에서는 대역(ea-commentary)
-vi.mock(
-  "next/font/google",
-  async () => (await import("../helpers/nextFontGoogleMock")).default,
-);
 // 블로그용 총평지 캡처 — 누를 때만 싣는 모듈(동적 import)도 대역으로 잡힌다
 const domToPng = vi.hoisted(() =>
   vi.fn(async () => "data:image/png;base64,AAAA"),

@@ -186,8 +186,65 @@ describe("🔴 관문(proxy) 전수 — `/api/exam-analysis` 아래 모든 라�
     },
   );
 
+  /**
+   * ea-trends(main 2026-12-07)의 두 갈래 — 글자 그대로 따라가 본다:
+   * ① `trendHandlers.<이름>(request)` 로 넘기는 라우트 — 그 처리기가 맨 먼저 `deps.resolveViewer(request)` 를 부르고,
+   *    운영 배선의 resolveViewer(`resolveTrendViewer`)가 `examAnalysisActor(` 를 부른다.
+   * ② Vercel cron — 계정이 아니라 `CRON_SECRET` 을 Bearer 로 견준다(없으면 503 · 틀리면 401).
+   */
+  const DELEGATED =
+    /withErrorLog\(\s*"[^"]+",\s*\(request\)\s*=>\s*trendHandlers\.(\w+)\(request\),?\s*\)/g;
+  const isDelegated = (source: string) =>
+    /trendHandlers\.\w+\(request\)/.test(source);
+  const isCron = (rel: string) => rel.endsWith("/cron/route.ts");
+
+  it("학교 경향 처리기는 맨 먼저 관문(resolveViewer → examAnalysisActor)을 부른다", () => {
+    const handlers = readFileSync(
+      path.join(process.cwd(), "src/lib/exam-analysis/trendHandlers.ts"),
+      "utf8",
+    );
+    const wiring = readFileSync(
+      path.join(process.cwd(), "src/lib/exam-analysis/trendRoutes.server.ts"),
+      "utf8",
+    );
+    const delegated = files
+      .filter((f) => isDelegated(f.source))
+      .flatMap((f) => [...f.source.matchAll(DELEGATED)].map((m) => m[1]!));
+    expect(delegated.sort()).toEqual([
+      "getBranches",
+      "getInsights",
+      "getTrends",
+    ]);
+    for (const name of delegated) {
+      const body = handlers.split(
+        `async function ${name}(request: Request)`,
+      )[1];
+      expect(body, name).toBeDefined();
+      expect(body!.trimStart().split("\n")[1]!.trim(), name).toBe(
+        "const viewer = await deps.resolveViewer(request);",
+      );
+    }
+    expect(wiring).toMatch(/resolveViewer:\s*resolveTrendViewer/);
+    expect(
+      wiring.split("async function resolveTrendViewer(")[1]!.split("\n}\n")[0],
+    ).toContain("examAnalysisActor(request)");
+  });
+
   it.each(
-    files.filter((f) => !f.isPublic).map((f) => [f.rel, f.source] as const),
+    files.filter((f) => isCron(f.rel)).map((f) => [f.rel, f.source] as const),
+  )(
+    "%s — cron 은 CRON_SECRET 으로만 지난다(없으면 503 · 틀리면 401)",
+    (_rel, source) => {
+      expect(source).toContain("const secret = process.env.CRON_SECRET;");
+      expect(source).toContain("if (!cronSecretMatches(request, secret))");
+      expect(source).not.toContain("examAnalysisActor(");
+    },
+  );
+
+  it.each(
+    files
+      .filter((f) => !f.isPublic && !isDelegated(f.source) && !isCron(f.rel))
+      .map((f) => [f.rel, f.source] as const),
   )(
     "%s — 처리기마다 examAnalysisActor( 를 부른다(로그인 안 한 사람은 라우트가 401)",
     (_rel, source) => {
