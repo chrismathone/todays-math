@@ -60,6 +60,37 @@ export interface StudioCrop {
    * Opus 로 푼다. 화면 · 시험지 · 문제은행에는 쓰지 않는다(AI 판정이라 저장 난이도로 삼지 않는다).
    */
   difficulty?: import("@/contracts/difficulty").Difficulty;
+  /**
+   * 오늘 영어 «문제 추출»(2026-12-07)의 문항 — 수학 크롭에는 없다. 한 문항이 단 · 쪽을 넘고 [n~m] 머리를
+   * 같이 쓰므로 조각이 여럿이다. `page` · `rect` 는 첫 본문 조각, `image` 는 조각들을 이어 붙인 한 장이다.
+   */
+  english?: StudioEnglishCrop;
+}
+
+/** 오늘 영어 «문제 추출» — 문항을 이루는 조각 하나(쪽 위 상자 하나). */
+export interface StudioEnglishPart {
+  /**
+   * 영역 열쇠 «쪽 열쇠 #영역 차례»(`studioEnglishRegionKey`). 손으로 그린 문항은 크롭 id 다.
+   * 같이 쓰는 머리 조각은 그 머리를 쓰는 문항끼리 열쇠가 같다 — 고치면 그 문항들을 다 다시 이어 붙인다.
+   */
+  key: string;
+  sourceId: string;
+  page: number;
+  rect: StudioRect;
+  role: "group" | "own";
+  /** 머리 조각이면 그 머리의 열쇠(묶기의 `group.key`). */
+  group?: string;
+}
+
+export interface StudioEnglishCrop {
+  /** 묶기가 만든 문항의 열쇠(첫 본문 조각의 영역 열쇠). 손으로 그린 문항은 없다. */
+  key?: string;
+  /** 인쇄된 이름 — "6" · "서술형 1" · ""(모름 · 손으로 그린 문항). */
+  label: string;
+  /** 이 문항에 붙는 머리들(차례대로). */
+  groupKeys: string[];
+  /** 이어 붙이는 차례 — 머리 조각들, 그다음 본문 조각들. */
+  parts: StudioEnglishPart[];
 }
 
 export const STUDIO_QUESTION_TYPES = {

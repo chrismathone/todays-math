@@ -39,7 +39,9 @@ import {
 } from "@/contracts/accountAccess.contract";
 import {
   englishViewMenu,
+  isEnglishPanelView,
   isEnglishView,
+  type EnglishPanelView,
   type EnglishView,
 } from "@/components/english/views";
 import { useWorkspaceAccess } from "./useWorkspaceAccess";
@@ -354,6 +356,14 @@ const englishNav: NavItem[] = [
     icon: "bank",
     group: "common",
   },
+  // 수학 «문제 추출» 화면의 영어판(원장님 2026-12-07 «수학하고 같은 디자인») — 메뉴 값도 같은 studio
+  {
+    id: "english-studio",
+    label: "문제 추출",
+    short: "문제 추출",
+    icon: "crop",
+    group: "common",
+  },
   {
     id: "english-library",
     label: "내 문제 세트",
@@ -489,10 +499,19 @@ function UnifiedWorkspaceContent({
   const canUseWorksheetDrafts = WORKSHEET_DRAFT_MENUS.some((menu) =>
     enabledMenus.has(menu),
   );
+  /** 영어 제품을 쓸 수 있나 — 메뉴 값이 수학과 같은 영어 «문제 추출»은 이것까지 본다. */
+  const englishProduct = workspaceMenusOf("english").some((menu) =>
+    enabledMenus.has(menu),
+  );
   const can = useCallback(
     (view: View) =>
-      view === "export" ? canOutput : enabledMenus.has(menuOf(view)),
-    [canOutput, enabledMenus],
+      view === "export"
+        ? canOutput
+        : view === "english-studio"
+          ? // 수학만 쓰는 계정이 주소로 영어 제품에 들어와 갇히지 않게 — 영어 메뉴가 하나는 있어야 한다
+            englishProduct && enabledMenus.has("studio")
+          : enabledMenus.has(menuOf(view)),
+    [canOutput, enabledMenus, englishProduct],
   );
   const firstMenu = [...enabledMenus].find((menu) => menu !== "export");
   const defaultView: View | null =
@@ -511,8 +530,9 @@ function UnifiedWorkspaceContent({
       menus: allowedMenus,
       isSuperAdmin: currentUser?.isSuperAdmin === true,
     });
+  // 영어 패널(`EnglishStudio`)을 띄우나 — 영어 «문제 추출»은 작업실의 영어판이 따로 띄운다.
   const canEnglish = englishNav.some(
-    (item) => isEnglishView(item.id) && can(item.id),
+    (item) => isEnglishPanelView(item.id) && can(item.id),
   );
   const canCreateEnglishExam = can("english");
   const canOpenEnglishSet = can("english-library");
@@ -555,8 +575,8 @@ function UnifiedWorkspaceContent({
     .map((item) =>
       item.id === "library" ? { ...item, label: libraryLabel } : item,
     );
-  const englishView: EnglishView =
-    view && isEnglishView(view) ? view : "english";
+  const englishView: EnglishPanelView =
+    view && isEnglishPanelView(view) ? view : "english";
   const worksheetView =
     view === "bank" ||
     view === "studio" ||
@@ -634,7 +654,8 @@ function UnifiedWorkspaceContent({
   useEffect(() => {
     if (!navigationReady) return;
     if (view === "bank") void loadMathBuilder().catch(() => {});
-    if (view === "studio") void loadStudioView().catch(() => {});
+    if (view === "studio" || view === "english-studio")
+      void loadStudioView().catch(() => {});
   }, [navigationReady, view]);
   /**
    * `removed` — 이 시험지에서 뺀 문항과 그 자리. 어느 화면에서 뺐든(④·문제은행·작업실 목록) 여기 남는다.
@@ -2208,11 +2229,33 @@ function UnifiedWorkspaceContent({
                   </main>
                 )}
               {/* 오늘의 영어(D-148) — 개념·SRS 블록과 같은 결로 마운트를 유지한다. `worksheetView` 에 넣지 않는다 */}
-              {canEnglish &&
-                ([...opened].some((item) => isEnglishView(item)) ||
-                  (view !== null && isEnglishView(view))) && (
+              {/*
+                영어 «문제 추출»(2026-12-07) — 수학 작업실을 그대로 쓰는 영어판을 따로 띄운다. 시험지 · 담기 · 계정 자료 ·
+                기출분석은 넘기지 않는다(작업실이 그 단추를 세우지 않는다). 수학 작업실과 상태를 나누지 않는다.
+              */}
+              {hydrated &&
+                can("english-studio") &&
+                (opened.has("english-studio") || view === "english-studio") && (
                   <main
-                    hidden={view === null || !isEnglishView(view)}
+                    hidden={view !== "english-studio"}
+                    className={s.studioContent}
+                  >
+                    <StudioView
+                      key={`english:${storageScope ?? "preview"}`}
+                      subject="english"
+                      active={view === "english-studio"}
+                      onAdd={() => {}}
+                      onExport={() => {}}
+                      canExport={false}
+                      storageScope={storageScope}
+                    />
+                  </main>
+                )}
+              {canEnglish &&
+                ([...opened].some((item) => isEnglishPanelView(item)) ||
+                  (view !== null && isEnglishPanelView(view))) && (
+                  <main
+                    hidden={view === null || !isEnglishPanelView(view)}
                     className={s.viewContent}
                   >
                     <EnglishStudio

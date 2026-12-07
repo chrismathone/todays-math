@@ -74,6 +74,21 @@ export interface StudioAiPageJob {
   warnings?: string[];
 }
 
+/**
+ * 쪽 인식을 맡는 함수 — 오늘 영어 «문제 추출»(2026-12-07)이 `POST /api/english/extract/page` 로 넘긴다.
+ * 대기열 · 진행 띠 · 다시 시도 · 취소는 수학 쪽 인식과 같고, 크롭은 만들지 않는다(화면이 시험지 전체를 묶어 만든다).
+ * 끝난 쪽을 화면에 넣는 일은 `commit` 이 한다 — 취소 · 지운 쪽의 결과가 늦게 와도 넣지 않도록 훅이 확인한 뒤 부른다.
+ */
+export type StudioAiPageRecognizer = (
+  page: StudioAiPage,
+  signal: AbortSignal,
+) => Promise<{
+  empty: boolean;
+  warnings: string[];
+  detectedGrade?: DevAiDetectedGrade;
+  commit: () => void;
+}>;
+
 export interface StudioAiPageProgress {
   done: number;
   total: number;
@@ -153,6 +168,7 @@ export function useStudioAi({
   figuresDeferred = false,
   onDetected,
   onRotatePage,
+  pageRecognizer,
 }: {
   crops: StudioCrop[];
   setCrops: Dispatch<SetStateAction<StudioCrop[]>>;
@@ -168,6 +184,8 @@ export function useStudioAi({
   figuresDeferred?: boolean;
   onDetected: (id: string) => void;
   onRotatePage?: (sourceId: string, page: number, delta: number) => void;
+  /** 넘기면 쪽 인식을 이것이 맡고 개발용 AI 연결(`ai.status`)을 보지 않는다. 수학은 넘기지 않는다. */
+  pageRecognizer?: StudioAiPageRecognizer;
 }) {
   const ai = useDevAi();
   const [queue] = useState(() => new StudioAiQueue());
@@ -176,11 +194,13 @@ export function useStudioAi({
   const [pageJobs, setPageJobs] = useState<StudioAiPageJob[]>([]);
   const [message, setMessage] = useState("");
   const provider = ai.status?.providers.find((item) => item.id === ai.provider);
-  const available = Boolean(
-    ai.status?.enabled &&
-    provider &&
-    ["ready", "unverified"].includes(provider.status),
-  );
+  const available =
+    Boolean(pageRecognizer) ||
+    Boolean(
+      ai.status?.enabled &&
+      provider &&
+      ["ready", "unverified"].includes(provider.status),
+    );
   const figureAi = useStudioFigureAi({ crops, setCrops, queue, ai, available });
   const cancelFigures = figureAi.cancel;
   const pages = useRef(new Map<string, PageEntry>());
@@ -205,6 +225,7 @@ export function useStudioAi({
     activePages,
     onDetected,
     onRotatePage,
+    pageRecognizer,
   });
   useLayoutEffect(() => {
     latest.current = {
@@ -214,6 +235,7 @@ export function useStudioAi({
       activePages,
       onDetected,
       onRotatePage,
+      pageRecognizer,
     };
     for (const { entry, owned } of pendingRotations.current.splice(0)) {
       if (
@@ -651,6 +673,19 @@ export function useStudioAi({
       const page = { ...task, ...loaded };
       entry.referenceText = page.referenceText;
       update({ state: "running" });
+      const recognizer = latest.current.pageRecognizer;
+      if (recognizer) {
+        const outcome = await recognizer(page, controller.signal);
+        if (stale()) return;
+        outcome.commit();
+        entry.task = undefined;
+        update({
+          state: outcome.empty ? "empty" : "complete",
+          detectedGrade: outcome.detectedGrade,
+          warnings: outcome.warnings,
+        });
+        return;
+      }
       const response = await ai.run(
         {
           action: "page-ocr",
