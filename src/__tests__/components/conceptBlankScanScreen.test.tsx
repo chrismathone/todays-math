@@ -83,6 +83,45 @@ const view: ScanSubmissionView = {
 };
 const OTHER = "00000000-0000-4000-8000-000000000009";
 beforeEach(() => vi.clearAllMocks());
+// 원장님 2026-12-07 «로그인된 학생이 qr을 촬영하는 경우 이 학생이 누구인지 따로 묻지 않고 그 학생에게 반영되도록».
+// 서버는 학생이 학생을 적지 않으면 로그인한 학생으로 만들고, 다른 학생을 적으면 «본인» 오류로 거절한다(`conceptBlankScanIssue.test.ts`).
+it("starts a logged-in student's answer as that student — no picker, no name photo, no student id sent", async () => {
+  const start = vi.fn().mockResolvedValue({ id: view.id });
+  const appSource = {
+    ...scanSource,
+    issue: vi.fn().mockResolvedValue({
+      id: view.printedSheetId,
+      role: "student",
+      title: "개념 백지",
+      pageCount: 1,
+      snapshot: view.snapshot,
+      students: [view.student],
+      hasMoreStudents: false,
+      submissions: [],
+    }),
+    start,
+    get: vi.fn().mockResolvedValue(view),
+    photoUrl: source.photoUrl,
+  };
+  render(
+    <ScanApp
+      destination={{ p: view.printedSheetId, page: 1, part: "student" }}
+      source={appSource}
+    />,
+  );
+  expect(await screen.findByText("학생 · 반")).toBeInTheDocument();
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.queryByRole("button", { name: /학생/ })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "답안 촬영 시작" }));
+  await waitFor(() => expect(appSource.get).toHaveBeenCalled());
+  expect(start).toHaveBeenCalledExactlyOnceWith({
+    printedSheetId: view.printedSheetId,
+    requestId: expect.any(String),
+  });
+  expect(start.mock.calls[0][0]).not.toHaveProperty("studentId");
+  expect(appSource.get.mock.calls[0][0]).toBe(view.id);
+});
+
 describe("scan confirmation and evidence UI", () => {
   it("shows persisted queue waiting without a busy error or automatic retry POST", async () => {
     const job = vi.fn();
