@@ -166,38 +166,45 @@ export function ScanResults({
   const inked =
     !!currentMarkup &&
     view.photos.some((image) => image.registration.status === "matched");
+  const inkedFigure = (image: ScanSubmissionView["photos"][number]) => (
+    <figure key={image.id} id={`scan-result-page-${image.page}`}>
+      <ScanPhotoPreview
+        photo={image}
+        submissionId={id}
+        source={source}
+        ink={
+          teacher && !showInk
+            ? undefined
+            : {
+                grades: grades.filter((item) => item.page === image.page),
+                marks: marksForPage(image.page),
+                spots: view.questionSpots ?? [],
+                highlight: look?.page === image.page ? look.slotIds : [],
+              }
+        }
+      />
+      {view.photos.length > 1 ? <figcaption>{image.page}쪽</figcaption> : null}
+    </figure>
+  );
   const inkedPhotos = inked ? (
     <div className={s.inkedPhotos} aria-label="첨삭한 답안 사진">
-      {view.photos.map((image) => (
-        <figure key={image.id} id={`scan-result-page-${image.page}`}>
-          <ScanPhotoPreview
-            photo={image}
-            submissionId={id}
-            source={source}
-            ink={
-              teacher && !showInk
-                ? undefined
-                : {
-                    grades: grades.filter((item) => item.page === image.page),
-                    marks: marksForPage(image.page),
-                    spots: view.questionSpots ?? [],
-                    highlight: look?.page === image.page ? look.slotIds : [],
-                  }
-            }
-          />
-          {view.photos.length > 1 ? (
-            <figcaption>{image.page}쪽</figcaption>
-          ) : null}
-        </figure>
-      ))}
+      {view.photos.map(inkedFigure)}
     </div>
   ) : null;
-  // 학생은 첨삭한 사진만(원장님 2026-12-03 «첨삭된 화면만 보여 주면 된다»).
+  // 학생은 첨삭한 사진만(원장님 2026-12-03 «첨삭된 화면만 보여 주면 된다») — 그 쪽에 «확인 필요»가 있으면
+  // 사진 바로 아래 까닭을 글로(원장님 2026-12-07 «학생 화면에도 까닭 넣어줘» · 리드 · Codex 협의 B).
   if (inked && !teacher)
     return (
       <section aria-label="답안 결과">
         <ScanWrittenName view={view} compact />
-        {inkedPhotos}
+        {view.photos.map((image) => (
+          <Fragment key={image.id}>
+            <div className={s.inkedPhotos} aria-label="첨삭한 답안 사진">
+              {inkedFigure(image)}
+            </div>
+            <ScanInkedReviewWhy view={view} page={image.page} grades={grades} />
+          </Fragment>
+        ))}
       </section>
     );
   const panel = (which: Tab) => ({
@@ -529,6 +536,55 @@ export function ScanResults({
     </section>
   );
 }
+
+/**
+ * 학생 첨삭 사진 바로 아래 그 쪽의 «확인 필요» 까닭(리드 · Codex 협의 B, 2026-12-07).
+ * 머리는 지면에 인쇄된 문항 번호 — 같은 문항의 여러 판정은 한 머리 아래에 모은다.
+ * 확인 번호는 «읽은 답 확인» 화면의 순번이라 사진만 보는 학생에게는 짚을 곳이 없어 칸 이름부터 쓴다.
+ * 끝줄은 쪽마다 한 번(교사 카드의 학생 문구와 같다). 누르는 것은 없다(D-30).
+ */
+function ScanInkedReviewWhy({
+  view,
+  page,
+  grades,
+}: {
+  view: ScanSubmissionView;
+  page: number;
+  grades: ScanSubmissionView["grades"];
+}) {
+  const questions =
+    view.snapshot.pages.find((p) => p.number === page)?.questions ?? [];
+  const lines = new Map<string, string[]>();
+  for (const grade of grades) {
+    if (grade.page !== page || grade.label !== "review") continue;
+    const into = lines.get(grade.questionId) ?? [];
+    for (const line of scanReviewWhy(view, grade, { numbered: false }))
+      if (!into.includes(line)) into.push(line);
+    lines.set(grade.questionId, into);
+  }
+  const shown = questions.filter((question) => lines.has(question.id));
+  if (!shown.length) return null;
+  return (
+    <div
+      className={`${s.notice} ${s.reviewWhy} ${s.inkedWhy}`}
+      data-review-why=""
+    >
+      {shown.map((question) => (
+        <Fragment key={question.id}>
+          <p className={s.inkedWhyHead}>
+            문항 <span className={s.inkedWhyNumber}>{question.number}</span> ·
+            확인 필요
+          </p>
+          {lines.get(question.id)!.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+        </Fragment>
+      ))}
+      <p className={s.meta}>선생님이 사진을 보고 판정합니다.</p>
+    </div>
+  );
+}
+
 function GradeEdit({
   view,
   grade,

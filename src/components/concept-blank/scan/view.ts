@@ -60,6 +60,8 @@ const clip = (text: string) =>
 export function scanReviewWhy(
   view: ScanSubmissionView,
   grade: ScanSubmissionView["grades"][number],
+  /** 학생 첨삭 사진 아래(`numbered: false`)는 확인 번호 없이 칸 이름부터 — 사진에는 그 번호가 없다 */
+  { numbered = true }: { numbered?: boolean } = {},
 ): string[] {
   if (grade.label !== "review") return [];
   const numbers = scanNumbers(view);
@@ -95,7 +97,8 @@ export function scanReviewWhy(
         ? "자동 채점이 이 문항의 판정을 돌려주지 않았습니다."
         : grade.reason;
     const { code, slotId, marks } = cause;
-    const at = `확인 번호 ${numbers.get(slotId)} · ${labels.get(slotId) ?? "답 칸"}`;
+    const label = labels.get(slotId) ?? "답 칸";
+    const at = numbered ? `확인 번호 ${numbers.get(slotId)} · ${label}` : label;
     switch (code) {
       case "marked-unsure":
         return `${at} — ${corrections.get(reads.get(slotId)!.id)?.by === "student" ? "학생이" : "교사가"} ${SCAN_SLOT_CAUSE_WORDS[code]}`;

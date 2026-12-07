@@ -7,6 +7,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { ScanAnswers } from "@/components/concept-blank/scan/ScanAnswers";
 import { ScanResults } from "@/components/concept-blank/scan/ScanResults";
@@ -583,6 +584,214 @@ it("shows the student only the pen-marked photo, full width, once the photo matc
   expect(screen.queryByText("뜻을 쓰시오.")).toBeNull();
   expect(screen.queryByText(matched.grades[0].reason)).toBeNull();
   expect(screen.queryByRole("button", { name: /사진 대조/ })).toBeNull();
+});
+
+it("puts each page's «확인 필요» reasons under that page's photo for the student — printed number, box name first, one closing line per page", async () => {
+  // 원장님 2026-12-07 «학생 화면에도 까닭 넣어줘» → 리드 · Codex 협의 B(사진 바로 아래 · 늘 펼침).
+  const id = (n: number) =>
+    `00000000-0000-4000-8000-0000000002${String(n).padStart(2, "0")}`;
+  const matchedPhoto = (page: number) => ({
+    ...view.photos[0],
+    id: id(page),
+    page,
+    registration: {
+      version: 1 as const,
+      status: "matched" as const,
+      transform: [1000 / 210, 0, 0, 0, 1400 / 297, 0, 0, 0, 1],
+      qrErrorMm: 0,
+      slots: [],
+    },
+  });
+  const read = (
+    n: number,
+    slotId: string,
+    status: "read" | "uncertain" | "unreadable",
+    text: string,
+    tags: ("faint" | "red-overlap")[] | null,
+  ) => ({
+    id: id(10 + n),
+    slotId,
+    photoId: id(1),
+    status,
+    text,
+    tags,
+  });
+  const grade = (
+    n: number,
+    page: number,
+    questionId: string,
+    slotIds: string[],
+    patch: object = {},
+  ) => ({
+    id: id(20 + n),
+    targetId: `t${n}`,
+    page,
+    questionId,
+    slotIds,
+    unit: "문항" as const,
+    label: "review" as const,
+    reason: "읽은 답을 확인해야 합니다.",
+    directlyEntered: false,
+    origin: "rule" as const,
+    modelRowMissing: false,
+    manualReview: false,
+    sequence: n,
+    at: "2026-12-07T00:00:00.000Z",
+    ...patch,
+  });
+  const twoPages = {
+    ...view,
+    state: "graded" as const,
+    snapshot: {
+      ...view.snapshot,
+      pageCount: 2,
+      pages: [
+        view.snapshot.pages[0],
+        {
+          number: 2,
+          form: "term" as const,
+          questions: [
+            { id: "q2", number: 7, prompt: "참인지 쓰시오." },
+            { id: "q3", number: 8, prompt: "참인지 쓰시오." },
+          ],
+          slots: [
+            {
+              id: "s2",
+              questionId: "q2",
+              kind: "answer" as const,
+              label: "○× 표시",
+            },
+            {
+              id: "s3",
+              questionId: "q2",
+              kind: "answer" as const,
+              label: "까닭 줄 전체",
+            },
+            {
+              id: "s4",
+              questionId: "q3",
+              kind: "answer" as const,
+              label: "○× 표시",
+            },
+          ],
+        },
+      ],
+    },
+    photos: [matchedPhoto(1), matchedPhoto(2)],
+    readings: [
+      read(1, "s1", "uncertain", "x=4", ["faint"]),
+      read(2, "s2", "unreadable", "", ["red-overlap"]),
+      read(3, "s3", "read", "까닭", null),
+      read(4, "s4", "read", "○", null),
+    ],
+    grades: [
+      grade(1, 1, "q1", ["s1"]),
+      grade(2, 2, "q2", ["s2"]),
+      grade(3, 2, "q2", ["s3"], {
+        manualReview: true,
+        origin: "model",
+        reason: "자유 서술은 교사가 확인해야 합니다.",
+      }),
+      grade(4, 2, "q3", ["s4"], {
+        label: "correct",
+        origin: "model",
+        reason: "맞습니다.",
+      }),
+    ],
+  };
+  render(
+    <ScanResults
+      view={twoPages}
+      busy={false}
+      source={{ ...source, markup: vi.fn().mockResolvedValue({ targets: [] }) }}
+      save={vi.fn()}
+      onPage={vi.fn()}
+    />,
+  );
+  const first = await screen.findByAltText("1쪽 촬영 사진");
+  const second = screen.getByAltText("2쪽 촬영 사진");
+  const blocks = [
+    ...document.querySelectorAll("[data-review-why]"),
+  ] as HTMLElement[];
+  expect(blocks).toHaveLength(2);
+  // 사진 → 그 쪽의 까닭 → 다음 쪽 사진(화면 읽기 순서도 같다)
+  const follows = (a: Node, b: Node) =>
+    !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+  expect(
+    follows(first, blocks[0]) &&
+      follows(blocks[0], second) &&
+      follows(second, blocks[1]),
+  ).toBe(true);
+  const linesOf = (block: HTMLElement) =>
+    [...block.querySelectorAll("p")].map((p) => p.textContent);
+  expect(linesOf(blocks[0])).toEqual([
+    "문항 1 · 확인 필요",
+    "답 — 글씨를 확실히 읽지 못했습니다(흐림). 읽은 글 «x=4»",
+    "선생님이 사진을 보고 판정합니다.",
+  ]);
+  // 같은 문항의 두 판정은 한 머리 아래 · 맞은 문항(8번)은 없다 · 확인 번호는 학생 사진 화면에 없다
+  expect(linesOf(blocks[1])).toEqual([
+    "문항 7 · 확인 필요",
+    "○× 표시 — 쓴 글을 읽지 못했습니다(빨간 글씨와 겹침).",
+    "자유 서술은 교사가 확인해야 합니다.",
+    "선생님이 사진을 보고 판정합니다.",
+  ]);
+  expect(document.body.textContent).not.toContain("확인 번호");
+  for (const block of blocks) {
+    expect(within(block).queryByRole("button")).toBeNull();
+    expect(within(block).queryByRole("link")).toBeNull();
+  }
+  // 첨삭 사진만 보이는 짜임은 그대로 — 문항 카드 · 판정 글 목록은 없다
+  expect(screen.queryByText("참인지 쓰시오.")).toBeNull();
+  expect(screen.queryByText("맞습니다.")).toBeNull();
+});
+
+it("adds nothing under the student's photo when no question on that page needs checking", async () => {
+  render(
+    <ScanResults
+      view={{
+        ...view,
+        state: "graded",
+        photos: [
+          {
+            ...view.photos[0],
+            registration: {
+              version: 1,
+              status: "matched",
+              transform: [1000 / 210, 0, 0, 0, 1400 / 297, 0, 0, 0, 1],
+              qrErrorMm: 0,
+              slots: [],
+            },
+          },
+        ],
+        grades: [
+          {
+            id: "00000000-0000-4000-8000-000000000006",
+            targetId: "t1",
+            page: 1,
+            questionId: "q1",
+            slotIds: ["s1"],
+            unit: "문항",
+            label: "partial",
+            reason: "까닭이 빠졌습니다.",
+            directlyEntered: false,
+            origin: "model",
+            modelRowMissing: false,
+            manualReview: false,
+            sequence: 1,
+            at: "2026-12-07T00:00:00.000Z",
+          },
+        ],
+      }}
+      busy={false}
+      source={{ ...source, markup: vi.fn().mockResolvedValue({ targets: [] }) }}
+      save={vi.fn()}
+      onPage={vi.fn()}
+    />,
+  );
+  expect(await screen.findByAltText("1쪽 촬영 사진")).toBeVisible();
+  expect(document.querySelector("[data-review-why]")).toBeNull();
+  expect(screen.queryByText("선생님이 사진을 보고 판정합니다.")).toBeNull();
 });
 
 describe("the in-app camera inside the scan screen", () => {
