@@ -303,29 +303,36 @@ export default function ScanRecordsApp({
 
   // 요약 상세 — 목록과 같은 판정으로 보이는 답안의 문항별 판정만(사진 · 답 · 첨삭 없음).
   const summaryId = url.open ? undefined : url.summary;
+  const summaryClass = url.class;
   const glance = glanced?.id === summaryId ? glanced : undefined;
   const summary = glance?.data;
   useEffect(() => {
     if (!summaryId) return;
     const controller = new AbortController();
-    source.summary(summaryId, controller.signal).then(
-      (data) => {
-        if (!controller.signal.aborted)
-          setGlanced({ id: summaryId, data, error: "" });
-      },
-      (cause) => {
-        if (!controller.signal.aborted)
-          setGlanced({
-            id: summaryId,
-            error:
-              cause instanceof Error
-                ? cause.message
-                : "판정을 불러오지 못했습니다.",
-          });
-      },
-    );
-    return () => controller.abort();
-  }, [summaryId, source]);
+    source
+      .summary(summaryId, { classId: summaryClass }, controller.signal)
+      .then(
+        (data) => {
+          if (!controller.signal.aborted)
+            setGlanced({ id: summaryId, data, error: "" });
+        },
+        (cause) => {
+          if (!controller.signal.aborted)
+            setGlanced({
+              id: summaryId,
+              error:
+                cause instanceof Error
+                  ? cause.message
+                  : "판정을 불러오지 못했습니다.",
+            });
+        },
+      );
+    return () => {
+      controller.abort();
+      // 닫으면 지난 응답을 버린다 — 다시 열 때 권한이 사라졌으면 옛 판정이 잠깐도 보이지 않게(Codex 검토 (가)).
+      setGlanced(undefined);
+    };
+  }, [summaryId, summaryClass, source]);
   const summaryLoaded = summary?.record.submissionId;
   useEffect(() => {
     if (summaryLoaded) detailHead.current?.focus();

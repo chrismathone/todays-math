@@ -19,7 +19,11 @@ export type ScanRecordsSource = {
     query: { kind: "class" | "student" | "sheet"; classId?: string; q: string },
     signal?: AbortSignal,
   ): Promise<ScanRecordChoices>;
-  summary(id: string, signal?: AbortSignal): Promise<ScanRecordSummary>;
+  summary(
+    id: string,
+    query: { classId?: string },
+    signal?: AbortSignal,
+  ): Promise<ScanRecordSummary>;
 };
 
 async function get<T>(
@@ -84,10 +88,10 @@ export const scanRecordsSource: ScanRecordsSource = {
       (value) => scanRecordChoicesSchema.parse(value),
       signal,
     ),
-  summary: (id, signal) =>
+  summary: (id, query, signal) =>
     get(
       `/api/concept-blank/scan/submissions/${encodeURIComponent(id)}/summary`,
-      {},
+      { classId: query.classId },
       (value) => scanRecordSummarySchema.parse(value),
       signal,
     ),

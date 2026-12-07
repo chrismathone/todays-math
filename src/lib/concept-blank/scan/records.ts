@@ -400,6 +400,7 @@ export async function scanRecordSummary(
   actor: ScanIdentity,
   submissionId: string,
   sql: ScanSql,
+  { classId }: { classId?: string } = {},
 ): Promise<ScanRecordSummary> {
   const viewer = await recordsViewer(actor, sql);
   const id = z.uuid().safeParse(submissionId);
@@ -441,7 +442,7 @@ export async function scanRecordSummary(
     [
       ...scope,
       kstRelationshipDay(),
-      null,
+      classId?.toLowerCase() ?? null,
       id.data.toLowerCase(),
       SCAN_NO_MODEL_ROW_REASON,
     ],
@@ -491,9 +492,7 @@ export async function scanRecordSummary(
   });
   if (targets.length !== grades.size)
     throw new Error("저장된 판정 대상을 확인해야 합니다.");
-  targets.sort(
-    (a, b) => a.page - b.page || a.slotNumbers[0] - b.slotNumbers[0],
-  );
+  // 차례는 발행 스냅숏 그대로(쪽 → 문항 → 목표) — 같은 칸을 나누는 목표(A 자유 서술의 개념들)도 발행한 차례로 선다.
   return scanRecordSummarySchema.parse({ record: recordRow(row), targets });
 }
 

@@ -24,6 +24,19 @@ export function ScanRecordSummaryView({
 }) {
   const { targets } = summary;
   const units = [...new Set(targets.map((t) => t.unit))];
+  // 한 문항에 판정이 여럿이면(C 빈칸 · A 자유 서술의 개념) 카드끼리 구별되게 «빈칸 2» 같은 차례를 단다 — 학생 답이 없어서
+  // 문항 번호만으로는 같은 카드가 둘로 보인다(Codex 검토 (다)①). 차례는 발행 스냅숏의 차례다.
+  const siblings = new Map<string, string[]>();
+  for (const t of targets) {
+    const key = `${t.page}:${t.questionNumber}`;
+    siblings.set(key, [...(siblings.get(key) ?? []), t.targetId]);
+  }
+  const partOf = (t: (typeof targets)[number]) => {
+    const group = siblings.get(`${t.page}:${t.questionNumber}`)!;
+    return group.length > 1
+      ? `${t.unit} ${group.indexOf(t.targetId) + 1}`
+      : null;
+  };
   const reviews = targets.some((t) => t.label === "review");
   return (
     <section aria-label="문항별 판정">
@@ -77,11 +90,11 @@ export function ScanRecordSummaryView({
                   className={s.numberPencil}
                 />
               </span>
-              {target.slotNumbers.length > 1 ? (
-                <span className={s.meta}>
-                  확인 번호 {target.slotNumbers.join(" · ")}
-                </span>
-              ) : null}
+              {partOf(target) ? ` · ${partOf(target)}` : null}
+              {/* «확인 필요»의 까닭이 «확인 번호 N»으로 칸을 짚으므로 칸이 하나여도 번호를 둔다. */}
+              <span className={s.meta}>
+                확인 번호 {target.slotNumbers.join(" · ")}
+              </span>
             </h3>
             <strong className={s.mark} data-grade={target.label}>
               {SCAN_LABEL_WORDS[target.label]}

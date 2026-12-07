@@ -46,6 +46,7 @@ import { scanMarkupActionSchema } from "@/contracts/conceptBlankScanMarkup.contr
 import {
   scanRecordChoicesQuerySchema,
   scanRecordsQuerySchema,
+  scanRecordSummaryQuerySchema,
 } from "@/contracts/conceptBlankScanRecords.contract";
 import {
   listScanRecords,
@@ -111,8 +112,13 @@ export function createScanHttpHandlers(deps: {
     recordSummary: (request: Request, context: ScanRouteContext) =>
       scanHttp(async () => {
         const who = await actor(request, true),
-          { id } = await context.params;
-        return json(await scanRecordSummary(who, id, deps.runtime(request).db));
+          { id } = await context.params,
+          query = scanRecordSummaryQuerySchema.parse(
+            scanRecordsParams(request),
+          );
+        return json(
+          await scanRecordSummary(who, id, deps.runtime(request).db, query),
+        );
       }),
     recordChoices: (request: Request) =>
       scanHttp(async () => {

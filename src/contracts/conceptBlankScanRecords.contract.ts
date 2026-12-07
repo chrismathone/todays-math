@@ -155,8 +155,8 @@ export const scanRecordSummaryTargetSchema = z.strictObject({
   targetId: z.string().min(1).max(240),
   page: z.number().int().positive(),
   questionNumber: z.number().int().positive(),
-  /** 발행한 지면의 문항 글 */
-  prompt: z.string().min(1).max(20_000),
+  /** 발행한 지면의 문항 글 — 길이 상한은 발행 스냅숏과 같다. */
+  prompt: z.string().min(1).max(12_000),
   unit: z.enum(["문항", "빈칸", "이름표", "설명 칸", "개념"]),
   /** 지면 전체에서 센 확인 번호 — 답안 화면의 «확인 번호»와 같다. */
   slotNumbers: z.array(z.number().int().positive()).min(1).max(4),
@@ -172,7 +172,7 @@ export const scanRecordSummaryTargetSchema = z.strictObject({
         slot: z
           .strictObject({
             number: z.number().int().positive(),
-            label: z.string().min(1).max(200),
+            label: z.string().min(1).max(12_000),
           })
           .nullable(),
       }),
@@ -188,6 +188,10 @@ export const scanRecordSummarySchema = z.strictObject({
   targets: z.array(scanRecordSummaryTargetSchema).max(8000),
 });
 export type ScanRecordSummary = z.infer<typeof scanRecordSummarySchema>;
+/** 목록을 반으로 좁혀 연 때는 같은 반으로 — 여러 반에 다니는 학생의 «지금 반»이 목록 행과 같게. */
+export const scanRecordSummaryQuerySchema = z.strictObject({
+  classId: uuid.optional(),
+});
 
 /** 학생 · 반 · 지면 고르기(PickerDialog) — 보는 교사의 범위 안. `GET /api/concept-blank/scan/records/choices` */
 export const scanRecordChoicesQuerySchema = z.strictObject({

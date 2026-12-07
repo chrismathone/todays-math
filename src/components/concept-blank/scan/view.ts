@@ -101,9 +101,9 @@ export function scanReviewWhy(
 /** 칸이 없는 «확인 필요»의 까닭 — 요약 상세는 판정 글을 싣지 않으므로 누가 · 무엇이 남겼는지만. */
 const SUMMARY_WHOLE_CAUSE = {
   "no-model-row": "자동 채점이 이 문항의 판정을 돌려주지 않았습니다.",
-  model: "자동 채점이 확인 필요로 판정했습니다.",
+  model: "자동 채점 결과는 «확인 필요»입니다.",
   manual: "교사가 확인해야 하는 문항입니다.",
-  teacher: "교사가 확인 필요로 골랐습니다.",
+  teacher: "교사가 «확인 필요»로 표시했습니다.",
 } as const;
 
 /**

@@ -1196,8 +1196,12 @@ it("opens a listed record's per-question verdicts with the list's own fence and 
     page.targets.map((target) => ({ page, target })),
   );
   const firstAt = located[0];
-  const secondAt = located.find((item) => item.page.number > 1)!;
-  expect(secondAt).toBeDefined();
+  // C 빈칸 하나 — 단위가 «빈칸»으로 바뀌는지, 확인 번호가 지면 전체에서 이어지는지.
+  const secondAt = located.find(
+    (item) => item.page.form === "cloze" && item.target.kind === "cloze",
+  )!;
+  expect(firstAt.page.form).toBe("term");
+  expect(secondAt.page.number).toBeGreaterThan(1);
   const [first, second] = [firstAt.target, secondAt.target];
   const slots = pages.flatMap((page) => page.slots);
   // 확인 번호는 지면 전체에서 센다.
@@ -1224,14 +1228,15 @@ it("opens a listed record's per-question verdicts with the list's own fence and 
     sequence: number,
     label: string,
     origin: "rule" | "model" | "teacher",
+    at: string,
   ) =>
     local.db.query(
       `INSERT INTO concept_blank_scan_grade
-        (id,submission_id,target_id,sequence,label,reason,directly_entered,evidence,origin,teacher_id,prompt_version,requested_model)
+        (id,submission_id,target_id,sequence,label,reason,directly_entered,evidence,origin,teacher_id,prompt_version,requested_model,created_at)
        VALUES ($1::uuid,$2::uuid,$3::text,$4::int,$5::text,'fixture-written-reason',false,
                '{"readIds":[],"correctionIds":[]}'::jsonb,$6::text,$7::uuid,
                CASE WHEN $6::text='model' THEN 'fixture-prompt' END,
-               CASE WHEN $6::text='model' THEN 'fixture-model' END)`,
+               CASE WHEN $6::text='model' THEN 'fixture-model' END,$8::timestamptz)`,
       [
         randomUUID(),
         id,
@@ -1240,17 +1245,49 @@ it("opens a listed record's per-question verdicts with the list's own fence and 
         label,
         origin,
         origin === "teacher" ? world.userA : null,
+        at,
       ],
     );
-  await grade(first.id, 1, "review", "rule");
-  await grade(second.id, 1, "correct", "model");
+  // 학생이 직접 입력한 글과 손글씨 이름 — 요약 상세에는 어느 쪽도 나가지 않는다.
+  const laterPhoto = randomUUID();
+  await local.db.query(
+    `INSERT INTO concept_blank_scan_photo(id,submission_id,page_number,version,is_current,
+       bucket,object_key,content_sha256,mime_type,width,height,registration,expires_at)
+     VALUES ($1::uuid,$2::uuid,$3::int,1,true,'fixture-bucket','fixture-photo-key-2',repeat('1',64),
+       'image/jpeg',210,297,'{"version":1,"status":"uncertain","reason":"합성 자료"}'::jsonb,now() + interval '1 day')`,
+    [laterPhoto, id, secondAt.page.number],
+  );
+  const typedRead = randomUUID();
+  await local.db.query(
+    `INSERT INTO concept_blank_scan_read (id,submission_id,photo_id,slot_id,status,text,prompt_version,requested_model)
+     VALUES ($1::uuid,$2::uuid,$3::uuid,$4::text,'unreadable','','fixture-prompt','fixture-model')`,
+    [typedRead, id, laterPhoto, second.slotIds[0]],
+  );
+  // 직접 입력은 «읽은 답 확인» 단계에서만 받는다.
+  await local.db.query(
+    `UPDATE concept_blank_scan_submission SET state='checking' WHERE id=$1::uuid`,
+    [id],
+  );
+  await local.db.query(
+    `INSERT INTO concept_blank_scan_correction
+      (id,submission_id,read_id,slot_id,resolution,text,directly_entered,teacher_actor_id,sequence)
+     VALUES ($1::uuid,$2::uuid,$3::uuid,$4::text,'text','fixture-typed-answer',true,$5::uuid,1)`,
+    [randomUUID(), id, typedRead, second.slotIds[0], world.userA],
+  );
+  await local.db.query(
+    `UPDATE concept_blank_scan_submission SET written_name='fixture-written-name',written_name_status='read'
+      WHERE id=$1::uuid`,
+    [id],
+  );
+  await grade(first.id, 1, "review", "rule", "2030-12-04T00:10:00Z");
+  await grade(second.id, 1, "correct", "model", "2030-12-04T00:10:00Z");
   // Not yet published: the summary detail is closed for everyone, like the list's verdicts.
   await expect(
     scanRecordSummary(world.teacher, id, local.db),
   ).rejects.toMatchObject({ status: 404 });
   await publishSubmission(id);
-  // A teacher's later «확인 필요» replaces the model's verdict — the latest sequence wins.
-  await grade(second.id, 2, "review", "teacher");
+  // A teacher's «확인 필요» replaces the model's verdict — the latest sequence wins even with an older clock.
+  await grade(second.id, 2, "review", "teacher", "2030-12-04T00:05:00Z");
   await local.db.query(
     `UPDATE concept_blank_scan_submission SET state='teacher-corrected' WHERE id=$1::uuid`,
     [id],
@@ -1264,11 +1301,14 @@ it("opens a listed record's per-question verdicts with the list's own fence and 
     prompt: page.questions.find((q) => q.id === target.questionId)!.prompt,
     slotNumbers: target.slotIds.map(slotNumber),
   }));
+  expect(expected[1].slotNumbers[0]).toBeGreaterThan(pages[0].slots.length);
   const targetsFor = () => [
     {
       ...expected[0],
+      unit: "문항",
       label: "review",
       origin: "rule",
+      gradedAt: "2030-12-04T00:10:00.000Z",
       reviewCauses: [
         {
           code: "read-uncertain",
@@ -1281,8 +1321,10 @@ it("opens a listed record's per-question verdicts with the list's own fence and 
     },
     {
       ...expected[1],
+      unit: "빈칸",
       label: "review",
       origin: "teacher",
+      gradedAt: "2030-12-04T00:05:00.000Z",
       reviewCauses: [{ code: "teacher", slot: null }],
     },
   ];
@@ -1291,6 +1333,7 @@ it("opens a listed record's per-question verdicts with the list's own fence and 
     .items;
   const full = await scanRecordSummary(world.teacher, id, local.db);
   expect(full.record).toEqual(fullRow);
+  // 차례는 발행 스냅숏 그대로 — 판정이 없는 목표는 빠진다.
   expect(full.targets).toMatchObject(targetsFor());
   expect(full.targets).toHaveLength(2);
 
@@ -1305,12 +1348,24 @@ it("opens a listed record's per-question verdicts with the list's own fence and 
     expect(summary.record).toEqual(row);
     expect(summary.targets).toMatchObject(targetsFor());
     expect(JSON.stringify(summary)).not.toMatch(
-      /fixture-(photo|bucket|private|written|model|prompt)/,
+      /fixture-(photo|bucket|private|written|model|prompt|typed)/,
     );
     expect(
       scanRecordSummarySchema.parse(JSON.parse(JSON.stringify(summary))),
     ).toEqual(summary);
   }
+  // A class filter narrows the summary detail exactly like the list: the current class opens it, the old class does not.
+  await expect(
+    scanRecordSummary(peer, id, local.db, { classId: newClass }),
+  ).resolves.toMatchObject({
+    record: { access: "summary", student: { className: "합성 새 반" } },
+  });
+  await expect(
+    listScanRecords(peer, { ...query, classId: world.classA }, local.db),
+  ).resolves.toEqual(empty);
+  await expect(
+    scanRecordSummary(peer, id, local.db, { classId: world.classA }),
+  ).rejects.toMatchObject({ status: 404 });
   // The old teacher lost both the row and the summary detail. Unknown and malformed IDs look the same.
   for (const [actor, target] of [
     [world.teacher, id],
@@ -1372,6 +1427,15 @@ it("opens a listed record's per-question verdicts with the list's own fence and 
   expect(response.headers.get("Cache-Control")).toBe("private, no-store");
   const body = scanRecordSummarySchema.parse((await response.json()).data);
   expect(body.record).toMatchObject({ submissionId: id, access: "summary" });
+  const filtered = await summaryGet(
+    new Request(`${url}?classId=${world.classA}`),
+    { params: Promise.resolve({ id }) },
+  );
+  expect(filtered.status).toBe(404);
+  const malformed = await summaryGet(new Request(`${url}?classId=x`), {
+    params: Promise.resolve({ id }),
+  });
+  expect(malformed.status).toBe(400);
   expect(signedUrl).not.toHaveBeenCalled();
 
   // Moving to another branch closes it on both sides, as the list does.

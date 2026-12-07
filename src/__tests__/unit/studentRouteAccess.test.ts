@@ -174,6 +174,7 @@ describe("개념 백지 학생 관문 — 실제 새 라우트에서 역방향 �
       "POST /name-captures/x1",
       "GET /records/choices",
       "GET /submissions",
+      "GET /submissions/x1/summary",
       "POST /submissions/x1/student",
       "POST /submissions/x1/override",
       "POST /submissions/x1/markup",
@@ -206,7 +207,7 @@ describe("개념 백지 학생 관문 — 실제 새 라우트에서 역방향 �
         ).toBe("forbidden");
       }
     }
-    expect(found).toHaveLength(20);
+    expect(found).toHaveLength(21);
     expect(anonymousLearnGate("GET", "/concept-blank/scan")).toEqual({
       kind: "allow",
     });

@@ -123,18 +123,32 @@ const summaryOf = (record: ScanRecordRow): ScanRecordSummary => ({
         { code: "marked-unsure", slot: { number: 5, label: "까닭" } },
       ],
     },
+    // 한 문항의 빈칸 둘 — 학생 답이 없으니 «빈칸 1» · «빈칸 2»로 가른다.
     {
       targetId: "t3",
       page: 2,
       questionNumber: 4,
-      prompt: "넓이가 같은 까닭을 쓰시오.",
-      unit: "문항",
+      prompt: "합동인 두 도형에서 □는 서로 같다.",
+      unit: "빈칸",
       slotNumbers: [6],
       label: "review",
       origin: "teacher",
       directlyEntered: false,
       gradedAt: "2026-12-05T01:00:00.000Z",
       reviewCauses: [{ code: "teacher", slot: null }],
+    },
+    {
+      targetId: "t4",
+      page: 2,
+      questionNumber: 4,
+      prompt: "합동인 두 도형에서 □는 서로 같다.",
+      unit: "빈칸",
+      slotNumbers: [7],
+      label: "incorrect",
+      origin: "model",
+      directlyEntered: false,
+      gradedAt: "2026-12-04T00:00:00.000Z",
+      reviewCauses: [],
     },
   ],
 });
@@ -369,7 +383,11 @@ describe("채점 기록 — 기본은 전체 목록 (원장님 2026-12-04 «기�
       name: "학생 · 지면 1",
     });
     await waitFor(() => expect(heading).toHaveFocus());
-    expect(s.summary).toHaveBeenCalledWith(SUB(1), expect.anything());
+    expect(s.summary).toHaveBeenCalledWith(
+      SUB(1),
+      { classId: undefined },
+      expect.anything(),
+    );
     expect(window.location.search).toBe(`?summary=${SUB(1)}`);
     const detail = screen.getByRole("region", { name: "고른 답안 요약" });
     expect(detail).toHaveTextContent(
@@ -378,10 +396,12 @@ describe("채점 기록 — 기본은 전체 목록 (원장님 2026-12-04 «기�
     expect(detail).toHaveTextContent(
       "판정만 보는 요약입니다. 사진 · 답 · 첨삭은 열리지 않습니다.",
     );
-    expect(detail).toHaveTextContent("충족 1문항 · 확인 필요 2문항");
+    expect(detail).toHaveTextContent("충족 1문항 · 확인 필요 1문항");
+    expect(detail).toHaveTextContent("미충족 1빈칸 · 확인 필요 1빈칸");
     const cards = detail.querySelectorAll("[data-summary-target]");
-    expect(cards).toHaveLength(3);
-    expect(cards[0]).toHaveTextContent("1쪽 · 문항 1");
+    expect(cards).toHaveLength(4);
+    expect(cards[0]).toHaveTextContent("1쪽 · 문항 1확인 번호 1");
+    expect(cards[0]).not.toHaveTextContent("문항 1 ·");
     expect(cards[0]).toHaveTextContent("충족");
     expect(cards[0]).toHaveTextContent("합동의 뜻을 쓰시오.");
     expect(cards[0].querySelector("[data-review-why]")).toBeNull();
@@ -393,8 +413,12 @@ describe("채점 기록 — 기본은 전체 목록 (원장님 2026-12-04 «기�
       "확인 번호 5 · 까닭 — «확인하기 어려움»으로 남겼습니다.",
     );
     expect(cards[1]).toHaveTextContent("직접 입력한 답 포함");
-    expect(cards[2]).toHaveTextContent("교사가 확인 필요로 골랐습니다.");
+    expect(cards[2]).toHaveTextContent("2쪽 · 문항 4 · 빈칸 1확인 번호 6");
+    expect(cards[2]).toHaveTextContent("교사가 «확인 필요»로 표시했습니다.");
     expect(cards[2]).toHaveTextContent("교사 수정");
+    expect(cards[3]).toHaveTextContent("2쪽 · 문항 4 · 빈칸 2확인 번호 7");
+    expect(cards[3]).toHaveTextContent("미충족");
+    expect(cards[3].querySelector("[data-review-why]")).toBeNull();
     // 읽기 전용 — 고치기 · 사진에서 보기 · 탭이 없다. 단추는 «목록으로» 하나.
     expect(
       within(detail)
@@ -425,6 +449,50 @@ describe("채점 기록 — 기본은 전체 목록 (원장님 2026-12-04 «기�
     );
     expect(screen.queryByRole("region", { name: "제출 목록" })).toBeNull();
     expect(s.get).not.toHaveBeenCalled();
+  });
+
+  it("asks the summary detail with the list's class filter so a student in two classes shows the same class", async () => {
+    window.history.replaceState(
+      null,
+      "",
+      `/concept-blank/records?class=${CLASS}&summary=${SUB(7)}`,
+    );
+    const s = sources([]);
+    mount(s);
+    await screen.findByRole("region", { name: "문항별 판정" });
+    expect(s.summary).toHaveBeenCalledWith(
+      SUB(7),
+      { classId: CLASS },
+      expect.anything(),
+    );
+  });
+
+  it("drops the last answer when the summary is closed, so reopening after access ends never shows old verdicts", async () => {
+    const s = sources([row(1, { access: "summary" })]);
+    mount(s);
+    await screen.findByText("지면 1");
+    const open = () =>
+      fireEvent.click(
+        within(rowOf("지면 1")).getByRole("button", { name: /판정 보기/ }),
+      );
+    open();
+    await screen.findByRole("region", { name: "문항별 판정" });
+    fireEvent.click(screen.getByRole("button", { name: "목록으로" }));
+    await screen.findByText("지면 1");
+    let refuse: (cause: Error) => void = () => {};
+    s.summary.mockImplementationOnce(
+      () => new Promise((_, reject) => (refuse = reject)),
+    );
+    open();
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "판정을 여는 중",
+    );
+    expect(screen.queryByRole("region", { name: "문항별 판정" })).toBeNull();
+    refuse(new Error("답안을 찾을 수 없습니다."));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "답안을 찾을 수 없습니다.",
+    );
+    expect(screen.queryByRole("region", { name: "문항별 판정" })).toBeNull();
   });
 
   it("keeps the class at publication on a summary row and does not read a status word as a class", async () => {
