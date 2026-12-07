@@ -155,12 +155,86 @@ describe("assembleEnglishExam", () => {
     ]);
   });
 
+  it("서술형 칸은 쪽을 넘어 이어진다 — 제목이 없는 다음 쪽에서 모델이 «4» · «5» 라 불러도 «서술형 4» · «서술형 5»", () => {
+    // 2026-12-07 실물(live) — 영진고 8쪽은 «서술형» 제목이 7쪽에만 있어 모델이 번호만 답했다
+    expect(
+      shape([
+        page(
+          "p7",
+          q("24", 0, 100),
+          g("서술형 1", null, 0, 300),
+          q("서술형 1", 0, 350),
+          q("서술형 2", 1, 100),
+          q("서술형 3", 1, 500),
+        ),
+        page("p8", q("4", 0, 100), q("5", 0, 500)),
+      ]).slice(1),
+    ).toEqual([
+      { label: "서술형 1", parts: ["group@p7", "own@p7"] },
+      { label: "서술형 2", parts: ["group@p7", "own@p7"] },
+      { label: "서술형 3", parts: ["group@p7", "own@p7"] },
+      { label: "서술형 4", parts: ["group@p7", "own@p8"] },
+      { label: "서술형 5", parts: ["group@p7", "own@p8"] },
+    ]);
+  });
+
+  it("객관식 뒤에서 번호가 1 로 다시 시작하면 서술형 칸으로 본다 — 머리 범위도 같이", () => {
+    expect(
+      shape([
+        page("p1", q("23", 0, 100), q("24", 0, 400)),
+        page("p2", g("1", null, 0, 100), q("1", 0, 150), q("2", 0, 400)),
+      ]),
+    ).toEqual([
+      { label: "23", parts: ["own@p1"] },
+      { label: "24", parts: ["own@p1"] },
+      { label: "서술형 1", parts: ["group@p2", "own@p2"] },
+      { label: "서술형 2", parts: ["group@p2", "own@p2"] },
+    ]);
+  });
+
+  it("객관식 안의 차례 어긋남(13 다음 12)은 서술형으로 바꾸지 않는다", () => {
+    expect(
+      shape([
+        page(
+          "p1",
+          q("12", 0, 100),
+          q("13", 0, 300),
+          q("12", 1, 100),
+          q("14", 1, 300),
+        ),
+      ]).map((x) => x.label),
+    ).toEqual(["12", "13", "12", "14"]);
+  });
+
   it("앞에 이을 것이 없는 «이어지는» 조각은 이름 없는 문항으로 남긴다(버리지 않는다)", () => {
     const exam = assembleEnglishExam([
       page("p1", q("", 0, 100, { continues: true }), q("2", 0, 400)),
     ]);
     expect(exam.questions.map((x) => x.label)).toEqual(["", "2"]);
     expect(exam.questions[0].parts).toHaveLength(1);
+  });
+
+  it("한 단 지면의 넓은 영역은 가운데가 쪽 오른쪽 반이어도 왼쪽 단으로 본다(위→아래 차례)", () => {
+    const wide = (
+      label: string,
+      top: number,
+      left: number,
+      width: number,
+    ): EnglishExtractRegion => ({
+      ...region(q(label, 0, top)),
+      box: { left, top, width, height: 40 },
+    });
+    const exam = assembleEnglishExam([
+      {
+        pageKey: "p1",
+        regions: [
+          wide("1", 100, 40, 880),
+          wide("2", 300, 200, 760),
+          wide("3", 500, 40, 880),
+        ],
+      },
+    ]);
+    expect(exam.questions.map((x) => x.label)).toEqual(["1", "2", "3"]);
   });
 
   it("열쇠는 «쪽 열쇠#영역 차례»로 시험지 안에서 유일하다", () => {

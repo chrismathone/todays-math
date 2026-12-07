@@ -15,6 +15,7 @@ import { segmentEnglishPage } from "@/lib/english/extract/segment";
 
 import {
   TWO_COLUMN as T,
+  blankPage,
   range,
   textLine,
   twoColumnPage,
@@ -226,8 +227,8 @@ describe("깨진 영역", () => {
           width: 1,
           height: 1,
         }),
-        question("8", ["R1", "R3"], padded(700, 100, 900, 200)),
-        question("9", ["R4", "R5"], padded(420, 900, 740, 1200)),
+        question("8", ["R1", "R3"], padded(820, 100, 880, 200)),
+        question("9", ["R4", "R5"], padded(420, 1150, 740, 1200)),
         { label: "10", lines: ["R6", "R7"] },
         "junk",
       ],
@@ -236,6 +237,29 @@ describe("깨진 영역", () => {
     expect(out.regions.map((r) => r.label)).toEqual(["1"]);
     expect(out.warnings).toContain(
       "잘못되거나 쪽 밖인 영역 6개를 제외했습니다.",
+    );
+  });
+
+  it("번호표 여백이나 쪽 아래로 삐져나간 상자는 쪽 안으로 잘라 살린다(번호표가 맞으면 상자는 글줄로 다시 정해진다)", () => {
+    const page = pageOf();
+    const [, right] = page.columns;
+    const out = run(
+      {
+        problems: [
+          question("8", ["R1", "R3"], padded(420, 95, 860, 200)),
+          question("9", ["R4", "R20"], padded(420, 200, 740, 1150)),
+        ],
+      },
+      page,
+    );
+    expect(out.warnings).toEqual([]);
+    expect(out.regions.map((r) => [r.label, r.lines])).toEqual([
+      ["8", ["R1", "R3"]],
+      ["9", ["R4", "R20"]],
+    ]);
+    expectBox(
+      out.regions[0].box,
+      boxOf(right.x0 - 7, rowTop(1) - 12, right.x1 + 7, rowBottom(3) + 9),
     );
   });
 });
@@ -322,6 +346,15 @@ describe("학년 · 경고 · 빈 쪽 · 못 읽음", () => {
 
   it("문항이 없는 쪽은 빈 목록", () => {
     expect(run({ problems: [], groups: [] }).regions).toEqual([]);
+  });
+
+  it("글줄이 하나도 없는 빈 쪽은 한 단으로 알린다", () => {
+    const blank = blankPage(T.W, T.H);
+    const out = run(
+      { problems: [], groups: [] },
+      { ...pageLayout(blank.grey, blank.W, blank.H), pad: PAD },
+    );
+    expect(out.columns).toBe(1);
   });
 
   it.each([

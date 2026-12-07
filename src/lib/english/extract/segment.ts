@@ -48,6 +48,25 @@ const GRADES = new Set([
 const WARNINGS_MAX = 20;
 const WARNING_CHARS = 300;
 
+/**
+ * 번호표 여백(오른쪽 단의 R 번호표 자리)이나 쪽 아래로 삐져나간 상자를 쪽 안으로 자른다 — 번호표가 맞으면 상자는
+ * 어차피 글줄로 다시 정해지는데, 시험대는 이런 영역을 «쪽 밖»으로 통째로 버렸다(en-x-core 보고 2026-12-07).
+ * 쪽과 겹치지 않는 상자는 넓이가 0 이하가 되어 아래 `validBox` 가 버린다.
+ */
+function clampToPage(box: Record<string, unknown>): Record<string, unknown> {
+  const { left, top, width, height } = box;
+  if (
+    ![left, top, width, height].every(
+      (v) => typeof v === "number" && Number.isFinite(v),
+    )
+  )
+    return box;
+  const [x0, y0] = [Math.max(0, left as number), Math.max(0, top as number)];
+  const x1 = Math.min(1000, (left as number) + (width as number));
+  const y1 = Math.min(1000, (top as number) + (height as number));
+  return { ...box, left: x0, top: y0, width: x1 - x0, height: y1 - y0 };
+}
+
 /** 시험대 `valid` — 숫자 넷 · 넓이 있음 · 쪽 안(반올림 여유 0.5) */
 function validBox(value: unknown): value is EnglishExtractBox {
   if (!isJsonRecord(value)) return false;
@@ -141,14 +160,15 @@ export function segmentEnglishPage(
         return [];
       }
       const b = item.bbox;
-      const unpadded =
+      const unpadded = clampToPage(
         typeof b.left === "number" && typeof b.width === "number"
           ? {
               ...b,
-              left: Math.max(0, (((b.left * PW) / 1000 - pad) * 1000) / W),
-              width: Math.min(1000, (((b.width * PW) / 1000) * 1000) / W),
+              left: (((b.left * PW) / 1000 - pad) * 1000) / W,
+              width: (((b.width * PW) / 1000) * 1000) / W,
             }
-          : b;
+          : b,
+      );
       if (!validBox(unpadded)) {
         broken++;
         return [];
@@ -269,7 +289,8 @@ export function segmentEnglishPage(
     warnings.push(`잘못되거나 쪽 밖인 영역 ${broken}개를 제외했습니다.`);
 
   // 5) 읽는 차례 — 왼쪽 단 위→아래, 오른쪽 단 위→아래(묶기 `assembleEnglishExam` 과 같은 단 판정)
-  const two = page.columns.length > 1;
+  // 글줄이 하나도 없는 빈 쪽은 `detectColumns` 가 쪽 밖까지 두 단을 내도 한 단으로 알린다
+  const two = page.columns.length > 1 && page.lines.length > 0;
   const column = (region: EnglishExtractRegion) =>
     two ? englishExtractColumn(region.box) : 0;
   regions.sort((a, b) => column(a) - column(b) || a.box.top - b.box.top);

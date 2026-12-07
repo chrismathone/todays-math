@@ -17,9 +17,12 @@ import type {
   EnglishExtractRegion,
 } from "@/contracts/englishExtract.contract";
 
-/** 단 — 상자 가운데가 쪽의 왼쪽 반이면 0. 한 단 지면은 모두 0 이다. */
+/**
+ * 단 — 상자 가운데가 쪽의 왼쪽 반이면 0. 쪽 폭의 60% 이상인 넓은 상자는 한 단 지면의 영역이라 늘 0 이다
+ * (가운데만 보면 들여 쓴 넓은 영역이 오른쪽 단으로 읽혀 차례가 섞인다 — en-x-core 보고 2026-12-07).
+ */
 export const englishExtractColumn = (box: EnglishExtractRegion["box"]) =>
-  box.left + box.width / 2 < 500 ? 0 : 1;
+  box.width >= 600 || box.left + box.width / 2 < 500 ? 0 : 1;
 
 /** "5" → 객관식 5 · "서술형 1" → 서술형 1. 번호가 아니면 null. */
 export function parseEnglishExtractLabel(
@@ -31,18 +34,32 @@ export function parseEnglishExtractLabel(
     : null;
 }
 
-type Ordered<T> = T & { order: number };
-
 export function assembleEnglishExam(
   pages: readonly EnglishExtractPageRegions[],
 ): EnglishExtractExam {
-  const groups: Ordered<EnglishExtractGroup>[] = [];
-  const questions: Ordered<EnglishExtractQuestion>[] = [];
+  const groups: EnglishExtractGroup[] = [];
+  const questions: EnglishExtractQuestion[] = [];
+  /** 시험지 전체의 읽는 차례 — 범위 없는 머리가 «뒤따르는» 문항을 고를 때 쓴다 */
+  const orderOf = new Map<object, number>();
   let last:
     | { kind: "group"; entity: EnglishExtractGroup }
     | { kind: "question"; entity: EnglishExtractQuestion }
     | null = null;
   let order = 0;
+  // 서술형 칸은 쪽을 넘어 이어진다 — «서술형» 제목이 앞 쪽에만 있으면 모델은 다음 쪽 문항을 번호로만 부른다
+  // (2026-12-07 실물: 영진고 8쪽의 «4» · «5»). 객관식 뒤에서 번호가 1 로 다시 시작해도 서술형 칸으로 본다.
+  let descriptive = false;
+  let lastObjective = 0;
+  const sectionLabel = (raw: string | null): string | null => {
+    const parsed = parseEnglishExtractLabel(raw);
+    if (!parsed) return raw === null ? null : raw.trim();
+    if (parsed.section === "서술형") descriptive = true;
+    else if (!descriptive && parsed.n === 1 && lastObjective > 1)
+      descriptive = true;
+    if (descriptive) return `서술형 ${parsed.n}`;
+    lastObjective = Math.max(lastObjective, parsed.n);
+    return String(parsed.n);
+  };
 
   for (const page of pages) {
     const items = page.regions
@@ -65,23 +82,23 @@ export function assembleEnglishExam(
         continue;
       }
       if (region.kind === "group") {
-        const group: Ordered<EnglishExtractGroup> = {
+        const group: EnglishExtractGroup = {
           key,
-          from: region.from,
-          to: region.to,
+          from: sectionLabel(region.from),
+          to: sectionLabel(region.to),
           parts: [part(page.pageKey, region, "group")],
-          order,
         };
+        orderOf.set(group, order);
         groups.push(group);
         last = { kind: "group", entity: group };
       } else {
-        const question: Ordered<EnglishExtractQuestion> = {
+        const question: EnglishExtractQuestion = {
           key,
-          label: region.label.trim(),
+          label: sectionLabel(region.label) ?? "",
           groupKeys: [],
           parts: [part(page.pageKey, region, "own")],
-          order,
         };
+        orderOf.set(question, order);
         questions.push(question);
         last = { kind: "question", entity: question };
       }
@@ -92,23 +109,22 @@ export function assembleEnglishExam(
     const from = parseEnglishExtractLabel(group.from);
     if (!from) return;
     const to = parseEnglishExtractLabel(group.to);
-    const nextGroup = groups[index + 1]?.order ?? Infinity;
+    const at = orderOf.get(group)!;
+    const next = groups[index + 1];
+    const nextGroup = next ? orderOf.get(next)! : Infinity;
     for (const question of questions) {
       const label = parseEnglishExtractLabel(question.label);
       if (!label || label.section !== from.section) continue;
       const covered = to
         ? to.section === from.section && label.n >= from.n && label.n <= to.n
-        : question.order > group.order &&
-          question.order < nextGroup &&
+        : orderOf.get(question)! > at &&
+          orderOf.get(question)! < nextGroup &&
           label.n >= from.n;
       if (covered) question.groupKeys.push(group.key);
     }
   });
 
-  return {
-    groups: groups.map(({ order: _order, ...group }) => group),
-    questions: questions.map(({ order: _order, ...question }) => question),
-  };
+  return { groups, questions };
 }
 
 function part(
