@@ -4,7 +4,7 @@
 //         "이 단원만 위험"이라는 단정·과장으로 읽혀 첫인상 신뢰를 깎는다 (사용자 보고 2026-06-24).
 //   해결: 100%/0% 같은 극단 확정 비율이면 → label에 있는 절대수(예 "2문항")로 치환(거대 숫자 강조는 유지).
 //         절대수를 못 찾으면 그 박스를 숨긴다(부정확한 100% 노출 방지).
-//   ⚠️ 렌더 2곳(V3CommentaryView · naver-v3-renderer)이 공유 — 한쪽만 고치면 화면↔복사 불일치.
+//   ⚠️ 렌더는 V3CommentaryView 한 곳(mathlab 의 naver-v3-renderer 는 꺼진 길이라 옮기지 않았다).
 import type { CommentaryResult } from "./agents/commentary-agent";
 
 type FeatureCallout = NonNullable<CommentaryResult["feature_callout"]>;

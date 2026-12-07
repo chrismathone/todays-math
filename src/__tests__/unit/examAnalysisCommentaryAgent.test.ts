@@ -105,23 +105,4 @@ describe("CommentaryAgent — 부르는 자리", () => {
     expect(out.blog_headline).toBeUndefined();
     expect(agent.lastAiFailure).toBeNull();
   });
-
-  it("V4: 본문 16384 + 생각 여유 · 240초 · {학원명} 은 학원 이름으로", async () => {
-    const { llm, complete } = scriptedLlm([V4_REPLY]);
-    const agent = new CommentaryAgent(llm);
-    const out = await agent.generateV4Extension(
-      input({ academyName: "한빛수학" }),
-    );
-    const sent = sentOf(complete, 0);
-    expect(sent.label).toBe("v4-extension");
-    expect(sent.maxTokens).toBe(16384 + THINKING_HEADROOM_TOKENS);
-    expect(sent.timeoutMs).toBe(240_000);
-    expect(out.v4_exam_overview?.title).toBe("한빛수학 분석");
-  });
-
-  it("V4: 학원 이름이 없으면 «우리 학원»", async () => {
-    const { llm } = scriptedLlm([V4_REPLY]);
-    const out = await new CommentaryAgent(llm).generateV4Extension(input());
-    expect(out.v4_exam_overview?.title).toBe("우리 학원 분석");
-  });
 });

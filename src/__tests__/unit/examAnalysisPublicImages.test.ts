@@ -147,7 +147,7 @@ describe("🔴 관문(proxy) 전수 — `/api/exam-analysis` 아래 모든 라�
   beforeEach(() => session.mockReset());
 
   it("비어 있는 전수가 아니다 · 공개 라우트 파일은 정확히 둘이고 GET 하나씩만 낸다", () => {
-    expect(routes.length).toBeGreaterThanOrEqual(20);
+    expect(routes.length).toBeGreaterThanOrEqual(15);
     const pub = files.filter((f) => f.isPublic);
     expect(pub.map((f) => f.rel).sort()).toEqual(
       [...PUBLIC_ROUTE_FILES].sort(),

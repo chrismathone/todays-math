@@ -1,6 +1,6 @@
 // 메모리 DB · 가짜 Claude · 가짜 그림 렌더 · 가짜 공개 버킷 — 운영 · 공유 DB 와 유료 API 에 닿지 않는다.
 /**
- * 총평 · 블로그 · 그림 라우트 아홉(`/api/exam-analysis/[id]/…`, ea-commentary).
+ * 총평 · 그림 라우트(`/api/exam-analysis/[id]/…`, ea-commentary) — mathlab 의 켜진 길만(V2 블로그 글 · V4 는 옮기지 않았다).
  * 지키는 것:
  * - 범위 — 같은 지점만 · 다른 지점은 404 · 영어 시험지는 이 메뉴에 없다(404).
  * - AI 는 바탕 전송(callClaude) 하나 · 든 토큰은 분석 행 `summary.usage` 에 더한다.
@@ -75,8 +75,6 @@ vi.mock("@/lib/exam-analysis/public-bucket.server", () => ({
 
 import * as extended from "@/app/api/exam-analysis/[id]/analyze-extended/route";
 import * as metadata from "@/app/api/exam-analysis/[id]/generate-metadata/route";
-import * as v4 from "@/app/api/exam-analysis/[id]/generate-v4/route";
-import * as article from "@/app/api/exam-analysis/[id]/generate-article/route";
 import * as copy from "@/app/api/exam-analysis/[id]/article-copy/route";
 import * as template from "@/app/api/exam-analysis/[id]/template/route";
 import * as chart from "@/app/api/exam-analysis/[id]/chart/[type]/route";
@@ -210,7 +208,6 @@ const extOf = (analysisId: string, agentType: string) =>
 
 beforeEach(() => {
   vi.stubEnv("ANTHROPIC_API_KEY", "test-key");
-  vi.stubEnv("AUTH_URL", "https://app.test");
   h.tables = {
     paper: [
       paper({ id: PA }),
@@ -273,19 +270,6 @@ describe("범위 — 같은 지점만 · 다른 지점 · 영어는 404 · 로�
     [
       "generate-metadata",
       () => metadata.POST(req("POST", "/x"), ctx({ id: PB })),
-    ],
-    ["generate-v4", () => v4.POST(req("POST", "/x", {}), ctx({ id: PB }))],
-    [
-      "generate-article POST",
-      () => article.POST(req("POST", "/x", {}), ctx({ id: PB })),
-    ],
-    [
-      "generate-article GET",
-      () => article.GET(req("GET", "/x"), ctx({ id: PB })),
-    ],
-    [
-      "generate-article PUT",
-      () => article.PUT(req("PUT", "/x", { title: "t" }), ctx({ id: PB })),
     ],
     ["article-copy", () => copy.POST(req("POST", "/x"), ctx({ id: PB }))],
     ["template GET", () => template.GET(req("GET", "/x"), ctx({ id: PB }))],
@@ -437,7 +421,7 @@ describe("analyze-extended", () => {
   });
 });
 
-describe("generate-metadata · generate-v4", () => {
+describe("generate-metadata", () => {
   it("메타가 준비돼 있으면 부르지 않는다 · 없으면 만들어 저장한다", async () => {
     h.tables.extension.push(ext("aA", "metadata", { isReady: true }));
     const cached = await metadata.POST(req("POST", "/x"), ctx({ id: PA }));
@@ -479,162 +463,6 @@ describe("generate-metadata · generate-v4", () => {
     const row = extOf("aA", "metadata")!;
     expect(row.result).toEqual({ isReady: false });
     expect(String(row.errorMessage)).not.toMatch(/claude|529|http/i);
-  });
-
-  it("V4 는 기존 총평에 머지 · 학원 이름은 시험지의 지점 · 이미 있으면 force 없이 부르지 않는다", async () => {
-    h.callClaude.mockImplementation(
-      async (r: { onText?: (c: string) => void }) =>
-        reply(
-          JSON.stringify({
-            v4_exam_overview: { title: "개요" },
-            v4_academy_strategy: { headline: "h" },
-          }),
-          r.onText,
-        ),
-    );
-    const res = await v4.POST(req("POST", "/x", {}), ctx({ id: PA }));
-    expect(res.status).toBe(200);
-    const saved = extOf("aA", "commentary")!.result as Record<string, unknown>;
-    expect(saved.overall_comment).toBe("총평 첫 줄");
-    expect(saved.v4_exam_overview).toBeTruthy();
-    expect(saved._v4_meta).toBeTruthy();
-    expect(
-      String((h.callClaude.mock.calls[0]![0] as { prompt: string }).prompt),
-    ).toContain("한빛수학");
-    h.callClaude.mockClear();
-    const again = await v4.POST(req("POST", "/x", {}), ctx({ id: PA }));
-    expect((await again.json()).data._cached).toBe(true);
-    expect(h.callClaude).not.toHaveBeenCalled();
-  });
-
-  it("V4 실패 문구에 AI 응답 원문이 없다", async () => {
-    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
-    h.callClaude.mockImplementation(
-      async (r: { onText?: (c: string) => void }) =>
-        reply("비밀 원문만 있고 괄호 없음", r.onText),
-    );
-    const res = await v4.POST(
-      req("POST", "/x", { force: true }),
-      ctx({ id: PA }),
-    );
-    spy.mockRestore();
-    expect(res.status).toBe(500);
-    expect(JSON.stringify(await res.json())).not.toContain("비밀");
-  });
-});
-
-describe("generate-article", () => {
-  const ARTICLE = JSON.stringify({
-    title: "중2 수학 시험 분석",
-    content: "<h2>도입</h2><p>{{CHART:difficulty}}</p>",
-    tags: ["중2수학"],
-    metaDescription: "요약",
-  });
-  const events = async (res: Response) =>
-    (await res.text())
-      .split("\n")
-      .filter(Boolean)
-      .map((l) => JSON.parse(l) as Record<string, unknown>);
-
-  it("총평이 없거나 실패해 {} 로 남았으면 400 · AI 를 부르지 않는다", async () => {
-    h.tables.extension = h.tables.extension.filter(
-      (e) => e.analysisId !== "aA",
-    );
-    expect(
-      (await article.POST(req("POST", "/x", {}), ctx({ id: PA }))).status,
-    ).toBe(400);
-    h.tables.extension.push(
-      ext(
-        "aA",
-        "commentary",
-        {},
-        "AI 분석에 실패했습니다. 다시 시도해 주세요.",
-      ),
-    );
-    expect(
-      (await article.POST(req("POST", "/x", {}), ctx({ id: PA }))).status,
-    ).toBe(400);
-    expect(h.callClaude).not.toHaveBeenCalled();
-  });
-
-  it("NDJSON 차례 그대로 · 글 속 차트는 공개 주소 · 저장한 글을 GET 이 돌려준다(차트 PNG 캐시는 빼고)", async () => {
-    h.callClaude.mockImplementation(
-      async (r: { onText?: (c: string) => void }) => {
-        for (let i = 0; i < ARTICLE.length; i += 50)
-          r.onText?.(ARTICLE.slice(i, i + 50));
-        return reply(ARTICLE);
-      },
-    );
-    const res = await article.POST(
-      req("POST", "/x", { academyName: " 한빛 " }),
-      ctx({ id: PA }),
-    );
-    expect(res.headers.get("content-type")).toBe("application/x-ndjson");
-    const list = await events(res);
-    const kinds = list.map((e) =>
-      e.type === "progress" ? `progress${e.step}` : e.type,
-    );
-    expect(kinds.slice(0, 5)).toEqual([
-      "progress1",
-      "progress1",
-      "chart-urls",
-      "progress2",
-      "blueprint-info",
-    ]);
-    expect(kinds.slice(-2)).toEqual(["progress3", "result"]);
-    expect(kinds.filter((k) => k === "stream").length).toBeGreaterThan(0);
-    const result = list.at(-1)!;
-    expect(String(result.content)).toContain(
-      `https://app.test/api/exam-analysis/${PA}/chart/difficulty?v=v2`,
-    );
-    expect(result.chartVersion).toBe(CHART_VERSION);
-    expect(usageOf("aA").calls).toBe(2);
-
-    const got = await (
-      await article.GET(req("GET", "/x"), ctx({ id: PA }))
-    ).json();
-    expect(got.data.title).toBe("중2 수학 시험 분석");
-    expect(got.data).not.toHaveProperty("chartImages");
-
-    const put = await article.PUT(
-      req("PUT", "/x", { title: "고친 제목" }),
-      ctx({ id: PA }),
-    );
-    expect(put.status).toBe(200);
-    const saved = extOf("aA", "blog-article")!.result as Record<
-      string,
-      unknown
-    >;
-    expect(saved.title).toBe("고친 제목");
-    expect(saved.chartImages).toBeTruthy();
-  });
-
-  it("실패는 error 한 줄 — 원문 없음", async () => {
-    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    h.callClaude.mockImplementation(
-      async (r: { onText?: (c: string) => void }) =>
-        reply("비밀 원문", r.onText),
-    );
-    const list = await events(
-      await article.POST(req("POST", "/x", {}), ctx({ id: PA })),
-    );
-    spy.mockRestore();
-    warn.mockRestore();
-    expect(list.at(-1)!.type).toBe("error");
-    expect(JSON.stringify(list.at(-1))).not.toContain("비밀");
-  });
-
-  it("저장된 글이 없으면 PUT 404 · 고칠 본문이 JSON 이 아니면 400", async () => {
-    expect(
-      (await article.PUT(req("PUT", "/x", { title: "t" }), ctx({ id: PA })))
-        .status,
-    ).toBe(404);
-    const bad = new Request("http://localhost/x", {
-      method: "PUT",
-      body: "not json",
-    });
-    expect((await article.PUT(bad, ctx({ id: PA }))).status).toBe(400);
   });
 });
 

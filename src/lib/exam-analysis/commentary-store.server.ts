@@ -92,21 +92,6 @@ export async function scopedPaperWithLatest(scope: ExamScope, paperId: string) {
   return { paper, analysis };
 }
 
-/**
- * 총평 V4 의 {학원명} — 시험지의 지점 이름(mathlab 은 부른 사람의 학원 이름이었다. 최고관리자가 다른 지점의
- * 시험지를 볼 때도 그 시험지의 학원 이름이 맞다). 없으면 null(총평이 «우리 학원»으로 쓴다).
- */
-export async function academyNameOf(
-  branchId: string | null,
-): Promise<string | null> {
-  if (!branchId) return null;
-  const branch = await db.branch.findUnique({
-    where: { id: branchId },
-    select: { name: true },
-  });
-  return branch?.name?.trim() || null;
-}
-
 /** 공개 그림 두 라우트 — 로그인 없이 시험지 id 로만 찾는다(수학 · 최신 분석). 없으면 null */
 export async function publicLatestAnalysis(paperId: string) {
   const paper = await db.mathlabExamPaper.findFirst({

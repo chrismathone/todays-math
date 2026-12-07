@@ -1,5 +1,5 @@
 /**
- * 총평 · 블로그 · 그림 라우트 아홉의 **순수한 속** — mathlab `src/app/api/exam-analysis/[id]/*` 에서 떼어 냈다.
+ * 총평 · 그림 라우트의 **순수한 속** — mathlab `src/app/api/exam-analysis/[id]/*` 에서 떼어 냈다.
  *
  * 라우트 파일은 바탕(ea-core)의 인증 · DB · 저장소를 잇는 일만 하고(B 걸음), 판단은 여기서 한다 —
  * 그래야 DB 없이 시험으로 지킬 수 있다. 값 · 문구 · 차례는 mathlab 그대로이고, 바꾼 곳은 그 자리에 적었다.
@@ -10,11 +10,9 @@ import {
 } from "./blocks/default-template";
 import type { CommentaryTemplateConfig } from "./blocks/types";
 import { CHART_VERSION } from "./chart-image-generator";
-import { COMMENTARY_V4_PROMPT_VERSION } from "./constants";
 import { weightedAverageDifficulty } from "./difficulty";
 import { sumPoints } from "./points";
 import { SECTION_IMAGE_VERSION, type SectionMeta } from "./section-blocks";
-import { knownAiFailureMessage } from "./shared/commentary-llm";
 import { formatDistribution, isEssay } from "./shared/question-format";
 import type { AnalyzedQuestion, BasicAnalysisResult } from "./types";
 
@@ -28,7 +26,7 @@ export const EXTENSION_KEYS = {
   template: "template",
 } as const;
 
-// ── 기본 분석 → 에이전트 입력(메타 · V4 라우트) ──
+// ── 기본 분석 → 에이전트 입력(메타 라우트) ──
 
 export interface StoredAnalysisRow {
   questions: unknown;
@@ -80,87 +78,7 @@ export function toBasicAnalysis(
   } as BasicAnalysisResult;
 }
 
-export type ExamCategory = "MIDTERM" | "FINAL" | "MOCK" | "OTHER";
-
-/** examScope(Json)에서 다음 시험 인식용 메타(연도 · 학기 · 종류) — generate-v4 그대로 */
-export function readExamScopeMeta(scopeRaw: unknown): {
-  examYear: number | null;
-  examSemester: number | null;
-  examCategory: ExamCategory | null;
-} {
-  let examYear: number | null = null;
-  let examSemester: number | null = null;
-  let examCategory: ExamCategory | null = null;
-  if (scopeRaw && typeof scopeRaw === "object" && !Array.isArray(scopeRaw)) {
-    const obj = scopeRaw as Record<string, unknown>;
-    if (typeof obj.examYear === "number") examYear = obj.examYear;
-    if (typeof obj.examSemester === "number") examSemester = obj.examSemester;
-    if (typeof obj.examCategory === "string") {
-      const cat = obj.examCategory.toUpperCase();
-      if (
-        cat === "MIDTERM" ||
-        cat === "FINAL" ||
-        cat === "MOCK" ||
-        cat === "OTHER"
-      )
-        examCategory = cat;
-    }
-  }
-  return { examYear, examSemester, examCategory };
-}
-
-/** V4 결과를 기존 총평에 머지(새 v4_* 가 이긴다) + `_v4_meta` */
-export function mergeV4IntoCommentary(
-  existing: unknown,
-  v4: Record<string, unknown>,
-  now: Date,
-): Record<string, unknown> {
-  const prev =
-    existing && typeof existing === "object" && !Array.isArray(existing)
-      ? (existing as Record<string, unknown>)
-      : {};
-  return {
-    ...prev,
-    ...v4,
-    _v4_meta: {
-      promptVersion: COMMENTARY_V4_PROMPT_VERSION,
-      generatedAt: now.toISOString(),
-    },
-  };
-}
-
-/** 이미 V4 가 있고 force 가 아니면 다시 부르지 않는다 */
-export function cachedV4(
-  existing: unknown,
-  force: boolean,
-): Record<string, unknown> | null {
-  if (
-    force ||
-    !existing ||
-    typeof existing !== "object" ||
-    Array.isArray(existing)
-  )
-    return null;
-  const r = existing as Record<string, unknown>;
-  return r.v4_exam_overview ? r : null;
-}
-
 // ── 메타(총평 바탕) ──
-
-/**
- * 블로그 글을 쓸 만한 총평인가 — 총평 글과 주목 문항 목록. mathlab 은 «결과가 있나»만 봤는데, 실패한 총평은 `{}`
- * (사유와 함께) · V4 만 머지된 것은 `v4_*` 만 남아, 글 만들기가 프롬프트를 짓다 `undefined.map` 으로 죽었다.
- */
-export function isCommentaryReady(result: unknown): boolean {
-  if (!result || typeof result !== "object" || Array.isArray(result))
-    return false;
-  const r = result as Record<string, unknown>;
-  return (
-    typeof r.overall_comment === "string" &&
-    r.overall_comment.trim() !== "" &&
-    Array.isArray(r.notable_questions)
-  );
-}
 
 export function isMetadataReady(
   ext: { result: unknown; errorMessage: string | null } | null,
@@ -384,246 +302,4 @@ export function readTemplatePut(
   if (!b.config || typeof b.config !== "object" || Array.isArray(b.config))
     return { ok: false, message: "config 가 필요합니다" };
   return { ok: true, config: parseTemplateConfig(b.config) };
-}
-
-// ── 블로그 글 ──
-
-export interface ArticleVariablesInput {
-  academyName?: string;
-  teacherName?: string;
-  branchTag?: string;
-}
-
-/** 학원 · 강사 · 지점 특색 변수(선택) — 빈 값은 버린다 */
-export function readArticleVariables(body: unknown): ArticleVariablesInput {
-  if (!body || typeof body !== "object") return {};
-  const b = body as Record<string, unknown>;
-  const trim = (v: unknown) =>
-    typeof v === "string" && v.trim().length > 0
-      ? v.trim().slice(0, 100)
-      : undefined;
-  return {
-    academyName: trim(b.academyName),
-    teacherName: trim(b.teacherName),
-    branchTag: trim(b.branchTag),
-  };
-}
-
-/**
- * 네이버가 그림을 가져갈 바깥 주소. mathlab 은 localhost 면 자기 운영 주소로 바꿨다 —
- * 오늘의수학은 설정된 공개 주소(`AUTH_URL`)를 쓰고, 없으면 요청 주소.
- */
-export function publicBaseUrl(
-  requestUrl: string,
-  configured: string | undefined,
-): string {
-  if (configured) {
-    try {
-      return new URL(configured).origin;
-    } catch {
-      /* 잘못된 설정은 요청 주소로 */
-    }
-  }
-  return new URL(requestUrl).origin;
-}
-
-export function chartUrl(
-  baseUrl: string,
-  paperId: string,
-  type: string,
-): string {
-  // ?v=v2 — mathlab 그대로(네이버에 이미 올라간 글의 주소와 같게). 판 무효화는 라우트가 CHART_VERSION 으로 한다.
-  return `${baseUrl}/api/exam-analysis/${paperId}/chart/${type}?v=v2`;
-}
-
-/** NDJSON `chart-urls` 이벤트의 주소 넷 */
-export function articleChartUrls(baseUrl: string, paperId: string) {
-  return {
-    difficulty: chartUrl(baseUrl, paperId, "difficulty"),
-    ability_radar: chartUrl(baseUrl, paperId, "ability-radar"),
-    topic_bar: chartUrl(baseUrl, paperId, "topic-bar"),
-    discrimination: chartUrl(baseUrl, paperId, "discrimination"),
-  };
-}
-
-const RETIRED_CHART_TOKENS = [
-  "{{CHART:type_radar}}",
-  "{{CHART:combined_radar}}",
-];
-
-/** 글의 `{{CHART:*}}` 토큰 → 차트 `<img>` + 설명(네이버는 base64 그림을 막는다) */
-export function replaceChartTokens(
-  content: string,
-  baseUrl: string,
-  paperId: string,
-  totalQuestions: number,
-): string {
-  const map: Record<string, { url: string; alt: string; caption: string }> = {
-    "{{CHART:difficulty}}": {
-      url: chartUrl(baseUrl, paperId, "difficulty"),
-      alt: "난이도 분포",
-      caption: `▲ ${totalQuestions}문항 난이도 분포`,
-    },
-    "{{CHART:ability_radar}}": {
-      url: chartUrl(baseUrl, paperId, "ability-radar"),
-      alt: "능력 영역 분포",
-      caption: "▲ 수학 능력 영역별 분포",
-    },
-    "{{CHART:topic_bar}}": {
-      url: chartUrl(baseUrl, paperId, "topic-bar"),
-      alt: "단원별 출제 현황",
-      caption: "▲ 단원별 문항 수 및 배점",
-    },
-    "{{CHART:discrimination}}": {
-      url: chartUrl(baseUrl, paperId, "discrimination"),
-      alt: "변별력 분석",
-      caption: "▲ 평균 변별력 지수 + 등급별 문항 분포",
-    },
-  };
-  let html = content;
-  for (const [token, c] of Object.entries(map)) {
-    html = html
-      .split(token)
-      .join(
-        `<img src="${c.url}" alt="${c.alt}" style="max-width: 100%; height: auto;" /><p style="text-align: center; color: #64748B; font-size: 13px;">${c.caption}</p>`,
-      );
-  }
-  for (const token of RETIRED_CHART_TOKENS) html = html.split(token).join("");
-  return html;
-}
-
-/** 고친 글 저장 — 준 칸만 덮는다(mathlab PUT 그대로) */
-export function mergeArticleEdit(
-  existing: unknown,
-  body: unknown,
-  now: Date,
-): Record<string, unknown> {
-  const prev =
-    existing && typeof existing === "object" && !Array.isArray(existing)
-      ? (existing as Record<string, unknown>)
-      : {};
-  const b = (body && typeof body === "object" ? body : {}) as Record<
-    string,
-    unknown
-  >;
-  return {
-    ...prev,
-    ...(typeof b.content === "string" && { content: b.content }),
-    ...(typeof b.title === "string" && { title: b.title }),
-    ...(Array.isArray(b.tags) && {
-      tags: b.tags.filter((t) => typeof t === "string"),
-    }),
-    updatedAt: now.toISOString(),
-  };
-}
-
-// ── 블로그 글 NDJSON 차례(generate-article POST) ──
-
-/**
- * mathlab 은 error.message 를 그대로 보냈다 — 파싱 실패 문구에는 AI 응답 앞뒤 200자가 붙고,
- * 한국어라 화이트리스트(toUserFacingError)도 지나간다. 아는 문구만 내고 나머지는 한 줄로.
- */
-export function articleErrorMessage(error: unknown): string {
-  return knownAiFailureMessage(
-    error,
-    "블로그 글을 만들지 못했습니다. 다시 시도해 주세요.",
-  );
-}
-
-export type ArticleStreamEvent =
-  | { type: "progress"; step: 1 | 2 | 3; totalSteps: 3; message: string }
-  | { type: "chart-urls"; urls: ReturnType<typeof articleChartUrls> }
-  | { type: "blueprint-info"; info: unknown }
-  | { type: "stream"; delta: string }
-  | ({ type: "result" } & Record<string, unknown>)
-  | { type: "error"; error: string };
-
-export interface ArticleStreamDeps {
-  baseUrl: string;
-  paperId: string;
-  totalQuestions: number;
-  generateCharts(): Promise<Record<string, string>>;
-  generateArticle(cb: {
-    onDelta(delta: string): void;
-    onBlueprint(info: unknown): void;
-  }): Promise<{
-    title: string;
-    content: string;
-    tags: string[];
-    metaDescription: string;
-    generatedAt: string;
-    archetype?: unknown;
-    blueprintInfo?: unknown;
-    antiPatternWarnings?: unknown;
-  }>;
-  save(result: Record<string, unknown>): Promise<void>;
-}
-
-/**
- * mathlab generate-article 의 NDJSON 차례 그대로:
- * progress(1) → progress(1 끝) → chart-urls → progress(2) → blueprint-info → stream… → progress(3) → result
- * 어디서든 실패하면 error 하나로 끝난다.
- */
-export async function runArticleStream(
-  deps: ArticleStreamDeps,
-  send: (event: ArticleStreamEvent) => void,
-): Promise<void> {
-  try {
-    send({
-      type: "progress",
-      step: 1,
-      totalSteps: 3,
-      message: "차트 이미지 생성 중...",
-    });
-    const chartImages = await deps.generateCharts();
-    send({
-      type: "progress",
-      step: 1,
-      totalSteps: 3,
-      message: "차트 이미지 3종 생성 완료",
-    });
-    send({
-      type: "chart-urls",
-      urls: articleChartUrls(deps.baseUrl, deps.paperId),
-    });
-    send({
-      type: "progress",
-      step: 2,
-      totalSteps: 3,
-      message: "AI가 블로그 글을 작성하고 있습니다...",
-    });
-    const article = await deps.generateArticle({
-      onDelta: (delta) => send({ type: "stream", delta }),
-      onBlueprint: (info) => send({ type: "blueprint-info", info }),
-    });
-    send({
-      type: "progress",
-      step: 3,
-      totalSteps: 3,
-      message: "글 저장 중...",
-    });
-    const resultData = {
-      title: article.title,
-      content: replaceChartTokens(
-        article.content,
-        deps.baseUrl,
-        deps.paperId,
-        deps.totalQuestions,
-      ),
-      tags: article.tags,
-      metaDescription: article.metaDescription,
-      chartImages,
-      // 차트 캐시 판 — chart 라우트가 이 판이면 다시 그리지 않는다(mathlab 은 빠뜨려 한 번 더 그렸다)
-      chartVersion: CHART_VERSION,
-      generatedAt: article.generatedAt,
-      archetype: article.archetype,
-      blueprintInfo: article.blueprintInfo,
-      antiPatternWarnings: article.antiPatternWarnings,
-    };
-    await deps.save(resultData);
-    send({ type: "result", ...resultData });
-  } catch (error) {
-    console.error("[generate-article] 오류:", error);
-    send({ type: "error", error: articleErrorMessage(error) });
-  }
 }

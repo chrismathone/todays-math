@@ -59,7 +59,7 @@ export interface CommentaryThemeColors {
    * 난이도 5단계 램프 (L1 차분 → L5 최고난도 경보) — 스택바·문항수 grid·도트·표 배지 공용.
    * 설계 원칙: 1~3단계 = 테마 조화색(차분한 진행), 4~5단계 = 열기 상승(골드·액센트 계열).
    * 검증: 각 단계 vs paperAlt(트랙) ≥ 2.8:1, vs onDark(스택바 % 라벨) ≥ 2.8:1, 인접 단계 RGB 거리 ≥ 45.
-   * 소비처: v3/helpers.tsx V3_DIFF_COLORS(= var(--v3-diff-N)) · naver-v3-renderer(hex 직참조).
+   * 소비처: v3/helpers.tsx V3_DIFF_COLORS(= var(--v3-diff-N)) · (mathlab 의 naver-v3-renderer 는 꺼진 길이라 옮기지 않았다).
    */
   diff: [string, string, string, string, string];
 }

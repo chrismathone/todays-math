@@ -2,40 +2,29 @@
  * 총평 · 블로그 · 그림 라우트의 순수한 속(`commentary-routes.ts`) — mathlab 라우트 아홉에서 떼어 냈다.
  * 라우트는 B 걸음에서 바탕(ea-core)의 인증 · DB · 저장소를 잇고, 판단은 여기 것을 부른다.
  */
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { FIXTURE_QUESTIONS } from "../helpers/examAnalysisFixture";
 import { DEFAULT_TEMPLATE } from "@/lib/exam-analysis/blocks/default-template";
 import { CHART_VERSION } from "@/lib/exam-analysis/chart-image-generator";
 import {
   EXAM_ANALYSIS_PUBLIC_BUCKET,
-  articleErrorMessage,
   SECTION_UPLOAD_MAX_BYTES,
-  cachedV4,
   chartImageKey,
   decodePngDataUrl,
-  isCommentaryReady,
   isMetadataReady,
   isPublicImagePaperId,
-  mergeArticleEdit,
   mergeChartCache,
   mergeSectionCache,
-  mergeV4IntoCommentary,
   naverSectionKey,
   pickCachedChart,
   pickCachedSection,
   pngHeaders,
-  publicBaseUrl,
-  readArticleVariables,
-  readExamScopeMeta,
   readTemplatePut,
-  replaceChartTokens,
   resolveTemplate,
-  runArticleStream,
   sanitizeSectionName,
   sectionInputs,
   toBasicAnalysis,
-  type ArticleStreamEvent,
 } from "@/lib/exam-analysis/commentary-routes";
 import { SECTION_IMAGE_VERSION } from "@/lib/exam-analysis/section-blocks";
 
@@ -72,45 +61,9 @@ describe("기본 분석 → 에이전트 입력", () => {
     );
     expect(b.questions).toEqual([]);
   });
-
-  it("시험 범위 메타 — 숫자 · 알려진 종류만", () => {
-    expect(
-      readExamScopeMeta({
-        examYear: 2026,
-        examSemester: 2,
-        examCategory: "final",
-      }),
-    ).toEqual({ examYear: 2026, examSemester: 2, examCategory: "FINAL" });
-    expect(
-      readExamScopeMeta({ examYear: "2026", examCategory: "QUIZ" }),
-    ).toEqual({
-      examYear: null,
-      examSemester: null,
-      examCategory: null,
-    });
-    expect(readExamScopeMeta(null).examYear).toBeNull();
-  });
 });
 
-describe("V4 · 메타", () => {
-  it("V4 는 기존 총평에 머지 — 새 v4_* 가 이기고 V3 칸은 남는다", () => {
-    const now = new Date("2026-12-07T00:00:00Z");
-    const out = mergeV4IntoCommentary(
-      { blog_headline: "h", v4_intro: "옛" },
-      { v4_intro: "새" },
-      now,
-    );
-    expect(out.blog_headline).toBe("h");
-    expect(out.v4_intro).toBe("새");
-    expect(out._v4_meta).toMatchObject({ generatedAt: now.toISOString() });
-  });
-
-  it("이미 V4 가 있으면 force 없이는 다시 부르지 않는다", () => {
-    expect(cachedV4({ v4_exam_overview: {} }, false)).not.toBeNull();
-    expect(cachedV4({ v4_exam_overview: {} }, true)).toBeNull();
-    expect(cachedV4({ blog_headline: "h" }, false)).toBeNull();
-  });
-
+describe("메타", () => {
   it("메타는 isReady 이고 실패 사유가 없을 때만 준비됨", () => {
     expect(
       isMetadataReady({ result: { isReady: true }, errorMessage: null }),
@@ -122,22 +75,6 @@ describe("V4 · 메타", () => {
       isMetadataReady({ result: { isReady: false }, errorMessage: null }),
     ).toBe(false);
     expect(isMetadataReady(null)).toBe(false);
-  });
-
-  it("블로그 글의 바탕 총평 — 총평 글과 주목 문항 목록이 있어야 준비됨", () => {
-    const ok = { overall_comment: "총평", notable_questions: [] };
-    expect(isCommentaryReady(ok)).toBe(true);
-    // 실패한 총평은 {} 로 저장된다(오케스트레이터) · V4 만 머지된 것도 총평이 아니다
-    expect(isCommentaryReady({})).toBe(false);
-    expect(isCommentaryReady({ v4_exam_overview: {}, _v4_meta: {} })).toBe(
-      false,
-    );
-    expect(
-      isCommentaryReady({ overall_comment: " ", notable_questions: [] }),
-    ).toBe(false);
-    expect(isCommentaryReady({ overall_comment: "총평" })).toBe(false);
-    expect(isCommentaryReady(null)).toBe(false);
-    expect(isCommentaryReady([ok])).toBe(false);
   });
 });
 
@@ -284,160 +221,5 @@ describe("총평 템플릿 — 분석본 → 코드 기본(지점 기본값 없�
         message: "config 가 필요합니다",
       });
     }
-  });
-});
-
-describe("블로그 글", () => {
-  it("변수는 빈 값을 버리고 100자로 자른다", () => {
-    expect(
-      readArticleVariables({
-        academyName: "  한빛 ",
-        teacherName: "",
-        branchTag: 3,
-      }),
-    ).toEqual({
-      academyName: "한빛",
-      teacherName: undefined,
-      branchTag: undefined,
-    });
-    expect(readArticleVariables(null)).toEqual({});
-    expect(
-      readArticleVariables({ academyName: "가".repeat(200) }).academyName,
-    ).toHaveLength(100);
-  });
-
-  it("바깥 주소는 설정된 공개 주소가 이긴다", () => {
-    expect(
-      publicBaseUrl("http://localhost:3000/api/x", "https://app.test/login"),
-    ).toBe("https://app.test");
-    expect(publicBaseUrl("https://req.test/api/x", undefined)).toBe(
-      "https://req.test",
-    );
-    expect(publicBaseUrl("https://req.test/api/x", "not a url")).toBe(
-      "https://req.test",
-    );
-  });
-
-  it("차트 토큰 넷은 공개 차트 주소의 img 로, 폐지 토큰은 흔적 없이", () => {
-    const html = replaceChartTokens(
-      "<p>{{CHART:difficulty}}</p>{{CHART:type_radar}}{{CHART:topic_bar}}",
-      "https://app.test",
-      PAPER,
-      6,
-    );
-    expect(html).toContain(
-      `src="https://app.test/api/exam-analysis/${PAPER}/chart/difficulty?v=v2"`,
-    );
-    expect(html).toContain("▲ 6문항 난이도 분포");
-    expect(html).toContain("/chart/topic-bar?v=v2");
-    expect(html).not.toContain("{{CHART");
-  });
-
-  it("고친 글은 준 칸만 덮는다 — 꼴이 틀린 칸은 무시", () => {
-    const now = new Date("2026-12-07T00:00:00Z");
-    expect(
-      mergeArticleEdit(
-        { title: "옛", content: "옛 본문", chartImages: { a: "x" } },
-        { title: "새", tags: ["a", 1], content: 5 },
-        now,
-      ),
-    ).toEqual({
-      title: "새",
-      content: "옛 본문",
-      tags: ["a"],
-      chartImages: { a: "x" },
-      updatedAt: now.toISOString(),
-    });
-  });
-});
-
-describe("블로그 글 NDJSON 차례", () => {
-  function deps(
-    overrides: Partial<Parameters<typeof runArticleStream>[0]> = {},
-  ) {
-    const save = vi.fn(async () => {});
-    return {
-      save,
-      d: {
-        baseUrl: "https://app.test",
-        paperId: PAPER,
-        totalQuestions: 6,
-        generateCharts: async () => ({ difficulty: "QQ==" }),
-        generateArticle: async (cb: {
-          onDelta(d: string): void;
-          onBlueprint(i: unknown): void;
-        }) => {
-          cb.onBlueprint({ archetype: "a" });
-          cb.onDelta("가나");
-          cb.onDelta("다");
-          return {
-            title: "제목",
-            content: "<p>{{CHART:difficulty}}</p>",
-            tags: ["t"],
-            metaDescription: "m",
-            generatedAt: "2026-12-07T00:00:00.000Z",
-          };
-        },
-        save,
-        ...overrides,
-      },
-    };
-  }
-
-  it("progress1 → progress1 끝 → chart-urls → progress2 → blueprint → stream… → progress3 → result", async () => {
-    const { d, save } = deps();
-    const events: ArticleStreamEvent[] = [];
-    await runArticleStream(d, (e) => events.push(e));
-    expect(
-      events.map((e) => (e.type === "progress" ? `progress${e.step}` : e.type)),
-    ).toEqual([
-      "progress1",
-      "progress1",
-      "chart-urls",
-      "progress2",
-      "blueprint-info",
-      "stream",
-      "stream",
-      "progress3",
-      "result",
-    ]);
-    const result = events.at(-1) as Record<string, unknown>;
-    expect(String(result.content)).toContain("/chart/difficulty?v=v2");
-    expect(result.chartVersion).toBe(CHART_VERSION);
-    expect(save).toHaveBeenCalledWith(
-      expect.objectContaining({
-        title: "제목",
-        chartImages: { difficulty: "QQ==" },
-      }),
-    );
-  });
-
-  it("실패는 error 하나로 끝나고 AI 응답 원문 · 기술 문구를 내지 않는다", async () => {
-    const err = vi.spyOn(console, "error").mockImplementation(() => {});
-    const { d, save } = deps({
-      generateArticle: async () => {
-        throw new Error(
-          '블로그 글 JSON 파싱 실패 (응답 길이 9자): {"title":"비밀',
-        );
-      },
-    });
-    const events: ArticleStreamEvent[] = [];
-    await runArticleStream(d, (e) => events.push(e));
-    err.mockRestore();
-    const last = events.at(-1)!;
-    expect(last.type).toBe("error");
-    expect(JSON.stringify(last)).not.toContain("비밀");
-    expect(last).toEqual({
-      type: "error",
-      error: "블로그 글을 만들지 못했습니다. 다시 시도해 주세요.",
-    });
-    expect(articleErrorMessage(new Error("AI 응답을 받지 못했습니다"))).toBe(
-      "AI 응답을 받지 못했습니다",
-    );
-    expect(articleErrorMessage("x")).toBe(
-      "블로그 글을 만들지 못했습니다. 다시 시도해 주세요.",
-    );
-    expect(save).not.toHaveBeenCalled();
-    expect(events.filter((e) => e.type === "result")).toEqual([]);
   });
 });
