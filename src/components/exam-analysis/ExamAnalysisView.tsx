@@ -845,6 +845,15 @@ function PaperScreen({
               qs={qs}
               topicGroups={topicGroups}
               onPatch={onPatch}
+              feedback={
+                analysis
+                  ? {
+                      examPaperId: detail.id,
+                      analysisId: analysis.id,
+                      questions: analysis.questions,
+                    }
+                  : undefined
+              }
             />
           )}
           {sub === "comments" && <CommentList qs={qs} />}
