@@ -4085,6 +4085,33 @@ export const ITEMS: PrintCheckItem[] = [
     status: "대기",
     changedOn: "2026-12-05",
   },
+  {
+    id: "exam-analysis-blog-html-20261207",
+    title:
+      "기출분석 «블로그용 총평지» — 총평지 블록 그림 + 클립보드 HTML, 네이버 편집기에 붙였을 때",
+    changed:
+      "mathlab 의 켜진 길(`AnalysisDetail.tsx` 598–739)을 옮겼다: 펼친 V3 총평지의 블록마다 modern-screenshot 으로 2배 PNG → " +
+      "`upload-section-image` 로 공개 주소 → 그림 + 캡션 HTML 을 클립보드에(같은 총평 · 같은 배치면 3일 동안 그림 재사용) → `article-copy` 한 번 셈. " +
+      "총평지의 모양 · 서체는 mathlab 그대로(`@scope (.v3)` 안), 띠만 오늘수학 틀이다. " +
+      "🔴 V2 블로그 글 편집기 · V4 네이버 복사는 mathlab 에서 꺼져 있어(`AnalysisDetail.tsx:46,50` · `CommentarySection.tsx:22`) 옮기지 않았다.",
+    look:
+      "(시안) ① [블로그용 총평지]를 눌러 «N개 섹션 이미지 + 요약이 복사되었습니다» 알림 뒤 네이버 블로그 임시 글에 붙여, 블록마다 그림 한 장 + 캡션이 차례대로 들어가는가. " +
+      "② 그림 속 명조 머리글 · Abril 숫자가 대체 서체(고딕 · 시스템 숫자)로 찍히지 않았는가 — 서체가 늦게 오면 그렇게 찍힌다. " +
+      "③ 어두운 테마(칠판 따위)에서 블록 바탕이 흰색으로 빠지지 않는가. ④ 그림 주소가 시크릿 창에서 열리는가(공개 버킷). " +
+      "⑤ 같은 총평을 한 번 더 누르면 «저장된 캡처 재사용»으로 바로 끝나는가.",
+    lookFromSource: false,
+    evidence: [
+      "src/components/exam-analysis/commentary/CommentarySection.tsx(copyBlog) · src/components/exam-analysis/commentary/blogSheet.ts(copyBlogSheet)",
+      "src/components/exam-analysis/commentary/v3/v3-sheet.css · src/components/exam-analysis/commentary/v3/sheetFonts.ts",
+      "src/__tests__/unit/examAnalysisBlogSheet.test.ts · src/__tests__/components/ExamAnalysisView.test.tsx(«[블로그용 총평지]») · src/__tests__/unit/examAnalysisV3Sheet.test.ts",
+    ],
+    needs:
+      "총평(V3)이 있는 수학 시험지 하나 — 네이버 블로그 임시 글 하나(발행하지 않는다) · 공개 그림 버킷이 설정된 배포본",
+    blockedBy:
+      "이 가지(ea-commentary)가 main 에 들어가 배포된 뒤 — 병합 · 배포는 리드.",
+    status: "대기",
+    changedOn: "2026-12-07",
+  },
 ];
 
 /** 한 번에 다 보려면 어떤 시험지를 뽑아야 하나. */

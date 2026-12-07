@@ -15,8 +15,16 @@ import type {
   ExamPaperListResponse,
 } from "@/contracts/examAnalysis.contract";
 import ExamAnalysisView from "@/components/exam-analysis/ExamAnalysisView";
+import { resetCommentaryRuns } from "@/components/exam-analysis/commentary/commentaryRuns";
+import { DEFAULT_TEMPLATE } from "@/lib/exam-analysis/blocks/default-template";
 import type { AnalyzedQuestion } from "@/lib/exam-analysis/types";
 import { buildTrendDashboard } from "@/lib/exam-analysis/trendDashboard";
+
+// 블로그용 총평지 캡처 — 누를 때만 싣는 모듈(동적 import)도 대역으로 잡힌다
+const domToPng = vi.hoisted(() =>
+  vi.fn(async () => "data:image/png;base64,AAAA"),
+);
+vi.mock("modern-screenshot", () => ({ domToPng }));
 
 const q = (
   n: number | string,
@@ -87,6 +95,18 @@ const list = (
   },
 });
 
+/** 저장된 V3 총평(지어낸 글 — 실제 시험지 내용이 아니다) */
+const v3Result = {
+  overall_comment: "이번 시험은 계산 비중이 컸다.",
+  strength_areas: [],
+  improvement_areas: [],
+  notable_questions: [],
+  blog_kicker: "시험 분석",
+  blog_headline: "계산이 점수를 갈랐다",
+  blog_dek: "부연 한 줄.",
+  blog_qa: [{ question: "어려웠나요?", answer: ["보통이었습니다."] }],
+};
+
 const detail = (over: Partial<ExamPaperDetail> = {}): ExamPaperDetail => ({
   id: "p1",
   title: "가람중 2026 1학기 중간",
@@ -119,7 +139,8 @@ const detail = (over: Partial<ExamPaperDetail> = {}): ExamPaperDetail => ({
   },
   commentary: {
     state: "ready",
-    overallComment: "총평 첫 문단.\n\n총평 둘째 문단.",
+    overallComment: v3Result.overall_comment,
+    result: v3Result,
   },
   ...over,
 });
@@ -154,7 +175,11 @@ beforeEach(() => {
     }),
   );
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  resetCommentaryRuns();
+  window.localStorage.clear();
+});
 
 const papersRoute =
   (meta?: Partial<ExamPaperListResponse["meta"]>) => (c: Call) =>
@@ -285,6 +310,15 @@ describe("목록", () => {
   });
 });
 
+const templateRoute = (c: Call) =>
+  c.method === "GET" && c.url === "/api/exam-analysis/p1/template"
+    ? ok({ data: { config: DEFAULT_TEMPLATE, source: "default" } })
+    : undefined;
+const commentaryDone = () =>
+  ok({
+    data: [{ agentType: "commentary", status: "completed", result: v3Result }],
+  });
+
 async function openPaper(
   d: ExamPaperDetail,
   extra?: (c: Call) => Response | undefined,
@@ -303,14 +337,25 @@ async function openPaper(
 }
 
 describe("시험지 한 장", () => {
-  it("탭은 기본 분석 · AI 코멘트 둘(학습 대책은 다른 갈래) · 총평은 접힌 띠로 읽기만", async () => {
-    await openPaper(detail());
+  it("탭은 기본 분석 · AI 코멘트 · 학습 대책 셋 · 총평은 접힌 띠(블로그용 총평지 · 재분석 · 펼치기)", async () => {
+    await openPaper(detail(), templateRoute);
     const tabs = screen.getAllByRole("tab").map((t) => t.textContent);
-    expect(tabs).toEqual(["기본 분석", "AI 코멘트1"]);
+    expect(tabs).toEqual(["기본 분석", "AI 코멘트1", "학습 대책"]);
     const bar = screen.getByRole("region", { name: "AI 시험 총평" });
-    expect(within(bar).getAllByRole("button")).toHaveLength(1); // 펼치기만 — 만들기 · 블로그 · 재분석 없음
+    expect(
+      within(bar)
+        .getAllByRole("button")
+        .map((b) => b.textContent || b.getAttribute("aria-label")),
+    ).toEqual(["블로그용 총평지", "재분석", "펼치기"]); // 학교가 없으면 주변 · 연도 칸이 없다
+    expect(
+      within(bar).queryByText("계산이 점수를 갈랐다"),
+    ).not.toBeInTheDocument();
     fireEvent.click(within(bar).getByRole("button", { name: "펼치기" }));
-    expect(within(bar).getByText("총평 둘째 문단.")).toBeInTheDocument();
+    expect(within(bar).getByText("계산이 점수를 갈랐다")).toBeInTheDocument();
+    expect(bar.querySelector(".v3")).not.toBeNull();
+    expect(
+      within(bar).getByRole("button", { name: "템플릿" }),
+    ).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "분석 실행" }),
     ).not.toBeInTheDocument();
@@ -330,13 +375,23 @@ describe("시험지 한 장", () => {
     expect(screen.getAllByText(/번 코멘트$/)).toHaveLength(7);
   });
 
-  it("총평이 없으면 띠를 그리지 않는다", async () => {
-    await openPaper(
-      detail({ commentary: { state: "none", overallComment: null } }),
-    );
+  it("학습 대책 — mathlab 의 절 열하나(채점 없는 시험지는 맞춤 대책 없이 열) · 모두 접기/펼치기", async () => {
+    await openPaper(detail());
+    fireEvent.click(screen.getByRole("tab", { name: "학습 대책" }));
+    const tab = within(screen.getByRole("region", { name: "학습 대책" }));
+    const heads = tab
+      .getAllByRole("button", { expanded: true })
+      .map((b) => b.textContent ?? "");
+    expect(heads).toHaveLength(10);
+    expect(heads[0]).toContain("출제 영역별 상세 분석");
+    expect(heads.some((h) => h.includes("서술형 대비 전략"))).toBe(true);
+    expect(heads.some((h) => h.includes("맞춤형"))).toBe(false);
+    fireEvent.click(tab.getByRole("button", { name: "모든 섹션 접기" }));
+    expect(tab.queryAllByRole("button", { expanded: true })).toHaveLength(0);
+    expect(tab.getAllByRole("button", { expanded: false })).toHaveLength(10);
     expect(
-      screen.queryByRole("region", { name: "AI 시험 총평" }),
-    ).not.toBeInTheDocument();
+      tab.getByRole("button", { name: "모든 섹션 펼치기" }),
+    ).toBeInTheDocument();
   });
 
   it("난이도 교정 — 화면을 먼저 바꾸고 그 분석 id 로 PATCH", async () => {
@@ -628,5 +683,357 @@ describe("올리기", () => {
     expect(
       screen.getByRole("button", { name: "분석 실행" }),
     ).toBeInTheDocument();
+  });
+});
+
+describe("AI 시험 총평(ea-commentary)", () => {
+  it("총평이 없으면 [총평지 생성] — 주변 · 연도 비교 칸을 실어 부르고, 끝나면 알림과 다시 읽기", async () => {
+    const none = detail({
+      schoolId: "s1",
+      commentary: { state: "none", overallComment: null, result: null },
+    });
+    let reads = 0;
+    await openPaper(none, (c) => {
+      if (
+        c.method === "GET" &&
+        c.url.startsWith("/api/exam-analysis/nearby-count?")
+      )
+        return ok({
+          data: {
+            nearbyCount: 2,
+            yearCount: 0,
+            nearbySchools: ["가 학교", "나 학교"],
+            years: [],
+          },
+        });
+      if (
+        c.method === "POST" &&
+        c.url === "/api/exam-analysis/p1/analyze-extended"
+      )
+        return commentaryDone();
+      if (c.method === "GET" && c.url === "/api/exam-analysis/p1") {
+        reads += 1;
+        return ok({ data: reads > 1 ? detail({ schoolId: "s1" }) : none });
+      }
+      return templateRoute(c);
+    });
+    const bar = screen.getByRole("region", { name: "AI 시험 총평" });
+    expect(
+      within(bar).getByText(
+        "시험 전체에 대한 전문가 수준의 종합 평가를 받아보세요",
+      ),
+    ).toBeInTheDocument();
+    const nearby = await within(bar).findByRole("checkbox", { name: /주변/ });
+    await waitFor(() => expect(nearby).toBeChecked());
+    expect(within(bar).getByText("(2교)")).toBeInTheDocument();
+    expect(nearby.closest("label")).toHaveAttribute(
+      "title",
+      "포함 학교: 가 학교, 나 학교",
+    );
+    const year = within(bar).getByRole("checkbox", { name: /연도/ });
+    expect(year).toBeDisabled();
+    expect(year).not.toBeChecked();
+    fireEvent.click(within(bar).getByRole("button", { name: "총평지 생성" }));
+    expect(
+      await screen.findByText("총평이 생성되었습니다"),
+    ).toBeInTheDocument();
+    expect(
+      calls.find((c) => c.url.endsWith("/analyze-extended"))!.body,
+    ).toEqual({
+      agents: ["commentary"],
+      forceRegenerate: false,
+      includeNearby: true,
+      includeYearCompare: true,
+    });
+    // 다시 읽은 시험지에는 총평이 있다 — 띠가 바뀐다
+    expect(
+      await within(bar).findByRole("button", { name: "블로그용 총평지" }),
+    ).toBeInTheDocument();
+  });
+
+  it("총평 만들기가 응답 안에서 실패하면 서버 문장을 알린다", async () => {
+    await openPaper(
+      detail({
+        commentary: { state: "none", overallComment: null, result: null },
+      }),
+      (c) =>
+        c.method === "POST"
+          ? ok({
+              data: [
+                {
+                  agentType: "commentary",
+                  status: "failed",
+                  error: "총평을 만들지 못했습니다.",
+                },
+              ],
+            })
+          : undefined,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "총평지 생성" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "총평을 만들지 못했습니다.",
+    );
+  });
+
+  it("배점이 빠진 문항이 있으면 [총평지 생성]이 막히고 무엇을 채울지 적는다", async () => {
+    await openPaper(
+      detail({
+        commentary: { state: "none", overallComment: null, result: null },
+        analysis: {
+          ...detail().analysis!,
+          questions: [q(1), q(2, { points: null })],
+          totalPoints: 5,
+        },
+      }),
+    );
+    const bar = screen.getByRole("region", { name: "AI 시험 총평" });
+    expect(
+      within(bar).getByRole("button", { name: "총평지 생성" }),
+    ).toBeDisabled();
+    expect(
+      within(bar).getByText("총평지 생성 전 다음을 완성하세요:"),
+    ).toBeInTheDocument();
+    expect(
+      within(bar).getByText("1개 문항의 배점이 미인식 상태"),
+    ).toBeInTheDocument();
+  });
+
+  it("[재분석](총평) — 다시 만들기라 forceRegenerate 를 싣는다", async () => {
+    await openPaper(detail(), (c) =>
+      c.method === "POST" ? commentaryDone() : templateRoute(c),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "재분석" }));
+    expect(
+      await screen.findByText("총평이 생성되었습니다"),
+    ).toBeInTheDocument();
+    expect(
+      calls.find((c) => c.url.endsWith("/analyze-extended"))!.body,
+    ).toMatchObject({ forceRegenerate: true });
+  });
+
+  it("시험지 분석이 도는 동안에는 총평을 만들지 않는다(바뀔 분석본에 붙지 않게)", async () => {
+    await openPaper(detail({ status: "ANALYZING" }), templateRoute);
+    const bar = screen.getByRole("region", { name: "AI 시험 총평" });
+    expect(within(bar).getByRole("button", { name: "재분석" })).toBeDisabled();
+    expect(
+      within(bar).getByRole("button", { name: "블로그용 총평지" }),
+    ).toBeEnabled();
+  });
+
+  it("템플릿 — 테마를 바꿔 저장하면 이 분석본 전용으로 PUT(지점 기본값 칸 없음)", async () => {
+    await openPaper(detail(), (c) =>
+      c.method === "PUT" && c.url === "/api/exam-analysis/p1/template"
+        ? ok({
+            data: {
+              config: (c.body as { config: unknown }).config,
+              source: "analysis",
+            },
+          })
+        : templateRoute(c),
+    );
+    const bar = screen.getByRole("region", { name: "AI 시험 총평" });
+    fireEvent.click(within(bar).getByRole("button", { name: "펼치기" }));
+    fireEvent.click(await within(bar).findByRole("button", { name: "템플릿" }));
+    const drawer = screen.getByRole("complementary", { name: "총평 템플릿" });
+    expect(
+      within(drawer).getByText("기본 템플릿을 사용 중입니다"),
+    ).toBeInTheDocument();
+    expect(within(drawer).getByRole("button", { name: "저장" })).toBeDisabled();
+    const theme = within(drawer)
+      .getAllByRole("button", { pressed: false })
+      .find((b) => b.hasAttribute("data-swatch"))!;
+    fireEvent.click(theme);
+    expect(theme).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(within(drawer).getByRole("button", { name: "저장" }));
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("complementary", { name: "총평 템플릿" }),
+      ).not.toBeInTheDocument(),
+    );
+    const put = calls.find((c) => c.method === "PUT")!;
+    expect(Object.keys(put.body as object)).toEqual(["config"]);
+    expect(
+      (put.body as { config: { themeId: string } }).config.themeId,
+    ).not.toBe(DEFAULT_TEMPLATE.themeId);
+  });
+
+  it("[블로그용 총평지] — 접혀 있으면 펼쳐 블록마다 찍어 올리고, 클립보드에 쓰고, 복사를 한 번 센다", async () => {
+    const heights = Object.getOwnPropertyDescriptor(
+      HTMLElement.prototype,
+      "offsetHeight",
+    );
+    Object.defineProperty(HTMLElement.prototype, "offsetHeight", {
+      configurable: true,
+      get: () => 100,
+    });
+    const write = vi.fn(async () => {});
+    vi.stubGlobal(
+      "ClipboardItem",
+      class {
+        constructor(public items: Record<string, Blob>) {}
+      },
+    );
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { write },
+    });
+    try {
+      let uploads = 0;
+      await openPaper(detail(), (c) => {
+        if (
+          c.method === "POST" &&
+          c.url === "/api/exam-analysis/p1/upload-section-image"
+        ) {
+          uploads += 1;
+          return ok({
+            data: { url: `https://figures.example/s${uploads}.png` },
+          });
+        }
+        if (
+          c.method === "POST" &&
+          c.url === "/api/exam-analysis/p1/article-copy"
+        )
+          return ok({ data: { ok: true } });
+        return templateRoute(c);
+      });
+      const bar = screen.getByRole("region", { name: "AI 시험 총평" });
+      fireEvent.click(
+        within(bar).getByRole("button", { name: "블로그용 총평지" }),
+      );
+      expect(
+        await within(bar).findByRole("status", {}, { timeout: 4000 }),
+      ).toBeInTheDocument();
+      await waitFor(() => expect(write).toHaveBeenCalledTimes(1), {
+        timeout: 4000,
+      });
+      const blocks = bar.querySelector(".v3")!.children.length;
+      expect(blocks).toBeGreaterThan(0);
+      expect(domToPng).toHaveBeenCalledTimes(uploads);
+      expect(uploads).toBeGreaterThan(0);
+      await waitFor(() =>
+        expect(
+          calls.filter((c) => c.url.endsWith("/article-copy")),
+        ).toHaveLength(1),
+      );
+      expect(
+        within(bar).getByRole("button", { name: "블로그용 총평지" }),
+      ).toBeEnabled();
+    } finally {
+      if (heights)
+        Object.defineProperty(HTMLElement.prototype, "offsetHeight", heights);
+      Reflect.deleteProperty(navigator, "clipboard");
+    }
+  });
+
+  it("총평이 있는 시험지의 재분석 띠에만 «총평도 다시 만듭니다» 한 줄", async () => {
+    const stale = (commentary: ExamPaperDetail["commentary"]) =>
+      detail({
+        commentary,
+        analysis: { ...detail().analysis!, modelVersion: "x / prompt v1.5.2" },
+      });
+    await openPaper(stale(detail().commentary), templateRoute);
+    expect(
+      screen.getByText(
+        "기존 분석 결과는 지우고 다시 분석합니다. 총평이 있던 시험지는 총평도 다시 만듭니다.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("총평이 없는 시험지의 재분석 띠에는 그 줄이 없다", async () => {
+    await openPaper(
+      detail({
+        commentary: { state: "none", overallComment: null, result: null },
+        analysis: { ...detail().analysis!, modelVersion: "x / prompt v1.5.2" },
+      }),
+    );
+    expect(
+      screen.getByText(/이전 버전\(v1\.5\.2\)으로 분석된 시험지입니다/),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(
+        "기존 분석 결과는 지우고 다시 분석합니다. 총평이 있던 시험지는 총평도 다시 만듭니다.",
+      ),
+    ).not.toBeInTheDocument();
+  });
+
+  it("총평이 있던 시험지를 재분석하면 메타 → 총평(다시 만들기 · 비교 둘 다)을 잇는다", async () => {
+    const stale = detail({
+      analysis: { ...detail().analysis!, modelVersion: "x / prompt v1.5.2" },
+    });
+    let analyzed = false;
+    await openPaper(stale, (c) => {
+      if (c.method === "POST" && c.url === "/api/exam-analysis/p1/analyze") {
+        analyzed = true;
+        return ok({ data: { analysisId: "a2" } });
+      }
+      if (
+        c.method === "POST" &&
+        c.url === "/api/exam-analysis/p1/generate-metadata"
+      )
+        return ok({ data: { ok: true } });
+      if (
+        c.method === "POST" &&
+        c.url === "/api/exam-analysis/p1/analyze-extended"
+      )
+        return commentaryDone();
+      if (analyzed && c.method === "GET" && c.url === "/api/exam-analysis/p1")
+        return ok({ data: detail() });
+      return templateRoute(c);
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: "최신 버전으로 재분석" }),
+    );
+    expect(
+      await screen.findByText("분석 + V3 총평 자동 생성 완료"),
+    ).toBeInTheDocument();
+    const posts = calls.filter((c) => c.method === "POST").map((c) => c.url);
+    expect(posts).toEqual([
+      "/api/exam-analysis/p1/analyze",
+      "/api/exam-analysis/p1/generate-metadata",
+      "/api/exam-analysis/p1/analyze-extended",
+    ]);
+    expect(
+      calls.find((c) => c.url.endsWith("/analyze-extended"))!.body,
+    ).toEqual({
+      agents: ["commentary"],
+      forceRegenerate: true,
+      includeNearby: true,
+      includeYearCompare: true,
+    });
+  });
+
+  it("처음 분석 뒤(총평 없음)에는 메타만 만들고 [총평지 생성]을 기다린다", async () => {
+    const pending = detail({
+      status: "PENDING",
+      analysisStep: 0,
+      analysis: null,
+      commentary: { state: "none", overallComment: null, result: null },
+    });
+    let analyzed = false;
+    await openPaper(pending, (c) => {
+      if (c.method === "POST" && c.url === "/api/exam-analysis/p1/analyze") {
+        analyzed = true;
+        return ok({ data: { analysisId: "a1" } });
+      }
+      if (
+        c.method === "POST" &&
+        c.url === "/api/exam-analysis/p1/generate-metadata"
+      )
+        return ok({ data: { ok: true } });
+      if (analyzed && c.method === "GET" && c.url === "/api/exam-analysis/p1")
+        return ok({
+          data: detail({
+            commentary: { state: "none", overallComment: null, result: null },
+          }),
+        });
+      return undefined;
+    });
+    fireEvent.click(screen.getByRole("button", { name: "분석 실행" }));
+    expect(
+      await screen.findByText(
+        "V3 총평 준비 완료 — [총평지 생성]을 누르면 빠르게 생성됩니다",
+      ),
+    ).toBeInTheDocument();
+    expect(calls.some((c) => c.url.endsWith("/analyze-extended"))).toBe(false);
   });
 });

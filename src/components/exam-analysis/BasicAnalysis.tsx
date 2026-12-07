@@ -829,54 +829,6 @@ export function SchoolStats({
   );
 }
 
-/* ───────────── AI 시험 총평 띠 — CommentarySection(접힘) · 읽기만 ───────────── */
-
-/** 저장된 총평을 접어 두고 펼쳐 읽는다. 만들기 · 다시 만들기 · 블로그용 총평지 · 주변 · 연도 비교는
- *  다른 갈래(ea-commentary)의 일이라 여기에는 단추를 두지 않는다. 총평이 없으면 띠 자체를 그리지 않는다. */
-export function CommentaryBar({ comment }: { comment: string }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <section
-      className={b.commentary}
-      data-open={open || undefined}
-      aria-label="AI 시험 총평"
-    >
-      <div className={b.commentaryHead}>
-        <div className={b.commentaryTitle}>
-          <span>
-            <strong>AI 시험 총평</strong>
-            {open && <small>전문가 수준의 종합 평가 및 인사이트</small>}
-          </span>
-        </div>
-        <div className={b.commentaryControls}>
-          <button
-            type="button"
-            className={`${b.mini} ${b.iconBtn}`}
-            aria-expanded={open}
-            aria-label={open ? "접기" : "펼치기"}
-            onClick={() => setOpen((v) => !v)}
-          >
-            <span className={b.chev} data-open={open || undefined}>
-              <Icon name="down" size={16} />
-            </span>
-          </button>
-        </div>
-      </div>
-      {open && (
-        <div className={b.commentaryBody}>
-          {comment
-            .split(/\n{2,}/)
-            .map((para) => para.trim())
-            .filter(Boolean)
-            .map((para, i) => (
-              <p key={i}>{para}</p>
-            ))}
-        </div>
-      )}
-    </section>
-  );
-}
-
 /* ───────────── 기본 분석 ① 신뢰도 줄 ───────────── */
 
 function ConfidenceRow({ qs }: { qs: readonly AQ[] }) {
@@ -2474,7 +2426,7 @@ export function BasicAnalysis({
   );
 }
 
-/** PaperHead · SchoolStats · CommentaryBar 도 같은 틀(.root) 안에 넣어 쓴다 */
+/** PaperHead · SchoolStats · 총평 띠(`commentary/CommentarySection`)도 같은 틀(.root) 안에 넣어 쓴다 */
 export function PaperFrame({ children }: { children: ReactNode }) {
   return <div className={`${b.root} ${b.frame}`}>{children}</div>;
 }

@@ -663,25 +663,6 @@
 .chev[data-open] {
   transform: rotate(180deg);
 }
-.commentaryBody {
-  display: grid;
-  gap: 6px;
-  margin-top: 14px;
-  padding: 14px 16px;
-  border: 1px solid var(--ba-line);
-  border-radius: 8px;
-  background: var(--learn-bg);
-}
-.commentaryBody p {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.8;
-  word-break: keep-all;
-}
-.commentaryBody small {
-  color: var(--learn-muted);
-  font-size: 12px;
-}
 
 /* ───────── ① 신뢰도 줄 ───────── */
 .confRow {

@@ -28,13 +28,16 @@ import type { AnalysisCompleteness } from "@/lib/exam-analysis/types";
 import { toAQ, toQuestionPatch, topicGroupsOf, type AQ } from "./analysisView";
 import {
   BasicAnalysis,
-  CommentaryBar,
   PaperFrame,
   PaperHead,
   SchoolStats,
 } from "./BasicAnalysis";
+import { CommentarySection } from "./commentary/CommentarySection";
+import { prepareCommentaryAfterAnalysis } from "./commentary/commentaryRuns";
 import {
   analyzeExamPaper,
+  generateCommentary,
+  generateCommentaryMetadata,
   listExamPapers,
   patchExamQuestion,
   readExamPaper,
@@ -42,6 +45,7 @@ import {
   type ExamListParams,
 } from "./examAnalysisClient";
 import s from "./ExamAnalysisView.module.css";
+import { StudyStrategyTab } from "./StudyStrategyTab";
 import { UploadForm } from "./UploadForm";
 import { SchoolTrendsPanel } from "./trends/SchoolTrendsPanel";
 
@@ -510,14 +514,15 @@ function ListScreen({
 /* ───────────── 시험지 한 장 — mathlab 시험지 화면 그대로(BasicAnalysis.tsx) ───────────── */
 
 /** 문항 탭 — 탭을 하나 더하려면 이 차례에 한 줄을 더하고 아래 `PaperScreen` 의 본문 분기에 그 탭을 그린다.
- *  «학습 대책»은 다른 갈래(ea-commentary)가 여기에 더한다(지금은 그리지 않는다 — 거짓 탭 없음). */
-type Sub = "basic" | "comments";
+ *  «학습 대책»은 mathlab 의 셋째 탭(수학 · 절 열하나 — `StudyStrategyTab`). */
+type Sub = "basic" | "comments" | "strategy";
 function paperTabs(
   qs: readonly AQ[],
 ): readonly (readonly [Sub, string, string?])[] {
   return [
     ["basic", "기본 분석"],
     ["comments", "AI 코멘트", String(qs.filter((q) => q.comment).length)],
+    ["strategy", "학습 대책"],
   ];
 }
 
@@ -642,19 +647,43 @@ function PaperScreen({
 
   const analysis = detail.analysis;
   const startAnalysis = async () => {
+    // 총평이 있던 시험지의 재분석이면 총평까지 다시 만든다(mathlab «재분석 = 완전 최신화» — ea-commentary)
+    const hadCommentary = detail.commentary.state !== "none";
     setRun({ startedAt: Date.now() });
     setRunError(null);
+    let analyzed = false;
     try {
       await analyzeExamPaper(detail.id);
+      analyzed = true;
     } catch (error) {
       setRunError(
         error instanceof Error ? error.message : "분석하지 못했습니다.",
       );
     } finally {
       setRun(null);
-      readExamPaper(detail.id).then(setDetail, () => {});
     }
+    const fresh = await readExamPaper(detail.id).catch(() => null);
+    if (fresh) setDetail(fresh);
+    // 분석이 끝나면 총평 바탕(메타)을 미리 만든다 — 사전 게이트를 지날 때만(ea-commentary)
+    if (analyzed && fresh?.analysis)
+      void prepareCommentaryAfterAnalysis(
+        fresh.id,
+        {
+          hadCommentary,
+          questions: fresh.analysis.questions,
+          totalPoints: fresh.analysis.totalPoints,
+          summary: fresh.analysis.summary,
+        },
+        { generateCommentary, generateCommentaryMetadata },
+      ).then((notice) => {
+        if (notice) readExamPaper(fresh.id).then(setDetail, () => {});
+      });
   };
+  const refreshDetail = () => {
+    readExamPaper(detail.id).then(setDetail, () => {});
+  };
+  // 재분석은 이 분석본에 매인 총평을 지우고(템플릿만 남는다) 끝나면 총평을 다시 만든다(mathlab 그대로) — 총평이 있을 때 한 줄로 알린다
+  const reanalysisRebuildsCommentary = detail.commentary.state === "ready";
   const onPatch = (no: string, patch: Partial<AQ>) => {
     if (!analysis) return;
     const body = toQuestionPatch(patch, analysis.id);
@@ -784,9 +813,13 @@ function PaperScreen({
       {analysis && (
         <>
           <SchoolStats stats={detail.examStats} onSave={onSaveStats} />
-          {detail.commentary.overallComment && (
-            <CommentaryBar comment={detail.commentary.overallComment} />
-          )}
+          <CommentarySection
+            key={detail.id}
+            detail={detail}
+            staleVersion={stale ? (version ?? "구버전") : null}
+            analyzing={analyzing}
+            onRefresh={refreshDetail}
+          />
           {!analyzing && stale && (
             <div className={s.alert} role="status">
               <strong>
@@ -798,6 +831,12 @@ function PaperScreen({
                 있습니다. 재분석으로 최신 분석을 받으세요. 재분석이 실패하면
                 지금 분석이 그대로 남습니다.
               </span>
+              {reanalysisRebuildsCommentary && (
+                <span>
+                  기존 분석 결과는 지우고 다시 분석합니다. 총평이 있던 시험지는
+                  총평도 다시 만듭니다.
+                </span>
+              )}
               <button
                 type="button"
                 className={w.outlineButton}
@@ -823,6 +862,12 @@ function PaperScreen({
                   누락된 자리에 임시 문항 {completeness.filledQuestions}개를
                   추가해 두었습니다. 시험지와 대조해 직접 채우거나, 재분석으로
                   다시 시도하세요.
+                </span>
+              )}
+              {reanalysisRebuildsCommentary && (
+                <span>
+                  기존 분석 결과는 지우고 다시 분석합니다. 총평이 있던 시험지는
+                  총평도 다시 만듭니다.
                 </span>
               )}
               <button
@@ -857,6 +902,9 @@ function PaperScreen({
             />
           )}
           {sub === "comments" && <CommentList qs={qs} />}
+          {sub === "strategy" && (
+            <StudyStrategyTab questions={analysis.questions} />
+          )}
         </>
       )}
     </PaperFrame>

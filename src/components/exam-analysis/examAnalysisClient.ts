@@ -158,3 +158,93 @@ export async function uploadExamPaper(
   );
   return created.data.id;
 }
+
+// ── 총평 · 블로그용 총평지(ea-commentary — mathlab 의 켜진 길 그대로) ──
+
+/** 총평 만들기 — 응답 본문은 그대로 돌려준다(성패는 `readCommentaryOutcome` 이 읽는다) */
+export function generateCommentary(
+  id: string,
+  body: {
+    forceRegenerate: boolean;
+    includeNearby: boolean;
+    includeYearCompare: boolean;
+  },
+) {
+  return call<unknown>(
+    `/api/exam-analysis/${encodeURIComponent(id)}/analyze-extended`,
+    json("POST", { agents: ["commentary"], ...body }),
+  );
+}
+
+/** 총평 바탕(메타) 미리 만들기 — 분석이 끝난 뒤 한 번(mathlab `ExamAnalysisClient` 의 ① 단계) */
+export function generateCommentaryMetadata(id: string) {
+  return call<unknown>(
+    `/api/exam-analysis/${encodeURIComponent(id)}/generate-metadata`,
+    { method: "POST" },
+  );
+}
+
+export type ExamNearbyCount = {
+  nearbyCount: number;
+  yearCount: number;
+  nearbySchools: string[];
+  years: string[];
+};
+export async function readNearbyCount(paper: {
+  id: string;
+  schoolId: string;
+  grade: string;
+}) {
+  const search = new URLSearchParams({
+    schoolId: paper.schoolId,
+    grade: paper.grade,
+    examPaperId: paper.id,
+  });
+  return (
+    await call<{ data: ExamNearbyCount }>(
+      `/api/exam-analysis/nearby-count?${search}`,
+    )
+  ).data;
+}
+
+export async function readCommentaryTemplate(id: string) {
+  return (
+    await call<{ data: { config: unknown; source: "analysis" | "default" } }>(
+      `/api/exam-analysis/${encodeURIComponent(id)}/template`,
+    )
+  ).data;
+}
+
+/** 템플릿 저장 — 지점 기본값 칸은 싣지 않는다(리드 2026-12-07 «화면 쪽 저장 요청에서 그 칸을 아예 빼라») */
+export async function saveCommentaryTemplate(id: string, config: unknown) {
+  return (
+    await call<{ data: { config: unknown; source: "analysis" } }>(
+      `/api/exam-analysis/${encodeURIComponent(id)}/template`,
+      json("PUT", { config }),
+    )
+  ).data;
+}
+
+/** 블로그용 총평지 그림 한 장 올리기 — 공개 주소(실패하면 null) */
+export async function uploadBlogSheetImage(
+  id: string,
+  section: string,
+  dataUrl: string,
+) {
+  try {
+    const res = await call<{ data?: { url?: unknown } }>(
+      `/api/exam-analysis/${encodeURIComponent(id)}/upload-section-image`,
+      json("POST", { section, dataUrl }),
+    );
+    return typeof res?.data?.url === "string" ? res.data.url : null;
+  } catch {
+    return null;
+  }
+}
+
+/** 복사 셈 — 결과를 기다리지 않는다 */
+export function countBlogSheetCopy(id: string) {
+  void fetch(`/api/exam-analysis/${encodeURIComponent(id)}/article-copy`, {
+    method: "POST",
+  }).catch(() => {});
+}
