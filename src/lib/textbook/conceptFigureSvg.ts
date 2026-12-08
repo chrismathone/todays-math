@@ -132,6 +132,7 @@ export function styleConceptFigureSvg(svg: string): string {
           .find(([, name]) => name === "data-figure-emphasis")?.[2]
           ?.slice(1, -1)
       : undefined;
+    const tone = /\sdata-figure-tone=["'](hatch|muted)["']/.exec(tag)?.[1];
     // The math label group supplies color to its currentColor glyphs.
     const emphasizedPaint = tag.startsWith("<path ")
       ? "stroke"
@@ -141,6 +142,10 @@ export function styleConceptFigureSvg(svg: string): string {
     return tag.replace(ATTRIBUTE, (attribute, name: string, quoted: string) => {
       if (name !== "stroke" && name !== "fill" && name !== "color")
         return attribute;
+      if (tone === "hatch" && name === "stroke")
+        return ' stroke="var(--tb-figure-hatch)"';
+      if (tone === "muted" && name === emphasizedPaint)
+        return ` ${name}="var(--tb-figure-muted)"`;
       if (emphasis && name === emphasizedPaint)
         return ` ${name}="var(--tb-figure-emphasis${emphasis === "2" ? "-2" : ""})"`;
       const value = quoted.slice(1, -1).trim();

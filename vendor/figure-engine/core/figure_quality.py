@@ -205,11 +205,11 @@ _TAG_ATTRS = {
     "circle": _COMMON_ATTRS | {"cx", "cy", "r"},
     "ellipse": _COMMON_ATTRS | {"cx", "cy", "rx", "ry"},
     "line": _COMMON_ATTRS | {"x1", "y1", "x2", "y2"},
-    "path": _COMMON_ATTRS | {"d", "data-region", "data-figure-emphasis"},
+    "path": _COMMON_ATTRS | {"d", "data-region", "data-figure-emphasis", "data-figure-tone"},
     "polygon": _COMMON_ATTRS | {"points"},
     "polyline": _COMMON_ATTRS | {"points"},
     "rect": _COMMON_ATTRS | {"x", "y", "width", "height", "rx", "ry"},
-    "text": _COMMON_ATTRS | _TEXT_ATTRS | {"data-figure-emphasis"},
+    "text": _COMMON_ATTRS | _TEXT_ATTRS | {"data-figure-emphasis", "data-figure-tone"},
     "tspan": _COMMON_ATTRS | _TEXT_ATTRS,
     "title": frozenset(),
     "desc": frozenset(),
@@ -593,6 +593,9 @@ def _validate_attr(tag: str, name: str, value: str) -> None:
     elif name == "data-figure-emphasis":
         if value not in {"1", "2"}:
             raise SvgSecurityError("data-figure-emphasis must be 1 or 2")
+    elif name == "data-figure-tone":
+        if (tag, value) not in {("path", "hatch"), ("text", "muted")}:
+            raise SvgSecurityError("data-figure-tone must match a hatch path or muted text")
     elif name == "data-mj":
         # 라벨 원문. 마크업을 만들 수 있는 글자는 막는다 — 이 값은 그대로 SVG 에
         # 실려 나가고, TS 가 읽어서 조판한다.

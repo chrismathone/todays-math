@@ -165,7 +165,9 @@ FigureSpec v2 에 **없는 것**: 수 모형, 수 카드, 연산 상자, 곱셈�
 | `numberLine` | 수직선. `min`/`step`/`tick`/`blanks` 소수 눈금 |
 | `clocks` | 아날로그 시계 한 개 이상 |
 | `table` | 머리+행 표. **viewBox 폭 ≤240**. 열 폭은 **내용에 비례** 배분 — 못 담으면 던진다.<br>`align`("center"/"left", 열별 배열 가능) — 줄기와 잎의 «잎»은 왼쪽 |
+| `tableStack` | 두 표를 한 그림 안에 위아래로 배치한다. `tables`에 `version`·`kind`를 뺀 표 옵션을 각각 넣는다. `columnTitle`, `shadeColumns`, `hatchColumns`(옅은 빗금), `mutedColumns`(옅은 글자)는 표마다 지정한다. 열 번호는 첫 열부터 0으로 센다. 같은 색을 쓰려면 두 표에 같은 `shadeTone`을 준다. `hatchColumns`·`mutedColumns`는 단독 `table`에서도 쓴다. |
 | `tape` | 길이 막대. 치수는 엔진 A `measured()`(점선 `6 4` + halo 라벨) |
+| `segmentLine` | 가로 선분 하나. `segments`의 `length`는 구간 폭의 비율을 정한다. 구간 사이에 세로 눈금을 긋고 `above`·`below` 라벨을 붙인다. `startLabel`·`endLabel`은 양 끝, `braceLabel`은 선분 전체를 묶는 아래 중괄호에 놓는다. 한글·수식 혼합 라벨은 `tapeRows`처럼 별도 문자열로 나눌 수 있다. |
 | `dotGrid` | 점 배열 (묶음) |
 | `boxedList` | ①②③ 목록 상자 |
 | `pills` | 가로 알약 + 화살표 |

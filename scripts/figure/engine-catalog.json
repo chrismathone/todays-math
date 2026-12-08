@@ -541,16 +541,28 @@
         "columnArrows",
         "columnTitle",
         "equalDataColumns",
+        "hatchColumns",
         "headerColumn",
         "headerFill",
+        "label_metrics",
         "maxWidth",
+        "mutedColumns",
         "rowArrows",
         "rowEndLabels",
         "shadeCells",
         "shadeColumns",
         "shadeTone"
       ],
-      "help": "Cell marks use [row, column] indices in the rendered grid, starting at 0.\n\nheaders:null omits the top row; with headers, row 0 is the header.\nshadeCells paints selected cells; shadeColumns takes zero-based column indices and paints\nthe entire columns, including headers. circleCells draws rounded rings around selected labels.\nshadeTone optionally selects light, medium or dark for the marked cells and columns.\nheaderFill:false removes the default header color; headerColumn:true bolds the first body column.\ncolumnTitle (string) sits above the data columns. rowEndLabels (one string per body row,\nor \"\" for no label) places text outside the right edge.\nmaxWidth (integer 240–480, default 240) allows a wider table. equalDataColumns:true gives\nthe value columns equal widths, excluding the first column when headerColumn:true.\ncolumnArrows takes [{from, to, label, dashed?}]: adjacent zero-based columns, rightward,\none per gap. dashed defaults to false. Arrows and captions sit below the bottom row.\nrowArrows takes [{from, to, label}] with distinct zero-based rows in the rendered grid.\nIt connects the row centers on the right of the table and labels each arrow once."
+      "help": "Cell marks use [row, column] indices in the rendered grid, starting at 0.\n\nheaders:null omits the top row; with headers, row 0 is the header.\nshadeCells paints selected cells; shadeColumns takes zero-based column indices and paints\nthe entire columns, including headers. circleCells draws rounded rings around selected labels.\nhatchColumns adds pale diagonal strokes; mutedColumns lightens the text. The two lists\nare independent and use the same zero-based indices, including the row-head column.\nshadeTone optionally selects light, medium or dark for the marked cells and columns.\nheaderFill:false removes the default header color; headerColumn:true bolds the first body column.\ncolumnTitle (string) sits above the data columns. rowEndLabels (one string per body row,\nor \"\" for no label) places text outside the right edge.\nmaxWidth (integer 240–480, default 240) allows a wider table. equalDataColumns:true gives\nthe value columns equal widths, excluding the first column when headerColumn:true.\ncolumnArrows takes [{from, to, label, dashed?}]: adjacent zero-based columns, rightward,\none per gap. dashed defaults to false. Arrows and captions sit below the bottom row.\nrowArrows takes [{from, to, label}] with distinct zero-based rows in the rendered grid.\nIt connects the row centers on the right of the table and labels each arrow once.\nThe server supplies label_metrics for typeset labels in marked tables."
+    },
+    "tableStack": {
+      "required": [
+        "tables"
+      ],
+      "optional": [
+        "label_metrics"
+      ],
+      "help": "Two vertically stacked tables, centered independently in one SVG.\n\ntables: exactly two table objects (headers, rows, and table options, without version or kind).\nA table's columnTitle, shadeColumns, hatchColumns and mutedColumns apply only to that table.\nUse the same shadeTone in both tables for a visual match. The server supplies label_metrics."
     },
     "vesselRow": {
       "required": [
@@ -593,6 +605,18 @@
         "label_metrics"
       ],
       "help": "Several tape bars with the same left edge and scale (rows 1–5).\n\nrows: [{label?, cells:[{length, label?, shade?, dashed?}], shades?:[{from,to,shade}]}].\nCells are contiguous. shades overlays a range measured from the row's left edge.\nbraces: [{row, side:\"above\"|\"below\", from, to, label}] in the same length units.\nguides: [{at,fromRow,toRow}] mark a length in the gaps between rows. Rows are zero-based.\nLabels are strings or arrays of lines. A line can be an array of text/math runs.\nshade is light, medium or dark. The server supplies label_metrics for typeset labels."
+    },
+    "segmentLine": {
+      "required": [
+        "segments"
+      ],
+      "optional": [
+        "braceLabel",
+        "endLabel",
+        "label_metrics",
+        "startLabel"
+      ],
+      "help": "One horizontal segment with vertical ticks at its endpoints and divisions.\n\nsegments: 1–10 {length, above?, below?} objects in left-to-right order. The positive\nlengths set relative widths and are never printed. Optional startLabel and endLabel sit\noutside the endpoints. Optional braceLabel draws a brace below the entire segment.\nLabels use tapeRows strings or arrays of lines, with each line either a string or a\nlist of text/math runs. The server supplies label_metrics."
     },
     "dotGrid": {
       "required": [

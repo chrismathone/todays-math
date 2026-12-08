@@ -15,8 +15,8 @@ import json as _json
 import math
 import os as _os
 import re
-from html import escape
-from typing import Any, Mapping
+from html import escape, unescape
+from typing import Any, Callable, Mapping
 
 INK = "#111111"
 PAPER = "#ffffff"
@@ -58,10 +58,12 @@ KIND_FIELDS: dict[str, frozenset[str]] = {
     "numberLine": frozenset({"max"}),
     "clocks": frozenset({"items"}),
     "table": frozenset({"headers", "rows"}),
+    "tableStack": frozenset({"tables"}),
     "vesselRow": frozenset({"items"}),
     "balance": frozenset({"left", "right"}),
     "tape": frozenset({"length", "label"}),
     "tapeRows": frozenset({"rows"}),
+    "segmentLine": frozenset({"segments"}),
     "dotGrid": frozenset({"rows", "cols"}),
     "boxedList": frozenset({"items"}),
     "pills": frozenset({"items"}),
@@ -91,6 +93,8 @@ OPTIONAL: dict[str, frozenset[str]] = {
     ),
     "tape": frozenset({"unit", "segments"}),
     "tapeRows": frozenset({"guides", "braces", "label_metrics"}),
+    "segmentLine": frozenset({"startLabel", "endLabel", "braceLabel", "label_metrics"}),
+    "tableStack": frozenset({"label_metrics"}),
     "boxedList": frozenset({"marks"}),
     "pointGrid": frozenset({"lines", "square"}),
     "fracPie": frozenset({"start", "fill"}),
@@ -100,6 +104,7 @@ OPTIONAL: dict[str, frozenset[str]] = {
     "table": frozenset({
         "align", "shadeCells", "shadeColumns", "shadeTone", "circleCells", "headerFill", "headerColumn",
         "columnTitle", "rowEndLabels", "maxWidth", "equalDataColumns", "columnArrows", "rowArrows",
+        "hatchColumns", "mutedColumns", "label_metrics",
     }),
 }
 
@@ -126,6 +131,8 @@ def validate_elementary(spec: Mapping[str, Any]) -> str:
         raise ValueError(f"빠진 키: {', '.join(sorted(missing))}")
     if kind == "table":
         _validate_table(spec)
+    elif kind == "tableStack":
+        _validate_table_stack(spec)
     elif kind == "longDivision":
         _validate_long_division(spec)
     elif kind == "vesselRow":
@@ -136,6 +143,8 @@ def validate_elementary(spec: Mapping[str, Any]) -> str:
         _validate_clock_annotations(spec["items"])
     elif kind == "tapeRows":
         _validate_tape_rows(spec)
+    elif kind == "segmentLine":
+        _validate_segment_line(spec)
     return kind
 
 
@@ -143,7 +152,9 @@ def render_elementary(spec: Mapping[str, Any]) -> str:
     return _RENDER[validate_elementary(spec)](spec)
 
 
-def _svg(w: float, h: float, body: str) -> str:
+def _svg(
+    w: float, h: float, body: str, *, label_metrics: Mapping[str, list[float]] | None = None,
+) -> str:
     """viewBox 는 **그린 것을 모두 담는다** (09 §4-14).
 
     kind 마다 여백을 손으로 맞추면 도형이 조금만 달라져도 같은 결함이 다시 난다 —
@@ -165,7 +176,7 @@ def _svg(w: float, h: float, body: str) -> str:
     #       딱 붙여 놓은 축 이름표(x=0)가 밀려 그림 전체가 넓어지고, 폭을 박는
     #       kind(통계·좌표평면)가 「폭이 벌어졌다」로 던진다(실측 240 → 243).
     #       글자에 필요한 것은 **안 잘리는 것**이지 여백이 아니다.
-    tbox = _text_extent(body)
+    tbox = _text_extent(body, label_metrics)
     if box is not None or tbox is not None:
         gx0, gy0, gx1, gy1 = box if box is not None else (FIT_PAD, FIT_PAD, 0.0, 0.0)
         tx0, ty0, tx1, ty1 = tbox if tbox is not None else (0.0, 0.0, 0.0, 0.0)
@@ -209,9 +220,11 @@ def _body_bbox(body: str) -> tuple[float, float, float, float] | None:
     return min(xs), min(ys), max(xs), max(ys)
 
 
-def _text_extent(body: str) -> tuple[float, float, float, float] | None:
+def _text_extent(
+    body: str, label_metrics: Mapping[str, list[float]] | None,
+) -> tuple[float, float, float, float] | None:
     """그려진 글자 전체의 경계. 자는 `_text_bboxes` **하나**뿐이다."""
-    rows = _text_bboxes(body)
+    rows = _text_bboxes(body, label_metrics)
     if not rows:
         return None
     return (
@@ -518,12 +531,27 @@ def _text(
     anchor: str = "middle",
     weight: str = "700",
     baseline: str = "middle",
+    muted: bool = False,
 ) -> str:
+    paint = 'fill="#646464" data-figure-tone="muted"' if muted else f'fill="{INK}"'
     return (
-        f'<text x="{_n(x)}" y="{_n(y)}" fill="{INK}" font-size="{_n(size)}" '
+        f'<text x="{_n(x)}" y="{_n(y)}" {paint} font-size="{_n(size)}" '
         f'font-family="Batang, serif" font-weight="{weight}" text-anchor="{anchor}" '
         f'dominant-baseline="{baseline}">{_esc(t)}</text>'
     )
+
+
+def _diagonal_hatch(x: float, y: float, w: float, h: float, gap: float) -> str:
+    """Clip the diagonals to a rectangle, sharing their phase across the figure."""
+    step = gap * math.sqrt(2.0)
+    c = (math.floor((x + y) / step) + 1) * step
+    segments = []
+    while c < x + w + y + h:
+        lo, hi = max(x, c - (y + h)), min(x + w, c - y)
+        if hi - lo > 0.3:
+            segments.append(f"M{_n(lo)} {_n(c - lo)} L{_n(hi)} {_n(c - hi)}")
+        c += step
+    return " ".join(segments)
 
 
 # 13pt 글자 폭 **상한** — 실측 「바닐라」 39.72/3 = 13.24(한글), 숫자 7.99.
@@ -604,7 +632,9 @@ def _label_w_max(text: str, size: float = 13.0) -> float:
 _TEXT_TAG_RE = re.compile(r"<text\b([^>]*)>(.*?)</text>", re.S)
 
 
-def _text_bboxes(body: str) -> list[tuple[float, float, float, float, str]]:
+def _text_bboxes(
+    body: str, label_metrics: Mapping[str, list[float]] | None = None,
+) -> list[tuple[float, float, float, float, str]]:
     """그려진 `<text>` 의 **경계 상자**들. `_body_bbox` 는 닻점만 세므로 여기가 그 몫이다.
 
     🔴 이것이 「그림이 잘린다」의 뿌리다 — `_svg` 는 글자를 **점 하나**로 보고
@@ -624,13 +654,18 @@ def _text_bboxes(body: str) -> list[tuple[float, float, float, float, str]]:
         size = float(attrs.get("font-size", 13.0))
         x = float(attrs.get("x", 0.0))
         y = float(attrs.get("y", 0.0))
-        width = _label_w_max(text, size)
+        metric = label_metrics.get(unescape(text)) if label_metrics else None
+        width = metric[0] * size if metric else _label_w_max(text, size)
         anchor = attrs.get("text-anchor", "start")
         x0 = x - width if anchor == "end" else x - width / 2.0 if anchor == "middle" else x
         if attrs.get("dominant-baseline") in ("middle", "central"):
             y0, y1 = y - size * 0.56, y + size * 0.56
         else:
             y0, y1 = y - size * 0.85, y + size * 0.25
+        if metric:
+            y0 = min(y0, y - metric[1] * size)
+            # Centered MathJax labels place the baseline a partial em below the anchor.
+            y1 = max(y1, y + (metric[2] + 0.4) * size)
         out.append((x0, y0, x0 + width, y1, text))
     return out
 
@@ -1429,7 +1464,7 @@ TABLE_MIN_CW = 24.0
 
 def _table_widths(
     cells_by_col: list[list[str]], fs: float, usable: float, base: float,
-    *, equal_from: int | None,
+    *, equal_from: int | None, label_width: Callable[[str, float], float] = _label_w_max,
 ) -> list[float]:
     """열 폭을 **내용에 비례해** 나눈다. 못 담으면 **던진다** (D-70).
 
@@ -1447,7 +1482,7 @@ def _table_widths(
     넘으면 던진다.
     """
     need = [
-        max(TABLE_MIN_CW, max(_label_w_max(c, fs) for c in col) + TABLE_CELL_PAD * 2)
+        max(TABLE_MIN_CW, max(label_width(c, fs) for c in col) + TABLE_CELL_PAD * 2)
         for col in cells_by_col
     ]
     if equal_from is not None and equal_from < len(need):
@@ -1497,6 +1532,7 @@ def _table_grid(spec: Mapping[str, Any]) -> list[list[Any]]:
 
 
 def _validate_table(spec: Mapping[str, Any]) -> None:
+    _validate_label_metrics(spec)
     grid = _table_grid(spec)
     rows, cols = len(grid), len(grid[0])
     if "shadeTone" in spec:
@@ -1514,12 +1550,13 @@ def _validate_table(spec: Mapping[str, Any]) -> None:
             r, c = cell
             if not (0 <= r < rows and 0 <= c < cols):
                 raise ValueError(f"{key}[{i}] 를 행 0~{rows - 1}, 열 0~{cols - 1} 안의 칸으로 고치십시오")
-    shaded_columns = spec.get("shadeColumns", [])
-    if not isinstance(shaded_columns, list):
-        raise ValueError("shadeColumns 에 0부터 세는 열 번호의 배열을 넣으십시오")
-    for i, c in enumerate(shaded_columns):
-        if type(c) is not int or not 0 <= c < cols:
-            raise ValueError(f"shadeColumns[{i}] 를 열 0~{cols - 1} 사이의 정수로 고치십시오")
+    for key in ("shadeColumns", "hatchColumns", "mutedColumns"):
+        columns = spec.get(key, [])
+        if not isinstance(columns, list):
+            raise ValueError(f"{key} 에 0부터 세는 열 번호의 배열을 넣으십시오")
+        for i, c in enumerate(columns):
+            if type(c) is not int or not 0 <= c < cols:
+                raise ValueError(f"{key}[{i}] 를 열 0~{cols - 1} 사이의 정수로 고치십시오")
     if "columnTitle" in spec and not isinstance(spec["columnTitle"], str):
         raise ValueError("columnTitle 에 열 제목 문자열을 넣으십시오")
     if "rowEndLabels" in spec:
@@ -1564,12 +1601,26 @@ def _validate_table(spec: Mapping[str, Any]) -> None:
             raise ValueError(f"{path}.label 에 한 줄 문자열을 넣으십시오")
 
 
+def _validate_table_stack(spec: Mapping[str, Any]) -> None:
+    _validate_label_metrics(spec)
+    allowed = OPTIONAL["table"] - {"label_metrics"}
+    for i, table in enumerate(_tape_list(spec["tables"], "tables", 2, 2)):
+        path = f"tables[{i}]"
+        _tape_object(table, path, KIND_FIELDS["table"], allowed)
+        try:
+            _validate_table(table)
+        except ValueError as exc:
+            raise ValueError(f"{path}: {exc}") from exc
+
+
 def _table(spec: Mapping[str, Any]) -> str:
     """Cell marks use [row, column] indices in the rendered grid, starting at 0.
 
     headers:null omits the top row; with headers, row 0 is the header.
     shadeCells paints selected cells; shadeColumns takes zero-based column indices and paints
     the entire columns, including headers. circleCells draws rounded rings around selected labels.
+    hatchColumns adds pale diagonal strokes; mutedColumns lightens the text. The two lists
+    are independent and use the same zero-based indices, including the row-head column.
     shadeTone optionally selects light, medium or dark for the marked cells and columns.
     headerFill:false removes the default header color; headerColumn:true bolds the first body column.
     columnTitle (string) sits above the data columns. rowEndLabels (one string per body row,
@@ -1580,13 +1631,23 @@ def _table(spec: Mapping[str, Any]) -> str:
     one per gap. dashed defaults to false. Arrows and captions sit below the bottom row.
     rowArrows takes [{from, to, label}] with distinct zero-based rows in the rendered grid.
     It connects the row centers on the right of the table and labels each arrow once.
+    The server supplies label_metrics for typeset labels in marked tables.
     """
+    metrics = spec.get("label_metrics", {})
+    return _svg(*_table_layout(spec, metrics), label_metrics=metrics)
+
+
+def _table_layout(
+    spec: Mapping[str, Any], metrics: Mapping[str, list[float]],
+) -> tuple[float, float, str]:
     headers, rows = spec["headers"], spec["rows"]
     grid = rows if headers is None else [headers, *rows]
     cols = len(grid[0])
     align = _table_align(spec, cols)
     shade_cells = {tuple(cell) for cell in spec.get("shadeCells", [])}
     shade_columns = set(spec.get("shadeColumns", []))
+    hatch_columns = set(spec.get("hatchColumns", []))
+    muted_columns = set(spec.get("mutedColumns", []))
     shade_fill = _LIGHT_SHADES.get(spec.get("shadeTone"), FAINT)
     circle_cells = {tuple(cell) for cell in spec.get("circleCells", [])}
     header_fill = spec.get("headerFill", True)
@@ -1595,23 +1656,33 @@ def _table(spec: Mapping[str, Any]) -> str:
     row_ends = spec.get("rowEndLabels", [])
     arrows = spec.get("columnArrows", [])
     row_arrows = spec.get("rowArrows", [])
+
+    def label_width(label: str, size: float) -> float:
+        return _measured_label(label, size, metrics)[0]
+
     pad, rh = 8.0, 24.0
-    top = pad + (rh if column_title else 0)
-    bottom = top + rh * len(grid)
-    end_space = max((_label_w_max(label, 13) for label in row_ends), default=0)
+    end_space = max((label_width(label, 13) for label in row_ends), default=0)
     end_space += TABLE_CELL_PAD if end_space else 0
-    side_widths = [_label_w_max(arrow["label"], 13) + 23 for arrow in row_arrows]
+    side_widths = [label_width(arrow["label"], 13) + 23 for arrow in row_arrows]
     side_space = sum(side_widths)
     usable = spec.get("maxWidth", TABLE_VIEWBOX_MAX) - pad * 2 - end_space - side_space
     # 옛 균등 규칙이 내던 총 폭 — 이보다 좁히지 않는다(지금 지면을 그대로 둔다).
     base = min(56.0, usable / cols) * cols
     cells_by_col = [[str(row[i]) for row in grid] for i in range(cols)]
     data_start = int(header_column)
-    widths = _table_widths(cells_by_col, 13.0, usable, base,
+    widths = _table_widths(cells_by_col, 13.0, usable, base, label_width=label_width,
                            equal_from=data_start if spec.get("equalDataColumns") else None)
     # 글자 크기는 **가장 좁은 열**이 정한다 — 균등이던 시절과 같은 규칙이라
     # 폭이 안 바뀐 표는 크기도 그대로다.
     fs = 13 if min(widths) >= 36 else 12
+    if metrics:
+        # Allow for the numeric baseline shift when MathJax centers a tall fraction.
+        for label in [column_title, *row_ends, *(cell for column in cells_by_col for cell in column)]:
+            if label in metrics:
+                _, ascent, descent = _measured_label(label, fs, metrics)
+                rh = max(rh, 2 * max(ascent, descent + fs * 0.4) + 4)
+    top = pad + (rh if column_title else 0)
+    bottom = top + rh * len(grid)
     xs = [pad]
     for w in widths:
         xs.append(xs[-1] + w)
@@ -1619,12 +1690,12 @@ def _table(spec: Mapping[str, Any]) -> str:
 
     centers = [xs[i] + widths[i] / 2 for i in range(cols)]
     # 기존 표의 세로줄 순서는 SVG 바이트 호환을 위해 유지한다.
-    grid_in_front = bool(shade_cells or shade_columns or circle_cells or column_title or arrows or row_arrows
+    grid_in_front = bool(shade_cells or shade_columns or hatch_columns or circle_cells or column_title or arrows or row_arrows
                          or header_column or headers is None or not header_fill)
     parts = []
     if column_title:
         x0 = xs[data_start]
-        if _label_w_max(column_title, fs) > xs[-1] - x0:
+        if label_width(column_title, fs) > xs[-1] - x0:
             raise ValueError("columnTitle 이 본문 열 폭을 넘습니다. maxWidth 또는 제목 위치를 확인하십시오")
         parts.append(_text((x0 + xs[-1]) / 2, pad + rh / 2, column_title, size=fs))
 
@@ -1637,26 +1708,29 @@ def _table(spec: Mapping[str, Any]) -> str:
         is_header = headers is not None and r == 0
         fill = "#d7e0e8" if is_header and header_fill else PAPER
         marked = [i for i in range(cols) if i in shade_columns or (r, i) in shade_cells]
-        if marked:
+        if marked or hatch_columns:
             parts.append(_rect(pad, y, total_w, rh, fill=fill, stroke="none", sw=0))
             parts.extend(_rect(xs[i], y, widths[i], rh, fill=shade_fill, stroke="none", sw=0)
                          for i in marked)
+            for i in sorted(hatch_columns):
+                d = _diagonal_hatch(xs[i] + 0.5, y + 0.5, widths[i] - 1, rh - 1, 4.5)
+                parts.append(f'<path d="{d}" fill="none" stroke="#cccccc" stroke-width="0.7" data-figure-tone="hatch"/>')
             fill = "none"
         parts.append(_rect(pad, y, total_w, rh, sw=1.2, fill=fill))
         for i, cell in enumerate(row):
             left = not is_header and align[i] == "left"
             cx = xs[i] + TABLE_CELL_PAD if left else centers[i]
             if (r, i) in circle_cells:
-                label_width = _label_w_max(str(cell), fs)
+                ink_width = label_width(str(cell), fs)
                 ring_h = rh - 4
-                ring_w = min(widths[i] - 4, max(ring_h, label_width + 6))
-                center = cx + label_width / 2 if left else cx
+                ring_w = min(widths[i] - 4, max(ring_h, ink_width + 6))
+                center = cx + ink_width / 2 if left else cx
                 ring_x = max(xs[i] + 2, min(center - ring_w / 2, xs[i + 1] - ring_w - 2))
                 parts.append(_rect(ring_x, y + 2, ring_w, ring_h, rx=ring_h / 2,
                                    fill="none", sw=1.2))
             weight = "700" if is_header or (header_column and i == 0) else "600"
             parts.append(_text(cx, y + rh / 2, cell, size=fs,
-                               anchor="start" if left else "middle", weight=weight))
+                               anchor="start" if left else "middle", weight=weight, muted=i in muted_columns))
             if is_header and i and not grid_in_front:
                 parts.append(divider(xs[i]))
     if grid_in_front:
@@ -1667,7 +1741,7 @@ def _table(spec: Mapping[str, Any]) -> str:
             parts.append(_text(xs[-1] + TABLE_CELL_PAD, y, label, size=fs, anchor="start"))
     for arrow in arrows:
         x0, x1 = centers[arrow["from"]], centers[arrow["to"]]
-        if _label_w_max(arrow["label"], fs) > x1 - x0 - 4:
+        if label_width(arrow["label"], fs) > x1 - x0 - 4:
             raise ValueError(f"columnArrows 의 {arrow['from']}→{arrow['to']} 라벨이 열 간격을 넘습니다. maxWidth 를 확인하십시오")
         parts.append(_arrow_right(x0 + 3, x1 - 3, bottom + 9, dashed=arrow.get("dashed", False)))
         parts.append(_text((x0 + x1) / 2, bottom + 23, arrow["label"], size=fs))
@@ -1679,7 +1753,25 @@ def _table(spec: Mapping[str, Any]) -> str:
         parts.append(draw_arrow(x, y0, y1))
         parts.append(_text(x + 8, (y0 + y1) / 2, arrow["label"], size=fs, anchor="start"))
         x += slot
-    return _svg(pad * 2 + total_w + end_space + side_space, bottom + pad + (rh if arrows else 0), "".join(parts))
+    return pad * 2 + total_w + end_space + side_space, bottom + pad + (rh if arrows else 0), "".join(parts)
+
+
+def _table_stack(spec: Mapping[str, Any]) -> str:
+    """Two vertically stacked tables, centered independently in one SVG.
+
+    tables: exactly two table objects (headers, rows, and table options, without version or kind).
+    A table's columnTitle, shadeColumns, hatchColumns and mutedColumns apply only to that table.
+    Use the same shadeTone in both tables for a visual match. The server supplies label_metrics.
+    """
+    metrics = spec.get("label_metrics", {})
+    layouts = [_table_layout(table, metrics) for table in spec["tables"]]
+    width = max(w for w, _, _ in layouts)
+    gap, y = 8, 0
+    parts = []
+    for w, h, body in layouts:
+        parts.append(_shift_body(body, (width - w) / 2, y))
+        y += h + gap
+    return _svg(width, y - gap, "".join(parts), label_metrics=metrics)
 
 
 def _tape(spec: Mapping[str, Any]) -> str:
@@ -3185,7 +3277,9 @@ def _tape_list(value: Any, path: str, lo: int, hi: int) -> list:
 def _tape_object(value: Any, path: str, required: set[str], optional: set[str]) -> None:
     if not isinstance(value, Mapping) or not required <= set(value) <= required | optional:
         allowed = sorted(required | optional)
-        raise ValueError(f"{path} 에 {', '.join(allowed)} 키를 가진 객체를 넣으십시오 (필수: {', '.join(sorted(required))})")
+        extra = set(value) - set(allowed) if isinstance(value, Mapping) else set()
+        detail = f" (허용되지 않은 키: {', '.join(sorted(map(str, extra)))})" if extra else ""
+        raise ValueError(f"{path} 에 {', '.join(allowed)} 키를 가진 객체를 넣으십시오 (필수: {', '.join(sorted(required))}){detail}")
 
 
 def _tape_lines(value: str | list) -> list[list[str]]:
@@ -3277,6 +3371,35 @@ def _tape_brace(x0: float, x1: float, y: float, sign: int) -> str:
     return f'<path d="{d}" fill="none" stroke="{INK}" stroke-width="1.2" stroke-linejoin="round"/>'
 
 
+def _tape_label_layout(
+    value: Any, metrics: Mapping[str, list[float]], fs: float = 13,
+) -> tuple[float, float, list]:
+    if value is None:
+        return 0, 0, []
+    line_gap, run_gap = 3, 3
+    lines = []
+    y = widest = 0.0
+    for runs in _tape_lines(value):
+        boxes = [_measured_label(run, fs, metrics) for run in runs]
+        advances = [box[0] + run_gap for box in boxes]
+        span = sum(advances) - run_gap
+        y += max(box[1] for box in boxes)
+        lines.append((span, y, runs, advances))
+        y += max(box[2] for box in boxes) + line_gap
+        widest = max(widest, span)
+    return widest, y - line_gap, lines
+
+
+def _tape_text_block(cx: float, top: float, block: tuple[float, float, list], fs: float = 13) -> list[str]:
+    parts = []
+    for span, y, runs, advances in block[2]:
+        x = cx - span / 2
+        for run, advance in zip(runs, advances):
+            parts.append(_text(x, top + y, run, size=fs, anchor="start", weight="400", baseline="alphabetic"))
+            x += advance
+    return parts
+
+
 def _tape_rows(spec: Mapping[str, Any]) -> str:
     """Several tape bars with the same left edge and scale (rows 1–5).
 
@@ -3288,33 +3411,11 @@ def _tape_rows(spec: Mapping[str, Any]) -> str:
     shade is light, medium or dark. The server supplies label_metrics for typeset labels.
     """
     rows = spec["rows"]
-    pad, width, fs, line_gap, run_gap = 10, 480, 13, 3, 3
+    pad, width = 10, 480
     metrics = spec.get("label_metrics", {})
 
     def layout(value: Any) -> tuple[float, float, list]:
-        if value is None:
-            return 0, 0, []
-        lines = []
-        y = 0.0
-        widest = 0.0
-        for runs in _tape_lines(value):
-            boxes = [_measured_label(run, fs, metrics) for run in runs]
-            advances = [box[0] + run_gap for box in boxes]
-            span = sum(advances) - run_gap
-            y += max(box[1] for box in boxes)
-            lines.append((span, y, runs, advances))
-            y += max(box[2] for box in boxes) + line_gap
-            widest = max(widest, span)
-        return widest, y - line_gap, lines
-
-    def text_block(cx: float, top: float, block: tuple[float, float, list]) -> list[str]:
-        parts = []
-        for span, y, runs, advances in block[2]:
-            x = cx - span / 2
-            for run, advance in zip(runs, advances):
-                parts.append(_text(x, top + y, run, size=fs, anchor="start", weight="400", baseline="alphabetic"))
-                x += advance
-        return parts
+        return _tape_label_layout(value, metrics)
 
     sides = [layout(row.get("label")) for row in rows]
     cell_blocks = [[layout(cell.get("label")) for cell in row["cells"]] for row in rows]
@@ -3344,7 +3445,7 @@ def _tape_rows(spec: Mapping[str, Any]) -> str:
     for r, (row, top) in enumerate(zip(rows, tops)):
         x = left
         borders = []
-        labels = text_block(pad + gutter / 2, top + (height - sides[r][1]) / 2, sides[r])
+        labels = _tape_text_block(pad + gutter / 2, top + (height - sides[r][1]) / 2, sides[r])
         for i, (cell, block) in enumerate(zip(row["cells"], cell_blocks[r])):
             span = cell["length"] * scale
             if span < 1 or (block[0] and block[0] > span - 4):
@@ -3353,7 +3454,7 @@ def _tape_rows(spec: Mapping[str, Any]) -> str:
                 parts.append(_rect(x, top, span, height, fill=_LIGHT_SHADES[cell["shade"]], stroke="none", sw=0))
             borders.append(_rect(x, top, span, height, fill="none", sw=1.2,
                                  dash="4 3" if cell.get("dashed") else None))
-            labels.extend(text_block(x + span / 2, top + (height - block[1]) / 2, block))
+            labels.extend(_tape_text_block(x + span / 2, top + (height - block[1]) / 2, block))
             x += span
         for shade in row.get("shades", []):
             dx, span = shade["from"] * scale, (shade["to"] - shade["from"]) * scale
@@ -3372,8 +3473,72 @@ def _tape_rows(spec: Mapping[str, Any]) -> str:
         edge = tops[r] if side == "above" else tops[r] + height
         parts.append(_tape_brace(x0, x1, edge + sign * 3, sign))
         label_top = edge - 18 - block[1] if side == "above" else edge + 18
-        parts.extend(text_block(cx, label_top, block))
+        parts.extend(_tape_text_block(cx, label_top, block))
     return _svg_raw(width, y, "".join(parts))
+
+
+def _validate_segment_line(spec: Mapping[str, Any]) -> None:
+    _validate_label_metrics(spec)
+    for key in ("startLabel", "endLabel", "braceLabel"):
+        if key in spec:
+            _validate_tape_label(spec[key], key)
+    for i, segment in enumerate(_tape_list(spec["segments"], "segments", 1, 10)):
+        path = f"segments[{i}]"
+        _tape_object(segment, path, {"length"}, {"above", "below"})
+        if not _vessel_in_range(segment["length"], 0.000001, 1_000_000):
+            raise ValueError(f"{path}.length 는 0.000001~1000000 사이의 길이여야 합니다")
+        for side in ("above", "below"):
+            if side in segment:
+                _validate_tape_label(segment[side], f"{path}.{side}")
+
+
+def _segment_line(spec: Mapping[str, Any]) -> str:
+    """One horizontal segment with vertical ticks at its endpoints and divisions.
+
+    segments: 1–10 {length, above?, below?} objects in left-to-right order. The positive
+    lengths set relative widths and are never printed. Optional startLabel and endLabel sit
+    outside the endpoints. Optional braceLabel draws a brace below the entire segment.
+    Labels use tapeRows strings or arrays of lines, with each line either a string or a
+    list of text/math runs. The server supplies label_metrics.
+    """
+    width, pad, label_gap, tick = 480, 10, 8, 5
+    metrics = spec.get("label_metrics", {})
+    segments = spec["segments"]
+    start, end, brace = [_tape_label_layout(spec.get(key), metrics)
+                         for key in ("startLabel", "endLabel", "braceLabel")]
+    above = [_tape_label_layout(segment.get("above"), metrics) for segment in segments]
+    below = [_tape_label_layout(segment.get("below"), metrics) for segment in segments]
+
+    left = pad + (start[0] + label_gap if start[2] else 0)
+    right = width - pad - (end[0] + label_gap if end[2] else 0)
+    if right <= left:
+        raise ValueError("startLabel·endLabel 이 선분 자리를 넘습니다. 끝점 라벨을 여러 줄로 나누십시오")
+    scale = (right - left) / sum(segment["length"] for segment in segments)
+    y = pad + max(tick, start[1] / 2, end[1] / 2, max(block[1] for block in above) + label_gap)
+    bottom = y + max(tick, start[1] / 2, end[1] / 2, label_gap + max(block[1] for block in below))
+
+    parts = [_seg((left, y), (right, y))]
+    x = left
+    for i, (segment, top_label, bottom_label) in enumerate(zip(segments, above, below)):
+        span = segment["length"] * scale
+        if span < 3 or max(top_label[0], bottom_label[0]) > span - 4:
+            raise ValueError(f"segments[{i}] 구간이나 라벨이 지면에 맞지 않습니다. 길이 비율과 라벨의 줄 수를 확인하십시오")
+        parts.append(_seg((x, y - tick), (x, y + tick)))
+        cx = x + span / 2
+        parts.extend(_tape_text_block(cx, y - label_gap - top_label[1], top_label))
+        parts.extend(_tape_text_block(cx, y + label_gap, bottom_label))
+        x += span
+    parts.append(_seg((right, y - tick), (right, y + tick)))
+    parts.extend(_tape_text_block(pad + start[0] / 2, y - start[1] / 2, start))
+    parts.extend(_tape_text_block(width - pad - end[0] / 2, y - end[1] / 2, end))
+    if brace[2]:
+        cx = (left + right) / 2
+        if brace[0] > 2 * min(cx - pad, width - pad - cx):
+            raise ValueError("braceLabel 이 지면을 넘습니다. 라벨을 여러 줄로 나누십시오")
+        parts.append(_tape_brace(left, right, bottom + 4, 1))
+        parts.extend(_tape_text_block(cx, bottom + 19, brace))
+        bottom += 19 + brace[1]
+    return _svg_raw(width, bottom + pad, "".join(parts))
 
 
 _RENDER = {
@@ -3393,10 +3558,12 @@ _RENDER = {
     "numberLine": _number_line,
     "clocks": _clocks,
     "table": _table,
+    "tableStack": _table_stack,
     "vesselRow": _vessel_row,
     "balance": _balance,
     "tape": _tape,
     "tapeRows": _tape_rows,
+    "segmentLine": _segment_line,
     "dotGrid": _dot_grid,
     "boxedList": _boxed_list,
     "pills": _pills,

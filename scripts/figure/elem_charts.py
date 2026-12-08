@@ -35,7 +35,7 @@ import math
 import re
 from typing import Any, Mapping
 
-from elementary import FIT_PAD, INK, PAPER, _label_w_max, _n, _rect, _text
+from elementary import FIT_PAD, INK, PAPER, _diagonal_hatch, _label_w_max, _n, _rect, _text
 from elem_advanced import (
     _axis_top,
     _fixed_width_svg,
@@ -409,18 +409,11 @@ def _hatch(x: float, y: float, w: float, h: float) -> str:
     `<pattern>` 은 정제기가 막으므로 선을 막대 안으로 직접 자른다. 빗금의 위상은 그림 전체에
     묶어 이웃 막대의 빗금이 한 무늬로 이어진다.
     """
-    step = HATCH_GAP * math.sqrt(2.0)
-    c = (math.floor((x + y) / step) + 1) * step
-    segs: list[str] = []
-    while c < x + w + y + h:
-        lo, hi = max(x, c - (y + h)), min(x + w, c - y)
-        if hi - lo > 0.3:
-            segs.append(f"M{_n(lo)} {_n(c - lo)} L{_n(hi)} {_n(c - hi)}")
-        c += step
-    if not segs:
+    d = _diagonal_hatch(x, y, w, h, HATCH_GAP)
+    if not d:
         return ""
     return (
-        f'<path d="{" ".join(segs)}" fill="none" stroke="{INK}" '
+        f'<path d="{d}" fill="none" stroke="{INK}" '
         f'stroke-width="{_n(HATCH_SW)}"/>'
     )
 
