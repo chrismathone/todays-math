@@ -1041,6 +1041,10 @@
   background: white;
   border-left: 1px solid var(--studio-line);
 }
+/* 검수 칸이 숨으면(원본 없음 · 검수 단계 · 패널 접음) 캔버스가 폭을 다 쓴다 — 빈 둘째 칸이 남지 않게. */
+.workspace:has(> .inspector[hidden]) {
+  grid-template-columns: minmax(0, 1fr);
+}
 .inspectorTitle {
   display: flex;
   align-items: center;
@@ -1468,10 +1472,18 @@
 .selectionStatus strong {
   font-size: var(--text-body, 14px);
   font-weight: 700;
+  white-space: nowrap;
 }
+/* 좁으면 낱말 사이에서만 줄을 바꾼다 — 전에는 «선택하세» / «요»처럼 글자 하나가 다음 줄로 떨어졌다
+   (원장님 2026-12-08 «줄바꿈 수정»). */
 .selectionStatus > span {
   color: var(--studio-muted);
   font-size: var(--text-body, 14px);
+  word-break: keep-all;
+  text-wrap: pretty;
+}
+.actionBar > [role="status"] {
+  white-space: nowrap;
 }
 .outputActions {
   display: flex;

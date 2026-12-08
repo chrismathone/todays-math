@@ -336,3 +336,58 @@ describe("⑻ 단계 표시는 어느 단계에서든 «지금 여기»를 보�
     expect(pressed[0]).toHaveAccessibleName(/2 문항 검토/);
   });
 });
+
+/**
+ * 원장님 2026-12-08 «다시 한번 필요한 버튼, 중복 버튼, 정리해도 되는 버튼들, 줄바꿈 수정 등 한번에» —
+ * 아래 줄(수학 · 영어 같은 부품). 처음 자리에는 누를 수 없는 단추 넷과 가운데 안내를 되풀이하는 줄이 섰고,
+ * 원본이 없어 빈 검수 칸이 흰 띠로 남았다. 검수 단계의 «N문항 검수 완료»는 위 도구 줄과 겹쳤다.
+ */
+describe("⑼ 아래 줄 — 처음 자리는 저장 상태만 · 검수 수는 위 줄 하나", () => {
+  const footer = () =>
+    within(screen.getByRole("contentinfo", { name: "문제 제작 주요 작업" }));
+
+  it("원본이 없으면 저장 · 담기 · 내보내기 단추와 안내 줄 · 빈 검수 칸이 서지 않는다", async () => {
+    saved.current = Promise.resolve(null);
+    render(
+      <DevAiProvider>
+        <StudioView
+          onAdd={() => {}}
+          onExport={() => {}}
+          canExport
+          storageScope="owner-a"
+        />
+      </DevAiProvider>,
+    );
+    await waitFor(() =>
+      expect(
+        screen.getByRole("status", { name: "문제 추출 저장 상태" }),
+      ).toHaveTextContent("작업 준비 완료"),
+    );
+    expect(footer().queryAllByRole("button")).toHaveLength(0);
+    expect(screen.queryByText(/첫 문제를 선택하세요/)).toBeNull();
+    expect(screen.queryByText(/자른 문제 0문항/)).toBeNull();
+    const inspector = document.querySelector<HTMLElement>(
+      'aside[aria-label="자른 문제 검수"]',
+    );
+    expect(inspector).not.toBeNull();
+    expect(inspector!.hidden).toBe(true);
+  });
+
+  it("원본을 열면 저장 단추가 서고, 검수 단계의 아래 줄은 «검수 완료» 수를 되풀이하지 않는다", async () => {
+    await openStudio([crop("c1")]);
+    expect(
+      footer().getByRole("button", { name: "내 시험지에 저장" }),
+    ).toBeEnabled();
+    expect(footer().queryByText(/문항 검수 완료/)).toBeNull();
+    expect(
+      within(reviewRow()).getByText(/문항 검수 완료$/),
+    ).toBeInTheDocument();
+    expect(
+      footer().getByText("이 원본 0문항 담음 · 1문항 추가 예정"),
+    ).toBeInTheDocument();
+    expect(
+      footer().getByRole("button", { name: /담은 문항 0/ }),
+    ).toBeDisabled();
+    expect(footer().getByRole("button", { name: "1문항 담기" })).toBeEnabled();
+  });
+});

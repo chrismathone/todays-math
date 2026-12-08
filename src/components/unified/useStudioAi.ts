@@ -33,6 +33,21 @@ import {
   type TextLayerWarning,
 } from "@/lib/mathgen/textLayerValidator";
 
+/**
+ * 작업 실패 글 — 요청이 서버에 닿지 못하면 브라우저가 «Failed to fetch»(Chrome) · «Load failed»(Safari) ·
+ * «NetworkError …»(Firefox) 같은 영어 문장을 준다. 그대로 띄우면 카드에 영어 오류가 선다
+ * (2026-12-08 아래 줄 정리 중 영어 ③ 읽기 카드에서 봤다) — 우리 말로 바꾼다. 다른 오류는 그 글 그대로.
+ */
+export function studioAiErrorMessage(cause: unknown, fallback: string) {
+  if (!(cause instanceof Error)) return fallback;
+  if (
+    cause instanceof TypeError &&
+    /^(Failed to fetch|Load failed|NetworkError\b)/.test(cause.message)
+  )
+    return "서버에 연결하지 못했습니다. 연결을 확인하고 다시 시도해 주세요.";
+  return cause.message;
+}
+
 export interface StudioAiPage {
   sourceId: string;
   sourceLabel: string;
@@ -320,10 +335,7 @@ export function useStudioAi({
         entry.job = {
           ...entry.job,
           state: "error",
-          error:
-            cause instanceof Error
-              ? cause.message
-              : "원본 회전에 실패했습니다.",
+          error: studioAiErrorMessage(cause, "원본 회전에 실패했습니다."),
         };
         publishPages();
       }
@@ -907,8 +919,7 @@ export function useStudioAi({
       else
         update({
           state: "error",
-          error:
-            cause instanceof Error ? cause.message : "AI 처리에 실패했습니다.",
+          error: studioAiErrorMessage(cause, "AI 처리에 실패했습니다."),
         });
     }
   }
@@ -1257,8 +1268,7 @@ export function useStudioAi({
       else
         update({
           state: "error",
-          error:
-            cause instanceof Error ? cause.message : "AI 처리에 실패했습니다.",
+          error: studioAiErrorMessage(cause, "AI 처리에 실패했습니다."),
         });
     }
   }

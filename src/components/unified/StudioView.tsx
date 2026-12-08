@@ -4505,7 +4505,11 @@ export default function StudioView({
         <aside
           className={styles.inspector}
           aria-label="자른 문제 검수"
-          hidden={step === "review" || (editing && !inspectorOpen)}
+          // 원본이 없으면 이 칸에 보일 것이 없다 — 빈 흰 칸(좁으면 캔버스 아래 빈 띠)으로 서던 것을 걷었다
+          // (원장님 2026-12-08 «정리해도 되는 버튼들 … 한번에»). 칸이 숨으면 캔버스가 폭을 다 쓴다(CSS `:has`).
+          hidden={
+            step === "review" || (editing && !inspectorOpen) || !currentSource
+          }
         >
           <h2 className={styles.srOnly}>문제 검수</h2>
           <div className={styles.inspectorScroll}>
@@ -4930,8 +4934,14 @@ export default function StudioView({
         aria-label="문제 제작 주요 작업"
       >
         {saveDialog}
-        {cloudScope && (
-          <button onClick={saveLibrary} disabled={busy || !sources.length}>
+        {/*
+          아래 줄 정리(원장님 2026-12-08 «필요한 버튼, 중복 버튼, 정리해도 되는 버튼들, 줄바꿈 수정 등 한번에»):
+          원본이 없는 처음 자리에는 누를 수 없는 단추 넷(저장 · 담은 문항 0 · 시험지에 담기 · 내보내기)과
+          가운데 «자료를 가져오세요»를 되풀이하는 안내 줄이 섰다 — 저장 상태 하나만 남긴다.
+          검수 단계의 «N문항 검수 완료»는 위 도구 줄에 같은 수가 있어 여기서는 뺀다.
+        */}
+        {cloudScope && sources.length > 0 && (
+          <button onClick={saveLibrary} disabled={busy}>
             {workspaceLibraryLabel(branchId)}에 저장
           </button>
         )}
@@ -5029,18 +5039,24 @@ export default function StudioView({
                   : "영역 확인 · 문항 검수"}
               </button>
             </>
-          ) : (
+          ) : crops.length ? (
             <div className={styles.selectionStatus}>
               <strong>자른 문제 {crops.length}문항</strong>
               <span>
-                {!crops.length
-                  ? "원본을 가져와 첫 문제를 선택하세요"
-                  : english && !canExport
-                    ? `${reviewedCount}문항 검수 완료`
-                    : `${reviewedCount}문항 검수 완료 · 이 원본 ${pickedHereCount}문항 담음 · ${pendingCount}문항 추가 예정`}
+                {[
+                  step !== "review" && `${reviewedCount}문항 검수 완료`,
+                  ...(english && !canExport
+                    ? []
+                    : [
+                        `이 원본 ${pickedHereCount}문항 담음`,
+                        `${pendingCount}문항 추가 예정`,
+                      ]),
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
               </span>
             </div>
-          )}
+          ) : null}
         </div>
         <div className={styles.outputActions}>
           {step === "crop" ? (
@@ -5071,7 +5087,10 @@ export default function StudioView({
                 다음: OCR · 디지털화 <Icon name="arrow" />
               </button>
             </>
-          ) : english && !canExport ? null : (
+          ) : (english && !canExport) ||
+            (!crops.length &&
+              !cart.picked.length &&
+              !cart.removed.length) ? null : (
             <>
               {/* 시험지 전체의 담은 수 — 1280px 에서 위 «M문항 담음» 줄이 숨어도 개수가 여기 남는다. */}
               <button
