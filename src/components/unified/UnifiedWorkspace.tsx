@@ -3,6 +3,7 @@ import { requestCourseNavigation } from "@/lib/math-srs/courseNavigation";
 import { requestTextbookNavigation } from "@/lib/textbook/navigation";
 
 import WorkspacePageHeader from "./WorkspacePageHeader";
+import { moveWorksheetItem } from "./worksheetOrder";
 import WorkspaceNavigation from "./WorkspaceNavigation";
 import WorkProgress from "./WorkProgress";
 import SavedWorksheetActions from "./SavedWorksheetActions";
@@ -1399,17 +1400,9 @@ function UnifiedWorkspaceContent({
     setSelected(next);
     setNotice("문제를 원본 차례로 되돌렸습니다.");
   }
+  /** ↑ ↓ 는 ±1, 끌어 놓기는 놓은 자리까지 — 사이 문항은 한 칸씩 밀린다(`moveWorksheetItem`). */
   function move(index: number, direction: number) {
-    setSelected((current) => {
-      if (index + direction < 0 || index + direction >= current.length)
-        return current;
-      const next = [...current];
-      [next[index], next[index + direction]] = [
-        next[index + direction],
-        next[index],
-      ];
-      return next;
-    });
+    setSelected((current) => moveWorksheetItem(current, index, direction));
   }
   const { requestSave: save, dialog: saveDialog } = useLibrarySaveConfirmation(
     branchId,
