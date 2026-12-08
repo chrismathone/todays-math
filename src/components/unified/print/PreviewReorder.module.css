@@ -1,0 +1,27 @@
+/* 미리보기에서 끌어 옮기기(PreviewReorder.tsx) — 표시는 지면 위에 겹쳐 그린다(지면은 다시 그리지 않는다). */
+.root {
+  position: relative;
+}
+/* 놓을 자리 — 왼쪽 «문제 순서» 목록 · ① «쪽 순서»와 같은 꼴: 4px 막대 · 강조색 · 옅은 테두리 3px */
+.drop {
+  position: absolute;
+  z-index: 4;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--learn-accent);
+  box-shadow: 0 0 0 3px var(--learn-soft);
+  pointer-events: none;
+}
+/* 끄는 문항 — 목록의 끄는 행(불투명도 0.35)과 같게 흐리게 덮는다 */
+.dragging {
+  position: absolute;
+  z-index: 4;
+  background: rgb(255 255 255 / 0.65);
+  pointer-events: none;
+}
+@media print {
+  .drop,
+  .dragging {
+    display: none;
+  }
+}

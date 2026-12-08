@@ -10,6 +10,7 @@ import ExamAnswerPanel from "@/components/exam-builder/ExamAnswerPanel";
 import UnifiedProblem from "@/components/unified/UnifiedProblem";
 import WorksheetEditor from "@/components/unified/WorksheetEditor";
 import type { StudioProblem } from "@/components/unified/types";
+import { moveWorksheetItem } from "@/components/unified/worksheetOrder";
 import {
   DEFAULT_PRINT_OPTIONS,
   DEFAULT_PRINT_META,
@@ -201,11 +202,8 @@ export default function QuestionFormatsFixture() {
               onQuestionsChange(items.filter((row) => row.id !== item.id))
             }
             move={(index, direction) => {
-              const next = [...items];
-              const to = index + direction;
-              if (to < 0 || to >= next.length) return;
-              [next[index], next[to]] = [next[to], next[index]];
-              onQuestionsChange(next);
+              const next = moveWorksheetItem(items, index, direction);
+              if (next !== items) onQuestionsChange(next);
             }}
             reorder={onQuestionsChange}
             navigate={() => onStep("review")}

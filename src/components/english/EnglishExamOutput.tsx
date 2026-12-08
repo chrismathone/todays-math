@@ -6,6 +6,7 @@ import { EnglishPrintRendererProvider } from "@/components/unified/print/English
 import { ENGLISH_PRINT_RENDERER } from "./print/englishPrintRenderer";
 import type { PrintMeta, PrintOptions } from "@/components/unified/print/types";
 import type { StudioProblem } from "@/components/unified/types";
+import { moveWorksheetItem } from "@/components/unified/worksheetOrder";
 import type { ExamBuilderOutputProps } from "@/components/exam-builder/types";
 import type { EnglishBankQuestion } from "@/contracts/englishQuestionBank.contract";
 import {
@@ -72,14 +73,10 @@ export default function EnglishExamOutput({
       ),
     );
   }
+  /** ↑ ↓ 는 ±1, 끌어 놓기는 놓은 자리까지 — 사이 문항은 한 칸씩 밀린다(수학 ④ 와 같은 `moveWorksheetItem`). */
   function move(index: number, direction: number) {
-    const next = [...selected];
-    if (!next[index + direction]) return;
-    [next[index], next[index + direction]] = [
-      next[index + direction]!,
-      next[index]!,
-    ];
-    reorderVisible(next);
+    const next = moveWorksheetItem(selected, index, direction);
+    if (next !== selected) reorderVisible(next);
   }
   function download() {
     const work: EnglishExamWork = { questions, title, options, meta };

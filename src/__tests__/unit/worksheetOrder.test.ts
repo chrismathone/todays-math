@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import type { StudioProblem } from "@/components/unified/types";
 import type { StudioCrop } from "@/components/unified/studioHelpers";
 import {
+  dropOffset,
   isSourceOrdered,
+  moveWorksheetItem,
   sortBySourceOrder,
   worksheetRowLabel,
 } from "@/components/unified/worksheetOrder";
@@ -170,5 +172,64 @@ describe("원본 차례로 되돌리기", () => {
   it("빈 목록과 한 문항은 이미 원본 차례다", () => {
     expect(isSourceOrdered([])).toBe(true);
     expect(isSourceOrdered([problem("a", { page: 9, number: 2 })])).toBe(true);
+  });
+});
+
+/*
+ * 「문제 순서」의 옮기기 — ↑ ↓ 단추와 끌어 놓기가 같은 함수(`move(index, offset)`)를 부른다(원장님 2026-12-08
+ * «문제 순서를 드래그드랍으로 이동 가능하게»). ±1 은 이웃과 맞바꾸기와 같고, 더 먼 칸은 사이 문항을 한 칸씩 민다.
+ */
+describe("moveWorksheetItem — 한 문항을 몇 칸 옮긴다", () => {
+  const list = ["a", "b", "c", "d"];
+  it("±1 은 이웃과 맞바꾸기와 같다", () => {
+    expect(moveWorksheetItem(list, 1, 1)).toEqual(["a", "c", "b", "d"]);
+    expect(moveWorksheetItem(list, 1, -1)).toEqual(["b", "a", "c", "d"]);
+  });
+  it("먼 칸은 사이 문항을 한 칸씩 민다 — 맞바꾸지 않는다", () => {
+    expect(moveWorksheetItem(list, 0, 2)).toEqual(["b", "c", "a", "d"]);
+    expect(moveWorksheetItem(list, 3, -3)).toEqual(["d", "a", "b", "c"]);
+  });
+  it("제자리 · 범위 밖이면 받은 목록을 그대로 돌려준다(바뀐 것이 없다)", () => {
+    expect(moveWorksheetItem(list, 2, 0)).toBe(list);
+    expect(moveWorksheetItem(list, 0, -1)).toBe(list);
+    expect(moveWorksheetItem(list, 3, 1)).toBe(list);
+    expect(moveWorksheetItem(list, 9, -1)).toBe(list);
+  });
+  it("받은 목록은 건드리지 않는다", () => {
+    moveWorksheetItem(list, 0, 3);
+    expect(list).toEqual(["a", "b", "c", "d"]);
+  });
+});
+
+describe("dropOffset — 끌어 놓은 자리를 옮길 칸 수로", () => {
+  it("아래 문항의 뒤에 놓으면 그 자리까지 내려간다", () => {
+    // [a b c d] 에서 a 를 c 뒤로 → [b c a d] — a 는 두 칸 내려간다
+    expect(dropOffset(0, 2, true)).toBe(2);
+    expect(dropOffset(0, 2, false)).toBe(1);
+  });
+  it("위 문항의 앞에 놓으면 그 자리까지 올라간다", () => {
+    expect(dropOffset(3, 0, false)).toBe(-3);
+    expect(dropOffset(3, 0, true)).toBe(-2);
+  });
+  it("제 앞 · 제 뒤 틈에 놓으면 할 일이 없다", () => {
+    expect(dropOffset(2, 2, false)).toBeNull();
+    expect(dropOffset(2, 2, true)).toBeNull();
+    expect(dropOffset(2, 1, true)).toBeNull();
+    expect(dropOffset(2, 3, false)).toBeNull();
+  });
+  it("옮긴 결과가 놓은 자리와 같다", () => {
+    const list = ["a", "b", "c", "d", "e"];
+    for (let from = 0; from < list.length; from++)
+      for (let target = 0; target < list.length; target++)
+        for (const after of [false, true]) {
+          const offset = dropOffset(from, target, after);
+          if (offset === null) continue;
+          const next = moveWorksheetItem(list, from, offset);
+          const anchor = list[target];
+          const moved = list[from];
+          expect(next.indexOf(moved) - next.indexOf(anchor)).toBe(
+            after ? 1 : -1,
+          );
+        }
   });
 });
