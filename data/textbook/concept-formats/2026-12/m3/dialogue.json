@@ -975,6 +975,1393 @@
           "markdown": "연속하는 두 짝수는 $2$씩 차이 나니까 작은 짝수를 $x$로 놓으면 다음 짝수는 $x+2$이고, $x(x+2)=168$을 세워요. $(x+14)(x-12)=0$에서 $x=-14$ 또는 $x=12$인데, $x$는 짝수인 자연수여야 하니까 $-14$는 버리고 두 수는 짝수인 자연수 $12$와 $14$예요."
         }
       ]
+    },
+    "01-01": {
+      "sectionSha256": "3f49477b6dd9fd97157de633929f5836f007dee2373aa61c23f28b83bd351aa0",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "제곱해서 $36$이 되는 수는 몇 개일까?",
+          "covers": [],
+          "markdown": "제곱해서 $36$이 되는 수를 찾아볼까? $x^2=36$을 만족하는 $x$를 모두 말해 보자."
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "제곱해서 $36$이 되는 수는 몇 개일까?",
+          "covers": [],
+          "markdown": "$6^2=36$이니까 $6$이요. 그런데 $(-6)^2=36$이라서 $-6$도 돼요."
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "제곱해서 $36$이 되는 수는 몇 개일까?",
+          "covers": [
+            "m3-01-01-c1",
+            "m3-01-01-o1",
+            "m3-01-01-xc9"
+          ],
+          "markdown": "잘 찾았어. 이렇게 제곱해서 $a$가 되는 수, 곧 $x^2=a$를 만족하는 $x$를 $a$의 **제곱근**이라고 해. {s1|이/가} 찾은 $6$과 $-6$처럼 부호만 다른 두 수는 제곱하면 같아지니까, $36$의 제곱근은 $6$과 $-6$ 두 개야."
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "제곱해서 $36$이 되는 수는 몇 개일까?",
+          "covers": [],
+          "markdown": "그럼 $0$이나 음수도 제곱근이 두 개씩 있어요?"
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "제곱해서 $36$이 되는 수는 몇 개일까?",
+          "covers": [
+            "m3-01-01-c5",
+            "m3-01-01-xc3"
+          ],
+          "markdown": "제곱해서 $0$이 되는 수는 $0$뿐이라 $0$의 제곱근은 하나야. 정리하면 양수의 제곱근은 $2$개, $0$의 제곱근은 $1$개이고, 음수의 제곱근은 없어."
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "제곱해서 $36$이 되는 수는 몇 개일까?",
+          "covers": [],
+          "markdown": "음수는 왜 없어요? $-36$의 제곱근은 $-6$일 것 같은데요."
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "제곱해서 $36$이 되는 수는 몇 개일까?",
+          "covers": [
+            "m3-01-01-xo2",
+            "m3-01-01-xa1"
+          ],
+          "markdown": "$-6$을 제곱해 봐. $(-6)^2=36$이지 $-36$이 아니야. 양수든 음수든 제곱하면 양수가 되고 $0$은 제곱해도 $0$이라서, 제곱해서 음수가 되는 수는 없어."
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "근호로 나타낸 제곱근은 어떻게 읽고 비교할까?",
+          "covers": [],
+          "markdown": "이번에는 $6$의 제곱근을 찾아보자. 제곱해서 $6$이 되는 정수가 있을까?"
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "근호로 나타낸 제곱근은 어떻게 읽고 비교할까?",
+          "covers": [],
+          "markdown": "$2^2=4$이고 $3^2=9$라서 제곱해서 $6$이 되는 양의 정수는 없어요. 음의 정수도 부호를 바꾼 양의 정수와 제곱이 같으니까 제곱해서 $6$이 되는 정수는 없고요."
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "근호로 나타낸 제곱근은 어떻게 읽고 비교할까?",
+          "covers": [
+            "m3-01-01-c2",
+            "m3-01-01-xc4"
+          ],
+          "markdown": "맞아. 그렇게 정수로 쓸 수 없는 제곱근은 기호 $\\sqrt{\\phantom{a}}$를 붙여 나타내. 이 기호를 **근호**라 하고 **루트**라고 읽어."
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "근호로 나타낸 제곱근은 어떻게 읽고 비교할까?",
+          "covers": [],
+          "markdown": "그럼 $6$의 제곱근 두 개는 근호로 어떻게 써요?"
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "근호로 나타낸 제곱근은 어떻게 읽고 비교할까?",
+          "covers": [
+            "m3-01-01-c3",
+            "m3-01-01-c4",
+            "m3-01-01-c7",
+            "m3-01-01-xc5"
+          ],
+          "markdown": "양수 $a$의 제곱근 가운데 양수인 것을 **양의 제곱근**이라 하고 $\\sqrt{a}$로, 음수인 것을 **음의 제곱근**이라 하고 $-\\sqrt{a}$로 써. 그래서 $6$의 제곱근은 $\\sqrt{6}$과 $-\\sqrt{6}$이고, 둘을 묶어 $\\pm\\sqrt{6}$으로 쓰고 '플러스 마이너스 루트 $6$'이라고 읽어. $0$의 제곱근은 $0$ 하나라서 $\\sqrt{0}=0$으로 써."
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "근호로 나타낸 제곱근은 어떻게 읽고 비교할까?",
+          "covers": [],
+          "markdown": "그럼 '제곱근 $6$'이라고 해도 $\\pm\\sqrt{6}$ 두 개를 다 말하는 거죠?"
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "근호로 나타낸 제곱근은 어떻게 읽고 비교할까?",
+          "covers": [
+            "m3-01-01-c6",
+            "m3-01-01-xo15"
+          ],
+          "markdown": "말의 차례를 잘 봐. '$6$의 제곱근'은 $\\pm\\sqrt{6}$ 두 개지만, '제곱근 $6$'은 $\\sqrt{6}$을 읽는 말이라 양의 제곱근 하나만 뜻해."
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "근호로 나타낸 제곱근은 어떻게 읽고 비교할까?",
+          "covers": [],
+          "markdown": "그러면 $\\sqrt{36}$의 제곱근은 $36$의 제곱근과 같으니까 $\\pm6$이겠네요."
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "근호로 나타낸 제곱근은 어떻게 읽고 비교할까?",
+          "covers": [
+            "m3-01-01-o2",
+            "m3-01-01-xo3"
+          ],
+          "markdown": "한 단계를 건너뛰었어. $\\sqrt{36}$은 $36$의 양의 제곱근이라 $\\pm6$이 아니라 $\\sqrt{36}=6$이야. 그러니 $\\sqrt{36}$의 제곱근은 제곱해서 $6$이 되는 수, 곧 $\\pm\\sqrt{6}$이지."
+        },
+        {
+          "turnId": 17,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "근호로 나타낸 제곱근은 어떻게 읽고 비교할까?",
+          "covers": [],
+          "markdown": "**제곱근의 대소 관계**\n\n넓이가 $6$인 정사각형과 넓이가 $9$인 정사각형",
+          "figure": "f1"
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "근호로 나타낸 제곱근은 어떻게 읽고 비교할까?",
+          "covers": [
+            "m3-01-01-xc1"
+          ],
+          "markdown": "판서의 두 정사각형을 보자. 넓이가 $a$인 정사각형의 한 변의 길이가 $\\sqrt{a}$니까, 두 정사각형의 한 변은 $\\sqrt{6}$과 $\\sqrt{9}=3$이야. 어느 쪽이 더 길까?"
+        },
+        {
+          "turnId": 19,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "근호로 나타낸 제곱근은 어떻게 읽고 비교할까?",
+          "covers": [],
+          "markdown": "$6>3$이니까 $\\sqrt{6}>3$이라서 $\\sqrt{6}$ 쪽이 더 길 것 같은데요."
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "thinking",
+          "purpose": "correction",
+          "lessonTitle": "근호로 나타낸 제곱근은 어떻게 읽고 비교할까?",
+          "covers": [
+            "m3-01-01-c9",
+            "m3-01-01-xc11",
+            "m3-01-01-xo14"
+          ],
+          "markdown": "그림에서 넓이가 $9$인 정사각형이 넓이가 $6$인 것보다 크니까 한 변도 길어. 그래서 두 양수 $a$, $b$에서 $a<b$이면 $\\sqrt{a}<\\sqrt{b}$야. $3$은 $3=\\sqrt{9}$로 바꿔 근호 안의 수끼리 견주면 $6<9$이므로 $\\sqrt{6}<3$이지."
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "example",
+          "lessonTitle": "근호로 나타낸 제곱근은 어떻게 읽고 비교할까?",
+          "covers": [],
+          "markdown": "그럼 음의 제곱근은 거꾸로겠네요. $-\\sqrt{6}>-3$이에요."
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "근호로 나타낸 제곱근은 어떻게 읽고 비교할까?",
+          "covers": [
+            "m3-01-01-xc10"
+          ],
+          "markdown": "맞아. 음수는 절댓값이 클수록 작으니까, 음의 제곱근끼리는 근호 안의 수가 클수록 작아."
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "제곱한 수에 근호를 씌우면 어떻게 될까?",
+          "covers": [
+            "m3-01-01-c8"
+          ],
+          "markdown": "$\\sqrt{6}$과 $-\\sqrt{6}$은 $6$의 제곱근이니까 제곱하면 $(\\sqrt{6})^2=6$, $(-\\sqrt{6})^2=6$이야. 양수 $a$의 두 제곱근은 어느 쪽을 제곱해도 $a$가 되지. 그럼 거꾸로 제곱한 수에 근호를 씌운 $\\sqrt{(-12)^2}$은 얼마일까?"
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "제곱한 수에 근호를 씌우면 어떻게 될까?",
+          "covers": [],
+          "markdown": "근호와 제곱이 서로 지워지니까 $-12$ 아닌가요?"
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "제곱한 수에 근호를 씌우면 어떻게 될까?",
+          "covers": [
+            "m3-01-01-c10",
+            "m3-01-01-o3",
+            "m3-01-01-xc17"
+          ],
+          "markdown": "$(-12)^2=144$이니까 $\\sqrt{(-12)^2}=\\sqrt{144}=12$야. $\\sqrt{a^2}$은 음수가 아니거든. 그래서 $\\sqrt{a^2}$은 $a$의 절댓값과 같아서, $a\\ge0$이면 $\\sqrt{a^2}=a$이고 $a<0$이면 $\\sqrt{a^2}=-a$야."
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "제곱한 수에 근호를 씌우면 어떻게 될까?",
+          "covers": [],
+          "markdown": "그런데 $(-12)^2$의 제곱근은 $12$와 $-12$ 둘이잖아요."
+        },
+        {
+          "turnId": 27,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "제곱한 수에 근호를 씌우면 어떻게 될까?",
+          "covers": [
+            "m3-01-01-a1",
+            "m3-01-01-a2"
+          ],
+          "markdown": "맞아. $(-12)^2$의 제곱근은 $144$의 제곱근이라 둘이고, $-12$ 하나만 말하면 $12$를 빠뜨려. $\\sqrt{(-12)^2}$은 그 가운데 양의 제곱근 하나야. 그러니 $(-\\sqrt{6})^2=6$은 제곱근의 뜻에서, $\\sqrt{(-12)^2}=12$는 양의 제곱근이라서 근호가 없어진 거야."
+        },
+        {
+          "turnId": 28,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "제곱한 수에 근호를 씌우면 어떻게 될까?",
+          "covers": [],
+          "markdown": "**제곱근의 성질**\n\n$a>0$일 때 $(\\sqrt{a})^2=a$, $(-\\sqrt{a})^2=a$\n\n$\\sqrt{a^2}$ : $a\\ge0$이면 $a$, $a<0$이면 $-a$\n\n$\\sqrt{(-12)^2}=\\sqrt{144}=12$"
+        },
+        {
+          "turnId": 29,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "example",
+          "lessonTitle": "제곱한 수에 근호를 씌우면 어떻게 될까?",
+          "covers": [],
+          "markdown": "근호 안에 식이 있는 $\\sqrt{(x+1)^2}-\\sqrt{(x-3)^2}$ 같은 건요?"
+        },
+        {
+          "turnId": 30,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "제곱한 수에 근호를 씌우면 어떻게 될까?",
+          "covers": [
+            "m3-01-01-a3",
+            "m3-01-01-xc12"
+          ],
+          "markdown": "제곱하기 전 식인 $x+1$과 $x-3$의 부호부터 봐. $-1<x<3$이면 $x+1>0$, $x-3<0$이라서 $\\sqrt{(x+1)^2}=x+1$이고 $\\sqrt{(x-3)^2}=-(x-3)$이야. 그래서 $\\sqrt{(x+1)^2}-\\sqrt{(x-3)^2}=(x+1)+(x-3)=2x-2$가 돼."
+        },
+        {
+          "turnId": 31,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "제곱한 수에 근호를 씌우면 어떻게 될까?",
+          "covers": [],
+          "markdown": "마지막으로 정리해 보자. $36$의 제곱근과 제곱근 $36$이 각각 무엇인지 말하고, $a<0$일 때 $\\sqrt{a^2}$을 근호 없이 나타내 볼래?"
+        },
+        {
+          "turnId": 32,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "제곱한 수에 근호를 씌우면 어떻게 될까?",
+          "covers": [],
+          "markdown": "$36$의 제곱근은 $6$과 $-6$ 두 개이고, 제곱근 $36$은 $\\sqrt{36}=6$ 하나예요. $a<0$이면 $\\sqrt{a^2}=-a$예요. $\\sqrt{a^2}$은 음수가 될 수 없으니까요."
+        }
+      ]
+    },
+    "02-01": {
+      "sectionSha256": "886246407cbcac6c91a27b6f3f7f99539472d5ff95cfcc15449da818c3930594",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "두 다항식을 곱하면 항이 몇 개 생길까?",
+          "covers": [
+            "m3-02-01-xc2"
+          ],
+          "markdown": "단항식에 다항식을 곱할 때는 $3a(a+2)=3a^2+6a$처럼 괄호 안 각 항에 빠짐없이 곱했지. 이번에는 다항식끼리 곱하는 $(x+4)(x+6)$이야. 판서처럼 넓이로 그려 놓고 보자."
+        },
+        {
+          "turnId": 2,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "두 다항식을 곱하면 항이 몇 개 생길까?",
+          "covers": [],
+          "markdown": "**다항식의 곱셈**\n\n$(x+4)(x+6)$\n\n가로 $x+6$, 세로 $x+4$인 직사각형 ($x>0$)",
+          "figure": "f1"
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "두 다항식을 곱하면 항이 몇 개 생길까?",
+          "covers": [],
+          "markdown": "그림의 직사각형이 네 조각으로 나뉘네요. $x+6$에 $x$와 $4$를 각각 곱해서 더하면 될 것 같아요."
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "두 다항식을 곱하면 항이 몇 개 생길까?",
+          "covers": [
+            "m3-02-01-c1",
+            "m3-02-01-xc3",
+            "m3-02-01-xa6"
+          ],
+          "markdown": "좋아. $x+4$의 각 항이 $x+6$의 모든 항에 한 번씩 곱해져서 네 조각의 넓이 $x^2$, $6x$, $4x$, $24$가 나와. 동류항 $6x$와 $4x$를 모으면 $(x+4)(x+6)=x^2+6x+4x+24=x^2+10x+24$야. 이렇게 **분배법칙**으로 곱한 다음 **동류항**끼리 모아 정리하는 것이 **다항식의 곱셈**이야."
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "두 다항식을 곱하면 항이 몇 개 생길까?",
+          "covers": [],
+          "markdown": "그럼 일차식 두 개를 곱하면 결과는 언제나 네 항인가요?"
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "두 다항식을 곱하면 항이 몇 개 생길까?",
+          "covers": [
+            "m3-02-01-xo6",
+            "m3-02-01-xc1"
+          ],
+          "markdown": "그렇지 않아. 각각 두 항인 식을 곱하면 네 쌍의 곱이 생겨. 그중 동류항을 모으거나 합이 $0$이 되는 항을 지우면 개수가 줄 수 있어. 방금도 넓이가 $6x$와 $4x$인 두 조각이 동류항이라 모여서 세 항이 됐지. 이렇게 괄호를 풀어 항들의 합으로 고쳐 쓰는 일을 **전개**, 그렇게 얻은 식을 **전개식**이라고 해."
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "example",
+          "lessonTitle": "두 다항식을 곱하면 항이 몇 개 생길까?",
+          "covers": [],
+          "markdown": "전개식 $x^2+10x+24$에서 $10$은 $4+6$이고 $24$는 $4\\times6$이네요. 우연인가요?"
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "두 다항식을 곱하면 항이 몇 개 생길까?",
+          "covers": [
+            "m3-02-01-c6",
+            "m3-02-01-c2",
+            "m3-02-01-xo1"
+          ],
+          "markdown": "우연이 아니야. $(x+a)(x+b)=x^2+(a+b)x+ab$라서 $x$의 계수는 두 수의 합, 상수항은 두 수의 곱이 돼. 전개할 때 나오는 $ax$와 $bx$가 동류항이라 모이거든. 이렇게 자주 나오는 꼴의 다항식 곱셈을 미리 전개해 정리해 둔 등식을 **곱셈 공식**이라고 해."
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "두 다항식을 곱하면 항이 몇 개 생길까?",
+          "covers": [],
+          "markdown": "그럼 $(x+5)(x-8)$은 앞끼리 곱한 $x^2$과 뒤끼리 곱한 $-40$만 써서 $x^2-40$이면 되나요?"
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "두 다항식을 곱하면 항이 몇 개 생길까?",
+          "covers": [
+            "m3-02-01-a2",
+            "m3-02-01-xc4",
+            "m3-02-01-xc10"
+          ],
+          "markdown": "그건 네 쌍 가운데 두 쌍만 곱한 거야. $x$와 $-8$을 곱한 $-8x$, $5$와 $x$를 곱한 $5x$가 빠졌어. $x-8$을 $x+(-8)$로 보면 $x$의 계수는 $5+(-8)=-3$, 상수항은 $5\\times(-8)=-40$이라서 $(x+5)(x-8)=x^2-8x+5x-40=x^2-3x-40$이야."
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "example",
+          "lessonTitle": "두 다항식을 곱하면 항이 몇 개 생길까?",
+          "covers": [],
+          "markdown": "$x$ 앞에 계수가 붙은 $(3x+4)(2x-1)$도 같은 방법으로 하면 되나요?"
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "두 다항식을 곱하면 항이 몇 개 생길까?",
+          "covers": [
+            "m3-02-01-c7",
+            "m3-02-01-xc14"
+          ],
+          "markdown": "그럼. $(ax+b)(cx+d)$를 전개하면 $x^2$의 계수는 $ac$, $x$의 계수는 $ad+bc$, 상수항은 $bd$야. 그래서 $(3x+4)(2x-1)=6x^2+5x-4$이고, $x$의 계수는 엇갈려 곱한 두 값을 더한 $3\\times(-1)+4\\times2=5$야."
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "같은 식을 두 번 곱하면 어떻게 될까?",
+          "covers": [],
+          "markdown": "이번에는 같은 식을 두 번 곱하는 $(x+7)^2$이야. 어떻게 전개할까?"
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "같은 식을 두 번 곱하면 어떻게 될까?",
+          "covers": [],
+          "markdown": "$x$도 제곱하고 $7$도 제곱해서 $x^2+49$ 아닐까요? $x=0$을 넣어 보니 둘 다 $49$였어요."
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "같은 식을 두 번 곱하면 어떻게 될까?",
+          "covers": [
+            "m3-02-01-o1",
+            "m3-02-01-a1"
+          ],
+          "markdown": "$x=1$을 넣어 봐. $(1+7)^2=64$인데 $1^2+49=50$이야. 같은 식이면 문자에 어떤 수를 넣어도 값이 같아야 해. 한 수에서 값이 같다고 같은 식은 아니고, 값이 다른 수가 하나라도 있으면 그 전개는 틀린 거야."
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "example",
+          "lessonTitle": "같은 식을 두 번 곱하면 어떻게 될까?",
+          "covers": [
+            "m3-02-01-xc7"
+          ],
+          "markdown": "$(x+7)(x+7)$로 곱해 보면 $7x$가 두 번 나와서 $(x+7)^2=x^2+14x+49$가 되네요."
+        },
+        {
+          "turnId": 17,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "같은 식을 두 번 곱하면 어떻게 될까?",
+          "covers": [],
+          "markdown": "**합의 제곱**\n\n한 변이 $a+b$인 정사각형 ($a>0$, $b>0$)",
+          "figure": "f2"
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "같은 식을 두 번 곱하면 어떻게 될까?",
+          "covers": [
+            "m3-02-01-c3",
+            "m3-02-01-xc7",
+            "m3-02-01-xc15"
+          ],
+          "markdown": "{s2|이/가} 곱해 본 대로 $(a+b)^2=(a+b)(a+b)$라서 $ab$가 두 번 나와. 그래서 $(a+b)^2=a^2+2ab+b^2$이고, 이것을 **합의 제곱**이라고 해. 판서 그림에도 넓이가 $ab$인 직사각형이 두 개 들어 있으니, 가운데 항은 두 항의 곱의 $2$배야."
+        },
+        {
+          "turnId": 19,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "같은 식을 두 번 곱하면 어떻게 될까?",
+          "covers": [],
+          "markdown": "$(x-4)^2$처럼 빼기가 들어가면 상수항에도 빼기가 붙어서 $-16$이 되나요?"
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "같은 식을 두 번 곱하면 어떻게 될까?",
+          "covers": [
+            "m3-02-01-c4",
+            "m3-02-01-xc5",
+            "m3-02-01-xo8"
+          ],
+          "markdown": "$x-4$를 $x+(-4)$로 보고 합의 제곱의 $b$ 자리에 $-4$를 넣어 봐. 상수항은 $(-4)^2=16$이라 음수가 되지 않고, $(x-4)^2=x^2-8x+16$이야. 일반적으로 $(a-b)^2=a^2-2ab+b^2$이고 이것을 **차의 제곱**이라고 해. 합의 제곱과 가운데 항의 부호만 다르지."
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "같은 식을 두 번 곱하면 어떻게 될까?",
+          "covers": [],
+          "markdown": "그럼 더한 식과 뺀 식을 곱한 $(5x+3)(5x-3)$은요? $x^2$의 계수가 $5$니까 $5x^2-9$ 아닌가요?"
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "같은 식을 두 번 곱하면 어떻게 될까?",
+          "covers": [
+            "m3-02-01-c5",
+            "m3-02-01-o2",
+            "m3-02-01-xc9"
+          ],
+          "markdown": "가운데 $-15x$와 $+15x$가 지워져서 두 항만 남는 건 맞아. 일반적으로 $(a+b)(a-b)=a^2-b^2$이고, 이것을 **합과 차의 곱**이라고 해. 그런데 $a$ 자리에는 $5x$ 전체가 한 덩어리로 들어가서 $(5x)^2=25x^2$, 곧 $(5x+3)(5x-3)=25x^2-9$야."
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "example",
+          "lessonTitle": "곱셈 공식은 어디에 쓸까?",
+          "covers": [],
+          "markdown": "곱셈 공식은 수의 계산에도 쓸 수 있어. $104\\times96$을 곱셈 공식으로 빠르게 구할 수 있을까?"
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "곱셈 공식은 어디에 쓸까?",
+          "covers": [],
+          "markdown": "$104$는 $100$보다 $4$ 크고 $96$은 $100$보다 $4$ 작으니까, $(100+4)(100-4)$로 보면 합과 차의 곱이 되겠네요."
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "곱셈 공식은 어디에 쓸까?",
+          "covers": [
+            "m3-02-01-xc12",
+            "m3-02-01-a3"
+          ],
+          "markdown": "맞아. $104\\times96=(100+4)(100-4)=100^2-4^2=9984$야. 다만 두 수가 기준 수보다 같은 만큼 크고 작아야 해. $52\\times47$은 $50$보다 $2$ 크고 $3$ 작아서 $50$을 기준으로는 합과 차의 곱 꼴로 나타낼 수 없어."
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "곱셈 공식은 어디에 쓸까?",
+          "covers": [],
+          "markdown": "분모에 근호가 있는 $\\frac{2}{\\sqrt{7}+\\sqrt{3}}$은 분모와 분자에 $\\sqrt{7}+\\sqrt{3}$을 곱하면 유리화되나요?"
+        },
+        {
+          "turnId": 27,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "곱셈 공식은 어디에 쓸까?",
+          "covers": [
+            "m3-02-01-c8",
+            "m3-02-01-xc17"
+          ],
+          "markdown": "이 예에서는 분모와 같은 식을 곱하면 $(\\sqrt{7}+\\sqrt{3})^2=10+2\\sqrt{21}$이라 분모에 근호가 남아. 서로 다른 두 양의 유리수 $a$, $b$에 대하여 분모가 $\\sqrt{a}+\\sqrt{b}$ 꼴이면 분모와 분자에 $\\sqrt{a}-\\sqrt{b}$를 곱해. 그러면 분모가 합과 차의 곱이 되어 유리수 $a-b$가 되거든."
+        },
+        {
+          "turnId": 28,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "example",
+          "lessonTitle": "곱셈 공식은 어디에 쓸까?",
+          "covers": [],
+          "markdown": "그럼 분모가 $(\\sqrt{7}+\\sqrt{3})(\\sqrt{7}-\\sqrt{3})=7-3=4$가 되니까 $\\frac{2}{\\sqrt{7}+\\sqrt{3}}=\\frac{2(\\sqrt{7}-\\sqrt{3})}{4}=\\frac{\\sqrt{7}-\\sqrt{3}}{2}$이네요."
+        },
+        {
+          "turnId": 29,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "곱셈 공식은 어디에 쓸까?",
+          "covers": [],
+          "markdown": "$a+b=7$이면 $a^2+b^2$의 값도 하나로 정해지나요?"
+        },
+        {
+          "turnId": 30,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "곱셈 공식은 어디에 쓸까?",
+          "covers": [
+            "m3-02-01-o3",
+            "m3-02-01-c9"
+          ],
+          "markdown": "$2$와 $5$면 $2^2+5^2=29$, $3$과 $4$면 $3^2+4^2=25$라 달라. $a^2+b^2=(a+b)^2-2ab$라서 $ab$도 알아야 하거든. $ab=10$까지 알면 $7^2-2\\times10=29$로 정해지고, $a-b$와 $ab$를 알면 $a^2+b^2=(a-b)^2+2ab$로 구해. 이 두 식은 곱셈 공식을 바꾸어 쓴 예야."
+        },
+        {
+          "turnId": 31,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "곱셈 공식은 어디에 쓸까?",
+          "covers": [],
+          "markdown": "$(x+a)(x+b)$를 전개하면 $x$의 계수와 상수항이 각각 무엇인지 말하고, $(a+b)^2$의 전개식이 $a^2+b^2$이 아닌 까닭을 설명해 볼래?"
+        },
+        {
+          "turnId": 32,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "곱셈 공식은 어디에 쓸까?",
+          "covers": [],
+          "markdown": "$x$의 계수는 두 수의 합 $a+b$, 상수항은 두 수의 곱 $ab$예요. 또 $(a+b)^2$은 $(a+b)(a+b)$라서 전개하면 $ab$가 두 번 나와요. 그래서 $a^2+b^2$에 가운데 항 $2ab$가 더 붙어요."
+        }
+      ]
+    },
+    "02-02": {
+      "sectionSha256": "1039e862246a580fa3236ad58587c0a84a23d74e4d89b8526644bea26a6074f8",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "곱을 거꾸로 풀면 무엇이 될까?",
+          "covers": [],
+          "markdown": "전개는 곱을 합으로 바꾸는 일이었지. 이번에는 거꾸로 합을 곱으로 바꿔 볼 거야. 넓이의 합이 $x^2+9x+20$인 조각들을 빈틈없이 모아 직사각형 하나로 만들어 볼게."
+        },
+        {
+          "turnId": 2,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "곱을 거꾸로 풀면 무엇이 될까?",
+          "covers": [],
+          "markdown": "**인수분해**\n\n넓이의 합 $x^2+9x+20$ ($x>0$)\n\n$x^2$ 조각 $1$개, $x$ 조각 $9$개, $1$ 조각 $20$개",
+          "figure": "f1"
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "곱을 거꾸로 풀면 무엇이 될까?",
+          "covers": [
+            "m3-02-02-xa10"
+          ],
+          "markdown": "그림의 직사각형은 가로가 $x+5$, 세로가 $x+4$네요. 그럼 $x^2+9x+20=(x+4)(x+5)$로도 쓸 수 있겠어요."
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "곱을 거꾸로 풀면 무엇이 될까?",
+          "covers": [
+            "m3-02-02-c1",
+            "m3-02-02-c2",
+            "m3-02-02-o1"
+          ],
+          "markdown": "맞아. 이렇게 다항식 하나를 둘 이상의 인수의 곱으로 고쳐 쓰는 일을 **인수분해**라고 해. 전개를 거꾸로 한 거지. 곱해진 식 $x+4$, $x+5$ 하나하나를 **인수**라고 하니까, $x+4$가 인수라는 건 $x^2+9x+20$을 $x+4$와 다른 식의 곱으로 쓸 수 있다는 뜻이야."
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "곱을 거꾸로 풀면 무엇이 될까?",
+          "covers": [],
+          "markdown": "그럼 $x$를 묶어서 $x(x+9)+20$으로 써도 인수분해한 건가요?"
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "곱을 거꾸로 풀면 무엇이 될까?",
+          "covers": [
+            "m3-02-02-xc5",
+            "m3-02-02-xc2"
+          ],
+          "markdown": "끝에 $+20$이 남아서 식 전체가 곱의 꼴이 아니야. 인수분해는 식 전체를 곱으로 써야 해. 맞게 했는지는 다시 전개해서 처음 식이 나오는지 보면 돼."
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "곱을 거꾸로 풀면 무엇이 될까?",
+          "covers": [],
+          "markdown": "$10a^2b-15ab^2$은 두 항에 $5$가 다 들어 있으니까 $5(2a^2b-3ab^2)$로 묶으면 되나요?"
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "곱을 거꾸로 풀면 무엇이 될까?",
+          "covers": [
+            "m3-02-02-c3",
+            "m3-02-02-a1",
+            "m3-02-02-xc1"
+          ],
+          "markdown": "$5(2a^2b-3ab^2)$도 등식으로는 맞지만 괄호 안에 $a$와 $b$가 아직 공통으로 남아. 계수가 정수인 다항식에서 공통인 인수를 최대한 묶으려면 계수는 최대공약수 $5$를, 문자는 모든 항에 있는 $a$와 $b$를 가장 작은 지수만큼 묶어. $ab^2$에는 $a$가 한 번, $a^2b$에는 $b$가 한 번뿐이라 $10a^2b-15ab^2=5ab(2a-3b)$야."
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "example",
+          "lessonTitle": "곱을 거꾸로 풀면 무엇이 될까?",
+          "covers": [
+            "m3-02-02-xc7",
+            "m3-02-02-xc10"
+          ],
+          "markdown": "괄호 안 $2a$와 $-3b$는 각 항을 $5ab$로 나눈 몫이네요. 이제 두 항에 공통인 게 안 남았고요."
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "곱을 거꾸로 풀면 무엇이 될까?",
+          "covers": [
+            "m3-02-02-c3"
+          ],
+          "markdown": "그렇지. 이렇게 모든 항에 공통인 인수를 분배법칙을 거꾸로 써서 괄호 밖으로 묶어 내는 거야. $ma+mb=m(a+b)$처럼 말이야."
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "제곱 꼴의 식은 어떻게 인수분해할까?",
+          "covers": [],
+          "markdown": "곱셈 공식을 거꾸로 쓰면 바로 인수분해되는 꼴이 있어. $x^2-18x+81$은 어떤 식의 제곱일까?"
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "제곱 꼴의 식은 어떻게 인수분해할까?",
+          "covers": [
+            "m3-02-02-xc13"
+          ],
+          "markdown": "$81=9^2$이고 $-18x=-2\\times x\\times9$니까 $(x-9)^2$이에요."
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "제곱 꼴의 식은 어떻게 인수분해할까?",
+          "covers": [
+            "m3-02-02-c4",
+            "m3-02-02-c5"
+          ],
+          "markdown": "그래. $a^2+2ab+b^2=(a+b)^2$, $a^2-2ab+b^2=(a-b)^2$이야. 이렇게 다항식의 제곱이거나 거기에 상수가 곱해진 식, 예를 들어 $(x-9)^2$이나 $5(a-4)^2$을 **완전제곱식**이라고 해."
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "example",
+          "lessonTitle": "제곱 꼴의 식은 어떻게 인수분해할까?",
+          "covers": [],
+          "markdown": "$x^2+20x$ 뒤에 어떤 수를 더해야 완전제곱식이 되는지도 알 수 있나요?"
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "제곱 꼴의 식은 어떻게 인수분해할까?",
+          "covers": [
+            "m3-02-02-c8",
+            "m3-02-02-o3"
+          ],
+          "markdown": "$x^2+ax+b$가 완전제곱식이 되려면 $b$가 $a$의 절반을 제곱한 수여야 해. $20$의 절반 $10$을 제곱한 $100$을 더하면 $x^2+20x+100=(x+10)^2$이지. 이런 $b$는 제곱한 수라서 음수일 수 없어."
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "제곱 꼴의 식은 어떻게 인수분해할까?",
+          "covers": [],
+          "markdown": "그럼 $x^2+16$은 $(x+4)(x-4)$로 인수분해되나요?"
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "제곱 꼴의 식은 어떻게 인수분해할까?",
+          "covers": [
+            "m3-02-02-c6",
+            "m3-02-02-xo7",
+            "m3-02-02-xc3",
+            "m3-02-02-xc6"
+          ],
+          "markdown": "$(x+4)(x-4)$를 전개하면 $x^2-16$이야. 합과 차의 곱으로 인수분해되는 건 두 제곱 사이가 빼기인 제곱의 차, 곧 $a^2-b^2=(a+b)(a-b)$야. 그래서 제곱의 차인 $x^2-49$는 $x^2-49=(x+7)(x-7)$로 인수분해되지만 제곱의 합 $x^2+16$은 이 공식으로 안 되고, 완전제곱식도 아니야."
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "example",
+          "lessonTitle": "제곱 꼴의 식은 어떻게 인수분해할까?",
+          "covers": [],
+          "markdown": "$-9y^2+1$처럼 빼기가 앞에 있으면요?"
+        },
+        {
+          "turnId": 19,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "제곱 꼴의 식은 어떻게 인수분해할까?",
+          "covers": [
+            "m3-02-02-o2"
+          ],
+          "markdown": "항의 순서를 바꾸면 $1-9y^2$, 곧 $1^2-(3y)^2$이라 제곱의 차야. 그래서 $-9y^2+1=(1+3y)(1-3y)$로 인수분해돼."
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "곱과 합이 맞는 두 수를 찾으면?",
+          "covers": [],
+          "markdown": "이번엔 $x^2+3x-28$이야. $(x+a)(x+b)$를 전개하면 $x^2+(a+b)x+ab$였지. 그럼 어떤 두 수를 찾아야 할까?"
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "곱과 합이 맞는 두 수를 찾으면?",
+          "covers": [
+            "m3-02-02-xc4"
+          ],
+          "markdown": "곱이 $-28$이고 합이 $3$인 두 수요. 곱이 $-28$인 쌍 가운데 합이 $3$인 건 $7$과 $-4$예요."
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "곱과 합이 맞는 두 수를 찾으면?",
+          "covers": [
+            "m3-02-02-c7",
+            "m3-02-02-xc11"
+          ],
+          "markdown": "맞아. 그래서 $x^2+3x-28=(x+7)(x-4)$야. 곱이 상수항, 합이 $x$의 계수인 두 수를 찾는 거야. $x^2$의 계수가 $1$이고 상수항이 $0$이 아닌 정수인 식을 정수 계수로 인수분해할 때는, 곱이 맞는 쌍이 여럿이니 곱이 상수항인 정수 쌍부터 찾고 합을 살피면 돼. 상수항이 $0$이면 $x$를 공통인 인수로 묶으면 되고. 여기서는 상수항 $-28$이 음수라 두 수의 부호는 서로 다르고, 절댓값이 큰 $7$이 $x$의 계수 $3$처럼 양수야."
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "곱과 합이 맞는 두 수를 찾으면?",
+          "covers": [],
+          "markdown": "$(x-7)(x+4)$도 곱이 $-28$이니까 맞는 거 아닌가요?"
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "곱과 합이 맞는 두 수를 찾으면?",
+          "covers": [
+            "m3-02-02-a2"
+          ],
+          "markdown": "곱은 맞지만 합이 $-7+4=-3$이라 $x$의 계수 $3$과 부호가 반대야. 전개하지 않아도 두 수의 합만 보면 틀린 걸 알 수 있지."
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "곱과 합이 맞는 두 수를 찾으면?",
+          "covers": [],
+          "markdown": "$5x^2-13x-6$도 곱이 $-6$, 합이 $-13$인 두 수를 찾으면 되나요?"
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "곱과 합이 맞는 두 수를 찾으면?",
+          "covers": [
+            "m3-02-02-a3"
+          ],
+          "markdown": "곱이 $-6$인 정수 쌍의 합은 $-5$, $5$, $-1$, $1$뿐이라 $-13$이 안 나와. $(ax+b)(cx+d)$를 전개한 $x$의 계수는 $ad+bc$라서, 상수항을 쪼갠 두 수에 $x^2$의 계수를 쪼갠 수까지 곱해서 더해야 하거든."
+        },
+        {
+          "turnId": 27,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "곱과 합이 맞는 두 수를 찾으면?",
+          "covers": [],
+          "markdown": "**$acx^2+(ad+bc)x+bd$의 인수분해**\n\n$5x^2-13x-6$\n\n$5=5\\times1$, $-6=2\\times(-3)$",
+          "figure": "f2"
+        },
+        {
+          "turnId": 28,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "곱과 합이 맞는 두 수를 찾으면?",
+          "covers": [
+            "m3-02-02-c9",
+            "m3-02-02-xc17"
+          ],
+          "markdown": "그림처럼 $5$를 $5\\times1$로, $-6$을 $2\\times(-3)$으로 쪼개고 대각선으로 곱하면 $2x$와 $-15x$, 합이 $-13x$라서 $(5x+2)(x-3)$이야. 이렇게 $x^2$의 계수를 $ac$로, 상수항을 $bd$로 쪼갠 뒤 대각선으로 곱한 합 $ad+bc$가 $x$의 계수와 같아지는 짝을 고르면 $(ax+b)(cx+d)$로 쓸 수 있어. $x^2$의 계수가 양수이고 상수항이 음수이면, 대각선으로 곱해 나온 두 일차항의 계수 $ad$, $bc$의 부호가 서로 달라. 여기서는 $x\\times2=2x$와 $5x\\times(-3)=-15x$에서 나온 $2$와 $-15$지."
+        },
+        {
+          "turnId": 29,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "곱과 합이 맞는 두 수를 찾으면?",
+          "covers": [],
+          "markdown": "인수분해가 무엇이고 전개와 어떤 관계인지 말하고, $x^2+(a+b)x+ab$를 인수분해할 때 어떤 두 수를 찾는지 설명해 볼래?"
+        },
+        {
+          "turnId": 30,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "곱과 합이 맞는 두 수를 찾으면?",
+          "covers": [],
+          "markdown": "인수분해는 다항식 하나를 둘 이상의 인수의 곱으로 고쳐 쓰는 일이고, 전개를 거꾸로 한 거예요. $x^2+(a+b)x+ab$는 곱이 상수항, 합이 $x$의 계수인 두 수 $a$, $b$를 찾아서 $(x+a)(x+b)$로 써요."
+        }
+      ]
+    },
+    "02-03": {
+      "sectionSha256": "44b619921ed7f3d87111efcbe9929a7c75c1fbdbf01d5af2599b5385af4cdd16",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "식을 어떤 차례로 쓰고 무엇을 한 덩어리로 볼까?",
+          "covers": [],
+          "markdown": "인수분해할 식이 길어지면 먼저 정리부터 하는 게 좋아. $3x^2-8+x^3-x$를 $x$에 대하여 보기 좋게 늘어놓아 볼까?"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "식을 어떤 차례로 쓰고 무엇을 한 덩어리로 볼까?",
+          "covers": [],
+          "markdown": "$x$의 차수가 큰 항부터 쓰면 $x^3+3x^2-x-8$이 되겠네요."
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "식을 어떤 차례로 쓰고 무엇을 한 덩어리로 볼까?",
+          "covers": [
+            "m3-02-03-c1",
+            "m3-02-03-a1",
+            "m3-02-03-xc2",
+            "m3-02-03-xo1"
+          ],
+          "markdown": "맞아. 차수가 $2$, $0$, $3$, $1$인 항을 차수가 큰 항부터 늘어놓은 거야. 문자 하나를 기준 삼아 차수가 큰 항부터 작은 항 차례로 쓰는 것, 이걸 **내림차순** 정리라고 해. 상수항 $-8$은 차수가 $0$이라 맨 뒤에 두고, 빼는 항은 부호를 항에 붙여 함께 옮겨."
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "식을 어떤 차례로 쓰고 무엇을 한 덩어리로 볼까?",
+          "covers": [],
+          "markdown": "그런데 항의 순서를 바꾸면 식의 값도 달라지지 않나요?"
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "식을 어떤 차례로 쓰고 무엇을 한 덩어리로 볼까?",
+          "covers": [
+            "m3-02-03-o1",
+            "m3-02-03-xc1"
+          ],
+          "markdown": "항의 순서만 바꾼 거라 어떤 수를 넣어도 값은 그대로야. 덧셈은 순서를 바꿔도 결과가 같거든. 이번엔 $(x-3)^2+2(x-3)-15$인데, 무엇이 되풀이되는지 보이니?"
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "식을 어떤 차례로 쓰고 무엇을 한 덩어리로 볼까?",
+          "covers": [],
+          "markdown": "$x-3$이 두 번 나와요. 그걸 한 문자로 보면 될 것 같아요."
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "식을 어떤 차례로 쓰고 무엇을 한 덩어리로 볼까?",
+          "covers": [
+            "m3-02-03-c2",
+            "m3-02-03-xc6",
+            "m3-02-03-xc11"
+          ],
+          "markdown": "그래. $x-3=A$로 놓으면 $A^2+2A-15=(A+5)(A-3)$이야. 끝에 $A$ 자리에 $x-3$을 다시 넣으면 $(x-3+5)(x-3-3)=(x+2)(x-6)$이지. 되풀이되는 부분은 한 문자로 바꿔 두고, 인수분해를 마치면 그 자리에 원래 식을 되돌려 넣는 거야."
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "식을 어떤 차례로 쓰고 무엇을 한 덩어리로 볼까?",
+          "covers": [],
+          "markdown": "그럼 $(x+5)^2-36$은 $x+5$를 한 덩어리로 보고 $36$을 더하고 빼서 $(x+5+36)(x+5-36)$인가요?"
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "식을 어떤 차례로 쓰고 무엇을 한 덩어리로 볼까?",
+          "covers": [
+            "m3-02-03-o2"
+          ],
+          "markdown": "$36$은 $6^2$이니까 더하고 빼는 수는 $6$이야. $x+5=A$로 놓으면 $A^2-6^2=(A+6)(A-6)$이라서 $(x+5)^2-36=(x+5+6)(x+5-6)=(x+11)(x-1)$이 돼."
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "항이 넷이면 어떻게 묶을까?",
+          "covers": [],
+          "markdown": "이번엔 항이 넷인 $2xy-6x+y-3$이야. 어떻게 묶어 볼까?"
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "항이 넷이면 어떻게 묶을까?",
+          "covers": [],
+          "markdown": "$x$가 든 앞의 두 항에서 $2x$를 묶으면 $2x(y-3)$이고, 뒤의 두 항은 $y-3$ 그대로네요."
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "항이 넷이면 어떻게 묶을까?",
+          "covers": [
+            "m3-02-03-c4",
+            "m3-02-03-a3",
+            "m3-02-03-xc10",
+            "m3-02-03-xc15"
+          ],
+          "markdown": "좋아. $y$를 상수처럼 보고 $x$에 대하여 정리한 셈이야. 뒤의 $y-3$을 $1\\times(y-3)$으로 보면 두 묶음에 같은 괄호 $y-3$이 생기니까 다시 묶어서 $(y-3)(2x+1)$이 되지. 항이 넷일 때는 이렇게 두 항씩 짝지어 묶어 보고 공통인 인수가 생기는지 봐. 같은 괄호가 안 나오면 짝을 바꾸어 묶어 보고, 두 괄호가 부호만 반대라면 한 묶음에서 $-1$을 꺼내 같은 괄호로 만들 수도 있어."
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "항이 넷이면 어떻게 묶을까?",
+          "covers": [],
+          "markdown": "그럼 항이 넷인 식은 언제나 둘씩 묶으면 인수분해되겠네요?"
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "항이 넷이면 어떻게 묶을까?",
+          "covers": [
+            "m3-02-03-o3",
+            "m3-02-03-xc19",
+            "m3-02-03-c4"
+          ],
+          "markdown": "꼭 그렇진 않아. $x^2+10x+25-9y^2$은 둘씩 묶으면 같은 괄호가 안 나와. 앞의 세 항은 $(x+5)^2$이 되고 뒤는 $(3y)^2$을 빼는 꼴이니까, 세 항과 한 항으로 나눠 묶은 다음 제곱의 차 공식을 써야 해. 일반적으로 세 항을 묶은 식이 어떤 다항식 $A$의 제곱 $A^2$이고 나머지 항이 $-B^2$ 꼴이면 $A^2-B^2=(A+B)(A-B)$를 쓸 수 있어. 여기서는 $A=x+5$, $B=3y$야."
+        },
+        {
+          "turnId": 15,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "항이 넷이면 어떻게 묶을까?",
+          "covers": [
+            "m3-02-03-c4"
+          ],
+          "markdown": "**항이 $4$개인 식의 인수분해**\n\n$2xy-6x+y-3=2x(y-3)+(y-3)=(y-3)(2x+1)$\n\n$x^2+10x+25-9y^2=(x+5)^2-(3y)^2=(x+5+3y)(x+5-3y)$"
+        },
+        {
+          "turnId": 16,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "인수분해로 계산을 줄일 수 있을까?",
+          "covers": [],
+          "markdown": "**인수분해를 이용한 수의 계산**\n\n한 변이 $58\\,\\mathrm{m}$인 정사각형 땅\n\n한 변이 $42\\,\\mathrm{m}$인 정사각형 연못",
+          "figure": "f1"
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "example",
+          "lessonTitle": "인수분해로 계산을 줄일 수 있을까?",
+          "covers": [],
+          "markdown": "인수분해는 수의 계산에도 쓸 수 있어. 판서 그림에서 연못을 뺀 땅의 넓이는 얼마일까?"
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "인수분해로 계산을 줄일 수 있을까?",
+          "covers": [],
+          "markdown": "큰 정사각형에서 작은 정사각형을 빼니까 $(58-42)^2=16^2=256$ 아닌가요?"
+        },
+        {
+          "turnId": 19,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "인수분해로 계산을 줄일 수 있을까?",
+          "covers": [
+            "m3-02-03-c3",
+            "m3-02-03-a2",
+            "m3-02-03-xo9",
+            "m3-02-03-xc25"
+          ],
+          "markdown": "제곱의 차는 차의 제곱이 아니야. 넓이 $58^2-42^2$은 두 제곱을 따로 구하지 않아도 합과 차의 곱으로 바꾸면 $58^2-42^2=(58+42)(58-42)=100\\times16=1600$, 곧 $1600\\,\\mathrm{m}^2$야. 이처럼 복잡해 보이는 계산도 인수분해 공식의 꼴을 찾아 곱으로 바꾸면 쉬워져."
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "example",
+          "lessonTitle": "인수분해로 계산을 줄일 수 있을까?",
+          "covers": [],
+          "markdown": "$x=94$일 때 $x^2+12x+36$의 값도 바로 넣으면 계산이 크던데, 이것도 줄일 수 있어요?"
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "인수분해로 계산을 줄일 수 있을까?",
+          "covers": [
+            "m3-02-03-c5",
+            "m3-02-03-xc8"
+          ],
+          "markdown": "먼저 인수분해해 봐. $x^2+12x+36=(x+6)^2$이니까 $x=94$를 넣으면 $100^2=10000$이야. 인수분해한 식은 처음 식과 값이 같은 곱의 꼴이니까, 거기에 수를 넣으면 계산이 간단해질 때가 있어."
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "인수분해로 계산을 줄일 수 있을까?",
+          "covers": [],
+          "markdown": "그럼 식의 값은 꼭 인수분해한 뒤에 대입해야 맞는 거죠?"
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "인수분해로 계산을 줄일 수 있을까?",
+          "covers": [
+            "m3-02-03-xo5",
+            "m3-02-03-c5"
+          ],
+          "markdown": "아니야. 식의 모양만 바꾼 거라 바로 대입해도 값은 같아. $94^2+12\\times94+36$도 $10000$이 나와. 인수분해하면 계산이 편해질 뿐이야."
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "인수분해로 계산을 줄일 수 있을까?",
+          "covers": [],
+          "markdown": "같은 식이 되풀이되는 식은 어떤 차례로 인수분해하는지 말하고, $58^2-42^2$ 같은 계산이 왜 쉬워지는지 설명해 볼래?"
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "인수분해로 계산을 줄일 수 있을까?",
+          "covers": [],
+          "markdown": "되풀이되는 식을 한 문자로 놓고 인수분해한 다음, 그 문자 자리에 원래 식을 다시 넣어 정리해요. 그리고 $58^2-42^2$은 제곱의 차라서 $58^2-42^2=(58+42)(58-42)=100\\times16=1600$처럼 쉬운 곱 하나로 바뀌어요."
+        }
+      ]
     }
   }
 }
