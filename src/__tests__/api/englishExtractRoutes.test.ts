@@ -397,6 +397,28 @@ describe("② 쪽 잘라내기", () => {
         details: expect.objectContaining({ httpStatus: 200 }),
       }),
     );
+    // 뒤집히지 않은 쪽 — 방향 칸을 싣지 않는다(옛 화면의 엄격한 계약도 그대로 읽는다)
+    expect(body).not.toHaveProperty("upsideDown");
+  });
+
+  it("쪽 지시문이 방향을 묻고, 모델이 뒤집혔다고 하면 upsideDown: true 를 싣는다(2026-12-08 — 수학 자동 회전을 영어에도)", async () => {
+    vi.mocked(runModelApi).mockImplementation(async (input) =>
+      input.action === "page-ocr"
+        ? JSON.stringify({ ...JSON.parse(pageAnswer), upsideDown: true })
+        : readAnswer,
+    );
+    const response = await pagePost(
+      post(PAGE, { imageDataUrl: pageUrl, sourceName: null }),
+    );
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(englishExtractPageResponseSchema.safeParse(body).success).toBe(true);
+    expect(body.upsideDown).toBe(true);
+    // 영역은 평소처럼 — 화면이 쪽을 돌려 한 번 더 보낸다
+    expect(body.regions).toHaveLength(3);
+    const call = vi.mocked(runModelApi).mock.calls[0][0];
+    expect(call.prompt).toContain("쪽 방향:");
+    expect(call.prompt).toContain('"upsideDown":false');
   });
 });
 

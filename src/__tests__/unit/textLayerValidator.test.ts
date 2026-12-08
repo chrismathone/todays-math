@@ -68,6 +68,52 @@ describe("경고 문구 — 원장님 2026-09-21 «크롭만 떴는데 왜 이 �
   });
 });
 
+/*
+ * 영어 낱말(2026-12-08 — 오늘 영어 «문제 추출»에 글자층 대조를 켰다). 영어 시험지의 글자층은 거의 영어 낱말이라 한글 낱말만
+ * 세면 지문이 통째로 빠져도 발문만 맞으면 경고가 안 선다. 영어 갈래만 `latinWords` 를 넘긴다 — 수학 셈은 그대로다.
+ */
+describe("validateOcrAgainstTextLayer — 영어 낱말은 latinWords 일 때만", () => {
+  const english =
+    "Environmental scientists believe recycling programs reduce landfill waste significantly";
+
+  it("🔴 수학(옵션 없음)은 로마자 낱말을 세지 않는다 — 영어 낱말을 더해도 셈이 같다", () => {
+    const before = validateOcrAgainstTextLayer(ocr, layer)!;
+    const after = validateOcrAgainstTextLayer(ocr, `${layer} ${english}`)!;
+    expect([after.total, after.matched, after.score]).toEqual([
+      before.total,
+      before.matched,
+      before.score,
+    ]);
+    expect(after.missingSample).toEqual(before.missingSample);
+  });
+
+  it("latinWords 면 네 자 이상 로마자 낱말도 센다 — 대소문자 · 합자(ﬁ ﬂ) · 줄 끝 하이픈을 접는다", () => {
+    const words = english.split(" ");
+    const read = `${words.join(" ").toLowerCase()} 다음 글의 주제로 가장 적절한 것은`;
+    const pdf = `다음 글의 주제로 가장 적절한 것은 ${english.replace("significantly", "signiﬁ- cantly")} ENVIRONMENTAL`;
+    // 한글 6 + 영어 10 — 합자 · 줄 끝 하이픈으로 갈린 두 조각(«signifi» · «cantly»)도 읽은 글 «significantly» 안에 있다
+    expect(
+      validateOcrAgainstTextLayer(read, pdf, {
+        latinWords: true,
+        minAnchors: 1,
+      }),
+    ).toBeNull();
+    const missing = validateOcrAgainstTextLayer(
+      "다음 글의 주제로 가장 적절한 것은",
+      pdf,
+      { latinWords: true, minAnchors: 1 },
+    )!;
+    expect(missing.missingSample).toContain("environmental");
+    expect(missing.missingSample).not.toContain("ENVIRONMENTAL");
+    // 수학 셈으로는 같은 쪽이 «다 있다» — 지문이 통째로 빠진 것을 못 본다
+    expect(
+      validateOcrAgainstTextLayer("다음 글의 주제로 가장 적절한 것은", pdf, {
+        minAnchors: 1,
+      }),
+    ).toBeNull();
+  });
+});
+
 describe("assembleOcrText", () => {
   it("본문·보기·정답을 줄로 잇는다", () => {
     expect(

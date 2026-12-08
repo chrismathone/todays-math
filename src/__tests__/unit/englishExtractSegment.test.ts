@@ -348,6 +348,24 @@ describe("학년 · 경고 · 빈 쪽 · 못 읽음", () => {
     expect(run({ problems: [], groups: [] }).regions).toEqual([]);
   });
 
+  /*
+   * 쪽 방향(2026-12-08 — 수학 «문제 추출»의 «거꾸로 스캔된 쪽 자동 회전»을 영어에도). 모델이 true 라고 할 때만 싣는다 —
+   * false · 없음 · 글자 «true» 는 칸을 두지 않는다(옛 화면의 엄격한 계약이 뒤집히지 않은 쪽의 응답을 그대로 읽는다).
+   */
+  it("뒤집힌 쪽(upsideDown: true)만 upsideDown 칸을 싣는다 — 영역은 평소처럼 낸다", () => {
+    const flipped = run({
+      problems: [question("1", ["L1", "L8"], leftBox)],
+      groups: [],
+      upsideDown: true,
+    });
+    expect(flipped.upsideDown).toBe(true);
+    expect(flipped.regions).toHaveLength(1);
+    for (const value of [false, undefined, "true", 1, null])
+      expect(
+        run({ problems: [], groups: [], upsideDown: value }),
+      ).not.toHaveProperty("upsideDown");
+  });
+
   it("글줄이 하나도 없는 빈 쪽은 한 단으로 알린다", () => {
     const blank = blankPage(T.W, T.H);
     const out = run(

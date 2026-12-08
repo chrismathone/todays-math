@@ -161,6 +161,11 @@ import {
 } from "./studioEnglishSolution";
 import type { DevAiDetectedGrade } from "@/lib/dev-ai/contracts";
 import { drawStudioEnglishSample } from "./studioEnglishSample";
+import {
+  studioEnglishPageHasWork,
+  studioEnglishPageReadText,
+  studioEnglishTextLayerWarning,
+} from "./studioEnglishPageCheck";
 import { useStudioDemo, useStudioDemoFile } from "./useStudioDemo";
 import {
   studioCropImage,
@@ -790,6 +795,13 @@ export default function StudioView({
     return {
       empty: !regions.length,
       warnings: response.warnings,
+      // 뒤집힌 쪽은 수학처럼 한 번만 돌려 다시 인식한다 — 그 쪽에 이미 문항이 있으면 돌리지 않는다(`studioEnglishPageCheck.ts`)
+      upsideDown: response.upsideDown,
+      keepOrientation: studioEnglishPageHasWork(
+        latestEnglishWork.current.pages,
+        latestCrops.current,
+        key,
+      ),
       detectedGrade:
         grade && STUDIO_ENGLISH_GRADE.test(grade.grade)
           ? ({ ...grade } as DevAiDetectedGrade)
@@ -1439,6 +1451,28 @@ export default function StudioView({
     studioAi.available,
     studioAi.cropJobs,
   ]);
+  // PDF 글자층 대조(2026-12-08 — 수학과 같은 확인) — 그 쪽 문항 · 머리 읽기가 다 끝나면 읽은 글을 견줘 그 쪽 작업에 단다
+  const settleEnglishTextLayers = useEffectEvent(() => {
+    for (const job of studioAi.pageJobs) {
+      if (job.state !== "complete") continue;
+      const text = studioEnglishPageReadText(
+        crops,
+        englishWork.heads,
+        studioPageKey(job),
+        (id) => studioAi.isCropBusy(id, "ocr"),
+      );
+      if (text !== null)
+        studioAi.settlePageTextLayer(
+          job.sourceId,
+          job.page,
+          text,
+          studioEnglishTextLayerWarning,
+        );
+    }
+  });
+  useEffect(() => {
+    if (english) settleEnglishTextLayers();
+  }, [english, crops, englishWork.heads, studioAi.pageJobs, studioAi.cropJobs]);
   // 쪽 인식이 끝났고 지금 그 쪽을 보고 있으면 그 쪽 첫 문제를 고른다 — 수학 `onDetected` 와 같다
   // (전에는 아무것도 안 골라 ③ 이 «인식된 문제가 없습니다»를 보였다). 크롭은 묶기 뒤에 서서 그때까지 기다린다.
   const selectEnglishDetected = useEffectEvent(() => {

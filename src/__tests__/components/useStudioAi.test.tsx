@@ -2982,3 +2982,262 @@ describe("해설을 맡는 함수(오늘 영어 ③ 해설 · 2026-12-08)", () =
     expect(result.current.crops[0].answer).toBe("④");
   });
 });
+
+/*
+ * 쪽 인식을 맡는 함수(오늘 영어 «문제 추출» ②)의 뒤집힌 쪽과 글자층 — 2026-12-08 원장님 «수학 «문제 추출»에만 있는 두 기능을
+ * 영어에도». 수학의 재시도 길(`rotationAutoRetried` · `extraRotation` · `pendingRotations`)을 그대로 탄다 — 한 번만 · 이미
+ * 문항이 있는 쪽은 돌리지 않고 경고 · 같은 경고 문장. 영어는 쪽 인식 응답이 방향을 준다(수학은 문항 읽기의 과반).
+ */
+describe("쪽 인식을 맡는 함수 — 뒤집힌 쪽 · 글자층(오늘 영어 · 2026-12-08)", () => {
+  type Outcome = Awaited<
+    ReturnType<NonNullable<Parameters<typeof useStudioAi>[0]["pageRecognizer"]>>
+  >;
+  const outcome = (upsideDown: boolean, more: Partial<Outcome> = {}) => ({
+    empty: false,
+    warnings: ["모델 경고"],
+    commit: vi.fn(),
+    upsideDown,
+    ...more,
+  });
+  function pageTask(referenceText?: string) {
+    return {
+      sourceId: "source",
+      sourceLabel: "영어.pdf",
+      page: 1,
+      grade: "미지정",
+      level: "secondary" as const,
+      load: vi.fn<StudioAiPageTask["load"]>(async (_signal, extra = 0) => ({
+        canvas: document.createElement("canvas"),
+        imageDataUrl: `data:image/png;base64,turn${extra}`,
+        ...(referenceText ? { referenceText } : {}),
+      })),
+    };
+  }
+  function mountRecognizer(
+    recognizer: (page: StudioAiPage) => Promise<Outcome>,
+    onRotatePage?: (sourceId: string, page: number, delta: number) => void,
+  ) {
+    return renderHook(
+      () => {
+        const [crops, setCrops] = useState<StudioCrop[]>([]);
+        const studio = useStudioAi({
+          crops,
+          setCrops,
+          contextKey: "source:1",
+          active: true,
+          onDetected: vi.fn(),
+          onRotatePage,
+          pageRecognizer: recognizer,
+        });
+        return { ...studio, crops, setCrops };
+      },
+      { wrapper: StrictMode },
+    );
+  }
+  beforeEach(() => {
+    // 개발용 AI 연결은 꺼져 있다 — 맡긴 쪽 인식은 그것을 보지 않는다
+    bridge.enabled = false;
+  });
+
+  it("뒤집혔다고 오면 그 결과는 넣지 않고 180° 돌려 그 쪽만 한 번 더 인식한다 — 두 번째 결과를 넣는다", async () => {
+    const first = outcome(true);
+    const second = outcome(false);
+    const recognizer = vi
+      .fn<(page: StudioAiPage) => Promise<Outcome>>()
+      .mockResolvedValueOnce(first)
+      .mockResolvedValueOnce(second);
+    const rotate = vi.fn();
+    const input = pageTask();
+    const { result } = mountRecognizer(recognizer, rotate);
+    await act(async () => {
+      await result.current.recognizePages([input]);
+    });
+    await waitFor(() =>
+      expect(result.current.pageJobs[0]?.state).toBe("complete"),
+    );
+    expect(rotate).toHaveBeenCalledExactlyOnceWith("source", 1, 180);
+    expect(input.load).toHaveBeenCalledTimes(2);
+    expect(input.load.mock.calls[1]).toEqual([expect.any(AbortSignal), 180]);
+    expect(recognizer.mock.calls[1][0].imageDataUrl).toBe(
+      "data:image/png;base64,turn180",
+    );
+    expect(first.commit).not.toHaveBeenCalled();
+    expect(second.commit).toHaveBeenCalledOnce();
+    expect(result.current.pageJobs[0]).toMatchObject({
+      state: "complete",
+      rotationAutoRetried: true,
+      warnings: ["모델 경고"],
+    });
+    expect(bridge.run).not.toHaveBeenCalled();
+  });
+
+  it("돌린 뒤에도 뒤집혔다고 오면 더 돌리지 않고 넣는다 — 수학과 같은 경고 문장", async () => {
+    const second = outcome(true);
+    const recognizer = vi
+      .fn<(page: StudioAiPage) => Promise<Outcome>>()
+      .mockResolvedValueOnce(outcome(true))
+      .mockResolvedValueOnce(second);
+    const rotate = vi.fn();
+    const { result } = mountRecognizer(recognizer, rotate);
+    await act(async () => {
+      await result.current.recognizePages([pageTask()]);
+    });
+    await waitFor(() =>
+      expect(result.current.pageJobs[0]?.state).toBe("complete"),
+    );
+    expect(rotate).toHaveBeenCalledOnce();
+    expect(recognizer).toHaveBeenCalledTimes(2);
+    expect(second.commit).toHaveBeenCalledOnce();
+    expect(result.current.pageJobs[0].warnings).toEqual([
+      "모델 경고",
+      "자동 회전 후에도 원본 방향 확인이 필요합니다. 추가 자동 인식은 하지 않습니다.",
+    ]);
+  });
+
+  it("그 쪽에 이미 문항이 있으면(`keepOrientation`) 돌리지 않고 넣고 경고한다 — 수학과 같은 문장", async () => {
+    const only = outcome(true, { keepOrientation: true });
+    const rotate = vi.fn();
+    const input = pageTask();
+    const { result } = mountRecognizer(async () => only, rotate);
+    await act(async () => {
+      await result.current.recognizePages([input]);
+    });
+    await waitFor(() =>
+      expect(result.current.pageJobs[0]?.state).toBe("complete"),
+    );
+    expect(rotate).not.toHaveBeenCalled();
+    expect(input.load).toHaveBeenCalledOnce();
+    expect(only.commit).toHaveBeenCalledOnce();
+    expect(result.current.pageJobs[0].warnings).toEqual([
+      "모델 경고",
+      "수정한 문항을 보존하기 위해 자동 회전을 하지 않았습니다. 원본 방향을 확인해 주세요.",
+    ]);
+    expect(result.current.pageJobs[0].rotationAutoRetried).toBeUndefined();
+  });
+
+  it("돌릴 수 없는 화면(`onRotatePage` 없음)은 넣고 경고만 — 수학과 같은 문장", async () => {
+    const only = outcome(true);
+    const { result } = mountRecognizer(async () => only);
+    await act(async () => {
+      await result.current.recognizePages([pageTask()]);
+    });
+    await waitFor(() =>
+      expect(result.current.pageJobs[0]?.state).toBe("complete"),
+    );
+    expect(only.commit).toHaveBeenCalledOnce();
+    expect(result.current.pageJobs[0].warnings).toEqual([
+      "모델 경고",
+      "원본이 180도 뒤집혀 있습니다. 원본 방향을 확인해 주세요.",
+    ]);
+  });
+
+  it("뒤집히지 않은 쪽은 그대로 — 경고 · 다시 인식이 없다", async () => {
+    const only = outcome(false);
+    const rotate = vi.fn();
+    const { result } = mountRecognizer(async () => only, rotate);
+    await act(async () => {
+      await result.current.recognizePages([pageTask()]);
+    });
+    await waitFor(() =>
+      expect(result.current.pageJobs[0]?.state).toBe("complete"),
+    );
+    expect(rotate).not.toHaveBeenCalled();
+    expect(only.commit).toHaveBeenCalledOnce();
+    expect(result.current.pageJobs[0].warnings).toEqual(["모델 경고"]);
+  });
+
+  it("원본을 돌리지 못하면 받은 결과를 넣고 실패로 남긴다 — 수학 «회전 실패 시 받은 결과 복원»과 같다", async () => {
+    const only = outcome(true);
+    const input = pageTask();
+    const rotate = vi.fn(() => {
+      throw new Error("source rotation failed");
+    });
+    const { result } = mountRecognizer(async () => only, rotate);
+    await act(async () => {
+      await result.current.recognizePages([input]);
+    });
+    await waitFor(() =>
+      expect(result.current.pageJobs[0]?.state).toBe("error"),
+    );
+    expect(result.current.pageJobs[0].error).toBe("source rotation failed");
+    expect(only.commit).toHaveBeenCalledOnce();
+    expect(input.load).toHaveBeenCalledOnce();
+  });
+
+  it("글자층 — 끝난 쪽의 글자층과 화면이 모은 읽은 글을 견줘 그 쪽 작업에 단다 · 같은 글이면 다시 견주지 않는다", async () => {
+    const warning = {
+      rule: "text-layer-mismatch" as const,
+      summary:
+        "PDF 원문 낱말 중 40%만 인식 결과에 있음 (자른 영역 밖 머리글·문제 포함)",
+      detail: "자세히",
+      score: 0.4,
+      matched: 4,
+      total: 10,
+      missingSample: ["librarians"],
+    };
+    const check = vi.fn((text: string) =>
+      text === "모자란 글" ? warning : null,
+    );
+    const { result } = mountRecognizer(async () => outcome(false));
+    await act(async () => {
+      await result.current.recognizePages([pageTask("PDF 글자층")]);
+    });
+    await waitFor(() =>
+      expect(result.current.pageJobs[0]?.state).toBe("complete"),
+    );
+    expect(result.current.pageJobs[0].textLayerWarning).toBeUndefined();
+    act(() =>
+      result.current.settlePageTextLayer("source", 1, "모자란 글", check),
+    );
+    expect(check).toHaveBeenCalledExactlyOnceWith("모자란 글", "PDF 글자층");
+    expect(result.current.pageJobs[0].textLayerWarning).toEqual(warning);
+    act(() =>
+      result.current.settlePageTextLayer("source", 1, "모자란 글", check),
+    );
+    expect(check).toHaveBeenCalledOnce();
+    // 다시 읽어 글이 채워지면 경고가 걷힌다
+    act(() =>
+      result.current.settlePageTextLayer("source", 1, "다 읽은 글", check),
+    );
+    expect(result.current.pageJobs[0].textLayerWarning).toBeUndefined();
+  });
+
+  it("글자층이 없는 쪽(스캔) · 모르는 쪽 · 되살린 쪽은 견주지 않는다 — 되살린 쪽의 저장된 경고는 그대로", async () => {
+    const check = vi.fn(() => null);
+    const { result } = mountRecognizer(async () => outcome(false));
+    await act(async () => {
+      await result.current.recognizePages([pageTask()]);
+    });
+    await waitFor(() =>
+      expect(result.current.pageJobs[0]?.state).toBe("complete"),
+    );
+    act(() => result.current.settlePageTextLayer("source", 1, "글", check));
+    act(() => result.current.settlePageTextLayer("source", 2, "글", check));
+    expect(check).not.toHaveBeenCalled();
+    act(() =>
+      result.current.restorePageJobs([
+        {
+          key: "x",
+          sourceId: "other",
+          page: 1,
+          state: "complete",
+          textLayerWarning: {
+            rule: "text-layer-mismatch",
+            summary: "저장된 경고",
+            detail: "",
+            score: 0.1,
+            matched: 1,
+            total: 10,
+            missingSample: [],
+          },
+        },
+      ]),
+    );
+    act(() => result.current.settlePageTextLayer("other", 1, "글", check));
+    expect(check).not.toHaveBeenCalled();
+    expect(
+      result.current.pageJobs.find((job) => job.sourceId === "other")
+        ?.textLayerWarning?.summary,
+    ).toBe("저장된 경고");
+  });
+});

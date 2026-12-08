@@ -47,10 +47,20 @@ export interface TextLayerValidateOptions {
   threshold?: number;
   /** detail 에 표시할 누락 표본 최대 개수. 기본 12. */
   sampleSize?: number;
+  /**
+   * 로마자 낱말(네 자 이상)도 anchor 로 센다 — 오늘 영어 «문제 추출»(2026-12-08)만 넘긴다. 영어 시험지의 글자층은 거의 영어
+   * 낱말이라 한글 낱말만 세면 지문이 통째로 빠져도 발문만 맞으면 경고가 서지 않는다. 대소문자 · 합자(ﬁ ﬂ — NFKC)를 접어
+   * 견준다. 줄 끝 하이픈으로 갈린 낱말은 두 조각이 다 읽은 글 안에 든다(공백을 걷은 `includes`).
+   * 수학은 넘기지 않는다 — 넘기지 않으면 셈이 전과 같다(수학의 «ABC» 같은 꼭짓점 이름은 세지 않는다).
+   */
+  latinWords?: boolean;
 }
 
 const HANGUL_WORD_RE = /[가-힣]{2,}/g;
 const LONG_NUMBER_RE = /\d{3,}/g;
+const LATIN_WORD_RE = /[a-z]{4,}/g;
+/** 로마자 견줌 — 합자(ﬁ)를 풀고(NFKC) 소문자로. 한글 · 수 anchor 는 이 접기를 거치지 않는다(수학 셈 그대로). */
+const foldLatin = (s: string): string => s.normalize("NFKC").toLowerCase();
 
 /**
  * NFC 정규화 + 공백 제거. text-layer 는 PDF 줄바꿈/자간 때문에 공백이 불규칙하므로
@@ -59,14 +69,17 @@ const LONG_NUMBER_RE = /\d{3,}/g;
 const normalizeForSearch = (s: string): string =>
   s.normalize("NFC").replace(/\s+/g, "");
 
-/** text 에서 anchor 토큰(한글 2자+ / 정수 3자리+) 집합 추출. */
-const extractAnchors = (text: string): Set<string> => {
+/** text 에서 anchor 토큰(한글 2자+ / 정수 3자리+ · `latin` 이면 로마자 4자+ 소문자) 집합 추출. */
+const extractAnchors = (text: string, latin = false): Set<string> => {
   const norm = text.normalize("NFC");
   const out = new Set<string>();
   for (const m of norm.matchAll(HANGUL_WORD_RE)) out.add(m[0]);
   for (const m of norm.matchAll(LONG_NUMBER_RE)) out.add(m[0]);
+  if (latin)
+    for (const m of foldLatin(text).matchAll(LATIN_WORD_RE)) out.add(m[0]);
   return out;
 };
+const isLatinAnchor = (anchor: string) => /^[a-z]/.test(anchor);
 
 /**
  * born-digital text-layer 대비 OCR 텍스트의 anchor recall 검증.
@@ -83,18 +96,21 @@ export const validateOcrAgainstTextLayer = (
   const minAnchors = opts.minAnchors ?? 10;
   const threshold = opts.threshold ?? 0.6;
   const sampleSize = opts.sampleSize ?? 12;
+  const latin = opts.latinWords ?? false;
 
   const layer = (pdfTextLayer ?? "").trim();
   if (!layer || !ocrText) return null; // 스캔(텍스트 없음) 또는 OCR 빈 결과 → skip
 
-  const anchors = extractAnchors(layer);
+  const anchors = extractAnchors(layer, latin);
   if (anchors.size < minAnchors) return null; // 신호 부족
 
   const ocrHaystack = normalizeForSearch(ocrText);
+  const latinHaystack = latin ? normalizeForSearch(foldLatin(ocrText)) : "";
   let matched = 0;
   const missing: string[] = [];
   for (const a of anchors) {
-    if (ocrHaystack.includes(a)) matched += 1;
+    const haystack = latin && isLatinAnchor(a) ? latinHaystack : ocrHaystack;
+    if (haystack.includes(a)) matched += 1;
     else if (missing.length < sampleSize * 4) missing.push(a); // 표본 풀
   }
 

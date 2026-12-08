@@ -82,6 +82,12 @@ export const englishExtractPageResponseSchema = z.strictObject({
     })
     .nullable(),
   warnings: z.array(shortText).max(20),
+  /**
+   * 쪽이 180도 뒤집혀 스캔됐다(2026-12-08 — 수학 «문제 추출»의 거꾸로 스캔된 쪽 자동 회전을 영어에도). 화면은 수학처럼 그
+   * 결과를 넣지 않고 쪽을 한 번만 돌려 다시 인식한다(`useStudioAi`). 서버는 true 일 때만 싣는다 — 이 칸을 모르는 옛 화면의
+   * 엄격한 계약도 뒤집히지 않은 쪽의 응답은 그대로 읽는다.
+   */
+  upsideDown: z.boolean().optional(),
 });
 export type EnglishExtractPageResponse = z.infer<
   typeof englishExtractPageResponseSchema

@@ -35,3 +35,49 @@ describe("buildEnglishPagePrompt — 문항 안의 도형 상자", () => {
     expect(prompt).toContain("영역이 아닌 것(어디에도 넣지 않는다)");
   });
 });
+
+/*
+ * 쪽 방향(2026-12-08 원장님 «수학 «문제 추출»에만 있는 두 기능을 영어에도» ① 거꾸로 스캔된 쪽). 영어는 쪽 나누기(②)가 번호표를
+ * 찍은 쪽 그림 위에서 일어나 뒤집힌 쪽은 ② 부터 쓸모가 없다 — 그래서 수학처럼 문항 읽기에서가 아니라 쪽 인식 응답에서 받는다.
+ * 문장은 수학 쪽 인식의 방향 규칙(`sourcePrompts.ts` PAGE ORIENTATION)과 같은 뜻이다. 기존 문장은 고치지 않고 더하기만 한다.
+ */
+describe("buildEnglishPagePrompt — 쪽 방향(upsideDown)", () => {
+  const prompt = buildEnglishPagePrompt("시험지.pdf");
+  const lines = prompt.split("\n");
+
+  it("인쇄된 글자가 180도 뒤집힌 쪽만 upsideDown: true · 옆으로 누운 쪽 · 손글씨 · 모르면 false 라고 묻는다", () => {
+    const orientation = lines.find((line) => line.startsWith("쪽 방향:"));
+    expect(orientation).toBeDefined();
+    expect(orientation).toMatch(/180도/);
+    expect(orientation).toMatch(/upsideDown: true/);
+    expect(orientation).toMatch(/90도[^\n]*false/);
+    expect(orientation).toMatch(/손글씨/);
+    expect(orientation).toMatch(/확실하지 않으면 false/);
+    // 뒤집혀 있어도 영역은 평소처럼 찾는다 — 화면이 쪽을 돌려 한 번 더 보낸다
+    expect(orientation).toMatch(/평소처럼/);
+  });
+
+  it("출력 객체의 맨 위에 upsideDown 을 더하는 예시는 따로 한 줄 — 시험대에서 잰 출력 형식 줄은 그대로다", () => {
+    const format = lines.find((line) =>
+      line.startsWith("출력 형식(이 형식 하나만): "),
+    );
+    expect(format).toBeDefined();
+    expect(format).not.toContain("upsideDown");
+    const added = lines.find(
+      (line) => line.includes("upsideDown") && line.includes("출력 객체"),
+    );
+    expect(added).toBeDefined();
+    // 칸 하나만 더한 꼴 — 맨 위에 upsideDown, 그 뒤는 출력 형식 줄과 같은 차례
+    expect(added).toContain('{"upsideDown":false,"detectionOnly":true,');
+    expect(added).toMatch(/나머지 칸은 위 출력 형식 그대로/);
+  });
+
+  it("새 줄은 출력 형식 줄 뒤에 더했다 — 앞의 잰 문장 차례가 그대로다", () => {
+    const format = lines.findIndex((line) =>
+      line.startsWith("출력 형식(이 형식 하나만): "),
+    );
+    const orientation = lines.findIndex((line) => line.startsWith("쪽 방향:"));
+    expect(orientation).toBeGreaterThan(format);
+    expect(lines.at(-1)).toMatch(/^<source-name-data>/);
+  });
+});
