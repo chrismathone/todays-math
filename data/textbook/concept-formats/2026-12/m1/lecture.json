@@ -6098,6 +6098,438 @@
           "purpose": "check-answer"
         }
       ]
+    },
+    "04-02": {
+      "sectionSha256": "173fa4744355d8496739a0484f121f54c15b3aa37a65b804c6f698672c830a02",
+      "blocks": [
+        {
+          "kind": "board",
+          "blockId": "l1",
+          "lessonTitle": "좌표축은 평면을 몇 부분으로 나눌까?",
+          "covers": [],
+          "markdown": "**사분면**\n\n점 $A$, $B$, $C$, $D$, $E$",
+          "figure": "f1"
+        },
+        {
+          "kind": "say",
+          "blockId": "l2",
+          "lessonTitle": "좌표축은 평면을 몇 부분으로 나눌까?",
+          "covers": [
+            "m1-04-02-c1"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "판서처럼 두 좌표축은 좌표평면을 네 부분으로 갈라. 오른쪽 위를 **제$1$사분면**이라 하고, 거기서 시계 반대 방향으로 돌며 차례로 제$2$, 제$3$, 제$4$사분면이라고 해. 이 네 부분을 **사분면**이라고 하지."
+        },
+        {
+          "kind": "say",
+          "blockId": "l3",
+          "lessonTitle": "좌표축은 평면을 몇 부분으로 나눌까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "$A(5, 3)$이 제$1$사분면이면, 바로 아래의 $B(5, -3)$은 다음 차례인 제$2$사분면이에요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l4",
+          "lessonTitle": "좌표축은 평면을 몇 부분으로 나눌까?",
+          "covers": [
+            "m1-04-02-c2",
+            "m1-04-02-o1",
+            "m1-04-02-a1",
+            "m1-04-02-xc4"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "차례는 시계 반대 방향이라 오른쪽 위 다음은 왼쪽 위야. $B$는 제$4$사분면이지. 부호로 보면 제$1$사분면은 $(+, +)$, 제$2$사분면은 $(-, +)$, 제$3$사분면은 $(-, -)$, 제$4$사분면은 $(+, -)$야. $C(-5, 3)$은 제$2$사분면이야. $D(-5, -3)$은 $x$좌표가 음수라 $y$축의 왼쪽에, $y$좌표가 음수라 $x$축의 아래쪽에 있어서 제$3$사분면이지. 또 $x$좌표가 양수이고 $y$좌표가 음수인 점은 모두 제$4$사분면에 있어."
+        },
+        {
+          "kind": "say",
+          "blockId": "l5",
+          "lessonTitle": "좌표축은 평면을 몇 부분으로 나눌까?",
+          "covers": [
+            "m1-04-02-c3",
+            "m1-04-02-o2"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "그럼 $E(0, -4)$는 어떨까? 원점보다 아래에 있다고 제$3$사분면이나 제$4$사분면은 아니야. $x$좌표가 $0$이라 $y$축 위에 있거든. 사분면은 좌표축으로 나뉜 네 부분이라, 좌표축 위의 점은 어느 사분면에도 속하지 않아. 원점도 마찬가지야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l6",
+          "lessonTitle": "부호만 알 때는?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "$m$이 음수이고 $n$이 양수이면 점 $(n, m)$은 $(-, +)$라서 제$2$사분면이에요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l7",
+          "lessonTitle": "부호만 알 때는?",
+          "covers": [
+            "m1-04-02-o3",
+            "m1-04-02-c2"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "문자를 쓴 차례가 아니라 순서쌍의 자리를 봐. 점 $(n, m)$에서 앞자리 $x$좌표는 $n$이라 양수, 뒷자리 $y$좌표는 $m$이라 음수야. 곧 $(+, -)$라서 제$4$사분면이지."
+        },
+        {
+          "kind": "say",
+          "blockId": "l8",
+          "lessonTitle": "대칭인 점의 좌표는?",
+          "covers": [
+            "m1-04-02-c4",
+            "m1-04-02-xc1",
+            "m1-04-02-xo5"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "판서의 $A$와 $B$는 $x$축을 접는 선으로 삼아 접으면 겹쳐. $x$좌표는 $5$로 같고 $y$좌표는 부호만 달라. 이럴 때 $B$는 $A$와 **$x$축에 대하여 대칭**인 점이라고 해. 위아래만 뒤바뀌고 좌우의 위치는 그대로라 $y$좌표의 부호만 반대가 돼. 다만 바꾸는 좌표가 $0$이면 $0$은 부호를 바꿔도 $0$이라 그대로야. 그래서 $x$축 위의 점은 $x$축에 대하여 대칭인 점이 자기 자신이지."
+        },
+        {
+          "kind": "say",
+          "blockId": "l9",
+          "lessonTitle": "대칭인 점의 좌표는?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "그럼 $y$축에 대하여 대칭이면 $y$좌표의 부호가 바뀌어서 $A$는 $(5, -3)$이 돼요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l10",
+          "lessonTitle": "대칭인 점의 좌표는?",
+          "covers": [
+            "m1-04-02-c5",
+            "m1-04-02-a2"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "$y$축을 접는 선으로 접으면 좌우가 뒤바뀌니까 바뀌는 건 $x$좌표의 부호야. 그래서 $A$와 $y$축에 대하여 대칭인 점은 $C(-5, 3)$이지. 접는 축의 좌표는 그대로 둔다고 기억하면 돼. $y$축 위의 점 $E(0, -4)$는 $x$좌표가 $0$이라 $y$축에 대하여 대칭인 점이 자기 자신이야. $B(5, -3)$과 $y$축에 대하여 대칭인 점은 $D(-5, -3)$으로, 두 좌표가 모두 음수가 되어 제$3$사분면에 있어."
+        },
+        {
+          "kind": "say",
+          "blockId": "l11",
+          "lessonTitle": "대칭인 점의 좌표는?",
+          "covers": [
+            "m1-04-02-c6",
+            "m1-04-02-xc3"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "$A$와 $D$는 원점의 반대쪽으로 같은 거리에 있어. 이것이 **원점에 대하여 대칭**이야. 좌우도 위아래도 뒤바뀌니까 $x$좌표와 $y$좌표의 부호가 모두 반대가 되지. 원점 $(0, 0)$은 두 좌표가 모두 $0$이라 자기 자신과 대칭이지."
+        },
+        {
+          "kind": "math",
+          "blockId": "l12",
+          "lessonTitle": "대칭인 점의 좌표는?",
+          "covers": [],
+          "lines": [
+            "$(a, b)$와 $x$축에 대하여 대칭인 점 : $(a, -b)$",
+            "$(a, b)$와 $y$축에 대하여 대칭인 점 : $(-a, b)$",
+            "$(a, b)$와 원점에 대하여 대칭인 점 : $(-a, -b)$"
+          ]
+        },
+        {
+          "kind": "board",
+          "blockId": "l13",
+          "lessonTitle": "좌표평면 위의 도형의 넓이는?",
+          "covers": [],
+          "markdown": "**좌표평면 위의 도형의 넓이**\n\n$K(0, 5)$, $L(-4, -1)$, $M(3, -3)$",
+          "figure": "f2"
+        },
+        {
+          "kind": "say",
+          "blockId": "l14",
+          "lessonTitle": "좌표평면 위의 도형의 넓이는?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "삼각형 $KLM$은 둘러싼 직사각형이 가로 $7$, 세로 $8$이니까 $7\\times8=56$의 반인 $28$이에요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l15",
+          "lessonTitle": "좌표평면 위의 도형의 넓이는?",
+          "covers": [
+            "m1-04-02-c7",
+            "m1-04-02-xc7"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "삼각형의 넓이가 둘러싼 직사각형의 반이라는 근거는 없어. 삼각형 $KLM$은 좌표축에 평행한 변이 하나도 없어서, 둘러싼 직사각형에서 색칠한 세 직각삼각형의 넓이를 빼면 이 삼각형의 넓이가 나와. 반인 $28$과 다르지."
+        },
+        {
+          "kind": "math",
+          "blockId": "l16",
+          "lessonTitle": "좌표평면 위의 도형의 넓이는?",
+          "covers": [],
+          "lines": [
+            "$\\frac{1}{2}\\times4\\times6=12$",
+            "$\\frac{1}{2}\\times3\\times8=12$",
+            "$\\frac{1}{2}\\times7\\times2=7$",
+            "$56-12-12-7=25$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l17",
+          "lessonTitle": "좌표평면 위의 도형의 넓이는?",
+          "covers": [
+            "m1-04-02-a3",
+            "m1-04-02-c7",
+            "m1-04-02-xc6"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "변 하나가 $x$축 위에 있으면 더 쉬워. 세 점 $(-5, 0)$, $(2, 0)$, $(1, -6)$으로 만든 삼각형은 $x$축 위의 변을 밑변으로 잡으면, 높이는 나머지 꼭짓점에서 $x$축까지의 거리라서 $y$좌표 $-6$의 절댓값인 $6$이야. $y$좌표가 음수여도 높이는 양수지."
+        },
+        {
+          "kind": "math",
+          "blockId": "l18",
+          "lessonTitle": "좌표평면 위의 도형의 넓이는?",
+          "covers": [],
+          "lines": [
+            "$2-(-5)=7$",
+            "$\\frac{1}{2}\\times7\\times6=21$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l19",
+          "lessonTitle": "좌표평면 위의 도형의 넓이는?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "question",
+          "markdown": "마지막으로 확인해 보자. 점 $F(-6, -2)$가 어느 사분면에 있는지 말하고, $F$와 $x$축, $y$축, 원점에 대하여 대칭인 점의 좌표를 각각 말해 볼래?",
+          "purpose": "check-question"
+        },
+        {
+          "kind": "say",
+          "blockId": "l20",
+          "lessonTitle": "좌표평면 위의 도형의 넓이는?",
+          "covers": [],
+          "role": "student2",
+          "expression": "aha",
+          "markdown": "두 좌표가 모두 음수라서 제$3$사분면이에요. $x$축에 대하여 대칭인 점은 $(-6, 2)$, $y$축에 대하여 대칭인 점은 $(6, -2)$, 원점에 대하여 대칭인 점은 $(6, 2)$예요.",
+          "purpose": "check-answer"
+        }
+      ]
+    },
+    "04-05": {
+      "sectionSha256": "41755792f7af3309188f0113ab85009e2918c2b5351b6f7d74a028ffab0dfa47",
+      "blocks": [
+        {
+          "kind": "say",
+          "blockId": "l1",
+          "lessonTitle": "반비례 관계는 어떻게 알아볼까?",
+          "covers": [
+            "m1-04-05-c1",
+            "m1-04-05-xc1",
+            "m1-04-05-xc4",
+            "m1-04-05-xc20"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "길이가 $30\\,\\mathrm{m}$인 끈을 $x$도막($x$는 자연수)으로 똑같이 자르면 한 도막의 길이는 $y\\,\\mathrm{m}$야. $x$가 $1$, $2$, $3$, $5$일 때 $y$는 $30$, $15$, $10$, $6$이지. $x$가 $1$에서 $2$로 $2$배가 될 때 $y$는 $30$에서 $15$로 $\\frac{1}{2}$배, $3$배가 될 때 $y$는 $10$으로 $\\frac{1}{3}$배가 돼.\n\n이렇게 $x$가 $2$배, $3$배, …로 변할 때 $y$가 거꾸로 $\\frac{1}{2}$배, $\\frac{1}{3}$배, …로 변하는 관계가 있으면 $y$는 $x$에 **반비례**한다고 해. $k$가 $0$이 아니고 바뀐 $x$도 허용되는 값일 때, $x$가 $k$배가 되면 $y$는 $\\frac{1}{k}$배가 되지. 끈에서는 $x$가 자연수라 $x=1$을 $\\frac{1}{2}$배 할 수는 없어."
+        },
+        {
+          "kind": "say",
+          "blockId": "l2",
+          "lessonTitle": "반비례 관계는 어떻게 알아볼까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "끈 $30\\,\\mathrm{m}$에서 $x\\,\\mathrm{m}$를 잘라 내고 남은 길이 $y=30-x$도 $x$가 커질 때 $y$가 작아지니까 반비례예요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l3",
+          "lessonTitle": "반비례 관계는 어떻게 알아볼까?",
+          "covers": [
+            "m1-04-05-c7"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "줄기만 한다고 반비례는 아니야. $y=30-x$에서 $x$가 $1$에서 $2$로 $2$배가 되면 $y$는 $29$에서 $28$이 되어 $\\frac{1}{2}$배가 아니지. 정비례는 $x\\neq0$일 때 $y\\div x$가 일정하고, 반비례는 $xy$가 일정한 관계야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l4",
+          "lessonTitle": "반비례 관계는 어떻게 알아볼까?",
+          "covers": [
+            "m1-04-05-c2",
+            "m1-04-05-c3",
+            "m1-04-05-a1",
+            "m1-04-05-o1",
+            "m1-04-05-xc2",
+            "m1-04-05-xc10"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "끈의 경우 곱이 $30$으로 일정해. 넓이가 $30\\,\\mathrm{cm}^2$인 직사각형의 가로 $x\\,\\mathrm{cm}$와 세로 $y\\,\\mathrm{cm}$도 $xy=30$으로 곱이 일정하니까 반비례해. 반비례 관계식은 $y=\\frac{a}{x}$ ($a\\neq0$) 꼴이고, 분모인 $x$는 $0$이 될 수 없어. 양변에 $x$를 곱하면 $xy=a$이니까 $a$는 $x$와 $y$의 값을 곱한 것이고, 곱 $xy$가 $a$로 일정하지."
+        },
+        {
+          "kind": "math",
+          "blockId": "l5",
+          "lessonTitle": "반비례 관계는 어떻게 알아볼까?",
+          "covers": [],
+          "lines": [
+            "$1\\times30=2\\times15=3\\times10=5\\times6=30$",
+            "$xy=30$",
+            "$y=\\frac{30}{x}$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l6",
+          "lessonTitle": "반비례 관계는 어떻게 알아볼까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "$x=-3$일 때 $y=7$인 반비례 관계는 $a=y\\div x$로 $7\\div(-3)=-\\frac{7}{3}$이니까 $y=-\\frac{7}{3}x$예요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l7",
+          "lessonTitle": "반비례 관계는 어떻게 알아볼까?",
+          "covers": [
+            "m1-04-05-a1",
+            "m1-04-05-xc11",
+            "m1-04-05-xc3"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "그건 몫이 일정한 정비례의 방법이야. 반비례는 곱이 일정하니까 $a$는 $x$와 $y$의 곱이야. 대입할 $x$는 $0$이 아닌 수여야 해."
+        },
+        {
+          "kind": "math",
+          "blockId": "l8",
+          "lessonTitle": "반비례 관계는 어떻게 알아볼까?",
+          "covers": [],
+          "lines": [
+            "$a=xy=(-3)\\times7=-21$",
+            "$y=-\\frac{21}{x}$",
+            "$y=-\\frac{21}{7}=-3$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l9",
+          "lessonTitle": "반비례 관계의 그래프는 어떤 모양일까?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "$y=\\frac{4}{x}$에서 $x$가 $1$, $2$, $4$, $-1$, $-2$, $-4$일 때 점 $(x, y)$를 구하면 $(1, 4)$, $(2, 2)$, $(4, 1)$, $(-1, -4)$, $(-2, -2)$, $(-4, -1)$이야."
+        },
+        {
+          "kind": "board",
+          "blockId": "l10",
+          "lessonTitle": "반비례 관계의 그래프는 어떤 모양일까?",
+          "covers": [],
+          "markdown": "**반비례 관계의 그래프**\n\n$y=\\frac{4}{x}$, $y=-\\frac{4}{x}$, $y=\\frac{8}{x}$",
+          "figure": "f1"
+        },
+        {
+          "kind": "say",
+          "blockId": "l11",
+          "lessonTitle": "반비례 관계의 그래프는 어떤 모양일까?",
+          "covers": [
+            "m1-04-05-c4",
+            "m1-04-05-c5",
+            "m1-04-05-xc5",
+            "m1-04-05-xc6",
+            "m1-04-05-xc14"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "$x$가 $0$이 아닌 모든 수를 가질 때, 판서처럼 이 점들을 지나도록 $x$의 값을 촘촘히 잡아 이으면, 곧은 선이 아니라 둘로 떨어진 부드러운 곡선이 돼. 두 곡선은 원점에 대하여 대칭인 **한 쌍**이야. $y=\\frac{4}{x}$처럼 $a>0$이면 $x$와 $y$의 부호가 같아 그래프가 제$1$, $3$사분면을 지나고, $y=-\\frac{4}{x}$처럼 $a<0$이면 부호가 반대라 제$2$, $4$사분면을 지나. 끈처럼 $x$의 범위가 정해져 있으면 그래프는 그 범위 안의 점들만 나타내."
+        },
+        {
+          "kind": "say",
+          "blockId": "l12",
+          "lessonTitle": "반비례 관계의 그래프는 어떤 모양일까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "정비례 그래프처럼 원점을 지나고, $x$가 아주 커지면 언젠가 $x$축과도 만나죠?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l13",
+          "lessonTitle": "반비례 관계의 그래프는 어떤 모양일까?",
+          "covers": [
+            "m1-04-05-o2",
+            "m1-04-05-o3",
+            "m1-04-05-c2",
+            "m1-04-05-c4"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "둘 다 아니야. 반비례 관계식에서 $x$는 $0$이 될 수 없어서 원점은 그래프 위에 있을 수 없어. 또 $x=400$이면 $y=\\frac{4}{400}=0.01$처럼 $y$는 $0$에 가까워질 뿐이야. $x$축 위의 점은 $y=0$인데, $4$를 어떤 수로 나누어도 $0$이 되지 않거든. 그래서 두 곡선은 좌표축에 점점 다가갈 뿐 좌표축과 만나지 않아."
+        },
+        {
+          "kind": "say",
+          "blockId": "l14",
+          "lessonTitle": "반비례 관계의 그래프는 어떤 모양일까?",
+          "covers": [
+            "m1-04-05-c6",
+            "m1-04-05-xc8"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "$y=\\frac{4}{x}$와 $y=\\frac{8}{x}$를 같은 $x$에서 견주어 보면, $x=2$일 때 $y$가 $2$와 $4$라서 $y=\\frac{8}{x}$가 원점에서 더 멀어. 같은 $x$에서 견주면 $a$의 절댓값이 클수록 $y$의 절댓값이 커서 그래프가 원점에서 멀어지지. 또 $a>0$이면 $x>0$인 쪽에서 $x$가 커질 때 $y$는 작아져. 다만 두 곡선을 건너 견주면 안 돼. $y=\\frac{4}{x}$에서 $x=-1$일 때 $y=-4$이고 $x=1$일 때 $y=4$라서, $x$가 커졌는데 $y$도 커졌거든."
+        },
+        {
+          "kind": "say",
+          "blockId": "l15",
+          "lessonTitle": "그래프 위의 점은?",
+          "covers": [
+            "m1-04-05-a2",
+            "m1-04-05-xc12",
+            "m1-04-05-xc21"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "점 $(p, q)$가 $y=\\frac{a}{x}$의 그래프 위에 있으려면 $pq=a$여야 해. $y=-\\frac{21}{x}$의 그래프는 점 $(-3, 7)$을 지나고, $3\\times(-7)=-21$이라서 점 $(3, -7)$도 지나. 두 점은 곱이 $-21$로 같아서 같은 관계식 $xy=-21$을 만족하지."
+        },
+        {
+          "kind": "say",
+          "blockId": "l16",
+          "lessonTitle": "그래프 위의 점은?",
+          "covers": [
+            "m1-04-05-a3",
+            "m1-04-05-xc17"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "끈의 관계식 $y=\\frac{30}{x}$의 그래프 위에서 두 좌표가 모두 자연수인 점은 $\\frac{30}{x}$가 자연수여야 하니까 $30$이 $x$로 나누어떨어져야 해. 그래서 $x$좌표는 $30$의 약수인 $1$, $2$, $3$, $5$, $6$, $10$, $15$, $30$뿐이고, 그런 점은 $8$개야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l17",
+          "lessonTitle": "그래프 위의 점은?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "question",
+          "markdown": "마지막으로 확인해 보자. $y$가 $x$에 반비례하고 $x=-7$일 때 $y=-4$야. 관계식을 구하고, 그래프가 지나는 사분면과 $x=7$일 때 $y$의 값을 말해 볼래?",
+          "purpose": "check-question"
+        },
+        {
+          "kind": "say",
+          "blockId": "l18",
+          "lessonTitle": "그래프 위의 점은?",
+          "covers": [],
+          "role": "student2",
+          "expression": "aha",
+          "markdown": "곱이 일정하니까 $a=(-7)\\times(-4)=28$이고 $y=\\frac{28}{x}$예요. $a>0$이라 제$1$, $3$사분면을 지나요. $x=7$이면 $y=\\frac{28}{7}=4$예요.",
+          "purpose": "check-answer"
+        }
+      ]
     }
   }
 }
