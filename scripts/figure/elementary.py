@@ -112,7 +112,7 @@ OPTIONAL: dict[str, frozenset[str]] = {
         "align", "shadeCells", "shadeColumns", "shadeTone", "circleCells", "headerFill", "headerColumn",
         "columnTitle", "rowEndLabels", "maxWidth", "equalDataColumns", "columnArrows", "rowArrows",
         "hatchColumns", "mutedColumns", "label_metrics",
-        "columnTitleAlign", "cellLines", "rowHeight",
+        "columnTitleAlign", "cellLines", "rowHeight", "footer", "borders", "rowRules", "columnRules",
     }),
 }
 
@@ -555,16 +555,21 @@ def _text(
     )
 
 
+def _diagonal_offsets(lo: float, hi: float, gap: float):
+    step = gap * math.sqrt(2.0)
+    c = (math.floor(lo / step) + 1) * step
+    while c < hi:
+        yield c
+        c += step
+
+
 def _diagonal_hatch(x: float, y: float, w: float, h: float, gap: float) -> str:
     """Clip the diagonals to a rectangle, sharing their phase across the figure."""
-    step = gap * math.sqrt(2.0)
-    c = (math.floor((x + y) / step) + 1) * step
     segments = []
-    while c < x + w + y + h:
+    for c in _diagonal_offsets(x + y, x + w + y + h, gap):
         lo, hi = max(x, c - (y + h)), min(x + w, c - y)
         if hi - lo > 0.3:
             segments.append(f"M{_n(lo)} {_n(c - lo)} L{_n(hi)} {_n(c - hi)}")
-        c += step
     return " ".join(segments)
 
 
@@ -1572,8 +1577,25 @@ def _validate_table(spec: Mapping[str, Any]) -> None:
                 raise ValueError(f"{key}[{i}] 를 열 0~{cols - 1} 사이의 정수로 고치십시오")
     if "columnTitle" in spec and not isinstance(spec["columnTitle"], str):
         raise ValueError("columnTitle 에 열 제목 문자열을 넣으십시오")
-    if spec.get("columnTitleAlign", "center") not in ("center", "left"):
-        raise ValueError('columnTitleAlign 은 "center" 또는 "left" 여야 합니다')
+    if spec.get("columnTitleAlign", "center") not in ("center", "left", "right"):
+        raise ValueError('columnTitleAlign 은 "center", "left" 또는 "right" 여야 합니다')
+    if "footer" in spec:
+        _validate_tape_label(spec["footer"], "footer")
+    if spec.get("borders", "grid") not in ("grid", "columns"):
+        raise ValueError('borders 는 "grid" 또는 "columns" 여야 합니다')
+    for key, count in (("rowRules", rows), ("columnRules", cols)):
+        if key not in spec:
+            continue
+        seen = set()
+        for i, rule in enumerate(_tape_list(spec[key], key, 0, count - 1)):
+            path = f"{key}[{i}]"
+            _tape_object(rule, path, {"before", "style"}, set())
+            index = rule["before"]
+            if type(index) is not int or not 1 <= index < count or index in seen:
+                raise ValueError(f"{path}.before 에 1~{count - 1} 사이의 서로 다른 칸 번호를 넣으십시오")
+            if rule["style"] not in ("single", "double", "thick"):
+                raise ValueError(f'{path}.style 은 "single", "double" 또는 "thick" 여야 합니다')
+            seen.add(index)
     if "rowHeight" in spec and not _vessel_in_range(spec["rowHeight"], 24, 96):
         raise ValueError("rowHeight 는 24~96 사이여야 합니다")
     cell_lines = spec.get("cellLines", [])
@@ -1663,8 +1685,13 @@ def _table(spec: Mapping[str, Any]) -> str:
     shadeTone optionally selects light, medium or dark for the marked cells and columns.
     headerFill:false removes the default header color; headerColumn:true bolds the first body column.
     columnTitle (string) is centered above the data columns by default. columnTitleAlign:"left"
-    starts it at the first column's left edge. rowEndLabels (one string per body row,
-    or "" for no label) places text outside the right edge.
+    or "right" aligns it to that edge of the whole table. footer centers a tapeRows-style label
+    below the table and its arrows. rowEndLabels (one string per body row, or "" for no label)
+    places text outside the right edge.
+    borders:"columns" keeps only interior column dividers; "grid" is the default.
+    rowRules and columnRules take [{before,style:"single"|"double"|"thick"}]. The index
+    before is zero-based in the rendered grid, including headers. Only interior boundaries
+    may be specified. A rule draws in place of the default boundary, even in columns mode.
     maxWidth (integer 240–480, default 240) allows a wider table. equalDataColumns:true gives
     the value columns equal widths, excluding the first column when headerColumn:true.
     columnArrows takes [{from, to, label, dashed?, side?}], pointing rightward one or two
@@ -1680,6 +1707,17 @@ def _table(spec: Mapping[str, Any]) -> str:
     """
     metrics = spec.get("label_metrics", {})
     return _svg(*_table_layout(spec, metrics), label_metrics=metrics)
+
+
+def _table_rules(positions, start, end, rules, indices, *, vertical=False):
+    styles = {rule["before"]: rule["style"] for rule in rules}
+    width = 1.0 if vertical else 1.2
+    for i in sorted(set(indices) | styles.keys()):
+        style = styles.get(i, "single")
+        for offset in ((-1.5, 1.5) if style == "double" else (0,)):
+            at = positions[i] + offset
+            a, b = ((at, start), (at, end)) if vertical else ((start, at), (end, at))
+            yield _seg(a, b, sw=2.4 if style == "thick" else width)
 
 
 def _table_layout(
@@ -1702,6 +1740,10 @@ def _table_layout(
     arrows = spec.get("columnArrows", [])
     row_arrows = spec.get("rowArrows", [])
     multiline = {tuple(item["at"]): item["lines"] for item in spec.get("cellLines", [])}
+    columns_only = spec.get("borders") == "columns"
+    row_rules = spec.get("rowRules", [])
+    column_rules = spec.get("columnRules", [])
+    custom_grid = columns_only or bool(row_rules or column_rules)
 
     def label_width(label: str, size: float) -> float:
         return _measured_label(label, size, metrics)[0]
@@ -1760,12 +1802,13 @@ def _table_layout(
                          or header_column or headers is None or not header_fill)
     parts = []
     if column_title:
-        left_title = spec.get("columnTitleAlign") == "left"
-        x0 = pad if left_title else xs[data_start]
+        title_align = spec.get("columnTitleAlign", "center")
+        x0 = xs[data_start] if title_align == "center" else pad
         if label_width(column_title, fs) > xs[-1] - x0:
             raise ValueError("columnTitle 이 본문 열 폭을 넘습니다. maxWidth 또는 제목 위치를 확인하십시오")
-        parts.append(_text(x0 if left_title else (x0 + xs[-1]) / 2, pad + title_height / 2,
-                           column_title, size=fs, anchor="start" if left_title else "middle"))
+        x, anchor = {"left": (x0, "start"), "center": ((x0 + xs[-1]) / 2, "middle"),
+                     "right": (xs[-1], "end")}[title_align]
+        parts.append(_text(x, pad + title_height / 2, column_title, size=fs, anchor=anchor))
 
     def divider(x: float) -> str:
         return (f'<line x1="{_n(x)}" y1="{_n(top)}" x2="{_n(x)}" y2="{_n(bottom)}" '
@@ -1784,7 +1827,11 @@ def _table_layout(
                 d = _diagonal_hatch(xs[i] + 0.5, y + 0.5, widths[i] - 1, rh - 1, 4.5)
                 parts.append(f'<path d="{d}" fill="none" stroke="#cccccc" stroke-width="0.7" data-figure-tone="hatch"/>')
             fill = "none"
-        parts.append(_rect(pad, y, total_w, rh, sw=1.2, fill=fill))
+        if custom_grid:
+            if fill != "none":
+                parts.append(_rect(pad, y, total_w, rh, fill=fill, stroke="none", sw=0))
+        else:
+            parts.append(_rect(pad, y, total_w, rh, sw=1.2, fill=fill))
         for i, cell in enumerate(row):
             left = not is_header and align[i] == "left"
             cx = xs[i] + TABLE_CELL_PAD if left else centers[i]
@@ -1804,9 +1851,14 @@ def _table_layout(
             else:
                 parts.append(_text(cx, y + rh / 2, cell, size=fs,
                                    anchor="start" if left else "middle", weight=weight, muted=i in muted_columns))
-            if is_header and i and not grid_in_front:
+            if is_header and i and not grid_in_front and not custom_grid:
                 parts.append(divider(xs[i]))
-    if grid_in_front:
+    if custom_grid:
+        ys = [top + rh * r for r in range(len(grid) + 1)]
+        parts.extend(_table_rules(ys, pad, xs[-1], row_rules, () if columns_only else range(len(ys))))
+        parts.extend(_table_rules(xs, top, bottom, column_rules,
+                                  range(1, cols) if columns_only else range(cols + 1), vertical=True))
+    elif grid_in_front:
         parts.extend(divider(x) for x in xs[1:-1])
     for r, label in enumerate(row_ends):
         if label:
@@ -1828,7 +1880,14 @@ def _table_layout(
         parts.append(draw_arrow(x, y0, y1))
         parts.append(_text(x + 8, (y0 + y1) / 2, arrow["label"], size=fs, anchor="start"))
         x += slot
-    return pad * 2 + total_w + end_space + side_space, bottom + pad + rh * below, "".join(parts)
+    height = bottom + pad + rh * below
+    if "footer" in spec:
+        block = _tape_label_layout(spec["footer"], metrics, fs)
+        if block[0] > total_w:
+            raise ValueError("footer 가 표 폭을 넘습니다. 줄을 나누거나 maxWidth 를 확인하십시오")
+        parts.extend(_tape_text_block(pad + total_w / 2, height, block, fs))
+        height += block[1] + pad
+    return pad * 2 + total_w + end_space + side_space, height, "".join(parts)
 
 
 def _table_stack(spec: Mapping[str, Any]) -> str:

@@ -75,7 +75,8 @@ export function withLabelMetrics(spec: unknown, includeV2 = true): unknown {
       (record.hatchColumns !== undefined ||
         record.mutedColumns !== undefined ||
         record.cellLines !== undefined ||
-        record.rowHeight !== undefined));
+        record.rowHeight !== undefined ||
+        record.footer !== undefined));
   let labels: Set<string>;
   // Composite labels and labels inside narrow shapes require typeset dimensions.
   if (kind === "vesselRow") labels = collectVesselLabels(record);
@@ -163,6 +164,7 @@ function collectTableLabels(value: unknown): Set<string> {
   };
   for (const table of boundedObjects(value, 2)) {
     add(table.columnTitle);
+    addTapeLabel(labels, table.footer);
     addRow(table.headers);
     if (Array.isArray(table.rows)) table.rows.slice(0, 100).forEach(addRow);
     if (Array.isArray(table.rowEndLabels))

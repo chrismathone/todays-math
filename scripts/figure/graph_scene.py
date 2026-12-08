@@ -23,13 +23,14 @@ CONTRACT = {
         'curves': 'list of {coefficients:[a,b,c,...],domain:[xmin,xmax]} for polynomial a*x^n+b*x^(n-1)+...; OR {type:"inverse",k:number,domain:[xmin,xmax]}; OR {type:"exponential"|"logarithm",base:number,domain:[xmin,xmax],amplitude?:1,xScale?:1,xShift?:0,yShift?:0}. Exponential: y=amplitude*base^(xScale*(x-xShift))+yShift. Logarithm: y=amplitude*log_base(xScale*(x-xShift))+yShift. Base must be positive and not 1; amplitude and xScale nonzero; every number finite with absolute value <=10000. Native exp/log domain is required, strictly increasing, wholly inside xRange, wholly valid (log argument >0), and its entire curve must fit yRange; choose visible endpoints explicitly, never cross an asymptote. No automatic clipping, expressions, eval, sampled point substitute or silent omission. Optional dashed:boolean for all curve types.',
         'horizontalBands': 'list of {leftCurve:integer,rightCurve:integer,yRange:[ymin,ymax],fill?:"#eeeeee"}. Indexes reference two distinct exponential entries in curves, zero-based, in left-to-right order at every height. The engine analytically inverts their equations and fills the exact curve-bounded horizontal band, with horizontal end edges; no rectangle/polygon approximation supplied by the caller. Both heights must be inside graph yRange and both curve domains must cover the full band. Invalid, crossing, offscreen, degenerate or unsupported boundaries fail. Maximum 100 bands; deterministic bounded sampling is rendering only.',
         'segments': 'list of {from:[x,y],to:[x,y],dashed?:boolean,arrow?:boolean}; finite visible segments only',
-        'polygons': 'list of {points:[[x,y],...],fill?:"#eeeeee",dashed?:boolean}; optional shading',
+        'polygons': 'list of {points:[[x,y],...],fill?:"#eeeeee",dashed?:boolean,hatch?:"up"|"down"}. Hatch is pale and clipped to the polygon. Up rises left to right, down falls; keep hatched vertices inside the graph ranges.',
         'circles': 'list of {center:[x,y],radius:number,dashed?:boolean}; a geometric circle in DATA units (stretches to an ellipse when x/y scales differ) — never use it for printed dots; use points',
         'points': 'list of {at:[x,y],radius?:pixels 1..6 default 3,open?:boolean}; small printed dots at graph points (vertices, endpoints, intersections) in fixed screen pixels, filled black or open (white inside)',
         'labels': 'list of {at:[x,y],text:string,dx?:pixels,dy?:pixels,size?:pixels,anchor?:"start"|"middle"|"end",muted?:boolean}; only printed labels; math can use $...$ LaTeX and is typeset as vector glyphs. Korean text cannot be typeset: write a label containing Korean as plain text without $ (e.g. "x(초)"). muted lightens secondary labels such as quadrant names in both textbook styles.',
         'axisBreaks': 'list of {at:[x,y],axis?:"x"|"y",size?:pixels 10..24 default 14}; the printed wavy ∿ axis-break mark (물결선) ON an axis line where the axis skips values (e.g. between O and the first tick of a scatter plot whose data start far from 0). at = centre of the mark placed ON that axis line (same y as the x-axis line, same x as the y-axis line); axis = which axis it cuts, default "x"; size = its length along the axis in fixed screen pixels. The engine draws a smooth wave and blanks the axis line under it — never imitate it with short segments or curves',
         'grid': 'optional {xStep?,yStep?}. Draws pale solid vertical lines at multiples of xStep and horizontal lines at multiples of yStep in graph units, behind all ink. Supply at least one positive step; at most 60 lines per axis. Zero is skipped for the axes. Use dashed segments for reading guides.',
         'axisBraces': 'optional list of at most one {from,to,label}. Draws a brace below the x-axis through y=0 from x=from to x=to (both inside xRange, from < to). Leave space for the brace above the label.',
+        'rightAngles': 'list of {vertex:[x,y],points:[[x1,y1],[x2,y2]],size?:pixels 3..12 default 6}. The points indicate the two perpendicular rays from vertex in graph units. The mark follows their displayed directions and fits within the two sides. Give all three points inside the graph ranges.',
     },
     'example': {'version':'graph-1','xRange':[-4,4],'yRange':[-2,11],
         'curves':[{'coefficients':[-1,0,9],'domain':[-3.4,3.4]}],
@@ -64,12 +65,13 @@ FIELDS = {
                'period', 'phase', 'strokeWidth'},
     'horizontalBands': {'leftCurve', 'rightCurve', 'yRange', 'fill'},
     'segments': {'from', 'to', 'dashed', 'arrow'},
-    'polygons': {'points', 'fill', 'dashed'},
+    'polygons': {'points', 'fill', 'dashed', 'hatch'},
     'circles': {'center', 'radius', 'dashed'},
     'points': {'at', 'radius', 'open'},
     'labels': {'at', 'text', 'dx', 'dy', 'size', 'anchor', 'muted'},
     'axisBreaks': {'at', 'axis', 'size'},
     'axisBraces': {'from', 'to', 'label'},
+    'rightAngles': {'vertex', 'points', 'size'},
     'grid': {'xStep', 'yStep'},
 }
 
@@ -164,6 +166,56 @@ def _curve_style(curve):
     return width
 
 
+def _polygon_hatch(points, direction):
+    from elementary import _diagonal_offsets
+
+    sign = 1 if direction == 'up' else -1
+    projected = [(x, x + sign * y) for x, y in points]
+    edges = list(zip(projected, projected[1:] + projected[:1]))
+    offsets = [t for _, t in projected]
+    segments = []
+    for level in _diagonal_offsets(min(offsets), max(offsets), 5.5):
+        hits = []
+        for (x1, t1), (x2, t2) in edges:
+            if min(t1, t2) <= level < max(t1, t2):
+                x = x1 + (x2 - x1) * (level - t1) / (t2 - t1)
+                hits.append((x, 1 if t2 > t1 else -1))
+        # Match the SVG polygon's nonzero winding, including concave outlines.
+        winding = start = 0
+        for x, change in sorted(hits):
+            if not winding:
+                start = x
+            winding += change
+            if not winding and x - start > 0.3:
+                segments.append(f'M{start:.3f} {sign * (level - start):.3f} L{x:.3f} {sign * (level - x):.3f}')
+    # Keep each path within the SVG sanitizer's attribute length limit.
+    for first in range(0, len(segments), 32):
+        d = ' '.join(segments[first:first + 32])
+        yield f'<path d="{d}" fill="none" stroke="#cccccc" stroke-width="0.9" data-figure-tone="hatch"/>'
+
+
+def _graph_right_angle(mark, point, screen, inside):
+    from elementary import _right_mark
+
+    vertex = mark.get('vertex')
+    rays = mark.get('points')
+    if not isinstance(rays, list) or len(rays) != 2 or not all(map(inside, [vertex, *rays])):
+        raise ValueError('rightAngles requires vertex and two points inside the graph ranges.')
+    size = mark.get('size', 6)
+    if type(size) not in (int, float) or not 3 <= size <= 12:
+        raise ValueError('rightAngles.size must be 3–12 screen pixels.')
+    vx, vy = point(vertex)
+    (ax, ay), (bx, by) = [(x - vx, y - vy) for x, y in map(point, rays)]
+    limit = math.hypot(ax, ay) * math.hypot(bx, by)
+    if not limit or abs(ax * bx + ay * by) > 1e-8 * limit:
+        raise ValueError('rightAngles.points must define two nonzero perpendicular rays.')
+    corner, a, b = map(screen, [vertex, *rays])
+    size = min(size, 0.6 * math.dist(corner, a), 0.6 * math.dist(corner, b))
+    if size < 2:
+        raise ValueError('rightAngles needs enough room for a visible mark.')
+    return _right_mark(corner, a, b, size=size)
+
+
 def render_graph(spec, *, frame=None):
     from core.figure_svg import line as engine_line, curve_path, txt
     from graph_native import NativeCurve, NATIVE_TYPES, SineCurve, band_boundaries, sample_screen
@@ -193,6 +245,9 @@ def render_graph(spec, *, frame=None):
     def screen(p):
         x,y = point(p)
         return (pad+(x-xlo)/(xhi-xlo)*(w-2*pad), h-pad_bottom-(y-ylo)/(yhi-ylo)*(h-pad-pad_bottom))
+    def inside(p):
+        x, y = point(p)
+        return xlo <= x <= xhi and ylo <= y <= yhi
     def xy(p): return ' '.join(f'{v:.3f}' for v in screen(p))
     def style(obj): return ' stroke-dasharray="6 4"' if obj.get('dashed') else ''
     def items(key):
@@ -255,6 +310,11 @@ def render_graph(spec, *, frame=None):
         fill=polygon.get('fill','none')
         if fill!='none' and (not isinstance(fill,str) or len(fill)!=7 or not fill.startswith('#') or any(c not in '0123456789abcdefABCDEF' for c in fill[1:])): raise ValueError('채우기 색은 #RRGGBB여야 합니다.')
         out.append(f'<polygon points="{" ".join(xy(p) for p in points)}" fill="{fill}" stroke="#111" stroke-width="1.7"{style(polygon)}/>')
+        if 'hatch' in polygon:
+            direction = polygon['hatch']
+            if direction not in ('up', 'down') or not all(map(inside, points)):
+                raise ValueError('polygons.hatch requires up or down and vertices inside the graph ranges.')
+            out.extend(_polygon_hatch(list(map(screen, points)), direction))
     for a, b in band_edges:
         line(a, b)
     for curve, analytic, width in zip(curves, native, widths):
@@ -329,6 +389,8 @@ def render_graph(spec, *, frame=None):
             raise ValueError(f'물결의 크기(size)는 {BREAK_MIN}~24 픽셀이어야 합니다.')
         on_auto=spec.get('axes',True) and (by==0 and ylo<=0<=yhi if axis=='x' else bx==0 and xlo<=0<=xhi)
         out.append(axis_break_path(*screen(at),axis,float(size),1.4 if on_auto else 1.7))
+    for mark in items('rightAngles'):
+        out.append(_graph_right_angle(mark, point, screen, inside))
     # 꺾인점·끝점의 인쇄된 점 — 반지름은 화면 픽셀이다. 2026-09-18 운영: 이 칸이 없어 모델이 circles(데이터
     # 단위)로 점을 흉내 냈고, x 0~180·y 0~4 그래프에서 세로로 긴 타원이 섰다(다른 모델은 점을 빼먹었다).
     for dot in items('points'):

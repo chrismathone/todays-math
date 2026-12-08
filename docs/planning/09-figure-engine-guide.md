@@ -134,6 +134,9 @@ FigureSpec v2 에 **없는 것**: 수 모형, 수 카드, 연산 상자, 곱셈�
 곡선마다 적용한다. `type:"sine"`은 `period`, `amplitude`, `phase`(x=0의 위상, 도),
 `yShift`(중심 높이), `domain`을 받는다. `axisBraces`의 `{from,to,label}`은 시간축
 아래에 범위 하나를 중괄호로 묶는다.
+`polygons[].hatch`는 다각형 내부에 옅은 빗금을 그린다. `"up"`은 왼쪽에서 오른쪽으로
+올라가고 `"down"`은 내려간다. `rightAngles:[{vertex,points,size?}]`는 꼭짓점과
+두 수직 방향의 점을 받아 직각 기호를 그린다. `size`는 화면 픽셀 단위다.
 
 > ⚠️ **이 표는 「어느 엔진으로 그리나」를 말한다 — 「일감이 있나 없나」가 아니다.**
 > **엔진 A 로 «그릴 수 있다»는 것은 「kind 가 있다」가 아니다.** 되풀이되는 그림은
@@ -173,7 +176,8 @@ FigureSpec v2 에 **없는 것**: 수 모형, 수 카드, 연산 상자, 곱셈�
 | `clocks` | 아날로그 시계 한 개 이상 |
 | `table` | 머리+행 표. **viewBox 폭 ≤240**. 열 폭은 **내용에 비례** 배분 — 못 담으면 던진다.<br>`align`("center"/"left", 열별 배열 가능) — 줄기와 잎의 «잎»은 왼쪽 |
 | `tableStack` | 두 표를 한 그림 안에 위아래로 배치한다. `tables`에 `version`·`kind`를 뺀 표 옵션을 각각 넣는다. `columnTitle`, `shadeColumns`, `hatchColumns`(옅은 빗금), `mutedColumns`(옅은 글자)는 표마다 지정한다. 열 번호는 첫 열부터 0으로 센다. 같은 색을 쓰려면 두 표에 같은 `shadeTone`을 준다. `hatchColumns`·`mutedColumns`는 단독 `table`에서도 쓴다. |
-| `table.columnTitleAlign` · `cellLines` · `rowHeight` | `columnTitleAlign:"left"`는 표별 제목을 첫 열 왼쪽에 둔다. `cellLines:[{at:[행,열],lines}]`는 지정한 칸에 여러 줄을 놓는다. 한 줄 안의 한글과 수식은 `tapeRows`처럼 별도 문자열로 나눈다. `rowHeight`는 머리와 본문의 공통 칸 높이이고 안 주면 필요한 만큼 늘어난다. |
+| `table.columnTitleAlign` · `cellLines` · `rowHeight` | `columnTitleAlign:"left"`와 `"right"`는 표 바깥 위의 제목을 각각 표의 왼쪽과 오른쪽에 맞춘다. `cellLines:[{at:[행,열],lines}]`는 지정한 칸에 여러 줄을 놓는다. 한 줄 안의 한글과 수식은 `tapeRows`처럼 별도 문자열로 나눈다. `rowHeight`는 머리와 본문의 공통 칸 높이이고 안 주면 필요한 만큼 늘어난다. |
+| `table.footer` · `borders` · `rowRules` · `columnRules` | `footer`는 `tapeRows`와 같은 라벨 형식으로 표 바깥 아래 가운데에 붙는다. `borders:"columns"`는 내부 세로선만 남긴다. `rowRules`·`columnRules`의 `{before,style}`은 해당 행·열 바로 앞의 내부 경계에 적용된다. 머리 행을 포함하여 0부터 센다. `style`은 `"single"`, `"double"`, `"thick"` 중 하나다. |
 | `table.columnArrows` | `side:"above"`는 표 위, 기본값 `"below"`는 표 아래에 둔다. 한 열을 건너는 화살표는 인접 열 화살표보다 표에서 더 멀리 놓인다. 오른쪽 행 라벨은 필요할 때 `rowEndLabels`에 넣는다. |
 | `tieredCylinderGraph` | 위가 열린 두 단 원기둥과 독립 좌표계를 한 그림에 놓는다. `tiers:[{diameter,height},{diameter,height}]`는 아래부터 주며 같은 축척을 쓴다. 높이 치수는 입력값에 선택 `unit`을 붙여 적는다. `graph`에 폭 240~340의 `graph-1` 스펙을 넣는다. |
 | `graphRow` | `panels:[{title,graph}, …]`에 좌표평면 두세 개를 넣는다. 각 `graph`에는 독립적인 범위·축·모눈을 주고 `width`·`height`는 뺀다. 제목은 각 칸의 위에 둔다. |

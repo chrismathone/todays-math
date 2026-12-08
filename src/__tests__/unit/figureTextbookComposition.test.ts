@@ -6,6 +6,71 @@ import {
 } from "@/lib/textbook/conceptFigureSvg";
 
 describe("textbook figure composition", () => {
+  it("keeps polygon hatches in the textbook palette", async () => {
+    const result = await renderFigureSpec(
+      {
+        version: "graph-1",
+        xRange: [0, 4],
+        yRange: [0, 4],
+        polygons: [
+          {
+            points: [
+              [0, 0],
+              [2, 0],
+              [2, 2],
+            ],
+            hatch: "up",
+          },
+          {
+            points: [
+              [2, 2],
+              [2, 4],
+              [4, 4],
+            ],
+            hatch: "down",
+          },
+        ],
+        rightAngles: [
+          {
+            vertex: [2, 0],
+            points: [
+              [0, 0],
+              [2, 2],
+            ],
+          },
+        ],
+      },
+      { strict: true },
+    );
+    if (!result.ok) throw new Error(result.error);
+    const styled = styleConceptFigureSvg(result.svg);
+    expect(isSafeConceptFigureSvg(styled)).toBe(true);
+    const hatches =
+      styled.match(/<path[^>]*data-figure-tone="hatch"[^>]*>/g) ?? [];
+    expect(hatches.length).toBeGreaterThanOrEqual(2);
+    for (const hatch of hatches)
+      expect(hatch).toContain('stroke="var(--tb-figure-hatch)"');
+    expect(styled).toContain("<polyline");
+  });
+
+  it("typesets formulas next to prose in a table footer", async () => {
+    const result = await renderFigureSpec(
+      {
+        version: "elem-1",
+        kind: "table",
+        headers: ["줄기", "잎"],
+        rows: [[2, "1 4 7"]],
+        borders: "columns",
+        footer: [["읽는 법", "$2|1$", "→", "$21$"]],
+      },
+      { strict: true },
+    );
+    if (!result.ok) throw new Error(result.error);
+    expect(result.svg).toContain(">읽는 법</text>");
+    expect(result.svg).toContain('data-label="$2|1$"');
+    expect(result.svg).toContain('data-label="$21$"');
+  });
+
   it("retains muted text through graph panels and MathJax substitution", async () => {
     const graph = {
       version: "graph-1",

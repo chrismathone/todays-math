@@ -24,6 +24,36 @@ def graph(**fields):
 
 
 class GraphComposition(unittest.TestCase):
+    def test_polygon_hatching_has_independent_directions_and_stays_inside(self):
+        spec = graph(xRange=[0, 4], yRange=[0, 4], width=240, height=240, axes=False,
+                     polygons=[{"points": [[0, 0], [2, 0], [2, 2]], "hatch": "up"},
+                               {"points": [[2, 2], [2, 4], [4, 4]], "hatch": "down"}])
+        root = ElementTree.fromstring(sanitize_svg(render_graph(spec)))
+        hatches = [tag for tag in root if tag.get("data-figure-tone") == "hatch"]
+        self.assertEqual(len(hatches), 2)
+        for path, direction, lo, hi in zip(hatches, (-1, 1), (48, 120), (120, 192)):
+            commands = path.get("d").replace("M", "").replace("L", "").split()
+            values = list(map(float, commands))
+            self.assertGreater(len(values), 4)
+            for x1, y1, x2, y2 in zip(*[iter(values)] * 4):
+                self.assertAlmostEqual(y2 - y1, direction * (x2 - x1), places=2)
+                for x, y in ((x1, y1), (x2, y2)):
+                    self.assertLessEqual(lo, x)
+                    self.assertLessEqual(x, hi)
+                    self.assertLessEqual(120 if direction == -1 else 48, y)
+                    self.assertLessEqual(y, 192 if direction == -1 else 120)
+                    self.assertGreaterEqual((240 - y - x) * direction, -0.01)
+
+    def test_right_angle_mark_follows_both_rays(self):
+        spec = graph(xRange=[0, 4], yRange=[0, 4], width=240, height=240, axes=False,
+                     rightAngles=[{"vertex": [2, 2], "points": [[1, 2], [2, 3]], "size": 6}])
+        root = ElementTree.fromstring(sanitize_svg(render_graph(spec)))
+        mark = root.find(f"{SVG}polyline")
+        self.assertEqual(mark.get("points"), "114,120 114,114 120,114")
+        for points in ([[2, 2], [2, 3]], [[1, 1], [2, 3]]):
+            with self.assertRaisesRegex(ValueError, "rightAngles"):
+                render_graph({**spec, "rightAngles": [{"vertex": [2, 2], "points": points}]})
+
     def test_muted_labels_and_grid_are_distinct_from_plot_ink(self):
         spec = graph(grid={"xStep": 1, "yStep": 2},
                      labels=[{"at": [-2, 2], "text": "제2사분면", "muted": True}],
@@ -65,6 +95,43 @@ class GraphComposition(unittest.TestCase):
 
 
 class TableComposition(unittest.TestCase):
+    def test_table_footer_fits_below_a_single_divider(self):
+        root = draw("table", headers=["줄기", "잎"], rows=[[2, "1 4 7"]],
+                    borders="columns", footer="읽는 법", headerFill=False)
+        divider, = root.findall(f"{SVG}line")
+        self.assertEqual(divider.get("x1"), divider.get("x2"))
+        self.assertTrue(all(row.get("stroke") == "none" for row in root.findall(f"{SVG}rect")))
+        footer = next(tag for tag in root if tag.text == "읽는 법")
+        self.assertGreater(float(footer.get("y")), float(divider.get("y2")))
+        self.assertGreater(float(root.get("viewBox").split()[3]), float(footer.get("y")))
+
+    def test_right_title_aligns_to_the_grid_excluding_row_end_notes(self):
+        root = draw("table", headers=None, rows=[[1, 2]], columnTitle="(단위: 회)",
+                    columnTitleAlign="right", rowEndLabels=["참고"])
+        title = next(tag for tag in root if tag.text == "(단위: 회)")
+        grid = root.find(f"{SVG}rect")
+        self.assertEqual(title.get("text-anchor"), "end")
+        self.assertEqual(float(title.get("x")), float(grid.get("x")) + float(grid.get("width")))
+        self.assertLess(float(title.get("y")), float(grid.get("y")))
+
+    def test_double_rule_replaces_default_boundary_and_thick_rule_is_unique(self):
+        root = draw("table", headers=["구간", "도수"], rows=[["합계", 7]],
+                    rowRules=[{"before": 1, "style": "double"}],
+                    columnRules=[{"before": 1, "style": "thick"}])
+        lines = root.findall(f"{SVG}line")
+        boundary = float(root.findall(f"{SVG}rect")[1].get("y"))
+        horizontal = sorted(float(line.get("y1")) for line in lines if line.get("y1") == line.get("y2"))
+        self.assertEqual(len(horizontal), 4)
+        self.assertLess(horizontal[1], boundary)
+        self.assertLess(boundary, horizontal[2])
+        vertical = [line for line in lines if line.get("x1") == line.get("x2")]
+        self.assertEqual(len(vertical), 3)
+        self.assertGreater(float(vertical[1].get("stroke-width")), float(vertical[0].get("stroke-width")))
+        for before in (0, 2, True):
+            with self.assertRaisesRegex(ValueError, "rowRules"):
+                draw("table", headers=["구간", "도수"], rows=[["합계", 7]],
+                     rowRules=[{"before": before, "style": "double"}])
+
     def test_stacked_titles_are_independently_anchored_at_grid_left(self):
         root = draw("tableStack", tables=[
             {"headers": None, "rows": [[1, 2, 3]], "columnTitle": "(가)", "columnTitleAlign": "left"},
