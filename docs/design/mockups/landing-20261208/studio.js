@@ -150,3 +150,11 @@ resetButton.addEventListener("click", () => {
   setBankQuestion(false);
   showStage("import");
 });
+
+document
+  .querySelector(".proof-print")
+  .addEventListener("click", () => window.print());
+const pageMenu = document.querySelector(".page-menu");
+pageMenu.addEventListener("click", (event) => {
+  if (event.target.closest("a")) pageMenu.open = false;
+});
