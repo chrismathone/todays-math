@@ -4060,6 +4060,804 @@
           "markdown": "점들이 오른쪽 위로 향하니까 양의 상관관계예요. 점들이 $x$축에 평행한 띠로 놓이면 $x$가 커져도 $y$가 커지는지 작아지는지 경향이 없어서 상관관계가 없어요."
         }
       ]
+    },
+    "06-01": {
+      "sectionSha256": "94e21e05a977f0e2d94323561ca116593a18e743c0e9774f14a5d4c9b5d383b9",
+      "blocks": [
+        {
+          "kind": "say",
+          "blockId": "l1",
+          "lessonTitle": "원의 중심에서 현에 수선을 그으면 현은 어떻게 나뉠까?",
+          "covers": [
+            "m3-06-01-c1",
+            "m3-06-01-xc1",
+            "m3-06-01-xc2",
+            "m3-06-01-xo2"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "오늘은 원과 현을 볼 거야. 원 위의 두 점을 곧게 이은 선분을 **현**이라 하고, 현 가운데 원의 중심을 지나는 것을 **지름**이라고 해. 지름은 반지름의 $2$배로 한 원에서 가장 긴 현이야.\n\n두 점 사이에 놓인 원의 일부분은 호라고 불러. 호는 굽은 선이고 현은 곧은 선분이니 둘은 같은 것이 아니야."
+        },
+        {
+          "kind": "board",
+          "blockId": "l2",
+          "lessonTitle": "원의 중심에서 현에 수선을 그으면 현은 어떻게 나뉠까?",
+          "covers": [],
+          "markdown": "**현의 수직이등분선의 성질**\n\n원 $O$의 현 $AB$\n\n$\\overline{OH}\\perp\\overline{AB}$",
+          "figure": "f1"
+        },
+        {
+          "kind": "say",
+          "blockId": "l3",
+          "lessonTitle": "원의 중심에서 현에 수선을 그으면 현은 어떻게 나뉠까?",
+          "covers": [
+            "m3-06-01-c4",
+            "m3-06-01-xc5",
+            "m3-06-01-xo17"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "판서처럼 중심 $O$에서 지름이 아닌 현 $AB$에 수선을 내리고 그 발을 $H$라 하자. $\\overline{OA}$와 $\\overline{OB}$는 반지름이라 같고, $\\triangle OAH$와 $\\triangle OBH$는 $H$에서 직각인 직각삼각형이야.\n\n두 직각삼각형은 빗변과 다른 한 변이 각각 같으면 $\\mathrm{RHS}$ 합동, 빗변과 한 예각이 각각 같으면 $\\mathrm{RHA}$ 합동이었지. 빗변만 같아서는 합동이라 할 수 없어. 여기서는 $\\overline{OH}$를 두 삼각형이 같이 가져."
+        },
+        {
+          "kind": "steps",
+          "blockId": "l4",
+          "lessonTitle": "원의 중심에서 현에 수선을 그으면 현은 어떻게 나뉠까?",
+          "covers": [
+            "m3-06-01-xc16"
+          ],
+          "items": [
+            "$\\overline{OA}=\\overline{OB}$ (반지름), $\\overline{OH}$는 공통",
+            "$\\triangle OAH$와 $\\triangle OBH$는 $\\mathrm{RHS}$ 합동이다.",
+            "따라서 $\\overline{AH}=\\overline{BH}$이다."
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l5",
+          "lessonTitle": "원의 중심에서 현에 수선을 그으면 현은 어떻게 나뉠까?",
+          "covers": [
+            "m3-06-01-c2",
+            "m3-06-01-o1",
+            "m3-06-01-xc6"
+          ],
+          "role": "teacher",
+          "expression": "aha",
+          "markdown": "그래서 중심에서 현에 수직으로 내린 선분은 현을 똑같이 둘로 나누고, 수선의 발 $H$가 현 $AB$의 중점이 돼. $\\triangle OAB$가 이등변삼각형이라 $\\angle OAH=\\angle OBH$이니 $\\mathrm{RHA}$ 합동으로 보아도 같은 결론이야.\n\n$\\overline{OH}$를 늘려 지름을 만들어도 마찬가지야. 현과 수직으로 만나는 지름은 이 수선을 품고 있으니 현을 이등분해."
+        },
+        {
+          "kind": "say",
+          "blockId": "l6",
+          "lessonTitle": "원의 중심에서 현에 수선을 그으면 현은 어떻게 나뉠까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "거꾸로 현 $AB$의 수직이등분선을 그으면 그 직선은 원의 중심을 지나요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l7",
+          "lessonTitle": "원의 중심에서 현에 수선을 그으면 현은 어떻게 나뉠까?",
+          "covers": [
+            "m3-06-01-c3",
+            "m3-06-01-a1",
+            "m3-06-01-xc7"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "그래. $\\overline{OA}=\\overline{OB}$라 $O$는 선분 $AB$의 두 끝점에서 같은 거리에 있고, 그런 점은 선분의 수직이등분선 위에 있어. 삼각형의 외심을 찾을 때 쓴 성질이지. 현이 지름이면 $O$가 현의 중점이라 역시 그 위에 있어.\n\n그래서 어느 현이든 그 수직이등분선은 원의 중심을 지나. 지름이 아닌 현이면 중점과 $O$가 둘 다 수직이등분선 위에 있으니, 중점과 중심을 이은 선분은 현에 수직이야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l8",
+          "lessonTitle": "원의 중심에서 현에 수선을 그으면 현은 어떻게 나뉠까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "그럼 현 하나의 수직이등분선만 그으면 중심이 어디인지 바로 알겠네요."
+        },
+        {
+          "kind": "board",
+          "blockId": "l9",
+          "lessonTitle": "원의 중심에서 현에 수선을 그으면 현은 어떻게 나뉠까?",
+          "covers": [],
+          "markdown": "**현의 수직이등분선과 중심**\n\n원 위의 세 점 $A$, $B$, $C$\n\n$\\overline{AB}$, $\\overline{BC}$의 수직이등분선",
+          "figure": "f2"
+        },
+        {
+          "kind": "say",
+          "blockId": "l10",
+          "lessonTitle": "원의 중심에서 현에 수선을 그으면 현은 어떻게 나뉠까?",
+          "covers": [
+            "m3-06-01-c3",
+            "m3-06-01-o3",
+            "m3-06-01-xo15",
+            "m3-06-01-xc20",
+            "m3-06-01-xo25"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "하나로는 중심이 그 직선 위 어딘가에 있다는 것까지만 알아. 판서처럼 평행하지 않은 현을 하나 더 그어 두 수직이등분선이 만나는 점을 찾아야 중심이 정해져.\n\n원 위의 세 점 $A$, $B$, $C$만 있어도 돼. $\\overline{AB}$와 $\\overline{BC}$는 그 원의 현이니 두 수직이등분선의 교점이 중심이야. 이 점은 세 꼭짓점을 지나는 원의 중심이라 $\\triangle ABC$의 외심이고, 내접원의 중심이 아니야."
+        },
+        {
+          "kind": "board",
+          "blockId": "l11",
+          "lessonTitle": "현의 길이와 중심까지의 거리는 어떤 관계일까?",
+          "covers": [],
+          "markdown": "**현의 길이 구하기**\n\n반지름 $17$인 원 $O$\n\n$\\overline{OH}\\perp\\overline{AB}$, $\\overline{OH}=8$\n\n$\\overline{OK}\\perp\\overline{CD}$, $\\overline{OK}=15$",
+          "figure": "f3"
+        },
+        {
+          "kind": "say",
+          "blockId": "l12",
+          "lessonTitle": "현의 길이와 중심까지의 거리는 어떤 관계일까?",
+          "covers": [
+            "m3-06-01-c7"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "판서에서 $\\overline{OH}$, $\\overline{OK}$는 중심에서 두 현까지의 거리야. 먼저 현 $AB$의 길이를 구해 보자. 반지름 $\\overline{OA}$를 빗변으로, 거리 $\\overline{OH}$와 $\\overline{AH}$를 직각을 낀 두 변으로 하는 직각삼각형에 피타고라스 정리를 쓰면 돼."
+        },
+        {
+          "kind": "math",
+          "blockId": "l13",
+          "lessonTitle": "현의 길이와 중심까지의 거리는 어떤 관계일까?",
+          "covers": [],
+          "lines": [
+            "$\\overline{AH}=\\sqrt{17^2-8^2}=15$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l14",
+          "lessonTitle": "현의 길이와 중심까지의 거리는 어떤 관계일까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "그럼 현의 길이는 $15$예요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l15",
+          "lessonTitle": "현의 길이와 중심까지의 거리는 어떤 관계일까?",
+          "covers": [
+            "m3-06-01-a2",
+            "m3-06-01-xc13",
+            "m3-06-01-xc9",
+            "m3-06-01-xc10"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "$H$는 현의 중점이니 $15$는 현의 절반이야. 그래서 $\\overline{AB}=30$이지. 반지름이 $r$인 원에서 중심까지의 거리가 $d$인 현의 길이는 $2\\sqrt{r^2-d^2}$이고, 여기서 $0\\le d<r$이야. $0<d<r$이면 지금처럼 직각삼각형으로 구하고, $d=0$이면 직각삼각형은 생기지 않지만 현이 지름이라 길이가 $2r$로 식과 맞아. 거꾸로 현의 길이와 거리를 알면 같은 직각삼각형으로 반지름을 구하고, 지름이면 현의 절반이 곧 반지름이야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l16",
+          "lessonTitle": "현의 길이와 중심까지의 거리는 어떤 관계일까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "그럼 $\\overline{CD}$는 $\\overline{AB}$보다 중심에서 더 멀리 있으니까 더 길겠죠?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l17",
+          "lessonTitle": "현의 길이와 중심까지의 거리는 어떤 관계일까?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "구해 보자. 수선의 발 $K$도 현 $CD$의 중점이니, 같은 반지름 $17$을 빗변으로 하는 직각삼각형에서 현의 절반을 구하면 아래와 같아."
+        },
+        {
+          "kind": "math",
+          "blockId": "l18",
+          "lessonTitle": "현의 길이와 중심까지의 거리는 어떤 관계일까?",
+          "covers": [],
+          "lines": [
+            "$\\overline{CK}=\\sqrt{17^2-15^2}=8$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l19",
+          "lessonTitle": "현의 길이와 중심까지의 거리는 어떤 관계일까?",
+          "covers": [
+            "m3-06-01-o2",
+            "m3-06-01-a3",
+            "m3-06-01-xc11"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "그래서 $\\overline{CD}=16$이야. 더 멀리 있는 현의 길이가 $16$으로 오히려 짧아. 두 직각삼각형의 빗변이 반지름 $17$로 같으니 거리가 길수록 현의 절반이 짧아져. 한 원에서는 긴 현일수록 중심에 가깝고, 가장 긴 지름은 중심을 지나."
+        },
+        {
+          "kind": "board",
+          "blockId": "l20",
+          "lessonTitle": "현의 길이와 중심까지의 거리는 어떤 관계일까?",
+          "covers": [],
+          "markdown": "**현의 길이의 성질**\n\n원 $O$의 두 현 $AB$, $CD$\n\n$\\overline{OM}\\perp\\overline{AB}$, $\\overline{ON}\\perp\\overline{CD}$, $\\overline{OM}=\\overline{ON}$",
+          "figure": "f4"
+        },
+        {
+          "kind": "say",
+          "blockId": "l21",
+          "lessonTitle": "현의 길이와 중심까지의 거리는 어떤 관계일까?",
+          "covers": [
+            "m3-06-01-c5",
+            "m3-06-01-xo18",
+            "m3-06-01-xo13"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "판서처럼 한 원에서 지름이 아닌 두 현 $AB$, $CD$에 내린 수선의 발을 $M$, $N$이라 하고 두 현이 중심에서 같은 거리에 있다고 하자. $\\overline{OA}=\\overline{OC}$이니 $\\triangle OAM$과 $\\triangle OCN$은 빗변인 반지름과 다른 한 변인 거리가 같아 $\\mathrm{RHS}$ 합동이야. 현의 절반이 같으니 현의 길이도 같지. 거리가 $0$인 두 현은 둘 다 지름이라 길이가 같고. 반지름 $17$인 원에서 중심과 $8$만큼 떨어진 현은 어느 것이든 길이가 $30$이야.\n\n다만 두 현이 평행하다는 뜻은 아니야. 또 반지름이 다른 두 원이면 거리가 같아도 길이가 다를 수 있어."
+        },
+        {
+          "kind": "say",
+          "blockId": "l22",
+          "lessonTitle": "현의 길이와 중심까지의 거리는 어떤 관계일까?",
+          "covers": [
+            "m3-06-01-c6",
+            "m3-06-01-xo27"
+          ],
+          "role": "teacher",
+          "expression": "aha",
+          "markdown": "거꾸로 지름이 아닌 두 현의 길이가 같으면 현의 절반과 반지름이 같아 다시 $\\mathrm{RHS}$ 합동이니 중심까지의 거리도 같아. 길이가 $2r$인 현은 지름뿐이라 거리가 $0$이고. 앞의 반지름 $17$인 원에서 길이가 $30$인 현은 모두 중심에서 $8$만큼 떨어져 있고, 길이가 다른 두 현은 중심까지의 거리도 달라."
+        },
+        {
+          "kind": "say",
+          "blockId": "l23",
+          "lessonTitle": "현의 길이와 중심까지의 거리는 어떤 관계일까?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "question",
+          "markdown": "마지막으로 정리해 보자. 반지름이 $29$인 원에서 중심까지의 거리가 $20$인 현의 길이를 구하고, 이 현과 길이가 같은 현은 중심에서 얼마나 떨어져 있는지 까닭과 함께 말해 볼래?",
+          "purpose": "check-question"
+        },
+        {
+          "kind": "say",
+          "blockId": "l24",
+          "lessonTitle": "현의 길이와 중심까지의 거리는 어떤 관계일까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "aha",
+          "markdown": "$\\sqrt{29^2-20^2}=21$은 현의 절반이니까 현의 길이는 $42$예요. $42$는 $0$보다 크고 지름 $58$보다 짧고, $21^2+20^2=441+400=841=29^2$이라 처음 조건과 맞아요. 길이가 같은 현은 현의 절반과 반지름이 같아 $\\mathrm{RHS}$ 합동이 되니, 중심에서 똑같이 $20$만큼 떨어져 있어요."
+        }
+      ]
+    },
+    "06-03": {
+      "sectionSha256": "0294c3f38f04927f1411dde4f7b5dfbf03845c0907c6340e43ea7072ba39ecb6",
+      "blocks": [
+        {
+          "kind": "say",
+          "blockId": "l1",
+          "lessonTitle": "원 위의 한 점에서 그은 두 현이 이루는 각은?",
+          "covers": [
+            "m3-06-03-xc1",
+            "m3-06-03-xc2"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "오늘은 원 위의 한 점에 꼭짓점이 있는 각을 볼 거야. 앞에서 본 중심각은 꼭짓점이 원의 중심이고 두 변이 반지름인 각이었어. 이번에는 꼭짓점을 원 위로 옮겨서 두 변이 현이 되는 각이야."
+        },
+        {
+          "kind": "board",
+          "blockId": "l2",
+          "lessonTitle": "원 위의 한 점에서 그은 두 현이 이루는 각은?",
+          "covers": [],
+          "markdown": "**원주각과 중심각의 크기**\n\n원 $O$ 위의 세 점 $A$, $B$, $P$\n\n$\\angle AOB=100^\\circ$, 지름 $PQ$",
+          "figure": "f1"
+        },
+        {
+          "kind": "say",
+          "blockId": "l3",
+          "lessonTitle": "원 위의 한 점에서 그은 두 현이 이루는 각은?",
+          "covers": [
+            "m3-06-03-c1",
+            "m3-06-03-c2",
+            "m3-06-03-xo8",
+            "m3-06-03-xc8",
+            "m3-06-03-xc5",
+            "m3-06-03-xo1"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "판서처럼 원 위의 점 $P$에서 두 현 $PA$, $PB$가 이루는 $\\angle APB$를 호 $AB$에 대한 **원주각**이라고 해. 이때 $P$는 호 $AB$ 위의 점이 아니야. 두 반지름 $OA$, $OB$가 이루는 $\\angle AOB$는 같은 호에 대한 중심각이지.\n\n원주각에 대한 호는 두 변이 원과 다시 만나는 두 점을 양 끝으로 하는 호 가운데 꼭짓점을 품지 않은 쪽이야. 판서에서는 색칠한 작은 호 $AB$지. 꼭짓점은 나머지 호 위 어디에나 잡을 수 있어서 한 호에 대한 원주각은 셀 수 없이 많지만, 중심각은 하나뿐이야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l4",
+          "lessonTitle": "원 위의 한 점에서 그은 두 현이 이루는 각은?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "원주각의 꼭짓점을 원의 중심으로 옮겨도 원주각이라고 하나요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l5",
+          "lessonTitle": "원 위의 한 점에서 그은 두 현이 이루는 각은?",
+          "covers": [
+            "m3-06-03-o1"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "꼭짓점이 중심에 오면 두 변이 반지름이 되니 그건 중심각이야. 원주각은 꼭짓점이 원 위에 있어야 해서 두 변이 모두 현이 되지."
+        },
+        {
+          "kind": "say",
+          "blockId": "l6",
+          "lessonTitle": "원 위의 한 점에서 그은 두 현이 이루는 각은?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "$\\angle APB$도 같은 호를 바라보니까 $\\angle AOB$와 크기가 같지 않아요?"
+        },
+        {
+          "kind": "board",
+          "blockId": "l7",
+          "lessonTitle": "원 위의 한 점에서 그은 두 현이 이루는 각은?",
+          "covers": [],
+          "markdown": "**원주각이 중심각의 절반인 까닭**\n\n(가) 한 변이 지름 (나) 중심이 안쪽 (다) 중심이 바깥쪽\n\n지름 $PQ$",
+          "figure": "f2"
+        },
+        {
+          "kind": "say",
+          "blockId": "l8",
+          "lessonTitle": "원 위의 한 점에서 그은 두 현이 이루는 각은?",
+          "covers": [
+            "m3-06-03-c6",
+            "m3-06-03-xc17"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "꼭짓점 $P$를 지나는 지름 $PQ$를 긋고 재 보자. 먼저 (가)처럼 원주각의 한 변이 지름일 때야. $\\overline{OA}=\\overline{OP}$라서 $\\triangle OPA$는 이등변삼각형이고, $\\angle AOQ$는 그 삼각형의 한 외각이야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l9",
+          "lessonTitle": "원 위의 한 점에서 그은 두 현이 이루는 각은?",
+          "covers": [],
+          "lines": [
+            "$\\angle AOQ=\\angle OPA+\\angle OAP=2\\angle OPA$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l10",
+          "lessonTitle": "원 위의 한 점에서 그은 두 현이 이루는 각은?",
+          "covers": [
+            "m3-06-03-c3",
+            "m3-06-03-xo9",
+            "m3-06-03-xo26"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "(나)처럼 중심이 원주각의 안쪽에 있으면 지름 $PQ$가 $\\angle APB$를 한 변이 지름인 두 원주각으로 나눠. 같은 방법으로 $\\angle BOQ=2\\angle OPB$이고, 두 식을 더하면 $P$를 지나지 않는 호 $AB$를 따라 잰 중심각이 $\\angle AOQ+\\angle BOQ=2\\angle APB$야. 판서처럼 그 호가 반원보다 작으면 이 합이 $\\angle AOB$라서 $\\angle AOB=2\\angle APB$지.\n\n그래서 원주각은 같은 호에 대한 중심각의 절반이고, 중심각보다 작아. 여기서 중심각은 원의 중심에서 그 호를 따라 잰 각이라, 반원보다 큰 호에 대한 중심각은 $360^\\circ$에서 작은 쪽 중심각을 뺀 크기야. 작은 호에 대한 중심각은 $\\angle AOB$로 쓰고, $A$, $B$가 지름의 양 끝이면 두 반원에 대한 중심각은 모두 $180^\\circ$야. 반원보다 큰 호에 대한 중심각은 어느 호를 따라 잰 것인지 밝혀. 앞 판서에서는 아래와 같아."
+        },
+        {
+          "kind": "math",
+          "blockId": "l11",
+          "lessonTitle": "원 위의 한 점에서 그은 두 현이 이루는 각은?",
+          "covers": [],
+          "lines": [
+            "$\\angle APB=\\frac{1}{2}\\times100^\\circ=50^\\circ$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l12",
+          "lessonTitle": "원 위의 한 점에서 그은 두 현이 이루는 각은?",
+          "covers": [
+            "m3-06-03-a2",
+            "m3-06-03-xc13",
+            "m3-06-03-xo4"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "중심이 언제나 원주각의 안쪽에 있는 것은 아니야. (다)처럼 바깥에 있고 반직선 $PA$가 $PQ$와 $PB$ 사이에 있으면 $\\angle APB$는 한 변이 지름인 두 원주각의 차가 돼. 자리가 바뀌면 반대로 빼서, 큰 쪽 각에서 작은 쪽 각을 빼. 두 원주각이 저마다 중심각의 절반이니 차도 중심각의 절반이야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l13",
+          "lessonTitle": "원 위의 한 점에서 그은 두 현이 이루는 각은?",
+          "covers": [],
+          "lines": [
+            "$\\angle APB=\\angle QPB-\\angle QPA$",
+            "$\\angle AOB=\\angle QOB-\\angle QOA$"
+          ]
+        },
+        {
+          "kind": "board",
+          "blockId": "l14",
+          "lessonTitle": "원주각의 크기는 무엇으로 정해질까?",
+          "covers": [],
+          "markdown": "**원주각의 성질**\n\n(가) $\\angle AOB=100^\\circ$, 큰 호 위의 세 점\n\n(나) 지름 $AB$, 원 위의 점 $P$",
+          "figure": "f3"
+        },
+        {
+          "kind": "say",
+          "blockId": "l15",
+          "lessonTitle": "원주각의 크기는 무엇으로 정해질까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "(가)에서 꼭짓점이 바뀌면 두 현의 길이가 달라지니까 각의 크기도 달라지지 않아요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l16",
+          "lessonTitle": "원주각의 크기는 무엇으로 정해질까?",
+          "covers": [
+            "m3-06-03-c4",
+            "m3-06-03-a1",
+            "m3-06-03-xo7"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "꼭짓점이 큰 호 위 어디에 있든 원주각은 호 $AB$에 대한 중심각의 절반이야. 그 중심각은 $100^\\circ$ 하나뿐이라 $\\angle APB$, $\\angle ASB$, $\\angle ATB$는 모두 $50^\\circ$로 같아. 원주각의 크기는 두 변의 길이가 아니라 호로 정해져.\n\n(나)처럼 호가 반원이면 중심각이 $180^\\circ$니까 원주각은 그 절반인 직각이야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l17",
+          "lessonTitle": "원주각의 크기는 무엇으로 정해질까?",
+          "covers": [],
+          "lines": [
+            "$\\frac{1}{2}\\times180^\\circ=90^\\circ$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l18",
+          "lessonTitle": "원주각의 크기는 무엇으로 정해질까?",
+          "covers": [
+            "m3-06-03-o2",
+            "m3-06-03-xc6",
+            "m3-06-03-xo15"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "그래서 지름을 한 변으로 하고 나머지 꼭짓점이 원 위에 있는 삼각형은 직각삼각형이고, 그 지름이 빗변이 돼."
+        },
+        {
+          "kind": "board",
+          "blockId": "l19",
+          "lessonTitle": "원주각의 크기는 무엇으로 정해질까?",
+          "covers": [],
+          "markdown": "**원주각의 크기와 호의 길이**\n\n원 $O$ 위의 두 점 $M$, $N$\n\n세 호 $AM$, $MN$, $NB$의 길이가 같다, $\\angle APM=25^\\circ$",
+          "figure": "f4"
+        },
+        {
+          "kind": "say",
+          "blockId": "l20",
+          "lessonTitle": "원주각의 크기는 무엇으로 정해질까?",
+          "covers": [
+            "m3-06-03-c5",
+            "m3-06-03-xc14"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "한 원에서 길이가 같은 호는 중심각이 같으니 원주각도 같아. 판서에서 세 원주각이 모두 $25^\\circ$니까 $\\angle APB$는 그 $3$배야. 호의 길이가 $3$배가 되면 중심각도 $3$배, 그 절반인 원주각도 $3$배가 되지. 그래서 원주각의 크기는 호의 길이에 정비례해."
+        },
+        {
+          "kind": "math",
+          "blockId": "l21",
+          "lessonTitle": "원주각의 크기는 무엇으로 정해질까?",
+          "covers": [],
+          "lines": [
+            "$\\angle APB=3\\times25^\\circ=75^\\circ$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l22",
+          "lessonTitle": "원주각의 크기는 무엇으로 정해질까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "그럼 현 $AB$의 길이도 현 $AM$의 $3$배예요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l23",
+          "lessonTitle": "원주각의 크기는 무엇으로 정해질까?",
+          "covers": [
+            "m3-06-03-a3",
+            "m3-06-03-o3",
+            "m3-06-03-xc7",
+            "m3-06-03-xo16",
+            "m3-06-03-xo18"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "길이가 같은 세 현을 이은 꺾은 선은 곧은 현보다 길어. 그래서 $\\overline{AM}+\\overline{MN}+\\overline{NB}>\\overline{AB}$이고 $\\overline{AB}<3\\overline{AM}$이야. 호의 길이와 달리 현의 길이는 $3$배에 못 미치지.\n\n또 큰 호 위의 $P$와 현 $AB$를 사이에 두고 마주 보는 쪽, 곧 작은 호 $AB$ 위에 점 $R$을 잡아 보자. 두 호의 중심각의 합이 $360^\\circ$니까 두 원주각의 합은 $180^\\circ$이고, $\\angle ARB=180^\\circ-75^\\circ=105^\\circ$야. 같은 현인데 원주각이 $75^\\circ$와 $105^\\circ$로 다르니 원주각은 현의 길이에 정비례하지 않아. 반원보다 작은 호에 대한 원주각은 예각, 반원보다 큰 호에 대한 원주각은 둔각이야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l24",
+          "lessonTitle": "원주각의 크기는 무엇으로 정해질까?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "question",
+          "markdown": "마지막으로 정리해 보자. 원 $O$에서 $\\angle AOB=160^\\circ$일 때 큰 호 위의 점 $P$에 대한 $\\angle APB$를 구하고, 같은 원에서 작은 호 $AB$의 길이의 절반인 호에 대한 원주각은 몇 도인지 까닭과 함께 말해 볼래?",
+          "purpose": "check-question"
+        },
+        {
+          "kind": "say",
+          "blockId": "l25",
+          "lessonTitle": "원주각의 크기는 무엇으로 정해질까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "aha",
+          "markdown": "원주각은 중심각의 절반이라 $\\frac{1}{2}\\times160^\\circ=80^\\circ$예요. 원주각은 호의 길이에 정비례하니까 길이가 절반인 호에 대한 원주각은 $\\frac{1}{2}\\times80^\\circ=40^\\circ$예요."
+        }
+      ]
+    },
+    "06-04": {
+      "sectionSha256": "b956f71685643c5d87d922a3388f22a8f8c5aa2c7b59a7d4af70be729076bae0",
+      "blocks": [
+        {
+          "kind": "say",
+          "blockId": "l1",
+          "lessonTitle": "원에 내접하는 사각형의 각에는 어떤 관계가 있을까?",
+          "covers": [
+            "m3-06-04-c1",
+            "m3-06-04-xc2",
+            "m3-06-04-xc5",
+            "m3-06-04-o3"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "삼각형은 세 꼭짓점을 모두 지나는 외접원이 늘 있었어. 사각형에서는 어떨까. 네 꼭짓점이 모두 한 원 위에 있는 사각형을 그 원에 **내접**하는 사각형이라 하고, 그 원을 사각형의 **외접원**이라고 해.\n\n이때 네 변은 모두 외접원의 현이니 네 변의 수직이등분선은 모두 원의 중심을 지나 한 점에서 만나. 직사각형은 두 대각선의 교점에서 네 꼭짓점까지 거리가 같으니 원에 내접하지만, 모든 사각형이 그런 것은 아니야."
+        },
+        {
+          "kind": "board",
+          "blockId": "l2",
+          "lessonTitle": "원에 내접하는 사각형의 각에는 어떤 관계가 있을까?",
+          "covers": [],
+          "markdown": "**원에 내접하는 사각형의 성질**\n\n원 $O$에 내접하는 사각형 $ABCD$\n\n$\\angle A=65^\\circ$, $\\angle B=95^\\circ$",
+          "figure": "f1"
+        },
+        {
+          "kind": "say",
+          "blockId": "l3",
+          "lessonTitle": "원에 내접하는 사각형의 각에는 어떤 관계가 있을까?",
+          "covers": [
+            "m3-06-04-c2",
+            "m3-06-04-xc7"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "판서에서 $\\angle A$는 호 $BCD$에 대한 원주각이고 $\\angle C$는 호 $BAD$에 대한 원주각이야. 두 호를 합치면 원 전체라 두 호에 대한 중심각을 더하면 $360^\\circ$고, 그 절반인 두 원주각을 더하면 $180^\\circ$야. 네 내각의 합 $360^\\circ$를 마주 보는 두 쌍이 $180^\\circ$씩 나누어 가지는 셈이지."
+        },
+        {
+          "kind": "math",
+          "blockId": "l4",
+          "lessonTitle": "원에 내접하는 사각형의 각에는 어떤 관계가 있을까?",
+          "covers": [],
+          "lines": [
+            "$\\angle C=180^\\circ-65^\\circ=115^\\circ$",
+            "$\\angle D=180^\\circ-95^\\circ=85^\\circ$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l5",
+          "lessonTitle": "원에 내접하는 사각형의 각에는 어떤 관계가 있을까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "이웃한 $\\angle A$와 $\\angle B$도 더하면 $180^\\circ$예요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l6",
+          "lessonTitle": "원에 내접하는 사각형의 각에는 어떤 관계가 있을까?",
+          "covers": [
+            "m3-06-04-o1",
+            "m3-06-04-a1",
+            "m3-06-04-xo9"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "판서에서 $65^\\circ+95^\\circ=160^\\circ$라 이웃한 두 각의 합은 $180^\\circ$가 아닐 수 있어. 직사각형처럼 이웃한 두 각의 합도 $180^\\circ$인 때가 있지만 늘 그런 것은 아니야. 마주 보는 두 각의 합은 항상 $180^\\circ$이고.\n\n그래서 $\\angle A$가 $65^\\circ$처럼 $90^\\circ$보다 작으면 맞은편 $\\angle C$는 $115^\\circ$처럼 $90^\\circ$보다 커."
+        },
+        {
+          "kind": "say",
+          "blockId": "l7",
+          "lessonTitle": "원에 내접하는 사각형의 각에는 어떤 관계가 있을까?",
+          "covers": [
+            "m3-06-04-c3",
+            "m3-06-04-a2"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "이번엔 변 $BC$를 $C$ 너머로 늘인 직선 위에 점 $E$를 잡아 외각 $\\angle DCE$를 보자. $\\angle DCE$와 $\\angle BCD$를 더해도 $180^\\circ$, $\\angle A$와 $\\angle BCD$를 더해도 $180^\\circ$야. 같은 내각과 더해 $180^\\circ$가 되니 두 각은 같아."
+        },
+        {
+          "kind": "math",
+          "blockId": "l8",
+          "lessonTitle": "원에 내접하는 사각형의 각에는 어떤 관계가 있을까?",
+          "covers": [],
+          "lines": [
+            "$\\angle DCE=\\angle A=65^\\circ$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l9",
+          "lessonTitle": "원에 내접하는 사각형의 각에는 어떤 관계가 있을까?",
+          "covers": [
+            "m3-06-04-c3"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "곧 원에 내접하는 사각형의 한 외각은 그 외각과 이웃한 내각의 맞은편에 있는 내각과 크기가 같아."
+        },
+        {
+          "kind": "say",
+          "blockId": "l10",
+          "lessonTitle": "원에 내접하는 사각형의 각에는 어떤 관계가 있을까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "거꾸로 마주 보는 두 각의 합이 $180^\\circ$인 사각형이면 원에 내접해요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l11",
+          "lessonTitle": "원에 내접하는 사각형의 각에는 어떤 관계가 있을까?",
+          "covers": [
+            "m3-06-04-c6",
+            "m3-06-04-xc22",
+            "m3-06-04-xo17"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "그래. 볼록사각형 $ABCD$에서 세 점 $A$, $B$, $D$를 지나는 원을 그리자. 직선 $BD$를 기준으로 $C$는 $A$의 반대쪽에 있어. $\\overline{BD}$의 중점 $M$에서 $C$를 향한 반직선이 그쪽 호와 만나는 점을 $X$라 하면, 사각형 $ABXD$는 원에 내접하니 $\\angle BXD=180^\\circ-\\angle A$야. $C$가 원 안에 있으면 $C$는 $\\overline{MX}$ 위에 있어. $\\triangle BCX$에서 $C$의 외각은 이웃하지 않은 두 내각의 합이라 $\\angle BCM>\\angle BXM$이고, $\\triangle DCX$에서도 $\\angle MCD>\\angle MXD$야. 더하면 $\\angle BCD>\\angle BXD$지. $C$가 원 밖에 있으면 $X$가 $\\overline{MC}$ 위에 있으니 $C$와 $X$를 바꾸어 견주면 $\\angle BCD<\\angle BXD$야. 그러니 합이 $180^\\circ$가 되는 것은 $C$가 원 위에 있을 때뿐이야. 한 외각이 이웃한 내각의 맞은편 내각과 같을 때도 마찬가지로 원에 내접해.\n\n내각이 차례로 $85^\\circ$, $120^\\circ$, $95^\\circ$, $60^\\circ$인 사각형은 마주 보는 두 각의 합이 $180^\\circ$라 원에 내접해. 마름모는 마주 보는 두 각이 같으니 정사각형일 때만 원에 내접하지."
+        },
+        {
+          "kind": "math",
+          "blockId": "l12",
+          "lessonTitle": "원에 내접하는 사각형의 각에는 어떤 관계가 있을까?",
+          "covers": [],
+          "lines": [
+            "$85^\\circ+95^\\circ=180^\\circ$"
+          ]
+        },
+        {
+          "kind": "board",
+          "blockId": "l13",
+          "lessonTitle": "원에 내접하는 사각형의 각에는 어떤 관계가 있을까?",
+          "covers": [],
+          "markdown": "**네 점이 한 원 위에 있을 조건**\n\n직선 $AB$에 대해 같은 쪽에 있는 두 점 $C$, $D$\n\n$\\angle ACB=\\angle ADB=40^\\circ$",
+          "figure": "f2"
+        },
+        {
+          "kind": "say",
+          "blockId": "l14",
+          "lessonTitle": "원에 내접하는 사각형의 각에는 어떤 관계가 있을까?",
+          "covers": [
+            "m3-06-04-c4",
+            "m3-06-04-xc15",
+            "m3-06-04-xo27"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "세 점 $A$, $B$, $C$를 지나는 원에서 $\\angle ACB$는 원주각이야. $D$가 그 원 안에 있으면 $\\angle ADB$가 $40^\\circ$보다 크고, 원 밖에 있으면 작아. 같은 $40^\\circ$가 되는 것은 원 위에 있을 때뿐이니 네 점은 같은 원 위에 놓여.\n\n다만 $C$, $D$가 직선 $AB$의 반대쪽에 있으면 두 각이 같다는 것만으로는 한 원 위에 있다고 할 수 없어."
+        },
+        {
+          "kind": "board",
+          "blockId": "l15",
+          "lessonTitle": "접선과 현이 이루는 각은 어떤 원주각과 같을까?",
+          "covers": [],
+          "markdown": "**접선과 현이 이루는 각**\n\n원 $O$에 내접하는 $\\triangle ABC$, 점 $A$에서의 접선 $EF$\n\n$\\angle BAF=58^\\circ$, $\\angle CAE=47^\\circ$, 지름 $AD$",
+          "figure": "f3"
+        },
+        {
+          "kind": "say",
+          "blockId": "l16",
+          "lessonTitle": "접선과 현이 이루는 각은 어떤 원주각과 같을까?",
+          "covers": [
+            "m3-06-04-xc3",
+            "m3-06-04-xc17"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "판서의 $\\angle BAF$는 꼭짓점이 접점 $A$이고 한 변은 접선, 다른 한 변은 현 $AB$인 각이야. 지름 $AD$를 그으면 접선과 반지름은 수직이니 $\\angle DAF=90^\\circ$이고, $\\angle ABD$는 반원에 대한 원주각이라 $\\angle ABD=90^\\circ$야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l17",
+          "lessonTitle": "접선과 현이 이루는 각은 어떤 원주각과 같을까?",
+          "covers": [],
+          "lines": [
+            "$\\angle BAF=90^\\circ-\\angle DAB=\\angle ADB$",
+            "$\\angle BAF=\\angle ACB=58^\\circ$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l18",
+          "lessonTitle": "접선과 현이 이루는 각은 어떤 원주각과 같을까?",
+          "covers": [
+            "m3-06-04-c5"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "$\\angle ADB$와 $\\angle ACB$는 같은 호 $AB$에 대한 원주각이라 크기가 같아. 그래서 접선과 현이 이루는 각은 그 각 안쪽에 놓인 호에 대한 원주각과 크기가 같아."
+        },
+        {
+          "kind": "say",
+          "blockId": "l19",
+          "lessonTitle": "접선과 현이 이루는 각은 어떤 원주각과 같을까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "그럼 $\\angle CAE$는 바깥쪽에 있는 큰 호에 대한 원주각과 같아요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l20",
+          "lessonTitle": "접선과 현이 이루는 각은 어떤 원주각과 같을까?",
+          "covers": [
+            "m3-06-04-xo26",
+            "m3-06-04-xc10",
+            "m3-06-04-a3",
+            "m3-06-04-o2",
+            "m3-06-04-xo5"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "이번에도 각 안쪽에 놓인 호를 봐야 해. $\\angle CAE$ 안쪽에는 호 $AC$가 있으니 $\\angle CAE=\\angle ABC=47^\\circ$야. 접점 $A$에서 세 각이 평각을 이루니 $\\angle BAC=180^\\circ-58^\\circ-47^\\circ=75^\\circ$이고, 접점의 평각이 삼각형의 세 내각 $58^\\circ$, $47^\\circ$, $75^\\circ$로 나뉘는 거야. 접선과 현이 둔각을 이룰 때도 같아. 지름이 아닌 현은 접선의 두 반직선과 예각 하나, 둔각 하나를 만들고 두 각의 합은 $180^\\circ$야. 그 현에 대한 작은 호와 큰 호의 원주각도 합이 $180^\\circ$라, 예각에서 성립하면 둔각에서도 성립해.\n\n또 접선과 현이 이루는 각이 직각이면 그 안쪽 호에 대한 원주각도 직각이라 그 호는 반원이고 현은 지름이야. 접점에서 접선에 수직인 직선은 중심을 지나니까."
+        },
+        {
+          "kind": "board",
+          "blockId": "l21",
+          "lessonTitle": "접선과 현이 이루는 각은 어떤 원주각과 같을까?",
+          "covers": [],
+          "markdown": "**두 원에서 접선과 현이 이루는 각**\n\n한 점 $T$에서 밖으로 접하는 두 원, $T$에서의 공통인 접선\n\n$T$를 지나는 두 직선 $AC$, $BD$",
+          "figure": "f4"
+        },
+        {
+          "kind": "say",
+          "blockId": "l22",
+          "lessonTitle": "접선과 현이 이루는 각은 어떤 원주각과 같을까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "두 원에 걸친 현 $AB$와 $CD$는 어떤 사이예요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l23",
+          "lessonTitle": "접선과 현이 이루는 각은 어떤 원주각과 같을까?",
+          "covers": [
+            "m3-06-04-c7"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "첫째 직선이 두 원과 다시 만나는 점이 $A$, $C$, 둘째 직선이 만나는 점이 같은 차례로 $B$, $D$야. 왼쪽 원에서 접선과 현 $TA$가 이루는 $\\angle PTA$는 $\\angle TBA$와 같고, 오른쪽 원에서 접선과 현 $TC$가 이루는 그 맞꼭지각 $\\angle QTC$는 $\\angle TDC$와 같아. 그래서 $\\angle TBA=\\angle TDC$로 엇각이 같으니 $\\overline{AB}\\parallel\\overline{CD}$야. 두 원이 안에서 접할 때는 $TA$와 $TC$, $TB$와 $TD$가 각각 같은 방향의 반직선이라, $T$에서의 공통인 접선과 두 현 $TA$, $TC$가 이루는 각이 같은 각이 돼. 그래서 $\\angle TBA=\\angle TDC$이고 이 두 각은 동위각이라 역시 평행해."
+        },
+        {
+          "kind": "say",
+          "blockId": "l24",
+          "lessonTitle": "접선과 현이 이루는 각은 어떤 원주각과 같을까?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "question",
+          "markdown": "마지막으로 정리해 보자. 원에 내접하는 사각형 $ABCD$에서 $\\angle B=72^\\circ$일 때 $\\angle D$를 구하고, 원 위의 점 $A$에서 그은 접선과 현 $AB$가 이루는 각이 $38^\\circ$이면 그 각 안쪽 호 $AB$에 대한 원주각과 중심각은 몇 도인지 까닭과 함께 말해 볼래?",
+          "purpose": "check-question"
+        },
+        {
+          "kind": "say",
+          "blockId": "l25",
+          "lessonTitle": "접선과 현이 이루는 각은 어떤 원주각과 같을까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "aha",
+          "markdown": "마주 보는 두 각의 합이 $180^\\circ$라 $\\angle D=180^\\circ-72^\\circ=108^\\circ$예요. 접선과 현이 이루는 각은 안쪽 호에 대한 원주각과 같아서 원주각은 $38^\\circ$이고, 중심각은 그 $2$배인 $2\\times38^\\circ=76^\\circ$예요."
+        }
+      ]
     }
   }
 }

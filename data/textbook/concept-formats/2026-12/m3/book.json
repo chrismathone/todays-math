@@ -4412,6 +4412,947 @@
         "f3": "오른쪽 아래로 향하는 산점도 두 칸을 가로로 나란히(좌표 graph-1 두 개, 크기 · 눈금 같게). [라벨로 적을 것] 칸 이름 «(가)» · «(나)», 각 칸의 가로축 «$x$», 세로축 «$y$», 원점 «$O$». 눈금 수 없음. [그리기용 수 — 라벨 없음] 각 칸 $0\\le x\\le10$, $0\\le y\\le10$. (가)는 가파르게 내려가지만 넓게 퍼진 점: $(1, 7)$, $(2, 9.5)$, $(3, 5)$, $(4, 8)$, $(5, 3.5)$, $(6, 6)$, $(7, 1.5)$, $(8, 4)$, $(9, 1)$. (나)는 완만하게 내려가며 좁게 모인 점: $(1, 6.8)$, $(2, 6)$, $(3, 5.9)$, $(4, 5.3)$, $(5, 5.1)$, $(6, 4.5)$, $(7, 4.3)$, $(8, 3.7)$, $(9, 3.5)$. [표시] 점만 찍는다. 추세선 · 띠 테두리 · «강함/약함» 글자는 쓰지 않는다(원고에서 견주는 답이다).",
         "f4": "f1 의 산점도에 직선 $y=x$ 를 더한 그림(좌표 graph-1). [라벨로 적을 것] f1 과 같다 — 가로축 이름 «왼손 악력 $x(\\mathrm{kg})$», 세로축 이름 «오른손 악력 $y(\\mathrm{kg})$», 두 축 $15$부터 $36$까지 간격 $1$ 의 작은 눈금, 눈금 수 $15$, $20$, $25$, $30$, $35$, 축 끊김 표시, 같은 점 $8$개 $(18, 20)$, $(20, 23)$, $(22, 21)$, $(24, 27)$, $(26, 26)$, $(28, 31)$, $(30, 29)$, $(32, 34)$ (좌표 라벨 없음). 점선 직선 $y=x$ 를 $(15, 15)$에서 $(36, 36)$까지 긋고 끝에 라벨 «$y=x$». [그리기용 수 — 라벨 없음] 없음. [표시] 직선 위쪽 · 아래쪽 영역에 색칠하지 않는다. 직선 위쪽 · 아래쪽 점의 개수는 쓰지 않는다(원고에서 세는 답이다)."
       }
+    },
+    "06-01": {
+      "sectionSha256": "94e21e05a977f0e2d94323561ca116593a18e743c0e9774f14a5d4c9b5d383b9",
+      "blocks": [
+        {
+          "kind": "head",
+          "blockId": "b1",
+          "lessonTitle": "현",
+          "covers": [],
+          "n": 1,
+          "title": "현"
+        },
+        {
+          "kind": "box",
+          "blockId": "b2",
+          "lessonTitle": "현",
+          "covers": [
+            "m3-06-01-c1",
+            "m3-06-01-xc2"
+          ],
+          "lines": [
+            "**현** : 원 위의 두 점을 곧게 이은 선분",
+            "현 가운데 원의 중심을 지나는 것이 **지름**이다. 지름은 반지름의 $2$배이고 한 원에서 가장 긴 현이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b3",
+          "lessonTitle": "현",
+          "covers": [
+            "m3-06-01-xc1",
+            "m3-06-01-xo2"
+          ],
+          "markdown": "두 점 사이에 놓인 원의 일부분은 호이다. 호는 굽은 선이고 현은 곧은 선분이므로 둘은 같지 않다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b4",
+          "lessonTitle": "현의 수직이등분선의 성질",
+          "covers": [],
+          "n": 2,
+          "title": "현의 수직이등분선의 성질"
+        },
+        {
+          "kind": "text",
+          "blockId": "b5",
+          "lessonTitle": "현의 수직이등분선의 성질",
+          "covers": [],
+          "markdown": "원의 중심 $O$에서 지름이 아닌 현 $AB$에 수선을 내리고 그 발을 $H$라 하자. $\\overline{AH}$와 $\\overline{BH}$의 길이를 견주어 본다."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b6",
+          "lessonTitle": "현의 수직이등분선의 성질",
+          "covers": [],
+          "ref": "f1"
+        },
+        {
+          "kind": "box",
+          "blockId": "b7",
+          "lessonTitle": "현의 수직이등분선의 성질",
+          "covers": [
+            "m3-06-01-c4"
+          ],
+          "lines": [
+            "**직각삼각형의 합동 조건** : 두 직각삼각형은 빗변과 다른 한 변이 각각 같으면 $\\mathrm{RHS}$ 합동, 빗변과 한 예각이 각각 같으면 $\\mathrm{RHA}$ 합동이다."
+          ]
+        },
+        {
+          "kind": "steps",
+          "blockId": "b8",
+          "lessonTitle": "현의 수직이등분선의 성질",
+          "covers": [
+            "m3-06-01-xc5",
+            "m3-06-01-xc16"
+          ],
+          "items": [
+            "$\\overline{OA}=\\overline{OB}$ (반지름), $\\overline{OH}$는 공통",
+            "$\\triangle OAH$와 $\\triangle OBH$는 $\\mathrm{RHS}$ 합동이다.",
+            "따라서 $\\overline{AH}=\\overline{BH}$이다."
+          ]
+        },
+        {
+          "kind": "box",
+          "blockId": "b9",
+          "lessonTitle": "현의 수직이등분선의 성질",
+          "covers": [
+            "m3-06-01-c2"
+          ],
+          "lines": [
+            "원의 중심에서 현에 수직으로 내린 선분은 현을 이등분한다. 곧 수선의 발 $H$는 현 $AB$의 중점이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b10",
+          "lessonTitle": "현의 수직이등분선의 성질",
+          "covers": [
+            "m3-06-01-xc6"
+          ],
+          "markdown": "$\\triangle OAB$는 이등변삼각형이므로 $\\angle OAH=\\angle OBH$이다. 그래서 $\\mathrm{RHA}$ 합동으로 보아도 같은 결론을 얻는다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b11",
+          "lessonTitle": "현의 수직이등분선의 성질",
+          "covers": [
+            "m3-06-01-xo17"
+          ],
+          "markdown": "빗변만 같은 두 직각삼각형은 합동이라 할 수 없다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b12",
+          "lessonTitle": "현의 수직이등분선의 성질",
+          "covers": [
+            "m3-06-01-o1"
+          ],
+          "markdown": "현과 수직으로 만나는 지름은 중심에서 그은 수선을 품고 있으므로 그 현을 이등분한다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b13",
+          "lessonTitle": "현의 수직이등분선과 중심",
+          "covers": [],
+          "n": 3,
+          "title": "현의 수직이등분선과 중심"
+        },
+        {
+          "kind": "text",
+          "blockId": "b14",
+          "lessonTitle": "현의 수직이등분선과 중심",
+          "covers": [
+            "m3-06-01-a1",
+            "m3-06-01-xc7"
+          ],
+          "markdown": "$\\overline{OA}=\\overline{OB}$이므로 원의 중심 $O$는 현 $AB$의 두 끝점에서 같은 거리에 있고, 선분의 두 끝점에서 같은 거리에 있는 점은 그 선분의 수직이등분선 위에 있다. 현이 지름이면 $O$는 현의 중점이므로 역시 수직이등분선 위에 있다."
+        },
+        {
+          "kind": "box",
+          "blockId": "b15",
+          "lessonTitle": "현의 수직이등분선과 중심",
+          "covers": [
+            "m3-06-01-c3"
+          ],
+          "lines": [
+            "어느 현이든 그 수직이등분선은 원의 중심을 지난다. 지름이 아닌 현은 중점과 중심을 이은 선분이 현에 수직이고, 지름은 중점이 곧 중심이다.",
+            "평행하지 않은 두 현의 수직이등분선이 만나는 점이 원의 중심이다."
+          ]
+        },
+        {
+          "kind": "figure",
+          "blockId": "b16",
+          "lessonTitle": "현의 수직이등분선과 중심",
+          "covers": [],
+          "ref": "f2"
+        },
+        {
+          "kind": "note",
+          "blockId": "b17",
+          "lessonTitle": "현의 수직이등분선과 중심",
+          "covers": [
+            "m3-06-01-xo15"
+          ],
+          "markdown": "수직이등분선 하나로는 중심이 그 직선 위에 있다는 것까지만 알 수 있다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b18",
+          "lessonTitle": "현의 수직이등분선과 중심",
+          "covers": [
+            "m3-06-01-o3",
+            "m3-06-01-xc20",
+            "m3-06-01-xo25"
+          ],
+          "markdown": "원 위의 세 점 $A$, $B$, $C$ : $\\overline{AB}$, $\\overline{BC}$는 그 원의 현이므로 두 수직이등분선의 교점이 원의 중심이다. 이 점은 $\\triangle ABC$의 외심이고, 내접원의 중심이 아니다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b19",
+          "lessonTitle": "현의 길이 구하기",
+          "covers": [],
+          "n": 4,
+          "title": "현의 길이 구하기"
+        },
+        {
+          "kind": "text",
+          "blockId": "b20",
+          "lessonTitle": "현의 길이 구하기",
+          "covers": [
+            "m3-06-01-c7"
+          ],
+          "markdown": "지름이 아닌 현에 중심에서 수선을 내리면, 반지름이 빗변이고 중심에서 현까지의 거리와 현의 절반이 직각을 낀 두 변인 직각삼각형이 생긴다. 이 삼각형에 피타고라스 정리를 쓴다."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b21",
+          "lessonTitle": "현의 길이 구하기",
+          "covers": [],
+          "ref": "f3"
+        },
+        {
+          "kind": "box",
+          "blockId": "b22",
+          "lessonTitle": "현의 길이 구하기",
+          "covers": [
+            "m3-06-01-c7",
+            "m3-06-01-xc9",
+            "m3-06-01-xc10"
+          ],
+          "lines": [
+            "반지름이 $r$인 원에서 중심까지의 거리가 $d$인 현의 길이는 $2\\sqrt{r^2-d^2}$이다. 여기서 $0\\le d<r$이다. $0<d<r$이면 직각삼각형으로 구하고, $d=0$이면 현은 지름이므로 길이가 $2r$이다.",
+            "현의 길이와 거리를 알면 같은 직각삼각형으로 반지름을 구한다. 현이 지름이면 현의 절반이 반지름이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b23",
+          "lessonTitle": "현의 길이 구하기",
+          "covers": [
+            "m3-06-01-a2",
+            "m3-06-01-xc13"
+          ],
+          "markdown": "직각삼각형에서 구한 길이는 현의 절반이다. 현의 길이는 그 값의 $2$배이다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b24",
+          "lessonTitle": "현의 길이 구하기",
+          "covers": [
+            "m3-06-01-a2",
+            "m3-06-01-xc13"
+          ],
+          "label": "예제 1",
+          "problem": "위 그림의 원 $O$에서 반지름이 $17$이고 $\\overline{OH}=8$, $\\overline{OK}=15$일 때 두 현 $AB$, $CD$의 길이를 구하시오.",
+          "solution": "$\\overline{AH}=\\sqrt{17^2-8^2}=15$이고 $H$는 현 $AB$의 중점이므로 $\\overline{AB}=30$이다.\n\n$\\overline{CK}=\\sqrt{17^2-15^2}=8$이고 $K$는 현 $CD$의 중점이므로 $\\overline{CD}=16$이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b26",
+          "lessonTitle": "현의 길이의 성질",
+          "covers": [],
+          "n": 5,
+          "title": "현의 길이의 성질"
+        },
+        {
+          "kind": "text",
+          "blockId": "b27",
+          "lessonTitle": "현의 길이의 성질",
+          "covers": [],
+          "markdown": "한 원의 두 현 $AB$, $CD$에 중심 $O$에서 수선을 내려 $\\overline{OM}\\perp\\overline{AB}$, $\\overline{ON}\\perp\\overline{CD}$라 하자."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b28",
+          "lessonTitle": "현의 길이의 성질",
+          "covers": [],
+          "ref": "f4"
+        },
+        {
+          "kind": "box",
+          "blockId": "b29",
+          "lessonTitle": "현의 길이의 성질",
+          "covers": [
+            "m3-06-01-c5",
+            "m3-06-01-c6"
+          ],
+          "lines": [
+            "**현의 길이의 성질** : 한 원에서 중심까지의 거리가 같은 두 현은 길이가 같다.",
+            "**길이가 같은 두 현** : 한 원에서 길이가 같은 두 현은 중심까지의 거리가 같다."
+          ]
+        },
+        {
+          "kind": "steps",
+          "blockId": "b30",
+          "lessonTitle": "현의 길이의 성질",
+          "covers": [
+            "m3-06-01-c5"
+          ],
+          "items": [
+            "두 현이 지름이 아닐 때 $\\overline{OA}=\\overline{OC}$ (반지름), $\\overline{OM}=\\overline{ON}$이므로 $\\triangle OAM$과 $\\triangle OCN$은 $\\mathrm{RHS}$ 합동이다.",
+            "현의 절반이 같고 $M$, $N$은 각 현의 중점이므로 두 현 $AB$, $CD$의 길이가 같다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b31",
+          "lessonTitle": "현의 길이의 성질",
+          "covers": [
+            "m3-06-01-c6"
+          ],
+          "markdown": "거꾸로 지름이 아닌 두 현의 길이가 같으면 현의 절반과 반지름이 같아 다시 $\\mathrm{RHS}$ 합동이므로 $\\overline{OM}=\\overline{ON}$이다. 두 현이 모두 지름이면 거리는 $0$, 길이는 $2r$로 두 성질이 바로 성립한다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b32",
+          "lessonTitle": "현의 길이의 성질",
+          "covers": [
+            "m3-06-01-o2",
+            "m3-06-01-a3",
+            "m3-06-01-xc11",
+            "m3-06-01-xo27"
+          ],
+          "markdown": "한 원에서 긴 현일수록 중심에 가깝다. 반지름이 $17$인 원에서 거리가 $8$인 현은 길이가 $30$, 거리가 $15$인 현은 길이가 $16$이다. 빗변인 반지름이 같으므로 현의 절반이 길수록 거리가 짧고, 길이가 다른 두 현은 중심까지의 거리도 다르다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b33",
+          "lessonTitle": "현의 길이의 성질",
+          "covers": [
+            "m3-06-01-xo18",
+            "m3-06-01-xo13"
+          ],
+          "markdown": "중심까지의 거리가 같은 두 현이 평행한 것은 아니다. 또 반지름이 다른 두 원에서는 거리가 같아도 현의 길이가 다를 수 있다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b34",
+          "lessonTitle": "현의 길이의 성질",
+          "covers": [
+            "m3-06-01-c6",
+            "m3-06-01-c7"
+          ],
+          "label": "예제 2",
+          "problem": "반지름이 $29$인 원에서 중심까지의 거리가 $20$인 현의 길이를 구하고, 이 현과 길이가 같은 현은 중심에서 얼마나 떨어져 있는지 까닭과 함께 쓰시오.",
+          "solution": "$\\sqrt{29^2-20^2}=21$은 현의 절반이므로 현의 길이는 $42$이다. $42$는 $0$보다 크고 지름 $58$보다 짧으며 $21^2+20^2=441+400=841=29^2$이다.\n\n길이가 같은 현은 현의 절반과 반지름이 같아 $\\mathrm{RHS}$ 합동이 되므로 중심에서 똑같이 $20$만큼 떨어져 있다."
+        }
+      ],
+      "figureRequests": {
+        "f1": "원과 지름이 아닌 현, 중심에서 그 현에 내린 수선. [라벨로 적을 것] 중심 «$O$», 원 위의 두 점 «$A$»(왼쪽 아래) · «$B$»(오른쪽 아래), 수선의 발 «$H$». 길이 · 각 크기 라벨은 없다. [그리기용 수 — 라벨 없음] 반지름 $5$ 인 원, $O=(0,0)$, $A=(-4,-3)$, $B=(4,-3)$, $H=(0,-3)$. [표시] 현 $\\overline{AB}$, 반지름 $\\overline{OA}$ · $\\overline{OB}$, 수선 $\\overline{OH}$ 를 실선으로 긋고 $H$ 에 직각 표시. $\\overline{AH}$ 와 $\\overline{BH}$ 에는 같은 길이 표시를 하지 않는다(원고에서 이끌어 내는 결론이다). 좌표축 · 눈금 없음.",
+        "f2": "원 위의 세 점으로 만든 삼각형과 두 변의 수직이등분선. [라벨로 적을 것] 원 위의 점 «$A$» · «$B$» · «$C$», 두 변의 중점 «$M$»($\\overline{AB}$ 위) · «$N$»($\\overline{BC}$ 위), 두 수직이등분선의 교점 «$O$». 길이 · 각 크기 라벨은 없다. [그리기용 수 — 라벨 없음] 반지름 $5$ 인 원, 중심 $(0,0)$, $A=(-3,4)$, $B=(-4,-3)$, $C=(5,0)$, $M=(-3.5,0.5)$, $N=(0.5,-1.5)$. 두 수직이등분선은 각각 $M$, $N$ 을 지나 원의 안쪽을 가로지르게 그린다(원 밖으로 조금 넘어도 된다). 원의 중심은 따로 점을 찍지 않고 두 직선의 교점 $O$ 로만 보인다. [표시] $\\triangle ABC$ 의 세 변은 실선, 두 수직이등분선은 점선. $M$, $N$ 에 직각 표시. $\\overline{AM}$ 과 $\\overline{MB}$ 에 같은 길이 표시(한 줄), $\\overline{BN}$ 과 $\\overline{NC}$ 에 같은 길이 표시(두 줄). 좌표축 · 눈금 없음.",
+        "f3": "반지름이 같은 한 원에서 중심까지의 거리가 다른 두 현. [라벨로 적을 것] 중심 «$O$», 아래 현의 끝 «$A$»(왼쪽) · «$B$»(오른쪽)와 그 수선의 발 «$H$», 위 현의 끝 «$C$»(왼쪽) · «$D$»(오른쪽)와 그 수선의 발 «$K$». 반지름 $\\overline{OA}$ 옆에 «$17$», 반지름 $\\overline{OC}$ 옆에 «$17$», $\\overline{OH}$ 옆에 «$8$», $\\overline{OK}$ 옆에 «$15$». [그리기용 수 — 라벨 없음] $O=(0,0)$, 반지름 $17$, $A=(-15,-8)$, $B=(15,-8)$, $H=(0,-8)$, $C=(-8,15)$, $D=(8,15)$, $K=(0,15)$. $\\overline{AH}=15$, $\\overline{AB}=30$, $\\overline{CK}=8$, $\\overline{CD}=16$ 은 원고에서 구하는 답이라 라벨로 쓰지 않는다. [표시] 두 현, 반지름 $\\overline{OA}$ · $\\overline{OC}$, 수선 $\\overline{OH}$ · $\\overline{OK}$ 를 실선으로 긋고 $H$, $K$ 에 직각 표시. 좌표축 · 눈금 없음.",
+        "f4": "한 원에서 중심까지의 거리가 같고 평행하지 않은 두 현. [라벨로 적을 것] 중심 «$O$», 현의 끝 «$A$» · «$B$» · «$C$» · «$D$», 수선의 발 «$M$»($\\overline{AB}$ 위) · «$N$»($\\overline{CD}$ 위). 길이 · 각 크기 라벨은 없다. [그리기용 수 — 라벨 없음] 반지름 $5$ 인 원, $O=(0,0)$, $\\overline{OM}=\\overline{ON}=3$. $A=(-4,-3)$, $B=(4,-3)$, $M=(0,-3)$. $N$ 은 $O$ 에서 $x$축의 양의 방향과 $60^\\circ$ 를 이루는 방향으로 $3$ 만큼 간 점 $N=(3\\cos 60^\\circ, 3\\sin 60^\\circ)$ 이고, $C$ · $D$ 는 $N$ 을 지나고 $\\overline{ON}$ 에 수직인 직선이 원과 만나는 두 점이다($\\overline{CN}=\\overline{ND}=4$, $C$ 가 왼쪽 위). 좌표는 이 정의로 계산한다. [표시] 두 현, 반지름 $\\overline{OA}$ · $\\overline{OC}$, 수선 $\\overline{OM}$ · $\\overline{ON}$ 을 실선으로 긋고 $M$, $N$ 에 직각 표시. $\\overline{OM}$ 과 $\\overline{ON}$ 에 같은 길이 표시(한 줄). $\\overline{AB}$ 와 $\\overline{CD}$ 에는 같은 길이 표시를 하지 않는다(원고에서 이끌어 내는 결론이다). 좌표축 · 눈금 없음."
+      }
+    },
+    "06-03": {
+      "sectionSha256": "0294c3f38f04927f1411dde4f7b5dfbf03845c0907c6340e43ea7072ba39ecb6",
+      "blocks": [
+        {
+          "kind": "head",
+          "blockId": "b1",
+          "lessonTitle": "원주각",
+          "covers": [],
+          "n": 1,
+          "title": "원주각"
+        },
+        {
+          "kind": "text",
+          "blockId": "b2",
+          "lessonTitle": "원주각",
+          "covers": [
+            "m3-06-03-xc1",
+            "m3-06-03-xc2"
+          ],
+          "markdown": "꼭짓점이 원의 중심이고 두 변이 반지름인 각은 중심각이다. 꼭짓점이 원 위에 있고 두 변이 현인 각을 생각해 본다."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b3",
+          "lessonTitle": "원주각",
+          "covers": [],
+          "ref": "f1"
+        },
+        {
+          "kind": "box",
+          "blockId": "b4",
+          "lessonTitle": "원주각",
+          "covers": [
+            "m3-06-03-c1",
+            "m3-06-03-c2"
+          ],
+          "lines": [
+            "**원주각** : 원 위의 점 $P$에서 두 현 $PA$, $PB$가 이루는 $\\angle APB$를 호 $AB$에 대한 원주각이라 한다. 이때 $P$는 호 $AB$ 위의 점이 아니다.",
+            "**원주각에 대한 호** : 원주각의 두 변이 원과 다시 만나는 두 점을 양 끝으로 하는 호 가운데 꼭짓점을 품지 않은 쪽"
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b5",
+          "lessonTitle": "원주각",
+          "covers": [
+            "m3-06-03-o1",
+            "m3-06-03-xo8"
+          ],
+          "markdown": "원주각의 꼭짓점은 원 위에 있고 두 변은 모두 현이다. 꼭짓점이 중심에 있는 각은 중심각이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b6",
+          "lessonTitle": "원주각",
+          "covers": [
+            "m3-06-03-xc8",
+            "m3-06-03-xc5",
+            "m3-06-03-xo1"
+          ],
+          "markdown": "호 $AB$에 대한 원주각의 꼭짓점은 나머지 호 위 어디에나 잡을 수 있다. 그래서 한 호에 대한 원주각은 셀 수 없이 많지만 중심각은 하나뿐이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b7",
+          "lessonTitle": "원주각과 중심각의 크기",
+          "covers": [],
+          "n": 2,
+          "title": "원주각과 중심각의 크기"
+        },
+        {
+          "kind": "box",
+          "blockId": "b8",
+          "lessonTitle": "원주각과 중심각의 크기",
+          "covers": [
+            "m3-06-03-c3"
+          ],
+          "lines": [
+            "원주각의 크기는 같은 호에 대한 중심각의 크기의 절반이다. 중심각은 원의 중심에서 그 호를 따라 잰 각이며, 반원보다 큰 호에 대한 중심각은 $360^\\circ$에서 작은 쪽 중심각을 뺀 크기이다.",
+            "점 $P$가 큰 호 위에 있어 $\\angle APB$가 작은 호 $AB$에 대한 원주각이면 $\\angle AOB=2\\angle APB$이다."
+          ]
+        },
+        {
+          "kind": "figure",
+          "blockId": "b9",
+          "lessonTitle": "원주각과 중심각의 크기",
+          "covers": [],
+          "ref": "f2"
+        },
+        {
+          "kind": "steps",
+          "blockId": "b10",
+          "lessonTitle": "원주각과 중심각의 크기",
+          "covers": [
+            "m3-06-03-c6",
+            "m3-06-03-xc17"
+          ],
+          "items": [
+            "(가) 한 변이 지름일 때 : $\\overline{OA}=\\overline{OP}$이므로 $\\triangle OPA$는 이등변삼각형이고 $\\angle AOQ$는 그 한 외각이다. 따라서 $\\angle AOQ=\\angle OPA+\\angle OAP=2\\angle OPA$이다.",
+            "(나) 중심이 원주각의 안쪽에 있을 때 : 지름 $PQ$가 $\\angle APB$를 한 변이 지름인 두 원주각으로 나눈다. 같은 방법으로 $\\angle BOQ=2\\angle OPB$이고, 두 식을 더하면 $P$를 지나지 않는 호 $AB$를 따라 잰 중심각이 $\\angle AOQ+\\angle BOQ=2\\angle APB$이다. 그림처럼 그 호가 반원보다 작으면 이 합이 $\\angle AOB$이므로 $\\angle AOB=2\\angle APB$이다.",
+            "(다) 중심이 원주각의 바깥쪽에 있고 그림처럼 반직선 $PA$가 $PQ$와 $PB$ 사이에 있을 때 : $\\angle APB=\\angle QPB-\\angle QPA$, $\\angle AOB=\\angle QOB-\\angle QOA$이고 두 원주각이 저마다 중심각의 절반이므로 차도 절반이다. 반직선의 자리가 바뀌면 반대로 빼며, 큰 쪽 각에서 작은 쪽 각을 뺀다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b11",
+          "lessonTitle": "원주각과 중심각의 크기",
+          "covers": [
+            "m3-06-03-a2",
+            "m3-06-03-xc13",
+            "m3-06-03-xo4"
+          ],
+          "markdown": "원의 중심은 원주각의 안쪽에 있을 수도, 한 변 위나 바깥에 있을 수도 있다. 어느 경우든 꼭짓점을 지나는 지름을 그어 한 변이 지름인 원주각의 합이나 차로 나타내면 된다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b12",
+          "lessonTitle": "원주각과 중심각의 크기",
+          "covers": [
+            "m3-06-03-xo9",
+            "m3-06-03-xo26"
+          ],
+          "markdown": "원주각은 같은 호에 대한 중심각의 절반이므로 중심각보다 작다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b13",
+          "lessonTitle": "원주각과 중심각의 크기",
+          "covers": [],
+          "markdown": "$\\angle AOB=100^\\circ$ : $\\angle APB=\\frac{1}{2}\\times100^\\circ=50^\\circ$"
+        },
+        {
+          "kind": "head",
+          "blockId": "b14",
+          "lessonTitle": "원주각의 성질",
+          "covers": [],
+          "n": 3,
+          "title": "원주각의 성질"
+        },
+        {
+          "kind": "box",
+          "blockId": "b15",
+          "lessonTitle": "원주각의 성질",
+          "covers": [
+            "m3-06-03-c4"
+          ],
+          "lines": [
+            "한 원에서 한 호를 바라보는 원주각은 꼭짓점의 자리와 상관없이 크기가 모두 같다.",
+            "반원에 대한 원주각은 직각이다."
+          ]
+        },
+        {
+          "kind": "figure",
+          "blockId": "b16",
+          "lessonTitle": "원주각의 성질",
+          "covers": [],
+          "ref": "f3"
+        },
+        {
+          "kind": "note",
+          "blockId": "b17",
+          "lessonTitle": "원주각의 성질",
+          "covers": [
+            "m3-06-03-a1",
+            "m3-06-03-xo7"
+          ],
+          "markdown": "꼭짓점이 나머지 호 위 어디에 있든 원주각은 그 호에 대한 중심각의 절반이고, 한 호에 대한 중심각은 하나뿐이다. 원주각의 크기는 두 변의 길이가 아니라 호로 정해진다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b18",
+          "lessonTitle": "원주각의 성질",
+          "covers": [],
+          "markdown": "(가) $\\angle AOB=100^\\circ$ : $\\angle APB$, $\\angle ASB$, $\\angle ATB$는 모두 $50^\\circ$이다.\n\n(나) 반원에 대한 중심각은 $180^\\circ$이므로 $\\frac{1}{2}\\times180^\\circ=90^\\circ$이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b19",
+          "lessonTitle": "원주각의 성질",
+          "covers": [
+            "m3-06-03-o2",
+            "m3-06-03-xc6",
+            "m3-06-03-xo15"
+          ],
+          "markdown": "지름을 한 변으로 하고 나머지 꼭짓점이 원 위에 있는 삼각형은 직각삼각형이고, 그 지름이 빗변이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b20",
+          "lessonTitle": "원주각의 크기와 호의 길이",
+          "covers": [],
+          "n": 4,
+          "title": "원주각의 크기와 호의 길이"
+        },
+        {
+          "kind": "box",
+          "blockId": "b21",
+          "lessonTitle": "원주각의 크기와 호의 길이",
+          "covers": [
+            "m3-06-03-c5",
+            "m3-06-03-xc14"
+          ],
+          "lines": [
+            "한 원에서 호의 길이가 같으면 그 호를 바라보는 원주각도 크기가 같다.",
+            "한 원에서 원주각의 크기는 호의 길이에 정비례한다."
+          ]
+        },
+        {
+          "kind": "figure",
+          "blockId": "b22",
+          "lessonTitle": "원주각의 크기와 호의 길이",
+          "covers": [],
+          "ref": "f4"
+        },
+        {
+          "kind": "example",
+          "blockId": "b23",
+          "lessonTitle": "원주각의 크기와 호의 길이",
+          "covers": [
+            "m3-06-03-c5"
+          ],
+          "label": "예제 1",
+          "problem": "위 그림의 원 $O$에서 두 점 $M$, $N$이 호 $AB$를 길이가 같은 세 호 $AM$, $MN$, $NB$로 나눈다. $\\angle APM=25^\\circ$일 때 $\\angle APB$의 크기를 구하시오.",
+          "solution": "세 호의 길이가 같으므로 세 원주각이 모두 $25^\\circ$이다. 따라서 $\\angle APB=3\\times25^\\circ=75^\\circ$이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b24",
+          "lessonTitle": "원주각의 크기와 호의 길이",
+          "covers": [
+            "m3-06-03-a3",
+            "m3-06-03-o3"
+          ],
+          "markdown": "현의 길이는 호의 길이에 정비례하지 않는다. 위 그림에서 $\\overline{AM}+\\overline{MN}+\\overline{NB}>\\overline{AB}$이므로 $\\overline{AB}<3\\overline{AM}$이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b25",
+          "lessonTitle": "원주각의 크기와 호의 길이",
+          "covers": [
+            "m3-06-03-o3",
+            "m3-06-03-xc7",
+            "m3-06-03-xo16",
+            "m3-06-03-xo18"
+          ],
+          "markdown": "큰 호 위의 $P$와 현 $AB$를 사이에 두고 마주 보는 쪽, 곧 작은 호 $AB$ 위에 점 $R$을 잡으면 두 호의 중심각의 합은 $360^\\circ$이므로 두 원주각의 합은 $180^\\circ$이고, $\\angle ARB=180^\\circ-75^\\circ=105^\\circ$이다. 같은 현에 대한 원주각이 $75^\\circ$와 $105^\\circ$로 다르므로 원주각은 현의 길이에 정비례하지 않는다. 반원보다 작은 호에 대한 원주각은 예각, 반원보다 큰 호에 대한 원주각은 둔각이다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b26",
+          "lessonTitle": "원주각의 크기와 호의 길이",
+          "covers": [
+            "m3-06-03-c3",
+            "m3-06-03-c5"
+          ],
+          "label": "예제 2",
+          "problem": "원 $O$에서 $\\angle AOB=160^\\circ$일 때 큰 호 위의 점 $P$에 대한 $\\angle APB$를 구하고, 같은 원에서 작은 호 $AB$의 길이의 절반인 호에 대한 원주각의 크기를 구하시오.",
+          "solution": "원주각은 중심각의 절반이므로 $\\frac{1}{2}\\times160^\\circ=80^\\circ$이다.\n\n원주각은 호의 길이에 정비례하므로 길이가 절반인 호에 대한 원주각은 $\\frac{1}{2}\\times80^\\circ=40^\\circ$이다."
+        }
+      ],
+      "figureRequests": {
+        "f1": "원주각과 같은 호에 대한 중심각, 원주각의 꼭짓점을 지나는 지름. [라벨로 적을 수] 중심 «$O$», 원 위의 점 «$A$» · «$B$» · «$P$» · «$Q$». $\\angle AOB$ 에 각 호와 «$100^\\circ$». [그리기용 수 — 라벨 없음] 반지름 $5$ 인 원, 중심 $O$ 는 원점. 원 위의 점은 중심에서 오른쪽(양의 $x$축 방향)을 $0^\\circ$ 로 하여 반시계 방향으로 잰 각 $\\theta$ 로 정한다(점 $=(5\\cos\\theta,5\\sin\\theta)$): $A$ 는 $220^\\circ$, $B$ 는 $320^\\circ$, $P$ 는 $110^\\circ$, $Q$ 는 $290^\\circ$($P$ 와 지름의 양 끝). 그래서 작은 호 $AB$ 의 중심각은 $100^\\circ$ 이고 $P$ 는 큰 호 위, $Q$ 는 작은 호 $AB$ 위에 있다. $\\angle APB=50^\\circ$ 는 원고에서 구하는 값이라 라벨로 쓰지 않는다. [표시] 현 $\\overline{PA}$ · $\\overline{PB}$ 와 반지름 $\\overline{OA}$ · $\\overline{OB}$ 는 실선, 지름 $\\overline{PQ}$ 는 점선. 작은 호 $AB$ 를 옅은 색으로 굵게 칠한다. $\\angle APB$ 에는 각 호만 그린다(크기 라벨 없음). 좌표축 · 눈금 없음.",
+        "f2": "세 칸 그림 — 원주각의 꼭짓점을 지나는 지름을 그은 세 경우. 세 칸 모두 반지름 $5$ 인 원, 중심 $O$ 는 원점이고 원 위의 점은 중심에서 오른쪽을 $0^\\circ$ 로 하여 반시계 방향으로 잰 각 $\\theta$ 로 정한다(점 $=(5\\cos\\theta,5\\sin\\theta)$). 각 크기 라벨은 세 칸 모두 없다. [라벨로 적을 수] (가) «$O$» · «$P$» · «$Q$» · «$A$». (나) «$O$» · «$P$» · «$Q$» · «$A$» · «$B$». (다) «$O$» · «$P$» · «$Q$» · «$A$» · «$B$». 세 칸 아래에 «(가)», «(나)», «(다)». [그리기용 수 — 라벨 없음] (가) $P$ 는 $110^\\circ$, $Q$ 는 $290^\\circ$, $A$ 는 $220^\\circ$. (나) $P$ 는 $110^\\circ$, $Q$ 는 $290^\\circ$, $A$ 는 $220^\\circ$, $B$ 는 $320^\\circ$ (중심이 $\\angle APB$ 의 안쪽). (다) $P$ 는 $100^\\circ$, $Q$ 는 $280^\\circ$, $A$ 는 $330^\\circ$, $B$ 는 $20^\\circ$ (중심이 $\\angle APB$ 의 바깥쪽 — 반직선 $PA$ 가 반직선 $PQ$ 와 $PB$ 사이에 있다). [표시] (가) 현 $\\overline{PA}$ · 반지름 $\\overline{OA}$ 실선, 지름 $\\overline{PQ}$ 실선. $\\overline{OA}$ 와 $\\overline{OP}$ 에 같은 길이 표시(한 줄). $\\angle APQ$ 와 $\\angle AOQ$ 에 각 호만. (나) 현 $\\overline{PA}$ · $\\overline{PB}$, 반지름 $\\overline{OA}$ · $\\overline{OB}$ 실선, 지름 $\\overline{PQ}$ 점선. $\\angle APB$ 와 $\\angle AOB$ 에 각 호만. (다) 현 $\\overline{PA}$ · $\\overline{PB}$, 반지름 $\\overline{OA}$ · $\\overline{OB}$ 실선, 지름 $\\overline{PQ}$ 점선. $\\angle APB$ 와 $\\angle AOB$ 에 각 호만. 같은 각 표시는 하지 않는다(원고에서 이끌어 내는 결론이다). 좌표축 · 눈금 없음.",
+        "f3": "두 칸 그림. 두 칸 모두 반지름 $5$ 인 원, 중심 $O$ 는 원점이고 원 위의 점은 중심에서 오른쪽을 $0^\\circ$ 로 하여 반시계 방향으로 잰 각 $\\theta$ 로 정한다(점 $=(5\\cos\\theta,5\\sin\\theta)$). [라벨로 적을 수] (가) «$O$» · «$A$» · «$B$» · «$P$» · «$S$» · «$T$», $\\angle AOB$ 에 각 호와 «$100^\\circ$». (나) «$O$» · «$A$» · «$B$» · «$P$». 두 칸 아래에 «(가)», «(나)». [그리기용 수 — 라벨 없음] (가) $A$ 는 $220^\\circ$, $B$ 는 $320^\\circ$, $P$ 는 $70^\\circ$, $S$ 는 $120^\\circ$, $T$ 는 $170^\\circ$ (세 점 모두 큰 호 위). $\\angle APB=\\angle ASB=\\angle ATB=50^\\circ$ 는 원고에서 구하는 값이라 라벨로 쓰지 않는다. (나) $A$ 는 $180^\\circ$, $B$ 는 $0^\\circ$ (지름 $AB$), $P$ 는 $60^\\circ$. $\\angle APB=90^\\circ$ 는 원고에서 구하는 값이다. [표시] (가) 반지름 $\\overline{OA}$ · $\\overline{OB}$ 실선, $P$ · $S$ · $T$ 에서 $A$, $B$ 로 그은 현 실선. $\\angle APB$ · $\\angle ASB$ · $\\angle ATB$ 에 각 호만(크기 라벨 없음, 같은 각 표시 없음). (나) 지름 $\\overline{AB}$ 와 현 $\\overline{PA}$ · $\\overline{PB}$ 실선, $\\angle APB$ 에 각 호만 — 직각 표시는 하지 않는다(원고에서 이끌어 내는 결론이다). 좌표축 · 눈금 없음.",
+        "f4": "길이가 같은 세 호로 나눈 호와 원주각. [라벨로 적을 수] 중심 «$O$»(점만), 원 위의 점 «$A$» · «$M$» · «$N$» · «$B$» · «$P$». $\\angle APM$ 에 각 호와 «$25^\\circ$». [그리기용 수 — 라벨 없음] 반지름 $5$ 인 원, 중심 $O$ 는 원점. 원 위의 점은 중심에서 오른쪽을 $0^\\circ$ 로 하여 반시계 방향으로 잰 각 $\\theta$ 로 정한다(점 $=(5\\cos\\theta,5\\sin\\theta)$): $A$ 는 $200^\\circ$, $M$ 은 $250^\\circ$, $N$ 은 $300^\\circ$, $B$ 는 $350^\\circ$, $P$ 는 $90^\\circ$. 그래서 세 호 $AM$, $MN$, $NB$ 의 중심각은 저마다 $50^\\circ$ 이다. $\\angle MPN$ · $\\angle NPB$ 의 $25^\\circ$ 와 $\\angle APB=75^\\circ$ 는 원고에서 구하는 값이라 라벨로 쓰지 않는다. [표시] 현 $\\overline{AM}$ · $\\overline{MN}$ · $\\overline{NB}$ · $\\overline{AB}$ 실선, $P$ 에서 $A$ · $M$ · $N$ · $B$ 로 그은 현 실선. 세 호 $AM$, $MN$, $NB$ 에 같은 길이 표시(호마다 짧은 줄 하나). $\\angle MPN$ · $\\angle NPB$ 에는 각 호만(크기 라벨 없음). 반지름은 긋지 않는다. 좌표축 · 눈금 없음."
+      }
+    },
+    "06-04": {
+      "sectionSha256": "b956f71685643c5d87d922a3388f22a8f8c5aa2c7b59a7d4af70be729076bae0",
+      "blocks": [
+        {
+          "kind": "head",
+          "blockId": "b1",
+          "lessonTitle": "원에 내접하는 사각형",
+          "covers": [],
+          "n": 1,
+          "title": "원에 내접하는 사각형"
+        },
+        {
+          "kind": "box",
+          "blockId": "b2",
+          "lessonTitle": "원에 내접하는 사각형",
+          "covers": [
+            "m3-06-04-c1"
+          ],
+          "lines": [
+            "네 꼭짓점이 모두 한 원 위에 있는 사각형을 그 원에 **내접**하는 사각형이라 하고, 그 원을 사각형의 **외접원**이라 한다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b3",
+          "lessonTitle": "원에 내접하는 사각형",
+          "covers": [
+            "m3-06-04-xc2",
+            "m3-06-04-xc5"
+          ],
+          "markdown": "모든 사각형이 원에 내접하는 것은 아니다. 직사각형은 두 대각선의 교점에서 네 꼭짓점까지의 거리가 같으므로 원에 내접한다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b4",
+          "lessonTitle": "원에 내접하는 사각형",
+          "covers": [
+            "m3-06-04-o3"
+          ],
+          "markdown": "원에 내접하는 사각형의 네 변은 모두 외접원의 현이다. 따라서 네 변의 수직이등분선은 모두 원의 중심을 지나 한 점에서 만난다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b5",
+          "lessonTitle": "원에 내접하는 사각형의 성질",
+          "covers": [],
+          "n": 2,
+          "title": "원에 내접하는 사각형의 성질"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b6",
+          "lessonTitle": "원에 내접하는 사각형의 성질",
+          "covers": [],
+          "ref": "f1"
+        },
+        {
+          "kind": "box",
+          "blockId": "b7",
+          "lessonTitle": "원에 내접하는 사각형의 성질",
+          "covers": [
+            "m3-06-04-c2",
+            "m3-06-04-c3"
+          ],
+          "lines": [
+            "원에 내접하는 사각형에서 마주 보는 두 각의 크기의 합은 $180^\\circ$이다.",
+            "원에 내접하는 사각형의 한 외각의 크기는 그 외각과 이웃한 내각의 맞은편에 있는 내각의 크기와 같다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b8",
+          "lessonTitle": "원에 내접하는 사각형의 성질",
+          "covers": [
+            "m3-06-04-c2",
+            "m3-06-04-xc7"
+          ],
+          "markdown": "$\\angle A$는 호 $BCD$에 대한 원주각, $\\angle C$는 호 $BAD$에 대한 원주각이다. 두 호를 합치면 원 전체이므로 두 호에 대한 중심각의 합은 $360^\\circ$이고, 그 절반인 두 원주각의 합은 $180^\\circ$이다. 네 내각의 합 $360^\\circ$를 마주 보는 두 쌍이 $180^\\circ$씩 나누어 가진다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b9",
+          "lessonTitle": "원에 내접하는 사각형의 성질",
+          "covers": [
+            "m3-06-04-a2"
+          ],
+          "markdown": "$\\angle DCE$와 $\\angle BCD$의 합도, $\\angle A$와 $\\angle BCD$의 합도 $180^\\circ$이므로 외각 $\\angle DCE$는 $\\angle A$와 같다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b10",
+          "lessonTitle": "원에 내접하는 사각형의 성질",
+          "covers": [],
+          "markdown": "$\\angle A=65^\\circ$, $\\angle B=95^\\circ$ : $\\angle C=180^\\circ-65^\\circ=115^\\circ$, $\\angle D=180^\\circ-95^\\circ=85^\\circ$, $\\angle DCE=\\angle A=65^\\circ$"
+        },
+        {
+          "kind": "note",
+          "blockId": "b11",
+          "lessonTitle": "원에 내접하는 사각형의 성질",
+          "covers": [
+            "m3-06-04-o1",
+            "m3-06-04-a1",
+            "m3-06-04-xo9"
+          ],
+          "markdown": "이웃한 두 각의 합은 $180^\\circ$가 아닐 수 있다. 위 사각형에서 $65^\\circ+95^\\circ=160^\\circ$이다. 또 마주 보는 두 각의 합이 $180^\\circ$이므로 한 각이 $90^\\circ$보다 작으면 맞은편 각은 $90^\\circ$보다 크다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b12",
+          "lessonTitle": "사각형이 원에 내접하기 위한 조건",
+          "covers": [],
+          "n": 3,
+          "title": "사각형이 원에 내접하기 위한 조건"
+        },
+        {
+          "kind": "box",
+          "blockId": "b13",
+          "lessonTitle": "사각형이 원에 내접하기 위한 조건",
+          "covers": [
+            "m3-06-04-c6"
+          ],
+          "lines": [
+            "마주 보는 두 각의 크기의 합이 $180^\\circ$인 볼록사각형은 원에 내접한다.",
+            "한 외각의 크기가 그 외각과 이웃한 내각의 맞은편에 있는 내각의 크기와 같은 볼록사각형도 원에 내접한다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b14",
+          "lessonTitle": "사각형이 원에 내접하기 위한 조건",
+          "covers": [
+            "m3-06-04-xc22"
+          ],
+          "markdown": "볼록사각형 $ABCD$에서 세 점 $A$, $B$, $D$를 지나는 원을 그린다. 직선 $BD$를 기준으로 $C$는 $A$의 반대쪽에 있고, $\\overline{BD}$의 중점 $M$에서 $C$를 향한 반직선이 그쪽 호와 만나는 점을 $X$라 하면 $\\angle BXD=180^\\circ-\\angle A$이다. $C$가 원 안에 있으면 $C$는 $\\overline{MX}$ 위에 있고, $\\triangle BCX$와 $\\triangle DCX$에서 $C$의 외각을 견주면 $\\angle BCM>\\angle BXM$, $\\angle MCD>\\angle MXD$이므로 더하여 $\\angle BCD>\\angle BXD$이다. $C$가 원 밖에 있으면 $X$가 $\\overline{MC}$ 위에 있으므로 $C$와 $X$를 바꾸어 견주어 $\\angle BCD<\\angle BXD$이다. 따라서 합이 $180^\\circ$가 되는 것은 $C$가 원 위에 있을 때뿐이다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b15",
+          "lessonTitle": "사각형이 원에 내접하기 위한 조건",
+          "covers": [],
+          "markdown": "내각이 차례로 $85^\\circ$, $120^\\circ$, $95^\\circ$, $60^\\circ$인 사각형 : $85^\\circ+95^\\circ=180^\\circ$이므로 원에 내접한다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b16",
+          "lessonTitle": "사각형이 원에 내접하기 위한 조건",
+          "covers": [
+            "m3-06-04-xo17"
+          ],
+          "markdown": "마름모는 마주 보는 두 각의 크기가 같으므로 정사각형일 때만 원에 내접한다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b17",
+          "lessonTitle": "네 점이 한 원 위에 있을 조건",
+          "covers": [],
+          "n": 4,
+          "title": "네 점이 한 원 위에 있을 조건"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b18",
+          "lessonTitle": "네 점이 한 원 위에 있을 조건",
+          "covers": [],
+          "ref": "f2"
+        },
+        {
+          "kind": "box",
+          "blockId": "b19",
+          "lessonTitle": "네 점이 한 원 위에 있을 조건",
+          "covers": [
+            "m3-06-04-c4"
+          ],
+          "lines": [
+            "직선 $AB$에 대해 같은 쪽에 있는 두 점 $C$, $D$에서 선분 $AB$를 본 두 각의 크기가 같을 때, 네 점 $A$, $B$, $C$, $D$를 모두 지나는 원이 있다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b20",
+          "lessonTitle": "네 점이 한 원 위에 있을 조건",
+          "covers": [
+            "m3-06-04-xc15"
+          ],
+          "markdown": "세 점 $A$, $B$, $C$를 지나는 원에서 $D$가 원 안에 있으면 $\\angle ADB$는 $\\angle ACB$보다 크고, 원 밖에 있으면 작다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b21",
+          "lessonTitle": "네 점이 한 원 위에 있을 조건",
+          "covers": [],
+          "markdown": "$\\angle ACB=\\angle ADB=40^\\circ$ : $C$, $D$가 직선 $AB$에 대해 같은 쪽에 있으므로 네 점은 한 원 위에 있다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b22",
+          "lessonTitle": "네 점이 한 원 위에 있을 조건",
+          "covers": [
+            "m3-06-04-xo27"
+          ],
+          "markdown": "$C$, $D$가 직선 $AB$의 반대쪽에 있으면 두 각이 같다는 것만으로는 네 점이 한 원 위에 있다고 할 수 없다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b23",
+          "lessonTitle": "접선과 현이 이루는 각",
+          "covers": [],
+          "n": 5,
+          "title": "접선과 현이 이루는 각"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b24",
+          "lessonTitle": "접선과 현이 이루는 각",
+          "covers": [],
+          "ref": "f3"
+        },
+        {
+          "kind": "box",
+          "blockId": "b25",
+          "lessonTitle": "접선과 현이 이루는 각",
+          "covers": [
+            "m3-06-04-c5",
+            "m3-06-04-xc3"
+          ],
+          "lines": [
+            "접선과 현이 접점에서 만드는 각은, 그 각 안쪽에 놓인 호를 바라보는 원주각과 크기가 같다.",
+            "이 각의 꼭짓점은 접점이고, 한 변은 접선, 다른 한 변은 현이다."
+          ]
+        },
+        {
+          "kind": "steps",
+          "blockId": "b26",
+          "lessonTitle": "접선과 현이 이루는 각",
+          "covers": [
+            "m3-06-04-xc17"
+          ],
+          "items": [
+            "지름 $AD$를 그으면 접선과 반지름은 수직이므로 $\\angle DAF=90^\\circ$이다.",
+            "$\\angle ABD$는 반원에 대한 원주각이므로 $\\angle ABD=90^\\circ$이다.",
+            "$\\triangle ABD$에서 $\\angle BAF=90^\\circ-\\angle DAB=\\angle ADB$이다.",
+            "$\\angle ADB$와 $\\angle ACB$는 같은 호 $AB$에 대한 원주각이므로 $\\angle BAF=\\angle ACB=58^\\circ$이다.",
+            "지름이 아닌 현은 접선의 두 반직선과 예각 하나, 둔각 하나를 만들고 두 각의 합은 $180^\\circ$이다. 그 현에 대한 작은 호와 큰 호의 원주각도 합이 $180^\\circ$이므로, 예각에서 성립하면 둔각에서도 성립한다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b27",
+          "lessonTitle": "접선과 현이 이루는 각",
+          "covers": [
+            "m3-06-04-xo26",
+            "m3-06-04-xc10"
+          ],
+          "markdown": "접선과 현이 이루는 각과 같은 원주각은 그 각 바깥쪽이 아니라 안쪽에 놓인 호에 대한 원주각이다. 위 그림에서 $\\angle CAE=\\angle ABC=47^\\circ$이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b28",
+          "lessonTitle": "접선과 현이 이루는 각",
+          "covers": [
+            "m3-06-04-a3"
+          ],
+          "markdown": "접점 $A$에서 세 각이 평각을 이루므로 $\\angle BAC=180^\\circ-58^\\circ-47^\\circ=75^\\circ$이다. 접점의 평각이 삼각형의 세 내각 $58^\\circ$, $47^\\circ$, $75^\\circ$로 나뉜다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b29",
+          "lessonTitle": "접선과 현이 이루는 각",
+          "covers": [
+            "m3-06-04-o2",
+            "m3-06-04-xo5"
+          ],
+          "markdown": "접선과 현이 이루는 각이 직각이면 그 안쪽 호에 대한 원주각도 직각이므로 그 호는 반원이고 현은 지름이다. 접점에서 접선에 수직인 직선은 중심을 지난다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b30",
+          "lessonTitle": "접선과 현이 이루는 각",
+          "covers": [
+            "m3-06-04-c2",
+            "m3-06-04-c5"
+          ],
+          "label": "예제 1",
+          "problem": "원에 내접하는 사각형 $ABCD$에서 $\\angle B=72^\\circ$일 때 $\\angle D$를 구하시오. 또 원 위의 점 $A$에서 그은 접선과 현 $AB$가 이루는 각이 $38^\\circ$일 때 그 각 안쪽 호 $AB$에 대한 원주각과 중심각의 크기를 구하시오.",
+          "solution": "마주 보는 두 각의 합이 $180^\\circ$이므로 $\\angle D=180^\\circ-72^\\circ=108^\\circ$이다.\n\n접선과 현이 이루는 각은 안쪽 호에 대한 원주각과 같으므로 원주각은 $38^\\circ$이고, 중심각은 그 $2$배인 $2\\times38^\\circ=76^\\circ$이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b31",
+          "lessonTitle": "두 원에서 접선과 현이 이루는 각",
+          "covers": [],
+          "n": 6,
+          "title": "두 원에서 접선과 현이 이루는 각"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b32",
+          "lessonTitle": "두 원에서 접선과 현이 이루는 각",
+          "covers": [],
+          "ref": "f4"
+        },
+        {
+          "kind": "box",
+          "blockId": "b33",
+          "lessonTitle": "두 원에서 접선과 현이 이루는 각",
+          "covers": [
+            "m3-06-04-c7"
+          ],
+          "lines": [
+            "한 점 $T$에서 접하는 두 원에 $T$를 지나는 서로 다른 두 직선을 그어 각 직선이 두 원과 $T$ 이외의 점에서 다시 만난다고 하자. 첫째 직선이 두 원과 다시 만나는 점을 $A$, $C$, 둘째 직선이 만나는 점을 같은 차례로 $B$, $D$라 하면 $\\overline{AB}\\parallel\\overline{CD}$이다."
+          ]
+        },
+        {
+          "kind": "steps",
+          "blockId": "b34",
+          "lessonTitle": "두 원에서 접선과 현이 이루는 각",
+          "covers": [
+            "m3-06-04-c7"
+          ],
+          "items": [
+            "두 원이 밖으로 접할 때, 왼쪽 원에서 접선과 현 $TA$가 이루는 $\\angle PTA$는 $\\angle TBA$와 같다.",
+            "오른쪽 원에서 접선과 현 $TC$가 이루는 그 맞꼭지각 $\\angle QTC$는 $\\angle TDC$와 같다.",
+            "$\\angle TBA=\\angle TDC$로 엇각이 같으므로 $\\overline{AB}\\parallel\\overline{CD}$이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b35",
+          "lessonTitle": "두 원에서 접선과 현이 이루는 각",
+          "covers": [],
+          "markdown": "두 원이 안에서 접할 때는 $TA$와 $TC$, $TB$와 $TD$가 각각 같은 방향의 반직선이므로 공통인 접선과 두 현 $TA$, $TC$가 이루는 각이 같은 각이 된다. 따라서 $\\angle TBA=\\angle TDC$이고 이 두 각은 동위각이므로 $\\overline{AB}\\parallel\\overline{CD}$이다."
+        }
+      ],
+      "figureRequests": {
+        "f1": "원에 내접하는 사각형과 한 외각. [라벨로 적을 수] 중심 «$O$», 꼭짓점 «$A$» · «$B$» · «$C$» · «$D$», 변 $BC$ 의 연장선 위의 점 «$E$». $\\angle DAB$ 에 각 호와 «$65^\\circ$», $\\angle ABC$ 에 각 호와 «$95^\\circ$». [그리기용 수 — 라벨 없음] 반지름 $5$ 인 원, 중심 $O$ 는 원점. 원 위의 점은 중심에서 오른쪽(양의 $x$축 방향)을 $0^\\circ$ 로 하여 반시계 방향으로 잰 각 $\\theta$ 로 정한다(점 $=(5\\cos\\theta,5\\sin\\theta)$): $A$ 는 $100^\\circ$, $B$ 는 $210^\\circ$, $C$ 는 $270^\\circ$, $D$ 는 $340^\\circ$. $E$ 는 반직선 $BC$ 위에서 $C$ 너머로 $\\overline{CE}=3$ 인 점(원 밖). 그러면 $\\angle BCD=115^\\circ$, $\\angle CDA=85^\\circ$, $\\angle DCE=65^\\circ$ 인데 이 셋은 원고에서 구하는 값이라 라벨로 쓰지 않는다. [표시] 사각형의 네 변 실선, 선분 $\\overline{CE}$ 실선. 반지름 $\\overline{OB}$ · $\\overline{OD}$ 는 점선. $\\angle BCD$ · $\\angle CDA$ · $\\angle DCE$ 에는 각 호만(크기 라벨 없음, 같은 각 표시 없음). 좌표축 · 눈금 없음.",
+        "f2": "직선 $AB$ 에 대해 같은 쪽에 있는 두 점에서 $AB$ 를 본 같은 두 각. [라벨로 적을 수] 점 «$A$» · «$B$» · «$C$» · «$D$». $\\angle ACB$ 에 각 호와 «$40^\\circ$», $\\angle ADB$ 에 각 호와 «$40^\\circ$». [그리기용 수 — 라벨 없음] 네 점은 반지름 $5$ 인 원(그리지 않는다) 위에, 그 원의 중심을 원점으로 하고 오른쪽을 $0^\\circ$ 로 반시계 방향으로 잰 각 $\\theta$ 로 정한다(점 $=(5\\cos\\theta,5\\sin\\theta)$): $A$ 는 $230^\\circ$, $B$ 는 $310^\\circ$, $C$ 는 $70^\\circ$, $D$ 는 $140^\\circ$. 그래서 $C$, $D$ 는 직선 $AB$ 의 같은 쪽(위쪽)에 있고 두 각이 모두 $40^\\circ$ 이다. [표시] 선분 $\\overline{AB}$ · $\\overline{CA}$ · $\\overline{CB}$ · $\\overline{DA}$ · $\\overline{DB}$ 실선. 네 점을 지나는 원은 그리지 않는다(원고에서 이끌어 내는 결론이다). 중심 · 좌표축 · 눈금 없음.",
+        "f3": "원에 내접하는 삼각형과 한 꼭짓점에서의 접선, 그 꼭짓점을 지나는 지름. [라벨로 적을 수] 중심 «$O$», 원 위의 점 «$A$» · «$B$» · «$C$» · «$D$», 접선 위의 점 «$E$»(왼쪽) · «$F$»(오른쪽). $\\angle BAF$ 에 각 호와 «$58^\\circ$», $\\angle CAE$ 에 각 호와 «$47^\\circ$». [그리기용 수 — 라벨 없음] 반지름 $5$ 인 원, 중심 $O$ 는 원점. 원 위의 점은 중심에서 오른쪽을 $0^\\circ$ 로 하여 반시계 방향으로 잰 각 $\\theta$ 로 정한다(점 $=(5\\cos\\theta,5\\sin\\theta)$): $A$ 는 $270^\\circ$, $B$ 는 $26^\\circ$, $C$ 는 $176^\\circ$, $D$ 는 $90^\\circ$($A$ 와 지름의 양 끝). 접선은 $A$ 를 지나는 가로 직선 $y=-5$ 이고 $E=(-7,-5)$, $F=(7,-5)$. 그러면 $\\angle ACB=58^\\circ$, $\\angle ABC=47^\\circ$, $\\angle BAC=75^\\circ$ 인데 이 셋은 원고에서 구하는 값이라 라벨로 쓰지 않는다. [표시] 삼각형의 세 변 · 접선 $EF$ 실선, 지름 $\\overline{AD}$ 와 현 $\\overline{BD}$ 는 점선. $\\angle ACB$ · $\\angle ABC$ · $\\angle BAC$ 에는 각 호만. $A$ · $B$ 의 직각 표시는 하지 않는다(원고에서 이끌어 내는 사실이다). 좌표축 · 눈금 없음.",
+        "f4": "한 점에서 밖으로 접하는 두 원과, 접점을 지나는 두 직선. [라벨로 적을 수] 접점 «$T$», 공통인 접선 위의 점 «$P$»(위) · «$Q$»(아래), 왼쪽 원 위의 점 «$A$» · «$B$», 오른쪽 원 위의 점 «$C$» · «$D$». 각 크기 라벨은 없다. [그리기용 수 — 라벨 없음] $T$ 는 원점. 왼쪽 원은 중심 $(-3,0)$ · 반지름 $3$, 오른쪽 원은 중심 $(4,0)$ · 반지름 $4$ (중심 점은 찍지 않는다). 공통인 접선은 $T$ 를 지나는 세로 직선이고 $P=(0,4)$, $Q=(0,-4)$. 첫째 직선은 $T$ 를 지나며 오른쪽($x$축 양의 방향)에서 반시계 방향으로 $150^\\circ$ 인 방향의 직선이고, 이 직선이 왼쪽 원과 다시 만나는 점이 $A$, 오른쪽 원과 다시 만나는 점이 $C$ 이다. 둘째 직선은 $T$ 를 지나며 $215^\\circ$ 인 방향의 직선이고, 왼쪽 원과 다시 만나는 점이 $B$, 오른쪽 원과 다시 만나는 점이 $D$ 이다. [표시] 두 원, 공통인 접선 $PQ$, 두 직선 $AC$ · $BD$, 현 $\\overline{AB}$ · $\\overline{CD}$ 실선. $\\angle PTA$ · $\\angle QTC$ · $\\angle TBA$ · $\\angle TDC$ 에 각 호만(크기 라벨 없음). 평행 표시 · 같은 각 표시는 하지 않는다(원고에서 이끌어 내는 결론이다). 좌표축 · 눈금 없음."
+      }
     }
   }
 }
