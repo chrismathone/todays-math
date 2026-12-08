@@ -7114,6 +7114,445 @@
           "markdown": "크기순으로 늘어놓고 중앙값 $24$를 뺀 작은 쪽 절반의 중앙값 $18$이 제$1$사분위수, 큰 쪽 절반의 중앙값 $33$이 제$3$사분위수예요. 상자의 길이 $33-18=15$는 가운데 절반 정도의 자료가 퍼진 폭을 나타내요."
         }
       ]
+    },
+    "04-01": {
+      "sectionSha256": "cb2bda0deaf0fa8b8aab49f041ba2562a8c97557d2f1fe5415506425b9bb88a4",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "이차함수 $y=x^2$의 그래프는 어떤 모양일까?",
+          "covers": [],
+          "markdown": "한 모서리의 길이가 $x\\,\\mathrm{cm}$ ($x>0$)인 정육면체의 겉넓이를 $y\\,\\mathrm{cm}^2$라 하자. $y$를 $x$의 식으로 나타내 볼까?"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "이차함수 $y=x^2$의 그래프는 어떤 모양일까?",
+          "covers": [],
+          "markdown": "한 면의 넓이가 $x^2\\,\\mathrm{cm}^2$이고 면이 $6$개니까 $y=6x^2$이에요. $x$의 값을 정하면 $y$의 값이 하나로 정해지니까 함수고요."
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "이차함수 $y=x^2$의 그래프는 어떤 모양일까?",
+          "covers": [
+            "m3-04-01-c1",
+            "m3-04-01-xc1"
+          ],
+          "markdown": "맞아. 이렇게 $y$가 $x$에 대한 이차식 $y=ax^2+bx+c$ ($a$, $b$, $c$는 상수, $a\\neq0$)로 나타나는 함수를 $x$에 대한 **이차함수**라고 해. $a=0$이면 $x^2$의 항이 없어져 이차식이 아니니까 $a\\neq0$이 꼭 있어야 하지. 그래서 $y=x^2-x(x+6)$처럼 $x^2$이 보여도 정리하면 $y=-6x$가 되는 식은 이차함수가 아니야."
+        },
+        {
+          "turnId": 4,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "이차함수 $y=x^2$의 그래프는 어떤 모양일까?",
+          "covers": [],
+          "markdown": "**이차함수 $y=x^2$의 그래프**\n\n$x$ : $-2$, $-1$, $0$, $1$, $2$\n\n$y=x^2$ : $4$, $1$, $0$, $1$, $4$\n\n$y=-x^2$ : $-4$, $-1$, $0$, $-1$, $-4$",
+          "figure": "f1"
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "이차함수 $y=x^2$의 그래프는 어떤 모양일까?",
+          "covers": [],
+          "markdown": "판서의 표는 $x$의 값마다 $y=x^2$과 $y=-x^2$의 값을 적은 거야. 그 점들을 찍고 $x$의 값을 더 촘촘히 잡아 매끄럽게 이으면 그림의 곡선이 돼. $y=x^2$의 그래프를 보고 눈에 띄는 걸 말해 볼래?"
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "이차함수 $y=x^2$의 그래프는 어떤 모양일까?",
+          "covers": [],
+          "markdown": "원점이 가장 낮고 아래쪽으로 볼록하게 휘어 있어요. 그리고 $x=2$일 때와 $x=-2$일 때 $y$의 값이 $4$로 같아서 좌우 모양이 똑같아요."
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "이차함수 $y=x^2$의 그래프는 어떤 모양일까?",
+          "covers": [
+            "m3-04-01-c5",
+            "m3-04-01-c7",
+            "m3-04-01-xo3",
+            "m3-04-01-xo6"
+          ],
+          "markdown": "잘 봤어. 부호만 다른 두 수는 제곱이 같으니 점 $(2, 4)$가 그래프 위에 있으면 $(-2, 4)$도 있어. 그래서 그래프를 $y$축을 따라 접으면 양쪽이 꼭 포개지는데, 이럴 때 그래프가 $y$축에 대하여 대칭이라고 해. 또 어떤 수를 제곱해도 $0$ 이상이라 모든 점의 $y$좌표가 $0$ 이상이고, 가장 낮은 점은 원점이지."
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "이차함수 $y=x^2$의 그래프는 어떤 모양일까?",
+          "covers": [],
+          "markdown": "그럼 $x$축을 따라 접어도 위아래가 포개지겠네요?"
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "이차함수 $y=x^2$의 그래프는 어떤 모양일까?",
+          "covers": [
+            "m3-04-01-o1",
+            "m3-04-01-c6",
+            "m3-04-01-xc5"
+          ],
+          "markdown": "그렇지 않아. 점 $(2, 4)$를 $x$축을 따라 접으면 $(2, -4)$로 가는데, $y=x^2$의 그래프에는 $x$축 아래의 점이 없잖아. 대신 $(2, -4)$는 판서의 $y=-x^2$의 그래프 위에 있어. 같은 $x$에서 $y$좌표의 부호만 바뀌니, $y=-x^2$의 그래프는 $y=x^2$의 그래프를 $x$축에 대하여 뒤집은 모양이고 원점이 가장 높은 위로 볼록한 곡선이야."
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "이차함수 $y=x^2$의 그래프는 어떤 모양일까?",
+          "covers": [],
+          "markdown": "두 곡선이 생김새가 닮았는데, 이런 곡선을 부르는 이름이 있어요?"
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "이차함수 $y=x^2$의 그래프는 어떤 모양일까?",
+          "covers": [
+            "m3-04-01-c2",
+            "m3-04-01-c3",
+            "m3-04-01-c4"
+          ],
+          "markdown": "이차함수의 그래프가 그리는 이런 곡선을 **포물선**이라고 해. 포물선은 어떤 직선을 따라 접으면 양쪽이 포개지는데, 그 대칭축을 포물선의 **축**, 포물선과 축이 만나는 점을 포물선의 **꼭짓점**이라고 불러. 두 그래프 모두 축은 $y$축, 꼭짓점은 원점이야."
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "이차함수 $y=x^2$의 그래프는 어떤 모양일까?",
+          "covers": [],
+          "markdown": "$y=x^2$은 꼭짓점의 왼쪽에서는 $x$가 커질수록 $y$의 값이 작아지다가, 오른쪽에서는 커지네요."
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "이차함수 $y=x^2$의 그래프는 어떤 모양일까?",
+          "covers": [
+            "m3-04-01-c4",
+            "m3-04-01-xc4"
+          ],
+          "markdown": "맞아. 꼭짓점을 지나면서 $x$가 커질 때 $y$의 값이 늘고 주는 것이 바뀌어. $y=-x^2$은 그 반대로, 꼭짓점까지는 커지다가 그 뒤로 작아지지."
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "$x^2$의 계수가 바뀌면 그래프는 어떻게 달라질까?",
+          "covers": [],
+          "markdown": "이번엔 $x^2$의 계수를 바꿔 보자. $y=4x^2$과 $y=\\frac{1}{4}x^2$ 가운데 어느 그래프의 폭이 더 넓을까?"
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "$x^2$의 계수가 바뀌면 그래프는 어떻게 달라질까?",
+          "covers": [],
+          "markdown": "계수가 큰 $y=4x^2$이 더 넓게 퍼질 것 같아요."
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "$x^2$의 계수가 바뀌면 그래프는 어떻게 달라질까?",
+          "covers": [
+            "m3-04-01-o2",
+            "m3-04-01-c8"
+          ],
+          "markdown": "높이가 $4$인 곳에서 견주어 보자. $4x^2=4$이면 $x=1$ 또는 $x=-1$이고, $\\frac{1}{4}x^2=4$이면 $x=4$ 또는 $x=-4$야. 같은 높이에서 $y=4x^2$의 두 점 사이가 훨씬 좁지. $a\\neq0$일 때 $y=ax^2$의 그래프는 $x^2$의 계수의 절댓값이 클수록 $y$축에 가까워져 폭이 좁아져."
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "$x^2$의 계수가 바뀌면 그래프는 어떻게 달라질까?",
+          "covers": [],
+          "markdown": "그럼 $y=-x^2$은 계수 $-1$이 $\\frac{1}{4}$보다 작으니까 $y=\\frac{1}{4}x^2$보다 폭이 넓겠네요?"
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "$x^2$의 계수가 바뀌면 그래프는 어떻게 달라질까?",
+          "covers": [
+            "m3-04-01-xo10"
+          ],
+          "markdown": "폭은 계수의 크기가 아니라 절댓값으로 정해져. $-1$의 절댓값 $1$이 $\\frac{1}{4}$보다 크니까 $y=-x^2$의 폭이 더 좁아. 부호는 볼록한 방향만 정하지. 볼록한 방향이 다를 때는 꼭짓점에서 위쪽과 아래쪽으로 같은 거리만큼 떨어진 곳에서 두 점 사이를 견주면 돼."
+        },
+        {
+          "turnId": 19,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "$x^2$의 계수가 바뀌면 그래프는 어떻게 달라질까?",
+          "covers": [
+            "m3-04-01-c8",
+            "m3-04-01-c9",
+            "m3-04-01-c10",
+            "m3-04-01-xo5"
+          ],
+          "markdown": "정리하면 $a\\neq0$일 때 $y=ax^2$의 그래프는 꼭짓점이 원점이고 축이 $y$축인 포물선이야. $a>0$이면 **아래로 볼록**해서 꼭짓점이 가장 낮은 점이고, $a<0$이면 **위로 볼록**해서 꼭짓점이 가장 높은 점이지. 그러니 꼭짓점이 늘 가장 낮은 점인 건 아니야."
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "$x^2$의 계수가 바뀌면 그래프는 어떻게 달라질까?",
+          "covers": [],
+          "markdown": "그래프가 지나는 점 하나만 알아도 $a$를 구할 수 있어요?"
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "$x^2$의 계수가 바뀌면 그래프는 어떻게 달라질까?",
+          "covers": [
+            "m3-04-01-a1"
+          ],
+          "markdown": "$x$좌표가 $0$이 아닌 점 하나라면 돼. 원점은 모든 $y=ax^2$의 그래프 위에 있어서 대입해도 $0=0$이라 $a$를 정할 수 없거든. 그래프 위의 점은 좌표가 식을 만족하니까 대입하면 돼. $y=ax^2$의 그래프가 점 $(-4, -8)$을 지나면 $-8=a\\times(-4)^2$, 곧 $16a=-8$이라 $a=-\\frac{1}{2}$이야. $a<0$이니 위로 볼록한 포물선이지."
+        },
+        {
+          "turnId": 22,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "그래프를 평행이동하면 식은 어떻게 바뀔까?",
+          "covers": [],
+          "markdown": "**평행이동과 그래프의 모양**\n\n$y=x^2$, $y=x^2+2$, $y=(x-4)^2$, $y=(x-4)^2+2$의 그래프",
+          "figure": "f5"
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "그래프를 평행이동하면 식은 어떻게 바뀔까?",
+          "covers": [],
+          "markdown": "판서의 네 그래프를 보자. 먼저 $y=x^2+2$의 그래프는 $y=x^2$의 그래프와 무엇이 다를까?"
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "그래프를 평행이동하면 식은 어떻게 바뀔까?",
+          "covers": [],
+          "markdown": "같은 $x$에서 $y$의 값이 늘 $2$만큼 커요. 그래서 그래프가 통째로 위로 $2$만큼 올라가서 꼭짓점이 $(0, 2)$예요."
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "그래프를 평행이동하면 식은 어떻게 바뀔까?",
+          "covers": [
+            "m3-04-01-c11",
+            "m3-04-01-xo12"
+          ],
+          "markdown": "맞아. $a\\neq0$일 때 $y=ax^2+q$의 그래프는 $y=ax^2$의 그래프의 각 점의 $y$좌표에 $q$를 더한 것, 곧 $y$축 방향으로 $q$만큼 옮긴 것이야. 꼭짓점은 $(0, q)$이고 $q>0$이면 위쪽, $q<0$이면 아래쪽으로 옮겨. 위아래로만 옮겼으니 축은 그대로 $y$축이지."
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "그래프를 평행이동하면 식은 어떻게 바뀔까?",
+          "covers": [],
+          "markdown": "그럼 $y=(x-4)^2$은 괄호 안에서 $4$를 빼니까 왼쪽으로 $4$만큼 옮긴 거죠?"
+        },
+        {
+          "turnId": 27,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "그래프를 평행이동하면 식은 어떻게 바뀔까?",
+          "covers": [
+            "m3-04-01-c13",
+            "m3-04-01-xc6",
+            "m3-04-01-xo14"
+          ],
+          "markdown": "반대야. 괄호 안이 $0$이 되는 $x=4$에서 $y=0$이니 꼭짓점이 $(4, 0)$이고, 그래프는 오른쪽으로 옮겨졌어. $a\\neq0$일 때 $y=a(x-p)^2$의 그래프는 $y=ax^2$의 그래프를 $x$축 방향으로 $p$만큼 옮긴 것이고 꼭짓점은 $(p, 0)$이야. $p>0$이면 오른쪽, $p<0$이면 왼쪽으로 옮기지."
+        },
+        {
+          "turnId": 28,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "그래프를 평행이동하면 식은 어떻게 바뀔까?",
+          "covers": [],
+          "markdown": "그러면 축도 $y$축이 아니라 꼭짓점을 지나는 세로선이 되겠네요. 그건 식으로 어떻게 써요?"
+        },
+        {
+          "turnId": 29,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "그래프를 평행이동하면 식은 어떻게 바뀔까?",
+          "covers": [
+            "m3-04-01-c12"
+          ],
+          "markdown": "축은 꼭짓점을 지나고 $y$축에 평행한 직선이니, 꼭짓점의 $x$좌표가 $p$이면 $x=p$로 나타내. 이 식을 **축의 방정식**이라고 해. $y=(x-4)^2$의 축의 방정식은 $x=4$이고, 축이 $y$축일 때는 $x=0$이야."
+        },
+        {
+          "turnId": 30,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "그래프를 평행이동하면 식은 어떻게 바뀔까?",
+          "covers": [],
+          "markdown": "그림이 없어도 $y=-(x+5)^2$의 꼭짓점이 $(-5, 0)$이라는 걸 확인할 수 있어요?"
+        },
+        {
+          "turnId": 31,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "그래프를 평행이동하면 식은 어떻게 바뀔까?",
+          "covers": [
+            "m3-04-01-a2",
+            "m3-04-01-xo13"
+          ],
+          "markdown": "$(x+5)^2$은 $0$ 이상이니 $y=-(x+5)^2$의 값은 늘 $0$ 이하야. 그리고 $y=0$이 되는 건 괄호 안이 $0$인 $x=-5$일 때뿐이지. 그래서 $(-5, 0)$이 그래프에서 가장 높은 점, 곧 꼭짓점이야."
+        },
+        {
+          "turnId": 32,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "그래프를 평행이동하면 식은 어떻게 바뀔까?",
+          "covers": [],
+          "markdown": "이제 두 방향으로 한꺼번에 옮겨 보자. 판서의 $y=(x-4)^2+2$는 $y=x^2$을 어떻게 옮긴 그래프일까?"
+        },
+        {
+          "turnId": 33,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "그래프를 평행이동하면 식은 어떻게 바뀔까?",
+          "covers": [],
+          "markdown": "오른쪽으로 $4$만큼, 위로 $2$만큼 옮겨서 꼭짓점이 $(4, 2)$예요. 모양은 $y=x^2$과 똑같아요."
+        },
+        {
+          "turnId": 34,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "그래프를 평행이동하면 식은 어떻게 바뀔까?",
+          "covers": [
+            "m3-04-01-c14",
+            "m3-04-01-c15",
+            "m3-04-01-c16",
+            "m3-04-01-xo26"
+          ],
+          "markdown": "맞아. $y=a(x-p)^2+q$ ($a\\neq0$) 꼴의 식을 이차함수의 **표준형**이라고 해. 이 그래프는 $y=ax^2$의 그래프를 $x$축 방향으로 $p$만큼, $y$축 방향으로 $q$만큼 옮긴 것이고 꼭짓점은 $(p, q)$, 축의 방정식은 $x=p$야. 어느 쪽부터 옮겨도 결과는 같고, $x^2$의 계수 $a$가 그대로라 모양과 폭은 변하지 않고 위치만 바뀌어."
+        },
+        {
+          "turnId": 35,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "그래프를 평행이동하면 식은 어떻게 바뀔까?",
+          "covers": [],
+          "markdown": "괄호 안이 $x+2$처럼 더하기이면 어떻게 읽어요?"
+        },
+        {
+          "turnId": 36,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "그래프를 평행이동하면 식은 어떻게 바뀔까?",
+          "covers": [
+            "m3-04-01-o3",
+            "m3-04-01-a3",
+            "m3-04-01-xc8"
+          ],
+          "markdown": "$x+2=x-(-2)$로 보면 돼. $y=4(x+2)^2-5$는 $y=4x^2$의 그래프를 $x$축 방향으로 $-2$만큼, $y$축 방향으로 $-5$만큼 옮긴 거야. 실제로 $y=4x^2$ 위의 점 $(1, 4)$를 옮기면 $(-1, -1)$이 되는데, $4\\times(-1+2)^2-5=-1$이라 이 점은 새 그래프 위에 있어. 거꾸로 새 그래프 위의 점에서 $x$좌표에 $2$를, $y$좌표에 $5$를 더하면 처음 그래프의 점이 나오지."
+        },
+        {
+          "turnId": 37,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "그래프를 평행이동하면 식은 어떻게 바뀔까?",
+          "covers": [],
+          "markdown": "마무리로 $y=-\\frac{1}{2}(x-5)^2+6$의 그래프는 어떤 그래프를 어떻게 옮긴 것인지 말하고, 꼭짓점의 좌표와 축의 방정식, 볼록한 방향을 까닭과 함께 말해 볼래?"
+        },
+        {
+          "turnId": 38,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "그래프를 평행이동하면 식은 어떻게 바뀔까?",
+          "covers": [],
+          "markdown": "$y=-\\frac{1}{2}x^2$의 그래프를 $x$축 방향으로 $5$만큼, $y$축 방향으로 $6$만큼 옮긴 거예요. 꼭짓점은 $(5, 6)$, 축의 방정식은 $x=5$이고, $x^2$의 계수가 음수라 위로 볼록해요. 계수가 그대로라 폭은 $y=-\\frac{1}{2}x^2$과 같아요."
+        }
+      ]
     }
   }
 }
