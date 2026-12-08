@@ -25,7 +25,14 @@ const fields = (catalog as Record<string, unknown>).v2_fields as
 describe("도형 엔진 계약이 엔진이 받는 v2 필드를 싣는다", () => {
   it("치수 표시의 휨을 알린다 — 거절의 원인이던 자리", () => {
     expect(fields?.dimensions).toEqual(
-      expect.arrayContaining(["curvature", "offset", "inset", "side", "label"]),
+      expect.arrayContaining([
+        "curvature",
+        "offset",
+        "inset",
+        "side",
+        "label",
+        "tick",
+      ]),
     );
   });
 
