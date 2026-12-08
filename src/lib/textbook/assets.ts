@@ -127,6 +127,7 @@ export function assertSafeSvg(
       "rotate",
       "xml:space",
       "data-region",
+      "data-figure-emphasis",
     ])
       attributes.add(attribute);
   }
@@ -177,7 +178,7 @@ export function assertSafeSvg(
       if (
         inlineFigure &&
         /^(?:fill|stroke|color|stop-color)$/.test(key) &&
-        !/^(?:#[\da-f]{3,4}|#[\da-f]{6}|#[\da-f]{8}|[a-z]+|var\(--tb-figure-(?:halo|fill(?:-[23])?)\))$/i.test(
+        !/^(?:#[\da-f]{3,4}|#[\da-f]{6}|#[\da-f]{8}|[a-z]+|var\(--tb-figure-(?:halo|fill(?:-[23])?|emphasis(?:-2)?)\))$/i.test(
           value.trim(),
         )
       )
@@ -191,6 +192,11 @@ export function assertSafeSvg(
         throw new Error("SVG attribute entities are unsupported");
       if (key === "data-anchor" && !/^(start|middle|end)$/.test(value))
         throw new Error("Unsupported SVG label anchor");
+      if (
+        key === "data-figure-emphasis" &&
+        (!/^[12]$/.test(value) || !["path", "text", "g"].includes(name))
+      )
+        throw new Error("Unsupported SVG figure emphasis");
       if (
         key === "letter-spacing" &&
         (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:px)?$/.test(value) ||

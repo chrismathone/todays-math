@@ -127,9 +127,22 @@ export function styleConceptFigureSvg(svg: string): string {
       )
         return "";
     }
+    const emphasis = tag.includes("data-figure-emphasis")
+      ? [...tag.matchAll(ATTRIBUTE)]
+          .find(([, name]) => name === "data-figure-emphasis")?.[2]
+          ?.slice(1, -1)
+      : undefined;
+    // The math label group supplies color to its currentColor glyphs.
+    const emphasizedPaint = tag.startsWith("<path ")
+      ? "stroke"
+      : tag.startsWith("<text ")
+        ? "fill"
+        : "color";
     return tag.replace(ATTRIBUTE, (attribute, name: string, quoted: string) => {
       if (name !== "stroke" && name !== "fill" && name !== "color")
         return attribute;
+      if (emphasis && name === emphasizedPaint)
+        return ` ${name}="var(--tb-figure-emphasis${emphasis === "2" ? "-2" : ""})"`;
       const value = quoted.slice(1, -1).trim();
       if (INK.test(value)) return ` ${name}="currentColor"`;
       if (WHITE.test(value))

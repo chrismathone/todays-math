@@ -201,9 +201,11 @@ export function substituteLabels(svg: string): SubstituteResult {
     // **추측**하게 된다(`figure_scene` 의 점 라벨 주석 참조).
     const px = Number(attr(tag, "data-px"));
     const py = Number(attr(tag, "data-py"));
+    const emphasis = attr(tag, "data-figure-emphasis");
     const piece = placeLabel(laid, label, x, y, fs, color, halo, {
       anchor,
       centerY: baseline === "middle" || baseline === "central",
+      emphasis: emphasis === "1" || emphasis === "2" ? emphasis : undefined,
       owner:
         Number.isFinite(px) && Number.isFinite(py)
           ? { x: px, y: py }

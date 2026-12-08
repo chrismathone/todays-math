@@ -140,6 +140,7 @@ export interface PlaceOptions {
    * 꼭짓점 사이에 앉으면 엉뚱한 쪽을 집는다(`figure_scene` 의 점 라벨 주석).
    */
   owner?: { x: number; y: number };
+  emphasis?: "1" | "2";
 }
 
 /**
@@ -178,7 +179,9 @@ export function placeLabel(
       /stroke="currentColor"\s+fill="currentColor"\s+stroke-width="0"/,
       paint,
     );
-  const glyphs = repaint(`fill="${color}" stroke="none"`);
+  const glyphs = repaint(
+    `fill="${opts.emphasis ? "currentColor" : color}" stroke="none"`,
+  );
   if (!isSafeFragment(glyphs)) return null;
 
   // 🔴 **halo 는 글자 전체를 한 번 두르고, 그 위에 글자를 얹는다.**
@@ -216,6 +219,9 @@ export function placeLabel(
   const f = (v: number) => v.toFixed(3);
   return (
     `<g data-label="${escapeAttr(labelText)}"` +
+    (opts.emphasis
+      ? ` data-figure-emphasis="${opts.emphasis}" color="${color}"`
+      : "") +
     // 닻은 조판하면서 `transform` 에 녹는다 — 그러면 「이 라벨이 왼쪽 정렬인가」를
     // 되물을 길이 없다. 축 이름표를 닻으로 가려내는 검사가 실제로 있으므로 남긴다.
     // halo 는 잉크를 더하지 않지만 **밑의 실선을 지운다** — 겹침 판정기가 그만큼
