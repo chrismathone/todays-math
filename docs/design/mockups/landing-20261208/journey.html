@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="수업에서 시작해 학생의 개념 탐험과 기억 복습으로 이어지는 오늘 수학.">
-    <meta name="theme-color" content="#e8f2e3">
+    <meta name="theme-color" content="#f7f3e8">
     <title>탐험 교실 | 오늘 수학</title>
     <link rel="icon" href="../../../../public/brand/favicon-32.png">
     <link rel="stylesheet" href="journey.css">
@@ -22,7 +22,7 @@
           <a href="#sample">탐험 맛보기</a>
           <a href="#teachers">선생님 안내</a>
         </nav>
-        <a class="header-signup" href="https://today.aywa.co.kr/signup?callbackUrl=%2F">
+        <a class="header-signup" href="https://today.aywa.co.kr/signup?callbackUrl=%2F" target="_top">
           선생님 가입 <span aria-hidden="true">↗</span>
         </a>
       </div>
@@ -30,47 +30,49 @@
 
     <main id="main" tabindex="-1">
       <section class="hero" aria-labelledby="hero-title">
-        <div class="container hero-inner">
-          <div class="hero-copy">
-            <p class="eyebrow"><span class="trail-mark" aria-hidden="true"></span> 탐험 교실</p>
+        <div class="container hero-intro">
+          <div>
+            <p class="eyebrow">탐험 교실</p>
             <h1 id="hero-title">선생님이 여는<br><span>오늘의 탐험.</span></h1>
-            <p class="hero-description">선생님이 시작 단원과 분량을 정하면,<br class="desktop-break"> 학생은 개념을 만나고, 문제를 풀고,<br class="desktop-break"> 배운 것을 다시 떠올려요.</p>
+          </div>
+          <div class="hero-copy">
+            <p class="hero-description">선생님이 시작 단원과 분량을 정하면,<br> 학생은 개념을 만나고, 문제를 풀고,<br> 배운 것을 다시 떠올려요.</p>
             <div class="hero-actions">
-              <a class="action action-teacher" href="https://today.aywa.co.kr/login?callbackUrl=%2F">
+              <a class="action action-teacher" href="https://today.aywa.co.kr/login?callbackUrl=%2F" target="_top">
                 선생님 작업실 <span aria-hidden="true">↗</span>
               </a>
-              <a class="action action-student" href="https://today.aywa.co.kr/learn/login">
+              <a class="action action-student" href="https://today.aywa.co.kr/learn/login" target="_top">
                 학생 로그인 <span aria-hidden="true">↗</span>
               </a>
             </div>
           </div>
-
-          <figure class="hero-atlas">
-            <div class="atlas-scene">
-              <img class="atlas-terrain" src="../../../../public/images/journey/forest-board.webp" alt="" width="1240" height="1240" fetchpriority="high">
-              <div class="atlas-trail"></div>
-              <img class="atlas-cabin" src="../../../../public/images/journey/forest-base3.webp" alt="" width="384" height="384">
-              <img class="atlas-cart" src="../../../../public/images/journey/forest-left.webp" alt="" width="192" height="192">
-              <img class="atlas-guide" src="../../../../public/images/guides/marten/guide.webp" alt="" width="200" height="152">
-              <span class="atlas-place" aria-hidden="true">숲길 탐험</span>
-              <span class="atlas-compass" aria-hidden="true">N</span>
-              <a class="atlas-stop atlas-stop-concept" href="#concept" aria-label="개념 탐험 맛보기">개념 탐험</a>
-              <a class="atlas-stop atlas-stop-practice" href="#practice" aria-label="문제 풀이 맛보기">문제 풀이</a>
-              <a class="atlas-stop atlas-stop-memory" href="#memory" aria-label="기억 복습 맛보기">기억 복습</a>
-            </div>
-            <figcaption class="atlas-caption">
-              <span>지도에서 활동을 골라 보세요</span>
-              <a href="#sample">탐험 맛보기 <span aria-hidden="true">↓</span></a>
-            </figcaption>
-          </figure>
         </div>
+
+        <figure class="hero-atlas">
+          <div class="atlas-scene">
+            <img class="atlas-terrain" src="media/journey-atlas.webp" alt="" width="2098" height="749" fetchpriority="high">
+            <a class="atlas-stop atlas-stop-concept" href="#concept" aria-label="개념 탐험 맛보기">
+              <span class="atlas-pin" aria-hidden="true">01</span><span class="atlas-label">개념 탐험</span>
+            </a>
+            <a class="atlas-stop atlas-stop-practice" href="#practice" aria-label="문제 풀이 맛보기">
+              <span class="atlas-pin" aria-hidden="true">02</span><span class="atlas-label">문제 풀이</span>
+            </a>
+            <a class="atlas-stop atlas-stop-memory" href="#memory" aria-label="기억 복습 맛보기">
+              <span class="atlas-pin" aria-hidden="true">03</span><span class="atlas-label">기억 복습</span>
+            </a>
+          </div>
+          <figcaption class="container atlas-caption">
+            <span>지도에서 활동을 골라 보세요.</span>
+            <a href="#sample">탐험 맛보기 <span aria-hidden="true">↓</span></a>
+          </figcaption>
+        </figure>
       </section>
 
       <section id="sample" class="sample" aria-labelledby="sample-title">
         <div class="container">
           <div class="sample-heading">
             <div>
-              <p class="eyebrow"><span class="trail-mark" aria-hidden="true"></span> 탐험 맛보기</p>
+              <p class="eyebrow">탐험 맛보기</p>
               <h2 id="sample-title">같은 개념을<br>세 가지 활동으로.</h2>
             </div>
             <p>초등 5학년 ‘수의 범위’를 예로,<br> 개념을 배우고 문제를 푼 뒤 기억을 꺼내 보세요.</p>
@@ -78,13 +80,12 @@
 
           <div class="field-book" data-activity-book>
             <div class="book-tabs" aria-label="탐험 활동 예시">
-              <a id="concept-tab" href="#concept">개념 탐험</a>
-              <a id="practice-tab" href="#practice">문제 풀이</a>
-              <a id="memory-tab" href="#memory">기억 복습</a>
+              <a id="concept-tab" href="#concept"><span aria-hidden="true">01</span> 개념 탐험</a>
+              <a id="practice-tab" href="#practice"><span aria-hidden="true">02</span> 문제 풀이</a>
+              <a id="memory-tab" href="#memory"><span aria-hidden="true">03</span> 기억 복습</a>
             </div>
             <section id="concept" class="book-page book-concept" aria-labelledby="concept-title">
               <div class="book-scene">
-                <img class="book-landscape" src="../../../../public/images/journey/forest-board.webp" alt="" width="1240" height="1240" loading="lazy">
                 <img class="book-guide" src="../../../../public/images/guides/marten/guide.webp" alt="" width="200" height="152" loading="lazy">
               </div>
               <div class="book-copy">
@@ -99,7 +100,6 @@
             </section>
             <section id="practice" class="book-page book-practice" aria-labelledby="practice-title">
               <div class="book-scene">
-                <img class="book-landscape" src="../../../../public/images/journey/shapes-board.webp" alt="" width="1240" height="1240" loading="lazy">
                 <img class="book-guide" src="../../../../public/images/guides/wood-friend/guide.webp" alt="" width="200" height="152" loading="lazy">
               </div>
               <div class="book-copy">
@@ -114,7 +114,6 @@
             </section>
             <section id="memory" class="book-page book-memory" aria-labelledby="memory-title">
               <div class="book-scene">
-                <img class="book-landscape" src="../../../../public/images/journey/sky-board.webp" alt="" width="1240" height="1240" loading="lazy">
                 <img class="book-guide" src="../../../../public/images/guides/paper-swallow/guide.webp" alt="" width="200" height="152" loading="lazy">
               </div>
               <div class="book-copy">
@@ -135,10 +134,11 @@
       <section id="teachers" class="teacher" aria-labelledby="teacher-title">
         <div class="container teacher-inner">
           <div class="teacher-copy">
-            <p class="eyebrow"><span class="trail-mark" aria-hidden="true"></span> 선생님 안내</p>
+            <p class="eyebrow">선생님 안내</p>
             <h2 id="teacher-title">출발점을 정하고,<br>진도를 살펴보세요.</h2>
             <p>초등 3~6학년 학습 계획을 학생별로 설정하고, 학생의 학습 기록을 다음 수업에 참고할 수 있어요.</p>
-            <a class="action action-light" href="https://today.aywa.co.kr/login?callbackUrl=%2F">
+            <p>작업실에서는 PDF와 이미지의 문항을 검토하고, 문제은행에서 고른 문제와 함께 학습지를 만들 수 있어요.</p>
+            <a class="action action-light" href="https://today.aywa.co.kr/login?callbackUrl=%2F" target="_top">
               선생님 작업실 열기 <span aria-hidden="true">↗</span>
             </a>
           </div>
@@ -179,8 +179,8 @@
           오늘 수학<span class="brand-dot" aria-hidden="true">.</span>
         </a>
         <div class="footer-links">
-          <a href="https://today.aywa.co.kr/learn/login">학생 로그인</a>
-          <a href="index.html">시안 목록</a>
+          <a href="https://today.aywa.co.kr/learn/login" target="_top">학생 로그인</a>
+          <a href="index.html" target="_top">시안 목록</a>
         </div>
       </div>
     </footer>
