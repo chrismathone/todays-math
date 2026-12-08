@@ -6825,6 +6825,976 @@
         "f2": "직사각형 세 개를 같은 축척으로 나란히 그린 그림. [라벨로 적을 수] 각 직사각형 아래에 이름 «(가)», «(나)», «(다)». (가) 가로 «$3$», 세로 «$1$» · (나) 가로 «$6$», 세로 «$2$» · (다) 가로 «$6$», 세로 «$3$». [그리기용 수 — 라벨 없음] 라벨과 같은 길이로, 세 직사각형 모두 가로를 아래 변에 두고 밑변을 한 줄에 맞춘다. [표시] 각 직사각형의 왼쪽 아래 꼭짓점에 직각 표시. 어느 것이 닮았는지 나타내는 표시는 하지 않는다(원고가 이끄는 결론). 좌표축 · 눈금 없음.",
         "f3": "직육면체 두 개를 겨냥도로 나란히 그린 그림. [라벨로 적을 수] 왼쪽 아래에 «작은 직육면체», 오른쪽 아래에 «큰 직육면체». 작은 직육면체의 모서리에 가로 «$6$», 세로 «$3$», 높이 «$3$», 큰 직육면체의 모서리에 가로 «$8$», 세로 «$4$», 높이 «$4$». [그리기용 수 — 라벨 없음] 라벨과 같은 길이, 같은 축척, 같은 방향의 겨냥도(보이지 않는 모서리는 점선). 가로는 앞면 아래 모서리, 세로는 옆으로 들어가는 모서리, 높이는 앞면 세로 모서리. [표시] 두 직육면체의 앞면(가로 × 높이 면)을 옅은 같은 색으로 칠한다. 닮음비 · 비 라벨은 쓰지 않는다. 좌표축 · 눈금 없음."
       }
+    },
+    "07-01": {
+      "sectionSha256": "b3fdd39bbfbda9cba5008379b879e794a2b408fef72c9880e3a415964a1e03aa",
+      "blocks": [
+        {
+          "kind": "head",
+          "blockId": "b1",
+          "lessonTitle": "삼각형에서 평행선 사이의 선분의 길이의 비",
+          "covers": [],
+          "n": 1,
+          "title": "삼각형에서 평행선 사이의 선분의 길이의 비"
+        },
+        {
+          "kind": "text",
+          "blockId": "b2",
+          "lessonTitle": "삼각형에서 평행선 사이의 선분의 길이의 비",
+          "covers": [
+            "m2-07-01-c1",
+            "m2-07-01-o1",
+            "m2-07-01-xc1",
+            "m2-07-01-xc7",
+            "m2-07-01-xc8",
+            "m2-07-01-xo1",
+            "m2-07-01-xo7"
+          ],
+          "markdown": "$\\triangle ABC$의 변 $AB$, $AC$의 내부(두 끝점을 뺀 곳)에 있는 점 $D$, $E$에 대하여 $\\overline{DE}\\parallel\\overline{BC}$이면 $\\angle A$는 공통이고 동위각 $\\angle ADE$와 $\\angle ABC$의 크기가 같으므로 $\\triangle ADE\\backsim\\triangle ABC$ ($\\mathrm{AA}$ 닮음)이다."
+        },
+        {
+          "kind": "box",
+          "blockId": "b3",
+          "lessonTitle": "삼각형에서 평행선 사이의 선분의 길이의 비",
+          "covers": [
+            "m2-07-01-c2",
+            "m2-07-01-c3"
+          ],
+          "lines": [
+            "점 $D$, $E$가 변 $AB$, $AC$의 내부에 있고 $\\overline{DE}\\parallel\\overline{BC}$일 때 다음이 성립한다.",
+            "① $\\overline{AD}:\\overline{AB}=\\overline{AE}:\\overline{AC}=\\overline{DE}:\\overline{BC}$",
+            "② $\\overline{AD}:\\overline{DB}=\\overline{AE}:\\overline{EC}$"
+          ]
+        },
+        {
+          "kind": "figure",
+          "blockId": "b3f",
+          "lessonTitle": "삼각형에서 평행선 사이의 선분의 길이의 비",
+          "covers": [],
+          "ref": "f1"
+        },
+        {
+          "kind": "note",
+          "blockId": "b4",
+          "lessonTitle": "삼각형에서 평행선 사이의 선분의 길이의 비",
+          "covers": [
+            "m2-07-01-xo4"
+          ],
+          "markdown": "작은 삼각형과 처음 삼각형은 닮음이지만 크기가 달라 합동은 아니다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b5",
+          "lessonTitle": "삼각형에서 평행선 사이의 선분의 길이의 비",
+          "covers": [
+            "m2-07-01-c6",
+            "m2-07-01-o3",
+            "m2-07-01-xo16",
+            "m2-07-01-xc12"
+          ],
+          "markdown": "평행한 두 선분의 비는 꼭짓점 $A$에서 잰 비와 같아 $\\overline{AD}:\\overline{AB}=\\overline{DE}:\\overline{BC}$이다. $\\overline{AD}:\\overline{DB}$는 남은 조각의 비이므로 닮음비가 아니다. $\\overline{AD}:\\overline{DB}=m:n$이면 $\\overline{DE}:\\overline{BC}=m:(m+n)$이다. 이 꼴은 $D$가 변 $AB$의 내부에 있어 $\\overline{AB}=\\overline{AD}+\\overline{DB}$일 때 쓴다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b6",
+          "lessonTitle": "삼각형에서 평행선 사이의 선분의 길이의 비",
+          "covers": [
+            "m2-07-01-a1",
+            "m2-07-01-xc4"
+          ],
+          "markdown": "②가 성립하는 것은 두 변이 꼭짓점 $A$에서 같은 비율로 잘려, 남은 조각도 변 전체의 같은 비율이기 때문이다. 조각의 비는 두 변에서 꼭짓점 쪽 조각을 먼저 쓰는 차례를 맞춘다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b7",
+          "lessonTitle": "삼각형에서 평행선 사이의 선분의 길이의 비",
+          "covers": [
+            "m2-07-01-o2",
+            "m2-07-01-xc6",
+            "m2-07-01-xc9",
+            "m2-07-01-xc11"
+          ],
+          "markdown": "$\\overline{AD}=4$, $\\overline{DB}=6$, $\\overline{AE}=6$, $\\overline{BC}=20$ : $4:10=\\overline{DE}:20$이므로 $\\overline{DE}=8$이고, $2:3=6:\\overline{EC}$이므로 $\\overline{EC}=9$이다. $\\overline{AD}:\\overline{DB}=2:3$이지만 $\\overline{DE}:\\overline{BC}=8:20=2:5$이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b8",
+          "lessonTitle": "삼각형에서 평행선 사이의 선분의 길이의 비",
+          "covers": [
+            "m2-07-01-a2"
+          ],
+          "markdown": "둘레의 비도 닮음비와 같다. 위에서 $\\triangle ADE$의 둘레는 $4+6+8=18$, $\\triangle ABC$의 둘레는 $10+15+20=45$이고 $18:45=2:5$이다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b9",
+          "lessonTitle": "삼각형에서 평행선 사이의 선분의 길이의 비",
+          "covers": [
+            "m2-07-01-c2",
+            "m2-07-01-c3",
+            "m2-07-01-c6"
+          ],
+          "label": "예제 1",
+          "problem": "$\\overline{DE}\\parallel\\overline{BC}$이고 $\\overline{AD}=5$, $\\overline{DB}=10$, $\\overline{AE}=4$, $\\overline{BC}=18$일 때 $\\overline{EC}$와 $\\overline{DE}$의 길이를 구하시오.",
+          "solution": "$\\overline{AD}:\\overline{DB}=\\overline{AE}:\\overline{EC}$이므로 $5:10=4:\\overline{EC}$, $\\overline{EC}=8$이다. $\\overline{DE}:\\overline{BC}$는 $\\overline{AD}:\\overline{AB}=5:15=1:3$과 같으므로 $\\overline{DE}=6$이다. 두 길이는 양수이고 $5:10=4:8$, $5:15=6:18$로 처음 비례식에 맞는다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b10",
+          "lessonTitle": "연장선 위의 평행선",
+          "covers": [],
+          "n": 2,
+          "title": "연장선 위의 평행선"
+        },
+        {
+          "kind": "text",
+          "blockId": "b11",
+          "lessonTitle": "연장선 위의 평행선",
+          "covers": [
+            "m2-07-01-c4",
+            "m2-07-01-xc10",
+            "m2-07-01-xc17",
+            "m2-07-01-xo10",
+            "m2-07-01-xo18"
+          ],
+          "markdown": "$\\overline{BA}$, $\\overline{CA}$의 연장선 위에 $D$, $E$가 있고 $\\overline{DE}\\parallel\\overline{BC}$이면, 맞꼭지각 $\\angle DAE$와 $\\angle BAC$가 같고 엇각이 같으므로 두 삼각형은 $\\mathrm{AA}$ 닮음이다. 따라서 $\\overline{AD}:\\overline{AB}=\\overline{AE}:\\overline{AC}=\\overline{DE}:\\overline{BC}$가 성립한다. 이때 $D$는 변 $AB$의 내부에 있지 않으므로 $m:(m+n)$ 꼴은 쓰지 않는다."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b11f",
+          "lessonTitle": "연장선 위의 평행선",
+          "covers": [],
+          "ref": "f2",
+          "caption": "꼭짓점 $A$ 너머 연장선 위의 점 $D$, $E$"
+        },
+        {
+          "kind": "see",
+          "blockId": "b12",
+          "lessonTitle": "연장선 위의 평행선",
+          "covers": [],
+          "markdown": "$\\overline{AB}=8$, $\\overline{AC}=10$, $\\overline{BC}=12$, $\\overline{AD}=4$ : $4:8=5:10=6:12$이므로 $\\overline{AE}=5$, $\\overline{DE}=6$이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b13",
+          "lessonTitle": "평행선이 되는 조건",
+          "covers": [],
+          "n": 3,
+          "title": "평행선이 되는 조건"
+        },
+        {
+          "kind": "box",
+          "blockId": "b14",
+          "lessonTitle": "평행선이 되는 조건",
+          "covers": [
+            "m2-07-01-c5",
+            "m2-07-01-o4"
+          ],
+          "lines": [
+            "삼각형의 두 변의 내부를 같은 꼭짓점 쪽에서부터 같은 비로 나누는 두 점을 이으면, 그 선분과 셋째 변은 평행하다."
+          ]
+        },
+        {
+          "kind": "figure",
+          "blockId": "b14f",
+          "lessonTitle": "평행선이 되는 조건",
+          "covers": [],
+          "ref": "f3",
+          "caption": "두 변 $AB$, $AC$ 위의 점 $D$, $E$와 네 조각의 길이"
+        },
+        {
+          "kind": "steps",
+          "blockId": "b15",
+          "lessonTitle": "평행선이 되는 조건",
+          "covers": [
+            "m2-07-01-a3",
+            "m2-07-01-xc21",
+            "m2-07-01-xo23"
+          ],
+          "items": [
+            "$\\overline{AD}=3$, $\\overline{DB}=6$, $\\overline{AE}=4$, $\\overline{EC}=8$이면 조각의 비가 둘 다 $1:2$이므로 $\\overline{AD}:\\overline{AB}=\\overline{AE}:\\overline{AC}=1:3$이다.",
+            "$\\angle A$가 공통이므로 $\\mathrm{SAS}$ 닮음이다.",
+            "동위각 $\\angle ADE$와 $\\angle ABC$의 크기가 같으므로 $\\overline{DE}\\parallel\\overline{BC}$이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b16",
+          "lessonTitle": "평행선이 되는 조건",
+          "covers": [
+            "m2-07-01-xc14"
+          ],
+          "markdown": "조각의 비가 다르면 평행하지 않다. $\\overline{AC}=12$에서 $\\overline{AE}=5$이면 $\\overline{EC}=7$이고, $5:7$은 $1:2$와 다르므로 $\\overline{DE}$와 $\\overline{BC}$는 평행하지 않다."
+        }
+      ],
+      "figureRequests": {
+        "f1": "삼각형과 평행선. [라벨로 적을 수] 꼭짓점 이름 $A$, $B$, $C$, $D$, $E$. 길이 라벨 $\\overline{AD}$ «$4$», $\\overline{DB}$ «$6$», $\\overline{AE}$ «$6$», $\\overline{BC}$ «$20$». [그리기용 수 — 라벨 없음] $\\triangle ABC$ 를 꼭짓점 $A$ 위, $B$ 왼쪽 아래, $C$ 오른쪽 아래에 두고 $\\overline{AB}=10$, $\\overline{AC}=15$, $\\overline{BC}=20$ 의 비로 그린다. $D$ 는 $\\overline{AB}$ 위 $\\overline{AD}=4$ 인 점, $E$ 는 $\\overline{AC}$ 위 $\\overline{AE}=6$ 인 점이고 선분 $DE$ 를 긋는다($\\overline{EC}=9$, $\\overline{DE}=8$ 은 원고에서 구하는 답이라 라벨로 쓰지 않는다). [표시] $\\overline{DE}$ 와 $\\overline{BC}$ 에 같은 평행 표시(화살표 하나씩). 좌표축 · 눈금 없음.",
+        "f2": "연장선 위의 평행선(모래시계 꼴). [라벨로 적을 수] 꼭짓점 이름 $A$, $B$, $C$, $D$, $E$. 길이 라벨 $\\overline{AB}$ «$8$», $\\overline{AC}$ «$10$», $\\overline{BC}$ «$12$», $\\overline{AD}$ «$4$». [그리기용 수 — 라벨 없음] $\\triangle ABC$ 를 $\\overline{AB}=8$, $\\overline{AC}=10$, $\\overline{BC}=12$ 로 그리고 밑변 $BC$ 를 아래에 둔다. $D$ 는 $\\overline{BA}$ 의 연장선 위 $A$ 너머 $\\overline{AD}=4$ 인 점, $E$ 는 $\\overline{CA}$ 의 연장선 위 $A$ 너머 $\\overline{AE}=5$ 인 점이고 선분 $DE$($=6$)를 긋는다($\\overline{AE}=5$, $\\overline{DE}=6$ 은 원고에서 구하는 답이라 라벨로 쓰지 않는다). [표시] $\\overline{DE}$ 와 $\\overline{BC}$ 에 같은 평행 표시, 맞꼭지각 $\\angle DAE$ 와 $\\angle BAC$ 에 같은 각 표시. 좌표축 · 눈금 없음.",
+        "f3": "평행선이 되는 조건. [라벨로 적을 수] 꼭짓점 이름 $A$, $B$, $C$, $D$, $E$. 길이 라벨 $\\overline{AD}$ «$3$», $\\overline{DB}$ «$6$», $\\overline{AE}$ «$4$», $\\overline{EC}$ «$8$». [그리기용 수 — 라벨 없음] $\\triangle ABC$ 를 $\\overline{AB}=9$, $\\overline{AC}=12$, $\\overline{BC}=14$ 로 그리고 밑변 $BC$ 를 아래에 둔다. $D$ 는 $\\overline{AB}$ 위 $\\overline{AD}=3$ 인 점, $E$ 는 $\\overline{AC}$ 위 $\\overline{AE}=4$ 인 점이고 선분 $DE$ 를 긋는다. [표시] 평행 표시는 하지 않는다 — $\\overline{DE}\\parallel\\overline{BC}$ 는 이 그림으로 보일 결론이다. 좌표축 · 눈금 없음."
+      }
+    },
+    "07-04": {
+      "sectionSha256": "714d64c7113be3aea5b130634c206d1b54060c0f009c596c9b87ad81d3d0dcc9",
+      "blocks": [
+        {
+          "kind": "head",
+          "blockId": "b1",
+          "lessonTitle": "삼각형의 두 변의 중점을 연결한 선분의 성질",
+          "covers": [],
+          "n": 1,
+          "title": "삼각형의 두 변의 중점을 연결한 선분의 성질"
+        },
+        {
+          "kind": "box",
+          "blockId": "b2",
+          "lessonTitle": "삼각형의 두 변의 중점을 연결한 선분의 성질",
+          "covers": [
+            "m2-07-04-c1",
+            "m2-07-04-o1",
+            "m2-07-04-xc1",
+            "m2-07-04-xc5",
+            "m2-07-04-xc6"
+          ],
+          "lines": [
+            "**중점** : 선분 위에 있으면서 양 끝 점에서 같은 거리에 있는 점",
+            "$\\overline{AB}$의 중점이 $M$이면 $\\overline{AM}=\\overline{MB}$이고 두 조각의 비는 $1:1$이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b3",
+          "lessonTitle": "삼각형의 두 변의 중점을 연결한 선분의 성질",
+          "covers": [
+            "m2-07-04-xo2",
+            "m2-07-04-xo8"
+          ],
+          "markdown": "한쪽 끝 점이나 선분을 $1:2$로 나누는 점은 조각의 길이가 달라 중점이 아니다."
+        },
+        {
+          "kind": "box",
+          "blockId": "b4",
+          "lessonTitle": "삼각형의 두 변의 중점을 연결한 선분의 성질",
+          "covers": [
+            "m2-07-04-c2",
+            "m2-07-04-xc3"
+          ],
+          "lines": [
+            "삼각형의 두 변의 중점을 이은 선분은 셋째 변과 평행하고, 길이는 셋째 변의 절반이다.",
+            "$\\overline{MN}\\parallel\\overline{BC}$"
+          ]
+        },
+        {
+          "kind": "figure",
+          "blockId": "b5",
+          "lessonTitle": "삼각형의 두 변의 중점을 연결한 선분의 성질",
+          "covers": [],
+          "ref": "f1"
+        },
+        {
+          "kind": "text",
+          "blockId": "b6",
+          "lessonTitle": "삼각형의 두 변의 중점을 연결한 선분의 성질",
+          "covers": [
+            "m2-07-04-a1",
+            "m2-07-04-xc10",
+            "m2-07-04-xc11",
+            "m2-07-04-xo10",
+            "m2-07-04-xa11"
+          ],
+          "markdown": "$\\overline{AM}:\\overline{AB}=\\overline{AN}:\\overline{AC}=1:2$이고 $\\angle A$가 공통이므로 $\\triangle AMN$과 $\\triangle ABC$는 $\\mathrm{SAS}$ 닮음이고 닮음비는 $1:2$이다. $\\angle AMN=\\angle ABC$이므로 $\\overline{MN}\\parallel\\overline{BC}$이다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b7",
+          "lessonTitle": "삼각형의 두 변의 중점을 연결한 선분의 성질",
+          "covers": [
+            "m2-07-04-o2",
+            "m2-07-04-xo6"
+          ],
+          "markdown": "$\\overline{AB}=18$, $\\overline{AC}=26$, $\\overline{BC}=22$ : $\\overline{MN}=\\frac{1}{2}\\overline{BC}=11$이다. $\\overline{MN}$은 $\\overline{BC}$와 평행하지만 길이는 같지 않다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b8",
+          "lessonTitle": "삼각형의 두 변의 중점을 연결한 선분의 성질",
+          "covers": [
+            "m2-07-04-xc9",
+            "m2-07-04-xo7",
+            "m2-07-04-xo3",
+            "m2-07-04-xo12",
+            "m2-07-04-xc4"
+          ],
+          "markdown": "견주는 변은 두 중점을 이은 선분과 만나지 않는 나머지 변이다. 둔각삼각형에서도 성립하고, 두 중점을 이은 선분에 $2$를 곱하면 나머지 변의 길이가 된다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b9",
+          "lessonTitle": "삼각형의 두 변의 중점을 연결한 선분의 성질",
+          "covers": [
+            "m2-07-04-xo17"
+          ],
+          "markdown": "셋째 변과 평행하다는 것만으로 양 끝이 중점인 것은 아니다. 꼭짓점 $A$ 쪽에서부터 두 변을 $1:2$로 나누는 점끼리 이어도 평행하다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b10",
+          "lessonTitle": "한 변의 중점을 지나는 평행선",
+          "covers": [],
+          "n": 2,
+          "title": "한 변의 중점을 지나는 평행선"
+        },
+        {
+          "kind": "box",
+          "blockId": "b11",
+          "lessonTitle": "한 변의 중점을 지나는 평행선",
+          "covers": [
+            "m2-07-04-c3",
+            "m2-07-04-o3"
+          ],
+          "lines": [
+            "삼각형에서 한 변의 중점을 지나 다른 한 변에 평행하게 그은 직선은 나머지 한 변의 중점을 지난다."
+          ]
+        },
+        {
+          "kind": "figure",
+          "blockId": "b12",
+          "lessonTitle": "한 변의 중점을 지나는 평행선",
+          "covers": [],
+          "ref": "f2"
+        },
+        {
+          "kind": "see",
+          "blockId": "b13",
+          "lessonTitle": "한 변의 중점을 지나는 평행선",
+          "covers": [
+            "m2-07-04-xc12"
+          ],
+          "markdown": "$M$을 지나 $\\overline{BC}$에 평행한 직선이 $\\overline{AC}$와 만나는 점이 $N$이다. $\\overline{AM}:\\overline{MB}=1:1$이고 $\\overline{MN}\\parallel\\overline{BC}$이므로 $\\overline{AN}:\\overline{NC}=1:1$이다. $\\overline{AC}=26$이면 $\\overline{AN}=13$이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b14",
+          "lessonTitle": "세 변의 중점을 이어 만든 삼각형",
+          "covers": [],
+          "n": 3,
+          "title": "세 변의 중점을 이어 만든 삼각형"
+        },
+        {
+          "kind": "box",
+          "blockId": "b15",
+          "lessonTitle": "세 변의 중점을 이어 만든 삼각형",
+          "covers": [
+            "m2-07-04-c5",
+            "m2-07-04-xc13",
+            "m2-07-04-xc17"
+          ],
+          "lines": [
+            "세 변의 중점을 이어 만든 삼각형의 각 변은 나란한 원래 변의 절반이다.",
+            "그 둘레의 길이는 처음 삼각형의 둘레의 절반이다.",
+            "처음 삼각형은 $\\mathrm{SSS}$ 합동인 네 삼각형으로 나뉜다."
+          ]
+        },
+        {
+          "kind": "figure",
+          "blockId": "b16",
+          "lessonTitle": "세 변의 중점을 이어 만든 삼각형",
+          "covers": [],
+          "ref": "f3"
+        },
+        {
+          "kind": "see",
+          "blockId": "b17",
+          "lessonTitle": "세 변의 중점을 이어 만든 삼각형",
+          "covers": [
+            "m2-07-04-a2",
+            "m2-07-04-xc7",
+            "m2-07-04-xc8",
+            "m2-07-04-xc14",
+            "m2-07-04-xo9",
+            "m2-07-04-xo5"
+          ],
+          "markdown": "$\\overline{AB}=18$, $\\overline{BC}=22$, $\\overline{CA}=26$ : 세 변 $\\overline{BC}$, $\\overline{CA}$, $\\overline{AB}$의 중점 $D$, $E$, $F$를 이은 선분 셋으로 생긴 삼각형의 변은 $9$, $11$, $13$이고 $9+11+13=33$은 $18+22+26=66$의 절반이다. 대응변의 비가 모두 $1:2$이므로 처음 삼각형과 $\\mathrm{SSS}$ 닮음이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b18",
+          "lessonTitle": "세 변의 중점을 이어 만든 삼각형",
+          "covers": [
+            "m2-07-04-o4",
+            "m2-07-04-xc24",
+            "m2-07-04-xo21",
+            "m2-07-04-xo16"
+          ],
+          "markdown": "가운데 삼각형은 합동인 네 삼각형 가운데 하나이므로 넓이는 처음 삼각형의 절반이 아니라 $\\frac{1}{4}$이다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b19",
+          "lessonTitle": "세 변의 중점을 이어 만든 삼각형",
+          "covers": [
+            "m2-07-04-c5",
+            "m2-07-04-o4"
+          ],
+          "label": "예제 1",
+          "problem": "세 변의 길이가 $16$, $24$, $30$인 삼각형에서 세 변의 중점을 이어 만든 삼각형의 둘레를 구하고, 그 넓이가 처음 삼각형의 몇 배인지 까닭과 함께 쓰시오.",
+          "solution": "각 변이 원래 변의 절반이므로 둘레는 $8+12+15=35$이다. 세 중점을 이으면 처음 삼각형이 합동인 네 삼각형으로 나뉘므로 넓이는 처음의 $\\frac{1}{4}$배이다. 세 길이 $8$, $12$, $15$는 양수이고, 처음 둘레가 $16+24+30=70$이므로 $35=\\frac{70}{2}$로 맞는다. 합동인 네 조각의 넓이를 합치면 처음 넓이의 $4\\times\\frac{1}{4}=1$배로 처음 넓이가 된다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b20",
+          "lessonTitle": "사다리꼴의 두 변의 중점을 연결한 선분의 성질",
+          "covers": [],
+          "n": 4,
+          "title": "사다리꼴의 두 변의 중점을 연결한 선분의 성질"
+        },
+        {
+          "kind": "box",
+          "blockId": "b21",
+          "lessonTitle": "사다리꼴의 두 변의 중점을 연결한 선분의 성질",
+          "covers": [
+            "m2-07-04-c4"
+          ],
+          "lines": [
+            "사다리꼴에서 두 밑변을 뺀 나머지 두 변의 중점을 이은 선분은 두 밑변과 평행하고, 길이는 두 밑변의 길이의 합의 절반이다."
+          ]
+        },
+        {
+          "kind": "figure",
+          "blockId": "b22",
+          "lessonTitle": "사다리꼴의 두 변의 중점을 연결한 선분의 성질",
+          "covers": [],
+          "ref": "f4"
+        },
+        {
+          "kind": "steps",
+          "blockId": "b23",
+          "lessonTitle": "사다리꼴의 두 변의 중점을 연결한 선분의 성질",
+          "covers": [
+            "m2-07-04-a3",
+            "m2-07-04-xc18"
+          ],
+          "items": [
+            "대각선 $AC$의 중점을 $P$라 하면 $\\triangle ABC$에서 $\\overline{MP}=\\frac{1}{2}\\times16=8$, $\\triangle ACD$에서 $\\overline{PN}=\\frac{1}{2}\\times12=6$이다.",
+            "$\\overline{MP}$는 $\\overline{BC}$에, $\\overline{PN}$은 $\\overline{AD}$에 평행하고 두 밑변이 평행하므로 $M$, $P$, $N$은 한 직선 위에 있다.",
+            "사다리꼴은 볼록하므로 대각선 $AC$가 $\\triangle ABC$와 $\\triangle ACD$를 가르고, $M$과 $N$은 직선 $AC$의 서로 반대쪽에 있다. 따라서 같은 직선 위의 $P$는 $M$과 $N$ 사이에 있다.",
+            "$\\overline{MN}=8+6=14$이고 $\\frac{12+16}{2}=14$와 같다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b24",
+          "lessonTitle": "사다리꼴의 두 변의 중점을 연결한 선분의 성질",
+          "covers": [
+            "m2-07-04-xo19",
+            "m2-07-04-xc19"
+          ],
+          "markdown": "두 밑변의 차의 절반 $\\frac{16-12}{2}=2$가 아니라 합의 절반이다. 거꾸로 $\\overline{MN}$과 한 밑변을 알면 $2\\times14-12=16$처럼 다른 밑변을 구한다."
+        }
+      ],
+      "figureRequests": {
+        "f1": "삼각형의 두 변의 중점을 이은 선분. [라벨로 적을 수] 꼭짓점 이름 $A$, $B$, $C$, 점 $M$, $N$. 길이 라벨 $\\overline{AB}$ «$18$», $\\overline{AC}$ «$26$», $\\overline{BC}$ «$22$». [그리기용 수 — 라벨 없음] $B=(0,0)$, $C=(22,0)$, $A$ 는 $B$ 에서 거리 $18$, $C$ 에서 거리 $26$ 인 점 가운데 위쪽 점. $M$ 은 $\\overline{AB}$ 의 중점, $N$ 은 $\\overline{AC}$ 의 중점이고 선분 $MN$ 을 긋는다($\\overline{MN}=11$ 은 원고에서 구하는 답이라 라벨로 쓰지 않는다). [표시] $\\overline{AM}$, $\\overline{MB}$ 에 같은 길이 표시(눈금 하나씩), $\\overline{AN}$, $\\overline{NC}$ 에 같은 길이 표시(눈금 둘씩). $\\overline{MN}$ 과 $\\overline{BC}$ 의 평행 표시는 하지 않는다 — 원고가 이끄는 결론이다. 좌표축 · 눈금 없음.",
+        "f2": "한 변의 중점을 지나는 평행선. [라벨로 적을 수] 꼭짓점 이름 $A$, $B$, $C$, 점 $M$, $N$. 길이 라벨 $\\overline{AC}$ «$26$». [그리기용 수 — 라벨 없음] f1 과 같은 삼각형 $B=(0,0)$, $C=(22,0)$, $A$ 는 $B$ 에서 거리 $18$, $C$ 에서 거리 $26$ 인 위쪽 점. $M$ 은 $\\overline{AB}$ 의 중점, $N$ 은 $M$ 을 지나 $\\overline{BC}$ 에 평행한 직선과 $\\overline{AC}$ 의 교점이고 선분 $MN$ 을 긋는다($\\overline{AN}=\\overline{NC}=13$ 은 원고에서 구하는 값이라 라벨로 쓰지 않는다). [표시] $\\overline{AM}$, $\\overline{MB}$ 에 같은 길이 표시(눈금 하나씩). $\\overline{MN}$ 과 $\\overline{BC}$ 에 같은 평행 표시(화살표 하나씩). $\\overline{AN}=\\overline{NC}$ 의 같은 길이 표시는 하지 않는다 — 원고가 이끄는 결론이다. 좌표축 · 눈금 없음.",
+        "f3": "세 변의 중점을 이어 만든 삼각형. [라벨로 적을 수] 꼭짓점 이름 $A$, $B$, $C$, 점 $D$, $E$, $F$. 길이 라벨 $\\overline{AB}$ «$18$», $\\overline{BC}$ «$22$», $\\overline{CA}$ «$26$». [그리기용 수 — 라벨 없음] f1 과 같은 삼각형 $B=(0,0)$, $C=(22,0)$, $A$ 는 $B$ 에서 거리 $18$, $C$ 에서 거리 $26$ 인 위쪽 점. $D$, $E$, $F$ 는 차례로 $\\overline{BC}$, $\\overline{CA}$, $\\overline{AB}$ 의 중점이고 $\\triangle DEF$ 를 긋는다($\\overline{EF}=11$, $\\overline{FD}=13$, $\\overline{DE}=9$ 는 원고에서 구하는 값이라 라벨로 쓰지 않는다). $\\triangle DEF$ 안을 옅게 칠한다. [표시] 각 변의 두 조각에 같은 길이 표시($\\overline{AB}$ 쪽 눈금 하나, $\\overline{BC}$ 쪽 눈금 둘, $\\overline{CA}$ 쪽 눈금 셋). 평행 표시 · 합동 표시는 하지 않는다. 좌표축 · 눈금 없음.",
+        "f4": "사다리꼴의 두 옆변의 중점을 이은 선분과 대각선. [라벨로 적을 수] 꼭짓점 이름 $A$, $B$, $C$, $D$, 점 $M$, $N$, $P$. 길이 라벨 $\\overline{AD}$ «$12$», $\\overline{BC}$ «$16$». [그리기용 수 — 라벨 없음] $B=(0,0)$, $C=(16,0)$, $A=(1,8)$, $D=(13,8)$. $M$ 은 $\\overline{AB}$ 의 중점, $N$ 은 $\\overline{DC}$ 의 중점, $P$ 는 대각선 $AC$ 의 중점이다. 선분 $MN$ 은 실선, 대각선 $AC$ 는 점선($\\overline{MP}=8$, $\\overline{PN}=6$, $\\overline{MN}=14$ 는 원고에서 구하는 값이라 라벨로 쓰지 않는다). [표시] $\\overline{AD}$ 와 $\\overline{BC}$ 에 같은 평행 표시(화살표 하나씩). $\\overline{AM}=\\overline{MB}$ 에 눈금 하나, $\\overline{DN}=\\overline{NC}$ 에 눈금 둘, $\\overline{AP}=\\overline{PC}$ 에 눈금 셋. $\\overline{MN}$ 의 평행 표시는 하지 않는다 — 원고가 이끄는 결론이다. 좌표축 · 눈금 없음."
+      }
+    },
+    "07-05": {
+      "sectionSha256": "f89da8c4cc8b31e86631a7b160cb4fb9299f5b622fc9525e8c134bce3c3a3ae4",
+      "blocks": [
+        {
+          "kind": "head",
+          "blockId": "b1",
+          "lessonTitle": "중선",
+          "covers": [],
+          "n": 1,
+          "title": "중선"
+        },
+        {
+          "kind": "text",
+          "blockId": "b2",
+          "lessonTitle": "중선",
+          "covers": [
+            "m2-07-05-c1",
+            "m2-07-05-xc1",
+            "m2-07-05-xc8"
+          ],
+          "markdown": "삼각형의 한 꼭짓점에서 맞은편 변으로 긋는 선분 가운데, 그 변을 반으로 나누는 점으로 긋는 것을 따로 이름 붙인다."
+        },
+        {
+          "kind": "box",
+          "blockId": "b3",
+          "lessonTitle": "중선",
+          "covers": [
+            "m2-07-05-c1",
+            "m2-07-05-c4",
+            "m2-07-05-o1",
+            "m2-07-05-o3"
+          ],
+          "lines": [
+            "**중선** : 삼각형의 꼭짓점 하나와 그 맞은편 변의 중점을 이은 선분",
+            "꼭짓점마다 하나씩 그을 수 있으므로 삼각형의 중선은 세 개이다.",
+            "**삼각형의 중선의 성질** : 중선으로 나뉜 두 삼각형은 밑변의 길이와 높이가 각각 같으므로 넓이가 같다."
+          ]
+        },
+        {
+          "kind": "see",
+          "blockId": "b4",
+          "lessonTitle": "중선",
+          "covers": [
+            "m2-07-05-xc15"
+          ],
+          "markdown": "넓이가 $42$인 $\\triangle ABC$에서 중선 $\\overline{AD}$로 나뉜 두 삼각형의 넓이는 $42\\div2=21$씩이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b5",
+          "lessonTitle": "중선",
+          "covers": [
+            "m2-07-05-xc2",
+            "m2-07-05-xo2",
+            "m2-07-05-xo4"
+          ],
+          "markdown": "중선의 한 끝은 꼭짓점이고 다른 끝은 반드시 맞은편 변의 중점이다. 맞은편 변의 아무 점으로 그은 선분은 중선이 아니다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b6",
+          "lessonTitle": "중선",
+          "covers": [
+            "m2-07-05-xc3",
+            "m2-07-05-xc4",
+            "m2-07-05-xo5",
+            "m2-07-05-xo9"
+          ],
+          "markdown": "중선은 맞은편 변의 중점으로 가고, 각의 이등분선은 꼭짓점의 각을 반으로 나누며, 높이는 맞은편 변이나 그 연장선에 수직으로 내린 선분이다. 대개는 셋이 서로 다르다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b7",
+          "lessonTitle": "중선",
+          "covers": [
+            "m2-07-05-a1"
+          ],
+          "markdown": "$\\overline{AB}=\\overline{AC}$인 이등변삼각형에서 $A$로부터 그은 중선 $\\overline{AD}$는 높이와 겹친다. $\\triangle ABD\\equiv\\triangle ACD$ ($\\mathrm{SSS}$ 합동)이므로 $\\angle ADB=\\angle ADC$이고, 둘의 합이 $180^\\circ$이므로 각각 $90^\\circ$이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b8",
+          "lessonTitle": "무게중심",
+          "covers": [],
+          "n": 2,
+          "title": "무게중심"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b9",
+          "lessonTitle": "무게중심",
+          "covers": [],
+          "ref": "f1"
+        },
+        {
+          "kind": "text",
+          "blockId": "b10",
+          "lessonTitle": "무게중심",
+          "covers": [
+            "m2-07-05-xc22"
+          ],
+          "markdown": "그림에서 $D$, $E$는 두 변의 중점이므로 $\\overline{DE}\\parallel\\overline{AB}$, $\\overline{DE}=\\frac{1}{2}\\overline{AB}$이다. 엇각끼리 크기가 같으므로 $\\triangle GAB\\backsim\\triangle GDE$ ($\\mathrm{AA}$ 닮음)이고, 닮음비는 $\\overline{AB}:\\overline{DE}=2:1$이다."
+        },
+        {
+          "kind": "box",
+          "blockId": "b11",
+          "lessonTitle": "무게중심",
+          "covers": [
+            "m2-07-05-c5",
+            "m2-07-05-xo7",
+            "m2-07-05-xo12",
+            "m2-07-05-xc7"
+          ],
+          "lines": [
+            "**삼각형의 무게중심의 성질** : 두 중선이 만나는 점은 각 중선을 꼭짓점 쪽에서부터 $2:1$로 나눈다.",
+            "$\\overline{AG}:\\overline{GD}=\\overline{BG}:\\overline{GE}=2:1$"
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b12",
+          "lessonTitle": "무게중심",
+          "covers": [
+            "m2-07-05-a3",
+            "m2-07-05-c3",
+            "m2-07-05-xc5",
+            "m2-07-05-xo1",
+            "m2-07-05-xo6"
+          ],
+          "markdown": "$\\overline{AB}$의 중점을 $F$라 하면 $\\overline{CF}$가 셋째 중선이다. $\\overline{CF}$와 $\\overline{AD}$의 교점도 같은 까닭으로 $\\overline{AD}$를 $A$ 쪽에서부터 $2:1$로 나누는 점이다. $\\overline{AD}$ 위에 그런 점은 하나뿐이므로 $G$와 같은 점이고, 세 중선은 한 점에서 만난다. 따라서 두 중선만 그어도 그 점을 찾을 수 있다."
+        },
+        {
+          "kind": "box",
+          "blockId": "b13",
+          "lessonTitle": "무게중심",
+          "covers": [
+            "m2-07-05-c2"
+          ],
+          "lines": [
+            "**무게중심** : 삼각형의 세 중선이 만나는 한 점"
+          ]
+        },
+        {
+          "kind": "see",
+          "blockId": "b14",
+          "lessonTitle": "무게중심",
+          "covers": [
+            "m2-07-05-xc9",
+            "m2-07-05-xc10",
+            "m2-07-05-xc11",
+            "m2-07-05-xc12"
+          ],
+          "markdown": "$\\overline{AD}=12$, $\\overline{GE}=7$ : $\\overline{AG}=12\\times\\frac{2}{3}=8$, $\\overline{GD}=12\\times\\frac{1}{3}=4$, $\\overline{BE}=7\\times3=21$, $\\overline{BG}=7\\times2=14$이다. 긴 조각에서 $14\\times\\frac{3}{2}=21$로도 중선을 되찾을 수 있다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b15",
+          "lessonTitle": "무게중심",
+          "covers": [
+            "m2-07-05-o2",
+            "m2-07-05-xo17",
+            "m2-07-05-xc13",
+            "m2-07-05-xc21"
+          ],
+          "markdown": "무게중심은 중선의 중점이 아니다. 중선을 삼등분하는 두 점 가운데 꼭짓점에서 더 먼 점, 곧 꼭짓점에서 삼분의 이만큼 간 점이다. 위에서 $\\overline{AG}=8$, $\\overline{GD}=4$이고, 두 조각의 차 $8-4=4$는 짧은 조각의 길이와 같다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b16",
+          "lessonTitle": "무게중심",
+          "covers": [
+            "m2-07-05-o4",
+            "m2-07-05-xo14",
+            "m2-07-05-xc14",
+            "m2-07-05-xo25",
+            "m2-07-05-xo23"
+          ],
+          "markdown": "무게중심에서 세 꼭짓점까지의 거리는 같지 않을 수 있다. 위에서 $\\overline{AG}=8$, $\\overline{BG}=14$이다. 세 꼭짓점에서 거리가 같은 점은 외심이고, 외심은 세 변의 수직이등분선 위에 있다. 무게중심과 외심이 겹친다면, 중선 $\\overline{AD}$는 대변의 중점 $D$와 외심이라는 서로 다른 두 점을 지나므로 $\\overline{BC}$의 수직이등분선과 같은 직선이다. 그러면 $A$도 그 위에 있어 $\\overline{AB}=\\overline{AC}$이고, 중선 $\\overline{BE}$로 같은 방법을 쓰면 $\\overline{BA}=\\overline{BC}$이므로 정삼각형이다. 거꾸로 정삼각형에서는 이등변삼각형에서처럼 각 중선이 대변의 수직이등분선이므로 두 점이 겹친다. 따라서 무게중심과 외심은 정삼각형에서만 겹친다. $2:1$은 한 중선 안의 두 조각을 견준 비이며, 길이가 다른 두 중선에서는 $8:14=4:7$, $12:21=4:7$처럼 꼭짓점 쪽 조각의 비가 중선의 비와 같다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b17",
+          "lessonTitle": "무게중심",
+          "covers": [
+            "m2-07-05-xc6",
+            "m2-07-05-xo3",
+            "m2-07-05-xa8"
+          ],
+          "markdown": "무게중심은 중선의 양 끝 사이에 있고 중선은 삼각형 안을 지나므로, 둔각삼각형에서도 무게중심은 삼각형 안에 있다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b18",
+          "lessonTitle": "무게중심",
+          "covers": [
+            "m2-07-05-c5",
+            "m2-07-05-xc12"
+          ],
+          "label": "예제 1",
+          "problem": "$\\triangle ABC$의 무게중심 $G$에서 변 $BC$의 중점 $D$까지 $\\overline{GD}=11$일 때 $\\overline{AD}$와 $\\overline{AG}$의 길이를 구하시오.",
+          "solution": "$G$는 $\\overline{AD}$를 꼭짓점 쪽에서부터 $2:1$로 나누므로 $\\overline{AD}=11\\times3=33$, $\\overline{AG}=11\\times2=22$이다. 세 길이는 양수이고 $22+11=33$, $22:11=2:1$로 처음 조건에 맞는다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b19",
+          "lessonTitle": "삼각형의 무게중심과 넓이",
+          "covers": [],
+          "n": 3,
+          "title": "삼각형의 무게중심과 넓이"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b20",
+          "lessonTitle": "삼각형의 무게중심과 넓이",
+          "covers": [],
+          "ref": "f2"
+        },
+        {
+          "kind": "box",
+          "blockId": "b21",
+          "lessonTitle": "삼각형의 무게중심과 넓이",
+          "covers": [
+            "m2-07-05-c6",
+            "m2-07-05-xc16",
+            "m2-07-05-xc17"
+          ],
+          "lines": [
+            "**삼각형의 무게중심과 넓이** : 세 중선은 삼각형을 넓이가 같은 여섯 삼각형으로 나눈다.",
+            "무게중심과 세 꼭짓점을 이으면 넓이가 같은 세 삼각형으로 나뉜다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b22",
+          "lessonTitle": "삼각형의 무게중심과 넓이",
+          "covers": [
+            "m2-07-05-a2",
+            "m2-07-05-xc18"
+          ],
+          "markdown": "$\\overline{GD}$는 $\\overline{AD}$의 삼분의 일이다. $A$와 $G$에서 직선 $BC$에 각각 수선을 내린다. 중선 $\\overline{AD}$가 $\\overline{BC}$에 수직이면 두 수선이 곧 $\\overline{AD}$, $\\overline{GD}$이다. 그렇지 않으면 두 수선과 직선 $AD$가 만드는 두 직각삼각형이 $D$에서의 각과 직각이 같아 $\\mathrm{AA}$ 닮음이고, 닮음비가 $\\overline{AD}:\\overline{GD}=3:1$이다. 어느 쪽이든 $G$의 높이는 $A$의 높이의 삼분의 일이다. 그래서 $\\triangle GBC$의 넓이는 $\\triangle ABC$의 삼분의 일이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b23",
+          "lessonTitle": "삼각형의 무게중심과 넓이",
+          "covers": [
+            "m2-07-05-xo19",
+            "m2-07-05-xc23"
+          ],
+          "markdown": "여섯 삼각형은 넓이가 같지만, 넓이가 같다고 합동이라고 단정할 수는 없다. 이 그림처럼 $\\overline{GB}\\neq\\overline{GC}$인 경우에는 $\\triangle GBD$와 $\\triangle GDC$가 $\\overline{BD}=\\overline{DC}$이고 $\\overline{GD}$를 같이 쓰지만 남은 한 변의 길이가 달라 합동이 아니다. 합동인지는 변과 각으로 따로 확인한다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b24",
+          "lessonTitle": "삼각형의 무게중심과 넓이",
+          "covers": [
+            "m2-07-05-c6",
+            "m2-07-05-a2",
+            "m2-07-05-xc19"
+          ],
+          "label": "예제 2",
+          "problem": "그림에서 $\\triangle ABC$의 넓이가 $42$일 때 $\\triangle GBC$, $\\triangle GBD$의 넓이를 구하고, $\\triangle ABG$와 $\\triangle GBD$의 넓이의 비를 구하시오.",
+          "solution": "$\\triangle GBC=42\\div3=14$이다. 세 중선은 삼각형을 넓이가 $42\\div6=7$인 여섯 삼각형으로 나누므로 $\\triangle GBD$의 넓이는 $7$이다. 무게중심과 꼭짓점을 이은 세 삼각형의 넓이는 모두 $14$이므로 $\\triangle ABG:\\triangle GBD=14:7=2:1$이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b25",
+          "lessonTitle": "평행사변형과 무게중심",
+          "covers": [],
+          "n": 4,
+          "title": "평행사변형과 무게중심"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b26",
+          "lessonTitle": "평행사변형과 무게중심",
+          "covers": [],
+          "ref": "f3"
+        },
+        {
+          "kind": "box",
+          "blockId": "b27",
+          "lessonTitle": "평행사변형과 무게중심",
+          "covers": [
+            "m2-07-05-c7"
+          ],
+          "lines": [
+            "**평행사변형과 무게중심** : 평행사변형의 한 꼭짓점과 마주 보는 두 변의 중점을 각각 이은 두 선분은, 그 꼭짓점을 지나지 않는 대각선을 삼등분한다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b28",
+          "lessonTitle": "평행사변형과 무게중심",
+          "covers": [
+            "m2-07-05-c7"
+          ],
+          "markdown": "평행사변형 $ABCD$에서 $A$와 $\\overline{BC}$의 중점 $M$, $\\overline{CD}$의 중점 $N$을 이은 선분을 생각한다. 두 대각선 $AC$, $BD$의 교점을 $O$라 하면, 두 대각선은 서로를 이등분하므로 $O$는 $\\overline{AC}$와 $\\overline{BD}$의 중점이다. $\\triangle ABC$에서 $\\overline{BO}$와 $\\overline{AM}$은 중선이므로 그 교점 $P$는 $\\triangle ABC$의 무게중심이고, 같은 까닭으로 $\\overline{AN}$과 $\\overline{BD}$의 교점 $Q$는 $\\triangle ACD$의 무게중심이다. 따라서 대각선 위에 $B$, $P$, $O$, $Q$, $D$가 차례로 놓인다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b29",
+          "lessonTitle": "평행사변형과 무게중심",
+          "covers": [
+            "m2-07-05-c7"
+          ],
+          "label": "예제 3",
+          "problem": "그림의 평행사변형 $ABCD$에서 $\\overline{BD}=15$일 때 $\\overline{BP}$, $\\overline{PQ}$, $\\overline{QD}$의 길이를 구하시오.",
+          "solution": "$P$, $Q$는 각각 $\\triangle ABC$, $\\triangle ACD$의 무게중심이므로 $\\overline{BP}$는 $\\overline{BO}$의 삼분의 이, $\\overline{QD}$는 $\\overline{DO}$의 삼분의 이이다. 따라서 $\\overline{BP}=\\frac{15}{2}\\times\\frac{2}{3}=5$, $\\overline{QD}=\\frac{15}{2}\\times\\frac{2}{3}=5$이고, $\\overline{PQ}=15-5-5=5$이다."
+        }
+      ],
+      "figureRequests": {
+        "f1": "두 중선과 그 교점. [라벨로 적을 수] 점 이름 $A$, $B$, $C$, $D$, $E$, $G$. 길이 라벨 $\\overline{GE}$ «$7$», 중선 $\\overline{AD}$ 전체에 나란한 치수선을 두고 «$12$». [그리기용 수 — 라벨 없음] $G=(0,0)$, $A=(0,8)$, $B=(14\\cos200^\\circ,\\ 14\\sin200^\\circ)$, $C$ 는 $A$, $B$, $C$ 세 점의 좌표의 평균이 $G$ 가 되는 점(곧 $C=(-14\\cos200^\\circ,\\ -8-14\\sin200^\\circ)$). $D$ 는 $\\overline{BC}$ 의 중점, $E$ 는 $\\overline{CA}$ 의 중점. 이렇게 두면 $\\overline{AD}=12$, $\\overline{GE}=7$ 이 되고 두 중선 $\\overline{AD}$, $\\overline{BE}$ 가 $G$ 에서 만난다. 중선 $\\overline{AD}$, $\\overline{BE}$ 를 실선으로, 선분 $DE$ 를 점선으로 긋는다. $\\overline{AG}=8$, $\\overline{GD}=4$, $\\overline{BG}=14$, $\\overline{BE}=21$ 은 원고에서 구하는 답이라 라벨로 쓰지 않는다. 셋째 중선 $\\overline{CF}$ 는 긋지 않는다. [표시] $\\overline{BD}$ 와 $\\overline{DC}$ 에 같은 길이 표시(눈금 하나씩), $\\overline{CE}$ 와 $\\overline{EA}$ 에 같은 길이 표시(눈금 둘씩) — 중점은 주어진 조건이다. $\\overline{DE}$ 와 $\\overline{AB}$ 의 평행 표시는 하지 않는다(원고가 이끄는 결론). 좌표축 · 눈금 없음.",
+        "f2": "세 중선과 여섯 삼각형. [라벨로 적을 수] 점 이름 $A$, $B$, $C$, $D$, $E$, $F$, $G$. 길이 · 넓이 라벨은 없다(넓이 $42$ 는 판서 글에 적는다). [그리기용 수 — 라벨 없음] $B=(0,0)$, $C=(12,0)$, $A=(3,7)$(이 좌표로 $\\triangle ABC$ 의 넓이가 $42$ 다). $D$, $E$, $F$ 는 차례로 $\\overline{BC}$, $\\overline{CA}$, $\\overline{AB}$ 의 중점, $G$ 는 세 꼭짓점 좌표의 평균인 점. 세 중선 $\\overline{AD}$, $\\overline{BE}$, $\\overline{CF}$ 를 긋는다. [표시] $\\overline{BD}$ 와 $\\overline{DC}$ 에 눈금 하나씩, $\\overline{CE}$ 와 $\\overline{EA}$ 에 눈금 둘씩, $\\overline{AF}$ 와 $\\overline{FB}$ 에 눈금 셋씩(중점은 주어진 조건). $\\triangle GBC$ 를 옅은 색으로 칠한다. 칠한 곳에 넓이 값은 쓰지 않는다. 좌표축 · 눈금 없음.",
+        "f3": "평행사변형과 두 무게중심. [라벨로 적을 수] 점 이름 $A$, $B$, $C$, $D$, $M$, $N$, $O$, $P$, $Q$. 대각선 $\\overline{BD}$ 전체에 나란한 치수선을 두고 «$15$». [그리기용 수 — 라벨 없음] $A=(0,0)$, $B=(12,0)$, $D=(3,12)$, $C=(15,12)$(그래서 $\\overline{BD}=15$). $M$ 은 $\\overline{BC}$ 의 중점, $N$ 은 $\\overline{CD}$ 의 중점, $O$ 는 두 대각선 $\\overline{AC}$, $\\overline{BD}$ 의 교점. $P$ 는 선분 $AM$ 과 대각선 $BD$ 의 교점, $Q$ 는 선분 $AN$ 과 대각선 $BD$ 의 교점. 선분 $AM$, $AN$, 대각선 $BD$ 를 실선으로, 대각선 $AC$ 를 점선으로 긋는다. $\\overline{BP}$, $\\overline{PQ}$, $\\overline{QD}$ 의 길이 $5$ 는 원고에서 구하는 답이라 라벨로 쓰지 않는다. [표시] $\\overline{BM}$ 과 $\\overline{MC}$ 에 눈금 하나씩, $\\overline{CN}$ 과 $\\overline{ND}$ 에 눈금 둘씩(중점은 주어진 조건). $\\overline{BP}$, $\\overline{PQ}$, $\\overline{QD}$ 에는 같은 길이 표시를 하지 않는다(원고가 이끄는 결론). 평행 표시는 하지 않는다. 좌표축 · 눈금 없음."
+      }
+    },
+    "09-02": {
+      "sectionSha256": "756125d43419bb0f9a6c8983c00f0b7a0ed99ef8979a15471d5a87be3de0a812",
+      "blocks": [
+        {
+          "kind": "head",
+          "blockId": "b1",
+          "lessonTitle": "한 줄로 세우는 경우의 수",
+          "covers": [],
+          "n": 1,
+          "title": "한 줄로 세우는 경우의 수"
+        },
+        {
+          "kind": "text",
+          "blockId": "b2",
+          "lessonTitle": "한 줄로 세우는 경우의 수",
+          "covers": [
+            "m2-09-02-xc2",
+            "m2-09-02-xc3",
+            "m2-09-02-xc4"
+          ],
+          "markdown": "서로 다른 사람이 한 줄로 설 때 맨 앞자리에는 모든 사람이 올 수 있고, 한 자리를 채울 때마다 남은 사람이 한 명씩 줄어든다. 마지막 자리에는 남은 한 사람만 선다."
+        },
+        {
+          "kind": "box",
+          "blockId": "b3",
+          "lessonTitle": "한 줄로 세우는 경우의 수",
+          "covers": [
+            "m2-09-02-c1"
+          ],
+          "lines": [
+            "서로 다른 $n$명($n$은 자연수)이 한 줄로 서는 경우의 수는 $n$부터 $1$씩 줄여 $1$까지 차례로 곱한 값이다. $n\\ge2$이면 $n\\times(n-1)\\times\\cdots\\times2\\times1$이고, 한 명뿐이면 한 사람이 한 자리에 서는 $1$가지이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b4",
+          "lessonTitle": "한 줄로 세우는 경우의 수",
+          "covers": [
+            "m2-09-02-a1",
+            "m2-09-02-xo2"
+          ],
+          "markdown": "한 사람은 한 자리에만 서므로, 앞자리를 채울 때마다 다음 자리의 후보가 한 명씩 준다. 앞자리의 각 경우마다 뒷자리의 경우가 같은 수만큼 이어지므로 곱한다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b5",
+          "lessonTitle": "한 줄로 세우는 경우의 수",
+          "covers": [],
+          "markdown": "서로 다른 $5$명이 한 줄로 서는 경우의 수 : $5\\times4\\times3\\times2\\times1=120$"
+        },
+        {
+          "kind": "note",
+          "blockId": "b6",
+          "lessonTitle": "한 줄로 세우는 경우의 수",
+          "covers": [
+            "m2-09-02-o1",
+            "m2-09-02-xc19"
+          ],
+          "markdown": "맨 앞에 설 사람으로 나누어 보면, $5$명이 줄을 설 때 맨 앞 $5$가지마다 나머지 $4$명이 한 줄로 서는 $4\\times3\\times2\\times1=24$가지가 이어진다. 따라서 $5$명이 한 줄로 서는 경우의 수는 $4$명일 때의 $5$배이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b7",
+          "lessonTitle": "일부만 뽑아 한 줄로 세우기",
+          "covers": [],
+          "n": 2,
+          "title": "일부만 뽑아 한 줄로 세우기"
+        },
+        {
+          "kind": "box",
+          "blockId": "b8",
+          "lessonTitle": "일부만 뽑아 한 줄로 세우기",
+          "covers": [
+            "m2-09-02-c2"
+          ],
+          "lines": [
+            "서로 다른 $n$명 가운데 $2$명을 뽑아 한 줄로 세우는 경우의 수는 $n\\times(n-1)$이다. ($n\\ge2$)"
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b9",
+          "lessonTitle": "일부만 뽑아 한 줄로 세우기",
+          "covers": [
+            "m2-09-02-xc1"
+          ],
+          "markdown": "첫째 자리를 정하면 둘째 자리에는 한 명이 줄어든 수만큼 올 수 있다. 같은 두 사람이라도 자리가 바뀌면 다른 경우이다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b10",
+          "lessonTitle": "일부만 뽑아 한 줄로 세우기",
+          "covers": [],
+          "markdown": "$7$명 가운데 이어달리기의 첫째 주자와 둘째 주자를 뽑는 경우의 수 : $7\\times6=42$"
+        },
+        {
+          "kind": "head",
+          "blockId": "b11",
+          "lessonTitle": "대표를 뽑는 경우의 수",
+          "covers": [],
+          "n": 3,
+          "title": "대표를 뽑는 경우의 수"
+        },
+        {
+          "kind": "box",
+          "blockId": "b12",
+          "lessonTitle": "대표를 뽑는 경우의 수",
+          "covers": [
+            "m2-09-02-c4",
+            "m2-09-02-o2"
+          ],
+          "lines": [
+            "두 역할의 후보가 모두 같은 서로 다른 $n$명이고 겸임 없이 각각 한 사람을 뽑을 때, 회장과 부회장처럼 역할이 다른 두 대표를 뽑는 경우의 수는 $n\\times(n-1)$이다. ($n\\ge2$)",
+            "회장을 첫째 자리, 부회장을 둘째 자리로 보면 $n$명 가운데 $2$명을 뽑아 한 줄로 세우는 경우의 수와 같다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b13",
+          "lessonTitle": "대표를 뽑는 경우의 수",
+          "covers": [
+            "m2-09-02-xc5",
+            "m2-09-02-xc7",
+            "m2-09-02-xo4"
+          ],
+          "markdown": "회장에 누구를 뽑아도 그 사람만 부회장 후보에서 빠지므로 부회장 후보는 $n-1$명이다. 같은 두 사람이더라도 회장과 부회장을 서로 바꾸면 다른 결과로 센다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b14",
+          "lessonTitle": "대표를 뽑는 경우의 수",
+          "covers": [],
+          "markdown": "$8$명 가운데 회장 $1$명, 부회장 $1$명을 겸임 없이 뽑는 경우의 수 : $8\\times7=56$"
+        },
+        {
+          "kind": "note",
+          "blockId": "b15",
+          "lessonTitle": "대표를 뽑는 경우의 수",
+          "covers": [
+            "m2-09-02-a2",
+            "m2-09-02-xc12",
+            "m2-09-02-xc26"
+          ],
+          "markdown": "같은 $8$명 명단에서 겸임을 허용하면 회장을 뽑은 뒤에도 부회장 후보가 줄지 않아 $8\\times8=64$가지이다. 두 값의 차 $64-56=8$은 한 사람이 두 역할을 모두 맡는 경우의 수이다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b16",
+          "lessonTitle": "대표를 뽑는 경우의 수",
+          "covers": [
+            "m2-09-02-xc8",
+            "m2-09-02-xc15",
+            "m2-09-02-xo16",
+            "m2-09-02-a4"
+          ],
+          "label": "예제 1",
+          "problem": "숫자 카드 $2$, $3$, $4$, $6$, $7$에서 서로 다른 두 장을 골라 만들 수 있는 두 자리 홀수의 개수를 구하시오.",
+          "solution": "홀수인지는 일의 자리가 정하므로 일의 자리는 $3$ 또는 $7$이다. 일의 자리가 $3$이면 십의 자리는 남은 $4$장 가운데 하나, $7$이어도 남은 $4$장 가운데 하나이다. 두 경우는 함께 일어나지 않으므로 $4+4=8$이다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b17",
+          "lessonTitle": "대표를 뽑는 경우의 수",
+          "covers": [],
+          "label": "예제 2",
+          "problem": "$6$명 가운데 반장과 부반장을 한 명씩 뽑는 경우의 수를 겸임할 수 없을 때와 겸임할 수 있을 때로 나누어 구하시오.",
+          "solution": "겸임할 수 없으면 반장을 뽑은 뒤 부반장 후보가 한 명 줄어 $6\\times5=30$이다. 겸임할 수 있으면 후보가 줄지 않아 $6\\times6=36$이다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b18",
+          "lessonTitle": "대표를 뽑는 경우의 수",
+          "covers": [
+            "m2-09-02-o1"
+          ],
+          "label": "예제 3",
+          "problem": "서로 다른 $6$명이 한 줄로 서는 경우의 수는 $5$명이 한 줄로 서는 경우의 수의 몇 배인지 까닭과 함께 구하시오.",
+          "solution": "맨 앞에 설 사람 $6$가지마다 나머지 $5$명이 한 줄로 서는 $120$가지가 이어지므로 $6$배이다."
+        }
+      ]
     }
   }
 }

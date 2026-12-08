@@ -8022,6 +8022,1210 @@
           "markdown": "대응변은 길이의 비가 어디서나 같아서 그 비가 닮음비고, 대응각은 크기가 같아요. 마름모는 네 변이 같아도 각의 크기가 다를 수 있어서 모양이 하나로 정해지지 않으니까 언제나 닮음은 아니에요."
         }
       ]
+    },
+    "07-01": {
+      "sectionSha256": "b3fdd39bbfbda9cba5008379b879e794a2b408fef72c9880e3a415964a1e03aa",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "평행선이 만든 삼각형에서 길이의 비는?",
+          "covers": [],
+          "markdown": "$\\triangle ABC$의 변 $AB$, $AC$의 내부(두 끝점을 뺀 곳)에 점 $D$, $E$를 잡아 $\\overline{DE}\\parallel\\overline{BC}$가 되게 했어. 판서 그림을 보면서 $\\triangle ADE$와 $\\triangle ABC$가 어떤 관계인지 생각해 보자."
+        },
+        {
+          "turnId": 2,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "평행선이 만든 삼각형에서 길이의 비는?",
+          "covers": [],
+          "markdown": "**삼각형에서 평행선 사이의 선분의 길이의 비**\n\n$\\overline{DE}\\parallel\\overline{BC}$\n\n$\\overline{AD}=4$, $\\overline{DB}=6$, $\\overline{AE}=6$, $\\overline{BC}=20$",
+          "figure": "f1"
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "평행선이 만든 삼각형에서 길이의 비는?",
+          "covers": [],
+          "markdown": "$\\angle A$를 같이 쓰고, $\\angle ADE$와 $\\angle ABC$는 동위각이라 크기가 같아요. 그러면 $\\mathrm{AA}$ 닮음이에요."
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "평행선이 만든 삼각형에서 길이의 비는?",
+          "covers": [
+            "m2-07-01-c1",
+            "m2-07-01-o1",
+            "m2-07-01-xc1",
+            "m2-07-01-xc7",
+            "m2-07-01-xc8",
+            "m2-07-01-xo1",
+            "m2-07-01-xo7"
+          ],
+          "markdown": "맞아. 삼각형의 한 변에 평행한 직선이 나머지 두 변의 내부와 만나 생기는 작은 삼각형은 처음 삼각형과 닮음이야. 곧 $\\triangle ADE\\backsim\\triangle ABC$ ($\\mathrm{AA}$ 닮음)이지."
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "평행선이 만든 삼각형에서 길이의 비는?",
+          "covers": [],
+          "markdown": "모양이 같으니까 두 삼각형은 합동이라고 해도 되나요?"
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "평행선이 만든 삼각형에서 길이의 비는?",
+          "covers": [
+            "m2-07-01-xo4"
+          ],
+          "markdown": "모양은 같지만 크기가 달라. 그래서 합동이 아니라 닮음이야. 닮음비를 쓰면 길이를 구할 수 있지."
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "example",
+          "lessonTitle": "평행선이 만든 삼각형에서 길이의 비는?",
+          "covers": [],
+          "markdown": "판서에 적은 대로 $\\overline{AD}=4$, $\\overline{DB}=6$, $\\overline{AE}=6$, $\\overline{BC}=20$이야. $\\overline{DE}$의 길이는 어떻게 구할까?"
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "평행선이 만든 삼각형에서 길이의 비는?",
+          "covers": [],
+          "markdown": "닮음이니까 $\\overline{AD}:\\overline{AB}=\\overline{DE}:\\overline{BC}$를 쓰면 돼요. $\\overline{AB}=10$이라 $4:10=\\overline{DE}:20$이고, $\\overline{DE}=8$이에요."
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "평행선이 만든 삼각형에서 길이의 비는?",
+          "covers": [
+            "m2-07-01-c2",
+            "m2-07-01-xc2",
+            "m2-07-01-xc3",
+            "m2-07-01-xc6",
+            "m2-07-01-xc11"
+          ],
+          "markdown": "그래. 꼭짓점 $A$에서 잰 두 변 위의 길이의 비와 평행한 두 선분의 길이의 비가 모두 닮음비로 같아. $\\overline{AD}:\\overline{AB}=\\overline{AE}:\\overline{AC}=\\overline{DE}:\\overline{BC}$야."
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "평행선이 만든 삼각형에서 길이의 비는?",
+          "covers": [],
+          "markdown": "그런데 $\\overline{AD}:\\overline{DB}=4:6$으로 비례식을 세워도 같지 않아요?"
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "평행선이 만든 삼각형에서 길이의 비는?",
+          "covers": [
+            "m2-07-01-c6",
+            "m2-07-01-o3",
+            "m2-07-01-xo16",
+            "m2-07-01-xc12"
+          ],
+          "markdown": "$\\overline{AD}:\\overline{DB}=2:3$이지만 $\\overline{DE}:\\overline{BC}=8:20=2:5$야. $\\overline{DB}$는 변 전체가 아니라 남은 조각이라서 닮음비가 아니지. 평행한 선분의 비는 꼭짓점 $A$에서 잰 $\\overline{AD}:\\overline{AB}$로 구해. $\\overline{AD}:\\overline{DB}=m:n$이면 $\\overline{DE}:\\overline{BC}=m:(m+n)$이야. 이 꼴은 $D$가 변 $AB$의 내부에 있어 $\\overline{AB}=\\overline{AD}+\\overline{DB}$일 때 쓰는 거야."
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "평행선이 만든 삼각형에서 길이의 비는?",
+          "covers": [],
+          "markdown": "그럼 $\\overline{AD}:\\overline{DB}$ 같은 조각의 비는 어디에 써요?"
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "평행선이 만든 삼각형에서 길이의 비는?",
+          "covers": [
+            "m2-07-01-c3",
+            "m2-07-01-o2",
+            "m2-07-01-a1",
+            "m2-07-01-xc4",
+            "m2-07-01-xc9"
+          ],
+          "markdown": "조각끼리의 비는 두 변에서 같아. $\\overline{AD}$가 $\\overline{AB}$의 $\\frac{2}{5}$이고 $\\overline{AE}$도 $\\overline{AC}$의 $\\frac{2}{5}$이니, 남은 $\\overline{DB}$와 $\\overline{EC}$도 저마다 변 전체의 $\\frac{3}{5}$이거든. 그래서 $\\overline{AD}:\\overline{DB}=\\overline{AE}:\\overline{EC}$이고, $2:3=6:\\overline{EC}$에서 $\\overline{EC}=9$야. 쓸 때는 두 변에서 꼭짓점 쪽 조각을 먼저 쓰는 차례를 맞춰."
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "평행선이 만든 삼각형에서 길이의 비는?",
+          "covers": [],
+          "markdown": "두 삼각형의 둘레도 같은 비가 돼요?"
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "평행선이 만든 삼각형에서 길이의 비는?",
+          "covers": [
+            "m2-07-01-a2"
+          ],
+          "markdown": "$\\triangle ADE$의 둘레는 $4+6+8=18$, $\\triangle ABC$의 둘레는 $10+15+20=45$야. $18:45=2:5$로 닮음비와 같지."
+        },
+        {
+          "turnId": 16,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "연장선 위의 평행선과 평행선이 되는 조건",
+          "covers": [],
+          "markdown": "**연장선 위의 평행선**\n\n$\\overline{BA}$, $\\overline{CA}$의 연장선 위의 점 $D$, $E$, $\\overline{DE}\\parallel\\overline{BC}$\n\n$\\overline{AB}=8$, $\\overline{AC}=10$, $\\overline{BC}=12$, $\\overline{AD}=4$",
+          "figure": "f2"
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "연장선 위의 평행선과 평행선이 되는 조건",
+          "covers": [],
+          "markdown": "이번에는 판서처럼 $\\overline{BA}$, $\\overline{CA}$의 연장선 위에 $D$, $E$가 있고 $\\overline{DE}\\parallel\\overline{BC}$일 때야. 이때도 같은 비가 성립할까?"
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "연장선 위의 평행선과 평행선이 되는 조건",
+          "covers": [],
+          "markdown": "모래시계 모양이 되네요. $\\angle DAE$와 $\\angle BAC$는 맞꼭지각이에요."
+        },
+        {
+          "turnId": 19,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "연장선 위의 평행선과 평행선이 되는 조건",
+          "covers": [
+            "m2-07-01-c4",
+            "m2-07-01-xc10",
+            "m2-07-01-xc17",
+            "m2-07-01-xo10",
+            "m2-07-01-xo18"
+          ],
+          "markdown": "맞아. 맞꼭지각이 같고 $\\overline{DE}\\parallel\\overline{BC}$라 엇각도 같으니 두 삼각형은 $\\mathrm{AA}$ 닮음이야. 그래서 $\\overline{AD}:\\overline{AB}=\\overline{AE}:\\overline{AC}=\\overline{DE}:\\overline{BC}$가 성립해. 이때 $D$는 변 $AB$의 내부에 있지 않으니 $m:(m+n)$ 꼴은 쓰지 않아. $\\overline{AB}=8$, $\\overline{AC}=10$, $\\overline{BC}=12$, $\\overline{AD}=4$이면 $4:8=5:10=6:12$이니 $\\overline{AE}=5$, $\\overline{DE}=6$이야."
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "연장선 위의 평행선과 평행선이 되는 조건",
+          "covers": [],
+          "markdown": "거꾸로 두 변을 같은 비로 나누는 점을 이으면 셋째 변과 평행해요?"
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "연장선 위의 평행선과 평행선이 되는 조건",
+          "covers": [
+            "m2-07-01-c5",
+            "m2-07-01-o4",
+            "m2-07-01-a3",
+            "m2-07-01-xc21",
+            "m2-07-01-xo23"
+          ],
+          "markdown": "그래. 두 변을 꼭짓점 $A$ 쪽에서부터 같은 비로 나누는 두 점을 이으면, 이은 선분은 셋째 변과 평행해. 두 점은 변의 내부에 있어야 하지. $\\overline{AD}=3$, $\\overline{DB}=6$, $\\overline{AE}=4$, $\\overline{EC}=8$이면 조각의 비가 둘 다 $1:2$야. 그러면 $\\overline{AD}:\\overline{AB}=\\overline{AE}:\\overline{AC}=1:3$이고 $\\angle A$가 공통이라 $\\mathrm{SAS}$ 닮음이 되지. 동위각이 같아지니 $\\overline{DE}\\parallel\\overline{BC}$야."
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "연장선 위의 평행선과 평행선이 되는 조건",
+          "covers": [],
+          "markdown": "$\\overline{AE}=5$이면요? 조금만 달라도 거의 평행하지 않아요?"
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "연장선 위의 평행선과 평행선이 되는 조건",
+          "covers": [
+            "m2-07-01-xc14"
+          ],
+          "markdown": "$\\overline{AC}=12$에서 $\\overline{AE}=5$이면 $\\overline{EC}=7$이라 $5:7$은 $1:2$와 달라. 조각의 비가 다르면 $\\overline{DE}$와 $\\overline{BC}$는 평행하지 않아."
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "연장선 위의 평행선과 평행선이 되는 조건",
+          "covers": [],
+          "markdown": "$\\overline{DE}\\parallel\\overline{BC}$이고 $\\overline{AD}=5$, $\\overline{DB}=10$, $\\overline{AE}=4$, $\\overline{BC}=18$일 때 $\\overline{EC}$와 $\\overline{DE}$를 구하고, $\\overline{DE}$를 구할 때 $\\overline{AD}:\\overline{DB}$를 쓰면 안 되는 까닭을 말해 보자."
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "연장선 위의 평행선과 평행선이 되는 조건",
+          "covers": [],
+          "markdown": "$5:10=4:\\overline{EC}$라서 $\\overline{EC}=8$이에요. $\\overline{DE}:\\overline{BC}$는 $\\overline{AD}:\\overline{AB}=5:15=1:3$과 같으니 $\\overline{DE}=6$이고요. 두 길이는 양수이고 $5:10=4:8$, $5:15=6:18$로 처음 비례식에 맞아요. $\\overline{AD}:\\overline{DB}$는 남은 조각의 비라서 닮음비가 아니에요."
+        }
+      ]
+    },
+    "07-04": {
+      "sectionSha256": "714d64c7113be3aea5b130634c206d1b54060c0f009c596c9b87ad81d3d0dcc9",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "두 변의 중점을 이으면 어떤 선분이 생길까?",
+          "covers": [],
+          "markdown": "$\\overline{AB}$ 위에서 두 끝 점까지의 거리가 같은 점을 뭐라고 불렀지?"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "두 변의 중점을 이으면 어떤 선분이 생길까?",
+          "covers": [],
+          "markdown": "중점이요. $\\overline{AB}$의 중점을 $M$이라 하면 $\\overline{AM}=\\overline{MB}$라서 두 조각의 길이가 같아요."
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "두 변의 중점을 이으면 어떤 선분이 생길까?",
+          "covers": [
+            "m2-07-04-c1",
+            "m2-07-04-o1",
+            "m2-07-04-xc1",
+            "m2-07-04-xc5",
+            "m2-07-04-xc6",
+            "m2-07-04-xo2",
+            "m2-07-04-xo8"
+          ],
+          "markdown": "맞아. 선분 위에 있으면서 양 끝 점에서 같은 거리에 있는 점이 **중점**이야. 그래서 두 조각은 저마다 선분의 절반이고 비는 $1:1$이지. 한쪽 끝 점이나 선분을 $1:2$로 나누는 점은 조각의 길이가 달라 중점이 아니야."
+        },
+        {
+          "turnId": 4,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "두 변의 중점을 이으면 어떤 선분이 생길까?",
+          "covers": [],
+          "markdown": "**삼각형의 두 변의 중점을 연결한 선분의 성질**\n\n$\\overline{AM}=\\overline{MB}$, $\\overline{AN}=\\overline{NC}$\n\n$\\overline{AB}=18$, $\\overline{AC}=26$, $\\overline{BC}=22$",
+          "figure": "f1"
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "example",
+          "lessonTitle": "두 변의 중점을 이으면 어떤 선분이 생길까?",
+          "covers": [],
+          "markdown": "두 중점 $M$, $N$을 이었어. 이 그림에서 $\\overline{MN}$의 길이는 얼마일까?"
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "두 변의 중점을 이으면 어떤 선분이 생길까?",
+          "covers": [],
+          "markdown": "$\\overline{MN}$이 $\\overline{BC}$와 나란해 보이니까 길이도 $\\overline{BC}$와 같은 $22$ 아닌가요?"
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "두 변의 중점을 이으면 어떤 선분이 생길까?",
+          "covers": [
+            "m2-07-04-c2",
+            "m2-07-04-o2",
+            "m2-07-04-a1",
+            "m2-07-04-xc10",
+            "m2-07-04-xc11",
+            "m2-07-04-xo10",
+            "m2-07-04-xo6"
+          ],
+          "markdown": "나란한 건 맞지만 길이는 절반이야. $\\triangle AMN$과 $\\triangle ABC$는 $\\overline{AM}:\\overline{AB}=\\overline{AN}:\\overline{AC}=1:2$이고 $\\angle A$가 공통이라 $\\mathrm{SAS}$ 닮음이고, 닮음비가 $1:2$야. 그래서 $\\overline{MN}=\\frac{1}{2}\\overline{BC}=11$이고, 동위각 $\\angle AMN=\\angle ABC$라 $\\overline{MN}\\parallel\\overline{BC}$야."
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "두 변의 중점을 이으면 어떤 선분이 생길까?",
+          "covers": [],
+          "markdown": "$\\overline{MN}$과 견주는 변은 중점을 잡지 않은 $\\overline{BC}$네요."
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "두 변의 중점을 이으면 어떤 선분이 생길까?",
+          "covers": [
+            "m2-07-04-xc3",
+            "m2-07-04-xc9",
+            "m2-07-04-xo7",
+            "m2-07-04-xo3",
+            "m2-07-04-xa11",
+            "m2-07-04-xo12",
+            "m2-07-04-xc4"
+          ],
+          "markdown": "그래. 중점이 놓인 두 변은 $\\overline{MN}$과 한 끝에서 만나고, 견주는 변은 만나지 않는 나머지 변이야. 앞에서 배운 말로 하면 두 변을 같은 비 $1:1$로 나누는 점을 이었으니 셋째 변과 평행한 거지. 둔각삼각형이어도 똑같고, 거꾸로 $\\overline{MN}$에 $2$를 곱하면 $\\overline{BC}$가 나와."
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "두 변의 중점을 이으면 어떤 선분이 생길까?",
+          "covers": [],
+          "markdown": "그럼 $\\overline{BC}$와 평행한 선분이면 양 끝이 늘 두 변의 중점이에요?"
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "두 변의 중점을 이으면 어떤 선분이 생길까?",
+          "covers": [
+            "m2-07-04-xo17"
+          ],
+          "markdown": "아니야. 꼭짓점 $A$ 쪽에서부터 두 변을 $1:2$로 나누는 점끼리 이어도 $\\overline{BC}$와 평행해. 평행하다는 것만으로는 중점이라고 할 수 없어."
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "중점에서 평행선을 그으면 어디를 지날까?",
+          "covers": [],
+          "markdown": "그럼 조건을 바꿔 보자. $M$은 $\\overline{AB}$의 중점이고, $M$을 지나 $\\overline{BC}$에 평행한 직선이 $\\overline{AC}$와 만나는 점을 $N$이라 하면 $N$은 어디일까?"
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "중점에서 평행선을 그으면 어디를 지날까?",
+          "covers": [],
+          "markdown": "$\\overline{AM}:\\overline{MB}=1:1$이니까 평행선의 성질로 $\\overline{AN}:\\overline{NC}=1:1$이에요. $N$도 중점이네요."
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "중점에서 평행선을 그으면 어디를 지날까?",
+          "covers": [
+            "m2-07-04-c3",
+            "m2-07-04-o3",
+            "m2-07-04-xc12"
+          ],
+          "markdown": "맞아. 한 변의 중점을 지나 다른 한 변에 평행하게 그은 직선은 나머지 변의 중점을 지나. 그래서 $\\overline{AN}=13$이야. 평행선이 한 변의 중점을 지나야 나머지 변의 중점도 지나는 거야."
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "중점에서 평행선을 그으면 어디를 지날까?",
+          "covers": [],
+          "markdown": "세 변의 중점을 모두 이으면 어떻게 돼요?"
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "중점에서 평행선을 그으면 어디를 지날까?",
+          "covers": [
+            "m2-07-04-c5",
+            "m2-07-04-a2",
+            "m2-07-04-xc7",
+            "m2-07-04-xc8",
+            "m2-07-04-xc13",
+            "m2-07-04-xc14",
+            "m2-07-04-xo9",
+            "m2-07-04-xo5"
+          ],
+          "markdown": "세 변 $\\overline{BC}$, $\\overline{CA}$, $\\overline{AB}$의 중점 $D$, $E$, $F$를 이은 선분 셋으로 작은 삼각형이 생겨. 그 변은 나란한 원래 변의 절반이라 $9$, $11$, $13$이고, 둘레는 $9+11+13=33$으로 처음 둘레 $18+22+26=66$의 절반이야. 대응변의 비가 모두 $1:2$로 같으니 $\\mathrm{SSS}$ 닮음이지."
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "중점에서 평행선을 그으면 어디를 지날까?",
+          "covers": [],
+          "markdown": "넓이도 둘레처럼 처음 삼각형의 절반이겠네요?"
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "중점에서 평행선을 그으면 어디를 지날까?",
+          "covers": [
+            "m2-07-04-o4",
+            "m2-07-04-xc17",
+            "m2-07-04-xc24",
+            "m2-07-04-xo21",
+            "m2-07-04-xo16"
+          ],
+          "markdown": "넓이는 달라. 세 중점을 이으면 처음 삼각형이 네 조각으로 나뉘는데, 네 삼각형은 세 변이 각각 같아 $\\mathrm{SSS}$ 합동이야. 가운데 삼각형은 그 넷 가운데 하나라 넓이가 처음의 $\\frac{1}{4}$이지."
+        },
+        {
+          "turnId": 19,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "사다리꼴에서 두 옆변의 중점을 이으면?",
+          "covers": [],
+          "markdown": "**사다리꼴의 두 변의 중점을 연결한 선분의 성질**\n\n$\\overline{AD}\\parallel\\overline{BC}$, $\\overline{AM}=\\overline{MB}$, $\\overline{DN}=\\overline{NC}$\n\n$\\overline{AD}=12$, $\\overline{BC}=16$",
+          "figure": "f4"
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "사다리꼴에서 두 옆변의 중점을 이으면?",
+          "covers": [],
+          "markdown": "사다리꼴의 두 옆변의 중점 $M$, $N$을 이었어. 대각선 $AC$의 중점 $P$를 써서 $\\overline{MN}$을 구해 볼래?"
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "사다리꼴에서 두 옆변의 중점을 이으면?",
+          "covers": [],
+          "markdown": "$\\triangle ABC$에서 $M$, $P$가 두 변의 중점이니까 $\\overline{MP}=\\frac{1}{2}\\times16=8$이에요. $\\triangle ACD$에서는 $\\overline{PN}=\\frac{1}{2}\\times12=6$이고요."
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "사다리꼴에서 두 옆변의 중점을 이으면?",
+          "covers": [
+            "m2-07-04-c4",
+            "m2-07-04-a3",
+            "m2-07-04-xc18"
+          ],
+          "markdown": "그래. $\\overline{MP}$는 $\\overline{BC}$에, $\\overline{PN}$은 $\\overline{AD}$에 평행하고 두 밑변이 평행하니 $M$, $P$, $N$은 한 직선 위에 있어. 사다리꼴은 볼록해서 대각선 $AC$가 $\\triangle ABC$와 $\\triangle ACD$를 가르니, $M$과 $N$은 직선 $AC$의 서로 반대쪽에 있어. 그래서 같은 직선 위의 $P$는 $M$과 $N$ 사이에 있고, 두 길이를 더해. 그래서 $\\overline{MN}=8+6=14$이고, 이것은 두 밑변의 합의 절반 $\\frac{12+16}{2}=14$와 같아. $\\overline{MN}$은 두 밑변과 평행하지."
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "사다리꼴에서 두 옆변의 중점을 이으면?",
+          "covers": [],
+          "markdown": "두 밑변의 차의 절반으로 구하면 안 돼요?"
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "사다리꼴에서 두 옆변의 중점을 이으면?",
+          "covers": [
+            "m2-07-04-xo19",
+            "m2-07-04-xc19"
+          ],
+          "markdown": "그러면 $\\frac{16-12}{2}=2$가 되어 $\\overline{MN}$과 달라. 합을 반으로 나눠야 해. 거꾸로 $\\overline{MN}$과 한 밑변을 알면 $2\\times14-12=16$처럼 다른 밑변을 구할 수 있어."
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "사다리꼴에서 두 옆변의 중점을 이으면?",
+          "covers": [],
+          "markdown": "세 변의 길이가 $16$, $24$, $30$인 삼각형에서 세 변의 중점을 이어 만든 삼각형의 둘레를 구하고, 그 넓이가 처음 삼각형의 몇 배인지 까닭과 함께 말해 보자."
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "사다리꼴에서 두 옆변의 중점을 이으면?",
+          "covers": [],
+          "markdown": "각 변이 원래 변의 절반이라 $8+12+15=35$예요. 세 중점을 이으면 합동인 삼각형 넷으로 나뉘니까 넓이는 처음의 $\\frac{1}{4}$배예요. 세 길이 $8$, $12$, $15$는 양수이고, 처음 둘레가 $16+24+30=70$이라 $35=\\frac{70}{2}$로 맞아요. 합동인 네 조각의 넓이를 합치면 처음 넓이의 $4\\times\\frac{1}{4}=1$배로 처음 넓이가 되고요."
+        }
+      ]
+    },
+    "07-05": {
+      "sectionSha256": "f89da8c4cc8b31e86631a7b160cb4fb9299f5b622fc9525e8c134bce3c3a3ae4",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "중선은 삼각형을 어떻게 나눌까?",
+          "covers": [],
+          "markdown": "넓이가 $42$인 $\\triangle ABC$에서 꼭짓점 $A$와 맞은편 변 $BC$의 중점 $D$를 이었어. 나뉜 $\\triangle ABD$와 $\\triangle ACD$의 넓이를 견주어 볼래?"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "중선은 삼각형을 어떻게 나눌까?",
+          "covers": [],
+          "markdown": "두 삼각형은 꼭짓점 $A$에서 내린 높이가 같고, 밑변도 $\\overline{BD}=\\overline{DC}$로 같아요. 그래서 넓이가 같고 $42\\div2=21$씩이에요."
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "중선은 삼각형을 어떻게 나눌까?",
+          "covers": [
+            "m2-07-05-c1",
+            "m2-07-05-c4",
+            "m2-07-05-o3",
+            "m2-07-05-xc1",
+            "m2-07-05-xc8",
+            "m2-07-05-xc15"
+          ],
+          "markdown": "맞아. 꼭짓점 하나와 그 맞은편 변의 중점을 이은 선분을 **중선**이라고 해. 중선 $\\overline{AD}$로 나뉜 두 삼각형은 밑변의 길이와 높이가 각각 같아서 넓이가 같아."
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "중선은 삼각형을 어떻게 나눌까?",
+          "covers": [],
+          "markdown": "맞은편 변의 아무 점으로 이어도 중선이라고 부르면 안 되나요?"
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "중선은 삼각형을 어떻게 나눌까?",
+          "covers": [
+            "m2-07-05-o1",
+            "m2-07-05-xc2",
+            "m2-07-05-xo2",
+            "m2-07-05-xo4"
+          ],
+          "markdown": "안 돼. 중선의 한 끝은 꼭짓점이고 다른 끝은 반드시 맞은편 변의 중점이야. 그래서 한 꼭짓점에서는 중선을 하나만 그을 수 있고, 꼭짓점이 셋이니 삼각형의 중선은 세 개야."
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "중선은 삼각형을 어떻게 나눌까?",
+          "covers": [],
+          "markdown": "중선은 꼭짓점의 각도 반으로 나누고, 높이와도 같은 선분 아닌가요?"
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "중선은 삼각형을 어떻게 나눌까?",
+          "covers": [
+            "m2-07-05-a1",
+            "m2-07-05-xc3",
+            "m2-07-05-xc4",
+            "m2-07-05-xo5",
+            "m2-07-05-xo9"
+          ],
+          "markdown": "대개는 셋이 달라. 중선은 맞은편 변의 중점으로 가고, 각의 이등분선은 꼭짓점의 각을 반으로 나누고, 높이는 맞은편 변이나 그 연장선에 수직으로 내린 선분이야. $\\overline{AB}=\\overline{AC}$인 이등변삼각형에서 $A$로부터 그을 때는 중선이 높이와 겹쳐. $\\triangle ABD\\equiv\\triangle ACD$ ($\\mathrm{SSS}$ 합동)라서 $\\angle ADB=\\angle ADC$이고, 둘의 합이 $180^\\circ$이니 각각 $90^\\circ$거든."
+        },
+        {
+          "turnId": 8,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "두 중선이 만나는 점은 중선을 어떻게 나눌까?",
+          "covers": [],
+          "markdown": "**삼각형의 무게중심의 성질**\n\n중선 $\\overline{AD}$, $\\overline{BE}$의 교점 $G$\n\n$\\overline{AD}=12$, $\\overline{GE}=7$",
+          "figure": "f1"
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "두 중선이 만나는 점은 중선을 어떻게 나눌까?",
+          "covers": [],
+          "markdown": "두 중선이 만나는 점 $G$는 중선을 어떤 비로 나눌까? 점선으로 이은 $\\overline{DE}$를 먼저 보자."
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "두 중선이 만나는 점은 중선을 어떻게 나눌까?",
+          "covers": [],
+          "markdown": "$D$, $E$는 두 변의 중점이니까 앞에서 배운 대로 $\\overline{DE}\\parallel\\overline{AB}$이고 $\\overline{DE}=\\frac{1}{2}\\overline{AB}$예요."
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "두 중선이 만나는 점은 중선을 어떻게 나눌까?",
+          "covers": [
+            "m2-07-05-c5",
+            "m2-07-05-xc22",
+            "m2-07-05-xo7",
+            "m2-07-05-xo12",
+            "m2-07-05-xc7"
+          ],
+          "markdown": "그래. 그러면 엇각끼리 크기가 같아서 $\\triangle GAB\\backsim\\triangle GDE$ ($\\mathrm{AA}$ 닮음)이고, 닮음비는 $\\overline{AB}:\\overline{DE}=2:1$이야. 그래서 $\\overline{AG}:\\overline{GD}=\\overline{BG}:\\overline{GE}=2:1$이지. 두 중선이 만나는 점은 중선을 꼭짓점 쪽에서부터 $2:1$로 나누고, 꼭짓점 쪽 조각이 짧은 조각의 두 배야."
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "example",
+          "lessonTitle": "두 중선이 만나는 점은 중선을 어떻게 나눌까?",
+          "covers": [],
+          "markdown": "그럼 $G$가 나눈 네 조각의 길이를 다 구할 수 있겠네요?"
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "두 중선이 만나는 점은 중선을 어떻게 나눌까?",
+          "covers": [
+            "m2-07-05-xc9",
+            "m2-07-05-xc10",
+            "m2-07-05-xc11",
+            "m2-07-05-xc12"
+          ],
+          "markdown": "중선 $\\overline{AD}$는 세 칸으로 나눠 꼭짓점 쪽이 두 칸, 중점 쪽이 한 칸이야. $\\overline{AG}=12\\times\\frac{2}{3}=8$, $\\overline{GD}=12\\times\\frac{1}{3}=4$지. 짧은 조각 $\\overline{GE}$에서는 $\\overline{BE}=7\\times3=21$, $\\overline{BG}=7\\times2=14$야. 거꾸로 긴 조각에서 $14\\times\\frac{3}{2}=21$로도 중선을 되찾을 수 있어."
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "두 중선이 만나는 점은 중선을 어떻게 나눌까?",
+          "covers": [],
+          "markdown": "저는 $G$가 중선의 한가운데 점이라고 생각했어요. 아닌가요?"
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "두 중선이 만나는 점은 중선을 어떻게 나눌까?",
+          "covers": [
+            "m2-07-05-o2",
+            "m2-07-05-xo17",
+            "m2-07-05-xc13",
+            "m2-07-05-xc21"
+          ],
+          "markdown": "한가운데가 아니야. $\\overline{AG}=8$, $\\overline{GD}=4$라서 $G$는 중선의 중점보다 $D$ 쪽에 있어. 중선을 삼등분하는 두 점 가운데 꼭짓점에서 더 먼 점이 $G$지. 꼭짓점에서 삼분의 일만큼 간 점이 아니라 삼분의 이만큼 간 점이야. 긴 조각과 짧은 조각의 차 $8-4=4$도 짧은 조각의 길이와 같고."
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "두 중선이 만나는 점은 중선을 어떻게 나눌까?",
+          "covers": [],
+          "markdown": "$\\overline{AB}$의 중점을 $F$라 하면 $C$와 $F$를 이은 $\\overline{CF}$가 셋째 중선이겠네요."
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "두 중선이 만나는 점은 중선을 어떻게 나눌까?",
+          "covers": [
+            "m2-07-05-a3",
+            "m2-07-05-c2",
+            "m2-07-05-c3",
+            "m2-07-05-xc5",
+            "m2-07-05-xo1",
+            "m2-07-05-xo6",
+            "m2-07-05-xc6",
+            "m2-07-05-xo3",
+            "m2-07-05-xa8"
+          ],
+          "markdown": "그래. $\\overline{CF}$가 $\\overline{AD}$와 만나는 점도 $\\triangle GAB$와 $\\triangle GDE$ 때와 같은 까닭으로 $\\overline{AD}$를 $A$ 쪽에서부터 $2:1$로 나눠. $\\overline{AD}$ 위에 그런 점은 하나뿐이니 $G$와 같은 점이야. 그래서 세 중선은 한 점에서 만나고, 그 점을 **무게중심**이라고 해. 두 중선만 그어도 무게중심을 찾을 수 있지. 또 무게중심은 중선의 양 끝 사이에 있고 중선은 삼각형 안을 지나니까, 둔각삼각형에서도 무게중심은 삼각형 안에 있어."
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "두 중선이 만나는 점은 중선을 어떻게 나눌까?",
+          "covers": [],
+          "markdown": "무게중심이 삼각형의 한복판이면 세 꼭짓점까지 거리는 다 같겠죠?"
+        },
+        {
+          "turnId": 19,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "두 중선이 만나는 점은 중선을 어떻게 나눌까?",
+          "covers": [
+            "m2-07-05-o4",
+            "m2-07-05-xo14",
+            "m2-07-05-xo25",
+            "m2-07-05-xc14",
+            "m2-07-05-xo23"
+          ],
+          "markdown": "이 삼각형만 봐도 $\\overline{AG}=8$, $\\overline{BG}=14$로 달라. 세 꼭짓점에서 거리가 같은 점은 외심이고, 외심은 세 변의 수직이등분선 위에 있어. 무게중심과 외심이 겹친다면, 중선 $\\overline{AD}$는 대변의 중점 $D$와 외심이라는 서로 다른 두 점을 지나니 $\\overline{BC}$의 수직이등분선과 같은 직선이야. 그러면 $A$도 그 위에 있어 $\\overline{AB}=\\overline{AC}$이고, 중선 $\\overline{BE}$로 같은 방법을 쓰면 $\\overline{BA}=\\overline{BC}$라서 정삼각형이야. 거꾸로 정삼각형에서는 앞에서 본 이등변삼각형처럼 각 중선이 대변의 수직이등분선이라 두 점이 겹쳐. 그래서 무게중심과 외심은 정삼각형에서만 겹쳐. $2:1$은 한 중선 안의 두 조각을 견준 거야. 길이가 다른 두 중선에서는 꼭짓점 쪽 조각끼리 $8:14=4:7$이고, 이는 두 중선의 비 $12:21=4:7$과 같아."
+        },
+        {
+          "turnId": 20,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "무게중심과 이으면 넓이는 어떻게 나뉠까?",
+          "covers": [],
+          "markdown": "**삼각형의 무게중심과 넓이**\n\n$\\triangle ABC$의 넓이 $42$\n\n세 중선 $\\overline{AD}$, $\\overline{BE}$, $\\overline{CF}$, 무게중심 $G$",
+          "figure": "f2"
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "무게중심과 이으면 넓이는 어떻게 나뉠까?",
+          "covers": [],
+          "markdown": "앞에서 넓이 $42$인 삼각형을 중선 하나로 반씩 나눴지. 이번에는 세 중선을 다 그었어. 색칠한 $\\triangle GBC$의 넓이는 얼마일까?"
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "무게중심과 이으면 넓이는 어떻게 나뉠까?",
+          "covers": [],
+          "markdown": "$\\overline{GD}$는 $\\overline{AD}$의 삼분의 일이니까, 밑변 $\\overline{BC}$에서 잰 $G$의 높이도 $A$의 높이의 삼분의 일이에요. 그래서 $\\triangle GBC=42\\div3=14$예요."
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "무게중심과 이으면 넓이는 어떻게 나뉠까?",
+          "covers": [
+            "m2-07-05-c6",
+            "m2-07-05-a2",
+            "m2-07-05-xc16",
+            "m2-07-05-xc17",
+            "m2-07-05-xc18",
+            "m2-07-05-xc19"
+          ],
+          "markdown": "맞아. 높이의 비를 확인해 보면, $A$와 $G$에서 직선 $BC$에 각각 수선을 내려 보자. 중선 $\\overline{AD}$가 $\\overline{BC}$에 수직이면 두 수선이 곧 $\\overline{AD}$, $\\overline{GD}$야. 그렇지 않으면 두 수선과 직선 $AD$가 만드는 두 직각삼각형이 $D$에서의 각과 직각이 같아 $\\mathrm{AA}$ 닮음이고, 닮음비가 $\\overline{AD}:\\overline{GD}=3:1$이야. 어느 쪽이든 $G$의 높이는 $A$의 높이의 삼분의 일이지. 같은 까닭으로 $\\triangle GCA$, $\\triangle GAB$도 $14$씩이라, 무게중심과 세 꼭짓점을 이은 세 삼각형은 넓이가 같아. 또 $\\overline{GD}$는 $\\triangle GBC$의 중선이니 $\\triangle GBD$와 $\\triangle GDC$는 $7$씩이야. 이렇게 세 중선은 삼각형을 넓이가 $42\\div6=7$인 여섯 삼각형으로 나눠. 그래서 $\\triangle ABG$와 $\\triangle GBD$의 넓이를 견주면 $\\triangle ABG:\\triangle GBD=14:7=2:1$이지."
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "무게중심과 이으면 넓이는 어떻게 나뉠까?",
+          "covers": [],
+          "markdown": "넓이가 다 같으니까 여섯 삼각형은 모두 합동이에요?"
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "무게중심과 이으면 넓이는 어떻게 나뉠까?",
+          "covers": [
+            "m2-07-05-xo19",
+            "m2-07-05-xc23"
+          ],
+          "markdown": "넓이가 같다고 합동이라고 단정할 수는 없어. 이 그림처럼 $\\overline{GB}\\neq\\overline{GC}$인 경우에는 $\\triangle GBD$와 $\\triangle GDC$가 $\\overline{BD}=\\overline{DC}$이고 $\\overline{GD}$를 같이 쓰지만 남은 한 변의 길이가 달라 합동이 아니야. 합동인지는 변과 각으로 따로 확인해야 해."
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "무게중심과 이으면 넓이는 어떻게 나뉠까?",
+          "covers": [],
+          "markdown": "삼각형이 아닌 사각형에서도 무게중심을 쓸 수 있어요?"
+        },
+        {
+          "turnId": 27,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "무게중심과 이으면 넓이는 어떻게 나뉠까?",
+          "covers": [
+            "m2-07-05-c7"
+          ],
+          "markdown": "평행사변형 $ABCD$에서 $A$와 $\\overline{BC}$의 중점 $M$, $\\overline{CD}$의 중점 $N$을 이어 봐. 두 대각선 $AC$, $BD$의 교점을 $O$라 하면, 두 대각선은 서로를 이등분하니 $O$는 $\\overline{AC}$와 $\\overline{BD}$의 중점이야. $\\triangle ABC$에서 $\\overline{BO}$와 $\\overline{AM}$은 중선이라 그 교점 $P$는 $\\triangle ABC$의 무게중심이고, 같은 까닭으로 $\\overline{AN}$과 $\\overline{BD}$의 교점 $Q$는 $\\triangle ACD$의 무게중심이야. 그래서 대각선 위에 $B$, $P$, $O$, $Q$, $D$가 차례로 놓여. $\\overline{BD}=15$이면 $\\overline{BP}$는 $\\overline{BO}$의 삼분의 이라 $\\overline{BP}=\\frac{15}{2}\\times\\frac{2}{3}=5$, 같은 까닭으로 $\\overline{QD}=\\frac{15}{2}\\times\\frac{2}{3}=5$이고, 가운데 조각 $\\overline{PQ}$는 전체에서 두 조각을 빼서 $\\overline{PQ}=15-5-5=5$야. 대각선이 삼등분되는 거지."
+        },
+        {
+          "turnId": 28,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "무게중심과 이으면 넓이는 어떻게 나뉠까?",
+          "covers": [],
+          "markdown": "무게중심 $G$에서 변 $BC$의 중점 $D$까지 $\\overline{GD}=11$일 때 $\\overline{AD}$와 $\\overline{AG}$를 구하고, 무게중심과 세 꼭짓점을 이어 생긴 세 삼각형의 넓이가 어떤 관계인지 말해 보자."
+        },
+        {
+          "turnId": 29,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "무게중심과 이으면 넓이는 어떻게 나뉠까?",
+          "covers": [],
+          "markdown": "$\\overline{AD}=11\\times3=33$이고 $\\overline{AG}=11\\times2=22$예요. 세 길이는 양수이고 $22+11=33$, $22:11=2:1$로 처음 조건에 맞아요. 무게중심과 세 꼭짓점을 이은 세 삼각형은 넓이가 모두 같아서, 저마다 처음 삼각형 넓이의 삼분의 일이에요."
+        }
+      ]
+    },
+    "09-02": {
+      "sectionSha256": "756125d43419bb0f9a6c8983c00f0b7a0ed99ef8979a15471d5a87be3de0a812",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "한 줄로 세우면 몇 가지일까?",
+          "covers": [],
+          "markdown": "서로 다른 학생 $5$명이 사진을 찍으려고 한 줄로 서. 맨 앞자리에는 몇 명이 올 수 있을까?"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "한 줄로 세우면 몇 가지일까?",
+          "covers": [
+            "m2-09-02-xc2"
+          ],
+          "markdown": "아직 아무도 서지 않았으니 $5$명 모두 올 수 있어요."
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "한 줄로 세우면 몇 가지일까?",
+          "covers": [],
+          "markdown": "맨 앞자리가 정해지면 둘째 자리에는 몇 명이 올 수 있지?"
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "한 줄로 세우면 몇 가지일까?",
+          "covers": [
+            "m2-09-02-xc3",
+            "m2-09-02-xc4"
+          ],
+          "markdown": "맨 앞에 선 사람은 빠지니까 $4$명이에요. 그다음은 $3$명, $2$명이고 마지막 자리에는 남은 한 사람만 서요."
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "한 줄로 세우면 몇 가지일까?",
+          "covers": [
+            "m2-09-02-c1",
+            "m2-09-02-a1",
+            "m2-09-02-xo2"
+          ],
+          "markdown": "맞아. 한 사람은 한 자리에만 서니까 자리를 하나 채울 때마다 다음 자리의 후보가 한 명씩 줄어. 앞자리의 각 경우마다 뒷자리의 경우가 같은 수만큼 이어지니 곱해서 $5\\times4\\times3\\times2\\times1=120$가지야. 서로 다른 $n$명($n$은 자연수)이 한 줄로 서는 경우의 수는 $n$부터 $1$씩 줄여 $1$까지 차례로 곱한 값이지. 한 명뿐이면 한 사람이 한 자리에 서는 $1$가지야."
+        },
+        {
+          "turnId": 6,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "한 줄로 세우면 몇 가지일까?",
+          "covers": [],
+          "markdown": "**한 줄로 세우는 경우의 수**\n\n서로 다른 $n$명이 한 줄로 서기 → $n\\times(n-1)\\times\\cdots\\times2\\times1$ ($n\\ge2$, 한 명이면 $1$가지)\n\n서로 다른 $n$명 가운데 $2$명을 뽑아 한 줄로 세우기 → $n\\times(n-1)$ ($n\\ge2$)"
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "한 줄로 세우면 몇 가지일까?",
+          "covers": [],
+          "markdown": "$5$명은 $4$명보다 한 명 많을 뿐이니까 줄 서는 경우도 조금만 늘어나는 거죠?"
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "한 줄로 세우면 몇 가지일까?",
+          "covers": [
+            "m2-09-02-o1",
+            "m2-09-02-xc19"
+          ],
+          "markdown": "맨 앞에 설 사람으로 나누어 봐. 맨 앞이 $5$가지이고, 그 하나하나마다 나머지 $4$명이 한 줄로 서는 $4\\times3\\times2\\times1=24$가지가 이어져. 그래서 $5$명일 때는 $4$명일 때의 $5$배야. 조금 느는 게 아니지."
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "한 줄로 세우면 몇 가지일까?",
+          "covers": [],
+          "markdown": "$7$명 가운데 이어달리기의 첫째 주자와 둘째 주자만 뽑아 세울 때도 같은 방법이에요?"
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "한 줄로 세우면 몇 가지일까?",
+          "covers": [
+            "m2-09-02-c2",
+            "m2-09-02-xc1"
+          ],
+          "markdown": "같은 생각인데 두 자리에서 멈추면 돼. 첫째 주자는 $7$명 가운데 하나, 둘째 주자는 남은 $6$명 가운데 하나라서 $7\\times6=42$가지야. 같은 두 사람이라도 첫째와 둘째가 바뀌면 다른 경우로 세."
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "대표를 뽑을 때와 카드로 수를 만들 때는?",
+          "covers": [],
+          "markdown": "$8$명 가운데 회장 $1$명, 부회장 $1$명을 뽑는데 한 사람이 두 자리를 맡을 수는 없어. 몇 가지일까?"
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "대표를 뽑을 때와 카드로 수를 만들 때는?",
+          "covers": [
+            "m2-09-02-xc7"
+          ],
+          "markdown": "회장을 먼저 뽑으면 그 사람은 부회장 후보에서 빠지니까 $8\\times7=56$가지예요. 이어달리기 주자 뽑기랑 똑같네요."
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "대표를 뽑을 때와 카드로 수를 만들 때는?",
+          "covers": [
+            "m2-09-02-c4",
+            "m2-09-02-o2",
+            "m2-09-02-xc5",
+            "m2-09-02-xo4"
+          ],
+          "markdown": "그래. 회장을 첫째 자리, 부회장을 둘째 자리로 보면 서로 다른 두 사람을 차례로 세우는 것과 같아. 그래서 두 역할의 후보가 모두 같은 서로 다른 $n$명이고 겸임 없이 각각 한 사람을 뽑을 때, 역할이 다른 두 대표를 뽑는 경우의 수는 $n\\times(n-1)$이야($n\\ge2$). 회장에 누구를 뽑아도 부회장 후보가 남은 $n-1$명이 되기 때문이지. 같은 두 사람이더라도 회장과 부회장을 서로 바꾸면 다른 결과로 세지."
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "대표를 뽑을 때와 카드로 수를 만들 때는?",
+          "covers": [],
+          "markdown": "한 사람이 회장과 부회장을 함께 맡아도 되면 얼마나 달라져요?"
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "대표를 뽑을 때와 카드로 수를 만들 때는?",
+          "covers": [
+            "m2-09-02-a2",
+            "m2-09-02-xc12",
+            "m2-09-02-xc26"
+          ],
+          "markdown": "같은 $8$명 명단에서 뽑는다면, 회장을 뽑은 뒤에도 그 사람이 부회장 후보에 남아서 후보가 줄지 않아. $8\\times8=64$가지가 되지. 두 값의 차 $64-56=8$은 한 사람이 회장과 부회장을 모두 맡는 경우의 수야."
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "대표를 뽑을 때와 카드로 수를 만들 때는?",
+          "covers": [],
+          "markdown": "숫자 카드 $2$, $3$, $4$, $6$, $7$에서 서로 다른 두 장으로 두 자리 홀수를 만들 때는 어떻게 세요?"
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "대표를 뽑을 때와 카드로 수를 만들 때는?",
+          "covers": [
+            "m2-09-02-a4",
+            "m2-09-02-xc8",
+            "m2-09-02-xc15",
+            "m2-09-02-xo16"
+          ],
+          "markdown": "홀수인지는 일의 자리가 정해. 일의 자리에 올 수 있는 홀수 카드는 $3$, $7$뿐이야. 일의 자리가 $3$이면 십의 자리는 남은 $4$장 가운데 하나, $7$일 때도 남은 $4$장 가운데 하나야. 두 경우는 함께 일어나지 않으니 각각 센 뒤 더해서 $4+4=8$개지."
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "대표를 뽑을 때와 카드로 수를 만들 때는?",
+          "covers": [],
+          "markdown": "$6$명 가운데 반장과 부반장을 한 명씩 뽑는 경우의 수를 겸임할 수 없을 때와 겸임할 수 있을 때로 나누어 구해 보자. 그리고 $6$명이 한 줄로 서는 경우의 수가 $5$명이 한 줄로 서는 경우의 수의 몇 배인지 까닭과 함께 말해 볼래?"
+        },
+        {
+          "turnId": 19,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "대표를 뽑을 때와 카드로 수를 만들 때는?",
+          "covers": [],
+          "markdown": "겸임할 수 없으면 $6\\times5=30$가지, 겸임할 수 있으면 $6\\times6=36$가지예요. 또 맨 앞에 설 사람 $6$가지마다 나머지 $5$명이 한 줄로 서는 $120$가지가 이어지니 $6$배예요."
+        }
+      ]
     }
   }
 }
