@@ -14,10 +14,6 @@ import Icon from "@/components/unified/WorkspaceIcon";
 import w from "@/components/unified/Workroom.module.css";
 
 import {
-  QUESTION_TYPE_LABELS,
-  TYPE_TO_STANDARD,
-} from "@/lib/exam-analysis/math/constants";
-import {
   achievementSum,
   examStatsAttribution,
   hasAchievement,
@@ -34,6 +30,12 @@ import {
   type TopicGroup,
 } from "./analysisView";
 import b from "./BasicAnalysis.module.css";
+import {
+  MATH_DIFF_COLORS,
+  diffColorIn,
+  useExamSubject,
+  type ExamAxisItem,
+} from "./examSubject";
 import v from "./ExamAnalysisView.module.css";
 import { PickGroup, PickList, PickOption } from "./PickField";
 import { PickerDialog } from "@/components/picker-dialog/PickerDialog";
@@ -61,15 +63,9 @@ import type { ExamFeedbackType } from "@/contracts/examAnalysisAdmin.contract";
 
 /* ───────────── 원본 상수 ───────────── */
 
-/** 오늘의수학 결(DESIGN.md · 05 §2.2) — 난이도는 순서가 있는 값이라 코발트 한 색의 밝기 계단으로.
- *  흑백으로 복사해도 순서가 남는다. 1 · 2단계 면 위 글자는 잉크, 3 ~ 5단계는 흰 글자. */
-export const DIFF_COLORS: Record<Level, string> = {
-  1: "#c9d6f8",
-  2: "#93abef",
-  3: "#6283e6",
-  4: "#3159df",
-  5: "#1d3891",
-};
+/** 수학의 난이도 색 계단(`examSubject.ts`) — 총평 · 학교 경향 · 관리 콘솔이 이 이름으로 읽는다.
+ *  이 화면 안에서는 과목 판(`useExamSubject().diffColors`)을 쓴다(영어는 장미색 계단). */
+export const DIFF_COLORS: Record<Level, string> = MATH_DIFF_COLORS;
 export const diffInk = (lv: number) =>
   lv < 2.5 ? "var(--learn-ink)" : "#ffffff";
 const LEVELS: readonly Level[] = [1, 2, 3, 4, 5];
@@ -88,26 +84,7 @@ const DIFF_LEVEL_LABELS: Record<Level, string> = {
   5: "최고난도",
 };
 
-const ABILITIES: readonly { key: string; label: string; color: string }[] = [
-  { key: "calculation", label: "계산력", color: "var(--learn-accent)" },
-  { key: "understanding", label: "이해력", color: "var(--learn-accent)" },
-  { key: "problem_solving", label: "문제해결력", color: "var(--learn-accent)" },
-  { key: "reasoning", label: "추론력", color: "var(--learn-accent)" },
-];
-const TYPES: readonly { key: string; label: string; color: string }[] = [
-  { key: "number", label: "수와 연산", color: "var(--learn-accent)" },
-  {
-    key: "change_relation",
-    label: "변화와 관계",
-    color: "var(--learn-accent)",
-  },
-  { key: "shape_measure", label: "도형과 측정", color: "var(--learn-accent)" },
-  {
-    key: "data_possibility",
-    label: "자료와 가능성",
-    color: "var(--learn-accent)",
-  },
-];
+/** 유형 · 능력 축은 과목 판(`examSubject.ts`)에 있다 */
 /** 형식은 분류라 색을 쓰지 않는다 — 배점 원그래프의 조각만 회색 밝기로 가른다 */
 const FORMATS: readonly { key: QFormat; label: string; color: string }[] = [
   { key: "objective", label: "객관식", color: "var(--learn-ink)" },
@@ -128,25 +105,9 @@ export const avgConfidence = (qs: readonly AQ[]) =>
     ? Math.round((qs.reduce((a, q) => a + q.conf, 0) / qs.length) * 100)
     : 0;
 
-function hexToRgb(hex: string) {
-  const v = parseInt(hex.slice(1), 16);
-  return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
-}
-/** helpers::interpolateDifficultyColor — 1.0~5.0 사이 인접 두 색을 섞는다 */
+/** helpers::interpolateDifficultyColor — 1.0~5.0 사이 인접 두 색을 섞는다(수학 계단) */
 export function diffColor(level: number) {
-  const c = Math.max(1, Math.min(5, level));
-  const i = Math.floor(c - 1);
-  const f = c - 1 - i;
-  if (f === 0 || i >= 4) return DIFF_COLORS[(Math.min(i, 4) + 1) as Level];
-  const a = hexToRgb(DIFF_COLORS[(i + 1) as Level]);
-  const z = hexToRgb(DIFF_COLORS[(i + 2) as Level]);
-  return `#${a
-    .map((v, k) =>
-      Math.round(v + (z[k] - v) * f)
-        .toString(16)
-        .padStart(2, "0"),
-    )
-    .join("")}`;
+  return diffColorIn(DIFF_COLORS, level);
 }
 const confTone = (pct: number) =>
   pct >= 90 ? "high" : pct >= 70 ? "mid" : "low";
@@ -384,6 +345,7 @@ export function PaperHead({
     (q) => q.aiDiff !== undefined && q.aiDiff !== q.diff,
   );
   const level = Math.min(5, Math.max(1, Math.round(avg))) as Level;
+  const subject = useExamSubject();
   return (
     <div className={b.head}>
       <div className={b.headCopy}>
@@ -393,7 +355,7 @@ export function PaperHead({
             {grade}
           </span>
           <span className={b.tag} data-t="subject">
-            수학
+            {subject.label}
           </span>
           {qs.length > 0 && (
             <>
@@ -422,7 +384,7 @@ export function PaperHead({
             onClick={() => dialog.current?.showModal()}
           >
             <span className={b.diffLeft}>
-              <span className={b.diffLabel}>시험 난이도</span>
+              <span className={b.diffLabel}>{subject.headDiffLabel}</span>
               <NumberLine avg={avg} unread={unread} />
             </span>
             <span className={b.diffRight}>
@@ -512,7 +474,12 @@ export function PaperHead({
             {LEVELS.map((lv, i) => (
               <li key={lv}>
                 <span>
-                  <i style={{ background: diffColor(lv), color: diffInk(lv) }}>
+                  <i
+                    style={{
+                      background: subject.diffColors[lv],
+                      color: diffInk(lv),
+                    }}
+                  >
                     {lv}
                   </i>
                   {DIFF_LEVEL_LABELS[lv]}
@@ -975,13 +942,14 @@ function DifficultyDonut({
 }) {
   const [picked, setMode] = useState<"difficulty" | "points">("difficulty");
   const mode = showPoints ? picked : "difficulty";
+  const { diffColors } = useExamSubject();
   const diff = LEVELS.map((lv) => {
     const count = qs.filter((q) => q.diff === lv).length;
     return {
       key: String(lv),
       lv,
       count,
-      color: DIFF_COLORS[lv],
+      color: diffColors[lv],
       pct: Math.round((count / qs.length) * 100),
     };
   });
@@ -1079,13 +1047,19 @@ function DifficultyDonut({
 
 function AbilityRadar({ qs }: { qs: readonly AQ[] }) {
   const [mode, setMode] = useState<"ability" | "type">("ability");
-  const items = (mode === "ability" ? ABILITIES : TYPES).map((it) => ({
+  const subject = useExamSubject();
+  // 문항에 있을 때만 드는 유형(영어 «듣기» — mathlab TypeRadarChart)
+  const types = [
+    ...subject.types,
+    ...subject.extraTypes.filter((t) =>
+      qs.some((q) => subject.typeKeyOf(q.type) === t.key),
+    ),
+  ];
+  const items = (mode === "ability" ? subject.abilities : types).map((it) => ({
     ...it,
     value: qs.filter(
       (q) =>
-        (mode === "ability"
-          ? q.ability
-          : (TYPE_TO_STANDARD[q.type] ?? q.type)) === it.key,
+        (mode === "ability" ? q.ability : subject.typeKeyOf(q.type)) === it.key,
     ).length,
   }));
   const total = items.reduce((a, i) => a + i.value, 0);
@@ -1353,6 +1327,7 @@ const ESSAY_LABELS: Record<Level, string> = {
 };
 
 function EssaySection({ qs }: { qs: readonly AQ[] }) {
+  const subject = useExamSubject();
   const essays = qs.filter((q) => q.format === "essay");
   if (essays.length === 0) return null;
   const totalPts = sum(qs.map((q) => q.points));
@@ -1397,7 +1372,7 @@ function EssaySection({ qs }: { qs: readonly AQ[] }) {
     [
       "평균 난이도",
       known.length ? ESSAY_LABELS[avgKey] : "–",
-      "5단계 기준",
+      subject.essayAverageNote,
       undefined,
     ],
     [
@@ -1437,7 +1412,7 @@ function EssaySection({ qs }: { qs: readonly AQ[] }) {
                 <i
                   style={{
                     width: `${Math.max((d.count / maxD) * 100, 18)}%`,
-                    background: DIFF_COLORS[d.lv],
+                    background: subject.diffColors[d.lv],
                     color: diffInk(d.lv),
                   }}
                 >
@@ -1462,11 +1437,7 @@ function EssaySection({ qs }: { qs: readonly AQ[] }) {
           </ol>
         </div>
       </div>
-      <p className={b.essayNote}>
-        서술형 문항은 배점이 높고 변별력이 큰 문항입니다. 전체 배점의 {ptsPct}
-        %로 {ptsPct >= 30 ? "높은" : ptsPct >= 15 ? "적절한" : "낮은"} 비중을
-        차지하고 있습니다.
-      </p>
+      <p className={b.essayNote}>{subject.essayNote(ptsPct)}</p>
     </section>
   );
 }
@@ -1483,6 +1454,7 @@ function niceTicks(max: number) {
 }
 
 function PointsChart({ qs }: { qs: readonly AQ[] }) {
+  const { diffColors } = useExamSubject();
   // 원본(recharts ResponsiveContainer height=260)처럼 높이 · 글자는 그대로 두고 옆으로만 늘린다
   const boxRef = useRef<HTMLDivElement>(null);
   const [W, setW] = useState(960);
@@ -1501,7 +1473,7 @@ function PointsChart({ qs }: { qs: readonly AQ[] }) {
       : String(parseInt(q.no, 10)),
     points: q.points,
     lv: q.diff,
-    color: q.diff === null ? "var(--learn-track)" : DIFF_COLORS[q.diff],
+    color: q.diff === null ? "var(--learn-track)" : diffColors[q.diff],
   }));
   const maxPts = Math.max(...data.map((d) => d.points), 4);
   const top = Math.ceil(maxPts * 1.15);
@@ -1560,7 +1532,7 @@ function PointsChart({ qs }: { qs: readonly AQ[] }) {
       <div className={b.pointsLegend}>
         {LEVELS.map((lv) => (
           <span key={lv}>
-            <i style={{ background: DIFF_COLORS[lv] }} />
+            <i style={{ background: diffColors[lv] }} />
             {lv}
           </span>
         ))}
@@ -1936,17 +1908,18 @@ function EnumCell({
   q: AQ;
   value: string;
   ai?: string;
-  options: readonly { key: string; label: string; color: string }[];
+  options: readonly ExamAxisItem[];
   field: "type" | "ability";
   onPatch: Patch;
 }) {
+  const subject = useExamSubject();
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   const ref = useOutside(open, close);
   // 옛 분석의 옛 유형 키(algebra …)는 새 영역 이름으로 읽는다
   const labelOf = (key: string) =>
     options.find((o) => o.key === key)?.label ??
-    (field === "type" ? QUESTION_TYPE_LABELS[key] : undefined) ??
+    (field === "type" ? subject.typeLabelOf(key) : undefined) ??
     (key || "–");
   const edited = ai !== undefined && ai !== value;
   return (
@@ -2367,6 +2340,7 @@ function GroupRows({
   onPatch: Patch;
   feedback?: QuestionFeedbackTarget;
 }) {
+  const subject = useExamSubject();
   return (
     <>
       <tr className={b.groupRow} data-f={format}>
@@ -2397,7 +2371,13 @@ function GroupRows({
                 q={q}
                 value={q.type}
                 ai={q.aiType}
-                options={TYPES}
+                options={[
+                  ...subject.types,
+                  // 문항이 그 유형일 때만(영어 «듣기» — mathlab 영어 표)
+                  ...subject.extraTypes.filter(
+                    (t) => subject.typeKeyOf(q.type) === t.key,
+                  ),
+                ]}
                 field="type"
                 onPatch={onPatch}
               />
@@ -2407,7 +2387,7 @@ function GroupRows({
                 q={q}
                 value={q.ability}
                 ai={q.aiAbility}
-                options={ABILITIES}
+                options={subject.abilities}
                 field="ability"
                 onPatch={onPatch}
               />
@@ -2457,6 +2437,31 @@ export function BasicAnalysis({
     return <p className={b.small}>분석된 문항이 없습니다.</p>;
   // 배점 신뢰 조건(원본 AnalysisResultView `checkPointsReliable`) — 못 지나면 배점 기반 넷을 숨기고 까닭을 적는다.
   // 표의 배점 교정은 그대로다(고치면 다시 잰다).
+  return (
+    <BasicSections
+      qs={qs}
+      totalPoints={totalPoints}
+      topicGroups={topicGroups}
+      onPatch={onPatch}
+      feedback={feedback}
+    />
+  );
+}
+
+function BasicSections({
+  qs,
+  totalPoints,
+  topicGroups,
+  onPatch,
+  feedback,
+}: {
+  qs: readonly AQ[];
+  totalPoints: number | null;
+  topicGroups: readonly TopicGroup[];
+  onPatch: Patch;
+  feedback?: QuestionFeedbackTarget;
+}) {
+  const subject = useExamSubject();
   const pointsCheck = checkPointsReliable(qs, totalPoints);
   const reliable = pointsCheck.reliable;
   return (
@@ -2478,7 +2483,11 @@ export function BasicAnalysis({
       <TopicSection qs={qs} />
       {reliable && <EssaySection qs={qs} />}
       {reliable && <PointsChart qs={qs} />}
-      {reliable && <DiscriminationSection qs={qs} />}
+      {reliable && subject.discrimination && <DiscriminationSection qs={qs} />}
+      {subject.estimateNote && (
+        // mathlab 영어 화면의 회색 알림 — 색 없는 알림 띠(테두리만)
+        <p className={v.alert}>{subject.estimateNote}</p>
+      )}
       <QuestionTable
         qs={qs}
         groups={topicGroups}

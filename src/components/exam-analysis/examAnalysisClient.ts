@@ -50,6 +50,13 @@ const json = (method: string, body: unknown): RequestInit => ({
   body: JSON.stringify(body),
 });
 
+/**
+ * 과목의 API 뿌리 — 수학은 `/api/exam-analysis`, 오늘 영어 «기출분석»(2026-12-08)은 `/api/exam-analysis/english`.
+ * 목록 · 시험지 한 장 · 지우기 · 분석 · 교정 · 만들기만 과목을 가른다(서명 올리기 주소 · 학교 찾기는 같이 쓴다).
+ */
+export const MATH_EXAM_API = "/api/exam-analysis";
+export const ENGLISH_EXAM_API = "/api/exam-analysis/english";
+
 export type ExamListParams = {
   page: number;
   grade?: string;
@@ -59,39 +66,41 @@ export type ExamListParams = {
   q?: string;
 };
 
-export function listExamPapers(params: ExamListParams) {
+export function listExamPapers(params: ExamListParams, api = MATH_EXAM_API) {
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(params))
     if (value !== undefined && value !== "") search.set(key, String(value));
-  return call<ExamPaperListResponse>(`/api/exam-analysis?${search}`);
+  return call<ExamPaperListResponse>(`${api}?${search}`);
 }
 
-export async function readExamPaper(id: string) {
+export async function readExamPaper(id: string, api = MATH_EXAM_API) {
   return (
-    await call<{ data: ExamPaperDetail }>(
-      `/api/exam-analysis/${encodeURIComponent(id)}`,
-    )
+    await call<{ data: ExamPaperDetail }>(`${api}/${encodeURIComponent(id)}`)
   ).data;
 }
 
-export async function saveExamStats(id: string, examStats: ExamStats | null) {
+export async function saveExamStats(
+  id: string,
+  examStats: ExamStats | null,
+  api = MATH_EXAM_API,
+) {
   return (
     await call<{ data: ExamPaperDetail }>(
-      `/api/exam-analysis/${encodeURIComponent(id)}`,
+      `${api}/${encodeURIComponent(id)}`,
       json("PATCH", { examStats }),
     )
   ).data;
 }
 
-export function deleteExamPaper(id: string) {
-  return call<unknown>(`/api/exam-analysis/${encodeURIComponent(id)}`, {
+export function deleteExamPaper(id: string, api = MATH_EXAM_API) {
+  return call<unknown>(`${api}/${encodeURIComponent(id)}`, {
     method: "DELETE",
   });
 }
 
-export function analyzeExamPaper(id: string) {
+export function analyzeExamPaper(id: string, api = MATH_EXAM_API) {
   return call<{ data: { analysisId: string } }>(
-    `/api/exam-analysis/${encodeURIComponent(id)}/analyze`,
+    `${api}/${encodeURIComponent(id)}/analyze`,
     { method: "POST" },
   );
 }
@@ -100,9 +109,10 @@ export function patchExamQuestion(
   id: string,
   questionNumber: string,
   patch: ExamQuestionPatch,
+  api = MATH_EXAM_API,
 ) {
   return call<unknown>(
-    `/api/exam-analysis/${encodeURIComponent(id)}/questions/${encodeURIComponent(questionNumber)}`,
+    `${api}/${encodeURIComponent(id)}/questions/${encodeURIComponent(questionNumber)}`,
     json("PATCH", patch),
   );
 }
@@ -129,6 +139,7 @@ export async function uploadExamPaper(
   files: readonly File[],
   meta: Omit<ExamPaperCreateRequest, "fileKeys">,
   onStep?: (step: "sign" | "upload" | "create", done?: number) => void,
+  api = MATH_EXAM_API,
 ) {
   onStep?.("sign");
   const signed = await call<ExamUploadUrlResponse>(
@@ -153,7 +164,7 @@ export async function uploadExamPaper(
   }
   onStep?.("create");
   const created = await call<{ data: { id: string } }>(
-    "/api/exam-analysis",
+    api,
     json("POST", { ...meta, fileKeys: signed.data.map((s) => s.key) }),
   );
   return created.data.id;

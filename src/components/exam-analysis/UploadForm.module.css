@@ -367,6 +367,43 @@
   font-size: 12px;
 }
 
+/* 영어 레슨 고르기(mathlab 영어 갈래) — 책 한 권 · 레슨마다 한 줄(제목 + 문법 · 본문) */
+.bookName {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+.lessons {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+.root .lesson {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 6px 10px;
+}
+.lesson small {
+  color: var(--learn-muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+.root .lesson[aria-pressed="true"] small {
+  color: var(--learn-accent);
+}
+.scopeHint {
+  margin: 0;
+  color: var(--learn-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 /* 업로드 전 확인 경고 — 상태색은 경고 하나, 글로 말한다 */
 .caution {
   margin: 0;

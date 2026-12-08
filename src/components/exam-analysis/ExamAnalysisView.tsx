@@ -146,7 +146,7 @@ export default function ExamAnalysisView({
 
 /* ───────────── 탭 줄의 키 — 수업 관리(`TeachingView` 의 moveTab)와 같다 ───────────── */
 
-type TabIds<T extends string> = {
+export type TabIds<T extends string> = {
   tab: (id: T) => string;
   panel: (id: T) => string;
 };
@@ -186,20 +186,25 @@ const PAGE_TABS: readonly (readonly [Tab, string])[] = [
   ["trends", "학교 경향"],
 ];
 
-function ListTop({
+/**
+ * 목록 머리 — 오늘 영어 «기출분석»(2026-12-08)도 쓴다. 탭이 하나뿐이면(영어 — 학교 경향은 아직 없다) 탭 줄을 그리지 않는다.
+ */
+export function ListTop({
   ids,
   tab,
   canUpload,
   onTab,
   onUpload,
+  tabs = PAGE_TABS,
 }: {
   ids: TabIds<Tab>;
   tab: Tab;
   canUpload: boolean | null;
   onTab: (t: Tab) => void;
   onUpload: () => void;
+  tabs?: readonly (readonly [Tab, string])[];
 }) {
-  const order = PAGE_TABS.map(([id]) => id);
+  const order = tabs.map(([id]) => id);
   return (
     <>
       <WorkspacePageHeader
@@ -218,23 +223,25 @@ function ListTop({
           <p className={s.uploadNote}>{EXAM_ANALYSIS_UPLOAD_NOTE}</p>
         )}
       </WorkspacePageHeader>
-      <div role="tablist" aria-label="기출분석 메뉴" className={tv.tabs}>
-        {PAGE_TABS.map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            id={ids.tab(id)}
-            aria-selected={tab === id}
-            aria-controls={ids.panel(id)}
-            tabIndex={tab === id ? 0 : -1}
-            onKeyDown={(e) => moveTab(e, order, tab, ids, onTab)}
-            onClick={() => onTab(id)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      {tabs.length > 1 && (
+        <div role="tablist" aria-label="기출분석 메뉴" className={tv.tabs}>
+          {tabs.map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              id={ids.tab(id)}
+              aria-selected={tab === id}
+              aria-controls={ids.panel(id)}
+              tabIndex={tab === id ? 0 : -1}
+              onKeyDown={(e) => moveTab(e, order, tab, ids, onTab)}
+              onClick={() => onTab(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
     </>
   );
 }
@@ -283,19 +290,29 @@ const day = (iso: string) => {
   const d = new Date(iso);
   return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
 };
-function subLine(p: ExamPaperListItem) {
-  const parts = [`${p.grade} ${p.category ?? "수학"}`];
+function subLine(p: ExamPaperListItem, subjectLabel: string) {
+  const parts = [`${p.grade} ${p.category ?? subjectLabel}`];
   if (p.totalQuestions) parts.push(`${p.totalQuestions}문항`);
   if (p.totalPoints) parts.push(`${p.totalPoints}점 만점`);
   return parts.join(" · ");
 }
 
-function ListScreen({
+/**
+ * 시험지 목록 — 오늘 영어 «기출분석»(2026-12-08)도 쓴다: 과목 API(`api`) · 과목 이름(`subjectLabel` — 세부 과목이 없을 때의 줄) ·
+ * 총평 칸(`commentary` — 영어 총평은 아직 없다).
+ */
+export function ListScreen({
   onOpen,
   onCanUpload,
+  api,
+  subjectLabel = "수학",
+  commentary = true,
 }: {
   onOpen: (id: string) => void;
   onCanUpload: (can: boolean) => void;
+  api?: string;
+  subjectLabel?: string;
+  commentary?: boolean;
 }) {
   const [filters, setFilters] = useState<Filters>(NO_FILTER);
   const [query, setQuery] = useState(""); // 찾기 칸은 멈춘 뒤 0.3초에 반영
@@ -350,7 +367,7 @@ function ListScreen({
   }, [filters.q, query]);
   useEffect(() => {
     let alive = true;
-    listExamPapers(params).then(
+    listExamPapers(params, api).then(
       (data) => {
         if (!alive) return;
         setResult({ key, data });
@@ -370,7 +387,7 @@ function ListScreen({
     return () => {
       alive = false;
     };
-  }, [key, params, onCanUpload]);
+  }, [key, params, onCanUpload, api]);
 
   const change = (next: Partial<Filters>) => {
     setFilters((prev) => ({ ...prev, ...next }));
@@ -390,7 +407,7 @@ function ListScreen({
     setRemoveBusy(true);
     setRemoveError(null);
     try {
-      await deleteExamPaper(removing.id);
+      await deleteExamPaper(removing.id, api);
       setRemoving(null);
       // 쪽의 마지막 한 장을 지웠으면 앞 쪽으로
       if (rows.length === 1 && page > 1) setPage((n) => n - 1);
@@ -403,7 +420,7 @@ function ListScreen({
       setRemoveBusy(false);
     }
   };
-  const filterFields: readonly {
+  const allFilterFields: readonly {
     key: Exclude<keyof Filters, "q" | "teacherId">;
     name: string;
     all: string;
@@ -433,6 +450,9 @@ function ListScreen({
       ]),
     },
   ];
+  const filterFields = commentary
+    ? allFilterFields
+    : allFilterFields.filter((f) => f.key !== "commentary");
 
   return (
     <>
@@ -504,9 +524,11 @@ function ListScreen({
                     <th scope="col" className={s.statusCell}>
                       분석
                     </th>
-                    <th scope="col" className={s.statusCell}>
-                      총평
-                    </th>
+                    {commentary && (
+                      <th scope="col" className={s.statusCell}>
+                        총평
+                      </th>
+                    )}
                     <th scope="col" className={s.ownerCell}>
                       만든 사람
                     </th>
@@ -533,14 +555,16 @@ function ListScreen({
                         >
                           {p.title}
                         </button>
-                        <small>{subLine(p)}</small>
+                        <small>{subLine(p, subjectLabel)}</small>
                       </td>
                       <td className={s.statusCell}>
                         <Badge status={ANALYSIS_BADGE[p.status]} />
                       </td>
-                      <td className={s.statusCell}>
-                        <Badge status={SUMMARY_BADGE[p.commentary]} />
-                      </td>
+                      {commentary && (
+                        <td className={s.statusCell}>
+                          <Badge status={SUMMARY_BADGE[p.commentary]} />
+                        </td>
+                      )}
                       <td className={s.ownerCell}>{p.teacher.name}</td>
                       <td className={lib.updatedCell}>{day(p.createdAt)}</td>
                       <td className={s.openCell}>
@@ -677,7 +701,7 @@ function paperTabs(
   ];
 }
 
-function SubTabs<T extends string>({
+export function SubTabs<T extends string>({
   ids,
   items,
   value,
@@ -716,7 +740,7 @@ function SubTabs<T extends string>({
 }
 
 /** «AI 코멘트» — 시안 목록 모양 그대로, 코멘트가 있는 문항 전부 */
-function CommentList({ qs }: { qs: readonly AQ[] }) {
+export function CommentList({ qs }: { qs: readonly AQ[] }) {
   const list = qs.filter((q) => q.comment);
   if (list.length === 0)
     return <p className={s.empty}>AI 코멘트가 있는 문항이 없습니다.</p>;

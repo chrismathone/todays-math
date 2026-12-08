@@ -154,6 +154,10 @@ vi.mock("@/components/english/bank/EnglishResourceBank", () => ({
     );
   },
 }));
+// 오늘 영어 «기출분석»(2026-12-08) — 셸은 뷰를 띄우기만 한다(화면은 따로 시험)
+vi.mock("@/components/english/exam-analysis/EnglishExamAnalysisView", () => ({
+  default: () => <h2>영어 기출분석 패널</h2>,
+}));
 vi.mock("@/components/english/listening/ListeningStudio", () => ({
   default: ({
     active,
@@ -1704,9 +1708,11 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
   ];
   const brand = () => screen.getByRole("button", { name: /제품 고르기/ });
   // 구분선 기준(원장님 2026-12-07): 위는 두 제품에 다 있는 메뉴, 아래는 그 제품만의 메뉴 — «AI 문제 제작»은 아래 첫 줄
+  // «기출분석»(examAnalysis) 권한이 있으면 영어에도 금 위 — 수학과 같은 차례 «문제 추출» 다음 · «내 시험지» 앞(2026-12-08)
   const ENGLISH_NAV = [
     "오늘의 작업",
     "시험지 만들기",
+    "기출분석",
     "내 시험지",
     "AI 문제 제작",
   ];
@@ -1715,6 +1721,7 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
     "오늘의 작업",
     "시험지 만들기",
     "문제 추출",
+    "기출분석",
     "내 시험지",
     "AI 문제 제작",
   ];
@@ -1839,6 +1846,90 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
     ]);
     expect(groupStarts()).toEqual(["AI 문제 제작"]);
     expect(iconOf("문제 추출")).toBe(mathCrop);
+  });
+
+  it("영어 «기출분석»은 수학과 같은 자리 · 같은 그림 · 같은 메뉴 값(examAnalysis) — 주소는 #english-exam-analysis(2026-12-08)", async () => {
+    render(
+      <UnifiedWorkspace
+        initialData={initialData}
+        allowedMenus={ALL}
+        currentUser={{ ...user, isAdmin: true, isSuperAdmin: true }}
+      />,
+    );
+    const mathExam = iconOf("기출분석");
+    fireEvent.click(brand());
+    fireEvent.click(screen.getByRole("option", { name: "오늘 영어" }));
+    await screen.findByRole("heading", { name: "영어 패널" });
+    expect(iconOf("기출분석")).toBe(mathExam);
+    fireEvent.click(nav().getByRole("button", { name: "기출분석" }));
+    expect(window.location.hash).toBe("#english-exam-analysis");
+    expect(nav().getByRole("button", { name: "기출분석" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(
+      await screen.findByRole("heading", { name: "영어 기출분석 패널" }),
+    ).toBeVisible();
+    // 영어 제품 안이다 — 옆 메뉴는 영어 것
+    expect(nav().getByRole("button", { name: "AI 문제 제작" })).toBeVisible();
+    // 수학 «기출분석»으로 가면 수학 화면 — 영어판은 숨김으로 남는다
+    fireEvent.click(brand());
+    fireEvent.click(screen.getByRole("option", { name: "오늘 수학" }));
+    fireEvent.click(nav().getByRole("button", { name: "기출분석" }));
+    expect(window.location.hash).toBe("#examAnalysis");
+    expect(
+      screen.queryByRole("heading", { name: "영어 기출분석 패널" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("#english-exam-analysis 로 바로 들어와도 영어 «기출분석»이 뜬다", async () => {
+    window.history.replaceState(null, "", "/#english-exam-analysis");
+    render(
+      <UnifiedWorkspace
+        initialData={initialData}
+        allowedMenus={ALL}
+        currentUser={{ ...user, isAdmin: true, isSuperAdmin: true }}
+      />,
+    );
+    expect(
+      await screen.findByRole("heading", { name: "영어 기출분석 패널" }),
+    ).toBeVisible();
+    expect(nav().getByRole("button", { name: "기출분석" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
+  it("🔴 «기출분석»(examAnalysis) 권한이 없으면 영어 옆 메뉴에 없고 주소로도 못 연다 · 영어 메뉴가 없으면 영어로 들어오지 않는다", async () => {
+    window.history.replaceState(null, "", "/#english-exam-analysis");
+    const { unmount } = render(
+      <UnifiedWorkspace
+        initialData={initialData}
+        allowedMenus={ALL.filter((menu) => menu !== "examAnalysis")}
+      />,
+    );
+    await waitFor(() =>
+      expect(window.location.hash).not.toBe("#english-exam-analysis"),
+    );
+    expect(
+      screen.queryByRole("heading", { name: "영어 기출분석 패널" }),
+    ).not.toBeInTheDocument();
+    expect(nav().queryByRole("button", { name: "기출분석" })).toBeNull();
+    unmount();
+    // 수학 «기출분석»만 있는 계정 — 같은 메뉴 값이지만 영어 제품이 없으니 수학에 머문다
+    window.history.replaceState(null, "", "/#english-exam-analysis");
+    render(
+      <UnifiedWorkspace
+        initialData={initialData}
+        allowedMenus={["home", "examAnalysis"]}
+      />,
+    );
+    await waitFor(() =>
+      expect(window.location.hash).not.toBe("#english-exam-analysis"),
+    );
+    expect(
+      screen.queryByRole("heading", { name: "영어 기출분석 패널" }),
+    ).not.toBeInTheDocument();
   });
 
   it("영어 «문제 추출»은 수학 작업실의 영어판을 따로 띄운다 — 주소 · 제품 · 뒤로가기는 다른 영어 뷰와 같다", async () => {
@@ -2329,11 +2420,12 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
     expect(
       screen.getByRole("button", { name: "오늘 영어 작업실" }),
     ).toBeVisible();
+    // «기출분석»(examAnalysis) 메뉴가 없는 계정 — 영어 옆 메뉴에도 없다
     expect(
       nav()
         .getAllByRole("button")
         .map((button) => button.getAttribute("aria-label")),
-    ).toEqual(ENGLISH_NAV);
+    ).toEqual(ENGLISH_NAV.filter((label) => label !== "기출분석"));
     expect(
       await screen.findByRole("heading", { name: "영어 패널" }),
     ).toBeVisible();

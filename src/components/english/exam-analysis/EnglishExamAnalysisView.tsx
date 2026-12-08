@@ -1,0 +1,380 @@
+"use client";
+
+import { useEffect, useId, useMemo, useState } from "react";
+import WorkProgress from "@/components/unified/WorkProgress";
+import w from "@/components/unified/Workroom.module.css";
+import {
+  BasicAnalysis,
+  PaperFrame,
+  PaperHead,
+  SchoolStats,
+} from "@/components/exam-analysis/BasicAnalysis";
+import {
+  toAQ,
+  toQuestionPatch,
+  type AQ,
+} from "@/components/exam-analysis/analysisView";
+import {
+  ENGLISH_EXAM_API,
+  analyzeExamPaper,
+  patchExamQuestion,
+  readExamPaper,
+  saveExamStats,
+} from "@/components/exam-analysis/examAnalysisClient";
+import { ExamSubjectContext } from "@/components/exam-analysis/examSubject";
+import {
+  CommentList,
+  ListScreen,
+  ListTop,
+  SubTabs,
+  type TabIds,
+} from "@/components/exam-analysis/ExamAnalysisView";
+import s from "@/components/exam-analysis/ExamAnalysisView.module.css";
+import { UploadForm } from "@/components/exam-analysis/UploadForm";
+import type { ExamPaperDetail } from "@/contracts/examAnalysis.contract";
+import { ANALYZING_STEP_LOGS } from "@/lib/exam-analysis/analyzing-progress-copy";
+import { getEnglishTopicOptionsGrouped } from "@/lib/exam-analysis/english/topics";
+import type { ExamStats } from "@/lib/exam-analysis/shared/exam-stats";
+import {
+  CURRENT_PROMPT_VERSION,
+  extractPromptVersion,
+  isStalePromptVersion,
+} from "@/lib/exam-analysis/shared/constants";
+import type { AnalysisCompleteness } from "@/lib/exam-analysis/types";
+import { ENGLISH_SUBJECT_VIEW, ENGLISH_UPLOAD } from "./englishSubject";
+
+/**
+ * 오늘 영어 «기출분석»(원장님 2026-12-08 «수학 기출분석같이 '영어 기출분석'을 따로 메뉴») — 수학 «기출분석» 화면의 영어판.
+ * 목록 · 올리기 · 시험지 한 장의 부품은 수학 것을 그대로 쓰고(같은 틀 · 같은 차례), 과목 판만 넘긴다:
+ * API 뿌리(`/api/exam-analysis/english`) · 영어 축과 문구(`englishSubject.ts`) · 올리기의 교과서 → 레슨.
+ * 색은 작업실 틀(`[data-product="english"]`)의 장미색. 학교 경향 · 총평 · 학습 대책은 아직 없다(계획 문서 §4).
+ * 시험지에서 목록으로 가는 단추는 두지 않는다 — 옆 메뉴 «기출분석»을 다시 누르면 목록이다(작업실이 `key` 로 새로 그린다).
+ */
+
+type Screen =
+  { kind: "papers" } | { kind: "upload" } | { kind: "paper"; id: string };
+
+const ONLY_PAPERS = [["papers", "시험지"]] as const;
+
+export default function EnglishExamAnalysisView() {
+  const [screen, setScreen] = useState<Screen>({ kind: "papers" });
+  // 목록이 알려 준다(지점이 없는 일반 계정은 올리지 못한다). 처음 읽기 전에는 단추 자리를 비워 둔다.
+  const [canUpload, setCanUpload] = useState<boolean | null>(null);
+  const uid = useId();
+  if (screen.kind === "paper") return <EnglishPaperScreen id={screen.id} />;
+  return (
+    <>
+      <ListTop
+        ids={{
+          tab: (t) => `${uid}-tab-${t}`,
+          panel: (t) => `${uid}-panel-${t}`,
+        }}
+        tab="papers"
+        tabs={ONLY_PAPERS}
+        canUpload={canUpload}
+        onTab={() => setScreen({ kind: "papers" })}
+        onUpload={() => setScreen({ kind: "upload" })}
+      />
+      {screen.kind === "papers" && (
+        <ListScreen
+          api={ENGLISH_EXAM_API}
+          subjectLabel="영어"
+          commentary={false}
+          onCanUpload={setCanUpload}
+          onOpen={(id) => setScreen({ kind: "paper", id })}
+        />
+      )}
+      {screen.kind === "upload" && (
+        <UploadForm
+          subject={ENGLISH_UPLOAD}
+          onDone={(id) => setScreen({ kind: "paper", id })}
+          onCancel={() => setScreen({ kind: "papers" })}
+        />
+      )}
+    </>
+  );
+}
+
+/* ───────────── 시험지 한 장 — mathlab 영어 `AnalysisDetail` 의 차례 · 문구, 틀은 수학 화면 ───────────── */
+
+/** 학습 대책 탭은 3단계(계획 문서 §4) */
+type Sub = "basic" | "comments";
+const POLL_MS = 4000;
+
+function EnglishPaperScreen({ id }: { id: string }) {
+  const [detail, setDetail] = useState<ExamPaperDetail | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [sub, setSub] = useState<Sub>("basic");
+  // 이 화면이 연 분석 — 끝날 때까지 상태를 몇 초마다 다시 읽어 단계를 보인다
+  const [run, setRun] = useState<{ startedAt: number } | null>(null);
+  const [runError, setRunError] = useState<string | null>(null);
+  const [patchError, setPatchError] = useState<string | null>(null);
+  const uid = useId();
+  const subIds: TabIds<Sub> = {
+    tab: (t) => `${uid}-subtab-${t}`,
+    panel: (t) => `${uid}-subpanel-${t}`,
+  };
+
+  useEffect(() => {
+    let alive = true;
+    readExamPaper(id, ENGLISH_EXAM_API).then(
+      (d) => alive && setDetail(d),
+      (error: unknown) =>
+        alive &&
+        setLoadError(
+          error instanceof Error
+            ? error.message
+            : "시험지를 불러오지 못했습니다.",
+        ),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [id]);
+
+  // 다른 사람이 돌리는 분석(또는 이 화면의 분석)이 끝날 때까지 몇 초마다 다시 읽는다
+  const analyzing = detail?.status === "ANALYZING" || run !== null;
+  useEffect(() => {
+    if (!analyzing) return;
+    const timer = setInterval(() => {
+      readExamPaper(id, ENGLISH_EXAM_API).then(setDetail, () => {});
+    }, POLL_MS);
+    return () => clearInterval(timer);
+  }, [analyzing, id]);
+
+  const qs = useMemo(
+    () => (detail?.analysis?.questions ?? []).map(toAQ),
+    [detail?.analysis?.questions],
+  );
+  // 단원 고치기 — 영어 단원표(mathlab `getEnglishTopicOptionsGrouped` — 듣기는 뺀다)
+  const topicGroups = useMemo(
+    () => getEnglishTopicOptionsGrouped(detail?.grade ?? null),
+    [detail?.grade],
+  );
+
+  if (loadError)
+    return (
+      <p className={s.empty} role="alert">
+        {loadError}
+      </p>
+    );
+  if (!detail) return <WorkProgress label="시험지를 불러오는 중입니다…" />;
+
+  const analysis = detail.analysis;
+  const startAnalysis = async () => {
+    setRun({ startedAt: Date.now() });
+    setRunError(null);
+    try {
+      await analyzeExamPaper(detail.id, ENGLISH_EXAM_API);
+    } catch (error) {
+      setRunError(
+        error instanceof Error ? error.message : "분석하지 못했습니다.",
+      );
+    } finally {
+      setRun(null);
+    }
+    const fresh = await readExamPaper(detail.id, ENGLISH_EXAM_API).catch(
+      () => null,
+    );
+    if (fresh) setDetail(fresh);
+  };
+  const onPatch = (no: string, patch: Partial<AQ>) => {
+    if (!analysis) return;
+    const body = toQuestionPatch(patch, analysis.id);
+    if (!body) return;
+    setPatchError(null);
+    // 먼저 화면을 바꾸고, 서버가 거절하면 서버 값으로 되돌린다(그 사이 재분석 · 범위 밖 값)
+    setDetail((prev) =>
+      prev?.analysis
+        ? {
+            ...prev,
+            analysis: {
+              ...prev.analysis,
+              questions: prev.analysis.questions.map((q) =>
+                String(q.question_number) === no
+                  ? {
+                      ...q,
+                      ...(body.difficulty !== undefined && {
+                        difficulty: body.difficulty,
+                        ai_difficulty: q.ai_difficulty ?? q.difficulty,
+                      }),
+                      ...(body.question_type !== undefined && {
+                        question_type: body.question_type,
+                        ai_question_type: q.ai_question_type ?? q.question_type,
+                      }),
+                      ...(body.ability_domain !== undefined && {
+                        ability_domain: body.ability_domain,
+                        ai_ability_domain:
+                          q.ai_ability_domain ?? q.ability_domain ?? null,
+                      }),
+                      ...(body.topic !== undefined && {
+                        topic: body.topic,
+                        ai_topic: q.ai_topic ?? q.topic,
+                      }),
+                      ...(body.points !== undefined && {
+                        points: body.points,
+                        ai_points: q.ai_points ?? q.points,
+                      }),
+                      manually_edited: true,
+                    }
+                  : q,
+              ),
+            },
+          }
+        : prev,
+    );
+    patchExamQuestion(detail.id, no, body, ENGLISH_EXAM_API).then(
+      () => {},
+      (error: unknown) => {
+        setPatchError(
+          error instanceof Error ? error.message : "고치지 못했습니다.",
+        );
+        readExamPaper(detail.id, ENGLISH_EXAM_API).then(setDetail, () => {});
+      },
+    );
+  };
+  const onSaveStats = async (next: ExamStats | null) => {
+    setDetail(await saveExamStats(detail.id, next, ENGLISH_EXAM_API));
+  };
+
+  const step = Math.min(4, Math.max(1, detail.analysisStep || 1));
+  const stale =
+    analysis !== null && isStalePromptVersion(analysis.modelVersion, "ENGLISH");
+  const completeness = (analysis?.summary?.completeness ??
+    null) as AnalysisCompleteness | null;
+  const version = extractPromptVersion(analysis?.modelVersion);
+  const canStart =
+    !analyzing && (detail.status === "PENDING" || detail.status === "FAILED");
+  const tabs: readonly (readonly [Sub, string, string?])[] = [
+    ["basic", "기본 분석"],
+    ["comments", "AI 코멘트", String(qs.filter((q) => q.comment).length)],
+  ];
+
+  return (
+    <ExamSubjectContext.Provider value={ENGLISH_SUBJECT_VIEW}>
+      <PaperFrame>
+        <PaperHead
+          title={detail.title}
+          grade={detail.grade}
+          qs={analysis ? qs : []}
+          version={version ? `prompt ${version}` : null}
+          actions={
+            canStart && (
+              <button
+                type="button"
+                className={w.primaryButton}
+                onClick={() => void startAnalysis()}
+              >
+                분석 실행
+              </button>
+            )
+          }
+        />
+        {analyzing && (
+          <WorkProgress
+            label={
+              analysis ? "다시 분석하는 중입니다" : "시험지를 분석하는 중입니다"
+            }
+            detail={ANALYZING_STEP_LOGS.ENGLISH[step - 1]}
+            completed={step}
+            total={4}
+            unit="단계"
+            startedAt={run?.startedAt}
+          />
+        )}
+        {runError && (
+          <p className={s.alert} data-tone="danger" role="alert">
+            {runError}
+          </p>
+        )}
+        {!analyzing &&
+          !runError &&
+          detail.status === "FAILED" &&
+          detail.errorMessage && (
+            <p className={s.alert} data-tone="danger" role="alert">
+              {detail.errorMessage}
+            </p>
+          )}
+        {analysis && (
+          <>
+            <SchoolStats stats={detail.examStats} onSave={onSaveStats} />
+            {!analyzing && stale && (
+              <div className={s.alert} data-tone="warning" role="status">
+                <strong>
+                  이전 버전({version ?? "구버전"})으로 분석된 시험지입니다 —
+                  현재 {CURRENT_PROMPT_VERSION.ENGLISH}
+                </strong>
+                <span>
+                  구버전 분석 데이터는 최신 난이도 · 단원 기준과 어긋날 수
+                  있습니다. 재분석으로 최신 분석을 받으세요. 재분석이 실패하면
+                  지금 분석이 그대로 남습니다.
+                </span>
+                <button
+                  type="button"
+                  className={w.outlineButton}
+                  onClick={() => void startAnalysis()}
+                >
+                  최신 버전으로 재분석
+                </button>
+              </div>
+            )}
+            {!analyzing && !stale && completeness?.status === "incomplete" && (
+              <div className={s.alert} data-tone="warning" role="status">
+                <strong>
+                  {completeness.pointsShortfall < 0
+                    ? "분석된 배점이 시험지 만점과 맞지 않습니다"
+                    : "자동 분석에서 문항이 누락되었습니다"}
+                </strong>
+                <span>
+                  {completeness.reason}
+                  {completeness.retried && " (재분석 1회 후에도 동일)"}
+                </span>
+                {completeness.filledQuestions > 0 && (
+                  <span>
+                    누락된 자리에 임시 문항 {completeness.filledQuestions}개를
+                    추가해 두었습니다. 시험지와 대조해 직접 채우거나, 재분석으로
+                    다시 시도하세요.
+                  </span>
+                )}
+                <button
+                  type="button"
+                  className={w.outlineButton}
+                  onClick={() => void startAnalysis()}
+                >
+                  재분석
+                </button>
+              </div>
+            )}
+            {patchError && (
+              <p className={s.alert} data-tone="danger" role="alert">
+                {patchError}
+              </p>
+            )}
+            <SubTabs<Sub>
+              ids={subIds}
+              items={tabs}
+              value={sub}
+              onChange={setSub}
+            />
+            <section
+              role="tabpanel"
+              id={subIds.panel(sub)}
+              aria-labelledby={subIds.tab(sub)}
+              tabIndex={0}
+            >
+              {sub === "basic" && (
+                <BasicAnalysis
+                  qs={qs}
+                  totalPoints={analysis.totalPoints}
+                  topicGroups={topicGroups}
+                  onPatch={onPatch}
+                />
+              )}
+              {sub === "comments" && <CommentList qs={qs} />}
+            </section>
+          </>
+        )}
+      </PaperFrame>
+    </ExamSubjectContext.Provider>
+  );
+}

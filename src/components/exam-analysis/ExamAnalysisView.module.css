@@ -74,6 +74,15 @@
 .subtabs[role="tablist"] {
   margin: 0;
 }
+/* 오늘 영어 «기출분석»(2026-12-08) — 탭 줄 모양은 수업 관리(TeachingView .tabs)의 것인데 그 파랑은 글자로 적혀 있다.
+   영어 틀 안에서만 강조색 변수로 덮는다(수학 화면의 탭 색은 그대로). */
+:global([data-product="english"]) .subtabs button[aria-selected="true"],
+:global([data-product="english"]) .subtabs button:hover {
+  color: var(--learn-accent);
+}
+:global([data-product="english"]) .subtabs button[aria-selected="true"]::after {
+  background: var(--learn-accent);
+}
 .tabCount {
   margin-left: 6px;
   color: var(--learn-muted);
