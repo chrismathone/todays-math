@@ -422,7 +422,7 @@ const englishNav: NavItem[] = [
 /** 접힌 옆 메뉴의 마크 귀퉁이 딱지 — 그림만 남은 메뉴에서 지금 제품을 알린다 */
 const PRODUCT_BADGE: Record<WorkspaceProduct, string> = {
   math: "수",
-  english: "영",
+  english: "Eng", // 원장님 2026-12-08 «영 -> Eng 로»
 };
 const navItemsOf: Record<WorkspaceProduct, NavItem[]> = {
   math: mathNav,

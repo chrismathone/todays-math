@@ -2558,7 +2558,7 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
     fireEvent.click(screen.getByRole("option", { name: "오늘 영어" }));
     expect(root()).toHaveAttribute("data-product", "english");
     const badge = screen.getByTestId("product-badge");
-    expect(badge).toHaveTextContent("영");
+    expect(badge).toHaveTextContent("Eng"); // 원장님 2026-12-08 «영 -> Eng 로»
     expect(badge).toHaveAttribute("aria-hidden", "true");
     expect(brand().contains(badge)).toBe(true);
     fireEvent.click(brand());
@@ -2568,7 +2568,7 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
     expect(screen.getByTestId("product-badge")).toHaveTextContent("수");
   });
 
-  it("영어만 있는 계정도 접힘에서 표지와 딱지 «영»이 붙는다 (검토 #9)", () => {
+  it("영어만 있는 계정도 접힘에서 표지와 딱지 «Eng»가 붙는다 (검토 #9)", () => {
     render(
       <UnifiedWorkspace initialData={initialData} allowedMenus={["english"]} />,
     );
@@ -2577,7 +2577,7 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
       "data-product",
       "english",
     );
-    expect(screen.getByTestId("product-badge")).toHaveTextContent("영");
+    expect(screen.getByTestId("product-badge")).toHaveTextContent("Eng");
   });
 
   it("브라우저 탭 제목은 제품을 따른다 — 영어로 바꾸면 «오늘 영어», 수학으로 돌아오면 원래 제목(원장님 2026-12-08)", () => {

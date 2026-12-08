@@ -167,7 +167,7 @@ export function FigureLabelInput({
             ))}
           </div>
           <p className="text-xs leading-relaxed text-muted">
-            수식은 TeX로 입력하세요. 그림과 SVG 저장에 수식 모양으로 표시됩니다.
+            수식은 TeX로 입력하세요. 그림에 수식 모양으로 표시됩니다.
           </p>
         </>
       )}

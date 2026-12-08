@@ -270,25 +270,11 @@ describe("요청대로 고치기", () => {
 });
 
 describe("편집기 머리 번호", () => {
-  it("uses the workroom figure number in the title, dialog name and file name", async () => {
-    const click = vi
-      .spyOn(HTMLAnchorElement.prototype, "click")
-      .mockImplementation(() => {});
-    vi.stubGlobal(
-      "URL",
-      class extends URL {
-        static createObjectURL = () => "blob:figure";
-        static revokeObjectURL = () => {};
-      },
-    );
+  it("uses the workroom figure number in the title and dialog name", () => {
     editor({ label: "도형 9-1" });
     expect(
       screen.getByRole("dialog", { name: "도형 9-1 편집기" }),
     ).toHaveTextContent("도형 9-1");
-    fireEvent.click(screen.getByRole("button", { name: "SVG 저장" }));
-    await waitFor(() => expect(click).toHaveBeenCalledOnce());
-    expect(click.mock.instances[0]).toHaveAttribute("download", "도형-9-1.svg");
-    click.mockRestore();
   });
 });
 
