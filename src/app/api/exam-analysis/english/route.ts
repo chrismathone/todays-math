@@ -20,7 +20,7 @@ export const maxDuration = 60;
 async function handleGet(request: Request) {
   const { actor, response } = await examAnalysisActor(request);
   if (response) return response;
-  // «총평» 상태는 영어 판정(영어 총평 꼴 — `english/commentary/listState.ts`)
+  // «총평» 상태는 영어 판정(영어 총평지 표지 — `english/commentary/listState.ts`)
   return examPaperListResponse(
     actor,
     request,

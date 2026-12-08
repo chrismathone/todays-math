@@ -16,7 +16,7 @@ type Params = { params: Promise<{ id: string }> };
 async function handleGet(request: Request, { params }: Params) {
   const { actor, response } = await examAnalysisActor(request);
   if (response) return response;
-  // 총평은 영어 판정 — 행이 있으면 저장된 영어 총평 행 전체가 실린다(화면이 진행 · 실패 · 이전 문서를 그린다)
+  // 총평은 영어 판정 — 행이 있으면 저장된 총평 행 전체가 실린다(실패 때도 화면이 이전 총평지를 그린다)
   return examPaperDetailResponse(
     actor,
     (await params).id,

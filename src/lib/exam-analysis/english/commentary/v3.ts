@@ -5,9 +5,9 @@
  * 영어 판이 하는 것
  * - 지시문: 영어 다섯 능력 · 영어 유형 이름, 문항마다 세부 유형 · 고르는 꼴 · 선지 언어 · 작성 조건 · 확인된 출처만 ·
  *   난이도 근거(교사 판단 / AI 추정)를 싣고, 영어 총평 규칙(출처 · 채점 · 비교 · 등급컷 · 원문 인용)을 앞의 수학 기준보다 우선한다고 적는다.
- * - 거르기(`finalize`): 영어 보고서 검증기의 **주장 규칙**(`englishClaimErrors` — 근거 없는 출처 · 변형 · 채점 기준 · 성취기준 ·
+ * - 거르기(`finalize`): 영어 **주장 규칙**(`validate.ts` 의 `englishClaimErrors` — 근거 없는 출처 · 변형 · 채점 기준 · 성취기준 ·
  *   응답 · 비교 · 예측 · 등급컷 · 학생 단정 · 원문 인용 · 내부 키)을 문장마다 걸어, 걸린 문장을 뺀다. AI 를 다시 부르지 않는다
- *   (호출 수를 수학과 같게 — 메타 한 번 + V3 한 번). 숫자 · 길이 규칙은 걸지 않는다(총평지는 숫자를 지면이 아니라 글이 말한다).
+ *   (호출 수를 수학과 같게 — 메타 한 번 + V3 한 번). 숫자 · 길이 규칙은 걸지 않는다(총평지는 숫자를 글이 말한다).
  * - 지우는 칸: 등급컷 · 단원 정답률(응답 기록이 없으면 지어낸 값) · 주변 · 이전 시험 비교(영어 총평은 비교하지 않는다).
  * - 난이도 표의 행마다 근거(교사 판단 · AI 추정)를 단다.
  * - 표지(`_subject`)에 판 · 입력 서명 · 뺀 문장을 남긴다 — 화면은 이 표지가 있어야 영어 총평지로 읽는다.
@@ -23,7 +23,6 @@ import {
   CHOICE_FORM_LABELS,
   OPTION_LANGUAGE_LABELS,
 } from "../question-evidence";
-import { questionRecord } from "./prompt";
 import type {
   EnglishCommentaryContext,
   EnglishCommentaryContextQuestion,
@@ -103,12 +102,58 @@ const basisLabel = (q: EnglishCommentaryContextQuestion) =>
       ? "교사 판단"
       : "AI 추정";
 
-/** 문항 기록 — 영어 총평 보고서의 기록 그대로에 고르는 꼴 · 선지 언어 · 난이도 근거를 더한다 */
-function v3QuestionRecord(q: EnglishCommentaryContextQuestion) {
-  const rec = questionRecord(q, false);
-  delete rec["대표 문항 후보"];
-  const choice = q.evidence.choice_form;
-  const language = q.evidence.option_language;
+function difficultyText(q: EnglishCommentaryContextQuestion): string {
+  if (q.difficulty === null) return "미판독";
+  return `${q.difficulty}단계(${q.difficultyBasis === "teacher" ? "교사 판단" : "AI 추정"})`;
+}
+
+/** 문항 하나 → 지시문의 기록. 없는 값은 키를 빼서 모델이 채우려 들지 않게 한다 */
+function v3QuestionRecord(
+  q: EnglishCommentaryContextQuestion,
+): Record<string, unknown> {
+  const e = q.evidence;
+  const rec: Record<string, unknown> = {
+    번호: q.ref,
+    형식: q.formatLabel,
+    유형: q.typeLabel,
+    능력: q.abilityLabel,
+    배점: q.points ?? "미확인",
+    난도: difficultyText(q),
+  };
+  if (q.topic) rec["단원 기록"] = q.topic;
+  if (q.subtypeLabel) rec["세부 유형"] = q.subtypeLabel;
+  if (q.thinkingLabel) rec["요구 사고"] = q.thinkingLabel;
+  if (e.skills.length) rec["확인하는 기술"] = e.skills;
+  if (e.distractors) rec["기록된 함정"] = e.distractors;
+  if (e.writing_conditions.length) rec["작성 조건"] = e.writing_conditions;
+  if (e.subquestions.length) rec["소문항"] = e.subquestions.map((p) => p.label);
+  if (e.scoring_source)
+    rec["채점 근거"] = { 기준: e.scoring_criteria, 출처: e.scoring_source };
+  rec["출처"] =
+    q.sourceStatus === "confirmed"
+      ? `${q.sourceLabel} (출처 확인됨: ${q.verificationLabel})`
+      : "미확인";
+  if (q.difficultyReason) rec["난도 까닭"] = q.difficultyReason;
+  if (q.transformationLabel)
+    rec["원문 대조 근거"] =
+      `${q.transformationLabel} — ${e.transformation_evidence}`;
+  if (e.achievement_standards.length) rec["성취기준"] = e.achievement_standards;
+  if (e.passage_id) rec["같은 지문 묶음"] = e.passage_id;
+  if (e.next_practice) rec["기록된 연습 제안"] = e.next_practice;
+  if (e.observation)
+    rec["응답 기록"] = `있음 (${e.observation.group}, ${e.observation.source})`;
+  if (q.aiComment) rec["문항 소견"] = q.aiComment;
+  // '문항에 나온' 표현임을 키 이름에 박아 답안 필수 제시어로 오해하지 않게 한다
+  if (q.keyVocab.length)
+    rec["문항에 나온 핵심 어휘"] = q.keyVocab.map((v) =>
+      v.meaning ? `${v.word}(${v.meaning})` : v.word,
+    );
+  if (q.keyStructures.length)
+    rec["문항에 나온 핵심 구문"] = q.keyStructures.map((s) =>
+      s.meaning ? `${s.pattern}(${s.meaning})` : s.pattern,
+    );
+  const choice = e.choice_form;
+  const language = e.option_language;
   if (choice) rec["고르는 꼴"] = CHOICE_FORM_LABELS[choice];
   if (language) rec["선지 언어"] = OPTION_LANGUAGE_LABELS[language];
   rec["난이도 근거"] = basisLabel(q);
@@ -367,7 +412,7 @@ export function buildEnglishV3Profile(
   };
 }
 
-/** 저장된 행이 영어 총평지(V3)인가 — 표지가 있고 총평 본문이 있을 때만. 옛 영어 보고서 · 수학 꼴은 null */
+/** 저장된 행이 영어 총평지(V3)인가 — 표지가 있고 총평 본문이 있을 때만. 수학 꼴 · 손상된 행은 null */
 export function readEnglishV3Commentary(
   result: unknown,
 ): Record<string, unknown> | null {

@@ -1,20 +1,17 @@
 /**
- * 영어 총평 컨텍스트 — 시험지 + 최신 분석에서 **코드가 확정한 사실**만 모은 스냅샷.
- * 클라이언트 안전(순수 함수). 화면은 이 함수로 현재 컨텍스트를 만들어 서명을 비교한다.
+ * 영어 총평지 바탕 — 시험지 + 최신 분석에서 **코드가 확정한 사실**만 모은 것.
+ * 클라이언트 안전(순수 함수). 서버(총평지 만들기 — `v3Run.ts`)와 화면(«이전 근거» 판정)이 같은 함수로 만들어 서명을 견준다.
  *
  * 원칙
- * - AI 는 여기 있는 사실을 해설할 뿐, 숫자·구조 필드는 화면이 이 객체에서 직접 그린다.
+ * - AI 는 여기 있는 사실을 해설할 뿐이다 — 영어 총평지 지시문(`v3.ts`)이 이 사실을 싣고, 거르기가 이 사실로 문장을 가린다.
  * - 미확인은 미확인으로 남긴다(배점 null 을 0으로, 출처 미확인을 교과서로 바꾸지 않는다).
  * - 채점 근거(scoring_source)·성취기준 근거(standards_source) 없는 채점·성취기준 기록은 스냅샷에 싣지 않는다.
  * - 수학 헬퍼 중 영어에 의미가 다른 것(가중 평균·킬러 비중·변별력)은 쓰지 않는다.
  * - 유형 · 능력은 공용 정규화(`shared/subject` 의 normalize* · *Label)를 거쳐 읽는다 — 이름을 여기 박지 않는다
  *   (능력 축은 다른 갈래가 바꿀 수 있다).
- *
- * 오늘의수학 이식(2026-12-08): mathlab 그대로에 출처 확인 상태 · 어려운 문항을 더했다(schema.ts 머리 참고).
  */
 import { checkAnalysisReadiness, readCompleteness } from "../../readiness";
-import { pointsEqual } from "../../shared/points";
-import { roundPoints, sumPoints } from "../../shared/points";
+import { pointsEqual, roundPoints, sumPoints } from "../../shared/points";
 import {
   FORMAT_LABELS,
   resolveQuestionFormat,
@@ -29,7 +26,6 @@ import {
   questionTypeLabel,
 } from "../../shared/subject";
 import {
-  buildEnglishEvidenceBreakdown,
   isConfirmedSource,
   readEnglishQuestionAnalysis,
   SOURCE_LABELS,
@@ -39,16 +35,10 @@ import {
   VERIFICATION_LABELS,
   type EnglishQuestionAnalysis,
 } from "../question-evidence";
-import type { AnalyzedQuestion } from "../../types";
-import {
-  EVIDENCE_SCOPE_LABELS,
-  QUESTION_FORMAT_KEYS,
-  type EnglishCommentaryContext,
-  type EnglishCommentaryContextQuestion,
-  type EnglishCommentaryGroup,
-  type EnglishCommentaryHardQuestion,
-  type EnglishCommentarySourceGroup,
-  type EnglishSourceStatus,
+import type {
+  EnglishCommentaryContext,
+  EnglishCommentaryContextQuestion,
+  EnglishSourceStatus,
 } from "./schema";
 
 /**
@@ -72,8 +62,7 @@ export function validateEnglishSubquestionPoints(
 
 /**
  * 출처 확인 상태 — 시험지 명시 · 교사 확인은 «확인», 그 밖은 «미확인».
- * 🔴 AI 추정(verification `estimated`)도 «미확인»이다(원장님 2026-12-08 · en-c-v1.2.0 — 그 전 판은 «추정»으로 넘겼다).
- * «추정» 상태 값은 옛 판으로 저장된 총평을 읽으려고 스키마에 남는다.
+ * 🔴 AI 추정(verification `estimated`)도 «미확인»이다(원장님 2026-12-08).
  */
 export function englishSourceStatus(source: {
   kind: string;
@@ -102,12 +91,6 @@ export interface EnglishCommentaryInput {
   };
 }
 
-/** 소형 시험 — 핵심 특징 상한을 3으로 줄인다 */
-export const SMALL_EXAM_MAX_QUESTIONS = 12;
-/** 대표 문항 후보 최대 수 */
-export const MAX_REPRESENTATIVE_CANDIDATES = 8;
-export const MAX_ACTIONS = 3;
-
 function isPlainObject(v: unknown): v is Record<string, unknown> {
   return !!v && typeof v === "object" && !Array.isArray(v);
 }
@@ -122,12 +105,6 @@ function validPoints(v: unknown): number | null {
     : null;
 }
 
-interface NormalizedQuestion {
-  /** buildEnglishEvidenceBreakdown 등 공용 헬퍼에 그대로 넘길 수 있는 모양 */
-  source: AnalyzedQuestion;
-  ctx: EnglishCommentaryContextQuestion;
-}
-
 /** 채점·성취기준 근거가 없는 기록은 싣지 않는다 — 출처 없는 채점 주장을 원천 차단 */
 function sanitizeEvidence(raw: unknown): EnglishQuestionAnalysis {
   const e = readEnglishQuestionAnalysis(raw);
@@ -140,7 +117,7 @@ function sanitizeEvidence(raw: unknown): EnglishQuestionAnalysis {
     }));
   }
   if (!e.standards_source) e.achievement_standards = [];
-  // 🔴 AI 추정 출처는 바탕에 싣지 않는다 — 미확인과 같다(원장님 2026-12-08 · 저장값은 그대로 · en-c-v1.2.0)
+  // 🔴 AI 추정 출처는 바탕에 싣지 않는다 — 미확인과 같다(원장님 2026-12-08 · 저장값은 그대로)
   if (e.source.verification === "estimated")
     e.source = {
       kind: "unknown",
@@ -168,9 +145,9 @@ function readList<T>(
   return out;
 }
 
-function normalizeQuestions(raw: unknown): NormalizedQuestion[] {
+function normalizeQuestions(raw: unknown): EnglishCommentaryContextQuestion[] {
   if (!Array.isArray(raw)) return [];
-  const out: NormalizedQuestion[] = [];
+  const out: EnglishCommentaryContextQuestion[] = [];
   raw.forEach((item) => {
     if (!isPlainObject(item)) return;
     const num = item.question_number;
@@ -195,18 +172,12 @@ function normalizeQuestions(raw: unknown): NormalizedQuestion[] {
     const review = isPlainObject(item.english_analysis_review)
       ? item.english_analysis_review
       : null;
-    const hasDetail =
-      !!evidence.subtype &&
-      (evidence.skills.length > 0 ||
-        !!evidence.distractors ||
-        evidence.writing_conditions.length > 0);
     const sourceStatus = englishSourceStatus(evidence.source);
     const sourceVerified = sourceStatus === "confirmed";
     const verificationKey: string = evidence.source.verification;
 
     const ctx: EnglishCommentaryContextQuestion = {
       ref,
-      order: out.length,
       format,
       formatLabel: FORMAT_LABELS[format],
       type,
@@ -233,7 +204,6 @@ function normalizeQuestions(raw: unknown): NormalizedQuestion[] {
         !!review &&
         typeof review.reviewed_at === "string" &&
         typeof review.reviewed_by === "string",
-      hasDetail,
       subtypeLabel: evidence.subtype ? SUBTYPE_LABELS[evidence.subtype] : null,
       thinkingLabel: evidence.thinking
         ? THINKING_LABELS[evidence.thinking]
@@ -248,97 +218,14 @@ function normalizeQuestions(raw: unknown): NormalizedQuestion[] {
         ? TRANSFORMATION_LABELS[evidence.transformation]
         : null,
       sourceStatus,
-      sourceKindLabel:
-        sourceStatus === "unconfirmed"
-          ? null
-          : SOURCE_LABELS[evidence.source.kind],
+      sourceKindLabel: sourceVerified
+        ? SOURCE_LABELS[evidence.source.kind]
+        : null,
       difficultyReason: cleanText(item.difficulty_reason, 200),
     };
-    const source = {
-      ...(item as unknown as AnalyzedQuestion),
-      question_number: ref,
-      points,
-      english_analysis: evidence,
-    };
-    out.push({ source, ctx });
+    out.push(ctx);
   });
   return out;
-}
-
-/**
- * 그룹 집계 — `buildEnglishEvidenceBreakdown` 과 **같은 분모 규칙**(§12-4):
- * 신고 만점이 있으면 그것, 없으면 전 문항 배점이 확인될 때만 확인 합계. 미확인 배점이 섞인 그룹은 배점 비율 null.
- */
-function groupQuestions(
-  questions: EnglishCommentaryContextQuestion[],
-  keyOf: (q: EnglishCommentaryContextQuestion) => {
-    key: string | null;
-    label: string;
-  },
-  denominator: number | null,
-  order?: readonly string[],
-): EnglishCommentaryGroup[] {
-  const buckets = new Map<
-    string,
-    {
-      key: string | null;
-      label: string;
-      count: number;
-      pts: number[];
-      complete: boolean;
-      questions: string[];
-    }
-  >();
-  for (const q of questions) {
-    const { key, label } = keyOf(q);
-    const id = key ?? `__${label}`;
-    const b = buckets.get(id) ?? {
-      key,
-      label,
-      count: 0,
-      pts: [],
-      complete: true,
-      questions: [],
-    };
-    b.count += 1;
-    if (q.points === null) b.complete = false;
-    else b.pts.push(q.points);
-    b.questions.push(q.ref);
-    buckets.set(id, b);
-  }
-  const total = questions.length;
-  const groups = [...buckets.values()].map((b) => {
-    const points = sumPoints(b.pts);
-    return {
-      key: b.key,
-      label: b.label,
-      count: b.count,
-      points,
-      pointsComplete: b.complete,
-      countPercent: total ? roundPoints((b.count / total) * 100) : 0,
-      pointsPercent:
-        b.complete && denominator !== null && denominator > 0
-          ? roundPoints((points / denominator) * 100)
-          : null,
-      questions: b.questions,
-    };
-  });
-  if (order) {
-    const rank = (k: string | null) => {
-      const i = k === null ? -1 : order.indexOf(k);
-      return i < 0 ? order.length : i;
-    };
-    return groups.sort((a, b) => rank(a.key) - rank(b.key));
-  }
-  return groups.sort((a, b) => b.points - a.points || b.count - a.count);
-}
-
-function labelKey<T extends Record<string, string>>(
-  labels: T,
-  label: string,
-): string | null {
-  const hit = Object.entries(labels).find(([, v]) => v === label);
-  return hit ? hit[0] : null;
 }
 
 const EXAM_CATEGORIES = ["MIDTERM", "FINAL", "MOCK", "OTHER"] as const;
@@ -381,131 +268,14 @@ function readScopeTopics(examScope: unknown): string[] {
   ].slice(0, 30);
 }
 
-/**
- * 대표 문항 후보 — 해설 근거(hasDetail)가 있는 문항만.
- * 우선순위: 배점 큰 순 → 서술·단답 → 난도(교사 판단/AI 추정) 높은 순 → 시험지 순서.
- * 세부유형이 겹치지 않게 먼저 한 바퀴 고른 뒤 남는 자리를 채운다.
- */
-function pickCandidates(
-  questions: EnglishCommentaryContextQuestion[],
-): string[] {
-  const ranked = questions
-    .filter((q) => q.hasDetail)
-    .sort(
-      (a, b) =>
-        (b.points ?? -1) - (a.points ?? -1) ||
-        Number(b.format !== "objective") - Number(a.format !== "objective") ||
-        (b.difficulty ?? 0) - (a.difficulty ?? 0) ||
-        a.order - b.order,
-    );
-  const picked: EnglishCommentaryContextQuestion[] = [];
-  const seen = new Set<string>();
-  for (const q of ranked) {
-    const sub = q.evidence.subtype ?? "";
-    if (seen.has(sub)) continue;
-    seen.add(sub);
-    picked.push(q);
-    if (picked.length >= MAX_REPRESENTATIVE_CANDIDATES) break;
-  }
-  for (const q of ranked) {
-    if (picked.length >= MAX_REPRESENTATIVE_CANDIDATES) break;
-    if (!picked.includes(q)) picked.push(q);
-  }
-  return picked.map((q) => q.ref);
-}
-
-/** 대표 문항 상한 — min(4, max(2, ceil(문항수/8))), 실제 후보 수를 넘지 않는다 */
-export function representativeCap(
-  questionCount: number,
-  candidates: number,
-): number {
-  return Math.min(
-    Math.min(4, Math.max(2, Math.ceil(questionCount / 8))),
-    candidates,
-  );
-}
-
 export function buildEnglishCommentaryContext(
   input: EnglishCommentaryInput,
 ): EnglishCommentaryContext {
   const { examPaper, analysis } = input;
-  const normalized = normalizeQuestions(analysis.questions);
-  const questions = normalized.map((n) => n.ctx);
+  const questions = normalizeQuestions(analysis.questions);
   const completeness = readCompleteness(analysis.summary);
 
-  const knownPoints = sumPoints(questions.map((q) => q.points));
-  const unknownPointsCount = questions.filter((q) => q.points === null).length;
-  const declaredPoints = completeness?.declaredPoints ?? null;
-  const pointsDenominator =
-    declaredPoints !== null && declaredPoints > 0
-      ? roundPoints(declaredPoints)
-      : unknownPointsCount === 0 && knownPoints > 0
-        ? knownPoints
-        : null;
-
-  // 출처·세부유형 집계는 근거 패널과 같은 함수 하나로 (§12-4)
-  const toGroups = (axis: "source" | "subtype"): EnglishCommentaryGroup[] => {
-    const labels: Record<string, string> =
-      axis === "source" ? SOURCE_LABELS : SUBTYPE_LABELS;
-    return buildEnglishEvidenceBreakdown(
-      normalized.map((n) => n.source),
-      axis,
-      declaredPoints,
-    ).groups.map((g) => ({
-      key: labelKey(labels, g.label),
-      label: g.label,
-      count: g.count,
-      points: g.points,
-      pointsComplete: g.pointsComplete,
-      countPercent: g.countPercent,
-      pointsPercent: g.pointsPercent,
-      questions: g.questions,
-    }));
-  };
-  // 출처 묶음마다 확인 상태 수 — 묶음의 이름이 «교과서»여도 그 안에 AI 추정이 섞일 수 있다(오늘의수학 §6.4-6)
-  const statusOfRef = new Map(questions.map((q) => [q.ref, q.sourceStatus]));
-  const sourceGroups: EnglishCommentarySourceGroup[] = toGroups("source").map(
-    (g) => {
-      const status = { confirmed: 0, estimated: 0, unconfirmed: 0 };
-      for (const ref of g.questions)
-        status[statusOfRef.get(ref) ?? "unconfirmed"] += 1;
-      return { ...g, status };
-    },
-  );
-  // 어려운 문항 — 난이도 4 · 5(미판독은 넣지 않는다) · 시험지 차례
-  const hardQuestions: EnglishCommentaryHardQuestion[] = questions.flatMap(
-    (q) =>
-      q.difficulty !== null &&
-      q.difficulty >= 4 &&
-      q.difficultyBasis !== "unknown"
-        ? [
-            {
-              ref: q.ref,
-              level: q.difficulty as 4 | 5,
-              basis: q.difficultyBasis,
-              label: q.subtypeLabel ?? q.typeLabel,
-              reason: q.difficultyReason,
-            },
-          ]
-        : [],
-  );
-
   const { counts, unknown } = countByLevel(questions);
-  const passageIds = new Set(
-    questions.map((q) => q.evidence.passage_id).filter((p): p is string => !!p),
-  );
-  const detailed = questions.filter((q) => q.hasDetail).length;
-  const reviewed = questions.filter(
-    (q) =>
-      q.evidenceReviewed ||
-      q.evidence.source.verification === "teacher_verified",
-  ).length;
-  const scope =
-    reviewed > 0 ? "teacher" : detailed > 0 ? "evidence" : "structure";
-  const candidates = pickCandidates(questions);
-  const repMax = representativeCap(questions.length, candidates.length);
-  const featureMax = questions.length <= SMALL_EXAM_MAX_QUESTIONS ? 3 : 5;
-
   const round = readExamRound({
     title: examPaper.title ?? null,
     examScope: examPaper.examScope,
@@ -533,51 +303,18 @@ export function buildEnglishCommentaryContext(
       scopeTopics: readScopeTopics(examPaper.examScope),
     },
     totals: {
-      questionCount: questions.length,
       declaredQuestions: completeness?.declaredQuestions ?? null,
-      declaredPoints,
-      knownPoints,
-      unknownPointsCount,
-      pointsDenominator,
+      declaredPoints: completeness?.declaredPoints ?? null,
       completeness: completeness?.status ?? null,
     },
-    formats: groupQuestions(
-      questions,
-      (q) => ({ key: q.format, label: q.formatLabel }),
-      pointsDenominator,
-      QUESTION_FORMAT_KEYS,
-    ),
-    types: groupQuestions(
-      questions,
-      (q) => ({ key: q.type, label: q.typeLabel }),
-      pointsDenominator,
-    ),
-    subtypes: toGroups("subtype"),
-    sources: sourceGroups,
-    hardQuestions,
     difficulty: {
       counts,
       unknown,
       teacher: questions.filter((q) => q.difficultyBasis === "teacher").length,
       ai: questions.filter((q) => q.difficultyBasis === "ai").length,
     },
-    passages: {
-      groups: passageIds.size,
-      linkedQuestions: questions.filter((q) => !!q.evidence.passage_id).length,
-    },
     evidence: {
-      scope,
-      scopeLabel: EVIDENCE_SCOPE_LABELS[scope],
-      detailed,
-      reviewed,
       verifiedSources: questions.filter((q) => q.sourceStatus === "confirmed")
-        .length,
-      estimatedSources: questions.filter((q) => q.sourceStatus === "estimated")
-        .length,
-      transformationEvidenced: questions.filter(
-        (q) => !!q.evidence.transformation_evidence,
-      ).length,
-      scoringSourced: questions.filter((q) => !!q.evidence.scoring_source)
         .length,
       observed: questions.filter((q) => !!q.evidence.observation).length,
     },
@@ -589,24 +326,6 @@ export function buildEnglishCommentaryContext(
       ),
       // 직접 답을 쓰는 문항은 **형식**으로만 판정한다 — 영작 유형을 객관식으로 물은 문항은 서술형이 아니다(표시 뷰와 같은 기준)
       hasWrittenResponse: questions.some((q) => q.format !== "objective"),
-      hasWritingConditions: questions.some(
-        (q) =>
-          q.format !== "objective" &&
-          (q.evidence.writing_conditions.length > 0 ||
-            q.evidence.subquestions.some((p) => p.conditions.length > 0)),
-      ),
-    },
-    candidates,
-    limits: {
-      features: {
-        min: Math.min(2, Math.max(1, questions.length)),
-        max: featureMax,
-      },
-      representatives: {
-        min: scope === "structure" ? 0 : Math.min(2, repMax),
-        max: repMax,
-      },
-      actions: { min: scope === "structure" ? 0 : 1, max: MAX_ACTIONS },
     },
     examStats: hasAnyExamStats(stats) ? stats : null,
     questions,
@@ -620,9 +339,9 @@ export interface EnglishCommentaryReadiness {
 }
 
 /**
- * 생성 전 차단 — 서버(생성 경로)와 화면이 같은 함수를 쓴다.
+ * 만들기 전 차단 — 서버(`v3Run.ts`)와 화면이 같은 함수를 쓴다.
  * 기본 분석 readiness(누락·배점 합계·배점 미인식·단원 미분류) + 문항 번호 중복 + 소문항 배점 초과.
- * 출처 미확인·세부 근거 부족은 차단 사유가 **아니다**(구조 중심 보고서로 생성한다).
+ * 출처 미확인·세부 근거 부족은 차단 사유가 **아니다**.
  */
 export function checkEnglishCommentaryReadiness(
   input: EnglishCommentaryInput,
@@ -633,8 +352,8 @@ export function checkEnglishCommentaryReadiness(
 
   const base = checkAnalysisReadiness({
     questions: normalized.map((n) => ({
-      points: n.ctx.points,
-      topic: n.ctx.topic,
+      points: n.points,
+      topic: n.topic,
     })),
     totalPoints: input.analysis.totalPoints ?? null,
     summary: input.analysis.summary,
@@ -642,17 +361,16 @@ export function checkEnglishCommentaryReadiness(
   const reasons = [...base.reasons];
 
   const counts = new Map<string, number>();
-  for (const n of normalized)
-    counts.set(n.ctx.ref, (counts.get(n.ctx.ref) ?? 0) + 1);
+  for (const n of normalized) counts.set(n.ref, (counts.get(n.ref) ?? 0) + 1);
   const dup = [...counts.entries()].filter(([, c]) => c > 1).map(([r]) => r);
   if (dup.length) reasons.push(`문항 번호가 중복됩니다 (${dup.join(", ")})`);
 
   for (const n of normalized) {
     const issue = validateEnglishSubquestionPoints(
-      n.ctx.evidence.subquestions,
-      n.ctx.points,
+      n.evidence.subquestions,
+      n.points,
     );
-    if (issue) reasons.push(`문항 ${n.ctx.ref}: ${issue}`);
+    if (issue) reasons.push(`문항 ${n.ref}: ${issue}`);
   }
   return { ready: reasons.length === 0, reasons };
 }

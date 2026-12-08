@@ -162,7 +162,7 @@ API  /api/exam-analysis/english            GET 목록 · POST 만들기(subject 
 
 | 단계 | 내용 | 들어갈 것 | 먼저 볼 것 |
 |------|------|-----------|-----------|
-| 2 | **영어 총평** — 2026-12-09 수학 총평지(V3)로 올렸다(아래) | commentary 10파일 · 총평 화면 3 · 문구 · 목록 «총평» 상태(영어 판정) · 재분석 때 총평 옮기기 | 영어 총평 문서는 수학 총평(`overall_comment`)과 꼴이 다르다 — 확장 표 한 줄을 어떻게 가를지. 요금제 문구는 들이지 않는다 |
+| 2 | **영어 총평** — 2026-12-09 수학 총평지(V3)로 올렸다 · 옛 영어 총평 걷음(DB 0행 확인 · 아래) | 영어 판 `english/commentary/`(v3 · v3Run · 바탕 · 서명 · 주장 규칙) · 총평 띠 · 목록 «총평» 상태(영어 판정) · 재분석 때 총평 옮기기 | 영어 총평지는 수학 총평 칸에 표지 `_subject` 로 가른다. 요금제 문구는 들이지 않는다 |
 | 3 | **학습팩 · 학습 대책** — **했다(2026-12-08 · 가지 커밋, 미병합 · 아래)** | `english-study` 라우트 · study-pack · study-extract · `data/english/` 9 · 전략 화면 3 · 공용 전략 2 | 원장님 승인(2026-12-08 «그대로 진행») |
 | 4 | **문항 근거 편집** | 근거 분석표(EvidencePanel) · 편집기 · 저장 검증 · 문항 PATCH 의 `english_analysis` · AI 코멘트의 핵심 단어 · 구문 칩 | 교사 기록과 AI 추정을 가르는 표지(mathlab 그대로) |
 | 5 | **학교 경향 영어** | 학교 경향 탭의 과목 갈래 · 영어 집계 축 | 다른 작업자의 «학교 경향 지점 처리»가 main 에 들어온 뒤 |
@@ -247,17 +247,20 @@ API  /api/exam-analysis/english            GET 목록 · POST 만들기(subject 
   서술형 조건 · 확인된 출처 · 난이도 근거(교사 판단 / AI 추정) · «단원» 칸은 레슨 · 범위 이름 그대로. 능력 · 유형 그래프 블록은 이미 과목 축을 읽는다.
 - 영어 안전 규칙: 지시문에 영어 총평 규칙(확인된 출처만 · AI 추정 출처 말하지 않음 · 채점 기준 · 변형은 근거 있을 때만 · 난이도는 근거와 함께 ·
   응답 없으면 정답률 · 등급컷 없음 · 비교 · 예측 없음 · «킬러» · «변별» 대신 «요구가 높은 문항» · 영어 원문 인용 금지)을 «수학 기준보다 우선»으로 붙이고,
-  만든 글은 영어 보고서 검증기의 **주장 규칙**(`englishClaimErrors` — `validate.ts` 에서 떼어 냈다, 옛 보고서 검증은 그대로)으로 문장마다 걸러
+  만든 글은 영어 **주장 규칙**(`englishClaimErrors` — `validate.ts`)으로 문장마다 걸러
   걸린 문장을 뺀다. 등급컷 · 단원 정답률 · 주변 · 이전 시험 비교 칸은 지운다. 난이도 표 행마다 근거(«AI 추정 · 교사 판단»).
   표지 `_subject`(판 `en-v3-1.0.0` · 입력 서명 · 뺀 문장)를 남긴다 — 화면은 표지가 있어야 영어 총평지로 읽는다.
 - 지면 이름: 저자 줄 · 바닥글 · 서명 · 대화 블록의 «오늘수학»을 «오늘 영어»로(`BlockMeta.brand` — 수학은 넘기지 않아 그대로).
   인용 블록 출처는 «오늘 영어 AI 분석».
-- 옛 영어 보고서(`english-commentary` 문서): 지우지 않는다. 새 총평지를 만들기 전까지 띠 안에 그대로 보이고 «이전 형식의 영어 총평입니다 —
-  [총평지 생성]으로 새 총평지로 다시 만들 수 있습니다» 알림. 같은 칸에 저장하되 **성공했을 때만** 바뀐다 — 실패하면 옛 글은 남고 실패 기록만
+- 다시 만들기는 같은 칸에 저장하되 **성공했을 때만** 바뀐다 — 실패하면 지난 총평지는 남고 실패 기록만
   (규칙 기반 대체 글은 저장하지 않는다 · 목록은 «실패»). 재분석 때 총평지도 옮긴다(`migratedFrom` · 서명이 달라 «이전 근거» 알림).
-  옛 생성기(`generate.ts` · `service.ts`)는 주소가 더 부르지 않는다 — 옛 문서를 읽는 꼴(`schema.ts`)과 시험은 남겼다.
+- **옛 영어 총평 걷음(2026-12-09 · 원장님 «옛것이 남아있나? 다 지워 관련된거» · 공유 DB 에 옛 꼴 `kind: 'english-commentary'` 행 0 확인 — DB 무변경)** —
+  옛 보고서 꼴(mathlab 영어 보고서 · `english-commentary` 문서)의 생성기 `generate.ts` · 실행 `service.ts` · 저장 `store.server.ts` · 지시문 `prompt.ts` ·
+  보고서 검증 · 저장 행 · lease · 읽기(`readEnglishCommentary(State)`) · 기사형 화면 `EnglishCommentaryView` · «이전 형식의 영어 총평» 안내 ·
+  목록 · 재분석 옮기기의 옛 갈래 · 공용 띠의 `fallback` 자리를 지웠다. 바탕(`context.ts`)은 총평지 지시문 · 서명이 읽는 칸만 남겼다(옛 보고서의 구성 표 ·
+  대표 문항 후보 · 분량 한도 · «AI 추정» 출처 상태는 걷음). 서명 판 값 `en-c-v1.2.0` 은 그대로 둔다(바꾸면 저장된 총평지가 모두 «이전 근거»).
 - DB 무변경(확장 행 `commentary` · `template` 재사용).
-- 시험: `unit/englishCommentaryV3.test.ts` · `api/englishExamCommentaryRoutes.test.ts` · `components/EnglishCommentarySection.test.tsx` · `unit/examAnalysisV3Sheet.test.ts`.
+- 시험: `unit/englishCommentaryV3.test.ts` · `unit/englishCommentaryContext.test.ts` · `api/englishExamCommentaryRoutes.test.ts` · `components/EnglishCommentarySection.test.tsx` · `unit/examAnalysisV3Sheet.test.ts`.
 - 원장님이 화면에서 볼 것: 영어 시험지 한 장 → [총평지 생성] → 수학과 같은 총평지 · 템플릿 · 블로그용 총평지. 운영 AI 로는 아직 안 돌렸다 —
   규칙에 걸려 빠지는 문장이 많으면 블록이 비어 숨는다(표지 `removed` 로 센다).
 

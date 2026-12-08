@@ -1,57 +1,17 @@
 /**
- * 영어 총평 산문 검증기 — 순수 함수, 클라이언트 안전.
+ * 영어 주장 규칙 — 순수 함수, 클라이언트 안전. 영어 총평지 거르기(`v3.ts` 의 `finalizeEnglishV3`)가 문장마다 건다.
  *
- * 프롬프트 지시만으로는 막을 수 없는 것을 코드로 막는다(§12-11, §12-12):
- * - 참조 실재성·중복·후보 밖 대표 문항·섹션 개수
- * - **정량 서술 금지**: 숫자·개수·비율은 화면이 context 에서 그린다. 산문의 숫자는 '맞는 숫자 + 틀린 의미'를
- *   걸러낼 방법이 없으므로 허용 집합이 아니라 전면 금지한다. 단 숫자가 들어간 영문법 용어(3인칭·5형식)는 예외.
- * - 근거 없는 출처·변형·채점·성취기준 주장, 없는 듣기·서술형 언급, 등급컷·예측·비교·변별·실력 단정
+ * 프롬프트 지시만으로는 막을 수 없는 것을 코드로 막는다:
+ * - 근거 없는 출처·변형·채점·성취기준·응답 주장, 없는 듣기·서술형 언급, 등급컷·예측·비교·변별·실력 단정
  * - 원문 인용(영어 문장), 내부 영문 키, HTML·마크다운·달러, 모델·회사 이름, 홍보 문구
  *
- * 반환값은 보완 요청 프롬프트에 그대로 들어가는 한국어 오류 목록이다. 빈 배열 = 통과.
- *
- * 오늘의수학 이식(2026-12-08 · 계획 §6.4-6)에서 더한 것 — mathlab 규칙은 그대로다:
- * - «난이도와 어려운 문제» 문단(`difficulty`) — 길이 · refs 는 어려운 문항 목록 안에서만.
- * - 출처가 «AI 추정»인 문항: 출처 종류를 말하는 **문장**에 «추정»이 함께 있으면 통과한다(추정 종류와 맞아야 한다).
- *   «추정» 없이 말하면 확인된 출처처럼 단정한 것이라 지금처럼 막는다.
+ * 반환값은 걸린 규칙의 한국어 설명 목록이다(서버 기록 · 시험용). 빈 배열 = 통과.
  */
 import type {
   EnglishCommentaryContext,
   EnglishCommentaryContextQuestion,
-  EnglishCommentaryReport,
 } from "./schema";
 import type { EnglishQuestionAnalysis } from "../question-evidence";
-
-/** 필드별 글자 수 범위 (공백 정규화 후) */
-export const FIELD_LENGTHS = {
-  headline: [8, 40],
-  dek: [20, 140],
-  overview: [60, 450],
-  featureTitle: [4, 40],
-  featureBody: [50, 360],
-  repDemand: [15, 220],
-  repReason: [15, 220],
-  repPrep: [15, 220],
-  actionTitle: [4, 40],
-  actionBody: [25, 220],
-  actionCheck: [10, 150],
-  conclusion: [40, 320],
-  difficultyBody: [40, 360],
-} as const;
-
-/** 산문 총량 — 구조 중심 보고서는 근거량이 적어 하한을 낮춘다 */
-export const TOTAL_LENGTH = { minStructure: 400, min: 800, max: 4500 } as const;
-
-/** 숫자가 들어가도 되는 영문법 용어 — 검사 전에 지운다 */
-const GRAMMAR_NUMBER_TERMS = /[0-9０-９]\s*(?:형식|인칭|문형)|3\s*단현/g;
-const DIGIT = /[0-9０-９]/;
-const CIRCLED = /[①-⑳]/;
-// '한 문제씩 풀어 보기' 같은 학습 조언은 통과시키고, 시험 구성의 개수(문항·지문)만 막는다
-// '~을 바탕으로 한 문항'의 '한'은 관형형(했다)이지 수사가 아니다 — '(으)로 한'은 제외한다
-const KOREAN_COUNT =
-  /(?<![가-힣])(?<!(?:으로|로)\s)(?:한|두|세|네|다섯|여섯|일곱|여덟|아홉|열|스무)\s*(?:문항|지문)/;
-const QUANTITY_WORDS =
-  /%|퍼센트|절반|과반|대부분|대다수|모든\s*문항|(?<![가-힣])전\s*문항|가장\s*많|최다|비중이\s*가장|가장\s*큰\s*비중|배점이\s*가장|최고\s*배점/;
 
 const ALWAYS_FORBIDDEN: Array<[RegExp, string]> = [
   [
@@ -102,9 +62,8 @@ const ALWAYS_FORBIDDEN: Array<[RegExp, string]> = [
 ];
 
 /**
- * 근거가 필요한 주장 — **문단이 연결한 모든 문항(refs)** 에 같은 근거가 있어야 통과한다.
- * refs 가 없는 제목·덱·개요·결론은 시험 **전 문항** 기준이다(일부 문항의 근거를 시험 전체로 넓히지 않게).
- * 근거가 일부에만 있으면 그 문항만 따로 refs 로 묶어 써야 한다.
+ * 근거가 필요한 주장 — **문장이 연결한 모든 문항(refs)** 에 같은 근거가 있어야 통과한다.
+ * 문항에 묶이지 않은 문장(총평 첫머리 · 결론 등)은 시험 **전 문항** 기준이다(일부 문항의 근거를 시험 전체로 넓히지 않게).
  */
 type SourceKind = EnglishQuestionAnalysis["source"]["kind"];
 /** 출처 종류를 직접 말하는 표현 — 말한 종류와 연결 문항의 확인된 출처 종류가 맞아야 한다 */
@@ -118,14 +77,6 @@ const SOURCE_KIND_CLAIMS: Array<[RegExp, SourceKind, string]> = [
 // '출처가 확인되지 않아…' 같은 정직한 유보 문장은 주장이 아니므로 통과시킨다
 const GENERIC_SOURCE_CLAIM =
   /출처(?!\s*(?:가|는|를)?\s*(?:확인되지|미확인|확인\s*전))/;
-/** 추정으로 말하는 표현 — 출처 종류를 말한 **같은 문장** 안에 있어야 한다 */
-const HEDGE_CLAIM = /추정/;
-function sentencesOf(text: string): string[] {
-  return text
-    .split(/(?<=[.?!。])\s*/)
-    .map((t) => t.trim())
-    .filter(Boolean);
-}
 // 변형 상태를 말하는 표현 — 말한 상태와 기록된 원문 대조 결과가 맞아야 한다.
 // '어형 변형'(문법 용어)·'변형한 선택지'(선지 함정 묘사)는 지문 변형 주장이 아니라 제외한다
 const TRANSFORMED_CLAIM =
@@ -284,8 +235,8 @@ const PASSAGE_COMPOSITION_GROUND = new RegExp(
 );
 /**
  * 함정(선택지) 유형 — 산문이 말한 함정 유형은 연결 문항의 '기록된 함정'에 같은 계열이 있어야 한다.
- * refs 가 있으면 연결한 문항 모두(every)에 그 계열이 있어야 한다. 특징·행동·대표 문항은 문항 하나다.
- * 전역 문단(제목·덱·개요·결론)은 시험의 어느 한 문항 기록에 그 계열이 있으면 된다(기록끼리 이어 붙여 판정하지 않는다).
+ * 문항에 묶인 글이면 그 문항 모두(every)에 그 계열이 있어야 한다.
+ * 문항에 묶이지 않은 문장은 시험의 어느 한 문항 기록에 그 계열이 있으면 된다(기록끼리 이어 붙여 판정하지 않는다).
  * 기록에 없는 유형(예: '일부 내용만 담은 선택지')을 덧붙이는 것을 막는다.
  * '비슷한 형태'는 선택지끼리 닮았다는 기록이다. 비교 대상을 본문·지문으로 바꾸거나 지문 단어를 조합했다는 말은 그 근거가 기록돼 있을 때만 허용한다.
  */
@@ -407,57 +358,6 @@ const STATS_CLAIM = /평균\s*점수|과목\s*평균|표준\s*편차|응시자|�
 const LISTENING_CLAIM = /듣기|리스닝|음성/;
 const WRITTEN_CLAIM = /서술형|서답형|영작|주관식|단답형|쓰기\s*문항/;
 const MOCK_FRAMING = /내신|본문\s*암기|교과서\s*본문|학교\s*채점/;
-/** 직접 쓰거나 고치는 요구 — 서술·단답형만의 요구라 객관식이 섞인 묶음·객관식 대표 문항에는 쓸 수 없다 */
-const DIRECT_WRITING_CLAIM =
-  /고쳐\s*쓰|바르게\s*고치|직접\s*(?:고치|고쳐|수정|쓰|써|작성|영작|서술)|(?:오류|틀린\s*(?:곳|부분)|잘못된\s*(?:곳|부분|표현))[을를]?\s*(?:찾아\s*)?(?:바른\s*형태로\s*)?(?:고치|고쳐|수정)|영작하|영작을\s*하/;
-/**
- * 영어 낱말을 **답안에 반드시 쓰는 요소**처럼 말하는 표현(낱말 뒤 같은 절 안의 '활용·사용·넣·포함·조합·쓰').
- * 핵심 어휘는 '문항에 나온 낱말'일 뿐이라, 답안 필수 여부는 작성 조건에 그 낱말이 적혀 있어야 말할 수 있다.
- * '쓰임'(용법)은 사용 동사가 아니다.
- */
-const REQUIRED_WORD_USE =
-  /^[^.。]{0,25}?(?:활용|사용|넣|포함|조합|써|쓰(?!임))/;
-/**
- * 단일 문항 문단에서 여러 문항으로 넓히는 표현 — 시험 요구를 말하는 문단(특징, 대표 문항의 요구·이유)에서만 막는다.
- * '연습 문항'·'이전 문항'·'비슷한 문항을 더 풀어 보기' 같은 학습 조언은 대상이 아니다(행동·prep 은 검사하지 않는다).
- */
-const PLURAL_GENERALIZATION =
-  /문항들|여러\s*문항|(?:이런|이러한|이와\s*같은|이\s*유형의|같은\s*유형의|해당\s*유형의)\s*문항/;
-/**
- * 쓰기 문항의 **구체적 쓰기 목적·글 종류**(의견, 요약, 편지 등) — 기록(조건·세부유형·기술·소견·단원·연습 제안)에
- * 같은 말이 있어야 한다. '조건 영작'을 '의견을 작성하는 문항'처럼 바꿔 말하는 것을 막는다.
- */
-const WRITING_PURPOSES: Array<{
-  label: string;
-  detect: RegExp;
-  ground: RegExp;
-}> = [
-  {
-    label: "의견 쓰기",
-    detect: /의견|자신의\s*생각|주장을?\s*(?:쓰|작성|펼|밝)/,
-    ground: /의견|생각|주장/,
-  },
-  { label: "요약하기", detect: /요약/, ground: /요약/ },
-  {
-    label: "이유 쓰기",
-    detect: /이유를\s*(?:쓰|작성|서술|밝)/,
-    ground: /이유/,
-  },
-  {
-    label: "편지·이메일",
-    detect: /편지|이메일|메일/,
-    ground: /편지|이메일|메일/,
-  },
-  { label: "일기", detect: /일기/, ground: /일기/ },
-  { label: "광고·안내문", detect: /광고|안내문/, ground: /광고|안내/ },
-  { label: "감상문", detect: /감상문|감상을\s*(?:쓰|작성)/, ground: /감상/ },
-  { label: "소개글", detect: /소개(?:글|하는\s*글|문)/, ground: /소개/ },
-  {
-    label: "대화문 완성",
-    detect: /대화(?:문)?을\s*(?:완성|작성|이어)/,
-    ground: /대화/,
-  },
-];
 /** '원문' — 원문 대조 근거가 있는 문항에만 (확인하지 못했다는 유보 문장은 제외) */
 const ORIGINAL_CLAIM =
   /원문(?!\s*(?:을|를|과|은|이)?\s*(?:보지|확인하지|대조하지|확인할\s*수\s*없))/;
@@ -520,10 +420,6 @@ const GRAMMAR_WORDS = new Set([
 const LATIN_RUN = /[A-Za-z][A-Za-z'’-]*(?:[\s+/]+[A-Za-z][A-Za-z'’-]*)*/g;
 const MAX_LATIN_RUN_WORDS = 3;
 
-function norm(s: string): string {
-  return s.replace(/\s+/g, " ").trim();
-}
-
 /** 한 문항 기록에 실제로 있는 영어 낱말 (어휘·구문·기술·함정·조건·AI 소견) */
 export function questionEnglishWords(
   q: EnglishCommentaryContextQuestion,
@@ -543,7 +439,7 @@ export function questionEnglishWords(
   return words;
 }
 
-/** 시험 전체 기록의 영어 낱말 — 전역 문단(제목·덱·개요·결론) 판정용 */
+/** 시험 전체 기록의 영어 낱말 — 문항에 묶이지 않은 문장의 판정용 */
 export function recordedEnglishWords(
   ctx: EnglishCommentaryContext,
 ): Set<string> {
@@ -553,101 +449,8 @@ export function recordedEnglishWords(
   return words;
 }
 
-interface ProseField {
-  path: string;
-  text: string;
-  /** 이 문단이 연결한 문항 — 없으면 시험 전체 기준으로 근거를 판단 */
-  refs: string[] | null;
-  range: readonly [number, number];
-}
-
-function proseFields(r: EnglishCommentaryReport): ProseField[] {
-  const out: ProseField[] = [
-    {
-      path: "headline",
-      text: r.headline,
-      refs: null,
-      range: FIELD_LENGTHS.headline,
-    },
-    { path: "dek", text: r.dek, refs: null, range: FIELD_LENGTHS.dek },
-    {
-      path: "overview",
-      text: r.overview,
-      refs: null,
-      range: FIELD_LENGTHS.overview,
-    },
-  ];
-  r.features.forEach((f, i) => {
-    out.push({
-      path: `features[${i}].title`,
-      text: f.title,
-      refs: f.refs,
-      range: FIELD_LENGTHS.featureTitle,
-    });
-    out.push({
-      path: `features[${i}].body`,
-      text: f.body,
-      refs: f.refs,
-      range: FIELD_LENGTHS.featureBody,
-    });
-  });
-  r.representatives.forEach((p, i) => {
-    out.push({
-      path: `representatives[${i}].demand`,
-      text: p.demand,
-      refs: [p.ref],
-      range: FIELD_LENGTHS.repDemand,
-    });
-    out.push({
-      path: `representatives[${i}].reason`,
-      text: p.reason,
-      refs: [p.ref],
-      range: FIELD_LENGTHS.repReason,
-    });
-    out.push({
-      path: `representatives[${i}].prep`,
-      text: p.prep,
-      refs: [p.ref],
-      range: FIELD_LENGTHS.repPrep,
-    });
-  });
-  r.actions.forEach((a, i) => {
-    out.push({
-      path: `actions[${i}].title`,
-      text: a.title,
-      refs: a.refs,
-      range: FIELD_LENGTHS.actionTitle,
-    });
-    out.push({
-      path: `actions[${i}].body`,
-      text: a.body,
-      refs: a.refs,
-      range: FIELD_LENGTHS.actionBody,
-    });
-    out.push({
-      path: `actions[${i}].check`,
-      text: a.check,
-      refs: a.refs,
-      range: FIELD_LENGTHS.actionCheck,
-    });
-  });
-  out.push({
-    path: "difficulty.body",
-    text: r.difficulty.body,
-    refs: r.difficulty.refs.length ? r.difficulty.refs : null,
-    range: FIELD_LENGTHS.difficultyBody,
-  });
-  out.push({
-    path: "conclusion",
-    text: r.conclusion,
-    refs: null,
-    range: FIELD_LENGTHS.conclusion,
-  });
-  return out;
-}
-
 /**
- * 근거 판정 색인 — 시험(바탕) 하나에 한 번 만든다. 보고서 검증기와 V3 총평지 거르기(`v3.ts`)가 같은 것을 쓴다.
+ * 근거 판정 색인 — 시험(바탕) 하나에 한 번 만든다(V3 총평지 거르기 `v3.ts`).
  */
 export interface EnglishClaimIndex {
   ctx: EnglishCommentaryContext;
@@ -683,7 +486,7 @@ export function buildEnglishClaimIndex(
     pred: (q: EnglishCommentaryContextQuestion) => boolean,
   ) => qs.length > 0 && qs.every(pred);
   // 구체 항목(영어 낱말·문법/어휘 항목·함정 계열·주어진 낱말)은 refs 문단이면 **각 문항 기록마다** 있어야 한다.
-  // 전역 문단(제목·덱·개요·결론)은 시험 전체 범위를 소개하므로 시험 전체 기록 기준이다.
+  // 문항에 묶이지 않은 문장(총평 첫머리 · 결론 등)은 시험 전체 기록 기준이다.
   const recorded = recordedEnglishWords(ctx);
   const wordsByRef = new Map(
     ctx.questions.map((q) => [q.ref, questionEnglishWords(q)]),
@@ -731,7 +534,6 @@ export interface EnglishClaimOptions {
 
 /**
  * 주장 규칙 — 근거 없는 출처 · 변형 · 채점 · 성취기준 · 응답 · 비교 · 예측 · 등급컷 · 학생 단정 · 원문 인용 · 내부 키.
- * 숫자 · 길이 · 개수 규칙은 여기 없다(숫자를 화면이 그리는 보고서 산문만의 규칙 — 검증기 본문에 남는다).
  * `text` 는 공백을 정리한 한 문단(또는 한 문장)이다. 빈 배열 = 통과.
  */
 export function englishClaimErrors(
@@ -757,32 +559,13 @@ export function englishClaimErrors(
   const where = f.refs ? "연결한 문항 모두" : "시험의 모든 문항";
   const regroup = f.refs
     ? " — 근거가 있는 문항만 따로 묶으세요"
-    : " — 근거가 있는 문항을 refs 로 연결한 문단에서만 쓰세요";
+    : " — 근거가 있는 문항에 묶인 글에서만 쓰세요";
 
-  // «추정»과 함께 말한 문장은 추정 근거로 본다 — 연결 문항 모두가 확인 · 추정 출처를 갖고, 말한 종류가 그 종류여야 한다
-  const unhedged = sentencesOf(text)
-    .filter((sentence) => {
-      const said = SOURCE_KIND_CLAIMS.filter(([re]) => re.test(sentence));
-      if (!said.length || !HEDGE_CLAIM.test(sentence)) return true;
-      const ok =
-        allHave(scope, (q) => q.sourceStatus !== "unconfirmed") &&
-        said.every(([, k]) =>
-          scope.some((q) => q.evidence.source.kind === k),
-        ) &&
-        scope.every((q) => said.some(([, k]) => q.evidence.source.kind === k));
-      if (!ok)
-        errors.push(
-          `${f.path}: 추정한 출처 종류가 연결 문항의 AI 추정 · 확인 출처와 맞지 않습니다 — 출처가 기록된 문항만 따로 묶으세요`,
-        );
-      return false;
-    })
-    .join(" ");
-  const kinds = SOURCE_KIND_CLAIMS.filter(([re]) => re.test(unhedged));
-  if (kinds.length || GENERIC_SOURCE_CLAIM.test(unhedged)) {
+  const kinds = SOURCE_KIND_CLAIMS.filter(([re]) => re.test(text));
+  if (kinds.length || GENERIC_SOURCE_CLAIM.test(text)) {
     if (!allHave(scope, (q) => q.sourceLabel !== "미확인")) {
-      const estimated = scope.some((q) => q.sourceStatus === "estimated");
       errors.push(
-        `${f.path}: 출처는 ${where}에 확인된 출처가 있을 때만 쓸 수 있습니다${regroup}${estimated ? " — AI 추정 출처는 같은 문장에 '추정'을 함께 쓰세요" : ""}`,
+        `${f.path}: 출처는 ${where}에 확인된 출처가 있을 때만 쓸 수 있습니다${regroup}`,
       );
     } else if (kinds.length) {
       const said = new Set(kinds.map(([, k]) => k));
@@ -854,89 +637,6 @@ export function englishClaimErrors(
     errors.push(
       `${f.path}: '원문'은 ${where}에 원문 대조 근거가 있을 때만 쓸 수 있습니다${regroup}`,
     );
-  }
-  // 직접 쓰기·고치기 요구 — 시험의 요구를 말하는 문단(특징, 대표 문항의 요구·이유)은 연결 문항 모두가 서술·단답형이어야 한다.
-  // 대표 문항의 prep·학습 행동은 연습 제안이라 '고쳐 쓰는 연습'을 권할 수 있다
-  if (
-    (f.path.startsWith("features") ||
-      /^representatives\[\d+\]\.(?:demand|reason)$/.test(f.path)) &&
-    DIRECT_WRITING_CLAIM.test(text) &&
-    !allHave(scope, (q) => q.format !== "objective")
-  ) {
-    errors.push(
-      `${f.path}: 직접 쓰거나 고치는 요구는 연결한 문항 모두가 서술·단답형일 때만 쓸 수 있습니다 — 객관식은 '고르는' 요구로 쓰세요`,
-    );
-  }
-  if (
-    (f.path.startsWith("features") ||
-      /^representatives\[\d+\]\.(?:demand|reason)$/.test(f.path)) &&
-    PLURAL_GENERALIZATION.test(text)
-  ) {
-    errors.push(
-      `${f.path}: 연결한 문항 하나에 대해서만 쓰세요 — '여러 문항·이런 문항들' 같은 일반화는 개요에서만 합니다`,
-    );
-  }
-  // 쓰기 목적·글 종류 — 시험 요구 문단에서 쓰기 문항에 대해 말할 때만, 연결된 쓰기 문항 모두의 기록에 같은 말이 있어야 한다
-  if (
-    f.path.startsWith("features") ||
-    /^representatives\[\d+\]\.(?:demand|reason)$/.test(f.path)
-  ) {
-    const written = scope.filter((q) => q.format !== "objective");
-    if (written.length) {
-      const recordOf = (q: EnglishCommentaryContextQuestion) =>
-        [
-          ...q.evidence.writing_conditions,
-          ...q.evidence.subquestions.flatMap((p) => p.conditions),
-          q.subtypeLabel,
-          q.topic,
-          q.aiComment,
-          q.evidence.next_practice,
-          ...q.evidence.skills,
-        ]
-          .filter(Boolean)
-          .join(" | ");
-      for (const purpose of WRITING_PURPOSES) {
-        if (
-          purpose.detect.test(text) &&
-          !written.every((q) => purpose.ground.test(recordOf(q)))
-        ) {
-          errors.push(
-            `${f.path}: '${purpose.label}'은(는) 연결한 쓰기 문항의 기록(조건·세부 유형)에 없는 쓰기 목적입니다 — 기록된 조건대로 쓰세요`,
-          );
-        }
-      }
-    }
-  }
-  // 답안 필수 낱말 — 시험 요구 문단(특징, 대표 문항의 요구·이유)에서 쓰기 문항의 답안 요소로 영어 낱말을 지정하면
-  // 그 낱말이 연결된 쓰기 문항 모두의 작성 조건에 있어야 한다. prep·행동의 연습 제안은 제외한다.
-  if (
-    f.path.startsWith("features") ||
-    /^representatives\[\d+\]\.(?:demand|reason)$/.test(f.path)
-  ) {
-    const writtenRefs = scope.filter((q) => q.format !== "objective");
-    if (writtenRefs.length) {
-      for (const m of text.matchAll(/[A-Za-z][A-Za-z'’-]*/g)) {
-        const word = m[0].toLowerCase();
-        if (word.length <= 1 || GRAMMAR_WORDS.has(word)) continue;
-        if (!REQUIRED_WORD_USE.test(text.slice((m.index ?? 0) + m[0].length)))
-          continue;
-        if (
-          !writtenRefs.every((q) =>
-            [
-              ...q.evidence.writing_conditions,
-              ...q.evidence.subquestions.flatMap((p) => p.conditions),
-            ]
-              .join(" | ")
-              .toLowerCase()
-              .includes(word),
-          )
-        ) {
-          errors.push(
-            `${f.path}: '${m[0]}'을(를) 답안에 써야 하는 요소로 말할 근거가 작성 조건에 없습니다 — 핵심 어휘는 문항에 나온 낱말일 뿐입니다`,
-          );
-        }
-      }
-    }
   }
   // 함정 유형 — refs 문단은 각 문항의 기록된 함정에, 전역 문단은 시험 전체 기록에 같은 계열이 있어야 한다
   for (const trap of TRAP_TYPES) {
@@ -1033,146 +733,4 @@ export function englishClaimErrors(
   }
 
   return errors;
-}
-
-function snippet(text: string, m: RegExpMatchArray | null): string {
-  if (!m || m.index === undefined) return "";
-  return text.slice(Math.max(0, m.index - 6), m.index + m[0].length + 6).trim();
-}
-
-/**
- * 산문 검증. **빈 배열이면 통과.**
- * report 는 Zod 모양 검사를 통과한 값이어야 한다(generate 가 보장).
- */
-export function validateEnglishCommentaryReport(
-  ctx: EnglishCommentaryContext,
-  report: EnglishCommentaryReport,
-): string[] {
-  const errors: string[] = [];
-  const byRef = new Map<string, EnglishCommentaryContextQuestion>(
-    ctx.questions.map((q) => [q.ref, q]),
-  );
-  const candidates = new Set(ctx.candidates);
-  const { limits } = ctx;
-
-  // ── 섹션 개수 ──
-  const count = (
-    label: string,
-    n: number,
-    range: { min: number; max: number },
-  ) => {
-    if (n < range.min || n > range.max)
-      errors.push(
-        `${label}: ${range.min}~${range.max}개여야 합니다 (현재 ${n}개)`,
-      );
-  };
-  count("features", report.features.length, limits.features);
-  count(
-    "representatives",
-    report.representatives.length,
-    limits.representatives,
-  );
-  count("actions", report.actions.length, limits.actions);
-
-  // ── 참조 ──
-  const checkRefs = (path: string, refs: string[], required: boolean) => {
-    if (required && refs.length === 0)
-      errors.push(`${path}.refs: 근거 문항 번호를 하나 이상 넣으세요`);
-    if (new Set(refs).size !== refs.length)
-      errors.push(`${path}.refs: 같은 문항 번호가 중복됩니다`);
-    for (const r of refs)
-      if (!byRef.has(r))
-        errors.push(
-          `${path}.refs: 시험에 없는 문항 번호입니다 ("${r}") — 문항 기록의 번호를 그대로 쓰세요`,
-        );
-  };
-  report.features.forEach((f, i) => checkRefs(`features[${i}]`, f.refs, true));
-  report.actions.forEach((a, i) => checkRefs(`actions[${i}]`, a.refs, true));
-  // v1 계약: 특징·행동은 **문항 하나**만 근거로 쓴다(묶음의 범주·어휘·함정 확대를 구조적으로 차단).
-  // 시험 전체의 묶음 패턴은 코드 분포표와 전역 개요가 담당한다. 저장 스키마(refs 배열)는 그대로 둔다.
-  const singleRef = (label: string, items: Array<{ refs: string[] }>) => {
-    items.forEach((it, i) => {
-      if (it.refs.length !== 1)
-        errors.push(
-          `${label}[${i}].refs: 문항 하나만 연결하세요 (현재 ${it.refs.length}개) — 시험 전체 경향은 개요에 씁니다`,
-        );
-    });
-    const used = items.map((it) => it.refs[0]).filter((r): r is string => !!r);
-    if (new Set(used).size !== used.length)
-      errors.push(
-        `${label}: 서로 다른 문항을 하나씩 연결하세요 — 같은 문항을 두 번 쓰지 않습니다`,
-      );
-  };
-  singleRef("features", report.features);
-  singleRef("actions", report.actions);
-  // 난이도 문단 — 어려운 문항 목록 안에서만(목록이 비면 빈 배열)
-  checkRefs("difficulty", report.difficulty.refs, false);
-  const hard = new Set(ctx.hardQuestions.map((h) => h.ref));
-  for (const r of report.difficulty.refs) {
-    if (byRef.has(r) && !hard.has(r))
-      errors.push(
-        `difficulty.refs: 어려운 문항 목록에 없는 번호입니다 ("${r}") — 난이도 4·5 문항만 넣으세요`,
-      );
-  }
-  const repRefs = report.representatives.map((p) => p.ref);
-  if (new Set(repRefs).size !== repRefs.length)
-    errors.push("representatives: 같은 문항을 두 번 고를 수 없습니다");
-  report.representatives.forEach((p, i) => {
-    if (!byRef.has(p.ref))
-      errors.push(
-        `representatives[${i}].ref: 시험에 없는 문항 번호입니다 ("${p.ref}")`,
-      );
-    else if (!candidates.has(p.ref))
-      errors.push(
-        `representatives[${i}].ref: 대표 문항 후보가 아닙니다 ("${p.ref}") — 후보 목록에서만 고르세요`,
-      );
-  });
-
-  const claims = buildEnglishClaimIndex(ctx);
-
-  let total = 0;
-  for (const f of proseFields(report)) {
-    const text = norm(f.text);
-    total += text.length;
-    const [min, max] = f.range;
-    if (text.length < min || text.length > max)
-      errors.push(
-        `${f.path}: ${min}~${max}자로 쓰세요 (현재 ${text.length}자)`,
-      );
-
-    const numeric = text.replace(GRAMMAR_NUMBER_TERMS, "");
-    if (DIGIT.test(numeric)) {
-      errors.push(
-        `${f.path}: 숫자는 쓰지 마세요 — 문항 번호는 refs 로, 개수·배점·비율은 화면 표가 보여 줍니다 ("${snippet(numeric, numeric.match(DIGIT))}")`,
-      );
-    }
-    if (CIRCLED.test(text))
-      errors.push(
-        `${f.path}: 선지 번호(①②…)는 쓰지 마세요 — 선지 원문은 기록에 없습니다`,
-      );
-    const kc = text.match(KOREAN_COUNT);
-    if (kc)
-      errors.push(
-        `${f.path}: 개수 표현은 쓰지 마세요 ("${snippet(text, kc)}")`,
-      );
-    const qw = text.match(QUANTITY_WORDS);
-    if (qw) errors.push(`${f.path}: 비율·양 표현은 쓰지 마세요 ("${qw[0]}")`);
-
-    errors.push(
-      ...englishClaimErrors(claims, { path: f.path, text, refs: f.refs }),
-    );
-  }
-
-  const minTotal =
-    ctx.evidence.scope === "structure"
-      ? TOTAL_LENGTH.minStructure
-      : TOTAL_LENGTH.min;
-  if (total < minTotal)
-    errors.push(`전체 분량이 너무 짧습니다 (${total}자, 최소 ${minTotal}자)`);
-  if (total > TOTAL_LENGTH.max)
-    errors.push(
-      `전체 분량이 너무 깁니다 (${total}자, 최대 ${TOTAL_LENGTH.max}자)`,
-    );
-
-  return [...new Set(errors)];
 }

@@ -76,13 +76,10 @@ describe("총평지 CSS 는 `.v3` 뿌리 아래에만", () => {
 
   it("전역 CSS 에 `.v3` 규칙이 없고, 이 파일은 총평 띠만 싣는다", () => {
     expect(read("src/app/globals.css")).not.toMatch(/\.v3[\s.{:-]/);
-    // 수학 총평 띠 · 영어 총평 보고서(mathlab 영어도 `.v3` 테마 변수를 읽는다 — 2026-12-09)
+    // 수학 총평 띠
     expect(
       read("src/components/exam-analysis/commentary/CommentarySection.tsx"),
     ).toContain('"./v3/v3-sheet.css"');
-    expect(
-      read("src/components/english/exam-analysis/EnglishCommentaryView.tsx"),
-    ).toContain('"@/components/exam-analysis/commentary/v3/v3-sheet.css"');
     // 영어 총평지(2026-12-09 «수학급으로»)는 수학 총평 띠를 그대로 쓴다 — 같은 CSS · 같은 `.v3` 뿌리
     const englishSection = read(
       "src/components/english/exam-analysis/EnglishCommentarySection.tsx",
