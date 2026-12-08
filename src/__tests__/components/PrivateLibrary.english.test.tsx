@@ -11,9 +11,10 @@ import { PrivateCloudClient } from "@/components/unified/privateCloudClient";
 import { privateServer, sessionData } from "../fixtures/privateCloud";
 
 /**
- * 영어 «내 시험지»의 계정 자료(2026-12-08 원장님 승인 «영어 작업도 계정에»). 수학 내 시험지와 같은 부품(`PrivateLibrary`)을
- * 영어 종류만 보이게 띄운다 — 줄 · 정보 · 수정 · 삭제 · 이어서 작업이 수학과 같다. 수학 자료는 영어 목록에, 영어 자료는
- * 수학 목록에 서지 않는다. 영어에 없는 것(태그 · 반에 내기 · 작업 파일 불러오기 · 새 시험지)은 세우지 않는다.
+ * 영어 «내 시험지»(2026-12-08 원장님 승인 «영어 작업도 계정에» · 2026-12-09 «내 시험지 화면을 수학/영어 통일»).
+ * 수학 내 시험지와 같은 부품(`PrivateLibrary`)을 영어 종류만 보이게 띄운다 — 머리 · 단추 · 거르기 줄(태그 포함) · 줄 · 정보 ·
+ * 수정 · 삭제 · 이어서 작업이 수학과 같다. 영어 AI 제작 세트는 같은 목록의 한 종류로 선다(`extra` — 영어 쪽이 넘긴다).
+ * 수학 자료는 영어 목록에, 영어 자료는 수학 목록에 서지 않는다. 영어에 없는 것(반에 내기 · 작업 파일 불러오기)은 세우지 않는다.
  */
 beforeEach(() => {
   Object.defineProperties(HTMLDialogElement.prototype, {
@@ -90,9 +91,18 @@ describe("영어 «내 시험지» — 계정에 저장한 영어 작업 · 시�
       />,
     );
     await screen.findByRole("button", { name: "영진고 영어 추출 열기" });
+    // 머리는 수학과 같다 — 과목 낱말만 다르다
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      "내 시험지",
+    );
     expect(
-      screen.getByRole("region", { name: "계정에 저장한 영어 자료" }),
+      screen.getByText(
+        "내 계정에 저장한 영어 시험지와 추출 자료를 어느 기기에서든 이어서 작업하세요.",
+      ),
     ).toBeVisible();
+    expect(
+      screen.queryByRole("region", { name: "계정에 저장한 영어 자료" }),
+    ).toBeNull();
     // 수학 자료는 영어 목록에 없다
     expect(
       screen.queryByRole("button", { name: "수학 시험지 열기" }),
@@ -104,14 +114,26 @@ describe("영어 «내 시험지» — 계정에 저장한 영어 작업 · 시�
     expect(row("영어 시험지 한 장").getAllByRole("cell")[3]).toHaveTextContent(
       "2문항",
     );
-    // 종류는 영어 둘 · 태그 칸은 없다(영어 자료에는 태그가 없다)
+    // 종류는 영어 둘 · 태그 칸은 수학과 같이 선다(태그는 시험지에만 — 영어 추출 자료를 고르면 쉰다)
     const kind = screen.getByRole("combobox", { name: "자료 종류" });
     expect(
       within(kind)
         .getAllByRole("option")
         .map((option) => option.textContent),
-    ).toEqual(["전체 자료 (2)", "시험지 (1)", "추출한 자료 (1)"]);
-    expect(screen.queryByRole("combobox", { name: "태그" })).toBeNull();
+    ).toEqual([
+      "전체 자료 (2)",
+      "시험지 (1)",
+      "추출한 자료 (1)",
+      // «담은 곳» — 시험지가 기록한 출처 길만 센다(이 시험지는 기록이 없다)
+      "문제 추출에서 (0)",
+    ]);
+    const tag = screen.getByRole("combobox", { name: "태그" });
+    expect(
+      within(tag)
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toContain("태그 없음 (1)");
+    // 영어에는 작업 파일 내보내기 · 불러오기 길이 없다 — 단추를 세우지 않는다(onNew 가 없으면 새 시험지도 없다)
     expect(
       screen.queryByRole("button", { name: "작업 파일 불러오기" }),
     ).toBeNull();
@@ -121,6 +143,9 @@ describe("영어 «내 시험지» — 계정에 저장한 영어 작업 · 시�
     expect(
       screen.queryByRole("button", { name: "영어 시험지 한 장 열기" }),
     ).toBeNull();
+    expect(screen.getByRole("combobox", { name: "태그" })).toHaveDisplayValue(
+      "시험지만",
+    );
     fireEvent.change(kind, { target: { value: "all" } });
 
     fireEvent.click(
@@ -212,5 +237,295 @@ describe("영어 «내 시험지» — 계정에 저장한 영어 작업 · 시�
     );
     expect(server.documents.has("owner-a:en-work")).toBe(false);
     expect(server.documents.has("owner-a:math-work")).toBe(true);
+  });
+
+  it("[새 시험지]는 영어에서 받은 길로 연다 · 작업 파일 불러오기는 영어에 없어 세우지 않는다", async () => {
+    await seed();
+    const onNew = vi.fn();
+    render(
+      <PrivateLibrary
+        product="english"
+        storageScope="owner-a"
+        canExport
+        canStudio
+        onOpenDraft={vi.fn()}
+        onOpenExtraction={vi.fn()}
+        onImport={vi.fn()}
+        onNew={onNew}
+      />,
+    );
+    await screen.findByRole("button", { name: "영진고 영어 추출 열기" });
+    fireEvent.click(screen.getByRole("button", { name: "새 시험지" }));
+    expect(onNew).toHaveBeenCalledTimes(1);
+    // onImport 를 넘겨도 영어에는 세우지 않는다 — 영어 작업 파일 형식이 없다
+    expect(
+      screen.queryByRole("button", { name: "작업 파일 불러오기" }),
+    ).toBeNull();
+  });
+
+  it("AI 제작 세트는 같은 목록의 한 종류 — 표지 · 학교와 시험 · 상태 · 문항 수, 누르면 세트를 연다", async () => {
+    await seed();
+    const openSet = vi.fn();
+    const refreshSets = vi.fn();
+    render(
+      <PrivateLibrary
+        product="english"
+        storageScope="owner-a"
+        canExport
+        canStudio
+        onOpenDraft={vi.fn()}
+        onOpenExtraction={vi.fn()}
+        extras={[
+          {
+            kind: { id: "englishSet", label: "AI 제작 세트" },
+            loading: false,
+            onRefresh: refreshSets,
+            groupName: "시험",
+            groups: [
+              {
+                id: "exam-a",
+                section: "침산중학교",
+                label: "중3 · 2학기 중간고사",
+              },
+              {
+                id: "exam-b",
+                section: "경명여자중학교",
+                label: "중2 · 기말고사",
+              },
+            ],
+            rows: [
+              {
+                key: "set-1",
+                title: "협력의 가치 · 외부지문 기본 훈련",
+                problemCount: 3,
+                createdAt: "2026-12-01T00:00:00.000Z",
+                updatedAt: "2026-12-02T00:00:00.000Z",
+                status: "초안",
+                context: "침산중학교 · 중3 · 2학기 중간고사",
+                group: "exam-a",
+                onOpen: () => openSet("set-1"),
+              },
+              {
+                key: "set-2",
+                title: "원문 복원 연습",
+                problemCount: 5,
+                createdAt: "2026-12-01T00:00:00.000Z",
+                updatedAt: "2026-12-03T00:00:00.000Z",
+                status: "검토 완료",
+                context: "경명여자중학교 · 중2 · 기말고사",
+                group: "exam-b",
+                onOpen: () => openSet("set-2"),
+              },
+            ],
+          },
+        ]}
+      />,
+    );
+    await screen.findByRole("button", { name: "영진고 영어 추출 열기" });
+    const kind = screen.getByRole("combobox", { name: "자료 종류" });
+    expect(
+      within(kind)
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual([
+      "전체 자료 (4)",
+      "시험지 (1)",
+      "추출한 자료 (1)",
+      "AI 제작 세트 (2)",
+      "문제 추출에서 (0)",
+    ]);
+    const set = row("협력의 가치 · 외부지문 기본 훈련");
+    expect(set.getByText("AI 제작 세트")).toBeVisible();
+    expect(set.getByText("초안")).toBeVisible();
+    expect(set.getByText("침산중학교 · 중3 · 2학기 중간고사")).toBeVisible();
+    expect(set.getAllByRole("cell")[3]).toHaveTextContent("3문항");
+    // 세트의 이름 고치기 · 지우기는 세트 편집 화면이 진다 — 줄에는 여는 단추만
+    expect(
+      set.queryByRole("button", {
+        name: "협력의 가치 · 외부지문 기본 훈련 삭제",
+      }),
+    ).toBeNull();
+    fireEvent.click(
+      set.getByRole("button", {
+        name: "협력의 가치 · 외부지문 기본 훈련 열기",
+      }),
+    );
+    expect(openSet).toHaveBeenCalledWith("set-1");
+    fireEvent.click(
+      set.getByRole("button", {
+        name: "협력의 가치 · 외부지문 기본 훈련 수정",
+      }),
+    );
+    expect(openSet).toHaveBeenCalledTimes(2);
+    expect(within(screen.getByRole("table")).getAllByRole("row")).toHaveLength(
+      5,
+    );
+
+    // 시험으로 좁히기 — 거르기 줄 안의 칸 하나(학교로 묶어 고른다). 고르면 그 시험의 세트만 남는다
+    const exam = screen.getByRole("combobox", { name: "시험" });
+    expect(
+      within(exam)
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual(["모든 시험", "중3 · 2학기 중간고사 (1)", "중2 · 기말고사 (1)"]);
+    fireEvent.change(exam, { target: { value: "exam-b" } });
+    expect(
+      screen.getByRole("button", { name: "원문 복원 연습 열기" }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole("button", {
+        name: "협력의 가치 · 외부지문 기본 훈련 열기",
+      }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "영진고 영어 추출 열기" }),
+    ).toBeNull();
+    fireEvent.change(exam, { target: { value: "" } });
+
+    // 종류로 거르기 · 이름 찾기가 세트에도 같이 걸린다
+    fireEvent.change(kind, { target: { value: "englishSet" } });
+    expect(
+      screen.queryByRole("button", { name: "영진고 영어 추출 열기" }),
+    ).toBeNull();
+    fireEvent.change(
+      screen.getByRole("searchbox", { name: "저장한 자료 검색" }),
+      { target: { value: "원문" } },
+    );
+    expect(
+      screen.getByRole("button", { name: "원문 복원 연습 열기" }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole("button", {
+        name: "협력의 가치 · 외부지문 기본 훈련 열기",
+      }),
+    ).toBeNull();
+
+    // 새로고침은 계정 자료와 세트를 같이 다시 읽는다
+    fireEvent.click(screen.getByRole("button", { name: "새로고침" }));
+    expect(refreshSets).toHaveBeenCalledTimes(1);
+  });
+
+  it("세트를 못 읽으면 까닭을 알리고 계정 자료는 그대로 선다", async () => {
+    await seed();
+    render(
+      <PrivateLibrary
+        product="english"
+        storageScope="owner-a"
+        canExport
+        canStudio
+        onOpenDraft={vi.fn()}
+        onOpenExtraction={vi.fn()}
+        extras={[
+          {
+            kind: { id: "englishSet", label: "AI 제작 세트" },
+            loading: false,
+            error: "AI 제작 세트를 불러오지 못했습니다.",
+            onRefresh: vi.fn(),
+            rows: [],
+          },
+        ]}
+      />,
+    );
+    await screen.findByRole("button", { name: "영진고 영어 추출 열기" });
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "AI 제작 세트를 불러오지 못했습니다.",
+    );
+    // 시험 칸은 고를 시험이 있을 때만
+    expect(screen.queryByRole("combobox", { name: "시험" })).toBeNull();
+  });
+
+  it("계정 저장소가 없어도(개발 모드) 세트 목록은 선다", async () => {
+    const fetchSpy = vi.fn();
+    vi.stubGlobal("fetch", fetchSpy);
+    render(
+      <PrivateLibrary
+        product="english"
+        onOpenDraft={vi.fn()}
+        onOpenExtraction={vi.fn()}
+        canExport={false}
+        canStudio={false}
+        extras={[
+          {
+            kind: { id: "englishSet", label: "AI 제작 세트" },
+            loading: false,
+            onRefresh: vi.fn(),
+            rows: [
+              {
+                key: "set-1",
+                title: "원문 복원 연습",
+                problemCount: 5,
+                createdAt: "2026-12-01T00:00:00.000Z",
+                updatedAt: "2026-12-03T00:00:00.000Z",
+                status: "검토 완료",
+                onOpen: vi.fn(),
+              },
+            ],
+          },
+        ]}
+      />,
+    );
+    expect(
+      await screen.findByRole("button", { name: "원문 복원 연습 열기" }),
+    ).toBeVisible();
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("수학 «내 시험지»는 그대로 — 머리 · 단추 · 거르기 칸 넷 · 시험 칸 없음", async () => {
+    await seed();
+    const { container } = render(
+      <PrivateLibrary
+        storageScope="owner-a"
+        canExport
+        canStudio
+        onOpenDraft={vi.fn()}
+        onOpenExtraction={vi.fn()}
+        onImport={vi.fn()}
+        onNew={vi.fn()}
+      />,
+    );
+    await screen.findByRole("button", { name: "수학 추출 열기" });
+    expect(container.querySelector("main")).not.toBeNull();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      "내 시험지",
+    );
+    expect(
+      screen.getByText(
+        "내 계정에 저장한 시험지와 추출 자료를 어느 기기에서든 이어서 작업하세요.",
+      ),
+    ).toBeVisible();
+    const header = container.querySelector(
+      "[data-workspace-page-header]",
+    ) as HTMLElement;
+    expect(
+      within(header)
+        .getAllByRole("button")
+        .map((button) => button.textContent),
+    ).toEqual(["작업 파일 불러오기", "새 시험지"]);
+    const bar = screen.getByRole("group", { name: "자료 거르기" });
+    expect(
+      within(bar)
+        .getAllByRole("combobox")
+        .map((select) => select.getAttribute("aria-label")),
+    ).toEqual(["자료 종류", "태그", "보기 범위", "자료 정렬"]);
+    expect(
+      within(screen.getByRole("combobox", { name: "자료 종류" }))
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual([
+      "전체 자료 (2)",
+      "시험지 (1)",
+      "연산 연습지 (0)",
+      "추출한 자료 (1)",
+      "개념 백지 (0)",
+      // 넓힌 것 — «담은 곳» 묶음(원장님 2026-12-09). 기존 종류 다섯은 그대로다
+      "문제은행에서 (0)",
+      "문제 추출에서 (0)",
+    ]);
+    fireEvent.change(screen.getByRole("combobox", { name: "자료 종류" }), {
+      target: { value: "extraction" },
+    });
+    expect(screen.getByRole("combobox", { name: "태그" })).toHaveDisplayValue(
+      "시험지 · 연산만",
+    );
   });
 });

@@ -5,7 +5,7 @@ import type { StoredLibraryKind } from "@/contracts/privateWorkspace.contract";
 import { DOCUMENT_KINDS } from "@/contracts/privateWorkspace.contract";
 import {
   SHEET_TAGS,
-  isTaggableKind,
+  TAGGABLE_DOCUMENT_KINDS,
   type SheetTag,
 } from "@/contracts/sheetTag.contract";
 import s from "./PrivateLibrary.module.css";
@@ -18,7 +18,8 @@ import s from "./PrivateLibrary.module.css";
  * 값과 수는 부모(`PrivateLibrary`)가 쥐고 센다 — 이 줄은 보이고 고른 것을 올려 보낼 뿐이다.
  */
 
-export type LibraryKindFilter = StoredLibraryKind | "all";
+/** 종류 값 — 저장본 종류 또는 과목 쪽이 더한 종류(영어 «AI 제작 세트» 같은 `extra.kind.id`). */
+export type LibraryKindFilter = StoredLibraryKind | "all" | (string & {});
 /** null 은 «태그 전체», "none" 은 «태그 없음»(시험지 · 연산 연습지 가운데 태그가 없는 것). */
 export type LibraryTagFilter = SheetTag | "none" | null;
 /**
@@ -30,12 +31,36 @@ export type LibrarySort = "newest" | "name" | "count";
 
 const tagName = (tag: SheetTag | "none") =>
   tag === "none" ? "태그 없음" : tag;
-const TAG_ONLY_ON = "태그는 시험지 · 연산 연습지에만 있습니다.";
+/**
+ * 태그가 붙는 종류와 그 까닭 글 — 수학은 시험지 · 연산 연습지(기본), 영어는 시험지 하나(과목 쪽이 넘긴다).
+ * `only` 는 태그 없는 종류를 고르고 기억한 태그도 없을 때 꺼진 칸에 보이는 글, `note` 는 그 까닭.
+ */
+export type LibraryTagScope = {
+  kinds: readonly string[];
+  only: string;
+  note: string;
+};
+const MATH_TAG_SCOPE: LibraryTagScope = {
+  kinds: TAGGABLE_DOCUMENT_KINDS,
+  only: "시험지 · 연산만",
+  note: "태그는 시험지 · 연산 연습지에만 있습니다.",
+};
 /**
  * 기억한 태그가 쉬는 칸의 설명 — 닫힌 select 는 화살표 하나에도 값이 바뀌어(Windows) «태그 풀기»가 곧바로 일어나므로
  * 칸이 꺼지는 것을 바뀌기 전에 읽히게 한다(Codex 구현 검토 · WCAG 3.2.2).
  */
-const PAUSED_REASON = `${TAG_ONLY_ON} 그 종류를 고르면 다시 걸립니다. «태그 풀기»를 고르면 태그를 지우고 이 칸은 꺼집니다. 초점은 자료 종류 칸으로 옮겨 갑니다.`;
+const pausedReason = (note: string) =>
+  `${note} 그 종류를 고르면 다시 걸립니다. «태그 풀기»를 고르면 태그를 지우고 이 칸은 꺼집니다. 초점은 자료 종류 칸으로 옮겨 갑니다.`;
+/**
+ * 과목 쪽이 더한 좁히기 칸 하나(영어 «시험») — 값이 붙은 줄만 남긴다. `section` 으로 묶어(학교) 보인다.
+ */
+export type LibraryGroupFilter = {
+  name: string;
+  options: readonly { id: string; label: string; section?: string }[];
+  counts: Partial<Record<string, number>>;
+  value: string;
+  onChange: (value: string) => void;
+};
 
 /**
  * 드롭다운 한 칸 — 넷이 이 하나를 쓴다(정렬과 같은 칸 · 새 킷 없음). 이름은 칸 안 왼쪽에 작게 보이고(aria-hidden),
@@ -93,14 +118,18 @@ function FilterSelect({
 }
 
 export type LibraryFilterBarProps = {
-  /** 고를 종류 — 수학 내 시험지는 넷(기본), 영어 «내 시험지»는 영어 둘(2026-12-08). */
-  kinds?: readonly { id: StoredLibraryKind; label: string }[];
-  /** 태그 칸 — 영어 자료에는 태그가 없어 세우지 않는다(기본은 세운다). */
-  tags?: boolean;
+  /** 고를 종류 — 수학 내 시험지는 넷(기본), 영어 «내 시험지»는 영어 둘 + AI 제작 세트(2026-12-09). */
+  kinds?: readonly { id: string; label: string }[];
+  /** 태그가 붙는 종류 · 까닭 글 — 기본은 수학(시험지 · 연산 연습지). */
+  tagScope?: LibraryTagScope;
+  /** 과목 쪽이 더한 좁히기 칸(영어 «시험») — 종류 칸 다음에 선다. 없으면 칸 넷 그대로. */
+  group?: LibraryGroupFilter;
+  /** 종류 칸 안 «담은 곳» 묶음 — 값은 부모가 종류 값과 가르게 지어 넘긴다(`from:bank` 등). 비면 묶음이 없다. */
+  origins?: readonly { id: string; label: string; count: number }[];
   kind: LibraryKindFilter;
   onKindChange: (kind: LibraryKindFilter) => void;
   allCount: number;
-  kindCounts: Partial<Record<StoredLibraryKind, number>>;
+  kindCounts: Partial<Record<string, number>>;
   /** 고른 태그 — 태그 없는 종류에서는 기억만 하고 걸리지 않는다(«· 미적용»). */
   tag: LibraryTagFilter;
   onTagChange: (tag: LibraryTagFilter) => void;
@@ -128,7 +157,9 @@ export type LibraryFilterBarProps = {
 
 export default function LibraryFilterBar({
   kinds = DOCUMENT_KINDS,
-  tags = true,
+  tagScope = MATH_TAG_SCOPE,
+  group,
+  origins = [],
   kind,
   onKindChange,
   allCount,
@@ -153,10 +184,23 @@ export default function LibraryFilterBar({
 }: LibraryFilterBarProps) {
   const kindSelect = useRef<HTMLSelectElement>(null);
   const reasonId = useId();
-  const tagRests = kind !== "all" && !isTaggableKind(kind);
+  // «담은 곳»을 고르면 종류는 전체로 본다 — 태그 거름은 쉬지 않는다
+  const tagRests =
+    kind !== "all" &&
+    !origins.some((origin) => origin.id === kind) &&
+    !tagScope.kinds.includes(kind);
+  const reason = tag ? pausedReason(tagScope.note) : tagScope.note;
+  const sections = group
+    ? [...new Set(group.options.map((option) => option.section ?? ""))]
+    : [];
+  const groupOption = (option: { id: string; label: string }) => (
+    <option key={option.id} value={option.id}>
+      {option.label} ({group?.counts[option.id] ?? 0})
+    </option>
+  );
   return (
     <div className={s.filterBar} role="group" aria-label="자료 거르기">
-      <div className={s.filterSelects}>
+      <div className={s.filterSelects} data-fields={group ? 5 : undefined}>
         <FilterSelect
           name="종류"
           label="자료 종류"
@@ -171,8 +215,42 @@ export default function LibraryFilterBar({
               {entry.label} ({kindCounts[entry.id] ?? 0})
             </option>
           ))}
+          {origins.length > 0 && (
+            // «어디서 담아 만들었나»(원장님 2026-12-09) — 같은 종류 칸 안의 묶음 하나
+            <optgroup label="담은 곳">
+              {origins.map((origin) => (
+                <option key={origin.id} value={origin.id}>
+                  {origin.label}에서 ({origin.count})
+                </option>
+              ))}
+            </optgroup>
+          )}
         </FilterSelect>
-        {!tags ? null : tagRests ? (
+        {group && (
+          <FilterSelect
+            name={group.name}
+            label={group.name}
+            active={group.value !== ""}
+            value={group.value}
+            onChange={group.onChange}
+          >
+            <option value="">모든 {group.name}</option>
+            {sections.map((section) =>
+              section ? (
+                <optgroup key={section} label={section}>
+                  {group.options
+                    .filter((option) => option.section === section)
+                    .map(groupOption)}
+                </optgroup>
+              ) : (
+                group.options
+                  .filter((option) => !option.section)
+                  .map(groupOption)
+              ),
+            )}
+          </FilterSelect>
+        )}
+        {tagRests ? (
           // 태그 없는 종류 — 고른 태그가 있으면 «숙제 · 미적용», 열면 «태그 풀기». 없으면 칸 글이 곧 까닭인
           // «시험지 · 연산만»으로 꺼진다(꺼진 칸은 Tab 이 안 닿아 숨은 설명만으로는 까닭이 안 보인다).
           // 풀면 칸이 꺼지므로 초점은 그 칸을 꺼지게 한 종류 칸으로 옮긴다.
@@ -183,7 +261,7 @@ export default function LibraryFilterBar({
             value="paused"
             disabled={!tag}
             describedBy={reasonId}
-            title={tag ? PAUSED_REASON : TAG_ONLY_ON}
+            title={reason}
             onChange={(value) => {
               if (value !== "") return;
               onTagChange(null);
@@ -191,7 +269,7 @@ export default function LibraryFilterBar({
             }}
           >
             <option value="paused" disabled={Boolean(tag)}>
-              {tag ? `${tagName(tag)} · 미적용` : "시험지 · 연산만"}
+              {tag ? `${tagName(tag)} · 미적용` : tagScope.only}
             </option>
             {tag && <option value="">태그 풀기</option>}
           </FilterSelect>
@@ -267,7 +345,7 @@ export default function LibraryFilterBar({
       </div>
       {/* 태그 칸의 까닭 — 칸 묶음 밖에 둔다(2 × 2 의 `:nth-child` 모서리를 흐트리지 않게). */}
       <span id={reasonId} hidden>
-        {tag ? PAUSED_REASON : TAG_ONLY_ON}
+        {reason}
       </span>
     </div>
   );

@@ -13,6 +13,7 @@
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -23,6 +24,9 @@ import {
   type WorkspaceMenu,
 } from "@/contracts/accountAccess.contract";
 
+import PrivateLibrary, {
+  type LibraryExtraSource,
+} from "@/components/unified/PrivateLibrary";
 import Icon from "@/components/unified/WorkspaceIcon";
 import WorkProgress from "@/components/unified/WorkProgress";
 import WorkspacePageHeader from "@/components/unified/WorkspacePageHeader";
@@ -44,11 +48,12 @@ import {
 import EnglishDialog from "./EnglishDialog";
 import EnglishEditor, { type EnglishEditorHandle } from "./EnglishEditor";
 import EnglishExamPicker from "./EnglishExamPicker";
-import EnglishLibraryView from "./EnglishLibraryView";
 import EnglishExamBuilder from "./EnglishExamBuilder";
 import EnglishMakerView from "./EnglishMakerView";
 import EnglishPrepView from "./EnglishPrepView";
 import {
+  SOURCE_LABEL,
+  examLabel,
   jsonInit,
   messageOf,
   readStoredExam,
@@ -80,11 +85,11 @@ export type EnglishStudioProps = {
   onBankSeedHandled?: (requestId: string) => void;
   onNotice: EnglishNotice;
   /**
-   * «내 시험지»에 함께 세울 계정 자료(2026-12-08 원장님 승인 «영어 작업도 계정에») — 영어 «문제 추출»의 작업 ·
-   * ④ 시험지. 셸이 수학 내 시험지와 같은 부품으로 만들어 넘긴다. 시험이 없거나 시험 목록을 못 읽어도 선다
-   * (영어 «문제 추출»만 쓰는 계정은 시험이 없을 수 있다).
+   * 영어 «내 시험지»(2026-12-09 원장님 «내 시험지 화면을 수학/영어 통일») — 수학 내 시험지와 같은 부품(`PrivateLibrary`)
+   * 하나에 계정 자료(영어 «문제 추출»의 작업 · ④ 시험지)와 AI 제작 세트를 같이 세운다. 셸이 계정 자료 쪽(열기 · 지우기 ·
+   * 저장소)을 붙여 그리고, 이 화면은 AI 제작 세트 줄(`sets`)을 넘긴다. 없으면(시험 틀 · 계정 저장소 없음) 세트만 선다.
    */
-  accountDocuments?: ReactNode;
+  renderLibrary?: (sets: LibraryExtraSource) => ReactNode;
 };
 
 type EditorSeed = { id: string; examId: string; set?: EnglishSet };
@@ -138,7 +143,7 @@ export default function EnglishStudio({
   bankSeed,
   onBankSeedHandled,
   onNotice,
-  accountDocuments,
+  renderLibrary,
 }: EnglishStudioProps) {
   const menus = normalizeWorkspaceMenus(allowedMenus);
   const canSchool = menus.includes("english-school");
@@ -354,6 +359,13 @@ export default function EnglishStudio({
     [loadSets],
   );
 
+  // «내 시험지»는 시험 하나가 아니라 모든 시험의 세트를 한 목록에 싣는다 — 보일 때 아직 안 읽은 시험만 읽는다.
+  const libraryVisible = view === "english-library" && canLibrary;
+  useEffect(() => {
+    if (!libraryVisible || exams.status !== "ready") return;
+    for (const item of exams.data) if (!sets[item.id]) void loadSets(item.id);
+  }, [libraryVisible, exams, sets, loadSets]);
+
   // 딥링크 — 세트를 읽어 그 시험으로 맞추고 편집 화면을 연다. 없으면 알림 줄. 어느 쪽이든 URL 의 set 을 지운다.
   const linkedId = openSetRequest?.id;
   const linkedVersion = openSetRequest?.version;
@@ -414,6 +426,75 @@ export default function EnglishStudio({
       ? { ...HEADERS[view], title: libraryLabel }
       : HEADERS[view];
 
+  /**
+   * «내 시험지»의 AI 제작 세트 줄 — 따로 카드 · 학교 칩 · 시험 고르기로 두지 않고 같은 목록의 한 종류로 싣는다.
+   * 학교 · 시험으로 좁히는 일은 거르기 줄의 «시험» 칸이 한다. 누르면 지금처럼 세트 편집 화면을 연다.
+   */
+  const setSource = useMemo<LibraryExtraSource>(() => {
+    const examRows = exams.status === "ready" ? exams.data : [];
+    const rows = examRows.flatMap((item) => {
+      const load = sets[item.id];
+      if (load?.status !== "ready") return [];
+      return load.data.map((set) => ({
+        key: set.id,
+        title: set.title,
+        problemCount: set.questionCount,
+        createdAt: set.createdAt,
+        updatedAt: set.updatedAt,
+        status: set.status,
+        context: `${item.school} · ${examLabel(item)} · ${SOURCE_LABEL[set.source]}`,
+        group: item.id,
+        onOpen: () => requestEditor({ id: set.id, examId: item.id }),
+      }));
+    });
+    const failed = examRows
+      .map((item) => sets[item.id])
+      .find((load) => load?.status === "error");
+    return {
+      kind: { id: "englishSet", label: "AI 제작 세트" },
+      rows,
+      loading:
+        exams.status === "loading" ||
+        examRows.some(
+          (item) => !sets[item.id] || sets[item.id]?.status === "loading",
+        ),
+      error:
+        exams.status === "error"
+          ? exams.message
+          : failed?.status === "error"
+            ? failed.message
+            : undefined,
+      onRefresh: () => {
+        if (exams.status === "error") {
+          setExams({ status: "loading" });
+          void loadExams();
+          return;
+        }
+        for (const item of examRows) refreshSets(item.id);
+      },
+      groupName: "시험",
+      groups: examRows.map((item) => ({
+        id: item.id,
+        section: item.school,
+        label: examLabel(item),
+      })),
+    };
+  }, [exams, sets, requestEditor, refreshSets, loadExams]);
+  // 셸이 계정 자료 쪽을 붙여 그린다. 없으면(시험 틀 · 계정 저장소 없음) 같은 부품에 세트 줄만.
+  const library = renderLibrary ? (
+    renderLibrary(setSource)
+  ) : (
+    <PrivateLibrary
+      product="english"
+      canExport={false}
+      canStudio={false}
+      onOpenDraft={() => undefined}
+      onOpenExtraction={() => undefined}
+      onNew={() => onNavigate("english-questions")}
+      extras={[setSource]}
+    />
+  );
+
   // «새 시험 등록» 창은 목록이 «읽는 중»·«오류»여도 그린다(등록은 목록 없이도 된다 — 검토 #5).
   const newExamDialog = canSchool && newExamOpen && (
     <NewExamDialog
@@ -434,6 +515,14 @@ export default function EnglishStudio({
     />
   );
 
+  // «내 시험지»는 시험 목록이 «읽는 중»·«오류»여도 같은 화면 — 세트 줄이 읽는 중 · 까닭을 목록 안에서 알린다
+  if (view === "english-library" && exams.status !== "ready")
+    return (
+      <div className={s.studio}>
+        {library}
+        {newExamDialog}
+      </div>
+    );
   if (exams.status === "loading")
     return (
       <div className={s.studio}>
@@ -465,7 +554,6 @@ export default function EnglishStudio({
             다시 시도
           </button>
         </div>
-        {view === "english-library" && accountDocuments}
         {newExamDialog}
       </div>
     );
@@ -485,7 +573,9 @@ export default function EnglishStudio({
         </PersistentView>
       )}
       <div hidden={view === "english-questions"}>
-        {!exam ? (
+        {!exam && view === "english-library" ? (
+          library
+        ) : !exam ? (
           <>
             <WorkspacePageHeader
               title={header.title}
@@ -523,7 +613,6 @@ export default function EnglishStudio({
                 </button>
               )}
             </section>
-            {view === "english-library" && accountDocuments}
           </>
         ) : (
           <>
@@ -648,19 +737,7 @@ export default function EnglishStudio({
             )}
             {canLibrary && (
               <PersistentView active={view === "english-library" && !editor}>
-                <EnglishLibraryView
-                  title={libraryLabel}
-                  exam={exam}
-                  exams={examList}
-                  onSelectExam={selectExam}
-                  sets={setsLoad ?? { status: "loading" }}
-                  onRefresh={() => refreshSets(exam.id)}
-                  onOpen={openSet}
-                  onMake={
-                    canMake ? () => onNavigate("english-maker") : undefined
-                  }
-                  accountDocuments={accountDocuments}
-                />
+                {library}
               </PersistentView>
             )}
             {canMake && (

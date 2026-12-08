@@ -75,7 +75,8 @@ import { useWorkspaceDrafts } from "./useWorkspaceDrafts";
 import { createPrintPresetsClient } from "./print/printPresetsClient";
 import type { PrintPreset } from "@/contracts/printPreset.contract";
 import type { WorkspaceWorkflowStep } from "@/contracts/workspaceWorkflow.contract";
-import type { LibraryOpenOptions } from "./PrivateLibrary";
+import type { LibraryExtraSource, LibraryOpenOptions } from "./PrivateLibrary";
+import { useListeningLibrarySource } from "@/components/english/listening/useListeningLibrarySource";
 import WorkroomHome, { formatDraftDate } from "./WorkroomHome";
 import Icon, { type WorkspaceIconName } from "./WorkspaceIcon";
 import TodayMathMark from "@/components/brand/TodayMathMark";
@@ -1513,21 +1514,36 @@ function UnifiedWorkspaceContent({
       setEnglishExtraction((current) => ({ version: current.version + 1 }));
     }
   }
-  const englishAccountLibrary =
-    storageScope && can("english-library") ? (
-      <PrivateLibrary
-        product="english"
-        storageScope={storageScope}
-        branchId={branchId}
-        canExport={
-          can("english-studio") && canOutputFrom(allowedMenus, "studio")
-        }
-        canStudio={can("english-studio")}
-        onOpenDraft={openEnglishDraft}
-        onOpenExtraction={openEnglishExtraction}
-        onDeleted={forgetEnglishDocument}
-      />
-    ) : undefined;
+  /*
+   * 영어 «내 시험지»(2026-12-09 원장님 «수학/영어 통일» · «모든 담은 시험지들을 각 과목의 내 시험지에서») — 수학과 같은
+   * 부품 하나에 계정 자료(문제 추출의 작업 · ④ 시험지) · AI 제작 세트(영어 패널이 넘긴다) · 듣기 세트를 같이 싣는다.
+   * [새 시험지]는 영어 «시험지 만들기»로. 작업 파일 불러오기는 영어에 그 형식이 없어 넘기지 않는다.
+   */
+  const listeningLibrary = useListeningLibrarySource({
+    active: view === "english-library" && can("english-listening"),
+    onOpen: (id) => {
+      if (navigate("english-listening"))
+        setOpenListening({ id, version: Date.now() });
+    },
+  });
+  const renderEnglishLibrary = (sets: LibraryExtraSource) => (
+    <PrivateLibrary
+      product="english"
+      storageScope={storageScope}
+      branchId={branchId}
+      canExport={can("english-studio") && canOutputFrom(allowedMenus, "studio")}
+      canStudio={can("english-studio")}
+      onOpenDraft={openEnglishDraft}
+      onOpenExtraction={openEnglishExtraction}
+      onDeleted={forgetEnglishDocument}
+      onNew={
+        can("english-library")
+          ? () => void navigate("english-questions")
+          : undefined
+      }
+      extras={listeningLibrary ? [sets, listeningLibrary] : [sets]}
+    />
+  );
   async function persistWorksheet(sharing?: DocumentSharing) {
     if (!canUseWorksheetDrafts) return false;
     setDismissedSaveError(null);
@@ -2679,7 +2695,7 @@ function UnifiedWorkspaceContent({
                         )
                       }
                       onNotice={englishNotice}
-                      accountDocuments={englishAccountLibrary}
+                      renderLibrary={renderEnglishLibrary}
                     />
                   </main>
                 )}
