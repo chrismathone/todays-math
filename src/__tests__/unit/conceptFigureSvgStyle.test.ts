@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { styleConceptFigureSvg } from "@/lib/textbook/conceptFigureSvg";
+import { renderFigureSpec } from "@/lib/figure/renderFigureSpec";
+import {
+  isSafeConceptFigureSvg,
+  styleConceptFigureSvg,
+} from "@/lib/textbook/conceptFigureSvg";
+import { TEXTBOOK_CONCEPT_FIGURE_CSS } from "@/lib/textbook/render/blocks/conceptFigure";
 
 // graph-1 은 조판하지 않은 한글 라벨을 fill 없는 <text> 로 낸다(12-08 m1 01-04 f1 · 02-01 f1).
 // SVG 의 기본 채움은 검정이라, 루트가 currentColor 를 물려주지 않으면 칠판에서 검게 남는다.
@@ -27,5 +32,86 @@ describe("styleConceptFigureSvg — 채움이 없는 글자", () => {
     );
     expect(out).toContain('stroke="currentColor"');
     expect(out).toContain('fill="none"');
+  });
+});
+
+describe("styleConceptFigureSvg — 채움 단계", () => {
+  const path = (color: string) =>
+    `<path d="M0 0L10 0L10 10Z" fill="${color}"/>`;
+
+  it("한 가지 옅은 채움의 기존 SVG 변환 바이트를 유지한다", () => {
+    const source = svg(
+      '<rect width="100" height="50" fill="#ffffff"/>' +
+        path("#eee") +
+        path("#eeeeee") +
+        '<text fill="#111111" stroke="#fff">3</text>',
+    );
+    expect(styleConceptFigureSvg(source)).toBe(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50" width="26mm" height="13mm" fill="currentColor">' +
+        path("var(--tb-figure-fill)") +
+        path("var(--tb-figure-fill)") +
+        '<text fill="currentColor" stroke="var(--tb-figure-halo)">3</text></svg>',
+    );
+  });
+
+  it("엔진의 세 옅은 채움을 밝기순으로 갈라 두 지면에서 허용한다", async () => {
+    const boundary = [
+      { seg: ["A", "B"] },
+      { seg: ["B", "C"] },
+      { seg: ["C", "A"] },
+    ];
+    const result = await renderFigureSpec(
+      {
+        version: 2,
+        points: { A: [10, 10], B: [60, 10], C: [60, 50] },
+        regions: {
+          dark: { boundary, fill: "#c8c8c8" },
+          light: { boundary, fill: "#f6f6f6" },
+          medium: { boundary, fill: "#ddd" },
+        },
+      },
+      { strict: true },
+    );
+    if (!result.ok) throw new Error(result.error);
+    const styled = styleConceptFigureSvg(result.svg);
+    expect(styled).toContain(
+      'fill="var(--tb-figure-fill-3)" stroke="none" data-region="dark"',
+    );
+    expect(styled).toContain(
+      'fill="var(--tb-figure-fill)" stroke="none" data-region="light"',
+    );
+    expect(styled).toContain(
+      'fill="var(--tb-figure-fill-2)" stroke="none" data-region="medium"',
+    );
+    expect(isSafeConceptFigureSvg(styled)).toBe(true);
+    expect(
+      isSafeConceptFigureSvg(
+        styled.replace("--tb-figure-fill-3", "--tb-figure-fill-4"),
+      ),
+    ).toBe(false);
+    for (const surface of ["book", "board"]) {
+      const rule = TEXTBOOK_CONCEPT_FIGURE_CSS.match(
+        new RegExp(`\\.tb-concept-figure-${surface}\\{([^}]+)\\}`),
+      )![1];
+      expect(rule).toContain("--tb-figure-fill-2:color-mix(");
+      expect(rule).toContain("--tb-figure-fill-3:color-mix(");
+    }
+  });
+
+  it("동일 색의 표기를 합치고 옅은 채움이 넷 이상이어도 세 단계 안에 둔다", () => {
+    const styled = styleConceptFigureSvg(
+      svg(
+        path("#eee") +
+          path("#EEEEEE") +
+          path("#ddd") +
+          path("#d0d0d0") +
+          path("#ccc"),
+      ),
+    );
+    expect(
+      [...styled.matchAll(/fill="var\(--tb-figure-fill(-[23])?\)"/g)].map(
+        (match) => match[1] ?? "",
+      ),
+    ).toEqual(["", "", "-2", "-3", "-3"]);
   });
 });
