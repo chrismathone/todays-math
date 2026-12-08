@@ -55,7 +55,7 @@ const boxesOf = (value: unknown) =>
     )
     .slice(0, 6);
 
-/** 답 줄 — 줄 끝 배점(«[3점]»)을 걷고 빈 줄은 버린다(배점은 지면에 찍지 않는다 — D-148). 계약의 상한(20)까지 */
+/** 답 줄 — 줄 끝 배점(«[3점]»)을 걷고 빈 줄은 버린다(지면 배점은 문항 배점 `points` 하나를 발문 끝에 — 2026-12-08). 계약의 상한(20)까지 */
 const answerLinesOf = (value: unknown) =>
   texts(value)
     .map((line) => line.replace(/\s*\[\s*\d+(?:\.\d+)?\s*점\s*\]\s*$/, ""))

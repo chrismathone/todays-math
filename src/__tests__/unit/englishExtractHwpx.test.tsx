@@ -58,13 +58,16 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-async function collect(index: number) {
+async function collect(
+  index: number,
+  props: Omit<Parameters<typeof EnglishExtractQuestion>[0], "content"> = {},
+) {
   const problem = englishExtractSample()[index]!;
   const content = problem.englishExtract!;
   const { container } = render(
     <section data-unified-paper>
       <EnglishExtractHeads heads={content.heads} />
-      <EnglishExtractQuestion content={content} />
+      <EnglishExtractQuestion content={content} {...props} />
     </section>,
   );
   return (await collectHwpxLayout(container)).pages[0]!.objects;
@@ -102,5 +105,36 @@ describe("영어 추출 문항의 HWPX", () => {
     expect(at("M: Hello.").y).toBeGreaterThan(at("(B) W: Hi.").y);
     expect(at("M: Hello.").blockId).toBe(at("(B) W: Hi.").blockId);
     expect(at("W: Did you bring the ( ① ) tickets?")).toBeDefined();
+  });
+
+  it("배점(2026-12-08 — 수학처럼 발문 끝)은 발문 글과 같은 줄로 HWPX 에 간다 · 숨기면 0", async () => {
+    const shown = (await collect(0, { hideScores: false }))
+      .filter((object) => object.type === "text")
+      .map((object) => object.text)
+      .join("");
+    expect(shown).toContain("true according to the passage? [2.7점]");
+    const hidden = (await collect(0, { hideScores: true }))
+      .filter((object) => object.type === "text")
+      .map((object) => object.text)
+      .join("");
+    expect(hidden).not.toContain("점]");
+  });
+
+  it("여러 열 보기(보기 번호 배치)는 행마다 격자 — writer 가 한 행을 한 문단으로 묶는다", async () => {
+    // 5번 보기 «(A) - (B)» · «(B) - (A)» — «자동»이면 2열 한 행
+    const texts = (await collect(2, { choiceLayout: "auto" })).filter(
+      (object) => object.type === "text",
+    );
+    const at = (start: string) =>
+      texts.find((object) => object.text?.startsWith(start))!;
+    expect(at("(A) - (B)").gridId).toBeDefined();
+    expect(at("(A) - (B)").gridId).toBe(at("(B) - (A)").gridId);
+    // «5행»이면 격자가 아니다(지금처럼 줄마다 한 문단)
+    const lines = (await collect(2, { choiceLayout: "5x1" })).filter(
+      (object) => object.type === "text",
+    );
+    expect(
+      lines.find((object) => object.text?.startsWith("(A) - (B)"))?.gridId,
+    ).toBeUndefined();
   });
 });

@@ -280,7 +280,8 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     // 162: english-extract-flow-20261208 — 영어 «문제 추출» ④ 문제 이어 싣기(글줄 경계로 잘라 다음 단 · 쪽으로 잇는다).
     // 163: english-extract-answer-20261208 — 영어 «문제 추출» ④ 정답과 해설(해설 생성 · 영어 렌더러가 그리는 정답지).
     // 165: prompt-negation-bold-20261208 — 발문 부정어 굵은 밑줄(수학 · 영어 한 규칙 `lib/promptNegation.ts`).
-    expect(ITEMS.length).toBe(165);
+    // 166: english-extract-choices-scores-20261208 — 영어 «문제 추출» ④ 보기 번호 배치 · 배점(수학과 같은 함수).
+    expect(ITEMS.length).toBe(166);
     expect(ITEMS).toContainEqual(
       expect.objectContaining({
         id: "concept-blank-pick-20261112",
