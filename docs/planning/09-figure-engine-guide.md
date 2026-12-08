@@ -161,6 +161,7 @@ FigureSpec v2 에 **없는 것**: 수 모형, 수 카드, 연산 상자, 곱셈�
 | `opTree` | 가로 세 칸. 연산 타원이 칸과 칸 사이 위에 앉는다 |
 | `boxChain` | 엑셀처럼 열 맞춘 계단 (`219 → +462 ↑ □ → +138 ↑ □`) |
 | `columnOp` | 세로셈 (덧셈·곱셈). `highlight` 로 자릿값 칸 |
+| `longDivision` | 세로 나눗셈. `dividend`와 `quotient`는 소수 자릿수를 맞춘 수 문자열, `divisor`는 양의 정수다. `steps`는 `{subtract, remainder}`의 배열이며 `highlightRemainders`는 동그라미 칠 단계 번호(0부터)다. 소수 몫이 0으로 시작하면 뺄셈 단계는 소수 첫째 자리부터 준다. 자연수 몫과 나머지도 지원한다. 엔진은 단계마다 빼는 수와 나머지, 전체 몫을 검산하고 폭은 340 단위로 고정한다. |
 | `numberLine` | 수직선. `min`/`step`/`tick`/`blanks` 소수 눈금 |
 | `clocks` | 아날로그 시계 한 개 이상 |
 | `table` | 머리+행 표. **viewBox 폭 ≤240**. 열 폭은 **내용에 비례** 배분 — 못 담으면 던진다.<br>`align`("center"/"left", 열별 배열 가능) — 줄기와 잎의 «잎»은 왼쪽 |

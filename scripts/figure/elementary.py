@@ -54,6 +54,7 @@ KIND_FIELDS: dict[str, frozenset[str]] = {
     "opTree": frozenset({"start", "ops"}),
     "boxChain": frozenset({"start", "steps"}),
     "columnOp": frozenset({"top", "op", "bottom"}),
+    "longDivision": frozenset({"dividend", "divisor", "quotient", "steps"}),
     "numberLine": frozenset({"max"}),
     "clocks": frozenset({"items"}),
     "table": frozenset({"headers", "rows"}),
@@ -79,6 +80,7 @@ OPTIONAL: dict[str, frozenset[str]] = {
     "circleParts": frozenset({"radius", "diameter", "center", "show"}),
     "opBox": frozenset({"output"}),
     "columnOp": frozenset({"result", "highlight"}),
+    "longDivision": frozenset({"highlightRemainders"}),
     "numberLine": frozenset(
         {"min", "step", "hops", "barTo", "tick", "blanks", "ranges"}
     ),
@@ -118,6 +120,8 @@ def validate_elementary(spec: Mapping[str, Any]) -> str:
         raise ValueError(f"빠진 키: {', '.join(sorted(missing))}")
     if kind == "table":
         _validate_table(spec)
+    elif kind == "longDivision":
+        _validate_long_division(spec)
     return kind
 
 
@@ -985,6 +989,120 @@ def _column_op(spec: Mapping[str, Any]) -> str:
     else:
         parts.append(_rect(x0, y_line + 6, slots * dw, 18, rx=2, sw=1.1))
     return _svg(inner_w, inner_h, "".join(parts))
+
+
+_DIVISION_WIDTH = 340
+_DIVISION_DIGIT_STEP = 16
+_DIVISION_GUTTER = 30
+_DIVISION_PAD = 14
+
+
+def _division_content_width(digits: str, divisor: str) -> int:
+    return (len(digits) + len(divisor)) * _DIVISION_DIGIT_STEP + _DIVISION_GUTTER
+
+
+def _validate_long_division(spec: Mapping[str, Any]) -> None:
+    dividend, divisor, quotient = spec["dividend"], spec["divisor"], spec["quotient"]
+    for value, name in ((dividend, "나뉠 수"), (quotient, "몫")):
+        if not isinstance(value, str) or not re.fullmatch(
+            r"(?:0|[1-9][0-9]*)(?:\.[0-9]+)?", value
+        ):
+            raise ValueError(f"세로 나눗셈의 {name}는 자릿수가 보존되는 수 문자열이어야 합니다")
+    if type(divisor) is not int or divisor < 1:
+        raise ValueError("세로 나눗셈의 나누는 수는 양의 정수여야 합니다")
+    if len(dividend.partition(".")[2]) != len(quotient.partition(".")[2]):
+        raise ValueError("나뉠 수와 몫의 소수 자릿수가 같아야 합니다")
+
+    digits = dividend.replace(".", "")
+    if _division_content_width(digits, str(divisor)) > _DIVISION_WIDTH - 2 * _DIVISION_PAD:
+        raise ValueError("세로 나눗셈의 자릿수가 지면 폭을 넘습니다")
+    quotient_digits = quotient.replace(".", "")
+    if len(quotient_digits) > len(digits) or int(digits) // divisor != int(quotient_digits):
+        raise ValueError("세로 나눗셈의 몫이 맞지 않습니다")
+
+    # 0으로 시작하는 소수 몫은 소수 첫째 자리부터 뺄셈을 쓴다.
+    start = len(digits) - len(quotient_digits) + int(quotient.startswith("0."))
+    steps = spec["steps"]
+    if not isinstance(steps, list) or len(steps) != len(digits) - start:
+        raise ValueError("세로 나눗셈의 단계 수가 몫의 자릿수와 맞지 않습니다")
+    remainder = int(digits[:start] or "0")
+    for index, (digit, step) in enumerate(zip(digits[start:], steps), 1):
+        if not isinstance(step, Mapping) or set(step) != {"subtract", "remainder"}:
+            raise ValueError(f"{index}단계에 빼는 수와 나머지가 필요합니다")
+        total = remainder * 10 + int(digit)
+        digit_quotient, remainder = divmod(total, divisor)
+        if type(step["subtract"]) is not int or step["subtract"] != digit_quotient * divisor:
+            raise ValueError(f"{index}단계에서 빼는 수가 맞지 않습니다")
+        if type(step["remainder"]) is not int or step["remainder"] != remainder:
+            raise ValueError(f"{index}단계의 나머지가 맞지 않습니다")
+
+    marks = spec.get("highlightRemainders", [])
+    if (
+        not isinstance(marks, list)
+        or any(type(index) is not int or not 0 <= index < len(steps) for index in marks)
+        or len(set(marks)) != len(marks)
+    ):
+        raise ValueError("나머지 표시는 중복 없는 0부터의 단계 번호여야 합니다")
+
+
+def _long_division(spec: Mapping[str, Any]) -> str:
+    """세로 나눗셈. dividend/quotient 는 같은 소수 자릿수의 문자열, divisor 는 양의 정수.
+
+    steps: [{subtract, remainder}, ...]. 0.x 몫은 소수 첫째 자리부터 단계를 준다.
+    highlightRemainders: 동그라미 칠 단계 번호 배열(0부터).
+    """
+    dividend, divisor, quotient = spec["dividend"], str(spec["divisor"]), spec["quotient"]
+    digits = dividend.replace(".", "")
+    steps = spec["steps"]
+    marks = set(spec.get("highlightRemainders", []))
+    step_x = _DIVISION_DIGIT_STEP
+    left = (_DIVISION_WIDTH - _division_content_width(digits, divisor)) / 2
+    bracket_x = left + len(divisor) * step_x + 5
+    first_x = left + len(divisor) * step_x + _DIVISION_GUTTER + step_x / 2
+    rule_end = first_x + (len(digits) - 0.5) * step_x
+    parts = [
+        f'<path d="M {_n(bracket_x - 6)} 67 Q {_n(bracket_x + 9)} 57 '
+        f'{_n(bracket_x)} 41 L {_n(rule_end)} 41" fill="none" '
+        f'stroke="{INK}" stroke-width="1.4" stroke-linejoin="round"/>'
+    ]
+
+    def row(value: str, x: float, y: float) -> None:
+        for char in value:
+            if char == ".":
+                parts.append(_text(x - step_x / 2, y, char, size=16.8, weight="400"))
+            else:
+                parts.append(_text(x, y, char, size=16.8, weight="400"))
+                x += step_x
+
+    quotient_start = len(digits) - len(quotient.replace(".", ""))
+    row(quotient, first_x + quotient_start * step_x, 26)
+    row(divisor, left + step_x / 2, 55)
+    row(dividend, first_x, 55)
+    first_subtract_y, step_y = 83, 54
+    for index, step in enumerate(steps):
+        column = len(digits) - len(steps) + index
+        x = first_x + column * step_x
+        y = first_subtract_y + index * step_y
+        subtract, remainder = str(step["subtract"]), str(step["remainder"])
+        subtract_x = x - (len(subtract) - 1) * step_x
+        remainder_x = x - (len(remainder) - 1) * step_x
+        row("−" + subtract, subtract_x - step_x, y)
+        parts.append(_seg(
+            (min(subtract_x - step_x, remainder_x) - 7, y + 13),
+            (x + 7, y + 13),
+            sw=1.1,
+        ))
+        row(remainder, remainder_x, y + 27)
+        if index in marks:
+            parts.append(
+                f'<ellipse cx="{_n((remainder_x + x) / 2)}" cy="{_n(y + 27)}" '
+                f'rx="{_n((x - remainder_x) / 2 + 7)}" ry="9.5" '
+                f'fill="none" stroke="{INK}" stroke-width="1.15"/>'
+            )
+        if column + 1 < len(digits):
+            row(digits[column + 1], x + step_x, y + 27)
+    height = first_subtract_y + (len(steps) - 1) * step_y + 43
+    return _svg(_DIVISION_WIDTH, height, "".join(parts))
 
 
 def _fmt_tick(v: float) -> str:
@@ -2655,6 +2773,7 @@ _RENDER = {
     "opTree": _op_tree,
     "boxChain": _box_chain,
     "columnOp": _column_op,
+    "longDivision": _long_division,
     "numberLine": _number_line,
     "clocks": _clocks,
     "table": _table,

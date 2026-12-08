@@ -494,6 +494,18 @@
       ],
       "help": ""
     },
+    "longDivision": {
+      "required": [
+        "dividend",
+        "divisor",
+        "quotient",
+        "steps"
+      ],
+      "optional": [
+        "highlightRemainders"
+      ],
+      "help": "세로 나눗셈. dividend/quotient 는 같은 소수 자릿수의 문자열, divisor 는 양의 정수.\n\nsteps: [{subtract, remainder}, ...]. 0.x 몫은 소수 첫째 자리부터 단계를 준다.\nhighlightRemainders: 동그라미 칠 단계 번호 배열(0부터)."
+    },
     "numberLine": {
       "required": [
         "max"

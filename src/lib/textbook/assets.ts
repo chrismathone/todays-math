@@ -177,7 +177,7 @@ export function assertSafeSvg(
       if (
         inlineFigure &&
         /^(?:fill|stroke|color|stop-color)$/.test(key) &&
-        !/^(?:#[\da-f]{3,4}|#[\da-f]{6}|#[\da-f]{8}|[a-z]+|var\(--tb-figure-(?:halo|fill)\))$/i.test(
+        !/^(?:#[\da-f]{3,4}|#[\da-f]{6}|#[\da-f]{8}|[a-z]+|var\(--tb-figure-(?:halo|fill(?:-[23])?)\))$/i.test(
           value.trim(),
         )
       )
