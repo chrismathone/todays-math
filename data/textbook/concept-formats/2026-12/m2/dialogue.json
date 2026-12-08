@@ -14313,6 +14313,689 @@
           "markdown": "다시 넣으면 $\\frac{3}{8}\\times\\frac{3}{8}=\\frac{9}{64}$이고, 넣지 않으면 $\\frac{3}{8}\\times\\frac{2}{7}=\\frac{3}{28}$이에요. 넣지 않으면 첫 번째가 검은 공일 때 남은 공 $7$개 가운데 검은 공이 $2$개라 둘째 분수의 분자와 분모가 모두 바뀌기 때문이에요."
         }
       ]
+    },
+    "04-04": {
+      "sectionSha256": "a8df2b7419ba8ef4e80feea7901325b0d65923afce3091e2141142170b4ff7c5",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "일차함수의 그래프의 성질",
+          "covers": [],
+          "markdown": "**일차함수의 그래프의 성질**\n\n$y=-\\frac{3}{2}x+3$\n\n$y=\\frac{3}{2}x+3$",
+          "figure": "f1"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "일차함수의 그래프의 성질",
+          "covers": [
+            "m2-04-04-c3"
+          ],
+          "markdown": "일차함수 $y=ax+b$($a\\neq0$)의 그래프는 기울기가 $a$이고 $y$절편이 $b$인 직선이야. 판서의 두 식에서 기울기와 $y$절편을 읽어 볼래?"
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "일차함수의 그래프의 성질",
+          "covers": [
+            "m2-04-04-c3"
+          ],
+          "markdown": "$y=-\\frac{3}{2}x+3$은 기울기가 $-\\frac{3}{2}$, $y$절편이 $3$이에요. $y=\\frac{3}{2}x+3$은 기울기가 $\\frac{3}{2}$, $y$절편이 $3$이에요."
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "일차함수의 그래프의 성질",
+          "covers": [
+            "m2-04-04-c1",
+            "m2-04-04-o1",
+            "m2-04-04-xc1",
+            "m2-04-04-xc2"
+          ],
+          "markdown": "그림처럼 $y$절편이 같아도 두 그래프가 향하는 쪽은 달라. $y$절편은 $y$축과 만나는 곳만 알려 줄 뿐이라, $y$절편만 보고는 그래프가 오른쪽 위로 향하는지 알 수 없어. 방향은 기울기의 부호가 정해. $a$가 양수이면 $x$의 값이 늘 때 $y$의 값도 늘어나 오른쪽 위로, $a$가 음수이면 $x$의 값이 늘 때 $y$의 값은 줄어들어 오른쪽 아래로 향하는 직선이야."
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "일차함수의 그래프의 성질",
+          "covers": [],
+          "markdown": "그럼 $y$절편 $b$의 부호로는 무엇을 알 수 있어요?"
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "일차함수의 그래프의 성질",
+          "covers": [
+            "m2-04-04-c2",
+            "m2-04-04-xc7"
+          ],
+          "markdown": "일차함수의 그래프는 $y$축과 꼭 한 점에서 만나고, 그 점의 $y$좌표가 $y$절편이야. 그래서 $b$가 양수이면 $y$축과 원점보다 위쪽에서, 음수이면 아래쪽에서, $0$이면 원점에서 만나."
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "일차함수의 그래프의 성질",
+          "covers": [],
+          "markdown": "이번엔 기울기의 크기를 보자. $y=-4x$와 $y=-\\frac{1}{4}x$에서 $x$가 $1$ 늘 때 $y$는 각각 얼마나 바뀔까?"
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "일차함수의 그래프의 성질",
+          "covers": [],
+          "markdown": "$y=-4x$는 $y$가 $4$만큼, $y=-\\frac{1}{4}x$는 $\\frac{1}{4}$만큼 줄어요."
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "일차함수의 그래프의 성질",
+          "covers": [
+            "m2-04-04-c4",
+            "m2-04-04-o3",
+            "m2-04-04-xc9"
+          ],
+          "markdown": "같은 만큼 $x$가 늘 때 $y$가 더 많이 바뀌는 $y=-4x$가 $y$축에 더 가깝게 서서 더 가파라. 가파른 정도는 부호를 떼고 절댓값으로 견주니까, $-4$가 $-\\frac{1}{4}$보다 작다고 더 누워 있는 것이 아니야. 같은 눈금의 좌표평면에서 $y=ax$의 그래프는 기울기의 절댓값이 클수록 $y$축에 가까워져. 양수일 때도 같아서, 기울기가 $4$인 직선은 $\\frac{1}{4}$인 직선보다 $x$축에 가깝게 누운 것이 아니라 $y$축에 가깝게 서 있어. 기울기의 부호는 방향을, 절댓값은 가파른 정도를 따로 알려 주는 거야."
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "일차함수의 그래프가 지나는 사분면",
+          "covers": [
+            "m2-04-04-xc6"
+          ],
+          "markdown": "좌표평면은 두 축으로 네 사분면으로 나뉘어. $x$좌표와 $y$좌표가 모두 양수인 점이 있는 곳이 제$1$사분면이고, 시계 반대 방향으로 제$2$, 제$3$, 제$4$사분면이야. 축 위의 점은 어느 사분면에도 속하지 않아. $y=-\\frac{3}{2}x+3$의 그래프는 어느 사분면을 지날까?"
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "일차함수의 그래프가 지나는 사분면",
+          "covers": [
+            "m2-04-04-a1"
+          ],
+          "markdown": "기울기가 음수라 오른쪽 아래로 향하고, $y$절편이 $3$이라 $y$축과 원점 위에서 만나요. 그래서 제$2$사분면에서 내려와 제$1$사분면을 거쳐 제$4$사분면으로 가요."
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "일차함수의 그래프가 지나는 사분면",
+          "covers": [
+            "m2-04-04-c7",
+            "m2-04-04-xo18",
+            "m2-04-04-xc17"
+          ],
+          "markdown": "맞아. $x$가 음수이면 $-\\frac{3}{2}x$가 양수라서 $y$는 $3$보다 크니까 제$3$사분면은 지나지 않아. 이렇게 일차함수 $y=ax+b$의 그래프가 지나는 사분면은 $a$의 부호가 정하는 방향과, $b$가 양수 · $0$ · 음수 가운데 무엇인지가 정하는 $y$축과의 교점으로 알 수 있어. $y$절편이 $0$이 아니면 그래프는 두 축과 원점이 아닌 점에서 한 번씩 만나서 꼭 세 사분면을 지나. $y$절편이 $0$이면 그래프가 원점을 지나서 $a$가 양수이면 제$1$, $3$사분면만, 음수이면 제$2$, $4$사분면만 지나지."
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "일차함수의 그래프가 지나는 사분면",
+          "covers": [],
+          "markdown": "$y=-\\frac{1}{2}x-2$의 그래프는 $x$를 아주 크게 하면 언젠가 제$1$사분면에 들어가지 않아요?"
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "일차함수의 그래프가 지나는 사분면",
+          "covers": [
+            "m2-04-04-o4",
+            "m2-04-04-xc16"
+          ],
+          "markdown": "$x$가 양수이면 $-\\frac{1}{2}x$가 음수라서 $y$는 $-2$보다 작아. 오른쪽 아래로 향하니 $x$가 커질수록 $y$는 더 작아지고 양수가 될 수 없지. 이 그래프는 제$2$, $3$, $4$사분면을 지나고 제$1$사분면은 지나지 않아."
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "일차함수의 그래프가 지나는 사분면",
+          "covers": [],
+          "markdown": "거꾸로 지나는 사분면을 보고 부호를 알 수도 있어. 일차함수 $y=ax+b$의 그래프가 제$1$, $2$, $4$사분면을 지나면 $a$와 $b$의 부호는?"
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "일차함수의 그래프가 지나는 사분면",
+          "covers": [
+            "m2-04-04-a3",
+            "m2-04-04-c7"
+          ],
+          "markdown": "세 사분면을 지나니까 $b$는 $0$이 아니에요. 오른쪽 위로 향하면 왼쪽 아래 끝이 제$3$사분면에 들어가는데 제$3$사분면은 안 지나니까 오른쪽 아래로 향해서 $a$는 음수예요. $a$가 음수일 때 $b$도 음수이면 제$3$사분면을 지나니까 $b$는 양수예요."
+        },
+        {
+          "turnId": 17,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "두 일차함수의 그래프의 평행",
+          "covers": [],
+          "markdown": "**두 일차함수의 그래프의 평행**\n\n$y=-\\frac{3}{2}x+3$\n\n$y=-\\frac{3}{2}x-1$",
+          "figure": "f4"
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "두 일차함수의 그래프의 평행",
+          "covers": [
+            "m2-04-04-c5",
+            "m2-04-04-xc4",
+            "m2-04-04-xc12"
+          ],
+          "markdown": "판서의 두 그래프는 기울기가 $-\\frac{3}{2}$로 같고 $y$절편이 $3$과 $-1$로 달라. 이렇게 두 일차함수의 기울기가 같고 $y$절편이 다르면 두 그래프는 서로 평행해. 식을 $y=ax+b$ 꼴로 나타냈을 때 평행한 두 그래프는 $x$의 계수가 같지. 평행한 두 직선은 만나지 않으니 두 그래프에 공통인 점이 없어."
+        },
+        {
+          "turnId": 19,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "두 일차함수의 그래프의 평행",
+          "covers": [
+            "m2-04-04-o2"
+          ],
+          "markdown": "같은 $x$에서 두 함숫값을 빼 보면 $x=0$일 때 $3-(-1)=4$, $x=2$일 때 $0-(-4)=4$로 늘 $4$예요."
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "두 일차함수의 그래프의 평행",
+          "covers": [
+            "m2-04-04-o2",
+            "m2-04-04-xo10"
+          ],
+          "markdown": "맞아. $\\left(-\\frac{3}{2}x+3\\right)-\\left(-\\frac{3}{2}x-1\\right)=4$로 $x$가 없어지니까, 평행한 두 그래프는 같은 $x$에서 함숫값의 차가 늘 일정해. 그래서 $y=-\\frac{3}{2}x-1$의 그래프를 $y$축을 따라 $4$만큼 평행이동하면 $y=-\\frac{3}{2}x+3$의 그래프와 일치해."
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "두 일차함수의 그래프의 평행",
+          "covers": [],
+          "markdown": "기울기의 절댓값만 같아도 평행하지 않아요? 첫 판서의 $y=-\\frac{3}{2}x+3$과 $y=\\frac{3}{2}x+3$처럼요."
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "두 일차함수의 그래프의 평행",
+          "covers": [
+            "m2-04-04-xo16",
+            "m2-04-04-c8"
+          ],
+          "markdown": "평행하려면 기울기가 부호까지 같아야 해. $-\\frac{3}{2}$와 $\\frac{3}{2}$는 다른 기울기라서 두 그래프는 만나. $\\left(\\frac{3}{2}x+3\\right)-\\left(-\\frac{3}{2}x+3\\right)=3x$라서 $x=0$일 때만 차가 $0$이고, 두 그래프는 $(0,\\ 3)$에서 만나지. 기울기가 다른 두 일차함수 $y=ax+b$, $y=cx+d$($a\\ne c$)의 식을 같게 놓으면 $(a-c)x=d-b$이고, $x$의 계수 $a-c$가 $0$이 아니니 $x$의 값이 꼭 하나 정해져. 그래서 기울기가 다른 두 일차함수의 그래프는 반드시 한 점에서 만나."
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "두 일차함수의 그래프의 평행",
+          "covers": [],
+          "markdown": "그럼 $y=-\\frac{3}{2}(x-2)$의 그래프는 $y=-\\frac{3}{2}x+3$의 그래프와 어떤 관계일까?"
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "aha",
+          "purpose": "example",
+          "lessonTitle": "두 일차함수의 그래프의 평행",
+          "covers": [
+            "m2-04-04-xc5"
+          ],
+          "markdown": "괄호를 풀면 $y=-\\frac{3}{2}x+3$이라 기울기도 $y$절편도 같아요. 같은 직선이에요."
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "두 일차함수의 그래프의 평행",
+          "covers": [
+            "m2-04-04-c6",
+            "m2-04-04-xc19",
+            "m2-04-04-a2"
+          ],
+          "markdown": "맞아. 두 일차함수의 기울기와 $y$절편이 모두 같으면 두 그래프는 일치해. 정리하면, 두 직선의 기울기가 같을 때 $y$절편까지 같으면 일치, $y$절편이 다르면 평행이야. 그래서 일치하려면 기울기와 $y$절편 두 가지가 모두 맞아야 하고, 평행은 기울기만 같고 $y$절편은 달라야 해."
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "두 일차함수의 그래프의 평행",
+          "covers": [],
+          "markdown": "세 일차함수 $y=-\\frac{2}{5}x+1$, $y=-\\frac{2}{5}(x+5)$, $y=-\\frac{2}{5}x-2$의 그래프 가운데 서로 평행한 것과 일치하는 것을 골라 까닭을 말해 볼래?"
+        },
+        {
+          "turnId": 27,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "두 일차함수의 그래프의 평행",
+          "covers": [
+            "m2-04-04-c5",
+            "m2-04-04-c6",
+            "m2-04-04-xc5",
+            "m2-04-04-xc19"
+          ],
+          "markdown": "$y=-\\frac{2}{5}(x+5)$는 괄호를 풀면 $y=-\\frac{2}{5}x-2$라서 셋째 식과 기울기도 $y$절편도 같아 두 그래프는 일치해요. $y=-\\frac{2}{5}x+1$은 기울기가 $-\\frac{2}{5}$로 같고 $y$절편이 $1$로 $-2$와 달라서 나머지 둘과 평행해요."
+        }
+      ]
+    },
+    "04-09": {
+      "sectionSha256": "8825d3c120bcade8f1e6c3f5a9e2ac23e23ae99b665750e733bdad2d168e2120",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "연립방정식의 해와 그래프의 교점",
+          "covers": [
+            "m2-04-09-xc2",
+            "m2-04-09-xo2"
+          ],
+          "markdown": "연립방정식 $x-y=3$, $x+2y=6$의 해를 그래프로 찾아보자. 여기서는 $x$, $y$의 범위를 수 전체로 두니까 두 일차방정식의 그래프는 각각 직선이야. 따로따로 다른 좌표평면에 그리면 만나는 점을 볼 수 없으니까, 두 직선을 한 좌표평면 위에 함께 그려야 해."
+        },
+        {
+          "turnId": 2,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "연립방정식의 해와 그래프의 교점",
+          "covers": [
+            "m2-04-09-c1"
+          ],
+          "markdown": "**연립방정식의 해와 그래프의 교점**\n\n$x-y=3$, $x+2y=6$",
+          "figure": "f1"
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "연립방정식의 해와 그래프의 교점",
+          "covers": [],
+          "markdown": "두 직선이 만나는 점은 $(4,\\ 1)$이에요. 그러니까 해는 $x=1$, $y=4$이고요."
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "연립방정식의 해와 그래프의 교점",
+          "covers": [
+            "m2-04-09-o1",
+            "m2-04-09-c1",
+            "m2-04-09-xc1"
+          ],
+          "markdown": "순서쌍 $(4,\\ 1)$에서 앞의 수가 $x$좌표, 뒤의 수가 $y$좌표야. 그래서 해는 $x=4$, $y=1$이지. 바꾼 값 $x=1$, $y=4$를 첫째 식에 넣으면 $1-4=-3$이라 $3$이 아니야. 두 그래프가 만나는 교점의 좌표가 곧 연립방정식의 해이고, 교점의 $x$좌표가 $x$의 값, $y$좌표가 $y$의 값이야."
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "연립방정식의 해와 그래프의 교점",
+          "covers": [
+            "m2-04-09-xc3",
+            "m2-04-09-xo1",
+            "m2-04-09-xo6",
+            "m2-04-09-a1",
+            "m2-04-09-xc7"
+          ],
+          "markdown": "왜 그런지 보자. 그래프 위의 점은 그 방정식의 해를 좌표로 하는 점이야. 교점은 두 직선 위에 모두 있으니까 그 좌표는 두 방정식을 함께 만족하지. 한 그래프에만 있는 점은 한 식만 만족하니 해가 아니고. 그래프로 읽은 값은 두 식에 넣어 확인해. $4-1=3$, $4+2\\times1=6$으로 둘 다 맞아."
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "연립방정식의 해와 그래프의 교점",
+          "covers": [],
+          "markdown": "이번에는 두 직선 $y=3x-2$, $y=-x+1$의 교점이야. 그려 보면 눈금이 만나는 자리에서 만나지 않아."
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "연립방정식의 해와 그래프의 교점",
+          "covers": [],
+          "markdown": "$x$가 $0$과 $1$ 사이에서 만나서 정확히 못 읽겠어요. 두 식을 연립해서 풀면 돼요?"
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "연립방정식의 해와 그래프의 교점",
+          "covers": [
+            "m2-04-09-c6",
+            "m2-04-09-xc7"
+          ],
+          "markdown": "그래. 두 직선의 방정식을 연립하여 푼 해가 곧 교점의 좌표야. 교점에서는 두 식의 $y$가 같으니까 $3x-2=-x+1$, $4x=3$, $x=\\frac{3}{4}$이고 $y=-\\frac{3}{4}+1=\\frac{1}{4}$이야. 교점은 $\\left(\\frac{3}{4},\\ \\frac{1}{4}\\right)$이지. 다른 식에 넣어도 $3\\times\\frac{3}{4}-2=\\frac{1}{4}$로 같아. 넣어 보는 것은 점검이고, 교점이 이 한 점이라는 근거는 연립해서 푼 풀이야. 그래프로는 교점을 정확히 읽기 어려울 때가 있으니 계산으로 구하고 확인해."
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "연립방정식의 해와 그래프의 교점",
+          "covers": [
+            "m2-04-09-c8"
+          ],
+          "markdown": "교점은 넓이를 구할 때도 써. 직선들로 둘러싸인 도형의 넓이는 꼭짓점의 좌표부터 찾아. 꼭짓점은 도형의 경계에서 서로 이웃한 두 변이 만나는 점이라, 이웃한 두 변이 놓인 두 직선의 교점을 구해. 좌표축도 경계이면 축 위에 한 변이 놓여. 이 예에서는 두 직선의 교점과, 각 직선이 해당 좌표축과 만나는 점이 꼭짓점이야. 판서의 두 직선과 $x$축으로 둘러싸인 삼각형의 넓이를 구해 볼까?"
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "연립방정식의 해와 그래프의 교점",
+          "covers": [],
+          "markdown": "$y=0$을 넣으면 $x$축과 만나는 점은 $x=3$, $x=6$이라 밑변은 $6-3=3$이에요. 높이는 교점의 $x$좌표 $4$라서 넓이는 $\\frac{1}{2}\\times3\\times4=6$이에요."
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "연립방정식의 해와 그래프의 교점",
+          "covers": [
+            "m2-04-09-xc6",
+            "m2-04-09-xo8",
+            "m2-04-09-xo19",
+            "m2-04-09-xc16",
+            "m2-04-09-a3"
+          ],
+          "markdown": "밑변은 맞아. 직선과 $x$축의 교점은 직선의 식과 $y=0$을 연립한 해이고, 그 $x$좌표는 $y$절편이 아니라 $x$절편이야. 그런데 높이는 밑변이 놓인 $x$축에서 맞은편 꼭짓점 $(4,\\ 1)$까지의 거리라서 $y$좌표 $1$이야. 넓이는 $\\frac{1}{2}\\times3\\times1=\\frac{3}{2}$이지. 교점이 $x$축 아래에 있으면 $y$좌표가 음수이니 그 절댓값을 높이로 써."
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "연립방정식의 해와 그래프의 교점",
+          "covers": [
+            "m2-04-09-xc17",
+            "m2-04-09-c8"
+          ],
+          "markdown": "같은 두 직선과 $y$축으로 둘러싸인 삼각형이라면 밑변이 $y$축 위에 놓여. $x=0$을 넣으면 $y=-3$, $y=3$이니 밑변은 두 $y$절편의 차의 절댓값 $3-(-3)=6$, 높이는 교점의 $x$좌표의 절댓값 $4$라서 넓이는 $\\frac{1}{2}\\times6\\times4=12$야."
+        },
+        {
+          "turnId": 13,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "해의 개수와 두 직선의 위치 관계",
+          "covers": [
+            "m2-04-09-c2"
+          ],
+          "markdown": "**해의 개수와 교점의 개수**\n\n(가) $x+y=1$, $x-2y=4$\n\n(나) $2x+y=3$, $4x+2y=-2$\n\n(다) $x-3y=3$, $2x-6y=6$",
+          "figure": "f2"
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "해의 개수와 두 직선의 위치 관계",
+          "covers": [],
+          "markdown": "판서의 그림은 세 연립방정식의 그래프야. 교점이 몇 개인지 보고 해가 몇 쌍인지 말해 볼래?"
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "해의 개수와 두 직선의 위치 관계",
+          "covers": [],
+          "markdown": "(가)는 한 점에서 만나니까 한 쌍이에요. (나)는 두 직선이 끝없이 나란히 뻗으니까 해가 무수히 많아요."
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "해의 개수와 두 직선의 위치 관계",
+          "covers": [
+            "m2-04-09-c3",
+            "m2-04-09-xo7",
+            "m2-04-09-o2",
+            "m2-04-09-c4"
+          ],
+          "markdown": "(가)는 맞아. 교점이 $(2,\\ -1)$ 하나라서 해도 $x=2$, $y=-1$ 한 쌍뿐이고, $2+(-1)=1$, $2-2\\times(-1)=4$로 두 식을 다 만족해. 그런데 (나)처럼 평행한 두 직선은 끝까지 가도 만나지 않아. 두 그래프에 함께 있는 점이 하나도 없으니 해가 없어. 식으로도 보여. 첫째 식의 양변에 $2$를 곱하면 $4x+2y=6$인데 둘째 식은 $4x+2y=-2$라서, 두 식을 함께 만족하는 $x$, $y$가 없지."
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "example",
+          "lessonTitle": "해의 개수와 두 직선의 위치 관계",
+          "covers": [],
+          "markdown": "(다)는 직선이 하나만 보여요. 두 식의 그래프가 겹친 거예요?"
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "해의 개수와 두 직선의 위치 관계",
+          "covers": [
+            "m2-04-09-c5",
+            "m2-04-09-o3",
+            "m2-04-09-xo16"
+          ],
+          "markdown": "맞아. $2x-6y=6$은 $x-3y=3$의 양변에 $2$를 곱한 식이야. 양변에 $0$이 아닌 같은 수를 곱해도 해는 그대로라 두 그래프는 같은 직선, 곧 일치해. 그래서 한 식에 $2$를 곱해도 교점이 달라지지 않아. 두 직선이 겹치면 그 위의 모든 점이 교점이라 해도 무수히 많지. $(3,\\ 0)$, $(0,\\ -1)$, $(6,\\ 1)$처럼 한 식을 만족하는 해는 모두 다른 식의 해이기도 해."
+        },
+        {
+          "turnId": 19,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "해의 개수와 두 직선의 위치 관계",
+          "covers": [
+            "m2-04-09-c2"
+          ],
+          "markdown": "정리하면 $x$, $y$의 범위가 수 전체일 때 연립방정식의 해가 몇 쌍인지는 두 그래프가 만나는 점의 개수를 세면 알 수 있어. 한 점에서 만나면 한 쌍, 평행하면 없음, 일치하면 무수히 많음이지."
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "해의 개수와 두 직선의 위치 관계",
+          "covers": [],
+          "markdown": "그래프를 그리지 않고도 해의 개수를 알 수 있을까?"
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "해의 개수와 두 직선의 위치 관계",
+          "covers": [],
+          "markdown": "$y=ax+b$ 꼴로 고쳐서 기울기와 $y$절편을 견주면 될 것 같아요. (나)는 $y=-2x+3$, $y=-2x-1$이에요."
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "해의 개수와 두 직선의 위치 관계",
+          "covers": [
+            "m2-04-09-c7",
+            "m2-04-09-xc10",
+            "m2-04-09-xo14",
+            "m2-04-09-c3"
+          ],
+          "markdown": "그래. 두 식의 $y$의 계수가 모두 $0$이 아니면 이렇게 고쳐서 견줄 수 있어. 해가 한 쌍인 것은 기울기가 다를 때, 해가 없는 것은 기울기만 같고 $y$절편이 다를 때, 해가 무수히 많은 것은 기울기와 $y$절편이 모두 같을 때야. (가)는 $y=-x+1$, $y=\\frac{1}{2}x-2$로 기울기가 달라 한 쌍, (나)는 기울기 $-2$만 같아서 없음, (다)는 둘 다 $y=\\frac{1}{3}x-1$이라 무수히 많음이야. $y$의 계수가 $0$인 식은 $x=p$ 꼴의 세로 직선이라 기울기로 견줄 수 없어. $x=5$와 $x=-2$는 둘 다 세로 직선이라 평행하고 해가 없지."
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "해의 개수와 두 직선의 위치 관계",
+          "covers": [],
+          "markdown": "그럼 기울기가 같은 두 직선은 언제나 만나지 않는 거죠?"
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "해의 개수와 두 직선의 위치 관계",
+          "covers": [
+            "m2-04-09-o4",
+            "m2-04-09-xc9",
+            "m2-04-09-xo15",
+            "m2-04-09-xc21",
+            "m2-04-09-xo24"
+          ],
+          "markdown": "(다)를 봐. 기울기가 $\\frac{1}{3}$로 같지만 $y$절편 $-1$까지 같아서 일치하고, 모든 점에서 만나. 기울기가 같으면 $y$절편까지 견줘야 해. 거꾸로 기울기가 다른 두 직선은 반드시 한 점에서 만나서 해가 한 쌍뿐이야. 그린 범위 안에서 만나지 않게 보여도 그 밖에서 만나니까, 그림만 보고 해가 없다고 하면 안 돼."
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "해의 개수와 두 직선의 위치 관계",
+          "covers": [],
+          "markdown": "이제 해가 없게 만들어 보자. 연립방정식 $2x+y=3$, $4x+ay=5$의 해가 없으려면 $a$는 얼마일까? $a$는 둘째 식의 $y$의 계수라서 $a=0$이면 $4x=5$, 곧 세로 직선이 되어 첫째 직선과 한 점에서 만나. 그러니 $a\\ne0$인 경우에서 찾자."
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "해의 개수와 두 직선의 위치 관계",
+          "covers": [],
+          "markdown": "$a\\ne0$이면 둘째 식은 $y=-\\frac{4}{a}x+\\frac{5}{a}$예요. 첫째 식 $y=-2x+3$과 기울기가 같아야 하니까 $-\\frac{4}{a}=-2$, $a=2$예요."
+        },
+        {
+          "turnId": 27,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "해의 개수와 두 직선의 위치 관계",
+          "covers": [
+            "m2-04-09-a2",
+            "m2-04-09-c4"
+          ],
+          "markdown": "기울기는 맞아. 여기서 끝내지 말고 두 가지를 따로 확인해. 먼저 $a=2$는 $a\\ne0$이라는 범위에 들어. 다음으로 해가 없다는 원래 조건은 $y$절편이 달라야 성립하는데, $a=2$이면 둘째 식은 $y=-2x+\\frac{5}{2}$이고 $\\frac{5}{2}\\ne3$이라 두 직선은 평행해. 그래서 해가 없어. $y$절편까지 같았다면 일치해서 해가 무수히 많았을 거야."
+        },
+        {
+          "turnId": 28,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "해의 개수와 두 직선의 위치 관계",
+          "covers": [],
+          "markdown": "두 직선 $x+2y=1$, $3x-y=10$이 어떻게 만나는지 기울기로 말하고, 교점을 구해 두 식으로 확인해 볼래?"
+        },
+        {
+          "turnId": 29,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "해의 개수와 두 직선의 위치 관계",
+          "covers": [],
+          "markdown": "$y=-\\frac{1}{2}x+\\frac{1}{2}$, $y=3x-10$이 되어 기울기가 달라서 한 점에서 만나요. $y=3x-10$을 첫째 식에 넣으면 $x+2(3x-10)=1$, $7x=21$, $x=3$이고 $y=-1$이라 교점은 $(3,\\ -1)$이에요. $3+2\\times(-1)=1$, $9-(-1)=10$으로 두 식이 다 맞아요."
+        }
+      ]
     }
   }
 }
