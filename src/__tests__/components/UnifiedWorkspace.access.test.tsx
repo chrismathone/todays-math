@@ -389,7 +389,7 @@ vi.mock("@/components/english/EnglishStudio", () => ({
     newExamOpen,
     onNewExam,
     onNotice,
-    accountDocuments,
+    renderLibrary,
   }: {
     view: string;
     bankSeed?: EnglishBankMakerSeed;
@@ -398,7 +398,12 @@ vi.mock("@/components/english/EnglishStudio", () => ({
     newExamOpen: boolean;
     onNewExam: () => void;
     onNotice: (message: string, tone?: "status" | "alert") => void;
-    accountDocuments?: ReactNode;
+    renderLibrary?: (sets: {
+      kind: { id: string; label: string };
+      rows: [];
+      loading: boolean;
+      onRefresh: () => void;
+    }) => ReactNode;
   }) {
     useEffect(() => {
       mocks.englishMount();
@@ -423,7 +428,13 @@ vi.mock("@/components/english/EnglishStudio", () => ({
         <button onClick={() => onNotice("영어 알림 줄", "status")}>
           영어 알림
         </button>
-        {view === "english-library" && accountDocuments}
+        {view === "english-library" &&
+          renderLibrary?.({
+            kind: { id: "englishSet", label: "AI 제작 세트" },
+            rows: [],
+            loading: false,
+            onRefresh: () => undefined,
+          })}
       </>
     );
   },
@@ -2140,8 +2151,27 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
       fireEvent.click(screen.getByRole("option", { name: "오늘 영어" }));
       await screen.findByRole("heading", { name: "영어 패널" });
       fireEvent.click(nav().getByRole("button", { name: "내 시험지" }));
-      return screen.findByRole("region", { name: "계정에 저장한 영어 자료" });
+      return screen.findByRole("region", { name: "내 시험지" });
     };
+
+    it("영어 «내 시험지»는 수학과 같은 머리 · 단추 — [새 시험지]는 영어 «시험지 만들기»로, 작업 파일 불러오기는 없다(2026-12-09)", async () => {
+      englishCloud();
+      const region = within(await openEnglishLibrary());
+      await region.findByRole("button", { name: "영진고 영어 추출 열기" });
+      expect(
+        region.queryByRole("button", { name: "작업 파일 불러오기" }),
+      ).toBeNull();
+      // AI 제작 세트는 영어 패널이 넘긴 줄로 같은 목록의 한 종류다
+      expect(
+        within(region.getByRole("combobox", { name: "자료 종류" }))
+          .getAllByRole("option")
+          .map((option) => option.textContent),
+      ).toContain("AI 제작 세트 (0)");
+      fireEvent.click(region.getByRole("button", { name: "새 시험지" }));
+      await waitFor(() =>
+        expect(window.location.hash).toBe("#english-questions"),
+      );
+    });
 
     it("영어 «내 시험지»의 추출한 자료를 열면 영어판 작업실이 그 작업의 «2 문항 검토»로 열린다 — 수학 자료는 없다", async () => {
       englishCloud();
@@ -2242,7 +2272,7 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
       // 다른 작업을 열면 지난 요청을 새 작업에 다시 보내지 않는다
       fireEvent.click(nav().getByRole("button", { name: "내 시험지" }));
       const library = within(
-        await screen.findByRole("region", { name: "계정에 저장한 영어 자료" }),
+        await screen.findByRole("region", { name: "내 시험지" }),
       );
       fireEvent.click(
         await library.findByRole("button", { name: "영진고 영어 추출 열기" }),
@@ -2428,7 +2458,7 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
         />,
       );
       const region = within(
-        await screen.findByRole("region", { name: "계정에 저장한 영어 자료" }),
+        await screen.findByRole("region", { name: "내 시험지" }),
       );
       // 목록은 보이되 영어판 작업실 권한이 없으면 열지 못한다
       await region.findByText("영진고 영어 추출");

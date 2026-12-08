@@ -582,14 +582,37 @@
   }
 }
 
-/* 영어 «내 시험지» 안의 계정 자료(2026-12-08) — 화면 이름 · 바깥 여백은 영어 쪽이 진다. 그 아래 칸 하나로 선다. */
-.embedded {
-  padding: 0;
-  margin-top: 24px;
+/* «담은 곳» · 상태 표지(2026-12-09 «어디에서 담아서 완성한건지») — 종류 표지 아래 작은 글. 누르는 것이 아니다. */
+.originBadge,
+.statusBadge {
+  display: inline-block;
+  padding: 2px 6px;
+  border: 1px solid var(--library-line);
+  border-radius: 6px;
+  background: white;
+  color: var(--library-muted);
+  font-size: 12px;
+  white-space: nowrap;
 }
-.embeddedTitle {
-  margin: 0 0 12px;
-  color: var(--library-ink);
-  font-size: var(--text-section, 18px);
-  font-weight: 700;
+.statusBadge {
+  background: var(--learn-neutral, #edf0f6);
+}
+
+/* 과목 쪽 좁히기 칸이 하나 더 선 띠(영어 «시험» — 칸 다섯). 720 이하 2열에서 다섯째는 한 줄을 다 쓰고, 바깥 모서리만 둥글게. */
+@container library (max-width: 720px) {
+  .filterSelects[data-fields="5"] .filterField:nth-child(5) {
+    grid-column: 1 / -1;
+  }
+  .library .filterSelects[data-fields="5"] .filterField:nth-child(3) > select,
+  .library .filterSelects[data-fields="5"] .filterField:nth-child(4) > select {
+    border-radius: 0;
+  }
+  .library .filterSelects[data-fields="5"] .filterField:nth-child(5) > select {
+    border-radius: 0 0 8px 8px;
+  }
+}
+@container library (max-width: 300px) {
+  .library .filterSelects[data-fields="5"] .filterField:nth-child(4) > select {
+    border-radius: 0;
+  }
 }

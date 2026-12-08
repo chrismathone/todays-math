@@ -33,13 +33,15 @@ import WorkProgress from "./WorkProgress";
 import Icon from "./WorkspaceIcon";
 import { libraryDocumentInfo } from "./libraryDocumentInfo";
 import LibraryFilterBar, {
+  type LibraryKindFilter,
   type LibraryScope,
   type LibrarySort,
   type LibraryTagFilter,
+  type LibraryTagScope,
 } from "./LibraryFilterBar";
 import {
   SHEET_TAGS,
-  isTaggableKind,
+  TAGGABLE_DOCUMENT_KINDS,
   type SheetTag,
 } from "@/contracts/sheetTag.contract";
 import {
@@ -85,15 +87,83 @@ type LibrarySummary = PrivateDocumentSummary<StoredLibraryKind>;
 const ARITHMETIC_READ_ONLY = "연산 연습지 저장 준비 중 · 지금은 읽기만 됩니다";
 /** 태그 거름(W8) — null 은 «태그 전체», "none" 은 «태그 없음»(시험지 · 연산 연습지 가운데 태그가 없는 것). */
 type TagFilter = LibraryTagFilter;
-const tagMatches = (item: LibrarySummary, tag: TagFilter) =>
-  tag === null
-    ? true
-    : tag === "none"
-      ? isTaggableKind(item.kind) && !item.tag
-      : item.tag === tag;
-/** 태그가 없는 종류(추출한 자료 · 개념 백지)를 고르면 태그 거름은 잠시 쉰다 — 기억했다가 돌아오면 다시 걸린다. */
-const taggableView = (kind: StoredLibraryKind | "all") =>
-  kind === "all" || isTaggableKind(kind);
+/** 태그가 붙는 종류 — 수학은 시험지 · 연산 연습지, 영어는 시험지(영어 ④ 도 수학 시험지와 같은 꼴이다). */
+const MATH_TAGS: LibraryTagScope = {
+  kinds: TAGGABLE_DOCUMENT_KINDS,
+  only: "시험지 · 연산만",
+  note: "태그는 시험지 · 연산 연습지에만 있습니다.",
+};
+const ENGLISH_TAGS: LibraryTagScope = {
+  kinds: ["englishDraft"],
+  only: "시험지만",
+  note: "태그는 시험지에만 있습니다.",
+};
+/**
+ * «어디서 담아 만들었나»(원장님 2026-12-09 «분류도 잘 되게 어디에서 담아서 완성한건지») — 시험지가 기록한 출처 길
+ * (`workflow.source`)로만 읽는다. 기록이 없는 옛 시험지는 표지 없이 둔다(지어내지 않는다).
+ */
+export type LibraryOrigin = { id: string; label: string };
+const BANK_ORIGIN: LibraryOrigin = { id: "bank", label: "문제은행" };
+const EXTRACTION_ORIGIN: LibraryOrigin = {
+  id: "extraction",
+  label: "문제 추출",
+};
+function documentOrigin(item: LibrarySummary): LibraryOrigin | undefined {
+  if (pairedDocumentKind(item.kind) !== "draft") return undefined;
+  if (item.workflow?.source === "bank") return BANK_ORIGIN;
+  if (item.workflow?.source === "extraction") return EXTRACTION_ORIGIN;
+  return undefined;
+}
+/** 거르기 값 — 종류 칸의 «담은 곳» 묶음은 `from:` 을 붙여 종류 값과 가른다. */
+const ORIGIN_PREFIX = "from:";
+/**
+ * 과목 쪽이 같은 목록에 더하는 줄(영어 «AI 제작 세트» — 2026-12-09 «내 시험지 화면을 수학/영어 통일»).
+ * 계정 자료가 아니라 이름 고치기 · 지우기는 그 줄의 편집 화면이 진다 — 목록은 여는 단추만 세운다.
+ */
+export type LibraryExtraRow = {
+  key: string;
+  title: string;
+  problemCount: number;
+  createdAt: string;
+  updatedAt: string;
+  /** 상태 표지(영어 세트의 «초안 · 검토 중 · 검토 완료») */
+  status?: string;
+  /** 이름 아래 작은 줄 — 영어 세트는 «학교 · 학년 · 시험» */
+  context?: string;
+  /** `groups` 의 id — 좁히기 칸이 고른 값과 같을 때만 남는다 */
+  group?: string;
+  origin?: LibraryOrigin;
+  onOpen?: () => void;
+};
+export type LibraryExtraSource = {
+  kind: { id: string; label: string };
+  rows: readonly LibraryExtraRow[];
+  loading: boolean;
+  error?: string;
+  onRefresh: () => void;
+  /** «담은 곳» 묶음에 더할 출처 — 줄의 `origin` 과 같은 값 */
+  origins?: readonly LibraryOrigin[];
+  /** 좁히기 칸 이름(영어 «시험») — `groups` 가 비면 칸을 세우지 않는다 */
+  groupName?: string;
+  groups?: readonly { id: string; label: string; section?: string }[];
+};
+/** 목록의 한 줄 — 계정 자료(`doc`) 또는 과목 쪽이 더한 줄(`extra`). 거르기 · 세기는 이 꼴 하나로 한다. */
+type Entry = {
+  key: string;
+  id: string;
+  kind: string;
+  title: string;
+  tag?: SheetTag;
+  updatedAt: string;
+  problemCount: number;
+  origin?: LibraryOrigin;
+  group?: string;
+  doc?: LibrarySummary;
+  extra?: LibraryExtraRow;
+  /** 과목 쪽 줄의 종류 이름(표지) */
+  extraLabel?: string;
+};
+const NO_EXTRAS: readonly LibraryExtraSource[] = [];
 function isWorkingDocument(item: LibrarySummary) {
   return Boolean(
     item.workflow &&
@@ -102,11 +172,14 @@ function isWorkingDocument(item: LibrarySummary) {
 }
 type PrivateLibraryProps = {
   /**
-   * 오늘 영어 «내 시험지» 안에 띄운다(2026-12-08 원장님 승인 «영어 작업도 계정에») — 영어 작업 · 영어 시험지만 받아 오고,
-   * 화면 이름은 영어 쪽 머리가 진다(이 부품은 그 아래 칸 하나). 태그 · 반에 내기는 영어 자료에 없어 세우지 않는다.
+   * 오늘 영어 «내 시험지»(2026-12-08 «영어 작업도 계정에» · 2026-12-09 «수학/영어 통일») — 영어 작업 · 영어 시험지만 받아 오고,
+   * 머리 · 단추 · 거르기 줄 · 목록은 수학과 같다(과목 낱말만 다르다). 반에 내기 · 작업 파일 불러오기는 영어에 길이 없어 세우지 않는다.
    */
   product?: "english";
-  storageScope: string;
+  /** 계정 저장소 — 없으면(개발 모드) 계정 자료를 읽지 않고 `extras` 줄만 선다. */
+  storageScope?: string;
+  /** 과목 쪽이 같은 목록에 더하는 줄 — 영어 AI 제작 세트 · 듣기 세트. 종류 하나에 묶음 하나. */
+  extras?: readonly LibraryExtraSource[];
   branchId?: string | null;
   canExport: boolean;
   canStudio: boolean;
@@ -135,7 +208,7 @@ export default function PrivateLibrary(props: PrivateLibraryProps) {
   // Account changes must discard the previous owner's rows and pending dialogs.
   return (
     <PrivateLibraryContent
-      key={`${props.product ?? "math"}:${props.storageScope}:${props.branchId ?? ""}`}
+      key={`${props.product ?? "math"}:${props.storageScope ?? ""}:${props.branchId ?? ""}`}
       {...props}
     />
   );
@@ -151,6 +224,7 @@ type CleanupFailure = {
 function PrivateLibraryContent({
   product,
   storageScope,
+  extras = NO_EXTRAS,
   branchId,
   canExport,
   canStudio,
@@ -166,24 +240,58 @@ function PrivateLibraryContent({
   onDeleted,
 }: PrivateLibraryProps) {
   const client = useMemo(
-    () => new PrivateCloudClient(storageScope),
+    () => (storageScope ? new PrivateCloudClient(storageScope) : null),
     [storageScope],
   );
   const english = product === "english";
   const headingId = useId();
-  const kindEntries = english ? ENGLISH_DOCUMENT_KIND_ENTRIES : DOCUMENT_KINDS;
+  const tagScope = english ? ENGLISH_TAGS : MATH_TAGS;
+  const isTaggable = useCallback(
+    (kind: string) => tagScope.kinds.includes(kind),
+    [tagScope],
+  );
+  const kindEntries = useMemo(
+    () => [
+      ...(english ? ENGLISH_DOCUMENT_KIND_ENTRIES : DOCUMENT_KINDS),
+      ...extras.map((source) => source.kind),
+    ],
+    [english, extras],
+  );
+  const origins = useMemo(
+    () => [
+      ...(english ? [EXTRACTION_ORIGIN] : [BANK_ORIGIN, EXTRACTION_ORIGIN]),
+      ...extras.flatMap((source) => source.origins ?? []),
+    ],
+    [english, extras],
+  );
   const [items, setItems] = useState<LibrarySummary[]>([]);
   const [arithmeticWritable, setArithmeticWritable] = useState(true);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(storageScope));
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
-  const [kind, setKind] = useState<StoredLibraryKind | "all">("all");
+  const [kind, setKind] = useState<LibraryKindFilter>("all");
+  const [group, setGroup] = useState("");
   const [tag, setTag] = useState<TagFilter>(null);
+  /** 종류 칸의 값 — «담은 곳»을 고르면 종류는 전체로 본다(태그 거름이 쉬지 않는다). */
+  const originFilter = kind.startsWith(ORIGIN_PREFIX)
+    ? kind.slice(ORIGIN_PREFIX.length)
+    : null;
+  const kindFilter = originFilter === null ? kind : "all";
+  /** 태그가 없는 종류(추출한 자료 · 개념 백지)를 고르면 태그 거름은 잠시 쉰다 — 기억했다가 돌아오면 다시 걸린다. */
   const tagFor = useCallback(
-    (view: StoredLibraryKind | "all") => (taggableView(view) ? tag : null),
-    [tag],
+    (view: string) => (view === "all" || isTaggable(view) ? tag : null),
+    [tag, isTaggable],
   );
-  const activeTag = tagFor(kind);
+  const tagMatches = useCallback(
+    (entry: Entry, filter: TagFilter) =>
+      filter === null
+        ? true
+        : filter === "none"
+          ? isTaggable(entry.kind) && !entry.tag
+          : entry.tag === filter,
+    [isTaggable],
+  );
+  const activeTag = tagFor(kindFilter);
   const [workingOnly, setWorkingOnly] = useState(false);
   const [sort, setSort] = useState<LibrarySort>("newest");
   const [mineOnly, setMineOnly] = useState(false);
@@ -222,6 +330,7 @@ function PrivateLibraryContent({
   const refresh = useCallback(
     async (quiet = false) => {
       const request = invalidateReads();
+      if (!client) return;
       if (!quiet) setLoading(true);
       try {
         const next = await client.library<StoredLibraryKind>(
@@ -269,52 +378,129 @@ function PrivateLibraryContent({
     (item: LibrarySummary) => isWorkingDocument(item) && owned(item),
     [owned],
   );
+  /** 과목 쪽 줄은 이 계정이 여는 자료다(영어 세트는 계정의 시험 범위로 읽어 온다) — «내 자료»에 들고, 작업 중은 아니다. */
+  const entries = useMemo<Entry[]>(
+    () => [
+      ...items.map((item) => ({
+        key: documentKey(item),
+        id: item.id,
+        kind: item.kind,
+        title: item.title,
+        tag: item.tag,
+        updatedAt: item.updatedAt,
+        problemCount: item.problemCount,
+        origin: documentOrigin(item),
+        doc: item,
+      })),
+      ...extras.flatMap((source) =>
+        source.rows.map((row) => ({
+          key: `${source.kind.id}:${row.key}`,
+          id: row.key,
+          kind: source.kind.id,
+          title: row.title,
+          updatedAt: row.updatedAt,
+          problemCount: row.problemCount,
+          origin: row.origin,
+          group: row.group,
+          extra: row,
+          extraLabel: source.kind.label,
+        })),
+      ),
+    ],
+    [items, extras],
+  );
+  const entryOwned = useCallback(
+    (entry: Entry) => (entry.doc ? owned(entry.doc) : true),
+    [owned],
+  );
+  const entryWorking = useCallback(
+    (entry: Entry) => (entry.doc ? isMyWork(entry.doc) : false),
+    [isMyWork],
+  );
   // 종류 × 내 작업 중 × 검색 × 내 자료는 교집합이다. 종류 수는 «그 종류를 고르면 몇 개가 남나»,
   // 작업 중 수는 «그 토글을 켜면 몇 개가 남나» — 어느 단추의 수도 다른 단추의 수에 더해지지 않는다.
   // «내 자료만 · 내 작업 중만»이면 화면에서도 내 것만 남긴다 — 범위를 바꾸며 읽기가 실패하면 앞 범위(학원 전체)의
   // 목록이 남는데, 내 자료만 ↔ 작업 중은 다시 읽지 않아 동료 자료가 «내 자료만» 아래 보였다(2026-10-21 Codex 구현 검토).
   const scoped = useMemo(
-    () => (mineOnly ? items.filter(owned) : items),
-    [items, mineOnly, owned],
+    () => (mineOnly ? entries.filter(entryOwned) : entries),
+    [entries, mineOnly, entryOwned],
   );
+  // 좁히기 칸(영어 «시험»)도 같은 교집합이다 — 고르면 그 값이 붙은 줄만 남는다(값이 없는 계정 자료는 빠진다).
+  const extrasLoading = extras.some((source) => source.loading);
+  const groupSource = extras.find((source) => source.groups?.length);
+  const groupOptions = groupSource?.groups ?? null;
+  const activeGroup =
+    groupOptions && groupOptions.some((option) => option.id === group)
+      ? group
+      : "";
   const searched = useMemo(() => {
     const search = query.trim().toLocaleLowerCase();
-    return scoped.filter((item) =>
-      item.title.toLocaleLowerCase().includes(search),
+    return scoped.filter((entry) =>
+      entry.title.toLocaleLowerCase().includes(search),
     );
   }, [scoped, query]);
+  const grouped = useMemo(
+    () =>
+      activeGroup
+        ? searched.filter((entry) => entry.group === activeGroup)
+        : searched,
+    [searched, activeGroup],
+  );
   const base = useMemo(
-    () => (workingOnly ? searched.filter(isMyWork) : searched),
-    [searched, workingOnly, isMyWork],
+    () => (workingOnly ? grouped.filter(entryWorking) : grouped),
+    [grouped, workingOnly, entryWorking],
+  );
+  const kindMatches = useCallback(
+    (entry: Entry) =>
+      originFilter !== null
+        ? entry.origin?.id === originFilter
+        : kindFilter === "all" || entry.kind === kindFilter,
+    [originFilter, kindFilter],
   );
   // 태그(W8)도 같은 교집합이다 — 종류 수는 «그 종류를 고르면 몇 개 남나»(태그가 없는 종류는 태그 거름이 쉰다),
   // 태그 수는 «종류 · 내 작업 중 · 검색을 건 채 그 태그를 고르면 몇 개 남나».
   const kindCounts = useMemo(() => {
-    const counts: Partial<Record<StoredLibraryKind, number>> =
-      Object.fromEntries(kindEntries.map((entry) => [entry.id, 0]));
-    for (const item of base)
-      if (tagMatches(item, tagFor(item.kind)))
-        counts[item.kind] = (counts[item.kind] ?? 0) + 1;
+    const counts: Partial<Record<string, number>> = Object.fromEntries(
+      kindEntries.map((entry) => [entry.id, 0]),
+    );
+    for (const entry of base)
+      if (tagMatches(entry, tagFor(entry.kind)))
+        counts[entry.kind] = (counts[entry.kind] ?? 0) + 1;
     return counts;
-  }, [base, tagFor, kindEntries]);
+  }, [base, tagFor, tagMatches, kindEntries]);
+  /** «담은 곳» 수 — 종류를 전체로 본 채 «그 출처를 고르면 몇 개 남나» */
+  const originCounts = useMemo(() => {
+    const counts: Partial<Record<string, number>> = Object.fromEntries(
+      origins.map((origin) => [origin.id, 0]),
+    );
+    for (const entry of base)
+      if (entry.origin && tagMatches(entry, tagFor("all")))
+        counts[entry.origin.id] = (counts[entry.origin.id] ?? 0) + 1;
+    return counts;
+  }, [base, tagFor, tagMatches, origins]);
   const allCount = useMemo(
-    () => base.filter((item) => tagMatches(item, tagFor("all"))).length,
-    [base, tagFor],
+    () => base.filter((entry) => tagMatches(entry, tagFor("all"))).length,
+    [base, tagFor, tagMatches],
   );
   const workingCount = useMemo(
     () =>
-      searched.filter(
-        (item) =>
-          (kind === "all" || item.kind === kind) &&
-          tagMatches(item, activeTag) &&
-          isMyWork(item),
+      grouped.filter(
+        (entry) =>
+          kindMatches(entry) &&
+          tagMatches(entry, activeTag) &&
+          entryWorking(entry),
       ).length,
-    [searched, kind, activeTag, isMyWork],
+    [grouped, kindMatches, activeTag, tagMatches, entryWorking],
   );
-  const ofKind = useMemo(
-    () => base.filter((item) => kind === "all" || item.kind === kind),
-    [base, kind],
-  );
+  const groupCounts = useMemo(() => {
+    const counts: Partial<Record<string, number>> = {};
+    const pool = workingOnly ? searched.filter(entryWorking) : searched;
+    for (const entry of pool)
+      if (entry.group && kindMatches(entry) && tagMatches(entry, activeTag))
+        counts[entry.group] = (counts[entry.group] ?? 0) + 1;
+    return counts;
+  }, [searched, workingOnly, entryWorking, kindMatches, tagMatches, activeTag]);
+  const ofKind = useMemo(() => base.filter(kindMatches), [base, kindMatches]);
   const tagCounts = useMemo(() => {
     const counts = Object.fromEntries(SHEET_TAGS.map((t) => [t, 0])) as Record<
       SheetTag,
@@ -324,13 +510,13 @@ function PrivateLibraryContent({
     return counts;
   }, [ofKind]);
   const noneCount = useMemo(
-    () => ofKind.filter((item) => tagMatches(item, "none")).length,
-    [ofKind],
+    () => ofKind.filter((entry) => tagMatches(entry, "none")).length,
+    [ofKind, tagMatches],
   );
   const filtered = useMemo(
     () =>
       ofKind
-        .filter((item) => tagMatches(item, activeTag))
+        .filter((entry) => tagMatches(entry, activeTag))
         .sort((a, b) => {
           if (sort === "name") return a.title.localeCompare(b.title, "ko");
           if (sort === "count" && a.problemCount !== b.problemCount)
@@ -339,11 +525,12 @@ function PrivateLibraryContent({
             b.updatedAt.localeCompare(a.updatedAt) || a.id.localeCompare(b.id)
           );
         }),
-    [ofKind, activeTag, sort],
+    [ofKind, activeTag, sort, tagMatches],
   );
   const hasFilters =
     Boolean(query.trim()) ||
     kind !== "all" ||
+    activeGroup !== "" ||
     mineOnly ||
     workingOnly ||
     activeTag !== null;
@@ -351,6 +538,7 @@ function PrivateLibraryContent({
     item: LibrarySummary,
     open: (id: string) => void | Promise<void>,
   ) => {
+    if (!client) return;
     const document = owned(item)
       ? item
       : await client.copy(item.id, item.ownerId!);
@@ -429,35 +617,49 @@ function PrivateLibraryContent({
       ]);
     }
   };
+  // 영어 «내 시험지»는 영어 패널(`<main>`) 안에 선다 — 겹친 main 을 피해 section 으로(모양 · 머리는 수학과 같다)
   const Frame = english ? "section" : "main";
   return (
     <Frame
-      className={english ? `${s.library} ${s.embedded}` : s.library}
+      className={s.library}
       aria-labelledby={english ? headingId : undefined}
     >
-      {english ? (
-        // 영어 «내 시험지»의 머리 아래 칸 하나 — 화면 이름(h1)은 영어 쪽이 진다
-        <h2 id={headingId} className={s.embeddedTitle}>
-          계정에 저장한 영어 자료
-        </h2>
-      ) : (
-        <WorkspacePageHeader
-          title={workspaceLibraryLabel(branchId)}
-          description={
-            branchId
-              ? "내 자료와 같은 학원 선생님들이 공개한 자료를 함께 볼 수 있습니다."
+      <WorkspacePageHeader
+        titleId={english ? headingId : undefined}
+        title={workspaceLibraryLabel(branchId)}
+        description={
+          branchId
+            ? "내 자료와 같은 학원 선생님들이 공개한 자료를 함께 볼 수 있습니다."
+            : english
+              ? "내 계정에 저장한 영어 시험지와 추출 자료를 어느 기기에서든 이어서 작업하세요."
               : "내 계정에 저장한 시험지와 추출 자료를 어느 기기에서든 이어서 작업하세요."
-          }
-        >
-          {canExport && onImport && (
-            <button onClick={onImport}>작업 파일 불러오기</button>
-          )}
-          {onNew && <button onClick={onNew}>새 시험지</button>}
-        </WorkspacePageHeader>
-      )}
+        }
+      >
+        {/* 작업 파일(JSON) 내보내기 · 불러오기는 수학 시험지 형식뿐이다 — 영어에는 그 길이 없다 */}
+        {!english && canExport && onImport && (
+          <button onClick={onImport}>작업 파일 불러오기</button>
+        )}
+        {onNew && <button onClick={onNew}>새 시험지</button>}
+      </WorkspacePageHeader>
       <LibraryFilterBar
         kinds={kindEntries}
-        tags={!english}
+        origins={origins.map((origin) => ({
+          id: `${ORIGIN_PREFIX}${origin.id}`,
+          label: origin.label,
+          count: originCounts[origin.id] ?? 0,
+        }))}
+        tagScope={tagScope}
+        group={
+          groupOptions
+            ? {
+                name: groupSource?.groupName ?? "묶음",
+                options: groupOptions,
+                counts: groupCounts,
+                value: activeGroup,
+                onChange: setGroup,
+              }
+            : undefined
+        }
         kind={kind}
         onKindChange={setKind}
         allCount={allCount}
@@ -474,8 +676,11 @@ function PrivateLibraryContent({
         onSortChange={setSort}
         query={query}
         onQueryChange={setQuery}
-        loading={loading}
-        onRefresh={() => void refresh()}
+        loading={loading || extrasLoading}
+        onRefresh={() => {
+          void refresh();
+          for (const source of extras) source.onRefresh();
+        }}
         total={scoped.length}
         shown={filtered.length}
         filtered={hasFilters}
@@ -490,6 +695,13 @@ function PrivateLibraryContent({
         <p className={s.error} role="alert">
           {error}
         </p>
+      )}
+      {extras.map((source) =>
+        source.error ? (
+          <p key={source.kind.id} className={s.error} role="alert">
+            {source.error}
+          </p>
+        ) : null,
       )}
       {cleanupFailures.map((failure) => (
         <div key={failure.key} className={s.cleanupNotice} role="alert">
@@ -521,7 +733,7 @@ function PrivateLibraryContent({
         <PendingGradingStrip publications={publications.publications} />
       )}
       <div className={s.board} aria-busy={loading}>
-        {loading ? (
+        {loading || (extrasLoading && !filtered.length) ? (
           <div className={s.loading}>
             <WorkProgress label="저장한 자료를 불러오는 중입니다…" />
           </div>
@@ -555,56 +767,74 @@ function PrivateLibraryContent({
               </tr>
             </thead>
             <tbody role="rowgroup">
-              {filtered.map((item, index) => (
-                <LibraryItem
-                  key={documentKey(item)}
-                  item={item}
-                  owned={owned(item)}
-                  showAuthor
-                  showVisibility={Boolean(branchId)}
-                  readOnlyReason={
-                    item.kind === "arithmeticSheet" && !arithmeticWritable
-                      ? ARITHMETIC_READ_ONLY
-                      : undefined
-                  }
-                  number={index + 1}
-                  client={client}
-                  onResume={resumeOpener(item)}
-                  onDeleted={() => {
-                    invalidateReads();
-                    setItems((previous) =>
-                      previous.filter(
-                        (value) => documentKey(value) !== documentKey(item),
-                      ),
-                    );
-                    void cleanupAfterDelete(item);
-                  }}
-                  onChanged={(next) => {
-                    invalidateReads();
-                    setItems((previous) =>
-                      previous.map((value) =>
-                        documentKey(value) === documentKey(next) ? next : value,
-                      ),
-                    );
-                  }}
-                  onOpen={editOpener(item)}
-                  publish={
-                    publications && item.kind === "draft" && owned(item)
-                      ? {
-                          issued: issuedClassCount(
-                            publications.publications,
-                            item.id,
-                          ),
-                          classes: publications.classes,
-                          reports: publications.publications.filter(
-                            (publication) => publication.documentId === item.id,
-                          ),
-                          onPublished: () => void refreshPublications(),
-                        }
-                      : undefined
-                  }
-                />
-              ))}
+              {filtered.map((entry, index) => {
+                if (entry.extra)
+                  return (
+                    <ExtraItem
+                      key={entry.key}
+                      row={entry.extra}
+                      kindLabel={entry.extraLabel ?? ""}
+                      origin={entry.origin}
+                      number={index + 1}
+                    />
+                  );
+                const item = entry.doc;
+                if (!item || !client) return null;
+                return (
+                  <LibraryItem
+                    key={entry.key}
+                    item={item}
+                    origin={entry.origin}
+                    owned={owned(item)}
+                    showAuthor
+                    showVisibility={Boolean(branchId)}
+                    readOnlyReason={
+                      item.kind === "arithmeticSheet" && !arithmeticWritable
+                        ? ARITHMETIC_READ_ONLY
+                        : undefined
+                    }
+                    number={index + 1}
+                    client={client}
+                    onResume={resumeOpener(item)}
+                    onDeleted={() => {
+                      invalidateReads();
+                      setItems((previous) =>
+                        previous.filter(
+                          (value) => documentKey(value) !== documentKey(item),
+                        ),
+                      );
+                      void cleanupAfterDelete(item);
+                    }}
+                    onChanged={(next) => {
+                      invalidateReads();
+                      setItems((previous) =>
+                        previous.map((value) =>
+                          documentKey(value) === documentKey(next)
+                            ? next
+                            : value,
+                        ),
+                      );
+                    }}
+                    onOpen={editOpener(item)}
+                    publish={
+                      publications && item.kind === "draft" && owned(item)
+                        ? {
+                            issued: issuedClassCount(
+                              publications.publications,
+                              item.id,
+                            ),
+                            classes: publications.classes,
+                            reports: publications.publications.filter(
+                              (publication) =>
+                                publication.documentId === item.id,
+                            ),
+                            onPublished: () => void refreshPublications(),
+                          }
+                        : undefined
+                    }
+                  />
+                );
+              })}
             </tbody>
           </table>
         ) : error ? (
@@ -635,6 +865,7 @@ function PrivateLibraryContent({
                 onClick={() => {
                   setQuery("");
                   setKind("all");
+                  setGroup("");
                   setTag(null);
                   setWorkingOnly(false);
                   setMineOnly(false);
@@ -660,8 +891,80 @@ function PrivateLibraryContent({
   );
 }
 
+/** 과목 쪽이 더한 줄(영어 AI 제작 세트 · 듣기 세트) — 계정 자료 줄과 같은 칸 · 같은 모양. 여는 단추만 세운다. */
+function ExtraItem({
+  row,
+  kindLabel,
+  origin,
+  number,
+}: {
+  row: LibraryExtraRow;
+  kindLabel: string;
+  origin?: LibraryOrigin;
+  number: number;
+}) {
+  return (
+    <tr role="row">
+      <td className={s.numberCell} role="cell">
+        {number}
+      </td>
+      <td className={s.kindCell} role="cell">
+        <span className={o.kindStack}>
+          <span className={s.kindBadge} data-kind="extra">
+            {kindLabel}
+          </span>
+          {origin && (
+            <span className={s.originBadge} data-origin={origin.id}>
+              {origin.label}
+            </span>
+          )}
+          {row.status && <span className={s.statusBadge}>{row.status}</span>}
+        </span>
+      </td>
+      <td className={s.titleCell} role="cell">
+        {row.onOpen ? (
+          <button
+            className={s.titleButton}
+            aria-label={`${row.title} 열기`}
+            onClick={row.onOpen}
+          >
+            {row.title}
+          </button>
+        ) : (
+          <span className={s.titleText}>{row.title}</span>
+        )}
+        {!row.onOpen && <small>열기 권한 없음</small>}
+        {row.context && <small>{row.context}</small>}
+      </td>
+      <td className={s.countCell} role="cell">
+        {row.problemCount}
+        <span className={s.mobileLabel}>문항</span>
+      </td>
+      <td className={s.updatedCell} role="cell">
+        <span className={s.mobileLabel}>수정 </span>
+        <time dateTime={row.updatedAt}>{formatDraftDate(row.updatedAt)}</time>
+      </td>
+      <td className={s.actionsCell} role="cell">
+        <div className={s.actions}>
+          {row.onOpen && (
+            <button
+              type="button"
+              aria-label={`${row.title} 수정`}
+              title="수정 · 편집 화면 열기"
+              onClick={row.onOpen}
+            >
+              <Icon name="edit" />
+            </button>
+          )}
+        </div>
+      </td>
+    </tr>
+  );
+}
+
 function LibraryItem({
   item,
+  origin,
   owned,
   showAuthor,
   showVisibility,
@@ -682,6 +985,8 @@ function LibraryItem({
     onPublished: () => void;
   };
   item: LibrarySummary;
+  /** 어디서 담아 만들었나 — 시험지가 기록한 출처 길(없으면 표지 없음) */
+  origin?: LibraryOrigin;
   owned: boolean;
   showAuthor: boolean;
   /** 학원 소속일 때만 공개 범위를 붙인다 — 혼자 쓰는 계정에는 뜻이 없다. */
@@ -764,6 +1069,11 @@ function LibraryItem({
           <span className={s.kindBadge} data-kind={kind}>
             {storedDocumentKindLabel(item.kind)}
           </span>
+          {origin && (
+            <span className={s.originBadge} data-origin={origin.id}>
+              {origin.label}
+            </span>
+          )}
           {item.tag && (
             <span className={o.tagBadge} data-sheet-tag>
               {item.tag}
