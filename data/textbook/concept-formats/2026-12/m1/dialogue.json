@@ -16005,6 +16005,288 @@
           "markdown": "반지름은 지름의 절반인 $17\\,\\mathrm{cm}$예요. 둥근 면은 구의 겉넓이의 절반이라 $2\\pi\\times17^2=578\\pi$이고, 잘린 면인 원 $\\pi\\times17^2=289\\pi$도 겉에 드러나서 더해야 해요. 그래서 $578\\pi+289\\pi=867\\pi$, 곧 $867\\pi\\,\\mathrm{cm}^2$예요."
         }
       ]
+    },
+    "07-05": {
+      "sectionSha256": "35b9125c591ffaa32219f17b34f8d60af471072cd21e2c07b4e230bbff15df54",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "뿔의 겉넓이는 어떻게 구할까?",
+          "covers": [],
+          "markdown": "**원뿔의 전개도**\n\n밑면의 반지름이 $8\\,\\mathrm{cm}$, 높이가 $6\\,\\mathrm{cm}$, 모선의 길이가 $10\\,\\mathrm{cm}$인 원뿔과 그 전개도",
+          "figure": "f1"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "뿔의 겉넓이는 어떻게 구할까?",
+          "covers": [],
+          "markdown": "오늘은 뿔의 겉넓이와 부피를 구해 보자. 판서의 전개도에서 원뿔의 겉은 어떤 면들로 이루어져 있을까?"
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "뿔의 겉넓이는 어떻게 구할까?",
+          "covers": [],
+          "markdown": "밑면인 원 하나와, 옆면을 펼친 부채꼴 하나예요."
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "뿔의 겉넓이는 어떻게 구할까?",
+          "covers": [],
+          "markdown": "그럼 겉넓이는 기둥처럼 밑넓이를 두 번 더하고 옆넓이를 더하면 돼요?"
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "뿔의 겉넓이는 어떻게 구할까?",
+          "covers": [
+            "m1-07-05-c1",
+            "m1-07-05-xo6",
+            "m1-07-05-xo3",
+            "m1-07-05-xc4"
+          ],
+          "markdown": "뿔은 밑면이 하나뿐이고, 나머지 면은 모두 꼭짓점에 모이는 옆면이야. 그래서 **뿔의 겉넓이**는 밑넓이를 한 번만 더해서 (밑넓이)+(옆넓이)야. 각뿔이면 옆면인 삼각형들의 넓이를 모두 더한 것이 옆넓이이고. 판서의 원뿔은 밑면이 원 하나라 밑넓이가 $\\pi\\times8^2=64\\pi$야."
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "뿔의 겉넓이는 어떻게 구할까?",
+          "covers": [],
+          "markdown": "이제 옆면인 부채꼴을 보자. 부채꼴의 반지름은 얼마일까?"
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "뿔의 겉넓이는 어떻게 구할까?",
+          "covers": [],
+          "markdown": "원뿔의 높이와 같으니까 $6\\,\\mathrm{cm}$예요."
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "뿔의 겉넓이는 어떻게 구할까?",
+          "covers": [
+            "m1-07-05-o2",
+            "m1-07-05-c3",
+            "m1-07-05-xc5",
+            "m1-07-05-xo5"
+          ],
+          "markdown": "높이가 아니야. 옆면을 펼치면 꼭짓점에서 밑면의 둘레까지 비스듬히 이은 모선이 부채꼴의 반지름이 돼. 그래서 반지름은 모선의 길이인 $10\\,\\mathrm{cm}$야. 높이는 꼭짓점에서 밑면에 수직으로 내린 선분의 길이라서 모선과 달라. 또 부채꼴의 호는 접으면 밑면의 둘레를 꼭 두르니까, 호의 길이는 밑면의 둘레 $2\\pi\\times8=16\\pi$, 곧 $16\\pi\\,\\mathrm{cm}$와 같아."
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "뿔의 겉넓이는 어떻게 구할까?",
+          "covers": [
+            "m1-07-05-c5",
+            "m1-07-05-xc8"
+          ],
+          "markdown": "옆넓이는 이 부채꼴의 넓이야. 부채꼴의 넓이는 반지름과 호의 길이의 곱의 절반이니까 $\\frac{1}{2}\\times10\\times16\\pi=80\\pi$이지. 밑면의 반지름이 $r$, 모선의 길이가 $l$이면 부채꼴의 반지름이 $l$, 호의 길이가 $2\\pi r$이니까 **원뿔의 옆넓이**는 $\\frac{1}{2}\\times l\\times2\\pi r=\\pi rl$이야. 판서의 원뿔의 겉넓이는 $64\\pi+80\\pi=144\\pi$, 곧 $144\\pi\\,\\mathrm{cm}^2$이고. 그럼 이 부채꼴의 중심각은 몇 도일까?"
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "뿔의 겉넓이는 어떻게 구할까?",
+          "covers": [],
+          "markdown": "반지름이 $10$인 원의 둘레는 $2\\pi\\times10=20\\pi$이고, 호의 길이 $16\\pi$와 둘레의 비는 $\\frac{16\\pi}{20\\pi}=\\frac{4}{5}$예요. 그러니까 중심각은 $360^\\circ\\times\\frac{4}{5}=288^\\circ$예요."
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "뿔의 겉넓이는 어떻게 구할까?",
+          "covers": [
+            "m1-07-05-a3",
+            "m1-07-05-a2",
+            "m1-07-05-xc9"
+          ],
+          "markdown": "맞아. 한 원에서 호의 길이는 중심각의 크기에 정비례하니까, 호가 둘레의 $\\frac{4}{5}$이면 중심각도 $360^\\circ$의 $\\frac{4}{5}$야. 중심각으로 넓이를 구해도 $\\pi\\times10^2\\times\\frac{288}{360}=80\\pi$로 옆넓이와 같아. 정리하면 원뿔의 겉넓이는 밑면 하나의 넓이에, 밑면의 반지름과 모선의 길이로 구한 옆넓이를 더한 거야."
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "뿔의 부피는 어떻게 구할까?",
+          "covers": [],
+          "markdown": "이번엔 부피야. 판서의 원뿔과 밑면, 높이가 같고 바닥이 수평인 원기둥 모양 그릇이 있다고 하자. 원뿔 모양 그릇에 물을 가득 채워 이 원기둥 그릇에 부으면 얼마나 찰까?"
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "뿔의 부피는 어떻게 구할까?",
+          "covers": [],
+          "markdown": "원뿔이 뾰족하니까 원기둥의 절반쯤 찰 것 같아요."
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "뿔의 부피는 어떻게 구할까?",
+          "covers": [
+            "m1-07-05-o1",
+            "m1-07-05-c2",
+            "m1-07-05-xc7",
+            "m1-07-05-xc23",
+            "m1-07-05-xo1",
+            "m1-07-05-xc3"
+          ],
+          "markdown": "꼭짓점 쪽으로 갈수록 밑면과 평행한 단면이 작아지니까 원뿔이 원기둥보다 작은 건 맞아. 하지만 그것만으로는 절반인지, 절반보다 큰지 작은지 정할 수 없어서 부어 봐야 해. 실제로 부어 보면 절반이 아니라 원기둥 높이의 약 $\\frac{1}{3}$까지 차고, 같은 원뿔 그릇으로 물을 가득 채워 세 번 부으면 원기둥이 거의 가득 차. 원기둥은 높이마다 물이 차는 부분의 넓이가 같으니까, 한 번 부은 물의 부피도 전체의 약 $\\frac{1}{3}$이야. 각뿔 그릇과 밑넓이, 높이가 같은 각기둥 그릇으로 해도 마찬가지야. 실험으로는 약 $\\frac{1}{3}$까지만 알 수 있어. **뿔의 부피**가 밑넓이와 높이가 같은 기둥의 부피의 정확히 $\\frac{1}{3}$이라는 것은 이렇게 알려져 있고, 그 까닭은 고등학교에서 배워."
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "뿔의 부피는 어떻게 구할까?",
+          "covers": [],
+          "markdown": "판서의 원뿔과 밑면, 높이가 같은 원기둥은 $64\\pi\\times6=384\\pi$니까, 원뿔은 $\\frac{1}{3}\\times64\\pi\\times6=128\\pi$예요."
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "뿔의 부피는 어떻게 구할까?",
+          "covers": [
+            "m1-07-05-a1",
+            "m1-07-05-xc2",
+            "m1-07-05-xo2"
+          ],
+          "markdown": "맞아, $128\\pi\\,\\mathrm{cm}^3$야. 밑넓이에 높이를 곱한 값은 밑넓이와 높이가 같은 기둥의 부피이고, 뿔의 부피는 그 기둥의 부피의 $\\frac{1}{3}$이라고 알려져 있어서 $3$으로 나눠. 앞의 물 붓기 실험이 보여 준 것과도 맞지. 그래서 밑면의 반지름이 $r$, 높이가 $h$인 원뿔의 부피는 $\\frac{1}{3}\\pi r^2h$야. 이때 모선의 길이 $10\\,\\mathrm{cm}$를 쓰면 안 돼. 모선은 비스듬해서 높이보다 길거든."
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "뿔의 부피는 어떻게 구할까?",
+          "covers": [],
+          "markdown": "밑면이 같은 원기둥과 부피를 똑같이 하려면 원뿔의 높이를 얼마로 하면 돼요?"
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "뿔의 부피는 어떻게 구할까?",
+          "covers": [
+            "m1-07-05-o3"
+          ],
+          "markdown": "원뿔의 부피는 높이가 같은 원기둥의 $\\frac{1}{3}$이니까, 원뿔의 높이를 원기둥의 $3$배로 하면 돼. 높이가 $6\\,\\mathrm{cm}$인 원기둥의 부피는 $384\\pi$이고, 판서의 원뿔을 높이 $18\\,\\mathrm{cm}$로 늘이면 $\\frac{1}{3}\\times64\\pi\\times18=384\\pi$로 같아."
+        },
+        {
+          "turnId": 19,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "뿔대의 겉넓이와 부피는 어떻게 구할까?",
+          "covers": [],
+          "markdown": "**뿔대의 겉넓이 · 뿔대의 부피**\n\n밑면의 반지름이 $20\\,\\mathrm{cm}$, 높이가 $15\\,\\mathrm{cm}$, 모선의 길이가 $25\\,\\mathrm{cm}$인 원뿔\n\n꼭짓점 쪽에서 처음 원뿔(반지름 $8\\,\\mathrm{cm}$, 높이 $6\\,\\mathrm{cm}$, 모선 $10\\,\\mathrm{cm}$)을 떼어 낸 원뿔대",
+          "figure": "f3"
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "뿔대의 겉넓이와 부피는 어떻게 구할까?",
+          "covers": [],
+          "markdown": "판서처럼 원뿔의 꼭짓점 쪽을 밑면과 나란하게 잘라 내면 원뿔대가 남아. 이 원뿔대의 부피는 어떻게 구할까?"
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "뿔대의 겉넓이와 부피는 어떻게 구할까?",
+          "covers": [],
+          "markdown": "큰 원뿔에서 떼어 낸 원뿔을 빼면 돼요. 큰 원뿔은 $\\frac{1}{3}\\times\\pi\\times20^2\\times15=2000\\pi$이고, 떼어 낸 원뿔은 앞에서 구한 $128\\pi$라서 $2000\\pi-128\\pi=1872\\pi$예요."
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "뿔대의 겉넓이와 부피는 어떻게 구할까?",
+          "covers": [
+            "m1-07-05-c6",
+            "m1-07-05-c4",
+            "m1-07-05-xc11",
+            "m1-07-05-xc19"
+          ],
+          "markdown": "맞아. **뿔대의 부피**는 큰 뿔의 부피에서 잘라 낸 작은 뿔의 부피를 빼서 구해. **뿔대의 겉넓이**는 위아래 두 밑넓이의 합에 옆넓이를 더하고. 두 밑넓이는 $\\pi\\times20^2+64\\pi=400\\pi+64\\pi=464\\pi$야. 옆넓이는 큰 원뿔의 옆넓이 $\\pi\\times20\\times25=500\\pi$에서 떼어 낸 원뿔의 옆넓이 $80\\pi$를 빼서 $500\\pi-80\\pi=420\\pi$이지. 그래서 겉넓이는 $464\\pi+420\\pi=884\\pi$, 곧 $884\\pi\\,\\mathrm{cm}^2$야."
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "뿔대의 겉넓이와 부피는 어떻게 구할까?",
+          "covers": [],
+          "markdown": "밑면의 반지름이 $9\\,\\mathrm{cm}$, 높이가 $40\\,\\mathrm{cm}$, 모선의 길이가 $41\\,\\mathrm{cm}$인 원뿔의 부피는 얼마일까? 어느 길이를 써야 하는지도 말해 볼래?"
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "뿔대의 겉넓이와 부피는 어떻게 구할까?",
+          "covers": [],
+          "markdown": "부피에는 꼭짓점에서 밑면에 수직으로 내린 높이 $40\\,\\mathrm{cm}$를 써요. 모선 $41\\,\\mathrm{cm}$는 비스듬한 선분이라 높이가 아니에요. $\\frac{1}{3}\\times\\pi\\times9^2\\times40=1080\\pi$, 곧 $1080\\pi\\,\\mathrm{cm}^3$예요."
+        }
+      ]
     }
   }
 }

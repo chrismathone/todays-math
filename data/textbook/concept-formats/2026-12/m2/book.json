@@ -16543,6 +16543,418 @@
         "f4": "평면 도형. $\\angle B=90^\\circ$인 직각삼각형 $ABC$와 그 외접원. 【라벨로 적을 것】 꼭짓점 «$A$»(위), «$B$»(왼쪽 아래, 직각), «$C$»(오른쪽 아래), 빗변 $\\overline{AC}$ 옆에 «$18\\,\\mathrm{cm}$», 빗변의 중점에 외심 «$O$»(굵은 점). 【그리기용 수(라벨 없음)】 $B=(0,\\ 0)$, $A=(0,\\ 6)$, $C=(8,\\ 0)$(두 변의 비 $3:4$), $O=(4,\\ 3)$. $O$를 중심으로 세 꼭짓점을 지나는 원을 실선으로. $\\overline{OB}$를 점선으로. 【표시】 $B$에 직각 표시, $\\overline{AO}$와 $\\overline{OC}$에 같은 길이 표시(짧은 금 하나씩). $\\overline{OB}$의 길이는 적지 않는다(묻는 값이다).",
         "f5": "평면 도형. 예각삼각형 $ABC$와 그 안쪽의 외심 $O$. 【라벨로 적을 것】 꼭짓점 «$A$»(위), «$B$»(왼쪽 아래), «$C$»(오른쪽 아래), 외심 «$O$». 각 라벨 셋: $\\angle OBC$(꼭짓점 $B$에서 $\\overline{BO}$와 $\\overline{BC}$ 사이)에 «$28^\\circ$», $\\angle OAC$(꼭짓점 $A$에서 $\\overline{AO}$와 $\\overline{AC}$ 사이)에 «$36^\\circ$», $\\angle OAB$(꼭짓점 $A$에서 $\\overline{AO}$와 $\\overline{AB}$ 사이)에 «$x$». 【그리기용 수(라벨 없음)】 $B=(0,\\ 0)$, $C=(10,\\ 0)$, $A=(5.98,\\ 8.24)$, $O=(5,\\ 2.66)$($\\angle A=62^\\circ$, $\\angle B=54^\\circ$, $\\angle C=64^\\circ$인 모양). $\\overline{OA}$, $\\overline{OB}$, $\\overline{OC}$를 실선으로. 외접원은 그리지 않는다. 【표시】 위 세 각에만 호 표시. $\\angle B$ 전체와 나머지 각의 크기는 적지 않는다(묻는 값이다)."
       }
+    },
+    "05-01": {
+      "sectionSha256": "c383f9fa652352e1957ade3d163499a8e5177eae8377491e80445116b1f2b7b0",
+      "blocks": [
+        {
+          "kind": "head",
+          "blockId": "b1",
+          "lessonTitle": "증명",
+          "covers": [],
+          "n": 1,
+          "title": "증명"
+        },
+        {
+          "kind": "box",
+          "blockId": "b2",
+          "lessonTitle": "증명",
+          "covers": [
+            "m2-05-01-c1",
+            "m2-05-01-xc9"
+          ],
+          "lines": [
+            "어떤 말이 참이라는 것을, 옳다고 알려진 사실을 근거로 삼아 이치에 맞게 밝히는 과정이 **증명**이다.",
+            "증명에서는 주어진 조건, 용어의 뜻, 이미 참으로 밝혀진 성질을 근거로 쓴다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b3",
+          "lessonTitle": "증명",
+          "covers": [
+            "m2-05-01-xo14"
+          ],
+          "markdown": "그림에서 같아 보이는 것은 근거가 될 수 없다. 그림은 조금만 다르게 그려도 달라 보이고, 몇 개를 재 본 것으로는 그리지 않은 삼각형까지 밝힐 수 없다."
+        },
+        {
+          "kind": "box",
+          "blockId": "b4",
+          "lessonTitle": "증명",
+          "covers": [
+            "m2-05-01-c6",
+            "m2-05-01-c11",
+            "m2-05-01-c10"
+          ],
+          "lines": [
+            "**맞꼭지각의 성질** : 두 직선이 만나서 생기는 맞꼭지각은 크기가 서로 같다.",
+            "**평행선의 성질** : 평행한 두 직선이 한 직선과 만나면 동위각끼리, 엇각끼리 크기가 같다.",
+            "**삼각형의 합동 조건** : 두 삼각형은 $\\mathrm{SSS}$, $\\mathrm{SAS}$, $\\mathrm{ASA}$ 가운데 한 조건을 갖추면 합동이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b5",
+          "lessonTitle": "증명",
+          "covers": [
+            "m2-05-01-c10"
+          ],
+          "markdown": "대응하는 변 셋이 모두 같은 길이이면 $\\mathrm{SSS}$, 대응하는 변 두 쌍과 그 사이에 낀 각이 같으면 $\\mathrm{SAS}$, 대응하는 변 한 쌍과 그 변 양 끝의 두 각이 같으면 $\\mathrm{ASA}$ 합동이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b6",
+          "lessonTitle": "증명",
+          "covers": [
+            "m2-05-01-xc1",
+            "m2-05-01-xc4",
+            "m2-05-01-c11"
+          ],
+          "markdown": "삼각형의 세 내각의 합이 $180^\\circ$인 것도 한 꼭짓점을 지나며 마주 보는 변에 평행한 직선을 그어 엇각과 동위각으로 밝힌 성질이다. 그래서 삼각형의 어느 외각이든 그 외각과 붙어 있지 않은 두 내각을 더한 것과 크기가 같다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b7",
+          "lessonTitle": "이등변삼각형",
+          "covers": [],
+          "n": 2,
+          "title": "이등변삼각형"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b8",
+          "lessonTitle": "이등변삼각형",
+          "covers": [],
+          "ref": "f1"
+        },
+        {
+          "kind": "box",
+          "blockId": "b9",
+          "lessonTitle": "이등변삼각형",
+          "covers": [
+            "m2-05-01-c2",
+            "m2-05-01-c3",
+            "m2-05-01-c4",
+            "m2-05-01-c5"
+          ],
+          "lines": [
+            "**이등변삼각형** : 두 변의 길이가 서로 같은 삼각형",
+            "**꼭지각** : 길이가 같은 두 변이 만나서 이루는 각",
+            "**밑변** : 꼭지각과 마주 보는 변",
+            "**밑각** : 밑변의 양 끝에 놓인 두 각"
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b10",
+          "lessonTitle": "이등변삼각형",
+          "covers": [
+            "m2-05-01-xc3",
+            "m2-05-01-xo3"
+          ],
+          "markdown": "꼭지각은 그림에서 놓인 자리가 아니라 변의 길이로 찾는다. 맨 위에 그린 꼭짓점의 각이 꼭지각인 것은 아니다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b11",
+          "lessonTitle": "이등변삼각형",
+          "covers": [
+            "m2-05-01-xc2",
+            "m2-05-01-xo8"
+          ],
+          "markdown": "세 변의 길이가 모두 같은 삼각형이 정삼각형이다. 두 변의 길이가 같다는 조건을 정삼각형도 만족하므로 정삼각형은 이등변삼각형의 한 갈래이고, 어느 변이든 밑변으로 볼 수 있다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b12",
+          "lessonTitle": "이등변삼각형",
+          "covers": [
+            "m2-05-01-xo4",
+            "m2-05-01-xo9"
+          ],
+          "markdown": "$\\overline{AB}=\\overline{AC}$인 $\\triangle ABC$의 꼭지각은 $\\overline{AB}$와 $\\overline{AC}$가 만나는 $\\angle A$, 밑변은 $\\overline{BC}$, 밑각은 $\\angle B$, $\\angle C$이다. 삼각형을 돌려 그려도 같아서, $\\overline{CA}=\\overline{CB}$인 $\\triangle ABC$라면 꼭지각은 $\\angle C$, 밑변은 $\\overline{AB}$, 밑각은 $\\angle A$와 $\\angle B$이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b13",
+          "lessonTitle": "이등변삼각형의 성질",
+          "covers": [],
+          "n": 3,
+          "title": "이등변삼각형의 성질"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b14",
+          "lessonTitle": "이등변삼각형의 성질",
+          "covers": [],
+          "ref": "f2"
+        },
+        {
+          "kind": "box",
+          "blockId": "b15",
+          "lessonTitle": "이등변삼각형의 성질",
+          "covers": [
+            "m2-05-01-c7",
+            "m2-05-01-c8"
+          ],
+          "lines": [
+            "이등변삼각형에서는 밑각 둘이 언제나 같은 크기이다.",
+            "이등변삼각형에서 꼭지각을 반으로 나누는 선은 밑변과 수직으로 만나고 밑변을 이등분한다."
+          ]
+        },
+        {
+          "kind": "steps",
+          "blockId": "b16",
+          "lessonTitle": "이등변삼각형의 성질",
+          "covers": [
+            "m2-05-01-c12",
+            "m2-05-01-c10"
+          ],
+          "items": [
+            "$\\overline{AB}=\\overline{AC}$ — 주어진 조건",
+            "$\\angle BAD=\\angle CAD$ — $\\overline{AD}$는 $\\angle A$의 이등분선",
+            "$\\overline{AD}$는 공통",
+            "$\\triangle ABD\\equiv\\triangle ACD$($\\mathrm{SAS}$ 합동)",
+            "$\\angle B=\\angle C$ — 합동인 두 삼각형의 대응각"
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b17",
+          "lessonTitle": "이등변삼각형의 성질",
+          "covers": [
+            "m2-05-01-c12"
+          ],
+          "markdown": "주어진 조건은 $\\overline{AB}=\\overline{AC}$, 밝히려는 것은 $\\angle B=\\angle C$이다. 꼭지각의 이등분선으로 나눈 두 삼각형이 $\\mathrm{SAS}$ 합동임을 보여 두 밑각이 같다는 것을 증명한다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b18",
+          "lessonTitle": "이등변삼각형의 성질",
+          "covers": [
+            "m2-05-01-c8",
+            "m2-05-01-xc6",
+            "m2-05-01-xo11",
+            "m2-05-01-xo16"
+          ],
+          "markdown": "같은 합동에서 대응변 $\\overline{BD}$와 $\\overline{CD}$의 길이가 같고, 대응각 $\\angle ADB$와 $\\angle ADC$의 크기도 같다. 두 각의 합이 $180^\\circ$이므로 각각 $90^\\circ$이다. 그래서 꼭지각의 이등분선은 밑변의 중점을 지나고, 꼭짓점 $A$에서 밑변까지의 부분은 $A$와 밑변의 중점을 이은 선분이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b19",
+          "lessonTitle": "이등변삼각형의 성질",
+          "covers": [
+            "m2-05-01-o4",
+            "m2-05-01-xo26",
+            "m2-05-01-xc16",
+            "m2-05-01-xo22"
+          ],
+          "markdown": "꼭지각의 이등분선은 밑변의 수직이등분선이다. $D$는 $\\overline{BD}=\\overline{CD}$라 바로 그렇고, 그 위의 다른 점을 잡아도 $D$까지 이은 선분이 공통이고, $\\overline{BD}=\\overline{CD}$, 두 각이 모두 $90^\\circ$라 $\\mathrm{SAS}$ 합동이 되므로 그 점은 $B$와 $C$에서 같은 거리에 있다. 꼭지각의 이등분선과 밑변의 수직이등분선은 같은 직선이므로, 밑변의 수직이등분선은 꼭짓점 $A$를 지난다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b20",
+          "lessonTitle": "꼭지각과 밑각",
+          "covers": [],
+          "n": 4,
+          "title": "꼭지각과 밑각"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b21",
+          "lessonTitle": "꼭지각과 밑각",
+          "covers": [],
+          "ref": "f4"
+        },
+        {
+          "kind": "box",
+          "blockId": "b22",
+          "lessonTitle": "꼭지각과 밑각",
+          "covers": [
+            "m2-05-01-xc5",
+            "m2-05-01-xc13"
+          ],
+          "lines": [
+            "한 밑각이 $a^\\circ$($0<a<90$)인 이등변삼각형의 꼭지각은 $(180-2a)^\\circ$이다.",
+            "이등변삼각형의 꼭지각의 외각은 두 밑각의 합이므로 한 밑각의 $2$배이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b23",
+          "lessonTitle": "꼭지각과 밑각",
+          "covers": [
+            "m2-05-01-o1"
+          ],
+          "markdown": "같은 것은 밑각 둘끼리이다. 꼭지각과 밑각이 같다면 세 각이 모두 같아지므로, 그런 경우는 정삼각형뿐이다. 꼭지각이 $44^\\circ$이면 밑각은 $68^\\circ$로 꼭지각과 다르다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b24",
+          "lessonTitle": "꼭지각과 밑각",
+          "covers": [
+            "m2-05-01-o2"
+          ],
+          "markdown": "두 밑각의 합은 $180^\\circ$에서 꼭지각을 뺀 값이므로, 꼭지각이 커질수록 한 밑각은 작아진다. 꼭지각이 $44^\\circ$에서 $76^\\circ$로 커지면 밑각은 $68^\\circ$에서 $52^\\circ$로 작아진다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b25",
+          "lessonTitle": "꼭지각과 밑각",
+          "covers": [
+            "m2-05-01-a2",
+            "m2-05-01-xc4"
+          ],
+          "markdown": "$\\angle A$의 외각은 붙어 있지 않은 두 내각 $\\angle B$와 $\\angle C$의 합이고 두 밑각이 같으므로, 거꾸로 한 밑각은 꼭지각의 외각의 절반이다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b26",
+          "lessonTitle": "꼭지각과 밑각",
+          "covers": [
+            "m2-05-01-a1"
+          ],
+          "markdown": "한 밑각이 $52^\\circ$이면 꼭지각은 $180^\\circ-2\\times52^\\circ=76^\\circ$이다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b27",
+          "lessonTitle": "꼭지각과 밑각",
+          "covers": [
+            "m2-05-01-c7",
+            "m2-05-01-xc1",
+            "m2-05-01-xc13"
+          ],
+          "label": "예제 1",
+          "problem": "$\\overline{AB}=\\overline{AC}$인 $\\triangle ABC$에서 $\\angle A=44^\\circ$일 때, $\\angle B$의 크기와 꼭지각 $\\angle A$의 외각의 크기를 구하시오.",
+          "solution": "삼각형의 세 내각의 합이 $180^\\circ$이므로 두 밑각의 합은 $180^\\circ-44^\\circ=136^\\circ$이다. 두 밑각이 같으므로 $\\angle B$는 $136^\\circ\\div2=68^\\circ$이다.\n\n$\\angle A$의 외각은 $\\angle B$와 $\\angle C$의 합이므로 $2\\times68^\\circ=136^\\circ$이다. $180^\\circ-44^\\circ=136^\\circ$로도 맞다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b28",
+          "lessonTitle": "꼭지각과 밑각",
+          "covers": [
+            "m2-05-01-a3",
+            "m2-05-01-xc3",
+            "m2-05-01-c7"
+          ],
+          "label": "예제 2",
+          "problem": "$\\overline{AB}=\\overline{AC}$, $\\angle A=44^\\circ$인 $\\triangle ABC$의 변 $AC$ 위에 $\\overline{BD}=\\overline{BC}$가 되도록 $C$가 아닌 점 $D$를 잡았다. $\\angle ABD$의 크기를 구하시오.",
+          "solution": "$\\triangle ABC$의 밑각이므로 $\\angle C=68^\\circ$이다.\n\n$\\triangle BCD$에서 길이가 같은 두 변 $\\overline{BD}$, $\\overline{BC}$가 만나는 $\\angle DBC$가 꼭지각이므로 밑각끼리 같아 $\\angle BDC=\\angle BCD=68^\\circ$이다. $\\angle BCD$는 큰 삼각형의 밑각 $\\angle C$와 같은 각이다.\n\n$\\angle DBC=180^\\circ-2\\times68^\\circ=44^\\circ$이므로 $\\angle ABD=68^\\circ-44^\\circ=24^\\circ$이다.\n\n점검하면 $\\angle BDC$는 $\\triangle ABD$의 외각이므로 $44^\\circ+24^\\circ=68^\\circ$와 같아야 하고, 맞다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b29",
+          "lessonTitle": "정삼각형과 이등변삼각형",
+          "covers": [],
+          "n": 5,
+          "title": "정삼각형과 이등변삼각형"
+        },
+        {
+          "kind": "box",
+          "blockId": "b30",
+          "lessonTitle": "정삼각형과 이등변삼각형",
+          "covers": [
+            "m2-05-01-c13"
+          ],
+          "lines": [
+            "정삼각형은 어느 변을 밑변으로 보아도 이등변삼각형이므로 세 내각이 모두 같고, 각각 $180^\\circ\\div3=60^\\circ$이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b31",
+          "lessonTitle": "정삼각형과 이등변삼각형",
+          "covers": [
+            "m2-05-01-c13"
+          ],
+          "markdown": "어느 두 각을 보아도 밑각 둘이 되어 크기가 같으므로 세 내각이 모두 같다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b32",
+          "lessonTitle": "이등변삼각형이 되는 조건",
+          "covers": [],
+          "n": 6,
+          "title": "이등변삼각형이 되는 조건"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b33",
+          "lessonTitle": "이등변삼각형이 되는 조건",
+          "covers": [],
+          "ref": "f3"
+        },
+        {
+          "kind": "box",
+          "blockId": "b34",
+          "lessonTitle": "이등변삼각형이 되는 조건",
+          "covers": [
+            "m2-05-01-c9",
+            "m2-05-01-xc8",
+            "m2-05-01-xo13"
+          ],
+          "lines": [
+            "삼각형에 크기가 같은 각이 둘 있으면 그 삼각형은 이등변삼각형으로 분류된다.",
+            "한 삼각형에서 크기가 같은 두 각과 마주 보는 두 변은 길이가 같다."
+          ]
+        },
+        {
+          "kind": "steps",
+          "blockId": "b35",
+          "lessonTitle": "이등변삼각형이 되는 조건",
+          "covers": [
+            "m2-05-01-xc10",
+            "m2-05-01-xo23",
+            "m2-05-01-c10"
+          ],
+          "items": [
+            "$\\angle BAD=\\angle CAD$ — $\\overline{AD}$는 $\\angle A$의 이등분선",
+            "$\\overline{AD}$는 공통",
+            "$\\angle ADB=180^\\circ-\\angle B-\\angle BAD$, $\\angle ADC=180^\\circ-\\angle C-\\angle CAD$이고 $\\angle B=\\angle C$이므로 $\\angle ADB=\\angle ADC$",
+            "$\\triangle ABD\\equiv\\triangle ACD$($\\mathrm{ASA}$ 합동)",
+            "$\\overline{AB}=\\overline{AC}$ — 합동인 두 삼각형의 대응변"
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b36",
+          "lessonTitle": "이등변삼각형이 되는 조건",
+          "covers": [
+            "m2-05-01-xc10"
+          ],
+          "markdown": "주어진 조건은 $\\angle B=\\angle C$, 밝히려는 것은 $\\overline{AB}=\\overline{AC}$이다. 여기서 같다고 아는 변은 $\\overline{AD}$ 하나뿐이므로, 변 두 쌍과 그 사이에 낀 각을 보는 $\\mathrm{SAS}$가 아니라 한 변과 그 양 끝 각을 보는 $\\mathrm{ASA}$를 쓴다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b37",
+          "lessonTitle": "이등변삼각형이 되는 조건",
+          "covers": [
+            "m2-05-01-o3",
+            "m2-05-01-xc14",
+            "m2-05-01-xo20"
+          ],
+          "markdown": "크기가 같은 각이 두 개 있는 삼각형이 정삼각형인 것은 아니다. 세 내각이 $44^\\circ$, $68^\\circ$, $68^\\circ$인 삼각형은 이등변삼각형이지만 정삼각형이 아니다. 세 내각이 모두 같아야 어느 두 각을 보아도 이등변삼각형이 되어 세 변의 길이가 모두 같은 정삼각형이 된다. 세 내각이 다 같은데 세 변의 길이가 서로 다른 삼각형은 없다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b38",
+          "lessonTitle": "이등변삼각형이 되는 조건",
+          "covers": [
+            "m2-05-01-c9",
+            "m2-05-01-xc8"
+          ],
+          "label": "예제 3",
+          "problem": "$\\triangle ABC$에서 $\\angle A=32^\\circ$, $\\angle B=74^\\circ$일 때 길이가 같은 두 변을 찾고 그 까닭을 쓰시오.",
+          "solution": "$\\angle C=180^\\circ-32^\\circ-74^\\circ=74^\\circ$이므로 $\\angle B=\\angle C$이다.\n\n크기가 같은 두 각과 마주 보는 두 변 $\\overline{AC}$와 $\\overline{AB}$의 길이가 같으므로 $\\overline{AB}=\\overline{AC}$인 이등변삼각형이다."
+        }
+      ],
+      "figureRequests": {
+        "f1": "elem-1 평면도형. 이등변삼각형 $ABC$ 하나. 【그리기용 수】 $\\overline{AB}=\\overline{AC}$, 꼭지각 $\\angle A$는 약 $44^\\circ$(모양만 정함). $A$를 위, $B$를 왼쪽 아래, $C$를 오른쪽 아래에 두고 $\\overline{BC}$는 가로. 【라벨로 적을 것】 꼭짓점 «$A$», «$B$», «$C$». 글 라벨 «꼭지각»을 $\\angle A$ 안쪽 호 옆에, «밑각»을 $\\angle B$와 $\\angle C$ 안쪽 호 옆에 하나씩, «밑변»을 $\\overline{BC}$ 아래에. 【표시】 $\\overline{AB}$와 $\\overline{AC}$에 같은 길이 표시(짧은 줄 하나씩). 세 각에는 어느 각인지 가리키는 작은 호만 긋고 같은 각 표시(겹줄 · 같은 무늬)는 하지 않는다. 수 라벨 없음.",
+        "f2": "elem-1 평면도형. 이등변삼각형 $ABC$와 꼭지각의 이등분선. 【그리기용 수】 $\\overline{AB}=\\overline{AC}$, 꼭지각 $\\angle A$는 약 $44^\\circ$(모양만). $A$를 위, $B$를 왼쪽 아래, $C$를 오른쪽 아래에 두고 $\\overline{BC}$는 가로. $\\angle A$의 이등분선이 $\\overline{BC}$와 만나는 점 $D$(실제로는 $\\overline{BC}$의 중점)까지 선분 $AD$를 긋는다. 【라벨로 적을 것】 꼭짓점 «$A$», «$B$», «$C$», 점 «$D$». 【표시】 $\\overline{AB}$와 $\\overline{AC}$에 같은 길이 표시(짧은 줄 하나씩). $\\angle BAD$와 $\\angle CAD$에 같은 각 표시(같은 모양의 호 하나씩). $D$의 직각 표시, $\\overline{BD}$ · $\\overline{CD}$의 같은 길이 표시, $\\angle B$ · $\\angle C$의 각 표시는 하지 않는다(증명으로 밝힐 것이다). 수 라벨 없음.",
+        "f3": "elem-1 평면도형. 삼각형 $ABC$와 $\\angle A$의 이등분선. 【그리기용 수】 f2와 같은 모양($\\angle B=\\angle C=68^\\circ$, $\\angle A=44^\\circ$ 쯤 — 모양만). $A$를 위, $B$를 왼쪽 아래, $C$를 오른쪽 아래에 두고 $\\overline{BC}$는 가로. $\\angle A$의 이등분선이 $\\overline{BC}$와 만나는 점 $D$까지 선분 $AD$를 긋는다. 【라벨로 적을 것】 꼭짓점 «$A$», «$B$», «$C$», 점 «$D$». 【표시】 $\\angle B$와 $\\angle C$에 같은 각 표시(겹호 하나씩), $\\angle BAD$와 $\\angle CAD$에 같은 각 표시(홑호 하나씩 — $\\angle B$ · $\\angle C$와 다른 무늬). 변의 같은 길이 표시는 하지 않는다($\\overline{AB}=\\overline{AC}$는 밝힐 것이다). $D$의 직각 표시 없음. 수 라벨 없음.",
+        "f4": "elem-1 평면도형. 이등변삼각형 $ABC$ 안의 선분 $BD$. 【그리기용 수】 $\\overline{AB}=\\overline{AC}$, $\\angle A=44^\\circ$, $\\angle B=\\angle C=68^\\circ$를 실제 크기로 그린다. $A$를 위, $B$를 왼쪽 아래, $C$를 오른쪽 아래에 두고 $\\overline{BC}$는 가로. 점 $D$는 변 $AC$ 위, $\\angle DBC=44^\\circ$가 되는 곳($\\overline{BD}=\\overline{BC}$가 된다)에 두고 선분 $BD$를 긋는다. 【라벨로 적을 것】 꼭짓점 «$A$», «$B$», «$C$», 점 «$D$». $\\angle A$ 안쪽에 «$44^\\circ$». 【표시】 $\\overline{AB}$와 $\\overline{AC}$에 같은 길이 표시(짧은 줄 하나씩), $\\overline{BD}$와 $\\overline{BC}$에 같은 길이 표시(짧은 줄 둘씩 — 앞의 표시와 다른 무늬). $\\angle ABD$ · $\\angle DBC$ · $\\angle BDC$ · $\\angle C$에는 수도 각 표시도 적지 않는다(묻는 값이다). 그 밖의 라벨 없음."
+      }
     }
   }
 }
