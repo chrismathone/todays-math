@@ -148,7 +148,7 @@ async function open(canExport = true) {
       <StudioView onAdd={onAdd} onExport={onExport} canExport={canExport} />
     </DevAiProvider>,
   );
-  fireEvent.click(screen.getByRole("button", { name: "예제로 시작" }));
+  fireEvent.click(screen.getByRole("button", { name: /예제 지면 둘러보기/ }));
   await waitFor(() =>
     expect(
       screen.getByRole("button", { name: "페이지 자동 인식" }),
@@ -461,7 +461,7 @@ describe("Studio AI review controls", () => {
     ).not.toBeInTheDocument();
     expect(screen.queryByText(/값을 구하세요/)).not.toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "예제로 시작" }),
+      screen.getByRole("button", { name: /예제 지면 둘러보기/ }),
     ).toBeInTheDocument();
     expect(onAdd).toHaveBeenCalledTimes(1);
   });

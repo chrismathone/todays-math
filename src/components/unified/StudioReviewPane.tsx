@@ -120,7 +120,7 @@ export default function StudioReviewPane(props: Props) {
         <header>
           <strong>
             {props.english
-              ? "인식 결과 · 문항 검토"
+              ? "디지털화 결과 · 지문·보기 검수"
               : "디지털화 결과 · 수식·도형 검수"}
           </strong>
           <span>
