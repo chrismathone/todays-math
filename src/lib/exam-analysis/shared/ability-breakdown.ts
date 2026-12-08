@@ -41,6 +41,8 @@ export interface AbilityGroup {
   percent: number;
   /** 이 능력 문항 중 AI 소견이 있는 것 — 없으면 빈 배열이고 화면은 목록을 숨긴다 */
   evidence: QuestionEvidence[];
+  /** 이 능력을 요구한 문항 번호(저장된 표기 그대로 · 시험지 차례) — 영어 학습 대책이 축마다 보인다 */
+  numbers: string[];
 }
 
 export interface AbilityBreakdown {
@@ -100,6 +102,7 @@ export function buildAbilityBreakdown(
       points: pointsByAxis[i],
       percent: percents[i],
       evidence: collectQuestionEvidence(qs),
+      numbers: qs.map((q) => String(q.question_number)),
     };
   });
 

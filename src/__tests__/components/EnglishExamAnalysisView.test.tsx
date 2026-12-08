@@ -245,16 +245,41 @@ describe("목록", () => {
 });
 
 describe("시험지 한 장 — mathlab 영어 화면의 차례 · 문구", () => {
-  it("머리는 «영어» 꼬리표 · «시험 추정 난도» · 탭은 기본 분석 · AI 코멘트 둘", async () => {
+  it("머리는 «영어» 꼬리표 · «시험 추정 난도» · 탭은 기본 분석 · AI 코멘트 · 학습 대책(3단계) 셋", async () => {
     await openPaper(detail());
     expect(screen.getByText("영어")).toBeInTheDocument();
     expect(screen.getByText("시험 추정 난도")).toBeInTheDocument();
     expect(
       screen.getAllByRole("tab").map((t) => t.textContent?.replace(/\d+$/, "")),
-    ).toEqual(["기본 분석", "AI 코멘트"]);
+    ).toEqual(["기본 분석", "AI 코멘트", "학습 대책"]);
     expect(screen.queryByText("prompt en-v1.6.0")).toBeInTheDocument();
     // 최신 판이라 재분석 권유가 없다
     expect(screen.queryByText(/이전 버전/)).not.toBeInTheDocument();
+  });
+
+  it("«학습 대책» 탭(3단계) — 저장분을 GET 으로 읽고 탭이 선다", async () => {
+    const d = detail();
+    await openPaper(d, (c) =>
+      c.method === "GET" && c.url === `${API}/${d.id}/study`
+        ? ok({ data: { analysisId: d.analysis!.id, pack: null } })
+        : c.method === "POST" && c.url === `${API}/${d.id}/study`
+          ? ok(
+              { error: { message: "시험지에서 단어·구문을 찾지 못했습니다" } },
+              500,
+            )
+          : undefined,
+    );
+    fireEvent.click(screen.getByRole("tab", { name: /학습 대책/ }));
+    expect(
+      await screen.findByRole("region", { name: "학습 대책" }),
+    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        calls.some(
+          (c) => c.method === "GET" && c.url === `${API}/${d.id}/study`,
+        ),
+      ).toBe(true),
+    );
   });
 
   it("변별 문항 절은 없고 · 서술형 절은 영어 문구 · 문항 표 위에 «난도는 AI 추정» 알림", async () => {
