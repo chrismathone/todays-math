@@ -483,6 +483,8 @@ export const groups: FadingGroupTable = {
     "m3-01-02-xc19",
     "m3-01-02-xc20",
   ],
+  "m3-01-02-xc21": ["m3-01-02-xc21"],
+  "m3-01-02-xc22": ["m3-01-02-xc22"],
   "m3-01-03-xc4": [
     "m3-01-03-xc4",
     "m3-01-03-xc5",
@@ -652,6 +654,7 @@ export const groups: FadingGroupTable = {
     "m3-04-02-xc22",
     "m3-04-02-xc23",
   ],
+  "m3-04-02-xc24": ["m3-04-02-xc24"],
   "m3-04-03-xc5": [
     "m3-04-03-xc5",
     "m3-04-03-xc6",
