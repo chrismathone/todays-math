@@ -792,6 +792,21 @@ function UnifiedWorkspaceContent({
     step: "upload" | "crop" | "review";
   }>();
   const [englishCropCount, setEnglishCropCount] = useState<number>();
+  /** 영어판 작업실의 지금 작업 문항 id — 영어 ④ «원본 편집»이 줄마다 켤지 정한다(`null` 이면 작업을 불러오는 중). */
+  const [englishCropIds, setEnglishCropIds] = useState<
+    readonly string[] | null
+  >(null);
+  /** 영어판 작업실의 판 — 다른 작업을 열면(`englishExtraction.version`) 작업실이 새로 선다. */
+  const englishStudioKey = `english:${storageScope ?? "preview"}:${englishExtraction.version}`;
+  /**
+   * 영어 ④ «원본 편집»의 복원 요청(2026-12-08) — 수학 `studioRestoreRequest` 와 같다. 보낸 때의 작업실 판(`key`)을 같이
+   * 적어 둔다: 다른 작업을 열어 작업실이 새로 서면 지난 요청을 그 새 작업에 다시 보내지 않는다.
+   */
+  const [englishRestoreRequest, setEnglishRestoreRequest] = useState<{
+    id: number;
+    crops: StudioCrop[];
+    key: string;
+  }>();
   const [extraction, setExtraction] = useState<{
     id?: string;
     version: number;
@@ -2464,7 +2479,7 @@ function UnifiedWorkspaceContent({
                     className={s.studioContent}
                   >
                     <StudioView
-                      key={`english:${storageScope ?? "preview"}:${englishExtraction.version}`}
+                      key={englishStudioKey}
                       subject="english"
                       active={
                         view === "english-studio" && englishStage === "studio"
@@ -2483,6 +2498,12 @@ function UnifiedWorkspaceContent({
                       canExport={canOutputFrom(allowedMenus, "studio")}
                       stepRequest={englishStepRequest}
                       onCropCountChange={setEnglishCropCount}
+                      onCropIdsChange={setEnglishCropIds}
+                      restoreRequest={
+                        englishRestoreRequest?.key === englishStudioKey
+                          ? englishRestoreRequest
+                          : undefined
+                      }
                       storageScope={storageScope}
                       documentId={englishExtraction.id}
                       branchId={branchId}
@@ -2510,6 +2531,22 @@ function UnifiedWorkspaceContent({
                         step,
                       }));
                     }}
+                    // «원본 편집» — 수학 ④ 의 `onEditSource` 와 같다. ③ 으로 가는 것 · 그 카드를 고르는 것은 작업실이 정한다
+                    onEditSource={(problem) => {
+                      const crop = problem.studioCrop;
+                      if (!crop) return;
+                      setEnglishRestoreRequest((current) => ({
+                        id: (current?.id ?? 0) + 1,
+                        crops: [crop],
+                        key: englishStudioKey,
+                      }));
+                      setEnglishStage("studio");
+                    }}
+                    sourceInWork={(problem) =>
+                      englishCropIds === null
+                        ? null
+                        : englishCropIds.includes(problem.id)
+                    }
                     {...(storageScope
                       ? {
                           libraryLabel,

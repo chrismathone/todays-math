@@ -12,12 +12,19 @@
  *  - 정답 · 해설(2026-12-08 «영어도 전체 해설 생성») — ③ 에서 해설을 만든 문항이 하나라도 있으면 수학과 같은 «정답 · 해설지
  *    포함» · «빠른 정답만» 칸을 세운다. 하나도 없으면 세우지 않는다(`noAnswerKey` — 해설 생성 전에는 정답이 없다).
  *    정답지의 글은 영어 렌더러(`ExtractAnswer`)가 그린다.
+ *  - «원본 편집»(2026-12-08 원장님 «수학에서 쓸 수 있는 기능은 다 가져온다») — 수학 ④ 의 문제 순서 줄 단추 그대로. 누르면
+ *    셸이 영어판 작업실 ③ 의 그 문항 카드로 돌아간다. 지금 열린 작업에 없는 문항(저장한 시험지만 열었다)은 단추를 끄고
+ *    까닭을 `title` 로 — 영어 문항은 쪽 영역에서 묶여 나와 담은 크롭 한 장으로 되살리지 않는다.
  */
 import { useMemo } from "react";
 
 import WorksheetEditor from "@/components/unified/WorksheetEditor";
 import { EnglishPrintRendererProvider } from "@/components/unified/print/EnglishPrintRenderer";
 import type { PrintMeta, PrintOptions } from "@/components/unified/print/types";
+import {
+  STUDIO_ENGLISH_NOT_IN_WORK_REASON,
+  STUDIO_LOADING_REASON,
+} from "@/components/unified/studioButtonReasons";
 import type { StudioProblem } from "@/components/unified/types";
 import { moveWorksheetItem } from "@/components/unified/worksheetOrder";
 import type { EnglishExtractPrint } from "@/components/unified/useEnglishExtractCart";
@@ -44,6 +51,8 @@ export default function EnglishExtractOutput({
   libraryLabel,
   onSave,
   onRestore,
+  onEditSource,
+  sourceInWork,
 }: {
   /** 영어 담은 목록(지면 차례). */
   picked: StudioProblem[];
@@ -66,6 +75,12 @@ export default function EnglishExtractOutput({
   onSave?: () => void;
   /** 빈 ④ 의 «저장한 작업 불러오기» — 영어 «내 시험지»로. */
   onRestore?: () => void;
+  /** «원본 편집» — 있으면 문제 순서 줄마다 수학 ④ 와 같은 단추를 세운다. 담은 목록의 그 문항을 넘긴다. */
+  onEditSource?: (problem: StudioProblem) => void;
+  /**
+   * 이 문항이 지금 열린 영어 작업에 있나 — `null` 이면 작업을 불러오는 중이다. 안 넘기면 다 있다고 본다.
+   */
+  sourceInWork?: (problem: StudioProblem) => boolean | null;
 }) {
   const selected = useMemo(() => englishExtractSheetProblems(picked), [picked]);
   const original = (problem: StudioProblem) =>
@@ -115,6 +130,16 @@ export default function EnglishExtractOutput({
         toggle={(problem) => onRemove(original(problem))}
         move={move}
         reorder={reorder}
+        onEditSource={
+          onEditSource
+            ? (problem) => onEditSource(original(problem))
+            : undefined
+        }
+        editSourceReason={(problem) => {
+          const inWork = sourceInWork ? sourceInWork(problem) : true;
+          if (inWork === null) return STUDIO_LOADING_REASON;
+          return inWork ? null : STUDIO_ENGLISH_NOT_IN_WORK_REASON;
+        }}
         // 문제은행 · 수학 초안 길은 없다 — 작업실(영어판)만
         allowedMenus={["studio"]}
         navigate={() => onGoToStep("upload")}
