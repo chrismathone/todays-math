@@ -4232,6 +4232,38 @@ export const ITEMS: PrintCheckItem[] = [
       "/dev/english-extract-paper — 견본 다섯 문항에 지어낸 정답 · 해석 · 해설 · 오답 풀이 · 어휘가 붙어 있다. «정답 · 해설지 포함»을 켠다.",
     changedOn: "2026-12-08",
   },
+  {
+    id: "prompt-negation-bold-20261208",
+    title:
+      "발문 부정어 굵은 밑줄 — «옳지 않은 것은?» · «일치하지 않는 것은?» (수학 · 영어 한 규칙)",
+    changed:
+      "원장님 2026-12-08 «수학이든, 영어든, 어떤 문제라도 부정적인, «않는» 같은 경우 볼드 밑줄을 같이 적용». " +
+      "발문에서 «… 것» 바로 앞의 않은 · 않는 · 아닌 · 틀린 · 없는(«없는»은 새로 더함)을 굵게 + 밑줄로 그린다 — 규칙은 `lib/promptNegation.ts` 한 함수. " +
+      "수학은 전에 자체 엔진 문항(`NativeProblem`)만 켜져 있었고 문제은행 · 시험지 지면 · 학생 연습은 밑줄도 굵기도 없었다 — 이제 발문 렌더러(`ProblemContent`)가 켠다(굵기 + Tailwind 밑줄). " +
+      "영어 «문제 추출»은 읽기가 감싼 `<u>않는</u>` 에 굵기를 더하고, `<u>` 가 없는 발문의 부정어도 굵은 밑줄(지면 밑줄 1px · 0.3em). 오늘의 영어 지면(`EnglishPaper`) 발문도 같다. " +
+      "켜지 않는 곳: 〈보기〉 · 〈조건〉 상자 안 · 보기 ①~⑤ · 정답 · 해설 · 영어 지문 · 주어진 문장 · 각주. «…않는 것으로 한다» · «…아닌 것이다» 같은 조건 · 서술 꼴도 그대로.",
+    look:
+      "(제안) ① 수학 시험지 — «옳지 않은 것은?» · «아닌 것은?» · «될 수 없는 것은?» 의 «않은» · «아닌» · «없는» 이 **굵고 밑줄이 있는가**(밑줄만 · 굵기만이면 불합격). " +
+      "② 같은 문항의 〈보기〉 상자 안 문장 · 보기 ①~⑤ · 정답지 해설에 나오는 «않은 것»은 보통 글자인가. " +
+      "③ 굵은 두 글자 때문에 발문 줄이 한 줄 더 내려가 문항 칸이 넘치거나 그림과 겹치지 않는가(넘침 자는 글자 폭만 센다 — 굵기는 안 센다). " +
+      "④ /dev/english-extract-paper 의 견본 25번(지면 5번) «다음 도표의 내용과 일치하지 않는 것은?» 의 «않는» 이 굵은 밑줄이고, 1번 지문의 밑줄 would · moving 과 발문의 NOT 은 **밑줄만**(굵지 않음)인가. " +
+      "⑤ 오늘의 영어 어법 문항 «어법상 틀린 것은?» 의 «틀린» 이 굵은 밑줄이고 지문의 ①~⑤ 밑줄은 굵지 않은가. " +
+      "⑥ 수학 밑줄(글꼴 기본 두께)과 영어 밑줄(1px · 기준선 아래 0.3em)이 종이에서 달라 보여 거슬리면 알려 주십시오. ⑦ HWPX 를 한글에서 열어 굵게 · 밑줄이 남는가.",
+    lookFromSource: false,
+    evidence: [
+      "src/lib/promptNegation.ts(negationSpans — 수학 · 영어 한 규칙) · src/components/math/remarkNativeContent.ts(remarkNegationEmphasis — 상자 · 보기 줄 건너뜀)",
+      "src/components/math/ProblemContent.tsx(emphasizeNegation 기본 켜짐) · MarkdownRenderer.tsx · PracticeProblemText.tsx · editor/SourceEditorDisplay.tsx · unified/StudioReviewPane.tsx",
+      "src/components/english/EnglishPromptText.tsx(EnglishUnderlineText emphasizeNegation · EnglishPromptText 늘 켜짐) · english/print/EnglishExtractQuestion.tsx · unified/StudioEnglishReviewCard.tsx",
+      "src/__tests__/unit/promptNegation.test.ts · src/__tests__/components/negationEmphasisMath.test.tsx · negationEmphasisEnglish.test.tsx · src/__tests__/unit/negationEmphasisHwpx.test.tsx",
+    ],
+    scale:
+      "«… 것» 앞에 부정어가 있는 발문의 모든 수학 문항(문제은행 · 시험지 · 학생 연습)과 영어 «문제 추출» · 오늘의 영어 문항",
+    needs:
+      "수학: «옳지 않은 것은?» · «아닌 것은?» · «없는 것은?» 발문 문항과 〈보기〉 상자 안에 «않은 것»이 든 문항을 담은 시험지 한 장(정답지 포함) + HWPX 한 부. " +
+      "영어: /dev/english-extract-paper 한 장 · 오늘의 영어 어법 문항이 든 세트 한 장.",
+    status: "대기",
+    changedOn: "2026-12-08",
+  },
 ];
 
 /** 한 번에 다 보려면 어떤 시험지를 뽑아야 하나. */

@@ -17,6 +17,11 @@ export interface MathTextProps {
   className?: string;
   as?: "span" | "div" | "p";
   staticLayout?: boolean;
+  /**
+   * 발문 부정어의 굵은 밑줄(규칙은 `lib/promptNegation.ts`). 기본은 끔 — 이 렌더러는 정답 · 해설 · 보기를 그린다.
+   * 문항 본문을 이 렌더러로 그리는 자리(AI 변형 후보 — `ProblemTransformPanel`)만 켠다.
+   */
+  emphasizeNegation?: boolean;
 }
 
 export function MathText({
@@ -24,6 +29,7 @@ export function MathText({
   className,
   as = "span",
   staticLayout = false,
+  emphasizeNegation = false,
 }: MathTextProps) {
   return (
     <MarkdownRenderer
@@ -31,6 +37,7 @@ export function MathText({
       className={className ? `${MATH_TEXT_WRAP} ${className}` : MATH_TEXT_WRAP}
       inline={as === "span"}
       staticLayout={staticLayout}
+      emphasizeNegation={emphasizeNegation}
     />
   );
 }

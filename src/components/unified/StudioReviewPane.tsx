@@ -491,6 +491,7 @@ function ReviewCard({
         </div>
       ) : crop.content.trim() || crop.figures?.length ? (
         // 원본 문항 미리보기도 한글은 어절 단위로(D-164 ② — `mathTextWrap.ts`). 고치는 칸(`MathTextEditor`)은 그대로다.
+        // 발문 부정어는 지면과 같은 굵은 밑줄(원장님 2026-12-08 — `lib/promptNegation.ts`). 읽기 보기만 — 고치는 칸은 원문 그대로.
         <div className={`${styles.content} ${MATH_TEXT_WRAP}`}>
           <SourceEditorDisplay
             value={readContent}
@@ -498,6 +499,7 @@ function ReviewCard({
             choicesLayout={crop.ocr?.choicesLayout}
             onFigureClick={openFigure}
             isFigureEditable={canEditFigure}
+            emphasizeNegation
           />
         </div>
       ) : (
@@ -630,7 +632,11 @@ function ReviewCard({
       {!editing && crop.answer.trim() && (
         <div className={styles.answer}>
           <strong>정답</strong>
-          <ProblemContent content={preview(crop.answer)} />
+          {/* 정답은 발문이 아니다 — 부정어 굵은 밑줄은 끈다 */}
+          <ProblemContent
+            content={preview(crop.answer)}
+            emphasizeNegation={false}
+          />
         </div>
       )}
       {!editing && crop.solution.trim() && (

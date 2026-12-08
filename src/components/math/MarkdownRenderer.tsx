@@ -43,6 +43,7 @@ import remarkMath from "remark-math";
 import {
   remarkEmptyBlockquotes,
   remarkNativeContent,
+  remarkNegationEmphasis,
 } from "./remarkNativeContent";
 import { remarkFormulaLines } from "./remarkFormulaLines";
 import { figureWidthStyle } from "@/lib/figurePrintSize";
@@ -71,6 +72,11 @@ export interface MarkdownRendererProps {
   }>;
   /** Decorate a native anchor using its original zero-based source index. */
   renderNativeFigure?: (index: number, image: ReactNode) => ReactNode;
+  /**
+   * 발문 부정어의 굵은 밑줄(원장님 2026-12-08 — 규칙은 `lib/promptNegation.ts`). **발문을 그리는 자리만 켠다** —
+   * `ProblemContent`(발문) · `NativeProblem`(본문 · 소문항). 기본이 꺼진 까닭: 이 렌더러는 `MathText`(정답 · 보기 따로 그리기 ·
+   * 캡션)와 `SolutionText`(해설)도 지난다 — «따라서 옳지 않은 것은 ③»이 해설에서 굵어지면 안 된다. `formulaLines` 와 같은 꼴.
+   */
   emphasizeNegation?: boolean;
   /** 서버/인쇄 공통 고정 지면에서는 상자 열 수를 DOM으로 다시 재지 않는다. */
   staticLayout?: boolean;
@@ -84,6 +90,11 @@ export interface MarkdownRendererProps {
 /** 렌더마다 새 배열을 넘기면 react-markdown 이 프로세서를 새로 조립한다. */
 const REMARK_PLUGINS = [remarkMath, remarkEmptyBlockquotes];
 const REMARK_PLUGINS_FORMULA = [...REMARK_PLUGINS, remarkFormulaLines];
+const REMARK_PLUGINS_NEGATION = [...REMARK_PLUGINS, remarkNegationEmphasis];
+const REMARK_PLUGINS_FORMULA_NEGATION = [
+  ...REMARK_PLUGINS_FORMULA,
+  remarkNegationEmphasis,
+];
 /**
  * ⚠️ **옵션을 반드시 넘긴다.** 안 넘기면 `trust` 가 없어 KaTeX 가 `\htmlClass` 를
  * 거부하는데, 예외가 아니라 **붉은 날문자**(`color:#cc0000`)로 그린다.
@@ -284,7 +295,11 @@ const FORMULA_LINE_STYLE: CSSProperties = {
 const BLOCK_COMPONENTS: Components = {
   p: ({ children, node }) => {
     return node?.properties?.dataFormulaLine !== undefined ? (
-      <p className="leading-relaxed" data-formula-line="" style={FORMULA_LINE_STYLE}>
+      <p
+        className="leading-relaxed"
+        data-formula-line=""
+        style={FORMULA_LINE_STYLE}
+      >
         {children}
       </p>
     ) : (
@@ -377,20 +392,24 @@ export const MarkdownRenderer = memo(function MarkdownRenderer({
     >
       <ReactMarkdown
         remarkPlugins={
-          nativeFigures || emphasizeNegation
+          nativeFigures
             ? [
                 ...(formulaLines ? REMARK_PLUGINS_FORMULA : REMARK_PLUGINS),
                 [
                   remarkNativeContent,
                   {
-                    figureCount: nativeFigures?.length ?? 0,
+                    figureCount: nativeFigures.length,
                     emphasizeNegation,
                   },
                 ],
               ]
-            : formulaLines
-              ? REMARK_PLUGINS_FORMULA
-              : REMARK_PLUGINS
+            : emphasizeNegation
+              ? formulaLines
+                ? REMARK_PLUGINS_FORMULA_NEGATION
+                : REMARK_PLUGINS_NEGATION
+              : formulaLines
+                ? REMARK_PLUGINS_FORMULA
+                : REMARK_PLUGINS
         }
         rehypePlugins={REHYPE_PLUGINS}
         components={nativeComponents}

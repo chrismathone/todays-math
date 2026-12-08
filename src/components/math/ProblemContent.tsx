@@ -105,6 +105,12 @@ export interface ProblemContentProps {
   /** Readable formula lists in the student practice frame; source/print stay unchanged. */
   practiceLayout?: boolean;
   staticLayout?: boolean;
+  /**
+   * 발문 부정어의 굵은 밑줄(원장님 2026-12-08 — 규칙은 `lib/promptNegation.ts`). 이 렌더러는 **발문**이라 기본이 켜짐이다 —
+   * 문제은행 · 시험지 지면(인쇄 · PDF · HWPX) · 학생 연습 · 관리자 미리보기가 모두 이 자리를 지난다. 보기 칸은 늘 끈 채다.
+   * 정답처럼 발문이 아닌 글을 이 렌더러로 그리는 자리(검수 카드의 «정답»)만 `false` 를 준다.
+   */
+  emphasizeNegation?: boolean;
 }
 
 export function ProblemContent({
@@ -119,6 +125,7 @@ export function ProblemContent({
   choiceLayout = "auto",
   practiceLayout = false,
   staticLayout = false,
+  emphasizeNegation = true,
 }: ProblemContentProps) {
   const figures = figureUrls ?? [];
   /**
@@ -242,12 +249,16 @@ export function ProblemContent({
   );
   const questionText = (text: string) =>
     practiceLayout ? (
-      <PracticeProblemText content={text} />
+      <PracticeProblemText
+        content={text}
+        emphasizeNegation={emphasizeNegation}
+      />
     ) : (
       <MarkdownRenderer
         content={text}
         staticLayout={staticLayout}
         formulaLines
+        emphasizeNegation={emphasizeNegation}
       />
     );
   /**
