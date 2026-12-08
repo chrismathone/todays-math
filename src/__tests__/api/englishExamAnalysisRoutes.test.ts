@@ -232,13 +232,13 @@ describe("범위 — 영어 메뉴는 영어 시험지만", () => {
     expect(en).toBe(404);
   });
 
-  it("최고관리자는 모든 지점의 영어 시험지를 본다 · 지점이 없으면 올리기 불가로 알린다", async () => {
+  it("최고관리자는 모든 지점의 영어 시험지를 본다 · 지점이 없어도 올린다(«지점 없음» — main 1700a99da)", async () => {
     h.account = who("admin");
     const body = await (
       await englishList.GET(req("GET", "/api/exam-analysis/english"))
     ).json();
     expect(ids(body)).toEqual(["pE", "pE2", "pEB"]);
-    expect(body.meta.canUpload).toBe(false);
+    expect(body.meta.canUpload).toBe(true);
     const other = await englishPaper.GET(
       req("GET", "/api/exam-analysis/english/pEB"),
       ctx({ id: "pEB" }),
@@ -384,8 +384,31 @@ describe("올리기", () => {
     expect(res.status).toBe(400);
   });
 
-  it("🔴 지점 없는 계정은 수학과 같은 판정 · 같은 문장(403)", async () => {
+  it("🔴 지점 없는 최고관리자는 «지점 없음» 폴더의 파일로 지점 칸이 빈 영어 시험지를 만든다 · 지점 폴더의 키는 못 쓴다", async () => {
     h.account = who("admin");
+    const make = (key: string) =>
+      englishList.POST(
+        req("POST", "/api/exam-analysis/english", {
+          title: "t",
+          grade: "고1",
+          fileKeys: [key],
+        }),
+      );
+    expect((await make(keyA1)).status).toBe(400);
+    const res = await make(
+      `exam-analysis/none/44444444-4444-4444-8444-444444444444.pdf`,
+    );
+    expect(res.status).toBe(201);
+    const { id } = (await res.json()).data;
+    expect(h.tables.paper.find((p) => p.id === id)).toMatchObject({
+      branchId: null,
+      subject: "ENGLISH",
+      teacherId: users.admin,
+    });
+  });
+
+  it("🔴 지점 없는 일반 계정은 수학과 같은 판정 · 같은 문장(403)", async () => {
+    h.account = { ...who("teacher"), branchId: null };
     const res = await englishList.POST(
       req("POST", "/api/exam-analysis/english", {
         title: "t",
