@@ -2632,6 +2632,333 @@
           "markdown": "$-\\frac{3}{8}$의 역수는 부호가 그대로인 $-\\frac{8}{3}$이에요. $(-9)\\times\\left(-\\frac{8}{3}\\right)=24$가 되고, $24\\times\\left(-\\frac{3}{8}\\right)=-9$로 처음 수가 나오니까 맞아요."
         }
       ]
+    },
+    "01-02": {
+      "sectionSha256": "223838265838efcae357c99d293643fb8c56fc6d29c723078310f57187b9d6af",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "자연수를 소수들만의 곱으로 나타내려면?",
+          "covers": [],
+          "markdown": "$30$을 두 자연수의 곱으로 나타내 보자. 어떤 곱들이 나올까?"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "자연수를 소수들만의 곱으로 나타내려면?",
+          "covers": [],
+          "markdown": "$30=1\\times30=2\\times15=3\\times10=5\\times6$이에요."
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "자연수를 소수들만의 곱으로 나타내려면?",
+          "covers": [
+            "m1-01-02-c1",
+            "m1-01-02-c2"
+          ],
+          "markdown": "자연수 $a$가 $b\\times c$로 나타날 때 $a$의 약수인 $b$와 $c$를 $a$의 **인수**라고 해. 그러니까 $1$, $2$, $3$, $5$, $6$, $10$, $15$, $30$이 모두 $30$의 인수야. 이 가운데 소수인 $2$, $3$, $5$를 $30$의 **소인수**라고 하지."
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "자연수를 소수들만의 곱으로 나타내려면?",
+          "covers": [],
+          "markdown": "$6$도 $30$의 인수인데, 그럼 $6$도 소인수 아니에요?"
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "자연수를 소수들만의 곱으로 나타내려면?",
+          "covers": [
+            "m1-01-02-o1",
+            "m1-01-02-xc12",
+            "m1-01-02-xo3"
+          ],
+          "markdown": "$6$은 $30$의 인수이지만 $2\\times3$으로 나타나는 합성수라서 소인수가 아니야. 인수 가운데 소수인 것만 소인수야. $1$도 인수이지만 소수가 아니니까 소인수가 아니고."
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "자연수를 소수들만의 곱으로 나타내려면?",
+          "covers": [
+            "m1-01-02-c3",
+            "m1-01-02-xc1",
+            "m1-01-02-xc4"
+          ],
+          "markdown": "$30=2\\times3\\times5$처럼 $1$보다 큰 자연수를 소인수들만의 곱으로 나타내는 일을 **소인수분해**라고 해. $31$처럼 처음부터 소수인 수는 나눌 것 없이 $31$ 하나로 끝나. 나눗셈은 합성수일 때만 시작해. 합성수 $120$을 해 보자. 나누어떨어지는 가장 작은 소수로 나누고, 나눈 직후 몫을 확인해. 몫이 합성수이면 다시 나누고, 소수이면 더 나누지 않아. 그런 다음 나눈 소수들과 마지막 소수인 몫을 모두 곱하면 돼."
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "자연수를 소수들만의 곱으로 나타내려면?",
+          "covers": [],
+          "markdown": "$120\\div2=60$, $60\\div2=30$, $30\\div2=15$, $15\\div3=5$예요. $5$는 소수니까 멈추고, 나눈 소수들과 몫 $5$를 곱하면 $120$이 돼요."
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "자연수를 소수들만의 곱으로 나타내려면?",
+          "covers": [
+            "m1-01-02-c4",
+            "m1-01-02-xc5"
+          ],
+          "markdown": "맞아. 작은 소인수부터 쓰고 같은 소인수의 곱은 거듭제곱으로 묶어서 $120=2\\times2\\times2\\times3\\times5=2^3\\times3\\times5$로 나타내. $1$은 소수가 아니니까 끝에 $\\times1$을 붙이지 않아."
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "자연수를 소수들만의 곱으로 나타내려면?",
+          "covers": [],
+          "markdown": "저는 $120=8\\times15$라고 썼는데, 이것도 소인수분해 아닌가요?"
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "자연수를 소수들만의 곱으로 나타내려면?",
+          "covers": [
+            "m1-01-02-a1",
+            "m1-01-02-xo2"
+          ],
+          "markdown": "아직 덜 갈랐어. $8$과 $15$는 소수가 아니니까 $8=2\\times2\\times2$, $15=3\\times5$로 더 갈라서 소수들만의 곱으로 만들어야 해. 그러면 역시 $2^3\\times3\\times5$가 돼."
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "example",
+          "lessonTitle": "자연수를 소수들만의 곱으로 나타내려면?",
+          "covers": [],
+          "markdown": "처음에 $120=10\\times12$로 가르면 결과가 달라지지 않아요?"
+        },
+        {
+          "turnId": 12,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "자연수를 소수들만의 곱으로 나타내려면?",
+          "covers": [],
+          "markdown": "**가지 뻗기로 소인수분해**\n\n$120=10\\times12$\n\n$120=4\\times30$",
+          "figure": "f1"
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "자연수를 소수들만의 곱으로 나타내려면?",
+          "covers": [
+            "m1-01-02-c4",
+            "m1-01-02-xc2",
+            "m1-01-02-xc8"
+          ],
+          "markdown": "판서처럼 $120=10\\times12$로 시작하든 $120=4\\times30$으로 시작하든 가지 끝에는 $2$가 세 번, $3$과 $5$가 한 번씩 남아. 어떻게 가르든 곱하는 순서만 다를 뿐, 소인수분해 결과는 한 가지뿐이야."
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "소인수분해한 식으로 약수를 빠짐없이 구하려면?",
+          "covers": [
+            "m1-01-02-xc3"
+          ],
+          "markdown": "이번엔 $28=2^2\\times7$을 보자. 소인수는 거듭제곱의 밑인 $2$와 $7$이고, 지수 $2$는 $2$를 두 번 곱했다는 뜻이야. $28$의 약수는 무엇일까?"
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "소인수분해한 식으로 약수를 빠짐없이 구하려면?",
+          "covers": [],
+          "markdown": "소인수가 $2$와 $7$이니까 약수는 $1$, $2$, $7$뿐인가요?"
+        },
+        {
+          "turnId": 16,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "소인수분해한 식으로 약수를 빠짐없이 구하려면?",
+          "covers": [],
+          "markdown": "**표로 약수 구하기**\n\n$28=2^2\\times7$\n\n$2^2$의 약수 $1$, $2$, $4$\n\n$7$의 약수 $1$, $7$",
+          "figure": "f2"
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "소인수분해한 식으로 약수를 빠짐없이 구하려면?",
+          "covers": [
+            "m1-01-02-o2",
+            "m1-01-02-c5",
+            "m1-01-02-xc9"
+          ],
+          "markdown": "소인수를 골라 곱한 수도 약수야. 판서의 표처럼 가로에 $2^2$의 약수를, 세로에 $7$의 약수를 놓고 칸마다 두 수를 곱하면 $1$, $2$, $4$, $7$, $14$, $28$이 빠짐없이 나와."
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "example",
+          "lessonTitle": "소인수분해한 식으로 약수를 빠짐없이 구하려면?",
+          "covers": [],
+          "markdown": "칸이 $3\\times2=6$개니까 약수도 $6$개네요."
+        },
+        {
+          "turnId": 19,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "소인수분해한 식으로 약수를 빠짐없이 구하려면?",
+          "covers": [
+            "m1-01-02-c6",
+            "m1-01-02-xc15",
+            "m1-01-02-xc16"
+          ],
+          "markdown": "그래. $2^2$의 약수가 $1$, $2$, $2^2$으로 지수보다 하나 많은 까닭은 $2$를 한 번도 곱하지 않은 $1$까지 세기 때문이야. 그래서 서로 다른 소수 $a$, $b$와 자연수 $m$, $n$에 대하여 $a^m\\times b^n$의 약수는 $a^m$의 약수와 $b^n$의 약수를 하나씩 골라 곱한 수이고, **약수의 개수**는 $(m+1)\\times(n+1)$이야. $28$이면 $(2+1)\\times(1+1)=6$이지."
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "소인수분해한 식으로 약수를 빠짐없이 구하려면?",
+          "covers": [],
+          "markdown": "지수끼리 곱해서 $2\\times1=2$개라고 하면 안 돼요?"
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "소인수분해한 식으로 약수를 빠짐없이 구하려면?",
+          "covers": [
+            "m1-01-02-o3"
+          ],
+          "markdown": "그러면 $2$나 $7$을 한 번도 곱하지 않은 경우를 빼고 센 셈이야. 실제로 약수는 $6$개이니까, 지수에 $1$씩 더한 수를 곱해야 해."
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "example",
+          "lessonTitle": "소인수분해한 식으로 약수를 빠짐없이 구하려면?",
+          "covers": [],
+          "markdown": "표에서 홀수인 약수는 어느 칸에 있을까?"
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "소인수분해한 식으로 약수를 빠짐없이 구하려면?",
+          "covers": [],
+          "markdown": "가로 머리 $1$ 아래의 첫째 열이요. $2$를 한 번도 곱하지 않은 $1$과 $7$이라서 $7$의 약수와 같아요."
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "소인수분해한 식으로 약수를 빠짐없이 구하려면?",
+          "covers": [
+            "m1-01-02-a3",
+            "m1-01-02-a2",
+            "m1-01-02-xc10"
+          ],
+          "markdown": "맞아. 홀수인 약수는 $2$를 곱하지 않고 $7$의 약수만으로 만든 수야. 이렇게 식을 보면 약수인지도 가릴 수 있어. $875=5^3\\times7$에서 $5^2\\times7$은 소인수마다 지수가 크지 않아서 약수이지만, $5\\times7^2$은 $7$을 두 번 곱해서 $7$을 한 번만 곱한 $875$의 약수가 아니야."
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "소인수분해한 식으로 약수를 빠짐없이 구하려면?",
+          "covers": [],
+          "markdown": "제곱인 수인지도 소인수분해한 식으로 알 수 있어요?"
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "소인수분해한 식으로 약수를 빠짐없이 구하려면?",
+          "covers": [
+            "m1-01-02-c7",
+            "m1-01-02-xo16"
+          ],
+          "markdown": "응. $100=10^2=2^2\\times5^2$처럼 어떤 자연수의 제곱인 수를 소인수분해하면 모든 소인수의 지수가 짝수야. $28=2^2\\times7$은 $7$의 지수가 홀수라 제곱인 수가 아니지. 그래서 $3^3\\times5$에 자연수를 곱해 제곱인 수를 만들려면 지수가 홀수인 $3$과 $5$가 적어도 한 번씩 더 곱해져야 해. 곱하는 수는 $15$의 배수여야 하니 가장 작은 수는 $15$이고, $3^3\\times5\\times15=3^4\\times5^2=2025=45^2$이야."
+        },
+        {
+          "turnId": 27,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "소인수분해한 식으로 약수를 빠짐없이 구하려면?",
+          "covers": [],
+          "markdown": "$3^3\\times11$의 소인수를 모두 말하고 약수의 개수를 구해 보자. 지수끼리 곱하면 왜 틀리는지도 말해 볼래?"
+        },
+        {
+          "turnId": 28,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "소인수분해한 식으로 약수를 빠짐없이 구하려면?",
+          "covers": [],
+          "markdown": "소인수는 거듭제곱의 밑인 $3$과, 한 번 곱해져 지수가 $1$인 $11$이에요. 약수의 개수는 $(3+1)\\times(1+1)=8$개예요. 지수끼리 곱한 $3\\times1=3$으로 세면 $3$이나 $11$을 한 번도 곱하지 않은 약수가 빠져요."
+        }
+      ]
     }
   }
 }

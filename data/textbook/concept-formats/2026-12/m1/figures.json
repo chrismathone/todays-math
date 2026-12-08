@@ -2475,8 +2475,9 @@
       "figures": [
         {
           "id": "f1",
-          "alt": "곱하는 수를 3부터 -2까지 1씩 줄일 때 (-5)와의 곱을 적은 두 줄 표로, 곱이 5씩 커지고 곱하는 수가 음수인 두 칸은 물음표로 남긴 그림.",
           "size": "medium",
+          "alt": "곱하는 수를 3부터 -2까지 1씩 줄일 때 (-5)와의 곱을 적은 두 줄 표로, 곱이 5씩 커지고 곱하는 수가 음수인 두 칸은 물음표로 남긴 그림.",
+          "svg": "<svg viewBox=\"0 0 364 88\" xmlns=\"http://www.w3.org/2000/svg\" width=\"94.64mm\" height=\"22.88mm\" fill=\"currentColor\"><rect x=\"8\" y=\"8\" width=\"348\" height=\"24\" rx=\"0\" fill=\"none\" stroke=\"none\" stroke-width=\"0\" /><rect x=\"282.48\" y=\"8\" width=\"36.76\" height=\"24\" rx=\"0\" fill=\"var(--tb-figure-fill)\" stroke=\"none\" stroke-width=\"0\" /><rect x=\"319.24\" y=\"8\" width=\"36.76\" height=\"24\" rx=\"0\" fill=\"var(--tb-figure-fill)\" stroke=\"none\" stroke-width=\"0\" /><rect x=\"8\" y=\"8\" width=\"348\" height=\"24\" rx=\"0\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\" /><text x=\"71.72\" y=\"20\" fill=\"currentColor\" font-size=\"13\" font-family=\"Batang, serif\" font-weight=\"700\" text-anchor=\"middle\" dominant-baseline=\"middle\" data-mj=\"곱하는 수\">곱하는 수</text><g data-label=\"3\" data-anchor=\"middle\" data-x=\"153.810\" data-y=\"20.000\" data-base=\"24.329\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"13.000\" data-w=\"7.475\" data-a=\"8.515\" data-d=\"0.143\" transform=\"translate(150.072 24.329) scale(0.013000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"1D7D1\" d=\"M80 503Q80 565 133 610T274 655Q366 655 421 623T491 538Q493 528 493 510Q493 446 453 407T361 348L376 344Q452 324 489 281T526 184Q526 152 514 121T474 58T392 8T265 -11Q175 -11 111 34T48 152Q50 187 72 209T132 232Q171 232 193 208T216 147Q216 136 214 126T207 108T197 94T187 84T178 77T170 72L168 71Q168 70 179 65T215 54T266 48H270Q331 48 350 105Q358 128 358 185Q358 239 348 268T309 313Q292 321 242 322Q205 322 198 324T191 341V348Q191 366 196 369T232 375Q239 375 247 376T260 377T268 378Q284 383 297 393T326 436T341 517Q341 536 339 547T331 573T308 593T266 600Q248 600 241 599Q214 593 183 576Q234 556 234 503Q234 462 210 444T157 426Q126 426 103 446T80 503Z\"></path></g></g></g></g><g data-label=\"2\" data-anchor=\"middle\" data-x=\"190.570\" data-y=\"20.000\" data-base=\"24.329\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"13.000\" data-w=\"7.475\" data-a=\"8.502\" data-d=\"0.000\" transform=\"translate(186.832 24.329) scale(0.013000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"1D7D0\" d=\"M175 580Q175 578 185 572T205 551T215 510Q215 467 191 449T137 430Q107 430 83 448T58 511Q58 558 91 592T168 640T259 654Q328 654 383 637Q451 610 484 563T517 459Q517 401 482 360T368 262Q340 243 265 184L210 140H274Q416 140 429 145Q439 148 447 186T455 237H517V233Q516 230 501 119Q489 9 486 4V0H57V25Q57 51 58 54Q60 57 109 106T215 214T288 291Q364 377 364 458Q364 515 328 553T231 592Q214 592 201 589T181 584T175 580Z\"></path></g></g></g></g><g data-label=\"1\" data-anchor=\"middle\" data-x=\"227.340\" data-y=\"20.000\" data-base=\"24.329\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"13.000\" data-w=\"7.475\" data-a=\"8.515\" data-d=\"0.000\" transform=\"translate(223.602 24.329) scale(0.013000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"1D7CF\" d=\"M481 0L294 3Q136 3 109 0H96V62H227V304Q227 546 225 546Q169 529 97 529H80V591H97Q231 591 308 647L319 655H333Q355 655 359 644Q361 640 361 351V62H494V0H481Z\"></path></g></g></g></g><g data-label=\"0\" data-anchor=\"middle\" data-x=\"264.100\" data-y=\"20.000\" data-base=\"24.329\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"13.000\" data-w=\"7.475\" data-a=\"8.502\" data-d=\"0.130\" transform=\"translate(260.363 24.329) scale(0.013000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"1D7CE\" d=\"M266 654H280H282Q500 654 524 418Q529 370 529 320Q529 125 456 52Q397 -10 287 -10Q110 -10 63 154Q45 212 45 316Q45 504 113 585Q140 618 185 636T266 654ZM374 548Q347 604 286 604Q247 604 218 575Q197 552 193 511T188 311Q188 159 196 116Q202 87 225 64T287 41Q339 41 367 87Q379 107 382 152T386 329Q386 518 374 548Z\"></path></g></g></g></g><g data-label=\"-1\" data-anchor=\"middle\" data-x=\"300.860\" data-y=\"20.000\" data-base=\"24.329\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"13.000\" data-w=\"19.097\" data-a=\"8.515\" data-d=\"0.000\" transform=\"translate(291.312 24.329) scale(0.013000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mo\"><path data-c=\"2212\" d=\"M119 221Q96 230 96 251T116 279Q121 281 448 281H775Q776 280 779 278T785 274T791 269T795 262T797 251Q797 230 775 221H119Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(894,0)\"><path data-c=\"1D7CF\" d=\"M481 0L294 3Q136 3 109 0H96V62H227V304Q227 546 225 546Q169 529 97 529H80V591H97Q231 591 308 647L319 655H333Q355 655 359 644Q361 640 361 351V62H494V0H481Z\"></path></g></g></g></g><g data-label=\"-2\" data-anchor=\"middle\" data-x=\"337.620\" data-y=\"20.000\" data-base=\"24.329\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"13.000\" data-w=\"19.097\" data-a=\"8.502\" data-d=\"0.000\" transform=\"translate(328.072 24.329) scale(0.013000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mo\"><path data-c=\"2212\" d=\"M119 221Q96 230 96 251T116 279Q121 281 448 281H775Q776 280 779 278T785 274T791 269T795 262T797 251Q797 230 775 221H119Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(894,0)\"><path data-c=\"1D7D0\" d=\"M175 580Q175 578 185 572T205 551T215 510Q215 467 191 449T137 430Q107 430 83 448T58 511Q58 558 91 592T168 640T259 654Q328 654 383 637Q451 610 484 563T517 459Q517 401 482 360T368 262Q340 243 265 184L210 140H274Q416 140 429 145Q439 148 447 186T455 237H517V233Q516 230 501 119Q489 9 486 4V0H57V25Q57 51 58 54Q60 57 109 106T215 214T288 291Q364 377 364 458Q364 515 328 553T231 592Q214 592 201 589T181 584T175 580Z\"></path></g></g></g></g><rect x=\"8\" y=\"32\" width=\"348\" height=\"24\" rx=\"0\" fill=\"none\" stroke=\"none\" stroke-width=\"0\" /><rect x=\"282.48\" y=\"32\" width=\"36.76\" height=\"24\" rx=\"0\" fill=\"var(--tb-figure-fill)\" stroke=\"none\" stroke-width=\"0\" /><rect x=\"319.24\" y=\"32\" width=\"36.76\" height=\"24\" rx=\"0\" fill=\"var(--tb-figure-fill)\" stroke=\"none\" stroke-width=\"0\" /><rect x=\"8\" y=\"32\" width=\"348\" height=\"24\" rx=\"0\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\" /><text x=\"71.72\" y=\"44\" fill=\"currentColor\" font-size=\"13\" font-family=\"Batang, serif\" font-weight=\"700\" text-anchor=\"middle\" dominant-baseline=\"middle\" data-mj=\"(-5)×(곱하는 수)\">(-5)×(곱하는 수)</text><g data-label=\"-15\" data-anchor=\"middle\" data-x=\"153.810\" data-y=\"44.000\" data-base=\"48.329\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"13.000\" data-w=\"26.572\" data-a=\"8.515\" data-d=\"0.143\" transform=\"translate(140.524 48.329) scale(0.013000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mo\"><path data-c=\"2212\" d=\"M119 221Q96 230 96 251T116 279Q121 281 448 281H775Q776 280 779 278T785 274T791 269T795 262T797 251Q797 230 775 221H119Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(894,0)\"><path data-c=\"1D7CF\" d=\"M481 0L294 3Q136 3 109 0H96V62H227V304Q227 546 225 546Q169 529 97 529H80V591H97Q231 591 308 647L319 655H333Q355 655 359 644Q361 640 361 351V62H494V0H481Z\"></path><path data-c=\"1D7D3\" d=\"M100 565V605Q100 637 102 646T113 655Q116 655 139 647T202 631T286 623Q332 623 372 631T434 647T459 655Q466 655 469 651T472 643T472 629Q472 613 463 601Q370 487 219 487Q195 487 183 488T169 490T168 433V376Q169 376 174 379T188 387T211 397T244 405T288 409Q390 409 453 352T517 201Q517 106 445 48T253 -11Q169 -11 113 37T57 154Q57 187 79 208T131 229T183 209T206 154Q206 99 155 83Q152 82 157 78Q196 47 253 47Q347 47 358 135Q358 137 358 138Q360 158 360 209Q360 277 355 301T337 338Q315 358 282 358Q202 358 160 303Q153 294 149 292T130 290Q107 290 102 301Q100 304 100 474V565Z\" transform=\"translate(575,0)\"></path></g></g></g></g><g data-label=\"-10\" data-anchor=\"middle\" data-x=\"190.570\" data-y=\"44.000\" data-base=\"48.329\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"13.000\" data-w=\"26.572\" data-a=\"8.515\" data-d=\"0.130\" transform=\"translate(177.284 48.329) scale(0.013000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mo\"><path data-c=\"2212\" d=\"M119 221Q96 230 96 251T116 279Q121 281 448 281H775Q776 280 779 278T785 274T791 269T795 262T797 251Q797 230 775 221H119Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(894,0)\"><path data-c=\"1D7CF\" d=\"M481 0L294 3Q136 3 109 0H96V62H227V304Q227 546 225 546Q169 529 97 529H80V591H97Q231 591 308 647L319 655H333Q355 655 359 644Q361 640 361 351V62H494V0H481Z\"></path><path data-c=\"1D7CE\" d=\"M266 654H280H282Q500 654 524 418Q529 370 529 320Q529 125 456 52Q397 -10 287 -10Q110 -10 63 154Q45 212 45 316Q45 504 113 585Q140 618 185 636T266 654ZM374 548Q347 604 286 604Q247 604 218 575Q197 552 193 511T188 311Q188 159 196 116Q202 87 225 64T287 41Q339 41 367 87Q379 107 382 152T386 329Q386 518 374 548Z\" transform=\"translate(575,0)\"></path></g></g></g></g><g data-label=\"-5\" data-anchor=\"middle\" data-x=\"227.340\" data-y=\"44.000\" data-base=\"48.329\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"13.000\" data-w=\"19.097\" data-a=\"8.515\" data-d=\"0.143\" transform=\"translate(217.792 48.329) scale(0.013000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mo\"><path data-c=\"2212\" d=\"M119 221Q96 230 96 251T116 279Q121 281 448 281H775Q776 280 779 278T785 274T791 269T795 262T797 251Q797 230 775 221H119Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(894,0)\"><path data-c=\"1D7D3\" d=\"M100 565V605Q100 637 102 646T113 655Q116 655 139 647T202 631T286 623Q332 623 372 631T434 647T459 655Q466 655 469 651T472 643T472 629Q472 613 463 601Q370 487 219 487Q195 487 183 488T169 490T168 433V376Q169 376 174 379T188 387T211 397T244 405T288 409Q390 409 453 352T517 201Q517 106 445 48T253 -11Q169 -11 113 37T57 154Q57 187 79 208T131 229T183 209T206 154Q206 99 155 83Q152 82 157 78Q196 47 253 47Q347 47 358 135Q358 137 358 138Q360 158 360 209Q360 277 355 301T337 338Q315 358 282 358Q202 358 160 303Q153 294 149 292T130 290Q107 290 102 301Q100 304 100 474V565Z\"></path></g></g></g></g><g data-label=\"0\" data-anchor=\"middle\" data-x=\"264.100\" data-y=\"44.000\" data-base=\"48.329\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"13.000\" data-w=\"7.475\" data-a=\"8.502\" data-d=\"0.130\" transform=\"translate(260.363 48.329) scale(0.013000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"1D7CE\" d=\"M266 654H280H282Q500 654 524 418Q529 370 529 320Q529 125 456 52Q397 -10 287 -10Q110 -10 63 154Q45 212 45 316Q45 504 113 585Q140 618 185 636T266 654ZM374 548Q347 604 286 604Q247 604 218 575Q197 552 193 511T188 311Q188 159 196 116Q202 87 225 64T287 41Q339 41 367 87Q379 107 382 152T386 329Q386 518 374 548Z\"></path></g></g></g></g><g data-label=\"?\" data-anchor=\"middle\" data-x=\"300.860\" data-y=\"44.000\" data-base=\"48.329\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"13.000\" data-w=\"7.059\" data-a=\"9.100\" data-d=\"0.000\" transform=\"translate(297.331 48.329) scale(0.013000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mo\"><path data-c=\"3F\" d=\"M65 570Q65 628 119 664T259 700Q326 700 372 688T440 654T469 613T478 569Q478 505 412 465Q287 391 287 294V283Q287 250 284 244T263 237H256H249Q232 237 229 242T225 272V287Q227 364 253 418Q274 463 311 504Q335 530 335 575Q335 622 323 635T259 648Q231 648 209 644T179 636T170 630L172 628Q174 627 177 625T183 620T190 611T197 601T202 587T204 570Q204 539 185 519T134 499Q105 499 85 517T65 570ZM171 86Q171 125 197 148T258 171Q292 169 316 146T340 86Q340 48 316 25T256 1Q218 1 195 24T171 86Z\"></path></g></g></g></g><g data-label=\"?\" data-anchor=\"middle\" data-x=\"337.620\" data-y=\"44.000\" data-base=\"48.329\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"13.000\" data-w=\"7.059\" data-a=\"9.100\" data-d=\"0.000\" transform=\"translate(334.091 48.329) scale(0.013000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mo\"><path data-c=\"3F\" d=\"M65 570Q65 628 119 664T259 700Q326 700 372 688T440 654T469 613T478 569Q478 505 412 465Q287 391 287 294V283Q287 250 284 244T263 237H256H249Q232 237 229 242T225 272V287Q227 364 253 418Q274 463 311 504Q335 530 335 575Q335 622 323 635T259 648Q231 648 209 644T179 636T170 630L172 628Q174 627 177 625T183 620T190 611T197 601T202 587T204 570Q204 539 185 519T134 499Q105 499 85 517T65 570ZM171 86Q171 125 197 148T258 171Q292 169 316 146T340 86Q340 48 316 25T256 1Q218 1 195 24T171 86Z\"></path></g></g></g></g><line x1=\"135.43\" y1=\"8\" x2=\"135.43\" y2=\"56\" stroke=\"currentColor\" stroke-width=\"1\" /><line x1=\"172.19\" y1=\"8\" x2=\"172.19\" y2=\"56\" stroke=\"currentColor\" stroke-width=\"1\" /><line x1=\"208.95\" y1=\"8\" x2=\"208.95\" y2=\"56\" stroke=\"currentColor\" stroke-width=\"1\" /><line x1=\"245.72\" y1=\"8\" x2=\"245.72\" y2=\"56\" stroke=\"currentColor\" stroke-width=\"1\" /><line x1=\"282.48\" y1=\"8\" x2=\"282.48\" y2=\"56\" stroke=\"currentColor\" stroke-width=\"1\" /><line x1=\"319.24\" y1=\"8\" x2=\"319.24\" y2=\"56\" stroke=\"currentColor\" stroke-width=\"1\" /><line x1=\"156.81\" y1=\"65\" x2=\"183.57\" y2=\"65\" stroke=\"currentColor\" stroke-width=\"1.2\" /><polygon points=\"181.57,61.5 181.57,68.5 187.57,65\" fill=\"currentColor\" /><g data-label=\"+5\" data-anchor=\"middle\" data-x=\"172.190\" data-y=\"79.000\" data-base=\"83.329\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"13.000\" data-w=\"19.097\" data-a=\"8.515\" data-d=\"1.703\" transform=\"translate(162.642 83.329) scale(0.013000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mo\"><path data-c=\"2B\" d=\"M64 232T64 250T87 281H416V444Q416 608 418 612Q426 633 446 633T475 613Q477 608 477 444V281H807Q808 280 811 278T817 274T823 269T827 262T829 251Q829 230 807 221L642 220H477V57Q477 -107 475 -112Q468 -131 446 -131Q425 -131 418 -112Q416 -107 416 57V220H251L87 221Q64 232 64 250Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(894,0)\"><path data-c=\"1D7D3\" d=\"M100 565V605Q100 637 102 646T113 655Q116 655 139 647T202 631T286 623Q332 623 372 631T434 647T459 655Q466 655 469 651T472 643T472 629Q472 613 463 601Q370 487 219 487Q195 487 183 488T169 490T168 433V376Q169 376 174 379T188 387T211 397T244 405T288 409Q390 409 453 352T517 201Q517 106 445 48T253 -11Q169 -11 113 37T57 154Q57 187 79 208T131 229T183 209T206 154Q206 99 155 83Q152 82 157 78Q196 47 253 47Q347 47 358 135Q358 137 358 138Q360 158 360 209Q360 277 355 301T337 338Q315 358 282 358Q202 358 160 303Q153 294 149 292T130 290Q107 290 102 301Q100 304 100 474V565Z\"></path></g></g></g></g><line x1=\"193.57\" y1=\"65\" x2=\"220.34\" y2=\"65\" stroke=\"currentColor\" stroke-width=\"1.2\" /><polygon points=\"218.34,61.5 218.34,68.5 224.34,65\" fill=\"currentColor\" /><g data-label=\"+5\" data-anchor=\"middle\" data-x=\"208.950\" data-y=\"79.000\" data-base=\"83.329\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"13.000\" data-w=\"19.097\" data-a=\"8.515\" data-d=\"1.703\" transform=\"translate(199.401 83.329) scale(0.013000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mo\"><path data-c=\"2B\" d=\"M64 232T64 250T87 281H416V444Q416 608 418 612Q426 633 446 633T475 613Q477 608 477 444V281H807Q808 280 811 278T817 274T823 269T827 262T829 251Q829 230 807 221L642 220H477V57Q477 -107 475 -112Q468 -131 446 -131Q425 -131 418 -112Q416 -107 416 57V220H251L87 221Q64 232 64 250Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(894,0)\"><path data-c=\"1D7D3\" d=\"M100 565V605Q100 637 102 646T113 655Q116 655 139 647T202 631T286 623Q332 623 372 631T434 647T459 655Q466 655 469 651T472 643T472 629Q472 613 463 601Q370 487 219 487Q195 487 183 488T169 490T168 433V376Q169 376 174 379T188 387T211 397T244 405T288 409Q390 409 453 352T517 201Q517 106 445 48T253 -11Q169 -11 113 37T57 154Q57 187 79 208T131 229T183 209T206 154Q206 99 155 83Q152 82 157 78Q196 47 253 47Q347 47 358 135Q358 137 358 138Q360 158 360 209Q360 277 355 301T337 338Q315 358 282 358Q202 358 160 303Q153 294 149 292T130 290Q107 290 102 301Q100 304 100 474V565Z\"></path></g></g></g></g><line x1=\"230.34\" y1=\"65\" x2=\"257.1\" y2=\"65\" stroke=\"currentColor\" stroke-width=\"1.2\" /><polygon points=\"255.1,61.5 255.1,68.5 261.1,65\" fill=\"currentColor\" /><g data-label=\"+5\" data-anchor=\"middle\" data-x=\"245.720\" data-y=\"79.000\" data-base=\"83.329\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"13.000\" data-w=\"19.097\" data-a=\"8.515\" data-d=\"1.703\" transform=\"translate(236.172 83.329) scale(0.013000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mo\"><path data-c=\"2B\" d=\"M64 232T64 250T87 281H416V444Q416 608 418 612Q426 633 446 633T475 613Q477 608 477 444V281H807Q808 280 811 278T817 274T823 269T827 262T829 251Q829 230 807 221L642 220H477V57Q477 -107 475 -112Q468 -131 446 -131Q425 -131 418 -112Q416 -107 416 57V220H251L87 221Q64 232 64 250Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(894,0)\"><path data-c=\"1D7D3\" d=\"M100 565V605Q100 637 102 646T113 655Q116 655 139 647T202 631T286 623Q332 623 372 631T434 647T459 655Q466 655 469 651T472 643T472 629Q472 613 463 601Q370 487 219 487Q195 487 183 488T169 490T168 433V376Q169 376 174 379T188 387T211 397T244 405T288 409Q390 409 453 352T517 201Q517 106 445 48T253 -11Q169 -11 113 37T57 154Q57 187 79 208T131 229T183 209T206 154Q206 99 155 83Q152 82 157 78Q196 47 253 47Q347 47 358 135Q358 137 358 138Q360 158 360 209Q360 277 355 301T337 338Q315 358 282 358Q202 358 160 303Q153 294 149 292T130 290Q107 290 102 301Q100 304 100 474V565Z\"></path></g></g></g></g><line x1=\"267.1\" y1=\"65\" x2=\"293.86\" y2=\"65\" stroke=\"currentColor\" stroke-width=\"1.2\" stroke-dasharray=\"3 2\" /><polygon points=\"291.86,61.5 291.86,68.5 297.86,65\" fill=\"currentColor\" /><g data-label=\"+5\" data-anchor=\"middle\" data-x=\"282.480\" data-y=\"79.000\" data-base=\"83.329\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"13.000\" data-w=\"19.097\" data-a=\"8.515\" data-d=\"1.703\" transform=\"translate(272.932 83.329) scale(0.013000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mo\"><path data-c=\"2B\" d=\"M64 232T64 250T87 281H416V444Q416 608 418 612Q426 633 446 633T475 613Q477 608 477 444V281H807Q808 280 811 278T817 274T823 269T827 262T829 251Q829 230 807 221L642 220H477V57Q477 -107 475 -112Q468 -131 446 -131Q425 -131 418 -112Q416 -107 416 57V220H251L87 221Q64 232 64 250Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(894,0)\"><path data-c=\"1D7D3\" d=\"M100 565V605Q100 637 102 646T113 655Q116 655 139 647T202 631T286 623Q332 623 372 631T434 647T459 655Q466 655 469 651T472 643T472 629Q472 613 463 601Q370 487 219 487Q195 487 183 488T169 490T168 433V376Q169 376 174 379T188 387T211 397T244 405T288 409Q390 409 453 352T517 201Q517 106 445 48T253 -11Q169 -11 113 37T57 154Q57 187 79 208T131 229T183 209T206 154Q206 99 155 83Q152 82 157 78Q196 47 253 47Q347 47 358 135Q358 137 358 138Q360 158 360 209Q360 277 355 301T337 338Q315 358 282 358Q202 358 160 303Q153 294 149 292T130 290Q107 290 102 301Q100 304 100 474V565Z\"></path></g></g></g></g><line x1=\"303.86\" y1=\"65\" x2=\"330.62\" y2=\"65\" stroke=\"currentColor\" stroke-width=\"1.2\" stroke-dasharray=\"3 2\" /><polygon points=\"328.62,61.5 328.62,68.5 334.62,65\" fill=\"currentColor\" /><g data-label=\"+5\" data-anchor=\"middle\" data-x=\"319.240\" data-y=\"79.000\" data-base=\"83.329\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"13.000\" data-w=\"19.097\" data-a=\"8.515\" data-d=\"1.703\" transform=\"translate(309.692 83.329) scale(0.013000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mo\"><path data-c=\"2B\" d=\"M64 232T64 250T87 281H416V444Q416 608 418 612Q426 633 446 633T475 613Q477 608 477 444V281H807Q808 280 811 278T817 274T823 269T827 262T829 251Q829 230 807 221L642 220H477V57Q477 -107 475 -112Q468 -131 446 -131Q425 -131 418 -112Q416 -107 416 57V220H251L87 221Q64 232 64 250Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(894,0)\"><path data-c=\"1D7D3\" d=\"M100 565V605Q100 637 102 646T113 655Q116 655 139 647T202 631T286 623Q332 623 372 631T434 647T459 655Q466 655 469 651T472 643T472 629Q472 613 463 601Q370 487 219 487Q195 487 183 488T169 490T168 433V376Q169 376 174 379T188 387T211 397T244 405T288 409Q390 409 453 352T517 201Q517 106 445 48T253 -11Q169 -11 113 37T57 154Q57 187 79 208T131 229T183 209T206 154Q206 99 155 83Q152 82 157 78Q196 47 253 47Q347 47 358 135Q358 137 358 138Q360 158 360 209Q360 277 355 301T337 338Q315 358 282 358Q202 358 160 303Q153 294 149 292T130 290Q107 290 102 301Q100 304 100 474V565Z\"></path></g></g></g></g></svg>",
           "spec": {
             "version": "elem-1",
             "kind": "table",
@@ -2537,8 +2538,471 @@
               5,
               6
             ]
+          }
+        }
+      ]
+    },
+    "01-02": {
+      "sectionSha256": "223838265838efcae357c99d293643fb8c56fc6d29c723078310f57187b9d6af",
+      "figures": [
+        {
+          "id": "f1",
+          "alt": "120을 10×12와 4×30으로 각각 갈라 가지를 뻗은 두 그루의 가지 그림. 두 그루 모두 끝에 소수 2, 2, 2, 3, 5가 남는다.",
+          "size": "wide",
+          "spec": {
+            "version": 2,
+            "theme": "exam-thin",
+            "canvas": {
+              "width": 480,
+              "height": 181
+            },
+            "points": {
+              "leftNode0": [
+                119,
+                24
+              ],
+              "leftNode1": [
+                63,
+                66
+              ],
+              "leftNode2": [
+                165,
+                66
+              ],
+              "leftNode3": [
+                37,
+                108
+              ],
+              "leftNode4": [
+                86,
+                108
+              ],
+              "leftNode5": [
+                130,
+                108
+              ],
+              "leftNode6": [
+                185,
+                108
+              ],
+              "leftNode7": [
+                159,
+                151
+              ],
+              "leftNode8": [
+                211,
+                151
+              ],
+              "leftBranch0_1Start": [
+                107.8,
+                32.4
+              ],
+              "leftBranch0_1End": [
+                74.2,
+                57.6
+              ],
+              "leftBranch0_2Start": [
+                129.339,
+                33.44
+              ],
+              "leftBranch0_2End": [
+                154.661,
+                56.56
+              ],
+              "leftBranch1_3Start": [
+                55.631,
+                77.904
+              ],
+              "leftBranch1_3End": [
+                43.316,
+                97.797
+              ],
+              "leftBranch1_4Start": [
+                69.724,
+                78.279
+              ],
+              "leftBranch1_4End": [
+                80.236,
+                97.475
+              ],
+              "leftBranch2_5Start": [
+                156.037,
+                76.755
+              ],
+              "leftBranch2_5End": [
+                137.682,
+                98.781
+              ],
+              "leftBranch2_6Start": [
+                171.019,
+                78.64
+              ],
+              "leftBranch2_6End": [
+                178.981,
+                95.36
+              ],
+              "leftBranch6_7Start": [
+                177.756,
+                119.98
+              ],
+              "leftBranch6_7End": [
+                165.209,
+                140.731
+              ],
+              "leftBranch6_8Start": [
+                192.244,
+                119.98
+              ],
+              "leftBranch6_8End": [
+                204.791,
+                140.731
+              ],
+              "rightNode0": [
+                360,
+                24
+              ],
+              "rightNode1": [
+                304,
+                66
+              ],
+              "rightNode2": [
+                411,
+                66
+              ],
+              "rightNode3": [
+                278,
+                108
+              ],
+              "rightNode4": [
+                328,
+                108
+              ],
+              "rightNode5": [
+                372,
+                108
+              ],
+              "rightNode6": [
+                429,
+                108
+              ],
+              "rightNode7": [
+                406,
+                151
+              ],
+              "rightNode8": [
+                453,
+                151
+              ],
+              "rightBranch0_1Start": [
+                348.8,
+                32.4
+              ],
+              "rightBranch0_1End": [
+                315.2,
+                57.6
+              ],
+              "rightBranch0_2Start": [
+                370.807,
+                32.9
+              ],
+              "rightBranch0_2End": [
+                400.193,
+                57.1
+              ],
+              "rightBranch1_3Start": [
+                296.631,
+                77.904
+              ],
+              "rightBranch1_3End": [
+                284.316,
+                97.797
+              ],
+              "rightBranch1_4Start": [
+                310.946,
+                78.155
+              ],
+              "rightBranch1_4End": [
+                322.046,
+                97.581
+              ],
+              "rightBranch2_5Start": [
+                401.474,
+                76.259
+              ],
+              "rightBranch2_5End": [
+                380.165,
+                99.206
+              ],
+              "rightBranch2_6Start": [
+                416.515,
+                78.868
+              ],
+              "rightBranch2_6End": [
+                423.485,
+                95.132
+              ],
+              "rightBranch6_7Start": [
+                422.397,
+                120.345
+              ],
+              "rightBranch6_7End": [
+                411.66,
+                140.419
+              ],
+              "rightBranch6_8Start": [
+                435.823,
+                120.225
+              ],
+              "rightBranch6_8End": [
+                447.152,
+                140.522
+              ]
+            },
+            "segments": {
+              "leftBranch0_1": [
+                "leftBranch0_1Start",
+                "leftBranch0_1End"
+              ],
+              "leftBranch0_2": [
+                "leftBranch0_2Start",
+                "leftBranch0_2End"
+              ],
+              "leftBranch1_3": [
+                "leftBranch1_3Start",
+                "leftBranch1_3End"
+              ],
+              "leftBranch1_4": [
+                "leftBranch1_4Start",
+                "leftBranch1_4End"
+              ],
+              "leftBranch2_5": [
+                "leftBranch2_5Start",
+                "leftBranch2_5End"
+              ],
+              "leftBranch2_6": [
+                "leftBranch2_6Start",
+                "leftBranch2_6End"
+              ],
+              "leftBranch6_7": [
+                "leftBranch6_7Start",
+                "leftBranch6_7End"
+              ],
+              "leftBranch6_8": [
+                "leftBranch6_8Start",
+                "leftBranch6_8End"
+              ],
+              "rightBranch0_1": [
+                "rightBranch0_1Start",
+                "rightBranch0_1End"
+              ],
+              "rightBranch0_2": [
+                "rightBranch0_2Start",
+                "rightBranch0_2End"
+              ],
+              "rightBranch1_3": [
+                "rightBranch1_3Start",
+                "rightBranch1_3End"
+              ],
+              "rightBranch1_4": [
+                "rightBranch1_4Start",
+                "rightBranch1_4End"
+              ],
+              "rightBranch2_5": [
+                "rightBranch2_5Start",
+                "rightBranch2_5End"
+              ],
+              "rightBranch2_6": [
+                "rightBranch2_6Start",
+                "rightBranch2_6End"
+              ],
+              "rightBranch6_7": [
+                "rightBranch6_7Start",
+                "rightBranch6_7End"
+              ],
+              "rightBranch6_8": [
+                "rightBranch6_8Start",
+                "rightBranch6_8End"
+              ]
+            },
+            "circles": {
+              "leftPrime3": {
+                "center": "leftNode3",
+                "radius": 12
+              },
+              "leftPrime4": {
+                "center": "leftNode4",
+                "radius": 12
+              },
+              "leftPrime5": {
+                "center": "leftNode5",
+                "radius": 12
+              },
+              "leftPrime7": {
+                "center": "leftNode7",
+                "radius": 12
+              },
+              "leftPrime8": {
+                "center": "leftNode8",
+                "radius": 12
+              },
+              "rightPrime3": {
+                "center": "rightNode3",
+                "radius": 12
+              },
+              "rightPrime4": {
+                "center": "rightNode4",
+                "radius": 12
+              },
+              "rightPrime5": {
+                "center": "rightNode5",
+                "radius": 12
+              },
+              "rightPrime7": {
+                "center": "rightNode7",
+                "radius": 12
+              },
+              "rightPrime8": {
+                "center": "rightNode8",
+                "radius": 12
+              }
+            },
+            "labels": {
+              "leftNode0": {
+                "text": "$120$",
+                "dx": 0,
+                "dy": 0
+              },
+              "leftNode1": {
+                "text": "$10$",
+                "dx": 0,
+                "dy": 0
+              },
+              "leftNode2": {
+                "text": "$12$",
+                "dx": 0,
+                "dy": 0
+              },
+              "leftNode3": {
+                "text": "$2$",
+                "dx": 0,
+                "dy": 0
+              },
+              "leftNode4": {
+                "text": "$5$",
+                "dx": 0,
+                "dy": 0
+              },
+              "leftNode5": {
+                "text": "$2$",
+                "dx": 0,
+                "dy": 0
+              },
+              "leftNode6": {
+                "text": "$6$",
+                "dx": 0,
+                "dy": 0
+              },
+              "leftNode7": {
+                "text": "$2$",
+                "dx": 0,
+                "dy": 0
+              },
+              "leftNode8": {
+                "text": "$3$",
+                "dx": 0,
+                "dy": 0
+              },
+              "rightNode0": {
+                "text": "$120$",
+                "dx": 0,
+                "dy": 0
+              },
+              "rightNode1": {
+                "text": "$4$",
+                "dx": 0,
+                "dy": 0
+              },
+              "rightNode2": {
+                "text": "$30$",
+                "dx": 0,
+                "dy": 0
+              },
+              "rightNode3": {
+                "text": "$2$",
+                "dx": 0,
+                "dy": 0
+              },
+              "rightNode4": {
+                "text": "$2$",
+                "dx": 0,
+                "dy": 0
+              },
+              "rightNode5": {
+                "text": "$5$",
+                "dx": 0,
+                "dy": 0
+              },
+              "rightNode6": {
+                "text": "$6$",
+                "dx": 0,
+                "dy": 0
+              },
+              "rightNode7": {
+                "text": "$2$",
+                "dx": 0,
+                "dy": 0
+              },
+              "rightNode8": {
+                "text": "$3$",
+                "dx": 0,
+                "dy": 0
+              }
+            }
           },
-          "svg": "<svg viewBox=\"0 0 364 88\" xmlns=\"http://www.w3.org/2000/svg\" width=\"94.64mm\" height=\"22.88mm\" fill=\"currentColor\"><rect x=\"8\" y=\"8\" width=\"348\" height=\"24\" rx=\"0\" fill=\"none\" stroke=\"none\" stroke-width=\"0\" /><rect x=\"282.48\" y=\"8\" width=\"36.76\" height=\"24\" rx=\"0\" fill=\"var(--tb-figure-fill)\" stroke=\"none\" stroke-width=\"0\" /><rect x=\"319.24\" y=\"8\" width=\"36.76\" height=\"24\" rx=\"0\" fill=\"var(--tb-figure-fill)\" stroke=\"none\" stroke-width=\"0\" /><rect x=\"8\" y=\"8\" width=\"348\" height=\"24\" rx=\"0\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\" /><text x=\"71.72\" y=\"20\" fill=\"currentColor\" font-size=\"13\" font-family=\"Batang, serif\" font-weight=\"700\" text-anchor=\"middle\" dominant-baseline=\"middle\" data-mj=\"곱하는 수\">곱하는 수</text><g data-label=\"3\" data-anchor=\"middle\" data-x=\"153.810\" data-y=\"20.000\" data-base=\"24.329\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"13.000\" data-w=\"7.475\" data-a=\"8.515\" data-d=\"0.143\" transform=\"translate(150.072 24.329) scale(0.013000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"1D7D1\" d=\"M80 503Q80 565 133 610T274 655Q366 655 421 623T491 538Q493 528 493 510Q493 446 453 407T361 348L376 344Q452 324 489 281T526 184Q526 152 514 121T474 58T392 8T265 -11Q175 -11 111 34T48 152Q50 187 72 209T132 232Q171 232 193 208T216 147Q216 136 214 126T207 108T197 94T187 84T178 77T170 72L168 71Q168 70 179 65T215 54T266 48H270Q331 48 350 105Q358 128 358 185Q358 239 348 268T309 313Q292 321 242 322Q205 322 198 324T191 341V348Q191 366 196 369T232 375Q239 375 247 376T260 377T268 378Q284 383 297 393T326 436T341 517Q341 536 339 547T331 573T308 593T266 600Q248 600 241 599Q214 593 183 576Q234 556 234 503Q234 462 210 444T157 426Q126 426 103 446T80 503Z\"></path></g></g></g></g><g data-label=\"2\" data-anchor=\"middle\" data-x=\"190.570\" data-y=\"20.000\" data-base=\"24.329\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"13.000\" data-w=\"7.475\" data-a=\"8.502\" data-d=\"0.000\" transform=\"translate(186.832 24.329) scale(0.013000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"1D7D0\" d=\"M175 580Q175 578 185 572T205 551T215 510Q215 467 191 449T137 430Q107 430 83 448T58 511Q58 558 91 592T168 640T259 654Q328 654 383 637Q451 610 484 563T517 459Q517 401 482 360T368 262Q340 243 265 184L210 140H274Q416 140 429 145Q439 148 447 186T455 237H517V233Q516 230 501 119Q489 9 486 4V0H57V25Q57 51 58 54Q60 57 109 106T215 214T288 291Q364 377 364 458Q364 515 328 553T231 592Q214 592 201 589T181 584T175 580Z\"></path></g></g></g></g><g data-label=\"1\" data-anchor=\"middle\" data-x=\"227.340\" data-y=\"20.000\" data-base=\"24.329\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"13.000\" data-w=\"7.475\" data-a=\"8.515\" data-d=\"0.000\" transform=\"translate(223.602 24.329) scale(0.013000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"1D7CF\" d=\"M481 0L294 3Q136 3 109 0H96V62H227V304Q227 546 225 546Q169 529 97 529H80V591H97Q231 591 308 647L319 655H333Q355 655 359 644Q361 640 361 351V62H494V0H481Z\"></path></g></g></g></g><g data-label=\"0\" data-anchor=\"middle\" data-x=\"264.100\" data-y=\"20.000\" data-base=\"24.329\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"13.000\" data-w=\"7.475\" data-a=\"8.502\" data-d=\"0.130\" transform=\"translate(260.363 24.329) scale(0.013000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"1D7CE\" d=\"M266 654H280H282Q500 654 524 418Q529 370 529 320Q529 125 456 52Q397 -10 287 -10Q110 -10 63 154Q45 212 45 316Q45 504 113 585Q140 618 185 636T266 654ZM374 548Q347 604 286 604Q247 604 218 575Q197 552 193 511T188 311Q188 159 196 116Q202 87 225 64T287 41Q339 41 367 87Q379 107 382 152T386 329Q386 518 374 548Z\"></path></g></g></g></g><g data-label=\"-1\" data-anchor=\"middle\" data-x=\"300.860\" data-y=\"20.000\" data-base=\"24.329\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"13.000\" data-w=\"19.097\" data-a=\"8.515\" data-d=\"0.000\" transform=\"translate(291.312 24.329) scale(0.013000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mo\"><path data-c=\"2212\" d=\"M119 221Q96 230 96 251T116 279Q121 281 448 281H775Q776 280 779 278T785 274T791 269T795 262T797 251Q797 230 775 221H119Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(894,0)\"><path data-c=\"1D7CF\" d=\"M481 0L294 3Q136 3 109 0H96V62H227V304Q227 546 225 546Q169 529 97 529H80V591H97Q231 591 308 647L319 655H333Q355 655 359 644Q361 640 361 351V62H494V0H481Z\"></path></g></g></g></g><g data-label=\"-2\" data-anchor=\"middle\" data-x=\"337.620\" data-y=\"20.000\" data-base=\"24.329\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"13.000\" data-w=\"19.097\" data-a=\"8.502\" data-d=\"0.000\" transform=\"translate(328.072 24.329) scale(0.013000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mo\"><path data-c=\"2212\" d=\"M119 221Q96 230 96 251T116 279Q121 281 448 281H775Q776 280 779 278T785 274T791 269T795 262T797 251Q797 230 775 221H119Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(894,0)\"><path data-c=\"1D7D0\" d=\"M175 580Q175 578 185 572T205 551T215 510Q215 467 191 449T137 430Q107 430 83 448T58 511Q58 558 91 592T168 640T259 654Q328 654 383 637Q451 610 484 563T517 459Q517 401 482 360T368 262Q340 243 265 184L210 140H274Q416 140 429 145Q439 148 447 186T455 237H517V233Q516 230 501 119Q489 9 486 4V0H57V25Q57 51 58 54Q60 57 109 106T215 214T288 291Q364 377 364 458Q364 515 328 553T231 592Q214 592 201 589T181 584T175 580Z\"></path></g></g></g></g><rect x=\"8\" y=\"32\" width=\"348\" height=\"24\" rx=\"0\" fill=\"none\" stroke=\"none\" stroke-width=\"0\" /><rect x=\"282.48\" y=\"32\" width=\"36.76\" height=\"24\" rx=\"0\" fill=\"var(--tb-figure-fill)\" stroke=\"none\" stroke-width=\"0\" /><rect x=\"319.24\" y=\"32\" width=\"36.76\" height=\"24\" rx=\"0\" fill=\"var(--tb-figure-fill)\" stroke=\"none\" stroke-width=\"0\" /><rect x=\"8\" y=\"32\" width=\"348\" height=\"24\" rx=\"0\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\" /><text x=\"71.72\" y=\"44\" fill=\"currentColor\" font-size=\"13\" font-family=\"Batang, serif\" font-weight=\"700\" text-anchor=\"middle\" dominant-baseline=\"middle\" data-mj=\"(-5)×(곱하는 수)\">(-5)×(곱하는 수)</text><g data-label=\"-15\" data-anchor=\"middle\" data-x=\"153.810\" data-y=\"44.000\" data-base=\"48.329\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"13.000\" data-w=\"26.572\" data-a=\"8.515\" data-d=\"0.143\" transform=\"translate(140.524 48.329) scale(0.013000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mo\"><path data-c=\"2212\" d=\"M119 221Q96 230 96 251T116 279Q121 281 448 281H775Q776 280 779 278T785 274T791 269T795 262T797 251Q797 230 775 221H119Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(894,0)\"><path data-c=\"1D7CF\" d=\"M481 0L294 3Q136 3 109 0H96V62H227V304Q227 546 225 546Q169 529 97 529H80V591H97Q231 591 308 647L319 655H333Q355 655 359 644Q361 640 361 351V62H494V0H481Z\"></path><path data-c=\"1D7D3\" d=\"M100 565V605Q100 637 102 646T113 655Q116 655 139 647T202 631T286 623Q332 623 372 631T434 647T459 655Q466 655 469 651T472 643T472 629Q472 613 463 601Q370 487 219 487Q195 487 183 488T169 490T168 433V376Q169 376 174 379T188 387T211 397T244 405T288 409Q390 409 453 352T517 201Q517 106 445 48T253 -11Q169 -11 113 37T57 154Q57 187 79 208T131 229T183 209T206 154Q206 99 155 83Q152 82 157 78Q196 47 253 47Q347 47 358 135Q358 137 358 138Q360 158 360 209Q360 277 355 301T337 338Q315 358 282 358Q202 358 160 303Q153 294 149 292T130 290Q107 290 102 301Q100 304 100 474V565Z\" transform=\"translate(575,0)\"></path></g></g></g></g><g data-label=\"-10\" data-anchor=\"middle\" data-x=\"190.570\" data-y=\"44.000\" data-base=\"48.329\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"13.000\" data-w=\"26.572\" data-a=\"8.515\" data-d=\"0.130\" transform=\"translate(177.284 48.329) scale(0.013000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mo\"><path data-c=\"2212\" d=\"M119 221Q96 230 96 251T116 279Q121 281 448 281H775Q776 280 779 278T785 274T791 269T795 262T797 251Q797 230 775 221H119Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(894,0)\"><path data-c=\"1D7CF\" d=\"M481 0L294 3Q136 3 109 0H96V62H227V304Q227 546 225 546Q169 529 97 529H80V591H97Q231 591 308 647L319 655H333Q355 655 359 644Q361 640 361 351V62H494V0H481Z\"></path><path data-c=\"1D7CE\" d=\"M266 654H280H282Q500 654 524 418Q529 370 529 320Q529 125 456 52Q397 -10 287 -10Q110 -10 63 154Q45 212 45 316Q45 504 113 585Q140 618 185 636T266 654ZM374 548Q347 604 286 604Q247 604 218 575Q197 552 193 511T188 311Q188 159 196 116Q202 87 225 64T287 41Q339 41 367 87Q379 107 382 152T386 329Q386 518 374 548Z\" transform=\"translate(575,0)\"></path></g></g></g></g><g data-label=\"-5\" data-anchor=\"middle\" data-x=\"227.340\" data-y=\"44.000\" data-base=\"48.329\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"13.000\" data-w=\"19.097\" data-a=\"8.515\" data-d=\"0.143\" transform=\"translate(217.792 48.329) scale(0.013000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mo\"><path data-c=\"2212\" d=\"M119 221Q96 230 96 251T116 279Q121 281 448 281H775Q776 280 779 278T785 274T791 269T795 262T797 251Q797 230 775 221H119Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(894,0)\"><path data-c=\"1D7D3\" d=\"M100 565V605Q100 637 102 646T113 655Q116 655 139 647T202 631T286 623Q332 623 372 631T434 647T459 655Q466 655 469 651T472 643T472 629Q472 613 463 601Q370 487 219 487Q195 487 183 488T169 490T168 433V376Q169 376 174 379T188 387T211 397T244 405T288 409Q390 409 453 352T517 201Q517 106 445 48T253 -11Q169 -11 113 37T57 154Q57 187 79 208T131 229T183 209T206 154Q206 99 155 83Q152 82 157 78Q196 47 253 47Q347 47 358 135Q358 137 358 138Q360 158 360 209Q360 277 355 301T337 338Q315 358 282 358Q202 358 160 303Q153 294 149 292T130 290Q107 290 102 301Q100 304 100 474V565Z\"></path></g></g></g></g><g data-label=\"0\" data-anchor=\"middle\" data-x=\"264.100\" data-y=\"44.000\" data-base=\"48.329\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"13.000\" data-w=\"7.475\" data-a=\"8.502\" data-d=\"0.130\" transform=\"translate(260.363 48.329) scale(0.013000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"1D7CE\" d=\"M266 654H280H282Q500 654 524 418Q529 370 529 320Q529 125 456 52Q397 -10 287 -10Q110 -10 63 154Q45 212 45 316Q45 504 113 585Q140 618 185 636T266 654ZM374 548Q347 604 286 604Q247 604 218 575Q197 552 193 511T188 311Q188 159 196 116Q202 87 225 64T287 41Q339 41 367 87Q379 107 382 152T386 329Q386 518 374 548Z\"></path></g></g></g></g><g data-label=\"?\" data-anchor=\"middle\" data-x=\"300.860\" data-y=\"44.000\" data-base=\"48.329\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"13.000\" data-w=\"7.059\" data-a=\"9.100\" data-d=\"0.000\" transform=\"translate(297.331 48.329) scale(0.013000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mo\"><path data-c=\"3F\" d=\"M65 570Q65 628 119 664T259 700Q326 700 372 688T440 654T469 613T478 569Q478 505 412 465Q287 391 287 294V283Q287 250 284 244T263 237H256H249Q232 237 229 242T225 272V287Q227 364 253 418Q274 463 311 504Q335 530 335 575Q335 622 323 635T259 648Q231 648 209 644T179 636T170 630L172 628Q174 627 177 625T183 620T190 611T197 601T202 587T204 570Q204 539 185 519T134 499Q105 499 85 517T65 570ZM171 86Q171 125 197 148T258 171Q292 169 316 146T340 86Q340 48 316 25T256 1Q218 1 195 24T171 86Z\"></path></g></g></g></g><g data-label=\"?\" data-anchor=\"middle\" data-x=\"337.620\" data-y=\"44.000\" data-base=\"48.329\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"13.000\" data-w=\"7.059\" data-a=\"9.100\" data-d=\"0.000\" transform=\"translate(334.091 48.329) scale(0.013000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mo\"><path data-c=\"3F\" d=\"M65 570Q65 628 119 664T259 700Q326 700 372 688T440 654T469 613T478 569Q478 505 412 465Q287 391 287 294V283Q287 250 284 244T263 237H256H249Q232 237 229 242T225 272V287Q227 364 253 418Q274 463 311 504Q335 530 335 575Q335 622 323 635T259 648Q231 648 209 644T179 636T170 630L172 628Q174 627 177 625T183 620T190 611T197 601T202 587T204 570Q204 539 185 519T134 499Q105 499 85 517T65 570ZM171 86Q171 125 197 148T258 171Q292 169 316 146T340 86Q340 48 316 25T256 1Q218 1 195 24T171 86Z\"></path></g></g></g></g><line x1=\"135.43\" y1=\"8\" x2=\"135.43\" y2=\"56\" stroke=\"currentColor\" stroke-width=\"1\" /><line x1=\"172.19\" y1=\"8\" x2=\"172.19\" y2=\"56\" stroke=\"currentColor\" stroke-width=\"1\" /><line x1=\"208.95\" y1=\"8\" x2=\"208.95\" y2=\"56\" stroke=\"currentColor\" stroke-width=\"1\" /><line x1=\"245.72\" y1=\"8\" x2=\"245.72\" y2=\"56\" stroke=\"currentColor\" stroke-width=\"1\" /><line x1=\"282.48\" y1=\"8\" x2=\"282.48\" y2=\"56\" stroke=\"currentColor\" stroke-width=\"1\" /><line x1=\"319.24\" y1=\"8\" x2=\"319.24\" y2=\"56\" stroke=\"currentColor\" stroke-width=\"1\" /><line x1=\"156.81\" y1=\"65\" x2=\"183.57\" y2=\"65\" stroke=\"currentColor\" stroke-width=\"1.2\" /><polygon points=\"181.57,61.5 181.57,68.5 187.57,65\" fill=\"currentColor\" /><g data-label=\"+5\" data-anchor=\"middle\" data-x=\"172.190\" data-y=\"79.000\" data-base=\"83.329\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"13.000\" data-w=\"19.097\" data-a=\"8.515\" data-d=\"1.703\" transform=\"translate(162.642 83.329) scale(0.013000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mo\"><path data-c=\"2B\" d=\"M64 232T64 250T87 281H416V444Q416 608 418 612Q426 633 446 633T475 613Q477 608 477 444V281H807Q808 280 811 278T817 274T823 269T827 262T829 251Q829 230 807 221L642 220H477V57Q477 -107 475 -112Q468 -131 446 -131Q425 -131 418 -112Q416 -107 416 57V220H251L87 221Q64 232 64 250Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(894,0)\"><path data-c=\"1D7D3\" d=\"M100 565V605Q100 637 102 646T113 655Q116 655 139 647T202 631T286 623Q332 623 372 631T434 647T459 655Q466 655 469 651T472 643T472 629Q472 613 463 601Q370 487 219 487Q195 487 183 488T169 490T168 433V376Q169 376 174 379T188 387T211 397T244 405T288 409Q390 409 453 352T517 201Q517 106 445 48T253 -11Q169 -11 113 37T57 154Q57 187 79 208T131 229T183 209T206 154Q206 99 155 83Q152 82 157 78Q196 47 253 47Q347 47 358 135Q358 137 358 138Q360 158 360 209Q360 277 355 301T337 338Q315 358 282 358Q202 358 160 303Q153 294 149 292T130 290Q107 290 102 301Q100 304 100 474V565Z\"></path></g></g></g></g><line x1=\"193.57\" y1=\"65\" x2=\"220.34\" y2=\"65\" stroke=\"currentColor\" stroke-width=\"1.2\" /><polygon points=\"218.34,61.5 218.34,68.5 224.34,65\" fill=\"currentColor\" /><g data-label=\"+5\" data-anchor=\"middle\" data-x=\"208.950\" data-y=\"79.000\" data-base=\"83.329\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"13.000\" data-w=\"19.097\" data-a=\"8.515\" data-d=\"1.703\" transform=\"translate(199.401 83.329) scale(0.013000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mo\"><path data-c=\"2B\" d=\"M64 232T64 250T87 281H416V444Q416 608 418 612Q426 633 446 633T475 613Q477 608 477 444V281H807Q808 280 811 278T817 274T823 269T827 262T829 251Q829 230 807 221L642 220H477V57Q477 -107 475 -112Q468 -131 446 -131Q425 -131 418 -112Q416 -107 416 57V220H251L87 221Q64 232 64 250Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(894,0)\"><path data-c=\"1D7D3\" d=\"M100 565V605Q100 637 102 646T113 655Q116 655 139 647T202 631T286 623Q332 623 372 631T434 647T459 655Q466 655 469 651T472 643T472 629Q472 613 463 601Q370 487 219 487Q195 487 183 488T169 490T168 433V376Q169 376 174 379T188 387T211 397T244 405T288 409Q390 409 453 352T517 201Q517 106 445 48T253 -11Q169 -11 113 37T57 154Q57 187 79 208T131 229T183 209T206 154Q206 99 155 83Q152 82 157 78Q196 47 253 47Q347 47 358 135Q358 137 358 138Q360 158 360 209Q360 277 355 301T337 338Q315 358 282 358Q202 358 160 303Q153 294 149 292T130 290Q107 290 102 301Q100 304 100 474V565Z\"></path></g></g></g></g><line x1=\"230.34\" y1=\"65\" x2=\"257.1\" y2=\"65\" stroke=\"currentColor\" stroke-width=\"1.2\" /><polygon points=\"255.1,61.5 255.1,68.5 261.1,65\" fill=\"currentColor\" /><g data-label=\"+5\" data-anchor=\"middle\" data-x=\"245.720\" data-y=\"79.000\" data-base=\"83.329\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"13.000\" data-w=\"19.097\" data-a=\"8.515\" data-d=\"1.703\" transform=\"translate(236.172 83.329) scale(0.013000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mo\"><path data-c=\"2B\" d=\"M64 232T64 250T87 281H416V444Q416 608 418 612Q426 633 446 633T475 613Q477 608 477 444V281H807Q808 280 811 278T817 274T823 269T827 262T829 251Q829 230 807 221L642 220H477V57Q477 -107 475 -112Q468 -131 446 -131Q425 -131 418 -112Q416 -107 416 57V220H251L87 221Q64 232 64 250Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(894,0)\"><path data-c=\"1D7D3\" d=\"M100 565V605Q100 637 102 646T113 655Q116 655 139 647T202 631T286 623Q332 623 372 631T434 647T459 655Q466 655 469 651T472 643T472 629Q472 613 463 601Q370 487 219 487Q195 487 183 488T169 490T168 433V376Q169 376 174 379T188 387T211 397T244 405T288 409Q390 409 453 352T517 201Q517 106 445 48T253 -11Q169 -11 113 37T57 154Q57 187 79 208T131 229T183 209T206 154Q206 99 155 83Q152 82 157 78Q196 47 253 47Q347 47 358 135Q358 137 358 138Q360 158 360 209Q360 277 355 301T337 338Q315 358 282 358Q202 358 160 303Q153 294 149 292T130 290Q107 290 102 301Q100 304 100 474V565Z\"></path></g></g></g></g><line x1=\"267.1\" y1=\"65\" x2=\"293.86\" y2=\"65\" stroke=\"currentColor\" stroke-width=\"1.2\" stroke-dasharray=\"3 2\" /><polygon points=\"291.86,61.5 291.86,68.5 297.86,65\" fill=\"currentColor\" /><g data-label=\"+5\" data-anchor=\"middle\" data-x=\"282.480\" data-y=\"79.000\" data-base=\"83.329\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"13.000\" data-w=\"19.097\" data-a=\"8.515\" data-d=\"1.703\" transform=\"translate(272.932 83.329) scale(0.013000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mo\"><path data-c=\"2B\" d=\"M64 232T64 250T87 281H416V444Q416 608 418 612Q426 633 446 633T475 613Q477 608 477 444V281H807Q808 280 811 278T817 274T823 269T827 262T829 251Q829 230 807 221L642 220H477V57Q477 -107 475 -112Q468 -131 446 -131Q425 -131 418 -112Q416 -107 416 57V220H251L87 221Q64 232 64 250Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(894,0)\"><path data-c=\"1D7D3\" d=\"M100 565V605Q100 637 102 646T113 655Q116 655 139 647T202 631T286 623Q332 623 372 631T434 647T459 655Q466 655 469 651T472 643T472 629Q472 613 463 601Q370 487 219 487Q195 487 183 488T169 490T168 433V376Q169 376 174 379T188 387T211 397T244 405T288 409Q390 409 453 352T517 201Q517 106 445 48T253 -11Q169 -11 113 37T57 154Q57 187 79 208T131 229T183 209T206 154Q206 99 155 83Q152 82 157 78Q196 47 253 47Q347 47 358 135Q358 137 358 138Q360 158 360 209Q360 277 355 301T337 338Q315 358 282 358Q202 358 160 303Q153 294 149 292T130 290Q107 290 102 301Q100 304 100 474V565Z\"></path></g></g></g></g><line x1=\"303.86\" y1=\"65\" x2=\"330.62\" y2=\"65\" stroke=\"currentColor\" stroke-width=\"1.2\" stroke-dasharray=\"3 2\" /><polygon points=\"328.62,61.5 328.62,68.5 334.62,65\" fill=\"currentColor\" /><g data-label=\"+5\" data-anchor=\"middle\" data-x=\"319.240\" data-y=\"79.000\" data-base=\"83.329\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"13.000\" data-w=\"19.097\" data-a=\"8.515\" data-d=\"1.703\" transform=\"translate(309.692 83.329) scale(0.013000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mo\"><path data-c=\"2B\" d=\"M64 232T64 250T87 281H416V444Q416 608 418 612Q426 633 446 633T475 613Q477 608 477 444V281H807Q808 280 811 278T817 274T823 269T827 262T829 251Q829 230 807 221L642 220H477V57Q477 -107 475 -112Q468 -131 446 -131Q425 -131 418 -112Q416 -107 416 57V220H251L87 221Q64 232 64 250Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(894,0)\"><path data-c=\"1D7D3\" d=\"M100 565V605Q100 637 102 646T113 655Q116 655 139 647T202 631T286 623Q332 623 372 631T434 647T459 655Q466 655 469 651T472 643T472 629Q472 613 463 601Q370 487 219 487Q195 487 183 488T169 490T168 433V376Q169 376 174 379T188 387T211 397T244 405T288 409Q390 409 453 352T517 201Q517 106 445 48T253 -11Q169 -11 113 37T57 154Q57 187 79 208T131 229T183 209T206 154Q206 99 155 83Q152 82 157 78Q196 47 253 47Q347 47 358 135Q358 137 358 138Q360 158 360 209Q360 277 355 301T337 338Q315 358 282 358Q202 358 160 303Q153 294 149 292T130 290Q107 290 102 301Q100 304 100 474V565Z\"></path></g></g></g></g></svg>"
+          "svg": "<svg viewBox=\"0 0 480 181\" xmlns=\"http://www.w3.org/2000/svg\" width=\"124.8mm\" height=\"47.06mm\" fill=\"currentColor\">\n  \n  <g>\n    <circle cx=\"37\" cy=\"108\" r=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" />\n    <circle cx=\"86\" cy=\"108\" r=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" />\n    <circle cx=\"130\" cy=\"108\" r=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" />\n    <circle cx=\"159\" cy=\"151\" r=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" />\n    <circle cx=\"211\" cy=\"151\" r=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" />\n    <circle cx=\"278\" cy=\"108\" r=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" />\n    <circle cx=\"328\" cy=\"108\" r=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" />\n    <circle cx=\"372\" cy=\"108\" r=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" />\n    <circle cx=\"406\" cy=\"151\" r=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" />\n    <circle cx=\"453\" cy=\"151\" r=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" />\n    <line x1=\"107.8\" y1=\"32.4\" x2=\"74.2\" y2=\"57.6\" stroke=\"currentColor\" stroke-width=\"1.9\" />\n    <line x1=\"129.339\" y1=\"33.44\" x2=\"154.661\" y2=\"56.56\" stroke=\"currentColor\" stroke-width=\"1.9\" />\n    <line x1=\"55.631\" y1=\"77.904\" x2=\"43.316\" y2=\"97.797\" stroke=\"currentColor\" stroke-width=\"1.9\" />\n    <line x1=\"69.724\" y1=\"78.279\" x2=\"80.236\" y2=\"97.475\" stroke=\"currentColor\" stroke-width=\"1.9\" />\n    <line x1=\"156.037\" y1=\"76.755\" x2=\"137.682\" y2=\"98.781\" stroke=\"currentColor\" stroke-width=\"1.9\" />\n    <line x1=\"171.019\" y1=\"78.64\" x2=\"178.981\" y2=\"95.36\" stroke=\"currentColor\" stroke-width=\"1.9\" />\n    <line x1=\"177.756\" y1=\"119.98\" x2=\"165.209\" y2=\"140.731\" stroke=\"currentColor\" stroke-width=\"1.9\" />\n    <line x1=\"192.244\" y1=\"119.98\" x2=\"204.791\" y2=\"140.731\" stroke=\"currentColor\" stroke-width=\"1.9\" />\n    <line x1=\"348.8\" y1=\"32.4\" x2=\"315.2\" y2=\"57.6\" stroke=\"currentColor\" stroke-width=\"1.9\" />\n    <line x1=\"370.807\" y1=\"32.9\" x2=\"400.193\" y2=\"57.1\" stroke=\"currentColor\" stroke-width=\"1.9\" />\n    <line x1=\"296.631\" y1=\"77.904\" x2=\"284.316\" y2=\"97.797\" stroke=\"currentColor\" stroke-width=\"1.9\" />\n    <line x1=\"310.946\" y1=\"78.155\" x2=\"322.046\" y2=\"97.581\" stroke=\"currentColor\" stroke-width=\"1.9\" />\n    <line x1=\"401.474\" y1=\"76.259\" x2=\"380.165\" y2=\"99.206\" stroke=\"currentColor\" stroke-width=\"1.9\" />\n    <line x1=\"416.515\" y1=\"78.868\" x2=\"423.485\" y2=\"95.132\" stroke=\"currentColor\" stroke-width=\"1.9\" />\n    <line x1=\"422.397\" y1=\"120.345\" x2=\"411.66\" y2=\"140.419\" stroke=\"currentColor\" stroke-width=\"1.9\" />\n    <line x1=\"435.823\" y1=\"120.225\" x2=\"447.152\" y2=\"140.522\" stroke=\"currentColor\" stroke-width=\"1.9\" />\n  </g>\n  <g>\n    \n  </g>\n  <g>\n    <g data-label=\"$120$\" data-anchor=\"middle\" data-x=\"119.000\" data-y=\"29.376\" data-base=\"29.376\" data-px=\"119.000\" data-py=\"24.000\" data-fs=\"16.800\" data-w=\"25.200\" data-a=\"11.189\" data-d=\"0.370\" transform=\"translate(106.400 29.376) scale(0.016800)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"31\" d=\"M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z\"></path><path data-c=\"32\" d=\"M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z\" transform=\"translate(500,0)\"></path><path data-c=\"30\" d=\"M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z\" transform=\"translate(1000,0)\"></path></g></g></g></g>\n    <g data-label=\"$10$\" data-anchor=\"middle\" data-x=\"63.000\" data-y=\"71.376\" data-base=\"71.376\" data-px=\"63.000\" data-py=\"66.000\" data-fs=\"16.800\" data-w=\"16.800\" data-a=\"11.189\" data-d=\"0.370\" transform=\"translate(54.600 71.376) scale(0.016800)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"31\" d=\"M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z\"></path><path data-c=\"30\" d=\"M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z\" transform=\"translate(500,0)\"></path></g></g></g></g>\n    <g data-label=\"$12$\" data-anchor=\"middle\" data-x=\"165.000\" data-y=\"71.376\" data-base=\"71.376\" data-px=\"165.000\" data-py=\"66.000\" data-fs=\"16.800\" data-w=\"16.800\" data-a=\"11.189\" data-d=\"0.000\" transform=\"translate(156.600 71.376) scale(0.016800)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"31\" d=\"M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z\"></path><path data-c=\"32\" d=\"M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z\" transform=\"translate(500,0)\"></path></g></g></g></g>\n    <g data-label=\"$2$\" data-anchor=\"middle\" data-x=\"37.000\" data-y=\"113.376\" data-base=\"113.376\" data-px=\"37.000\" data-py=\"108.000\" data-fs=\"16.800\" data-w=\"8.400\" data-a=\"11.189\" data-d=\"0.000\" transform=\"translate(32.800 113.376) scale(0.016800)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"32\" d=\"M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z\"></path></g></g></g></g>\n    <g data-label=\"$5$\" data-anchor=\"middle\" data-x=\"86.000\" data-y=\"113.376\" data-base=\"113.376\" data-px=\"86.000\" data-py=\"108.000\" data-fs=\"16.800\" data-w=\"8.400\" data-a=\"11.189\" data-d=\"0.370\" transform=\"translate(81.800 113.376) scale(0.016800)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"35\" d=\"M164 157Q164 133 148 117T109 101H102Q148 22 224 22Q294 22 326 82Q345 115 345 210Q345 313 318 349Q292 382 260 382H254Q176 382 136 314Q132 307 129 306T114 304Q97 304 95 310Q93 314 93 485V614Q93 664 98 664Q100 666 102 666Q103 666 123 658T178 642T253 634Q324 634 389 662Q397 666 402 666Q410 666 410 648V635Q328 538 205 538Q174 538 149 544L139 546V374Q158 388 169 396T205 412T256 420Q337 420 393 355T449 201Q449 109 385 44T229 -22Q148 -22 99 32T50 154Q50 178 61 192T84 210T107 214Q132 214 148 197T164 157Z\"></path></g></g></g></g>\n    <g data-label=\"$2$\" data-anchor=\"middle\" data-x=\"130.000\" data-y=\"113.376\" data-base=\"113.376\" data-px=\"130.000\" data-py=\"108.000\" data-fs=\"16.800\" data-w=\"8.400\" data-a=\"11.189\" data-d=\"0.000\" transform=\"translate(125.800 113.376) scale(0.016800)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"32\" d=\"M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z\"></path></g></g></g></g>\n    <g data-label=\"$6$\" data-anchor=\"middle\" data-x=\"185.000\" data-y=\"113.376\" data-base=\"113.376\" data-px=\"185.000\" data-py=\"108.000\" data-fs=\"16.800\" data-w=\"8.400\" data-a=\"11.189\" data-d=\"0.370\" transform=\"translate(180.800 113.376) scale(0.016800)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"36\" d=\"M42 313Q42 476 123 571T303 666Q372 666 402 630T432 550Q432 525 418 510T379 495Q356 495 341 509T326 548Q326 592 373 601Q351 623 311 626Q240 626 194 566Q147 500 147 364L148 360Q153 366 156 373Q197 433 263 433H267Q313 433 348 414Q372 400 396 374T435 317Q456 268 456 210V192Q456 169 451 149Q440 90 387 34T253 -22Q225 -22 199 -14T143 16T92 75T56 172T42 313ZM257 397Q227 397 205 380T171 335T154 278T148 216Q148 133 160 97T198 39Q222 21 251 21Q302 21 329 59Q342 77 347 104T352 209Q352 289 347 316T329 361Q302 397 257 397Z\"></path></g></g></g></g>\n    <g data-label=\"$2$\" data-anchor=\"middle\" data-x=\"159.000\" data-y=\"156.376\" data-base=\"156.376\" data-px=\"159.000\" data-py=\"151.000\" data-fs=\"16.800\" data-w=\"8.400\" data-a=\"11.189\" data-d=\"0.000\" transform=\"translate(154.800 156.376) scale(0.016800)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"32\" d=\"M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z\"></path></g></g></g></g>\n    <g data-label=\"$3$\" data-anchor=\"middle\" data-x=\"211.000\" data-y=\"156.376\" data-base=\"156.376\" data-px=\"211.000\" data-py=\"151.000\" data-fs=\"16.800\" data-w=\"8.400\" data-a=\"11.172\" data-d=\"0.370\" transform=\"translate(206.800 156.376) scale(0.016800)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"33\" d=\"M127 463Q100 463 85 480T69 524Q69 579 117 622T233 665Q268 665 277 664Q351 652 390 611T430 522Q430 470 396 421T302 350L299 348Q299 347 308 345T337 336T375 315Q457 262 457 175Q457 96 395 37T238 -22Q158 -22 100 21T42 130Q42 158 60 175T105 193Q133 193 151 175T169 130Q169 119 166 110T159 94T148 82T136 74T126 70T118 67L114 66Q165 21 238 21Q293 21 321 74Q338 107 338 175V195Q338 290 274 322Q259 328 213 329L171 330L168 332Q166 335 166 348Q166 366 174 366Q202 366 232 371Q266 376 294 413T322 525V533Q322 590 287 612Q265 626 240 626Q208 626 181 615T143 592T132 580H135Q138 579 143 578T153 573T165 566T175 555T183 540T186 520Q186 498 172 481T127 463Z\"></path></g></g></g></g>\n    <g data-label=\"$120$\" data-anchor=\"middle\" data-x=\"360.000\" data-y=\"29.376\" data-base=\"29.376\" data-px=\"360.000\" data-py=\"24.000\" data-fs=\"16.800\" data-w=\"25.200\" data-a=\"11.189\" data-d=\"0.370\" transform=\"translate(347.400 29.376) scale(0.016800)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"31\" d=\"M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z\"></path><path data-c=\"32\" d=\"M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z\" transform=\"translate(500,0)\"></path><path data-c=\"30\" d=\"M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z\" transform=\"translate(1000,0)\"></path></g></g></g></g>\n    <g data-label=\"$4$\" data-anchor=\"middle\" data-x=\"304.000\" data-y=\"71.376\" data-base=\"71.376\" data-px=\"304.000\" data-py=\"66.000\" data-fs=\"16.800\" data-w=\"8.400\" data-a=\"11.374\" data-d=\"0.000\" transform=\"translate(299.800 71.376) scale(0.016800)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"34\" d=\"M462 0Q444 3 333 3Q217 3 199 0H190V46H221Q241 46 248 46T265 48T279 53T286 61Q287 63 287 115V165H28V211L179 442Q332 674 334 675Q336 677 355 677H373L379 671V211H471V165H379V114Q379 73 379 66T385 54Q393 47 442 46H471V0H462ZM293 211V545L74 212L183 211H293Z\"></path></g></g></g></g>\n    <g data-label=\"$30$\" data-anchor=\"middle\" data-x=\"411.000\" data-y=\"71.376\" data-base=\"71.376\" data-px=\"411.000\" data-py=\"66.000\" data-fs=\"16.800\" data-w=\"16.800\" data-a=\"11.189\" data-d=\"0.370\" transform=\"translate(402.600 71.376) scale(0.016800)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"33\" d=\"M127 463Q100 463 85 480T69 524Q69 579 117 622T233 665Q268 665 277 664Q351 652 390 611T430 522Q430 470 396 421T302 350L299 348Q299 347 308 345T337 336T375 315Q457 262 457 175Q457 96 395 37T238 -22Q158 -22 100 21T42 130Q42 158 60 175T105 193Q133 193 151 175T169 130Q169 119 166 110T159 94T148 82T136 74T126 70T118 67L114 66Q165 21 238 21Q293 21 321 74Q338 107 338 175V195Q338 290 274 322Q259 328 213 329L171 330L168 332Q166 335 166 348Q166 366 174 366Q202 366 232 371Q266 376 294 413T322 525V533Q322 590 287 612Q265 626 240 626Q208 626 181 615T143 592T132 580H135Q138 579 143 578T153 573T165 566T175 555T183 540T186 520Q186 498 172 481T127 463Z\"></path><path data-c=\"30\" d=\"M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z\" transform=\"translate(500,0)\"></path></g></g></g></g>\n    <g data-label=\"$2$\" data-anchor=\"middle\" data-x=\"278.000\" data-y=\"113.376\" data-base=\"113.376\" data-px=\"278.000\" data-py=\"108.000\" data-fs=\"16.800\" data-w=\"8.400\" data-a=\"11.189\" data-d=\"0.000\" transform=\"translate(273.800 113.376) scale(0.016800)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"32\" d=\"M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z\"></path></g></g></g></g>\n    <g data-label=\"$2$\" data-anchor=\"middle\" data-x=\"328.000\" data-y=\"113.376\" data-base=\"113.376\" data-px=\"328.000\" data-py=\"108.000\" data-fs=\"16.800\" data-w=\"8.400\" data-a=\"11.189\" data-d=\"0.000\" transform=\"translate(323.800 113.376) scale(0.016800)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"32\" d=\"M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z\"></path></g></g></g></g>\n    <g data-label=\"$5$\" data-anchor=\"middle\" data-x=\"372.000\" data-y=\"113.376\" data-base=\"113.376\" data-px=\"372.000\" data-py=\"108.000\" data-fs=\"16.800\" data-w=\"8.400\" data-a=\"11.189\" data-d=\"0.370\" transform=\"translate(367.800 113.376) scale(0.016800)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"35\" d=\"M164 157Q164 133 148 117T109 101H102Q148 22 224 22Q294 22 326 82Q345 115 345 210Q345 313 318 349Q292 382 260 382H254Q176 382 136 314Q132 307 129 306T114 304Q97 304 95 310Q93 314 93 485V614Q93 664 98 664Q100 666 102 666Q103 666 123 658T178 642T253 634Q324 634 389 662Q397 666 402 666Q410 666 410 648V635Q328 538 205 538Q174 538 149 544L139 546V374Q158 388 169 396T205 412T256 420Q337 420 393 355T449 201Q449 109 385 44T229 -22Q148 -22 99 32T50 154Q50 178 61 192T84 210T107 214Q132 214 148 197T164 157Z\"></path></g></g></g></g>\n    <g data-label=\"$6$\" data-anchor=\"middle\" data-x=\"429.000\" data-y=\"113.376\" data-base=\"113.376\" data-px=\"429.000\" data-py=\"108.000\" data-fs=\"16.800\" data-w=\"8.400\" data-a=\"11.189\" data-d=\"0.370\" transform=\"translate(424.800 113.376) scale(0.016800)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"36\" d=\"M42 313Q42 476 123 571T303 666Q372 666 402 630T432 550Q432 525 418 510T379 495Q356 495 341 509T326 548Q326 592 373 601Q351 623 311 626Q240 626 194 566Q147 500 147 364L148 360Q153 366 156 373Q197 433 263 433H267Q313 433 348 414Q372 400 396 374T435 317Q456 268 456 210V192Q456 169 451 149Q440 90 387 34T253 -22Q225 -22 199 -14T143 16T92 75T56 172T42 313ZM257 397Q227 397 205 380T171 335T154 278T148 216Q148 133 160 97T198 39Q222 21 251 21Q302 21 329 59Q342 77 347 104T352 209Q352 289 347 316T329 361Q302 397 257 397Z\"></path></g></g></g></g>\n    <g data-label=\"$2$\" data-anchor=\"middle\" data-x=\"406.000\" data-y=\"156.376\" data-base=\"156.376\" data-px=\"406.000\" data-py=\"151.000\" data-fs=\"16.800\" data-w=\"8.400\" data-a=\"11.189\" data-d=\"0.000\" transform=\"translate(401.800 156.376) scale(0.016800)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"32\" d=\"M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z\"></path></g></g></g></g>\n    <g data-label=\"$3$\" data-anchor=\"middle\" data-x=\"453.000\" data-y=\"156.376\" data-base=\"156.376\" data-px=\"453.000\" data-py=\"151.000\" data-fs=\"16.800\" data-w=\"8.400\" data-a=\"11.172\" data-d=\"0.370\" transform=\"translate(448.800 156.376) scale(0.016800)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"33\" d=\"M127 463Q100 463 85 480T69 524Q69 579 117 622T233 665Q268 665 277 664Q351 652 390 611T430 522Q430 470 396 421T302 350L299 348Q299 347 308 345T337 336T375 315Q457 262 457 175Q457 96 395 37T238 -22Q158 -22 100 21T42 130Q42 158 60 175T105 193Q133 193 151 175T169 130Q169 119 166 110T159 94T148 82T136 74T126 70T118 67L114 66Q165 21 238 21Q293 21 321 74Q338 107 338 175V195Q338 290 274 322Q259 328 213 329L171 330L168 332Q166 335 166 348Q166 366 174 366Q202 366 232 371Q266 376 294 413T322 525V533Q322 590 287 612Q265 626 240 626Q208 626 181 615T143 592T132 580H135Q138 579 143 578T153 573T165 566T175 555T183 540T186 520Q186 498 172 481T127 463Z\"></path></g></g></g></g>\n  </g>\n</svg>"
+        },
+        {
+          "id": "f2",
+          "alt": "28의 약수를 구하는 곱셈표. 가로에 2²의 약수 1, 2, 4, 세로에 7의 약수 1, 7을 놓고 칸에 곱 1, 2, 4, 7, 14, 28을 적었다.",
+          "size": "medium",
+          "spec": {
+            "version": "elem-1",
+            "kind": "table",
+            "headers": [
+              "7의 약수",
+              "1",
+              "2",
+              "2²(=4)"
+            ],
+            "rows": [
+              [
+                "1",
+                "1",
+                "2",
+                "4"
+              ],
+              [
+                "7",
+                "7",
+                "14",
+                "28"
+              ]
+            ],
+            "columnTitle": "2²의 약수",
+            "headerFill": false,
+            "headerColumn": true,
+            "shadeCells": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                1
+              ]
+            ]
+          },
+          "svg": "<svg viewBox=\"0 0 240 112\" xmlns=\"http://www.w3.org/2000/svg\" width=\"62.4mm\" height=\"29.12mm\" fill=\"currentColor\"><text x=\"159.86\" y=\"20\" fill=\"currentColor\" font-size=\"12\" font-family=\"Batang, serif\" font-weight=\"700\" text-anchor=\"middle\" dominant-baseline=\"middle\" data-mj=\"2²의 약수\">2²의 약수</text><rect x=\"8\" y=\"32\" width=\"224\" height=\"24\" rx=\"0\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\" /><text x=\"47.86\" y=\"44\" fill=\"currentColor\" font-size=\"12\" font-family=\"Batang, serif\" font-weight=\"700\" text-anchor=\"middle\" dominant-baseline=\"middle\" data-mj=\"7의 약수\">7의 약수</text><g data-label=\"1\" data-anchor=\"middle\" data-x=\"102.280\" data-y=\"44.000\" data-base=\"47.996\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"12.000\" data-w=\"6.900\" data-a=\"7.860\" data-d=\"0.000\" transform=\"translate(98.830 47.996) scale(0.012000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"1D7CF\" d=\"M481 0L294 3Q136 3 109 0H96V62H227V304Q227 546 225 546Q169 529 97 529H80V591H97Q231 591 308 647L319 655H333Q355 655 359 644Q361 640 361 351V62H494V0H481Z\"></path></g></g></g></g><g data-label=\"2\" data-anchor=\"middle\" data-x=\"131.990\" data-y=\"44.000\" data-base=\"47.996\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"12.000\" data-w=\"6.900\" data-a=\"7.848\" data-d=\"0.000\" transform=\"translate(128.540 47.996) scale(0.012000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"1D7D0\" d=\"M175 580Q175 578 185 572T205 551T215 510Q215 467 191 449T137 430Q107 430 83 448T58 511Q58 558 91 592T168 640T259 654Q328 654 383 637Q451 610 484 563T517 459Q517 401 482 360T368 262Q340 243 265 184L210 140H274Q416 140 429 145Q439 148 447 186T455 237H517V233Q516 230 501 119Q489 9 486 4V0H57V25Q57 51 58 54Q60 57 109 106T215 214T288 291Q364 377 364 458Q364 515 328 553T231 592Q214 592 201 589T181 584T175 580Z\"></path></g></g></g></g><text x=\"189.57\" y=\"44\" fill=\"currentColor\" font-size=\"12\" font-family=\"Batang, serif\" font-weight=\"700\" text-anchor=\"middle\" dominant-baseline=\"middle\" data-mj=\"2²(=4)\">2²(=4)</text><rect x=\"8\" y=\"56\" width=\"224\" height=\"24\" rx=\"0\" fill=\"none\" stroke=\"none\" stroke-width=\"0\" /><rect x=\"87.73\" y=\"56\" width=\"29.12\" height=\"24\" rx=\"0\" fill=\"var(--tb-figure-fill)\" stroke=\"none\" stroke-width=\"0\" /><rect x=\"8\" y=\"56\" width=\"224\" height=\"24\" rx=\"0\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\" /><g data-label=\"1\" data-anchor=\"middle\" data-x=\"47.860\" data-y=\"68.000\" data-base=\"71.996\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"12.000\" data-w=\"6.900\" data-a=\"7.860\" data-d=\"0.000\" transform=\"translate(44.410 71.996) scale(0.012000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"1D7CF\" d=\"M481 0L294 3Q136 3 109 0H96V62H227V304Q227 546 225 546Q169 529 97 529H80V591H97Q231 591 308 647L319 655H333Q355 655 359 644Q361 640 361 351V62H494V0H481Z\"></path></g></g></g></g><g data-label=\"1\" data-anchor=\"middle\" data-x=\"102.280\" data-y=\"68.000\" data-base=\"71.996\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"12.000\" data-w=\"6.900\" data-a=\"7.860\" data-d=\"0.000\" transform=\"translate(98.830 71.996) scale(0.012000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"1D7CF\" d=\"M481 0L294 3Q136 3 109 0H96V62H227V304Q227 546 225 546Q169 529 97 529H80V591H97Q231 591 308 647L319 655H333Q355 655 359 644Q361 640 361 351V62H494V0H481Z\"></path></g></g></g></g><g data-label=\"2\" data-anchor=\"middle\" data-x=\"131.990\" data-y=\"68.000\" data-base=\"71.996\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"12.000\" data-w=\"6.900\" data-a=\"7.848\" data-d=\"0.000\" transform=\"translate(128.540 71.996) scale(0.012000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"1D7D0\" d=\"M175 580Q175 578 185 572T205 551T215 510Q215 467 191 449T137 430Q107 430 83 448T58 511Q58 558 91 592T168 640T259 654Q328 654 383 637Q451 610 484 563T517 459Q517 401 482 360T368 262Q340 243 265 184L210 140H274Q416 140 429 145Q439 148 447 186T455 237H517V233Q516 230 501 119Q489 9 486 4V0H57V25Q57 51 58 54Q60 57 109 106T215 214T288 291Q364 377 364 458Q364 515 328 553T231 592Q214 592 201 589T181 584T175 580Z\"></path></g></g></g></g><g data-label=\"4\" data-anchor=\"middle\" data-x=\"189.570\" data-y=\"68.000\" data-base=\"71.996\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"12.000\" data-w=\"6.900\" data-a=\"7.872\" data-d=\"0.000\" transform=\"translate(186.120 71.996) scale(0.012000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"1D7D2\" d=\"M531 0Q510 3 381 3Q238 3 214 0H201V62H313V155H32V217L205 434Q342 606 362 630T387 655L391 656Q395 656 401 656T414 656H427Q447 656 451 645Q453 641 453 429V217H542V155H453V62H542V0H531ZM324 217V494L103 218L213 217H324Z\"></path></g></g></g></g><rect x=\"8\" y=\"80\" width=\"224\" height=\"24\" rx=\"0\" fill=\"none\" stroke=\"none\" stroke-width=\"0\" /><rect x=\"87.73\" y=\"80\" width=\"29.12\" height=\"24\" rx=\"0\" fill=\"var(--tb-figure-fill)\" stroke=\"none\" stroke-width=\"0\" /><rect x=\"8\" y=\"80\" width=\"224\" height=\"24\" rx=\"0\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\" /><g data-label=\"7\" data-anchor=\"middle\" data-x=\"47.860\" data-y=\"92.000\" data-base=\"95.996\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"12.000\" data-w=\"6.900\" data-a=\"8.112\" data-d=\"0.132\" transform=\"translate(44.410 95.996) scale(0.012000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"1D7D5\" d=\"M256 -11Q231 -11 208 5T185 65Q185 105 193 146T212 220T241 289T275 349T312 402T346 445T377 479T397 502L400 504H301Q156 503 150 497Q142 491 134 456T126 407H64V411Q65 414 82 544T99 675T130 676H161V673Q161 669 162 666T167 661T173 657T181 654T190 652T200 651T210 650T220 649T229 648Q237 648 254 647T276 646Q277 646 426 644H558V620V607Q558 596 551 586T509 537Q489 515 476 500Q390 401 384 393Q349 339 337 259T324 113T322 38Q307 -11 256 -11Z\"></path></g></g></g></g><g data-label=\"7\" data-anchor=\"middle\" data-x=\"102.280\" data-y=\"92.000\" data-base=\"95.996\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"12.000\" data-w=\"6.900\" data-a=\"8.112\" data-d=\"0.132\" transform=\"translate(98.830 95.996) scale(0.012000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"1D7D5\" d=\"M256 -11Q231 -11 208 5T185 65Q185 105 193 146T212 220T241 289T275 349T312 402T346 445T377 479T397 502L400 504H301Q156 503 150 497Q142 491 134 456T126 407H64V411Q65 414 82 544T99 675T130 676H161V673Q161 669 162 666T167 661T173 657T181 654T190 652T200 651T210 650T220 649T229 648Q237 648 254 647T276 646Q277 646 426 644H558V620V607Q558 596 551 586T509 537Q489 515 476 500Q390 401 384 393Q349 339 337 259T324 113T322 38Q307 -11 256 -11Z\"></path></g></g></g></g><g data-label=\"14\" data-anchor=\"middle\" data-x=\"131.990\" data-y=\"92.000\" data-base=\"95.996\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"12.000\" data-w=\"13.800\" data-a=\"7.872\" data-d=\"0.000\" transform=\"translate(125.090 95.996) scale(0.012000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"1D7CF\" d=\"M481 0L294 3Q136 3 109 0H96V62H227V304Q227 546 225 546Q169 529 97 529H80V591H97Q231 591 308 647L319 655H333Q355 655 359 644Q361 640 361 351V62H494V0H481Z\"></path><path data-c=\"1D7D2\" d=\"M531 0Q510 3 381 3Q238 3 214 0H201V62H313V155H32V217L205 434Q342 606 362 630T387 655L391 656Q395 656 401 656T414 656H427Q447 656 451 645Q453 641 453 429V217H542V155H453V62H542V0H531ZM324 217V494L103 218L213 217H324Z\" transform=\"translate(575,0)\"></path></g></g></g></g><g data-label=\"28\" data-anchor=\"middle\" data-x=\"189.570\" data-y=\"92.000\" data-base=\"95.996\" data-px=\"0.000\" data-py=\"0.000\" data-fs=\"12.000\" data-w=\"13.800\" data-a=\"7.848\" data-d=\"0.132\" transform=\"translate(182.670 95.996) scale(0.012000)\"><g fill=\"currentColor\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"1D7D0\" d=\"M175 580Q175 578 185 572T205 551T215 510Q215 467 191 449T137 430Q107 430 83 448T58 511Q58 558 91 592T168 640T259 654Q328 654 383 637Q451 610 484 563T517 459Q517 401 482 360T368 262Q340 243 265 184L210 140H274Q416 140 429 145Q439 148 447 186T455 237H517V233Q516 230 501 119Q489 9 486 4V0H57V25Q57 51 58 54Q60 57 109 106T215 214T288 291Q364 377 364 458Q364 515 328 553T231 592Q214 592 201 589T181 584T175 580Z\"></path><path data-c=\"1D7D6\" d=\"M80 474Q80 561 139 607T278 654Q357 654 411 632Q490 593 494 509Q494 424 416 376L407 371L418 364Q432 356 447 345T481 312T513 260T526 192Q526 100 461 45T285 -11Q184 -11 116 32T48 164Q48 181 50 196T58 225T69 249T84 270T100 286T117 300T134 311T149 321T162 329L152 336Q120 360 100 397T80 474ZM347 404Q404 446 404 503Q404 579 317 599Q309 600 276 600Q178 600 170 538Q170 532 171 527T173 518T178 509T184 501T194 492T205 484T219 476T235 467T254 456T275 445L347 404ZM289 47Q323 47 351 54T402 82T425 137Q425 147 421 161Q411 183 391 197T303 249Q224 293 223 293Q220 291 215 288T197 273T175 248T157 213T149 167Q149 109 188 78T289 47Z\" transform=\"translate(575,0)\"></path></g></g></g></g><line x1=\"87.73\" y1=\"32\" x2=\"87.73\" y2=\"104\" stroke=\"currentColor\" stroke-width=\"1\" /><line x1=\"116.84\" y1=\"32\" x2=\"116.84\" y2=\"104\" stroke=\"currentColor\" stroke-width=\"1\" /><line x1=\"147.15\" y1=\"32\" x2=\"147.15\" y2=\"104\" stroke=\"currentColor\" stroke-width=\"1\" /></svg>"
         }
       ]
     }
