@@ -742,7 +742,12 @@ const difficultyTableBlock: CommentaryBlockDef = {
             <div className="v3-section-sub">
               {props.copy.difficultyTableSub}
             </div>
-            <V3DifficultyTable rows={props.commentary.v4_difficulty_rows} />
+            <V3DifficultyTable
+              rows={props.commentary.v4_difficulty_rows}
+              topicHead={
+                isEnglishMeta(props.meta) ? "유형 · 핵심 내용" : undefined
+              }
+            />
           </section>
         ) : null,
     },
@@ -994,6 +999,11 @@ const chartsBlock: CommentaryBlockDef = {
   ],
 };
 
+/** 영어 총평지인가 — 영어 축 · 유형은 «단원»이 아니라 «영역»이라 부른다 */
+function isEnglishMeta(meta: { subject?: string | null }): boolean {
+  return meta.subject === "ENGLISH";
+}
+
 const finalStrategyBlock: CommentaryBlockDef = {
   id: "finalStrategy",
   label: "단원별 피드백",
@@ -1007,9 +1017,13 @@ const finalStrategyBlock: CommentaryBlockDef = {
     {
       id: "list",
       label: "목록",
-      render: ({ commentary: c, sectionNum }) =>
+      render: ({ commentary: c, sectionNum, meta }) =>
         c.v4_final_strategy?.length ? (
-          <V3FinalStrategy rows={c.v4_final_strategy} sectionNum={sectionNum} />
+          <V3FinalStrategy
+            rows={c.v4_final_strategy}
+            sectionNum={sectionNum}
+            unitWord={isEnglishMeta(meta) ? "영역" : undefined}
+          />
         ) : null,
     },
   ],

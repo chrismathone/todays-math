@@ -2489,6 +2489,8 @@
 .v3-qtable { width: 100%; border-collapse: collapse; margin: 24px 0 4px; font-family: var(--v3-font-label); }
 .v3-qtable thead th { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--v3-muted); font-weight: 800; text-align: left; padding: 8px 10px; border-bottom: 2px solid var(--v3-ink); }
 .v3-qtable th.v3-qtable-num { width: 56px; }
+/* «서술형1» 이 두 줄로 꺾이지 않게 — 칸은 글자만큼 넓어진다 */
+.v3-qtable .v3-qtable-num { white-space: nowrap; }
 .v3-qtable th.v3-qtable-lv { width: 130px; }
 .v3-qtable th.v3-qtable-pts { width: 56px; text-align: right; }
 .v3-qtable tbody td { padding: 10px; border-bottom: 1px solid var(--v3-line-soft); vertical-align: top; }

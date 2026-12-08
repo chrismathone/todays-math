@@ -11,16 +11,22 @@ import { markdownToHighlighted } from "./helpers";
 interface Props {
   rows: NonNullable<CommentaryResult["v4_final_strategy"]>;
   sectionNum: string;
+  /** «단원» 자리의 말 — 영어는 «영역» */
+  unitWord?: string;
 }
 
-export function V3FinalStrategy({ rows, sectionNum }: Props) {
+export function V3FinalStrategy({
+  rows,
+  sectionNum,
+  unitWord = "단원",
+}: Props) {
   if (!rows || rows.length === 0) return null;
 
   return (
     <section className="v3-section">
       <span className="v3-section-num">{sectionNum}</span>
-      <div className="v3-section-sub">피드백 · 단원별 학습 방향</div>
-      <h3>이번 시험 단원별 피드백</h3>
+      <div className="v3-section-sub">피드백 · {unitWord}별 학습 방향</div>
+      <h3>이번 시험 {unitWord}별 피드백</h3>
       <div className="v3-strategy-list">
         {rows.map((row, i) => (
           <div className="v3-strategy-item" key={`fs-${i}`}>

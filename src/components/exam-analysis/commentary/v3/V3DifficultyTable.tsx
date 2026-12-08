@@ -12,9 +12,14 @@ import { V3_DIFF_COLORS, V3_DIFF_LABELS } from "./helpers";
 
 interface Props {
   rows: NonNullable<CommentaryResult["v4_difficulty_rows"]>;
+  /** 둘째 칸 머리 — 영어는 «유형 · 핵심 내용»(영어 축은 단원이 아니다) */
+  topicHead?: string;
 }
 
-export function V3DifficultyTable({ rows }: Props) {
+export function V3DifficultyTable({
+  rows,
+  topicHead = "단원 · 핵심 개념",
+}: Props) {
   if (!rows || rows.length === 0) return null;
 
   // 번호 정렬 (서술형/서답형 등 한글 시작 번호는 뒤로)
@@ -33,7 +38,7 @@ export function V3DifficultyTable({ rows }: Props) {
       <thead>
         <tr>
           <th className="v3-qtable-num">번호</th>
-          <th className="v3-qtable-topic">단원 · 핵심 개념</th>
+          <th className="v3-qtable-topic">{topicHead}</th>
           <th className="v3-qtable-lv">난이도</th>
           <th className="v3-qtable-pts">배점</th>
         </tr>

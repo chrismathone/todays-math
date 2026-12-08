@@ -173,6 +173,7 @@ ${JSON.stringify(ctx.questions.map(v3QuestionRecord), null, 1)}`;
 export const ENGLISH_V3_SYSTEM_BLOCK = `## 🔴 영어 시험지 — 위 규칙보다 우선한다
 - 이 시험은 영어다. 위 예시의 수학 단원 · 능력 이름 · «킬러» · «변별» · 등급컷 · 작년/인근 비교를 쓰지 않는다.
 - 사용자 지시문의 «영어 총평 규칙»을 모두 지킨다. 규칙에 걸리는 문장은 지면에서 빠진다.
+- 능력 축(세부 정보 파악 등)과 유형(독해 · 어법 등)을 «단원»이라 부르지 않는다 — «영역» 또는 «유형»이라 쓴다. «단원»은 레슨 · 범위 이름에만 쓴다.
 - «이 시험만의 발견»은 영어 근거(세부 유형 · 고르는 꼴 · 선지 언어 · 작성 조건 · 범위)에서 찾는다.`;
 
 export const ENGLISH_V3_ENUM_RULE = `**영문 enum 금지** — 능력영역은 "${ENGLISH_ABILITY_KEYS.map((k) => ENGLISH_ABILITY_DOMAIN_LABELS[k]).join("/")}", 유형은 "어법/어휘/독해/듣기/서술·영작/의사소통". GRAMMAR, READING, MAIN_IDEA, INFERENCE 같은 영문 토큰 한 글자도 출력 금지(지문의 영어 낱말을 인용하는 것과는 다르다 — 그것도 기록에 있는 세 낱말 이하만).`;
