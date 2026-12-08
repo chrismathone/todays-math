@@ -8,6 +8,7 @@ import { EnglishAnswerPage } from "./EnglishAnswerPage";
 import { useMeasuredAnswerPages } from "./useMeasuredAnswerPages";
 import { useDescriptivePageReadiness } from "./useDescriptivePageReadiness";
 import WorkProgress from "../WorkProgress";
+import { PreviewReorder } from "./PreviewReorder";
 import { TEMPLATE_COMPONENTS } from "./templateComponents";
 import { useMeasuredPages } from "./useMeasuredPages";
 import type { PrintMeta, PrintOptions, ProblemReview } from "./types";
@@ -29,12 +30,15 @@ export function WorksheetPrint({
   options,
   printMeta,
   onReady,
+  onMove,
 }: {
   selected: StudioProblem[];
   title: string;
   options: PrintOptions;
   printMeta: PrintMeta;
   onReady: (ready: boolean) => void;
+  /** «문제 순서» 탭이 열려 있을 때만 온다 — 미리보기의 문항을 끌어 옮긴다(왼쪽 목록과 같은 `move`). */
+  onMove?: (index: number, offset: number) => void;
 }) {
   const [dismissedNotice, setDismissedNotice] = useState("");
   const problems = useMemo(
@@ -332,13 +336,26 @@ export function WorksheetPrint({
           </button>
         </div>
       )}
-      <div className={`${s.screenPreview} ${editor.previewStrip}`}>
+      <PreviewReorder
+        className={`${s.screenPreview} ${editor.previewStrip}`}
+        onMove={onMove}
+        indexAt={(pageKey, local) => {
+          const match = /^question-(\d+)$/.exec(pageKey);
+          return match
+            ? (questions.pages[Number(match[1])]?.indices[local] ?? null)
+            : null;
+        }}
+      >
         <PaperStrip
           id="worksheet-preview"
           label="시험지 미리보기"
           fill
           busy={!ready}
-          hint="옆으로 넘겨 보고, 쪽을 누르면 크게 볼 수 있어요."
+          hint={
+            onMove
+              ? "문제를 끌어 순서를 바꾸고, 쪽을 누르면 크게 볼 수 있어요."
+              : "옆으로 넘겨 보고, 쪽을 누르면 크게 볼 수 있어요."
+          }
           pages={pages.map((page, index) => ({
             key: page.key,
             node: (
@@ -361,7 +378,7 @@ export function WorksheetPrint({
             ...(ready ? { enlargeLabel: `${index + 1}쪽 확대` } : {}),
           }))}
         />
-      </div>
+      </PreviewReorder>
       {/* Export clients clone only this unscaled document, never the overview or dialog. */}
       <div className={s.printDocument} aria-hidden="true" inert>
         <div

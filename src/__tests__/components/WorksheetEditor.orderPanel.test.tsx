@@ -15,8 +15,13 @@ import type { StudioCrop } from "@/components/unified/studioHelpers";
 vi.mock("@/components/unified/print/PrintOptionsPanel", () => ({
   PrintOptionsPanel: () => null,
 }));
+/** 미리보기에 넘긴 끌어 옮기기(`onMove`) — «문제 순서» 탭일 때만 온다. */
+const printMove = vi.hoisted(() => ({ current: undefined as unknown }));
 vi.mock("@/components/unified/print/WorksheetPrint", () => ({
-  WorksheetPrint: () => <div data-mathgen-document />,
+  WorksheetPrint: ({ onMove }: { onMove?: unknown }) => {
+    printMove.current = onMove;
+    return <div data-mathgen-document />;
+  },
 }));
 
 const FILE = "[경신중][2][25-2-중간][미래엔] (원본).pdf";
@@ -414,5 +419,18 @@ describe("문제 순서 칸 — 끌어 옮기기", () => {
     setup(four(), false, false, { fixedComposition: true });
     expect(screen.queryByRole("button", { name: /끌어서 옮기기/ })).toBeNull();
     for (const row of rows()) expect(row).not.toHaveAttribute("data-drop");
+  });
+});
+
+describe("미리보기에서 끌어 옮기기 — 켜는 조건", () => {
+  it("«문제 순서» 탭일 때만 미리보기에 목록과 같은 move 를 넘긴다", () => {
+    const { props } = setup(four());
+    expect(printMove.current).toBe(props.move);
+    fireEvent.click(screen.getByRole("tab", { name: "서식 설정" }));
+    expect(printMove.current).toBeUndefined();
+  });
+  it("고정 구성 · 연산 묶음에는 넘기지 않는다", () => {
+    setup(four(), false, false, { fixedComposition: true });
+    expect(printMove.current).toBeUndefined();
   });
 });

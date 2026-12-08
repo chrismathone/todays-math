@@ -789,6 +789,12 @@ export default function WorksheetEditor({
             options={options}
             printMeta={meta}
             onReady={setPrintReady}
+            // 미리보기에서 바로 끌어 옮기기 — «문제 순서» 탭이 열려 있을 때만(원장님 2026-12-08). 목록과 같은 move.
+            onMove={
+              tab === "order" && !fixedComposition && !arithmeticRounds
+                ? move
+                : undefined
+            }
           />
         </div>
       )}
