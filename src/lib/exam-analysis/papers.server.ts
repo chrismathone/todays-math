@@ -75,6 +75,14 @@ export function commentaryStateOf(
     : { state: "none", overallComment: null, result: null };
 }
 
+/**
+ * 총평 판정 — 과목마다 꼴이 다르다. 기본은 수학(`commentaryStateOf`). 영어 라우트는 영어 판정
+ * (`english/commentary/listState.ts`)을 넘긴다 — 이 파일은 영어 파일을 import 하지 않는다.
+ */
+export type CommentaryJudge = (
+  ext: { result: unknown; errorMessage: string | null } | null | undefined,
+) => ExamPaperDetail["commentary"];
+
 function commentaryWhere(
   state: ExamCommentaryState,
 ): Prisma.MathlabExamPaperWhereInput {
@@ -98,6 +106,7 @@ export async function listExamPapers(
   scope: ExamScope,
   query: ExamPaperListQuery,
   subject: ExamPaperSubject = "MATH",
+  judge: CommentaryJudge = commentaryStateOf,
 ): Promise<{
   items: ExamPaperListItem[];
   total: number;
@@ -179,7 +188,7 @@ export async function listExamPapers(
         teacher: personOf(row.teacher)!,
         totalQuestions: analysis?.totalQuestions ?? null,
         totalPoints: analysis?.totalPoints ?? null,
-        commentary: commentaryStateOf(analysis?.extensions[0]).state,
+        commentary: judge(analysis?.extensions[0]).state,
       };
     }),
   };
@@ -200,6 +209,7 @@ export async function readExamPaperDetail(
   scope: ExamScope,
   id: string,
   subject: ExamPaperSubject = "MATH",
+  judge: CommentaryJudge = commentaryStateOf,
 ): Promise<ExamPaperDetail | null> {
   if (!scope || !id || id.length > 40) return null;
   const paper = await db.mathlabExamPaper.findFirst({
@@ -258,7 +268,7 @@ export async function readExamPaperDetail(
           analyzedBy: personOf(analysis.analyzedByUser),
         }
       : null,
-    commentary: commentaryStateOf(analysis?.extensions[0]),
+    commentary: judge(analysis?.extensions[0]),
   };
 }
 

@@ -4,6 +4,7 @@ import type { ExamAnalysisProfile } from "../analyzeRun.server";
 import type { ExamEngineProfile } from "../engine";
 import { ENGLISH_PROMPT_VERSION } from "./constants";
 import { parseEnglishKeyFields } from "./keyTerms";
+import { migrateEnglishCommentaryForReanalysis } from "./commentary/migrate";
 import { EnglishExamPromptBuilder } from "./prompt-builder";
 import {
   parseEnglishQuestionAnalysisFromAI,
@@ -37,4 +38,6 @@ export const ENGLISH_ANALYSIS_PROFILE: ExamAnalysisProfile = {
   engine: ENGLISH_ENGINE_PROFILE,
   modelVersion: ENGLISH_ANALYSIS_MODEL_VERSION,
   carryPrior: preserveEnglishQuestionReview,
+  // 재분석 때 유효한 영어 총평을 «이전 근거» 표시와 함께 새 분석으로 옮긴다(mathlab 영어 analyze 라우트 그대로)
+  carryCommentary: migrateEnglishCommentaryForReanalysis,
 };

@@ -42,13 +42,14 @@ import {
   isStalePromptVersion,
 } from "@/lib/exam-analysis/shared/constants";
 import type { AnalysisCompleteness } from "@/lib/exam-analysis/types";
+import { EnglishCommentarySection } from "./EnglishCommentarySection";
 import { ENGLISH_SUBJECT_VIEW, ENGLISH_UPLOAD } from "./englishSubject";
 
 /**
  * 오늘 영어 «기출분석»(원장님 2026-12-08 «수학 기출분석같이 '영어 기출분석'을 따로 메뉴») — 수학 «기출분석» 화면의 영어판.
  * 목록 · 올리기 · 시험지 한 장의 부품은 수학 것을 그대로 쓰고(같은 틀 · 같은 차례), 과목 판만 넘긴다:
  * API 뿌리(`/api/exam-analysis/english`) · 영어 축과 문구(`englishSubject.ts`) · 올리기의 교과서 → 레슨.
- * 색은 작업실 틀(`[data-product="english"]`)의 장미색. 학교 경향 · 총평 · 학습 대책은 아직 없다(계획 문서 §4).
+ * 색은 작업실 틀(`[data-product="english"]`)의 장미색. 총평은 2단계(`EnglishCommentarySection`) — 학교 경향 · 학습 대책은 아직 없다(계획 문서 §4).
  * 시험지에서 목록으로 가는 단추는 두지 않는다 — 옆 메뉴 «기출분석»을 다시 누르면 목록이다(작업실이 `key` 로 새로 그린다).
  */
 
@@ -321,6 +322,18 @@ function EnglishPaperScreen({
         {analysis && (
           <>
             <SchoolStats stats={detail.examStats} onSave={onSaveStats} />
+            <EnglishCommentarySection
+              key={analysis.id}
+              detail={detail}
+              analyzing={analyzing}
+              onRefresh={() => {
+                readExamPaper(detail.id, ENGLISH_EXAM_API).then(
+                  setDetail,
+                  () => {},
+                );
+              }}
+              onReanalyze={() => void startAnalysis()}
+            />
             {!analyzing && stale && (
               <div className={s.alert} data-tone="warning" role="status">
                 <strong>

@@ -1,0 +1,270 @@
+/*
+ * 영어 시험 총평 보고서 — 차례 · 문구는 mathlab 영어(`EnglishCommentaryView`), 틀은 오늘의수학(H1):
+ * 흰 면 · 1px 선 · 강조는 작업실 강조색(오늘 영어는 장미색 `--learn-accent`) · 그림자 · 그라데이션 없음 · 화면 글꼴 하나.
+ * mathlab 의 `EnglishCommentary.module.css`(v3 테마 변수)는 들이지 않았다.
+ */
+.report {
+  width: 100%;
+  max-width: 860px;
+  margin: 14px auto 0;
+  border: 1px solid var(--learn-track);
+  border-radius: 8px;
+  background: var(--learn-surface);
+  color: var(--learn-ink);
+  font-size: 14px;
+  line-height: 1.8;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.report p {
+  margin: 0 0 12px;
+}
+.report p:last-child {
+  margin-bottom: 0;
+}
+.hero {
+  padding: 28px 32px 24px;
+  border-top: 4px solid var(--learn-accent);
+  border-radius: 8px 8px 0 0;
+}
+.identity {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-bottom: 18px;
+  color: var(--learn-muted);
+  font-size: 12px;
+}
+.identity strong {
+  color: var(--learn-accent);
+}
+.hero h1 {
+  margin: 0 0 12px;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.45;
+  letter-spacing: -0.02em;
+}
+.dek {
+  color: var(--learn-muted);
+  font-size: 15px;
+}
+.scope {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--learn-track);
+  color: var(--learn-muted);
+  font-size: 12px;
+}
+.section {
+  padding: 24px 32px;
+  border-top: 1px solid var(--learn-track);
+}
+.section h2 {
+  margin: 0 0 14px;
+  font-size: 17px;
+  font-weight: 750;
+  line-height: 1.5;
+}
+.section h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+.eyeline {
+  margin: 0 0 6px !important;
+  color: var(--learn-accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+.totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  margin: 0 0 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--learn-track);
+}
+.totals div {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.totals dt {
+  color: var(--learn-muted);
+  font-size: 12px;
+}
+.totals dd {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.table {
+  width: 100%;
+  margin-top: 4px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 13px;
+}
+.table th {
+  padding: 7px 10px;
+  background: var(--learn-bg);
+  color: var(--learn-muted);
+  font-weight: 600;
+  text-align: left;
+}
+.table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--learn-track);
+  vertical-align: top;
+}
+.table th:not(:first-child),
+.table td:not(:first-child) {
+  width: 24%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.hardTable td:last-child,
+.hardTable th:last-child {
+  width: 46% !important;
+  text-align: left !important;
+}
+.note {
+  margin-top: 10px !important;
+  color: var(--learn-muted);
+  font-size: 12px;
+}
+.feature {
+  margin: 0 0 18px;
+  padding: 0 0 16px;
+  border-bottom: 1px solid var(--learn-track);
+}
+.feature:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.refs {
+  margin-top: 8px;
+  color: var(--learn-muted);
+  font-size: 12px;
+}
+.ref {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 6px;
+  border: 1px solid var(--learn-track);
+  border-radius: 4px;
+  background: var(--learn-bg);
+  color: var(--learn-ink);
+}
+.item {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 20px;
+}
+.itemMeta {
+  padding-right: 14px;
+  border-right: 2px solid var(--learn-accent);
+}
+.itemNumber {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+.itemMeta p {
+  margin-bottom: 4px;
+  color: var(--learn-muted);
+  font-size: 12px;
+}
+.evidence {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border-left: 2px solid var(--learn-track);
+  background: var(--learn-bg);
+  font-size: 13px;
+}
+.evidence dt {
+  margin-bottom: 2px;
+  font-weight: 700;
+}
+.evidence dd {
+  margin: 0 0 10px;
+}
+.evidence dd:last-child {
+  margin-bottom: 0;
+}
+.practice {
+  margin-top: 14px;
+}
+.practice strong {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--learn-accent);
+  font-size: 12px;
+}
+.expression {
+  font-size: 16px;
+  line-height: 1.7;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+.conditions {
+  margin: 0;
+  padding-left: 18px;
+}
+.action {
+  margin-bottom: 20px;
+  padding-left: 16px;
+  border-left: 3px solid var(--learn-accent);
+}
+.action:last-child {
+  margin-bottom: 0;
+}
+.closing {
+  padding: 24px 32px;
+  border-top: 1px solid var(--learn-track);
+  background: var(--learn-soft);
+}
+.closing h2 {
+  margin: 0 0 10px;
+  font-size: 17px;
+}
+.footnote {
+  padding: 18px 32px;
+  border-top: 1px solid var(--learn-track);
+  color: var(--learn-muted);
+  font-size: 12px;
+}
+.footnote h2 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.footnote ul {
+  margin: 0;
+  padding-left: 18px;
+}
+@media (max-width: 540px) {
+  .hero,
+  .section,
+  .closing,
+  .footnote {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+  .item {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .itemMeta {
+    padding: 0 0 10px;
+    border-right: 0;
+    border-bottom: 2px solid var(--learn-accent);
+  }
+}

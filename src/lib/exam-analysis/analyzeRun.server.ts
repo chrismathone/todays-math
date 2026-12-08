@@ -65,6 +65,16 @@ export type ExamAnalysisProfile = {
   modelVersion: string;
   /** 재분석 — 같은 번호의 지난 문항에서 과목만의 검토 기록을 옮긴다(선생님 교정 다시 입히기 전에 부른다) */
   carryPrior?: (prior: unknown, next: AnalyzedQuestion) => AnalyzedQuestion;
+  /**
+   * 재분석 — 옛 분석의 총평 행(`commentary`)을 새 분석으로 옮길 꼴을 돌려준다. null 이면 옮기지 않는다.
+   * 수학은 두지 않는다(총평 본문은 옛 문항 기준이라 옮기지 않는다 — mathlab 그대로). 영어는 mathlab 영어 갈래처럼
+   * 유효한 문서만 «이전 근거» 표시와 함께 옮긴다(`english/commentary/migrate.ts`).
+   */
+  carryCommentary?: (
+    previousResult: unknown,
+    fromAnalysisId: string,
+    at: Date,
+  ) => unknown;
 };
 
 export const MATH_ANALYSIS_PROFILE: ExamAnalysisProfile = {
@@ -368,6 +378,31 @@ export async function runExamAnalysis(
               lastRunAt: new Date(now()),
             },
           });
+        if (profile.carryCommentary) {
+          const commentary = await tx.mathlabExamAnalysisExtension.findFirst({
+            where: { analysisId: oldIds[0], agentType: "commentary" },
+            select: { result: true, lastRunBy: true },
+          });
+          const carried = commentary
+            ? profile.carryCommentary(
+                commentary.result,
+                oldIds[0]!,
+                new Date(now()),
+              )
+            : null;
+          if (carried)
+            await tx.mathlabExamAnalysisExtension.create({
+              data: {
+                analysisId: created.id,
+                agentType: "commentary",
+                result: JSON.parse(
+                  JSON.stringify(carried),
+                ) as Prisma.InputJsonValue,
+                lastRunBy: commentary?.lastRunBy ?? null,
+                lastRunAt: new Date(now()),
+              },
+            });
+        }
         await tx.mathlabExamAnalysis.deleteMany({
           where: { id: { in: oldIds } },
         });

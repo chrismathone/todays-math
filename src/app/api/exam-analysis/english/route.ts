@@ -1,5 +1,6 @@
 import { withErrorLog } from "@/lib/errorLog/withErrorLog";
 import { examAnalysisActor } from "@/lib/exam-analysis/access.server";
+import { englishCommentaryListState } from "@/lib/exam-analysis/english/commentary/listState";
 import {
   examPaperCreateResponse,
   examPaperListResponse,
@@ -19,7 +20,13 @@ export const maxDuration = 60;
 async function handleGet(request: Request) {
   const { actor, response } = await examAnalysisActor(request);
   if (response) return response;
-  return examPaperListResponse(actor, request, "ENGLISH");
+  // «총평» 상태는 영어 판정(영어 총평 꼴 — `english/commentary/listState.ts`)
+  return examPaperListResponse(
+    actor,
+    request,
+    "ENGLISH",
+    englishCommentaryListState,
+  );
 }
 
 /** POST /api/exam-analysis/english — 영어 시험지 만들기(과목은 서버가 ENGLISH 로 박는다) */
