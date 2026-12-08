@@ -20,62 +20,61 @@
         />오늘 수학 <span>·</span> 오늘 영어</a
       >
       <nav aria-label="계정">
-        <a href="https://today.aywa.co.kr/learn/login">학생 로그인</a
-        ><a class="login" href="https://today.aywa.co.kr/login?callbackUrl=%2F"
+        <a target="_top" href="https://today.aywa.co.kr/learn/login"
+          >학생 로그인</a
+        ><a
+          class="login"
+          target="_top"
+          href="https://today.aywa.co.kr/login?callbackUrl=%2F"
           >선생님 로그인</a
         >
       </nav>
     </header>
     <main id="main">
-      <section aria-labelledby="intro-title" class="opening">
+      <section class="opening" aria-labelledby="intro-title">
         <div class="intro">
-          <h1 id="intro-title">오늘, 어떤 수업을 준비하세요?</h1>
-          <p>과목을 고르고 선생님 작업실에서 만들 수 있는 자료를 살펴보세요.</p>
+          <p class="rubric">선생님 작업실</p>
+          <h1 id="intro-title">오늘은 어떤 <br />수업인가요?</h1>
+          <p class="standfirst">
+            과목을 고르면 선생님이 만들 수 있는<br class="wide-only" />
+            수업 자료를 펼쳐 볼 수 있어요.
+          </p>
         </div>
         <div class="bookends">
-          <a
-            class="cover math"
-            href="#math-sample"
-            aria-label="오늘 수학 수업 자료 예시 보기"
-          >
-            <img
-              class="still"
-              src="media/math-desk.webp"
-              width="767"
-              height="1024"
-              alt=""
-            />
-            <div class="cover-copy">
-              <span lang="en">Mathematics</span>
-              <h2>오늘 수학</h2>
+          <a class="cover math" href="#math-sample">
+            <div class="photo">
+              <img
+                class="still"
+                src="media/math-desk.webp"
+                width="767"
+                height="1024"
+                alt=""
+              />
             </div>
-            <span class="cover-action">수학 자료 보기</span>
+            <div class="cover-copy">
+              <h2>수학 작업실</h2>
+              <span>도형 학습지 보기</span>
+            </div>
           </a>
-          <a
-            class="cover english"
-            href="#english-sample"
-            aria-label="오늘 영어 수업 자료 예시 보기"
-          >
-            <img
-              class="still"
-              src="media/english-desk.webp"
-              width="766"
-              height="1024"
-              alt=""
-            />
-            <div class="cover-copy">
-              <span lang="en">English</span>
-              <h2>오늘 영어</h2>
+          <a class="cover english" href="#english-sample">
+            <div class="photo">
+              <img
+                class="still"
+                src="media/english-desk.webp"
+                width="766"
+                height="1024"
+                alt=""
+              />
             </div>
-            <span class="cover-action">영어 자료 보기</span>
+            <div class="cover-copy">
+              <h2>영어 작업실</h2>
+              <span>독해 자료 보기</span>
+            </div>
           </a>
         </div>
       </section>
       <section class="samples" aria-labelledby="samples-title">
-        <div class="divider">
-          <span>선생님의 작업실</span><span lang="en">The Workrooms</span>
-        </div>
-        <h2 id="samples-title">한 장의 수업 자료가 되기까지</h2>
+        <h2 id="samples-title">수업 자료 견본</h2>
         <div class="sample-row" id="math-sample">
           <div class="table-copy">
             <p class="subject math-ink">오늘 수학</p>
@@ -86,6 +85,7 @@
             </p>
             <a
               class="text-link"
+              target="_top"
               href="https://today.aywa.co.kr/signup?callbackUrl=%2F"
               >선생님 가입하기</a
             >
@@ -116,6 +116,7 @@
             </p>
             <a
               class="text-link"
+              target="_top"
               href="https://today.aywa.co.kr/login?callbackUrl=%2F"
               >선생님 로그인</a
             >
@@ -140,7 +141,8 @@
       </section>
     </main>
     <footer>
-      <span>오늘 수학 · 오늘 영어</span><a href="index.html">시안 목록</a>
+      <span>오늘 수학 · 오늘 영어</span
+      ><a target="_top" href="index.html">시안 목록</a>
     </footer>
   </body>
 </html>

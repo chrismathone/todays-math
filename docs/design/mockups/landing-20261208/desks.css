@@ -6,6 +6,7 @@
 }
 @font-face {
   font-family: ClassroomSerif;
+  font-weight: 200 900;
   src: url("../../../../public/fonts/NotoSerifKR-subset.woff2") format("woff2");
   font-display: swap;
 }
@@ -15,7 +16,7 @@
 body {
   margin: 0;
   color: #22221e;
-  background: #faf9f6;
+  background: #f8f7f2;
   font-family: Pretendard, sans-serif;
   word-break: keep-all;
 }
@@ -81,7 +82,7 @@ footer {
   text-decoration: none;
 }
 .deskhead .login {
-  border-radius: 24px;
+  border-radius: 0;
   background: #20211f;
   color: white;
   padding: 11px 19px;
@@ -92,122 +93,111 @@ footer a:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+.opening {
+  display: grid;
+  grid-template-columns: minmax(245px, 0.72fr) minmax(0, 1.75fr);
+  gap: clamp(30px, 4vw, 85px);
+  align-items: center;
+  padding-block: clamp(42px, 5.5vw, 88px);
+}
 .intro {
-  padding: clamp(42px, 5vw, 78px) 0 clamp(30px, 3.4vw, 49px);
-  text-align: center;
+  padding-bottom: 2.8em;
+}
+.rubric,
+.subject {
+  font-size: 14px;
+  font-weight: 640;
+  letter-spacing: -0.01em;
+}
+.rubric {
+  color: #635f52;
 }
 .intro h1,
-.samples > h2,
-.table-copy h3 {
-  font-family: ClassroomSerif, "AppleMyungjo", "Batang", serif;
-  letter-spacing: -0.075em;
+.table-copy h3,
+.cover h2 {
+  font-family: ClassroomSerif, serif;
 }
 .intro h1 {
-  font-size: clamp(42px, 4.85vw, 78px);
-  font-weight: 600;
-  line-height: 1.28;
+  font-size: clamp(44px, 5.1vw, 83px);
+  font-weight: 450;
+  line-height: 1.19;
+  letter-spacing: -0.085em;
+  margin: 24px 0;
 }
-.intro p {
-  margin-top: 14px;
-  color: #56554f;
-  font-size: clamp(16px, 1.25vw, 20px);
-  line-height: 1.6;
+.standfirst {
+  color: #595c55;
+  font-size: 17px;
+  line-height: 1.7;
+  max-width: 19em;
 }
 .bookends {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: clamp(9px, 1.3vw, 22px);
 }
 .cover {
-  position: relative;
-  isolation: isolate;
-  aspect-ratio: 1.48;
-  overflow: hidden;
+  display: block;
   text-decoration: none;
-  display: flex;
-  flex-direction: column;
-  align-items: start;
-  justify-content: space-between;
-  padding: clamp(22px, 2.8vw, 48px);
-  color: white;
 }
-.cover.math {
-  --side: #394d95;
-  background: var(--side);
-}
-.cover.english {
-  --side: #a4475d;
-  background: var(--side);
+.photo {
+  overflow: hidden;
+  background: #d4cfbe;
 }
 .still {
-  position: absolute;
-  z-index: -2;
-  inset: 0 0 0 auto;
-  width: 72%;
-  height: 100%;
+  width: 100%;
+  height: auto;
+  display: block;
+  aspect-ratio: 0.79;
   object-fit: cover;
-  object-position: center 45%;
-  mask-image: linear-gradient(90deg, transparent, #000 23%);
-  transition: transform 0.45s ease;
+  object-position: center;
+  filter: saturate(0.72);
+  transition:
+    transform 0.45s ease,
+    filter 0.45s ease;
 }
-.cover::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background:
-    linear-gradient(110deg, #1313252e, transparent 55%),
-    linear-gradient(0deg, #19142735, transparent 35%);
-}
-.cover:hover .still {
+.cover:hover .still,
+.cover:focus-visible .still {
   transform: scale(1.025);
+  filter: saturate(0.95);
 }
-.cover-copy span {
-  font:
-    italic clamp(19px, 1.6vw, 27px)/1.2 Georgia,
-    serif;
+.cover-copy {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  justify-content: space-between;
+  border-bottom: 1px solid #b5b1a6;
+  padding: 14px 0 17px;
 }
 .cover h2 {
-  font-family: ClassroomSerif, "AppleMyungjo", "Batang", serif;
+  font-size: clamp(22px, 2.15vw, 36px);
   font-weight: 500;
-  font-size: clamp(40px, 4.25vw, 76px);
-  line-height: 1.25;
   letter-spacing: -0.065em;
-  margin-top: 4px;
 }
-.cover-action {
-  background: #fff;
-  color: #222;
-  padding: 11px 18px;
-  border-radius: 22px;
-  font-size: 15px;
-  font-weight: 650;
+.cover-copy span {
+  color: #4d524d;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .samples {
-  padding-top: clamp(46px, 5.1vw, 80px);
+  border-top: 1px solid #85887d;
+  padding-top: 22px;
 }
-.divider,
+.samples > h2 {
+  color: #55594e;
+  font:
+    650 15px/1.5 Pretendard,
+    sans-serif;
+}
 footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
-.divider {
-  border-block: 1px solid #b7b6ac;
-  padding: 12px 0;
-  color: #44453e;
-  font-weight: 680;
+.table-copy h3 {
+  letter-spacing: -0.07em;
 }
-.divider span[lang] {
-  font:
-    italic 17px/1.1 Georgia,
-    serif;
-}
-.samples > h2 {
-  font-size: clamp(32px, 3.5vw, 56px);
-  font-weight: 600;
-  margin: 36px 0;
-}
+
 .sample-row {
   display: grid;
   grid-template-columns: 0.8fr 1fr;
@@ -333,19 +323,46 @@ footer {
   padding-block: 24px;
   font-size: 15px;
 }
-@media (max-width: 775px) {
+@media (max-width: 1000px) {
+  .opening {
+    grid-template-columns: 0.8fr 1.4fr;
+    gap: 24px;
+  }
+  .cover-copy {
+    display: block;
+  }
+  .cover-copy span {
+    display: inline-block;
+    margin-top: 6px;
+  }
+}
+@media (max-width: 760px) {
+  .opening {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .intro {
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 8px 18px;
+    align-items: end;
+  }
+  .rubric {
+    grid-column: 1 / -1;
+  }
   .intro h1 {
-    font-size: clamp(31px, 6vw, 46px);
+    font-size: clamp(36px, 6.5vw, 49px);
+    margin: 0;
   }
-  .cover {
-    aspect-ratio: 1.01;
-    padding: 19px;
+  .standfirst {
+    font-size: 16px;
   }
-  .cover h2 {
-    font-size: 40px;
+  .cover-copy {
+    display: flex;
   }
-  .still {
-    width: 85%;
+  .wide-only {
+    display: none;
   }
   .sample-row {
     gap: 5%;
@@ -355,73 +372,67 @@ footer {
   .deskhead,
   main,
   footer {
-    width: calc(100% - 32px);
+    width: calc(100% - 36px);
   }
   .deskhead {
     flex-wrap: wrap;
     gap: 10px;
-    min-height: 62px;
-    padding-block: 11px;
+    min-height: 58px;
+    padding-block: 10px;
   }
   .brand {
     font-size: 16px;
     gap: 3px;
   }
   .brand img {
-    width: 24px;
-    height: 24px;
+    width: 25px;
+    height: 25px;
   }
   .deskhead nav {
-    gap: 9px;
+    gap: 10px;
   }
   .deskhead nav a {
     font-size: 13px;
   }
   .deskhead .login {
-    padding: 8px 10px;
+    padding: 8px;
+  }
+  .opening {
+    padding: 36px 0 32px;
   }
   .intro {
-    text-align: left;
-    padding: 35px 0 24px;
+    display: block;
   }
   .intro h1 {
-    max-width: 9em;
+    margin: 11px 0;
+    font-size: clamp(35px, 8vw, 42px);
   }
-  .intro p {
-    max-width: 21em;
-    font-size: 16px;
-    margin-top: 11px;
+  .intro h1 br {
+    display: none;
+  }
+  .standfirst {
+    max-width: 25em;
   }
   .bookends {
-    grid-template-columns: 1fr;
-    gap: 8px;
+    gap: 10px;
   }
-  .cover {
-    aspect-ratio: 1.95;
-  }
-  .still {
-    width: 65%;
-  }
-  .cover h2 {
-    font-size: 38px;
+  .cover-copy {
+    display: block;
+    padding: 10px 0 13px;
   }
   .cover-copy span {
-    font-size: 18px;
-  }
-  .cover-action {
-    padding: 7px 13px;
-    font-size: 14px;
+    font-size: 13px;
   }
   .sample-row {
     grid-template-columns: 1fr;
     gap: 22px;
-    padding: 18px 0 32px;
+    padding: 20px 0 32px;
   }
   .table-copy {
     padding: 0;
   }
-  .samples > h2 {
-    margin-block: 20px;
+  .samples {
+    padding-top: 16px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
