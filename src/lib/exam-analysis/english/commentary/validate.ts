@@ -646,6 +646,395 @@ function proseFields(r: EnglishCommentaryReport): ProseField[] {
   return out;
 }
 
+/**
+ * 근거 판정 색인 — 시험(바탕) 하나에 한 번 만든다. 보고서 검증기와 V3 총평지 거르기(`v3.ts`)가 같은 것을 쓴다.
+ */
+export interface EnglishClaimIndex {
+  ctx: EnglishCommentaryContext;
+  byRef: Map<string, EnglishCommentaryContextQuestion>;
+  scopeQuestions: (refs: string[] | null) => EnglishCommentaryContextQuestion[];
+  allHave: (
+    qs: EnglishCommentaryContextQuestion[],
+    pred: (q: EnglishCommentaryContextQuestion) => boolean,
+  ) => boolean;
+  recorded: Set<string>;
+  wordsByRef: Map<string, Set<string>>;
+  corpusByRef: Map<string, string>;
+  globalCorpus: string;
+}
+
+export function buildEnglishClaimIndex(
+  ctx: EnglishCommentaryContext,
+): EnglishClaimIndex {
+  const byRef = new Map<string, EnglishCommentaryContextQuestion>(
+    ctx.questions.map((q) => [q.ref, q]),
+  );
+  // ── 근거 판정용 — 연결한 문항 **모두**에 근거가 있어야 한다(every) ──
+  const scopeQuestions = (
+    refs: string[] | null,
+  ): EnglishCommentaryContextQuestion[] =>
+    refs
+      ? refs
+          .map((r) => byRef.get(r))
+          .filter((q): q is EnglishCommentaryContextQuestion => !!q)
+      : ctx.questions;
+  const allHave = (
+    qs: EnglishCommentaryContextQuestion[],
+    pred: (q: EnglishCommentaryContextQuestion) => boolean,
+  ) => qs.length > 0 && qs.every(pred);
+  // 구체 항목(영어 낱말·문법/어휘 항목·함정 계열·주어진 낱말)은 refs 문단이면 **각 문항 기록마다** 있어야 한다.
+  // 전역 문단(제목·덱·개요·결론)은 시험 전체 범위를 소개하므로 시험 전체 기록 기준이다.
+  const recorded = recordedEnglishWords(ctx);
+  const wordsByRef = new Map(
+    ctx.questions.map((q) => [q.ref, questionEnglishWords(q)]),
+  );
+  const corpusOf = (q: EnglishCommentaryContextQuestion): string =>
+    compact(
+      [
+        q.topic,
+        q.aiComment,
+        q.subtypeLabel,
+        q.evidence.distractors,
+        q.evidence.next_practice,
+        ...q.evidence.skills,
+        ...q.evidence.writing_conditions,
+        ...q.keyVocab.flatMap((v) => [v.word, v.meaning]),
+        ...q.keyStructures.flatMap((st) => [st.pattern, st.meaning]),
+      ]
+        .filter((t): t is string => !!t)
+        .join("|"),
+    );
+  const corpusByRef = new Map(ctx.questions.map((q) => [q.ref, corpusOf(q)]));
+  const globalCorpus = compact(
+    [
+      ...ctx.questions.map((q) => corpusByRef.get(q.ref) ?? ""),
+      ...ctx.exam.scopeTopics,
+    ].join("|"),
+  );
+
+  return {
+    ctx,
+    byRef,
+    scopeQuestions,
+    allHave,
+    recorded,
+    wordsByRef,
+    corpusByRef,
+    globalCorpus,
+  };
+}
+
+export interface EnglishClaimOptions {
+  /** 이 영어 낱말은 인용으로 세지 않는다(소문자) — 총평지의 고정 표지(Lv · DATA 등) */
+  latinAllow?: ReadonlySet<string>;
+}
+
+/**
+ * 주장 규칙 — 근거 없는 출처 · 변형 · 채점 · 성취기준 · 응답 · 비교 · 예측 · 등급컷 · 학생 단정 · 원문 인용 · 내부 키.
+ * 숫자 · 길이 · 개수 규칙은 여기 없다(숫자를 화면이 그리는 보고서 산문만의 규칙 — 검증기 본문에 남는다).
+ * `text` 는 공백을 정리한 한 문단(또는 한 문장)이다. 빈 배열 = 통과.
+ */
+export function englishClaimErrors(
+  index: EnglishClaimIndex,
+  f: { path: string; text: string; refs: string[] | null },
+  opts: EnglishClaimOptions = {},
+): string[] {
+  const errors: string[] = [];
+  const {
+    ctx,
+    scopeQuestions,
+    allHave,
+    recorded,
+    wordsByRef,
+    corpusByRef,
+    globalCorpus,
+  } = index;
+  const text = f.text;
+  for (const [re, msg] of ALWAYS_FORBIDDEN)
+    if (re.test(text)) errors.push(`${f.path}: ${msg}`);
+
+  const scope = scopeQuestions(f.refs);
+  const where = f.refs ? "연결한 문항 모두" : "시험의 모든 문항";
+  const regroup = f.refs
+    ? " — 근거가 있는 문항만 따로 묶으세요"
+    : " — 근거가 있는 문항을 refs 로 연결한 문단에서만 쓰세요";
+
+  // «추정»과 함께 말한 문장은 추정 근거로 본다 — 연결 문항 모두가 확인 · 추정 출처를 갖고, 말한 종류가 그 종류여야 한다
+  const unhedged = sentencesOf(text)
+    .filter((sentence) => {
+      const said = SOURCE_KIND_CLAIMS.filter(([re]) => re.test(sentence));
+      if (!said.length || !HEDGE_CLAIM.test(sentence)) return true;
+      const ok =
+        allHave(scope, (q) => q.sourceStatus !== "unconfirmed") &&
+        said.every(([, k]) =>
+          scope.some((q) => q.evidence.source.kind === k),
+        ) &&
+        scope.every((q) => said.some(([, k]) => q.evidence.source.kind === k));
+      if (!ok)
+        errors.push(
+          `${f.path}: 추정한 출처 종류가 연결 문항의 AI 추정 · 확인 출처와 맞지 않습니다 — 출처가 기록된 문항만 따로 묶으세요`,
+        );
+      return false;
+    })
+    .join(" ");
+  const kinds = SOURCE_KIND_CLAIMS.filter(([re]) => re.test(unhedged));
+  if (kinds.length || GENERIC_SOURCE_CLAIM.test(unhedged)) {
+    if (!allHave(scope, (q) => q.sourceLabel !== "미확인")) {
+      const estimated = scope.some((q) => q.sourceStatus === "estimated");
+      errors.push(
+        `${f.path}: 출처는 ${where}에 확인된 출처가 있을 때만 쓸 수 있습니다${regroup}${estimated ? " — AI 추정 출처는 같은 문장에 '추정'을 함께 쓰세요" : ""}`,
+      );
+    } else if (kinds.length) {
+      const said = new Set(kinds.map(([, k]) => k));
+      const mismatch = scope.some((q) => !said.has(q.evidence.source.kind));
+      const unsupported = kinds.some(
+        ([, k]) => !scope.some((q) => q.evidence.source.kind === k),
+      );
+      if (mismatch || unsupported) {
+        errors.push(
+          `${f.path}: 말한 출처 종류(${kinds.map(([, , l]) => l).join("·")})가 연결 문항의 확인된 출처 종류와 맞지 않습니다`,
+        );
+      }
+    }
+  }
+  if (
+    TRANSFORMED_CLAIM.test(text) &&
+    !allHave(
+      scope,
+      (q) =>
+        !!q.evidence.transformation_evidence &&
+        TRANSFORMED_STATES.has(q.evidence.transformation),
+    )
+  ) {
+    errors.push(
+      `${f.path}: 변형·재구성은 ${where}에 원문 대조 근거(일부 변형·재구성·새 지문)가 있을 때만 쓸 수 있습니다${regroup}`,
+    );
+  }
+  if (
+    UNCHANGED_CLAIM.test(text) &&
+    !allHave(
+      scope,
+      (q) =>
+        !!q.evidence.transformation_evidence &&
+        q.evidence.transformation === "unchanged",
+    )
+  ) {
+    errors.push(
+      `${f.path}: '그대로 출제'는 ${where}에 원문 대조 근거(거의 그대로)가 있을 때만 쓸 수 있습니다${regroup}`,
+    );
+  }
+  if (
+    SCORING_CLAIM.test(text) &&
+    !allHave(scope, (q) => !!q.evidence.scoring_source)
+  ) {
+    errors.push(
+      `${f.path}: 부분 점수·감점·채점 기준은 ${where}에 채점 근거가 있을 때만 쓸 수 있습니다${regroup}`,
+    );
+  }
+  if (
+    STANDARDS_CLAIM.test(text) &&
+    !allHave(scope, (q) => q.evidence.achievement_standards.length > 0)
+  ) {
+    errors.push(
+      `${f.path}: 성취기준은 ${where}에 근거가 있을 때만 쓸 수 있습니다${regroup}`,
+    );
+  }
+  if (
+    RESPONSE_CLAIM.test(text) &&
+    !allHave(scope, (q) => !!q.evidence.observation)
+  ) {
+    errors.push(
+      `${f.path}: 정답률·오답·응답 기록은 ${where}에 응답 기록이 있을 때만 쓸 수 있습니다${regroup}`,
+    );
+  }
+  if (
+    ORIGINAL_CLAIM.test(text) &&
+    !allHave(scope, (q) => !!q.evidence.transformation_evidence)
+  ) {
+    errors.push(
+      `${f.path}: '원문'은 ${where}에 원문 대조 근거가 있을 때만 쓸 수 있습니다${regroup}`,
+    );
+  }
+  // 직접 쓰기·고치기 요구 — 시험의 요구를 말하는 문단(특징, 대표 문항의 요구·이유)은 연결 문항 모두가 서술·단답형이어야 한다.
+  // 대표 문항의 prep·학습 행동은 연습 제안이라 '고쳐 쓰는 연습'을 권할 수 있다
+  if (
+    (f.path.startsWith("features") ||
+      /^representatives\[\d+\]\.(?:demand|reason)$/.test(f.path)) &&
+    DIRECT_WRITING_CLAIM.test(text) &&
+    !allHave(scope, (q) => q.format !== "objective")
+  ) {
+    errors.push(
+      `${f.path}: 직접 쓰거나 고치는 요구는 연결한 문항 모두가 서술·단답형일 때만 쓸 수 있습니다 — 객관식은 '고르는' 요구로 쓰세요`,
+    );
+  }
+  if (
+    (f.path.startsWith("features") ||
+      /^representatives\[\d+\]\.(?:demand|reason)$/.test(f.path)) &&
+    PLURAL_GENERALIZATION.test(text)
+  ) {
+    errors.push(
+      `${f.path}: 연결한 문항 하나에 대해서만 쓰세요 — '여러 문항·이런 문항들' 같은 일반화는 개요에서만 합니다`,
+    );
+  }
+  // 쓰기 목적·글 종류 — 시험 요구 문단에서 쓰기 문항에 대해 말할 때만, 연결된 쓰기 문항 모두의 기록에 같은 말이 있어야 한다
+  if (
+    f.path.startsWith("features") ||
+    /^representatives\[\d+\]\.(?:demand|reason)$/.test(f.path)
+  ) {
+    const written = scope.filter((q) => q.format !== "objective");
+    if (written.length) {
+      const recordOf = (q: EnglishCommentaryContextQuestion) =>
+        [
+          ...q.evidence.writing_conditions,
+          ...q.evidence.subquestions.flatMap((p) => p.conditions),
+          q.subtypeLabel,
+          q.topic,
+          q.aiComment,
+          q.evidence.next_practice,
+          ...q.evidence.skills,
+        ]
+          .filter(Boolean)
+          .join(" | ");
+      for (const purpose of WRITING_PURPOSES) {
+        if (
+          purpose.detect.test(text) &&
+          !written.every((q) => purpose.ground.test(recordOf(q)))
+        ) {
+          errors.push(
+            `${f.path}: '${purpose.label}'은(는) 연결한 쓰기 문항의 기록(조건·세부 유형)에 없는 쓰기 목적입니다 — 기록된 조건대로 쓰세요`,
+          );
+        }
+      }
+    }
+  }
+  // 답안 필수 낱말 — 시험 요구 문단(특징, 대표 문항의 요구·이유)에서 쓰기 문항의 답안 요소로 영어 낱말을 지정하면
+  // 그 낱말이 연결된 쓰기 문항 모두의 작성 조건에 있어야 한다. prep·행동의 연습 제안은 제외한다.
+  if (
+    f.path.startsWith("features") ||
+    /^representatives\[\d+\]\.(?:demand|reason)$/.test(f.path)
+  ) {
+    const writtenRefs = scope.filter((q) => q.format !== "objective");
+    if (writtenRefs.length) {
+      for (const m of text.matchAll(/[A-Za-z][A-Za-z'’-]*/g)) {
+        const word = m[0].toLowerCase();
+        if (word.length <= 1 || GRAMMAR_WORDS.has(word)) continue;
+        if (!REQUIRED_WORD_USE.test(text.slice((m.index ?? 0) + m[0].length)))
+          continue;
+        if (
+          !writtenRefs.every((q) =>
+            [
+              ...q.evidence.writing_conditions,
+              ...q.evidence.subquestions.flatMap((p) => p.conditions),
+            ]
+              .join(" | ")
+              .toLowerCase()
+              .includes(word),
+          )
+        ) {
+          errors.push(
+            `${f.path}: '${m[0]}'을(를) 답안에 써야 하는 요소로 말할 근거가 작성 조건에 없습니다 — 핵심 어휘는 문항에 나온 낱말일 뿐입니다`,
+          );
+        }
+      }
+    }
+  }
+  // 함정 유형 — refs 문단은 각 문항의 기록된 함정에, 전역 문단은 시험 전체 기록에 같은 계열이 있어야 한다
+  for (const trap of TRAP_TYPES) {
+    if (!trap.detect.test(text)) continue;
+    // 근거는 기록 한 건 안에서 찾는다 — 전역 문단도 문항 기록을 이어 붙이지 않는다(서로 다른 문항의 '본문'과 '비슷'이 합쳐지지 않게)
+    const hasTrap = (q: EnglishCommentaryContextQuestion) =>
+      trap.ground.test(q.evidence.distractors ?? "");
+    const ok = f.refs ? allHave(scope, hasTrap) : ctx.questions.some(hasTrap);
+    if (!ok) {
+      const where = f.refs ? "연결한 문항 모두" : "시험";
+      const tail = trap.aside
+        ? `${trap.aside} — 그 근거가 기록된 함정에 있을 때만 쓰세요`
+        : "그 함정이 기록된 문항만 따로 묶으세요";
+      errors.push(
+        `${f.path}: '${trap.label}'은(는) ${where}의 기록된 함정이 아닙니다 — ${tail}`,
+      );
+    }
+  }
+  // 주어진 재료 — 문단은 연결한 모든 문항에, 전역 문단은 적어도 한 문항에 같은 작성 조건이 있어야 한다
+  const conditionsOf = (q: EnglishCommentaryContextQuestion) =>
+    [
+      ...q.evidence.writing_conditions,
+      ...q.evidence.subquestions.flatMap((p) => p.conditions),
+    ].join(" | ");
+  for (const m of text.matchAll(GIVEN_MATERIAL)) {
+    const ground = GIVEN_GROUND[m[1]];
+    const ok = f.refs
+      ? allHave(scope, (q) => ground.test(conditionsOf(q)))
+      : scope.some((q) => ground.test(conditionsOf(q)));
+    if (!ok)
+      errors.push(
+        `${f.path}: '${m[0]}'은(는) ${f.refs ? "연결한 문항 모두" : "시험의 어느 문항"}의 작성 조건에 없습니다 — 핵심 어휘·구문을 주어진 재료로 추론하지 마세요`,
+      );
+  }
+  for (const re of GIVEN_ENGLISH) {
+    for (const m of text.matchAll(re)) {
+      const word = m[1].toLowerCase();
+      const has = (q: EnglishCommentaryContextQuestion) =>
+        conditionsOf(q).toLowerCase().includes(word);
+      if (!(f.refs ? allHave(scope, has) : scope.some(has))) {
+        errors.push(
+          `${f.path}: '${m[1]}'을(를) 주어진 낱말로 말할 근거가 작성 조건에 없습니다`,
+        );
+      }
+    }
+  }
+  for (const item of GRAMMAR_ITEMS) {
+    if (!item.detect.some((d) => detectTerm(d).test(text))) continue;
+    const grounded = (c: string) =>
+      item.ground.some((g) => c.includes(compact(g)));
+    const ok = f.refs
+      ? allHave(scope, (q) => grounded(corpusByRef.get(q.ref) ?? ""))
+      : grounded(globalCorpus);
+    if (!ok) {
+      errors.push(
+        `${f.path}: '${item.label}'은(는) ${f.refs ? "연결한 문항 모두의 기록에 있는 항목이 아닙니다 — 그 항목이 기록된 문항만 따로 묶으세요" : "시험 기록에 없는 항목입니다 — 기록된 기술·구문만 쓰세요"}`,
+      );
+    }
+  }
+  if (STATS_CLAIM.test(text) && !ctx.examStats)
+    errors.push(
+      `${f.path}: 학교 공지 성적 지표가 없어 평균·응시자 등을 쓸 수 없습니다`,
+    );
+  if (LISTENING_CLAIM.test(text) && !ctx.flags.hasListening)
+    errors.push(`${f.path}: 이 시험에는 듣기 문항이 없습니다`);
+  if (WRITTEN_CLAIM.test(text) && !ctx.flags.hasWrittenResponse)
+    errors.push(`${f.path}: 이 시험에는 서술·단답형 문항이 없습니다`);
+  if (ctx.exam.isMock && MOCK_FRAMING.test(text))
+    errors.push(
+      `${f.path}: 학력평가·모의고사에는 내신·교과서 본문 암기 표현을 쓰지 않습니다`,
+    );
+
+  for (const m of text.match(LATIN_RUN) ?? []) {
+    const words = m.split(/[\s+/]+/).filter(Boolean);
+    if (words.length > MAX_LATIN_RUN_WORDS) {
+      errors.push(
+        `${f.path}: 영어 문장·구절을 인용하지 마세요 ("${m.slice(0, 40)}") — 기록된 표현은 화면이 따로 보여 줍니다`,
+      );
+      continue;
+    }
+    const unknown = words.filter((w) => {
+      const lw = w.toLowerCase().replace(/^[-'’]+|[-'’]+$/g, "");
+      if (lw.length <= 1 || GRAMMAR_WORDS.has(lw) || opts.latinAllow?.has(lw))
+        return false;
+      return f.refs
+        ? !allHave(scope, (q) => wordsByRef.get(q.ref)?.has(lw) ?? false)
+        : !recorded.has(lw);
+    });
+    if (unknown.length) {
+      errors.push(
+        `${f.path}: ${f.refs ? "연결한 문항 모두의" : "문항"} 기록에 있는 영어 표현이 아닙니다 ("${unknown.join(" ")}") — 그 표현이 기록된 문항만 따로 묶고, 원문을 본 것처럼 쓰지 마세요`,
+      );
+    }
+  }
+
+  return errors;
+}
+
 function snippet(text: string, m: RegExpMatchArray | null): string {
   if (!m || m.index === undefined) return "";
   return text.slice(Math.max(0, m.index - 6), m.index + m[0].length + 6).trim();
@@ -739,48 +1128,7 @@ export function validateEnglishCommentaryReport(
       );
   });
 
-  // ── 근거 판정용 — 연결한 문항 **모두**에 근거가 있어야 한다(every) ──
-  const scopeQuestions = (
-    refs: string[] | null,
-  ): EnglishCommentaryContextQuestion[] =>
-    refs
-      ? refs
-          .map((r) => byRef.get(r))
-          .filter((q): q is EnglishCommentaryContextQuestion => !!q)
-      : ctx.questions;
-  const allHave = (
-    qs: EnglishCommentaryContextQuestion[],
-    pred: (q: EnglishCommentaryContextQuestion) => boolean,
-  ) => qs.length > 0 && qs.every(pred);
-  // 구체 항목(영어 낱말·문법/어휘 항목·함정 계열·주어진 낱말)은 refs 문단이면 **각 문항 기록마다** 있어야 한다.
-  // 전역 문단(제목·덱·개요·결론)은 시험 전체 범위를 소개하므로 시험 전체 기록 기준이다.
-  const recorded = recordedEnglishWords(ctx);
-  const wordsByRef = new Map(
-    ctx.questions.map((q) => [q.ref, questionEnglishWords(q)]),
-  );
-  const corpusOf = (q: EnglishCommentaryContextQuestion): string =>
-    compact(
-      [
-        q.topic,
-        q.aiComment,
-        q.subtypeLabel,
-        q.evidence.distractors,
-        q.evidence.next_practice,
-        ...q.evidence.skills,
-        ...q.evidence.writing_conditions,
-        ...q.keyVocab.flatMap((v) => [v.word, v.meaning]),
-        ...q.keyStructures.flatMap((st) => [st.pattern, st.meaning]),
-      ]
-        .filter((t): t is string => !!t)
-        .join("|"),
-    );
-  const corpusByRef = new Map(ctx.questions.map((q) => [q.ref, corpusOf(q)]));
-  const globalCorpus = compact(
-    [
-      ...ctx.questions.map((q) => corpusByRef.get(q.ref) ?? ""),
-      ...ctx.exam.scopeTopics,
-    ].join("|"),
-  );
+  const claims = buildEnglishClaimIndex(ctx);
 
   let total = 0;
   for (const f of proseFields(report)) {
@@ -810,288 +1158,9 @@ export function validateEnglishCommentaryReport(
     const qw = text.match(QUANTITY_WORDS);
     if (qw) errors.push(`${f.path}: 비율·양 표현은 쓰지 마세요 ("${qw[0]}")`);
 
-    for (const [re, msg] of ALWAYS_FORBIDDEN)
-      if (re.test(text)) errors.push(`${f.path}: ${msg}`);
-
-    const scope = scopeQuestions(f.refs);
-    const where = f.refs ? "연결한 문항 모두" : "시험의 모든 문항";
-    const regroup = f.refs
-      ? " — 근거가 있는 문항만 따로 묶으세요"
-      : " — 근거가 있는 문항을 refs 로 연결한 문단에서만 쓰세요";
-
-    // «추정»과 함께 말한 문장은 추정 근거로 본다 — 연결 문항 모두가 확인 · 추정 출처를 갖고, 말한 종류가 그 종류여야 한다
-    const unhedged = sentencesOf(text)
-      .filter((sentence) => {
-        const said = SOURCE_KIND_CLAIMS.filter(([re]) => re.test(sentence));
-        if (!said.length || !HEDGE_CLAIM.test(sentence)) return true;
-        const ok =
-          allHave(scope, (q) => q.sourceStatus !== "unconfirmed") &&
-          said.every(([, k]) =>
-            scope.some((q) => q.evidence.source.kind === k),
-          ) &&
-          scope.every((q) =>
-            said.some(([, k]) => q.evidence.source.kind === k),
-          );
-        if (!ok)
-          errors.push(
-            `${f.path}: 추정한 출처 종류가 연결 문항의 AI 추정 · 확인 출처와 맞지 않습니다 — 출처가 기록된 문항만 따로 묶으세요`,
-          );
-        return false;
-      })
-      .join(" ");
-    const kinds = SOURCE_KIND_CLAIMS.filter(([re]) => re.test(unhedged));
-    if (kinds.length || GENERIC_SOURCE_CLAIM.test(unhedged)) {
-      if (!allHave(scope, (q) => q.sourceLabel !== "미확인")) {
-        const estimated = scope.some((q) => q.sourceStatus === "estimated");
-        errors.push(
-          `${f.path}: 출처는 ${where}에 확인된 출처가 있을 때만 쓸 수 있습니다${regroup}${estimated ? " — AI 추정 출처는 같은 문장에 '추정'을 함께 쓰세요" : ""}`,
-        );
-      } else if (kinds.length) {
-        const said = new Set(kinds.map(([, k]) => k));
-        const mismatch = scope.some((q) => !said.has(q.evidence.source.kind));
-        const unsupported = kinds.some(
-          ([, k]) => !scope.some((q) => q.evidence.source.kind === k),
-        );
-        if (mismatch || unsupported) {
-          errors.push(
-            `${f.path}: 말한 출처 종류(${kinds.map(([, , l]) => l).join("·")})가 연결 문항의 확인된 출처 종류와 맞지 않습니다`,
-          );
-        }
-      }
-    }
-    if (
-      TRANSFORMED_CLAIM.test(text) &&
-      !allHave(
-        scope,
-        (q) =>
-          !!q.evidence.transformation_evidence &&
-          TRANSFORMED_STATES.has(q.evidence.transformation),
-      )
-    ) {
-      errors.push(
-        `${f.path}: 변형·재구성은 ${where}에 원문 대조 근거(일부 변형·재구성·새 지문)가 있을 때만 쓸 수 있습니다${regroup}`,
-      );
-    }
-    if (
-      UNCHANGED_CLAIM.test(text) &&
-      !allHave(
-        scope,
-        (q) =>
-          !!q.evidence.transformation_evidence &&
-          q.evidence.transformation === "unchanged",
-      )
-    ) {
-      errors.push(
-        `${f.path}: '그대로 출제'는 ${where}에 원문 대조 근거(거의 그대로)가 있을 때만 쓸 수 있습니다${regroup}`,
-      );
-    }
-    if (
-      SCORING_CLAIM.test(text) &&
-      !allHave(scope, (q) => !!q.evidence.scoring_source)
-    ) {
-      errors.push(
-        `${f.path}: 부분 점수·감점·채점 기준은 ${where}에 채점 근거가 있을 때만 쓸 수 있습니다${regroup}`,
-      );
-    }
-    if (
-      STANDARDS_CLAIM.test(text) &&
-      !allHave(scope, (q) => q.evidence.achievement_standards.length > 0)
-    ) {
-      errors.push(
-        `${f.path}: 성취기준은 ${where}에 근거가 있을 때만 쓸 수 있습니다${regroup}`,
-      );
-    }
-    if (
-      RESPONSE_CLAIM.test(text) &&
-      !allHave(scope, (q) => !!q.evidence.observation)
-    ) {
-      errors.push(
-        `${f.path}: 정답률·오답·응답 기록은 ${where}에 응답 기록이 있을 때만 쓸 수 있습니다${regroup}`,
-      );
-    }
-    if (
-      ORIGINAL_CLAIM.test(text) &&
-      !allHave(scope, (q) => !!q.evidence.transformation_evidence)
-    ) {
-      errors.push(
-        `${f.path}: '원문'은 ${where}에 원문 대조 근거가 있을 때만 쓸 수 있습니다${regroup}`,
-      );
-    }
-    // 직접 쓰기·고치기 요구 — 시험의 요구를 말하는 문단(특징, 대표 문항의 요구·이유)은 연결 문항 모두가 서술·단답형이어야 한다.
-    // 대표 문항의 prep·학습 행동은 연습 제안이라 '고쳐 쓰는 연습'을 권할 수 있다
-    if (
-      (f.path.startsWith("features") ||
-        /^representatives\[\d+\]\.(?:demand|reason)$/.test(f.path)) &&
-      DIRECT_WRITING_CLAIM.test(text) &&
-      !allHave(scope, (q) => q.format !== "objective")
-    ) {
-      errors.push(
-        `${f.path}: 직접 쓰거나 고치는 요구는 연결한 문항 모두가 서술·단답형일 때만 쓸 수 있습니다 — 객관식은 '고르는' 요구로 쓰세요`,
-      );
-    }
-    if (
-      (f.path.startsWith("features") ||
-        /^representatives\[\d+\]\.(?:demand|reason)$/.test(f.path)) &&
-      PLURAL_GENERALIZATION.test(text)
-    ) {
-      errors.push(
-        `${f.path}: 연결한 문항 하나에 대해서만 쓰세요 — '여러 문항·이런 문항들' 같은 일반화는 개요에서만 합니다`,
-      );
-    }
-    // 쓰기 목적·글 종류 — 시험 요구 문단에서 쓰기 문항에 대해 말할 때만, 연결된 쓰기 문항 모두의 기록에 같은 말이 있어야 한다
-    if (
-      f.path.startsWith("features") ||
-      /^representatives\[\d+\]\.(?:demand|reason)$/.test(f.path)
-    ) {
-      const written = scope.filter((q) => q.format !== "objective");
-      if (written.length) {
-        const recordOf = (q: EnglishCommentaryContextQuestion) =>
-          [
-            ...q.evidence.writing_conditions,
-            ...q.evidence.subquestions.flatMap((p) => p.conditions),
-            q.subtypeLabel,
-            q.topic,
-            q.aiComment,
-            q.evidence.next_practice,
-            ...q.evidence.skills,
-          ]
-            .filter(Boolean)
-            .join(" | ");
-        for (const purpose of WRITING_PURPOSES) {
-          if (
-            purpose.detect.test(text) &&
-            !written.every((q) => purpose.ground.test(recordOf(q)))
-          ) {
-            errors.push(
-              `${f.path}: '${purpose.label}'은(는) 연결한 쓰기 문항의 기록(조건·세부 유형)에 없는 쓰기 목적입니다 — 기록된 조건대로 쓰세요`,
-            );
-          }
-        }
-      }
-    }
-    // 답안 필수 낱말 — 시험 요구 문단(특징, 대표 문항의 요구·이유)에서 쓰기 문항의 답안 요소로 영어 낱말을 지정하면
-    // 그 낱말이 연결된 쓰기 문항 모두의 작성 조건에 있어야 한다. prep·행동의 연습 제안은 제외한다.
-    if (
-      f.path.startsWith("features") ||
-      /^representatives\[\d+\]\.(?:demand|reason)$/.test(f.path)
-    ) {
-      const writtenRefs = scope.filter((q) => q.format !== "objective");
-      if (writtenRefs.length) {
-        for (const m of text.matchAll(/[A-Za-z][A-Za-z'’-]*/g)) {
-          const word = m[0].toLowerCase();
-          if (word.length <= 1 || GRAMMAR_WORDS.has(word)) continue;
-          if (!REQUIRED_WORD_USE.test(text.slice((m.index ?? 0) + m[0].length)))
-            continue;
-          if (
-            !writtenRefs.every((q) =>
-              [
-                ...q.evidence.writing_conditions,
-                ...q.evidence.subquestions.flatMap((p) => p.conditions),
-              ]
-                .join(" | ")
-                .toLowerCase()
-                .includes(word),
-            )
-          ) {
-            errors.push(
-              `${f.path}: '${m[0]}'을(를) 답안에 써야 하는 요소로 말할 근거가 작성 조건에 없습니다 — 핵심 어휘는 문항에 나온 낱말일 뿐입니다`,
-            );
-          }
-        }
-      }
-    }
-    // 함정 유형 — refs 문단은 각 문항의 기록된 함정에, 전역 문단은 시험 전체 기록에 같은 계열이 있어야 한다
-    for (const trap of TRAP_TYPES) {
-      if (!trap.detect.test(text)) continue;
-      // 근거는 기록 한 건 안에서 찾는다 — 전역 문단도 문항 기록을 이어 붙이지 않는다(서로 다른 문항의 '본문'과 '비슷'이 합쳐지지 않게)
-      const hasTrap = (q: EnglishCommentaryContextQuestion) =>
-        trap.ground.test(q.evidence.distractors ?? "");
-      const ok = f.refs ? allHave(scope, hasTrap) : ctx.questions.some(hasTrap);
-      if (!ok) {
-        const where = f.refs ? "연결한 문항 모두" : "시험";
-        const tail = trap.aside
-          ? `${trap.aside} — 그 근거가 기록된 함정에 있을 때만 쓰세요`
-          : "그 함정이 기록된 문항만 따로 묶으세요";
-        errors.push(
-          `${f.path}: '${trap.label}'은(는) ${where}의 기록된 함정이 아닙니다 — ${tail}`,
-        );
-      }
-    }
-    // 주어진 재료 — 문단은 연결한 모든 문항에, 전역 문단은 적어도 한 문항에 같은 작성 조건이 있어야 한다
-    const conditionsOf = (q: EnglishCommentaryContextQuestion) =>
-      [
-        ...q.evidence.writing_conditions,
-        ...q.evidence.subquestions.flatMap((p) => p.conditions),
-      ].join(" | ");
-    for (const m of text.matchAll(GIVEN_MATERIAL)) {
-      const ground = GIVEN_GROUND[m[1]];
-      const ok = f.refs
-        ? allHave(scope, (q) => ground.test(conditionsOf(q)))
-        : scope.some((q) => ground.test(conditionsOf(q)));
-      if (!ok)
-        errors.push(
-          `${f.path}: '${m[0]}'은(는) ${f.refs ? "연결한 문항 모두" : "시험의 어느 문항"}의 작성 조건에 없습니다 — 핵심 어휘·구문을 주어진 재료로 추론하지 마세요`,
-        );
-    }
-    for (const re of GIVEN_ENGLISH) {
-      for (const m of text.matchAll(re)) {
-        const word = m[1].toLowerCase();
-        const has = (q: EnglishCommentaryContextQuestion) =>
-          conditionsOf(q).toLowerCase().includes(word);
-        if (!(f.refs ? allHave(scope, has) : scope.some(has))) {
-          errors.push(
-            `${f.path}: '${m[1]}'을(를) 주어진 낱말로 말할 근거가 작성 조건에 없습니다`,
-          );
-        }
-      }
-    }
-    for (const item of GRAMMAR_ITEMS) {
-      if (!item.detect.some((d) => detectTerm(d).test(text))) continue;
-      const grounded = (c: string) =>
-        item.ground.some((g) => c.includes(compact(g)));
-      const ok = f.refs
-        ? allHave(scope, (q) => grounded(corpusByRef.get(q.ref) ?? ""))
-        : grounded(globalCorpus);
-      if (!ok) {
-        errors.push(
-          `${f.path}: '${item.label}'은(는) ${f.refs ? "연결한 문항 모두의 기록에 있는 항목이 아닙니다 — 그 항목이 기록된 문항만 따로 묶으세요" : "시험 기록에 없는 항목입니다 — 기록된 기술·구문만 쓰세요"}`,
-        );
-      }
-    }
-    if (STATS_CLAIM.test(text) && !ctx.examStats)
-      errors.push(
-        `${f.path}: 학교 공지 성적 지표가 없어 평균·응시자 등을 쓸 수 없습니다`,
-      );
-    if (LISTENING_CLAIM.test(text) && !ctx.flags.hasListening)
-      errors.push(`${f.path}: 이 시험에는 듣기 문항이 없습니다`);
-    if (WRITTEN_CLAIM.test(text) && !ctx.flags.hasWrittenResponse)
-      errors.push(`${f.path}: 이 시험에는 서술·단답형 문항이 없습니다`);
-    if (ctx.exam.isMock && MOCK_FRAMING.test(text))
-      errors.push(
-        `${f.path}: 학력평가·모의고사에는 내신·교과서 본문 암기 표현을 쓰지 않습니다`,
-      );
-
-    for (const m of text.match(LATIN_RUN) ?? []) {
-      const words = m.split(/[\s+/]+/).filter(Boolean);
-      if (words.length > MAX_LATIN_RUN_WORDS) {
-        errors.push(
-          `${f.path}: 영어 문장·구절을 인용하지 마세요 ("${m.slice(0, 40)}") — 기록된 표현은 화면이 따로 보여 줍니다`,
-        );
-        continue;
-      }
-      const unknown = words.filter((w) => {
-        const lw = w.toLowerCase().replace(/^[-'’]+|[-'’]+$/g, "");
-        if (lw.length <= 1 || GRAMMAR_WORDS.has(lw)) return false;
-        return f.refs
-          ? !allHave(scope, (q) => wordsByRef.get(q.ref)?.has(lw) ?? false)
-          : !recorded.has(lw);
-      });
-      if (unknown.length) {
-        errors.push(
-          `${f.path}: ${f.refs ? "연결한 문항 모두의" : "문항"} 기록에 있는 영어 표현이 아닙니다 ("${unknown.join(" ")}") — 그 표현이 기록된 문항만 따로 묶고, 원문을 본 것처럼 쓰지 마세요`,
-        );
-      }
-    }
+    errors.push(
+      ...englishClaimErrors(claims, { path: f.path, text, refs: f.refs }),
+    );
   }
 
   const minTotal =

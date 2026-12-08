@@ -1,7 +1,10 @@
 /**
- * 오늘 영어 «기출분석» 2단계 — 영어 총평 띠 · 보고서(mathlab 영어 차례 · 문구, 틀은 오늘의수학 H1).
- * 지키는 것: 없으면 [총평 생성] → 영어 주소로 요청 · 있으면 보고서(«난이도와 어려운 문제» · 출처 «확인 상태») ·
- * 문항이 바뀌면 «이전 근거» 알림 · 준비가 안 되면 단추가 잠기고 까닭을 보인다 · 요금제 · 데모 문구는 없다.
+ * 오늘 영어 «기출분석» 2단계 — 영어 총평 띠. 2026-12-09 «영어 총평도 수학급으로»: 수학 총평 띠 · V3 총평지를 그대로 쓴다.
+ * 지키는 것: 없으면 [총평지 생성] → 영어 주소로 요청 · 총평지(표지 있는 행)는 수학과 같은 `.v3` 뿌리 · 테마 갈래 ·
+ * 지면 이름 «오늘 영어» · 템플릿 · 블로그용 총평지 단추 · 난이도 표의 근거 ·
+ * 옛 영어 보고서는 지우지 않고 그대로 보이며 «새 총평지로» 안내 · 문항이 바뀌면 «이전 근거» 알림 ·
+ * 준비가 안 되면 단추가 잠기고 까닭을 보인다 · 요금제 · 데모 문구는 없다.
+ * 🔴 CSS 는 jsdom 이 못 본다 — 총평지 CSS(`v3-sheet.css`)를 수학과 같은 파일로 싣는지는 `examAnalysisV3Sheet.test.ts` 가 지킨다.
  * fetch 대역만 쓴다. 시험지 · 학교 이름은 지어낸 것이다.
  */
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -16,6 +19,8 @@ import {
   ENGLISH_COMMENTARY_VERSION,
   type EnglishCommentaryDocument,
 } from "@/lib/exam-analysis/english/commentary";
+import { DEFAULT_TEMPLATE } from "@/lib/exam-analysis/blocks/default-template";
+import { ENGLISH_V3_STAMP_KEY } from "@/lib/exam-analysis/english/commentary/v3";
 import type { AnalyzedQuestion } from "@/lib/exam-analysis/types";
 
 const q = (
@@ -115,35 +120,79 @@ function storedDocument(d: ExamPaperDetail): EnglishCommentaryDocument {
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe("영어 총평 띠", () => {
-  it("없으면 [총평 생성] → 영어 주소로 요청하고 다시 읽는다 · 요금제 문구는 없다", async () => {
-    const fetchMock = vi.fn(
-      async () =>
-        new Response(
-          JSON.stringify({
-            data: [
-              {
-                agentType: "commentary",
-                status: "completed",
-                result: { kind: "english-commentary" },
-              },
-            ],
-          }),
-          { status: 200 },
-        ),
-    );
-    vi.stubGlobal("fetch", fetchMock);
+/** 템플릿 읽기는 기본값, 총평지 만들기는 주어진 답 */
+function stubFetch(commentaryReply?: unknown, templateConfig: unknown = null) {
+  const fetchMock = vi.fn(async (url: string) => {
+    if (String(url).endsWith("/template"))
+      return new Response(
+        JSON.stringify({
+          data: {
+            config: templateConfig,
+            source: templateConfig ? "analysis" : "default",
+          },
+        }),
+        { status: 200 },
+      );
+    return new Response(JSON.stringify(commentaryReply ?? {}), {
+      status: 200,
+    });
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
+}
+
+function sheet(d: ExamPaperDetail, signature?: string) {
+  const ctx = buildEnglishCommentaryContext({
+    examPaper: d,
+    analysis: { ...d.analysis!, questions: d.analysis!.questions },
+  });
+  return {
+    overall_comment: "글의 중심과 조건 쓰기를 함께 요구한 시험입니다.",
+    blog_headline: "조건 쓰기가 점수를 가르는 구조",
+    blog_qa: [],
+    v4_difficulty_rows: [
+      {
+        question_number: "3",
+        topic: "쓰기",
+        difficulty: "4",
+        points: 5,
+        difficulty_basis: "AI 추정",
+      },
+    ],
+    [ENGLISH_V3_STAMP_KEY]: {
+      subject: "ENGLISH",
+      version: "en-v3-1.0.0",
+      inputSignature: signature ?? englishCommentarySignature(ctx),
+      removed: 0,
+      removedPaths: [],
+    },
+  };
+}
+
+const render0 = (d: ExamPaperDetail, onRefresh = () => {}) =>
+  render(
+    <EnglishCommentarySection
+      detail={d}
+      analyzing={false}
+      onRefresh={onRefresh}
+    />,
+  );
+
+describe("영어 총평 띠 — 수학 총평지 길", () => {
+  it("없으면 [총평지 생성] → 영어 주소로 요청하고 다시 읽는다 · 요금제 문구는 없다", async () => {
+    const fetchMock = stubFetch({
+      data: [
+        {
+          agentType: "commentary",
+          status: "completed",
+          result: { overall_comment: "총평" },
+        },
+      ],
+    });
     const onRefresh = vi.fn();
-    render(
-      <EnglishCommentarySection
-        detail={detail()}
-        analyzing={false}
-        onRefresh={onRefresh}
-        onReanalyze={() => {}}
-      />,
-    );
+    render0(detail(), onRefresh);
     expect(screen.queryByText(/Pro 플랜|데모 계정/)).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "총평 생성" }));
+    fireEvent.click(screen.getByRole("button", { name: "총평지 생성" }));
     await waitFor(() => expect(onRefresh).toHaveBeenCalled());
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/exam-analysis/english/p1/commentary",
@@ -152,41 +201,70 @@ describe("영어 총평 띠", () => {
         body: JSON.stringify({ forceRegenerate: false }),
       }),
     );
-    expect(await screen.findByText("영어 총평이 생성되었습니다")).toBeTruthy();
+    // 영어는 메타를 따로 부르지 않는다(영어 주소 하나가 메타 + V3)
+    expect(
+      fetchMock.mock.calls.some((c) =>
+        String(c[0]).includes("generate-metadata"),
+      ),
+    ).toBe(false);
+    expect(await screen.findByText("총평이 생성되었습니다")).toBeTruthy();
   });
 
-  it("있으면 보고서 — «난이도와 어려운 문제» 표 · 출처 «확인 상태» · [총평 재생성]", () => {
+  it("총평지는 수학과 같은 `.v3` 뿌리 · 테마 갈래 · «오늘 영어» · 템플릿 · 블로그용 총평지 · 난이도 근거", async () => {
+    // 저장된 템플릿(영어 주소)의 테마가 뿌리 갈래로 — 수학과 같은 `.v3.v3-theme-*`
+    const fetchMock = stubFetch(undefined, {
+      ...DEFAULT_TEMPLATE,
+      themeId: "sepia",
+    });
+    const d = detail();
+    d.commentary = {
+      state: "ready",
+      overallComment: null,
+      result: sheet(d) as unknown as Record<string, unknown>,
+    };
+    const { container } = render0(d);
+    fireEvent.click(screen.getByRole("button", { name: "펼치기" }));
+    await waitFor(() =>
+      expect(container.querySelector(".v3.v3-theme-sepia")).toBeTruthy(),
+    );
+    expect(container.textContent).toContain("오늘 영어");
+    expect(container.textContent).not.toContain("오늘수학");
+    expect(container.textContent).toContain("AI 추정");
+    expect(screen.getByRole("button", { name: /템플릿/ })).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "블로그용 총평지" }),
+    ).toBeTruthy();
+    // 템플릿은 영어 주소에서 읽는다
+    expect(fetchMock.mock.calls.map((c) => String(c[0]))).toContain(
+      "/api/exam-analysis/english/p1/template",
+    );
+    expect(screen.queryByText(/이전 형식의 영어 총평/)).toBeNull();
+    expect(screen.queryByText(/이전 근거로 만든 총평입니다/)).toBeNull();
+  });
+
+  it("옛 영어 보고서는 그대로 보이고 «새 총평지로» 안내 — 지우지 않는다", () => {
+    stubFetch();
     const d = detail();
     d.commentary = {
       state: "ready",
       overallComment: null,
       result: storedDocument(d) as unknown as Record<string, unknown>,
     };
-    render(
-      <EnglishCommentarySection
-        detail={d}
-        analyzing={false}
-        onRefresh={() => {}}
-        onReanalyze={() => {}}
-      />,
-    );
+    render0(d);
+    expect(screen.getByText(/이전 형식의 영어 총평입니다/)).toBeTruthy();
     expect(
       screen.getByRole("heading", {
         name: "글의 중심과 조건 쓰기를 함께 요구한 시험",
       }),
     ).toBeTruthy();
     expect(
-      screen.getByRole("heading", { name: "난이도와 어려운 문제" }),
-    ).toBeTruthy();
-    expect(screen.getByText("조건을 지키며 직접 써야 한다")).toBeTruthy();
-    expect(
       screen.getByRole("columnheader", { name: "확인 상태" }),
     ).toBeTruthy();
-    expect(screen.getByRole("button", { name: "총평 재생성" })).toBeTruthy();
-    expect(screen.queryByText(/이전 근거로 만든 총평입니다/)).toBeNull();
+    expect(screen.getByRole("button", { name: "총평지 생성" })).toBeTruthy();
   });
 
   it("문항이 바뀌면 «이전 근거» 알림 · 준비가 안 되면 단추가 잠기고 까닭을 보인다", () => {
+    stubFetch();
     const d = detail();
     d.commentary = {
       state: "ready",
@@ -201,21 +279,24 @@ describe("영어 총평 띠", () => {
         ai_comment: "바뀜",
       })),
     };
-    render(
-      <EnglishCommentarySection
-        detail={d}
-        analyzing={false}
-        onRefresh={() => {}}
-        onReanalyze={() => {}}
-      />,
-    );
+    render0(d);
     expect(screen.getByText(/이전 근거로 만든 총평입니다/)).toBeTruthy();
+    expect(screen.getByText("총평지 생성 전 다음을 완성하세요:")).toBeTruthy();
     expect(
-      screen.getByText("총평 생성 전 문항 정보를 확인해 주세요."),
-    ).toBeTruthy();
-    expect(
-      (screen.getByRole("button", { name: "총평 재생성" }) as HTMLButtonElement)
+      (screen.getByRole("button", { name: "총평지 생성" }) as HTMLButtonElement)
         .disabled,
     ).toBe(true);
+  });
+
+  it("총평지의 서명이 지금과 다르면 «이전 근거» 알림", () => {
+    stubFetch();
+    const d = detail();
+    d.commentary = {
+      state: "ready",
+      overallComment: null,
+      result: sheet(d, "옛 서명") as unknown as Record<string, unknown>,
+    };
+    render0(d);
+    expect(screen.getByText(/이전 근거로 만든 총평입니다/)).toBeTruthy();
   });
 });

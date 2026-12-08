@@ -1,9 +1,11 @@
 // 메모리 DB · 가짜 Claude — 운영 · 공유 DB 와 유료 API 에 닿지 않는다. 시험지 · 학교 이름은 합성이다.
 /**
  * 오늘 영어 «기출분석» 2단계 — 영어 총평 라우트(`/api/exam-analysis/english/[id]/commentary`).
- * 지키는 것: 영어 시험지만(수학 시험지는 404 · 수학 총평 라우트는 영어 시험지를 404) · 같은 표에 영어 꼴로 저장 ·
- * 시험지 한 장 · 목록이 영어 판정으로 «총평» 상태를 보인다 · 진행 중이면 409 · 준비 안 되면 400(AI 안 부름) ·
- * 재분석 때 총평이 «이전 근거» 표시와 함께 새 분석으로 옮겨진다 · 사용량이 분석 행에 쌓인다.
+ * 2026-12-09 «영어 총평도 수학급으로»: 수학 총평 길(메타 → V3)에 영어 판을 얹어 부른다.
+ * 지키는 것: 영어 시험지만(수학 시험지는 404 · 수학 총평 라우트는 영어 시험지를 404) · 호출은 수학과 같은 두 번 ·
+ * 같은 표에 영어 총평지(표지)로 저장 · 시험지 한 장 · 목록이 «있음» · 있는 총평지는 다시 부르지 않는다(다시 만들기는 부른다) ·
+ * 🔴 실패하면 옛 영어 보고서를 지우지 않는다 · 목록은 «실패» · 준비 안 되면 400(AI 안 부름) ·
+ * 재분석 때 총평지가 새 분석으로 옮겨진다 · 사용량이 분석 행에 쌓인다 · 영어 템플릿 라우트는 영어 시험지만.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AccountAccess } from "@/contracts/accountAccess.contract";
@@ -53,6 +55,7 @@ import * as englishPaper from "@/app/api/exam-analysis/english/[id]/route";
 import * as englishAnalyze from "@/app/api/exam-analysis/english/[id]/analyze/route";
 import * as englishCommentary from "@/app/api/exam-analysis/english/[id]/commentary/route";
 import * as mathExtended from "@/app/api/exam-analysis/[id]/analyze-extended/route";
+import * as englishTemplate from "@/app/api/exam-analysis/english/[id]/template/route";
 
 const A = "a0000000-0000-4000-8000-00000000000a";
 const B = "b0000000-0000-4000-8000-00000000000b";
@@ -152,31 +155,29 @@ function analysisRow(id: string, paperId: string, qs: unknown[]) {
   };
 }
 
-const report = {
-  headline: "어법 판단과 조건에 맞춘 쓰기를 함께 요구한 시험",
-  dek: "문장 속 어법을 정확히 판단하고 글의 중심 내용을 찾으며 조건에 맞게 답을 직접 쓰는 힘을 함께 확인했습니다.",
-  overview:
-    "객관식과 서술형이 함께 나온 시험입니다. 어법 문항은 문장의 짜임을 보고 맞는 형태를 고르는 힘을, 독해 문항은 글의 흐름을 따라 중심 내용을 찾는 힘을 요구합니다. 서술형은 답을 직접 써야 하므로 조건을 끝까지 읽고 지키는 습관이 필요합니다.",
-  features: [
+const META = JSON.stringify({
+  overall_comment:
+    "이번 시험은 어법 판단과 글의 중심 찾기, 조건 영작을 고르게 묻습니다.",
+  strength_areas: ["어법 문항은 선행사를 찾는 기본 판단을 확인합니다."],
+  improvement_areas: ["조건을 하나씩 확인하며 쓰는 연습이 필요합니다."],
+  notable_questions: [],
+  teaching_recommendations: [],
+});
+const V3 = JSON.stringify({
+  blog_headline: "조건 영작이 점수를 가르는 구조",
+  blog_qa: [
     {
-      title: "선행사를 찾아 관계대명사를 고르는 문항",
-      body: "이 문항은 문장 안에서 선행사를 먼저 찾고 그에 맞는 관계대명사를 고르는 판단을 요구합니다. 선행사를 놓치면 헷갈릴 수 있으니 수식 관계를 표시하며 읽는 연습이 도움이 됩니다.",
-      refs: ["1"],
-    },
-    {
-      title: "글의 중심 내용을 찾는 독해 문항",
-      body: "이 문항은 글 전체의 흐름을 따라가며 필자가 말하려는 중심 내용을 찾는 힘을 요구합니다. 세부 내용에 머물면 헷갈릴 수 있으니 문단마다 핵심 문장을 표시하며 읽는 연습이 필요합니다.",
-      refs: ["2"],
+      question: "서술형은 어떻게 준비하나요?",
+      answer: ["조건을 하나씩 확인하며 쓰는 연습이 필요합니다."],
     },
   ],
-  representatives: [],
-  actions: [],
-  difficulty: {
-    body: "난도는 대체로 기본 수준으로 판단되었지만 서술형 문항은 조건을 지키며 답을 직접 써야 해서 높은 단계로 판단되었습니다. 조건을 하나씩 확인하는 연습이 필요합니다.",
-    refs: ["서술형1"],
-  },
-  conclusion:
-    "이번 시험은 어법과 독해의 기본 판단에 더해 조건에 맞게 답을 쓰는 힘을 확인했습니다. 문장의 짜임을 표시하며 읽고 쓰기 조건을 점검하는 습관을 꾸준히 들이면 다음 학습에 도움이 됩니다.",
+  v4_difficulty_rows: [
+    { question_number: "서술형1", analysis_short: "조건 영작" },
+  ],
+});
+const legacy = {
+  kind: "english-commentary",
+  report: { headline: "옛 보고서" },
 };
 const claudeReply = (text: string) => ({
   text,
@@ -231,8 +232,10 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 describe("영어 총평 만들기", () => {
-  it("공용 Claude 전송으로 만들고 같은 표에 영어 꼴로 저장 · 시험지 한 장과 목록이 «있음»", async () => {
-    h.callClaude.mockResolvedValue(claudeReply(JSON.stringify(report)));
+  it("수학 총평 길로 두 번(메타 → V3) 부르고 같은 표에 영어 총평지로 저장 · 시험지 한 장과 목록이 «있음»", async () => {
+    h.callClaude
+      .mockResolvedValueOnce(claudeReply(META))
+      .mockResolvedValueOnce(claudeReply(V3));
     const res = await generate();
     expect(res.status).toBe(200);
     const body = await res.json();
@@ -240,17 +243,17 @@ describe("영어 총평 만들기", () => {
       agentType: "commentary",
       status: "completed",
     });
-    expect(h.callClaude).toHaveBeenCalledTimes(1);
-    const sent = h.callClaude.mock.calls[0]![0];
-    expect(sent.system).toContain("영어 시험을 학부모에게 설명하는 분석가");
-    expect(sent.prompt).toContain("## 어려운 문항");
-    expect(sent.effort).toBe("low");
+    expect(h.callClaude).toHaveBeenCalledTimes(2);
+    for (const call of h.callClaude.mock.calls)
+      expect(call[0].prompt).toContain("영어 시험지 근거");
 
-    const row = h.tables.extension.find((e) => e.analysisId === "aE")!;
-    expect(row).toMatchObject({ agentType: "commentary", errorMessage: null });
+    const row = h.tables.extension.find(
+      (e) => e.analysisId === "aE" && e.agentType === "commentary",
+    )!;
+    expect(row.errorMessage).toBeNull();
     expect(row.result).toMatchObject({
-      kind: "english-commentary",
-      report: { headline: report.headline },
+      blog_headline: "조건 영작이 점수를 가르는 구조",
+      _subject: { subject: "ENGLISH" },
     });
     // 든 토큰은 분석 행 summary.usage 에
     const summary = h.tables.analysis.find((a) => a.id === "aE")!
@@ -265,7 +268,7 @@ describe("영어 총평 만들기", () => {
     ).json();
     expect(detail.data.commentary.state).toBe("ready");
     expect(detail.data.commentary.result).toMatchObject({
-      kind: "english-commentary",
+      _subject: { subject: "ENGLISH" },
     });
     const list = await (
       await englishList.GET(req("GET", "/api/exam-analysis/english"))
@@ -273,13 +276,17 @@ describe("영어 총평 만들기", () => {
     expect(list.data[0]).toMatchObject({ id: "pE", commentary: "ready" });
   });
 
-  it("같은 입력으로 다시 누르면 AI 를 부르지 않는다 · 다시 만들기(forceRegenerate)는 부른다", async () => {
-    h.callClaude.mockResolvedValue(claudeReply(JSON.stringify(report)));
+  it("있는 총평지는 AI 를 다시 부르지 않는다 · 다시 만들기(forceRegenerate)는 부른다", async () => {
+    h.callClaude
+      .mockResolvedValueOnce(claudeReply(META))
+      .mockResolvedValueOnce(claudeReply(V3))
+      .mockResolvedValueOnce(claudeReply(META))
+      .mockResolvedValueOnce(claudeReply(V3));
     await generate();
     await generate();
-    expect(h.callClaude).toHaveBeenCalledTimes(1);
-    await generate("pE", { forceRegenerate: true });
     expect(h.callClaude).toHaveBeenCalledTimes(2);
+    await generate("pE", { forceRegenerate: true });
+    expect(h.callClaude).toHaveBeenCalledTimes(4);
   });
 
   it("🔴 수학 시험지는 404 · 수학 총평 라우트는 영어 시험지를 404 · 다른 지점은 404", async () => {
@@ -304,34 +311,27 @@ describe("영어 총평 만들기", () => {
     expect(h.callClaude).not.toHaveBeenCalled();
   });
 
-  it("진행 중(만료 전)이면 409", async () => {
+  it("🔴 AI 가 실패하면 옛 영어 보고서를 지우지 않는다 · 실패로 돌려준다 · 목록은 «실패»", async () => {
     h.tables.extension.push({
       id: "x1",
       analysisId: "aE",
       agentType: "commentary",
-      result: {
-        kind: "english-commentary",
-        contract: 1,
-        run: {
-          token: "t",
-          startedAt: new Date().toISOString(),
-          inputSignature: "s",
-        },
-      },
+      result: legacy,
       errorMessage: null,
       lastRunBy: users.teacher,
-      lastRunAt: new Date(),
-      createdAt: new Date(),
+      lastRunAt: t0,
+      createdAt: t0,
     });
-    expect((await generate()).status).toBe(409);
-    expect(h.callClaude).not.toHaveBeenCalled();
-  });
-
-  it("두 번 다 품질 기준을 못 넘으면 실패 기록 · 목록은 «실패»", async () => {
-    h.callClaude.mockResolvedValue(claudeReply("총평입니다"));
+    h.callClaude.mockRejectedValue(new Error("전송 실패"));
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
     const body = await (await generate()).json();
-    expect(body.data[0]).toMatchObject({ status: "failed" });
-    expect(h.callClaude).toHaveBeenCalledTimes(2);
+    spy.mockRestore();
+    expect(body.data[0]).toMatchObject({ status: "failed", result: null });
+    const row = h.tables.extension.find(
+      (e) => e.analysisId === "aE" && e.agentType === "commentary",
+    )!;
+    expect(row.result).toEqual(legacy);
+    expect(row.errorMessage).toBeTruthy();
     const list = await (
       await englishList.GET(req("GET", "/api/exam-analysis/english"))
     ).json();
@@ -339,9 +339,38 @@ describe("영어 총평 만들기", () => {
   });
 });
 
+describe("영어 총평지 템플릿", () => {
+  it("영어 시험지의 분석본에 저장하고 읽는다 · 수학 시험지는 404", async () => {
+    const put = await englishTemplate.PUT(
+      req("PUT", "/api/exam-analysis/english/pE/template", {
+        config: { themeId: "sepia" },
+      }),
+      ctx({ id: "pE" }),
+    );
+    expect(put.status).toBe(200);
+    const got = await (
+      await englishTemplate.GET(
+        req("GET", "/api/exam-analysis/english/pE/template"),
+        ctx({ id: "pE" }),
+      )
+    ).json();
+    expect(got.data).toMatchObject({
+      source: "analysis",
+      config: { themeId: "sepia" },
+    });
+    const math = await englishTemplate.GET(
+      req("GET", "/api/exam-analysis/english/pM/template"),
+      ctx({ id: "pM" }),
+    );
+    expect(math.status).toBe(404);
+  });
+});
+
 describe("재분석 — 총평 옮기기", () => {
-  it("유효한 총평이 «이전 근거» 표시와 함께 새 분석으로 옮겨진다", async () => {
-    h.callClaude.mockResolvedValueOnce(claudeReply(JSON.stringify(report)));
+  it("총평지가 옮긴 표시와 함께 새 분석으로 옮겨진다", async () => {
+    h.callClaude
+      .mockResolvedValueOnce(claudeReply(META))
+      .mockResolvedValueOnce(claudeReply(V3));
     await generate();
     h.storage.read.mockImplementation(async (key: string) => ({
       key,
@@ -369,9 +398,8 @@ describe("재분석 — 총평 옮기기", () => {
       (e) => e.analysisId === fresh.id && e.agentType === "commentary",
     )!;
     expect(moved.result).toMatchObject({
-      kind: "english-commentary",
+      _subject: { subject: "ENGLISH" },
       migratedFrom: { analysisId: "aE" },
-      run: null,
     });
   });
 });

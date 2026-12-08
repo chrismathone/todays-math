@@ -187,6 +187,19 @@ export function generateCommentary(
   );
 }
 
+/**
+ * 영어 총평지 만들기 — 영어 주소 하나가 메타 + V3 를 잇달아 만든다(수학 `CommentaryClient` 꼴에 맞췄다 · 비교 토글은 쓰지 않는다).
+ */
+export function generateEnglishCommentary(
+  id: string,
+  body: { forceRegenerate: boolean },
+) {
+  return call<unknown>(
+    `${ENGLISH_EXAM_API}/${encodeURIComponent(id)}/commentary`,
+    json("POST", { forceRegenerate: body.forceRegenerate }),
+  );
+}
+
 /** 총평 바탕(메타) 미리 만들기 — 분석이 끝난 뒤 한 번(mathlab `ExamAnalysisClient` 의 ① 단계) */
 export function generateCommentaryMetadata(id: string) {
   return call<unknown>(
@@ -218,19 +231,24 @@ export async function readNearbyCount(paper: {
   ).data;
 }
 
-export async function readCommentaryTemplate(id: string) {
+/** 총평 템플릿 · 블로그 그림 · 복사 셈은 과목 주소 뿌리(`api`)를 받는다 — 영어 총평지는 `ENGLISH_EXAM_API` */
+export async function readCommentaryTemplate(id: string, api = MATH_EXAM_API) {
   return (
     await call<{ data: { config: unknown; source: "analysis" | "default" } }>(
-      `/api/exam-analysis/${encodeURIComponent(id)}/template`,
+      `${api}/${encodeURIComponent(id)}/template`,
     )
   ).data;
 }
 
 /** 템플릿 저장 — 지점 기본값 칸은 싣지 않는다(리드 2026-12-07 «화면 쪽 저장 요청에서 그 칸을 아예 빼라») */
-export async function saveCommentaryTemplate(id: string, config: unknown) {
+export async function saveCommentaryTemplate(
+  id: string,
+  config: unknown,
+  api = MATH_EXAM_API,
+) {
   return (
     await call<{ data: { config: unknown; source: "analysis" } }>(
-      `/api/exam-analysis/${encodeURIComponent(id)}/template`,
+      `${api}/${encodeURIComponent(id)}/template`,
       json("PUT", { config }),
     )
   ).data;
@@ -241,10 +259,11 @@ export async function uploadBlogSheetImage(
   id: string,
   section: string,
   dataUrl: string,
+  api = MATH_EXAM_API,
 ) {
   try {
     const res = await call<{ data?: { url?: unknown } }>(
-      `/api/exam-analysis/${encodeURIComponent(id)}/upload-section-image`,
+      `${api}/${encodeURIComponent(id)}/upload-section-image`,
       json("POST", { section, dataUrl }),
     );
     return typeof res?.data?.url === "string" ? res.data.url : null;
@@ -254,8 +273,8 @@ export async function uploadBlogSheetImage(
 }
 
 /** 복사 셈 — 결과를 기다리지 않는다 */
-export function countBlogSheetCopy(id: string) {
-  void fetch(`/api/exam-analysis/${encodeURIComponent(id)}/article-copy`, {
+export function countBlogSheetCopy(id: string, api = MATH_EXAM_API) {
+  void fetch(`${api}/${encodeURIComponent(id)}/article-copy`, {
     method: "POST",
   }).catch(() => {});
 }

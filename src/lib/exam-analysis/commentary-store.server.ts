@@ -5,11 +5,15 @@ import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 
 import type { ExtendedAnalysisStore } from "./agents/orchestrator";
-import { findScopedPaper, type ExamScope } from "./papers.server";
+import {
+  findScopedPaper,
+  type ExamPaperSubject,
+  type ExamScope,
+} from "./papers.server";
 
 /**
  * 총평 · 블로그 · 그림 라우트의 DB 읽기 · 쓰기 — 바탕(ea-core)의 `mathlab_*` 표에 붙인다.
- * 시험지 범위는 ea-core 의 `findScopedPaper`(최고관리자 `{}` · 지점 사람 `{ branchId }` · 수학만)를 그대로 쓴다.
+ * 시험지 범위는 ea-core 의 `findScopedPaper`(최고관리자 `{}` · 지점 사람 `{ branchId }` · 기본 수학)를 그대로 쓴다.
  */
 
 const json = (value: unknown) =>
@@ -81,9 +85,16 @@ export type ScopedPaper = NonNullable<
   Awaited<ReturnType<typeof findScopedPaper>>
 >;
 
-/** 범위 안 시험지와 그 최신 분석 — 시험지가 없으면 null, 분석이 없으면 analysis null */
-export async function scopedPaperWithLatest(scope: ExamScope, paperId: string) {
-  const paper = await findScopedPaper(scope, paperId);
+/**
+ * 범위 안 시험지와 그 최신 분석 — 시험지가 없으면 null, 분석이 없으면 analysis null.
+ * 과목은 기본 수학 — 영어 총평지 라우트(`/api/exam-analysis/english/[id]/…`)만 ENGLISH 를 넘긴다.
+ */
+export async function scopedPaperWithLatest(
+  scope: ExamScope,
+  paperId: string,
+  subject: ExamPaperSubject = "MATH",
+) {
+  const paper = await findScopedPaper(scope, paperId, subject);
   if (!paper) return null;
   const analysis = await db.mathlabExamAnalysis.findFirst({
     where: { examPaperId: paper.id },

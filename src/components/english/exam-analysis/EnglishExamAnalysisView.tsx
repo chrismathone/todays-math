@@ -440,7 +440,6 @@ function EnglishPaperScreen({
                   () => {},
                 );
               }}
-              onReanalyze={() => void startAnalysis()}
             />
             {!analyzing && stale && (
               <div className={s.alert} data-tone="warning" role="status">

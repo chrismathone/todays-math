@@ -33,6 +33,8 @@ export type DifficultyRow = {
   difficulty: "1" | "2" | "3" | "4" | "5";
   points: number;
   analysis_short?: string;
+  /** 난이도의 근거(«교사 판단» · «AI 추정») — 영어 총평지만 단다(수학 행에는 없다) */
+  difficulty_basis?: string;
 };
 
 /** 행 파생에 필요한 문항 최소 형태 — `AnalyzedQuestion` 의 부분집합만 요구한다. */

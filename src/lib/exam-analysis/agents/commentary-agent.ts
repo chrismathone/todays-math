@@ -42,6 +42,10 @@ import type {
 import { hasStudentAnswers } from "../shared/student-answers";
 import { isEssay, resolveQuestionFormat } from "../shared/question-format";
 import { examStatsPromptBlock, readExamStats } from "../shared/exam-stats";
+import {
+  readCommentaryProfile,
+  type CommentarySubjectProfile,
+} from "../commentary-profile";
 
 // ── 영문 enum → 한글 라벨 (AI 입력/출력 정규화용) ──
 const QUESTION_TYPE_LABELS_KO: Record<string, string> = {
@@ -76,7 +80,9 @@ function toKoreanAbility(
   subject?: string | null,
 ): string {
   if (!raw)
-    return toExamSubjectKey(subject) === "ENGLISH" ? "정확성" : "계산력";
+    return toExamSubjectKey(subject) === "ENGLISH"
+      ? "언어 형식·어휘"
+      : "계산력";
   if (subject !== undefined) return abilityDomainLabel(raw, subject);
   const k = String(raw).toLowerCase();
   return ABILITY_DOMAIN_LABELS[k] || raw;
@@ -358,10 +364,16 @@ type V3Extension = Pick<
   | "v4_final_strategy"
 >;
 
+/** 과목 판의 근거 · 규칙을 사용자 지시문 끝에 — 판이 없으면(수학) 빈 글자라 수학 지시문은 그대로다 */
+function profileTail(profile: CommentarySubjectProfile | null): string {
+  return profile ? `\n\n${profile.promptBlock}` : "";
+}
+
 // ── V3 시스템 프롬프트 (blog-prompt-spec.md + Phase 0 시안 검증 완료) ──
 
 export const buildSystemPromptV3 = (
   subj: string,
+  profile?: CommentarySubjectProfile | null,
 ) => `너는 한국 중·고등학교 ${subj} 시험 분석가다. 학원이 학부모에게 보여줄 블로그 글을 위한 신규 V3 필드를 생성한다.
 
 ## 출력 형식 — 오직 아래 키만 포함한 JSON 객체 하나만 출력 (코드펜스/설명문 금지)
@@ -527,7 +539,7 @@ export const buildSystemPromptV3 = (
 ## 절대 규칙
 
 1. **데이터에 없는 숫자/이름을 지어내지 말 것.** 학생 응답 분포가 없으면 grade_cuts는 빈 배열. 학교 정보 없으면 Q4 생략.
-2. **영문 enum 금지** — 능력영역은 "계산력/이해력/문제해결력/추론력", 유형은 "수와 연산/변화와 관계/도형과 측정/자료와 가능성". CALCULATION, NUMBER 같은 영문 토큰 한 글자도 출력 금지.
+2. ${profile ? profile.enumRule : '**영문 enum 금지** — 능력영역은 "계산력/이해력/문제해결력/추론력", 유형은 "수와 연산/변화와 관계/도형과 측정/자료와 가능성". CALCULATION, NUMBER 같은 영문 토큰 한 글자도 출력 금지.'}
 3. **\\dfrac 금지, \\text{한글} 금지.** 단순 정수·점수·한글에 \$ 사용 금지 (보기번호 ①②③④⑤, ㄱㄴㄷ 제외).
 4. **존댓말 "~습니다" 통일.** 평어체 섞지 말 것.
 5. **answer 문단은 3~4줄 이내.** 짧게 끊어 쓰기.
@@ -540,7 +552,7 @@ export const buildSystemPromptV3 = (
 
 ## 톤 가이드
 
-학부모가 읽는다는 전제. 어려운 입시 용어를 풀어쓰기. 데이터는 반드시 본문에 인용. "이번 시험은 어렵다"가 아니라 "**88점**이 1등급 컷이다" 식.`;
+학부모가 읽는다는 전제. 어려운 입시 용어를 풀어쓰기. 데이터는 반드시 본문에 인용. "이번 시험은 어렵다"가 아니라 "**88점**이 1등급 컷이다" 식.${profile ? `\n\n${profile.systemBlock}` : ""}`;
 
 // ── 에이전트 구현 ──
 
@@ -727,7 +739,7 @@ H4. 인접 수식 \$A\$\$B\$ 금지 → \$A\$ \$B\$. □→\\square, ○→\\big
 H5. 입력 데이터에 없는 문항번호·학교명·배점·점수를 지어내지 말 것. 주변 학교 통계/토픽/배점 분포는 입력값 그대로 인용.
 H6. ${
       isEnglish
-        ? '**영문 enum 사용 절대 금지** — 능력영역은 "정확성/이해력/추론력/표현력"으로만, 유형은 "어법/어휘/독해/듣기/서술·영작/의사소통"으로만 표기. GRAMMAR, VOCABULARY, READING, LISTENING, WRITING, COMMUNICATION, ACCURACY, UNDERSTANDING, REASONING, EXPRESSION 같은 영문 토큰을 출력에 한 글자도 포함하지 말 것. (예: "READING 영역" ❌, "독해 영역" ✅). ⚠️ 지문·선지에서 인용한 실제 영어 단어·문장은 이 금지 대상이 아니다 — 분류 라벨만 한글로 쓰라는 뜻이다.'
+        ? '**영문 enum 사용 절대 금지** — 능력영역은 "세부 정보 파악/중심 내용 파악/맥락·함축 추론/언어 형식·어휘/표현·쓰기"로만, 유형은 "어법/어휘/독해/듣기/서술·영작/의사소통"으로만 표기. GRAMMAR, VOCABULARY, READING, LISTENING, WRITING, COMMUNICATION, DETAIL, MAIN_IDEA, INFERENCE, FORM, PRODUCTION 같은 영문 토큰을 출력에 한 글자도 포함하지 말 것. (예: "READING 영역" ❌, "독해 영역" ✅). ⚠️ 지문·선지에서 인용한 실제 영어 단어·문장은 이 금지 대상이 아니다 — 분류 라벨만 한글로 쓰라는 뜻이다.'
         : '**영문 enum 사용 절대 금지** — 능력영역은 "계산력/이해력/문제해결력/추론력"으로만, 유형은 "수와 연산/변화와 관계/도형과 측정/자료와 가능성"으로만 표기. CALCULATION, UNDERSTANDING, PROBLEM_SOLVING, REASONING, NUMBER, CHANGE_RELATION, SHAPE_MEASURE, DATA_POSSIBILITY, ALGEBRA, FUNCTION, GEOMETRY, STATISTICS 같은 영문 토큰을 출력에 한 글자도 포함하지 말 것. (예: "CHANGE_RELATION 영역" ❌, "변화와 관계 영역" ✅)'
     }
 
@@ -739,7 +751,7 @@ V2. \\dfrac·\\text{한글}·백틱이 없는가?
 V3. 언급한 문항번호·학교명이 모두 입력 데이터에 존재하는가?
 V4. \$...\$가 **진짜 수식에만** 쓰였는가? 단순 정수("1", "2", "9문항", "48점")나 한글("기본", "표준")에 \$가 붙어 있지 않은가? (보기번호 ①②③④⑤, ㄱㄴㄷ 제외)
 V5. 추측성 단정("반드시 나올 것", "100% 출제") 대신 입력 데이터 근거 표현을 썼는가?
-V6. 출력 텍스트 어디에도 ${isEnglish ? "**GRAMMAR/VOCABULARY/READING/LISTENING/WRITING/COMMUNICATION/ACCURACY/EXPRESSION**" : "**CALCULATION/UNDERSTANDING/PROBLEM_SOLVING/REASONING/NUMBER/ALGEBRA/FUNCTION/GEOMETRY/STATISTICS**"} 영문 enum 단어가 없는가? (한글 라벨로만 표기)
+V6. 출력 텍스트 어디에도 ${isEnglish ? "**GRAMMAR/VOCABULARY/READING/LISTENING/WRITING/COMMUNICATION/DETAIL/MAIN_IDEA/INFERENCE/FORM/PRODUCTION**" : "**CALCULATION/UNDERSTANDING/PROBLEM_SOLVING/REASONING/NUMBER/ALGEBRA/FUNCTION/GEOMETRY/STATISTICS**"} 영문 enum 단어가 없는가? (한글 라벨로만 표기)
 ════════════════════════════════════════════════
 
 당신은 ${subjLabel} 교육 전문가이자 기출 시험 분석 컨설턴트입니다.
@@ -853,7 +865,7 @@ ${hasStudentData ? "- 쉬운 문제를 틀렸거나 어려운 문제를 맞힌 �
 - "~입니다", "~됩니다" 체를 사용하세요.
 - 학생에게 말하는 대화체("잘했어요", "화이팅" 등)를 절대 사용하지 마세요.
 - 수치와 데이터를 근거로 제시하세요.
-- 각 항목은 완결된 문장으로 작성하세요 (중간에 잘리지 않도록).${this.buildExamStatsBlock(input)}${this.buildNearbyComparisonBlock(input)}${this.buildExtendedDataBlock(input)}`;
+- 각 항목은 완결된 문장으로 작성하세요 (중간에 잘리지 않도록).${this.buildExamStatsBlock(input)}${this.buildNearbyComparisonBlock(input)}${this.buildExtendedDataBlock(input)}${profileTail(readCommentaryProfile(input))}`;
   }
 
   /** 학습 대책 탭 데이터 (weaknessProfile + learningPlan)를 프롬프트에 주입 */
@@ -1070,17 +1082,21 @@ ${phases}
           });
 
     // V3 신규 필드 호출 (메타데이터를 scaffolding으로). 실패해도 base만 반환 — graceful degradation.
+    // 과목 판(영어)은 다르다 — 총평지 없이 메타만 저장하지 않는다(실패는 실패로 · 영어 총평 규칙).
+    const profile = readCommentaryProfile(input);
     let v3: V3Extension = {};
     try {
       v3 = await this.generateV3Extension(input, base);
     } catch (e) {
+      if (profile) throw e;
       console.warn(
         "[commentary-agent V3] 확장 실패, base만 반환:",
         e instanceof Error ? e.message : e,
       );
     }
 
-    return { ...base, ...v3 } as unknown as Record<string, unknown>;
+    const merged = { ...base, ...v3 } as unknown as Record<string, unknown>;
+    return profile ? profile.finalize(merged) : merged;
   }
 
   // ── V3 신규 필드 별도 호출 (Two-pass) ──
@@ -1097,7 +1113,10 @@ ${phases}
     const { text, truncated } = await generateText(
       {
         label: "v3-extension",
-        system: buildSystemPromptV3(subjectLabel(input)),
+        system: buildSystemPromptV3(
+          subjectLabel(input),
+          readCommentaryProfile(input),
+        ),
         user: userPrompt,
         maxTokens: COMMENTARY_BUDGET.v3.maxTokens,
         timeoutMs: COMMENTARY_BUDGET.v3.timeoutMs,
@@ -1450,7 +1469,7 @@ ${questionDetails}
 - nearby_comparison: ${base.nearby_comparison ? base.nearby_comparison.slice(0, 400) : "(없음)"}
 
 위 데이터로 시스템 프롬프트의 V3 신규 필드 JSON을 작성하세요. **데이터에 없는 숫자/이름을 지어내지 말 것.** 학생 응답이 없으면 grade_cuts는 빈 배열. 학교 정보가 없으면 Q4 (학교 비교)를 생략하고 4문항만 작성.
-**v4_difficulty_rows는 위 "문항 전체"의 모든 문항을 포함**하되, 네가 새로 쓰는 것은 **analysis_short 뿐**이다 — 번호·단원·Lv·배점은 시스템이 문항 데이터에서 직접 채우므로 네가 적은 값은 무시된다(question_number 는 조인 키이므로 위 목록의 표기를 그대로 쓸 것). **v4_key_questions 는 ${kqCount}개** 작성(이 시험 규모에 맞춰 산출된 수 — Lv3~Lv5 · 서술형 우선). **v4_final_strategy.area는 위 "단원별 출제"에 있는 단원에서만** 선정(다음 시험 추측 금지). **v4_previous_comparison은 비교 데이터 있을 때만**(없으면 null).`;
+**v4_difficulty_rows는 위 "문항 전체"의 모든 문항을 포함**하되, 네가 새로 쓰는 것은 **analysis_short 뿐**이다 — 번호·단원·Lv·배점은 시스템이 문항 데이터에서 직접 채우므로 네가 적은 값은 무시된다(question_number 는 조인 키이므로 위 목록의 표기를 그대로 쓸 것). **v4_key_questions 는 ${kqCount}개** 작성(이 시험 규모에 맞춰 산출된 수 — Lv3~Lv5 · 서술형 우선). **v4_final_strategy.area는 위 "단원별 출제"에 있는 단원에서만** 선정(다음 시험 추측 금지). **v4_previous_comparison은 비교 데이터 있을 때만**(없으면 null).${profileTail(readCommentaryProfile(input))}`;
   }
 
   // ── JSON 추출 (다단계 복구) ──

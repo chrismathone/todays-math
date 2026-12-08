@@ -59,7 +59,11 @@ export function V3DifficultyTable({ rows }: Props) {
                 <span className="v3-qtable-badge" style={{ background: color }}>
                   {validLv}단계
                 </span>
-                <span className="v3-qtable-lvlabel">{label}</span>
+                <span className="v3-qtable-lvlabel">
+                  {row.difficulty_basis
+                    ? `${label} · ${row.difficulty_basis}`
+                    : label}
+                </span>
               </td>
               <td className="v3-qtable-pts">{formatPoints(row.points)}점</td>
             </tr>
