@@ -1141,6 +1141,16 @@ export const TRIAGE: Record<string, TriageEntry> = {
     remainder: "한글에서 HWPX 를 열어 도표가 그림으로 남는가",
     notes: "`english-extract-paper` 와 같은 HWPX 한 부로 같이 본다.",
   },
+  "prompt-negation-bold-20261208": {
+    verdict: "내부",
+    sheet: "math-sheet",
+    line: "발문의 «않은 · 아닌 · 없는 · 틀린»이 굵은 밑줄 · 상자 · 보기 · 해설은 그대로",
+    prep: "부정어 발문 · 〈보기〉 상자 문항을 담은 수학 시험지 + /dev/english-extract-paper",
+    how: "Chromium 인쇄 매체 지면 DOM: ① 부정어 글자의 계산된 font-weight ≥ 600 · text-decoration-line = underline(수학 `strong.underline` · 영어 `u > strong`) ② 〈보기〉 상자 · 보기 칸 · 정답지 해설 · 영어 지문 · 각주 안 부정어는 font-weight 400 · 밑줄 0 ③ 부정어가 든 발문의 줄 수 · 문항 블록 높이를 굵기 끈 렌더와 견주어 넘침 자(`estimateProblemPx`) 안쪽인가 ④ HWPX XML 의 그 글 조각에 굵게 · 밑줄 속성. 단위 시험 `promptNegation.test.ts` · `negationEmphasisMath.test.tsx` · `negationEmphasisEnglish.test.tsx` · `negationEmphasisHwpx.test.tsx` 가 ①②④ 의 DOM · 수집 쪽을 이미 잡는다.",
+    paperExtra: [6],
+    remainder:
+      "수학 밑줄(글꼴 기본 두께)과 영어 밑줄(1px · 0.3em)의 차이가 종이에서 거슬리는가 · 한글에서 굵게 · 밑줄이 남는가",
+  },
 };
 
 /** 확인표 한 줄에 묶인 항목 id — 표에 적힌 차례대로. `extra` 면 덤(선택)만. */

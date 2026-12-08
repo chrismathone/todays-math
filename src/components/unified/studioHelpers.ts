@@ -167,6 +167,15 @@ export const clamp = (value: number, min = 0, max = 1) =>
   Math.min(max, Math.max(min, value));
 
 /**
+ * 수학 문제의 화면 번호 — 카드 제목 «문제 N 인식 결과» 와 ③ 문제 고르기가 같이 쓴다(원장님 2026-12-08 «문제도 드랍다운으로»).
+ * 문자 인식이 읽은 인쇄 번호, 없으면 목록 차례(`position` — 1부터). 영어는 `studioEnglishTitle`.
+ */
+export const studioCropNumber = (
+  crop: Pick<StudioCrop, "ocr">,
+  position: number,
+) => crop.ocr?.number ?? position;
+
+/**
  * 도형 번호 — 원장님 2026-09-19 «도형 {문제번호}-{그 문제 안 순번}». 문제번호는 문제 크롭 라벨과 같은
  * 자른 문제 목록 차례(`crops.indexOf(crop) + 1`)다. 문제마다 1부터 다시 세면 두 문제에 «도형 1»이 둘 붙는다.
  */

@@ -180,6 +180,51 @@ describe("⑴ 쪽 이동과 문제 이동은 같은 줄", () => {
     expect(within(row).getByText(/문제 1/)).toBeInTheDocument();
   });
 
+  it("문제도 쪽처럼 드롭다운으로 고른다 — 같은 꼴(같은 클래스) · 카드 제목과 같은 이름 · 고르면 그 문제(2026-12-08)", async () => {
+    // 원장님 «쪽수도 쪽수지만 문제도 드랍다운으로 이동할 수 있게» · «쪽수 드랍다운이 쓸데없이 네모 큰 것 같네»
+    const printed = (number: number) =>
+      ({
+        number,
+        blocks: [],
+        choiceGroups: [],
+        subQuestions: [],
+        confidence: "high",
+        choicesLayout: "auto",
+        bodyMissing: false,
+        choicesMissing: false,
+      }) as unknown as StudioCrop["ocr"];
+    await openStudio([crop("c1"), crop("c2", { ocr: printed(7) }), crop("c3")]);
+    const row = reviewRow();
+    const page = within(row).getByRole("combobox", { name: "페이지 선택" });
+    const problem = within(row).getByRole("combobox", { name: "문제 선택" });
+    // 두 드롭다운은 한 클래스(따로 짓지 않는다 — 작게 줄인 꼴도 같다)
+    expect(problem.className).toBeTruthy();
+    expect(problem.className).toBe(page.className);
+    expect(problem.parentElement!.className).toBe(
+      page.parentElement!.className,
+    );
+    // 이름은 카드 제목 «문제 N 인식 결과» 의 N — 인쇄된 번호, 없으면 목록 차례
+    expect(
+      within(problem)
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual(["문제 1", "문제 7", "문제 3"]);
+    expect(
+      screen.getByRole("article", { name: "문제 7 인식 결과" }),
+    ).toBeInTheDocument();
+    expect(problem).toHaveDisplayValue("문제 1");
+    expect(within(row).getByText("/ 3")).toBeInTheDocument();
+    // 고르면 «다음 문제»와 같은 길 — 그 문제를 검수한다
+    fireEvent.change(problem, { target: { value: "2" } });
+    expect(problem).toHaveDisplayValue("문제 3");
+    expect(
+      screen.getByRole("article", { name: "문제 3 인식 결과" }),
+    ).toHaveAttribute("data-selected", "true");
+    expect(
+      within(row).getByRole("button", { name: "다음 문제 검수" }),
+    ).toBeDisabled();
+  });
+
   it("제목 줄에는 쪽 이동이 없다 — 그 자리는 파일 이름이 쓴다", async () => {
     const { container } = await openStudio([crop("c1")]);
     const tools = bandTools(container);

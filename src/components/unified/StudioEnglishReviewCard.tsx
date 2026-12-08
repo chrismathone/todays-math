@@ -81,11 +81,20 @@ import {
 } from "./studioEnglishOutput";
 import { studioCropWorkKind, studioWorkName } from "./studioWorkNames";
 import WorkProgress from "./WorkProgress";
+import {
+  STUDIO_ENGLISH_STALE_REASON,
+  STUDIO_ENGLISH_UNREAD_REASON,
+  STUDIO_LOCKED_REASON,
+  STUDIO_NO_AI_REASON,
+  studioCardReason,
+  studioCardReviewReason,
+} from "./studioButtonReasons";
 import styles from "./StudioReviewPane.module.css";
 
 type Action = "ocr" | "figures" | "solution";
 const CIRCLED = "①②③④⑤⑥⑦⑧⑨⑩";
-const LOCKED_HINT = "수정하려면 검수 완료를 취소하세요.";
+/** 수학 카드와 같은 말 — 꺼진 단추의 다른 까닭도 같은 함수로(`studioButtonReasons.ts`) */
+const LOCKED_HINT = STUDIO_LOCKED_REASON;
 const READ_ARRIVED =
   "편집하는 동안 새 인식 결과가 들어왔습니다. 다시 저장하면 고친 내용으로 덮습니다.";
 /** 편집을 연 뒤 칸이 바뀌었나 견주는 열쇠 */
@@ -147,11 +156,20 @@ interface Job {
   error?: string;
 }
 
-/** 읽은 글 — `<u>` 만 밑줄, 줄바꿈 · 빈칸 · 여러 칸 띄어쓰기는 그대로 */
-function EnglishText({ text }: { text: string }) {
+/**
+ * 읽은 글 — `<u>` 만 밑줄, 줄바꿈 · 빈칸 · 여러 칸 띄어쓰기는 그대로.
+ * `prompt` — 발문(머리의 발문 줄)이면 부정어를 굵은 밑줄로 — ④ 지면과 같은 부품 · 같은 속성(`lib/promptNegation.ts`).
+ */
+function EnglishText({
+  text,
+  prompt = false,
+}: {
+  text: string;
+  prompt?: boolean;
+}) {
   return (
     <div className={styles.englishText}>
-      <EnglishUnderlineText text={text} />
+      <EnglishUnderlineText text={text} emphasizeNegation={prompt} />
     </div>
   );
 }
@@ -212,7 +230,9 @@ function HeadSolution({
 function HeadFields({ fields }: { fields: EnglishExtractGroupFields }) {
   return (
     <>
-      {fields.instruction.trim() && <EnglishText text={fields.instruction} />}
+      {fields.instruction.trim() && (
+        <EnglishText text={fields.instruction} prompt />
+      )}
       {fields.passage.trim() && <EnglishText text={fields.passage} />}
       {fields.notes.length > 0 && (
         <EnglishText text={fields.notes.join("\n")} />
@@ -289,7 +309,8 @@ function QuestionFields({
       {(fields.prompt.trim() || fields.points !== null) && (
         <Field label="발문">
           <div className={styles.englishText}>
-            <EnglishUnderlineText text={fields.prompt} />
+            {/* 발문 — 부정어는 굵은 밑줄(④ 지면 `EnglishExtractText prompt` 와 같은 속성) */}
+            <EnglishUnderlineText text={fields.prompt} emphasizeNegation />
             {fields.points !== null && ` [${fields.points}점]`}
           </div>
         </Field>
@@ -452,7 +473,19 @@ export default function StudioEnglishReviewCard({
       </div>
     </Field>
   ) : null;
-  const lockTitle = locked ? LOCKED_HINT : undefined;
+  // 꺼진 단추의 까닭 — 단추를 끄는 조건(AI 연결 · 잠금 · 고치는 중 · 이 문항 작업)과 같은 것을 본다(수학 카드와 같다)
+  const card = {
+    noAi: available ? null : STUDIO_NO_AI_REASON,
+    locked,
+    editing,
+    busyWork: activeJob
+      ? studioWorkName(studioCropWorkKind(activeJob.action)).running
+      : figureBusy
+        ? studioWorkName("svg").running
+        : null,
+  };
+  /** «문자 인식» · «다시 시도» — `!available || busy || editing || locked` */
+  const actionTitle = studioCardReason(card) ?? undefined;
   const validPoints = studioEnglishPointsValue(draft.points) !== undefined;
   const warnings = [
     ...(fields?.warnings ?? []),
@@ -669,7 +702,7 @@ export default function StudioEnglishReviewCard({
           <button
             type="button"
             disabled={!available || busy || editing || locked}
-            title={lockTitle}
+            title={actionTitle}
             onClick={() => onRun("ocr", [crop.id])}
           >
             {english.read ? "다시 인식" : "문자 인식"}
@@ -693,7 +726,7 @@ export default function StudioEnglishReviewCard({
               type="button"
               aria-expanded={editing}
               disabled={busy || locked}
-              title={lockTitle}
+              title={studioCardReason({ ...card, noAi: null }) ?? undefined}
               onClick={startEdit}
             >
               내용 수정
@@ -716,7 +749,7 @@ export default function StudioEnglishReviewCard({
           <button
             type="button"
             disabled={!available || busy || editing || locked}
-            title={lockTitle}
+            title={actionTitle}
             onClick={() => onRetry(crop.id, failed.action)}
           >
             다시 시도
@@ -1068,7 +1101,14 @@ export default function StudioEnglishReviewCard({
                           disabled={
                             !figureAvailable || busy || editing || locked
                           }
-                          title={lockTitle}
+                          title={
+                            studioCardReason({
+                              ...card,
+                              noAi: figureAvailable
+                                ? null
+                                : STUDIO_NO_AI_REASON,
+                            }) ?? undefined
+                          }
                           onClick={() => onRenderFigure?.(crop.id, figure.id)}
                         >
                           {job?.state === "error"
@@ -1137,7 +1177,10 @@ export default function StudioEnglishReviewCard({
             aria-label={`${title} 출력 방식`}
             value={output.mode}
             disabled={editing || locked}
-            title={locked ? LOCKED_HINT : undefined}
+            title={
+              studioCardReason({ ...card, noAi: null, busyWork: null }) ??
+              undefined
+            }
             onChange={(event) =>
               onUpdate(crop.id, {
                 mode: event.target.value as StudioCrop["mode"],
@@ -1154,7 +1197,16 @@ export default function StudioEnglishReviewCard({
         <button
           type="button"
           disabled={!available || busy || editing || locked || !solutionInput}
-          title={lockTitle}
+          title={
+            studioCardReason({
+              ...card,
+              missing: solutionInput
+                ? null
+                : state === "stale"
+                  ? STUDIO_ENGLISH_STALE_REASON
+                  : STUDIO_ENGLISH_UNREAD_REASON,
+            }) ?? undefined
+          }
           onClick={() => onRun("solution", [crop.id])}
         >
           {solution ? "해설 다시 생성" : "해설 생성"}
@@ -1163,6 +1215,7 @@ export default function StudioEnglishReviewCard({
         <button
           type="button"
           disabled={busy || editing}
+          title={studioCardReviewReason(card) ?? undefined}
           onClick={() => onUpdate(crop.id, { reviewed: !locked })}
         >
           {locked ? "검수 완료 취소" : "이 문제 검수 완료"}

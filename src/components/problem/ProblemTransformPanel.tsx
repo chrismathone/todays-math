@@ -292,9 +292,11 @@ export function ProblemTransformPanel({ origin, onAdopted, onClose }: Props) {
                       </span>
                     )}
                   </div>
+                  {/* 후보의 본문 = 발문 — 부정어 굵은 밑줄은 지면과 같게(`lib/promptNegation.ts`) */}
                   <MathText
                     as="div"
                     className="mt-2 text-[13px] text-ink"
+                    emphasizeNegation
                     text={shown(candidate.content)}
                   />
                   {/* 도형은 **서버가 그린 것**만 그린다 — 엔진(`render_figure_spec`)이 만들고

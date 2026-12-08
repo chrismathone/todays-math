@@ -176,6 +176,65 @@ describe("1 · 문제 인식 진행 문구", () => {
   });
 });
 
+/**
+ * 원장님 2026-12-08 «담고 내보내기가 꺼져 있었는데 마우스를 올려도 이유가 안 나왔다 … 이런 걸 알 수 있도록» — 수학판.
+ * 꺼진 단추의 `title`(읽는 설명)에 가장 먼저 풀 까닭 하나. 문장은 `studioButtonReasons.ts` 한 곳.
+ */
+describe("1-1 · 꺼진 단추는 까닭을 말한다(2026-12-08)", () => {
+  it("본문이 없으면 «해설 생성» · 문제 인식이 도는 동안 «담기» · «내보내기» · 카드 단추", async () => {
+    await openStudio(
+      [crop("c1"), crop("c2", { content: "본문", reviewed: true })],
+      { step: "review" },
+    );
+    const one = screen.getByRole("article", { name: "문제 1 인식 결과" });
+    await waitFor(() =>
+      expect(
+        within(one).getByRole("button", { name: "문자 인식" }),
+      ).toBeEnabled(),
+    );
+    expect(
+      within(one).getByRole("button", { name: "해설 생성" }),
+    ).toHaveAccessibleDescription(
+      "문제 내용이 없습니다. 문자 인식을 먼저 해 주세요.",
+    );
+    // 해설이 없는 두 문항 — 하나는 본문 전, 하나는 검수 완료
+    expect(
+      screen.getByRole("button", { name: "전체 해설 생성" }),
+    ).toHaveAccessibleDescription(
+      "해설이 없는 문항은 문자 인식을 마친 뒤에 만들 수 있습니다.",
+    );
+    const add = screen.getByRole("button", { name: "2문항 담기" });
+    expect(add).toBeEnabled();
+    expect(add).not.toHaveAttribute("title");
+
+    fireEvent.click(within(one).getByRole("button", { name: "문자 인식" }));
+    await waitFor(() => expect(posts).toHaveLength(1));
+    await waitFor(() => expect(add).toBeDisabled());
+    expect(add).toHaveAccessibleDescription(
+      "문제 인식 중입니다. 끝나면 담을 수 있습니다.",
+    );
+    expect(
+      screen.getByRole("button", { name: /담고 내보내기/ }),
+    ).toHaveAccessibleDescription(
+      "문제 인식 중입니다. 끝나면 내보낼 수 있습니다.",
+    );
+    for (const name of ["이 문제 검수 완료", "내용 수정"])
+      expect(
+        within(one).getByRole("button", { name }),
+      ).toHaveAccessibleDescription(
+        "문제 인식 중입니다. 끝나면 누를 수 있습니다.",
+      );
+    // 검수 완료한 문항은 잠금이 먼저다 — 작업이 끝나도 못 누른다
+    const two = screen.getByRole("article", { name: "문제 2 인식 결과" });
+    expect(
+      within(two).getByRole("button", { name: "해설 생성" }),
+    ).toHaveAccessibleDescription("수정하려면 검수 완료를 취소하세요.");
+    expect(
+      within(two).getByRole("button", { name: "검수 완료 취소" }),
+    ).toBeEnabled();
+  });
+});
+
 describe("10 · 잘라내기 단계 이름", () => {
   it("단계 탭은 «문제&도형 잘라내기» — 옛 «문제 자르기»는 없다", async () => {
     await openStudio([crop("c1")], { step: "review" });
@@ -500,9 +559,10 @@ describe("6 · 편집창 확대는 원장님 선택에만 따른다(2026-09-21 �
     fireEvent.click(screen.getByRole("button", { name: "편집창 축소" }));
     expect(focused()).toBe(false);
     fireEvent.click(screen.getByRole("button", { name: "다음 문제 검수" }));
+    // 지금 문제는 문제 고르기(드롭다운 · 2026-12-08)가 보인다
     expect(
-      screen.getByText(/^문제 2/, { selector: "strong" }),
-    ).toBeInTheDocument();
+      screen.getByRole("combobox", { name: "문제 선택" }),
+    ).toHaveDisplayValue("문제 2");
     expect(focused()).toBe(false);
   });
 

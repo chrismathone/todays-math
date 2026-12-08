@@ -6,6 +6,8 @@
  * 오늘 영어 지면 규칙을 따른다.
  *  - `<u>…</u>` 는 글자 밑줄 — ③ 검수 카드와 같은 `EnglishUnderlineText` 에 지면 밑줄(`EnglishPrint.module.css .underline` —
  *    굵기 1px · 기준선 아래 0.3em). 발문 · 지문 · 보기 · 머리 어디서나. 짝이 깨졌으면 글자 그대로. 글을 HTML 로 넣지 않는다.
+ *  - 발문(문항 발문 · 머리의 발문 줄)의 부정어는 굵은 밑줄(원장님 2026-12-08 · `lib/promptNegation.ts` — 수학과 같은 규칙).
+ *    ③ 카드의 발문 칸도 같은 부품 · 같은 속성(`emphasizeNegation`)이다. 지문 · 보기 · 각주는 그대로.
  *  - 지문은 빈 줄에서 문단(`splitPassageParagraphs`), 문단 사이 10px(`ENGLISH_PARAGRAPH_GAP`) — 대화 줄바꿈은 그대로.
  *  - 보기 줄은 `englishOptionLayout`(번호뿐인 보기는 글 속 번호가 곧 보기). 표 보기는 머리줄 (A)(B) + 칸.
  *    보기 번호 배치(5행 · 3열 2행 · 2열 3행 · 자동 — 시험지 설정)는 수학과 같은 함수(`choiceColumnCount`)로 열 수를 정한다
@@ -60,10 +62,23 @@ import {
 } from "./englishPaperLayout";
 import print from "./EnglishPrint.module.css";
 
-/** 글 한 토막 — `<u>…</u>` 만 글자 밑줄(③ 검수 카드와 같은 부품), 다른 꺾쇠는 글자 그대로. */
-export function EnglishExtractText({ text }: { text: string }) {
+/**
+ * 글 한 토막 — `<u>…</u>` 만 글자 밑줄(③ 검수 카드와 같은 부품), 다른 꺾쇠는 글자 그대로.
+ * `prompt` — 발문(문항 발문 · 머리의 발문 줄)이면 부정어를 굵은 밑줄로(원장님 2026-12-08 · `lib/promptNegation.ts`).
+ */
+export function EnglishExtractText({
+  text,
+  prompt = false,
+}: {
+  text: string;
+  prompt?: boolean;
+}) {
   return (
-    <EnglishUnderlineText text={text} underlineClassName={print.underline} />
+    <EnglishUnderlineText
+      text={text}
+      underlineClassName={print.underline}
+      emphasizeNegation={prompt}
+    />
   );
 }
 
@@ -137,7 +152,7 @@ export function EnglishExtractHeads({
                   data-english-extract-instruction=""
                   style={{ margin: "0 0 6px", fontWeight: 600 }}
                 >
-                  <EnglishExtractText text={head.fields.instruction} />
+                  <EnglishExtractText text={head.fields.instruction} prompt />
                 </p>
               )}
               <Paragraphs text={head.fields.passage} label="공통 지문" />
@@ -474,7 +489,7 @@ export function EnglishExtractQuestion({
     >
       {prompt.trim() && (
         <p data-english-extract-prompt="" style={{ margin: 0 }}>
-          <EnglishExtractText text={prompt} />
+          <EnglishExtractText text={prompt} prompt />
         </p>
       )}
       {!givenAfter && <Given text={question.given} />}

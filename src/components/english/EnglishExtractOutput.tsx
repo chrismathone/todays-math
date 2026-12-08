@@ -19,6 +19,7 @@ import WorksheetEditor from "@/components/unified/WorksheetEditor";
 import { EnglishPrintRendererProvider } from "@/components/unified/print/EnglishPrintRenderer";
 import type { PrintMeta, PrintOptions } from "@/components/unified/print/types";
 import type { StudioProblem } from "@/components/unified/types";
+import { moveWorksheetItem } from "@/components/unified/worksheetOrder";
 import type { EnglishExtractPrint } from "@/components/unified/useEnglishExtractCart";
 
 import { englishExtractSheetProblems } from "./englishExtractSheet";
@@ -70,12 +71,10 @@ export default function EnglishExtractOutput({
   const original = (problem: StudioProblem) =>
     picked.find((item) => item.id === problem.id) ?? problem;
   const reorder = (next: StudioProblem[]) => onReorder(next.map(original));
+  /** ↑ ↓ 는 ±1, 끌어 놓기는 놓은 자리까지 — 사이 문항은 한 칸씩 밀린다(수학 ④ 와 같은 `moveWorksheetItem`). */
   function move(index: number, direction: number) {
-    const next = [...picked];
-    const target = index + direction;
-    if (!next[index] || !next[target]) return;
-    [next[index], next[target]] = [next[target]!, next[index]!];
-    onReorder(next);
+    const next = moveWorksheetItem(picked, index, direction);
+    if (next !== picked) onReorder(next);
   }
   // 해설을 만든 문항이 있어야 정답지가 선다
   const hasAnswerKey = picked.some((problem) =>

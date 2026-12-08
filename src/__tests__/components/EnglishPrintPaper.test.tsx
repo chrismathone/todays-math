@@ -481,9 +481,16 @@ describe("EnglishPaper — 묶음 · 어법의 밑줄 · 교사용 안내 (D-151
     );
     const question = container.querySelector('[data-english-question="2"]')!;
     const lines = [...question.querySelectorAll("u")];
+    // 첫 줄은 발문의 부정어 «틀린» — 굵은 밑줄(원장님 2026-12-08 · `lib/promptNegation.ts`). 지문의 밑줄은 굵지 않다.
     expect(lines.map((node) => node.textContent)).toEqual([
+      "틀린",
       "opened",
       "reads\nquietly",
+    ]);
+    expect(lines.map((node) => Boolean(node.querySelector("strong")))).toEqual([
+      true,
+      false,
+      false,
     ]);
     expect(lines.every((node) => /underline/.test(node.className))).toBe(true);
     expect(question.textContent).not.toMatch(/<\/?u>/);
@@ -502,9 +509,10 @@ describe("EnglishPaper — 묶음 · 어법의 밑줄 · 교사용 안내 (D-151
       { no: 1, questions: [1, 3], passage: false },
       { set: UNDERLINED },
     );
+    // 발문 «틀린»의 굵은 밑줄 하나 + 지문 밑줄 둘(2026-12-08)
     expect(
       container.querySelectorAll('[data-english-question="2"] u'),
-    ).toHaveLength(2);
+    ).toHaveLength(3);
   });
 
   it("짝이 안 맞는 표기는 글자 그대로 — 어디까지가 밑줄인지 지어내지 않는다", () => {
@@ -568,7 +576,9 @@ describe("EnglishPaper — 묶음 · 어법의 밑줄 · 교사용 안내 (D-151
     const question = container.querySelector(
       '[data-english-question="2"]',
     ) as HTMLElement;
-    expect(question.querySelectorAll("u")).toHaveLength(5);
+    // 지문 밑줄 다섯 + 발문 «틀린»의 굵은 밑줄 하나(2026-12-08)
+    expect(question.querySelectorAll("u")).toHaveLength(6);
+    expect(question.querySelectorAll("u strong")).toHaveLength(1);
     expect(question.textContent).not.toContain("<u>");
     expect(within(question).queryByRole("list")).toBeNull();
     expect(question.textContent).not.toContain("① ①");

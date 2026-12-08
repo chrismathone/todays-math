@@ -5,6 +5,8 @@ import {
   useMemo,
   useRef,
   useState,
+  type DragEvent,
+  type KeyboardEvent,
   type ReactNode,
 } from "react";
 import StudioStepBar, { type StudioStepNavigation } from "./StudioStepBar";
@@ -27,6 +29,7 @@ import {
   type WorkspaceMenu,
 } from "@/contracts/accountAccess.contract";
 import {
+  dropOffset,
   isSourceOrdered,
   sortBySourceOrder,
   worksheetRowLabel,
@@ -78,6 +81,10 @@ interface Props {
   /** «작업 파일 내보내기» — 없으면 단추를 세우지 않는다(영어 ④ 는 작업 파일 길이 없다). */
   download?: () => void;
   toggle: (problem: StudioProblem) => void;
+  /**
+   * `index` 의 문항을 `direction` 칸 옮긴다 — 사이 문항은 한 칸씩 밀린다(`moveWorksheetItem`).
+   * ↑ ↓ 단추 · 손잡이의 Alt+↑ ↓ 는 ±1, 끌어 놓기는 놓은 자리까지의 칸 수를 넘긴다(원장님 2026-12-08).
+   */
   move: (index: number, direction: number) => void;
   /** 「순서 초기화」가 세운 차례를 통째로 적용한다 — 되돌리기는 부모가 맡는다. */
   reorder: (next: StudioProblem[]) => void;
@@ -146,6 +153,18 @@ export default function WorksheetEditor({
   const addFromBankRef = useRef<HTMLButtonElement>(null);
   const removedIndexRef = useRef<number | null>(null);
   const [tab, setTab] = useState<"settings" | "order">("settings");
+  /*
+   * 「문제 순서」 끌어 옮기기 — ① «쪽 순서»(`StudioPageOrderStep`)와 같은 방식이다(원장님 2026-12-08
+   * «문제 순서를 드래그드랍으로 이동 가능하게»): HTML 끌어 놓기로 끌고, 대상 행의 반을 넘었나로 앞 · 뒤를 가르고,
+   * 제자리 틈이면 놓을 자리를 그리지 않는다. 놓으면 ↑ ↓ 와 같은 `move` 를 부른다 — 미리보기 · 저장 · 「순서 초기화」가
+   * 그 길을 그대로 따라온다. 끄는 것은 행 앞의 손잡이 하나다(D-30 — 잡는 손 커서도 거기에만).
+   */
+  const dragIdRef = useRef<string | null>(null);
+  const [dragging, setDragging] = useState<string | null>(null);
+  const [drop, setDrop] = useState<{
+    target: string;
+    edge: "before" | "after";
+  } | null>(null);
   // 「순서 초기화」는 이미 원본 차례이면 할 일이 없다 — 그때는 흐리게 둔다.
   const sourceOrdered = isSourceOrdered(selected);
   const arithmeticRounds = useMemo(
@@ -260,6 +279,88 @@ export default function WorksheetEditor({
     (nextButton || addFromBankRef.current)?.focus({ preventScroll: true });
     removedIndexRef.current = null;
   }, [selected]);
+
+  function clearDrag() {
+    dragIdRef.current = null;
+    setDragging(null);
+    setDrop(null);
+  }
+  /** 이 행 위에 놓으면 어디로 가나 — 제자리 틈이거나 목록 밖에서 끌려 온 것이면 `null`. */
+  function dropTarget(event: DragEvent<HTMLElement>, index: number) {
+    const moving = dragIdRef.current;
+    const from = moving
+      ? selected.findIndex((problem) => problem.id === moving)
+      : -1;
+    if (from < 0) return null;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const after = event.clientY > rect.top + rect.height / 2;
+    const offset = dropOffset(from, index, after);
+    return offset === null
+      ? null
+      : {
+          from,
+          offset,
+          edge: after ? ("after" as const) : ("before" as const),
+        };
+  }
+  function rowDragProps(problem: StudioProblem, index: number) {
+    return {
+      "data-dragging": dragging === problem.id || undefined,
+      "data-drop": drop?.target === problem.id ? drop.edge : undefined,
+      onDragOver: (event: DragEvent<HTMLLIElement>) => {
+        const next = dropTarget(event, index);
+        if (drop?.target !== problem.id || drop.edge !== next?.edge)
+          setDrop(next ? { target: problem.id, edge: next.edge } : null);
+        if (!next) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "move";
+      },
+      onDrop: (event: DragEvent<HTMLLIElement>) => {
+        const next = dropTarget(event, index);
+        if (next) {
+          event.preventDefault();
+          move(next.from, next.offset);
+        }
+        clearDrag();
+      },
+      onDragLeave: (event: DragEvent<HTMLLIElement>) => {
+        if (
+          !(event.relatedTarget instanceof Node) ||
+          !event.currentTarget.contains(event.relatedTarget)
+        )
+          setDrop((current) =>
+            current?.target === problem.id ? null : current,
+          );
+      },
+    };
+  }
+  function handleDragStart(
+    event: DragEvent<HTMLButtonElement>,
+    problem: StudioProblem,
+  ) {
+    dragIdRef.current = problem.id;
+    setDragging(problem.id);
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", problem.id);
+    const row = event.currentTarget.closest("li");
+    if (row) event.dataTransfer.setDragImage(row, 16, 16);
+  }
+  /** 키보드로 옮기기 — 손잡이에서 Alt+↑ ↓(① «쪽 순서»의 Alt+← → 와 같은 짝). */
+  function handleKeys(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    if (
+      !event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.nativeEvent.isComposing ||
+      (event.key !== "ArrowUp" && event.key !== "ArrowDown")
+    )
+      return;
+    event.preventDefault();
+    const direction = event.key === "ArrowUp" ? -1 : 1;
+    if (index + direction < 0 || index + direction >= selected.length) return;
+    move(index, direction);
+  }
 
   function removeProblem(problem: StudioProblem, index: number) {
     // The parent still owns draft changes and undo; restore keyboard focus after
@@ -575,18 +676,35 @@ export default function WorksheetEditor({
                 <ol className={s.orderList} ref={orderListRef}>
                   {selected.map((p, i) => {
                     const row = worksheetRowLabel(p);
+                    // 한 행: 손잡이 · 번호 · 이름 · 부가 정보(흐린 글자, 좁으면 말줄임) · 단추(원장님 2026-12-08
+                    // «너무 카드가 거대하다. 한 행으로 해도 충분할 듯»)
                     return (
-                      <li key={p.id}>
+                      <li
+                        key={p.id}
+                        {...(fixedComposition ? {} : rowDragProps(p, i))}
+                      >
+                        {!fixedComposition && (
+                          <button
+                            type="button"
+                            className={s.orderHandle}
+                            draggable
+                            aria-label={`${i + 1}번 문제 끌어서 옮기기`}
+                            title="끌어서 옮기기 · Alt+↑ ↓"
+                            onDragStart={(event) => handleDragStart(event, p)}
+                            onDragEnd={clearDrag}
+                            onKeyDown={(event) => handleKeys(event, i)}
+                          >
+                            <span aria-hidden="true">⠿</span>
+                          </button>
+                        )}
                         <span className={s.orderNumber}>
                           {String(i + 1).padStart(2, "0")}
                         </span>
-                        <div>
-                          <strong title={row.title}>{row.text}</strong>
-                          <small>
-                            {p.grade ? `${p.grade} · ` : ""}
-                            {p.difficulty || "내 자료"}
-                          </small>
-                        </div>
+                        <strong title={row.title}>{row.text}</strong>
+                        <small>
+                          {p.grade ? `${p.grade} · ` : ""}
+                          {p.difficulty || "내 자료"}
+                        </small>
                         {!fixedComposition && (
                           <div className={s.orderActions}>
                             {can("studio") && p.studioCrop && onEditSource && (
@@ -671,6 +789,12 @@ export default function WorksheetEditor({
             options={options}
             printMeta={meta}
             onReady={setPrintReady}
+            // 미리보기에서 바로 끌어 옮기기 — «문제 순서» 탭이 열려 있을 때만(원장님 2026-12-08). 목록과 같은 move.
+            onMove={
+              tab === "order" && !fixedComposition && !arithmeticRounds
+                ? move
+                : undefined
+            }
           />
         </div>
       )}
