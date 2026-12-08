@@ -296,3 +296,20 @@ body.all #standalone {
     align-items: end;
   }
 }
+.integrated-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8em;
+  color: #26382d;
+  font-weight: 650;
+  text-underline-offset: 4px;
+}
+.integrated-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px 22px;
+}
+.integrated-links a {
+  text-underline-offset: 4px;
+}
