@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import LandingPage from "@/components/landing/LandingPage";
 import MathMotion from "@/components/brand/MathMotion";
 import WorkspacePage from "@/components/unified/WorkspacePage";
+import { MATH_WORKSPACE_TITLE } from "@/components/unified/workspaceTitle";
 import { getAccountAccess } from "@/lib/accountAccess";
 import {
   LOGIN_ENTRY_PARAM,
@@ -11,7 +12,8 @@ import {
 } from "@/lib/loginLanding";
 
 export const metadata = {
-  title: "오늘 수학 · 선생님의 수학 작업실",
+  // 영어 제목은 화면이 단다(`workspaceTitle.ts`) — 서버는 주소의 해시(제품)를 모른다
+  title: MATH_WORKSPACE_TITLE,
   description:
     "가지고 있는 수학 자료를 읽고, 다듬고, 나만의 시험지로. 문제은행부터 수업 준비까지 오늘 수학에서 이어가세요.",
 };

@@ -78,6 +78,7 @@ import { DevAiProvider } from "./useDevAi";
 import DevAiStatusPanel from "./DevAiStatusPanel";
 import s from "./Workroom.module.css";
 import { useEnglishExtractCart } from "./useEnglishExtractCart";
+import { ENGLISH_WORKSPACE_TITLE, holdDocumentTitle } from "./workspaceTitle";
 import type { WorkspaceIdentity } from "./WorkspaceAccount";
 import type { FadingGate } from "@/lib/fading/enabled";
 import { SrsWorkspaceView } from "@/components/fading/teacher/SrsWorkspaceView";
@@ -442,8 +443,6 @@ const productOf = (view: View | null): WorkspaceProduct =>
     view === "english-bank")
     ? "english"
     : "math";
-/** 영어 제품일 때의 탭 제목 — 수학은 `src/app/(main)/page.tsx` metadata «오늘 수학 · 선생님의 수학 작업실» */
-const ENGLISH_WORKSPACE_TITLE = "오늘 영어 · 선생님의 영어 작업실";
 /** 세트 딥링크 `/?set=<uuid>#english` 의 id 모양 */
 const SET_LINK = /^[0-9a-f-]{36}$/i;
 const WORKSHEET_DRAFT_MENUS = ["bank", "studio", "library"] as const;
@@ -584,14 +583,10 @@ function UnifiedWorkspaceContent({
     return () => root.removeAttribute(WORKSPACE_PRODUCT_ATTRIBUTE);
   }, [navigationReady, product]);
   // 탭 제목 — 제품은 화면 안에서 바뀌어 서버 metadata(수학 제목)가 그대로 남는다(원장님 2026-12-08
-  // «오늘 영어로 접속했는데 브라우저 탭에도 여전히 오늘 수학»). 영어일 때만 바꾸고 떠나면 원래 제목으로.
+  // «오늘 영어로 접속했는데 브라우저 탭에도 여전히 오늘 수학»). 영어인 동안 지키고(늦게 온 metadata 가 덮어도), 떠나면 수학 제목으로.
   useEffect(() => {
     if (product !== "english") return;
-    const previous = document.title;
-    document.title = ENGLISH_WORKSPACE_TITLE;
-    return () => {
-      document.title = previous;
-    };
+    return holdDocumentTitle(ENGLISH_WORKSPACE_TITLE);
   }, [product]);
   /** 권한 있는 제품만(25 §1.1) — 하나뿐이면 고르기 단추 없이 지금 모습 그대로 */
   const products = WORKSPACE_PRODUCTS.filter((item) =>
@@ -2312,7 +2307,11 @@ function UnifiedWorkspaceContent({
                 영어 «문제 추출»(2026-12-07) — 수학 작업실을 그대로 쓰는 영어판을 따로 띄운다. 계정 자료 · 기출분석은
                 넘기지 않는다(작업실이 그 단추를 세우지 않는다). 수학 작업실과 상태를 나누지 않는다 — 담은 목록도 영어 것(④ — 2026-12-08).
               */}
-              {hydrated &&
+              {/*
+                수학 시험지 초안(`hydrated`)을 기다리지 않는다 — 영어판은 초안을 쓰지 않고, 초안은 수학 화면에서만 불러온다.
+                기다리면 #english-studio 에서 새로고침했을 때 영어 작업실이 영영 안 뜬다(원장님 2026-12-08 빈 화면).
+              */}
+              {navigationReady &&
                 can("english-studio") &&
                 (opened.has("english-studio") || view === "english-studio") && (
                   <main
@@ -2345,7 +2344,7 @@ function UnifiedWorkspaceContent({
                     />
                   </main>
                 )}
-              {hydrated &&
+              {navigationReady &&
                 can("english-studio") &&
                 view === "english-studio" &&
                 englishStage === "export" && (
