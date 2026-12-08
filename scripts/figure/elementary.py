@@ -29,8 +29,9 @@ GRID_SW = 0.7
 RANGE_INK = "#a8432f"
 RANGE_SW = 3.0
 RANGE_DOT = 3.6
-# 표 viewBox 를 이보다 키우면 화면에서 숫자가 본문보다 작아진다 (09 §4-8).
+# 기존 문항 표의 viewBox 상한. 교재 표는 maxWidth 로 폭을 명시할 수 있다 (09 §4-8).
 TABLE_VIEWBOX_MAX = 240.0
+TABLE_WIDE_VIEWBOX_MAX = 480
 # 치수 점선이 도형에서 벌어지는 거리. 한 값만 쓴다 — 도형마다 다르면 같은 시험지에서
 # 삼각형 치수는 붙어 있고 직육면체 치수만 붕 뜬다 (09 §4-16).
 DIM_OFF = 12.0
@@ -88,7 +89,10 @@ OPTIONAL: dict[str, frozenset[str]] = {
     "triRow": frozenset({"fill"}),
     "trapFour": frozenset({"fill"}),
     # `align` — 칸 정렬("center" 기본 / "left"). 줄기와 잎의 **잎**이 왼쪽이어야 한다.
-    "table": frozenset({"align"}),
+    "table": frozenset({
+        "align", "shadeCells", "shadeColumns", "circleCells", "headerFill", "headerColumn",
+        "columnTitle", "rowEndLabels", "maxWidth", "equalDataColumns", "columnArrows",
+    }),
 }
 
 
@@ -112,6 +116,8 @@ def validate_elementary(spec: Mapping[str, Any]) -> str:
     missing = KIND_FIELDS[kind] - set(spec)
     if missing:
         raise ValueError(f"빠진 키: {', '.join(sorted(missing))}")
+    if kind == "table":
+        _validate_table(spec)
     return kind
 
 
@@ -629,10 +635,11 @@ def _arrow_up(x: float, y_from: float, y_to: float) -> str:
     )
 
 
-def _arrow_right(x0: float, x1: float, y: float) -> str:
+def _arrow_right(x0: float, x1: float, y: float, *, dashed: bool = False) -> str:
+    dash = ' stroke-dasharray="3 2"' if dashed else ""
     return (
         f'<line x1="{_n(x0)}" y1="{_n(y)}" x2="{_n(x1 - 4)}" y2="{_n(y)}" '
-        f'stroke="{INK}" stroke-width="1.2"/>'
+        f'stroke="{INK}" stroke-width="1.2"{dash}/>'
         f'<polygon points="{_n(x1 - 6)},{_n(y - 3.5)} {_n(x1 - 6)},{_n(y + 3.5)} '
         f'{_n(x1)},{_n(y)}" fill="{INK}"/>'
     )
@@ -1197,7 +1204,10 @@ TABLE_CELL_PAD = 5.0
 TABLE_MIN_CW = 24.0
 
 
-def _table_widths(cells_by_col: list[list[str]], fs: float, usable: float, base: float) -> list[float]:
+def _table_widths(
+    cells_by_col: list[list[str]], fs: float, usable: float, base: float,
+    *, equal_from: int | None,
+) -> list[float]:
     """열 폭을 **내용에 비례해** 나눈다. 못 담으면 **던진다** (D-70).
 
     옛 규칙은 `cw = min(56, usable/cols)` 균등이었다. 그러면 「10이상~20미만」 같은
@@ -1217,12 +1227,15 @@ def _table_widths(cells_by_col: list[list[str]], fs: float, usable: float, base:
         max(TABLE_MIN_CW, max(_label_w_max(c, fs) for c in col) + TABLE_CELL_PAD * 2)
         for col in cells_by_col
     ]
+    if equal_from is not None and equal_from < len(need):
+        data_width = max(need[equal_from:])
+        need[equal_from:] = [data_width] * (len(need) - equal_from)
     total_need = sum(need)
     if total_need > usable:
         widest = max(range(len(need)), key=lambda i: need[i])
         raise ValueError(
             f"표가 지면 폭을 넘습니다 (필요 {total_need:.0f} > {usable:.0f}단위, "
-            f"가장 넓은 열 {widest + 1}번 {need[widest]:.0f}). 라벨을 줄이거나 열을 나누십시오"
+            f"가장 넓은 열 {widest + 1}번 {need[widest]:.0f}). maxWidth 를 확인하거나 표를 나누십시오"
         )
     total = max(base, total_need)
     return [w * total / total_need for w in need]
@@ -1244,26 +1257,112 @@ def _table_align(spec: Mapping[str, Any], cols: int) -> list[str]:
     return list(vals)
 
 
-def _table(spec: Mapping[str, Any]) -> str:
+def _table_grid(spec: Mapping[str, Any]) -> list[list[Any]]:
     headers = spec["headers"]
     rows = spec["rows"]
-    if not isinstance(headers, list) or not isinstance(rows, list):
-        raise ValueError("headers 와 rows 는 배열이어야 합니다")
-    cols = len(headers)
-    if cols < 1:
-        raise ValueError("headers 는 비어 있지 않아야 합니다")
-    for row in rows:
-        if not isinstance(row, list) or len(row) != cols:
-            raise ValueError("행 칸 수가 머리와 같아야 합니다")
+    if not isinstance(rows, list):
+        raise ValueError("rows 는 행 배열이어야 합니다")
+    if headers is not None and (not isinstance(headers, list) or not headers):
+        raise ValueError("headers 는 비어 있지 않은 배열이어야 합니다. 머리 행이 없으면 null 을 쓰십시오")
+    grid = rows if headers is None else [headers, *rows]
+    if not grid or not isinstance(grid[0], list) or not grid[0]:
+        raise ValueError("headers 가 null 이면 rows 에 한 칸 이상의 행을 넣으십시오")
+    cols = len(grid[0])
+    if any(not isinstance(row, list) or len(row) != cols for row in grid):
+        raise ValueError(f"모든 행을 같은 칸 수({cols})의 배열로 맞추십시오")
+    return grid
+
+
+def _validate_table(spec: Mapping[str, Any]) -> None:
+    grid = _table_grid(spec)
+    rows, cols = len(grid), len(grid[0])
+    for key in ("headerFill", "headerColumn", "equalDataColumns"):
+        if key in spec and not isinstance(spec[key], bool):
+            raise ValueError(f"{key} 는 true 또는 false 여야 합니다")
+    for key in ("shadeCells", "circleCells"):
+        cells = spec.get(key, [])
+        if not isinstance(cells, list):
+            raise ValueError(f"{key} 에 [행, 열] 좌표의 배열을 넣으십시오")
+        for i, cell in enumerate(cells):
+            if not isinstance(cell, list) or len(cell) != 2 or any(type(n) is not int for n in cell):
+                raise ValueError(f"{key}[{i}] 에 0부터 세는 정수 [행, 열] 을 넣으십시오")
+            r, c = cell
+            if not (0 <= r < rows and 0 <= c < cols):
+                raise ValueError(f"{key}[{i}] 를 행 0~{rows - 1}, 열 0~{cols - 1} 안의 칸으로 고치십시오")
+    shaded_columns = spec.get("shadeColumns", [])
+    if not isinstance(shaded_columns, list):
+        raise ValueError("shadeColumns 에 0부터 세는 열 번호의 배열을 넣으십시오")
+    for i, c in enumerate(shaded_columns):
+        if type(c) is not int or not 0 <= c < cols:
+            raise ValueError(f"shadeColumns[{i}] 를 열 0~{cols - 1} 사이의 정수로 고치십시오")
+    if "columnTitle" in spec and not isinstance(spec["columnTitle"], str):
+        raise ValueError("columnTitle 에 열 제목 문자열을 넣으십시오")
+    if "rowEndLabels" in spec:
+        labels = spec["rowEndLabels"]
+        count = len(spec["rows"])
+        if not isinstance(labels, list) or len(labels) != count or any(not isinstance(s, str) for s in labels):
+            raise ValueError(f"rowEndLabels 는 본문 행 수({count})와 같은 문자열 배열이어야 합니다. 빈 라벨은 \"\" 를 쓰십시오")
+    max_width = spec.get("maxWidth", int(TABLE_VIEWBOX_MAX))
+    if type(max_width) is not int or not TABLE_VIEWBOX_MAX <= max_width <= TABLE_WIDE_VIEWBOX_MAX:
+        raise ValueError(f"maxWidth 는 {TABLE_VIEWBOX_MAX:g}~{TABLE_WIDE_VIEWBOX_MAX} 사이의 정수여야 합니다")
+    arrows = spec.get("columnArrows", [])
+    if not isinstance(arrows, list):
+        raise ValueError("columnArrows 에 {from, to, label, dashed?} 객체의 배열을 넣으십시오")
+    starts = set()
+    for i, arrow in enumerate(arrows):
+        path = f"columnArrows[{i}]"
+        if not isinstance(arrow, Mapping) or set(arrow) - {"from", "to", "label", "dashed"}:
+            raise ValueError(f"{path} 에 from, to, label 과 선택 키 dashed 만 넣으십시오")
+        start, end = arrow.get("from"), arrow.get("to")
+        if any(type(col) is not int or not 0 <= col < cols for col in (start, end)):
+            raise ValueError(f"{path} 의 from·to 를 열 0~{cols - 1} 사이의 정수로 고치십시오")
+        if end != start + 1 or start in starts:
+            raise ValueError(f"{path} 는 오른쪽 이웃 열로 향하게 하고, 열 사이마다 화살표를 한 번만 넣으십시오")
+        starts.add(start)
+        if not isinstance(arrow.get("label"), str) or not arrow["label"].strip():
+            raise ValueError(f"{path}.label 에 화살표 라벨 문자열을 넣으십시오")
+        if not isinstance(arrow.get("dashed", False), bool):
+            raise ValueError(f"{path}.dashed 는 true 또는 false 여야 합니다")
+
+
+def _table(spec: Mapping[str, Any]) -> str:
+    """Cell marks use [row, column] indices in the rendered grid, starting at 0.
+
+    headers:null omits the top row; with headers, row 0 is the header.
+    shadeCells paints selected cells; shadeColumns takes zero-based column indices and paints
+    the entire columns, including headers. circleCells draws rounded rings around selected labels.
+    headerFill:false removes the default header color; headerColumn:true bolds the first body column.
+    columnTitle (string) sits above the data columns. rowEndLabels (one string per body row,
+    or "" for no label) places text outside the right edge.
+    maxWidth (integer 240–480, default 240) allows a wider table. equalDataColumns:true gives
+    the value columns equal widths, excluding the first column when headerColumn:true.
+    columnArrows takes [{from, to, label, dashed?}]: adjacent zero-based columns, rightward,
+    one per gap. dashed defaults to false. Arrows and captions sit below the bottom row.
+    """
+    headers, rows = spec["headers"], spec["rows"]
+    grid = rows if headers is None else [headers, *rows]
+    cols = len(grid[0])
     align = _table_align(spec, cols)
+    shade_cells = {tuple(cell) for cell in spec.get("shadeCells", [])}
+    shade_columns = set(spec.get("shadeColumns", []))
+    circle_cells = {tuple(cell) for cell in spec.get("circleCells", [])}
+    header_fill = spec.get("headerFill", True)
+    header_column = spec.get("headerColumn", False)
+    column_title = spec.get("columnTitle", "")
+    row_ends = spec.get("rowEndLabels", [])
+    arrows = spec.get("columnArrows", [])
     pad, rh = 8.0, 24.0
-    usable = TABLE_VIEWBOX_MAX - pad * 2
+    top = pad + (rh if column_title else 0)
+    bottom = top + rh * len(grid)
+    end_space = max((_label_w_max(label, 13) for label in row_ends), default=0)
+    end_space += TABLE_CELL_PAD if end_space else 0
+    usable = spec.get("maxWidth", TABLE_VIEWBOX_MAX) - pad * 2 - end_space
     # 옛 균등 규칙이 내던 총 폭 — 이보다 좁히지 않는다(지금 지면을 그대로 둔다).
     base = min(56.0, usable / cols) * cols
-    cells_by_col = [
-        [str(headers[i])] + [str(row[i]) for row in rows] for i in range(cols)
-    ]
-    widths = _table_widths(cells_by_col, 13.0, usable, base)
+    cells_by_col = [[str(row[i]) for row in grid] for i in range(cols)]
+    data_start = int(header_column)
+    widths = _table_widths(cells_by_col, 13.0, usable, base,
+                           equal_from=data_start if spec.get("equalDataColumns") else None)
     # 글자 크기는 **가장 좁은 열**이 정한다 — 균등이던 시절과 같은 규칙이라
     # 폭이 안 바뀐 표는 크기도 그대로다.
     fs = 13 if min(widths) >= 36 else 12
@@ -1272,33 +1371,61 @@ def _table(spec: Mapping[str, Any]) -> str:
         xs.append(xs[-1] + w)
     total_w = xs[-1] - pad
 
-    def cell_x(i: int) -> tuple[float, str]:
-        return (
-            (xs[i] + TABLE_CELL_PAD, "start")
-            if align[i] == "left"
-            else (xs[i] + widths[i] / 2, "middle")
-        )
+    centers = [xs[i] + widths[i] / 2 for i in range(cols)]
+    # 기존 표의 세로줄 순서는 SVG 바이트 호환을 위해 유지한다.
+    grid_in_front = bool(shade_cells or shade_columns or circle_cells or column_title or arrows
+                         or header_column or headers is None or not header_fill)
+    parts = []
+    if column_title:
+        x0 = xs[data_start]
+        if _label_w_max(column_title, fs) > xs[-1] - x0:
+            raise ValueError("columnTitle 이 본문 열 폭을 넘습니다. maxWidth 또는 제목 위치를 확인하십시오")
+        parts.append(_text((x0 + xs[-1]) / 2, pad + rh / 2, column_title, size=fs))
 
-    parts = [
-        _rect(pad, pad, total_w, rh, sw=1.2, fill="#d7e0e8"),
-    ]
-    for i, h in enumerate(headers):
-        parts.append(_text(xs[i] + widths[i] / 2, pad + rh / 2, h, size=fs))
-        if i:
-            x = xs[i]
-            parts.append(
-                f'<line x1="{_n(x)}" y1="{_n(pad)}" x2="{_n(x)}" y2="{_n(pad + rh * (1 + len(rows)))}" '
-                f'stroke="{INK}" stroke-width="1"/>'
-            )
-    for r, row in enumerate(rows):
-        y = pad + rh * (r + 1)
-        parts.append(_rect(pad, y, total_w, rh, sw=1.2))
+    def divider(x: float) -> str:
+        return (f'<line x1="{_n(x)}" y1="{_n(top)}" x2="{_n(x)}" y2="{_n(bottom)}" '
+                f'stroke="{INK}" stroke-width="1"/>')
+
+    for r, row in enumerate(grid):
+        y = top + rh * r
+        is_header = headers is not None and r == 0
+        fill = "#d7e0e8" if is_header and header_fill else PAPER
+        marked = [i for i in range(cols) if i in shade_columns or (r, i) in shade_cells]
+        if marked:
+            parts.append(_rect(pad, y, total_w, rh, fill=fill, stroke="none", sw=0))
+            parts.extend(_rect(xs[i], y, widths[i], rh, fill=FAINT, stroke="none", sw=0)
+                         for i in marked)
+            fill = "none"
+        parts.append(_rect(pad, y, total_w, rh, sw=1.2, fill=fill))
         for i, cell in enumerate(row):
-            cx, anchor = cell_x(i)
-            parts.append(
-                _text(cx, y + rh / 2, cell, size=fs, anchor=anchor, weight="600")
-            )
-    return _svg(pad * 2 + total_w, pad * 2 + rh * (1 + len(rows)), "".join(parts))
+            left = not is_header and align[i] == "left"
+            cx = xs[i] + TABLE_CELL_PAD if left else centers[i]
+            if (r, i) in circle_cells:
+                label_width = _label_w_max(str(cell), fs)
+                ring_h = rh - 4
+                ring_w = min(widths[i] - 4, max(ring_h, label_width + 6))
+                center = cx + label_width / 2 if left else cx
+                ring_x = max(xs[i] + 2, min(center - ring_w / 2, xs[i + 1] - ring_w - 2))
+                parts.append(_rect(ring_x, y + 2, ring_w, ring_h, rx=ring_h / 2,
+                                   fill="none", sw=1.2))
+            weight = "700" if is_header or (header_column and i == 0) else "600"
+            parts.append(_text(cx, y + rh / 2, cell, size=fs,
+                               anchor="start" if left else "middle", weight=weight))
+            if is_header and i and not grid_in_front:
+                parts.append(divider(xs[i]))
+    if grid_in_front:
+        parts.extend(divider(x) for x in xs[1:-1])
+    for r, label in enumerate(row_ends):
+        if label:
+            y = top + rh * (r + int(headers is not None) + 0.5)
+            parts.append(_text(xs[-1] + TABLE_CELL_PAD, y, label, size=fs, anchor="start"))
+    for arrow in arrows:
+        x0, x1 = centers[arrow["from"]], centers[arrow["to"]]
+        if _label_w_max(arrow["label"], fs) > x1 - x0 - 4:
+            raise ValueError(f"columnArrows 의 {arrow['from']}→{arrow['to']} 라벨이 열 간격을 넘습니다. maxWidth 를 확인하십시오")
+        parts.append(_arrow_right(x0 + 3, x1 - 3, bottom + 9, dashed=arrow.get("dashed", False)))
+        parts.append(_text((x0 + x1) / 2, bottom + 23, arrow["label"], size=fs))
+    return _svg(pad * 2 + total_w + end_space, bottom + pad + (rh if arrows else 0), "".join(parts))
 
 
 def _tape(spec: Mapping[str, Any]) -> str:

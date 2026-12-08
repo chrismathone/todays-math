@@ -1,0 +1,167 @@
+"""elem-1 표의 칸 표시 · 머리 · 열 사이 화살표.
+
+    python -m unittest discover -s scripts/figure -p test_elem_table.py -v
+"""
+from __future__ import annotations
+
+import hashlib
+import unittest
+from xml.etree import ElementTree
+
+from engine_path import ensure_on_path
+
+ensure_on_path()
+
+from core.figure_quality import sanitize_svg  # noqa: E402
+from elementary import render_elementary, validate_elementary  # noqa: E402
+
+
+def table(**over):
+    return {"version": "elem-1", "kind": "table", "headers": ["A", "B", "C"],
+            "rows": [["1", "2", "3"], ["4", "5", "6"]], **over}
+
+
+def draw(**over):
+    return ElementTree.fromstring(sanitize_svg(render_elementary(table(**over))))
+
+
+def tags(svg, name):
+    return svg.findall(f"{{http://www.w3.org/2000/svg}}{name}")
+
+
+def shades(svg):
+    return [rect for rect in tags(svg, "rect") if rect.get("fill") == "#f4f4f2"]
+
+
+class LegacyOutput(unittest.TestCase):
+    def test_svg_bytes_match_before_the_change(self):
+        cases = [
+            (table(headers=["요일", "횟수"], rows=[["월", "3"], ["화", "5"]]),
+             "2e7f490934b9d7b4a182423f67d93bd201c6e4549897913b7b48a00d00196e15"),
+            (table(headers=["줄기", "잎"], rows=[["1", "2 5 7"], ["2", "0 1 3 6 8"]],
+                   align=["center", "left"]),
+             "408f623e4ccef57e9cbc9c36f17428b4ce766bdbb48bb981d833236021cd5f82"),
+            (table(headers=list("1234567"), rows=[list(range(1, 8))]),
+             "0730c7319ed3e6a8b901b77128d8456b21aec44dd7f4bde5365bbddc16a692a9"),
+        ]
+        for spec, expected in cases:
+            with self.subTest(spec=spec):
+                self.assertEqual(hashlib.sha256(render_elementary(spec).encode()).hexdigest(), expected)
+
+
+class Marks(unittest.TestCase):
+    def test_only_selected_cells_are_shaded_and_grid_is_visible(self):
+        svg = draw(headerFill=False, shadeCells=[[0, 2], [1, 0], [2, 0], [1, 0]])
+        colored = shades(svg)
+        self.assertEqual(
+            [(float(rect.get("x")), float(rect.get("y")), float(rect.get("width")),
+              float(rect.get("height"))) for rect in colored],
+            [(120, 8, 56, 24), (8, 32, 56, 24), (8, 56, 56, 24)],
+        )
+        self.assertFalse(any(rect.get("fill") == "#d7e0e8" for rect in tags(svg, "rect")))
+        dividers = tags(svg, "line")
+        self.assertEqual(len(dividers), 2)
+        self.assertTrue(all(line.get("y2") == "80" for line in dividers))
+        self.assertGreater(list(svg).index(dividers[0]), list(svg).index(colored[-1]))
+
+    def test_whole_columns_include_the_header_and_combine_with_cell_shading(self):
+        svg = draw(headerFill=False, shadeColumns=[2, 0, 2], shadeCells=[[1, 0], [1, 1]])
+        self.assertEqual([(rect.get("x"), rect.get("y")) for rect in shades(svg)],
+                         [("8", "8"), ("120", "8"), ("8", "32"), ("64", "32"),
+                          ("120", "32"), ("8", "56"), ("120", "56")])
+
+    def test_ring_encloses_only_the_selected_centered_or_left_aligned_label(self):
+        svg = draw(circleCells=[[1, 1], [2, 2]], align=["center", "center", "left"])
+        rings = [rect for rect in tags(svg, "rect") if float(rect.get("rx")) > 0]
+        self.assertEqual(len(rings), 2)
+        self.assertTrue(all(rect.get("fill") == "none" and rect.get("stroke") == "#111111" for rect in rings))
+        for ring, value in zip(rings, ["2", "6"]):
+            label = next(text for text in tags(svg, "text") if text.text == value)
+            x, y = float(ring.get("x")), float(ring.get("y"))
+            self.assertLess(x, float(label.get("x")))
+            self.assertLess(float(label.get("x")), x + float(ring.get("width")))
+            self.assertEqual(y + float(ring.get("height")) / 2, float(label.get("y")))
+            self.assertGreater(list(svg).index(label), list(svg).index(ring))
+
+    def test_headerless_table_preserves_row_heads_and_result_outside_grid(self):
+        svg = draw(headers=None, rows=[["44", "2²", "", "11"], ["66", "2", "3", "11"],
+                                      ["최대공약수", "2", "", "11"]], headerColumn=True,
+                   shadeCells=[[0, 1], [1, 1], [2, 1]], rowEndLabels=["", "", "= 22"])
+        labels = {text.text: text for text in tags(svg, "text")}
+        self.assertEqual(labels["44"].get("y"), "20")
+        self.assertEqual(labels["44"].get("font-weight"), "700")
+        self.assertEqual(labels["2²"].get("font-weight"), "600")
+        self.assertEqual(labels["= 22"].get("y"), labels["최대공약수"].get("y"))
+        outline = tags(svg, "rect")[0]
+        self.assertGreater(float(labels["= 22"].get("x")),
+                           float(outline.get("x")) + float(outline.get("width")))
+        self.assertLessEqual(float(svg.get("viewBox").split()[2]), 240)
+        self.assertEqual([rect.get("y") for rect in shades(svg)], ["8", "32", "56"])
+
+    def test_column_title_sits_over_the_value_columns(self):
+        svg = draw(columnTitle="2²의 약수", headerColumn=True, shadeCells=[[1, 1]])
+        labels = {text.text: text for text in tags(svg, "text")}
+        self.assertLess(float(labels["2²의 약수"].get("y")), float(labels["B"].get("y")))
+        self.assertEqual(float(labels["2²의 약수"].get("x")),
+                         (float(labels["B"].get("x")) + float(labels["C"].get("x"))) / 2)
+        self.assertEqual(shades(svg)[0].get("y"), "56")
+
+    def test_square_root_table_fits_and_shades_two_decimal_values(self):
+        svg = draw(headers=["수", "0", "1", "2", "3"], headerFill=False, headerColumn=True,
+                   rows=[["12", "3.464", "3.479", "3.493", "3.507"],
+                         ["13", "3.606", "3.619", "3.633", "3.647"],
+                         ["14", "3.742", "3.755", "3.768", "3.782"]],
+                   shadeCells=[[2, 1], [2, 3]])
+        self.assertEqual(len(shades(svg)), 2)
+        self.assertLessEqual(float(svg.get("viewBox").split()[2]), 240)
+        labels = {text.text: text for text in tags(svg, "text")}
+        for rect, value in zip(shades(svg), ["3.606", "3.633"]):
+            self.assertAlmostEqual(float(rect.get("x")) + float(rect.get("width")) / 2,
+                                   float(labels[value].get("x")), places=1)
+            self.assertEqual(float(rect.get("y")) + 12, float(labels[value].get("y")))
+
+    def test_arrows_keep_equal_value_columns_and_individual_dash_styles(self):
+        svg = draw(headers=["곱하는 수", "3", "2", "1", "0", "-1", "-2"],
+                   rows=[["(-5)×(곱하는 수)", "-15", "-10", "-5", "0", "?", "?"]],
+                   maxWidth=364, headerFill=False, headerColumn=True, equalDataColumns=True,
+                   shadeCells=[[0, 5], [0, 6], [1, 5], [1, 6]],
+                   columnArrows=[{"from": i, "to": i + 1, "label": "+5", "dashed": i >= 4}
+                                 for i in range(1, 6)])
+        w, h = map(float, svg.get("viewBox").split()[2:])
+        self.assertGreater(w, 240)
+        self.assertLessEqual(w, 364)
+        dividers = [float(line.get("x1")) for line in tags(svg, "line") if line.get("y1") == "8"]
+        for left, right in zip(dividers, dividers[1:]):
+            self.assertAlmostEqual(right - left, dividers[1] - dividers[0], places=1)
+        arrows = [line for line in tags(svg, "line") if float(line.get("y1")) > 56]
+        self.assertEqual(["stroke-dasharray" in line.attrib for line in arrows],
+                         [False, False, False, True, True])
+        self.assertEqual(len(tags(svg, "polygon")), 5)
+        labels = [t for t in tags(svg, "text") if t.text == "+5"]
+        self.assertEqual(len(labels), 5)
+        self.assertTrue(all(56 < float(label.get("y")) < h for label in labels))
+
+
+class Validation(unittest.TestCase):
+    def test_invalid_marks_are_rejected_by_the_validator_with_a_correction(self):
+        cases = [({"shadeCells": "1,2"}, r"shadeCells.*배열"),
+                 ({"shadeCells": [[1]]}, r"shadeCells\[0\].*\[행, 열\]"),
+                 ({"shadeCells": [[-1, 0]]}, r"shadeCells\[0\].*행 0~2"),
+                 ({"shadeColumns": 1}, r"shadeColumns.*배열"),
+                 ({"shadeColumns": [3]}, r"shadeColumns\[0\].*열 0~2"),
+                 ({"shadeColumns": [False]}, r"shadeColumns\[0\].*정수"),
+                 ({"circleCells": [[1, 3]]}, r"circleCells\[0\].*열 0~2"),
+                 ({"circleCells": [[True, 1]]}, r"circleCells\[0\].*정수"),
+                 ({"circleCells": [[1.0, 1]]}, r"circleCells\[0\].*정수"),
+                 ({"headers": None, "shadeCells": [[2, 0]]}, r"shadeCells\[0\].*행 0~1"),
+                 ({"headerFill": "false"}, r"headerFill.*true.*false"),
+                 ({"headerColumn": 1}, r"headerColumn.*true.*false"),
+                 ({"rowEndLabels": ["= 22"]}, r"rowEndLabels.*행 수"),
+                 ({"maxWidth": 600}, r"maxWidth.*240.*480"),
+                 ({"columnArrows": [{"from": 0, "to": 2, "label": "+5"}]}, r"columnArrows\[0\].*이웃"),
+                 ({"columnArrows": [{"from": 2, "to": 3, "label": "+5"}]}, r"columnArrows\[0\].*열 0~2"),
+                 ({"columnArrows": [{"from": 0, "to": 1, "label": "+5", "dashed": 1}]},
+                  r"columnArrows\[0\]\.dashed.*true.*false")]
+        for over, message in cases:
+            with self.subTest(over=over), self.assertRaisesRegex(ValueError, message):
+                validate_elementary(table(**over))
