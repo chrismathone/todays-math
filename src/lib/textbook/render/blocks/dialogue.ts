@@ -1,4 +1,8 @@
-import { getTextbookCharacter } from "../../characters";
+import {
+  getTextbookCharacter,
+  textbookDialogueSeatOf,
+  type TextbookCastRole,
+} from "../../characters";
 import type { EditorialBlock } from "../editorial";
 import { escapeHtml as esc, renderTextbookMarkdown as md } from "../markdown";
 import { imageHtml, type RenderResources } from "./shared";
@@ -13,8 +17,12 @@ type TextBlock = Extract<EditorialBlock, { kind: "text" }>;
 export interface DialogueRenderFields {
   /** The speaker's name as frozen with the book's cast: "지은 선생님", "다은". */
   speakerName?: string;
-  /** The cast slot the speaker fills. Recorded for QA only; position comes from `side`. */
-  castRole?: "teacher" | "student1" | "student2";
+  /**
+   * The cast slot the speaker fills, when the projection knows it (QA). The page reads the
+   * seat from the stored turn (`textbookDialogueSeatOf`); a cast role that disagrees with it
+   * is refused. Position comes from `side`.
+   */
+  castRole?: TextbookCastRole;
   /** The measured common size of this lesson's speech, 9.2–10.5pt in 0.1pt steps. */
   dialogueSizePt?: number;
 }
@@ -183,7 +191,7 @@ function boardHtml(input: {
   lesson?: Lesson;
   sizePt?: number;
 }): string {
-  return `<div class="tb-dialogue-board" data-dialogue-role="board" data-dialogue-kind="board"${lessonAttrs(input.lesson)}${sizeAttrs(input.sizePt)}>${input.title ? `<small class="tb-board-title"><i aria-hidden="true"></i><span>${renderDialogueInlineHtml(input.title)}</span></small>` : ""}${input.formula ? `<div class="tb-board-formula">${dialogueMarkdownHtml(input.formula)}</div>` : ""}${input.text ? `<div class="tb-board-text">${dialogueMarkdownHtml(input.text)}</div>` : ""}${input.note ? `<div class="tb-board-note">${dialogueMarkdownHtml(input.note)}</div>` : ""}</div>`;
+  return `<div class="tb-dialogue-board" data-dialogue-role="board" data-dialogue-kind="board"${lessonAttrs(input.lesson)}${sizeAttrs(input.sizePt)}>${input.title ? `<small class="tb-board-title">${renderDialogueInlineHtml(input.title)}</small>` : ""}${input.formula ? `<div class="tb-board-formula">${dialogueMarkdownHtml(input.formula)}</div>` : ""}${input.text ? `<div class="tb-board-text">${dialogueMarkdownHtml(input.text)}</div>` : ""}${input.note ? `<div class="tb-board-note">${dialogueMarkdownHtml(input.note)}</div>` : ""}</div>`;
 }
 
 /** A board turn stores `**title**`, a blank line, then one formula or a statement, then notes. */
@@ -229,7 +237,16 @@ export function renderDialogueHtml(
       block.speakerName ?? character.name,
       character.role,
     );
-    return `<div class="tb-dialogue tb-dialogue-atlas tb-dialogue-${block.side} tb-speaker-${character.role}" data-expression="${expression}" data-speaker-id="${esc(block.speakerId)}" data-dialogue-role="${character.role}" data-dialogue-kind="speech"${block.castRole ? ` data-dialogue-cast="${block.castRole}"` : ""}${lessonAttrs(lesson)}${sizeAttrs(block.dialogueSizePt)}><div class="tb-portrait"><span class="tb-portrait-frame tb-expression-${expression}${block.mirrorPortrait ? " tb-frame-mirrored" : ""}">${imageHtml(resources, block.portraitAssetId, `${name} · ${expressions[expression]}`, undefined, true)}</span><span class="tb-portrait-name">${esc(name)}</span></div><div class="tb-bubble">${dialogueMarkdownHtml(block.markdown)}</div></div>`;
+    // The turned portrait and the bubble's colour come from one seat (the second student's).
+    const seat = textbookDialogueSeatOf({
+      role: character.role,
+      mirrorPortrait: block.mirrorPortrait,
+    });
+    if (block.castRole && block.castRole !== seat)
+      throw new Error(
+        `대화 자리가 초상 방향과 어긋납니다: ${block.castRole} ≠ ${seat}`,
+      );
+    return `<div class="tb-dialogue tb-dialogue-atlas tb-dialogue-${block.side} tb-speaker-${character.role}" data-expression="${expression}" data-speaker-id="${esc(block.speakerId)}" data-dialogue-role="${character.role}" data-dialogue-cast="${seat}" data-dialogue-kind="speech"${lessonAttrs(lesson)}${sizeAttrs(block.dialogueSizePt)}><div class="tb-portrait"><span class="tb-portrait-frame tb-expression-${expression}${block.mirrorPortrait ? " tb-frame-mirrored" : ""}">${imageHtml(resources, block.portraitAssetId, `${name} · ${expressions[expression]}`, undefined, true)}</span><span class="tb-portrait-name">${esc(name)}</span></div><div class="tb-bubble">${dialogueMarkdownHtml(block.markdown)}</div></div>`;
   }
   // An unknown speaker's portrait is one whole picture and is shown as one: it is never
   // cut as if it were an expression sheet.

@@ -108,6 +108,10 @@ export const PAPER_SHEET: readonly PaperSheetLine[] = [
         what: "영어 도표(막대 채움 다섯 · 실선 · 점선 · 잔점선)",
         where: "영어 문제 추출 ④ 지면 · 견본 /dev/english-extract-paper",
       },
+      {
+        what: "교재 개념 대화 — 칠판 판서와 두 학생 말풍선이 든 쪽(컬러 · 흑백 한 장씩)",
+        where: "/textbook 에서 대화를 켜고 만든 교재의 학생용",
+      },
     ],
     check:
       "표 안 작은 숫자 · √ · x 가 읽힌다. 빗금 · 채움 · 선 무늬가 서로 갈리고 회색 덩어리로 뭉개지지 않는다.",

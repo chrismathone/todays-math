@@ -1130,6 +1130,16 @@ export const TRIAGE: Record<string, TriageEntry> = {
     remainder: "한글에서 HWPX 를 열어 도표가 그림으로 남는가",
     notes: "`english-extract-paper` 와 같은 HWPX 한 부로 같이 본다.",
   },
+  "textbook-dialogue-chalkboard-sky-student": {
+    verdict: "실물",
+    sheet: "textbook",
+    line: "칠판 판서 글자 · 수식이 컬러 · 흑백에서 읽히고 두 학생 말풍선이 갈린다",
+    prep: "대화 켬으로 만든 교재의 판서 · 두 학생이 든 쪽을 컬러 · 흑백으로 출력",
+    how: "코드로 끝낸 것: `textbookRecoveryDialogueRender.test.ts`(TEXTBOOK_VISUAL_TEST=1)가 Chromium 의 계산된 스타일로 칠판 바탕 · 분필 글자 · 제목(8.5pt 700 · 분필 노랑) · 굵은 용어 흰색 · 분수선과 근호의 색 = 분필 색 · 둘째 학생 말풍선 · 테두리 · 꼬리의 하늘색 · 첫째 노랑 · 선생님 흰색 · 나무틀(3pt)과 받침이 최소 간격에서도 이웃 대사와 0.3mm 넘게 떨어짐을 잰다. 출간 경로(PDF)에서 «유리수와 소수» 쪽 나눔이 바꾸기 전과 같았다. 종이에만 남는 것: 짙은 바탕 위 밝은 글자의 번짐(제목 · 덧말 8.5pt, 본문 9.2pt 이상)과 흑백에서 하늘(회색 약 91%) · 노랑(약 93%)의 구별 — 계산으로는 거의 같다.",
+    paper: [3],
+    remainder:
+      "칠판 위 글자 · 수식이 번지지 않고 읽히는가 · 흑백에서 두 학생 말풍선이 갈리는가",
+  },
 };
 
 /** 확인표 한 줄에 묶인 항목 id — 표에 적힌 차례대로. `extra` 면 덤(선택)만. */
