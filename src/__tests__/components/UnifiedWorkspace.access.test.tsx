@@ -1876,6 +1876,26 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
     expect(mocks.studioMount).toHaveBeenCalledTimes(2);
   });
 
+  it("#english-studio 에서 새로고침하면 영어 작업실이 바로 뜬다 — 수학 시험지 초안을 기다리지 않는다(원장님 2026-12-08)", async () => {
+    // 수학 화면을 거치지 않고 영어 «문제 추출» 주소로 바로 연다(새로고침과 같다)
+    window.history.replaceState(null, "", "/#english-studio");
+    render(
+      <UnifiedWorkspace
+        initialData={initialData}
+        allowedMenus={ALL}
+        currentUser={{ ...user, isAdmin: true, isSuperAdmin: true }}
+      />,
+    );
+    expect(
+      (await screen.findAllByTestId("studio-subject")).map(
+        (item) => item.textContent,
+      ),
+    ).toEqual(["english"]);
+    expect(brand()).toHaveAccessibleName("제품 고르기 — 오늘 영어");
+    // 탭 제목도 영어 — 뒤늦게 온 metadata 가 덮어도 지킨다(`workspaceTitle.test.ts`)
+    expect(document.title).toBe("오늘 영어 · 선생님의 영어 작업실");
+  });
+
   it("영어 «문제 추출» ④ — 담은 목록은 수학 시험지와 따로, 화면은 수학 ④ 그대로, «2 문항 검토»는 영어판 ③ 으로", async () => {
     render(
       <UnifiedWorkspace
