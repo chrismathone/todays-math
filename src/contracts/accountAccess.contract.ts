@@ -85,6 +85,27 @@ export function englishExtractOpenFor(
   return open || account.isSuperAdmin === true;
 }
 
+/**
+ * 영어 «문제 추출»을 쓸 수 있나 — 열렸고(또는 최고관리자) · 메뉴 `studio` · 영어 메뉴가 하나는 있다.
+ * 셸의 `can("english-studio")` 와 같은 판정이다. 영어 작업 · ④ 시험지를 계정에 저장하는 길(`/api/library/documents` 의
+ * 영어 종류)이 이것으로 쓰기를 연다(2026-12-08).
+ */
+export function englishExtractUsable(
+  account: {
+    isSuperAdmin?: boolean | null;
+    menus: readonly WorkspaceMenu[];
+  },
+  open: boolean = ENGLISH_EXTRACT_OPEN,
+): boolean {
+  return (
+    englishExtractOpenFor(account, open) &&
+    account.menus.includes("studio") &&
+    account.menus.some(
+      (menu) => menu.startsWith("english-") || menu === "english",
+    )
+  );
+}
+
 /** 아직 모두에게 열지 않은 메뉴 — 최고관리자가 아니면 서비스에서 끈 메뉴로 본다(지점 원장의 메뉴 고르기에도 안 보인다). */
 export function workspacePreviewMenusUnavailable(
   account: { isSuperAdmin?: boolean | null },

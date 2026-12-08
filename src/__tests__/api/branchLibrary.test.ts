@@ -1633,3 +1633,257 @@ describe("sheet tags travel with the document", () => {
     expect(sql[0].text).not.toMatch(/SELECT\s+\*|SELECT\s+payload\b/i);
   });
 });
+
+// 2026-12-08 원장님 승인 «영어 작업도 계정에» — 오늘 영어 «문제 추출»의 작업(`englishExtraction`) · ④ 시험지(`englishDraft`).
+// 같은 표 · 같은 길이지만 수학 내 시험지 · 수 · 관리자 자료 보기에는 섞이지 않는다. 영어 «내 시험지»가 `product=english` 로 묻는다.
+describe("English extraction documents share the routes but never enter the math library", () => {
+  const english = (patch: Partial<Doc> = {}): Doc => ({
+    userId: viewer,
+    id: "en-1",
+    kind: "englishExtraction",
+    title: "영진고.pdf",
+    payload: { data: { step: "crop", crops: [{}, {}] }, assets: {} },
+    revision: 1,
+    visibility: "private",
+    sharedBranchId: null,
+    createdAt: date,
+    updatedAt: date,
+    problemCount: 2,
+    ...patch,
+  });
+  const englishSheet = english({
+    id: "en-2",
+    kind: "englishDraft",
+    title: "영어 시험지",
+    payload: {
+      version: 1,
+      title: "영어 시험지",
+      problems: [{ id: "a" }],
+      workflow: {
+        source: "extraction",
+        step: "output",
+        sourceDocumentId: "en-1",
+      },
+    },
+    problemCount: 1,
+  });
+  /** 영어만 쓰는 계정 — 영어 «문제 추출»은 수학과 같은 studio 메뉴(열기 전에는 최고관리자) + 영어 «내 시험지». */
+  const englishOnly = () => {
+    account = {
+      ...account,
+      isSuperAdmin: true,
+      menus: ["studio", "english-library"],
+    };
+  };
+  const englishReq = (id: string, method = "GET", query = "", body?: unknown) =>
+    new Request(`http://localhost/api/library/documents/${id}${query}`, {
+      method,
+      headers: { origin: "http://localhost", "x-workspace-owner": viewer },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    });
+  const listed = async (query = "") => {
+    const response = await listDocuments(req("GET", query));
+    return {
+      status: response.status,
+      body: (await response.json()) as {
+        data?: Row[];
+        meta?: { total: number };
+      },
+    };
+  };
+  beforeEach(() => {
+    docs.push(english(), structuredClone(englishSheet));
+    mocks.document.deleteMany.mockImplementation(
+      async ({ where }: { where: Row }) => {
+        const before = docs.length;
+        docs = docs.filter((doc) => !matches(doc, where));
+        return { count: before - docs.length };
+      },
+    );
+  });
+
+  it("수학 목록 · 수에는 없고 product=english 로만 나온다", async () => {
+    account.isSuperAdmin = true;
+    account.menus = ["library", "studio", "english-library"];
+    for (const query of ["", "?mine=true"]) {
+      const { body } = await listed(query);
+      expect(body.data!.map((doc) => doc.kind)).not.toContain(
+        "englishExtraction",
+      );
+      expect(body.data!.map((doc) => doc.kind)).not.toContain("englishDraft");
+      expect(body.meta!.total).toBe(query ? 1 : 2);
+    }
+    const { body } = await listed("?product=english&mine=true");
+    expect(body.data!.map((doc) => doc.id).sort()).toEqual(["en-1", "en-2"]);
+    expect(body.meta!.total).toBe(2);
+    const only = await listed("?kind=englishExtraction&mine=true");
+    expect(only.body.data!.map((doc) => doc.id)).toEqual(["en-1"]);
+    // 관리자가 한 사람의 자료를 볼 때(owner)도 영어 자료는 없다 — 그 길은 수학 자료만 다룬다
+    account.isAdmin = true;
+    const owner = await (await listDocuments(req(), viewer)).json();
+    expect(owner.data.map((doc: Row) => doc.kind)).not.toContain(
+      "englishExtraction",
+    );
+    expect(
+      (await readDocument(englishReq("en-1"), "en-1", viewer)).status,
+    ).toBe(404);
+  });
+
+  it("영어 메뉴가 없는 계정은 영어 자료를 못 읽고, 영어만 쓰는 계정은 수학 자료를 못 읽는다", async () => {
+    account.menus = ["library", "studio", "bank"];
+    expect((await listed("?product=english")).status).toBe(403);
+    expect((await listed("?kind=englishDraft")).status).toBe(403);
+    expect((await readDocument(englishReq("en-1"), "en-1")).status).toBe(404);
+    englishOnly();
+    expect((await readDocument(englishReq("en-1"), "en-1")).status).toBe(200);
+    expect((await readDocument(englishReq("en-2"), "en-2")).status).toBe(200);
+    // 영어 «내 시험지»만 있는 계정 — 영어 자료는 보고(수학 «내 시험지»가 library 하나로 보는 것과 같다) 수학 자료는 못 본다.
+    // (영어 «문제 추출»은 수학과 같은 studio 메뉴라, studio 가 있으면 수학 자료를 읽는 지금 규칙이 그대로다.)
+    account.menus = ["english-library"];
+    account.isSuperAdmin = false;
+    expect((await listed("?product=english&mine=true")).status).toBe(200);
+    expect((await readDocument(englishReq("en-1"), "en-1")).status).toBe(200);
+    expect((await readDocument(req(), "same-id")).status).toBe(404);
+    const math = await listed();
+    expect(math.body.data ?? []).toEqual([]);
+    expect((await listed("?kind=draft")).status).toBe(403);
+  });
+
+  it("영어 «문제 추출»이 저장하고(문항 수는 수학 짝과 같게 센다) 영어 «내 시험지»가 이름을 바꾸고 지운다", async () => {
+    englishOnly();
+    const saved = await saveDocument(
+      englishReq("en-3", "PUT", "", {
+        kind: "englishExtraction",
+        title: "새 시험지.pdf",
+        payload: { data: { step: "crop", crops: [{}, {}, {}] }, assets: {} },
+        expectedRevision: null,
+      }),
+      "en-3",
+    );
+    expect(saved.status).toBe(200);
+    expect((await saved.json()).data).toMatchObject({
+      kind: "englishExtraction",
+      problemCount: 3,
+      visibility: "private",
+    });
+    const sheet = await saveDocument(
+      englishReq("en-2", "PUT", "", {
+        kind: "englishDraft",
+        title: "영어 시험지",
+        payload: {
+          ...englishSheet.payload,
+          problems: [{ id: "a" }, { id: "b" }],
+        },
+        expectedRevision: 1,
+      }),
+      "en-2",
+    );
+    expect(sheet.status).toBe(200);
+    expect((await sheet.json()).data.problemCount).toBe(2);
+    // 시험지 이름을 바꾸면 지면 제목(payload.title)도 같이 — 수학 시험지와 같다
+    const renamed = await renameDocument(
+      englishReq("en-2", "PATCH", "", {
+        title: "1학기 영어",
+        expectedRevision: 2,
+      }),
+      "en-2",
+    );
+    expect(renamed.status).toBe(200);
+    expect(find(viewer, "en-2")!.payload.title).toBe("1학기 영어");
+    expect(
+      (
+        await deleteDocument(
+          englishReq("en-1", "DELETE", "?revision=1"),
+          "en-1",
+        )
+      ).status,
+    ).toBe(200);
+    expect(find(viewer, "en-1")).toBeUndefined();
+  });
+
+  it("수학 메뉴로는 영어 자료를 저장 · 지우지 못하고, 영어 자료로 수학 자료를 덮지 못한다", async () => {
+    account.menus = ["library", "studio", "bank"];
+    expect(
+      (
+        await saveDocument(
+          englishReq("en-9", "PUT", "", {
+            kind: "englishExtraction",
+            title: "x",
+            payload: { data: { crops: [] } },
+            expectedRevision: null,
+          }),
+          "en-9",
+        )
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await deleteDocument(
+          englishReq("en-2", "DELETE", "?revision=1"),
+          "en-2",
+        )
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await renameDocument(
+          englishReq("en-2", "PATCH", "", { title: "y", expectedRevision: 1 }),
+          "en-2",
+        )
+      ).status,
+    ).toBe(403);
+    // 영어 «문제 추출»은 있어도 영어 «내 시험지»가 없으면 지우지 못한다 — 수학이 library 로 지우는 것과 같다
+    account = {
+      ...account,
+      isSuperAdmin: true,
+      menus: ["studio", "english-school"],
+    };
+    expect(
+      (
+        await deleteDocument(
+          englishReq("en-2", "DELETE", "?revision=1"),
+          "en-2",
+        )
+      ).status,
+    ).toBe(403);
+    englishOnly();
+    expect(
+      (
+        await saveDocument(
+          req("PUT", "", saveBody({ kind: "englishDraft" })),
+          "same-id",
+        )
+      ).status,
+    ).toBe(409);
+    expect(find(viewer, "same-id")!.kind).toBe("draft");
+  });
+
+  it("동료가 학원에 공개한 영어 자료는 목록에 서고, 사본도 영어 자료로 연다", async () => {
+    englishOnly();
+    docs.push(
+      english({
+        userId: colleague,
+        id: "en-shared",
+        title: "동료 영어",
+        visibility: "branch",
+        sharedBranchId: branch,
+      }),
+    );
+    const { body } = await listed("?product=english");
+    expect(body.data!.map((doc) => doc.id).sort()).toEqual([
+      "en-1",
+      "en-2",
+      "en-shared",
+    ]);
+    const response = await copyDocument(
+      englishReq("en-shared", "POST", shareQuery),
+      "en-shared",
+    );
+    expect(response.status).toBe(200);
+    expect((await response.json()).data).toMatchObject({
+      ownerId: viewer,
+      kind: "englishExtraction",
+      visibility: "private",
+    });
+  });
+});

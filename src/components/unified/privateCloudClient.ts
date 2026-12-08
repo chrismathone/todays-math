@@ -1,7 +1,10 @@
 import type {
+  DocumentKind,
   PrivateDocument,
   PrivateDocumentSummary,
   DocumentSharing,
+  EnglishDocumentSummary,
+  StoredLibraryKind,
 } from "@/contracts/privateWorkspace.contract";
 import { svgDataUrl } from "@/lib/svgDataUrl";
 
@@ -219,28 +222,39 @@ export class PrivateCloudClient {
     }
     return response;
   }
-  async list(
-    kind?: PrivateDocumentSummary["kind"],
+  async list<K extends StoredLibraryKind = DocumentKind>(
+    kind?: K,
     mine = true,
-  ): Promise<PrivateDocumentSummary[]> {
-    return (await this.library(kind, mine)).items;
+  ): Promise<PrivateDocumentSummary<K>[]> {
+    return (await this.library<K>(kind, mine)).items;
+  }
+  /** 영어 «내 시험지»의 자료(2026-12-08) — 영어 작업 · ④ 시험지만. 수학 목록에는 없다. */
+  async englishLibrary(mine = true): Promise<EnglishDocumentSummary[]> {
+    return (
+      await this.library<EnglishDocumentSummary["kind"]>(
+        undefined,
+        mine,
+        "english",
+      )
+    ).items;
   }
   /**
    * 목록과 함께 «연산 연습지를 지금 바꿀 수 있나»(쓰기 문)를 읽는다 — 서버가 안 보내면 열린 것으로 본다
    * (옛 응답 · 시험 대역). 닫혀 있으면 화면이 이름 변경 · 삭제 · 사본을 미리 잠근다(2026-10-16 외부 검토 P3).
    */
-  async library(
-    kind?: PrivateDocumentSummary["kind"],
+  async library<K extends StoredLibraryKind = DocumentKind>(
+    kind?: K,
     mine = true,
+    product?: "english",
   ): Promise<{
-    items: PrivateDocumentSummary[];
+    items: PrivateDocumentSummary<K>[];
     arithmeticWriteEnabled: boolean;
   }> {
-    const items: PrivateDocumentSummary[] = [];
+    const items: PrivateDocumentSummary<K>[] = [];
     let arithmeticWriteEnabled = true;
     for (let page = 1; ; page++) {
       const response = await this.request(
-        `/api/library/documents?page=${page}&pageSize=100${kind ? `&kind=${kind}` : ""}${mine ? "&mine=true" : ""}`,
+        `/api/library/documents?page=${page}&pageSize=100${kind ? `&kind=${kind}` : ""}${product ? `&product=${product}` : ""}${mine ? "&mine=true" : ""}`,
       );
       const body = await response.json();
       if (!Array.isArray(body.data) || !Number.isInteger(body.meta?.total))
@@ -254,7 +268,10 @@ export class PrivateCloudClient {
         throw new Error("자료 목록이 변경되었습니다. 다시 불러와 주세요.");
     }
   }
-  async get(id: string, ownerId?: string): Promise<PrivateDocument> {
+  async get<K extends StoredLibraryKind = DocumentKind>(
+    id: string,
+    ownerId?: string,
+  ): Promise<PrivateDocument<K>> {
     return (
       await (
         await this.request(
@@ -263,7 +280,10 @@ export class PrivateCloudClient {
       ).json()
     ).data;
   }
-  async copy(id: string, ownerId: string): Promise<PrivateDocument> {
+  async copy<K extends StoredLibraryKind = DocumentKind>(
+    id: string,
+    ownerId: string,
+  ): Promise<PrivateDocument<K>> {
     const response = await this.request(
       `${documentPath(id)}?ownerId=${encodeURIComponent(ownerId)}`,
       { method: "POST" },
@@ -272,14 +292,14 @@ export class PrivateCloudClient {
     this.changed();
     return document;
   }
-  async save(
+  async save<K extends StoredLibraryKind>(
     id: string,
-    kind: PrivateDocumentSummary["kind"],
+    kind: K,
     title: string,
     payload: Record<string, unknown>,
     expectedRevision: number | null,
     sharing?: DocumentSharing,
-  ): Promise<PrivateDocument> {
+  ): Promise<PrivateDocument<K>> {
     const body = JSON.stringify({
       kind,
       title: title.trim().slice(0, 200) || "제목 없는 자료",
@@ -289,7 +309,7 @@ export class PrivateCloudClient {
     });
     if (new TextEncoder().encode(body).byteLength > 3_500_000)
       throw new Error("자료 내용이 너무 큽니다. 자료를 나누어 저장해 주세요.");
-    let saved: PrivateDocument;
+    let saved: PrivateDocument<K>;
     try {
       saved = (
         await (
@@ -315,7 +335,7 @@ export class PrivateCloudClient {
       // The PUT may have committed before its response was lost. Confirm only the
       // exact submitted content at the single expected successor revision; never
       // adopt a newer base and resend unsaved edits over another device's work.
-      const current = await this.get(id).catch(() => undefined);
+      const current = await this.get<K>(id).catch(() => undefined);
       const submitted = JSON.parse(body);
       if (
         !current ||
@@ -334,11 +354,11 @@ export class PrivateCloudClient {
     this.changed();
     return saved;
   }
-  async rename(
+  async rename<K extends StoredLibraryKind = DocumentKind>(
     id: string,
     title: string,
     expectedRevision: number,
-  ): Promise<PrivateDocument> {
+  ): Promise<PrivateDocument<K>> {
     return (
       await (
         await this.request(documentPath(id), {

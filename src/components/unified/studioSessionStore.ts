@@ -48,11 +48,25 @@ export interface StudioSessionStoreOptions {
    */
   createIfMissing?: boolean;
   /**
-   * 계정 저장소로 보내지 않고 이 브라우저(IndexedDB)에만 둔다 — 오늘 영어 «문제 추출»(2026-12-07).
-   * 영어 저장 자리가 아직 없다: 계정 저장소의 «추출한 자료»는 수학의 내 시험지에 선다.
+   * 계정 저장소로 보내지 않고 이 브라우저(IndexedDB)에만 둔다 — 로그인 없는 영어판 미리보기(`english-extract:preview`).
+   * 로그인한 영어판은 2026-12-08 부터 계정 저장소에 둔다(`kind: "englishExtraction"`).
    */
   localOnly?: boolean;
+  /**
+   * 계정 자료의 종류 — 수학 «추출한 자료»(기본) 또는 오늘 영어 «문제 추출»의 작업(2026-12-08 원장님 승인).
+   * 영어 작업은 영어 «내 시험지»에만 서고, 이 브라우저의 복구 사본도 수학과 따로 둔다.
+   */
+  kind?: "extraction" | "englishExtraction";
+  /**
+   * 고른 작업이 없어도 이 브라우저에만 있던 옛 작업을 한 번 계정으로 옮긴다(`PrivateStudioSessionStore.importLegacyOnce`).
+   * 영어판이 쓴다 — 계정 저장 전에는 이 브라우저(`english-extract:{scope}`)에만 두고 늘 이어 했다.
+   */
+  importLegacyOnce?: boolean;
 }
+
+/** 계정 저장 전의 영어 작업 저장소 이름(2026-12-07 ~ 12-08) — 한 번 옮길 때 읽고, 지우지 않는다. */
+export const englishLocalStudioScope = (scope: string) =>
+  `english-extract:${scope}`;
 
 const DB_NAME = "today-math-studio-v1";
 const CONFLICT =
@@ -281,7 +295,16 @@ export class StudioSessionStore {
         ? new PrivateStudioSessionStore(
             scope,
             documentId,
-            () => new LocalStudioSessionStore(scope).load(),
+            options.kind === "englishExtraction"
+              ? // 계정 저장 전 영어 작업 — 늘 이어 하던 «active» 하나(`autoResume: true` 로 연 저장소)
+                () =>
+                  typeof indexedDB === "undefined"
+                    ? Promise.resolve(null)
+                    : new LocalStudioSessionStore(
+                        englishLocalStudioScope(scope),
+                        { autoResume: true },
+                      ).load()
+              : () => new LocalStudioSessionStore(scope).load(),
             undefined,
             undefined,
             options,

@@ -41,10 +41,17 @@ export function parseWorkspaceWorkflow(
 
 /** Works with either a full document or the server's bounded scalar projection. */
 export function documentWorkflow(
-  kind: string,
+  stored: string,
   payload: unknown,
 ): DocumentWorkflow | undefined {
   if (!record(payload)) return undefined;
+  // 영어 자료(2026-12-08)는 수학 짝과 같은 꼴이다 — 진행 단계도 짝의 규칙으로 읽는다.
+  const kind =
+    stored === "englishDraft"
+      ? "draft"
+      : stored === "englishExtraction"
+        ? "extraction"
+        : stored;
   if (kind === "draft") return parseWorkspaceWorkflow(payload.workflow);
   if (
     kind === "arithmeticSheet" &&
