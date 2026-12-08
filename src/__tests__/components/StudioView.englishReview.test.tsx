@@ -431,8 +431,9 @@ describe("③ 읽기 — 머리는 한 번, 문항은 본문 조각만", () => {
     // 수학 칸은 없다 — «출력»(원본 이미지 · 인식한 텍스트)은 수학 카드와 같은 자리에 있다(④ — en-x-output)
     for (const name of [/정답/, /해설/, /배점 표시/])
       expect(within(three).queryByText(name)).toBeNull();
-    // 도형 칸은 수학 카드 그대로(2026-12-08) — 도형 없는 문항은 «도형 0개» 와 안내 한 줄, «그림 다시 찾기»는 없다
-    expect(within(three).getByText("도형 0개")).toBeVisible();
+    // 도형 칸은 도형이 있을 때만 선다(원장님 2026-12-08 «영어는 대부분 도형이 없다 · 필요할때만») — «그림 다시 찾기»도 없다
+    expect(within(three).queryByText(/도형 \d+개/)).toBeNull();
+    expect(within(three).queryByText(/분리된 도형이 없습니다/)).toBeNull();
     expect(
       within(three).queryByRole("button", { name: "그림 다시 찾기" }),
     ).toBeNull();

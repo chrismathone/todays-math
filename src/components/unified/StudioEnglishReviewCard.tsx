@@ -696,68 +696,76 @@ export default function StudioEnglishReviewCard({
           {figureDisplay}
         </>
       )}
-      {/* 수학 카드의 «도형 N개» 칸 그대로 — 진행 · 실패 · SVG 생성. SVG 가 끝난 도형은 그림을 눌러 고친다 */}
-      <div className={styles.figures}>
-        <div className={styles.figureHeading}>
-          <strong>도형 {crop.figures?.length ?? 0}개</strong>
+      {/*
+        수학 카드의 «도형 N개» 칸 그대로 — 진행 · 실패 · SVG 생성. SVG 가 끝난 도형은 그림을 눌러 고친다.
+        도형이 없는 문항에는 칸째 세우지 않는다(원장님 2026-12-08 «영어는 대부분의 문제에서 '도형'이 존재하지 않기 때문에 ·
+        필요할때만» — ② 검수 칸의 «내부 도형»과 같은 규칙). 도표는 ② «도형 추가»로 잡으면 이 칸이 선다.
+      */}
+      {crop.figures?.length ? (
+        <div className={styles.figures}>
+          <div className={styles.figureHeading}>
+            <strong>도형 {crop.figures?.length ?? 0}개</strong>
+          </div>
+          {crop.figures?.length
+            ? crop.figures.map((figure, index) => {
+                const job = figureJobs.find(
+                  (job) => job.figureId === figure.id,
+                );
+                const drawing =
+                  job && ["queued", "running"].includes(job.state);
+                if (figure.svg && !drawing) return null;
+                return (
+                  <figure key={figure.id}>
+                    {drawing && (
+                      <WorkProgress
+                        label={
+                          job.state === "queued"
+                            ? "SVG 생성 대기 중"
+                            : (job.stage ?? "SVG 생성 중")
+                        }
+                        variant="inline"
+                        startedAt={job.startedAt}
+                        onCancel={() => onCancelFigure?.(crop.id, figure.id)}
+                        cancelLabel="이 도형 취소"
+                      />
+                    )}
+                    {job?.state === "error" && (
+                      <p
+                        className={styles.warning}
+                        role="alert"
+                        title={job.errorDetail}
+                      >
+                        {job.error}
+                      </p>
+                    )}
+                    {!figure.svg && (
+                      <figcaption>
+                        <span>
+                          {studioFigureLabel(figureOwner, index)} ·{" "}
+                          {drawing
+                            ? "원본 · SVG 생성 중"
+                            : "원본 크롭 · SVG 미생성"}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={
+                            !figureAvailable || busy || editing || locked
+                          }
+                          title={lockTitle}
+                          onClick={() => onRenderFigure?.(crop.id, figure.id)}
+                        >
+                          {job?.state === "error"
+                            ? "SVG 다시 시도"
+                            : "SVG 생성"}
+                        </button>
+                      </figcaption>
+                    )}
+                  </figure>
+                );
+              })
+            : null}
         </div>
-        {crop.figures?.length ? (
-          crop.figures.map((figure, index) => {
-            const job = figureJobs.find((job) => job.figureId === figure.id);
-            const drawing = job && ["queued", "running"].includes(job.state);
-            if (figure.svg && !drawing) return null;
-            return (
-              <figure key={figure.id}>
-                {drawing && (
-                  <WorkProgress
-                    label={
-                      job.state === "queued"
-                        ? "SVG 생성 대기 중"
-                        : (job.stage ?? "SVG 생성 중")
-                    }
-                    variant="inline"
-                    startedAt={job.startedAt}
-                    onCancel={() => onCancelFigure?.(crop.id, figure.id)}
-                    cancelLabel="이 도형 취소"
-                  />
-                )}
-                {job?.state === "error" && (
-                  <p
-                    className={styles.warning}
-                    role="alert"
-                    title={job.errorDetail}
-                  >
-                    {job.error}
-                  </p>
-                )}
-                {!figure.svg && (
-                  <figcaption>
-                    <span>
-                      {studioFigureLabel(figureOwner, index)} ·{" "}
-                      {drawing
-                        ? "원본 · SVG 생성 중"
-                        : "원본 크롭 · SVG 미생성"}
-                    </span>
-                    <button
-                      type="button"
-                      disabled={!figureAvailable || busy || editing || locked}
-                      title={lockTitle}
-                      onClick={() => onRenderFigure?.(crop.id, figure.id)}
-                    >
-                      {job?.state === "error" ? "SVG 다시 시도" : "SVG 생성"}
-                    </button>
-                  </figcaption>
-                )}
-              </figure>
-            );
-          })
-        ) : (
-          <p className={styles.muted}>
-            분리된 도형이 없습니다. 원본에 도표 · 그림이 있다면 크롭에서 도형
-            영역을 추가해 주세요.
-          </p>
-        )}
-      </div>
+      ) : null}
       {/* 모델이 «읽기 어려웠던 곳»으로 적은 줄 — 수학 경고 줄 꼴. 머리의 경고는 머리 칸 안에 있다. */}
       {!editing &&
         (fields?.warnings ?? []).map((warning, index) => (
