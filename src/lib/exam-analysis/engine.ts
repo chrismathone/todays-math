@@ -8,7 +8,9 @@ import "server-only";
  *   `temperature` 는 보내지 않는다. 호출은 주입할 수 있다(시험은 모킹 — 실호출 금지).
  * - 지시문 끝에 표기 규칙 문단(`EXAM_NOTATION_RULES`)을 붙이고, 받은 단원을 정본으로 맞춘다(`canonicalTopic`).
  * - 사용량(토큰 · 비용)을 재시도까지 합쳐 돌려준다 — 분석 행의 `summary.usage` 에 저장한다.
- * - 영어 갈래(핵심 어휘 · 문항 근거)와 보정 플라이휠(원본에서도 꺼져 있었다)은 옮기지 않았다.
+ * - 보정 플라이휠(원본에서도 꺼져 있었다)은 옮기지 않았다.
+ * - 과목은 판(`ExamEngineProfile`)으로 받는다 — 기본은 수학(`MATH_ENGINE_PROFILE`). 오늘 영어 «기출분석»(2026-12-08)은 영어 판
+ *   (`english/engineProfile.ts` — 핵심 어휘 · 문항 근거 칸, 표기 규칙 문단 · 단원 정본화 없음)을 넘긴다. 이 파일은 영어 파일을 import 하지 않는다.
  *
  * 그대로인 것(원본의 안전장치): 유형 2022 키 정규화 · 배점 합 신뢰도 벌점 · 번호 구멍 채우기 ·
  * AI 신고 만점/문항 수와 대조한 누락 검사 → 재분석 1회 → 남은 누락은 빈 문항으로 드러내기 · 분포는 문항에서 다시 센다.
@@ -41,7 +43,24 @@ import {
   type ExamClaudeUsage,
 } from "./usage";
 
-const SUBJECT = "MATH" as const;
+/**
+ * 과목마다 다른 엔진 칸. 나머지(누락 검사 · 재분석 · 번호 구멍 · 배점 벌점 · 분포 다시 세기)는 과목과 상관없이 같다.
+ */
+export type ExamEngineProfile = {
+  subject: "MATH" | "ENGLISH";
+  /** 지시문 끝에 붙이는 문단 — 수학은 표기 규칙(측정으로 단원 일치를 올린 것) */
+  promptSuffix: string;
+  /** 받은 단원 → 저장할 단원 */
+  topicOf: (topic: unknown, grade: string | null) => string | null;
+  /** 과목만의 문항 칸 — 받은 문항 원본(`raw`)에서 읽어 정리한 것만 덧붙인다 */
+  extraFieldsOf?: (raw: Record<string, unknown>) => Partial<AnalyzedQuestion>;
+};
+
+export const MATH_ENGINE_PROFILE: ExamEngineProfile = {
+  subject: "MATH",
+  promptSuffix: EXAM_NOTATION_RULES,
+  topicOf: (topic, grade) => canonicalTopic(topic, { grade }),
+};
 
 export const EXAM_ANALYSIS_MODEL = CLAUDE_DEFAULT_MODEL;
 /** `mathlab_exam_analysis.model_version`(50자) — 옛 판 검사는 `prompt v…` 를 읽는다. `+nr1` = 표기 규칙 문단 */
@@ -296,9 +315,14 @@ function isBetterPass(
   return next.emittedQuestions > prev.emittedQuestions;
 }
 
+type Subject = ExamEngineProfile["subject"];
+
 /** placeholder 가 추가된 뒤 exam_info·summary 를 questions 와 다시 맞춘다. */
-function syncSummary(result: BasicAnalysisResult): BasicAnalysisResult {
-  const dist = tallyQuestions(result.questions, SUBJECT);
+function syncSummary(
+  result: BasicAnalysisResult,
+  subject: Subject,
+): BasicAnalysisResult {
+  const dist = tallyQuestions(result.questions, subject);
   return {
     ...result,
     exam_info: {
@@ -323,6 +347,7 @@ function makePlaceholder(
   points: number | null,
   confidenceReason: string,
   comment: string,
+  subject: Subject,
 ): AnalyzedQuestion {
   return {
     question_number: questionNumber,
@@ -330,7 +355,7 @@ function makePlaceholder(
     // 판독하지 못한 문항이다 — 난이도를 아는 척하지 않는다 (미정으로 두어 집계에서 빠진다).
     difficulty: null,
     difficulty_reason: null,
-    question_type: defaultQuestionType(SUBJECT),
+    question_type: defaultQuestionType(subject),
     ability_domain: null,
     points,
     topic: null,
@@ -351,6 +376,7 @@ function makePlaceholder(
 export function appendMissingTail(
   result: BasicAnalysisResult,
   completeness: AnalysisCompleteness,
+  subject: Subject = "MATH",
 ): { result: BasicAnalysisResult; filled: number } {
   if (completeness.status !== "incomplete") return { result, filled: 0 };
 
@@ -385,6 +411,7 @@ export function appendMissingTail(
       perQuestion !== null
         ? `⚠️ 마지막 문항이 자동 분석에서 누락되었습니다. 시험지를 확인하고 문항 정보를 직접 입력해 주세요. (배점은 부족분 ${roundPoints(pointsShortfall)}점 기준 자동 배정)`
         : "⚠️ 마지막 문항이 자동 분석에서 누락되었습니다. 시험지를 확인하고 배점과 문항 정보를 직접 입력해 주세요.",
+      subject,
     ),
   );
 
@@ -402,7 +429,10 @@ export function appendMissingTail(
 }
 
 /** 문항 번호 갭 자동 보정 — 객관식/단답형 숫자 번호의 가운데 구멍만(서술형 문자열 번호는 제외) */
-function fillNumberGaps(result: BasicAnalysisResult): BasicAnalysisResult {
+function fillNumberGaps(
+  result: BasicAnalysisResult,
+  subject: Subject,
+): BasicAnalysisResult {
   const { exam_info, questions } = result;
 
   const numericQuestions = questions.filter((q) => {
@@ -462,6 +492,7 @@ function fillNumberGaps(result: BasicAnalysisResult): BasicAnalysisResult {
       perGap !== null
         ? "⚠️ 이 문항은 자동 분석에 실패했습니다. 시험지를 확인하고 정보를 직접 입력해 주세요. (점수는 객관식 평균을 기준으로 자동 추정)"
         : "⚠️ 이 문항은 자동 분석에 실패했습니다. 시험지를 확인하고 점수와 정보를 직접 입력해 주세요.",
+      subject,
     ),
   );
 
@@ -505,8 +536,10 @@ async function runAnalysisPass(
   calls: CallRecord[],
 ): Promise<BasicAnalysisResult> {
   const call = input.call ?? defaultCall;
+  const profile = input.profile ?? MATH_ENGINE_PROFILE;
+  const subject = profile.subject;
   const reply = await call({
-    prompt: `${input.prompt}${EXAM_NOTATION_RULES}`,
+    prompt: `${input.prompt}${profile.promptSuffix}`,
     files: input.files,
     maxTokens: EXAM_ANALYSIS_MAX_TOKENS,
     timeoutMs: input.timeoutMs ?? EXAM_ANALYSIS_CALL_TIMEOUT_MS,
@@ -521,7 +554,9 @@ async function runAnalysisPass(
   }
 
   const rawQuestions: AnalyzedQuestion[] = rawResult.questions.map((q, idx) => {
-    const standardType = normalizeQuestionType(SUBJECT, q.question_type);
+    const standardType = normalizeQuestionType(subject, q.question_type);
+    const extra =
+      profile.extraFieldsOf?.(q as unknown as Record<string, unknown>) ?? {};
     return {
       question_number: q.question_number ?? idx + 1,
       question_format: q.question_format ?? null,
@@ -530,13 +565,14 @@ async function runAnalysisPass(
       difficulty_reason: q.difficulty_reason ?? null,
       question_type: standardType,
       ability_domain: normalizeAbilityDomain(
-        SUBJECT,
+        subject,
         q.ability_domain,
         standardType,
       ),
       points: q.points ?? null,
-      topic: canonicalTopic(q.topic, { grade: input.grade }),
+      topic: profile.topicOf(q.topic, input.grade),
       ai_comment: q.ai_comment ?? null,
+      ...extra,
       confidence:
         typeof q.confidence === "number"
           ? q.confidence
@@ -557,7 +593,7 @@ async function runAnalysisPass(
     ? input.calibrate(rawQuestions)
     : rawQuestions;
 
-  const dist = tallyQuestions(questions, SUBJECT);
+  const dist = tallyQuestions(questions, subject);
   const rawSchoolName = (
     rawResult.exam_info as unknown as Record<string, unknown>
   ).school_name;
@@ -594,12 +630,15 @@ async function runAnalysisPass(
     questions,
   };
 
-  return syncSummary(fillNumberGaps(validateAndPenalize(result)));
+  return syncSummary(
+    fillNumberGaps(validateAndPenalize(result), subject),
+    subject,
+  );
 }
 
 export interface AnalyzeExamInput {
   files: readonly ExamClaudeFile[];
-  /** `MathExamPromptBuilder` 의 combined_prompt — 표기 규칙 문단은 여기서 붙인다 */
+  /** 과목 지시문 빌더의 combined_prompt — 판의 끝 문단(수학은 표기 규칙)은 여기서 붙인다 */
   prompt: string;
   /** 시험지 학년(«중1» …) — 단원 정본화에 쓴다 */
   grade: string | null;
@@ -608,6 +647,8 @@ export interface AnalyzeExamInput {
   onProgress?: (message: string) => void;
   /** 난이도 등 보정(ea-admin `calibration.ts` 가 B 걸음에서 잇는다) — 없으면 AI 값 그대로 */
   calibrate?: ExamQuestionCalibration;
+  /** 과목 판 — 없으면 수학 */
+  profile?: ExamEngineProfile;
 }
 
 /** 문항 보정 — 한 번의 분석 걸음(재분석 포함)마다 분포를 세기 전에 부른다. 바꾼 칸의 원값은 `ai_<field>` 에 남긴다. */
@@ -658,11 +699,13 @@ export async function analyzeExam(
     }
   }
 
+  const subject = (input.profile ?? MATH_ENGINE_PROFILE).subject;
   const { result: filled, filled: filledCount } = appendMissingTail(
     result,
     completeness,
+    subject,
   );
-  const synced = syncSummary(filled);
+  const synced = syncSummary(filled, subject);
 
   return {
     result: {

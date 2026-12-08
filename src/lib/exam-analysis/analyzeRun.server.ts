@@ -8,6 +8,8 @@ import { consolidateDominantTopic } from "./cross-validator";
 import {
   analyzeExam,
   EXAM_ANALYSIS_MODEL_VERSION,
+  MATH_ENGINE_PROFILE,
+  type ExamEngineProfile,
   type ExamQuestionCalibration,
   type ExamVisionCall,
 } from "./engine";
@@ -15,6 +17,7 @@ import { MathExamPromptBuilder } from "./math/prompt-builder";
 import {
   matchSchoolByName,
   EXAM_ANALYSIS_STUCK_MS,
+  type ExamPaperSubject,
   type ExamScope,
 } from "./papers.server";
 import { sumPoints } from "./points";
@@ -24,7 +27,11 @@ import {
   type ExamFileStorage,
   parseStoredFileKeys,
 } from "./storage";
-import type { AnalyzedQuestion, ExamContext } from "./types";
+import type {
+  AnalyzedQuestion,
+  BuildPromptResponse,
+  ExamContext,
+} from "./types";
 
 /**
  * 기본 분석 한 번 — mathlab `api/exam-analysis/[id]/analyze` 의 몸통을 옮겼다.
@@ -45,8 +52,32 @@ const PRESERVE_FIELDS = [
   "ability_domain",
 ] as const;
 
+/**
+ * 과목 판 — 기본 분석 한 번에서 과목마다 다른 것. 기본은 수학(`MATH_ANALYSIS_PROFILE`).
+ * 오늘 영어 «기출분석»(2026-12-08)은 영어 라우트가 영어 판(`english/analysisProfile.server.ts`)을 넘긴다 — 이 파일은 영어 파일을 import 하지 않는다.
+ */
+export type ExamAnalysisProfile = {
+  subject: ExamPaperSubject;
+  /** 시험지 맥락 → 지시문(과목의 지시문 빌더 · DB 템플릿 포함) */
+  buildPrompt: (context: ExamContext) => Promise<BuildPromptResponse>;
+  engine: ExamEngineProfile;
+  /** `mathlab_exam_analysis.model_version`(50자) — 옛 판 검사는 `prompt …` 를 읽는다 */
+  modelVersion: string;
+  /** 재분석 — 같은 번호의 지난 문항에서 과목만의 검토 기록을 옮긴다(선생님 교정 다시 입히기 전에 부른다) */
+  carryPrior?: (prior: unknown, next: AnalyzedQuestion) => AnalyzedQuestion;
+};
+
+export const MATH_ANALYSIS_PROFILE: ExamAnalysisProfile = {
+  subject: "MATH",
+  buildPrompt: (context) => MathExamPromptBuilder.buildWithDbContext(context),
+  engine: MATH_ENGINE_PROFILE,
+  modelVersion: EXAM_ANALYSIS_MODEL_VERSION,
+};
+
 export type ExamAnalyzeDeps = {
   storage: ExamFileStorage;
+  /** 과목 판 — 없으면 수학 */
+  profile?: ExamAnalysisProfile;
   /** Claude 전송(시험은 모킹) — 없으면 공용 전송 */
   call?: ExamVisionCall;
   /** 보정 이음매 — ea-admin 의 `calibration.ts` 가 B 걸음에서 잇는다. 없으면 AI 값 그대로 */
@@ -87,13 +118,16 @@ export function examAnalyzeFailureMessage(error: unknown): string {
 }
 
 /** 시험지 `exam_scope` → 지시문 맥락(mathlab 그대로) */
-export function examContextOf(paper: {
-  grade: string;
-  unit: string | null;
-  category: string | null;
-  examType: string;
-  examScope: unknown;
-}): ExamContext {
+export function examContextOf(
+  paper: {
+    grade: string;
+    unit: string | null;
+    category: string | null;
+    examType: string;
+    examScope: unknown;
+  },
+  subject: ExamPaperSubject = "MATH",
+): ExamContext {
   const raw = paper.examScope;
   let topics: string[] | null = null;
   let examYear: number | null = null;
@@ -114,7 +148,7 @@ export function examContextOf(paper: {
     }
   }
   return {
-    subject: "MATH",
+    subject,
     grade_level: paper.grade,
     unit: paper.unit,
     category: paper.category,
@@ -186,9 +220,10 @@ export async function runExamAnalysis(
   deps: ExamAnalyzeDeps,
 ): Promise<ExamAnalyzeOutcome> {
   const now = deps.now ?? Date.now;
+  const profile = deps.profile ?? MATH_ANALYSIS_PROFILE;
   if (!input.scope) return { kind: "not-found" };
   const paper = await db.mathlabExamPaper.findFirst({
-    where: { id: input.paperId, ...input.scope, subject: "MATH" },
+    where: { id: input.paperId, ...input.scope, subject: profile.subject },
   });
   if (!paper) return { kind: "not-found" };
   const keys = parseStoredFileKeys(paper.fileUrls);
@@ -240,8 +275,8 @@ export async function runExamAnalysis(
     }
     // ── 2. 지시문 ──
     await setStep(paper.id, 2);
-    const prompt = await MathExamPromptBuilder.buildWithDbContext(
-      examContextOf(paper),
+    const prompt = await profile.buildPrompt(
+      examContextOf(paper, profile.subject),
     );
     // ── 3. AI ──
     await setStep(paper.id, 3);
@@ -251,10 +286,26 @@ export async function runExamAnalysis(
       grade: paper.grade,
       call: deps.call,
       calibrate: deps.calibrate,
+      profile: profile.engine,
     });
     const nowIso = new Date(now()).toISOString();
-    let questions = reapplyTeacherEdits(
-      result.questions,
+    let questions = result.questions;
+    if (profile.carryPrior) {
+      const prior = new Map<string, unknown>();
+      for (const raw of Array.isArray(previous[0]?.questions)
+        ? (previous[0].questions as unknown[])
+        : [])
+        if (raw && typeof raw === "object")
+          prior.set(
+            String((raw as Record<string, unknown>).question_number),
+            raw,
+          );
+      questions = questions.map((q) =>
+        profile.carryPrior!(prior.get(String(q.question_number)), q),
+      );
+    }
+    questions = reapplyTeacherEdits(
+      questions,
       teacherEditsOf(previous[0]?.questions),
       nowIso,
     );
@@ -290,7 +341,7 @@ export async function runExamAnalysis(
             JSON.stringify(questions),
           ) as Prisma.InputJsonValue,
           summary,
-          modelVersion: EXAM_ANALYSIS_MODEL_VERSION,
+          modelVersion: profile.modelVersion,
           totalQuestions: questions.length,
           // 칸이 정수다 — 소수 배점(4.6 …)의 합은 반올림해 둔다(문항의 배점은 그대로)
           totalPoints: totalPoints ? Math.round(totalPoints) : null,

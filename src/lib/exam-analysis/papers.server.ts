@@ -16,11 +16,14 @@ import { parseStoredFileKeys } from "./storage";
 /**
  * 시험지 읽기 · 쓰기 — mathlab `api/exam-analysis` 라우트들의 몸통을 옮겼다.
  * 범위(`scope`)는 `access.server.ts` 가 정한다: 최고관리자 `{}` · 지점 사람 `{ branchId }` · 지점 없음 null(빈 목록 · 404).
- * 수학만 — 영어 시험지는 이 메뉴에서 안 보인다(`subject: "MATH"`).
+ * 과목은 부르는 메뉴가 정한다 — 기본은 수학(`subject: "MATH"`). 오늘 영어 «기출분석»(2026-12-08)은 영어 라우트가
+ * `"ENGLISH"` 를 넘긴다. 한 메뉴는 제 과목만 본다 — 수학 메뉴에 영어 시험지가 없고 영어 메뉴에 수학 시험지가 없다.
  */
 export type ExamScope = { branchId?: string } | null;
+/** 시험지 과목(`mathlab_exam_paper.subject`) — 메뉴 하나가 과목 하나 */
+export type ExamPaperSubject = "MATH" | "ENGLISH";
 
-const MATH = { subject: "MATH" as const };
+const ofSubject = (subject: ExamPaperSubject) => ({ subject });
 const personOf = (
   u: { id: string; name: string } | null | undefined,
 ): ExamPerson | null => (u ? { id: u.id, name: u.name } : null);
@@ -33,11 +36,12 @@ export const EXAM_STUCK_MESSAGE =
 export async function recoverStuckAnalyses(
   scope: NonNullable<ExamScope>,
   now = Date.now(),
+  subject: ExamPaperSubject = "MATH",
 ) {
   await db.mathlabExamPaper.updateMany({
     where: {
       ...scope,
-      ...MATH,
+      ...ofSubject(subject),
       status: "ANALYZING",
       updatedAt: { lt: new Date(now - EXAM_ANALYSIS_STUCK_MS) },
     },
@@ -93,17 +97,18 @@ function commentaryWhere(
 export async function listExamPapers(
   scope: ExamScope,
   query: ExamPaperListQuery,
+  subject: ExamPaperSubject = "MATH",
 ): Promise<{
   items: ExamPaperListItem[];
   total: number;
   owners: ExamPerson[];
 }> {
   if (!scope) return { items: [], total: 0, owners: [] };
-  await recoverStuckAnalyses(scope);
+  await recoverStuckAnalyses(scope, Date.now(), subject);
   const q = query.q?.trim();
   const where: Prisma.MathlabExamPaperWhereInput = {
     ...scope,
-    ...MATH,
+    ...ofSubject(subject),
     ...(query.grade ? { grade: { startsWith: query.grade } } : {}),
     ...(query.status ? { status: query.status } : {}),
     ...(query.teacherId ? { teacherId: query.teacherId } : {}),
@@ -150,7 +155,7 @@ export async function listExamPapers(
     }),
     db.mathlabExamPaper.count({ where }),
     db.mathlabExamPaper.findMany({
-      where: { ...scope, ...MATH },
+      where: { ...scope, ...ofSubject(subject) },
       distinct: ["teacherId"],
       select: { teacher: { select: { id: true, name: true } } },
     }),
@@ -180,18 +185,25 @@ export async function listExamPapers(
   };
 }
 
-export async function findScopedPaper(scope: ExamScope, id: string) {
+export async function findScopedPaper(
+  scope: ExamScope,
+  id: string,
+  subject: ExamPaperSubject = "MATH",
+) {
   if (!scope || !id || id.length > 40) return null;
-  return db.mathlabExamPaper.findFirst({ where: { id, ...scope, ...MATH } });
+  return db.mathlabExamPaper.findFirst({
+    where: { id, ...scope, ...ofSubject(subject) },
+  });
 }
 
 export async function readExamPaperDetail(
   scope: ExamScope,
   id: string,
+  subject: ExamPaperSubject = "MATH",
 ): Promise<ExamPaperDetail | null> {
   if (!scope || !id || id.length > 40) return null;
   const paper = await db.mathlabExamPaper.findFirst({
-    where: { id, ...scope, ...MATH },
+    where: { id, ...scope, ...ofSubject(subject) },
     include: {
       teacher: { select: { id: true, name: true } },
       analyses: {
