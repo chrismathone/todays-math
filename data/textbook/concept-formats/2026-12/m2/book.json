@@ -9173,6 +9173,776 @@
         "f1": "실험 기록 표(elem-1 표). [라벨로 적을 수] $2$행 $5$열. 첫 행: «던진 횟수», «$50$», «$200$», «$1000$», «$4000$». 둘째 행: «바늘이 위로 향한 횟수», «$33$», «$118$», «$612$», «$2420$». [그리기용 — 라벨 없음] 첫 열은 머리 칸으로 옅은 회색 바탕, 나머지 칸은 같은 너비. [표시] 상대도수 행은 넣지 않는다(원고가 계산한다). 색칠 · 강조 없음.",
         "f2": "직사각형 판과 그 안의 색칠한 직사각형. [라벨로 적을 수] 바깥 직사각형의 아래 변에 «$8$», 왼쪽 변에 «$5$». 안쪽 직사각형의 아래 변에 «$4$», 오른쪽 변에 «$3$». [그리기용 수 — 라벨 없음] 바깥 직사각형의 꼭짓점 $(0,0)$, $(8,0)$, $(8,5)$, $(0,5)$. 안쪽 직사각형의 꼭짓점 $(3,1)$, $(7,1)$, $(7,4)$, $(3,4)$ — 바깥 판의 안쪽에 떨어져 놓인다. [표시] 안쪽 직사각형만 옅은 색으로 칠한다. 넓이 · 확률 라벨은 쓰지 않는다. 좌표축 · 눈금 · 꼭짓점 이름 없음."
       }
+    },
+    "07-02": {
+      "sectionSha256": "c18eca2756b49258d39d0c5ec40bd6f5a50f69fc013b7f648e7c8421f8dfbba8",
+      "blocks": [
+        {
+          "kind": "head",
+          "blockId": "b1",
+          "lessonTitle": "삼각형의 내각의 이등분선의 성질",
+          "covers": [],
+          "n": 1,
+          "title": "삼각형의 내각의 이등분선의 성질"
+        },
+        {
+          "kind": "text",
+          "blockId": "b2",
+          "lessonTitle": "삼각형의 내각의 이등분선의 성질",
+          "covers": [
+            "m2-07-02-c1",
+            "m2-07-02-o1"
+          ],
+          "markdown": "한 각을 크기가 같은 두 각으로 나누는 반직선을 그 각의 **이등분선**이라고 한다. $\\triangle ABC$에서 $\\angle A$의 이등분선이 변 $BC$와 만나는 점을 $D$라 하면 $\\angle BAD=\\angle DAC$이다."
+        },
+        {
+          "kind": "box",
+          "blockId": "b3",
+          "lessonTitle": "삼각형의 내각의 이등분선의 성질",
+          "covers": [
+            "m2-07-02-c2",
+            "m2-07-02-o2",
+            "m2-07-02-xo26"
+          ],
+          "lines": [
+            "삼각형에서 한 내각의 이등분선은 마주 보는 변을 그 각을 낀 두 변의 길이의 비로 나눈다.",
+            "$\\overline{BD}:\\overline{DC}=\\overline{AB}:\\overline{AC}$"
+          ]
+        },
+        {
+          "kind": "figure",
+          "blockId": "b4",
+          "lessonTitle": "삼각형의 내각의 이등분선의 성질",
+          "covers": [],
+          "ref": "f1"
+        },
+        {
+          "kind": "note",
+          "blockId": "b5",
+          "lessonTitle": "삼각형의 내각의 이등분선의 성질",
+          "covers": [
+            "m2-07-02-a1",
+            "m2-07-02-xc2",
+            "m2-07-02-xc6",
+            "m2-07-02-xo4"
+          ],
+          "markdown": "조각은 맞닿은 변과 짝을 지어 같은 차례로 쓴다. $\\overline{BD}$는 $\\overline{AB}$와, $\\overline{DC}$는 $\\overline{AC}$와 짝이므로 긴 변 쪽에 붙은 조각이 더 길다. 두 변의 길이가 다르면 거꾸로 쓴 비와는 같지 않다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b6",
+          "lessonTitle": "삼각형의 내각의 이등분선의 성질",
+          "covers": [
+            "m2-07-02-o3",
+            "m2-07-02-xc3",
+            "m2-07-02-xo3"
+          ],
+          "markdown": "이등분선이 마주 보는 변의 중점을 지나는 것은 $\\overline{AB}=\\overline{AC}$일 때뿐이다. 이때 두 변의 비가 $1:1$이다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b7",
+          "lessonTitle": "삼각형의 내각의 이등분선의 성질",
+          "covers": [
+            "m2-07-02-a2",
+            "m2-07-02-xc4",
+            "m2-07-02-xc10",
+            "m2-07-02-xc11"
+          ],
+          "markdown": "$\\overline{AB}=10$, $\\overline{AC}=14$, $\\overline{BC}=12$ : $\\overline{BD}:\\overline{DC}=10:14=5:7$이고, $\\overline{BD}=x$라 하면 $0<x<12$이고 $x:(12-x)=5:7$, $x=5$이다. 따라서 $\\overline{BD}=5$, $\\overline{DC}=7$이다. $x=5$는 $0<x<12$에 들고 $5+7=12$, $5:7=10:14$로 처음 조건에 맞는다. 비를 거꾸로 쓴 $\\overline{BD}:\\overline{DC}=14:10$으로 구하면 $\\overline{BD}=7$이 되어 짧은 변 쪽 조각이 더 길어지므로 옳지 않다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b8",
+          "lessonTitle": "삼각형의 내각의 이등분선의 성질",
+          "covers": [
+            "m2-07-02-c2",
+            "m2-07-02-o3"
+          ],
+          "label": "예제 1",
+          "problem": "$\\overline{AB}=20$, $\\overline{AC}=15$, $\\overline{BC}=14$인 $\\triangle ABC$에서 $\\angle A$의 이등분선이 $\\overline{BC}$와 $D$에서 만날 때 $\\overline{BD}$를 구하고, $D$가 $\\overline{BC}$의 중점이 아닌 까닭을 쓰시오.",
+          "solution": "$\\overline{BD}:\\overline{DC}=20:15=4:3$이므로 $\\overline{BD}=x$라 하면 $0<x<14$이고 $x:(14-x)=4:3$, $x=8$이다. $0<8<14$이므로 처음에 정한 범위에 든다. 따라서 $\\overline{BD}=8$, $\\overline{DC}=6$이고 $8+6=14$, $8:6=20:15$로 맞는다. $\\overline{AB}$와 $\\overline{AC}$의 길이가 다르므로 $D$는 중점이 아니다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b9",
+          "lessonTitle": "내각의 이등분선의 성질이 성립하는 까닭",
+          "covers": [],
+          "n": 2,
+          "title": "내각의 이등분선의 성질이 성립하는 까닭"
+        },
+        {
+          "kind": "text",
+          "blockId": "b10",
+          "lessonTitle": "내각의 이등분선의 성질이 성립하는 까닭",
+          "covers": [
+            "m2-07-02-c5",
+            "m2-07-02-xc18",
+            "m2-07-02-xo18"
+          ],
+          "markdown": "$C$를 지나 $\\overline{AD}$에 평행한 직선이 $\\overline{BA}$의 연장선과 만나는 점을 $E$라 하자. $\\angle AEC$는 $\\angle BAD$와 동위각, $\\angle ACE$는 $\\angle DAC$와 엇각이고 $\\angle BAD=\\angle DAC$이므로 $\\angle AEC=\\angle ACE$이다. 따라서 $\\triangle ACE$는 이등변삼각형이고 $\\overline{AE}=\\overline{AC}$이다."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b11",
+          "lessonTitle": "내각의 이등분선의 성질이 성립하는 까닭",
+          "covers": [],
+          "ref": "f2",
+          "caption": "$C$를 지나 $\\overline{AD}$에 평행한 보조선"
+        },
+        {
+          "kind": "steps",
+          "blockId": "b12",
+          "lessonTitle": "내각의 이등분선의 성질이 성립하는 까닭",
+          "covers": [],
+          "items": [
+            "$\\overline{BA}:\\overline{AE}=\\overline{BD}:\\overline{DC}$",
+            "$\\overline{AE}=\\overline{AC}$이므로 $\\overline{AB}:\\overline{AC}=\\overline{BD}:\\overline{DC}$"
+          ]
+        },
+        {
+          "kind": "head",
+          "blockId": "b13",
+          "lessonTitle": "내각의 이등분선과 넓이의 비",
+          "covers": [],
+          "n": 3,
+          "title": "내각의 이등분선과 넓이의 비"
+        },
+        {
+          "kind": "box",
+          "blockId": "b14",
+          "lessonTitle": "내각의 이등분선과 넓이의 비",
+          "covers": [
+            "m2-07-02-c3"
+          ],
+          "lines": [
+            "내각의 이등분선으로 나뉜 두 삼각형은 꼭짓점에서 잰 높이가 같으므로, 넓이의 비가 밑변의 길이의 비, 곧 각을 낀 두 변의 길이의 비와 같다.",
+            "$\\triangle ABD:\\triangle ADC=\\overline{BD}:\\overline{DC}=\\overline{AB}:\\overline{AC}$"
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b15",
+          "lessonTitle": "내각의 이등분선과 넓이의 비",
+          "covers": [
+            "m2-07-02-xc13",
+            "m2-07-02-xo12"
+          ],
+          "markdown": "꼭짓점 $A$와 대변 위의 점을 이어 나눈 두 삼각형은 $A$에서 잰 높이가 같으므로 넓이의 비가 대변의 두 조각의 길이의 비와 같다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b16",
+          "lessonTitle": "내각의 이등분선과 넓이의 비",
+          "covers": [
+            "m2-07-02-xc7",
+            "m2-07-02-xo7",
+            "m2-07-02-xc12",
+            "m2-07-02-xc14"
+          ],
+          "markdown": "$D$에서 두 변 $AB$, $AC$를 포함하는 직선에 각각 수선을 내리면, 생기는 두 직각삼각형은 빗변 $\\overline{AD}$를 같이 쓰고 $A$의 예각이 같으므로 합동이다. 따라서 두 수선의 길이가 같으므로, $\\overline{AB}$, $\\overline{AC}$를 밑변으로 보면 넓이의 비는 $\\overline{AB}:\\overline{AC}$이다. 같은 넓이의 비를 두 가지로 나타내어 같다고 놓아도 내각의 이등분선의 성질이 나온다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b17",
+          "lessonTitle": "내각의 이등분선과 넓이의 비",
+          "covers": [],
+          "markdown": "앞의 $\\triangle ABC$에서 $\\triangle ABD:\\triangle ADC=5:7$이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b18",
+          "lessonTitle": "삼각형의 외각의 이등분선의 성질",
+          "covers": [],
+          "n": 4,
+          "title": "삼각형의 외각의 이등분선의 성질"
+        },
+        {
+          "kind": "box",
+          "blockId": "b19",
+          "lessonTitle": "삼각형의 외각의 이등분선의 성질",
+          "covers": [
+            "m2-07-02-c4",
+            "m2-07-02-xo23"
+          ],
+          "lines": [
+            "$\\overline{AB}\\neq\\overline{AC}$인 $\\triangle ABC$에서 $\\angle A$의 외각의 이등분선이 $\\overline{BC}$의 연장선과 만나는 점을 $D$라 하면 다음이 성립한다.",
+            "$\\overline{BD}:\\overline{CD}=\\overline{AB}:\\overline{AC}$"
+          ]
+        },
+        {
+          "kind": "figure",
+          "blockId": "b20",
+          "lessonTitle": "삼각형의 외각의 이등분선의 성질",
+          "covers": [],
+          "ref": "f3"
+        },
+        {
+          "kind": "note",
+          "blockId": "b21",
+          "lessonTitle": "삼각형의 외각의 이등분선의 성질",
+          "covers": [
+            "m2-07-02-xc19",
+            "m2-07-02-xc24"
+          ],
+          "markdown": "이 그림처럼 $\\overline{AB}>\\overline{AC}$이면 $D$는 $C$ 너머에 있으므로(까닭은 아래) $\\overline{BD}=\\overline{BC}+\\overline{CD}$이다. $\\overline{CD}=x$라 하면 $x>0$이고 $\\overline{BD}$는 대변의 길이에 $x$를 더한 것이다. 반대로 $\\overline{AB}<\\overline{AC}$이면 $D$는 $B$ 너머에 있어 $\\overline{CD}=\\overline{CB}+\\overline{BD}$이므로, 더하는 두 조각의 자리가 바뀐다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b22",
+          "lessonTitle": "삼각형의 외각의 이등분선의 성질",
+          "covers": [
+            "m2-07-02-xc20",
+            "m2-07-02-xo20"
+          ],
+          "markdown": "$\\overline{AB}>\\overline{AC}$이면 긴 변 쪽 끝 $B$가 $D$에서 더 멀어야 하므로, $D$는 짧은 변 쪽 $C$ 너머의 연장선 위에 있다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b23",
+          "lessonTitle": "삼각형의 외각의 이등분선의 성질",
+          "covers": [
+            "m2-07-02-a3"
+          ],
+          "markdown": "$\\overline{AB}=15$, $\\overline{AC}=9$, $\\overline{BC}=8$ : $\\overline{BD}:\\overline{CD}=15:9=5:3$이고, $\\overline{CD}=x$라 하면 $x>0$이고 $(8+x):x=5:3$, $x=12$이다. $x=12$는 양수이고 $8+12=20$, $20:12=15:9$로 맞는다. 또 $C$를 지나 $\\overline{AD}$에 평행한 직선이 $\\overline{AB}$와 만나는 점을 $E$라 하면 $\\overline{AE}=\\overline{AC}=9$, $\\overline{BE}=6$이고 $6:9=8:\\overline{CD}$이므로 $\\overline{CD}=12$로 같다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b24",
+          "lessonTitle": "삼각형의 외각의 이등분선의 성질",
+          "covers": [
+            "m2-07-02-o4",
+            "m2-07-02-xc25",
+            "m2-07-02-xo24"
+          ],
+          "markdown": "$\\overline{AB}=\\overline{AC}$이면 $\\angle B=\\angle C$이므로 외각의 크기는 $\\angle B+\\angle C=2\\angle B$이다. 외각의 절반이 $\\angle B$와 같아 동위각이 같으므로, 외각의 이등분선은 $\\overline{BC}$와 평행하여 만나지 않는다."
+        }
+      ],
+      "figureRequests": {
+        "f1": "삼각형과 한 내각의 이등분선. [라벨로 적을 수] 꼭짓점 이름 $A$, $B$, $C$, 점 $D$. 길이 라벨 $\\overline{AB}$ «$10$», $\\overline{AC}$ «$14$», $\\overline{BC}$ «$12$». [그리기용 수 — 라벨 없음] $B=(0,0)$, $C=(12,0)$, $A$ 는 $B$ 에서 거리 $10$, $C$ 에서 거리 $14$ 인 점 가운데 위쪽 점. $D$ 는 $\\angle A$ 의 이등분선과 변 $BC$ 의 교점이고 선분 $AD$ 를 긋는다($\\overline{BD}=5$, $\\overline{DC}=7$ 은 원고에서 구하는 답이라 라벨로 쓰지 않는다). [표시] $\\angle BAD$ 와 $\\angle DAC$ 에 같은 각 표시(호 하나씩). $\\overline{BC}$ 의 중점 표시 · 같은 길이 표시는 하지 않는다. 좌표축 · 눈금 없음.",
+        "f2": "내각의 이등분선의 성질이 성립하는 까닭(보조선). [라벨로 적을 수] 꼭짓점 이름 $A$, $B$, $C$, 점 $D$, $E$. 길이 라벨 없음. [그리기용 수 — 라벨 없음] f1 과 같은 삼각형 $B=(0,0)$, $C=(12,0)$, $A$ 는 $B$ 에서 거리 $10$, $C$ 에서 거리 $14$ 인 점 가운데 위쪽 점. $D$ 는 $\\angle A$ 의 이등분선과 변 $BC$ 의 교점. $E$ 는 $C$ 를 지나 $\\overline{AD}$ 에 평행한 직선과 $\\overline{BA}$ 의 $A$ 쪽 연장선의 교점이다. 선분 $AD$ 는 실선, $B$ 에서 $A$ 를 지나 $E$ 까지 실선으로 잇고, 선분 $CE$ 는 점선. [표시] $\\angle BAD$ 와 $\\angle DAC$ 에 같은 각 표시. $\\overline{AD}$ 와 $\\overline{EC}$ 에 같은 평행 표시(화살표 하나씩). $\\angle AEC$ · $\\angle ACE$ 의 같은 각 표시와 $\\overline{AE}=\\overline{AC}$ 의 같은 길이 표시는 하지 않는다 — 원고가 이끄는 결론이다. 좌표축 · 눈금 없음.",
+        "f3": "한 외각의 이등분선. [라벨로 적을 수] 꼭짓점 이름 $A$, $B$, $C$, 점 $D$, $E$, $F$. 길이 라벨 $\\overline{AB}$ «$15$», $\\overline{AC}$ «$9$», $\\overline{BC}$ «$8$». [그리기용 수 — 라벨 없음] $B=(0,0)$, $C=(8,0)$, $A$ 는 $B$ 에서 거리 $15$, $C$ 에서 거리 $9$ 인 점 가운데 위쪽 점. $F$ 는 $\\overline{BA}$ 의 $A$ 쪽 연장선 위의 점(그리기용 $\\overline{AF}=4$). $D$ 는 $\\angle CAF$ 의 이등분선과 직선 $BC$ 의 교점이고, $B$ 에서 $C$ 를 지나 $D$ 까지 실선으로 잇고 선분 $AD$ 를 긋는다($\\overline{CD}=12$, $\\overline{BD}=20$ 은 원고에서 구하는 답이라 라벨로 쓰지 않는다). $E$ 는 $C$ 를 지나 $\\overline{AD}$ 에 평행한 직선과 변 $AB$ 의 교점이고 선분 $CE$ 는 점선($\\overline{AE}=9$, $\\overline{BE}=6$ 도 원고에서 구하는 값이라 라벨로 쓰지 않는다). [표시] $\\angle FAD$ 와 $\\angle DAC$ 에 같은 각 표시(호 하나씩). $\\overline{AD}$ 와 $\\overline{EC}$ 에 같은 평행 표시. $\\overline{AE}=\\overline{AC}$ 의 같은 길이 표시는 하지 않는다 — 원고가 이끄는 결론이다. 좌표축 · 눈금 없음."
+      }
+    },
+    "07-03": {
+      "sectionSha256": "03864cc9a281f88b8fb2d2c4194ee7626e067d473baa655f0c44c82676f35e8b",
+      "blocks": [
+        {
+          "kind": "head",
+          "blockId": "b1",
+          "lessonTitle": "평행선 사이의 선분의 길이의 비",
+          "covers": [],
+          "n": 1,
+          "title": "평행선 사이의 선분의 길이의 비"
+        },
+        {
+          "kind": "text",
+          "blockId": "b2",
+          "lessonTitle": "평행선 사이의 선분의 길이의 비",
+          "covers": [
+            "m2-07-03-c1",
+            "m2-07-03-o1",
+            "m2-07-03-o3",
+            "m2-07-03-xc4",
+            "m2-07-03-xo1",
+            "m2-07-03-xo8",
+            "m2-07-03-xc7"
+          ],
+          "markdown": "평행선 사이의 간격은 평행선에 수직인 방향으로 잰 거리이다. 간격이 같은 평행선 셋은 가로지르는 직선을 비스듬히 지나도 같은 길이로 나누어 두 조각의 비가 $1:1$이 되고, 간격이 다르면 두 조각의 길이도 다르다."
+        },
+        {
+          "kind": "box",
+          "blockId": "b3",
+          "lessonTitle": "평행선 사이의 선분의 길이의 비",
+          "covers": [
+            "m2-07-03-c2",
+            "m2-07-03-c3",
+            "m2-07-03-xc2",
+            "m2-07-03-xc3"
+          ],
+          "lines": [
+            "서로 평행한 세 직선을 두 직선이 가로지르면, 같은 두 평행선 사이의 대응하는 조각끼리의 길이의 비가 두 직선에서 같다.",
+            "$\\overline{AB}:\\overline{BC}=\\overline{DE}:\\overline{EF}$",
+            "평행선이 넷 이상이어도 대응하는 조각끼리의 비는 모두 같다."
+          ]
+        },
+        {
+          "kind": "figure",
+          "blockId": "b4",
+          "lessonTitle": "평행선 사이의 선분의 길이의 비",
+          "covers": [],
+          "ref": "f1"
+        },
+        {
+          "kind": "note",
+          "blockId": "b5",
+          "lessonTitle": "평행선 사이의 선분의 길이의 비",
+          "covers": [
+            "m2-07-03-o2",
+            "m2-07-03-xc23"
+          ],
+          "markdown": "같아지는 것은 조각의 비이고 길이의 차가 아니다. 두 직선 모두 같은 평행선에서 시작해 차례대로 쓴다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b6",
+          "lessonTitle": "평행선 사이의 선분의 길이의 비",
+          "covers": [
+            "m2-07-03-xa13",
+            "m2-07-03-xo17"
+          ],
+          "markdown": "$\\overline{AB}=10$, $\\overline{BC}=14$, $\\overline{DE}=15$ : $10:14=15:\\overline{EF}$, $\\overline{EF}=21$이다. 두 조각의 차는 $14-10=4$, $21-15=6$으로 다르다. $\\overline{AB}:\\overline{DE}=\\overline{BC}:\\overline{EF}$로 놓아도 같은 비례식이고 대응하는 조각마다 같은 배율 $\\frac{3}{2}$이 붙으므로, 한 직선에서 뒤 조각이 더 길면 다른 직선에서도 뒤 조각이 더 길다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b7",
+          "lessonTitle": "평행선 사이의 선분의 길이의 비",
+          "covers": [
+            "m2-07-03-xc13",
+            "m2-07-03-xo2",
+            "m2-07-03-xc17",
+            "m2-07-03-xo15"
+          ],
+          "markdown": "$n$ 아래에 평행선을 하나 더 그어 $\\overline{AC}$ 쪽 셋째 조각이 $12$이면 $\\overline{DF}$ 쪽 셋째 조각은 $18$이다. $10:14:12=15:21:18$이고, 조각을 합친 길이끼리도 같은 비를 이룬다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b8",
+          "lessonTitle": "평행선 사이의 선분의 길이의 비",
+          "covers": [
+            "m2-07-03-o4",
+            "m2-07-03-xo21"
+          ],
+          "markdown": "세 직선이 평행하지 않으면 비가 같다고 할 수 없다. 위 그림에서 $D$와 $E$는 그대로 두고, 직선 $DF$ 위에서 $E$ 너머에 $\\overline{EF'}=15$인 새 점 $F'$을 잡아 $C$와 이으면 $10:14$와 $15:15$가 다르므로, $A$와 $D$, $B$와 $E$, $C$와 $F'$을 잇는 세 직선이 모두 서로 평행할 수는 없다. 평행이라는 조건이 없으면 같은 비를 보장할 수 없다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b9",
+          "lessonTitle": "평행선 사이의 선분의 길이의 비",
+          "covers": [
+            "m2-07-03-c2",
+            "m2-07-03-o2"
+          ],
+          "label": "예제 1",
+          "problem": "평행한 세 직선을 가로지르는 두 직선에서 한 직선의 조각이 차례로 $8$, $14$이고 다른 직선의 첫 조각이 $12$일 때 둘째 조각을 구하고, 두 조각의 차가 같다고 하면 안 되는 까닭을 쓰시오.",
+          "solution": "둘째 조각의 길이를 $x$라 하면 $x>0$이고 $8:14=12:x$이므로 $x=21$이다. $21$은 양수이고 $8:14=12:21$로 맞는다. 차는 $14-8=6$, $21-12=9$로 다르다. 평행선 사이에서 같은 것은 조각의 비이므로 차로 구하면 안 된다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b10",
+          "lessonTitle": "평행선 사이의 선분의 비가 같은 까닭",
+          "covers": [],
+          "n": 2,
+          "title": "평행선 사이의 선분의 비가 같은 까닭"
+        },
+        {
+          "kind": "text",
+          "blockId": "b11",
+          "lessonTitle": "평행선 사이의 선분의 비가 같은 까닭",
+          "covers": [
+            "m2-07-03-a1",
+            "m2-07-03-c5",
+            "m2-07-03-a2",
+            "m2-07-03-xc25"
+          ],
+          "markdown": "$D$를 지나 직선 $AC$에 평행한 직선이 $m$, $n$과 만나는 점을 $G$, $H$라 하면 마주 보는 두 쌍이 평행하므로 평행사변형이 생긴다. 가로지르는 두 직선이 서로 평행하면 $G$, $H$가 곧 $E$, $F$이므로 평행사변형의 대변만으로 대응 조각의 길이가 같다. 이 그림처럼 두 직선이 평행하지 않으면 보조선 $DH$와 직선 $DF$가 $D$에서 갈라져 $\\triangle DHF$가 생기고, $\\overline{GE}\\parallel\\overline{HF}$이므로 삼각형에서 평행선의 성질을 쓸 수 있다. 두 직선이 첫째 평행선 위의 한 점에서 만나 $A$와 $D$가 같은 점이면, 보조선 $DH$가 직선 $AC$와 겹쳐 평행사변형이 생기지 않는다. 그때는 보조선을 긋지 않고, 만나는 점에서 두 직선을 셋째 평행선까지 이어 생긴 삼각형을 본다. 둘째 평행선이 그 삼각형의 밑변과 평행하므로 삼각형에서 평행선의 성질로 두 직선의 조각의 비가 같다."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b12",
+          "lessonTitle": "평행선 사이의 선분의 비가 같은 까닭",
+          "covers": [],
+          "ref": "f2",
+          "caption": "$D$를 지나 $AC$에 평행한 보조선"
+        },
+        {
+          "kind": "steps",
+          "blockId": "b13",
+          "lessonTitle": "평행선 사이의 선분의 비가 같은 까닭",
+          "covers": [],
+          "items": [
+            "$\\overline{DG}=\\overline{AB}=10$, $\\overline{GH}=\\overline{BC}=14$",
+            "$\\overline{DG}:\\overline{GH}=\\overline{DE}:\\overline{EF}$",
+            "따라서 $\\overline{AB}:\\overline{BC}=\\overline{DE}:\\overline{EF}$"
+          ]
+        },
+        {
+          "kind": "head",
+          "blockId": "b14",
+          "lessonTitle": "사다리꼴에서 평행선과 선분의 길이",
+          "covers": [],
+          "n": 3,
+          "title": "사다리꼴에서 평행선과 선분의 길이"
+        },
+        {
+          "kind": "text",
+          "blockId": "b15",
+          "lessonTitle": "사다리꼴에서 평행선과 선분의 길이",
+          "covers": [
+            "m2-07-03-a3",
+            "m2-07-03-c4"
+          ],
+          "markdown": "사다리꼴 $ABCD$에서 $\\overline{AD}\\parallel\\overline{EF}\\parallel\\overline{BC}$이면 두 옆변이 평행한 세 직선을 가로지르므로 $\\overline{DF}:\\overline{FC}=\\overline{AE}:\\overline{EB}$이다. $\\overline{EF}$의 길이는 대각선 $AC$로 나눈 $\\triangle ABC$와 $\\triangle ACD$에서 구하거나, $A$를 지나 $\\overline{DC}$에 평행한 선으로 만든 삼각형과 평행사변형에서 구한다."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b16",
+          "lessonTitle": "사다리꼴에서 평행선과 선분의 길이",
+          "covers": [],
+          "ref": "f3"
+        },
+        {
+          "kind": "see",
+          "blockId": "b17",
+          "lessonTitle": "사다리꼴에서 평행선과 선분의 길이",
+          "covers": [],
+          "markdown": "$\\overline{AD}=10$, $\\overline{BC}=15$, $\\overline{AE}:\\overline{EB}=3:2$ : $\\overline{DF}:\\overline{FC}=\\overline{AE}:\\overline{EB}$이므로 $\\overline{DF}:\\overline{FC}=3:2$이다. $\\overline{EP}=15\\times\\frac{3}{5}=9$, $\\overline{PF}=10\\times\\frac{2}{5}=4$이므로 $\\overline{EF}=9+4=13$이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b18",
+          "lessonTitle": "사다리꼴에서 평행선과 선분의 길이",
+          "covers": [
+            "m2-07-03-xo19",
+            "m2-07-03-xo23",
+            "m2-07-03-xc18",
+            "m2-07-03-xc19"
+          ],
+          "markdown": "밑변에 평행한 선분이 늘 두 밑변의 평균인 것은 아니다. 이 사다리꼴처럼 윗변이 아랫변보다 짧으면, 폭은 짧은 윗변에서 긴 아랫변 쪽으로 옆변을 내려간 비율만큼 늘어나 $10+(15-10)\\times\\frac{3}{5}=13$이고, 평균 $\\frac{25}{2}$와 다르다. 두 밑변 사이에서 밑변에 평행한 폭은 두 밑변의 길이 사이에 있다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b19",
+          "lessonTitle": "사다리꼴의 대각선의 교점을 지나는 평행선분",
+          "covers": [],
+          "n": 4,
+          "title": "사다리꼴의 대각선의 교점을 지나는 평행선분"
+        },
+        {
+          "kind": "box",
+          "blockId": "b20",
+          "lessonTitle": "사다리꼴의 대각선의 교점을 지나는 평행선분",
+          "covers": [
+            "m2-07-03-xc26"
+          ],
+          "lines": [
+            "사다리꼴에서 두 대각선의 교점을 지나 밑변에 평행하고 양 끝이 두 옆변 위에 있는 선분은 그 교점에서 이등분된다.",
+            "두 밑변의 길이가 $a$, $b$이면 그 반쪽의 길이는 $\\frac{ab}{a+b}$이다."
+          ]
+        },
+        {
+          "kind": "figure",
+          "blockId": "b21",
+          "lessonTitle": "사다리꼴의 대각선의 교점을 지나는 평행선분",
+          "covers": [],
+          "ref": "f4"
+        },
+        {
+          "kind": "text",
+          "blockId": "b22",
+          "lessonTitle": "사다리꼴의 대각선의 교점을 지나는 평행선분",
+          "covers": [
+            "m2-07-03-xa28"
+          ],
+          "markdown": "$\\overline{AD}\\parallel\\overline{KL}\\parallel\\overline{BC}$이고 두 대각선의 교점이 $O$, $O$를 지나는 선분이 두 옆변과 만나는 점이 $K$, $L$이다. $\\triangle AOD\\backsim\\triangle COB$이므로 $\\overline{AO}:\\overline{OC}=10:15$이고 $\\overline{DO}:\\overline{OB}=10:15$이다. 따라서 $\\overline{AO}:\\overline{AC}=\\overline{DO}:\\overline{DB}=10:25$이고, $\\triangle AKO\\backsim\\triangle ABC$, $\\triangle DOL\\backsim\\triangle DBC$에 이 비를 쓴다. 윗변을 $a$, 아랫변을 $b$라 하면 같은 까닭으로 $\\overline{AO}:\\overline{AC}=\\overline{DO}:\\overline{DB}=a:(a+b)$이고, 두 반쪽은 모두 $b\\times\\frac{a}{a+b}=\\frac{ab}{a+b}$이다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b23",
+          "lessonTitle": "사다리꼴의 대각선의 교점을 지나는 평행선분",
+          "covers": [],
+          "markdown": "$\\overline{KO}=15\\times\\frac{10}{25}=6$, $\\overline{OL}=15\\times\\frac{10}{25}=6$이고, $\\frac{ab}{a+b}=\\frac{10\\times15}{10+15}=6$과 같다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b24",
+          "lessonTitle": "사다리꼴의 대각선의 교점을 지나는 평행선분",
+          "covers": [
+            "m2-07-03-xo27"
+          ],
+          "markdown": "$\\overline{KL}=12$는 두 밑변의 평균 $\\frac{25}{2}$보다 짧다. 두 밑변이 $a$, $b$이고 $a<b$이면 $\\overline{AO}:\\overline{OC}=a:b$이므로 $\\overline{AO}$는 $\\overline{AC}$의 절반보다 짧다. $\\overline{KO}\\parallel\\overline{BC}$이므로 $\\overline{AK}:\\overline{KB}=\\overline{AO}:\\overline{OC}$이고, $K$도 옆변 $AB$의 중점보다 짧은 밑변 쪽에 있다. 옆변의 중점을 지나는 폭은 $a+(b-a)\\times\\frac{1}{2}=\\frac{a+b}{2}$로 두 밑변의 평균이고, 여기서는 $10+(15-10)\\times\\frac{1}{2}=\\frac{25}{2}$이다. 폭은 짧은 밑변에서 멀어질수록 커지므로 교점을 지나는 폭은 평균보다 짧다."
+        }
+      ],
+      "figureRequests": {
+        "f1": "평행한 세 직선과 가로지르는 두 직선. [라벨로 적을 수] 직선 이름 $l$, $m$, $n$, 점 $A$, $B$, $C$, $D$, $E$, $F$. 길이 라벨 $\\overline{AB}$ «$10$», $\\overline{BC}$ «$14$», $\\overline{DE}$ «$15$». [그리기용 수 — 라벨 없음] $l$ 은 $y=21.6$, $m$ 은 $y=12.6$, $n$ 은 $y=0$ 인 수평선(가로 $-2$ ~ $40$). $A=(0,21.6)$, $B$ 는 $m$ 위에서 $A$ 와 거리 $10$ 인 점 가운데 오른쪽 점, $C$ 는 직선 $AB$ 와 $n$ 의 교점(이때 $\\overline{BC}=14$). $D=(8,21.6)$, $E=(20,12.6)$, $F=(36.8,0)$ — 세 점은 한 직선 위에 있다($\\overline{EF}=21$ 은 원고에서 구하는 답이라 라벨로 쓰지 않는다). 직선 $AC$, $DF$ 는 $l$ 위 · $n$ 아래로 조금 늘여 그린다. [표시] $l$, $m$, $n$ 에 같은 평행 표시(화살표 하나씩). 좌표축 · 눈금 없음.",
+        "f2": "평행선 사이의 선분의 비가 같은 까닭(보조선). [라벨로 적을 수] 직선 이름 $l$, $m$, $n$, 점 $A$, $B$, $C$, $D$, $E$, $F$, $G$, $H$. 길이 라벨 없음. [그리기용 수 — 라벨 없음] f1 과 같은 세 수평선과 점 $A$, $B$, $C$, $D$, $E$, $F$. $G$ 는 $D$ 를 지나 직선 $AC$ 에 평행한 직선과 $m$ 의 교점, $H$ 는 그 직선과 $n$ 의 교점이고 선분 $DH$ 는 점선. [표시] $l$, $m$, $n$ 에 같은 평행 표시(화살표 하나씩), 직선 $AC$ 와 선분 $DH$ 에 다른 평행 표시(화살표 둘씩). $\\overline{DG}=\\overline{AB}$ · $\\overline{GH}=\\overline{BC}$ 의 같은 길이 표시는 하지 않는다 — 원고가 이끄는 결론이다. 좌표축 · 눈금 없음.",
+        "f3": "사다리꼴과 밑변에 평행한 선분. [라벨로 적을 수] 꼭짓점 이름 $A$, $B$, $C$, $D$, 점 $E$, $F$, $P$. 길이 라벨 $\\overline{AD}$ «$10$», $\\overline{BC}$ «$15$». [그리기용 수 — 라벨 없음] $B=(0,0)$, $C=(15,0)$, $A=(2,8)$, $D=(12,8)$. $E=(0.8,3.2)$ 는 $\\overline{AB}$ 를 $A$ 쪽에서부터 $3:2$ 로 나누는 점, $F$ 는 $E$ 를 지나 $\\overline{BC}$ 에 평행한 직선과 $\\overline{DC}$ 의 교점, $P$ 는 선분 $EF$ 와 대각선 $AC$ 의 교점. 선분 $EF$ 는 실선, 대각선 $AC$ 는 점선($\\overline{EF}=13$, $\\overline{EP}=9$, $\\overline{PF}=4$, $\\overline{DF}:\\overline{FC}=3:2$ 는 원고에서 구하는 값이라 라벨로 쓰지 않는다). [표시] $\\overline{AD}$, $\\overline{EF}$, $\\overline{BC}$ 에 같은 평행 표시(화살표 하나씩). 좌표축 · 눈금 없음.",
+        "f4": "사다리꼴의 대각선의 교점을 지나는 평행선분. [라벨로 적을 수] 꼭짓점 이름 $A$, $B$, $C$, $D$, 점 $O$, $K$, $L$. 길이 라벨 $\\overline{AD}$ «$10$», $\\overline{BC}$ «$15$». [그리기용 수 — 라벨 없음] f3 과 같은 사다리꼴 $B=(0,0)$, $C=(15,0)$, $A=(2,8)$, $D=(12,8)$. $O$ 는 두 대각선 $AC$, $BD$ 의 교점, $K$ 는 $O$ 를 지나 $\\overline{BC}$ 에 평행한 직선과 $\\overline{AB}$ 의 교점, $L$ 은 그 직선과 $\\overline{DC}$ 의 교점. 두 대각선은 실선, 선분 $KL$ 은 실선($\\overline{KO}=\\overline{OL}=6$, $\\overline{KL}=12$ 는 원고에서 구하는 값이라 라벨로 쓰지 않는다). [표시] $\\overline{AD}$, $\\overline{KL}$, $\\overline{BC}$ 에 같은 평행 표시. $\\overline{KO}=\\overline{OL}$ 의 같은 길이 표시는 하지 않는다 — 원고가 이끄는 결론이다. 좌표축 · 눈금 없음."
+      }
+    },
+    "07-06": {
+      "sectionSha256": "cf72e77db0b069257bc0ffb18414484f972e9419723b10abb5d9edb9007d8fc2",
+      "blocks": [
+        {
+          "kind": "head",
+          "blockId": "b1",
+          "lessonTitle": "닮은 두 평면도형의 넓이의 비",
+          "covers": [],
+          "n": 1,
+          "title": "닮은 두 평면도형의 넓이의 비"
+        },
+        {
+          "kind": "text",
+          "blockId": "b2",
+          "lessonTitle": "닮은 두 평면도형의 넓이의 비",
+          "covers": [
+            "m2-07-06-xc1"
+          ],
+          "markdown": "닮은 두 평면도형에서는 대응하는 모든 길이가 같은 배수로 바뀐다. 그래서 둘레와 넓이도 닮음비로 정해지는 비를 이룬다. 닮은 두 다각형은 대응변의 합인 둘레가, 두 원은 반지름에 정비례하는 원둘레가 닮음비대로 바뀐다."
+        },
+        {
+          "kind": "box",
+          "blockId": "b3",
+          "lessonTitle": "닮은 두 평면도형의 넓이의 비",
+          "covers": [
+            "m2-07-06-c1",
+            "m2-07-06-c4"
+          ],
+          "lines": [
+            "**닮은 두 평면도형의 둘레의 길이의 비** : 닮음비가 $m:n$이면 둘레의 길이의 비도 $m:n$이다.",
+            "**닮은 두 평면도형의 넓이의 비** : 닮음비가 $m:n$이면 넓이의 비는 $m^2:n^2$이다."
+          ]
+        },
+        {
+          "kind": "figure",
+          "blockId": "b4",
+          "lessonTitle": "닮은 두 평면도형의 넓이의 비",
+          "covers": [],
+          "ref": "f1"
+        },
+        {
+          "kind": "see",
+          "blockId": "b5",
+          "lessonTitle": "닮은 두 평면도형의 넓이의 비",
+          "covers": [
+            "m2-07-06-xo1",
+            "m2-07-06-xc4"
+          ],
+          "markdown": "$6:15=2:5$, $4:10=2:5$이므로 닮음비는 $2:5$이다. 둘레는 $2\\times(6+4)=20$, $2\\times(15+10)=50$이고 $20:50=2:5$이다. 넓이는 $6\\times4=24$, $15\\times10=150$이고 $24:150=4:25$이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b6",
+          "lessonTitle": "닮은 두 평면도형의 넓이의 비",
+          "covers": [
+            "m2-07-06-c8"
+          ],
+          "markdown": "가로와 세로를 모두 $k$배 하면($k>0$) 넓이는 $(k\\times\\text{가로})\\times(k\\times\\text{세로})$이므로 처음의 $k^2$배가 된다. 위에서 $k=\\frac{5}{2}$이고 $24\\times\\frac{25}{4}=150$이다. 직사각형이 아니고 안쪽으로 오목하게 들어간 곳이 없는 닮은 두 다각형이면, 한 다각형에서 꼭짓점 하나를 잡아 이웃하지 않은 꼭짓점들에 대각선을 긋고, 다른 다각형에서도 그에 대응하는 꼭짓점에서 같은 방법으로 대각선을 그어 각각 삼각형들로 나눈다. 이렇게 생긴 두 삼각형 무리에서 대응하는 삼각형마다 밑변과 높이가 모두 $k$배이므로 넓이가 $k^2$배이고, 각 다각형의 넓이는 그 삼각형들의 넓이의 합이므로 넓이도 $k^2$배이다. 원은 반지름이 $k$배이면 넓이가 $\\pi(kr)^2=k^2\\pi r^2$이므로 역시 $k^2$배이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b7",
+          "lessonTitle": "닮은 두 평면도형의 넓이의 비",
+          "covers": [
+            "m2-07-06-o2",
+            "m2-07-06-xc12"
+          ],
+          "markdown": "닮음비가 $1:1$이 아니면 넓이의 비는 닮음비와 다르다. 둘레의 비는 닮음비 그대로이고, 넓이의 비는 그 두 수를 각각 제곱한 비이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b8",
+          "lessonTitle": "닮은 두 평면도형의 넓이의 비",
+          "covers": [
+            "m2-07-06-a2"
+          ],
+          "markdown": "두 원은 언제나 닮았으므로 지름의 비가 $2:5$이면 넓이의 비는 $4:25$이다. 지름은 $\\frac{5}{2}$배이지만 넓이는 $\\frac{25}{4}$배이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b9",
+          "lessonTitle": "닮은 두 평면도형의 넓이의 비",
+          "covers": [
+            "m2-07-06-xa24",
+            "m2-07-06-xc22",
+            "m2-07-06-xo21"
+          ],
+          "markdown": "닮은 두 도형의 넓이의 비가 $9:64$이면 $3^2:8^2$이므로 닮음비와 둘레의 비는 $3:8$이다. 두 도형이 닮았는지 확인하지 않으면 둘레의 비만으로 넓이의 비를 정할 수 없다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b10",
+          "lessonTitle": "축척",
+          "covers": [],
+          "n": 2,
+          "title": "축척"
+        },
+        {
+          "kind": "text",
+          "blockId": "b11",
+          "lessonTitle": "축척",
+          "covers": [
+            "m2-07-06-xc2",
+            "m2-07-06-xo2",
+            "m2-07-06-a1"
+          ],
+          "markdown": "지도처럼 실제 도형을 일정한 비율로 줄여서 그린 그림에서는 모든 길이가 같은 비율로 줄고 각의 크기는 그대로이다. 따라서 이런 그림은 실제 도형과 닮은 도형이다."
+        },
+        {
+          "kind": "box",
+          "blockId": "b12",
+          "lessonTitle": "축척",
+          "covers": [
+            "m2-07-06-c2",
+            "m2-07-06-c3",
+            "m2-07-06-c7",
+            "m2-07-06-xa6"
+          ],
+          "lines": [
+            "**축도** : 실제 도형을 일정한 비율로 줄여서 그린 그림",
+            "**축척** : 길이의 단위를 같게 맞춘 뒤, 축도에서의 길이를 실제 길이로 나눈 비율",
+            "**축척과 실제 거리** : 실제 길이는 축도에서의 길이를 축척으로 나눈 값이다. 계산할 때는 길이의 단위를 맞춘다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b13",
+          "lessonTitle": "축척",
+          "covers": [
+            "m2-07-06-xc3",
+            "m2-07-06-xo5",
+            "m2-07-06-xa5"
+          ],
+          "markdown": "축척을 구할 때는 길이의 단위부터 같게 맞춘다. 실제 $60\\,\\mathrm{m}$를 $3\\,\\mathrm{cm}$로 그렸을 때 $3\\div60$으로 계산하면 $\\frac{1}{20}$이 나와 틀린다. $60\\,\\mathrm{m}=6000\\,\\mathrm{cm}$이므로 $3\\div6000=\\frac{1}{2000}$이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b14",
+          "lessonTitle": "축척",
+          "covers": [
+            "m2-07-06-xc6",
+            "m2-07-06-xc14"
+          ],
+          "markdown": "축척이 $\\frac{1}{n}$이면 같은 단위로 잴 때 실제 길이는 축도 길이의 $n$배이다. 축도에 그릴 길이는 실제 길이에 축척을 곱해 구한다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b15",
+          "lessonTitle": "축척",
+          "covers": [
+            "m2-07-06-a3"
+          ],
+          "markdown": "축척을 모두 $\\frac{1}{n}$ 꼴로 나타내면 분모가 작을수록 같은 땅을 크게 그린다. 축척이 $\\frac{1}{500}$이면 같은 $60\\,\\mathrm{m}$를 $6000\\times\\frac{1}{500}=12\\,(\\mathrm{cm})$로 그려 $\\frac{1}{2000}$인 축도의 $3\\,\\mathrm{cm}$보다 길다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b16",
+          "lessonTitle": "축척",
+          "covers": [
+            "m2-07-06-o4",
+            "m2-07-06-xc21"
+          ],
+          "markdown": "축척이 $\\frac{1}{2000}$인 축도에서는 가로와 세로가 둘 다 $\\frac{1}{2000}$배가 되므로 넓이는 $\\frac{1}{2000^2}$배로 그려진다. 축도에서의 넓이를 실제 넓이로 바꿀 때는 길이 배율을 제곱하고 넓이의 단위를 맞춘다. 이때 $1\\,\\mathrm{m}^2=10000\\,\\mathrm{cm}^2$이다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b17",
+          "lessonTitle": "축척",
+          "covers": [
+            "m2-07-06-c7"
+          ],
+          "label": "예제 1",
+          "problem": "실제 $60\\,\\mathrm{m}$인 길을 $3\\,\\mathrm{cm}$로 그린 축도에서 $7\\,\\mathrm{cm}$인 길의 실제 길이와, $5\\,\\mathrm{cm}^2$인 땅의 실제 넓이를 구하시오.",
+          "solution": "축척은 $3\\div6000=\\frac{1}{2000}$이다. 실제 길이는 $7\\div\\frac{1}{2000}=14000\\,(\\mathrm{cm})$, 곧 $140\\,\\mathrm{m}$이다. 실제 길이는 양수이고, 다시 줄이면 $14000\\times\\frac{1}{2000}=7$로 처음 길이가 나온다.\n\n넓이는 길이 배율을 제곱한 만큼 바뀌므로 $5\\times2000^2=20000000\\,(\\mathrm{cm}^2)$, 곧 $2000\\,\\mathrm{m}^2$이다. 실제 넓이는 양수이고, 다시 줄이면 $20000000\\times\\frac{1}{2000^2}=5$로 처음 넓이가 나온다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b18",
+          "lessonTitle": "닮은 두 입체도형의 부피의 비",
+          "covers": [],
+          "n": 3,
+          "title": "닮은 두 입체도형의 부피의 비"
+        },
+        {
+          "kind": "text",
+          "blockId": "b19",
+          "lessonTitle": "닮은 두 입체도형의 부피의 비",
+          "covers": [
+            "m2-07-06-xc5",
+            "m2-07-06-xa7",
+            "m2-07-06-xo7"
+          ],
+          "markdown": "입체의 겉면을 모두 합친 넓이가 겉넓이이고, 입체가 차지한 공간의 크기가 부피이다."
+        },
+        {
+          "kind": "box",
+          "blockId": "b20",
+          "lessonTitle": "닮은 두 입체도형의 부피의 비",
+          "covers": [
+            "m2-07-06-c5",
+            "m2-07-06-c6"
+          ],
+          "lines": [
+            "**닮은 두 입체도형의 겉넓이의 비** : 닮음비가 $m:n$이면 겉넓이의 비는 $m^2:n^2$이다.",
+            "**닮은 두 입체도형의 부피의 비** : 닮음비가 $m:n$이면 부피의 비는 $m^3:n^3$이다."
+          ]
+        },
+        {
+          "kind": "figure",
+          "blockId": "b21",
+          "lessonTitle": "닮은 두 입체도형의 부피의 비",
+          "covers": [],
+          "ref": "f2"
+        },
+        {
+          "kind": "see",
+          "blockId": "b22",
+          "lessonTitle": "닮은 두 입체도형의 부피의 비",
+          "covers": [
+            "m2-07-06-xc13"
+          ],
+          "markdown": "두 정육면체의 닮음비는 $4:10=2:5$이다. 면 하나의 넓이는 $4\\times4=16$, $10\\times10=100$이고, 겉넓이는 $16\\times6=96$, $100\\times6=600$이므로 $96:600=4:25$이다. 부피는 $4^3=64$, $10^3=1000$이므로 $64:1000=8:125$이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b23",
+          "lessonTitle": "닮은 두 입체도형의 부피의 비",
+          "covers": [
+            "m2-07-06-xc15",
+            "m2-07-06-xo17"
+          ],
+          "markdown": "이 정육면체의 부피는 세 모서리 길이의 곱이고, 세 모서리가 모두 $\\frac{5}{2}$배가 되므로 부피는 $\\left(\\frac{5}{2}\\right)^3=\\frac{125}{8}$배이다. 닮은 두 기둥이라면 밑면은 닮은 평면도형이므로 밑면의 넓이가 $k^2$배, 높이가 $k$배이고, 기둥의 부피는 밑면의 넓이와 높이의 곱이므로 $k^2\\times k=k^3$배이다. 뿔은 그 곱에 $\\frac{1}{3}$을 곱하므로 마찬가지이다. 닮음비가 $1:1$이면 겉넓이의 비와 부피의 비가 모두 $1:1$이고, 닮음비가 $1:1$이 아니면 제곱한 비와 세제곱한 비이므로 두 비가 서로 다르다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b24",
+          "lessonTitle": "닮은 두 입체도형의 부피의 비",
+          "covers": [
+            "m2-07-06-o1",
+            "m2-07-06-o3"
+          ],
+          "markdown": "닮은 두 원기둥에서 밑면의 둘레는 길이이므로 그 비는 닮음비와 같다. 닮은 두 각기둥에서 밑면은 닮은 평면도형이므로 밑면의 넓이의 비는 닮음비의 제곱이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b25",
+          "lessonTitle": "닮은 두 입체도형의 부피의 비",
+          "covers": [
+            "m2-07-06-a4",
+            "m2-07-06-xc10",
+            "m2-07-06-xc11",
+            "m2-07-06-xc16",
+            "m2-07-06-xc17"
+          ],
+          "markdown": "겉넓이의 비나 부피의 비에서 닮음비를 찾을 때는 제곱이나 세제곱 하기 전의 양수를 찾는다. $16:49=4^2:7^2$이면 닮음비는 $4:7$, 부피의 비는 $4^3:7^3=64:343$이다. $1:64=1^3:4^3$이면 닮음비는 $1:4$, 겉넓이의 비는 $1:16$이다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b26",
+          "lessonTitle": "닮은 두 입체도형의 부피의 비",
+          "covers": [
+            "m2-07-06-c5",
+            "m2-07-06-c6"
+          ],
+          "label": "예제 2",
+          "problem": "닮음비가 $3:5$인 닮은 두 삼각기둥의 겉넓이의 비와 부피의 비를 구하시오.",
+          "solution": "닮음비의 두 수를 각각 제곱하면 겉넓이의 비 $9:25$, 세제곱하면 부피의 비 $27:125$이다."
+        }
+      ],
+      "figureRequests": {
+        "f1": "닮은 두 직사각형을 같은 축척으로 나란히 그린 그림. [라벨로 적을 수] 꼭짓점 이름은 쓰지 않는다. 왼쪽 아래에 «작은 직사각형», 오른쪽 아래에 «큰 직사각형». 작은 직사각형의 아래 변에 «$6$», 왼쪽 변에 «$4$», 큰 직사각형의 아래 변에 «$15$», 왼쪽 변에 «$10$». [그리기용 수 — 라벨 없음] 라벨과 같은 길이(작은 것 $6\\times4$, 큰 것 $15\\times10$), 같은 축척, 두 직사각형의 밑변을 한 줄에 맞춘다. 둘레 $20$, $50$ 과 넓이 $24$, $150$ 은 원고에서 구하는 답이라 라벨로 쓰지 않는다. [표시] 각 직사각형의 왼쪽 아래 꼭짓점에 직각 표시. 칠하지 않는다. 닮음비 · 비 라벨은 쓰지 않는다. 좌표축 · 눈금 없음.",
+        "f2": "정육면체 두 개를 겨냥도로 나란히 그린 그림. [라벨로 적을 수] 왼쪽 아래에 «작은 정육면체», 오른쪽 아래에 «큰 정육면체». 작은 정육면체의 앞면 아래 모서리에 «$4$», 큰 정육면체의 앞면 아래 모서리에 «$10$». [그리기용 수 — 라벨 없음] 한 모서리 $4$ 와 $10$, 같은 축척, 같은 방향의 겨냥도(보이지 않는 모서리는 점선). 겉넓이 $96$, $600$ 과 부피 $64$, $1000$ 은 원고에서 구하는 답이라 라벨로 쓰지 않는다. [표시] 두 정육면체의 앞면을 옅은 같은 색으로 칠한다. 닮음비 · 비 라벨은 쓰지 않는다. 좌표축 · 눈금 없음."
+      }
     }
   }
 }

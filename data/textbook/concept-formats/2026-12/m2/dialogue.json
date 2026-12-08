@@ -10699,6 +10699,1011 @@
           "markdown": "짝수는 $7$개라 짝수가 나올 확률이 $\\frac{7}{15}$이니, 나오지 않을 확률은 $1-\\frac{7}{15}=\\frac{8}{15}$예요. 모든 경우의 가능성이 같을 때 사건의 경우의 수는 $0$보다 작지 않고 모든 경우의 수보다 크지 않아서 확률은 $0$ 이상 $1$ 이하예요."
         }
       ]
+    },
+    "07-02": {
+      "sectionSha256": "c18eca2756b49258d39d0c5ec40bd6f5a50f69fc013b7f648e7c8421f8dfbba8",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "내각의 이등분선은 마주 보는 변을 어떻게 나눌까?",
+          "covers": [],
+          "markdown": "각을 크기가 같은 두 각으로 나누는 반직선이 있었지. 삼각형에서 $\\angle A$에 그 반직선을 그으면 무엇이 같아질까?"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "내각의 이등분선은 마주 보는 변을 어떻게 나눌까?",
+          "covers": [],
+          "markdown": "각의 이등분선이요. 변 $BC$와 만나는 점을 $D$라 하면 $\\angle BAD=\\angle DAC$예요."
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "내각의 이등분선은 마주 보는 변을 어떻게 나눌까?",
+          "covers": [
+            "m2-07-02-c1",
+            "m2-07-02-o1"
+          ],
+          "markdown": "맞아. 한 각을 크기가 같은 두 각으로 나누는 반직선이 그 각의 **이등분선**이야. 오늘은 삼각형의 한 내각의 이등분선이 마주 보는 변을 어떻게 나누는지 볼 거야."
+        },
+        {
+          "turnId": 4,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "내각의 이등분선은 마주 보는 변을 어떻게 나눌까?",
+          "covers": [],
+          "markdown": "**삼각형의 내각의 이등분선의 성질**\n\n$\\angle BAD=\\angle DAC$\n\n$\\overline{AB}=10$, $\\overline{AC}=14$, $\\overline{BC}=12$",
+          "figure": "f1"
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "내각의 이등분선은 마주 보는 변을 어떻게 나눌까?",
+          "covers": [],
+          "markdown": "각을 반으로 나눴으니까 $D$는 $\\overline{BC}$의 중점이겠죠?"
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "내각의 이등분선은 마주 보는 변을 어떻게 나눌까?",
+          "covers": [
+            "m2-07-02-c2",
+            "m2-07-02-o2",
+            "m2-07-02-xo26"
+          ],
+          "markdown": "각이 반으로 나뉘어도 마주 보는 변이 반으로 나뉘는 건 아니야. 어느 삼각형에서나 한 내각의 이등분선은 마주 보는 변을 그 각을 낀 두 변의 길이의 비로 나눠. 곧 $\\overline{BD}:\\overline{DC}=\\overline{AB}:\\overline{AC}$야."
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "내각의 이등분선은 마주 보는 변을 어떻게 나눌까?",
+          "covers": [],
+          "markdown": "그럼 $\\overline{BD}:\\overline{DC}=10:14=5:7$이네요. $\\overline{BD}=x$라 하면 $0<x<12$이고 $x:(12-x)=5:7$에서 $x=5$예요."
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "내각의 이등분선은 마주 보는 변을 어떻게 나눌까?",
+          "covers": [
+            "m2-07-02-a2",
+            "m2-07-02-xc4",
+            "m2-07-02-xc10",
+            "m2-07-02-xc11"
+          ],
+          "markdown": "그래. $x=5$는 $0<x<12$에 들고, $\\overline{DC}=7$이니 $5+7=12$, $5:7=10:14$로 처음 조건에 맞아. 세 변의 길이를 알면 마주 보는 변 $\\overline{BC}$를 두 변의 비 $5:7$로 나누어 조각을 구할 수 있어. $\\overline{BD}=5$, $\\overline{DC}=7$이니 {s2|이/가} 말한 중점이 아니지."
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "내각의 이등분선은 마주 보는 변을 어떻게 나눌까?",
+          "covers": [],
+          "markdown": "비를 $\\overline{BD}:\\overline{DC}=14:10$으로 써도 되지 않나요?"
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "내각의 이등분선은 마주 보는 변을 어떻게 나눌까?",
+          "covers": [
+            "m2-07-02-a1",
+            "m2-07-02-xc2",
+            "m2-07-02-xc6",
+            "m2-07-02-xo4"
+          ],
+          "markdown": "그러면 $\\overline{BD}=7$이 되어 짧은 변 $\\overline{AB}$ 쪽 조각이 더 길어져. 조각은 맞닿은 변과 짝을 지어, $\\overline{BD}$는 $\\overline{AB}$와, $\\overline{DC}$는 $\\overline{AC}$와 같은 차례로 써. 그래서 긴 변 쪽에 붙은 조각이 더 길고, 두 변의 길이가 다르면 거꾸로 쓴 비와는 같지 않아."
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "내각의 이등분선은 마주 보는 변을 어떻게 나눌까?",
+          "covers": [],
+          "markdown": "그럼 각을 낀 두 변의 길이가 같으면요?"
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "내각의 이등분선은 마주 보는 변을 어떻게 나눌까?",
+          "covers": [
+            "m2-07-02-o3",
+            "m2-07-02-xc3",
+            "m2-07-02-xo3"
+          ],
+          "markdown": "두 변의 비가 $1:1$이니 마주 보는 변도 똑같이 나뉘어 이등분선이 중점을 지나. 이등분선이 마주 보는 변의 중점을 지나는 것은 $\\overline{AB}=\\overline{AC}$일 때뿐이야."
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "왜 두 변의 길이의 비로 나뉠까?",
+          "covers": [],
+          "markdown": "까닭을 보자. $C$를 지나 $\\overline{AD}$에 평행한 직선을 그어 $\\overline{BA}$의 연장선과 만나는 점을 $E$라 할게. $\\triangle ACE$에서 크기가 같은 각을 찾아볼래?"
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "왜 두 변의 길이의 비로 나뉠까?",
+          "covers": [],
+          "markdown": "$\\angle AEC$는 $\\angle BAD$와 동위각, $\\angle ACE$는 $\\angle DAC$와 엇각이에요. $\\angle BAD=\\angle DAC$라서 $\\angle AEC=\\angle ACE$네요."
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "왜 두 변의 길이의 비로 나뉠까?",
+          "covers": [
+            "m2-07-02-c5",
+            "m2-07-02-xc18",
+            "m2-07-02-xo18"
+          ],
+          "markdown": "그래서 $\\triangle ACE$는 이등변삼각형이고 $\\overline{AE}=\\overline{AC}$야. 또 $\\triangle BCE$에서 $\\overline{AD}\\parallel\\overline{EC}$이니 $\\overline{BA}:\\overline{AE}=\\overline{BD}:\\overline{DC}$지. $\\overline{AE}=\\overline{AC}$이므로 $\\overline{AB}:\\overline{AC}=\\overline{BD}:\\overline{DC}$가 나와."
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "왜 두 변의 길이의 비로 나뉠까?",
+          "covers": [],
+          "markdown": "이등분선이 나눈 두 삼각형의 넓이도 같은 비가 돼요?"
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "왜 두 변의 길이의 비로 나뉠까?",
+          "covers": [
+            "m2-07-02-c3",
+            "m2-07-02-xc13",
+            "m2-07-02-xo12"
+          ],
+          "markdown": "$\\triangle ABD$와 $\\triangle ADC$는 꼭짓점 $A$에서 $\\overline{BC}$까지의 높이가 같아. 그래서 넓이의 비는 밑변의 비와 같아 $\\triangle ABD:\\triangle ADC=5:7$이고, 이것은 각을 낀 두 변의 비 $\\overline{AB}:\\overline{AC}$와 같아."
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "왜 두 변의 길이의 비로 나뉠까?",
+          "covers": [],
+          "markdown": "$\\overline{AB}$, $\\overline{AC}$를 밑변으로 봐도 될 것 같아요. $D$는 이등분선 위에 있으니까요."
+        },
+        {
+          "turnId": 19,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "왜 두 변의 길이의 비로 나뉠까?",
+          "covers": [
+            "m2-07-02-xc7",
+            "m2-07-02-xo7",
+            "m2-07-02-xc12",
+            "m2-07-02-xc14"
+          ],
+          "markdown": "맞아. $D$에서 두 변 $AB$, $AC$를 포함하는 직선에 각각 수선을 내리면, 생기는 두 직각삼각형은 빗변 $\\overline{AD}$를 같이 쓰고 $A$의 예각이 같아 합동이야. 그래서 두 수선의 길이가 같고, 이것을 높이로 보면 넓이의 비가 $\\overline{AB}:\\overline{AC}$야. 같은 넓이의 비를 $\\overline{BD}:\\overline{DC}$로도 나타냈으니, 둘을 같다고 놓아도 성질이 나오지. 곧 $\\triangle ABD:\\triangle ADC=\\overline{BD}:\\overline{DC}=\\overline{AB}:\\overline{AC}$야."
+        },
+        {
+          "turnId": 20,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "외각을 이등분하면 어디서 만날까?",
+          "covers": [],
+          "markdown": "**삼각형의 외각의 이등분선의 성질**\n\n$\\angle FAD=\\angle DAC$\n\n$\\overline{AB}=15$, $\\overline{AC}=9$, $\\overline{BC}=8$",
+          "figure": "f3"
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "외각을 이등분하면 어디서 만날까?",
+          "covers": [],
+          "markdown": "이번에는 $\\overline{AB}\\neq\\overline{AC}$인 삼각형에서 $\\angle A$의 외각 $\\angle CAF$를 이등분한 직선이 $\\overline{BC}$의 연장선과 $D$에서 만났어. 두 변의 길이가 같을 때는 조금 뒤에 볼게. 이 그림은 $\\overline{AB}>\\overline{AC}$라 $D$가 $C$ 너머에 있어. 이때 $D$에서 $B$, $C$까지의 거리는 어떤 비일까?"
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "외각을 이등분하면 어디서 만날까?",
+          "covers": [],
+          "markdown": "내각처럼 $\\overline{BD}:\\overline{CD}=15:9=5:3$일 것 같아요. $\\overline{CD}=x$라 하면 $x>0$이고 $(8+x):x=5:3$에서 $x=12$예요."
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "외각을 이등분하면 어디서 만날까?",
+          "covers": [
+            "m2-07-02-c4",
+            "m2-07-02-a3",
+            "m2-07-02-xc19",
+            "m2-07-02-xc24",
+            "m2-07-02-xc20",
+            "m2-07-02-xo20",
+            "m2-07-02-xo23"
+          ],
+          "markdown": "맞아. $\\overline{AB}>\\overline{AC}$이면 긴 변 $\\overline{AB}$ 쪽 끝 $B$가 더 멀어야 하니 $D$는 짧은 변 쪽 $C$ 너머에 생겨. 그래서 $\\overline{BD}=\\overline{BC}+\\overline{CD}$이고 대변의 길이에 $x$를 더해. $x=12$는 양수이고 $8+12=20$, $20:12=15:9$로 맞아. 반대로 $\\overline{AB}<\\overline{AC}$이면 $D$는 $B$ 너머에 생겨 $\\overline{CD}=\\overline{CB}+\\overline{BD}$이니, 더하는 두 조각의 자리가 바뀌어. 까닭도 내각 때와 같아. $C$를 지나 $\\overline{AD}$에 평행한 직선이 $\\overline{AB}$와 만나는 점 $E$에서 $\\overline{AE}=\\overline{AC}=9$, $\\overline{BE}=6$이고, $6:9=8:\\overline{CD}$라서 $\\overline{CD}=12$야."
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "외각을 이등분하면 어디서 만날까?",
+          "covers": [],
+          "markdown": "그럼 $\\overline{AB}=\\overline{AC}$이어도 외각의 이등분선이 $\\overline{BC}$의 연장선과 어디선가 만나겠죠?"
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "외각을 이등분하면 어디서 만날까?",
+          "covers": [
+            "m2-07-02-o4",
+            "m2-07-02-xc25",
+            "m2-07-02-xo24"
+          ],
+          "markdown": "이때는 $\\angle B=\\angle C$라서 외각의 크기가 $\\angle B+\\angle C=2\\angle B$야. 외각의 절반이 $\\angle B$와 같으니 동위각이 같아져, 외각의 이등분선은 $\\overline{BC}$와 평행하고 만나지 않아. 그래서 외각의 이등분선의 성질은 $\\overline{AB}\\neq\\overline{AC}$일 때 써."
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "외각을 이등분하면 어디서 만날까?",
+          "covers": [],
+          "markdown": "$\\overline{AB}=20$, $\\overline{AC}=15$, $\\overline{BC}=14$인 $\\triangle ABC$에서 $\\angle A$의 이등분선이 $\\overline{BC}$와 $D$에서 만날 때 $\\overline{BD}$를 구하고, $D$가 $\\overline{BC}$의 중점이 아닌 까닭을 말해 보자."
+        },
+        {
+          "turnId": 27,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "외각을 이등분하면 어디서 만날까?",
+          "covers": [],
+          "markdown": "$\\overline{BD}=x$라 하면 $0<x<14$이고, $\\overline{BD}:\\overline{DC}=20:15=4:3$이라 $x:(14-x)=4:3$에서 $x=8$이에요. $0<8<14$이므로 처음에 정한 범위에 들어요. 그래서 $\\overline{BD}=8$, $\\overline{DC}=6$이고 $8+6=14$, $8:6=20:15$로 맞아요. $\\overline{AB}$와 $\\overline{AC}$의 길이가 달라서 중점이 아니에요."
+        }
+      ]
+    },
+    "07-03": {
+      "sectionSha256": "03864cc9a281f88b8fb2d2c4194ee7626e067d473baa655f0c44c82676f35e8b",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "평행선은 가로지르는 직선을 어떻게 나눌까?",
+          "covers": [],
+          "markdown": "간격이 같은 평행선 셋을 한 직선이 비스듬히 지나간다고 하자. 그 직선에 생기는 두 조각의 길이는 어떨까?"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "평행선은 가로지르는 직선을 어떻게 나눌까?",
+          "covers": [],
+          "markdown": "비스듬해도 같은 간격 사이를 같은 기울기로 지나니까 두 조각의 길이가 같을 것 같아요."
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "평행선은 가로지르는 직선을 어떻게 나눌까?",
+          "covers": [
+            "m2-07-03-c1",
+            "m2-07-03-o1",
+            "m2-07-03-o3",
+            "m2-07-03-xc4",
+            "m2-07-03-xo1",
+            "m2-07-03-xo8",
+            "m2-07-03-xc7"
+          ],
+          "markdown": "맞아. 평행선 사이의 간격은 평행선에 수직인 방향으로 잰 거리야. 간격이 같으면 가로지르는 직선이 비스듬해도 같은 길이로 나뉘어 두 조각의 비가 $1:1$이 되고, 간격이 다르면 두 조각의 길이도 달라."
+        },
+        {
+          "turnId": 4,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "평행선은 가로지르는 직선을 어떻게 나눌까?",
+          "covers": [],
+          "markdown": "**평행선 사이의 선분의 길이의 비**\n\n$l\\parallel m\\parallel n$\n\n$\\overline{AB}=10$, $\\overline{BC}=14$, $\\overline{DE}=15$",
+          "figure": "f1"
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "example",
+          "lessonTitle": "평행선은 가로지르는 직선을 어떻게 나눌까?",
+          "covers": [],
+          "markdown": "이번엔 두 직선이 이 세 평행선을 가로질러. 이 그림에서 $\\overline{EF}$는 어떻게 구할까?"
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "평행선은 가로지르는 직선을 어떻게 나눌까?",
+          "covers": [],
+          "markdown": "$\\overline{DE}$가 $\\overline{AB}$보다 $5$ 기니까 $\\overline{EF}$도 $\\overline{BC}$보다 $5$ 길어서 $19$ 아닌가요?"
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "평행선은 가로지르는 직선을 어떻게 나눌까?",
+          "covers": [
+            "m2-07-03-c2",
+            "m2-07-03-o2",
+            "m2-07-03-xc2",
+            "m2-07-03-xc3",
+            "m2-07-03-xc23"
+          ],
+          "markdown": "같아지는 건 길이의 차가 아니라 비야. 같은 두 평행선 사이의 조각끼리 대응시키고, 두 직선 모두 같은 평행선에서 시작해 차례대로 쓰면 $\\overline{AB}:\\overline{BC}=\\overline{DE}:\\overline{EF}$야. 그래서 $10:14=15:\\overline{EF}$, $\\overline{EF}=21$이고 두 조각의 차는 $14-10=4$, $21-15=6$으로 달라."
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "aha",
+          "purpose": "example",
+          "lessonTitle": "평행선은 가로지르는 직선을 어떻게 나눌까?",
+          "covers": [],
+          "markdown": "$\\overline{DE}$가 $\\overline{AB}$의 $\\frac{3}{2}$배이고 $\\overline{EF}$도 $\\overline{BC}$의 $\\frac{3}{2}$배네요."
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "평행선은 가로지르는 직선을 어떻게 나눌까?",
+          "covers": [
+            "m2-07-03-xa13",
+            "m2-07-03-xo17"
+          ],
+          "markdown": "그래. $\\overline{AB}:\\overline{DE}=\\overline{BC}:\\overline{EF}$로 놓아도 같은 비례식이야. 한 직선에서 다른 직선으로 갈 때 대응하는 조각마다 같은 배율이 붙는다는 뜻이지. 그래서 한 직선에서 뒤 조각이 더 길면 다른 직선에서도 뒤 조각이 더 길어."
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "평행선은 가로지르는 직선을 어떻게 나눌까?",
+          "covers": [],
+          "markdown": "평행선이 넷이면 어떻게 돼요?"
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "평행선은 가로지르는 직선을 어떻게 나눌까?",
+          "covers": [
+            "m2-07-03-c3",
+            "m2-07-03-xc13",
+            "m2-07-03-xo2",
+            "m2-07-03-xc17",
+            "m2-07-03-xo15"
+          ],
+          "markdown": "조각이 셋씩 생기고 대응하는 조각끼리의 비는 모두 같아. $n$ 아래에 평행선을 하나 더 그어 $\\overline{AC}$ 쪽 셋째 조각이 $12$이면 $\\overline{DF}$ 쪽 셋째 조각은 $18$이야. $10:14:12=15:21:18$이고, 조각을 합친 길이끼리도 같은 비를 이뤄."
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "평행선은 가로지르는 직선을 어떻게 나눌까?",
+          "covers": [],
+          "markdown": "세 직선이 평행하지 않아도 두 직선은 언제나 같은 비로 나뉘겠죠?"
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "평행선은 가로지르는 직선을 어떻게 나눌까?",
+          "covers": [
+            "m2-07-03-o4",
+            "m2-07-03-xo21"
+          ],
+          "markdown": "아니야. $D$와 $E$는 그대로 두고, 직선 $DF$ 위에서 $E$ 너머에 $\\overline{EF'}=15$인 새 점 $F'$을 잡아 $C$와 이어 보자. 그러면 $10:14$와 $15:15$가 다르니, $A$와 $D$, $B$와 $E$, $C$와 $F'$을 잇는 세 직선이 모두 서로 평행할 수는 없어. 평행이라는 조건이 없으면 같은 비를 보장할 수 없어."
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "왜 대응하는 조각의 비가 같을까?",
+          "covers": [],
+          "markdown": "까닭을 보자. $D$를 지나 직선 $AC$에 평행한 직선을 그어 $m$, $n$과 만나는 점을 $G$, $H$라 할게. $\\overline{DG}$와 $\\overline{GH}$는 얼마일까?"
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "왜 대응하는 조각의 비가 같을까?",
+          "covers": [],
+          "markdown": "마주 보는 두 쌍이 평행하니까 평행사변형이 생겨요. 그래서 $\\overline{DG}=\\overline{AB}=10$, $\\overline{GH}=\\overline{BC}=14$예요."
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "왜 대응하는 조각의 비가 같을까?",
+          "covers": [
+            "m2-07-03-a1",
+            "m2-07-03-c5",
+            "m2-07-03-a2",
+            "m2-07-03-xc25"
+          ],
+          "markdown": "맞아. 가로지르는 두 직선이 서로 평행하면 $G$, $H$가 곧 $E$, $F$라서 평행사변형의 대변만으로 대응 조각의 길이가 같아. 이 그림처럼 두 직선이 평행하지 않으면 보조선 $DH$와 직선 $DF$가 $D$에서 갈라져 $\\triangle DHF$가 생겨. $\\overline{GE}\\parallel\\overline{HF}$이니 삼각형에서 평행선의 성질로 $\\overline{DG}:\\overline{GH}=\\overline{DE}:\\overline{EF}$야. 한 직선을 옮겨 첫째 평행선 위의 $D$를 꼭짓점으로 하는 삼각형을 만든 거지. 두 직선이 첫째 평행선 위의 한 점에서 만나 $A$와 $D$가 같은 점이면, 보조선 $DH$가 직선 $AC$와 겹쳐 평행사변형이 생기지 않아. 그때는 보조선을 긋지 않고, 만나는 점에서 두 직선을 셋째 평행선까지 이어 생긴 삼각형을 봐. 둘째 평행선이 그 삼각형의 밑변과 평행하니 삼각형에서 평행선의 성질로 두 직선의 조각의 비가 같아."
+        },
+        {
+          "turnId": 17,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "사다리꼴에서 밑변에 평행한 선분의 길이는?",
+          "covers": [],
+          "markdown": "**사다리꼴에서 평행선과 선분의 길이**\n\n$\\overline{AD}\\parallel\\overline{EF}\\parallel\\overline{BC}$\n\n$\\overline{AD}=10$, $\\overline{BC}=15$, $\\overline{AE}:\\overline{EB}=3:2$",
+          "figure": "f3"
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "사다리꼴에서 밑변에 평행한 선분의 길이는?",
+          "covers": [],
+          "markdown": "$\\overline{AD}$, $\\overline{EF}$, $\\overline{BC}$가 평행한 세 직선이고 두 옆변이 가로지르니까 $\\overline{DF}:\\overline{FC}=\\overline{AE}:\\overline{EB}$예요. 판서에서 $\\overline{AE}:\\overline{EB}=3:2$이니 $\\overline{DF}:\\overline{FC}=3:2$고요."
+        },
+        {
+          "turnId": 19,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "사다리꼴에서 밑변에 평행한 선분의 길이는?",
+          "covers": [
+            "m2-07-03-a3",
+            "m2-07-03-c4"
+          ],
+          "markdown": "맞아. 이제 대각선 $AC$로 둘로 나눠 보자. $\\triangle ABC$에서 $\\overline{EP}=15\\times\\frac{3}{5}=9$, $\\triangle ACD$에서 $\\overline{PF}=10\\times\\frac{2}{5}=4$라서 $\\overline{EF}=9+4=13$이야. $A$를 지나 $\\overline{DC}$에 평행한 선으로 삼각형과 평행사변형을 만들어도 같은 길이가 나와."
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "사다리꼴에서 밑변에 평행한 선분의 길이는?",
+          "covers": [],
+          "markdown": "밑변에 평행한 선분은 두 밑변의 평균인 $\\frac{25}{2}$가 아니에요?"
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "사다리꼴에서 밑변에 평행한 선분의 길이는?",
+          "covers": [
+            "m2-07-03-xo19",
+            "m2-07-03-xo23",
+            "m2-07-03-xc18",
+            "m2-07-03-xc19"
+          ],
+          "markdown": "$13$이니 평균이 아니야. 이 사다리꼴처럼 윗변이 아랫변보다 짧으면, 폭은 짧은 윗변에서 긴 아랫변 쪽으로 옆변을 내려간 비율만큼 늘어나서 $10+(15-10)\\times\\frac{3}{5}=13$이야. 그래서 두 밑변 사이에서 밑변에 평행한 폭은 두 밑변의 길이 사이에 있어."
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "사다리꼴에서 밑변에 평행한 선분의 길이는?",
+          "covers": [],
+          "markdown": "두 대각선이 만나는 점을 지나는 평행선분은요?"
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "사다리꼴에서 밑변에 평행한 선분의 길이는?",
+          "covers": [
+            "m2-07-03-xc26",
+            "m2-07-03-xa28"
+          ],
+          "markdown": "두 대각선의 교점을 $O$, 그 선분이 두 옆변과 만나는 점을 $K$, $L$이라 하자. $\\triangle AOD\\backsim\\triangle COB$라서 $\\overline{AO}:\\overline{OC}=10:15$이고 $\\overline{DO}:\\overline{OB}=10:15$야. 그러면 $\\overline{AO}:\\overline{AC}=\\overline{DO}:\\overline{DB}=10:25$야. $\\triangle AKO\\backsim\\triangle ABC$, $\\triangle DOL\\backsim\\triangle DBC$에 이 비를 쓰면 $\\overline{KO}=15\\times\\frac{10}{25}=6$, $\\overline{OL}=15\\times\\frac{10}{25}=6$으로 교점에서 이등분돼. 윗변을 $a$, 아랫변을 $b$라 하면 같은 까닭으로 $\\overline{AO}:\\overline{AC}=\\overline{DO}:\\overline{DB}=a:(a+b)$이고, 두 반쪽은 모두 $b\\times\\frac{a}{a+b}=\\frac{ab}{a+b}$야. 곧 반쪽의 길이는 $\\frac{ab}{a+b}$이고, 여기서는 $\\frac{ab}{a+b}=\\frac{10\\times15}{10+15}=6$이야."
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "사다리꼴에서 밑변에 평행한 선분의 길이는?",
+          "covers": [],
+          "markdown": "그럼 $\\overline{KL}=12$인데, 이건 평균 $\\frac{25}{2}$보다 짧네요."
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "사다리꼴에서 밑변에 평행한 선분의 길이는?",
+          "covers": [
+            "m2-07-03-xo27"
+          ],
+          "markdown": "맞아. 두 밑변이 $a$, $b$이고 $a<b$이면 $\\overline{AO}:\\overline{OC}=a:b$라서 $\\overline{AO}$가 $\\overline{AC}$의 절반보다 짧아. $\\overline{KO}\\parallel\\overline{BC}$이니 $\\overline{AK}:\\overline{KB}=\\overline{AO}:\\overline{OC}$이고, $K$도 옆변 $AB$의 중점보다 짧은 밑변 쪽에 있어. 옆변의 중점을 지나는 폭은 $a+(b-a)\\times\\frac{1}{2}=\\frac{a+b}{2}$로 두 밑변의 평균이고, 여기서는 $10+(15-10)\\times\\frac{1}{2}=\\frac{25}{2}$야. 폭은 짧은 밑변에서 멀어질수록 커지니 교점을 지나는 폭은 평균보다 짧아."
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "사다리꼴에서 밑변에 평행한 선분의 길이는?",
+          "covers": [],
+          "markdown": "평행한 세 직선을 가로지르는 두 직선에서 한 직선의 조각이 차례로 $8$, $14$이고 다른 직선의 첫 조각이 $12$일 때 둘째 조각을 구하고, 두 조각의 차가 같다고 하면 안 되는 까닭을 말해 보자."
+        },
+        {
+          "turnId": 27,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "사다리꼴에서 밑변에 평행한 선분의 길이는?",
+          "covers": [],
+          "markdown": "둘째 조각의 길이를 $x$라 하면 $x>0$이고 $8:14=12:x$라서 $x=21$이에요. $21$은 양수이고 $8:14=12:21$로 맞아요. 차는 $14-8=6$, $21-12=9$로 달라요. 평행선 사이에서 같아지는 건 조각의 비라서 차로 구하면 안 돼요."
+        }
+      ]
+    },
+    "07-06": {
+      "sectionSha256": "cf72e77db0b069257bc0ffb18414484f972e9419723b10abb5d9edb9007d8fc2",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "닮은 평면도형에서 둘레와 넓이는 어떤 비일까?",
+          "covers": [],
+          "markdown": "**닮은 두 평면도형의 넓이의 비**\n\n작은 직사각형 — 가로 $6$, 세로 $4$\n\n큰 직사각형 — 가로 $15$, 세로 $10$",
+          "figure": "f1"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "닮은 평면도형에서 둘레와 넓이는 어떤 비일까?",
+          "covers": [],
+          "markdown": "두 직사각형은 닮았어. 닮음비를 구하고, 둘레끼리와 넓이끼리는 각각 어떤 비가 되는지 견줘 보자."
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "닮은 평면도형에서 둘레와 넓이는 어떤 비일까?",
+          "covers": [],
+          "markdown": "가로끼리 $6:15=2:5$, 세로끼리 $4:10=2:5$라서 닮음비는 $2:5$예요. 둘레는 $2\\times(6+4)=20$과 $2\\times(15+10)=50$이라 $20:50=2:5$로 닮음비와 같아요."
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "닮은 평면도형에서 둘레와 넓이는 어떤 비일까?",
+          "covers": [
+            "m2-07-06-c1",
+            "m2-07-06-xc1",
+            "m2-07-06-xc4",
+            "m2-07-06-xo1"
+          ],
+          "markdown": "잘 견줬어. 대응변이 모두 같은 배수로 늘어나니 그 변들을 더한 둘레도 같은 배수로 늘어. 그래서 닮은 두 다각형에서 둘레의 길이의 비는 닮음비와 같아. 두 원도 원둘레가 반지름에 정비례하니 마찬가지야. 닮음비를 작은 도형부터 적었으면 둘레의 비도 작은 도형부터 적어."
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "닮은 평면도형에서 둘레와 넓이는 어떤 비일까?",
+          "covers": [],
+          "markdown": "그럼 넓이의 비도 똑같이 $2:5$겠네요?"
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "닮은 평면도형에서 둘레와 넓이는 어떤 비일까?",
+          "covers": [
+            "m2-07-06-c4",
+            "m2-07-06-c8",
+            "m2-07-06-o2",
+            "m2-07-06-xc12"
+          ],
+          "markdown": "넓이를 구해 보면 $6\\times4=24$와 $15\\times10=150$이라 $24:150=4:25$야. 가로와 세로를 모두 $k$배 하면($k>0$) 넓이는 $(k\\times\\text{가로})\\times(k\\times\\text{세로})$라서 처음의 $k^2$배가 되거든. 여기서는 $k=\\frac{5}{2}$라 $24\\times\\frac{25}{4}=150$이지. 그래서 닮음비가 $m:n$이면 넓이의 비는 $m^2:n^2$이고, 닮음비가 $1:1$이 아니면 넓이의 비는 닮음비와 달라."
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "닮은 평면도형에서 둘레와 넓이는 어떤 비일까?",
+          "covers": [],
+          "markdown": "직사각형이 아닌 도형도 그래요? 원 같은 거요."
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "닮은 평면도형에서 둘레와 넓이는 어떤 비일까?",
+          "covers": [
+            "m2-07-06-a2"
+          ],
+          "markdown": "닮은 평면도형은 모든 길이가 같은 배수로 바뀌니, 넓이는 그 배수의 제곱만큼 바뀌어. 안쪽으로 오목하게 들어간 곳이 없는 닮은 두 다각형이면, 한 다각형에서 꼭짓점 하나를 잡아 이웃하지 않은 꼭짓점들에 대각선을 긋고, 다른 다각형에서도 그에 대응하는 꼭짓점에서 같은 방법으로 대각선을 그어 각각 삼각형들로 나눠. 이렇게 생긴 두 삼각형 무리에서 대응하는 삼각형마다 밑변과 높이가 모두 $k$배라 넓이가 $k^2$배이고, 각 다각형의 넓이는 그 삼각형들의 넓이의 합이니 넓이도 $k^2$배야. 원은 반지름이 $k$배이면 넓이가 $\\pi(kr)^2=k^2\\pi r^2$이라 역시 $k^2$배지. 두 원은 언제나 닮았으니 지름의 비가 $2:5$이면 넓이의 비는 $4:25$야. 지름은 $\\frac{5}{2}$배인데 넓이는 $\\frac{25}{4}$배로, 지름의 배수보다 훨씬 커지지."
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "닮은 평면도형에서 둘레와 넓이는 어떤 비일까?",
+          "covers": [],
+          "markdown": "거꾸로 넓이의 비만 알아도 둘레의 비를 알 수 있어요?"
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "닮은 평면도형에서 둘레와 넓이는 어떤 비일까?",
+          "covers": [
+            "m2-07-06-xa24",
+            "m2-07-06-xc22",
+            "m2-07-06-xo21"
+          ],
+          "markdown": "두 도형이 닮았다면 돼. 넓이의 비가 $9:64$이면 $3^2:8^2$이니 닮음비는 $3:8$이고, 둘레의 비도 $3:8$이야. 다만 닮았는지부터 확인해야 해. 닮지 않은 두 도형은 둘레의 비만 보고 넓이의 비를 정할 수 없어."
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "지도에서 길이와 넓이는 어떻게 줄어들까?",
+          "covers": [
+            "m2-07-06-c2",
+            "m2-07-06-a1",
+            "m2-07-06-xc2",
+            "m2-07-06-xo2",
+            "m2-07-06-xa6"
+          ],
+          "markdown": "이번에는 지도야. 실제 도형을 일정한 비율로 줄여서 그린 그림을 **축도**라고 해. 모든 길이를 같은 비율로 줄이고 각의 크기는 그대로 두니, 지도 같은 축도는 실제 도형과 닮은 도형이야."
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "example",
+          "lessonTitle": "지도에서 길이와 넓이는 어떻게 줄어들까?",
+          "covers": [],
+          "markdown": "실제로 $60\\,\\mathrm{m}$인 길을 축도에 $3\\,\\mathrm{cm}$로 그렸다면, 몇 분의 일로 줄여 그린 걸까?"
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "지도에서 길이와 넓이는 어떻게 줄어들까?",
+          "covers": [],
+          "markdown": "$3\\div60$이니까 $\\frac{1}{20}$로 줄인 거예요."
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "지도에서 길이와 넓이는 어떻게 줄어들까?",
+          "covers": [
+            "m2-07-06-c3",
+            "m2-07-06-xc3",
+            "m2-07-06-xo5",
+            "m2-07-06-xa5"
+          ],
+          "markdown": "두 길이의 단위가 달라. 먼저 단위를 같게 맞추면 $60\\,\\mathrm{m}=6000\\,\\mathrm{cm}$이니 $3\\div6000=\\frac{1}{2000}$이야. 이렇게 단위를 맞춘 뒤 축도에서의 길이를 실제 길이로 나눈 비율을 **축척**이라고 해."
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "example",
+          "lessonTitle": "지도에서 길이와 넓이는 어떻게 줄어들까?",
+          "covers": [],
+          "markdown": "그러면 이 축도에서 $7\\,\\mathrm{cm}$인 길은 실제로 몇 m예요?"
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "지도에서 길이와 넓이는 어떻게 줄어들까?",
+          "covers": [
+            "m2-07-06-c7",
+            "m2-07-06-xc6",
+            "m2-07-06-xc14"
+          ],
+          "markdown": "실제 길이는 축도에서의 길이를 축척으로 나눈 값이야. $7\\div\\frac{1}{2000}=14000\\,(\\mathrm{cm})$이니 $140\\,\\mathrm{m}$지. 실제 길이는 양수이고, 다시 줄이면 $14000\\times\\frac{1}{2000}=7$로 처음 길이가 나와. 축척이 $\\frac{1}{n}$이면 같은 단위로 잴 때 실제 길이는 축도 길이의 $n$배인 셈이야. 거꾸로 축도에 그릴 길이는 실제 길이에 축척을 곱해 구해."
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "지도에서 길이와 넓이는 어떻게 줄어들까?",
+          "covers": [],
+          "markdown": "축척이 $\\frac{1}{500}$인 지도에 같은 길을 그리면요?"
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "지도에서 길이와 넓이는 어떻게 줄어들까?",
+          "covers": [
+            "m2-07-06-a3"
+          ],
+          "markdown": "같은 $60\\,\\mathrm{m}$ 길을 $6000\\times\\frac{1}{500}=12\\,(\\mathrm{cm})$로 그려. $\\frac{1}{2000}$인 축도의 $3\\,\\mathrm{cm}$보다 길지. 실제 길이를 더 작은 수로 나누니까, 축척을 모두 $\\frac{1}{n}$ 꼴로 나타내면 분모가 작을수록 같은 땅을 크게 그려."
+        },
+        {
+          "turnId": 19,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "지도에서 길이와 넓이는 어떻게 줄어들까?",
+          "covers": [],
+          "markdown": "길이를 $\\frac{1}{2000}$로 줄였으니 땅의 넓이도 $\\frac{1}{2000}$로 그려지겠네요?"
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "지도에서 길이와 넓이는 어떻게 줄어들까?",
+          "covers": [
+            "m2-07-06-o4",
+            "m2-07-06-xc21"
+          ],
+          "markdown": "넓이는 길이 배율을 제곱해야 해. 가로와 세로가 둘 다 $\\frac{1}{2000}$배가 되니 넓이는 $\\frac{1}{2000^2}$배로 그려져. 그래서 축도에서 $5\\,\\mathrm{cm}^2$인 땅은 실제로 $5\\times2000^2=20000000\\,(\\mathrm{cm}^2)$이고, $1\\,\\mathrm{m}^2=10000\\,\\mathrm{cm}^2$이니 $2000\\,\\mathrm{m}^2$야. 실제 넓이는 양수이고, 다시 줄이면 $20000000\\times\\frac{1}{2000^2}=5$로 처음 넓이가 나와."
+        },
+        {
+          "turnId": 21,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "닮은 입체도형에서 겉넓이와 부피는 어떤 비일까?",
+          "covers": [],
+          "markdown": "**닮은 두 입체도형의 부피의 비**\n\n작은 정육면체 — 한 모서리 $4$\n\n큰 정육면체 — 한 모서리 $10$",
+          "figure": "f2"
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "닮은 입체도형에서 겉넓이와 부피는 어떤 비일까?",
+          "covers": [],
+          "markdown": "두 정육면체의 닮음비는 $4:10=2:5$야. 겉넓이끼리와 부피끼리는 각각 어떤 비가 될까?"
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "닮은 입체도형에서 겉넓이와 부피는 어떤 비일까?",
+          "covers": [],
+          "markdown": "겉넓이는 면 여섯 개의 넓이를 더한 거죠. 면 하나가 $4\\times4=16$과 $10\\times10=100$이니 겉넓이는 $16\\times6=96$과 $100\\times6=600$, $96:600=4:25$예요."
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "닮은 입체도형에서 겉넓이와 부피는 어떤 비일까?",
+          "covers": [
+            "m2-07-06-c5",
+            "m2-07-06-xc5",
+            "m2-07-06-xc13",
+            "m2-07-06-xa7",
+            "m2-07-06-xo7",
+            "m2-07-06-o1",
+            "m2-07-06-o3"
+          ],
+          "markdown": "맞아. 입체의 겉면을 모두 합친 넓이가 겉넓이이고, 입체가 차지한 공간의 크기가 부피야. 닮은 입체에서는 면마다 넓이가 닮음비의 제곱만큼 바뀌니 그 합인 겉넓이의 비도 $m^2:n^2$이야. 닮은 각기둥의 밑면끼리도 넓이의 비는 닮음비의 제곱이고, 닮은 원기둥의 밑면의 둘레는 길이라서 닮음비 그대로야."
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "닮은 입체도형에서 겉넓이와 부피는 어떤 비일까?",
+          "covers": [],
+          "markdown": "그럼 부피의 비도 겉넓이처럼 $4:25$예요?"
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "닮은 입체도형에서 겉넓이와 부피는 어떤 비일까?",
+          "covers": [
+            "m2-07-06-c6",
+            "m2-07-06-xc15",
+            "m2-07-06-xo17"
+          ],
+          "markdown": "부피는 $4^3=64$와 $10^3=1000$이라 $64:1000=8:125$야. 이 정육면체의 부피는 세 모서리 길이의 곱이고, 세 모서리가 모두 $\\frac{5}{2}$배가 되니 부피는 $\\left(\\frac{5}{2}\\right)^3=\\frac{125}{8}$배가 되는 거지. 닮은 두 기둥이라면 밑면은 닮은 평면도형이라 밑면의 넓이가 $k^2$배, 높이가 $k$배이고, 기둥의 부피는 밑면의 넓이와 높이의 곱이니 $k^2\\times k=k^3$배야. 뿔은 그 곱에 $\\frac{1}{3}$을 곱하니 마찬가지지. 그래서 닮음비가 $m:n$이면 부피의 비는 $m^3:n^3$이야. 닮음비가 $1:1$이면 겉넓이의 비와 부피의 비가 모두 $1:1$이고, 닮음비가 $1:1$이 아니면 제곱한 비와 세제곱한 비라 두 비가 서로 달라."
+        },
+        {
+          "turnId": 27,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "닮은 입체도형에서 겉넓이와 부피는 어떤 비일까?",
+          "covers": [],
+          "markdown": "겉넓이의 비만 알아도 부피의 비를 구할 수 있어요?"
+        },
+        {
+          "turnId": 28,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "닮은 입체도형에서 겉넓이와 부피는 어떤 비일까?",
+          "covers": [
+            "m2-07-06-a4",
+            "m2-07-06-xc10",
+            "m2-07-06-xc11",
+            "m2-07-06-xc16",
+            "m2-07-06-xc17"
+          ],
+          "markdown": "닮은 입체라면 돼. 겉넓이의 비가 $16:49$이면 $16:49=4^2:7^2$이니 닮음비는 $4:7$이고, 부피의 비는 $4^3:7^3=64:343$이야. 거꾸로 부피의 비가 $1:64$이면 $1:64=1^3:4^3$이니 닮음비는 $1:4$, 겉넓이의 비는 $1:16$이지. 제곱이나 세제곱 하기 전의 양수를 찾는 거야."
+        },
+        {
+          "turnId": 29,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "닮은 입체도형에서 겉넓이와 부피는 어떤 비일까?",
+          "covers": [],
+          "markdown": "닮음비가 $3:5$인 닮은 두 삼각기둥의 겉넓이의 비와 부피의 비를 구하고, 축척이 $\\frac{1}{2000}$인 축도에서 땅의 넓이는 실제 넓이의 몇 분의 일로 그려지는지 말해 보자."
+        },
+        {
+          "turnId": 30,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "닮은 입체도형에서 겉넓이와 부피는 어떤 비일까?",
+          "covers": [],
+          "markdown": "겉넓이의 비는 $9:25$, 부피의 비는 $27:125$예요. 축도에서는 가로와 세로가 둘 다 줄어서 넓이가 $\\frac{1}{2000^2}=\\frac{1}{4000000}$로 그려져요."
+        }
+      ]
     }
   }
 }
