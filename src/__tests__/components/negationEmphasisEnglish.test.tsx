@@ -100,12 +100,23 @@ describe("`EnglishUnderlineText` 의 발문 굵은 밑줄", () => {
         question={{
           type: "어법",
           prompt:
-            "다음 글의 밑줄 친 부분 중, 어법상 <u>틀린</u> 것은?\nThey ①<u>would</u> not come.",
+            "다음 글의 밑줄 친 부분 중, 어법상 적절하지 <u>않은</u> 것은?\nThey ①<u>would</u> not come.",
         }}
       />,
     );
-    expect(bold(grammar.container)).toEqual(["틀린"]);
-    expect(underlined(grammar.container)).toEqual(["틀린", "would"]);
+    expect(bold(grammar.container)).toEqual(["않은"]);
+    expect(underlined(grammar.container)).toEqual(["않은", "would"]);
+    // «어법상 틀린 것은?»의 «틀린»은 부정어가 아니다(원장님 2026-12-08) — 읽기가 감싼 밑줄만 그대로
+    const wrong = render(
+      <EnglishPromptText
+        question={{
+          type: "어법",
+          prompt: "다음 글의 밑줄 친 부분 중, 어법상 <u>틀린</u> 것은?",
+        }}
+      />,
+    );
+    expect(bold(wrong.container)).toEqual([]);
+    expect(underlined(wrong.container)).toEqual(["틀린"]);
   });
 });
 

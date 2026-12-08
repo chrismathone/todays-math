@@ -488,13 +488,9 @@ describe("[EnglishEditor] 읽기 모양 · 칸 높이 · 글꼴 (원장님 2026-
   it("어법의 <u> 표기는 밑줄로 그린다 — 꺾쇠 글자가 화면에 없고, 번호뿐인 보기는 보기 줄을 찍지 않는다(지면과 같은 규칙)", async () => {
     const card = await openGrammar();
     expect(card.textContent).not.toContain("<u>");
-    // 발문의 부정어(«틀린»)는 굵은 밑줄 `u > strong` — 지문 밑줄만 센다(원장님 2026-12-08 · `lib/promptNegation.ts`)
-    expect(
-      [...card.querySelectorAll("u strong")].map((node) => node.textContent),
-    ).toEqual(["틀린"]);
-    const underlined = [...card.querySelectorAll("u")]
-      .filter((u) => !u.querySelector("strong"))
-      .map((u) => u.textContent);
+    const underlined = [...card.querySelectorAll("u")].map(
+      (u) => u.textContent,
+    );
     expect(underlined).toEqual([
       "took turns",
       "recorded",
