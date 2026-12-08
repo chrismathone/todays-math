@@ -10,10 +10,20 @@
  * DB 는 `query` 하나(+ 트랜잭션)만 받는다 — 운영은 Prisma `$queryRawUnsafe`, 시험은 PGlite.
  * 🔴 파라미터마다 형을 붙인다 — Prisma 6 은 문자열을 TEXT, 정수를 INT8, null 을 UNKNOWN 으로 보내고
  * 문맥으로 형을 추론하게 두지 않는다(20 번 문서 2026-11-25). 시간은 ISO 글로 보내고 글로 받는다.
+ *
+ * «지점 없음»(원장님 2026-12-08): 지점 없는 최고관리자가 올린 시험지 묶음. 이 파일의 «지점»(`branchId` 인자 ·
+ * `TrendRowWrite.branchId` · 돌려주는 `branchId`)은 **글자 열쇠**(지점 id 또는 `none`)이고, 칸(`branch_id`)에는
+ * `examBranchIdOfKey` 로 바꿔 NULL 을 적는다. 지점 칸을 맞출 때는 `=` 가 아니라 `IS NOT DISTINCT FROM`
+ * (NULL 끼리 같다 · NULL 과 지점은 다르다) — `=` 로 두면 «지점 없음» 줄이 하나도 안 고른다.
  */
 import type { TrendBranchOption } from "@/contracts/examAnalysisTrends.contract";
 
 import { INSIGHT_PERIOD } from "./insightBatch";
+import {
+  EXAM_NO_BRANCH_KEY,
+  EXAM_NO_BRANCH_LABEL,
+  examBranchIdOfKey,
+} from "./noBranch";
 import {
   addInsightUsage,
   insightMarkId,
@@ -40,6 +50,7 @@ export interface TrendDatabase extends TrendSql {
 /** 표에 쓸 한 줄 — 학교별 줄 · 인사이트 칸 · 표시 줄이 같은 꼴 */
 export interface TrendRowWrite {
   id: string;
+  /** 글자 열쇠 — 지점 id 또는 `none`(«지점 없음» → 칸은 NULL) */
   branchId: string;
   subject: string;
   grade: string;
@@ -60,7 +71,14 @@ const ISO = (col: string) => `to_char(${col}, 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`;
 
 const json = (v: object | null) => (v == null ? null : JSON.stringify(v));
 
-/** 같은 id 면 덮는다(다른 지점의 줄은 덮지 않는다) */
+/** 지점 칸 = 이 열쇠의 지점(«지점 없음»이면 NULL) — `$n` 에는 `examBranchIdOfKey` 값을 넘긴다 */
+const SAME_BRANCH = (col: string, n: number) =>
+  `${col} IS NOT DISTINCT FROM $${n}::uuid`;
+/** 지점 칸 → 글자 열쇠(NULL 이면 `none`) — 상수는 형을 붙인 글로 박는다(파라미터 아님) */
+const BRANCH_KEY = (col: string) =>
+  `coalesce(${col}::text, '${EXAM_NO_BRANCH_KEY}'::text)`;
+
+/** 같은 id 면 덮는다(다른 지점의 줄은 덮지 않는다 — «지점 없음»과 지점도 서로 덮지 않는다) */
 export async function upsertTrendRow(
   db: TrendSql,
   row: TrendRowWrite,
@@ -81,11 +99,11 @@ export async function upsertTrendRow(
        "ai_insight" = EXCLUDED."ai_insight",
        "sample_size" = EXCLUDED."sample_size",
        "updated_at" = EXCLUDED."updated_at"
-     WHERE ${TABLE}."branch_id" = EXCLUDED."branch_id"
+     WHERE ${TABLE}."branch_id" IS NOT DISTINCT FROM EXCLUDED."branch_id"
      RETURNING "id"`,
     [
       row.id,
-      row.branchId,
+      examBranchIdOfKey(row.branchId),
       row.subject,
       row.grade,
       row.period,
@@ -109,10 +127,10 @@ async function rowsWithPrefix<T extends object>(
 ): Promise<T[]> {
   return db.query<T>(
     `SELECT ${columns} FROM ${TABLE}
-      WHERE "branch_id" = $1::uuid AND "subject" = ${SUBJECT(2)}
+      WHERE ${SAME_BRANCH(`"branch_id"`, 1)} AND "subject" = ${SUBJECT(2)}
         AND starts_with("id", $3::text)
       ORDER BY "id"`,
-    [branchId, subject, prefix],
+    [examBranchIdOfKey(branchId), subject, prefix],
   );
 }
 
@@ -164,14 +182,14 @@ export function listSchoolTrendRows(
             "sample_size" AS "sampleSize", "trend_data" AS "trendData",
             "trend_summary" AS "trendSummary"
        FROM ${TABLE}
-      WHERE "branch_id" = $1::uuid AND "subject" = ${SUBJECT(2)}
+      WHERE ${SAME_BRANCH(`"branch_id"`, 1)} AND "subject" = ${SUBJECT(2)}
         AND "period" <> $3::text
         AND ($4::text IS NULL OR strpos(coalesce("school_name", ''), $4::text) > 0)
         AND ($5::text IS NULL OR "grade" = $5::text)
       ORDER BY "updated_at" DESC, "id"
       LIMIT 50`,
     [
-      args.branchId,
+      examBranchIdOfKey(args.branchId),
       args.subject,
       args.excludePeriod,
       args.schoolName ? args.schoolName : null,
@@ -211,9 +229,9 @@ export async function removeTrendRows(
   if (ids.length === 0) return;
   await db.query(
     `DELETE FROM ${TABLE}
-      WHERE "branch_id" = $1::uuid AND "id" = ANY($2::text[])
+      WHERE ${SAME_BRANCH(`"branch_id"`, 1)} AND "id" = ANY($2::text[])
       RETURNING "id"`,
-    [branchId, [...ids]],
+    [examBranchIdOfKey(branchId), [...ids]],
   );
 }
 
@@ -221,29 +239,45 @@ export async function removeTrendRows(
 
 /**
  * 분석이 끝난 시험지가 있는 지점 — 가장 최근에 분석이 끝난 지점부터(그 첫째가 최고관리자의 처음 값).
- * 분석 중 · 실패한 시험지는 세지도 차례에 넣지도 않는다.
+ * 분석 중 · 실패한 시험지는 세지도 차례에 넣지도 않는다. 지점 칸이 빈 시험지는 «지점 없음» 한 줄(`none`).
  */
 export async function listAnalyzedBranches(
   db: TrendSql,
   subject: string,
 ): Promise<TrendBranchOption[]> {
-  return db.query<TrendBranchOption>(
-    `SELECT b."id"::text AS "id", b."name" AS "name",
+  const rows = await db.query<{
+    id: string | null;
+    name: string | null;
+    paperCount: number;
+  }>(
+    `SELECT p."branch_id"::text AS "id", max(b."name") AS "name",
             count(*)::int AS "paperCount"
        FROM "mathlab_exam_paper" p
-       JOIN "branch" b ON b."id" = p."branch_id"
+       LEFT JOIN "branch" b ON b."id" = p."branch_id"
       WHERE p."subject" = ${SUBJECT(1)}
         AND p."status" = $2::text::"mathlab_exam_paper_status"
-      GROUP BY b."id", b."name"
-      ORDER BY max(p."updated_at") DESC, b."name", b."id"`,
+        AND (p."branch_id" IS NULL OR b."id" IS NOT NULL)
+      GROUP BY p."branch_id"
+      ORDER BY max(p."updated_at") DESC, max(b."name"), p."branch_id"`,
     [subject, "COMPLETED"],
+  );
+  return rows.map((r) =>
+    r.id === null
+      ? {
+          id: EXAM_NO_BRANCH_KEY,
+          name: EXAM_NO_BRANCH_LABEL,
+          paperCount: r.paperCount,
+        }
+      : { id: r.id, name: r.name ?? "", paperCount: r.paperCount },
   );
 }
 
+/** 지점 이름 — «지점 없음»(`none`)은 그 이름, 없는 지점은 null */
 export async function loadBranchName(
   db: TrendSql,
   branchId: string,
 ): Promise<string | null> {
+  if (branchId === EXAM_NO_BRANCH_KEY) return EXAM_NO_BRANCH_LABEL;
   const [row] = await db.query<{ name: string }>(
     `SELECT "name" FROM "branch" WHERE "id" = $1::uuid`,
     [branchId],
@@ -257,7 +291,7 @@ const MARK_PREFIX = "insight-mark:";
 
 /**
  * 지점마다 시험지 수와 가장 늦은 변경 시각 — 시험지가 다 지워져도 표시 줄이 있는 지점은 0장으로 나온다
- * (그래야 남은 인사이트 칸 · 학교별 줄을 걷는다).
+ * (그래야 남은 인사이트 칸 · 학교별 줄을 걷는다). 지점 칸이 빈 시험지 · 표시 줄은 «지점 없음»(`none`) 한 갈래.
  */
 export async function listBranchPaperStates(
   db: TrendSql,
@@ -269,20 +303,21 @@ export async function listBranchPaperStates(
     lastPaperUpdatedAt: string | null;
   }>(
     `WITH p AS (
-       SELECT "branch_id", count(*)::int AS n, max("updated_at") AS last
+       SELECT ${BRANCH_KEY(`"branch_id"`)} AS "key", count(*)::int AS n,
+              max("updated_at") AS last
          FROM "mathlab_exam_paper"
         WHERE "subject" = ${SUBJECT(1)}
-        GROUP BY "branch_id"
+        GROUP BY 1
      ), m AS (
-       SELECT DISTINCT "branch_id" FROM ${TABLE}
+       SELECT DISTINCT ${BRANCH_KEY(`"branch_id"`)} AS "key" FROM ${TABLE}
         WHERE "subject" = ${SUBJECT(1)} AND "period" = $2::text
           AND starts_with("id", $3::text)
      )
-     SELECT b."branch_id"::text AS "branchId",
+     SELECT b."key" AS "branchId",
             coalesce(p.n, 0)::int AS "paperCount",
             ${ISO("p.last")} AS "lastPaperUpdatedAt"
-       FROM (SELECT "branch_id" FROM p UNION SELECT "branch_id" FROM m) b
-       LEFT JOIN p ON p."branch_id" = b."branch_id"
+       FROM (SELECT "key" FROM p UNION SELECT "key" FROM m) b
+       LEFT JOIN p ON p."key" = b."key"
       ORDER BY 1`,
     [subject, INSIGHT_PERIOD, MARK_PREFIX],
   );
@@ -295,16 +330,16 @@ export async function listBranchPaperStates(
   }));
 }
 
-/** 지점 id → 표시 줄(읽을 수 없는 줄은 없는 것으로 — 다음에 다시 돈다) */
+/** 지점 열쇠(지점 id · `none`) → 표시 줄(읽을 수 없는 줄은 없는 것으로 — 다음에 다시 돈다) */
 export async function loadInsightMarks(
   db: TrendSql,
   subject: string,
 ): Promise<Map<string, InsightMark>> {
   const rows = await db.query<{ branchId: string; trendData: unknown }>(
-    `SELECT "branch_id"::text AS "branchId", "trend_data" AS "trendData"
+    `SELECT ${BRANCH_KEY(`"branch_id"`)} AS "branchId", "trend_data" AS "trendData"
        FROM ${TABLE}
       WHERE "subject" = ${SUBJECT(1)} AND "period" = $2::text
-        AND "id" = $3::text || "branch_id"::text || ':' || $1::text`,
+        AND "id" = $3::text || ${BRANCH_KEY(`"branch_id"`)} || ':' || $1::text`,
     [subject, INSIGHT_PERIOD, MARK_PREFIX],
   );
   const marks = new Map<string, InsightMark>();

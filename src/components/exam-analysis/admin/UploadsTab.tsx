@@ -17,6 +17,10 @@ import {
   type UploadSortKey,
   type UploadStatus,
 } from "@/lib/exam-analysis/admin/examUploads";
+import {
+  EXAM_NO_BRANCH_KEY,
+  EXAM_NO_BRANCH_LABEL,
+} from "@/lib/exam-analysis/noBranch";
 import { EXAM_UPLOAD_DELETE_MAX } from "@/contracts/examAnalysisAdmin.contract";
 
 import pager from "../ExamAnalysisView.module.css";
@@ -71,6 +75,7 @@ export function UploadsTab({ notify }: { notify: Notify }) {
 
   const items = useMemo(() => data?.items ?? [], [data]);
   const branches = data?.branches ?? [];
+  const hasNoBranch = items.some((i) => i.branchId === null);
 
   const grades = useMemo(() => uploadGradeOptions(items), [items]);
   const counts = useMemo(() => mapCounts(items), [items]);
@@ -221,6 +226,12 @@ export function UploadsTab({ notify }: { notify: Notify }) {
                     {b.name}
                   </option>
                 ))}
+                {/* 지점 없는 최고관리자가 올린 시험지가 있을 때만(원장님 2026-12-08) */}
+                {hasNoBranch && (
+                  <option value={EXAM_NO_BRANCH_KEY}>
+                    {EXAM_NO_BRANCH_LABEL}
+                  </option>
+                )}
               </select>
             </span>
             <span className={lib.filterField}>

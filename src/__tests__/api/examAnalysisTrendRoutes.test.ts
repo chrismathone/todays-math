@@ -320,6 +320,61 @@ describe("🔴 라우트 — 관문과 지점(바탕의 examAnalysisActor)", () 
       expect(res.status).toBe(404);
   });
 
+  it("🔴 최고관리자 — `branch=none` 이면 «지점 없음» 시험지로 집계 · 인사이트 칸 · 학교별 목록도 «지점 없음» 줄(원장님 2026-12-08)", async () => {
+    h.tables.paper.push(
+      paper({ id: "pN", branchId: null, teacherId: users.admin }),
+    );
+    h.tables.analysis.push(analysisRow("aN", "pN", 5));
+    h.account = who("admin");
+    const d = await dashboardOf(
+      await trends.GET(
+        get("/api/exam-analysis/trends?mode=dashboard&branch=none"),
+      ),
+    );
+    expect(d.stats).toMatchObject({ totalExams: 1, totalQuestions: 5 });
+    await insights.GET(get("/api/exam-analysis/trends/insights?branch=none"));
+    expect(h.sql.loadInsightRow).toHaveBeenCalledWith(
+      expect.anything(),
+      insightRowId("none", "MATH", { grade: "", schoolKey: null }),
+    );
+    await trends.GET(get("/api/exam-analysis/trends?branch=none"));
+    expect(h.sql.listSchoolTrendRows).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ branchId: "none" }),
+    );
+    // «지점 없음»을 주소로 다시 열면 고르기 목록에 없어도 지금 자리로 선다
+    h.sql.loadBranchName.mockImplementation(async (_db, id: string) =>
+      id === "none" ? "지점 없음" : id === A ? "가지점" : null,
+    );
+    const br = await branches.GET(
+      get("/api/exam-analysis/trends/branches?branch=none"),
+    );
+    expect(
+      trendBranchesResponseSchema.parse(await br.json()).data,
+    ).toMatchObject({
+      canPick: true,
+      current: { id: "none", name: "지점 없음" },
+    });
+  });
+
+  it("🔴 원장 · 강사가 `branch=none` 을 보내도 자기 지점 — «지점 없음» 시험지는 세지 않는다", async () => {
+    h.tables.paper.push(
+      paper({ id: "pN", branchId: null, teacherId: users.admin }),
+    );
+    h.tables.analysis.push(analysisRow("aN", "pN", 5));
+    for (const kind of ["owner", "teacher"] as const) {
+      h.account = who(kind);
+      const d = await dashboardOf(
+        await trends.GET(
+          get("/api/exam-analysis/trends?mode=dashboard&branch=none"),
+        ),
+      );
+      expect(d.stats).toMatchObject({ totalExams: 1, totalQuestions: 2 });
+    }
+    expect((await loadTrendPapers(A)).map((p) => p.id)).not.toContain("pN");
+    expect((await loadTrendPapers("none")).map((p) => p.id)).toEqual(["pN"]);
+  });
+
   it("지점 없는 계정(최고관리자 아님)은 403", async () => {
     h.account = { ...who("teacher"), branchId: null };
     const res = await trends.GET(
@@ -437,6 +492,46 @@ describe("cron — 5분마다(vercel.json) · CRON_SECRET", () => {
         costNanoUsd: 10_020_000,
       }),
     });
+  });
+
+  it("🔴 «지점 없음» 묶음도 한 갈래로 돈다 — 그 시험지만 읽고 줄은 `none` 열쇠로 둔다", async () => {
+    vi.stubEnv("CRON_SECRET", SECRET);
+    h.tables.paper.push(
+      paper({ id: "pN", branchId: null, teacherId: users.admin }),
+    );
+    h.tables.analysis.push(analysisRow("aN", "pN", 4));
+    h.sql.listBranchPaperStates.mockResolvedValue([
+      { branchId: "none", paperCount: 1, lastPaperUpdatedAt: t0 },
+    ]);
+    h.callClaude.mockResolvedValue({
+      text: JSON.stringify(GOOD),
+      model: "claude-sonnet-5-5",
+      stopReason: "end_turn",
+      usage: USAGE,
+      costNanoUsd: 10_020_000,
+      elapsedMs: 7000,
+    });
+    const body = insightCronResponseSchema.parse(
+      await (await call()).json(),
+    ).data;
+    expect(body.branches).toEqual([
+      expect.objectContaining({ branchId: "none", outcome: "done" }),
+    ]);
+    expect(h.sql.claimInsightBranch).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ branchId: "none" }),
+    );
+    const saved = h.sql.upsertTrendRow.mock.calls.map((c) => c[1]);
+    expect(saved.length).toBeGreaterThan(0);
+    expect(saved.every((row) => row.branchId === "none")).toBe(true);
+    expect(
+      saved.every((row) => (row.id as string).includes(":none:MATH")),
+    ).toBe(true);
+    // 학교별 집계가 읽은 시험지는 «지점 없음» 것 하나 — 지점 시험지가 섞이지 않는다
+    const school = saved.find((row) =>
+      (row.id as string).startsWith("school:"),
+    );
+    expect(school?.sampleSize).toBe(1);
   });
 
   it("AI 가 실패하면 규칙 기반 글로 저장하고, 실패한 호출의 토큰도 센다", async () => {

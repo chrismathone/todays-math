@@ -64,6 +64,8 @@ import * as results from "@/app/api/exam-analysis/[id]/results/route";
 import * as question from "@/app/api/exam-analysis/[id]/questions/[questionNumber]/route";
 import * as schoolSearch from "@/app/api/exam-analysis/school-search/route";
 import * as nearby from "@/app/api/exam-analysis/nearby-count/route";
+import * as paperFiles from "@/app/api/exam-analysis/[id]/files/route";
+import * as sectionImage from "@/app/api/exam-analysis/[id]/upload-section-image/route";
 import { ExamClaudeError } from "@/lib/exam-analysis/claudeTransport";
 
 const A = "a0000000-0000-4000-8000-00000000000a";
@@ -257,7 +259,7 @@ describe("범위 — 같은 지점끼리 · 다른 지점은 없다", () => {
     expect(await get("q=누리")).toEqual(["pA2"]);
   });
 
-  it("최고관리자는 모든 지점 · 지점 없으면 올리기 불가로 알린다", async () => {
+  it("최고관리자는 모든 지점 · 지점이 없어도 올릴 수 있다(원장님 2026-12-08)", async () => {
     h.account = who("admin");
     const body = await (
       await list.GET(req("GET", "/api/exam-analysis"))
@@ -267,6 +269,15 @@ describe("범위 — 같은 지점끼리 · 다른 지점은 없다", () => {
       "pA2",
       "pB",
     ]);
+    expect(body.meta.canUpload).toBe(true);
+  });
+
+  it("지점 없는 일반 계정 — 빈 목록 · 올리기 불가로 알린다", async () => {
+    h.account = { ...who("teacher"), branchId: null, branchRole: null };
+    const body = await (
+      await list.GET(req("GET", "/api/exam-analysis"))
+    ).json();
+    expect(body.data).toEqual([]);
     expect(body.meta.canUpload).toBe(false);
   });
 
@@ -412,8 +423,51 @@ describe("올리기", () => {
     ).toBe(400);
   });
 
-  it("🔴 지점 없는 계정(최고관리자)은 403 — 문장 그대로", async () => {
+  it("🔴 지점 없는 최고관리자 — 서명 주소는 «지점 없음» 폴더 · 시험지는 지점 칸이 빈 채로(원장님 2026-12-08)", async () => {
     h.account = who("admin");
+    const urls = await uploadUrls.POST(
+      req("POST", "/api/exam-analysis/signed-upload-urls", {
+        files: [{ name: "a.pdf", type: "application/pdf", size: 10 }],
+      }),
+    );
+    expect(urls.status).toBe(200);
+    const key = (await urls.json()).data[0].key as string;
+    expect(key).toMatch(/^exam-analysis\/none\/[0-9a-f-]{36}\.pdf$/);
+    const res = await list.POST(
+      req("POST", "/api/exam-analysis", {
+        title: "가람중 2026 2학기 기말",
+        grade: "중2",
+        fileKeys: [key],
+      }),
+    );
+    expect(res.status).toBe(201);
+    const { id } = (await res.json()).data;
+    expect(h.tables.paper.find((p) => p.id === id)).toMatchObject({
+      branchId: null,
+      teacherId: users.admin,
+      status: "PENDING",
+    });
+  });
+
+  it("🔴 지점 없는 최고관리자도 지점 폴더의 키 · 지점 사람도 «지점 없음» 폴더의 키는 못 쓴다", async () => {
+    h.account = who("admin");
+    const noneKey = `exam-analysis/none/33333333-3333-4333-8333-333333333333.pdf`;
+    const make = (fileKeys: string[]) =>
+      list.POST(
+        req("POST", "/api/exam-analysis", {
+          title: "t",
+          grade: "중1",
+          fileKeys,
+        }),
+      );
+    expect((await make([keyA1])).status).toBe(400);
+    h.account = who("teacher");
+    expect((await make([noneKey])).status).toBe(400);
+    expect(h.storage.read).not.toHaveBeenCalled();
+  });
+
+  it("🔴 지점 없는 일반 계정은 403 — 문장 그대로", async () => {
+    h.account = { ...who("teacher"), branchId: null, branchRole: null };
     for (const res of [
       await uploadUrls.POST(
         req("POST", "/api/exam-analysis/signed-upload-urls", {
@@ -919,5 +973,156 @@ describe("학교 · 비교 수", () => {
       nearbyCount: 1,
       nearbySchools: ["누리중학교"],
     });
+  });
+});
+
+describe("🔴 «지점 없음» 시험지 — 최고관리자만 본다(원장님 2026-12-08)", () => {
+  const keyNone = `exam-analysis/none/44444444-4444-4444-8444-444444444444.pdf`;
+  beforeEach(() => {
+    h.tables.paper.push(
+      paper({
+        id: "pN",
+        branchId: null,
+        teacherId: users.admin,
+        title: "지점 없는 시험지",
+        fileUrls: keyNone,
+      }),
+    );
+    h.tables.analysis.push(analysisRow("aN", "pN", [q(1)]));
+  });
+
+  it("지점 사람(원장 · 강사 · 다른 지점)은 목록 · 상세 · 고치기 · 지우기 · 분석 · 결과 · 교정 · 원본 · PNG 모두 못 본다", async () => {
+    for (const kind of ["owner", "teacher", "other"] as const) {
+      h.account = who(kind);
+      const listed = await (
+        await list.GET(req("GET", "/api/exam-analysis?q=지점 없는"))
+      ).json();
+      expect(listed.data).toEqual([]);
+      const statuses = [
+        await paperRoute.GET(
+          req("GET", "/api/exam-analysis/pN"),
+          ctx({ id: "pN" }),
+        ),
+        await paperRoute.PATCH(
+          req("PATCH", "/api/exam-analysis/pN", { title: "x" }),
+          ctx({ id: "pN" }),
+        ),
+        await paperRoute.DELETE(
+          req("DELETE", "/api/exam-analysis/pN"),
+          ctx({ id: "pN" }),
+        ),
+        await analyze.POST(
+          req("POST", "/api/exam-analysis/pN/analyze"),
+          ctx({ id: "pN" }),
+        ),
+        await results.GET(
+          req("GET", "/api/exam-analysis/pN/results"),
+          ctx({ id: "pN" }),
+        ),
+        await question.PATCH(
+          req("PATCH", "/api/exam-analysis/pN/questions/1", {
+            analysisId: "aN",
+            difficulty: "4",
+          }),
+          ctx({ id: "pN", questionNumber: "1" }),
+        ),
+        await paperFiles.GET(
+          req("GET", "/api/exam-analysis/pN/files"),
+          ctx({ id: "pN" }),
+        ),
+        await sectionImage.POST(
+          req("POST", "/api/exam-analysis/pN/upload-section-image", {
+            section: "s1",
+            dataUrl: "data:image/png;base64,iVBORw0KGgo=",
+          }),
+          ctx({ id: "pN" }),
+        ),
+      ].map((res) => res.status);
+      expect(statuses, kind).toEqual([404, 404, 404, 404, 404, 404, 404, 404]);
+    }
+    const row = h.tables.paper.find((p) => p.id === "pN")!;
+    expect(row.title).toBe("지점 없는 시험지");
+    expect(h.tables.analysis.some((a) => a.id === "aN")).toBe(true);
+    expect(h.storage.remove).not.toHaveBeenCalled();
+  });
+
+  it("최고관리자는 목록 · 상세에서 보고, 교정하면 교정 기록의 지점도 빈 칸", async () => {
+    h.account = who("admin");
+    const listed = await (
+      await list.GET(req("GET", "/api/exam-analysis?q=지점 없는"))
+    ).json();
+    expect(listed.data.map((p: { id: string }) => p.id)).toEqual(["pN"]);
+    expect(
+      (
+        await paperRoute.GET(
+          req("GET", "/api/exam-analysis/pN"),
+          ctx({ id: "pN" }),
+        )
+      ).status,
+    ).toBe(200);
+    expect(
+      (
+        await question.PATCH(
+          req("PATCH", "/api/exam-analysis/pN/questions/1", {
+            analysisId: "aN",
+            difficulty: "4",
+          }),
+          ctx({ id: "pN", questionNumber: "1" }),
+        )
+      ).status,
+    ).toBe(200);
+    expect(h.tables.correction.at(-1)).toMatchObject({
+      examPaperId: "pN",
+      branchId: null,
+    });
+    const del = await paperRoute.DELETE(
+      req("DELETE", "/api/exam-analysis/pN"),
+      ctx({ id: "pN" }),
+    );
+    expect(del.status).toBe(200);
+    expect(h.tables.paper.some((p) => p.id === "pN")).toBe(false);
+    expect(h.storage.remove).toHaveBeenCalledWith([keyNone]);
+  });
+
+  it("🔴 최고관리자는 남의 지점 시험지도 고치고 교정하고 지운다", async () => {
+    h.account = who("admin");
+    expect(
+      (
+        await paperRoute.PATCH(
+          req("PATCH", "/api/exam-analysis/pA", { title: "관리자가 고침" }),
+          ctx({ id: "pA" }),
+        )
+      ).status,
+    ).toBe(200);
+    expect(h.tables.paper.find((p) => p.id === "pA")).toMatchObject({
+      title: "관리자가 고침",
+      branchId: A,
+    });
+    expect(
+      (
+        await question.PATCH(
+          req("PATCH", "/api/exam-analysis/pA/questions/1", {
+            analysisId: "aA",
+            difficulty: "4",
+          }),
+          ctx({ id: "pA", questionNumber: "1" }),
+        )
+      ).status,
+    ).toBe(200);
+    // 교정 기록의 지점은 시험지의 것 — 고친 사람(지점 없음)이 아니다
+    expect(h.tables.correction.at(-1)).toMatchObject({
+      examPaperId: "pA",
+      branchId: A,
+      userId: users.admin,
+    });
+    expect(
+      (
+        await paperRoute.DELETE(
+          req("DELETE", "/api/exam-analysis/pB"),
+          ctx({ id: "pB" }),
+        )
+      ).status,
+    ).toBe(200);
+    expect(h.tables.paper.some((p) => p.id === "pB")).toBe(false);
   });
 });

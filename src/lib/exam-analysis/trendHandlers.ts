@@ -10,11 +10,14 @@
  * - 인사이트: 배치가 만들어 둔 칸을 읽기만 한다(누를 때마다 AI 를 부르지 않는다).
  * - 지점: 원장 · 강사는 자기 지점. 최고관리자는 지점이 없어 `branch` 로 고른다 — 고르지 않았으면 가장 최근에
  *   분석이 끝난 시험지의 지점(리드 2026-12-07). 🔴 `branch` 는 최고관리자일 때만 읽는다.
+ * - «지점 없음»(원장님 2026-12-08): 지점 없는 최고관리자가 올린 시험지는 한 묶음이다. 여기서 «지점»은 글자 열쇠
+ *   (`examBranchKeyOf` — 지점 id 또는 `none`)이고, 칸으로 바꾸는 것은 저장소(Prisma · `trendTableSql`)가 한다.
  */
 import { z } from "zod";
 
 import {
   schoolTrendListResponseSchema,
+  trendBranchKeySchema,
   trendBranchesQuerySchema,
   trendBranchesResponseSchema,
   trendDashboardResponseSchema,
@@ -85,7 +88,8 @@ export interface TrendHandlerDeps {
 const queryOf = (request: Request) =>
   Object.fromEntries(new URL(request.url).searchParams.entries());
 
-const branchIdSchema = z.object({ branch: z.string().uuid() });
+/** 최고관리자가 고른 지점 — uuid 또는 «지점 없음»(`none` — 지점 없는 최고관리자가 올린 시험지 · 원장님 2026-12-08) */
+const branchIdSchema = z.object({ branch: trendBranchKeySchema });
 const isBranchId = (v: string | undefined): v is string =>
   branchIdSchema.safeParse({ branch: v }).success;
 

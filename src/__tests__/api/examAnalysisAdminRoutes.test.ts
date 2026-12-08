@@ -313,6 +313,24 @@ describe("피드백 — 남기기(강사 화면 · 기출분석 메뉴 관문)",
     expect(res.status).toBe(404);
     expect(db.mathlabExamPaper.findFirst).not.toHaveBeenCalled();
   });
+
+  it("🔴 «지점 없음» 시험지 — 지점 없는 최고관리자가 남기면 피드백의 지점도 빈 칸(원장님 2026-12-08)", async () => {
+    h.account = who("admin");
+    const none = { ...paper, id: "pN", branchId: null };
+    db.mathlabExamPaper.findFirst.mockImplementation(
+      async (args: { where: { id: string; branchId?: string } }) =>
+        args.where.id === "pN" && !("branchId" in args.where) ? none : null,
+    );
+    const { status, body } = await json(
+      await post({ examPaperId: "pN", feedbackType: "other" }),
+    );
+    expect(status).toBe(201);
+    expect(body.data).toMatchObject({
+      branchId: null,
+      examPaperId: "pN",
+      teacherId: ADMIN,
+    });
+  });
 });
 
 describe("피드백 목록 · 참조 문항", () => {
@@ -610,6 +628,34 @@ describe("업로드 정리", () => {
     expect(body.branches).toEqual([{ id: A, name: "지점 A" }]);
     const select = db.mathlabExamPaper.findMany.mock.calls[0][0].select;
     expect(select).not.toHaveProperty("fileUrls");
+  });
+
+  it("🔴 «지점 없음» 시험지 — 지점 이름 자리에 «지점 없음» · 지점 칸은 null · `branchId=none` 으로 거른다", async () => {
+    db.mathlabExamPaper.findMany.mockResolvedValue([
+      {
+        id: "pN",
+        title: "T",
+        schoolName: null,
+        grade: "중1",
+        subject: "MATH",
+        status: "PENDING",
+        createdAt: t0,
+        branchId: null,
+        teacher: null,
+        school: null,
+        analyses: [],
+      },
+    ]);
+    db.branch.findMany.mockResolvedValue([{ id: A, name: "지점 A" }]);
+    const { body } = await json(await uploads.GET(req("GET", "/x?limit=1000")));
+    expect(body.data[0]).toMatchObject({
+      branchId: null,
+      branchName: "지점 없음",
+    });
+    await uploads.GET(req("GET", "/x?branchId=none"));
+    expect(db.mathlabExamPaper.findMany.mock.calls[1][0].where).toEqual({
+      branchId: null,
+    });
   });
 
   it("지우기 — 분석 중인 것은 건너뛰고, 지운 시험지의 파일만 지운다", async () => {

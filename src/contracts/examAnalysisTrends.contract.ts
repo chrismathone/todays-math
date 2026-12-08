@@ -11,8 +11,17 @@
  *   (리드 2026-12-07 — 처음 값은 가장 최근에 분석이 끝난 시험지의 지점 · 주소의 `branch` 로 다시 연다).
  *
  * 🔴 `branch` 는 **최고관리자일 때만** 읽는다. 원장 · 강사가 보내면 (모양이 틀려도) 무시하고 자기 지점만 쓴다.
+ * 지점 없는 최고관리자가 올린 시험지(원장님 2026-12-08)는 «지점 없음» 한 묶음 — 지점 id 자리에 `none`.
  */
 import { z } from "zod";
+
+import { EXAM_NO_BRANCH_KEY } from "@/lib/exam-analysis/noBranch";
+
+/** 지점 id(uuid) 또는 «지점 없음»(`none`) */
+export const trendBranchKeySchema = z.union([
+  z.string().uuid(),
+  z.literal(EXAM_NO_BRANCH_KEY),
+]);
 
 /** 최고관리자가 고른 지점 — 모양(uuid)은 최고관리자일 때만 따진다(다른 사람 것은 읽지 않으니 막지도 않는다) */
 const branchParam = z.string().max(100).optional();
@@ -34,7 +43,7 @@ export const trendInsightsQuerySchema = z.object({
 export const trendBranchesQuerySchema = z.object({ branch: branchParam });
 
 export const trendBranchSchema = z.object({
-  id: z.string().uuid(),
+  id: trendBranchKeySchema,
   name: z.string(),
 });
 export const trendBranchOptionSchema = trendBranchSchema.extend({
@@ -48,7 +57,7 @@ export const trendBranchesSchema = z.object({
   canPick: z.boolean(),
   /** null = 볼 지점이 없다(최고관리자: 분석된 시험지가 아직 없다) */
   current: trendBranchSchema.nullable(),
-  /** 분석이 끝난 시험지가 있는 지점 — 가장 최근에 분석이 끝난 지점부터 */
+  /** 분석이 끝난 시험지가 있는 지점(«지점 없음» 묶음 포함) — 가장 최근에 분석이 끝난 지점부터 */
   options: z.array(trendBranchOptionSchema),
 });
 export type TrendBranches = z.infer<typeof trendBranchesSchema>;
