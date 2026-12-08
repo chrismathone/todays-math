@@ -205,11 +205,11 @@ _TAG_ATTRS = {
     "circle": _COMMON_ATTRS | {"cx", "cy", "r"},
     "ellipse": _COMMON_ATTRS | {"cx", "cy", "rx", "ry"},
     "line": _COMMON_ATTRS | {"x1", "y1", "x2", "y2"},
-    "path": _COMMON_ATTRS | {"d", "data-region"},
+    "path": _COMMON_ATTRS | {"d", "data-region", "data-figure-emphasis"},
     "polygon": _COMMON_ATTRS | {"points"},
     "polyline": _COMMON_ATTRS | {"points"},
     "rect": _COMMON_ATTRS | {"x", "y", "width", "height", "rx", "ry"},
-    "text": _COMMON_ATTRS | _TEXT_ATTRS,
+    "text": _COMMON_ATTRS | _TEXT_ATTRS | {"data-figure-emphasis"},
     "tspan": _COMMON_ATTRS | _TEXT_ATTRS,
     "title": frozenset(),
     "desc": frozenset(),
@@ -590,6 +590,9 @@ def _validate_attr(tag: str, name: str, value: str) -> None:
             raise SvgSecurityError("data-region is too long")
         if any(char in value for char in "<>&\"'"):
             raise SvgSecurityError("data-region must not contain markup characters")
+    elif name == "data-figure-emphasis":
+        if value not in {"1", "2"}:
+            raise SvgSecurityError("data-figure-emphasis must be 1 or 2")
     elif name == "data-mj":
         # 라벨 원문. 마크업을 만들 수 있는 글자는 막는다 — 이 값은 그대로 SVG 에
         # 실려 나가고, TS 가 읽어서 조판한다.

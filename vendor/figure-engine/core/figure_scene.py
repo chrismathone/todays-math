@@ -358,6 +358,7 @@ class AngleMark:
     label_distance: float | None = None
     arcs: int = 1
     right: bool = False
+    emphasis: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -410,6 +411,7 @@ class PointLabel:
     dy: float | None = None
     font_size: float | None = None
     italic: bool = False
+    emphasis: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -470,6 +472,21 @@ def _mark_count(value: Any, maximum: int, what: str) -> int:
     if not 0 <= value <= maximum:
         raise GeometryValidationError(f"{what} must be between 0 and {maximum}")
     return value
+
+
+_EMPHASIS_PAINTS = {1: "#a4384b", 2: "#215e91"}
+
+
+def _checked_emphasis(value: Any, path: str) -> int | None:
+    if value is not None and (type(value) is not int or value not in _EMPHASIS_PAINTS):
+        raise GeometryValidationError(f"{path} must be an integer 1 or 2; omit it for ordinary ink")
+    return value
+
+
+def _emphasis_paint(level: int | None, ordinary: str) -> tuple[str, str]:
+    if level is None:
+        return escape(ordinary, quote=True), ""
+    return _EMPHASIS_PAINTS[level], f' data-figure-emphasis="{level}"'
 
 
 def _safe_paint(value: Any, what: str) -> str:
@@ -1322,7 +1339,7 @@ class FigureScene:
     def add_angle(self, name: str, vertex: str, p1: str, p2: str,
                   *, radius: Number | None = None, label: str | None = None,
                   label_distance: Number | None = None, arcs: int = 1,
-                  right: bool = False) -> "FigureScene":
+                  right: bool = False, emphasis: int | None = None) -> "FigureScene":
         """Add a small-angle arc between rays ``vertex->p1`` and ``vertex->p2``.
 
         ``arcs=2`` draws a double arc; ``right=True`` draws the square
@@ -1346,7 +1363,7 @@ class FigureScene:
             name, _name(vertex, "angle vertex"), _name(p1, "angle ray ref"),
             _name(p2, "angle ray ref"), None if radius is None else float(radius),
             label, None if label_distance is None else float(label_distance),
-            arcs_value, right)
+            arcs_value, right, _checked_emphasis(emphasis, f"angles.{name}.emphasis"))
         return self
 
     def add_dimension(self, name: str, p1: str, p2: str, label: str,
@@ -1384,7 +1401,7 @@ class FigureScene:
     def add_point_label(self, point: str, text: str | None = None,
                         *, position: str = "auto", dx: Number | None = None,
                         dy: Number | None = None, font_size: Number | None = None,
-                        italic: bool = False) -> "FigureScene":
+                        italic: bool = False, emphasis: int | None = None) -> "FigureScene":
         """Attach one explicit or automatically placed label to ``point``.
 
         ``position`` accepts ``auto``, ``radial``, and the eight compass names
@@ -1400,7 +1417,8 @@ class FigureScene:
         self.labels[point_name] = PointLabel(
             point_name, content, str(position), None if dx is None else float(dx),
             None if dy is None else float(dy),
-            None if font_size is None else float(font_size), bool(italic))
+            None if font_size is None else float(font_size), bool(italic),
+            _checked_emphasis(emphasis, f"labels.{point_name}.emphasis"))
         return self
 
     def validate(self) -> None:
@@ -2872,6 +2890,7 @@ class FigureScene:
             vertex, p1, p2 = (self.points[angle.vertex], self.points[angle.p1],
                               self.points[angle.p2])
             radius = style.angle_radius if angle.radius is None else angle.radius
+            paint, emphasis = _emphasis_paint(angle.emphasis, style.stroke)
             if angle.right:
                 # 직각기호 — 호 대신, 두 변 방향으로 놓인 작은 사각형의 두 변.
                 # ⚠️ 좌표는 `_angle_mark_polylines` 가 정한다 — 충돌 판정과 **같은 값**을
@@ -2888,8 +2907,8 @@ class FigureScene:
                     f'{_fmt(corner_b.y + ty)} '
                     f'L {_fmt(corner_c.x + tx)} '
                     f'{_fmt(corner_c.y + ty)}" fill="none" '
-                    f'stroke="{escape(style.stroke, quote=True)}" '
-                    f'stroke-width="{_fmt(style.mark_width)}"/>')
+                    f'stroke="{paint}" '
+                    f'stroke-width="{_fmt(style.mark_width)}"{emphasis}/>')
                 continue
             for arc_index in range(angle.arcs):
                 path_data = angle_arc(
@@ -2898,8 +2917,8 @@ class FigureScene:
                     radius - arc_index * _MARK_GAP)
                 marks.append(
                     f'<path d="{path_data}" fill="none" '
-                    f'stroke="{escape(style.stroke, quote=True)}" '
-                    f'stroke-width="{_fmt(style.mark_width)}"/>')
+                    f'stroke="{paint}" '
+                    f'stroke-width="{_fmt(style.mark_width)}"{emphasis}/>')
         # ── 밖으로 끌어낸 각 라벨의 **지시선** ────────────────────────────────
         #
         # 원장님 지시 2026-08-27: 「화살표로 각을 도형 밖으로 끌어내서 표현해.」
@@ -2910,7 +2929,8 @@ class FigureScene:
         #    halo 가 그 선을 지워 «끊긴 선»으로 보인다(lint_svg 규칙 7 과 같은 자리).
         for angle_name in sorted(resolved.angle_leaders):
             (ax, ay), (lx, ly) = resolved.angle_leaders[angle_name]
-            label_text = self.angles[angle_name].label
+            angle = self.angles[angle_name]
+            label_text = angle.label
             # 고르는 쪽(`_angle_label_layout`)이 이미 같은 함수로 걸렀다. 여기서 또
             # 보는 것은 **두 벌이 갈라지지 않게** 하기 위해서다 — 규칙은 그 함수 하나다.
             if not _leader_is_drawable((ax, ay), (lx, ly), label_text,
@@ -2921,12 +2941,13 @@ class FigureScene:
                 (ax, ay), (lx, ly), label_text, style.angle_font_size, style.halo_width, self.label_metrics if self.style.clear_angle_labels else None)
             cx, cy = control.x, control.y
             ex, ey = end.x, end.y
+            paint, emphasis = _emphasis_paint(angle.emphasis, style.stroke)
             marks.append(
                 f'<path d="M {_fmt(ax + tx)} {_fmt(ay + ty)} '
                 f'Q {_fmt(cx + tx)} {_fmt(cy + ty)} '
                 f'{_fmt(ex + tx)} {_fmt(ey + ty)}" fill="none" '
-                f'stroke="{escape(style.stroke, quote=True)}" '
-                f'stroke-width="{_fmt(style.mark_width)}" stroke-linecap="round"/>')
+                f'stroke="{paint}" '
+                f'stroke-width="{_fmt(style.mark_width)}" stroke-linecap="round"{emphasis}/>')
         for dimension_name in sorted(self.dimensions):
             dimension = self.dimensions[dimension_name]
             layout = resolved.dimension_layouts[dimension.name]
@@ -2953,14 +2974,15 @@ class FigureScene:
             if not angle.label:
                 continue
             x, y = resolved.label_positions[f"angle:{angle.name}"]
+            paint, emphasis = _emphasis_paint(angle.emphasis, style.text_color)
             labels.append(
                 f'<text x="{_fmt(x + tx)}" y="{_fmt(y + ty)}" '
                 f'font-family="{font_family}" font-size="{_fmt(style.angle_font_size)}" '
                 f'font-style="italic" text-anchor="middle" '
-                f'fill="{escape(style.text_color, quote=True)}" paint-order="stroke" '
+                f'fill="{paint}" paint-order="stroke" '
                 f'stroke="{escape(style.halo_color, quote=True)}" '
                 f'stroke-width="{_fmt(style.halo_width)}" stroke-linejoin="round" '
-                f'{mj_attr(angle.label)}>'
+                f'{mj_attr(angle.label)}{emphasis}>'
                 f'{label_pieces_svg(angle.label, style.angle_font_size, style.font_family_italic)}</text>')
         for dimension_name in sorted(self.dimensions):
             dimension = self.dimensions[dimension_name]
@@ -2987,12 +3009,13 @@ class FigureScene:
             #    제 꼭짓점(25.3)보다 `F`(24.7)에 가까워, 멀쩡한 자리를 **178° 안쪽**
             #    으로 판정했다. 하마터면 맞는 자리를 고치러 갈 뻔했다.
             owner = self.points[label.point]
+            paint, emphasis = _emphasis_paint(label.emphasis, style.text_color)
             labels.append(
                 f'<text x="{_fmt(x + tx)}" y="{_fmt(y + ty)}" '
                 f'font-family="{font_family}" font-size="{_fmt(fs)}"{italic} '
-                f'text-anchor="middle" fill="{escape(style.text_color, quote=True)}" '
+                f'text-anchor="middle" fill="{paint}" '
                 f'data-px="{_fmt(owner.x + tx)}" data-py="{_fmt(owner.y + ty)}" '
-                f'{mj_attr(label.text)}>'
+                f'{mj_attr(label.text)}{emphasis}>'
                 f'{label_pieces_svg(label.text, fs, style.font_family_italic)}</text>')
 
         background = (f'\n  <rect width="{_fmt(width)}" height="{_fmt(height)}" fill="#ffffff"/>'
@@ -3163,6 +3186,8 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
 
     ``right: true`` replaces the arc with the small square (호와 함께 못 쓴다)
     and doubles as a check — the rays must actually be perpendicular.
+    ``emphasis: 1`` or ``emphasis: 2`` selects a matching ink color on individual
+    angle marks and object-form point labels. Use the same number for a pair.
           "dimensions": {"AC_len": {"points": ["A", "C"],
                                        "label": "12 cm", "side": "auto"}},
           "labels": {"A": "A", "B": "B"}
@@ -3347,7 +3372,7 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
             if not isinstance(item, Mapping):
                 raise FigureSpecError(f"angles.{name} must be an object")
             _strict_keys(item, {"vertex", "points", "p1", "p2", "radius", "label",
-                                "label_distance", "arcs", "right"}, f"angles.{name}")
+                                "label_distance", "arcs", "right", "emphasis"}, f"angles.{name}")
             if "vertex" not in item:
                 raise FigureSpecError(f"angles.{name} requires vertex")
             if "points" in item:
@@ -3372,7 +3397,7 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
                 label_distance=None if item.get("label_distance") is None else _spec_number(
                     item["label_distance"], f"angles.{name}.label_distance"),
                 arcs=item.get("arcs", 1),
-                right=right_value)
+                right=right_value, emphasis=item.get("emphasis"))
 
         for name, item in dimension_records:
             if not isinstance(item, Mapping):
@@ -3483,7 +3508,7 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
                 if not isinstance(item, Mapping):
                     raise FigureSpecError(f"label {point_name!r} must be text or object")
                 _strict_keys(item, {"point", "text", "position", "dx", "dy",
-                                    "font_size", "italic"}, f"labels.{point_name}")
+                                    "font_size", "italic", "emphasis"}, f"labels.{point_name}")
                 if "point" in item and str(item["point"]) != point_name:
                     raise FigureSpecError(f"labels.{point_name}.point conflicts with its key")
                 italic = item.get("italic", False)
@@ -3497,7 +3522,7 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
                         item["dy"], f"labels.{point_name}.dy"),
                     font_size=None if item.get("font_size") is None else _spec_number(
                         item["font_size"], f"labels.{point_name}.font_size"),
-                    italic=italic)
+                    italic=italic, emphasis=item.get("emphasis"))
         scene.validate()
     except FigureSpecError:
         raise

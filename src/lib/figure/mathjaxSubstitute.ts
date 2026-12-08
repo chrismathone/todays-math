@@ -68,13 +68,14 @@ export function collectLabels(
 export function withLabelMetrics(spec: unknown, includeV2 = true): unknown {
   if (!spec || typeof spec !== "object") return spec;
   const record = spec as Record<string, unknown>;
-  const vesselRow = record.version === "elem-1" && record.kind === "vesselRow";
-  // Most elementary kinds size their own labels. This kind needs the width
-  // and height of a typeset fraction to place it alongside prose or other rows.
-  if (!(includeV2 && record.version === 2) && !vesselRow) return spec;
-  const labels = vesselRow
-    ? collectVesselLabels(record)
-    : collectLabels(record);
+  const kind = record.version === "elem-1" ? record.kind : undefined;
+  let labels: Set<string>;
+  // Composite labels and labels inside narrow shapes require typeset dimensions.
+  if (kind === "vesselRow") labels = collectVesselLabels(record);
+  else if (kind === "balance") labels = collectBalanceLabels(record);
+  else if (kind === "tapeRows") labels = collectTapeLabels(record);
+  else if (includeV2 && record.version === 2) labels = collectLabels(record);
+  else return spec;
   const metrics: Record<string, [number, number, number]> = {};
   for (const label of labels) {
     const laid = typesetLabel(label);
@@ -82,6 +83,35 @@ export function withLabelMetrics(spec: unknown, includeV2 = true): unknown {
   }
   if (Object.keys(metrics).length === 0) return spec;
   return { ...record, label_metrics: metrics };
+}
+
+function collectBalanceLabels(spec: Record<string, unknown>): Set<string> {
+  const labels = new Set<string>();
+  for (const side of [spec.left, spec.right]) {
+    if (Array.isArray(side)) collectLabels(side.slice(0, 8), labels);
+  }
+  return labels;
+}
+
+function collectTapeLabels(spec: Record<string, unknown>): Set<string> {
+  const labels = new Set<string>();
+  const add = (value: unknown, depth = 2) => {
+    if (typeof value === "string" && value.length <= 200 && value.trim()) {
+      labels.add(value);
+    } else if (depth > 0 && Array.isArray(value)) {
+      for (const part of value.slice(0, 4)) add(part, depth - 1);
+    }
+  };
+  const items = (value: unknown, max: number): Record<string, unknown>[] =>
+    Array.isArray(value)
+      ? value.slice(0, max).filter((item) => item && typeof item === "object")
+      : [];
+  for (const row of items(spec.rows, 5)) {
+    add(row.label);
+    for (const cell of items(row.cells, 10)) add(cell.label);
+  }
+  for (const brace of items(spec.braces, 10)) add(brace.label);
+  return labels;
 }
 
 function collectVesselLabels(spec: Record<string, unknown>): Set<string> {
@@ -171,9 +201,11 @@ export function substituteLabels(svg: string): SubstituteResult {
     // **추측**하게 된다(`figure_scene` 의 점 라벨 주석 참조).
     const px = Number(attr(tag, "data-px"));
     const py = Number(attr(tag, "data-py"));
+    const emphasis = attr(tag, "data-figure-emphasis");
     const piece = placeLabel(laid, label, x, y, fs, color, halo, {
       anchor,
       centerY: baseline === "middle" || baseline === "central",
+      emphasis: emphasis === "1" || emphasis === "2" ? emphasis : undefined,
       owner:
         Number.isFinite(px) && Number.isFinite(py)
           ? { x: px, y: py }
