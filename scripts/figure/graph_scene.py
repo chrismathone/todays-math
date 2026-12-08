@@ -26,7 +26,7 @@ CONTRACT = {
         'polygons': 'list of {points:[[x,y],...],fill?:"#eeeeee",dashed?:boolean}; optional shading',
         'circles': 'list of {center:[x,y],radius:number,dashed?:boolean}; a geometric circle in DATA units (stretches to an ellipse when x/y scales differ) — never use it for printed dots; use points',
         'points': 'list of {at:[x,y],radius?:pixels 1..6 default 3,open?:boolean}; small printed dots at graph points (vertices, endpoints, intersections) in fixed screen pixels, filled black or open (white inside)',
-        'labels': 'list of {at:[x,y],text:string,dx?:pixels,dy?:pixels,size?:pixels,anchor?:"start"|"middle"|"end"}; only printed labels; math can use $...$ LaTeX and is typeset as vector glyphs. Korean text cannot be typeset: write a label containing Korean as plain text without $ (e.g. "x(초)")',
+        'labels': 'list of {at:[x,y],text:string,dx?:pixels,dy?:pixels,size?:pixels,anchor?:"start"|"middle"|"end",muted?:boolean}; only printed labels; math can use $...$ LaTeX and is typeset as vector glyphs. Korean text cannot be typeset: write a label containing Korean as plain text without $ (e.g. "x(초)"). muted lightens secondary labels such as quadrant names in both textbook styles.',
         'axisBreaks': 'list of {at:[x,y],axis?:"x"|"y",size?:pixels 10..24 default 14}; the printed wavy ∿ axis-break mark (물결선) ON an axis line where the axis skips values (e.g. between O and the first tick of a scatter plot whose data start far from 0). at = centre of the mark placed ON that axis line (same y as the x-axis line, same x as the y-axis line); axis = which axis it cuts, default "x"; size = its length along the axis in fixed screen pixels. The engine draws a smooth wave and blanks the axis line under it — never imitate it with short segments or curves',
         'grid': 'optional {xStep?,yStep?}. Draws pale solid vertical lines at multiples of xStep and horizontal lines at multiples of yStep in graph units, behind all ink. Supply at least one positive step; at most 60 lines per axis. Zero is skipped for the axes. Use dashed segments for reading guides.',
         'axisBraces': 'optional list of at most one {from,to,label}. Draws a brace below the x-axis through y=0 from x=from to x=to (both inside xRange, from < to). Leave space for the brace above the label.',
@@ -67,7 +67,7 @@ FIELDS = {
     'polygons': {'points', 'fill', 'dashed'},
     'circles': {'center', 'radius', 'dashed'},
     'points': {'at', 'radius', 'open'},
-    'labels': {'at', 'text', 'dx', 'dy', 'size', 'anchor'},
+    'labels': {'at', 'text', 'dx', 'dy', 'size', 'anchor', 'muted'},
     'axisBreaks': {'at', 'axis', 'size'},
     'axisBraces': {'from', 'to', 'label'},
     'grid': {'xStep', 'yStep'},
@@ -164,7 +164,7 @@ def _curve_style(curve):
     return width
 
 
-def render_graph(spec):
+def render_graph(spec, *, frame=None):
     from core.figure_svg import line as engine_line, curve_path, txt
     from graph_native import NativeCurve, NATIVE_TYPES, SineCurve, band_boundaries, sample_screen
     fields = FIELDS
@@ -183,9 +183,13 @@ def render_graph(spec):
         return num(value[0]), num(value[1])
     xlo, xhi = point(spec.get('xRange')); ylo, yhi = point(spec.get('yRange'))
     if xhi <= xlo or yhi <= ylo: raise ValueError('그래프 좌표 범위가 올바르지 않습니다.')
-    w = min(640, max(240, num(spec.get('width', 520)))); h = min(640, max(200, num(spec.get('height', 460))))
-    pad = 48
-    pad_bottom = 64 if spec.get('axisBraces') else pad
+    if frame is None:
+        w = min(640, max(240, num(spec.get('width', 520))))
+        h = min(640, max(200, num(spec.get('height', 460))))
+        pad = 48
+    else:
+        w, h, pad = frame
+    pad_bottom = max(64, pad) if spec.get('axisBraces') else pad
     def screen(p):
         x,y = point(p)
         return (pad+(x-xlo)/(xhi-xlo)*(w-2*pad), h-pad_bottom-(y-ylo)/(yhi-ylo)*(h-pad-pad_bottom))
@@ -196,7 +200,7 @@ def render_graph(spec):
         if not isinstance(value,list) or len(value)>100 or any(not isinstance(i,dict) for i in value): raise ValueError(f'{key}는 최대 100개의 객체 목록이어야 합니다.')
         for item in value:
             if set(item) - fields[key]: raise ValueError(f'{key}에 지원하지 않는 필드가 있습니다.')
-            for flag in ('dashed', 'arrow', 'open'):
+            for flag in ('dashed', 'arrow', 'open', 'muted'):
                 if flag in item and not isinstance(item[flag], bool): raise ValueError(f'{flag}는 참/거짓이어야 합니다.')
         return value
     out=[f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:g} {h:g}" width="{w:g}" height="{h:g}">']
@@ -352,8 +356,12 @@ def render_graph(spec):
         out.append(txt((left + right) / 2, y + 49, label, fs=13))
     labels=items('labels')
     if spec.get('axes',True):
-        if ylo<=0<=yhi: labels=labels+[{'at':[xhi,0],'text':'x','dx':4,'dy':23}]
-        if xlo<=0<=xhi: labels=labels+[{'at':[0,yhi],'text':'y','dx':-13,'dy':-8}]
+        if frame is None:
+            if ylo<=0<=yhi: labels=labels+[{'at':[xhi,0],'text':'x','dx':4,'dy':23}]
+            if xlo<=0<=xhi: labels=labels+[{'at':[0,yhi],'text':'y','dx':-13,'dy':-8}]
+        else:
+            if ylo<=0<=yhi: labels=labels+[{'at':[xhi,0],'text':'x','dx':8,'dy':4,'size':12}]
+            if xlo<=0<=xhi: labels=labels+[{'at':[0,yhi],'text':'y','dy':-6,'size':12}]
     for label in labels:
         x,y=screen(label.get('at'));x+=num(label.get('dx',0));y+=num(label.get('dy',0));size=min(48,max(10,num(label.get('size',20))))
         text=label.get('text','')
@@ -362,5 +370,9 @@ def render_graph(spec):
         if HANGUL.search(text):text=re.sub(r'\$([^$]*)\$',r'\1',text)
         anchor=label.get('anchor','middle')
         if anchor not in ('start','middle','end'):raise ValueError('라벨 정렬 값이 올바르지 않습니다.')
-        out.append(txt(x,y,text,fs=size,anc=anchor))
+        ink = txt(x,y,text,fs=size,anc=anchor)
+        if label.get('muted'):
+            from elementary import MUTED_TEXT_PAINT
+            ink = ink.replace('<text ', f'<text {MUTED_TEXT_PAINT} ', 1)
+        out.append(ink)
     return ''.join(out)+'</svg>'

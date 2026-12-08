@@ -69,20 +69,29 @@ export function withLabelMetrics(spec: unknown, includeV2 = true): unknown {
   if (!spec || typeof spec !== "object") return spec;
   const record = spec as Record<string, unknown>;
   const kind = record.version === "elem-1" ? record.kind : undefined;
-  const measuredTable = kind === "tableStack" ||
-    (kind === "table" && (record.hatchColumns !== undefined || record.mutedColumns !== undefined));
+  const measuredTable =
+    kind === "tableStack" ||
+    (kind === "table" &&
+      (record.hatchColumns !== undefined ||
+        record.mutedColumns !== undefined ||
+        record.cellLines !== undefined ||
+        record.rowHeight !== undefined));
   let labels: Set<string>;
   // Composite labels and labels inside narrow shapes require typeset dimensions.
   if (kind === "vesselRow") labels = collectVesselLabels(record);
   else if (kind === "balance") labels = collectBalanceLabels(record);
   else if (kind === "tapeRows") labels = collectTapeLabels(record);
   else if (kind === "segmentLine") labels = collectSegmentLabels(record);
-  else if (measuredTable) labels = collectTableLabels(kind === "tableStack" ? record.tables : [record]);
+  else if (measuredTable)
+    labels = collectTableLabels(
+      kind === "tableStack" ? record.tables : [record],
+    );
   else if (includeV2 && record.version === 2) labels = collectLabels(record);
   else return spec;
   const metrics: Record<string, [number, number, number]> = {};
   for (const label of labels) {
-    const laid = (measuredTable ? typesetLabel(label, true) : null) ?? typesetLabel(label);
+    const laid =
+      (measuredTable ? typesetLabel(label, true) : null) ?? typesetLabel(label);
     if (laid) metrics[label] = [laid.widthEm, laid.ascentEm, laid.descentEm];
   }
   if (Object.keys(metrics).length === 0) return spec;
@@ -97,7 +106,10 @@ function collectBalanceLabels(spec: Record<string, unknown>): Set<string> {
   return labels;
 }
 
-function boundedObjects(value: unknown, max: number): Record<string, unknown>[] {
+function boundedObjects(
+  value: unknown,
+  max: number,
+): Record<string, unknown>[] {
   return Array.isArray(value)
     ? value.slice(0, max).filter((item) => item && typeof item === "object")
     : [];
@@ -115,15 +127,18 @@ function collectTapeLabels(spec: Record<string, unknown>): Set<string> {
   const labels = new Set<string>();
   for (const row of boundedObjects(spec.rows, 5)) {
     addTapeLabel(labels, row.label);
-    for (const cell of boundedObjects(row.cells, 10)) addTapeLabel(labels, cell.label);
+    for (const cell of boundedObjects(row.cells, 10))
+      addTapeLabel(labels, cell.label);
   }
-  for (const brace of boundedObjects(spec.braces, 10)) addTapeLabel(labels, brace.label);
+  for (const brace of boundedObjects(spec.braces, 10))
+    addTapeLabel(labels, brace.label);
   return labels;
 }
 
 function collectSegmentLabels(spec: Record<string, unknown>): Set<string> {
   const labels = new Set<string>();
-  for (const field of ["startLabel", "endLabel", "braceLabel"]) addTapeLabel(labels, spec[field]);
+  for (const field of ["startLabel", "endLabel", "braceLabel"])
+    addTapeLabel(labels, spec[field]);
   for (const segment of boundedObjects(spec.segments, 10)) {
     addTapeLabel(labels, segment.above);
     addTapeLabel(labels, segment.below);
@@ -135,7 +150,12 @@ function collectTableLabels(value: unknown): Set<string> {
   const labels = new Set<string>();
   const add = (cell: unknown) => {
     // Plain text already uses the shared glyph-width table.
-    if (typeof cell === "string" && cell.startsWith("$") && cell.endsWith("$") && cell.length <= 200)
+    if (
+      typeof cell === "string" &&
+      cell.startsWith("$") &&
+      cell.endsWith("$") &&
+      cell.length <= 200
+    )
       labels.add(cell);
   };
   const addRow = (row: unknown) => {
@@ -145,7 +165,10 @@ function collectTableLabels(value: unknown): Set<string> {
     add(table.columnTitle);
     addRow(table.headers);
     if (Array.isArray(table.rows)) table.rows.slice(0, 100).forEach(addRow);
-    if (Array.isArray(table.rowEndLabels)) table.rowEndLabels.slice(0, 100).forEach(add);
+    if (Array.isArray(table.rowEndLabels))
+      table.rowEndLabels.slice(0, 100).forEach(add);
+    for (const cell of boundedObjects(table.cellLines, 200))
+      addTapeLabel(labels, cell.lines);
   }
   return labels;
 }

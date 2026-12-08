@@ -202,7 +202,7 @@ def add_mj_marks(svg: str) -> str:
 _TAG_ATTRS = {
     "svg": frozenset({"viewBox", "preserveAspectRatio"}),
     "g": _COMMON_ATTRS | {"transform"},
-    "circle": _COMMON_ATTRS | {"cx", "cy", "r"},
+    "circle": _COMMON_ATTRS | {"cx", "cy", "r", "data-figure-tone"},
     "ellipse": _COMMON_ATTRS | {"cx", "cy", "rx", "ry"},
     "line": _COMMON_ATTRS | {"x1", "y1", "x2", "y2"},
     "path": _COMMON_ATTRS | {"d", "data-region", "data-figure-emphasis", "data-figure-tone"},
@@ -594,8 +594,10 @@ def _validate_attr(tag: str, name: str, value: str) -> None:
         if value not in {"1", "2"}:
             raise SvgSecurityError("data-figure-emphasis must be 1 or 2")
     elif name == "data-figure-tone":
-        if (tag, value) not in {("path", "hatch"), ("text", "muted")}:
-            raise SvgSecurityError("data-figure-tone must match a hatch path or muted text")
+        if (tag, value) not in {
+            ("path", "hatch"), ("text", "muted"), ("circle", "ball-light"), ("circle", "ball-dark")
+        }:
+            raise SvgSecurityError("data-figure-tone does not match its SVG element")
     elif name == "data-mj":
         # 라벨 원문. 마크업을 만들 수 있는 글자는 막는다 — 이 값은 그대로 SVG 에
         # 실려 나가고, TS 가 읽어서 조판한다.
