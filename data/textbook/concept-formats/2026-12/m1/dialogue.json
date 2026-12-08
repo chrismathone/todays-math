@@ -12307,6 +12307,305 @@
           "markdown": "할 수 없어요. 두 변 $BC$, $CA$가 만나는 꼭짓점은 $C$라서 끼인각은 $\\angle C$예요. $\\angle B$는 끼인각이 아니라 $\\mathrm{SAS}$ 합동이 아니고, 판서처럼 포개지지 않는 두 삼각형이 생길 수 있어요."
         }
       ]
+    },
+    "06-05": {
+      "sectionSha256": "7600a51a69e87527944084b9201c0f5b8afc93f097020d1feca08ead9bd19d86",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "원주율",
+          "covers": [],
+          "markdown": "**원주율**\n\n크기가 다른 두 원\n\n각 원의 둘레를 곧게 편 선분과 지름 세 개를 이은 선분",
+          "figure": "f1"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "원주율",
+          "covers": [],
+          "markdown": "오늘은 원의 둘레와 넓이, 그리고 부채꼴의 호와 넓이를 식으로 나타내 보자. 판서처럼 원의 둘레를 곧게 펴서 지름과 견주면 둘레는 지름의 몇 배쯤일까?"
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "원주율",
+          "covers": [],
+          "markdown": "지름 세 개를 이어도 둘레가 조금 더 길어요. $3$배보다 조금 커요."
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "원주율",
+          "covers": [
+            "m1-06-05-c1",
+            "m1-06-05-xc2",
+            "m1-06-05-xo1",
+            "m1-06-05-xc1"
+          ],
+          "markdown": "맞아. 둘레가 지름의 몇 배인지를 나타내는 이 수가 **원주율**이야. $3.14159\\cdots$처럼 끝없이 이어지는 수라서 정확히 쓸 때는 기호 $\\pi$로 나타내고 '파이'라고 읽어. 그래서 원의 둘레는 지름에 $\\pi$를 곱한 것이야."
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "원주율",
+          "covers": [],
+          "markdown": "판서의 큰 원은 둘레가 더 기니까 원주율도 더 크겠죠?"
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "원주율",
+          "covers": [
+            "m1-06-05-o1"
+          ],
+          "markdown": "큰 원은 둘레가 길지만 지름도 그만큼 길어. 초등학교에서 크기가 다른 여러 원의 둘레를 재어 지름으로 나누어 보았을 때 늘 $3$보다 조금 큰 비슷한 값이 나왔지. 재어서 얻은 값은 어림값이라 조금씩 다르지만, 초등학교에서 배운 것처럼 둘레를 지름으로 나눈 정확한 값, 곧 원주율은 원의 크기와 관계없이 일정해."
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "원의 둘레의 길이와 넓이",
+          "covers": [
+            "m1-06-05-c2"
+          ],
+          "markdown": "반지름이 $r$인 원은 지름이 $2r$이니까 둘레의 길이는 $2r\\times\\pi$, 곧 $2\\pi r$야. 넓이는 초등학교에서 원을 잘게 잘라 엇갈려 붙여 직사각형에 가깝게 만들었던 것을 떠올려 봐. 가로가 둘레의 절반인 $\\pi r$, 세로가 반지름 $r$이라 $\\pi r\\times r$, 곧 $\\pi r^2$이야."
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "원의 둘레의 길이와 넓이",
+          "covers": [],
+          "markdown": "반지름이 $11\\,\\mathrm{cm}$인 원의 둘레와 넓이는 얼마일까?"
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "원의 둘레의 길이와 넓이",
+          "covers": [],
+          "markdown": "둘레는 $2\\pi\\times11=22\\pi$, 넓이는 $\\pi\\times11^2=121\\pi$예요."
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "원의 둘레의 길이와 넓이",
+          "covers": [
+            "m1-06-05-a1"
+          ],
+          "markdown": "맞아. 단위까지 붙이면 둘레는 $22\\pi\\,\\mathrm{cm}$, 넓이는 $121\\pi\\,\\mathrm{cm}^2$야. 둘레는 길이라서 $\\mathrm{cm}$를 붙이고, 넓이는 한 변이 $1\\,\\mathrm{cm}$인 정사각형이 몇 개 들어가는지를 나타내니까 $\\mathrm{cm}^2$를 붙여."
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "원의 둘레의 길이와 넓이",
+          "covers": [],
+          "markdown": "그럼 넓이가 $9$배인 원은 반지름도 $9$배예요?"
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "원의 둘레의 길이와 넓이",
+          "covers": [
+            "m1-06-05-o2",
+            "m1-06-05-xc12",
+            "m1-06-05-xc13"
+          ],
+          "markdown": "아니야. 반지름이 $3$배가 되면 둘레 $2\\pi r$는 $3$배지만, 넓이 $\\pi r^2$에서는 반지름을 두 번 곱하니까 $3\\times3=9$, 곧 $9$배가 돼. 거꾸로 넓이가 $9$배이면 반지름은 두 번 곱해 $9$가 되는 양수인 $3$배야."
+        },
+        {
+          "turnId": 13,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "부채꼴의 호의 길이와 넓이",
+          "covers": [],
+          "markdown": "**부채꼴의 호의 길이**\n\n반지름 $12\\,\\mathrm{cm}$, 중심각 $75^\\circ$인 부채꼴",
+          "figure": "f2"
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "부채꼴의 호의 길이와 넓이",
+          "covers": [],
+          "markdown": "판서의 부채꼴은 원 전체에서 얼마만큼을 차지할까?"
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "부채꼴의 호의 길이와 넓이",
+          "covers": [],
+          "markdown": "원 전체는 한 바퀴 $360^\\circ$니까 $75^\\circ$는 그중 $\\frac{75}{360}$, 곧 $\\frac{5}{24}$만큼이에요."
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "부채꼴의 호의 길이와 넓이",
+          "covers": [
+            "m1-06-05-c6",
+            "m1-06-05-c3",
+            "m1-06-05-c4",
+            "m1-06-05-xo10"
+          ],
+          "markdown": "맞아. 앞 시간에 한 원에서 호의 길이와 부채꼴의 넓이는 중심각의 크기에 정비례한다고 했지. 원 전체를 중심각이 $360^\\circ$인 부채꼴로 보면, 중심각이 $x^\\circ$인 부채꼴은 원의 $\\frac{x}{360}$만큼이야. 그래서 반지름이 $r$, 중심각이 $x^\\circ$인 부채꼴의 호의 길이는 $2\\pi r\\times\\frac{x}{360}$, 넓이는 $\\pi r^2\\times\\frac{x}{360}$이야."
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "부채꼴의 호의 길이와 넓이",
+          "covers": [],
+          "markdown": "호의 길이는 $2\\pi\\times12\\times\\frac{75}{360}=5\\pi$, 넓이는 $\\pi\\times12^2\\times\\frac{75}{360}=30\\pi$예요."
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "부채꼴의 호의 길이와 넓이",
+          "covers": [
+            "m1-06-05-a2"
+          ],
+          "markdown": "맞아. 호의 길이는 $5\\pi\\,\\mathrm{cm}$, 넓이는 $30\\pi\\,\\mathrm{cm}^2$야. $75^\\circ$가 $360^\\circ$의 $\\frac{5}{24}$이니까 원의 둘레 $24\\pi$와 넓이 $144\\pi$에 각각 $\\frac{5}{24}$를 곱한 셈이지."
+        },
+        {
+          "turnId": 19,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "부채꼴의 호의 길이와 넓이",
+          "covers": [],
+          "markdown": "거꾸로 반지름이 $16\\,\\mathrm{cm}$이고 호의 길이가 $12\\pi\\,\\mathrm{cm}$인 부채꼴의 중심각은 몇 도일까?"
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "부채꼴의 호의 길이와 넓이",
+          "covers": [],
+          "markdown": "원의 둘레는 $2\\pi\\times16=32\\pi$이고 호는 그 $12\\pi\\div32\\pi=\\frac{3}{8}$이에요. 그러니까 중심각도 $360^\\circ\\times\\frac{3}{8}=135^\\circ$예요."
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "부채꼴의 호의 길이와 넓이",
+          "covers": [
+            "m1-06-05-a3",
+            "m1-06-05-xc9"
+          ],
+          "markdown": "맞아. 호의 길이가 중심각에 정비례하니까 호가 둘레의 몇 분의 몇인지 먼저 보면, 중심각도 $360^\\circ$의 그만큼이야. 넣어 보면 $2\\pi\\times16\\times\\frac{135}{360}=12\\pi$로 맞아."
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "부채꼴의 호의 길이와 넓이 사이의 관계",
+          "covers": [
+            "m1-06-05-c5",
+            "m1-06-05-o3",
+            "m1-06-05-xo14"
+          ],
+          "markdown": "호의 길이를 $l$이라 하면 $\\pi r^2\\times\\frac{x}{360}=\\frac{1}{2}\\times r\\times\\left(2\\pi r\\times\\frac{x}{360}\\right)=\\frac{1}{2}rl$이야. 곧 넓이는 $\\frac{1}{2}rl$, 반지름과 호의 길이의 곱의 절반이라 중심각을 몰라도 구할 수 있어. 밑변이 $l$, 높이가 $r$인 삼각형의 넓이와 꼴이 같지. 그래서 반지름과 호의 길이가 각각 같은 두 부채꼴은 넓이도 같아. 판서의 부채꼴도 $\\frac{1}{2}\\times12\\times5\\pi=30\\pi$로 앞에서 구한 넓이와 같아."
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "부채꼴의 호의 길이와 넓이 사이의 관계",
+          "covers": [],
+          "markdown": "그럼 판서의 부채꼴의 둘레는 호의 길이와 같은 $5\\pi\\,\\mathrm{cm}$예요?"
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "부채꼴의 호의 길이와 넓이 사이의 관계",
+          "covers": [
+            "m1-06-05-xo6",
+            "m1-06-05-xc6"
+          ],
+          "markdown": "중심각이 $360^\\circ$보다 작은 부채꼴의 둘레에는 호뿐 아니라 두 반지름도 들어가. 그래서 $5\\pi+12+12=5\\pi+24$, 곧 $(5\\pi+24)\\,\\mathrm{cm}$야. 원 전체의 둘레는 반지름을 더하지 않은 $2\\pi r$ 그대로이고, $360^\\circ$는 호와 넓이의 비율을 정할 때 쓰는 한 바퀴의 기준이야."
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "부채꼴의 호의 길이와 넓이 사이의 관계",
+          "covers": [],
+          "markdown": "반지름이 $18\\,\\mathrm{cm}$, 호의 길이가 $7\\pi\\,\\mathrm{cm}$인 부채꼴의 넓이는 얼마일까?"
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "부채꼴의 호의 길이와 넓이 사이의 관계",
+          "covers": [],
+          "markdown": "$\\frac{1}{2}\\times18\\times7\\pi=63\\pi$, 곧 $63\\pi\\,\\mathrm{cm}^2$예요."
+        }
+      ]
     }
   }
 }
