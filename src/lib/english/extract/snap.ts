@@ -16,8 +16,20 @@ const median = (xs: number[]) => {
   return s.length ? s[Math.floor(s.length / 2)] : 0;
 };
 
+/** 영역 아래 여유 — 다음 글줄까지의 틈, 그 단에 테두리 아랫면이 있으면 그 선까지의 틈 중 작은 쪽(`segment.ts` 도 쓴다) */
+export function belowRoom(
+  gap: number,
+  floor: number | null | undefined,
+  lastBottom: number,
+): number {
+  return floor != null && floor > lastBottom
+    ? Math.min(gap, floor - lastBottom)
+    : gap;
+}
+
 export function snapEnglishRegions(
-  layout: Pick<EnglishExtractLayout, "W" | "H" | "columns" | "lines">,
+  layout: Pick<EnglishExtractLayout, "W" | "H" | "columns" | "lines"> &
+    Partial<Pick<EnglishExtractLayout, "floors">>,
   boxes: readonly EnglishExtractBox[],
 ): EnglishExtractBox[] {
   const { W, H, columns: cols } = layout;
@@ -111,7 +123,11 @@ export function snapEnglishRegions(
       const first = lines[r.s],
         end = lines[r.e - 1];
       const above = r.s > 0 ? first.a - lines[r.s - 1].b : 40;
-      const below = r.e < lines.length ? lines[r.e].a - end.b : 40;
+      const below = belowRoom(
+        r.e < lines.length ? lines[r.e].a - end.b : 40,
+        layout.floors?.[ci],
+        end.b,
+      );
       const y0 = Math.max(0, first.a - Math.min(12, Math.floor(above / 2)));
       const y1 = Math.min(H, end.b + Math.min(12, Math.floor(below / 2)));
       // 글자가 테두리 · 가운데 줄에 닿아 있다 — 줄까지 품는다(옆 단 글자까지는 안 간다)

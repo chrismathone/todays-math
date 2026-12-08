@@ -23,13 +23,14 @@ import {
 import { englishExtractColumn } from "./assemble";
 import type { EnglishExtractLayout } from "./lines";
 import { EnglishExtractUnreadableError, isJsonRecord } from "./modelJson";
-import { snapEnglishRegions } from "./snap";
+import { belowRoom, snapEnglishRegions } from "./snap";
 
 /** 쪽 짜임 + 번호표 그림에 덧붙인 좌우 여백(px) */
 export type EnglishExtractSegmentPage = Pick<
   EnglishExtractLayout,
   "W" | "H" | "columns" | "lines"
-> & { pad: number };
+> &
+  Partial<Pick<EnglishExtractLayout, "floors">> & { pad: number };
 
 const GRADES = new Set([
   "초1",
@@ -293,7 +294,12 @@ export function segmentEnglishPage(
     const first = cl[sp.s],
       last = cl[sp.e];
     const above = sp.s > 0 ? first.y0 - cl[sp.s - 1].y1 : 40;
-    const below = sp.e + 1 < cl.length ? cl[sp.e + 1].y0 - last.y1 : 40;
+    // 아래 끝은 본문 테두리 아랫면(`frameBottom`)을 넘지 않는다 — 마지막 보기 줄 아래에서 끊고 선 · 꼬리말을 안 담는다
+    const below = belowRoom(
+      sp.e + 1 < cl.length ? cl[sp.e + 1].y0 - last.y1 : 40,
+      page.floors?.[sp.col],
+      last.y1,
+    );
     const y0 = Math.max(0, first.y0 - Math.min(12, Math.floor(above / 2)));
     const y1 = Math.min(H, last.y1 + Math.min(12, Math.floor(below / 2)));
     const c = page.columns[sp.col];
