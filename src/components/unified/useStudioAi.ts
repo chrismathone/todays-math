@@ -93,16 +93,38 @@ export interface StudioAiPageJob {
  * 쪽 인식을 맡는 함수 — 오늘 영어 «문제 추출»(2026-12-07)이 `POST /api/english/extract/page` 로 넘긴다.
  * 대기열 · 진행 띠 · 다시 시도 · 취소는 수학 쪽 인식과 같고, 크롭은 만들지 않는다(화면이 시험지 전체를 묶어 만든다).
  * 끝난 쪽을 화면에 넣는 일은 `commit` 이 한다 — 취소 · 지운 쪽의 결과가 늦게 와도 넣지 않도록 훅이 확인한 뒤 부른다.
+ * 뒤집힌 쪽(2026-12-08 · `upsideDown`)은 수학 쪽 인식과 같은 길(`pendingRotations`)로 한 번만 180° 돌려 그 쪽만 다시
+ * 인식한다 — 그 결과는 넣지 않는다(돌리지 못하면 넣는다). `keepOrientation` 이면(그 쪽에 이미 문항이 있다) 돌리지 않고 넣고
+ * 수학과 같은 문장으로 경고한다. 수학은 방향을 문항 읽기의 과반으로 정하고(`settlePageOcr`), 맡긴 쪽 인식은 응답이 준다.
  */
 export type StudioAiPageRecognizer = (
   page: StudioAiPage,
   signal: AbortSignal,
-) => Promise<{
+) => Promise<StudioAiRecognizedPage>;
+export interface StudioAiRecognizedPage {
   empty: boolean;
   warnings: string[];
   detectedGrade?: DevAiDetectedGrade;
   commit: () => void;
-}>;
+  /** 쪽이 180도 뒤집혀 있다 — 한 번만 돌려 다시 인식한다. */
+  upsideDown?: boolean;
+  /** 그 쪽에 이미 문항이 있어 돌리면 안 된다(돌리면 좌표가 뒤집혀 고친 문항을 잃는다). */
+  keepOrientation?: boolean;
+}
+
+/**
+ * 뒤집힌 쪽을 돌리지 않고 넣을 때의 경고 — 수학(문항 읽기의 과반)과 맡긴 쪽 인식(응답)이 같은 문장을 쓴다.
+ * 이미 한 번 돌렸으면 더 돌리지 않는다 · 돌릴 수 있는 화면인데 안 돌렸으면 문항을 지키려고 · 돌릴 수 없는 화면이면 알리기만.
+ */
+function studioRotationWarning(retried: boolean, canRotate: boolean) {
+  return retried
+    ? "자동 회전 후에도 원본 방향 확인이 필요합니다. 추가 자동 인식은 하지 않습니다."
+    : canRotate
+      ? "수정한 문항을 보존하기 위해 자동 회전을 하지 않았습니다. 원본 방향을 확인해 주세요."
+      : "원본이 180도 뒤집혀 있습니다. 원본 방향을 확인해 주세요.";
+}
+const STUDIO_ROTATION_STOPPED =
+  "수정한 문항을 보존하기 위해 자동 회전을 중단했습니다. 원본 방향을 확인해 주세요.";
 
 /**
  * 문항 읽기를 맡는 함수 — 오늘 영어 «문제 추출» ③(2026-12-08)이 `POST /api/english/extract/read` 로 넘긴다.
@@ -187,7 +209,18 @@ interface PageEntry {
   promise: Promise<void>;
   extraRotation?: number;
   referenceText?: string;
+  /** 글자층과 마지막으로 견준 읽은 글(`settlePageTextLayer` — 맡긴 쪽 인식) — 같은 글이면 다시 견주지 않는다. */
+  textLayerText?: string;
   ocrWave?: Map<string, StudioCrop>;
+}
+/**
+ * 돌려서 다시 인식할 쪽 — 다음 그림 뒤(`useLayoutEffect`)에 돌린다. `owned` 는 수학 쪽 인식이 세웠다 걷은 문항(돌리지 못하면
+ * 되돌린다), `recognized` 는 맡긴 쪽 인식이 받았지만 넣지 않은 결과(돌리지 못하면 넣는다).
+ */
+interface PendingRotation {
+  entry: PageEntry;
+  owned: Map<string, StudioCrop>;
+  recognized?: StudioAiRecognizedPage;
 }
 const pageKey = (sourceId: string, page: number) => `${sourceId}:${page}`;
 const cropKey = (cropId: string, action: CropAction) =>
@@ -279,9 +312,7 @@ export function useStudioAi({
   >([]);
   const pendingFigureCrops = useRef<string[]>([]);
   const pendingOcrCrops = useRef<{ id: string; signal: AbortSignal }[]>([]);
-  const pendingRotations = useRef<
-    { entry: PageEntry; owned: Map<string, StudioCrop> }[]
-  >([]);
+  const pendingRotations = useRef<PendingRotation[]>([]);
   const latest = useRef({
     crops,
     contextKey,
@@ -305,7 +336,19 @@ export function useStudioAi({
       cropReader,
       cropSolver,
     };
-    for (const { entry, owned } of pendingRotations.current.splice(0)) {
+    // 돌리지 못하면 받은 결과를 지킨다 — 수학은 걷은 문항을 되돌리고, 맡긴 쪽 인식은 넣지 않았던 결과를 넣는다
+    const restoreOwned = (owned: Map<string, StudioCrop>) => {
+      if (owned.size)
+        setCrops((previous) => [
+          ...previous,
+          ...[...owned.values()].filter(
+            (crop) => !previous.some((current) => current.id === crop.id),
+          ),
+        ]);
+    };
+    for (const { entry, owned, recognized } of pendingRotations.current.splice(
+      0,
+    )) {
       if (
         entry.controller.signal.aborted ||
         pages.current.get(entry.job.key) !== entry
@@ -319,18 +362,15 @@ export function useStudioAi({
               crop.page === entry.job.page),
         )
       ) {
-        setCrops((previous) => [
-          ...previous,
-          ...[...owned.values()].filter(
-            (crop) => !previous.some((current) => current.id === crop.id),
-          ),
-        ]);
+        restoreOwned(owned);
+        recognized?.commit();
         entry.job = {
           ...entry.job,
-          state: "complete",
+          state: recognized?.empty ? "empty" : "complete",
+          ...(recognized ? { detectedGrade: recognized.detectedGrade } : {}),
           warnings: [
-            ...(entry.job.warnings ?? []),
-            "수정한 문항을 보존하기 위해 자동 회전을 중단했습니다. 원본 방향을 확인해 주세요.",
+            ...((recognized ? recognized.warnings : entry.job.warnings) ?? []),
+            STUDIO_ROTATION_STOPPED,
           ],
         };
         entry.task = undefined;
@@ -340,6 +380,7 @@ export function useStudioAi({
       try {
         latest.current.onRotatePage?.(entry.job.sourceId, entry.job.page, 180);
         entry.extraRotation = (entry.extraRotation ?? 0) + 180;
+        entry.textLayerText = undefined;
         // The next pass uses a different source render. Keep original warnings
         // when rotation was declined, but do not carry them into a failed retry.
         entry.job = { ...entry.job, warnings: undefined };
@@ -348,12 +389,8 @@ export function useStudioAi({
             executePage(entry, entry.task!),
           );
       } catch (cause) {
-        setCrops((previous) => [
-          ...previous,
-          ...[...owned.values()].filter(
-            (crop) => !previous.some((current) => current.id === crop.id),
-          ),
-        ]);
+        restoreOwned(owned);
+        recognized?.commit();
         entry.job = {
           ...entry.job,
           state: "error",
@@ -482,10 +519,12 @@ export function useStudioAi({
       cancelFigures(undefined, undefined, clear);
       pendingFigureCrops.current = [];
       pendingOcrCrops.current = [];
-      if (!clear && pendingRotations.current.length) {
-        const retained = pendingRotations.current.flatMap(({ owned }) => [
-          ...owned.values(),
-        ]);
+      // 수학이 돌리려고 걷어 둔 문항은 되돌린다. 맡긴 쪽 인식이 넣지 않은 뒤집힌 결과(`recognized`)는 버린다 — 넣으면
+      // 취소한 뒤에 그 쪽 문항 읽기(유료)가 저절로 시작된다. 그 쪽은 «취소»로 남아 다시 인식할 수 있다.
+      const retained = clear
+        ? []
+        : pendingRotations.current.flatMap(({ owned }) => [...owned.values()]);
+      if (retained.length) {
         setCrops((previous) => [
           ...previous,
           ...retained.filter(
@@ -712,11 +751,10 @@ export function useStudioAi({
           ? {
               warnings: [
                 ...(entry.job.warnings ?? []),
-                entry.job.rotationAutoRetried
-                  ? "자동 회전 후에도 원본 방향 확인이 필요합니다. 추가 자동 인식은 하지 않습니다."
-                  : latest.current.onRotatePage
-                    ? "수정한 문항을 보존하기 위해 자동 회전을 하지 않았습니다. 원본 방향을 확인해 주세요."
-                    : "원본이 180도 뒤집혀 있습니다. 원본 방향을 확인해 주세요.",
+                studioRotationWarning(
+                  Boolean(entry.job.rotationAutoRetried),
+                  Boolean(latest.current.onRotatePage),
+                ),
               ],
             }
           : {}),
@@ -758,12 +796,42 @@ export function useStudioAi({
       if (recognizer) {
         const outcome = await recognizer(page, controller.signal);
         if (stale()) return;
+        // 뒤집힌 쪽 — 수학 쪽 인식과 같은 길(`pendingRotations`)로 한 번만 돌려 그 쪽만 다시 인식한다. 이 결과는 넣지 않는다.
+        if (
+          outcome.upsideDown &&
+          !entry.job.rotationAutoRetried &&
+          entry.task &&
+          latest.current.onRotatePage &&
+          !outcome.keepOrientation
+        ) {
+          entry.job = {
+            ...entry.job,
+            state: "queued",
+            rotationAutoRetried: true,
+            textLayerWarning: undefined,
+          };
+          pendingRotations.current.push({
+            entry,
+            owned: new Map(),
+            recognized: outcome,
+          });
+          publishPages();
+          return;
+        }
         outcome.commit();
         entry.task = undefined;
         update({
           state: outcome.empty ? "empty" : "complete",
           detectedGrade: outcome.detectedGrade,
-          warnings: outcome.warnings,
+          warnings: outcome.upsideDown
+            ? [
+                ...outcome.warnings,
+                studioRotationWarning(
+                  Boolean(entry.job.rotationAutoRetried),
+                  Boolean(latest.current.onRotatePage),
+                ),
+              ]
+            : outcome.warnings,
         });
         return;
       }
@@ -1434,6 +1502,40 @@ export function useStudioAi({
   );
 
   /**
+   * 맡긴 쪽 인식의 글자층 대조(오늘 영어 · 2026-12-08) — 영어는 쪽 인식이 글을 읽지 않고 문항 읽기가 나중에 따로 돈다. 그래서
+   * 수학처럼 쪽이 끝날 때가 아니라, 화면이 그 쪽 문항 읽기가 다 끝난 뒤 읽은 글을 넘기면 견준다. 끝난 쪽이고 그 쪽 그림을 그릴 때
+   * 받은 PDF 글자층이 있으면 `check(읽은 글, 글자층)` 의 경고를 그 쪽 작업의 `textLayerWarning` 에 단다 — 수학과 같은 자리에
+   * 보이고 같이 저장된다. 같은 글이면 다시 견주지 않는다. 되살린 쪽은 글자층을 몰라 저장해 둔 경고를 그대로 둔다.
+   */
+  const settlePageTextLayer = useCallback(
+    (
+      sourceId: string,
+      page: number,
+      text: string,
+      check: (text: string, referenceText: string) => TextLayerWarning | null,
+    ) => {
+      const entry = pages.current.get(pageKey(sourceId, page));
+      if (
+        !entry ||
+        entry.job.state !== "complete" ||
+        !entry.referenceText?.trim() ||
+        entry.textLayerText === text
+      )
+        return;
+      entry.textLayerText = text;
+      const textLayerWarning = check(text, entry.referenceText) ?? undefined;
+      if (
+        JSON.stringify(textLayerWarning) ===
+        JSON.stringify(entry.job.textLayerWarning)
+      )
+        return;
+      entry.job = { ...entry.job, textLayerWarning };
+      publishPages();
+    },
+    [publishPages],
+  );
+
+  /**
    * 편집기에서 직접 누른 요청(«다시 그리기»·«요청대로 고치기») — 같은 대기열의 **맨 앞**에 세워 보낸다.
    * 전에는 `ai.run` 으로 바로 나가, 일괄 생성이 서버의 계정당 두 자리를 쓰는 동안에는 세 번째 요청이 되어
    * 429 로 거절됐다(원장님 운영 콘솔 2026-09-21). 기다리다 취소되면 AbortError 로 끝난다.
@@ -1483,6 +1585,7 @@ export function useStudioAi({
       return true;
     },
     restorePageJobs,
+    settlePageTextLayer,
     pageProgress,
     message,
     error,

@@ -8,6 +8,10 @@
  * 2026-12-08 — 서술형 두 줄을 더했다(경명여고 1-1 기말 실물: «서술형1. 다음 글을 읽고 …» 번호 발문 + 지문을 group 으로,
  * 1) 2) 3) 답 줄을 문항으로 내 «같이 쓰는 머리 [서술형 1~]»가 뒤 서술형 모두에 붙었다). 번호 줄은 문항의 첫 줄 · 1) 2) 3) 은 작은 물음.
  * 묶기(`assemble.ts`)와 ③ 의 머리 읽기(`studioEnglishHeadIsQuestion`)가 같은 잘못을 한 번 더 막는다.
+ * 2026-12-08 뒤집힘 칸 — 원장님 «수학 «문제 추출»에만 있는 두 기능을 영어에도» ① 거꾸로 스캔된 쪽. 출력 형식 줄 뒤에 두 줄만
+ * 더했다(쪽 방향 · `upsideDown` 예시 — 수학 쪽 인식의 PAGE ORIENTATION(`mathgen/sourcePrompts.ts`)과 같은 뜻). 기존 문장 ·
+ * 출력 형식 줄은 고치지 않았다. 영어는 쪽 나누기가 이 쪽 그림 위에서 일어나 뒤집힌 쪽은 ② 부터 쓸모가 없다 — 그래서 수학처럼
+ * 문항 읽기의 과반이 아니라 이 응답에서 받는다. 🔴 시험대로 다시 안 쟀다 — 영역 경계 · 거짓 «뒤집힘»을 `live.ts` 로 잴 것.
  * 파일 이름은 수학 page-ocr 처럼 JSON 으로 감싸고 `<` `>` 를 이스케이프한다 — 믿을 수 없는 파일 이름이 자료 칸을 닫지 못하게.
  */
 export function buildEnglishPagePrompt(sourceName: string | null): string {
@@ -50,6 +54,8 @@ bbox 도 함께 쓴다(대략이면 된다).
 
 표지·빈 쪽처럼 문항이 없으면 problems: [], groups: [] 다. 없는 문항을 만들지 않는다.
 출력 형식(이 형식 하나만): {"detectionOnly":true,"content":"","answer":"","solution":"","warnings":[],"detectedGrade":null,"groups":[{"from":"3","to":"4","continues":false,"lines":["R2","R3"],"bbox":{"left":50,"top":100,"width":400,"height":60}}],"problems":[{"label":"3","number":3,"continues":false,"lines":["R4","R13"],"content":"","answer":"","bbox":{"left":50,"top":170,"width":400,"height":300},"figures":[]}]}
+쪽 방향: 이 쪽이 180도 뒤집혀 스캔되어 인쇄된 글자(영어 지문 · 한국어 발문 · 문항 번호)가 거꾸로 보이면 upsideDown: true, 아니면 false 다. 옆으로 누운 쪽(90도 · 270도)도 false 다. 인쇄된 글자만 보고 판단한다 — 손글씨의 방향은 보지 않는다. 확실하지 않으면 false 다. 뒤집혀 있어도 영역은 평소처럼 찾는다(쪽을 바로 돌려 다시 보낸다).
+출력 객체의 맨 위에 upsideDown 칸 하나를 더한다(나머지 칸은 위 출력 형식 그대로): {"upsideDown":false,"detectionOnly":true,"content":"",…}
 warnings 에는 영역을 정하기 어려웠던 곳만 짧게 한국어로 쓴다.
 <source-name-data>${name}</source-name-data>`;
 }

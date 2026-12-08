@@ -11,6 +11,7 @@
  *     세 번에 한 번 있었다(4쪽 13번).
  *  4. 글줄 범위 → 상자. 위아래는 이웃 글줄과의 틈의 반(12px 상한), 가로는 단 ±7px.
  *  5. 읽는 차례(왼쪽 단 위→아래, 오른쪽 단 위→아래)로 세운다.
+ *  6. 모델이 쪽이 뒤집혔다고 하면(`upsideDown: true` — 2026-12-08) 그 칸만 싣는다. 화면이 쪽을 돌려 한 번 더 보낸다.
  * 순수 함수다 — 쪽의 짜임(`labels.server.ts` 가 찾은 단 · 글줄 · 회색 픽셀)을 받는다.
  */
 import {
@@ -365,5 +366,7 @@ export function segmentEnglishPage(
     columns: two ? 2 : 1,
     detectedGrade,
     warnings: [...warnings, ...modelWarnings].slice(0, WARNINGS_MAX),
+    // 쪽 방향(2026-12-08) — 모델이 true 라고 할 때만. «true» 글자 · 1 은 받지 않는다(지시문: 확실하지 않으면 false)
+    ...(raw.upsideDown === true ? { upsideDown: true } : {}),
   };
 }
