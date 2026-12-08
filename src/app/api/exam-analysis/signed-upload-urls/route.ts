@@ -9,7 +9,7 @@ import {
   examAnalysisActor,
   examBadRequest,
   examUnavailable,
-  examUploadBranchOr403,
+  examUploadTargetOr403,
   readExamJson,
 } from "@/lib/exam-analysis/access.server";
 import {
@@ -23,12 +23,13 @@ export const runtime = "nodejs";
 
 /**
  * POST /api/exam-analysis/signed-upload-urls — 시험지 파일을 브라우저가 바로 올릴 서명 주소.
- * 키는 서버가 짓는다(`exam-analysis/{지점}/{uuid}.{확장자}`) — 파일 이름은 쓰지 않는다. 지점이 없으면 403.
+ * 키는 서버가 짓는다(`exam-analysis/{지점}/{uuid}.{확장자}`) — 파일 이름은 쓰지 않는다.
+ * 지점 없는 최고관리자는 `none` 폴더(«지점 없음» — 원장님 2026-12-08), 지점 없는 일반 계정은 403.
  */
 async function handlePost(request: Request) {
   const { actor, response } = await examAnalysisActor(request);
   if (response) return response;
-  const upload = examUploadBranchOr403(actor.account);
+  const upload = examUploadTargetOr403(actor.account);
   if (upload.response) return upload.response;
   const parsed = examUploadUrlRequestSchema.safeParse(
     await readExamJson(request, 16_000),
@@ -49,7 +50,7 @@ async function handlePost(request: Request) {
   try {
     const data = await Promise.all(
       files.map(async (file) => {
-        const key = newExamUploadKey(upload.branchId, file.type);
+        const key = newExamUploadKey(upload.target.branchId, file.type);
         return {
           key,
           uploadUrl: await storage.createUploadUrl(key),

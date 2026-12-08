@@ -1,5 +1,10 @@
 import "server-only";
 import { createHash, randomUUID } from "node:crypto";
+import {
+  EXAM_NO_BRANCH_KEY,
+  examBranchIdOfKey,
+  examBranchKeyOf,
+} from "./noBranch";
 
 /**
  * 기출분석 시험지 원본 — 비공개 버킷 하나(리드가 만든다). 브라우저는 서명된 올리기 주소로만 넣고,
@@ -7,6 +12,7 @@ import { createHash, randomUUID } from "node:crypto";
  *
  * 키는 mathlab 꼴 `exam-analysis/...` 그대로다 — 복사 갈래가 mathlab `uploads` 버킷의 같은 키를 이 버킷으로 옮긴다.
  * - 새로 올리는 파일: `exam-analysis/{지점 id}/{uuid}.{pdf|png|jpg|webp}` — 만들기 요청이 «자기 지점의 키»인지 본다.
+ *   지점 없는 최고관리자는 `exam-analysis/none/{uuid}.{확장자}`(«지점 없음» — 원장님 2026-12-08).
  * - 옛 키(복사본): `exam-analysis/{시각}-{난수}.{확장자}` · `exam-analysis/eywa/{테넌트}/{uuid}.{확장자}` — 읽기만.
  * 🔴 섹션 PNG 의 공개 버킷 `exam-analysis-public`(키 `naver-sections/{시험지id}/{섹션}.png`)은 다른 갈래의 것이다 — 여기서 쓰지 않는다.
  */
@@ -38,13 +44,17 @@ export function isExamFileMime(value: unknown): value is ExamFileMime {
 
 const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 const NEW_KEY = new RegExp(
-  `^exam-analysis/(${UUID})/${UUID}\\.(?:pdf|png|jpg|webp)$`,
+  `^exam-analysis/(${UUID}|${EXAM_NO_BRANCH_KEY})/${UUID}\\.(?:pdf|png|jpg|webp)$`,
 );
 const SEGMENT = /^(?!\.+$)[A-Za-z0-9._-]{1,120}$/;
 const HOST = /^https:\/\/[a-z0-9]{20}\.supabase\.co$/;
 
-export function newExamUploadKey(branchId: string, mime: ExamFileMime): string {
-  return `${EXAM_KEY_PREFIX}${branchId}/${randomUUID()}.${EXAM_FILE_EXTENSIONS[mime]}`;
+/** 새 키 — 지점 폴더(uuid), 지점 없는 최고관리자는 `none` 폴더(원장님 2026-12-08 — 지점 id 와 겹치지 않는다) */
+export function newExamUploadKey(
+  branchId: string | null,
+  mime: ExamFileMime,
+): string {
+  return `${EXAM_KEY_PREFIX}${examBranchKeyOf(branchId)}/${randomUUID()}.${EXAM_FILE_EXTENSIONS[mime]}`;
 }
 
 /** 이 버킷의 키인가 — 경로 넘기 · 빈 칸 · 공백은 아니다 */
@@ -61,10 +71,12 @@ export function isExamFileKey(key: unknown): key is string {
   );
 }
 
-/** 새로 올린 파일의 키면 그 지점 — 옛 키 · 다른 꼴은 null */
-export function examUploadKeyOf(key: string): { branchId: string } | null {
+/** 새로 올린 파일의 키면 그 지점(`none` 폴더는 `branchId: null` — «지점 없음») — 옛 키 · 다른 꼴은 null */
+export function examUploadKeyOf(
+  key: string,
+): { branchId: string | null } | null {
   const match = NEW_KEY.exec(key);
-  return match ? { branchId: match[1]! } : null;
+  return match ? { branchId: examBranchIdOfKey(match[1]!) } : null;
 }
 
 /** `file_urls` 의 한 값 → 키. mathlab 공개 주소(…/object/public/uploads/exam-analysis/…)도 키만 꺼낸다(그 주소는 부르지 않는다). */

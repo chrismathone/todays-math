@@ -35,7 +35,11 @@ export function examAnalysisHiddenStatus(
   return open ? 403 : 404;
 }
 
-/** 시험지가 보이는 범위 — 최고관리자는 전부, 지점 사람은 자기 지점 전부(같은 지점끼리 서로 보고 고친다), 지점이 없으면 없음 */
+/**
+ * 시험지가 보이는 범위 — 최고관리자는 전부(지점 칸이 빈 «지점 없음» 시험지까지), 지점 사람은 자기 지점 전부
+ * (같은 지점끼리 서로 보고 고친다 · `{ branchId }` 는 지점 칸이 빈 시험지를 고르지 않는다), 지점이 없는 일반 계정은 없음.
+ * 🔴 지점 없는 일반 계정에 `{ branchId: null }` 을 주면 «지점 없음» 시험지가 보인다 — null(아무것도 없음)로 둔다.
+ */
 export function examPaperScopeOf(
   account: Pick<AccountAccess, "isSuperAdmin" | "branchId">,
 ): { branchId?: string } | null {
@@ -43,20 +47,30 @@ export function examPaperScopeOf(
   return account.branchId ? { branchId: account.branchId } : null;
 }
 
-/** 지점이 없는 계정(지금은 최고관리자 한 명)이 시험지를 올리거나 학교 경향을 볼 때 — 라우트의 403 문장 */
+/** 지점이 없는 일반 계정(최고관리자 아님)이 시험지를 올리거나 학교 경향을 볼 때 — 라우트의 403 문장 */
 export const EXAM_ANALYSIS_NO_BRANCH_MESSAGE =
   "지점에 속한 계정에서 올릴 수 있습니다";
 
-/** 지점이 없는 계정의 [시험지 올리기] 자리 — 화면의 한 줄(D-07 합의 2026-12-07 · 13px 보조 글자) */
+/** 지점이 없는 일반 계정의 [시험지 올리기] 자리 — 화면의 한 줄(D-07 합의 2026-12-07 · 13px 보조 글자) */
 export const EXAM_ANALYSIS_UPLOAD_NOTE =
   "시험지를 올리려면 소속 지점이 필요합니다.";
 
 /**
- * 시험지를 올리면 어느 지점의 것이 되나 — **판정은 여기 하나**(리드 2026-12-07 (b)).
- * 지점이 없으면 null(라우트는 403 · 화면은 단추 대신 `EXAM_ANALYSIS_UPLOAD_NOTE`). 최고관리자도 자기 지점으로만 올린다.
+ * 시험지를 올리면 어느 지점의 것이 되나 — **판정은 여기 하나**(리드 2026-12-07 (b) · 원장님 2026-12-08).
+ * - 지점 사람 · 지점이 있는 최고관리자: 자기 지점.
+ * - 지점이 없는 최고관리자: «지점 없음»(`branchId: null` — 지점 칸이 빈 시험지 · 최고관리자만 본다).
+ * - 지점이 없는 일반 계정: null(라우트는 403 · 화면은 단추 대신 `EXAM_ANALYSIS_UPLOAD_NOTE`).
  */
-export function examAnalysisUploadBranch(
-  account: Pick<AccountAccess, "branchId">,
-): string | null {
-  return account.branchId ? account.branchId : null;
+export function examAnalysisUploadTarget(
+  account: Pick<AccountAccess, "branchId" | "isSuperAdmin">,
+): { branchId: string | null } | null {
+  if (account.branchId) return { branchId: account.branchId };
+  return account.isSuperAdmin === true ? { branchId: null } : null;
+}
+
+/** [시험지 올리기] · [기출분석 하기]를 세우나 — `examAnalysisUploadTarget` 이 자리를 내면 */
+export function examAnalysisCanUpload(
+  account: Pick<AccountAccess, "branchId" | "isSuperAdmin">,
+): boolean {
+  return examAnalysisUploadTarget(account) !== null;
 }

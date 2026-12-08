@@ -5,7 +5,7 @@ import {
   EXAM_ANALYSIS_NO_BRANCH_MESSAGE,
   examAnalysisAllowed,
   examAnalysisHiddenStatus,
-  examAnalysisUploadBranch,
+  examAnalysisUploadTarget,
   examPaperScopeOf,
 } from "./gate";
 
@@ -15,7 +15,7 @@ import {
  */
 export type ExamAnalysisActor = {
   account: AccountAccess;
-  /** 시험지 where 조각 — 최고관리자 `{}` · 지점 사람 `{ branchId }` · 지점 없음 null(아무것도 안 보인다) */
+  /** 시험지 where 조각 — 최고관리자 `{}`(«지점 없음» 시험지까지) · 지점 사람 `{ branchId }` · 지점 없는 일반 계정 null(아무것도 안 보인다) */
   scope: { branchId?: string } | null;
 };
 
@@ -59,17 +59,20 @@ export async function examAnalysisActor(
   };
 }
 
-/** 올리는 사람의 지점 — 없으면 403 «지점에 속한 계정에서 올릴 수 있습니다» */
-export function examUploadBranchOr403(
+/**
+ * 올리는 자리 — 지점 사람은 자기 지점, 지점 없는 최고관리자는 «지점 없음»(`branchId: null`).
+ * 지점 없는 일반 계정은 403 «지점에 속한 계정에서 올릴 수 있습니다».
+ */
+export function examUploadTargetOr403(
   account: AccountAccess,
 ):
-  | { branchId: string; response: null }
-  | { branchId: null; response: Response } {
-  const branchId = examAnalysisUploadBranch(account);
-  return branchId
-    ? { branchId, response: null }
+  | { target: { branchId: string | null }; response: null }
+  | { target: null; response: Response } {
+  const target = examAnalysisUploadTarget(account);
+  return target
+    ? { target, response: null }
     : {
-        branchId: null,
+        target: null,
         response: examForbidden(EXAM_ANALYSIS_NO_BRANCH_MESSAGE),
       };
 }

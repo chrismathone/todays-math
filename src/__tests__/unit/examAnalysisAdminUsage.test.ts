@@ -211,6 +211,20 @@ describe("업로드 정리 — 원본 admin/exam-uploads", () => {
     expect(ids({ search: "가람" })).toEqual(["b"]);
     expect(ids({ search: "다른" })).toEqual(["c"]);
     expect(ids({ branchId: "b2" })).toEqual(["c"]);
+    // «지점 없음» 시험지(최고관리자가 지점 없이 올린 것)는 `none` 으로 거른다 — 지점을 고르면 빠진다
+    items.push(
+      upload({
+        id: "n",
+        title: "라 시험",
+        branchId: null,
+        branchName: "지점 없음",
+        createdAt: "2026-11-30T00:00:00Z",
+      }),
+    );
+    expect(ids({ branchId: "none" })).toEqual(["n"]);
+    expect(ids({ branchId: "b2" })).toEqual(["c"]);
+    expect(ids({}, { key: "branch", dir: "asc" }).at(-1)).toBe("n");
+    items.pop();
     expect(ids({ status: "FAILED" })).toEqual(["b"]);
     expect(ids({ grade: "중2" })).toEqual(["a"]);
     expect(ids({ map: "unmapped" })).toEqual(["b"]);
