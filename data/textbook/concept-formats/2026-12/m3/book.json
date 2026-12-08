@@ -3148,6 +3148,667 @@
         "f2": "직사각형 하나. «라벨로 적을 수» — 아래 가로 변 밑에 «$x\\,\\mathrm{cm}$». 세로 변에는 라벨을 쓰지 않는다(세로 $(14-x)\\,\\mathrm{cm}$ 는 원고에서 학생이 세우는 식). «그리기용 수(라벨 없음)» — 가로 : 세로 $=10:4$ 로 그린다(넓이가 가장 큰 정사각형은 원고의 답이라 정사각형으로 그리지 않는다). 표시 — 직각 표시 없음, 색칠 없음.",
         "f3": "좌표평면 하나에 위로 볼록한 포물선 하나. «라벨로 적을 수» — 원점 «$O$», 곡선 라벨 «$y=-x^2-8x-10$»(곡선의 왼쪽 아래 끝 옆), $y$축과 만나는 점의 좌표 라벨 «$(0, -10)$» — 이 점에 점을 찍는다(식의 상수항으로 주어진 값). $x$축 눈금 $-9$부터 $1$까지(간격 $1$), $y$축 눈금 $-10$부터 $6$까지(간격 $2$, 눈금 수 표기). «그리기용 수(라벨 없음)» — 곡선은 $y=-(x+4)^2+6$ 을 $-8\\le x\\le0$ 에서 그린다. 꼭짓점 $(-4, 6)$ 은 원고에서 구하는 최댓값이라 점 · 라벨을 쓰지 않고, 표준형 $y=-(x+4)^2+6$ 도 그림에 적지 않는다. 축(직선 $x=-4$)도 긋지 않는다. 표시 — 곡선 실선, 색칠 없음."
       }
+    },
+    "05-02": {
+      "sectionSha256": "ab5184d77084e576c6dfc0c79a773f7e743d983c9bd38c7b8ef8b4b33efb8e10",
+      "blocks": [
+        {
+          "kind": "head",
+          "blockId": "b1",
+          "lessonTitle": "$30^\\circ$, $45^\\circ$, $60^\\circ$의 삼각비의 값",
+          "covers": [],
+          "n": 1,
+          "title": "$30^\\circ$, $45^\\circ$, $60^\\circ$의 삼각비의 값"
+        },
+        {
+          "kind": "text",
+          "blockId": "b2",
+          "lessonTitle": "$30^\\circ$, $45^\\circ$, $60^\\circ$의 삼각비의 값",
+          "covers": [],
+          "markdown": "한 예각의 크기가 같은 직각삼각형은 모두 닮음이므로, $30^\\circ$, $45^\\circ$, $60^\\circ$의 삼각비는 그 각을 가진 직각삼각형 하나에서 구하면 된다."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b3",
+          "lessonTitle": "$30^\\circ$, $45^\\circ$, $60^\\circ$의 삼각비의 값",
+          "covers": [],
+          "ref": "f1",
+          "caption": "(가) 정사각형과 대각선 (나) 정삼각형과 수선"
+        },
+        {
+          "kind": "box",
+          "blockId": "b4",
+          "lessonTitle": "$30^\\circ$, $45^\\circ$, $60^\\circ$의 삼각비의 값",
+          "covers": [
+            "m3-05-02-c7",
+            "m3-05-02-xc15"
+          ],
+          "lines": [
+            "**특수한 각의 삼각비를 얻는 도형** : $45^\\circ$는 정사각형을 대각선으로 잘라 만든 직각이등변삼각형에서, $30^\\circ$와 $60^\\circ$는 정삼각형을 한 꼭짓점에서 맞은편 변에 내린 수선으로 반을 잘라 만든 직각삼각형에서 구한다.",
+            "정삼각형의 한 꼭짓점에서 맞은편 변에 내린 수선은 그 변을 이등분하고, 그 꼭짓점의 각을 $30^\\circ$씩 둘로 나눈다."
+          ]
+        },
+        {
+          "kind": "see",
+          "blockId": "b5",
+          "lessonTitle": "$30^\\circ$, $45^\\circ$, $60^\\circ$의 삼각비의 값",
+          "covers": [
+            "m3-05-02-xc16",
+            "m3-05-02-xc2"
+          ],
+          "markdown": "(가) 직각이등변삼각형 $ABC$ : $\\overline{AC}=\\sqrt{2^2+2^2}=2\\sqrt{2}$이므로 $\\sin 45^\\circ=\\frac{2}{2\\sqrt{2}}=\\frac{\\sqrt{2}}{2}$, $\\cos 45^\\circ=\\frac{2}{2\\sqrt{2}}=\\frac{\\sqrt{2}}{2}$, $\\tan 45^\\circ=\\frac{2}{2}=1$"
+        },
+        {
+          "kind": "see",
+          "blockId": "b6",
+          "lessonTitle": "$30^\\circ$, $45^\\circ$, $60^\\circ$의 삼각비의 값",
+          "covers": [
+            "m3-05-02-xc1",
+            "m3-05-02-xc4",
+            "m3-05-02-xc8"
+          ],
+          "markdown": "(나) 직각삼각형 $PQH$ : $\\overline{QH}=2$, $\\angle QPH=30^\\circ$, $\\angle Q=60^\\circ$이고 $\\overline{PH}=\\sqrt{4^2-2^2}=2\\sqrt{3}$이므로\n\n$\\sin 30^\\circ=\\frac{2}{4}=\\frac{1}{2}$, $\\cos 30^\\circ=\\frac{2\\sqrt{3}}{4}=\\frac{\\sqrt{3}}{2}$, $\\tan 30^\\circ=\\frac{2}{2\\sqrt{3}}=\\frac{\\sqrt{3}}{3}$\n\n$\\sin 60^\\circ=\\frac{2\\sqrt{3}}{4}=\\frac{\\sqrt{3}}{2}$, $\\cos 60^\\circ=\\frac{2}{4}=\\frac{1}{2}$, $\\tan 60^\\circ=\\frac{2\\sqrt{3}}{2}=\\sqrt{3}$"
+        },
+        {
+          "kind": "box",
+          "blockId": "b7",
+          "lessonTitle": "$30^\\circ$, $45^\\circ$, $60^\\circ$의 삼각비의 값",
+          "covers": [
+            "m3-05-02-c1",
+            "m3-05-02-c3"
+          ],
+          "lines": [
+            "$\\sin 30^\\circ=\\frac{1}{2}$, $\\sin 45^\\circ=\\frac{\\sqrt{2}}{2}$, $\\sin 60^\\circ=\\frac{\\sqrt{3}}{2}$",
+            "$\\cos 30^\\circ=\\frac{\\sqrt{3}}{2}$, $\\cos 45^\\circ=\\frac{\\sqrt{2}}{2}$, $\\cos 60^\\circ=\\frac{1}{2}$",
+            "$\\tan 30^\\circ=\\frac{\\sqrt{3}}{3}$, $\\tan 45^\\circ=1$, $\\tan 60^\\circ=\\sqrt{3}$",
+            "각이 $30^\\circ$, $45^\\circ$, $60^\\circ$로 커질수록 사인과 탄젠트의 값은 커지고 코사인의 값은 작아진다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b8",
+          "lessonTitle": "$30^\\circ$, $45^\\circ$, $60^\\circ$의 삼각비의 값",
+          "covers": [
+            "m3-05-02-o1",
+            "m3-05-02-xc5",
+            "m3-05-02-a1"
+          ],
+          "markdown": "$\\sin 30^\\circ$와 $\\cos 60^\\circ$는 모두 $\\overline{QH}$를 빗변 $\\overline{PQ}$로 나눈 값이므로 같다. 같은 까닭으로 $\\cos 30^\\circ$와 $\\sin 60^\\circ$도 같다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b9",
+          "lessonTitle": "$30^\\circ$, $45^\\circ$, $60^\\circ$의 삼각비의 값",
+          "covers": [
+            "m3-05-02-o2",
+            "m3-05-02-xc3"
+          ],
+          "markdown": "한 예각이 $45^\\circ$인 직각삼각형은 마주 보는 변과 붙은 변의 길이가 같으므로, 빗변의 길이를 몰라도 $\\tan 45^\\circ$의 값이 $1$임을 안다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b10",
+          "lessonTitle": "$30^\\circ$, $45^\\circ$, $60^\\circ$의 삼각비의 값",
+          "covers": [
+            "m3-05-02-a2",
+            "m3-05-02-xc7",
+            "m3-05-02-xc11"
+          ],
+          "markdown": "예각의 삼각비는 각마다 정해지는 하나의 수이다. 더할 때는 값끼리 더하며, 각이 $2$배가 된다고 값도 $2$배가 되는 것은 아니다. $\\cos 30^\\circ+\\cos 30^\\circ=\\sqrt{3}$이지만 $\\cos 60^\\circ=\\frac{1}{2}$이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b11",
+          "lessonTitle": "$\\sin^2 A$",
+          "covers": [],
+          "n": 2,
+          "title": "$\\sin^2 A$"
+        },
+        {
+          "kind": "box",
+          "blockId": "b12",
+          "lessonTitle": "$\\sin^2 A$",
+          "covers": [
+            "m3-05-02-c4"
+          ],
+          "lines": [
+            "$(\\sin A)^2$을 간단히 $\\sin^2 A$로 쓴다.",
+            "$\\sin^2 A$는 각이 아니라 삼각비의 값을 제곱한 것이다."
+          ]
+        },
+        {
+          "kind": "see",
+          "blockId": "b13",
+          "lessonTitle": "$\\sin^2 A$",
+          "covers": [],
+          "markdown": "$\\sin^2 45^\\circ=\\left(\\frac{\\sqrt{2}}{2}\\right)^2=\\frac{1}{2}$"
+        },
+        {
+          "kind": "example",
+          "blockId": "b14",
+          "lessonTitle": "$\\sin^2 A$",
+          "covers": [
+            "m3-05-02-c1",
+            "m3-05-02-c3",
+            "m3-05-02-c4",
+            "m3-05-02-xc7"
+          ],
+          "label": "예제 1",
+          "problem": "$\\cos 30^\\circ\\times\\tan 60^\\circ-\\cos^2 45^\\circ$의 값을 구하시오.",
+          "solution": "$\\cos 30^\\circ\\times\\tan 60^\\circ=\\frac{\\sqrt{3}}{2}\\times\\sqrt{3}=\\frac{3}{2}$이고 $\\cos^2 45^\\circ=\\left(\\frac{\\sqrt{2}}{2}\\right)^2=\\frac{1}{2}$이므로 값은 $\\frac{3}{2}-\\frac{1}{2}=1$이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b15",
+          "lessonTitle": "반지름이 $1$인 사분원에서 사인과 코사인",
+          "covers": [],
+          "n": 3,
+          "title": "반지름이 $1$인 사분원에서 사인과 코사인"
+        },
+        {
+          "kind": "text",
+          "blockId": "b16",
+          "lessonTitle": "반지름이 $1$인 사분원에서 사인과 코사인",
+          "covers": [],
+          "markdown": "$30^\\circ$, $45^\\circ$, $60^\\circ$가 아닌 예각의 삼각비도 반지름이 $1$인 사분원에서 선분 하나의 길이로 나타낼 수 있다."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b17",
+          "lessonTitle": "반지름이 $1$인 사분원에서 사인과 코사인",
+          "covers": [],
+          "ref": "f2"
+        },
+        {
+          "kind": "box",
+          "blockId": "b18",
+          "lessonTitle": "반지름이 $1$인 사분원에서 사인과 코사인",
+          "covers": [
+            "m3-05-02-c5"
+          ],
+          "lines": [
+            "중심이 $O$이고 반지름이 $1$인 사분원의 호 위에 있고 양 끝 점이 아닌 점 $A$에서 $\\overline{OD}$에 수선 $\\overline{AB}$를 그으면, 직각삼각형 $AOB$의 빗변 $\\overline{OA}$는 $1$이다.",
+            "따라서 $\\angle AOB=x$의 사인은 높이 $\\overline{AB}$, 코사인은 밑변 $\\overline{OB}$의 길이와 같다."
+          ]
+        },
+        {
+          "kind": "see",
+          "blockId": "b19",
+          "lessonTitle": "반지름이 $1$인 사분원에서 사인과 코사인",
+          "covers": [],
+          "markdown": "$\\sin x=\\frac{\\overline{AB}}{\\overline{OA}}=\\overline{AB}$, $\\cos x=\\frac{\\overline{OB}}{\\overline{OA}}=\\overline{OB}$"
+        },
+        {
+          "kind": "head",
+          "blockId": "b20",
+          "lessonTitle": "반지름이 $1$인 사분원에서 탄젠트",
+          "covers": [],
+          "n": 4,
+          "title": "반지름이 $1$인 사분원에서 탄젠트"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b21",
+          "lessonTitle": "반지름이 $1$인 사분원에서 탄젠트",
+          "covers": [],
+          "ref": "f3"
+        },
+        {
+          "kind": "box",
+          "blockId": "b22",
+          "lessonTitle": "반지름이 $1$인 사분원에서 탄젠트",
+          "covers": [
+            "m3-05-02-c8"
+          ],
+          "lines": [
+            "$D$를 지나고 $\\overline{OD}$에 수직인 직선이 반직선 $OA$와 만나는 점을 $C$라 하면 $\\angle COD=x$이고, 직각삼각형 $COD$의 밑변 $\\overline{OD}$는 $1$이다.",
+            "따라서 예각 $x$의 탄젠트는 높이 $\\overline{CD}$의 길이와 같다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b23",
+          "lessonTitle": "반지름이 $1$인 사분원에서 탄젠트",
+          "covers": [],
+          "markdown": "탄젠트는 분모가 밑변이므로, 길이가 $1$이 아닌 $\\overline{OB}$ 대신 길이가 $1$인 $\\overline{OD}$를 밑변으로 하는 직각삼각형 $COD$를 쓴다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b24",
+          "lessonTitle": "반지름이 $1$인 사분원에서 탄젠트",
+          "covers": [],
+          "markdown": "$\\tan x=\\frac{\\overline{CD}}{\\overline{OD}}=\\overline{CD}$"
+        },
+        {
+          "kind": "head",
+          "blockId": "b25",
+          "lessonTitle": "각의 크기에 따른 삼각비의 값의 변화",
+          "covers": [],
+          "n": 5,
+          "title": "각의 크기에 따른 삼각비의 값의 변화"
+        },
+        {
+          "kind": "text",
+          "blockId": "b26",
+          "lessonTitle": "각의 크기에 따른 삼각비의 값의 변화",
+          "covers": [],
+          "markdown": "각이 커지면 점 $A$가 호를 따라 올라가므로 높이 $\\overline{AB}$와 $\\overline{CD}$는 길어지고 밑변 $\\overline{OB}$는 짧아진다."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b27",
+          "lessonTitle": "각의 크기에 따른 삼각비의 값의 변화",
+          "covers": [],
+          "ref": "f4",
+          "caption": "(가) $\\angle AOB$가 작을 때  (나) $\\angle AOB$가 클 때"
+        },
+        {
+          "kind": "box",
+          "blockId": "b28",
+          "lessonTitle": "각의 크기에 따른 삼각비의 값의 변화",
+          "covers": [
+            "m3-05-02-c9",
+            "m3-05-02-xc21"
+          ],
+          "lines": [
+            "각이 $0^\\circ$에서 $90^\\circ$까지 커지면 사인은 $0$에서 $1$로 커지고, 코사인은 $1$에서 $0$으로 작아진다.",
+            "탄젠트는 $0$에서 시작해 각이 $90^\\circ$에 가까워질수록 끝없이 커진다."
+          ]
+        },
+        {
+          "kind": "box",
+          "blockId": "b29",
+          "lessonTitle": "각의 크기에 따른 삼각비의 값의 변화",
+          "covers": [
+            "m3-05-02-c6"
+          ],
+          "lines": [
+            "**$0^\\circ$, $90^\\circ$의 삼각비의 값** : $\\sin 0^\\circ=0$, $\\cos 0^\\circ=1$, $\\tan 0^\\circ=0$",
+            "$\\sin 90^\\circ=1$, $\\cos 90^\\circ=0$이고, $\\tan 90^\\circ$의 값은 정할 수 없다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b30",
+          "lessonTitle": "각의 크기에 따른 삼각비의 값의 변화",
+          "covers": [
+            "m3-05-02-xo14",
+            "m3-05-02-xo26"
+          ],
+          "markdown": "각이 $0^\\circ$에 가까워지면 점 $A$가 $D$로 다가가 밑변 $\\overline{OB}$가 $1$에 가까워지므로 $\\cos 0^\\circ$는 $0$이 아니라 $1$로 정한다. 각이 $90^\\circ$이면 직선 $OA$와 $D$를 지나는 수직선이 모두 $\\overline{OD}$에 수직이다. 하나는 $O$를, 다른 하나는 $D$를 지나므로 서로 평행하고, 점 $C$가 생기지 않는다. 또 예각에서 탄젠트의 분모로 쓰던 $\\overline{OB}$의 길이가 이때 $0$이 되어 $\\overline{AB}$를 $\\overline{OB}$로 나누는 비도 정할 수 없다. 따라서 $\\tan 90^\\circ$의 값은 정할 수 없다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b31",
+          "lessonTitle": "각의 크기에 따른 삼각비의 값의 변화",
+          "covers": [
+            "m3-05-02-o3",
+            "m3-05-02-xo27"
+          ],
+          "markdown": "$0^\\circ<x<90^\\circ$일 때, 예각 $x$를 낀 직각삼각형에서 빗변을 $c$, $x$의 대변을 $a$, 이웃한 변을 $b$라 하면 $\\sin x+\\cos x=\\frac{a+b}{c}$이다. 한 삼각형에서는 어느 두 변을 이어 붙여도 남은 변보다 길므로 $a+b>c$이고, 따라서 $\\sin x+\\cos x$는 $1$보다 크다. 예를 들어 $45^\\circ$이면 $\\frac{\\sqrt{2}}{2}+\\frac{\\sqrt{2}}{2}=\\sqrt{2}$이고 $\\sqrt{2}>1$이다. 다만 $0^\\circ$와 $90^\\circ$에서는 삼각형이 생기지 않고 두 값의 합이 $1$이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b32",
+          "lessonTitle": "각의 크기에 따른 삼각비의 값의 변화",
+          "covers": [
+            "m3-05-02-xc10"
+          ],
+          "markdown": "예각에서 사인과 탄젠트는 커지기만 하고 코사인은 작아지기만 하므로, 같은 종류의 삼각비에서 값이 같은 두 예각은 없다. 따라서 어떤 예각의 삼각비의 종류와 값이 주어지면, 그 값에 해당하는 예각은 하나뿐이다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b33",
+          "lessonTitle": "각의 크기에 따른 삼각비의 값의 변화",
+          "covers": [
+            "m3-05-02-a3",
+            "m3-05-02-xc10",
+            "m3-05-02-o3"
+          ],
+          "label": "예제 2",
+          "problem": "$\\tan x=1$인 예각 $x$에 대하여 $\\sin x+\\cos x$의 값을 구하시오.",
+          "solution": "예각에서 탄젠트는 커지기만 하므로 $\\tan x=1$인 예각 $x$는 $45^\\circ$ 하나뿐이다.\n\n따라서 $\\sin x+\\cos x=\\frac{\\sqrt{2}}{2}+\\frac{\\sqrt{2}}{2}=\\sqrt{2}$이고, 이 값은 $1$보다 크다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b34",
+          "lessonTitle": "삼각비의 표",
+          "covers": [],
+          "n": 6,
+          "title": "삼각비의 표"
+        },
+        {
+          "kind": "box",
+          "blockId": "b35",
+          "lessonTitle": "삼각비의 표",
+          "covers": [
+            "m3-05-02-c2"
+          ],
+          "lines": [
+            "삼각비의 표는 각의 크기에 따른 사인, 코사인, 탄젠트의 어림값을 정리한 표이다.",
+            "각도의 가로줄과 삼각비의 종류의 세로줄이 만나는 칸을 찾아 읽는다."
+          ]
+        },
+        {
+          "kind": "figure",
+          "blockId": "b36",
+          "lessonTitle": "삼각비의 표",
+          "covers": [],
+          "ref": "f5",
+          "caption": "$50^\\circ$부터 $54^\\circ$까지의 삼각비의 표"
+        },
+        {
+          "kind": "note",
+          "blockId": "b38",
+          "lessonTitle": "삼각비의 표",
+          "covers": [
+            "m3-05-02-xc6"
+          ],
+          "markdown": "삼각비의 값이 무리수이면 소수점 아래가 끝없이 이어지고 순환하지 않으므로 끝까지 적을 수 없다. 그래서 표의 수는 소수점 아래 넷째 자리까지 반올림한 어림값이다. 예를 들어 $\\cos 30^\\circ=\\frac{\\sqrt{3}}{2}$는 $0.8660$으로 적는다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b39",
+          "lessonTitle": "삼각비의 표",
+          "covers": [
+            "m3-05-02-c2",
+            "m3-05-02-xc13"
+          ],
+          "label": "예제 3",
+          "problem": "위의 삼각비의 표를 보고 $\\sin 52^\\circ$의 어림값과 $\\tan x=1.24$인 예각 $x$의 어림값을 구하시오.",
+          "solution": "$52^\\circ$의 가로줄과 사인의 세로줄이 만나는 칸의 $0.7880$이 $\\sin 52^\\circ$의 어림값이다.\n\n탄젠트의 세로줄에서 $1.24$는 $51^\\circ$의 $1.2349$와 $52^\\circ$의 $1.2799$ 사이에 있고, 차가 $0.0051$과 $0.0399$이므로 $1.2349$가 더 가깝다. 같은 가로줄의 각도가 $51^\\circ$이므로 $x$의 어림값은 $51^\\circ$이다."
+        }
+      ],
+      "figureRequests": {
+        "f1": "두 칸 그림. 두 칸은 같은 축척으로 나란히 그린다. [라벨로 적을 수] (가) 정사각형 $ABCD$ — 꼭짓점 이름 $A$(왼쪽 위), $B$(왼쪽 아래), $C$(오른쪽 아래), $D$(오른쪽 위). $\\overline{AB}$ 왼쪽에 «$2$», $\\overline{BC}$ 아래에 «$2$». (나) 정삼각형 $PQR$ — 꼭짓점 이름 $P$(위), $Q$(왼쪽 아래), $R$(오른쪽 아래), $P$ 에서 $\\overline{QR}$ 에 내린 수선의 발 $H$. $\\overline{PQ}$ 왼쪽 바깥에 «$4$». 두 칸 아래에 «(가)», «(나)». [그리기용 수 — 라벨로 쓰지 않음] (가) 한 변 $2$인 정사각형: $B=(0,0)$, $C=(2,0)$, $D=(2,2)$, $A=(0,2)$, 대각선 $\\overline{AC}=2\\sqrt{2}$. (나) 한 변 $4$인 정삼각형: $Q=(0,0)$, $R=(4,0)$, $P=(2,2\\sqrt{3})$, $H=(2,0)$, $\\overline{QH}=\\overline{HR}=2$, $\\overline{PH}=2\\sqrt{3}$. $\\angle BAC=45^\\circ$, $\\angle Q=60^\\circ$, $\\angle QPH=30^\\circ$. $\\overline{AC}$ · $\\overline{QH}$ · $\\overline{PH}$ 의 길이와 세 각의 크기는 원고에서 이끄는 값이라 라벨로 쓰지 않는다. [표시] (가) 대각선 $\\overline{AC}$ 실선, $B$ 에 직각 표시, $\\angle BAC$ 에 각 호(크기 라벨 없음), 삼각형 $ABC$ 안을 옅은 색으로 칠한다. (나) 수선 $\\overline{PH}$ 실선, $H$ 에 직각 표시, $\\angle Q$ 와 $\\angle QPH$ 에 각 호(크기 라벨 없음), 삼각형 $PQH$ 안을 옅은 색으로 칠한다. 세 변 $\\overline{PQ}$ · $\\overline{QR}$ · $\\overline{RP}$ 에도, $\\overline{QH}$ · $\\overline{HR}$ 에도 같은 길이 표시를 하지 않는다($\\overline{QR}$ 의 눈금이 $H$ 자리에 찍혀 $\\overline{QH}=\\overline{PQ}$ 로 읽히기 때문이다 — 정삼각형이라는 것과 한 변 $4$ 는 판서 글로 준다. 이등분은 원고가 말로 이끈다). 좌표축 · 눈금 없음.",
+        "f2": "반지름이 $1$인 사분원 하나. [라벨로 적을 수] 중심 «$O$», 오른쪽 끝점 «$D$», 호 위의 점 «$A$», $A$ 에서 $\\overline{OD}$ 에 내린 수선의 발 «$B$», $\\angle AOB$ 에 «$x$», $\\overline{OA}$ 바깥쪽에 «$1$». [그리기용 수 — 라벨로 쓰지 않음] $O=(0,0)$, $D=(1,0)$, 위쪽 끝점 $(0,1)$(이름 없음), $A$ 는 $\\angle AOD=40^\\circ$ 인 호 위의 점으로 $A=(\\cos 40^\\circ, \\sin 40^\\circ)\\approx(0.7660, 0.6428)$, $B=(\\cos 40^\\circ, 0)$. 좌표는 각으로 계산하고 라벨로 쓰지 않는다. $\\overline{AB}$ · $\\overline{OB}$ 의 길이는 원고에서 $\\sin x$ · $\\cos x$ 로 읽는 값이라 라벨로 쓰지 않는다. [표시] 사분원의 호와 가로 · 세로 반지름은 실선, $\\overline{OA}$ · $\\overline{AB}$ 실선, $B$ 에 직각 표시, $\\angle AOB$ 에 호. $\\overline{AB}$ 는 한 색, $\\overline{OB}$ 는 다른 한 색으로 굵게 칠한다. 좌표축 · 눈금 없음.",
+        "f3": "f2 와 같은 사분원에 탄젠트 자리를 더한 그림. [라벨로 적을 수] «$O$», «$D$», «$A$», «$B$», «$C$», $\\angle AOB$ 에 «$x$», $\\overline{OA}$ 바깥쪽에 «$1$», $\\overline{OD}$ 아래 치수선에 «$1$». [그리기용 수 — 라벨로 쓰지 않음] $O=(0,0)$, $D=(1,0)$, 위쪽 끝점 $(0,1)$(이름 없음), $A=(\\cos 40^\\circ, \\sin 40^\\circ)\\approx(0.7660, 0.6428)$, $B=(\\cos 40^\\circ, 0)$. $C$ 는 반직선 $OA$ 와 $D$ 를 지나는 수직선의 교점으로 잡는다: $C=(1, \\tan 40^\\circ)\\approx(1, 0.8391)$. 좌표는 각으로 계산하고 라벨로 쓰지 않는다. $D$ 를 지나고 $\\overline{OD}$ 에 수직인 직선은 $D$ 에서 위로 $y=1.1$ 까지 긋는다. $O$, $A$, $C$ 는 한 직선 위에 있다(반직선 $OA$ 를 $C$ 까지 늘여 선분 $\\overline{OC}$ 를 긋는다). $\\overline{AB}$ · $\\overline{OB}$ · $\\overline{CD}$ 의 길이는 원고에서 읽는 값이라 라벨로 쓰지 않는다. [표시] $B$ 와 $D$ 에 직각 표시, $\\angle AOB$ 에 호. $\\overline{AB}$ · $\\overline{OB}$ · $\\overline{CD}$ 를 서로 다른 세 색으로 굵게 칠한다($\\overline{AB}$ · $\\overline{OB}$ 는 f2 와 같은 색). 좌표축 · 눈금 없음.",
+        "f4": "두 칸 그림. 두 칸 모두 f3 과 같은 꼴(반지름이 $1$인 사분원, 호 위의 점 $A$, 수선의 발 $B$, $D$ 를 지나고 $\\overline{OD}$ 에 수직인 직선 위의 점 $C$)이고 같은 축척 · 같은 크기로 나란히 그린다. [라벨로 적을 수] 두 칸 모두 «$O$», «$D$», «$A$», «$B$», «$C$», $\\overline{OD}$ 아래 치수선에 «$1$». 두 칸 아래에 «(가)», «(나)». 각 크기 라벨은 없다. [그리기용 수 — 라벨로 쓰지 않음] (가) $\\angle AOB=20^\\circ$: $A=(\\cos 20^\\circ, \\sin 20^\\circ)\\approx(0.9397, 0.3420)$, $B=(\\cos 20^\\circ, 0)$, $C=(1, \\tan 20^\\circ)\\approx(1, 0.3640)$. (나) $\\angle AOB=55^\\circ$: $A=(\\cos 55^\\circ, \\sin 55^\\circ)\\approx(0.5736, 0.8192)$, $B=(\\cos 55^\\circ, 0)$, $C=(1, \\tan 55^\\circ)\\approx(1, 1.4281)$. 두 칸 모두 $C$ 는 반직선 $OA$ 와 $D$ 를 지나는 수직선의 교점으로 잡고, 좌표는 각으로 계산한다. 수직인 직선은 두 칸 모두 $D$ 에서 위로 $y=1.55$ 까지 긋는다. [표시] 두 칸 모두 $B$ 와 $D$ 에 직각 표시, $\\angle AOB$ 에 호(라벨 없음), 선분 $\\overline{OC}$ 실선. $\\overline{AB}$ · $\\overline{OB}$ · $\\overline{CD}$ 를 f3 과 같은 세 색으로 굵게 칠한다. 좌표축 · 눈금 없음.",
+        "f5": "삼각비의 표(표 그림 elem-1). [라벨로 적을 수] 머리줄 네 칸 «각», «$\\sin$», «$\\cos$», «$\\tan$». 그 아래 다섯 줄(왼쪽부터 각 · 사인 · 코사인 · 탄젠트): «$50^\\circ$», «$0.7660$», «$0.6428$», «$1.1918$» / «$51^\\circ$», «$0.7771$», «$0.6293$», «$1.2349$» / «$52^\\circ$», «$0.7880$», «$0.6157$», «$1.2799$» / «$53^\\circ$», «$0.7986$», «$0.6018$», «$1.3270$» / «$54^\\circ$», «$0.8090$», «$0.5878$», «$1.3764$». [표시] 머리줄만 옅은 색. 읽을 칸은 칠하지 않는다(원고가 말로 짚는다)."
+      }
+    },
+    "05-03": {
+      "sectionSha256": "15f49cf2ad449ec2ba5526dab72f29161d6672eebb809bf8db968f720b4eacbf",
+      "blocks": [
+        {
+          "kind": "head",
+          "blockId": "b1",
+          "lessonTitle": "직각삼각형의 변의 길이 구하기",
+          "covers": [],
+          "n": 1,
+          "title": "직각삼각형의 변의 길이 구하기"
+        },
+        {
+          "kind": "box",
+          "blockId": "b2",
+          "lessonTitle": "직각삼각형의 변의 길이 구하기",
+          "covers": [
+            "m3-05-03-c1"
+          ],
+          "lines": [
+            "직각삼각형에서 예각 $A$와 마주 보는 변을 높이, $A$에 붙은 직각을 낀 변을 밑변 $b$, 빗변을 $c$라 한다.",
+            "높이는 $c\\sin A$, 밑변은 $c\\cos A$이다. 높이는 $b\\tan A$와도 같다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b3",
+          "lessonTitle": "직각삼각형의 변의 길이 구하기",
+          "covers": [
+            "m3-05-03-o1"
+          ],
+          "markdown": "빗변의 길이와 예각 하나의 크기를 알면 나머지 두 변의 길이를 모두 구할 수 있다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b4",
+          "lessonTitle": "직각삼각형의 변의 길이 구하기",
+          "covers": [
+            "m3-05-03-xc4",
+            "m3-05-03-xo4",
+            "m3-05-03-xo17"
+          ],
+          "markdown": "구하는 변이 삼각비의 분자 자리에 있으면 곱하고, 분모 자리에 있으면 나눈다. 밑변 $b$를 알 때 빗변은 밑변을 $\\cos A$로 나눈 값이다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b5",
+          "lessonTitle": "직각삼각형의 변의 길이 구하기",
+          "covers": [
+            "m3-05-03-a1",
+            "m3-05-03-xc6"
+          ],
+          "markdown": "길이 $8$인 비탈이 수평면과 $30^\\circ$를 이룰 때(비탈이 빗변) : 올라간 높이 $8\\sin 30^\\circ=4$, 수평 거리 $8\\cos 30^\\circ=4\\sqrt{3}$\n\n밑변 $6$, $A=60^\\circ$ : 빗변은 $\\frac{6}{\\cos 60^\\circ}=12$, 높이는 밑변과 탄젠트로 $6\\tan 60^\\circ=6\\sqrt{3}$"
+        },
+        {
+          "kind": "head",
+          "blockId": "b6",
+          "lessonTitle": "일반 삼각형의 변의 길이 구하기",
+          "covers": [],
+          "n": 2,
+          "title": "일반 삼각형의 변의 길이 구하기"
+        },
+        {
+          "kind": "text",
+          "blockId": "b7",
+          "lessonTitle": "일반 삼각형의 변의 길이 구하기",
+          "covers": [
+            "m3-05-03-c3",
+            "m3-05-03-xc10",
+            "m3-05-03-xc13"
+          ],
+          "markdown": "직각삼각형이 아닌 삼각형에서는 한 꼭짓점에서 맞은편 변 또는 그 연장선에 수선을 그어 직각삼각형 둘을 만든다. 두 직각삼각형이 같이 쓰는 변은 원래 삼각형의 높이이므로, 한쪽에서 삼각비로 구한 길이를 다른 쪽에서 쓴다."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b8",
+          "lessonTitle": "일반 삼각형의 변의 길이 구하기",
+          "covers": [],
+          "ref": "f1"
+        },
+        {
+          "kind": "steps",
+          "blockId": "b9",
+          "lessonTitle": "일반 삼각형의 변의 길이 구하기",
+          "covers": [
+            "m3-05-03-xc21"
+          ],
+          "items": [
+            "$A$에서 $\\overline{BC}$에 수선을 그어 수선의 발을 $H$라 한다.",
+            "$\\overline{AH}=6\\sqrt{2}\\sin 45^\\circ=6$, $\\overline{BH}=6\\sqrt{2}\\cos 45^\\circ=6$이다.",
+            "$\\overline{HC}=10-6=4$이므로 $\\overline{AC}=\\sqrt{6^2+4^2}=2\\sqrt{13}$이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b10",
+          "lessonTitle": "일반 삼각형의 변의 길이 구하기",
+          "covers": [
+            "m3-05-03-xo14"
+          ],
+          "markdown": "피타고라스 정리는 직각삼각형에서만 성립한다. 직각이 아닌 삼각형에서는 수선을 그어 직각삼각형을 먼저 만든다."
+        },
+        {
+          "kind": "box",
+          "blockId": "b11",
+          "lessonTitle": "일반 삼각형의 변의 길이 구하기",
+          "covers": [
+            "m3-05-03-c6"
+          ],
+          "lines": [
+            "밑변 $a$의 양 끝 각이 모두 예각이면 높이 $h$와 탄젠트로 밑변의 두 조각을 나타내고, 그 합이 $a$라는 식을 세운다.",
+            "한 끝 각이 둔각이면 수선의 발 $H$는 밑변의 연장선 위에 있다. $B$가 둔각이면 $H$는 $B$ 바깥에 있어 $\\overline{BC}=\\overline{CH}-\\overline{BH}$이고, $C$가 둔각이면 $\\overline{BC}=\\overline{BH}-\\overline{CH}$이다.",
+            "이때 높이와 거리를 구하는 데 쓰는 각은 직각삼각형에 생긴 예각이다."
+          ]
+        },
+        {
+          "kind": "example",
+          "blockId": "b12",
+          "lessonTitle": "일반 삼각형의 변의 길이 구하기",
+          "covers": [
+            "m3-05-03-c6"
+          ],
+          "label": "예제 1",
+          "problem": "$\\overline{BC}=3+\\sqrt{3}$, $\\angle B=45^\\circ$, $\\angle C=60^\\circ$인 $\\triangle ABC$의 높이 $h$를 구하시오.",
+          "solution": "$\\overline{BH}=\\frac{h}{\\tan 45^\\circ}=h$, $\\overline{HC}=\\frac{h}{\\tan 60^\\circ}=\\frac{h}{\\sqrt{3}}$이므로 $h+\\frac{h}{\\sqrt{3}}=3+\\sqrt{3}$을 풀면 $h=3$이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b13",
+          "lessonTitle": "삼각형의 넓이",
+          "covers": [],
+          "n": 3,
+          "title": "삼각형의 넓이"
+        },
+        {
+          "kind": "box",
+          "blockId": "b14",
+          "lessonTitle": "삼각형의 넓이",
+          "covers": [
+            "m3-05-03-c4",
+            "m3-05-03-c7"
+          ],
+          "lines": [
+            "두 변 $a$, $c$의 끼인각 $B$가 예각이면 넓이는 $\\frac{1}{2}ac\\sin B$이다.",
+            "끼인각 $B$가 둔각이면 넓이는 $\\frac{1}{2}ac\\sin(180^\\circ-B)$이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b15",
+          "lessonTitle": "삼각형의 넓이",
+          "covers": [
+            "m3-05-03-a2"
+          ],
+          "markdown": "끼인각 $B$가 예각이면 $c\\sin B$가 길이 $a$인 변을 밑변으로 할 때의 높이이고, 둔각이면 $c\\sin(180^\\circ-B)$가 그 높이이다. 그래서 높이를 따로 구하지 않아도 된다."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b16",
+          "lessonTitle": "삼각형의 넓이",
+          "covers": [],
+          "ref": "f2",
+          "caption": "(가) 끼인각이 예각 (나) 끼인각이 둔각"
+        },
+        {
+          "kind": "see",
+          "blockId": "b17",
+          "lessonTitle": "삼각형의 넓이",
+          "covers": [
+            "m3-05-03-o3",
+            "m3-05-03-xc22"
+          ],
+          "markdown": "$\\overline{BC}=12$, $\\overline{AB}=5$, $\\angle B=30^\\circ$ : 높이 $5\\sin 30^\\circ=\\frac{5}{2}$로 $\\frac{1}{2}\\times12\\times\\frac{5}{2}=15$, 공식으로도 $\\frac{1}{2}\\times12\\times5\\times\\sin 30^\\circ=15$\n\n$\\angle B$가 $150^\\circ$이어도 $180^\\circ-150^\\circ=30^\\circ$의 사인을 쓰므로 넓이는 $15$로 같다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b18",
+          "lessonTitle": "평행사변형과 사각형의 넓이",
+          "covers": [],
+          "n": 4,
+          "title": "평행사변형의 넓이"
+        },
+        {
+          "kind": "box",
+          "blockId": "b19",
+          "lessonTitle": "평행사변형과 사각형의 넓이",
+          "covers": [
+            "m3-05-03-c2",
+            "m3-05-03-c5"
+          ],
+          "lines": [
+            "평행사변형에서는 대변끼리 길이가 같고 대각끼리 크기가 같으며, 두 대각선은 서로를 이등분한다.",
+            "이웃한 두 변 $a$, $b$의 끼인각 $x$가 예각이면 평행사변형의 넓이는 $ab\\sin x$이다."
+          ]
+        },
+        {
+          "kind": "figure",
+          "blockId": "b20",
+          "lessonTitle": "평행사변형과 사각형의 넓이",
+          "covers": [],
+          "ref": "f3",
+          "caption": "이웃한 두 변이 $4$, $9$이고 끼인각이 $60^\\circ$인 평행사변형"
+        },
+        {
+          "kind": "note",
+          "blockId": "b21",
+          "lessonTitle": "평행사변형과 사각형의 넓이",
+          "covers": [
+            "m3-05-03-o2"
+          ],
+          "markdown": "$\\frac{1}{2}ab\\sin x$는 대각선으로 나눈 삼각형 하나의 넓이이다. 평행사변형의 넓이는 그 $2$배이다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b22",
+          "lessonTitle": "평행사변형과 사각형의 넓이",
+          "covers": [],
+          "markdown": "이웃한 두 변 $4$, $9$, 끼인각 $60^\\circ$ : $4\\times9\\times\\sin 60^\\circ=18\\sqrt{3}$ (삼각형 하나는 $\\frac{1}{2}\\times4\\times9\\times\\sin 60^\\circ=9\\sqrt{3}$)"
+        },
+        {
+          "kind": "head",
+          "blockId": "b23",
+          "lessonTitle": "평행사변형과 사각형의 넓이",
+          "covers": [],
+          "n": 5,
+          "title": "사각형의 넓이"
+        },
+        {
+          "kind": "box",
+          "blockId": "b24",
+          "lessonTitle": "평행사변형과 사각형의 넓이",
+          "covers": [
+            "m3-05-03-c8"
+          ],
+          "lines": [
+            "그림처럼 두 대각선이 사각형의 안에서 만나는 볼록사각형에서, 두 대각선의 길이가 $a$, $b$이고 두 대각선이 이루는 각 가운데 예각 또는 직각인 것을 $x$라 하면 넓이는 $\\frac{1}{2}ab\\sin x$이다."
+          ]
+        },
+        {
+          "kind": "figure",
+          "blockId": "b24f",
+          "lessonTitle": "평행사변형과 사각형의 넓이",
+          "covers": [],
+          "ref": "f4",
+          "caption": "두 대각선의 길이가 $6$, $14$이고 이루는 각이 $60^\\circ$인 사각형"
+        },
+        {
+          "kind": "note",
+          "blockId": "b25",
+          "lessonTitle": "평행사변형과 사각형의 넓이",
+          "covers": [
+            "m3-05-03-a3",
+            "m3-05-03-xo27",
+            "m3-05-03-xo25"
+          ],
+          "markdown": "두 대각선이 이루는 각을 둔각으로 보았으면 이웃한 예각의 사인을 쓴다. 사각형의 넓이는 두 대각선의 곱이 아니라 $\\frac{1}{2}ab\\sin x$이다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b26",
+          "lessonTitle": "평행사변형과 사각형의 넓이",
+          "covers": [],
+          "markdown": "대각선 $6$, $14$, 이루는 각 $60^\\circ$ : $\\frac{1}{2}\\times6\\times14\\times\\sin 60^\\circ=21\\sqrt{3}$"
+        },
+        {
+          "kind": "example",
+          "blockId": "b27",
+          "lessonTitle": "평행사변형과 사각형의 넓이",
+          "covers": [
+            "m3-05-03-c5",
+            "m3-05-03-c7"
+          ],
+          "label": "예제 2",
+          "problem": "두 변이 $8$, $7$이고 끼인각이 $120^\\circ$인 삼각형의 넓이를 구하고, 이웃한 두 변이 $8$, $7$이고 끼인각이 $60^\\circ$인 평행사변형의 넓이와 견주시오.",
+          "solution": "$180^\\circ-120^\\circ=60^\\circ$이므로 삼각형의 넓이는 $\\frac{1}{2}\\times8\\times7\\times\\sin 60^\\circ=14\\sqrt{3}$이다. 평행사변형의 넓이는 $8\\times7\\times\\sin 60^\\circ=28\\sqrt{3}$이므로 삼각형의 $2$배이다."
+        }
+      ],
+      "figureRequests": {
+        "f1": "일반 삼각형에 수선을 그은 그림. [라벨로 적을 수] 꼭짓점 이름 $A$, $B$, $C$, 수선의 발 $H$. 길이 라벨 $\\overline{AB}$ «$6\\sqrt{2}$», $\\overline{BC}$ 아래에 «$10$». $\\angle B$ 에 «$45^\\circ$». [그리기용 수 — 라벨 없음] $\\triangle ABC$ 를 밑변 $BC$ 가 아래, 꼭짓점 $A$ 가 위에 오게 $\\overline{AB}=6\\sqrt{2}$, $\\overline{BC}=10$, $\\angle B=45^\\circ$ 로 그린다. $A$ 에서 $\\overline{BC}$ 에 내린 수선의 발 $H$ 는 $\\overline{BH}=6$, $\\overline{HC}=4$ 인 점이고 $\\overline{AH}=6$, $\\overline{AC}=2\\sqrt{13}$ 이다(이 넷은 원고에서 구하는 답이라 라벨로 쓰지 않는다). [표시] 수선 $\\overline{AH}$ 는 점선, $H$ 에 직각 표시. 좌표축 · 눈금 없음.",
+        "f2": "두 칸 그림. [라벨로 적을 수] (가) 꼭짓점 이름 $A$, $B$, $C$. $\\overline{BC}$ «$12$», $\\overline{AB}$ «$5$», $\\angle B$ 에 «$30^\\circ$». (나) 꼭짓점 이름 $A$, $B$, $C$, 수선의 발 $H$. $\\overline{BC}$ «$12$», $\\overline{AB}$ «$5$», $\\angle ABC$ 에 «$150^\\circ$». $\\angle ABH$ 에는 각 호만 그리고 크기 라벨은 쓰지 않는다(원고에서 $180^\\circ-150^\\circ$ 로 구하는 값). 두 칸 아래에 «(가)», «(나)». [그리기용 수 — 라벨 없음] (가) $\\overline{BC}=12$, $\\overline{AB}=5$, $\\angle B=30^\\circ$ 인 $\\triangle ABC$, 높이 $\\frac{5}{2}$. (나) $\\overline{BC}=12$, $\\overline{AB}=5$, $\\angle ABC=150^\\circ$ 인 $\\triangle ABC$, $\\angle ABH=30^\\circ$, 높이 $\\frac{5}{2}$(각 $ABH$ 의 크기와 높이는 원고에서 구하는 값이라 라벨로 쓰지 않는다). [표시] (가) $A$ 에서 $\\overline{BC}$ 에 내린 수선을 점선으로 긋고 발에 직각 표시. (나) 변 $CB$ 를 $B$ 너머로 늘인 연장선을 점선으로 긋고, $A$ 에서 그 연장선에 내린 수선(점선)의 발을 $H$ 로 하고 직각 표시. $\\angle ABH$ 에 각 호(크기 라벨 없음). 좌표축 · 눈금 없음.",
+        "f3": "평행사변형. [라벨로 적을 수] 꼭짓점 이름 $A$, $B$, $C$, $D$. $\\overline{AB}$ «$4$», $\\overline{BC}$ «$9$», $\\angle B$ 에 «$60^\\circ$». [그리기용 수 — 라벨 없음] $\\overline{AB}=4$, $\\overline{BC}=9$, $\\angle B=60^\\circ$ 인 평행사변형 $ABCD$. [표시] 대각선 $\\overline{AC}$ 를 긋고 나뉜 두 삼각형에 옅은 색 둘을 칠한다. 대변끼리 같은 길이 표시. 좌표축 · 눈금 없음.",
+        "f4": "두 대각선이 이루는 각이 보이는 사각형. [라벨로 적을 수] 꼭짓점 이름 $A$, $B$, $C$, $D$. 두 대각선에 «$6$», «$14$». 두 대각선이 교점에서 이루는 각 가운데 하나에 «$60^\\circ$», 그 이웃한 각 하나에 «$120^\\circ$». [그리기용 수 — 라벨 없음] 길이 $6$ 인 대각선 $\\overline{AC}$ 와 길이 $14$ 인 대각선 $\\overline{BD}$ 가 $60^\\circ$ 로 만나고, 교점이 $\\overline{AC}$ 를 $3$, $3$ 으로, $\\overline{BD}$ 를 $6$, $8$ 로 나눈다(조각 길이 라벨은 쓰지 않는다). 평행사변형이 아니게 보인다. [표시] 두 대각선을 실선으로. 좌표축 · 눈금 없음."
+      }
     }
   }
 }
