@@ -422,6 +422,8 @@ describe("올리기 — mathlab 영어 갈래(세부 과목 → 교과서 → �
         return new Response("{}", { status: 200 });
       if (c.method === "POST" && c.url === API)
         return ok({ data: { id: "p9" } }, 201);
+      if (c.method === "POST" && c.url === `${API}/p9/analyze`)
+        return new Promise<Response>(() => {});
       if (c.url === `${API}/p9`)
         return ok({
           data: detail({
@@ -491,6 +493,17 @@ describe("올리기 — mathlab 영어 갈래(세부 과목 → 교과서 → �
       fileKeys: ["exam-analysis/b/k.pdf"],
     });
     expect(calls.some((c) => c.url.startsWith("/api/exam-analysis?"))).toBe(
+      false,
+    );
+    // 원장님 2026-12-08 «업로드하면 바로 분석시작되게» — 영어 분석 API 로 한 번
+    await waitFor(() =>
+      expect(
+        calls.filter(
+          (c) => c.method === "POST" && c.url === `${API}/p9/analyze`,
+        ),
+      ).toHaveLength(1),
+    );
+    expect(calls.some((c) => c.url === "/api/exam-analysis/p9/analyze")).toBe(
       false,
     );
   });

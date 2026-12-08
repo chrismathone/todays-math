@@ -645,7 +645,7 @@ describe("올리기", () => {
     expect(screen.getByText(/큰\.pdf: 20MB 초과/)).toBeInTheDocument();
   });
 
-  it("서명 주소 → 저장소에 PUT → 시험지 만들기 → 그 시험지를 연다", async () => {
+  it("서명 주소 → 저장소에 PUT → 시험지 만들기 → 그 시험지를 열고 분석을 바로 시작한다", async () => {
     routes = (c) => {
       if (c.url === "/api/exam-analysis/signed-upload-urls")
         return ok({
@@ -661,6 +661,8 @@ describe("올리기", () => {
         return new Response("{}", { status: 200 });
       if (c.method === "POST" && c.url === "/api/exam-analysis")
         return ok({ data: { id: "p9" } }, 201);
+      if (c.method === "POST" && c.url === "/api/exam-analysis/p9/analyze")
+        return new Promise<Response>(() => {});
       if (c.url === "/api/exam-analysis/p9")
         return ok({
           data: detail({
@@ -702,9 +704,26 @@ describe("올리기", () => {
       grade: "중1",
       fileKeys: ["exam-analysis/b/k.pdf"],
     });
+    // 원장님 2026-12-08 «업로드하면 바로 분석시작되게» — [분석 실행]을 따로 누르지 않는다
+    await waitFor(() =>
+      expect(
+        calls.filter(
+          (c) =>
+            c.method === "POST" && c.url === "/api/exam-analysis/p9/analyze",
+        ),
+      ).toHaveLength(1),
+    );
     expect(
-      screen.getByRole("button", { name: "분석 실행" }),
+      screen.queryByRole("button", { name: "분석 실행" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("목록에서 연 «대기» 시험지는 저절로 분석하지 않는다 — [분석 실행]을 기다린다", async () => {
+    await openPaper(detail({ status: "PENDING", analysis: null }));
+    expect(
+      await screen.findByRole("button", { name: "분석 실행" }),
     ).toBeInTheDocument();
+    expect(calls.some((c) => c.url.endsWith("/analyze"))).toBe(false);
   });
 });
 

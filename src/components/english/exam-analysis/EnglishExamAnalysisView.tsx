@@ -23,6 +23,7 @@ import {
 } from "@/components/exam-analysis/examAnalysisClient";
 import { ExamSubjectContext } from "@/components/exam-analysis/examSubject";
 import {
+  AutoStart,
   CommentList,
   ListScreen,
   ListTop,
@@ -52,7 +53,10 @@ import { ENGLISH_SUBJECT_VIEW, ENGLISH_UPLOAD } from "./englishSubject";
  */
 
 type Screen =
-  { kind: "papers" } | { kind: "upload" } | { kind: "paper"; id: string };
+  | { kind: "papers" }
+  | { kind: "upload" }
+  /** autoStart — 방금 올린 시험지(원장님 2026-12-08 «업로드하면 바로 분석시작되게») */
+  | { kind: "paper"; id: string; autoStart?: boolean };
 
 const ONLY_PAPERS = [["papers", "시험지"]] as const;
 
@@ -61,7 +65,8 @@ export default function EnglishExamAnalysisView() {
   // 목록이 알려 준다(지점이 없는 일반 계정은 올리지 못한다). 처음 읽기 전에는 단추 자리를 비워 둔다.
   const [canUpload, setCanUpload] = useState<boolean | null>(null);
   const uid = useId();
-  if (screen.kind === "paper") return <EnglishPaperScreen id={screen.id} />;
+  if (screen.kind === "paper")
+    return <EnglishPaperScreen id={screen.id} autoStart={screen.autoStart} />;
   return (
     <>
       <ListTop
@@ -87,7 +92,7 @@ export default function EnglishExamAnalysisView() {
       {screen.kind === "upload" && (
         <UploadForm
           subject={ENGLISH_UPLOAD}
-          onDone={(id) => setScreen({ kind: "paper", id })}
+          onDone={(id) => setScreen({ kind: "paper", id, autoStart: true })}
           onCancel={() => setScreen({ kind: "papers" })}
         />
       )}
@@ -101,7 +106,14 @@ export default function EnglishExamAnalysisView() {
 type Sub = "basic" | "comments";
 const POLL_MS = 4000;
 
-function EnglishPaperScreen({ id }: { id: string }) {
+function EnglishPaperScreen({
+  id,
+  autoStart = false,
+}: {
+  id: string;
+  /** 방금 올린 시험지 — 열리면 [분석 실행]을 기다리지 않고 분석을 시작한다(한 번만 · 대기 상태일 때만) */
+  autoStart?: boolean;
+}) {
   const [detail, setDetail] = useState<ExamPaperDetail | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [sub, setSub] = useState<Sub>("basic");
@@ -141,6 +153,9 @@ function EnglishPaperScreen({ id }: { id: string }) {
     }, POLL_MS);
     return () => clearInterval(timer);
   }, [analyzing, id]);
+
+  // 올린 직후 — 시험지를 읽으면 분석을 바로 시작한다(수학과 같다)
+  const [autoPending, setAutoPending] = useState(autoStart);
 
   const qs = useMemo(
     () => (detail?.analysis?.questions ?? []).map(toAQ),
@@ -253,6 +268,14 @@ function EnglishPaperScreen({ id }: { id: string }) {
   return (
     <ExamSubjectContext.Provider value={ENGLISH_SUBJECT_VIEW}>
       <PaperFrame>
+        {autoPending && detail.status === "PENDING" && (
+          <AutoStart
+            onStart={() => {
+              setAutoPending(false);
+              void startAnalysis();
+            }}
+          />
+        )}
         <PaperHead
           title={detail.title}
           grade={detail.grade}

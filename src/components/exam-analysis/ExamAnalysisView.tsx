@@ -2,6 +2,7 @@
 
 import {
   useEffect,
+  useEffectEvent,
   useId,
   useMemo,
   useRef,
@@ -72,7 +73,8 @@ type Screen =
   | { kind: "papers" }
   | { kind: "trends" }
   | { kind: "upload" }
-  | { kind: "paper"; id: string };
+  /** autoStart — 방금 올린 시험지(원장님 2026-12-08 «업로드하면 바로 분석시작되게») */
+  | { kind: "paper"; id: string; autoStart?: boolean };
 
 export default function ExamAnalysisView({
   initialUpload,
@@ -101,7 +103,13 @@ export default function ExamAnalysisView({
     panel: (t) => `${uid}-panel-${t}`,
   };
   if (screen.kind === "paper")
-    return <PaperScreen id={screen.id} onOpenInStudio={onOpenInStudio} />;
+    return (
+      <PaperScreen
+        id={screen.id}
+        autoStart={screen.autoStart}
+        onOpenInStudio={onOpenInStudio}
+      />
+    );
   // 올리기 양식은 «시험지» 탭 안이다. 탭 줄은 한 자리에 그대로 둔다 — 화살표로 옮겨도 초점이 탭에 남는다.
   const tab: Tab = screen.kind === "trends" ? "trends" : "papers";
   return (
@@ -131,7 +139,7 @@ export default function ExamAnalysisView({
             initialFiles={carried}
             onDone={(id) => {
               setCarried(undefined);
-              setScreen({ kind: "paper", id });
+              setScreen({ kind: "paper", id, autoStart: true });
             }}
             onCancel={() => {
               setCarried(undefined);
@@ -701,6 +709,21 @@ function paperTabs(
   ];
 }
 
+/**
+ * 방금 올린 시험지의 분석을 연다(원장님 2026-12-08 «업로드하면 바로 분석시작되게») — 그려지면 한 번 부른다.
+ * 개발 모드가 효과를 두 번 돌려도 한 번만(ref). 부르는 쪽은 시험지를 읽은 뒤에만 그린다.
+ */
+export function AutoStart({ onStart }: { onStart: () => void }) {
+  const start = useEffectEvent(onStart);
+  const done = useRef(false);
+  useEffect(() => {
+    if (done.current) return;
+    done.current = true;
+    start();
+  }, []);
+  return null;
+}
+
 export function SubTabs<T extends string>({
   ids,
   items,
@@ -769,9 +792,12 @@ const POLL_MS = 4000;
 
 function PaperScreen({
   id,
+  autoStart = false,
   onOpenInStudio,
 }: {
   id: string;
+  /** 방금 올린 시험지 — 열리면 [분석 실행]을 기다리지 않고 분석을 시작한다(한 번만 · 대기 상태일 때만) */
+  autoStart?: boolean;
   onOpenInStudio?: (paperId: string) => void;
 }) {
   const [detail, setDetail] = useState<ExamPaperDetail | null>(null);
@@ -813,6 +839,9 @@ function PaperScreen({
     }, POLL_MS);
     return () => clearInterval(timer);
   }, [analyzing, id]);
+
+  // 올린 직후 — 시험지를 읽으면 분석을 바로 시작한다(원장님 2026-12-08 «업로드하면 바로 분석시작되게»)
+  const [autoPending, setAutoPending] = useState(autoStart);
 
   const qs = useMemo(
     () => (detail?.analysis?.questions ?? []).map(toAQ),
@@ -940,6 +969,14 @@ function PaperScreen({
 
   return (
     <PaperFrame>
+      {autoPending && detail.status === "PENDING" && (
+        <AutoStart
+          onStart={() => {
+            setAutoPending(false);
+            void startAnalysis();
+          }}
+        />
+      )}
       <PaperHead
         title={detail.title}
         grade={detail.grade}
