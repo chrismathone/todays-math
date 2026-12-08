@@ -4118,8 +4118,10 @@ export const ITEMS: PrintCheckItem[] = [
       "오늘 영어 «문제 추출» ④ — 영어 문항 지면 (같이 쓰는 머리 한 번 · 밑줄 · 주어진 문장 상자 · 각주 · 표 보기 · 그림 문항)",
     changed:
       "영어 «문제 추출»에서 담은 문항을 수학 ④ 와 같은 화면(`WorksheetEditor` — 템플릿 여섯 · 1단/2단 · 인쇄 · PDF · HWPX)으로 낸다. " +
-      "지면에 그리는 것만 영어다: ③ 에서 읽은 칸을 글로(글 모드) 또는 이어 붙인 원본 한 장으로(그림 모드). 같이 쓰는 머리([3~4] 발문 줄 · " +
-      "공통 지문 · 각주)는 지면에서 잇달아 붙은 문항 묶음의 첫 문항 번호 위에 **한 번**, 발문 줄의 범위는 **지면 번호**로 고쳐 쓴다" +
+      "지면에 그리는 것만 영어다: ③ 에서 읽은 칸을 글로(글 모드) 또는 본문 조각만의 원본 한 장으로(그림 모드 — 2026-12-08 부터 문항 크롭에 " +
+      "머리를 넣지 않는다 · 원장님 «문항 크롭에서 빼고 한 번만»). 같이 쓰는 머리([3~4] 발문 줄 · " +
+      "공통 지문 · 각주)는 글 · 그림 모드 가리지 않고 지면에서 잇달아 붙은 문항 묶음의 첫 문항 번호 위에 **한 번**, 발문 줄의 범위는 " +
+      "**지면 번호**로 고쳐 쓴다 — 읽지 않은 머리는 원본 머리 그림 그대로(범위도 원본 그대로)" +
       "(원본 [3~4] → 지면 [1~2]). `<u>` 는 글자 밑줄(1px · 0.3em — 어법 밑줄과 같은 값), 주어진 문장 · 요약문은 1px 상자, 각주는 오른쪽, " +
       "표 보기는 머리줄 (A)(B) + 칸. 배점 · 정답 · 해설은 찍지 않는다(D-148). 한 쪽(단)에 안 들어가 줄어드는 글 모드 문항이 있으면 출력을 멈춘다.",
     look:
@@ -4128,11 +4130,12 @@ export const ITEMS: PrintCheckItem[] = [
       "**꺾쇠 `<u>` 글자가 한 글자라도 보이면 불합격**, 번호 ①~⑤ 아래에 선이 없는가. ③ 2번의 주어진 문장 상자 · 3번의 주어진 글 상자 테두리가 " +
       "종이에서 끊기지 않고 보이는가. ④ 2번 표 보기 — 머리줄 (A) · (B) 아래 칸이 줄 맞춰 서는가. ⑤ 3번 지문 — (A) 문단과 (B) 문단 사이에 " +
       "빈 줄만큼 띄고, 대화 줄(W: · M:)이 줄마다 바뀌는가. «$15» · «_____» · «[were/was]» · «( ① )» 가 글자 그대로인가(수식 글꼴이면 불합격). " +
-      "⑥ 4번(그림 모드)의 원본 한 장이 잘리지 않는가. ⑦ 글 문항에 배점(«[2.7점]» 따위)이 없는가 — 그림 문항의 원본 속 배점은 원본 그대로다. " +
+      "⑥ 4번(그림 모드)의 원본 한 장이 잘리지 않는가 — 그 원본에 [n~m] 머리 글이 겹쳐 들어 있으면 불합격(머리는 위에 한 번만). ⑦ 글 문항에 배점(«[2.7점]» 따위)이 없는가 — 그림 문항의 원본 속 배점은 원본 그대로다. " +
       "⑧ HWPX 로 내보내 한글에서 열어 밑줄 · 상자 · 문단이 남는가.",
     lookFromSource: false,
     evidence: [
       "src/components/english/print/EnglishExtractQuestion.tsx · src/lib/english/extract/sheet.ts(planEnglishExtractHeads)",
+      "src/components/unified/studioEnglishExtract.ts(studioEnglishImageParts — 크롭 그림은 본문 조각만) · studioEnglishOutput.ts(머리 글 · 그림)",
       "src/components/unified/print/templates/ProblemBody.tsx · ProblemMeta.tsx(EnglishExtractHeadsSlot) · WorksheetPrint.tsx(oversizedEnglishExtract)",
       "src/components/english/EnglishExtractOutput.tsx · src/app/dev/english-extract-paper/sample.ts",
       "src/__tests__/components/EnglishExtractPaper.test.tsx · EnglishExtractOutput.test.tsx · EnglishExtractPrintGuard.test.tsx",

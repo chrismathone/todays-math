@@ -3,7 +3,8 @@
  * 오늘 영어 «문제 추출» ④ 지면의 순수 함수(2026-12-08 원장님 «수학과 동일한 프로그래스»).
  *  - 같이 쓰는 머리는 지면에서 같은 머리가 잇달아 붙은 문항 묶음마다 **한 번** — 그 첫 문항 앞에.
  *  - 발문 줄의 [3~4] 범위는 **지면의 새 번호**로 고쳐 쓴다. 떨어진 묶음은 묶음마다 다시.
- *  - 그림 모드 문항은 이어 붙인 한 장에 머리가 이미 들어 있다 — 글 묶음을 끊는다.
+ *  - 그림 모드 문항도 같다 — 문항 크롭에는 머리가 없다(원장님 2026-12-08 «문항 크롭에서 빼고 한 번만»).
+ *    머리가 그림(읽지 않음)이면 범위를 고치지 않는다. 머리가 없는 문항은 묶음을 끊는다.
  *  - `<u>…</u>` 만 밑줄 구간으로 가른다. 다른 꺾쇠(`<script>`)는 글자다.
  */
 import { describe, expect, it } from "vitest";
@@ -39,21 +40,18 @@ const H58 = head(
   "g58",
   "[5~8] 주어진 글 다음에 이어질 글의 순서로 가장 적절한 것을 고르시오.",
 );
+/** 지면 차례의 문항 — 글 · 그림 모드가 머리를 정하는 데는 같다(크롭에 머리가 없다) */
 const text = (
   ...heads: EnglishExtractSheetHead[]
 ): EnglishExtractSheetItem => ({
-  mode: "text",
   heads,
 });
-const image = (
-  ...heads: EnglishExtractSheetHead[]
-): EnglishExtractSheetItem => ({
-  mode: "image",
-  heads,
-});
+const image = text;
 /** 그릴 머리를 «열쇠 · 발문 줄»로 — 보기 쉽게 */
 const drawn = (plan: EnglishExtractSheetHead[][]) =>
-  plan.map((heads) => heads.map((h) => `${h.key} ${h.fields.instruction}`));
+  plan.map((heads) =>
+    heads.map((h) => `${h.key} ${h.fields?.instruction ?? "(그림)"}`),
+  );
 
 describe("지면 번호 범위", () => {
   it("둘 이상이면 «[5~6]», 하나면 «[5]»", () => {
@@ -147,17 +145,34 @@ describe("같이 쓰는 머리 — 묶음마다 한 번", () => {
     ]);
   });
 
-  it("그림 모드 문항은 머리를 그리지 않고 글 묶음을 끊는다 — 이어 붙인 한 장에 머리가 들어 있다", () => {
+  it("그림 모드 문항도 묶음에 든다 — 크롭에 머리가 없어 묶음 위에 한 번만 그린다(2026-12-08)", () => {
     expect(
       drawn(planEnglishExtractHeads([image(H34), text(H34), text(H34)])),
-    ).toEqual([[], ["g34 [2~3] 다음 글을 읽고, 물음에 답하시오."], []]);
+    ).toEqual([["g34 [1~3] 다음 글을 읽고, 물음에 답하시오."], [], []]);
     expect(
       drawn(planEnglishExtractHeads([text(H34), image(H34), text(H34)])),
+    ).toEqual([["g34 [1~3] 다음 글을 읽고, 물음에 답하시오."], [], []]);
+    // 머리 없는 문항(수학 문항 · 머리 없는 영어 문항)은 묶음을 끊는다
+    expect(
+      drawn(planEnglishExtractHeads([text(H34), text(), image(H34)])),
     ).toEqual([
       ["g34 [1] 다음 글을 읽고, 물음에 답하시오."],
       [],
       ["g34 [3] 다음 글을 읽고, 물음에 답하시오."],
     ]);
+  });
+
+  it("읽지 않은 머리(그림)는 범위를 고치지 않고 그대로 한 번 — 그림 · 지문이 그대로 실린다", () => {
+    const pictured = {
+      key: "g34",
+      fields: null,
+      images: ["data:image/png;base64,aGVhZA=="],
+    };
+    const plan = planEnglishExtractHeads([
+      { heads: [pictured] },
+      { heads: [pictured] },
+    ]);
+    expect(plan).toEqual([[pictured], []]);
   });
 
   it("머리의 지문 · 각주는 그대로 — 발문 줄만 고쳐 쓴다", () => {

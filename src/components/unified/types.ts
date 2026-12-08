@@ -14,9 +14,18 @@ import type {
 export type SchoolLevel = "elementary" | "secondary";
 
 /** 오늘 영어 «문제 추출»의 같이 쓰는 머리 — 열쇠는 묶기의 머리 열쇠. */
+/**
+ * 지면에 그리는 같이 쓰는 머리([n~m] 발문 · 공통 지문 · 각주). 문항 크롭에는 머리가 없다 — 머리는 묶음 위에 한 번 찍는다
+ * (원장님 2026-12-08 «[11~12] 같은 것 크롭하지 않게» → «문항 크롭에서 빼고 한 번만»).
+ * ③ 에서 지금 조각을 읽었으면 글(`fields`), 아니면 ② 의 머리 상자 그림 그대로(`images` — 위에서 아래로).
+ */
 export interface StudioEnglishExtractHead {
   key: string;
-  fields: EnglishExtractGroupFields;
+  fields: EnglishExtractGroupFields | null;
+  /** 읽은 칸이 없을 때 그리는 원본 머리 조각 그림. */
+  images?: string[];
+  /** 머리 조각 지문 — 담은 판과 견줄 때 그림 글자 대신 쓴다(`studioEnglishPartsSignature`). */
+  source?: string;
 }
 
 /**
@@ -30,7 +39,7 @@ export interface StudioEnglishExtract {
   label: string;
   /** 글 모드의 문항 칸 — 그림 모드는 null. 배점(`points`)은 데이터에만 두고 지면에 찍지 않는다. */
   question: EnglishExtractQuestionFields | null;
-  /** 이 문항에 붙는 머리(차례대로) — 글 모드만. */
+  /** 이 문항에 붙는 머리(차례대로) — 글 · 그림 모드 둘 다(크롭 그림에는 머리가 없다). */
   heads: StudioEnglishExtractHead[];
   /** 지면에서 이 문항 앞에 그리는 머리 — ④ 가 지면 차례로 정한다(범위는 지면 번호). 없으면 안 그린다. */
   drawHeads?: StudioEnglishExtractHead[];

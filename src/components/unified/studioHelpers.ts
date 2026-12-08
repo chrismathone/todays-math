@@ -90,11 +90,12 @@ export interface StudioEnglishCrop {
   label: string;
   /** 이 문항에 붙는 머리들(차례대로). */
   groupKeys: string[];
-  /** 이어 붙이는 차례 — 머리 조각들, 그다음 본문 조각들. */
+  /** 읽는 차례 — 머리 조각들, 그다음 본문 조각들. */
   parts: StudioEnglishPart[];
   /**
-   * 크롭 그림(`image`)을 이어 붙인 조각 묶음의 지문(`studioEnglishPartsSignature`). 지금 조각과 다르면 다시 이어 붙인다 —
-   * 이어 붙이기가 실패했거나 끝나기 전에 닫혀 첫 조각 그림만 저장된 크롭도 되살린 뒤 바로잡힌다(③ 읽기가 이 그림을 읽는다).
+   * 크롭 그림(`image`)을 만든 본문 조각 묶음의 지문(`studioEnglishImageSignature`) — 크롭 그림에 머리는 없다(2026-12-08
+   * «문항 크롭에서 빼고 한 번만»). 지금 본문 조각과 다르면 다시 만든다 — 이어 붙이기가 실패했거나 끝나기 전에 닫혀 첫 조각
+   * 그림만 저장된 크롭 · 머리까지 이어 붙이던 때 저장된 크롭도 되살린 뒤 바로잡힌다.
    */
   imageParts?: string;
   /**

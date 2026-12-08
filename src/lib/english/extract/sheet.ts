@@ -5,7 +5,9 @@
  * 하나이고, 그 규칙의 순수한 부분이 여기 있다(그리는 부품은 `src/components/english/print/EnglishExtractQuestion.tsx`).
  *  ⑴ 같이 쓰는 머리([3~4] 발문 줄 · 공통 지문 · 각주)는 지면에서 같은 머리가 **잇달아** 붙은 문항 묶음마다 한 번,
  *     그 첫 문항 앞에 그린다. 발문 줄의 범위는 **지면의 새 번호**로 고쳐 쓴다. 떨어진 묶음은 묶음마다 다시 그린다.
- *  ⑵ 그림 모드 문항은 머리 조각까지 이어 붙인 한 장이다 — 머리를 따로 그리지 않고, 글 묶음을 끊는다.
+ *  ⑵ 그림 모드 문항도 같다 — 문항 크롭에는 머리가 없다(원장님 2026-12-08 «[11~12] 같은 것 크롭하지 않게» → «문항
+ *     크롭에서 빼고 한 번만»). 머리는 읽었으면 글, 아니면 원본 머리 그림이고, 그림 머리의 범위는 인쇄된 그대로다(고칠 글이
+ *     없다). 영어 추출 문항이 아닌 문항(머리 없음)은 묶음을 끊는다.
  *  ⑶ 글 표기 — `<u>…</u>` 밑줄은 그리는 부품이 ③ 과 같은 `EnglishUnderlineText` 로 그린다. 다른 꺾쇠는 글자로 남는다.
  *     빈칸 `_____` · `(   )` · `[x/y]` 는 손대지 않는다. 배점은 데이터에만 있고 지면에 찍지 않는다(D-148 «배점 없음»).
  *
@@ -16,17 +18,18 @@ import type {
   EnglishExtractQuestionFields,
 } from "@/contracts/englishExtract.contract";
 
-/** 지면에 그릴 같이 쓰는 머리 — 열쇠는 묶기의 머리 열쇠(`group.key`). */
+/** 지면에 그릴 같이 쓰는 머리 — 열쇠는 묶기의 머리 열쇠(`group.key`). 글 칸이 없으면 그림 머리다(범위를 고치지 않는다). */
 export interface EnglishExtractSheetHead {
   key: string;
-  fields: EnglishExtractGroupFields;
+  fields: EnglishExtractGroupFields | null;
 }
 
 /** 지면 차례의 문항 하나 — 머리를 정하는 데 필요한 것만. */
-export interface EnglishExtractSheetItem {
-  mode: "text" | "image";
+export interface EnglishExtractSheetItem<
+  H extends EnglishExtractSheetHead = EnglishExtractSheetHead,
+> {
   /** 이 문항에 붙는 머리(차례대로). */
-  heads: readonly EnglishExtractSheetHead[];
+  heads: readonly H[];
 }
 
 /** 지면 번호 범위 — «[5~6]», 하나면 «[5]». */
@@ -50,25 +53,23 @@ export function renumberEnglishExtractInstruction(
 
 /**
  * 지면 차례대로 — 문항마다 그 앞에 그릴 머리(범위는 지면 번호, 지면 번호는 차례 + 1).
- * 글 모드 문항이 앞 문항(글 모드)과 같은 머리를 쓰면 그 머리는 앞에서 이미 그렸다. 그림 모드 문항은 아무것도 그리지 않고
- * 묶음을 끊는다 — 그 한 장에 머리가 들어 있어, 뒤 글 문항이 머리를 다시 그린다.
+ * 앞 문항이 같은 머리를 쓰면 그 머리는 앞에서 이미 그렸다 — 글 · 그림 모드를 가리지 않는다(크롭 그림에 머리가 없다).
+ * 글 머리는 발문 줄의 범위를 지면 번호로 고친다. 그림 머리는 그대로 둔다.
  */
-export function planEnglishExtractHeads(
-  items: readonly EnglishExtractSheetItem[],
-): EnglishExtractSheetHead[][] {
-  const has = (index: number, key: string) => {
-    const item = items[index];
-    return item?.mode === "text" && item.heads.some((head) => head.key === key);
-  };
-  return items.map((item, index) => {
-    if (item.mode !== "text") return [];
-    return item.heads
+export function planEnglishExtractHeads<H extends EnglishExtractSheetHead>(
+  items: readonly EnglishExtractSheetItem<H>[],
+): H[][] {
+  const has = (index: number, key: string) =>
+    items[index]?.heads.some((head) => head.key === key) ?? false;
+  return items.map((item, index) =>
+    item.heads
       .filter((head) => !has(index - 1, head.key))
       .map((head) => {
+        if (!head.fields) return head;
         let last = index;
         while (has(last + 1, head.key)) last += 1;
         return {
-          key: head.key,
+          ...head,
           fields: {
             ...head.fields,
             instruction: renumberEnglishExtractInstruction(
@@ -78,8 +79,8 @@ export function planEnglishExtractHeads(
             ),
           },
         };
-      });
-  });
+      }),
+  );
 }
 
 /** 표 보기의 칸 구분 — 계약: 표 보기는 칸을 « … » 로 잇는다. */

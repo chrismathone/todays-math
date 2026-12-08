@@ -22,8 +22,10 @@ import {
   studioEnglishCrops,
   studioEnglishExam,
   studioEnglishGroupLabel,
+  studioEnglishImageSignature,
   studioEnglishMergePage,
   studioEnglishMoveRegion,
+  studioEnglishNeedsStitch,
   studioEnglishPageBoxes,
   studioEnglishPartsSignature,
   studioEnglishQuestions,
@@ -78,7 +80,7 @@ const stitched = (crops: StudioCrop[]) =>
     image: `stitched:${crop.id}`,
     english: crop.english && {
       ...crop.english,
-      imageParts: studioEnglishPartsSignature(crop.english.parts),
+      imageParts: studioEnglishImageSignature(crop.english),
     },
   }));
 
@@ -215,9 +217,12 @@ describe("크롭 — 문항 하나 = 크롭 하나", () => {
       "group",
       "own",
     ]);
-    // 조각 하나짜리도 머리가 붙었으면 이어 붙인다 — 머리 없는 조각 하나는 그대로
-    expect(stitch.map((crop) => crop.english?.label)).toContain("3");
-    expect(stitch.map((crop) => crop.english?.label)).not.toContain("1");
+    // 크롭 그림은 본문 조각만(원장님 2026-12-08 «[11~12] 같은 것 크롭하지 않게» → «문항 크롭에서 빼고 한 번만»).
+    // 머리는 쪽 위 상자로 따로 — 본문 조각이 둘 이상인 문항만 이어 붙인다
+    expect(three.english!.imageParts).toBe(
+      studioEnglishImageSignature(three.english!),
+    );
+    expect(stitch.map((crop) => crop.english?.label)).toEqual(["6"]);
   });
 
   it("같은 조각이면 그 크롭을 그대로 두고(그림 · 검수 유지), 손으로 그린 문항은 남긴다", () => {
@@ -290,7 +295,12 @@ describe("고치기", () => {
       ),
       source,
     );
-    expect(after.stitch.map((crop) => crop.english?.label)).toEqual(["3", "4"]);
+    // 크롭 그림에는 머리가 없다 — 머리를 옮겨도 3 · 4 의 그림은 그대로(다시 이어 붙이지 않는다)
+    expect(after.stitch).toEqual([]);
+    for (const label of ["3", "4"]) {
+      const crop = after.crops.find((item) => item.english?.label === label)!;
+      expect(crop.image).toBe(`stitched:${crop.id}`);
+    }
   });
 
   it("쪽을 다시 인식하면 고친 영역 · 손으로 그린 영역은 지키고, 그와 겹치는 새 영역은 버린다", () => {
@@ -639,20 +649,52 @@ describe("검토 반영(2026-12-07 리드)", () => {
     const saved = studioEnglishCrops([], questions, source).crops;
     const restored = studioEnglishCrops(saved, questions, source);
     expect(restored.crops).toBe(saved);
-    expect(restored.stitch.map((crop) => crop.english?.label)).toContain("3");
-    // 지금 조각으로 이어 붙였다고 적힌 크롭은 다시 붙이지 않는다
+    expect(restored.stitch.map((crop) => crop.english?.label)).toEqual(["6"]);
+    // 지금 본문 조각으로 이어 붙였다고 적힌 크롭은 다시 붙이지 않는다
     const stitched = saved.map((crop) =>
-      crop.english && crop.english.parts.length > 1
+      crop.english && studioEnglishNeedsStitch(crop.english)
         ? {
             ...crop,
             image: "stitched",
             english: {
               ...crop.english,
-              imageParts: studioEnglishPartsSignature(crop.english.parts),
+              imageParts: studioEnglishImageSignature(crop.english),
             },
           }
         : crop,
     );
     expect(studioEnglishCrops(stitched, questions, source).stitch).toEqual([]);
+  });
+
+  it("머리까지 이어 붙여 저장된 옛 크롭은 본문 조각 그림으로 돌린다 — 검수 · 읽은 칸은 그대로", () => {
+    const pages = allPages();
+    const questions = studioEnglishQuestions(
+      studioEnglishExam(live, pages),
+      pages,
+      [],
+    );
+    const old = studioEnglishCrops([], questions, source).crops.map((crop) =>
+      crop.english && crop.english.groupKeys.length
+        ? {
+            ...crop,
+            reviewed: true,
+            image: "head+body",
+            english: {
+              ...crop.english,
+              // 옛 규칙 — 머리 조각까지 든 묶음의 지문
+              imageParts: studioEnglishPartsSignature(crop.english.parts),
+            },
+          }
+        : crop,
+    );
+    const { crops, stitch } = studioEnglishCrops(old, questions, source);
+    const three = crops.find((crop) => crop.english?.label === "3")!;
+    expect(three.image).toBe("data:image/png;base64,1-3");
+    expect(three.reviewed).toBe(true);
+    expect(three.english!.imageParts).toBe(
+      studioEnglishImageSignature(three.english!),
+    );
+    // 본문 조각이 둘인 6번만 다시 이어 붙인다
+    expect(stitch.map((crop) => crop.english?.label)).toEqual(["6"]);
   });
 });

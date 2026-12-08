@@ -321,20 +321,26 @@ async function review() {
   fireEvent.click(tab);
 }
 /** ② 로 가서 그 쪽의 상자를 아래(1) · 위(-1)로 옮긴다 */
-async function moveBox(name: string, direction: 1 | -1, page = 0) {
+async function moveBox(
+  name: string,
+  direction: 1 | -1,
+  page = 0,
+  /** 그 쪽에 같은 이름의 상자가 몇 개인가 · 몇째를 옮기나(본문 조각이 둘인 문항) */
+  { count = 1, which = 0 } = {},
+) {
   if (!screen.queryByRole("button", { name: "선택" }))
     fireEvent.click(steps().getByRole("button", { name: /1 영역 지정/ }));
   goToPage(page);
-  await waitFor(() => expect(boxes(name)).toHaveLength(1));
+  await waitFor(() => expect(boxes(name)).toHaveLength(count));
   fireEvent.click(screen.getByRole("button", { name: "선택" }));
-  const box = boxes(name)[0];
+  const box = boxes(name)[which];
   const top = box.style.top;
   box.focus();
   fireEvent.keyDown(box, {
     key: direction > 0 ? "ArrowDown" : "ArrowUp",
     shiftKey: true,
   });
-  await waitFor(() => expect(boxes(name)[0].style.top).not.toBe(top));
+  await waitFor(() => expect(boxes(name)[which].style.top).not.toBe(top));
 }
 const settle = () =>
   act(async () => {
@@ -884,25 +890,26 @@ describe("리드 검토(2026-12-08) — 읽기 경로", () => {
   });
 
   it("6 · 손으로 누른 읽기도 이어 붙이기가 끝나기를 기다린다", async () => {
+    // 크롭 그림은 본문 조각만이라(2026-12-08) 이어 붙이는 문항은 본문 조각이 둘인 6번이다
     open();
     await startExam();
     await review();
     await readAll();
     holdImages = true;
-    await moveBox("3", 1);
+    await moveBox("6", 1, 1, { count: 2, which: 1 });
     await review();
-    goToPage(0);
+    goToPage(1);
     await settle();
     expect(reads()).toHaveLength(37);
     fireEvent.click(
-      within(card("3")).getByRole("button", { name: "다시 인식" }),
+      within(card("6")).getByRole("button", { name: "다시 인식" }),
     );
     await settle();
     expect(reads()).toHaveLength(37);
     releaseImages();
     await waitFor(() => expect(reads()).toHaveLength(38));
     await waitFor(() =>
-      expect(within(card("3")).getByText("인식 완료")).toBeVisible(),
+      expect(within(card("6")).getByText("인식 완료")).toBeVisible(),
     );
   });
 });
@@ -936,7 +943,7 @@ describe("④ 로 담기 — 수학 ③ 과 같은 자리", () => {
       question: { prompt: prompt3, passage, points: 2.7 },
     });
     expect(three.englishExtract!.heads).toHaveLength(1);
-    expect(three.englishExtract!.heads[0]!.fields.instruction).toMatch(
+    expect(three.englishExtract!.heads[0]!.fields!.instruction).toMatch(
       /^\[머리 \d\] 다음 글을 읽고/,
     );
     expect(problems.every((problem) => problem.content === "")).toBe(true);
@@ -949,7 +956,7 @@ describe("④ 로 담기 — 수학 ③ 과 같은 자리", () => {
     expect(onExport).toHaveBeenCalledTimes(1);
   });
 
-  it("«출력»을 원본 이미지로 바꾸면 «반영 전» — «반영»이 이어 붙인 한 장으로 다시 담는다", async () => {
+  it("«출력»을 원본 이미지로 바꾸면 «반영 전» — «반영»이 본문 그림으로 다시 담고, 읽은 머리는 글로 싣는다", async () => {
     const onAdd = vi.fn();
     open({ onAdd });
     await startExam();
@@ -967,12 +974,14 @@ describe("④ 로 담기 — 수학 ③ 과 같은 자리", () => {
       within(card("3")).getByRole("button", { name: "문항 3 고친 내용 반영" }),
     );
     const [three] = added(onAdd);
+    // 크롭 그림에는 머리가 없다(2026-12-08) — 머리는 묶음 위에 한 번, 읽었으니 글로
     expect(three!.englishExtract).toMatchObject({
       mode: "image",
       label: "3",
       question: null,
-      heads: [],
     });
+    expect(three!.englishExtract!.heads).toHaveLength(1);
+    expect(three!.englishExtract!.heads[0].fields).not.toBeNull();
     expect(three!.croppedImage).toMatch(/^data:image\//);
     expect(within(card("3")).getByText("담음")).toBeVisible();
   });
@@ -999,7 +1008,7 @@ describe("④ 로 담기 — 수학 ③ 과 같은 자리", () => {
     fireEvent.click(
       within(card("3")).getByRole("button", { name: "문항 3 고친 내용 반영" }),
     );
-    expect(added(onAdd)[0]!.englishExtract!.heads[0]!.fields.instruction).toBe(
+    expect(added(onAdd)[0]!.englishExtract!.heads[0]!.fields!.instruction).toBe(
       "[3~4] 고친 발문 줄",
     );
   });

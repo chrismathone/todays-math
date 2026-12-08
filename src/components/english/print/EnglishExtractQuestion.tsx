@@ -84,7 +84,10 @@ function Notes({ notes }: { notes: readonly string[] }) {
   );
 }
 
-/** 지면에서 그 묶음의 첫 문항 앞에 한 번 — 발문 줄(범위는 지면 번호) · 공통 지문 · 각주. */
+/**
+ * 지면에서 그 묶음의 첫 문항 앞에 한 번 — 발문 줄(범위는 지면 번호) · 공통 지문 · 각주.
+ * 읽지 않은 머리는 원본 머리 조각 그림 그대로(문항 크롭에는 머리가 없다 — 원장님 2026-12-08 «문항 크롭에서 빼고 한 번만»).
+ */
 export function EnglishExtractHeads({
   heads,
 }: {
@@ -99,16 +102,36 @@ export function EnglishExtractHeads({
           data-english-extract-head=""
           style={{ margin: "0 0 10px", whiteSpace: "pre-wrap" }}
         >
-          {head.fields.instruction.trim() && (
-            <p
-              data-english-extract-instruction=""
-              style={{ margin: "0 0 6px", fontWeight: 600 }}
-            >
-              <EnglishExtractText text={head.fields.instruction} />
-            </p>
+          {head.fields ? (
+            <>
+              {head.fields.instruction.trim() && (
+                <p
+                  data-english-extract-instruction=""
+                  style={{ margin: "0 0 6px", fontWeight: 600 }}
+                >
+                  <EnglishExtractText text={head.fields.instruction} />
+                </p>
+              )}
+              <Paragraphs text={head.fields.passage} label="공통 지문" />
+              <Notes notes={head.fields.notes} />
+            </>
+          ) : (
+            (head.images ?? []).map((image, order) => (
+              // eslint-disable-next-line @next/next/no-img-element -- 지면의 원본 머리 조각(data URL) · 문항 그림과 같은 img
+              <img
+                key={order}
+                src={image}
+                alt="같이 쓰는 머리 원본"
+                data-english-extract-head-image=""
+                style={{
+                  display: "block",
+                  maxWidth: "100%",
+                  height: "auto",
+                  margin: order ? "6px 0 0" : 0,
+                }}
+              />
+            ))
           )}
-          <Paragraphs text={head.fields.passage} label="공통 지문" />
-          <Notes notes={head.fields.notes} />
         </section>
       ))}
     </>

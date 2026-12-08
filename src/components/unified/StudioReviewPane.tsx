@@ -78,9 +78,9 @@ interface Props {
   onReflect?: (id: string) => void;
   /**
    * 오늘 영어 «문제 추출» ③(2026-12-08) — 넘기면 영어 문항(`crop.english`)은 영어 카드로 선다(같은 꼴 · 같은 클래스).
-   * 왼쪽 그림 자리는 `original`(그 문항의 이어 붙인 한 장)과 `originalTitle` 을 쓴다.
+   * 왼쪽 그림 자리는 수학과 같이 쪽 전체다(2026-12-08 — 크롭에는 같이 쓰는 머리가 없어 머리까지 보려면 쪽을 본다).
    */
-  english?: StudioReviewEnglish & { originalTitle: string };
+  english?: StudioReviewEnglish;
 }
 
 export default function StudioReviewPane(props: Props) {
@@ -103,19 +103,14 @@ export default function StudioReviewPane(props: Props) {
     <div className={styles.comparison} aria-label="원본과 인식 결과 비교">
       <section className={styles.original} aria-label="검수 원본">
         <header>
-          <strong>
-            {props.english?.originalTitle ?? `원본 · ${props.page}쪽`}
-          </strong>
+          <strong>{`원본 · ${props.page}쪽`}</strong>
           <button type="button" onClick={() => props.onCrop()}>
             크롭 수정
           </button>
         </header>
         <div className={styles.originalScroll}>
           {props.original ? (
-            <img
-              src={props.original}
-              alt={`${props.english?.originalTitle ?? `${props.page}쪽`} 검수 원본`}
-            />
+            <img src={props.original} alt={`${props.page}쪽 검수 원본`} />
           ) : (
             <WorkProgress label="원본 불러오는 중" variant="inline" />
           )}

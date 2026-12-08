@@ -5,7 +5,8 @@
  *  - `<u>` 는 발문 · 지문 · 보기 · 머리 어디서나 글자 밑줄. `<script>` 는 글자.
  *  - 주어진 문장은 상자, 각주, 표 보기(머리줄 (A)(B)).
  *  - 배점은 찍지 않는다(D-148). 영어 글은 수학 파서 · KaTeX 를 안 탄다(`$15` 가 수식이 아니다).
- *  - 그림 모드 문항은 이어 붙인 한 장의 `<img>`.
+ *  - 그림 모드 문항은 본문 조각만의 `<img>` — 머리는 크롭에 없고 묶음 위에 한 번(원장님 2026-12-08 «문항 크롭에서 빼고
+ *    한 번만»). 읽지 않은 머리는 원본 머리 그림.
  */
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -97,6 +98,34 @@ describe("영어 추출 문항 지면 — 여섯 템플릿 모두", () => {
     expect(count(html, "[1] 다음 글을 읽고, 물음에 답하시오.")).toBe(1);
     expect(count(html, "[3] 다음 글을 읽고, 물음에 답하시오.")).toBe(1);
     expect(count(html, "Lions kept away from the farm")).toBe(2);
+  });
+
+  it("그림 모드 묶음도 머리는 위에 한 번 — 읽지 않은 머리는 원본 머리 그림(2026-12-08)", () => {
+    const [three, four] = englishExtractSample();
+    const pictured = {
+      key: three!.englishExtract!.heads[0]!.key,
+      fields: null,
+      images: ["data:image/png;base64,SEVBRA=="],
+      source: "sig",
+    };
+    const asImage = (problem: StudioProblem): StudioProblem => ({
+      ...problem,
+      croppedImage: "data:image/png;base64,Qk9EWQ==",
+      englishExtract: {
+        ...problem.englishExtract!,
+        mode: "image",
+        question: null,
+        heads: [pictured],
+      },
+    });
+    const html = sheet("jeongtong", [asImage(three!), asImage(four!)]);
+    expect(count(html, "data-english-extract-head-image")).toBe(1);
+    expect(count(html, "data:image/png;base64,SEVBRA==")).toBe(1);
+    expect(count(html, "data:image/png;base64,Qk9EWQ==")).toBe(2);
+    // 머리 그림이 첫 문항 번호보다 위
+    expect(html.indexOf("data-english-extract-head-image")).toBeLessThan(
+      html.indexOf("data-question-number"),
+    );
   });
 
   it("문단 사이는 문단 둘 · 대화 줄바꿈은 그대로", () => {

@@ -13,7 +13,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import StudioView from "@/components/unified/StudioView";
 import { DevAiProvider } from "@/components/unified/useDevAi";
 import type { StudioSessionData } from "@/components/unified/studioSessionStore";
-import { studioEnglishPartsSignature } from "@/components/unified/studioEnglishExtract";
+import {
+  studioEnglishImageSignature,
+  studioEnglishNeedsStitch,
+} from "@/components/unified/studioEnglishExtract";
 import type { EnglishExtractPageRegions } from "@/contracts/englishExtract.contract";
 
 /**
@@ -616,32 +619,55 @@ describe("검토 반영(2026-12-07 리드)", () => {
     open();
     await startExam();
     await waitFor(() => {
+      // 크롭 그림은 본문 조각만 — 머리는 넣지 않는다(원장님 2026-12-08 «문항 크롭에서 빼고 한 번만»)
       const many = (lastSave()?.crops ?? []).filter(
-        (crop) => crop.english && crop.english.parts.length > 1,
+        (crop) => crop.english && studioEnglishNeedsStitch(crop.english),
       );
       expect(many.length).toBeGreaterThan(0);
       for (const crop of many)
         expect(crop.english!.imageParts).toBe(
-          studioEnglishPartsSignature(crop.english!.parts),
+          studioEnglishImageSignature(crop.english!),
         );
     });
-    // 한 쪽짜리 문항은 이어 붙이지 않는다
-    expect(
-      lastSave().crops.find((crop) => crop.english?.label === "1")!.english!
-        .imageParts,
-    ).toBeUndefined();
+    // 본문 조각 하나짜리는 이어 붙이지 않는다 — 그림은 그 조각 그대로, 지문은 그 본문 조각
+    const one = lastSave().crops.find((crop) => crop.english?.label === "1")!;
+    expect(one.english!.imageParts).toBe(
+      studioEnglishImageSignature(one.english!),
+    );
   });
 
-  it("E · ① 에 수학 예제 · 수학 시연 시험지가 없다 — 시연 파일을 묻지도 않는다", async () => {
+  it("E · ① 의 예제는 영어 예제 지면이다(원장님 2026-12-08) — 수학 시연 시험지는 없고 시연 파일을 묻지도 않는다", async () => {
+    // 영어 예제는 글을 폭에 맞춰 나눈다 — 글 폭을 재는 대역
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
+      new Proxy(
+        {},
+        {
+          get: (_, key) =>
+            key === "measureText" ? () => ({ width: 10 }) : vi.fn(),
+        },
+      ) as CanvasRenderingContext2D,
+    );
     const english = open();
     const input = screen.getByLabelText("PDF 또는 이미지 파일 가져오기");
     await waitFor(() => expect(input).toBeEnabled());
-    expect(screen.queryByRole("button", { name: /예제/ })).toBeNull();
-    expect(screen.queryByText(/예제/)).toBeNull();
+    // 수학과 같은 자리 · 같은 글
+    expect(
+      screen.getByText("파일을 가져오거나 예제 지면으로 자르기를 연습하세요."),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: /예제 지면 둘러보기/ }),
+    ).toBeVisible();
     expect(
       screen.queryByRole("button", { name: "시연 시험지 열기" }),
     ).toBeNull();
     expect(gets.filter((url) => url.includes("file=info"))).toEqual([]);
+    fireEvent.click(screen.getByRole("button", { name: "예제로 시작" }));
+    expect(
+      await screen.findByRole("option", { name: "오늘 영어 · 연습용 예제" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("option", { name: "오늘 수학 · 연습용 예제" }),
+    ).toBeNull();
     english.unmount();
 
     // 수학은 그대로 — 같은 계정이면 수학 화면에는 선다

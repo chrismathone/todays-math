@@ -3,8 +3,10 @@
  * (`StudioView`)의 영어판이 쓰는 순수 함수와 쪽 인식 요청. 화면은 수학 그대로이고 다른 것은 셋이다.
  *  ⑴ 쪽 인식 — `POST /api/english/extract/page`(계약 `englishExtract.contract.ts`). 쪽마다 영역(문항 · 같이 쓰는 머리)을 받는다.
  *  ⑵ 묶기 — 살아 있는 쪽 차례대로, 인식이 끝난 쪽을 `assembleEnglishExam` 에 넣어 문항 하나 = 크롭 하나를 만든다.
- *  ⑶ 크롭 그림 — 머리 조각들 + 본문 조각들을 위에서 아래로 이어 붙인 한 장(조각 사이 흰 띠 24px · 폭은 가장 넓은 조각).
- *     ③ 읽기(`/api/english/extract/read`)가 받는 그림과 같다 — 시험대 `read.mts` 의 `stitch` 를 본떴다.
+ *  ⑶ 크롭 그림 — 그 문항의 본문 조각만 위에서 아래로 이어 붙인 한 장(조각 사이 흰 띠 24px · 폭은 가장 넓은 조각).
+ *     같이 쓰는 머리([n~m] 발문 · 공통 지문)는 넣지 않는다 — 쪽 위 상자로 따로 두고 ③ 에서 한 번 읽고 ④ 에서 묶음 위에
+ *     한 번 찍는다(원장님 2026-12-08 «[11~12] 같은 것 크롭하지 않게» → «문항 크롭에서 빼고 한 번만»). 수학 크롭처럼
+ *     크롭 하나 = 문항 하나다. 이어 붙이는 함수는 시험대 `read.mts` 의 `stitch` 를 본떴다.
  * 수학 쪽 뿌리(`studio-ai` · `mathgen` …)는 이 파일을 부르지 않는다(영어 울타리). 영어 → 작업실 공용 부품은 된다.
  */
 import {
@@ -282,14 +284,24 @@ const sameEnglish = (a: StudioEnglishCrop | undefined, b: StudioEnglishCrop) =>
     a.groupKeys.join("\n") === b.groupKeys.join("\n") &&
     partsSignature(a.parts) === partsSignature(b.parts),
   );
-/** 이어 붙여야 하는 문항 — 머리가 붙었거나 본문 조각이 둘 이상 */
+/** 크롭 그림을 이루는 조각 — 본문 조각만(머리는 크롭에 넣지 않는다). */
+export const studioEnglishImageParts = <T extends StudioEnglishPart>(
+  parts: readonly T[],
+): T[] => parts.filter((part) => part.role === "own");
+/** 크롭 그림의 지문 — 본문 조각 묶음(`english.imageParts` 와 견준다). */
+export const studioEnglishImageSignature = (english: StudioEnglishCrop) =>
+  partsSignature(studioEnglishImageParts(english.parts));
+/** 이어 붙여야 하는 문항 — 본문 조각이 둘 이상(단 · 쪽을 넘는 문항) */
 export const studioEnglishNeedsStitch = (english: StudioEnglishCrop) =>
-  english.parts.length > 1;
+  studioEnglishImageParts(english.parts).length > 1;
 
 /**
  * 묶은 문항을 크롭으로 — 문항 하나 = 크롭 하나. 같은 문항 · 같은 조각이면 그 크롭을 그대로 둔다(이어 붙인 그림 유지).
- * 그림이 지금 조각 묶음으로 이어 붙인 것이 아닌 크롭(`english.imageParts` 가 다르다 — 조각이 바뀌었거나, 이어 붙이기가
- * 실패했거나 끝나기 전에 닫혀 저장됐다)은 `stitch` 로 돌려준다 — 그림은 화면이 이어 붙여 넣는다(그때까지는 첫 본문 조각 그림).
+ * 크롭 그림은 본문 조각만이다(`studioEnglishImageParts`). 본문 조각이 하나면 그 조각 그림, 둘 이상이면 이어 붙인 한 장.
+ * 그림이 지금 본문 조각 묶음으로 만든 것이 아닌 크롭(`english.imageParts` 가 다르다 — 조각이 바뀌었거나, 이어 붙이기가
+ * 실패했거나 끝나기 전에 닫혀 저장됐거나, 머리까지 이어 붙이던 때 저장됐다)은 바로잡는다 — 조각 하나면 그 조각 그림으로
+ * 바로, 둘 이상이면 `stitch` 로 돌려준다(그림은 화면이 이어 붙여 넣는다 · 그때까지는 첫 본문 조각 그림).
+ * 머리 조각만 바뀐 문항은 그림이 그대로다 — 검수는 푼다(보이는 머리가 바뀌었다).
  * 손으로 그린 문항(영어 칸에 열쇠가 없다)은 그대로 남긴다. 아무것도 안 바뀌면 같은 배열을 돌려준다.
  */
 export function studioEnglishCrops(
@@ -319,23 +331,37 @@ export function studioEnglishCrops(
       })),
     };
     const signature = partsSignature(english.parts);
-    // ③ 읽기가 이 그림을 읽는다 — 지금 조각 묶음으로 만든 그림이 아니면 다시 이어 붙인다
-    const needsStitch = (crop: StudioCrop) =>
-      studioEnglishNeedsStitch(english) &&
-      crop.english?.imageParts !== signature;
+    const imageSignature = studioEnglishImageSignature(english);
+    const stitchNeeded = studioEnglishNeedsStitch(english);
+    const own = studioEnglishImageParts(question.parts)[0] ?? question.parts[0];
+    // 그림이 지금 본문 조각으로 만든 것인가 — 조각 하나짜리는 처음 받은 그 조각 그림(지문 없음)도 맞다
+    const imageCurrent = (crop: StudioCrop) =>
+      crop.english?.imageParts === imageSignature ||
+      (!stitchNeeded &&
+        crop.english?.imageParts === undefined &&
+        Boolean(crop.english) &&
+        partsSignature(studioEnglishImageParts(crop.english!.parts)) ===
+          imageSignature);
     const existing = byId.get(question.id);
     if (existing && sameEnglish(existing.english, english)) {
-      if (needsStitch(existing)) stitch.push(existing);
-      return existing;
+      if (imageCurrent(existing)) return existing;
+      if (stitchNeeded) {
+        stitch.push(existing);
+        return existing;
+      }
+      // 머리까지 이어 붙이던 때 저장된 조각 하나짜리 — 본문 조각 그림으로 돌린다(검수 · 읽은 칸은 그대로)
+      return {
+        ...existing,
+        image: own.image || existing.image,
+        english: { ...existing.english!, imageParts: imageSignature },
+      };
     }
-    const own =
-      question.parts.find((part) => part.role === "own") ?? question.parts[0];
     const partsChanged =
       !existing?.english ||
       partsSignature(existing.english.parts) !== signature;
-    // 이름만 바뀐 문항은 이어 붙인 그림과 그 지문을 그대로 둔다
-    if (!partsChanged && existing?.english?.imageParts)
-      english.imageParts = existing.english.imageParts;
+    // 본문 조각이 그대로이고 그림도 맞으면 그림 · 그 지문을 그대로 둔다(이름만 바뀌었거나 머리만 바뀐 문항)
+    const keepImage = Boolean(existing && imageCurrent(existing));
+    if (keepImage || !stitchNeeded) english.imageParts = imageSignature;
     // 읽은 칸은 늘 잇는다 — 조각이 바뀌었으면 읽은 지문이 달라 «다시 읽기 필요»로 보인다(지우지 않는다)
     if (existing?.english?.read) english.read = existing.english.read;
     const meta = source(own.sourceId);
@@ -346,9 +372,9 @@ export function studioEnglishCrops(
           page: own.page,
           rect: own.rect,
           english,
+          image: keepImage ? existing.image : own.image || existing.image,
           ...(partsChanged
             ? {
-                image: own.image || existing.image,
                 reviewed: false,
                 revision: (existing.revision ?? 0) + 1,
               }
@@ -369,7 +395,7 @@ export function studioEnglishCrops(
           mode: "image",
           english,
         };
-    if (needsStitch(crop)) stitch.push(crop);
+    if (stitchNeeded && !keepImage) stitch.push(crop);
     return crop;
   });
   const derivedIds = new Set(derived.map((crop) => crop.id));

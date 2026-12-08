@@ -81,6 +81,8 @@ import {
   studioEnglishLabel,
   studioEnglishMergePage,
   studioEnglishMoveRegion,
+  studioEnglishImageParts,
+  studioEnglishImageSignature,
   studioEnglishNeedsStitch,
   studioEnglishPageBoxes,
   studioEnglishPartsSignature,
@@ -116,6 +118,7 @@ import {
   studioEnglishOutputMode,
 } from "./studioEnglishOutput";
 import type { DevAiDetectedGrade } from "@/lib/dev-ai/contracts";
+import { drawStudioEnglishSample } from "./studioEnglishSample";
 import { useStudioDemo, useStudioDemoFile } from "./useStudioDemo";
 import {
   studioCropImage,
@@ -873,6 +876,8 @@ export default function StudioView({
   useStudioDemo(sources);
   // 시연 계정에게만 — 서버에 둔 시연 시험지를 이 PC 에 파일 없이 연다(원장님 2026-11-11 «어디서든 아이디로»)
   const demoFile = useStudioDemoFile(!english);
+  // 예제 지면은 과목마다 — 같은 자리 · 같은 크기의 한 장(원장님 2026-12-08 «수학은 수학 예제, 영어는 영어 예제»)
+  const drawSample = english ? drawStudioEnglishSample : drawStudioSample;
   const recognizingPage = studioAi.isPageBusy(sourceId, pageNumber);
   /** 담은 문항 장부 — 시험지의 담은 목록 하나에서 센다(`studioCart.ts`). */
   const cart = useStudioCart({
@@ -894,7 +899,8 @@ export default function StudioView({
     english
       ? studioEnglishExtractProblem(
           crop,
-          englishExtractReadOf(crop, englishWork.heads),
+          // 쪽 영역까지 — 읽지 않은 머리는 원본 머리 조각 그림으로 묶음 위에 한 번(크롭에는 머리가 없다)
+          englishExtractReadOf(crop, englishWork.heads, englishWork.pages),
         )
       : studioProblem(crop);
   // 영어판은 담은 판의 영어 칸까지 견준다 — 머리를 고치면 문항 판 번호는 그대로라 판 번호만 보면 옛 머리가 나간다.
@@ -902,7 +908,7 @@ export default function StudioView({
     english
       ? studioEnglishCartState(
           crop,
-          englishExtractReadOf(crop, englishWork.heads),
+          englishExtractReadOf(crop, englishWork.heads, englishWork.pages),
           cart.picked,
           cart.removed,
         )
@@ -997,10 +1003,6 @@ export default function StudioView({
       : crop.sourceId === sourceId && crop.page === pageNumber,
   );
   const reviewedCount = crops.filter((crop) => crop.reviewed).length;
-  /** 영어판 ③ 의 그림 자리 — 이 쪽 문항 가운데 고른 것, 없으면 첫 문항 */
-  const englishReviewCrop = english
-    ? (pageCrops.find((crop) => crop.id === activeCropId) ?? pageCrops[0])
-    : undefined;
   const pageKey = `${sourceId}:${pageNumber}`;
   const pageSignature = JSON.stringify(
     pageCrops.map((crop) => [
@@ -1052,20 +1054,23 @@ export default function StudioView({
   );
 
   /**
-   * 이어 붙인 문항 그림 — 그동안 조각이 또 바뀌었으면 버린다(늦게 온 옛 그림이 새 조각을 덮지 않게).
+   * 이어 붙인 문항 그림 — 본문 조각만(머리는 크롭에 넣지 않는다 · 원장님 2026-12-08 «문항 크롭에서 빼고 한 번만»).
+   * 그동안 본문 조각이 또 바뀌었으면 버린다(늦게 온 옛 그림이 새 조각을 덮지 않게).
    * 그림과 함께 어느 조각 묶음으로 만들었는지(`imageParts`)를 적는다 — 실패했거나 끝나기 전에 닫혀 저장된 크롭은
    * 이것이 비어 있어, 다음 묶기(되살린 뒤 포함)가 다시 붙인다. 같은 묶음을 붙이는 중이면 또 시작하지 않는다.
    */
   const stitching = useRef(new Map<string, string>());
   function stitchEnglishCrop(question: StudioEnglishQuestion) {
-    const expected = studioEnglishPartsSignature(question.parts);
+    const expected = studioEnglishImageSignature(question);
     if (stitching.current.get(question.id) === expected) return;
     stitching.current.set(question.id, expected);
     const settle = () => {
       if (stitching.current.get(question.id) === expected)
         stitching.current.delete(question.id);
     };
-    void studioEnglishStitch(question.parts.map((part) => part.image))
+    void studioEnglishStitch(
+      studioEnglishImageParts(question.parts).map((part) => part.image),
+    )
       .then((image) => {
         settle();
         if (!mounted.current) return;
@@ -1073,7 +1078,7 @@ export default function StudioView({
           previous.map((crop) =>
             crop.id === question.id &&
             crop.english &&
-            studioEnglishPartsSignature(crop.english.parts) === expected
+            studioEnglishImageSignature(crop.english) === expected
               ? {
                   ...crop,
                   image,
@@ -1133,8 +1138,7 @@ export default function StudioView({
     Boolean(
       crop.english &&
       (!studioEnglishNeedsStitch(crop.english) ||
-        crop.english.imageParts ===
-          studioEnglishPartsSignature(crop.english.parts)),
+        crop.english.imageParts === studioEnglishImageSignature(crop.english)),
     );
   const runEnglishReads = useEffectEvent(() => {
     if (step !== "review") {
@@ -1809,7 +1813,7 @@ export default function StudioView({
     setError("");
     const loaded: StudioSource[] = (restored?.sources ?? [])
       .filter((source) => source.kind === "sample")
-      .map((source) => ({ ...source, image: drawStudioSample() }));
+      .map((source) => ({ ...source, image: drawSample() }));
     const restoredFiles = restored?.sources.filter(
       (source) => source.kind !== "sample",
     );
@@ -2434,10 +2438,10 @@ export default function StudioView({
     try {
       const sample: StudioSource = {
         id: crypto.randomUUID(),
-        name: "오늘 수학 · 연습용 예제",
+        name: english ? "오늘 영어 · 연습용 예제" : "오늘 수학 · 연습용 예제",
         kind: "sample",
         pages: 1,
-        image: drawStudioSample(),
+        image: drawSample(),
       };
       setSources((previous) => [...previous, sample]);
       chooseSource(sample.id);
@@ -3860,13 +3864,11 @@ export default function StudioView({
           )}
           {step === "upload" ? (
             <>
-              {/* 예제 지면은 수학이다 — 영어판에는 세우지 않는다(리드 검토 E) */}
-              {!english && (
-                <button type="button" onClick={loadSample} disabled={busy}>
-                  <Icon name="file" />
-                  예제로 시작
-                </button>
-              )}
+              {/* 예제 지면은 과목마다 — 수학은 수학 예제, 영어는 영어 예제(원장님 2026-12-08) */}
+              <button type="button" onClick={loadSample} disabled={busy}>
+                <Icon name="file" />
+                예제로 시작
+              </button>
               {/*
               띠의 «파일 가져오기»는 지름길이다 — 이 단계의 본 자리(끌어 놓기 칸)에
               «내 컴퓨터에서 선택»이 그대로 있다. 그래서 채운 단추로 세우지 않는다
@@ -3991,10 +3993,7 @@ export default function StudioView({
       >
         <Icon name={crops.length ? "check" : "file"} />
         <span>
-          {notice ||
-            (english
-              ? "시험지 파일을 가져오세요."
-              : "파일을 가져오거나 예제 지면으로 자르기를 연습하세요.")}
+          {notice || "파일을 가져오거나 예제 지면으로 자르기를 연습하세요."}
         </span>
       </div>
 
@@ -4065,11 +4064,8 @@ export default function StudioView({
                 crops={pageCrops}
                 allCrops={crops}
                 activeId={activeCropId}
-                original={
-                  // 영어판의 그림 자리는 고른 문항의 이어 붙인 한 장(머리 + 본문) — ② 와 같은 그림
-                  englishReviewCrop?.image ??
-                  (pageReady ? rendered?.url : undefined)
-                }
+                // 수학과 같이 쪽 전체 — 영어 크롭에는 같이 쓰는 머리가 없어(2026-12-08), 머리까지 보려면 쪽을 본다
+                original={pageReady ? rendered?.url : undefined}
                 page={pageNumber}
                 pageJob={currentPageJob}
                 jobs={studioAi.cropJobs ?? []}
@@ -4118,9 +4114,6 @@ export default function StudioView({
                             )
                             .map((crop) => studioEnglishLabel(crop.english!)),
                         onSaveHead: saveEnglishHead,
-                        originalTitle: englishReviewCrop?.english
-                          ? `원본 · 문항 ${studioEnglishLabel(englishReviewCrop.english)}`
-                          : `원본 · ${pageNumber}쪽`,
                       }
                     : undefined
                 }
@@ -4172,14 +4165,12 @@ export default function StudioView({
               <span className={styles.fileHint}>
                 PDF, JPG, PNG, WebP 등 · 파일당 최대 40 MB
               </span>
-              {!english && (
-                <div className={styles.sampleLink}>
-                  준비한 자료가 없나요?{" "}
-                  <button type="button" onClick={loadSample} disabled={busy}>
-                    예제 지면 둘러보기 <span aria-hidden="true">↗</span>
-                  </button>
-                </div>
-              )}
+              <div className={styles.sampleLink}>
+                준비한 자료가 없나요?{" "}
+                <button type="button" onClick={loadSample} disabled={busy}>
+                  예제 지면 둘러보기 <span aria-hidden="true">↗</span>
+                </button>
+              </div>
               {demoFile ? (
                 <div className={styles.sampleLink}>
                   시연 계정{" "}

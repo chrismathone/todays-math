@@ -2,7 +2,8 @@
 /**
  * 영어 «문제 추출» 크롭 → 시험지 문항(`StudioProblem`) — ④ 양식 구성 · 출력(2026-12-08).
  *  - 글 모드: 영어 칸(`englishExtract`)만 싣는다. 영어 글은 `content` 에 넣지 않는다(수학 파서 · KaTeX 를 안 탄다).
- *  - 그림 모드: 이어 붙인 한 장(`croppedImage`).
+ *  - 그림 모드: 본문 조각만의 한 장(`croppedImage`). 같이 쓰는 머리는 크롭에 없고(2026-12-08 «문항 크롭에서 빼고 한 번만»)
+ *    두 모드 다 머리를 싣는다 — 읽은 머리는 글, 아니면 원본 머리 조각 그림.
  *  - 기본: 읽은 칸이 있으면 글, 도표 · 그림이 있는 문항(`figure != null`)은 그림. 원장님이 고른 것(`modeManual`)이 이긴다.
  *  - 지금 조각을 다 읽지 않았으면(③ 의 «unread» · «stale») 글을 고를 수 없고 그림으로 나간다 — 수학이 인식 전 크롭을
  *    원본 이미지로 내는 것과 같다(`studioProblem`).
@@ -117,21 +118,56 @@ describe("③ 읽은 칸 꺼내기 — 크롭의 `english.read` · 영어 작업
     },
   });
 
+  const source = studioEnglishPartsSignature(headParts);
+  const pages = {
+    '["source-a",1]': [
+      {
+        id: "g34",
+        kind: "group" as const,
+        label: "[3~4]",
+        image: "data:image/png;base64,aGVhZA==",
+      },
+    ],
+  } as unknown as Parameters<typeof englishExtractReadOf>[2];
+
   it("지금 조각을 다 읽었으면(③ 의 «read») 문항 칸 · 머리 칸을 꺼낸다", () => {
     expect(englishExtractReadOf(readCrop(), heads())).toEqual({
       question: question(),
-      heads: [{ key: '["source-a",1]#g34', fields: group }],
+      heads: [{ key: '["source-a",1]#g34', fields: group, source }],
     });
   });
 
-  it("안 읽었거나 «다시 읽기 필요»(본문 · 머리 조각이 바뀜)면 읽지 않은 것 — 수학의 «인식 전»처럼 그림으로 나간다", () => {
-    const unread = { question: null, heads: [] };
-    expect(englishExtractReadOf(readCrop(), undefined)).toEqual(unread);
-    expect(englishExtractReadOf(readCrop([]), heads())).toEqual(unread);
-    expect(englishExtractReadOf(readCrop(), heads([]))).toEqual(unread);
-    expect(englishExtractReadOf(crop(), heads())).toEqual(unread);
+  it("안 읽었거나 «다시 읽기 필요»면 문항 칸이 없다 — 머리는 늘 있고, 지금 조각을 읽은 머리만 글 칸이 있다", () => {
+    const headOf = (fields: typeof group | null) => ({
+      key: '["source-a",1]#g34',
+      fields,
+      source,
+    });
+    expect(englishExtractReadOf(readCrop(), undefined)).toEqual({
+      question: null,
+      heads: [headOf(null)],
+    });
+    // 본문 조각이 바뀌었다 — 머리는 그대로 읽은 것
+    expect(englishExtractReadOf(readCrop([]), heads())).toEqual({
+      question: null,
+      heads: [headOf(group)],
+    });
+    // 머리 조각이 바뀌었다
+    expect(englishExtractReadOf(readCrop(), heads([]))).toEqual({
+      question: null,
+      heads: [headOf(null)],
+    });
+    // 쪽 영역을 받으면 머리 그림도 — ② 의 머리 상자 그대로
+    expect(englishExtractReadOf(readCrop(), undefined, pages).heads).toEqual([
+      { ...headOf(null), images: ["data:image/png;base64,aGVhZA=="] },
+    ]);
+    // 조각이 없는 머리 열쇠는 머리가 아니다
+    expect(englishExtractReadOf(crop(), heads())).toEqual({
+      question: null,
+      heads: [],
+    });
     expect(englishExtractReadOf(crop({ english: undefined }), heads())).toEqual(
-      unread,
+      { question: null, heads: [] },
     );
     expect(
       studioEnglishExtractProblem(
@@ -242,7 +278,7 @@ describe("크롭 → 시험지 문항", () => {
     expect(problem.figureUrls).toEqual([]);
   });
 
-  it("그림 모드 — 이어 붙인 한 장, 문항 칸 · 머리 칸은 싣지 않는다", () => {
+  it("그림 모드 — 본문 조각만의 한 장 · 문항 칸은 없고, 머리는 싣는다(읽었으면 글)", () => {
     const problem = studioEnglishExtractProblem(
       crop(),
       read({ question: question({ figure: "a chart" }) }),
@@ -253,8 +289,48 @@ describe("크롭 → 시험지 문항", () => {
       mode: "image",
       label: "3",
       question: null,
-      heads: [],
+      heads: [{ key: '["source-a",1]#g34', fields: group }],
     });
+  });
+
+  it("읽지 않은 머리는 원본 머리 조각 그림 — 담은 판과는 그림 글자가 아니라 조각 지문으로 견준다", () => {
+    const unreadHead = read({
+      question: null,
+      heads: [
+        {
+          key: '["source-a",1]#g34',
+          fields: null,
+          images: ["data:image/png;base64,aGVhZA=="],
+          source: "sig-1",
+        },
+      ],
+    });
+    const problem = studioEnglishExtractProblem(crop(), unreadHead);
+    expect(problem.englishExtract?.heads).toEqual([
+      {
+        key: '["source-a",1]#g34',
+        fields: null,
+        images: ["data:image/png;base64,aGVhZA=="],
+        source: "sig-1",
+      },
+    ]);
+    const picked = [problem];
+    // 그림만 다시 잘라도(같은 조각) 같은 판
+    const reCropped = read({
+      question: null,
+      heads: [
+        { ...unreadHead.heads[0], images: ["data:image/png;base64,b3RoZXI="] },
+      ],
+    });
+    expect(studioEnglishCartState(crop(), reCropped, picked, [])).toBe(
+      "picked",
+    );
+    // 머리 조각이 바뀌었으면 «반영 전»
+    const moved = read({
+      question: null,
+      heads: [{ ...unreadHead.heads[0], source: "sig-2" }],
+    });
+    expect(studioEnglishCartState(crop(), moved, picked, [])).toBe("stale");
   });
 
   it("크롭의 content 에 무엇이 남아 있어도 시험지 문항의 content 는 비어 있다", () => {
