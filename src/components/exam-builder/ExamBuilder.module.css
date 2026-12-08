@@ -458,11 +458,11 @@
     border-left: 1px solid var(--builder-border);
   }
 }
-/* 끄는 손잡이 — 끌기 · 잡는 손(D-30) · 놓을 자리 막대 · 끄는 문항의 흐림은 순서 바꾸기 공용 꼴(reorder.module.css) */
-.handle {
-  width: 44px;
-  flex-shrink: 0;
-}
+/*
+ * 문항 카드 전체가 끄는 판(원장님 2026-12-08 «손잡이 없어도 드래그드랍가능하게» — 손잡이 ⠿ 를 걷었다).
+ * 끌기 · 잡는 손(D-30 — 끌 수 있을 때만) · 놓을 자리 막대 · 끄는 문항의 흐림은 순서 바꾸기 공용 꼴
+ * (reorder.module.css) — 카드에 hover 배경은 두지 않는다.
+ */
 .number {
   font-size: 18px;
   color: var(--learn-accent);
@@ -821,22 +821,18 @@
   }
   .questionTop {
     display: grid;
-    grid-template-columns: 36px auto minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr);
     gap: 6px;
   }
   .questionMain {
     display: contents;
   }
   .questionMain > small {
-    grid-column: 3;
+    grid-column: 2;
   }
   .questionBody,
   .answerPanel {
     grid-column: 1 / -1;
-  }
-  .handle {
-    width: 36px;
-    padding: 6px !important;
   }
   .number {
     font-size: 16px;

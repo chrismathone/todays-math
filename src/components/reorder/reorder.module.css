@@ -3,22 +3,25 @@
  * 놓을 자리는 4px 강조색 막대 · 옅은 테두리 3px, 끄는 항목은 불투명도 0.35.
  */
 
-/* 손잡이 — 작은 끄는 단추(⠿ · 번호). 손가락으로 바로 끈다(누른 자리에서 화면이 밀리지 않게). */
+/* 손잡이 — 작은 끄는 단추(순서표의 번호). 손가락으로 바로 끈다(누른 자리에서 화면이 밀리지 않게). */
 .handle {
   touch-action: none;
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
 }
-/* 판 — 누르면 다른 일을 하는 넓은 단추(쪽 카드). 손가락은 길게 눌러 끈다 — 쓸어 넘기기는 그대로 둔다. */
+/*
+ * 판 — 줄째 끌기의 줄(행 · 카드, 원장님 2026-12-08 «손잡이 없어도») · 누르면 다른 일을 하는 넓은 단추(쪽 카드).
+ * 손가락은 길게 눌러 끈다 — 쓸어 넘기기는 그대로 둔다. 줄 안의 단추 · 입력 칸은 제 커서(전역 규칙)를 그대로 쓴다.
+ */
 .surface {
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
 }
 /*
- * 잡는 손 — 끌 수 있는 손잡이 · 판에만(D-30). 전역의 «단추는 손가락» 규칙(globals.css, 특이도 0,2,1)보다
- * 앞서야 보이므로 클래스를 겹쳐 쓴다.
+ * 잡는 손 — 끌 수 있는 손잡이 · 판(줄)에만(D-30). 끌 수 없는 줄(고정 블록 · 끌기 꺼짐)에는 이 클래스가 붙지 않는다.
+ * 전역의 «단추는 손가락» 규칙(globals.css, 특이도 0,2,1)보다 앞서야 보이므로 클래스를 겹쳐 쓴다.
  */
 .handle.handle:not(:disabled):not([aria-disabled="true"]),
 .surface.surface:not(:disabled):not([aria-disabled="true"]) {
