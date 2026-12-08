@@ -20,7 +20,7 @@ export const ENGLISH_LEVEL_STRATEGIES: LevelStrategy[] = [
     ],
     studyHours: "주 10시간 이상",
     recommendedBooks: ["문법의 끝 Start", "천일문 기본", "리딩튜터 기본"],
-    keyPrinciple: "매일 꾸준히! 하루 30분 문법 + 30분 어휘 + 30분 독해",
+    keyPrinciple: "매일 꾸준히 — 하루 30분 문법 + 30분 어휘 + 30분 독해",
   },
   {
     level: "중위권",
@@ -34,7 +34,7 @@ export const ENGLISH_LEVEL_STRATEGIES: LevelStrategy[] = [
     ],
     studyHours: "주 8시간 이상",
     recommendedBooks: ["수능특강 영어", "어법끝 5.0", "워드마스터 수능 2000"],
-    keyPrinciple: "유형별 전략 체화! 왜 틀렸는지 반드시 분석",
+    keyPrinciple: "유형별 전략 체화 — 왜 틀렸는지 반드시 분석",
   },
   {
     level: "상위권",
@@ -49,6 +49,6 @@ export const ENGLISH_LEVEL_STRATEGIES: LevelStrategy[] = [
     studyHours: "주 6시간 이상 (양보다 질)",
     recommendedBooks: ["수능완성 영어", "킬러 독해", "마더텅 수능기출"],
     keyPrinciple:
-      "실수 최소화! 아는 문제 확실히 맞히고 킬러에서 1~2개 더 가져가기",
+      "실수 최소화 — 아는 문제 확실히 맞히고 킬러에서 1~2개 더 가져가기",
   },
 ];
