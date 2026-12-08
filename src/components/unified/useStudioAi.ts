@@ -222,15 +222,25 @@ export function useStudioAi({
   const [pageJobs, setPageJobs] = useState<StudioAiPageJob[]>([]);
   const [message, setMessage] = useState("");
   const provider = ai.status?.providers.find((item) => item.id === ai.provider);
+  /**
+   * 도형 다시 그리기 · 편집은 늘 이 AI 연결(`/api/studio/ai` · 개발은 구독 CLI)로 간다 — 쪽 인식 · 읽기를 따로 맡긴 영어판도
+   * 같다(2026-12-08 영어 «문제 추출»에 수학 도형 경로). 그래서 도형은 맡긴 쪽 인식이 있어도 이 연결이 준비됐는지를 본다.
+   * 수학은 맡긴 것이 없어 `available` 과 같다.
+   */
+  const figureAvailable = Boolean(
+    ai.status?.enabled &&
+    provider &&
+    ["ready", "unverified"].includes(provider.status),
+  );
   const available =
-    Boolean(pageRecognizer) ||
-    Boolean(cropReader) ||
-    Boolean(
-      ai.status?.enabled &&
-      provider &&
-      ["ready", "unverified"].includes(provider.status),
-    );
-  const figureAi = useStudioFigureAi({ crops, setCrops, queue, ai, available });
+    Boolean(pageRecognizer) || Boolean(cropReader) || figureAvailable;
+  const figureAi = useStudioFigureAi({
+    crops,
+    setCrops,
+    queue,
+    ai,
+    available: figureAvailable,
+  });
   const cancelFigures = figureAi.cancel;
   const pages = useRef(new Map<string, PageEntry>());
   const cropEntries = useRef(new Map<string, CropEntry>());
@@ -1416,6 +1426,7 @@ export function useStudioAi({
     ai,
     runInteractive,
     available,
+    figureAvailable,
     unavailableReason,
     running,
     progress,

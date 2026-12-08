@@ -4147,6 +4147,39 @@ export const ITEMS: PrintCheckItem[] = [
       "/dev/english-extract-paper — 지어낸 견본 4문항(머리 묶음 둘 · 상자 · 표 보기 · 그림 문항). 운영에서는 로그인한 원장만 연다.",
     changedOn: "2026-12-08",
   },
+  {
+    id: "english-extract-figures",
+    title:
+      "오늘 영어 «문제 추출» ④ — 글 모드 문항의 다시 그린 도표 (수학 도형 경로 · 발문 → 주어진 문장 → 도표 → 지문 → 각주 → 보기)",
+    changed:
+      "영어 «문제 추출»에 수학 작업실의 도형 경로를 그대로 켰다(원장님 2026-12-08 «필요한건 당겨써야지. 따로 만들필요 전혀 없지»). " +
+      "② 쪽 인식이 문항 안의 도표 · 그림을 «내부 도형» 상자로 찾고(«도형 추가»로 더 긋는다), ③ 에서 수학과 같은 도형 엔진으로 SVG 를 " +
+      "다시 그린다. ④ «인식한 텍스트» 문항은 그 SVG(못 그렸으면 잘라 둔 원본 — 수학 규칙)를 수학 지면 그림과 같은 꼴 · 같은 폭 자" +
+      "(`parseFigureDimensions` · `figureWidthStyle`)로 싣는다. 자리는 리드 결정 «발문 → 주어진 문장 → 도표 → 지문 → 각주 → 보기» — " +
+      "요약문 상자는 지금처럼 지문 뒤. 도표를 잘라 둔 문항은 도표 설명이 있어도 글이 기본이고 «글로 출력하면 도표가 빠진다» 안내가 서지 않는다.",
+    look:
+      "(제안) /dev/english-extract-paper 를 1단 · 2단으로 출력한다 — 맨 끝 문항(견본 25번 · 지면 5번)이 도표 문항이다. " +
+      "① 발문 «다음 도표의 내용과 일치하지 않는 것은?» 아래에 막대 도표가 **지문(The above graph …) 위에** 서는가 — 지문 아래면 불합격. " +
+      "② 도표가 가운데 · 단 폭 안에 서고 잘리거나 번지지 않는가(제목 Weekly Reading Time · 연도 2019 · 2020 · 2021 · 눈금 100 · 130 이 읽히는가). " +
+      "③ 도표 폭이 수학 지면의 다시 그린 도형과 같은 자로 서는가(엔진 SVG 는 등급표 폭 · 70mm 를 넘지 않는다). " +
+      "④ 2단에서 도표 문항이 쪽 아래에서 넘칠 때 «출력을 멈춘다» 안내가 서는가(수학 · 영어 글 문항과 같은 문지기). " +
+      "⑤ HWPX 로 내보내 한글에서 열어 도표가 그림으로 남는가. ⑥ 운영 작업실에서 실제 도표 문항(수능 25번 꼴)을 ③ 에서 다시 그린 뒤 " +
+      "④ 로 담아 같은 차례 · 크기로 나오는가.",
+    lookFromSource: false,
+    evidence: [
+      "src/components/english/print/EnglishExtractQuestion.tsx(Figures — 주어진 문장 뒤 · 지문 앞)",
+      "src/components/unified/studioEnglishOutput.ts(studioEnglishExtractFields — figures · extractKey)",
+      "src/components/unified/studioEnglishFigures.ts · StudioView.tsx(② 도형 상자 · ③ 다시 그리기) · useStudioFigureAi.ts(영어 지시)",
+      "src/app/dev/english-extract-paper/sample.ts(englishExtractFigureSample)",
+      "src/__tests__/components/EnglishExtractQuestion.figures.test.tsx · EnglishExtractOutput.test.tsx · StudioView.englishFigures.test.tsx",
+    ],
+    scale:
+      "영어 «문제 추출»에서 도표 · 그림이 든 문항을 «인식한 텍스트»로 내는 모든 시험지(열기 전 — 지금은 최고관리자만)",
+    status: "대기",
+    needs:
+      "/dev/english-extract-paper — 견본 넷 뒤에 지어낸 도표 문항 하나(엔진 SVG 꼴의 막대 도표). 실제 도형 엔진의 출력은 ⑥ 에서 운영 작업실로 본다.",
+    changedOn: "2026-12-08",
+  },
 ];
 
 /** 한 번에 다 보려면 어떤 시험지를 뽑아야 하나. */

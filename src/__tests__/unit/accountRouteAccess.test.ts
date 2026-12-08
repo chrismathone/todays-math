@@ -491,3 +491,50 @@ describe("account approval and menu route policy", () => {
     ).toBe(true);
   });
 });
+
+/**
+ * 오늘 영어 «문제 추출»의 도형(2026-12-08 — 수학 도형 경로). ③ 의 도형 다시 그리기 · 수정은 수학과 같은 길(`/api/studio/ai`
+ * `figure-redraw` — 감사 `ai.execute` 도 같다)로 간다. 영어 «문제 추출»이 열리는 계정은 그 길도 열려야 한다 — 수학 메뉴가
+ * 하나도 없는(영어 메뉴 + `studio` 만) 계정에서. 영어 관문을 따로 두지 않으니, 두 문이 같은 메뉴를 보는지를 박는다.
+ */
+describe("영어 «문제 추출»만 켜진 계정의 도형 다시 그리기", () => {
+  const englishOnly: AccountAccess = {
+    ...account,
+    isSuperAdmin: true, // 열기 전(`ENGLISH_EXTRACT_OPEN`)에는 최고관리자만 영어 «문제 추출»이 열린다
+    menus: ["english", "english-library", "studio"],
+  };
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("영어 «문제 추출»이 열리면 작업실 AI(도형 다시 그리기)도 열린다", () => {
+    expect(
+      accountRouteAllowed(englishOnly, "POST", "/api/english/extract/page"),
+    ).toBe(true);
+    expect(accountRouteAllowed(englishOnly, "POST", "/api/studio/ai")).toBe(
+      true,
+    );
+    expect(accountRouteAllowed(englishOnly, "GET", "/api/studio/ai")).toBe(
+      true,
+    );
+  });
+
+  it("dev 빌드의 작업실 AI 다리도 같은 메뉴로 연다", () => {
+    vi.stubEnv("NODE_ENV", "development");
+    expect(
+      accountRouteAllowed(englishOnly, "POST", "/api/dev/unified/ai"),
+    ).toBe(true);
+  });
+
+  it("`studio` 가 꺼진 영어 계정은 둘 다 닫힌다 — 도형만 따로 새지 않는다", () => {
+    const closed = { ...englishOnly, menus: ["english", "english-library"] };
+    expect(
+      accountRouteAllowed(
+        closed as AccountAccess,
+        "POST",
+        "/api/english/extract/page",
+      ),
+    ).toBe(false);
+    expect(
+      accountRouteAllowed(closed as AccountAccess, "POST", "/api/studio/ai"),
+    ).toBe(false);
+  });
+});

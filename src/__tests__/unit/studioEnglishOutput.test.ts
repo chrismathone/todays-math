@@ -342,3 +342,89 @@ describe("크롭 → 시험지 문항", () => {
     expect(problem.croppedImage).toBe("data:image/png;base64,c3RpdGNoZWQ=");
   });
 });
+
+/**
+ * 도형(2026-12-08 — 수학 도형 경로를 영어 «문제 추출»에). 글 모드 문항은 ③ 에서 다시 그린 SVG 를 수학처럼 싣고, 아직 못 그린
+ * 도형은 잘라 둔 원본 그림으로 싣는다(수학 `studioProblem` 의 `figureUrls` 와 같은 규칙). 그림 모드는 크롭 한 장에 이미 있다.
+ */
+describe("도형 — 글 모드 문항에 다시 그린 도표를 싣는다", () => {
+  const svgUrl = "data:image/svg+xml;charset=utf-8,%3Csvg%3E%3C%2Fsvg%3E";
+  const withFigures = (patch: Partial<StudioCrop> = {}) =>
+    crop({
+      figures: [
+        {
+          id: "f1",
+          part: "p#1",
+          rect: { x: 0.1, y: 0.3, width: 0.3, height: 0.1 },
+          image: svgUrl,
+          svg: "<svg></svg>",
+          originalImage: "data:image/png;base64,b3JpZw==",
+        },
+        {
+          id: "f2",
+          part: "p#1",
+          rect: { x: 0.1, y: 0.42, width: 0.3, height: 0.05 },
+          image: "data:image/png;base64,Y3V0",
+        },
+      ],
+      ...patch,
+    });
+  const chart = read({ question: question({ figure: "Survey (bar graph)" }) });
+
+  it("도표를 잘라 둔 문항은 도표 설명이 있어도 글이 기본 — 잘라 둔 도형이 없으면 지금처럼 그림", () => {
+    expect(studioEnglishOutputMode(withFigures(), chart)).toEqual({
+      mode: "text",
+      canText: true,
+    });
+    expect(studioEnglishOutputMode(crop(), chart)).toEqual({
+      mode: "image",
+      canText: true,
+    });
+    expect(
+      studioEnglishOutputMode(
+        withFigures({ mode: "image", modeManual: true }),
+        chart,
+      ),
+    ).toEqual({ mode: "image", canText: true });
+  });
+
+  it("글 모드면 도형 차례대로 — SVG 가 있으면 SVG, 없으면 잘라 둔 원본(수학 규칙) · 수학 칸(figureUrls)은 비운다", () => {
+    const problem = studioEnglishExtractProblem(withFigures(), chart);
+    expect(problem.englishExtract?.mode).toBe("text");
+    expect(problem.englishExtract?.figures).toEqual([
+      svgUrl,
+      "data:image/png;base64,Y3V0",
+    ]);
+    expect(problem.figureUrls).toEqual([]);
+    expect(problem.croppedImage).toBeUndefined();
+  });
+
+  it("그림 모드 · 도형 없는 문항은 칸을 두지 않는다 — 옛 담은 판과 같은 꼴", () => {
+    expect(
+      studioEnglishExtractProblem(
+        withFigures({ mode: "image", modeManual: true }),
+        chart,
+      ).englishExtract,
+    ).not.toHaveProperty("figures");
+    expect(
+      studioEnglishExtractProblem(crop(), read()).englishExtract,
+    ).not.toHaveProperty("figures");
+  });
+
+  it("담은 뒤 도형을 다시 그리거나 고치면 판 번호가 같아도 «반영 전»", () => {
+    const picked = [studioEnglishExtractProblem(withFigures(), chart)];
+    expect(studioEnglishCartState(withFigures(), chart, picked, [])).toBe(
+      "picked",
+    );
+    const redrawn = withFigures();
+    redrawn.figures![1] = {
+      ...redrawn.figures![1],
+      image: "data:image/svg+xml;charset=utf-8,%3Csvg%20id%3D%222%22%3E",
+      svg: '<svg id="2">',
+    };
+    expect(studioEnglishCartState(redrawn, chart, picked, [])).toBe("stale");
+    const removed = withFigures();
+    removed.figures = removed.figures!.slice(0, 1);
+    expect(studioEnglishCartState(removed, chart, picked, [])).toBe("stale");
+  });
+});

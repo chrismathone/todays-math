@@ -6,11 +6,15 @@ import EnglishExtractOutput from "@/components/english/EnglishExtractOutput";
 import type { StudioProblem } from "@/components/unified/types";
 import { ENGLISH_EXTRACT_PRINT_DEFAULT } from "@/components/unified/useEnglishExtractCart";
 
-import { englishExtractSample } from "./sample";
+import { englishExtractFigureSample, englishExtractSample } from "./sample";
 
 /** 견본 문항을 담은 ④ — 차례 · 빼기 · 서식은 이 화면 안에서만 바뀐다(저장하지 않는다). */
 export function EnglishExtractPaperPreview() {
-  const [picked, setPicked] = useState<StudioProblem[]>(englishExtractSample);
+  // 견본 넷 + 다시 그린 도표가 든 글 문항(print-check `english-extract-figures`)
+  const [picked, setPicked] = useState<StudioProblem[]>(() => [
+    ...englishExtractSample(),
+    ...englishExtractFigureSample(),
+  ]);
   const [print, setPrint] = useState(ENGLISH_EXTRACT_PRINT_DEFAULT);
   return (
     <EnglishExtractOutput

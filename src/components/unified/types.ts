@@ -43,6 +43,11 @@ export interface StudioEnglishExtract {
   heads: StudioEnglishExtractHead[];
   /** 지면에서 이 문항 앞에 그리는 머리 — ④ 가 지면 차례로 정한다(범위는 지면 번호). 없으면 안 그린다. */
   drawHeads?: StudioEnglishExtractHead[];
+  /**
+   * 글 모드 문항의 도표 · 그림(2026-12-08 — 수학 도형 경로) — 도형 차례대로 ③ 에서 다시 그린 SVG, 아직 못 그렸으면 잘라 둔
+   * 원본(수학 `studioProblem` 의 `figureUrls` 와 같은 규칙). 지면은 주어진 문장 뒤 · 지문 앞에 그린다. 없으면 칸이 없다.
+   */
+  figures?: string[];
 }
 
 export interface StudioProblem {

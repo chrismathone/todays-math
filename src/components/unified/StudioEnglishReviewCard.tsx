@@ -8,11 +8,13 @@
  *  - 문항 칸 — 발문 · 배점 · 주어진 문장 · 지문 · 각주 · 보기 ①~⑤(표 보기는 머리줄 + 칸) · 도표 설명.
  *  - 읽기 보기는 `<u>…</u>` 만 밑줄로(`EnglishUnderlineText`), 다른 꺾쇠는 글자 그대로 — HTML 로 넣지 않는다.
  *    빈칸 `_____` · `(   )` · `[x/y]` · 문단 사이 빈 줄 · 대화 줄바꿈은 그대로(`white-space: pre-wrap`).
- *  - 수학 칸(LaTeX · 정답 · 해설 · 난이도 · 도형)은 없다.
+ *  - 수학 칸(LaTeX · 정답 · 해설 · 난이도)은 없다. 도형은 수학 카드와 같다(2026-12-08 «필요한건 당겨써야지») — 그림을 눌러
+ *    도형 편집기 · «도형 N개» 칸의 SVG 생성 · 진행 · 실패. 그림 자리는 지면처럼 주어진 문장과 지문 사이다. «그림 다시 찾기»만
+ *    없다(이어 붙인 크롭 위의 자리는 쪽으로 못 돌린다 — 영어 도형은 쪽 인식 · ② «도형 추가»가 정한다).
  *  - 바닥의 «출력»(원본 이미지 · 인식한 텍스트)과 «담음 · 반영 전 · 반영»은 수학 카드와 같은 자리(④ — 2026-12-08). 지금 조각을 다
  *    읽은 문항만 «인식한 텍스트»를 고를 수 있다(`studioEnglishOutput.ts`).
  */
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 
 import type {
   EnglishExtractGroupFields,
@@ -20,6 +22,7 @@ import type {
 } from "@/contracts/englishExtract.contract";
 import { EnglishUnderlineText } from "@/components/english/EnglishPromptText";
 import AutoGrowTextarea from "@/components/ui/AutoGrowTextarea";
+import { SourceEditorDisplay } from "@/components/math/editor/SourceEditorDisplay";
 import {
   studioEnglishTitle,
   studioEnglishPartsSignature,
@@ -37,7 +40,13 @@ import {
   studioEnglishReadBundle,
   type StudioEnglishHeadDraft,
 } from "./studioEnglishRead";
-import type { StudioCrop, StudioEnglishPart } from "./studioHelpers";
+import {
+  studioFigureLabel,
+  type StudioCrop,
+  type StudioEnglishPart,
+  type StudioFigure,
+} from "./studioHelpers";
+import type { StudioFigureJob } from "./useStudioFigureAi";
 import { studioCartLabel, type StudioCartState } from "./studioCart";
 import { StudioCartChip } from "./StudioCartPanel";
 import {
@@ -78,6 +87,22 @@ export interface StudioReviewEnglish {
     fields: EnglishExtractGroupFields,
     parts: readonly StudioEnglishPart[],
   ) => void;
+  /**
+   * 도형 다시 그리기 · 편집을 보낼 수 있나(`useStudioAi().figureAvailable`) — 영어 읽기(`available`)와 길이 다르다:
+   * 도형은 수학과 같은 AI 연결로 간다.
+   */
+  figureAvailable?: boolean;
+}
+
+/** 카드의 도형 — 수학 카드와 같은 손잡이(`StudioReviewPane` 의 `ReviewCard`) */
+interface FigureHandlers {
+  /** 이 문항의 도형 작업(진행 · 실패) */
+  figureJobs?: StudioFigureJob[];
+  /** 도형 이름의 문제 자리 «도형 6-1» (`studioFigureOwner`) */
+  figureOwner?: number | string;
+  onEditFigure?: (crop: StudioCrop, figure: StudioFigure) => void;
+  onRenderFigure?: (cropId: string, figureId: string) => void;
+  onCancelFigure?: (cropId: string, figureId: string) => void;
 }
 
 interface Job {
@@ -173,7 +198,14 @@ function Options({ fields }: { fields: EnglishExtractQuestionFields }) {
   );
 }
 
-function QuestionFields({ fields }: { fields: EnglishExtractQuestionFields }) {
+function QuestionFields({
+  fields,
+  figures,
+}: {
+  fields: EnglishExtractQuestionFields;
+  /** 그림 자리 — 지면 차례(발문 → 주어진 문장 → 도표 → 지문 → 각주 → 보기)와 같이 주어진 문장과 지문 사이 */
+  figures?: ReactNode;
+}) {
   return (
     <>
       {(fields.prompt.trim() || fields.points !== null) && (
@@ -189,6 +221,7 @@ function QuestionFields({ fields }: { fields: EnglishExtractQuestionFields }) {
           <EnglishText text={fields.given} />
         </Field>
       )}
+      {figures}
       {fields.passage.trim() && (
         <Field label="지문">
           <EnglishText text={fields.passage} />
@@ -226,7 +259,12 @@ export default function StudioEnglishReviewCard({
   onRetry,
   cartState,
   onReflect,
-}: {
+  figureJobs: allFigureJobs = [],
+  figureOwner = 1,
+  onEditFigure,
+  onRenderFigure,
+  onCancelFigure,
+}: FigureHandlers & {
   crop: StudioCrop;
   activeId: string;
   jobs: Job[];
@@ -265,8 +303,51 @@ export default function StudioEnglishReviewCard({
     ["queued", "running"].includes(job.state),
   );
   const failed = jobs.find((job) => job.state === "error");
-  const busy = Boolean(activeJob);
+  const figureJobs = allFigureJobs.filter((job) => job.cropId === crop.id);
+  const figureBusy = figureJobs.some((job) =>
+    ["queued", "running"].includes(job.state),
+  );
+  const busy = Boolean(activeJob) || figureBusy;
   const locked = Boolean(crop.reviewed);
+  const figureAvailable = Boolean(review.figureAvailable && onRenderFigure);
+  // 수학 카드와 같은 그림 — SVG 가 있으면 SVG, 없으면 잘라 둔 원본. 눌러 도형 편집기를 연다
+  const visualFigures = useMemo(
+    () =>
+      crop.figures?.map((figure, index) => ({
+        svg: figure.svg,
+        imageData: figure.image,
+        label: studioFigureLabel(figureOwner, index),
+      })),
+    [crop.figures, figureOwner],
+  );
+  const figureRunning = (figure: StudioFigure | undefined) =>
+    figureJobs.some(
+      (job) =>
+        job.figureId === figure?.id &&
+        ["queued", "running"].includes(job.state),
+    );
+  const canEditFigure = (index: number) => {
+    const figure = crop.figures?.[index];
+    return Boolean(figure && onEditFigure) && !locked && !figureRunning(figure);
+  };
+  const openFigure = (index: number) => {
+    const figure = crop.figures?.[index];
+    if (!figure || !canEditFigure(index)) return;
+    onSelect(crop.id);
+    onEditFigure!(crop, figure);
+  };
+  const figureDisplay = crop.figures?.length ? (
+    <Field label="도표">
+      <div className={styles.content}>
+        <SourceEditorDisplay
+          value=""
+          figures={visualFigures}
+          onFigureClick={openFigure}
+          isFigureEditable={canEditFigure}
+        />
+      </div>
+    </Field>
+  ) : null;
   const lockTitle = locked ? LOCKED_HINT : undefined;
   const validPoints = studioEnglishPointsValue(draft.points) !== undefined;
   const warnings = [
@@ -605,13 +686,78 @@ export default function StudioEnglishReviewCard({
           </label>
         </div>
       ) : fields ? (
-        <QuestionFields fields={fields} />
+        <QuestionFields fields={fields} figures={figureDisplay} />
       ) : (
-        <p className={styles.muted}>
-          아직 문자 인식 결과가 없습니다. 원본을 인식하거나 내용을 직접 입력해
-          주세요.
-        </p>
+        <>
+          <p className={styles.muted}>
+            아직 문자 인식 결과가 없습니다. 원본을 인식하거나 내용을 직접 입력해
+            주세요.
+          </p>
+          {figureDisplay}
+        </>
       )}
+      {/* 수학 카드의 «도형 N개» 칸 그대로 — 진행 · 실패 · SVG 생성. SVG 가 끝난 도형은 그림을 눌러 고친다 */}
+      <div className={styles.figures}>
+        <div className={styles.figureHeading}>
+          <strong>도형 {crop.figures?.length ?? 0}개</strong>
+        </div>
+        {crop.figures?.length ? (
+          crop.figures.map((figure, index) => {
+            const job = figureJobs.find((job) => job.figureId === figure.id);
+            const drawing = job && ["queued", "running"].includes(job.state);
+            if (figure.svg && !drawing) return null;
+            return (
+              <figure key={figure.id}>
+                {drawing && (
+                  <WorkProgress
+                    label={
+                      job.state === "queued"
+                        ? "SVG 생성 대기 중"
+                        : (job.stage ?? "SVG 생성 중")
+                    }
+                    variant="inline"
+                    startedAt={job.startedAt}
+                    onCancel={() => onCancelFigure?.(crop.id, figure.id)}
+                    cancelLabel="이 도형 취소"
+                  />
+                )}
+                {job?.state === "error" && (
+                  <p
+                    className={styles.warning}
+                    role="alert"
+                    title={job.errorDetail}
+                  >
+                    {job.error}
+                  </p>
+                )}
+                {!figure.svg && (
+                  <figcaption>
+                    <span>
+                      {studioFigureLabel(figureOwner, index)} ·{" "}
+                      {drawing
+                        ? "원본 · SVG 생성 중"
+                        : "원본 크롭 · SVG 미생성"}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={!figureAvailable || busy || editing || locked}
+                      title={lockTitle}
+                      onClick={() => onRenderFigure?.(crop.id, figure.id)}
+                    >
+                      {job?.state === "error" ? "SVG 다시 시도" : "SVG 생성"}
+                    </button>
+                  </figcaption>
+                )}
+              </figure>
+            );
+          })
+        ) : (
+          <p className={styles.muted}>
+            분리된 도형이 없습니다. 원본에 도표 · 그림이 있다면 크롭에서 도형
+            영역을 추가해 주세요.
+          </p>
+        )}
+      </div>
       {/* 모델이 «읽기 어려웠던 곳»으로 적은 줄 — 수학 경고 줄 꼴. 머리의 경고는 머리 칸 안에 있다. */}
       {!editing &&
         (fields?.warnings ?? []).map((warning, index) => (

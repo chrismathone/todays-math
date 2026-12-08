@@ -25,6 +25,10 @@ import {
   parseEnglishExtractLabel,
 } from "@/lib/english/extract/assemble";
 import { AI_IMAGE_BUDGET, fitAiImageDataUrl } from "./aiImageBudget";
+import {
+  studioEnglishCropFigures,
+  type StudioEnglishRegionFigure,
+} from "./studioEnglishFigures";
 import { readAiJson } from "./aiResponse";
 import { studioImageCanvas } from "./studioAiHelpers";
 import type {
@@ -32,6 +36,7 @@ import type {
   StudioEnglishCrop,
   StudioEnglishPart,
   StudioEnglishRead,
+  StudioFigure,
   StudioRect,
 } from "./studioHelpers";
 import { studioPageKey } from "./studioPageOrder";
@@ -41,7 +46,10 @@ export const ENGLISH_EXTRACT_PAGE_ENDPOINT = "/api/english/extract/page";
 /** 조각 사이 흰 띠(px) — 시험대 · ③ 읽기와 같다. */
 export const STUDIO_ENGLISH_STITCH_GAP = 24;
 
-/** 인식한 영역 하나 — 계약의 영역에 화면이 붙인 열쇠 · 잘라 둔 그림 · «고침» 표시를 더했다(세션에 그대로 남는다). */
+/**
+ * 인식한 영역 하나 — 계약의 영역에 화면이 붙인 열쇠 · 잘라 둔 그림 · «고침» 표시를 더했다(세션에 그대로 남는다).
+ * 계약의 도형 상자(`figures`)는 받을 때 잘라 둔 씨앗(`figureSeeds`)으로 바꿔 둔다 — 상자 칸은 남기지 않는다.
+ */
 export interface StudioEnglishRegion extends EnglishExtractRegion {
   /**
    * 화면이 처음 받을 때 붙인 열쇠 — 영역 열쇠 · 문항 열쇠 · 크롭 id 가 이것에서 나온다. 쪽 안 자리 번호로 만들면
@@ -53,6 +61,11 @@ export interface StudioEnglishRegion extends EnglishExtractRegion {
   image: string;
   /** 원장님이 상자를 끌어 고쳤다 — 쪽을 다시 인식해도 지킨다(수학 «고친 크롭은 지킨다»). */
   edited?: boolean;
+  /**
+   * 쪽 인식이 이 문항 영역 안에서 찾은 도표 · 그림(2026-12-08) — 받을 때 쪽에서 잘라 id 를 붙여 둔다. 묶기가 그 문항의
+   * «내부 도형»으로 옮긴다(`studioEnglishFigures.ts`). 다시 인식하면 새 씨앗(새 id)이 온다.
+   */
+  figureSeeds?: StudioEnglishRegionFigure[];
 }
 
 /** 영어판의 묶기 재료 — 세션(`StudioSessionData.english`)에 담긴다. */
@@ -111,8 +124,11 @@ export interface StudioEnglishQuestion {
   key: string;
   label: string;
   groupKeys: string[];
-  /** 이어 붙이는 차례의 조각과 그 조각의 잘라 둔 그림. */
-  parts: (StudioEnglishPart & { image: string })[];
+  /** 이어 붙이는 차례의 조각과 그 조각의 잘라 둔 그림 · 그 영역의 도형 씨앗(본문 조각만). */
+  parts: (StudioEnglishPart & {
+    image: string;
+    seeds?: StudioEnglishRegionFigure[];
+  })[];
 }
 
 /** 영역 열쇠 «쪽 열쇠 #영역 열쇠» */
@@ -235,7 +251,7 @@ export function studioEnglishQuestions(
   const locate = (
     part: EnglishExtractPart,
     group?: string,
-  ): StudioEnglishPart & { image: string } => {
+  ): StudioEnglishQuestion["parts"][number] => {
     const regions = pages[part.pageKey] ?? [];
     const index = regions.findIndex((region) => sameBox(region.box, part.box));
     const [sourceId, page] = JSON.parse(part.pageKey) as [string, number];
@@ -250,6 +266,9 @@ export function studioEnglishQuestions(
       role: part.role,
       ...(group ? { group } : {}),
       image: regions[index]?.image ?? "",
+      ...(part.role === "own" && regions[index]?.figureSeeds?.length
+        ? { seeds: regions[index].figureSeeds }
+        : {}),
     };
   };
   return exam.questions
@@ -270,6 +289,22 @@ export function studioEnglishQuestions(
       };
     });
 }
+
+/** 받은 씨앗 칸 — 없으면 칸을 두지 않는다(옛 저장본과 같은 꼴) */
+function withSeeds(
+  english: StudioEnglishCrop,
+  taken: readonly string[],
+): StudioEnglishCrop {
+  const rest: StudioEnglishCrop = { ...english };
+  delete rest.figureSeeds;
+  return taken.length ? { ...rest, figureSeeds: [...taken] } : rest;
+}
+
+/** 도형 목록이 같은가 — 묶기는 지킨 도형을 같은 객체로 돌려준다(`studioEnglishCropFigures`). */
+const sameFigures = (
+  a: readonly StudioFigure[] | undefined,
+  b: readonly StudioFigure[],
+) => (a ?? []).length === b.length && b.every((figure, i) => figure === a![i]);
 
 /** 조각 묶음의 지문 — 조각 열쇠와 상자. 이어 붙인 그림이 어느 묶음으로 만든 것인지 적는 데도 쓴다. */
 export const studioEnglishPartsSignature = (
@@ -343,18 +378,45 @@ export function studioEnglishCrops(
         partsSignature(studioEnglishImageParts(crop.english!.parts)) ===
           imageSignature);
     const existing = byId.get(question.id);
+    // 도형 — 본문 조각과 그 씨앗으로(`studioEnglishFigures.ts`). 바뀌면 검수를 풀고 판을 올린다(수학: 도형이 바뀐 고침)
+    const placed = studioEnglishCropFigures(
+      existing?.figures,
+      existing?.english?.figureSeeds,
+      question.parts
+        .filter((part) => part.role === "own")
+        .map((part) => ({ key: part.key, rect: part.rect, seeds: part.seeds })),
+    );
+    const figuresChanged = !sameFigures(existing?.figures, placed.figures);
+    const seedsChanged =
+      (existing?.english?.figureSeeds ?? []).join("\n") !==
+      placed.taken.join("\n");
+    const withFigures = (crop: StudioCrop, bump: boolean): StudioCrop =>
+      !figuresChanged && !seedsChanged
+        ? crop
+        : {
+            ...crop,
+            ...(figuresChanged ? { figures: placed.figures } : {}),
+            english: withSeeds(crop.english!, placed.taken),
+            ...(figuresChanged && bump
+              ? { reviewed: false, revision: (crop.revision ?? 0) + 1 }
+              : {}),
+          };
     if (existing && sameEnglish(existing.english, english)) {
-      if (imageCurrent(existing)) return existing;
+      if (imageCurrent(existing)) return withFigures(existing, true);
       if (stitchNeeded) {
-        stitch.push(existing);
-        return existing;
+        const next = withFigures(existing, true);
+        stitch.push(next);
+        return next;
       }
       // 머리까지 이어 붙이던 때 저장된 조각 하나짜리 — 본문 조각 그림으로 돌린다(검수 · 읽은 칸은 그대로)
-      return {
-        ...existing,
-        image: own.image || existing.image,
-        english: { ...existing.english!, imageParts: imageSignature },
-      };
+      return withFigures(
+        {
+          ...existing,
+          image: own.image || existing.image,
+          english: { ...existing.english!, imageParts: imageSignature },
+        },
+        true,
+      );
     }
     const partsChanged =
       !existing?.english ||
@@ -364,6 +426,7 @@ export function studioEnglishCrops(
     if (keepImage || !stitchNeeded) english.imageParts = imageSignature;
     // 읽은 칸은 늘 잇는다 — 조각이 바뀌었으면 읽은 지문이 달라 «다시 읽기 필요»로 보인다(지우지 않는다)
     if (existing?.english?.read) english.read = existing.english.read;
+    if (placed.taken.length) english.figureSeeds = placed.taken;
     const meta = source(own.sourceId);
     const crop: StudioCrop = existing
       ? {
@@ -373,7 +436,8 @@ export function studioEnglishCrops(
           rect: own.rect,
           english,
           image: keepImage ? existing.image : own.image || existing.image,
-          ...(partsChanged
+          ...(figuresChanged ? { figures: placed.figures } : {}),
+          ...(partsChanged || figuresChanged
             ? {
                 reviewed: false,
                 revision: (existing.revision ?? 0) + 1,
@@ -394,6 +458,7 @@ export function studioEnglishCrops(
           level: meta.level,
           mode: "image",
           english,
+          ...(placed.figures.length ? { figures: placed.figures } : {}),
         };
     if (stitchNeeded && !keepImage) stitch.push(crop);
     return crop;

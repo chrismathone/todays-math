@@ -23,7 +23,8 @@ import type { EnglishExtractPageRegions } from "@/contracts/englishExtract.contr
  * 오늘 영어 «문제 추출»(2026-12-07 원장님 «시안이 왜 필요해. 수학하고 같은 디자인하면되잖아»).
  * 수학 «문제 추출»(`StudioView`)을 그대로 쓰고, 영어에서 달라지는 것만 본다.
  * - 단계 띠는 수학과 같다(쪽 순서 · ① 영역 지정 · ② 문항 검토 · ③ 양식 구성 · 출력 — ④ 는 셸이 열어 줄 때만).
- * - 해설 · 도형 · «기출분석 하기» · «내 보관함 저장»이 없다. 담기는 ③ 문항 검토에서(수학과 같다).
+ * - 해설 · «기출분석 하기» · «내 보관함 저장»이 없다. 담기는 ③ 문항 검토에서(수학과 같다).
+ * - 도형은 수학과 같다(2026-12-08 «필요한건 당겨써야지») — «도형 추가» · 내부 도형 · ③ 다시 그리기(`StudioView.englishFigures`).
  * - 쪽 인식은 `POST /api/english/extract/page` — 개발용 AI 연결(수학 `/ai`)을 부르지 않는다.
  * - 쪽마다 영역을 살아 있는 쪽 차례대로 묶어 문항 하나 = 크롭 하나(영진고 8쪽 → 29문항).
  * 유료 AI 는 부르지 않는다 — 쪽 응답은 시험대 픽스처를 계약 꼴로 돌려준다.
@@ -363,7 +364,7 @@ describe("영어판 단계 띠와 숨기는 것", () => {
     ).toBeNull();
   });
 
-  it("② 에는 담기 · 해설 · 도형 · «기출분석 하기» · «내 보관함 저장»이 없다 — 넘겨받아도 세우지 않는다", async () => {
+  it("② 에는 담기 · 해설 · «기출분석 하기» · «내 보관함 저장»이 없다 — 넘겨받아도 세우지 않는다 · 도형 도구는 수학과 같다", async () => {
     open({ onExamAnalysis: vi.fn(), storageScope: "owner-a" });
     await startExam();
     const names = screen
@@ -372,22 +373,19 @@ describe("영어판 단계 띠와 숨기는 것", () => {
     for (const hidden of [
       /담기|담음|담은 문항|내보내기/,
       /해설/,
-      /도형/,
       /기출분석/,
       /에 저장/,
     ])
-      expect(
-        names.filter(
-          // 단계 이름 «문제&도형 잘라내기» 는 수학과 같다(원장님 2026-12-08 «좌우 동일한 구성») — 도형 도구가 없다는 뜻
-          (name) => name !== "문제&도형 잘라내기" && hidden.test(name),
-        ),
-      ).toEqual([]);
+      expect(names.filter((name) => hidden.test(name))).toEqual([]);
     expect(
       within(screen.getByLabelText("영역 편집 도구"))
         .getAllByRole("button")
         .map((button) => button.textContent),
-    ).toEqual(["선택", "문제 추가", "삭제"]);
-    expect(screen.queryByLabelText("내부 도형 검수")).toBeNull();
+    ).toEqual(["선택", "문제 추가", "도형 추가", "삭제"]);
+    // 내부 도형 칸은 수학 그대로 — «그림 다시 찾기»만 없다(이어 붙인 크롭 위의 자리는 쪽으로 못 돌린다)
+    const review = within(await screen.findByLabelText("내부 도형 검수"));
+    expect(review.getByText(/^내부 도형 \d+$/)).toBeInTheDocument();
+    expect(review.queryByRole("button", { name: "그림 다시 찾기" })).toBeNull();
     expect(screen.queryByText("작업은 계정에 자동 저장됩니다.")).toBeNull();
   });
 });

@@ -1,6 +1,10 @@
 "use client";
 
-import { studioFigureLabel, type StudioCrop } from "./studioHelpers";
+import {
+  studioFigureLabel,
+  studioFigureOwner,
+  type StudioCrop,
+} from "./studioHelpers";
 import styles from "./StudioView.module.css";
 
 export interface StudioFigureFailure {
@@ -34,8 +38,8 @@ export function studioFailedFigureItems(
           cropId: job.cropId,
           label:
             figure < 0
-              ? `도형 ${problem + 1}`
-              : studioFigureLabel(problem + 1, figure),
+              ? `도형 ${studioFigureOwner(crops, problem)}`
+              : studioFigureLabel(studioFigureOwner(crops, problem), figure),
           error: job.error,
         },
       ];

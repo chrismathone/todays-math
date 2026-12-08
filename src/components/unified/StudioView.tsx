@@ -98,6 +98,12 @@ import {
   type StudioEnglishWork,
 } from "./studioEnglishExtract";
 import {
+  studioEnglishClipFigures,
+  studioEnglishFigurePart,
+  studioEnglishPageFigures,
+  studioEnglishPartAt,
+} from "./studioEnglishFigures";
+import {
   requestStudioEnglishRead,
   studioEnglishCropReadState,
   studioEnglishHeadEdited,
@@ -148,6 +154,7 @@ import {
   studioCropDigitized,
   studioDeleteWarning,
   studioFigureLabel,
+  studioFigureOwner,
   studioFigureProgressDetail,
   studioPixelRect,
   studioProblem,
@@ -677,6 +684,8 @@ export default function StudioView({
   const fileInput = useRef<HTMLInputElement>(null);
   const surface = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; y: number; pointerId: number } | null>(null);
+  /** 영어판 «도형 추가» — 끌기를 시작한 본문 조각의 열쇠(도형은 그 조각 안에 둔다 · `figureBounds`). */
+  const figurePartKey = useRef<string | null>(null);
   const session = useRef<StudioSession>({
     generation: 0,
     importing: null,
@@ -697,13 +706,30 @@ export default function StudioView({
     const regions = response.regions.flatMap(
       (region): StudioEnglishFreshRegion[] => {
         try {
+          // 문항 안의 도표 · 그림 — 수학 쪽 인식처럼 지금 잘라 «내부 도형»의 씨앗으로 둔다(묶기가 옮긴다)
+          const { figures, ...rest } = region;
+          const figureSeeds = (figures ?? []).flatMap((box) => {
+            const rect = studioEnglishRect(box);
+            try {
+              return [
+                {
+                  id: crypto.randomUUID(),
+                  rect,
+                  image: studioCropImage(page.canvas, rect),
+                },
+              ];
+            } catch {
+              return [];
+            }
+          });
           return [
             {
-              ...region,
+              ...rest,
               image: studioCropImage(
                 page.canvas,
                 studioEnglishRect(region.box),
               ),
+              ...(figureSeeds.length ? { figureSeeds } : {}),
             },
           ];
         } catch {
@@ -1029,6 +1055,14 @@ export default function StudioView({
   const englishBoxes = english
     ? studioEnglishPageBoxes(crops, englishWork.pages, sourceId, pageNumber)
     : [];
+  /** 영어판 쪽 위 도형 상자 — 제 본문 조각이 이 쪽에 있는 도형(울타리는 그 조각 · `studioEnglishFigures.ts`). */
+  const englishFigures = english
+    ? studioEnglishPageFigures(crops, sourceId, pageNumber)
+    : [];
+  /** «영역 편집»의 «N도형» — 이 쪽 위에 선 도형 상자 수(수학은 이 쪽 문제의 도형) */
+  const pageFigureCount = english
+    ? englishFigures.length
+    : pageCrops.reduce((total, crop) => total + (crop.figures?.length ?? 0), 0);
   const pageReady = Boolean(
     currentPageIndex >= 0 &&
     rendered &&
@@ -2503,7 +2537,7 @@ export default function StudioView({
 
   function pointAt(event: PointerEvent<HTMLDivElement>) {
     const bounds = event.currentTarget.getBoundingClientRect();
-    const parent = cropTool === "add-figure" ? activeCrop?.rect : undefined;
+    const parent = cropTool === "add-figure" ? figureBounds()?.rect : undefined;
     return {
       x: clamp(
         (event.clientX - bounds.left) / bounds.width,
@@ -2527,6 +2561,19 @@ export default function StudioView({
       !event.isPrimary
     )
       return;
+    if (english && cropTool === "add-figure") {
+      // 누른 자리의 본문 조각 — 없으면 이 쪽의 첫 본문 조각(수학이 문제 영역 밖을 누르면 가장자리에 붙이는 것과 같다)
+      const area = event.currentTarget.getBoundingClientRect();
+      const part =
+        activeCrop &&
+        (studioEnglishPartAt(activeCrop, sourceId, pageNumber, {
+          x: (event.clientX - area.left) / area.width,
+          y: (event.clientY - area.top) / area.height,
+        }) ??
+          studioEnglishPartAt(activeCrop, sourceId, pageNumber));
+      if (!part) return;
+      figurePartKey.current = part.key;
+    }
     event.preventDefault();
     event.currentTarget.focus({ preventScroll: true });
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -2614,6 +2661,22 @@ export default function StudioView({
     )
       return;
     try {
+      if (cropTool === "add-figure" && english) {
+        // 영어판 — 도형은 본문 조각 하나 위에 선다(조각 열쇠를 단다 · 쪽을 다시 인식해도 손으로 그린 도형은 지킨다)
+        const bounds = figureBounds();
+        const bounded = bounds?.part && intersectRect(rect, bounds.rect);
+        if (!activeCrop || !bounds?.part || !bounded) return;
+        const figure: StudioFigure = {
+          id: crypto.randomUUID(),
+          part: bounds.part,
+          rect: bounded,
+          image: studioCropImage(rendered.canvas, bounded),
+        };
+        updateCrop({ figures: [...(activeCrop.figures ?? []), figure] });
+        setSelectedBoxId(figure.id);
+        setSelection(null);
+        return;
+      }
       if (cropTool === "add-figure") {
         if (
           !activeCrop ||
@@ -2717,13 +2780,15 @@ export default function StudioView({
     event.preventDefault();
     const delta = event.shiftKey ? 0.02 : 0.005;
     setSelection((previous) => {
-      const bounds =
-        cropTool === "add-figure" && activeCrop
-          ? activeCrop.rect
-          : { x: 0, y: 0, width: 1, height: 1 };
+      const bounds = (cropTool === "add-figure" && figureBounds()?.rect) || {
+        x: 0,
+        y: 0,
+        width: 1,
+        height: 1,
+      };
       const rect =
         previous ??
-        (cropTool === "add-figure"
+        (cropTool === "add-figure" && figureBounds()
           ? {
               x: bounds.x + bounds.width * 0.2,
               y: bounds.y + bounds.height * 0.2,
@@ -2769,10 +2834,27 @@ export default function StudioView({
         next.width = clamp(next.width, 0.001, 1 - next.x);
         next.height = clamp(next.height, 0.001, 1 - next.y);
       }
-      return cropTool === "add-figure" && activeCrop
-        ? intersectRect(next, activeCrop.rect)
-        : next;
+      const bounds = cropTool === "add-figure" ? figureBounds() : undefined;
+      return bounds ? intersectRect(next, bounds.rect) : next;
     });
+  }
+
+  /**
+   * «도형 추가»의 울타리 — 수학은 고른 문제 영역, 영어는 이 쪽에 있는 고른 문항의 본문 조각(끌기를 시작한 조각 —
+   * 없으면 이 쪽의 첫 본문 조각). 영어 문항은 단 · 쪽을 넘어 도형이 어느 조각 위인지(`part`) 알아야 한다.
+   */
+  function figureBounds(): { rect: StudioRect; part?: string } | undefined {
+    if (!activeCrop) return undefined;
+    if (!english) return { rect: activeCrop.rect };
+    const part =
+      activeCrop.english?.parts.find(
+        (item) =>
+          item.key === figurePartKey.current &&
+          item.role === "own" &&
+          item.sourceId === sourceId &&
+          item.page === pageNumber,
+      ) ?? studioEnglishPartAt(activeCrop, sourceId, pageNumber);
+    return part ? { rect: part.rect, part: part.key } : undefined;
   }
 
   function intersectRect(
@@ -2793,10 +2875,13 @@ export default function StudioView({
     cancelSelection();
     setCropTool(tool);
     setStep("crop");
+    figurePartKey.current = null;
     if (tool === "add-figure" && activeCrop) {
-      if (activeCrop.sourceId !== sourceId || activeCrop.page !== pageNumber) {
-        chooseSource(activeCrop.sourceId, activeCrop.page);
-      }
+      // 영어 문항은 이 쪽에 본문 조각이 있으면 그대로(쪽을 넘는 문항의 뒤 조각에도 도형을 둔다)
+      const here = english
+        ? Boolean(studioEnglishPartAt(activeCrop, sourceId, pageNumber))
+        : activeCrop.sourceId === sourceId && activeCrop.page === pageNumber;
+      if (!here) chooseSource(activeCrop.sourceId, activeCrop.page);
       setSelectedBoxId(activeCrop.id);
     }
   }
@@ -2904,12 +2989,32 @@ export default function StudioView({
     if (!box || !pageReady || !rendered || recognizingPage) return;
     try {
       const image = studioCropImage(rendered.canvas, rect);
+      // 그 조각 위의 도형은 새 상자 안으로 자른다(수학 `commitBox` — 문제 영역을 고치면 도형을 그 안으로)
+      const clip = (crop: StudioCrop) =>
+        crop.figures?.some((figure) => figure.part === box.part.key)
+          ? retainStudioFigures(
+              crop,
+              studioEnglishClipFigures(
+                crop.figures,
+                box.part.key,
+                rect,
+                (bounded) =>
+                  studioPixelRect(
+                    bounded,
+                    rendered.canvas.width,
+                    rendered.canvas.height,
+                  ),
+                (bounded) => studioCropImage(rendered.canvas, bounded),
+              ),
+            )
+          : {};
       if (box.manual)
         setCrops((previous) =>
           previous.map((crop) =>
             crop.id === box.cropId && crop.english
               ? {
                   ...crop,
+                  ...clip(crop),
                   rect,
                   image,
                   english: {
@@ -2929,10 +3034,88 @@ export default function StudioView({
               : crop,
           ),
         );
-      else
+      else {
         setEnglishWork((work) =>
           studioEnglishMoveRegion(work, box.part.key, rect, image),
         );
+        if (box.part.role === "own")
+          setCrops((previous) =>
+            previous.map((crop) =>
+              crop.id === box.cropId ? { ...crop, ...clip(crop) } : crop,
+            ),
+          );
+      }
+      setError("");
+    } catch (cause) {
+      setError(
+        cause instanceof Error ? cause.message : "영역을 수정하지 못했습니다.",
+      );
+    }
+  }
+
+  /** 영어판 도형 상자를 고른다 — 그 문항과 도형을 고르고 쪽은 그대로 둔다(상자 고르기 `selectEnglishBox` 와 같다). */
+  function selectEnglishFigure(id: string) {
+    const crop = crops.find(
+      (item) =>
+        item.english && item.figures?.some((figure) => figure.id === id),
+    );
+    if (!crop || recognizingPage) return;
+    cancelSelection();
+    setActiveCropId(crop.id);
+    setSelectedBoxId(id);
+    setCropTool("select");
+    setLevel(crop.level);
+    setGrade(crop.grade);
+  }
+
+  /**
+   * 영어판 도형 상자를 옮기거나 키웠다 — 그 도형이 선 본문 조각 안으로 자르고, 자리가 바뀌면 쪽에서 다시 잘라 SVG 를
+   * 지운다(수학 `commitBox` 의 도형과 같다). 옮긴 도형은 손댄 도형이 되어 쪽을 다시 인식해도 지킨다.
+   */
+  function commitEnglishFigure(id: string, rect: StudioRect) {
+    if (!pageReady || !rendered || recognizingPage) return;
+    const crop = crops.find(
+      (item) =>
+        item.english && item.figures?.some((figure) => figure.id === id),
+    );
+    const figure = crop?.figures?.find((item) => item.id === id);
+    const part = crop && figure && studioEnglishFigurePart(crop, figure);
+    if (
+      !crop ||
+      !figure ||
+      !part ||
+      part.sourceId !== sourceId ||
+      part.page !== pageNumber
+    )
+      return;
+    try {
+      const figures = studioEnglishClipFigures(
+        (crop.figures ?? []).map((item) =>
+          item.id === id && !item.part ? { ...item, part: part.key } : item,
+        ),
+        part.key,
+        part.rect,
+        (bounded) =>
+          studioPixelRect(
+            bounded,
+            rendered.canvas.width,
+            rendered.canvas.height,
+          ),
+        (bounded) => studioCropImage(rendered.canvas, bounded),
+        { id, rect },
+      );
+      setCrops((previous) =>
+        previous.map((item) =>
+          item.id === crop.id
+            ? {
+                ...item,
+                ...retainStudioFigures(item, figures),
+                reviewed: false,
+                revision: (item.revision ?? 0) + 1,
+              }
+            : item,
+        ),
+      );
       setError("");
     } catch (cause) {
       setError(
@@ -3244,6 +3427,30 @@ export default function StudioView({
       crops.filter((crop) => crop.content.trim()).map((crop) => crop.id),
     );
   }
+  /*
+   * 영어판 도형 다시 그리기 — 수학처럼 ② 에서는 미루고 ③ 에 들어오면 만든다(원장님 2026-09-21 · `figuresDeferred`).
+   * 영어 문항은 쪽 인식 대기열(`useStudioAi`)이 아니라 묶기가 세우므로, ③ 에 있는 동안 SVG 없는 도형을 여기서 보낸다
+   * (수학 «다음»이 SVG 없는 도형을 모두 보내는 것과 같다). 이 화면에서 한 번 보낸 도형(같은 그림)은 다시 보내지 않는다 —
+   * 실패 · 취소는 카드의 «SVG 생성»으로 다시 한다. ② 에서 상자를 옮겨 그림이 바뀐 도형은 새 도형으로 다시 보낸다.
+   */
+  const englishFiguresSent = useRef(new Set<string>());
+  const sendEnglishFigures = useEffectEvent(() => {
+    if (!english || step !== "review" || !studioAi.figureAvailable) return;
+    for (const crop of crops)
+      for (const figure of crop.figures ?? []) {
+        const key = JSON.stringify([crop.id, figure.id, figure.image]);
+        if (figure.svg || englishFiguresSent.current.has(key)) continue;
+        englishFiguresSent.current.add(key);
+        void studioAi.figureAi.run([crop.id], figure.id);
+      }
+  });
+  useEffect(sendEnglishFigures, [
+    english,
+    step,
+    crops,
+    studioAi.figureAvailable,
+    sendEnglishFigures,
+  ]);
   const figureJobs = studioAi.figureAi?.jobs ?? [];
   const figurePending = figureJobs.filter((job) =>
     ["queued", "running"].includes(job.state),
@@ -4161,6 +4368,7 @@ export default function StudioView({
                             )
                             .map((crop) => studioEnglishLabel(crop.english!)),
                         onSaveHead: saveEnglishHead,
+                        figureAvailable: studioAi.figureAvailable,
                       }
                     : undefined
                 }
@@ -4248,11 +4456,7 @@ export default function StudioView({
             <>
               <div className={styles.cropHint}>
                 <Icon name="crop" />
-                <span>
-                  {english
-                    ? "문제·보기를 포함해 영역을 드래그하세요."
-                    : "문제·보기·도형을 포함해 영역을 드래그하세요."}
-                </span>
+                <span>문제·보기·도형을 포함해 영역을 드래그하세요.</span>
                 <button
                   type="button"
                   onClick={() => {
@@ -4360,6 +4564,27 @@ export default function StudioView({
                           onSelect={selectEnglishBox}
                           onCommit={commitEnglishBox}
                           onDelete={deleteEnglishBox}
+                        />
+                      ))}
+                      {/* 영어판 내부 도형 — 수학 도형 상자 그대로, 울타리는 그 도형이 선 본문 조각 */}
+                      {englishFigures.map(({ crop, figure, index, bounds }) => (
+                        <StudioCropOverlay
+                          key={figure.id}
+                          id={figure.id}
+                          rect={figure.rect}
+                          bounds={bounds}
+                          label={studioFigureLabel(
+                            studioFigureOwner(crops, crops.indexOf(crop)),
+                            index,
+                          )}
+                          kind="figure"
+                          done={Boolean(figure.svg)}
+                          selected={selectedBoxId === figure.id}
+                          disabled={recognizingPage}
+                          tool={cropTool}
+                          onSelect={selectEnglishFigure}
+                          onCommit={commitEnglishFigure}
+                          onDelete={deleteBox}
                         />
                       ))}
                       {!english &&
@@ -4514,18 +4739,7 @@ export default function StudioView({
                 <div className={styles.cropEditHeading}>
                   <strong>영역 편집</strong>
                   <span>
-                    {english ? (
-                      `${pageCrops.length}문제`
-                    ) : (
-                      <>
-                        {pageCrops.length}문제 ·{" "}
-                        {pageCrops.reduce(
-                          (total, crop) => total + (crop.figures?.length ?? 0),
-                          0,
-                        )}
-                        도형
-                      </>
-                    )}
+                    {pageCrops.length}문제 · {pageFigureCount}도형
                   </span>
                 </div>
                 <div
@@ -4539,28 +4753,25 @@ export default function StudioView({
                       ["add-figure", "도형 추가"],
                       ["delete", "삭제"],
                     ] as const
-                  )
-                    // 영어판은 도형을 따로 자르지 않는다
-                    .filter(([tool]) => !english || tool !== "add-figure")
-                    .map(([tool, label]) => (
-                      <button
-                        type="button"
-                        key={tool}
-                        aria-pressed={cropTool === tool}
-                        disabled={
-                          recognizingPage ||
-                          !pageReady ||
-                          (tool === "add-figure" && !activeCrop)
-                        }
-                        onClick={() => chooseTool(tool)}
-                      >
-                        {label}
-                      </button>
-                    ))}
+                  ).map(([tool, label]) => (
+                    <button
+                      type="button"
+                      key={tool}
+                      aria-pressed={cropTool === tool}
+                      disabled={
+                        recognizingPage ||
+                        !pageReady ||
+                        (tool === "add-figure" && !activeCrop)
+                      }
+                      onClick={() => chooseTool(tool)}
+                    >
+                      {label}
+                    </button>
+                  ))}
                 </div>
                 <div className={styles.cropLegend}>
                   <span>문제 영역</span>
-                  {!english && <span>내부 도형</span>}
+                  <span>내부 도형</span>
                   <small>우클릭 · Esc 취소</small>
                 </div>
               </div>
@@ -4676,15 +4887,15 @@ export default function StudioView({
                     <Icon name="trash" width="16" height="16" />
                   </button>
                 </div>
-                {!english && (
-                  <div
-                    className={styles.figureReview}
-                    aria-label="내부 도형 검수"
-                  >
-                    <div className={styles.cropEditHeading}>
-                      <strong>
-                        내부 도형 {activeCrop.figures?.length ?? 0}
-                      </strong>
+                <div
+                  className={styles.figureReview}
+                  aria-label="내부 도형 검수"
+                >
+                  <div className={styles.cropEditHeading}>
+                    <strong>내부 도형 {activeCrop.figures?.length ?? 0}</strong>
+                    {/* 영어판 — 크롭 그림이 조각을 이어 붙인 한 장이라 그 위에서 찾은 자리를 쪽으로 되돌릴 수 없다.
+                          영어 도형은 쪽 인식(«다시 인식»)이 찾고, 모자라면 «도형 추가»로 긋는다 */}
+                    {!english && (
                       <button
                         type="button"
                         className={styles.textButton}
@@ -4698,50 +4909,55 @@ export default function StudioView({
                       >
                         그림 다시 찾기
                       </button>
-                    </div>
-                    {activeCrop.figures?.length ? (
-                      <div className={styles.figureList}>
-                        {activeCrop.figures.map((figure, index) => (
-                          <div key={figure.id}>
-                            <button
-                              type="button"
-                              aria-pressed={selectedBoxId === figure.id}
-                              disabled={recognizingPage}
-                              onClick={() => {
-                                if (
-                                  activeCrop.sourceId !== sourceId ||
-                                  activeCrop.page !== pageNumber
-                                )
-                                  chooseSource(
-                                    activeCrop.sourceId,
-                                    activeCrop.page,
-                                  );
-                                setStep("crop");
-                                setCropTool("select");
-                                setSelectedBoxId(figure.id);
-                              }}
-                            >
-                              <img src={figure.image} alt="" />
-                              {studioFigureLabel(activeCropIndex + 1, index)}
-                            </button>
-                            <button
-                              type="button"
-                              aria-label={`${studioFigureLabel(activeCropIndex + 1, index)} 삭제`}
-                              disabled={recognizingPage}
-                              onClick={() => deleteBox(figure.id)}
-                            >
-                              ×
-                            </button>
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <span className={styles.figureEmpty}>
-                        지정한 도형이 없습니다
-                      </span>
                     )}
                   </div>
-                )}
+                  {activeCrop.figures?.length ? (
+                    <div className={styles.figureList}>
+                      {activeCrop.figures.map((figure, index) => (
+                        <div key={figure.id}>
+                          <button
+                            type="button"
+                            aria-pressed={selectedBoxId === figure.id}
+                            disabled={recognizingPage}
+                            onClick={() => {
+                              // 영어 도형은 제 본문 조각이 있는 쪽으로
+                              const at = english
+                                ? studioEnglishFigurePart(activeCrop, figure)
+                                : activeCrop;
+                              if (
+                                at &&
+                                (at.sourceId !== sourceId ||
+                                  at.page !== pageNumber)
+                              )
+                                chooseSource(at.sourceId, at.page);
+                              setStep("crop");
+                              setCropTool("select");
+                              setSelectedBoxId(figure.id);
+                            }}
+                          >
+                            <img src={figure.image} alt="" />
+                            {studioFigureLabel(
+                              studioFigureOwner(crops, activeCropIndex),
+                              index,
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={`${studioFigureLabel(studioFigureOwner(crops, activeCropIndex), index)} 삭제`}
+                            disabled={recognizingPage}
+                            onClick={() => deleteBox(figure.id)}
+                          >
+                            ×
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <span className={styles.figureEmpty}>
+                      지정한 도형이 없습니다
+                    </span>
+                  )}
+                </div>
                 <label className={styles.compactType}>
                   문제 유형
                   <select
@@ -4824,7 +5040,7 @@ export default function StudioView({
             initialSvg={editedFigure.svg}
             index={editedFigureIndex}
             label={studioFigureLabel(
-              crops.indexOf(figureCrop) + 1,
+              studioFigureOwner(crops, crops.indexOf(figureCrop)),
               editedFigureIndex,
             )}
             onClose={() => setFigureEditor(null)}
@@ -4871,7 +5087,7 @@ export default function StudioView({
               );
             }}
             onRedraw={
-              studioAi.available
+              studioAi.figureAvailable
                 ? async ({ originalImage, svg, instructions, signal }) => {
                     // 대기열 맨 앞으로 — 일괄 생성이 도는 동안 바로 보내면 서버가 429 로 거절한다
                     const response = await studioAi.runInteractive(
@@ -4881,7 +5097,9 @@ export default function StudioView({
                         svg,
                         content:
                           instructions.trim() ||
-                          "원본의 인쇄된 도형을 정확하게 다시 그려 주세요. 손글씨와 채점 표시는 제외하고 수학 기호와 조건을 보존하세요.",
+                          (figureCrop.english
+                            ? "원본의 인쇄된 도표 · 그림을 정확하게 다시 그려 주세요. 손글씨와 채점 표시는 제외하고 글자와 수치를 그대로 보존하세요."
+                            : "원본의 인쇄된 도형을 정확하게 다시 그려 주세요. 손글씨와 채점 표시는 제외하고 수학 기호와 조건을 보존하세요."),
                         grade: figureCrop.grade,
                       },
                       signal,
@@ -4898,7 +5116,7 @@ export default function StudioView({
                 : undefined
             }
             onEdit={
-              studioAi.available
+              studioAi.figureAvailable
                 ? async ({ imageDataUrl, figure, instructions, signal }) => {
                     const response = await studioAi.runInteractive(
                       {
@@ -5054,9 +5272,7 @@ export default function StudioView({
                 disabled={!crops.length || recognizingPage || studioAi.running}
                 title={
                   studioAi.running
-                    ? english
-                      ? "자동 인식이 끝나면 넘어갈 수 있습니다."
-                      : "자동 인식이 끝나면 넘어갈 수 있습니다. 도형 생성은 다음 단계에서 시작합니다."
+                    ? "자동 인식이 끝나면 넘어갈 수 있습니다. 도형 생성은 다음 단계에서 시작합니다."
                     : undefined
                 }
                 onClick={
