@@ -60,6 +60,7 @@ KIND_FIELDS: dict[str, frozenset[str]] = {
     "table": frozenset({"headers", "rows"}),
     "tableStack": frozenset({"tables"}),
     "vesselRow": frozenset({"items"}),
+    "tieredCylinderGraph": frozenset({"tiers", "graph"}),
     "balance": frozenset({"left", "right"}),
     "tape": frozenset({"length", "label"}),
     "tapeRows": frozenset({"rows"}),
@@ -87,6 +88,7 @@ OPTIONAL: dict[str, frozenset[str]] = {
     "columnOp": frozenset({"result", "highlight"}),
     "longDivision": frozenset({"highlightRemainders"}),
     "vesselRow": frozenset({"symbols", "label_metrics"}),
+    "tieredCylinderGraph": frozenset({"unit"}),
     "balance": frozenset({"label_metrics"}),
     "numberLine": frozenset(
         {"min", "step", "hops", "barTo", "tick", "blanks", "ranges"}
@@ -137,6 +139,8 @@ def validate_elementary(spec: Mapping[str, Any]) -> str:
         _validate_long_division(spec)
     elif kind == "vesselRow":
         _validate_vessel_row(spec)
+    elif kind == "tieredCylinderGraph":
+        _validate_tiered_cylinder_graph(spec)
     elif kind == "balance":
         _validate_balance(spec)
     elif kind == "clocks":
@@ -1570,17 +1574,24 @@ def _validate_table(spec: Mapping[str, Any]) -> None:
     arrows = spec.get("columnArrows", [])
     if not isinstance(arrows, list):
         raise ValueError("columnArrows 에 {from, to, label, dashed?} 객체의 배열을 넣으십시오")
-    starts = set()
+    lanes: dict[tuple[str, int], set[int]] = {}
     for i, arrow in enumerate(arrows):
         path = f"columnArrows[{i}]"
-        if not isinstance(arrow, Mapping) or set(arrow) - {"from", "to", "label", "dashed"}:
-            raise ValueError(f"{path} 에 from, to, label 과 선택 키 dashed 만 넣으십시오")
+        if not isinstance(arrow, Mapping) or set(arrow) - {"from", "to", "label", "dashed", "side"}:
+            raise ValueError(f"{path} 에 from, to, label 과 선택 키 dashed·side 만 넣으십시오")
         start, end = arrow.get("from"), arrow.get("to")
         if any(type(col) is not int or not 0 <= col < cols for col in (start, end)):
             raise ValueError(f"{path} 의 from·to 를 열 0~{cols - 1} 사이의 정수로 고치십시오")
-        if end != start + 1 or start in starts:
-            raise ValueError(f"{path} 는 오른쪽 이웃 열로 향하게 하고, 열 사이마다 화살표를 한 번만 넣으십시오")
-        starts.add(start)
+        if end - start not in (1, 2):
+            raise ValueError(f"{path} 는 오른쪽 이웃 열 또는 한 열을 건너뛴 열로 향하게 하십시오")
+        side = arrow.get("side", "below")
+        if side not in ("above", "below"):
+            raise ValueError(f'{path}.side 는 "above" 또는 "below" 여야 합니다')
+        occupied = lanes.setdefault((side, end - start), set())
+        intervals = range(start, end)
+        if not occupied.isdisjoint(intervals):
+            raise ValueError(f"{path} 는 같은 쪽·같은 높이의 다른 화살표와 겹칩니다")
+        occupied.update(intervals)
         if not isinstance(arrow.get("label"), str) or not arrow["label"].strip():
             raise ValueError(f"{path}.label 에 화살표 라벨 문자열을 넣으십시오")
         if not isinstance(arrow.get("dashed", False), bool):
@@ -1627,8 +1638,9 @@ def _table(spec: Mapping[str, Any]) -> str:
     or "" for no label) places text outside the right edge.
     maxWidth (integer 240–480, default 240) allows a wider table. equalDataColumns:true gives
     the value columns equal widths, excluding the first column when headerColumn:true.
-    columnArrows takes [{from, to, label, dashed?}]: adjacent zero-based columns, rightward,
-    one per gap. dashed defaults to false. Arrows and captions sit below the bottom row.
+    columnArrows takes [{from, to, label, dashed?, side?}], pointing rightward one or two
+    zero-based columns. side is above or below (default). Two-column arrows sit farther from
+    the table than adjacent-column arrows. Arrows in the same lane may not overlap.
     rowArrows takes [{from, to, label}] with distinct zero-based rows in the rendered grid.
     It connects the row centers on the right of the table and labels each arrow once.
     The server supplies label_metrics for typeset labels in marked tables.
@@ -1681,7 +1693,9 @@ def _table_layout(
             if label in metrics:
                 _, ascent, descent = _measured_label(label, fs, metrics)
                 rh = max(rh, 2 * max(ascent, descent + fs * 0.4) + 4)
-    top = pad + (rh if column_title else 0)
+    above = max((a["to"] - a["from"] for a in arrows if a.get("side") == "above"), default=0)
+    below = max((a["to"] - a["from"] for a in arrows if a.get("side", "below") == "below"), default=0)
+    top = pad + (rh if column_title else 0) + rh * above
     bottom = top + rh * len(grid)
     xs = [pad]
     for w in widths:
@@ -1743,8 +1757,10 @@ def _table_layout(
         x0, x1 = centers[arrow["from"]], centers[arrow["to"]]
         if label_width(arrow["label"], fs) > x1 - x0 - 4:
             raise ValueError(f"columnArrows 의 {arrow['from']}→{arrow['to']} 라벨이 열 간격을 넘습니다. maxWidth 를 확인하십시오")
-        parts.append(_arrow_right(x0 + 3, x1 - 3, bottom + 9, dashed=arrow.get("dashed", False)))
-        parts.append(_text((x0 + x1) / 2, bottom + 23, arrow["label"], size=fs))
+        offset = (arrow["to"] - arrow["from"] - 1) * rh
+        edge, sign = (top, -1) if arrow.get("side") == "above" else (bottom, 1)
+        parts.append(_arrow_right(x0 + 3, x1 - 3, edge + sign * (offset + 9), dashed=arrow.get("dashed", False)))
+        parts.append(_text((x0 + x1) / 2, edge + sign * (offset + 23), arrow["label"], size=fs))
     x = xs[-1] + end_space + 13
     for arrow, slot in zip(row_arrows, side_widths):
         y0 = top + (arrow["from"] + 0.5) * rh
@@ -1753,7 +1769,7 @@ def _table_layout(
         parts.append(draw_arrow(x, y0, y1))
         parts.append(_text(x + 8, (y0 + y1) / 2, arrow["label"], size=fs, anchor="start"))
         x += slot
-    return pad * 2 + total_w + end_space + side_space, bottom + pad + (rh if arrows else 0), "".join(parts)
+    return pad * 2 + total_w + end_space + side_space, bottom + pad + rh * below, "".join(parts)
 
 
 def _table_stack(spec: Mapping[str, Any]) -> str:
@@ -3009,6 +3025,78 @@ def _vessel_label(value: Any) -> bool:
             and bool(value.strip()) and "\n" not in value and "\r" not in value)
 
 
+def _validate_tiered_cylinder_graph(spec: Mapping[str, Any]) -> None:
+    tiers = _tape_list(spec["tiers"], "tiers", 2, 2)
+    for i, tier in enumerate(tiers):
+        _tape_object(tier, f"tiers[{i}]", {"diameter", "height"}, set())
+        for key in ("diameter", "height"):
+            if not _vessel_in_range(tier[key], 0.1, 300):
+                raise ValueError(f"tiers[{i}].{key} 는 0.1~300 사이여야 합니다")
+    if tiers[1]["diameter"] >= tiers[0]["diameter"]:
+        raise ValueError("위 원기둥의 diameter 는 아래 원기둥보다 작아야 합니다")
+    unit = spec.get("unit", "")
+    if not isinstance(unit, str) or len(unit) > 8 or any(not c.isalpha() for c in unit):
+        raise ValueError("unit 에 cm 같은 길이 단위를 쓰십시오")
+    graph = spec["graph"]
+    if not isinstance(graph, Mapping) or graph.get("version") != "graph-1":
+        raise ValueError("graph 에 graph-1 스펙을 넣으십시오")
+    if not _vessel_in_range(graph.get("width", 340), 240, 340):
+        raise ValueError("graph.width 는 240~340 이어야 합니다")
+
+
+def _tiered_cylinder_graph(spec: Mapping[str, Any]) -> str:
+    """An open two-tier cylinder at left and an independent graph-1 plot at right.
+
+    tiers: two {diameter,height} objects, bottom then top, with the bottom wider.
+    Both tiers share one scale. Height dimension labels are generated from the numbers
+    and optional unit (such as "cm"). The open rim, shoulder and walls have no fill.
+    graph: a complete graph-1 spec with its own axis ranges and labels.
+    Its width can be 240–340 (default 340).
+    """
+    from elem_advanced import ROUND_RATIO
+    from graph_scene import render_graph
+
+    graph = render_graph({"width": 340, **spec["graph"]})
+    root, body = graph.removesuffix("</svg>").split(">", 1)
+    _, _, graph_width, height = map(float, dict(_ATTR_RE.findall(root))["viewBox"].split())
+    panel = 140
+    cx = 86
+    lower, upper = spec["tiers"]
+    full_height = lower["height"] + upper["height"]
+    scale = min(84 / lower["diameter"],
+                (height - 56) / (full_height + (lower["diameter"] + upper["diameter"]) * ROUND_RATIO / 2))
+    lower_rx, upper_rx = [tier["diameter"] * scale / 2 for tier in (lower, upper)]
+    lower_ry, upper_ry = lower_rx * ROUND_RATIO, upper_rx * ROUND_RATIO
+    base = (height + (full_height * scale) + upper_ry - lower_ry) / 2
+    shoulder = base - lower["height"] * scale
+    mouth = shoulder - upper["height"] * scale
+    if min(upper_rx, lower_rx - upper_rx) < 1.5 or min(base - shoulder, shoulder - mouth) < 8:
+        raise ValueError("원기둥 두 단의 모서리를 구분할 수 있도록 diameter·height 비율을 확인하십시오")
+
+    def path(start, end, sweep):
+        return (f'<path d="M {_n(start[0])} {_n(start[1])} A {_n(lower_rx)} {_n(lower_ry)} '
+                f'0 0 {sweep} {_n(end[0])} {_n(end[1])}" fill="none" stroke="{INK}" stroke-width="1.2"/>')
+
+    left, right = cx - lower_rx, cx + lower_rx
+    upper_left, upper_right = cx - upper_rx, cx + upper_rx
+    rim_cut = shoulder - lower_ry * math.sqrt(1 - (upper_rx / lower_rx) ** 2)
+    parts = [
+        path((left, base), (right, base), 0),
+        path((left, shoulder), (right, shoulder), 0),
+        path((left, shoulder), (upper_left, rim_cut), 1),
+        path((upper_right, rim_cut), (right, shoulder), 1),
+        f'<ellipse cx="{_n(cx)}" cy="{_n(mouth)}" rx="{_n(upper_rx)}" ry="{_n(upper_ry)}" '
+        f'fill="none" stroke="{INK}" stroke-width="1.2"/>',
+    ]
+    for rx, top, bottom, tier in ((lower_rx, shoulder, base, lower), (upper_rx, mouth, shoulder, upper)):
+        for x in (cx - rx, cx + rx):
+            parts.append(_seg((x, top), (x, bottom)))
+        label = f'{_n(tier["height"])} {spec.get("unit", "")}'.rstrip()
+        parts.append(_length_mark(left, top, left, bottom, label, off=13, fs=12))
+    parts.append(f'<g transform="translate({panel} 0)">{body}</g>')
+    return _svg_raw(panel + graph_width, height, "".join(parts))
+
+
 def _vessel_runs(line: str | list[str]) -> list[str]:
     return [line] if isinstance(line, str) else line
 
@@ -3560,6 +3648,7 @@ _RENDER = {
     "table": _table,
     "tableStack": _table_stack,
     "vesselRow": _vessel_row,
+    "tieredCylinderGraph": _tiered_cylinder_graph,
     "balance": _balance,
     "tape": _tape,
     "tapeRows": _tape_rows,

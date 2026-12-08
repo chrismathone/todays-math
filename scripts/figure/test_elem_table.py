@@ -50,6 +50,24 @@ class LegacyOutput(unittest.TestCase):
 
 
 class Marks(unittest.TestCase):
+    def test_column_arrows_have_sides_and_separate_levels_for_two_spans(self):
+        svg = draw(headers=None, rows=[["x", "1", "2", "3"], ["y", "4", "8", "12"]],
+                   columnArrows=[
+                       {"from": 1, "to": 2, "side": "above", "label": "2배"},
+                       {"from": 1, "to": 3, "side": "above", "label": "3배"},
+                       {"from": 1, "to": 2, "side": "below", "label": "2배"},
+                       {"from": 1, "to": 3, "side": "below", "label": "3배"},
+                   ], rowEndLabels=["", "y=4x"])
+        arrows = [line for line in tags(svg, "line") if line.get("y1") == line.get("y2")]
+        upper_near, upper_far, lower_near, lower_far = [float(a.get("y1")) for a in arrows]
+        grid_top = float(tags(svg, "rect")[0].get("y"))
+        self.assertLess(upper_far, upper_near)
+        self.assertLess(upper_near, grid_top)
+        self.assertGreater(lower_near, grid_top + 48)
+        self.assertGreater(lower_far, lower_near)
+        relation = next(t for t in tags(svg, "text") if t.text == "y=4x")
+        self.assertEqual(float(relation.get("y")), grid_top + 36)
+
     def test_hatch_and_muting_are_independent_and_include_headers(self):
         svg = draw(shadeColumns=[0], hatchColumns=[1], mutedColumns=[2])
         self.assertEqual([t.text for t in tags(svg, "text")
@@ -176,7 +194,7 @@ class Validation(unittest.TestCase):
                  ({"headerColumn": 1}, r"headerColumn.*true.*false"),
                  ({"rowEndLabels": ["= 22"]}, r"rowEndLabels.*행 수"),
                  ({"maxWidth": 600}, r"maxWidth.*240.*480"),
-                 ({"columnArrows": [{"from": 0, "to": 2, "label": "+5"}]}, r"columnArrows\[0\].*이웃"),
+                 ({"columnArrows": [{"from": 2, "to": 0, "label": "+5"}]}, r"columnArrows\[0\].*오른쪽"),
                  ({"columnArrows": [{"from": 2, "to": 3, "label": "+5"}]}, r"columnArrows\[0\].*열 0~2"),
                  ({"columnArrows": [{"from": 0, "to": 1, "label": "+5", "dashed": 1}]},
                   r"columnArrows\[0\]\.dashed.*true.*false")]

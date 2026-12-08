@@ -32,7 +32,11 @@ from elementary import (
     _shift_body,
     _svg,
     _svg_raw,
+    _tape_list,
+    _tape_object,
     _text,
+    _vessel_in_range,
+    _vessel_label,
 )
 
 # 🔴 **입체 그림의 획 굵기** — 원장님 확정 2026-08-28 (D-07 · 시안 ②).
@@ -2244,15 +2248,19 @@ def _cuboid(spec: Mapping[str, Any]) -> str:
     # viewBox 폭 문턱(160/320)을 넘나들지 않게 오른쪽 여백을 같은 만큼 줄인다.
     pad_l, pad_t, pad_r, pad_b = _dim_pads((44.0, 22.0, 48.0, 44.0))
     view = View(0.5, 45, scale, (pad_l - minx, pad_t - miny))
+    dimensions = ("w", "h", "d") if show_dimensions else ()
+    parts = _cuboid_parts(view, w, d, h, dimensions, "cm", (FACE_FRONT, FACE_SIDE, FACE_TOP))
+    return _svg((maxx - minx) + pad_l + pad_r, (maxy - miny) + pad_t + pad_b, "".join(parts))
 
+
+def _cuboid_parts(view, w, d, h, dimensions, unit, fills):
     def p(x: float, y: float, z: float) -> tuple[float, float]:
         return view((x, y, z))
 
-    inside = p(w / 2, d / 2, h / 2)
     parts = [
-        _poly([p(0, 0, 0), p(w, 0, 0), p(w, 0, h), p(0, 0, h)], FACE_FRONT),
-        _poly([p(w, 0, 0), p(w, d, 0), p(w, d, h), p(w, 0, h)], FACE_SIDE),
-        _poly([p(0, 0, h), p(w, 0, h), p(w, d, h), p(0, d, h)], FACE_TOP),
+        _poly([p(0, 0, 0), p(w, 0, 0), p(w, 0, h), p(0, 0, h)], fills[0]),
+        _poly([p(w, 0, 0), p(w, d, 0), p(w, d, h), p(w, 0, h)], fills[1]),
+        _poly([p(0, 0, h), p(w, 0, h), p(w, d, h), p(0, d, h)], fills[2]),
     ]
     # 각기둥·각뿔과 같은 기준: 안 보이는 모서리는 점선이다 (09 §4-14).
     verts3 = [(x, y, z) for x in (0.0, w) for y in (0.0, d) for z in (0.0, h)]
@@ -2270,22 +2278,150 @@ def _cuboid(spec: Mapping[str, Any]) -> str:
     ]
     parts += _hidden_lines(view, verts3, faces_idx)
 
-    avoid = _DimSpace(_seen_edges(view, [(e[0], e[1]) for e in _box_edges(w, d, h)]))
+    if dimensions:
+        avoid = _DimSpace(_seen_edges(view, _box_edges(w, d, h)))
+        edges = (((0, 0, 0), (w, 0, 0)), ((0, 0, 0), (0, 0, h)), ((w, 0, 0), (w, d, 0)))
+        parts.extend(_cuboid_dim_parts(view, w, d, h, edges, avoid, unit=unit, dimensions=dimensions))
+    return parts
 
-    def dim(a: tuple[float, float], b: tuple[float, float], label: str) -> None:
-        span = math.hypot(b[0] - a[0], b[1] - a[1])
-        off = _outward_off(a, b, inside, DIM_OFF if span >= 28 else DIM_OFF + 6)
-        off, t = _dim_place(a, b, label, off, avoid, DIM_FS)
-        mark = _length_mark(a[0], a[1], b[0], b[1], label, off=off, fs=DIM_FS, t=t)
-        parts.append(mark)
-        avoid.add(mark, _dim_label_box(a, b, off, label, DIM_FS, t))
 
-    # 역산 문항에서 묻는 길이를 적으면 답이 된다. 도형과 숨은 모서리는 그대로 둔다.
-    if show_dimensions:
-        dim(p(0, 0, 0), p(w, 0, 0), f"{_n(w)} cm")
-        dim(p(0, 0, 0), p(0, 0, h), f"{_n(h)} cm")
-        dim(p(w, 0, 0), p(w, d, 0), f"{_n(d)} cm")
-    return _svg((maxx - minx) + pad_l + pad_r, (maxy - miny) + pad_t + pad_b, "".join(parts))
+def _cuboid_dimensions(spec: Mapping[str, Any], path="") -> tuple[str, ...]:
+    allowed = ("w", "h", "d")
+    if "dimensions" not in spec:
+        return allowed
+    dimensions = spec["dimensions"]
+    if (not isinstance(dimensions, list) or any(key not in allowed for key in dimensions)
+            or len(set(dimensions)) != len(dimensions)):
+        raise ValueError(f'{path}dimensions 에 "w", "h", "d" 중 표시할 치수를 한 번씩 넣으십시오')
+    return tuple(dimensions)
+
+
+def _cuboid_pair(spec: Mapping[str, Any]) -> str:
+    """Two cabinet-projected cuboids or cubes with one scale and front baseline.
+
+    items: two {w,d,h,caption?,dimensions?} objects from left to right.
+    w is the front width, d is the receding depth and h is the front height.
+    Only the front faces are shaded. The engine draws hidden edges as dashed lines.
+    Dimensions are bare numbers. dimensions defaults to ["w","h","d"];
+    specify ["w"] to label only the front lower edge or [] to omit all dimensions.
+    """
+    from core.figure_solid import View
+
+    items = _tape_list(spec["items"], "items", 2, 2)
+    selections = []
+    for i, item in enumerate(items):
+        path = f"items[{i}]"
+        _tape_object(item, path, {"w", "d", "h"}, {"caption", "dimensions"})
+        for key in ("w", "d", "h"):
+            if not _vessel_in_range(item[key], 0.5, 40):
+                raise ValueError(f"{path}.{key} 는 0.5~40 사이여야 합니다")
+        if "caption" in item and not _vessel_label(item["caption"]):
+            raise ValueError(f"{path}.caption 에 한 줄 문자열을 넣으십시오")
+        selections.append(_cuboid_dimensions(item, f"{path}."))
+
+    width, panel, top = 480, 240, 14
+    projection = View(0.5, 45, 1, (0, 0))
+    extents = [projection((item["w"], item["d"], item["h"])) for item in items]
+    scale = min((panel - 80) / max(x for x, _ in extents),
+                160 / max(-y for _, y in extents))
+    baseline = top + scale * max(-y for _, y in extents)
+    caption_y = baseline + 54
+    parts = []
+    for i, (item, (extent, _), dimensions) in enumerate(zip(items, extents, selections)):
+        w, d, h = (item[key] for key in ("w", "d", "h"))
+        if min(w, h) * scale < 6 or d * scale * 0.5 < 4:
+            raise ValueError(f"items[{i}] 의 모서리를 같은 축척에서 구분하기 어렵습니다")
+        cx = (i + 0.5) * panel
+        view = View(0.5, 45, scale, (cx - extent * scale / 2, baseline))
+        parts.extend(_cuboid_parts(view, w, d, h, dimensions, "", (FAINT, "none", "none")))
+        caption = item.get("caption")
+        if caption:
+            if _label_w_max(caption, 14) > panel - 16:
+                raise ValueError(f"items[{i}].caption 이 그림 폭을 넘습니다")
+            parts.append(_text(cx, caption_y, caption, size=14))
+    height = caption_y + 12 if any("caption" in item for item in items) else baseline + 40
+    return _fixed_width_svg(width, height, "".join(parts), "cuboidPair", "치수·설명 자리와 도형 비율을 확인하십시오.")
+
+
+def _cuboid_surface_path(spec: Mapping[str, Any]) -> str:
+    """Cabinet cuboid and its unfolded front/right faces with the same surface route.
+
+    w, d, h are the lengths of AB, BC and AE with A–D on the bottom and E–H above.
+    path is ["A","G"] or ["E","C"] (either order), the opposite corners of the
+    unfolded ABFE and BCGF faces. Their shared edge BF is solid in the unfolded view.
+    The path crosses BF at a height computed from the unfolded diagonal.
+    vertexLabels optionally overrides A–H with short unique printed names.
+    dimensions optionally selects keys w, d, h; all three are printed by default
+    as bare numbers in both views. The engine does not label the route length.
+    """
+    from core.figure_solid import View
+
+    for key in ("w", "d", "h"):
+        if not _vessel_in_range(spec[key], 0.5, 40):
+            raise ValueError(f"{key} 는 0.5~40 사이여야 합니다")
+    w, d, h = (spec[key] for key in ("w", "d", "h"))
+    path = spec["path"]
+    if not isinstance(path, list) or path not in (["A", "G"], ["G", "A"], ["E", "C"], ["C", "E"]):
+        raise ValueError('path 에 펼친 두 면의 마주 보는 꼭짓점 ["A","G"] 또는 ["E","C"] 를 넣으십시오')
+    start, end = path if path[0] in ("A", "E") else path[::-1]
+    dimensions = _cuboid_dimensions(spec)
+
+    names = {name: name for name in "ABCDEFGH"}
+    overrides = spec.get("vertexLabels", {})
+    if (not isinstance(overrides, Mapping) or set(overrides) - set(names)
+            or any(not _vessel_label(label) or _label_w_max(label, 13) > 27 for label in overrides.values())):
+        raise ValueError("vertexLabels 에 A~H 의 짧은 꼭짓점 이름을 넣으십시오")
+    names.update(overrides)
+    if len(set(names.values())) != len(names):
+        raise ValueError("vertexLabels 의 꼭짓점 이름은 서로 달라야 합니다")
+
+    panel = 240
+    # A 45° depth edge can nearly coincide with the projected surface route.
+    # Choose the cabinet angle farther from the route's incline.
+    path_angle = math.degrees(math.atan(h / (w + d)))
+    depth_angle = 32 if path_angle >= 41 else 50
+    probe = View(0.5, depth_angle, 1, (0, 0))
+    span_x, span_y = probe((w, d, h))
+    scale = min(164 / (w + d), 190 / -span_y)
+    if min(w, d, h) * scale < 22:
+        raise ValueError("w·d·h 의 비율이 커서 펼친 면의 꼭짓점 이름을 놓을 자리가 부족합니다")
+    baseline = 22 - span_y * scale
+    view = View(0.5, depth_angle, scale, ((panel - span_x * scale) / 2, baseline))
+    box = {
+        "A": (0, 0, 0), "B": (w, 0, 0), "C": (w, d, 0), "D": (0, d, 0),
+        "E": (0, 0, h), "F": (w, 0, h), "G": (w, d, h), "H": (0, d, h),
+    }
+    z0, z1 = box[start][2], box[end][2]
+    hinge_z = z0 + (z1 - z0) * w / (w + d)
+    parts = _cuboid_parts(view, w, d, h, dimensions, "", ("none", "none", "none"))
+    parts.append(_polyline([view(box[start]), view((w, 0, hinge_z)), view(box[end])], sw=1.85, dash="3 2"))
+    offsets = {
+        "A": (-9, 8), "B": (-1, 10), "C": (10, 3), "D": (8, 10),
+        "E": (-10, -4), "F": (-7, -9), "G": (10, -8), "H": (-4, -9),
+    }
+    for name, (dx, dy) in offsets.items():
+        x, y = view(box[name])
+        parts.append(_text(x + dx, y + dy, names[name], size=13, weight="600"))
+
+    left = panel + (panel - (w + d) * scale) / 2
+    hinge_x = left + w * scale
+    right = hinge_x + d * scale
+    top = baseline - h * scale
+    flat = {"A": (left, baseline), "B": (hinge_x, baseline), "C": (right, baseline),
+            "E": (left, top), "F": (hinge_x, top), "G": (right, top)}
+    parts.extend([
+        _rect(left, top, right - left, baseline - top, fill="none", sw=1.3),
+        _line(flat["B"], flat["F"]),
+        _polyline([flat[start], flat[end]], sw=1.85, dash="3 2"),
+    ])
+    for name, (x, y) in flat.items():
+        parts.append(_text(x, y + (10 if y == baseline else -10), names[name], size=13, weight="600"))
+    for key, value, a, b in (("w", w, "A", "B"), ("d", d, "B", "C"), ("h", h, "A", "E")):
+        if key in dimensions:
+            parts.append(_length_mark(*flat[a], *flat[b], _n(value), off=-12 if key == "h" else 12,
+                                      fs=DIM_FS))
+    return _fixed_width_svg(2 * panel, baseline + 36, "".join(parts),
+                            "cuboidSurfacePath", "도형 비율과 꼭짓점 이름을 확인하십시오.")
 
 
 # 서로 다른 꼭짓점의 **화면 x** 가 이보다 가까우면 세로 모서리가 겹쳐 보인다(반지름 1 기준).
@@ -2869,7 +3005,7 @@ def _sphere(spec: Mapping[str, Any]) -> str:
 def _net_cuboid(spec: Mapping[str, Any]) -> str:
     w = _num(spec["w"], "w", 0.5, 20)
     d = _num(spec["d"], "d", 0.5, 20)
-    h = _num(spec["h"], "h", 0.5, 20)
+    h = _num(spec["h"], "h", 0.5, 40)
     extra_l, extra_t, extra_r, extra_b = 32.0, 16.0, 16.0, 32.0
     span_w = d + w + d
     span_h = d + h + d + h
@@ -3513,8 +3649,8 @@ def _chain_segs(view, chains) -> list:
     return out
 
 
-def _cuboid_dim_parts(view, w: float, d: float, h: float, edges3,
-                      avoid=None) -> list[str]:
+def _cuboid_dim_parts(view, w: float, d: float, h: float, edges3, avoid=None, *,
+                      unit="cm", dimensions=("w", "h", "d")) -> list[str]:
     """직육면체 계열 바깥 치수 세 개 — `_cuboid` 와 같은 자리·같은 `measured()` 한 벌.
 
     edges3 는 (w모서리, h모서리, d모서리) 의 3D 끝점 쌍 — 컷이 그 모서리를 끊었으면
@@ -3522,7 +3658,10 @@ def _cuboid_dim_parts(view, w: float, d: float, h: float, edges3,
     """
     inside = view((w / 2, d / 2, h / 2))
     parts: list[str] = []
-    for (a3, b3), label in zip(edges3, (f"{_n(w)} cm", f"{_n(h)} cm", f"{_n(d)} cm")):
+    for key, value, (a3, b3) in zip(("w", "h", "d"), (w, h, d), edges3):
+        if key not in dimensions:
+            continue
+        label = f"{_n(value)} {unit}".rstrip()
         a, b = view(a3), view(b3)
         span = math.hypot(b[0] - a[0], b[1] - a[1])
         off = _outward_off(a, b, inside, DIM_OFF if span >= 28 else DIM_OFF + 6)
@@ -5007,6 +5146,8 @@ ADV_FIELDS: dict[str, frozenset[str]] = {
     "symmetry": frozenset({"axis"}),
     "stackCubes": frozenset({"voxels"}),
     "cuboid": frozenset({"w", "d", "h"}),
+    "cuboidPair": frozenset({"items"}),
+    "cuboidSurfacePath": frozenset({"w", "d", "h", "path"}),
     "prism": frozenset({"sides", "h"}),
     "pyramid": frozenset({"sides", "h"}),
     "cylinder": frozenset({"r", "h"}),
@@ -5035,6 +5176,7 @@ ADV_FIELDS: dict[str, frozenset[str]] = {
 }
 ADV_OPTIONAL: dict[str, frozenset[str]] = {
     "cuboid": frozenset({"showDimensions"}),
+    "cuboidSurfacePath": frozenset({"dimensions", "vertexLabels"}),
     "fracBars": frozenset({"fill"}),
     # `yStep` — 「눈금 한 칸은 몇」 발문이 말하는 걸음. 있으면 **그대로 긋는다** (D-70).
     # `orient` — "vertical"(기본) / "horizontal". 값 축을 어느 화면 축에 눕히는가만 바꾼다.
@@ -5086,6 +5228,8 @@ ADV_RENDER = {
     "symmetry": _symmetry,
     "stackCubes": _stack_cubes,
     "cuboid": _cuboid,
+    "cuboidPair": _cuboid_pair,
+    "cuboidSurfacePath": _cuboid_surface_path,
     "prism": _prism,
     "pyramid": _pyramid,
     "cylinder": _cylinder,

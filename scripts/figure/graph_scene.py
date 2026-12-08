@@ -28,6 +28,8 @@ CONTRACT = {
         'points': 'list of {at:[x,y],radius?:pixels 1..6 default 3,open?:boolean}; small printed dots at graph points (vertices, endpoints, intersections) in fixed screen pixels, filled black or open (white inside)',
         'labels': 'list of {at:[x,y],text:string,dx?:pixels,dy?:pixels,size?:pixels,anchor?:"start"|"middle"|"end"}; only printed labels; math can use $...$ LaTeX and is typeset as vector glyphs. Korean text cannot be typeset: write a label containing Korean as plain text without $ (e.g. "x(초)")',
         'axisBreaks': 'list of {at:[x,y],axis?:"x"|"y",size?:pixels 10..24 default 14}; the printed wavy ∿ axis-break mark (물결선) ON an axis line where the axis skips values (e.g. between O and the first tick of a scatter plot whose data start far from 0). at = centre of the mark placed ON that axis line (same y as the x-axis line, same x as the y-axis line); axis = which axis it cuts, default "x"; size = its length along the axis in fixed screen pixels. The engine draws a smooth wave and blanks the axis line under it — never imitate it with short segments or curves',
+        'grid': 'optional {xStep?,yStep?}. Draws pale solid vertical lines at multiples of xStep and horizontal lines at multiples of yStep in graph units, behind all ink. Supply at least one positive step; at most 60 lines per axis. Zero is skipped for the axes. Use dashed segments for reading guides.',
+        'axisBraces': 'optional list of at most one {from,to,label}. Draws a brace below the x-axis through y=0 from x=from to x=to (both inside xRange, from < to). Leave space for the brace above the label.',
     },
     'example': {'version':'graph-1','xRange':[-4,4],'yRange':[-2,11],
         'curves':[{'coefficients':[-1,0,9],'domain':[-3.4,3.4]}],
@@ -47,10 +49,19 @@ CONTRACT = {
     ],
 }
 
+CONTRACT['fields']['curves'] += (
+    ' Optional strokeWidth is 0.8–5 screen units (default 2) for any curve.'
+    ' Sine uses {type:"sine",period,amplitude,phase?:0,yShift?:0,domain}.'
+    ' y=yShift+amplitude*sin(2πx/period+phase in radians), with phase supplied in degrees'
+    ' at x=0. Period and amplitude are positive. Supply visible endpoints inside xRange,'
+    ' and the whole curve must fit yRange. At most 80 interior quarter-period divisions.'
+)
+
 # 엔진이 받는 칸 — **정본**. 모델에게 가는 설명(CONTRACT['fields'])은 사람이 쓴 글이라 따로 논다.
 # build_catalog.py 가 둘을 견줘, 여기 있는데 설명에 없는 칸이 있으면 카탈로그를 안 만든다(설명서에만 없는 기능).
 FIELDS = {
-    'curves': {'coefficients', 'domain', 'type', 'k', 'dashed', 'base', 'amplitude', 'xScale', 'xShift', 'yShift'},
+    'curves': {'coefficients', 'domain', 'type', 'k', 'dashed', 'base', 'amplitude', 'xScale', 'xShift', 'yShift',
+               'period', 'phase', 'strokeWidth'},
     'horizontalBands': {'leftCurve', 'rightCurve', 'yRange', 'fill'},
     'segments': {'from', 'to', 'dashed', 'arrow'},
     'polygons': {'points', 'fill', 'dashed'},
@@ -58,6 +69,8 @@ FIELDS = {
     'points': {'at', 'radius', 'open'},
     'labels': {'at', 'text', 'dx', 'dy', 'size', 'anchor'},
     'axisBreaks': {'at', 'axis', 'size'},
+    'axisBraces': {'from', 'to', 'label'},
+    'grid': {'xStep', 'yStep'},
 }
 
 # 축 생략 물결(∿) — 원장님 2026-09-21 «물결 기호는 넣어». 산점도처럼 자료가 0 에서 멀리 시작하면 교과서는
@@ -112,9 +125,48 @@ def axis_break_path(cx, cy, axis, size, width):
             f'stroke-width="{width:g}" stroke-linejoin="round"/>')
 
 
+def _grid_positions(lo, hi, step):
+    if type(step) not in (int, float) or not 0.000001 <= step <= 10000:
+        raise ValueError('grid steps must be positive finite numbers in 0.000001..10000.')
+    first = math.ceil(lo / step - 1e-9)
+    last = math.floor(hi / step + 1e-9)
+    count = last - first + 1 - int(first <= 0 <= last)
+    if count > 60:
+        raise ValueError('grid may draw at most 60 lines per axis.')
+    return [index * step for index in range(first, last + 1) if index]
+
+
+def _graph_grid(grid, screen, x_range, y_range):
+    from elementary import GRID, GRID_SW
+
+    if not isinstance(grid, dict) or not grid or set(grid) - FIELDS['grid']:
+        raise ValueError('grid requires xStep and/or yStep.')
+    xlo, xhi = x_range
+    ylo, yhi = y_range
+    lines = []
+    for step, limits, ends in (
+        ('xStep', x_range, lambda value: ([value, ylo], [value, yhi])),
+        ('yStep', y_range, lambda value: ([xlo, value], [xhi, value])),
+    ):
+        if step not in grid:
+            continue
+        for value in _grid_positions(*limits, grid[step]):
+            start, end = map(screen, ends(value))
+            lines.append(f'<line x1="{start[0]:.3f}" y1="{start[1]:.3f}" x2="{end[0]:.3f}" y2="{end[1]:.3f}" '
+                         f'stroke="{GRID}" stroke-width="{GRID_SW:g}" stroke-opacity="0.56"/>')
+    return lines
+
+
+def _curve_style(curve):
+    width = curve.get('strokeWidth', 2)
+    if type(width) not in (int, float) or not 0.8 <= width <= 5:
+        raise ValueError('curve.strokeWidth must be 0.8–5 screen units.')
+    return width
+
+
 def render_graph(spec):
     from core.figure_svg import line as engine_line, curve_path, txt
-    from graph_native import NativeCurve, NATIVE_TYPES, band_boundaries, sample_screen
+    from graph_native import NativeCurve, NATIVE_TYPES, SineCurve, band_boundaries, sample_screen
     fields = FIELDS
     if not isinstance(spec, dict) or spec.get('version') != 'graph-1':
         raise ValueError('graph-1 도형 스펙이 필요합니다.')
@@ -133,9 +185,10 @@ def render_graph(spec):
     if xhi <= xlo or yhi <= ylo: raise ValueError('그래프 좌표 범위가 올바르지 않습니다.')
     w = min(640, max(240, num(spec.get('width', 520)))); h = min(640, max(200, num(spec.get('height', 460))))
     pad = 48
+    pad_bottom = 64 if spec.get('axisBraces') else pad
     def screen(p):
         x,y = point(p)
-        return (pad+(x-xlo)/(xhi-xlo)*(w-2*pad), h-pad-(y-ylo)/(yhi-ylo)*(h-2*pad))
+        return (pad+(x-xlo)/(xhi-xlo)*(w-2*pad), h-pad_bottom-(y-ylo)/(yhi-ylo)*(h-pad-pad_bottom))
     def xy(p): return ' '.join(f'{v:.3f}' for v in screen(p))
     def style(obj): return ' stroke-dasharray="6 4"' if obj.get('dashed') else ''
     def items(key):
@@ -147,6 +200,8 @@ def render_graph(spec):
                 if flag in item and not isinstance(item[flag], bool): raise ValueError(f'{flag}는 참/거짓이어야 합니다.')
         return value
     out=[f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:g} {h:g}" width="{w:g}" height="{h:g}">']
+    if 'grid' in spec:
+        out.extend(_graph_grid(spec['grid'], screen, (xlo, xhi), (ylo, yhi)))
     def line(a,b,obj=None,sw=1.7):
         obj=obj or {}; x1,y1=screen(a);x2,y2=screen(b)
         out.append(engine_line((x1,y1),(x2,y2),w=sw,dash='6 4' if obj.get('dashed') else None))
@@ -157,16 +212,24 @@ def render_graph(spec):
                 points=f'{x2:.3f},{y2:.3f} {x2-8*ux+3*uy:.3f},{y2-8*uy-3*ux:.3f} {x2-8*ux-3*uy:.3f},{y2-8*uy+3*ux:.3f}'
                 out.append(f'<polygon points="{points}" fill="#111"/>')
     curves = items('curves')
-    native = [NativeCurve.parse(c, (xlo, xhi), (ylo, yhi))
-              if c.get('type') in NATIVE_TYPES else None for c in curves]
+    widths = [_curve_style(curve) for curve in curves]
+    native = []
+    for curve in curves:
+        kind = curve.get('type')
+        analytic = None
+        if kind in (*NATIVE_TYPES, 'sine'):
+            cls = SineCurve if kind == 'sine' else NativeCurve
+            analytic = cls.parse({k: v for k, v in curve.items() if k != 'strokeWidth'},
+                                 (xlo, xhi), (ylo, yhi))
+        native.append(analytic)
 
-    def sampled_path(points, fill='none', dashed=False, close=False, dash_offset=0):
+    def sampled_path(points, fill='none', dashed=False, close=False, dash_offset=0, sw=2):
         # Short paths stay below the sanitizer's attribute limit. Unlike the
         # legacy curve_path helper, these never discard intermediate samples.
         d = 'M ' + ' L '.join(f'{x:.3f} {y:.3f}' for x, y in points) + (' Z' if close else '')
         stroke = 'none' if close else '#111'
         dash = f' stroke-dasharray="6 4" stroke-dashoffset="{-dash_offset:.3f}"' if dashed else ''
-        out.append(f'<path d="{d}" fill="{fill}" stroke="{stroke}" stroke-width="2"{dash}/>')
+        out.append(f'<path d="{d}" fill="{fill}" stroke="{stroke}" stroke-width="{sw:g}"{dash}/>')
 
     # Fill before axes/curves/labels, as one path (tiles leave antialias seams).
     # Horizontal edges are the only added strokes; referenced curves draw sides.
@@ -190,18 +253,26 @@ def render_graph(spec):
         out.append(f'<polygon points="{" ".join(xy(p) for p in points)}" fill="{fill}" stroke="#111" stroke-width="1.7"{style(polygon)}/>')
     for a, b in band_edges:
         line(a, b)
-    for curve, analytic in zip(curves, native):
+    for curve, analytic, width in zip(curves, native, widths):
         if analytic is not None:
-            samples = sample_screen(lambda x: (screen([x, analytic.value(x)]),), *analytic.domain)
+            function = lambda x: (screen([x, analytic.value(x)]),)
+            if isinstance(analytic, SineCurve):
+                samples = [function(analytic.limits[0])]
+                for a, b in zip(analytic.limits, analytic.limits[1:]):
+                    samples.extend(sample_screen(function, a, b, max_segments=401 - len(samples))[1:])
+                    if len(samples) > 401:
+                        raise ValueError('sine curve exceeds the bounded sampling budget.')
+            else:
+                samples = sample_screen(function, *analytic.domain)
             points = [sample[0] for sample in samples]
             dash_offset = 0
             for start in range(0, len(points) - 1, 64):
                 chunk = points[start:start+65]
-                sampled_path(chunk, dashed=curve.get('dashed', False), dash_offset=dash_offset)
+                sampled_path(chunk, dashed=curve.get('dashed', False), dash_offset=dash_offset, sw=width)
                 dash_offset += sum(math.hypot(b[0]-a[0], b[1]-a[1]) for a, b in zip(chunk, chunk[1:]))
             continue
-        allowed = ({'type', 'k', 'domain', 'dashed'} if curve.get('type') == 'inverse'
-                   else {'type', 'coefficients', 'domain', 'dashed'})
+        allowed = ({'type', 'k', 'domain', 'dashed', 'strokeWidth'} if curve.get('type') == 'inverse'
+                   else {'type', 'coefficients', 'domain', 'dashed', 'strokeWidth'})
         if set(curve) - allowed:
             raise ValueError('곡선 종류와 맞지 않는 필드가 있습니다.')
         lo,hi=point(curve.get('domain',[xlo,xhi]));lo=max(lo,xlo);hi=min(hi,xhi)
@@ -232,7 +303,7 @@ def render_graph(spec):
                 points=[];continue
             points.append(screen([x,y]))
         if len(points)>1:runs.append(points)
-        for points in runs:out.append(curve_path(points,w=2,dash='6 4' if curve.get('dashed') else None))
+        for points in runs:out.append(curve_path(points,w=width,dash='6 4' if curve.get('dashed') else None))
     for segment in items('segments'): line(segment.get('from'),segment.get('to'),segment)
     for circle in items('circles'):
         cx,cy=screen(circle.get('center'));r=num(circle.get('radius'))
@@ -261,6 +332,24 @@ def render_graph(spec):
         if not 1<=r<=6:raise ValueError('점의 반지름은 1~6 픽셀이어야 합니다.')
         fill,stroke=('#fff',' stroke="#111" stroke-width="1.4"') if dot.get('open') else ('#111','')
         out.append(f'<circle cx="{px:.3f}" cy="{py:.3f}" r="{r:g}" fill="{fill}"{stroke}/>')
+    braces = items('axisBraces')
+    if len(braces) > 1:
+        raise ValueError('axisBraces supports one brace.')
+    for brace in braces:
+        from elementary import _label_w_max, _tape_brace
+
+        start, end = num(brace.get('from')), num(brace.get('to'))
+        label = brace.get('label')
+        if not xlo <= start < end <= xhi or not ylo <= 0 <= yhi:
+            raise ValueError('axisBraces must fit xRange along the x-axis.')
+        if not isinstance(label, str) or not label.strip() or len(label) > 100 or '\n' in label or '\r' in label:
+            raise ValueError('axisBraces.label must be one line of up to 100 characters.')
+        left, y = screen([start, 0])
+        right, _ = screen([end, 0])
+        if right - left < 8 or _label_w_max(label, 13) > right - left:
+            raise ValueError('axisBraces is too narrow for the label.')
+        out.append(_tape_brace(left, right, y + 23, 1))
+        out.append(txt((left + right) / 2, y + 49, label, fs=13))
     labels=items('labels')
     if spec.get('axes',True):
         if ylo<=0<=yhi: labels=labels+[{'at':[xhi,0],'text':'x','dx':4,'dy':23}]
