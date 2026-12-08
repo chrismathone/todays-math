@@ -83,6 +83,14 @@ describe("총평지 CSS 는 `.v3` 뿌리 아래에만", () => {
     expect(
       read("src/components/english/exam-analysis/EnglishCommentaryView.tsx"),
     ).toContain('"@/components/exam-analysis/commentary/v3/v3-sheet.css"');
+    // 영어 총평지(2026-12-09 «수학급으로»)는 수학 총평 띠를 그대로 쓴다 — 같은 CSS · 같은 `.v3` 뿌리
+    const englishSection = read(
+      "src/components/english/exam-analysis/EnglishCommentarySection.tsx",
+    );
+    expect(englishSection).toContain(
+      '"@/components/exam-analysis/commentary/CommentarySection"',
+    );
+    expect(englishSection).toContain("<CommentarySection");
     // 다른 곳에서 싣지 않는다 — 앱 뿌리 레이아웃 · 전역 진입점
     expect(read("src/app/layout.tsx")).not.toContain("v3-sheet");
   });

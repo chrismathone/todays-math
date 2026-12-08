@@ -179,6 +179,27 @@ export const COMMENTARY_COPIES: CommentaryCopy[] = [
 
 export const DEFAULT_COPY_ID = "editorial";
 
+/** 지면 고정 문구의 이름 — 문체 팩은 이 이름으로 쓰여 있다 */
+export const DEFAULT_COPY_BRAND = "오늘수학";
+
+/**
+ * 과목판 이름 — 저자 줄 · 바닥글 · 손편지 서명의 «오늘수학»을 바꾼다(영어 총평지는 «오늘 영어» — 2026-12-09).
+ * 이름이 없거나 같으면 문체 팩을 그대로 돌려준다(수학 지면은 글자 하나 바뀌지 않는다).
+ */
+export function brandCommentaryCopy(
+  copy: CommentaryCopy,
+  brand: string | null | undefined,
+): CommentaryCopy {
+  if (!brand || brand === DEFAULT_COPY_BRAND) return copy;
+  const swap = (t: string) => t.split(DEFAULT_COPY_BRAND).join(brand);
+  return {
+    ...copy,
+    author: swap(copy.author),
+    footerPrefix: swap(copy.footerPrefix),
+    ...(copy.letterSignoff ? { letterSignoff: swap(copy.letterSignoff) } : {}),
+  };
+}
+
 export function getCommentaryCopy(
   id: string | null | undefined,
 ): CommentaryCopy {

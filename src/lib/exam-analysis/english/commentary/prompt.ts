@@ -111,8 +111,8 @@ function difficultyText(q: EnglishCommentaryContextQuestion): string {
   return `${q.difficulty}단계(${q.difficultyBasis === "teacher" ? "교사 판단" : "AI 추정"})`;
 }
 
-/** 문항 하나 → 프롬프트용 기록. 없는 값은 키를 빼서 모델이 채우려 들지 않게 한다 */
-function questionRecord(
+/** 문항 하나 → 프롬프트용 기록. 없는 값은 키를 빼서 모델이 채우려 들지 않게 한다(V3 총평지 지시문 `v3.ts` 도 쓴다) */
+export function questionRecord(
   q: EnglishCommentaryContextQuestion,
   candidate: boolean,
 ): Record<string, unknown> {

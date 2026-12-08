@@ -7,8 +7,12 @@
  * 펼친 본문은 V3 총평지(원본 모양 — `./v3/v3-sheet.css` 가 `.v3` 뿌리 아래에만 걸린다).
  * 옮기지 않은 것: V4 보기 · V2 블로그 글 편집기(mathlab 에서 꺼져 있다) · 지점 기본 템플릿 칸 · 요금제 잠김 · 데모 계정 분기.
  * 구버전 분석본 안내는 이 띠가 아니라 시험지 화면의 재분석 띠가 한 번 한다(같은 말을 두 번 하지 않는다).
+ *
+ * 과목판(`subject` — 2026-12-09 «영어 총평도 수학급으로»): 영어 시험지도 이 띠 · 이 총평지 · 이 템플릿 · 이 블로그 복사를 쓴다.
+ * 과목이 넘기는 것은 만들기 길 · 주소 뿌리 · 준비 판정 · 저장된 총평지 · 지면 이름 · 과목 알림뿐이다(영어 값은 영어 쪽에서).
+ * 넘기지 않으면(수학) 지금과 글자 하나 다르지 않다. 비교(주변 · 연도) 토글은 수학만이다.
  */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import Icon from "@/components/unified/WorkspaceIcon";
 import WorkProgress from "@/components/unified/WorkProgress";
@@ -25,6 +29,7 @@ import { hasStudentAnswers } from "@/lib/exam-analysis/shared/student-answers";
 
 import b from "../BasicAnalysis.module.css";
 import {
+  MATH_EXAM_API,
   countBlogSheetCopy,
   generateCommentary,
   generateCommentaryMetadata,
@@ -44,6 +49,7 @@ import {
   runCommentary,
   useCommentaryNotice,
   useCommentaryRun,
+  type CommentaryClient,
   type CommentaryNotice,
 } from "./commentaryRuns";
 import {
@@ -138,11 +144,34 @@ const NO_NEARBY: ExamNearbyCount = {
   years: [],
 };
 
+/** 과목판 — 넘기지 않으면 수학 그대로 */
+export interface CommentarySubjectView {
+  /** 지면의 과목 키(능력 · 유형 축이 과목마다 다르다) */
+  subject: string;
+  /** 지면에 박히는 이름(저자 줄 · 바닥글 · 서명) */
+  brand: string;
+  /** 템플릿 · 블로그 그림 · 복사 셈의 주소 뿌리 */
+  api: string;
+  /** 만들기 — 비교 토글 값은 과목이 쓰지 않아도 된다 */
+  client: CommentaryClient;
+  /** 저장된 행에서 과목이 고른 총평지 — 없으면 null */
+  commentary: CommentaryResult | null;
+  /** 만들기 전 확인(과목의 판정) */
+  readiness: { ready: boolean; reasons: string[]; fixableReasons: string[] };
+  /** «먼저 완성하세요» 상자의 고칠 곳 안내 */
+  fixHint: string;
+  /** 알림 줄 뒤에 그릴 과목의 알림 */
+  notices?: ReactNode;
+  /** 총평지가 아직 없을 때 띠 안에 그릴 것(옛 보고서) */
+  fallback?: ReactNode;
+}
+
 export function CommentarySection({
   detail,
   staleVersion,
   analyzing = false,
   onRefresh,
+  subject,
 }: {
   detail: ExamPaperDetail;
   /** 시험지 분석이 도는 중 — 끝나면 이 분석본이 바뀌므로 총평을 만들지 않는다(바뀐 분석본에 이어 만든다) */
@@ -150,11 +179,15 @@ export function CommentarySection({
   /** 구버전 분석본이면 그 버전 이름 — 총평 만들기를 막는다(재분석은 시험지 화면의 띠가 안내) */
   staleVersion: string | null;
   onRefresh: () => void;
+  /** 과목판(영어 총평지) — 없으면 수학 */
+  subject?: CommentarySubjectView;
 }) {
   const analysis = detail.analysis!;
   const questions = analysis.questions;
-  const commentary =
-    detail.commentary.state === "ready" && detail.commentary.result
+  const api = subject?.api ?? MATH_EXAM_API;
+  const commentary = subject
+    ? subject.commentary
+    : detail.commentary.state === "ready" && detail.commentary.result
       ? (detail.commentary.result as unknown as CommentaryResult)
       : null;
 
@@ -173,8 +206,9 @@ export function CommentarySection({
   const [nearbyRead, setNearby] = useState<ExamNearbyCount | null>(null);
 
   // 주변 · 연도 기출 건수(마우스를 올리면 학교 · 연도) — 학교가 없으면 묻지 않는다(칸도 안 보인다)
+  const compares = !subject;
   useEffect(() => {
-    if (!detail.schoolId) return;
+    if (!detail.schoolId || !compares) return;
     let alive = true;
     readNearbyCount({
       id: detail.id,
@@ -187,10 +221,10 @@ export function CommentarySection({
     return () => {
       alive = false;
     };
-  }, [detail.id, detail.schoolId, detail.grade]);
+  }, [detail.id, detail.schoolId, detail.grade, compares]);
   const nearby = detail.schoolId ? nearbyRead : NO_NEARBY;
 
-  const readiness = useMemo(
+  const mathReadiness = useMemo(
     () =>
       checkAnalysisReadiness({
         questions,
@@ -199,13 +233,18 @@ export function CommentarySection({
       }),
     [questions, analysis.totalPoints, analysis.summary],
   );
+  const readiness = subject?.readiness ?? mathReadiness;
   const isStale = staleVersion !== null;
   const commentaryReady =
     readiness.ready && !metadataPending && !isStale && !analyzing;
-  const hasSchool = !!detail.schoolId;
-  const useV3 = !!commentary?.blog_qa && commentary.blog_qa.length > 0;
-  // 규칙 기반 대체 결과는 «총 N문항»으로 시작한다(mathlab 판정 그대로)
+  const hasSchool = !!detail.schoolId && compares;
+  // 과목판은 표지가 있는 총평지만 넘긴다 — Q&A 가 규칙에 걸려 빠져도 총평지다
+  const useV3 = subject
+    ? !!commentary
+    : !!commentary?.blog_qa && commentary.blog_qa.length > 0;
+  // 규칙 기반 대체 결과는 «총 N문항»으로 시작한다(mathlab 판정 그대로). 과목판은 대체 글을 저장하지 않는다
   const isFallback =
+    !subject &&
     !!commentary?.overall_comment?.startsWith("총 ") &&
     !commentary.overall_comment.includes("이번 시험");
 
@@ -218,7 +257,7 @@ export function CommentarySection({
         includeNearby,
         includeYearCompare,
       },
-      client,
+      subject?.client ?? client,
     ).then(() => onRefresh());
   };
 
@@ -239,7 +278,7 @@ export function CommentarySection({
   useEffect(() => {
     if (!useV3) return;
     let alive = true;
-    readCommentaryTemplate(detail.id).then(
+    readCommentaryTemplate(detail.id, api).then(
       (data) => {
         if (!alive || !data.config) return;
         const config = data.config as CommentaryTemplateConfig;
@@ -254,14 +293,14 @@ export function CommentarySection({
     return () => {
       alive = false;
     };
-  }, [detail.id, useV3]);
+  }, [detail.id, useV3, api]);
 
   const saveTemplate = async () => {
     if (!draftTemplate) return;
     setTemplateSaving(true);
     setTemplateError(null);
     try {
-      const data = await saveCommentaryTemplate(detail.id, draftTemplate);
+      const data = await saveCommentaryTemplate(detail.id, draftTemplate, api);
       const config = data.config as CommentaryTemplateConfig;
       setSavedTemplate(config);
       setDraftTemplate(config);
@@ -285,7 +324,8 @@ export function CommentarySection({
 
   const meta: V3Meta = {
     examTitle: detail.title || "",
-    subject: "MATH",
+    subject: subject?.subject ?? "MATH",
+    ...(subject ? { brand: subject.brand } : {}),
     grade: detail.grade || "",
     schoolName: detail.schoolName ?? null,
     analyzedAt: analysis.analyzedAt ?? null,
@@ -412,9 +452,9 @@ export function CommentarySection({
           });
         },
         upload: (section, dataUrl) =>
-          uploadBlogSheetImage(detail.id, section, dataUrl),
+          uploadBlogSheetImage(detail.id, section, dataUrl, api),
         writeClipboard,
-        countCopy: () => countBlogSheetCopy(detail.id),
+        countCopy: () => countBlogSheetCopy(detail.id, api),
         onProgress: (current, total, reused) =>
           setCopyProgress(
             reused
@@ -575,13 +615,16 @@ export function CommentarySection({
               ))}
             </ul>
             <span>
-              아래 문항 테이블에서 배점은 클릭하여 직접 입력, 단원은 아이콘으로
-              수정 가능합니다.
+              {subject
+                ? subject.fixHint
+                : "아래 문항 테이블에서 배점은 클릭하여 직접 입력, 단원은 아이콘으로 수정 가능합니다."}
             </span>
           </div>
         )}
         {progress}
         {notices}
+        {subject?.notices}
+        {!loading && subject?.fallback}
       </section>
     );
   }
@@ -663,6 +706,7 @@ export function CommentarySection({
       )}
       {progress}
       {notices}
+      {subject?.notices}
       {open && !isStale && isFallback && !loading && (
         <p className={c.notice} data-tone="warning" role="status">
           AI 총평지 생성에 실패하여 규칙 기반 요약으로 대체되었습니다. &quot;AI

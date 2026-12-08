@@ -35,6 +35,10 @@ export interface BlockMeta {
    * 없으면 수학으로 취급 — 영어 시험지에서 축이 전부 0으로 떨어져 블록이 통째로 사라진다.
    */
   subject?: string | null;
+  /**
+   * 지면에 박히는 이름(저자 줄 · 바닥글 · 서명) — 없으면 «오늘수학». 영어 총평지는 «오늘 영어»(2026-12-09).
+   */
+  brand?: string | null;
   schoolName: string | null;
   grade: string;
   analyzedAt: string | null;

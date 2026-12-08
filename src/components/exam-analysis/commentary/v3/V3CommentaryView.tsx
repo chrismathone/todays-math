@@ -28,7 +28,10 @@ import {
   layoutClassName,
   layoutVizClassName,
 } from "@/lib/exam-analysis/commentary-layouts";
-import { getCommentaryCopy } from "@/lib/exam-analysis/commentary-copy";
+import {
+  brandCommentaryCopy,
+  getCommentaryCopy,
+} from "@/lib/exam-analysis/commentary-copy";
 import { resolveBlocks, normalizeTemplate } from "./blocks/resolve";
 
 /** @deprecated 이름 유지용 별칭 — 신규 코드는 BlockMeta 사용 */
@@ -70,7 +73,10 @@ export function V3CommentaryView({
   ]
     .filter(Boolean)
     .join(" ");
-  const copy = getCommentaryCopy(normalized.copyId);
+  const copy = brandCommentaryCopy(
+    getCommentaryCopy(normalized.copyId),
+    meta.brand,
+  );
   // 캡처 캐시가 variant 전환을 놓치지 않게 — data-block-id 는 블록 id 만 담아서
   // 인터뷰(막대)→칩 같이 표현만 바꾸면 3일 캐시가 옛 이미지를 그대로 재사용했다.
   const templateSignature = [

@@ -29,6 +29,7 @@ import {
   knownAiFailureMessage,
   type ExamAnalysisLlm,
 } from "../shared/commentary-llm";
+import type { CommentarySubjectProfile } from "../commentary-profile";
 
 /**
  * 저장 · 응답하는 실패 사유 — 아는 문구만 그대로(`knownAiFailureMessage`), 나머지는 이 한 줄.
@@ -77,6 +78,12 @@ export interface ExtendedAnalysisDeps {
   /** 주변 학교 · 같은 학교 연도 비교 자료 — 없으면 비교 없이 총평을 쓴다 */
   findNearby?: (analysisId: string) => Promise<NearbyComparisonData | null>;
   now?: () => Date;
+  /**
+   * 과목 판(영어 총평지 — 2026-12-09). 시험지 과목과 같을 때만 쓰이고, 그때는 총평(commentary) 하나만 받는다.
+   * 판이 있으면: 미리 만든 메타를 읽지 않고(판의 근거 · 규칙이 두 호출 모두에 들어가게) · 주변 · 연도 비교를 싣지 않는다.
+   * 수학 라우트는 넘기지 않는다 — 수학 흐름은 그대로다.
+   */
+  subjectProfile?: CommentarySubjectProfile;
 }
 
 /** 영어 시험지 — 이 갈래(수학)는 다루지 않는다. 화면 문구에 과목 영문 키를 내지 않는다. */
@@ -165,8 +172,15 @@ export async function runExtendedAnalysis(
   // 과목 — 에이전트 프롬프트 페르소나·라벨 분기용. 없으면 에이전트가 수학으로 폴백한다.
   const subject = analysis.subject ?? null;
 
-  // 이 갈래는 수학만 — 영어 시험지는 어떤 에이전트도 부르지 않는다(영어 총평 · 학습팩은 옮기지 않았다).
-  if (toExamSubjectKey(subject) === "ENGLISH") {
+  // 과목 판이 그 과목 시험지의 총평만 연다 — 판 없이 온 영어 시험지는 어떤 에이전트도 부르지 않는다(학습팩은 옮기지 않았다).
+  const profile =
+    deps.subjectProfile &&
+    toExamSubjectKey(deps.subjectProfile.subject) === toExamSubjectKey(subject)
+      ? deps.subjectProfile
+      : null;
+  const profileOnly =
+    !!profile && agentTypes.every((agentType) => agentType === "commentary");
+  if (toExamSubjectKey(subject) === "ENGLISH" && !profileOnly) {
     return agentTypes.map((agentType) => ({
       agentType,
       result: null,
@@ -298,6 +312,7 @@ export async function runExtendedAnalysis(
   let nearbyComparisonData: NearbyComparisonData | null | undefined;
   if (
     findNearby &&
+    !profile &&
     independentRequested.includes("commentary") &&
     (includeNearby || includeYearCompare)
   ) {
@@ -317,7 +332,7 @@ export async function runExtendedAnalysis(
   // 있으면 commentary 에이전트가 base 인라인 호출 없이 V3 단독 생성 → 속도 ↑ (2026-05-29).
   // 없으면 에이전트가 폴백으로 즉석 base 생성.
   let commentaryMetadata: Record<string, unknown> | undefined;
-  if (independentRequested.includes("commentary")) {
+  if (!profile && independentRequested.includes("commentary")) {
     const metaExt = await store.findExtension(analysisId, "metadata");
     const metaResult = metaExt?.result as Record<string, unknown> | undefined;
     if (metaResult?.isReady && !metaExt?.errorMessage) {
@@ -352,6 +367,9 @@ export async function runExtendedAnalysis(
           ? { metadata: commentaryMetadata }
           : {}),
         ...(agentType === "commentary" && hasExamStats ? { examStats } : {}),
+        ...(agentType === "commentary" && profile
+          ? { commentaryProfile: profile }
+          : {}),
       };
 
       const agentResult = await agent.run(input);
