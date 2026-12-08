@@ -2362,6 +2362,681 @@
           "markdown": "되풀이되는 식을 한 문자로 놓고 인수분해한 다음, 그 문자 자리에 원래 식을 다시 넣어 정리해요. 그리고 $58^2-42^2$은 제곱의 차라서 $58^2-42^2=(58+42)(58-42)=100\\times16=1600$처럼 쉬운 곱 하나로 바뀌어요."
         }
       ]
+    },
+    "01-02": {
+      "sectionSha256": "cc9aa8807d891f765e3e6d4b8f96c3d40c46b5d4ce31468e43cbdd83e6f30355",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "끝없이 이어지는 소수는 분수로 나타낼 수 있을까?",
+          "covers": [],
+          "markdown": "$\\frac{5}{11}$을 소수로 바꿔 볼까? $5$를 $11$로 나누면 어떻게 될까?"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "끝없이 이어지는 소수는 분수로 나타낼 수 있을까?",
+          "covers": [],
+          "markdown": "$0.4545\\cdots$로 끝없이 이어져요. 그런데 $45$가 계속 되풀이돼요."
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "끝없이 이어지는 소수는 분수로 나타낼 수 있을까?",
+          "covers": [
+            "m3-01-02-c1",
+            "m3-01-02-xc3",
+            "m3-01-02-xc4"
+          ],
+          "markdown": "잘 봤어. 마디 $45$가 되풀이되는 순환소수라서 $\\frac{5}{11}=0.\\dot{4}\\dot{5}$로 써. 이렇게 분자와 분모가 모두 정수인 분수로 나타낼 수 있는 수를 **유리수**라고 해. 분모는 $0$이 아니어야 하고, $-4=\\frac{-4}{1}$ 같은 정수나 $0.6=\\frac{3}{5}$ 같은 유한소수도 유리수야."
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "끝없이 이어지는 소수는 분수로 나타낼 수 있을까?",
+          "covers": [],
+          "markdown": "그래도 $0.4545\\cdots$은 끝이 없잖아요. 끝없이 이어지는 소수는 다 분수로 쓸 수 없는 수 아니에요?"
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "끝없이 이어지는 소수는 분수로 나타낼 수 있을까?",
+          "covers": [
+            "m3-01-02-o2",
+            "m3-01-02-a1"
+          ],
+          "markdown": "방금 본 $\\frac{5}{11}=0.\\dot{4}\\dot{5}$가 반례야. 끝없이 이어지는 무한소수라도 마디가 되풀이되는 순환소수는 분수로 쓸 수 있으니 유리수야."
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "끝없이 이어지는 소수는 분수로 나타낼 수 있을까?",
+          "covers": [],
+          "markdown": "그럼 되풀이되는 마디가 아예 없는 소수도 있어요?"
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "끝없이 이어지는 소수는 분수로 나타낼 수 있을까?",
+          "covers": [
+            "m3-01-02-c2",
+            "m3-01-02-xc1"
+          ],
+          "markdown": "있어. $\\sqrt{13}=3.6055\\cdots$은 소수점 아래가 끝없이 이어지는데 되풀이되는 마디가 없어. 이렇게 유리수가 아닌 수를 **무리수**라 하고, 무리수를 소수로 쓰면 순환하지 않는 무한소수가 돼."
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "끝없이 이어지는 소수는 분수로 나타낼 수 있을까?",
+          "covers": [],
+          "markdown": "근호가 붙은 수는 다 무리수예요?"
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "끝없이 이어지는 소수는 분수로 나타낼 수 있을까?",
+          "covers": [
+            "m3-01-02-xc2",
+            "m3-01-02-xc20"
+          ],
+          "markdown": "그렇지 않아. $\\sqrt{64}$는 근호가 있지만 $\\sqrt{64}=8$이라 유리수야. 자연수 $n$에 대하여 $\\sqrt{n}$은 $n$이 제곱인 수, 곧 어떤 자연수의 제곱일 때만 유리수야. $13$은 연속한 두 자연수의 제곱 $9$와 $16$ 사이에 있어서 어떤 자연수의 제곱도 아니니까 $\\sqrt{13}$은 무리수지."
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "끝없이 이어지는 소수는 분수로 나타낼 수 있을까?",
+          "covers": [],
+          "markdown": "그러면 소수는 끝나는 것, 마디가 되풀이되는 것, 되풀이되지 않는 것으로 나뉘겠네요."
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "끝없이 이어지는 소수는 분수로 나타낼 수 있을까?",
+          "covers": [
+            "m3-01-02-c6",
+            "m3-01-02-c3",
+            "m3-01-02-c7"
+          ],
+          "markdown": "맞아. 유한소수와 순환소수는 유리수이고 순환하지 않는 무한소수는 무리수야. 유리수와 무리수를 한데 모아 **실수**라고 하고, 실수는 유리수와 무리수로, 유리수는 다시 정수와 정수가 아닌 유리수로 나뉘어."
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "끝없이 이어지는 소수는 분수로 나타낼 수 있을까?",
+          "covers": [],
+          "markdown": "그럼 유리수이면서 무리수이기도 한 수도 있어요?"
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "끝없이 이어지는 소수는 분수로 나타낼 수 있을까?",
+          "covers": [
+            "m3-01-02-o1",
+            "m3-01-02-xa7"
+          ],
+          "markdown": "없어. 무리수는 처음부터 유리수가 아닌 수로 정했으니 한 수가 둘 다일 수는 없지. 그래서 실수는 모두 유리수와 무리수 가운데 꼭 하나에 들어."
+        },
+        {
+          "turnId": 14,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "실수는 수직선 위 어디에 놓일까?",
+          "covers": [],
+          "markdown": "**실수와 수직선**\n\n점 $A$의 좌표 $1$, $AB=3$, $BC=2$, $\\angle B=90^\\circ$\n\n점 $A$를 중심으로 하고 반지름이 $AC$인 원",
+          "figure": "f1"
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "실수는 수직선 위 어디에 놓일까?",
+          "covers": [],
+          "markdown": "판서 그림을 보자. 모눈 위 직각삼각형 $ABC$에서 빗변 $AC$의 길이는 얼마일까?"
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "실수는 수직선 위 어디에 놓일까?",
+          "covers": [],
+          "markdown": "피타고라스 정리로 $AC=\\sqrt{3^2+2^2}=\\sqrt{13}$이에요."
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "실수는 수직선 위 어디에 놓일까?",
+          "covers": [
+            "m3-01-02-a2",
+            "m3-01-02-xc10",
+            "m3-01-02-xc17"
+          ],
+          "markdown": "맞아. $13$은 어떤 자연수의 제곱도 아니니 빗변의 길이 $\\sqrt{13}$은 유리수가 아니야. 점 $A$를 중심으로 반지름이 $AC$인 원을 그리면, $A$에서 오른쪽으로 $\\sqrt{13}$만큼 간 점 $P$의 좌표는 $1+\\sqrt{13}$, 왼쪽으로 간 점 $Q$의 좌표는 $1-\\sqrt{13}$이야."
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "실수는 수직선 위 어디에 놓일까?",
+          "covers": [],
+          "markdown": "점 $Q$는 원점의 왼쪽에 있네요. 그럼 $1-\\sqrt{13}$은 음수예요?"
+        },
+        {
+          "turnId": 19,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "실수는 수직선 위 어디에 놓일까?",
+          "covers": [
+            "m3-01-02-c4",
+            "m3-01-02-c5",
+            "m3-01-02-xo9",
+            "m3-01-02-xc12"
+          ],
+          "markdown": "그래. $\\sqrt{13}>1$이라 $1-\\sqrt{13}<0$이야. $0$보다 큰 실수는 **양의 실수**로 원점의 오른쪽에, $0$보다 작은 실수는 **음의 실수**로 원점의 왼쪽에 놓여. 유리수에 무리수를 더하거나 빼면 무리수야. $1-\\sqrt{13}$이 유리수라면 $1$에서 그 값을 뺀 $\\sqrt{13}$도 두 유리수의 차라서 유리수가 되는데, $\\sqrt{13}$은 무리수거든. 그래서 $1-\\sqrt{13}$은 음수인 무리수야."
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "실수는 수직선 위 어디에 놓일까?",
+          "covers": [],
+          "markdown": "수직선은 유리수 점만 찍어도 빈 데가 없을 줄 알았는데, $P$ 같은 점도 있었네요."
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "실수는 수직선 위 어디에 놓일까?",
+          "covers": [
+            "m3-01-02-c10",
+            "m3-01-02-xc14",
+            "m3-01-02-xc15"
+          ],
+          "markdown": "그래서 유리수의 점만으로는 수직선을 다 채울 수 없어. 무리수의 점까지 모은 실수의 점으로 수직선이 빈틈없이 채워지고, 서로 다른 두 실수 사이에는 실수가 무수히 많아. $4$와 $5$ 사이에도 $1+\\sqrt{13}$ 같은 무리수가 있지."
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "두 실수의 크기는 어떻게 비교할까?",
+          "covers": [],
+          "markdown": "점 $P$의 좌표 $1+\\sqrt{13}$과 $4$ 가운데 어느 쪽이 클까?"
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "두 실수의 크기는 어떻게 비교할까?",
+          "covers": [],
+          "markdown": "그림에서 $P$가 $B$보다 오른쪽에 있으니까 $1+\\sqrt{13}$이 더 커요."
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "두 실수의 크기는 어떻게 비교할까?",
+          "covers": [
+            "m3-01-02-c8"
+          ],
+          "markdown": "그림 없이도 빼서 가를 수 있어. $(1+\\sqrt{13})-4=\\sqrt{13}-3$이고 $\\sqrt{13}>\\sqrt{9}=3$이니 $\\sqrt{13}-3>0$이라서 $1+\\sqrt{13}>4$야. 두 실수 $a$, $b$에서 $a-b>0$이면 $a>b$, $a-b<0$이면 $a<b$야."
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "두 실수의 크기는 어떻게 비교할까?",
+          "covers": [],
+          "markdown": "그럼 $\\sqrt{13}>3$이니까 $\\sqrt{13}-1$도 $3$보다 크겠네요."
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "두 실수의 크기는 어떻게 비교할까?",
+          "covers": [
+            "m3-01-02-a3"
+          ],
+          "markdown": "한쪽에서만 $1$을 빼면 크기가 그대로인지 알 수 없어. 차를 보면 $(\\sqrt{13}-1)-3=\\sqrt{13}-4$이고 $\\sqrt{13}<\\sqrt{16}=4$라 음수야. 그래서 $\\sqrt{13}-1<3$이지."
+        },
+        {
+          "turnId": 27,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "두 실수의 크기는 어떻게 비교할까?",
+          "covers": [],
+          "markdown": "차가 $0$이면요? $a-b=0$이어도 $a$와 $b$는 다른 수일 수 있지 않아요?"
+        },
+        {
+          "turnId": 28,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "두 실수의 크기는 어떻게 비교할까?",
+          "covers": [
+            "m3-01-02-o3"
+          ],
+          "markdown": "$a-b=0$의 양변에 $b$를 더하면 $a=b$가 돼. 차가 $0$이면 두 수는 같은 수야."
+        },
+        {
+          "turnId": 29,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "두 실수의 크기는 어떻게 비교할까?",
+          "covers": [],
+          "markdown": "**제곱근표**\n\n수 $12$, $13$, $14$의 줄과 $0$, $1$, $2$, $3$의 칸",
+          "figure": "f2"
+        },
+        {
+          "turnId": 30,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "두 실수의 크기는 어떻게 비교할까?",
+          "covers": [
+            "m3-01-02-c9",
+            "m3-01-02-xc5",
+            "m3-01-02-xc9"
+          ],
+          "markdown": "어림값이 필요하면 **제곱근표**를 봐. $1.00$부터 $99.9$까지 수의 양의 제곱근 어림값을 늘어놓은 표야. 판서에 보인 부분에서는 줄 머리가 수의 정수 부분, 칸 머리가 소수 첫째 자리라서 $13$의 줄과 $2$의 칸은 $13+0.2=13.2$를 가리켜. 그래서 $13$의 줄과 $0$의 칸에서 $\\sqrt{13}$의 어림값 $3.606$을, $2$의 칸에서 $\\sqrt{13.2}$의 어림값 $3.633$을 읽어. 그러면 $1+\\sqrt{13}$은 약 $4.606$이라 $4$보다 크다는 것도 다시 확인돼."
+        },
+        {
+          "turnId": 31,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "두 실수의 크기는 어떻게 비교할까?",
+          "covers": [],
+          "markdown": "마지막으로 정리하자. $\\sqrt{13}$이 무리수인 까닭을 말하고, $1-\\sqrt{13}$이 양의 실수인지 음의 실수인지 가려 볼래?"
+        },
+        {
+          "turnId": 32,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "두 실수의 크기는 어떻게 비교할까?",
+          "covers": [],
+          "markdown": "$13$은 $9$와 $16$ 사이에 있어 어떤 자연수의 제곱도 아니라서 $\\sqrt{13}$은 분수로 나타낼 수 없는 무리수예요. 또 $\\sqrt{13}>1$이라 $1-\\sqrt{13}<0$이니까 음의 실수이고, 수직선에서 원점의 왼쪽에 있어요."
+        }
+      ]
+    },
+    "01-03": {
+      "sectionSha256": "12bea6b37f54b949bfc00e11ec0598ea01d2f86c8c38b2a0e6aff7db3694038f",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "근호끼리 곱하거나 나누면 어떻게 될까?",
+          "covers": [],
+          "markdown": "이번에는 근호가 있는 수끼리 계산해 보자. $\\sqrt{2}\\times\\sqrt{7}$을 근호 하나로 쓸 수 있을까? 먼저 이 곱을 제곱해 볼래?"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "근호끼리 곱하거나 나누면 어떻게 될까?",
+          "covers": [],
+          "markdown": "$(\\sqrt{2}\\times\\sqrt{7})^2=(\\sqrt{2})^2\\times(\\sqrt{7})^2=2\\times7=14$예요. 두 수가 다 양수라서 곱도 양수고요."
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "근호끼리 곱하거나 나누면 어떻게 될까?",
+          "covers": [
+            "m3-01-03-c1",
+            "m3-01-03-c2"
+          ],
+          "markdown": "그러니까 $\\sqrt{2}\\times\\sqrt{7}$은 제곱해서 $14$가 되는 양수, 곧 $\\sqrt{2}\\times\\sqrt{7}=\\sqrt{14}$야. $a>0$, $b>0$일 때 근호 안의 수끼리 곱해 $\\sqrt{a}\\times\\sqrt{b}=\\sqrt{ab}$로 쓰는 것이 **제곱근의 곱셈**이고, **제곱근의 나눗셈**도 $\\sqrt{a}\\div\\sqrt{b}=\\sqrt{\\frac{a}{b}}$라서 $\\sqrt{14}\\div\\sqrt{2}=\\sqrt{7}$이야."
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "example",
+          "lessonTitle": "근호끼리 곱하거나 나누면 어떻게 될까?",
+          "covers": [],
+          "markdown": "그럼 $\\sqrt{5}\\times\\sqrt{45}=\\sqrt{225}=15$예요. $225=15^2$이니까요. 무리수끼리 곱했는데 자연수가 나왔네요."
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "근호끼리 곱하거나 나누면 어떻게 될까?",
+          "covers": [
+            "m3-01-03-o1",
+            "m3-01-03-a1"
+          ],
+          "markdown": "잘 봤어. 근호 안의 두 수의 곱이 자연수의 제곱이면 근호를 벗길 수 있어서 두 제곱근의 곱이 자연수가 돼. 그런데 $\\sqrt{45}$는 혼자서도 더 간단히 쓸 수 있어. 어떻게 하면 될까?"
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "근호끼리 곱하거나 나누면 어떻게 될까?",
+          "covers": [],
+          "markdown": "$45=3\\times15$니까 $3$을 근호 밖으로 꺼내서 $3\\sqrt{15}$로 쓰면 되나요?"
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "근호끼리 곱하거나 나누면 어떻게 될까?",
+          "covers": [
+            "m3-01-03-c3",
+            "m3-01-03-o2",
+            "m3-01-03-xc4"
+          ],
+          "markdown": "$45=3\\times15$로 나눈 뒤 안에 있는 $3$을 그대로 꺼낼 수는 없어. $45=3^2\\times5$에서 제곱인 인수 $3^2$을 골라 그 양의 제곱근 $3$을 근호 밖에 적고, $5$는 근호 안에 남겨서 $\\sqrt{45}=\\sqrt{3^2\\times5}=\\sqrt{3^2}\\times\\sqrt{5}=3\\sqrt{5}$야. $3\\sqrt{15}$는 제곱하면 $(3\\sqrt{15})^2=9\\times15=135$라서 $\\sqrt{45}$와 달라."
+        },
+        {
+          "turnId": 8,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "근호끼리 곱하거나 나누면 어떻게 될까?",
+          "covers": [],
+          "markdown": "**제곱근의 곱셈과 나눗셈**\n\n$\\sqrt{a}\\times\\sqrt{b}=\\sqrt{ab}$, $\\sqrt{a}\\div\\sqrt{b}=\\sqrt{\\frac{a}{b}}$ ($a>0$, $b>0$)\n\n$\\sqrt{a^2b}=a\\sqrt{b}$ ($a>0$, $b>0$) : 제곱인 인수 $a^2$을 골라 그 양의 제곱근 $a$를 근호 밖에 적는다\n\n$\\sqrt{45}=\\sqrt{3^2\\times5}=\\sqrt{3^2}\\times\\sqrt{5}=3\\sqrt{5}$"
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "분모에 근호가 있으면 어떻게 고칠까?",
+          "covers": [],
+          "markdown": "이번엔 $\\frac{10}{\\sqrt{5}}$을 보자. 분모가 무리수인데, 분모를 유리수로 바꿀 수 있을까?"
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "분모에 근호가 있으면 어떻게 고칠까?",
+          "covers": [],
+          "markdown": "$\\sqrt{5}\\times\\sqrt{5}=5$니까 분모에 $\\sqrt{5}$를 곱하면 될 것 같아요. 값이 안 바뀌려면 분자에도 곱해야겠죠?"
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "분모에 근호가 있으면 어떻게 고칠까?",
+          "covers": [
+            "m3-01-03-c4",
+            "m3-01-03-xc5",
+            "m3-01-03-xc8"
+          ],
+          "markdown": "그렇지. 분자와 분모에 같은 $\\sqrt{5}$를 곱하는 건 $1$을 곱하는 셈이라 값은 그대로야. $\\frac{10}{\\sqrt{5}}=\\frac{10\\times\\sqrt{5}}{\\sqrt{5}\\times\\sqrt{5}}=\\frac{10\\sqrt{5}}{5}=2\\sqrt{5}$처럼 분자와 분모에 $0$이 아닌 같은 수를 곱해 분모를 유리수로 바꾸는 것을 **분모의 유리화**라고 해."
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "분모에 근호가 있으면 어떻게 고칠까?",
+          "covers": [],
+          "markdown": "그런데 $2\\sqrt{5}$에는 아직 근호가 남아 있어요. 덜 한 거 아니에요?"
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "분모에 근호가 있으면 어떻게 고칠까?",
+          "covers": [
+            "m3-01-03-o3"
+          ],
+          "markdown": "다 한 거야. 유리화는 분모만 유리수로 바꾸는 일이라, 유리화한 뒤에도 분자에는 근호가 남을 수 있어."
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "근호가 있는 식은 어떻게 더하고 뺄까?",
+          "covers": [],
+          "markdown": "이제 덧셈이야. $2\\sqrt{7}+4\\sqrt{7}$은 어떻게 계산할까?"
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "근호가 있는 식은 어떻게 더하고 뺄까?",
+          "covers": [],
+          "markdown": "$\\sqrt{7}$을 문자처럼 보면 $2x+4x=6x$와 같으니까 $6\\sqrt{7}$이에요."
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "근호가 있는 식은 어떻게 더하고 뺄까?",
+          "covers": [
+            "m3-01-03-c5",
+            "m3-01-03-xc6"
+          ],
+          "markdown": "맞아. 근호 안의 수가 같은 항끼리는 동류항처럼 묶어서 $2\\sqrt{7}+4\\sqrt{7}=(2+4)\\sqrt{7}=6\\sqrt{7}$로 계산해. 이것이 **제곱근의 덧셈과 뺄셈**이고, 근호 안의 수는 그대로 둬. 일반적으로 $a\\ge0$이면 $m\\sqrt{a}+n\\sqrt{a}=(m+n)\\sqrt{a}$야. 이 덧셈 공식은 $a=0$이면 양변이 모두 $0$이라 그대로 성립해. 나눗셈에서는 나누는 수가 $0$이면 안 되는 것과 달라."
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "근호가 있는 식은 어떻게 더하고 뺄까?",
+          "covers": [],
+          "markdown": "괄호가 있는 $\\sqrt{2}(\\sqrt{7}+3)$은 어떻게 풀어요?"
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "근호가 있는 식은 어떻게 더하고 뺄까?",
+          "covers": [
+            "m3-01-03-c6"
+          ],
+          "markdown": "근호로 나타낸 수도 실수라서 **분배법칙** $a(b+c)=ab+ac$가 그대로 성립해. 괄호 안의 각 항에 곱하면 $\\sqrt{2}(\\sqrt{7}+3)=\\sqrt{14}+3\\sqrt{2}$야."
+        },
+        {
+          "turnId": 19,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "근호가 있는 식은 어떻게 더하고 뺄까?",
+          "covers": [],
+          "markdown": "곱셈에서 $\\sqrt{2}\\times\\sqrt{7}=\\sqrt{14}$였으니까, 덧셈도 $\\sqrt{2}+\\sqrt{7}=\\sqrt{9}=3$이겠네요."
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "근호가 있는 식은 어떻게 더하고 뺄까?",
+          "covers": [
+            "m3-01-03-c7",
+            "m3-01-03-xc19"
+          ],
+          "markdown": "곱셈 규칙을 덧셈에 그대로 쓸 수는 없어. $\\sqrt{4}+\\sqrt{9}=2+3=5$인데 $\\sqrt{4+9}=\\sqrt{13}$이고 $5=\\sqrt{25}$라서 둘은 달라. 그래서 $\\sqrt{2}+\\sqrt{7}$은 $\\sqrt{9}$가 아니고, 근호 안이 달라 더 묶을 수 없어."
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "근호가 있는 식은 어떻게 더하고 뺄까?",
+          "covers": [],
+          "markdown": "그럼 $\\sqrt{63}-\\sqrt{7}$은요? 근호 안끼리 빼서 $\\sqrt{56}$ 아닌가요?"
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "근호가 있는 식은 어떻게 더하고 뺄까?",
+          "covers": [
+            "m3-01-03-a2",
+            "m3-01-03-xc12"
+          ],
+          "markdown": "근호 안의 수끼리는 뺄 수 없어. 먼저 $\\sqrt{63}=\\sqrt{3^2\\times7}=3\\sqrt{7}$로 간단히 하면 근호 안이 같아져서 $\\sqrt{63}-\\sqrt{7}=3\\sqrt{7}-\\sqrt{7}=2\\sqrt{7}$이야."
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "example",
+          "lessonTitle": "근호가 있는 식은 어떻게 더하고 뺄까?",
+          "covers": [],
+          "markdown": "분수로 된 항이 섞인 $\\sqrt{45}-\\frac{10}{\\sqrt{5}}$은요?"
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "근호가 있는 식은 어떻게 더하고 뺄까?",
+          "covers": [
+            "m3-01-03-a3",
+            "m3-01-03-xc23"
+          ],
+          "markdown": "이 식에서는 분모를 먼저 유리화하면 근호 안이 같은 두 항으로 고칠 수 있어. 유리화해서 $\\frac{10}{\\sqrt{5}}=2\\sqrt{5}$로, $\\sqrt{45}$도 $\\sqrt{45}=3\\sqrt{5}$로 고쳐. 근호 안이 같아졌으니 $\\sqrt{45}-\\frac{10}{\\sqrt{5}}=3\\sqrt{5}-2\\sqrt{5}=\\sqrt{5}$야."
+        },
+        {
+          "turnId": 25,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "근호가 있는 식은 어떻게 더하고 뺄까?",
+          "covers": [],
+          "markdown": "**제곱근의 덧셈과 뺄셈**\n\n$m\\sqrt{a}+n\\sqrt{a}=(m+n)\\sqrt{a}$ ($a\\ge0$)\n\n근호 안이 다르면 먼저 간단히 하거나 분모를 유리화한다.\n\n$\\sqrt{a}+\\sqrt{b}$와 $\\sqrt{a+b}$는 다르다 ($a>0$, $b>0$)"
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "근호가 있는 식은 어떻게 더하고 뺄까?",
+          "covers": [],
+          "markdown": "마지막으로 정리하자. $\\sqrt{2}\\times\\sqrt{7}$과 $\\sqrt{2}+\\sqrt{7}$이 어떻게 다른지 말하고, $\\frac{10}{\\sqrt{5}}$의 분모를 유리화해 볼래?"
+        },
+        {
+          "turnId": 27,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "근호가 있는 식은 어떻게 더하고 뺄까?",
+          "covers": [],
+          "markdown": "곱은 근호 안끼리 곱해서 $\\sqrt{2}\\times\\sqrt{7}=\\sqrt{14}$지만, 합 $\\sqrt{2}+\\sqrt{7}$은 근호 안이 달라서 하나로 묶을 수 없어요. $\\frac{10}{\\sqrt{5}}$은 분자와 분모에 $\\sqrt{5}$를 곱하면 $\\frac{10\\sqrt{5}}{5}=2\\sqrt{5}$예요."
+        }
+      ]
     }
   }
 }
