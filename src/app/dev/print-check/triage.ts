@@ -1173,6 +1173,32 @@ export const TRIAGE: Record<string, TriageEntry> = {
     remainder:
       "칠판 위 글자 · 수식이 번지지 않고 읽히는가 · 흑백에서 두 학생 말풍선이 갈리는가",
   },
+  "textbook-theme-user-colors-20261208": {
+    verdict: "실물",
+    sheet: "textbook",
+    line: "고른 색의 말풍선 · 칠판 · 개념 상자가 종이에서 갈리고 읽힌다",
+    prep: "«바다» + 칸마다 하나씩 바꿔 만든 교재의 개념 설명 · 개념 정리 · 유형 문제 쪽을 컬러로 출력",
+    how: "코드로 끝낸 것: `textbookThemeRender.test.ts`(Chromium)가 변수 판과 박힌 판의 블록 자리 · 높이 · 계산된 색이 같음(기본색은 바이트까지 같음)을 재고, 대비 4.5:1 미만은 화면 · 서버가 둘 다 거절한다(`textbookQuickCreateLayout.test.ts`). 종이에만 남는 것: 옅은 바탕(말풍선 · 개념 상자)이 프린터에서 사라지지 않는가 · 고른 색끼리 갈리는가.",
+    paper: [3],
+    remainder: "옅은 바탕 말풍선 · 개념 상자가 종이에서 보이고 서로 갈리는가",
+  },
+  "textbook-theme-mono-20261208": {
+    verdict: "실물",
+    sheet: "textbook",
+    line: "«흑백 인쇄» 묶음의 두 학생 말풍선 · 칠판 · 개념 상자가 흑백에서 갈린다",
+    prep: "«흑백 인쇄»로 만든 교재의 같은 쪽을 흑백 레이저로 출력",
+    how: "코드로 끝낸 것: `textbookThemeRender.test.ts` 가 흑백 묶음에서 블록마다 자리 · 높이가 기본색과 같음을 잰다. 종이에만 남는 것: 회색 단계(#eeeeee · #d9d9d9 · #f0f0f0)가 프린터에서 갈리는가 · #333333 칠판의 분필 글자.",
+    paper: [3],
+    remainder:
+      "흑백에서 두 학생 말풍선 · 개념 상자 바탕이 갈리고 칠판 글자가 읽히는가",
+  },
+  "textbook-component-order-20261208": {
+    verdict: "내부",
+    sheet: "textbook",
+    line: "차례를 바꾼 교재가 모든 소단원 · 목차 · 학습 안내에서 바꾼 차례다",
+    prep: "«유형·실전 문제»를 맨 앞으로 옮겨 만든 교재",
+    how: "`textbookQuickCreateOrder.test.ts` 가 저장된 교재에서 잰다: 소단원마다 보낸 차례 · 문제 번호도 그 차례 · «대화 읽기 확인»을 «개념 설명» 앞에 두면 쓰기 전에 거절 · 책 앞과 색인이 보낸 차례(목차는 맨 앞) · 학습 안내의 활동 차례 · 차례를 보내지 않으면 지금 차례 · 교재가 차례를 지닌다. 쪽 번호 · 목차는 지금 조판기가 그대로 매긴다(새 지면 모양이 없다).",
+  },
 };
 
 /** 확인표 한 줄에 묶인 항목 id — 표에 적힌 차례대로. `extra` 면 덤(선택)만. */

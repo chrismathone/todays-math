@@ -64,6 +64,10 @@ import {
   type UnitRow,
 } from "./quickCreate/context";
 import { prependDialogue } from "./quickCreate/dialogue";
+import {
+  orderFrontMatter,
+  orderLessonBlocks,
+} from "./quickCreate/componentOrder";
 import { appendErrorCheck } from "./quickCreate/errorCheck";
 import { appendFrontMatter } from "./quickCreate/frontMatter";
 import { appendPreparation } from "./quickCreate/preparation";
@@ -102,7 +106,7 @@ export function quickCreateSemester(
   }
   return null;
 }
-async function scopedUnits(
+export async function scopedUnits(
   sql: TextbookSql,
   scope: QuickCreateScope,
   lock = false,
@@ -218,6 +222,7 @@ export async function createQuickTextbook(
           },
           videoPolicy: "optional",
           studentSolutionPolicy: "never",
+          ...(input.theme ? { theme: input.theme } : {}),
         });
         await tx.execute(
           `INSERT INTO "textbook" ("id", "user_id", "school_level", "grade", "semester", "volume", "volume_count", "display_code", "title", "updated_at")
@@ -306,6 +311,7 @@ export async function createQuickTextbook(
           },
         };
         appendFrontMatter(ctx);
+        orderFrontMatter(ctx);
         for (const unit of units) {
           if (ctx.chapter !== unit.chapter) {
             if (ctx.chapter) appendRest(ctx);
@@ -343,6 +349,7 @@ export async function createQuickTextbook(
           appendConceptAndRecall(ctx, lesson);
           await prependDialogue(ctx, lesson);
           await appendProblemStages(ctx, lesson);
+          orderLessonBlocks(ctx, section);
           splitLargeAutomaticLesson(ctx, section);
           if (!section.blocks.length)
             sections.splice(sections.indexOf(section), 1);

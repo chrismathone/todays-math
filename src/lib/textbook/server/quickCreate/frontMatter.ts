@@ -9,6 +9,7 @@ import { getConceptIndex, keyOf, type QuickCreateAssembly } from "./context";
 import { reviewedQuestionMode } from "@/lib/concept-blank/questions";
 import { invalid } from "../errors";
 import { wantsConceptFamily } from "./conceptRecall";
+import { bookActivityOrder, requestedComponentOrder } from "./componentOrder";
 
 /** Learning guide, plan and question log, filed under their own outline unit. */
 export function appendFrontMatter(ctx: QuickCreateAssembly): void {
@@ -44,7 +45,11 @@ export function appendFrontMatter(ctx: QuickCreateAssembly): void {
       addSection(
         "학습 안내",
         "auto-learning-guide",
-        selectedLearningGuide(components, questionModes.has(true)),
+        selectedLearningGuide(
+          components,
+          questionModes.has(true),
+          bookOrderOf(ctx),
+        ),
       );
     if (components.learningPlan) {
       const blocks = [];
@@ -79,4 +84,10 @@ export function appendFrontMatter(ctx: QuickCreateAssembly): void {
         ),
       ]);
   }
+}
+
+/** The guide lists activities in the order the book prints them, once an order is chosen. */
+function bookOrderOf(ctx: QuickCreateAssembly) {
+  const order = requestedComponentOrder(ctx);
+  return order ? bookActivityOrder(order) : undefined;
 }

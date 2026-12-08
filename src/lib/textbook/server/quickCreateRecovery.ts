@@ -219,6 +219,8 @@ export { ACTIVITY_LABELS } from "../activities";
 export function selectedLearningGuide(
   components: QuickCreateComponents,
   questionMode = false,
+  /** The book's activity order (구성 확인). Absent: the guide's own order, as before. */
+  bookOrder?: readonly string[],
 ): ManuscriptBlock[] {
   const instructions: Partial<Record<TextbookActivity, string>> = {
     unitIntro: "단원 질문과 목표를 읽고 궁금한 점을 기록하세요.",
@@ -263,6 +265,14 @@ export function selectedLearningGuide(
       "학습 안내",
       Object.entries(instructions)
         .filter(([key]) => components[key as TextbookActivity])
+        .map((entry, index) => ({ entry, index }))
+        .sort((a, b) =>
+          bookOrder
+            ? rankIn(bookOrder, a.entry[0]) - rankIn(bookOrder, b.entry[0]) ||
+              a.index - b.index
+            : 0,
+        )
+        .map(({ entry }) => entry)
         .map(
           ([key, value], index) =>
             `${index + 1}. **${questionMode ? (({ termRecall: "개념 질문", clozeRecall: "빈칸 문항", sentenceRecall: "책 없이 답 쓰기", conceptMap: "단원 개념 확인 모음" } as Partial<Record<TextbookActivity, string>>)[key as TextbookActivity] ?? ACTIVITY_LABELS[key as TextbookActivity]) : ACTIVITY_LABELS[key as TextbookActivity]}** · ${value}`,
@@ -271,6 +281,11 @@ export function selectedLearningGuide(
     ),
   ];
 }
+
+const rankIn = (order: readonly string[], key: string) => {
+  const at = order.indexOf(key);
+  return at < 0 ? order.length : at;
+};
 
 export function referenceActivityBlocks(
   activity: "tableOfContents" | "conceptIndex" | "typeIndex",

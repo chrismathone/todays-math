@@ -710,22 +710,25 @@ describe("lessons and the page's helpers", () => {
       rule(
         '.tb-dialogue.tb-dialogue-atlas.tb-speaker-student[data-dialogue-cast="student2"]',
       ),
-    ).toBe("--tb-dialogue-edge:#bcd6e8");
+    ).toBe("--tb-dialogue-edge:var(--tb-student2-line,#bcd6e8)");
     expect(
       rule(
         '.tb-dialogue.tb-dialogue-atlas.tb-speaker-student[data-dialogue-cast="student2"] .tb-bubble',
       ),
-    ).toBe("background:#dcedf8;border-color:var(--tb-dialogue-edge)");
+    ).toBe(
+      "background:var(--tb-student2-bubble,#dcedf8);border-color:var(--tb-dialogue-edge)",
+    );
     expect(rule(".tb-dialogue.tb-dialogue-atlas .tb-bubble:before")).toContain(
       "background:inherit",
     );
     // The board is a chalkboard in a wooden frame, printed with its colours.
     const board = rule(".tb-dialogue-board")!;
     for (const part of [
-      "background:#2e4a3b",
+      // Colours are theme variables (교재 만들기 «구성 확인»); the fallback is the chalkboard.
+      "background:var(--tb-board-bg,#2e4a3b)",
       "border:0",
-      "box-shadow:inset 0 0 0 .25mm #00000040,0 0 0 3pt #9a7550,0 .7mm 0 3pt #7d5c3c",
-      "color:#f4f2e8",
+      "box-shadow:inset 0 0 0 .25mm #00000040,0 0 0 3pt var(--tb-board-frame,#9a7550),0 .7mm 0 3pt var(--tb-board-ledge,#7d5c3c)",
+      "color:var(--tb-board-ink,#f4f2e8)",
       "-webkit-print-color-adjust:exact",
       "print-color-adjust:exact",
     ])
@@ -734,7 +737,7 @@ describe("lessons and the page's helpers", () => {
       "font-size:8.5pt;font-weight:700",
     );
     expect(rule(".tb-dialogue-board>.tb-board-title")).toContain(
-      "color:#f3dd8a",
+      "color:var(--tb-board-title,#f3dd8a)",
     );
     expect(rule(".tb-dialogue-board strong")).toBe("color:#fff");
     expect(DIALOGUE_CSS).not.toContain(".tb-board-title>i");
