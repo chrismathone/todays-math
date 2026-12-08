@@ -8872,6 +8872,566 @@
           "purpose": "check-answer"
         }
       ]
+    },
+    "05-05": {
+      "sectionSha256": "53fdcee32151a5da0263c6bbaa2f094f2f5764b0b4967f616074b8725db012e9",
+      "blocks": [
+        {
+          "kind": "board",
+          "blockId": "l1",
+          "lessonTitle": "동위각과 엇각은 어디에 있을까?",
+          "covers": [],
+          "markdown": "**동위각과 엇각**\n\n직선 $l$, $m$과 두 직선을 가로지르는 직선 $n$",
+          "figure": "f1"
+        },
+        {
+          "kind": "say",
+          "blockId": "l2",
+          "lessonTitle": "동위각과 엇각은 어디에 있을까?",
+          "covers": [
+            "m1-05-05-xc5",
+            "m1-05-05-c1",
+            "m1-05-05-xc1"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "판서에서 직선 $n$은 두 직선 $l$, $m$과 서로 다른 두 점에서 만나. 교점마다 각이 $4$개씩 생기니까 모두 $8$개야.\n\n이 여덟 각 가운데 $\\angle a$와 $\\angle e$처럼 두 교점에서 차지한 자리가 서로 같은 두 각을 **동위각**이라고 해. 직선 $n$을 기준으로 같은 쪽, 두 직선 $l$, $m$을 기준으로도 각각 같은 쪽에 놓인 짝이지. $\\angle b$와 $\\angle f$, $\\angle c$와 $\\angle g$, $\\angle d$와 $\\angle h$도 동위각이야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l3",
+          "lessonTitle": "동위각과 엇각은 어디에 있을까?",
+          "covers": [
+            "m1-05-05-c2",
+            "m1-05-05-xc2"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "이번엔 $l$과 $m$ 사이, 곧 두 직선의 안쪽에 있는 $\\angle c$, $\\angle d$, $\\angle e$, $\\angle f$를 봐. 이 가운데 직선 $n$을 사이에 두고 서로 반대쪽에 엇갈려 놓인 $\\angle c$와 $\\angle e$, $\\angle d$와 $\\angle f$를 **엇각**이라고 해."
+        },
+        {
+          "kind": "say",
+          "blockId": "l4",
+          "lessonTitle": "동위각과 엇각은 어디에 있을까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "동위각은 자리가 같으니까 크기도 늘 같은 거죠?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l5",
+          "lessonTitle": "동위각과 엇각은 어디에 있을까?",
+          "covers": [
+            "m1-05-05-o1",
+            "m1-05-05-xc6",
+            "m1-05-05-xo8"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "아니야. 동위각은 자리로 붙인 이름일 뿐이야. 판서의 $l$과 $m$은 평행하지 않아서 동위각인 $\\angle a$와 $\\angle e$의 크기가 달라. 두 직선이 평행하지 않아도 동위각은 있지만, 그때는 크기가 같지 않아."
+        },
+        {
+          "kind": "board",
+          "blockId": "l6",
+          "lessonTitle": "평행하면 어떤 각이 같을까?",
+          "covers": [],
+          "markdown": "**평행선의 성질**\n\n$l\\parallel m$",
+          "figure": "f2"
+        },
+        {
+          "kind": "say",
+          "blockId": "l7",
+          "lessonTitle": "평행하면 어떤 각이 같을까?",
+          "covers": [
+            "m1-05-05-c3",
+            "m1-05-05-o2",
+            "m1-05-05-xc3",
+            "m1-05-05-xc4"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "이번 판서는 $l\\parallel m$이고, 각의 이름과 자리는 앞의 판서와 같아. 두 직선이 평행할 때에는 $n$과 만나 생기는 동위각끼리 크기가 같고, 엇각끼리도 크기가 같아. 이것이 **평행선의 성질**이야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l8",
+          "lessonTitle": "평행하면 어떤 각이 같을까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "$\\angle a=58^\\circ$이면 $\\angle e$와 $\\angle f$는 어떻게 구해요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l9",
+          "lessonTitle": "평행하면 어떤 각이 같을까?",
+          "covers": [
+            "m1-05-05-a1",
+            "m1-05-05-xc7",
+            "m1-05-05-xc12"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "$\\angle e$는 $\\angle a$의 동위각이라 $58^\\circ$야. $\\angle f$는 $\\angle e$와 이웃해 함께 평각을 이루니까 $180^\\circ$에서 빼면 돼.\n\n또 $\\angle c$는 $\\angle a$의 맞꼭지각이라 $58^\\circ$인데, 이 값은 엇각 $\\angle e$와 같아. 동위각 $\\angle a$와 $\\angle e$ 가운데 두 직선의 바깥쪽에 있는 $\\angle a$를 그 맞꼭지각 $\\angle c$로 바꾸면 안쪽의 엇각 $\\angle c$와 $\\angle e$가 되니까, 동위각이 같으면 엇각도 같은 거야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l10",
+          "lessonTitle": "평행하면 어떤 각이 같을까?",
+          "covers": [],
+          "lines": [
+            "$180^\\circ-58^\\circ=122^\\circ$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l11",
+          "lessonTitle": "평행하면 어떤 각이 같을까?",
+          "covers": [
+            "m1-05-05-c5",
+            "m1-05-05-xc9"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "안쪽에서 같은 쪽에 놓인 $\\angle d$와 $\\angle e$를 보자. $\\angle d$도 $\\angle a$와 이웃해 $122^\\circ$야.\n\n$\\angle d$와 $\\angle a$를 더하면 평각이고, $l\\parallel m$이면 $\\angle a$와 $\\angle e$가 같으니까 언제나 합이 평각이 돼. 그래서 평행한 두 직선 사이에서 가로지르는 직선의 같은 쪽에 놓인 안쪽 두 각은 크기의 합이 $180^\\circ$야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l12",
+          "lessonTitle": "평행하면 어떤 각이 같을까?",
+          "covers": [],
+          "lines": [
+            "$122^\\circ+58^\\circ=180^\\circ$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l13",
+          "lessonTitle": "평행하면 어떤 각이 같을까?",
+          "covers": [
+            "m1-05-05-a2"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "이번에는 $l\\parallel m$에서 엇각인 $\\angle c$와 $\\angle e$가 각각 $(4x-2)^\\circ$, $(2x+36)^\\circ$라고 하자. 두 식은 각의 크기라서 값이 $0$보다 크고 $180$보다 작아야 해.\n\n평행하면 엇각의 크기가 같으니까 두 식을 같다고 놓아."
+        },
+        {
+          "kind": "math",
+          "blockId": "l14",
+          "lessonTitle": "평행하면 어떤 각이 같을까?",
+          "covers": [],
+          "lines": [
+            "$4x-2=2x+36$",
+            "$2x=38$",
+            "$x=19$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l15",
+          "lessonTitle": "평행하면 어떤 각이 같을까?",
+          "covers": [
+            "m1-05-05-a2"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "$x=19$이면 두 각은 $74^\\circ$야. 따로 확인해 보자."
+        },
+        {
+          "kind": "steps",
+          "blockId": "l16",
+          "lessonTitle": "평행하면 어떤 각이 같을까?",
+          "covers": [],
+          "items": [
+            "① 범위를 검사하면 $0<74<180$이라 각의 크기가 될 수 있다.",
+            "② 처음 조건과 대조하면 $4\\times19-2=2\\times19+36=74$로 두 엇각이 같다."
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l17",
+          "lessonTitle": "두 직선이 평행한지 어떻게 알까?",
+          "covers": [
+            "m1-05-05-c4",
+            "m1-05-05-o3",
+            "m1-05-05-xc8",
+            "m1-05-05-xc11"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "거꾸로 생각해 보자. 한 직선이 두 직선과 서로 다른 두 점에서 만날 때, 동위각이나 엇각 가운데 한 쌍만 크기가 같아도 두 직선은 평행해.\n\n그래서 엇각의 크기가 다르면 두 직선은 평행하지 않아. 평행하다면 엇각이 같아야 하거든. 첫 판서의 $l$, $m$에서 엇각 $\\angle c$와 $\\angle e$의 크기가 다른 것도 그래서야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l18",
+          "lessonTitle": "두 직선이 평행한지 어떻게 알까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "$\\angle a$와 $\\angle g$가 둘 다 $63^\\circ$로 재어지면 평행한가요? 둘은 동위각도 엇각도 아닌데요."
+        },
+        {
+          "kind": "say",
+          "blockId": "l19",
+          "lessonTitle": "두 직선이 평행한지 어떻게 알까?",
+          "covers": [
+            "m1-05-05-xc15",
+            "m1-05-05-xc19"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "$\\angle g$의 맞꼭지각 $\\angle e$도 $63^\\circ$야. 그러면 동위각인 $\\angle a$와 $\\angle e$의 크기가 같으니까 $l\\parallel m$이야. 바로 보이지 않으면 이렇게 맞꼭지각을 거쳐 같은 크기의 각을 옮기면 돼."
+        },
+        {
+          "kind": "board",
+          "blockId": "l20",
+          "lessonTitle": "꺾인 선이 있으면 어떻게 할까?",
+          "covers": [],
+          "markdown": "**보조선 긋기**\n\n$l\\parallel m$\n\n$34^\\circ$, $47^\\circ$",
+          "figure": "f3"
+        },
+        {
+          "kind": "say",
+          "blockId": "l21",
+          "lessonTitle": "꺾인 선이 있으면 어떻게 할까?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "판서처럼 평행한 두 직선 사이의 점 $P$에서 선이 꺾여 있으면 $\\angle APB$와 짝이 되는 동위각이나 엇각이 바로 보이지 않아."
+        },
+        {
+          "kind": "say",
+          "blockId": "l22",
+          "lessonTitle": "꺾인 선이 있으면 어떻게 할까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "그럼 두 각의 차인 $47^\\circ-34^\\circ=13^\\circ$ 아니에요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l23",
+          "lessonTitle": "꺾인 선이 있으면 어떻게 할까?",
+          "covers": [
+            "m1-05-05-c6",
+            "m1-05-05-a3",
+            "m1-05-05-xc14",
+            "m1-05-05-xo14"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "차가 아니야. 판서의 점선처럼 꺾인 점 $P$를 지나고 $l$, $m$에 평행한 직선 $k$를 그어 봐. 그러면 $\\angle APB$가 둘로 나뉘는데, 위쪽 각은 $34^\\circ$와 엇각이고 아래쪽 각은 $47^\\circ$와 엇각이라 크기가 각각 같아.\n\n$P$가 두 직선 사이에 있고 $A$, $B$가 $P$의 같은 쪽에 있으면 $\\angle APB$는 두 예각의 합이야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l24",
+          "lessonTitle": "꺾인 선이 있으면 어떻게 할까?",
+          "covers": [],
+          "lines": [
+            "$34^\\circ+47^\\circ=81^\\circ$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l25",
+          "lessonTitle": "꺾인 선이 있으면 어떻게 할까?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "question",
+          "markdown": "마지막으로 확인해 보자. 첫 판서와 같은 자리에서 $l\\parallel m$이고 $\\angle h=124^\\circ$이면 $\\angle c$는 몇 도일까? 어느 각을 거쳤는지와 평행이 왜 필요한지도 말해 볼래?",
+          "purpose": "check-question"
+        },
+        {
+          "kind": "say",
+          "blockId": "l26",
+          "lessonTitle": "꺾인 선이 있으면 어떻게 할까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "aha",
+          "markdown": "$l\\parallel m$이라서 $\\angle h$의 동위각 $\\angle d$가 $124^\\circ$예요. $\\angle c$는 $\\angle d$와 이웃하니까 $180^\\circ-124^\\circ=56^\\circ$예요. 평행하지 않으면 $\\angle d$를 $124^\\circ$라고 할 수 없어요.",
+          "purpose": "check-answer"
+        }
+      ]
+    },
+    "05-06": {
+      "sectionSha256": "79dc2ccfe243286d6cbc075b6dde2b5c6d2678ecb550cd4fcc92411bbceaae8c",
+      "blocks": [
+        {
+          "kind": "say",
+          "blockId": "l1",
+          "lessonTitle": "작도는 무엇으로 할까?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "오늘은 자와 컴퍼스로 도형을 그려 볼 거야. 먼저 선분 $AB$의 $2$배인 선분을 그린다고 하자."
+        },
+        {
+          "kind": "say",
+          "blockId": "l2",
+          "lessonTitle": "작도는 무엇으로 할까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "자로 $\\overline{AB}$의 길이를 재서 두 배만큼 그으면 되지 않아요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l3",
+          "lessonTitle": "작도는 무엇으로 할까?",
+          "covers": [
+            "m1-05-06-o1",
+            "m1-05-06-c1",
+            "m1-05-06-xc2"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "여기서 쓰는 자에는 눈금이 없어서 길이를 잴 수 없어. 컴퍼스와 눈금 없는 자, 이 두 가지만 써서 도형을 그리는 일을 **작도**라고 해. 그러니까 길이는 자가 아니라 컴퍼스로 옮겨."
+        },
+        {
+          "kind": "say",
+          "blockId": "l4",
+          "lessonTitle": "작도는 무엇으로 할까?",
+          "covers": [
+            "m1-05-06-c2",
+            "m1-05-06-xc1",
+            "m1-05-06-xc3",
+            "m1-05-06-xc20"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "작도에서 자는 두 점을 이어 선분이나 직선을 긋는 데만 쓰고, 컴퍼스는 한 점을 중심으로 원을 그리거나 길이를 옮기는 데 써.\n\n자로 직선을 긋고, 컴퍼스를 $\\overline{AB}$만큼 벌려 직선 위에 이어 찍어 봐. 한 번 옮기면 길이가 같은 선분, 이어서 두 번 옮기면 $2$배인 선분이 돼."
+        },
+        {
+          "kind": "board",
+          "blockId": "l5",
+          "lessonTitle": "크기가 같은 각은 어떻게 옮길까?",
+          "covers": [],
+          "markdown": "**크기가 같은 각의 작도**\n\n$\\angle XOY$\n\n반직선 $PQ$",
+          "figure": "f1"
+        },
+        {
+          "kind": "say",
+          "blockId": "l6",
+          "lessonTitle": "크기가 같은 각은 어떻게 옮길까?",
+          "covers": [
+            "m1-05-06-c5",
+            "m1-05-06-xo2"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "각도 각도기 없이 컴퍼스로 옮겨. 다만 옮기는 것은 각의 크기가 아니라 길이야. 꼭짓점을 중심으로 같은 반지름의 원을 두 번 그리고, 처음 각의 두 변 위에 생긴 두 점 사이의 거리를 컴퍼스로 재어 옮기면 크기가 같은 각을 작도할 수 있어. 차례는 이래."
+        },
+        {
+          "kind": "steps",
+          "blockId": "l7",
+          "lessonTitle": "크기가 같은 각은 어떻게 옮길까?",
+          "covers": [],
+          "items": [
+            "점 $O$를 중심으로 원을 그려 반직선 $OX$, $OY$와 만나는 점을 각각 $A$, $B$라 한다.",
+            "같은 반지름으로 점 $P$를 중심으로 원을 그려 반직선 $PQ$와 만나는 점을 $C$라 한다.",
+            "컴퍼스로 두 점 $A$, $B$ 사이의 거리를 재어, 점 $C$를 중심으로 그 거리를 반지름으로 하는 원을 그린다. 앞의 원과 만나는 한 점을 $D$라 한다.",
+            "반직선 $PD$를 그으면 $\\angle DPC$의 크기는 $\\angle XOY$의 크기와 같다."
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l8",
+          "lessonTitle": "세 변으로 삼각형을 그리려면?",
+          "covers": [
+            "m1-05-06-c3",
+            "m1-05-06-c4",
+            "m1-05-06-xc5"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "이제 삼각형을 작도해 보자. 꼭짓점이 $A$, $B$, $C$인 삼각형을 $\\triangle ABC$로 쓰고, 세 변과 세 각을 묶어 **삼각형의 $6$요소**라고 해.\n\n변 $BC$는 $\\angle A$와 마주 보고 있지. 이런 변을 $\\angle A$의 **대변**이라 하고, 거꾸로 $\\angle A$를 변 $BC$의 **대각**이라고 해."
+        },
+        {
+          "kind": "say",
+          "blockId": "l9",
+          "lessonTitle": "세 변으로 삼각형을 그리려면?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "그럼 $\\angle C$의 대변은 변 $AB$이고, 변 $AB$의 대각은 $\\angle C$예요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l10",
+          "lessonTitle": "세 변으로 삼각형을 그리려면?",
+          "covers": [
+            "m1-05-06-a1",
+            "m1-05-06-xo8"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "맞아. 꼭짓점 $C$의 맞은편에 있는 변이 $AB$라서 그래. 한 각의 대변과 그 변의 대각은 서로 짝이야."
+        },
+        {
+          "kind": "board",
+          "blockId": "l11",
+          "lessonTitle": "세 변으로 삼각형을 그리려면?",
+          "covers": [],
+          "markdown": "**삼각형의 작도**\n\n(가) $\\overline{BC}=13$, $\\overline{AB}=11$, $\\overline{CA}=9$\n\n(나) 세 길이 $9$, $11$, $20$",
+          "figure": "f2"
+        },
+        {
+          "kind": "say",
+          "blockId": "l12",
+          "lessonTitle": "세 변으로 삼각형을 그리려면?",
+          "covers": [
+            "m1-05-06-c7",
+            "m1-05-06-o4"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "판서 (가)처럼 세 변의 길이가 주어지면 변 $BC$를 먼저 옮기고, $B$를 중심으로 반지름 $11$, $C$를 중심으로 반지름 $9$인 원을 그려 만나는 점을 $A$로 잡아.\n\n$A$는 $B$에서 $11$, $C$에서 $9$만큼 떨어져야 하니까 두 원 위에 모두 있어야 해. 그래서 두 원이 직선 $BC$ 밖에서 만날 때에만 셋째 꼭짓점이 생겨. 두 원은 직선 $BC$의 위와 아래에서 한 번씩 만나는데, 어느 쪽을 잡아도 뒤집으면 포개지는 같은 삼각형이야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l13",
+          "lessonTitle": "세 변으로 삼각형을 그리려면?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "세 길이만 주어지면 언제나 이렇게 그릴 수 있는 거죠?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l14",
+          "lessonTitle": "세 변으로 삼각형을 그리려면?",
+          "covers": [
+            "m1-05-06-o2",
+            "m1-05-06-c6",
+            "m1-05-06-xc12"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "아니야. 판서 (나)처럼 세 길이가 $9$, $11$, $20$이면 두 원이 변 위의 한 점에서 닿기만 해. 세 점이 한 직선 위에 놓여 삼각형이 생기지 않아. $20$보다 더 길면 두 원은 아예 만나지 않고.\n\n그래서 삼각형이 되려면 가장 긴 변의 길이가 나머지 두 변의 길이의 합보다 작아야 해. (가)의 $13$은 $9+11=20$보다 작으니까 그려진 거야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l15",
+          "lessonTitle": "세 변으로 삼각형을 그리려면?",
+          "covers": [],
+          "lines": [
+            "$9+11=20$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l16",
+          "lessonTitle": "세 변으로 삼각형을 그리려면?",
+          "covers": [
+            "m1-05-06-a2",
+            "m1-05-06-xc9",
+            "m1-05-06-xc6"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "$9$, $11$과 함께 쓸 셋째 변은 어떨까? 셋째 변이 $2$ 이하이면 가장 긴 변은 $11$인데, $11$이 $9$와 셋째 변의 합보다 작지 않아서 안 돼. 그래서 셋째 변은 아래 두 수 사이에 있어야 해.\n\n세 길이를 받으면 그중 가장 긴 변 하나를 나머지 두 변의 합과 견주면 돼."
+        },
+        {
+          "kind": "math",
+          "blockId": "l17",
+          "lessonTitle": "세 변으로 삼각형을 그리려면?",
+          "covers": [],
+          "lines": [
+            "$11-9=2$",
+            "$9+11=20$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l18",
+          "lessonTitle": "삼각형이 하나로 정해지려면?",
+          "covers": [
+            "m1-05-06-c8",
+            "m1-05-06-xc7",
+            "m1-05-06-xc8",
+            "m1-05-06-xc15",
+            "m1-05-06-xc16"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "세 변의 길이가 정해지면 삼각형은 하나로 정해져. 끼인각의 크기와 그 각을 낀 두 변의 길이를 알 때, 또 양 끝 각의 크기와 그 두 각 사이에 놓인 한 변의 길이를 알 때에도 마찬가지야.\n\n단 삼각형을 만들 수 있을 때여야 해. 세 변이면 가장 긴 변이 나머지 두 변의 합보다 작아야 하고, 한 변과 양 끝 각이면 두 각의 합이 $180^\\circ$보다 작아야 양 끝에서 그은 두 반직선이 만나."
+        },
+        {
+          "kind": "say",
+          "blockId": "l19",
+          "lessonTitle": "삼각형이 하나로 정해지려면?",
+          "covers": [
+            "m1-05-06-a3"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "끼인각은 두 변이 만나는 꼭짓점의 각이야. $\\overline{AB}=11$, $\\overline{CA}=9$이면 두 변 $AB$와 $CA$가 꼭짓점 $A$에서 만나니까 끼인각은 $\\angle A$야."
+        },
+        {
+          "kind": "board",
+          "blockId": "l20",
+          "lessonTitle": "삼각형이 하나로 정해지려면?",
+          "covers": [],
+          "markdown": "**삼각형이 하나로 정해지지 않는 경우**\n\n(가) 세 각의 크기가 각각 같은 두 삼각형\n\n(나) $\\overline{AB}=11$, $\\overline{CA}=9$, $\\angle B=38^\\circ$",
+          "figure": "f3"
+        },
+        {
+          "kind": "say",
+          "blockId": "l21",
+          "lessonTitle": "삼각형이 하나로 정해지려면?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "세 각의 크기를 다 알면 삼각형이 하나로 정해지는 거 아니에요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l22",
+          "lessonTitle": "삼각형이 하나로 정해지려면?",
+          "covers": [
+            "m1-05-06-o3",
+            "m1-05-06-c9",
+            "m1-05-06-xo17"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "판서 (가)를 봐. 세 각이 모두 $60^\\circ$인 삼각형도 한 변의 길이가 얼마이든 세 각은 모두 $60^\\circ$야. 이처럼 세 각의 크기가 각각 같아도 크기가 다른 삼각형을 끝없이 많이 그릴 수 있어. 모양은 같아도 변의 길이가 정해지지 않으니까 하나로 정해진다고 할 수 없어."
+        },
+        {
+          "kind": "say",
+          "blockId": "l23",
+          "lessonTitle": "삼각형이 하나로 정해지려면?",
+          "covers": [
+            "m1-05-06-c9",
+            "m1-05-06-xc14",
+            "m1-05-06-xo18"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "(나)의 $\\angle B$는 두 변 $AB$, $CA$의 끼인각이 아니야. 판서 (나)처럼 $A$를 중심으로 반지름 $9$인 원이 $B$에서 뻗은 반직선과 두 점 $C_1$, $C_2$에서 만나서 삼각형이 두 개 그려져. 그래서 두 변과 끼인각이 아닌 각으로는 삼각형이 언제나 하나로 정해진다고 보장할 수 없어. 두 점에서 만난 것은 이 예의 결과이고, 원이 반직선과 한 점에서만 만나 하나만 그려지는 때도 있어."
+        },
+        {
+          "kind": "say",
+          "blockId": "l24",
+          "lessonTitle": "삼각형이 하나로 정해지려면?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "question",
+          "markdown": "마지막으로 확인해 보자. 세 길이 $9$, $11$, $21$로 삼각형을 작도할 수 있을까? 두 원이 어떻게 되는지로 까닭을 말해 볼래?",
+          "purpose": "check-question"
+        },
+        {
+          "kind": "say",
+          "blockId": "l25",
+          "lessonTitle": "삼각형이 하나로 정해지려면?",
+          "covers": [],
+          "role": "student1",
+          "expression": "aha",
+          "markdown": "작도할 수 없어요. 가장 긴 $21$이 $9+11=20$보다 커서, 길이가 $21$인 변의 양 끝에서 그린 두 원이 만나지 않아요. 그러면 셋째 꼭짓점이 생기지 않아요.",
+          "purpose": "check-answer"
+        }
+      ]
     }
   }
 }
