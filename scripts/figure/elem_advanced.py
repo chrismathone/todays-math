@@ -29,7 +29,11 @@ from elementary import (
     _shift_body,
     _svg,
     _svg_raw,
+    _tape_list,
+    _tape_object,
     _text,
+    _vessel_in_range,
+    _vessel_label,
 )
 
 # 🔴 **입체 그림의 획 굵기** — 원장님 확정 2026-08-28 (D-07 · 시안 ②).
@@ -2118,15 +2122,19 @@ def _cuboid(spec: Mapping[str, Any]) -> str:
     # viewBox 폭 문턱(160/320)을 넘나들지 않게 오른쪽 여백을 같은 만큼 줄인다.
     pad_l, pad_t, pad_r, pad_b = _dim_pads((44.0, 22.0, 48.0, 44.0))
     view = View(0.5, 45, scale, (pad_l - minx, pad_t - miny))
+    dimensions = ("w", "h", "d") if show_dimensions else ()
+    parts = _cuboid_parts(view, w, d, h, dimensions, "cm", (FACE_FRONT, FACE_SIDE, FACE_TOP))
+    return _svg((maxx - minx) + pad_l + pad_r, (maxy - miny) + pad_t + pad_b, "".join(parts))
 
+
+def _cuboid_parts(view, w, d, h, dimensions, unit, fills):
     def p(x: float, y: float, z: float) -> tuple[float, float]:
         return view((x, y, z))
 
-    inside = p(w / 2, d / 2, h / 2)
     parts = [
-        _poly([p(0, 0, 0), p(w, 0, 0), p(w, 0, h), p(0, 0, h)], FACE_FRONT),
-        _poly([p(w, 0, 0), p(w, d, 0), p(w, d, h), p(w, 0, h)], FACE_SIDE),
-        _poly([p(0, 0, h), p(w, 0, h), p(w, d, h), p(0, d, h)], FACE_TOP),
+        _poly([p(0, 0, 0), p(w, 0, 0), p(w, 0, h), p(0, 0, h)], fills[0]),
+        _poly([p(w, 0, 0), p(w, d, 0), p(w, d, h), p(w, 0, h)], fills[1]),
+        _poly([p(0, 0, h), p(w, 0, h), p(w, d, h), p(0, d, h)], fills[2]),
     ]
     # 각기둥·각뿔과 같은 기준: 안 보이는 모서리는 점선이다 (09 §4-14).
     verts3 = [(x, y, z) for x in (0.0, w) for y in (0.0, d) for z in (0.0, h)]
@@ -2144,22 +2152,62 @@ def _cuboid(spec: Mapping[str, Any]) -> str:
     ]
     parts += _hidden_lines(view, verts3, faces_idx)
 
-    avoid = _DimSpace(_seen_edges(view, [(e[0], e[1]) for e in _box_edges(w, d, h)]))
+    if dimensions:
+        avoid = _DimSpace(_seen_edges(view, _box_edges(w, d, h)))
+        edges = (((0, 0, 0), (w, 0, 0)), ((0, 0, 0), (0, 0, h)), ((w, 0, 0), (w, d, 0)))
+        parts.extend(_cuboid_dim_parts(view, w, d, h, edges, avoid, unit=unit, dimensions=dimensions))
+    return parts
 
-    def dim(a: tuple[float, float], b: tuple[float, float], label: str) -> None:
-        span = math.hypot(b[0] - a[0], b[1] - a[1])
-        off = _outward_off(a, b, inside, DIM_OFF if span >= 28 else DIM_OFF + 6)
-        off, t = _dim_place(a, b, label, off, avoid, DIM_FS)
-        mark = _length_mark(a[0], a[1], b[0], b[1], label, off=off, fs=DIM_FS, t=t)
-        parts.append(mark)
-        avoid.add(mark, _dim_label_box(a, b, off, label, DIM_FS, t))
 
-    # 역산 문항에서 묻는 길이를 적으면 답이 된다. 도형과 숨은 모서리는 그대로 둔다.
-    if show_dimensions:
-        dim(p(0, 0, 0), p(w, 0, 0), f"{_n(w)} cm")
-        dim(p(0, 0, 0), p(0, 0, h), f"{_n(h)} cm")
-        dim(p(w, 0, 0), p(w, d, 0), f"{_n(d)} cm")
-    return _svg((maxx - minx) + pad_l + pad_r, (maxy - miny) + pad_t + pad_b, "".join(parts))
+def _cuboid_pair(spec: Mapping[str, Any]) -> str:
+    """Two cabinet-projected cuboids or cubes with one scale and front baseline.
+
+    items: two {w,d,h,caption?,dimensions?} objects from left to right.
+    w is the front width, d is the receding depth and h is the front height.
+    Only the front faces are shaded. The engine draws hidden edges as dashed lines.
+    Dimensions are bare numbers. dimensions defaults to ["w","h","d"];
+    specify ["w"] to label only the front lower edge or [] to omit all dimensions.
+    """
+    from core.figure_solid import View
+
+    items = _tape_list(spec["items"], "items", 2, 2)
+    for i, item in enumerate(items):
+        path = f"items[{i}]"
+        _tape_object(item, path, {"w", "d", "h"}, {"caption", "dimensions"})
+        for key in ("w", "d", "h"):
+            if not _vessel_in_range(item[key], 0.5, 40):
+                raise ValueError(f"{path}.{key} 는 0.5~40 사이여야 합니다")
+        if "caption" in item and not _vessel_label(item["caption"]):
+            raise ValueError(f"{path}.caption 에 한 줄 문자열을 넣으십시오")
+        dimensions = item.get("dimensions", ["w", "h", "d"])
+        if (not isinstance(dimensions, list)
+                or any(v not in ("w", "h", "d") for v in dimensions)
+                or len(set(dimensions)) != len(dimensions)):
+            raise ValueError(f'{path}.dimensions 는 "w", "h", "d" 중 표시할 치수를 한 번씩 넣으십시오')
+
+    width, panel, top = 480, 240, 14
+    projection = View(0.5, 45, 1, (0, 0))
+    extents = [projection((item["w"], item["d"], item["h"])) for item in items]
+    scale = min((panel - 80) / max(x for x, _ in extents),
+                160 / max(-y for _, y in extents))
+    baseline = top + scale * max(-y for _, y in extents)
+    caption_y = baseline + 54
+    parts = []
+    for i, (item, (extent, _)) in enumerate(zip(items, extents)):
+        w, d, h = (item[key] for key in ("w", "d", "h"))
+        if min(w, h) * scale < 6 or d * scale * 0.5 < 4:
+            raise ValueError(f"items[{i}] 의 모서리를 같은 축척에서 구분하기 어렵습니다")
+        cx = (i + 0.5) * panel
+        view = View(0.5, 45, scale, (cx - extent * scale / 2, baseline))
+        dimensions = item.get("dimensions", ("w", "h", "d"))
+        parts.extend(_cuboid_parts(view, w, d, h, dimensions, "", (FAINT, "none", "none")))
+        caption = item.get("caption")
+        if caption:
+            if _label_w_max(caption, 14) > panel - 16:
+                raise ValueError(f"items[{i}].caption 이 그림 폭을 넘습니다")
+            parts.append(_text(cx, caption_y, caption, size=14))
+    height = caption_y + 12 if any("caption" in item for item in items) else baseline + 40
+    return _fixed_width_svg(width, height, "".join(parts), "cuboidPair", "치수·설명 자리와 도형 비율을 확인하십시오.")
 
 
 # 서로 다른 꼭짓점의 **화면 x** 가 이보다 가까우면 세로 모서리가 겹쳐 보인다(반지름 1 기준).
@@ -3387,8 +3435,8 @@ def _chain_segs(view, chains) -> list:
     return out
 
 
-def _cuboid_dim_parts(view, w: float, d: float, h: float, edges3,
-                      avoid=None) -> list[str]:
+def _cuboid_dim_parts(view, w: float, d: float, h: float, edges3, avoid=None, *,
+                      unit="cm", dimensions=("w", "h", "d")) -> list[str]:
     """직육면체 계열 바깥 치수 세 개 — `_cuboid` 와 같은 자리·같은 `measured()` 한 벌.
 
     edges3 는 (w모서리, h모서리, d모서리) 의 3D 끝점 쌍 — 컷이 그 모서리를 끊었으면
@@ -3396,7 +3444,10 @@ def _cuboid_dim_parts(view, w: float, d: float, h: float, edges3,
     """
     inside = view((w / 2, d / 2, h / 2))
     parts: list[str] = []
-    for (a3, b3), label in zip(edges3, (f"{_n(w)} cm", f"{_n(h)} cm", f"{_n(d)} cm")):
+    for key, value, (a3, b3) in zip(("w", "h", "d"), (w, h, d), edges3):
+        if key not in dimensions:
+            continue
+        label = f"{_n(value)} {unit}".rstrip()
         a, b = view(a3), view(b3)
         span = math.hypot(b[0] - a[0], b[1] - a[1])
         off = _outward_off(a, b, inside, DIM_OFF if span >= 28 else DIM_OFF + 6)
@@ -4881,6 +4932,7 @@ ADV_FIELDS: dict[str, frozenset[str]] = {
     "symmetry": frozenset({"axis"}),
     "stackCubes": frozenset({"voxels"}),
     "cuboid": frozenset({"w", "d", "h"}),
+    "cuboidPair": frozenset({"items"}),
     "prism": frozenset({"sides", "h"}),
     "pyramid": frozenset({"sides", "h"}),
     "cylinder": frozenset({"r", "h"}),
@@ -4960,6 +5012,7 @@ ADV_RENDER = {
     "symmetry": _symmetry,
     "stackCubes": _stack_cubes,
     "cuboid": _cuboid,
+    "cuboidPair": _cuboid_pair,
     "prism": _prism,
     "pyramid": _pyramid,
     "cylinder": _cylinder,

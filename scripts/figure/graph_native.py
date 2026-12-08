@@ -102,6 +102,46 @@ class NativeCurve:
         return checked(math.log(ratio) / math.log(self.base) / self.x_scale + self.x_shift)
 
 
+@dataclass(frozen=True)
+class SineCurve:
+    period: float
+    amplitude: float
+    phase: float
+    y_shift: float
+    limits: tuple[float, ...]
+
+    @classmethod
+    def parse(cls, spec, x_range, y_range):
+        if set(spec) - {'type', 'period', 'amplitude', 'phase', 'yShift', 'domain', 'dashed'}:
+            raise ValueError('Unsupported sine curve fields.')
+        period = finite_number(spec.get('period'))
+        amplitude = finite_number(spec.get('amplitude'))
+        phase = finite_number(spec.get('phase', 0)) % 360
+        y_shift = finite_number(spec.get('yShift', 0))
+        if period < 0.000001 or amplitude <= 0:
+            raise ValueError('sine requires period >= 0.000001 and a positive amplitude.')
+        lo, hi = interval(spec.get('domain'))
+        if not x_range[0] <= lo < hi <= x_range[1]:
+            raise ValueError('sine domain must fit xRange without clipping.')
+        quarter = period / 4
+        shift = phase / 90
+        first = math.floor(lo / quarter + shift) + 1
+        last = math.ceil(hi / quarter + shift) - 1
+        if last - first >= 80:
+            raise ValueError('sine domain includes too many quarter periods.')
+        split = [(index - shift) * quarter for index in range(first, last + 1)]
+        limits = (lo, *(x for x in split if lo < x < hi), hi)
+        curve = cls(period, amplitude, phase, y_shift, limits)
+        # Quarter-period endpoints include every local maximum and minimum.
+        if any(not y_range[0] <= curve.value(x) <= y_range[1] for x in limits):
+            raise ValueError('sine curve must fit yRange without clipping.')
+        return curve
+
+    def value(self, x):
+        angle = math.tau * (math.remainder(x, self.period) / self.period + self.phase / 360)
+        return self.y_shift + self.amplitude * math.sin(angle)
+
+
 def band_boundaries(spec, curves, y_range):
     """Validate the entire band, including an interior minimum of its width.
 
@@ -115,7 +155,7 @@ def band_boundaries(spec, curves, y_range):
     if any(isinstance(i, bool) or not isinstance(i, int) or not 0 <= i < len(curves) for i in indexes):
         raise ValueError('Band boundaries must reference existing curve indexes.')
     left, right = (curves[i] for i in indexes)
-    if indexes[0] == indexes[1] or any(c is None or c.kind != 'exponential' for c in (left, right)):
+    if indexes[0] == indexes[1] or any(not isinstance(c, NativeCurve) or c.kind != 'exponential' for c in (left, right)):
         raise ValueError('Bands need two distinct exponential boundaries.')
     lo, hi = interval(spec.get('yRange'))
     if not y_range[0] <= lo < hi <= y_range[1]:

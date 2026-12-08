@@ -9,14 +9,16 @@
       "width": "optional 240..640 default 520",
       "height": "optional 200..640 default 460",
       "axes": "optional boolean default true; arrows + x,y labels only, NO automatic ticks or O label",
-      "curves": "list of {coefficients:[a,b,c,...],domain:[xmin,xmax]} for polynomial a*x^n+b*x^(n-1)+...; OR {type:\"inverse\",k:number,domain:[xmin,xmax]}; OR {type:\"exponential\"|\"logarithm\",base:number,domain:[xmin,xmax],amplitude?:1,xScale?:1,xShift?:0,yShift?:0}. Exponential: y=amplitude*base^(xScale*(x-xShift))+yShift. Logarithm: y=amplitude*log_base(xScale*(x-xShift))+yShift. Base must be positive and not 1; amplitude and xScale nonzero; every number finite with absolute value <=10000. Native exp/log domain is required, strictly increasing, wholly inside xRange, wholly valid (log argument >0), and its entire curve must fit yRange; choose visible endpoints explicitly, never cross an asymptote. No automatic clipping, expressions, eval, sampled point substitute or silent omission. Optional dashed:boolean for all curve types.",
+      "curves": "list of {coefficients:[a,b,c,...],domain:[xmin,xmax]} for polynomial a*x^n+b*x^(n-1)+...; OR {type:\"inverse\",k:number,domain:[xmin,xmax]}; OR {type:\"exponential\"|\"logarithm\",base:number,domain:[xmin,xmax],amplitude?:1,xScale?:1,xShift?:0,yShift?:0}. Exponential: y=amplitude*base^(xScale*(x-xShift))+yShift. Logarithm: y=amplitude*log_base(xScale*(x-xShift))+yShift. Base must be positive and not 1; amplitude and xScale nonzero; every number finite with absolute value <=10000. Native exp/log domain is required, strictly increasing, wholly inside xRange, wholly valid (log argument >0), and its entire curve must fit yRange; choose visible endpoints explicitly, never cross an asymptote. No automatic clipping, expressions, eval, sampled point substitute or silent omission. Optional dashed:boolean for all curve types. Optional strokeWidth is 0.8–5 screen units (default 2) for any curve. Sine uses {type:\"sine\",period,amplitude,phase?:0,yShift?:0,domain}. y=yShift+amplitude*sin(2πx/period+phase in radians), with phase supplied in degrees at x=0. Period and amplitude are positive. Supply visible endpoints inside xRange, and the whole curve must fit yRange. At most 80 interior quarter-period divisions.",
       "horizontalBands": "list of {leftCurve:integer,rightCurve:integer,yRange:[ymin,ymax],fill?:\"#eeeeee\"}. Indexes reference two distinct exponential entries in curves, zero-based, in left-to-right order at every height. The engine analytically inverts their equations and fills the exact curve-bounded horizontal band, with horizontal end edges; no rectangle/polygon approximation supplied by the caller. Both heights must be inside graph yRange and both curve domains must cover the full band. Invalid, crossing, offscreen, degenerate or unsupported boundaries fail. Maximum 100 bands; deterministic bounded sampling is rendering only.",
       "segments": "list of {from:[x,y],to:[x,y],dashed?:boolean,arrow?:boolean}; finite visible segments only",
       "polygons": "list of {points:[[x,y],...],fill?:\"#eeeeee\",dashed?:boolean}; optional shading",
       "circles": "list of {center:[x,y],radius:number,dashed?:boolean}; a geometric circle in DATA units (stretches to an ellipse when x/y scales differ) — never use it for printed dots; use points",
       "points": "list of {at:[x,y],radius?:pixels 1..6 default 3,open?:boolean}; small printed dots at graph points (vertices, endpoints, intersections) in fixed screen pixels, filled black or open (white inside)",
       "labels": "list of {at:[x,y],text:string,dx?:pixels,dy?:pixels,size?:pixels,anchor?:\"start\"|\"middle\"|\"end\"}; only printed labels; math can use $...$ LaTeX and is typeset as vector glyphs. Korean text cannot be typeset: write a label containing Korean as plain text without $ (e.g. \"x(초)\")",
-      "axisBreaks": "list of {at:[x,y],axis?:\"x\"|\"y\",size?:pixels 10..24 default 14}; the printed wavy ∿ axis-break mark (물결선) ON an axis line where the axis skips values (e.g. between O and the first tick of a scatter plot whose data start far from 0). at = centre of the mark placed ON that axis line (same y as the x-axis line, same x as the y-axis line); axis = which axis it cuts, default \"x\"; size = its length along the axis in fixed screen pixels. The engine draws a smooth wave and blanks the axis line under it — never imitate it with short segments or curves"
+      "axisBreaks": "list of {at:[x,y],axis?:\"x\"|\"y\",size?:pixels 10..24 default 14}; the printed wavy ∿ axis-break mark (물결선) ON an axis line where the axis skips values (e.g. between O and the first tick of a scatter plot whose data start far from 0). at = centre of the mark placed ON that axis line (same y as the x-axis line, same x as the y-axis line); axis = which axis it cuts, default \"x\"; size = its length along the axis in fixed screen pixels. The engine draws a smooth wave and blanks the axis line under it — never imitate it with short segments or curves",
+      "grid": "optional {xStep?,yStep?}. Draws pale solid vertical lines at multiples of xStep and horizontal lines at multiples of yStep in graph units, behind all ink. Supply at least one positive step; at most 60 lines per axis. Zero is skipped for the axes. Use dashed segments for reading guides.",
+      "axisBraces": "optional list of at most one {from,to,label}. Draws a brace below the x-axis through y=0 from x=from to x=to (both inside xRange, from < to). Leave space for the brace above the label."
     },
     "example": {
       "version": "graph-1",
@@ -553,7 +555,7 @@
         "shadeColumns",
         "shadeTone"
       ],
-      "help": "Cell marks use [row, column] indices in the rendered grid, starting at 0.\n\nheaders:null omits the top row; with headers, row 0 is the header.\nshadeCells paints selected cells; shadeColumns takes zero-based column indices and paints\nthe entire columns, including headers. circleCells draws rounded rings around selected labels.\nhatchColumns adds pale diagonal strokes; mutedColumns lightens the text. The two lists\nare independent and use the same zero-based indices, including the row-head column.\nshadeTone optionally selects light, medium or dark for the marked cells and columns.\nheaderFill:false removes the default header color; headerColumn:true bolds the first body column.\ncolumnTitle (string) sits above the data columns. rowEndLabels (one string per body row,\nor \"\" for no label) places text outside the right edge.\nmaxWidth (integer 240–480, default 240) allows a wider table. equalDataColumns:true gives\nthe value columns equal widths, excluding the first column when headerColumn:true.\ncolumnArrows takes [{from, to, label, dashed?}]: adjacent zero-based columns, rightward,\none per gap. dashed defaults to false. Arrows and captions sit below the bottom row.\nrowArrows takes [{from, to, label}] with distinct zero-based rows in the rendered grid.\nIt connects the row centers on the right of the table and labels each arrow once.\nThe server supplies label_metrics for typeset labels in marked tables."
+      "help": "Cell marks use [row, column] indices in the rendered grid, starting at 0.\n\nheaders:null omits the top row; with headers, row 0 is the header.\nshadeCells paints selected cells; shadeColumns takes zero-based column indices and paints\nthe entire columns, including headers. circleCells draws rounded rings around selected labels.\nhatchColumns adds pale diagonal strokes; mutedColumns lightens the text. The two lists\nare independent and use the same zero-based indices, including the row-head column.\nshadeTone optionally selects light, medium or dark for the marked cells and columns.\nheaderFill:false removes the default header color; headerColumn:true bolds the first body column.\ncolumnTitle (string) sits above the data columns. rowEndLabels (one string per body row,\nor \"\" for no label) places text outside the right edge.\nmaxWidth (integer 240–480, default 240) allows a wider table. equalDataColumns:true gives\nthe value columns equal widths, excluding the first column when headerColumn:true.\ncolumnArrows takes [{from, to, label, dashed?, side?}], pointing rightward one or two\nzero-based columns. side is above or below (default). Two-column arrows sit farther from\nthe table than adjacent-column arrows. Arrows in the same lane may not overlap.\nrowArrows takes [{from, to, label}] with distinct zero-based rows in the rendered grid.\nIt connects the row centers on the right of the table and labels each arrow once.\nThe server supplies label_metrics for typeset labels in marked tables."
     },
     "tableStack": {
       "required": [
@@ -573,6 +575,16 @@
         "symbols"
       ],
       "help": "Vessels or loose ingredients on a shared baseline, without inferring amounts.\n\nitems (1–5): {shape:\"beaker\"|\"cup\"|\"pile\", size?:[width,height], level?:0..1,\nshade?:\"clear\"|\"light\"|\"medium\"|\"dark\", topLabel?:string, labels?:line[]}.\nSize is in SVG units. Level is a fraction of the vessel height from bottom to rim;\n0 is empty. Liquid shade is independent of level. Omit level and shade for a pile.\nEach line below an item is a string or an array of up to four runs on one baseline,\nsuch as [\"Salt\", \"$99\\\\,\\\\mathrm{g}$\"]. Use separate runs for prose and LaTeX.\nsymbols is an optional string array with one entry per gap, e.g. [\"+\", \"→\"];\na blank entry leaves its gap empty. The server supplies label_metrics automatically."
+    },
+    "tieredCylinderGraph": {
+      "required": [
+        "graph",
+        "tiers"
+      ],
+      "optional": [
+        "unit"
+      ],
+      "help": "An open two-tier cylinder at left and an independent graph-1 plot at right.\n\ntiers: two {diameter,height} objects, bottom then top, with the bottom wider.\nBoth tiers share one scale. Height dimension labels are generated from the numbers\nand optional unit (such as \"cm\"). The open rim, shoulder and walls have no fill.\ngraph: a complete graph-1 spec with its own axis ranges and labels.\nIts width can be 240–340 (default 340)."
     },
     "balance": {
       "required": [
@@ -840,6 +852,13 @@
         "showDimensions"
       ],
       "help": ""
+    },
+    "cuboidPair": {
+      "required": [
+        "items"
+      ],
+      "optional": [],
+      "help": "Two cabinet-projected cuboids or cubes with one scale and front baseline.\n\nitems: two {w,d,h,caption?,dimensions?} objects from left to right.\nw is the front width, d is the receding depth and h is the front height.\nOnly the front faces are shaded. The engine draws hidden edges as dashed lines.\nDimensions are bare numbers. dimensions defaults to [\"w\",\"h\",\"d\"];\nspecify [\"w\"] to label only the front lower edge or [] to omit all dimensions."
     },
     "prism": {
       "required": [

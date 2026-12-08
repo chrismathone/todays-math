@@ -163,7 +163,68 @@ class HorizontalBands(unittest.TestCase):
             render_graph(spec)
 
 
+class GridAndSine(unittest.TestCase):
+    def test_grid_has_independent_intervals_and_sits_behind_the_axes(self):
+        svg = render_graph(dict(version="graph-1", xRange=[0, 5], yRange=[0, 22],
+                                width=346, height=316, grid={"xStep": 1, "yStep": 4},
+                                segments=[{"from": [2, 0], "to": [2, 12], "dashed": True}]))
+        root = ET.fromstring(sanitize_svg(svg))
+        grid = [tag for tag in root if tag.tag.endswith("line") and tag.get("stroke") == "#c8d7e4"]
+        self.assertEqual([float(tag.get("x1")) for tag in grid if tag.get("x1") == tag.get("x2")],
+                         [98, 148, 198, 248, 298])
+        self.assertEqual([float(tag.get("y1")) for tag in grid if tag.get("y1") == tag.get("y2")],
+                         [228, 188, 148, 108, 68])
+        self.assertEqual(list(root)[:len(grid)], grid)
+        self.assertTrue(any(tag.get("stroke-dasharray") == "6 4" for tag in root))
+
+    def test_sine_reaches_two_maxima_and_has_a_brace_below_the_axis(self):
+        spec = dict(version="graph-1", xRange=[0, 34], yRange=[0, 21], width=436, height=322,
+                    curves=[{"type": "sine", "period": 16, "amplitude": 8, "yShift": 11,
+                             "phase": -90, "domain": [0, 32]}],
+                    axisBraces=[{"from": 0, "to": 16, "label": "16초"}])
+        root = ET.fromstring(sanitize_svg(render_graph(spec)))
+        *curves, brace = [tag for tag in root if tag.tag.endswith("path")]
+        points = []
+        for curve in curves:
+            numbers = list(map(float, curve.get("d").replace("M", " ").replace("L", " ").split()))
+            points.extend(zip(numbers[::2], numbers[1::2]))
+        self.assertEqual(points[0], (48, 228))
+        self.assertEqual(points[-1], (368, 228))
+        self.assertIn((128, 68), points)
+        self.assertIn((288, 68), points)
+        self.assertGreater(float(brace.get("d").split()[2]), 258)
+        self.assertEqual([label.text for label in root if label.tag.endswith("text")][0], "16초")
+
+    def test_grid_and_period_limits_are_validated(self):
+        for changes, error in [
+            ({"grid": {"xStep": 0.01}}, "grid"),
+            ({"grid": {"xStep": True}}, "grid"),
+            ({"grid": {"zStep": 1}}, "grid"),
+            ({"axisBraces": [{"from": 2, "to": 1, "label": "기간"}]}, "axisBraces"),
+            ({"curves": [{"type": "sine", "period": 0.005, "amplitude": 8, "domain": [0, 8]}]}, "sine"),
+            ({"curves": [{"type": "sine", "period": 8, "amplitude": 8, "domain": [0, 8]}]}, "yRange"),
+        ]:
+            with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, error):
+                render_graph(dict(version="graph-1", xRange=[0, 8], yRange=[0, 20], **changes))
+
+
 class ActualRender(unittest.TestCase):
+    def test_width_and_dash_belong_to_each_curve(self):
+        svg = render_graph(scene([
+            {"coefficients": [1, 0, 0], "domain": [-2, 2], "dashed": True},
+            {"coefficients": [1, 0, 2], "domain": [-2, 2], "strokeWidth": 3.4},
+            {"type": "exponential", "base": 2, "domain": [0, 2], "strokeWidth": 1.3},
+        ]))
+        paths = [node for node in ET.fromstring(sanitize_svg(svg)) if node.tag.endswith("path")]
+        self.assertEqual([p.get("stroke-width") for p in paths], ["2", "3.4", "1.3"])
+        self.assertEqual([p.get("stroke-dasharray") for p in paths], ["6 4", None, None])
+
+    def test_invalid_curve_width_is_refused_on_all_families(self):
+        for width in (-1, float("nan"), True, "2", 6):
+            for curve in ({"coefficients": [1, 0, 0]}, exponential()):
+                with self.subTest(width=width, curve=curve), self.assertRaisesRegex(ValueError, "strokeWidth"):
+                    render_graph(scene([{**curve, "strokeWidth": width}]))
+
     def test_sanitized_paths_preserve_every_sample_and_band(self):
         for spec in [band_scene(), band_scene(True), scene([dict(type='logarithm', base=2, domain=[0.125, 8])]),
                      scene([exponential(dashed=True)])]:
