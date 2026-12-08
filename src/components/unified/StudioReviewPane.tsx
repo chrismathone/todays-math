@@ -174,9 +174,8 @@ export default function StudioReviewPane(props: Props) {
                     props.allCrops,
                     props.allCrops.findIndex((item) => item.id === crop.id),
                   )}
-                  onEditFigure={(target, figure) =>
-                    props.onEditFigure(target, figure)
-                  }
+                  // 고치는 중이면 고친 도형을 돌려받는다(`onApply` — 수학 카드와 같다)
+                  onEditFigure={props.onEditFigure}
                   onRenderFigure={props.onRenderFigure}
                   onCancelFigure={props.onCancelFigure}
                 />

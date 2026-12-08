@@ -31,6 +31,11 @@ import {
   type StudioEnglishRegionFigure,
 } from "./studioEnglishFigures";
 import { readAiJson } from "./aiResponse";
+import {
+  STUDIO_ENGLISH_LABEL_FORMAT_REASON,
+  STUDIO_ENGLISH_LABEL_SIDE_REASON,
+  STUDIO_ENGLISH_LABEL_TAKEN_REASON,
+} from "./studioButtonReasons";
 import { studioImageCanvas } from "./studioAiHelpers";
 import type {
   StudioCrop,
@@ -62,6 +67,11 @@ export interface StudioEnglishRegion extends EnglishExtractRegion {
   image: string;
   /** 원장님이 상자를 끌어 고쳤다 — 쪽을 다시 인식해도 지킨다(수학 «고친 크롭은 지킨다»). */
   edited?: boolean;
+  /**
+   * 원장님이 ③ 에서 문제 번호(`label`)를 고쳤다(2026-12-08 — `studioEnglishRenameWork`). 쪽을 다시 인식하면 같은 자리의 새 영역이
+   * 이 이름을 잇는다(상자 · 그림은 새 인식을 따른다).
+   */
+  labelEdited?: boolean;
   /**
    * 쪽 인식이 이 문항 영역 안에서 찾은 도표 · 그림(2026-12-08) — 받을 때 쪽에서 잘라 id 를 붙여 둔다. 묶기가 그 문항의
    * «내부 도형»으로 옮긴다(`studioEnglishFigures.ts`). 다시 인식하면 새 씨앗(새 id)이 온다.
@@ -432,6 +442,10 @@ export function studioEnglishCrops(
     const partsChanged =
       !existing?.english ||
       partsSignature(existing.english.parts) !== signature;
+    // 이름(번호)이 바뀌면 지면 번호 줄 · ④ 순서 줄이 바뀐다 — 수학 번호 고치기처럼 판을 올리고 검수를 푼다(④ «반영 전»)
+    const labelChanged = Boolean(
+      existing?.english && existing.english.label !== english.label,
+    );
     // 본문 조각이 그대로이고 그림도 맞으면 그림 · 그 지문을 그대로 둔다(이름만 바뀌었거나 머리만 바뀐 문항)
     const keepImage = Boolean(existing && imageCurrent(existing));
     if (keepImage || !stitchNeeded) english.imageParts = imageSignature;
@@ -448,7 +462,7 @@ export function studioEnglishCrops(
           english,
           image: keepImage ? existing.image : own.image || existing.image,
           ...(figuresChanged ? { figures: placed.figures } : {}),
-          ...(partsChanged || figuresChanged
+          ...(partsChanged || figuresChanged || labelChanged
             ? {
                 reviewed: false,
                 revision: (existing.revision ?? 0) + 1,
@@ -529,7 +543,10 @@ export function studioEnglishMergePage(
         );
         const id = same?.id ?? newId();
         used.add(id);
-        return { ...region, id };
+        // ③ 에서 고친 번호는 잇는다 — 다시 인식은 상자 · 글을 새로 받지만 원장님이 고친 이름은 지킨다
+        return same?.labelEdited
+          ? { ...region, id, label: same.label, labelEdited: true }
+          : { ...region, id };
       }),
   ];
 }
@@ -588,6 +605,105 @@ export const studioEnglishTitle = (english: StudioEnglishCrop, pad = false) =>
   /^\d+$/.test(english.label)
     ? `문제 ${pad ? english.label.padStart(2, "0") : english.label}`
     : studioEnglishLabel(english);
+
+/**
+ * ③ 문제 번호 칸에 적은 글 → 문항 이름. «3» · «03» → "3", «서술형1» → "서술형 1", 빈칸 → ""(번호 없음). 다른 꼴은 null.
+ * 이름은 묶기(`assembleEnglishExam`)가 머리 범위를 배정하는 열쇠라 그 꼴(`parseEnglishExtractLabel`)만 받는다.
+ */
+export function studioEnglishLabelInput(raw: string): string | null {
+  if (!raw.trim()) return "";
+  const parsed = parseEnglishExtractLabel(raw);
+  if (!parsed || parsed.n < 1 || parsed.n > 999) return null;
+  return `${parsed.section ? "서술형 " : ""}${parsed.n}`;
+}
+
+/**
+ * 묶기가 만든 문항의 이름을 고친다 — 그 문항 첫 영역(문항 열쇠 = 영역 열쇠)의 `label` 에 적고 «고침»을 단다. 다시 묶으면 크롭
+ * `english.label` · 머리 배정이 따라온다. 손으로 그린 문항(열쇠가 영역이 아니다)이면 그대로 돌려준다 — 그 이름은 크롭에 둔다.
+ */
+export function studioEnglishRenameWork(
+  work: StudioEnglishWork,
+  key: string,
+  label: string,
+): StudioEnglishWork {
+  const address = regionAddress(key);
+  const regions = address && work.pages[address.pageKey];
+  if (!address || !regions?.some((region) => region.id === address.id))
+    return work;
+  return {
+    ...work,
+    pages: {
+      ...work.pages,
+      [address.pageKey]: regions.map((region) =>
+        region.id === address.id
+          ? { ...region, label, labelEdited: true }
+          : region,
+      ),
+    },
+  };
+}
+
+/**
+ * ③ 에서 문제 번호를 이렇게 고쳐도 되나 — 안 되면 그 까닭(꺼진 «저장»의 `title`), 되면 null.
+ *  - 꼴이 아니면 꼴부터(`studioEnglishLabelInput`).
+ *  - 같은 번호(묶은 문항 · 손으로 그린 문항)는 받지 않는다 — 바로 앞 문항과 같은 번호면 묶기가 두 문항을 한 문항으로 붙인다.
+ *  - 묶은 문항은 고친 작업으로 다시 묶어 보고, 다른 문항의 이름 · 머리가 하나라도 바뀌면 받지 않는다(머리 범위는 이름으로
+ *    배정된다 — 객관식 뒤 «1»은 서술형 칸을 연다 · `assembleEnglishExam` 의 `sectionLabel`). 이 문항이 범위 안 머리를 받는 것은 된다.
+ */
+export function studioEnglishRenameReason(
+  work: StudioEnglishWork,
+  livePages: readonly { sourceId: string; page: number }[],
+  crops: readonly StudioCrop[],
+  cropId: string,
+  raw: string,
+): string | null {
+  const label = studioEnglishLabelInput(raw);
+  if (label === null) return STUDIO_ENGLISH_LABEL_FORMAT_REASON;
+  const crop = crops.find((item) => item.id === cropId);
+  if (!crop?.english || crop.english.label === label) return null;
+  const manualLabels = crops
+    .filter((item) => item.id !== cropId && item.english && !item.english.key)
+    .map((item) => item.english!.label);
+  const key = crop.english.key;
+  if (!key) {
+    const taken = crops.some(
+      (item) => item.id !== cropId && item.english?.label === label,
+    );
+    return label && taken ? STUDIO_ENGLISH_LABEL_TAKEN_REASON : null;
+  }
+  // 화면이 크롭을 묶는 길 그대로(지운 문항 · 지운 머리를 뺀다 — StudioView `deriveEnglish`)
+  const questionsOf = (pages: StudioEnglishWork["pages"]) =>
+    studioEnglishQuestions(
+      studioEnglishExam(livePages, pages),
+      pages,
+      work.removed,
+    );
+  const before = questionsOf(work.pages);
+  const after = questionsOf(studioEnglishRenameWork(work, key, label).pages);
+  const self = after.find((question) => question.key === key);
+  const named = self?.label ?? label;
+  if (
+    named &&
+    (manualLabels.includes(named) ||
+      after.some(
+        (question) => question.key !== key && question.label === named,
+      ))
+  )
+    return STUDIO_ENGLISH_LABEL_TAKEN_REASON;
+  const changed =
+    !self ||
+    after.length !== before.length ||
+    before.some((question) => {
+      if (question.key === key) return false;
+      const next = after.find((item) => item.key === question.key);
+      return (
+        !next ||
+        next.label !== question.label ||
+        next.groupKeys.join("\n") !== question.groupKeys.join("\n")
+      );
+    });
+  return changed ? STUDIO_ENGLISH_LABEL_SIDE_REASON : null;
+}
 
 /** 영어판 쪽 위 상자 하나 — 문항의 본문 조각, 또는 같이 쓰는 머리 조각(한 번만 그린다). */
 export interface StudioEnglishBox {

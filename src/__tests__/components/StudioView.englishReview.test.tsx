@@ -617,6 +617,84 @@ describe("고치기 · 검수 · 다시 열기", () => {
   });
 });
 
+describe("③ 문제 번호 고치기 — 수학 카드의 번호 칸(2026-12-08 «수학의 기능 … 전부 가져와서»)", () => {
+  it("묶은 문항의 번호를 고치면 그 영역에 적혀 목록 · 카드 · 저장이 따라오고, 다시 열어도 남는다 — 같은 번호는 «저장»이 꺼진다", async () => {
+    open();
+    await startExam();
+    await review();
+    await readAll();
+    goToPage(6);
+    await screen.findByRole("article", { name: "문제 24 인식 결과" });
+    fireEvent.click(
+      within(card("24")).getByRole("button", { name: "내용 수정" }),
+    );
+    const input = within(card("24")).getByRole("textbox", {
+      name: "문제 번호",
+    });
+    expect(input).toHaveValue("24");
+    const save = within(card("24")).getByRole("button", { name: "저장" });
+    // 바로 앞 문항(23)과 같은 번호면 두 문항이 하나로 붙는다 — 받지 않는다
+    fireEvent.change(input, { target: { value: "23" } });
+    expect(save).toBeDisabled();
+    expect(save).toHaveAttribute("title", "같은 번호의 문제가 이미 있습니다.");
+    fireEvent.change(input, { target: { value: "25" } });
+    expect(save).toBeEnabled();
+    fireEvent.click(save);
+
+    await screen.findByRole("article", { name: "문제 25 인식 결과" });
+    expect(
+      screen.queryByRole("article", { name: "문제 24 인식 결과" }),
+    ).toBeNull();
+    expect(listLabels()).toEqual([
+      ...LABELS.slice(0, 23),
+      "25",
+      ...LABELS.slice(24),
+    ]);
+    await waitFor(() => {
+      const saved = lastSave();
+      const renamed = saved.crops.find((crop) => crop.english?.label === "25")!;
+      expect(renamed).toBeDefined();
+      // 다른 문항은 이름 그대로
+      expect(saved.crops.map((crop) => crop.english?.label)).toEqual([
+        ...LABELS.slice(0, 23),
+        "25",
+        ...LABELS.slice(24),
+      ]);
+      const regions = Object.values(saved.english!.pages).flat();
+      expect(regions.find((region) => region.label === "25")).toMatchObject({
+        labelEdited: true,
+      });
+    });
+    // 읽은 칸은 그대로 — 번호만 바꾸면 다시 읽지 않는다
+    const before = reads().length;
+
+    const saved = lastSave();
+    cleanup();
+    posts.length = 0;
+    store.saved = {
+      data: saved,
+      originals: new Map([
+        [saved.sources[0].id, new Blob(["%PDF"], { type: "application/pdf" })],
+      ]),
+    };
+    vi.spyOn(File.prototype, "arrayBuffer").mockResolvedValue(
+      new ArrayBuffer(8),
+    );
+    open();
+    await waitFor(
+      () =>
+        expect(listLabels()).toEqual([
+          ...LABELS.slice(0, 23),
+          "25",
+          ...LABELS.slice(24),
+        ]),
+      { timeout: 5000 },
+    );
+    expect(before).toBe(37);
+    expect(reads()).toEqual([]);
+  });
+});
+
 describe("③ 해설 — 수학 «전체 해설 생성» 과 같은 자리 · 같은 흐름(2026-12-08)", () => {
   it("«전체 해설 생성» — 머리는 머리마다 한 번 · 문항은 하나씩, 카드에 정답 · 해설 · 머리 해석이 서고 다시 열어도 남는다", async () => {
     open();
