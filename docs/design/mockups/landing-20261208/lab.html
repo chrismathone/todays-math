@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>개념 실험실 · 오늘 수학</title>
+    <link rel="icon" href="../../../../public/brand/favicon-32.png" />
+    <link rel="stylesheet" href="lab.css" />
+    <script src="lab.js" defer></script>
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">본문 바로가기</a>
+    <header class="mast wrap">
+      <a class="brand" href="#top"
+        ><img
+          src="../../../../public/brand/today-math-mark-inverse.svg"
+          width="35"
+          height="35"
+          alt=""
+        />오늘 수학</a
+      >
+      <nav aria-label="주요 메뉴">
+        <a href="#experiment">부피 실험</a
+        ><a href="#lessons">수업에 활용하기</a>
+      </nav>
+      <a class="sign-in" href="https://today.aywa.co.kr/login?callbackUrl=%2F"
+        >선생님 로그인</a
+      >
+    </header>
+    <main id="main">
+      <section class="showcase wrap" aria-labelledby="title">
+        <div class="hero-copy">
+          <p class="eyebrow">
+            <span class="four-squares" aria-hidden="true">▦</span> 오늘 수학
+            개념 실험실
+          </p>
+          <h1 id="title">한 층 더 쌓으면,<br /><em>부피는?</em></h1>
+          <p class="lead">
+            한 층에 여섯 개씩, 정육면체를 쌓아 보세요.<br />손으로 바꿔 본
+            숫자가 부피 공식이 됩니다.
+          </p>
+          <a class="primary" href="https://today.aywa.co.kr/lab"
+            >개념 실험실 열기</a
+          >
+          <a class="under" href="#lessons">수업에 활용하기</a>
+        </div>
+        <figure class="instrument" id="experiment" aria-labelledby="model-name">
+          <figcaption class="figure-head">
+            <span id="model-name">직육면체의 부피</span><span>초등 6학년</span>
+          </figcaption>
+          <div class="model-frame">
+            <span class="axis-note">가로 3 cm × 세로 2 cm</span>
+            <canvas
+              id="model"
+              width="600"
+              height="420"
+              role="img"
+              aria-label="한 층 여섯 개씩 세 층으로 쌓인 정육면체"
+              >정육면체를 한 층에 여섯 개씩 쌓은 모형</canvas
+            >
+            <span class="scale-note">정육면체 1개 = 1 cm³</span>
+          </div>
+          <div class="console">
+            <label for="levels">층 수 바꾸기</label>
+            <input
+              type="range"
+              id="levels"
+              min="1"
+              max="4"
+              value="3"
+              step="1"
+            />
+            <output id="level-label" for="levels">3층</output>
+          </div>
+          <p class="formula">
+            3 × 2 × <span id="height">3</span> =
+            <b><span id="volume">18</span> cm³</b>
+          </p>
+        </figure>
+      </section>
+      <section class="teaching" id="lessons">
+        <div class="wrap">
+          <div class="section-intro">
+            <div>
+              <p class="small">수업에 활용하기</p>
+              <h2>실험을 마치고,<br />다음 문제로.</h2>
+            </div>
+            <p>
+              오늘 수학에서는 개념을 조작해 보고,<br />선생님이 고른 문제로 다시
+              연습할 수 있어요.
+            </p>
+          </div>
+          <div class="lesson-links">
+            <a href="https://today.aywa.co.kr/lab/play/volume"
+              ><span class="small">개념 실험실</span>
+              <h3>겉넓이와 부피 비교하기</h3>
+              <p>
+                여섯 면을 덮는 칸과 속을 채우는 정육면체의 수를 비교해 보세요.
+              </p>
+              <strong>실험 코스 열기</strong></a
+            >
+            <a href="https://today.aywa.co.kr/signup?callbackUrl=%2F"
+              ><span class="small">선생님 작업실</span>
+              <h3>우리 반 연습 문제 고르기</h3>
+              <p>
+                수학 문제은행과 내 자료에서 문항을 골라 다음 시간에 쓸 학습지를
+                만드세요.
+              </p>
+              <strong>작업실 시작하기</strong></a
+            >
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <span>오늘 수학</span><a href="index.html">시안 목록</a>
+    </footer>
+  </body>
+</html>
