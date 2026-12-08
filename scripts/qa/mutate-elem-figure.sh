@@ -443,7 +443,7 @@ import io, sys
 p = sys.argv[1]; s = io.open(p, encoding="utf-8").read()
 old = """    base = 1 if y_max <= 8 else (2 if y_max <= 12 else 5)
     for step in NICE_STEPS:
-        if step >= base and _tick_count(y_max, step) <= MAX_Y_TICKS:
+        if step >= base and _tick_count(y_max, step) <= max_ticks:
             return step
     return NICE_STEPS[-1]"""
 assert old in s, "앵커 없음 ㉑"
@@ -540,10 +540,10 @@ run "축 계산이 yStep 을 통째로 무시한다"
 python - "$ADV" 2>>"$PYERR" <<'PY'
 import io, sys
 p = sys.argv[1]; s = io.open(p, encoding="utf-8").read()
-old = """        if ticks > MAX_Y_TICKS:
+old = """        if ticks > max_ticks:
             raise ValueError("""
 assert old in s, "앵커 없음 ㉙"
-new = """        if ticks > MAX_Y_TICKS:
+new = """        if ticks > max_ticks:
             return top, _y_step(top)
         if False:
             raise ValueError("""

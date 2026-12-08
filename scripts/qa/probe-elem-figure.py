@@ -315,6 +315,21 @@ SPECS: list[dict] = [
      "points": [[1, 2], [2, 3], [3, 5], [4, 6], [5, 8], [6, 9]],
      "xMin": 0, "xMax": 8, "xStep": 2, "yMin": 0, "yMax": 10, "yStep": 2,
      "xLabel": "키(cm)", "yLabel": "몸무게(kg)"},
+    # 영어 시험 도표 (2026-12-08, elem_charts.py) — 축 사다리(`_axis_top`)를 같이 쓰므로 사정권이다.
+    # 11줄 눈금(0~100 을 10 씩) · 빗금/점 채움 · 못 읽은 값(null) · 아래가 0 이 아닌 꺾은선을 건드린다.
+    {"version": "elem-1", "kind": "groupedBarChart",
+     "categories": ["2018", "2019", "2020"],
+     "series": [{"name": "Boys", "values": [30, 45.5, None], "fill": "hatch"},
+                {"name": "Girls", "values": [25, 40, 35], "fill": "dots"}],
+     "yMax": 100, "yStep": 10, "yLabel": "(%)", "valueLabels": True, "decimals": 1},
+    {"version": "elem-1", "kind": "groupedBarChart", "orient": "horizontal",
+     "categories": ["Social Networking Sites", "Music"],
+     "series": [{"name": "Boys", "values": [62, 48]}, {"name": "Girls", "values": [58, 66]}]},
+    {"version": "elem-1", "kind": "multiLineChart",
+     "categories": ["2016", "2017", "2018"],
+     "series": [{"name": "Online", "values": [42, 48, 55]},
+                {"name": "Offline", "values": [68, None, 58], "marker": "square", "line": "dotted"}],
+     "yMin": 40, "yMax": 70, "yStep": 5, "valueLabels": True},
 ]
 
 

@@ -692,7 +692,9 @@
         "items",
         "unit"
       ],
-      "optional": [],
+      "optional": [
+        "hideUnit"
+      ],
       "help": ""
     },
     "stripChart": {
@@ -722,7 +724,8 @@
         "op"
       ],
       "optional": [
-        "n"
+        "n",
+        "showAfter"
       ],
       "help": ""
     },
@@ -970,6 +973,46 @@
         "segments"
       ],
       "help": ""
+    },
+    "groupedBarChart": {
+      "required": [
+        "categories",
+        "series"
+      ],
+      "optional": [
+        "decimals",
+        "grid",
+        "legend",
+        "orient",
+        "title",
+        "valueLabels",
+        "valueSuffix",
+        "xLabel",
+        "yLabel",
+        "yMax",
+        "yStep"
+      ],
+      "help": "Grouped bar chart for exam chart items (도표), e.g. English-exam charts. Text may be English or Korean.\ncategories: 1..10 printed category names in printed order (left→right; top→bottom when horizontal). Copy verbatim, never translate.\nseries: 1..4 of {name, values, fill?}. name = legend text exactly as printed (required with 2+ series).\nvalues: one number per category (>= 0, up to 2 decimals) read from the figure; null = cannot be read\n(draws \"?\", NEVER invent a number). Within each category the bars stand in series order.\nfill: \"white\" | \"gray\" | \"black\" | \"hatch\" (diagonal lines) | \"dots\" — match each legend swatch.\nDefault white, hatch, black, dots (one series: gray). Two series may not share a fill.\norient: \"vertical\" (default) | \"horizontal\" (bars grow right; category names on the left).\ntitle; yLabel = value-axis title or unit (e.g. \"(%)\", \"Percentage (%)\"); xLabel = category-axis title.\nyMax / yStep = printed value-axis top and tick step (at most 11 tick lines including 0; axis starts at 0).\nvalueLabels: true only when numbers are printed at the bars; decimals (0..2) = printed decimal places;\nvalueSuffix e.g. \"%\" only when printed after every number. legend: \"top\" (default) | \"bottom\".\ngrid: dashed gridlines, default true. Long names wrap onto up to 3 lines. Width is fixed (360)."
+    },
+    "multiLineChart": {
+      "required": [
+        "categories",
+        "series"
+      ],
+      "optional": [
+        "decimals",
+        "grid",
+        "legend",
+        "title",
+        "valueLabels",
+        "valueSuffix",
+        "xLabel",
+        "yLabel",
+        "yMax",
+        "yMin",
+        "yStep"
+      ],
+      "help": "Line chart with 1..4 series for exam chart items (도표), e.g. English-exam charts. Text may be English or Korean.\ncategories: 1..10 printed x-axis category names (e.g. years) in order; copy verbatim, never translate.\nseries: 1..4 of {name, values, marker?, line?}. name = legend text exactly as printed (required with 2+ series).\nvalues: one number per category (>= 0, up to 2 decimals) read from the figure; null = cannot be read\n(the line breaks there; NEVER invent a number).\nmarker: circle | circleOpen | triangle | triangleOpen | square | squareOpen | diamond | diamondOpen\n(filled = black, Open = white inside); line: \"solid\" | \"dashed\" | \"dotted\". Match the original legend;\ndefault markers circle, circleOpen, triangle, squareOpen and lines solid, dashed, dotted, solid.\nNo two series may share the same marker+line.\ntitle; yLabel = value-axis title or unit (e.g. \"(%)\"); xLabel = x-axis title.\nyMin = printed bottom of the value axis (default 0; must not exceed any value); yMax / yStep = printed\ntop and tick step (at most 11 tick lines). valueLabels: true only when numbers are printed at the points;\ndecimals (0..2); valueSuffix e.g. \"%\". legend: \"top\" (default) | \"bottom\". grid: default true.\nPoints sit at the centre of each category slot. Width is fixed (360)."
     }
   }
 }

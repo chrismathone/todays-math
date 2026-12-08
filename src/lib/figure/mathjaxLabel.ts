@@ -82,6 +82,32 @@ function ensure(): void {
  * 홑 **소문자**(`x`·`a`·`l`)는 변수라 이탤릭 그대로 두고, 홑 **대문자**(`A`·`O`)는
  * **점 이름이라 정자체**로 돌린다 — 근거는 아래 주석에 실측으로 적었다.
  */
+/**
+ * **글월의 문장 부호** — 영어 시험 도표(2026-12-08 `elem_charts.py`)의 항목 이름 · 제목에서 온다.
+ *
+ * 수식 모드에서는 셋 다 틀리게 나온다: `’` 는 프라임(′)이 되고 뒤의 `s` 는 이탤릭 변수가 되며
+ * («Children′𝑠»), 하이픈은 앞뒤에 여백을 얻은 빼기가 된다(«Ages 8 − 10» · «E − books»).
+ * 그래서 이 글자들은 **글 모드**(`\text{}`)로 그린다.
+ *
+ * 🔴 **수학 라벨이 쓰지 않는 글자만** 여기 둔다 — 수학은 빼기에 ASCII `-` 를, 프라임에 `'`·`′` 를 쓴다.
+ *    그래서 이 표는 수학 지면을 한 톨도 바꾸지 않는다(생성기 표본 6,998개 글에서 0건 — 실측).
+ *    ASCII 하이픈 · 따옴표를 영어 글로 바꾸는 것은 **도표 엔진**이 한다(`elem_charts._words`).
+ */
+const PROSE_MARKS: Record<string, string> = {
+  "\u2019": "\\text{\u2019}",
+  "\u2018": "\\text{\u2018}",
+  "\u2010": "\\text{-}",
+  "\u2011": "\\text{-}",
+  "\u2013": "\\text{\u2013}",
+  "\u2014": "\\text{\u2014}",
+};
+const PROSE_MARK_RE = /[\u2018\u2019\u2010\u2011\u2013\u2014]/g;
+/** 있나만 묻는 짝 — `g` 가 붙은 정규식의 `test` 는 `lastIndex` 를 남겨 다음 라벨에서 헛짚는다. */
+const HAS_PROSE_MARK = /[\u2018\u2019\u2010\u2011\u2013\u2014]/;
+/** 글월 부호로 이어진 낱말(«Children’s» · «E‐books») — 홑 소문자 `s` 까지 정자체로 묶는다. */
+const PROSE_WORD_RE =
+  /[A-Za-z0-9]+(?:[\u2018\u2019\u2010\u2011\u2013\u2014][A-Za-z0-9]*)+|[\u2018\u2019][A-Za-z]+/g;
+
 function toTex(label: string): string {
   let text = label.trim();
   // `$…$` 로 감싼 것은 **「이건 수식이다」는 뜻**이다 — 아래 «점 이름은 정자체»
@@ -92,6 +118,10 @@ function toTex(label: string): string {
   if (wasMath) {
     text = text.slice(1, -1);
   }
+  // `%` 는 TeX 에서 **주석 기호**라 뒤의 글이 통째로 사라진다 — `(%)` 가 `(` 로,
+  // `23.4%` 가 `23.4` 로 지면에 나갔다(2026-12-08 영어 도표에서 실측). 이미 `\%` 로
+  // 적은 것은 두 번 이스케이프하지 않는다.
+  text = text.replace(/(?<!\\)%/g, "\\%");
   if (/\\[a-zA-Z]/.test(text)) return text.replace(/°/g, "^\\circ ");
   // ⚠️ **낱말 → `\mathrm` 을 먼저** 하고 `°` 를 나중에 옮긴다. 순서를 바꾸면 방금
   //    넣은 `\circ` 의 `circ` 가 낱말로 잡혀 `\mathrm{circ}` 가 되고, 지면에
@@ -104,9 +134,23 @@ function toTex(label: string): string {
   //    `A`(정자체 145/153)·`B`·`C`·`D`·`O`(29/37) 가 **`EHsang-Plain`(정자체)**,
   //    소문자 `a`·`b`·`c`·`l`·`m`·`n`·`x`·`y` 는 **`EHsang-Italic`(이탤릭) 100%**.
   //    그래서 대문자만 정자체로 돌리고 소문자는 그대로 둔다.
-  const romanized = wasMath
-    ? text.replace(/[A-Za-z]{2,}/g, (word) => `\\mathrm{${word}}`)
-    : text.replace(/[A-Za-z]{2,}|[A-Z]/g, (word) => `\\mathrm{${word}}`);
+  if (!wasMath && HAS_PROSE_MARK.test(text)) {
+    // 글월 부호가 든 낱말은 글자 덩어리마다 정자체로 — 아래 일반 규칙은 홑 소문자를 변수(이탤릭)로 둔다.
+    text = text.replace(PROSE_WORD_RE, (word) =>
+      word.replace(/[A-Za-z]+/g, (run) => `\u0000${run}\u0001`),
+    );
+  }
+  // 약어의 마침표(«U.S.» · «Mr.»)는 문장 부호 여백 없이 — 수식 모드의 `.` 은 뒤에 여백을 얻는다.
+  // 글자 바로 뒤의 `.` 만 — 소수점(`3.5`)은 숫자 사이라 걸리지 않는다.
+  if (!wasMath) text = text.replace(/([A-Za-z])\.(?=[A-Za-z\s]|$)/g, "$1{.}");
+  const romanized = (
+    wasMath
+      ? text.replace(/[A-Za-z]{2,}/g, (word) => `\\mathrm{${word}}`)
+      : text.replace(
+          /\u0000([A-Za-z]+)\u0001|[A-Za-z]{2,}|[A-Z]/g,
+          (word, run?: string) => `\\mathrm{${run ?? word}}`,
+        )
+  ).replace(PROSE_MARK_RE, (mark) => PROSE_MARKS[mark]!);
   return romanized.replace(/ +/g, "\\,").replace(/°/g, "^\\circ ");
 }
 

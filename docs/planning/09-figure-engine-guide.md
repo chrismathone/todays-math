@@ -202,6 +202,8 @@ FigureSpec v2 에 **없는 것**: 수 모형, 수 카드, 연산 상자, 곱셈�
 | `freqPolygon` | 도수분포다각형(중1). 양끝을 **계급 하나 바깥의 도수 0** 으로 내려 닫는다<br>(그래서 넓이가 히스토그램과 같다). `bars:true` 로 겹쳐 그리기 · `series2` 2계열 |
 | `boxPlot` | 상자그림(중3). `values`=[최솟값,Q1,중앙값,Q3,최댓값](**순서 아니면 던짐**) +<br>`axisMin`/`axisMax`/`axisStep`(축은 **부르는 쪽이 정한다** — histogram 의 `classes`<br>와 같은 무늬). `series2`+`label` 로 두 상자 비교(유형05). |
 | `scatterPlot` | 산점도(중3). `points`=[[x,y],…] 2~40개(**축 범위 밖이면 던짐** — 그림이 곧<br>검산) + `xMin`/`xMax`/`xStep`·`yMin`/`yMax`/`yStep`. 상관관계는 점 배치로 —<br>양·음·무상관 판정은 시험이 점을 세어서 한다(엔진은 좌표만 검산). |
+| `groupedBarChart` | **영어 시험 도표**(2026-12-08, 원장님 «필요한건 당겨써야지») — 한 항목에 계열 1~4개 막대 + 범례.<br>`series`=[{name, values, fill}] · `fill` 은 흑백에서 갈리는 다섯(white·gray·black·hatch·dots — **같은 채움 둘이면 던짐**) · `orient:"horizontal"` · `valueLabels`+`decimals`+`valueSuffix`.<br>**못 읽은 값은 `null`** — 막대 없이 «?» 를 남긴다(지어내지 않는다 · 재작도는 경고 줄도 붙인다 `chartGapWarnings`). 폭은 **360 에 박혀 있다**(넓은 등급).<br>긴 영어 항목 이름은 3줄까지 접고, 값 표시는 막대 · 글자를 피해 앉는다(못 앉으면 던짐). 축은 `_axis_top` **한 벌** — 눈금 상한만 11(`max_ticks`, 0~100 을 10 씩) |
+| `multiLineChart` | 영어 시험 도표의 여러 계열 꺾은선. `series`=[{name, values, marker, line}] · 표지 여덟(○●△▲□■◇◆) × 선 셋(실선·점선 `5 3`·잔점선) — **같은 짝 둘이면 던짐**.<br>`null` 은 그 점에서 선을 끊는다. `yMin`(아래가 0 이 아닌 축) · 나머지는 `groupedBarChart` 와 같다. 코드는 `scripts/figure/elem_charts.py`(새 모듈 · 같은 elem-1 길) |
 
 ### 안 만든 kind — **왜 안 만들었는지**를 적어 둔다 (물결 5E, 2026-08-24)
 

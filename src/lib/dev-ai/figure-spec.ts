@@ -151,3 +151,50 @@ export function withTransparentBackground(
       : {}),
   };
 }
+
+/** 못 읽은 값 경고를 몇 줄까지 낱낱이 싣나 — 넘으면 한 줄로 묶는다(경고 칸이 도배되지 않게). */
+const CHART_GAP_LINES = 6;
+
+/**
+ * 도표(`groupedBarChart`·`multiLineChart`)의 **못 읽은 값**(`null`)을 경고 줄로 — 계열 · 항목 하나에 한 줄.
+ *
+ * 엔진은 그 자리에 «?» 를 남기거나(막대) 선을 끊는다(꺾은선). 모델이 경고를 빠뜨려도 원장님이 «이 숫자는
+ * 그림에서 비었다»를 알게 한다 — 그럴듯한 숫자가 □ 보다 나쁘다(20번 교훈 2026-08-19). 모양이 어긋난 사양은
+ * 엔진이 거절하므로 여기서는 읽을 수 있는 만큼만 읽고 조용히 넘어간다.
+ */
+export function chartGapWarnings(spec: DevAiFigureSpec): string[] {
+  if (
+    spec.version !== "elem-1" ||
+    (spec.kind !== "groupedBarChart" && spec.kind !== "multiLineChart")
+  )
+    return [];
+  const categories = Array.isArray(spec.categories) ? spec.categories : [];
+  const series = Array.isArray(spec.series) ? spec.series : [];
+  const gaps: string[] = [];
+  for (const item of series) {
+    if (!item || typeof item !== "object") continue;
+    const { name, values } = item as { name?: unknown; values?: unknown };
+    if (!Array.isArray(values)) continue;
+    values.forEach((value, i) => {
+      if (value !== null) return;
+      const category = String(categories[i] ?? `${i + 1}번째`);
+      gaps.push(
+        typeof name === "string" && name ? `${name} · ${category}` : category,
+      );
+    });
+  }
+  if (!gaps.length) return [];
+  const mark =
+    spec.kind === "groupedBarChart" ? "«?» 로 남겼습니다" : "선을 끊었습니다";
+  const listed = gaps
+    .slice(0, CHART_GAP_LINES)
+    .map(
+      (gap) =>
+        `도표 값을 읽지 못했습니다(${gap}) — 그 자리는 ${mark}. 원본을 보고 채워 주세요.`,
+    );
+  if (gaps.length > CHART_GAP_LINES)
+    listed.push(
+      `못 읽은 도표 값이 ${gaps.length - CHART_GAP_LINES}개 더 있습니다.`,
+    );
+  return listed;
+}
