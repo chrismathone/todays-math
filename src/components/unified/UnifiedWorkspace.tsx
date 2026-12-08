@@ -836,9 +836,16 @@ function UnifiedWorkspaceContent({
     id: string;
     version: number;
   } | null>(null);
+  /** 수학 작업실의 판 — 다른 추출 작업을 열면(`extraction.version`) 작업실이 새로 선다. */
+  const mathStudioKey = `${storageScope ?? "preview"}:${extraction.version}`;
+  /**
+   * ④ «원본 편집»의 복원 요청. 보낸 때의 작업실 판(`key`)을 같이 적어 둔다 — 다른 작업을 열어 작업실이 새로 서면 지난 요청을
+   * 그 새 작업에 다시 보내지 않는다(2026-12-08 — 새 작업실은 받은 요청 번호를 몰라 지난 문항을 새 그림 원본으로 다시 넣었다).
+   */
   const [studioRestoreRequest, setStudioRestoreRequest] = useState<{
     id: number;
     crops: StudioCrop[];
+    key: string;
   }>();
   const [opened, setOpened] = useState<Set<View>>(() => new Set());
   // 기출분석에서 옆 메뉴 «기출분석»을 다시 누르면 목록으로(시험지 화면에 «목록으로» 단추를 두지 않는다 — 원장님 2026-12-07)
@@ -1792,6 +1799,7 @@ function UnifiedWorkspaceContent({
           setStudioRestoreRequest((current) => ({
             id: (current?.id ?? 0) + 1,
             crops: [crop],
+            key: mathStudioKey,
           }));
           navigate("studio");
         }
@@ -2325,7 +2333,7 @@ function UnifiedWorkspaceContent({
                 (opened.has("studio") || view === "studio") && (
                   <main hidden={view !== "studio"} className={s.studioContent}>
                     <StudioView
-                      key={`${storageScope ?? "preview"}:${extraction.version}`}
+                      key={mathStudioKey}
                       active={view === "studio"}
                       picked={selected}
                       onPageOrderChange={changeStudioPageOrder}
@@ -2347,7 +2355,11 @@ function UnifiedWorkspaceContent({
                       importRequest={importRequest}
                       stepRequest={studioStepRequest}
                       onCropCountChange={setStudioCropCount}
-                      restoreRequest={studioRestoreRequest}
+                      restoreRequest={
+                        studioRestoreRequest?.key === mathStudioKey
+                          ? studioRestoreRequest
+                          : undefined
+                      }
                       storageScope={storageScope}
                       documentId={extraction.id}
                       newDocumentFiles={examPaperFiles}

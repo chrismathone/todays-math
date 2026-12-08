@@ -2257,6 +2257,99 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
       ).toBeEmptyDOMElement();
     });
 
+    it("수학 ④ «원본 편집»의 복원 요청도 다른 작업을 열면 새 작업에 다시 보내지 않는다(2026-12-08 — 영어판에서 찾은 같은 구멍)", async () => {
+      const cloud = privateServer();
+      cloud.switchAccount("teacher-one");
+      const at = "2026-12-08T00:00:00.000Z";
+      cloud.documents.set("teacher-one:math-sheet", {
+        id: "math-sheet",
+        kind: "draft",
+        title: "수학 시험지 한 장",
+        problemCount: 1,
+        revision: 1,
+        createdAt: at,
+        updatedAt: at,
+        payload: {
+          version: 1,
+          title: "수학 시험지 한 장",
+          problems: [
+            {
+              id: "crop-old",
+              content: "1+1",
+              studioCrop: {
+                id: "crop-old",
+                sourceId: "source-a",
+                sourceLabel: "기출.pdf",
+                page: 1,
+                rect: { x: 0, y: 0, width: 1, height: 1 },
+                image: "data:image/png;base64,AA==",
+                content: "",
+                answer: "",
+                solution: "",
+                level: "secondary",
+                grade: "중2",
+                mode: "image",
+                added: true,
+              },
+            },
+          ],
+          columns: 1,
+          answers: false,
+        },
+      });
+      cloud.documents.set("teacher-one:math-work", {
+        id: "math-work",
+        kind: "extraction",
+        title: "수학 추출",
+        problemCount: 3,
+        revision: 1,
+        createdAt: at,
+        updatedAt: at,
+        payload: { data: { sources: [], crops: [] } },
+      });
+      vi.stubGlobal("fetch", (url: RequestInfo | URL, init?: RequestInit) =>
+        String(url).startsWith("/api/library/")
+          ? cloud.transport(url, init)
+          : fetchMock(url, init),
+      );
+      render(
+        <UnifiedWorkspace
+          initialData={initialData}
+          allowedMenus={ALL}
+          currentUser={{ ...user, isAdmin: true, isSuperAdmin: true }}
+          storageScope="teacher-one"
+        />,
+      );
+      fireEvent.click(nav().getByRole("button", { name: "내 시험지" }));
+      fireEvent.click(
+        await screen.findByRole("button", { name: "수학 시험지 한 장 열기" }),
+      );
+      await screen.findByRole("heading", { name: "시험지 만들기" });
+      fireEvent.click(screen.getByRole("tab", { name: /문제 순서/ }));
+      fireEvent.click(
+        within(screen.getByRole("tabpanel", { name: /문제 순서/ })).getByRole(
+          "button",
+          { name: "1번 원본 편집" },
+        ),
+      );
+      await waitFor(() =>
+        expect(screen.getByTestId("studio-restore-math")).toHaveTextContent(
+          "1:crop-old",
+        ),
+      );
+      // 다른 추출 작업을 열면 작업실이 새로 선다 — 지난 문항을 그 새 작업에 새 그림 원본으로 다시 넣지 않는다
+      fireEvent.click(nav().getByRole("button", { name: "내 시험지" }));
+      fireEvent.click(
+        await screen.findByRole("button", { name: "수학 추출 열기" }),
+      );
+      await waitFor(() =>
+        expect(screen.getByTestId("studio-document-math")).toHaveTextContent(
+          "math-work",
+        ),
+      );
+      expect(screen.getByTestId("studio-restore-math")).toBeEmptyDOMElement();
+    });
+
     it("영어 문항을 담으면 ④ 가 영어 시험지로 계정에 저장되고, 담은 작업 · 주소가 따라간다", async () => {
       const cloud = englishCloud();
       render(
