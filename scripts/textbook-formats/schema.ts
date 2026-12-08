@@ -2,6 +2,11 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import {
+  textbookConceptFigureIdSchema as figureRef,
+  textbookConceptFigureRequestsSchema,
+  textbookConceptFigureSizes as figureSizes,
+} from "../../src/contracts/textbookConceptFormats.contract";
+import {
   textbookHashSchema,
   textbookTextSchema,
 } from "../../src/contracts/textbookPrimitives.contract";
@@ -33,9 +38,9 @@ const lines = z.array(text).min(1);
  * 그림 — 도형 엔진(문제 추출과 같은 `scripts/figure/render_spec.py`)이 그린다.
  * 집필자는 `request`(무엇을 그릴지)와 `alt`만 쓰고, Codex가 `spec`
  * (FigureSpec v2 · `graph-1` · `elem-1`)을 채운다. 세 형식이 같은 그림을 `id`로 함께 쓴다.
+ * 스펙의 권장 폭은 small 240, medium 340, wide 480 엔진 단위다.
  */
-const figureRef = z.string().regex(/^f[1-9]\d*$/);
-export const figureSizes = ["small", "medium", "wide"] as const;
+export { figureSizes };
 const figureEntry = z.strictObject({
   id: figureRef,
   size: z.enum(figureSizes),
@@ -142,7 +147,12 @@ export const lectureFileSchema = z.strictObject({
 export const bookFileSchema = z.strictObject({
   sections: z.record(
     sectionKeySchema,
-    z.strictObject({ ...section, blocks: draftSchema.shape.book }),
+    z.strictObject({
+      ...section,
+      blocks: draftSchema.shape.book,
+      // The drawing request is authoring metadata and remains part of the draft hash.
+      figureRequests: textbookConceptFigureRequestsSchema.optional(),
+    }),
   ),
 });
 

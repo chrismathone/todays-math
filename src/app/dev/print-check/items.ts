@@ -83,6 +83,21 @@ export const SPECIMEN_ITEM_IDS = [
 
 export const ITEMS: PrintCheckItem[] = [
   {
+    id: "textbook-concept-figures-20261208",
+    title: "교재 개념 그림 — 개념서 · 칠판 · 사용자 색 · 흑백 인쇄",
+    changed:
+      "개념서와 대화·강의의 칠판이 같은 엔진 그림을 지면 색에 맞추어 표시한다.",
+    look: "그림이 있는 세 형식을 기본색·사용자 색·흑백으로 A4 100% 출력한다. 선과 라벨, 옅은 채움과 바탕이 구별되는지, 개념서의 캡션이 그림과 같은 쪽에 놓이는지 확인한다.",
+    lookFromSource: true,
+    evidence: [
+      "src/lib/textbook/conceptFigureSvg.ts",
+      "src/lib/textbook/render/blocks/conceptFigure.ts",
+    ],
+    needs: "그림이 들어간 교재 원고와 기본색·사용자 색·흑백 출력본",
+    status: "대기",
+    changedOn: "2026-12-08",
+  },
+  {
     id: "concept-blank-scan-20261125",
     title: "개념 백지 사진 채점 — P1 QR·네 모서리 표식",
     changed:

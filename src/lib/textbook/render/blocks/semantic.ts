@@ -90,9 +90,10 @@ export function renderSemanticTextHtml(
   const semantic = block.semantic;
   const node = semantic?.node;
   if (!semantic || !node) return null;
-  if (node.kind === "lecture") return renderLectureBlockHtml(node, resources);
+  if (node.kind === "lecture")
+    return renderLectureBlockHtml(node, block.id, resources);
   if (node.kind === "conceptBook")
-    return renderConceptBookBlockHtml(node.block);
+    return renderConceptBookBlockHtml(node, block.id);
   const bankActivity = renderBankActivityHtml(block);
   if (bankActivity !== null) return bankActivity;
   if (node.kind === "fragments") {

@@ -1,5 +1,9 @@
 import { z } from "zod";
 import {
+  CONCEPT_FIGURE_MAX_SVG_CHARS,
+  isSafeConceptFigureSvg,
+} from "../lib/textbook/conceptFigureSvg";
+import {
   textbookHashSchema,
   textbookTextSchema,
 } from "./textbookPrimitives.contract";
@@ -42,16 +46,58 @@ const bankId = z.string().min(1);
 const common = { lessonTitle: text, covers: z.array(bankId) };
 const block = { blockId: z.string().min(1), ...common };
 const lines = z.array(text).min(1);
-
-export const textbookConceptTurnSchema = z.strictObject({
-  turnId: z.number().int().positive(),
-  kind: z.enum(["speech", "board"]),
-  role,
-  expression,
-  purpose,
-  ...common,
-  markdown: text,
+export const textbookConceptFigureIdSchema = z.string().regex(/^f[1-9]\d*$/);
+export const textbookConceptFigureSizes = ["small", "medium", "wide"] as const;
+export const textbookConceptFigureRequestsSchema = z.record(
+  textbookConceptFigureIdSchema,
+  text,
+);
+const figure = {
+  id: textbookConceptFigureIdSchema,
+  size: z.enum(textbookConceptFigureSizes),
+  alt: text,
+  svg: z.string().max(CONCEPT_FIGURE_MAX_SVG_CHARS),
+};
+export const textbookRenderedConceptFigureSchema = z.strictObject({
+  ...figure,
+  svg: figure.svg.refine(
+    isSafeConceptFigureSvg,
+    "교재에 넣을 수 없는 SVG입니다.",
+  ),
 });
+export type TextbookRenderedConceptFigure = z.infer<
+  typeof textbookRenderedConceptFigureSchema
+>;
+const storedFigure = z.strictObject({
+  ...figure,
+  spec: z.record(z.string(), z.unknown()),
+});
+export type TextbookStoredConceptFigure = z.infer<typeof storedFigure>;
+export const textbookConceptFiguresFileSchema = z.strictObject({
+  sections: z.record(
+    sectionKey,
+    z.strictObject({
+      sectionSha256: textbookHashSchema,
+      figures: z.array(storedFigure),
+    }),
+  ),
+});
+
+export const textbookConceptTurnSchema = z
+  .strictObject({
+    turnId: z.number().int().positive(),
+    kind: z.enum(["speech", "board"]),
+    role,
+    expression,
+    purpose,
+    ...common,
+    markdown: text,
+    figure: textbookConceptFigureIdSchema.optional(),
+  })
+  .refine((turn) => !turn.figure || turn.kind === "board", {
+    path: ["figure"],
+    message: "그림은 판서 차례에 둡니다.",
+  });
 export const textbookLectureBlockSchema = z.discriminatedUnion("kind", [
   z.strictObject({
     kind: z.literal("say"),
@@ -63,7 +109,12 @@ export const textbookLectureBlockSchema = z.discriminatedUnion("kind", [
   }),
   z.strictObject({ kind: z.literal("math"), ...block, lines }),
   z.strictObject({ kind: z.literal("steps"), ...block, items: lines }),
-  z.strictObject({ kind: z.literal("board"), ...block, markdown: text }),
+  z.strictObject({
+    kind: z.literal("board"),
+    ...block,
+    markdown: text,
+    figure: textbookConceptFigureIdSchema.optional(),
+  }),
 ]);
 export const textbookBookBlockSchema = z.discriminatedUnion("kind", [
   z.strictObject({
@@ -88,6 +139,12 @@ export const textbookBookBlockSchema = z.discriminatedUnion("kind", [
     kind: z.literal("sieve"),
     ...block,
     n: z.number().int().min(2).max(100),
+  }),
+  z.strictObject({
+    kind: z.literal("figure"),
+    ...block,
+    ref: textbookConceptFigureIdSchema,
+    caption: text.optional(),
   }),
 ]);
 const section = {
@@ -118,6 +175,7 @@ export const textbookConceptBookFileSchema = z.strictObject({
     z.strictObject({
       ...section,
       blocks: z.array(textbookBookBlockSchema).min(1),
+      figureRequests: textbookConceptFigureRequestsSchema.optional(),
     }),
   ),
 });

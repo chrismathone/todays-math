@@ -40,6 +40,8 @@ import { runOnce } from "@/lib/textbook/server/requests";
 import { loadTextbookConceptFormat } from "@/lib/textbook/server/quickCreate/conceptFormatSource";
 import { prepareQuickCreateVisuals } from "@/lib/textbook/server/quickCreate/visuals";
 import { renderBlockHtml } from "@/lib/textbook/render/html";
+import { conceptManuscriptWithFigure } from "../fixtures/textbookConceptFormats/2026-12/m1/withFigure";
+import { sectionSha256 } from "../../../scripts/textbook-formats/schema";
 import { MISSING_ANSWER } from "@/lib/missingAnswer";
 import { openTextbookDb, sqlNow, type Db } from "../helpers/textbookPglite";
 import {
@@ -70,6 +72,27 @@ const fixtureCast = {
   teacherId: "teacher-f1",
   student1Id: "student-f1",
   student2Id: "student-m1",
+};
+const glyphSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 166"><defs><path id="MJX-3" d="M0 0L5 5"/></defs><use href="#MJX-3"/></svg>`;
+const readWithFigure = (changeSvg = (svg: string) => svg, stale = false) => {
+  const draft = conceptManuscriptWithFigure();
+  const sha = sectionSha256(draft);
+  const { id, size, alt, spec } = draft.figures![0]!;
+  const data = {
+    "dialogue.json": { sectionSha256: sha, turns: draft.dialogue },
+    "lecture.json": { sectionSha256: sha, blocks: draft.lecture },
+    "book.json": { sectionSha256: sha, blocks: draft.book },
+    "figures.json": {
+      sectionSha256: stale ? "0".repeat(64) : sha,
+      figures: [{ id, size, alt, spec, svg: changeSvg(glyphSvg) }],
+    },
+  };
+  return (file: string) => {
+    const entry = data[file.split("/").at(-1) as keyof typeof data];
+    return entry
+      ? Promise.resolve(JSON.stringify({ sections: { "01-01": entry } }))
+      : readFormatFixture(file);
+  };
 };
 const formatDeps: QuickCreateDependencies = {
   loadFigure: async () => null,
@@ -789,6 +812,7 @@ describe("released concept formats", () => {
     expect(section?.format === "dialogue" && section.turns).toHaveLength(36);
     expect(read.mock.calls.map(([file]) => file.split("/").at(-1))).toEqual([
       "dialogue.json",
+      "figures.json",
       "teacher-f1.json",
       "student-f1.json",
       "student-m1.json",
@@ -798,6 +822,7 @@ describe("released concept formats", () => {
 
   it("checks voice digests and roles before inserting cast names, and takes neutral questions from the skeleton", async () => {
     const read = async (file: string) => {
+      if (file.endsWith("/figures.json")) return readFormatFixture(file);
       const raw = JSON.parse(await readFormatFixture(file));
       if (file.endsWith("teacher-f1.json")) {
         raw.sections["01-01"].dialogue[3] = "{s1|이/가} 고른 예를 살펴보자.";
@@ -833,14 +858,17 @@ describe("released concept formats", () => {
     expect(source("01-02")).toBeUndefined();
   });
 
-  it("reads one book file even when a caller supplies a cast", async () => {
+  it("reads the book and the grade figures once even when a caller supplies a cast", async () => {
     const read = vi.fn(readFormatFixture);
     const book = (
       await loadTextbookConceptFormat("m1", "book", fixtureCast, read)
     )("01-01");
     expect(book).toMatchObject({ format: "book", voiceFallbacks: [] });
-    expect(read).toHaveBeenCalledTimes(1);
+    expect(read).toHaveBeenCalledTimes(2);
     expect(read).toHaveBeenCalledWith(expect.stringMatching(/m1\/book\.json$/));
+    expect(read).toHaveBeenCalledWith(
+      expect.stringMatching(/m1\/figures\.json$/),
+    );
   });
 
   it("overlays lecture speech selectively and falls back if a selected voice file is unavailable", async () => {
@@ -869,6 +897,88 @@ describe("released concept formats", () => {
       reason: "missing",
     });
   });
+
+  it("ignores stale and unsafe SVG without dropping the lesson", async () => {
+    for (const read of [
+      readWithFigure(undefined, true),
+      readWithFigure((svg) => svg.replace("</svg>", "<script/></svg>")),
+      readWithFigure((svg) => svg.replace("</svg>", "<foreignObject/></svg>")),
+      readWithFigure((svg) => svg.replace("<use ", '<use onload="bad" ')),
+      readWithFigure((svg) =>
+        svg.replace("#MJX-3", "https://example.test/glyph.svg#MJX-3"),
+      ),
+      readWithFigure((svg) => svg.replace("<use ", '<use fill="url(#MJX-3)" ')),
+      readWithFigure((svg) =>
+        svg.replace("<use ", String.raw`<use fill="u\72l(#MJX-3)" `),
+      ),
+    ]) {
+      const section = (
+        await loadTextbookConceptFormat("m1", "book", undefined, read)
+      )("01-01");
+      expect(section).toMatchObject({
+        format: "book",
+        figures: {},
+        missingFigureIds: ["f1"],
+      });
+    }
+  });
+
+  it.each(["book", "lecture", "dialogue"] as const)(
+    "freezes and renders the matching figure in %s",
+    async (conceptFormat) => {
+      const unit = ids.get(seedKey(m1[0]))!;
+      const result = await createQuickTextbook(
+        db,
+        actor,
+        input({
+          schoolLevel: "middle",
+          grade: 1,
+          startUnitId: unit,
+          endUnitId: unit,
+          components: components({ dialogue: true }),
+          conceptFormat,
+          cast: fixtureCast,
+        }),
+        {
+          ...formatDeps,
+          loadConceptFormat: (grade, format, cast) =>
+            loadTextbookConceptFormat(grade, format, cast, readWithFigure()),
+        },
+      );
+      const exchange = await assembleExchange(db, result.book.draftEditionId!, {
+        exportedAt: new Date().toISOString(),
+      });
+      const resources = {
+        assetUrl: (id: string) => `/example/${id}.png`,
+        qrDataUrl: () => "",
+      };
+      const model = createTextbookRenderModel(exchange, "student");
+      const figures = model.sections
+        .flatMap(({ blocks }) => blocks)
+        .filter((block) =>
+          renderBlockHtml(block, resources).includes(
+            'aria-label="한 줄에 세 칸씩 세 줄로 놓인 아홉 칸"',
+          ),
+        );
+      expect(figures).toHaveLength(1);
+      const html = renderBlockHtml(figures[0]!, resources);
+      expect(html).toContain('role="img"');
+      expect(html).toMatch(/id="([^"]+-MJX-3)".*href="#\1"/s);
+      const second = renderBlockHtml(
+        { ...figures[0]!, id: "different-placement" },
+        resources,
+      );
+      expect(second.match(/href="([^"]+)"/)?.[1]).not.toBe(
+        html.match(/href="([^"]+)"/)?.[1],
+      );
+      if (conceptFormat === "book") {
+        expect(html).toContain("<figcaption>");
+      } else {
+        expect(html).toContain(`tb-${conceptFormat}-board`);
+        expect(html).not.toContain("<figcaption>");
+      }
+    },
+  );
 
   it.each(["dialogue", "lecture", "book"] as const)(
     "freezes %s and its check in the generated exchange and replays the receipt",
