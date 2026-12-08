@@ -7670,6 +7670,361 @@
           "markdown": "곱이 일정하니까 $a=(-7)\\times(-4)=28$이고 $y=\\frac{28}{x}$예요. $a>0$이라 제$1$, $3$사분면을 지나요. $x=7$이면 $y=\\frac{28}{7}=4$예요."
         }
       ]
+    },
+    "03-04": {
+      "sectionSha256": "491480da55a1f8d34fa6f23d09ff64e2323748459b52f51d9e7725ce40434484",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "두 양이 같다는 것을 식으로 나타내려면?",
+          "covers": [],
+          "markdown": "'어떤 수 $x$에서 $8$을 뺀 값은 $13$이다'를 식으로 나타내 볼래?"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "두 양이 같다는 것을 식으로 나타내려면?",
+          "covers": [],
+          "markdown": "어떤 수에서 $8$을 뺐으니까 $x-8$이라고 쓰면 될 것 같아요."
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "두 양이 같다는 것을 식으로 나타내려면?",
+          "covers": [
+            "m1-03-04-c1",
+            "m1-03-04-o1",
+            "m1-03-04-xc1",
+            "m1-03-04-xc3"
+          ],
+          "markdown": "$x-8$만 쓰면 그 값이 $13$과 같다는 내용이 빠져. 두 양을 등호로 이어 $x-8=13$으로 써야 해. 이렇게 두 수나 두 식이 서로 같다는 것을 등호로 나타낸 식이 **등식**이야. $x-8$처럼 등호가 없는 식은 등식이 아니지."
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "두 양이 같다는 것을 식으로 나타내려면?",
+          "covers": [],
+          "markdown": "그럼 $7+2=10$처럼 계산이 틀린 식은 등식이 아니죠?"
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "두 양이 같다는 것을 식으로 나타내려면?",
+          "covers": [
+            "m1-03-04-xc2",
+            "m1-03-04-xo6",
+            "m1-03-04-xo1"
+          ],
+          "markdown": "등식인지는 참 거짓이 아니라 등호가 있는지로 가려. $7+2=10$은 문자도 없고 거짓이지만 두 쪽이 등호로 이어져 있으니 거짓인 등식이야."
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "두 양이 같다는 것을 식으로 나타내려면?",
+          "covers": [
+            "m1-03-04-c2",
+            "m1-03-04-xc12",
+            "m1-03-04-xc6"
+          ],
+          "markdown": "등호의 왼쪽을 **좌변**, 오른쪽을 **우변**이라 하고, 이 둘을 묶어 **양변**이라고 불러. $x-8=13$에서 좌변은 $x-8$, 우변은 $13$이야. 등호는 양쪽이 같다는 뜻일 뿐이라 $20=3x+5$처럼 수가 왼쪽에 와도 되고, 그때는 $20$이 좌변, $3x+5$가 우변이야."
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "두 양이 같다는 것을 식으로 나타내려면?",
+          "covers": [],
+          "markdown": "'어떤 수 $x$에 $6$을 더한 값의 $3$배는 $27$이다'는 $3x+6=27$로 쓰면 되죠?"
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "두 양이 같다는 것을 식으로 나타내려면?",
+          "covers": [
+            "m1-03-04-a2",
+            "m1-03-04-xc3"
+          ],
+          "markdown": "계산한 차례를 봐. $6$을 먼저 더하고 그 결과를 $3$배 했으니 $x+6$을 괄호로 묶어 $3(x+6)=27$로 써야 해. $3x+6$은 $3$배를 먼저 한 뒤 $6$을 더한 식이라 다른 양이야."
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "등식을 참이 되게 하는 값은 무엇일까?",
+          "covers": [],
+          "markdown": "이번엔 등식 $3x+8=x+2$를 보자. $x=3$을 넣으면 참일까, 거짓일까?"
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "등식을 참이 되게 하는 값은 무엇일까?",
+          "covers": [],
+          "markdown": "좌변은 $17$, 우변은 $5$라서 거짓이에요. 그럼 이 등식을 참으로 만드는 수는 없는 거 아니에요?"
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "등식을 참이 되게 하는 값은 무엇일까?",
+          "covers": [
+            "m1-03-04-a1"
+          ],
+          "markdown": "$3$을 넣어 거짓이라는 건 $3$이 맞지 않는다는 것만 알려 줘. 다른 수를 넣으면 참이 될 수도 있어. $x=-3$을 넣어 볼래?"
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "등식을 참이 되게 하는 값은 무엇일까?",
+          "covers": [
+            "m1-03-04-xc4"
+          ],
+          "markdown": "$3\\times(-3)+8=-1$이고 $-3+2=-1$이라서 양변이 같아요. 이번엔 참이에요."
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "등식을 참이 되게 하는 값은 무엇일까?",
+          "covers": [
+            "m1-03-04-c3",
+            "m1-03-04-c4",
+            "m1-03-04-o4"
+          ],
+          "markdown": "이 등식은 넣는 수에 따라 거짓일 때도 있고 참일 때도 있어. 이런 등식이 **방정식**이고, 값이 정해지지 않은 문자 $x$를 **미지수**라고 해. 또 $x=-3$처럼 방정식을 참으로 만드는 미지수의 값을 그 방정식의 **해**라고 하고, **근**이라고도 불러. 해를 넣으면 양변의 값이 같아지지."
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "등식을 참이 되게 하는 값은 무엇일까?",
+          "covers": [],
+          "markdown": "그럼 양변이 똑같이 $-1$이 되었으니까 해는 $-1$이에요?"
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "등식을 참이 되게 하는 값은 무엇일까?",
+          "covers": [
+            "m1-03-04-xo14",
+            "m1-03-04-xc13"
+          ],
+          "markdown": "$-1$은 $x=-3$을 넣어 얻은 양변의 값, 곧 식의 값이야. 해는 넣은 미지수의 값이니까 $x=-3$이지. 이제 $x$의 값이 $-4$, $-3$, $-2$, $-1$, $0$ 가운데 하나라고 정해 놓고 해를 모두 찾아보자."
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "등식을 참이 되게 하는 값은 무엇일까?",
+          "covers": [],
+          "markdown": "$x=-3$은 벌써 찾았으니까 나머지 수는 넣어 보지 않아도 되죠?"
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "등식을 참이 되게 하는 값은 무엇일까?",
+          "covers": [
+            "m1-03-04-c5",
+            "m1-03-04-xo13",
+            "m1-03-04-xc8"
+          ],
+          "markdown": "해가 하나뿐이라는 보장이 없으니 남은 수도 모두 넣어 봐야 해. 좌변과 우변의 값이 $x=-4$이면 $-4$와 $-2$, $x=-2$이면 $2$와 $0$, $x=-1$이면 $5$와 $1$, $x=0$이면 $8$과 $2$로 모두 달라. 그래서 이 다섯 수 가운데 해는 $x=-3$뿐이야. 이렇게 방정식의 해를 빠짐없이 모두 찾는 일을 **방정식을 푼다**고 해. 넣어 본 결과를 판서의 표로 모아 보자."
+        },
+        {
+          "turnId": 18,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "등식을 참이 되게 하는 값은 무엇일까?",
+          "covers": [],
+          "markdown": "**방정식의 해**\n\n$3x+8=x+2$\n\n$x$의 값은 $-4$, $-3$, $-2$, $-1$, $0$ 가운데 하나",
+          "figure": "f1"
+        },
+        {
+          "turnId": 19,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "어떤 값을 넣어도 참인 등식은?",
+          "covers": [],
+          "markdown": "$7+x=x+7$도 문자 $x$가 있는 등식이니까 방정식이죠?"
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "어떤 값을 넣어도 참인 등식은?",
+          "covers": [
+            "m1-03-04-o2",
+            "m1-03-04-c6",
+            "m1-03-04-xc22"
+          ],
+          "markdown": "$x=10$이면 $17=17$, $x=-6$이면 $1=1$이야. 덧셈은 두 수의 순서를 바꾸어도 값이 같으니 어떤 수를 넣어도 늘 참이지. 이렇게 미지수에 무엇을 넣든 언제나 참인 등식은 방정식이 아니라 **항등식**이야."
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "어떤 값을 넣어도 참인 등식은?",
+          "covers": [],
+          "markdown": "그럼 $5(x-2)=5x-10$도 괄호를 풀면 양변이 같으니 항등식이네요. 그런데 $x$를 하나로 정할 수 없으니까 해가 없는 거예요?"
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "어떤 값을 넣어도 참인 등식은?",
+          "covers": [
+            "m1-03-04-o3",
+            "m1-03-04-xc7",
+            "m1-03-04-xc14",
+            "m1-03-04-xc11"
+          ],
+          "markdown": "항등식인 건 맞아. 하지만 넣는 수마다 참이니 해가 없는 게 아니라 모든 수가 해이고, 해가 무수히 많아. 해가 없는 건 $x-3=x+2$처럼 어떤 수를 넣어도 거짓인 등식이야."
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "어떤 값을 넣어도 참인 등식은?",
+          "covers": [],
+          "markdown": "그럼 $ax-2=5x+b$가 $x$에 대한 항등식이 되려면 $a$, $b$는 얼마여야 할까?"
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "어떤 값을 넣어도 참인 등식은?",
+          "covers": [
+            "m1-03-04-xo18"
+          ],
+          "markdown": "$x=0$을 넣으면 $x$가 있는 항이 $0$이 되니까 $-2=b$예요. $a$는 $5$일 것 같아요."
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "어떤 값을 넣어도 참인 등식은?",
+          "covers": [
+            "m1-03-04-c7",
+            "m1-03-04-xo20",
+            "m1-03-04-xc16"
+          ],
+          "markdown": "맞아. 이 양변처럼 수와 $x$의 곱인 항 하나와 상수항으로 된 식에서는, $x$의 계수가 $x$가 $1$ 커질 때 식의 값이 바뀌는 양이야. 그래서 양변의 계수가 다르면 어느 한 값에서 같더라도 $x$가 $1$ 커지면 어긋나. 결국 $ax+b=cx+d$가 $x$에 대한 항등식이면 $x$의 계수끼리, 상수항끼리 각각 같아야 하고, 여기서는 $a=5$, $b=-2$야. '$x$의 값에 관계없이 성립한다'는 말도 항등식이라는 뜻이지."
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "어떤 값을 넣어도 참인 등식은?",
+          "covers": [],
+          "markdown": "$x=3$이 해가 되게 하라고 해도 $a=5$, $b=-2$로 정해지는 거죠?"
+        },
+        {
+          "turnId": 27,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "어떤 값을 넣어도 참인 등식은?",
+          "covers": [
+            "m1-03-04-a3",
+            "m1-03-04-xc23"
+          ],
+          "markdown": "해 하나만 맞추는 건 조건이 훨씬 약해. $x=3$을 넣은 $3a-2=15+b$ 하나만 맞으면 되니까 $a=5$, $b=-2$도 되고 $a=6$, $b=1$도 돼. 그런데 $6x-2=5x+1$은 $x=3$일 때 참이지만 $x=0$이면 $-2=1$로 거짓이라 항등식이 아니야. 한 값에서라도 거짓이면 항등식이 아니거든."
+        },
+        {
+          "turnId": 28,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "어떤 값을 넣어도 참인 등식은?",
+          "covers": [],
+          "markdown": "**항등식**\n\n미지수에 어떤 값을 넣어도 언제나 참인 등식\n\n$5(x-2)=5x-10$ → 해가 무수히 많다\n\n$x-3=x+2$ → 해가 없다\n\n$ax+b=cx+d$가 항등식이면 $a=c$, $b=d$"
+        },
+        {
+          "turnId": 29,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "어떤 값을 넣어도 참인 등식은?",
+          "covers": [],
+          "markdown": "$2(3x-1)=6x-2$와 $3x-5=x+9$가 각각 방정식인지 항등식인지 말하고, $x=7$이 $3x-5=x+9$의 해인지 확인해 볼래?"
+        },
+        {
+          "turnId": 30,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "어떤 값을 넣어도 참인 등식은?",
+          "covers": [],
+          "markdown": "$2(3x-1)=6x-2$는 괄호를 풀면 좌변도 $6x-2$가 되어 양변이 같은 식이니까 항등식이에요. $3x-5=x+9$는 $x=3$이면 $4$와 $12$로 거짓이고, $x=7$이면 양변이 $16$으로 같아 참이니까 방정식이에요. 그래서 $x=7$은 해예요."
+        }
+      ]
     }
   }
 }
