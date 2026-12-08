@@ -37,6 +37,7 @@ import {
 } from "@/lib/textbook/render/recoveryMeasurement";
 import { isDialoguePlacement } from "@/lib/textbook/render/blocks/dialogue";
 import { conceptScriptForCast } from "@/lib/textbook/conceptScripts";
+import { textbookDialogueSeat } from "@/lib/textbook/characters";
 import { sha256 } from "@/lib/textbook/hash.server";
 import { launchExportBrowser } from "@/lib/export/pdfServer";
 import { renderTextbookChunk } from "@/lib/textbook/render/server";
@@ -85,10 +86,8 @@ const deps: QuickCreateDependencies = {
                 ? scope.cast.student1Id
                 : scope.cast.student2Id,
           portraitAssetId: portraitId,
-          side:
-            turn.role === "teacher" ? ("left" as const) : ("right" as const),
+          ...textbookDialogueSeat(turn.role),
           expression: turn.expression,
-          mirrorPortrait: turn.role === "student2",
           markdown: turn.markdown,
           ...(turn.presentation ? { presentation: turn.presentation } : {}),
         })),

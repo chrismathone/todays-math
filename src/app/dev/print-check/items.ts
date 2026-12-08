@@ -4336,6 +4336,35 @@ export const ITEMS: PrintCheckItem[] = [
       "/dev/english-extract-paper — 지어낸 견본(긴 문장 보기 · 짧은 보기 · 표 보기 · 그림 문항). «보기 번호 배치» 넷 × «배점 숨기기» 켬/끔.",
     changedOn: "2026-12-08",
   },
+  {
+    id: "textbook-dialogue-chalkboard-sky-student",
+    title: "교재 제작 — 개념 대화의 칠판 판서 · 둘째 학생 하늘색 말풍선",
+    changed:
+      "개념 대화 안의 판서를 진초록 칠판(#2e4a3b)으로 바꿨다 — 바깥에 3pt 나무틀(#9a7550)과 그 아래 0.7mm 받침(#7d5c3c), " +
+      "분필 글자 #f4f2e8 · 제목은 분필 노랑 #f3dd8a 굵게 8.5pt(전에는 7pt 보통) · 굵은 용어는 흰색 · 제목 앞 마름모 표지는 뺐다. " +
+      "수식 · 분수선 · 근호는 분필 색을 따른다. 나무틀은 자리를 차지하지 않게 그려 판서 높이 · 쪽 나눔은 그대로다. " +
+      "둘째 학생(초상이 뒤집힌 학생)의 말풍선은 하늘 #dcedf8(테두리 #bcd6e8)이고 첫째 학생은 노랑, 선생님은 흰색 그대로다(원장님 확정 2026-12-08).",
+    look:
+      "지시서 그대로: ① 칠판의 글자와 수식이 컬러 인쇄 · 흑백 인쇄 모두에서 읽히는가 ② 나무틀 ③ 하늘색 말풍선과 노랑 말풍선이 구별되는가. " +
+      "(제안) 불합격: 칠판 제목 · 본문의 받침 · 획이 뭉개져 읽기 어렵다 · 분수선이나 근호가 안 보이거나 검게 찍혔다 · 굵은 용어가 흰색이 아니다 · " +
+      "나무틀이 빠지거나 끊겼다 · 받침이 다음 대사 말풍선에 닿는다 · 칠판 바탕이 줄무늬 · 얼룩으로 찍혔다 · 둘째 학생 말풍선이 노랑으로 나왔다 · " +
+      "뒤집힌 초상과 하늘색 말풍선이 다른 학생에게 붙었다. 흑백에서는 하늘(회색 약 91%)과 노랑(약 93%)이 거의 같게 찍힐 것으로 계산된다 — " +
+      "그때는 구별을 초상 방향 · 이름이 맡는다. 그것으로 충분한지는 원장님이 보신다.",
+    lookFromSource: true,
+    evidence: [
+      "지시서 lane-chalkboard.md · decisions.md «지면 모양»(저장소 밖 .qa-artifacts/dialogue — 원장님 확정 2026-12-08)",
+      'src/lib/textbook/render/blocks/dialogueCss.ts(.tb-dialogue-board · [data-dialogue-cast="student2"])',
+      "src/lib/textbook/characters.ts(TEXTBOOK_DIALOGUE_SEATS — 둘째 학생 = 뒤집힌 초상)",
+      "src/__tests__/unit/textbookRecoveryDialogueRender.test.ts(TEXTBOOK_VISUAL_TEST=1 — 계산된 색 · 틀의 여유)",
+      "촬영본 lane-chalkboard-shot.png(저장소 밖 .qa-artifacts/dialogue — 출간 PDF 1쪽을 200dpi 로 뜬 것)",
+    ],
+    scale:
+      "개념 대화를 켠 모든 교재(이미 만든 교재 포함 — 판서와 둘째 학생은 저장된 대사에서 읽는다)",
+    status: "대기",
+    needs:
+      "중2-1 «1. 수와 식» 을 대화 켬으로 간편 생성해 «유리수와 소수» 학생용 PDF 1쪽 — 판서 · 첫째 학생(노랑) · 둘째 학생(하늘)이 한 쪽에 다 나온다. 같은 쪽을 컬러 · 흑백으로 한 장씩.",
+    changedOn: "2026-12-08",
+  },
 ];
 
 /** 한 번에 다 보려면 어떤 시험지를 뽑아야 하나. */

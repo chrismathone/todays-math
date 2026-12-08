@@ -1,4 +1,5 @@
 import "server-only";
+import { textbookDialogueSeat } from "../../characters";
 import { conceptScriptForCast } from "../../conceptScripts";
 import { planRestStories } from "../../restStories";
 import { freezeTextbookVisualLibrary } from "../visualLibrary";
@@ -38,13 +39,14 @@ export const prepareQuickCreateVisuals: NonNullable<
         throw invalid("선택한 소단원의 개념 대화를 찾을 수 없습니다.");
       return script.dialogue.map((turn) => {
         const character = library.cast[turn.role];
+        // The seat is recorded as the turned portrait; the page reads it back from there.
+        const seat = textbookDialogueSeat(turn.role);
         return {
           speakerId: character.speakerId,
           portraitAssetId: character.portraitAssetId,
-          side:
-            turn.role === "teacher" ? ("left" as const) : ("right" as const),
+          side: seat.side,
           expression: turn.expression,
-          mirrorPortrait: turn.role === "student2",
+          mirrorPortrait: seat.mirrorPortrait,
           markdown: turn.markdown,
           ...(turn.presentation ? { presentation: turn.presentation } : {}),
         };
