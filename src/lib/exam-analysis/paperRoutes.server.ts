@@ -31,6 +31,7 @@ import {
   listExamPapers,
   matchSchoolByName,
   readExamPaperDetail,
+  type CommentaryJudge,
   type ExamPaperSubject,
 } from "./papers.server";
 import { examPaperUpdateSchema } from "./schemas";
@@ -56,6 +57,8 @@ export async function examPaperListResponse(
   actor: ExamAnalysisActor,
   request: Request,
   subject: ExamPaperSubject,
+  /** 과목의 총평 판정 — 없으면 수학 */
+  judge?: CommentaryJudge,
 ) {
   const parsed = examPaperListQuerySchema.safeParse(
     Object.fromEntries(new URL(request.url).searchParams),
@@ -65,6 +68,7 @@ export async function examPaperListResponse(
     actor.scope,
     parsed.data,
     subject,
+    judge,
   );
   const body: ExamPaperListResponse = {
     data: items,
@@ -189,8 +193,10 @@ export async function examPaperDetailResponse(
   actor: ExamAnalysisActor,
   id: string,
   subject: ExamPaperSubject,
+  /** 과목의 총평 판정 — 없으면 수학 */
+  judge?: CommentaryJudge,
 ) {
-  const data = await readExamPaperDetail(actor.scope, id, subject);
+  const data = await readExamPaperDetail(actor.scope, id, subject, judge);
   if (!data) return examNotFound();
   return NextResponse.json(
     { data },
@@ -207,6 +213,8 @@ export async function examPaperPatchResponse(
   request: Request,
   id: string,
   subject: ExamPaperSubject,
+  /** 과목의 총평 판정 — 없으면 수학 */
+  judge?: CommentaryJudge,
 ) {
   const existing = await findScopedPaper(actor.scope, id, subject);
   if (!existing) return examNotFound();
@@ -263,7 +271,12 @@ export async function examPaperPatchResponse(
     data.examStats = (stored ?? null) as Prisma.InputJsonValue;
   }
   await db.mathlabExamPaper.update({ where: { id: existing.id }, data });
-  const detail = await readExamPaperDetail(actor.scope, existing.id, subject);
+  const detail = await readExamPaperDetail(
+    actor.scope,
+    existing.id,
+    subject,
+    judge,
+  );
   return NextResponse.json(
     { data: detail },
     { headers: { "Cache-Control": "no-store" } },
