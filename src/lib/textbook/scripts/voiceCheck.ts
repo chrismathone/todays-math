@@ -82,6 +82,7 @@ type Report = (code: string, message: string) => void;
 type VoiceCheckSources = Readonly<
   Record<"skeleton" | VoiceGroup, string | Uint8Array>
 >;
+type VoiceCheckOptions = { characterId?: TextbookCharacterId };
 type Rules = DialoguePersonas["common"]["rules"];
 interface SlotCounts {
   card: DialoguePersona;
@@ -100,6 +101,8 @@ const explicitName = new RegExp(
   `(?<![\\p{L}\\p{M}\\p{N}])(${names.join("|")})(?:(?:에게서|에게|한테|이랑|이야|으로|부터|까지|께|야|아|이|가|는|은|를|을|와|과|도|의|로|랑|만))?(?![\\p{L}\\p{M}\\p{N}])`,
   "u",
 );
+export const findExplicitTextbookName = (text: string) =>
+  explicitName.exec(text)?.[1];
 const emoji = /\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20E3/u;
 const negation = /아니|않|없|못|안 /g;
 const quantity = /모두|전부|뿐|하나|일부|만큼/g;
@@ -267,7 +270,7 @@ function checkSpeech(
   const dots = line.prose.split(rules.ellipsis.mark).length - 1;
   if (dots > counts.card.ellipsisMaxPerTurn)
     issue("ellipsis-limit", `말줄임표 대사당 ${dots}회`);
-  const name = explicitName.exec(line.visible)?.[1];
+  const name = findExplicitTextbookName(line.visible);
   if (name)
     issue(
       "explicit-name",
@@ -333,6 +336,7 @@ function checkSectionCounts(
 export function checkDialogueVoices(
   sources: VoiceCheckSources,
   personas: DialoguePersonas,
+  { characterId }: VoiceCheckOptions = {},
 ) {
   const issues: Diagnostic[] = [];
   const signals: Diagnostic[] = [];
@@ -393,7 +397,9 @@ export function checkDialogueVoices(
 
   for (const group of ["teacher", "student"] as const) {
     const data = group === "teacher" ? teacher : student;
-    const characters = TEXTBOOK_CHARACTERS.filter(({ role }) => role === group);
+    const characters = TEXTBOOK_CHARACTERS.filter(
+      ({ id, role }) => role === group && (!characterId || id === characterId),
+    );
     const ids = new Set<string>(characters.map(({ id }) => id));
     const seen = new Set<number>();
     for (const turn of data.turns) {
@@ -453,6 +459,7 @@ export function checkDialogueVoices(
     for (const turn of skeleton) {
       if (
         turn.kind === "speech" &&
+        characters.length > 0 &&
         roleGroup(turn.role) === group &&
         !seen.has(turn.index)
       ) {

@@ -6,12 +6,14 @@
  * 실행(저장소 뿌리): npx tsx scripts/qa/concept-blank/check-leak.ts [--part e56] [--n 12] [--fixture]
  * 교재 JSON 폴더: C:\Creative\testautocreator-data\I-개념용어 (없으면 «못 셈»으로 끝난다 — 0 이 아니다)
  */
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
 import { BANK_PARTS } from "../../../src/lib/concept-blank/bank";
 import { FIXTURE_BANK } from "../../../src/lib/concept-blank/fixture";
+import {
+  DEFAULT_TEXTBOOK_LEAK_CORPUS,
+  loadTextbookLeakIndex,
+} from "./textbookLeak";
 
-const SRC = "C:/Creative/testautocreator-data/I-개념용어";
+const SRC = process.env.TEXTBOOK_LEAK_CORPUS ?? DEFAULT_TEXTBOOK_LEAK_CORPUS;
 const arg = (name: string) => {
   const i = process.argv.indexOf(`--${name}`);
   return i > 0 ? process.argv[i + 1] : undefined;
@@ -19,51 +21,19 @@ const arg = (name: string) => {
 const N = Number(arg("n") ?? 12);
 const onlyPart = arg("part");
 
-if (!existsSync(SRC)) {
-  console.error(
-    `교재 JSON 폴더가 없다: ${SRC} — 누출을 셀 수 없다(0 이 아니라 «못 셈»).`,
-  );
-  process.exit(2);
-}
-
-const squash = (s: string) => s.replace(/\s+/g, "").replace(/\$[^$]*\$/g, "");
-const grams = new Set<string>();
-const allowed: string[] = [];
-for (const f of readdirSync(SRC).filter((x) =>
-  /^(cube|gaenyeom)-\d-\d\.json$/.test(x),
-)) {
-  const j = JSON.parse(readFileSync(join(SRC, f), "utf8"));
-  for (const t of j.terms ?? []) {
-    const s = squash(String(t.sentence ?? ""));
-    for (let i = 0; i + N <= s.length; i++) grams.add(s.slice(i, i + N));
-    allowed.push(
-      squash(String(t.term ?? "")),
-      squash(String(t.section ?? "")),
-      squash(String(t.chapter ?? "")),
-    );
-    for (const a of t.aliases ?? []) allowed.push(squash(String(a)));
-  }
-  for (const c of j.toc ?? []) {
-    allowed.push(squash(String(c.chapter ?? "")));
-    for (const s of c.sections ?? []) allowed.push(squash(String(s)));
-  }
-}
-if (grams.size === 0) {
-  console.error("교재 문장 창이 0 — 폴더 모양이 바뀌었다(«못 셈»).");
+let index;
+try {
+  index = loadTextbookLeakIndex(SRC, N);
+} catch (error) {
+  console.error(`교재 원문 누출을 셀 수 없다(«못 셈»). ${String(error)}`);
   process.exit(2);
 }
 
 type Hit = { part: string; id: string; field: string; gram: string };
 const hits: Hit[] = [];
 const scan = (part: string, id: string, field: string, text: string) => {
-  const s = squash(text.replace(/[{}]/g, ""));
-  for (let i = 0; i + N <= s.length; i++) {
-    const g = s.slice(i, i + N);
-    if (grams.has(g) && !allowed.some((a) => a.includes(g))) {
-      hits.push({ part, id, field, gram: g });
-      return;
-    }
-  }
+  const gram = index.firstHit(text);
+  if (gram) hits.push({ part, id, field, gram });
 };
 
 let scanned = 0;
@@ -94,7 +64,7 @@ for (const [part, bank] of Object.entries(parts)) {
 }
 
 console.log(
-  `교재 창 ${grams.size}개 · 은행 항목 ${scanned}개 검사 · 창 길이 ${N}`,
+  `교재 창 ${index.size}개 · 은행 항목 ${scanned}개 검사 · 창 길이 ${N}`,
 );
 for (const h of hits)
   console.log(`누출 ${h.part} ${h.id} (${h.field}) «${h.gram}»`);
