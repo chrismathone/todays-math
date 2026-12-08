@@ -337,6 +337,8 @@ class Segment:
     dashed: str | None = None
     ticks: int = 0
     parallel: int = 0
+    emphasis: int | None = None
+    stroke_width: float | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -487,6 +489,14 @@ def _emphasis_paint(level: int | None, ordinary: str) -> tuple[str, str]:
     if level is None:
         return escape(ordinary, quote=True), ""
     return _EMPHASIS_PAINTS[level], f' data-figure-emphasis="{level}"'
+
+
+def _checked_segment_width(value: Any, path: str) -> float | None:
+    if value is None:
+        return None
+    if type(value) not in (int, float) or not 0.6 <= value <= 5:
+        raise GeometryValidationError(f"{path} must be a number between 0.6 and 5")
+    return float(value)
 
 
 def _safe_paint(value: Any, what: str) -> str:
@@ -1113,7 +1123,8 @@ class FigureScene:
 
     def add_segment(self, name: str, p1: str, p2: str | None = None,
                     *, dashed: str | None = None, ticks: int = 0,
-                    parallel: int = 0) -> "FigureScene":
+                    parallel: int = 0, emphasis: int | None = None,
+                    stroke_width: float | None = None) -> "FigureScene":
         """Add a named segment.
 
         Both ``add_segment('AC', 'A', 'C')`` and the compact
@@ -1133,7 +1144,9 @@ class FigureScene:
         self.segments[segment_name] = Segment(
             segment_name, endpoint1, endpoint2, dashed,
             _mark_count(ticks, 3, f"segment {segment_name!r} ticks"),
-            _mark_count(parallel, 2, f"segment {segment_name!r} parallel"))
+            _mark_count(parallel, 2, f"segment {segment_name!r} parallel"),
+            _checked_emphasis(emphasis, f"segments.{segment_name}.emphasis"),
+            _checked_segment_width(stroke_width, f"segments.{segment_name}.stroke_width"))
         return self
 
     def add_arc(self, name: str, circle: str, p1: str, p2: str,
@@ -1529,6 +1542,8 @@ class FigureScene:
             # 값이 add_segment 를 거치지 않고 들어와도 같은 규칙이 다시 돈다.
             _mark_count(segment.ticks, 3, f"segment {segment.name!r} ticks")
             _mark_count(segment.parallel, 2, f"segment {segment.name!r} parallel")
+            _checked_emphasis(segment.emphasis, f"segments.{segment.name}.emphasis")
+            _checked_segment_width(segment.stroke_width, f"segments.{segment.name}.stroke_width")
             # 마크가 선분 길이를 넘치면 여기서 던진다 (렌더와 같은 좌표 계산).
             self._segment_mark_lines(segment)
 
@@ -2021,6 +2036,14 @@ class FigureScene:
             return best[1], best[2], None
         return best_out[1], best_out[2], best_out[3]
 
+    def _segment_width(self, segment: Segment) -> float:
+        return self.style.segment_width if segment.stroke_width is None else segment.stroke_width
+
+    def _segment_hits_label(self, segment: Segment, box: Box) -> bool:
+        extra = (self._segment_width(segment) - self.style.segment_width) / 2.0
+        return _segment_intersects_box(self.points[segment.p1], self.points[segment.p2],
+                                       _expand_box(box, extra) if extra > 0 else box)
+
     def _label_hits_geometry(self, box: Box) -> bool:
         """이 글자 상자가 **실선·꼭짓점을 밟는가.**
 
@@ -2032,8 +2055,7 @@ class FigureScene:
             if _point_in_box(point.x, point.y, box, 1.5):
                 return True
         for segment in self.segments.values():
-            if _segment_intersects_box(
-                    self.points[segment.p1], self.points[segment.p2], box):
+            if self._segment_hits_label(segment, box):
                 return True
             # 같음 표시·평행 표시도 잉크다 — `_candidate_cost` 와 **같은 것**을 본다.
             for (mx1, my1), (mx2, my2) in self._segment_mark_lines(segment):
@@ -2200,7 +2222,7 @@ class FigureScene:
                 hard += 1
                 cost += 100.0
         for segment in self.segments.values():
-            if _segment_intersects_box(self.points[segment.p1], self.points[segment.p2], box):
+            if self._segment_hits_label(segment, box):
                 hard += 1
                 cost += 20.0
             # 🔴 **같음 표시(tick)·평행 표시(»)도 잉크다.**
@@ -2514,13 +2536,13 @@ class FigureScene:
                                 # value label itself still needs genuine clearance.
                                 label_clearance = _expand_box(
                                     label_box,
-                                    self.style.segment_width / 2.0 + 0.5,
+                                    self._segment_width(segment) / 2.0 + 0.5,
                                 )
                                 if _segment_intersects_box(a, b, label_clearance):
                                     geometry_crossings += 1
                                 continue
                             if (_polyline_intersects_segment(samples, a, b)
-                                    or _segment_intersects_box(a, b, label_box)):
+                                    or self._segment_hits_label(segment, label_box)):
                                 geometry_crossings += 1
                             else:
                                 clearance = min(
@@ -2739,8 +2761,9 @@ class FigureScene:
         for segment_name in sorted(self.segments):
             segment = self.segments[segment_name]
             a, b = self.points[segment.p1], self.points[segment.p2]
-            bounds.append((min(a.x, b.x) - stroke_pad, min(a.y, b.y) - stroke_pad,
-                           max(a.x, b.x) + stroke_pad, max(a.y, b.y) + stroke_pad))
+            segment_pad = max(stroke_pad, self._segment_width(segment) / 2.0)
+            bounds.append((min(a.x, b.x) - segment_pad, min(a.y, b.y) - segment_pad,
+                           max(a.x, b.x) + segment_pad, max(a.y, b.y) + segment_pad))
             # tick/» 마크는 선분 밖(수직 방향)으로도 잉크가 나간다 — 렌더와
             # 같은 좌표를 경계에 넣는다.
             for (x1, y1), (x2, y2) in self._segment_mark_lines(segment):
@@ -2860,11 +2883,12 @@ class FigureScene:
             a, b = self.points[segment.p1], self.points[segment.p2]
             dash = (f' stroke-dasharray="{escape(segment.dashed, quote=True)}"'
                     if segment.dashed else "")
+            paint, emphasis = _emphasis_paint(segment.emphasis, style.stroke)
             main.append(
                 f'<line x1="{_fmt(a.x + tx)}" y1="{_fmt(a.y + ty)}" '
                 f'x2="{_fmt(b.x + tx)}" y2="{_fmt(b.y + ty)}" '
-                f'stroke="{escape(style.stroke, quote=True)}" '
-                f'stroke-width="{_fmt(style.segment_width)}"{dash}/>' )
+                f'stroke="{paint}" '
+                f'stroke-width="{_fmt(self._segment_width(segment))}"{dash}{emphasis}/>')
         for arc_name in sorted(self.arcs):
             arc = self.arcs[arc_name]
             start_point = self.points[arc.p1]
@@ -3187,7 +3211,10 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
     ``right: true`` replaces the arc with the small square (호와 함께 못 쓴다)
     and doubles as a check — the rays must actually be perpendicular.
     ``emphasis: 1`` or ``emphasis: 2`` selects a matching ink color on individual
-    angle marks and object-form point labels. Use the same number for a pair.
+    object-form segments, angle marks and point labels. Use the same number for a group.
+    Segment emphasis colors the line itself, leaving any tick/parallel marks in ordinary ink.
+    Segments can combine emphasis with ``dash`` (e.g. "5 3") or a local ``stroke_width``
+    (0.6–5 SVG units) to distinguish groups in grayscale. Segment widths default to the style width.
           "dimensions": {"AC_len": {"points": ["A", "C"],
                                        "label": "12 cm", "side": "auto"}},
           "labels": {"A": "A", "B": "B"}
@@ -3338,7 +3365,7 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
             if not isinstance(item, Mapping):
                 raise FigureSpecError(f"segments.{name} must be an object or [p1, p2]")
             _strict_keys(item, {"points", "p1", "p2", "dash", "dashed",
-                                "ticks", "parallel"}, f"segments.{name}")
+                                "ticks", "parallel", "emphasis", "stroke_width"}, f"segments.{name}")
             if "points" in item:
                 if "p1" in item or "p2" in item:
                     raise FigureSpecError(f"segments.{name}: use points or p1/p2, not both")
@@ -3350,7 +3377,8 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
             dash = item.get("dash", item.get("dashed"))
             scene.add_segment(name, p1, p2, dashed=None if dash is None else str(dash),
                               ticks=item.get("ticks", 0),
-                              parallel=item.get("parallel", 0))
+                              parallel=item.get("parallel", 0),
+                              emphasis=item.get("emphasis"), stroke_width=item.get("stroke_width"))
 
         for name, item, kind in constructed_points:
             if kind == "intersection":

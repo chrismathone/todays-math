@@ -204,7 +204,7 @@ _TAG_ATTRS = {
     "g": _COMMON_ATTRS | {"transform"},
     "circle": _COMMON_ATTRS | {"cx", "cy", "r", "data-figure-tone"},
     "ellipse": _COMMON_ATTRS | {"cx", "cy", "rx", "ry"},
-    "line": _COMMON_ATTRS | {"x1", "y1", "x2", "y2"},
+    "line": _COMMON_ATTRS | {"x1", "y1", "x2", "y2", "data-figure-emphasis"},
     "path": _COMMON_ATTRS | {"d", "data-region", "data-figure-emphasis", "data-figure-tone"},
     "polygon": _COMMON_ATTRS | {"points"},
     "polyline": _COMMON_ATTRS | {"points"},

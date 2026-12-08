@@ -7,7 +7,34 @@ import {
 } from "@/lib/textbook/conceptFigureSvg";
 import { TEXTBOOK_CONCEPT_FIGURE_CSS } from "@/lib/textbook/render/blocks/conceptFigure";
 
-describe("v2 angle and label emphasis", () => {
+describe("v2 emphasis", () => {
+  it("uses the two textbook theme colors on selected segments", async () => {
+    const result = await renderFigureSpec({
+      version: 2,
+      points: { A: [20, 90], B: [150, 20], C: [150, 90] },
+      segments: {
+        AB: { points: ["A", "B"], emphasis: 1, dash: "5 3", stroke_width: 2.5 },
+        BC: { points: ["B", "C"], emphasis: 2, stroke_width: 3.5 },
+        CA: ["C", "A"],
+      },
+    });
+    if (!result.ok) throw new Error(result.error);
+    const styled = styleConceptFigureSvg(result.svg);
+    expect(styled).toMatch(
+      /<line[^>]*stroke="var\(--tb-figure-emphasis\)"[^>]*stroke-width="2\.5"[^>]*stroke-dasharray="5 3"[^>]*data-figure-emphasis="1"/,
+    );
+    expect(styled).toMatch(
+      /<line[^>]*stroke="var\(--tb-figure-emphasis-2\)"[^>]*stroke-width="3\.5"[^>]*data-figure-emphasis="2"/,
+    );
+    expect(styled).toMatch(/<line[^>]*stroke="currentColor"/);
+    expect(isSafeConceptFigureSvg(styled)).toBe(true);
+    expect(
+      isSafeConceptFigureSvg(
+        styled.replace('data-figure-emphasis="1"', 'data-figure-emphasis="3"'),
+      ),
+    ).toBe(false);
+  });
+
   it("maps the arc, plain Korean label and typeset math to one theme slot", async () => {
     const result = await renderFigureSpec({
       version: 2,
@@ -50,8 +77,11 @@ describe("v2 angle and label emphasis", () => {
     }
   });
 
-  it("describes the opt-in field in both catalog objects", () => {
+  it("describes the opt-in fields in the catalog", () => {
     expect(catalog.v2_fields.angles).toContain("emphasis");
     expect(catalog.v2_fields.labels).toContain("emphasis");
+    expect(catalog.v2_fields.segments).toEqual(
+      expect.arrayContaining(["emphasis", "stroke_width"]),
+    );
   });
 });

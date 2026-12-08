@@ -137,11 +137,12 @@ export function styleConceptFigureSvg(svg: string): string {
         tag,
       )?.[1];
     // The math label group supplies color to its currentColor glyphs.
-    const emphasizedPaint = tag.startsWith("<path ")
-      ? "stroke"
-      : tag.startsWith("<text ")
-        ? "fill"
-        : "color";
+    const emphasizedPaint =
+      tag.startsWith("<path ") || tag.startsWith("<line ")
+        ? "stroke"
+        : tag.startsWith("<text ")
+          ? "fill"
+          : "color";
     return tag.replace(ATTRIBUTE, (attribute, name: string, quoted: string) => {
       if (name !== "stroke" && name !== "fill" && name !== "color")
         return attribute;

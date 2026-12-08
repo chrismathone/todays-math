@@ -25,6 +25,30 @@ def triangle():
 
 
 class FigureEmphasis(unittest.TestCase):
+    def test_segment_emphasis_preserves_dashes_marks_and_independent_widths(self):
+        spec = triangle()
+        spec["segments"]["AB"] = {"points": ["A", "B"], "emphasis": 1,
+                                  "dash": "5 3", "stroke_width": 2.8, "parallel": 1}
+        spec["segments"]["BC"] = {"points": ["B", "C"], "emphasis": 2,
+                                  "stroke_width": 3.5}
+        spec["angles"]["a"]["emphasis"] = 1
+        del spec["labels"]["B"]
+        root = ElementTree.fromstring(sanitize_svg(render_figure_spec(spec)))
+        first, second, ordinary, *marks = (node for node in root.iter() if node.tag.endswith("line"))
+        mark = next(node for node in root.iter() if node.tag.endswith("path") and
+                    node.get("data-figure-emphasis") == "1")
+        self.assertEqual(first.get("stroke"), mark.get("stroke"))
+        self.assertEqual(first.get("data-figure-emphasis"), "1")
+        self.assertEqual(first.get("stroke-dasharray"), "5 3")
+        self.assertAlmostEqual(float(first.get("stroke-width")), 2.8)
+        self.assertNotEqual(second.get("stroke"), first.get("stroke"))
+        self.assertEqual(second.get("data-figure-emphasis"), "2")
+        self.assertIsNone(second.get("stroke-dasharray"))
+        self.assertAlmostEqual(float(second.get("stroke-width")), 3.5)
+        for line in [ordinary, *marks]:
+            self.assertEqual(line.get("stroke"), "#111111")
+            self.assertIsNone(line.get("data-figure-emphasis"))
+
     def test_same_slot_colors_only_the_chosen_elements(self):
         spec = triangle()
         spec["angles"]["a"]["emphasis"] = 1
@@ -48,11 +72,30 @@ class FigureEmphasis(unittest.TestCase):
 
     def test_invalid_slots_name_the_element_and_allowed_values(self):
         for key, element, value in (("angles", "a", True), ("angles", "a", 0),
-                                    ("labels", "B", 3), ("labels", "B", "1")):
+                                    ("labels", "B", 3), ("labels", "B", "1"),
+                                    ("segments", "AB", True), ("segments", "AB", 3)):
             spec = triangle()
+            if key == "segments":
+                spec[key][element] = {"points": spec[key][element]}
             spec[key][element]["emphasis"] = value
             with self.subTest(value=value), self.assertRaisesRegex(FigureSpecError, rf"{key}\.{element}\.emphasis.*1.*2"):
                 render_figure_spec(spec)
+
+    def test_segment_width_has_bounded_numeric_values(self):
+        for width in (True, 0, 5.1, float("inf"), "thick"):
+            spec = triangle()
+            spec["segments"]["AB"] = {"points": ["A", "B"], "stroke_width": width}
+            with self.subTest(width=width), self.assertRaisesRegex(FigureSpecError, r"segments\.AB\.stroke_width.*0\.6.*5"):
+                render_figure_spec(spec)
+
+    def test_wider_segment_expands_the_automatic_viewbox(self):
+        spec = {"version": 2, "points": {"A": [0, 0], "B": [100, 0]},
+                "segments": {"AB": ["A", "B"]}}
+        ordinary = ElementTree.fromstring(render_figure_spec(spec))
+        spec["segments"]["AB"] = {"points": ["A", "B"], "stroke_width": 5}
+        wide = ElementTree.fromstring(render_figure_spec(spec))
+        self.assertGreater(float(wide.get("viewBox").split()[3]),
+                           float(ordinary.get("viewBox").split()[3]))
 
     def test_svg_rejects_unknown_emphasis_slots(self):
         svg = '<svg viewBox="0 0 30 30"><path d="M 2 2 L 20 20" data-figure-emphasis="4"/></svg>'

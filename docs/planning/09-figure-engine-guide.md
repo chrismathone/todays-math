@@ -128,6 +128,10 @@ FigureSpec v2 에 **없는 것**: 수 모형, 수 카드, 연산 상자, 곱셈�
 | 초등 위젯(수 모형·표·시계·분수 색칠·가/나 묶음) | **`elem-1`** |
 | 삽화·사진 | `figureUrls` 오림. SVG 로 만들지 않는다 |
 
+FigureSpec v2의 `segments` 객체에서 `emphasis:1`·`2`로 선분별 교재 색을 쓴다.
+`stroke_width`는 선분 하나의 굵기(0.6~5 SVG 단위)다. 실선 두 무리를 구별할 때는
+굵기도 달리 주고, 점선이 필요한 경우 `dash`와 함께 쓴다. 평행과 같은 길이 표시는 기본색을 쓴다.
+
 `graph-1`의 `grid`는 `xStep`·`yStep`을 따로 받아 옅은 실선을 축과 데이터 뒤에 놓는다.
 읽기 안내선은 `segments[].dashed`로 그린다. 사분면 이름처럼 옅게 표시할 글자는
 `labels[].muted:true`를 쓴다. `curves[]`의 `dashed`·`strokeWidth`는

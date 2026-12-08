@@ -195,7 +195,7 @@ export function assertSafeSvg(
         throw new Error("Unsupported SVG label anchor");
       if (
         key === "data-figure-emphasis" &&
-        (!/^[12]$/.test(value) || !["path", "text", "g"].includes(name))
+        (!/^[12]$/.test(value) || !["line", "path", "text", "g"].includes(name))
       )
         throw new Error("Unsupported SVG figure emphasis");
       if (
