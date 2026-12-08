@@ -4,12 +4,11 @@ import {
   isTagLikeReason,
   type QuestionEvidence,
 } from "@/lib/exam-analysis/shared/question-evidence";
-import {
-  DIFFICULTY_COLORS,
-  DIFFICULTY_LABELS,
-  difficultyInk,
-} from "./constants";
+import { DIFFICULTY_WEIGHT } from "@/lib/exam-analysis/study-strategy";
+import { DIFFICULTY_LABELS, difficultyInk } from "./constants";
 import { renderInlineMath } from "@/lib/exam-analysis/rendering";
+import { useExamSubject } from "../examSubject";
+import type { Level } from "../analysisView";
 
 /**
  * 문항 근거 목록 — AI 가 시험지를 보고 쓴 문항별 소견.
@@ -35,6 +34,8 @@ export function QuestionEvidenceList({
   /** renderInlineMath 의 key 충돌 방지 — 한 화면에 여러 목록이 있을 수 있다 */
   keyPrefix: string;
 }) {
+  // 난이도 칸 색은 과목 판의 계단(수학 코발트 · 영어 장미색 — 영어 학습 대책이 같은 목록을 쓴다)
+  const { diffColors } = useExamSubject();
   if (items.length === 0) return null;
 
   return (
@@ -52,7 +53,9 @@ export function QuestionEvidenceList({
                   className="px-1 py-0.5 rounded-sm text-[9px] font-bold"
                   style={{
                     backgroundColor:
-                      DIFFICULTY_COLORS[ev.difficulty] || "var(--learn-muted)",
+                      diffColors[
+                        (DIFFICULTY_WEIGHT[ev.difficulty] ?? 0) as Level
+                      ] || "var(--learn-muted)",
                     color: difficultyInk(ev.difficulty),
                   }}
                 >

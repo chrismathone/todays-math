@@ -21,9 +21,12 @@ import { QuestionEvidenceList } from "./QuestionEvidenceList";
 export function AbilityBreakdownView({
   breakdown,
   partial = false,
+  showNumbers = false,
 }: {
   breakdown: AbilityBreakdown;
   partial?: boolean;
+  /** 축마다 그 능력을 요구한 문항 번호 한 줄(영어 학습 대책 — 2026-12-08). 수학 탭은 끈 채다 */
+  showNumbers?: boolean;
 }) {
   const [open, setOpen] = useState<Set<string>>(new Set());
   const dominant = dominantAbility(breakdown);
@@ -99,6 +102,12 @@ export function AbilityBreakdownView({
                 <Icon name="down" size={14} />
               </span>
             </button>
+
+            {showNumbers && g.numbers.length > 0 && (
+              <p className="border-t border-[var(--learn-track)] px-3 py-1.5 text-[11px] text-[var(--learn-muted)]">
+                문항 {g.numbers.map((n) => `${n}번`).join(" · ")}
+              </p>
+            )}
 
             {isOpen && (
               <div className="border-t border-[var(--learn-track)] bg-[var(--learn-surface)] px-3 py-2">

@@ -60,13 +60,15 @@ import {
 } from "./EnglishSections";
 import { headLines, normalizeEnglishQuestion } from "./englishBreakdown";
 import { EnglishCommentarySection } from "./EnglishCommentarySection";
+import { EnglishStudyStrategyTab } from "./EnglishStudyStrategyTab";
 import { ENGLISH_SUBJECT_VIEW, ENGLISH_UPLOAD } from "./englishSubject";
 
 /**
  * 오늘 영어 «기출분석»(원장님 2026-12-08 «수학 기출분석같이 '영어 기출분석'을 따로 메뉴») — 수학 «기출분석» 화면의 영어판.
  * 목록 · 올리기 · 시험지 한 장의 부품은 수학 것을 그대로 쓰고(같은 틀 · 같은 차례), 과목 판만 넘긴다:
  * API 뿌리(`/api/exam-analysis/english`) · 영어 축과 문구(`englishSubject.ts`) · 올리기의 교과서 → 레슨.
- * 색은 작업실 틀(`[data-product="english"]`)의 장미색. 총평은 2단계(`EnglishCommentarySection`) — 학습 대책은 아직 없다(계획 문서 §4).
+ * 색은 작업실 틀(`[data-product="english"]`)의 장미색. 총평은 2단계(`EnglishCommentarySection`) · 셋째 탭 «학습 대책»은 3단계
+ * (`EnglishStudyStrategyTab` — mathlab 차례 · 문구, 계획 문서 §4).
  * «학교 경향» 탭(5단계)은 수학과 같은 자리 · 같은 부품이고 영어 주소(`/api/exam-analysis/english/trends`)만 읽는다.
  * 문제 추출 다리(6단계)는 수학과 같은 규칙 — 작업실이 «문제 추출»과 «기출분석»이 둘 다 켜진 계정에만 넘긴다.
  * 시험지에서 목록으로 가는 단추는 두지 않는다 — 옆 메뉴 «기출분석»을 다시 누르면 목록이다(작업실이 `key` 로 새로 그린다).
@@ -165,8 +167,8 @@ export default function EnglishExamAnalysisView({
 
 /* ───────────── 시험지 한 장 — mathlab 영어 `AnalysisDetail` 의 차례 · 문구, 틀은 수학 화면 ───────────── */
 
-/** 학습 대책 탭은 3단계(계획 문서 §4) */
-type Sub = "basic" | "comments";
+/** mathlab 영어 `AnalysisDetail` 의 탭 차례 — 기본 분석 · AI 코멘트 · 학습 대책(3단계) */
+type Sub = "basic" | "comments" | "strategy";
 const POLL_MS = 4000;
 
 function EnglishPaperScreen({
@@ -360,6 +362,7 @@ function EnglishPaperScreen({
   const tabs: readonly (readonly [Sub, string, string?])[] = [
     ["basic", "기본 분석"],
     ["comments", "AI 코멘트", String(qs.filter((q) => q.comment).length)],
+    ["strategy", "학습 대책"],
   ];
 
   return (
@@ -546,6 +549,15 @@ function EnglishPaperScreen({
                       q={raw.find((q) => String(q.question_number) === no)}
                     />
                   )}
+                />
+              )}
+              {sub === "strategy" && (
+                <EnglishStudyStrategyTab
+                  key={analysis.id}
+                  examPaperId={detail.id}
+                  analysisId={analysis.id}
+                  questions={raw}
+                  grade={detail.grade}
                 />
               )}
             </section>
