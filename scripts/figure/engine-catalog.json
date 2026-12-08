@@ -860,6 +860,19 @@
       "optional": [],
       "help": "Two cabinet-projected cuboids or cubes with one scale and front baseline.\n\nitems: two {w,d,h,caption?,dimensions?} objects from left to right.\nw is the front width, d is the receding depth and h is the front height.\nOnly the front faces are shaded. The engine draws hidden edges as dashed lines.\nDimensions are bare numbers. dimensions defaults to [\"w\",\"h\",\"d\"];\nspecify [\"w\"] to label only the front lower edge or [] to omit all dimensions."
     },
+    "cuboidSurfacePath": {
+      "required": [
+        "d",
+        "h",
+        "path",
+        "w"
+      ],
+      "optional": [
+        "dimensions",
+        "vertexLabels"
+      ],
+      "help": "Cabinet cuboid and its unfolded front/right faces with the same surface route.\n\nw, d, h are the lengths of AB, BC and AE with A–D on the bottom and E–H above.\npath is [\"A\",\"G\"] or [\"E\",\"C\"] (either order), the opposite corners of the\nunfolded ABFE and BCGF faces. Their shared edge BF is solid in the unfolded view.\nThe path crosses BF at a height computed from the unfolded diagonal.\nvertexLabels optionally overrides A–H with short unique printed names.\ndimensions optionally selects keys w, d, h; all three are printed by default\nas bare numbers in both views. The engine does not label the route length."
+    },
     "prism": {
       "required": [
         "h",

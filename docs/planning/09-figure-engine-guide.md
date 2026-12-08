@@ -200,6 +200,7 @@ FigureSpec v2 에 **없는 것**: 수 모형, 수 카드, 연산 상자, 곱셈�
 | `stackCubes` | 쌓기나무. voxels [x,y,z], views iso·top·front·side |
 | `cuboid` | 직육면체 겨냥도. `View` 사방투영. 숨은 모서리 셋은 점선. `showDimensions:false`는 역산 문항의 치수선·치수 글자를 숨긴다(기본 `true`, 도형·숨은 모서리는 유지) |
 | `cuboidPair` | 두 직육면체나 정육면체를 같은 사방투영 방향·축척과 앞면 바닥 높이에 놓는다. `items:[{w,d,h,caption?,dimensions?}, …]`는 왼쪽부터 두 항목이다. 앞면만 같은 옅은 색이고 숨은 모서리는 점선이다. 치수 라벨에는 단위를 붙이지 않는다. `dimensions:["w"]`는 앞면 아래 모서리만 표시한다. |
+| `cuboidSurfacePath` | `w,d,h`는 각각 AB·BC·AE 길이다. 왼쪽 겨냥도와 오른쪽의 앞면 ABFE·오른쪽 옆면 BCGF 펼침에 같은 경로를 긋는다. `path`는 `["A","G"]` 또는 `["E","C"]`다. `vertexLabels`로 꼭짓점 문자를 바꾸고 `dimensions`로 표시할 치수만 고를 수 있다. 펼침의 BF는 실선이며, 경로가 BF를 지나는 위치는 엔진이 구한다. |
 | `prism` / `pyramid` | 각기둥·각뿔. **숨은 모서리는 점선, 면 위에** 그린다 |
 | `cylinder` / `cone` / `sphere` | 원기둥·원뿔·구. 타원은 **축에 나란**하고 `ROUND_RATIO`=**0.15**.<br>원뿔은 꼭대기→밑면 접선 + 보이는 호. 삼각형+타원 금지 |
 | `netCuboid` / `netCylinder` | 전개도 읽기. 모눈에 그리기는 안 만든다. `netCylinder` 는 원이 직사각형 긴 변에 접한다 |
