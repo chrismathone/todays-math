@@ -2,6 +2,10 @@ import { z } from "zod";
 import type { AnalyzedQuestion } from "@/lib/exam-analysis/types";
 import type { ExamStats } from "@/lib/exam-analysis/shared/exam-stats";
 import { examPaperCreateSchema } from "@/lib/exam-analysis/schemas";
+import {
+  ENGLISH_ABILITY_KEYS,
+  ENGLISH_QUESTION_TYPE_KEYS,
+} from "@/lib/exam-analysis/english/constants";
 
 /**
  * 기출분석 API 계약(`/api/exam-analysis/**`) — 화면과 라우트가 같은 꼴을 읽는다.
@@ -179,3 +183,17 @@ export const examQuestionPatchSchema = z
   })
   .strict();
 export type ExamQuestionPatch = z.infer<typeof examQuestionPatchSchema>;
+
+/**
+ * 영어 문항 교정(`/api/exam-analysis/english/[id]/questions/[n]` — 오늘 영어 «기출분석», 2026-12-08).
+ * 칸은 수학과 같고 허용값만 영어다(mathlab 영어 갈래 그대로 — 유형 6 · 능력 4). 근거 기록(`english_analysis`) 저장은 4단계.
+ */
+export const englishExamQuestionPatchSchema = examQuestionPatchSchema
+  .extend({
+    question_type: z.enum(ENGLISH_QUESTION_TYPE_KEYS).optional(),
+    ability_domain: z.enum(ENGLISH_ABILITY_KEYS).optional(),
+  })
+  .strict();
+export type EnglishExamQuestionPatch = z.infer<
+  typeof englishExamQuestionPatchSchema
+>;

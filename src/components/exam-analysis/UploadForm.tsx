@@ -22,7 +22,8 @@ import s from "./UploadForm.module.css";
  * 시험지 올리기 — 시안 `/dev/exam-analysis-hifi/UploadForm.tsx`(mathlab `ExamUploadForm` 이식)를 옮겼다.
  * mathlab 은 «목록 옆 오른쪽 본문 자리에 인라인»(모달 아님 · max-w-xl · 가운데)으로 그린다. 같은 자리 · 같은 폭.
  * 차례 · 문구 · 검사 · 파일명 → 정보 자동 채움 규칙은 원본 그대로, 색 · 면 · 글자는 오늘의수학(--learn-*).
- * 과목 칸 · 영어 갈래는 없다(오늘의수학은 수학만).
+ * 과목 칸은 없다 — 과목은 화면이 정한다. 오늘 영어 «기출분석»(2026-12-08)은 영어 판(`UploadSubject`)을 넘긴다:
+ * mathlab 영어 갈래의 세부 과목 → 교과서 → 레슨 출제범위 · 영어 파일명 약어. 영어 표는 영어 화면이 넘긴다(이 파일은 모른다).
  * 올리기: 서버가 지은 서명 주소로 비공개 저장소에 파일을 올리고 시험지를 만든 뒤, 그 시험지를 연다(mathlab 과 같다 —
  * 분석은 시험지 화면의 [분석 실행]으로 시작한다). 크기 상한은 서버와 같다 — 파일 하나 20MB · 한 시험지 23MB(시안 50MB 에서 줄임).
  */
@@ -35,6 +36,43 @@ const CATEGORY_OPTIONS: Record<string, string[]> = {
   고1: ["공통수학1", "공통수학2"],
   고2: ["대수", "미적분I", "확률과 통계"],
   고3: ["미적분II", "기하"],
+};
+
+/** 파일명 규칙 — 과목 약어 → 세부 과목 · 제목에 쓰는 과목 이름 · 세부 과목으로 학년 짐작 */
+export type UploadFileNameRules = {
+  abbr: Record<string, { category: string }>;
+  display: Record<string, string>;
+  /** 약어가 없을 때 제목의 과목 이름 */
+  fallback: string;
+  gradeOfCategory?: (category: string) => string;
+};
+
+/**
+ * 과목 판 — 수학이 기본(`MATH_UPLOAD`). 오늘 영어 «기출분석»은 영어 판을 넘긴다.
+ * `textbooks` 가 있으면 출제범위는 교과서 → 레슨(mathlab 영어 갈래), 없으면 교육과정 단원(수학).
+ */
+export type UploadSubject = {
+  /** 만들기 API 뿌리 — 없으면 수학 */
+  api?: string;
+  fileNames: UploadFileNameRules;
+  /** 학년의 세부 과목 — 학년 자체 말고 과목이 있으면 고르기 칸을 세운다 */
+  coursesFor: (grade: string) => readonly string[];
+  /** 세부 과목 칸의 빈 값 이름(수학 «자동 감지» · 영어 «선택») */
+  courseBlank: string;
+  textbooks?: {
+    list: (
+      grade: string,
+      course?: string,
+    ) => readonly { id: string; displayName: string; lessonCount: number }[];
+    name: (id: string) => string | undefined;
+    lessons: (
+      id: string,
+    ) => readonly { value: string; label: string; hint?: string }[];
+    /** 교과서 칸의 빈 값 이름 — 학년 · 세부 과목에 따라 */
+    blank: (grade: string, needsCourse: boolean) => string;
+    /** 교과서를 고르기 전의 알림 — 학년마다(없으면 그리지 않는다) */
+    hint: (grade: string) => string | null;
+  };
 };
 
 const ALLOWED_EXTENSIONS = [".pdf", ".jpg", ".jpeg", ".png", ".webp"];
@@ -88,6 +126,38 @@ interface ParsedMetadata {
   examSemester?: string; // "1" | "2"
   examCategory?: string; // "MIDTERM" | "FINAL" | "MOCK" | "OTHER"
 }
+
+const MATH_FILE_NAMES: UploadFileNameRules = {
+  abbr: SUBJECT_ABBR_MAP,
+  display: {
+    수상: "수학(상)",
+    수하: "수학(하)",
+    수1: "수학Ⅰ",
+    수2: "수학Ⅱ",
+    확통: "확률과통계",
+    기하: "기하",
+    대수: "대수",
+    공수1: "공통수학1",
+    공수2: "공통수학2",
+    미적1: "미적분I",
+    미적2: "미적분II",
+  },
+  fallback: "수학",
+  gradeOfCategory: (category) =>
+    ["공통수학1", "공통수학2"].includes(category)
+      ? "고1"
+      : ["대수", "미적분I", "미적분II", "확률과 통계", "기하"].includes(
+            category,
+          )
+        ? "고2"
+        : "",
+};
+
+const MATH_UPLOAD: UploadSubject = {
+  fileNames: MATH_FILE_NAMES,
+  coursesFor: (grade) => CATEGORY_OPTIONS[grade] ?? [],
+  courseBlank: "자동 감지",
+};
 
 const EXAM_TYPE_LABEL: Record<string, string> = {
   MIDTERM: "중간고사",
@@ -169,7 +239,10 @@ function extractExamMeta(text: string): {
   return { examYear, examSemester, examCategory };
 }
 
-function parseFilename(filename: string): ParsedMetadata | null {
+function parseFilename(
+  filename: string,
+  rules: UploadFileNameRules = MATH_FILE_NAMES,
+): ParsedMetadata | null {
   // 확장자 제거
   const nameWithoutExt = filename.replace(/\.[^/.]+$/, "");
   // (원본), (복사본), (SK), (1) 등 괄호 접미사 모두 제거
@@ -187,7 +260,7 @@ function parseFilename(filename: string): ParsedMetadata | null {
 
     // 과목/카테고리
     const subjectAbbr = parts.length >= 4 ? parts[2] : "";
-    const subjectInfo = SUBJECT_ABBR_MAP[subjectAbbr];
+    const subjectInfo = rules.abbr[subjectAbbr];
     const category = subjectInfo?.category || "";
 
     // 학년 추출
@@ -197,33 +270,13 @@ function parseFilename(filename: string): ParsedMetadata | null {
     let grade = "";
     if (gradeNum) {
       grade = isMiddle ? `중${gradeNum}` : `고${gradeNum}`;
-    } else if (subjectInfo?.category) {
-      if (["공통수학1", "공통수학2"].includes(subjectInfo.category))
-        grade = "고1";
-      else if (
-        ["대수", "미적분I", "미적분II", "확률과 통계", "기하"].includes(
-          subjectInfo.category,
-        )
-      )
-        grade = "고2";
+    } else if (subjectInfo?.category && rules.gradeOfCategory) {
+      grade = rules.gradeOfCategory(subjectInfo.category);
     }
 
     // 표시용 과목명
-    const displaySubjectMap: Record<string, string> = {
-      수상: "수학(상)",
-      수하: "수학(하)",
-      수1: "수학Ⅰ",
-      수2: "수학Ⅱ",
-      확통: "확률과통계",
-      기하: "기하",
-      대수: "대수",
-      공수1: "공통수학1",
-      공수2: "공통수학2",
-      미적1: "미적분I",
-      미적2: "미적분II",
-    };
     const displaySubject =
-      displaySubjectMap[subjectAbbr] || subjectAbbr || "수학";
+      rules.display[subjectAbbr] || subjectAbbr || rules.fallback;
     const displayGrade = gradeNum ? `${gradeNum}학년` : parts[1];
 
     // 시험 정보 — 우선 전체 파일명에서 자유 추출 → strict 패턴은 덮어쓰기
@@ -845,6 +898,111 @@ function ScopeSelector({
   );
 }
 
+/**
+ * 출제범위 (레슨 선택) — 영어(mathlab `ExamScopeSelector` 영어 갈래). 양식에는 고른 것 한 줄 + 단추 하나,
+ * 레슨 고르기는 공용 고르기 창 안(D-159). 창 안의 문구는 원본 그대로(전체선택 · 선택해제 · 책 이름 · 고른 수 · 레슨마다 문법 · 본문).
+ */
+function LessonField({
+  bookName,
+  lessons,
+  selected,
+  onChange,
+  disabled,
+}: {
+  bookName: string;
+  lessons: readonly { value: string; label: string; hint?: string }[];
+  selected: string[];
+  onChange: (values: string[]) => void;
+  disabled: boolean;
+}) {
+  const opener = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
+  if (!lessons.length) return null;
+  const picked = lessons.filter((o) => selected.includes(o.value)).length;
+  const toggle = (value: string) =>
+    onChange(
+      selected.includes(value)
+        ? selected.filter((t) => t !== value)
+        : [...selected, value],
+    );
+  return (
+    <div className={s.field}>
+      <span className={s.label}>출제범위 (레슨 선택)</span>
+      <PickField
+        label="출제범위"
+        showLabel={false}
+        block
+        value={
+          selected.length > 0
+            ? `${selected.length}개 레슨 선택됨`
+            : "고른 레슨 없음"
+        }
+        opener={opener}
+        disabled={disabled}
+        onOpen={() => setOpen(true)}
+      />
+      {open && (
+        <PickerDialog
+          title="출제범위 고르기"
+          onClose={() => setOpen(false)}
+          returnFocus={opener}
+        >
+          <div
+            className={s.scope}
+            role="group"
+            aria-label="출제범위 (레슨 선택)"
+          >
+            <div className={s.scopeHead}>
+              <span className={s.scopeTools}>
+                <button
+                  type="button"
+                  className={`${s.link} ${s.sm}`}
+                  onClick={() => onChange(lessons.map((o) => o.value))}
+                >
+                  전체선택
+                </button>
+                <button
+                  type="button"
+                  className={`${s.link} ${s.sm}`}
+                  data-quiet=""
+                  onClick={() => onChange([])}
+                >
+                  선택해제
+                </button>
+              </span>
+            </div>
+            <div className={s.chapter}>
+              <div className={s.chapterHead}>
+                <span className={s.bookName}>{bookName}</span>
+                <span className={s.count} data-on={picked > 0 ? "" : undefined}>
+                  {picked}/{lessons.length}
+                </span>
+              </div>
+              <div className={s.lessons}>
+                {lessons.map((o) => (
+                  <button
+                    key={o.value}
+                    type="button"
+                    className={`${s.chip} ${s.lesson} ${s.sm}`}
+                    aria-pressed={selected.includes(o.value)}
+                    onClick={() => toggle(o.value)}
+                  >
+                    <span>{o.label}</span>
+                    {o.hint && <small>{o.hint}</small>}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {selected.length > 0 && (
+              <p className={s.picked}>{selected.length}개 레슨 선택됨</p>
+            )}
+          </div>
+        </PickerDialog>
+      )}
+    </div>
+  );
+}
+
 /* ───────────── 시험지 올리기 ───────────── */
 
 type Issue = "files" | "title" | "grade" | "total";
@@ -885,6 +1043,7 @@ export function UploadForm({
   onDone,
   onCancel,
   initialFiles,
+  subject = MATH_UPLOAD,
 }: {
   /** 만든 시험지의 id */
   onDone: (id: string) => void;
@@ -895,6 +1054,8 @@ export function UploadForm({
    * 분석은 지금처럼 선생님이 [업로드] 뒤 시험지 화면에서 시작한다. 처음 그릴 때만 읽는다.
    */
   initialFiles?: readonly File[];
+  /** 과목 판 — 없으면 수학 */
+  subject?: UploadSubject;
 }) {
   const headId = useId();
   const [initial] = useState(() => {
@@ -902,7 +1063,7 @@ export function UploadForm({
     return {
       files: valid,
       errors,
-      parsed: valid[0] ? parseFilename(valid[0].name) : null,
+      parsed: valid[0] ? parseFilename(valid[0].name, subject.fileNames) : null,
     };
   });
   const [files, setFiles] = useState<File[]>(initial.files);
@@ -918,6 +1079,8 @@ export function UploadForm({
     initial.parsed?.examCategory ?? "",
   ); // MIDTERM | FINAL | MOCK | OTHER
   const [examScope, setExamScope] = useState<string[]>([]);
+  // 영어 — 교과서(mathlab 영어 갈래). 수학은 쓰지 않는다
+  const [textbookId, setTextbookId] = useState("");
   const [isDragging, setIsDragging] = useState(false);
   const [autoFilled, setAutoFilled] = useState(initial.parsed !== null);
   // 원본은 토스트 — 시안은 자리에 글로 둔다. 파일 거절은 올린 자리 밑에, 제출 검사는 단추 위에.
@@ -930,7 +1093,7 @@ export function UploadForm({
 
   // 파일명에서 메타데이터 자동 채움
   const autoFillFromFilename = (filename: string) => {
-    const parsed = parseFilename(filename);
+    const parsed = parseFilename(filename, subject.fileNames);
     if (!parsed) return;
 
     if (!title) setTitle(parsed.title);
@@ -1009,6 +1172,7 @@ export function UploadForm({
           title: title.trim(),
           grade,
           category: category || null,
+          ...(subject.textbooks && textbookId ? { textbookId } : {}),
           schoolName: schoolName.trim() || null,
           examScope: examScope.length > 0 ? examScope : null,
           examYear: examYear ? Number(examYear) : null,
@@ -1024,6 +1188,7 @@ export function UploadForm({
                 ? "시험지를 만드는 중"
                 : "올릴 준비 중",
           ),
+        subject.api,
       );
       onDone(id);
     } catch (error) {
@@ -1045,7 +1210,13 @@ export function UploadForm({
           ? ISSUE_TEXT.total
           : null;
 
-  const categories = CATEGORY_OPTIONS[grade];
+  const courses = grade ? subject.coursesFor(grade) : [];
+  // 학년 자체 말고 과목이 있을 때만 세부 과목 칸(mathlab — 영어 중학은 학년이 곧 과목)
+  const categories = courses.some((c) => c !== grade) ? courses : null;
+  const books = subject.textbooks;
+  const bookList =
+    books && grade ? books.list(grade, categories ? category : undefined) : [];
+  const needsCourse = Boolean(categories) && !category;
 
   return (
     <section className={s.root} aria-labelledby={headId}>
@@ -1159,6 +1330,7 @@ export function UploadForm({
               onChange={(e) => {
                 setGrade(e.target.value);
                 setCategory("");
+                setTextbookId("");
                 setExamScope([]);
               }}
             >
@@ -1180,10 +1352,11 @@ export function UploadForm({
                 disabled={locked}
                 onChange={(e) => {
                   setCategory(e.target.value);
+                  setTextbookId("");
                   setExamScope([]);
                 }}
               >
-                <option value="">자동 감지</option>
+                <option value="">{subject.courseBlank}</option>
                 {categories.map((c) => (
                   <option key={c} value={c}>
                     {c}
@@ -1193,7 +1366,29 @@ export function UploadForm({
             </label>
           )}
 
-          <label className={`${s.field} ${categories ? s.wide : ""}`}>
+          {books && grade && (
+            <label className={`${s.field} ${s.wide}`}>
+              <span className={s.label}>교과서</span>
+              <select
+                className={s.control}
+                value={textbookId}
+                disabled={locked || needsCourse}
+                onChange={(e) => {
+                  setTextbookId(e.target.value);
+                  setExamScope([]);
+                }}
+              >
+                <option value="">{books.blank(grade, needsCourse)}</option>
+                {bookList.map((book) => (
+                  <option key={book.id} value={book.id}>
+                    {book.displayName} ({book.lessonCount}단원)
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+
+          <label className={`${s.field} ${categories && !books ? s.wide : ""}`}>
             <span className={s.label}>학교명</span>
             <input
               type="text"
@@ -1260,7 +1455,7 @@ export function UploadForm({
           </div>
         </div>
 
-        {grade && (
+        {grade && !books && (
           <ScopeField
             grade={grade}
             category={category}
@@ -1268,6 +1463,18 @@ export function UploadForm({
             onChange={setExamScope}
             disabled={locked}
           />
+        )}
+        {grade && books && textbookId && (
+          <LessonField
+            bookName={books.name(textbookId) ?? ""}
+            lessons={books.lessons(textbookId)}
+            selected={examScope}
+            onChange={setExamScope}
+            disabled={locked}
+          />
+        )}
+        {grade && books && !textbookId && books.hint(grade) && (
+          <p className={s.scopeHint}>{books.hint(grade)}</p>
         )}
 
         {/* 업로드 전 확인 경고 */}

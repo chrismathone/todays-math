@@ -203,6 +203,16 @@ const ExamAnalysisView = dynamic(
     ),
   },
 );
+/** 오늘 영어 «기출분석»(2026-12-08) — 수학 «기출분석» 화면의 영어판(같은 부품 · 오늘 영어 색) */
+const EnglishExamAnalysisView = dynamic(
+  () => import("@/components/english/exam-analysis/EnglishExamAnalysisView"),
+  {
+    ssr: false,
+    loading: () => (
+      <WorkProgress className={s.loading} label="기출분석을 여는 중입니다…" />
+    ),
+  },
+);
 const EnglishStudio = dynamic(
   () => import("@/components/english/EnglishStudio"),
   {
@@ -386,6 +396,14 @@ const englishNav: NavItem[] = [
     icon: "crop",
     group: "common",
   },
+  // 수학 «기출분석»의 영어판(원장님 2026-12-08) — 수학과 같은 차례(«문제 추출» 다음 · «내 시험지» 앞) · 같은 그림 · 같은 메뉴 값 examAnalysis
+  {
+    id: "english-exam-analysis",
+    label: "기출분석",
+    short: "기출분석",
+    icon: "exam",
+    group: "common",
+  },
   {
     id: "english-library",
     // 수학과 같은 이름(원장님 2026-12-08 «내 문제 세트 → 내 시험지로 · 수학과 동일») — 지점 계정은 «우리학원 시험지»
@@ -535,7 +553,11 @@ function UnifiedWorkspaceContent({
           ? // 수학만 쓰는 계정이 주소로 영어 제품에 들어와 갇히지 않게 — 영어 메뉴가 하나는 있어야 한다.
             // 열기 전(`ENGLISH_EXTRACT_OPEN`)에는 최고관리자만 — 메뉴 값이 수학과 같은 studio 라 메뉴로 못 가른다
             englishExtractOpen && englishProduct && enabledMenus.has("studio")
-          : enabledMenus.has(menuOf(view)),
+          : view === "english-exam-analysis"
+            ? // 메뉴 값이 수학과 같은 examAnalysis 다 — 영어 메뉴가 하나는 있어야 영어 제품으로 들어온다.
+              // 열기 전(`EXAM_ANALYSIS_OPEN`)에는 서버가 최고관리자 밖의 메뉴에서 examAnalysis 를 이미 뺐다.
+              englishProduct && enabledMenus.has("examAnalysis")
+            : enabledMenus.has(menuOf(view)),
     [canOutput, enabledMenus, englishProduct, englishExtractOpen],
   );
   const firstMenu = [...enabledMenus].find((menu) => menu !== "export");
@@ -805,6 +827,7 @@ function UnifiedWorkspaceContent({
   const [opened, setOpened] = useState<Set<View>>(() => new Set());
   // 기출분석에서 옆 메뉴 «기출분석»을 다시 누르면 목록으로(시험지 화면에 «목록으로» 단추를 두지 않는다 — 원장님 2026-12-07)
   const [examAnalysisHome, setExamAnalysisHome] = useState(0);
+  const [englishExamAnalysisHome, setEnglishExamAnalysisHome] = useState(0);
   /** 문제 추출의 [기출분석 하기]가 넘긴 파일 — 그 판(`home`)의 기출분석 화면만 «시험지 업로드»에 붙여 연다 */
   const [examUpload, setExamUpload] = useState<{
     home: number;
@@ -1980,6 +2003,11 @@ function UnifiedWorkspaceContent({
           onNavigate={(id) => {
             if (id === "examAnalysis" && view === "examAnalysis")
               setExamAnalysisHome((n) => n + 1);
+            if (
+              id === "english-exam-analysis" &&
+              view === "english-exam-analysis"
+            )
+              setEnglishExamAnalysisHome((n) => n + 1);
             navigate(id);
           }}
           onPrepare={(id) => {
@@ -2398,6 +2426,16 @@ function UnifiedWorkspaceContent({
                         examStudioBridge ? openExamPaperInStudio : undefined
                       }
                     />
+                  </main>
+                )}
+              {can("english-exam-analysis") &&
+                (opened.has("english-exam-analysis") ||
+                  view === "english-exam-analysis") && (
+                  <main
+                    hidden={view !== "english-exam-analysis"}
+                    className={s.viewContent}
+                  >
+                    <EnglishExamAnalysisView key={englishExamAnalysisHome} />
                   </main>
                 )}
               {can("ontology") &&

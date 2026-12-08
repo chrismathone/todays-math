@@ -1,4 +1,12 @@
-import type { ExamQuestionPatch } from "@/contracts/examAnalysis.contract";
+/** 고칠 수 있는 칸 — 허용값(유형 · 능력)은 과목의 계약이 먼저 거른다(수학 `examQuestionPatchSchema` · 영어 `englishExamQuestionPatchSchema`) */
+export type ExamQuestionFields = {
+  topic?: string;
+  confidence?: number;
+  difficulty?: "1" | "2" | "3" | "4" | "5";
+  points?: number;
+  question_type?: string;
+  ability_domain?: string;
+};
 
 export type ExamCorrection = {
   field: string;
@@ -14,7 +22,7 @@ export type ExamCorrection = {
  */
 export function correctQuestion(
   current: Record<string, unknown>,
-  input: Omit<ExamQuestionPatch, "analysisId">,
+  input: ExamQuestionFields,
   now = new Date().toISOString(),
 ): { next: Record<string, unknown>; corrections: ExamCorrection[] } {
   const next: Record<string, unknown> = { ...current };
