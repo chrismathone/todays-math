@@ -9,6 +9,12 @@ export const EYWA_SSO_ENTRIES = {
   studio: "/studio#studio",
   /** 개념 백지 «채점 기록» — 에이와 업무지원 «AI 개념 백지 채점» 카드(2026-12-04) */
   "concept-blank-records": "/concept-blank/records",
+  /**
+   * 기출분석 탭 — 에이와 업무지원 «시험지 분석» 카드(원장님 2026-12-08 «aywa의 기출분석을 오늘 수학의 기출분석 탭으로»).
+   * 화면은 작업실이 주소 끝(`#examAnalysis`)으로 고른다 — 열기 전(`EXAM_ANALYSIS_OPEN`)에 그 메뉴가 없는 계정은 작업실 첫 화면.
+   * `/studio`가 아니라 `/` — `/studio`는 탭 제목이 «문제 추출»이다(같은 작업실 · 제목만 다르다).
+   */
+  "exam-analysis": "/#examAnalysis",
 } as const;
 export type EywaSsoEntry = keyof typeof EYWA_SSO_ENTRIES;
 export const EYWA_SSO_ENTRY_NAMES = Object.keys(EYWA_SSO_ENTRIES) as [

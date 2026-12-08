@@ -558,6 +558,8 @@ describe("⑷ 끝에서 끝 — 연결 안 된 SSO → 비밀번호 로그인 �
       "concept-blank-records",
       "/concept-blank/records",
     ],
+    // 에이와 «시험지 분석» 카드 = 기출분석 탭(2026-12-08)
+    ["&entry=exam-analysis", "exam-analysis", "/#examAnalysis"],
   ])(
     "연결 후 기존 로그인과 목적지 흐름이 이어진다 (%s)",
     async (entryQuery, entry, landing) => {

@@ -247,6 +247,7 @@ describe("managed SSO entry", () => {
   it.each([
     ["studio", "/studio#studio"],
     ["concept-blank-records", "/concept-blank/records"],
+    ["exam-analysis", "/#examAnalysis"],
     [undefined, "/?entry=login"],
     ["https://outside.example/studio", "/?entry=login"],
   ])(
