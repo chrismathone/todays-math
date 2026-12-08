@@ -6070,6 +6070,371 @@
           "markdown": "마주 보는 두 각의 합이 $180^\\circ$라 $\\angle D=180^\\circ-72^\\circ=108^\\circ$예요. 접선과 현이 이루는 각은 안쪽 호에 대한 원주각과 같아서 원주각은 $38^\\circ$이고, 중심각은 그 $2$배인 $2\\times38^\\circ=76^\\circ$예요."
         }
       ]
+    },
+    "04-02": {
+      "sectionSha256": "194c574a975f6e467f20339f824a4f4cb73d2e620054f056b703140a2f05066a",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "일반형으로 주어진 이차함수에서 무엇이 보일까?",
+          "covers": [],
+          "markdown": "지난 시간에는 $y=a(x-p)^2+q$ 꼴의 식에서 꼭짓점과 축을 바로 읽었지. 그런데 $y=x^2-6x+8$처럼 전개된 꼴로 주어지면 무엇을 바로 알 수 있을까? 판서의 곡선이 이 식의 그래프야."
+        },
+        {
+          "turnId": 2,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "일반형으로 주어진 이차함수에서 무엇이 보일까?",
+          "covers": [],
+          "markdown": "**이차함수의 일반형**\n\n$y=x^2-6x+8$",
+          "figure": "f1"
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "일반형으로 주어진 이차함수에서 무엇이 보일까?",
+          "covers": [],
+          "markdown": "꼭짓점은 바로 안 보여요. 그래도 $x=0$을 넣으면 $y=8$이니까 그래프가 $y$축과 만나는 점은 $(0, 8)$이에요."
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "일반형으로 주어진 이차함수에서 무엇이 보일까?",
+          "covers": [
+            "m3-04-02-c1",
+            "m3-04-02-c2",
+            "m3-04-02-a1",
+            "m3-04-02-xc7"
+          ],
+          "markdown": "맞아. $y=ax^2+bx+c$ ($a$, $b$, $c$는 상수, $a\\neq0$)처럼 차수가 높은 항부터 늘어놓은 식을 이차함수의 **일반형**이라고 해. $y$축과 만나는 점은 $x$좌표가 $0$이니 식에 $x=0$을 넣으면 상수항만 남아 $y=c$야. 그래서 그래프는 $y$축과 점 $(0, c)$에서 만나고 상수항 $c$가 곧 $y$절편이야. 표준형에서는 꼭짓점이, 일반형에서는 $y$절편이 바로 보이는 셈이지."
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "일반형으로 주어진 이차함수에서 무엇이 보일까?",
+          "covers": [],
+          "markdown": "그럼 $y$절편이 같은 두 이차함수는 같은 함수인가요?"
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "일반형으로 주어진 이차함수에서 무엇이 보일까?",
+          "covers": [
+            "m3-04-02-a2"
+          ],
+          "markdown": "그렇게 볼 수는 없어. $y=x^2-6x+8$과 $y=x^2+8$은 $x=0$일 때 둘 다 $8$이지만, $x=2$를 넣으면 앞은 $0$, 뒤는 $12$야. 같은 함수이려면 모든 $x$의 값에서 함숫값이 같아야 하니, 한 점에서 같은 것으로는 모자라."
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "일반형으로 주어진 이차함수에서 무엇이 보일까?",
+          "covers": [],
+          "markdown": "꼭짓점은 표준형으로 고쳐야 보이겠네요. 그래도 상수항이 $8$이니까 꼭짓점의 $y$좌표는 $8$ 아닐까요?"
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "일반형으로 주어진 이차함수에서 무엇이 보일까?",
+          "covers": [
+            "m3-04-02-c5",
+            "m3-04-02-xc6"
+          ],
+          "markdown": "고쳐 보면 알 수 있어. $(x+t)^2=x^2+2tx+t^2$이라 $x$의 계수가 $2t$야. $x^2-6x$와 맞추려면 $2t=-6$이니 $t=-3$, 곧 일차항의 계수의 절반을 써. 그러면 $(x-3)^2=x^2-6x+9$라 $9$를 더해야 하는데, 더하기만 하면 다른 함수가 되니 같은 $9$를 다시 빼 줘."
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "example",
+          "lessonTitle": "일반형으로 주어진 이차함수에서 무엇이 보일까?",
+          "covers": [],
+          "markdown": "$y=x^2-6x+9-9+8=(x-3)^2-1$이에요. 꼭짓점이 $(3, -1)$이라 $y$좌표는 $8$이 아니네요."
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "일반형으로 주어진 이차함수에서 무엇이 보일까?",
+          "covers": [
+            "m3-04-02-c5",
+            "m3-04-02-o2",
+            "m3-04-02-xo3",
+            "m3-04-02-xc11"
+          ],
+          "markdown": "그래. 더하고 뺀 $9$만큼 상수항이 바뀌어 꼭짓점의 $y$좌표는 $8-9=-1$이야. 일반적으로 $x^2+dx$는 $t=\\frac{d}{2}$로 정해 $x^2+dx=\\left(x+\\frac{d}{2}\\right)^2-\\left(\\frac{d}{2}\\right)^2$으로 고쳐. $x^2$의 계수가 $1$이 아니면 먼저 그 계수로 앞의 두 항을 묶고 괄호 안에서 같은 일을 하는데, 괄호 안에서 뺀 수는 밖으로 나올 때 그 계수가 곱해져. 두 식은 모양만 다른 같은 함수라 판서의 그래프 하나로 그려지고, 그림에서 가장 낮은 점이 $(3, -1)$이지."
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "일반형으로 주어진 이차함수에서 무엇이 보일까?",
+          "covers": [],
+          "markdown": "축이 $x=3$이라는 건 표준형에서 어떻게 알 수 있어요?"
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "일반형으로 주어진 이차함수에서 무엇이 보일까?",
+          "covers": [
+            "m3-04-02-c3",
+            "m3-04-02-xc9"
+          ],
+          "markdown": "$y=(x-3)^2-1$에서 $x$가 $3$의 양쪽으로 같은 거리만큼 떨어지면 $(x-3)^2$의 값이 같아 $y$의 값도 같아. $x=0$과 $x=6$은 $3$에서 똑같이 떨어져 있어서 $(x-3)^2$이 모두 $9$이고 $y$의 값도 모두 $8$이지. 그래서 높이가 같은 서로 다른 두 점 $(0, 8)$과 $(6, 8)$의 한가운데를 축 $x=3$이 지나. 일반적으로 $a\\neq0$일 때 $y=a(x-p)^2+q$에서도 $(x-p)^2$이 같은 두 $x$에서 함숫값이 같으니 축은 $x=p$야."
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "그래프는 $x$축과 어디서 만날까?",
+          "covers": [],
+          "markdown": "이번엔 판서의 그래프가 $x$축과 만나는 곳을 보자. 그 점들의 $x$좌표는 어떻게 구할까?"
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "그래프는 $x$축과 어디서 만날까?",
+          "covers": [],
+          "markdown": "$x$축과 만나는 점은 $y$좌표가 $0$이니까 $y=0$을 넣으면 돼요. $x^2-6x+8=0$에서 $(x-2)(x-4)=0$이니 $x=2$ 또는 $x=4$예요."
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "그래프는 $x$축과 어디서 만날까?",
+          "covers": [
+            "m3-04-02-c4",
+            "m3-04-02-xc8",
+            "m3-04-02-xo19"
+          ],
+          "markdown": "맞아. 그래프가 $x$축과 만나는 점의 $x$좌표는 $y=0$을 넣은 이차방정식 $ax^2+bx+c=0$의 해야. 이 $x$좌표를 **$x$절편**이라고 해. 두 교점은 $y$좌표가 $0$으로 같아 축에 대하여 대칭이니, 축 $x=3$이 $x$절편 $2$와 $4$의 한가운데를 지나지."
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "그래프는 $x$축과 어디서 만날까?",
+          "covers": [],
+          "markdown": "그래프가 $x$축과 아예 만나지 않을 수도 있어요?"
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "그래프는 $x$축과 어디서 만날까?",
+          "covers": [
+            "m3-04-02-o3",
+            "m3-04-02-xo12",
+            "m3-04-02-xc22",
+            "m3-04-02-xc12",
+            "m3-04-02-xc13"
+          ],
+          "markdown": "판서의 그래프를 위로 $3$만큼 옮긴 $y=x^2-6x+11$을 보자. $y=(x-3)^2+2$라 아래로 볼록하고 가장 낮은 점 $(3, 2)$가 $x$축보다 위쪽에 있으니 $x$축과 만나지 않아. 실제로 $x^2-6x+11=0$은 $(x-3)^2=-2$가 되는데, 제곱해서 음수가 되는 실수는 없으니 실수인 해가 없지. 이처럼 그래프와 $x$축이 만나는 점의 개수는 $y=0$을 넣은 방정식의 서로 다른 실수인 해의 개수와 같아. 아래로 볼록한 포물선은 꼭짓점의 $y$좌표가 음수이면 $x$축과 두 점에서, $0$이면 한 점에서 만나고, 양수이면 만나지 않아."
+        },
+        {
+          "turnId": 18,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "그래프에서 계수의 부호와 식을 찾을 수 있을까?",
+          "covers": [],
+          "markdown": "**$a$, $b$, $c$의 부호와 그래프**\n\n$y=ax^2+bx+c$의 그래프\n\n꼭짓점 $(-2, 2)$, $y$축과 만나는 점 $(0, -6)$",
+          "figure": "f2"
+        },
+        {
+          "turnId": 19,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "그래프에서 계수의 부호와 식을 찾을 수 있을까?",
+          "covers": [],
+          "markdown": "판서는 꼭짓점과 $y$축과 만나는 점만 알려 준 $y=ax^2+bx+c$의 그래프야. 그래프만 보고 $a$와 $c$의 부호를 말할 수 있을까?"
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "그래프에서 계수의 부호와 식을 찾을 수 있을까?",
+          "covers": [],
+          "markdown": "위로 볼록하니까 $a<0$이에요. $y$축과 원점보다 아래에서 만나니 $c<0$이고요."
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "그래프에서 계수의 부호와 식을 찾을 수 있을까?",
+          "covers": [
+            "m3-04-02-c6",
+            "m3-04-02-xc2",
+            "m3-04-02-o1"
+          ],
+          "markdown": "맞아. $a$의 부호는 볼록한 방향을 정해서 $a>0$이면 아래로, $a<0$이면 위로 볼록하고, $c$는 $y$축과 만나는 점을 정해. 그래서 그래프가 원점을 지나면 $(0, c)$가 원점이라 $c=0$이지. $b$는 축의 위치로 읽어. $x^2$의 계수 $a$로 앞의 두 항을 묶으면 괄호 안이 $x^2+\\frac{b}{a}x$이니, 일차항의 계수 $\\frac{b}{a}$의 절반 $\\frac{b}{2a}$를 써서 고치면 제곱의 밑이 $x+\\frac{b}{2a}$가 돼. 이것을 $0$으로 만드는 값은 $-\\frac{b}{2a}$이고, 꼭짓점의 $x$좌표가 이 값이니 축의 방정식은 $x=-\\frac{b}{2a}$야."
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "그래프에서 계수의 부호와 식을 찾을 수 있을까?",
+          "covers": [],
+          "markdown": "판서의 축은 $y$축의 왼쪽에 있으니 $-\\frac{b}{2a}<0$이에요. 그럼 $\\frac{b}{2a}>0$이라 $a$와 $b$의 부호가 같고, $b<0$이네요."
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "그래프에서 계수의 부호와 식을 찾을 수 있을까?",
+          "covers": [
+            "m3-04-02-c6",
+            "m3-04-02-xc17",
+            "m3-04-02-xc18",
+            "m3-04-02-xc1"
+          ],
+          "markdown": "정확해. 축이 $y$축의 왼쪽이면 $a$와 $b$의 부호가 같고, 오른쪽이면 달라. 축이 $y$축이면 $b=0$이야. 앞의 $y=x^2-6x+8$은 축 $x=3$이 오른쪽이라 $a=1$과 $b=-6$의 부호가 달랐지. 빼는 항의 계수는 음수로 읽어서 $b$는 $6$이 아니라 $-6$이야."
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "그래프에서 계수의 부호와 식을 찾을 수 있을까?",
+          "covers": [],
+          "markdown": "축의 방정식을 알면 꼭짓점의 $y$좌표도 바로 구할 수 있어요?"
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "그래프에서 계수의 부호와 식을 찾을 수 있을까?",
+          "covers": [
+            "m3-04-02-xc24",
+            "m3-04-02-xa28",
+            "m3-04-02-xo28"
+          ],
+          "markdown": "그럼. 꼭짓점은 축 위에 있으니 $x$좌표가 $-\\frac{b}{2a}$이고, 그래프 위의 점이니 그 $x$에서의 함숫값이 $y$좌표야. $y=x^2-6x+8$이면 축이 $x=3$이고 $3^2-6\\times3+8=-1$이라 꼭짓점이 $(3, -1)$로, 표준형으로 고쳐 읽은 것과 같지. 일반형 그대로 계산해 두면 꼭짓점의 좌표는 $\\left(-\\frac{b}{2a}, -\\frac{b^2-4ac}{4a}\\right)$야. 그리고 꼭짓점이 $x$축 위에 있다고 $c=0$인 것은 아니야. $y=3x^2+12x+12$는 축이 $x=-2$이고 $3\\times(-2)^2+12\\times(-2)+12=0$이라 꼭짓점이 $(-2, 0)$이지만 $c=12$야. $c=0$은 그래프가 원점을 지날 때지."
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "그래프에서 계수의 부호와 식을 찾을 수 있을까?",
+          "covers": [],
+          "markdown": "꼭짓점과 $y$축과 만나는 점을 아니까 판서의 식도 구할 수 있어요?"
+        },
+        {
+          "turnId": 27,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "그래프에서 계수의 부호와 식을 찾을 수 있을까?",
+          "covers": [
+            "m3-04-02-c7",
+            "m3-04-02-xc3"
+          ],
+          "markdown": "구할 수 있어. 꼭짓점이 $(-2, 2)$이니 $y=a(x+2)^2+2$로 놓아. 점 $(0, -6)$이 그래프 위에 있으니 대입하면 $-6=4a+2$, 곧 $a=-2$야. 꼭짓점이 $p$, $q$를 정하고 다른 한 점이 남은 $a$를 정한 거지. $y=-2(x+2)^2+2$를 전개하면 $y=-2x^2-8x-6$이라 $a$, $b$, $c$가 모두 음수야."
+        },
+        {
+          "turnId": 28,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "그래프에서 계수의 부호와 식을 찾을 수 있을까?",
+          "covers": [],
+          "markdown": "꼭짓점만 알아도 식이 하나로 정해지지 않나요?"
+        },
+        {
+          "turnId": 29,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "그래프에서 계수의 부호와 식을 찾을 수 있을까?",
+          "covers": [
+            "m3-04-02-xo21",
+            "m3-04-02-xc4",
+            "m3-04-02-a3"
+          ],
+          "markdown": "$y=-(x+2)^2+2$도 꼭짓점이 $(-2, 2)$야. $x^2$의 계수에 따라 폭이 달라지니 꼭짓점만으로는 $a$를 정할 수 없어. 꼭짓점이 아닌 그래프 위의 점 하나를 더 알면 $a$가 정해지지. 또 $y=-2(x+2)^2+2$에서 $-2(x+2)^2$은 $0$ 이하라 $y$의 값은 $2$보다 클 수 없어. 위로 볼록할 때 꼭짓점이 가장 높은 점이라는 걸 식으로도 확인한 거지."
+        },
+        {
+          "turnId": 30,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "그래프에서 계수의 부호와 식을 찾을 수 있을까?",
+          "covers": [],
+          "markdown": "마무리로 $y=x^2-8x+7$을 표준형으로 고쳐 꼭짓점과 축의 방정식을 말하고, 그래프가 $y$축, $x$축과 만나는 점을 까닭과 함께 말해 볼래?"
+        },
+        {
+          "turnId": 31,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "그래프에서 계수의 부호와 식을 찾을 수 있을까?",
+          "covers": [],
+          "markdown": "$y=x^2-8x+16-16+7=(x-4)^2-9$라 꼭짓점은 $(4, -9)$, 축의 방정식은 $x=4$예요. $x=0$을 넣으면 $7$이라 $y$축과 $(0, 7)$에서 만나고, $x^2-8x+7=0$에서 $(x-1)(x-7)=0$이라 $x$축과 $(1, 0)$, $(7, 0)$에서 만나요."
+        }
+      ]
     }
   }
 }
