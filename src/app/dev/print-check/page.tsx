@@ -20,6 +20,11 @@ import { PrintCheckList } from "./PrintCheckList";
  * 그 미결 잔고가 여러 문서에 흩어져 있어 무엇이 밀려 있는지 한눈에 안 보였다.
  * 이 화면은 그 잔고를 한 장에 모은다. 목록의 SSOT 는 `items.ts` 다.
  *
+ * 2026-12-08 원장님 «너무 어렵게 되어있는데 정리해줘 프린트해서 한번에 알아보게» — 맨 위가
+ * **원장님 확인표**(종이로만 볼 것 여섯 줄 · `paperSheet.ts`)이고 브라우저로 인쇄하면 그것만 A4
+ * 한 장에 나온다. 항목마다 «종이인가 코드인가» 판정은 `triage.ts` 에 있고, 코드로 되는 것은
+ * 아래 «내부로 확인할 것»에 접어 둔다.
+ *
  * 다른 `/dev` 화면과 같은 가드를 쓴다 — 프로덕션에서는 기본으로 없다.
  *
  * ⚠️ **`force-static` 을 쓰면 안 된다.** 그러면 빌드 시점에 한 번 판정한 뒤 HTML 이
@@ -43,8 +48,6 @@ export default async function PrintCheckPage() {
   }
 
   const waiting = ITEMS.filter((i) => i.status === "대기").length;
-  const undecided = ITEMS.filter((i) => i.status === "형태미확정").length;
-  const passed = ITEMS.filter((i) => i.status === "통과").length;
 
   // 「뭘 결정해야 하는지 하나도 모르겠다」(원장님 2026-08-25) — 목록이 **세 가지 다른
   // 일**을 한 줄로 늘어놓고 있었다. 여기서 가른다. 셋의 합은 항상 ITEMS 전체다.
@@ -54,138 +57,132 @@ export default async function PrintCheckPage() {
   const blocked = ITEMS.filter((i) => i.status === "형태미확정" && i.blockedBy);
 
   return (
-    <main className="mx-auto max-w-[860px] px-6 py-8">
-      <header className="mb-6">
+    <main className="mx-auto max-w-[860px] px-6 py-8 print:max-w-none print:p-0">
+      {/* A4 한 장에 확인표만 — 그 밖은 전부 인쇄에서 뺀다(PrintCheckList 의 sheet 만 남는다). */}
+      <style>{`@page { size: A4 portrait; margin: 10mm; }`}</style>
+
+      <header className="mb-4 print:hidden">
         <span className={`${MICRO} text-faint`}>절대 규칙 6</span>
         <h1 className="mt-1 text-[24px] font-black tracking-tight">
-          실물 출력 검수 대기
+          실물 출력 검수
         </h1>
         <p className="mt-2 text-[13px] leading-[1.8] text-text-2">
-          인쇄 관련 변경은 실물 프린터 출력 검수까지가 완료 조건이다. 아래는
-          아직 종이로 확인되지 않은 변경이다. 검수를 마치면{" "}
-          <code className="bg-side px-1 text-[12px]">
+          인쇄 관련 변경은 실물 프린터 출력 검수까지가 완료 조건이다. 종이 · 폰
+          · 한글 화면이 꼭 있어야 하는 것만 아래 확인표 한 장으로 줄였다.
+          나머지는 코드로 확인한다. 확인표는 <b>확인표 인쇄</b> 단추로 뽑는다.
+        </p>
+        <p className="mt-1 text-[12px] leading-[1.75] text-faint">
+          검수를 마친 항목은{" "}
+          <code className="bg-side px-1 text-[11.5px]">
             src/app/dev/print-check/items.ts
           </code>{" "}
-          의 <code className="bg-side px-1 text-[12px]">status</code> 를{" "}
-          <code className="bg-side px-1 text-[12px]">&quot;통과&quot;</code> 로
-          바꾼다.
+          의 <code className="bg-side px-1 text-[11.5px]">status</code> 를{" "}
+          <code className="bg-side px-1 text-[11.5px]">&quot;통과&quot;</code>{" "}
+          로 바꿔 기록한다. 항목마다의 판정은{" "}
+          <code className="bg-side px-1 text-[11.5px]">triage.ts</code> 에 있다.
         </p>
       </header>
 
-      <section className="mb-6 flex gap-6 border-t-[3px] border-ink pt-3">
-        <div>
-          <div className="text-[26px] font-black leading-none tabular-nums text-g-red-text">
-            {waiting}
-          </div>
-          <div className={`mt-1 ${MICRO} text-faint`}>검수 대기</div>
-        </div>
-        <div>
-          <div className="text-[26px] font-black leading-none tabular-nums text-g-yellow-text">
-            {undecided}
-          </div>
-          <div className={`mt-1 ${MICRO} text-faint`}>형태 미확정</div>
-        </div>
-        <div>
-          <div className="text-[26px] font-black leading-none tabular-nums text-g-green">
-            {passed}
-          </div>
-          <div className={`mt-1 ${MICRO} text-faint`}>검수 통과</div>
-        </div>
-      </section>
+      <PrintCheckList items={ITEMS} />
 
-      <section className="mb-6 border-[3px] border-ink bg-surface px-4 py-4">
-        <h2 className={`${MICRO} text-ink`}>지금 하실 일</h2>
+      <details className="mt-8 border-t-[3px] border-ink pt-2 print:hidden">
+        <summary className="min-h-11 cursor-pointer py-2 text-[13px] font-black text-ink">
+          견본지 두 장과 형태 결정 기록 (예전 안내)
+        </summary>
 
-        <div className="mt-3 border-l-[3px] border-ink pl-3">
-          <div className="text-[13px] font-bold text-ink">
-            ① 종이 두 장을 뽑아 보신다 — {waiting}건이 여기서 판정된다
+        <section className="mb-4 border-[3px] border-ink bg-surface px-4 py-4">
+          <h2 className={`${MICRO} text-ink`}>견본지 — 한 번에 뽑는 자리</h2>
+
+          <div className="mt-3 border-l-[3px] border-ink pl-3">
+            <div className="text-[13px] font-bold text-ink">
+              종이 두 장을 뽑아 본다 — 대기 {waiting}건 가운데 견본으로 판정되는
+              것이 있다
+            </div>
+            <p className="mt-1 text-[12.5px] leading-[1.75] text-text-2">
+              <a className="underline" href={SPECIMEN_ROUTE}>
+                <code className="bg-side px-1">{SPECIMEN_ROUTE}</code>
+              </a>{" "}
+              (그림 {SPECIMEN_ITEM_IDS.length}건 · 첫 장 100mm 자) 와{" "}
+              <a className="underline" href={PAPER_SPECIMEN_ROUTE}>
+                <code className="bg-side px-1">{PAPER_SPECIMEN_ROUTE}</code>
+              </a>{" "}
+              (나머지 · 25문항 견본 시험지). 반·진도·출제를 안 밟아도 된다.{" "}
+              <b>결정하실 것은 없다</b> — 이상하게 보이는 것만 알려 주시면 된다.
+            </p>
+            <p className="mt-1 text-[12.5px] leading-[1.75] text-text-2">
+              견본지가 <b>못 채우는 자리</b>는 그 화면 맨 위에 크게 찍힌다. 그
+              항목은 이번 회차에 검수한 것이 아니다 — 종이에 안 나온 것을 통과로
+              적으면 안 된다.
+            </p>
           </div>
-          <p className="mt-1 text-[12.5px] leading-[1.75] text-text-2">
+
+          <div className="mt-3 border-l-[3px] border-ink pl-3">
+            <div className="text-[13px] font-bold text-ink">
+              정하실 것 — {toDecide.length}건
+            </div>
+            <p className="mt-1 text-[12.5px] leading-[1.75] text-text-2">
+              {toDecide.length === 0
+                ? "지금은 없다. 형태 결정 둘은 2026-08-25 에 원장님이 위임하셔서 정했다(D-108) — 바꾸고 싶으시면 그 항목을 보시면 된다."
+                : toDecide.map((item) => item.title).join(" · ")}
+            </p>
+          </div>
+
+          <div className="mt-3 border-l-[3px] border-divider pl-3">
+            <div className="text-[13px] font-bold text-faint">
+              아직 아무것도 못 하는 것 — {blocked.length}건
+            </div>
+            <ul className="mt-1 flex flex-col gap-1">
+              {blocked.map((item) => (
+                <li
+                  key={item.id}
+                  className="text-[12.5px] leading-[1.75] text-text-2"
+                >
+                  <b>{item.title}</b> — {item.blockedBy}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section className="mb-2 border border-divider bg-surface px-4 py-3">
+          <h2 className={`${MICRO} text-ink`}>어떻게 뽑나</h2>
+          <p className="mt-2 text-[12.5px] leading-[1.75] text-text-2">
+            전부 <code className="bg-side px-1">{PRINT_ROUTE}</code> 한 화면에서
+            나온다. 출제한 시험지를 열고 인쇄하면 된다.
+          </p>
+          <p className="mt-2 border-l-[3px] border-ink pl-3 text-[12.5px] leading-[1.75] text-ink">
+            다만 <strong>그림 관련 {SPECIMEN_ITEM_IDS.length}건</strong>(
+            {SPECIMEN_ITEM_IDS.join(" · ")})은 한 시험지에 다 안 나온다 — 서로
+            다른 문항이라 몇 장을 뽑아도 같이 찍힐 보장이 없다. 그 넷은{" "}
             <a className="underline" href={SPECIMEN_ROUTE}>
               <code className="bg-side px-1">{SPECIMEN_ROUTE}</code>
             </a>{" "}
-            (그림 {SPECIMEN_ITEM_IDS.length}건 · 첫 장 100mm 자) 와{" "}
+            견본지에서 한 번에 판정한다. 첫 장의 100mm 자가 인쇄 배율을 지킨다.
+          </p>
+          <p className="mt-2 border-l-[3px] border-ink pl-3 text-[12.5px] leading-[1.75] text-ink">
+            <strong>나머지는 시험지를 뽑아 봐야</strong> 드러나는데, 출제 엔진이
+            고른 문항이 그 항목들을 다 건드릴 보장이 없다.{" "}
             <a className="underline" href={PAPER_SPECIMEN_ROUTE}>
               <code className="bg-side px-1">{PAPER_SPECIMEN_ROUTE}</code>
             </a>{" "}
-            (나머지 · 25문항 견본 시험지). 반·진도·출제를 안 밟아도 된다.
-            <b>결정하실 것은 없다</b> — 이상하게 보이는 것만 알려 주시면 된다.
+            가 <strong>일부러 그 종류를 넣은</strong> 25문항 시험지를 제품
+            지면에 그대로 얹는다 — 문제지·정답지를 둘 다 뽑는다.
+            반·진도·출제·확정을 안 밟아도 된다.
           </p>
-          <p className="mt-1 text-[12.5px] leading-[1.75] text-text-2">
-            ⚠️ 견본지가 <b>못 채우는 자리</b>는 그 화면 맨 위에 크게 찍힌다. 그
-            항목은 이번 회차에 검수한 것이 아니다 — 종이에 안 나온 것을 통과로
-            적으면 안 된다.
-          </p>
-        </div>
-
-        <div className="mt-3 border-l-[3px] border-ink pl-3">
-          <div className="text-[13px] font-bold text-ink">
-            ② 정하실 것 — {toDecide.length}건
-          </div>
-          <p className="mt-1 text-[12.5px] leading-[1.75] text-text-2">
-            {toDecide.length === 0
-              ? "지금은 없다. 형태 결정 둘은 2026-08-25 에 원장님이 위임하셔서 정했다(D-108) — 바꾸고 싶으시면 그 항목을 보시면 된다."
-              : "아래 목록에서 「형태미확정」으로 표시된 것들이다."}
-          </p>
-        </div>
-
-        <div className="mt-3 border-l-[3px] border-divider pl-3">
-          <div className="text-[13px] font-bold text-faint">
-            ③ 아직 아무것도 못 하는 것 — {blocked.length}건
-          </div>
-          <ul className="mt-1 flex flex-col gap-1">
-            {blocked.map((item) => (
+          <ul className="mt-2 flex flex-col gap-1">
+            {SAMPLING_PLAN.map((line) => (
               <li
-                key={item.id}
-                className="text-[12.5px] leading-[1.75] text-text-2"
+                key={line}
+                className="border-l-[3px] border-divider pl-3 text-[12.5px] leading-[1.75] text-ink"
               >
-                <b>{item.title}</b> — {item.blockedBy}
+                {line}
               </li>
             ))}
           </ul>
-        </div>
-      </section>
+        </section>
+      </details>
 
-      <section className="mb-6 border border-divider bg-surface px-4 py-3">
-        <h2 className={`${MICRO} text-ink`}>어떻게 뽑나</h2>
-        <p className="mt-2 text-[12.5px] leading-[1.75] text-text-2">
-          전부 <code className="bg-side px-1">{PRINT_ROUTE}</code> 한 화면에서
-          나온다. 출제한 시험지를 열고 인쇄하면 된다.
-        </p>
-        <p className="mt-2 border-l-[3px] border-ink pl-3 text-[12.5px] leading-[1.75] text-ink">
-          다만 <strong>그림 관련 {SPECIMEN_ITEM_IDS.length}건</strong>(
-          {SPECIMEN_ITEM_IDS.join(" · ")})은 한 시험지에 다 안 나온다 — 서로
-          다른 문항이라 몇 장을 뽑아도 같이 찍힐 보장이 없다. 그 넷은{" "}
-          <a className="underline" href={SPECIMEN_ROUTE}>
-            <code className="bg-side px-1">{SPECIMEN_ROUTE}</code>
-          </a>{" "}
-          견본지에서 한 번에 판정한다. 첫 장의 100mm 자가 인쇄 배율을 지킨다.
-        </p>
-        <p className="mt-2 border-l-[3px] border-ink pl-3 text-[12.5px] leading-[1.75] text-ink">
-          <strong>나머지는 시험지를 뽑아 봐야</strong> 드러나는데, 출제 엔진이
-          고른 문항이 그 항목들을 다 건드릴 보장이 없다.{" "}
-          <a className="underline" href={PAPER_SPECIMEN_ROUTE}>
-            <code className="bg-side px-1">{PAPER_SPECIMEN_ROUTE}</code>
-          </a>{" "}
-          가 <strong>일부러 그 종류를 넣은</strong> 25문항 시험지를 제품 지면에
-          그대로 얹는다 — 문제지·정답지를 둘 다 뽑는다. 반·진도·출제·확정을 안
-          밟아도 된다.
-        </p>
-        <ul className="mt-2 flex flex-col gap-1">
-          {SAMPLING_PLAN.map((line) => (
-            <li
-              key={line}
-              className="border-l-[3px] border-divider pl-3 text-[12.5px] leading-[1.75] text-ink"
-            >
-              {line}
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <PrintCheckList items={ITEMS} />
-
-      <p className="mt-6 border-t border-divider pt-3 text-[11.5px] leading-[1.7] text-faint">
+      <p className="mt-6 border-t border-divider pt-3 text-[11.5px] leading-[1.7] text-faint print:hidden">
         「종이에서 볼 것」에 <b>(제안)</b> 이 붙은 것은 근거 문서에 판정 기준이
         적혀 있지 않아 이 화면이 제안하는 것이다. 남이 쓴 것과 지어낸 것을 섞지
         않는다.
