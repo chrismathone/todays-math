@@ -61,7 +61,9 @@ export function conceptManuscriptWithFigure(): Draft {
   ];
   const dialogueBoard = draft.dialogue.find(({ kind }) => kind === "board")!;
   dialogueBoard.figure = "f1";
-  const lectureBoard = draft.lecture.find(({ kind }) => kind === "board")!;
+  const lectureBoard = draft.lecture.find((block) => block.kind === "board");
+  if (lectureBoard?.kind !== "board")
+    throw new Error("강의 판서가 필요합니다.");
   lectureBoard.figure = "f1";
   draft.book.splice(7, 0, {
     kind: "figure",

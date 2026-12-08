@@ -963,7 +963,7 @@ describe("released concept formats", () => {
       expect(figures).toHaveLength(1);
       const html = renderBlockHtml(figures[0]!, resources);
       expect(html).toContain('role="img"');
-      expect(html).toMatch(/id="([^"]+-MJX-3)".*href="#\1"/s);
+      expect(html).toMatch(/id="([^"]+-MJX-3)"[\s\S]*href="#\1"/);
       const second = renderBlockHtml(
         { ...figures[0]!, id: "different-placement" },
         resources,
