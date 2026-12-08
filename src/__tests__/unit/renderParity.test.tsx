@@ -9,6 +9,12 @@
  * 대상이 아니다 — 화면·지면이 실제로 달라졌다는 뜻이다.
  *
  * ── 변경 이력 ─────────────────────────────────────────────────────────────
+ * 2026-12-08 **발문 부정어는 굵은 밑줄** (원장님 «수학이든, 영어든, 어떤 문제라도 부정적인, «않는» 같은 경우 볼드 밑줄»).
+ *   `ProblemContent` 의 발문이 `NativeProblem` 처럼 `emphasizeNegation` 을 켠다(규칙은 `lib/promptNegation.ts` — 같은 날
+ *   원장님 «옳지 않은 이런 것만 · 아닌 것은의 아닌» 으로 낱말을 «않은 · 않는 · 아닌» 셋으로 좁혔다 — «틀린» · «없는» 뺌).
+ *   바뀐 키 하나: `꼬리중복-OCR결함`(«…아닌 것은?»). 한때 «없는»을 넣어 바뀌었던 `원문자-보기` · `corpus` 는 옛 값으로 돌아갔다.
+ *   근거(탐침으로 확인): 렌더 결과에서 `<strong class="underline">…</strong>` 감싸개**만** 벗기고 뽑은 해시가 20키 전부
+ *   이 변경 전 기준과 같다 — 감싸개 말고는 한 글자도 안 바뀌었다. `math:*`(정답 · 해설)는 불변이다(켜지 않는다).
  * 2026-10-21 **한글은 어절 단위로 줄을 바꾼다** (D-164 ② · 합의 C — `src/components/math/mathTextWrap.ts`).
  *   `ProblemContent` · `NativeProblem` · `MathText`(정답 · 해설 — `SolutionText` 가 이것을 지난다)의 뿌리에
  *   `[word-break:keep-all] [overflow-wrap:anywhere]` 를 단다. 바뀐 키 20 — 전부(지면 문항은 `ProblemContent` 를,

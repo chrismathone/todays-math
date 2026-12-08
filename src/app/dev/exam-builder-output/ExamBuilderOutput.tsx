@@ -15,6 +15,7 @@ import {
   type PrintOptions,
 } from "@/components/unified/print/types";
 import type { StudioProblem } from "@/components/unified/types";
+import { moveWorksheetItem } from "@/components/unified/worksheetOrder";
 import type { WorkspaceMenu } from "@/contracts/accountAccess.contract";
 import {
   isParentMessage,
@@ -287,20 +288,14 @@ export default function ExamBuilderOutput() {
           }
           move={(index, direction) =>
             setDraft((previous) => {
-              const destination = index + direction;
-              if (
-                index < 0 ||
-                index >= previous.selected.length ||
-                destination < 0 ||
-                destination >= previous.selected.length
-              )
-                return previous;
-              const selected = [...previous.selected];
-              [selected[index], selected[destination]] = [
-                selected[destination],
-                selected[index],
-              ];
-              return { ...previous, selected };
+              const selected = moveWorksheetItem(
+                previous.selected,
+                index,
+                direction,
+              );
+              return selected === previous.selected
+                ? previous
+                : { ...previous, selected };
             })
           }
           reorder={(selected) =>

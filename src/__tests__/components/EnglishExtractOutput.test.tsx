@@ -4,6 +4,7 @@
  */
 import {
   cleanup,
+  createEvent,
   fireEvent,
   render,
   screen,
@@ -218,6 +219,39 @@ describe("영어 ④ — 수학 ④ 그대로", () => {
       picked[0],
       picked[2],
       picked[1],
+      picked[3],
+    ]);
+  });
+
+  it("문제 순서는 끌어 옮길 수 있다 — 먼 자리는 사이 문항을 민다(맞바꾸지 않는다)", () => {
+    const picked = englishExtractSample();
+    const { onReorder } = open(picked);
+    fireEvent.click(screen.getByRole("tab", { name: /문제 순서/ }));
+    const order = within(screen.getByRole("tabpanel", { name: /문제 순서/ }));
+    const rows = order.getAllByRole("listitem");
+    vi.spyOn(rows[2], "getBoundingClientRect").mockReturnValue({
+      top: 60,
+      height: 30,
+    } as DOMRect);
+    const dataTransfer = {
+      setData: vi.fn(),
+      setDragImage: vi.fn(),
+      effectAllowed: "",
+      dropEffect: "",
+    };
+    fireEvent.dragStart(
+      order.getByRole("button", { name: "1번 문제 끌어서 옮기기" }),
+      { dataTransfer },
+    );
+    for (const type of ["dragOver", "drop"] as const) {
+      const event = createEvent[type](rows[2], { dataTransfer });
+      Object.defineProperty(event, "clientY", { value: 85 });
+      fireEvent(rows[2], event);
+    }
+    expect(onReorder).toHaveBeenLastCalledWith([
+      picked[1],
+      picked[2],
+      picked[0],
       picked[3],
     ]);
   });

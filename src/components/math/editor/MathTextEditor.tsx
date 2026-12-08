@@ -34,7 +34,8 @@ export interface MathEditorFigure {
 
 export interface MathTextEditorProps extends Omit<
   MarkdownRendererProps,
-  "content" | "figures" | "editorTokens"
+  // 부정어 굵은 밑줄은 읽기 보기만 — 편집 문서에 들어가면 저장 원문이 바뀐다(`SourceEditorRenderer` 주석)
+  "content" | "figures" | "editorTokens" | "emphasizeNegation"
 > {
   value: string;
   onChange: (value: string) => void;

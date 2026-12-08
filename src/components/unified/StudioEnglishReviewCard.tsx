@@ -156,11 +156,20 @@ interface Job {
   error?: string;
 }
 
-/** 읽은 글 — `<u>` 만 밑줄, 줄바꿈 · 빈칸 · 여러 칸 띄어쓰기는 그대로 */
-function EnglishText({ text }: { text: string }) {
+/**
+ * 읽은 글 — `<u>` 만 밑줄, 줄바꿈 · 빈칸 · 여러 칸 띄어쓰기는 그대로.
+ * `prompt` — 발문(머리의 발문 줄)이면 부정어를 굵은 밑줄로 — ④ 지면과 같은 부품 · 같은 속성(`lib/promptNegation.ts`).
+ */
+function EnglishText({
+  text,
+  prompt = false,
+}: {
+  text: string;
+  prompt?: boolean;
+}) {
   return (
     <div className={styles.englishText}>
-      <EnglishUnderlineText text={text} />
+      <EnglishUnderlineText text={text} emphasizeNegation={prompt} />
     </div>
   );
 }
@@ -221,7 +230,9 @@ function HeadSolution({
 function HeadFields({ fields }: { fields: EnglishExtractGroupFields }) {
   return (
     <>
-      {fields.instruction.trim() && <EnglishText text={fields.instruction} />}
+      {fields.instruction.trim() && (
+        <EnglishText text={fields.instruction} prompt />
+      )}
       {fields.passage.trim() && <EnglishText text={fields.passage} />}
       {fields.notes.length > 0 && (
         <EnglishText text={fields.notes.join("\n")} />
@@ -298,7 +309,8 @@ function QuestionFields({
       {(fields.prompt.trim() || fields.points !== null) && (
         <Field label="발문">
           <div className={styles.englishText}>
-            <EnglishUnderlineText text={fields.prompt} />
+            {/* 발문 — 부정어는 굵은 밑줄(④ 지면 `EnglishExtractText prompt` 와 같은 속성) */}
+            <EnglishUnderlineText text={fields.prompt} emphasizeNegation />
             {fields.points !== null && ` [${fields.points}점]`}
           </div>
         </Field>
