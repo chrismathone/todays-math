@@ -6,10 +6,15 @@ import { recordAudit } from "@/lib/audit";
 import type { Prisma, WorkspaceDocument } from "@prisma/client";
 import {
   canOutputFrom,
+  englishExtractUsable,
   type AccountAccess,
 } from "@/contracts/accountAccess.contract";
 import { documentWorkflow } from "@/contracts/workspaceWorkflow.contract";
-import { LIBRARY_DOCUMENT_KINDS } from "@/contracts/privateWorkspace.contract";
+import {
+  ENGLISH_DOCUMENT_KINDS,
+  LIBRARY_DOCUMENT_KINDS,
+  type EnglishDocumentKind,
+} from "@/contracts/privateWorkspace.contract";
 
 export const privateHeaders = {
   "Cache-Control": "private, no-store",
@@ -95,6 +100,19 @@ export function privateDocumentKinds(account: AccountAccess) {
   );
 }
 
+/**
+ * 영어 자료(오늘 영어 «문제 추출»의 작업 · ④ 시험지 — 2026-12-08)를 읽는 계정 — 영어 «내 시험지»(english-library)이거나
+ * 영어 «문제 추출»을 쓰는 계정. 수학이 «내 시험지»(library) 또는 «문제 추출»(studio)로 자료를 다 읽는 것과 같은 결이다.
+ */
+export function englishDocumentKinds(
+  account: AccountAccess,
+): EnglishDocumentKind[] {
+  return account.menus.includes("english-library") ||
+    englishExtractUsable(account)
+    ? [...ENGLISH_DOCUMENT_KINDS]
+    : [];
+}
+
 export async function authorizePrivate(
   request: Request,
   ownerId?: string,
@@ -126,9 +144,11 @@ export async function authorizePrivate(
     ) &&
     !(
       allowSourceDocuments &&
-      (["arithmetic", "conceptBlank"] as const).some((source) =>
+      ((["arithmetic", "conceptBlank"] as const).some((source) =>
         canOutputFrom(access.account!.menus, source),
-      )
+      ) ||
+        // 영어 «내 시험지»만 있는 계정 — 자료 길(목록 · 열기 · 이름 · 삭제)은 영어 자료만 닿는다(처리기가 종류를 다시 가른다)
+        access.account!.menus.includes("english-library"))
     )
   )
     return {

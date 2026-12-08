@@ -71,7 +71,8 @@ function cloud() {
         writes.push(selection);
         documents.set(id, {
           id,
-          kind: body.kind,
+          // 저장 종류는 영어 자료까지 넓다(2026-12-08) — 이 시험은 개념 백지만 쓴다
+          kind: body.kind as PrivateDocument["kind"],
           title: body.title,
           payload: body.payload,
           visibility: "private",

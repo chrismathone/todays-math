@@ -4,7 +4,7 @@
  * «문제 보관함» (D-148 · 25 §1.2 · 셸 브리프 §2.4) — 이 시험의 세트 전부 · 이름 검색 · 상태 거르기 · «새로고침».
  * 🔴 D-30 — 행 전체가 <button> 이다(손가락 커서는 실제 단추에만). 행에 따로 커서·hover 를 두지 않는다.
  */
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import Icon from "@/components/unified/WorkspaceIcon";
 import WorkProgress from "@/components/unified/WorkProgress";
@@ -29,6 +29,7 @@ export default function EnglishLibraryView({
   onRefresh,
   onOpen,
   onMake,
+  accountDocuments,
 }: {
   /** 머리 제목 — 수학 «내 시험지»와 같은 이름(지점 계정은 «우리학원 시험지» · `workspaceLibraryLabel`). */
   title?: string;
@@ -39,6 +40,8 @@ export default function EnglishLibraryView({
   onRefresh: () => void;
   onOpen: (id: string) => void;
   onMake?: () => void;
+  /** 계정에 저장한 영어 «문제 추출» 작업 · ④ 시험지(2026-12-08) — 세트 목록 아래에 선다. */
+  accountDocuments?: ReactNode;
 }) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<"all" | EnglishSetSummary["status"]>(
@@ -182,6 +185,7 @@ export default function EnglishLibraryView({
           </>
         )}
       </section>
+      {accountDocuments}
     </>
   );
 }

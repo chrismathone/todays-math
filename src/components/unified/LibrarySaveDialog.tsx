@@ -2,11 +2,11 @@
 
 import { useRef, useState } from "react";
 import type {
-  DocumentKind,
   DocumentSharing,
   DocumentVisibility,
+  StoredLibraryKind,
 } from "@/contracts/privateWorkspace.contract";
-import { documentKindLabel } from "@/contracts/privateWorkspace.contract";
+import { storedDocumentKindLabel } from "@/contracts/privateWorkspace.contract";
 import { workspaceLibraryLabel } from "@/contracts/accountAccess.contract";
 import ConfirmDialog from "./ConfirmDialog";
 import { cloudError } from "./privateCloudClient";
@@ -18,7 +18,7 @@ import s from "./LibrarySaveDialog.module.css";
  */
 export function useLibrarySaveConfirmation(
   branchId: string | null | undefined,
-  kind: DocumentKind,
+  kind: StoredLibraryKind,
   save: (sharing?: DocumentSharing) => Promise<boolean | void>,
   initialVisibility: DocumentVisibility = "private",
   /** 문서가 바뀌면 이전 확인 창과 그 완료 콜백을 새 확인 창에서 분리한다. */
@@ -63,7 +63,7 @@ function LibrarySaveDialog({
   onClose,
 }: {
   branchId: string;
-  kind: DocumentKind;
+  kind: StoredLibraryKind;
   initialVisibility: DocumentVisibility;
   save: (sharing?: DocumentSharing) => Promise<boolean | void>;
   opener: React.RefObject<HTMLElement | null>;
@@ -107,7 +107,7 @@ function LibrarySaveDialog({
       <dl className={s.facts}>
         <div>
           <dt>종류</dt>
-          <dd>{documentKindLabel(kind)}</dd>
+          <dd>{storedDocumentKindLabel(kind)}</dd>
         </div>
         <div>
           <dt>저장 위치</dt>

@@ -581,3 +581,15 @@
     display: none;
   }
 }
+
+/* 영어 «내 시험지» 안의 계정 자료(2026-12-08) — 화면 이름 · 바깥 여백은 영어 쪽이 진다. 그 아래 칸 하나로 선다. */
+.embedded {
+  padding: 0;
+  margin-top: 24px;
+}
+.embeddedTitle {
+  margin: 0 0 12px;
+  color: var(--library-ink);
+  font-size: var(--text-section, 18px);
+  font-weight: 700;
+}

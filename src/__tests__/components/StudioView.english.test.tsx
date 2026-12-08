@@ -9,7 +9,15 @@ import {
 } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from "vitest";
 import StudioView from "@/components/unified/StudioView";
 import { DevAiProvider } from "@/components/unified/useDevAi";
 import type { StudioSessionData } from "@/components/unified/studioSessionStore";
@@ -23,7 +31,9 @@ import type { EnglishExtractPageRegions } from "@/contracts/englishExtract.contr
  * 오늘 영어 «문제 추출»(2026-12-07 원장님 «시안이 왜 필요해. 수학하고 같은 디자인하면되잖아»).
  * 수학 «문제 추출»(`StudioView`)을 그대로 쓰고, 영어에서 달라지는 것만 본다.
  * - 단계 띠는 수학과 같다(쪽 순서 · ① 영역 지정 · ② 문항 검토 · ③ 양식 구성 · 출력 — ④ 는 셸이 열어 줄 때만).
- * - 해설 · 도형 · «기출분석 하기» · «내 보관함 저장»이 없다. 담기는 ③ 문항 검토에서(수학과 같다).
+ * - 해설 · 도형 · «기출분석 하기»가 없다. 담기는 ③ 문항 검토에서(수학과 같다).
+ * - 작업은 수학처럼 계정에 자동 저장한다(2026-12-08 원장님 승인) — 아래 줄(«… 에 저장» · 저장 상태 · «다시 시도»)과
+ *   바닥 글이 수학과 같다. 계정 자료의 종류만 영어 것(`englishExtraction`)이다.
  * - 쪽 인식은 `POST /api/english/extract/page` — 개발용 AI 연결(수학 `/ai`)을 부르지 않는다.
  * - 쪽마다 영역을 살아 있는 쪽 차례대로 묶어 문항 하나 = 크롭 하나(영진고 8쪽 → 29문항).
  * 유료 AI 는 부르지 않는다 — 쪽 응답은 시험대 픽스처를 계약 꼴로 돌려준다.
@@ -42,15 +52,20 @@ const store = vi.hoisted(() => ({
   saved: null as unknown,
   constructed: [] as unknown[][],
   saves: [] as unknown[],
+  sharing: [] as unknown[],
+  failSave: null as Error | null,
 }));
 vi.mock("@/components/unified/studioSessionStore", () => ({
   StudioSessionStore: class {
     constructor(...args: unknown[]) {
       store.constructed.push(args);
     }
+    documentId = "en-doc";
     load = async () => store.saved;
-    save = async (data: unknown) => {
+    save = async (data: unknown, _originals: unknown, sharing?: unknown) => {
+      if (store.failSave) throw store.failSave;
       store.saves.push(structuredClone(data));
+      if (sharing) store.sharing.push(sharing);
     };
     clear = async () => {};
     retain() {}
@@ -106,6 +121,8 @@ beforeEach(() => {
   store.saved = null;
   store.constructed = [];
   store.saves = [];
+  store.sharing = [];
+  store.failSave = null;
   posts.length = 0;
   gets.length = 0;
   respond = pageResponse;
@@ -363,7 +380,7 @@ describe("영어판 단계 띠와 숨기는 것", () => {
     ).toBeNull();
   });
 
-  it("② 에는 담기 · 해설 · 도형 · «기출분석 하기» · «내 보관함 저장»이 없다 — 넘겨받아도 세우지 않는다", async () => {
+  it("② 에는 담기 · 해설 · 도형 · «기출분석 하기»가 없다 — 넘겨받아도 세우지 않는다", async () => {
     open({ onExamAnalysis: vi.fn(), storageScope: "owner-a" });
     await startExam();
     const names = screen
@@ -374,7 +391,6 @@ describe("영어판 단계 띠와 숨기는 것", () => {
       /해설/,
       /도형/,
       /기출분석/,
-      /에 저장/,
     ])
       expect(
         names.filter(
@@ -388,7 +404,90 @@ describe("영어판 단계 띠와 숨기는 것", () => {
         .map((button) => button.textContent),
     ).toEqual(["선택", "문제 추가", "삭제"]);
     expect(screen.queryByLabelText("내부 도형 검수")).toBeNull();
-    expect(screen.queryByText("작업은 계정에 자동 저장됩니다.")).toBeNull();
+  });
+});
+
+/**
+ * 2026-12-08 원장님 승인 — 리드 «영어 작업도 계정에 저장할까요? 하면 아래 줄이 수학과 같아집니다» → «승인».
+ * 아래 줄 · 바닥 글이 수학(`StudioView.restoreCopy` · 수학 작업실)과 같은 글자다.
+ */
+describe("아래 줄 · 바닥 글이 수학과 같다 — 작업은 계정에 자동 저장", () => {
+  beforeEach(() => {
+    vi.stubGlobal("indexedDB", {});
+  });
+  const footer = () =>
+    within(screen.getByRole("contentinfo", { name: "문제 제작 주요 작업" }));
+  const status = () =>
+    screen.getByRole("status", { name: "문제 추출 저장 상태" });
+
+  it("파일을 열기 전에는 «작업 준비 완료»(저장 단추 없음), 연 뒤에는 «계정에 저장됨» · «내 시험지에 저장» · 계정 자동 저장 바닥 글", async () => {
+    open({ storageScope: "owner-a" });
+    await waitFor(() => expect(status()).toHaveTextContent("작업 준비 완료"));
+    expect(screen.getByText("작업은 계정에 자동 저장됩니다.")).toBeTruthy();
+    expect(screen.queryByText("작업은 이 브라우저에 저장됩니다.")).toBeNull();
+    // 원본이 없으면 저장 단추를 세우지 않는다(수학과 같다 — 2026-12-08 아래 줄 정리)
+    expect(
+      footer().queryByRole("button", { name: "내 시험지에 저장" }),
+    ).toBeNull();
+    await startExam();
+    await waitFor(() => expect(status()).toHaveTextContent("계정에 저장됨"));
+    const save = footer().getByRole("button", { name: "내 시험지에 저장" });
+    expect(save).toBeEnabled();
+    fireEvent.click(save);
+    // 지점이 없는 계정은 확인 창 없이 바로 저장한다(수학과 같다)
+    await waitFor(() => expect(store.saves.length).toBeGreaterThan(1));
+    expect(footer().queryByRole("button", { name: "다시 시도" })).toBeNull();
+  });
+
+  it("학원 계정은 «우리학원 시험지에 저장» — 공개 범위를 묻고 그 범위로 저장한다", async () => {
+    // jsdom 은 `showModal()` 이 없다 — 수학 시험(`StudioView.restoreCopy`)과 같은 대역
+    Object.defineProperty(HTMLDialogElement.prototype, "showModal", {
+      configurable: true,
+      value: function (this: HTMLDialogElement) {
+        this.setAttribute("open", "");
+      },
+    });
+    onTestFinished(() => {
+      Reflect.deleteProperty(HTMLDialogElement.prototype, "showModal");
+    });
+    open({ storageScope: "owner-a", branchId: "branch-a" });
+    await startExam();
+    fireEvent.click(
+      footer().getByRole("button", { name: "우리학원 시험지에 저장" }),
+    );
+    const dialog = await screen.findByRole("dialog", {
+      name: "우리학원 시험지에 저장",
+    });
+    expect(dialog).toHaveTextContent("추출한 자료");
+    fireEvent.click(within(dialog).getByRole("button", { name: "저장 확인" }));
+    await waitFor(() =>
+      expect(store.sharing).toEqual([
+        { visibility: "private", sharedBranchId: null },
+      ]),
+    );
+  });
+
+  it("계정 저장이 실패하면 «저장 실패»와 «다시 시도» — 수학과 같다", async () => {
+    open({ storageScope: "owner-a" });
+    await waitFor(() => expect(status()).toHaveTextContent("작업 준비 완료"));
+    store.failSave = new Error("연결을 확인한 뒤 다시 저장해 주세요.");
+    await startExam();
+    await waitFor(() => expect(status()).toHaveTextContent("저장 실패"));
+    const retry = footer().getByRole("button", { name: "다시 시도" });
+    store.failSave = null;
+    fireEvent.click(retry);
+    await waitFor(() => expect(status()).toHaveTextContent("계정에 저장됨"));
+  });
+
+  it("로그인 없는 미리보기만 이 브라우저에 둔다", async () => {
+    open();
+    expect(store.constructed[0]).toEqual([
+      "english-extract:preview",
+      undefined,
+      { autoResume: true, localOnly: true },
+    ]);
+    expect(screen.getByText("작업은 이 브라우저에 저장됩니다.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /에 저장$/ })).toBeNull();
   });
 });
 
@@ -473,17 +572,22 @@ describe("쪽 인식 — POST /api/english/extract/page", () => {
 
 describe("고치기와 세션 저장", () => {
   beforeEach(() => {
-    // 세션 저장소 대역이 불리도록 — 영어판은 이 브라우저(IndexedDB)에만 둔다
+    // 세션 저장소 대역이 불리도록 — 로그인 없는 미리보기는 이 브라우저(IndexedDB)에 둔다
     vi.stubGlobal("indexedDB", {});
   });
 
-  it("영어판은 계정 저장소가 아니라 따로 둔 이 브라우저 저장소에 둔다 — 크롭의 영어 칸과 쪽 영역을 그대로 담는다", async () => {
-    open({ storageScope: "owner-a", documentId: "math-doc" });
+  it("영어판도 계정 저장소에 둔다 — 영어 종류 · 고른 작업 · 옛 작업 한 번 옮기기, 크롭의 영어 칸과 쪽 영역을 그대로 담는다", async () => {
+    open({ storageScope: "owner-a", documentId: "en-doc" });
     await startExam();
+    // 수학처럼 내 시험지(영어)에서 골라 연다(`autoResume: false`) — 그동안 이 브라우저에만 둔 작업은 한 번 옮긴다
     expect(store.constructed[0]).toEqual([
-      "english-extract:owner-a",
-      undefined,
-      { autoResume: true, localOnly: true },
+      "owner-a",
+      "en-doc",
+      {
+        autoResume: false,
+        kind: "englishExtraction",
+        importLegacyOnce: true,
+      },
     ]);
     await waitFor(() => expect(lastSave()?.crops).toHaveLength(29));
     const saved = lastSave();

@@ -1,4 +1,7 @@
-import type { PrivateDocument } from "@/contracts/privateWorkspace.contract";
+import type {
+  PrivateDocument,
+  StoredLibraryKind,
+} from "@/contracts/privateWorkspace.contract";
 
 const record = (value: unknown): Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value)
@@ -15,7 +18,8 @@ const templates: Record<string, string> = {
 
 /** Read saved facts only; missing legacy metadata is never called complete. */
 export function libraryDocumentInfo(
-  document: PrivateDocument,
+  // 영어 «내 시험지»의 자료도 같은 칸 이름(printMeta · printOptions)이라 그대로 읽는다(2026-12-08)
+  document: PrivateDocument<StoredLibraryKind>,
 ): [string, string][] {
   const payload = document.payload;
   const result: [string, string][] = [];

@@ -73,8 +73,10 @@ interface Props {
   setColumns: (value: number) => void;
   setAnswers: (value: boolean) => void;
   save: () => void;
-  restore: () => void;
-  download: () => void;
+  /** «저장한 작업 불러오기» — 없으면 단추를 세우지 않는다(영어 «내 시험지» 메뉴가 없는 계정의 영어 ④). */
+  restore?: () => void;
+  /** «작업 파일 내보내기» — 없으면 단추를 세우지 않는다(영어 ④ 는 작업 파일 길이 없다). */
+  download?: () => void;
   toggle: (problem: StudioProblem) => void;
   move: (index: number, direction: number) => void;
   /** 「순서 초기화」가 세운 차례를 통째로 적용한다 — 되돌리기는 부모가 맡는다. */
@@ -420,7 +422,7 @@ export default function WorksheetEditor({
               </button>
             )}
           </div>
-          {draftActions && (
+          {draftActions && restore && (
             <button className={s.textButton} onClick={restore}>
               저장한 작업 불러오기
             </button>
@@ -628,7 +630,7 @@ export default function WorksheetEditor({
                 </ol>
               )}
             </div>
-            {(can("bank") || draftActions) && (
+            {(can("bank") || (draftActions && download)) && (
               <div className={s.bottomActions}>
                 {can("bank") && (
                   <button
@@ -639,7 +641,7 @@ export default function WorksheetEditor({
                     <Icon name="plus" size={16} /> 문제 더 담기
                   </button>
                 )}
-                {draftActions && (
+                {draftActions && download && (
                   <button className={s.secondaryButton} onClick={download}>
                     <Icon name="save" size={18} /> 작업 파일 내보내기
                   </button>

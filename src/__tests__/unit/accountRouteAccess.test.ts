@@ -173,6 +173,50 @@ describe("account approval and menu route policy", () => {
       ).toBe(false);
     }
   });
+  // 2026-12-08 — 영어 작업 · ④ 시험지가 계정 자료(`/api/library/documents` 의 영어 종류)가 됐다. 영어 «내 시험지»만 있는
+  // 계정도 그 목록 · 열기 · 이름 · 삭제에 닿아야 한다(처리기가 영어 종류만 열어 준다). 원본 파일 길은 열지 않는다.
+  it("opens the document routes, not the file routes, to an English-library-only account", () => {
+    const english = {
+      ...account,
+      menus: ["english-library"] as AccountAccess["menus"],
+    };
+    for (const [method, path] of [
+      ["GET", "/api/library/documents"],
+      ["HEAD", "/api/library/documents"],
+      ...["GET", "HEAD", "PUT", "POST", "PATCH", "DELETE"].map((method) => [
+        method,
+        "/api/library/documents/en-1",
+      ]),
+    ])
+      expect(accountRouteAllowed(english, method!, path!), path).toBe(true);
+    for (const [method, path] of [
+      ["POST", "/api/library/documents"],
+      ["GET", "/api/library/assets/a"],
+      ["PUT", "/api/library/assets/a"],
+      ["GET", "/api/library/documents/en-1/unknown"],
+    ])
+      expect(accountRouteAllowed(english, method!, path!), path).toBe(false);
+    // 영어 «문제 추출»은 수학과 같은 studio 메뉴라 원본 · 크롭 그림(자산)까지 지금처럼 닿는다
+    const extract = {
+      ...account,
+      isSuperAdmin: true,
+      menus: ["studio", "english-library"] as AccountAccess["menus"],
+    };
+    expect(accountRouteAllowed(extract, "PUT", "/api/library/assets/a")).toBe(
+      true,
+    );
+    expect(accountRouteAllowed(extract, "GET", "/api/library/assets/a")).toBe(
+      true,
+    );
+    // 영어 메뉴가 없는 계정에는 여전히 닫혀 있다
+    expect(
+      accountRouteAllowed(
+        { ...account, menus: ["english-school"] },
+        "GET",
+        "/api/library/documents",
+      ),
+    ).toBe(false);
+  });
   it("declares only arithmetic-menu catalog/generation and document routes for arithmetic", () => {
     const bank = {
       ...account,

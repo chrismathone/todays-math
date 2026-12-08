@@ -226,13 +226,15 @@ describe.each(versions)("$name manual output save", ({ Component, build }) => {
       .spyOn(PrivateCloudClient.prototype, "save")
       .mockImplementation(async (id, kind, title, payload, revision) => {
         expect(revision).toBe(stored?.revision ?? null);
-        stored = {
+        // 저장 종류는 영어 자료까지 넓다(2026-12-08) — 이 시험은 연산 연습지만 쓴다
+        const next: PrivateDocument = {
           ...documentFor(structuredClone(payload), (stored?.revision ?? 0) + 1),
           id,
-          kind,
+          kind: kind as PrivateDocument["kind"],
           title,
         };
-        return stored;
+        stored = next;
+        return next;
       });
     const view = render(<Component canOutput storageScope="teacher" />);
     await act(async () => {});

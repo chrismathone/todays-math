@@ -28,6 +28,18 @@ export interface SessionRecovery {
   get<T>(key: string): Promise<T | undefined>;
   put(key: string, value: unknown): Promise<void>;
 }
+/** 작업의 종류 — 수학 «추출한 자료» 또는 오늘 영어 «문제 추출»의 작업(2026-12-08). */
+export type StudioDocumentKind = "extraction" | "englishExtraction";
+/**
+ * 이 브라우저 복구 사본의 이름 — 영어 작업은 수학과 다른 이름에 둔다. 같은 이름이면 «지금 작업»(`current`) ·
+ * 지운 표시가 수학 작업과 섞인다. 수학은 지금 이름 그대로다(바꾸면 남아 있던 복구 사본을 못 읽는다).
+ */
+export function studioRecoveryScope(
+  scope: string,
+  kind: StudioDocumentKind = "extraction",
+) {
+  return kind === "englishExtraction" ? `english:${scope}` : scope;
+}
 export function sessionRecovery(scope: string): SessionRecovery {
   async function access<T>(
     key: string,
@@ -107,6 +119,9 @@ function validate(value: unknown): StudioSessionData {
   return data;
 }
 
+/** 옛 작업을 계정으로 옮긴 표시 — 고른 자료 id 를 먼저 적고, 계정 저장이 서면 `done`. */
+type LegacyImport = { id: string; done: boolean };
+
 /** Each extraction owns a document ID. Reset only changes the local current selection. */
 export class PrivateStudioSessionStore {
   visibility: DocumentVisibility = "private";
@@ -122,14 +137,22 @@ export class PrivateStudioSessionStore {
   private lastSaved = "";
   private lifecycle = 0;
   private released = false;
+  private readonly kind: StudioDocumentKind;
+  /** 복구 사본 · 저장 대기의 이름 — 영어 작업은 수학과 따로(`studioRecoveryScope`). */
+  private readonly space: string;
+  private readonly recovery: SessionRecovery;
   constructor(
-    private readonly scope: string,
+    scope: string,
     private readonly selectedId?: string,
     private readonly legacy?: () => Promise<Session | null>,
     private readonly client = new PrivateCloudClient(scope),
-    private readonly recovery = sessionRecovery(scope),
+    recovery?: SessionRecovery,
     private readonly options: StudioSessionStoreOptions = {},
-  ) {}
+  ) {
+    this.kind = options.kind ?? "extraction";
+    this.space = studioRecoveryScope(scope, this.kind);
+    this.recovery = recovery ?? sessionRecovery(this.space);
+  }
   get documentId() {
     return this.id;
   }
@@ -159,9 +182,10 @@ export class PrivateStudioSessionStore {
   private async restore(): Promise<Session | null> {
     // No selection means a new extraction. Leave current, cached originals,
     // pending revisions and legacy stores untouched until explicitly resumed.
-    if (this.options.autoResume === false && !this.selectedId) return null;
-    while (pendingSessionSaves.get(this.scope)?.size)
-      await Promise.allSettled(pendingSessionSaves.get(this.scope)!);
+    if (this.options.autoResume === false && !this.selectedId)
+      return this.options.importLegacyOnce ? this.importLegacyOnce() : null;
+    while (pendingSessionSaves.get(this.space)?.size)
+      await Promise.allSettled(pendingSessionSaves.get(this.space)!);
     const current = await this.recovery.get<{ id: string | null }>("current");
     this.id = this.selectedId ?? current?.id ?? undefined;
     // Import only the account-scoped old extraction, once, preserving its original IDB data.
@@ -180,7 +204,7 @@ export class PrivateStudioSessionStore {
     }
     if (!this.id) {
       if (current?.id === null) return null;
-      const latest = (await this.client.list("extraction"))[0];
+      const latest = (await this.client.list(this.kind))[0];
       if (!latest) {
         if (!this.released) await this.keep("current", { id: null });
         return null;
@@ -215,7 +239,7 @@ export class PrivateStudioSessionStore {
     }
     let document;
     try {
-      document = await this.client.get(this.id);
+      document = await this.client.get<StudioDocumentKind>(this.id);
     } catch (cause) {
       if (
         createIfMissing &&
@@ -241,7 +265,7 @@ export class PrivateStudioSessionStore {
       }
       throw cause;
     }
-    if (document.kind !== "extraction")
+    if (document.kind !== this.kind)
       throw new Error("추출한 자료 형식을 확인해 주세요.");
     const data = validate(document.payload.data);
     const assets = document.payload.assets as Record<string, string>;
@@ -272,6 +296,35 @@ export class PrivateStudioSessionStore {
     this.lastSaved = JSON.stringify(displayed);
     if (!this.released) await this.keep("current", { id: this.id });
     return { data: displayed, originals };
+  }
+  /**
+   * 이 브라우저에만 있던 작업을 한 번 계정으로 옮긴다(오늘 영어 «문제 추출» — 2026-12-08 «영어 작업도 계정에»).
+   * 수학이 옛 작업을 한 번 가져오는 길(위 `legacy`)을 본뜨되, 고른 작업이 없는 새 화면에서도 한 번은 본다 — 영어는
+   * 그동안 늘 이어 하던(`autoResume`) 작업이라 내 시험지에 아직 없다.
+   *  - 옛 저장소는 지우지 않는다(수학과 같다 — «preserving its original IDB data»). 잃는 작업이 없게 한다.
+   *  - 자료 id 를 먼저 적어 두고 계정 저장이 서야 «옮김»으로 친다 — 실패한 뒤 다시 시도해도 같은 자료 하나다.
+   *  - 옛 저장소를 못 읽으면 «옮김»으로 치지 않는다 — 다음에 다시 본다(새 작업은 막지 않는다).
+   */
+  private async importLegacyOnce(): Promise<Session | null> {
+    if (!this.legacy) return null;
+    const marker = await this.recovery.get<LegacyImport>("legacy-import");
+    if (marker?.done) return null;
+    let previous: Session | null;
+    try {
+      previous = await this.legacy();
+    } catch (cause) {
+      console.warn("이 브라우저의 옛 문제 추출 작업을 읽지 못했습니다.", cause);
+      return null;
+    }
+    if (!previous?.data.sources.length) {
+      await this.keep("legacy-import", { id: "", done: true });
+      return null;
+    }
+    this.id = marker?.id || privateDocumentId();
+    await this.keep("legacy-import", { id: this.id, done: false });
+    await this.save(previous.data, previous.originals);
+    await this.keep("legacy-import", { id: this.id, done: true });
+    return previous;
   }
   save(
     data: StudioSessionData,
@@ -329,7 +382,7 @@ export class PrivateStudioSessionStore {
         const externalized = await this.client.externalize(captured);
         const saved = await this.client.save(
           id,
-          "extraction",
+          this.kind,
           this.title,
           { data: externalized, assets },
           this.revision,
@@ -362,13 +415,13 @@ export class PrivateStudioSessionStore {
       });
     this.tail = pending;
     const saves =
-      pendingSessionSaves.get(this.scope) ?? new Set<Promise<void>>();
+      pendingSessionSaves.get(this.space) ?? new Set<Promise<void>>();
     saves.add(pending);
-    pendingSessionSaves.set(this.scope, saves);
+    pendingSessionSaves.set(this.space, saves);
     void pending
       .finally(() => {
         saves.delete(pending);
-        if (!saves.size) pendingSessionSaves.delete(this.scope);
+        if (!saves.size) pendingSessionSaves.delete(this.space);
       })
       .catch(() => {});
     return pending;

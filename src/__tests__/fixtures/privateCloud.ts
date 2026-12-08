@@ -1,12 +1,15 @@
 import { vi } from "vitest";
-import type { PrivateDocument } from "@/contracts/privateWorkspace.contract";
+import type {
+  PrivateDocument,
+  StoredLibraryKind,
+} from "@/contracts/privateWorkspace.contract";
 import type { SessionRecovery } from "@/components/unified/privateStudioSessionStore";
 import type { StudioSessionData } from "@/components/unified/studioSessionStore";
 import type { StudioProblem } from "@/components/unified/types";
 
 /** Hermetic API double: no network, database, auth session or AI calls. */
 export function privateServer() {
-  const documents = new Map<string, PrivateDocument>();
+  const documents = new Map<string, PrivateDocument<StoredLibraryKind>>();
   const assets = new Map<
     string,
     { bytes: Uint8Array; size: number; type: string }
@@ -72,10 +75,15 @@ export function privateServer() {
     }
     if (url.pathname === "/api/library/documents") {
       const kind = url.searchParams.get("kind");
+      // 영어 자료(2026-12-08)는 `product=english` 로만 — 아무 것도 안 물으면 수학 자료만(서버 `listDocuments` 와 같다)
+      const english = url.searchParams.get("product") === "english";
       const all = [...documents.entries()]
         .filter(
           ([key, item]) =>
-            key.startsWith(`${owner}:`) && (!kind || item.kind === kind),
+            key.startsWith(`${owner}:`) &&
+            (kind
+              ? item.kind === kind
+              : english === item.kind.startsWith("english")),
         )
         .map(([, item]) => item)
         .reverse();
@@ -118,14 +126,16 @@ export function privateServer() {
         revision: previous.revision + 1,
         payload: {
           ...previous.payload,
-          ...(previous.kind === "draft" ? { title: body.title } : {}),
+          ...(previous.kind === "draft" || previous.kind === "englishDraft"
+            ? { title: body.title }
+            : {}),
         },
       };
       documents.set(key, renamed);
       return Response.json({ data: renamed });
     }
     const date = new Date().toISOString();
-    const document: PrivateDocument = {
+    const document: PrivateDocument<StoredLibraryKind> = {
       visibility: body.visibility ?? previous?.visibility ?? "private",
       sharedBranchId:
         body.visibility === "private"
@@ -136,7 +146,7 @@ export function privateServer() {
       title: body.title,
       payload: body.payload,
       problemCount:
-        body.kind === "draft"
+        body.kind === "draft" || body.kind === "englishDraft"
           ? body.payload.problems.length
           : body.payload.data.crops.length,
       revision: (previous?.revision ?? 0) + 1,

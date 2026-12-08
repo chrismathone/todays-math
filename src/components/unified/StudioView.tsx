@@ -402,7 +402,8 @@ export default function StudioView({
    * 오늘 영어 «문제 추출»(2026-12-07 원장님 «수학하고 같은 디자인») — 같은 화면의 영어판. ①②③ 을 한다:
    * 쪽 인식은 `POST /api/english/extract/page`, 시험지 전체를 묶어 문항 하나 = 크롭 하나. ③ 은 수학 검수 화면에
    * 영어 칸을 넣었다(읽기 `POST /api/english/extract/read` — 2026-12-08 `studioEnglishRead.ts`). 담기 · 해설 · 도형 ·
-   * 양식 구성 · 기출분석 · 보관함 저장은 세우지 않는다. 작업은 계정이 아니라 이 브라우저에 둔다(`localOnly`).
+   * 양식 구성 · 기출분석은 세우지 않는다. 작업은 수학처럼 계정에 자동 저장한다(2026-12-08 원장님 승인 — 아래 줄 ·
+   * 바닥 글이 수학과 같다). 계정 자료의 종류만 영어 것(`englishExtraction`)이라 영어 «내 시험지»에 선다.
    */
   subject?: "math" | "english";
   /**
@@ -454,8 +455,8 @@ export default function StudioView({
   onDocumentChange?: (id?: string) => void;
 }) {
   const english = subject === "english";
-  // 계정 저장소를 쓰나 — 영어판은 이 브라우저에만 둔다(계정의 «추출한 자료»는 수학의 내 시험지에 선다).
-  const cloudScope = english ? undefined : storageScope;
+  // 계정 저장소를 쓰나 — 영어판도 수학처럼 계정에(2026-12-08). 로그인 없는 미리보기만 이 브라우저에 둔다.
+  const cloudScope = storageScope;
   const handledStep = useRef<number | null>(null);
   const handledExport = useRef<number | null>(null);
   const handledRestore = useRef<number | null>(null);
@@ -600,12 +601,18 @@ export default function StudioView({
   const busy = importingBusy || restoring;
   const [sessionStore] = useState(() =>
     english
-      ? // 영어 저장 자리가 아직 없다 — 계정마다 따로 이름 붙인 이 브라우저 저장소에 두고, 다시 열면 이어 한다.
-        new StudioSessionStore(
-          `english-extract:${storageScope ?? "preview"}`,
-          undefined,
-          { autoResume: true, localOnly: true },
-        )
+      ? storageScope
+        ? // 수학처럼 영어 «내 시험지»에서 골라 연다. 그동안 이 브라우저에만 두던 작업은 한 번 계정으로 옮긴다.
+          new StudioSessionStore(storageScope, documentId, {
+            autoResume: false,
+            kind: "englishExtraction",
+            importLegacyOnce: true,
+          })
+        : // 로그인 없는 미리보기 — 수학 미리보기와 다른 이름의 이 브라우저 저장소에 두고 이어 한다
+          new StudioSessionStore("english-extract:preview", undefined, {
+            autoResume: true,
+            localOnly: true,
+          })
       : new StudioSessionStore(
           storageScope,
           documentId,
@@ -2210,7 +2217,7 @@ export default function StudioView({
   const { requestSave: saveLibrary, dialog: saveDialog } =
     useLibrarySaveConfirmation(
       branchId,
-      "extraction",
+      english ? "englishExtraction" : "extraction",
       async (sharing) => {
         if (!storageReady.current || restoring || importingBusy) return false;
         setSessionSave("저장 중");

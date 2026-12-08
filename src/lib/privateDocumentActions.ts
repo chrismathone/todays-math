@@ -13,17 +13,21 @@ import {
   mutationOwnerError,
   documentAssetIds,
   privateDocumentKinds,
+  englishDocumentKinds,
 } from "@/lib/privateWorkspace";
 import {
   documentIdSchema,
-  isLibraryDocumentKind,
-  LIBRARY_DOCUMENT_KINDS,
+  isEnglishDocumentKind,
+  isStoredLibraryKind,
+  pairedDocumentKind,
   saveDocumentSchema,
-  type DocumentKind,
+  STORED_LIBRARY_KINDS,
+  type StoredLibraryKind,
 } from "@/contracts/privateWorkspace.contract";
 import {
   canOutputFrom,
-  type WorkspaceMenu,
+  englishExtractUsable,
+  type AccountAccess,
 } from "@/contracts/accountAccess.contract";
 import {
   CONCEPT_BLANK_TITLE_MAX,
@@ -48,8 +52,13 @@ import {
   arithmeticSheetWriteError,
 } from "@/lib/arithmeticDocumentPolicy";
 
-/** 자료를 저장하려면 있어야 하는 메뉴 — 그 자료를 만드는 화면. */
-function canEditDocument(menus: readonly WorkspaceMenu[], kind: DocumentKind) {
+/**
+ * 자료를 저장하려면 있어야 하는 메뉴 — 그 자료를 만드는 화면. 영어 자료(작업 · ④ 시험지)는 영어 «문제 추출»
+ * (`englishExtractUsable` — 셸의 영어 작업실과 같은 판정)이 만든다.
+ */
+function canEditDocument(account: AccountAccess, kind: StoredLibraryKind) {
+  if (isEnglishDocumentKind(kind)) return englishExtractUsable(account);
+  const menus = account.menus;
   if (kind === "draft")
     return (["bank", "studio", "library"] as const).some((source) =>
       canOutputFrom(menus, source),
@@ -69,9 +78,11 @@ function canEditDocument(menus: readonly WorkspaceMenu[], kind: DocumentKind) {
  * (은행은 이 종류를 저장할 때만 불러온다 — 다른 자료의 저장 경로에 은행을 싣지 않는다).
  */
 async function problemCountOf(
-  kind: DocumentKind,
+  stored: StoredLibraryKind,
   payload: Record<string, unknown>,
 ): Promise<number | null> {
+  // 영어 자료는 수학 짝과 같은 꼴이다 — 시험지는 `problems`, 작업은 `data.crops` 를 센다.
+  const kind = pairedDocumentKind(stored);
   if (kind === ARITHMETIC_SHEET_KIND)
     return anyArithmeticSheetProblemCount(payload);
   if (kind === "conceptBlank") {
@@ -99,9 +110,25 @@ async function problemCountOf(
 
 /**
  * 자료 길이 다루는 종류 — 출제 조건(W5 `examCondition`)은 같은 표에 있지만 자료가 아니라, 읽기 · 이름 바꾸기 · 삭제 ·
- * 사본 · 덮어쓰기 어느 것도 이 길로 닿지 않는다(제 길은 `/api/studio/exam-conditions`).
+ * 사본 · 덮어쓰기 어느 것도 이 길로 닿지 않는다(제 길은 `/api/studio/exam-conditions`). 영어 자료 둘(2026-12-08)은
+ * 이 길로 닿되, 누가 무엇을 하는지는 종류마다 따로 본다(`englishDocumentKinds` · `canEditDocument` · `canManageDocument`).
  */
-const libraryKindWhere = { kind: { in: [...LIBRARY_DOCUMENT_KINDS] } };
+const libraryKindWhere = { kind: { in: [...STORED_LIBRARY_KINDS] } };
+/**
+ * 이름 바꾸기 · 삭제 — 그 자료를 보는 «내 시험지» 메뉴. 수학 자료는 library(연산 연습지는 arithmetic 이 따로 본다),
+ * 영어 자료는 영어 «내 시험지»(english-library).
+ */
+const canManageDocument = (account: AccountAccess, kind: StoredLibraryKind) =>
+  kind === ARITHMETIC_SHEET_KIND
+    ? account.menus.some((menu) => menu === "library" || menu === "arithmetic")
+    : account.menus.includes(
+        isEnglishDocumentKind(kind) ? "english-library" : "library",
+      );
+/** 이 계정이 여는 종류 — 수학 자료는 지금 그대로, 영어 자료는 영어 메뉴로. */
+const readableKind = (account: AccountAccess, kind: StoredLibraryKind) =>
+  isEnglishDocumentKind(kind)
+    ? englishDocumentKinds(account).includes(kind)
+    : privateDocumentKinds(account).includes(kind);
 
 export async function readDocument(
   request: Request,
@@ -132,9 +159,14 @@ export async function readDocument(
         where: { userId_id: { userId: access.ownerId!, id } },
         include: { user: { select: { name: true } } },
       });
-  if (!document || !isLibraryDocumentKind(document.kind))
+  if (!document || !isStoredLibraryKind(document.kind))
     return privateError("자료를 찾지 못했습니다.", 404);
-  if (!owner && !privateDocumentKinds(access.account!).includes(document.kind))
+  // 관리자가 한 사람의 자료를 볼 때(owner)는 수학 자료만 — 그 목록에 영어 자료가 없다
+  if (
+    owner
+      ? isEnglishDocumentKind(document.kind)
+      : !readableKind(access.account!, document.kind)
+  )
     return privateError("자료를 찾지 못했습니다.", 404);
   if (document.kind === ARITHMETIC_SHEET_KIND) {
     const invalid = arithmeticSheetPayloadError(document.payload);
@@ -182,7 +214,7 @@ export async function saveDocument(request: Request, id: string) {
     return privateError("저장할 자료 형식을 확인해 주세요.", 400);
   const { kind, title, payload, expectedRevision, visibility, sharedBranchId } =
     parsed.data;
-  if (!canEditDocument(access.account!.menus, kind))
+  if (!canEditDocument(access.account!, kind))
     return privateError("이 자료를 편집할 권한이 없습니다.", 403);
   // 시험지 태그(W8) — 시험지는 `payload.tag` 에 정해진 여덟 가운데 하나만. 연산 연습지는 `presentation.tag` 를
   // 연산 본문 검사가 가린다(본문 맨 위 칸은 받지 않는다). 다른 종류에는 태그가 없다.
@@ -346,10 +378,14 @@ export async function deleteDocument(request: Request, id: string) {
     revision < 1
   )
     return privateError("자료 버전을 확인해 주세요.", 400);
-  // 보관함(library)이 모든 자료를, 연산대장(arithmetic)이 연산 학습지만 — 종류는 아래에서 다시 가른다.
+  // 보관함(library)이 수학 자료를, 연산대장(arithmetic)이 연산 학습지만, 영어 «내 시험지»(english-library)가 영어 자료를
+  // — 종류는 아래에서 다시 가른다.
   if (
     !access.account!.menus.some(
-      (menu) => menu === "library" || menu === "arithmetic",
+      (menu) =>
+        menu === "library" ||
+        menu === "arithmetic" ||
+        menu === "english-library",
     )
   )
     return privateError("내 시험지 메뉴를 사용할 권한이 없습니다.", 403);
@@ -359,11 +395,13 @@ export async function deleteDocument(request: Request, id: string) {
       where: { userId, id, revision, ...libraryKindWhere },
     });
     if (!document) return false;
+    // 종류마다 그 자료를 보는 메뉴로 — 연산 연습지는 library · arithmetic(영어 «내 시험지»가 첫 관문을 열어도 못 닿는다)
+    if (!canManageDocument(access.account!, document.kind as StoredLibraryKind))
+      return privateError("내 시험지 메뉴를 사용할 권한이 없습니다.", 403);
     if (document.kind === ARITHMETIC_SHEET_KIND) {
       const disabled = arithmeticSheetWriteError();
       if (disabled) return disabled;
-    } else if (!access.account!.menus.includes("library"))
-      return privateError("내 시험지 메뉴를 사용할 권한이 없습니다.", 403);
+    }
     const removed = await tx.workspaceDocument.deleteMany({
       where: { userId, id, revision, ...libraryKindWhere },
     });
@@ -393,10 +431,14 @@ export async function renameDocument(request: Request, id: string) {
   if (access.response) return access.response;
   const ownerError = mutationOwnerError(request, access.ownerId!);
   if (ownerError) return ownerError;
-  // 보관함(library)이 모든 자료를, 연산대장(arithmetic)이 연산 학습지만 — 종류는 아래에서 다시 가른다.
+  // 보관함(library)이 수학 자료를, 연산대장(arithmetic)이 연산 학습지만, 영어 «내 시험지»(english-library)가 영어 자료를
+  // — 종류는 아래에서 다시 가른다.
   if (
     !access.account!.menus.some(
-      (menu) => menu === "library" || menu === "arithmetic",
+      (menu) =>
+        menu === "library" ||
+        menu === "arithmetic" ||
+        menu === "english-library",
     )
   )
     return privateError("내 시험지 메뉴를 사용할 권한이 없습니다.", 403);
@@ -416,13 +458,14 @@ export async function renameDocument(request: Request, id: string) {
       where: { userId, id, revision: expectedRevision, ...libraryKindWhere },
     });
     if (!previous) return null;
+    if (!canManageDocument(access.account!, previous.kind as StoredLibraryKind))
+      return privateError("내 시험지 메뉴를 사용할 권한이 없습니다.", 403);
     if (previous.kind === ARITHMETIC_SHEET_KIND) {
       const denied =
         arithmeticSheetWriteError() ??
         arithmeticSheetPayloadError(previous.payload);
       if (denied) return denied;
-    } else if (!access.account!.menus.includes("library"))
-      return privateError("내 시험지 메뉴를 사용할 권한이 없습니다.", 403);
+    }
     // 개념 백지는 자료 이름 = 지면 제목(26 §9 ⑾) — 제목 상한 안에서만 바꾼다.
     const blank = previous.kind === "conceptBlank";
     if (blank && title.length > CONCEPT_BLANK_TITLE_MAX) return "too-long";
@@ -434,7 +477,10 @@ export async function renameDocument(request: Request, id: string) {
         title,
         payload: {
           ...payload,
-          ...(previous.kind === "draft" ? { title } : {}),
+          // 시험지(수학 · 영어)는 지면 제목이 자료 이름이다
+          ...(previous.kind === "draft" || previous.kind === "englishDraft"
+            ? { title }
+            : {}),
           ...(blank
             ? {
                 selection: {
@@ -500,7 +546,7 @@ export async function copyDocument(request: Request, id: string) {
       },
     });
     if (!source) return null;
-    if (!canEditDocument(access.account!.menus, source.kind as DocumentKind))
+    if (!canEditDocument(access.account!, source.kind as StoredLibraryKind))
       return "forbidden" as const;
     let problemCount = source.problemCount;
     if (source.kind === ARITHMETIC_SHEET_KIND) {
@@ -543,7 +589,9 @@ export async function copyDocument(request: Request, id: string) {
         title,
         payload: {
           ...payload,
-          ...(source.kind === "draft" ? { id: copyId, title } : {}),
+          ...(source.kind === "draft" || source.kind === "englishDraft"
+            ? { id: copyId, title }
+            : {}),
           ...(source.kind === "conceptBlank"
             ? {
                 selection: {

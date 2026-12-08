@@ -219,9 +219,11 @@ export function accountRouteAllowed(
   )
     return any("arithmetic") && method === "POST";
   // 전용 제작 메뉴의 문서 종류는 처리기에서 다시 검사한다. 원본 파일 경로는 열지 않는다.
+  // 영어 «내 시험지»(2026-12-08)도 — 영어 작업 · ④ 시험지가 같은 자료 길에 산다(처리기가 영어 종류만 열어 준다).
   if (
     (canOutputFrom(account.menus, "arithmetic") ||
-      canOutputFrom(account.menus, "conceptBlank")) &&
+      canOutputFrom(account.menus, "conceptBlank") ||
+      any("english-library")) &&
     ((path === "/api/library/documents" && ["GET", "HEAD"].includes(method)) ||
       (/^\/api\/library\/documents\/[^/]+$/.test(path) &&
         ["GET", "HEAD", "PUT", "POST", "PATCH", "DELETE"].includes(method)))
