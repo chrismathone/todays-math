@@ -34,12 +34,17 @@ import s from "./reorder.module.css";
  * - 끄는 장치는 포인터 이벤트 하나(`setPointerCapture`) — 마우스 · 손가락 · 펜이 한 길이다. 브라우저 끌어 놓기(HTML5 DnD)는
  *   손가락에서 믿을 수 없고 끄는 그림 · 저절로 넘기기를 우리가 못 정한다. 시험지 만들기의 포인터 끌기
  *   (옛 `useQuestionReorder` — 이것으로 대신하고 지웠다)를 넓혔다.
- * - 작은 손잡이(⠿ · 번호)는 4px 움직이면 끌린다(손가락도 — `touch-action: none`). 누르면 다른 일을 하는 넓은 판
- *   (쪽 카드 · 미리보기 지면)은 마우스는 4px, 손가락은 길게 눌러야 끌린다 — 쓸어 넘기기를 막지 않으려고.
+ * - 줄째 끌기(원장님 2026-12-08 «손잡이 없어도 드래그드랍가능하게» · «점 여섯개도 넣지마») — 목록의 줄(행 · 카드)
+ *   전체가 끄는 판(`surface`)이다. 손잡이(⠿)는 두지 않는다. 줄 안의 단추 · 링크 · 입력 칸 · 고르기 칸
+ *   (`[data-reorder-ignore]` 로 표지한 곳도)을 누르면 끌지 않고 그 컨트롤이 제 일을 한다.
+ * - 판(줄 · 쪽 카드 · 미리보기 지면)은 마우스는 4px 움직이면, 손가락은 길게 눌러야 끌린다 — 쓸어 넘기기를 막지
+ *   않으려고. 작은 손잡이(순서표의 번호 단추)는 손가락도 4px 움직이면 끌린다(`touch-action: none`).
  * - 끌지 않고 떼면 누르기는 원래 일을 한다. 끈 뒤 따라오는 누르기는 버린다(키보드 누르기 detail 0 은 그대로).
  * - 놓을 자리는 항목의 반으로 앞 · 뒤(`reorderMath`), 제자리 틈은 표시도 옮기기도 없다. 칸 밖에서 떼면 그대로.
  * - 모양은 ① «쪽 순서»의 것 — 4px 강조색 막대 · 옅은 테두리, 끄는 항목 0.35. 인쇄에서는 숨는다.
- * - 키보드는 한 꼴 — 손잡이에서 Alt+방향키 한 칸(목록 ↑ ↓, 가로 띠 ← →). 옮기면 화면 읽기 프로그램에 알린다.
+ * - 키보드는 한 꼴 — Alt+방향키 한 칸(목록 ↑ ↓, 가로 띠 ← →). 줄째 끌기는 줄에 걸려 있어 줄 안 어느 단추에
+ *   초점이 있어도 그 줄이 옮겨진다(글 칸 · 고르기 칸의 Alt+방향키는 그 칸의 것). 옮긴 뒤 초점은 옮긴 줄의 같은
+ *   컨트롤로 — 그것이 흐려졌으면 줄로(초점을 받는 줄일 때만). 옮기면 화면 읽기 프로그램에 알린다.
  * - Esc · pointercancel 은 그만두기. 칸 가장자리(56px)에 닿으면 그 칸(없으면 문서)을 저절로 넘긴다.
  *
  * 끄는 동안 부르는 쪽은 다시 그려지지 않는다 — 막대는 `overlay` 안에서만 그려지고, 끄는 항목의 흐림은 DOM 표지
@@ -80,12 +85,54 @@ export type UseReorderOptions = {
 };
 
 export type ReorderHandleOptions = {
-  /** 누르면 다른 일을 하는 넓은 판 — 손가락은 길게 눌러 끈다. */
+  /**
+   * 넓은 판 — 줄째 끌기의 줄(행 · 카드)이나 누르면 다른 일을 하는 쪽 카드. 손가락은 길게 눌러 끈다.
+   * 판 안의 단추 · 입력 칸 등(`CONTROLS`)에서 누르면 끌지 않는다.
+   */
   surface?: boolean;
   /** 키보드(Alt+방향키)를 이 손잡이에 걸지 않는다 — 부르는 쪽이 칸 전체에서 받을 때. */
   keys?: boolean;
   className?: string;
 };
+
+/**
+ * 끄는 판(줄) 안에서 누르면 제 일을 하는 것 — 여기서 누르면 끌지 않는다. 끌 것이 아닌 자리는
+ * `data-reorder-ignore` 로 표지한다.
+ */
+const CONTROLS =
+  'button, a[href], input, select, textarea, label, summary, [contenteditable]:not([contenteditable="false"]), [role="button"], [data-reorder-ignore]';
+/** Alt+방향키가 제 뜻을 갖는 칸(글 칸 · 고르기 칸) — 여기서는 줄을 옮기지 않는다. */
+const KEY_OWNERS =
+  'select, textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="reset"]), [contenteditable]:not([contenteditable="false"])';
+
+/** 누른 자리가 끄는 판 안의 컨트롤인가(판 자신은 아니다). */
+function pressesControl(target: EventTarget | null | undefined, grip: Element) {
+  if (!(target instanceof Element) || target === grip) return false;
+  const control = target.closest(CONTROLS);
+  return Boolean(control && control !== grip && grip.contains(control));
+}
+/** 끄는 판에서 초점 자리까지의 자식 차례 — 옮긴 뒤 같은 자리를 다시 찾는다. */
+function pathFrom(grip: Element, node: Element) {
+  const path: number[] = [];
+  for (
+    let at: Element | null = node;
+    at && at !== grip;
+    at = at.parentElement
+  ) {
+    const parent: Element | null = at.parentElement;
+    if (!parent) return null;
+    path.unshift(Array.prototype.indexOf.call(parent.children, at));
+  }
+  return path;
+}
+function follow(grip: Element, path: readonly number[]) {
+  let at: Element | undefined = grip;
+  for (const step of path) at = at?.children[step];
+  return at;
+}
+/** 지금 초점을 받을 수 있는가 — 흐려진 컨트롤은 아니다. */
+const usable = (node: Element | null | undefined): node is HTMLElement =>
+  node instanceof HTMLElement && !node.matches(":disabled");
 
 const SLOP = 4;
 const TOUCH_SLOP = 8;
@@ -235,6 +282,8 @@ type Session = {
 };
 
 type PointerLike = {
+  /** 누른 자리 — 끄는 판 안의 컨트롤이면 끌지 않는다. */
+  target?: EventTarget | null;
   clientX: number;
   clientY: number;
   pointerId: number;
@@ -252,7 +301,10 @@ export function useReorder(options: UseReorderOptions) {
   const session = useRef<Session | null>(null);
   /** 끈 뒤 따라오는 누르기를 버린다 — 다음 누르기(pointerdown)에서 푼다. */
   const dragged = useRef(false);
-  const pendingFocus = useRef<number | null>(null);
+  /** 키보드로 옮긴 뒤 초점을 되돌릴 자리 — 옮긴 자리와 끄는 판에서의 길. */
+  const pendingFocus = useRef<{ to: number; path: number[] | null } | null>(
+    null,
+  );
   const flip = useRef(false);
 
   const resolveRoot = () => {
@@ -429,7 +481,10 @@ export function useReorder(options: UseReorderOptions) {
     announceMove(move);
   }
 
-  /** 누르기 — 손잡이에서(또는 부르는 쪽이 고른 판에서). 움직여야(손가락 판은 길게 눌러야) 끌기가 시작된다. */
+  /**
+   * 누르기 — 손잡이에서(또는 부르는 쪽이 고른 판 · 줄에서). 움직여야(손가락 판은 길게 눌러야) 끌기가 시작된다.
+   * 판 안의 컨트롤을 누른 것이면 아무것도 하지 않는다 — 그 컨트롤의 기본 동작(초점 · 누르기)이 그대로 간다.
+   */
   function begin(
     event: PointerLike,
     index: number,
@@ -440,6 +495,7 @@ export function useReorder(options: UseReorderOptions) {
     const { disabled, count, canDrag } = latest.current;
     if (session.current || disabled) return;
     if (event.button !== 0) return;
+    if (pressesControl(event.target, handle)) return;
     if (
       index < 0 ||
       (count !== undefined && index >= count) ||
@@ -551,7 +607,10 @@ export function useReorder(options: UseReorderOptions) {
     return true;
   }
 
-  /** 키보드 — Alt+방향키 한 칸. 이 꼴의 키였으면 참(끝이라 못 가도). */
+  /**
+   * 키보드 — Alt+방향키 한 칸. 이 꼴의 키였으면 참(끝이라 못 가도). 줄에 걸면 줄 안 어느 컨트롤에서 눌러도
+   * 그 줄이 옮겨진다 — 글 칸 · 고르기 칸의 Alt+방향키는 그 칸의 것이라 손대지 않는다.
+   */
   function keyDown(
     event: ReactKeyboardEvent<HTMLElement> | KeyboardEvent,
     index: number,
@@ -559,6 +618,10 @@ export function useReorder(options: UseReorderOptions) {
     const { axis, count, canDrag, canDrop, disabled, onMove } = latest.current;
     const step = reorderKeyStep(event, axis);
     if (step === null) return false;
+    const grip =
+      event.currentTarget instanceof Element ? event.currentTarget : null;
+    const origin = event.target instanceof Element ? event.target : null;
+    if (origin && origin !== grip && origin.closest(KEY_OWNERS)) return false;
     event.preventDefault();
     const to = index + step;
     if (
@@ -571,29 +634,51 @@ export function useReorder(options: UseReorderOptions) {
       return true;
     const move = { from: index, to, offset: step, gap: step > 0 ? to + 1 : to };
     if (canDrop && !canDrop({ ...move, target: to })) return true;
-    pendingFocus.current = to;
+    const pending = {
+      to,
+      path:
+        grip && origin && grip.contains(origin) ? pathFrom(grip, origin) : null,
+    };
+    pendingFocus.current = pending;
     onMove(move);
     announceMove(move);
     // 옮기기를 받지 않아 다시 그려지지 않았으면 다음 그리기에서 초점을 빼앗지 않는다
     if (typeof requestAnimationFrame === "function")
       requestAnimationFrame(() => {
-        if (pendingFocus.current === to) pendingFocus.current = null;
+        if (pendingFocus.current === pending) pendingFocus.current = null;
       });
     return true;
   }
 
-  // 키보드로 옮긴 뒤 — 손잡이가 새로 그려졌으면(열쇠에 자리가 든 목록) 옮긴 자리의 손잡이로 초점을 되돌린다.
+  /*
+   * 키보드로 옮긴 뒤 — 줄 · 손잡이가 다시 그려지며 초점을 잃었으면(옮긴 DOM 은 초점이 풀린다 · 열쇠에 자리가 든
+   * 목록은 새로 그린다) 옮긴 자리에서 같은 컨트롤로 되돌린다. 그것이 흐려졌으면(맨 위의 ↑) 끄는 판으로 —
+   * 판이 초점을 받지 못하면(tabIndex 없는 줄) 억지로 옮기지 않는다.
+   */
   useLayoutEffect(() => {
-    const to = pendingFocus.current;
-    if (to === null) return;
+    const pending = pendingFocus.current;
+    if (!pending) return;
     pendingFocus.current = null;
-    const root = resolveRoot();
-    const handle = root?.querySelector<HTMLElement>(
-      `[data-reorder-index="${to}"] [data-reorder-handle], [data-reorder-index="${to}"][data-reorder-handle]`,
+    const item = resolveRoot()?.querySelector<HTMLElement>(
+      `[data-reorder-index="${pending.to}"]`,
     );
-    if (!handle) return;
-    if (document.activeElement !== handle) handle.focus({ preventScroll: true });
-    handle.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+    if (!item) return;
+    const grip = item.matches("[data-reorder-handle]")
+      ? item
+      : (item.querySelector<HTMLElement>("[data-reorder-handle]") ?? item);
+    const active = document.activeElement;
+    if (active && grip.contains(active) && usable(active)) {
+      active.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+      return;
+    }
+    const same = pending.path ? follow(grip, pending.path) : grip;
+    for (const next of [same, grip]) {
+      if (!usable(next)) continue;
+      next.focus({ preventScroll: true });
+      if (document.activeElement !== next) continue;
+      next.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+      return;
+    }
   });
 
   // 손가락 판 — 길게 눌러 끌기가 시작된 뒤에는 화면이 밀리지 않게(칸에 미리 걸어 둔다 — 누를 때 걸면 늦다).
@@ -623,7 +708,10 @@ export function useReorder(options: UseReorderOptions) {
 
   const overlay = useMemo(() => <ReorderOverlay store={store} />, [store]);
 
-  function handleProps(index: number, handleOptions: ReorderHandleOptions = {}) {
+  function handleProps(
+    index: number,
+    handleOptions: ReorderHandleOptions = {},
+  ) {
     const { disabled, canDrag } = options;
     const draggable = !disabled && (!canDrag || canDrag(index));
     const kind = handleOptions.surface ? s.surface : s.handle;

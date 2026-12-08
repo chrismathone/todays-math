@@ -805,8 +805,10 @@ export default function ExamBuilder<T>({
   }
   /*
    * 끌어 옮기기 — 순서 바꾸기 공용 끌기(`useReorder`, 원장님 2026-12-08 «끌어 옮기기 방식이 두 가지 남았다 —
-   * 하나로 합쳐»). 검토 목록의 손잡이 ⠿ 와 순서표의 번호 단추가 끄는 자리다. 놓기의 셈 · 막대 · 흐림 · Alt+↑ ↓ ·
-   * 화면 읽기 알림은 ① «쪽 순서» · ④ «문제 순서»와 한 벌이다.
+   * 하나로 합쳐»). 검토 목록은 문항 카드 전체(같은 날 «손잡이 없어도 드래그드랍가능하게» · «점 여섯개도
+   * 넣지마» — 손잡이 ⠿ 를 걷었다), 순서표는 번호 단추가 끄는 자리다. 카드 안의 단추(형식 변경 · 교체 · 삭제 ·
+   * ↑ ↓)는 누르면 제 일을 하고 끌기를 시작하지 않는다 — 마우스는 4px 움직이면, 손가락은 길게 눌러야 끌린다.
+   * 놓기의 셈 · 막대 · 흐림 · Alt+↑ ↓ · 화면 읽기 알림은 ① «쪽 순서» · ④ «문제 순서»와 한 벌이다.
    */
   const reorderOptions = {
     axis: "y" as const,
@@ -2405,25 +2407,18 @@ export default function ExamBuilder<T>({
                         return (
                           <article
                             key={`${identity(item)}:${index}`}
-                            className={`${s.question} ${swappedId === info.id ? s.justSwapped : ""}`}
                             data-exam-question
                             data-exam-index={index}
                             {...reorder.itemProps(index)}
+                            // 카드 전체가 끄는 판 — 손잡이는 없다(잡는 손 커서는 끌 수 있을 때만 · D-30)
+                            {...reorder.handleProps(index, {
+                              surface: true,
+                              className: `${s.question} ${swappedId === info.id ? s.justSwapped : ""}`,
+                            })}
                             tabIndex={-1}
                             data-question-id={info.id}
                           >
                             <div className={s.questionTop}>
-                              <button
-                                type="button"
-                                aria-label={`${index + 1}번 문항 위치 이동`}
-                                title="끌어서 옮기기 · Alt+↑ ↓"
-                                disabled={actionsDisabled}
-                                {...reorder.handleProps(index, {
-                                  className: s.handle,
-                                })}
-                              >
-                                ⠿
-                              </button>
                               <strong className={s.number}>
                                 {String(index + 1).padStart(2, "0")}
                               </strong>
@@ -2514,6 +2509,7 @@ export default function ExamBuilder<T>({
                               <button
                                 type="button"
                                 aria-label={`${index + 1}번 문항 위로`}
+                                aria-keyshortcuts="Alt+ArrowUp"
                                 disabled={actionsDisabled || index === 0}
                                 onClick={() =>
                                   change(moveItem(questions, index, -1))
@@ -2524,6 +2520,7 @@ export default function ExamBuilder<T>({
                               <button
                                 type="button"
                                 aria-label={`${index + 1}번 문항 아래로`}
+                                aria-keyshortcuts="Alt+ArrowDown"
                                 disabled={
                                   actionsDisabled ||
                                   index === questions.length - 1

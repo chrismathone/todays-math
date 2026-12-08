@@ -825,11 +825,14 @@ describe("H2 둘째 쪽의 전역 문항 번호와 순서", () => {
     expect(articles).toHaveLength(2);
     expect(articles[0]).toHaveTextContent(firstText);
     expect(articles[1]).toHaveTextContent(secondText);
+    // 카드 전체가 끄는 판(손잡이 없음) — 전역 번호를 쓴다
+    expect(articles[0]).toHaveAttribute("data-reorder-index", "6");
+    expect(articles[1]).toHaveAttribute("data-reorder-index", "7");
     expect(
-      within(articles[0]).getByRole("button", { name: "7번 문항 위치 이동" }),
+      within(articles[0]).getByRole("button", { name: "7번 문항 위로" }),
     ).toBeInTheDocument();
     expect(
-      within(articles[1]).getByRole("button", { name: "8번 문항 위치 이동" }),
+      within(articles[1]).getByRole("button", { name: "8번 문항 위로" }),
     ).toBeInTheDocument();
   }
 
@@ -869,9 +872,11 @@ describe("H2 둘째 쪽의 전역 문항 번호와 순서", () => {
   it("본문 7번의 끌기 · Alt+↓ 도 전역 번호를 쓰고 끌다가 Escape 는 취소한다", () => {
     render(<Harness adapter={source()} initial={saved} initialStep="review" />);
     const order = secondPage();
-    const handle = screen.getByRole("button", { name: "7번 문항 위치 이동" });
     // 검토 목록 0~800 × 0~600, 보이는 문항(전역 7 · 8번)은 120px 마다 100px 높이
     const review = screen.getByRole("region", { name: "문항 검토" });
+    const handle = review.querySelector<HTMLElement>(
+      'article[data-reorder-index="6"]',
+    )!;
     box(review, 0, 0, 800, 600);
     for (const article of within(review).getAllByRole("article")) {
       const index = Number(article.dataset.reorderIndex);
