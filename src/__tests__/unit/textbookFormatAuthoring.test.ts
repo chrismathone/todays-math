@@ -277,6 +277,131 @@ describe("교재 형식 집필 도구", () => {
     ).not.toBe(sectionSha256(input));
   });
 
+  describe("그림 칸 — 도형 엔진 스펙을 세 형식이 같이 쓴다", () => {
+    const spec = {
+      version: "graph-1",
+      xRange: [-3, 3],
+      yRange: [-6, 6],
+      curves: [{ coefficients: [2, 0], domain: [-3, 3] }],
+    };
+    type Figure = Record<string, unknown>;
+    function withFigures(
+      figures: Figure[] = [
+        {
+          id: "f1",
+          size: "medium",
+          request: "좌표평면에 $y=2x$의 그래프, $x$는 $-3$부터 $3$까지",
+          alt: "원점을 지나는 직선 그래프",
+        },
+      ],
+    ) {
+      const input = draft() as ReturnType<typeof draft> & {
+        figures?: Figure[];
+      };
+      input.figures = figures;
+      Object.assign(input.dialogue[1], { kind: "board", figure: "f1" });
+      input.lecture.unshift({
+        kind: "board",
+        blockId: "l9",
+        lessonTitle,
+        markdown: "$y=2x$",
+        covers: [],
+        figure: "f1",
+      } as never);
+      input.book.push({
+        kind: "figure",
+        blockId: "b2",
+        lessonTitle,
+        covers: [],
+        ref: "f1",
+        caption: "$y=2x$의 그래프",
+      } as never);
+      return input;
+    }
+
+    it("그림 칸을 받고, 스펙이 없으면 막지 않고 «그릴 차례» 신호를 낸다", () => {
+      const result = checkSection(section, withFigures());
+      expect(result.issues).toEqual([]);
+      expect(result.signals).toContainEqual(
+        expect.objectContaining({ code: "figure-pending", id: "f1" }),
+      );
+      const drawn = withFigures([
+        { ...withFigures().figures![0]!, spec } as never,
+      ]);
+      expect(checkSection(section, drawn).signals).not.toContainEqual(
+        expect.objectContaining({ code: "figure-pending" }),
+      );
+    });
+
+    it("없는 그림 · 말 차례의 그림 · 겹친 이름을 막고 안 쓴 그림은 신호로 낸다", () => {
+      const missing = withFigures();
+      (missing.book.at(-1) as unknown as { ref: string }).ref = "f2";
+      expect(checkSection(section, missing).issues).toContainEqual(
+        expect.objectContaining({ code: "figure-ref", format: "book" }),
+      );
+      const speech = withFigures();
+      Object.assign(speech.dialogue[0], { figure: "f1" });
+      expect(checkSection(section, speech).issues).toContainEqual(
+        expect.objectContaining({ code: "figure-place", format: "dialogue" }),
+      );
+      const figure = withFigures().figures![0]!;
+      expect(
+        checkSection(section, withFigures([figure, figure])).issues,
+      ).toContainEqual(expect.objectContaining({ code: "figure-id" }));
+      expect(
+        checkSection(section, withFigures([figure, { ...figure, id: "f2" }]))
+          .signals,
+      ).toContainEqual(
+        expect.objectContaining({ code: "figure-unused", id: "f2" }),
+      );
+    });
+
+    it("그림 설명의 수는 «한 형식에만 있는 수» 신호에 넣지 않고 그림 제목은 글 검사를 받는다", () => {
+      const signals = checkSection(section, withFigures()).signals;
+      expect(
+        signals.filter(({ code }) => code.endsWith("-difference")),
+      ).not.toContainEqual(
+        expect.objectContaining({ message: expect.stringContaining("-3") }),
+      );
+      const loud = withFigures();
+      (loud.book.at(-1) as unknown as { caption: string }).caption =
+        "그래프다!";
+      expect(checkSection(section, loud).issues).toContainEqual(
+        expect.objectContaining({
+          code: "forbidden-character",
+          format: "book",
+        }),
+      );
+    });
+
+    it("그림이 없는 원고의 해시는 그대로이고, 그림 · 스펙이 바뀌면 해시가 바뀐다", () => {
+      const plain = draftSchema.parse(draft());
+      expect(sectionSha256({ ...plain, figures: [] })).toBe(
+        sectionSha256(plain),
+      );
+      const pending = draftSchema.parse(withFigures());
+      const drawn = draftSchema.parse(
+        withFigures([{ ...withFigures().figures![0]!, spec } as never]),
+      );
+      expect(sectionSha256(pending)).not.toBe(
+        sectionSha256({ ...pending, figures: undefined }),
+      );
+      expect(sectionSha256(drawn)).not.toBe(sectionSha256(pending));
+    });
+
+    it("그림 저장이 준비되기 전에는 그림이 든 원고를 저장하지 않는다", () => {
+      const root = mkdtempSync(join(tmpdir(), "textbook-figure-"));
+      try {
+        expect(
+          commitSection(section, withFigures(), [], { root, personas, leak })
+            .issues,
+        ).toContainEqual(expect.objectContaining({ code: "figure-storage" }));
+      } finally {
+        rmSync(root, { recursive: true, force: true });
+      }
+    });
+  });
+
   it("같은 원문 창 검사에서 용어는 허용하고 원문 겹침은 막는다", () => {
     const phrase = "테스트전용용어는그대로쓸수있다";
     const index = textbookLeakIndex([

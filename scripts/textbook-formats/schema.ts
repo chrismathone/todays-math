@@ -29,6 +29,21 @@ const common = { lessonTitle: text, covers: z.array(bankId) };
 const blockId = z.string().min(1);
 const block = { blockId, ...common };
 const lines = z.array(text).min(1);
+/**
+ * 그림 — 도형 엔진(문제 추출과 같은 `scripts/figure/render_spec.py`)이 그린다.
+ * 집필자는 `request`(무엇을 그릴지)와 `alt`만 쓰고, Codex가 `spec`
+ * (FigureSpec v2 · `graph-1` · `elem-1`)을 채운다. 세 형식이 같은 그림을 `id`로 함께 쓴다.
+ */
+const figureRef = z.string().regex(/^f[1-9]\d*$/);
+export const figureSizes = ["small", "medium", "wide"] as const;
+const figureEntry = z.strictObject({
+  id: figureRef,
+  size: z.enum(figureSizes),
+  request: text,
+  alt: text,
+  spec: z.record(z.string(), z.unknown()).optional(),
+});
+export type FigureEntry = z.infer<typeof figureEntry>;
 const uncovered = z
   .array(z.strictObject({ id: bankId, reason: text }))
   .optional();
@@ -47,6 +62,7 @@ const turn = z.strictObject({
   purpose,
   ...common,
   markdown: text,
+  figure: figureRef.optional(),
 });
 const lectureBlock = z.discriminatedUnion("kind", [
   z.strictObject({
@@ -59,7 +75,12 @@ const lectureBlock = z.discriminatedUnion("kind", [
   }),
   z.strictObject({ kind: z.literal("math"), ...block, lines }),
   z.strictObject({ kind: z.literal("steps"), ...block, items: lines }),
-  z.strictObject({ kind: z.literal("board"), ...block, markdown: text }),
+  z.strictObject({
+    kind: z.literal("board"),
+    ...block,
+    markdown: text,
+    figure: figureRef.optional(),
+  }),
 ]);
 const bookBlock = z.discriminatedUnion("kind", [
   z.strictObject({
@@ -85,6 +106,12 @@ const bookBlock = z.discriminatedUnion("kind", [
     ...block,
     n: z.int().min(2).max(100),
   }),
+  z.strictObject({
+    kind: z.literal("figure"),
+    ...block,
+    ref: figureRef,
+    caption: text.optional(),
+  }),
 ]);
 export const formats = ["dialogue", "lecture", "book"] as const;
 export type Format = (typeof formats)[number];
@@ -92,6 +119,7 @@ export const draftSchema = z.strictObject({
   dialogue: z.array(turn).min(1),
   lecture: z.array(lectureBlock).min(1),
   book: z.array(bookBlock).min(1),
+  figures: z.array(figureEntry).optional(),
   uncovered,
 });
 export type Draft = z.infer<typeof draftSchema>;
@@ -144,9 +172,13 @@ export const voiceFileSchema = z.strictObject({
 export type VoiceDraft = z.infer<typeof voiceDraftSchema>;
 export const reviewFileSchema = z.array(review);
 
-export function sectionSha256(draft: Pick<Draft, Format>) {
-  const { dialogue, lecture, book } = draft;
-  return createHash("sha256")
-    .update(canonicalBytes({ dialogue, lecture, book }))
-    .digest("hex");
+export function sectionSha256(
+  draft: Pick<Draft, Format> & Partial<Pick<Draft, "figures">>,
+) {
+  const { dialogue, lecture, book, figures } = draft;
+  // 그림이 없는 원고는 그림 칸이 생기기 전과 같은 지문을 낸다(저장된 판정 · 말씨 유지).
+  const content = figures?.length
+    ? { dialogue, lecture, book, figures }
+    : { dialogue, lecture, book };
+  return createHash("sha256").update(canonicalBytes(content)).digest("hex");
 }

@@ -124,12 +124,72 @@ function checkStructure(
   }
 }
 
+/**
+ * 그림 칸: 세 형식이 같은 그림을 `id`로 함께 쓴다. 스펙은 Codex가 도형 엔진으로 채우므로
+ * 스펙이 없는 것은 막지 않고 «그릴 차례» 신호로 낸다. 저장은 스펙과 렌더가 있어야 한다.
+ */
+function checkFigures(draft: Draft, issues: Finding[], signals: Finding[]) {
+  const ids = new Set<string>();
+  for (const { id, spec } of draft.figures ?? []) {
+    if (ids.has(id))
+      issues.push({ code: "figure-id", id, message: "그림 id가 겹칩니다." });
+    ids.add(id);
+    if (!spec)
+      signals.push({
+        code: "figure-pending",
+        id,
+        message: "그림 스펙이 아직 없습니다. Codex가 도형 엔진으로 그립니다.",
+      });
+  }
+  const used = new Set<string>();
+  const place = (
+    format: Format,
+    id: string,
+    ref: string | undefined,
+    placed: boolean,
+  ) => {
+    if (!ref) return;
+    if (!placed)
+      issues.push({
+        format,
+        id,
+        code: "figure-place",
+        message:
+          "그림은 판서 차례, 강의 판서 블록, 개념서 그림 블록에만 둡니다.",
+      });
+    if (!ids.has(ref))
+      issues.push({
+        format,
+        id,
+        code: "figure-ref",
+        message: `없는 그림 ${ref}`,
+      });
+    used.add(ref);
+  };
+  for (const turn of draft.dialogue)
+    place("dialogue", String(turn.turnId), turn.figure, turn.kind === "board");
+  for (const block of draft.lecture)
+    if (block.kind === "board")
+      place("lecture", block.blockId, block.figure, true);
+  for (const block of draft.book)
+    if (block.kind === "figure") place("book", block.blockId, block.ref, true);
+  for (const id of ids)
+    if (!used.has(id))
+      signals.push({
+        code: "figure-unused",
+        id,
+        message: "어느 형식에서도 쓰지 않는 그림입니다.",
+      });
+}
+
 function blockText(block: Draft[Format][number]): string[] {
   switch (block.kind) {
     case "head":
       return [block.title];
     case "sieve":
       return [];
+    case "figure":
+      return block.caption ? [block.caption] : [];
     case "box":
     case "math":
       return block.lines;
@@ -244,6 +304,7 @@ export function checkSection(
   }
   const draft = parsed.data;
   checkStructure(section, draft, issues);
+  checkFigures(draft, issues, signals);
   const required = new Set(
     [...section.concepts, ...section.misconceptions, ...section.written].map(
       ({ id }) => id,

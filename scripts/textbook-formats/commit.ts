@@ -36,6 +36,17 @@ export function commitSection(
 ) {
   const { issues, signals, draft } = checkSection(section, input, leak);
   if (!draft || issues.length) return { issues, signals };
+  if (draft.figures?.length)
+    return {
+      issues: [
+        {
+          code: "figure-storage",
+          message:
+            "그림이 든 원고는 그림 저장(엔진 렌더 · 보관)이 들어온 뒤에 저장합니다.",
+        },
+      ],
+      signals,
+    };
   const incoming = new Map<string, ReturnType<typeof voiceDraftSchema.parse>>();
   for (const source of voices) {
     const voice = voiceDraftSchema.parse(source);
