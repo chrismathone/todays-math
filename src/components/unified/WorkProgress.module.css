@@ -131,7 +131,7 @@
 .indeterminate {
   display: block;
   height: 100%;
-  background: #4268cf;
+  background: var(--learn-accent);
 }
 
 .fill {

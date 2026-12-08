@@ -49,7 +49,7 @@
   flex-direction: column;
   align-items: stretch;
   flex: none;
-  background: #f2f6ff;
+  background: var(--learn-soft);
   border-bottom: 1px solid var(--studio-line);
 }
 .queueSummary {
@@ -124,7 +124,7 @@
   white-space: nowrap;
 }
 .queueChips button:hover {
-  background: #eef3ff;
+  background: var(--learn-soft);
 }
 .queueChips button b {
   font-weight: 500;
@@ -378,8 +378,8 @@
   box-shadow: 0 2px 3px #172b4d0d;
 }
 .primaryButton:hover:not(:disabled) {
-  background: #2445bb;
-  border-color: #2445bb;
+  background: var(--learn-accent-hover);
+  border-color: var(--learn-accent-hover);
 }
 /* 남은 일은 버튼 밖에 적는다 — 버튼 안에 넣으면 공유 상자의 nowrap 이 풀려 화살표가 내려간다. */
 .buttonHint {
@@ -394,7 +394,7 @@
 }
 .secondaryButton:hover:not(:disabled) {
   background: var(--learn-soft);
-  border-color: #a7b8e9;
+  border-color: var(--learn-focus);
 }
 .restartDialog {
   width: min(420px, calc(100vw - 32px));
@@ -642,7 +642,7 @@
   border-bottom: 1px solid #c9d3e2;
   color: var(--studio-ink);
   font-size: var(--text-body, 14px);
-  background: #edf2f9;
+  background: var(--learn-soft);
 }
 .cropHint > button {
   margin-left: auto;
@@ -696,7 +696,7 @@
 }
 .rectangle {
   border: 3px solid var(--studio-primary);
-  background: #3159df0d;
+  background: color-mix(in srgb, var(--learn-accent) 5%, transparent);
   box-shadow: 0 0 0 9999px #172b4d40;
   z-index: 6;
 }
@@ -882,13 +882,13 @@
 }
 .cropToolButtons > button[aria-pressed="true"] {
   background: var(--learn-soft);
-  border-color: #8eaaff;
+  border-color: var(--learn-focus);
   color: var(--learn-accent-hover);
   font-weight: 700;
 }
 .cropToolButtons > button:hover:not(:disabled) {
-  background: #f1f5ff;
-  border-color: #a0b4dc;
+  background: var(--learn-soft);
+  border-color: var(--learn-focus);
 }
 .cropLegend {
   display: flex;
@@ -1109,7 +1109,7 @@
 }
 .segmented button[aria-pressed="true"] {
   background: white;
-  border-color: #9fb4ee;
+  border-color: var(--learn-focus);
   color: var(--learn-accent-hover);
   font-weight: 600;
   box-shadow: 0 1px 3px #172b4d0f;
@@ -1214,7 +1214,7 @@
   padding: 9px;
 }
 .cropItem:hover {
-  background: #f3f6fc;
+  background: var(--learn-soft);
 }
 .cropItem > img {
   flex-shrink: 0;
@@ -1252,8 +1252,8 @@
   flex-shrink: 0;
   padding: 2px 5px;
   border-radius: 4px;
-  background: #e7edf8;
-  color: #31568f;
+  background: var(--learn-soft-hover);
+  color: var(--learn-accent-hover);
   font-size: var(--text-caption, 12px);
   font-weight: 600;
   line-height: 1.4;
@@ -1710,15 +1710,15 @@
 }
 .editorTabs button[aria-pressed="true"],
 .editorTools button[aria-pressed="true"]:where(:not(.primaryButton)) {
-  background: #e7edfb;
-  border-color: #cbd8f3;
+  background: var(--learn-soft);
+  border-color: var(--learn-line);
   color: var(--learn-accent);
 }
 .editorTabs b {
   font-size: var(--text-caption, 12px);
   padding: 1px 5px;
   border-radius: 4px;
-  background: #e1e8f7;
+  background: var(--learn-soft-hover);
 }
 .editorTools button:where(:not(.primaryButton)) {
   border-color: #d4deed;
@@ -1813,12 +1813,12 @@
   gap: 6px;
 }
 .pageEmpty button {
-  border: 1px solid #cbd8ec;
+  border: 1px solid var(--learn-line);
   border-radius: 8px;
   padding: 0 10px;
   height: 34px;
   background: white;
-  color: #3159cb;
+  color: var(--learn-accent-hover);
   cursor: pointer;
 }
 .compactType {
@@ -1831,7 +1831,7 @@
 }
 .compactType select {
   height: 34px;
-  border: 1px solid #cbd8ec;
+  border: 1px solid var(--learn-line);
   border-radius: 8px;
   padding: 0 8px;
   background: white;

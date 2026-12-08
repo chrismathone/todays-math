@@ -141,9 +141,9 @@
 }
 .segment button.segmentActive {
   background: #fff;
-  border-color: #d2dff6;
+  border-color: var(--learn-line);
   color: var(--learn-accent);
-  box-shadow: 0 1px 3px #23467c09;
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--learn-accent-hover) 4%, transparent);
 }
 label.checkField {
   display: flex;
@@ -202,7 +202,7 @@ label.checkField {
   margin: 0 -4px;
   list-style: none;
   scrollbar-width: thin;
-  scrollbar-color: #ccd9ed transparent;
+  scrollbar-color: var(--learn-line) transparent;
 }
 .orderList li {
   display: grid;
@@ -330,7 +330,7 @@ label.checkField {
   text-overflow: ellipsis;
 }
 .orderActions button:hover:not(:disabled) {
-  background: #e9effa;
+  background: var(--learn-soft);
   color: var(--learn-accent);
 }
 .orderActions button:last-child:hover {
@@ -347,7 +347,7 @@ label.checkField {
   gap: 7px;
   width: fit-content;
   padding: 0 12px;
-  border: 1px dashed #c5d5ed;
+  border: 1px dashed var(--learn-line);
   border-radius: var(--control-radius, 8px);
   color: #49638a;
   font-size: var(--text-body, 14px);
@@ -371,7 +371,7 @@ label.checkField {
   align-items: center;
   gap: 12px;
   padding: 8px 12px 8px 16px;
-  border: 1px solid #c7d8f6;
+  border: 1px solid var(--learn-line);
   border-radius: 8px;
   background: var(--learn-soft);
   box-shadow: 0 6px 24px #243d6026;

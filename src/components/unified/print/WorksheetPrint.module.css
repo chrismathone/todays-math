@@ -46,7 +46,7 @@
   align-items: center;
   gap: 8px;
   padding: 8px 8px 8px 16px;
-  border: 1px solid #c7d8f6;
+  border: 1px solid var(--learn-line);
   border-radius: 8px;
   background: var(--learn-soft);
   color: #335680;

@@ -187,7 +187,7 @@
 .brandMark i {
   width: 6px;
   height: 6px;
-  background: #839fff;
+  background: var(--learn-focus);
   border-radius: 50%;
   position: absolute;
   bottom: 0;
@@ -201,16 +201,16 @@
   height: var(--control-height, 44px);
   flex-shrink: 0;
   margin: 16px 0 14px;
-  border: 1px solid #5778ec;
+  border: 1px solid var(--learn-accent);
   border-radius: var(--control-radius, 8px);
-  background: #3b60df;
+  background: var(--learn-accent);
   color: white;
   font-size: var(--text-body, 14px);
   font-weight: 600;
   box-shadow: 0 4px 12px #0000000d;
 }
 .newButton:hover {
-  background: #4b71ed;
+  background: var(--learn-accent);
 }
 .navigation {
   display: flex;
@@ -246,7 +246,7 @@
   box-shadow: none;
 }
 .navigation button.navActive svg {
-  color: #a2b9ff;
+  color: var(--learn-focus);
 }
 .navShort {
   display: none;
@@ -315,7 +315,7 @@
   justify-content: space-between;
   width: 100%;
   font-size: var(--text-body, 14px);
-  color: #9bb6f3;
+  color: var(--learn-focus);
 }
 .sidebarFooter {
   margin-top: auto;
@@ -631,7 +631,7 @@
   justify-self: start;
 }
 .searchTrigger:hover {
-  border-color: #a8bce9;
+  border-color: var(--learn-focus);
 }
 .searchTrigger kbd {
   font-size: var(--text-caption, 12px);
@@ -673,7 +673,7 @@
   padding: 4px 10px 4px 15px;
   min-height: 46px;
   background: var(--learn-soft);
-  border: 1px solid #c7d8f6;
+  border: 1px solid var(--learn-line);
   border-radius: 8px;
   color: #335680;
   font-size: var(--text-body, 14px);
@@ -778,7 +778,7 @@
   color: #fff;
 }
 .primaryButton:hover {
-  background: #274bbf;
+  background: var(--learn-accent-hover);
 }
 .outlineButton {
   background: #fff;
@@ -786,7 +786,7 @@
   color: #486185;
 }
 .outlineButton:hover {
-  border-color: #91a9da;
+  border-color: var(--learn-focus);
 }
 .libraryTools {
   display: flex;
@@ -857,7 +857,7 @@
   height: 48px;
   border: 1px solid var(--learn-line-soft);
   border-radius: 7px;
-  background: #f5f8ff;
+  background: var(--learn-wash);
   color: #6484bf;
 }
 .libraryCardTop small {
@@ -1066,8 +1066,8 @@
   border-radius: var(--control-radius, 8px);
 }
 .startChoices > button:hover {
-  border-color: #8fa9ed;
-  background: #f7f9ff;
+  border-color: var(--learn-focus);
+  background: var(--learn-wash);
 }
 .startChoices > button > span:first-child {
   display: grid;
@@ -1188,7 +1188,7 @@
   color: #8a9db9;
 }
 .commandLinks button:hover {
-  background: #f0f5ff;
+  background: var(--learn-soft);
 }
 .helpContent ol {
   list-style: none;
@@ -1379,7 +1379,7 @@
     color: #788da9;
   }
   .navigation button.navActive {
-    background: #eef3ff;
+    background: var(--learn-soft);
     box-shadow: none;
     color: var(--learn-accent);
   }
@@ -1616,7 +1616,7 @@
   margin-right: -8px;
 }
 .sidebarToggle:hover {
-  background: #f1f5fc;
+  background: var(--learn-soft);
   color: var(--learn-accent);
 }
 @media (min-width: 761px) {
@@ -1686,7 +1686,7 @@
     display: none;
   }
   .navigation button.navActive {
-    background: #eef3ff;
+    background: var(--learn-soft);
   }
 }
 
@@ -1972,7 +1972,7 @@
   padding: 0 3px;
   border: 2px solid #14243d;
   border-radius: 5px;
-  background: #3b60df;
+  background: var(--learn-accent);
   color: #fff;
   font-size: 10px;
   font-weight: 800;
@@ -2022,7 +2022,7 @@
 }
 .productPicker button.productCurrent::after {
   content: "✓";
-  color: #a2b9ff;
+  color: var(--learn-focus);
 }
 @media (min-width: 761px) {
   .workspace[data-sidebar-collapsed="true"] .productBadge {
