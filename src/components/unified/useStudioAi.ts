@@ -1305,6 +1305,7 @@ export function useStudioAi({
     id: string,
     action: CropAction,
     mode?: StudioAiCropReadMode,
+    first = false,
   ): CropEntry | undefined {
     if (!mounted.current || !available) return;
     const key = cropKey(id, action);
@@ -1332,16 +1333,24 @@ export function useStudioAi({
     cropEntries.current.set(key, entry);
     cropWave.current.keys.add(key);
     publishCrops();
-    entry.promise = queue.enqueue(entry.controller.signal, () =>
-      executeCrop(entry, snapshot),
+    entry.promise = queue.enqueue(
+      entry.controller.signal,
+      () => executeCrop(entry, snapshot),
+      first,
     );
     return entry;
   }
 
+  /**
+   * `first` — 원장님이 누른 읽기(«전체 디지털화» · 카드의 «문자 인식» · «다시 시도»)를 기다리는 일들의 앞에 세운다
+   * (2026-12-08 원장님 «전체 디지털화 — 눌러도 아무 일이 없다»: 해설 생성 중에 누르면 같은 대기열의 해설 스물여덟 개 뒤에
+   * 섰다). 읽기는 해설의 재료다. 도는 일은 안 밀어낸다 — 동시 요청 수는 그대로다(`StudioAiQueue`).
+   */
   async function processCrops(
     action: CropAction,
     ids: string[],
     mode?: StudioAiCropReadMode,
+    { first = false }: { first?: boolean } = {},
   ) {
     if (
       !Array.from(cropEntries.current.values()).some((entry) =>
@@ -1352,7 +1361,7 @@ export function useStudioAi({
       setMessage("");
     }
     const entries = [...new Set(ids)].flatMap((id) => {
-      const entry = enqueueCrop(id, action, mode);
+      const entry = enqueueCrop(id, action, mode, first);
       return entry ? [entry] : [];
     });
     await Promise.all(entries.map((entry) => entry.promise));
@@ -1375,11 +1384,15 @@ export function useStudioAi({
     );
   }
 
-  async function retryCrop(id: string, action: CropAction) {
+  async function retryCrop(
+    id: string,
+    action: CropAction,
+    options: { first?: boolean } = {},
+  ) {
     const failed = cropEntries.current.get(cropKey(id, action));
     // 다시 시도는 실패한 작업과 같은 뜻으로(읽기 — «다시 인식»이 실패했으면 다시 처음부터)
     if (failed?.job.state === "error")
-      await processCrops(action, [id], failed.mode);
+      await processCrops(action, [id], failed.mode, options);
   }
 
   async function retry() {

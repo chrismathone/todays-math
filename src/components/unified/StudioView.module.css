@@ -537,26 +537,29 @@
 .pageTools button:hover:not(:disabled) {
   background: var(--learn-soft);
 }
-.pageTools label {
+/* 쪽 고르기 · 문제 고르기 — 한 꼴(원장님 2026-12-08 «쪽수도 쪽수지만 문제도 드랍다운으로 이동할 수 있게» ·
+   «쪽수 드랍다운이 쓸데없이 네모 큰 것 같네»). «[3 ▾] / 8» · «[문제 16 ▾] / 27».
+   닫힌 칸은 고른 줄의 글자 폭만큼이다(`field-sizing: content` — 전에는 세 자리 쪽 번호 자리를 늘 비워 둔 4.75em).
+   펼친 목록은 브라우저가 가장 긴 선택지(파일이 둘 이상일 때의 묶음 머리 «파일 이름 · 원본 1~3쪽»)에 맞춰 따로 넓힌다.
+   이 속성을 모르는 브라우저는 닫힌 칸도 가장 긴 선택지 폭을 쓰므로 상한으로 묶는다. 높이는 옆 단추와 같다(44px). */
+.navPick {
   display: flex;
   align-items: center;
   gap: 5px;
   white-space: nowrap;
+  color: var(--studio-muted);
 }
-.pageTools select {
+.navSelect {
+  field-sizing: content;
+  width: auto;
+  min-width: 0;
+  max-width: 8em;
+  padding: 5px;
   background: white;
   border: 1px solid var(--studio-line);
   border-radius: 6px;
   color: var(--studio-ink);
-  padding: 7px;
-  max-width: 95px;
-}
-/* 쪽 고르기 — 고른 줄은 새 쪽 번호 하나(«3», 옆 «/ 8» 과 «3 / 8»)라 폭을 줄인다(원장님 2026-12-08).
-   세 자리 쪽 번호(100쪽 이상)와 펼침 화살표가 들어가는 폭. 목록은 브라우저가 가장 긴 선택지(파일이 둘 이상일 때의
-   묶음 머리 «파일 이름 · 원본 1~3쪽»)에 맞춰 따로 넓어진다. */
-.pageTools .pageSelect {
-  width: 4.75em;
-  min-width: 0;
+  font-size: var(--text-body, 14px);
 }
 .divider {
   width: 1px;
@@ -1813,11 +1816,6 @@
   width: auto;
   margin-left: auto;
   gap: 6px;
-}
-.editing .pageTools select {
-  padding: 5px;
-  max-width: 116px;
-  font-size: var(--text-body, 14px);
 }
 .editing .pageTools button {
   flex: none;
