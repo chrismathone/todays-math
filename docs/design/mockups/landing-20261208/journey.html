@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="수업에서 시작해 학생의 개념 탐험과 기억 복습으로 이어지는 오늘 수학.">
+    <meta name="description" content="오늘 수학 탐험 교실에서 초등 3~6학년 학습 계획을 세우고, 개념 탐험과 문제 풀이, 기억 복습의 흐름을 살펴보세요.">
     <meta name="theme-color" content="#f7f3e8">
     <title>탐험 교실 | 오늘 수학</title>
     <link rel="icon" href="../../../../public/brand/favicon-32.png">
@@ -19,8 +19,12 @@
           오늘 수학<span class="brand-dot" aria-hidden="true">.</span>
         </a>
         <nav class="site-nav" aria-label="페이지 둘러보기">
+          <a href="#day">하루 일정</a>
           <a href="#sample">탐험 맛보기</a>
+          <a href="#collection">도감</a>
+          <a href="#review">기억 복습</a>
           <a href="#teachers">선생님 안내</a>
+          <a href="#questions">첫 이용</a>
         </nav>
         <a class="header-signup" href="https://today.aywa.co.kr/signup?callbackUrl=%2F" target="_top">
           선생님 가입 <span aria-hidden="true">↗</span>
@@ -36,7 +40,7 @@
             <h1 id="hero-title">선생님이 여는<br><span>오늘의 탐험.</span></h1>
           </div>
           <div class="hero-copy">
-            <p class="hero-description">선생님이 시작 단원과 분량을 정하면,<br> 학생은 개념을 만나고, 문제를 풀고,<br> 배운 것을 다시 떠올려요.</p>
+            <p class="hero-description">선생님은 학생마다 출발점을 정해요.<br> 학생은 개념을 만나고, 문제를 풀고,<br> 배운 것을 다시 떠올려요.</p>
             <div class="hero-actions">
               <a class="action action-teacher" href="https://today.aywa.co.kr/login?callbackUrl=%2F" target="_top">
                 선생님 작업실 <span aria-hidden="true">↗</span>
@@ -63,9 +67,40 @@
           </div>
           <figcaption class="container atlas-caption">
             <span>지도에서 활동을 골라 보세요.</span>
-            <a href="#sample">탐험 맛보기 <span aria-hidden="true">↓</span></a>
+            <a href="#day">하루 일정 펼치기 <span aria-hidden="true">↓</span></a>
           </figcaption>
         </figure>
+      </section>
+
+      <section id="day" class="itinerary" aria-labelledby="day-title">
+        <div class="container editorial-grid">
+          <div class="editorial-intro">
+            <p class="eyebrow">학생의 하루</p>
+            <h2 id="day-title">오늘은 어디까지<br> 걸어볼까요?</h2>
+            <p>탐험을 열면 오늘 할 일이 보여요. 이어서 할 학습이나 복습이 있으면 함께 안내해요.</p>
+            <div class="day-postcard" aria-hidden="true"></div>
+          </div>
+          <div class="field-notes">
+            <div class="field-notes-heading">
+              <p class="book-label">초등 5학년 · 2학기</p>
+              <h3>수의 범위와 어림하기</h3>
+              <p>한 학생의 학습 예시를 순서대로 펼쳐 보세요.</p>
+            </div>
+            <details class="field-note" name="day-notes" open>
+              <summary><span class="note-index" aria-hidden="true">01</span><span><strong>오늘의 탐험 열기</strong><small>먼저 할 일 확인</small></span></summary>
+              <div class="field-note-copy"><p>길잡이 담비와 탐험을 열어요. 처음 배우는 날에는 ‘이상과 이하’ 카드를 만나고, 다음에 들어오면 하던 활동부터 이어갈 수 있어요.</p></div>
+            </details>
+            <details class="field-note" name="day-notes">
+              <summary><span class="note-index" aria-hidden="true">02</span><span><strong>‘이상과 이하’ 뜻 만나기</strong><small>새 개념 카드</small></span></summary>
+              <div class="field-note-copy"><p>‘8 이상’에는 8이 들어간다는 뜻을 읽고, 문장을 조립하고 예를 골라 봐요. 활동을 해결해 모은 카드는 도감에서 다시 볼 수 있어요.</p><a href="#concept">개념 활동 열기 <span aria-hidden="true">→</span></a></div>
+            </details>
+            <details class="field-note" name="day-notes">
+              <summary><span class="note-index" aria-hidden="true">03</span><span><strong>문제에 써 보기</strong><small>문제 풀이가 배정된 날</small></span></summary>
+              <div class="field-note-copy"><p>‘12 이하인 자연수 중 가장 큰 수’를 구해요. 11을 골랐다면 12를 포함하는지 다시 생각하고, 풀이에서 기준 수를 확인해요.</p><a href="#practice">예제 풀어 보기 <span aria-hidden="true">→</span></a></div>
+            </details>
+            <p class="field-notes-foot">개념 활동과 문제 묶음은 탐험을 여러 날 진행하며 만날 수 있어요. 오늘의 구성은 진도와 복습 기록에 따라 달라져요.</p>
+          </div>
+        </div>
       </section>
 
       <section id="sample" class="sample" aria-labelledby="sample-title">
@@ -75,7 +110,7 @@
               <p class="eyebrow">탐험 맛보기</p>
               <h2 id="sample-title">같은 개념을<br>세 가지 활동으로.</h2>
             </div>
-            <p>초등 5학년 ‘수의 범위’를 예로,<br> 개념을 배우고 문제를 푼 뒤 기억을 꺼내 보세요.</p>
+            <p>‘수의 범위’에서 기준 수를 다루는 세 활동을 골라 보세요. 답을 열기 전에 직접 생각해 봐도 좋아요.</p>
           </div>
 
           <div class="field-book" data-activity-book>
@@ -131,42 +166,170 @@
         </div>
       </section>
 
-      <section id="teachers" class="teacher" aria-labelledby="teacher-title">
-        <div class="container teacher-inner">
-          <div class="teacher-copy">
-            <p class="eyebrow">선생님 안내</p>
-            <h2 id="teacher-title">출발점을 정하고,<br>진도를 살펴보세요.</h2>
-            <p>초등 3~6학년 학습 계획을 학생별로 설정하고, 학생의 학습 기록을 다음 수업에 참고할 수 있어요.</p>
-            <p>작업실에서는 PDF와 이미지의 문항을 검토하고, 문제은행에서 고른 문제와 함께 학습지를 만들 수 있어요.</p>
-            <a class="action action-light" href="https://today.aywa.co.kr/login?callbackUrl=%2F" target="_top">
-              선생님 작업실 열기 <span aria-hidden="true">↗</span>
-            </a>
+      <section id="collection" class="collection" aria-labelledby="collection-title">
+        <div class="container">
+          <div class="sample-heading">
+            <div>
+              <p class="eyebrow">탐험 도감</p>
+              <h2 id="collection-title">길잡이와 걷고,<br> 개념을 모아요.</h2>
+            </div>
+            <p>첫 탐험에서 함께할 길잡이를 고를 수 있어요. 공부하며 모은 개념은 도감에서 뜻과 복습 예정일을 다시 확인해요.</p>
           </div>
-          <div class="teacher-notebook">
-            <h3>학습이 이어지는 순서</h3>
-            <ol>
-              <li>
-                <span class="notebook-stop" aria-hidden="true">1</span>
-                <div>
-                  <h4>학습 계획 설정</h4>
-                  <p>학생에 맞춰 시작 단원과 하루 문제 분량을 정해요.</p>
+          <div class="collection-spread">
+            <fieldset class="guide-gallery">
+              <legend>함께할 길잡이</legend>
+              <div class="guide-options">
+                <input type="radio" name="guide" id="guide-marten" checked>
+                <label for="guide-marten"><img src="../../../../public/images/guides/marten/guide.webp" width="200" height="152" alt="" loading="lazy"><span>담비</span></label>
+                <input type="radio" name="guide" id="guide-swallow">
+                <label for="guide-swallow"><img src="../../../../public/images/guides/paper-swallow/guide.webp" width="200" height="152" alt="" loading="lazy"><span>종이 제비</span></label>
+                <input type="radio" name="guide" id="guide-peer">
+                <label for="guide-peer"><img src="../../../../public/images/guides/peer-recorder/guide.webp" width="200" height="152" alt="" loading="lazy"><span>또래 기록가</span></label>
+                <input type="radio" name="guide" id="guide-bookmark">
+                <label for="guide-bookmark"><img src="../../../../public/images/guides/bookmark-spirit/guide.webp" width="200" height="152" alt="" loading="lazy"><span>책갈피 정령</span></label>
+                <input type="radio" name="guide" id="guide-wood">
+                <label for="guide-wood"><img src="../../../../public/images/guides/wood-friend/guide.webp" width="200" height="152" alt="" loading="lazy"><span>나무 조각 친구</span></label>
+              </div>
+              <div class="guide-plate" aria-hidden="true">
+                <figure data-guide="marten"><img src="../../../../public/images/guides/marten/guide.webp" width="200" height="152" alt="" loading="lazy"><figcaption>담비</figcaption></figure>
+                <figure data-guide="swallow"><img src="../../../../public/images/guides/paper-swallow/guide.webp" width="200" height="152" alt="" loading="lazy"><figcaption>종이 제비</figcaption></figure>
+                <figure data-guide="peer"><img src="../../../../public/images/guides/peer-recorder/guide.webp" width="200" height="152" alt="" loading="lazy"><figcaption>또래 기록가</figcaption></figure>
+                <figure data-guide="bookmark"><img src="../../../../public/images/guides/bookmark-spirit/guide.webp" width="200" height="152" alt="" loading="lazy"><figcaption>책갈피 정령</figcaption></figure>
+                <figure data-guide="wood"><img src="../../../../public/images/guides/wood-friend/guide.webp" width="200" height="152" alt="" loading="lazy"><figcaption>나무 조각 친구</figcaption></figure>
+              </div>
+            </fieldset>
+            <div class="concept-press">
+              <h3>나의 개념 도감</h3>
+              <p class="book-label">수의 범위와 어림하기 · 개념 카드 예시</p>
+              <details class="pressed-card" name="concept-cards" open>
+                <summary>이상과 이하</summary>
+                <div class="pressed-copy">
+                  <p>‘이상’과 ‘이하’는 <strong>기준 수를 포함</strong>해요.</p>
+                  <figure class="range-example">
+                    <div class="range-line" aria-hidden="true"><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+                    <figcaption><strong>8 이상</strong> · 8과 그보다 큰 수</figcaption>
+                  </figure>
                 </div>
-              </li>
-              <li>
-                <span class="notebook-stop" aria-hidden="true">2</span>
-                <div>
-                  <h4>학생의 오늘 학습</h4>
-                  <p>학생은 탐험에서 개념과 문제를 만나고, 복습할 때가 된 개념을 다시 떠올려요.</p>
+              </details>
+              <details class="pressed-card" name="concept-cards">
+                <summary>초과와 미만</summary>
+                <div class="pressed-copy">
+                  <p>‘초과’와 ‘미만’은 <strong>기준 수를 제외</strong>해요.</p>
+                  <figure class="range-example">
+                    <div class="range-line range-open" aria-hidden="true"><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+                    <figcaption><strong>8 초과</strong> · 8보다 큰 수</figcaption>
+                  </figure>
                 </div>
-              </li>
-              <li>
-                <span class="notebook-stop" aria-hidden="true">3</span>
-                <div>
-                  <h4>진도와 활동 기록 확인</h4>
-                  <p>학생별 학습 진도, 오늘 풀이, 복습 도래 여부를 보고, 개념 카드의 최근 탐험 기록도 확인해요.</p>
-                </div>
-              </li>
+              </details>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="review" class="review" aria-labelledby="review-title">
+        <div class="container editorial-grid">
+          <div class="editorial-intro">
+            <p class="eyebrow">기억 복습</p>
+            <h2 id="review-title">막혔던 곳은<br> 다시 만나요.</h2>
+            <ol class="review-route">
+              <li><strong>뜻을 가리고 시작해요.</strong><p>복습할 때가 된 개념은 ‘오늘 다시 만날 개념’에 나와요. 뜻을 읽기 전에 먼저 떠올려요.</p></li>
+              <li><strong>한 번 더 생각할 수 있어요.</strong><p>개념 활동에서 첫 답이 틀리면 다시 답해 봐요. ‘아직 모르겠어요’를 고르면 풀이를 확인할 수 있어요.</p></li>
+              <li><strong>다음 복습에 이어져요.</strong><p>풀이를 보고 넘어간 개념 카드는 아직 도감에 모이지 않아요. 복습할 때 다시 만날 수 있어요.</p></li>
             </ol>
+          </div>
+          <div class="review-example" data-review>
+            <p class="book-label">기준 수 확인 · 짧은 체험</p>
+            <h3>‘8 초과 12 이하’에<br> 8과 12가 모두 들어갈까요?</h3>
+            <p class="review-feedback" data-review-feedback aria-live="polite"></p>
+            <div class="review-options" data-review-options hidden>
+              <button type="button" data-answer="both">둘 다 들어가요</button>
+              <button type="button" data-answer="upper">12만 들어가요</button>
+              <button type="button" data-answer="skip">아직 모르겠어요</button>
+            </div>
+            <details class="book-answer" data-review-solution>
+              <summary>풀이 보기</summary>
+              <p>12만 들어가요. ‘8 초과’는 8을 빼고, ‘12 이하’는 12를 포함해요. 자연수로는 9, 10, 11, 12가 해당해요.</p>
+            </details>
+            <button class="review-reset" type="button" data-review-reset hidden>처음부터 다시 풀기 <span aria-hidden="true">↺</span></button>
+            <p class="review-note">이 체험에서 고른 답은 저장되지 않아요.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="teachers" class="teacher" aria-labelledby="teacher-title">
+        <div class="container editorial-grid">
+          <div class="editorial-intro">
+            <p class="eyebrow">선생님 안내</p>
+            <h2 id="teacher-title">출발점을 정하고,<br> 진도를 살펴보세요.</h2>
+            <p>초등 3~6학년의 시작 소단원을 학생별로 설정해요. 진도와 복습 기록을 보면 다음 수업에서 어떤 개념을 다시 짚을지 정하는 데 참고할 수 있어요.</p>
+            <a class="action action-light" href="https://today.aywa.co.kr/login?callbackUrl=%2F" target="_top">선생님 작업실 열기 <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="class-log">
+            <div class="class-log-heading"><h3>초5 탐험반</h3><p>가상 학습 기록 예시</p></div>
+            <details class="log-sheet" name="teacher-log" open>
+              <summary>학습 계획 <span>시작 진도</span></summary>
+              <dl>
+                <div><dt>등록 학년</dt><dd>초등 5학년 · 2학기</dd></div>
+                <div><dt>선택한 단원</dt><dd>수의 범위와 어림하기</dd></div>
+                <div><dt>코스 하루 목표</dt><dd>10문제</dd></div>
+              </dl>
+              <p>코스 하루 목표는 독립 코스에 적용돼요. 학생 탐험의 오늘 분량에는 개념과 복습도 들어가요.</p>
+            </details>
+            <details class="log-sheet" name="teacher-log">
+              <summary>학습 현황 <span>최근 기록</span></summary>
+              <dl>
+                <div><dt>오늘 풀이</dt><dd>코스 5 / 10문제</dd></div>
+                <div><dt>복습 도래</dt><dd>코스 소단원 1개</dd></div>
+                <div><dt>최근 탐험</dt><dd>개념 탐험 · 이상과 이하</dd></div>
+              </dl>
+              <p>코스 풀이와 개념 카드 활동은 작업실에서 각각 확인할 수 있어요.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section id="questions" class="questions" aria-labelledby="questions-title">
+        <div class="container editorial-grid">
+          <div class="editorial-intro">
+            <p class="eyebrow">첫 이용 안내</p>
+            <h2 id="questions-title">시작하기 전에<br> 자주 묻는 질문.</h2>
+          </div>
+          <div class="question-list">
+            <details class="question" name="first-use" open>
+              <summary>학생 아이디는 어디서 받나요?</summary>
+              <p>학원에서 학생 계정을 발급하면 선생님께 아이디와 초기 비밀번호를 받아요. 처음 들어올 때 새 비밀번호를 만들어요.</p>
+            </details>
+            <details class="question" name="first-use">
+              <summary>선생님이 진도를 정하기 전에도 시작하나요?</summary>
+              <p>반에 초등 3~6학년이 등록되어 있으면, 별도 계획이 없는 학생에게 반 학년과 현재 학기를 기준으로 시작 진도를 안내해요. 선생님이 설정한 계획이 있으면 그 계획을 따라요.</p>
+            </details>
+            <details class="question" name="first-use">
+              <summary>길잡이는 나중에 바꿀 수 있나요?</summary>
+              <p>네. 탐험 화면에서 지금 함께하는 길잡이 그림을 누르면 다른 길잡이를 고를 수 있어요.</p>
+            </details>
+            <details class="question" name="first-use">
+              <summary>강의나 영어 듣기도 바로 보이나요?</summary>
+              <p>학생에게 기본으로 보이는 메뉴는 탐험과 도감이에요. 강의, 교재 QR 학습, 영어 듣기는 지점장이 학생별로 열어 줄 수 있어요.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section id="start" class="entry" aria-labelledby="start-title">
+        <div class="container">
+          <div class="entry-heading"><h2 id="start-title">탐험 교실에 들어가기.</h2></div>
+          <div class="entry-roles">
+            <div>
+              <h3>선생님</h3>
+              <p>학생의 출발점을 정하고 학습 기록을 확인해요.</p>
+              <a class="entry-primary" href="https://today.aywa.co.kr/login?callbackUrl=%2F" target="_top">선생님 작업실 열기 <span aria-hidden="true">→</span></a>
+              <a href="https://today.aywa.co.kr/signup?callbackUrl=%2F" target="_top">선생님 가입</a>
+            </div>
+            <div>
+              <h3>학생</h3>
+              <p>선생님께 받은 계정으로 오늘의 탐험을 열어요.</p>
+              <a class="entry-primary" href="https://today.aywa.co.kr/learn/login" target="_top">학생 로그인 <span aria-hidden="true">→</span></a>
+            </div>
           </div>
         </div>
       </section>
