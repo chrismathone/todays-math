@@ -65,7 +65,6 @@ describe("PaperStrip 편집 격자", () => {
           overlay: () => <span>뺌</span>,
           itemProps: () => ({
             "data-excluded": true,
-            "data-drop": "before",
             onDrop,
           }),
         }}

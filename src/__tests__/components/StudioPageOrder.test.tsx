@@ -1,10 +1,4 @@
-import {
-  createEvent,
-  fireEvent,
-  render,
-  screen,
-  within,
-} from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -16,6 +10,7 @@ import {
   studioPageKey,
   type StudioOrderedPage,
 } from "@/components/unified/studioPageOrder";
+import { box, drag, dropMark, pointer } from "../helpers/reorderPointer";
 
 const sources = [
   { id: "a", name: "본문.pdf", pages: 2 },
@@ -47,17 +42,19 @@ const select = (identity: string) =>
   fireEvent.click(
     within(grid()).getByRole("button", { name: `${identity} 선택` }),
   );
-// jsdom has no native DragEvent, so assign the pointer coordinate explicitly.
-const dragAt = (
-  type: "dragOver" | "drop",
-  target: HTMLElement,
-  clientX: number,
-  dataTransfer: object,
-) => {
-  const event = createEvent[type](target, { dataTransfer });
-  Object.defineProperty(event, "clientX", { value: clientX });
-  fireEvent(target, event);
+/**
+ * jsdom 에는 배치가 없다 — 격자 0~800 × 0~400, 카드는 154px 마다 폭 140 · 높이 200(카드 i 는 x 154i ~ 154i+140).
+ * 끌기는 순서 바꾸기 공용 끌기(`useReorder`) — 포인터 이벤트, 카드의 왼쪽 · 오른쪽 반으로 앞 · 뒤.
+ */
+const layoutCards = () => {
+  box(grid(), 0, 0, 800, 400);
+  [...grid().querySelectorAll("figure")].forEach((card, index) =>
+    box(card, index * 154, 0, index * 154 + 140, 200),
+  );
 };
+/** 카드 i 의 가로 자리(왼쪽 반 · 오른쪽 반) */
+const left = (index: number) => index * 154 + 30;
+const right = (index: number) => index * 154 + 110;
 
 describe("H3-B 쪽 순서", () => {
   it("카드 전체 선택 단추는 옆 미리보기만 바꾸며 확대·손잡이 단추가 없다", () => {
@@ -71,7 +68,7 @@ describe("H3-B 쪽 순서", () => {
       "서술형 스캔.pdf 원본 1쪽",
     );
     expect(second).toHaveAttribute("aria-pressed", "true");
-    expect(second).toHaveAttribute("draggable", "true");
+    expect(second).toHaveAttribute("data-reorder-handle");
     expect(
       screen.queryByRole("button", { name: /크게 보기|끌어서 옮기기/ }),
     ).toBeNull();
@@ -88,16 +85,16 @@ describe("H3-B 쪽 순서", () => {
     const second = within(grid()).getByRole("button", {
       name: "서술형 스캔.pdf 원본 1쪽 선택",
     });
-    const dataTransfer = { setData: vi.fn(), setDragImage: vi.fn() };
-    fireEvent.dragStart(second, { dataTransfer });
-    fireEvent.dragEnd(second, { dataTransfer });
+    layoutCards();
+    // 끌기가 시작되면 그 카드를 고른다 — 제자리에서 떼어 옮기지는 않는다
+    drag(second, [left(2), 50], [left(2) + 10, 50]);
     fireEvent.click(first, { detail: 1 });
     expect(second).toHaveAttribute("aria-pressed", "true");
-    fireEvent.pointerDown(first);
+    pointer("pointerDown", first, left(1), 50);
+    pointer("pointerUp", first, left(1), 50);
     fireEvent.click(first, { detail: 1 });
     expect(first).toHaveAttribute("aria-pressed", "true");
-    fireEvent.dragStart(first, { dataTransfer });
-    fireEvent.dragEnd(first, { dataTransfer });
+    drag(first, [left(1), 50], [left(1) + 10, 50]);
     fireEvent.click(second, { detail: 0 });
     expect(second).toHaveAttribute("aria-pressed", "true");
   });
@@ -304,7 +301,7 @@ describe("H3-B 쪽 순서", () => {
       name: /선택/,
     });
     expect(grip).toBeEnabled();
-    expect(grip).toHaveAttribute("draggable", "true");
+    expect(grip).toHaveAttribute("data-reorder-handle");
     fireEvent.click(within(panel()).getByRole("button", { name: "뒤로" }));
     fireEvent.keyDown(grip, { key: "ArrowRight", altKey: true });
     expect(onMove.mock.calls).toEqual([
@@ -318,20 +315,12 @@ describe("H3-B 쪽 순서", () => {
       within(panel()).getByRole("button", { name: "이 쪽 빼기" }),
     );
     expect(onToggle.mock.calls).toEqual([[key(1)], [key(1)]]);
-    const dataTransfer = {
-      setData: vi.fn(),
-      setDragImage: vi.fn(),
-      effectAllowed: "",
-      dropEffect: "",
-    };
-    vi.spyOn(cards[2], "getBoundingClientRect").mockReturnValue({
-      left: 100,
-      width: 140,
-    } as DOMRect);
-    fireEvent.dragStart(grip, { dataTransfer });
-    dragAt("dragOver", cards[2], 230, dataTransfer);
-    expect(cards[2]).toHaveAttribute("data-drop", "after");
-    dragAt("drop", cards[2], 230, dataTransfer);
+    layoutCards();
+    pointer("pointerDown", grip, left(1), 50);
+    pointer("pointerMove", grip, right(2), 50);
+    expect(dropMark()).toHaveAttribute("data-reorder-drop", "after");
+    expect(dropMark()).toHaveAttribute("data-reorder-target", "2");
+    pointer("pointerUp", grip, right(2), 50);
     expect(onMove).toHaveBeenLastCalledWith(key(1), { before: null });
     expect(
       within(panel()).getByRole("heading", { name: "새 1쪽" }),
@@ -350,7 +339,7 @@ describe("H3-B 쪽 순서", () => {
         name: /선택/,
       });
       expect(grip).toBeEnabled();
-      expect(grip).toHaveAttribute("draggable", "false");
+      expect(grip).not.toHaveAttribute("data-reorder-handle");
       for (const button of [
         within(cards[1]).getByRole("button", {
           name: "본문.pdf 원본 2쪽 빼기",
@@ -366,21 +355,19 @@ describe("H3-B 쪽 순서", () => {
         key: "ArrowRight",
         altKey: true,
       });
-      const dataTransfer = {
-        setData: vi.fn(),
-        setDragImage: vi.fn(),
-        effectAllowed: "",
-        dropEffect: "",
-      };
-      fireEvent.dragStart(grip, { dataTransfer });
-      expect(dataTransfer.setData).not.toHaveBeenCalled();
+      layoutCards();
+      pointer("pointerDown", grip, left(1), 50);
+      pointer("pointerMove", grip, right(2), 50);
+      expect(dropMark()).toBeNull();
+      expect(cards[1]).not.toHaveAttribute("data-reorder-dragging");
+      pointer("pointerUp", grip, right(2), 50);
       const readyGrip = within(cards[2]).getByRole("button", {
         name: /선택/,
       });
-      fireEvent.dragStart(readyGrip, { dataTransfer });
-      dragAt("dragOver", cards[1], 0, dataTransfer);
-      expect(cards[1]).not.toHaveAttribute("data-drop");
-      dragAt("drop", cards[1], 0, dataTransfer);
+      pointer("pointerDown", readyGrip, left(2), 50);
+      pointer("pointerMove", readyGrip, left(1), 50);
+      expect(dropMark()).toBeNull();
+      pointer("pointerUp", readyGrip, left(1), 50);
       expect(onMove).not.toHaveBeenCalled();
       expect(onToggle).not.toHaveBeenCalled();
       select("본문.pdf 원본 2쪽");
@@ -657,25 +644,22 @@ describe("H3-B 쪽 순서", () => {
     const grip = within(cards[2]).getByRole("button", {
       name: "서술형 스캔.pdf 원본 1쪽 선택",
     });
-    const dataTransfer = {
-      setData: vi.fn(),
-      setDragImage: vi.fn(),
-      effectAllowed: "",
-      dropEffect: "",
-    };
-    vi.spyOn(cards[1], "getBoundingClientRect").mockReturnValue({
-      left: 100,
-      width: 140,
-    } as DOMRect);
-    fireEvent.dragStart(grip, { dataTransfer });
-    expect(cards[2]).toHaveAttribute("data-dragging", "true");
-    expect(dataTransfer.setDragImage).toHaveBeenCalled();
-    dragAt("dragOver", cards[1], 110, dataTransfer);
-    expect(cards[1]).toHaveAttribute("data-drop", "before");
-    dragAt("drop", cards[1], 110, dataTransfer);
+    layoutCards();
+    pointer("pointerDown", grip, left(2), 50);
+    pointer("pointerMove", grip, left(1), 50);
+    expect(cards[2]).toHaveAttribute("data-reorder-dragging");
+    // ① 의 꼴 — 카드 1 왼쪽 틈(140~154)의 가운데 4px 세로 막대, 위아래 4px 안으로
+    const mark = dropMark()!;
+    expect(mark).toHaveAttribute("data-reorder-drop", "before");
+    expect(mark).toHaveAttribute("data-reorder-target", "1");
+    expect(mark.style.left).toBe("145px");
+    expect(mark.style.width).toBe("4px");
+    expect(mark.style.top).toBe("4px");
+    expect(mark.style.height).toBe("192px");
+    pointer("pointerUp", grip, left(1), 50);
     expect(onMove).toHaveBeenCalledExactlyOnceWith(key(2), { before: key(1) });
-    expect(cards[2]).not.toHaveAttribute("data-dragging", "true");
-    expect(cards[1]).not.toHaveAttribute("data-drop");
+    expect(cards[2]).not.toHaveAttribute("data-reorder-dragging");
+    expect(dropMark()).toBeNull();
   });
 
   it("전체 제외와 빈 미리보기·실패를 알리며 저장 중에는 변경을 막는다", () => {
@@ -741,35 +725,30 @@ describe("H3-B 쪽 순서", () => {
     ).toBeVisible();
   });
 
-  it("외부 끌기와 제자리 놓기는 변경하지 않고 끌기를 취소하면 표시를 지운다", () => {
+  it("제자리 놓기 · 격자 밖 놓기는 변경하지 않고 끌기를 그만두면(Esc) 표시를 지운다", () => {
     const { onMove } = setup();
     const cards = [...grid().querySelectorAll("figure")];
-    const dataTransfer = {
-      setData: vi.fn(),
-      setDragImage: vi.fn(),
-      effectAllowed: "",
-      dropEffect: "",
-    };
-    vi.spyOn(cards[2], "getBoundingClientRect").mockReturnValue({
-      left: 100,
-      width: 140,
-    } as DOMRect);
-    dragAt("drop", cards[2], 110, dataTransfer);
-    expect(onMove).not.toHaveBeenCalled();
+    layoutCards();
     const grip = within(cards[1]).getByRole("button", {
       name: "본문.pdf 원본 2쪽 선택",
     });
-    fireEvent.dragStart(grip, { dataTransfer });
-    dragAt("dragOver", cards[2], 110, dataTransfer);
-    expect(cards[2]).not.toHaveAttribute("data-drop");
-    dragAt("drop", cards[2], 110, dataTransfer);
+    // 카드 2 의 왼쪽 반 = 제 뒤 틈
+    pointer("pointerDown", grip, left(1), 50);
+    pointer("pointerMove", grip, left(2), 50);
+    expect(dropMark()).toBeNull();
+    pointer("pointerUp", grip, left(2), 50);
     expect(onMove).not.toHaveBeenCalled();
-    fireEvent.dragStart(grip, { dataTransfer });
-    dragAt("dragOver", cards[2], 230, dataTransfer);
-    expect(cards[2]).toHaveAttribute("data-drop", "after");
-    fireEvent.dragEnd(grip, { dataTransfer });
-    expect(cards[2]).not.toHaveAttribute("data-drop");
-    expect(cards[1]).not.toHaveAttribute("data-dragging", "true");
+    // 격자(0~400) 아래
+    drag(grip, [left(1), 50], [right(2), 50], [right(2), 450]);
+    expect(onMove).not.toHaveBeenCalled();
+    pointer("pointerDown", grip, left(1), 50);
+    pointer("pointerMove", grip, right(2), 50);
+    expect(dropMark()).toHaveAttribute("data-reorder-drop", "after");
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(dropMark()).toBeNull();
+    expect(cards[1]).not.toHaveAttribute("data-reorder-dragging");
+    pointer("pointerUp", grip, right(2), 50);
+    expect(onMove).not.toHaveBeenCalled();
   });
 
   it("한 파일도 격자로 보여 주고 실제 그림 로드 실패는 빈 그림 대신 알린다", () => {

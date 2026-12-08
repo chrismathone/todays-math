@@ -326,7 +326,7 @@ function HorizontalPaperStrip({
                     <button
                       type="button"
                       className={s.enlarge}
-                      // 부르는 쪽이 이 단추를 끌 수 있게 켤 수 있다(④ 미리보기의 문항 끌어 옮기기 — `PreviewReorder`).
+                      // 부르는 쪽이 이 단추를 끄는 판으로 쓸 수 있다(④ 미리보기의 문항 끌어 옮기기 — `PreviewReorder`).
                       data-paper-enlarge=""
                       aria-label={page.enlargeLabel}
                       onClick={(event) => {

@@ -20,6 +20,7 @@ import {
   vi,
 } from "vitest";
 import { DIFFICULTY_LADDER } from "@/contracts/difficulty";
+import { box, dropMark, pointer } from "@/__tests__/helpers/reorderPointer";
 import {
   QUESTION_FORMAT_LABELS,
   type QuestionFormat,
@@ -865,20 +866,26 @@ describe("H2 둘째 쪽의 전역 문항 번호와 순서", () => {
     },
   );
 
-  it("본문 7번의 Space·방향키·Enter 이동도 전역 번호를 쓰고 Escape는 취소한다", () => {
+  it("본문 7번의 끌기 · Alt+↓ 도 전역 번호를 쓰고 끌다가 Escape 는 취소한다", () => {
     render(<Harness adapter={source()} initial={saved} initialStep="review" />);
     const order = secondPage();
     const handle = screen.getByRole("button", { name: "7번 문항 위치 이동" });
-    fireEvent.keyDown(handle, { key: " " });
-    fireEvent.keyDown(handle, { key: "ArrowDown" });
-    expect(screen.getByText("여기로 문제 이동")).toBeInTheDocument();
-    fireEvent.keyDown(handle, { key: "Escape" });
+    // 검토 목록 0~800 × 0~600, 보이는 문항(전역 7 · 8번)은 120px 마다 100px 높이
+    const review = screen.getByRole("region", { name: "문항 검토" });
+    box(review, 0, 0, 800, 600);
+    for (const article of within(review).getAllByRole("article")) {
+      const index = Number(article.dataset.reorderIndex);
+      box(article, 0, 100 + (index - 6) * 120, 800, 200 + (index - 6) * 120);
+    }
+    pointer("pointerDown", handle, 20, 120);
+    pointer("pointerMove", handle, 20, 300); // 8번(220~320)의 아래쪽 반
+    expect(dropMark()).toHaveAttribute("data-reorder-target", "7");
+    fireEvent.keyDown(window, { key: "Escape" });
+    pointer("pointerUp", handle, 20, 300);
     expect(screen.getByLabelText("선택 문항 순서").textContent).toBe(
       saved.map((item) => item.text).join(","),
     );
-    fireEvent.keyDown(handle, { key: " " });
-    fireEvent.keyDown(handle, { key: "ArrowDown" });
-    fireEvent.keyDown(handle, { key: "Enter" });
+    fireEvent.keyDown(handle, { key: "ArrowDown", altKey: true });
     expect(screen.getByLabelText("선택 문항 순서").textContent).toBe(
       [1, 2, 3, 4, 5, 6, 8, 7].map((n) => `문항 ${number(n)}`).join(","),
     );

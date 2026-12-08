@@ -1,16 +1,11 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import {
-  createEvent,
-  fireEvent,
-  render,
-  screen,
-  within,
-} from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import WorksheetEditor from "@/components/unified/WorksheetEditor";
 import type { StudioProblem } from "@/components/unified/types";
 import type { StudioCrop } from "@/components/unified/studioHelpers";
+import { box, dropMark, pointer } from "../helpers/reorderPointer";
 
 vi.mock("@/components/unified/print/PrintOptionsPanel", () => ({
   PrintOptionsPanel: () => null,
@@ -255,23 +250,12 @@ const rows = () =>
   );
 const grip = (n: number) =>
   screen.getByRole("button", { name: `${n}번 문제 끌어서 옮기기` });
-const transfer = () => ({
-  setData: vi.fn(),
-  setDragImage: vi.fn(),
-  effectAllowed: "",
-  dropEffect: "",
-});
-// jsdom 에는 DragEvent 가 없다 — 쪽 순서 시험(StudioPageOrder.test.tsx)처럼 좌표를 따로 넣는다.
-const dragAt = (
-  type: "dragOver" | "drop",
-  target: HTMLElement,
-  clientY: number,
-  dataTransfer: object,
-) => {
-  const event = createEvent[type](target, { dataTransfer });
-  Object.defineProperty(event, "clientY", { value: clientY });
-  fireEvent(target, event);
-};
+/** 목록 0~300 × 0~200, 행은 34px 마다 30px 높이 — jsdom 에는 배치가 없어 손으로 준다. */
+function layout() {
+  const list = rows();
+  box(list[0].parentElement!, 0, 0, 300, 200);
+  list.forEach((row, index) => box(row, 0, index * 34, 300, index * 34 + 30));
+}
 const four = () => [
   problem("a", 1, 1),
   problem("b", 1, 2),
@@ -317,80 +301,67 @@ describe("문제 순서 칸 — 한 행", () => {
 });
 
 /*
- * 끌어 옮기기 — ① «쪽 순서»(`StudioPageOrderStep`)와 같은 방식: 끄는 것은 HTML 끌어 놓기, 놓을 자리는
- * 대상의 반을 넘었나로 앞 · 뒤를 가르고, 제자리 틈이면 아무것도 안 한다. 놓으면 ↑ ↓ 와 **같은** `move` 를 부른다.
+ * 끌어 옮기기 — 순서 바꾸기 공용 끌기(`useReorder` — ① «쪽 순서» · 미리보기 · 시험지 만들기와 한 벌): 끄는 것은
+ * 포인터 이벤트, 놓을 자리는 대상의 반을 넘었나로 앞 · 뒤를 가르고, 제자리 틈이면 아무것도 안 한다.
+ * 놓으면 ↑ ↓ 와 **같은** `move` 를 부른다.
  */
 describe("문제 순서 칸 — 끌어 옮기기", () => {
   it("손잡이를 끌어 아래 문항의 아래쪽 반에 놓으면 그 뒤로 — ↑ ↓ 와 같은 move", () => {
     const { props } = setup(four());
     const list = rows();
-    vi.spyOn(list[2], "getBoundingClientRect").mockReturnValue({
-      top: 100,
-      height: 30,
-    } as DOMRect);
-    const dataTransfer = transfer();
-    fireEvent.dragStart(grip(1), { dataTransfer });
-    expect(dataTransfer.setData).toHaveBeenCalledWith("text/plain", "a");
-    expect(dataTransfer.setDragImage).toHaveBeenCalledWith(list[0], 16, 16);
-    expect(list[0]).toHaveAttribute("data-dragging", "true");
-    dragAt("dragOver", list[2], 120, dataTransfer);
-    expect(list[2]).toHaveAttribute("data-drop", "after");
-    dragAt("drop", list[2], 120, dataTransfer);
+    layout();
+    pointer("pointerDown", grip(1), 10, 15);
+    pointer("pointerMove", grip(1), 10, 90);
+    expect(list[0]).toHaveAttribute("data-reorder-dragging");
+    expect(dropMark()).toHaveAttribute("data-reorder-drop", "after");
+    expect(dropMark()).toHaveAttribute("data-reorder-target", "2");
+    pointer("pointerUp", grip(1), 10, 90);
     expect(props.move).toHaveBeenCalledTimes(1);
     expect(props.move).toHaveBeenCalledWith(0, 2);
-    expect(list[2]).not.toHaveAttribute("data-drop");
-    expect(list[0]).not.toHaveAttribute("data-dragging");
+    expect(dropMark()).toBeNull();
+    expect(list[0]).not.toHaveAttribute("data-reorder-dragging");
   });
   it("위쪽 반에 놓으면 그 문항 앞으로", () => {
     const { props } = setup(four());
-    const list = rows();
-    vi.spyOn(list[1], "getBoundingClientRect").mockReturnValue({
-      top: 40,
-      height: 30,
-    } as DOMRect);
-    const dataTransfer = transfer();
-    fireEvent.dragStart(grip(4), { dataTransfer });
-    dragAt("dragOver", list[1], 45, dataTransfer);
-    expect(list[1]).toHaveAttribute("data-drop", "before");
-    dragAt("drop", list[1], 45, dataTransfer);
+    layout();
+    pointer("pointerDown", grip(4), 10, 115);
+    pointer("pointerMove", grip(4), 10, 40);
+    expect(dropMark()).toHaveAttribute("data-reorder-drop", "before");
+    expect(dropMark()).toHaveAttribute("data-reorder-target", "1");
+    pointer("pointerUp", grip(4), 10, 40);
     expect(props.move).toHaveBeenCalledWith(3, -2);
   });
   it("제자리 틈에는 놓을 자리를 그리지 않고 move 도 부르지 않는다", () => {
     const { props } = setup(four());
-    const list = rows();
-    vi.spyOn(list[0], "getBoundingClientRect").mockReturnValue({
-      top: 0,
-      height: 30,
-    } as DOMRect);
-    const dataTransfer = transfer();
-    fireEvent.dragStart(grip(2), { dataTransfer });
-    dragAt("dragOver", list[0], 25, dataTransfer);
-    expect(list[0]).not.toHaveAttribute("data-drop");
-    dragAt("drop", list[0], 25, dataTransfer);
+    layout();
+    pointer("pointerDown", grip(2), 10, 45);
+    pointer("pointerMove", grip(2), 10, 25);
+    expect(dropMark()).toBeNull();
+    pointer("pointerUp", grip(2), 10, 25);
     expect(props.move).not.toHaveBeenCalled();
   });
-  it("목록 밖에서 끌려 온 것(파일 등)은 받지 않는다", () => {
+  it("목록 밖에서 놓으면 옮기지 않는다", () => {
+    const { props } = setup(four());
+    layout();
+    pointer("pointerDown", grip(1), 10, 15);
+    pointer("pointerMove", grip(1), 10, 90);
+    pointer("pointerMove", grip(1), 400, 90); // 목록(0~300) 오른쪽 — 미리보기 쪽
+    expect(dropMark()).toBeNull();
+    pointer("pointerUp", grip(1), 400, 90);
+    expect(props.move).not.toHaveBeenCalled();
+  });
+  it("끌기를 그만두면(Esc) 표시를 걷는다", () => {
     const { props } = setup(four());
     const list = rows();
-    dragAt("dragOver", list[1], 5, transfer());
-    expect(list[1]).not.toHaveAttribute("data-drop");
-    dragAt("drop", list[1], 5, transfer());
+    layout();
+    pointer("pointerDown", grip(1), 10, 15);
+    pointer("pointerMove", grip(1), 10, 105);
+    expect(dropMark()).toHaveAttribute("data-reorder-drop", "before");
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(dropMark()).toBeNull();
+    expect(list[0]).not.toHaveAttribute("data-reorder-dragging");
+    pointer("pointerUp", grip(1), 10, 105);
     expect(props.move).not.toHaveBeenCalled();
-  });
-  it("끌기를 그만두면 표시를 걷는다", () => {
-    setup(four());
-    const list = rows();
-    vi.spyOn(list[3], "getBoundingClientRect").mockReturnValue({
-      top: 90,
-      height: 30,
-    } as DOMRect);
-    const dataTransfer = transfer();
-    fireEvent.dragStart(grip(1), { dataTransfer });
-    dragAt("dragOver", list[3], 100, dataTransfer);
-    expect(list[3]).toHaveAttribute("data-drop", "before");
-    fireEvent.dragEnd(grip(1), { dataTransfer });
-    expect(list[3]).not.toHaveAttribute("data-drop");
-    expect(list[0]).not.toHaveAttribute("data-dragging");
   });
   it("키보드 — 손잡이에서 Alt+↓ · Alt+↑ 로 한 칸씩 옮긴다(쪽 순서의 Alt+← → 와 같은 짝)", () => {
     const { props } = setup(four());
@@ -404,21 +375,31 @@ describe("문제 순서 칸 — 끌어 옮기기", () => {
     fireEvent.keyDown(grip(2), { key: "ArrowDown" });
     expect(props.move).toHaveBeenCalledTimes(2);
   });
-  it("D-30 — 끄는 것은 손잡이뿐: 행은 끌리지 않고, 잡는 손 커서는 손잡이 선택자에만 있다", () => {
+  it("D-30 — 끄는 것은 손잡이뿐: 행은 끌리지 않고, 잡는 손 커서는 공용 손잡이 선택자에만 있다", () => {
     setup(four());
     const [first] = rows();
-    expect(grip(1)).toHaveAttribute("draggable", "true");
+    expect(grip(1)).toHaveAttribute("data-reorder-handle");
+    expect(first).not.toHaveAttribute("data-reorder-handle");
     expect(first).not.toHaveAttribute("draggable");
-    const grabs = [...CSS.matchAll(/([^{}]+)\{[^}]*cursor:\s*grab/g)].map(
+    // 이 칸의 CSS 는 커서를 따로 두지 않는다 — 공용 꼴(reorder.module.css)이 손잡이 · 판에만 둔다
+    expect(CSS).not.toMatch(/cursor:\s*grab/);
+    const shared = readFileSync(
+      join(__dirname, "../../components/reorder/reorder.module.css"),
+      "utf8",
+    ).replace(/\/\*[\s\S]*?\*\//g, "");
+    const grabs = [...shared.matchAll(/([^{}]+)\{[^}]*cursor:\s*grab;/g)].map(
       (match) => match[1].trim(),
     );
     expect(grabs.length).toBeGreaterThan(0);
-    for (const selector of grabs) expect(selector).toMatch(/\.orderHandle/);
+    for (const selector of grabs)
+      for (const part of selector.split(","))
+        expect(part.trim()).toMatch(/^\.(handle|surface)\b/);
   });
   it("고정 구성(저장한 되풀이 계획)에는 손잡이가 없다", () => {
     setup(four(), false, false, { fixedComposition: true });
     expect(screen.queryByRole("button", { name: /끌어서 옮기기/ })).toBeNull();
-    for (const row of rows()) expect(row).not.toHaveAttribute("data-drop");
+    for (const row of rows())
+      expect(row).not.toHaveAttribute("data-reorder-index");
   });
 });
 

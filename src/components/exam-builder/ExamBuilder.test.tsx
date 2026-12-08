@@ -10,6 +10,7 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
+import { box, drag, dropMark, pointer } from "@/__tests__/helpers/reorderPointer";
 import ExamBuilder from "./ExamBuilder";
 import ScopePicker from "./ScopePicker";
 import type { ExamBuilderSource, ExamBuilderStep } from "./types";
@@ -736,22 +737,42 @@ describe("shared exam builder workflow", () => {
       screen.queryByRole("region", { name: "실제 출력 연결" }),
     ).not.toBeInTheDocument();
   });
-  it("supports keyboard dragging, cancellation and undo", async () => {
+  /*
+   * 순서 바꾸기 공용 끌기(`useReorder`) — 키보드는 손잡이에서 Alt+↑ ↓ 한 칸(① «쪽 순서» · ④ «문제 순서»와 한 꼴),
+   * 끌기는 포인터 이벤트. 들고(Space) 화살표로 옮기던 꼴은 없앴다(원장님 2026-12-08 «하나로 합쳐»).
+   */
+  it("moves by Alt+arrow keys and pointer dragging, cancels with Escape, and undoes", async () => {
     render(
       <Harness adapter={source()} initial={questions} initialStep="review" />,
     );
-    const handle = screen.getByRole("button", { name: "1번 문항 위치 이동" });
-    fireEvent.keyDown(handle, { key: " " });
-    fireEvent.keyDown(handle, { key: "ArrowDown" });
-    expect(screen.getByText("여기로 문제 이동")).toBeInTheDocument();
-    fireEvent.keyDown(handle, { key: "Escape" });
-    expect(screen.getByLabelText("문항 순서")).toHaveTextContent("a,b,c");
-    fireEvent.keyDown(handle, { key: " " });
-    fireEvent.keyDown(handle, { key: "End" });
-    fireEvent.keyDown(handle, { key: "Enter" });
-    expect(screen.getByLabelText("문항 순서")).toHaveTextContent("b,c,a");
+    const order = () => screen.getByLabelText("문항 순서");
+    const handle = () =>
+      screen.getByRole("button", { name: "1번 문항 위치 이동" });
+    fireEvent.keyDown(handle(), { key: " " });
+    fireEvent.keyDown(handle(), { key: "ArrowDown" });
+    expect(order()).toHaveTextContent("a,b,c");
+    fireEvent.keyDown(handle(), { key: "ArrowDown", altKey: true });
+    expect(order()).toHaveTextContent("b,a,c");
     fireEvent.click(screen.getByRole("button", { name: "↶ 되돌리기" }));
-    expect(screen.getByLabelText("문항 순서")).toHaveTextContent("a,b,c");
+    expect(order()).toHaveTextContent("a,b,c");
+    // 끌기 — 검토 목록 0~800 × 0~600, 문항은 120px 마다 100px 높이(전역 번호 차례)
+    const review = screen.getByRole("region", { name: "문항 검토" });
+    box(review, 0, 0, 800, 600);
+    for (const article of within(review).getAllByRole("article")) {
+      const index = Number(article.dataset.reorderIndex);
+      box(article, 0, 100 + index * 120, 800, 200 + index * 120);
+    }
+    pointer("pointerDown", handle(), 20, 120);
+    pointer("pointerMove", handle(), 20, 400); // 3번(340~440)의 아래쪽 반
+    expect(dropMark()).toHaveAttribute("data-reorder-drop", "after");
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(dropMark()).toBeNull();
+    pointer("pointerUp", handle(), 20, 400);
+    expect(order()).toHaveTextContent("a,b,c");
+    drag(handle(), [20, 120], [20, 400]);
+    expect(order()).toHaveTextContent("b,c,a");
+    fireEvent.click(screen.getByRole("button", { name: "↶ 되돌리기" }));
+    expect(order()).toHaveTextContent("a,b,c");
   });
   it("keeps one problem family per sheet when adding (D-111)", async () => {
     const sheet: Item[] = [
