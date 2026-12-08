@@ -126,6 +126,45 @@ function gradeOf(
   return null;
 }
 
+/** 도형 상자의 가장 작은 변(쪽 0~1000) — 이보다 작으면 점 · 얼룩이다(수학 «8px 미만은 버린다»와 같은 뜻). */
+const FIGURE_MIN = 8;
+const FIGURES_MAX = 8;
+
+/**
+ * 문항 안의 도표 · 그림 상자 — bbox 와 같이 여백을 걷어 쪽 좌표로 바꾸고(`unpad`), 문항 상자 안으로 자른다.
+ * 깨졌거나 문항 밖이거나 너무 작은 상자는 버리고 `drop` 으로 센다. 없거나 배열이 아니면 빈 목록(옛 응답과 같은 꼴).
+ */
+function figuresOf(
+  value: unknown,
+  region: EnglishExtractBox,
+  unpad: (box: Record<string, unknown>) => Record<string, unknown>,
+  drop: () => void,
+): EnglishExtractBox[] {
+  if (!Array.isArray(value)) return [];
+  const figures: EnglishExtractBox[] = [];
+  for (const item of value) {
+    const box = isJsonRecord(item) ? unpad(item) : null;
+    if (!box || !validBox(box)) {
+      drop();
+      continue;
+    }
+    const left = Math.max(box.left, region.left);
+    const top = Math.max(box.top, region.top);
+    const right = Math.min(box.left + box.width, region.left + region.width);
+    const bottom = Math.min(box.top + box.height, region.top + region.height);
+    if (
+      right - left < FIGURE_MIN ||
+      bottom - top < FIGURE_MIN ||
+      figures.length >= FIGURES_MAX
+    ) {
+      drop();
+      continue;
+    }
+    figures.push({ left, top, width: right - left, height: bottom - top });
+  }
+  return figures;
+}
+
 type Candidate = {
   kind: EnglishExtractRegion["kind"];
   raw: Record<string, unknown>;
@@ -153,22 +192,23 @@ export function segmentEnglishPage(
   // 1) 덧붙인 여백을 걷어 bbox 를 원래 쪽 좌표로 — 깨진 것은 버린다
   const PW = W + pad * 2;
   let broken = 0;
+  const unpad = (b: Record<string, unknown>) =>
+    clampToPage(
+      typeof b.left === "number" && typeof b.width === "number"
+        ? {
+            ...b,
+            left: (((b.left * PW) / 1000 - pad) * 1000) / W,
+            width: (((b.width * PW) / 1000) * 1000) / W,
+          }
+        : b,
+    );
   const candidates = (items: unknown[], kind: Candidate["kind"]): Candidate[] =>
     items.flatMap((item) => {
       if (!isJsonRecord(item) || !isJsonRecord(item.bbox)) {
         broken++;
         return [];
       }
-      const b = item.bbox;
-      const unpadded = clampToPage(
-        typeof b.left === "number" && typeof b.width === "number"
-          ? {
-              ...b,
-              left: (((b.left * PW) / 1000 - pad) * 1000) / W,
-              width: (((b.width * PW) / 1000) * 1000) / W,
-            }
-          : b,
-      );
+      const unpadded = unpad(item.bbox);
       if (!validBox(unpadded)) {
         broken++;
         return [];
@@ -269,8 +309,14 @@ export function segmentEnglishPage(
 
   // 계약 꼴로 — 그래도 어긋나는 영역(쪽 끝에 붙은 상자의 반올림 따위)은 버린다
   const regions: EnglishExtractRegion[] = [];
+  let droppedFigures = 0;
   regs.forEach((r, k) => {
     const sp = spans[k];
+    // 문항 안의 도표 · 그림 — 머리(group)의 도형은 받지 않는다(도형은 문항 하나의 것이다)
+    const figures =
+      r.kind === "question"
+        ? figuresOf(r.raw.figures, boxes[k], unpad, () => droppedFigures++)
+        : [];
     const region: EnglishExtractRegion = {
       kind: r.kind,
       label: r.kind === "question" ? labelOf(r.raw.label) : "",
@@ -280,6 +326,7 @@ export function segmentEnglishPage(
       box: boxes[k],
       lines: sp ? [sp.first, sp.last] : null,
       attachedLines: attached[k],
+      ...(figures.length ? { figures } : {}),
     };
     const checked = englishExtractRegionSchema.safeParse(region);
     if (checked.success) regions.push(checked.data);
@@ -287,6 +334,10 @@ export function segmentEnglishPage(
   });
   if (broken)
     warnings.push(`잘못되거나 쪽 밖인 영역 ${broken}개를 제외했습니다.`);
+  if (droppedFigures)
+    warnings.push(
+      `문항 밖이거나 너무 작거나 잘못된 도형 영역 ${droppedFigures}개를 제외했습니다.`,
+    );
 
   // 5) 읽는 차례 — 왼쪽 단 위→아래, 오른쪽 단 위→아래(묶기 `assembleEnglishExam` 과 같은 단 판정)
   // 글줄이 하나도 없는 빈 쪽은 `detectColumns` 가 쪽 밖까지 두 단을 내도 한 단으로 알린다

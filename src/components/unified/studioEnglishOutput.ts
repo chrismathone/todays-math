@@ -6,8 +6,9 @@
  *    (`NativeProblem` · `parseProblemContent` · KaTeX)는 `$15` 를 수식으로 읽는다. 지면은 영어 렌더러가 그린다.
  *  - 그림 모드: 본문 조각만의 한 장(`croppedImage`). 같이 쓰는 머리는 크롭에 없다(원장님 2026-12-08 «문항 크롭에서 빼고
  *    한 번만») — 두 모드 다 머리를 싣고 ④ 가 묶음 위에 한 번 그린다. 머리는 읽었으면 글, 아니면 원본 머리 조각 그림.
- *  - 기본은 읽은 칸이 있으면 글, 도표 · 그림이 있는 문항(`figure != null`)은 그림 — 도표만 따로 잘라 둔 것이 없다.
- *    원장님이 고른 것(`modeManual`)이 이긴다.
+ *  - 기본은 읽은 칸이 있으면 글, 도표 · 그림이 있는 문항(`figure != null`)은 그림 — 도표만 따로 잘라 둔 것이 없을 때.
+ *    도표를 «내부 도형»으로 잘라 뒀으면(2026-12-08 수학 도형 경로) 글이 기본이고 지면에 그 도형을 싣는다(SVG 가 있으면
+ *    SVG, 없으면 잘라 둔 원본 — 수학 규칙). 원장님이 고른 것(`modeManual`)이 이긴다.
  *  - 지금 조각을 다 읽지 않았으면(③ 의 «unread» · «다시 읽기 필요») 글을 고를 수 없고 그림으로 나간다 — 수학이 문자 인식
  *    전인 크롭을 원본 이미지로 내는 것과 같다(`studioProblem` — 글 모드여도 인식한 글이 없으면 그림). 옛 칸은 지금 조각과
  *    다른 글일 수 있어 싣지 않는다.
@@ -96,7 +97,10 @@ export function studioEnglishOutputMode(
     read.question !== null && read.heads.every((head) => head.fields !== null);
   if (!canText || !read.question) return { mode: "image", canText: false };
   if (crop.modeManual) return { mode: crop.mode, canText };
-  return { mode: read.question.figure ? "image" : "text", canText };
+  return {
+    mode: read.question.figure && !crop.figures?.length ? "image" : "text",
+    canText,
+  };
 }
 
 /**
@@ -109,7 +113,12 @@ export function studioEnglishExtractFields(
 ): StudioEnglishExtract {
   const text =
     studioEnglishOutputMode(crop, read).mode === "text" && read.question;
+  // 수학 `studioProblem` 과 같다 — 그린 도형은 SVG 그림(`image` 가 SVG 로 바뀐다), 못 그린 도형은 잘라 둔 원본
+  const figures = text
+    ? (crop.figures ?? []).map((figure) => figure.image)
+    : [];
   return {
+    ...(figures.length ? { figures } : {}),
     mode: text ? "text" : "image",
     label: crop.english?.label ?? "",
     question: text ? read.question : null,
@@ -144,7 +153,20 @@ export function studioEnglishExtractProblem(
   };
 }
 
-/** 담은 판과 견주는 열쇠 — 그림 머리는 그림 글자(큰 data URL) 대신 조각 지문으로. */
+/** 큰 글자(그림 data URL)의 짧은 지문 — 길이와 FNV-1a 32비트. 견주기에만 쓴다. */
+function textPrint(value: string) {
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < value.length; index++) {
+    hash ^= value.charCodeAt(index);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return `${value.length}:${(hash >>> 0).toString(36)}`;
+}
+
+/**
+ * 담은 판과 견주는 열쇠 — 그림 머리는 그림 글자(큰 data URL) 대신 조각 지문으로. 도형은 그림 글자의 지문으로 —
+ * 다시 그리거나 고치거나 지우면 «반영 전»이다(2026-12-08).
+ */
 const extractKey = (value: StudioEnglishExtract | undefined) =>
   value
     ? JSON.stringify([
@@ -155,6 +177,7 @@ const extractKey = (value: StudioEnglishExtract | undefined) =>
           head.key,
           head.fields ?? head.source ?? null,
         ]),
+        (value.figures ?? []).map(textPrint),
       ])
     : "";
 

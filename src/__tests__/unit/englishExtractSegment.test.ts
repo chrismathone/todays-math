@@ -370,3 +370,76 @@ describe("학년 · 경고 · 빈 쪽 · 못 읽음", () => {
     );
   });
 });
+
+/*
+ * 문항 안의 도표 · 그림 상자(2026-12-08 원장님 «수학의 도형 엔진을 빌려오면 … 도표같은건 그려낼수 있을텐데») — 쪽 인식이
+ * 문항마다 도형 상자(`figures`)도 찾아 준다. 수학 쪽 인식(page-ocr 의 문항 `figures`)과 같은 일이고, 화면은 그 상자를
+ * 수학처럼 «내부 도형»으로 둔다. 상자는 bbox 와 같이 덧붙인 여백을 걷고, 문항 영역(글줄로 다시 정한 상자) 안으로 자른다.
+ */
+describe("문항 안의 도형 상자(figures)", () => {
+  // 1번 영역은 L1~L8 — 쪽 픽셀 x 53~387 · y 88~379
+  const first = (figures: unknown, more = {}) =>
+    run({
+      groups: [
+        {
+          from: "1",
+          to: "2",
+          continues: false,
+          lines: ["R1", "R2"],
+          bbox: padded(420, 95, 740, 170),
+          figures: [padded(450, 100, 700, 160)],
+        },
+      ],
+      problems: [question("1", ["L1", "L8"], leftBox, { figures, ...more })],
+    });
+
+  it("여백을 걷어 쪽 좌표로 싣고, 문항 상자를 넘은 자리는 잘라 낸다", () => {
+    const out = first([padded(100, 150, 300, 250), padded(300, 300, 500, 420)]);
+    const region = out.regions.find((r) => r.kind === "question")!;
+    expect(region.figures).toHaveLength(2);
+    expectBox(region.figures![0], boxOf(100, 150, 300, 250));
+    // 오른쪽은 문항 상자(단 끝 +7px)까지 잘린다 — 아래는 안전장치가 뒤 글줄을 붙여 상자 안이다
+    const start = boxOf(300, 300, 301, 420);
+    expect(region.box.left + region.box.width).toBeLessThan(
+      boxOf(500, 0, 501, 1).left,
+    );
+    expect(region.box.top + region.box.height).toBeGreaterThan(
+      start.top + start.height,
+    );
+    expectBox(region.figures![1], {
+      left: start.left,
+      top: start.top,
+      width: region.box.left + region.box.width - start.left,
+      height: start.height,
+    });
+    expect(out.warnings).toEqual([]);
+  });
+
+  it("문항 밖 · 너무 작음 · 깨진 상자는 버리고 그 수를 알린다 — 머리(group)의 도형은 받지 않는다", () => {
+    const out = first([
+      padded(450, 500, 700, 700),
+      padded(100, 150, 102, 152),
+      { left: "x", top: 1, width: 1, height: 1 },
+      "그림",
+      padded(100, 150, 300, 250),
+    ]);
+    const question = out.regions.find((r) => r.kind === "question")!;
+    expect(question.figures).toHaveLength(1);
+    expectBox(question.figures![0], boxOf(100, 150, 300, 250));
+    expect(out.regions.find((r) => r.kind === "group")).not.toHaveProperty(
+      "figures",
+    );
+    expect(out.warnings).toEqual([
+      "문항 밖이거나 너무 작거나 잘못된 도형 영역 4개를 제외했습니다.",
+    ]);
+  });
+
+  it("도형이 없는 문항은 칸을 두지 않는다 — 옛 응답 · 옛 저장본과 같은 꼴", () => {
+    for (const figures of [undefined, null, [], "없음"]) {
+      const out = first(figures);
+      expect(out.regions.find((r) => r.kind === "question")).not.toHaveProperty(
+        "figures",
+      );
+    }
+  });
+});

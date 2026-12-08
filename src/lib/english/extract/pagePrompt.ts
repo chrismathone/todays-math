@@ -3,6 +3,8 @@
  *
  * 시험대 `step2-seg/prompt.mts` 의 `lineLabels: true` 판을 글자 그대로 옮겼다(2026-12-07 · 영진고 고1 영어 스캔 8쪽에서
  * 29/29 로 잰 문장이다 — 고치면 다시 잰다: `scripts/qa/english-extract/live.ts`).
+ * 2026-12-08 — 문항의 «figures»(도표 · 그래프 · 그림 상자) 한 줄과 출력 예시의 `"figures":[]` 만 더했다(수학 도형 경로를
+ * 영어 «문제 추출»에 켠 갈래). 🔴 이 판은 시험대로 다시 재지 않았다 — 영역 경계가 흔들리는지 `live.ts` 로 잴 것.
  * 파일 이름은 수학 page-ocr 처럼 JSON 으로 감싸고 `<` `>` 를 이스케이프한다 — 믿을 수 없는 파일 이름이 자료 칸을 닫지 못하게.
  */
 export function buildEnglishPagePrompt(sourceName: string | null): string {
@@ -24,6 +26,7 @@ bbox 도 함께 쓴다(대략이면 된다).
    - 다음 문항 번호 줄이나 다음 공통 발문([n~m] 줄, ※ 줄)이 시작하기 전까지 그 문항에 딸린 인쇄물을 모두 담는다: 발문, 상자 속 주어진 문장·요약문, 지문, (A)(B)(C)(D) 문단, 각주(* 낱말: 뜻), 보기 ①~⑤, (A)(B)(C) 머리줄이 있는 보기 표, 도표·그림.
    - label: 인쇄된 번호를 글자로("5"). 서술형 칸(«<서술형 평가>» 제목 아래, 또는 서술형으로 번호가 다시 1부터 시작하는 곳)의 문항은 "서술형 1" 처럼 쓴다. number 는 인쇄된 번호 숫자다.
    - continues: 번호 줄 없이 단의 맨 위에서 시작해 앞 단(또는 앞 쪽) 아래에서 시작한 문항을 이어 가는 영역만 true 다. 이때 label 은 이어 가는 문항의 번호를 알면 쓰고 모르면 "" 이다. 나머지는 false 다.
+   - figures: 그 문항 영역 안에 인쇄된 도표 · 그래프 · 그림마다 bbox 하나({left, top, width, height}, 쪽 좌표 · 제목 · 범례 · 축 이름까지). 상자 속 글(주어진 문장 · 요약문)과 보기 표는 도형이 아니다. 없으면 [] 다.
 2) groups — 여러 문항이 같이 쓰는, 한 번만 인쇄된 머리.
    - "[3~4] 글의 흐름으로 보아, …" · "[20~21] 다음 글을 읽고 물음에 답하시오." 같은 [n~m] 발문 줄. 그 아래 범위의 첫 문항 번호 줄보다 먼저 인쇄된 공통 지문이 있으면 그 지문까지 한 영역이다. 지문이 없으면 발문 줄만이다.
    - 서술형의 "※ 다음 글을 읽고 … 완성하시오." 처럼 범위 숫자 없이 뒤따르는 여러 문항에 걸리는 안내도 group 이다.
@@ -41,7 +44,7 @@ bbox 도 함께 쓴다(대략이면 된다).
 같은 응답의 detectedGrade 에 자료의 학년을 판별한다. 첨부 이미지와 source-name-data 의 파일명만 근거로 쓴다. grade 는 초1~초6, 중1~중3, 고1~고3 중 하나다. 학교급 없는 '1학년'만으로는 판별하지 않는다. 근거가 없거나 충돌하면 detectedGrade: null 이다. 객체 형식: {"grade":"고1","confidence":"high|medium|low","evidence":"실제로 읽은 근거"}.
 
 표지·빈 쪽처럼 문항이 없으면 problems: [], groups: [] 다. 없는 문항을 만들지 않는다.
-출력 형식(이 형식 하나만): {"detectionOnly":true,"content":"","answer":"","solution":"","warnings":[],"detectedGrade":null,"groups":[{"from":"3","to":"4","continues":false,"lines":["R2","R3"],"bbox":{"left":50,"top":100,"width":400,"height":60}}],"problems":[{"label":"3","number":3,"continues":false,"lines":["R4","R13"],"content":"","answer":"","bbox":{"left":50,"top":170,"width":400,"height":300}}]}
+출력 형식(이 형식 하나만): {"detectionOnly":true,"content":"","answer":"","solution":"","warnings":[],"detectedGrade":null,"groups":[{"from":"3","to":"4","continues":false,"lines":["R2","R3"],"bbox":{"left":50,"top":100,"width":400,"height":60}}],"problems":[{"label":"3","number":3,"continues":false,"lines":["R4","R13"],"content":"","answer":"","bbox":{"left":50,"top":170,"width":400,"height":300},"figures":[]}]}
 warnings 에는 영역을 정하기 어려웠던 곳만 짧게 한국어로 쓴다.
 <source-name-data>${name}</source-name-data>`;
 }

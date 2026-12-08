@@ -8,6 +8,7 @@ import { fractionViewFor } from "./fractionDisplay";
 import {
   STUDIO_QUESTION_TYPES,
   studioFigureLabel,
+  studioFigureOwner,
   visibleStudioWarnings,
   type StudioCrop,
   type StudioFigure,
@@ -157,6 +158,16 @@ export default function StudioReviewPane(props: Props) {
                   onRetry={props.onRetry}
                   cartState={props.cartState}
                   onReflect={props.onReflect}
+                  figureJobs={props.figureJobs}
+                  figureOwner={studioFigureOwner(
+                    props.allCrops,
+                    props.allCrops.findIndex((item) => item.id === crop.id),
+                  )}
+                  onEditFigure={(target, figure) =>
+                    props.onEditFigure(target, figure)
+                  }
+                  onRenderFigure={props.onRenderFigure}
+                  onCancelFigure={props.onCancelFigure}
                 />
               ) : (
                 <ReviewCard

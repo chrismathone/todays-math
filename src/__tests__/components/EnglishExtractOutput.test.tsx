@@ -16,7 +16,10 @@ import EnglishExtractOutput, {
 } from "@/components/english/EnglishExtractOutput";
 import type { StudioProblem } from "@/components/unified/types";
 import { accountSaveStatusText } from "@/components/unified/accountSaveStatus";
-import { englishExtractSample } from "../fixtures/englishExtractSheet";
+import {
+  englishExtractFigureSample,
+  englishExtractSample,
+} from "../fixtures/englishExtractSheet";
 
 vi.mock("@/components/unified/print/useMeasuredPages", () => ({
   useMeasuredPages: (_template: unknown, problems: unknown[]) => ({
@@ -181,6 +184,24 @@ describe("영어 ④ — 수학 ④ 그대로", () => {
     expect(screen.getByLabelText("영어 출력 확인")).toHaveTextContent(
       "1번은 도표 · 그림이 있는 문항입니다. 글로 출력하면 도표가 지면에 나오지 않습니다.",
     );
+  });
+
+  it("도표를 «내부 도형»으로 잘라 둔 문항은 지면에 도형이 실려 알리지 않는다 — 도표가 지문 위에 그려진다", () => {
+    const picked = [...englishExtractSample(), ...englishExtractFigureSample()];
+    open(picked);
+    expect(screen.queryByLabelText("영어 출력 확인")).toBeNull();
+    const chart = document.querySelector<HTMLElement>(
+      '[data-english-extract-question="25"]',
+    )!;
+    const image = chart.querySelector<HTMLImageElement>(
+      "[data-english-extract-figures] img",
+    )!;
+    expect(image.getAttribute("src")).toMatch(/^data:image\/svg\+xml/);
+    expect(
+      image.compareDocumentPosition(
+        chart.querySelector('[aria-label="지문"]')!,
+      ) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 });
 

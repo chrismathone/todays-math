@@ -9,6 +9,9 @@
  *  - 지문은 빈 줄에서 문단(`splitPassageParagraphs`), 문단 사이 10px(`ENGLISH_PARAGRAPH_GAP`) — 대화 줄바꿈은 그대로.
  *  - 보기 줄은 `englishOptionLayout`(번호뿐인 보기는 글 속 번호가 곧 보기). 표 보기는 머리줄 (A)(B) + 칸.
  *  - 배점은 찍지 않는다(D-148 «배점 없음» — 데이터에는 남는다). 정답 · 해설은 없다.
+ *  - 도표 · 그림(2026-12-08 — 수학 도형 경로): ③ 에서 다시 그린 SVG(못 그렸으면 잘라 둔 원본)를 수학 지면 그림
+ *    (`NativeProblem`)과 같은 꼴 · 같은 자(`parseFigureDimensions` · `figureWidthStyle`)로. 자리는 리드 결정
+ *    «발문 → 주어진 문장 → 도표 → 지문 → 각주 → 보기»(요약문 상자는 지문 뒤) — 수능 25번 꼴 · 안내문 모두 그림이 지문 위다.
  * HWPX 는 계산된 글꼴 · `<u>` · 테두리 · 문단(p · li · td)을 읽는다(`hwpxLayout.ts`) — 스타일은 칸에 바로 둔다.
  */
 import type {
@@ -23,6 +26,7 @@ import {
   englishExtractGivenAfterPassage,
   englishExtractOptionTable,
 } from "@/lib/english/extract/sheet";
+import { figureWidthStyle, parseFigureDimensions } from "@/lib/figurePrintSize";
 
 import { EnglishUnderlineText } from "../EnglishPromptText";
 
@@ -155,6 +159,29 @@ function Given({ text }: { text: string }) {
   );
 }
 
+/** 글 모드 문항의 도표 · 그림 — 수학 지면 그림(`NativeProblem`)과 같은 img 꼴 · 같은 폭 자 */
+function Figures({ urls }: { urls: readonly string[] | undefined }) {
+  if (!urls?.length) return null;
+  const dims = parseFigureDimensions(urls.length, null, null, urls);
+  return (
+    <div aria-label="도표" data-english-extract-figures="">
+      {urls.map((url, order) => (
+        // eslint-disable-next-line @next/next/no-img-element -- 지면의 도형(data URL) · 수학 지면 그림과 같은 img
+        <img
+          key={order}
+          src={url}
+          alt="문항 그림"
+          className="mx-auto my-2 block h-auto max-w-full mix-blend-multiply"
+          style={figureWidthStyle(
+            dims[order]?.sourceMm,
+            dims[order]?.maxWidthMm,
+          )}
+        />
+      ))}
+    </div>
+  );
+}
+
 function Options({
   question,
 }: {
@@ -230,7 +257,7 @@ function Options({
   );
 }
 
-/** 글 모드 문항의 본문 — 번호는 템플릿이 찍는다. 발문 → (상자) → 지문 → 각주 → (요약문 상자) → 보기. */
+/** 글 모드 문항의 본문 — 번호는 템플릿이 찍는다. 발문 → (상자) → 도표 → 지문 → 각주 → (요약문 상자) → 보기. */
 export function EnglishExtractQuestion({
   content,
 }: {
@@ -250,6 +277,7 @@ export function EnglishExtractQuestion({
         </p>
       )}
       {!givenAfter && <Given text={question.given} />}
+      <Figures urls={content.figures} />
       <Paragraphs text={question.passage} label="지문" />
       <Notes notes={question.notes} />
       {givenAfter && <Given text={question.given} />}

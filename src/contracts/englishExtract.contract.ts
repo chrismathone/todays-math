@@ -60,6 +60,11 @@ export const englishExtractRegionSchema = z.strictObject({
   lines: z.tuple([z.string().max(8), z.string().max(8)]).nullable(),
   /** 안전장치가 영역 끝에 더 붙인 글줄 수(모델이 보기 ①~⑤ 를 떨군 자리). 0 이 보통이다. */
   attachedLines: z.number().int().min(0).max(200),
+  /**
+   * question 안의 도표 · 그림 상자(쪽 0~1000 · 영역 상자 안으로 자른 것) — 화면은 수학처럼 «내부 도형»으로 두고 ③ 에서
+   * 도형 엔진으로 다시 그린다(2026-12-08). 없으면 칸이 없다 — 이 칸을 넣기 전의 응답 · 저장본도 그대로 읽힌다.
+   */
+  figures: z.array(englishExtractBoxSchema).max(8).optional(),
 });
 export type EnglishExtractRegion = z.infer<typeof englishExtractRegionSchema>;
 

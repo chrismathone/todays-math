@@ -75,10 +75,12 @@ export default function EnglishExtractOutput({
     [next[index], next[target]] = [next[target]!, next[index]!];
     onReorder(next);
   }
-  // 도표 · 그림이 있는 문항을 글로 내면 도표가 빠진다 — 지금은 도표만 따로 잘라 둔 것이 없다
+  // 도표 · 그림이 있는 문항을 글로 내면 도표가 빠진다 — 도표를 «내부 도형»으로 잘라 둔 문항은 지면에 도형이 실린다
+  // (2026-12-08 수학 도형 경로 · `englishExtract.figures`)
   const figureAsText = picked.flatMap((problem, index) =>
     problem.englishExtract?.mode === "text" &&
-    problem.englishExtract.question?.figure
+    problem.englishExtract.question?.figure &&
+    !problem.englishExtract.figures?.length
       ? [index + 1]
       : [],
   );
