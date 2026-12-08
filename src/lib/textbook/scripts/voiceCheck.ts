@@ -113,7 +113,72 @@ const bump = <Key>(counts: Map<Key, number>, key: Key, amount: number) =>
   counts.set(key, (counts.get(key) ?? 0) + amount);
 const roleGroup = (slot: Slot): VoiceGroup =>
   slot === "teacher" ? "teacher" : "student";
-export const DIALOGUE_VOICE_CHECKER_VERSION = 1;
+// 2: 뼈대를 거의 그대로 둔 말씨(unchanged-skeleton · ending-only)를 센다.
+export const DIALOGUE_VOICE_CHECKER_VERSION = 2;
+
+/**
+ * 한 인물 · 한 소단원 · 한 형식에서 뼈대와 글자째 같은 말씨 줄의 비율 문턱.
+ * 2026-12-08 실측(줄 = 그 인물이 그 형식에서 맡은 발화, 같음 = 공백 · NFC 정규화 뒤 일치):
+ * - 원장님 확정 견본 중1 01-01 대화(커밋 7734cdfba, 20명 340줄): 같은 줄 2줄 —
+ *   한 인물 최대 1/18 = 5.6%. 끝만 바꾼 줄까지 합치면 최대 7/18 = 38.9%(teacher-f3).
+ * - 되돌린 Gemini 묶음(커밋 636585b09 의 중1 01-01 강의 ~ 중3 02-03, 인물×형식 780칸):
+ *   같은 줄 비율 20% 초과 554칸(71%) · 10% 초과 624칸(80%) · 끝만 바꾼 줄을 합친
+ *   비율 45% 초과 718칸(92%). 중3 02-01 대화는 300줄 가운데 219줄이 뼈대와 같았다.
+ * 견본의 최대(5.6%)와 넉넉히 떨어진 20% 초과를 막힘, 10% 초과를 신호로 둔다.
+ * 끝맺음만 바꾼 줄은 견본에도 있는 정상 고침이라 막지 않고, 같은 줄과 합쳐
+ * 45% 초과일 때 신호만 낸다(견본 최대 38.9%).
+ */
+export const UNCHANGED_SKELETON_RULE = {
+  blockAbove: 0.2,
+  signalAbove: 0.1,
+  endingOnlySignalAbove: 0.45,
+  // 줄이 적으면 한 줄로 비율이 크게 뛴다. 4줄 이하에서는 막지 않고 신호만 낸다.
+  minLinesToBlock: 5,
+} as const;
+
+/** Whitespace-insensitive NFC form used to tell a voice line from its skeleton line. */
+export const sameAsSkeleton = (base: string, voiced: string) =>
+  squash(base) === squash(voiced);
+const squash = (text: string) =>
+  text.normalize("NFC").replace(/\s+/gu, " ").trim();
+const slotPattern = /\{s[12](?:\|[^}]*)?\}/gu;
+function sentenceWords(markdown: string) {
+  // Math, bold terms and name slots are pinned by other rules, so only the prose is compared.
+  const prose = squash(
+    markdown
+      .replace(/\$[^$]*\$/gu, " ")
+      .replace(/\*\*[^*]*\*\*/gu, " ")
+      .replace(slotPattern, " "),
+  );
+  return prose
+    .split(/(?<=[.?!？！。…])\s+/u)
+    .map((sentence) =>
+      sentence
+        .split(" ")
+        .map((word) => word.replace(/[.,?!？！。…,，:;'"‘’“”]+$/u, ""))
+        .filter(Boolean),
+    )
+    .filter((words) => words.length);
+}
+
+/**
+ * A line that keeps every word of the skeleton but the last word of each sentence:
+ * the ending was swapped, the sentence was not rewritten.
+ */
+export function endingOnlyChange(base: string, voiced: string) {
+  if (sameAsSkeleton(base, voiced)) return false;
+  const a = sentenceWords(base);
+  const b = sentenceWords(voiced);
+  return (
+    a.length > 0 &&
+    a.length === b.length &&
+    a.every(
+      (words, at) =>
+        words.length === b[at].length &&
+        words.slice(0, -1).every((word, i) => word === b[at][i]),
+    )
+  );
+}
 
 function checkLength(
   base: string,
@@ -332,6 +397,35 @@ function checkSectionCounts(
   }
 }
 
+function checkCopies(
+  copies: Map<
+    TextbookCharacterId,
+    { lines: number; same: number[]; ending: number[] }
+  >,
+  issues: Diagnostic[],
+  signals: Diagnostic[],
+) {
+  const rule = UNCHANGED_SKELETON_RULE;
+  const percent = (part: number, whole: number) =>
+    `${Math.round((part / whole) * 100)}%`;
+  for (const [characterId, { lines, same, ending }] of copies) {
+    const ratio = same.length / lines;
+    const where = same.length ? ` (대사 ${same.join(", ")})` : "";
+    const message = `뼈대와 글자째 같은 말씨 ${same.length}/${lines}줄 ${percent(same.length, lines)}${where} — 말씨는 인물마다 새로 씁니다.`;
+    if (ratio > rule.blockAbove && lines >= rule.minLinesToBlock)
+      issues.push({ characterId, code: "unchanged-skeleton", message });
+    else if (ratio > rule.signalAbove)
+      signals.push({ characterId, code: "unchanged-skeleton", message });
+    const near = same.length + ending.length;
+    if (near / lines > rule.endingOnlySignalAbove)
+      signals.push({
+        characterId,
+        code: "ending-only",
+        message: `뼈대와 같거나 끝맺음만 바꾼 말씨 ${near}/${lines}줄 ${percent(near, lines)} (끝만 바꿈 ${ending.length}줄)`,
+      });
+  }
+}
+
 /** Check both role voice sets for one section against its skeleton and approved cards. */
 export function checkDialogueVoices(
   sources: VoiceCheckSources,
@@ -395,6 +489,10 @@ export function checkDialogueVoices(
     });
   }
 
+  const copies = new Map<
+    TextbookCharacterId,
+    { lines: number; same: number[]; ending: number[] }
+  >();
   for (const group of ["teacher", "student"] as const) {
     const data = group === "teacher" ? teacher : student;
     const characters = TEXTBOOK_CHARACTERS.filter(
@@ -452,6 +550,12 @@ export function checkDialogueVoices(
               lineIssue,
               lineSignal,
             );
+            const kept = copies.get(id) ?? { lines: 0, same: [], ending: [] };
+            copies.set(id, kept);
+            kept.lines++;
+            if (sameAsSkeleton(base.markdown, text)) kept.same.push(index);
+            else if (endingOnlyChange(base.markdown, text))
+              kept.ending.push(index);
           }
         }
       }
@@ -473,5 +577,6 @@ export function checkDialogueVoices(
     }
   }
   checkSectionCounts(counts.values(), personas.common.rules, issues, signals);
+  checkCopies(copies, issues, signals);
   return result;
 }

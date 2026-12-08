@@ -259,15 +259,21 @@ function focus(characterId: string, examples: Example[]) {
     },
     readDialoguePersonas(),
   );
+  // 이 도우미는 뼈대를 그대로 말씨로 써서 규칙 하나씩 잰다. 뼈대 복사 셈은
+  // textbookVoiceUnchangedSkeleton.test.ts 가 따로 잰다.
+  const copyCheck = (code: string) =>
+    code === "unchanged-skeleton" || code === "ending-only";
   return {
     issues: result.issues
       .filter(
         (event) => !event.characterId || event.characterId === characterId,
       )
-      .map(({ code }) => code),
+      .map(({ code }) => code)
+      .filter((code) => !copyCheck(code)),
     signals: result.signals
       .filter((event) => event.characterId === characterId)
-      .map(({ code }) => code),
+      .map(({ code }) => code)
+      .filter((code) => !copyCheck(code)),
   };
 }
 

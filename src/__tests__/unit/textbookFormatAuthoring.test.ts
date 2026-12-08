@@ -921,7 +921,12 @@ describe("교재 형식 집필 도구", () => {
         targets.lecture.map(({ id, markdown }) => [id, markdown]),
       ),
     };
-    expect(checkSectionVoice(manuscript, voice, personas).issues).toEqual([]);
+    // 뼈대를 그대로 말씨로 썼으니 뼈대 복사 막힘만 난다(그 셈은 textbookVoiceUnchangedSkeleton.test.ts).
+    expect(
+      checkSectionVoice(manuscript, voice, personas).issues.filter(
+        ({ code }) => code !== "unchanged-skeleton",
+      ),
+    ).toEqual([]);
     voice.lecture[say.blockId] +=
       " 이유가 정말 아주 많이 있으니까 자세하게 다 이야기해 보자.";
     expect(
