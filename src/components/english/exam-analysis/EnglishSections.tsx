@@ -9,6 +9,7 @@ import type { AnalyzedQuestion } from "@/lib/exam-analysis/types";
 import {
   essayRows,
   hardQuestions,
+  hasConfirmedSource,
   sourceRows,
   subtypeRows,
 } from "./englishBreakdown";
@@ -28,11 +29,14 @@ export function EnglishCompositionSections({
   const hard = hardQuestions(qs);
   return (
     <>
-      <BarSection
-        title="출처별 출제 현황"
-        sub="시험지 명시 · AI 추정 · 교사 확인"
-        rows={sourceRows(qs, declaredPoints)}
-      />
+      {/* 확인된 출처가 있을 때만 — AI 추정만으로는 그리지 않는다(원장님 2026-12-08) */}
+      {hasConfirmedSource(qs) && (
+        <BarSection
+          title="출처별 출제 현황"
+          sub="시험지 명시 · 교사 확인"
+          rows={sourceRows(qs, declaredPoints)}
+        />
+      )}
       {/* 세부 유형 · 어려운 문항은 두 단으로 — 한 단이면 오른쪽이 비었다(원장님 2026-12-08) */}
       <div className={e.pair}>
         <BarSection

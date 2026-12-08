@@ -105,6 +105,17 @@ describe("문항별 분석 — 피드백 칸", () => {
       expect(cell).toHaveAttribute("colspan", "8");
   });
 
+  it("🔴 수학 표는 그대로 — 번호 칸은 번호만 · 행 아래 줄 · 머리 단추가 없다(영어의 덧붙임은 기본 꺼짐)", () => {
+    renderTable();
+    const table = screen.getByRole("table");
+    // 묶음 줄 둘 + 문항 둘 — 행 아래 줄이 없다
+    expect(table.querySelectorAll("tbody tr")).toHaveLength(4);
+    const first = table.querySelector("tbody tr:not([data-f]) td")!;
+    expect(first.textContent).toBe("1");
+    const card = screen.getByRole("region", { name: "문항별 분석" });
+    expect(card.querySelector(":scope > div:first-child button")).toBeNull();
+  });
+
   it("받는 곳이 없으면(시험지 · 분석 모름) 칸을 그리지 않는다", () => {
     renderTable(false);
     expect(

@@ -268,6 +268,22 @@ export function parseEnglishQuestionAnalysisFromAI(
   return result;
 }
 
+/**
+ * 확인된 출처인가 — 시험지 명시 · 교사 확인만. 🔴 AI 추정(`estimated`)은 미확인과 같다(원장님 2026-12-08 «외부 지문 · AI 추정인데,
+ * 이건 그냥 없어도 될 듯 — 교과서를 전부 넣지 않는 이상 다 이렇게 나올 거 같네»). 저장된 값은 그대로 두고 화면 · 집계 · 규칙 · 총평
+ * 바탕이 이 함수로 거른다. 값은 문자열로 읽는다(라벨 표 밖의 값도 같은 판정).
+ */
+export function isConfirmedSource(source: {
+  kind: string;
+  verification: string;
+}): boolean {
+  return (
+    source.kind !== "unknown" &&
+    (source.verification === "printed" ||
+      source.verification === "teacher_verified")
+  );
+}
+
 export function difficultyBasis(
   q: Pick<
     AnalyzedQuestion,
@@ -319,9 +335,10 @@ export function buildEnglishEvidenceBreakdown(
   >();
   for (const q of questions) {
     const a = readEnglishQuestionAnalysis(q.english_analysis);
+    const confirmed = isConfirmedSource(a.source);
     const label =
       axis === "source"
-        ? a.source.verification !== "unverified" && a.source.kind !== "unknown"
+        ? confirmed
           ? SOURCE_LABELS[a.source.kind]
           : "미확인"
         : a.subtype
@@ -335,7 +352,8 @@ export function buildEnglishEvidenceBreakdown(
       verifications: {},
     };
     const value = points(q.points);
-    const state = a.source.verification;
+    // AI 추정은 미확인으로 센다(isConfirmedSource)
+    const state = confirmed ? a.source.verification : "unverified";
     b.verifications[state] = (b.verifications[state] ?? 0) + 1;
     b.count++;
     b.points += value ?? 0;

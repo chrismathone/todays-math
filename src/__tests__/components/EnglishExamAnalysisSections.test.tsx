@@ -238,13 +238,15 @@ describe("기본 분석 — 영어 절(계획 §6.4 · §6.5)", () => {
     ).toBeInTheDocument();
   });
 
-  it("출처별 — 갈래 · 확인 상태 / 세부 유형별 — 배점 / 어려운 문항 — 번호 · 세부 유형 · 까닭", async () => {
+  it("출처별 — 확인된 출처만(AI 추정은 미확인) / 세부 유형별 — 배점 / 어려운 문항 — 번호 · 세부 유형 · 까닭", async () => {
     await openPaper();
     const src = screen.getByRole("region", { name: "출처별 출제 현황" });
-    expect(within(src).getByText("교과서")).toBeInTheDocument();
     expect(within(src).getByText("학력평가·모의고사")).toBeInTheDocument();
-    expect(within(src).getByText(/AI 추정 1 · 1번/)).toBeInTheDocument();
     expect(within(src).getByText(/시험지 명시 1 · 2번/)).toBeInTheDocument();
+    // 🔴 1번(AI 추정 교과서)은 «미확인»에 든다 — «교과서» 막대 · «AI 추정» 글자가 없다
+    expect(within(src).queryByText("교과서")).not.toBeInTheDocument();
+    expect(within(src).getByText(/1, 3번/)).toBeInTheDocument();
+    expect(src.textContent).not.toMatch(/AI 추정/);
     const sub = screen.getByRole("region", { name: "세부 유형별 출제 현황" });
     expect(within(sub).getByText("문장 속 어법 오류")).toBeInTheDocument();
     expect(within(sub).getAllByText("5점")).toHaveLength(3);
@@ -260,6 +262,28 @@ describe("기본 분석 — 영어 절(계획 §6.4 · §6.5)", () => {
       "2번5단계문장 속 어법 오류숨은 뜻",
       "3번4단계조건 영작조건 영작",
     ]);
+  });
+
+  it("🔴 확인된 출처(시험지 명시 · 교사 확인)가 한 문항도 없으면 «출처별 출제 현황» 절을 그리지 않는다", async () => {
+    await openPaper((c) => {
+      if (c.method !== "GET" || c.url !== `${API}/p1`) return undefined;
+      const d = detail();
+      d.analysis!.questions = d.analysis!.questions.map((x) =>
+        x.question_number === 2
+          ? {
+              ...x,
+              english_analysis: ev({ subtype: "grammar_error" }) as never,
+            }
+          : x,
+      );
+      return ok({ data: d });
+    });
+    expect(
+      screen.queryByRole("region", { name: "출처별 출제 현황" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "세부 유형별 출제 현황" }),
+    ).toBeInTheDocument();
   });
 
   it("서술형 절에 세부 유형 · 조건 · 배점 목록", async () => {
@@ -327,8 +351,132 @@ describe("기본 분석 — 영어 절(계획 §6.4 · §6.5)", () => {
   });
 });
 
-describe("문항 근거 분석표 · 편집(4단계 앞당김 — mathlab H1)", () => {
-  it("표에 주 출처 · 확인 상태 — [확인·수정]으로 출처를 고치면 «교사 확인»으로 영어 API 에 보낸다", async () => {
+describe("문항별 분석에 합친 근거(원장님 2026-12-08 «문항별 분석과 병합»)", () => {
+  const qTable = () =>
+    within(
+      screen
+        .getByRole("region", { name: "문항별 분석" })
+        .querySelector("table")!,
+    );
+  const rowOf = (no: string) =>
+    screen
+      .getByRole("cell", { name: new RegExp(`^${no}번 · `) })
+      .closest("tr")!;
+
+  it("따로 서던 «출처·세부 유형·채점 조건» 표 · «분석 근거·조건 보기»가 없다 · 칸은 문항·배점 · 세부 유형 · 출처", async () => {
+    await openPaper();
+    expect(
+      screen.queryByRole("region", { name: "출처·세부 유형·채점 조건" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("table", { name: "영어 문항 근거 분석" }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText("분석 근거·조건 보기")).not.toBeInTheDocument();
+    expect(
+      qTable()
+        .getAllByRole("columnheader")
+        .map((h) => h.textContent),
+    ).toEqual([
+      "문항·배점",
+      "난이도",
+      "유형",
+      "능력",
+      "단원",
+      "세부 유형",
+      "출처",
+      "신뢰도",
+      "피드백",
+    ]);
+    // 묶음 줄은 칸 수만큼 걸친다
+    for (const cell of screen
+      .getByRole("region", { name: "문항별 분석" })
+      .querySelectorAll("tr[data-f] td"))
+      expect(cell).toHaveAttribute("colspan", "9");
+  });
+
+  it("번호와 배점은 한 줄 «1번 · 5점» · 세부 유형 아래 요구 사고 · 출처는 확인된 것만(AI 추정은 «—»)", async () => {
+    await openPaper();
+    const no1 = screen.getByRole("cell", { name: /^1번 · / });
+    expect(no1.textContent).toContain("1번 · 5점");
+    expect(no1.querySelector("br")).toBeNull();
+    const r1 = within(rowOf("1"));
+    expect(r1.getByText("주제·제목·요지")).toBeInTheDocument();
+    expect(rowOf("1").textContent).not.toMatch(/AI 추정|교과서/);
+    expect(r1.getByText("—")).toBeInTheDocument();
+    expect(
+      within(rowOf("2")).getByText(
+        "학력평가·모의고사 · 2025 6월 학력평가 · 31번 · 시험지 명시",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("행 아래 한 줄 — 서술형 조건 · 인쇄된 채점 기준만 · 다음 연습 · 핵심 단어 칩 · [확인·수정]", async () => {
+    await openPaper((c) => {
+      if (c.method !== "GET" || c.url !== `${API}/p1`) return undefined;
+      const d = detail();
+      d.analysis!.questions = d.analysis!.questions.map((x) =>
+        x.question_number === 3
+          ? {
+              ...x,
+              english_analysis: ev({
+                subtype: "conditional_writing",
+                writing_conditions: ["7단어", "관계대명사 사용"],
+                scoring_criteria: "어순 2점",
+                scoring_source: "시험지 하단",
+                next_practice: "조건 번호 매기기",
+              }) as never,
+            }
+          : x.question_number === 2
+            ? {
+                ...x,
+                english_analysis: ev({
+                  subtype: "grammar_error",
+                  scoring_criteria: "AI 가 지어낸 기준",
+                }) as never,
+              }
+            : x,
+      );
+      return ok({ data: d });
+    });
+    const line3 = screen.getByRole("group", { name: "3번 근거" });
+    expect(line3.textContent).toContain("서술형 조건7단어 · 관계대명사 사용");
+    expect(line3.textContent).toContain("채점 기준어순 2점");
+    expect(line3.textContent).toContain("다음 연습조건 번호 매기기");
+    expect(
+      within(line3).getByRole("button", { name: "3번 확인·수정" }),
+    ).toBeInTheDocument();
+    // 인쇄 출처 없는 채점 기준은 싣지 않는다
+    expect(
+      screen.getByRole("group", { name: "2번 근거" }).textContent,
+    ).not.toMatch(/AI 가 지어낸 기준/);
+    const line1 = screen.getByRole("group", { name: "1번 근거" });
+    expect(
+      within(line1).getByLabelText("1번 핵심 단어 · 구문").textContent,
+    ).toBe("however그러나too ~ to너무 ~해서");
+  });
+
+  it("«분석표 복사»는 «문항별 분석» 머리에 있다 — 추정 출처는 «미확인»으로 복사한다", async () => {
+    const writeText = vi.fn<(text: string) => Promise<void>>(async () => {});
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true,
+    });
+    await openPaper();
+    const card = within(screen.getByRole("region", { name: "문항별 분석" }));
+    fireEvent.click(card.getByRole("button", { name: "분석표 복사" }));
+    expect(
+      await card.findByText("문항 분석표를 복사했습니다"),
+    ).toBeInTheDocument();
+    const text = writeText.mock.calls[0]![0];
+    const [head, row1] = text.split("\n");
+    expect(head).toContain("난이도");
+    expect(head).not.toContain("난도");
+    expect(row1!.split("\t")[2]).toBe("미확인");
+    // 1번의 추정 갈래(교과서)가 어디에도 실리지 않는다
+    expect(row1).not.toMatch(/교과서/);
+  });
+
+  it("[확인·수정]은 그 행에서 편집기를 연다 — 출처를 고치면 «교사 확인»으로 영어 API 에 보내고 출처 칸에 선다", async () => {
     await openPaper((c) =>
       c.method === "PATCH" && c.url === `${API}/p1/questions/1`
         ? ok({
@@ -351,18 +499,11 @@ describe("문항 근거 분석표 · 편집(4단계 앞당김 — mathlab H1)", 
           })
         : undefined,
     );
-    const panel = () =>
-      within(screen.getByRole("table", { name: "영어 문항 근거 분석" }));
-    expect(panel().getByText("교과서 · AI 추정")).toBeInTheDocument();
-    expect(
-      panel().getByText(
-        "학력평가·모의고사 · 2025 6월 학력평가 · 31번 · 시험지 명시",
-      ),
-    ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "1번 확인·수정" }));
-    const form = within(
-      screen.getByRole("form", { name: "1번 문항 근거 수정" }),
-    );
+    const formEl = screen.getByRole("form", { name: "1번 문항 근거 수정" });
+    // 편집기는 1번 행 바로 아래 줄 안에 선다
+    expect(rowOf("1").nextElementSibling!.contains(formEl)).toBe(true);
+    const form = within(formEl);
     fireEvent.change(form.getByRole("combobox", { name: "주 출처" }), {
       target: { value: "workbook" },
     });
@@ -390,7 +531,7 @@ describe("문항 근거 분석표 · 편집(4단계 앞당김 — mathlab H1)", 
       }),
     );
     expect(
-      await panel().findByText("부교재 · 부교재 3과 · 교사 확인"),
+      await within(rowOf("1")).findByText("부교재 · 부교재 3과 · 교사 확인"),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("form", { name: "1번 문항 근거 수정" }),
@@ -419,6 +560,27 @@ describe("문항 근거 분석표 · 편집(4단계 앞당김 — mathlab H1)", 
     expect(
       await form.findByText("소문항 배점 합계가 문항 배점과 일치해야 합니다"),
     ).toBeInTheDocument();
+  });
+
+  it("확인된 출처가 한 문항도 없으면 «출처» 칸을 뺀다", async () => {
+    await openPaper((c) => {
+      if (c.method !== "GET" || c.url !== `${API}/p1`) return undefined;
+      const d = detail();
+      d.analysis!.questions = d.analysis!.questions.map((x) =>
+        x.question_number === 2
+          ? {
+              ...x,
+              english_analysis: ev({ subtype: "grammar_error" }) as never,
+            }
+          : x,
+      );
+      return ok({ data: d });
+    });
+    expect(
+      qTable()
+        .getAllByRole("columnheader")
+        .map((h) => h.textContent),
+    ).not.toContain("출처");
   });
 });
 

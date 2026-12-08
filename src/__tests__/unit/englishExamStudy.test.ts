@@ -284,7 +284,7 @@ describe("이 시험이 요구한 것 → 공부법", () => {
         source: {
           kind: "textbook",
           evidence: "레슨 2 본문",
-          verification: "estimated",
+          verification: "printed",
         },
         ...extra,
       }) as never,
@@ -334,6 +334,20 @@ describe("이 시험이 요구한 것 → 공부법", () => {
       }) as never,
     });
     expect(buildEnglishRequirements([unverified])).toEqual([]);
+    // 🔴 AI 추정도 세지 않는다(원장님 2026-12-08 «교과서를 전부 넣지 않는 이상 다 이렇게 나올 거 같네»)
+    const estimated = (n: number) =>
+      q(n, {
+        english_analysis: ev({
+          source: {
+            kind: "textbook",
+            evidence: "레슨 2 본문",
+            verification: "estimated",
+          },
+        }) as never,
+      });
+    expect(
+      buildEnglishRequirements([estimated(1), estimated(2), estimated(3)]),
+    ).toEqual([]);
     const en = (n: number) =>
       q(n, { english_analysis: ev({ option_language: "english" }) as never });
     const r = buildEnglishRequirements([en(1), en(2), en(3), q(4), q(5)]);
@@ -431,11 +445,20 @@ describe("서술형 대비 · 이 시험의 성격 · 능력 축 문항 번호",
           source: {
             kind: "external",
             evidence: "범위 밖",
+            verification: "printed",
+          },
+        }) as never,
+      }),
+      // AI 추정은 미확인으로 센다
+      q(2, {
+        english_analysis: ev({
+          source: {
+            kind: "textbook",
+            evidence: "레슨 1 소재",
             verification: "estimated",
           },
         }) as never,
       }),
-      q(2),
       q("서술형1", { question_format: "essay", points: 10 }),
       q(4),
     ])!;

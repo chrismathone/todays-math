@@ -17,6 +17,7 @@ import { roundPoints, sumPoints } from "../../shared/points";
 import { isEssay } from "../../shared/question-format";
 import type { AnalyzedQuestion } from "../../types";
 import {
+  isConfirmedSource,
   readEnglishQuestionAnalysis,
   SOURCE_LABELS,
   SUBTYPE_LABELS,
@@ -54,8 +55,8 @@ function judge(
   const { a, q } = r;
   switch (signal.field) {
     case "source": {
-      const known =
-        a.source.verification !== "unverified" && a.source.kind !== "unknown";
+      // 확인된 출처만 안다 — AI 추정은 세지 않는다(원장님 2026-12-08)
+      const known = isConfirmedSource(a.source);
       return { known, hit: known && signal.in.includes(a.source.kind) };
     }
     case "transformation": {
@@ -268,8 +269,7 @@ export function buildEnglishExamProfile(
   const counts = new Map<string, number>();
   let sourceUnknown = 0;
   for (const { a } of reads) {
-    if (a.source.verification === "unverified" || a.source.kind === "unknown")
-      sourceUnknown++;
+    if (!isConfirmedSource(a.source)) sourceUnknown++;
     else {
       const label = SOURCE_LABELS[a.source.kind];
       counts.set(label, (counts.get(label) ?? 0) + 1);
