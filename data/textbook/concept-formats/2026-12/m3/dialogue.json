@@ -3388,6 +3388,3053 @@
           "markdown": "밑변이 $7$, 빗변이 $25$인 직각삼각형을 그리면 높이는 $\\sqrt{25^2-7^2}=24$예요. 그래서 $\\sin A=\\frac{24}{25}$이고, $\\angle B$에서는 높이와 밑변이 바뀌니 $\\tan B=\\frac{7}{24}$예요. 세 변을 $3$배로 늘여도 닮음이라 $\\sin A$는 $\\frac{24}{25}$ 그대로예요."
         }
       ]
+    },
+    "04-03": {
+      "sectionSha256": "87d73ffbc803a8ca03ad22fc1831238710405d42f377762306296fb02d13aefe",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "최댓값과 최솟값은 무엇일까?",
+          "covers": [],
+          "markdown": "지난 시간에 $y=-2(x+2)^2+2$에서 $-2(x+2)^2$은 $0$ 이하라 $y$의 값은 $2$보다 클 수 없다고 했지. 판서는 이 그래프와 $y=(x-5)^2-3$의 그래프를 한 좌표평면에 그린 거야. 두 그래프에서 $y$의 값이 어떻게 되는지 말해 볼래?"
+        },
+        {
+          "turnId": 2,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "최댓값과 최솟값은 무엇일까?",
+          "covers": [],
+          "markdown": "**이차함수의 최댓값과 최솟값**\n\n$y=-2(x+2)^2+2$, $y=(x-5)^2-3$의 그래프",
+          "figure": "f1"
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "최댓값과 최솟값은 무엇일까?",
+          "covers": [],
+          "markdown": "$y=-2(x+2)^2+2$는 $x=-2$일 때 $y$의 값이 $2$가 되고 그보다 커지지 않아요. $y=(x-5)^2-3$은 아래로 볼록하니까 반대로 가장 작은 값이 있을 것 같아요."
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "최댓값과 최솟값은 무엇일까?",
+          "covers": [
+            "m3-04-03-c1",
+            "m3-04-03-c2",
+            "m3-04-03-xc2",
+            "m3-04-03-xc14"
+          ],
+          "markdown": "맞아. 함수의 함숫값 가운데 가장 큰 값을 그 함수의 **최댓값**, 가장 작은 값을 **최솟값**이라고 해. $y=-2(x+2)^2+2$는 함숫값이 모두 $2$ 이하이고 $x=-2$일 때 실제로 $2$가 되니 최댓값은 $2$야. 모두 그 수 이하이고 실제로 그 수가 되는 $x$의 값이 있어야 최댓값이지. $x$의 범위가 실수 전체일 때 위로 볼록한 포물선은 꼭짓점이 가장 높은 점이라 꼭짓점의 $y$좌표가 최댓값이야."
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "최댓값과 최솟값은 무엇일까?",
+          "covers": [],
+          "markdown": "그럼 $y=(x-5)^2-3$은 꼭짓점이 가장 낮은 점이니까 최솟값은 $5$인가요?"
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "최댓값과 최솟값은 무엇일까?",
+          "covers": [
+            "m3-04-03-o1",
+            "m3-04-03-xc5",
+            "m3-04-03-xc1",
+            "m3-04-03-xc6",
+            "m3-04-03-a1"
+          ],
+          "markdown": "$5$는 꼭짓점의 $x$좌표야. $(x-5)^2$은 $0$ 이상이라 $y$는 $-3$ 이상이고, $x=5$일 때 $(x-5)^2$이 $0$이 되어 $y=-3$이야. 그래서 최솟값은 $-3$이고, 그 값을 갖게 하는 $x$의 값이 $5$야. 최솟값은 함숫값, 곧 가장 낮은 점의 $y$좌표이고 함숫값은 모두 최솟값 이상이지."
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "최댓값과 최솟값은 무엇일까?",
+          "covers": [],
+          "markdown": "$y=(x-5)^2-3$의 최댓값은 얼마예요?"
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "최댓값과 최솟값은 무엇일까?",
+          "covers": [
+            "m3-04-03-c4",
+            "m3-04-03-xo2",
+            "m3-04-03-xc8"
+          ],
+          "markdown": "없어. $x$의 범위가 실수 전체일 때 $x$가 $5$에서 멀어질수록 $y$의 값은 끝없이 커져. $x=105$이면 $y=9997$인 것처럼, 어떤 수를 최댓값이라고 해도 그보다 큰 함숫값이 있지. 아래로 볼록한 그래프는 위로 끝없이 올라가니 최댓값이 없고, 같은 까닭으로 위로 볼록한 $y=-2(x+2)^2+2$는 아래로 끝없이 내려가 최솟값이 없어. 그래서 $x$의 범위가 실수 전체이면 이차함수는 최댓값과 최솟값 가운데 하나만 가져."
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "최댓값과 최솟값은 무엇일까?",
+          "covers": [],
+          "markdown": "식이 $y=a(x-p)^2+q$ 꼴이면 바로 알 수 있겠네요?"
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "최댓값과 최솟값은 무엇일까?",
+          "covers": [
+            "m3-04-03-c3",
+            "m3-04-03-xc7"
+          ],
+          "markdown": "그래. $x$의 범위가 실수 전체일 때 $y=a(x-p)^2+q$ ($a\\neq0$)에서 $(x-p)^2$은 $0$ 이상이고 $x=p$일 때만 $0$이야. 그래서 $a>0$이면 $y$는 $q$ 이상이라 $x=p$에서 최솟값 $q$를 갖고, $a<0$이면 $y$는 $q$ 이하라 $x=p$에서 최댓값 $q$를 가져."
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "일반형으로 주어진 이차함수의 최댓값과 최솟값은?",
+          "covers": [],
+          "markdown": "이번엔 $y=-x^2-8x-10$처럼 일반형으로 주어진 이차함수를 보자. 최댓값이 있을까?"
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "일반형으로 주어진 이차함수의 최댓값과 최솟값은?",
+          "covers": [],
+          "markdown": "$x^2$의 계수가 음수라 위로 볼록하니까 최댓값이 있어요. 상수항 $-10$이 최댓값인가요?"
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "일반형으로 주어진 이차함수의 최댓값과 최솟값은?",
+          "covers": [
+            "m3-04-03-c5",
+            "m3-04-03-a2"
+          ],
+          "markdown": "상수항 $-10$은 $x=0$일 때의 함숫값일 뿐이야. 일반형은 표준형으로 고친 뒤 꼭짓점의 $y$좌표를 읽어. $x^2$의 계수 $-1$로 앞의 두 항을 묶고, 괄호 안에서 $8$의 절반의 제곱 $16$을 더하고 빼. 괄호 안에서 뺀 $16$은 밖으로 나오면서 $-1$이 곱해지니 부호에 조심해."
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "example",
+          "lessonTitle": "일반형으로 주어진 이차함수의 최댓값과 최솟값은?",
+          "covers": [],
+          "markdown": "$y=-(x^2+8x+16-16)-10=-(x+4)^2+16-10=-(x+4)^2+6$이에요. 그럼 최댓값은 $6$이에요."
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "일반형으로 주어진 이차함수의 최댓값과 최솟값은?",
+          "covers": [],
+          "markdown": "그 최댓값은 $x=4$일 때 갖는 거죠?"
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "일반형으로 주어진 이차함수의 최댓값과 최솟값은?",
+          "covers": [
+            "m3-04-03-o2",
+            "m3-04-03-c5"
+          ],
+          "markdown": "괄호 안이 $0$이 되는 $x$를 찾아야 해. $x+4=0$이니 $x=-4$에서 최댓값 $6$을 가져. $x=4$를 넣으면 $-(4+4)^2+6=-58$이야. 정리하면 $x$의 범위가 실수 전체일 때, 일반형은 표준형으로 고쳐 꼭짓점의 $y$좌표를 읽고, 그 값은 이차항의 계수가 음수이면 최댓값, 양수이면 최솟값이야."
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "일반형으로 주어진 이차함수의 최댓값과 최솟값은?",
+          "covers": [],
+          "markdown": "아래로 볼록할 때도 상수항이 최솟값은 아니겠네요?"
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "일반형으로 주어진 이차함수의 최댓값과 최솟값은?",
+          "covers": [
+            "m3-04-03-o3",
+            "m3-04-03-xc10"
+          ],
+          "markdown": "그래. 처음의 $y=(x-5)^2-3$을 전개하면 $y=x^2-10x+22$라 상수항은 $22$인데 최솟값은 $-3$이야. $a>0$일 때 $y=ax^2+bx+c$에서 $c$는 $x=0$일 때의 함숫값이고 최솟값은 모든 함숫값보다 작거나 같아. $x$의 범위가 실수 전체이면 $x=0$도 그 범위에 들어 있으니, 최솟값은 $c$보다 클 수 없어. 꼭짓점의 $x$좌표가 $0$일 때만 둘이 같지."
+        },
+        {
+          "turnId": 19,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "최댓값과 최솟값을 어디에 쓸까?",
+          "covers": [],
+          "markdown": "**최댓값 · 최솟값의 활용**\n\n길이 $28\\,\\mathrm{cm}$인 철사를 남김없이 구부려 만든 직사각형\n\n가로 $x\\,\\mathrm{cm}$",
+          "figure": "f2"
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "최댓값과 최솟값을 어디에 쓸까?",
+          "covers": [],
+          "markdown": "판서의 직사각형은 둘레가 철사의 길이와 같고, 가로만 $x\\,\\mathrm{cm}$로 적어 두었어. 넓이가 가장 크려면 가로를 얼마로 해야 할까?"
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "최댓값과 최솟값을 어디에 쓸까?",
+          "covers": [],
+          "markdown": "가로와 세로의 합이 $14\\,\\mathrm{cm}$니까 세로는 $(14-x)\\,\\mathrm{cm}$예요. 가로와 세로는 모두 양수라 $x>0$, $14-x>0$에서 $0<x<14$이고, 넓이를 $y\\,\\mathrm{cm}^2$라 하면 $y=x(14-x)$예요."
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "최댓값과 최솟값을 어디에 쓸까?",
+          "covers": [
+            "m3-04-03-c6"
+          ],
+          "markdown": "좋아. 범위를 먼저 정했으니 이 범위에서 넓이가 가장 큰 $x$를 찾는 거지. 표준형으로 고쳐 볼래?"
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "최댓값과 최솟값을 어디에 쓸까?",
+          "covers": [],
+          "markdown": "$y=-x^2+14x=-(x^2-14x+49-49)=-(x-7)^2+49$예요. 위로 볼록하니까 $x=7$에서 최댓값 $49$를 가져요."
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "최댓값과 최솟값을 어디에 쓸까?",
+          "covers": [
+            "m3-04-03-c6",
+            "m3-04-03-xc17",
+            "m3-04-03-a3"
+          ],
+          "markdown": "맞아. $x=7$은 $0<x<14$ 안에 있어 실제로 될 수 있는 값이니, 가로가 $7\\,\\mathrm{cm}$일 때 넓이가 $49\\,\\mathrm{cm}^2$로 가장 커. 이때 세로도 $14-7=7$이라 정사각형이야. 둘레가 정해진 직사각형은 가로를 $x$로 놓아 넓이를 $x$의 이차함수로 나타내면, 넓이가 가장 클 때 가로와 세로가 같아."
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "최댓값과 최솟값을 어디에 쓸까?",
+          "covers": [],
+          "markdown": "마무리로 $y=x^2-12x+29$의 최댓값과 최솟값을 구하고, 그 값을 갖게 하는 $x$의 값을 까닭과 함께 말해 볼래?"
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "최댓값과 최솟값을 어디에 쓸까?",
+          "covers": [],
+          "markdown": "$y=x^2-12x+36-36+29=(x-6)^2-7$이에요. $x^2$의 계수가 양수라 아래로 볼록하니 $x=6$에서 최솟값 $-7$을 갖고, 위로 끝없이 올라가니 최댓값은 없어요."
+        }
+      ]
+    },
+    "05-02": {
+      "sectionSha256": "ab5184d77084e576c6dfc0c79a773f7e743d983c9bd38c7b8ef8b4b33efb8e10",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "$30^\\circ$, $45^\\circ$, $60^\\circ$의 삼각비는 어떻게 구할까?",
+          "covers": [],
+          "markdown": "한 예각의 크기가 같은 직각삼각형은 크기와 상관없이 그 각의 삼각비가 같았지. 그러면 $30^\\circ$, $45^\\circ$, $60^\\circ$의 삼각비는 그 각을 가진 직각삼각형 하나만 찾으면 돼. 판서의 두 도형에서 찾아볼까?"
+        },
+        {
+          "turnId": 2,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "$30^\\circ$, $45^\\circ$, $60^\\circ$의 삼각비는 어떻게 구할까?",
+          "covers": [],
+          "markdown": "**특수한 각의 삼각비를 얻는 도형**\n\n(가) 한 변의 길이가 $2$인 정사각형 $ABCD$와 대각선 $\\overline{AC}$\n\n(나) 한 변의 길이가 $4$인 정삼각형 $PQR$과 $P$에서 $\\overline{QR}$에 내린 수선 $\\overline{PH}$",
+          "figure": "f1"
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "$30^\\circ$, $45^\\circ$, $60^\\circ$의 삼각비는 어떻게 구할까?",
+          "covers": [],
+          "markdown": "(가)는 대각선이 정사각형을 반으로 나눠서, 두 예각이 $45^\\circ$인 직각이등변삼각형 $ABC$가 생겨요."
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "$30^\\circ$, $45^\\circ$, $60^\\circ$의 삼각비는 어떻게 구할까?",
+          "covers": [
+            "m3-05-02-c7",
+            "m3-05-02-xc16"
+          ],
+          "markdown": "맞아. $45^\\circ$의 삼각비는 정사각형을 대각선으로 잘라 만든 이 직각이등변삼각형에서 구해. 빗변은 피타고라스 정리로 $\\overline{AC}=\\sqrt{2^2+2^2}=2\\sqrt{2}$야."
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "$30^\\circ$, $45^\\circ$, $60^\\circ$의 삼각비는 어떻게 구할까?",
+          "covers": [
+            "m3-05-02-c1",
+            "m3-05-02-xc2"
+          ],
+          "markdown": "그러면 $\\sin 45^\\circ=\\frac{2}{2\\sqrt{2}}=\\frac{\\sqrt{2}}{2}$예요. $45^\\circ$와 마주 보는 변과 붙은 변이 같으니 $\\cos 45^\\circ$도 같은 값이고요."
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "$30^\\circ$, $45^\\circ$, $60^\\circ$의 삼각비는 어떻게 구할까?",
+          "covers": [
+            "m3-05-02-c3",
+            "m3-05-02-o2",
+            "m3-05-02-xc3"
+          ],
+          "markdown": "그래. 두 변이 같으니 $\\tan 45^\\circ=\\frac{2}{2}=1$이야. 이 값은 빗변의 길이를 몰라도 알 수 있어. 한 예각이 $45^\\circ$인 직각삼각형은 직각이등변삼각형이라, 마주 보는 변과 붙은 변의 비가 언제나 $1$이거든."
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "$30^\\circ$, $45^\\circ$, $60^\\circ$의 삼각비는 어떻게 구할까?",
+          "covers": [],
+          "markdown": "(나)는 정삼각형이라 직각이 없잖아요. 여기서는 어떻게 해요?"
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "$30^\\circ$, $45^\\circ$, $60^\\circ$의 삼각비는 어떻게 구할까?",
+          "covers": [
+            "m3-05-02-c7",
+            "m3-05-02-xc15"
+          ],
+          "markdown": "수선 $\\overline{PH}$가 정삼각형을 반으로 잘라 직각삼각형 $PQH$를 만들어. 이 수선은 $\\overline{QR}$을 이등분하고 $\\angle P$를 $30^\\circ$씩 둘로 나누니까 $\\overline{QH}=2$, $\\angle QPH=30^\\circ$, $\\angle Q=60^\\circ$야. 남은 변은 $\\overline{PH}=\\sqrt{4^2-2^2}=2\\sqrt{3}$이지."
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "example",
+          "lessonTitle": "$30^\\circ$, $45^\\circ$, $60^\\circ$의 삼각비는 어떻게 구할까?",
+          "covers": [
+            "m3-05-02-c1",
+            "m3-05-02-o1",
+            "m3-05-02-xc1"
+          ],
+          "markdown": "그럼 $30^\\circ$와 마주 보는 $\\overline{QH}$가 빗변 $\\overline{PQ}$의 절반이라 $\\sin 30^\\circ=\\frac{2}{4}=\\frac{1}{2}$이에요. $\\angle Q$를 기준각으로 보면 $\\overline{QH}$가 붙은 변이라서 $\\cos 60^\\circ=\\frac{2}{4}=\\frac{1}{2}$로 같은 값이네요."
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "$30^\\circ$, $45^\\circ$, $60^\\circ$의 삼각비는 어떻게 구할까?",
+          "covers": [
+            "m3-05-02-c1",
+            "m3-05-02-c3",
+            "m3-05-02-a1",
+            "m3-05-02-o1",
+            "m3-05-02-xc4",
+            "m3-05-02-xc5",
+            "m3-05-02-xc8"
+          ],
+          "markdown": "잘 봤어. $\\sin 30^\\circ$와 $\\cos 60^\\circ$는 같은 변을 같은 빗변으로 나눈 값이라 같아. 나머지도 구하면 $\\cos 30^\\circ=\\frac{2\\sqrt{3}}{4}=\\frac{\\sqrt{3}}{2}$, $\\tan 30^\\circ=\\frac{2}{2\\sqrt{3}}=\\frac{\\sqrt{3}}{3}$, $\\sin 60^\\circ=\\frac{2\\sqrt{3}}{4}=\\frac{\\sqrt{3}}{2}$, $\\tan 60^\\circ=\\frac{2\\sqrt{3}}{2}=\\sqrt{3}$이야."
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "$30^\\circ$, $45^\\circ$, $60^\\circ$의 삼각비는 어떻게 구할까?",
+          "covers": [],
+          "markdown": "각이 $30^\\circ$에서 $60^\\circ$로 $2$배가 됐으니, $\\cos 60^\\circ$는 $\\cos 30^\\circ+\\cos 30^\\circ$로 구해도 되지 않아요?"
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "$30^\\circ$, $45^\\circ$, $60^\\circ$의 삼각비는 어떻게 구할까?",
+          "covers": [
+            "m3-05-02-a2",
+            "m3-05-02-xc7",
+            "m3-05-02-xc11"
+          ],
+          "markdown": "값으로 견줘 봐. $\\cos 30^\\circ+\\cos 30^\\circ=\\sqrt{3}$인데 $\\cos 60^\\circ=\\frac{1}{2}$이라 오히려 작아. 예각의 삼각비는 각마다 정해지는 하나의 수라서 더할 때는 값끼리 더하고, 각이 $2$배가 된다고 값도 $2$배가 되는 것은 아니야."
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "$30^\\circ$, $45^\\circ$, $60^\\circ$의 삼각비는 어떻게 구할까?",
+          "covers": [],
+          "markdown": "그럼 $\\sin^2 45^\\circ$라고 쓰여 있으면 무엇을 제곱한 거예요? $45^\\circ$를 제곱하나요?"
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "$30^\\circ$, $45^\\circ$, $60^\\circ$의 삼각비는 어떻게 구할까?",
+          "covers": [
+            "m3-05-02-c4"
+          ],
+          "markdown": "아니야. $(\\sin A)^2$을 간단히 $\\sin^2 A$로 쓰는 거라서, $45^\\circ$가 아니라 $\\sin 45^\\circ$의 값을 제곱해. 그래서 $\\sin^2 45^\\circ=\\left(\\frac{\\sqrt{2}}{2}\\right)^2=\\frac{1}{2}$이야."
+        },
+        {
+          "turnId": 15,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "예각의 삼각비를 선분 하나의 길이로 나타낼 수 있을까?",
+          "covers": [],
+          "markdown": "**반지름이 $1$인 사분원에서 사인과 코사인**\n\n중심이 $O$이고 반지름이 $1$인 사분원, 호 위에 있고 양 끝 점이 아닌 점 $A$\n\n$\\overline{AB}\\perp\\overline{OD}$, $\\angle AOB=x$\n\n$D$를 지나고 $\\overline{OD}$에 수직인 직선과 반직선 $OA$가 만나는 점 $C$",
+          "figure": "f3"
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "예각의 삼각비를 선분 하나의 길이로 나타낼 수 있을까?",
+          "covers": [],
+          "markdown": "이번에는 $30^\\circ$, $45^\\circ$, $60^\\circ$가 아닌 예각도 보자. 판서의 직각삼각형 $AOB$에서 $\\sin x$와 $\\cos x$는 어떻게 될까?"
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "예각의 삼각비를 선분 하나의 길이로 나타낼 수 있을까?",
+          "covers": [],
+          "markdown": "빗변 $\\overline{OA}$가 반지름이라 $1$이니까, $\\sin x=\\frac{\\overline{AB}}{\\overline{OA}}=\\overline{AB}$, $\\cos x=\\frac{\\overline{OB}}{\\overline{OA}}=\\overline{OB}$예요."
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "예각의 삼각비를 선분 하나의 길이로 나타낼 수 있을까?",
+          "covers": [
+            "m3-05-02-c5",
+            "m3-05-02-c8"
+          ],
+          "markdown": "그래서 사인은 높이 $\\overline{AB}$, 코사인은 밑변 $\\overline{OB}$의 길이 그 자체야. 탄젠트는 분모가 밑변인데 $\\overline{OB}$는 $1$이 아니니까, $D$를 지나고 $\\overline{OD}$에 수직인 직선이 반직선 $OA$와 만나는 점 $C$를 써. $C$가 반직선 $OA$ 위에 있으니 $\\angle COD=x$이고, 직각삼각형 $COD$의 밑변 $\\overline{OD}$가 $1$이라 $\\tan x=\\frac{\\overline{CD}}{\\overline{OD}}=\\overline{CD}$야."
+        },
+        {
+          "turnId": 19,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "예각의 삼각비를 선분 하나의 길이로 나타낼 수 있을까?",
+          "covers": [],
+          "markdown": "그럼 각을 $0^\\circ$까지 줄이면 각이 없어지니까 $\\cos 0^\\circ$도 $0$이 되겠네요?"
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "예각의 삼각비를 선분 하나의 길이로 나타낼 수 있을까?",
+          "covers": [
+            "m3-05-02-c6",
+            "m3-05-02-xo14"
+          ],
+          "markdown": "그림에서 각을 줄이면 점 $A$가 $D$로 다가가. $\\overline{AB}$는 $0$에, $\\overline{OB}$는 $\\overline{OD}$의 길이 $1$에 가까워져. 그래서 $\\sin 0^\\circ=0$, $\\cos 0^\\circ=1$로 정해. $\\overline{CD}$도 $0$에 가까워지니 $\\tan 0^\\circ=0$이고."
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "예각의 삼각비를 선분 하나의 길이로 나타낼 수 있을까?",
+          "covers": [],
+          "markdown": "거꾸로 $90^\\circ$까지 키우면 $A$가 위쪽 끝으로 가니까 $\\sin 90^\\circ=1$, $\\cos 90^\\circ=0$이겠네요. 그런데 $\\tan 90^\\circ$는요?"
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "예각의 삼각비를 선분 하나의 길이로 나타낼 수 있을까?",
+          "covers": [
+            "m3-05-02-c6",
+            "m3-05-02-c9",
+            "m3-05-02-xo26",
+            "m3-05-02-xc21"
+          ],
+          "markdown": "그때는 직선 $OA$와 $D$를 지나는 수직선이 모두 $\\overline{OD}$에 수직이야. 하나는 $O$를, 다른 하나는 $D$를 지나니 서로 평행해서 두 직선이 만나지 않아. 점 $C$가 생기지 않으니 $\\overline{CD}$로 탄젠트를 잴 수 없어. 또 예각에서 탄젠트의 분모로 쓰던 $\\overline{OB}$의 길이가 이때 $0$이 되어, $\\overline{AB}$를 $\\overline{OB}$로 나누는 비도 정할 수 없어. 그래서 $\\tan 90^\\circ$의 값은 정할 수 없어. 정리하면 각이 $0^\\circ$에서 $90^\\circ$까지 커질 때 사인은 $0$에서 $1$로 커지고 코사인은 $1$에서 $0$으로 작아지며, 탄젠트는 $0$에서 시작해 각이 $90^\\circ$에 가까워질수록 끝없이 커져."
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "예각의 삼각비를 선분 하나의 길이로 나타낼 수 있을까?",
+          "covers": [],
+          "markdown": "사인도 코사인도 $1$보다 크지 않으니까, 예각에서 $\\sin x+\\cos x$는 $1$보다 작을 때도 있겠네요?"
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "예각의 삼각비를 선분 하나의 길이로 나타낼 수 있을까?",
+          "covers": [
+            "m3-05-02-o3",
+            "m3-05-02-xo27"
+          ],
+          "markdown": "그렇지 않아. $0^\\circ<x<90^\\circ$인 예각 $x$로 직각삼각형 하나를 그려 보자. 빗변을 $c$, $x$의 대변을 $a$, $x$와 이웃한 변을 $b$라 하면 $\\sin x=\\frac{a}{c}$, $\\cos x=\\frac{b}{c}$라 $\\sin x+\\cos x=\\frac{a+b}{c}$야. 한 삼각형에서는 어느 두 변을 이어 붙여도 남은 변보다 길어서 $a+b>c$이니, 이 값은 $1$보다 커. 예를 들어 $45^\\circ$이면 $\\frac{\\sqrt{2}}{2}+\\frac{\\sqrt{2}}{2}=\\sqrt{2}$이고 $\\sqrt{2}>1$이야. 다만 $0^\\circ$와 $90^\\circ$에서는 직각삼각형이 생기지 않고 두 값의 합이 $1$이야."
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "예각의 삼각비를 선분 하나의 길이로 나타낼 수 있을까?",
+          "covers": [
+            "m3-05-02-a3",
+            "m3-05-02-xc10"
+          ],
+          "markdown": "또 예각에서 사인과 탄젠트는 커지기만 하고 코사인은 작아지기만 하니까, 같은 종류의 삼각비에서 값이 같은 두 예각은 없어. 그래서 $\\tan x=1$인 예각 $x$는 $45^\\circ$ 하나뿐이고, $\\sin x+\\cos x=\\frac{\\sqrt{2}}{2}+\\frac{\\sqrt{2}}{2}=\\sqrt{2}$로 정해져. 이 값도 $1$보다 커."
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "삼각비의 표는 어떻게 읽을까?",
+          "covers": [],
+          "markdown": "$52^\\circ$ 같은 각은 사분원에서 길이를 재기도 어려운데, 값을 어떻게 알아요?"
+        },
+        {
+          "turnId": 27,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "삼각비의 표는 어떻게 읽을까?",
+          "covers": [
+            "m3-05-02-c2",
+            "m3-05-02-xc13"
+          ],
+          "markdown": "그럴 때 **삼각비의 표**를 써. 각도마다 가로줄이 있고 사인, 코사인, 탄젠트가 세로줄로 나뉘어 있어서, $52^\\circ$의 가로줄과 사인의 세로줄이 만나는 칸의 $0.7880$이 $\\sin 52^\\circ$의 어림값이야. 거꾸로 $\\tan x=1.24$이면 탄젠트의 세로줄에서 $1.24$에 가까운 값을 찾아. $51^\\circ$의 줄에는 $1.2349$, $52^\\circ$의 줄에는 $1.2799$가 있어서 $1.24$는 그 사이에 있어. 차가 $0.0051$과 $0.0399$라 $1.2349$가 더 가까우니, 같은 가로줄의 $51^\\circ$를 $x$의 어림값으로 읽어."
+        },
+        {
+          "turnId": 28,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "삼각비의 표는 어떻게 읽을까?",
+          "covers": [
+            "m3-05-02-xc6"
+          ],
+          "markdown": "표의 값이 어림값인 까닭도 알아 둬. 삼각비의 값이 무리수이면 소수점 아래가 끝없이 이어지고 순환하지 않아서 끝까지 적을 수 없어. 그래서 $\\cos 30^\\circ=\\frac{\\sqrt{3}}{2}$도 소수점 아래 넷째 자리까지 반올림한 $0.8660$으로 적어."
+        },
+        {
+          "turnId": 29,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "삼각비의 표는 어떻게 읽을까?",
+          "covers": [],
+          "markdown": "$\\cos 30^\\circ\\times\\tan 60^\\circ-\\cos^2 45^\\circ$의 값을 구하고, 각이 $0^\\circ$에서 $90^\\circ$까지 커질 때 코사인과 탄젠트의 값이 어떻게 변하는지 말해 보자."
+        },
+        {
+          "turnId": 30,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "삼각비의 표는 어떻게 읽을까?",
+          "covers": [],
+          "markdown": "$\\cos 30^\\circ\\times\\tan 60^\\circ=\\frac{\\sqrt{3}}{2}\\times\\sqrt{3}=\\frac{3}{2}$이고 $\\cos^2 45^\\circ=\\left(\\frac{\\sqrt{2}}{2}\\right)^2=\\frac{1}{2}$이라 값은 $\\frac{3}{2}-\\frac{1}{2}=1$이에요. 코사인은 $1$에서 $0$으로 작아지고, 탄젠트는 $0$에서 시작해 끝없이 커지다가 $90^\\circ$에서는 값을 정할 수 없어요."
+        }
+      ]
+    },
+    "05-03": {
+      "sectionSha256": "15f49cf2ad449ec2ba5526dab72f29161d6672eebb809bf8db968f720b4eacbf",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "삼각비로 변의 길이를 어떻게 구할까?",
+          "covers": [],
+          "markdown": "길이가 $8$인 비탈이 수평면과 이루는 각 $A$가 $30^\\circ$야. 비탈 끝까지 오르면 얼마나 높이 올라가고, 수평으로는 얼마나 나아갈까?"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "삼각비로 변의 길이를 어떻게 구할까?",
+          "covers": [],
+          "markdown": "비탈을 빗변으로 하는 직각삼각형이 생기네요. 사인은 높이를 빗변으로 나눈 값이니까 올라간 높이는 $8\\sin 30^\\circ=4$예요. 수평 거리는 $8\\cos 30^\\circ=4\\sqrt{3}$이고요."
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "삼각비로 변의 길이를 어떻게 구할까?",
+          "covers": [
+            "m3-05-03-c1",
+            "m3-05-03-o1",
+            "m3-05-03-xc6"
+          ],
+          "markdown": "맞아. 비탈이 빗변이 되는 거야. 예각 $A$와 마주 보는 변을 높이, $A$에 붙은 직각을 낀 변을 밑변 $b$라 하면, 빗변이 $c$일 때 높이는 $c\\sin A$, 밑변은 $c\\cos A$야. 높이는 $b\\tan A$와도 같아서 $4\\sqrt{3}\\tan 30^\\circ=4$로도 확인되지. 빗변과 예각 하나만 알면 나머지 두 변을 모두 구할 수 있어."
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "삼각비로 변의 길이를 어떻게 구할까?",
+          "covers": [],
+          "markdown": "그럼 밑변이 $6$이고 $A=60^\\circ$일 때 빗변은 $6\\cos 60^\\circ=3$이에요?"
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "삼각비로 변의 길이를 어떻게 구할까?",
+          "covers": [
+            "m3-05-03-xc4",
+            "m3-05-03-xo4",
+            "m3-05-03-xo17"
+          ],
+          "markdown": "빗변이 밑변보다 짧을 수는 없지. $\\cos A$는 밑변을 빗변으로 나눈 값이라, 빗변은 밑변을 $\\cos 60^\\circ$로 나눈 $\\frac{6}{\\cos 60^\\circ}=12$야. 구하는 변이 삼각비의 분자 자리에 있으면 곱하고, 분모 자리에 있으면 나눠."
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "삼각비로 변의 길이를 어떻게 구할까?",
+          "covers": [],
+          "markdown": "그 삼각형의 높이는요? 빗변을 모르고 밑변만 알 때도 바로 구할 수 있어요?"
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "삼각비로 변의 길이를 어떻게 구할까?",
+          "covers": [
+            "m3-05-03-a1"
+          ],
+          "markdown": "아는 것이 밑변이고 구하는 것이 높이면 두 변의 비인 탄젠트를 써. 높이는 $6\\tan 60^\\circ=6\\sqrt{3}$이야. 빗변 $12$로 구해도 $12\\sin 60^\\circ=6\\sqrt{3}$으로 같지."
+        },
+        {
+          "turnId": 8,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "삼각비로 변의 길이를 어떻게 구할까?",
+          "covers": [],
+          "markdown": "**일반 삼각형의 변의 길이 구하기**\n\n$\\overline{AB}=6\\sqrt{2}$, $\\overline{BC}=10$, $\\angle B=45^\\circ$",
+          "figure": "f1"
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "삼각비로 변의 길이를 어떻게 구할까?",
+          "covers": [],
+          "markdown": "이번에는 판서처럼 직각삼각형이 아닌 $\\triangle ABC$에 $A$에서 $\\overline{BC}$로 수선 $\\overline{AH}$를 그어 두었어. $\\overline{AC}$를 구하려면 주어진 변과 각으로 어떤 두 길이를 먼저 구할 수 있을까?"
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "삼각비로 변의 길이를 어떻게 구할까?",
+          "covers": [],
+          "markdown": "직각삼각형 $ABH$에서 빗변 $\\overline{AB}$와 $\\angle B$를 아니까 높이 $\\overline{AH}$와 $\\overline{BH}$를 먼저 구할 수 있어요."
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "삼각비로 변의 길이를 어떻게 구할까?",
+          "covers": [
+            "m3-05-03-c3",
+            "m3-05-03-xc10",
+            "m3-05-03-xc13",
+            "m3-05-03-xc21"
+          ],
+          "markdown": "그래. $\\overline{AH}=6\\sqrt{2}\\sin 45^\\circ=6$, $\\overline{BH}=6\\sqrt{2}\\cos 45^\\circ=6$이야. $\\overline{HC}=10-6=4$이니 다른 직각삼각형에서 $\\overline{AC}=\\sqrt{6^2+4^2}=2\\sqrt{13}$이지. 두 직각삼각형이 같이 쓰는 $\\overline{AH}$가 원래 삼각형의 높이라서, 한쪽에서 구한 길이를 다른 쪽에서 쓰는 거야."
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "삼각비로 변의 길이를 어떻게 구할까?",
+          "covers": [],
+          "markdown": "처음부터 $6\\sqrt{2}$와 $10$을 제곱해서 더하면 안 돼요?"
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "삼각비로 변의 길이를 어떻게 구할까?",
+          "covers": [
+            "m3-05-03-xo14"
+          ],
+          "markdown": "피타고라스 정리는 직각삼각형에서만 성립해. 직각이 아닌 삼각형에서는 수선을 그어 직각삼각형을 먼저 만들어야 해."
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "삼각비로 변의 길이를 어떻게 구할까?",
+          "covers": [],
+          "markdown": "높이를 모르고 밑변의 양 끝 각만 알 때도 있어. $\\overline{BC}=3+\\sqrt{3}$, $\\angle B=45^\\circ$, $\\angle C=60^\\circ$일 때 높이 $h$는 어떻게 구할까?"
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "삼각비로 변의 길이를 어떻게 구할까?",
+          "covers": [],
+          "markdown": "$\\overline{BH}=\\frac{h}{\\tan 45^\\circ}=h$, $\\overline{HC}=\\frac{h}{\\tan 60^\\circ}=\\frac{h}{\\sqrt{3}}$이고, 둘을 더하면 $\\overline{BC}=3+\\sqrt{3}$이에요."
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "삼각비로 변의 길이를 어떻게 구할까?",
+          "covers": [
+            "m3-05-03-c6"
+          ],
+          "markdown": "맞아. $h+\\frac{h}{\\sqrt{3}}=3+\\sqrt{3}$을 풀면 $h=3$이야. 밑변의 양 끝 각이 모두 예각이면 두 조각의 합이 밑변이고, 한 끝 각이 둔각이면 수선의 발 $H$가 밑변의 연장선 위에 생겨. $B$가 둔각이면 $H$는 $B$ 바깥에 있어서 $\\overline{BC}=\\overline{CH}-\\overline{BH}$이고, $C$가 둔각이면 반대로 $\\overline{BC}=\\overline{BH}-\\overline{CH}$야. 이때 높이와 거리를 구할 때 쓰는 각은 둔각이 아니라 직각삼각형에 생긴 예각이야."
+        },
+        {
+          "turnId": 17,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "삼각비로 넓이를 어떻게 구할까?",
+          "covers": [],
+          "markdown": "**삼각형의 넓이**\n\n$\\overline{BC}=12$, $\\overline{AB}=5$\n\n(가) $\\angle B=30^\\circ$  (나) $\\angle B=150^\\circ$",
+          "figure": "f2"
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "삼각비로 넓이를 어떻게 구할까?",
+          "covers": [],
+          "markdown": "판서 (가)의 삼각형의 넓이를 구해 보자. 높이부터 알아야 하겠지?"
+        },
+        {
+          "turnId": 19,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "삼각비로 넓이를 어떻게 구할까?",
+          "covers": [],
+          "markdown": "$\\overline{BC}$를 밑변으로 하면 높이는 $5\\sin 30^\\circ=\\frac{5}{2}$니까 넓이는 $\\frac{1}{2}\\times12\\times\\frac{5}{2}=15$예요."
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "삼각비로 넓이를 어떻게 구할까?",
+          "covers": [
+            "m3-05-03-c4",
+            "m3-05-03-a2"
+          ],
+          "markdown": "그래. 두 변 $a$, $c$의 끼인각 $B$가 예각이면 넓이는 $\\frac{1}{2}ac\\sin B$야. $c\\sin B$가 높이라서 공식 안에 높이가 이미 들어 있지. $\\frac{1}{2}\\times12\\times5\\times\\sin 30^\\circ=15$로 바로 구해도 돼."
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "삼각비로 넓이를 어떻게 구할까?",
+          "covers": [],
+          "markdown": "$\\angle B$가 $150^\\circ$처럼 둔각이면 이 공식으로는 못 구하죠?"
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "삼각비로 넓이를 어떻게 구할까?",
+          "covers": [
+            "m3-05-03-c7",
+            "m3-05-03-o3",
+            "m3-05-03-xc22"
+          ],
+          "markdown": "판서 (나)처럼 변 $BC$를 늘려 $A$에서 수선을 내리면 $B$에 생기는 예각은 $180^\\circ-150^\\circ=30^\\circ$야. 높이는 $5\\sin 30^\\circ$로 같아서 넓이도 $15$로 같지. 끼인각 $B$가 둔각이면 넓이는 $\\frac{1}{2}ac\\sin(180^\\circ-B)$야."
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "삼각비로 넓이를 어떻게 구할까?",
+          "covers": [],
+          "markdown": "평행사변형으로 넓혀 보자. 평행사변형은 대변끼리 길이가 같고, 대각끼리 크기가 같고, 두 대각선이 서로를 이등분하지. 이웃한 두 변이 $4$, $9$이고 끼인각이 $60^\\circ$이면 넓이는 얼마일까?"
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "삼각비로 넓이를 어떻게 구할까?",
+          "covers": [],
+          "markdown": "삼각형처럼 $\\frac{1}{2}\\times4\\times9\\times\\sin 60^\\circ=9\\sqrt{3}$이에요."
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "삼각비로 넓이를 어떻게 구할까?",
+          "covers": [
+            "m3-05-03-c2",
+            "m3-05-03-c5",
+            "m3-05-03-o2"
+          ],
+          "markdown": "그건 대각선으로 나눈 삼각형 하나의 넓이야. 대변끼리 같고 대각끼리 같아서 대각선은 평행사변형을 합동인 두 삼각형으로 나누니, 평행사변형의 넓이는 그 $2$배인 $4\\times9\\times\\sin 60^\\circ=18\\sqrt{3}$이야. 곧 이웃한 두 변 $a$, $b$의 끼인각 $x$가 예각이면 $ab\\sin x$지."
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "삼각비로 넓이를 어떻게 구할까?",
+          "covers": [],
+          "markdown": "그럼 평행사변형이 아닌 사각형의 넓이는요?"
+        },
+        {
+          "turnId": 27,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "삼각비로 넓이를 어떻게 구할까?",
+          "covers": [
+            "m3-05-03-c8",
+            "m3-05-03-a3",
+            "m3-05-03-xo27",
+            "m3-05-03-xo25"
+          ],
+          "markdown": "이 단원에서는 두 대각선이 사각형의 안에서 만나는 볼록사각형만 다뤄. 두 대각선의 길이가 $a$, $b$이고 두 대각선이 이루는 각 가운데 예각 또는 직각인 것을 $x$라 하면 넓이는 $\\frac{1}{2}ab\\sin x$야. 대각선이 $6$, $14$이고 이루는 각이 $60^\\circ$이면 $\\frac{1}{2}\\times6\\times14\\times\\sin 60^\\circ=21\\sqrt{3}$이지. 각을 $120^\\circ$로 보았어도 $180^\\circ-120^\\circ=60^\\circ$의 사인을 쓰니 같은 값이 나와."
+        },
+        {
+          "turnId": 28,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "삼각비로 넓이를 어떻게 구할까?",
+          "covers": [],
+          "markdown": "두 변이 $8$, $7$이고 끼인각이 $120^\\circ$인 삼각형의 넓이를 구하고, 이웃한 두 변이 $8$, $7$이고 끼인각이 $60^\\circ$인 평행사변형의 넓이가 그 몇 배인지 말해 보자."
+        },
+        {
+          "turnId": 29,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "삼각비로 넓이를 어떻게 구할까?",
+          "covers": [],
+          "markdown": "$180^\\circ-120^\\circ=60^\\circ$이니 삼각형의 넓이는 $\\frac{1}{2}\\times8\\times7\\times\\sin 60^\\circ=14\\sqrt{3}$이에요. 평행사변형의 넓이는 $8\\times7\\times\\sin 60^\\circ=28\\sqrt{3}$이라서 $2$배예요."
+        }
+      ]
+    },
+    "06-02": {
+      "sectionSha256": "2819d9d67f897da025267454ee5e9b8eddf7dcac306eea9679667d7b99af24bd",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "원과 한 점에서만 만나는 직선은 어떤 성질이 있을까?",
+          "covers": [],
+          "markdown": "원 옆에 직선을 하나 놓고 원 쪽으로 조금씩 밀어 보자. 직선과 원이 만나는 점의 개수는 어떻게 바뀔까?"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "원과 한 점에서만 만나는 직선은 어떤 성질이 있을까?",
+          "covers": [],
+          "markdown": "처음엔 안 만나다가 원에 딱 한 점에서 닿고, 더 밀면 두 점에서 만나요."
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "원과 한 점에서만 만나는 직선은 어떤 성질이 있을까?",
+          "covers": [
+            "m3-06-02-c1",
+            "m3-06-02-xc1"
+          ],
+          "markdown": "잘 봤어. 직선과 원은 두 점에서 만나거나, 한 점에서 만나거나, 만나지 않아. 이 가운데 원과 한 점에서만 만나는 직선을 그 원의 **접선**, 만나는 그 점을 **접점**이라고 해."
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "원과 한 점에서만 만나는 직선은 어떤 성질이 있을까?",
+          "covers": [],
+          "markdown": "원을 아주 살짝 스치는 직선은 두 점이 거의 붙어 있잖아요. 그런 직선도 접선이라고 해도 되죠?"
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "원과 한 점에서만 만나는 직선은 어떤 성질이 있을까?",
+          "covers": [
+            "m3-06-02-o1",
+            "m3-06-02-xc4"
+          ],
+          "markdown": "두 점이 아무리 가까워도 두 점에서 만나면 접선이 아니야. 접선은 원과 한 점에서만 만나서, 접선 위의 점 가운데 접점만 원 위에 있고 나머지는 모두 원 밖에 있어."
+        },
+        {
+          "turnId": 6,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "원과 한 점에서만 만나는 직선은 어떤 성질이 있을까?",
+          "covers": [],
+          "markdown": "**원의 접선의 성질**\n\n원 $O$ 밖의 점 $P$에서 그은 두 접선의 접점 $A$, $B$\n\n$\\overline{OA}=7$, $\\overline{OP}=25$",
+          "figure": "f1"
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "원과 한 점에서만 만나는 직선은 어떤 성질이 있을까?",
+          "covers": [],
+          "markdown": "판서에서 접선 $PA$ 위의 점 가운데 중심 $O$에 가장 가까운 점은 어디일까?"
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "원과 한 점에서만 만나는 직선은 어떤 성질이 있을까?",
+          "covers": [
+            "m3-06-02-xo17"
+          ],
+          "markdown": "접점 $A$만 원 위에 있고 나머지 점은 원 밖에 있으니까, $A$가 중심에 가장 가까워요."
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "원과 한 점에서만 만나는 직선은 어떤 성질이 있을까?",
+          "covers": [
+            "m3-06-02-c2"
+          ],
+          "markdown": "맞아. 직선 위의 점 가운데 한 점에 가장 가까운 점은 그 점에서 내린 수선의 발이야. 그래서 $\\overline{OA}\\perp\\overline{PA}$야. 원의 접선은 그 접점에서 반지름과 직각으로 만나. $\\overline{OB}\\perp\\overline{PB}$도 마찬가지지."
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "원과 한 점에서만 만나는 직선은 어떤 성질이 있을까?",
+          "covers": [],
+          "markdown": "그럼 접선 $PA$에 수직인 직선은 모두 중심 $O$를 지나겠네요?"
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "원과 한 점에서만 만나는 직선은 어떤 성질이 있을까?",
+          "covers": [
+            "m3-06-02-o2"
+          ],
+          "markdown": "접점 $A$에서 세운 수선만 중심을 지나. 접선 위의 다른 점에서 세운 수선은 $\\overline{OA}$와 평행해서 중심을 지나지 않아."
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "원과 한 점에서만 만나는 직선은 어떤 성질이 있을까?",
+          "covers": [],
+          "markdown": "거꾸로 $\\overline{OA}$ 위에서 $O$로부터 $3$만큼 떨어진 점을 지나고 $\\overline{OA}$에 수직인 직선도 접선이에요?"
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "원과 한 점에서만 만나는 직선은 어떤 성질이 있을까?",
+          "covers": [
+            "m3-06-02-a1",
+            "m3-06-02-xc2",
+            "m3-06-02-xc3",
+            "m3-06-02-xo3"
+          ],
+          "markdown": "중심에서 그 직선까지의 거리는 $3$으로 반지름 $7$보다 짧아. 그러면 직선이 원의 안쪽을 지나 두 점에서 만나니 접선이 아니야. $\\overline{OA}$에 수직이고 $\\overline{OA}$ 위의 점을 지나는 직선이라면, 원 위의 끝점 $A$를 지날 때 접선이야. 어떤 직선이든 중심에서 그 직선까지의 거리가 반지름과 같으면 접선이고."
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "원과 한 점에서만 만나는 직선은 어떤 성질이 있을까?",
+          "covers": [
+            "m3-06-02-c3",
+            "m3-06-02-xo9"
+          ],
+          "markdown": "이제 판서의 점 $P$를 보자. 원 밖의 점 $P$에서 접점 $A$까지의 거리를 **접선의 길이**라고 해. 중심에서 접점까지의 거리인 반지름과 헷갈리면 안 돼. $\\overline{PA}$는 얼마일까?"
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "원과 한 점에서만 만나는 직선은 어떤 성질이 있을까?",
+          "covers": [],
+          "markdown": "$\\overline{OA}\\perp\\overline{PA}$니까 $\\triangle OAP$는 직각삼각형이에요. 그래서 $\\overline{PA}=\\sqrt{25^2-7^2}=24$예요."
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "원과 한 점에서만 만나는 직선은 어떤 성질이 있을까?",
+          "covers": [
+            "m3-06-02-a2",
+            "m3-06-02-xc9",
+            "m3-06-02-xo18"
+          ],
+          "markdown": "맞아. $\\angle OAP$가 직각이라 그 맞은편 변 $\\overline{OP}$가 빗변이 되는 거야. 그래서 $\\overline{OP}$는 접선의 길이 $\\overline{PA}$보다 언제나 길지."
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "원과 한 점에서만 만나는 직선은 어떤 성질이 있을까?",
+          "covers": [],
+          "markdown": "$\\overline{PB}$도 $24$일 것 같은데요. $\\triangle OAP$와 $\\triangle OBP$가 합동이면 그렇겠죠?"
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "원과 한 점에서만 만나는 직선은 어떤 성질이 있을까?",
+          "covers": [
+            "m3-06-02-c4",
+            "m3-06-02-c6",
+            "m3-06-02-xc6",
+            "m3-06-02-xo2",
+            "m3-06-02-xo4"
+          ],
+          "markdown": "그래. $\\angle OAP=\\angle OBP=90^\\circ$이고 빗변 $\\overline{OP}$가 공통이며 $\\overline{OA}=\\overline{OB}$라 $\\mathrm{RHS}$ 합동이니 $\\overline{PA}=\\overline{PB}=24$야. 원 밖의 한 점에서는 접선을 $2$개 그을 수 있고, 그 점에서 두 접점까지의 길이는 서로 같아. 원 위의 점에서는 접선이 하나뿐이고, 원 안의 점에서는 그을 수 없어."
+        },
+        {
+          "turnId": 19,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "원이 삼각형과 사각형의 변에 모두 접하면?",
+          "covers": [],
+          "markdown": "**내접원과 접선의 길이**\n\n$\\angle C=90^\\circ$인 $\\triangle ABC$의 내접원\n\n$\\overline{AB}=13$, $\\overline{BC}=5$, $\\overline{CA}=12$",
+          "figure": "f3"
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "원이 삼각형과 사각형의 변에 모두 접하면?",
+          "covers": [
+            "m3-06-02-xc7"
+          ],
+          "markdown": "판서처럼 삼각형의 세 변에 모두 접하는 원이 그 삼각형의 내접원이야. 세 변과 접하는 점을 $D$, $E$, $F$라 할 때 $\\overline{AD}$의 길이는 얼마일까?"
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "원이 삼각형과 사각형의 변에 모두 접하면?",
+          "covers": [],
+          "markdown": "접점이 변을 반으로 나누면 $\\overline{AD}=\\frac{13}{2}$ 아니에요?"
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "원이 삼각형과 사각형의 변에 모두 접하면?",
+          "covers": [
+            "m3-06-02-c5",
+            "m3-06-02-xc12",
+            "m3-06-02-xo16"
+          ],
+          "markdown": "접점이 변의 중점일 까닭은 없어. 꼭짓점 $A$는 내접원 밖의 점이라 $\\overline{AD}$, $\\overline{AF}$는 $A$에서 그은 두 접선의 길이로 서로 같아. $B$, $C$에서도 마찬가지니 $\\overline{AD}=x$로 놓고 세 변을 나타내 봐. $\\overline{AF}$도 $x$야. 이때 $\\overline{AF}=x$는 $\\overline{CA}=12$보다 짧아 $x<12$이고, $B$에서 그은 접선의 길이 $13-x$는 $\\overline{BC}=5$보다 짧아 $x>8$이니 $8<x<12$야."
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "원이 삼각형과 사각형의 변에 모두 접하면?",
+          "covers": [],
+          "markdown": "$\\overline{BD}=\\overline{BE}=13-x$, $\\overline{CF}=\\overline{CE}=12-x$이고 $\\overline{BC}=5$니까 $(13-x)+(12-x)=5$, $x=10$이에요. $10$은 $8<x<12$를 만족하고, 접선의 길이가 $10$, $3$, $2$라 $10+3=13$, $3+2=5$, $2+10=12$로 세 변이 맞아요."
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "원이 삼각형과 사각형의 변에 모두 접하면?",
+          "covers": [
+            "m3-06-02-c7"
+          ],
+          "markdown": "맞아. 넓이도 내접원으로 나타낼 수 있어. 내심을 세 꼭짓점과 이으면 높이가 모두 반지름 $r$인 세 삼각형이 생겨서, 세 변의 길이가 $a$, $b$, $c$이면 넓이는 $\\frac{1}{2}r(a+b+c)$야. 이 삼각형의 넓이는 $\\frac{1}{2}\\times5\\times12=30$이니 $\\frac{1}{2}r\\times30=30$에서 $r=2$지. $r=2$는 양수이고 $\\frac{1}{2}\\times2\\times30=30$으로 넓이와 맞아."
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "원이 삼각형과 사각형의 변에 모두 접하면?",
+          "covers": [
+            "m3-06-02-xc8"
+          ],
+          "markdown": "이번엔 사각형 $ABCD$의 네 변이 모두 한 원에 접한다고 하자. 이런 사각형을 원에 외접하는 사각형이라 해. $\\overline{AB}=7$, $\\overline{BC}=9$, $\\overline{CD}=5$이면 $\\overline{DA}$는 얼마일까?"
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "원이 삼각형과 사각형의 변에 모두 접하면?",
+          "covers": [],
+          "markdown": "이웃한 두 변의 합이 같을 것 같아요. $7+9=5+\\overline{DA}$니까 $\\overline{DA}=11$이에요."
+        },
+        {
+          "turnId": 27,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "원이 삼각형과 사각형의 변에 모두 접하면?",
+          "covers": [
+            "m3-06-02-c8",
+            "m3-06-02-o3",
+            "m3-06-02-a3"
+          ],
+          "markdown": "각 변은 양 끝 꼭짓점에서 그은 접선의 길이의 합이야. 마주 보는 두 변을 더하면 어느 쪽이든 네 꼭짓점의 접선의 길이를 한 번씩 더한 값이 되니 $\\overline{AB}+\\overline{CD}=\\overline{BC}+\\overline{DA}$야. 그래서 $\\overline{DA}=7+5-9=3$이고, 이웃한 두 변은 $\\overline{AB}+\\overline{BC}=16$, $\\overline{CD}+\\overline{DA}=8$로 합이 달라."
+        },
+        {
+          "turnId": 28,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "원이 삼각형과 사각형의 변에 모두 접하면?",
+          "covers": [],
+          "markdown": "반지름이 $12$인 원 $O$ 밖의 점 $P$에서 $\\overline{OP}=37$이 되게 두 접선을 그었을 때, 두 접선의 길이를 구하고 두 길이가 같은 까닭을 말해 보자."
+        },
+        {
+          "turnId": 29,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "원이 삼각형과 사각형의 변에 모두 접하면?",
+          "covers": [],
+          "markdown": "접선과 반지름이 수직이라 $\\overline{OP}$가 빗변이니 접선의 길이는 $\\sqrt{37^2-12^2}=35$예요. 두 직각삼각형은 빗변 $\\overline{OP}$가 공통이고 반지름이 같아 $\\mathrm{RHS}$ 합동이라 두 접선의 길이가 똑같이 $35$예요."
+        }
+      ]
+    },
+    "07-02": {
+      "sectionSha256": "6b10804b169c134b22b045b85a8afdb8fb9365e29d7159c9d25928c92cfccb90",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "두 변량을 짝지어 점으로 찍으면 무엇이 보일까?",
+          "covers": [],
+          "markdown": "**산점도**\n\n학생 $8$명의 왼손 악력 $x(\\mathrm{kg})$와 오른손 악력 $y(\\mathrm{kg})$\n\n점선은 직선 $y=x$",
+          "figure": "f4"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "두 변량을 짝지어 점으로 찍으면 무엇이 보일까?",
+          "covers": [],
+          "markdown": "왼손 힘이 센 학생은 오른손 힘도 셀까? 먼저 판서의 점 $(22, 21)$은 무엇을 뜻할까?"
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "두 변량을 짝지어 점으로 찍으면 무엇이 보일까?",
+          "covers": [
+            "m3-07-02-xc6"
+          ],
+          "markdown": "왼손 악력이 $22\\mathrm{kg}$이고 오른손 악력이 $21\\mathrm{kg}$인 학생 한 명이에요."
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "두 변량을 짝지어 점으로 찍으면 무엇이 보일까?",
+          "covers": [
+            "m3-07-02-c1",
+            "m3-07-02-xc1"
+          ],
+          "markdown": "맞아. 두 변량 $x$, $y$의 값을 짝지은 순서쌍을 좌표평면 위의 점으로 나타낸 그림을 **산점도**라고 해. 한 변량은 가로축에, 다른 변량은 세로축에 놓고, 자료 하나를 점 하나로 찍지."
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "두 변량을 짝지어 점으로 찍으면 무엇이 보일까?",
+          "covers": [],
+          "markdown": "점을 다 찍었으면 꺾은선그래프처럼 찍은 차례대로 선으로 이어야 하나요?"
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "두 변량을 짝지어 점으로 찍으면 무엇이 보일까?",
+          "covers": [
+            "m3-07-02-o1",
+            "m3-07-02-xo1"
+          ],
+          "markdown": "잇지 않아. 산점도는 점들이 퍼진 모양에서 경향을 읽는 그림이야. 점의 자리는 그 학생의 두 값만으로 정해지니까, 조사한 차례를 바꾸어도 산점도는 똑같아."
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "두 변량을 짝지어 점으로 찍으면 무엇이 보일까?",
+          "covers": [],
+          "markdown": "그럼 점들이 퍼진 모양을 보자. 왼손 악력이 셀수록 오른손 악력은 어떤 것 같아?"
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "두 변량을 짝지어 점으로 찍으면 무엇이 보일까?",
+          "covers": [],
+          "markdown": "점들이 왼쪽 아래에서 오른쪽 위로 늘어서 있어요. 왼손이 셀수록 오른손도 대체로 세요."
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "두 변량을 짝지어 점으로 찍으면 무엇이 보일까?",
+          "covers": [
+            "m3-07-02-c2",
+            "m3-07-02-c3",
+            "m3-07-02-xc14",
+            "m3-07-02-xc12",
+            "m3-07-02-o2"
+          ],
+          "markdown": "그렇지. 한 변량이 변할 때 다른 변량도 일정한 경향으로 변하는 관계를 **상관관계**라고 해. 그 가운데 $x$가 커질수록 $y$도 대체로 커지는 관계가 **양의 상관관계**이고, 점들은 오른쪽 위로 향해. '대체로'를 붙이는 건 전체의 경향이기 때문이야. 점 $(22, 21)$은 $(20, 23)$보다 왼손은 센데 오른손은 약하잖아. 키가 클수록 몸무게도 대체로 무거운 것도 양의 상관관계지."
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "두 변량을 짝지어 점으로 찍으면 무엇이 보일까?",
+          "covers": [],
+          "markdown": "이번에는 점선 $y=x$를 보자. 두 손 악력은 단위가 $\\mathrm{kg}$으로 같으니 이 직선으로 무엇을 알 수 있을까?"
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "두 변량을 짝지어 점으로 찍으면 무엇이 보일까?",
+          "covers": [
+            "m3-07-02-xc11"
+          ],
+          "markdown": "직선 위의 점 $(26, 26)$은 두 손 악력이 같은 학생이에요."
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "두 변량을 짝지어 점으로 찍으면 무엇이 보일까?",
+          "covers": [
+            "m3-07-02-c8",
+            "m3-07-02-a3"
+          ],
+          "markdown": "좋아. 두 변량의 단위가 같을 때, 직선 $y=x$보다 위쪽 점은 $y$가 더 큰 자료이고 아래쪽 점은 $x$가 더 큰 자료야. 그럼 오른손 악력이 왼손 악력보다 센 학생은 몇 명일까?"
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "aha",
+          "purpose": "example",
+          "lessonTitle": "두 변량을 짝지어 점으로 찍으면 무엇이 보일까?",
+          "covers": [],
+          "markdown": "직선보다 위쪽에 있는 점을 세면 $5$명이에요."
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "두 변량을 짝지어 점으로 찍으면 무엇이 보일까?",
+          "covers": [],
+          "markdown": "위쪽 점이 아래쪽 점보다 많으니까 양의 상관관계라고 하는 거죠?"
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "두 변량을 짝지어 점으로 찍으면 무엇이 보일까?",
+          "covers": [
+            "m3-07-02-xo13"
+          ],
+          "markdown": "그건 따로 봐야 해. 위쪽 점은 오른손이 더 센 학생일 뿐이야. 상관관계는 $x$가 커질 때 $y$가 대체로 어떻게 변하는지로 정해."
+        },
+        {
+          "turnId": 16,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "점들이 놓인 모양으로 무엇을 알 수 있을까?",
+          "covers": [],
+          "markdown": "**상관관계**\n\n산점도 (가), (나), (다)",
+          "figure": "f2"
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "점들이 놓인 모양으로 무엇을 알 수 있을까?",
+          "covers": [],
+          "markdown": "세 산점도에서 $x$가 커질 때 $y$가 어떻게 변하는지 하나씩 볼까?"
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "점들이 놓인 모양으로 무엇을 알 수 있을까?",
+          "covers": [],
+          "markdown": "(가)는 점들이 오른쪽 아래로 향하니까 $x$가 커질수록 $y$가 대체로 작아져요."
+        },
+        {
+          "turnId": 19,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "점들이 놓인 모양으로 무엇을 알 수 있을까?",
+          "covers": [
+            "m3-07-02-c4",
+            "m3-07-02-xo3"
+          ],
+          "markdown": "그런 관계를 **음의 상관관계**라고 해. 이름에 '음'이 붙었다고 값이 음수라는 뜻은 아니야. 값의 부호와 상관없이, 한쪽이 커질 때 다른 쪽이 대체로 작아지는 관계라는 뜻이지."
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "점들이 놓인 모양으로 무엇을 알 수 있을까?",
+          "covers": [],
+          "markdown": "(다)는 띠가 위로 올라가지 않으니까 음의 상관관계인가요?"
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "점들이 놓인 모양으로 무엇을 알 수 있을까?",
+          "covers": [
+            "m3-07-02-o3",
+            "m3-07-02-c5",
+            "m3-07-02-xo18",
+            "m3-07-02-xc9"
+          ],
+          "markdown": "올라가지 않는다고 내려가는 건 아니야. (다)는 점들이 $x$축에 평행한 띠로 놓여서 $x$가 커져도 $y$가 거의 그대로지. 커지는지 작아지는지 경향이 뚜렷하지 않으면 **상관관계가 없다**고 해. (나)처럼 점들이 어느 방향으로 커지거나 작아지는 경향 없이 고루 흩어져 있을 때도, 점들이 $y$축에 평행하게 늘어설 때도 상관관계가 없어."
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "점들이 놓인 모양으로 무엇을 알 수 있을까?",
+          "covers": [],
+          "markdown": "같은 쪽으로 기울어진 산점도라도 점들이 좁게 모인 것도 있고 넓게 퍼진 것도 있잖아요. 그 차이는 뭐예요?"
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "점들이 놓인 모양으로 무엇을 알 수 있을까?",
+          "covers": [
+            "m3-07-02-c6",
+            "m3-07-02-xo10",
+            "m3-07-02-xc17",
+            "m3-07-02-a2"
+          ],
+          "markdown": "그게 상관관계의 강약이야. 점들이 오른쪽 위나 오른쪽 아래로 향하는 한 직선 둘레에 촘촘히 모일수록 강한 상관관계, 넓게 퍼질수록 약한 상관관계지. 띠의 기울기와는 상관없어. 둘 다 오른쪽 아래로 향할 때, 가파르게 내려가도 넓게 퍼진 쪽보다 완만하게 내려가도 좁게 모인 쪽이 더 강한 음의 상관관계야."
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "example",
+          "lessonTitle": "점들이 놓인 모양으로 무엇을 알 수 있을까?",
+          "covers": [],
+          "markdown": "자전거를 빨리 달릴수록 같은 거리를 가는 데 걸리는 시간은 대체로 짧아져. 이건 어떤 상관관계일까?"
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "aha",
+          "purpose": "example",
+          "lessonTitle": "점들이 놓인 모양으로 무엇을 알 수 있을까?",
+          "covers": [
+            "m3-07-02-a1"
+          ],
+          "markdown": "속력이 커질수록 걸리는 시간이 대체로 작아지니까 음의 상관관계예요."
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "점들이 놓인 모양으로 무엇을 알 수 있을까?",
+          "covers": [],
+          "markdown": "그럼 우산이 많이 팔린 날일수록 교통사고도 많았다면, 우산 때문에 사고가 난 건가요?"
+        },
+        {
+          "turnId": 27,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "점들이 놓인 모양으로 무엇을 알 수 있을까?",
+          "covers": [
+            "m3-07-02-c7"
+          ],
+          "markdown": "그렇게 단정할 수 없어. 비가 오는 날에는 우산도 많이 팔리고 길도 미끄러워 사고도 늘 수 있거든. 두 변량이 함께 변하는 경향이 있어도, 그것만으로 한쪽이 다른 쪽의 원인이라고 할 수는 없어."
+        },
+        {
+          "turnId": 28,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "점들이 놓인 모양으로 무엇을 알 수 있을까?",
+          "covers": [],
+          "markdown": "왼손 악력과 오른손 악력은 어떤 상관관계인지 점들의 방향으로 말하고, 점들이 $x$축에 평행한 띠로 놓인 산점도는 어떤 경우인지 말해 볼래?"
+        },
+        {
+          "turnId": 29,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "점들이 놓인 모양으로 무엇을 알 수 있을까?",
+          "covers": [],
+          "markdown": "점들이 오른쪽 위로 향하니까 양의 상관관계예요. 점들이 $x$축에 평행한 띠로 놓이면 $x$가 커져도 $y$가 커지는지 작아지는지 경향이 없어서 상관관계가 없어요."
+        }
+      ]
+    },
+    "06-01": {
+      "sectionSha256": "94e21e05a977f0e2d94323561ca116593a18e743c0e9774f14a5d4c9b5d383b9",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "원의 중심에서 현에 수선을 그으면 현은 어떻게 나뉠까?",
+          "covers": [],
+          "markdown": "원 위에 두 점을 잡아 곧게 이어 보자. 이 선분이 원의 중심을 지날 때와 지나지 않을 때는 무엇이 다를까?"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "원의 중심에서 현에 수선을 그으면 현은 어떻게 나뉠까?",
+          "covers": [],
+          "markdown": "중심을 지나면 원을 반으로 가르는 지름이 되고, 안 지나면 지름보다 짧은 선분이 돼요."
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "원의 중심에서 현에 수선을 그으면 현은 어떻게 나뉠까?",
+          "covers": [
+            "m3-06-01-c1",
+            "m3-06-01-xc1",
+            "m3-06-01-xc2",
+            "m3-06-01-xo2"
+          ],
+          "markdown": "잘 봤어. 원 위의 두 점을 곧게 이은 선분이 **현**이고, 현 가운데 원의 중심을 지나는 것이 **지름**이야. 지름은 반지름의 $2$배로 한 원에서 가장 긴 현이지. 두 점 사이에 놓인 원의 일부분은 굽은 선인 호라서, 곧은 선분인 현과는 달라."
+        },
+        {
+          "turnId": 4,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "원의 중심에서 현에 수선을 그으면 현은 어떻게 나뉠까?",
+          "covers": [],
+          "markdown": "**현의 수직이등분선의 성질**\n\n원 $O$의 현 $AB$\n\n$\\overline{OH}\\perp\\overline{AB}$",
+          "figure": "f1"
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "원의 중심에서 현에 수선을 그으면 현은 어떻게 나뉠까?",
+          "covers": [],
+          "markdown": "판서처럼 중심 $O$에서 지름이 아닌 현 $AB$에 수선을 내리고 그 발을 $H$라 하자. $\\overline{AH}$와 $\\overline{BH}$는 어떤 관계일까?"
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "원의 중심에서 현에 수선을 그으면 현은 어떻게 나뉠까?",
+          "covers": [
+            "m3-06-01-xc5"
+          ],
+          "markdown": "$\\overline{OA}$와 $\\overline{OB}$는 둘 다 반지름이라 길이가 같아요. 그럼 $\\triangle OAH$와 $\\triangle OBH$가 합동일 것 같아요."
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "원의 중심에서 현에 수선을 그으면 현은 어떻게 나뉠까?",
+          "covers": [
+            "m3-06-01-c4",
+            "m3-06-01-xo17"
+          ],
+          "markdown": "좋은 생각이야. 두 직각삼각형은 빗변과 다른 한 변이 각각 같으면 $\\mathrm{RHS}$ 합동, 빗변과 한 예각이 각각 같으면 $\\mathrm{RHA}$ 합동이었지. 빗변만 같아서는 모자라. 여기서는 무엇이 더 같을까?"
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "원의 중심에서 현에 수선을 그으면 현은 어떻게 나뉠까?",
+          "covers": [],
+          "markdown": "$\\overline{OH}$를 두 삼각형이 같이 가지니까 $\\mathrm{RHS}$ 합동이에요. 그래서 $\\overline{AH}=\\overline{BH}$예요."
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "원의 중심에서 현에 수선을 그으면 현은 어떻게 나뉠까?",
+          "covers": [
+            "m3-06-01-c2",
+            "m3-06-01-o1",
+            "m3-06-01-xc16",
+            "m3-06-01-xc6"
+          ],
+          "markdown": "맞아. 중심에서 현에 수직으로 내린 선분은 현을 똑같이 둘로 나눠서, 수선의 발 $H$가 현 $AB$의 중점이 돼. $\\triangle OAB$가 이등변삼각형이라 $\\angle OAH=\\angle OBH$이니 $\\mathrm{RHA}$ 합동으로 보아도 같은 결론이야. $\\overline{OH}$를 늘려 지름을 만들어도 마찬가지로, 현과 수직으로 만나는 지름은 이 수선을 품고 있어 현을 이등분해."
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "원의 중심에서 현에 수선을 그으면 현은 어떻게 나뉠까?",
+          "covers": [],
+          "markdown": "이번엔 거꾸로 생각해 보자. 현 $AB$의 수직이등분선을 그으면 그 직선은 원의 중심 $O$를 지날까?"
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "원의 중심에서 현에 수선을 그으면 현은 어떻게 나뉠까?",
+          "covers": [],
+          "markdown": "$\\overline{OA}$와 $\\overline{OB}$는 둘 다 반지름이라 길이가 같아요. 선분의 두 끝점에서 같은 거리에 있는 점은 그 선분의 수직이등분선 위에 있으니까 $O$도 그 위에 있어요."
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "원의 중심에서 현에 수선을 그으면 현은 어떻게 나뉠까?",
+          "covers": [
+            "m3-06-01-c3",
+            "m3-06-01-a1",
+            "m3-06-01-xc7"
+          ],
+          "markdown": "맞아. 삼각형의 외심을 찾을 때 쓴 성질이지. 현이 지름이면 $O$가 현의 중점이라 역시 수직이등분선 위에 있어. 그래서 어느 현이든 그 수직이등분선은 원의 중심을 지나. 지름이 아닌 현이면 중점과 $O$가 둘 다 수직이등분선 위에 있으니, 중점과 중심을 이은 선분은 현에 수직이야."
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "원의 중심에서 현에 수선을 그으면 현은 어떻게 나뉠까?",
+          "covers": [],
+          "markdown": "그럼 현 하나의 수직이등분선만 그으면 중심이 어디인지 바로 알겠네요."
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "원의 중심에서 현에 수선을 그으면 현은 어떻게 나뉠까?",
+          "covers": [
+            "m3-06-01-c3",
+            "m3-06-01-xo15"
+          ],
+          "markdown": "하나로는 중심이 그 직선 위 어딘가에 있다는 것까지만 알아. 평행하지 않은 현을 하나 더 그어서 두 수직이등분선이 만나는 점을 찾아야 중심이 정해져."
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "원의 중심에서 현에 수선을 그으면 현은 어떻게 나뉠까?",
+          "covers": [],
+          "markdown": "원 위에 세 점 $A$, $B$, $C$만 찍혀 있어도 중심을 찾을 수 있겠어요?"
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "원의 중심에서 현에 수선을 그으면 현은 어떻게 나뉠까?",
+          "covers": [
+            "m3-06-01-o3",
+            "m3-06-01-xc20",
+            "m3-06-01-xo25"
+          ],
+          "markdown": "찾을 수 있어. $\\overline{AB}$와 $\\overline{BC}$는 그 원의 현이니 두 수직이등분선의 교점이 중심이야. 세 꼭짓점을 지나는 원의 중심이니 $\\triangle ABC$의 외심이기도 하지. 내접원의 중심과 헷갈리면 안 돼."
+        },
+        {
+          "turnId": 17,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "현의 길이와 중심까지의 거리는 어떤 관계일까?",
+          "covers": [],
+          "markdown": "**현의 길이 구하기**\n\n반지름 $17$인 원 $O$\n\n$\\overline{OH}\\perp\\overline{AB}$, $\\overline{OH}=8$\n\n$\\overline{OK}\\perp\\overline{CD}$, $\\overline{OK}=15$",
+          "figure": "f3"
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "현의 길이와 중심까지의 거리는 어떤 관계일까?",
+          "covers": [],
+          "markdown": "판서에서 $\\overline{OH}$, $\\overline{OK}$는 중심에서 두 현까지의 거리야. 두 현이 반지름이 같은 한 원에 있지. 먼저 현 $AB$의 길이는 얼마일까?"
+        },
+        {
+          "turnId": 19,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "현의 길이와 중심까지의 거리는 어떤 관계일까?",
+          "covers": [],
+          "markdown": "$\\triangle OAH$에서 피타고라스 정리로 $\\overline{AH}=\\sqrt{17^2-8^2}=15$니까 현의 길이는 $15$예요."
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "현의 길이와 중심까지의 거리는 어떤 관계일까?",
+          "covers": [
+            "m3-06-01-c7",
+            "m3-06-01-a2",
+            "m3-06-01-xc13",
+            "m3-06-01-xc9",
+            "m3-06-01-xc10"
+          ],
+          "markdown": "직각삼각형은 잘 골랐어. 반지름 $\\overline{OA}$가 빗변이고 거리 $\\overline{OH}$와 $\\overline{AH}$가 직각을 낀 두 변이지. 그런데 $H$는 현의 중점이라 $15$는 현의 절반이야. 그래서 $\\overline{AB}=30$이야. 반지름이 $r$인 원에서 중심까지의 거리가 $d$인 현의 길이는 $2\\sqrt{r^2-d^2}$이고, 여기서 $0\\le d<r$이야. $0<d<r$이면 지금처럼 직각삼각형으로 구하고, $d=0$이면 직각삼각형은 생기지 않지만 현이 지름이라 길이가 $2r$로 식과 맞아. 거꾸로 현의 길이와 거리를 알면 같은 직각삼각형으로 반지름을 구하고, 지름이면 현의 절반이 곧 반지름이야."
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "현의 길이와 중심까지의 거리는 어떤 관계일까?",
+          "covers": [],
+          "markdown": "그럼 $\\overline{CD}$는 $\\overline{AB}$보다 중심에서 더 멀리 있으니까 더 길겠죠?"
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "현의 길이와 중심까지의 거리는 어떤 관계일까?",
+          "covers": [
+            "m3-06-01-o2",
+            "m3-06-01-a3",
+            "m3-06-01-xc11"
+          ],
+          "markdown": "구해 보자. $K$도 현 $CD$의 중점이니 $\\overline{CK}=\\sqrt{17^2-15^2}=8$이라 $\\overline{CD}=16$이야. 두 직각삼각형의 빗변이 반지름 $17$로 같으니 거리가 길수록 현의 절반이 짧아져. 한 원에서는 긴 현일수록 중심에 가깝고, 가장 긴 지름은 중심을 지나."
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "현의 길이와 중심까지의 거리는 어떤 관계일까?",
+          "covers": [],
+          "markdown": "그럼 중심에서 $8$만큼 떨어진 현이 하나 더 있으면 그것도 길이가 $30$이에요?"
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "현의 길이와 중심까지의 거리는 어떤 관계일까?",
+          "covers": [
+            "m3-06-01-c5",
+            "m3-06-01-xo18",
+            "m3-06-01-xo13"
+          ],
+          "markdown": "그래. 지름이 아닌 두 현이면 두 직각삼각형이 빗변인 반지름과 다른 한 변인 거리가 같아 $\\mathrm{RHS}$ 합동이니, 현의 절반이 같아 현의 길이도 같아. 거리가 $0$인 현은 둘 다 지름이라 길이가 $2r$로 같지. 다만 두 현이 평행하다는 뜻은 아니고, 반지름이 다른 두 원이라면 거리가 같아도 길이가 다를 수 있어."
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "현의 길이와 중심까지의 거리는 어떤 관계일까?",
+          "covers": [],
+          "markdown": "거꾸로 앞의 반지름 $17$인 원에서 길이가 $30$인 현은 모두 중심에서 $8$만큼 떨어져 있어요?"
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "현의 길이와 중심까지의 거리는 어떤 관계일까?",
+          "covers": [
+            "m3-06-01-c6",
+            "m3-06-01-xo27"
+          ],
+          "markdown": "맞아. 지름이 아닌 현이면 이번엔 현의 절반과 반지름이 같아 다시 $\\mathrm{RHS}$ 합동이니 거리가 같아. 길이가 $2r$인 현은 가장 긴 현인 지름뿐이라 거리가 모두 $0$이고. 한 원에서 길이가 같은 두 현은 중심에서 같은 거리에 있고, 길이가 다르면 거리도 달라."
+        },
+        {
+          "turnId": 27,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "현의 길이와 중심까지의 거리는 어떤 관계일까?",
+          "covers": [],
+          "markdown": "반지름이 $29$인 원에서 중심까지의 거리가 $20$인 현의 길이를 구하고, 이 현과 길이가 같은 현은 중심에서 얼마나 떨어져 있는지 까닭과 함께 말해 보자."
+        },
+        {
+          "turnId": 28,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "현의 길이와 중심까지의 거리는 어떤 관계일까?",
+          "covers": [],
+          "markdown": "$\\sqrt{29^2-20^2}=21$은 현의 절반이니까 현의 길이는 $42$예요. $42$는 $0$보다 크고 지름 $58$보다 짧고, $21^2+20^2=441+400=841=29^2$이라 처음 조건과 맞아요. 길이가 같은 현은 현의 절반과 반지름이 같아 $\\mathrm{RHS}$ 합동이 되니, 중심에서 똑같이 $20$만큼 떨어져 있어요."
+        }
+      ]
+    },
+    "06-03": {
+      "sectionSha256": "0294c3f38f04927f1411dde4f7b5dfbf03845c0907c6340e43ea7072ba39ecb6",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "원 위의 한 점에서 그은 두 현이 이루는 각은?",
+          "covers": [],
+          "markdown": "원 위에 세 점 $A$, $B$, $P$를 잡고 $P$에서 $A$와 $B$로 선분을 그어 보자. 이렇게 생긴 $\\angle APB$는 앞에서 본 중심각과 무엇이 다를까?"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "원 위의 한 점에서 그은 두 현이 이루는 각은?",
+          "covers": [],
+          "markdown": "중심각은 꼭짓점이 원의 중심이고 두 변이 반지름이었는데, 이 각은 꼭짓점이 원 위에 있고 두 변이 현이에요."
+        },
+        {
+          "turnId": 3,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "원 위의 한 점에서 그은 두 현이 이루는 각은?",
+          "covers": [],
+          "markdown": "**원주각과 중심각의 크기**\n\n원 $O$ 위의 세 점 $A$, $B$, $P$\n\n$\\angle AOB=100^\\circ$, 지름 $PQ$",
+          "figure": "f1"
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "원 위의 한 점에서 그은 두 현이 이루는 각은?",
+          "covers": [
+            "m3-06-03-c1",
+            "m3-06-03-xc1",
+            "m3-06-03-xc2",
+            "m3-06-03-xo8"
+          ],
+          "markdown": "잘 봤어. 판서처럼 원 위의 점 $P$에서 두 현 $PA$, $PB$가 이루는 $\\angle APB$를 호 $AB$에 대한 **원주각**이라고 해. 이때 $P$는 호 $AB$ 위의 점이 아니야. 두 반지름 $OA$, $OB$가 이루는 $\\angle AOB$는 같은 호에 대한 중심각이지."
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "원 위의 한 점에서 그은 두 현이 이루는 각은?",
+          "covers": [],
+          "markdown": "그럼 원주각의 꼭짓점을 원의 중심으로 옮겨도 원주각이라고 하나요?"
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "원 위의 한 점에서 그은 두 현이 이루는 각은?",
+          "covers": [
+            "m3-06-03-o1"
+          ],
+          "markdown": "꼭짓점이 중심에 오면 두 변이 반지름이 되니 그건 중심각이야. 원주각은 꼭짓점이 원 위에 있어야 해서 두 변이 모두 현이 되지."
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "원 위의 한 점에서 그은 두 현이 이루는 각은?",
+          "covers": [],
+          "markdown": "판서의 $\\angle APB$에 대한 호는 두 호 $AB$ 가운데 어느 쪽일까?"
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "원 위의 한 점에서 그은 두 현이 이루는 각은?",
+          "covers": [],
+          "markdown": "두 현 사이에 끼어 있는 쪽이요. $P$가 없는 작은 호 $AB$예요."
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "원 위의 한 점에서 그은 두 현이 이루는 각은?",
+          "covers": [
+            "m3-06-03-c2",
+            "m3-06-03-xc8",
+            "m3-06-03-xc5",
+            "m3-06-03-xo1"
+          ],
+          "markdown": "맞아. 원주각의 두 변이 원과 다시 만나는 두 점을 양 끝으로 하는 호 가운데 꼭짓점을 품지 않은 쪽이 그 원주각에 대한 호야. 그래서 꼭짓점은 나머지 호 위에 놓이고, 그 호 위 어디에나 잡을 수 있으니 한 호에 대한 원주각은 셀 수 없이 많아. 중심각은 하나뿐이고."
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "원 위의 한 점에서 그은 두 현이 이루는 각은?",
+          "covers": [],
+          "markdown": "$\\angle APB$도 $\\angle AOB$처럼 같은 호를 바라보니까 크기가 $100^\\circ$로 같지 않을까요?"
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "원 위의 한 점에서 그은 두 현이 이루는 각은?",
+          "covers": [],
+          "markdown": "지름 $PQ$로 나누어 재 보자. $\\overline{OA}=\\overline{OP}$라서 $\\triangle OPA$는 이등변삼각형이야. 그러면 $\\angle AOQ$는 $\\triangle OPA$에서 어떤 각일까?"
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "원 위의 한 점에서 그은 두 현이 이루는 각은?",
+          "covers": [],
+          "markdown": "$\\triangle OPA$의 한 외각이에요. 그래서 $\\angle AOQ=\\angle OPA+\\angle OAP=2\\angle OPA$예요."
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "원 위의 한 점에서 그은 두 현이 이루는 각은?",
+          "covers": [
+            "m3-06-03-c6",
+            "m3-06-03-xc17"
+          ],
+          "markdown": "맞아. 한 변이 지름인 원주각은 이렇게 중심각 $\\angle AOQ$의 절반이 돼. 같은 방법으로 $\\angle BOQ=2\\angle OPB$이고, 두 식을 더하면 $P$를 지나지 않는 호 $AB$를 따라 잰 중심각이 $\\angle AOQ+\\angle BOQ=2\\angle APB$야. 판서처럼 그 호가 반원보다 작으면 이 합이 $\\angle AOB$라서 $\\angle AOB=2\\angle APB$지."
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "원 위의 한 점에서 그은 두 현이 이루는 각은?",
+          "covers": [
+            "m3-06-03-c3",
+            "m3-06-03-xo9",
+            "m3-06-03-xo26"
+          ],
+          "markdown": "그래서 원주각은 같은 호에 대한 중심각의 절반이고, 중심각보다 작아. 여기서 중심각은 원의 중심에서 그 호를 따라 잰 각이라, 반원보다 큰 호에 대한 중심각은 $360^\\circ$에서 작은 쪽 중심각을 뺀 크기야. 작은 호에 대한 중심각은 $\\angle AOB$로 쓰고, $A$, $B$가 지름의 양 끝이면 두 반원에 대한 중심각은 모두 $180^\\circ$야. 반원보다 큰 호에 대한 중심각은 어느 호를 따라 잰 것인지 밝혀. 판서에서는 $P$가 큰 호 위에 있어 작은 호 $AB$에 대한 원주각이니 $\\angle APB=\\frac{1}{2}\\times100^\\circ=50^\\circ$야."
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "원 위의 한 점에서 그은 두 현이 이루는 각은?",
+          "covers": [],
+          "markdown": "그건 중심 $O$가 $\\angle APB$의 안쪽에 있어서 된 것 아니에요?"
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "원 위의 한 점에서 그은 두 현이 이루는 각은?",
+          "covers": [
+            "m3-06-03-a2",
+            "m3-06-03-xc13",
+            "m3-06-03-xo4"
+          ],
+          "markdown": "중심은 원주각의 한 변 위에 있거나 바깥에 있을 수도 있어. 한 변 위에 있으면 방금 본 경우 그대로야. 바깥에 있어도 $P$를 지나는 지름 $PQ$를 그으면, 반직선 $PA$가 $PQ$와 $PB$ 사이에 있을 때 $\\angle APB=\\angle QPB-\\angle QPA$로 한 변이 지름인 두 원주각의 차가 되고, $\\angle AOB=\\angle QOB-\\angle QOA$라서 여전히 절반이야. 두 반직선의 자리가 바뀌면 반대로 빼서, 언제나 큰 쪽 각에서 작은 쪽 각을 빼면 돼."
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "원주각의 크기는 무엇으로 정해질까?",
+          "covers": [],
+          "markdown": "앞 판서에서 $P$를 큰 호 위의 다른 자리로 옮기면 $\\angle APB$의 크기는 바뀔까?"
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "원주각의 크기는 무엇으로 정해질까?",
+          "covers": [],
+          "markdown": "두 현의 길이가 달라지니까 각의 크기도 달라질 것 같아요."
+        },
+        {
+          "turnId": 19,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "원주각의 크기는 무엇으로 정해질까?",
+          "covers": [
+            "m3-06-03-c4",
+            "m3-06-03-a1",
+            "m3-06-03-xo7",
+            "m3-06-03-xc5"
+          ],
+          "markdown": "꼭짓점이 큰 호 위 어디에 있든 $\\angle APB$는 호 $AB$에 대한 중심각의 절반이야. 그 중심각은 $100^\\circ$ 하나뿐이라 원주각도 모두 $50^\\circ$로 같아. 원주각의 크기는 두 변의 길이가 아니라 호로 정해지지."
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "원주각의 크기는 무엇으로 정해질까?",
+          "covers": [],
+          "markdown": "호 $AB$가 반원이면 원주각은 몇 도예요?"
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "원주각의 크기는 무엇으로 정해질까?",
+          "covers": [
+            "m3-06-03-c4",
+            "m3-06-03-o2",
+            "m3-06-03-xc6",
+            "m3-06-03-xo15"
+          ],
+          "markdown": "반원에 대한 중심각은 $180^\\circ$니까 원주각은 $\\frac{1}{2}\\times180^\\circ=90^\\circ$야. 그래서 지름을 한 변으로 하고 나머지 꼭짓점이 원 위에 있는 삼각형은 직각삼각형이고, 그 지름이 빗변이 돼."
+        },
+        {
+          "turnId": 22,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "원주각의 크기는 무엇으로 정해질까?",
+          "covers": [],
+          "markdown": "**원주각의 크기와 호의 길이**\n\n원 $O$ 위의 두 점 $M$, $N$\n\n세 호 $AM$, $MN$, $NB$의 길이가 같다, $\\angle APM=25^\\circ$",
+          "figure": "f4"
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "원주각의 크기는 무엇으로 정해질까?",
+          "covers": [],
+          "markdown": "세 호의 길이가 같으니까 세 원주각이 모두 $25^\\circ$예요. 그래서 $\\angle APB=3\\times25^\\circ=75^\\circ$예요."
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "원주각의 크기는 무엇으로 정해질까?",
+          "covers": [
+            "m3-06-03-c5",
+            "m3-06-03-xc14"
+          ],
+          "markdown": "맞아. 한 원에서 길이가 같은 호는 중심각이 같으니 원주각도 같아. 호의 길이가 $3$배가 되면 중심각도 $3$배, 그 절반인 원주각도 $3$배가 되지. 그래서 원주각의 크기는 호의 길이에 정비례해."
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "원주각의 크기는 무엇으로 정해질까?",
+          "covers": [],
+          "markdown": "그럼 현 $AB$의 길이도 현 $AM$의 $3$배겠네요?"
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "원주각의 크기는 무엇으로 정해질까?",
+          "covers": [
+            "m3-06-03-a3",
+            "m3-06-03-o3"
+          ],
+          "markdown": "길이가 같은 세 현을 이은 꺾은 선은 곧은 현보다 길어서 $\\overline{AM}+\\overline{MN}+\\overline{NB}>\\overline{AB}$야. 그러니 $\\overline{AB}<3\\overline{AM}$이지. 또 큰 호 위의 $P$와 현 $AB$를 사이에 두고 마주 보는 쪽, 곧 작은 호 $AB$ 위에 점 $R$을 잡으면, 두 호의 중심각의 합이 $360^\\circ$라 두 원주각의 합은 $180^\\circ$이고, $\\angle ARB=180^\\circ-75^\\circ=105^\\circ$야. 같은 현인데 원주각이 다르니 원주각은 현의 길이에 정비례하지 않아."
+        },
+        {
+          "turnId": 27,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "원주각의 크기는 무엇으로 정해질까?",
+          "covers": [
+            "m3-06-03-xc7",
+            "m3-06-03-xo16",
+            "m3-06-03-xo18"
+          ],
+          "markdown": "그러고 보니 반원보다 작은 호 $AB$에 대한 원주각은 $75^\\circ$로 예각이고, 반원보다 큰 반대쪽 호에 대한 원주각은 $105^\\circ$로 둔각이네요. 원주각이 직각보다 클 수도 있군요."
+        },
+        {
+          "turnId": 28,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "원주각의 크기는 무엇으로 정해질까?",
+          "covers": [],
+          "markdown": "원 $O$에서 $\\angle AOB=160^\\circ$일 때 큰 호 위의 점 $P$에 대한 $\\angle APB$를 구하고, 같은 원에서 작은 호 $AB$의 길이의 절반인 호에 대한 원주각은 몇 도인지 까닭과 함께 말해 보자."
+        },
+        {
+          "turnId": 29,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "원주각의 크기는 무엇으로 정해질까?",
+          "covers": [],
+          "markdown": "원주각은 중심각의 절반이라 $\\frac{1}{2}\\times160^\\circ=80^\\circ$예요. 원주각은 호의 길이에 정비례하니까 길이가 절반인 호에 대한 원주각은 $\\frac{1}{2}\\times80^\\circ=40^\\circ$예요."
+        }
+      ]
+    },
+    "06-04": {
+      "sectionSha256": "b956f71685643c5d87d922a3388f22a8f8c5aa2c7b59a7d4af70be729076bae0",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "원에 내접하는 사각형의 각에는 어떤 관계가 있을까?",
+          "covers": [],
+          "markdown": "삼각형은 세 꼭짓점을 모두 지나는 원, 곧 외접원이 늘 있었지. 사각형도 네 꼭짓점을 모두 지나는 원이 언제나 있을까?"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "원에 내접하는 사각형의 각에는 어떤 관계가 있을까?",
+          "covers": [],
+          "markdown": "직사각형은 두 대각선의 교점에서 네 꼭짓점까지 거리가 같으니까 있어요. 다른 사각형은 잘 모르겠어요."
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "원에 내접하는 사각형의 각에는 어떤 관계가 있을까?",
+          "covers": [
+            "m3-06-04-c1",
+            "m3-06-04-xc2",
+            "m3-06-04-xc5",
+            "m3-06-04-o3"
+          ],
+          "markdown": "네 꼭짓점이 모두 한 원 위에 있는 사각형을 그 원에 **내접**하는 사각형이라 하고, 그 원을 사각형의 **외접원**이라고 해. 이때 네 변은 모두 외접원의 현이니 네 변의 수직이등분선은 모두 원의 중심을 지나 한 점에서 만나지. 직사각형은 이런 사각형이지만 모든 사각형이 그런 것은 아니야."
+        },
+        {
+          "turnId": 4,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "원에 내접하는 사각형의 각에는 어떤 관계가 있을까?",
+          "covers": [],
+          "markdown": "**원에 내접하는 사각형의 성질**\n\n원 $O$에 내접하는 사각형 $ABCD$\n\n$\\angle A=65^\\circ$, $\\angle B=95^\\circ$",
+          "figure": "f1"
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "원에 내접하는 사각형의 각에는 어떤 관계가 있을까?",
+          "covers": [],
+          "markdown": "판서에서 $\\angle C$의 크기를 구하려면 $\\angle A$와 $\\angle C$가 바라보는 호를 어떻게 보면 될까?"
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "원에 내접하는 사각형의 각에는 어떤 관계가 있을까?",
+          "covers": [],
+          "markdown": "$\\angle A$는 호 $BCD$에 대한 원주각이고 $\\angle C$는 호 $BAD$에 대한 원주각이에요. 두 호를 합치면 원 전체예요."
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "원에 내접하는 사각형의 각에는 어떤 관계가 있을까?",
+          "covers": [
+            "m3-06-04-c2",
+            "m3-06-04-xc7"
+          ],
+          "markdown": "맞아. 두 호에 대한 중심각을 더하면 $360^\\circ$니까 그 절반인 두 원주각을 더하면 $180^\\circ$야. 그래서 $\\angle C=180^\\circ-65^\\circ=115^\\circ$이고, 같은 방법으로 $\\angle D=180^\\circ-95^\\circ=85^\\circ$야. 네 내각의 합 $360^\\circ$를 마주 보는 두 쌍이 $180^\\circ$씩 나누어 가지는 셈이지."
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "원에 내접하는 사각형의 각에는 어떤 관계가 있을까?",
+          "covers": [],
+          "markdown": "그럼 이웃한 $\\angle A$와 $\\angle B$도 더하면 $180^\\circ$예요?"
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "원에 내접하는 사각형의 각에는 어떤 관계가 있을까?",
+          "covers": [
+            "m3-06-04-o1",
+            "m3-06-04-a1",
+            "m3-06-04-xo9"
+          ],
+          "markdown": "판서에서 $65^\\circ+95^\\circ=160^\\circ$라 이웃한 두 각의 합은 $180^\\circ$가 아닐 수 있어. 직사각형처럼 이웃한 두 각의 합도 $180^\\circ$인 때가 있지만 늘 그런 것은 아니야. 마주 보는 두 각의 합은 항상 $180^\\circ$이고. 그래서 $\\angle A$가 $65^\\circ$처럼 $90^\\circ$보다 작으면 맞은편 $\\angle C$는 $115^\\circ$처럼 $90^\\circ$보다 커."
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "원에 내접하는 사각형의 각에는 어떤 관계가 있을까?",
+          "covers": [],
+          "markdown": "이번엔 판서처럼 변 $BC$를 $C$ 너머로 늘인 직선 위에 점 $E$를 잡자. 외각 $\\angle DCE$는 몇 도일까?"
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "원에 내접하는 사각형의 각에는 어떤 관계가 있을까?",
+          "covers": [],
+          "markdown": "$\\angle DCE$와 $\\angle BCD$를 더해도 $180^\\circ$, $\\angle A$와 $\\angle BCD$를 더해도 $180^\\circ$니까 $\\angle DCE=\\angle A=65^\\circ$예요."
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "원에 내접하는 사각형의 각에는 어떤 관계가 있을까?",
+          "covers": [
+            "m3-06-04-c3",
+            "m3-06-04-a2"
+          ],
+          "markdown": "맞아. 원에 내접하는 사각형의 한 외각은 그 외각과 이웃한 내각의 맞은편에 있는 내각과 크기가 같아. 둘 다 같은 내각과 더해 $180^\\circ$가 되기 때문이지."
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "원에 내접하는 사각형의 각에는 어떤 관계가 있을까?",
+          "covers": [],
+          "markdown": "거꾸로 마주 보는 두 각의 합이 $180^\\circ$인 사각형이면 네 꼭짓점이 한 원 위에 있어요?"
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "원에 내접하는 사각형의 각에는 어떤 관계가 있을까?",
+          "covers": [
+            "m3-06-04-c6",
+            "m3-06-04-xc22",
+            "m3-06-04-xo17"
+          ],
+          "markdown": "그래. 볼록사각형 $ABCD$에서 세 점 $A$, $B$, $D$를 지나는 원을 그리자. 직선 $BD$를 기준으로 $C$는 $A$의 반대쪽에 있어. $\\overline{BD}$의 중점 $M$에서 $C$를 향한 반직선이 그쪽 호와 만나는 점을 $X$라 하면, 사각형 $ABXD$는 원에 내접하니 $\\angle BXD=180^\\circ-\\angle A$야. $C$가 원 안에 있으면 $C$는 $\\overline{MX}$ 위에 있어. $\\triangle BCX$에서 $C$의 외각은 이웃하지 않은 두 내각의 합이라 $\\angle BCM>\\angle BXM$이고, $\\triangle DCX$에서도 $\\angle MCD>\\angle MXD$야. 더하면 $\\angle BCD>\\angle BXD$지. $C$가 원 밖에 있으면 $X$가 $\\overline{MC}$ 위에 있으니 $C$와 $X$를 바꾸어 견주면 $\\angle BCD<\\angle BXD$야. 그러니 합이 $180^\\circ$가 되는 것은 $C$가 원 위에 있을 때뿐이야. 한 외각이 이웃한 내각의 맞은편 내각과 같아도 마찬가지고. 내각이 차례로 $85^\\circ$, $120^\\circ$, $95^\\circ$, $60^\\circ$인 사각형은 $85^\\circ+95^\\circ=180^\\circ$라 원에 내접해. 마름모는 마주 보는 두 각이 같으니 정사각형일 때만 원에 내접하고."
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "원에 내접하는 사각형의 각에는 어떤 관계가 있을까?",
+          "covers": [],
+          "markdown": "이번엔 각 두 개로 보자. 두 점 $C$, $D$가 직선 $AB$에 대해 같은 쪽에 있고 $\\angle ACB=\\angle ADB=40^\\circ$라면 네 점 $A$, $B$, $C$, $D$는 어떻게 놓여 있을까?"
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "원에 내접하는 사각형의 각에는 어떤 관계가 있을까?",
+          "covers": [],
+          "markdown": "세 점 $A$, $B$, $C$를 지나는 원에서 $\\angle ACB$는 원주각이니까, $D$도 그 원 위에 있으면 같은 $40^\\circ$가 되겠네요."
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "원에 내접하는 사각형의 각에는 어떤 관계가 있을까?",
+          "covers": [
+            "m3-06-04-c4",
+            "m3-06-04-xc15",
+            "m3-06-04-xo27"
+          ],
+          "markdown": "맞아. $D$가 그 원 안에 있으면 $\\angle ADB$가 $40^\\circ$보다 크고, 원 밖에 있으면 작아. 그래서 네 점은 같은 원 위에 놓여. 다만 $C$, $D$가 직선 $AB$의 반대쪽에 있으면 두 각이 같다는 것만으로는 한 원 위에 있다고 할 수 없어."
+        },
+        {
+          "turnId": 18,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "접선과 현이 이루는 각은 어떤 원주각과 같을까?",
+          "covers": [],
+          "markdown": "**접선과 현이 이루는 각**\n\n원 $O$에 내접하는 $\\triangle ABC$, 점 $A$에서의 접선 $EF$\n\n$\\angle BAF=58^\\circ$, $\\angle CAE=47^\\circ$, 지름 $AD$",
+          "figure": "f3"
+        },
+        {
+          "turnId": 19,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "접선과 현이 이루는 각은 어떤 원주각과 같을까?",
+          "covers": [
+            "m3-06-04-xc3"
+          ],
+          "markdown": "판서의 $\\angle BAF$는 꼭짓점이 접점 $A$이고 한 변은 접선, 다른 한 변은 현 $AB$인 각이야. 지름 $AD$를 써서 이 각을 $\\angle ACB$와 견주어 보자."
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "접선과 현이 이루는 각은 어떤 원주각과 같을까?",
+          "covers": [],
+          "markdown": "접선과 반지름은 수직이니까 $\\angle DAF=90^\\circ$예요. $\\angle ABD$는 반원에 대한 원주각이라 $\\angle ABD=90^\\circ$고요."
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "접선과 현이 이루는 각은 어떤 원주각과 같을까?",
+          "covers": [
+            "m3-06-04-c5",
+            "m3-06-04-xc17"
+          ],
+          "markdown": "그러면 $\\triangle ABD$에서 $\\angle BAF=90^\\circ-\\angle DAB=\\angle ADB$야. $\\angle ADB$와 $\\angle ACB$는 같은 호 $AB$에 대한 원주각이니 $\\angle BAF=\\angle ACB=58^\\circ$지. 접선과 현이 이루는 각은 그 각 안쪽에 놓인 호에 대한 원주각과 크기가 같아."
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "접선과 현이 이루는 각은 어떤 원주각과 같을까?",
+          "covers": [],
+          "markdown": "그럼 $\\angle CAE$는 바깥쪽에 있는 큰 호에 대한 원주각과 같아요?"
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "접선과 현이 이루는 각은 어떤 원주각과 같을까?",
+          "covers": [
+            "m3-06-04-xo26",
+            "m3-06-04-xc10"
+          ],
+          "markdown": "이번에도 각 안쪽에 놓인 호를 봐야 해. $\\angle CAE$ 안쪽에는 호 $AC$가 있으니 $\\angle CAE=\\angle ABC=47^\\circ$야."
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "접선과 현이 이루는 각은 어떤 원주각과 같을까?",
+          "covers": [],
+          "markdown": "접점 $A$에서 세 각이 평각을 이루니까 $\\angle BAC=180^\\circ-58^\\circ-47^\\circ=75^\\circ$예요. 세 내각 $58^\\circ$, $47^\\circ$, $75^\\circ$가 이 평각을 나누어 가진 거네요."
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "접선과 현이 이루는 각은 어떤 원주각과 같을까?",
+          "covers": [
+            "m3-06-04-a3",
+            "m3-06-04-o2",
+            "m3-06-04-xo5"
+          ],
+          "markdown": "맞아. 접점의 평각이 삼각형의 세 내각으로 나뉘는 거야. 접선과 현이 둔각을 이룰 때도 같아. 지름이 아닌 현은 접선의 두 반직선과 예각 하나, 둔각 하나를 만들고 두 각의 합은 $180^\\circ$야. 그 현에 대한 작은 호와 큰 호의 원주각도 합이 $180^\\circ$라, 예각에서 성립하면 둔각에서도 성립해. 하나 더, 접선과 현이 이루는 각이 직각이면 그 안쪽 호에 대한 원주각도 직각이라 그 호는 반원이고 현은 지름이야. 접점에서 접선에 수직인 직선은 중심을 지나니까."
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "접선과 현이 이루는 각은 어떤 원주각과 같을까?",
+          "covers": [],
+          "markdown": "이번엔 두 원이 한 점 $T$에서 밖으로 접한다고 하자. $T$를 지나는 첫째 직선이 두 원과 다시 만나는 점을 $A$, $C$, 둘째 직선이 만나는 점을 같은 차례로 $B$, $D$라 하면 현 $AB$와 $CD$는 어떤 사이일까?"
+        },
+        {
+          "turnId": 27,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "접선과 현이 이루는 각은 어떤 원주각과 같을까?",
+          "covers": [],
+          "markdown": "$T$에서 두 원에 같이 접하는 직선을 그어서 접선과 현이 이루는 각을 써 보면 될 것 같아요."
+        },
+        {
+          "turnId": 28,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "접선과 현이 이루는 각은 어떤 원주각과 같을까?",
+          "covers": [
+            "m3-06-04-c7"
+          ],
+          "markdown": "좋아. 그 접선과 현 $TA$가 이루는 각은 $\\angle TBA$와 같고, 그 맞꼭지각인 접선과 현 $TC$가 이루는 각은 $\\angle TDC$와 같아. 그래서 $\\angle TBA=\\angle TDC$로 엇각이 같으니 $\\overline{AB}\\parallel\\overline{CD}$야. 두 원이 안에서 접할 때는 $TA$와 $TC$, $TB$와 $TD$가 각각 같은 방향의 반직선이라, $T$에서의 공통인 접선과 두 현 $TA$, $TC$가 이루는 각이 같은 각이 돼. 그래서 $\\angle TBA=\\angle TDC$이고 이 두 각은 동위각이라 역시 평행해."
+        },
+        {
+          "turnId": 29,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "접선과 현이 이루는 각은 어떤 원주각과 같을까?",
+          "covers": [],
+          "markdown": "원에 내접하는 사각형 $ABCD$에서 $\\angle B=72^\\circ$일 때 $\\angle D$를 구하고, 원 위의 점 $A$에서 그은 접선과 현 $AB$가 이루는 각이 $38^\\circ$이면 그 각 안쪽 호 $AB$에 대한 원주각과 중심각은 몇 도인지 까닭과 함께 말해 보자."
+        },
+        {
+          "turnId": 30,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "접선과 현이 이루는 각은 어떤 원주각과 같을까?",
+          "covers": [],
+          "markdown": "마주 보는 두 각의 합이 $180^\\circ$라 $\\angle D=180^\\circ-72^\\circ=108^\\circ$예요. 접선과 현이 이루는 각은 안쪽 호에 대한 원주각과 같아서 원주각은 $38^\\circ$이고, 중심각은 그 $2$배인 $2\\times38^\\circ=76^\\circ$예요."
+        }
+      ]
+    },
+    "04-02": {
+      "sectionSha256": "194c574a975f6e467f20339f824a4f4cb73d2e620054f056b703140a2f05066a",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "일반형으로 주어진 이차함수에서 무엇이 보일까?",
+          "covers": [],
+          "markdown": "지난 시간에는 $y=a(x-p)^2+q$ 꼴의 식에서 꼭짓점과 축을 바로 읽었지. 그런데 $y=x^2-6x+8$처럼 전개된 꼴로 주어지면 무엇을 바로 알 수 있을까? 판서의 곡선이 이 식의 그래프야."
+        },
+        {
+          "turnId": 2,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "일반형으로 주어진 이차함수에서 무엇이 보일까?",
+          "covers": [],
+          "markdown": "**이차함수의 일반형**\n\n$y=x^2-6x+8$",
+          "figure": "f1"
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "일반형으로 주어진 이차함수에서 무엇이 보일까?",
+          "covers": [],
+          "markdown": "꼭짓점은 바로 안 보여요. 그래도 $x=0$을 넣으면 $y=8$이니까 그래프가 $y$축과 만나는 점은 $(0, 8)$이에요."
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "일반형으로 주어진 이차함수에서 무엇이 보일까?",
+          "covers": [
+            "m3-04-02-c1",
+            "m3-04-02-c2",
+            "m3-04-02-a1",
+            "m3-04-02-xc7"
+          ],
+          "markdown": "맞아. $y=ax^2+bx+c$ ($a$, $b$, $c$는 상수, $a\\neq0$)처럼 차수가 높은 항부터 늘어놓은 식을 이차함수의 **일반형**이라고 해. $y$축과 만나는 점은 $x$좌표가 $0$이니 식에 $x=0$을 넣으면 상수항만 남아 $y=c$야. 그래서 그래프는 $y$축과 점 $(0, c)$에서 만나고 상수항 $c$가 곧 $y$절편이야. 표준형에서는 꼭짓점이, 일반형에서는 $y$절편이 바로 보이는 셈이지."
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "일반형으로 주어진 이차함수에서 무엇이 보일까?",
+          "covers": [],
+          "markdown": "그럼 $y$절편이 같은 두 이차함수는 같은 함수인가요?"
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "일반형으로 주어진 이차함수에서 무엇이 보일까?",
+          "covers": [
+            "m3-04-02-a2"
+          ],
+          "markdown": "그렇게 볼 수는 없어. $y=x^2-6x+8$과 $y=x^2+8$은 $x=0$일 때 둘 다 $8$이지만, $x=2$를 넣으면 앞은 $0$, 뒤는 $12$야. 같은 함수이려면 모든 $x$의 값에서 함숫값이 같아야 하니, 한 점에서 같은 것으로는 모자라."
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "일반형으로 주어진 이차함수에서 무엇이 보일까?",
+          "covers": [],
+          "markdown": "꼭짓점은 표준형으로 고쳐야 보이겠네요. 그래도 상수항이 $8$이니까 꼭짓점의 $y$좌표는 $8$ 아닐까요?"
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "일반형으로 주어진 이차함수에서 무엇이 보일까?",
+          "covers": [
+            "m3-04-02-c5",
+            "m3-04-02-xc6"
+          ],
+          "markdown": "고쳐 보면 알 수 있어. $(x+t)^2=x^2+2tx+t^2$이라 $x$의 계수가 $2t$야. $x^2-6x$와 맞추려면 $2t=-6$이니 $t=-3$, 곧 일차항의 계수의 절반을 써. 그러면 $(x-3)^2=x^2-6x+9$라 $9$를 더해야 하는데, 더하기만 하면 다른 함수가 되니 같은 $9$를 다시 빼 줘."
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "example",
+          "lessonTitle": "일반형으로 주어진 이차함수에서 무엇이 보일까?",
+          "covers": [],
+          "markdown": "$y=x^2-6x+9-9+8=(x-3)^2-1$이에요. 꼭짓점이 $(3, -1)$이라 $y$좌표는 $8$이 아니네요."
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "일반형으로 주어진 이차함수에서 무엇이 보일까?",
+          "covers": [
+            "m3-04-02-c5",
+            "m3-04-02-o2",
+            "m3-04-02-xo3",
+            "m3-04-02-xc11"
+          ],
+          "markdown": "그래. 더하고 뺀 $9$만큼 상수항이 바뀌어 꼭짓점의 $y$좌표는 $8-9=-1$이야. 일반적으로 $x^2+dx$는 $t=\\frac{d}{2}$로 정해 $x^2+dx=\\left(x+\\frac{d}{2}\\right)^2-\\left(\\frac{d}{2}\\right)^2$으로 고쳐. $x^2$의 계수가 $1$이 아니면 먼저 그 계수로 앞의 두 항을 묶고 괄호 안에서 같은 일을 하는데, 괄호 안에서 뺀 수는 밖으로 나올 때 그 계수가 곱해져. 두 식은 모양만 다른 같은 함수라 판서의 그래프 하나로 그려지고, 그림에서 가장 낮은 점이 $(3, -1)$이지."
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "일반형으로 주어진 이차함수에서 무엇이 보일까?",
+          "covers": [],
+          "markdown": "축이 $x=3$이라는 건 표준형에서 어떻게 알 수 있어요?"
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "일반형으로 주어진 이차함수에서 무엇이 보일까?",
+          "covers": [
+            "m3-04-02-c3",
+            "m3-04-02-xc9"
+          ],
+          "markdown": "$y=(x-3)^2-1$에서 $x$가 $3$의 양쪽으로 같은 거리만큼 떨어지면 $(x-3)^2$의 값이 같아 $y$의 값도 같아. $x=0$과 $x=6$은 $3$에서 똑같이 떨어져 있어서 $(x-3)^2$이 모두 $9$이고 $y$의 값도 모두 $8$이지. 그래서 높이가 같은 서로 다른 두 점 $(0, 8)$과 $(6, 8)$의 한가운데를 축 $x=3$이 지나. 일반적으로 $a\\neq0$일 때 $y=a(x-p)^2+q$에서도 $(x-p)^2$이 같은 두 $x$에서 함숫값이 같으니 축은 $x=p$야."
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "그래프는 $x$축과 어디서 만날까?",
+          "covers": [],
+          "markdown": "이번엔 판서의 그래프가 $x$축과 만나는 곳을 보자. 그 점들의 $x$좌표는 어떻게 구할까?"
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "그래프는 $x$축과 어디서 만날까?",
+          "covers": [],
+          "markdown": "$x$축과 만나는 점은 $y$좌표가 $0$이니까 $y=0$을 넣으면 돼요. $x^2-6x+8=0$에서 $(x-2)(x-4)=0$이니 $x=2$ 또는 $x=4$예요."
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "그래프는 $x$축과 어디서 만날까?",
+          "covers": [
+            "m3-04-02-c4",
+            "m3-04-02-xc8",
+            "m3-04-02-xo19"
+          ],
+          "markdown": "맞아. 그래프가 $x$축과 만나는 점의 $x$좌표는 $y=0$을 넣은 이차방정식 $ax^2+bx+c=0$의 해야. 이 $x$좌표를 **$x$절편**이라고 해. 두 교점은 $y$좌표가 $0$으로 같아 축에 대하여 대칭이니, 축 $x=3$이 $x$절편 $2$와 $4$의 한가운데를 지나지."
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "그래프는 $x$축과 어디서 만날까?",
+          "covers": [],
+          "markdown": "그래프가 $x$축과 아예 만나지 않을 수도 있어요?"
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "그래프는 $x$축과 어디서 만날까?",
+          "covers": [
+            "m3-04-02-o3",
+            "m3-04-02-xo12",
+            "m3-04-02-xc22",
+            "m3-04-02-xc12",
+            "m3-04-02-xc13"
+          ],
+          "markdown": "판서의 그래프를 위로 $3$만큼 옮긴 $y=x^2-6x+11$을 보자. $y=(x-3)^2+2$라 아래로 볼록하고 가장 낮은 점 $(3, 2)$가 $x$축보다 위쪽에 있으니 $x$축과 만나지 않아. 실제로 $x^2-6x+11=0$은 $(x-3)^2=-2$가 되는데, 제곱해서 음수가 되는 실수는 없으니 실수인 해가 없지. 이처럼 그래프와 $x$축이 만나는 점의 개수는 $y=0$을 넣은 방정식의 서로 다른 실수인 해의 개수와 같아. 아래로 볼록한 포물선은 꼭짓점의 $y$좌표가 음수이면 $x$축과 두 점에서, $0$이면 한 점에서 만나고, 양수이면 만나지 않아."
+        },
+        {
+          "turnId": 18,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "그래프에서 계수의 부호와 식을 찾을 수 있을까?",
+          "covers": [],
+          "markdown": "**$a$, $b$, $c$의 부호와 그래프**\n\n$y=ax^2+bx+c$의 그래프\n\n꼭짓점 $(-2, 2)$, $y$축과 만나는 점 $(0, -6)$",
+          "figure": "f2"
+        },
+        {
+          "turnId": 19,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "그래프에서 계수의 부호와 식을 찾을 수 있을까?",
+          "covers": [],
+          "markdown": "판서는 꼭짓점과 $y$축과 만나는 점만 알려 준 $y=ax^2+bx+c$의 그래프야. 그래프만 보고 $a$와 $c$의 부호를 말할 수 있을까?"
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "그래프에서 계수의 부호와 식을 찾을 수 있을까?",
+          "covers": [],
+          "markdown": "위로 볼록하니까 $a<0$이에요. $y$축과 원점보다 아래에서 만나니 $c<0$이고요."
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "그래프에서 계수의 부호와 식을 찾을 수 있을까?",
+          "covers": [
+            "m3-04-02-c6",
+            "m3-04-02-xc2",
+            "m3-04-02-o1"
+          ],
+          "markdown": "맞아. $a$의 부호는 볼록한 방향을 정해서 $a>0$이면 아래로, $a<0$이면 위로 볼록하고, $c$는 $y$축과 만나는 점을 정해. 그래서 그래프가 원점을 지나면 $(0, c)$가 원점이라 $c=0$이지. $b$는 축의 위치로 읽어. $x^2$의 계수 $a$로 앞의 두 항을 묶으면 괄호 안이 $x^2+\\frac{b}{a}x$이니, 일차항의 계수 $\\frac{b}{a}$의 절반 $\\frac{b}{2a}$를 써서 고치면 제곱의 밑이 $x+\\frac{b}{2a}$가 돼. 이것을 $0$으로 만드는 값은 $-\\frac{b}{2a}$이고, 꼭짓점의 $x$좌표가 이 값이니 축의 방정식은 $x=-\\frac{b}{2a}$야."
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "그래프에서 계수의 부호와 식을 찾을 수 있을까?",
+          "covers": [],
+          "markdown": "판서의 축은 $y$축의 왼쪽에 있으니 $-\\frac{b}{2a}<0$이에요. 그럼 $\\frac{b}{2a}>0$이라 $a$와 $b$의 부호가 같고, $b<0$이네요."
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "그래프에서 계수의 부호와 식을 찾을 수 있을까?",
+          "covers": [
+            "m3-04-02-c6",
+            "m3-04-02-xc17",
+            "m3-04-02-xc18",
+            "m3-04-02-xc1"
+          ],
+          "markdown": "정확해. 축이 $y$축의 왼쪽이면 $a$와 $b$의 부호가 같고, 오른쪽이면 달라. 축이 $y$축이면 $b=0$이야. 앞의 $y=x^2-6x+8$은 축 $x=3$이 오른쪽이라 $a=1$과 $b=-6$의 부호가 달랐지. 빼는 항의 계수는 음수로 읽어서 $b$는 $6$이 아니라 $-6$이야."
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "그래프에서 계수의 부호와 식을 찾을 수 있을까?",
+          "covers": [],
+          "markdown": "축의 방정식을 알면 꼭짓점의 $y$좌표도 바로 구할 수 있어요?"
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "그래프에서 계수의 부호와 식을 찾을 수 있을까?",
+          "covers": [
+            "m3-04-02-xc24",
+            "m3-04-02-xa28",
+            "m3-04-02-xo28"
+          ],
+          "markdown": "그럼. 꼭짓점은 축 위에 있으니 $x$좌표가 $-\\frac{b}{2a}$이고, 그래프 위의 점이니 그 $x$에서의 함숫값이 $y$좌표야. $y=x^2-6x+8$이면 축이 $x=3$이고 $3^2-6\\times3+8=-1$이라 꼭짓점이 $(3, -1)$로, 표준형으로 고쳐 읽은 것과 같지. 일반형 그대로 계산해 두면 꼭짓점의 좌표는 $\\left(-\\frac{b}{2a}, -\\frac{b^2-4ac}{4a}\\right)$야. 그리고 꼭짓점이 $x$축 위에 있다고 $c=0$인 것은 아니야. $y=3x^2+12x+12$는 축이 $x=-2$이고 $3\\times(-2)^2+12\\times(-2)+12=0$이라 꼭짓점이 $(-2, 0)$이지만 $c=12$야. $c=0$은 그래프가 원점을 지날 때지."
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "그래프에서 계수의 부호와 식을 찾을 수 있을까?",
+          "covers": [],
+          "markdown": "꼭짓점과 $y$축과 만나는 점을 아니까 판서의 식도 구할 수 있어요?"
+        },
+        {
+          "turnId": 27,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "그래프에서 계수의 부호와 식을 찾을 수 있을까?",
+          "covers": [
+            "m3-04-02-c7",
+            "m3-04-02-xc3"
+          ],
+          "markdown": "구할 수 있어. 꼭짓점이 $(-2, 2)$이니 $y=a(x+2)^2+2$로 놓아. 점 $(0, -6)$이 그래프 위에 있으니 대입하면 $-6=4a+2$, 곧 $a=-2$야. 꼭짓점이 $p$, $q$를 정하고 다른 한 점이 남은 $a$를 정한 거지. $y=-2(x+2)^2+2$를 전개하면 $y=-2x^2-8x-6$이라 $a$, $b$, $c$가 모두 음수야."
+        },
+        {
+          "turnId": 28,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "그래프에서 계수의 부호와 식을 찾을 수 있을까?",
+          "covers": [],
+          "markdown": "꼭짓점만 알아도 식이 하나로 정해지지 않나요?"
+        },
+        {
+          "turnId": 29,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "그래프에서 계수의 부호와 식을 찾을 수 있을까?",
+          "covers": [
+            "m3-04-02-xo21",
+            "m3-04-02-xc4",
+            "m3-04-02-a3"
+          ],
+          "markdown": "$y=-(x+2)^2+2$도 꼭짓점이 $(-2, 2)$야. $x^2$의 계수에 따라 폭이 달라지니 꼭짓점만으로는 $a$를 정할 수 없어. 꼭짓점이 아닌 그래프 위의 점 하나를 더 알면 $a$가 정해지지. 또 $y=-2(x+2)^2+2$에서 $-2(x+2)^2$은 $0$ 이하라 $y$의 값은 $2$보다 클 수 없어. 위로 볼록할 때 꼭짓점이 가장 높은 점이라는 걸 식으로도 확인한 거지."
+        },
+        {
+          "turnId": 30,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "그래프에서 계수의 부호와 식을 찾을 수 있을까?",
+          "covers": [],
+          "markdown": "마무리로 $y=x^2-8x+7$을 표준형으로 고쳐 꼭짓점과 축의 방정식을 말하고, 그래프가 $y$축, $x$축과 만나는 점을 까닭과 함께 말해 볼래?"
+        },
+        {
+          "turnId": 31,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "그래프에서 계수의 부호와 식을 찾을 수 있을까?",
+          "covers": [],
+          "markdown": "$y=x^2-8x+16-16+7=(x-4)^2-9$라 꼭짓점은 $(4, -9)$, 축의 방정식은 $x=4$예요. $x=0$을 넣으면 $7$이라 $y$축과 $(0, 7)$에서 만나고, $x^2-8x+7=0$에서 $(x-1)(x-7)=0$이라 $x$축과 $(1, 0)$, $(7, 0)$에서 만나요."
+        }
+      ]
     }
   }
 }

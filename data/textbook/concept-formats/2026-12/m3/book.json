@@ -2858,6 +2858,2877 @@
         "f3": "닮은 두 직각삼각형을 겹쳐 그린 그림. [그리기용 수 — 라벨로 쓰지 않음] $A=(0,0)$, $C=(15,0)$, $C'=(30,0)$, $B=(15,8)$, $B'=(30,16)$. $C$, $C'$ 는 같은 가로선 위에 있고, $B$ 는 $\\overline{AB'}$ 위에 있다($\\overline{BC}\\parallel\\overline{B'C'}$). [라벨로 적을 수] 꼭짓점 이름 $A$, $B$, $C$, $B'$, $C'$. 작은 삼각형: $\\overline{BC}$ 왼쪽에 «$8$», $\\overline{AC}$ 아래에 «$15$», $\\overline{AB}$ 위에 «$17$». 큰 삼각형: $\\overline{B'C'}$ 오른쪽에 «$16$», $A$ 에서 $C'$ 까지 아래쪽 치수선에 «$30$», $A$ 에서 $B'$ 까지 왼쪽 위 바깥 치수선에 «$34$». [표시] $C$ 와 $C'$ 에 직각 표시, $\\angle A$ 에 호(각 크기 라벨 없음). 작은 삼각형 $ABC$ 안을 옅은 색으로 칠한다. 좌표축 · 눈금 없음.",
         "f4": "가파른 직각삼각형 $ABC$ 하나. $A$ 왼쪽 아래, $C$ 오른쪽 아래, $B$ 는 $C$ 바로 위. [라벨로 적을 수] 꼭짓점 이름 $A$, $B$, $C$. $\\overline{AC}$ 아래에 «$1$», $\\overline{BC}$ 오른쪽에 «$3$». 빗변 $\\overline{AB}$ 에는 길이 라벨을 쓰지 않는다(글에서 구한다). [그리기용 수 — 라벨로 쓰지 않음] $A=(0,0)$, $C=(1,0)$, $B=(1,3)$. [표시] $C$ 에 직각 표시, $\\angle A$ 에 호(각 크기 라벨 없음). 좌표축 · 눈금 없음."
       }
+    },
+    "04-03": {
+      "sectionSha256": "87d73ffbc803a8ca03ad22fc1831238710405d42f377762306296fb02d13aefe",
+      "blocks": [
+        {
+          "kind": "head",
+          "blockId": "b1",
+          "lessonTitle": "최댓값과 최솟값",
+          "covers": [],
+          "n": 1,
+          "title": "최댓값과 최솟값"
+        },
+        {
+          "kind": "text",
+          "blockId": "b2",
+          "lessonTitle": "최댓값과 최솟값",
+          "covers": [],
+          "markdown": "앞 소단원에서 $y=-2(x+2)^2+2$는 $-2(x+2)^2$이 $0$ 이하이므로 $y$의 값이 $2$보다 클 수 없음을 보았다."
+        },
+        {
+          "kind": "box",
+          "blockId": "b3",
+          "lessonTitle": "최댓값과 최솟값",
+          "covers": [
+            "m3-04-03-c1",
+            "m3-04-03-c2"
+          ],
+          "lines": [
+            "**최댓값** : 함수의 함숫값 가운데 가장 큰 값",
+            "**최솟값** : 함수의 함숫값 가운데 가장 작은 값"
+          ]
+        },
+        {
+          "kind": "see",
+          "blockId": "b4",
+          "lessonTitle": "최댓값과 최솟값",
+          "covers": [
+            "m3-04-03-xc14"
+          ],
+          "markdown": "$y=-2(x+2)^2+2$는 함숫값이 모두 $2$ 이하이고 $x=-2$일 때 실제로 $2$가 되므로 최댓값은 $2$이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b5",
+          "lessonTitle": "최댓값과 최솟값",
+          "covers": [
+            "m3-04-03-xc14"
+          ],
+          "markdown": "어떤 수가 최댓값이려면 모든 함숫값이 그 수 이하이고, 실제로 함숫값이 그 수가 되는 $x$의 값이 있어야 한다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b6",
+          "lessonTitle": "이차함수의 최댓값과 최솟값",
+          "covers": [],
+          "n": 2,
+          "title": "이차함수의 최댓값과 최솟값"
+        },
+        {
+          "kind": "text",
+          "blockId": "b7",
+          "lessonTitle": "이차함수의 최댓값과 최솟값",
+          "covers": [],
+          "markdown": "그림은 $y=-2(x+2)^2+2$와 $y=(x-5)^2-3$의 그래프이다."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b8",
+          "lessonTitle": "이차함수의 최댓값과 최솟값",
+          "covers": [],
+          "ref": "f1"
+        },
+        {
+          "kind": "box",
+          "blockId": "b9",
+          "lessonTitle": "이차함수의 최댓값과 최솟값",
+          "covers": [
+            "m3-04-03-c3",
+            "m3-04-03-xc7"
+          ],
+          "lines": [
+            "$x$의 범위가 실수 전체일 때, $y=a(x-p)^2+q$ ($a\\neq0$)는 $a>0$이면 $x=p$에서 최솟값 $q$를, $a<0$이면 $x=p$에서 최댓값 $q$를 갖는다.",
+            "$(x-p)^2$은 $0$ 이상이고 $x=p$일 때만 $0$이기 때문이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b10",
+          "lessonTitle": "이차함수의 최댓값과 최솟값",
+          "covers": [
+            "m3-04-03-xc1",
+            "m3-04-03-xc2"
+          ],
+          "markdown": "$x$의 범위가 실수 전체일 때, 아래로 볼록한 포물선은 꼭짓점이 가장 낮은 점이므로 꼭짓점의 $y$좌표가 최솟값이고, 위로 볼록한 포물선은 꼭짓점이 가장 높은 점이므로 꼭짓점의 $y$좌표가 최댓값이다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b11",
+          "lessonTitle": "이차함수의 최댓값과 최솟값",
+          "covers": [
+            "m3-04-03-a1",
+            "m3-04-03-xc6"
+          ],
+          "markdown": "$y=(x-5)^2-3$에서 $(x-5)^2$은 $0$ 이상이므로 $y$는 $-3$ 이상이고, $x=5$일 때 $(x-5)^2$이 $0$이 되어 $y=-3$이다. 따라서 $x=5$에서 최솟값 $-3$을 갖고, 함숫값은 모두 최솟값 이상이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b12",
+          "lessonTitle": "이차함수의 최댓값과 최솟값",
+          "covers": [
+            "m3-04-03-o1",
+            "m3-04-03-xc5"
+          ],
+          "markdown": "최솟값은 가장 낮은 점의 $x$좌표가 아니라 $y$좌표, 곧 함숫값이다. $y=(x-5)^2-3$의 최솟값은 $-3$이고, $5$는 최솟값을 갖게 하는 $x$의 값이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b13",
+          "lessonTitle": "최댓값 · 최솟값이 없는 경우",
+          "covers": [],
+          "n": 3,
+          "title": "최댓값 · 최솟값이 없는 경우"
+        },
+        {
+          "kind": "box",
+          "blockId": "b14",
+          "lessonTitle": "최댓값 · 최솟값이 없는 경우",
+          "covers": [
+            "m3-04-03-c4",
+            "m3-04-03-xc8"
+          ],
+          "lines": [
+            "$x$의 범위가 실수 전체일 때, 아래로 볼록한 이차함수의 그래프는 위로 끝없이 올라가므로 최댓값이 없고, 위로 볼록한 그래프는 아래로 끝없이 내려가므로 최솟값이 없다.",
+            "따라서 이차함수는 최댓값과 최솟값 가운데 하나만 갖는다."
+          ]
+        },
+        {
+          "kind": "see",
+          "blockId": "b15",
+          "lessonTitle": "최댓값 · 최솟값이 없는 경우",
+          "covers": [
+            "m3-04-03-xo2"
+          ],
+          "markdown": "$y=(x-5)^2-3$은 $x$가 $5$에서 멀어질수록 $y$의 값이 끝없이 커진다. $x=105$이면 $y=9997$인 것처럼 어떤 수를 최댓값이라 해도 그보다 큰 함숫값이 있으므로 최댓값이 없다. 같은 까닭으로 $y=-2(x+2)^2+2$는 최솟값이 없다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b16",
+          "lessonTitle": "일반형의 최댓값 · 최솟값 구하기",
+          "covers": [],
+          "n": 4,
+          "title": "일반형의 최댓값 · 최솟값 구하기"
+        },
+        {
+          "kind": "text",
+          "blockId": "b17",
+          "lessonTitle": "일반형의 최댓값 · 최솟값 구하기",
+          "covers": [],
+          "markdown": "그림은 $y=-x^2-8x-10$의 그래프이다."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b18",
+          "lessonTitle": "일반형의 최댓값 · 최솟값 구하기",
+          "covers": [],
+          "ref": "f3"
+        },
+        {
+          "kind": "box",
+          "blockId": "b19",
+          "lessonTitle": "일반형의 최댓값 · 최솟값 구하기",
+          "covers": [
+            "m3-04-03-c5"
+          ],
+          "lines": [
+            "$x$의 범위가 실수 전체일 때, 이차함수의 일반형은 표준형으로 고친 뒤 꼭짓점의 $y$좌표를 읽는다. 그 값은 이차항의 계수가 음수이면 최댓값, 양수이면 최솟값이다."
+          ]
+        },
+        {
+          "kind": "see",
+          "blockId": "b20",
+          "lessonTitle": "일반형의 최댓값 · 최솟값 구하기",
+          "covers": [
+            "m3-04-03-a2"
+          ],
+          "markdown": "$y=-x^2-8x-10$은 $x^2$의 계수 $-1$로 앞의 두 항을 묶고, 괄호 안에서 $8$의 절반의 제곱 $16$을 더하고 뺀다. 괄호 안에서 뺀 $16$은 밖으로 나오면서 $-1$이 곱해진다. $y=-(x^2+8x+16-16)-10=-(x+4)^2+16-10=-(x+4)^2+6$이므로 최댓값은 $6$이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b21",
+          "lessonTitle": "일반형의 최댓값 · 최솟값 구하기",
+          "covers": [
+            "m3-04-03-c5"
+          ],
+          "markdown": "상수항 $-10$은 $x=0$일 때의 함숫값일 뿐 최댓값이 아니다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b22",
+          "lessonTitle": "일반형의 최댓값 · 최솟값 구하기",
+          "covers": [
+            "m3-04-03-o2"
+          ],
+          "markdown": "최댓값을 갖는 $x$의 값은 괄호 안이 $0$이 되는 $x=-4$이다. $x=4$를 넣으면 $-(4+4)^2+6=-58$이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b23",
+          "lessonTitle": "일반형의 최댓값 · 최솟값 구하기",
+          "covers": [
+            "m3-04-03-o3",
+            "m3-04-03-xc10"
+          ],
+          "markdown": "$a>0$일 때 $y=ax^2+bx+c$에서 $c$는 $x=0$일 때의 함숫값이고 최솟값은 모든 함숫값보다 작거나 같다. $x$의 범위가 실수 전체이면 $x=0$도 그 범위에 들어 있으므로, 최솟값은 $c$보다 클 수 없다. $y=(x-5)^2-3$을 전개하면 $y=x^2-10x+22$로 상수항은 $22$이지만 최솟값은 $-3$이다. 꼭짓점의 $x$좌표가 $0$일 때만 둘이 같다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b24",
+          "lessonTitle": "일반형의 최댓값 · 최솟값 구하기",
+          "covers": [
+            "m3-04-03-c3",
+            "m3-04-03-c4",
+            "m3-04-03-c5"
+          ],
+          "label": "예제 1",
+          "problem": "$y=x^2-12x+29$의 최댓값과 최솟값을 구하고, 그 값을 갖게 하는 $x$의 값을 구하시오.",
+          "solution": "$y=x^2-12x+36-36+29=(x-6)^2-7$이다. $x^2$의 계수가 양수이므로 아래로 볼록하여 $x=6$에서 최솟값 $-7$을 갖는다. 위로 끝없이 올라가므로 최댓값은 없다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b25",
+          "lessonTitle": "최댓값 · 최솟값의 활용",
+          "covers": [],
+          "n": 5,
+          "title": "최댓값 · 최솟값의 활용"
+        },
+        {
+          "kind": "text",
+          "blockId": "b26",
+          "lessonTitle": "최댓값 · 최솟값의 활용",
+          "covers": [],
+          "markdown": "길이 $28\\,\\mathrm{cm}$인 철사를 남김없이 구부려 직사각형을 만든다. 그림은 가로를 $x\\,\\mathrm{cm}$로 둔 직사각형이다."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b27",
+          "lessonTitle": "최댓값 · 최솟값의 활용",
+          "covers": [],
+          "ref": "f2"
+        },
+        {
+          "kind": "box",
+          "blockId": "b28",
+          "lessonTitle": "최댓값 · 최솟값의 활용",
+          "covers": [
+            "m3-04-03-c6"
+          ],
+          "lines": [
+            "변하는 양을 $x$의 이차함수로 나타내면, 먼저 문제의 뜻에 맞는 $x$의 범위를 정한다. 꼭짓점의 $x$값이 그 범위 안에 있으면 그래프가 아래로 볼록할 때 꼭짓점에서 최솟값을, 위로 볼록할 때 최댓값을 갖는다.",
+            "구한 $x$의 값이 그 범위 안에 있는지 확인한다."
+          ]
+        },
+        {
+          "kind": "example",
+          "blockId": "b29",
+          "lessonTitle": "최댓값 · 최솟값의 활용",
+          "covers": [
+            "m3-04-03-c6",
+            "m3-04-03-xc17",
+            "m3-04-03-a3"
+          ],
+          "label": "예제 2",
+          "problem": "넓이가 가장 크게 되는 가로의 길이와 그때의 넓이를 구하시오.",
+          "solution": "가로와 세로의 합이 $14\\,\\mathrm{cm}$이므로 세로는 $(14-x)\\,\\mathrm{cm}$이다. 가로와 세로는 모두 양수이므로 $x>0$, $14-x>0$에서 $0<x<14$이고, 넓이를 $y\\,\\mathrm{cm}^2$라 하면 $y=x(14-x)$이다.\n\n$y=-x^2+14x=-(x^2-14x+49-49)=-(x-7)^2+49$이므로 위로 볼록하여 $x=7$에서 최댓값 $49$를 갖는다. $x=7$은 $0<x<14$ 안에 있으므로 가로가 $7\\,\\mathrm{cm}$일 때 넓이가 $49\\,\\mathrm{cm}^2$로 가장 크다. 이때 세로도 $14-7=7$이므로 정사각형이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b30",
+          "lessonTitle": "최댓값 · 최솟값의 활용",
+          "covers": [
+            "m3-04-03-xc17"
+          ],
+          "markdown": "둘레가 정해진 직사각형은 가로를 $x$로 놓아 넓이를 $x$의 이차함수로 나타내면, 넓이가 가장 클 때 가로와 세로가 같다."
+        }
+      ],
+      "figureRequests": {
+        "f1": "좌표평면 하나에 포물선 둘. «라벨로 적을 수» — 원점 «$O$», 곡선 라벨 «$y=-2(x+2)^2+2$»(위로 볼록한 곡선의 왼쪽 아래 끝 옆) · «$y=(x-5)^2-3$»(아래로 볼록한 곡선의 오른쪽 위 끝 옆). $x$축 눈금 $-5$부터 $9$까지, $y$축 눈금 $-4$부터 $5$까지(간격 $1$, 눈금 수 표기). «그리기용 수(라벨 없음)» — $y=-2(x+2)^2+2$ 는 $-3.6\\le x\\le-0.4$ 에서, $y=(x-5)^2-3$ 은 $2.4\\le x\\le7.6$ 에서 그린다. 두 꼭짓점 $(-2, 2)$ · $(5, -3)$ 은 원고에서 최댓값 · 최솟값으로 구하는 답이라 점도 찍지 않고 좌표 라벨도 쓰지 않는다. 축(세로선)과 가로 보조선도 긋지 않는다. 표시 — 두 곡선 모두 실선, 색칠 없음.",
+        "f2": "직사각형 하나. «라벨로 적을 수» — 아래 가로 변 밑에 «$x\\,\\mathrm{cm}$». 세로 변에는 라벨을 쓰지 않는다(세로 $(14-x)\\,\\mathrm{cm}$ 는 원고에서 학생이 세우는 식). «그리기용 수(라벨 없음)» — 가로 : 세로 $=10:4$ 로 그린다(넓이가 가장 큰 정사각형은 원고의 답이라 정사각형으로 그리지 않는다). 표시 — 직각 표시 없음, 색칠 없음.",
+        "f3": "좌표평면 하나에 위로 볼록한 포물선 하나. «라벨로 적을 수» — 원점 «$O$», 곡선 라벨 «$y=-x^2-8x-10$»(곡선의 왼쪽 아래 끝 옆), $y$축과 만나는 점의 좌표 라벨 «$(0, -10)$» — 이 점에 점을 찍는다(식의 상수항으로 주어진 값). $x$축 눈금 $-9$부터 $1$까지(간격 $1$), $y$축 눈금 $-10$부터 $6$까지(간격 $2$, 눈금 수 표기). «그리기용 수(라벨 없음)» — 곡선은 $y=-(x+4)^2+6$ 을 $-8\\le x\\le0$ 에서 그린다. 꼭짓점 $(-4, 6)$ 은 원고에서 구하는 최댓값이라 점 · 라벨을 쓰지 않고, 표준형 $y=-(x+4)^2+6$ 도 그림에 적지 않는다. 축(직선 $x=-4$)도 긋지 않는다. 표시 — 곡선 실선, 색칠 없음."
+      }
+    },
+    "05-02": {
+      "sectionSha256": "ab5184d77084e576c6dfc0c79a773f7e743d983c9bd38c7b8ef8b4b33efb8e10",
+      "blocks": [
+        {
+          "kind": "head",
+          "blockId": "b1",
+          "lessonTitle": "$30^\\circ$, $45^\\circ$, $60^\\circ$의 삼각비의 값",
+          "covers": [],
+          "n": 1,
+          "title": "$30^\\circ$, $45^\\circ$, $60^\\circ$의 삼각비의 값"
+        },
+        {
+          "kind": "text",
+          "blockId": "b2",
+          "lessonTitle": "$30^\\circ$, $45^\\circ$, $60^\\circ$의 삼각비의 값",
+          "covers": [],
+          "markdown": "한 예각의 크기가 같은 직각삼각형은 모두 닮음이므로, $30^\\circ$, $45^\\circ$, $60^\\circ$의 삼각비는 그 각을 가진 직각삼각형 하나에서 구하면 된다."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b3",
+          "lessonTitle": "$30^\\circ$, $45^\\circ$, $60^\\circ$의 삼각비의 값",
+          "covers": [],
+          "ref": "f1",
+          "caption": "(가) 정사각형과 대각선 (나) 정삼각형과 수선"
+        },
+        {
+          "kind": "box",
+          "blockId": "b4",
+          "lessonTitle": "$30^\\circ$, $45^\\circ$, $60^\\circ$의 삼각비의 값",
+          "covers": [
+            "m3-05-02-c7",
+            "m3-05-02-xc15"
+          ],
+          "lines": [
+            "**특수한 각의 삼각비를 얻는 도형** : $45^\\circ$는 정사각형을 대각선으로 잘라 만든 직각이등변삼각형에서, $30^\\circ$와 $60^\\circ$는 정삼각형을 한 꼭짓점에서 맞은편 변에 내린 수선으로 반을 잘라 만든 직각삼각형에서 구한다.",
+            "정삼각형의 한 꼭짓점에서 맞은편 변에 내린 수선은 그 변을 이등분하고, 그 꼭짓점의 각을 $30^\\circ$씩 둘로 나눈다."
+          ]
+        },
+        {
+          "kind": "see",
+          "blockId": "b5",
+          "lessonTitle": "$30^\\circ$, $45^\\circ$, $60^\\circ$의 삼각비의 값",
+          "covers": [
+            "m3-05-02-xc16",
+            "m3-05-02-xc2"
+          ],
+          "markdown": "(가) 직각이등변삼각형 $ABC$ : $\\overline{AC}=\\sqrt{2^2+2^2}=2\\sqrt{2}$이므로 $\\sin 45^\\circ=\\frac{2}{2\\sqrt{2}}=\\frac{\\sqrt{2}}{2}$, $\\cos 45^\\circ=\\frac{2}{2\\sqrt{2}}=\\frac{\\sqrt{2}}{2}$, $\\tan 45^\\circ=\\frac{2}{2}=1$"
+        },
+        {
+          "kind": "see",
+          "blockId": "b6",
+          "lessonTitle": "$30^\\circ$, $45^\\circ$, $60^\\circ$의 삼각비의 값",
+          "covers": [
+            "m3-05-02-xc1",
+            "m3-05-02-xc4",
+            "m3-05-02-xc8"
+          ],
+          "markdown": "(나) 직각삼각형 $PQH$ : $\\overline{QH}=2$, $\\angle QPH=30^\\circ$, $\\angle Q=60^\\circ$이고 $\\overline{PH}=\\sqrt{4^2-2^2}=2\\sqrt{3}$이므로\n\n$\\sin 30^\\circ=\\frac{2}{4}=\\frac{1}{2}$, $\\cos 30^\\circ=\\frac{2\\sqrt{3}}{4}=\\frac{\\sqrt{3}}{2}$, $\\tan 30^\\circ=\\frac{2}{2\\sqrt{3}}=\\frac{\\sqrt{3}}{3}$\n\n$\\sin 60^\\circ=\\frac{2\\sqrt{3}}{4}=\\frac{\\sqrt{3}}{2}$, $\\cos 60^\\circ=\\frac{2}{4}=\\frac{1}{2}$, $\\tan 60^\\circ=\\frac{2\\sqrt{3}}{2}=\\sqrt{3}$"
+        },
+        {
+          "kind": "box",
+          "blockId": "b7",
+          "lessonTitle": "$30^\\circ$, $45^\\circ$, $60^\\circ$의 삼각비의 값",
+          "covers": [
+            "m3-05-02-c1",
+            "m3-05-02-c3"
+          ],
+          "lines": [
+            "$\\sin 30^\\circ=\\frac{1}{2}$, $\\sin 45^\\circ=\\frac{\\sqrt{2}}{2}$, $\\sin 60^\\circ=\\frac{\\sqrt{3}}{2}$",
+            "$\\cos 30^\\circ=\\frac{\\sqrt{3}}{2}$, $\\cos 45^\\circ=\\frac{\\sqrt{2}}{2}$, $\\cos 60^\\circ=\\frac{1}{2}$",
+            "$\\tan 30^\\circ=\\frac{\\sqrt{3}}{3}$, $\\tan 45^\\circ=1$, $\\tan 60^\\circ=\\sqrt{3}$",
+            "각이 $30^\\circ$, $45^\\circ$, $60^\\circ$로 커질수록 사인과 탄젠트의 값은 커지고 코사인의 값은 작아진다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b8",
+          "lessonTitle": "$30^\\circ$, $45^\\circ$, $60^\\circ$의 삼각비의 값",
+          "covers": [
+            "m3-05-02-o1",
+            "m3-05-02-xc5",
+            "m3-05-02-a1"
+          ],
+          "markdown": "$\\sin 30^\\circ$와 $\\cos 60^\\circ$는 모두 $\\overline{QH}$를 빗변 $\\overline{PQ}$로 나눈 값이므로 같다. 같은 까닭으로 $\\cos 30^\\circ$와 $\\sin 60^\\circ$도 같다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b9",
+          "lessonTitle": "$30^\\circ$, $45^\\circ$, $60^\\circ$의 삼각비의 값",
+          "covers": [
+            "m3-05-02-o2",
+            "m3-05-02-xc3"
+          ],
+          "markdown": "한 예각이 $45^\\circ$인 직각삼각형은 마주 보는 변과 붙은 변의 길이가 같으므로, 빗변의 길이를 몰라도 $\\tan 45^\\circ$의 값이 $1$임을 안다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b10",
+          "lessonTitle": "$30^\\circ$, $45^\\circ$, $60^\\circ$의 삼각비의 값",
+          "covers": [
+            "m3-05-02-a2",
+            "m3-05-02-xc7",
+            "m3-05-02-xc11"
+          ],
+          "markdown": "예각의 삼각비는 각마다 정해지는 하나의 수이다. 더할 때는 값끼리 더하며, 각이 $2$배가 된다고 값도 $2$배가 되는 것은 아니다. $\\cos 30^\\circ+\\cos 30^\\circ=\\sqrt{3}$이지만 $\\cos 60^\\circ=\\frac{1}{2}$이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b11",
+          "lessonTitle": "$\\sin^2 A$",
+          "covers": [],
+          "n": 2,
+          "title": "$\\sin^2 A$"
+        },
+        {
+          "kind": "box",
+          "blockId": "b12",
+          "lessonTitle": "$\\sin^2 A$",
+          "covers": [
+            "m3-05-02-c4"
+          ],
+          "lines": [
+            "$(\\sin A)^2$을 간단히 $\\sin^2 A$로 쓴다.",
+            "$\\sin^2 A$는 각이 아니라 삼각비의 값을 제곱한 것이다."
+          ]
+        },
+        {
+          "kind": "see",
+          "blockId": "b13",
+          "lessonTitle": "$\\sin^2 A$",
+          "covers": [],
+          "markdown": "$\\sin^2 45^\\circ=\\left(\\frac{\\sqrt{2}}{2}\\right)^2=\\frac{1}{2}$"
+        },
+        {
+          "kind": "example",
+          "blockId": "b14",
+          "lessonTitle": "$\\sin^2 A$",
+          "covers": [
+            "m3-05-02-c1",
+            "m3-05-02-c3",
+            "m3-05-02-c4",
+            "m3-05-02-xc7"
+          ],
+          "label": "예제 1",
+          "problem": "$\\cos 30^\\circ\\times\\tan 60^\\circ-\\cos^2 45^\\circ$의 값을 구하시오.",
+          "solution": "$\\cos 30^\\circ\\times\\tan 60^\\circ=\\frac{\\sqrt{3}}{2}\\times\\sqrt{3}=\\frac{3}{2}$이고 $\\cos^2 45^\\circ=\\left(\\frac{\\sqrt{2}}{2}\\right)^2=\\frac{1}{2}$이므로 값은 $\\frac{3}{2}-\\frac{1}{2}=1$이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b15",
+          "lessonTitle": "반지름이 $1$인 사분원에서 사인과 코사인",
+          "covers": [],
+          "n": 3,
+          "title": "반지름이 $1$인 사분원에서 사인과 코사인"
+        },
+        {
+          "kind": "text",
+          "blockId": "b16",
+          "lessonTitle": "반지름이 $1$인 사분원에서 사인과 코사인",
+          "covers": [],
+          "markdown": "$30^\\circ$, $45^\\circ$, $60^\\circ$가 아닌 예각의 삼각비도 반지름이 $1$인 사분원에서 선분 하나의 길이로 나타낼 수 있다."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b17",
+          "lessonTitle": "반지름이 $1$인 사분원에서 사인과 코사인",
+          "covers": [],
+          "ref": "f2"
+        },
+        {
+          "kind": "box",
+          "blockId": "b18",
+          "lessonTitle": "반지름이 $1$인 사분원에서 사인과 코사인",
+          "covers": [
+            "m3-05-02-c5"
+          ],
+          "lines": [
+            "중심이 $O$이고 반지름이 $1$인 사분원의 호 위에 있고 양 끝 점이 아닌 점 $A$에서 $\\overline{OD}$에 수선 $\\overline{AB}$를 그으면, 직각삼각형 $AOB$의 빗변 $\\overline{OA}$는 $1$이다.",
+            "따라서 $\\angle AOB=x$의 사인은 높이 $\\overline{AB}$, 코사인은 밑변 $\\overline{OB}$의 길이와 같다."
+          ]
+        },
+        {
+          "kind": "see",
+          "blockId": "b19",
+          "lessonTitle": "반지름이 $1$인 사분원에서 사인과 코사인",
+          "covers": [],
+          "markdown": "$\\sin x=\\frac{\\overline{AB}}{\\overline{OA}}=\\overline{AB}$, $\\cos x=\\frac{\\overline{OB}}{\\overline{OA}}=\\overline{OB}$"
+        },
+        {
+          "kind": "head",
+          "blockId": "b20",
+          "lessonTitle": "반지름이 $1$인 사분원에서 탄젠트",
+          "covers": [],
+          "n": 4,
+          "title": "반지름이 $1$인 사분원에서 탄젠트"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b21",
+          "lessonTitle": "반지름이 $1$인 사분원에서 탄젠트",
+          "covers": [],
+          "ref": "f3"
+        },
+        {
+          "kind": "box",
+          "blockId": "b22",
+          "lessonTitle": "반지름이 $1$인 사분원에서 탄젠트",
+          "covers": [
+            "m3-05-02-c8"
+          ],
+          "lines": [
+            "$D$를 지나고 $\\overline{OD}$에 수직인 직선이 반직선 $OA$와 만나는 점을 $C$라 하면 $\\angle COD=x$이고, 직각삼각형 $COD$의 밑변 $\\overline{OD}$는 $1$이다.",
+            "따라서 예각 $x$의 탄젠트는 높이 $\\overline{CD}$의 길이와 같다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b23",
+          "lessonTitle": "반지름이 $1$인 사분원에서 탄젠트",
+          "covers": [],
+          "markdown": "탄젠트는 분모가 밑변이므로, 길이가 $1$이 아닌 $\\overline{OB}$ 대신 길이가 $1$인 $\\overline{OD}$를 밑변으로 하는 직각삼각형 $COD$를 쓴다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b24",
+          "lessonTitle": "반지름이 $1$인 사분원에서 탄젠트",
+          "covers": [],
+          "markdown": "$\\tan x=\\frac{\\overline{CD}}{\\overline{OD}}=\\overline{CD}$"
+        },
+        {
+          "kind": "head",
+          "blockId": "b25",
+          "lessonTitle": "각의 크기에 따른 삼각비의 값의 변화",
+          "covers": [],
+          "n": 5,
+          "title": "각의 크기에 따른 삼각비의 값의 변화"
+        },
+        {
+          "kind": "text",
+          "blockId": "b26",
+          "lessonTitle": "각의 크기에 따른 삼각비의 값의 변화",
+          "covers": [],
+          "markdown": "각이 커지면 점 $A$가 호를 따라 올라가므로 높이 $\\overline{AB}$와 $\\overline{CD}$는 길어지고 밑변 $\\overline{OB}$는 짧아진다."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b27",
+          "lessonTitle": "각의 크기에 따른 삼각비의 값의 변화",
+          "covers": [],
+          "ref": "f4",
+          "caption": "(가) $\\angle AOB$가 작을 때  (나) $\\angle AOB$가 클 때"
+        },
+        {
+          "kind": "box",
+          "blockId": "b28",
+          "lessonTitle": "각의 크기에 따른 삼각비의 값의 변화",
+          "covers": [
+            "m3-05-02-c9",
+            "m3-05-02-xc21"
+          ],
+          "lines": [
+            "각이 $0^\\circ$에서 $90^\\circ$까지 커지면 사인은 $0$에서 $1$로 커지고, 코사인은 $1$에서 $0$으로 작아진다.",
+            "탄젠트는 $0$에서 시작해 각이 $90^\\circ$에 가까워질수록 끝없이 커진다."
+          ]
+        },
+        {
+          "kind": "box",
+          "blockId": "b29",
+          "lessonTitle": "각의 크기에 따른 삼각비의 값의 변화",
+          "covers": [
+            "m3-05-02-c6"
+          ],
+          "lines": [
+            "**$0^\\circ$, $90^\\circ$의 삼각비의 값** : $\\sin 0^\\circ=0$, $\\cos 0^\\circ=1$, $\\tan 0^\\circ=0$",
+            "$\\sin 90^\\circ=1$, $\\cos 90^\\circ=0$이고, $\\tan 90^\\circ$의 값은 정할 수 없다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b30",
+          "lessonTitle": "각의 크기에 따른 삼각비의 값의 변화",
+          "covers": [
+            "m3-05-02-xo14",
+            "m3-05-02-xo26"
+          ],
+          "markdown": "각이 $0^\\circ$에 가까워지면 점 $A$가 $D$로 다가가 밑변 $\\overline{OB}$가 $1$에 가까워지므로 $\\cos 0^\\circ$는 $0$이 아니라 $1$로 정한다. 각이 $90^\\circ$이면 직선 $OA$와 $D$를 지나는 수직선이 모두 $\\overline{OD}$에 수직이다. 하나는 $O$를, 다른 하나는 $D$를 지나므로 서로 평행하고, 점 $C$가 생기지 않는다. 또 예각에서 탄젠트의 분모로 쓰던 $\\overline{OB}$의 길이가 이때 $0$이 되어 $\\overline{AB}$를 $\\overline{OB}$로 나누는 비도 정할 수 없다. 따라서 $\\tan 90^\\circ$의 값은 정할 수 없다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b31",
+          "lessonTitle": "각의 크기에 따른 삼각비의 값의 변화",
+          "covers": [
+            "m3-05-02-o3",
+            "m3-05-02-xo27"
+          ],
+          "markdown": "$0^\\circ<x<90^\\circ$일 때, 예각 $x$를 낀 직각삼각형에서 빗변을 $c$, $x$의 대변을 $a$, 이웃한 변을 $b$라 하면 $\\sin x+\\cos x=\\frac{a+b}{c}$이다. 한 삼각형에서는 어느 두 변을 이어 붙여도 남은 변보다 길므로 $a+b>c$이고, 따라서 $\\sin x+\\cos x$는 $1$보다 크다. 예를 들어 $45^\\circ$이면 $\\frac{\\sqrt{2}}{2}+\\frac{\\sqrt{2}}{2}=\\sqrt{2}$이고 $\\sqrt{2}>1$이다. 다만 $0^\\circ$와 $90^\\circ$에서는 삼각형이 생기지 않고 두 값의 합이 $1$이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b32",
+          "lessonTitle": "각의 크기에 따른 삼각비의 값의 변화",
+          "covers": [
+            "m3-05-02-xc10"
+          ],
+          "markdown": "예각에서 사인과 탄젠트는 커지기만 하고 코사인은 작아지기만 하므로, 같은 종류의 삼각비에서 값이 같은 두 예각은 없다. 따라서 어떤 예각의 삼각비의 종류와 값이 주어지면, 그 값에 해당하는 예각은 하나뿐이다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b33",
+          "lessonTitle": "각의 크기에 따른 삼각비의 값의 변화",
+          "covers": [
+            "m3-05-02-a3",
+            "m3-05-02-xc10",
+            "m3-05-02-o3"
+          ],
+          "label": "예제 2",
+          "problem": "$\\tan x=1$인 예각 $x$에 대하여 $\\sin x+\\cos x$의 값을 구하시오.",
+          "solution": "예각에서 탄젠트는 커지기만 하므로 $\\tan x=1$인 예각 $x$는 $45^\\circ$ 하나뿐이다.\n\n따라서 $\\sin x+\\cos x=\\frac{\\sqrt{2}}{2}+\\frac{\\sqrt{2}}{2}=\\sqrt{2}$이고, 이 값은 $1$보다 크다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b34",
+          "lessonTitle": "삼각비의 표",
+          "covers": [],
+          "n": 6,
+          "title": "삼각비의 표"
+        },
+        {
+          "kind": "box",
+          "blockId": "b35",
+          "lessonTitle": "삼각비의 표",
+          "covers": [
+            "m3-05-02-c2"
+          ],
+          "lines": [
+            "삼각비의 표는 각의 크기에 따른 사인, 코사인, 탄젠트의 어림값을 정리한 표이다.",
+            "각도의 가로줄과 삼각비의 종류의 세로줄이 만나는 칸을 찾아 읽는다."
+          ]
+        },
+        {
+          "kind": "figure",
+          "blockId": "b36",
+          "lessonTitle": "삼각비의 표",
+          "covers": [],
+          "ref": "f5",
+          "caption": "$50^\\circ$부터 $54^\\circ$까지의 삼각비의 표"
+        },
+        {
+          "kind": "note",
+          "blockId": "b38",
+          "lessonTitle": "삼각비의 표",
+          "covers": [
+            "m3-05-02-xc6"
+          ],
+          "markdown": "삼각비의 값이 무리수이면 소수점 아래가 끝없이 이어지고 순환하지 않으므로 끝까지 적을 수 없다. 그래서 표의 수는 소수점 아래 넷째 자리까지 반올림한 어림값이다. 예를 들어 $\\cos 30^\\circ=\\frac{\\sqrt{3}}{2}$는 $0.8660$으로 적는다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b39",
+          "lessonTitle": "삼각비의 표",
+          "covers": [
+            "m3-05-02-c2",
+            "m3-05-02-xc13"
+          ],
+          "label": "예제 3",
+          "problem": "위의 삼각비의 표를 보고 $\\sin 52^\\circ$의 어림값과 $\\tan x=1.24$인 예각 $x$의 어림값을 구하시오.",
+          "solution": "$52^\\circ$의 가로줄과 사인의 세로줄이 만나는 칸의 $0.7880$이 $\\sin 52^\\circ$의 어림값이다.\n\n탄젠트의 세로줄에서 $1.24$는 $51^\\circ$의 $1.2349$와 $52^\\circ$의 $1.2799$ 사이에 있고, 차가 $0.0051$과 $0.0399$이므로 $1.2349$가 더 가깝다. 같은 가로줄의 각도가 $51^\\circ$이므로 $x$의 어림값은 $51^\\circ$이다."
+        }
+      ],
+      "figureRequests": {
+        "f1": "두 칸 그림. 두 칸은 같은 축척으로 나란히 그린다. [라벨로 적을 수] (가) 정사각형 $ABCD$ — 꼭짓점 이름 $A$(왼쪽 위), $B$(왼쪽 아래), $C$(오른쪽 아래), $D$(오른쪽 위). $\\overline{AB}$ 왼쪽에 «$2$», $\\overline{BC}$ 아래에 «$2$». (나) 정삼각형 $PQR$ — 꼭짓점 이름 $P$(위), $Q$(왼쪽 아래), $R$(오른쪽 아래), $P$ 에서 $\\overline{QR}$ 에 내린 수선의 발 $H$. $\\overline{PQ}$ 왼쪽 바깥에 «$4$». 두 칸 아래에 «(가)», «(나)». [그리기용 수 — 라벨로 쓰지 않음] (가) 한 변 $2$인 정사각형: $B=(0,0)$, $C=(2,0)$, $D=(2,2)$, $A=(0,2)$, 대각선 $\\overline{AC}=2\\sqrt{2}$. (나) 한 변 $4$인 정삼각형: $Q=(0,0)$, $R=(4,0)$, $P=(2,2\\sqrt{3})$, $H=(2,0)$, $\\overline{QH}=\\overline{HR}=2$, $\\overline{PH}=2\\sqrt{3}$. $\\angle BAC=45^\\circ$, $\\angle Q=60^\\circ$, $\\angle QPH=30^\\circ$. $\\overline{AC}$ · $\\overline{QH}$ · $\\overline{PH}$ 의 길이와 세 각의 크기는 원고에서 이끄는 값이라 라벨로 쓰지 않는다. [표시] (가) 대각선 $\\overline{AC}$ 실선, $B$ 에 직각 표시, $\\angle BAC$ 에 각 호(크기 라벨 없음), 삼각형 $ABC$ 안을 옅은 색으로 칠한다. (나) 수선 $\\overline{PH}$ 실선, $H$ 에 직각 표시, $\\angle Q$ 와 $\\angle QPH$ 에 각 호(크기 라벨 없음), 삼각형 $PQH$ 안을 옅은 색으로 칠한다. 세 변 $\\overline{PQ}$ · $\\overline{QR}$ · $\\overline{RP}$ 에도, $\\overline{QH}$ · $\\overline{HR}$ 에도 같은 길이 표시를 하지 않는다($\\overline{QR}$ 의 눈금이 $H$ 자리에 찍혀 $\\overline{QH}=\\overline{PQ}$ 로 읽히기 때문이다 — 정삼각형이라는 것과 한 변 $4$ 는 판서 글로 준다. 이등분은 원고가 말로 이끈다). 좌표축 · 눈금 없음.",
+        "f2": "반지름이 $1$인 사분원 하나. [라벨로 적을 수] 중심 «$O$», 오른쪽 끝점 «$D$», 호 위의 점 «$A$», $A$ 에서 $\\overline{OD}$ 에 내린 수선의 발 «$B$», $\\angle AOB$ 에 «$x$», $\\overline{OA}$ 바깥쪽에 «$1$». [그리기용 수 — 라벨로 쓰지 않음] $O=(0,0)$, $D=(1,0)$, 위쪽 끝점 $(0,1)$(이름 없음), $A$ 는 $\\angle AOD=40^\\circ$ 인 호 위의 점으로 $A=(\\cos 40^\\circ, \\sin 40^\\circ)\\approx(0.7660, 0.6428)$, $B=(\\cos 40^\\circ, 0)$. 좌표는 각으로 계산하고 라벨로 쓰지 않는다. $\\overline{AB}$ · $\\overline{OB}$ 의 길이는 원고에서 $\\sin x$ · $\\cos x$ 로 읽는 값이라 라벨로 쓰지 않는다. [표시] 사분원의 호와 가로 · 세로 반지름은 실선, $\\overline{OA}$ · $\\overline{AB}$ 실선, $B$ 에 직각 표시, $\\angle AOB$ 에 호. $\\overline{AB}$ 는 한 색, $\\overline{OB}$ 는 다른 한 색으로 굵게 칠한다. 좌표축 · 눈금 없음.",
+        "f3": "f2 와 같은 사분원에 탄젠트 자리를 더한 그림. [라벨로 적을 수] «$O$», «$D$», «$A$», «$B$», «$C$», $\\angle AOB$ 에 «$x$», $\\overline{OA}$ 바깥쪽에 «$1$», $\\overline{OD}$ 아래 치수선에 «$1$». [그리기용 수 — 라벨로 쓰지 않음] $O=(0,0)$, $D=(1,0)$, 위쪽 끝점 $(0,1)$(이름 없음), $A=(\\cos 40^\\circ, \\sin 40^\\circ)\\approx(0.7660, 0.6428)$, $B=(\\cos 40^\\circ, 0)$. $C$ 는 반직선 $OA$ 와 $D$ 를 지나는 수직선의 교점으로 잡는다: $C=(1, \\tan 40^\\circ)\\approx(1, 0.8391)$. 좌표는 각으로 계산하고 라벨로 쓰지 않는다. $D$ 를 지나고 $\\overline{OD}$ 에 수직인 직선은 $D$ 에서 위로 $y=1.1$ 까지 긋는다. $O$, $A$, $C$ 는 한 직선 위에 있다(반직선 $OA$ 를 $C$ 까지 늘여 선분 $\\overline{OC}$ 를 긋는다). $\\overline{AB}$ · $\\overline{OB}$ · $\\overline{CD}$ 의 길이는 원고에서 읽는 값이라 라벨로 쓰지 않는다. [표시] $B$ 와 $D$ 에 직각 표시, $\\angle AOB$ 에 호. $\\overline{AB}$ · $\\overline{OB}$ · $\\overline{CD}$ 를 서로 다른 세 색으로 굵게 칠한다($\\overline{AB}$ · $\\overline{OB}$ 는 f2 와 같은 색). 좌표축 · 눈금 없음.",
+        "f4": "두 칸 그림. 두 칸 모두 f3 과 같은 꼴(반지름이 $1$인 사분원, 호 위의 점 $A$, 수선의 발 $B$, $D$ 를 지나고 $\\overline{OD}$ 에 수직인 직선 위의 점 $C$)이고 같은 축척 · 같은 크기로 나란히 그린다. [라벨로 적을 수] 두 칸 모두 «$O$», «$D$», «$A$», «$B$», «$C$», $\\overline{OD}$ 아래 치수선에 «$1$». 두 칸 아래에 «(가)», «(나)». 각 크기 라벨은 없다. [그리기용 수 — 라벨로 쓰지 않음] (가) $\\angle AOB=20^\\circ$: $A=(\\cos 20^\\circ, \\sin 20^\\circ)\\approx(0.9397, 0.3420)$, $B=(\\cos 20^\\circ, 0)$, $C=(1, \\tan 20^\\circ)\\approx(1, 0.3640)$. (나) $\\angle AOB=55^\\circ$: $A=(\\cos 55^\\circ, \\sin 55^\\circ)\\approx(0.5736, 0.8192)$, $B=(\\cos 55^\\circ, 0)$, $C=(1, \\tan 55^\\circ)\\approx(1, 1.4281)$. 두 칸 모두 $C$ 는 반직선 $OA$ 와 $D$ 를 지나는 수직선의 교점으로 잡고, 좌표는 각으로 계산한다. 수직인 직선은 두 칸 모두 $D$ 에서 위로 $y=1.55$ 까지 긋는다. [표시] 두 칸 모두 $B$ 와 $D$ 에 직각 표시, $\\angle AOB$ 에 호(라벨 없음), 선분 $\\overline{OC}$ 실선. $\\overline{AB}$ · $\\overline{OB}$ · $\\overline{CD}$ 를 f3 과 같은 세 색으로 굵게 칠한다. 좌표축 · 눈금 없음.",
+        "f5": "삼각비의 표(표 그림 elem-1). [라벨로 적을 수] 머리줄 네 칸 «각», «$\\sin$», «$\\cos$», «$\\tan$». 그 아래 다섯 줄(왼쪽부터 각 · 사인 · 코사인 · 탄젠트): «$50^\\circ$», «$0.7660$», «$0.6428$», «$1.1918$» / «$51^\\circ$», «$0.7771$», «$0.6293$», «$1.2349$» / «$52^\\circ$», «$0.7880$», «$0.6157$», «$1.2799$» / «$53^\\circ$», «$0.7986$», «$0.6018$», «$1.3270$» / «$54^\\circ$», «$0.8090$», «$0.5878$», «$1.3764$». [표시] 머리줄만 옅은 색. 읽을 칸은 칠하지 않는다(원고가 말로 짚는다)."
+      }
+    },
+    "05-03": {
+      "sectionSha256": "15f49cf2ad449ec2ba5526dab72f29161d6672eebb809bf8db968f720b4eacbf",
+      "blocks": [
+        {
+          "kind": "head",
+          "blockId": "b1",
+          "lessonTitle": "직각삼각형의 변의 길이 구하기",
+          "covers": [],
+          "n": 1,
+          "title": "직각삼각형의 변의 길이 구하기"
+        },
+        {
+          "kind": "box",
+          "blockId": "b2",
+          "lessonTitle": "직각삼각형의 변의 길이 구하기",
+          "covers": [
+            "m3-05-03-c1"
+          ],
+          "lines": [
+            "직각삼각형에서 예각 $A$와 마주 보는 변을 높이, $A$에 붙은 직각을 낀 변을 밑변 $b$, 빗변을 $c$라 한다.",
+            "높이는 $c\\sin A$, 밑변은 $c\\cos A$이다. 높이는 $b\\tan A$와도 같다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b3",
+          "lessonTitle": "직각삼각형의 변의 길이 구하기",
+          "covers": [
+            "m3-05-03-o1"
+          ],
+          "markdown": "빗변의 길이와 예각 하나의 크기를 알면 나머지 두 변의 길이를 모두 구할 수 있다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b4",
+          "lessonTitle": "직각삼각형의 변의 길이 구하기",
+          "covers": [
+            "m3-05-03-xc4",
+            "m3-05-03-xo4",
+            "m3-05-03-xo17"
+          ],
+          "markdown": "구하는 변이 삼각비의 분자 자리에 있으면 곱하고, 분모 자리에 있으면 나눈다. 밑변 $b$를 알 때 빗변은 밑변을 $\\cos A$로 나눈 값이다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b5",
+          "lessonTitle": "직각삼각형의 변의 길이 구하기",
+          "covers": [
+            "m3-05-03-a1",
+            "m3-05-03-xc6"
+          ],
+          "markdown": "길이 $8$인 비탈이 수평면과 $30^\\circ$를 이룰 때(비탈이 빗변) : 올라간 높이 $8\\sin 30^\\circ=4$, 수평 거리 $8\\cos 30^\\circ=4\\sqrt{3}$\n\n밑변 $6$, $A=60^\\circ$ : 빗변은 $\\frac{6}{\\cos 60^\\circ}=12$, 높이는 밑변과 탄젠트로 $6\\tan 60^\\circ=6\\sqrt{3}$"
+        },
+        {
+          "kind": "head",
+          "blockId": "b6",
+          "lessonTitle": "일반 삼각형의 변의 길이 구하기",
+          "covers": [],
+          "n": 2,
+          "title": "일반 삼각형의 변의 길이 구하기"
+        },
+        {
+          "kind": "text",
+          "blockId": "b7",
+          "lessonTitle": "일반 삼각형의 변의 길이 구하기",
+          "covers": [
+            "m3-05-03-c3",
+            "m3-05-03-xc10",
+            "m3-05-03-xc13"
+          ],
+          "markdown": "직각삼각형이 아닌 삼각형에서는 한 꼭짓점에서 맞은편 변 또는 그 연장선에 수선을 그어 직각삼각형 둘을 만든다. 두 직각삼각형이 같이 쓰는 변은 원래 삼각형의 높이이므로, 한쪽에서 삼각비로 구한 길이를 다른 쪽에서 쓴다."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b8",
+          "lessonTitle": "일반 삼각형의 변의 길이 구하기",
+          "covers": [],
+          "ref": "f1"
+        },
+        {
+          "kind": "steps",
+          "blockId": "b9",
+          "lessonTitle": "일반 삼각형의 변의 길이 구하기",
+          "covers": [
+            "m3-05-03-xc21"
+          ],
+          "items": [
+            "$A$에서 $\\overline{BC}$에 수선을 그어 수선의 발을 $H$라 한다.",
+            "$\\overline{AH}=6\\sqrt{2}\\sin 45^\\circ=6$, $\\overline{BH}=6\\sqrt{2}\\cos 45^\\circ=6$이다.",
+            "$\\overline{HC}=10-6=4$이므로 $\\overline{AC}=\\sqrt{6^2+4^2}=2\\sqrt{13}$이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b10",
+          "lessonTitle": "일반 삼각형의 변의 길이 구하기",
+          "covers": [
+            "m3-05-03-xo14"
+          ],
+          "markdown": "피타고라스 정리는 직각삼각형에서만 성립한다. 직각이 아닌 삼각형에서는 수선을 그어 직각삼각형을 먼저 만든다."
+        },
+        {
+          "kind": "box",
+          "blockId": "b11",
+          "lessonTitle": "일반 삼각형의 변의 길이 구하기",
+          "covers": [
+            "m3-05-03-c6"
+          ],
+          "lines": [
+            "밑변 $a$의 양 끝 각이 모두 예각이면 높이 $h$와 탄젠트로 밑변의 두 조각을 나타내고, 그 합이 $a$라는 식을 세운다.",
+            "한 끝 각이 둔각이면 수선의 발 $H$는 밑변의 연장선 위에 있다. $B$가 둔각이면 $H$는 $B$ 바깥에 있어 $\\overline{BC}=\\overline{CH}-\\overline{BH}$이고, $C$가 둔각이면 $\\overline{BC}=\\overline{BH}-\\overline{CH}$이다.",
+            "이때 높이와 거리를 구하는 데 쓰는 각은 직각삼각형에 생긴 예각이다."
+          ]
+        },
+        {
+          "kind": "example",
+          "blockId": "b12",
+          "lessonTitle": "일반 삼각형의 변의 길이 구하기",
+          "covers": [
+            "m3-05-03-c6"
+          ],
+          "label": "예제 1",
+          "problem": "$\\overline{BC}=3+\\sqrt{3}$, $\\angle B=45^\\circ$, $\\angle C=60^\\circ$인 $\\triangle ABC$의 높이 $h$를 구하시오.",
+          "solution": "$\\overline{BH}=\\frac{h}{\\tan 45^\\circ}=h$, $\\overline{HC}=\\frac{h}{\\tan 60^\\circ}=\\frac{h}{\\sqrt{3}}$이므로 $h+\\frac{h}{\\sqrt{3}}=3+\\sqrt{3}$을 풀면 $h=3$이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b13",
+          "lessonTitle": "삼각형의 넓이",
+          "covers": [],
+          "n": 3,
+          "title": "삼각형의 넓이"
+        },
+        {
+          "kind": "box",
+          "blockId": "b14",
+          "lessonTitle": "삼각형의 넓이",
+          "covers": [
+            "m3-05-03-c4",
+            "m3-05-03-c7"
+          ],
+          "lines": [
+            "두 변 $a$, $c$의 끼인각 $B$가 예각이면 넓이는 $\\frac{1}{2}ac\\sin B$이다.",
+            "끼인각 $B$가 둔각이면 넓이는 $\\frac{1}{2}ac\\sin(180^\\circ-B)$이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b15",
+          "lessonTitle": "삼각형의 넓이",
+          "covers": [
+            "m3-05-03-a2"
+          ],
+          "markdown": "끼인각 $B$가 예각이면 $c\\sin B$가 길이 $a$인 변을 밑변으로 할 때의 높이이고, 둔각이면 $c\\sin(180^\\circ-B)$가 그 높이이다. 그래서 높이를 따로 구하지 않아도 된다."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b16",
+          "lessonTitle": "삼각형의 넓이",
+          "covers": [],
+          "ref": "f2",
+          "caption": "(가) 끼인각이 예각 (나) 끼인각이 둔각"
+        },
+        {
+          "kind": "see",
+          "blockId": "b17",
+          "lessonTitle": "삼각형의 넓이",
+          "covers": [
+            "m3-05-03-o3",
+            "m3-05-03-xc22"
+          ],
+          "markdown": "$\\overline{BC}=12$, $\\overline{AB}=5$, $\\angle B=30^\\circ$ : 높이 $5\\sin 30^\\circ=\\frac{5}{2}$로 $\\frac{1}{2}\\times12\\times\\frac{5}{2}=15$, 공식으로도 $\\frac{1}{2}\\times12\\times5\\times\\sin 30^\\circ=15$\n\n$\\angle B$가 $150^\\circ$이어도 $180^\\circ-150^\\circ=30^\\circ$의 사인을 쓰므로 넓이는 $15$로 같다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b18",
+          "lessonTitle": "평행사변형과 사각형의 넓이",
+          "covers": [],
+          "n": 4,
+          "title": "평행사변형의 넓이"
+        },
+        {
+          "kind": "box",
+          "blockId": "b19",
+          "lessonTitle": "평행사변형과 사각형의 넓이",
+          "covers": [
+            "m3-05-03-c2",
+            "m3-05-03-c5"
+          ],
+          "lines": [
+            "평행사변형에서는 대변끼리 길이가 같고 대각끼리 크기가 같으며, 두 대각선은 서로를 이등분한다.",
+            "이웃한 두 변 $a$, $b$의 끼인각 $x$가 예각이면 평행사변형의 넓이는 $ab\\sin x$이다."
+          ]
+        },
+        {
+          "kind": "figure",
+          "blockId": "b20",
+          "lessonTitle": "평행사변형과 사각형의 넓이",
+          "covers": [],
+          "ref": "f3",
+          "caption": "이웃한 두 변이 $4$, $9$이고 끼인각이 $60^\\circ$인 평행사변형"
+        },
+        {
+          "kind": "note",
+          "blockId": "b21",
+          "lessonTitle": "평행사변형과 사각형의 넓이",
+          "covers": [
+            "m3-05-03-o2"
+          ],
+          "markdown": "$\\frac{1}{2}ab\\sin x$는 대각선으로 나눈 삼각형 하나의 넓이이다. 평행사변형의 넓이는 그 $2$배이다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b22",
+          "lessonTitle": "평행사변형과 사각형의 넓이",
+          "covers": [],
+          "markdown": "이웃한 두 변 $4$, $9$, 끼인각 $60^\\circ$ : $4\\times9\\times\\sin 60^\\circ=18\\sqrt{3}$ (삼각형 하나는 $\\frac{1}{2}\\times4\\times9\\times\\sin 60^\\circ=9\\sqrt{3}$)"
+        },
+        {
+          "kind": "head",
+          "blockId": "b23",
+          "lessonTitle": "평행사변형과 사각형의 넓이",
+          "covers": [],
+          "n": 5,
+          "title": "사각형의 넓이"
+        },
+        {
+          "kind": "box",
+          "blockId": "b24",
+          "lessonTitle": "평행사변형과 사각형의 넓이",
+          "covers": [
+            "m3-05-03-c8"
+          ],
+          "lines": [
+            "그림처럼 두 대각선이 사각형의 안에서 만나는 볼록사각형에서, 두 대각선의 길이가 $a$, $b$이고 두 대각선이 이루는 각 가운데 예각 또는 직각인 것을 $x$라 하면 넓이는 $\\frac{1}{2}ab\\sin x$이다."
+          ]
+        },
+        {
+          "kind": "figure",
+          "blockId": "b24f",
+          "lessonTitle": "평행사변형과 사각형의 넓이",
+          "covers": [],
+          "ref": "f4",
+          "caption": "두 대각선의 길이가 $6$, $14$이고 이루는 각이 $60^\\circ$인 사각형"
+        },
+        {
+          "kind": "note",
+          "blockId": "b25",
+          "lessonTitle": "평행사변형과 사각형의 넓이",
+          "covers": [
+            "m3-05-03-a3",
+            "m3-05-03-xo27",
+            "m3-05-03-xo25"
+          ],
+          "markdown": "두 대각선이 이루는 각을 둔각으로 보았으면 이웃한 예각의 사인을 쓴다. 사각형의 넓이는 두 대각선의 곱이 아니라 $\\frac{1}{2}ab\\sin x$이다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b26",
+          "lessonTitle": "평행사변형과 사각형의 넓이",
+          "covers": [],
+          "markdown": "대각선 $6$, $14$, 이루는 각 $60^\\circ$ : $\\frac{1}{2}\\times6\\times14\\times\\sin 60^\\circ=21\\sqrt{3}$"
+        },
+        {
+          "kind": "example",
+          "blockId": "b27",
+          "lessonTitle": "평행사변형과 사각형의 넓이",
+          "covers": [
+            "m3-05-03-c5",
+            "m3-05-03-c7"
+          ],
+          "label": "예제 2",
+          "problem": "두 변이 $8$, $7$이고 끼인각이 $120^\\circ$인 삼각형의 넓이를 구하고, 이웃한 두 변이 $8$, $7$이고 끼인각이 $60^\\circ$인 평행사변형의 넓이와 견주시오.",
+          "solution": "$180^\\circ-120^\\circ=60^\\circ$이므로 삼각형의 넓이는 $\\frac{1}{2}\\times8\\times7\\times\\sin 60^\\circ=14\\sqrt{3}$이다. 평행사변형의 넓이는 $8\\times7\\times\\sin 60^\\circ=28\\sqrt{3}$이므로 삼각형의 $2$배이다."
+        }
+      ],
+      "figureRequests": {
+        "f1": "일반 삼각형에 수선을 그은 그림. [라벨로 적을 수] 꼭짓점 이름 $A$, $B$, $C$, 수선의 발 $H$. 길이 라벨 $\\overline{AB}$ «$6\\sqrt{2}$», $\\overline{BC}$ 아래에 «$10$». $\\angle B$ 에 «$45^\\circ$». [그리기용 수 — 라벨 없음] $\\triangle ABC$ 를 밑변 $BC$ 가 아래, 꼭짓점 $A$ 가 위에 오게 $\\overline{AB}=6\\sqrt{2}$, $\\overline{BC}=10$, $\\angle B=45^\\circ$ 로 그린다. $A$ 에서 $\\overline{BC}$ 에 내린 수선의 발 $H$ 는 $\\overline{BH}=6$, $\\overline{HC}=4$ 인 점이고 $\\overline{AH}=6$, $\\overline{AC}=2\\sqrt{13}$ 이다(이 넷은 원고에서 구하는 답이라 라벨로 쓰지 않는다). [표시] 수선 $\\overline{AH}$ 는 점선, $H$ 에 직각 표시. 좌표축 · 눈금 없음.",
+        "f2": "두 칸 그림. [라벨로 적을 수] (가) 꼭짓점 이름 $A$, $B$, $C$. $\\overline{BC}$ «$12$», $\\overline{AB}$ «$5$», $\\angle B$ 에 «$30^\\circ$». (나) 꼭짓점 이름 $A$, $B$, $C$, 수선의 발 $H$. $\\overline{BC}$ «$12$», $\\overline{AB}$ «$5$», $\\angle ABC$ 에 «$150^\\circ$». $\\angle ABH$ 에는 각 호만 그리고 크기 라벨은 쓰지 않는다(원고에서 $180^\\circ-150^\\circ$ 로 구하는 값). 두 칸 아래에 «(가)», «(나)». [그리기용 수 — 라벨 없음] (가) $\\overline{BC}=12$, $\\overline{AB}=5$, $\\angle B=30^\\circ$ 인 $\\triangle ABC$, 높이 $\\frac{5}{2}$. (나) $\\overline{BC}=12$, $\\overline{AB}=5$, $\\angle ABC=150^\\circ$ 인 $\\triangle ABC$, $\\angle ABH=30^\\circ$, 높이 $\\frac{5}{2}$(각 $ABH$ 의 크기와 높이는 원고에서 구하는 값이라 라벨로 쓰지 않는다). [표시] (가) $A$ 에서 $\\overline{BC}$ 에 내린 수선을 점선으로 긋고 발에 직각 표시. (나) 변 $CB$ 를 $B$ 너머로 늘인 연장선을 점선으로 긋고, $A$ 에서 그 연장선에 내린 수선(점선)의 발을 $H$ 로 하고 직각 표시. $\\angle ABH$ 에 각 호(크기 라벨 없음). 좌표축 · 눈금 없음.",
+        "f3": "평행사변형. [라벨로 적을 수] 꼭짓점 이름 $A$, $B$, $C$, $D$. $\\overline{AB}$ «$4$», $\\overline{BC}$ «$9$», $\\angle B$ 에 «$60^\\circ$». [그리기용 수 — 라벨 없음] $\\overline{AB}=4$, $\\overline{BC}=9$, $\\angle B=60^\\circ$ 인 평행사변형 $ABCD$. [표시] 대각선 $\\overline{AC}$ 를 긋고 나뉜 두 삼각형에 옅은 색 둘을 칠한다. 대변끼리 같은 길이 표시. 좌표축 · 눈금 없음.",
+        "f4": "두 대각선이 이루는 각이 보이는 사각형. [라벨로 적을 수] 꼭짓점 이름 $A$, $B$, $C$, $D$. 두 대각선에 «$6$», «$14$». 두 대각선이 교점에서 이루는 각 가운데 하나에 «$60^\\circ$», 그 이웃한 각 하나에 «$120^\\circ$». [그리기용 수 — 라벨 없음] 길이 $6$ 인 대각선 $\\overline{AC}$ 와 길이 $14$ 인 대각선 $\\overline{BD}$ 가 $60^\\circ$ 로 만나고, 교점이 $\\overline{AC}$ 를 $3$, $3$ 으로, $\\overline{BD}$ 를 $6$, $8$ 로 나눈다(조각 길이 라벨은 쓰지 않는다). 평행사변형이 아니게 보인다. [표시] 두 대각선을 실선으로. 좌표축 · 눈금 없음."
+      }
+    },
+    "06-02": {
+      "sectionSha256": "2819d9d67f897da025267454ee5e9b8eddf7dcac306eea9679667d7b99af24bd",
+      "blocks": [
+        {
+          "kind": "head",
+          "blockId": "b1",
+          "lessonTitle": "접선 · 접점",
+          "covers": [],
+          "n": 1,
+          "title": "접선 · 접점"
+        },
+        {
+          "kind": "text",
+          "blockId": "b2",
+          "lessonTitle": "접선 · 접점",
+          "covers": [
+            "m3-06-02-xc1"
+          ],
+          "markdown": "직선과 원은 두 점에서 만나거나, 한 점에서 만나거나, 만나지 않는다."
+        },
+        {
+          "kind": "box",
+          "blockId": "b3",
+          "lessonTitle": "접선 · 접점",
+          "covers": [
+            "m3-06-02-c1"
+          ],
+          "lines": [
+            "**접선** : 원과 한 점에서만 만나는 직선",
+            "**접점** : 접선과 원이 만나는 그 한 점"
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b4",
+          "lessonTitle": "접선 · 접점",
+          "covers": [
+            "m3-06-02-o1",
+            "m3-06-02-xc4"
+          ],
+          "markdown": "두 점에서 만나는 직선은 두 점이 아무리 가까워도 접선이 아니다. 접선 위의 점 가운데 접점만 원 위에 있고, 나머지 점은 모두 원 밖에 있다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b5",
+          "lessonTitle": "원의 접선과 반지름",
+          "covers": [],
+          "n": 2,
+          "title": "원의 접선과 반지름"
+        },
+        {
+          "kind": "box",
+          "blockId": "b6",
+          "lessonTitle": "원의 접선과 반지름",
+          "covers": [
+            "m3-06-02-c2"
+          ],
+          "lines": [
+            "원의 접선은 그 접점에서 반지름과 직각으로 만난다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b7",
+          "lessonTitle": "원의 접선과 반지름",
+          "covers": [
+            "m3-06-02-xo17"
+          ],
+          "markdown": "접점은 접선 위의 점 가운데 중심에 가장 가까운 점이다. 직선 위의 점 가운데 한 점에 가장 가까운 점은 그 점에서 내린 수선의 발이므로 반지름과 접선은 수직이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b8",
+          "lessonTitle": "원의 접선과 반지름",
+          "covers": [
+            "m3-06-02-o2"
+          ],
+          "markdown": "접선에 수직인 직선 가운데 중심을 지나는 것은 접점에서 세운 수선뿐이다. 접선 위의 다른 점에서 세운 수선은 그 수선과 평행하다."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b9",
+          "lessonTitle": "원의 접선과 반지름",
+          "covers": [],
+          "ref": "f2"
+        },
+        {
+          "kind": "see",
+          "blockId": "b10",
+          "lessonTitle": "원의 접선과 반지름",
+          "covers": [
+            "m3-06-02-a1",
+            "m3-06-02-xc2",
+            "m3-06-02-xc3",
+            "m3-06-02-xo3"
+          ],
+          "markdown": "반지름 $\\overline{OA}=7$, $\\overline{OQ}=3$, $\\ell\\perp\\overline{OA}$, $m\\perp\\overline{OA}$ : 직선 $m$은 중심까지의 거리가 $3$으로 반지름보다 짧아 원과 두 점에서 만난다. 원 위의 끝점 $A$를 지나는 직선 $\\ell$은 중심까지의 거리가 반지름과 같아 접선이다. 반지름에 수직인 직선이라고 모두 접선은 아니다. $\\overline{OA}$ 위의 점을 지나는 수직선은 원 위의 끝점 $A$를 지날 때 접선이고, 어떤 직선이든 중심까지의 거리가 반지름과 같으면 접선이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b11",
+          "lessonTitle": "원의 접선의 성질",
+          "covers": [],
+          "n": 3,
+          "title": "원의 접선의 성질"
+        },
+        {
+          "kind": "text",
+          "blockId": "b12",
+          "lessonTitle": "원의 접선의 성질",
+          "covers": [],
+          "markdown": "원 $O$ 밖의 점 $P$에서 원에 접선을 그어 접점을 $A$, $B$라 하자."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b13",
+          "lessonTitle": "원의 접선의 성질",
+          "covers": [],
+          "ref": "f1"
+        },
+        {
+          "kind": "box",
+          "blockId": "b14",
+          "lessonTitle": "원의 접선의 성질",
+          "covers": [
+            "m3-06-02-c3",
+            "m3-06-02-c4"
+          ],
+          "lines": [
+            "**접선의 길이** : 원 밖의 점 $P$에서 접점까지의 거리",
+            "원 밖의 한 점에서 그 원에 그을 수 있는 접선은 $2$개이고, 그 점에서 두 접점까지의 길이는 서로 같다. 곧 $\\overline{PA}=\\overline{PB}$이다."
+          ]
+        },
+        {
+          "kind": "steps",
+          "blockId": "b15",
+          "lessonTitle": "원의 접선의 성질",
+          "covers": [
+            "m3-06-02-c6"
+          ],
+          "items": [
+            "$\\angle OAP=\\angle OBP=90^\\circ$",
+            "빗변 $\\overline{OP}$는 공통, $\\overline{OA}=\\overline{OB}$ (반지름)",
+            "$\\triangle OAP$와 $\\triangle OBP$는 $\\mathrm{RHS}$ 합동이므로 $\\overline{PA}=\\overline{PB}$"
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b16",
+          "lessonTitle": "원의 접선의 성질",
+          "covers": [
+            "m3-06-02-xo9"
+          ],
+          "markdown": "접선의 길이는 중심에서 접점까지의 거리인 반지름과 다르다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b17",
+          "lessonTitle": "원의 접선의 성질",
+          "covers": [
+            "m3-06-02-a2",
+            "m3-06-02-xo18"
+          ],
+          "markdown": "$\\angle OAP$가 직각이므로 그 맞은편 변 $\\overline{OP}$가 빗변이다. 따라서 $\\overline{OP}$는 접선의 길이보다 길다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b18",
+          "lessonTitle": "원의 접선의 성질",
+          "covers": [
+            "m3-06-02-xc9"
+          ],
+          "markdown": "$\\overline{OA}=7$, $\\overline{OP}=25$ : $\\overline{PA}=\\sqrt{25^2-7^2}=24$이고 $\\overline{PA}=\\overline{PB}=24$"
+        },
+        {
+          "kind": "note",
+          "blockId": "b19",
+          "lessonTitle": "원의 접선의 성질",
+          "covers": [
+            "m3-06-02-xc6",
+            "m3-06-02-xo2",
+            "m3-06-02-xo4"
+          ],
+          "markdown": "원 위의 점에서 그을 수 있는 접선은 하나뿐이고, 원 안의 점에서는 접선을 그을 수 없다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b20",
+          "lessonTitle": "원의 접선의 성질",
+          "covers": [
+            "m3-06-02-c2",
+            "m3-06-02-c4",
+            "m3-06-02-c6"
+          ],
+          "label": "예제 1",
+          "problem": "반지름이 $12$인 원 $O$ 밖의 점 $P$에서 $\\overline{OP}=37$이 되게 두 접선을 그었다. 두 접선의 길이를 구하고 두 길이가 같은 까닭을 쓰시오.",
+          "solution": "접선과 반지름이 수직이므로 $\\overline{OP}$가 빗변이고, 접선의 길이는 $\\sqrt{37^2-12^2}=35$이다.\n\n두 직각삼각형은 빗변 $\\overline{OP}$가 공통이고 반지름이 같아 $\\mathrm{RHS}$ 합동이므로 두 접선의 길이는 똑같이 $35$이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b21",
+          "lessonTitle": "삼각형의 내접원의 성질",
+          "covers": [],
+          "n": 4,
+          "title": "삼각형의 내접원의 성질"
+        },
+        {
+          "kind": "text",
+          "blockId": "b22",
+          "lessonTitle": "삼각형의 내접원의 성질",
+          "covers": [
+            "m3-06-02-xc7"
+          ],
+          "markdown": "삼각형의 세 변에 모두 접하는 원을 그 삼각형의 내접원이라 한다."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b23",
+          "lessonTitle": "삼각형의 내접원의 성질",
+          "covers": [],
+          "ref": "f3"
+        },
+        {
+          "kind": "box",
+          "blockId": "b24",
+          "lessonTitle": "삼각형의 내접원의 성질",
+          "covers": [
+            "m3-06-02-c5",
+            "m3-06-02-c7"
+          ],
+          "lines": [
+            "**내접원과 접선의 길이** : 삼각형의 한 꼭짓점에서 내접원의 두 접점까지의 길이는 서로 같다.",
+            "세 변의 길이가 $a$, $b$, $c$이고 내접원의 반지름이 $r$이면 삼각형의 넓이는 $\\frac{1}{2}r(a+b+c)$이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b25",
+          "lessonTitle": "삼각형의 내접원의 성질",
+          "covers": [
+            "m3-06-02-xc12",
+            "m3-06-02-xo16"
+          ],
+          "markdown": "각 변은 양 끝 꼭짓점에서 나온 접선의 길이의 합이다. 두 꼭짓점의 접선의 길이가 다르면 접점은 변의 중점이 아니다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b26",
+          "lessonTitle": "삼각형의 내접원의 성질",
+          "covers": [
+            "m3-06-02-c7"
+          ],
+          "markdown": "내심과 세 꼭짓점을 이으면 높이가 모두 $r$인 세 삼각형으로 나뉜다. 삼각형의 넓이는 이 세 삼각형의 넓이의 합이다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b27",
+          "lessonTitle": "삼각형의 내접원의 성질",
+          "covers": [
+            "m3-06-02-c5",
+            "m3-06-02-c7",
+            "m3-06-02-xc12"
+          ],
+          "label": "예제 2",
+          "problem": "위 그림의 $\\triangle ABC$에서 $\\angle C=90^\\circ$, $\\overline{AB}=13$, $\\overline{BC}=5$, $\\overline{CA}=12$일 때 $\\overline{AD}$의 길이와 내접원의 반지름 $r$을 구하시오.",
+          "solution": "$\\overline{AD}=x$로 놓으면 $\\overline{AF}$도 $x$이다. $\\overline{AF}=x$는 $\\overline{CA}=12$보다 짧아 $x<12$이고, $B$에서 그은 접선의 길이 $13-x$는 $\\overline{BC}=5$보다 짧아 $x>8$이므로 $8<x<12$이다. $\\overline{BD}=\\overline{BE}=13-x$, $\\overline{CF}=\\overline{CE}=12-x$이므로 $(13-x)+(12-x)=5$, $x=10$이다. $10$은 $8<x<12$를 만족하고 $10+3=13$, $3+2=5$, $2+10=12$로 세 변이 맞으므로 $\\overline{AD}=10$이고, $\\overline{BD}=3$이라 $D$는 $\\overline{AB}$의 중점이 아니다.\n\n넓이는 $\\frac{1}{2}\\times5\\times12=30$이므로 $\\frac{1}{2}r\\times30=30$, $r=2$이다. $r=2$는 양수이고 $\\frac{1}{2}\\times2\\times30=30$이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b29",
+          "lessonTitle": "원에 외접하는 사각형의 성질",
+          "covers": [],
+          "n": 5,
+          "title": "원에 외접하는 사각형의 성질"
+        },
+        {
+          "kind": "text",
+          "blockId": "b30",
+          "lessonTitle": "원에 외접하는 사각형의 성질",
+          "covers": [
+            "m3-06-02-xc8"
+          ],
+          "markdown": "네 변이 모두 한 원에 접하는 사각형을 그 원에 외접하는 사각형이라 한다."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b31",
+          "lessonTitle": "원에 외접하는 사각형의 성질",
+          "covers": [],
+          "ref": "f4"
+        },
+        {
+          "kind": "box",
+          "blockId": "b32",
+          "lessonTitle": "원에 외접하는 사각형의 성질",
+          "covers": [
+            "m3-06-02-c8"
+          ],
+          "lines": [
+            "원에 외접하는 사각형 $ABCD$에서 마주 보는 두 변의 길이의 합은 서로 같다. 곧 $\\overline{AB}+\\overline{CD}=\\overline{BC}+\\overline{DA}$이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b33",
+          "lessonTitle": "원에 외접하는 사각형의 성질",
+          "covers": [
+            "m3-06-02-a3"
+          ],
+          "markdown": "각 변은 양 끝 꼭짓점에서 그은 접선의 길이의 합이다. 마주 보는 두 변의 합은 어느 쪽이든 네 꼭짓점의 접선의 길이를 한 번씩 더한 값이므로 서로 같다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b34",
+          "lessonTitle": "원에 외접하는 사각형의 성질",
+          "covers": [],
+          "markdown": "$\\overline{AB}=7$, $\\overline{BC}=9$, $\\overline{CD}=5$ : $\\overline{DA}=7+5-9=3$"
+        },
+        {
+          "kind": "note",
+          "blockId": "b35",
+          "lessonTitle": "원에 외접하는 사각형의 성질",
+          "covers": [
+            "m3-06-02-o3"
+          ],
+          "markdown": "이웃한 두 변의 합은 같지 않을 수 있다. 위 사각형에서 $\\overline{AB}+\\overline{BC}=16$, $\\overline{CD}+\\overline{DA}=8$이다."
+        }
+      ],
+      "figureRequests": {
+        "f1": "원 밖의 한 점에서 그은 두 접선. [라벨로 적을 것] 중심 «$O$», 원 밖의 점 «$P$», 두 접점 «$A$»(위) · «$B$»(아래). 반지름 $\\overline{OA}$ 옆에 «$7$», 선분 $\\overline{OP}$ 아래에 «$25$». [그리기용 수 — 라벨 없음] 반지름 $7$, $O=(0,0)$, $P=(25,0)$, $A$ · $B$ 는 $P$ 에서 그은 두 접선의 접점으로 $A=\\left(\\frac{49}{25},\\frac{168}{25}\\right)$, $B=\\left(\\frac{49}{25},-\\frac{168}{25}\\right)$ ($\\overline{OA}\\perp\\overline{PA}$ 가 되는 자리). $\\overline{PA}=\\overline{PB}=24$ 는 원고에서 구하는 답이라 라벨로 쓰지 않는다. [표시] 반지름 $\\overline{OA}$ · $\\overline{OB}$ 와 선분 $\\overline{OP}$ 는 실선, 두 접선은 $P$ 에서 접점을 지나 조금 더 늘여 그린다. $A$ · $B$ 의 직각 표시와 $\\overline{PA}=\\overline{PB}$ 의 같은 길이 표시는 하지 않는다(대화에서 이끌어 내는 결론이다). 좌표축 · 눈금 없음.",
+        "f2": "반지름에 수직인 두 직선 — 하나는 접선, 하나는 원과 두 점에서 만난다. [라벨로 적을 것] 중심 «$O$», 원 위의 점 «$A$», 반지름 위의 점 «$Q$», 두 직선 이름 «$\\ell$»($A$ 를 지남) · «$m$»($Q$ 를 지남). $\\overline{OQ}$ 위쪽에 «$3$», $O$ 에서 $A$ 까지 아래쪽 치수선에 «$7$». [그리기용 수 — 라벨 없음] 반지름 $7$, $O=(0,0)$, $A=(7,0)$, $Q=(3,0)$. 직선 $\\ell$ 은 $x=7$ 에서 $y=-6$ 부터 $6$ 까지, 직선 $m$ 은 $x=3$ 에서 $y=-8$ 부터 $8$ 까지 그린다($m$ 은 원과 $(3,\\pm\\sqrt{40})$ 에서 만나지만 그 두 점에는 라벨이 없다). [표시] 반지름 $\\overline{OA}$ 실선, 두 직선 실선. $A$ 와 $Q$ 에 직각 표시(두 직선이 $\\overline{OA}$ 에 수직인 것은 주어진 조건이다). 좌표축 · 눈금 없음.",
+        "f3": "직각삼각형과 그 내접원. [라벨로 적을 것] 꼭짓점 «$A$» · «$B$» · «$C$», 내접원의 중심 «$I$», 접점 «$D$»($\\overline{AB}$ 위) · «$E$»($\\overline{BC}$ 위) · «$F$»($\\overline{CA}$ 위). $\\overline{AB}$ 바깥에 «$13$», $\\overline{BC}$ 왼쪽에 «$5$», $\\overline{CA}$ 아래에 «$12$». [그리기용 수 — 라벨 없음] $C=(0,0)$, $A=(12,0)$, $B=(0,5)$, $I=(2,2)$, 내접원 반지름 $2$, $D=\\left(\\frac{36}{13},\\frac{50}{13}\\right)$(내심 $I$ 에서 $\\overline{AB}$ 에 내린 수선의 발 — 직선 $5x+12y=60$ 위), $E=(0,2)$, $F=(2,0)$. 접선의 길이 $10$ · $3$ · $2$ 와 반지름 $2$ 는 원고에서 구하는 답이라 라벨로 쓰지 않는다. [표시] $C$ 에 직각 표시. 접선의 길이끼리 같은 길이 표시는 하지 않는다(원고에서 이끌어 내는 결론이다). 좌표축 · 눈금 없음.",
+        "f4": "원에 외접하는 사각형. [라벨로 적을 것] 꼭짓점 «$A$»(왼쪽 아래) · «$B$»(오른쪽 아래) · «$C$»(위) · «$D$»(왼쪽), 원의 중심 «$O$», 접점 «$E$»($\\overline{AB}$ 위) · «$F$»($\\overline{BC}$ 위) · «$G$»($\\overline{CD}$ 위) · «$H$»($\\overline{DA}$ 위). $\\overline{AB}$ 아래에 «$7$», $\\overline{BC}$ 바깥에 «$9$», $\\overline{CD}$ 바깥에 «$5$». $\\overline{DA}$ 에는 길이 라벨을 쓰지 않는다(원고에서 구하는 답 $3$). [그리기용 수 — 라벨 없음] 원의 중심 $O=(0,0)$, 반지름 $2.55$, $A=(-2,-2.55)$, $B=(5,-2.55)$, $C=(-0.29,4.73)$, $D=(-2.71,0.36)$, $E=(0,-2.55)$, $F=(2.06,1.5)$, $G=(-2.23,1.24)$, $H=(-2.48,-0.61)$ (꼭짓점마다 접선의 길이 $A$ $2$, $B$ $5$, $C$ $4$, $D$ $1$). 근삿값 좌표 대신 이 정의로 계산한다: 반지름 $r$ 은 $\\tan^{-1}\\frac{2}{r}+\\tan^{-1}\\frac{5}{r}+\\tan^{-1}\\frac{4}{r}+\\tan^{-1}\\frac{1}{r}=180^\\circ$ 를 만족하는 값(약 $2.55$)이고, 접점 $E$ 에서 시작해 원 위로 중심각 $2\\tan^{-1}\\frac{t}{r}$ 씩(차례로 $B$ · $C$ · $D$ · $A$ 의 접선의 길이 $t$) 돌아 $F$ · $G$ · $H$ 를 잡고, 이웃한 두 접점에서의 접선의 교점을 꼭짓점으로 한다. [표시] 사각형 네 변과 원은 실선. 같은 길이 표시는 하지 않는다. 좌표축 · 눈금 없음."
+      }
+    },
+    "07-02": {
+      "sectionSha256": "6b10804b169c134b22b045b85a8afdb8fb9365e29d7159c9d25928c92cfccb90",
+      "blocks": [
+        {
+          "kind": "head",
+          "blockId": "b1",
+          "lessonTitle": "산점도",
+          "covers": [],
+          "n": 1,
+          "title": "산점도"
+        },
+        {
+          "kind": "text",
+          "blockId": "b2",
+          "lessonTitle": "산점도",
+          "covers": [],
+          "markdown": "두 변량 사이의 관계를 알아보려면 두 값을 짝지어 좌표평면 위에 나타낸다."
+        },
+        {
+          "kind": "box",
+          "blockId": "b3",
+          "lessonTitle": "산점도",
+          "covers": [
+            "m3-07-02-c1",
+            "m3-07-02-xc1"
+          ],
+          "lines": [
+            "**산점도** : 두 변량 $x$, $y$의 값을 짝지은 순서쌍을 좌표평면 위의 점으로 나타낸 그림",
+            "한 변량은 가로축에, 다른 변량은 세로축에 놓고 자료 하나를 점 하나로 찍는다."
+          ]
+        },
+        {
+          "kind": "figure",
+          "blockId": "b4",
+          "lessonTitle": "산점도",
+          "covers": [],
+          "ref": "f1",
+          "caption": "학생 $8$명의 왼손 악력과 오른손 악력"
+        },
+        {
+          "kind": "see",
+          "blockId": "b5",
+          "lessonTitle": "산점도",
+          "covers": [
+            "m3-07-02-xc6"
+          ],
+          "markdown": "점 $(22, 21)$은 왼손 악력이 $22\\mathrm{kg}$이고 오른손 악력이 $21\\mathrm{kg}$인 학생 한 명을 나타낸다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b6",
+          "lessonTitle": "산점도",
+          "covers": [
+            "m3-07-02-o1",
+            "m3-07-02-xo1"
+          ],
+          "markdown": "산점도의 점은 찍은 차례대로 선으로 잇지 않는다. 점들이 퍼진 모양에서 경향을 읽는다. 점의 자리는 두 값만으로 정해지므로 조사한 차례를 바꾸어도 산점도는 같다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b7",
+          "lessonTitle": "상관관계",
+          "covers": [],
+          "n": 2,
+          "title": "상관관계"
+        },
+        {
+          "kind": "box",
+          "blockId": "b8",
+          "lessonTitle": "상관관계",
+          "covers": [
+            "m3-07-02-c2",
+            "m3-07-02-c3",
+            "m3-07-02-c4",
+            "m3-07-02-c5"
+          ],
+          "lines": [
+            "**상관관계** : 한 변량이 변할 때 다른 변량도 일정한 경향으로 변하는 관계",
+            "**양의 상관관계** : $x$가 커질수록 $y$도 대체로 커지는 관계 — 점들이 오른쪽 위로 향한다.",
+            "**음의 상관관계** : $x$가 커질수록 $y$가 대체로 작아지는 관계 — 점들이 오른쪽 아래로 향한다.",
+            "**상관관계가 없다** : $x$가 커질 때 $y$가 커지는지 작아지는지 경향이 뚜렷하지 않은 경우 — 점들이 고루 흩어지거나 한 축에 평행하게 늘어선다."
+          ]
+        },
+        {
+          "kind": "see",
+          "blockId": "b9",
+          "lessonTitle": "상관관계",
+          "covers": [
+            "m3-07-02-xc12",
+            "m3-07-02-xc14",
+            "m3-07-02-o2"
+          ],
+          "markdown": "머리 1의 산점도는 점들이 오른쪽 위로 향하므로 왼손 악력과 오른손 악력은 양의 상관관계이다. 그러나 점 $(22, 21)$은 $(20, 23)$보다 왼손은 세고 오른손은 약하다. 상관관계는 전체의 경향이므로 '대체로'를 붙여 말한다. 키가 클수록 몸무게도 대체로 무거운 것도 양의 상관관계이다."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b10",
+          "lessonTitle": "상관관계",
+          "covers": [],
+          "ref": "f2",
+          "caption": "산점도 (가), (나), (다)"
+        },
+        {
+          "kind": "see",
+          "blockId": "b11",
+          "lessonTitle": "상관관계",
+          "covers": [],
+          "markdown": "(가)는 음의 상관관계, (나)와 (다)는 상관관계가 없다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b12",
+          "lessonTitle": "상관관계",
+          "covers": [
+            "m3-07-02-xo3"
+          ],
+          "markdown": "음의 상관관계는 값이 음수라는 뜻이 아니다. 값의 부호와 상관없이 한쪽이 커질 때 다른 쪽이 대체로 작아지는 관계이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b13",
+          "lessonTitle": "상관관계",
+          "covers": [
+            "m3-07-02-o3",
+            "m3-07-02-xo18",
+            "m3-07-02-xc9"
+          ],
+          "markdown": "점들이 $x$축에 평행한 띠로 놓이면 $x$가 커져도 $y$가 거의 그대로이므로 음의 상관관계가 아니라 상관관계가 없다. 점들이 어느 방향으로 커지거나 작아지는 경향 없이 고루 흩어져 있거나 $y$축에 평행하게 늘어설 때도 상관관계가 없다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b14",
+          "lessonTitle": "상관관계",
+          "covers": [
+            "m3-07-02-a1"
+          ],
+          "label": "예제 1",
+          "problem": "자전거를 빨리 달릴수록 같은 거리를 가는 데 걸리는 시간이 대체로 짧아진다. 속력과 걸리는 시간 사이에는 어떤 상관관계가 있는지 말하시오.",
+          "solution": "속력이 커질수록 걸리는 시간이 대체로 작아지므로 음의 상관관계이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b15",
+          "lessonTitle": "상관관계의 강약",
+          "covers": [],
+          "n": 3,
+          "title": "상관관계의 강약"
+        },
+        {
+          "kind": "box",
+          "blockId": "b16",
+          "lessonTitle": "상관관계의 강약",
+          "covers": [
+            "m3-07-02-c6"
+          ],
+          "lines": [
+            "점들이 오른쪽 위나 오른쪽 아래로 향하는 한 직선 둘레에 촘촘히 모일수록 강한 상관관계, 넓게 퍼질수록 약한 상관관계이다."
+          ]
+        },
+        {
+          "kind": "figure",
+          "blockId": "b17",
+          "lessonTitle": "상관관계의 강약",
+          "covers": [],
+          "ref": "f3",
+          "caption": "오른쪽 아래로 향하는 산점도 (가), (나)"
+        },
+        {
+          "kind": "see",
+          "blockId": "b18",
+          "lessonTitle": "상관관계의 강약",
+          "covers": [
+            "m3-07-02-xo10",
+            "m3-07-02-xc17",
+            "m3-07-02-a2"
+          ],
+          "markdown": "(가)와 (나)는 모두 음의 상관관계이다. 가파르게 내려가도 넓게 퍼진 (가)보다 완만하게 내려가도 좁게 모인 (나)가 더 강한 음의 상관관계이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b19",
+          "lessonTitle": "상관관계의 강약",
+          "covers": [],
+          "markdown": "상관관계의 강약은 띠의 기울기와 상관없이 점들이 한 직선 둘레에 모인 정도로 견준다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b20",
+          "lessonTitle": "상관관계와 원인 · 결과",
+          "covers": [],
+          "n": 4,
+          "title": "상관관계와 원인 · 결과"
+        },
+        {
+          "kind": "box",
+          "blockId": "b21",
+          "lessonTitle": "상관관계와 원인 · 결과",
+          "covers": [
+            "m3-07-02-c7"
+          ],
+          "lines": [
+            "두 변량이 함께 변하는 경향이 있어도, 그것만으로 한쪽이 다른 쪽의 원인이라고 단정할 수 없다."
+          ]
+        },
+        {
+          "kind": "see",
+          "blockId": "b22",
+          "lessonTitle": "상관관계와 원인 · 결과",
+          "covers": [],
+          "markdown": "우산이 많이 팔린 날일수록 교통사고도 많았더라도 우산 때문에 사고가 났다고 할 수 없다. 비가 오는 날에는 우산도 많이 팔리고 길도 미끄러워 사고도 늘 수 있다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b23",
+          "lessonTitle": "대각선으로 산점도 읽기",
+          "covers": [],
+          "n": 5,
+          "title": "대각선으로 산점도 읽기"
+        },
+        {
+          "kind": "box",
+          "blockId": "b24",
+          "lessonTitle": "대각선으로 산점도 읽기",
+          "covers": [
+            "m3-07-02-c8",
+            "m3-07-02-xc11"
+          ],
+          "lines": [
+            "두 변량의 단위가 같을 때 직선 $y=x$를 그으면, 그 위쪽 점은 $y$가 더 큰 자료이고 아래쪽 점은 $x$가 더 큰 자료이다.",
+            "직선 $y=x$ 위의 점은 두 값이 같은 자료이다."
+          ]
+        },
+        {
+          "kind": "figure",
+          "blockId": "b25",
+          "lessonTitle": "대각선으로 산점도 읽기",
+          "covers": [],
+          "ref": "f4",
+          "caption": "머리 1의 산점도에 직선 $y=x$를 그은 그림"
+        },
+        {
+          "kind": "example",
+          "blockId": "b26",
+          "lessonTitle": "대각선으로 산점도 읽기",
+          "covers": [
+            "m3-07-02-a3"
+          ],
+          "label": "예제 2",
+          "problem": "위 그림에서 오른손 악력이 왼손 악력보다 센 학생은 몇 명인가? 또 두 손 악력이 같은 학생의 점을 말하시오.",
+          "solution": "오른손 악력 $y$가 왼손 악력 $x$보다 큰 학생은 직선 $y=x$보다 위쪽에 있으므로 $5$명이다.\n\n두 손 악력이 같은 학생은 직선 $y=x$ 위의 점 $(26, 26)$이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b27",
+          "lessonTitle": "대각선으로 산점도 읽기",
+          "covers": [
+            "m3-07-02-xo13"
+          ],
+          "markdown": "직선 $y=x$보다 위쪽 점이 많다고 양의 상관관계인 것은 아니다. 위쪽 점은 $y$가 $x$보다 큰 자료일 뿐이고, 상관관계는 $x$가 커질 때 $y$가 변하는 경향으로 정한다."
+        }
+      ],
+      "figureRequests": {
+        "f1": "학생 $8$명의 왼손 악력과 오른손 악력의 산점도(좌표 graph-1). [라벨로 적을 것] 가로축 이름 «왼손 악력 $x(\\mathrm{kg})$», 세로축 이름 «오른손 악력 $y(\\mathrm{kg})$». 두 축 모두 $15$부터 $36$까지, 간격 $1$ 의 작은 눈금, 눈금 수는 $15$, $20$, $25$, $30$, $35$ 에만 적는다. 두 축의 눈금 간격은 같게(정사각형 격자). 점 $8$개: $(18, 20)$, $(20, 23)$, $(22, 21)$, $(24, 27)$, $(26, 26)$, $(28, 31)$, $(30, 29)$, $(32, 34)$ — 같은 크기의 검은 점, 점 옆에 좌표 라벨은 쓰지 않는다(눈금으로 읽는다). 축이 $15$ 에서 시작하므로 원점 쪽에 축 끊김 표시(≈)를 둔다. [그리기용 수 — 라벨 없음] 없음. [표시] 점을 선으로 잇지 않는다. 추세선 · 직선 $y=x$ 는 긋지 않는다.",
+        "f2": "경향이 다른 산점도 세 칸을 가로로 나란히(좌표 graph-1 세 개, 크기 같게). [라벨로 적을 것] 칸 이름 «(가)» · «(나)» · «(다)», 각 칸의 가로축 «$x$», 세로축 «$y$», 원점 «$O$». 눈금 수 없음. [그리기용 수 — 라벨 없음] 각 칸 $0\\le x\\le10$, $0\\le y\\le10$. (가) 점 $(1, 9)$, $(2, 8)$, $(3, 8)$, $(4, 6)$, $(5, 6)$, $(6, 5)$, $(7, 3)$, $(8, 3)$, $(9, 2)$. (나) 점 $(1, 7)$, $(2, 2)$, $(3, 9)$, $(4, 5)$, $(5, 1)$, $(6, 8)$, $(7, 4)$, $(8, 6)$, $(9, 3)$. (다) 점 $(1, 5)$, $(2, 4.6)$, $(3, 5.3)$, $(4, 4.8)$, $(5, 5.2)$, $(6, 4.7)$, $(7, 5.4)$, $(8, 5)$, $(9, 4.6)$. [표시] 점만 찍는다. 선 · 추세선 · 띠 테두리 · 상관관계 이름은 쓰지 않는다(원고에서 학생이 읽어 내는 것이다).",
+        "f3": "오른쪽 아래로 향하는 산점도 두 칸을 가로로 나란히(좌표 graph-1 두 개, 크기 · 눈금 같게). [라벨로 적을 것] 칸 이름 «(가)» · «(나)», 각 칸의 가로축 «$x$», 세로축 «$y$», 원점 «$O$». 눈금 수 없음. [그리기용 수 — 라벨 없음] 각 칸 $0\\le x\\le10$, $0\\le y\\le10$. (가)는 가파르게 내려가지만 넓게 퍼진 점: $(1, 7)$, $(2, 9.5)$, $(3, 5)$, $(4, 8)$, $(5, 3.5)$, $(6, 6)$, $(7, 1.5)$, $(8, 4)$, $(9, 1)$. (나)는 완만하게 내려가며 좁게 모인 점: $(1, 6.8)$, $(2, 6)$, $(3, 5.9)$, $(4, 5.3)$, $(5, 5.1)$, $(6, 4.5)$, $(7, 4.3)$, $(8, 3.7)$, $(9, 3.5)$. [표시] 점만 찍는다. 추세선 · 띠 테두리 · «강함/약함» 글자는 쓰지 않는다(원고에서 견주는 답이다).",
+        "f4": "f1 의 산점도에 직선 $y=x$ 를 더한 그림(좌표 graph-1). [라벨로 적을 것] f1 과 같다 — 가로축 이름 «왼손 악력 $x(\\mathrm{kg})$», 세로축 이름 «오른손 악력 $y(\\mathrm{kg})$», 두 축 $15$부터 $36$까지 간격 $1$ 의 작은 눈금, 눈금 수 $15$, $20$, $25$, $30$, $35$, 축 끊김 표시, 같은 점 $8$개 $(18, 20)$, $(20, 23)$, $(22, 21)$, $(24, 27)$, $(26, 26)$, $(28, 31)$, $(30, 29)$, $(32, 34)$ (좌표 라벨 없음). 점선 직선 $y=x$ 를 $(15, 15)$에서 $(36, 36)$까지 긋고 끝에 라벨 «$y=x$». [그리기용 수 — 라벨 없음] 없음. [표시] 직선 위쪽 · 아래쪽 영역에 색칠하지 않는다. 직선 위쪽 · 아래쪽 점의 개수는 쓰지 않는다(원고에서 세는 답이다)."
+      }
+    },
+    "06-01": {
+      "sectionSha256": "94e21e05a977f0e2d94323561ca116593a18e743c0e9774f14a5d4c9b5d383b9",
+      "blocks": [
+        {
+          "kind": "head",
+          "blockId": "b1",
+          "lessonTitle": "현",
+          "covers": [],
+          "n": 1,
+          "title": "현"
+        },
+        {
+          "kind": "box",
+          "blockId": "b2",
+          "lessonTitle": "현",
+          "covers": [
+            "m3-06-01-c1",
+            "m3-06-01-xc2"
+          ],
+          "lines": [
+            "**현** : 원 위의 두 점을 곧게 이은 선분",
+            "현 가운데 원의 중심을 지나는 것이 **지름**이다. 지름은 반지름의 $2$배이고 한 원에서 가장 긴 현이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b3",
+          "lessonTitle": "현",
+          "covers": [
+            "m3-06-01-xc1",
+            "m3-06-01-xo2"
+          ],
+          "markdown": "두 점 사이에 놓인 원의 일부분은 호이다. 호는 굽은 선이고 현은 곧은 선분이므로 둘은 같지 않다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b4",
+          "lessonTitle": "현의 수직이등분선의 성질",
+          "covers": [],
+          "n": 2,
+          "title": "현의 수직이등분선의 성질"
+        },
+        {
+          "kind": "text",
+          "blockId": "b5",
+          "lessonTitle": "현의 수직이등분선의 성질",
+          "covers": [],
+          "markdown": "원의 중심 $O$에서 지름이 아닌 현 $AB$에 수선을 내리고 그 발을 $H$라 하자. $\\overline{AH}$와 $\\overline{BH}$의 길이를 견주어 본다."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b6",
+          "lessonTitle": "현의 수직이등분선의 성질",
+          "covers": [],
+          "ref": "f1"
+        },
+        {
+          "kind": "box",
+          "blockId": "b7",
+          "lessonTitle": "현의 수직이등분선의 성질",
+          "covers": [
+            "m3-06-01-c4"
+          ],
+          "lines": [
+            "**직각삼각형의 합동 조건** : 두 직각삼각형은 빗변과 다른 한 변이 각각 같으면 $\\mathrm{RHS}$ 합동, 빗변과 한 예각이 각각 같으면 $\\mathrm{RHA}$ 합동이다."
+          ]
+        },
+        {
+          "kind": "steps",
+          "blockId": "b8",
+          "lessonTitle": "현의 수직이등분선의 성질",
+          "covers": [
+            "m3-06-01-xc5",
+            "m3-06-01-xc16"
+          ],
+          "items": [
+            "$\\overline{OA}=\\overline{OB}$ (반지름), $\\overline{OH}$는 공통",
+            "$\\triangle OAH$와 $\\triangle OBH$는 $\\mathrm{RHS}$ 합동이다.",
+            "따라서 $\\overline{AH}=\\overline{BH}$이다."
+          ]
+        },
+        {
+          "kind": "box",
+          "blockId": "b9",
+          "lessonTitle": "현의 수직이등분선의 성질",
+          "covers": [
+            "m3-06-01-c2"
+          ],
+          "lines": [
+            "원의 중심에서 현에 수직으로 내린 선분은 현을 이등분한다. 곧 수선의 발 $H$는 현 $AB$의 중점이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b10",
+          "lessonTitle": "현의 수직이등분선의 성질",
+          "covers": [
+            "m3-06-01-xc6"
+          ],
+          "markdown": "$\\triangle OAB$는 이등변삼각형이므로 $\\angle OAH=\\angle OBH$이다. 그래서 $\\mathrm{RHA}$ 합동으로 보아도 같은 결론을 얻는다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b11",
+          "lessonTitle": "현의 수직이등분선의 성질",
+          "covers": [
+            "m3-06-01-xo17"
+          ],
+          "markdown": "빗변만 같은 두 직각삼각형은 합동이라 할 수 없다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b12",
+          "lessonTitle": "현의 수직이등분선의 성질",
+          "covers": [
+            "m3-06-01-o1"
+          ],
+          "markdown": "현과 수직으로 만나는 지름은 중심에서 그은 수선을 품고 있으므로 그 현을 이등분한다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b13",
+          "lessonTitle": "현의 수직이등분선과 중심",
+          "covers": [],
+          "n": 3,
+          "title": "현의 수직이등분선과 중심"
+        },
+        {
+          "kind": "text",
+          "blockId": "b14",
+          "lessonTitle": "현의 수직이등분선과 중심",
+          "covers": [
+            "m3-06-01-a1",
+            "m3-06-01-xc7"
+          ],
+          "markdown": "$\\overline{OA}=\\overline{OB}$이므로 원의 중심 $O$는 현 $AB$의 두 끝점에서 같은 거리에 있고, 선분의 두 끝점에서 같은 거리에 있는 점은 그 선분의 수직이등분선 위에 있다. 현이 지름이면 $O$는 현의 중점이므로 역시 수직이등분선 위에 있다."
+        },
+        {
+          "kind": "box",
+          "blockId": "b15",
+          "lessonTitle": "현의 수직이등분선과 중심",
+          "covers": [
+            "m3-06-01-c3"
+          ],
+          "lines": [
+            "어느 현이든 그 수직이등분선은 원의 중심을 지난다. 지름이 아닌 현은 중점과 중심을 이은 선분이 현에 수직이고, 지름은 중점이 곧 중심이다.",
+            "평행하지 않은 두 현의 수직이등분선이 만나는 점이 원의 중심이다."
+          ]
+        },
+        {
+          "kind": "figure",
+          "blockId": "b16",
+          "lessonTitle": "현의 수직이등분선과 중심",
+          "covers": [],
+          "ref": "f2"
+        },
+        {
+          "kind": "note",
+          "blockId": "b17",
+          "lessonTitle": "현의 수직이등분선과 중심",
+          "covers": [
+            "m3-06-01-xo15"
+          ],
+          "markdown": "수직이등분선 하나로는 중심이 그 직선 위에 있다는 것까지만 알 수 있다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b18",
+          "lessonTitle": "현의 수직이등분선과 중심",
+          "covers": [
+            "m3-06-01-o3",
+            "m3-06-01-xc20",
+            "m3-06-01-xo25"
+          ],
+          "markdown": "원 위의 세 점 $A$, $B$, $C$ : $\\overline{AB}$, $\\overline{BC}$는 그 원의 현이므로 두 수직이등분선의 교점이 원의 중심이다. 이 점은 $\\triangle ABC$의 외심이고, 내접원의 중심이 아니다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b19",
+          "lessonTitle": "현의 길이 구하기",
+          "covers": [],
+          "n": 4,
+          "title": "현의 길이 구하기"
+        },
+        {
+          "kind": "text",
+          "blockId": "b20",
+          "lessonTitle": "현의 길이 구하기",
+          "covers": [
+            "m3-06-01-c7"
+          ],
+          "markdown": "지름이 아닌 현에 중심에서 수선을 내리면, 반지름이 빗변이고 중심에서 현까지의 거리와 현의 절반이 직각을 낀 두 변인 직각삼각형이 생긴다. 이 삼각형에 피타고라스 정리를 쓴다."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b21",
+          "lessonTitle": "현의 길이 구하기",
+          "covers": [],
+          "ref": "f3"
+        },
+        {
+          "kind": "box",
+          "blockId": "b22",
+          "lessonTitle": "현의 길이 구하기",
+          "covers": [
+            "m3-06-01-c7",
+            "m3-06-01-xc9",
+            "m3-06-01-xc10"
+          ],
+          "lines": [
+            "반지름이 $r$인 원에서 중심까지의 거리가 $d$인 현의 길이는 $2\\sqrt{r^2-d^2}$이다. 여기서 $0\\le d<r$이다. $0<d<r$이면 직각삼각형으로 구하고, $d=0$이면 현은 지름이므로 길이가 $2r$이다.",
+            "현의 길이와 거리를 알면 같은 직각삼각형으로 반지름을 구한다. 현이 지름이면 현의 절반이 반지름이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b23",
+          "lessonTitle": "현의 길이 구하기",
+          "covers": [
+            "m3-06-01-a2",
+            "m3-06-01-xc13"
+          ],
+          "markdown": "직각삼각형에서 구한 길이는 현의 절반이다. 현의 길이는 그 값의 $2$배이다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b24",
+          "lessonTitle": "현의 길이 구하기",
+          "covers": [
+            "m3-06-01-a2",
+            "m3-06-01-xc13"
+          ],
+          "label": "예제 1",
+          "problem": "위 그림의 원 $O$에서 반지름이 $17$이고 $\\overline{OH}=8$, $\\overline{OK}=15$일 때 두 현 $AB$, $CD$의 길이를 구하시오.",
+          "solution": "$\\overline{AH}=\\sqrt{17^2-8^2}=15$이고 $H$는 현 $AB$의 중점이므로 $\\overline{AB}=30$이다.\n\n$\\overline{CK}=\\sqrt{17^2-15^2}=8$이고 $K$는 현 $CD$의 중점이므로 $\\overline{CD}=16$이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b26",
+          "lessonTitle": "현의 길이의 성질",
+          "covers": [],
+          "n": 5,
+          "title": "현의 길이의 성질"
+        },
+        {
+          "kind": "text",
+          "blockId": "b27",
+          "lessonTitle": "현의 길이의 성질",
+          "covers": [],
+          "markdown": "한 원의 두 현 $AB$, $CD$에 중심 $O$에서 수선을 내려 $\\overline{OM}\\perp\\overline{AB}$, $\\overline{ON}\\perp\\overline{CD}$라 하자."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b28",
+          "lessonTitle": "현의 길이의 성질",
+          "covers": [],
+          "ref": "f4"
+        },
+        {
+          "kind": "box",
+          "blockId": "b29",
+          "lessonTitle": "현의 길이의 성질",
+          "covers": [
+            "m3-06-01-c5",
+            "m3-06-01-c6"
+          ],
+          "lines": [
+            "**현의 길이의 성질** : 한 원에서 중심까지의 거리가 같은 두 현은 길이가 같다.",
+            "**길이가 같은 두 현** : 한 원에서 길이가 같은 두 현은 중심까지의 거리가 같다."
+          ]
+        },
+        {
+          "kind": "steps",
+          "blockId": "b30",
+          "lessonTitle": "현의 길이의 성질",
+          "covers": [
+            "m3-06-01-c5"
+          ],
+          "items": [
+            "두 현이 지름이 아닐 때 $\\overline{OA}=\\overline{OC}$ (반지름), $\\overline{OM}=\\overline{ON}$이므로 $\\triangle OAM$과 $\\triangle OCN$은 $\\mathrm{RHS}$ 합동이다.",
+            "현의 절반이 같고 $M$, $N$은 각 현의 중점이므로 두 현 $AB$, $CD$의 길이가 같다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b31",
+          "lessonTitle": "현의 길이의 성질",
+          "covers": [
+            "m3-06-01-c6"
+          ],
+          "markdown": "거꾸로 지름이 아닌 두 현의 길이가 같으면 현의 절반과 반지름이 같아 다시 $\\mathrm{RHS}$ 합동이므로 $\\overline{OM}=\\overline{ON}$이다. 두 현이 모두 지름이면 거리는 $0$, 길이는 $2r$로 두 성질이 바로 성립한다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b32",
+          "lessonTitle": "현의 길이의 성질",
+          "covers": [
+            "m3-06-01-o2",
+            "m3-06-01-a3",
+            "m3-06-01-xc11",
+            "m3-06-01-xo27"
+          ],
+          "markdown": "한 원에서 긴 현일수록 중심에 가깝다. 반지름이 $17$인 원에서 거리가 $8$인 현은 길이가 $30$, 거리가 $15$인 현은 길이가 $16$이다. 빗변인 반지름이 같으므로 현의 절반이 길수록 거리가 짧고, 길이가 다른 두 현은 중심까지의 거리도 다르다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b33",
+          "lessonTitle": "현의 길이의 성질",
+          "covers": [
+            "m3-06-01-xo18",
+            "m3-06-01-xo13"
+          ],
+          "markdown": "중심까지의 거리가 같은 두 현이 평행한 것은 아니다. 또 반지름이 다른 두 원에서는 거리가 같아도 현의 길이가 다를 수 있다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b34",
+          "lessonTitle": "현의 길이의 성질",
+          "covers": [
+            "m3-06-01-c6",
+            "m3-06-01-c7"
+          ],
+          "label": "예제 2",
+          "problem": "반지름이 $29$인 원에서 중심까지의 거리가 $20$인 현의 길이를 구하고, 이 현과 길이가 같은 현은 중심에서 얼마나 떨어져 있는지 까닭과 함께 쓰시오.",
+          "solution": "$\\sqrt{29^2-20^2}=21$은 현의 절반이므로 현의 길이는 $42$이다. $42$는 $0$보다 크고 지름 $58$보다 짧으며 $21^2+20^2=441+400=841=29^2$이다.\n\n길이가 같은 현은 현의 절반과 반지름이 같아 $\\mathrm{RHS}$ 합동이 되므로 중심에서 똑같이 $20$만큼 떨어져 있다."
+        }
+      ],
+      "figureRequests": {
+        "f1": "원과 지름이 아닌 현, 중심에서 그 현에 내린 수선. [라벨로 적을 것] 중심 «$O$», 원 위의 두 점 «$A$»(왼쪽 아래) · «$B$»(오른쪽 아래), 수선의 발 «$H$». 길이 · 각 크기 라벨은 없다. [그리기용 수 — 라벨 없음] 반지름 $5$ 인 원, $O=(0,0)$, $A=(-4,-3)$, $B=(4,-3)$, $H=(0,-3)$. [표시] 현 $\\overline{AB}$, 반지름 $\\overline{OA}$ · $\\overline{OB}$, 수선 $\\overline{OH}$ 를 실선으로 긋고 $H$ 에 직각 표시. $\\overline{AH}$ 와 $\\overline{BH}$ 에는 같은 길이 표시를 하지 않는다(원고에서 이끌어 내는 결론이다). 좌표축 · 눈금 없음.",
+        "f2": "원 위의 세 점으로 만든 삼각형과 두 변의 수직이등분선. [라벨로 적을 것] 원 위의 점 «$A$» · «$B$» · «$C$», 두 변의 중점 «$M$»($\\overline{AB}$ 위) · «$N$»($\\overline{BC}$ 위), 두 수직이등분선의 교점 «$O$». 길이 · 각 크기 라벨은 없다. [그리기용 수 — 라벨 없음] 반지름 $5$ 인 원, 중심 $(0,0)$, $A=(-3,4)$, $B=(-4,-3)$, $C=(5,0)$, $M=(-3.5,0.5)$, $N=(0.5,-1.5)$. 두 수직이등분선은 각각 $M$, $N$ 을 지나 원의 안쪽을 가로지르게 그린다(원 밖으로 조금 넘어도 된다). 원의 중심은 따로 점을 찍지 않고 두 직선의 교점 $O$ 로만 보인다. [표시] $\\triangle ABC$ 의 세 변은 실선, 두 수직이등분선은 점선. $M$, $N$ 에 직각 표시. $\\overline{AM}$ 과 $\\overline{MB}$ 에 같은 길이 표시(한 줄), $\\overline{BN}$ 과 $\\overline{NC}$ 에 같은 길이 표시(두 줄). 좌표축 · 눈금 없음.",
+        "f3": "반지름이 같은 한 원에서 중심까지의 거리가 다른 두 현. [라벨로 적을 것] 중심 «$O$», 아래 현의 끝 «$A$»(왼쪽) · «$B$»(오른쪽)와 그 수선의 발 «$H$», 위 현의 끝 «$C$»(왼쪽) · «$D$»(오른쪽)와 그 수선의 발 «$K$». 반지름 $\\overline{OA}$ 옆에 «$17$», 반지름 $\\overline{OC}$ 옆에 «$17$», $\\overline{OH}$ 옆에 «$8$», $\\overline{OK}$ 옆에 «$15$». [그리기용 수 — 라벨 없음] $O=(0,0)$, 반지름 $17$, $A=(-15,-8)$, $B=(15,-8)$, $H=(0,-8)$, $C=(-8,15)$, $D=(8,15)$, $K=(0,15)$. $\\overline{AH}=15$, $\\overline{AB}=30$, $\\overline{CK}=8$, $\\overline{CD}=16$ 은 원고에서 구하는 답이라 라벨로 쓰지 않는다. [표시] 두 현, 반지름 $\\overline{OA}$ · $\\overline{OC}$, 수선 $\\overline{OH}$ · $\\overline{OK}$ 를 실선으로 긋고 $H$, $K$ 에 직각 표시. 좌표축 · 눈금 없음.",
+        "f4": "한 원에서 중심까지의 거리가 같고 평행하지 않은 두 현. [라벨로 적을 것] 중심 «$O$», 현의 끝 «$A$» · «$B$» · «$C$» · «$D$», 수선의 발 «$M$»($\\overline{AB}$ 위) · «$N$»($\\overline{CD}$ 위). 길이 · 각 크기 라벨은 없다. [그리기용 수 — 라벨 없음] 반지름 $5$ 인 원, $O=(0,0)$, $\\overline{OM}=\\overline{ON}=3$. $A=(-4,-3)$, $B=(4,-3)$, $M=(0,-3)$. $N$ 은 $O$ 에서 $x$축의 양의 방향과 $60^\\circ$ 를 이루는 방향으로 $3$ 만큼 간 점 $N=(3\\cos 60^\\circ, 3\\sin 60^\\circ)$ 이고, $C$ · $D$ 는 $N$ 을 지나고 $\\overline{ON}$ 에 수직인 직선이 원과 만나는 두 점이다($\\overline{CN}=\\overline{ND}=4$, $C$ 가 왼쪽 위). 좌표는 이 정의로 계산한다. [표시] 두 현, 반지름 $\\overline{OA}$ · $\\overline{OC}$, 수선 $\\overline{OM}$ · $\\overline{ON}$ 을 실선으로 긋고 $M$, $N$ 에 직각 표시. $\\overline{OM}$ 과 $\\overline{ON}$ 에 같은 길이 표시(한 줄). $\\overline{AB}$ 와 $\\overline{CD}$ 에는 같은 길이 표시를 하지 않는다(원고에서 이끌어 내는 결론이다). 좌표축 · 눈금 없음."
+      }
+    },
+    "06-03": {
+      "sectionSha256": "0294c3f38f04927f1411dde4f7b5dfbf03845c0907c6340e43ea7072ba39ecb6",
+      "blocks": [
+        {
+          "kind": "head",
+          "blockId": "b1",
+          "lessonTitle": "원주각",
+          "covers": [],
+          "n": 1,
+          "title": "원주각"
+        },
+        {
+          "kind": "text",
+          "blockId": "b2",
+          "lessonTitle": "원주각",
+          "covers": [
+            "m3-06-03-xc1",
+            "m3-06-03-xc2"
+          ],
+          "markdown": "꼭짓점이 원의 중심이고 두 변이 반지름인 각은 중심각이다. 꼭짓점이 원 위에 있고 두 변이 현인 각을 생각해 본다."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b3",
+          "lessonTitle": "원주각",
+          "covers": [],
+          "ref": "f1"
+        },
+        {
+          "kind": "box",
+          "blockId": "b4",
+          "lessonTitle": "원주각",
+          "covers": [
+            "m3-06-03-c1",
+            "m3-06-03-c2"
+          ],
+          "lines": [
+            "**원주각** : 원 위의 점 $P$에서 두 현 $PA$, $PB$가 이루는 $\\angle APB$를 호 $AB$에 대한 원주각이라 한다. 이때 $P$는 호 $AB$ 위의 점이 아니다.",
+            "**원주각에 대한 호** : 원주각의 두 변이 원과 다시 만나는 두 점을 양 끝으로 하는 호 가운데 꼭짓점을 품지 않은 쪽"
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b5",
+          "lessonTitle": "원주각",
+          "covers": [
+            "m3-06-03-o1",
+            "m3-06-03-xo8"
+          ],
+          "markdown": "원주각의 꼭짓점은 원 위에 있고 두 변은 모두 현이다. 꼭짓점이 중심에 있는 각은 중심각이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b6",
+          "lessonTitle": "원주각",
+          "covers": [
+            "m3-06-03-xc8",
+            "m3-06-03-xc5",
+            "m3-06-03-xo1"
+          ],
+          "markdown": "호 $AB$에 대한 원주각의 꼭짓점은 나머지 호 위 어디에나 잡을 수 있다. 그래서 한 호에 대한 원주각은 셀 수 없이 많지만 중심각은 하나뿐이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b7",
+          "lessonTitle": "원주각과 중심각의 크기",
+          "covers": [],
+          "n": 2,
+          "title": "원주각과 중심각의 크기"
+        },
+        {
+          "kind": "box",
+          "blockId": "b8",
+          "lessonTitle": "원주각과 중심각의 크기",
+          "covers": [
+            "m3-06-03-c3"
+          ],
+          "lines": [
+            "원주각의 크기는 같은 호에 대한 중심각의 크기의 절반이다. 중심각은 원의 중심에서 그 호를 따라 잰 각이며, 반원보다 큰 호에 대한 중심각은 $360^\\circ$에서 작은 쪽 중심각을 뺀 크기이다.",
+            "점 $P$가 큰 호 위에 있어 $\\angle APB$가 작은 호 $AB$에 대한 원주각이면 $\\angle AOB=2\\angle APB$이다."
+          ]
+        },
+        {
+          "kind": "figure",
+          "blockId": "b9",
+          "lessonTitle": "원주각과 중심각의 크기",
+          "covers": [],
+          "ref": "f2"
+        },
+        {
+          "kind": "steps",
+          "blockId": "b10",
+          "lessonTitle": "원주각과 중심각의 크기",
+          "covers": [
+            "m3-06-03-c6",
+            "m3-06-03-xc17"
+          ],
+          "items": [
+            "(가) 한 변이 지름일 때 : $\\overline{OA}=\\overline{OP}$이므로 $\\triangle OPA$는 이등변삼각형이고 $\\angle AOQ$는 그 한 외각이다. 따라서 $\\angle AOQ=\\angle OPA+\\angle OAP=2\\angle OPA$이다.",
+            "(나) 중심이 원주각의 안쪽에 있을 때 : 지름 $PQ$가 $\\angle APB$를 한 변이 지름인 두 원주각으로 나눈다. 같은 방법으로 $\\angle BOQ=2\\angle OPB$이고, 두 식을 더하면 $P$를 지나지 않는 호 $AB$를 따라 잰 중심각이 $\\angle AOQ+\\angle BOQ=2\\angle APB$이다. 그림처럼 그 호가 반원보다 작으면 이 합이 $\\angle AOB$이므로 $\\angle AOB=2\\angle APB$이다.",
+            "(다) 중심이 원주각의 바깥쪽에 있고 그림처럼 반직선 $PA$가 $PQ$와 $PB$ 사이에 있을 때 : $\\angle APB=\\angle QPB-\\angle QPA$, $\\angle AOB=\\angle QOB-\\angle QOA$이고 두 원주각이 저마다 중심각의 절반이므로 차도 절반이다. 반직선의 자리가 바뀌면 반대로 빼며, 큰 쪽 각에서 작은 쪽 각을 뺀다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b11",
+          "lessonTitle": "원주각과 중심각의 크기",
+          "covers": [
+            "m3-06-03-a2",
+            "m3-06-03-xc13",
+            "m3-06-03-xo4"
+          ],
+          "markdown": "원의 중심은 원주각의 안쪽에 있을 수도, 한 변 위나 바깥에 있을 수도 있다. 어느 경우든 꼭짓점을 지나는 지름을 그어 한 변이 지름인 원주각의 합이나 차로 나타내면 된다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b12",
+          "lessonTitle": "원주각과 중심각의 크기",
+          "covers": [
+            "m3-06-03-xo9",
+            "m3-06-03-xo26"
+          ],
+          "markdown": "원주각은 같은 호에 대한 중심각의 절반이므로 중심각보다 작다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b13",
+          "lessonTitle": "원주각과 중심각의 크기",
+          "covers": [],
+          "markdown": "$\\angle AOB=100^\\circ$ : $\\angle APB=\\frac{1}{2}\\times100^\\circ=50^\\circ$"
+        },
+        {
+          "kind": "head",
+          "blockId": "b14",
+          "lessonTitle": "원주각의 성질",
+          "covers": [],
+          "n": 3,
+          "title": "원주각의 성질"
+        },
+        {
+          "kind": "box",
+          "blockId": "b15",
+          "lessonTitle": "원주각의 성질",
+          "covers": [
+            "m3-06-03-c4"
+          ],
+          "lines": [
+            "한 원에서 한 호를 바라보는 원주각은 꼭짓점의 자리와 상관없이 크기가 모두 같다.",
+            "반원에 대한 원주각은 직각이다."
+          ]
+        },
+        {
+          "kind": "figure",
+          "blockId": "b16",
+          "lessonTitle": "원주각의 성질",
+          "covers": [],
+          "ref": "f3"
+        },
+        {
+          "kind": "note",
+          "blockId": "b17",
+          "lessonTitle": "원주각의 성질",
+          "covers": [
+            "m3-06-03-a1",
+            "m3-06-03-xo7"
+          ],
+          "markdown": "꼭짓점이 나머지 호 위 어디에 있든 원주각은 그 호에 대한 중심각의 절반이고, 한 호에 대한 중심각은 하나뿐이다. 원주각의 크기는 두 변의 길이가 아니라 호로 정해진다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b18",
+          "lessonTitle": "원주각의 성질",
+          "covers": [],
+          "markdown": "(가) $\\angle AOB=100^\\circ$ : $\\angle APB$, $\\angle ASB$, $\\angle ATB$는 모두 $50^\\circ$이다.\n\n(나) 반원에 대한 중심각은 $180^\\circ$이므로 $\\frac{1}{2}\\times180^\\circ=90^\\circ$이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b19",
+          "lessonTitle": "원주각의 성질",
+          "covers": [
+            "m3-06-03-o2",
+            "m3-06-03-xc6",
+            "m3-06-03-xo15"
+          ],
+          "markdown": "지름을 한 변으로 하고 나머지 꼭짓점이 원 위에 있는 삼각형은 직각삼각형이고, 그 지름이 빗변이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b20",
+          "lessonTitle": "원주각의 크기와 호의 길이",
+          "covers": [],
+          "n": 4,
+          "title": "원주각의 크기와 호의 길이"
+        },
+        {
+          "kind": "box",
+          "blockId": "b21",
+          "lessonTitle": "원주각의 크기와 호의 길이",
+          "covers": [
+            "m3-06-03-c5",
+            "m3-06-03-xc14"
+          ],
+          "lines": [
+            "한 원에서 호의 길이가 같으면 그 호를 바라보는 원주각도 크기가 같다.",
+            "한 원에서 원주각의 크기는 호의 길이에 정비례한다."
+          ]
+        },
+        {
+          "kind": "figure",
+          "blockId": "b22",
+          "lessonTitle": "원주각의 크기와 호의 길이",
+          "covers": [],
+          "ref": "f4"
+        },
+        {
+          "kind": "example",
+          "blockId": "b23",
+          "lessonTitle": "원주각의 크기와 호의 길이",
+          "covers": [
+            "m3-06-03-c5"
+          ],
+          "label": "예제 1",
+          "problem": "위 그림의 원 $O$에서 두 점 $M$, $N$이 호 $AB$를 길이가 같은 세 호 $AM$, $MN$, $NB$로 나눈다. $\\angle APM=25^\\circ$일 때 $\\angle APB$의 크기를 구하시오.",
+          "solution": "세 호의 길이가 같으므로 세 원주각이 모두 $25^\\circ$이다. 따라서 $\\angle APB=3\\times25^\\circ=75^\\circ$이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b24",
+          "lessonTitle": "원주각의 크기와 호의 길이",
+          "covers": [
+            "m3-06-03-a3",
+            "m3-06-03-o3"
+          ],
+          "markdown": "현의 길이는 호의 길이에 정비례하지 않는다. 위 그림에서 $\\overline{AM}+\\overline{MN}+\\overline{NB}>\\overline{AB}$이므로 $\\overline{AB}<3\\overline{AM}$이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b25",
+          "lessonTitle": "원주각의 크기와 호의 길이",
+          "covers": [
+            "m3-06-03-o3",
+            "m3-06-03-xc7",
+            "m3-06-03-xo16",
+            "m3-06-03-xo18"
+          ],
+          "markdown": "큰 호 위의 $P$와 현 $AB$를 사이에 두고 마주 보는 쪽, 곧 작은 호 $AB$ 위에 점 $R$을 잡으면 두 호의 중심각의 합은 $360^\\circ$이므로 두 원주각의 합은 $180^\\circ$이고, $\\angle ARB=180^\\circ-75^\\circ=105^\\circ$이다. 같은 현에 대한 원주각이 $75^\\circ$와 $105^\\circ$로 다르므로 원주각은 현의 길이에 정비례하지 않는다. 반원보다 작은 호에 대한 원주각은 예각, 반원보다 큰 호에 대한 원주각은 둔각이다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b26",
+          "lessonTitle": "원주각의 크기와 호의 길이",
+          "covers": [
+            "m3-06-03-c3",
+            "m3-06-03-c5"
+          ],
+          "label": "예제 2",
+          "problem": "원 $O$에서 $\\angle AOB=160^\\circ$일 때 큰 호 위의 점 $P$에 대한 $\\angle APB$를 구하고, 같은 원에서 작은 호 $AB$의 길이의 절반인 호에 대한 원주각의 크기를 구하시오.",
+          "solution": "원주각은 중심각의 절반이므로 $\\frac{1}{2}\\times160^\\circ=80^\\circ$이다.\n\n원주각은 호의 길이에 정비례하므로 길이가 절반인 호에 대한 원주각은 $\\frac{1}{2}\\times80^\\circ=40^\\circ$이다."
+        }
+      ],
+      "figureRequests": {
+        "f1": "원주각과 같은 호에 대한 중심각, 원주각의 꼭짓점을 지나는 지름. [라벨로 적을 수] 중심 «$O$», 원 위의 점 «$A$» · «$B$» · «$P$» · «$Q$». $\\angle AOB$ 에 각 호와 «$100^\\circ$». [그리기용 수 — 라벨 없음] 반지름 $5$ 인 원, 중심 $O$ 는 원점. 원 위의 점은 중심에서 오른쪽(양의 $x$축 방향)을 $0^\\circ$ 로 하여 반시계 방향으로 잰 각 $\\theta$ 로 정한다(점 $=(5\\cos\\theta,5\\sin\\theta)$): $A$ 는 $220^\\circ$, $B$ 는 $320^\\circ$, $P$ 는 $110^\\circ$, $Q$ 는 $290^\\circ$($P$ 와 지름의 양 끝). 그래서 작은 호 $AB$ 의 중심각은 $100^\\circ$ 이고 $P$ 는 큰 호 위, $Q$ 는 작은 호 $AB$ 위에 있다. $\\angle APB=50^\\circ$ 는 원고에서 구하는 값이라 라벨로 쓰지 않는다. [표시] 현 $\\overline{PA}$ · $\\overline{PB}$ 와 반지름 $\\overline{OA}$ · $\\overline{OB}$ 는 실선, 지름 $\\overline{PQ}$ 는 점선. 작은 호 $AB$ 를 옅은 색으로 굵게 칠한다. $\\angle APB$ 에는 각 호만 그린다(크기 라벨 없음). 좌표축 · 눈금 없음.",
+        "f2": "세 칸 그림 — 원주각의 꼭짓점을 지나는 지름을 그은 세 경우. 세 칸 모두 반지름 $5$ 인 원, 중심 $O$ 는 원점이고 원 위의 점은 중심에서 오른쪽을 $0^\\circ$ 로 하여 반시계 방향으로 잰 각 $\\theta$ 로 정한다(점 $=(5\\cos\\theta,5\\sin\\theta)$). 각 크기 라벨은 세 칸 모두 없다. [라벨로 적을 수] (가) «$O$» · «$P$» · «$Q$» · «$A$». (나) «$O$» · «$P$» · «$Q$» · «$A$» · «$B$». (다) «$O$» · «$P$» · «$Q$» · «$A$» · «$B$». 세 칸 아래에 «(가)», «(나)», «(다)». [그리기용 수 — 라벨 없음] (가) $P$ 는 $110^\\circ$, $Q$ 는 $290^\\circ$, $A$ 는 $220^\\circ$. (나) $P$ 는 $110^\\circ$, $Q$ 는 $290^\\circ$, $A$ 는 $220^\\circ$, $B$ 는 $320^\\circ$ (중심이 $\\angle APB$ 의 안쪽). (다) $P$ 는 $100^\\circ$, $Q$ 는 $280^\\circ$, $A$ 는 $330^\\circ$, $B$ 는 $20^\\circ$ (중심이 $\\angle APB$ 의 바깥쪽 — 반직선 $PA$ 가 반직선 $PQ$ 와 $PB$ 사이에 있다). [표시] (가) 현 $\\overline{PA}$ · 반지름 $\\overline{OA}$ 실선, 지름 $\\overline{PQ}$ 실선. $\\overline{OA}$ 와 $\\overline{OP}$ 에 같은 길이 표시(한 줄). $\\angle APQ$ 와 $\\angle AOQ$ 에 각 호만. (나) 현 $\\overline{PA}$ · $\\overline{PB}$, 반지름 $\\overline{OA}$ · $\\overline{OB}$ 실선, 지름 $\\overline{PQ}$ 점선. $\\angle APB$ 와 $\\angle AOB$ 에 각 호만. (다) 현 $\\overline{PA}$ · $\\overline{PB}$, 반지름 $\\overline{OA}$ · $\\overline{OB}$ 실선, 지름 $\\overline{PQ}$ 점선. $\\angle APB$ 와 $\\angle AOB$ 에 각 호만. 같은 각 표시는 하지 않는다(원고에서 이끌어 내는 결론이다). 좌표축 · 눈금 없음.",
+        "f3": "두 칸 그림. 두 칸 모두 반지름 $5$ 인 원, 중심 $O$ 는 원점이고 원 위의 점은 중심에서 오른쪽을 $0^\\circ$ 로 하여 반시계 방향으로 잰 각 $\\theta$ 로 정한다(점 $=(5\\cos\\theta,5\\sin\\theta)$). [라벨로 적을 수] (가) «$O$» · «$A$» · «$B$» · «$P$» · «$S$» · «$T$», $\\angle AOB$ 에 각 호와 «$100^\\circ$». (나) «$O$» · «$A$» · «$B$» · «$P$». 두 칸 아래에 «(가)», «(나)». [그리기용 수 — 라벨 없음] (가) $A$ 는 $220^\\circ$, $B$ 는 $320^\\circ$, $P$ 는 $70^\\circ$, $S$ 는 $120^\\circ$, $T$ 는 $170^\\circ$ (세 점 모두 큰 호 위). $\\angle APB=\\angle ASB=\\angle ATB=50^\\circ$ 는 원고에서 구하는 값이라 라벨로 쓰지 않는다. (나) $A$ 는 $180^\\circ$, $B$ 는 $0^\\circ$ (지름 $AB$), $P$ 는 $60^\\circ$. $\\angle APB=90^\\circ$ 는 원고에서 구하는 값이다. [표시] (가) 반지름 $\\overline{OA}$ · $\\overline{OB}$ 실선, $P$ · $S$ · $T$ 에서 $A$, $B$ 로 그은 현 실선. $\\angle APB$ · $\\angle ASB$ · $\\angle ATB$ 에 각 호만(크기 라벨 없음, 같은 각 표시 없음). (나) 지름 $\\overline{AB}$ 와 현 $\\overline{PA}$ · $\\overline{PB}$ 실선, $\\angle APB$ 에 각 호만 — 직각 표시는 하지 않는다(원고에서 이끌어 내는 결론이다). 좌표축 · 눈금 없음.",
+        "f4": "길이가 같은 세 호로 나눈 호와 원주각. [라벨로 적을 수] 중심 «$O$»(점만), 원 위의 점 «$A$» · «$M$» · «$N$» · «$B$» · «$P$». $\\angle APM$ 에 각 호와 «$25^\\circ$». [그리기용 수 — 라벨 없음] 반지름 $5$ 인 원, 중심 $O$ 는 원점. 원 위의 점은 중심에서 오른쪽을 $0^\\circ$ 로 하여 반시계 방향으로 잰 각 $\\theta$ 로 정한다(점 $=(5\\cos\\theta,5\\sin\\theta)$): $A$ 는 $200^\\circ$, $M$ 은 $250^\\circ$, $N$ 은 $300^\\circ$, $B$ 는 $350^\\circ$, $P$ 는 $90^\\circ$. 그래서 세 호 $AM$, $MN$, $NB$ 의 중심각은 저마다 $50^\\circ$ 이다. $\\angle MPN$ · $\\angle NPB$ 의 $25^\\circ$ 와 $\\angle APB=75^\\circ$ 는 원고에서 구하는 값이라 라벨로 쓰지 않는다. [표시] 현 $\\overline{AM}$ · $\\overline{MN}$ · $\\overline{NB}$ · $\\overline{AB}$ 실선, $P$ 에서 $A$ · $M$ · $N$ · $B$ 로 그은 현 실선. 세 호 $AM$, $MN$, $NB$ 에 같은 길이 표시(호마다 짧은 줄 하나). $\\angle MPN$ · $\\angle NPB$ 에는 각 호만(크기 라벨 없음). 반지름은 긋지 않는다. 좌표축 · 눈금 없음."
+      }
+    },
+    "06-04": {
+      "sectionSha256": "b956f71685643c5d87d922a3388f22a8f8c5aa2c7b59a7d4af70be729076bae0",
+      "blocks": [
+        {
+          "kind": "head",
+          "blockId": "b1",
+          "lessonTitle": "원에 내접하는 사각형",
+          "covers": [],
+          "n": 1,
+          "title": "원에 내접하는 사각형"
+        },
+        {
+          "kind": "box",
+          "blockId": "b2",
+          "lessonTitle": "원에 내접하는 사각형",
+          "covers": [
+            "m3-06-04-c1"
+          ],
+          "lines": [
+            "네 꼭짓점이 모두 한 원 위에 있는 사각형을 그 원에 **내접**하는 사각형이라 하고, 그 원을 사각형의 **외접원**이라 한다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b3",
+          "lessonTitle": "원에 내접하는 사각형",
+          "covers": [
+            "m3-06-04-xc2",
+            "m3-06-04-xc5"
+          ],
+          "markdown": "모든 사각형이 원에 내접하는 것은 아니다. 직사각형은 두 대각선의 교점에서 네 꼭짓점까지의 거리가 같으므로 원에 내접한다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b4",
+          "lessonTitle": "원에 내접하는 사각형",
+          "covers": [
+            "m3-06-04-o3"
+          ],
+          "markdown": "원에 내접하는 사각형의 네 변은 모두 외접원의 현이다. 따라서 네 변의 수직이등분선은 모두 원의 중심을 지나 한 점에서 만난다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b5",
+          "lessonTitle": "원에 내접하는 사각형의 성질",
+          "covers": [],
+          "n": 2,
+          "title": "원에 내접하는 사각형의 성질"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b6",
+          "lessonTitle": "원에 내접하는 사각형의 성질",
+          "covers": [],
+          "ref": "f1"
+        },
+        {
+          "kind": "box",
+          "blockId": "b7",
+          "lessonTitle": "원에 내접하는 사각형의 성질",
+          "covers": [
+            "m3-06-04-c2",
+            "m3-06-04-c3"
+          ],
+          "lines": [
+            "원에 내접하는 사각형에서 마주 보는 두 각의 크기의 합은 $180^\\circ$이다.",
+            "원에 내접하는 사각형의 한 외각의 크기는 그 외각과 이웃한 내각의 맞은편에 있는 내각의 크기와 같다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b8",
+          "lessonTitle": "원에 내접하는 사각형의 성질",
+          "covers": [
+            "m3-06-04-c2",
+            "m3-06-04-xc7"
+          ],
+          "markdown": "$\\angle A$는 호 $BCD$에 대한 원주각, $\\angle C$는 호 $BAD$에 대한 원주각이다. 두 호를 합치면 원 전체이므로 두 호에 대한 중심각의 합은 $360^\\circ$이고, 그 절반인 두 원주각의 합은 $180^\\circ$이다. 네 내각의 합 $360^\\circ$를 마주 보는 두 쌍이 $180^\\circ$씩 나누어 가진다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b9",
+          "lessonTitle": "원에 내접하는 사각형의 성질",
+          "covers": [
+            "m3-06-04-a2"
+          ],
+          "markdown": "$\\angle DCE$와 $\\angle BCD$의 합도, $\\angle A$와 $\\angle BCD$의 합도 $180^\\circ$이므로 외각 $\\angle DCE$는 $\\angle A$와 같다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b10",
+          "lessonTitle": "원에 내접하는 사각형의 성질",
+          "covers": [],
+          "markdown": "$\\angle A=65^\\circ$, $\\angle B=95^\\circ$ : $\\angle C=180^\\circ-65^\\circ=115^\\circ$, $\\angle D=180^\\circ-95^\\circ=85^\\circ$, $\\angle DCE=\\angle A=65^\\circ$"
+        },
+        {
+          "kind": "note",
+          "blockId": "b11",
+          "lessonTitle": "원에 내접하는 사각형의 성질",
+          "covers": [
+            "m3-06-04-o1",
+            "m3-06-04-a1",
+            "m3-06-04-xo9"
+          ],
+          "markdown": "이웃한 두 각의 합은 $180^\\circ$가 아닐 수 있다. 위 사각형에서 $65^\\circ+95^\\circ=160^\\circ$이다. 또 마주 보는 두 각의 합이 $180^\\circ$이므로 한 각이 $90^\\circ$보다 작으면 맞은편 각은 $90^\\circ$보다 크다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b12",
+          "lessonTitle": "사각형이 원에 내접하기 위한 조건",
+          "covers": [],
+          "n": 3,
+          "title": "사각형이 원에 내접하기 위한 조건"
+        },
+        {
+          "kind": "box",
+          "blockId": "b13",
+          "lessonTitle": "사각형이 원에 내접하기 위한 조건",
+          "covers": [
+            "m3-06-04-c6"
+          ],
+          "lines": [
+            "마주 보는 두 각의 크기의 합이 $180^\\circ$인 볼록사각형은 원에 내접한다.",
+            "한 외각의 크기가 그 외각과 이웃한 내각의 맞은편에 있는 내각의 크기와 같은 볼록사각형도 원에 내접한다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b14",
+          "lessonTitle": "사각형이 원에 내접하기 위한 조건",
+          "covers": [
+            "m3-06-04-xc22"
+          ],
+          "markdown": "볼록사각형 $ABCD$에서 세 점 $A$, $B$, $D$를 지나는 원을 그린다. 직선 $BD$를 기준으로 $C$는 $A$의 반대쪽에 있고, $\\overline{BD}$의 중점 $M$에서 $C$를 향한 반직선이 그쪽 호와 만나는 점을 $X$라 하면 $\\angle BXD=180^\\circ-\\angle A$이다. $C$가 원 안에 있으면 $C$는 $\\overline{MX}$ 위에 있고, $\\triangle BCX$와 $\\triangle DCX$에서 $C$의 외각을 견주면 $\\angle BCM>\\angle BXM$, $\\angle MCD>\\angle MXD$이므로 더하여 $\\angle BCD>\\angle BXD$이다. $C$가 원 밖에 있으면 $X$가 $\\overline{MC}$ 위에 있으므로 $C$와 $X$를 바꾸어 견주어 $\\angle BCD<\\angle BXD$이다. 따라서 합이 $180^\\circ$가 되는 것은 $C$가 원 위에 있을 때뿐이다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b15",
+          "lessonTitle": "사각형이 원에 내접하기 위한 조건",
+          "covers": [],
+          "markdown": "내각이 차례로 $85^\\circ$, $120^\\circ$, $95^\\circ$, $60^\\circ$인 사각형 : $85^\\circ+95^\\circ=180^\\circ$이므로 원에 내접한다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b16",
+          "lessonTitle": "사각형이 원에 내접하기 위한 조건",
+          "covers": [
+            "m3-06-04-xo17"
+          ],
+          "markdown": "마름모는 마주 보는 두 각의 크기가 같으므로 정사각형일 때만 원에 내접한다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b17",
+          "lessonTitle": "네 점이 한 원 위에 있을 조건",
+          "covers": [],
+          "n": 4,
+          "title": "네 점이 한 원 위에 있을 조건"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b18",
+          "lessonTitle": "네 점이 한 원 위에 있을 조건",
+          "covers": [],
+          "ref": "f2"
+        },
+        {
+          "kind": "box",
+          "blockId": "b19",
+          "lessonTitle": "네 점이 한 원 위에 있을 조건",
+          "covers": [
+            "m3-06-04-c4"
+          ],
+          "lines": [
+            "직선 $AB$에 대해 같은 쪽에 있는 두 점 $C$, $D$에서 선분 $AB$를 본 두 각의 크기가 같을 때, 네 점 $A$, $B$, $C$, $D$를 모두 지나는 원이 있다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b20",
+          "lessonTitle": "네 점이 한 원 위에 있을 조건",
+          "covers": [
+            "m3-06-04-xc15"
+          ],
+          "markdown": "세 점 $A$, $B$, $C$를 지나는 원에서 $D$가 원 안에 있으면 $\\angle ADB$는 $\\angle ACB$보다 크고, 원 밖에 있으면 작다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b21",
+          "lessonTitle": "네 점이 한 원 위에 있을 조건",
+          "covers": [],
+          "markdown": "$\\angle ACB=\\angle ADB=40^\\circ$ : $C$, $D$가 직선 $AB$에 대해 같은 쪽에 있으므로 네 점은 한 원 위에 있다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b22",
+          "lessonTitle": "네 점이 한 원 위에 있을 조건",
+          "covers": [
+            "m3-06-04-xo27"
+          ],
+          "markdown": "$C$, $D$가 직선 $AB$의 반대쪽에 있으면 두 각이 같다는 것만으로는 네 점이 한 원 위에 있다고 할 수 없다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b23",
+          "lessonTitle": "접선과 현이 이루는 각",
+          "covers": [],
+          "n": 5,
+          "title": "접선과 현이 이루는 각"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b24",
+          "lessonTitle": "접선과 현이 이루는 각",
+          "covers": [],
+          "ref": "f3"
+        },
+        {
+          "kind": "box",
+          "blockId": "b25",
+          "lessonTitle": "접선과 현이 이루는 각",
+          "covers": [
+            "m3-06-04-c5",
+            "m3-06-04-xc3"
+          ],
+          "lines": [
+            "접선과 현이 접점에서 만드는 각은, 그 각 안쪽에 놓인 호를 바라보는 원주각과 크기가 같다.",
+            "이 각의 꼭짓점은 접점이고, 한 변은 접선, 다른 한 변은 현이다."
+          ]
+        },
+        {
+          "kind": "steps",
+          "blockId": "b26",
+          "lessonTitle": "접선과 현이 이루는 각",
+          "covers": [
+            "m3-06-04-xc17"
+          ],
+          "items": [
+            "지름 $AD$를 그으면 접선과 반지름은 수직이므로 $\\angle DAF=90^\\circ$이다.",
+            "$\\angle ABD$는 반원에 대한 원주각이므로 $\\angle ABD=90^\\circ$이다.",
+            "$\\triangle ABD$에서 $\\angle BAF=90^\\circ-\\angle DAB=\\angle ADB$이다.",
+            "$\\angle ADB$와 $\\angle ACB$는 같은 호 $AB$에 대한 원주각이므로 $\\angle BAF=\\angle ACB=58^\\circ$이다.",
+            "지름이 아닌 현은 접선의 두 반직선과 예각 하나, 둔각 하나를 만들고 두 각의 합은 $180^\\circ$이다. 그 현에 대한 작은 호와 큰 호의 원주각도 합이 $180^\\circ$이므로, 예각에서 성립하면 둔각에서도 성립한다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b27",
+          "lessonTitle": "접선과 현이 이루는 각",
+          "covers": [
+            "m3-06-04-xo26",
+            "m3-06-04-xc10"
+          ],
+          "markdown": "접선과 현이 이루는 각과 같은 원주각은 그 각 바깥쪽이 아니라 안쪽에 놓인 호에 대한 원주각이다. 위 그림에서 $\\angle CAE=\\angle ABC=47^\\circ$이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b28",
+          "lessonTitle": "접선과 현이 이루는 각",
+          "covers": [
+            "m3-06-04-a3"
+          ],
+          "markdown": "접점 $A$에서 세 각이 평각을 이루므로 $\\angle BAC=180^\\circ-58^\\circ-47^\\circ=75^\\circ$이다. 접점의 평각이 삼각형의 세 내각 $58^\\circ$, $47^\\circ$, $75^\\circ$로 나뉜다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b29",
+          "lessonTitle": "접선과 현이 이루는 각",
+          "covers": [
+            "m3-06-04-o2",
+            "m3-06-04-xo5"
+          ],
+          "markdown": "접선과 현이 이루는 각이 직각이면 그 안쪽 호에 대한 원주각도 직각이므로 그 호는 반원이고 현은 지름이다. 접점에서 접선에 수직인 직선은 중심을 지난다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b30",
+          "lessonTitle": "접선과 현이 이루는 각",
+          "covers": [
+            "m3-06-04-c2",
+            "m3-06-04-c5"
+          ],
+          "label": "예제 1",
+          "problem": "원에 내접하는 사각형 $ABCD$에서 $\\angle B=72^\\circ$일 때 $\\angle D$를 구하시오. 또 원 위의 점 $A$에서 그은 접선과 현 $AB$가 이루는 각이 $38^\\circ$일 때 그 각 안쪽 호 $AB$에 대한 원주각과 중심각의 크기를 구하시오.",
+          "solution": "마주 보는 두 각의 합이 $180^\\circ$이므로 $\\angle D=180^\\circ-72^\\circ=108^\\circ$이다.\n\n접선과 현이 이루는 각은 안쪽 호에 대한 원주각과 같으므로 원주각은 $38^\\circ$이고, 중심각은 그 $2$배인 $2\\times38^\\circ=76^\\circ$이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b31",
+          "lessonTitle": "두 원에서 접선과 현이 이루는 각",
+          "covers": [],
+          "n": 6,
+          "title": "두 원에서 접선과 현이 이루는 각"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b32",
+          "lessonTitle": "두 원에서 접선과 현이 이루는 각",
+          "covers": [],
+          "ref": "f4"
+        },
+        {
+          "kind": "box",
+          "blockId": "b33",
+          "lessonTitle": "두 원에서 접선과 현이 이루는 각",
+          "covers": [
+            "m3-06-04-c7"
+          ],
+          "lines": [
+            "한 점 $T$에서 접하는 두 원에 $T$를 지나는 서로 다른 두 직선을 그어 각 직선이 두 원과 $T$ 이외의 점에서 다시 만난다고 하자. 첫째 직선이 두 원과 다시 만나는 점을 $A$, $C$, 둘째 직선이 만나는 점을 같은 차례로 $B$, $D$라 하면 $\\overline{AB}\\parallel\\overline{CD}$이다."
+          ]
+        },
+        {
+          "kind": "steps",
+          "blockId": "b34",
+          "lessonTitle": "두 원에서 접선과 현이 이루는 각",
+          "covers": [
+            "m3-06-04-c7"
+          ],
+          "items": [
+            "두 원이 밖으로 접할 때, 왼쪽 원에서 접선과 현 $TA$가 이루는 $\\angle PTA$는 $\\angle TBA$와 같다.",
+            "오른쪽 원에서 접선과 현 $TC$가 이루는 그 맞꼭지각 $\\angle QTC$는 $\\angle TDC$와 같다.",
+            "$\\angle TBA=\\angle TDC$로 엇각이 같으므로 $\\overline{AB}\\parallel\\overline{CD}$이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b35",
+          "lessonTitle": "두 원에서 접선과 현이 이루는 각",
+          "covers": [],
+          "markdown": "두 원이 안에서 접할 때는 $TA$와 $TC$, $TB$와 $TD$가 각각 같은 방향의 반직선이므로 공통인 접선과 두 현 $TA$, $TC$가 이루는 각이 같은 각이 된다. 따라서 $\\angle TBA=\\angle TDC$이고 이 두 각은 동위각이므로 $\\overline{AB}\\parallel\\overline{CD}$이다."
+        }
+      ],
+      "figureRequests": {
+        "f1": "원에 내접하는 사각형과 한 외각. [라벨로 적을 수] 중심 «$O$», 꼭짓점 «$A$» · «$B$» · «$C$» · «$D$», 변 $BC$ 의 연장선 위의 점 «$E$». $\\angle DAB$ 에 각 호와 «$65^\\circ$», $\\angle ABC$ 에 각 호와 «$95^\\circ$». [그리기용 수 — 라벨 없음] 반지름 $5$ 인 원, 중심 $O$ 는 원점. 원 위의 점은 중심에서 오른쪽(양의 $x$축 방향)을 $0^\\circ$ 로 하여 반시계 방향으로 잰 각 $\\theta$ 로 정한다(점 $=(5\\cos\\theta,5\\sin\\theta)$): $A$ 는 $100^\\circ$, $B$ 는 $210^\\circ$, $C$ 는 $270^\\circ$, $D$ 는 $340^\\circ$. $E$ 는 반직선 $BC$ 위에서 $C$ 너머로 $\\overline{CE}=3$ 인 점(원 밖). 그러면 $\\angle BCD=115^\\circ$, $\\angle CDA=85^\\circ$, $\\angle DCE=65^\\circ$ 인데 이 셋은 원고에서 구하는 값이라 라벨로 쓰지 않는다. [표시] 사각형의 네 변 실선, 선분 $\\overline{CE}$ 실선. 반지름 $\\overline{OB}$ · $\\overline{OD}$ 는 점선. $\\angle BCD$ · $\\angle CDA$ · $\\angle DCE$ 에는 각 호만(크기 라벨 없음, 같은 각 표시 없음). 좌표축 · 눈금 없음.",
+        "f2": "직선 $AB$ 에 대해 같은 쪽에 있는 두 점에서 $AB$ 를 본 같은 두 각. [라벨로 적을 수] 점 «$A$» · «$B$» · «$C$» · «$D$». $\\angle ACB$ 에 각 호와 «$40^\\circ$», $\\angle ADB$ 에 각 호와 «$40^\\circ$». [그리기용 수 — 라벨 없음] 네 점은 반지름 $5$ 인 원(그리지 않는다) 위에, 그 원의 중심을 원점으로 하고 오른쪽을 $0^\\circ$ 로 반시계 방향으로 잰 각 $\\theta$ 로 정한다(점 $=(5\\cos\\theta,5\\sin\\theta)$): $A$ 는 $230^\\circ$, $B$ 는 $310^\\circ$, $C$ 는 $70^\\circ$, $D$ 는 $140^\\circ$. 그래서 $C$, $D$ 는 직선 $AB$ 의 같은 쪽(위쪽)에 있고 두 각이 모두 $40^\\circ$ 이다. [표시] 선분 $\\overline{AB}$ · $\\overline{CA}$ · $\\overline{CB}$ · $\\overline{DA}$ · $\\overline{DB}$ 실선. 네 점을 지나는 원은 그리지 않는다(원고에서 이끌어 내는 결론이다). 중심 · 좌표축 · 눈금 없음.",
+        "f3": "원에 내접하는 삼각형과 한 꼭짓점에서의 접선, 그 꼭짓점을 지나는 지름. [라벨로 적을 수] 중심 «$O$», 원 위의 점 «$A$» · «$B$» · «$C$» · «$D$», 접선 위의 점 «$E$»(왼쪽) · «$F$»(오른쪽). $\\angle BAF$ 에 각 호와 «$58^\\circ$», $\\angle CAE$ 에 각 호와 «$47^\\circ$». [그리기용 수 — 라벨 없음] 반지름 $5$ 인 원, 중심 $O$ 는 원점. 원 위의 점은 중심에서 오른쪽을 $0^\\circ$ 로 하여 반시계 방향으로 잰 각 $\\theta$ 로 정한다(점 $=(5\\cos\\theta,5\\sin\\theta)$): $A$ 는 $270^\\circ$, $B$ 는 $26^\\circ$, $C$ 는 $176^\\circ$, $D$ 는 $90^\\circ$($A$ 와 지름의 양 끝). 접선은 $A$ 를 지나는 가로 직선 $y=-5$ 이고 $E=(-7,-5)$, $F=(7,-5)$. 그러면 $\\angle ACB=58^\\circ$, $\\angle ABC=47^\\circ$, $\\angle BAC=75^\\circ$ 인데 이 셋은 원고에서 구하는 값이라 라벨로 쓰지 않는다. [표시] 삼각형의 세 변 · 접선 $EF$ 실선, 지름 $\\overline{AD}$ 와 현 $\\overline{BD}$ 는 점선. $\\angle ACB$ · $\\angle ABC$ · $\\angle BAC$ 에는 각 호만. $A$ · $B$ 의 직각 표시는 하지 않는다(원고에서 이끌어 내는 사실이다). 좌표축 · 눈금 없음.",
+        "f4": "한 점에서 밖으로 접하는 두 원과, 접점을 지나는 두 직선. [라벨로 적을 수] 접점 «$T$», 공통인 접선 위의 점 «$P$»(위) · «$Q$»(아래), 왼쪽 원 위의 점 «$A$» · «$B$», 오른쪽 원 위의 점 «$C$» · «$D$». 각 크기 라벨은 없다. [그리기용 수 — 라벨 없음] $T$ 는 원점. 왼쪽 원은 중심 $(-3,0)$ · 반지름 $3$, 오른쪽 원은 중심 $(4,0)$ · 반지름 $4$ (중심 점은 찍지 않는다). 공통인 접선은 $T$ 를 지나는 세로 직선이고 $P=(0,4)$, $Q=(0,-4)$. 첫째 직선은 $T$ 를 지나며 오른쪽($x$축 양의 방향)에서 반시계 방향으로 $150^\\circ$ 인 방향의 직선이고, 이 직선이 왼쪽 원과 다시 만나는 점이 $A$, 오른쪽 원과 다시 만나는 점이 $C$ 이다. 둘째 직선은 $T$ 를 지나며 $215^\\circ$ 인 방향의 직선이고, 왼쪽 원과 다시 만나는 점이 $B$, 오른쪽 원과 다시 만나는 점이 $D$ 이다. [표시] 두 원, 공통인 접선 $PQ$, 두 직선 $AC$ · $BD$, 현 $\\overline{AB}$ · $\\overline{CD}$ 실선. $\\angle PTA$ · $\\angle QTC$ · $\\angle TBA$ · $\\angle TDC$ 에 각 호만(크기 라벨 없음). 평행 표시 · 같은 각 표시는 하지 않는다(원고에서 이끌어 내는 결론이다). 좌표축 · 눈금 없음."
+      }
+    },
+    "04-02": {
+      "sectionSha256": "194c574a975f6e467f20339f824a4f4cb73d2e620054f056b703140a2f05066a",
+      "blocks": [
+        {
+          "kind": "head",
+          "blockId": "b1",
+          "lessonTitle": "이차함수의 일반형",
+          "covers": [],
+          "n": 1,
+          "title": "이차함수의 일반형"
+        },
+        {
+          "kind": "text",
+          "blockId": "b2",
+          "lessonTitle": "이차함수의 일반형",
+          "covers": [],
+          "markdown": "이차함수의 식은 $y=a(x-p)^2+q$ 꼴로 주어지기도 하지만, $y=x^2-6x+8$처럼 전개된 꼴로 주어지기도 한다."
+        },
+        {
+          "kind": "box",
+          "blockId": "b3",
+          "lessonTitle": "이차함수의 일반형",
+          "covers": [
+            "m3-04-02-c1",
+            "m3-04-02-c2"
+          ],
+          "lines": [
+            "**이차함수의 일반형** : $y=ax^2+bx+c$ ($a$, $b$, $c$는 상수, $a\\neq0$)처럼 차수가 높은 항부터 늘어놓은 식",
+            "**$y$축과 만나는 점** : $x=0$일 때 $y=c$이므로 그래프는 $y$축과 점 $(0, c)$에서 만난다. 상수항 $c$가 $y$절편이다."
+          ]
+        },
+        {
+          "kind": "see",
+          "blockId": "b4",
+          "lessonTitle": "이차함수의 일반형",
+          "covers": [
+            "m3-04-02-a1"
+          ],
+          "markdown": "$y=x^2-6x+8$에 $x=0$을 넣으면 $y=8$이므로 그래프는 $y$축과 점 $(0, 8)$에서 만난다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b5",
+          "lessonTitle": "이차함수의 일반형",
+          "covers": [
+            "m3-04-02-xc7"
+          ],
+          "markdown": "표준형에서는 꼭짓점이, 일반형에서는 $y$절편이 바로 보인다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b6",
+          "lessonTitle": "이차함수의 일반형",
+          "covers": [
+            "m3-04-02-a2"
+          ],
+          "markdown": "$y$절편이 같다고 같은 함수인 것은 아니다. $y=x^2-6x+8$과 $y=x^2+8$은 $x=0$일 때 모두 $8$이지만, $x=2$일 때 앞은 $0$, 뒤는 $12$이다. 같은 함수이려면 모든 $x$의 값에서 함숫값이 같아야 한다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b7",
+          "lessonTitle": "일차항의 계수의 절반을 쓰는 까닭",
+          "covers": [],
+          "n": 2,
+          "title": "일차항의 계수의 절반을 쓰는 까닭"
+        },
+        {
+          "kind": "text",
+          "blockId": "b8",
+          "lessonTitle": "일차항의 계수의 절반을 쓰는 까닭",
+          "covers": [],
+          "markdown": "꼭짓점을 알려면 일반형을 표준형으로 고친다. $(x+t)^2=x^2+2tx+t^2$에서 $x$의 계수는 $2t$이다."
+        },
+        {
+          "kind": "box",
+          "blockId": "b9",
+          "lessonTitle": "일차항의 계수의 절반을 쓰는 까닭",
+          "covers": [
+            "m3-04-02-c5",
+            "m3-04-02-xc6",
+            "m3-04-02-xc11"
+          ],
+          "lines": [
+            "$x^2+dx$와 $x$의 계수를 맞추려면 $t=\\frac{d}{2}$로 정한다. 이때 $x^2+dx=\\left(x+\\frac{d}{2}\\right)^2-\\left(\\frac{d}{2}\\right)^2$이다.",
+            "완전제곱식을 만들려고 더한 수는 같은 수를 빼서 원래 함수와 같게 만든다.",
+            "$x^2$의 계수가 $1$이 아니면 먼저 그 계수로 앞의 두 항을 묶고 괄호 안에서 같은 일을 한다. 괄호 안에서 뺀 수는 밖으로 나올 때 그 계수가 곱해진다."
+          ]
+        },
+        {
+          "kind": "see",
+          "blockId": "b10",
+          "lessonTitle": "일차항의 계수의 절반을 쓰는 까닭",
+          "covers": [],
+          "markdown": "$x^2-6x$에서 $2t=-6$이므로 $t=-3$이고 $(x-3)^2=x^2-6x+9$이다. 따라서 $y=x^2-6x+9-9+8=(x-3)^2-1$이고, 꼭짓점은 $(3, -1)$이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b11",
+          "lessonTitle": "일차항의 계수의 절반을 쓰는 까닭",
+          "covers": [
+            "m3-04-02-o2",
+            "m3-04-02-xo3"
+          ],
+          "markdown": "상수항이 그대로 꼭짓점의 $y$좌표가 되는 것은 아니다. $9$를 더하고 뺐으므로 꼭짓점의 $y$좌표는 $8-9=-1$이다. 두 식은 모양만 다른 같은 함수이므로 그래프도 같다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b13",
+          "lessonTitle": "표준형에서 축을 알 수 있는 까닭",
+          "covers": [],
+          "n": 3,
+          "title": "표준형에서 축을 알 수 있는 까닭"
+        },
+        {
+          "kind": "text",
+          "blockId": "b14",
+          "lessonTitle": "표준형에서 축을 알 수 있는 까닭",
+          "covers": [],
+          "markdown": "그림은 $y=x^2-6x+8$, 곧 $y=(x-3)^2-1$의 그래프이다."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b15",
+          "lessonTitle": "표준형에서 축을 알 수 있는 까닭",
+          "covers": [],
+          "ref": "f1"
+        },
+        {
+          "kind": "box",
+          "blockId": "b16",
+          "lessonTitle": "표준형에서 축을 알 수 있는 까닭",
+          "covers": [
+            "m3-04-02-c3"
+          ],
+          "lines": [
+            "$a\\neq0$일 때 $y=a(x-p)^2+q$에서 $x$가 $p$의 양쪽으로 같은 거리만큼 떨어지면 $(x-p)^2$의 값이 같아 함숫값도 같다. 그래서 그래프의 축은 $x=p$이다."
+          ]
+        },
+        {
+          "kind": "see",
+          "blockId": "b17",
+          "lessonTitle": "표준형에서 축을 알 수 있는 까닭",
+          "covers": [
+            "m3-04-02-xc9"
+          ],
+          "markdown": "$y=(x-3)^2-1$에서 $x=0$과 $x=6$은 $3$에서 같은 거리에 있으므로 $(x-3)^2$이 모두 $9$이고 $y$의 값도 모두 $8$이다. 높이가 같은 서로 다른 두 점 $(0, 8)$과 $(6, 8)$의 한가운데를 축 $x=3$이 지난다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b18",
+          "lessonTitle": "$x$축과 만나는 점",
+          "covers": [],
+          "n": 4,
+          "title": "$x$축과 만나는 점"
+        },
+        {
+          "kind": "text",
+          "blockId": "b19",
+          "lessonTitle": "$x$축과 만나는 점",
+          "covers": [],
+          "markdown": "그림은 $y=x^2-6x+8$과, 그 그래프를 위로 $3$만큼 옮긴 $y=x^2-6x+11$의 그래프이다."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b20",
+          "lessonTitle": "$x$축과 만나는 점",
+          "covers": [],
+          "ref": "f3"
+        },
+        {
+          "kind": "box",
+          "blockId": "b21",
+          "lessonTitle": "$x$축과 만나는 점",
+          "covers": [
+            "m3-04-02-c4",
+            "m3-04-02-xc8"
+          ],
+          "lines": [
+            "그래프가 $x$축과 만나는 점의 $y$좌표는 $0$이므로, 그 점의 $x$좌표는 $y=0$을 넣은 이차방정식 $ax^2+bx+c=0$의 해이다.",
+            "**$x$절편** : 그래프가 $x$축과 만나는 점의 $x$좌표"
+          ]
+        },
+        {
+          "kind": "see",
+          "blockId": "b22",
+          "lessonTitle": "$x$축과 만나는 점",
+          "covers": [
+            "m3-04-02-xo19"
+          ],
+          "markdown": "$x^2-6x+8=0$에서 $(x-2)(x-4)=0$이므로 $x=2$ 또는 $x=4$이고, $x$절편은 $2$와 $4$이다. 두 교점은 $y$좌표가 $0$으로 같아 축에 대하여 대칭이므로, 축 $x=3$이 두 $x$절편의 한가운데를 지난다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b23",
+          "lessonTitle": "$x$축과 만나는 점",
+          "covers": [
+            "m3-04-02-o3",
+            "m3-04-02-xo12",
+            "m3-04-02-xc22"
+          ],
+          "markdown": "$y=x^2-6x+11$, 곧 $y=(x-3)^2+2$는 아래로 볼록하고 가장 낮은 점 $(3, 2)$가 $x$축보다 위쪽에 있어 $x$축과 만나지 않는다. 이때 $x^2-6x+11=0$은 $(x-3)^2=-2$가 되어 실수인 해가 없다. 그래프와 $x$축이 만나는 점의 개수는 $y=0$을 넣은 방정식의 서로 다른 실수인 해의 개수와 같다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b24",
+          "lessonTitle": "$x$축과 만나는 점",
+          "covers": [
+            "m3-04-02-xc12",
+            "m3-04-02-xc13"
+          ],
+          "markdown": "아래로 볼록한 포물선은 꼭짓점의 $y$좌표가 음수이면 $x$축과 두 점에서, $0$이면 한 점에서 만나고, 양수이면 만나지 않는다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b25",
+          "lessonTitle": "$x$축과 만나는 점",
+          "covers": [
+            "m3-04-02-c1",
+            "m3-04-02-c2",
+            "m3-04-02-c3",
+            "m3-04-02-c4",
+            "m3-04-02-c5"
+          ],
+          "label": "예제 1",
+          "problem": "$y=x^2-8x+7$을 표준형으로 고쳐 꼭짓점의 좌표와 축의 방정식을 구하고, 그래프가 $y$축, $x$축과 만나는 점을 구하시오.",
+          "solution": "$y=x^2-8x+16-16+7=(x-4)^2-9$이므로 꼭짓점은 $(4, -9)$, 축의 방정식은 $x=4$이다.\n\n$x=0$을 넣으면 $7$이므로 그래프는 $y$축과 점 $(0, 7)$에서 만난다. $y=0$을 넣은 $x^2-8x+7=0$에서 $(x-1)(x-7)=0$이므로 $x$축과 두 점 $(1, 0)$, $(7, 0)$에서 만난다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b26",
+          "lessonTitle": "$a$, $b$, $c$의 부호와 그래프",
+          "covers": [],
+          "n": 5,
+          "title": "$a$, $b$, $c$의 부호와 그래프"
+        },
+        {
+          "kind": "text",
+          "blockId": "b27",
+          "lessonTitle": "$a$, $b$, $c$의 부호와 그래프",
+          "covers": [],
+          "markdown": "그림은 꼭짓점이 $(-2, 2)$이고 $y$축과 점 $(0, -6)$에서 만나는 $y=ax^2+bx+c$의 그래프이다."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b28",
+          "lessonTitle": "$a$, $b$, $c$의 부호와 그래프",
+          "covers": [],
+          "ref": "f2"
+        },
+        {
+          "kind": "box",
+          "blockId": "b29",
+          "lessonTitle": "$a$, $b$, $c$의 부호와 그래프",
+          "covers": [
+            "m3-04-02-c6",
+            "m3-04-02-xc2"
+          ],
+          "lines": [
+            "$a\\neq0$일 때 $y=ax^2+bx+c$의 그래프에서 $a$의 부호는 볼록한 방향을 정하여 $a>0$이면 아래로, $a<0$이면 위로 볼록하다. $c$는 $y$축과 만나는 점을 정한다.",
+            "$x^2$의 계수 $a$로 앞의 두 항을 묶으면 괄호 안이 $x^2+\\frac{b}{a}x$이므로 일차항의 계수의 절반 $\\frac{b}{2a}$를 써서 고치면 제곱의 밑이 $x+\\frac{b}{2a}$이고, 이것을 $0$으로 만드는 값은 $-\\frac{b}{2a}$이다. 꼭짓점의 $x$좌표가 이 값이므로, 축의 방정식은 $x=-\\frac{b}{2a}$이다. 축이 $y$축의 왼쪽에 있으면 $a$와 $b$의 부호가 같고, 오른쪽에 있으면 다르며, 축이 $y$축이면 $b=0$이다."
+          ]
+        },
+        {
+          "kind": "see",
+          "blockId": "b30",
+          "lessonTitle": "$a$, $b$, $c$의 부호와 그래프",
+          "covers": [
+            "m3-04-02-xc17",
+            "m3-04-02-xc18"
+          ],
+          "markdown": "그림의 그래프는 위로 볼록하므로 $a<0$, $y$축과 원점보다 아래에서 만나므로 $c<0$이다. 축이 $y$축의 왼쪽에 있어 $-\\frac{b}{2a}<0$, 곧 $\\frac{b}{2a}>0$이므로 $b$는 $a$와 부호가 같아 $b<0$이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b31",
+          "lessonTitle": "$a$, $b$, $c$의 부호와 그래프",
+          "covers": [
+            "m3-04-02-o1"
+          ],
+          "markdown": "그래프가 원점을 지나면 $(0, c)$가 원점이므로 $c=0$이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b32",
+          "lessonTitle": "$a$, $b$, $c$의 부호와 그래프",
+          "covers": [
+            "m3-04-02-xc1"
+          ],
+          "markdown": "$y=x^2-6x+8$에서 $b$는 $6$이 아니라 $-6$이다. 축 $x=3$이 $y$축의 오른쪽에 있어 $a=1$과 $b=-6$의 부호가 다르다."
+        },
+        {
+          "kind": "box",
+          "blockId": "b32a",
+          "lessonTitle": "꼭짓점과 다른 한 점의 역할",
+          "covers": [
+            "m3-04-02-xc24",
+            "m3-04-02-xa28"
+          ],
+          "lines": [
+            "**일반형의 꼭짓점의 좌표** : 꼭짓점은 축 위에 있으므로 $x$좌표가 $-\\frac{b}{2a}$이고, 그래프 위의 점이므로 그 $x$에서의 함숫값이 $y$좌표이다.",
+            "$a\\neq0$일 때 $y=ax^2+bx+c$의 그래프의 꼭짓점의 좌표는 $\\left(-\\frac{b}{2a}, -\\frac{b^2-4ac}{4a}\\right)$이다."
+          ]
+        },
+        {
+          "kind": "see",
+          "blockId": "b32b",
+          "lessonTitle": "꼭짓점과 다른 한 점의 역할",
+          "covers": [],
+          "markdown": "$y=x^2-6x+8$이면 축이 $x=3$이고 $3^2-6\\times3+8=-1$이므로 꼭짓점은 $(3, -1)$이다. 표준형으로 고쳐 읽은 것과 같다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b32c",
+          "lessonTitle": "꼭짓점과 다른 한 점의 역할",
+          "covers": [
+            "m3-04-02-xo28"
+          ],
+          "markdown": "꼭짓점이 $x$축 위에 있다고 $c=0$인 것은 아니다. $y=3x^2+12x+12$는 축이 $x=-2$이고 $3\\times(-2)^2+12\\times(-2)+12=0$이므로 꼭짓점이 $(-2, 0)$이지만 $c=12$이다. $c=0$은 그래프가 원점을 지날 때이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b33",
+          "lessonTitle": "꼭짓점과 다른 한 점의 역할",
+          "covers": [],
+          "n": 6,
+          "title": "꼭짓점과 다른 한 점의 역할"
+        },
+        {
+          "kind": "box",
+          "blockId": "b34",
+          "lessonTitle": "꼭짓점과 다른 한 점의 역할",
+          "covers": [
+            "m3-04-02-c7"
+          ],
+          "lines": [
+            "꼭짓점은 $y=a(x-p)^2+q$의 $p$, $q$를 정하고, 꼭짓점이 아닌 그래프 위의 한 점은 남은 $a$를 정한다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b36",
+          "lessonTitle": "꼭짓점과 다른 한 점의 역할",
+          "covers": [
+            "m3-04-02-xo21",
+            "m3-04-02-xc4"
+          ],
+          "markdown": "꼭짓점만으로는 식이 하나로 정해지지 않는다. $y=-(x+2)^2+2$도 꼭짓점이 $(-2, 2)$이지만 $x^2$의 계수가 달라 폭이 다르다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b38",
+          "lessonTitle": "꼭짓점과 다른 한 점의 역할",
+          "covers": [
+            "m3-04-02-c7",
+            "m3-04-02-xc3"
+          ],
+          "label": "예제 2",
+          "problem": "꼭짓점이 $(-2, 2)$이고 $y$축과 점 $(0, -6)$에서 만나는 이차함수의 그래프가 있다. 이 이차함수의 식을 $y=ax^2+bx+c$ 꼴로 나타내시오.",
+          "solution": "꼭짓점이 $(-2, 2)$이므로 $y=a(x+2)^2+2$로 놓는다. 점 $(0, -6)$이 그래프 위에 있으므로 $-6=4a+2$, $a=-2$이다. 따라서 $y=-2(x+2)^2+2$이고, 전개하면 $y=-2x^2-8x-6$이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b39",
+          "lessonTitle": "꼭짓점과 다른 한 점의 역할",
+          "covers": [
+            "m3-04-02-a3"
+          ],
+          "markdown": "$y=-2(x+2)^2+2$에서 $-2(x+2)^2$은 $0$ 이하이므로 $y$의 값은 $2$보다 클 수 없다. 위로 볼록한 그래프에서 꼭짓점이 가장 높은 점임을 식으로도 알 수 있다."
+        }
+      ],
+      "figureRequests": {
+        "f1": "좌표평면 하나에 포물선 하나. «라벨로 적을 수» — 원점 «$O$», 곡선 라벨 «$y=x^2-6x+8$»(곡선의 오른쪽 위 끝). $x$축 눈금 $-1$부터 $7$까지, $y$축 눈금 $-2$부터 $10$까지(간격 $1$, 눈금 수 표기). «그리기용 수(라벨 없음)» — 곡선은 $y=(x-3)^2-1$ 을 $-0.2\\le x\\le6.2$ 에서 그린다. 곡선은 꼭짓점 $(3, -1)$, $y$축과 만나는 점 $(0, 8)$, 그와 높이가 같은 점 $(6, 8)$, $x$축과 만나는 점 $(2, 0)$ · $(4, 0)$ 을 지나는데, 이 점들은 원고에서 학생이 구하는 답이라 점도 찍지 않고 좌표 라벨도 쓰지 않는다. 축(직선 $x=3$)도 긋지 않는다. 표시 — 곡선 실선, 색칠 없음.",
+        "f2": "좌표평면 하나에 위로 볼록한 포물선 하나. «라벨로 적을 수» — 원점 «$O$», 곡선 라벨 «$y=ax^2+bx+c$»(곡선의 오른쪽 아래 끝 옆), 꼭짓점 좌표 라벨 «$(-2, 2)$», $y$축과 만나는 점의 좌표 라벨 «$(0, -6)$» — 이 두 점에 점을 찍는다(둘 다 원고에서 주어진 값). $x$축 눈금 $-5$부터 $2$까지, $y$축 눈금 $-7$부터 $3$까지(간격 $1$, 눈금 수 표기). «그리기용 수(라벨 없음)» — 곡선은 $y=-2(x+2)^2+2$ 를 $-4.1\\le x\\le0.1$ 에서 그린다($x$축과 $(-3, 0)$ · $(-1, 0)$ 에서 만나지만 점 · 라벨 없음). 꼭짓점을 지나는 세로 점선(직선 $x=-2$, 라벨 없음)을 $y=-7$ 부터 $y=3$ 까지 긋는다. 식 $y=-2x^2-8x-6$ 은 원고에서 구하는 답이라 그림에 적지 않는다. 표시 — 곡선 실선, 색칠 없음.",
+        "f3": "좌표평면 하나에 포물선 둘. «라벨로 적을 수» — 원점 «$O$», 곡선 라벨 «$y=x^2-6x+8$» · «$y=x^2-6x+11$»(각 곡선의 오른쪽 위 끝). $x$축 눈금 $-1$부터 $7$까지, $y$축 눈금 $-2$부터 $12$까지(간격 $1$, 눈금 수 표기). «그리기용 수(라벨 없음)» — $y=(x-3)^2-1$ 과 $y=(x-3)^2+2$ 를 둘 다 $-0.1\\le x\\le6.1$ 에서 그린다. $y=x^2-6x+8$ 이 $x$축과 만나는 두 점 $(2, 0)$ · $(4, 0)$ 에 점을 찍되 좌표 라벨은 쓰지 않는다($x$절편은 원고에서 구하는 답). $y=x^2-6x+11$ 의 가장 낮은 점 $(3, 2)$ 에는 점 · 라벨을 쓰지 않는다. 표시 — 두 곡선 모두 실선, 색칠 없음."
+      }
     }
   }
 }

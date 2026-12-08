@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import math
 import re
+from collections import Counter
 from typing import Any, Mapping
 
 from elementary import (
@@ -18,9 +19,11 @@ from elementary import (
     INK,
     PAPER,
     TABLE_VIEWBOX_MAX,
+    TABLE_WIDE_VIEWBOX_MAX,
     _arrow_right,
     _dashed_polyline,
     _esc,
+    _fmt_tick,
     _label_w_max,
     _text_bboxes,
     _length_mark,
@@ -1346,7 +1349,7 @@ def _freq_polygon(spec: Mapping[str, Any]) -> str:
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-# boxPlot · scatterPlot — 산포도·상자그림과 산점도 (물결 6E, 2026-08-24)
+# dotPlot · boxPlot · scatterPlot — 점그래프·상자그림·산점도
 #
 # 막고 있던 것: 3-2 「산포도」 7 + 「상자그림과 산점도」 10 = 17유형. `stripChart`(pct
 # 문법)·`pointGrid`(찍힌 점에만 라벨)로는 못 그린다 — 다섯 수 요약과 (x,y) 실수좌표는
@@ -1365,6 +1368,10 @@ BOX_ROW_H = 40.0       # 집단 하나가 차지하는 세로 칸(상자 + 위�
 BOX_CAP_H = 12.0       # 수염 끝 세로 표시 높이
 BOX_LABEL_GAP = 8.0    # 집단 이름표와 축 사이 간격
 AXIS_MAX_TICKS = 20    # 눈금 상한 — 이 위는 숫자가 붙어 안 읽힌다
+DENSE_AXIS_MAX_TICKS = 60  # 숫자를 적지 않는 작은 눈금도 있는 축
+DOT_PLOT_R = 2.6
+DOT_PLOT_STACK_STEP = 7.0
+DOT_PLOT_MAX_VALUES = 60
 SCATTER_R = 2.6        # 산점도 점 반지름
 SCATTER_MAX_POINTS = 40
 SCATTER_PAD_L = 30.0
@@ -1373,7 +1380,8 @@ SCATTER_PAD_R = 10.0
 
 
 def _axis_from_spec(
-    lo_key: str, hi_key: str, step_key: str, spec: Mapping[str, Any], pool: list[float]
+    lo_key: str, hi_key: str, step_key: str, spec: Mapping[str, Any], pool: list[float],
+    *, max_ticks: int = AXIS_MAX_TICKS,
 ) -> tuple[float, float, float, list[float]]:
     """부르는 쪽이 실어 온 축 범위·걸음을 **검산만** 한다 — 여기서 새로 고르지 않는다.
 
@@ -1382,11 +1390,13 @@ def _axis_from_spec(
     """
     lo = _num(spec[lo_key], lo_key, -100000, 100000)
     hi = _num(spec[hi_key], hi_key, -100000, 100000)
-    if hi <= lo:
+    if not hi > lo:
         raise ValueError(f"{hi_key} 는 {lo_key} 보다 커야 합니다")
     step = _num(spec[step_key], step_key, 1e-6, 100000)
+    if not step > 0:
+        raise ValueError(f"{step_key} 에 양수를 쓰십시오")
     for v in pool:
-        if v < lo - 1e-7 or v > hi + 1e-7:
+        if not lo - 1e-7 <= v <= hi + 1e-7:
             raise ValueError(
                 f"값 {_n(v)} 가 축 범위 [{_n(lo)}, {_n(hi)}] 밖입니다 — "
                 f"그림이 자료를 못 담습니다"
@@ -1395,9 +1405,105 @@ def _axis_from_spec(
     if abs(n - round(n)) > 1e-6:
         raise ValueError(f"{step_key} 이 {lo_key}~{hi_key} 를 나누어떨어지지 않습니다")
     ticks_n = int(round(n))
-    if not 1 <= ticks_n <= AXIS_MAX_TICKS:
-        raise ValueError(f"눈금이 {ticks_n}개입니다 (1~{AXIS_MAX_TICKS}개여야 합니다)")
+    if not 1 <= ticks_n <= max_ticks:
+        raise ValueError(
+            f"눈금 간격이 {ticks_n}개입니다. {step_key} 또는 축 범위를 바꿔 1~{max_ticks}개로 맞추십시오"
+        )
     return lo, hi, step, [lo + i * step for i in range(ticks_n + 1)]
+
+
+def _sparse_axis_labels(
+    spec: Mapping[str, Any], tick_step: float, ticks: list[float]
+) -> list[str | None]:
+    label_step = _num(spec.get("axisLabelStep", tick_step), "axisLabelStep", tick_step, 100000)
+    multiple = label_step / tick_step
+    if not math.isfinite(multiple) or abs(multiple - round(multiple)) > 1e-6:
+        raise ValueError("axisLabelStep 에 axisStep 의 양의 정수배를 쓰십시오")
+    every = round(multiple)
+    return [_fmt_tick(value) if i % every == 0 else None for i, value in enumerate(ticks)]
+
+
+def _check_axis_labels(ticks: list[float], labels: list[str | None], scale: float) -> None:
+    previous = None
+    for value, label in zip(ticks, labels):
+        if label is None:
+            continue
+        half_width = _label_w_max(label, TICK_FONT) / 2
+        if previous:
+            prev_value, prev_half_width = previous
+            if (value - prev_value) * scale < prev_half_width + half_width + 2:
+                raise ValueError("눈금 숫자가 겹칩니다. axisLabelStep 을 늘리거나 축 범위를 좁히십시오")
+        previous = value, half_width
+
+
+def _stat_number_axis(
+    px, y: float, lo: float, hi: float, ticks: list[float], labels: list[str | None]
+) -> list[str]:
+    parts = [_line((px(lo), y), (px(hi), y), sw=1.0)]
+    for value, label in zip(ticks, labels):
+        x = px(value)
+        length = 4 if label is not None else 2
+        parts.append(_line((x, y), (x, y + length), sw=0.9))
+        if label is not None:
+            parts.append(_text(x, y + 14, label, size=14))
+    return parts
+
+
+def _dot_plot(spec: Mapping[str, Any]) -> str:
+    """공통 축척의 가로 수직선 1~3줄. rows 는 [{label, values:[수, ...]}].
+
+    axisMin~axisMax 를 axisStep 간격으로 긋고, axisMin 에서 시작해 axisLabelStep
+    간격으로 숫자를 적는다. axisLabelStep 은 axisStep 의 양의 정수배(기본은 axisStep).
+    같은 줄의 같은 값은 점을 위로 쌓는다. 점 위에는 숫자 라벨을 쓰지 않는다.
+    """
+    raw_rows = spec["rows"]
+    if not isinstance(raw_rows, list) or not 1 <= len(raw_rows) <= 3:
+        raise ValueError("rows 에 점그래프 1~3줄을 [{label, values}] 형식으로 쓰십시오")
+    labels: list[str] = []
+    rows: list[Counter[float]] = []
+    for i, row in enumerate(raw_rows):
+        if not isinstance(row, Mapping) or set(row) != {"label", "values"}:
+            raise ValueError(f"rows[{i}] 에 label 과 values 만 쓰십시오")
+        label, values = row["label"], row["values"]
+        if not isinstance(label, str) or not label.strip() or len(label.splitlines()) != 1:
+            raise ValueError(f"rows[{i}].label 에 한 줄 이름을 쓰십시오")
+        if not isinstance(values, list) or not 1 <= len(values) <= DOT_PLOT_MAX_VALUES:
+            raise ValueError(f"rows[{i}].values 에 1~{DOT_PLOT_MAX_VALUES}개의 수를 배열로 쓰십시오")
+        labels.append(label)
+        rows.append(Counter(
+            _num(v, f"rows[{i}].values[{j}]", -100000, 100000) for j, v in enumerate(values)
+        ))
+
+    lo, hi, step, ticks = _axis_from_spec(
+        "axisMin", "axisMax", "axisStep", spec, [v for row in rows for v in row],
+        max_ticks=DENSE_AXIS_MAX_TICKS,
+    )
+    numbers = _sparse_axis_labels(spec, step, ticks)
+    width = TABLE_WIDE_VIEWBOX_MAX
+    left = FIT_PAD + max(_label_w_max(label) for label in labels) + BOX_LABEL_GAP
+    right = width - max(DOT_PLOT_R + FIT_PAD, _label_w_max(numbers[-1] or "", TICK_FONT) / 2)
+    if right - left < max(STAT_MIN_PLOT_W, 2 * DOT_PLOT_R * (len(ticks) - 1)):
+        raise ValueError("점그래프의 축이 좁습니다. 줄 이름을 줄이거나 axisStep 을 늘리십시오")
+    _check_axis_labels(ticks, numbers, (right - left) / (hi - lo))
+
+    def px(value: float) -> float:
+        return left + (right - left) * (value - lo) / (hi - lo)
+
+    parts: list[str] = []
+    bottom = 0.0
+    for label, row in zip(labels, rows):
+        y = bottom + 22 + (max(row.values()) - 1) * DOT_PLOT_STACK_STEP
+        parts.append(_text(left - BOX_LABEL_GAP, y - 9, label, size=13, anchor="end"))
+        parts.extend(_stat_number_axis(px, y, lo, hi, ticks, numbers))
+        for value, count in row.items():
+            x = px(value)
+            for level in range(count):
+                center_y = y - 9 - level * DOT_PLOT_STACK_STEP
+                parts.append(
+                    f'<circle cx="{_n(x)}" cy="{_n(center_y)}" r="{_n(DOT_PLOT_R)}" fill="{INK}"/>'
+                )
+        bottom = y + 32
+    return _fixed_width_svg(width, bottom - 6, "".join(parts), "점그래프", "줄 이름을 줄이십시오")
 
 
 def _box_five(raw: Any, name: str) -> list[float]:
@@ -1431,6 +1537,13 @@ def _box_row(px, y: float, five: list[float]) -> list[str]:
 
 
 def _box_plot(spec: Mapping[str, Any]) -> str:
+    """values 는 [최솟값, 제1사분위수, 중앙값, 제3사분위수, 최댓값].
+
+    label 은 왼쪽 집단 이름이다. series2: {values, label} 을 쓰면 두 집단에 모두 이름이 필요하다.
+    axisStep 은 눈금 간격이다. axisLabelStep 에 axisStep 의 양의 정수배를 주면 axisMin 부터
+    그 간격에만 숫자를 붙인다. xLabelPosition: "below" 는 xLabel 을 축 아래에 놓는다(기본 "right").
+    maxWidth 는 그림 폭(240~480 정수, 기본 240)이다.
+    """
     values1 = _box_five(spec["values"], "values")
     label1 = str(spec.get("label", ""))
     rows, labels = [values1], [label1]
@@ -1452,28 +1565,38 @@ def _box_plot(spec: Mapping[str, Any]) -> str:
             )
         rows.append(values2)
         labels.append(label2)
-    elif label1:
-        raise ValueError("label 은 series2 와 함께 씁니다 — 한 상자에는 이름표를 안 답니다")
-
     pool = [v for row in rows for v in row]
-    lo, hi, _step, ticks = _axis_from_spec("axisMin", "axisMax", "axisStep", spec, pool)
-    tick_labels = [_n(v) for v in ticks]
+    sparse = "axisLabelStep" in spec
+    lo, hi, step, ticks = _axis_from_spec(
+        "axisMin", "axisMax", "axisStep", spec, pool,
+        max_ticks=DENSE_AXIS_MAX_TICKS if sparse else AXIS_MAX_TICKS,
+    )
+    tick_labels = _sparse_axis_labels(spec, step, ticks) if sparse else [_n(v) for v in ticks]
     xlab = str(spec.get("xLabel", ""))
+    position = spec.get("xLabelPosition", "right")
+    if position not in ("right", "below"):
+        raise ValueError('xLabelPosition 에 "right" 또는 "below" 를 쓰십시오')
+    width = spec.get("maxWidth", int(STAT_VIEWBOX))
+    if type(width) is not int or not STAT_VIEWBOX <= width <= TABLE_WIDE_VIEWBOX_MAX:
+        raise ValueError(f"maxWidth 에 {STAT_VIEWBOX:g}~{TABLE_WIDE_VIEWBOX_MAX} 사이의 정수를 쓰십시오")
 
     left = max(
         (max(_label_w_max(lb) for lb in labels) + BOX_LABEL_GAP) if label1 else 0.0,
-        _label_w_max(tick_labels[0]) / 2 + FIT_PAD,
+        _label_w_max(tick_labels[0] or "") / 2 + FIT_PAD,
         12.0,
     )
-    tail = _label_w_max(tick_labels[-1]) / 2 + FIT_PAD
-    if xlab:
+    last_half_width = _label_w_max(tick_labels[-1] or "") / 2
+    tail = last_half_width + FIT_PAD
+    if xlab and position == "right":
         tail += UNIT_GAP + _label_w_max(xlab)
-    plot_w = STAT_VIEWBOX - left - tail
+    plot_w = width - left - tail
     if plot_w < STAT_MIN_PLOT_W:
         raise ValueError(
             f"이름표가 넓어 그림 칸이 {plot_w:.0f}단위밖에 안 남습니다 "
             f"({STAT_MIN_PLOT_W:.0f} 이상이어야 합니다) — 이름을 줄이십시오"
         )
+    if sparse:
+        _check_axis_labels(ticks, tick_labels, plot_w / (hi - lo))
 
     def px(v: float) -> float:
         return left + plot_w * (v - lo) / (hi - lo)
@@ -1486,15 +1609,18 @@ def _box_plot(spec: Mapping[str, Any]) -> str:
         if lb:
             parts.append(_text(left - BOX_LABEL_GAP, y, lb, size=13, anchor="end"))
     axis_y = top + BOX_ROW_H * len(rows)
-    parts.append(_line((left, axis_y), (left + plot_w, axis_y), sw=1.0))
-    for v, lb in zip(ticks, tick_labels):
-        x = px(v)
-        parts.append(_line((x, axis_y), (x, axis_y + 4), sw=0.9))
-        parts.append(_text(x, axis_y + 14, lb, size=14))
+    parts.extend(_stat_number_axis(px, axis_y, lo, hi, ticks, tick_labels))
+    height = axis_y + 24.0
     if xlab:
-        x_unit = px(ticks[-1]) + _label_w_max(tick_labels[-1]) / 2 + UNIT_GAP
-        parts.append(_text(x_unit, axis_y + 14, xlab, size=13, anchor="start"))
-    return _stat_svg(axis_y + 24.0, "".join(parts))
+        if position == "below":
+            parts.append(_text(left + plot_w / 2, axis_y + 32, xlab, size=13))
+            height = axis_y + 43
+        else:
+            x_unit = px(ticks[-1]) + last_half_width + UNIT_GAP
+            parts.append(_text(x_unit, axis_y + 14, xlab, size=13, anchor="start"))
+    return _fixed_width_svg(
+        width, height, "".join(parts), "통계 그림", "라벨을 줄이거나 maxWidth 를 늘리십시오"
+    )
 
 
 def _scatter_points(
@@ -4955,6 +5081,7 @@ ADV_FIELDS: dict[str, frozenset[str]] = {
     "histogram": frozenset({"classes", "values"}),
     "freqPolygon": frozenset({"classes", "values"}),
     # 중3 통계 (물결 6E, RPM 3-2 산포도·상자그림과 산점도) — 위 절 참조.
+    "dotPlot": frozenset({"rows", "axisMin", "axisMax", "axisStep"}),
     "boxPlot": frozenset({"values", "axisMin", "axisMax", "axisStep"}),
     "scatterPlot": frozenset({"points", "xMin", "xMax", "xStep", "yMin", "yMax", "yStep"}),
 }
@@ -4993,9 +5120,8 @@ ADV_OPTIONAL: dict[str, frozenset[str]] = {
     "freqPolygon": frozenset(
         {"yMax", "yStep", "yLabel", "xLabel", "title", "total", "bars", "series2", "label"}
     ),
-    # `series2`·`label` — 상자그림 두 개를 겹쳐 그려 두 자료를 비교한다(유형05).
-    # 둘 다 이름이 있어야 한다(histogram 의 같은 규칙과 무늬가 같다).
-    "boxPlot": frozenset({"series2", "label", "xLabel"}),
+    "dotPlot": frozenset({"axisLabelStep"}),
+    "boxPlot": frozenset({"series2", "label", "xLabel", "axisLabelStep", "xLabelPosition", "maxWidth"}),
     "scatterPlot": frozenset({"xLabel", "yLabel", "title"}),
 }
 ADV_RENDER = {
@@ -5029,6 +5155,7 @@ ADV_RENDER = {
     "netCone": _net_cone,
     "histogram": _histogram,
     "freqPolygon": _freq_polygon,
+    "dotPlot": _dot_plot,
     "boxPlot": _box_plot,
     "scatterPlot": _scatter_plot,
 }

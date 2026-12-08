@@ -23,6 +23,7 @@ import { describe, expect, it } from "vitest";
 
 import { renderFigureSpec } from "@/lib/figure/renderFigureSpec";
 import { svgLabels } from "@/lib/figure/svgLabels";
+import { styleConceptFigureSvg } from "@/lib/textbook/conceptFigureSvg";
 
 const ENGINE = process.env.FIGURE_ENGINE_PATH ?? "F:\\시험지변환기";
 const VENDOR = path.join(process.cwd(), "vendor", "figure-engine");
@@ -677,8 +678,53 @@ describe.skipIf(!hasEngine)("[통계 kind] boxPlot", () => {
     expect(Math.abs(boxes[0]!.y - boxes[1]!.y)).toBeGreaterThan(10);
   });
 
-  it("label 만 주고 series2 가 없으면 던진다", async () => {
-    expect(await reason({ ...BOX, label: "A반" })).toContain("series2");
+  it("한 집단의 이름은 상자 왼쪽에 놓인다", async () => {
+    const svg = await draw({ ...BOX, label: "A반" });
+    const label = texts(svg).find((t) => t.t === "A반")!;
+    expect(label.anchor).toBe("end");
+    expect(label.x).toBeLessThan(
+      rects(svg).find((r) => r.fill === "#ffffff")!.x,
+    );
+  });
+
+  it("교재에서 두 집단의 상자와 축의 작은 눈금을 유지한다", async () => {
+    const svg = await draw({
+      ...BOX,
+      axisMin: 10,
+      axisMax: 46,
+      axisStep: 1,
+      axisLabelStep: 5,
+      values: [13, 18, 24, 33, 44],
+      label: "갑 모둠",
+      series2: { values: [14, 20, 27, 32, 40], label: "을 모둠" },
+      xLabel: "줄넘기 기록(회)",
+      xLabelPosition: "below",
+      maxWidth: 480,
+    });
+    const styled = styleConceptFigureSvg(svg);
+    expect(viewBoxW(styled)).toBe(480);
+    expect(rects(styled).filter((r) => r.fill === "none")).toHaveLength(2);
+    expect(styled).toContain('stroke="currentColor"');
+    const labels = texts(styled);
+    const numbers = labels.filter((t) => /^\d+$/.test(t.t));
+    expect(numbers.map((t) => t.t)).toEqual([
+      "10",
+      "15",
+      "20",
+      "25",
+      "30",
+      "35",
+      "40",
+      "45",
+    ]);
+    expect(labels.filter((t) => !/^\d+$/.test(t.t)).map((t) => t.t)).toEqual([
+      "갑 모둠",
+      "을 모둠",
+      "줄넘기 기록(회)",
+    ]);
+    expect(labels.find((t) => t.t === "줄넘기 기록(회)")!.y).toBeGreaterThan(
+      numbers[0]!.y,
+    );
   });
 
   it("series2 만 주고 label 이 없으면 던진다", async () => {
@@ -692,6 +738,35 @@ describe.skipIf(!hasEngine)("[통계 kind] boxPlot", () => {
 
   it("지면 폭이 240 에 박혀 있다", async () => {
     expect(viewBoxW(await draw(BOX))).toBe(PINNED_VIEWBOX);
+  });
+});
+
+describe.skipIf(!hasEngine)("[통계 kind] dotPlot", () => {
+  it("교재에서 수직선 세 줄과 같은 크기의 점을 그린다", async () => {
+    const svg = styleConceptFigureSvg(
+      await draw({
+        version: "elem-1",
+        kind: "dotPlot",
+        axisMin: 5,
+        axisMax: 47,
+        axisStep: 1,
+        axisLabelStep: 5,
+        rows: [
+          { label: "첫째", values: [5, 15] },
+          { label: "둘째", values: [15, 45] },
+          { label: "셋째", values: [5, 45] },
+        ],
+      }),
+    );
+    const points = circles(svg);
+    expect(points).toHaveLength(6);
+    expect(new Set(points.map((p) => p.r)).size).toBe(1);
+    expect(points[1]!.cx).toBe(points[2]!.cx);
+    expect(points[0]!.cx).toBe(points[4]!.cx);
+    expect(svg).toMatch(/<circle [^>]*fill="currentColor"/);
+    expect(lines(svg).filter((line) => line.y1 === line.y2)).toHaveLength(3);
+    expect(texts(svg).filter((t) => t.t === "15")).toHaveLength(3);
+    expect(texts(svg).some((t) => t.t === "47")).toBe(false);
   });
 });
 
