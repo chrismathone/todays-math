@@ -142,7 +142,7 @@ function analysisRow(id: string, paperId: string, qs: unknown[]) {
     summary: { difficulty_distribution: {}, type_distribution: {} },
     markDetection: null,
     crossValidation: null,
-    modelVersion: "claude-sonnet-5-5 / prompt en-v1.5.0",
+    modelVersion: "claude-sonnet-5-5 / prompt en-v1.6.0",
     totalQuestions: qs.length,
     totalPoints: 20,
     earnedPoints: null,

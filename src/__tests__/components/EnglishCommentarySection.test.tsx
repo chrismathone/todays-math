@@ -72,7 +72,7 @@ function detail(over: Partial<ExamPaperDetail> = {}): ExamPaperDetail {
         }),
       ],
       summary: {},
-      modelVersion: "claude-sonnet-5-5 / prompt en-v1.5.0",
+      modelVersion: "claude-sonnet-5-5 / prompt en-v1.6.0",
       totalQuestions: 3,
       totalPoints: 15,
       analyzedAt: "2026-05-02T03:00:00.000Z",

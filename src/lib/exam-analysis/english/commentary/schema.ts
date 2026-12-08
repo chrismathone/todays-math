@@ -25,6 +25,8 @@ import {
   TRANSFORMATION_LABELS,
   SUBTYPE_LABELS,
   THINKING_LABELS,
+  CHOICE_FORM_LABELS,
+  OPTION_LANGUAGE_LABELS,
 } from "../question-evidence";
 
 export const ENGLISH_COMMENTARY_KIND = "english-commentary" as const;
@@ -100,6 +102,9 @@ export const snapshotEvidenceSchema = z
       })
       .strict()
       .nullable(),
+    // 고르는 꼴 · 선지 언어(계획 §6.5 — en-v1.6.0 에서 더함). 그 전에 저장된 총평의 스냅숏에는 없어 선택 칸이다.
+    choice_form: enumKeys(CHOICE_FORM_LABELS).nullable().optional(),
+    option_language: enumKeys(OPTION_LANGUAGE_LABELS).nullable().optional(),
   })
   .strict();
 
