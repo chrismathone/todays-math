@@ -4721,6 +4721,341 @@
           "markdown": "접선과 반지름이 수직이라 $\\overline{OP}$가 빗변이니 접선의 길이는 $\\sqrt{37^2-12^2}=35$예요. 두 직각삼각형은 빗변 $\\overline{OP}$가 공통이고 반지름이 같아 $\\mathrm{RHS}$ 합동이라 두 접선의 길이가 똑같이 $35$예요."
         }
       ]
+    },
+    "07-02": {
+      "sectionSha256": "6b10804b169c134b22b045b85a8afdb8fb9365e29d7159c9d25928c92cfccb90",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "두 변량을 짝지어 점으로 찍으면 무엇이 보일까?",
+          "covers": [],
+          "markdown": "**산점도**\n\n학생 $8$명의 왼손 악력 $x(\\mathrm{kg})$와 오른손 악력 $y(\\mathrm{kg})$\n\n점선은 직선 $y=x$",
+          "figure": "f4"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "두 변량을 짝지어 점으로 찍으면 무엇이 보일까?",
+          "covers": [],
+          "markdown": "왼손 힘이 센 학생은 오른손 힘도 셀까? 먼저 판서의 점 $(22, 21)$은 무엇을 뜻할까?"
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "두 변량을 짝지어 점으로 찍으면 무엇이 보일까?",
+          "covers": [
+            "m3-07-02-xc6"
+          ],
+          "markdown": "왼손 악력이 $22\\mathrm{kg}$이고 오른손 악력이 $21\\mathrm{kg}$인 학생 한 명이에요."
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "두 변량을 짝지어 점으로 찍으면 무엇이 보일까?",
+          "covers": [
+            "m3-07-02-c1",
+            "m3-07-02-xc1"
+          ],
+          "markdown": "맞아. 두 변량 $x$, $y$의 값을 짝지은 순서쌍을 좌표평면 위의 점으로 나타낸 그림을 **산점도**라고 해. 한 변량은 가로축에, 다른 변량은 세로축에 놓고, 자료 하나를 점 하나로 찍지."
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "두 변량을 짝지어 점으로 찍으면 무엇이 보일까?",
+          "covers": [],
+          "markdown": "점을 다 찍었으면 꺾은선그래프처럼 찍은 차례대로 선으로 이어야 하나요?"
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "두 변량을 짝지어 점으로 찍으면 무엇이 보일까?",
+          "covers": [
+            "m3-07-02-o1",
+            "m3-07-02-xo1"
+          ],
+          "markdown": "잇지 않아. 산점도는 점들이 퍼진 모양에서 경향을 읽는 그림이야. 점의 자리는 그 학생의 두 값만으로 정해지니까, 조사한 차례를 바꾸어도 산점도는 똑같아."
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "두 변량을 짝지어 점으로 찍으면 무엇이 보일까?",
+          "covers": [],
+          "markdown": "그럼 점들이 퍼진 모양을 보자. 왼손 악력이 셀수록 오른손 악력은 어떤 것 같아?"
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "두 변량을 짝지어 점으로 찍으면 무엇이 보일까?",
+          "covers": [],
+          "markdown": "점들이 왼쪽 아래에서 오른쪽 위로 늘어서 있어요. 왼손이 셀수록 오른손도 대체로 세요."
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "두 변량을 짝지어 점으로 찍으면 무엇이 보일까?",
+          "covers": [
+            "m3-07-02-c2",
+            "m3-07-02-c3",
+            "m3-07-02-xc14",
+            "m3-07-02-xc12",
+            "m3-07-02-o2"
+          ],
+          "markdown": "그렇지. 한 변량이 변할 때 다른 변량도 일정한 경향으로 변하는 관계를 **상관관계**라고 해. 그 가운데 $x$가 커질수록 $y$도 대체로 커지는 관계가 **양의 상관관계**이고, 점들은 오른쪽 위로 향해. '대체로'를 붙이는 건 전체의 경향이기 때문이야. 점 $(22, 21)$은 $(20, 23)$보다 왼손은 센데 오른손은 약하잖아. 키가 클수록 몸무게도 대체로 무거운 것도 양의 상관관계지."
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "두 변량을 짝지어 점으로 찍으면 무엇이 보일까?",
+          "covers": [],
+          "markdown": "이번에는 점선 $y=x$를 보자. 두 손 악력은 단위가 $\\mathrm{kg}$으로 같으니 이 직선으로 무엇을 알 수 있을까?"
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "두 변량을 짝지어 점으로 찍으면 무엇이 보일까?",
+          "covers": [
+            "m3-07-02-xc11"
+          ],
+          "markdown": "직선 위의 점 $(26, 26)$은 두 손 악력이 같은 학생이에요."
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "두 변량을 짝지어 점으로 찍으면 무엇이 보일까?",
+          "covers": [
+            "m3-07-02-c8",
+            "m3-07-02-a3"
+          ],
+          "markdown": "좋아. 두 변량의 단위가 같을 때, 직선 $y=x$보다 위쪽 점은 $y$가 더 큰 자료이고 아래쪽 점은 $x$가 더 큰 자료야. 그럼 오른손 악력이 왼손 악력보다 센 학생은 몇 명일까?"
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "aha",
+          "purpose": "example",
+          "lessonTitle": "두 변량을 짝지어 점으로 찍으면 무엇이 보일까?",
+          "covers": [],
+          "markdown": "직선보다 위쪽에 있는 점을 세면 $5$명이에요."
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "두 변량을 짝지어 점으로 찍으면 무엇이 보일까?",
+          "covers": [],
+          "markdown": "위쪽 점이 아래쪽 점보다 많으니까 양의 상관관계라고 하는 거죠?"
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "두 변량을 짝지어 점으로 찍으면 무엇이 보일까?",
+          "covers": [
+            "m3-07-02-xo13"
+          ],
+          "markdown": "그건 따로 봐야 해. 위쪽 점은 오른손이 더 센 학생일 뿐이야. 상관관계는 $x$가 커질 때 $y$가 대체로 어떻게 변하는지로 정해."
+        },
+        {
+          "turnId": 16,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "점들이 놓인 모양으로 무엇을 알 수 있을까?",
+          "covers": [],
+          "markdown": "**상관관계**\n\n산점도 (가), (나), (다)",
+          "figure": "f2"
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "점들이 놓인 모양으로 무엇을 알 수 있을까?",
+          "covers": [],
+          "markdown": "세 산점도에서 $x$가 커질 때 $y$가 어떻게 변하는지 하나씩 볼까?"
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "점들이 놓인 모양으로 무엇을 알 수 있을까?",
+          "covers": [],
+          "markdown": "(가)는 점들이 오른쪽 아래로 향하니까 $x$가 커질수록 $y$가 대체로 작아져요."
+        },
+        {
+          "turnId": 19,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "점들이 놓인 모양으로 무엇을 알 수 있을까?",
+          "covers": [
+            "m3-07-02-c4",
+            "m3-07-02-xo3"
+          ],
+          "markdown": "그런 관계를 **음의 상관관계**라고 해. 이름에 '음'이 붙었다고 값이 음수라는 뜻은 아니야. 값의 부호와 상관없이, 한쪽이 커질 때 다른 쪽이 대체로 작아지는 관계라는 뜻이지."
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "점들이 놓인 모양으로 무엇을 알 수 있을까?",
+          "covers": [],
+          "markdown": "(다)는 띠가 위로 올라가지 않으니까 음의 상관관계인가요?"
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "점들이 놓인 모양으로 무엇을 알 수 있을까?",
+          "covers": [
+            "m3-07-02-o3",
+            "m3-07-02-c5",
+            "m3-07-02-xo18",
+            "m3-07-02-xc9"
+          ],
+          "markdown": "올라가지 않는다고 내려가는 건 아니야. (다)는 점들이 $x$축에 평행한 띠로 놓여서 $x$가 커져도 $y$가 거의 그대로지. 커지는지 작아지는지 경향이 뚜렷하지 않으면 **상관관계가 없다**고 해. (나)처럼 점들이 어느 방향으로 커지거나 작아지는 경향 없이 고루 흩어져 있을 때도, 점들이 $y$축에 평행하게 늘어설 때도 상관관계가 없어."
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "점들이 놓인 모양으로 무엇을 알 수 있을까?",
+          "covers": [],
+          "markdown": "같은 쪽으로 기울어진 산점도라도 점들이 좁게 모인 것도 있고 넓게 퍼진 것도 있잖아요. 그 차이는 뭐예요?"
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "점들이 놓인 모양으로 무엇을 알 수 있을까?",
+          "covers": [
+            "m3-07-02-c6",
+            "m3-07-02-xo10",
+            "m3-07-02-xc17",
+            "m3-07-02-a2"
+          ],
+          "markdown": "그게 상관관계의 강약이야. 점들이 오른쪽 위나 오른쪽 아래로 향하는 한 직선 둘레에 촘촘히 모일수록 강한 상관관계, 넓게 퍼질수록 약한 상관관계지. 띠의 기울기와는 상관없어. 둘 다 오른쪽 아래로 향할 때, 가파르게 내려가도 넓게 퍼진 쪽보다 완만하게 내려가도 좁게 모인 쪽이 더 강한 음의 상관관계야."
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "example",
+          "lessonTitle": "점들이 놓인 모양으로 무엇을 알 수 있을까?",
+          "covers": [],
+          "markdown": "자전거를 빨리 달릴수록 같은 거리를 가는 데 걸리는 시간은 대체로 짧아져. 이건 어떤 상관관계일까?"
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "aha",
+          "purpose": "example",
+          "lessonTitle": "점들이 놓인 모양으로 무엇을 알 수 있을까?",
+          "covers": [
+            "m3-07-02-a1"
+          ],
+          "markdown": "속력이 커질수록 걸리는 시간이 대체로 작아지니까 음의 상관관계예요."
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "점들이 놓인 모양으로 무엇을 알 수 있을까?",
+          "covers": [],
+          "markdown": "그럼 우산이 많이 팔린 날일수록 교통사고도 많았다면, 우산 때문에 사고가 난 건가요?"
+        },
+        {
+          "turnId": 27,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "점들이 놓인 모양으로 무엇을 알 수 있을까?",
+          "covers": [
+            "m3-07-02-c7"
+          ],
+          "markdown": "그렇게 단정할 수 없어. 비가 오는 날에는 우산도 많이 팔리고 길도 미끄러워 사고도 늘 수 있거든. 두 변량이 함께 변하는 경향이 있어도, 그것만으로 한쪽이 다른 쪽의 원인이라고 할 수는 없어."
+        },
+        {
+          "turnId": 28,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "점들이 놓인 모양으로 무엇을 알 수 있을까?",
+          "covers": [],
+          "markdown": "왼손 악력과 오른손 악력은 어떤 상관관계인지 점들의 방향으로 말하고, 점들이 $x$축에 평행한 띠로 놓인 산점도는 어떤 경우인지 말해 볼래?"
+        },
+        {
+          "turnId": 29,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "점들이 놓인 모양으로 무엇을 알 수 있을까?",
+          "covers": [],
+          "markdown": "점들이 오른쪽 위로 향하니까 양의 상관관계예요. 점들이 $x$축에 평행한 띠로 놓이면 $x$가 커져도 $y$가 커지는지 작아지는지 경향이 없어서 상관관계가 없어요."
+        }
+      ]
     }
   }
 }
