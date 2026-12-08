@@ -58,6 +58,7 @@ KIND_FIELDS: dict[str, frozenset[str]] = {
     "numberLine": frozenset({"max"}),
     "clocks": frozenset({"items"}),
     "table": frozenset({"headers", "rows"}),
+    "vesselRow": frozenset({"items"}),
     "tape": frozenset({"length", "label"}),
     "dotGrid": frozenset({"rows", "cols"}),
     "boxedList": frozenset({"items"}),
@@ -81,6 +82,7 @@ OPTIONAL: dict[str, frozenset[str]] = {
     "opBox": frozenset({"output"}),
     "columnOp": frozenset({"result", "highlight"}),
     "longDivision": frozenset({"highlightRemainders"}),
+    "vesselRow": frozenset({"symbols", "label_metrics"}),
     "numberLine": frozenset(
         {"min", "step", "hops", "barTo", "tick", "blanks", "ranges"}
     ),
@@ -122,6 +124,8 @@ def validate_elementary(spec: Mapping[str, Any]) -> str:
         _validate_table(spec)
     elif kind == "longDivision":
         _validate_long_division(spec)
+    elif kind == "vesselRow":
+        _validate_vessel_row(spec)
     return kind
 
 
@@ -503,11 +507,12 @@ def _text(
     size: float = 14,
     anchor: str = "middle",
     weight: str = "700",
+    baseline: str = "middle",
 ) -> str:
     return (
         f'<text x="{_n(x)}" y="{_n(y)}" fill="{INK}" font-size="{_n(size)}" '
         f'font-family="Batang, serif" font-weight="{weight}" text-anchor="{anchor}" '
-        f'dominant-baseline="middle">{_esc(t)}</text>'
+        f'dominant-baseline="{baseline}">{_esc(t)}</text>'
     )
 
 
@@ -2760,6 +2765,211 @@ def _circle_parts(spec: Mapping[str, Any]) -> str:
     return _svg(pad * 2 + rad * 2, pad * 2 + rad * 2, "".join(parts))
 
 
+_VESSEL_SIZES = {"beaker": (76, 82), "cup": (46, 54), "pile": (46, 23)}
+# The same paints used in conceptFigureSvgStyle.test.ts, ordered by concentration.
+_VESSEL_SHADES = {"clear": "none", "light": "#f6f6f6", "medium": "#ddd", "dark": "#c8c8c8"}
+_VESSEL_FONT = 16.8
+_VESSEL_PAD = 12
+_VESSEL_LABEL_GAP = 7
+_VESSEL_RUN_GAP = 4
+_VESSEL_SPOUT = 6
+_VESSEL_MAX_WIDTH = 480
+_VESSEL_LABEL_KEYS = {"shape", "size", "topLabel", "labels"}
+
+
+def _vessel_in_range(value: Any, lo: float, hi: float) -> bool:
+    return type(value) in (int, float) and lo <= value <= hi
+
+
+def _vessel_label(value: Any) -> bool:
+    return (isinstance(value, str) and len(value) <= 200
+            and bool(value.strip()) and "\n" not in value and "\r" not in value)
+
+
+def _vessel_runs(line: str | list[str]) -> list[str]:
+    return [line] if isinstance(line, str) else line
+
+
+def _validate_vessel_row(spec: Mapping[str, Any]) -> None:
+    items = spec["items"]
+    if not isinstance(items, list) or not 1 <= len(items) <= 5:
+        raise ValueError("items 에 그릇 또는 더미를 1~5개 배열로 넣으십시오")
+    for index, item in enumerate(items):
+        path = f"items[{index}]"
+        if not isinstance(item, Mapping):
+            raise ValueError(f"{path} 에 shape 와 그릇 설정을 객체로 넣으십시오")
+        shape = item.get("shape")
+        if not isinstance(shape, str) or shape not in _VESSEL_SIZES:
+            raise ValueError(f"{path}.shape 를 beaker, cup, pile 중 하나로 쓰십시오")
+        extra = set(item) - _VESSEL_LABEL_KEYS - {"level", "shade"}
+        if extra:
+            raise ValueError(f"{path} 에서 지원하지 않는 키 {', '.join(sorted(map(str, extra)))} 를 빼십시오")
+        if shape == "pile" and ("level" in item or "shade" in item):
+            raise ValueError(f"{path} 의 pile 에서는 level 과 shade 를 빼십시오")
+        if "size" in item:
+            size = item["size"]
+            if (not isinstance(size, list) or len(size) != 2
+                    or not _vessel_in_range(size[0], 20, 160) or not _vessel_in_range(size[1], 12, 160)):
+                raise ValueError(f"{path}.size 에 [너비, 높이] 를 넣으십시오. 너비는 20~160, 높이는 12~160 입니다")
+        if not _vessel_in_range(item.get("level", 0), 0, 1):
+            raise ValueError(f"{path}.level 에 수위 비율 0~1 을 넣으십시오")
+        shade = item.get("shade", "clear")
+        if not isinstance(shade, str) or shade not in _VESSEL_SHADES:
+            raise ValueError(f"{path}.shade 를 clear, light, medium, dark 중 하나로 쓰십시오")
+        if "topLabel" in item and not _vessel_label(item["topLabel"]):
+            raise ValueError(f"{path}.topLabel 에 1~200자의 한 줄 문자열을 넣으십시오")
+        lines = item.get("labels", [])
+        if not isinstance(lines, list) or len(lines) > 4:
+            raise ValueError(f"{path}.labels 에 아래 라벨을 최대 네 줄의 배열로 넣으십시오")
+        for row, line in enumerate(lines):
+            runs = _vessel_runs(line)
+            line_path = f"{path}.labels[{row}]"
+            if not isinstance(runs, list) or not 1 <= len(runs) <= 4 or not all(map(_vessel_label, runs)):
+                raise ValueError(f"{line_path} 에 한 줄 문자열 또는 문자열 1~4개의 배열을 넣으십시오")
+            for run in runs:
+                text = run.strip()
+                if "$" in text and not (text[0] == text[-1] == "$" and text.count("$") == 2):
+                    raise ValueError(f"{line_path} 의 글과 $수식$ 을 배열에서 별도 문자열로 나누십시오")
+    if "symbols" in spec:
+        symbols = spec["symbols"]
+        count = len(items) - 1
+        if not isinstance(symbols, list) or len(symbols) != count:
+            raise ValueError(f"symbols 에 그릇 사이 수({count})만큼 기호를 넣으십시오. 빈 사이는 빈 문자열을 쓰십시오")
+        if any(symbol != "" and not _vessel_label(symbol) for symbol in symbols):
+            raise ValueError("symbols 의 각 기호를 한 줄 문자열로 쓰십시오")
+    metrics = spec.get("label_metrics", {})
+    if not isinstance(metrics, Mapping) or any(
+        not isinstance(box, list) or len(box) != 3 or not all(_vessel_in_range(v, -10, 200) for v in box) or box[0] < 0
+        for box in metrics.values()
+    ):
+        raise ValueError("label_metrics 의 각 항목을 유한한 [너비, 위 높이, 아래 높이] 배열로 고치십시오")
+
+
+def _vessel_pile(cx: float, floor: float, w: float, h: float) -> str:
+    left, right = cx - w / 2, cx + w / 2
+    d = (f'M {_n(left)} {_n(floor)} '
+         f'Q {_n(left + w * 0.12)} {_n(floor - h * 0.14)} {_n(left + w * 0.27)} {_n(floor - h * 0.55)} '
+         f'Q {_n(cx)} {_n(floor - h * 1.45)} {_n(right - w * 0.20)} {_n(floor - h * 0.48)} '
+         f'Q {_n(right - w * 0.07)} {_n(floor - h * 0.10)} {_n(right)} {_n(floor)} Z')
+    grains = "".join(
+        f'<circle cx="{_n(left + w * x)}" cy="{_n(floor - h * y)}" r="1.1" fill="{INK}"/>'
+        for x, y in ((0.29, 0.20), (0.44, 0.42), (0.56, 0.63), (0.59, 0.23), (0.73, 0.33))
+    )
+    return f'<path d="{d}" fill="none" stroke="{INK}" stroke-width="1.5"/>{grains}'
+
+
+def _vessel_body(item: Mapping[str, Any], index: int, cx: float, floor: float, w: float, h: float) -> str:
+    shape = item["shape"]
+    if shape == "pile":
+        return _vessel_pile(cx, floor, w, h)
+    rim = floor - h
+    left, right = cx - w / 2, cx + w / 2
+    inset = w * 0.15 if shape == "cup" else 0
+    parts = []
+    level = item.get("level", 0)
+    if level > 0:
+        surface = floor - h * level
+        edge = inset * (1 - level)
+        a, b = left + edge, right - edge
+        paint = _VESSEL_SHADES[item.get("shade", "clear")]
+        d = (f'M {_n(a)} {_n(surface)} H {_n(b)} L {_n(right - inset)} {_n(floor)} '
+             f'H {_n(left + inset)} Z')
+        parts.append(f'<path d="{d}" fill="{paint}" stroke="none" data-region="liquid-{index}"/>')
+        parts.append(_seg((a, surface), (b, surface)))
+    lip = f'M {_n(left - _VESSEL_SPOUT)} {_n(rim - 3)} L' if shape == "beaker" else "M"
+    outline = (f'{lip} {_n(left)} {_n(rim)} L {_n(left + inset)} {_n(floor)} '
+               f'H {_n(right - inset)} L {_n(right)} {_n(rim)}')
+    parts.append(f'<path d="{outline}" fill="none" stroke="{INK}" stroke-width="1.5" stroke-linejoin="round"/>')
+    if shape == "beaker":
+        for tick in (0.25, 0.50, 0.75):
+            if abs(h * (tick - level)) < 3:
+                continue
+            y = floor - h * tick
+            parts.append(_seg((left, y), (left + w * 0.12, y), sw=0.8))
+    return "".join(parts)
+
+
+def _vessel_row(spec: Mapping[str, Any]) -> str:
+    r"""Vessels or loose ingredients on a shared baseline, without inferring amounts.
+
+    items (1–5): {shape:"beaker"|"cup"|"pile", size?:[width,height], level?:0..1,
+    shade?:"clear"|"light"|"medium"|"dark", topLabel?:string, labels?:line[]}.
+    Size is in SVG units. Level is a fraction of the vessel height from bottom to rim;
+    0 is empty. Liquid shade is independent of level. Omit level and shade for a pile.
+    Each line below an item is a string or an array of up to four runs on one baseline,
+    such as ["Salt", "$99\\,\\mathrm{g}$"]. Use separate runs for prose and LaTeX.
+    symbols is an optional string array with one entry per gap, e.g. ["+", "→"];
+    a blank entry leaves its gap empty. The server supplies label_metrics automatically.
+    """
+    items = spec["items"]
+    symbols = spec.get("symbols", [""] * (len(items) - 1))
+    metrics = spec.get("label_metrics", {})
+
+    def measure(label: str) -> tuple[float, float, float]:
+        if label in metrics:
+            width, ascent, descent = metrics[label]
+            return _VESSEL_FONT * width, _VESSEL_FONT * max(0, ascent), _VESSEL_FONT * max(0, descent)
+        return _label_w_max(label, _VESSEL_FONT), 0.85 * _VESSEL_FONT, 0.25 * _VESSEL_FONT
+
+    def line_width(runs: list[str]) -> float:
+        return sum(measure(run)[0] for run in runs) + _VESSEL_RUN_GAP * (len(runs) - 1)
+
+    def write_line(cx: float, y: float, runs: list[str]) -> str:
+        x = cx - line_width(runs) / 2
+        parts = []
+        for run in runs:
+            parts.append(_text(x, y, run, size=_VESSEL_FONT, anchor="start", weight="400", baseline="alphabetic"))
+            x += measure(run)[0] + _VESSEL_RUN_GAP
+        return "".join(parts)
+
+    sizes = [item.get("size", _VESSEL_SIZES[item["shape"]]) for item in items]
+    labels = [[_vessel_runs(line) for line in item.get("labels", [])] for item in items]
+    tops = [item.get("topLabel", "") for item in items]
+    top_boxes = [measure(top) if top else (0, 0, 0) for top in tops]
+    symbol_boxes = [measure(symbol) if symbol else (0, 0, 0) for symbol in symbols]
+    widths = [max(w + 2 * _VESSEL_SPOUT, top_box[0], *(line_width(line) for line in lines))
+              for (w, _), top_box, lines in zip(sizes, top_boxes, labels)]
+    gaps = [max(38, w + 20) if symbol else 14 for symbol, (w, _, _) in zip(symbols, symbol_boxes)]
+    width = 2 * _VESSEL_PAD + sum(widths) + sum(gaps)
+    if width > _VESSEL_MAX_WIDTH:
+        raise ValueError(f"비커 배열이 지면 폭 {_VESSEL_MAX_WIDTH} 를 넘습니다. size 의 너비나 그림 배열을 확인하십시오")
+
+    symbol_offset = 0.4 * max(h for _, h in sizes)
+    top_space = max(h + (a + d + _VESSEL_LABEL_GAP if top else 0)
+                    for (_, h), top, (_, a, d) in zip(sizes, tops, top_boxes))
+    symbol_half_height = max(((a + d) / 2 for _, a, d in symbol_boxes), default=0)
+    floor = _VESSEL_PAD + max(top_space, symbol_offset + symbol_half_height)
+    row_ys = []
+    cursor = floor
+    for row in range(max(map(len, labels))):
+        boxes = [measure(run) for lines in labels if row < len(lines) for run in lines[row]]
+        y = cursor + _VESSEL_LABEL_GAP + max(box[1] for box in boxes)
+        row_ys.append(y)
+        cursor = y + max(box[2] for box in boxes)
+
+    parts = []
+    x = _VESSEL_PAD
+    symbol_y = floor - symbol_offset
+    for index, (item, (w, h), slot, lines, top) in enumerate(zip(items, sizes, widths, labels, tops)):
+        cx = x + slot / 2
+        parts.append(_vessel_body(item, index, cx, floor, w, h))
+        if top:
+            parts.append(write_line(cx, floor - h - _VESSEL_LABEL_GAP - top_boxes[index][2], [top]))
+        for y, runs in zip(row_ys, lines):
+            parts.append(write_line(cx, y, runs))
+        x += slot
+        if index < len(symbols):
+            symbol = symbols[index]
+            if symbol:
+                _, ascent, descent = symbol_boxes[index]
+                y = symbol_y + (ascent - descent) / 2
+                parts.append(write_line(x + gaps[index] / 2, y, [symbol]))
+                cursor = max(cursor, y + descent)
+            x += gaps[index]
+    # The layout already reserves the measured ink boxes. _svg would remeasure the TeX source.
+    return _svg_raw(width, cursor + _VESSEL_PAD, "".join(parts))
+
+
 _RENDER = {
     "numberCards": _number_cards,
     "circleParts": _circle_parts,
@@ -2777,6 +2987,7 @@ _RENDER = {
     "numberLine": _number_line,
     "clocks": _clocks,
     "table": _table,
+    "vesselRow": _vessel_row,
     "tape": _tape,
     "dotGrid": _dot_grid,
     "boxedList": _boxed_list,

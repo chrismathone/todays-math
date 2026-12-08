@@ -65,26 +65,46 @@ export function collectLabels(
  * 스펙의 라벨을 MathJax 로 재서 `label_metrics` 를 붙인 **새 스펙**을 낸다.
  * 원본은 건드리지 않는다.
  */
-export function withLabelMetrics(spec: unknown): unknown {
+export function withLabelMetrics(spec: unknown, includeV2 = true): unknown {
   if (!spec || typeof spec !== "object") return spec;
-  // ⚠️ **치수는 FigureSpec v2 에만 싣는다.** 초등 그림(`kind` 기반)은 `elementary.py`
-  //    라는 다른 렌더러가 그리고, 그쪽 스펙 검사는 `label_metrics` 를 모르는 키로 보고
-  //    **던진다**(실측: 통계 kind 15건이 그렇게 빨개졌다).
-  //
-  //    ⓘ 초등 라벨도 **조판은 된다** — 표식은 정제기(`add_mj_marks`)가 붙이고 아래
-  //      `substituteLabels()` 가 바꿔 낀다. 여기서 안 싣는 것은 «자리를 잡을 때 쓸
-  //      치수»뿐이다. 초등은 제 자를 쓰는데(`_label_w_max`) 그것이 **상한**이라
-  //      MathJax 조판본이 그보다 좁다 — 넘치지 않으므로 안전하다(실측 `6 cm`
-  //      상한 2.46em vs 조판 1.66em). 정확히 맞추려면 `elementary.py` 가
-  //      `label_metrics` 를 받게 해야 하고, 그건 스펙 검사부터 손대는 일이다.
-  if ((spec as Record<string, unknown>).version !== 2) return spec;
+  const record = spec as Record<string, unknown>;
+  const vesselRow = record.version === "elem-1" && record.kind === "vesselRow";
+  // Most elementary kinds size their own labels. This kind needs the width
+  // and height of a typeset fraction to place it alongside prose or other rows.
+  if (!(includeV2 && record.version === 2) && !vesselRow) return spec;
+  const labels = vesselRow
+    ? collectVesselLabels(record)
+    : collectLabels(record);
   const metrics: Record<string, [number, number, number]> = {};
-  for (const label of collectLabels(spec)) {
+  for (const label of labels) {
     const laid = typesetLabel(label);
     if (laid) metrics[label] = [laid.widthEm, laid.ascentEm, laid.descentEm];
   }
   if (Object.keys(metrics).length === 0) return spec;
-  return { ...(spec as Record<string, unknown>), label_metrics: metrics };
+  return { ...record, label_metrics: metrics };
+}
+
+function collectVesselLabels(spec: Record<string, unknown>): Set<string> {
+  const labels = new Set<string>();
+  const add = (label: unknown) => {
+    if (typeof label === "string" && label.length <= 200 && label.trim()) {
+      labels.add(label);
+    }
+  };
+  // Match the renderer's bounded layout before invoking MathJax.
+  const items: unknown[] = Array.isArray(spec.items) ? spec.items : [];
+  for (const item of items.slice(0, 5)) {
+    if (!item || typeof item !== "object") continue;
+    const { topLabel, labels: lines } = item as Record<string, unknown>;
+    add(topLabel);
+    if (!Array.isArray(lines)) continue;
+    for (const line of lines.slice(0, 4)) {
+      if (Array.isArray(line)) line.slice(0, 4).forEach(add);
+      else add(line);
+    }
+  }
+  if (Array.isArray(spec.symbols)) spec.symbols.slice(0, 4).forEach(add);
+  return labels;
 }
 
 export interface SubstituteResult {

@@ -548,6 +548,16 @@
       ],
       "help": "Cell marks use [row, column] indices in the rendered grid, starting at 0.\n\nheaders:null omits the top row; with headers, row 0 is the header.\nshadeCells paints selected cells; shadeColumns takes zero-based column indices and paints\nthe entire columns, including headers. circleCells draws rounded rings around selected labels.\nheaderFill:false removes the default header color; headerColumn:true bolds the first body column.\ncolumnTitle (string) sits above the data columns. rowEndLabels (one string per body row,\nor \"\" for no label) places text outside the right edge.\nmaxWidth (integer 240–480, default 240) allows a wider table. equalDataColumns:true gives\nthe value columns equal widths, excluding the first column when headerColumn:true.\ncolumnArrows takes [{from, to, label, dashed?}]: adjacent zero-based columns, rightward,\none per gap. dashed defaults to false. Arrows and captions sit below the bottom row."
     },
+    "vesselRow": {
+      "required": [
+        "items"
+      ],
+      "optional": [
+        "label_metrics",
+        "symbols"
+      ],
+      "help": "Vessels or loose ingredients on a shared baseline, without inferring amounts.\n\nitems (1–5): {shape:\"beaker\"|\"cup\"|\"pile\", size?:[width,height], level?:0..1,\nshade?:\"clear\"|\"light\"|\"medium\"|\"dark\", topLabel?:string, labels?:line[]}.\nSize is in SVG units. Level is a fraction of the vessel height from bottom to rim;\n0 is empty. Liquid shade is independent of level. Omit level and shade for a pile.\nEach line below an item is a string or an array of up to four runs on one baseline,\nsuch as [\"Salt\", \"$99\\\\,\\\\mathrm{g}$\"]. Use separate runs for prose and LaTeX.\nsymbols is an optional string array with one entry per gap, e.g. [\"+\", \"→\"];\na blank entry leaves its gap empty. The server supplies label_metrics automatically."
+    },
     "tape": {
       "required": [
         "label",
