@@ -1,11 +1,13 @@
 /**
  * 영어 문항 근거 저장 검증 — mathlab `lib/exam-analysis/english/question-evidence-schema.ts` 그대로(2026-12-08 · 계획 §6.4 의 4단계 앞당김).
- * 바뀐 것 하나: 출처 확인 근거는 «시험지 명시» · «AI 추정»에만 요구한다 — «교사 확인»은 선생님의 확인이 곧 근거다
+ * 바뀐 것: 칸 둘(choice_form · option_language — 계획 §6.5)을 더했다 · 출처 확인 근거는 «시험지 명시» · «AI 추정»에만 요구한다 — «교사 확인»은 선생님의 확인이 곧 근거다
  * (읽기 `readEnglishQuestionAnalysis` 와 같은 규칙).
  */
 import { z } from "zod";
 import { pointsEqual, sumPoints } from "../shared/points";
 import {
+  CHOICE_FORM_LABELS,
+  OPTION_LANGUAGE_LABELS,
   SOURCE_LABELS,
   SUBTYPE_LABELS,
   THINKING_LABELS,
@@ -37,6 +39,9 @@ export const englishQuestionAnalysisSchema = z
     transformation_evidence: note,
     passage_id: z.string().trim().max(80).nullable(),
     subtype: enumKeys(SUBTYPE_LABELS).nullable(),
+    // 계획 §6.5 — 옛 기록(칸 없음)도 받는다
+    choice_form: enumKeys(CHOICE_FORM_LABELS).nullable().default(null),
+    option_language: enumKeys(OPTION_LANGUAGE_LABELS).nullable().default(null),
     skills: notes.max(8),
     thinking: enumKeys(THINKING_LABELS).nullable(),
     distractors: note,

@@ -1,5 +1,7 @@
-/** 지시문의 «영어 문항별 근거 기록» 절 — mathlab `english/question-evidence-prompt.ts` 그대로(2026-12-08). en-v1.6.0 에서 «인쇄된 출처가 없으면» 한 줄을 더했다(AI 추정 · 계획 §6.4). */
+/** 지시문의 «영어 문항별 근거 기록» 절 — mathlab `english/question-evidence-prompt.ts` 그대로(2026-12-08). en-v1.6.0 에서 «인쇄된 출처가 없으면» 한 줄(AI 추정 · 계획 §6.4)과 choice_form · option_language 두 줄(§6.5)을 더했다. */
 import {
+  CHOICE_FORM_LABELS,
+  OPTION_LANGUAGE_LABELS,
   readEnglishQuestionAnalysis,
   SOURCE_LABELS,
   SUBTYPE_LABELS,
@@ -26,6 +28,8 @@ ${JSON.stringify(readEnglishQuestionAnalysis(null), null, 2)}
 - transformation=unknown, transformation_evidence=null. 원문을 제공받지 않았으므로 변형·동일 여부를 추정하지 않는다.
 - passage_id: 같은 시험지 안에서 동일 지문을 공유하는 문항끼리 같은 짧은 식별자를 사용. 불명확하면 null.
 - subtype: ${JSON.stringify(SUBTYPE_LABELS)} 중 한 키. question_type(큰 영역)과 구분한다.
+- choice_form: ${JSON.stringify(CHOICE_FORM_LABELS)} 중 한 키 — 객관식 발문과 선지 꼴을 시험지에 보이는 대로만(예: "모두 고르시오"는 choose_all, "2개"는 choose_n, ㄱㄴㄷ 묶음 선지는 combination, "몇 개인가"는 count). 객관식이 아니거나 모르면 null.
+- option_language: ${JSON.stringify(OPTION_LANGUAGE_LABELS)} 중 한 키 — 선지가 영어인지 한글인지 시험지에 보이는 대로만. 선지가 없거나 모르면 null.
 - skills: 해당 문항에서 확인할 지식·기술 1~4개. 예: 수일치, 선행사 확인, 연결어와 논리 흐름. 없는 내용을 만들지 않는다.
 - thinking: ${JSON.stringify(THINKING_LABELS)} 중 요구 사고 하나.
 - distractors: 선지에서 확인되는 혼동 지점. 실제 학생이 틀렸다고 표현하지 않는다.

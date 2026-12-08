@@ -954,6 +954,35 @@
   font-size: 12px;
   font-weight: 600;
 }
+/* 막대 절(BarSection) — 단원 줄과 같은 칸, 이름은 단추가 아니다 */
+.barLabel {
+  flex: none;
+  width: 196px;
+  overflow: hidden;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.barPts {
+  flex: none;
+  width: 96px;
+  color: var(--learn-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.barNote {
+  margin: 0 0 4px 204px;
+  color: var(--learn-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.formatLine {
+  margin: 4px 0 0;
+  color: var(--learn-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
 .topicPts {
   flex: none;
   width: 48px;
@@ -1742,8 +1771,12 @@
   .discGrades {
     flex-wrap: wrap;
   }
-  .root .topicToggle {
+  .root .topicToggle,
+  .barLabel {
     width: 132px;
+  }
+  .barNote {
+    margin-left: 140px;
   }
   .confLegend {
     margin-left: 0;

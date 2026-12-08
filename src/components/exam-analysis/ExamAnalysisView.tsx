@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
+  type ReactNode,
 } from "react";
 
 import { PickerDialog } from "@/components/picker-dialog/PickerDialog";
@@ -762,8 +763,14 @@ export function SubTabs<T extends string>({
   );
 }
 
-/** «AI 코멘트» — 시안 목록 모양 그대로, 코멘트가 있는 문항 전부 */
-export function CommentList({ qs }: { qs: readonly AQ[] }) {
+/** «AI 코멘트» — 시안 목록 모양 그대로, 코멘트가 있는 문항 전부. `extra` 는 과목 화면이 문항 줄 끝에 더하는 것(영어 — 핵심 단어 · 구문 칩) */
+export function CommentList({
+  qs,
+  extra,
+}: {
+  qs: readonly AQ[];
+  extra?: (no: string) => ReactNode;
+}) {
   const list = qs.filter((q) => q.comment);
   if (list.length === 0)
     return <p className={s.empty}>AI 코멘트가 있는 문항이 없습니다.</p>;
@@ -781,6 +788,7 @@ export function CommentList({ qs }: { qs: readonly AQ[] }) {
           <span>
             {q.comment}
             <small>{q.topic.split(" > ").slice(1).join(" › ")}</small>
+            {extra?.(q.no)}
           </span>
         </li>
       ))}

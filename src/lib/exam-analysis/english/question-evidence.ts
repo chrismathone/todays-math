@@ -66,6 +66,21 @@ export const SUBTYPE_LABELS = {
   listening_inference: "듣기 추론",
   other: "기타",
 } as const;
+/** 객관식 고르는 꼴(계획 §6.5 — 시험지만으로 판정). 객관식이 아니면 null */
+export const CHOICE_FORM_LABELS = {
+  single: "하나 고르기",
+  choose_n: "N개 고르기",
+  choose_all: "있는 대로 모두",
+  combination: "조합형",
+  count: "개수 세기",
+  matching: "짝짓기",
+} as const;
+/** 선지 언어(계획 §6.5). 선지가 없으면 null */
+export const OPTION_LANGUAGE_LABELS = {
+  english: "영어 선지",
+  korean: "한글 선지",
+  mixed: "혼합 선지",
+} as const;
 
 export interface EnglishQuestionAnalysis {
   version: 1;
@@ -80,6 +95,8 @@ export interface EnglishQuestionAnalysis {
   transformation_evidence: string | null;
   passage_id: string | null;
   subtype: keyof typeof SUBTYPE_LABELS | null;
+  choice_form: keyof typeof CHOICE_FORM_LABELS | null;
+  option_language: keyof typeof OPTION_LANGUAGE_LABELS | null;
   skills: string[];
   thinking: keyof typeof THINKING_LABELS | null;
   distractors: string | null;
@@ -192,6 +209,8 @@ export function readEnglishQuestionAnalysis(
     transformation_evidence: transformEvidence,
     passage_id: text(r.passage_id, 80),
     subtype: key(SUBTYPE_LABELS, r.subtype),
+    choice_form: key(CHOICE_FORM_LABELS, r.choice_form),
+    option_language: key(OPTION_LANGUAGE_LABELS, r.option_language),
     skills: list(r.skills, 8),
     thinking: key(THINKING_LABELS, r.thinking),
     distractors: text(r.distractors),

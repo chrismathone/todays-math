@@ -18,6 +18,8 @@ import {
 } from "@/lib/exam-analysis/english/constants";
 import { EnglishExamPromptBuilder } from "@/lib/exam-analysis/english/prompt-builder";
 import {
+  CHOICE_FORM_LABELS,
+  OPTION_LANGUAGE_LABELS,
   buildEnglishEvidenceBreakdown,
   parseEnglishQuestionAnalysisFromAI,
   readEnglishQuestionAnalysis,
@@ -274,5 +276,61 @@ describe("문항 근거 저장 검증(mathlab `question-evidence-schema` + estim
     expect(
       validateEnglishSubquestionPoints([{ points: 2 }, { points: null }], 5),
     ).toBeNull();
+  });
+});
+
+describe("§6.5 — 객관식 고르는 꼴 · 선지 언어(시험지만으로 판정)", () => {
+  it("값 · 이름 · 모르는 값은 null · 옛 기록에는 칸이 null", () => {
+    expect(Object.keys(CHOICE_FORM_LABELS)).toEqual([
+      "single",
+      "choose_n",
+      "choose_all",
+      "combination",
+      "count",
+      "matching",
+    ]);
+    expect(Object.keys(OPTION_LANGUAGE_LABELS)).toEqual([
+      "english",
+      "korean",
+      "mixed",
+    ]);
+    const a = parseEnglishQuestionAnalysisFromAI({
+      choice_form: "combination",
+      option_language: "korean",
+    });
+    expect(a).toMatchObject({
+      choice_form: "combination",
+      option_language: "korean",
+    });
+    expect(
+      readEnglishQuestionAnalysis({ choice_form: "many", option_language: 1 }),
+    ).toMatchObject({ choice_form: null, option_language: null });
+  });
+
+  it("저장 검증은 두 칸을 받고 · 옛 화면이 칸 없이 보내도 받는다", () => {
+    const base = readEnglishQuestionAnalysis(null);
+    expect(
+      englishQuestionAnalysisSchema.safeParse({
+        ...base,
+        choice_form: "count",
+        option_language: "mixed",
+      }).success,
+    ).toBe(true);
+    const old: Record<string, unknown> = { ...base };
+    delete old.choice_form;
+    delete old.option_language;
+    expect(englishQuestionAnalysisSchema.safeParse(old).success).toBe(true);
+    expect(
+      englishQuestionAnalysisSchema.safeParse({ ...base, choice_form: "x" })
+        .success,
+    ).toBe(false);
+  });
+
+  it("지시문에 두 칸과 «시험지에 보이는 대로만»", () => {
+    const p = EnglishExamPromptBuilder.build(context()).combined_prompt;
+    expect(p).toContain("choice_form");
+    expect(p).toContain('"combination"');
+    expect(p).toContain("option_language");
+    expect(p).toContain("시험지에 보이는 대로만");
   });
 });

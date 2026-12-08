@@ -17,6 +17,7 @@ import {
 import {
   ENGLISH_EXAM_API,
   analyzeExamPaper,
+  call,
   patchExamQuestion,
   readExamPaper,
   saveExamStats,
@@ -32,7 +33,11 @@ import {
 } from "@/components/exam-analysis/ExamAnalysisView";
 import s from "@/components/exam-analysis/ExamAnalysisView.module.css";
 import { UploadForm } from "@/components/exam-analysis/UploadForm";
-import type { ExamPaperDetail } from "@/contracts/examAnalysis.contract";
+import type {
+  EnglishExamQuestionPatch,
+  ExamPaperDetail,
+} from "@/contracts/examAnalysis.contract";
+import type { EnglishQuestionAnalysis } from "@/lib/exam-analysis/english/question-evidence";
 import { ANALYZING_STEP_LOGS } from "@/lib/exam-analysis/analyzing-progress-copy";
 import { getEnglishTopicOptionsGrouped } from "@/lib/exam-analysis/english/topics";
 import type { ExamStats } from "@/lib/exam-analysis/shared/exam-stats";
@@ -41,7 +46,17 @@ import {
   extractPromptVersion,
   isStalePromptVersion,
 } from "@/lib/exam-analysis/shared/constants";
-import type { AnalysisCompleteness } from "@/lib/exam-analysis/types";
+import type {
+  AnalysisCompleteness,
+  AnalyzedQuestion,
+} from "@/lib/exam-analysis/types";
+import { EnglishEvidencePanel } from "./EnglishEvidencePanel";
+import {
+  EnglishCompositionSections,
+  EnglishEssayList,
+  KeyTermChips,
+} from "./EnglishSections";
+import { headLines, normalizeEnglishQuestion } from "./englishBreakdown";
 import { ENGLISH_SUBJECT_VIEW, ENGLISH_UPLOAD } from "./englishSubject";
 
 /**
@@ -157,10 +172,12 @@ function EnglishPaperScreen({
   // 올린 직후 — 시험지를 읽으면 분석을 바로 시작한다(수학과 같다)
   const [autoPending, setAutoPending] = useState(autoStart);
 
-  const qs = useMemo(
-    () => (detail?.analysis?.questions ?? []).map(toAQ),
+  // 옛 능력 넷은 영어 다섯으로 읽는다(en-v1.6.0) — 표 · 방사형 · 더한 절이 같은 목록을 본다
+  const raw = useMemo(
+    () => (detail?.analysis?.questions ?? []).map(normalizeEnglishQuestion),
     [detail?.analysis?.questions],
   );
+  const qs = useMemo(() => raw.map(toAQ), [raw]);
   // 단원 고치기 — 영어 단원표(mathlab `getEnglishTopicOptionsGrouped` — 듣기는 뺀다)
   const topicGroups = useMemo(
     () => getEnglishTopicOptionsGrouped(detail?.grade ?? null),
@@ -248,6 +265,34 @@ function EnglishPaperScreen({
       },
     );
   };
+  // 문항 근거 저장(계획 §6.4) — 서버가 돌려준 문항(«교사 확인» · 검토 표지를 입힌 것)으로 바꾼다. 거절은 편집기가 보인다
+  const onSaveEvidence = async (no: string, value: EnglishQuestionAnalysis) => {
+    if (!analysis) return;
+    const body: EnglishExamQuestionPatch = {
+      english_analysis: value,
+      analysisId: analysis.id,
+    };
+    const res = await call<{ data: { question: AnalyzedQuestion } }>(
+      `${ENGLISH_EXAM_API}/${encodeURIComponent(detail.id)}/questions/${encodeURIComponent(no)}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(body),
+      },
+    );
+    setDetail((prev) =>
+      prev?.analysis
+        ? {
+            ...prev,
+            analysis: {
+              ...prev.analysis,
+              questions: prev.analysis.questions.map((q) =>
+                String(q.question_number) === no ? res.data.question : q,
+              ),
+            },
+          }
+        : prev,
+    );
+  };
   const onSaveStats = async (next: ExamStats | null) => {
     setDetail(await saveExamStats(detail.id, next, ENGLISH_EXAM_API));
   };
@@ -258,6 +303,8 @@ function EnglishPaperScreen({
   const completeness = (analysis?.summary?.completeness ??
     null) as AnalysisCompleteness | null;
   const version = extractPromptVersion(analysis?.modelVersion);
+  // 출처 · 세부 유형 배점 비율의 분모 — 시험지에서 읽은 만점(mathlab `readCompleteness(summary).declaredPoints`)
+  const declaredPoints = completeness?.declaredPoints ?? null;
   const canStart =
     !analyzing && (detail.status === "PENDING" || detail.status === "FAILED");
   const tabs: readonly (readonly [Sub, string, string?])[] = [
@@ -280,6 +327,7 @@ function EnglishPaperScreen({
           title={detail.title}
           grade={detail.grade}
           qs={analysis ? qs : []}
+          notes={analysis ? headLines(raw) : undefined}
           version={version ? `prompt ${version}` : null}
           actions={
             canStart && (
@@ -391,9 +439,40 @@ function EnglishPaperScreen({
                   totalPoints={analysis.totalPoints}
                   topicGroups={topicGroups}
                   onPatch={onPatch}
+                  feedback={{
+                    examPaperId: detail.id,
+                    analysisId: analysis.id,
+                    questions: analysis.questions,
+                  }}
+                  slots={{
+                    afterTopics: (
+                      <EnglishCompositionSections
+                        qs={raw}
+                        declaredPoints={declaredPoints}
+                      />
+                    ),
+                    essay: <EnglishEssayList qs={raw} />,
+                    beforeTable: (
+                      <EnglishEvidencePanel
+                        key={analysis.id}
+                        questions={raw}
+                        declaredPoints={declaredPoints}
+                        onSave={onSaveEvidence}
+                      />
+                    ),
+                  }}
                 />
               )}
-              {sub === "comments" && <CommentList qs={qs} />}
+              {sub === "comments" && (
+                <CommentList
+                  qs={qs}
+                  extra={(no) => (
+                    <KeyTermChips
+                      q={raw.find((q) => String(q.question_number) === no)}
+                    />
+                  )}
+                />
+              )}
             </section>
           </>
         )}
