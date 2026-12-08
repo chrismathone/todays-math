@@ -118,6 +118,90 @@ describe("교재 형식 집필 도구", () => {
     expect(checkSection(section, draft()).issues).toEqual([]);
   });
 
+  it("기본 은행과 보강 원천을 함께 제공하면서 대사 범위는 그대로 둔다", () => {
+    expect(section.pool.concepts.some(({ id }) => id === "m1-01-01-xc1")).toBe(
+      true,
+    );
+    expect(
+      section.pool.misconceptions.every(({ id }) =>
+        id.startsWith("m1-01-01-xo"),
+      ),
+    ).toBe(true);
+    expect(
+      section.pool.written.every(({ id }) => id.startsWith("m1-01-01-xa")),
+    ).toBe(true);
+    expect(section.sourceDepth.base).toEqual({ C: 8, O: 3, examples: 5 });
+    expect(section.dialogue).toEqual({ target: 32, min: 29, max: 36 });
+    expect(
+      buildManifest().every(
+        ({ sourceDepth: { base, plus } }) =>
+          base.C + plus.C >= 11 && base.O + plus.O >= 4,
+      ),
+    ).toBe(true);
+  });
+
+  it("보강 covers를 허용하고 기본 covers는 계속 요구한다", () => {
+    const input = draft();
+    input.book[0].covers.push("m1-01-01-xc1");
+    expect(checkSection(section, input).issues).toEqual([]);
+    input.book[0].covers[0] = "m1-01-01-xc999";
+    expect(checkSection(section, input).issues.map(({ code }) => code)).toEqual(
+      expect.arrayContaining(["unknown-cover", "missing-cover"]),
+    );
+  });
+
+  it("은행 밖 정의 상자, 머리말, 판서 용어 및 굵은 말에만 신호를 낸다", () => {
+    const input = draftSchema.parse(draft());
+    input.book.push(
+      {
+        kind: "box",
+        blockId: "box",
+        lessonTitle,
+        covers: [],
+        lines: [
+          "가상분수정리 : 새로운 규칙이다.",
+          "가상결합수",
+          "**밑이 분수인 거듭제곱**을 설명한다.",
+        ],
+      },
+      {
+        kind: "head",
+        blockId: "head",
+        lessonTitle,
+        covers: [],
+        n: 1,
+        title: "가상수",
+      },
+    );
+    input.dialogue[0] = {
+      ...input.dialogue[0],
+      kind: "board",
+      markdown: "가상수칸\n\n소수 : 알려진 용어다.",
+    };
+    const say = input.lecture[0];
+    if (say.kind !== "say") throw new Error("say가 필요합니다.");
+    say.markdown += " **가상셈법**도 있어요.";
+    const result = checkSection(section, input);
+    expect(result.issues).toEqual([]);
+    const terms = result.signals.filter(
+      ({ code }) => code === "outside-bank-term",
+    );
+    expect(terms).toHaveLength(5);
+    for (const term of [
+      "가상분수정리",
+      "가상결합수",
+      "가상수",
+      "가상수칸",
+      "가상셈법",
+    ]) {
+      expect(terms).toContainEqual(
+        expect.objectContaining({
+          message: expect.stringContaining(`«${term}»`),
+        }),
+      );
+    }
+  });
+
   it("한 형식에서 개념 하나를 뺀 원고를 막는다", () => {
     const input = draft();
     input.book[0].covers.pop();
@@ -213,6 +297,10 @@ describe("교재 형식 집필 도구", () => {
     expect(brief).toContain(spec);
     expect(brief).toContain("e3-1-1-1-c1");
     expect(brief).toContain("중1 01-01 세 형식 원고 견본");
+    expect(brief).toContain("e3-1-1-1-xc1");
+    expect(brief).toContain(
+      "적용 문항의 문제와 답을 그대로 예제로 옮기지 않는다",
+    );
     expect(brief).toContain(
       `${elementary.dialogue.min}~${elementary.dialogue.max}차례`,
     );
@@ -324,6 +412,9 @@ describe("교재 형식 집필 도구", () => {
       ]);
       expect(buildStatus(root, personas)).toContain(
         "대화 말씨 1/20 · 강의 말씨 0/20 | 합격 · 검산 완료",
+      );
+      expect(buildStatus(root, personas)).toContain(
+        "## 기본 은행 개념 2개 이하 소단원",
       );
       const file = readVoiceFile(directory, id)!;
       file.sections["01-01"].dialogue["1"] += "!";

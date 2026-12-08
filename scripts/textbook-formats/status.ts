@@ -33,6 +33,12 @@ export function buildStatus(root: string, personas: DialoguePersonas) {
     "| 학년 | 소단원 | 원고 | 검산 판정 | 대화 말씨 | 강의 말씨 |",
     "| --- | ---: | ---: | ---: | ---: | ---: |",
   ];
+  const thin = [
+    "## 기본 은행 개념 2개 이하 소단원",
+    "",
+    "| 학년 | 소단원 수 | 소단원 키 |",
+    "| --- | ---: | --- |",
+  ];
   const tables: string[] = [];
   for (const grade of grades) {
     const directory = join(root, grade);
@@ -47,7 +53,18 @@ export function buildStatus(root: string, personas: DialoguePersonas) {
       throw new Error(`수학 검산 판정에 소단원 키가 중복되었습니다. ${grade}`);
     const voiceFiles = cast.map(({ id }) => readVoiceFile(directory, id));
     const sections = manifest.filter((section) => section.grade === grade);
-    const header = ["소단원", "원고", "수학 검산", ...cast.map(({ id }) => id)];
+    const thinKeys = sections
+      .filter(({ sourceDepth }) => sourceDepth.base.C <= 2)
+      .map(({ sectionKey }) => sectionKey);
+    if (thinKeys.length)
+      thin.push(`| ${grade} | ${thinKeys.length} | ${thinKeys.join(" · ")} |`);
+    const header = [
+      "소단원",
+      "원고",
+      "수학 검산",
+      "원천 두께 (기본 C/O · 보강 C/O)",
+      ...cast.map(({ id }) => id),
+    ];
     const rows = [
       `## ${grade}`,
       "",
@@ -58,7 +75,11 @@ export function buildStatus(root: string, personas: DialoguePersonas) {
     let reviewed = 0;
     let gradeDialogue = 0;
     let gradeLecture = 0;
-    for (const { sectionKey, title } of sections) {
+    for (const {
+      sectionKey,
+      title,
+      sourceDepth: { base, plus },
+    } of sections) {
       const section = storedManuscript(files, sectionKey);
       if (section) manuscripts++;
       const review = reviewByKey.get(sectionKey);
@@ -108,7 +129,7 @@ export function buildStatus(root: string, personas: DialoguePersonas) {
           : "미작성";
       const counts = `대화 말씨 ${dialogueCount}/${cast.length} · 강의 말씨 ${lectureCount}/${cast.length}`;
       rows.push(
-        `| ${[`${sectionKey} ${title}`, `${manuscriptStatus} · ${counts}`, reviewStatus, ...voiceCells].map(cell).join(" | ")} |`,
+        `| ${[`${sectionKey} ${title}`, `${manuscriptStatus} · ${counts}`, reviewStatus, `${base.C}/${base.O} · ${plus.C}/${plus.O}`, ...voiceCells].map(cell).join(" | ")} |`,
       );
     }
     const voiceQuota = sections.length * cast.length;
@@ -123,6 +144,10 @@ export function buildStatus(root: string, personas: DialoguePersonas) {
     "2026-12 원고와 수학 검산, 인물 20명의 대화 및 강의 말씨 현황이다. 검산은 현재 원고 해시와 일치하는 판정만 집계한다. 말씨는 현재 원고와 프롬프트에 해당하는 발화가 모두 있으면 해당 형식에 표시한다.",
     "",
     ...summaries,
+    "",
+    ...thin,
+    "",
+    "원천 두께는 개념 수 C와 틀린 ○× 문항 수 O를 각 은행에서 센 값이다.",
     "",
     tables.join("\n\n"),
     "",

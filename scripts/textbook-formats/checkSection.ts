@@ -142,6 +142,55 @@ function blockText(block: Draft[Format][number]): string[] {
   }
 }
 
+const termText = (value: string) => value.replaceAll("**", "").trim();
+const compactTerm = (value: string) =>
+  termText(value)
+    .normalize("NFC")
+    .replace(/[{}\s]/g, "");
+const namedLabel = (line: string) =>
+  /^((?:\$[^$\n]*\$|[^$:：\n])+?)\s*[:：]/u.exec(line)?.[1] ??
+  /^([가-힣\s]{1,40}?)(?:이란|란)\s/u.exec(line)?.[1];
+
+function labelsFor(block: Draft[Format][number]): string[] {
+  if (block.kind === "head") return [block.title];
+  if (block.kind === "box")
+    return block.lines.flatMap((line) => {
+      const standalone = termText(line);
+      const label =
+        namedLabel(line) ??
+        (standalone.length <= 30 &&
+        !/[.!?。\n:：]/u.test(standalone) &&
+        !/다$/u.test(standalone)
+          ? standalone
+          : undefined);
+      return label ? [label] : [];
+    });
+  if (block.kind === "board" && "turnId" in block) {
+    const lines = block.markdown
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean);
+    return lines.flatMap((line, i) => {
+      const label = namedLabel(line);
+      if (label) return [label];
+      return i === 0 && !/[.!?。]/u.test(line) ? [line] : [];
+    });
+  }
+  return [];
+}
+
+function outsideBankTerms(labels: Iterable<string>, bankTerms: string[]) {
+  const includes = (value: string) =>
+    bankTerms.some((source) => source.includes(compactTerm(value)));
+  return [...new Set([...labels].map(termText))].filter((label) => {
+    if (!/\p{L}/u.test(label.replace(/\$[^$]+\$/g, "")) || includes(label))
+      return false;
+    // A heading can join two known concepts with a conjunction or a bullet.
+    const parts = label.split(/(?:[와과]\s+|\s*[·,]\s*)/u).filter(Boolean);
+    return !parts.every(includes);
+  });
+}
+
 export function checkManuscriptText(text: string, leak?: TextbookLeakIndex) {
   const inspected = inspectSpeech(text);
   const issues: Finding[] = [];
@@ -200,9 +249,21 @@ export function checkSection(
       ({ id }) => id,
     ),
   );
+  const supplement = section.pool;
+  const allowed = new Set([
+    ...required,
+    ...[
+      ...supplement.concepts,
+      ...supplement.misconceptions,
+      ...supplement.written,
+    ].map(({ id }) => id),
+  ]);
+  const bankTerms = [...section.concepts, ...supplement.concepts].flatMap(
+    ({ term, statement }) => [compactTerm(term), compactTerm(statement)],
+  );
   for (const { id, reason } of draft.uncovered ?? []) {
     signals.push({ code: "uncovered", id, message: reason });
-    if (!required.has(id))
+    if (!allowed.has(id))
       issues.push({
         code: "unknown-cover",
         id,
@@ -233,7 +294,7 @@ export function checkSection(
         });
       seen.add(id);
       for (const cover of block.covers) {
-        if (!required.has(cover))
+        if (!allowed.has(cover))
           issues.push({
             format,
             id,
@@ -242,12 +303,14 @@ export function checkSection(
           });
         else covered.add(cover);
       }
+      const labels = labelsFor(block);
       for (const text of [block.lessonTitle, ...blockText(block)]) {
         const { inspected, issues: textIssues } = checkManuscriptText(
           text,
           leak,
         );
         issues.push(...textIssues.map((issue) => ({ ...issue, format, id })));
+        labels.push(...inspected.bold);
         inspected.numbers.forEach((value) =>
           values["outside-number"].add(normalizeNumber(value)),
         );
@@ -256,6 +319,14 @@ export function checkSection(
           for (const number of token.match(numericTokens) ?? [])
             values["math-number"].add(normalizeNumber(number));
         }
+      }
+      for (const term of outsideBankTerms(labels, bankTerms)) {
+        signals.push({
+          format,
+          id,
+          code: "outside-bank-term",
+          message: `은행 밖 용어 «${term}»`,
+        });
       }
       // A sieve size is instructional; a section heading's ordinal is layout metadata.
       if (block.kind === "sieve") values["math-number"].add(String(block.n));
