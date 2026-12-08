@@ -187,6 +187,8 @@ function semanticProjection(
         });
       if (
         activity === "dialogue" &&
+        semantic?.node?.kind !== "lecture" &&
+        semantic?.node?.kind !== "conceptBook" &&
         (semantic?.source?.scriptIndex === 1 || !semantic?.source)
       )
         blocks.push({

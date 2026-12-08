@@ -1,11 +1,13 @@
 // @vitest-environment node
 import { randomUUID } from "node:crypto";
+import { readFile, readdir } from "node:fs/promises";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 import { CURRICULUM_UNITS } from "../../../prisma/seed-data/units";
 import {
   quickCreateInputSchema,
   DEFAULT_QUICK_CREATE_COMPONENTS,
+  quickCreateResultSchema,
   type QuickCreateComponents,
   type QuickCreateInput,
 } from "@/contracts/textbookQuickCreate.contract";
@@ -33,7 +35,11 @@ import {
   blockWidthMm,
   paginateTextbookSections,
 } from "@/lib/textbook/layout/paginate";
-import { sha256 } from "@/lib/textbook/hash.server";
+import { canonicalHash, sha256 } from "@/lib/textbook/hash.server";
+import { runOnce } from "@/lib/textbook/server/requests";
+import { loadTextbookConceptFormat } from "@/lib/textbook/server/quickCreate/conceptFormatSource";
+import { prepareQuickCreateVisuals } from "@/lib/textbook/server/quickCreate/visuals";
+import { renderBlockHtml } from "@/lib/textbook/render/html";
 import { MISSING_ANSWER } from "@/lib/missingAnswer";
 import { openTextbookDb, sqlNow, type Db } from "../helpers/textbookPglite";
 import {
@@ -53,6 +59,24 @@ const seedKey = (u: { grade: string; chapter: string; section: string }) =>
 const e3 = supportedSeeds
   .filter((u) => u.grade === "초3" && quickCreateSemester(u) === 1)
   .slice(0, 3);
+const m1 = supportedSeeds.filter((unit) => unit.grade === "중1").slice(0, 2);
+const fixtureRoot = "src/__tests__/fixtures/textbookConceptFormats/";
+const readFormatFixture = (file: string) =>
+  readFile(
+    file.replace(/^.*\/data\/textbook\/concept-formats\//, fixtureRoot),
+    "utf8",
+  );
+const fixtureCast = {
+  teacherId: "teacher-f1",
+  student1Id: "student-f1",
+  student2Id: "student-m1",
+};
+const formatDeps: QuickCreateDependencies = {
+  loadFigure: async () => null,
+  prepareVisuals: prepareQuickCreateVisuals,
+  loadConceptFormat: (grade, format, cast) =>
+    loadTextbookConceptFormat(grade, format, cast, readFormatFixture),
+};
 const png = tinyPng(30, 40, "portrait");
 const portraitId = sha256(png);
 const deps: QuickCreateDependencies = {
@@ -501,6 +525,40 @@ async function assertPaginates(
   }
 }
 describe("quick create curriculum and validation", () => {
+  it("defaults legacy requests to dialogue and discards book casts before validation", () => {
+    expect(quickCreateInputSchema.parse(input()).conceptFormat).toBe(
+      "dialogue",
+    );
+    expect(
+      quickCreateInputSchema.parse({
+        ...input(),
+        conceptFormat: "book",
+        cast: "ignored",
+      }),
+    ).not.toHaveProperty("cast");
+    expect(
+      quickCreateInputSchema.safeParse({ ...input(), conceptFormat: "lecture" })
+        .success,
+    ).toBe(false);
+  });
+
+  it.each(["dialogue", "lecture"] as const)(
+    "rejects duplicate student roles for %s",
+    (conceptFormat) => {
+      expect(
+        quickCreateInputSchema.safeParse({
+          ...input(),
+          conceptFormat,
+          cast: {
+            teacherId: "teacher-f1",
+            student1Id: "student-f1",
+            student2Id: "student-f1",
+          },
+        }).success,
+      ).toBe(false);
+    },
+  );
+
   it("scopes every supported seed to exactly one semester", async () => {
     for (const schoolLevel of ["elementary", "middle"] as const)
       for (const grade of schoolLevel === "elementary"
@@ -710,6 +768,243 @@ describe("quick create curriculum and validation", () => {
         createQuickTextbook(db, actor, input(overrides), deps),
       ).rejects.toThrow();
     expect(await counts()).toEqual(before);
+  });
+});
+
+describe("released concept formats", () => {
+  it("keeps all 36 dialogue turns and 340 commissioned lines in the fixture", async () => {
+    const voices = `${fixtureRoot}2026-12/m1/voices`;
+    const stamps = await Promise.all(
+      (await readdir(voices)).map(async (file) => {
+        const raw = JSON.parse(await readFile(`${voices}/${file}`, "utf8"));
+        return Object.keys(raw.sections["01-01"].dialogue).length;
+      }),
+    );
+    const read = vi.fn(readFormatFixture);
+    const section = (
+      await loadTextbookConceptFormat("m1", "dialogue", fixtureCast, read)
+    )("01-01");
+    expect(stamps).toHaveLength(20);
+    expect(stamps.reduce((total, lines) => total + lines, 0)).toBe(340);
+    expect(section?.format === "dialogue" && section.turns).toHaveLength(36);
+    expect(read.mock.calls.map(([file]) => file.split("/").at(-1))).toEqual([
+      "dialogue.json",
+      "teacher-f1.json",
+      "student-f1.json",
+      "student-m1.json",
+    ]);
+    expect(section?.voiceFallbacks).toEqual([]);
+  });
+
+  it("checks voice digests and roles before inserting cast names, and takes neutral questions from the skeleton", async () => {
+    const read = async (file: string) => {
+      const raw = JSON.parse(await readFormatFixture(file));
+      if (file.endsWith("teacher-f1.json")) {
+        raw.sections["01-01"].dialogue[3] = "{s1|이/가} 고른 예를 살펴보자.";
+        raw.sections["01-01"].dialogue[2] = "다른 자리 말씨";
+        raw.sections["01-01"].dialogue[25] = "{s2|이/가} 답해 볼까?";
+      }
+      if (file.endsWith("student-f5.json"))
+        raw.sections["01-01"].sectionSha256 = "0".repeat(64);
+      return JSON.stringify(raw);
+    };
+    const source = await loadTextbookConceptFormat(
+      "m1",
+      "dialogue",
+      { ...fixtureCast, student1Id: "student-f5" },
+      read,
+    );
+    const section = source("01-01");
+    if (section?.format !== "dialogue")
+      throw new Error("dialogue fixture missing");
+    expect(section.turns.find(({ turnId }) => turnId === 3)?.markdown).toBe(
+      "다은이 고른 예를 살펴보자.",
+    );
+    expect(
+      section.turns.find(({ turnId }) => turnId === 2)?.markdown,
+    ).toContain("$2$, $3$, $5$, $7$은");
+    expect(section.turns.find(({ turnId }) => turnId === 25)?.markdown).toBe(
+      "지호가 답해 볼까?",
+    );
+    expect(section.checkQuestions?.[0]).toContain("각각 소수인지 합성수인지");
+    expect(section.voiceFallbacks).toEqual([
+      { characterId: "student-f5", role: "student1", reason: "stale" },
+    ]);
+    expect(source("01-02")).toBeUndefined();
+  });
+
+  it("reads one book file even when a caller supplies a cast", async () => {
+    const read = vi.fn(readFormatFixture);
+    const book = (
+      await loadTextbookConceptFormat("m1", "book", fixtureCast, read)
+    )("01-01");
+    expect(book).toMatchObject({ format: "book", voiceFallbacks: [] });
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(read).toHaveBeenCalledWith(expect.stringMatching(/m1\/book\.json$/));
+  });
+
+  it("overlays lecture speech selectively and falls back if a selected voice file is unavailable", async () => {
+    const read = async (file: string) => {
+      if (file.endsWith("student-m1.json"))
+        throw Object.assign(new Error("missing"), { code: "ENOENT" });
+      const raw = JSON.parse(await readFormatFixture(file));
+      if (file.endsWith("teacher-f1.json"))
+        raw.sections["01-01"].lecture.l1 = "{s1|이/가} 약수를 떠올려 볼까?";
+      return JSON.stringify(raw);
+    };
+    const section = (
+      await loadTextbookConceptFormat("m1", "lecture", fixtureCast, read)
+    )("01-01");
+    if (section?.format !== "lecture")
+      throw new Error("lecture fixture missing");
+    expect(section.blocks[0]).toMatchObject({
+      markdown: "민서가 약수를 떠올려 볼까?",
+    });
+    expect(section.blocks[3]).toMatchObject({
+      markdown: expect.stringContaining("약수가 자기 자신뿐이니까"),
+    });
+    expect(section.voiceFallbacks).toContainEqual({
+      characterId: "student-m1",
+      role: "student2",
+      reason: "missing",
+    });
+  });
+
+  it.each(["dialogue", "lecture", "book"] as const)(
+    "freezes %s and its check in the generated exchange and replays the receipt",
+    async (conceptFormat) => {
+      const unit = ids.get(seedKey(m1[0]))!;
+      const request = input({
+        schoolLevel: "middle",
+        grade: 1,
+        startUnitId: unit,
+        endUnitId: unit,
+        components: components({ dialogue: true, dialogueCheck: true }),
+        conceptFormat,
+        cast: fixtureCast,
+      });
+      const result = await createQuickTextbook(db, actor, request, formatDeps);
+      expect(result.conceptFormat).toBe(conceptFormat);
+      const exchange = await assembleExchange(db, result.book.draftEditionId!, {
+        exportedAt: new Date().toISOString(),
+      });
+      expect(
+        validateTextbookReferences(exchange, { mode: "draft" }).filter(
+          (issue) => issue.severity === "error",
+        ),
+      ).toEqual([]);
+      const blocks = exchange.units.flatMap(({ sections }) =>
+        sections.flatMap((section) => section.blocks),
+      );
+      const model = createTextbookRenderModel(exchange, "student");
+      const html = model.sections
+        .flatMap((section) => section.blocks)
+        .map((block) =>
+          renderBlockHtml(block, {
+            assetUrl: (id) => `/example/${id}.png`,
+            qrDataUrl: () => "",
+          }),
+        )
+        .join("");
+      expect(html).not.toContain("katex-error");
+      const check = blocks.find(
+        (block) => block.semantic?.activity === "dialogueCheck",
+      )?.semantic?.node;
+      expect(check?.kind === "writing" && check.prompts[1]).toContain(
+        conceptFormat === "book" ? "소수**의 조건" : "각각 소수인지 합성수인지",
+      );
+      if (conceptFormat === "dialogue") {
+        expect(blocks[0].kind === "dialogue" && blocks[0].turns).toHaveLength(
+          36,
+        );
+        expect(result.warnings).toEqual([]);
+        expect(html).toContain("tb-dialogue-atlas");
+      } else if (conceptFormat === "lecture") {
+        expect(exchange.assets).toHaveLength(3);
+        expect(
+          blocks.filter((block) => block.semantic?.node?.kind === "lecture"),
+        ).toHaveLength(24);
+        expect(result.warnings).toEqual([
+          expect.stringContaining("일부 대사 없음"),
+        ]);
+        expect(html).toContain("tb-lecture-math");
+        expect(html).toContain("tb-lecture-board");
+        expect(html).not.toContain("tb-bubble");
+      } else {
+        expect(exchange.assets).toEqual([]);
+        expect(
+          blocks.filter(
+            (block) => block.semantic?.node?.kind === "conceptBook",
+          ),
+        ).toHaveLength(24);
+        expect(html).toContain("tb-book-solution");
+        expect(html.match(/class="tb-sieve-prime"/g)).toHaveLength(10);
+      }
+      const loadConceptFormat = vi.fn(formatDeps.loadConceptFormat);
+      expect(
+        await createQuickTextbook(db, actor, request, {
+          ...formatDeps,
+          loadConceptFormat,
+        }),
+      ).toEqual(result);
+      expect(loadConceptFormat).not.toHaveBeenCalled();
+    },
+  );
+
+  it("uses the legacy request hash and falls back to a prepared dialogue for an unpublished section", async () => {
+    const unit = ids.get(seedKey(m1[1]))!;
+    const request = input({
+      schoolLevel: "middle",
+      grade: 1,
+      startUnitId: unit,
+      endUnitId: unit,
+      components: components({ dialogue: true }),
+    });
+    const legacy = await createQuickTextbook(
+      db,
+      actor,
+      { ...request, requestId: randomUUID() },
+      formatDeps,
+    );
+    const oldReceipt = { ...legacy, conceptFormat: undefined };
+    await db.transaction((tx) =>
+      runOnce(
+        tx,
+        {
+          userId: actor.id,
+          requestId: request.requestId,
+          operation: "textbook-quick-create",
+          bodyHash: canonicalHash(JSON.parse(JSON.stringify(request))),
+        },
+        async () => oldReceipt,
+      ),
+    );
+    expect(
+      await createQuickTextbook(
+        db,
+        actor,
+        { ...request, conceptFormat: "dialogue" },
+        formatDeps,
+      ),
+    ).toEqual(legacy);
+    const book = await createQuickTextbook(
+      db,
+      actor,
+      { ...request, requestId: randomUUID(), conceptFormat: "book" },
+      formatDeps,
+    );
+    expect(book.conceptFormat).toBe("book");
+    expect(book.warnings).toEqual([
+      expect.stringContaining("기존 개념 대화를 사용했습니다"),
+    ]);
+    const exchange = await assembleExchange(db, book.book.draftEditionId!, {
+      exportedAt: new Date().toISOString(),
+    });
+    expect(exchange.units[0].sections[0].blocks[0].kind).toBe("dialogue");
+    expect(
+      quickCreateResultSchema.parse({ ...legacy, conceptFormat: undefined })
+        .conceptFormat,
+    ).toBe("dialogue");
   });
 });
 describe("quick create component composition", () => {

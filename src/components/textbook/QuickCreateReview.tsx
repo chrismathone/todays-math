@@ -7,7 +7,6 @@ import {
   useRef,
   useState,
   type CSSProperties,
-  type DragEvent,
 } from "react";
 import Image from "next/image";
 import {
@@ -15,6 +14,7 @@ import {
   type PaperStripPage,
 } from "@/components/paper-strip/PaperStrip";
 import { PickerDialog } from "@/components/picker-dialog/PickerDialog";
+import { useReorder } from "@/components/reorder/useReorder";
 import { TextbookPaperStyle } from "@/components/textbook/paper/TextbookPaper";
 import type {
   QuickCreateComponents,
@@ -199,13 +199,6 @@ export function QuickCreateReview({
   const [notice, setNotice] = useState<string | null>(null);
 
   /* ── moving ── */
-  const dragKey = useRef<QuickCreateMovableComponent | null>(null);
-  const dragged = useRef(false);
-  const [dragging, setDragging] = useState<string | null>(null);
-  const [drop, setDrop] = useState<{
-    target: string;
-    edge: "before" | "after";
-  } | null>(null);
   /** The order a move gives, or why it cannot be made (null: not a move at all). */
   const attempt = (
     key: QuickCreateMovableComponent,
@@ -253,23 +246,49 @@ export function QuickCreateReview({
         : "차례를 바꿨습니다.",
     );
   };
-  const clearDrag = () => {
-    dragKey.current = null;
-    setDragging(null);
-    setDrop(null);
+  /*
+   * 끌기는 순서 바꾸기 공용 끌기(`useReorder`) — 원장님 2026-12-08 «손잡이(⠿ · ≡) 없이 카드째 끈다 · 손가락은 길게».
+   * 카드마다 자리 번호를 주고(고정 카드 위에서는 놓을 자리가 없다), 놓은 틈의 이웃 카드로 옮기기를 만든다 —
+   * 끌기 · Alt+방향키가 같은 셈이라 묶음 밖 · 짝 규칙의 거절이 같다.
+   */
+  const reviewRef = useRef<HTMLDivElement>(null);
+  const indexOf = new Map(cards.map((card, index) => [card.key, index]));
+  const neighbour = (from: number, gap: number): ComponentMove | null => {
+    const near = gap > from ? cards[gap - 1] : cards[gap];
+    if (!near || !movable(near.key)) return null;
+    return gap > from ? { after: near.key } : { before: near.key };
   };
-  const destination = (event: DragEvent<HTMLElement>, target: string) => {
-    const moving = dragKey.current;
-    if (!moving || target === moving || !movable(target)) return null;
-    const rect = event.currentTarget.getBoundingClientRect();
-    const edge =
-      event.clientX > rect.left + rect.width / 2 ? "after" : "before";
-    const result = attempt(
-      moving,
-      edge === "after" ? { after: target } : { before: target },
-    );
-    return result ? { target, edge: edge as "before" | "after", result } : null;
-  };
+  const reorder = useReorder({
+    axis: "x",
+    count: cards.length,
+    root: () =>
+      reviewRef.current?.querySelector<HTMLElement>("[data-paper-grid]") ??
+      null,
+    disabled: busy,
+    canDrag: (index) => movable(cards[index]?.key ?? ""),
+    canDrop: ({ from, gap }) => {
+      const moving = cards[from]?.key ?? "";
+      const move = neighbour(from, gap);
+      if (!movable(moving) || !move) return false;
+      const result = attempt(moving, move);
+      // 짝 규칙은 그 자리에서 까닭을 알린다 — 놓을 자리는 없다
+      if (result && "reason" in result) setNotice(result.reason);
+      return Boolean(result && "next" in result);
+    },
+    onStart: (index) => {
+      setPicked(cards[index].key);
+      setNotice(null);
+    },
+    // 옮기면 알림 줄(role=status)이 «차례를 바꿨습니다»를 읽는다
+    announce: false,
+    onMove: ({ from, gap }) => {
+      const moving = cards[from]?.key ?? "";
+      const move = neighbour(from, gap);
+      if (!movable(moving) || !move) return;
+      setPicked(moving);
+      apply(moving, move);
+    },
+  });
 
   /* ── large view ── */
   const [preview, setPreview] = useState<QuickCreatePreview | null>(null);
@@ -448,7 +467,7 @@ export function QuickCreateReview({
   );
 
   return (
-    <div className={styles.review} style={colourVars}>
+    <div className={styles.review} style={colourVars} ref={reviewRef}>
       <div className={styles.topline}>
         <strong>{rangeLabel}</strong>
         <span className={styles.muted}>{detailLabel}</span>
@@ -533,73 +552,9 @@ export function QuickCreateReview({
           ),
           selectionProps: (page) =>
             movable(page.key)
-              ? {
-                  draggable: !busy,
-                  onPointerDown: () => {
-                    dragged.current = false;
-                  },
-                  onClick: (event) => {
-                    // A browser may emit a pointer click after dragend. Keyboard clicks still work.
-                    if (dragged.current && event.detail !== 0)
-                      event.preventDefault();
-                  },
-                  onDragStart: (event) => {
-                    if (busy || !movable(page.key)) {
-                      event.preventDefault();
-                      return;
-                    }
-                    dragged.current = true;
-                    dragKey.current = page.key;
-                    setDragging(page.key);
-                    setPicked(page.key);
-                    setNotice(null);
-                    event.dataTransfer.effectAllowed = "move";
-                    event.dataTransfer.setData("text/plain", page.key);
-                    const card = event.currentTarget.closest("figure");
-                    if (card) event.dataTransfer.setDragImage(card, 24, 24);
-                  },
-                  onDragEnd: clearDrag,
-                }
+              ? reorder.handleProps(indexOf.get(page.key)!, { surface: true })
               : {},
-          itemProps: (page) => ({
-            "data-dragging": dragging === page.key,
-            "data-drop": drop?.target === page.key ? drop.edge : undefined,
-            onDragOver: (event) => {
-              const next = destination(event, page.key);
-              if (!next || "reason" in next.result) {
-                // A pair rule names itself while the card hovers; the spot takes no drop.
-                if (next && "reason" in next.result)
-                  setNotice(next.result.reason);
-                setDrop(null);
-                return;
-              }
-              event.preventDefault();
-              event.dataTransfer.dropEffect = "move";
-              setNotice(null);
-              setDrop({ target: page.key, edge: next.edge });
-            },
-            onDrop: (event) => {
-              const next = destination(event, page.key);
-              const moving = dragKey.current;
-              if (next && moving) {
-                event.preventDefault();
-                apply(
-                  moving,
-                  next.edge === "after"
-                    ? { after: page.key as QuickCreateMovableComponent }
-                    : { before: page.key as QuickCreateMovableComponent },
-                );
-              }
-              clearDrag();
-            },
-            onDragLeave: (event) => {
-              if (
-                !(event.relatedTarget instanceof Node) ||
-                !event.currentTarget.contains(event.relatedTarget)
-              )
-                setDrop(null);
-            },
-          }),
+          itemProps: (page) => reorder.itemProps(indexOf.get(page.key)!),
           after: (
             <section className={styles.colors} aria-label="색">
               <h3>색</h3>
@@ -758,6 +713,7 @@ export function QuickCreateReview({
           ),
         }}
       />
+      {reorder.overlay}
 
       <div className={styles.bottom}>
         <button

@@ -94,13 +94,7 @@
 .enlarge:hover {
   box-shadow: inset 0 0 0 2px #496bfb80;
 }
-/* 끌 수 있게 켠 자리(④ 미리보기의 문항 위 — PreviewReorder)만 잡는 손 — 편집 띠의 `.select[draggable="true"]` 와 같다 */
-.enlarge[draggable="true"] {
-  cursor: grab;
-}
-.enlarge[draggable="true"]:active {
-  cursor: grabbing;
-}
+/* ④ 미리보기의 문항 위 잡는 손은 부르는 쪽(PreviewReorder.module.css)이 단다 */
 .enlarge:focus-visible {
   outline: 3px solid #496bfb;
   outline-offset: 3px;

@@ -5,6 +5,28 @@ import { planRestStories } from "../../restStories";
 import { freezeTextbookVisualLibrary } from "../visualLibrary";
 import { invalid } from "../errors";
 import type { QuickCreateDependencies } from "./context";
+import type { ConceptScriptTurn } from "../../conceptScripts";
+import type { FrozenTextbookVisualLibrary } from "../visualLibrary";
+
+export function freezeDialogueTurn(
+  turn: Pick<
+    ConceptScriptTurn,
+    "role" | "expression" | "markdown" | "presentation"
+  >,
+  cast: FrozenTextbookVisualLibrary["cast"],
+) {
+  const character = cast[turn.role];
+  const seat = textbookDialogueSeat(turn.role);
+  return {
+    speakerId: character.speakerId,
+    portraitAssetId: character.portraitAssetId,
+    side: seat.side,
+    expression: turn.expression,
+    mirrorPortrait: seat.mirrorPortrait,
+    markdown: turn.markdown,
+    ...(turn.presentation ? { presentation: turn.presentation } : {}),
+  };
+}
 
 /** Static scripts and validated bundled assets; new creation is the only casting boundary. */
 export const prepareQuickCreateVisuals: NonNullable<
@@ -24,33 +46,24 @@ export const prepareQuickCreateVisuals: NonNullable<
     userId: input.userId,
     editionId: input.editionId,
     cast: input.cast,
+    includeCast: input.dialogue,
     storyIds: [...assignments.values()].flatMap((story) =>
       story ? [story.id] : [],
     ),
   });
   return {
     assetIds: library.assets.map((asset) => asset.assetId),
+    cast: library.cast,
     dialogueForSection(sectionKey) {
+      const { cast } = library;
+      if (!cast) throw invalid("개념 대화의 인물 그림을 읽지 못했습니다.");
       const script = conceptScriptForCast(sectionKey, {
-        student1: library.cast.student1.name,
-        student2: library.cast.student2.name,
+        student1: cast.student1.name,
+        student2: cast.student2.name,
       });
       if (!script)
         throw invalid("선택한 소단원의 개념 대화를 찾을 수 없습니다.");
-      return script.dialogue.map((turn) => {
-        const character = library.cast[turn.role];
-        // The seat is recorded as the turned portrait; the page reads it back from there.
-        const seat = textbookDialogueSeat(turn.role);
-        return {
-          speakerId: character.speakerId,
-          portraitAssetId: character.portraitAssetId,
-          side: seat.side,
-          expression: turn.expression,
-          mirrorPortrait: seat.mirrorPortrait,
-          markdown: turn.markdown,
-          ...(turn.presentation ? { presentation: turn.presentation } : {}),
-        };
-      });
+      return script.dialogue.map((turn) => freezeDialogueTurn(turn, cast));
     },
     restForUnit(unit) {
       const selected = assignments.get(unit.chapter);

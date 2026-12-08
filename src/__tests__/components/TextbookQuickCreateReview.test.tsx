@@ -29,6 +29,7 @@ import {
   TEXTBOOK_THEME_PRESETS,
 } from "@/contracts/textbookQuickCreateLayout.contract";
 import { estimateQuickCreatePages } from "@/lib/textbook/quickCreateEstimate";
+import { box, dropMark, pointer } from "../helpers/reorderPointer";
 
 /**
  * 교재 만들기 «2 구성 확인»(원장님 확정 2026-12-08 E안).
@@ -102,6 +103,23 @@ const captions = (group: string) =>
   within(within(grid()).getByRole("group", { name: group }))
     .getAllByRole("figure")
     .map((item) => item.querySelector("figcaption")!.textContent);
+/**
+ * jsdom 에는 배치가 없다 — 카드를 한 줄에 110px 마다 폭 100 · 높이 140 으로 놓는다(카드 i 는 x 110i ~ 110i+100).
+ * 끌기는 순서 바꾸기 공용 끌기(`useReorder`) — 포인터 이벤트, 카드의 왼쪽 · 오른쪽 반으로 앞 · 뒤.
+ */
+function layout() {
+  const figures = [...grid().querySelectorAll("figure")];
+  box(grid(), 0, 0, figures.length * 110, 400);
+  figures.forEach((item, index) =>
+    box(item, index * 110, 0, index * 110 + 100, 140),
+  );
+  return (name: string) =>
+    figures.findIndex((item) =>
+      item.querySelector("figcaption")!.textContent!.startsWith(name),
+    );
+}
+const left = (index: number) => index * 110 + 20;
+const right = (index: number) => index * 110 + 80;
 async function start(client: ReturnType<typeof api>) {
   fireEvent.click(
     screen.getByRole("button", { name: "이 구성으로 조판 시작" }),
@@ -179,8 +197,13 @@ describe("구성 확인", () => {
       expect(
         within(grid()).queryByRole("button", { name: `${fixed} 크게 보기` }),
       ).toBeNull();
-    expect(card("유형·실전 문제")).toHaveAttribute("draggable", "true");
-    expect(grid().textContent).not.toContain("⠿");
+    // 원장님 2026-12-08: 손잡이(⠿ · ≡) 없이 카드째 끈다 — 브라우저 끌기가 아니라 공용 끌기의 판.
+    expect(card("유형·실전 문제")).not.toHaveAttribute("draggable");
+    expect(card("유형·실전 문제")).toHaveAttribute("data-reorder-handle");
+    expect(grid().querySelectorAll("[data-reorder-handle]")).toHaveLength(
+      grid().querySelectorAll("figure button").length,
+    );
+    expect(grid().textContent).not.toMatch(/[⠿≡]/);
     const estimate = estimateQuickCreatePages({
       components: RECOMMENDED_QUICK_CREATE_COMPONENTS,
       lessons: 3,
@@ -276,6 +299,19 @@ describe("구성 확인", () => {
       "유형·실전 문제 ×1",
       "대표예제와 풀이 ×1",
     ]);
+    // Alt+← · → on the card itself does the same (the shared keyboard of the reorder hook).
+    fireEvent.keyDown(card("유형·실전 문제"), {
+      key: "ArrowRight",
+      altKey: true,
+    });
+    expect(captions("1단원 · 소인수분해").slice(6, 8)).toEqual([
+      "대표예제와 풀이 ×1",
+      "유형·실전 문제 ×1",
+    ]);
+    fireEvent.keyDown(card("유형·실전 문제"), {
+      key: "ArrowLeft",
+      altKey: true,
+    });
     // The first card of a group has nothing to step over.
     fireEvent.click(card("학습 안내"));
     expect(screen.getByRole("button", { name: "앞으로" })).toBeDisabled();
@@ -292,43 +328,29 @@ describe("구성 확인", () => {
     ]);
   });
 
-  it("drags a card with a blue drop line and a translucent card, never into another group", async () => {
+  it("drags the card itself with the shared drop bar and a faded card, never into another group", async () => {
     const client = await open();
+    const at = layout();
     const practice = card("유형·실전 문제");
-    fireEvent.pointerDown(practice);
-    fireEvent.dragStart(practice, {
-      dataTransfer: { setData: vi.fn(), setDragImage: vi.fn() },
-    });
-    expect(figure("유형·실전 문제")).toHaveAttribute("data-dragging", "true");
-    const target = figure("개념 설명");
-    vi.spyOn(target, "getBoundingClientRect").mockReturnValue({
-      left: 100,
-      width: 100,
-      top: 0,
-      height: 140,
-      right: 200,
-      bottom: 140,
-      x: 100,
-      y: 0,
-      toJSON: () => ({}),
-    });
-    fireEvent.dragOver(target, {
-      clientX: 110,
-      dataTransfer: { dropEffect: "" },
-    });
-    expect(target).toHaveAttribute("data-drop", "before");
-    // Another group takes no drop.
-    const guide = figure("학습 안내");
-    fireEvent.dragOver(guide, {
-      clientX: 10,
-      dataTransfer: { dropEffect: "" },
-    });
-    expect(guide).not.toHaveAttribute("data-drop");
-    fireEvent.drop(target, { clientX: 110, dataTransfer: {} });
-    expect(figure("유형·실전 문제")).not.toHaveAttribute(
-      "data-dragging",
-      "true",
+    pointer("pointerDown", practice, left(at("유형·실전 문제")), 50);
+    pointer("pointerMove", practice, left(at("개념 설명")), 50);
+    expect(figure("유형·실전 문제")).toHaveAttribute("data-reorder-dragging");
+    expect(dropMark()).toHaveAttribute("data-reorder-drop", "before");
+    expect(dropMark()).toHaveAttribute(
+      "data-reorder-target",
+      String(at("개념 설명")),
     );
+    // Another group, or ahead of the fixed unit intro, takes no drop.
+    pointer("pointerMove", practice, right(at("학습 안내")), 50);
+    expect(dropMark()).toBeNull();
+    pointer("pointerMove", practice, left(at("단원 도입")), 50);
+    expect(dropMark()).toBeNull();
+    pointer("pointerMove", practice, left(at("개념 설명")), 50);
+    pointer("pointerUp", practice, left(at("개념 설명")), 50);
+    expect(figure("유형·실전 문제")).not.toHaveAttribute(
+      "data-reorder-dragging",
+    );
+    expect(dropMark()).toBeNull();
     expect(captions("1단원 · 소인수분해")[1]).toBe("유형·실전 문제 ×1");
     const body = await start(client);
     expect((body.componentOrder.section as string[]).slice(0, 2)).toEqual([
@@ -340,29 +362,14 @@ describe("구성 확인", () => {
   it("blocks only the dependent pair and says why", async () => {
     const client = await open(api(), ["대화 읽기 확인"]);
     const rule = QUICK_CREATE_ORDER_RULES[0];
+    const at = layout();
     const check = card("대화 읽기 확인");
-    fireEvent.dragStart(check, {
-      dataTransfer: { setData: vi.fn(), setDragImage: vi.fn() },
-    });
-    const dialogue = figure("개념 설명");
-    vi.spyOn(dialogue, "getBoundingClientRect").mockReturnValue({
-      left: 100,
-      width: 100,
-      top: 0,
-      height: 140,
-      right: 200,
-      bottom: 140,
-      x: 100,
-      y: 0,
-      toJSON: () => ({}),
-    });
-    fireEvent.dragOver(dialogue, {
-      clientX: 110,
-      dataTransfer: { dropEffect: "" },
-    });
-    expect(dialogue).not.toHaveAttribute("data-drop");
+    pointer("pointerDown", check, left(at("대화 읽기 확인")), 50);
+    pointer("pointerMove", check, left(at("개념 설명")), 50);
+    expect(dropMark()).toBeNull();
     expect(screen.getByText(rule.reason)).toBeVisible();
-    fireEvent.dragEnd(check);
+    pointer("pointerUp", check, left(at("개념 설명")), 50);
+    expect(captions("1단원 · 소인수분해")[1]).toBe("개념 설명 · 대화형 ×5");
     // «앞으로» walks back to the dialogue and is refused there, with the same reason.
     fireEvent.click(card("대화 읽기 확인"));
     for (let step = 0; step < 8; step++) {

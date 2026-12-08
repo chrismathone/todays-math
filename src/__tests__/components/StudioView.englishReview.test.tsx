@@ -13,6 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import StudioView from "@/components/unified/StudioView";
 import { DevAiProvider } from "@/components/unified/useDevAi";
 import type { StudioSessionData } from "@/components/unified/studioSessionStore";
+import type { StudioCrop } from "@/components/unified/studioHelpers";
 import type { EnglishExtractPageRegions } from "@/contracts/englishExtract.contract";
 
 /**
@@ -1658,5 +1659,86 @@ describe("«전체 디지털화» — 해설을 만드는 동안(원장님 2026-
     expect(within(card("4")).queryByText("다시 읽기 필요")).toBeNull();
     expect(digitize()).toBeDisabled();
     expect(digitize()).toHaveAccessibleDescription("읽을 문항이 없습니다.");
+  });
+});
+
+describe("④ «원본 편집» — 지금 작업의 문항만 ③ 카드로(수학 ④ 와 같은 길 · 2026-12-08)", () => {
+  /** 셸이 넘기는 복원 요청 — 담은 문항의 크롭 그대로(`problem.studioCrop`) */
+  const reopen = (view: ReturnType<typeof open>, crops: StudioCrop[], id = 1) =>
+    view.rerender(
+      <DevAiProvider>
+        <StudioView
+          subject="english"
+          onAdd={vi.fn()}
+          onExport={vi.fn()}
+          restoreRequest={{ id, crops }}
+        />
+      </DevAiProvider>,
+    );
+
+  it("작업에 있는 문항 id 를 밖에 알린다 — 불러오는 동안은 «모름»(null)", async () => {
+    const onCropIdsChange = vi.fn();
+    open({ onCropIdsChange });
+    // 저장된 작업을 되살리는 동안 — ④ 는 «작업에 없다»가 아니라 «불러오는 중»이라 말해야 한다
+    expect(onCropIdsChange.mock.calls[0]).toEqual([null]);
+    await startExam();
+    await waitFor(() => {
+      const ids = onCropIdsChange.mock.calls.at(-1)![0] as string[];
+      expect(ids).toHaveLength(LABELS.length);
+      expect(new Set(ids)).toEqual(
+        new Set(lastSave().crops.map((crop) => crop.id)),
+      );
+    });
+  });
+
+  it("작업에 있는 문항 — 그 쪽 · ③ 카드를 고른다. 원본 · 문항을 새로 만들지 않는다", async () => {
+    const view = open();
+    await startExam();
+    await waitFor(() =>
+      expect(
+        lastSave().crops.some((crop) => crop.english?.label === "서술형 1"),
+      ).toBe(true),
+    );
+    const before = lastSave();
+    const target = before.crops.find(
+      (crop) => crop.english?.label === "서술형 1",
+    )!;
+    reopen(view, [structuredClone(target)]);
+    await waitFor(() =>
+      expect(card("서술형 1")).toHaveAttribute("data-selected", "true"),
+    );
+    await waitFor(() => {
+      expect(lastSave().step).toBe("review");
+      expect(lastSave().activeCropId).toBe(target.id);
+    });
+    expect(lastSave().sources).toHaveLength(before.sources.length);
+    expect(lastSave().crops.map((crop) => crop.id)).toEqual(
+      before.crops.map((crop) => crop.id),
+    );
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("작업에 없는 문항 — 수학처럼 새 그림 원본으로 되살리지 않고 까닭을 알린다(영어 문항은 쪽 영역에서 묶여 나온다)", async () => {
+    const view = open();
+    await startExam();
+    await waitFor(() => expect(lastSave()?.crops).toHaveLength(LABELS.length));
+    const before = lastSave();
+    const stranger: StudioCrop = {
+      ...structuredClone(before.crops[0]),
+      id: "다른-작업의-문항",
+      sourceId: "다른-작업의-원본",
+      english: undefined,
+    };
+    reopen(view, [stranger]);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "이 문제를 추출한 작업이 열려 있지 않습니다.",
+    );
+    await settle();
+    expect(listLabels()).toEqual(LABELS);
+    expect(lastSave().sources).toHaveLength(before.sources.length);
+    expect(lastSave().crops.map((crop) => crop.id)).toEqual(
+      before.crops.map((crop) => crop.id),
+    );
+    expect(lastSave().step).toBe(before.step);
   });
 });

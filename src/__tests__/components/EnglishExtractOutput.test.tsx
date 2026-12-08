@@ -4,7 +4,6 @@
  */
 import {
   cleanup,
-  createEvent,
   fireEvent,
   render,
   screen,
@@ -22,6 +21,7 @@ import {
   englishExtractSample,
   withEnglishExtractSolutions,
 } from "../fixtures/englishExtractSheet";
+import { box, drag } from "../helpers/reorderPointer";
 
 vi.mock("@/components/unified/print/useMeasuredPages", () => ({
   useMeasuredPages: (_template: unknown, problems: unknown[]) => ({
@@ -229,25 +229,11 @@ describe("영어 ④ — 수학 ④ 그대로", () => {
     fireEvent.click(screen.getByRole("tab", { name: /문제 순서/ }));
     const order = within(screen.getByRole("tabpanel", { name: /문제 순서/ }));
     const rows = order.getAllByRole("listitem");
-    vi.spyOn(rows[2], "getBoundingClientRect").mockReturnValue({
-      top: 60,
-      height: 30,
-    } as DOMRect);
-    const dataTransfer = {
-      setData: vi.fn(),
-      setDragImage: vi.fn(),
-      effectAllowed: "",
-      dropEffect: "",
-    };
-    fireEvent.dragStart(
-      order.getByRole("button", { name: "1번 문제 끌어서 옮기기" }),
-      { dataTransfer },
-    );
-    for (const type of ["dragOver", "drop"] as const) {
-      const event = createEvent[type](rows[2], { dataTransfer });
-      Object.defineProperty(event, "clientY", { value: 85 });
-      fireEvent(rows[2], event);
-    }
+    // 목록 0~300 × 0~200, 행은 34px 마다 30px 높이 — 1번 행을 3번 행(68~98)의 아래쪽 반으로(손잡이 없이 행째)
+    box(rows[0].parentElement!, 0, 0, 300, 200);
+    rows.forEach((row, index) => box(row, 0, index * 34, 300, index * 34 + 30));
+    expect(order.queryByRole("button", { name: /끌어서 옮기기/ })).toBeNull();
+    drag(rows[0], [10, 15], [10, 90]);
     expect(onReorder).toHaveBeenLastCalledWith([
       picked[1],
       picked[2],
@@ -362,6 +348,64 @@ describe("영어 ④ 의 계정 저장 — 수학 ④ 와 같은 단추 · 상�
     open([], { onSave: vi.fn() });
     expect(
       screen.queryByRole("button", { name: "저장한 작업 불러오기" }),
+    ).toBeNull();
+  });
+});
+
+/**
+ * «원본 편집»(2026-12-08 원장님 «수학에서 쓸 수 있는 기능은 다 가져온다») — 수학 ④ 의 문제 순서 줄 단추 그대로.
+ * 누르면 셸이 영어판 작업실 ③ 의 그 문항 카드로 돌아간다. 영어 문항은 쪽 영역에서 묶여 나와, 지금 열린 작업에 없는
+ * 문항(저장한 시험지만 연 경우)은 되살릴 원본이 없다 — 단추를 끄고 까닭을 `title` 로(`studioButtonReasons`).
+ */
+describe("영어 ④ «원본 편집» — 수학 ④ 처럼 그 문항의 ③ 카드로", () => {
+  const orderPanel = () => {
+    fireEvent.click(screen.getByRole("tab", { name: /문제 순서/ }));
+    return within(screen.getByRole("tabpanel", { name: /문제 순서/ }));
+  };
+
+  it("작업에 있는 문항은 «원본 편집»이 켜져 있고, 누르면 담은 목록의 그 문항을 돌려준다", () => {
+    const picked = englishExtractSample();
+    const onEditSource = vi.fn();
+    open(picked, { onEditSource, sourceInWork: () => true });
+    const order = orderPanel();
+    const edit = order.getByRole("button", { name: "2번 원본 편집" });
+    expect(edit).toBeEnabled();
+    expect(edit).not.toHaveAttribute("title");
+    fireEvent.click(edit);
+    expect(onEditSource).toHaveBeenCalledWith(picked[1]);
+  });
+
+  it("작업에 없는 문항은 꺼진 단추에 까닭을 — 작업을 불러오는 중이면 그 까닭을", () => {
+    const picked = englishExtractSample();
+    const onEditSource = vi.fn();
+    open(picked, {
+      onEditSource,
+      sourceInWork: (problem) =>
+        problem.id === "sample-3"
+          ? true
+          : problem.id === "sample-4"
+            ? null
+            : false,
+    });
+    const order = orderPanel();
+    expect(order.getByRole("button", { name: "1번 원본 편집" })).toBeEnabled();
+    const loading = order.getByRole("button", { name: "2번 원본 편집" });
+    expect(loading).toBeDisabled();
+    expect(loading).toHaveAttribute("title", "자료를 불러오는 중입니다.");
+    const missing = order.getByRole("button", { name: "3번 원본 편집" });
+    expect(missing).toBeDisabled();
+    expect(missing).toHaveAttribute(
+      "title",
+      "이 문제를 추출한 작업이 열려 있지 않습니다.",
+    );
+    fireEvent.click(missing);
+    expect(onEditSource).not.toHaveBeenCalled();
+  });
+
+  it("«원본 편집»을 넘기지 않으면(견본 화면) 단추가 없다", () => {
+    open();
+    expect(
+      orderPanel().queryByRole("button", { name: /원본 편집/ }),
     ).toBeNull();
   });
 });

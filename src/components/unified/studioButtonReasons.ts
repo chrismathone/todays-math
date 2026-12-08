@@ -20,6 +20,13 @@ export const STUDIO_NO_AI_REASON = "AI 연결이 없습니다.";
 export const STUDIO_LOADING_REASON = "자료를 불러오는 중입니다.";
 export const STUDIO_RESTORE_FAILED_REASON =
   "저장된 작업을 불러오지 못했습니다. 다시 시도해 주세요.";
+/**
+ * 영어 ④ «원본 편집»(2026-12-08) — 그 문항이 지금 열린 영어 작업에 없다(저장한 시험지만 열었거나 다른 작업을 열었다).
+ * 영어 문항은 쪽 영역에서 묶여 나와, 수학처럼 담은 크롭 한 장으로 새 원본을 만들지 않는다. 작업실이 받은 요청을 거를
+ * 때도(`StudioView` 영어판 복원 요청) 같은 말을 쓴다.
+ */
+export const STUDIO_ENGLISH_NOT_IN_WORK_REASON =
+  "이 문제를 추출한 작업이 열려 있지 않습니다.";
 /** 수학 카드 «해설 생성» — 본문이 비었다 */
 export const STUDIO_NO_CONTENT_REASON =
   "문제 내용이 없습니다. 문자 인식을 먼저 해 주세요.";

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { ConceptEntry } from "@/contracts/conceptBlank.contract";
 import type { ManuscriptBlock } from "@/contracts/textbookExchange.contract";
 import type { QuickCreateComponents } from "@/contracts/textbookQuickCreate.contract";
+import type { TextbookConceptFormat } from "@/contracts/textbookConceptFormats.contract";
 import type {
   TextbookActivity,
   TextbookSemantic,
@@ -127,17 +128,20 @@ export function additionalConceptActivities(input: {
   entries: readonly ConceptEntry[];
   questionEntries?: readonly ConceptEntry[];
   sectionKey: string;
+  checkQuestions?: readonly string[];
   conceptKey: string;
   components: QuickCreateComponents;
 }): ManuscriptBlock[] {
   const { entries, components } = input;
   const blocks: ManuscriptBlock[] = [];
   if (components.dialogueCheck) {
-    const script = conceptScriptFor(input.sectionKey);
-    const questions =
-      script?.dialogue
-        .filter((turn) => turn.purpose === "check-question")
-        .map((turn) => turn.markdown) ?? [];
+    // Book manuscripts have no question marker. The prepared section already
+    // carries a neutral check prompt shared with legacy material.
+    const questions = input.checkQuestions?.length
+      ? input.checkQuestions
+      : (conceptScriptFor(input.sectionKey)
+          ?.dialogue.filter((turn) => turn.purpose === "check-question")
+          .map((turn) => turn.markdown) ?? []);
     if (!questions.length)
       throw new Error(`대화 읽기 확인 원고가 없습니다: ${input.sectionKey}`);
     for (let offset = 0; offset < questions.length; offset += 3)
@@ -219,14 +223,21 @@ export { ACTIVITY_LABELS } from "../activities";
 export function selectedLearningGuide(
   components: QuickCreateComponents,
   questionMode = false,
+  conceptFormat: TextbookConceptFormat = "dialogue",
   /** The book's activity order (구성 확인). Absent: the guide's own order, as before. */
   bookOrder?: readonly string[],
 ): ManuscriptBlock[] {
   const instructions: Partial<Record<TextbookActivity, string>> = {
     unitIntro: "단원 질문과 목표를 읽고 궁금한 점을 기록하세요.",
-    dialogue: "선생님과 학생의 대화를 읽고 판서의 뜻을 설명하세요.",
+    dialogue:
+      conceptFormat === "dialogue"
+        ? "선생님과 학생의 대화를 읽고 판서의 뜻을 설명하세요."
+        : "수업을 읽고 배운 개념을 예와 함께 설명하세요.",
     concepts: "개념의 뜻·조건·예를 함께 확인하세요.",
-    dialogueCheck: "대화를 떠올리며 핵심 물음에 답하세요.",
+    dialogueCheck:
+      conceptFormat === "dialogue"
+        ? "대화를 떠올리며 핵심 물음에 답하세요."
+        : "배운 내용을 떠올리며 핵심 물음에 답하세요.",
     conceptStudy: "개념표를 읽고 1~4회 반복한 것을 표시하세요.",
     termRecall: questionMode
       ? "물음을 읽고 요구한 내용에 답하세요."

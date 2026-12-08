@@ -10,6 +10,10 @@ import {
   quickCreateComponentOrderSchema,
   textbookThemeSchema,
 } from "./textbookQuickCreateLayout.contract";
+import {
+  textbookConceptFormatSchema,
+  type TextbookConceptFormat,
+} from "./textbookConceptFormats.contract";
 
 const scopeFields = {
   schoolLevel: z.enum(["elementary", "middle"]),
@@ -122,30 +126,57 @@ export const quickCreateComponentsSchema = z.strictObject({
   conceptIndex: z.boolean().default(false),
   typeIndex: z.boolean().default(false),
 });
-export const quickCreateCastSchema = z.strictObject({
-  teacherId: z.string().regex(/^teacher-[fm][1-5]$/),
-  student1Id: z.string().regex(/^student-[fm][1-5]$/),
-  student2Id: z.string().regex(/^student-[fm][1-5]$/),
+export const quickCreateCastSchema = z
+  .strictObject({
+    teacherId: z.string().regex(/^teacher-[fm][1-5]$/),
+    student1Id: z.string().regex(/^student-[fm][1-5]$/),
+    student2Id: z.string().regex(/^student-[fm][1-5]$/),
+  })
+  .refine((cast) => cast.student1Id !== cast.student2Id, {
+    path: ["student2Id"],
+    message: "두 학생은 서로 다른 인물을 선택하세요.",
+  });
+const quickCreateRequestBase = textbookRequestSchema.extend({
+  ...scopeFields,
+  startUnitId: z.uuid(),
+  endUnitId: z.uuid(),
+  difficulty: quickCreateDifficultySchema,
+  /** Target maximum per curriculum section, shared between enabled problem components. */
+  problemCountPerUnit: z.number().int().min(1).max(30),
+  includeConcepts: z.boolean(),
+  /** 구성 확인 화면의 차례(묶음 안에서만). 없으면 지금 조립 순서. */
+  componentOrder: quickCreateComponentOrderSchema.optional(),
+  /** 칸 여섯의 지면 색 — 교재 설정에 저장한다. 없으면 지금 색. */
+  theme: textbookThemeSchema.optional(),
+  title: textbookTitleSchema
+    .transform((title) => title.trim())
+    .refine((title) => title.length > 0)
+    .optional(),
+  components: quickCreateComponentsSchema.optional(),
 });
-export const quickCreateInputSchema = textbookRequestSchema
-  .extend({
-    ...scopeFields,
-    startUnitId: z.uuid(),
-    endUnitId: z.uuid(),
-    difficulty: quickCreateDifficultySchema,
-    /** Target maximum per curriculum section, shared between enabled problem components. */
-    problemCountPerUnit: z.number().int().min(1).max(30),
-    includeConcepts: z.boolean(),
-    /** 구성 확인 화면의 차례(묶음 안에서만). 없으면 지금 조립 순서. */
-    componentOrder: quickCreateComponentOrderSchema.optional(),
-    /** 칸 여섯의 지면 색 — 교재 설정에 저장한다. 없으면 지금 색. */
-    theme: textbookThemeSchema.optional(),
-    title: textbookTitleSchema
-      .transform((title) => title.trim())
-      .refine((title) => title.length > 0)
-      .optional(),
-    components: quickCreateComponentsSchema.optional(),
-    cast: quickCreateCastSchema.optional(),
+const formattedQuickCreateRequest = z
+  .discriminatedUnion("conceptFormat", [
+    quickCreateRequestBase.extend({
+      conceptFormat: z.literal("dialogue"),
+      cast: quickCreateCastSchema.optional(),
+    }),
+    quickCreateRequestBase.extend({
+      conceptFormat: z.literal("lecture"),
+      cast: quickCreateCastSchema,
+    }),
+    quickCreateRequestBase.extend({
+      conceptFormat: z.literal("book"),
+      cast: z.unknown().optional(),
+    }),
+  ])
+  .transform((input) => {
+    if (input.conceptFormat !== "book") return input;
+    const book: Omit<typeof input, "cast"> & { cast?: never } = {
+      ...input,
+      cast: undefined,
+    };
+    delete book.cast;
+    return book;
   })
   .refine(supportedGrade, {
     path: ["grade"],
@@ -192,10 +223,24 @@ export const quickCreateInputSchema = textbookRequestSchema
           "선택한 문제 활동마다 최소 1문항이 필요하며 대표예제와 확인문제는 2문항으로 셉니다.",
       });
   });
+export const quickCreateInputSchema = z.preprocess((value) => {
+  if (
+    value &&
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    (!("conceptFormat" in value) || value.conceptFormat === undefined)
+  ) {
+    return { ...value, conceptFormat: "dialogue" };
+  }
+  return value;
+}, formattedQuickCreateRequest);
 export type QuickCreateComponents = z.infer<typeof quickCreateComponentsSchema>;
 export type QuickCreateCast = z.infer<typeof quickCreateCastSchema>;
 export type QuickCreateScope = z.infer<typeof quickCreateScopeSchema>;
-export type QuickCreateInput = z.input<typeof quickCreateInputSchema>;
+export type QuickCreateInput = z.input<typeof quickCreateRequestBase> & {
+  conceptFormat?: TextbookConceptFormat;
+  cast?: QuickCreateCast;
+};
 export function effectiveQuickCreateComponents(input: {
   includeConcepts: boolean;
   components?: Partial<QuickCreateComponents>;
@@ -277,6 +322,7 @@ export const quickCreateCatalogSchema = z.strictObject({
 });
 export const quickCreateResultSchema = z.strictObject({
   book: textbookBookSummarySchema,
+  conceptFormat: textbookConceptFormatSchema.default("dialogue"),
   problemCount: z.number().int().nonnegative(),
   conceptCount: z.number().int().nonnegative(),
   warnings: z.array(z.string().min(1).max(2000)).max(1000),

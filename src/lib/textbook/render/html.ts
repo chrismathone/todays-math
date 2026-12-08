@@ -32,6 +32,9 @@ import {
   renderDialogueGuideHtml,
 } from "./blocks/dialogue";
 import { DIALOGUE_CSS } from "./blocks/dialogueCss";
+import { TEXTBOOK_LECTURE_CSS } from "./blocks/lecture";
+import { TEXTBOOK_CONCEPT_BOOK_CSS } from "./blocks/conceptBook";
+import { TEXTBOOK_CONCEPT_FORMAT_PALETTE } from "./blocks/conceptFormatPalette";
 import { TEXTBOOK_CONTENT_CSS } from "./blocks/contentCss";
 import {
   renderSemanticTextHtml,
@@ -130,6 +133,9 @@ ${SOURCE_PROBLEM_CSS}
 ${SOURCE_ACTIVITY_CSS}
 ${FRACTION_CHOICE_CSS}
 ${AUTOMATIC_INTRO_CSS}
+${TEXTBOOK_CONCEPT_FORMAT_PALETTE}
+${TEXTBOOK_LECTURE_CSS}
+${TEXTBOOK_CONCEPT_BOOK_CSS}
 `;
 
 export function renderPageHtml(

@@ -225,35 +225,36 @@ try {
     const page = await openReview(1280);
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path: shot("dialogue-basic"), fullPage: true });
-    // 끌기 중: «유형·실전 문제»를 «개념 정리» 앞으로 끄는 중 — 파란 세로선 · 반투명 카드.
-    await page.evaluate(() => {
-      const grid = document.querySelector('[role="region"][aria-label="구성 미리보기"]');
-      const button = (name) =>
-        [...grid.querySelectorAll("button")].find((node) => node.getAttribute("aria-label") === `${name} 크게 보기`);
-      const from = button("유형·실전 문제");
-      const to = button("개념 정리").closest("figure");
-      const data = new DataTransfer();
-      from.dispatchEvent(new DragEvent("dragstart", { bubbles: true, cancelable: true, dataTransfer: data }));
-      const rect = to.getBoundingClientRect();
-      to.dispatchEvent(
-        new DragEvent("dragover", {
-          bubbles: true,
-          cancelable: true,
-          dataTransfer: data,
-          clientX: rect.left + 4,
-          clientY: rect.top + rect.height / 2,
-        }),
-      );
-    });
-    const dragging = page.locator("figure[data-dragging='true']");
-    await expect(dragging).toHaveCount(1);
-    await expect(page.locator("figure[data-drop]")).toHaveCount(1);
-    await page.evaluate(() => window.scrollTo(0, 0));
+    // 끌기 중: «유형·실전 문제»를 «개념 정리» 앞으로 끄는 중 — 순서 바꾸기 공용 끌기(원장님 2026-12-08
+    // «손잡이(⠿ · ≡) 없이 카드째 끈다»). 진짜 마우스로 카드 한가운데를 눌러 옮긴다 — 손잡이 · 브라우저 끌기 없음.
+    const grid = page.getByRole("region", { name: "구성 미리보기" });
+    const handles = await grid.evaluate((node) => ({
+      glyphs: /[⠿≡]/.test(node.textContent ?? ""),
+      draggable: node.querySelectorAll('[draggable="true"]').length,
+      surfaces: node.querySelectorAll("[data-reorder-handle]").length,
+      buttons: node.querySelectorAll("figure button").length,
+      grab: getComputedStyle(node.querySelector("[data-reorder-handle]")).cursor,
+    }));
+    if (handles.glyphs) failures.push("끌기: 손잡이 표지(⠿ · ≡)가 보입니다");
+    if (handles.draggable) failures.push(`끌기: 브라우저 끌기 카드 ${handles.draggable}장`);
+    if (handles.surfaces !== handles.buttons)
+      failures.push(`끌기: 카드째 끌기 ${handles.surfaces} / 카드 단추 ${handles.buttons}`);
+    if (handles.grab !== "grab") failures.push(`끌기: 끌 수 있는 카드의 커서가 ${handles.grab}`);
+    const from = await grid.getByRole("button", { name: "유형·실전 문제 크게 보기" }).boundingBox();
+    const to = await grid.getByRole("button", { name: "개념 정리 크게 보기" }).boundingBox();
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.down();
+    const toX = to.x + to.width * 0.2;
+    const toY = to.y + to.height / 2;
+    await page.mouse.move(toX, toY, { steps: 12 });
+    await expect(page.locator("figure[data-reorder-dragging]")).toHaveCount(1);
+    await expect(page.locator("[data-reorder-drop='before']")).toHaveCount(1);
+    await page.waitForTimeout(150);
     await page.screenshot({ path: shot("dragging"), fullPage: true });
-    await page.evaluate(() => {
-      const figure = document.querySelector("figure[data-dragging='true'] button");
-      figure.dispatchEvent(new DragEvent("dragend", { bubbles: true }));
-    });
+    // 그만두기(Esc) — 차례는 그대로 두고 크게 보기로 간다.
+    await page.keyboard.press("Escape");
+    await page.mouse.up();
+    await expect(page.locator("figure[data-reorder-dragging]")).toHaveCount(0);
     // 크게 보기 · 유형 문제.
     await page.getByRole("button", { name: "유형·실전 문제 크게 보기" }).click();
     const aside = page.getByRole("complementary", { name: "선택한 쪽" });

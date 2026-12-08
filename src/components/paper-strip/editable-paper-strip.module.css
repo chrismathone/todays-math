@@ -140,12 +140,7 @@
   cursor: pointer;
 }
 
-.select[draggable="true"] {
-  cursor: grab;
-}
-.select[draggable="true"]:active {
-  cursor: grabbing;
-}
+/* 끌 수 있는 카드의 잡는 손 · 끄는 카드의 흐림 · 놓을 자리 막대는 순서 바꾸기 공용 꼴(reorder.module.css) */
 
 .select:disabled {
   opacity: 0.45;
@@ -184,31 +179,6 @@
 .card[data-excluded="true"] .visual {
   opacity: 0.3;
   filter: grayscale(1);
-}
-
-.card[data-dragging="true"] {
-  opacity: 0.35;
-}
-
-.card[data-drop="before"]::before,
-.card[data-drop="after"]::after {
-  content: "";
-  position: absolute;
-  top: 4px;
-  bottom: 4px;
-  width: 4px;
-  border-radius: 2px;
-  background: var(--learn-accent);
-  box-shadow: 0 0 0 3px var(--learn-soft);
-  pointer-events: none;
-  z-index: 2;
-}
-
-.card[data-drop="before"]::before {
-  left: -9px;
-}
-.card[data-drop="after"]::after {
-  right: -9px;
 }
 
 .aside {

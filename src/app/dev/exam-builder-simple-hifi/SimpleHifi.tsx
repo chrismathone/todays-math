@@ -41,6 +41,7 @@ import {
   SavedConditionsDialog,
   ladderSummary,
 } from "./PreviewDialogs";
+import { useReorder } from "@/components/reorder/useReorder";
 import s from "./SimpleHifi.module.css";
 import { StepOneVariants } from "./StepOneVariants";
 
@@ -740,8 +741,7 @@ function ReviewScreen({ variant }: { variant: Variant }) {
   const [page, setPage] = useState(0);
   const [undo, setUndo] = useState<PreviewQuestion[] | null>(null);
   const [changeNote, setChangeNote] = useState("");
-  const [dragIndex, setDragIndex] = useState<number | null>(null);
-  const [dropIndex, setDropIndex] = useState<number | null>(null);
+  const orderRef = useRef<HTMLDivElement>(null);
   const addedSerial = useRef(0);
   const pendingFocus = useRef<string | null>(null);
   useLayoutEffect(() => {
@@ -798,6 +798,17 @@ function ReviewScreen({ variant }: { variant: Variant }) {
     commitLocal(next, `${from + 1}번 문항을 ${to + 1}번으로 옮겼습니다.`);
     setPage(Math.floor(to / 6));
   }
+  /*
+   * 순서표의 번호를 끌어 옮기기 — 순서 바꾸기 공용 끌기(`useReorder`, 원장님 2026-12-08 «끌어 옮기기 방식이
+   * 두 가지 남았다 — 하나로 합쳐»). 화면 읽기 알림은 이 시안의 되돌리기 줄(role=status)이 이미 하므로 끈다.
+   */
+  const reorder = useReorder({
+    axis: "y",
+    count: shownQuestions.length,
+    root: orderRef,
+    announce: false,
+    onMove: ({ from, to }) => move(from, to),
+  });
   const addQuestion = (question: PreviewQuestion) => {
     pendingFocus.current = `${variant.id}-add-question`;
     commitLocal(
@@ -939,7 +950,7 @@ function ReviewScreen({ variant }: { variant: Variant }) {
               번호를 끌어 옮깁니다. 번호에서 Alt+위·아래 키로도 옮길 수
               있습니다.
             </p>
-            <div className={s.orderTableWrap}>
+            <div className={s.orderTableWrap} ref={orderRef}>
               <table className={s.orderTable}>
                 <thead>
                   <tr>
@@ -955,25 +966,16 @@ function ReviewScreen({ variant }: { variant: Variant }) {
                     return (
                       <tr
                         key={question.id}
-                        data-drop-target={dropIndex === position}
-                        onDragOver={(event) => {
-                          event.preventDefault();
-                          setDropIndex(position);
-                        }}
-                        onDrop={(event) => {
-                          event.preventDefault();
-                          if (dragIndex !== null) move(dragIndex, position);
-                          setDragIndex(null);
-                          setDropIndex(null);
-                        }}
+                        {...reorder.itemProps(position)}
                       >
                         <td>
                           <button
                             type="button"
                             id={`${variant.id}-order-${question.id}`}
-                            className={s.orderHandle}
-                            draggable
                             aria-label={`${position + 1}번 문항 본문으로 이동, Alt와 방향키로 순서 변경`}
+                            {...reorder.handleProps(position, {
+                              className: s.orderHandle,
+                            })}
                             onClick={() =>
                               document
                                 .getElementById(
@@ -981,29 +983,6 @@ function ReviewScreen({ variant }: { variant: Variant }) {
                                 )
                                 ?.scrollIntoView({ block: "center" })
                             }
-                            onDragStart={(event) => {
-                              event.dataTransfer.setData(
-                                "text/plain",
-                                String(position),
-                              );
-                              setDragIndex(position);
-                            }}
-                            onDragEnd={() => {
-                              setDragIndex(null);
-                              setDropIndex(null);
-                            }}
-                            onKeyDown={(event) => {
-                              if (
-                                event.altKey &&
-                                ["ArrowUp", "ArrowDown"].includes(event.key)
-                              ) {
-                                event.preventDefault();
-                                move(
-                                  position,
-                                  position + (event.key === "ArrowUp" ? -1 : 1),
-                                );
-                              }
-                            }}
                           >
                             {String(position + 1).padStart(2, "0")}
                           </button>
@@ -1013,15 +992,13 @@ function ReviewScreen({ variant }: { variant: Variant }) {
                         <td>
                           <small>{question.lesson.id}</small>
                           {question.lesson.name}
-                          {dropIndex === position && (
-                            <span className={s.dropHint}>여기로 문제 이동</span>
-                          )}
                         </td>
                       </tr>
                     );
                   })}
                 </tbody>
               </table>
+              {reorder.overlay}
             </div>
             {!shownQuestions.length && (
               <p className={s.empty}>담은 문항이 없습니다.</p>

@@ -1,14 +1,9 @@
 import { lazy, Suspense, type ComponentType, type ReactNode } from "react";
-import {
-  createEvent,
-  fireEvent,
-  render,
-  screen,
-  within,
-} from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import UnifiedWorkspace from "@/components/unified/UnifiedWorkspace";
 import { createWorkspaceDraftStore } from "@/components/unified/draftStore";
+import { box, drag } from "../helpers/reorderPointer";
 
 const router = vi.hoisted(() => ({ replace: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
@@ -146,25 +141,10 @@ describe("끌어 옮기기", () => {
     const rows = within(
       screen.getByRole("tabpanel", { name: /문제 순서/ }),
     ).getAllByRole("listitem");
-    vi.spyOn(rows[2], "getBoundingClientRect").mockReturnValue({
-      top: 80,
-      height: 30,
-    } as DOMRect);
-    const dataTransfer = {
-      setData: vi.fn(),
-      setDragImage: vi.fn(),
-      effectAllowed: "",
-      dropEffect: "",
-    };
-    fireEvent.dragStart(
-      screen.getByRole("button", { name: "1번 문제 끌어서 옮기기" }),
-      { dataTransfer },
-    );
-    for (const type of ["dragOver", "drop"] as const) {
-      const event = createEvent[type](rows[2], { dataTransfer });
-      Object.defineProperty(event, "clientY", { value: 105 });
-      fireEvent(rows[2], event);
-    }
+    // 목록 0~300 × 0~200, 행은 34px 마다 30px 높이 — 1번 행을 3번 행(68~98)의 아래쪽 반으로(손잡이 없이 행째)
+    box(rows[0].parentElement!, 0, 0, 300, 200);
+    rows.forEach((row, index) => box(row, 0, index * 34, 300, index * 34 + 30));
+    drag(within(rows[0]).getByText("3쪽 1번"), [10, 15], [10, 90]);
     // 3쪽 1번을 맨 뒤로 — 원본 차례가 되어 «순서 초기화»가 흐려진다
     expect(orderNames()).toEqual(["1쪽 2번", "1쪽 5번", "3쪽 1번"]);
     expect(screen.getByRole("button", { name: "순서 초기화" })).toBeDisabled();

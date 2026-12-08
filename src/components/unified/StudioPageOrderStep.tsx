@@ -4,13 +4,14 @@ import {
   useRef,
   useState,
   type CSSProperties,
-  type DragEvent,
   type KeyboardEvent,
 } from "react";
 import {
   PaperStrip,
   type PaperStripPage,
 } from "@/components/paper-strip/PaperStrip";
+import { reorderKeyStep } from "@/components/reorder/reorderMath";
+import { useReorder } from "@/components/reorder/useReorder";
 import {
   activePageOrder,
   pageNumber,
@@ -135,14 +136,7 @@ export default function StudioPageOrder({
   const selectedActiveIndex = active.findIndex(
     (page) => studioPageKey(page) === selectedId,
   );
-  const [dragging, setDragging] = useState<string | null>(null);
-  const dragKey = useRef<string | null>(null);
-  const dragged = useRef(false);
-  const [drop, setDrop] = useState<{
-    target: string;
-    edge: "before" | "after";
-    before: string | null;
-  } | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
   const sourceMap = new Map(
     sources.map((source, index) => [
       source.id,
@@ -155,6 +149,9 @@ export default function StudioPageOrder({
   );
   const orderedPages = new Map(
     order.map((page) => [studioPageKey(page), page]),
+  );
+  const orderIndex = new Map(
+    order.map((page, index) => [studioPageKey(page), index]),
   );
   // Background confirmation must not lock pages whose thumbnails are ready.
   const isReady = (key: string) => !!previews[key]?.url;
@@ -194,6 +191,13 @@ export default function StudioPageOrder({
       return;
     setSelectedKey(key);
     onMove(key, direction);
+    const to =
+      direction === "first"
+        ? 0
+        : direction === "last"
+          ? active.length - 1
+          : index + (direction === "previous" ? -1 : 1);
+    reorder.announce(`${identity(moving)}, 새 ${to + 1}쪽으로 옮겼습니다.`);
   };
 
   // Excluded pages remain selectable, but navigation goes to a live neighbor.
@@ -230,104 +234,58 @@ export default function StudioPageOrder({
       return;
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();
-    const direction = event.key === "ArrowLeft" ? -1 : 1;
-    if (event.altKey) {
+    // 순서 바꾸기는 한 꼴 — Alt+← → 한 칸(공용 `reorderKeyStep`). Alt 없는 ← → 는 쪽 넘기기.
+    const step = reorderKeyStep(event, "x");
+    if (step !== null) {
       const handle =
         target instanceof HTMLElement
           ? target.closest<HTMLElement>("button[data-studio-page-key]")
           : null;
       move(
-        direction === -1 ? "previous" : "next",
+        step === -1 ? "previous" : "next",
         handle?.dataset.studioPageKey ?? selectedId,
       );
-    } else navigate(direction);
+    } else if (!event.altKey) navigate(event.key === "ArrowLeft" ? -1 : 1);
   };
   const toggle = (key: string) => {
     if (busy || !isReady(key)) return;
     setSelectedKey(key);
     onToggle(key);
   };
-  const clearDrag = () => {
-    dragKey.current = null;
-    setDragging(null);
-    setDrop(null);
-  };
-  const dragStart = (
-    event: DragEvent<HTMLButtonElement>,
-    page: StudioOrderedPage,
-  ) => {
-    if (busy || page.out || !isReady(studioPageKey(page))) {
-      event.preventDefault();
-      return;
-    }
-    const key = studioPageKey(page);
-    dragged.current = true;
-    dragKey.current = key;
-    setDragging(key);
-    setSelectedKey(key);
-    event.dataTransfer.effectAllowed = "move";
-    event.dataTransfer.setData("text/plain", key);
-    const card = event.currentTarget.closest("figure");
-    if (card) event.dataTransfer.setDragImage(card, 24, 24);
-  };
-  const destination = (
-    event: DragEvent<HTMLElement>,
-    page: StudioOrderedPage,
-  ) => {
-    const moving = dragKey.current;
-    if (
-      busy ||
-      !moving ||
-      !isReady(moving) ||
-      !isReady(studioPageKey(page)) ||
-      studioPageKey(page) === moving ||
-      !order.some((item) => studioPageKey(item) === moving && !item.out)
-    )
-      return null;
-    const rect = event.currentTarget.getBoundingClientRect();
-    const after = event.clientX > rect.left + rect.width / 2;
-    const index = order.findIndex(
-      (item) => studioPageKey(item) === studioPageKey(page),
-    );
-    const before = after
-      ? order.slice(index + 1).find((item) => studioPageKey(item) !== moving)
-      : page;
-    const beforeKey = before ? studioPageKey(before) : null;
-    // Dropping straight back into the current gap is not an edit.
-    const movingIndex = order.findIndex(
-      (item) => studioPageKey(item) === moving,
-    );
-    const currentNext = order[movingIndex + 1];
-    if (beforeKey === (currentNext ? studioPageKey(currentNext) : null))
-      return null;
-    return {
-      target: studioPageKey(page),
-      edge: after ? ("after" as const) : ("before" as const),
-      before: beforeKey,
-    };
-  };
-  const handleDragOver = (
-    event: DragEvent<HTMLElement>,
-    page: StudioOrderedPage,
-  ) => {
-    const next = destination(event, page);
-    setDrop(next);
-    if (!next) return;
-    event.preventDefault();
-    event.dataTransfer.dropEffect = "move";
-  };
-  const handleDrop = (
-    event: DragEvent<HTMLElement>,
-    page: StudioOrderedPage,
-  ) => {
-    const next = destination(event, page);
-    const moving = dragKey.current;
-    if (next && moving) {
-      event.preventDefault();
-      onMove(moving, { before: next.before });
-    }
-    clearDrag();
-  };
+  /*
+   * 끌어 옮기기 — 순서 바꾸기 공용 끌기(`useReorder` — ④ «문제 순서» · 미리보기 · 시험지 만들기와 한 벌).
+   * 카드 전체(선택 단추)가 판이다 — 마우스는 움직이면 끌리고, 손가락은 길게 눌러야 끌린다(쓸어 넘기기는 그대로).
+   * 끌지 않고 누르면 선택. 뺀 쪽 · 미리보기가 없는 쪽은 끌지도 놓지도 않는다. 키보드는 칸의 Alt+← →(`handleKeys`).
+   */
+  const keyAt = (index: number) => studioPageKey(order[index]);
+  const reorder = useReorder({
+    axis: "x",
+    count: order.length,
+    root: () =>
+      sectionRef.current?.querySelector<HTMLElement>("[data-paper-grid]") ??
+      null,
+    canDrag: (index) =>
+      !busy && !order[index].out && isReady(keyAt(index)),
+    canDrop: ({ from, target }) =>
+      !busy &&
+      !order[from].out &&
+      isReady(keyAt(from)) &&
+      isReady(keyAt(target)),
+    label: (index) => identity(order[index]),
+    // 끄는 카드를 고른다 — 옆 미리보기가 그 쪽을 보여 준다
+    onStart: (index) => setSelectedKey(keyAt(index)),
+    announce: ({ from, gap }) =>
+      `${identity(order[from])}, 새 ${
+        order
+          .slice(0, gap)
+          .filter((page, index) => !page.out && index !== from).length + 1
+      }쪽으로 옮겼습니다.`,
+    onMove: ({ from, gap }) => {
+      const moving = keyAt(from);
+      setSelectedKey(moving);
+      onMove(moving, { before: gap < order.length ? keyAt(gap) : null });
+    },
+  });
 
   const cards: PaperStripPage[] = order.map((page) => {
     const key = studioPageKey(page);
@@ -370,6 +328,7 @@ export default function StudioPageOrder({
 
   return (
     <section
+      ref={sectionRef}
       className={s.root}
       role="region"
       aria-label="쪽 순서 편집"
@@ -438,19 +397,13 @@ export default function StudioPageOrder({
           selectionProps: (card) => {
             const page = byKey(card.key);
             return {
-              draggable: !busy && !page.out && isReady(card.key),
+              // 끈 뒤 따라오는 누르기는 공용 끌기가 버린다 — 키보드 누르기는 그대로 선택한다.
+              ...reorder.handleProps(orderIndex.get(card.key)!, {
+                surface: true,
+                keys: false,
+              }),
               "data-studio-page-key": card.key,
               title: `${identity(page)} · 눌러서 보기${page.out ? "" : " · 끌어서 옮기기"}`,
-              onPointerDown: () => {
-                dragged.current = false;
-              },
-              onClick: (event) => {
-                // A browser may emit a pointer click after dragend. Keyboard clicks still work.
-                if (dragged.current && event.detail !== 0)
-                  event.preventDefault();
-              },
-              onDragStart: (event) => dragStart(event, page),
-              onDragEnd: clearDrag,
             };
           },
           overlay: (card) =>
@@ -460,17 +413,7 @@ export default function StudioPageOrder({
               "--paper-strip-accent": accent(byKey(card.key)),
             } as CSSProperties,
             "data-excluded": byKey(card.key).out,
-            "data-dragging": dragging === card.key,
-            "data-drop": drop?.target === card.key ? drop.edge : undefined,
-            onDragOver: (event) => handleDragOver(event, byKey(card.key)),
-            onDrop: (event) => handleDrop(event, byKey(card.key)),
-            onDragLeave: (event) => {
-              if (
-                !(event.relatedTarget instanceof Node) ||
-                !event.currentTarget.contains(event.relatedTarget)
-              )
-                setDrop(null);
-            },
+            ...reorder.itemProps(orderIndex.get(card.key)!),
           }),
           aside: selected ? (
             <>
@@ -572,6 +515,7 @@ export default function StudioPageOrder({
           ),
         }}
       />
+      {reorder.overlay}
     </section>
   );
 }

@@ -22,6 +22,7 @@ const input: QuickCreateInput = {
   includeConcepts: true,
 };
 const result: QuickCreateResult = {
+  conceptFormat: "dialogue",
   book: {
     id: randomUUID(),
     ownerId: randomUUID(),
@@ -137,7 +138,11 @@ describe("quick create HTTP client", () => {
     const [url, init] = fetcher.mock.calls[0]!;
     expect(url).toBe("/api/textbook/quick-create/preview");
     expect(init.method).toBe("POST");
-    expect(JSON.parse(init.body)).toEqual(input);
+    // 형식 계약이 빈 형식을 «대화형»으로 채운다 — 만들기와 같은 본문
+    expect(JSON.parse(init.body)).toEqual({
+      ...input,
+      conceptFormat: "dialogue",
+    });
     await expect(httpQuickCreateApi.preview!(input)).rejects.toMatchObject({
       message: "교재 응답 형식이 올바르지 않습니다.",
     });

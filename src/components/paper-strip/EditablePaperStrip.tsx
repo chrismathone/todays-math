@@ -15,8 +15,8 @@ import s from "./editable-paper-strip.module.css";
 
 export type PaperStripItemProps = HTMLAttributes<HTMLElement> & {
   "data-excluded"?: boolean;
-  "data-dragging"?: boolean;
-  "data-drop"?: "before" | "after";
+  /** 순서 바꾸기 공용 끌기(`useReorder`)의 항목 표지 */
+  "data-reorder-index"?: number;
 };
 
 /** Presentation slots keep page-order and other document rules in the caller. */
@@ -175,7 +175,8 @@ export function EditablePaperStrip({
           <button
             {...selectionProps}
             type="button"
-            className={s.select}
+            // 부르는 쪽의 클래스(순서 바꾸기 공용 끌기의 판 — 잡는 손 · 길게 누르기)를 더한다
+            className={`${s.select} ${selectionProps?.className ?? ""}`}
             aria-label={selectionProps?.["aria-label"] ?? page.enlargeLabel}
             aria-pressed={page.key === editable.selectedKey}
             disabled={busy}
@@ -246,6 +247,7 @@ export function EditablePaperStrip({
             aria-label={label}
             aria-busy={busy}
             tabIndex={0}
+            data-paper-grid=""
             data-grouped={groupOf ? true : undefined}
             style={
               fit

@@ -10,8 +10,9 @@
  * 오늘수학(ea-commentary): 차례 · 문구 · 판정은 mathlab 그대로, 틀(면 · 선 · 강조색 · 단추 · 아이콘)만 오늘의수학이다.
  */
 
-import { useState } from "react";
+import { useRef } from "react";
 import Icon from "@/components/unified/WorkspaceIcon";
+import { useReorder } from "@/components/reorder/useReorder";
 import type {
   BlockAvailabilityInput,
   CommentaryTemplateConfig,
@@ -46,8 +47,7 @@ interface Props {
 
 export function TemplateEditor({ value, onChange, input }: Props) {
   const config = normalizeTemplate(value);
-  const [dragIdx, setDragIdx] = useState<number | null>(null);
-  const [overIdx, setOverIdx] = useState<number | null>(null);
+  const blocksRef = useRef<HTMLUListElement>(null);
 
   const patchBlocks = (blocks: TemplateBlockConfig[]) =>
     onChange({ ...config, blocks });
@@ -58,6 +58,28 @@ export function TemplateEditor({ value, onChange, input }: Props) {
     next.splice(to, 0, next.splice(from, 1)[0]);
     patchBlocks(next);
   };
+
+  const defAt = (idx: number) => {
+    const block = config.blocks[idx];
+    return block ? getBlockDef(block.id) : undefined;
+  };
+  const lockedAt = (idx: number) => !!defAt(idx)?.locked;
+  /*
+   * 블록 순서 끌기 — 순서 바꾸기 공용 끌기(`useReorder`, 원장님 2026-12-08 «끌어 옮기기 방식이 두 가지 남았다 —
+   * 하나로 합쳐»). 끄는 것은 블록 줄 전체다(같은 날 «손잡이 없어도 드래그드랍가능하게» · «점 여섯개도 넣지마» —
+   * 손잡이를 걷었다). 줄 안의 표시 칸 · 표현 칸 · 위아래 단추는 누르면 제 일을 하고 끌기를 시작하지 않는다.
+   * 놓을 자리는 블록의 반으로 앞 · 뒤, 키보드는 줄 안 어디에서든 Alt+↑ ↓. 고정 블록(헤더 · 푸터)은 끌리지 않고
+   * (잡는 손 커서도 없다 — D-30) 그 자리로도 옮기지 않는다.
+   */
+  const reorder = useReorder({
+    axis: "y",
+    count: config.blocks.length,
+    root: blocksRef,
+    canDrag: (idx) => !lockedAt(idx),
+    canDrop: ({ to }) => !lockedAt(to),
+    label: (idx) => defAt(idx)?.label ?? "블록",
+    onMove: ({ from, to }) => move(from, to),
+  });
 
   const toggle = (idx: number) => {
     const next = [...config.blocks];
@@ -248,50 +270,27 @@ ${layout.traits}`}
           </button>
         </div>
 
-        <ul className={t.blocks}>
+        <ul className={t.blocks} ref={blocksRef}>
           {config.blocks.map((bc, idx) => {
             const def = getBlockDef(bc.id);
             if (!def) return null;
             const hasData = def.available(input);
             const locked = !!def.locked;
             const dimmed = !hasData || !bc.enabled;
-            const isDragOver =
-              overIdx === idx && dragIdx !== null && dragIdx !== idx;
 
             return (
               <li
                 key={bc.id}
-                draggable={!locked}
-                onDragStart={() => !locked && setDragIdx(idx)}
-                onDragOver={(e) => {
-                  if (dragIdx === null || locked) return;
-                  e.preventDefault();
-                  setOverIdx(idx);
-                }}
-                onDragEnd={() => {
-                  setDragIdx(null);
-                  setOverIdx(null);
-                }}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  if (dragIdx !== null && !locked) move(dragIdx, idx);
-                  setDragIdx(null);
-                  setOverIdx(null);
-                }}
-                className={t.block}
-                data-over={isDragOver || undefined}
-                data-dragging={dragIdx === idx || undefined}
+                // 줄 전체가 끄는 판 — 고정 블록은 끌리지 않고 까닭만 title 로(옛 손잡이 자리 표지는 걷었다).
+                // tabIndex -1: 키보드로 옮긴 뒤 위아래 단추가 흐려지면 초점이 줄에 머문다(탭 자리는 늘지 않는다).
+                tabIndex={-1}
+                title={locked ? "고정 블록이라 옮길 수 없습니다" : undefined}
+                {...reorder.itemProps(idx)}
+                {...reorder.handleProps(idx, {
+                  surface: true,
+                  className: t.block,
+                })}
               >
-                {/* 드래그 핸들 */}
-                <span
-                  className={t.grip}
-                  data-locked={locked || undefined}
-                  title={locked ? "고정 블록입니다" : "드래그해서 순서 변경"}
-                  aria-hidden="true"
-                >
-                  <Icon name="menu" size={14} />
-                </span>
-
                 {/* on/off */}
                 <input
                   type="checkbox"
@@ -356,6 +355,7 @@ ${layout.traits}`}
                       className={t.orderBtn}
                       title="위로"
                       aria-label={`${def.label} 위로`}
+                      aria-keyshortcuts="Alt+ArrowUp"
                     >
                       <span className={t.up}>
                         <Icon name="down" size={12} />
@@ -368,6 +368,7 @@ ${layout.traits}`}
                       className={t.orderBtn}
                       title="아래로"
                       aria-label={`${def.label} 아래로`}
+                      aria-keyshortcuts="Alt+ArrowDown"
                     >
                       <Icon name="down" size={12} />
                     </button>
@@ -377,6 +378,7 @@ ${layout.traits}`}
             );
           })}
         </ul>
+        {reorder.overlay}
       </section>
     </div>
   );

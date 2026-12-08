@@ -48,6 +48,7 @@ export function appendFrontMatter(ctx: QuickCreateAssembly): void {
         selectedLearningGuide(
           components,
           questionModes.has(true),
+          ctx.input.conceptFormat,
           bookOrderOf(ctx),
         ),
       );

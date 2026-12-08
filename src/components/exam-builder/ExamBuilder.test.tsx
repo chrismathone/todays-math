@@ -10,6 +10,12 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
+import {
+  box,
+  drag,
+  dropMark,
+  pointer,
+} from "@/__tests__/helpers/reorderPointer";
 import ExamBuilder from "./ExamBuilder";
 import ScopePicker from "./ScopePicker";
 import type { ExamBuilderSource, ExamBuilderStep } from "./types";
@@ -736,22 +742,118 @@ describe("shared exam builder workflow", () => {
       screen.queryByRole("region", { name: "실제 출력 연결" }),
     ).not.toBeInTheDocument();
   });
-  it("supports keyboard dragging, cancellation and undo", async () => {
+  /*
+   * 순서 바꾸기 공용 끌기(`useReorder`) — 키보드는 Alt+↑ ↓ 한 칸(① «쪽 순서» · ④ «문제 순서»와 한 꼴),
+   * 끌기는 포인터 이벤트. 들고(Space) 화살표로 옮기던 꼴은 없앴다(원장님 2026-12-08 «하나로 합쳐»).
+   * 같은 날 «손잡이 없어도 드래그드랍가능하게» · «점 여섯개도 넣지마» — 손잡이 ⠿ 를 걷고 문항 카드 전체가 판이다.
+   */
+  const review = () => screen.getByRole("region", { name: "문항 검토" });
+  /** n번(전역 차례) 문항 카드 — 카드 전체가 끄는 판. */
+  const card = (n: number) =>
+    review().querySelector<HTMLElement>(
+      `article[data-reorder-index="${n - 1}"]`,
+    )!;
+  /** 카드의 본문 글자 — 카드의 글자에서 끈다. */
+  const cardText = (n: number) => within(card(n)).getByText(/^문항 내용/);
+  /** 검토 목록 0~800 × 0~600, 문항은 120px 마다 100px 높이(전역 번호 차례) */
+  const layoutReview = () => {
+    box(review(), 0, 0, 800, 600);
+    for (const article of within(review()).getAllByRole("article")) {
+      const index = Number(article.dataset.reorderIndex);
+      box(article, 0, 100 + index * 120, 800, 200 + index * 120);
+    }
+  };
+  it("moves by Alt+arrow keys and pointer dragging, cancels with Escape, and undoes", async () => {
     render(
       <Harness adapter={source()} initial={questions} initialStep="review" />,
     );
-    const handle = screen.getByRole("button", { name: "1번 문항 위치 이동" });
-    fireEvent.keyDown(handle, { key: " " });
-    fireEvent.keyDown(handle, { key: "ArrowDown" });
-    expect(screen.getByText("여기로 문제 이동")).toBeInTheDocument();
-    fireEvent.keyDown(handle, { key: "Escape" });
-    expect(screen.getByLabelText("문항 순서")).toHaveTextContent("a,b,c");
-    fireEvent.keyDown(handle, { key: " " });
-    fireEvent.keyDown(handle, { key: "End" });
-    fireEvent.keyDown(handle, { key: "Enter" });
-    expect(screen.getByLabelText("문항 순서")).toHaveTextContent("b,c,a");
+    const order = () => screen.getByLabelText("문항 순서");
+    expect(screen.queryByRole("button", { name: /위치 이동/ })).toBeNull();
+    expect(review().textContent).not.toMatch(/[⠿⋮]/);
+    fireEvent.keyDown(card(1), { key: " " });
+    fireEvent.keyDown(card(1), { key: "ArrowDown" });
+    expect(order()).toHaveTextContent("a,b,c");
+    // 카드 안 단추(교체 · 삭제 · ↑ ↓)에 초점이 있어도 Alt+↓ 는 그 카드를 옮긴다
+    fireEvent.keyDown(
+      within(card(1)).getByRole("button", { name: "1번 문항 아래로" }),
+      { key: "ArrowDown", altKey: true },
+    );
+    expect(order()).toHaveTextContent("b,a,c");
+    expect(
+      within(card(1)).getByRole("button", { name: "1번 문항 위로" }),
+    ).toHaveAttribute("aria-keyshortcuts", "Alt+ArrowUp");
+    expect(
+      within(card(1)).getByRole("button", { name: "1번 문항 아래로" }),
+    ).toHaveAttribute("aria-keyshortcuts", "Alt+ArrowDown");
     fireEvent.click(screen.getByRole("button", { name: "↶ 되돌리기" }));
-    expect(screen.getByLabelText("문항 순서")).toHaveTextContent("a,b,c");
+    expect(order()).toHaveTextContent("a,b,c");
+    fireEvent.keyDown(card(1), { key: "ArrowDown", altKey: true });
+    expect(order()).toHaveTextContent("b,a,c");
+    fireEvent.click(screen.getByRole("button", { name: "↶ 되돌리기" }));
+    expect(order()).toHaveTextContent("a,b,c");
+    // 끌기 — 카드의 글자에서
+    layoutReview();
+    pointer("pointerDown", cardText(1), 20, 120);
+    pointer("pointerMove", cardText(1), 20, 400); // 3번(340~440)의 아래쪽 반
+    expect(dropMark()).toHaveAttribute("data-reorder-drop", "after");
+    expect(card(1)).toHaveAttribute("data-reorder-dragging");
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(dropMark()).toBeNull();
+    pointer("pointerUp", cardText(1), 20, 400);
+    expect(order()).toHaveTextContent("a,b,c");
+    drag(cardText(1), [20, 120], [20, 400]);
+    expect(order()).toHaveTextContent("b,c,a");
+    fireEvent.click(screen.getByRole("button", { name: "↶ 되돌리기" }));
+    expect(order()).toHaveTextContent("a,b,c");
+  });
+  it("카드 안의 ↑ · 삭제를 누르면 끌지 않고 그 단추가 제 일을 한다", () => {
+    render(
+      <Harness adapter={source()} initial={questions} initialStep="review" />,
+    );
+    const order = () => screen.getByLabelText("문항 순서");
+    layoutReview();
+    const up = within(card(2)).getByRole("button", { name: "2번 문항 위로" });
+    expect(pointer("pointerDown", up, 700, 240)).toBe(true);
+    pointer("pointerMove", up, 700, 520);
+    expect(dropMark()).toBeNull();
+    expect(document.querySelector("[data-reorder-dragging]")).toBeNull();
+    pointer("pointerUp", up, 700, 520);
+    expect(order()).toHaveTextContent("a,b,c");
+    fireEvent.click(up, { detail: 1 });
+    expect(order()).toHaveTextContent("b,a,c");
+    layoutReview();
+    const remove = within(card(1)).getByRole("button", { name: "삭제" });
+    expect(pointer("pointerDown", remove, 700, 180)).toBe(true);
+    pointer("pointerMove", remove, 700, 420);
+    expect(dropMark()).toBeNull();
+    pointer("pointerUp", remove, 700, 420);
+    fireEvent.click(remove, { detail: 1 });
+    expect(order()).toHaveTextContent("a,c");
+  });
+  it("손가락 — 카드를 길게 눌러야 끌린다 · 바로 쓸면 목록 넘기기", () => {
+    vi.useFakeTimers();
+    try {
+      render(
+        <Harness adapter={source()} initial={questions} initialStep="review" />,
+      );
+      const order = () => screen.getByLabelText("문항 순서");
+      layoutReview();
+      const touch = { pointerType: "touch" } as const;
+      pointer("pointerDown", cardText(1), 20, 120, touch);
+      pointer("pointerMove", cardText(1), 20, 200, touch);
+      pointer("pointerMove", cardText(1), 20, 400, touch);
+      expect(dropMark()).toBeNull();
+      pointer("pointerUp", cardText(1), 20, 400, touch);
+      expect(order()).toHaveTextContent("a,b,c");
+      pointer("pointerDown", cardText(1), 20, 120, touch);
+      act(() => vi.advanceTimersByTime(400));
+      expect(card(1)).toHaveAttribute("data-reorder-dragging");
+      pointer("pointerMove", cardText(1), 20, 400, touch);
+      pointer("pointerUp", cardText(1), 20, 400, touch);
+      expect(order()).toHaveTextContent("b,c,a");
+    } finally {
+      vi.useRealTimers();
+    }
   });
   it("keeps one problem family per sheet when adding (D-111)", async () => {
     const sheet: Item[] = [

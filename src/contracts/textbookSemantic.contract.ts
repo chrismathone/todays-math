@@ -1,5 +1,9 @@
 import { z } from "zod";
 import {
+  textbookBookBlockSchema,
+  textbookLectureBlockSchema,
+} from "./textbookConceptFormats.contract";
+import {
   textbookIdSchema,
   textbookKeySchema,
   textbookTextSchema,
@@ -174,6 +178,28 @@ export const textbookSourceFragmentSchema: z.ZodType<TextbookSourceFragment> =
       }),
   );
 export const textbookSemanticNodeSchema = z.discriminatedUnion("kind", [
+  z
+    .strictObject({
+      kind: z.literal("lecture"),
+      block: textbookLectureBlockSchema,
+      lessonStart: z.boolean(),
+      speaker: z
+        .strictObject({
+          name: z.string().min(1).max(100),
+          speakerId: textbookIdSchema,
+          portraitAssetId: textbookIdSchema,
+          continued: z.boolean(),
+        })
+        .optional(),
+    })
+    .refine(({ block, speaker }) => (block.kind === "say") === !!speaker, {
+      path: ["speaker"],
+      message: "강의에서 말하는 블록에는 등장인물 자산이 필요합니다.",
+    }),
+  z.strictObject({
+    kind: z.literal("conceptBook"),
+    block: textbookBookBlockSchema,
+  }),
   z.strictObject({
     kind: z.literal("conceptQuestions"),
     version: z.literal(1),

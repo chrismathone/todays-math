@@ -267,6 +267,8 @@ function StudioProbe({
   onDocumentChange,
   picked,
   stepRequest,
+  restoreRequest,
+  onCropIdsChange,
   subject = "math",
 }: {
   canExport: boolean;
@@ -276,6 +278,8 @@ function StudioProbe({
   onDocumentChange?: (id?: string) => void;
   picked?: StudioProblem[];
   stepRequest?: { step: string };
+  restoreRequest?: { id: number; crops: { id: string }[] };
+  onCropIdsChange?: (ids: readonly string[] | null) => void;
   subject?: "math" | "english";
 }) {
   const [value, setValue] = useState("");
@@ -301,6 +305,12 @@ function StudioProbe({
         {picked?.map((problem) => problem.id).join(",") ?? ""}
       </span>
       <span data-testid={`studio-step-${subject}`}>{stepRequest?.step}</span>
+      {/* ④ «원본 편집»이 보낸 복원 요청 — «요청 번호:문항 id» */}
+      <span data-testid={`studio-restore-${subject}`}>
+        {restoreRequest
+          ? `${restoreRequest.id}:${restoreRequest.crops.map((crop) => crop.id).join(",")}`
+          : ""}
+      </span>
       {subject === "english" && (
         <>
           <button onClick={() => onAdd?.(englishExtractSample())}>
@@ -309,6 +319,10 @@ function StudioProbe({
           {/* 작업실이 계정에 작업을 저장한 뒤 알리는 것(`onDocumentChange`) */}
           <button onClick={() => onDocumentChange?.("en-new")}>
             영어 작업 저장 알림
+          </button>
+          {/* 작업실이 지금 작업의 문항을 알리는 것(`onCropIdsChange`) — 견본 넷 가운데 앞의 둘만 이 작업에 있다 */}
+          <button onClick={() => onCropIdsChange?.(["sample-3", "sample-4"])}>
+            영어 작업 문항 알림
           </button>
         </>
       )}
@@ -2182,6 +2196,158 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
         window.dispatchEvent(new Event("popstate"));
       });
       expect(screen.getByTestId("studio-picked-math")).toBeEmptyDOMElement();
+    });
+
+    it("영어 ④ «원본 편집» — 수학처럼 영어판 작업실 ③ 의 그 문항으로 간다. 작업에 없는 문항은 꺼진 단추에 까닭(2026-12-08)", async () => {
+      englishCloud();
+      const region = within(await openEnglishLibrary());
+      fireEvent.click(
+        await region.findByRole("button", { name: "영어 시험지 한 장 열기" }),
+      );
+      await screen.findByRole("heading", { name: "시험지 만들기" });
+      fireEvent.click(screen.getByRole("tab", { name: /문제 순서/ }));
+      const order = within(screen.getByRole("tabpanel", { name: /문제 순서/ }));
+      // 작업실이 아직 문항을 알리지 않았다 — «작업에 없다»가 아니라 «불러오는 중»
+      expect(
+        order.getByRole("button", { name: "1번 원본 편집" }),
+      ).toBeDisabled();
+      expect(
+        order.getByRole("button", { name: "1번 원본 편집" }),
+      ).toHaveAttribute("title", "자료를 불러오는 중입니다.");
+      // ④ 가 떠 있는 동안 작업실은 숨어 있다 — 숨은 채 문항을 알린다
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "영어 작업 문항 알림",
+          hidden: true,
+        }),
+      );
+      expect(
+        order.getByRole("button", { name: "1번 원본 편집" }),
+      ).toBeEnabled();
+      const missing = order.getByRole("button", { name: "3번 원본 편집" });
+      expect(missing).toBeDisabled();
+      expect(missing).toHaveAttribute(
+        "title",
+        "이 문제를 추출한 작업이 열려 있지 않습니다.",
+      );
+      fireEvent.click(order.getByRole("button", { name: "2번 원본 편집" }));
+      // 영어판 작업실로 돌아가 그 문항의 복원 요청을 받는다(③ 으로 가는 것은 작업실이 정한다)
+      expect(
+        screen.queryByRole("heading", { name: "시험지 만들기" }),
+      ).toBeNull();
+      expect(window.location.hash).toBe("#english-studio");
+      expect(screen.getByTestId("studio-restore-english")).toHaveTextContent(
+        "1:sample-4",
+      );
+      // 다른 작업을 열면 지난 요청을 새 작업에 다시 보내지 않는다
+      fireEvent.click(nav().getByRole("button", { name: "내 시험지" }));
+      const library = within(
+        await screen.findByRole("region", { name: "계정에 저장한 영어 자료" }),
+      );
+      fireEvent.click(
+        await library.findByRole("button", { name: "영진고 영어 추출 열기" }),
+      );
+      await waitFor(() =>
+        expect(screen.getByTestId("studio-document-english")).toHaveTextContent(
+          "en-work",
+        ),
+      );
+      expect(
+        screen.getByTestId("studio-restore-english"),
+      ).toBeEmptyDOMElement();
+    });
+
+    it("수학 ④ «원본 편집»의 복원 요청도 다른 작업을 열면 새 작업에 다시 보내지 않는다(2026-12-08 — 영어판에서 찾은 같은 구멍)", async () => {
+      const cloud = privateServer();
+      cloud.switchAccount("teacher-one");
+      const at = "2026-12-08T00:00:00.000Z";
+      cloud.documents.set("teacher-one:math-sheet", {
+        id: "math-sheet",
+        kind: "draft",
+        title: "수학 시험지 한 장",
+        problemCount: 1,
+        revision: 1,
+        createdAt: at,
+        updatedAt: at,
+        payload: {
+          version: 1,
+          title: "수학 시험지 한 장",
+          problems: [
+            {
+              id: "crop-old",
+              content: "1+1",
+              studioCrop: {
+                id: "crop-old",
+                sourceId: "source-a",
+                sourceLabel: "기출.pdf",
+                page: 1,
+                rect: { x: 0, y: 0, width: 1, height: 1 },
+                image: "data:image/png;base64,AA==",
+                content: "",
+                answer: "",
+                solution: "",
+                level: "secondary",
+                grade: "중2",
+                mode: "image",
+                added: true,
+              },
+            },
+          ],
+          columns: 1,
+          answers: false,
+        },
+      });
+      cloud.documents.set("teacher-one:math-work", {
+        id: "math-work",
+        kind: "extraction",
+        title: "수학 추출",
+        problemCount: 3,
+        revision: 1,
+        createdAt: at,
+        updatedAt: at,
+        payload: { data: { sources: [], crops: [] } },
+      });
+      vi.stubGlobal("fetch", (url: RequestInfo | URL, init?: RequestInit) =>
+        String(url).startsWith("/api/library/")
+          ? cloud.transport(url, init)
+          : fetchMock(url, init),
+      );
+      render(
+        <UnifiedWorkspace
+          initialData={initialData}
+          allowedMenus={ALL}
+          currentUser={{ ...user, isAdmin: true, isSuperAdmin: true }}
+          storageScope="teacher-one"
+        />,
+      );
+      fireEvent.click(nav().getByRole("button", { name: "내 시험지" }));
+      fireEvent.click(
+        await screen.findByRole("button", { name: "수학 시험지 한 장 열기" }),
+      );
+      await screen.findByRole("heading", { name: "시험지 만들기" });
+      fireEvent.click(screen.getByRole("tab", { name: /문제 순서/ }));
+      fireEvent.click(
+        within(screen.getByRole("tabpanel", { name: /문제 순서/ })).getByRole(
+          "button",
+          { name: "1번 원본 편집" },
+        ),
+      );
+      await waitFor(() =>
+        expect(screen.getByTestId("studio-restore-math")).toHaveTextContent(
+          "1:crop-old",
+        ),
+      );
+      // 다른 추출 작업을 열면 작업실이 새로 선다 — 지난 문항을 그 새 작업에 새 그림 원본으로 다시 넣지 않는다
+      fireEvent.click(nav().getByRole("button", { name: "내 시험지" }));
+      fireEvent.click(
+        await screen.findByRole("button", { name: "수학 추출 열기" }),
+      );
+      await waitFor(() =>
+        expect(screen.getByTestId("studio-document-math")).toHaveTextContent(
+          "math-work",
+        ),
+      );
+      expect(screen.getByTestId("studio-restore-math")).toBeEmptyDOMElement();
     });
 
     it("영어 문항을 담으면 ④ 가 영어 시험지로 계정에 저장되고, 담은 작업 · 주소가 따라간다", async () => {
