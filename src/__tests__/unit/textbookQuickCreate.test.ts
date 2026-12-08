@@ -102,7 +102,10 @@ const formatDeps: QuickCreateDependencies = {
 };
 const png = tinyPng(30, 40, "portrait");
 const portraitId = sha256(png);
+// 원고는 늘 시험 고정 자료(중1 01-01 승인 견본)에서 읽는다. 운영 data/ 에 중2 원고가
+// 저장되자 «중2 일곱 소단원» 시험이 그 원고를 읽어 등장인물 그림을 요구하며 깨졌다.
 const deps: QuickCreateDependencies = {
+  loadConceptFormat: formatDeps.loadConceptFormat,
   loadFigure: async () => png,
   dialogueForSection: vi.fn<
     NonNullable<QuickCreateDependencies["dialogueForSection"]>

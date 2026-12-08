@@ -59,6 +59,9 @@ const key = (u: { grade: string; chapter: string; section: string }) =>
 let png: Buffer, portraitId: string;
 /** The bundled concept scripts, exactly as prepareQuickCreateVisuals casts them. */
 const deps: QuickCreateDependencies = {
+  // 이 시험은 내장 대화 대본(conceptScriptForCast)의 측정 한도를 잰다. 운영 data/ 의 세 형식
+  // 원고를 읽으면 중2 원고가 저장된 뒤로 대본 대신 원고를 쓰다 등장인물 그림을 요구하며 깨진다.
+  loadConceptFormat: async () => () => undefined,
   loadFigure: async () => png,
   prepareVisuals: async (tx, scope) => {
     await putAsset(
