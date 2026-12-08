@@ -4,13 +4,16 @@ import path from "node:path";
 import {
   textbookConceptBookFileSchema,
   textbookConceptDialogueFileSchema,
+  textbookConceptFiguresFileSchema,
   textbookConceptLectureFileSchema,
   textbookConceptVoiceFileSchema,
+  textbookRenderedConceptFigureSchema,
   type TextbookBookBlock,
   type TextbookConceptFormat,
   type TextbookConceptFormatGrade,
   type TextbookConceptTurn,
   type TextbookLectureBlock,
+  type TextbookRenderedConceptFigure,
 } from "@/contracts/textbookConceptFormats.contract";
 import type { QuickCreateCast } from "@/contracts/textbookQuickCreate.contract";
 import { resolveTextbookCast } from "../../characters";
@@ -32,7 +35,12 @@ const schemas = {
 type Role = (typeof roles)[number];
 type VoiceIssue = "missing" | "stale" | "invalid" | "incomplete";
 type VoiceStatus = { role: Role; characterId: string; reason: VoiceIssue };
-type Check = { checkQuestions?: string[]; voiceFallbacks: VoiceStatus[] };
+type Check = {
+  checkQuestions?: string[];
+  voiceFallbacks: VoiceStatus[];
+  figures: Record<string, TextbookRenderedConceptFigure>;
+  missingFigureIds: string[];
+};
 export type LoadedConceptFormatSection = Check &
   (
     | { format: "dialogue"; turns: TextbookConceptTurn[] }
@@ -84,7 +92,7 @@ function fillNames(
   );
 }
 
-/** A request loads one grade/format file and at most the three selected voices. */
+/** A request loads one grade/format file, its grade's figures and up to three selected voices. */
 export async function loadTextbookConceptFormat(
   grade: TextbookConceptFormatGrade,
   format: TextbookConceptFormat,
@@ -97,9 +105,16 @@ export async function loadTextbookConceptFormat(
     RELEASE,
     grade,
   );
-  const source = await readOptional(path.join(dir, `${format}.json`), read);
+  const [source, figureSource] = await Promise.all([
+    readOptional(path.join(dir, `${format}.json`), read),
+    readOptional(path.join(dir, "figures.json"), read),
+  ]);
   if (source === undefined) return () => undefined;
   const file = schemas[format].parse(JSON.parse(source));
+  const figureFile =
+    figureSource === undefined
+      ? undefined
+      : textbookConceptFiguresFileSchema.parse(JSON.parse(figureSource));
   const selection =
     cast && format !== "book" ? resolveTextbookCast(cast) : undefined;
   const voices =
@@ -125,6 +140,37 @@ export async function loadTextbookConceptFormat(
       ? file.sections[sectionKey]
       : undefined;
     if (!section) return undefined;
+    const refs = new Set(
+      ("turns" in section ? section.turns : section.blocks).flatMap((block) => {
+        if (block.kind === "figure") return [block.ref];
+        if (block.kind === "board" && block.figure) return [block.figure];
+        return [];
+      }),
+    );
+    const figures: Check["figures"] = {};
+    const entry = figureFile?.sections[sectionKey];
+    if (entry?.sectionSha256 === section.sectionSha256) {
+      const seen = new Set<string>();
+      for (const { id, alt, size, svg } of entry.figures) {
+        if (!refs.has(id)) continue;
+        if (seen.has(id)) {
+          delete figures[id];
+          continue;
+        }
+        seen.add(id);
+        const parsed = textbookRenderedConceptFigureSchema.safeParse({
+          id,
+          alt,
+          size,
+          svg,
+        });
+        if (parsed.success) figures[id] = parsed.data;
+      }
+    }
+    const figureStatus = {
+      figures,
+      missingFigureIds: [...refs].filter((id) => !Object.hasOwn(figures, id)),
+    };
     const fallbacks = new Map<Role, VoiceStatus>();
     const phrases = new Map<
       Role,
@@ -176,6 +222,7 @@ export async function loadTextbookConceptFormat(
         turns,
         checkQuestions,
         voiceFallbacks: [...fallbacks.values()],
+        ...figureStatus,
       };
     }
     // The format and its file schema are selected together above.
@@ -207,12 +254,14 @@ export async function loadTextbookConceptFormat(
         blocks,
         checkQuestions,
         voiceFallbacks: [...fallbacks.values()],
+        ...figureStatus,
       };
     }
     return {
       format: "book",
       blocks: section.blocks as TextbookBookBlock[],
       voiceFallbacks: [],
+      ...figureStatus,
     };
   };
 }

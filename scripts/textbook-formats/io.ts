@@ -16,11 +16,14 @@ export const releaseDirectory = join(
   "data/textbook/concept-formats/2026-12",
 );
 
-export function runCli(url: string, main: (args: string[]) => void) {
+export async function runCli(
+  url: string,
+  main: (args: string[]) => void | Promise<void>,
+) {
   if (!process.argv[1] || resolve(process.argv[1]) !== fileURLToPath(url))
     return;
   try {
-    main(process.argv.slice(2));
+    await main(process.argv.slice(2));
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exitCode = 1;

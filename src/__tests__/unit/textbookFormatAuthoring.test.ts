@@ -1,9 +1,10 @@
 // @vitest-environment node
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { TEXTBOOK_CHARACTERS } from "@/lib/textbook/characters";
+import { conceptManuscriptWithFigure } from "../fixtures/textbookConceptFormats/2026-12/m1/withFigure";
 import {
   assembleDialoguePersona,
   readDialoguePersonas,
@@ -13,6 +14,7 @@ import { buildAuthoringBrief } from "../../../scripts/textbook-formats/brief";
 import { checkSection } from "../../../scripts/textbook-formats/checkSection";
 import { commitSection } from "../../../scripts/textbook-formats/commit";
 import {
+  readJson,
   releaseDirectory,
   writeJson,
 } from "../../../scripts/textbook-formats/io";
@@ -389,13 +391,105 @@ describe("교재 형식 집필 도구", () => {
       expect(sectionSha256(drawn)).not.toBe(sectionSha256(pending));
     });
 
-    it("그림 저장이 준비되기 전에는 그림이 든 원고를 저장하지 않는다", () => {
+    it("스펙 누락과 엔진 실패는 기존에 저장된 원고와 그림을 보존한다", async () => {
       const root = mkdtempSync(join(tmpdir(), "textbook-figure-"));
       try {
+        const options = { root, personas, leak };
+        const input = conceptManuscriptWithFigure();
+        const figure = input.figures![0]!;
         expect(
-          commitSection(section, withFigures(), [], { root, personas, leak })
-            .issues,
-        ).toContainEqual(expect.objectContaining({ code: "figure-storage" }));
+          (
+            await commitSection(
+              section,
+              { ...input, figures: [{ ...figure, spec: undefined }] },
+              [],
+              options,
+            )
+          ).issues,
+        ).toContainEqual(
+          expect.objectContaining({ code: "figure-pending", id: "f1" }),
+        );
+        expect(existsSync(join(root, "m1"))).toBe(false);
+        expect(
+          (await commitSection(section, input, [], options)).issues,
+        ).toEqual([]);
+        const file = join(root, "m1", "figures.json");
+        const original = readJson(file);
+        const failed = await commitSection(
+          section,
+          {
+            ...input,
+            figures: [{ ...figure, spec: { version: 2, extra: true } }],
+          },
+          [],
+          options,
+        );
+        expect(failed.issues).toContainEqual(
+          expect.objectContaining({
+            code: "figure-render",
+            id: "f1",
+            message: expect.stringContaining("extra"),
+          }),
+        );
+        expect(readJson(file)).toEqual(original);
+        expect(loadStoredManuscript("m1", "01-01", root).draft).toEqual(input);
+      } finally {
+        rmSync(root, { recursive: true, force: true });
+      }
+    });
+
+    it("실제 엔진 도형과 MathJax 라벨을 변환하여 저장하고 집계한다", async () => {
+      const root = mkdtempSync(join(tmpdir(), "textbook-figure-"));
+      try {
+        const input = conceptManuscriptWithFigure();
+        const sha = sectionSha256(input);
+        const result = await commitSection(section, input, [], {
+          root,
+          personas,
+          leak,
+        });
+        expect(result.issues).toEqual([]);
+        expect(result.sectionSha256).toBe(sha);
+        const file = join(root, "m1", "figures.json");
+        const saved = readJson(file);
+        const { id, size, alt, spec } = input.figures![0]!;
+        expect(saved).toEqual({
+          sections: {
+            "01-01": {
+              sectionSha256: sha,
+              figures: [
+                {
+                  id,
+                  size,
+                  alt,
+                  spec,
+                  svg: expect.stringContaining('data-label="3"'),
+                },
+              ],
+            },
+          },
+        });
+        expect(JSON.stringify(saved)).toContain("var(--tb-figure-fill)");
+        expect(JSON.stringify(saved)).toContain("var(--tb-figure-halo)");
+        expect(JSON.stringify(saved)).toContain("currentColor");
+        expect(JSON.stringify(saved)).not.toMatch(/#fff(?:fff)?/i);
+        expect(buildStatus(root, personas)).toContain("그림 1/1");
+        const stale = structuredClone(saved) as {
+          sections: Record<string, { sectionSha256: string }>;
+        };
+        stale.sections["01-01"]!.sectionSha256 = "0".repeat(64);
+        writeJson(file, stale);
+        expect(buildStatus(root, personas)).toContain("그림 0/1");
+        expect(
+          (
+            await commitSection(section, example().draft, [], {
+              root,
+              personas,
+              leak,
+            })
+          ).issues,
+        ).toEqual([]);
+        expect(readJson(file)).toEqual({ sections: {} });
       } finally {
         rmSync(root, { recursive: true, force: true });
       }
@@ -508,7 +602,7 @@ describe("교재 형식 집필 도구", () => {
     expect(count).toBe(340);
   });
 
-  it("손으로 고친 말씨를 다시 막고 뼈대 변경 시 기존 말씨와 검산을 무효화한다", () => {
+  it("손으로 고친 말씨를 다시 막고 뼈대 변경 시 기존 말씨와 검산을 무효화한다", async () => {
     const root = mkdtempSync(join(tmpdir(), "textbook-formats-"));
     try {
       const options = { root, personas, leak };
@@ -523,7 +617,7 @@ describe("교재 형식 집필 도구", () => {
         ...original.sections["01-01"],
       };
       expect(
-        commitSection(section, manuscript.draft, [voice], options)
+        (await commitSection(section, manuscript.draft, [voice], options))
           .sectionSha256,
       ).toBe(manuscript.sectionSha256);
       const directory = join(root, "m1");
@@ -545,7 +639,7 @@ describe("교재 형식 집필 도구", () => {
       file.sections["01-01"].dialogue["1"] += "!";
       writeJson(voicePath(directory, id), file);
       expect(
-        commitSection(section, manuscript.draft, [], options).issues,
+        (await commitSection(section, manuscript.draft, [], options)).issues,
       ).toContainEqual(
         expect.objectContaining({
           code: "forbidden-character",
@@ -557,12 +651,14 @@ describe("교재 형식 집필 도구", () => {
       if (block?.kind !== "text") throw new Error("본문 블록이 필요합니다.");
       block.markdown += " 기준은 약수의 수이다.";
       expect(
-        commitSection(section, changed, [voice], options).issues,
+        (await commitSection(section, changed, [voice], options)).issues,
       ).toContainEqual(expect.objectContaining({ code: "voice-section-hash" }));
       expect(loadStoredManuscript("m1", "01-01", root).sectionSha256).toBe(
         manuscript.sectionSha256,
       );
-      expect(commitSection(section, changed, [], options).issues).toEqual([]);
+      expect(
+        (await commitSection(section, changed, [], options)).issues,
+      ).toEqual([]);
       expect(readVoiceFile(directory, id)?.sections["01-01"]).toBeUndefined();
       expect(buildStatus(root, personas)).toContain(
         "대화 말씨 0/20 · 강의 말씨 0/20 | 재검산 필요",

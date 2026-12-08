@@ -1,5 +1,6 @@
-import type { TextbookBookBlock } from "@/contracts/textbookConceptFormats.contract";
+import type { TextbookSemantic } from "@/contracts/textbookSemantic.contract";
 import { renderTextbookLabel as label } from "../markdown";
+import { renderConceptFigureHtml } from "./conceptFigure";
 import { dialogueMarkdownHtml as md } from "./dialogue";
 
 function renderSieve(n: number): string {
@@ -20,7 +21,15 @@ function renderSieve(n: number): string {
   return `<figure class="tb-sieve"><div class="tb-sieve-grid">${cells.join("")}</div><figcaption>${md(`$1$부터 $${n}$까지 — 남은 수가 소수`)}</figcaption></figure>`;
 }
 
-export function renderConceptBookBlockHtml(block: TextbookBookBlock): string {
+type ConceptBook = Extract<
+  NonNullable<TextbookSemantic["node"]>,
+  { kind: "conceptBook" }
+>;
+
+export function renderConceptBookBlockHtml(
+  { block, figure }: ConceptBook,
+  placementId: string,
+): string {
   let content: string;
   switch (block.kind) {
     case "head":
@@ -47,6 +56,15 @@ export function renderConceptBookBlockHtml(block: TextbookBookBlock): string {
     case "sieve":
       content = renderSieve(block.n);
       break;
+    case "figure":
+      if (!figure) return "";
+      content = renderConceptFigureHtml(
+        figure,
+        placementId,
+        "book",
+        block.caption ? md(block.caption) : "",
+      );
+      break;
   }
   return `<div class="tb-concept-book" data-book-kind="${block.kind}">${content}</div>`;
 }
@@ -70,5 +88,5 @@ export const TEXTBOOK_CONCEPT_BOOK_CSS = `
 .tb-sieve-grid span{padding:.35mm 0;border-radius:1mm}
 .tb-sieve-crossed{color:var(--tb-format-sieve-crossed);text-decoration:line-through}
 .tb-sieve-prime{color:var(--tb-format-paper);background:var(--tb-format-accent);font-weight:700}
-.tb-sieve figcaption{margin-top:1mm;color:var(--tb-format-muted);font-size:8.5pt}
+.tb-sieve figcaption,.tb-concept-figure figcaption{margin-top:1mm;color:var(--tb-format-muted);font-size:8.5pt}
 `;

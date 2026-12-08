@@ -1,6 +1,9 @@
 import { mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import type { TextbookStoredConceptFigure } from "../../src/contracts/textbookConceptFormats.contract";
+import { renderFigureSpec } from "../../src/lib/figure/renderFigureSpec";
 import { TEXTBOOK_CHARACTERS } from "../../src/lib/textbook/characters";
+import { styleConceptFigureSvg } from "../../src/lib/textbook/conceptFigureSvg";
 import {
   readDialoguePersonas,
   type DialoguePersonas,
@@ -13,7 +16,7 @@ import {
 } from "./checkSection";
 import { readJson, releaseDirectory, runCli } from "./io";
 import { findSection, type ManifestSection } from "./manifest";
-import { sectionSha256, voiceDraftSchema } from "./schema";
+import { formats, sectionSha256, voiceDraftSchema } from "./schema";
 import {
   readManuscriptFiles,
   readVoiceFile,
@@ -28,7 +31,7 @@ type CommitOptions = {
   leak: TextbookLeakIndex;
 };
 
-export function commitSection(
+export async function commitSection(
   section: ManifestSection,
   input: unknown,
   voices: unknown[],
@@ -36,17 +39,36 @@ export function commitSection(
 ) {
   const { issues, signals, draft } = checkSection(section, input, leak);
   if (!draft || issues.length) return { issues, signals };
-  if (draft.figures?.length)
+  const pending = signals.filter(({ code }) => code === "figure-pending");
+  if (pending.length)
     return {
-      issues: [
-        {
-          code: "figure-storage",
-          message:
-            "그림이 든 원고는 그림 저장(엔진 렌더 · 보관)이 들어온 뒤에 저장합니다.",
-        },
-      ],
-      signals,
+      issues: pending,
+      signals: signals.filter(({ code }) => code !== "figure-pending"),
     };
+  const figures: TextbookStoredConceptFigure[] = [];
+  for (const { id, alt, size, spec } of draft.figures ?? []) {
+    const result = await renderFigureSpec(spec, { strict: true });
+    if (!result.ok) {
+      issues.push({ code: "figure-render", id, message: result.error });
+      continue;
+    }
+    try {
+      figures.push({
+        id,
+        alt,
+        size,
+        spec: spec!,
+        svg: styleConceptFigureSvg(result.svg),
+      });
+    } catch (error) {
+      issues.push({
+        code: "figure-render",
+        id,
+        message: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+  if (issues.length) return { issues, signals };
   const incoming = new Map<string, ReturnType<typeof voiceDraftSchema.parse>>();
   for (const source of voices) {
     const voice = voiceDraftSchema.parse(source);
@@ -138,12 +160,27 @@ export function commitSection(
     };
     files.dialogue.sections[sectionKey] = { ...stamp, turns: draft.dialogue };
     files.lecture.sections[sectionKey] = { ...stamp, blocks: draft.lecture };
-    files.book.sections[sectionKey] = { ...stamp, blocks: draft.book };
-    for (const [format, file] of Object.entries(files))
-      writes.set(join(directory, `${format}.json`), file);
+    files.book.sections[sectionKey] = {
+      ...stamp,
+      blocks: draft.book,
+      ...(figures.length && {
+        figureRequests: Object.fromEntries(
+          draft.figures!.map(({ id, request }) => [id, request]),
+        ),
+      }),
+    };
+    if (figures.length) {
+      files.figures.sections[sectionKey] = { sectionSha256: sha, figures };
+      writes.set(join(directory, "figures.json"), files.figures);
+    } else if (Object.hasOwn(files.figures.sections, sectionKey)) {
+      delete files.figures.sections[sectionKey];
+      writes.set(join(directory, "figures.json"), files.figures);
+    }
+    for (const format of formats)
+      writes.set(join(directory, `${format}.json`), files[format]);
 
-    // Stage every serializable file first. Voice changes publish before drafts so
-    // stale voices cannot attach to new text, even if a write is interrupted.
+    // Publish voices and figures before the drafts. Readers match the section
+    // hashes, even if publication is interrupted between two files.
     const staged = [...writes.entries()].map(([target, file], i) => {
       mkdirSync(dirname(target), { recursive: true });
       const temporary = join(staging, `${i}.json`);
@@ -157,12 +194,12 @@ export function commitSection(
   }
 }
 
-runCli(import.meta.url, ([grade, sectionKey, file, ...voiceFiles]) => {
+runCli(import.meta.url, async ([grade, sectionKey, file, ...voiceFiles]) => {
   if (!grade || !sectionKey || !file)
     throw new Error(
       "사용법  tsx scripts/textbook-formats/commit.ts <grade> <sectionKey> <원고.json> [<말씨.json> ...]",
     );
-  const result = commitSection(
+  const result = await commitSection(
     findSection(grade, sectionKey),
     readJson(file),
     voiceFiles.map(readJson),
