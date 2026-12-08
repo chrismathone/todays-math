@@ -21,6 +21,7 @@ import { STATUS_TONE, examLabel, formatDay, type Load } from "./englishClient";
 import s from "./EnglishLibrary.module.css";
 
 export default function EnglishLibraryView({
+  title = "내 시험지",
   exam,
   exams,
   onSelectExam,
@@ -29,6 +30,8 @@ export default function EnglishLibraryView({
   onOpen,
   onMake,
 }: {
+  /** 머리 제목 — 수학 «내 시험지»와 같은 이름(지점 계정은 «우리학원 시험지» · `workspaceLibraryLabel`). */
+  title?: string;
   exam: EnglishExam;
   exams: EnglishExam[];
   onSelectExam: (id: string) => void;
@@ -54,7 +57,7 @@ export default function EnglishLibraryView({
   return (
     <>
       <WorkspacePageHeader
-        title="내 문제 세트"
+        title={title}
         description="이 시험의 문제 세트를 찾고, 열어 검토합니다."
       />
       <EnglishExamPicker exams={exams} exam={exam} onSelect={onSelectExam} />

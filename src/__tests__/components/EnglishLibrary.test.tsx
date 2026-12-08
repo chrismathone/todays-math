@@ -1,5 +1,5 @@
 /**
- * 🔴 RED → 🟢 — «내 문제 세트» 뷰 (D-148 · 25 §1.2 · 셸 브리프 §2.4).
+ * 🔴 RED → 🟢 — «내 시험지» 뷰 (D-148 · 25 §1.2 · 셸 브리프 §2.4).
  *
  * 구현: src/components/english/EnglishLibraryView.tsx (뿌리 EnglishStudio 가 마운트)
  *
@@ -53,12 +53,12 @@ function countSetReads() {
 
 async function openLibrary(log = makeLog()) {
   render(<Harness log={log} initialView="english-library" />);
-  await screen.findByRole("heading", { name: "내 문제 세트" });
+  await screen.findByRole("heading", { name: "내 시험지" });
   await screen.findByRole("list", { name: "문제 세트 목록" });
   return log;
 }
 
-describe("[EnglishLibrary] 내 문제 세트", () => {
+describe("[EnglishLibrary] 내 시험지", () => {
   it("이 시험의 세트를 행(단추)으로 그린다 — 제목 · 문항 수 · 상태 알약", async () => {
     await openLibrary();
     const list = within(screen.getByRole("list", { name: "문제 세트 목록" }));

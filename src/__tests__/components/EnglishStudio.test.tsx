@@ -167,7 +167,7 @@ describe("[EnglishStudio] 오늘의 작업", () => {
     // 뷰를 오가도 시험 목록은 다시 읽지 않는다
     fireEvent.click(sets.getByRole("button", { name: "전체 보기" }));
     expect(currentView()).toBe("english-library");
-    await screen.findByRole("heading", { name: "내 문제 세트" });
+    await screen.findByRole("heading", { name: "내 시험지" });
     expect(
       requests.seen.filter(
         (r) => r.method === "GET" && r.url === "/api/english/exams",
@@ -544,7 +544,7 @@ describe("[EnglishStudio] 오늘의 작업", () => {
     ).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "목록" }));
     expect(
-      await screen.findByRole("heading", { name: "내 문제 세트" }),
+      await screen.findByRole("heading", { name: "내 시험지" }),
     ).toBeVisible();
   });
 

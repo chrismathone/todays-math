@@ -65,6 +65,8 @@ export type { EnglishNotice, EnglishPanelView, EnglishView } from "./views";
 
 export type EnglishStudioProps = {
   view: EnglishPanelView;
+  /** 보관함 이름 — 수학 «내 시험지»와 같은 함수(`workspaceLibraryLabel`)가 정한다(원장님 2026-12-08). */
+  libraryLabel?: string;
   allowedMenus?: WorkspaceMenu[];
   onNavigate: (view: EnglishView) => void;
   /** 셸 modal «english-exam» — 창은 여기서 그린다(셸 `<dialog>` 가 아니다) */
@@ -108,7 +110,7 @@ const HEADERS: Record<
       "새 원문부터 문항과 해설까지 만들고, 결과를 확인해 저장하세요.",
   },
   "english-library": {
-    title: "내 문제 세트",
+    title: "내 시험지",
     description: "이 시험의 문제 세트를 찾고, 열어 검토합니다.",
   },
   "english-questions": {
@@ -119,6 +121,7 @@ const HEADERS: Record<
 
 export default function EnglishStudio({
   view,
+  libraryLabel = "내 시험지",
   allowedMenus = ALL_WORKSPACE_MENUS,
   onNavigate,
   newExamOpen,
@@ -399,7 +402,10 @@ export default function EnglishStudio({
     );
   }, []);
 
-  const header = HEADERS[view];
+  const header =
+    view === "english-library"
+      ? { ...HEADERS[view], title: libraryLabel }
+      : HEADERS[view];
 
   // «새 시험 등록» 창은 목록이 «읽는 중»·«오류»여도 그린다(등록은 목록 없이도 된다 — 검토 #5).
   const newExamDialog = canSchool && newExamOpen && (
@@ -634,6 +640,7 @@ export default function EnglishStudio({
             {canLibrary && (
               <PersistentView active={view === "english-library" && !editor}>
                 <EnglishLibraryView
+                  title={libraryLabel}
                   exam={exam}
                   exams={examList}
                   onSelectExam={selectExam}

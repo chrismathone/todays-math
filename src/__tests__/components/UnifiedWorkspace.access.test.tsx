@@ -1695,7 +1695,7 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
   const ENGLISH_NAV = [
     "오늘의 작업",
     "시험지 만들기",
-    "내 문제 세트",
+    "내 시험지",
     "AI 문제 제작",
   ];
   // «문제 추출»(studio) 권한이 있으면 영어에도 금 위 공용 차례 «시험지 만들기» 다음에 선다(2026-12-07)
@@ -1703,7 +1703,7 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
     "오늘의 작업",
     "시험지 만들기",
     "문제 추출",
-    "내 문제 세트",
+    "내 시험지",
     "AI 문제 제작",
   ];
   const labels = () =>
@@ -1721,7 +1721,7 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
   it.each([
     ["english-school", "english", "오늘의 작업"],
     ["english-maker", "english-maker", "AI 문제 제작"],
-    ["english-library", "english-library", "내 문제 세트"],
+    ["english-library", "english-library", "내 시험지"],
   ] as const)(
     "opens only the allowed English menu %s even from a forbidden hash",
     async (menu, view, label) => {
@@ -1801,7 +1801,7 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
     expect(["오늘의 작업", "시험지 만들기"].map(iconOf)).toEqual(
       mathIcons.slice(0, 2),
     );
-    expect(iconOf("내 문제 세트")).toBe(mathFolder);
+    expect(iconOf("내 시험지")).toBe(mathFolder);
     // 한 제품 안에서 같은 그림이 두 번 서지 않는다(접힌 옆 메뉴는 그림만 보인다)
     const english = labels().map((name) => iconOf(name!));
     expect(new Set(english).size).toBe(english.length);
@@ -2043,7 +2043,7 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
     expect(
       within(
         screen.getByRole("navigation", { name: "작업실 메뉴" }),
-      ).queryByRole("button", { name: "내 문제 세트" }),
+      ).queryByRole("button", { name: "내 시험지" }),
     ).not.toBeInTheDocument();
   });
 
@@ -2135,7 +2135,7 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
     expect(screen.getByTestId("english-new-exam")).toHaveTextContent("true");
     expect(screen.queryByRole("dialog")).toBeNull();
 
-    fireEvent.click(nav().getByRole("button", { name: "내 문제 세트" }));
+    fireEvent.click(nav().getByRole("button", { name: "내 시험지" }));
     expect(window.location.hash).toBe("#english-library");
     expect(screen.getByTestId("english-view")).toHaveTextContent(
       "english-library",
@@ -2214,9 +2214,17 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
     // 상단 줄을 걷어 빠른 검색은 단축키로 연다(2026-10-17).
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
     const dialog = within(screen.getByRole("dialog"));
-    expect(dialog.getByRole("button", { name: "내 문제 세트" })).toBeVisible();
-    expect(dialog.getByRole("button", { name: "내 시험지" })).toBeVisible();
-    fireEvent.click(dialog.getByRole("button", { name: "내 시험지" }));
+    // 두 제품이 같은 이름을 쓰는 메뉴는 제품을 붙여 가른다(2026-12-08 «내 문제 세트 → 내 시험지 · 수학과 동일»)
+    expect(
+      dialog.getByRole("button", { name: "내 시험지 · 오늘 영어" }),
+    ).toBeVisible();
+    expect(
+      dialog.getByRole("button", { name: "시험지 만들기 · 오늘 영어" }),
+    ).toBeVisible();
+    expect(dialog.getByRole("button", { name: "AI 문제 제작" })).toBeVisible();
+    fireEvent.click(
+      dialog.getByRole("button", { name: "내 시험지 · 오늘 수학" }),
+    );
     expect(window.location.hash).toBe("#library");
     // «시험지 · 내보내기»는 옆 메뉴에 줄이 없다(원장님 2026-10-01) — 2026-10-16 전에는 메뉴가 아니던 «연산대장» 줄이
     // 그 빈자리를 메워 수가 우연히 맞았다. 이제 연산대장도 메뉴라 내보내기 하나만 뺀다.

@@ -383,8 +383,9 @@ const englishNav: NavItem[] = [
   },
   {
     id: "english-library",
-    label: "내 문제 세트",
-    short: "문제 세트",
+    // 수학과 같은 이름(원장님 2026-12-08 «내 문제 세트 → 내 시험지로 · 수학과 동일») — 지점 계정은 «우리학원 시험지»
+    label: "내 시험지",
+    short: "보관함",
     icon: "folder",
     group: "common",
   },
@@ -602,19 +603,41 @@ function UnifiedWorkspaceContent({
   const availableNav = navItemsOf[product]
     .filter((item) => can(item.id) && workspaceMenuInSidebar(menuOf(item.id)))
     .map((item) =>
-      item.id === "library" ? { ...item, label: libraryLabel } : item,
+      item.id === "library" || item.id === "english-library"
+        ? { ...item, label: libraryLabel }
+        : item,
     );
   // 금은 아래 묶음의 **첫 메뉴**에 붙는다(메뉴 id 에 박지 않는다 — 그 메뉴가 꺼진 계정에서 금이 사라졌다).
   // 위 묶음이 비어 있으면 가를 것이 없으므로 금도 없다.
   const ownStart = availableNav.some((item) => item.group === "common")
     ? availableNav.find((item) => item.group === "own")?.id
     : undefined;
-  /** 빠른 검색(Ctrl K)에는 두 제품이 다 선다 */
-  const quickNav = allNavItems
+  /**
+   * 빠른 검색(Ctrl K)에는 두 제품이 다 선다. 두 제품이 같은 이름을 쓰는 메뉴(시험지 만들기 · 문제 추출 · 내 시험지 —
+   * 원장님 2026-12-08 «수학과 동일»)는 이름 뒤에 제품을 붙여 가른다(«내 시험지 · 오늘 영어»).
+   */
+  const quickNamed = allNavItems
     .filter((item) => can(item.id))
     .map((item) =>
-      item.id === "library" ? { ...item, label: libraryLabel } : item,
+      item.id === "library" || item.id === "english-library"
+        ? { ...item, label: libraryLabel }
+        : item,
     );
+  const quickNav = quickNamed.map((item) =>
+    quickNamed.some(
+      (other) =>
+        other.label === item.label &&
+        productOf(other.id) !== productOf(item.id),
+    )
+      ? {
+          ...item,
+          label: `${item.label} · ${
+            WORKSPACE_PRODUCTS.find((entry) => entry.id === productOf(item.id))
+              ?.label ?? ""
+          }`,
+        }
+      : item,
+  );
   const englishView: EnglishPanelView =
     view && isEnglishPanelView(view) ? view : "english";
   const worksheetView =
@@ -2356,6 +2379,7 @@ function UnifiedWorkspaceContent({
                         .filter((menu) => enabledMenus.has(menu))
                         .join(",")}
                       view={englishView}
+                      libraryLabel={libraryLabel}
                       allowedMenus={allowedMenus}
                       onNavigate={navigate}
                       newExamOpen={modal === "english-exam"}
