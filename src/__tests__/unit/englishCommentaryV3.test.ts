@@ -4,10 +4,10 @@
  * 지키는 것
  * - 수학 총평 길(메타 → V3)을 영어 판으로 부른다: 호출 두 번(수학과 같다) · 두 지시문에 영어 근거와 규칙 · V3 시스템의 영어 능력 다섯.
  * - 판이 없으면(수학) 지시문이 글자 그대로다.
- * - 거르기: 영어 보고서 검증기의 주장 규칙에 걸린 문장(미확인 출처 · 비교 · 채점 기준 지어내기 · 원문 인용)을 뺀다 ·
+ * - 거르기: 영어 주장 규칙에 걸린 문장(미확인 출처 · 비교 · 채점 기준 지어내기 · 원문 인용)을 뺀다 ·
  *   등급컷 · 정답률 · 비교 칸을 지운다 · 난이도 표 행마다 근거(교사 판단 · AI 추정) · 표지.
  * - 오케스트레이터: 판 없이 영어는 여전히 «지원하지 않음» · 판이 있으면 미리 만든 메타 · 주변 비교를 읽지 않는다.
- * - 실행: 실패하면 이전 총평(옛 보고서)을 지우지 않는다 · 옛 분석 판은 AI 를 부르지 않는다.
+ * - 실행: 실패하면 지난 총평지를 지우지 않는다 · 옛 분석 판은 AI 를 부르지 않는다.
  * - 저장된 행 읽기 · 목록 상태 · 재분석 옮기기.
  */
 import { describe, expect, it, vi } from "vitest";
@@ -414,26 +414,31 @@ describe("오케스트레이터 — 과목 판", () => {
 });
 
 describe("실행 — runEnglishV3Commentary", () => {
-  const legacy = {
-    kind: "english-commentary",
-    report: { headline: "옛 보고서" },
+  const previous = {
+    overall_comment: "지난 총평",
+    [ENGLISH_V3_STAMP_KEY]: { subject: "ENGLISH", inputSignature: "지난 서명" },
   };
 
-  it("🔴 AI 가 실패하면 옛 영어 보고서를 지우지 않는다 · 실패로 돌려준다", async () => {
+  it("🔴 AI 가 실패하면 지난 총평지를 지우지 않는다 · 실패로 돌려준다", async () => {
     const err = vi.spyOn(console, "error").mockImplementation(() => {});
     const { store, rows } = memoryStore("ENGLISH", {
-      commentary: { result: legacy, errorMessage: null },
+      commentary: { result: previous, errorMessage: null },
     });
     const { llm } = scriptedLlm([new Error("메타 실패")]);
     const out = await runEnglishV3Commentary(
-      { input: input(), modelVersion: "x / prompt en-v1.6.0", userId: "u1" },
+      {
+        input: input(),
+        modelVersion: "x / prompt en-v1.6.0",
+        userId: "u1",
+        forceRegenerate: true,
+      },
       { llm, store },
     );
     err.mockRestore();
     expect(out.code).toBe("done");
     if (out.code !== "done") return;
     expect(out.data[0]).toMatchObject({ status: "failed", result: null });
-    expect(rows.get("commentary")!.result).toEqual(legacy);
+    expect(rows.get("commentary")!.result).toEqual(previous);
     expect(rows.get("commentary")!.errorMessage).toBeTruthy();
   });
 
@@ -455,20 +460,25 @@ describe("실행 — runEnglishV3Commentary", () => {
     expect(complete).not.toHaveBeenCalled();
   });
 
-  it("성공하면 같은 칸이 영어 총평지가 된다 · 서명은 지금 입력의 서명", async () => {
+  it("다시 만들기에 성공하면 같은 칸이 새 총평지가 된다 · 서명은 지금 입력의 서명", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const { store, rows } = memoryStore("ENGLISH", {
-      commentary: { result: legacy, errorMessage: null },
+      commentary: { result: previous, errorMessage: null },
     });
     const { llm } = scriptedLlm([META, V3]);
     const out = await runEnglishV3Commentary(
-      { input: input(), modelVersion: "x / prompt en-v1.6.0", userId: "u1" },
+      {
+        input: input(),
+        modelVersion: "x / prompt en-v1.6.0",
+        userId: "u1",
+        forceRegenerate: true,
+      },
       { llm, store },
     );
     warn.mockRestore();
     expect(out.code === "done" && out.data[0]!.status).toBe("completed");
     const saved = rows.get("commentary")!.result as Record<string, unknown>;
-    expect(saved.kind).toBeUndefined();
+    expect(saved.overall_comment).not.toBe("지난 총평");
     expect(
       (saved[ENGLISH_V3_STAMP_KEY] as { inputSignature: string })
         .inputSignature,
@@ -481,10 +491,9 @@ describe("저장된 행 읽기 · 목록 · 재분석 옮기기", () => {
     overall_comment: "총평",
     [ENGLISH_V3_STAMP_KEY]: { subject: "ENGLISH", inputSignature: "s" },
   };
-  it("표지가 있어야 영어 총평지 — 수학 꼴 · 옛 보고서는 아니다", () => {
+  it("표지가 있어야 영어 총평지 — 수학 꼴은 아니다", () => {
     expect(readEnglishV3Commentary(sheet)).not.toBeNull();
     expect(readEnglishV3Commentary({ overall_comment: "수학 꼴" })).toBeNull();
-    expect(readEnglishV3Commentary({ kind: "english-commentary" })).toBeNull();
   });
   it("목록: 총평지는 «있음» · 첫머리 · 실패 기록이면 «실패»(행은 실린다)", () => {
     expect(
@@ -493,8 +502,19 @@ describe("저장된 행 읽기 · 목록 · 재분석 옮기기", () => {
     expect(
       englishCommentaryListState({ result: sheet, errorMessage: "x" }),
     ).toMatchObject({ state: "failed", result: sheet });
+    // 표지 없는 행은 «없음» — 행은 실린다
+    expect(
+      englishCommentaryListState({
+        result: { overall_comment: "수학 꼴" },
+        errorMessage: null,
+      }),
+    ).toMatchObject({ state: "none", overallComment: null });
+    expect(englishCommentaryListState(null)).toMatchObject({ state: "none" });
   });
-  it("재분석: 총평지도 옮긴다(옮긴 표시)", () => {
+  it("재분석: 총평지만 옮긴다(옮긴 표시) · 표지 없는 행은 옮기지 않는다", () => {
+    expect(
+      migrateEnglishCommentaryForReanalysis({ overall_comment: "x" }, "old"),
+    ).toBeNull();
     const moved = migrateEnglishCommentaryForReanalysis(
       sheet,
       "old",

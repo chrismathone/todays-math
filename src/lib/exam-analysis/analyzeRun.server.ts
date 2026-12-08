@@ -67,8 +67,8 @@ export type ExamAnalysisProfile = {
   carryPrior?: (prior: unknown, next: AnalyzedQuestion) => AnalyzedQuestion;
   /**
    * 재분석 — 옛 분석의 총평 행(`commentary`)을 새 분석으로 옮길 꼴을 돌려준다. null 이면 옮기지 않는다.
-   * 수학은 두지 않는다(총평 본문은 옛 문항 기준이라 옮기지 않는다 — mathlab 그대로). 영어는 mathlab 영어 갈래처럼
-   * 유효한 문서만 «이전 근거» 표시와 함께 옮긴다(`english/commentary/migrate.ts`).
+   * 수학은 두지 않는다(총평 본문은 옛 문항 기준이라 옮기지 않는다 — mathlab 그대로). 영어는 영어 총평지(표지 있는 행)만
+   * «이전 근거» 표시와 함께 옮긴다(`english/commentary/migrate.ts`).
    */
   carryCommentary?: (
     previousResult: unknown,

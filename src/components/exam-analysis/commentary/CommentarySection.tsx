@@ -162,8 +162,6 @@ export interface CommentarySubjectView {
   fixHint: string;
   /** 알림 줄 뒤에 그릴 과목의 알림 */
   notices?: ReactNode;
-  /** 총평지가 아직 없을 때 띠 안에 그릴 것(옛 보고서) */
-  fallback?: ReactNode;
 }
 
 export function CommentarySection({
@@ -624,7 +622,6 @@ export function CommentarySection({
         {progress}
         {notices}
         {subject?.notices}
-        {!loading && subject?.fallback}
       </section>
     );
   }

@@ -4,7 +4,7 @@
  * 2026-12-09 «영어 총평도 수학급으로»: 수학 총평 길(메타 → V3)에 영어 판을 얹어 부른다.
  * 지키는 것: 영어 시험지만(수학 시험지는 404 · 수학 총평 라우트는 영어 시험지를 404) · 호출은 수학과 같은 두 번 ·
  * 같은 표에 영어 총평지(표지)로 저장 · 시험지 한 장 · 목록이 «있음» · 있는 총평지는 다시 부르지 않는다(다시 만들기는 부른다) ·
- * 🔴 실패하면 옛 영어 보고서를 지우지 않는다 · 목록은 «실패» · 준비 안 되면 400(AI 안 부름) ·
+ * 🔴 실패하면 지난 총평지를 지우지 않는다 · 목록은 «실패» · 준비 안 되면 400(AI 안 부름) ·
  * 재분석 때 총평지가 새 분석으로 옮겨진다 · 사용량이 분석 행에 쌓인다 · 영어 템플릿 라우트는 영어 시험지만.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -175,9 +175,10 @@ const V3 = JSON.stringify({
     { question_number: "서술형1", analysis_short: "조건 영작" },
   ],
 });
-const legacy = {
-  kind: "english-commentary",
-  report: { headline: "옛 보고서" },
+/** 지난 영어 총평지(표지 있는 행) */
+const previous = {
+  overall_comment: "지난 총평",
+  _subject: { subject: "ENGLISH", inputSignature: "지난 서명" },
 };
 const claudeReply = (text: string) => ({
   text,
@@ -311,12 +312,12 @@ describe("영어 총평 만들기", () => {
     expect(h.callClaude).not.toHaveBeenCalled();
   });
 
-  it("🔴 AI 가 실패하면 옛 영어 보고서를 지우지 않는다 · 실패로 돌려준다 · 목록은 «실패»", async () => {
+  it("🔴 다시 만들기에서 AI 가 실패하면 지난 총평지를 지우지 않는다 · 실패로 돌려준다 · 목록은 «실패»", async () => {
     h.tables.extension.push({
       id: "x1",
       analysisId: "aE",
       agentType: "commentary",
-      result: legacy,
+      result: previous,
       errorMessage: null,
       lastRunBy: users.teacher,
       lastRunAt: t0,
@@ -324,13 +325,13 @@ describe("영어 총평 만들기", () => {
     });
     h.callClaude.mockRejectedValue(new Error("전송 실패"));
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
-    const body = await (await generate()).json();
+    const body = await (await generate("pE", { forceRegenerate: true })).json();
     spy.mockRestore();
     expect(body.data[0]).toMatchObject({ status: "failed", result: null });
     const row = h.tables.extension.find(
       (e) => e.analysisId === "aE" && e.agentType === "commentary",
     )!;
-    expect(row.result).toEqual(legacy);
+    expect(row.result).toEqual(previous);
     expect(row.errorMessage).toBeTruthy();
     const list = await (
       await englishList.GET(req("GET", "/api/exam-analysis/english"))

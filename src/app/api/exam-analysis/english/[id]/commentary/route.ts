@@ -32,10 +32,10 @@ const bodySchema = z.object({ forceRegenerate: z.boolean().default(false) });
 /**
  * POST /api/exam-analysis/english/[id]/commentary — 영어 총평지(V3) 만들기(처음 · 다시). 원장님 2026-12-09 «영어 총평도 수학급으로».
  * 수학 총평 길(확장 분석의 commentary — `runExtendedAnalysis`)에 영어 판(`english/commentary/v3.ts`)을 얹어 부른다.
- * 저장은 수학 총평과 같은 칸(`mathlab_exam_analysis_extension` · agentType 'commentary') — 옛 영어 보고서가 있던 칸을
- * 성공했을 때만 새 총평지로 바꾼다(실패하면 옛 글은 남고 실패 기록만). 응답 꼴은 수학 확장 분석과 같다
+ * 저장은 수학 총평과 같은 칸(`mathlab_exam_analysis_extension` · agentType 'commentary') — 지난 총평지가 있으면
+ * 성공했을 때만 새 총평지로 바꾼다(실패하면 지난 글은 남고 실패 기록만). 응답 꼴은 수학 확장 분석과 같다
  * (`{ data: [{ agentType: 'commentary', status, result, error? }] }` — 화면은 `readCommentaryOutcome`).
- * `forceRegenerate` 가 아니면 이미 있는 영어 총평지를 돌려준다(AI 안 부름 — 수학과 같다). 옛 영어 보고서는 «있음»이 아니다.
+ * `forceRegenerate` 가 아니면 이미 있는 영어 총평지를 돌려준다(AI 안 부름 — 수학과 같다).
  */
 async function handlePost(request: Request, { params }: Params) {
   const { actor, response } = await examAnalysisActor(request);
