@@ -825,57 +825,139 @@ function ConfidenceRow({ qs }: { qs: readonly AQ[] }) {
   const avg = avgConfidence(qs);
   const tone = confTone(avg);
   return (
-    <div className={b.confRow}>
-      <span>AI 분석 신뢰도</span>
-      <Help title="AI 분석 신뢰도">
-        <p>
-          <strong>신뢰도란?</strong>
-        </p>
-        <p>
-          AI가 각 문항의 <strong>메타데이터(난이도·유형·단원·배점)</strong>를
-          판별하면서 <strong>스스로 매긴</strong> 확신도의 평균입니다.
-        </p>
-        <p>
-          정답과 대조해 측정한 정확도가 <strong>아니므로</strong>, 이 수치가
-          높다고 분석이 맞다는 보장은 아닙니다.{" "}
-          <strong>어느 문항부터 검토할지 고를 때</strong> 쓰세요 — 난이도·단원은
-          문항별로 직접 교정할 수 있습니다.
-        </p>
-        <p>
-          <strong>신뢰도가 낮아지는 경우:</strong>
-        </p>
-        <ul>
-          <li>문항 텍스트가 불명확하거나 스캔 품질이 낮음</li>
-          <li>비정형적인 문제 유형이나 출제 형식</li>
-          <li>교육과정에 없는 내용이 포함됨</li>
-          <li>배점이 추정값인 경우 (시험지에 점수 표기 누락)</li>
-          <li>출제범위 외 단원이 의심되는 경우</li>
-        </ul>
-      </Help>
-      <b className={b.confValue} data-tone={tone}>
-        {avg}%
-      </b>
-      <span className={b.confMsg}>
-        {tone === "high"
-          ? "분석 결과를 신뢰할 수 있습니다."
-          : tone === "mid"
-            ? "대부분 신뢰할 수 있습니다."
-            : "일부 문항의 정확도가 낮습니다."}
-      </span>
-      <span className={b.confLegend}>
-        <span>
-          <i data-tone="high" />
-          90%+
+    <section className={b.confBox}>
+      <div className={b.confRow}>
+        <span>AI 분석 신뢰도</span>
+        <Help title="AI 분석 신뢰도">
+          <p>
+            <strong>신뢰도란?</strong>
+          </p>
+          <p>
+            AI가 각 문항의 <strong>메타데이터(난이도·유형·단원·배점)</strong>를
+            판별하면서 <strong>스스로 매긴</strong> 확신도의 평균입니다.
+          </p>
+          <p>
+            정답과 대조해 측정한 정확도가 <strong>아니므로</strong>, 이 수치가
+            높다고 분석이 맞다는 보장은 아닙니다.{" "}
+            <strong>어느 문항부터 검토할지 고를 때</strong> 쓰세요 —
+            난이도·단원은 문항별로 직접 교정할 수 있습니다.
+          </p>
+          <p>
+            <strong>신뢰도가 낮아지는 경우:</strong>
+          </p>
+          <ul>
+            <li>문항 텍스트가 불명확하거나 스캔 품질이 낮음</li>
+            <li>비정형적인 문제 유형이나 출제 형식</li>
+            <li>교육과정에 없는 내용이 포함됨</li>
+            <li>배점이 추정값인 경우 (시험지에 점수 표기 누락)</li>
+            <li>출제범위 외 단원이 의심되는 경우</li>
+          </ul>
+        </Help>
+        <b className={b.confValue} data-tone={tone}>
+          {avg}%
+        </b>
+        <span className={b.confMsg}>
+          {tone === "high"
+            ? "분석 결과를 신뢰할 수 있습니다."
+            : tone === "mid"
+              ? "대부분 신뢰할 수 있습니다."
+              : "일부 문항의 정확도가 낮습니다."}
         </span>
-        <span>
-          <i data-tone="mid" />
-          70-89%
+      </div>
+      <ConfidenceBands qs={qs} />
+    </section>
+  );
+}
+
+/**
+ * 신뢰도 구간 — 막대 하나에 구간 셋, 이 시험지의 자리 표지, 구간마다 까닭 · 신뢰 정도 · 이 시험지 문항 수
+ * (원장님 2026-12-08 «신뢰도 막대 구간을 넣고, 이 시험지의 신뢰도가 어디인지 막대에서 표시하고 막대별 신뢰도
+ * 구간의 이유와 신뢰정도를 표현»). 구간은 지금 색 기준(90 · 70) 그대로. 막대의 칸은 같은 폭이고, 표지는
+ * 제 구간 안에서 값 비율로 선다(0~70 · 70~90 · 90~100 — 높음 구간이 좁아 글이 안 들어가지 않게).
+ */
+const CONF_BANDS = [
+  {
+    tone: "low",
+    range: "70% 미만",
+    trust: "신뢰 낮음",
+    reason:
+      "글이 흐리거나 형식이 낯설거나 배점 표기가 없어 AI 가 여러 문항을 확신하지 못했습니다. 문항마다 직접 확인한 뒤 쓰세요.",
+    lo: 0,
+    hi: 70,
+  },
+  {
+    tone: "mid",
+    range: "70~89%",
+    trust: "신뢰 보통",
+    reason:
+      "대부분은 판별했지만 일부 문항의 단원 · 유형 · 배점이 불확실합니다. 문항 표에서 신뢰도가 낮은 문항부터 확인하세요.",
+    lo: 70,
+    hi: 90,
+  },
+  {
+    tone: "high",
+    range: "90% 이상",
+    trust: "신뢰 높음",
+    reason:
+      "글이 선명하고 출제 형식이 표준적이라 AI 가 거의 모든 문항을 확신했습니다. 정답과 대조한 정확도는 아니니 눈에 띄는 문항만 확인하세요.",
+    lo: 90,
+    hi: 100,
+  },
+] as const;
+
+function ConfidenceBands({ qs }: { qs: readonly AQ[] }) {
+  const avg = avgConfidence(qs);
+  const tone = confTone(avg);
+  const at = CONF_BANDS.findIndex((band) => band.tone === tone);
+  const band = CONF_BANDS[at]!;
+  const within = Math.min(
+    1,
+    Math.max(0, (avg - band.lo) / (band.hi - band.lo)),
+  );
+  const left = ((at + within) / CONF_BANDS.length) * 100;
+  const counts = CONF_BANDS.map(
+    (bd) =>
+      qs.filter((q) => confTone(Math.round(q.conf * 100)) === bd.tone).length,
+  );
+  return (
+    <div className={b.confBands}>
+      <div
+        className={b.confBar}
+        role="img"
+        aria-label={`AI 분석 신뢰도 구간 — 이 시험지 ${avg}%, ${band.trust.replace("신뢰 ", "")} 구간`}
+      >
+        {CONF_BANDS.map((bd) => (
+          <span
+            key={bd.tone}
+            data-tone={bd.tone}
+            data-current={bd.tone === tone || undefined}
+          />
+        ))}
+        <span
+          className={b.confMarker}
+          data-conf-marker
+          data-band={tone}
+          style={{ left: `${left}%` }}
+        >
+          <b>이 시험지 {avg}%</b>
         </span>
-        <span>
-          <i data-tone="low" />
-          &lt;70%
-        </span>
-      </span>
+      </div>
+      <ul className={b.confBandList} aria-label="신뢰도 구간별 뜻">
+        {CONF_BANDS.map((bd, i) => (
+          <li
+            key={bd.tone}
+            data-band={bd.tone}
+            data-current={bd.tone === tone || undefined}
+          >
+            <strong>
+              <i data-tone={bd.tone} />
+              {bd.range} · {bd.trust}
+            </strong>
+            <p>{bd.reason}</p>
+            <small>이 시험지 {counts[i]}문항</small>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

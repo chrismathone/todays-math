@@ -664,16 +664,20 @@
   transform: rotate(180deg);
 }
 
-/* ───────── ① 신뢰도 줄 ───────── */
+/* ───────── ① 신뢰도 줄 · 구간 막대 ───────── */
+.confBox {
+  display: grid;
+  gap: 14px;
+  padding: 12px 14px 14px;
+  border: 1px solid var(--ba-line);
+  border-radius: 10px;
+  background: var(--learn-surface);
+}
 .confRow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 12px;
-  padding: 12px 14px;
-  border: 1px solid var(--ba-line);
-  border-radius: 10px;
-  background: var(--learn-surface);
   font-size: 14px;
 }
 .confRow > span:first-child {
@@ -695,30 +699,113 @@
   color: var(--ba-faint);
   font-size: 12px;
 }
-.confLegend {
-  display: flex;
-  gap: 12px;
-  margin-left: auto;
+.confBands {
+  display: grid;
+  gap: 10px;
+}
+/* 같은 폭 세 칸 — 이 시험지 구간만 진하게, 나머지는 옅게 */
+.confBar {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  height: 10px;
+  margin-top: 26px;
+}
+.confBar > span[data-tone] {
+  border-radius: 3px;
+  opacity: 0.3;
+}
+.confBar > span[data-current] {
+  opacity: 1;
+}
+.confBar > span[data-tone="low"] {
+  background: var(--learn-danger);
+}
+.confBar > span[data-tone="mid"] {
+  background: var(--learn-warning);
+}
+.confBar > span[data-tone="high"] {
+  background: var(--learn-done);
+}
+/* 이 시험지 자리 — 막대 위 세로 금과 값 */
+.confMarker {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--learn-ink);
+}
+.confMarker b {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 750;
+  color: var(--learn-ink);
+}
+.confMarker[data-band="low"] b {
+  transform: translateX(-10%);
+}
+.confMarker[data-band="high"] b {
+  transform: translateX(-90%);
+}
+.confBandList {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.confBandList li {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--ba-line);
+  border-radius: 8px;
+  color: var(--ba-faint);
   font-size: 12px;
 }
-.confLegend span {
+.confBandList li[data-current] {
+  border-color: var(--learn-ink);
+  color: var(--learn-ink);
+}
+.confBandList strong {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
+  font-size: 13px;
 }
-.confLegend i {
+.confBandList p {
+  margin: 0;
+  line-height: 1.5;
+}
+.confBandList small {
+  font-weight: 650;
+}
+.confBandList i {
   width: 8px;
   height: 8px;
   border-radius: 50%;
 }
-.confLegend i[data-tone="high"] {
+.confBandList i[data-tone="high"] {
   background: var(--learn-done);
 }
-.confLegend i[data-tone="mid"] {
+.confBandList i[data-tone="mid"] {
   background: var(--learn-warning);
 }
-.confLegend i[data-tone="low"] {
+.confBandList i[data-tone="low"] {
   background: var(--learn-danger);
+}
+@media (max-width: 720px) {
+  .confBandList {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* ───────── ②③ 도넛 · 레이더 ───────── */

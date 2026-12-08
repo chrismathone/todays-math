@@ -384,6 +384,34 @@ describe("시험지 한 장", () => {
     expect(screen.getByText("prompt v1.6.0")).toBeInTheDocument();
   });
 
+  it("🔴 신뢰도 막대 — 구간 셋(까닭 · 신뢰 정도 · 이 시험지의 문항 수)과 이 시험지 자리 표지(원장님 2026-12-08)", async () => {
+    await openPaper(detail());
+    const bar = screen.getByRole("img", { name: /AI 분석 신뢰도 구간/ });
+    expect(bar).toHaveAccessibleName(
+      "AI 분석 신뢰도 구간 — 이 시험지 90%, 높음 구간",
+    );
+    const marker = bar.querySelector("[data-conf-marker]")!;
+    expect(marker).toHaveAttribute("data-band", "high");
+    const bands = screen.getByRole("list", { name: "신뢰도 구간별 뜻" });
+    const items = within(bands).getAllByRole("listitem");
+    expect(items.map((i) => i.getAttribute("data-band"))).toEqual([
+      "low",
+      "mid",
+      "high",
+    ]);
+    expect(items[0]).toHaveTextContent("70% 미만");
+    expect(items[0]).toHaveTextContent("신뢰 낮음");
+    expect(items[1]).toHaveTextContent("70~89%");
+    expect(items[1]).toHaveTextContent("신뢰 보통");
+    expect(items[2]).toHaveTextContent("90% 이상");
+    expect(items[2]).toHaveTextContent("신뢰 높음");
+    // 이 시험지의 자리 구간만 표지 · 구간마다 이 시험지 문항 수
+    expect(items[2]).toHaveAttribute("data-current");
+    expect(items[0]).not.toHaveAttribute("data-current");
+    expect(items[2]).toHaveTextContent("이 시험지 2문항");
+    expect(items[0]).toHaveTextContent("이 시험지 0문항");
+  });
+
   it("AI 코멘트 — 코멘트가 있는 문항 전부", async () => {
     await openPaper(
       detail({
