@@ -2,15 +2,27 @@ import { MarkdownRenderer } from "@/components/math/MarkdownRenderer";
 import { practiceProblemList } from "@/lib/math/practiceProblemLayout";
 import styles from "./practice-problem-text.module.css";
 
-/** One shared reading layout for elementary, middle and completed-stage replay. */
-export function PracticeProblemText({ content }: { content: string }) {
+/**
+ * One shared reading layout for elementary, middle and completed-stage replay.
+ * `emphasizeNegation` — 발문 부정어의 굵은 밑줄(`ProblemContent` 가 넘긴다 · 규칙은 `lib/promptNegation.ts`).
+ */
+export function PracticeProblemText({
+  content,
+  emphasizeNegation = false,
+}: {
+  content: string;
+  emphasizeNegation?: boolean;
+}) {
   const list = practiceProblemList(content);
   return (
     <div className={styles.content} data-practice-problem-text>
       {list ? (
         <>
           {list.introduction ? (
-            <MarkdownRenderer content={list.introduction} />
+            <MarkdownRenderer
+              content={list.introduction}
+              emphasizeNegation={emphasizeNegation}
+            />
           ) : null}
           <ul
             className={`${styles.items} ${list.compact ? styles.compact : ""}`}
@@ -25,7 +37,10 @@ export function PracticeProblemText({ content }: { content: string }) {
           </ul>
         </>
       ) : (
-        <MarkdownRenderer content={content} />
+        <MarkdownRenderer
+          content={content}
+          emphasizeNegation={emphasizeNegation}
+        />
       )}
     </div>
   );

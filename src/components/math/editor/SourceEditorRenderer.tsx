@@ -20,6 +20,11 @@ import {
   type FigBox,
 } from "./figureLayout";
 import { SourceFigureSvg } from "./SourceFigureSvg";
+import { remarkNegationEmphasis } from "../remarkNativeContent";
+
+const REMARK_PLUGINS = [remarkGfm, remarkBreaks];
+/** 발문 부정어의 굵은 밑줄 — 지면(`MarkdownRenderer`)과 같은 플러그인 · 같은 규칙(상자 · 보기 줄은 건너뛴다) */
+const REMARK_PLUGINS_NEGATION = [...REMARK_PLUGINS, remarkNegationEmphasis];
 
 /**
  * Korean math content renderer.
@@ -110,6 +115,12 @@ export interface MarkdownRendererProps {
   isFigureEditable?: (index: number) => boolean;
   /** Lossless math/figure metadata for the visual document editor. */
   editorTokens?: boolean;
+  /**
+   * 발문 부정어의 굵은 밑줄(원장님 2026-12-08 — 규칙은 `lib/promptNegation.ts`). **읽기 보기(`SourceEditorDisplay`)만 켠다** —
+   * 고치는 칸(`SourceMathTextEditor`)은 이 렌더러의 DOM 으로 편집 문서를 세우므로(`prepareVisualDocument`) 켜면 굵은 글이
+   * 저장 원문에 들어간다. 그래서 편집기 속성(`MathTextEditorProps`)에서는 뺐다.
+   */
+  emphasizeNegation?: boolean;
 }
 
 const SIZE_STYLE: Record<NonNullable<DiagramSvgItem["size"]>, string> = {
@@ -607,6 +618,7 @@ const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
   onFigureClick,
   isFigureEditable,
   editorTokens,
+  emphasizeNegation = false,
 }) => {
   // Stage −1 (트랙 46): 〈보기〉 배치 — 지면과 **같은 규칙**(`layoutQuotedBoxes`)으로 열 수와 칸을 정한다.
   // 적힌 `<보기:cols=N>` → 칸마다 그림 하나인 상자는 원본 그림 자리 → 1열. 여러 열이면 머리를 정본으로
@@ -890,7 +902,9 @@ const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
   return (
     <Tag className={wrapperClass} ref={preserveVisualMathCopy}>
       <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkBreaks]}
+        remarkPlugins={
+          emphasizeNegation ? REMARK_PLUGINS_NEGATION : REMARK_PLUGINS
+        }
         rehypePlugins={[rehypeRaw]}
         // react-markdown 의 기본 urlTransform 은 보안상 `data:` URI 를 *제거* →
         // src="" 가 됨. 우리 크롭 이미지(작품·도형)는 cropPageImageData 가 만든
