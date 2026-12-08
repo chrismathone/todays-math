@@ -4883,6 +4883,1522 @@
           "markdown": "$\\overline{BC}$의 길이의 제곱을 구하려면 $B$ 쪽 조각 $\\overline{BH}$를 빗변 전체와 곱해요. $\\overline{BC}^2=16\\times25=400$이고 $20^2=400$, 길이는 양수이니 $\\overline{BC}=20$이에요. $25:20=20:16$도 맞고, 넓이로도 빗변 $\\overline{AB}$와 높이 $\\overline{CH}$, 변 $\\overline{AC}$와 $\\overline{BC}$를 짝지어 $\\frac{1}{2}\\times25\\times12=\\frac{1}{2}\\times15\\times20=150$이에요. 한 삼각형의 한 예각과 같은 각이 다른 삼각형에도 있으면 두 직각삼각형은 $\\mathrm{AA}$ 닮음이에요."
         }
       ]
+    },
+    "03-01": {
+      "sectionSha256": "af1473520d0160f7c37da6054091991b469a17e4befb77a0d2a597b9a371144b",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "미지수가 두 개인 방정식은 해가 몇 개일까?",
+          "covers": [],
+          "markdown": "농구 경기에서 한 선수가 $2$점 슛과 $3$점 슛을 하나 이상씩, 모두 $8$개 넣었어. $2$점 슛을 $x$개, $3$점 슛을 $y$개($x$, $y$는 자연수)라 하면 어떤 식을 세울 수 있을까?"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "미지수가 두 개인 방정식은 해가 몇 개일까?",
+          "covers": [],
+          "markdown": "$x+y=8$이요. 그런데 모르는 수가 $x$와 $y$ 두 개예요."
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "미지수가 두 개인 방정식은 해가 몇 개일까?",
+          "covers": [
+            "m2-03-01-c1",
+            "m2-03-01-c6"
+          ],
+          "markdown": "$x+y=8$처럼 미지수가 두 개이고 차수가 $1$인 방정식이 바로 **미지수가 $2$개인 일차방정식**이야. 모든 항을 좌변으로 옮겨 정리하면 $ax+by+c=0$ 꼴이 되는데, $a$와 $b$가 둘 다 $0$이 아니어야 해."
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "미지수가 두 개인 방정식은 해가 몇 개일까?",
+          "covers": [],
+          "markdown": "미지수가 두 개니까 이차방정식이라고 해야 하지 않아요?"
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "미지수가 두 개인 방정식은 해가 몇 개일까?",
+          "covers": [
+            "m2-03-01-o2",
+            "m2-03-01-xc6",
+            "m2-03-01-xo16"
+          ],
+          "markdown": "차수는 미지수의 개수가 아니라 각 항의 차수 가운데 가장 큰 것으로 정해. $x+y=8$은 두 항이 모두 차수 $1$이니 일차방정식이야. $x^2+3y=10$은 $x^2$의 차수가 $2$라서 일차방정식이 아니고, $\\frac{3}{x}+y=4$처럼 분모에 미지수가 있는 식도 아니야. 하지만 $\\frac{x}{3}+y=4$는 $x$에 $\\frac{1}{3}$을 곱한 일차항이라 일차방정식이지."
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "미지수가 두 개인 방정식은 해가 몇 개일까?",
+          "covers": [],
+          "markdown": "$x+2y=x+2y+3$은 $x$와 $y$가 다 적혀 있으니까 미지수가 $2$개인 일차방정식이죠?"
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "thinking",
+          "purpose": "correction",
+          "lessonTitle": "미지수가 두 개인 방정식은 해가 몇 개일까?",
+          "covers": [
+            "m2-03-01-o4",
+            "m2-03-01-xc17",
+            "m2-03-01-xc7"
+          ],
+          "markdown": "정리하면 $0=3$이 되어 미지수가 모두 사라져. 적힌 문자가 아니라 정리한 식을 봐야 해. $5x-y=5x+2$도 정리하면 $-y-2=0$으로 $x$의 계수가 $0$이 되니까 미지수가 $y$ 하나뿐이야. 그래서 $a$와 $b$가 모두 $0$이 아니라는 조건이 붙어."
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "미지수가 두 개인 방정식은 해가 몇 개일까?",
+          "covers": [
+            "m2-03-01-c2",
+            "m2-03-01-xc1",
+            "m2-03-01-xc2"
+          ],
+          "markdown": "이제 해를 보자. $x+y=8$에 $x=6$, $y=2$를 넣으면 $6+2=8$로 참이야. 이렇게 넣었을 때 등식이 참이 되는 $x$, $y$의 값이나 그 순서쌍 $(6,\\ 2)$가 이 방정식의 해야. 순서쌍 $(x,\\ y)$에는 앞에 $x$의 값, 뒤에 $y$의 값을 써."
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "미지수가 두 개인 방정식은 해가 몇 개일까?",
+          "covers": [],
+          "markdown": "$x$만 먼저 정해도 $y$가 나와요?"
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "미지수가 두 개인 방정식은 해가 몇 개일까?",
+          "covers": [
+            "m2-03-01-o1",
+            "m2-03-01-a1",
+            "m2-03-01-xc3"
+          ],
+          "markdown": "그럼. $x=6$으로 정하면 $6+y=8$처럼 미지수가 $y$ 하나뿐인 일차방정식이 되어 $y=2$ 하나로 정해져. 그래서 $x$의 값 하나만 구해서는 해를 구한 게 아니야. 해는 $x$와 $y$의 값의 짝이니 $(6,\\ 2)$처럼 함께 써야 해."
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "미지수가 두 개인 방정식은 해가 몇 개일까?",
+          "covers": [],
+          "markdown": "$x+y=8$의 해는 모두 몇 개예요?"
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "미지수가 두 개인 방정식은 해가 몇 개일까?",
+          "covers": [
+            "m2-03-01-c9",
+            "m2-03-01-xo4",
+            "m2-03-01-xo15"
+          ],
+          "markdown": "슛 상황을 잠시 떠나 방정식 $x+y=8$ 자체만 보자. $x$, $y$가 어떤 수라도 된다면 $(10,\\ -2)$도, $(2.5,\\ 5.5)$도 해야. $x$를 정할 때마다 $y$가 하나씩 나오니 해는 무수히 많아. 그런데 슛의 개수는 자연수여야 하지. 수의 범위를 자연수로 정하면 해가 유한 개일 수 있어."
+        },
+        {
+          "turnId": 13,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "미지수가 두 개인 방정식은 해가 몇 개일까?",
+          "covers": [],
+          "markdown": "**미지수가 $2$개인 일차방정식의 해**\n\n$x+y=8$\n\n$x$, $y$는 자연수",
+          "figure": "f1"
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "미지수가 두 개인 방정식은 해가 몇 개일까?",
+          "covers": [],
+          "markdown": "$x$에 $1$부터 차례로 넣으면 $x=7$일 때 $y=1$이에요. $x=8$이면 $y=0$이라 자연수가 아니고요."
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "미지수가 두 개인 방정식은 해가 몇 개일까?",
+          "covers": [
+            "m2-03-01-c3",
+            "m2-03-01-xc4",
+            "m2-03-01-xc18"
+          ],
+          "markdown": "그래서 자연수 해는 표에 있는 $7$개야. $x$에 차례로 넣어 표를 만들면 하나도 빠뜨리지 않지. 일차방정식을 푼다는 건 이렇게 해가 되는 순서쌍을 빠짐없이 모두 찾는 일이야."
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "두 방정식을 함께 참으로 만드는 해",
+          "covers": [
+            "m2-03-01-xc10"
+          ],
+          "markdown": "그런데 $x+y=8$만으로는 $2$점 슛과 $3$점 슛을 몇 개씩 넣었는지 하나로 정할 수 없어. 이 선수가 얻은 점수가 모두 $19$점이라는 것도 안다면 식을 하나 더 세울 수 있을까?"
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "두 방정식을 함께 참으로 만드는 해",
+          "covers": [],
+          "markdown": "$2$점 슛 $x$개는 $2x$점, $3$점 슛 $y$개는 $3y$점이니까 $2x+3y=19$예요."
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "두 방정식을 함께 참으로 만드는 해",
+          "covers": [
+            "m2-03-01-c4",
+            "m2-03-01-c7",
+            "m2-03-01-xc21"
+          ],
+          "markdown": "이렇게 방정식 둘 이상을 한 묶음으로 나타낸 것이 **연립방정식**이야. 그 가운데 두 식이 모두 미지수가 $2$개인 일차방정식인 것을 **미지수가 $2$개인 연립일차방정식**이라고 해. 구하려는 두 양을 $x$, $y$로 놓고 서로 다른 두 관계를 식 하나씩으로 쓰면 이런 묶음이 되지."
+        },
+        {
+          "turnId": 19,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "두 방정식을 함께 참으로 만드는 해",
+          "covers": [],
+          "markdown": "**연립방정식의 해**\n\n$x+y=8$, $2x+3y=19$\n\n$x$, $y$는 자연수",
+          "figure": "f2"
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "두 방정식을 함께 참으로 만드는 해",
+          "covers": [],
+          "markdown": "$2x+3y=19$의 자연수 해도 표로 찾아보자. $x$와 $y$ 가운데 어느 쪽에 수를 넣는 게 빠를까?"
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "두 방정식을 함께 참으로 만드는 해",
+          "covers": [],
+          "markdown": "계수가 더 큰 $y$요. $y=7$이면 $3y$가 $21$이라 $19$를 넘어요."
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "두 방정식을 함께 참으로 만드는 해",
+          "covers": [
+            "m2-03-01-a2",
+            "m2-03-01-xc11",
+            "m2-03-01-xc13",
+            "m2-03-01-xc5"
+          ],
+          "markdown": "맞아. $y=7$부터는 $3y$가 $21$ 이상이라 $2x$가 음수가 되어 $x$가 자연수일 수 없어. 그래서 $y$에는 $6$까지만 넣으면 되지. 두 표를 견주면 두 식에 함께 들어 있는 쌍은 $(5,\\ 3)$ 하나뿐이야."
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "두 방정식을 함께 참으로 만드는 해",
+          "covers": [
+            "m2-03-01-c8",
+            "m2-03-01-c5",
+            "m2-03-01-xc12",
+            "m2-03-01-xo5"
+          ],
+          "markdown": "**연립방정식의 해**는 두 방정식 어느 쪽에 넣어도 모두 참이 되는 $x$, $y$의 값이나 그 순서쌍이야. $(5,\\ 3)$은 $5+3=8$, $2\\times5+3\\times3=19$로 두 식을 다 만족하지. 연립방정식을 푼다는 건 이렇게 공통인 해를 찾아내는 일이야. 이 선수는 $2$점 슛 $5$개, $3$점 슛 $3$개를 넣었어."
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "두 방정식을 함께 참으로 만드는 해",
+          "covers": [],
+          "markdown": "$(1,\\ 7)$도 $x+y=8$을 만족하니까 연립방정식의 해 아니에요?"
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "두 방정식을 함께 참으로 만드는 해",
+          "covers": [
+            "m2-03-01-o3",
+            "m2-03-01-xo26"
+          ],
+          "markdown": "한 식만 맞아서는 안 돼. $(1,\\ 7)$을 $2x+3y=19$에 넣으면 $2\\times1+3\\times7=23$이라 참이 아니야. 두 방정식을 동시에 참으로 만들어야 해. 두 식의 자연수 해가 각각 여러 개여도 공통인 것은 하나뿐일 수 있어."
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "두 방정식을 함께 참으로 만드는 해",
+          "covers": [],
+          "markdown": "$(3,\\ 5)$로 써도 같은 두 수니까 해죠?"
+        },
+        {
+          "turnId": 27,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "두 방정식을 함께 참으로 만드는 해",
+          "covers": [
+            "m2-03-01-xc1",
+            "m2-03-01-xc2"
+          ],
+          "markdown": "순서쌍은 앞이 $x$, 뒤가 $y$야. $(3,\\ 5)$는 $x=3$, $y=5$라서 $2\\times3+3\\times5=21$이 되어 둘째 식이 성립하지 않아. 서로 다른 두 값의 차례를 바꾸면 다른 순서쌍이야. $(4,\\ 4)$처럼 두 값이 같으면 바꿔도 같은 순서쌍이고."
+        },
+        {
+          "turnId": 28,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "두 방정식을 함께 참으로 만드는 해",
+          "covers": [
+            "m2-03-01-a3",
+            "m2-03-01-xc15",
+            "m2-03-01-xc9"
+          ],
+          "markdown": "해를 넣어 생긴 등식으로 모르는 수가 하나로 정해지면 그 값을 구할 수 있어. 연립방정식 $ax-y=17$, $x+3y=-1$의 해가 $x=b$, $y=-2$라면 $a$가 없는 둘째 식에 먼저 넣어. $b-6=-1$에서 $b=5$야. 그다음 $x=5$, $y=-2$를 첫째 식에 넣으면 $5a+2=17$이라 $a=3$이지. $a$에 곱해진 수가 $5$로 $0$이 아니라서 $a$가 하나로 정해진 거야. 해는 두 식을 모두 참으로 만드니까 이렇게 넣을 수 있어."
+        },
+        {
+          "turnId": 29,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "두 방정식을 함께 참으로 만드는 해",
+          "covers": [],
+          "markdown": "$(2,\\ 2)$와 $(5,\\ 1)$ 가운데 연립방정식 $x+3y=8$, $2x-y=9$의 해는 어느 것인지 까닭과 함께 말해 볼래?"
+        },
+        {
+          "turnId": 30,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "두 방정식을 함께 참으로 만드는 해",
+          "covers": [],
+          "markdown": "$(2,\\ 2)$는 $2+6=8$이지만 $4-2=2$라서 둘째 식이 맞지 않아요. $(5,\\ 1)$은 $5+3=8$, $10-1=9$로 두 식이 모두 참이니까 해는 $(5,\\ 1)$이에요."
+        }
+      ]
+    },
+    "03-02": {
+      "sectionSha256": "bf95e459acca38285968fd4a3731ac429788c5a47dc7738505b70e576b4e56b8",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "한 식을 다른 식에 넣어 풀기",
+          "covers": [],
+          "markdown": "연립방정식 $y=2x+3$, $4x-y=5$를 표를 만들지 않고 풀어 보자. 첫째 식은 $y$와 $2x+3$이 같은 값이라고 말하고 있어. 그럼 둘째 식의 $y$ 자리에 무엇을 넣을 수 있을까?"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "한 식을 다른 식에 넣어 풀기",
+          "covers": [],
+          "markdown": "$2x+3$을 넣으면 $4x-2x+3=5$니까 $2x=2$, $x=1$이에요."
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "한 식을 다른 식에 넣어 풀기",
+          "covers": [
+            "m2-03-02-o3",
+            "m2-03-02-c5",
+            "m2-03-02-xc10"
+          ],
+          "markdown": "빼는 것은 $y$ 전체, 곧 $2x+3$ 전체야. 그래서 괄호로 묶어 $4x-(2x+3)=5$로 넣어야 해. 괄호를 풀면 $3$의 부호도 바뀌어서 $2x-3=5$, $2x=8$, $x=4$가 되지."
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "한 식을 다른 식에 넣어 풀기",
+          "covers": [],
+          "markdown": "$y$의 값은 어떻게 구해요?"
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "한 식을 다른 식에 넣어 풀기",
+          "covers": [
+            "m2-03-02-a1",
+            "m2-03-02-c5",
+            "m2-03-02-xc5"
+          ],
+          "markdown": "구한 $x=4$를 첫째 식에 다시 넣으면 $y=2\\times4+3=11$이야. $y$ 자리에 $2x+3$을 넣어도 되는 건, 첫째 식이 둘이 같은 값이라고 말해 주기 때문이야. 같은 값끼리 바꾸어 넣어도 둘째 식은 그대로 성립하지."
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "한 식을 다른 식에 넣어 풀기",
+          "covers": [],
+          "markdown": "아까처럼 $x=1$이 나왔으면 틀린 걸 어떻게 알아요?"
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "한 식을 다른 식에 넣어 풀기",
+          "covers": [
+            "m2-03-02-c6",
+            "m2-03-02-xo16"
+          ],
+          "markdown": "구한 값을 두 방정식에 모두 넣어 봐. $x=1$이면 첫째 식에서 $y=5$인데, $(1,\\ 5)$를 둘째 식에 넣으면 $4-5=-1$이라 $5$가 아니야. 바르게 구한 $(4,\\ 11)$은 $11=2\\times4+3$, $4\\times4-11=5$로 두 식이 다 맞고. 한 식이라도 맞지 않으면 풀이 어딘가에 잘못이 있는 거야."
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "한 식을 다른 식에 넣어 풀기",
+          "covers": [
+            "m2-03-02-c1",
+            "m2-03-02-xo2",
+            "m2-03-02-xc7",
+            "m2-03-02-c2",
+            "m2-03-02-xo5"
+          ],
+          "markdown": "방금 $y$ 자리에 식을 넣자 $y$가 없어지고 $x$만 남았지. **소거**는 이렇게 두 미지수 가운데 하나를 없애는 일이야. 미지수가 $1$개인 일차방정식은 이미 풀 줄 아니까 하나를 없애는 거고. **대입법**은 한 식을 어느 한 미지수에 대해 정리하고, 그것을 남은 식에 넣어 푸는 방법이야."
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "한 식을 다른 식에 넣어 풀기",
+          "covers": [],
+          "markdown": "대입법에서는 꼭 $y=$ 꼴로 만들어서 넣어야 해요?"
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "한 식을 다른 식에 넣어 풀기",
+          "covers": [
+            "m2-03-02-xo13",
+            "m2-03-02-xc4",
+            "m2-03-02-xc18",
+            "m2-03-02-xc11"
+          ],
+          "markdown": "$x$에 대해 정리해서 $x$ 자리에 넣어도 돼. $x-3y=1$, $2x+5y=13$에서는 계수가 $1$인 $x$에 대해 정리하는 게 편해. $x=3y+1$이니 계수로 나눌 일이 없어서 분수가 생기지 않거든."
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "한 식을 다른 식에 넣어 풀기",
+          "covers": [],
+          "markdown": "$2(3y+1)+5y=13$이니까 $6y+2+5y=13$, $11y=11$, $y=1$이에요. $x=3\\times1+1=4$고요."
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "한 식을 다른 식에 넣어 풀기",
+          "covers": [
+            "m2-03-02-xc20",
+            "m2-03-02-xc6"
+          ],
+          "markdown": "맞아. $y=1$은 정리한 식 $x=3y+1$에 넣어도, 처음 식 $x-3y=1$에 넣어도 $x=4$로 같아. 두 식은 해가 같으니까. 답은 $x=4$, $y=1$처럼 두 값을 함께 써야 해. 끝으로 처음 두 식에 넣으면 $4-3\\times1=1$, $2\\times4+5\\times1=13$로 둘 다 참이야."
+        },
+        {
+          "turnId": 13,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "한 식을 다른 식에 넣어 풀기",
+          "covers": [
+            "m2-03-02-c2",
+            "m2-03-02-c5",
+            "m2-03-02-c6"
+          ],
+          "markdown": "**대입법**\n\n① 한 방정식을 한 미지수에 대해 정리한다.\n\n② 정리한 식을 괄호로 묶어 다른 방정식에 대입하면 한 미지수가 소거된다.\n\n③ 구한 값을 대입해 나머지 미지수의 값을 구하고, 두 방정식에 모두 넣어 확인한다."
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "두 식을 더하거나 빼서 풀기",
+          "covers": [],
+          "markdown": "이번에는 $2x+y=13$, $3x-y=7$을 보자. $y$의 계수가 $1$과 $-1$이야. 두 식을 변끼리 더하면 어떻게 될까?"
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "두 식을 더하거나 빼서 풀기",
+          "covers": [],
+          "markdown": "좌변끼리 더하면 $5x$, 우변끼리 더하면 $20$이니까 $5x=20$, $x=4$예요."
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "두 식을 더하거나 빼서 풀기",
+          "covers": [
+            "m2-03-02-xc1",
+            "m2-03-02-xc15",
+            "m2-03-02-xo19",
+            "m2-03-02-o1",
+            "m2-03-02-c3",
+            "m2-03-02-xc2"
+          ],
+          "markdown": "$A=B$, $C=D$이면 같은 양에 같은 양을 더한 것이니 $A+C=B+D$도 성립해. 그래서 좌변은 좌변끼리, 우변은 우변끼리 더해야 등식이 유지되지. **가감법**은 이렇게 두 식의 같은 변끼리 더하거나 빼서 한 미지수를 없애 푸는 방법이야."
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "두 식을 더하거나 빼서 풀기",
+          "covers": [
+            "m2-03-02-a2",
+            "m2-03-02-xo22",
+            "m2-03-02-xc5"
+          ],
+          "markdown": "$x=4$를 처음 두 식 가운데 하나에 넣어 $y$를 구해. $2\\times4+y=13$에서 $y=5$이고, $3\\times4-y=7$에 넣어도 $y=5$로 같아. 해는 두 식을 모두 만족하니까 어느 식에 넣어도 되는 거야. 다만 $5x=20$ 하나만으로는 $y$를 정할 수 없으니 처음 식이 하나 더 있어야 해."
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "두 식을 더하거나 빼서 풀기",
+          "covers": [],
+          "markdown": "$x+3y=11$, $x-2y=1$은 어떻게 할까? $x$의 계수가 둘 다 $1$이야."
+        },
+        {
+          "turnId": 19,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "두 식을 더하거나 빼서 풀기",
+          "covers": [],
+          "markdown": "계수가 같으니까 빼요. $3y-2y=y$니까 $y=10$이에요."
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "두 식을 더하거나 빼서 풀기",
+          "covers": [
+            "m2-03-02-o2",
+            "m2-03-02-xc13",
+            "m2-03-02-xo15",
+            "m2-03-02-xc19",
+            "m2-03-02-xc3"
+          ],
+          "markdown": "둘째 식을 빼는 건 둘째 식의 모든 항의 부호를 바꾸어 더하는 것과 같아. $-2y$를 빼면 $+2y$가 되니 $3y+2y=5y$이고, 우변도 $11-1=10$이야. 그래서 $5y=10$, $y=2$이고, 둘째 식에 넣으면 $x-4=1$, $x=5$야. 처음 두 식에 넣으면 $5+3\\times2=11$, $5-2\\times2=1$로 둘 다 참이야."
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "두 식을 더하거나 빼서 풀기",
+          "covers": [
+            "m2-03-02-c4",
+            "m2-03-02-xc9",
+            "m2-03-02-a3"
+          ],
+          "markdown": "계수의 절댓값이 다르면 먼저 맞춰. $4x+3y=5$, $3x-2y=8$에서 $y$를 없애려면 $y$의 계수의 절댓값 $3$과 $2$를 최소공배수 $6$으로 맞추면 돼. 첫째 식에 $2$, 둘째 식에 $3$을 곱해 $8x+6y=10$, $9x-6y=24$로 만들어. $y$의 계수 $6$과 $-6$은 절댓값이 같고 부호가 다르니 더해야 해. 더하면 $17x=34$, $x=2$이고, 빼면 $12y$가 남아 $y$가 없어지지 않아."
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "두 식을 더하거나 빼서 풀기",
+          "covers": [],
+          "markdown": "식에 수를 곱해도 해가 그대로예요?"
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "두 식을 더하거나 빼서 풀기",
+          "covers": [
+            "m2-03-02-xo10",
+            "m2-03-02-xc5"
+          ],
+          "markdown": "양변에 $0$이 아닌 같은 수를 곱한 식은 그 수로 다시 나누면 처음 식으로 돌아가. 그래서 같은 $x$, $y$에서 성립해. $x=2$를 첫째 식에 넣으면 $4\\times2+3y=5$에서 $y=-1$이야. 처음 두 식에 넣으면 $4\\times2+3\\times(-1)=5$, $3\\times2-2\\times(-1)=8$로 둘 다 참이야."
+        },
+        {
+          "turnId": 24,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "두 식을 더하거나 빼서 풀기",
+          "covers": [
+            "m2-03-02-c3",
+            "m2-03-02-c4",
+            "m2-03-02-c6"
+          ],
+          "markdown": "**가감법**\n\n① 없앨 미지수의 계수의 절댓값을 같게 만든다.\n\n② 두 계수의 부호가 같으면 빼고, 다르면 더한다.\n\n③ 구한 값을 대입해 나머지 미지수의 값을 구하고, 두 방정식에 모두 넣어 확인한다."
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "두 식을 더하거나 빼서 풀기",
+          "covers": [
+            "m2-03-02-c7",
+            "m2-03-02-xc16",
+            "m2-03-02-xo20"
+          ],
+          "markdown": "어느 방법을 쓸지는 식의 모양을 보고 정해. 한 식이 $y=$ (식) 꼴이면 대입법이, 한 미지수의 계수가 같거나 부호만 다르면 가감법이 편해. 어느 방법으로 풀든 해는 같아."
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "두 식을 더하거나 빼서 풀기",
+          "covers": [],
+          "markdown": "연립방정식 $x+4y=9$, $3x-4y=-5$를 어떤 방법으로 풀면 편한지 말하고 풀어 볼래?"
+        },
+        {
+          "turnId": 27,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "두 식을 더하거나 빼서 풀기",
+          "covers": [],
+          "markdown": "$y$의 계수가 $4$와 $-4$로 부호만 달라서 가감법이 편해요. 두 식을 더하면 $4x=4$, $x=1$이고, $1+4y=9$에서 $y=2$예요. $3\\times1-4\\times2=-5$로 둘째 식도 맞으니 해는 $x=1$, $y=2$예요."
+        }
+      ]
+    },
+    "03-07": {
+      "sectionSha256": "5cd0194daf0efb3ccbafa36e9bcefa7648b1100b9718d77ee21a568f9f50dcf3",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "가격과 개수에 관한 문제",
+          "covers": [],
+          "markdown": "한 권에 $1200$원인 공책과 한 자루에 $800$원인 볼펜을 합해 $9$개 사고 $9200$원을 냈어. 공책을 $x$권, 볼펜을 $y$자루라 하자. 개수이니 $x$, $y$는 $0$ 이상의 정수야. 어떤 식 두 개를 세울까?"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "가격과 개수에 관한 문제",
+          "covers": [],
+          "markdown": "개수는 $x+y=9$이고, 금액은 $(1200+800)\\times9$로 구하면 되지 않아요?"
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "가격과 개수에 관한 문제",
+          "covers": [
+            "m2-03-07-c1",
+            "m2-03-07-o1",
+            "m2-03-07-xc1",
+            "m2-03-07-xc2",
+            "m2-03-07-a1"
+          ],
+          "markdown": "그건 공책과 볼펜을 $9$개씩 샀을 때 값이야. 값이 다른 물건은 값에 각자의 개수를 곱해 더해야 하니까 공책값 $1200x$원과 볼펜값 $800y$원을 더해 $1200x+800y=9200$이야. 이렇게 가격과 개수 문제는 첫 식은 개수의 합, 둘째 식은 금액의 합으로 세워 연립해."
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "가격과 개수에 관한 문제",
+          "covers": [],
+          "markdown": "둘째 식의 양변을 $400$으로 나누면 $3x+2y=23$이에요. $x+y=9$와 연립하면 $x=5$, $y=4$예요."
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "가격과 개수에 관한 문제",
+          "covers": [],
+          "markdown": "$x=5$, $y=4$는 $0$ 이상의 정수이고, 처음 조건도 $5+4=9$, $1200\\times5+800\\times4=6000+3200=9200$으로 맞아."
+        },
+        {
+          "turnId": 6,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "가격과 개수에 관한 문제",
+          "covers": [],
+          "markdown": "**가격과 개수에 관한 문제**\n\n개수의 합에 대한 식 : $x+y=$(전체 개수)\n\n금액의 합에 대한 식 : 물건마다 값에 개수를 곱해 더한다."
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "증가와 감소, 도형에 관한 문제",
+          "covers": [],
+          "markdown": "이번에는 늘고 줄어드는 양이야. 작년에 어느 동아리 회원은 $70$명이었는데, 올해 남자 회원은 $15\\%$ 늘고 여자 회원은 $10\\%$ 줄어 전체가 $3$명 늘었어. 작년 남자 회원을 $x$명, 여자 회원을 $y$명이라 하자. 사람 수이니 $x$, $y$는 $0$ 이상의 정수야."
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "증가와 감소, 도형에 관한 문제",
+          "covers": [],
+          "markdown": "그럼 올해 여자 회원은 $0.1y$명이에요?"
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "증가와 감소, 도형에 관한 문제",
+          "covers": [
+            "m2-03-07-c2",
+            "m2-03-07-o2"
+          ],
+          "markdown": "$0.1y$명은 줄어든 수야. 어떤 양의 $a\\%$는 그 양에 $a$를 곱하고 $100$으로 나눈 값이라 $y$의 $10\\%$는 $0.1y$이고, $10\\%$ 줄면 남은 수는 $0.9y$명이야. 마찬가지로 $15\\%$ 늘면 올해 남자 회원은 처음의 $1.15$배인 $1.15x$명이지."
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "증가와 감소, 도형에 관한 문제",
+          "covers": [
+            "m2-03-07-c4",
+            "m2-03-07-xc11",
+            "m2-03-07-xo10"
+          ],
+          "markdown": "증가 · 감소 문제는 변하기 전의 양을 $x$, $y$로 놓고, 전체의 합에 대한 식과 변화량의 합에 대한 식을 세워. $x+y=70$이고, 늘어난 수 $0.15x$에서 줄어든 수 $0.1y$를 빼면 전체 변화량이니까 $0.15x-0.1y=3$이야."
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "증가와 감소, 도형에 관한 문제",
+          "covers": [],
+          "markdown": "둘째 식에 $20$을 곱하면 $3x-2y=60$이고, $x+y=70$과 연립하면 $x=40$, $y=30$이에요. $x=40$, $y=30$은 $0$ 이상의 정수이고, 처음 조건도 $40+30=70$, $0.15\\times40-0.1\\times30=6-3=3$으로 맞아요."
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "증가와 감소, 도형에 관한 문제",
+          "covers": [],
+          "markdown": "그럼 올해 남자 회원은 $40$명이에요?"
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "thinking",
+          "purpose": "correction",
+          "lessonTitle": "증가와 감소, 도형에 관한 문제",
+          "covers": [
+            "m2-03-07-xc16",
+            "m2-03-07-xo16",
+            "m2-03-07-a3"
+          ],
+          "markdown": "$40$은 작년 남자 회원 수야. 올해는 $1.15\\times40=46$명이고, 여자는 $0.9\\times30=27$명이야. $46+27=73$으로 작년보다 $3$명 많지. 그래서 처음부터 올해 회원 수의 합으로 $1.15x+0.9y=73$을 세워도 변화량의 식과 같은 조건이야."
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "증가와 감소, 도형에 관한 문제",
+          "covers": [
+            "m2-03-07-o3",
+            "m2-03-07-xc18"
+          ],
+          "markdown": "하나 더 보자. 남자가 $10\\%$ 늘고 여자가 $10\\%$ 줄었는데 전체가 늘었다면, 변화량 $0.1x-0.1y>0$이니까 작년에는 남자가 더 많았던 거야. 여자가 더 많았다고 하면 거꾸로지. 작년 남녀 수가 같았다면 전체는 그대로야."
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "증가와 감소, 도형에 관한 문제",
+          "covers": [],
+          "markdown": "도형도 같은 방법이야. 가로가 세로보다 $5\\,\\mathrm{cm}$ 긴 직사각형의 둘레가 $38\\,\\mathrm{cm}$야. 가로를 $x\\,\\mathrm{cm}$, 세로를 $y\\,\\mathrm{cm}$라 하자. 길이이니 $x>0$, $y>0$이야. 식을 세우면?"
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "증가와 감소, 도형에 관한 문제",
+          "covers": [],
+          "markdown": "$x-y=5$이고, 둘레가 $38$이니까 $x+y=38$이에요."
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "증가와 감소, 도형에 관한 문제",
+          "covers": [
+            "m2-03-07-c3",
+            "m2-03-07-xo5",
+            "m2-03-07-a2",
+            "m2-03-07-xc17",
+            "m2-03-07-xc19"
+          ],
+          "markdown": "직사각형은 가로와 세로가 두 개씩이라 둘레는 가로와 세로 길이의 합의 $2$배야. 그래서 $2(x+y)=38$이지. 양변을 $2$로 나눈 $x+y=19$를 써도 해가 같아. 가로와 세로의 합은 둘레의 절반이니까. 둘레는 길이의 합이라 일차식이 되어서 연립일차방정식으로 풀 수 있어."
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "증가와 감소, 도형에 관한 문제",
+          "covers": [],
+          "markdown": "$x-y=5$와 $x+y=19$를 더하면 $2x=24$라서 $x=12$, $y=7$이에요. 둘 다 양수이고, $12-7=5$, $2(12+7)=38$로 맞아요."
+        },
+        {
+          "turnId": 19,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "증가와 감소, 도형에 관한 문제",
+          "covers": [],
+          "markdown": "**증가와 감소에 관한 문제**\n\n변하기 전의 양을 $x$, $y$로 놓고, 전체의 합에 대한 식과 변화량의 합에 대한 식을 세운다.\n\n$a\\%$ 증가한 뒤의 양은 처음의 $\\left(1+\\frac{a}{100}\\right)$배, $a\\%$ 감소한 뒤의 양은 $\\left(1-\\frac{a}{100}\\right)$배\n\n도형에 관한 문제 — 직사각형의 둘레 : $2\\times$(가로$+$세로)"
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "증가와 감소, 도형에 관한 문제",
+          "covers": [],
+          "markdown": "가로가 세로의 $2$배보다 $3\\,\\mathrm{cm}$ 짧고 둘레가 $42\\,\\mathrm{cm}$인 직사각형의 가로와 세로를 구해 볼래?"
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "증가와 감소, 도형에 관한 문제",
+          "covers": [],
+          "markdown": "가로를 $x\\,\\mathrm{cm}$, 세로를 $y\\,\\mathrm{cm}$라 하면 $x>0$, $y>0$이고 $x=2y-3$이에요. $2(x+y)=42$에서 $x+y=21$이에요. 넣으면 $3y-3=21$, $y=8$, $x=13$이에요. 둘 다 양수이고, $13=2\\times8-3$, $2(13+8)=42$로 맞아요."
+        }
+      ]
+    },
+    "03-08": {
+      "sectionSha256": "9cae3c7b5e944709f1ac9e6e13a36909bf8878f8c8f8c302e6769b8ab83c7772",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "일에 관한 문제",
+          "covers": [],
+          "markdown": "어떤 일을 두 사람이 함께 하면 $8$일 걸려. 또 한 사람이 $6$일 하고 나머지를 다른 사람이 $12$일 해서 끝낼 수도 있어. 각자 혼자 하면 며칠 걸릴까?"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "일에 관한 문제",
+          "covers": [],
+          "markdown": "일이 얼마나 많은지 나와 있지 않아서 어디서 시작해야 할지 모르겠어요."
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "일에 관한 문제",
+          "covers": [
+            "m2-03-08-c1",
+            "m2-03-08-a1",
+            "m2-03-08-xo19",
+            "m2-03-08-xc18"
+          ],
+          "markdown": "일의 크기가 주어지지 않으면 전체 일의 양을 $1$로 놓아. 그러면 하루에 하는 양을 전체의 몇 분의 몇으로 나타낼 수 있거든. 두 사람이 각자 매일 일정한 양을 하고, 함께할 때에도 각자가 하루에 하는 양이 그대로라고 하자. 그 하루 양을 각각 $x$, $y$로 놓자. 두 사람 모두 매일 일을 하니 $x>0$, $y>0$이야. 하루의 양을 미지수로 놓으면 한 일의 양이 일차식이 되어 연립일차방정식으로 풀 수 있어."
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "일에 관한 문제",
+          "covers": [],
+          "markdown": "함께 하면 $8$일이니까 $x+y=8$이에요?"
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "일에 관한 문제",
+          "covers": [
+            "m2-03-08-xc10",
+            "m2-03-08-xc2",
+            "m2-03-08-xc8"
+          ],
+          "markdown": "함께할 때에도 각자의 하루 양이 그대로이니 $x+y$는 두 사람이 함께 하루에 하는 양이야. 그 양을 $8$일 동안 해서 전체 일 $1$을 끝냈으니 $8x+8y=1$이지. 일을 끝냈다는 건 한 일의 양을 모두 더한 값이 $1$이 되었다는 뜻이야."
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "일에 관한 문제",
+          "covers": [],
+          "markdown": "따로 한 경우는 한 사람이 $6$일 동안 $6x$, 다른 사람이 $12$일 동안 $12y$를 해서 $6x+12y=1$이에요."
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "일에 관한 문제",
+          "covers": [],
+          "markdown": "$8x+8y=1$에서 $x+y=\\frac{1}{8}$이니까 $6x+6y=\\frac{3}{4}$이에요. $6x+12y=1$에서 빼면 $6y=\\frac{1}{4}$, $y=\\frac{1}{24}$이고 $x=\\frac{1}{12}$이에요."
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "일에 관한 문제",
+          "covers": [
+            "m2-03-08-xc1",
+            "m2-03-08-xc9",
+            "m2-03-08-xc11",
+            "m2-03-08-xo17",
+            "m2-03-08-xc25",
+            "m2-03-08-a3"
+          ],
+          "markdown": "하루에 전체의 $\\frac{1}{12}$을 하면 혼자 $12$일, $\\frac{1}{24}$을 하면 혼자 $24$일 걸려. 날수는 하루에 하는 양이 아니라 그 역수야. $x=\\frac{1}{12}$, $y=\\frac{1}{24}$은 둘 다 양수이고, 처음 조건도 $8\\times\\frac{1}{12}+8\\times\\frac{1}{24}=1$, $6\\times\\frac{1}{12}+12\\times\\frac{1}{24}=1$로 맞아. 혼자 하다가 나머지를 함께 한 경우도 같아. 한 사람이 혼자 $3$일 하고 나머지를 둘이 함께 $6$일 했다면 혼자 한 양 $3x$와 함께 한 양 $6(x+y)$의 합이 전체 일이라 $3x+6(x+y)=1$이야."
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "일에 관한 문제",
+          "covers": [],
+          "markdown": "한 사람이 혼자 $12$일 걸리면, 둘이 함께 하면 언제나 절반인 $6$일 걸리는 거 아니에요?"
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "일에 관한 문제",
+          "covers": [
+            "m2-03-08-o1"
+          ],
+          "markdown": "다른 사람이 하루에 하는 양에 따라 달라. 다른 사람도 혼자 $12$일 걸리면 하루에 $\\frac{1}{12}+\\frac{1}{12}=\\frac{1}{6}$씩 해서 $6$일이지만, 여기처럼 $24$일 걸리는 사람이면 $\\frac{1}{12}+\\frac{1}{24}=\\frac{1}{8}$씩 해서 $8$일이야."
+        },
+        {
+          "turnId": 11,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "속력에 관한 문제",
+          "covers": [],
+          "markdown": "**도중에 속력이 바뀌는 경우**\n\n집에서 도서관까지 $7\\,\\mathrm{km}$\n\n걸을 때 시속 $4\\,\\mathrm{km}$, 달릴 때 시속 $8\\,\\mathrm{km}$\n\n모두 $1$시간 $15$분",
+          "figure": "f1"
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "속력에 관한 문제",
+          "covers": [
+            "m2-03-08-c2",
+            "m2-03-08-c3",
+            "m2-03-08-xc3",
+            "m2-03-08-xc4",
+            "m2-03-08-xc5",
+            "m2-03-08-xo5",
+            "m2-03-08-xo9"
+          ],
+          "markdown": "판서를 보자. 집에서 도서관까지 처음에는 걷다가 도중에 달렸어. 속력은 거리를 시간으로 나눈 값이니까 걸린 시간은 거리를 속력으로 나누어 구해. 도중에 속력이 바뀌면 구간마다 간 거리를 $x\\,\\mathrm{km}$, $y\\,\\mathrm{km}$로 놓고 거리의 합과 시간의 합으로 식을 세워. 이어 갔으니 거리도 시간도 더하면 전체야. 걷다가 달렸으니 $x>0$, $y>0$이고, 거리의 합은 $x+y=7$이야."
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "속력에 관한 문제",
+          "covers": [],
+          "markdown": "시간의 합은 $1$시간 $15$분이니까 $\\frac{x}{4}+\\frac{y}{8}=1.15$예요."
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "속력에 관한 문제",
+          "covers": [
+            "m2-03-08-xc6",
+            "m2-03-08-xc15",
+            "m2-03-08-xo16",
+            "m2-03-08-a2"
+          ],
+          "markdown": "속력이 시속이니까 시간도 시간 단위로 바꿔야 해. $1$시간은 $60$분이라 $15$분은 $\\frac{15}{60}=\\frac{1}{4}$시간이고, $1$시간 $15$분은 $\\frac{5}{4}$시간이야. 구간마다 거리를 속력으로 나누어 더하면 $\\frac{x}{4}+\\frac{y}{8}=\\frac{5}{4}$이지."
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "속력에 관한 문제",
+          "covers": [],
+          "markdown": "양변에 $8$을 곱하면 $2x+y=10$이고, $x+y=7$을 빼면 $x=3$, $y=4$예요. 둘 다 양수이고, $3+4=7$, $\\frac{3}{4}+\\frac{4}{8}=\\frac{5}{4}$로 맞아요."
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "속력에 관한 문제",
+          "covers": [],
+          "markdown": "강물 위의 배도 보자. 배가 강을 따라 $56\\,\\mathrm{km}$를 거슬러 오르는 데 $7$시간, 같은 길을 내려오는 데 $4$시간 걸렸어. 잔잔한 물에서 배의 속력을 시속 $x\\,\\mathrm{km}$, 강물의 속력을 시속 $y\\,\\mathrm{km}$라 하자. 강물이 흐르니 $y>0$이고, 거슬러 오를 수 있었으니 $x>y$야. 식을 세우면?"
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "속력에 관한 문제",
+          "covers": [],
+          "markdown": "거슬러 오를 때는 힘이 더 드니까 속력이 $x+y$인가요?"
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "속력에 관한 문제",
+          "covers": [
+            "m2-03-08-c5",
+            "m2-03-08-o3",
+            "m2-03-08-xc16",
+            "m2-03-08-xc20"
+          ],
+          "markdown": "거슬러 오를 때는 물살이 배와 반대로 흘러 배의 속력에서 강물의 속력을 뺀 $x-y$로 가고, 내려올 때는 더한 $x+y$로 가. 그래서 $7(x-y)=56$, $4(x+y)=56$이고, 곧 $x-y=8$, $x+y=14$라서 $x=11$, $y=3$이야. $y>0$, $x>y$를 만족하고, 처음 조건도 $7(11-3)=56$, $4(11+3)=56$으로 맞아."
+        },
+        {
+          "turnId": 19,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "두 사람이 만나는 경우",
+          "covers": [],
+          "markdown": "**둘레를 돌아 만나는 경우**\n\n둘레 $1800\\,\\mathrm{m}$, 같은 곳에서 동시에 출발\n\n반대 방향으로 돌면 $9$분 뒤에 처음 만남\n\n같은 방향으로 돌면 $36$분 뒤에 처음 만남",
+          "figure": "f2"
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "두 사람이 만나는 경우",
+          "covers": [],
+          "markdown": "둘레가 $1800\\,\\mathrm{m}$인 호숫가 길을 두 사람이 같은 곳에서 동시에 출발해 돌아. 반대 방향으로 돌면 $9$분 뒤에, 같은 방향으로 돌면 $36$분 뒤에 처음 만나. 분속을 $x\\,\\mathrm{m}$, $y\\,\\mathrm{m}$라 하자. 같은 방향으로 돌아 따라잡으니 빠른 쪽을 $x$로 놓아 $x>y>0$이야. 식을 세우면?"
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "두 사람이 만나는 경우",
+          "covers": [],
+          "markdown": "두 경우 모두 두 사람이 간 거리의 합이 둘레 아니에요?"
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "두 사람이 만나는 경우",
+          "covers": [
+            "m2-03-08-c4",
+            "m2-03-08-xo25"
+          ],
+          "markdown": "반대 방향으로 돌아 처음 만나면 두 사람이 간 거리의 합이 둘레야. 같은 방향이면 빠른 사람이 한 바퀴 더 돌아 따라잡으니까 간 거리의 차가 둘레지. 그래서 $9x+9y=1800$, $36x-36y=1800$이고, 곧 $x+y=200$, $x-y=50$이라서 $x=125$, $y=75$야. $x>y>0$을 만족하고, 처음 조건도 $9(125+75)=1800$, $36(125-75)=1800$으로 맞아."
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "두 사람이 만나는 경우",
+          "covers": [],
+          "markdown": "언니가 분속 $70\\,\\mathrm{m}$로 집을 나선 지 $12$분 뒤에 동생이 같은 길로 분속 $210\\,\\mathrm{m}$로 따라갔어. 만날 때까지 언니와 동생이 움직인 시간을 $x$분, $y$분으로 놓고 식을 세워 동생이 움직인 시간을 구해 볼래?"
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "두 사람이 만나는 경우",
+          "covers": [
+            "m2-03-08-o2",
+            "m2-03-08-xc12",
+            "m2-03-08-xc13",
+            "m2-03-08-xo13"
+          ],
+          "markdown": "동생이 따라가 만났으니 $y>0$이에요. 언니가 $12$분 먼저 나섰으니 움직인 시간이 같지 않고 $x-y=12$예요. 같은 곳에서 출발해 같은 길로 따라가 만나면 간 거리가 같으니까 $70x=210y$, 곧 $x=3y$예요. 넣으면 $2y=12$라서 $y=6$, $x=18$이에요. $y>0$을 만족하고, $18-6=12$, $70\\times18=210\\times6=1260$으로 맞아요."
+        }
+      ]
+    },
+    "03-09": {
+      "sectionSha256": "144eb8f6a1ba080da7e7238bd9d192fa847f270085d53b15e23423c9c3e9bbe8",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "소금물을 섞는 문제",
+          "covers": [],
+          "markdown": "$12\\%$ 소금물 $x\\,\\mathrm{g}$에는 소금이 몇 g 들어 있을까?"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "소금물을 섞는 문제",
+          "covers": [],
+          "markdown": "$12\\%$니까 소금은 $12x\\,\\mathrm{g}$이에요."
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "소금물을 섞는 문제",
+          "covers": [
+            "m2-03-09-c1",
+            "m2-03-09-o1",
+            "m2-03-09-xc9"
+          ],
+          "markdown": "$12x\\,\\mathrm{g}$이면 소금이 소금물보다 $12$배나 많아져. $12\\%$는 소금물 $100\\,\\mathrm{g}$마다 소금이 $12\\,\\mathrm{g}$ 들어 있다는 뜻이야. 그래서 소금의 양은 $x$에 $\\frac{12}{100}$을 곱한 $\\frac{12}{100}x\\,\\mathrm{g}$, 곧 $0.12x\\,\\mathrm{g}$이지. 농도가 $a\\%$이면 소금물의 양에 $a$를 곱한 뒤 $100$으로 나눠서, 소금물 $x\\,\\mathrm{g}$ 속 소금은 $\\frac{a}{100}x\\,\\mathrm{g}$이야. $a\\%$를 분수로 쓰면 $\\frac{a}{100}$이거든. 그럼 $12\\%$ 소금물과 $24\\%$ 소금물을 섞으면 농도는 어떻게 될까?"
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "소금물을 섞는 문제",
+          "covers": [],
+          "markdown": "농도끼리 더해서 $12+24=36$($\\%$)이 되겠죠."
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "소금물을 섞는 문제",
+          "covers": [
+            "m2-03-09-c4",
+            "m2-03-09-a1",
+            "m2-03-09-xc17",
+            "m2-03-09-xo14",
+            "m2-03-09-xo3"
+          ],
+          "markdown": "섞을 때 더할 수 있는 건 소금의 양과 소금물의 양이고, 농도끼리는 더하지 않아. 섞은 농도는 소금의 양의 합을 소금물의 양의 합으로 나눠 구해. 두 소금물을 모두 $0\\,\\mathrm{g}$보다 많이 섞을 때, 두 농도가 다르면 섞은 농도는 언제나 그 사이, 곧 $12\\%$와 $24\\%$ 사이에 있어. 농도가 같은 두 소금물을 섞으면 농도는 그대로이고."
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "소금물을 섞는 문제",
+          "covers": [
+            "m2-03-09-o2",
+            "m2-03-09-xo19"
+          ],
+          "markdown": "그렇다고 언제나 한가운데인 $18\\%$가 되는 것도 아니야. $x\\,\\mathrm{g}$씩 같은 양을 섞으면 소금은 $\\frac{12}{100}x+\\frac{24}{100}x=\\frac{36}{100}x$이고 소금물은 $2x\\,\\mathrm{g}$이라 농도가 $18\\%$야. 양이 다르면 더 많이 섞은 쪽 농도에 가까워져."
+        },
+        {
+          "turnId": 7,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "소금물을 섞는 문제",
+          "covers": [
+            "m2-03-09-c2"
+          ],
+          "markdown": "**두 소금물을 섞는 문제**\n\n$12\\%$ 소금물 $x\\,\\mathrm{g}$과 $24\\%$ 소금물 $y\\,\\mathrm{g}$을 섞는다.\n\n섞어서 $21\\%$ 소금물 $700\\,\\mathrm{g}$을 만든다.",
+          "figure": "f1"
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "소금물을 섞는 문제",
+          "covers": [],
+          "markdown": "그림처럼 만들려면 두 소금물을 각각 몇 g 섞어야 할까? 섞는 양은 $0$보다 크고 전체보다 작으니 $0<x<700$, $0<y<700$이야."
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "소금물을 섞는 문제",
+          "covers": [],
+          "markdown": "소금물의 양은 $x+y=700$이에요. 소금의 양은 $\\frac{12}{100}x+\\frac{24}{100}y=\\frac{21}{100}\\times700$이에요."
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "소금물을 섞는 문제",
+          "covers": [
+            "m2-03-09-c2",
+            "m2-03-09-a2",
+            "m2-03-09-xc2",
+            "m2-03-09-xc8",
+            "m2-03-09-xo7"
+          ],
+          "markdown": "두 식은 섞기 전과 뒤에 소금물의 양이 같고, 소금의 양이 같다는 뜻이야. 섞는 문제는 이렇게 전체의 양의 식과 녹아 있는 양의 식, 두 개로 연립해. 둘째 식의 양변에 $100$을 곱하면 $12x+24y=14700$이고, $12$로 나누면 $x+2y=1225$야."
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "소금물을 섞는 문제",
+          "covers": [],
+          "markdown": "$x+2y=1225$에서 $x+y=700$을 빼면 $y=525$, $x=175$예요."
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "소금물을 섞는 문제",
+          "covers": [
+            "m2-03-09-xc25",
+            "m2-03-09-xo24",
+            "m2-03-09-xc18",
+            "m2-03-09-xo26"
+          ],
+          "markdown": "$175$와 $525$ 모두 $0<x<700$, $0<y<700$에 맞아. 구한 양이 $0$ 이하이거나 전체 이상이면 식과 풀이를 다시 살피고, 둘 다 옳다면 그 조건으로는 만들 수 없는 거야. 처음 조건도 보면 소금물의 양은 $175+525=700$으로 맞고, 소금도 확인하면 $12\\%$ 소금물 $175\\,\\mathrm{g}$ 속 소금은 $\\frac{12}{100}\\times175=21$, 곧 $21\\,\\mathrm{g}$이고, $\\frac{24}{100}\\times525=126$이라 $21+126=147$, $\\frac{21}{100}\\times700=147$로 같지. $21\\%$는 $24\\%$에 더 가까워서 $24\\%$ 소금물을 더 많이 섞었어. 두 농도가 다를 때, 섞은 농도가 한쪽에 더 가까우면 그쪽을 더 많이 섞고, 정확히 가운데이면 같은 양을 섞는 거야."
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "비율과 합금에 관한 문제",
+          "covers": [],
+          "markdown": "이번엔 비율 문제야. 남학생과 여학생이 모두 있는 어느 반 학생 $44$명 가운데 남학생의 $\\frac{2}{5}$와 여학생의 $\\frac{1}{6}$이 버스로 통학하고, 버스로 통학하는 학생은 모두 $12$명이야. 버스로 통학하는 남학생은 몇 명일까? 남학생을 $x$명, 여학생을 $y$명으로 놓고 시작해 보자. 남학생과 여학생이 모두 있으니 $x$, $y$는 자연수야."
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "비율과 합금에 관한 문제",
+          "covers": [],
+          "markdown": "$x+y=44$이고, 버스로 통학하는 학생은 $\\left(\\frac{2}{5}+\\frac{1}{6}\\right)\\times44$ 아닌가요?"
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "비율과 합금에 관한 문제",
+          "covers": [
+            "m2-03-09-c3",
+            "m2-03-09-xc16",
+            "m2-03-09-xo16"
+          ],
+          "markdown": "두 비율은 서로 다른 무리에 붙어 있어서 더하지 않아. 남학생 $x$명의 $\\frac{2}{5}$는 $\\frac{2}{5}x$명, 여학생 $y$명의 $\\frac{1}{6}$은 $\\frac{1}{6}y$명이야. 비율로 주어진 부분은 그 무리의 전체에 비율을 곱해 나타내고, 사람 수끼리 더해서 $\\frac{2}{5}x+\\frac{1}{6}y=12$로 써. 버스로 통학하는 남학생 수 $\\frac{2}{5}x$와 여학생 수 $\\frac{1}{6}y$도 사람 수라 자연수여야 해. $2$와 $5$는 $1$ 말고 공약수가 없으니 $x$는 $5$의 배수이고, 같은 까닭으로 $y$는 $6$의 배수여야 하지."
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "비율과 합금에 관한 문제",
+          "covers": [],
+          "markdown": "양변에 $30$을 곱하면 $12x+5y=360$이에요. $x+y=44$에 $5$를 곱한 $5x+5y=220$을 빼면 $7x=140$이라서 $x=20$, $y=24$예요."
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "비율과 합금에 관한 문제",
+          "covers": [
+            "m2-03-09-a3",
+            "m2-03-09-xo16"
+          ],
+          "markdown": "구한 $x=20$, $y=24$는 자연수이고 $20=5\\times4$, $24=6\\times4$라 처음에 정한 조건에 맞아. 버스로 통학하는 남학생은 $x$명이 아니라 $\\frac{2}{5}\\times20=8$명이고, 여학생은 $\\frac{1}{6}\\times24=4$명이라 $8+4=12$야. 사람 수의 합도 $20+24=44$로 맞아. 전체 비율도 두 비율의 합이 아니라 $\\frac{12}{44}=\\frac{3}{11}$이지."
+        },
+        {
+          "turnId": 18,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "비율과 합금에 관한 문제",
+          "covers": [
+            "m2-03-09-c5"
+          ],
+          "markdown": "**합금에 관한 문제**\n\n합금 $A$는 구리 $30\\%$, 아연 $70\\%$\n\n합금 $B$는 구리 $70\\%$, 아연 $30\\%$\n\n녹여 만든 합금에는 구리 $243\\,\\mathrm{g}$, 아연 $207\\,\\mathrm{g}$",
+          "figure": "f2"
+        },
+        {
+          "turnId": 19,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "비율과 합금에 관한 문제",
+          "covers": [],
+          "markdown": "합금도 같은 방법으로 풀어. 그림처럼 만들었다면 합금 $A$, $B$를 각각 몇 g 녹였을까? $x>0$, $y>0$이고, 금속마다 식을 세워 봐."
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "비율과 합금에 관한 문제",
+          "covers": [],
+          "markdown": "구리의 양은 $\\frac{30}{100}x+\\frac{70}{100}y=243$이고, 아연의 양은 $\\frac{70}{100}x+\\frac{30}{100}y=207$이에요."
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "비율과 합금에 관한 문제",
+          "covers": [
+            "m2-03-09-c5",
+            "m2-03-09-o3",
+            "m2-03-09-xc5",
+            "m2-03-09-xc13",
+            "m2-03-09-xo15"
+          ],
+          "markdown": "녹이기 전 두 합금에 든 구리의 합이 새 합금의 구리와 같고, 아연도 마찬가지야. 구리가 $30\\%$ 든 합금 $x\\,\\mathrm{g}$의 구리는 소금의 양과 같은 꼴로 $\\frac{30}{100}x\\,\\mathrm{g}$이지. 두 식의 양변에 $10$을 곱하면 $3x+7y=2430$, $7x+3y=2070$인데, 둘을 더하면 $10x+10y=4500$, 곧 $x+y=450$이야. 두 합금은 구리와 아연만으로 되어 있어서 구리와 아연을 더한 것이 합금 전체의 무게야. 그래서 구리의 식과 아연의 식을 더하면 전체 무게의 식이 되는 거지. 한 금속의 식과 전체 무게의 식으로 세워도 되는 까닭이야."
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "example",
+          "lessonTitle": "비율과 합금에 관한 문제",
+          "covers": [],
+          "markdown": "첫째 식에서 둘째 식을 빼면 $-4x+4y=360$, $y-x=90$이에요. $x+y=450$과 연립하면 $y=270$, $x=180$이고 둘 다 $0$보다 커요. 확인하면 구리는 $54+189=243$, 아연은 $126+81=207$이에요."
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "비율과 합금에 관한 문제",
+          "covers": [],
+          "markdown": "같은 합금 $A$, $B$를 녹여 구리가 $48\\%$인 합금 $800\\,\\mathrm{g}$을 만들려면 각각 몇 g 녹여야 할까? 이번엔 구리의 식과 전체 무게의 식으로 세워 볼래?"
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "비율과 합금에 관한 문제",
+          "covers": [],
+          "markdown": "$0<x<800$, $0<y<800$이고 $x+y=800$이에요. 구리는 $\\frac{30}{100}x+\\frac{70}{100}y=\\frac{48}{100}\\times800$이라 $3x+7y=3840$이에요. $3x+3y=2400$을 빼면 $4y=1440$이라서 $y=360$, $x=440$이에요. 둘 다 범위에 맞고, 전체는 $440+360=800$, 구리는 $132+252=384$, $\\frac{48}{100}\\times800=384$로 맞아요."
+        }
+      ]
     }
   }
 }
