@@ -1,0 +1,175 @@
+# 영어 기출분석 — 오늘 영어의 «기출분석» 메뉴 (2026-12-08 · 번호 없는 문서)
+
+> 원장님 2026-12-08 «따로 워크트리 열어서 수학 기출분석같이 '영어 기출분석'을 따로 메뉴 만들기 시작할것» ·
+> «슈퍼 관리자 전용으로 전부 보이게».
+> 원장님 2026-12-07 «따로 분리시켜서 오늘영어쪽에 기출 분석으로 갈거야 … 따로 만들건 따로 만들고, 같이 쓸 수 있는건 같이 쓸것».
+>
+> 바탕: [mathlab 머지 검토](mathlab-merge-review-20261204.md) §6(영어 분석은 오늘 영어 쪽으로 따로) ·
+> 수학 «기출분석» 이식(05 §8.23 · `src/lib/exam-analysis/` · `src/components/exam-analysis/`).
+
+## 0. 한 줄
+
+수학 «기출분석»의 뼈대(표 · 관문 · 범위 · 저장소 · 분석 엔진 · 시험지 화면 부품)를 **같이 쓰고**, 영어만의 것(지시문 · 단원표 ·
+교과서 레슨 · 유형 · 능력 축 · 핵심 단어 · 문항 근거)은 **따로 둔다**. 1단계는 «메뉴 · 목록 · 올리기 · 기본 분석 · 시험지 한 장»이다.
+
+## 1. 정해진 것
+
+| 항목 | 값 | 근거 |
+|------|----|------|
+| 메뉴 자리 | 오늘 영어 옆 메뉴 금 위(공용), «문제 추출» 다음 · «내 시험지» 앞 | 수학 «기출분석»과 같은 차례(05 §8.23) · 원장님 2026-12-07 |
+| 메뉴 이름 · 그림 | «기출분석» · 수학과 같은 그림 | 같은 자리 · 같은 일의 메뉴는 그림도 같다(옆 메뉴 시험) |
+| 뷰 이름 | `english-exam-analysis`(주소 `#english-exam-analysis`) | 영어 뷰는 전부 `english` 로 시작(`workspaceProductBoot`) |
+| 메뉴 키 | **`examAnalysis` 를 같이 쓴다** — 새 키 없음 | 새 키는 DB 메뉴 CHECK 를 바꿔야 한다. 영어 «문제 추출»이 `studio` 를 같이 쓰는 것과 같은 방식 |
+| 관문 | 수학과 같다 — `EXAM_ANALYSIS_OPEN=false` 동안 최고관리자만. 나머지는 메뉴 없음 · 화면 없음 · API 404 | `examAnalysisAllowed` · `/api/exam-analysis/**` 는 관문이 한 판정으로 본다 |
+| 보이는 범위 | «슈퍼 관리자 전용으로 전부 보이게» — 최고관리자는 모든 지점의 영어 시험지 | `examPaperScopeOf` 가 이미 `{}` 를 준다 |
+| 표 | 같은 표 `mathlab_exam_paper`(`subject = ENGLISH`) · `mathlab_exam_analysis`(`questions` · `summary` 는 Json) | **마이그레이션 없음** — 과목 enum 에 ENGLISH 가 이미 있고 영어 결과 칸(`key_vocab` · `english_analysis` …)은 문항 Json 안에 산다 |
+| 화면 꼴 | 수학 «기출분석» 화면 그대로 · 색만 오늘 영어 | 원장님 2026-12-07 · 과목판 화면은 시안 없이 |
+| 수학에 없는 영어 화면 | H1 — mathlab 의 차례 · 문구 · 공식 그대로, 틀(글꼴 · 테두리 · 단추 · 강조색)은 오늘의수학 | 원장님 2026-12-07 |
+| AI | 공용 Claude 전송(Sonnet 5.5 · effort low · 구조화 출력) | 머지 검토 §4 · 수학과 같은 전송 |
+
+수학 목록은 영어 시험지를 보이지 않는다(이미 `subject: "MATH"` 로 거른다 · 시험 «영어 시험지는 이 메뉴에 없다»). 영어 목록도
+수학 시험지를 보이지 않는다. 한 시험지는 한 메뉴에만 있다.
+
+## 2. mathlab 영어 갈래 46파일의 처분
+
+mathlab `src/` 아래 영어만의 파일 전부(머지 검토의 «35파일 · 9,200줄»은 학습 자료 `data/english/` 9파일을 따로 센 수다 —
+여기서는 같이 센다. 모두 46파일 · 11,476줄).
+
+- **같이 쓸 것** — 오늘의수학에 이미 있는 수학 이식의 부품을 넓혀 쓴다(영어판을 따로 짓지 않는다).
+- **따로 만들 것** — 영어만의 내용. 오늘의수학 안 영어 자리(`src/lib/exam-analysis/english/` · `src/components/english/exam-analysis/`)에 둔다.
+- **들이지 않을 것** — 요금제 · 데모 계정 · Gemini 시절 장치 · mathlab 전용 보관 방식.
+
+### 2.1 화면(app · components)
+
+| 파일 | 줄 | 처분 | 단계 | 오늘의수학 자리 · 메모 |
+|------|---:|------|------|----------------------|
+| `app/(teacher)/exam-analysis/english/AnalysisDetail.tsx` | 441 | 따로 만들 것(머리 · 탭) + 같이 쓸 것(PaperFrame · PaperHead · SubTabs) | 1 | `components/english/exam-analysis/EnglishPaperScreen.tsx`. 데모 막음(`useSubscription`)은 들이지 않는다. 총평 칸 · «학습 대책» 탭은 2 · 3단계 |
+| `app/(teacher)/exam-analysis/english/EnglishCommentarySection.tsx` | 176 | 따로 만들 것 | 2 | 요금제 · 데모 잠금 문구는 들이지 않는다 |
+| `app/(teacher)/exam-analysis/english/EnglishCommentaryView.tsx` | 153 | 따로 만들 것 | 2 | |
+| `app/(teacher)/exam-analysis/english/EnglishCommentary.module.css` | 67 | 들이지 않을 것 | 2 | 틀은 오늘의수학 것으로 다시 짓는다(H1) |
+| `app/(teacher)/exam-analysis/english/commentary-copy.ts` | 91 | 따로 만들 것(문구 그대로) | 2 | |
+| `app/api/exam-analysis/[id]/english-study/route.ts` | 206 | 따로 만들 것 | 3 | `/api/exam-analysis/english/[id]/study`. `getExamScope`(데모) 대신 `examAnalysisActor` |
+| `components/exam-analysis/EnglishStudyStrategyTab.tsx` | 622 | 따로 만들 것 | 3 | |
+| `components/exam-analysis/EnglishLevelStrategies.tsx` | 91 | 따로 만들 것 | 3 | |
+| `components/exam-analysis/EnglishTopicStrategies.tsx` | 91 | 따로 만들 것 | 3 | |
+| `components/exam-analysis/english/AnalysisResultView.tsx` | 1185 | **같이 쓸 것** — 수학 `BasicAnalysis` 를 과목 축으로 넓힌다 | 1 | 유형 6 · 능력 4 · 듣기는 듣기 문항일 때만 · 변별 문항 절 없음 · 서술형 절 영어 문구 · «AI 추정» 알림 · 난이도 색 계단은 오늘 영어 색 |
+| `components/exam-analysis/english/charts/TypeRadarChart.tsx` | 251 | **같이 쓸 것** — 수학 능력 방사형을 축 목록으로 넓힌다 | 1 | 영역 축은 내신 5유형(듣기 문항이 있으면 듣기 더함) · 능력 축은 영어 4능력 |
+| `components/exam-analysis/english/AnalysisCommentTab.tsx` | 309 | **같이 쓸 것** — 수학 «AI 코멘트» 목록(`CommentList`) | 1 | 문항별 핵심 단어 · 구문 칩은 4단계(근거 편집과 같이) |
+| `components/exam-analysis/english/topic-options.ts` | 19 | 따로 만들 것 | 1 | 영어 단원 고르기 목록(`TopicGroup` 꼴) — `english/topics.ts` 에 합친다 |
+| `components/exam-analysis/english/EnglishEvidencePanel.tsx` | 144 | 따로 만들 것 | 4 | 출처 · 세부 유형 · 채점 조건 분석표 |
+| `components/exam-analysis/english/EnglishEvidenceEditor.tsx` | 119 | 따로 만들 것 | 4 | |
+
+### 2.2 분석 · 자료(lib)
+
+| 파일 | 줄 | 처분 | 단계 | 오늘의수학 자리 · 메모 |
+|------|---:|------|------|----------------------|
+| `lib/exam-analysis/english/constants.ts` | 138 | 이미 있음 | — | `src/lib/exam-analysis/english/constants.ts` |
+| `lib/exam-analysis/english/question-evidence.ts` | 176 | 이미 있음 | — | 같은 자리 |
+| `lib/exam-analysis/english/prompt-builder.ts` | 543 | 따로 만들 것(**지시문 글자 그대로**) | 1 | `english/prompt-builder.ts`. DB 템플릿 · 오류 패턴 · 레퍼런스는 `mathlab_*` 표(수학 이식과 같은 방식) |
+| `lib/exam-analysis/prompt-config-english.ts` | 585 | 따로 만들 것(글자 그대로) | 1 | `english/prompt-config.ts` |
+| `lib/exam-analysis/english-topics.ts` | 61 | 따로 만들 것 | 1 | `english/topics.ts` — 프롬프트 허용 단원 · 단원 고르기 한 원천 |
+| `lib/exam-analysis/english-textbooks.ts` | 1020 | 따로 만들 것(자료 그대로) | 1 | `english/textbooks.ts` — 올리기의 교과서 · 레슨 출제범위 · 프롬프트의 레슨 설명 |
+| `lib/exam-analysis/english/question-evidence-prompt.ts` | 29 | 따로 만들 것 | 1 | 지시문의 «문항별 근거 기록» 절 |
+| `lib/exam-analysis/english-study-pack.ts` | 310 | 1단계는 `isEnglishStudyJunk` 만, 나머지 따로 만들 것 | 1 · 3 | 핵심 단어 · 구문 거르기는 분석 걸음에 쓴다 |
+| `lib/exam-analysis/english-study-extract.ts` | 115 | 따로 만들 것 | 3 | Gemini `callExamVision` 대신 공용 Claude 전송. 로컬 파일 읽기(`fs`)는 들이지 않는다 |
+| `lib/exam-analysis/english/question-evidence-schema.ts` | 56 | 따로 만들 것 | 4 | 문항 근거 저장 검증 |
+| `lib/exam-analysis/english/commentary/context.ts` | 407 | 따로 만들 것 | 2 | |
+| `lib/exam-analysis/english/commentary/generate.ts` | 171 | 따로 만들 것 | 2 | 공용 Claude 전송으로 |
+| `lib/exam-analysis/english/commentary/index.ts` | 13 | 따로 만들 것 | 2 | |
+| `lib/exam-analysis/english/commentary/migrate.ts` | 23 | 따로 만들 것 | 2 | 재분석 때 총평 옮기기 — 2단계에서 분석 걸음에 잇는다 |
+| `lib/exam-analysis/english/commentary/prisma-store.ts` | 137 | 들이지 않을 것 | 2 | mathlab prisma 보관 — `mathlab_exam_analysis_extension` 위에 오늘의수학 방식으로 다시 짓는다 |
+| `lib/exam-analysis/english/commentary/prompt.ts` | 163 | 따로 만들 것 | 2 | |
+| `lib/exam-analysis/english/commentary/schema.ts` | 370 | 따로 만들 것 | 2 | 목록의 «총평» 상태 판정(`readEnglishCommentaryState`)도 여기 |
+| `lib/exam-analysis/english/commentary/service.ts` | 288 | 따로 만들 것 | 2 | |
+| `lib/exam-analysis/english/commentary/signature.ts` | 74 | 따로 만들 것 | 2 | |
+| `lib/exam-analysis/english/commentary/validate.ts` | 537 | 따로 만들 것 | 2 | |
+| `lib/exam-analysis/shared/english-level-strategy.ts` | 33 | 따로 만들 것 | 3 | |
+| `lib/exam-analysis/shared/english-topic-strategy.ts` | 81 | 따로 만들 것 | 3 | |
+| `lib/exam-analysis/data/english/*.ts` (9파일) | 2,248 | 따로 만들 것 | 3 | 학습 대책 자료(`commonMistakes` · `killerPatterns` · `levelStrategies` · 중고 교육과정 · `strategyMatchers` · `recommendedBooks` · `types` · `index`). 수학의 `data/curriculum/` 과 같은 자리 꼴 |
+
+### 2.3 영어 갈래가 섞인 공용 파일(영어만의 파일은 아니다)
+
+| mathlab 파일 | 영어 갈래 | 오늘의수학에서 |
+|---|---|---|
+| `lib/exam-analysis/ai-engine.ts` | 과목 키 · 핵심 단어/구문 파싱 · `english_analysis` 파싱 | **같이 쓸 것** — `engine.ts` 에 과목 판(profile)을 주입한다. 엔진은 영어 파일을 import 하지 않는다 |
+| `app/api/exam-analysis/[id]/analyze/route.ts` | 지난 근거 검토 보존 · 총평 옮기기 | **같이 쓸 것** — `analyzeRun.server.ts` 에 과목 판. 총평 옮기기는 2단계 |
+| `app/api/exam-analysis/route.ts` · `ExamPaperList.tsx` | 과목 칸 · 영어 총평 상태 | 같이 쓸 것 — 목록 부품을 과목별 API 로 넓힌다. 과목 칸은 두지 않는다(메뉴가 과목을 가른다) |
+| `components/exam-analysis/ExamUploadForm.tsx` · `ExamScopeSelector.tsx` | 과목 고르기 · 영어 세부 과목 · 교과서 · 레슨 출제범위 | 같이 쓸 것 — 수학 `UploadForm` 에 영어 판(자료는 영어 쪽이 넘긴다). 과목 고르기 칸은 없다(메뉴가 과목을 정한다) |
+| `app/api/exam-analysis/[id]/questions/[questionNumber]/route.ts` | 영어 유형 · 능력 허용값 · 근거 저장 | 1단계: 영어 허용값으로 고치기(유형 · 능력 · 난이도 · 단원 · 배점). 근거 저장은 4단계 |
+| `analyze-extended` · `generate-v4` · `commentary-agent` · `orchestrator` | 영어 총평 길 · 수학 총평 길 막음 | 2단계 |
+| `trends` 라우트 · 화면 | 과목 거르기 | 5단계 |
+
+## 3. 1단계 — 이번 가지
+
+### 3.1 짜임
+
+```
+옆 메뉴 «기출분석»(영어)  → 뷰 english-exam-analysis
+  └ EnglishExamAnalysisView   (components/english/exam-analysis/)
+       ├ 목록 · 머리       = 수학 ListTop · ListScreen (과목 API 를 넘겨 받는다)
+       ├ 시험지 올리기     = 수학 UploadForm + 영어 판(세부 과목 · 교과서 · 레슨)
+       └ 시험지 한 장      = EnglishPaperScreen
+             PaperFrame · PaperHead(«영어» 꼬리표 · «시험 추정 난도») · SubTabs · CommentList  ← 같이
+             BasicAnalysis(영어 축 · 오늘 영어 색 계단)                                   ← 같이(넓힘)
+
+API  /api/exam-analysis/english            GET 목록 · POST 만들기(subject ENGLISH)
+     /api/exam-analysis/english/[id]       GET · PATCH · DELETE
+     /api/exam-analysis/english/[id]/analyze                   POST 기본 분석
+     /api/exam-analysis/english/[id]/questions/[questionNumber] PATCH 문항 고치기(영어 허용값)
+     (서명 올리기 주소 /api/exam-analysis/signed-upload-urls 는 그대로 같이 쓴다)
+
+분석  runExamAnalysis(과목 판) → 영어 지시문(en-v1.5.0) → analyzeExam(과목 판) → 같은 표에 저장
+```
+
+- 영어 API 는 수학 API 와 **다른 주소**다. 수학 라우트는 계속 수학만 읽는다 — 한 주소가 두 과목을 받지 않는다.
+- `/api/exam-analysis/**` 아래라 관문 · 오류 기록 전수 시험 · 라우트 처리기 전수 시험이 저절로 영어 라우트를 센다.
+- 공용 파일(`engine.ts` · `analyzeRun.server.ts` · `papers.server.ts`)은 영어 파일을 import 하지 않는다. 영어 판은 영어 라우트가 넘긴다.
+  영어 화면은 `src/components/english/` 울타리 안이라 수학 화면이 import 하지 못한다(영어 울타리 시험).
+
+### 3.2 분석 — 수학과 다른 것
+
+| | 수학 | 영어 |
+|---|---|---|
+| 지시문 | `MathExamPromptBuilder` | `EnglishExamPromptBuilder`(mathlab 글자 그대로 · `en-v1.5.0`) |
+| 끝에 붙이는 표기 규칙 문단 | 붙인다(수학 측정으로 단원 일치를 올린 것) | **붙이지 않는다** — 수학 단원표를 가리키는 문단이고 영어로는 재지 않았다 |
+| 단원 정본화(`canonicalTopic`) | 한다 | 안 한다(mathlab 영어와 같다) |
+| 문항 칸 | — | `key_vocab` · `key_structures`(각 6개 · 거르기 `isEnglishStudyJunk` · 뜻 40자) · `english_analysis`(근거 기록 — 모르는 값은 미확인) |
+| 재분석 | 선생님이 고친 칸 다시 입힘 | 같고, 지난 근거 검토(`english_analysis_review`)도 보존(`preserveEnglishQuestionReview`) |
+| 기록 판 | `… / prompt v1.x+nr1` | `… / prompt en-v1.5.0` |
+
+### 3.3 화면 — 수학과 다른 것(H1 · mathlab 영어 화면의 차례 · 문구)
+
+- 머리: 꼬리표 «영어» · 난이도 카드 이름 «시험 추정 난도»(mathlab 영어 `AnalysisDetail`).
+- 기본 분석 차례(mathlab `english/AnalysisResultView`): 신뢰도 → 배점 인식 불안정 → 배점 제안 → 난이도 도넛 · 영역/능력 방사형 →
+  단원 → 서술형(배점을 믿을 때) → 배점 차트(배점을 믿을 때) → «난도는 AI 추정 또는 교사 판단입니다 …» 알림 → 문항별 분석 표.
+  **변별 문항 절은 없다**(mathlab 영어에 없다).
+- 문항 표의 유형 고르기: 영어 6유형(듣기는 그 문항이 듣기일 때만) · 능력 4(정확성 · 이해력 · 추론력 · 표현력) · 단원은 영어 단원표.
+- 서술형 절: «평균 난이도» 아래 «AI 추정·교사 판단», 알림 «서술형 배점은 전체의 N%입니다. 실제 변별력은 학생 응답으로 확인해야 하며, 부분점수·감점은 문항별 채점 기준을 따릅니다.»
+- 색: 강조색은 `[data-product="english"]` 의 `--learn-accent`(장미색). 난이도 다섯 칸 색 계단은 수학의 코발트 계단 대신 같은 짜임의
+  장미색 계단(1 → 5 짙어짐, 3 · 4 · 5 칸 글자는 흰색).
+- 학교 경향 탭은 아직 없다(5단계). 총평 칸 · 학습 대책 탭도 아직 없다(2 · 3단계).
+
+### 3.4 올리기
+
+- 수학 올리기와 같은 판정 함수(`examUploadBranchOr403`)를 부른다. 과목은 서버가 ENGLISH 로 박는다.
+- 🔴 다른 작업자가 «지점 없는 최고관리자도 올리기»를 고치는 중이다(`gate.ts` 의 올리기 지점 함수 · `access.server.ts` 의 올리기 판정 ·
+  시험지 지점 칸 nullable 마이그레이션 · 학교 경향 지점 처리). 이 가지는 그 자리를 건드리지 않는다. 그 작업이 main 에 들어오면 main 을
+  이 가지에 합쳐 영어 올리기도 같은 규칙을 따르게 한다(수학 라우트에 생긴 바뀜을 영어 라우트에 같게 옮긴다).
+- 그때까지 영어 만들기 라우트는 수학 만들기 라우트의 몸통을 과목만 바꿔 따라 쓴다(수학 라우트 파일은 그 작업이 고치는 중이라 손대지 않는다).
+  합친 뒤 한 함수로 모은다.
+- 양식: mathlab 영어 갈래 그대로 — 세부 과목(학년에 과목이 여럿일 때) → 교과서 → 레슨 출제범위(고르기 창 · D-159). 중3 은 «중3은 2027 적용 — 단원 미공고».
+  파일명 자동 채움은 영어 약어(영1 · 영2 · 공영1 · 공영2 · 영어 · 독작 · 회화)를 읽는다.
+
+## 4. 다음 단계
+
+| 단계 | 내용 | 들어갈 것 | 먼저 볼 것 |
+|------|------|-----------|-----------|
+| 2 | **영어 총평** | commentary 10파일 · 총평 화면 3 · 문구 · 목록 «총평» 상태(영어 판정) · 재분석 때 총평 옮기기 | 영어 총평 문서는 수학 총평(`overall_comment`)과 꼴이 다르다 — 확장 표 한 줄을 어떻게 가를지. 요금제 문구는 들이지 않는다 |
+| 3 | **학습팩 · 학습 대책** | `english-study` 라우트 · study-pack · study-extract · `data/english/` 9 · 전략 화면 3 · 공용 전략 2 | 학습팩 추출은 AI 호출이 하나 더 든다(값) — 원장님께 켤지 묻는다 |
+| 4 | **문항 근거 편집** | 근거 분석표(EvidencePanel) · 편집기 · 저장 검증 · 문항 PATCH 의 `english_analysis` · AI 코멘트의 핵심 단어 · 구문 칩 | 교사 기록과 AI 추정을 가르는 표지(mathlab 그대로) |
+| 5 | **학교 경향 영어** | 학교 경향 탭의 과목 갈래 · 영어 집계 축 | 다른 작업자의 «학교 경향 지점 처리»가 main 에 들어온 뒤 |
+| 6 | **영어 문제 추출 ↔ 영어 기출분석 다리** | 영어 «문제 추출»의 [기출분석 하기] · 영어 기출분석의 [문제 추출로 열기] | 수학 다리(`examStudioBridge` · 두 메뉴가 다 켜질 때만)와 같은 규칙 |
+
+## 5. 원장님께 물을 것
+
+- 없음(1단계). 학습팩 추출(3단계)을 켤 때 AI 호출이 시험지마다 한 번 더 든다 — 그때 묻는다.
