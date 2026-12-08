@@ -17,6 +17,17 @@ export type EnglishPrintRenderer = {
   ExtractQuestion: ComponentType<{ content: EnglishExtractContent }>;
   /** 지면에서 그 묶음의 첫 문항 앞(번호 위)에 한 번 그리는 같이 쓰는 머리. */
   ExtractHeads: ComponentType<{ heads: readonly StudioEnglishExtractHead[] }>;
+  /**
+   * 오늘 영어 «문제 추출» 문항의 정답지(2026-12-08 «영어도 전체 해설 생성») — 셸(`AnswerPage`)이 번호 줄 · 칸 · 쪽 나눔을
+   * 맡고 글만 이것이 그린다(영어 글은 KaTeX 를 타지 않는다).
+   *  - value: 정답 표기 한 토막(빠른 채점표 칸 · 해설의 번호 줄). 없으면 «정답 미입력».
+   *  - heads: 묶음 첫 문항의 해설 앞에 한 번 — 같이 쓰는 머리의 해석 · 어휘.
+   *  - body: [해석] → [해설] → [오답 풀이] → [어휘].
+   */
+  ExtractAnswer: ComponentType<{
+    content: EnglishExtractContent;
+    part: "value" | "heads" | "body";
+  }>;
 };
 
 const EnglishPrintRendererContext = createContext<EnglishPrintRenderer | null>(
@@ -52,4 +63,16 @@ function HeadsThroughRenderer({
 }) {
   const { ExtractHeads } = useEnglishPrintRenderer();
   return <ExtractHeads heads={heads} />;
+}
+
+/** 정답지의 영어 «문제 추출» 문항 — 셸은 영어를 import 하지 않고 렌더러로만 그린다(영어 울타리). */
+export function EnglishExtractAnswerSlot({
+  content,
+  part,
+}: {
+  content: EnglishExtractContent;
+  part: "value" | "heads" | "body";
+}) {
+  const { ExtractAnswer } = useEnglishPrintRenderer();
+  return <ExtractAnswer content={content} part={part} />;
 }

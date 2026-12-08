@@ -4197,6 +4197,41 @@ export const ITEMS: PrintCheckItem[] = [
       "/dev/english-extract-paper — 견본의 지문을 길게 늘린 문항 둘 이상(단 한 칸을 넘는 것 하나 · 쪽을 넘는 것 하나). 실물 프린터 한 장과 브라우저 PDF 한 장을 견준다.",
     changedOn: "2026-12-08",
   },
+  {
+    id: "english-extract-answer-20261208",
+    title:
+      "오늘 영어 «문제 추출» ④ — 정답과 해설 (빠른 채점표 · 공통 지문 해석 한 번 · [해석] → [해설] → [오답 풀이] → [어휘])",
+    changed:
+      "영어 «문제 추출»에 수학과 같은 «전체 해설 생성»을 들였다(원장님 2026-12-08). ③ 에서 해설을 만든 문항이 하나라도 있으면 ④ 에 " +
+      "수학과 같은 «정답 · 해설지 포함» · «빠른 정답만» 칸이 서고, 켜면 수학 정답지 그대로(빠른 채점표 다섯 칸 · «정답과 해설» · 단 · 쪽 나눔) " +
+      "정답 쪽이 붙는다. 다른 것은 글뿐이다 — 영어 렌더러가 글자 그대로 그린다(KaTeX 를 타지 않는다 · `<u>` 는 글자 밑줄). " +
+      "장문 묶음 [n~m] 은 그 묶음 첫 문항의 해설 앞에 «[n~m] 공통 지문» 의 [해석] · [어휘] 를 한 번, 문항마다 번호 · 정답 → [해석] → [해설] → " +
+      "[오답 풀이](보기마다 한 줄) → [어휘]. 유형명 · 근거 인용 · 경고는 지면에 내지 않는다. 해설이 없는 문항은 «정답 미입력». " +
+      "해설을 만든 문항이 하나도 없으면 칸도 정답 쪽도 없다(지금과 같다).",
+    look:
+      "(제안) /dev/english-extract-paper 에서 «정답 · 해설지 포함»을 켜고 1단 · 2단으로 출력한다(견본 다섯 문항에 지어낸 해설이 붙어 있다). " +
+      "① 빠른 채점표 다섯 칸에 ② · ② · ① · ③ · ⑤ 가 번호와 함께 서는가. " +
+      "② «정답과 해설» 의 1번 앞에 «[1~2] 공통 지문» [해석] · [어휘] 가 한 번만 서고 2번 앞에는 없는가. " +
+      "③ 문항마다 번호 · 정답 줄 다음에 [해석] → [해설] → [오답 풀이] → [어휘] 차례인가 — 1번 해설의 «NOT» 밑줄 · «$15» 가 글자 그대로인가(수식 글꼴이 아닌가). " +
+      "④ 오답 풀이가 보기마다 한 줄이고 해설 문단은 문장 가운데서 억지로 끊기지 않는가. " +
+      "⑤ 한글 해석 · 해설의 글자 크기 · 줄 간격이 수학 정답지 해설과 비슷하게 읽히는가. ⑥ «빠른 정답만»이면 채점표만 남는가. " +
+      "⑦ 단 · 쪽 끝에서 한 문항의 해설이 잘리지 않고 다음 단으로 넘어가는가. ⑧ HWPX 로 내보내 정답 쪽이 같은 차례로 남는가.",
+    lookFromSource: false,
+    evidence: [
+      "src/components/english/print/EnglishExtractAnswer.tsx(정답지의 영어 글 — value · heads · body)",
+      "src/components/unified/print/AnswerPage.tsx(AnswerValue · AnswerSolution 이 영어 추출 문항을 렌더러로)",
+      "src/components/unified/print/WorksheetPrint.tsx(해설이 하나도 없을 때만 정답 쪽을 안 만든다)",
+      "src/components/english/EnglishExtractOutput.tsx(noAnswerKey — 해설을 만든 문항이 있을 때 칸을 세운다)",
+      "src/app/dev/english-extract-paper/sample.ts(withEnglishExtractSolutions — 지어낸 해설)",
+      "src/__tests__/components/EnglishExtractPrintGuard.test.tsx · EnglishExtractAnswer.test.tsx",
+    ],
+    scale:
+      "영어 «문제 추출»에서 해설을 만든 문항을 담은 모든 시험지의 정답지(열기 전 — 지금은 최고관리자만)",
+    status: "대기",
+    needs:
+      "/dev/english-extract-paper — 견본 다섯 문항에 지어낸 정답 · 해석 · 해설 · 오답 풀이 · 어휘가 붙어 있다. «정답 · 해설지 포함»을 켠다.",
+    changedOn: "2026-12-08",
+  },
 ];
 
 /** 한 번에 다 보려면 어떤 시험지를 뽑아야 하나. */

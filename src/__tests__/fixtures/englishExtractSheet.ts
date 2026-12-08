@@ -5,4 +5,5 @@
 export {
   englishExtractFigureSample,
   englishExtractSample,
+  withEnglishExtractSolutions,
 } from "@/app/dev/english-extract-paper/sample";

@@ -79,6 +79,35 @@ vi.mock("@/components/math/ProblemContent", () => ({
 
 const ENGLISH_PAGE = "/api/english/extract/page";
 const ENGLISH_READ = "/api/english/extract/read";
+const ENGLISH_SOLUTION = "/api/english/extract/solution";
+const solutionPosts = () =>
+  posts
+    .filter((post) => post.url === ENGLISH_SOLUTION)
+    .map((post) => post.body);
+/** 해설 응답 — 계약 꼴의 대역(유료 AI 를 부르지 않는다) */
+const solutionResponse = (body: Record<string, unknown>) =>
+  body.kind === "group"
+    ? Response.json({
+        kind: "group",
+        solution: {
+          translation: "공유 지문의 해석.",
+          vocabulary: [{ term: "shared", meaning: "공유된" }],
+          warnings: [],
+        },
+      })
+    : Response.json({
+        kind: "question",
+        solution: {
+          answer: "③",
+          kind: "어법",
+          translation: "",
+          explanation: `${String(body.label)}번 — 가장 적절한 것은 ③이다.`,
+          evidence: [],
+          distractors: [{ mark: "①", reason: "a 는 글과 맞지 않는다." }],
+          vocabulary: [{ term: "paragraph", meaning: "문단" }],
+          warnings: [],
+        },
+      });
 interface ReadBody {
   imageDataUrl: string;
   kind: "group" | "question";
@@ -199,6 +228,7 @@ beforeEach(() => {
           return pageResponse(
             Number(/page(\d+)$/.exec(String(body.imageDataUrl))?.[1]),
           );
+        if (url === ENGLISH_SOLUTION) return solutionResponse(body);
         if (url === ENGLISH_READ) {
           if (
             !(typeof holdReads === "function"
@@ -428,9 +458,13 @@ describe("③ 읽기 — 머리는 한 번, 문항은 본문 조각만", () => {
     // 빈칸 · 괄호 칸 · 대괄호 고르기 · 대화 줄바꿈 · 문단 사이 빈 줄은 그대로, 지문 속 <u> 도 밑줄
     expect(passageField.textContent).toBe(passage.replace(/<\/?u>/g, ""));
     expect(passageField.querySelector("u")).toHaveTextContent("this");
-    // 수학 칸은 없다 — «출력»(원본 이미지 · 인식한 텍스트)은 수학 카드와 같은 자리에 있다(④ — en-x-output)
-    for (const name of [/정답/, /해설/, /배점 표시/])
+    // 수학 칸(배점)은 없다 — «출력»(원본 이미지 · 인식한 텍스트)은 수학 카드와 같은 자리에 있다(④ — en-x-output).
+    // 정답 · 해설 칸은 해설을 만든 뒤에만 선다 — 바닥에는 수학 카드와 같은 «해설 생성» 단추(2026-12-08 해설 생성)
+    for (const name of [/^정답$/, /^해설$/, /^해석$/, /배점 표시/])
       expect(within(three).queryByText(name)).toBeNull();
+    expect(
+      within(three).getByRole("button", { name: "해설 생성" }),
+    ).toBeInTheDocument();
     // 도형 칸은 도형이 있을 때만 선다(원장님 2026-12-08 «영어는 대부분 도형이 없다 · 필요할때만») — «그림 다시 찾기»도 없다
     expect(within(three).queryByText(/도형 \d+개/)).toBeNull();
     expect(within(three).queryByText(/분리된 도형이 없습니다/)).toBeNull();
@@ -538,6 +572,174 @@ describe("고치기 · 검수 · 다시 열기", () => {
     expect(within(card("4")).getByText(/\[3점\]/)).toBeVisible();
     expect(head("3")).toHaveTextContent("[3~4] 고친 발문 줄");
     expect(reads()).toEqual([]);
+  });
+});
+
+describe("③ 해설 — 수학 «전체 해설 생성» 과 같은 자리 · 같은 흐름(2026-12-08)", () => {
+  it("«전체 해설 생성» — 머리는 머리마다 한 번 · 문항은 하나씩, 카드에 정답 · 해설 · 머리 해석이 서고 다시 열어도 남는다", async () => {
+    open();
+    await startExam();
+    await review();
+    await readAll();
+    // ② 오른쪽 목록 위 — 수학과 같은 «해설 없는 N개 생성»(다 읽은 문항만 센다)
+    fireEvent.click(steps().getByRole("button", { name: /1 영역 지정/ }));
+    expect(
+      await screen.findByRole("button", { name: "해설 없는 29개 생성" }),
+    ).toBeInTheDocument();
+    await review();
+    const bulk = screen.getByRole("button", { name: "전체 해설 생성" });
+    await waitFor(() => expect(bulk).toBeEnabled());
+    fireEvent.click(bulk);
+    await waitFor(
+      () =>
+        expect(
+          solutionPosts().filter((body) => body.kind === "question"),
+        ).toHaveLength(29),
+      { timeout: 8000 },
+    );
+    // 머리 해석은 머리 열쇠마다 한 번(같이 쓰는 머리 8개)
+    expect(
+      solutionPosts().filter((body) => body.kind === "group"),
+    ).toHaveLength(8);
+    // 문항 요청 — 읽은 칸 · 같이 쓰는 머리 글을 싣는다. 도표가 없는 문항은 그림을 보내지 않는다
+    const three = solutionPosts().find(
+      (body) => body.kind === "question" && body.label === "3",
+    )!;
+    expect(three).toMatchObject({
+      kind: "question",
+      label: "3",
+      grade: "고1",
+      question: { prompt: prompt3, passage },
+    });
+    expect(three.heads).toHaveLength(1);
+    expect(three).not.toHaveProperty("imageDataUrl");
+
+    goToPage(0);
+    const card3 = await screen.findByRole("article", {
+      name: "문제 3 인식 결과",
+    });
+    expect(within(card3).getByText("정답").parentElement).toHaveTextContent(
+      /^정답③$/,
+    );
+    expect(
+      within(card3).getByText("3번 — 가장 적절한 것은 ③이다."),
+    ).toBeVisible();
+    expect(within(card3).getByText("① a 는 글과 맞지 않는다.")).toBeVisible();
+    expect(within(card3).getByText("paragraph 문단")).toBeVisible();
+    // 유형명은 데이터에만
+    expect(within(card3).queryByText("어법")).toBeNull();
+    expect(within(head("3")).getByText("공유 지문의 해석.")).toBeVisible();
+    expect(
+      within(card3).getByRole("button", { name: "해설 다시 생성" }),
+    ).toBeInTheDocument();
+    // 다 만들었으면 «전체 해설 생성» 대상이 없다
+    expect(
+      screen.getByRole("button", { name: "전체 해설 생성" }),
+    ).toBeDisabled();
+
+    // 저장에 남는다 — 크롭의 정답 · 해설, 영어 작업의 머리 해석
+    await waitFor(() => {
+      const saved = lastSave();
+      const crop3 = saved.crops.find((crop) => crop.english?.label === "3")!;
+      expect(crop3.answer).toBe("③");
+      expect(crop3.englishSolution).toMatchObject({
+        explanation: "3번 — 가장 적절한 것은 ③이다.",
+        kind: "어법",
+      });
+      expect(crop3.englishSolution!.basis).toBeTruthy();
+      expect(
+        saved.english!.headSolutions![crop3.english!.groupKeys[0]],
+      ).toMatchObject({ translation: "공유 지문의 해석." });
+    });
+    const saved = lastSave();
+    cleanup();
+    posts.length = 0;
+    store.saved = {
+      data: saved,
+      originals: new Map([
+        [saved.sources[0].id, new Blob(["%PDF"], { type: "application/pdf" })],
+      ]),
+    };
+    vi.spyOn(File.prototype, "arrayBuffer").mockResolvedValue(
+      new ArrayBuffer(8),
+    );
+    open();
+    await waitFor(
+      () =>
+        expect(
+          within(card("3")).getByText("3번 — 가장 적절한 것은 ③이다."),
+        ).toBeVisible(),
+      { timeout: 5000 },
+    );
+    expect(within(head("3")).getByText("공유 지문의 해석.")).toBeVisible();
+    expect(solutionPosts()).toEqual([]);
+  });
+
+  it("카드 «해설 생성» → 읽은 칸을 고치면 «해설 다시 생성 필요» · 손으로 고친 해설은 그대로 저장된다", async () => {
+    open();
+    await startExam();
+    await review();
+    await readAll();
+    goToPage(0);
+    const card3 = await screen.findByRole("article", {
+      name: "문제 3 인식 결과",
+    });
+    const make = within(card3).getByRole("button", { name: "해설 생성" });
+    await waitFor(() => expect(make).toBeEnabled());
+    fireEvent.click(make);
+    await waitFor(() =>
+      expect(
+        within(card("3")).getByText("3번 — 가장 적절한 것은 ③이다."),
+      ).toBeVisible(),
+    );
+    // 이 문항만 — 머리 하나 · 문항 하나
+    expect(solutionPosts().map((body) => body.kind)).toEqual([
+      "group",
+      "question",
+    ]);
+    expect(within(card("3")).queryByText(/해설 다시 생성 필요/)).toBeNull();
+
+    // 발문을 고치면 해설은 지우지 않고 «다시 생성 필요»
+    fireEvent.click(
+      within(card("3")).getByRole("button", { name: "내용 수정" }),
+    );
+    fireEvent.change(within(card("3")).getByLabelText("발문"), {
+      target: { value: "고친 발문" },
+    });
+    fireEvent.click(within(card("3")).getByRole("button", { name: "저장" }));
+    expect(
+      within(card("3")).getByText(
+        "해설 다시 생성 필요 — 읽은 글이 바뀌었습니다.",
+      ),
+    ).toBeVisible();
+    expect(
+      within(card("3")).getByText("3번 — 가장 적절한 것은 ③이다."),
+    ).toBeVisible();
+
+    // 해설 칸을 손으로 고치면 지금 읽은 글을 본 것으로 적는다 — «다시 생성 필요»가 걷힌다
+    fireEvent.click(
+      within(card("3")).getByRole("button", { name: "내용 수정" }),
+    );
+    fireEvent.change(within(card("3")).getByLabelText("정답"), {
+      target: { value: "④" },
+    });
+    fireEvent.change(within(card("3")).getByLabelText("해설"), {
+      target: { value: "손으로 고친 해설. 가장 적절한 것은 ④이다." },
+    });
+    fireEvent.click(within(card("3")).getByRole("button", { name: "저장" }));
+    expect(
+      within(card("3")).getByText("손으로 고친 해설. 가장 적절한 것은 ④이다."),
+    ).toBeVisible();
+    expect(within(card("3")).queryByText(/해설 다시 생성 필요/)).toBeNull();
+    await waitFor(() => {
+      const crop3 = lastSave().crops.find(
+        (crop) => crop.english?.label === "3",
+      )!;
+      expect(crop3.answer).toBe("④");
+      expect(crop3.englishSolution!.explanation).toBe(
+        "손으로 고친 해설. 가장 적절한 것은 ④이다.",
+      );
+    });
   });
 });
 

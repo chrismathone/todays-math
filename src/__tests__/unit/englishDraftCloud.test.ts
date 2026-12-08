@@ -124,6 +124,60 @@ describe("영어 ④ 시험지 — 계정 저장", () => {
     expect(JSON.stringify(opened.content.picked)).not.toContain("data:image");
   });
 
+  it("해설(정답 · 해석 · 해설 · 오답 풀이 · 어휘)과 머리 해석 · «정답 · 해설지 포함»이 저장 뒤에도 그대로다(2026-12-08 해설 생성)", async () => {
+    const server = privateServer();
+    const cloud = new EnglishDraftCloud(
+      "owner-a",
+      new PrivateCloudClient("owner-a", server.transport),
+    );
+    const solution = {
+      answer: "②",
+      kind: "빈칸",
+      translation: "해석.",
+      explanation: "따라서 가장 적절한 것은 ②이다.",
+      evidence: ["A boy set up lights."],
+      distractors: [{ mark: "①", reason: "맞지 않는다." }],
+      vocabulary: [{ term: "fence", meaning: "울타리" }],
+      warnings: [],
+    };
+    const headSolution = {
+      translation: "머리 해석.",
+      vocabulary: [{ term: "torch", meaning: "횃불" }],
+      warnings: [],
+    };
+    const solved = content(1);
+    solved.picked = solved.picked.map((problem) => ({
+      ...problem,
+      answer: "②",
+      englishExtract: {
+        ...problem.englishExtract!,
+        heads: [
+          { key: "h1", fields: null, images: [], solution: headSolution },
+        ],
+        solution,
+      },
+    }));
+    solved.options = { ...solved.options, showAnswers: true };
+    await cloud.save("en-solved", solved, null);
+    expect(server.documents.get("owner-a:en-solved")!.payload).toMatchObject({
+      answers: true,
+      printOptions: { showAnswers: true },
+    });
+    vi.stubGlobal(
+      "URL",
+      Object.assign(URL, { createObjectURL: () => "blob:local" }),
+    );
+    const opened = await new EnglishDraftCloud(
+      "owner-a",
+      new PrivateCloudClient("owner-a", server.transport),
+    ).open("en-solved");
+    expect(opened.content.options.showAnswers).toBe(true);
+    const extract = opened.content.picked[0]!.englishExtract!;
+    expect(extract.solution).toEqual(solution);
+    expect(extract.heads[0]!.solution).toEqual(headSolution);
+    expect(opened.content.picked[0]!.answer).toBe("②");
+  });
+
   it("영어 자료가 아니면 열지 않는다 — 수학 시험지는 영어 ④ 에 들어오지 않는다", async () => {
     const server = privateServer();
     const client = new PrivateCloudClient("owner-a", server.transport);

@@ -19,6 +19,7 @@ import { accountSaveStatusText } from "@/components/unified/accountSaveStatus";
 import {
   englishExtractFigureSample,
   englishExtractSample,
+  withEnglishExtractSolutions,
 } from "../fixtures/englishExtractSheet";
 
 vi.mock("@/components/unified/print/useMeasuredPages", () => ({
@@ -95,7 +96,32 @@ describe("영어 ④ — 수학 ④ 그대로", () => {
     ).toBeInTheDocument();
   });
 
-  it("인쇄 · HWPX · PDF 는 수학과 같은 단추 — 정답 · 해설 칸 · 수학 초안 저장 · 문제은행 길은 없다", () => {
+  it("해설을 만든 문항이 있으면 수학과 같은 «정답 · 해설지 포함» · «빠른 정답만» 칸이 선다(2026-12-08 해설 생성)", () => {
+    const { onOptionsChange } = open(
+      withEnglishExtractSolutions(englishExtractSample()),
+    );
+    const include = screen.getByRole("checkbox", {
+      name: /정답 · 해설지 포함/,
+    });
+    expect(include).not.toBeChecked();
+    fireEvent.click(include);
+    expect(onOptionsChange).toHaveBeenCalledWith({ showAnswers: true });
+    cleanup();
+    open(withEnglishExtractSolutions(englishExtractSample()), {
+      print: {
+        ...ENGLISH_EXTRACT_PRINT_DEFAULT,
+        options: {
+          ...ENGLISH_EXTRACT_PRINT_DEFAULT.options,
+          showAnswers: true,
+        },
+      },
+    });
+    expect(
+      screen.getByRole("checkbox", { name: /빠른 정답만/ }),
+    ).toBeInTheDocument();
+  });
+
+  it("인쇄 · HWPX · PDF 는 수학과 같은 단추 — 해설이 없으면 정답 · 해설 칸이 없다 · 수학 초안 저장 · 문제은행 길은 없다", () => {
     open();
     for (const name of [/인쇄 \/ PDF 저장/, "HWPX 내보내기", "PDF 내려받기"])
       expect(screen.getByRole("button", { name })).toBeEnabled();

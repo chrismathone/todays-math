@@ -15,6 +15,7 @@ import {
   type EnglishExtractBox,
   type EnglishExtractExam,
   type EnglishExtractGroupFields,
+  type EnglishExtractHeadSolution,
   type EnglishExtractPageRequest,
   type EnglishExtractPageResponse,
   type EnglishExtractPart,
@@ -80,10 +81,20 @@ export interface StudioEnglishWork {
    * 이 칸을 넣기 전에 저장한 작업에는 없다.
    */
   heads?: Record<string, StudioEnglishHeadRead>;
+  /**
+   * ③ 해설(2026-12-08) — 같이 쓰는 머리(공통 지문)의 해석 · 어휘. 머리 열쇠마다 한 벌, 지면에서는 묶음 첫 문항 앞에 한 번
+   * 싣는다(장문 [n~m] 의 해석을 문항마다 되풀이하지 않는다). 만든 머리 글의 지문(`basis`)을 같이 둔다 — 머리 글을 고치면
+   * «다시 생성 필요». 이 칸을 넣기 전에 저장한 작업에는 없다.
+   */
+  headSolutions?: Record<string, StudioEnglishHeadSolution>;
 }
 /** 같이 쓰는 머리 하나의 읽은 칸 */
 export type StudioEnglishHeadRead =
   StudioEnglishRead<EnglishExtractGroupFields>;
+/** 같이 쓰는 머리 하나의 해석 · 어휘 + 만든 머리 글의 지문(`studioEnglishHeadSolutionBasis`) */
+export type StudioEnglishHeadSolution = EnglishExtractHeadSolution & {
+  basis: string;
+};
 export const EMPTY_STUDIO_ENGLISH_WORK: StudioEnglishWork = {
   pages: {},
   removed: [],

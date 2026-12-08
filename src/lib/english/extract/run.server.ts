@@ -1,10 +1,11 @@
 /**
- * 오늘 영어 «문제 추출» — 라우트 둘(`/api/english/extract/page` · `/read`)과 실물 점검 도구
+ * 오늘 영어 «문제 추출» — 라우트 셋(`/api/english/extract/page` · `/read` · `/solution`)과 실물 점검 도구
  * (`scripts/qa/english-extract/live.ts`)가 같이 부르는 서버 함수. HTTP 는 모른다(`handler.server.ts` 가 감싼다).
  *
- * 모델 길은 수학 «문제 추출»과 같다 — `resolveApiModel("auto", "page-ocr" | "ocr")` · `runModelApi`(수학 모듈은 import 만 한다).
- * 서버 안에서 다시 묻지 않는다(못 읽은 답도) — 다시 시도는 화면의 몫이다. 상류의 일시 실패(429 · 5xx)만 배관
- * (`runModelApi` 의 `withModelRetry`)이 수학과 똑같이 다시 보낸다.
+ * 모델 길은 수학 «문제 추출»과 같다 — `resolveApiModel("auto", "page-ocr" | "ocr" | "solution")` · `runModelApi`(수학 모듈은
+ * import 만 한다). 쪽 · 읽기는 서버 안에서 다시 묻지 않는다(못 읽은 답도) — 다시 시도는 화면의 몫이다. 해설만 못 읽은 답을
+ * 한 번 더 묻는다(수학 해설의 운영 길과 같다 — 긴 해석이 든 JSON 이라 꼴이 깨지기 쉽다). 상류의 일시 실패(429 · 5xx)는
+ * 배관(`runModelApi` 의 `withModelRetry`)이 수학과 똑같이 다시 보낸다.
  */
 import "server-only";
 
@@ -14,6 +15,8 @@ import {
   type EnglishExtractPageResponse,
   type EnglishExtractReadRequest,
   type EnglishExtractReadResponse,
+  type EnglishExtractSolutionRequest,
+  type EnglishExtractSolutionResponse,
 } from "@/contracts/englishExtract.contract";
 import { dataUrlBytes } from "@/lib/errorLog/describe";
 import { noteErrorLog } from "@/lib/errorLog/scope";
@@ -26,11 +29,17 @@ import {
   labelEnglishPage,
   type LabeledEnglishPage,
 } from "./labels.server";
-import { parseEnglishModelJson } from "./modelJson";
+import {
+  EnglishExtractUnreadableError,
+  parseEnglishModelJson,
+} from "./modelJson";
 import { buildEnglishPagePrompt } from "./pagePrompt";
 import { parseEnglishExtractRead } from "./readParse";
 import { buildEnglishReadPrompt } from "./readPrompt";
 import { segmentEnglishPage } from "./segment";
+import { finishEnglishExtractSolution } from "./solutionCheck";
+import { parseEnglishExtractSolution } from "./solutionParse";
+import { buildEnglishSolutionPrompt } from "./solutionPrompt";
 
 /** 그림을 보는 모델의 키가 없거나 서버의 모델 설정이 틀렸다 — 503 */
 export class EnglishExtractConfigError extends Error {
@@ -46,9 +55,23 @@ export class EnglishExtractConfigError extends Error {
  */
 export const ENGLISH_EXTRACT_READ_EFFORT = "medium" as const;
 
+/**
+ * 그림이 있어야 풀 수 있는 문항(도표)인데 해설 모델이 그림을 받지 않는다(`STUDIO_AI_SOLUTION_VENDOR=deepseek`) — 422.
+ * 보내면 도표 수치를 지어낸다(18 실무서 «지어낸다»). 그림 없이 온 도표 문항도 같다.
+ */
+export class EnglishExtractNeedsImageError extends Error {
+  constructor() {
+    super("그림이 필요한 문항입니다.");
+    this.name = "EnglishExtractNeedsImageError";
+  }
+}
+
 type Options = { signal: AbortSignal; env?: NodeJS.ProcessEnv };
 
-function modelRoute(action: "page-ocr" | "ocr", env: NodeJS.ProcessEnv) {
+function modelRoute(
+  action: "page-ocr" | "ocr" | "solution",
+  env: NodeJS.ProcessEnv,
+) {
   let route: ReturnType<typeof resolveApiModel>;
   try {
     route = resolveApiModel("auto", action, env);
@@ -131,4 +154,56 @@ export async function readEnglishExtract(
     signal,
   });
   return parseEnglishExtractRead(input.kind, text);
+}
+
+/**
+ * ③ 해설 — 읽은 칸(JSON) → 모델(solution 길 · 수학 해설과 같은 `resolveApiModel("auto", "solution")` — Sonnet 5.5 ·
+ * 생각 강도 medium · 난이도 칸이 없어 Opus 로 올리지 않는다) → 칸(`solutionParse.ts`) → 결정적 검사(`solutionCheck.ts` — 경고만).
+ * 그림은 도표 문항만(화면이 `imageDataUrl` 을 붙여 보낸다). 그림을 못 받는 모델이면 도표 문항은 부르지 않고 422.
+ */
+export async function solveEnglishExtract(
+  input: EnglishExtractSolutionRequest,
+  { signal, env = process.env }: Options,
+): Promise<EnglishExtractSolutionResponse> {
+  const route = modelRoute("solution", env);
+  const image = input.kind === "question" ? input.imageDataUrl : undefined;
+  const chart =
+    input.kind === "question" && (Boolean(image) || input.question.figure);
+  if (chart && (!image || route.vendor === "deepseek"))
+    throw new EnglishExtractNeedsImageError();
+  if (image) await englishExtractImageSize(englishExtractImageBytes(image));
+  noteErrorLog({
+    context: {
+      englishExtract: {
+        action: "solution",
+        kind: input.kind,
+        ...(image ? { imageBytes: dataUrlBytes(image) } : {}),
+      },
+    },
+  });
+  const prompt = buildEnglishSolutionPrompt(input, {
+    withImage: Boolean(image),
+  });
+  const ask = async () =>
+    finishEnglishExtractSolution(
+      input,
+      parseEnglishExtractSolution(
+        input.kind,
+        await runModelApi({
+          ...route,
+          prompt,
+          ...(image ? { imageDataUrl: image } : {}),
+          action: "solution",
+          signal,
+        }),
+      ),
+    );
+  try {
+    return await ask();
+  } catch (error) {
+    // 못 읽은 답만 한 번 더 — 상류 실패 · 시간 초과는 배관과 처리기가 맡는다
+    if (!(error instanceof EnglishExtractUnreadableError)) throw error;
+    signal.throwIfAborted();
+    return ask();
+  }
 }

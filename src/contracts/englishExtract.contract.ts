@@ -157,6 +157,123 @@ export type EnglishExtractReadResponse = z.infer<
   typeof englishExtractReadResponseSchema
 >;
 
+// ─── ③ 해설: POST /api/english/extract/solution ─────────────────────────────
+/*
+ * 원장님 2026-12-08 «영어도 전체 해설 생성할 수 있게» · «일반적인 문제지의 지문 해설처럼 같은 구조와 형식으로».
+ * 정답은 늘 AI 가 푼다(정답표 입력 길은 없다). 해설지의 칸은 정답 → [해석] → [해설] → [오답 풀이] → [어휘] — 구문 칸은 없다.
+ * 배점 · 부분점수 · 채점 기준은 만들지 않는다. 장문 [n~m] 의 공통 지문 해석 · 어휘는 머리마다 한 번(`kind: "group"`).
+ * 자료는 ③ 에서 읽은 칸이다. 그림은 도표 문항만 같이 보낸다(`imageDataUrl` — 본문 조각을 이어 붙인 한 장).
+ */
+
+/** 낱말 · 어구와 그 뜻 — 해설지의 «[어휘]» 한 짝. */
+export const englishExtractVocabularySchema = z.strictObject({
+  term: z.string().max(120),
+  meaning: z.string().max(200),
+});
+export type EnglishExtractVocabulary = z.infer<
+  typeof englishExtractVocabularySchema
+>;
+
+/** 오답 풀이 한 줄 — 정답이 아닌 보기의 번호(«①»)와 틀린 까닭 한 구절. */
+export const englishExtractDistractorSchema = z.strictObject({
+  mark: z.string().max(4),
+  reason: z.string().max(500),
+});
+export type EnglishExtractDistractor = z.infer<
+  typeof englishExtractDistractorSchema
+>;
+
+/** 문항 하나의 해설. */
+export const englishExtractSolutionSchema = z.strictObject({
+  /** 객관식은 원문자(«③» · 정답 둘이면 «②, ④»), 서술형은 모범 답안(인정 답안은 « / »). 못 정하면 «?». */
+  answer: z.string().max(3_000),
+  /** 유형명 한 줄(«글의 목적 파악» · «어법상 틀린 것 찾기») — 데이터에만 둔다. 지면 · 카드에는 내지 않는다. */
+  kind: z.string().max(40),
+  /** 이 문항 지문의 전문 해석(문장 차례). 지문이 공통 지문(머리)에만 있으면 "" — 머리 해석은 머리마다 한 번. */
+  translation: z.string().max(12_000),
+  /** 해설 — 해라체 «~이다» 2~5문장, 끝은 «… 가장 적절한 것은 ③이다.» */
+  explanation: z.string().max(6_000),
+  /** 지문 속 근거 — 이어진 한두 문장을 글자 그대로(코드가 지문에서 찾는다). 근거가 지문 밖이면 []. */
+  evidence: z.array(z.string().max(2_000)).max(3),
+  /** 오답 풀이 — 객관식 · 밑줄 번호 문항만, 정답이 아닌 보기마다 한 구절. 서술형은 []. */
+  distractors: z.array(englishExtractDistractorSchema).max(10),
+  /** 어휘 — 각주에 이미 있는 것은 뺀다. */
+  vocabulary: z.array(englishExtractVocabularySchema).max(40),
+  /** 모델이 적은 «판독 확인 필요» · 정답을 못 정한 까닭과 서버의 결정적 검사(막지 않는다). */
+  warnings,
+});
+export type EnglishExtractSolution = z.infer<
+  typeof englishExtractSolutionSchema
+>;
+
+/** 같이 쓰는 머리(공통 지문) 하나의 해석 · 어휘 — 묶음 첫 문항 앞에 한 번. */
+export const englishExtractHeadSolutionSchema = z.strictObject({
+  translation: z.string().max(20_000),
+  vocabulary: z.array(englishExtractVocabularySchema).max(40),
+  warnings,
+});
+export type EnglishExtractHeadSolution = z.infer<
+  typeof englishExtractHeadSolutionSchema
+>;
+
+/** 학년(«고1») — 크롭의 학년 칸 그대로. */
+const grade = z.string().max(10);
+const sourceName = z.string().max(255).nullable();
+
+export const englishExtractSolutionRequestSchema = z.discriminatedUnion(
+  "kind",
+  [
+    z.strictObject({
+      kind: z.literal("group"),
+      /** 머리 이름표(«[3~4]») — 지시문에 넣는다. */
+      label: z.string().max(40),
+      grade,
+      sourceName,
+      head: englishExtractGroupFieldsSchema,
+      /** 이 머리를 쓰는 문항의 읽은 칸 — 해석을 정답 차례 · «(→ 바른 말)» 로 쓰려면 문항을 풀어 봐야 한다. */
+      questions: z
+        .array(
+          z.strictObject({
+            label,
+            fields: englishExtractQuestionFieldsSchema,
+          }),
+        )
+        .max(10),
+    }),
+    z.strictObject({
+      kind: z.literal("question"),
+      label,
+      grade,
+      sourceName,
+      question: englishExtractQuestionFieldsSchema,
+      /** 이 문항에 붙은 머리의 읽은 칸(차례대로). */
+      heads: z.array(englishExtractGroupFieldsSchema).max(6),
+      /** 도표 문항만 — 본문 조각을 이어 붙인 한 장(읽은 글에는 도표의 수치가 없다). 다른 문항은 보내지 않는다. */
+      imageDataUrl: imageDataUrl.optional(),
+    }),
+  ],
+);
+export type EnglishExtractSolutionRequest = z.infer<
+  typeof englishExtractSolutionRequestSchema
+>;
+
+export const englishExtractSolutionResponseSchema = z.discriminatedUnion(
+  "kind",
+  [
+    z.strictObject({
+      kind: z.literal("group"),
+      solution: englishExtractHeadSolutionSchema,
+    }),
+    z.strictObject({
+      kind: z.literal("question"),
+      solution: englishExtractSolutionSchema,
+    }),
+  ],
+);
+export type EnglishExtractSolutionResponse = z.infer<
+  typeof englishExtractSolutionResponseSchema
+>;
+
 // ─── 묶기(화면 안의 순수 함수 — `assembleEnglishExam`) ─────────────────────────
 /** 쪽 하나의 잘라내기 결과. pageKey 는 화면이 정한다(수학 `studioPageKey` — 원본 id + 쪽). */
 export interface EnglishExtractPageRegions {

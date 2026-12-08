@@ -9,7 +9,9 @@
  *    계정에는 영어 자료(`englishDraft`)로 자동 저장한다(2026-12-08 원장님 승인) — «… 에 저장» · 저장 상태 줄이 수학 ④ 와 같다.
  *    작업 파일 내보내기 · 불러오기는 영어에 없다(그 길은 수학 시험지 형식이다).
  *  - 같이 쓰는 머리는 지면 차례대로 정한다(`englishExtractSheetProblems` — 묶음마다 한 번 · 범위는 지면 번호).
- *  - 추출 문항에는 정답이 없다 — «정답 · 해설» 칸을 세우지 않는다(`noAnswerKey`).
+ *  - 정답 · 해설(2026-12-08 «영어도 전체 해설 생성») — ③ 에서 해설을 만든 문항이 하나라도 있으면 수학과 같은 «정답 · 해설지
+ *    포함» · «빠른 정답만» 칸을 세운다. 하나도 없으면 세우지 않는다(`noAnswerKey` — 해설 생성 전에는 정답이 없다).
+ *    정답지의 글은 영어 렌더러(`ExtractAnswer`)가 그린다.
  */
 import { useMemo } from "react";
 
@@ -75,6 +77,10 @@ export default function EnglishExtractOutput({
     [next[index], next[target]] = [next[target]!, next[index]!];
     onReorder(next);
   }
+  // 해설을 만든 문항이 있어야 정답지가 선다
+  const hasAnswerKey = picked.some((problem) =>
+    Boolean(problem.englishExtract?.solution),
+  );
   // 도표 · 그림이 있는 문항을 글로 내면 도표가 빠진다 — 도표를 «내부 도형»으로 잘라 둔 문항은 지면에 도형이 실린다
   // (2026-12-08 수학 도형 경로 · `englishExtract.figures`)
   const figureAsText = picked.flatMap((problem, index) =>
@@ -88,14 +94,14 @@ export default function EnglishExtractOutput({
     <EnglishPrintRendererProvider value={ENGLISH_PRINT_RENDERER}>
       <WorksheetEditor
         builderScrollFrame
-        noAnswerKey
+        noAnswerKey={!hasAnswerKey}
         draftActions={Boolean(onSave)}
         libraryLabel={libraryLabel}
         selected={selected}
         title={print.title}
         setTitle={onTitleChange}
         columns={print.options.columns}
-        answers={false}
+        answers={print.options.showAnswers}
         savedAt=""
         printOptions={print.options}
         printMeta={print.meta}

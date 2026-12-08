@@ -264,11 +264,13 @@ export function rememberRemoval(
  * 담은 판과 지금 판이 **해설·답**(과 그 부속 — AI 경고·검수 표시·판 번호)만 다른가.
  * 해설 생성이 끝난 문항을 시험지에 저절로 반영할지 가른다(원장님 2026-11-11 «해설은 자동 반영»).
  * 본문·보기·그림·형식이 바뀌었으면 거짓 — 그때는 지금처럼 «반영»을 눌러야 들어간다.
+ * 영어 «문제 추출»의 해설은 맨 위 칸 `englishSolution` 이다(2026-12-08) — 수학 `solution` 과 같이 뺀다.
  */
 export function onlySolutionChanged(cartCrop: StudioCrop, crop: StudioCrop) {
   const ignored = new Set([
     "answer",
     "solution",
+    "englishSolution",
     "aiWarnings",
     "difficulty",
     "reviewed",

@@ -553,6 +553,10 @@ describe("영어 «문제 추출»만 켜진 계정의 도형 다시 그리기",
     expect(
       accountRouteAllowed(englishOnly, "POST", "/api/english/extract/page"),
     ).toBe(true);
+    // ③ 해설(2026-12-08)도 같은 메뉴로 — 관문 허용 목록에 같이 든다
+    expect(
+      accountRouteAllowed(englishOnly, "POST", "/api/english/extract/solution"),
+    ).toBe(true);
     expect(accountRouteAllowed(englishOnly, "POST", "/api/studio/ai")).toBe(
       true,
     );
@@ -579,6 +583,13 @@ describe("영어 «문제 추출»만 켜진 계정의 도형 다시 그리기",
     ).toBe(false);
     expect(
       accountRouteAllowed(closed as AccountAccess, "POST", "/api/studio/ai"),
+    ).toBe(false);
+    expect(
+      accountRouteAllowed(
+        closed as AccountAccess,
+        "POST",
+        "/api/english/extract/solution",
+      ),
     ).toBe(false);
   });
 });

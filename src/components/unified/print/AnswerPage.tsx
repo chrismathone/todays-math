@@ -6,6 +6,7 @@ import { A4_DIM } from "./tokens";
 import { BodyContainer } from "./templates/BodyContainer";
 import { ArithmeticRoundLabel } from "./templates/ProblemMeta";
 import { EnglishAnswerPage } from "./EnglishAnswerPage";
+import { EnglishExtractAnswerSlot } from "./EnglishPrintRenderer";
 import type { PrintOptions, PrintTemplateProps, ProblemReview } from "./types";
 import type {
   AnswerKeyRow,
@@ -23,6 +24,11 @@ const AnswerValue = memo(function AnswerValue({
 }: {
   problem: ProblemReview["variant"];
 }) {
+  // 오늘 영어 «문제 추출» 문항은 영어 렌더러가 글자 그대로(KaTeX 를 타지 않는다 — 서술형 영어 답안의 `$` 를 수식으로 읽는다)
+  if (problem.englishExtract)
+    return (
+      <EnglishExtractAnswerSlot content={problem.englishExtract} part="value" />
+    );
   return (
     <MathText
       text={fractionViewFor(problem)(problem.answer || "정답 미입력")}
@@ -88,6 +94,7 @@ export function AnswerSolution({
   measureIndex?: number;
 }) {
   const shown = fractionViewFor(problem);
+  const extract = problem.englishExtract;
   return (
     <section
       className={s.solution}
@@ -95,11 +102,17 @@ export function AnswerSolution({
       data-measure-idx={measureIndex}
       style={scaledItemStyle({ ...options, template: "jeongtong" }, scale)}
     >
+      {/* 영어 «문제 추출» — 묶음 첫 문항 앞에 같이 쓰는 머리의 해석 · 어휘를 한 번(시중 해설지의 장문 꼴) */}
+      {extract ? (
+        <EnglishExtractAnswerSlot content={extract} part="heads" />
+      ) : null}
       <div className={s.solutionAnswer}>
         <strong style={{ color: options.color }}>{number}.</strong>
         <AnswerValue problem={problem} />
       </div>
-      {problem.solution ? (
+      {extract ? (
+        <EnglishExtractAnswerSlot content={extract} part="body" />
+      ) : problem.solution ? (
         <SolutionText text={shown(problem.solution)} />
       ) : null}
     </section>

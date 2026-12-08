@@ -8,7 +8,9 @@ import type { NativeDescriptivePrint } from "@/lib/print/descriptive";
 // 계약은 zod 만 부른다 — 영어 모듈이 아니다(영어 울타리 밖)
 import type {
   EnglishExtractGroupFields,
+  EnglishExtractHeadSolution,
   EnglishExtractQuestionFields,
+  EnglishExtractSolution,
 } from "@/contracts/englishExtract.contract";
 
 export type SchoolLevel = "elementary" | "secondary";
@@ -26,6 +28,11 @@ export interface StudioEnglishExtractHead {
   images?: string[];
   /** 머리 조각 지문 — 담은 판과 견줄 때 그림 글자 대신 쓴다(`studioEnglishPartsSignature`). */
   source?: string;
+  /**
+   * ③ 에서 만든 공통 지문의 해석 · 어휘(2026-12-08) — 정답지에서 묶음 첫 문항의 해설 앞에 한 번. 머리 글을 고친 뒤로
+   * 다시 만들지 않았어도 싣는다(수학 해설과 같다 — 카드가 «다시 생성 필요»를 알린다).
+   */
+  solution?: EnglishExtractHeadSolution;
 }
 
 /**
@@ -48,6 +55,12 @@ export interface StudioEnglishExtract {
    * 원본(수학 `studioProblem` 의 `figureUrls` 와 같은 규칙). 지면은 주어진 문장 뒤 · 지문 앞에 그린다. 없으면 칸이 없다.
    */
   figures?: string[];
+  /**
+   * ③ 에서 만든 해설(2026-12-08 «영어도 전체 해설 생성») — 정답은 크롭의 정답 칸(`answer`) 그대로. 정답지는 «번호 · 정답 →
+   * [해석] → [해설] → [오답 풀이] → [어휘]» 차례로 영어 렌더러(`ExtractAnswer`)가 그린다. 유형명(`kind`)은 데이터에만 있다.
+   * 읽은 글을 고친 뒤로 다시 만들지 않았어도 싣는다(수학 해설과 같다 — 카드가 «다시 생성 필요»를 알린다). 그림 모드 문항도 싣는다.
+   */
+  solution?: EnglishExtractSolution;
 }
 
 export interface StudioProblem {
