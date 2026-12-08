@@ -110,12 +110,14 @@ describe("🔴 관문(proxy) 전수 — `/api/exam-analysis` 아래 모든 라�
    * ea-trends(main 2026-12-07)의 두 갈래 — 글자 그대로 따라가 본다:
    * ① `trendHandlers.<이름>(request)` 로 넘기는 라우트 — 그 처리기가 맨 먼저 `deps.resolveViewer(request)` 를 부르고,
    *    운영 배선의 resolveViewer(`resolveTrendViewer`)가 `examAnalysisActor(` 를 부른다.
+   *    오늘 영어 «기출분석»의 학교 경향(2026-12-08)은 같은 처리기를 과목만 ENGLISH 로 만든 `englishTrendHandlers` 다 —
+   *    같은 resolveViewer 를 쓰는지도 본다.
    * ② Vercel cron — 계정이 아니라 `CRON_SECRET` 을 Bearer 로 견준다(없으면 503 · 틀리면 401).
    */
   const DELEGATED =
-    /withErrorLog\(\s*"[^"]+",\s*\(request\)\s*=>\s*trendHandlers\.(\w+)\(request\),?\s*\)/g;
+    /withErrorLog\(\s*"[^"]+",\s*\(request\)\s*=>\s*(?:english)?(?:T|t)rendHandlers\.(\w+)\(request\),?\s*\)/g;
   const isDelegated = (source: string) =>
-    /trendHandlers\.\w+\(request\)/.test(source);
+    /(?:english)?(?:T|t)rendHandlers\.\w+\(request\)/.test(source);
   const isCron = (rel: string) => rel.endsWith("/cron/route.ts");
 
   it("학교 경향 처리기는 맨 먼저 관문(resolveViewer → examAnalysisActor)을 부른다", () => {
@@ -130,9 +132,13 @@ describe("🔴 관문(proxy) 전수 — `/api/exam-analysis` 아래 모든 라�
     const delegated = files
       .filter((f) => isDelegated(f.source))
       .flatMap((f) => [...f.source.matchAll(DELEGATED)].map((m) => m[1]!));
+    // 수학 셋 + 영어 셋
     expect(delegated.sort()).toEqual([
       "getBranches",
+      "getBranches",
       "getInsights",
+      "getInsights",
+      "getTrends",
       "getTrends",
     ]);
     for (const name of delegated) {
@@ -145,6 +151,11 @@ describe("🔴 관문(proxy) 전수 — `/api/exam-analysis` 아래 모든 라�
       );
     }
     expect(wiring).toMatch(/resolveViewer:\s*resolveTrendViewer/);
+    expect(
+      wiring
+        .split("export const englishTrendHandlers = createTrendHandlers(")[1]!
+        .split("});")[0],
+    ).toMatch(/resolveViewer:\s*resolveTrendViewer/);
     expect(
       wiring.split("async function resolveTrendViewer(")[1]!.split("\n}\n")[0],
     ).toContain("examAnalysisActor(request)");

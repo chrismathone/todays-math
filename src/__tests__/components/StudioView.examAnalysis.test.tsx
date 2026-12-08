@@ -255,3 +255,46 @@ describe("기출분석 시험지에서 연 자료 — 없으면 시험지 원본
     expect(state.options[0]).toEqual({ autoResume: false });
   });
 });
+
+describe("영어 «문제 추출»(오늘 영어 · 계획 문서 §4 6단계) — 수학과 같은 규칙", () => {
+  it("[기출분석 하기]도 내려받을 때만 · 원본이 있으면 «새로 시작» 왼쪽 · 파일 전부를 넘긴다", async () => {
+    const onExamAnalysis = vi.fn();
+    open({ subject: "english", onExamAnalysis });
+    await importPdfs("가람고 영어.pdf");
+    fireEvent.click(screen.getByRole("button", { name: "이 순서로 시작 →" }));
+    await waitFor(() => expect(examButton()).toBeVisible());
+    expect(examButton()!.nextElementSibling).toBe(restart());
+    fireEvent.click(examButton()!);
+    const files = onExamAnalysis.mock.calls[0][0] as File[];
+    expect(files.map((file) => file.name)).toEqual(["가람고 영어.pdf"]);
+  });
+
+  it("내려받지 않으면 서지 않는다", async () => {
+    open({ subject: "english" });
+    await importPdfs("가.pdf");
+    fireEvent.click(screen.getByRole("button", { name: "이 순서로 시작 →" }));
+    await waitFor(() => expect(restart()).toBeVisible());
+    expect(examButton()).toBeNull();
+  });
+
+  it("영어 기출분석 시험지에서 연 자료가 아직 없으면 그 원본으로 새로 — 영어 작업 종류 그대로", async () => {
+    const newDocumentFiles = vi.fn(async () => [pdf("가람고 영어.pdf")]);
+    open({
+      subject: "english",
+      documentId: "exam-cmb1x2y3z0000abcd1234efgh",
+      newDocumentFiles,
+    });
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "이 순서로 시작 →" }),
+      ).toBeEnabled(),
+    );
+    expect(newDocumentFiles).toHaveBeenCalledTimes(1);
+    expect(state.documentIds).toEqual(["exam-cmb1x2y3z0000abcd1234efgh"]);
+    expect(state.options[0]).toMatchObject({
+      autoResume: false,
+      kind: "englishExtraction",
+      createIfMissing: true,
+    });
+  });
+});

@@ -40,8 +40,9 @@ import {
   selectTrendPapers,
 } from "./trendDashboard";
 
-/** 오늘의수학 기출분석은 수학만 */
+/** 수학 «기출분석»의 학교 경향 — 영어(오늘 영어 «기출분석» · 2026-12-08)는 영어 라우트가 `subject` 로 넘긴다 */
 export const TRENDS_SUBJECT = "MATH";
+export type TrendSubject = "MATH" | "ENGLISH";
 
 /** 관문을 지난 사람 — 지점 사람은 그 지점, 최고관리자는 모든 지점(고른다) */
 export type TrendViewer = { branchId: string } | { allBranches: true };
@@ -83,6 +84,11 @@ export interface TrendHandlerDeps {
   /** 권한 · 메뉴 관문을 지난 사람의 지점 — 막히면 그 응답(401 · 403)을 돌려준다 */
   resolveViewer(request: Request): Promise<TrendViewer | Response>;
   store: TrendReadStore;
+  /**
+   * 이 라우트가 보는 과목(기본 수학). 🔴 한 라우트는 한 과목만 — 영어 경향은 `/api/exam-analysis/english/trends/**` 가
+   * `ENGLISH` 로 만든 처리기를 쓴다. 시험지 · 지점 목록 · 학교별 줄 · 인사이트 칸이 모두 이 과목으로만 묻는다.
+   */
+  subject?: TrendSubject;
 }
 
 const queryOf = (request: Request) =>
@@ -95,6 +101,7 @@ const isBranchId = (v: string | undefined): v is string =>
 
 export function createTrendHandlers(deps: TrendHandlerDeps) {
   const { store } = deps;
+  const subject: TrendSubject = deps.subject ?? TRENDS_SUBJECT;
 
   /**
    * 이 요청이 보는 지점 — null 이면 볼 지점이 없다(최고관리자 · 분석된 시험지 없음).
@@ -109,7 +116,7 @@ export function createTrendHandlers(deps: TrendHandlerDeps) {
       const asked = branchIdSchema.safeParse({ branch });
       return asked.success ? asked.data.branch : validationError(asked.error);
     }
-    const [latest] = await store.listAnalyzedBranches(TRENDS_SUBJECT);
+    const [latest] = await store.listAnalyzedBranches(subject);
     return latest?.id ?? null;
   }
 
@@ -127,7 +134,7 @@ export function createTrendHandlers(deps: TrendHandlerDeps) {
         return jsonOk(trendDashboardResponseSchema, {
           data: { ...emptyTrendDashboard(), duplicatesSkipped: 0 },
         });
-      const papers = await store.loadPapers(branchId, TRENDS_SUBJECT);
+      const papers = await store.loadPapers(branchId, subject);
       const { shown, duplicatesSkipped } = selectTrendPapers({
         papers,
         grade,
@@ -138,6 +145,7 @@ export function createTrendHandlers(deps: TrendHandlerDeps) {
         : new Map<string, unknown>();
       const dashboard = buildTrendDashboard(
         shown.map((p) => questions.get(p.id) ?? null),
+        subject,
       );
       return jsonOk(trendDashboardResponseSchema, {
         data: { ...dashboard, duplicatesSkipped },
@@ -148,7 +156,7 @@ export function createTrendHandlers(deps: TrendHandlerDeps) {
       return jsonOk(schoolTrendListResponseSchema, { data: [] });
     const rows = await store.listSchoolTrendRows({
       branchId,
-      subject: TRENDS_SUBJECT,
+      subject,
       ...(schoolName ? { schoolName } : {}),
       ...(grade ? { grade } : {}),
       excludePeriod: INSIGHT_PERIOD,
@@ -171,7 +179,7 @@ export function createTrendHandlers(deps: TrendHandlerDeps) {
     if (branchId === null)
       return jsonOk(trendInsightResponseSchema, { data: { kind: "none" } });
 
-    const papers = await store.loadPapers(branchId, TRENDS_SUBJECT);
+    const papers = await store.loadPapers(branchId, subject);
     const { representatives } = selectTrendPapers({
       papers,
       grade: "",
@@ -188,7 +196,7 @@ export function createTrendHandlers(deps: TrendHandlerDeps) {
       data = scope;
     } else {
       const row = await store.loadInsightRow(
-        insightRowId(branchId, TRENDS_SUBJECT, scope),
+        insightRowId(branchId, subject, scope),
       );
       const view = row ? insightViewOf(row) : null;
       data = view
@@ -231,7 +239,7 @@ export function createTrendHandlers(deps: TrendHandlerDeps) {
         options: [],
       };
     } else {
-      const options = await store.listAnalyzedBranches(TRENDS_SUBJECT);
+      const options = await store.listAnalyzedBranches(subject);
       const asked = parsed.data.branch;
       const picked = isBranchId(asked)
         ? (options.find((o) => o.id === asked) ??

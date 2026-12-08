@@ -14,11 +14,16 @@ const signed = (name: string) =>
 
 function server(
   files: { name: string; type: string; body: string }[],
-  over: { listStatus?: number; listBody?: unknown; failAt?: string } = {},
+  over: {
+    listStatus?: number;
+    listBody?: unknown;
+    failAt?: string;
+    api?: string;
+  } = {},
 ) {
   return vi.fn<typeof fetch>(async (input) => {
     const url = String(input);
-    if (url === `/api/exam-analysis/${paperId}/files`)
+    if (url === `${over.api ?? "/api/exam-analysis"}/${paperId}/files`)
       return Response.json(
         over.listBody ?? {
           data: {
@@ -36,6 +41,19 @@ function server(
 }
 
 describe("시험지 원본 → 문제 추출 파일", () => {
+  it("영어 기출분석은 영어 주소에서 읽는다(한 주소가 두 과목을 섞지 않는다)", async () => {
+    const api = "/api/exam-analysis/english";
+    const fetchMock = server(
+      [{ name: "u1.pdf", type: "application/pdf", body: "1" }],
+      {
+        api,
+      },
+    );
+    const files = await loadExamPaperStudioFiles(paperId, fetchMock, api);
+    expect(files.map((f) => f.name)).toEqual(["가람중 2026 1학기 중간.pdf"]);
+    expect(String(fetchMock.mock.calls[0]![0])).toBe(`${api}/${paperId}/files`);
+  });
+
   it("저장된 차례대로 · 제목 이름 · 형식 그대로", async () => {
     const fetchMock = server([
       { name: "u1.jpg", type: "image/jpeg", body: "1" },

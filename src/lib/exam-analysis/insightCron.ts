@@ -58,15 +58,22 @@ const iso = (d: Date | null) => (d ? d.toISOString() : null);
 export function insightBranchDue(
   state: BranchPaperState | undefined,
   mark: InsightMark | null,
+  /** 표시 줄이 가져야 할 판 — AI 없이 도는 과목은 `insightMarkVersion(false)`(켜면 판이 달라져 다시 돈다) */
+  version: string = INSIGHT_VERSION,
 ): boolean {
   if (!state) return !!mark && mark.paperCount > 0;
   if (!mark) return state.paperCount > 0;
   return (
-    mark.version !== INSIGHT_VERSION ||
+    mark.version !== version ||
     mark.retry ||
     mark.paperCount !== state.paperCount ||
     mark.lastPaperUpdatedAt !== iso(state.lastPaperUpdatedAt)
   );
+}
+
+/** 표시 줄의 판 — AI 없이 돈 지점은 판을 달리 적어, AI 를 켜면 바뀐 시험지가 없어도 한 번 다시 돈다 */
+export function insightMarkVersion(aiEnabled: boolean): string {
+  return aiEnabled ? INSIGHT_VERSION : `${INSIGHT_VERSION}:rule`;
 }
 
 /** 지점 하나를 도는 데 쓰는 저장소 — B 걸음에서 Prisma(ea-core 의 읽기 층)로 채운다 */
@@ -101,11 +108,12 @@ export async function runInsightBranch(args: {
   branchId: string;
   subject: string;
   store: InsightBranchStore;
-  callModel: InsightTextModel;
+  /** 없으면 AI 를 부르지 않고 규칙 기반 글만 둔다(오늘 영어의 기본 · 2026-12-08) */
+  callModel: InsightTextModel | null;
   now(): Date;
   shouldStop?(): boolean;
 }): Promise<InsightBranchResult> {
-  const { branchId, subject, store } = args;
+  const { branchId, subject, store, callModel } = args;
   const papers = await store.loadPapers(branchId, subject);
   const byId = new Map(papers.map((p) => [p.id, p]));
 
@@ -121,6 +129,7 @@ export async function runInsightBranch(args: {
       hit = store.loadQuestions(paperIds).then((questions) => ({
         dashboard: buildTrendDashboard(
           paperIds.map((id) => questions.get(id) ?? null),
+          subject,
         ),
         range: describeInsightRange(
           paperIds
@@ -139,16 +148,24 @@ export async function runInsightBranch(args: {
     loadPapers: async () => papers,
     loadRows: async () =>
       (await store.loadInsightRows(branchId, subject)).map(storedInsightRowOf),
-    generate: async (paperIds) => {
-      const { dashboard, range } = await build(paperIds);
-      return generateTrendInsight({
-        input: insightInputOf(dashboard),
-        range,
-        callModel: args.callModel,
-      });
-    },
+    ...(callModel
+      ? {
+          generate: async (paperIds: string[]) => {
+            const { dashboard, range } = await build(paperIds);
+            return generateTrendInsight({
+              input: insightInputOf(dashboard),
+              range,
+              callModel,
+              subject,
+            });
+          },
+        }
+      : {}),
     fallback: async (paperIds) =>
-      ruleBasedInsight(insightInputOf((await build(paperIds)).dashboard)),
+      ruleBasedInsight(
+        insightInputOf((await build(paperIds)).dashboard),
+        subject,
+      ),
     save: (write) => store.saveInsightRow(insightRowRecord(write)),
     remove: (ids) => store.removeRows(branchId, ids),
     now: args.now,
@@ -215,6 +232,10 @@ export interface InsightCronDeps {
     usage: ExamAnalysisUsageRecord | null,
   ): Promise<void>;
   now(): Date;
+  /** 표시 줄의 판(기본 `INSIGHT_VERSION`) — AI 없이 도는 과목은 `insightMarkVersion(false)` */
+  version?: string;
+  /** 이 cron 이 시작한 시각 — 한 번의 cron 이 과목을 이어 돌 때 시간 예산을 나눠 쓴다(기본: 지금) */
+  startedAt?: number;
 }
 
 /** cron 이 지점 하나를 돈 결과 — 그 실행의 AI 사용량을 곁들인다(전송을 감싼 쪽이 센다) */
@@ -238,7 +259,8 @@ export interface InsightCronResult {
 export async function runInsightCron(
   deps: InsightCronDeps,
 ): Promise<InsightCronResult> {
-  const started = deps.now().getTime();
+  const started = deps.startedAt ?? deps.now().getTime();
+  const version = deps.version ?? INSIGHT_VERSION;
   const overBudget = () =>
     deps.now().getTime() - started >= INSIGHT_CRON_BUDGET_MS;
   const [states, marks] = await Promise.all([
@@ -248,7 +270,9 @@ export async function runInsightCron(
   const stateBy = new Map(states.map((s) => [s.branchId, s]));
   const branchIds = [
     ...new Set([...states.map((s) => s.branchId), ...marks.keys()]),
-  ].filter((id) => insightBranchDue(stateBy.get(id), marks.get(id) ?? null));
+  ].filter((id) =>
+    insightBranchDue(stateBy.get(id), marks.get(id) ?? null, version),
+  );
 
   const result: InsightCronResult = { branches: [], errors: [] };
   for (const branchId of branchIds) {
@@ -280,7 +304,7 @@ export async function runInsightCron(
             : "done";
       if (outcome === "done") {
         mark = {
-          version: INSIGHT_VERSION,
+          version,
           paperCount: state?.paperCount ?? 0,
           lastPaperUpdatedAt: iso(state?.lastPaperUpdatedAt ?? null),
           retry: run.retryPending,

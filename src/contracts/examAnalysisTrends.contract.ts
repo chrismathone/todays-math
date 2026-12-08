@@ -185,6 +185,8 @@ export const insightCronResponseSchema = z.object({
     branches: z.array(
       z.object({
         branchId: z.string(),
+        /** 과목 — 한 cron 이 수학 · 영어(오늘 영어 «기출분석» 2026-12-08)를 이어 돈다 */
+        subject: z.enum(["MATH", "ENGLISH"]).optional(),
         outcome: z.enum([
           "busy",
           "waiting",

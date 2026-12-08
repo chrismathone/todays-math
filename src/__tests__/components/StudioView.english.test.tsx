@@ -31,7 +31,7 @@ import type { EnglishExtractPageRegions } from "@/contracts/englishExtract.contr
  * 오늘 영어 «문제 추출»(2026-12-07 원장님 «시안이 왜 필요해. 수학하고 같은 디자인하면되잖아»).
  * 수학 «문제 추출»(`StudioView`)을 그대로 쓰고, 영어에서 달라지는 것만 본다.
  * - 단계 띠는 수학과 같다(쪽 순서 · ① 영역 지정 · ② 문항 검토 · ③ 양식 구성 · 출력 — ④ 는 셸이 열어 줄 때만).
- * - «기출분석 하기»가 없다. 담기는 ③ 문항 검토에서(수학과 같다). 해설은 수학과 같은 자리에 있되 다 읽은 문항에만 선다
+ * - «기출분석 하기»는 수학과 같다 — 셸이 넘길 때만(영어 «기출분석»으로 · 2026-12-08 · `StudioView.examAnalysis`). 담기는 ③ 문항 검토에서(수학과 같다). 해설은 수학과 같은 자리에 있되 다 읽은 문항에만 선다
  *   (2026-12-08 «영어도 전체 해설 생성» — `StudioView.englishReview` 의 «③ 해설»).
  * - 도형은 수학과 같다(2026-12-08 «필요한건 당겨써야지») — «도형 추가» · 내부 도형 · ③ 다시 그리기(`StudioView.englishFigures`).
  * - 작업은 수학처럼 계정에 자동 저장한다(2026-12-08 원장님 승인) — 아래 줄(«… 에 저장» · 저장 상태 · «다시 시도»)과
@@ -382,8 +382,8 @@ describe("영어판 단계 띠와 숨기는 것", () => {
     ).toBeNull();
   });
 
-  it("② 에는 담기 · «기출분석 하기»가 없다 — 넘겨받아도 세우지 않는다 · 읽기 전에는 해설 단추도 없다 · 도형 도구는 수학과 같다", async () => {
-    open({ onExamAnalysis: vi.fn(), storageScope: "owner-a" });
+  it("② 에는 담기가 없다 · 읽기 전에는 해설 단추도 없다 · 도형 도구는 수학과 같다 · «기출분석 하기»는 넘겨받지 않으면 없다", async () => {
+    open({ storageScope: "owner-a" });
     await startExam();
     const names = screen
       .getAllByRole("button")

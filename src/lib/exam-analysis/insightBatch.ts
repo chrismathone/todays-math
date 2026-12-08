@@ -154,8 +154,13 @@ export function planInsightRefresh(args: {
   papers: readonly InsightPaper[];
   stored: readonly StoredInsightRow[];
   now: Date;
+  /**
+   * AI 를 부르나(기본 참). 거짓이면 규칙 기반 글 칸을 «AI 로 다시 해 볼 것»으로 보지 않는다 — 오늘 영어 «기출분석»은
+   * 값이 드는 AI 를 기본으로 끄고 규칙 기반 글만 둔다(2026-12-08). 켜면 같은 칸이 AI 로 다시 만들어진다.
+   */
+  aiEnabled?: boolean;
 }): InsightPlan {
-  const { branchId, subject, papers, stored, now } = args;
+  const { branchId, subject, papers, stored, now, aiEnabled = true } = args;
   const lastChange = papers.reduce(
     (m, p) => Math.max(m, p.updatedAt.getTime()),
     Number.NEGATIVE_INFINITY,
@@ -186,6 +191,7 @@ export function planInsightRefresh(args: {
     const same = row?.fingerprint === scope.fingerprint;
     const priorAiAttempts = same ? (row?.aiAttempts ?? 0) : 0;
     const retry =
+      aiEnabled &&
       same &&
       row?.source === "rule" &&
       priorAiAttempts < INSIGHT_MAX_AI_ATTEMPTS;
@@ -234,8 +240,11 @@ export interface InsightBatchDeps<TInsight> {
   subject: string;
   loadPapers(): Promise<InsightPaper[]>;
   loadRows(): Promise<StoredInsightRow[]>;
-  /** AI — 대표 시험지 id 로 집계해 부른다 */
-  generate(paperIds: string[]): Promise<TInsight>;
+  /**
+   * AI — 대표 시험지 id 로 집계해 부른다. 없으면 AI 를 부르지 않고 규칙 기반 글(`fallback`)만 둔다
+   * (오늘 영어 «기출분석»의 기본 · 2026-12-08). 그때는 «AI 실패»가 아니라 다시 해 보지 않는다.
+   */
+  generate?(paperIds: string[]): Promise<TInsight>;
   /** 규칙 기반(mathlab 대체 경로) */
   fallback(paperIds: string[]): TInsight | Promise<TInsight>;
   save(write: InsightRowWrite<TInsight>): Promise<void>;
@@ -276,6 +285,7 @@ export async function runInsightBatch<TInsight>(
     papers,
     stored,
     now: deps.now(),
+    aiEnabled: deps.generate !== undefined,
   });
   const result: InsightBatchResult = {
     status: plan.status,
@@ -303,18 +313,24 @@ export async function runInsightBatch<TInsight>(
     const paperIds = job.papers.map((p) => p.id);
     let insight: TInsight;
     let ok = true;
-    result.aiCalls += 1;
-    try {
-      insight = await deps.generate(paperIds);
-    } catch {
+    const ruleOnly = deps.generate === undefined;
+    if (deps.generate) {
+      result.aiCalls += 1;
+      try {
+        insight = await deps.generate(paperIds);
+      } catch {
+        ok = false;
+        result.ruleFallbacks += 1;
+        insight = await deps.fallback(paperIds);
+      }
+    } else {
       ok = false;
-      result.ruleFallbacks += 1;
       insight = await deps.fallback(paperIds);
     }
     const generatedAt = deps.now();
     for (const scope of job.scopes) {
-      const aiAttempts = ok ? 0 : scope.priorAiAttempts + 1;
-      if (!ok && aiAttempts < INSIGHT_MAX_AI_ATTEMPTS)
+      const aiAttempts = ok || ruleOnly ? 0 : scope.priorAiAttempts + 1;
+      if (!ok && !ruleOnly && aiAttempts < INSIGHT_MAX_AI_ATTEMPTS)
         result.retryPending = true;
       await deps.save({
         id: scope.rowId,

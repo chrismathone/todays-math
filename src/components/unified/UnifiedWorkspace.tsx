@@ -856,6 +856,11 @@ function UnifiedWorkspaceContent({
     home: number;
     files: File[];
   }>();
+  /** 영어 «문제 추출»의 [기출분석 하기]가 넘긴 파일 — 영어 기출분석의 그 판만(수학과 같다 · 2026-12-08) */
+  const [englishExamUpload, setEnglishExamUpload] = useState<{
+    home: number;
+    files: File[];
+  }>();
   const [bankEntry, setBankEntry] = useState<{
     q?: string;
     grade?: string;
@@ -1686,6 +1691,45 @@ function UnifiedWorkspaceContent({
     }
     navigate("studio");
   }
+  /**
+   * 오늘 영어 «기출분석» ↔ 영어 «문제 추출»(계획 문서 §4 6단계 · 2026-12-08) — 수학 다리와 같은 규칙:
+   * 🔴 두 메뉴(«문제 추출» · «기출분석»)가 다 켜졌고 두 영어 화면을 다 쓸 수 있을 때만. 길은 영어 화면끼리 잇는다.
+   */
+  const englishExamStudioBridge =
+    examStudioBridge && can("english-studio") && can("english-exam-analysis");
+  function sendToEnglishExamAnalysis(files: File[]) {
+    if (!englishExamStudioBridge || !files.length) return;
+    const home = englishExamAnalysisHome + 1;
+    setEnglishExamAnalysisHome(home);
+    setEnglishExamUpload({ home, files });
+    navigate("english-exam-analysis");
+  }
+  /** 영어 기출분석 시험지의 [문제 추출로 열기] — 영어 작업 `exam-{시험지 id}` 를 연다(없으면 원본으로 새로) */
+  function openEnglishExamPaperInStudio(paperId: string) {
+    const id = examPaperExtractionId(paperId);
+    if (!englishExamStudioBridge || !id) return;
+    if (englishExtraction.id !== id)
+      setEnglishExtraction((current) => ({ id, version: current.version + 1 }));
+    const url = new URL(window.location.href);
+    url.searchParams.set("englishExtraction", id);
+    window.history.replaceState(null, "", url);
+    navigate("english-studio");
+  }
+  const englishExamPaperOfExtraction =
+    englishExamStudioBridge && englishExtraction.id
+      ? examPaperIdOfExtraction(englishExtraction.id)
+      : null;
+  const englishExamPaperFiles = englishExamPaperOfExtraction
+    ? () =>
+        import("@/components/exam-analysis/studioBridgeClient").then((module) =>
+          module.loadExamPaperStudioFiles(
+            englishExamPaperOfExtraction,
+            undefined,
+            // 영어 시험지 원본은 영어 주소에서만(`/api/exam-analysis/english/[id]/files`)
+            "/api/exam-analysis/english",
+          ),
+        )
+    : undefined;
   /** 지금 연 자료가 기출분석 시험지의 것이면 — 아직 없을 때 그 원본으로 새로 시작한다(주소로 다시 열어도) */
   const examPaperOfExtraction =
     examStudioBridge && extraction.id
@@ -2455,7 +2499,19 @@ function UnifiedWorkspaceContent({
                     hidden={view !== "english-exam-analysis"}
                     className={s.viewContent}
                   >
-                    <EnglishExamAnalysisView key={englishExamAnalysisHome} />
+                    <EnglishExamAnalysisView
+                      key={englishExamAnalysisHome}
+                      initialUpload={
+                        englishExamUpload?.home === englishExamAnalysisHome
+                          ? englishExamUpload.files
+                          : undefined
+                      }
+                      onOpenInStudio={
+                        englishExamStudioBridge
+                          ? openEnglishExamPaperInStudio
+                          : undefined
+                      }
+                    />
                   </main>
                 )}
               {can("ontology") &&
@@ -2476,7 +2532,8 @@ function UnifiedWorkspaceContent({
                 )}
               {/* 오늘의 영어(D-148) — 개념·SRS 블록과 같은 결로 마운트를 유지한다. `worksheetView` 에 넣지 않는다 */}
               {/*
-                영어 «문제 추출»(2026-12-07) — 수학 작업실을 그대로 쓰는 영어판을 따로 띄운다. 기출분석은 넘기지 않는다.
+                영어 «문제 추출»(2026-12-07) — 수학 작업실을 그대로 쓰는 영어판을 따로 띄운다. 기출분석 다리는 영어 기출분석으로
+                (2026-12-08 — 수학과 같은 규칙 · 두 메뉴가 다 켜질 때만).
                 수학 작업실과 상태를 나누지 않는다 — 담은 목록도 영어 것(④ — 2026-12-08), 계정 자료도 영어 종류다.
                 수학 시험지 초안(`hydrated`)을 기다리지 않는다 — 영어는 그것을 쓰지 않고, `#english-studio` 로 바로 들어오면
                 수학 초안을 읽지 않아(`worksheetView` 밖) 영영 뜨지 않았다(2026-12-08).
@@ -2518,6 +2575,17 @@ function UnifiedWorkspaceContent({
                       }
                       storageScope={storageScope}
                       documentId={englishExtraction.id}
+                      newDocumentFiles={englishExamPaperFiles}
+                      onExamAnalysis={
+                        // 수학과 같다 — 지점이 없는 일반 계정은 올리지 못한다(지점 없는 최고관리자는 «지점 없음»)
+                        englishExamStudioBridge &&
+                        examAnalysisCanUpload({
+                          branchId: branchId ?? null,
+                          isSuperAdmin: currentUser?.isSuperAdmin === true,
+                        })
+                          ? sendToEnglishExamAnalysis
+                          : undefined
+                      }
                       branchId={branchId}
                       onDocumentChange={changeEnglishExtraction}
                     />

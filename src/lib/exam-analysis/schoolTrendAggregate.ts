@@ -128,7 +128,7 @@ export function buildSchoolTrendRows(args: {
     for (const q of all) {
       const d = trendDifficulty(q.difficulty);
       if (d in diffDist) diffDist[d] = (diffDist[d] ?? 0) + 1;
-      const t = trendQuestionType(q.question_type);
+      const t = trendQuestionType(q.question_type, args.subject);
       typeDist[t] = (typeDist[t] || 0) + 1;
       if (typeof q.topic === "string" && q.topic) {
         const parts = q.topic.split(" > ");

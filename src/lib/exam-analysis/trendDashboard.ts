@@ -6,13 +6,14 @@
  * 1. 유형 키를 집계 전에 2022 개정 네 영역으로 접는다(`trendKeys.ts` — 원본은 옛 키와 새 키를 따로 셌다).
  * 2. 같은 시험은 한 장만 센다(`examIdentity.ts` · 원장님 2026-12-07) — 거르기 전에 지점의 시험지 전부로 가른다.
  * 3. 출제 특징 «주요 문항 유형» 칸은 영역 키 대신 라벨을 보인다(시안 H1 그대로).
+ * 영어(오늘 영어 «기출분석» 5단계 · 2026-12-08)는 같은 계산식에 유형 축만 영어 내신 6유형이다(`subject`).
  */
 import { dedupeExams, type InsightPaper } from "./examIdentity";
 import {
-  TREND_TYPE_LABELS,
   trendDifficulty,
   trendQuestionFormat,
   trendQuestionType,
+  trendTypeLabel,
 } from "./trendKeys";
 
 export interface DiffStat {
@@ -126,6 +127,8 @@ export function emptyTrendDashboard(): TrendDashboard {
  */
 export function buildTrendDashboard(
   questionSets: readonly unknown[],
+  /** 과목 — 유형을 그 과목의 축으로 접는다(영어는 내신 6유형 · 2026-12-08) */
+  subject = "MATH",
 ): TrendDashboard {
   if (!questionSets.length) return emptyTrendDashboard();
 
@@ -170,7 +173,7 @@ export function buildTrendDashboard(
   // ── 유형 분포 — 네 영역으로 접은 뒤 ──
   const typeMap: Record<string, { count: number; diffs: string[] }> = {};
   for (const q of all) {
-    const m = (typeMap[trendQuestionType(q.question_type)] ??= {
+    const m = (typeMap[trendQuestionType(q.question_type, subject)] ??= {
       count: 0,
       diffs: [],
     });
@@ -300,8 +303,7 @@ export function buildTrendDashboard(
       key: "dominantType",
       label: "주요 문항 유형",
       value: dominantType
-        ? (TREND_TYPE_LABELS[dominantType.questionType] ??
-          dominantType.questionType)
+        ? trendTypeLabel(dominantType.questionType, subject)
         : "-",
       description: dominantType ? `전체의 ${dominantType.pct}% 차지` : "",
     },

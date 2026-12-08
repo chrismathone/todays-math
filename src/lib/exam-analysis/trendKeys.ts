@@ -18,18 +18,38 @@ import {
   resolveQuestionFormat,
   type FormatSourceQuestion,
 } from "./shared/question-format";
-import { normalizeEnumKey, normalizeQuestionType } from "./shared/subject";
+import {
+  defaultQuestionType,
+  normalizeEnumKey,
+  normalizeQuestionType,
+  questionTypeLabel,
+  toExamSubjectKey,
+} from "./shared/subject";
 import { QUESTION_TYPE_LABELS } from "./math/constants";
 
 /**
- * 유형 → 2022 개정 네 영역 키(`normalizeQuestionType('MATH', …)` — 모르는 키는 «변화와 관계»).
- * 빈 값은 원본 집계처럼 `calculation`(→ 수와 연산)으로 본다.
+ * 유형 → 그 과목의 축 키.
+ * - 수학: 2022 개정 네 영역(`normalizeQuestionType('MATH', …)` — 모르는 키는 «변화와 관계»).
+ *   빈 값은 원본 집계처럼 `calculation`(→ 수와 연산)으로 본다.
+ * - 영어(오늘 영어 «기출분석» 5단계 · 2026-12-08): 내신 6유형(`normalizeQuestionType('ENGLISH', …)`).
+ *   빈 값 · 모르는 값은 영어 기본 유형(독해 — `defaultQuestionType`). 수학 키로 새지 않는다.
  */
-export function trendQuestionType(raw: unknown): string {
+export function trendQuestionType(raw: unknown, subject = "MATH"): string {
+  if (toExamSubjectKey(subject) === "ENGLISH")
+    return (
+      normalizeQuestionType("ENGLISH", raw) ?? defaultQuestionType("ENGLISH")
+    );
   return (
     normalizeQuestionType("MATH", normalizeEnumKey(raw) || "calculation") ??
     "change_relation"
   );
+}
+
+/** 접은 유형 키의 라벨 — 과목대로(수학 네 영역 · 영어 6유형). 모르는 키는 그대로 */
+export function trendTypeLabel(key: string, subject = "MATH"): string {
+  return toExamSubjectKey(subject) === "ENGLISH"
+    ? questionTypeLabel(key, "ENGLISH")
+    : (TREND_TYPE_LABELS[key] ?? key);
 }
 
 /** 난이도 → "1"~"5"(옛 4단계 키는 5단계로). 원본 집계처럼 빈 값은 "3" 으로 센다 */
