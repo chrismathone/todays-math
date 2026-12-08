@@ -23,6 +23,8 @@ describe("실물 출력 검수 목록 — 데이터", () => {
    * 아무도 모른다. 항목을 늘리거나 줄이면 이 숫자도 같이 고쳐야 한다 — 그게 의도다.
    */
   it("항목 수가 바뀌면 알아차린다", () => {
+    // 161: «낡음» 셋을 지움(2026-12-08 원장님 «실물 검수 체크툴 정리») — print-info-color-20261019 ·
+    //     exam-report-styles · exam-report-hifi. 조건은 대체 항목의 triage `how` 에 «승계» 한 줄로 옮겼다.
     // 164: 오늘 영어 «문제 추출» ④ 글 모드 문항의 다시 그린 도표 하나(2026-12-08 — english-extract-figures · 수학 도형 경로).
     // 163: 영어 시험 도표 — 묶음 막대 · 여러 계열 꺾은선 · 라벨의 % 와 영어 글월 부호(2026-12-08 — english-chart-figures-20261208).
     // 162: 오늘 영어 «문제 추출» ④ 지면 하나(2026-12-08 — english-extract-paper · 지어낸 견본 /dev/english-extract-paper).
@@ -273,7 +275,7 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     // 158: 개념 백지 P1 QR·네 모서리 표식의 실물 인쇄/폰 촬영 대기(2026-11-25).
     // 159: condition-box-boundary-20261204 — (가)·(나) 조건 상자 경계 · (나) 앞 «•»(문제 추출 13번).
     // 160: named-quantity-italic-20261205 — «넓이를 S라 할 때»의 S 기울임(문제 추출 16번).
-    expect(ITEMS.length).toBe(164);
+    expect(ITEMS.length).toBe(161);
     expect(ITEMS).toContainEqual(
       expect.objectContaining({
         id: "concept-blank-pick-20261112",
@@ -380,12 +382,16 @@ describe("실물 출력 검수 목록 — 화면", () => {
     window.localStorage.clear();
   });
 
-  it("항목을 전부 그린다", () => {
+  it("항목을 전부 그린다 — 접힌 곳 안까지", () => {
     render(<PrintCheckList items={ITEMS} />);
+    // `getByRole` 을 항목마다 부르면 접근성 트리를 항목 수만큼 다시 만든다 — 한 번에 모아 견준다.
+    const names = new Set(
+      screen
+        .getAllByRole("heading", { hidden: true })
+        .map((h) => h.textContent?.trim()),
+    );
     for (const item of ITEMS) {
-      expect(
-        screen.getByRole("heading", { name: item.title }),
-      ).toBeInTheDocument();
+      expect(names.has(item.title), item.title).toBe(true);
     }
   });
 

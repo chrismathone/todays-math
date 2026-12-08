@@ -274,24 +274,6 @@ export const ITEMS: PrintCheckItem[] = [
     changedOn: "2026-10-19",
   })),
   {
-    id: "print-info-color-20261019",
-    title: "시험지 정보줄 대비 · 지면 색상 비교 시안",
-    changed:
-      "선행 감사에서 기존 정보줄에 readablePaperColor를 적용하고 /dev/print-color-hifi에 비교 시안을 남겼다. 이후 확정 C2를 실제 여섯 양식에 적용했으며, 양식별 실물 검수는 별도 C2 항목 여섯 개에서 관리한다. C5는 적용 전 모습이다.",
-    look: "사이언·주황·노랑에서 정보줄의 제목·학교·날짜가 흐리지 않은지 확인한다. 날짜 표시를 끄면 정보줄에서도 시험일이 없어야 한다. 시안은 각 템플릿의 남색·사이언·주황 및 회색조를 비교하고, 선·머리 면·번호가 구별되는지 본다.",
-    lookFromSource: true,
-    evidence: [
-      "docs/planning/tracks/brief-print-info-color-codex.md",
-      "docs/planning/tracks/reports/print-info-color-codex-20261019.md",
-      "src/components/unified/print/ExamDetails.tsx",
-      "src/app/dev/print-color-hifi/",
-    ],
-    needs:
-      "실제 지면은 아래 양식별 C2 검수 항목을 따른다. /dev/print-color-hifi는 로컬 개발용 색상·회색조·이전 C5 비교 화면이다.",
-    status: "대기",
-    changedOn: "2026-10-19",
-  },
-  {
     id: "exam-study-original-graphs-20261018",
     title: "기출 대비 자작 그래프·복합 도형",
     changed:
@@ -337,41 +319,6 @@ export const ITEMS: PrintCheckItem[] = [
     ],
     needs:
       "낸 시험의 채점을 마친 반 → 성적표 → 요약 형식 확정 및 확정 전 포함 인쇄. 기존 M1 보관본은 원래 쪽이 유지되는지 확인. 문장 상한 실측 뒤 프린터 100% 배율로 확인.",
-    status: "대기",
-    changedOn: "2026-10-19",
-  },
-  {
-    id: "exam-report-styles",
-    title: "월말평가 성적표 — 합의한 네 양식 비교",
-    changed:
-      "H1·편지형·정오 격자형·장부형을 제품과 같은 CSS·조판으로 비교한다. 증서·신문·큰 숫자는 제외로 표시한다. 고정 기록의 첫 쪽 자리를 먼저 예약하고 넘친 오답 행만 잇는다.",
-    look: "A4 세로 · 9pt 이상 · 긴 문장과 오답 10·16·20개 · 재시험·문의 첫 쪽 유지 · 오답 행만 이어지는 쪽 · 전체 정오 번호·기호 · 결시 추이의 끊김 · 배경 인쇄 끔과 회색조 가독을 확인한다.",
-    lookFromSource: true,
-    evidence: [
-      "src/app/dev/exam-report-styles/page.tsx",
-      "docs/planning/tracks/brief-exam-report-styles-codex.md",
-    ],
-    scale:
-      "지어낸 학생·20문항·월말평가 이력. 네 양식 × 구성 두 가지 × 13상황 = 실제 Chromium PDF 104벌. 관련 자동 시험 26파일·528개 통과. 실물 검수 대기.",
-    status: "대기",
-    changedOn: "2026-10-19",
-  },
-  {
-    id: "exam-report-hifi",
-    title: "월말평가 성적표 — H1 선택 · 새 부품",
-    changed:
-      "H1 선택 · 새 부품으로 S1 요약 · C2 반 정오 격자를 그린다. 시안과 서버 HTML이 같은 지면을 쓴다.",
-    look: "선택된 H1을 실물에서 9pt 이상 글자 · 긴 이름과 원장님 문장의 잘림 · 긴 오답 표의 이어지는 쪽 · 풀이 미노출 · C2 가로 A4 · 배경 인쇄를 꺼도 정오와 수치가 남는지 확인한다.",
-    lookFromSource: true,
-    evidence: [
-      "src/app/dev/exam-report-hifi/page.tsx",
-      "docs/planning/tracks/brief-exam-report-eywa-codex.md §A",
-      "docs/planning/tracks/brief-exam-report-paper-codex.md",
-      "src/components/exam-report/ExamReportPaper.tsx",
-      "docs/planning/23-achievement-report.md §7.2",
-    ],
-    scale:
-      "지어낸 20문항 · 8명. 기본·많은 오답·0점·만점·결시·미채점·긴 이름과 문장 예시.",
     status: "대기",
     changedOn: "2026-10-19",
   },
