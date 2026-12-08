@@ -10,8 +10,9 @@
  * 오늘수학(ea-commentary): 차례 · 문구 · 판정은 mathlab 그대로, 틀(면 · 선 · 강조색 · 단추 · 아이콘)만 오늘의수학이다.
  */
 
-import { useState } from "react";
+import { useRef } from "react";
 import Icon from "@/components/unified/WorkspaceIcon";
+import { useReorder } from "@/components/reorder/useReorder";
 import type {
   BlockAvailabilityInput,
   CommentaryTemplateConfig,
@@ -46,8 +47,7 @@ interface Props {
 
 export function TemplateEditor({ value, onChange, input }: Props) {
   const config = normalizeTemplate(value);
-  const [dragIdx, setDragIdx] = useState<number | null>(null);
-  const [overIdx, setOverIdx] = useState<number | null>(null);
+  const blocksRef = useRef<HTMLUListElement>(null);
 
   const patchBlocks = (blocks: TemplateBlockConfig[]) =>
     onChange({ ...config, blocks });
@@ -58,6 +58,26 @@ export function TemplateEditor({ value, onChange, input }: Props) {
     next.splice(to, 0, next.splice(from, 1)[0]);
     patchBlocks(next);
   };
+
+  const defAt = (idx: number) => {
+    const block = config.blocks[idx];
+    return block ? getBlockDef(block.id) : undefined;
+  };
+  const lockedAt = (idx: number) => !!defAt(idx)?.locked;
+  /*
+   * 블록 순서 끌기 — 순서 바꾸기 공용 끌기(`useReorder`, 원장님 2026-12-08 «끌어 옮기기 방식이 두 가지 남았다 —
+   * 하나로 합쳐»). 끄는 것은 블록 앞의 손잡이 하나(D-30), 놓을 자리는 블록의 반으로 앞 · 뒤, 키보드는 Alt+↑ ↓.
+   * 고정 블록(헤더 · 푸터)은 끌지 않고, 그 자리로도 옮기지 않는다.
+   */
+  const reorder = useReorder({
+    axis: "y",
+    count: config.blocks.length,
+    root: blocksRef,
+    canDrag: (idx) => !lockedAt(idx),
+    canDrop: ({ to }) => !lockedAt(to),
+    label: (idx) => defAt(idx)?.label ?? "블록",
+    onMove: ({ from, to }) => move(from, to),
+  });
 
   const toggle = (idx: number) => {
     const next = [...config.blocks];
@@ -248,49 +268,40 @@ ${layout.traits}`}
           </button>
         </div>
 
-        <ul className={t.blocks}>
+        <ul className={t.blocks} ref={blocksRef}>
           {config.blocks.map((bc, idx) => {
             const def = getBlockDef(bc.id);
             if (!def) return null;
             const hasData = def.available(input);
             const locked = !!def.locked;
             const dimmed = !hasData || !bc.enabled;
-            const isDragOver =
-              overIdx === idx && dragIdx !== null && dragIdx !== idx;
 
             return (
               <li
                 key={bc.id}
-                draggable={!locked}
-                onDragStart={() => !locked && setDragIdx(idx)}
-                onDragOver={(e) => {
-                  if (dragIdx === null || locked) return;
-                  e.preventDefault();
-                  setOverIdx(idx);
-                }}
-                onDragEnd={() => {
-                  setDragIdx(null);
-                  setOverIdx(null);
-                }}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  if (dragIdx !== null && !locked) move(dragIdx, idx);
-                  setDragIdx(null);
-                  setOverIdx(null);
-                }}
                 className={t.block}
-                data-over={isDragOver || undefined}
-                data-dragging={dragIdx === idx || undefined}
+                {...reorder.itemProps(idx)}
               >
-                {/* 드래그 핸들 */}
-                <span
-                  className={t.grip}
-                  data-locked={locked || undefined}
-                  title={locked ? "고정 블록입니다" : "드래그해서 순서 변경"}
-                  aria-hidden="true"
-                >
-                  <Icon name="menu" size={14} />
-                </span>
+                {/* 끄는 손잡이 — 고정 블록은 손잡이 대신 표지만 */}
+                {locked ? (
+                  <span
+                    className={t.grip}
+                    data-locked
+                    title="고정 블록입니다"
+                    aria-hidden="true"
+                  >
+                    <Icon name="menu" size={14} />
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    aria-label={`${def.label} 끌어서 옮기기`}
+                    title="끌어서 옮기기 · Alt+↑ ↓"
+                    {...reorder.handleProps(idx, { className: t.grip })}
+                  >
+                    <Icon name="menu" size={14} />
+                  </button>
+                )}
 
                 {/* on/off */}
                 <input
@@ -377,6 +388,7 @@ ${layout.traits}`}
             );
           })}
         </ul>
+        {reorder.overlay}
       </section>
     </div>
   );

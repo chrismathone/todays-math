@@ -793,14 +793,6 @@
   background: var(--learn-neutral);
   font-size: var(--text-body);
 }
-.dropHint {
-  display: flex;
-  align-items: center;
-  min-height: 40px;
-  color: var(--learn-accent);
-  border-block: 1px solid var(--learn-accent);
-  background: var(--learn-soft);
-}
 .gallery .questionPanel {
   padding: 0;
 }

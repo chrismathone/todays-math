@@ -4,7 +4,6 @@
  */
 import {
   cleanup,
-  createEvent,
   fireEvent,
   render,
   screen,
@@ -22,6 +21,7 @@ import {
   englishExtractSample,
   withEnglishExtractSolutions,
 } from "../fixtures/englishExtractSheet";
+import { box, drag } from "../helpers/reorderPointer";
 
 vi.mock("@/components/unified/print/useMeasuredPages", () => ({
   useMeasuredPages: (_template: unknown, problems: unknown[]) => ({
@@ -229,25 +229,14 @@ describe("영어 ④ — 수학 ④ 그대로", () => {
     fireEvent.click(screen.getByRole("tab", { name: /문제 순서/ }));
     const order = within(screen.getByRole("tabpanel", { name: /문제 순서/ }));
     const rows = order.getAllByRole("listitem");
-    vi.spyOn(rows[2], "getBoundingClientRect").mockReturnValue({
-      top: 60,
-      height: 30,
-    } as DOMRect);
-    const dataTransfer = {
-      setData: vi.fn(),
-      setDragImage: vi.fn(),
-      effectAllowed: "",
-      dropEffect: "",
-    };
-    fireEvent.dragStart(
+    // 목록 0~300 × 0~200, 행은 34px 마다 30px 높이 — 1번 손잡이를 3번 행(68~98)의 아래쪽 반으로
+    box(rows[0].parentElement!, 0, 0, 300, 200);
+    rows.forEach((row, index) => box(row, 0, index * 34, 300, index * 34 + 30));
+    drag(
       order.getByRole("button", { name: "1번 문제 끌어서 옮기기" }),
-      { dataTransfer },
+      [10, 15],
+      [10, 90],
     );
-    for (const type of ["dragOver", "drop"] as const) {
-      const event = createEvent[type](rows[2], { dataTransfer });
-      Object.defineProperty(event, "clientY", { value: 85 });
-      fireEvent(rows[2], event);
-    }
     expect(onReorder).toHaveBeenLastCalledWith([
       picked[1],
       picked[2],

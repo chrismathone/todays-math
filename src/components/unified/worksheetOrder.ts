@@ -102,42 +102,11 @@ export function isSourceOrdered(list: StudioProblem[]): boolean {
 }
 
 /**
- * 「문제 순서」의 옮기기 — `index` 의 문항을 `offset` 칸 옮긴다. 사이 문항은 한 칸씩 밀린다(맞바꾸지 않는다).
- *
- * ↑ ↓ 단추는 ±1 을, 끌어 놓기(원장님 2026-12-08 «문제 순서를 드래그드랍으로 이동 가능하게»)는 놓은 자리까지의
- * 칸 수를 넘긴다 — 둘이 **같은** `move(index, offset)` 를 부르게 하려고 뜻을 «맞바꾸기»에서 «옮기기»로 넓혔다.
- * ±1 이면 이웃과 맞바꾸기와 같다. 제자리 · 범위 밖이면 받은 목록을 그대로 돌려준다(같은 참조 — 바뀐 것이 없다).
+ * 「문제 순서」의 옮기기 · 끌어 놓은 자리의 칸 수 — 순서 바꾸기 공용 셈(`@/components/reorder/reorderMath`)을 그대로 쓴다.
+ * ↑ ↓ 단추는 ±1 을, 끌어 놓기(원장님 2026-12-08)는 놓은 자리까지의 칸 수를 넘긴다 — 사이 문항은 한 칸씩 밀린다.
+ * 끄는 자리마다 셈을 따로 두지 않는다(원장님 2026-12-08 «끌어 옮기기 방식이 두 가지 남았다 — 하나로 합쳐»).
  */
-export function moveWorksheetItem<T>(
-  list: readonly T[],
-  index: number,
-  offset: number,
-): T[] {
-  const to = index + offset;
-  if (
-    offset === 0 ||
-    index < 0 ||
-    index >= list.length ||
-    to < 0 ||
-    to >= list.length
-  )
-    return list as T[];
-  const next = [...list];
-  const [moving] = next.splice(index, 1);
-  next.splice(to, 0, moving);
-  return next;
-}
-
-/**
- * 끌어 놓은 자리 → `move` 에 넘길 칸 수. `from` 을 `target` 의 앞(`after` 거짓) · 뒤에 놓는다.
- * 제 앞 · 제 뒤 틈이면 할 일이 없어 `null` 이다 — 그때는 놓을 자리도 그리지 않는다(① «쪽 순서»와 같다).
- */
-export function dropOffset(
-  from: number,
-  target: number,
-  after: boolean,
-): number | null {
-  const gap = after ? target + 1 : target;
-  if (gap === from || gap === from + 1) return null;
-  return (gap > from ? gap - 1 : gap) - from;
-}
+export {
+  moveItem as moveWorksheetItem,
+  dropOffset,
+} from "@/components/reorder/reorderMath";
