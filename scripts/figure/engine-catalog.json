@@ -522,9 +522,19 @@
         "rows"
       ],
       "optional": [
-        "align"
+        "align",
+        "circleCells",
+        "columnArrows",
+        "columnTitle",
+        "equalDataColumns",
+        "headerColumn",
+        "headerFill",
+        "maxWidth",
+        "rowEndLabels",
+        "shadeCells",
+        "shadeColumns"
       ],
-      "help": ""
+      "help": "Cell marks use [row, column] indices in the rendered grid, starting at 0.\n\nheaders:null omits the top row; with headers, row 0 is the header.\nshadeCells paints selected cells; shadeColumns takes zero-based column indices and paints\nthe entire columns, including headers. circleCells draws rounded rings around selected labels.\nheaderFill:false removes the default header color; headerColumn:true bolds the first body column.\ncolumnTitle (string) sits above the data columns. rowEndLabels (one string per body row,\nor \"\" for no label) places text outside the right edge.\nmaxWidth (integer 240–480, default 240) allows a wider table. equalDataColumns:true gives\nthe value columns equal widths, excluding the first column when headerColumn:true.\ncolumnArrows takes [{from, to, label, dashed?}]: adjacent zero-based columns, rightward,\none per gap. dashed defaults to false. Arrows and captions sit below the bottom row."
     },
     "tape": {
       "required": [

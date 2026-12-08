@@ -64,9 +64,14 @@ export function styleConceptFigureSvg(svg: string): string {
     const attributes = tag.replace(ATTRIBUTE, (attribute, name: string) =>
       name === "width" || name === "height" ? "" : attribute,
     );
+    // SVG's default fill is black. graph-1 emits untypeset Korean labels as
+    // <text> without fill, so the root hands down the text color instead.
+    const inheritFill = /\sfill\s*=/.test(attributes)
+      ? ""
+      : ' fill="currentColor"';
     return attributes.replace(
       /(\/?>)$/,
-      ` width="${mm(box.width)}mm" height="${mm(box.height)}mm"$1`,
+      ` width="${mm(box.width)}mm" height="${mm(box.height)}mm"${inheritFill}$1`,
     );
   });
   const styled = sized.replace(/<[A-Za-z][^<>]*>/g, (tag) => {
