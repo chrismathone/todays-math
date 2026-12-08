@@ -2048,7 +2048,12 @@
     justify-self: end;
   }
 }
-@container studio (max-width: 800px) {
+/*
+ * 위아래로 쌓는 경계 — 800 → 700(원장님 2026-12-08 «좁은화면에서 영수 구조가 다르네 · 수학처럼 좌우로»). 영 · 수는 같은 규칙인데
+ * 영어 창이 13px 좁아(페이지 스크롤 막대) 800 을 넘어 쌓였다. 쌓이면 쪽이 길어져 스크롤 막대가 남아 다시 넓혀도 안 돌아왔다.
+ * 700 이면 검수 칸 290px 옆 지면이 410px 를 지킨다. 검수 비교 칸(`StudioReviewPane.module.css`)도 같은 경계다.
+ */
+@container studio (max-width: 700px) {
   .editing.reviewMode .canvasColumn {
     height: auto;
     overflow: visible;
