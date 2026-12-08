@@ -7612,6 +7612,416 @@
           "markdown": "형을 $x$살, 동생을 $y$살이라 하면 $3$년 전 나이도 있어야 하니 $x$, $y$는 $3$ 이상의 정수예요. $x+y=36$이고, $3$년 전에는 둘 다 $3$살 적으니까 $x-3=2(y-3)$이에요. $x=2y-3$을 넣으면 $3y-3=36$, $y=13$, $x=23$이에요. 둘 다 $3$ 이상의 정수이고, 처음 조건도 $23+13=36$이고, $3$년 전에 형은 $20$살, 동생은 $10$살이라 $20=2\\times10$으로 맞아요."
         }
       ]
+    },
+    "06-01": {
+      "sectionSha256": "909404ca072256b7114429cd753680d4692e8cfb6ee04b84fba566cc759a5477",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "크기만 다른 두 도형은 어떤 관계일까?",
+          "covers": [],
+          "markdown": "도형 하나를 모양은 그대로 두고 일정한 비율로 키우거나 줄여 보자. 처음 도형과 비교하면 무엇이 그대로고 무엇이 달라질까?"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "크기만 다른 두 도형은 어떤 관계일까?",
+          "covers": [],
+          "markdown": "모양은 그대로인데 크기만 달라져요. 변의 길이가 모두 같은 비율로 길어지거나 짧아지니까요."
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "크기만 다른 두 도형은 어떤 관계일까?",
+          "covers": [
+            "m2-06-01-c1",
+            "m2-06-01-c2",
+            "m2-06-01-o1",
+            "m2-06-01-xc3",
+            "m2-06-01-xo5"
+          ],
+          "markdown": "그래. 일정한 비율로 늘린 것을 확대, 줄인 것을 축소라고 해. 한 도형을 그대로 두거나 같은 비율로 늘이거나 줄인 것이 다른 도형과 합동이 되면 두 도형 사이의 관계를 **닮음**이라 하고, 이런 두 도형을 **닮은 도형**이라고 불러. 크기는 같을 수도 다를 수도 있지만 모양은 같은 거지."
+        },
+        {
+          "turnId": 4,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "크기만 다른 두 도형은 어떤 관계일까?",
+          "covers": [],
+          "markdown": "**닮은 도형**\n\n$\\triangle ABC\\backsim\\triangle PQR$\n\n$\\overline{AB}=3$, $\\overline{BC}=7$, $\\overline{CA}=5$, $\\angle A=120^\\circ$\n\n$\\overline{PQ}=6$, $\\overline{QR}=14$",
+          "figure": "f1"
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "크기만 다른 두 도형은 어떤 관계일까?",
+          "covers": [
+            "m2-06-01-c3",
+            "m2-06-01-c4"
+          ],
+          "markdown": "판서의 두 삼각형이 닮은 도형이야. $\\triangle ABC$를 늘여 $\\triangle PQR$에 포갤 때 짝이 되는 점, 변, 각을 각각 **대응점**, **대응변**, **대응각**이라고 해. 닮음은 기호 $\\backsim$를 써서 나타내는데, 꼭짓점을 대응하는 순서대로 적어야 해."
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "크기만 다른 두 도형은 어떤 관계일까?",
+          "covers": [],
+          "markdown": "그림에서 $B$와 $R$이 둘 다 왼쪽 아래에 있잖아요. 그러면 $B$의 대응점은 $R$ 아닌가요?"
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "크기만 다른 두 도형은 어떤 관계일까?",
+          "covers": [
+            "m2-06-01-a1",
+            "m2-06-01-xc4",
+            "m2-06-01-xc6",
+            "m2-06-01-xc9"
+          ],
+          "markdown": "놓인 자리로 짝짓지 않아. 기호에 적힌 차례에서 같은 자리에 쓴 꼭짓점끼리 짝이니까 $A$와 $P$, $B$와 $Q$, $C$와 $R$이 대응점이야. $\\triangle PQR$은 뒤집혀 놓였을 뿐이고, 도형을 옮기거나 돌리거나 뒤집어도 닮음은 그대로야. 그래서 변 $AB$의 대응변은 변 $PQ$, $\\angle B$의 대응각은 $\\angle Q$지."
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "크기만 다른 두 도형은 어떤 관계일까?",
+          "covers": [],
+          "markdown": "그럼 대응변끼리 길이는 어떤 관계예요?"
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "크기만 다른 두 도형은 어떤 관계일까?",
+          "covers": [],
+          "markdown": "$3:6=1:2$이고 $7:14=1:2$예요. 대응변끼리 견준 비가 똑같네요."
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "크기만 다른 두 도형은 어떤 관계일까?",
+          "covers": [
+            "m2-06-01-c5",
+            "m2-06-01-c6",
+            "m2-06-01-xc1"
+          ],
+          "markdown": "맞아. 두 평면도형이 닮았으면 대응변 길이의 비가 어느 변에서 재도 같고, 대응각끼리는 크기가 같아. 대응변끼리 길이를 견준 이 비를 **닮음비**라고 해. 자연수의 비로 나타낼 수 있으면 가장 간단한 자연수의 비로 고치니까, 두 삼각형의 닮음비는 $1:2$야."
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "크기만 다른 두 도형은 어떤 관계일까?",
+          "covers": [],
+          "markdown": "닮음비가 $1:2$면 각도 $2$배가 되니까 $\\angle P$는 $240^\\circ$인가요?"
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "크기만 다른 두 도형은 어떤 관계일까?",
+          "covers": [
+            "m2-06-01-o2",
+            "m2-06-01-xc2",
+            "m2-06-01-xo2"
+          ],
+          "markdown": "닮음비는 길이의 비라서 각에는 쓰지 않아. 대응각은 크기가 같으니 $\\angle P=\\angle A=120^\\circ$야. 삼각형 세 각의 합이 $180^\\circ$인데 한 각이 $240^\\circ$일 수는 없지."
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "example",
+          "lessonTitle": "크기만 다른 두 도형은 어떤 관계일까?",
+          "covers": [],
+          "markdown": "그러면 $\\overline{RP}$의 길이도 닮음비로 구할 수 있어요?"
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "크기만 다른 두 도형은 어떤 관계일까?",
+          "covers": [
+            "m2-06-01-xc5",
+            "m2-06-01-xc8"
+          ],
+          "markdown": "대응변이 $\\overline{CA}$니까 비례식을 세우면 돼. $1:2=5:\\overline{RP}$에서 $\\overline{RP}=10$이야. $10$은 양수이고 $5:10=1:2$라 닮음비와 맞아. 닮음비가 $m:n$이면 뒤 도형의 변은 앞 도형의 대응변의 $\\frac{n}{m}$배라서, 여기서는 $2$배인 거지."
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "크기만 다른 두 도형은 어떤 관계일까?",
+          "covers": [],
+          "markdown": "두 삼각형의 둘레도 같은 비가 돼요?"
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "크기만 다른 두 도형은 어떤 관계일까?",
+          "covers": [
+            "m2-06-01-a2",
+            "m2-06-01-xc7"
+          ],
+          "markdown": "둘레는 $3+7+5=15$와 $6+14+10=30$이고 $15:30=1:2$야. 대응변이 모두 같은 비율로 바뀌니까, 그 변들을 더한 둘레도 같은 비율로 바뀌어. 그래서 닮은 두 다각형의 둘레의 비는 닮음비와 같아. 원은 변이 없지만 원둘레가 $2\\times(\\text{원주율})\\times(\\text{반지름})$이라 반지름의 비가 곧 둘레의 비야."
+        },
+        {
+          "turnId": 17,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "네 각이 같은 사각형은 언제나 닮았을까?",
+          "covers": [],
+          "markdown": "**직사각형이 닮을 조건**\n\n(가) 가로 $3$, 세로 $1$\n\n(나) 가로 $6$, 세로 $2$\n\n(다) 가로 $6$, 세로 $3$",
+          "figure": "f2"
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "네 각이 같은 사각형은 언제나 닮았을까?",
+          "covers": [],
+          "markdown": "세 직사각형은 네 각이 모두 직각이야. 그렇다면 셋이 서로 다 닮았을까?"
+        },
+        {
+          "turnId": 19,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "네 각이 같은 사각형은 언제나 닮았을까?",
+          "covers": [],
+          "markdown": "(가)와 (나)는 가로, 세로가 모두 $2$배라 닮았어요. 그런데 (다)는 (가)보다 가로는 $2$배, 세로는 $3$배예요."
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "네 각이 같은 사각형은 언제나 닮았을까?",
+          "covers": [
+            "m2-06-01-a3",
+            "m2-06-01-xc15",
+            "m2-06-01-xc20",
+            "m2-06-01-xo18"
+          ],
+          "markdown": "그래서 (다)는 (가)와 닮음이 아니야. 짧은 변을 긴 변과 짝지어도 비가 맞지 않지. 네 각이 각각 같아도 대응변 길이의 비가 일정하지 않으면 닮지 않아. 직사각형끼리는 긴 변끼리, 짧은 변끼리 견준 비가 같을 때만 닮음이니, 두 직사각형이 언제나 닮은 것은 아니야."
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "네 각이 같은 사각형은 언제나 닮았을까?",
+          "covers": [],
+          "markdown": "그럼 크기와 상관없이 늘 닮는 도형도 있어요?"
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "네 각이 같은 사각형은 언제나 닮았을까?",
+          "covers": [
+            "m2-06-01-c9",
+            "m2-06-01-xo9",
+            "m2-06-01-xc13",
+            "m2-06-01-xo17"
+          ],
+          "markdown": "두 원, 두 정사각형, 두 정삼각형이 그래. 정삼각형은 세 각이 모두 $60^\\circ$이고 한 변의 길이만 정하면 모양이 하나로 정해지거든. 이렇게 모양이 하나로 정해지는 도형끼리는 크기가 달라도 언제나 닮음이야. 세 각이 $90^\\circ$, $45^\\circ$, $45^\\circ$로 정해진 두 직각이등변삼각형도 마찬가지고."
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "네 각이 같은 사각형은 언제나 닮았을까?",
+          "covers": [],
+          "markdown": "마름모도 네 변의 길이가 모두 같으니까, 두 마름모는 언제나 닮았겠네요?"
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "네 각이 같은 사각형은 언제나 닮았을까?",
+          "covers": [
+            "m2-06-01-o4"
+          ],
+          "markdown": "마름모는 네 변이 같아도 각의 크기는 정해져 있지 않아. 한 변의 길이가 같은 정사각형과 한 각이 $60^\\circ$인 마름모를 견주면 대응각의 크기가 달라 모양이 달라. 그러니 두 마름모가 언제나 닮음이라고 할 수는 없어."
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "네 각이 같은 사각형은 언제나 닮았을까?",
+          "covers": [],
+          "markdown": "닮음비가 $1:1$이면 어떻게 돼요?"
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "네 각이 같은 사각형은 언제나 닮았을까?",
+          "covers": [
+            "m2-06-01-c10",
+            "m2-06-01-o5"
+          ],
+          "markdown": "그때는 대응변의 길이가 모두 같고 대응각도 같으니 두 도형은 합동이야. 거꾸로 합동인 두 도형은 닮음비가 $1:1$인 닮은 도형이기도 해. 합동은 닮음의 특별한 경우인 셈이지."
+        },
+        {
+          "turnId": 27,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "입체도형도 닮을 수 있을까?",
+          "covers": [],
+          "markdown": "이번에는 입체도형이야. 가로 $6$, 세로 $3$, 높이 $3$인 직육면체와 가로 $8$, 세로 $4$, 높이 $4$인 직육면체는 닮았을까?"
+        },
+        {
+          "turnId": 28,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "입체도형도 닮을 수 있을까?",
+          "covers": [],
+          "markdown": "가로끼리 $6:8=3:4$, 세로끼리도 높이끼리도 $3:4$예요. 모든 모서리가 같은 비율이니 닮았어요."
+        },
+        {
+          "turnId": 29,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "입체도형도 닮을 수 있을까?",
+          "covers": [
+            "m2-06-01-c7",
+            "m2-06-01-c8",
+            "m2-06-01-xc10"
+          ],
+          "markdown": "맞아. 직육면체는 면끼리 만나는 각이 모두 직각이라 대응하는 모서리의 비만 같으면 돼. 두 입체도형이 닮았으면 대응하는 모서리끼리 잰 길이의 비가 어디서나 같고, 대응하는 면은 서로 닮은 도형이야. 이 모서리의 비가 입체도형의 **닮음비**라서 두 직육면체의 닮음비는 $3:4$지."
+        },
+        {
+          "turnId": 30,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "입체도형도 닮을 수 있을까?",
+          "covers": [],
+          "markdown": "입체도형이 닮았으면 짝이 되는 면은 서로 합동이에요?"
+        },
+        {
+          "turnId": 31,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "입체도형도 닮을 수 있을까?",
+          "covers": [
+            "m2-06-01-xo11",
+            "m2-06-01-xc10"
+          ],
+          "markdown": "늘 그런 건 아니야. 대응하는 면끼리는 입체도형과 같은 닮음비로 닮은 도형이라, 닮음비가 $1:1$일 때만 합동이야. 앞에서 크기를 비교한 두 직육면체는 닮음비가 $3:4$라 가로와 높이로 된 앞면이 한쪽은 $6$과 $3$, 다른 쪽은 $8$과 $4$로 크기가 달라."
+        },
+        {
+          "turnId": 32,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "입체도형도 닮을 수 있을까?",
+          "covers": [],
+          "markdown": "구처럼 모서리가 없는 입체도형은 닮음비를 어떻게 구해요?"
+        },
+        {
+          "turnId": 33,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "입체도형도 닮을 수 있을까?",
+          "covers": [
+            "m2-06-01-o3",
+            "m2-06-01-c8"
+          ],
+          "markdown": "구는 반지름 하나로 모양이 정해지니까 두 구는 언제나 닮음이야. 닮음비는 반지름끼리 견주면 돼. 반지름이 $3$인 구와 $7$인 구의 닮음비는 $3:7$이지."
+        },
+        {
+          "turnId": 34,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "입체도형도 닮을 수 있을까?",
+          "covers": [],
+          "markdown": "두 평면도형이 닮았을 때 대응변과 대응각이 저마다 어떤 관계인지 말하고, 네 변의 길이가 같은 두 마름모를 닮음이라고 할 수 없는 까닭도 말해 보자."
+        },
+        {
+          "turnId": 35,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "입체도형도 닮을 수 있을까?",
+          "covers": [],
+          "markdown": "대응변은 길이의 비가 어디서나 같아서 그 비가 닮음비고, 대응각은 크기가 같아요. 마름모는 네 변이 같아도 각의 크기가 다를 수 있어서 모양이 하나로 정해지지 않으니까 언제나 닮음은 아니에요."
+        }
+      ]
     }
   }
 }

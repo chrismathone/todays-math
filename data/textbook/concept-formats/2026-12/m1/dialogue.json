@@ -8025,6 +8025,636 @@
           "markdown": "$2(3x-1)=6x-2$는 괄호를 풀면 좌변도 $6x-2$가 되어 양변이 같은 식이니까 항등식이에요. $3x-5=x+9$는 $x=3$이면 $4$와 $12$로 거짓이고, $x=7$이면 양변이 $16$으로 같아 참이니까 방정식이에요. 그래서 $x=7$은 해예요."
         }
       ]
+    },
+    "04-03": {
+      "sectionSha256": "2cfff574b4a5c8c7a79293188a9b60be8a45e65500f71be8294c64552a6f5fc4",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "변수와 그래프는 무엇일까?",
+          "covers": [],
+          "markdown": "한 변의 길이가 $2\\,\\mathrm{cm}$인 정사각형 타일 $x$장을 한 줄로 이어 붙여 보자. 만든 도형의 둘레를 $y\\,\\mathrm{cm}$라 하면, $x$가 $1$, $2$, $3$, $4$일 때 $y$는 얼마일까?"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "변수와 그래프는 무엇일까?",
+          "covers": [],
+          "markdown": "$8$, $12$, $16$, $20$이에요. 한 장 붙일 때마다 둘레가 $4\\,\\mathrm{cm}$씩 늘어요."
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "변수와 그래프는 무엇일까?",
+          "covers": [
+            "m1-04-03-c1",
+            "m1-04-03-xc6"
+          ],
+          "markdown": "맞아. $x$와 $y$는 타일을 몇 장 붙이느냐에 따라 값이 여러 가지로 바뀌지. 이렇게 하나로 정해지지 않고 바뀌는 양을 나타내는 문자를 **변수**라고 해. 타일 한 변의 길이 $2\\,\\mathrm{cm}$는 몇 장을 붙이든 그대로라서 변수가 아니라 **상수**야."
+        },
+        {
+          "turnId": 4,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "변수와 그래프는 무엇일까?",
+          "covers": [],
+          "markdown": "**그래프**\n\n$x$가 $1$, $2$, $3$, $4$일 때 $y$는 $8$, $12$, $16$, $20$",
+          "figure": "f1"
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "변수와 그래프는 무엇일까?",
+          "covers": [
+            "m1-04-03-c2",
+            "m1-04-03-xc2"
+          ],
+          "markdown": "이 값을 짝 지은 순서쌍 $(1, 8)$, $(2, 12)$, $(3, 16)$, $(4, 20)$을 좌표로 하는 점을 판서처럼 좌표평면에 찍었어. 두 변수 사이의 관계를 만족하는 순서쌍마다 그것을 좌표로 하는 점을 찍어, 그 점 전체를 좌표평면에 나타낸 것이 **그래프**야."
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "변수와 그래프는 무엇일까?",
+          "covers": [],
+          "markdown": "점만 찍혀 있으니 아직 덜 그린 거죠? 그래프라면 점을 이어서 선으로 그려야 할 것 같아요."
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "변수와 그래프는 무엇일까?",
+          "covers": [
+            "m1-04-03-o2",
+            "m1-04-03-c5",
+            "m1-04-03-xc11",
+            "m1-04-03-xc20"
+          ],
+          "markdown": "아니야. 타일은 $1$장, $2$장처럼 한 장씩 붙이니까 $x$가 $2.5$인 점은 없어. 그래서 $x$가 $1$, $2$, $3$, $4$일 때의 그래프는 점 네 개가 전부야. $x$가 자연수처럼 띄엄띄엄한 값만 가지면 그래프는 점들로 그려. 시간처럼 $x$의 값이 끊김 없이 이어지고 그동안 $y$의 값도 끊김 없이 바뀔 때 직선이나 곡선이 돼. 요금처럼 시간이 이어져도 $y$의 값이 한 번에 뛰어오르면 그래프는 그 자리에서 끊겨. 그래프가 언제나 이어진 선인 것은 아니야."
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "변수와 그래프는 무엇일까?",
+          "covers": [],
+          "markdown": "그럼 점 $(3, 16)$은 타일 $3$장을 붙이면 둘레가 $16\\,\\mathrm{cm}$라는 뜻이네요."
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "변수와 그래프는 무엇일까?",
+          "covers": [
+            "m1-04-03-c3",
+            "m1-04-03-xo1",
+            "m1-04-03-xc3"
+          ],
+          "markdown": "맞아. 그래프 위의 점 $(a, b)$는 $x$의 값이 $a$일 때 $y$의 값이 $b$라는 뜻이야. 점 하나가 $x$의 값과 그때의 $y$의 값 한 쌍을 나타내지. 그래서 $x=2$일 때 $y$의 값은 $x$좌표가 $2$인 점 $(2, 12)$를 찾아 $y$좌표를 읽으면 $12$야. 타일 $2$장을 이어 붙인 도형의 둘레가 $12\\,\\mathrm{cm}$라는 뜻이지."
+        },
+        {
+          "turnId": 10,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "상황을 나타낸 그래프는 어떻게 읽을까?",
+          "covers": [],
+          "markdown": "**그래프의 증가와 감소**\n\n학교 정문에서 곧은 길을 따라 문구점에 갔다가 같은 길로 돌아왔다.",
+          "figure": "f2"
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "상황을 나타낸 그래프는 어떻게 읽을까?",
+          "covers": [],
+          "markdown": "이 그래프를 읽기 전에 먼저 무엇을 봐야 할까?"
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "상황을 나타낸 그래프는 어떻게 읽을까?",
+          "covers": [],
+          "markdown": "두 축이요. 가로축은 출발한 뒤 지난 시간이고, 세로축은 정문에서 떨어진 거리예요."
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "상황을 나타낸 그래프는 어떻게 읽을까?",
+          "covers": [
+            "m1-04-03-xc1",
+            "m1-04-03-c4",
+            "m1-04-03-a1",
+            "m1-04-03-o1",
+            "m1-04-03-xc4",
+            "m1-04-03-xc14"
+          ],
+          "markdown": "맞아. 세로축은 움직인 거리가 아니라 정문과 문구점을 잇는 곧은 길에서 정문까지의 거리야. 가로축이 시간이니까 왼쪽에서 오른쪽으로, 시간이 흐르는 차례대로 읽어. $0$분부터 $9$분까지는 오른쪽으로 갈수록 점이 높아지지? 시간이 흐를수록 정문에서 떨어진 거리가 늘기 때문이야. $9$분부터 $16$분까지는 수평이야. 곧은 길 위에서 정문까지의 거리가 그대로이면 같은 자리에 있는 거니까 문구점에 멈추어 있던 때지. $16$분부터 $22$분까지는 거리가 줄어 오른쪽 아래로 향해. 정문 쪽으로 돌아온 거야. 곧 가로축의 값이 커질 때 그래프가 오른쪽 위로 향하면 세로축의 값이 증가하고, 오른쪽 아래로 향하면 감소하며, 수평이면 변화가 없다는 뜻이야."
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "상황을 나타낸 그래프는 어떻게 읽을까?",
+          "covers": [],
+          "markdown": "문구점에 닿은 때를 점으로 나타내면 $(540, 9)$예요?"
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "상황을 나타낸 그래프는 어떻게 읽을까?",
+          "covers": [
+            "m1-04-03-a2",
+            "m1-04-03-c3"
+          ],
+          "markdown": "순서가 바뀌었어. 가로축이 시간이니까 $x$좌표에 $9$를, 세로축이 거리니까 $y$좌표에 $540$을 써서 $(9, 540)$이야. $(540, 9)$는 $540$분 뒤에 $9\\,\\mathrm{m}$ 떨어져 있다는 엉뚱한 뜻이 돼."
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "상황을 나타낸 그래프는 어떻게 읽을까?",
+          "covers": [],
+          "markdown": "갈 때도 돌아올 때도 $540\\,\\mathrm{m}$를 움직였는데, 돌아오는 선이 더 가팔라요."
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "상황을 나타낸 그래프는 어떻게 읽을까?",
+          "covers": [
+            "m1-04-03-c6",
+            "m1-04-03-xc10",
+            "m1-04-03-xc13",
+            "m1-04-03-xo12"
+          ],
+          "markdown": "같은 좌표평면에서 가로로 같은 만큼, 곧 같은 시간 동안 세로로 더 많이 변하는 쪽이 더 가팔라. 이 곧은 길에서는 정문까지의 거리가 변한 크기가 곧 움직인 거리야. 갈 때는 $9$분, 돌아올 때는 $16$분부터 $22$분까지 $6$분 걸렸으니 $540\\div9=60$, $540\\div6=90$으로 $1$분에 $60\\,\\mathrm{m}$와 $90\\,\\mathrm{m}$씩 움직였어. 같은 거리를 더 짧은 시간에 간 구간이 더 가파르고, 그만큼 더 빨리 움직인 거야. 돌아올 때처럼 거리가 줄어도 줄어든 크기로 견줘."
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "물을 부을 때 높이 그래프는 어떤 모양일까?",
+          "covers": [],
+          "markdown": "원기둥 모양 물통 둘에 같은 빠르기로 물을 넣어 보자. $A$는 밑면이 넓고 $B$는 밑면이 좁아. 같은 좌표평면에 그린 물 높이 그래프는 어느 쪽이 더 가파를까?"
+        },
+        {
+          "turnId": 19,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "물을 부을 때 높이 그래프는 어떤 모양일까?",
+          "covers": [],
+          "markdown": "$B$는 좁아서 물이 조금밖에 안 들어가니까 그래프가 더 완만할 것 같아요."
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "물을 부을 때 높이 그래프는 어떤 모양일까?",
+          "covers": [
+            "m1-04-03-o3",
+            "m1-04-03-xc16",
+            "m1-04-03-xo19"
+          ],
+          "markdown": "거꾸로야. 같은 빠르기로 넣으면 같은 시간에 같은 양이 들어가. 그 물이 좁은 바닥 위에 쌓이면 더 높이 올라가니까 $B$의 높이가 더 빨리 오르고, 그래프도 $B$가 더 가팔라. 또 원기둥처럼 위아래 굵기가 같은 그릇은 같은 시간마다 같은 높이만큼 오르니까 높이 그래프가 직선이야."
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "물을 부을 때 높이 그래프는 어떤 모양일까?",
+          "covers": [],
+          "markdown": "아래는 넓고 위는 좁은 그릇이면 그래프가 어떻게 돼요?"
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "물을 부을 때 높이 그래프는 어떤 모양일까?",
+          "covers": [
+            "m1-04-03-a3",
+            "m1-04-03-c6"
+          ],
+          "markdown": "넓은 원기둥 위에 좁은 원기둥을 쌓은 그릇에 같은 빠르기로 물을 부었더니, 물 높이 그래프가 점 $(9, 18)$을 지나 점 $(13, 34)$까지 갔어. 두 점을 읽으면 아래쪽은 $9$분 동안 $18\\,\\mathrm{cm}$, 위쪽은 $9$분부터 $13$분까지 $4$분 동안 $16\\,\\mathrm{cm}$ 올랐지. $18\\div9=2$, $16\\div4=4$라서 $1$분에 $2\\,\\mathrm{cm}$씩 오르다가 좁은 위쪽에서는 $4\\,\\mathrm{cm}$씩 올라. 같은 양의 물이 좁은 곳에서 더 높이 쌓이니까 그래프는 완만하다가 가팔라져."
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "같은 모양이 되풀이되는 그래프는?",
+          "covers": [
+            "m1-04-03-c7",
+            "m1-04-03-xc17",
+            "m1-04-03-c5",
+            "m1-04-03-xc5"
+          ],
+          "markdown": "풍차 날개가 $16$초에 한 바퀴씩 일정하게 돈다고 하자. 날개 끝의 높이는 가장 낮을 때 $3\\,\\mathrm{m}$, 가장 높을 때 $19\\,\\mathrm{m}$야. 처음에 날개 끝이 가장 낮은 곳에 있었다면, 날개 끝의 높이 그래프는 원점이 아니라 세로축 위의 점 $(0, 3)$에서 시작해. 그리고 같은 모양의 곡선이 $16$초 간격으로 되풀이되지. 이런 그래프는 그 간격마다 같은 변화가 반복된다는 뜻이라서, $48=16\\times3$이니 $48$초 뒤의 높이는 처음과 같은 $3\\,\\mathrm{m}$야."
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "같은 모양이 되풀이되는 그래프는?",
+          "covers": [],
+          "markdown": "그럼 $16$초의 반인 $8$초 뒤의 높이도 처음과 같아요?"
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "같은 모양이 되풀이되는 그래프는?",
+          "covers": [
+            "m1-04-03-xo20"
+          ],
+          "markdown": "아니야. $8$초는 $16$초의 반이니까 날개는 반 바퀴를 돌아서 날개 끝이 가장 높은 곳에 있어. 가장 높을 때가 $19\\,\\mathrm{m}$라고 했으니 높이 그래프로는 점 $(8, 19)$, 곧 $19\\,\\mathrm{m}$야. 간격만 알고 처음과 같은 높이라고 말할 수 있는 것은 $16$초의 자연수배만큼 지났을 때야."
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "같은 모양이 되풀이되는 그래프는?",
+          "covers": [],
+          "markdown": "이제 정리해 보자. 판서의 문구점 그래프에서 $13$분일 때 정문에서 떨어진 거리를 읽고, 그때 무엇을 하고 있었는지 그래프의 모양을 근거로 말해 볼래?"
+        },
+        {
+          "turnId": 27,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "같은 모양이 되풀이되는 그래프는?",
+          "covers": [],
+          "markdown": "$13$분은 $9$분부터 $16$분까지의 수평인 구간이라, 그래프 위의 점 $(13, 540)$을 읽으면 $540\\,\\mathrm{m}$예요. 곧은 길에서 정문까지의 거리가 변하지 않으니 같은 자리, 곧 문구점에 멈추어 있었어요."
+        }
+      ]
+    },
+    "04-04": {
+      "sectionSha256": "cdde43b7f306b188703645dedd923621a6fbb7baa5b350b9b90b8baa2d845094",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "정비례 관계는 어떻게 알아볼까?",
+          "covers": [],
+          "markdown": "빈 물통에 $1$분에 $4\\,\\mathrm{L}$씩 일정하게 물을 받는다고 하자. $x$분 동안 받은 물의 양을 $y\\,\\mathrm{L}$라 하면, $x$가 $1$, $2$, $3$일 때 $y$는 얼마일까?"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "정비례 관계는 어떻게 알아볼까?",
+          "covers": [],
+          "markdown": "$4$, $8$, $12$예요. $x$가 $2$배, $3$배가 되니까 $y$도 $2$배, $3$배가 돼요."
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "정비례 관계는 어떻게 알아볼까?",
+          "covers": [
+            "m1-04-04-c1",
+            "m1-04-04-a1",
+            "m1-04-04-xc1",
+            "m1-04-04-xc4"
+          ],
+          "markdown": "맞아. 이렇게 $x$가 $2$배, $3$배, …로 변할 때 $y$도 $2$배, $3$배, …로 변하는 관계가 있으면 $y$는 $x$에 **정비례**한다고 해."
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "정비례 관계는 어떻게 알아볼까?",
+          "covers": [],
+          "markdown": "그럼 $x$와 $y$ 사이를 식 하나로 쓸 수 있어요?"
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "정비례 관계는 어떻게 알아볼까?",
+          "covers": [
+            "m1-04-04-c2",
+            "m1-04-04-c3",
+            "m1-04-04-xc2"
+          ],
+          "markdown": "물이 $1$분에 $4\\,\\mathrm{L}$씩 일정하게 들어오니까, 물통이 가득 차기 전까지 $x$분 동안 받은 양은 $y=4\\times x$, 곧 $y=4x$야. 앞의 세 값으로 확인하면 $4\\div1=8\\div2=12\\div3=4$로 $y\\div x$가 일정하지. 정비례 관계식은 $y=ax$ ($a\\neq0$) 꼴이고, $x$가 $0$이 아닐 때 $y\\div x$의 값이 $a$로 일정해."
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "정비례 관계는 어떻게 알아볼까?",
+          "covers": [],
+          "markdown": "그럼 $a$는 $x\\div y$로 구해도 되는 거죠?"
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "정비례 관계는 어떻게 알아볼까?",
+          "covers": [
+            "m1-04-04-a3"
+          ],
+          "markdown": "아니. $a$는 $x$에 곱해서 $y$가 되게 하는 수야. $x\\div y=\\frac{1}{4}$은 거꾸로 $y$에 곱해서 $x$가 되게 하는 수라서 $a$가 아니지. $x\\neq0$일 때 $a$는 꼭 $y\\div x$로 구해."
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "정비례 관계는 어떻게 알아볼까?",
+          "covers": [],
+          "markdown": "$y=\\frac{x}{5}$처럼 $a$가 분수이면 정비례가 아닌가요?"
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "정비례 관계는 어떻게 알아볼까?",
+          "covers": [
+            "m1-04-04-xo1",
+            "m1-04-04-xc10"
+          ],
+          "markdown": "$y=\\frac{x}{5}$는 $y=\\frac{1}{5}x$로 고쳐 쓸 수 있어. $a$는 분수나 음수여도 $0$만 아니면 되니까 정비례 관계야."
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "정비례 관계는 어떻게 알아볼까?",
+          "covers": [],
+          "markdown": "그러면 $y=3x+2$도 $y=ax$와 비슷하게 생겼으니 정비례겠네요?"
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "정비례 관계는 어떻게 알아볼까?",
+          "covers": [
+            "m1-04-04-o1",
+            "m1-04-04-xc9"
+          ],
+          "markdown": "$x=1$이면 $y=5$, $x=2$이면 $y=8$이야. $x$가 $2$배가 되어도 $y$는 $2$배가 되지 않지. 정비례는 $y=ax$ ($a\\neq0$) 꼴만이고, $y=ax+b$ ($b\\neq0$) 꼴은 정비례가 아니야."
+        },
+        {
+          "turnId": 12,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "정비례 관계는 어떻게 알아볼까?",
+          "covers": [],
+          "markdown": "**정비례**\n\n$x$가 $2$배, $3$배, …가 되면 $y$도 $2$배, $3$배, …\n\n관계식 $y=ax$ ($a\\neq0$), $x\\neq0$일 때 $a=y\\div x$로 일정",
+          "figure": "f1"
+        },
+        {
+          "turnId": 13,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "정비례 관계의 그래프는 어떤 모양일까?",
+          "covers": [],
+          "markdown": "**정비례 관계의 그래프**\n\n$y=4x$, $y=-4x$, $y=\\frac{1}{4}x$",
+          "figure": "f2"
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "정비례 관계의 그래프는 어떤 모양일까?",
+          "covers": [],
+          "markdown": "판서의 좌표평면에서 $y=4x$의 그래프를 보자. $x$가 $-1$, $0$, $1$일 때의 점은 어디에 놓일까?"
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "정비례 관계의 그래프는 어떤 모양일까?",
+          "covers": [],
+          "markdown": "$(-1, -4)$, $(0, 0)$, $(1, 4)$예요. 세 점이 한 줄로 서는 것 같아요."
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "정비례 관계의 그래프는 어떤 모양일까?",
+          "covers": [
+            "m1-04-04-c4",
+            "m1-04-04-xc5",
+            "m1-04-04-xc6",
+            "m1-04-04-xo3",
+            "m1-04-04-xo7",
+            "m1-04-04-xo18"
+          ],
+          "markdown": "$y=4x$에서 $x$가 $1$만큼 커지면 $y$는 $4$만큼, $x$가 $2$만큼 커지면 $y$는 $8$만큼 커져. 어디서 출발하든 가로로 같은 만큼 갈 때 세로로 언제나 그 $4$배만큼 가니까, 점들이 같은 가파르기로 곧게 이어져. $y=ax$도 가로로 같은 만큼 갈 때 세로로 늘 그 $a$배만큼 가니까, $x$의 값의 범위가 수 전체이면 그래프는 **원점**을 지나는 **직선**이 돼. $x=0$이면 $y=0$이라 원점은 꼭 지나고, 음수 쪽으로도 끝없이 뻗지. 그래서 원점과 다른 한 점만 찍어 이으면 그래프를 그릴 수 있어."
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "정비례 관계의 그래프는 어떤 모양일까?",
+          "covers": [],
+          "markdown": "원점을 지나는 직선이면 모두 정비례 관계의 그래프예요?"
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "정비례 관계의 그래프는 어떤 모양일까?",
+          "covers": [
+            "m1-04-04-xo16"
+          ],
+          "markdown": "$x$축과 $y$축도 원점을 지나는 직선이지만 $y=ax$ ($a\\neq0$) 꼴로 나타낼 수 없어. 그래서 정비례 관계의 그래프가 아니야."
+        },
+        {
+          "turnId": 19,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "정비례 관계의 그래프는 어떤 모양일까?",
+          "covers": [],
+          "markdown": "$y=-4x$처럼 $a$가 음수이면 어떻게 돼요?"
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "정비례 관계의 그래프는 어떤 모양일까?",
+          "covers": [
+            "m1-04-04-c5",
+            "m1-04-04-o2",
+            "m1-04-04-a2",
+            "m1-04-04-xc7",
+            "m1-04-04-xc8",
+            "m1-04-04-xc12"
+          ],
+          "markdown": "$y=-4x$는 $(-1, 4)$, $(0, 0)$, $(1, -4)$를 지나. $a>0$이면 그래프는 오른쪽 위로 향하며 제$1$, $3$사분면을 지나고, $a<0$이면 오른쪽 아래로 향하며 제$2$, $4$사분면을 지나. 그래서 $y=-4x$의 그래프 위의 점은 원점에서는 두 좌표가 모두 $0$이고, 원점을 뺀 점에서는 $x$좌표와 $y$좌표의 부호가 반대야."
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "정비례 관계의 그래프는 어떤 모양일까?",
+          "covers": [],
+          "markdown": "그럼 $a$가 작은 $y=\\frac{1}{4}x$가 $y=4x$보다 $y$축에 더 가깝겠네요?"
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "correction",
+          "lessonTitle": "정비례 관계의 그래프는 어떤 모양일까?",
+          "covers": [
+            "m1-04-04-c6",
+            "m1-04-04-o3",
+            "m1-04-04-xc16",
+            "m1-04-04-xc21",
+            "m1-04-04-xo19"
+          ],
+          "markdown": "거꾸로야. $x$가 $1$ 늘 때 $y=4x$는 $4$만큼, $y=\\frac{1}{4}x$는 $\\frac{1}{4}$만큼 변해. $a$의 절댓값이 클수록 그래프가 가팔라서 $y$축에 가까워지지. $y=4x$와 $y=-4x$는 향하는 쪽만 다르고 가파른 정도는 같아."
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "정비례 관계의 그래프는 어떤 모양일까?",
+          "covers": [],
+          "markdown": "어떤 점이 그래프 위에 있는지는 어떻게 알아요?"
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "정비례 관계의 그래프는 어떤 모양일까?",
+          "covers": [
+            "m1-04-04-c7",
+            "m1-04-04-xc13"
+          ],
+          "markdown": "점의 $x$좌표를 관계식에 대입해서 나온 값이 그 점의 $y$좌표와 같으면 그래프 위에 있어. $y=-4x$에서 $x=-3$이면 $y=12$이니 점 $(-3, 12)$는 그래프 위에 있고, $x=1$이면 $y=-4$이니 점 $(1, -5)$는 그래프 위에 있지 않아."
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "정비례 관계의 그래프는 어떤 모양일까?",
+          "covers": [],
+          "markdown": "$y=-\\frac{1}{3}x$가 정비례 관계인 까닭과 그래프가 지나는 사분면을 말하고, 점 $(6, -2)$가 그 그래프 위에 있는지 확인해 보자."
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "정비례 관계의 그래프는 어떤 모양일까?",
+          "covers": [],
+          "markdown": "$y=ax$ 꼴이고 $a=-\\frac{1}{3}$이 $0$이 아니라서 정비례예요. $a<0$이니 오른쪽 아래로 향하며 제$2$, $4$사분면을 지나요. $x=6$을 대입하면 $y=-\\frac{1}{3}\\times6=-2$라서 점 $(6, -2)$는 그래프 위에 있어요."
+        }
+      ]
     }
   }
 }
