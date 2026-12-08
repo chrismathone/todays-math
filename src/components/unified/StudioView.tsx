@@ -61,6 +61,7 @@ import type {
   SVGProps,
 } from "react";
 import { flushSync } from "react-dom";
+import { studioPageChoices } from "./studioPageChoices";
 import {
   clampStudioZoom,
   parseStudioZoom,
@@ -3630,6 +3631,11 @@ export default function StudioView({
    * 조건이 이것을 본다) 자동 인식이 틀렸을 때 고칠 자리가 여기뿐이다.
    */
   const gradeState = detectedGrade?.needsReview ? "review" : "quiet";
+  // 쪽 고르기 선택지 — 새 쪽 번호만(파일이 둘 이상이면 펼친 목록의 묶음 머리가 파일 · 원본 쪽을 말한다).
+  const pageChoiceRuns = studioPageChoices(
+    livePages,
+    Object.fromEntries(sources.map((source) => [source.id, source.name])),
+  );
   // 쪽 이동 — 잘라내기는 제목 줄에, 검수는 문제 이동과 같은 둘째 줄에 선다.
   const pageNavigation = currentSource ? (
     <div className={styles.pageTools} data-studio-page-tools>
@@ -3647,21 +3653,42 @@ export default function StudioView({
       </button>
       <label>
         <span className={styles.srOnly}>페이지</span>
+        {/*
+          고른 줄은 «3 / 8» — 새 쪽 번호 하나다(원장님 2026-12-08 «그냥 3/8 이렇게 … 어차피 파일 이름이 있어»).
+          원본 파일이 둘 이상일 때만 펼친 목록에서 묶음 머리가 «어느 파일 몇 쪽»을 말한다(`studioPageChoices`).
+        */}
         <select
+          className={styles.pageSelect}
           aria-label="페이지 선택"
+          title={
+            pageChoiceRuns
+              .flatMap((run) => run.items)
+              .find((item) => item.index === currentPageIndex)?.title
+          }
           value={currentPageIndex}
           onChange={(event) => {
             const page = livePages[Number(event.target.value)];
             if (page) chooseSource(page.sourceId, page.page);
           }}
         >
-          {livePages.map((page, index) => (
-            <option key={studioPageKey(page)} value={index}>
-              새 {index + 1}쪽 ·{" "}
-              {sources.find((source) => source.id === page.sourceId)?.name} 원본{" "}
-              {page.page}쪽
-            </option>
-          ))}
+          {pageChoiceRuns.map((run) => {
+            const options = run.items.map((item) => (
+              <option
+                key={studioPageKey(livePages[item.index])}
+                value={item.index}
+                title={item.title}
+              >
+                {item.text}
+              </option>
+            ));
+            return run.label ? (
+              <optgroup key={run.items[0].index} label={run.label}>
+                {options}
+              </optgroup>
+            ) : (
+              options
+            );
+          })}
         </select>
         <span>/ {livePages.length}</span>
       </label>

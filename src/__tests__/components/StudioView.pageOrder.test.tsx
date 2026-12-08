@@ -212,10 +212,24 @@ function savedSession(
     ...extra,
   };
 }
-const pageChoices = () =>
-  within(screen.getByRole("combobox", { name: "페이지 선택" }))
-    .getAllByRole("option")
-    .map((el) => el.textContent);
+const pageOptions = () =>
+  within(screen.getByRole("combobox", { name: "페이지 선택" })).getAllByRole(
+    "option",
+  );
+/**
+ * 닫힌 칸 · 목록에 보이는 글 — 새 쪽 번호 하나(원장님 2026-12-08 «그냥 3/8 이렇게»). 옛 «새 1쪽 · 파일 원본 1쪽»
+ * 은 닫힌 칸에도 그대로 떠 길었다.
+ */
+const pageChoices = () => pageOptions().map((el) => el.textContent);
+/** 각 선택지가 가리키는 «파일 원본 N쪽» — 마우스를 올리면 보이는 title(쪽을 빼거나 바꿔도 원본 신분을 읽는 길). */
+const pageOrigins = () => pageOptions().map((el) => el.getAttribute("title"));
+/** 파일이 둘 이상일 때 펼친 목록에서만 보이는 묶음 머리. */
+const pageGroups = () =>
+  Array.from(
+    screen
+      .getByRole("combobox", { name: "페이지 선택" })
+      .querySelectorAll("optgroup"),
+  ).map((group) => group.label);
 
 function workedPages(): StudioCrop[] {
   return [1, 2].map((page) => ({
@@ -385,7 +399,7 @@ describe("Studio 쪽 차례 연결", () => {
         );
       }
       expect(pending[0].signal.aborted).toBe(true);
-      expect(pageChoices()).toEqual([
+      expect(pageOrigins()).toEqual([
         expect.stringMatching(/원본 2쪽/),
         expect.stringMatching(/원본 3쪽/),
       ]);
@@ -575,7 +589,7 @@ describe("Studio 쪽 차례 연결", () => {
     await act(async () => {
       finish({ url: "blob:stale", autoOut: "빈 쪽" });
     });
-    expect(pageChoices()).toEqual([
+    expect(pageOrigins()).toEqual([
       expect.stringMatching(/원본 2쪽/),
       expect.stringMatching(/원본 1쪽/),
     ]);
@@ -893,10 +907,13 @@ describe("Studio 쪽 차례 연결", () => {
     });
     expect(state.readText).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole("button", { name: "이 순서로 시작 →" }));
-    expect(pageChoices()).toEqual([
+    expect(pageOrigins()).toEqual([
       expect.stringMatching(/지연.pdf.*원본 1쪽/),
       expect.stringMatching(/지연.pdf.*원본 2쪽/),
     ]);
+    // 파일이 하나 — 닫힌 칸 · 목록의 글은 새 쪽 번호뿐이고 묶음 머리가 없다(원장님 2026-12-08 «그냥 3/8»)
+    expect(pageChoices()).toEqual(["1", "2"]);
+    expect(pageGroups()).toEqual([]);
     expect(state.readText).toHaveBeenCalledTimes(1);
     expect(state.readOperators).not.toHaveBeenCalled();
     expect(preview.mock.calls.map((call) => call[1])).toEqual([1, 2]);
@@ -963,7 +980,7 @@ describe("Studio 쪽 차례 연결", () => {
       expect(state.save.mock.calls.at(-1)?.[0].pageOrder).toEqual(pageOrder),
     );
     fireEvent.click(screen.getByRole("button", { name: "이 순서로 시작 →" }));
-    expect(pageChoices()).toEqual([
+    expect(pageOrigins()).toEqual([
       expect.stringMatching(/본문.pdf.*원본 4쪽/),
       expect.stringMatching(/본문.pdf.*원본 3쪽/),
     ]);
@@ -1141,7 +1158,7 @@ describe("Studio 쪽 차례 연결", () => {
       ).toBeEnabled(),
     );
     fireEvent.click(screen.getByRole("button", { name: "이 순서로 시작 →" }));
-    expect(pageChoices()).toEqual([
+    expect(pageOrigins()).toEqual([
       expect.stringMatching(/본문.pdf.*원본 2쪽/),
       expect.stringMatching(/서술형.pdf.*원본 1쪽/),
     ]);
@@ -1221,7 +1238,7 @@ describe("Studio 쪽 차례 연결", () => {
     fireEvent.click(screen.getByRole("button", { name: "이 쪽 빼기" }));
     fireEvent.click(screen.getAllByRole("button", { name: "되돌리기" })[0]);
     fireEvent.click(screen.getByRole("button", { name: "이 순서로 시작 →" }));
-    expect(pageChoices()[0]).toMatch(/원본 2쪽/);
+    expect(pageOrigins()[0]).toMatch(/원본 2쪽/);
     expect(pageChoices()).toHaveLength(2);
     fireEvent.click(screen.getByRole("button", { name: "쪽 순서" }));
     fireEvent.click(screen.getByRole("button", { name: "이 쪽 빼기" }));
@@ -1256,9 +1273,15 @@ describe("Studio 쪽 차례 연결", () => {
     };
     open();
     await screen.findByRole("combobox", { name: "페이지 선택" });
-    expect(pageChoices()).toEqual([
+    expect(pageOrigins()).toEqual([
       expect.stringMatching(/서술형.pdf.*원본 1쪽/),
       expect.stringMatching(/본문.pdf.*원본 2쪽/),
+    ]);
+    // 파일이 둘 — 선택지 글은 그대로 번호, 어느 파일 몇 쪽인지는 펼친 목록의 묶음 머리가 말한다
+    expect(pageChoices()).toEqual(["1", "2"]);
+    expect(pageGroups()).toEqual([
+      "서술형.pdf · 원본 1쪽",
+      "본문.pdf · 원본 2쪽",
     ]);
     expect(screen.getByRole("button", { name: "이전 페이지" })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "다음 페이지" }));
@@ -1286,10 +1309,16 @@ describe("Studio 쪽 차례 연결", () => {
     state.saved = { data: savedSession(), originals: new Map() };
     open();
     await screen.findByRole("combobox", { name: "페이지 선택" });
-    expect(pageChoices()).toEqual([
+    expect(pageOrigins()).toEqual([
       expect.stringMatching(/본문.pdf.*원본 1쪽/),
       expect.stringMatching(/본문.pdf.*원본 2쪽/),
       expect.stringMatching(/서술형.pdf.*원본 1쪽/),
+    ]);
+    expect(pageChoices()).toEqual(["1", "2", "3"]);
+    // 연달아 같은 파일인 쪽은 한 묶음 — 원본 1쪽 · 2쪽이 «1~2» 로 묶인다
+    expect(pageGroups()).toEqual([
+      "본문.pdf · 원본 1~2쪽",
+      "서술형.pdf · 원본 1쪽",
     ]);
   });
   it("문항 검토에서 영역 지정으로 돌아올 때 보던 원본 쪽을 유지한다", async () => {
@@ -1328,7 +1357,7 @@ describe("Studio 쪽 차례 연결", () => {
     };
     open();
     await screen.findByRole("combobox", { name: "페이지 선택" });
-    expect(pageChoices()).toEqual([
+    expect(pageOrigins()).toEqual([
       expect.stringMatching(/본문.pdf.*원본 1쪽/),
       expect.stringMatching(/본문.pdf.*원본 2쪽/),
       expect.stringMatching(/예시.*원본 1쪽/),
