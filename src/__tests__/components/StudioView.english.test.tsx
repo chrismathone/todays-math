@@ -364,7 +364,7 @@ describe("영어판 단계 띠와 숨기는 것", () => {
       within(screen.getByRole("navigation", { name: "원본 범위 작업" }))
         .getAllByRole("button")
         .map((button) => button.textContent),
-    ).toEqual(["원본 가져오기", "문제&도형 잘라내기"]);
+    ).toEqual(["원본 가져오기", "문제 잘라내기"]);
   });
 
   it("셸이 영어 ④ 를 열어 주지 않으면(`canExport` 거짓) ④ 탭 · 담기를 세우지 않는다", async () => {
@@ -394,10 +394,13 @@ describe("영어판 단계 띠와 숨기는 것", () => {
         .getAllByRole("button")
         .map((button) => button.textContent),
     ).toEqual(["선택", "문제 추가", "도형 추가", "삭제"]);
-    // 내부 도형 칸은 수학 그대로 — «그림 다시 찾기»만 없다(이어 붙인 크롭 위의 자리는 쪽으로 못 돌린다)
-    const review = within(await screen.findByLabelText("내부 도형 검수"));
-    expect(review.getByText(/^내부 도형 \d+$/)).toBeInTheDocument();
-    expect(review.queryByRole("button", { name: "그림 다시 찾기" })).toBeNull();
+    // 도형이 없는 문항에는 «내부 도형 0 / 지정한 도형이 없습니다» 묶음을 세우지 않는다(원장님 2026-12-08 —
+    // 영어는 대부분 도형이 없다). 도형이 있는 문항은 수학 그대로 보인다(`StudioView.englishFigures`).
+    // 고른 문항의 칸(«문제 유형»)이 선 뒤에 본다 — 그 전에는 어느 칸도 없어 «없다»가 거저 참이다
+    await screen.findByText("문제 유형");
+    expect(screen.queryByLabelText("내부 도형 검수")).toBeNull();
+    expect(screen.queryByText("지정한 도형이 없습니다")).toBeNull();
+    expect(screen.queryByRole("button", { name: "그림 다시 찾기" })).toBeNull();
   });
 });
 

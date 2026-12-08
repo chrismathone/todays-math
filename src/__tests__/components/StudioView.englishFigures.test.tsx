@@ -370,6 +370,54 @@ describe("② 내부 도형 — 수학 도형 상자 그대로", () => {
   });
 });
 
+/**
+ * 원장님 2026-12-08 «영어는 사실상 대부분의 문제에서 '도형'이 존재하지 않기 때문에, 특별히 도형을 크롭한다는
+ * 이런 문구는 없애도 될거같은데. 필요할때만 크롭이 스마트하게 되면 좋을듯» — 영어판의 «도형» 말은 도형이
+ * 있을 때만 선다. «도형 추가» 도구는 그대로 둔다(도표가 있는 문항에서 쓴다). 수학은 그대로.
+ */
+describe("② 도형 말은 도형이 있을 때만 선다(영어)", () => {
+  it("도형 1 이면 검수 칸 묶음 · «N도형» 셈 · «내부 도형» 범례가 서고, 지우면 사라지며, «도형 추가»를 고르면 범례만 다시 선다", async () => {
+    open();
+    await startExam();
+    await screen.findByRole("button", { name: "도형 2-1 영역" });
+    // 탭 이름 — «도형»이 없다
+    expect(
+      within(screen.getByRole("navigation", { name: "원본 범위 작업" }))
+        .getAllByRole("button")
+        .map((button) => button.textContent),
+    ).toEqual(["원본 가져오기", "문제 잘라내기"]);
+    // 도형 1 — 지금처럼 모두 보인다
+    fireEvent.click(questionBox("2"));
+    const review = within(await screen.findByLabelText("내부 도형 검수"));
+    expect(review.getByText("내부 도형 1")).toBeVisible();
+    expect(screen.getByText(/^\d+문제 · 1도형$/)).toBeVisible();
+    expect(screen.getByText("내부 도형")).toBeVisible();
+    // 도형이 없는 문항 — 묶음 전체가 서지 않는다
+    fireEvent.click(questionBox("1"));
+    await waitFor(() =>
+      expect(screen.queryByLabelText("내부 도형 검수")).toBeNull(),
+    );
+    expect(screen.queryByText("지정한 도형이 없습니다")).toBeNull();
+    // 도형을 지우면(쪽에 도형 0) 셈 · 범례에서도 «도형»이 빠진다
+    fireEvent.click(questionBox("2"));
+    fireEvent.click(
+      within(await screen.findByLabelText("내부 도형 검수")).getByRole(
+        "button",
+        { name: "도형 2-1 삭제" },
+      ),
+    );
+    await waitFor(() => expect(figureBox("도형 2-1")).toBeNull());
+    expect(screen.queryByLabelText("내부 도형 검수")).toBeNull();
+    expect(screen.getByText(/^\d+문제$/)).toBeVisible();
+    expect(screen.queryByText(/도형$/)).toBeNull();
+    expect(screen.queryByText("내부 도형")).toBeNull();
+    expect(screen.getByText("문제 영역")).toBeVisible();
+    // 도구는 그대로 — 고르면 범례가 다시 선다(긋는 상자의 색을 읽는 말)
+    fireEvent.click(screen.getByRole("button", { name: "도형 추가" }));
+    expect(screen.getByText("내부 도형")).toBeVisible();
+  });
+});
+
 describe("③ 다시 그리기 — 수학과 같은 때 · 같은 경로 · 같은 진행 띠", () => {
   it("③ 에 들어오면 그때 figure-redraw 를 보내고(도표 지시) 진행 띠 «도형»에 «도형 2-1 생성 중» — 끝나면 SVG 가 카드 · 저장에 남고 다시 보내지 않는다", async () => {
     open();
