@@ -55,11 +55,11 @@ describe("수학 발문 — 문제 본문 렌더러(`ProblemContent`)", () => {
     expect(container.textContent).toContain("넓이가 같지 않은 것은 둘이다.");
   });
 
-  it("식 바로 뒤의 발문도 — «$x$의 값이 될 수 없는 것은?»", () => {
+  it("식 바로 뒤의 발문도 — «$x$의 값이 아닌 것은?»", () => {
     const { container } = render(
-      <ProblemContent content="다음 중 $x$의 값이 될 수 없는 것은?" />,
+      <ProblemContent content="다음 중 $x$의 값이 아닌 것은?" />,
     );
-    expect(emphasized(container)).toEqual(["없는"]);
+    expect(emphasized(container)).toEqual(["아닌"]);
     expect(container.querySelector(".katex")).not.toBeNull();
   });
 
