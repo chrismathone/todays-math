@@ -1082,6 +1082,13 @@ export default function StudioView({
   const pageFigureCount = english
     ? englishFigures.length
     : pageCrops.reduce((total, crop) => total + (crop.figures?.length ?? 0), 0);
+  /**
+   * «도형» 말(쪽 셈 «N도형» · 범례 «내부 도형»)을 세우나 — 수학은 늘. 영어는 대부분의 문항에 도형이 없어
+   * (원장님 2026-12-08 «특별히 도형을 크롭한다는 이런 문구는 없애도 될거같은데»), 이 쪽에 도형이 있거나
+   * «도형 추가»를 고른 동안에만 선다.
+   */
+  const showFigureWords =
+    !english || pageFigureCount > 0 || cropTool === "add-figure";
   const pageReady = Boolean(
     currentPageIndex >= 0 &&
     rendered &&
@@ -4204,6 +4211,9 @@ export default function StudioView({
           // (갈 수 없는 자리는 흐리게도 세우지 않는다 — 수학은 늘 세우고 권한으로 흐린다).
           canReview={crops.length > 0}
           showExport={!english || canExport}
+          // 영어는 대부분의 문항에 도형이 없다 — «도형을 자른다»는 말을 탭에 세우지 않는다(원장님 2026-12-08).
+          // 도표가 있는 문항은 «도형 추가» 도구와 쪽 인식이 찾은 상자로 그대로 다룬다.
+          cropStepLabel={english ? "문제 잘라내기" : undefined}
           canExport={canExport && !compositionBlocked}
           canCompose={cart.picked.length + pendingCount > 0}
           onStep={(next) => {
@@ -4879,7 +4889,8 @@ export default function StudioView({
                 <div className={styles.cropEditHeading}>
                   <strong>영역 편집</strong>
                   <span>
-                    {pageCrops.length}문제 · {pageFigureCount}도형
+                    {pageCrops.length}문제
+                    {showFigureWords ? ` · ${pageFigureCount}도형` : ""}
                   </span>
                 </div>
                 <div
@@ -4911,7 +4922,7 @@ export default function StudioView({
                 </div>
                 <div className={styles.cropLegend}>
                   <span>문제 영역</span>
-                  <span>내부 도형</span>
+                  {showFigureWords && <span>내부 도형</span>}
                   <small>우클릭 · Esc 취소</small>
                 </div>
               </div>
@@ -5027,77 +5038,84 @@ export default function StudioView({
                     <Icon name="trash" width="16" height="16" />
                   </button>
                 </div>
-                <div
-                  className={styles.figureReview}
-                  aria-label="내부 도형 검수"
-                >
-                  <div className={styles.cropEditHeading}>
-                    <strong>내부 도형 {activeCrop.figures?.length ?? 0}</strong>
-                    {/* 영어판 — 크롭 그림이 조각을 이어 붙인 한 장이라 그 위에서 찾은 자리를 쪽으로 되돌릴 수 없다.
+                {/* 영어는 도형이 없는 문항에 «내부 도형 0 / 지정한 도형이 없습니다» 묶음을 세우지 않는다(수학은 그대로). */}
+                {!english || activeCrop.figures?.length ? (
+                  <div
+                    className={styles.figureReview}
+                    aria-label="내부 도형 검수"
+                  >
+                    <div className={styles.cropEditHeading}>
+                      <strong>
+                        내부 도형 {activeCrop.figures?.length ?? 0}
+                      </strong>
+                      {/* 영어판 — 크롭 그림이 조각을 이어 붙인 한 장이라 그 위에서 찾은 자리를 쪽으로 되돌릴 수 없다.
                           영어 도형은 쪽 인식(«다시 인식»)이 찾고, 모자라면 «도형 추가»로 긋는다 */}
-                    {!english && (
-                      <button
-                        type="button"
-                        className={styles.textButton}
-                        disabled={
-                          studioAi.isCropBusy?.(activeCrop.id) ||
-                          !studioAi.available
-                        }
-                        onClick={() =>
-                          void studioAi.processCrops("figures", [activeCropId])
-                        }
-                      >
-                        그림 다시 찾기
-                      </button>
+                      {!english && (
+                        <button
+                          type="button"
+                          className={styles.textButton}
+                          disabled={
+                            studioAi.isCropBusy?.(activeCrop.id) ||
+                            !studioAi.available
+                          }
+                          onClick={() =>
+                            void studioAi.processCrops("figures", [
+                              activeCropId,
+                            ])
+                          }
+                        >
+                          그림 다시 찾기
+                        </button>
+                      )}
+                    </div>
+                    {activeCrop.figures?.length ? (
+                      <div className={styles.figureList}>
+                        {activeCrop.figures.map((figure, index) => (
+                          <div key={figure.id}>
+                            <button
+                              type="button"
+                              aria-pressed={selectedBoxId === figure.id}
+                              disabled={recognizingPage}
+                              onClick={() => {
+                                // 영어 도형은 제 본문 조각이 있는 쪽으로
+                                const at = english
+                                  ? studioEnglishFigurePart(activeCrop, figure)
+                                  : activeCrop;
+                                if (
+                                  at &&
+                                  (at.sourceId !== sourceId ||
+                                    at.page !== pageNumber)
+                                )
+                                  chooseSource(at.sourceId, at.page);
+                                setStep("crop");
+                                setCropTool("select");
+                                setSelectedBoxId(figure.id);
+                              }}
+                            >
+                              <img src={figure.image} alt="" />
+                              {studioFigureLabel(
+                                studioFigureOwner(crops, activeCropIndex),
+                                index,
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={`${studioFigureLabel(studioFigureOwner(crops, activeCropIndex), index)} 삭제`}
+                              disabled={recognizingPage}
+                              onClick={() => deleteBox(figure.id)}
+                            >
+                              ×
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <span className={styles.figureEmpty}>
+                        지정한 도형이 없습니다
+                      </span>
                     )}
                   </div>
-                  {activeCrop.figures?.length ? (
-                    <div className={styles.figureList}>
-                      {activeCrop.figures.map((figure, index) => (
-                        <div key={figure.id}>
-                          <button
-                            type="button"
-                            aria-pressed={selectedBoxId === figure.id}
-                            disabled={recognizingPage}
-                            onClick={() => {
-                              // 영어 도형은 제 본문 조각이 있는 쪽으로
-                              const at = english
-                                ? studioEnglishFigurePart(activeCrop, figure)
-                                : activeCrop;
-                              if (
-                                at &&
-                                (at.sourceId !== sourceId ||
-                                  at.page !== pageNumber)
-                              )
-                                chooseSource(at.sourceId, at.page);
-                              setStep("crop");
-                              setCropTool("select");
-                              setSelectedBoxId(figure.id);
-                            }}
-                          >
-                            <img src={figure.image} alt="" />
-                            {studioFigureLabel(
-                              studioFigureOwner(crops, activeCropIndex),
-                              index,
-                            )}
-                          </button>
-                          <button
-                            type="button"
-                            aria-label={`${studioFigureLabel(studioFigureOwner(crops, activeCropIndex), index)} 삭제`}
-                            disabled={recognizingPage}
-                            onClick={() => deleteBox(figure.id)}
-                          >
-                            ×
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <span className={styles.figureEmpty}>
-                      지정한 도형이 없습니다
-                    </span>
-                  )}
-                </div>
+                ) : null}
                 <label className={styles.compactType}>
                   문제 유형
                   <select

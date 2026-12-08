@@ -192,6 +192,22 @@ describe("10 · 잘라내기 단계 이름", () => {
   });
 });
 
+describe("3-0 · 수학은 도형이 0 이어도 도형 말이 그대로 선다", () => {
+  // 영어판만 도형이 없으면 «내부 도형 0 / 지정한 도형이 없습니다» 묶음 · «0도형» · «내부 도형» 범례를 걷는다
+  // (원장님 2026-12-08 · `StudioView.englishFigures`). 수학은 도형을 따로 자르는 제품이라 그대로다.
+  it("도형 0 문항에 «내부 도형 0 · 지정한 도형이 없습니다» · «N도형» 셈 · 범례 · 탭 이름이 남는다", async () => {
+    await openStudio([crop("c1")]);
+    const review = within(await screen.findByLabelText("내부 도형 검수"));
+    expect(review.getByText("내부 도형 0")).toBeInTheDocument();
+    expect(review.getByText("지정한 도형이 없습니다")).toBeInTheDocument();
+    expect(screen.getByText(/^1문제 · 0도형$/)).toBeInTheDocument();
+    expect(screen.getByText("내부 도형")).toBeInTheDocument();
+    expect(
+      screen.getAllByRole("button", { name: "문제&도형 잘라내기" }).length,
+    ).toBeGreaterThan(0);
+  });
+});
+
 describe("3 · 도형 번호 «문제번호-순번»", () => {
   // 문제 1(도형 하나) · 문제 2(도형 둘) — 옛 화면은 두 문제에 모두 «도형 1»을 붙였다.
   const twoProblems = () => [
