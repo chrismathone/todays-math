@@ -1,0 +1,736 @@
+.workshop-root {
+  --workshop-paper: #f5f2e9;
+  --workshop-ink: #18221e;
+  --workshop-accent: #a63c29;
+  --workshop-muted: #555850;
+  --workshop-line: #bbb7a9;
+  --workshop-sheet: #fffdf7;
+  --workshop-serif: "Story Serif", "Noto Serif KR", serif;
+  --workshop-gutter: clamp(20px, 6vw, 100px);
+  background: var(--workshop-paper);
+  color: var(--workshop-ink);
+  font-family: Pretendard, sans-serif;
+  word-break: keep-all;
+}
+
+.workshop-root :where(*, *::before, *::after) {
+  box-sizing: border-box;
+}
+
+.workshop-root :where(h2, h3, h4, h5, p, figure, dl, dd) {
+  margin: 0;
+}
+
+.workshop-bar {
+  width: min(100% - var(--workshop-gutter) * 2, 1320px);
+  margin-inline: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 24px;
+  padding-top: clamp(14px, 3vh, 32px);
+  border-bottom: 1px solid var(--workshop-line);
+}
+
+.workshop-title {
+  font-size: clamp(16px, 1.3vw, 20px);
+  font-weight: 750;
+  line-height: 1.4;
+  padding-block: 8px;
+}
+
+.workshop-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(12px, 2.35vw, 36px);
+}
+
+.workshop-nav-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-bottom: -1px;
+  padding-inline: 2px;
+  border-bottom: 2px solid transparent;
+  color: var(--workshop-muted);
+  font-size: 14px;
+  font-weight: 680;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.workshop-nav-link:hover,
+.workshop-nav-link[aria-current="step"] {
+  color: var(--workshop-accent);
+  border-color: currentColor;
+}
+
+.workshop-stage {
+  min-width: 0;
+  padding: clamp(44px, 8vw, 104px) var(--workshop-gutter);
+}
+
+.workshop-stage + .workshop-stage {
+  border-top: 1px solid var(--workshop-line);
+}
+
+.workshop-spread {
+  width: min(100%, 1320px);
+  margin-inline: auto;
+  display: grid;
+  gap: 28px;
+}
+
+.workshop-copy {
+  align-self: center;
+}
+
+.workshop-headline {
+  width: fit-content;
+  font-family: var(--workshop-serif);
+  font-size: clamp(36px, 7.6vw, 60px);
+  font-weight: 650;
+  letter-spacing: -0.075em;
+  line-height: 1.24;
+}
+
+.workshop-description {
+  max-width: 26ch;
+  margin-top: clamp(14px, 2vw, 30px);
+  color: var(--workshop-muted);
+  font-size: clamp(16px, 1.35vw, 20px);
+  line-height: 1.68;
+}
+
+.workshop-action {
+  display: inline-flex;
+  width: fit-content;
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  margin-top: clamp(13px, 2vw, 28px);
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  border-radius: 0;
+  background: transparent;
+  color: var(--workshop-accent);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 730;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.workshop-action[hidden] {
+  display: none;
+}
+
+.workshop-action:hover {
+  color: var(--workshop-ink);
+}
+
+.workshop-action:focus-visible,
+.workshop-nav-link:focus-visible,
+.workshop-headline:focus-visible {
+  outline: 2px solid var(--workshop-accent);
+  outline-offset: 4px;
+}
+
+.workshop-print-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 22px;
+}
+
+.workshop-print-frame {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 1px;
+  height: 1px;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* A source sheet and the exact region taken into the question editor. */
+.workshop-source {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: clamp(18px, 4vw, 58px);
+  padding-top: clamp(51px, 5.5vw, 80px);
+  border: 1px solid #d4cfc0;
+  background: #e9e4d7;
+}
+
+.workshop-source-file {
+  display: flex;
+  justify-content: space-between;
+  position: absolute;
+  inset: 0 0 auto;
+  gap: 10px;
+  padding: 13px clamp(12px, 2.4vw, 31px);
+  border-bottom: 1px solid #d4cfc0;
+  color: var(--workshop-muted);
+  font-size: 13px;
+  font-weight: 670;
+}
+
+.workshop-original {
+  width: min(100%, 478px);
+  padding: clamp(14px, 2.4vw, 30px);
+  border: 1px solid #d6d0c0;
+  background: var(--workshop-sheet);
+  box-shadow:
+    5px 5px 0 #ddd7c8,
+    0 14px 24px #322b1810;
+}
+
+.workshop-original-header {
+  margin-bottom: clamp(23px, 2.5vw, 32px);
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--workshop-line);
+}
+
+.workshop-original-header p {
+  margin-bottom: 4px;
+  color: var(--workshop-muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.workshop-original-header h4 {
+  font-family: var(--workshop-serif);
+  font-size: clamp(18px, 1.95vw, 27px);
+  font-weight: 700;
+  letter-spacing: -0.065em;
+}
+
+.workshop-selection {
+  position: relative;
+  padding: 12px clamp(8px, 1.4vw, 20px);
+  border: 1px solid var(--workshop-accent);
+  background: #a63c2905;
+}
+
+.workshop-selection::before,
+.workshop-selection::after {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--workshop-accent);
+  background: var(--workshop-sheet);
+  content: "";
+}
+
+.workshop-selection::before {
+  top: -3px;
+  left: -3px;
+}
+
+.workshop-selection::after {
+  right: -3px;
+  bottom: -3px;
+}
+
+.workshop-selection-caption {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 0;
+  color: var(--workshop-accent);
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.workshop-question {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.5em;
+  font-size: clamp(13px, 1.25vw, 16px);
+  font-weight: 650;
+  line-height: 1.52;
+}
+
+.workshop-original-answer {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 0.4em;
+  color: var(--workshop-muted);
+  font-size: 13px;
+}
+
+.workshop-original-answer span {
+  width: 4em;
+  border-bottom: 1px solid var(--workshop-line);
+}
+
+/* The 8:12 parallel edges and the perpendicular 5 cm altitude are drawn to scale. */
+.workshop-diagram {
+  position: relative;
+  width: min(100%, 276px);
+  aspect-ratio: 1.92;
+  margin: 11px auto 9px;
+  color: var(--workshop-ink);
+  font-size: clamp(11px, 1.2vw, 14px);
+  font-weight: 680;
+}
+
+.workshop-diagram::before,
+.workshop-trapezoid {
+  position: absolute;
+  inset: 19% 10% 17%;
+}
+
+.workshop-diagram::before {
+  background: #a63c2910;
+  clip-path: polygon(25% 0, 91.667% 0, 100% 100%, 0 100%);
+  content: "";
+}
+
+.workshop-trapezoid {
+  border-bottom: 1px solid currentColor;
+}
+
+.workshop-trapezoid::before,
+.workshop-trapezoid::after {
+  position: absolute;
+  inset-block: 0;
+  border-left: 1px solid currentColor;
+  content: "";
+}
+
+.workshop-trapezoid::before {
+  left: 0;
+  transform: skewX(-30.964deg);
+  transform-origin: left bottom;
+}
+
+.workshop-trapezoid::after {
+  right: 0;
+  transform: skewX(11.31deg);
+  transform-origin: right bottom;
+}
+
+.workshop-length {
+  position: absolute;
+  white-space: nowrap;
+  line-height: 1.15;
+}
+
+.workshop-length-top {
+  inset: auto 16.667% 81% 30%;
+  padding-bottom: 3px;
+  border-bottom: 1px solid currentColor;
+  text-align: center;
+}
+
+.workshop-length-base {
+  inset: 83% 10% auto;
+  padding-top: 3px;
+  text-align: center;
+}
+
+.workshop-length-height {
+  inset: 19% auto 17% 30%;
+  display: flex;
+  align-items: center;
+  padding-left: 0.65em;
+  border-left: 1px dashed currentColor;
+}
+
+.workshop-length-height::after {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0.55em;
+  height: 0.55em;
+  border-top: 1px solid currentColor;
+  border-right: 1px solid currentColor;
+  content: "";
+}
+
+/* The editable question and the recorded checks share one review surface. */
+.workshop-review {
+  border: 1px solid #a9ac9d;
+  background: var(--workshop-sheet);
+  box-shadow: 7px 7px 0 #dfddcf;
+}
+
+.workshop-review-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 14px clamp(14px, 2.15vw, 30px);
+  border-bottom: 1px solid #b8b9ab;
+  background: #eeeee4;
+  color: var(--workshop-muted);
+  font-size: 13px;
+}
+
+.workshop-review-bar strong {
+  color: var(--workshop-ink);
+  font-size: 15px;
+  font-weight: 740;
+}
+
+.workshop-review-body {
+  display: grid;
+}
+
+.workshop-reviewed-question,
+.workshop-checks {
+  padding: clamp(16px, 2.8vw, 39px);
+}
+
+.workshop-field-label {
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--workshop-muted);
+}
+
+.workshop-checked-prompt {
+  margin-top: 11px;
+  font-size: clamp(16px, 1.6vw, 23px);
+  font-weight: 670;
+  line-height: 1.52;
+  letter-spacing: -0.035em;
+}
+
+.workshop-reviewed-question .workshop-diagram {
+  margin-block: 22px 0;
+}
+
+.workshop-checks {
+  border-top: 1px solid #d2d2c5;
+  background: #f6f5ed;
+}
+
+.workshop-dimensions {
+  margin-block: 8px 20px;
+  border-bottom: 1px solid #d2d2c5;
+  padding-bottom: 10px;
+  font-size: 14px;
+}
+
+.workshop-dimensions div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 4px;
+}
+
+.workshop-dimensions dd {
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.workshop-review-answer {
+  margin-top: 5px;
+  color: var(--workshop-accent);
+  font-family: var(--workshop-serif);
+  font-size: clamp(28px, 3vw, 43px);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.workshop-calculation {
+  margin-top: 5px;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+/* Full pages stay visible side by side on wide screens and stack at phone widths. */
+.workshop-press-papers {
+  display: grid;
+  gap: 18px;
+  align-items: stretch;
+  padding: clamp(12px, 2.1vw, 28px);
+  border: 1px solid #cbc3b3;
+  background: #e4ddcf;
+}
+
+.workshop-sheet {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: max-content;
+  aspect-ratio: 210 / 297;
+  padding: clamp(11px, 1.65vw, 23px);
+  border: 1px solid #d4cdbc;
+  background: var(--workshop-sheet);
+  box-shadow: 3px 5px 9px #3e362018;
+  color: var(--workshop-ink);
+}
+
+.workshop-sheet-overline,
+.workshop-sheet-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 3px 6px;
+  color: var(--workshop-muted);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.workshop-sheet-header {
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--workshop-ink);
+}
+
+.workshop-sheet-title {
+  margin-top: 9px;
+  font-family: var(--workshop-serif);
+  font-size: clamp(16px, 1.7vw, 25px);
+  font-weight: 750;
+  letter-spacing: -0.07em;
+  line-height: 1.2;
+}
+
+.workshop-sheet-name {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8%;
+  margin-top: 9px;
+  color: var(--workshop-muted);
+  font-size: 11px;
+}
+
+.workshop-sheet-name span {
+  width: 27%;
+  border-bottom: 1px solid var(--workshop-line);
+}
+
+.workshop-sheet-content {
+  flex: 1;
+  padding-block: 12px;
+}
+
+.workshop-sheet .workshop-question {
+  font-size: clamp(12px, 1.05vw, 15px);
+}
+
+.workshop-sheet .workshop-diagram {
+  width: min(88%, 224px);
+  font-size: clamp(10px, 1.04vw, 13px);
+}
+
+.workshop-workspace {
+  min-height: clamp(39px, 4.5vw, 74px);
+  margin-top: 5px;
+  padding: 6px 8px;
+  border: 1px solid #bdbbad;
+  color: var(--workshop-muted);
+  font-size: 11px;
+}
+
+.workshop-sheet-footer {
+  padding-top: 7px;
+  border-top: 1px solid #d0cebf;
+}
+
+.workshop-sheet-answer .workshop-sheet-header {
+  border-bottom-color: var(--workshop-accent);
+}
+
+.workshop-answer-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 6px;
+  padding-bottom: 11px;
+  border-bottom: 1px solid #d4cdbc;
+}
+
+.workshop-answer-line h5,
+.workshop-solution-label {
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.workshop-answer-line strong {
+  color: var(--workshop-accent);
+  font-family: var(--workshop-serif);
+  font-size: clamp(18px, 2vw, 27px);
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.workshop-solution-label {
+  margin: 12px 0 4px;
+}
+
+.workshop-solution {
+  font-size: clamp(12px, 1.05vw, 15px);
+  line-height: 1.55;
+}
+
+.workshop-solution-equation {
+  margin-top: 11px;
+  font-size: clamp(13px, 1.35vw, 19px);
+  font-weight: 660;
+  line-height: 1.45;
+}
+
+@media (min-width: 560px) {
+  .workshop-review-body {
+    grid-template-columns: minmax(0, 1.65fr) minmax(148px, 1fr);
+  }
+
+  .workshop-checks {
+    border-top: 0;
+    border-left: 1px solid #d2d2c5;
+  }
+
+  .workshop-press-papers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .workshop-spread {
+    grid-template-columns: minmax(0, 0.68fr) minmax(0, 1.38fr);
+    gap: clamp(38px, 6vw, 94px);
+    align-items: center;
+  }
+
+  .workshop-headline {
+    font-size: clamp(47px, 5.5vw, 84px);
+  }
+}
+
+/* JavaScript maps the chapter's ordinary vertical travel to the track width. */
+.workshop-root[data-horizontal] {
+  height: 280vh;
+  height: 280svh;
+  overflow-anchor: none;
+}
+
+.workshop-root[data-horizontal] .workshop-room {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.workshop-root[data-horizontal] .workshop-viewport {
+  overflow: hidden;
+  overflow: clip;
+}
+
+.workshop-root[data-horizontal] .workshop-track {
+  display: flex;
+  height: 100%;
+  transform: translate3d(var(--workshop-shift, 0%), 0, 0);
+}
+
+.workshop-root[data-horizontal] .workshop-stage {
+  display: grid;
+  align-items: center;
+  flex: 0 0 100%;
+  padding-block: clamp(22px, 4vh, 54px);
+  border: 0;
+}
+
+.workshop-root[data-horizontal] .workshop-press-papers {
+  justify-self: end;
+  /* Bound the actual sheets by the sticky room's available height. */
+  width: min(100%, calc((100svh - 208px) * 1.414 + 76px));
+}
+
+.workshop-print-document {
+  margin: 0;
+}
+
+@page workshop-a4 {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  .workshop-print-document {
+    background: white;
+  }
+
+  .workshop-print-document .workshop-press-papers {
+    display: block;
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+
+  .workshop-print-document .workshop-sheet {
+    page: workshop-a4;
+    width: 210mm;
+    height: 297mm;
+    min-height: 0;
+    padding: 19mm 20mm 15mm;
+    background: white;
+    border: 0;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+
+  .workshop-print-document .workshop-sheet + .workshop-sheet {
+    break-before: page;
+  }
+
+  .workshop-print-document .workshop-sheet-title {
+    margin-top: 5mm;
+    font-size: 26pt;
+  }
+
+  .workshop-print-document
+    :is(
+      .workshop-sheet-name,
+      .workshop-sheet-overline,
+      .workshop-sheet-footer
+    ) {
+    font-size: 11pt;
+  }
+
+  .workshop-print-document .workshop-sheet-content {
+    padding-top: 8mm;
+  }
+
+  .workshop-print-document
+    :is(
+      .workshop-question,
+      .workshop-solution,
+      .workshop-answer-line h5,
+      .workshop-solution-label
+    ) {
+    font-size: 14pt;
+  }
+
+  .workshop-print-document .workshop-sheet .workshop-diagram {
+    width: 95mm;
+    margin-block: 8mm;
+    font-size: 12pt;
+  }
+
+  .workshop-print-document .workshop-workspace {
+    min-height: 92mm;
+    padding: 4mm;
+    font-size: 11pt;
+  }
+
+  .workshop-print-document .workshop-answer-line strong {
+    font-size: 21pt;
+  }
+
+  .workshop-print-document .workshop-solution-equation {
+    margin-top: 6mm;
+    font-size: 17pt;
+  }
+}
