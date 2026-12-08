@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="PDF와 이미지에서 문항을 가져와 수식을 검토하고, 우리 반에 맞는 시험지를 만드는 오늘 수학의 문항 작업실입니다."
+    />
+    <title>문항 작업실 · 오늘 수학</title>
+    <link rel="icon" href="../../../../public/brand/favicon-32.png" />
+    <link rel="stylesheet" href="studio.css" />
+    <script defer src="studio.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">본문 바로가기</a>
+    <header class="site-header" id="top">
+      <div class="site-nav wrap">
+        <a class="brand" href="#top">
+          <img
+            src="../../../../public/brand/today-math-mark.svg"
+            alt=""
+            width="33"
+            height="33"
+          />
+          <span>오늘 수학<span class="brand-dot">.</span></span>
+        </a>
+        <nav class="nav-links" aria-label="서비스 소개">
+          <a href="#workroom">문항 작업실</a>
+          <a href="#bank">문제은행</a>
+          <a href="#output">양식과 출력</a>
+        </nav>
+        <div class="nav-actions">
+          <a href="https://today.aywa.co.kr/login?callbackUrl=%2F"
+            >교사 로그인</a
+          >
+          <a
+            class="button button-small"
+            href="https://today.aywa.co.kr/signup?callbackUrl=%2F"
+            >시작하기 <span aria-hidden="true">↗</span></a
+          >
+        </div>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="wrap">
+          <div class="hero-intro">
+            <h1 id="hero-title">
+              한 문제에서,<br class="mobile-break" />
+              <span>한 장의 수업으로.</span>
+            </h1>
+            <p>
+              PDF나 이미지에서 문항을 가져와 수식을 검토하고,<br
+                class="mobile-break"
+              />
+              우리 반에 맞는 시험지를 만드세요.
+            </p>
+            <div class="hero-actions">
+              <a class="button" href="#workroom"
+                >예시로 체험하기 <span aria-hidden="true">↓</span></a
+              >
+              <a
+                class="quiet-link"
+                href="https://today.aywa.co.kr/signup?callbackUrl=%2F"
+                >작업실 시작하기 <span aria-hidden="true">↗</span></a
+              >
+            </div>
+          </div>
+
+          <section
+            class="studio"
+            id="workroom"
+            aria-labelledby="studio-title"
+            data-stage="import"
+          >
+            <header class="studio-top">
+              <img
+                src="../../../../public/brand/today-math-mark-inverse.svg"
+                alt=""
+                width="26"
+                height="26"
+              />
+              <h2 id="studio-title">문항 작업실</h2>
+              <span class="studio-mode">예시 체험</span>
+            </header>
+
+            <ol class="studio-steps" aria-label="작업실 체험 단계">
+              <li>
+                <button type="button" data-go="import" aria-current="step">
+                  <span>1</span> 원본 가져오기
+                </button>
+              </li>
+              <li>
+                <button type="button" data-go="review" disabled>
+                  <span>2</span> 문항 검토
+                </button>
+              </li>
+              <li>
+                <button type="button" data-go="sheet" disabled>
+                  <span>3</span> 양식 구성<span class="desktop-only"
+                    >·출력</span
+                  >
+                </button>
+              </li>
+            </ol>
+
+            <div class="studio-grid">
+              <div class="preview" id="source-preview">
+                <div class="preview-toolbar">
+                  <span class="file-label"
+                    ><span class="document-icon" aria-hidden="true"></span
+                    >분수의 덧셈.pdf</span
+                  >
+                  <span class="preview-annotation">원본 · 1쪽</span>
+                </div>
+                <div class="source-mat">
+                  <article
+                    class="source-paper"
+                    aria-label="분수의 덧셈 예시 PDF 1쪽"
+                  >
+                    <header class="paper-heading">
+                      <p>초등 수학 5학년 · 1학기</p>
+                      <h3>분수의 덧셈과 뺄셈</h3>
+                    </header>
+                    <div class="source-selection">
+                      <span class="selection-label">문항 영역</span>
+                      <div class="paper-question">
+                        <span class="question-number">01</span>
+                        <div>
+                          <p>다음 덧셈을 계산하세요.</p>
+                          <div
+                            class="equation"
+                            role="math"
+                            aria-label="8분의 3 더하기 4분의 1"
+                          >
+                            <span class="fraction" aria-hidden="true"
+                              ><span>3</span><span>8</span></span
+                            >
+                            <span aria-hidden="true">+</span>
+                            <span class="fraction" aria-hidden="true"
+                              ><span>1</span><span>4</span></span
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="paper-question paper-secondary">
+                      <span class="question-number">02</span>
+                      <div>
+                        <p>다음 뺄셈을 계산하세요.</p>
+                        <div
+                          class="equation"
+                          role="math"
+                          aria-label="4분의 3 빼기 6분의 1"
+                        >
+                          <span class="fraction" aria-hidden="true"
+                            ><span>3</span><span>4</span></span
+                          >
+                          <span aria-hidden="true">−</span>
+                          <span class="fraction" aria-hidden="true"
+                            ><span>1</span><span>6</span></span
+                          >
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                </div>
+              </div>
+
+              <div class="preview" id="sheet-preview" hidden>
+                <div class="preview-toolbar">
+                  <span class="file-label"
+                    ><span class="document-icon" aria-hidden="true"></span>A4
+                    미리보기</span
+                  >
+                  <div
+                    class="preview-switch"
+                    role="group"
+                    aria-label="미리보기 종류"
+                  >
+                    <button
+                      type="button"
+                      data-view="student"
+                      aria-pressed="true"
+                    >
+                      학생용
+                    </button>
+                    <button
+                      type="button"
+                      data-view="answers"
+                      aria-pressed="false"
+                    >
+                      정답지
+                    </button>
+                  </div>
+                </div>
+                <div class="sheet-mat">
+                  <article
+                    class="worksheet"
+                    aria-labelledby="sheet-paper-title"
+                  >
+                    <header class="worksheet-header">
+                      <p>초등 수학 5학년 · 1학기</p>
+                      <h3 id="sheet-paper-title">분수의 덧셈 연습</h3>
+                      <p id="sheet-name">이름 <span></span></p>
+                      <p id="sheet-answer-label" hidden>정답</p>
+                    </header>
+                    <ol
+                      class="worksheet-questions"
+                      id="sheet-questions"
+                      data-columns="1"
+                    >
+                      <li>
+                        <p>다음 덧셈을 계산하세요.</p>
+                        <div
+                          class="equation"
+                          role="math"
+                          aria-label="8분의 3 더하기 4분의 1"
+                        >
+                          <span class="fraction" aria-hidden="true"
+                            ><span>3</span><span>8</span></span
+                          >
+                          <span aria-hidden="true">+</span>
+                          <span class="fraction" aria-hidden="true"
+                            ><span>1</span><span>4</span></span
+                          >
+                          <span class="answer" hidden aria-hidden="true"
+                            >=</span
+                          >
+                          <span
+                            class="answer fraction"
+                            hidden
+                            aria-hidden="true"
+                            data-answer="8분의 5"
+                            ><span>5</span><span>8</span></span
+                          >
+                        </div>
+                      </li>
+                      <li id="sheet-bank-question" hidden>
+                        <p>다음 덧셈을 계산하세요.</p>
+                        <div
+                          class="equation"
+                          role="math"
+                          aria-label="6분의 1 더하기 9분의 2"
+                        >
+                          <span class="fraction" aria-hidden="true"
+                            ><span>1</span><span>6</span></span
+                          >
+                          <span aria-hidden="true">+</span>
+                          <span class="fraction" aria-hidden="true"
+                            ><span>2</span><span>9</span></span
+                          >
+                          <span class="answer" hidden aria-hidden="true"
+                            >=</span
+                          >
+                          <span
+                            class="answer fraction"
+                            hidden
+                            aria-hidden="true"
+                            data-answer="18분의 7"
+                            ><span>7</span><span>18</span></span
+                          >
+                        </div>
+                      </li>
+                    </ol>
+                  </article>
+                </div>
+              </div>
+
+              <div class="controls">
+                <section
+                  class="stage"
+                  data-panel="import"
+                  aria-labelledby="import-title"
+                >
+                  <h3 id="import-title" tabindex="-1">
+                    고른 문항을<br class="desktop-only" />
+                    가져오세요.
+                  </h3>
+                  <p class="stage-description">
+                    자료에서 고른 영역을 문항 검토로 넘겨요.
+                  </p>
+                  <div class="sample-file">
+                    <span class="pdf-icon" aria-hidden="true">PDF</span>
+                    <div>
+                      <strong>분수의 덧셈.pdf</strong
+                      ><span>선택한 영역 · 1문항</span>
+                    </div>
+                  </div>
+                  <button
+                    class="button stage-action"
+                    id="import-example"
+                    type="button"
+                  >
+                    예시 PDF 가져오기 <span aria-hidden="true">→</span>
+                  </button>
+                </section>
+
+                <section
+                  class="stage"
+                  data-panel="review"
+                  aria-labelledby="review-title"
+                  hidden
+                >
+                  <h3 id="review-title" tabindex="-1">
+                    인식된 수식을 확인하세요.
+                  </h3>
+                  <p class="stage-description" id="review-hint">
+                    원본을 보고 첫 번째 분자를 고쳐 보세요.
+                  </p>
+                  <form id="review-form">
+                    <div class="recognized">
+                      <p>01 <strong>다음 덧셈을 계산하세요.</strong></p>
+                      <div class="equation">
+                        <span class="fraction editable-fraction"
+                          ><input
+                            id="numerator"
+                            aria-label="분모가 8인 첫 번째 분수의 분자"
+                            aria-describedby="review-hint"
+                            type="text"
+                            inputmode="numeric"
+                            maxlength="2"
+                            value="5"
+                            required
+                          /><span aria-hidden="true">8</span></span
+                        >
+                        <span>+</span>
+                        <span class="fraction" role="math" aria-label="4분의 1"
+                          ><span aria-hidden="true">1</span
+                          ><span aria-hidden="true">4</span></span
+                        >
+                      </div>
+                    </div>
+                    <button class="button stage-action" type="submit">
+                      검토한 문항 담기 <span aria-hidden="true">→</span>
+                    </button>
+                  </form>
+                </section>
+
+                <section
+                  class="stage"
+                  data-panel="sheet"
+                  aria-labelledby="sheet-title"
+                  hidden
+                >
+                  <h3 id="sheet-title" tabindex="-1">
+                    우리 반 시험지를 구성하세요.
+                  </h3>
+                  <p class="stage-description">
+                    문제은행 예시를 더하고 지면을 바꿔 보세요.
+                  </p>
+                  <div class="sheet-field">
+                    <label for="worksheet-title">시험지 제목</label>
+                    <input
+                      id="worksheet-title"
+                      type="text"
+                      maxlength="48"
+                      value="분수의 덧셈 연습"
+                    />
+                  </div>
+                  <div class="sheet-options">
+                    <div
+                      class="column-options"
+                      role="group"
+                      aria-label="문제 배치"
+                    >
+                      <button
+                        type="button"
+                        data-columns="1"
+                        aria-pressed="true"
+                      >
+                        1단
+                      </button>
+                      <button
+                        type="button"
+                        data-columns="2"
+                        aria-pressed="false"
+                      >
+                        2단
+                      </button>
+                    </div>
+                    <span
+                      id="worksheet-count"
+                      class="worksheet-count"
+                      role="status"
+                      >담은 문항 1개</span
+                    >
+                  </div>
+                  <button
+                    class="button stage-action"
+                    id="add-bank"
+                    type="button"
+                  >
+                    <span class="button-label">문제은행 예시 추가</span>
+                    <span class="button-icon" aria-hidden="true">＋</span>
+                  </button>
+                </section>
+              </div>
+            </div>
+
+            <footer class="studio-footer">
+              <p>예시 자료로 진행하며 파일을 올리거나 저장하지 않습니다.</p>
+              <button type="button" id="reset-demo" hidden>↺ 처음부터</button>
+            </footer>
+          </section>
+        </div>
+      </section>
+
+      <section class="feature wrap" id="bank" aria-labelledby="bank-title">
+        <div class="feature-copy">
+          <p class="feature-label">문제은행</p>
+          <h2 id="bank-title">
+            같은 단원에서<br />
+            문제를 더 찾으세요.
+          </h2>
+          <p>
+            수업 범위를 정하고 난이도와 유형으로 좁혀보세요. 찾은 문항과 검토한
+            문항을 한 시험지에 담을 수 있습니다.
+          </p>
+        </div>
+        <div
+          class="bank-scene"
+          role="group"
+          aria-label="문제은행 검색 결과 예시"
+        >
+          <div class="bank-window">
+            <header><strong>문제은행</strong><span>검색 예시</span></header>
+            <dl class="bank-filters">
+              <div>
+                <dt>범위</dt>
+                <dd>분수의 덧셈과 뺄셈</dd>
+              </div>
+              <div>
+                <dt>난이도</dt>
+                <dd>전체</dd>
+              </div>
+              <div>
+                <dt>유형</dt>
+                <dd>계산</dd>
+              </div>
+            </dl>
+            <div class="bank-result">
+              <p>다음 덧셈을 계산하세요.</p>
+              <div
+                class="equation"
+                role="math"
+                aria-label="6분의 1 더하기 9분의 2"
+              >
+                <span class="fraction" aria-hidden="true"
+                  ><span>1</span><span>6</span></span
+                >
+                <span aria-hidden="true">+</span>
+                <span class="fraction" aria-hidden="true"
+                  ><span>2</span><span>9</span></span
+                >
+              </div>
+              <span class="bank-meta">초5 · 분수의 덧셈</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="output-section"
+        id="output"
+        aria-labelledby="output-title"
+      >
+        <div class="feature feature-output wrap">
+          <div class="feature-copy">
+            <p class="feature-label">양식 구성·출력</p>
+            <h2 id="output-title">
+              풀이할 자리까지<br />
+              미리 살펴보세요.
+            </h2>
+            <p>
+              1단·2단 배치를 바꾸고, 정답·해설지 포함 여부를 정하세요.
+              미리보기에서 지면을 확인한 뒤 인쇄하거나 PDF로 내려받을 수
+              있습니다.
+            </p>
+          </div>
+          <div class="output-scene" aria-hidden="true">
+            <div class="output-paper output-paper-back">
+              <p>초등 수학 5학년</p>
+              <strong>정답지</strong>
+              <div class="output-question"><b>01</b> ⅝</div>
+              <div class="output-question"><b>02</b> 7/18</div>
+            </div>
+            <div class="output-paper output-paper-front">
+              <p>초등 수학 5학년 · 1학기</p>
+              <strong>분수의 덧셈 연습</strong>
+              <div class="print-name">이름 <span></span></div>
+              <div class="output-question">
+                <b>01</b> 다음 덧셈을 계산하세요.
+                <div class="equation">
+                  <span class="fraction"><span>3</span><span>8</span></span> +
+                  <span class="fraction"><span>1</span><span>4</span></span>
+                </div>
+              </div>
+              <div class="output-question">
+                <b>02</b> 다음 덧셈을 계산하세요.
+                <div class="equation">
+                  <span class="fraction"><span>1</span><span>6</span></span> +
+                  <span class="fraction"><span>2</span><span>9</span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="closing wrap" aria-labelledby="closing-title">
+        <h2 id="closing-title">다음 수업을 준비해 보세요.</h2>
+        <a class="button" href="https://today.aywa.co.kr/signup?callbackUrl=%2F"
+          >오늘 수학 시작하기 <span aria-hidden="true">↗</span></a
+        >
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <a class="brand" href="#top"
+          ><img
+            src="../../../../public/brand/today-math-mark.svg"
+            alt=""
+            width="29"
+            height="29"
+          /><span>오늘 수학<span class="brand-dot">.</span></span></a
+        >
+        <nav aria-label="로그인 및 시안">
+          <a href="https://today.aywa.co.kr/login?callbackUrl=%2F"
+            >교사 로그인</a
+          >
+          <a href="https://today.aywa.co.kr/learn/login">학생 로그인</a>
+          <a href="index.html">시안 목록</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
