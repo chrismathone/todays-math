@@ -10,7 +10,13 @@
  *    ③ 카드의 발문 칸도 같은 부품 · 같은 속성(`emphasizeNegation`)이다. 지문 · 보기 · 각주는 그대로.
  *  - 지문은 빈 줄에서 문단(`splitPassageParagraphs`), 문단 사이 10px(`ENGLISH_PARAGRAPH_GAP`) — 대화 줄바꿈은 그대로.
  *  - 보기 줄은 `englishOptionLayout`(번호뿐인 보기는 글 속 번호가 곧 보기). 표 보기는 머리줄 (A)(B) + 칸.
- *  - 배점은 찍지 않는다(D-148 «배점 없음» — 데이터에는 남는다). 정답 · 해설은 없다.
+ *    보기 번호 배치(5행 · 3열 2행 · 2열 3행 · 자동 — 시험지 설정)는 수학과 같은 함수(`choiceColumnCount`)로 열 수를 정한다
+ *    (2026-12-08 원장님 «수학의 기능 중에 가져오지 않은 기능 … 전부 가져와서»). 표 보기는 표 그대로다. 여러 열은 행마다 한 덩이
+ *    (`data-english-extract-option-row` — 이어 싣기는 행 사이에서만 자른다 · HWPX 는 행을 한 문단으로).
+ *  - 배점 — 2026-12-08 원장님: 문제 추출 ④ 는 수학처럼 배점을 찍는다(D-148 «배점 없음»은 외부지문 스튜디오 세트 지면의 것).
+ *    수학과 같은 함수(`repositionScore`)로 발문 끝에 « [N점]» · «배점 숨기기»면 숨긴다 · 배점이 없으면 안 찍는다.
+ *    그림 모드 문항(크롭 그대로)은 크롭 안에 인쇄된 배점이 그대로다(덧찍지 않는다 — 수학 그림 문항과 같다).
+ *  - 정답 · 해설은 없다(정답지는 `EnglishExtractAnswer`).
  *  - 도표 · 그림(2026-12-08 — 수학 도형 경로): ③ 에서 다시 그린 SVG(못 그렸으면 잘라 둔 원본)를 수학 지면 그림
  *    (`NativeProblem`)과 같은 꼴 · 같은 자(`parseFigureDimensions` · `figureWidthStyle`)로. 자리는 리드 결정
  *    «발문 → 주어진 문장 → 도표 → 지문 → 각주 → 보기»(요약문 상자는 지문 뒤) — 수능 25번 꼴 · 안내문 모두 그림이 지문 위다.
@@ -25,7 +31,13 @@ import type {
 import {
   ENGLISH_CHOICE_MARKS,
   englishOptionLayout,
+  type EnglishOptionLine,
 } from "@/lib/english/options";
+import { repositionScore } from "@/components/unified/nativeProblemLayout";
+import {
+  choiceColumnCount,
+  type PrintChoiceLayout,
+} from "@/lib/math/choiceLayout";
 import {
   BOX_CARD_CLASS,
   BOX_GRID_CLASS,
@@ -307,10 +319,67 @@ function Figures({ urls }: { urls: readonly string[] | undefined }) {
   );
 }
 
+/** 보기 사이 가로 간격 — 수학 지면 보기(`ProblemContent` 의 gap-x-8)와 같은 32px. 열 수를 재는 자(`choiceColumnLimit`)도 이 값이다. */
+const OPTION_COLUMN_GAP = 32;
+
+/**
+ * 여러 열 보기 — 행마다 한 덩이(같은 칸 틀이라 열이 행끼리 맞는다). 행이 «문제 이어 싣기»의 단위이고(`flowMeasure.ts` —
+ * 옆으로 나란한 칸 가운데서는 안 자른다 · 글줄은 행 높이로 센다), HWPX 는 행 하나를 한 문단으로 묶는다(`data-hwpx-grid`).
+ */
+function OptionGrid({
+  lines,
+  columns,
+}: {
+  lines: readonly EnglishOptionLine[];
+  columns: number;
+}) {
+  const rows = Array.from(
+    { length: Math.ceil(lines.length / columns) },
+    (_, row) => lines.slice(row * columns, row * columns + columns),
+  );
+  return (
+    <div
+      aria-label="보기"
+      data-english-extract-options="grid"
+      data-english-extract-columns={columns}
+      lang="en"
+      style={{ margin: "6px 0 0" }}
+    >
+      {rows.map((row, index) => (
+        <ol
+          key={index}
+          start={index * columns + 1}
+          data-english-extract-option-row=""
+          data-hwpx-grid=""
+          style={{
+            listStyle: "none",
+            padding: 0,
+            margin: 0,
+            display: "grid",
+            gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+            columnGap: OPTION_COLUMN_GAP,
+          }}
+        >
+          {row.map((line, order) => (
+            <li key={order} style={{ display: "flex", gap: 8, minWidth: 0 }}>
+              <span>{line.mark}</span>
+              <span style={{ minWidth: 0 }}>
+                <EnglishExtractText text={line.text} />
+              </span>
+            </li>
+          ))}
+        </ol>
+      ))}
+    </div>
+  );
+}
+
 function Options({
   question,
+  choiceLayout,
 }: {
   question: NonNullable<StudioEnglishExtract["question"]>;
+  choiceLayout: PrintChoiceLayout;
 }) {
   const table = englishExtractOptionTable(question);
   if (table)
@@ -363,6 +432,13 @@ function Options({
     options: question.options,
   });
   if (layout.omitted || !layout.lines.length) return null;
+  // 열 수 — 수학 지면과 같은 함수 · 같은 자(`choiceLayout.ts`). 밑줄 꺾쇠는 지면에 안 보이니 폭에서 뺀다.
+  const columns = choiceColumnCount(
+    choiceLayout,
+    layout.lines.map((line) => line.text.replace(/<\/?u>/gi, "")),
+    true,
+  );
+  if (columns > 1) return <OptionGrid lines={layout.lines} columns={columns} />;
   return (
     <ol
       aria-label="보기"
@@ -388,20 +464,32 @@ function Options({
  */
 export function EnglishExtractQuestion({
   content,
+  choiceLayout = "auto",
+  hideScores = false,
 }: {
   content: StudioEnglishExtract;
+  /** 시험지 설정 «보기 번호 배치» — 수학 `UnifiedProblem` 과 같은 기본값(자동). */
+  choiceLayout?: PrintChoiceLayout;
+  /** 시험지 설정 «배점 숨기기» — 수학 `UnifiedProblem` 과 같은 기본값(보인다). */
+  hideScores?: boolean;
 }) {
   const question = content.question;
   if (!question) return null;
   const givenAfter = englishExtractGivenAfterPassage(question.prompt);
+  // 배점은 수학과 같은 함수로 발문 끝에 « [N점]»(2026-12-08 원장님 — 문제 추출 ④ 는 수학처럼)
+  const prompt = repositionScore(
+    question.prompt,
+    question.points ?? undefined,
+    !hideScores,
+  );
   return (
     <article
       data-english-extract-question={content.label}
       style={{ whiteSpace: "pre-wrap" }}
     >
-      {question.prompt.trim() && (
+      {prompt.trim() && (
         <p data-english-extract-prompt="" style={{ margin: 0 }}>
-          <EnglishExtractText text={question.prompt} prompt />
+          <EnglishExtractText text={prompt} prompt />
         </p>
       )}
       {!givenAfter && <Given text={question.given} />}
@@ -410,7 +498,7 @@ export function EnglishExtractQuestion({
       <Notes notes={question.notes} />
       {givenAfter && <Given text={question.given} />}
       <EnglishExtractBoxes boxes={question.boxes} />
-      <Options question={question} />
+      <Options question={question} choiceLayout={choiceLayout} />
       <EnglishExtractAnswerLines lines={question.answerLines} />
     </article>
   );

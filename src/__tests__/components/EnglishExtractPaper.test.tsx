@@ -4,7 +4,8 @@
  *  - 같이 쓰는 머리는 그 묶음의 첫 문항 **앞**(번호보다 위)에 한 번 — 범위는 지면 번호.
  *  - `<u>` 는 발문 · 지문 · 보기 · 머리 어디서나 글자 밑줄. `<script>` 는 글자.
  *  - 주어진 문장은 상자, 각주, 표 보기(머리줄 (A)(B)).
- *  - 배점은 찍지 않는다(D-148). 영어 글은 수학 파서 · KaTeX 를 안 탄다(`$15` 가 수식이 아니다).
+ *  - 배점은 수학처럼 발문 끝에 « [N점]»(2026-12-08 원장님 — 문제 추출 ④ 는 수학처럼 · D-148 «배점 없음»은 세트 지면의 것).
+ *    «배점 숨기기»를 켜면 숨는다(`EnglishExtractQuestion.choiceLayout.test.tsx`). 영어 글은 수학 파서 · KaTeX 를 안 탄다(`$15` 가 수식이 아니다).
  *  - 그림 모드 문항은 본문 조각만의 `<img>` — 머리는 크롭에 없고 묶음 위에 한 번(원장님 2026-12-08 «문항 크롭에서 빼고
  *    한 번만»). 읽지 않은 머리는 원본 머리 그림.
  */
@@ -82,8 +83,10 @@ describe("영어 추출 문항 지면 — 여섯 템플릿 모두", () => {
       // 빈칸 · 괄호 · 고르기 표기는 그대로
       expect(html).toContain("_____");
       expect(html).toContain("[were/was]");
-      // 배점은 찍지 않는다
-      expect(html).not.toMatch(/\d점\]|>2\.7<|>3\.2</);
+      // 배점은 수학처럼 발문 끝에(배점 숨기기 꺼짐) — 2026-12-08 원장님 «문제 추출 ④ 에 배점을 수학처럼»
+      expect(html).toContain("true according to the passage? [2.7점]");
+      expect(html).toContain("가장 적절한 것은? [3.2점]");
+      expect(count(html, "점]")).toBe(3);
       // 영어 글은 수학 파서를 안 탄다
       expect(html).toContain("$15");
       expect(html).not.toContain("katex");

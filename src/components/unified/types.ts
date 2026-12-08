@@ -44,7 +44,7 @@ export interface StudioEnglishExtract {
   mode: "text" | "image";
   /** 인쇄된 이름 — "5" · "서술형 1" · ""(모름). */
   label: string;
-  /** 글 모드의 문항 칸 — 그림 모드는 null. 배점(`points`)은 데이터에만 두고 지면에 찍지 않는다. */
+  /** 글 모드의 문항 칸 — 그림 모드는 null. 배점(`points`)은 수학처럼 발문 끝에 찍는다(2026-12-08 · «배점 숨기기»면 숨는다). */
   question: EnglishExtractQuestionFields | null;
   /** 이 문항에 붙는 머리(차례대로) — 글 · 그림 모드 둘 다(크롭 그림에는 머리가 없다). */
   heads: StudioEnglishExtractHead[];

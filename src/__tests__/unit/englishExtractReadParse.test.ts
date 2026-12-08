@@ -93,7 +93,7 @@ describe("parseEnglishExtractRead", () => {
     ]);
   });
 
-  it("답 줄 — 줄 끝 배점은 걷고(지면에 배점을 안 찍는다) 빈 줄은 버린다", () => {
+  it("답 줄 — 줄 끝 배점은 걷고(지면 배점은 문항 배점 하나를 발문 끝에) 빈 줄은 버린다", () => {
     const read = parseEnglishExtractRead(
       "question",
       question({

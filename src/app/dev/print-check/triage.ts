@@ -1080,7 +1080,7 @@ export const TRIAGE: Record<string, TriageEntry> = {
     sheet: "hwpx",
     line: "한글에서 영어 추출 시험지의 밑줄 · 상자 · 문단이 그대로 남는다",
     prep: "영어 «문제 추출» 견본 지면을 HWPX로 받아 한글로 열기",
-    how: "Playwright 로 `/dev/english-extract-paper`(최고관리자 전용 — 로그인한 세션 필요) 1단 · 2단을 인쇄 매체 PDF → 300dpi PNG: ① «[1~2]» 1회 · 2번 위 0 · «[3~4]» 0 ② «<u>» 글자 0 · would · NOT · moving 밑줄 픽셀 · 번호 아래 0 ③ 주어진 문장 · 글 상자 네 변 픽셀 연속 ④ 표 보기 (A) · (B) 열 x 정렬 ⑤ (A) · (B) 문단 사이 빈 줄 · W: / M: 줄마다 갈림 · «$15» · «_____» · «[were/was]» · «( ① )» 가 KaTeX 밖 글자 그대로 ⑥ 그림 모드 원본 이미지 잘림 0 · 크롭 안에 [n~m] 머리 글 없음 ⑦ 글 문항에 «점]» 0. HWPX XML: 밑줄 글자 속성 · 상자(표) · 문단 수.",
+    how: "Playwright 로 `/dev/english-extract-paper`(최고관리자 전용 — 로그인한 세션 필요) 1단 · 2단을 인쇄 매체 PDF → 300dpi PNG: ① «[1~2]» 1회 · 2번 위 0 · «[3~4]» 0 ② «<u>» 글자 0 · would · NOT · moving 밑줄 픽셀 · 번호 아래 0 ③ 주어진 문장 · 글 상자 네 변 픽셀 연속 ④ 표 보기 (A) · (B) 열 x 정렬 ⑤ (A) · (B) 문단 사이 빈 줄 · W: / M: 줄마다 갈림 · «$15» · «_____» · «[were/was]» · «( ① )» 가 KaTeX 밖 글자 그대로 ⑥ 그림 모드 원본 이미지 잘림 0 · 크롭 안에 [n~m] 머리 글 없음 ⑦ «배점 숨기기» 켬(기본)이면 글 문항에 «점]» 0 · 끔이면 발문 끝에 1회(2026-12-08 — 수학처럼 · `english-extract-choices-scores-20261208`). HWPX XML: 밑줄 글자 속성 · 상자(표) · 문단 수.",
     paper: [6],
     remainder: "한글에서 HWPX 를 열어 밑줄 · 상자 · 문단이 남는가",
     notes:
@@ -1125,7 +1125,7 @@ export const TRIAGE: Record<string, TriageEntry> = {
     sheet: "english-extract",
     line: "영어 서술형 답 줄 밑줄이 단 끝까지 · 손으로 쓸 높이 · 〈보기〉 상자는 수학과 같다",
     prep: "`/dev/english-extract-paper` 맨 끝 서술형 셋을 1단 · 2단으로 출력",
-    how: "Chromium 으로 `/dev/english-extract-paper`(최고관리자 전용 — 로그인한 세션 필요) 인쇄 매체 PDF → 300dpi PNG: ① 서술형 3 · 4 · 5 의 답 줄 밑줄(`[data-english-extract-answer-blank]`) 오른쪽 끝 = 단 오른쪽 끝 ± 1mm(마침표가 있는 줄은 마침표 폭만큼 앞) ② «〈보기〉» · «〈조건〉» 상자 테두리 · 머리 자리가 수학 〈보기〉 상자(`StaticBoxQuoteCard` · `boxCardStyle.ts`)와 같은 클래스 · 같은 px ③ 〈조건〉 1. 2. 가 줄마다 · 물음 줄(1) What …)에는 밑줄 픽셀 0 ④ 2단에서 상자 · 답 줄이 단 끝에 걸리게 만든 자료로 «문제 이어 싣기» 조각 경계가 상자 안을 지나지 않음 ⑤ 글 문항에 «점]» 0(배점 없음 — D-148). HWPX XML: 상자 테두리 · 답 줄의 아래 테두리가 rect 장식으로 남음.",
+    how: "Chromium 으로 `/dev/english-extract-paper`(최고관리자 전용 — 로그인한 세션 필요) 인쇄 매체 PDF → 300dpi PNG: ① 서술형 3 · 4 · 5 의 답 줄 밑줄(`[data-english-extract-answer-blank]`) 오른쪽 끝 = 단 오른쪽 끝 ± 1mm(마침표가 있는 줄은 마침표 폭만큼 앞) ② «〈보기〉» · «〈조건〉» 상자 테두리 · 머리 자리가 수학 〈보기〉 상자(`StaticBoxQuoteCard` · `boxCardStyle.ts`)와 같은 클래스 · 같은 px ③ 〈조건〉 1. 2. 가 줄마다 · 물음 줄(1) What …)에는 밑줄 픽셀 0 ④ 2단에서 상자 · 답 줄이 단 끝에 걸리게 만든 자료로 «문제 이어 싣기» 조각 경계가 상자 안을 지나지 않음 ⑤ 배점은 «배점 숨기기» 끔일 때 발문 끝에만(2026-12-08 — 수학처럼 · D-148 은 세트 지면의 것). HWPX XML: 상자 테두리 · 답 줄의 아래 테두리가 rect 장식으로 남음.",
     paper: [2, 6],
     remainder: "답 줄 밑줄 사이 높이가 학생이 손으로 쓸 만한가",
     notes:
@@ -1140,6 +1140,18 @@ export const TRIAGE: Record<string, TriageEntry> = {
     paperExtra: [6],
     remainder: "한글에서 HWPX 를 열어 도표가 그림으로 남는가",
     notes: "`english-extract-paper` 와 같은 HWPX 한 부로 같이 본다.",
+  },
+  "english-extract-choices-scores-20261208": {
+    verdict: "실물",
+    sheet: "english-extract",
+    line: "영어 추출 시험지의 보기가 고른 배치대로 줄 서고 · 배점이 수학처럼 발문 끝에",
+    prep: "`/dev/english-extract-paper` 를 «보기 번호 배치» 넷 × «배점 숨기기» 켬/끔으로 출력",
+    how: "Chromium 인쇄 매체 지면 DOM: ① 보기 칸(`[data-english-extract-option-row] > li`)의 x 가 행마다 같은 열에서 ±1px · 열 수 = `choiceColumnCount`(수학 함수) 값 · 표 보기는 `table` 그대로 ② 보기 칸 안 글줄 수 — «자동» · «3열 2행»에서 1(접힘 0) ③ 발문(`[data-english-extract-prompt]`) 끝 글이 « [N점]» · 계산된 글꼴이 발문과 같음 · «배점 숨기기» 켬이면 «점]» 0 ④ 2단 이어 싣기에서 조각 경계(`[data-flow-piece]`)가 한 행 안을 지나지 않음 ⑤ HWPX XML 에서 여러 열 보기의 한 행이 한 문단 · 탭 자리 = 미리보기 x ± 1mm. 단위 시험 `EnglishExtractQuestion.choiceLayout.test.tsx` · `EnglishExtractFlowCoverage.test.tsx` · `englishExtractHwpx.test.tsx` 가 ①③④⑤ 의 DOM · 수집 쪽을 이미 잡는다.",
+    paper: [6],
+    remainder:
+      "짧은 영어 보기가 2열이 된 «자동»이 종이에서 원본 시험지처럼 보이는가 · 한글에서 여러 열 보기 · 배점이 남는가",
+    notes:
+      "`english-extract-paper` · `english-extract-descriptive` 와 같은 견본 지면 · 같은 HWPX 한 부로 같이 본다.",
   },
   "prompt-negation-bold-20261208": {
     verdict: "내부",

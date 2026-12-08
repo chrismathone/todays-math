@@ -28,6 +28,18 @@ export const STUDIO_ENGLISH_UNREAD_REASON =
   "문자 인식을 마치면 해설을 만들 수 있습니다.";
 export const STUDIO_ENGLISH_STALE_REASON =
   "다시 인식을 마치면 해설을 만들 수 있습니다.";
+/**
+ * 영어 카드 «내용 수정»의 «저장» — 고친 칸이 받을 수 없는 꼴(2026-12-08 수학 카드에서 가져온 번호 칸 · 원래 있던 배점 칸).
+ * 문제 번호는 묶기가 머리 범위를 배정하는 열쇠라(`studioEnglishRenameReason`) 꼴 → 같은 번호 → 다른 문항이 바뀜 차례로 본다.
+ */
+export const STUDIO_ENGLISH_LABEL_FORMAT_REASON =
+  "번호는 «3» 이나 «서술형 1» 처럼 적어 주세요.";
+export const STUDIO_ENGLISH_LABEL_TAKEN_REASON =
+  "같은 번호의 문제가 이미 있습니다.";
+export const STUDIO_ENGLISH_LABEL_SIDE_REASON =
+  "이 번호로 바꾸면 다른 문제의 번호나 같이 쓰는 머리가 바뀝니다.";
+export const STUDIO_ENGLISH_POINTS_REASON =
+  "배점은 0부터 100 사이의 수로 적어 주세요.";
 
 /** 지금 도는 작업 — 쪽 인식 · 문제 인식 · 도형 인식 · 도형(SVG) · 해설 */
 export interface StudioRunningWork {

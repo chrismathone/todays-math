@@ -154,6 +154,10 @@
 .sourceNumber {
   width: 70px;
 }
+/* 영어 문제 번호 — «서술형 12» 가 들어가는 폭 */
+.sourceNumber.englishLabel {
+  width: 96px;
+}
 .sourceTopic {
   width: 200px;
   max-width: 100%;

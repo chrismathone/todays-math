@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, type ComponentType } from "react";
+import type { PrintChoiceLayout } from "@/lib/math/choiceLayout";
 import type { StudioEnglishExtractHead, StudioProblem } from "../types";
 
 type EnglishContent = NonNullable<StudioProblem["english"]>;
@@ -13,8 +14,15 @@ type EnglishExtractContent = NonNullable<StudioProblem["englishExtract"]>;
 export type EnglishPrintRenderer = {
   Question: ComponentType<{ content: EnglishContent }>;
   Answer: ComponentType<{ content: EnglishContent; quick?: boolean }>;
-  /** 오늘 영어 «문제 추출» 문항(글 모드)의 본문 — 번호는 템플릿이 찍는다. */
-  ExtractQuestion: ComponentType<{ content: EnglishExtractContent }>;
+  /**
+   * 오늘 영어 «문제 추출» 문항(글 모드)의 본문 — 번호는 템플릿이 찍는다. 시험지 설정의 «보기 번호 배치» · «배점 숨기기»는
+   * 수학 문항(`UnifiedProblem`)과 같은 값을 받는다(2026-12-08).
+   */
+  ExtractQuestion: ComponentType<{
+    content: EnglishExtractContent;
+    choiceLayout?: PrintChoiceLayout;
+    hideScores?: boolean;
+  }>;
   /** 지면에서 그 묶음의 첫 문항 앞(번호 위)에 한 번 그리는 같이 쓰는 머리. */
   ExtractHeads: ComponentType<{ heads: readonly StudioEnglishExtractHead[] }>;
   /**

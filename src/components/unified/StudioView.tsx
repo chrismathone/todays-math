@@ -109,6 +109,8 @@ import {
   studioEnglishQuestions,
   studioEnglishRect,
   studioEnglishRegionAt,
+  studioEnglishRenameReason,
+  studioEnglishRenameWork,
   studioEnglishGroupLabel,
   studioEnglishHeadAsQuestion,
   studioEnglishHeadIsQuestion,
@@ -4828,6 +4830,24 @@ export default function StudioView({
                             ),
                           ),
                         figureAvailable: studioAi.figureAvailable,
+                        // ③ 문제 번호 고치기(2026-12-08) — 묶은 문항은 그 영역에 적고 다시 묶는다(머리 배정이 따라온다)
+                        onRename: (crop, label) =>
+                          crop.english?.key &&
+                          setEnglishWork((work) =>
+                            studioEnglishRenameWork(
+                              work,
+                              crop.english!.key!,
+                              label,
+                            ),
+                          ),
+                        renameReason: (crop, label) =>
+                          studioEnglishRenameReason(
+                            englishWork,
+                            livePages,
+                            crops,
+                            crop.id,
+                            label,
+                          ),
                       }
                     : undefined
                 }

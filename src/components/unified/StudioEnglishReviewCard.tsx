@@ -17,6 +17,10 @@
  *    없다(이어 붙인 크롭 위의 자리는 쪽으로 못 돌린다 — 영어 도형은 쪽 인식 · ② «도형 추가»가 정한다).
  *  - 바닥의 «출력»(원본 이미지 · 인식한 텍스트)과 «담음 · 반영 전 · 반영»은 수학 카드와 같은 자리(④ — 2026-12-08). 지금 조각을 다
  *    읽은 문항만 «인식한 텍스트»를 고를 수 있다(`studioEnglishOutput.ts`).
+ *  - 수학 카드에서 가져온 것(2026-12-08 원장님 «수학의 기능 중에 가져오지 않은 기능 … 전부 가져와서»):
+ *    머리의 문제 유형(② «문제 유형»과 같은 `questionType` — «내용 수정»에서 고친다) · 고칠 때 머리의 번호 칸(이름 — 묶은 문항은
+ *    작업의 영역에 `onRename`, 손으로 그린 문항은 크롭에) · 도형 AI 경고 줄(`aiWarnings` — 읽기 경고와 같은 문장은 한 번) ·
+ *    고치는 동안에도 도형을 보고 눌러 고친다(고친 도형은 저장할 때 같이 · 취소하면 버린다 — 수학 `draftFigures` 와 같다).
  */
 import { useMemo, useState, type ReactNode } from "react";
 
@@ -35,6 +39,7 @@ import {
 import AutoGrowTextarea from "@/components/ui/AutoGrowTextarea";
 import { SourceEditorDisplay } from "@/components/math/editor/SourceEditorDisplay";
 import {
+  studioEnglishLabelInput,
   studioEnglishTitle,
   studioEnglishPartsSignature,
 } from "./studioEnglishExtract";
@@ -67,7 +72,9 @@ import {
   type StudioEnglishHeadDraft,
 } from "./studioEnglishRead";
 import {
+  STUDIO_QUESTION_TYPES,
   studioFigureLabel,
+  visibleStudioWarnings,
   type StudioCrop,
   type StudioEnglishPart,
   type StudioFigure,
@@ -82,6 +89,8 @@ import {
 import { studioCropWorkKind, studioWorkName } from "./studioWorkNames";
 import WorkProgress from "./WorkProgress";
 import {
+  STUDIO_ENGLISH_LABEL_FORMAT_REASON,
+  STUDIO_ENGLISH_POINTS_REASON,
   STUDIO_ENGLISH_STALE_REASON,
   STUDIO_ENGLISH_UNREAD_REASON,
   STUDIO_LOCKED_REASON,
@@ -135,6 +144,13 @@ export interface StudioReviewEnglish {
    * 도형은 수학과 같은 AI 연결로 간다.
    */
   figureAvailable?: boolean;
+  /**
+   * 묶은 문항(`english.key`)의 문제 번호를 고쳤다 — 작업의 영역에 적는다(`studioEnglishRenameWork` · 다시 묶으면 크롭 이름 · 머리가
+   * 따라온다). 없으면 묶은 문항의 번호 칸을 세우지 않는다. 손으로 그린 문항은 카드가 크롭에 바로 적는다.
+   */
+  onRename?: (crop: StudioCrop, label: string) => void;
+  /** 이 번호로 고쳐도 되나 — 안 되면 그 까닭(`studioEnglishRenameReason` — 같은 번호 · 다른 문항이 바뀜). 꼴은 카드가 먼저 본다. */
+  renameReason?: (crop: StudioCrop, label: string) => string | null;
 }
 
 /** 카드의 도형 — 수학 카드와 같은 손잡이(`StudioReviewPane` 의 `ReviewCard`) */
@@ -143,7 +159,12 @@ interface FigureHandlers {
   figureJobs?: StudioFigureJob[];
   /** 도형 이름의 문제 자리 «도형 6-1» (`studioFigureOwner`) */
   figureOwner?: number | string;
-  onEditFigure?: (crop: StudioCrop, figure: StudioFigure) => void;
+  /** 고치는 중이면 `onApply` 로 고친 도형을 돌려받는다(수학 카드와 같다 — 저장할 때 같이 들어간다). */
+  onEditFigure?: (
+    crop: StudioCrop,
+    figure: StudioFigure,
+    onApply?: (figure: StudioFigure) => void,
+  ) => void;
   onRenderFigure?: (cropId: string, figureId: string) => void;
   onCancelFigure?: (cropId: string, figureId: string) => void;
 }
@@ -408,6 +429,20 @@ export default function StudioEnglishReviewCard({
   >({});
   const [base, setBase] = useState<EditBase | null>(null);
   const [arrived, setArrived] = useState(false);
+  // 수학 카드와 같은 고치기 칸 — 도형 초안 · 문제 유형 · 문제 번호.
+  // 도형은 고친 것만 id 로 들고 있다 — 고치는 동안 뒤에서 끝난 SVG 생성을 안 고친 도형까지 옛것으로 덮지 않게
+  const [figureEdits, setFigureEdits] = useState<Record<string, StudioFigure>>(
+    {},
+  );
+  const draftFigures = useMemo(
+    () =>
+      Object.keys(figureEdits).length
+        ? crop.figures?.map((figure) => figureEdits[figure.id] ?? figure)
+        : crop.figures,
+    [crop.figures, figureEdits],
+  );
+  const [draftType, setDraftType] = useState(crop.questionType);
+  const [draftLabel, setDraftLabel] = useState(english.label);
   // ③ 해설 — 정답 · 해석 · 해설 · 오답 풀이 · 어휘, 머리마다 해석 · 어휘
   const solution = crop.englishSolution;
   const solutionState = studioEnglishSolutionState(crop, review.heads);
@@ -436,14 +471,15 @@ export default function StudioEnglishReviewCard({
   const locked = Boolean(crop.reviewed);
   const figureAvailable = Boolean(review.figureAvailable && onRenderFigure);
   // 수학 카드와 같은 그림 — SVG 가 있으면 SVG, 없으면 잘라 둔 원본. 눌러 도형 편집기를 연다
+  const displayedFigures = editing ? draftFigures : crop.figures;
   const visualFigures = useMemo(
     () =>
-      crop.figures?.map((figure, index) => ({
+      displayedFigures?.map((figure, index) => ({
         svg: figure.svg,
         imageData: figure.image,
         label: studioFigureLabel(figureOwner, index),
       })),
-    [crop.figures, figureOwner],
+    [displayedFigures, figureOwner],
   );
   const figureRunning = (figure: StudioFigure | undefined) =>
     figureJobs.some(
@@ -452,16 +488,23 @@ export default function StudioEnglishReviewCard({
         ["queued", "running"].includes(job.state),
     );
   const canEditFigure = (index: number) => {
-    const figure = crop.figures?.[index];
+    const figure = displayedFigures?.[index];
     return Boolean(figure && onEditFigure) && !locked && !figureRunning(figure);
   };
   const openFigure = (index: number) => {
-    const figure = crop.figures?.[index];
+    const figure = displayedFigures?.[index];
     if (!figure || !canEditFigure(index)) return;
     onSelect(crop.id);
-    onEditFigure!(crop, figure);
+    if (!editing) {
+      onEditFigure!(crop, figure);
+      return;
+    }
+    // 고치는 중 — 고친 도형은 초안으로 받고 «저장»할 때 같이 들어간다(수학 카드와 같다)
+    onEditFigure!({ ...crop, figures: draftFigures }, figure, (result) =>
+      setFigureEdits((edits) => ({ ...edits, [figure.id]: result })),
+    );
   };
-  const figureDisplay = crop.figures?.length ? (
+  const figureDisplay = displayedFigures?.length ? (
     <Field label="도표">
       <div className={styles.content}>
         <SourceEditorDisplay
@@ -491,6 +534,20 @@ export default function StudioEnglishReviewCard({
     ...(fields?.warnings ?? []),
     ...heads.flatMap((head) => head.read?.fields.warnings ?? []),
   ];
+  // 도형 AI 경고(수학 카드의 `aiWarnings` 줄) — 읽기 경고로 이미 보이는 문장은 한 번만(고치는 동안은 읽기 경고가 숨는다)
+  const aiWarnings = [
+    ...new Set(visibleStudioWarnings(crop.aiWarnings)),
+  ].filter((warning) => editing || !warnings.includes(warning));
+  // 번호 칸 — 묶은 문항은 적을 곳(`onRename`)이 있어야 세운다
+  const canRename = !english.key || Boolean(review.onRename);
+  const nextLabel = studioEnglishLabelInput(draftLabel);
+  const labelReason = !canRename
+    ? null
+    : nextLabel === null
+      ? STUDIO_ENGLISH_LABEL_FORMAT_REASON
+      : nextLabel === english.label
+        ? null
+        : (review.renameReason?.(crop, nextLabel) ?? null);
 
   const seenNow = (): EditBase["seen"] => ({
     question: readKey(english.read),
@@ -510,6 +567,9 @@ export default function StudioEnglishReviewCard({
     );
     setDraft(questionDraft);
     setHeadDrafts(drafts);
+    setFigureEdits({});
+    setDraftType(crop.questionType);
+    setDraftLabel(english.label);
     const solutionNow = studioEnglishSolutionDraft(crop.answer, solution);
     const headSolutionsNow = Object.fromEntries(
       heads.flatMap((head) =>
@@ -557,7 +617,7 @@ export default function StudioEnglishReviewCard({
   };
   const saveEdit = () => {
     const next = studioEnglishQuestionFromDraft(draft, fields);
-    if (!next || !base) return;
+    if (!next || !base || labelReason) return;
     // 원장님이 고친 칸만 저장한다 — 안 고친 칸은 그사이 들어온 읽기 결과를 그대로 둔다
     const questionChanged = JSON.stringify(draft) !== base.origin.question;
     const changedHeads = heads.filter(
@@ -640,21 +700,39 @@ export default function StudioEnglishReviewCard({
             : (solution?.basis ?? ""),
         )
       : null;
-    if (questionChanged || solutionPatch) {
+    // 수학 카드에서 가져온 칸 — 바뀐 것만. 번호는 손으로 그린 문항이면 크롭에, 묶은 문항이면 작업에(`onRename`)
+    const typeChanged = draftType !== crop.questionType;
+    const figuresChanged = Object.keys(figureEdits).length > 0;
+    const label =
+      canRename && nextLabel !== null && nextLabel !== english.label
+        ? nextLabel
+        : null;
+    const ownLabel = label !== null && !english.key;
+    if (
+      questionChanged ||
+      solutionPatch ||
+      typeChanged ||
+      figuresChanged ||
+      ownLabel
+    ) {
       onSelect(crop.id);
       onUpdate(crop.id, {
-        ...(questionChanged
+        ...(questionChanged || ownLabel
           ? {
               english: {
                 ...english,
                 // 고친 칸은 지금 본문 조각을 읽은 것으로, 손으로 고친 것으로 적는다 — 자동 읽기가 덮지 않는다
-                read: readNow,
+                ...(questionChanged ? { read: readNow } : {}),
+                ...(ownLabel ? { label: label! } : {}),
               },
             }
           : {}),
         ...(solutionPatch ?? {}),
+        ...(typeChanged ? { questionType: draftType } : {}),
+        ...(figuresChanged ? { figures: draftFigures } : {}),
       });
     }
+    if (label !== null && english.key) review.onRename?.(crop, label);
     closeEdit();
   };
   const setHead = (key: string, patch: Partial<StudioEnglishHeadDraft>) =>
@@ -679,13 +757,28 @@ export default function StudioEnglishReviewCard({
       aria-label={`${title} 인식 결과`}
     >
       <div className={styles.cardHeading}>
-        <button
-          type="button"
-          className={styles.number}
-          onClick={() => onSelect(crop.id)}
-        >
-          {title}
-        </button>
+        {editing && canRename ? (
+          // 수학 카드의 «문제 번호» 칸 자리 — 영어 이름은 «3» · «서술형 1»(빈칸은 번호 없음)
+          <input
+            type="text"
+            className={`${styles.sourceNumber} ${styles.englishLabel}`}
+            aria-label="문제 번호"
+            placeholder="번호 없음"
+            maxLength={12}
+            value={draftLabel}
+            aria-invalid={Boolean(labelReason)}
+            title={labelReason ?? undefined}
+            onChange={(event) => setDraftLabel(event.target.value)}
+          />
+        ) : (
+          <button
+            type="button"
+            className={styles.number}
+            onClick={() => onSelect(crop.id)}
+          >
+            {title}
+          </button>
+        )}
         {state !== "unread" && (
           <span>
             {state === "stale"
@@ -695,6 +788,12 @@ export default function StudioEnglishReviewCard({
                 : "인식 완료"}
           </span>
         )}
+        {/* 수학 카드와 같은 자리 · 같은 말 — ② «문제 유형»과 같은 값 */}
+        <span>
+          {crop.questionType
+            ? STUDIO_QUESTION_TYPES[crop.questionType]
+            : "유형 미확인"}
+        </span>
         <span className={crop.reviewed ? styles.confirmed : styles.pending}>
           {crop.reviewed ? "검수 완료" : "검수 전"}
         </span>
@@ -716,7 +815,11 @@ export default function StudioEnglishReviewCard({
                 type="button"
                 className={styles.saveEdit}
                 onClick={saveEdit}
-                disabled={!validPoints}
+                disabled={!validPoints || Boolean(labelReason)}
+                title={
+                  labelReason ??
+                  (validPoints ? undefined : STUDIO_ENGLISH_POINTS_REASON)
+                }
               >
                 저장
               </button>
@@ -897,6 +1000,8 @@ export default function StudioEnglishReviewCard({
               }
             />
           </label>
+          {/* 고치는 동안에도 도형을 보고 눌러 고친다 — 지면 차례(주어진 문장 → 도표 → 지문) 그대로 */}
+          {figureDisplay}
           <label>
             지문
             <AutoGrowTextarea
@@ -972,6 +1077,26 @@ export default function StudioEnglishReviewCard({
                 }))
               }
             />
+          </label>
+          {/* 수학 카드의 «문제 유형» 칸 — ② 의 «문제 유형»과 같은 값 */}
+          <label>
+            문제 유형
+            <select
+              value={draftType ?? ""}
+              onChange={(event) =>
+                setDraftType(
+                  (event.target.value ||
+                    undefined) as StudioCrop["questionType"],
+                )
+              }
+            >
+              <option value="">유형 미확인</option>
+              {Object.entries(STUDIO_QUESTION_TYPES).map(([value, name]) => (
+                <option value={value} key={value}>
+                  {name}
+                </option>
+              ))}
+            </select>
           </label>
           {/* 수학 카드의 «정답» · «풀이» 칸 자리 — 해설지의 칸 차례 그대로 */}
           <label>
@@ -1051,13 +1176,13 @@ export default function StudioEnglishReviewCard({
         도형이 없는 문항에는 칸째 세우지 않는다(원장님 2026-12-08 «영어는 대부분의 문제에서 '도형'이 존재하지 않기 때문에 ·
         필요할때만» — ② 검수 칸의 «내부 도형»과 같은 규칙). 도표는 ② «도형 추가»로 잡으면 이 칸이 선다.
       */}
-      {crop.figures?.length ? (
+      {displayedFigures?.length ? (
         <div className={styles.figures}>
           <div className={styles.figureHeading}>
-            <strong>도형 {crop.figures?.length ?? 0}개</strong>
+            <strong>도형 {displayedFigures.length}개</strong>
           </div>
-          {crop.figures?.length
-            ? crop.figures.map((figure, index) => {
+          {displayedFigures.length
+            ? displayedFigures.map((figure, index) => {
                 const job = figureJobs.find(
                   (job) => job.figureId === figure.id,
                 );
@@ -1123,6 +1248,12 @@ export default function StudioEnglishReviewCard({
             : null}
         </div>
       ) : null}
+      {/* 도형 AI 경고 — 수학 카드와 같은 자리(도형 칸 아래) · 같은 꼴 */}
+      {aiWarnings.map((warning, index) => (
+        <p className={styles.warning} key={`ai-${index}`}>
+          {warning}
+        </p>
+      ))}
       {/* 수학 카드의 «정답» · «해설» 자리 — 해설지의 칸 차례(정답 → 해석 → 해설 → 오답 풀이 → 어휘). 유형명은 보이지 않는다. */}
       {!editing && solutionState === "stale" && !busy && (
         <p className={styles.warning}>

@@ -41,7 +41,13 @@ function measureDom(template: PrintTemplate) {
         startingNumber={1}
         columns={2}
         meta={{ ...DEFAULT_PRINT_META, subject: "영어", title: "English" }}
-        options={{ ...DEFAULT_PRINT_OPTIONS, template, columns: 2 }}
+        // 배점을 보이고(2026-12-08 — 수학처럼 발문 끝) · 보기 번호 배치는 기본 «자동»(짧은 보기는 여러 열 — 행 단위)
+        options={{
+          ...DEFAULT_PRINT_OPTIONS,
+          template,
+          columns: 2,
+          hideScores: false,
+        }}
         problems={problems.map((problem, index) => ({
           id: problem.id,
           number: index + 1,
@@ -67,6 +73,7 @@ describe.each(["jeongtong", "workbook"] as PrintTemplate[])(
         "[data-english-extract-notes] > li",
         '[data-english-extract-options="lines"] > li',
         '[data-english-extract-options="table"]',
+        '[data-english-extract-options="grid"] > [data-english-extract-option-row]',
         "[data-english-extract-box]",
         "[data-english-extract-answer-lines] > div",
         FLOW_PASSAGE,
@@ -91,6 +98,24 @@ describe.each(["jeongtong", "workbook"] as PrintTemplate[])(
         if (!parent.closest(known)) stray.push(text);
       }
       expect(stray).toEqual([]);
+    });
+
+    it("배점 « [N점]»은 발문 조각 안 · 여러 열 보기는 행이 한 조각이고 그 안의 칸은 따로 세지 않는다", () => {
+      const dom = measureDom(template);
+      const scores = [...dom.querySelectorAll("[data-english-extract-prompt]")]
+        .map((prompt) => prompt.textContent ?? "")
+        .filter((text) => /\[\d+(?:\.\d+)?점\]$/.test(text));
+      expect(scores.length).toBeGreaterThanOrEqual(3);
+      const rows = dom.querySelectorAll(
+        '[data-english-extract-options="grid"] > [data-english-extract-option-row]',
+      );
+      expect(rows.length).toBeGreaterThan(0);
+      for (const row of rows) {
+        expect(row.matches(FLOW_BODY_UNITS)).toBe(true);
+        // 칸(li)은 조각이 아니다 — 나란한 칸을 따로 세면 글줄이 부풀어 «한 줄만 남기지 않기»가 빗나간다
+        for (const cell of row.querySelectorAll("li"))
+          expect(cell.matches(FLOW_BODY_UNITS)).toBe(false);
+      }
     });
 
     it("지문 문단은 <p> 이고 지문 묶음의 직계 자식이다 — 글줄을 문단 단위로 읽는다", () => {
