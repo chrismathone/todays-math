@@ -13905,7 +13905,7 @@ export const bank = joinBanks([
         "방법",
         r`종이를 접은 그림에서 닮은 두 삼각형을 찾을 때는, 접힌 부분이 원래 부분과 {합동}이라 각이 그대로 옮겨진다는 것과 한 점에서 직선의 한쪽을 겹침 없이 채우는 각들의 합이 $180^\circ$라는 것으로 {대응각 두 쌍}이 같음을 보인다.`,
         [
-          r`직사각형 $ABCD$를 $\overline{AF}$($F$는 $CD$ 위)로 접어 $D$가 $BC$ 위의 $E$에 왔다. $E$, $F$가 꼭짓점이 아니면 $\triangle ECF$에서 $\angle BAE$와 같은 각은?`,
+          r`직사각형 $ABCD$를 $\overline{AF}$($F$는 $CD$ 위)로 접어 $D$가 $BC$ 위 $E$에 왔다. $E$, $F$가 꼭짓점이 아니면 $\triangle ABE\backsim\triangle ECF$에서 $\angle BAE$의 대응각은?`,
           r`$\angle CEF$`,
         ],
       ],
@@ -16343,7 +16343,7 @@ export const bank = joinBanks([
       [
         "상",
         r`$\angle A=90^\circ$인 $\triangle ABC$의 바깥에 정사각형 $ABDE$, $BCFG$를 그리고, $A$에서 $\overline{BC}$에 내린 수선의 발을 $H$, $\overline{AH}$의 연장선과 $\overline{GF}$의 교점을 $K$라 하자. $\square ABDE$와 직사각형 $BHKG$의 넓이가 같은 까닭을 쓰시오.`,
-        r`평행선 위에서 꼭짓점을 옮기면 $\square ABDE=2\triangle DBC$, $\square BHKG=2\triangle ABG$이고, $\triangle DBC\equiv\triangle ABG$($\mathrm{SAS}$)이므로 넓이가 같다.`,
+        r`평행선으로 $\square ABDE=2\triangle DBC$, $\square BHKG=2\triangle ABG$이다. $\overline{BD}=\overline{BA}$, $\overline{BC}=\overline{BG}$, 끼인각이 $90^\circ+\angle ABC$로 같아 합동이라 넓이가 같다.`,
       ],
     ],
   }),
