@@ -1,5 +1,6 @@
 import { PrintHeader } from "../PrintHeader";
 import { printPagePadding, scaledItemStyle } from "../geometry";
+import { clipToPiece } from "../PieceClip";
 // JaseupTemplate.tsx (T5) — 자습 학습지 (개념박스 + 모눈 풀이공간)
 // design_handoff 카피 + import path 조정 + options.accentColor → options.color
 // + MarkdownRenderer 실제 import.
@@ -25,6 +26,7 @@ export function JaseupTemplate({
   options,
   splitIndex,
   itemScales,
+  itemPieces,
   itemWhitespace,
   measure,
 }: PrintTemplateProps) {
@@ -122,6 +124,10 @@ export function JaseupTemplate({
     );
   };
 
+  // 영어 «문제 이어 싣기» — 단 끝에서 잘려 이어지는 문항은 이 단의 몫만 보이게 감싼다(몫이 없으면 그대로).
+  const renderPiece = (p: ProblemReview, i: number) =>
+    clipToPiece(renderItem(p, i), itemPieces?.[i], `${p.id}:${i}`, options);
+
   // 측정 모드 — 본문만 1단 flow. (1단 stretch 는 개수패킹이라 높이 무시, 2단 실측.)
   if (measure) {
     return (
@@ -134,7 +140,7 @@ export function JaseupTemplate({
         }}
       >
         <BodyContainer columns={1} gap={gap}>
-          {problems.map(renderItem)}
+          {problems.map(renderPiece)}
         </BodyContainer>
       </div>
     );
@@ -178,7 +184,7 @@ export function JaseupTemplate({
         itemWhitespace={itemWhitespace}
         distribute={options.layoutMode === "count"}
       >
-        {problems.map(renderItem)}
+        {problems.map(renderPiece)}
       </BodyContainer>
 
       <div

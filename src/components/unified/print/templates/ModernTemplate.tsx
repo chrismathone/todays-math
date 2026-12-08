@@ -1,5 +1,6 @@
 import { PrintHeader } from "../PrintHeader";
 import { printPagePadding, scaledItemStyle } from "../geometry";
+import { clipToPiece } from "../PieceClip";
 // ModernTemplate.tsx (T3) — 모던 내신형 (학교 마케팅 / 세련된 톤)
 // design_handoff 카피 + import path 조정 + options.accentColor → options.color
 // (Mathgen 의 PrintOptions 는 `color` 사용).
@@ -26,6 +27,7 @@ export function ModernTemplate({
   options,
   splitIndex,
   itemScales,
+  itemPieces,
   itemWhitespace,
   measure,
 }: PrintTemplateProps) {
@@ -60,6 +62,10 @@ export function ModernTemplate({
     );
   };
 
+  // 영어 «문제 이어 싣기» — 단 끝에서 잘려 이어지는 문항은 이 단의 몫만 보이게 감싼다(몫이 없으면 그대로).
+  const renderPiece = (p: ProblemReview, i: number) =>
+    clipToPiece(renderItem(p, i), itemPieces?.[i], `${p.id}:${i}`, options);
+
   // 측정 모드 — 본문만 1단 flow, 타겟 컬럼 폭.
   if (measure) {
     return (
@@ -72,7 +78,7 @@ export function ModernTemplate({
         }}
       >
         <BodyContainer columns={1} gap={gap}>
-          {problems.map(renderItem)}
+          {problems.map(renderPiece)}
         </BodyContainer>
       </div>
     );
@@ -118,7 +124,7 @@ export function ModernTemplate({
         distribute={options.layoutMode === "count"}
         style={{ fontSize: fs, lineHeight: 1.85 }}
       >
-        {problems.map(renderItem)}
+        {problems.map(renderPiece)}
       </BodyContainer>
 
       <div

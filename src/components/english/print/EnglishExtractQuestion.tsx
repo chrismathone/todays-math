@@ -13,6 +13,8 @@
  *    (`NativeProblem`)과 같은 꼴 · 같은 자(`parseFigureDimensions` · `figureWidthStyle`)로. 자리는 리드 결정
  *    «발문 → 주어진 문장 → 도표 → 지문 → 각주 → 보기»(요약문 상자는 지문 뒤) — 수능 25번 꼴 · 안내문 모두 그림이 지문 위다.
  * HWPX 는 계산된 글꼴 · `<u>` · 테두리 · 문단(p · li · td)을 읽는다(`hwpxLayout.ts`) — 스타일은 칸에 바로 둔다.
+ * 🔴 data-english-extract-* 표지는 «문제 이어 싣기»(`flowMeasure.ts`)가 어디를 자를 수 있나 읽는 열쇠다 — 새 글 상자를 더하면
+ *    그 표지를 읽는 쪽에도 알린다(`EnglishExtractFlowCoverage.test.tsx` 가 모르는 글 상자를 잡는다).
  */
 import type {
   StudioEnglishExtract,

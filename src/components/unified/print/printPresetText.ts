@@ -40,6 +40,7 @@ export function optionsLine(o: PrintOptions) {
     MARGIN[o.marginPreset],
     o.layoutMode === "count" ? `1단당 ${o.problemsPerColumn}문항` : "",
     o.layoutMode === "spacing" && o.smartSpacing ? "스마트 여백" : "",
+    o.englishFlow === false ? "문제 이어 싣기 끔" : "",
     CHOICE[o.choiceLayout],
     o.hideScores ? "" : "배점 보임",
     o.showDifficulty ? "" : "난이도 라벨 끔",
