@@ -15710,6 +15710,839 @@
         "f4": "평면 도형. 사다리꼴 $ABCD$와 두 대각선. 【라벨로 적을 것】 꼭짓점 «$A$»(왼쪽 위), «$B$»(왼쪽 아래), «$C$»(오른쪽 아래), «$D$»(오른쪽 위), 두 대각선의 교점 «$O$». 【그리기용 수(라벨 없음)】 $B=(0,\\ 0)$, $C=(9,\\ 0)$, $D=(8,\\ 5)$, $A=(2,\\ 5)$, $O=(4.8,\\ 3)$. 네 변과 두 대각선 $\\overline{AC}$, $\\overline{BD}$는 실선. 【표시】 $\\overline{AD}$와 $\\overline{BC}$에 평행 표시(화살표 하나씩). 넓이의 수는 적지 않는다. 색칠은 하지 않는다.",
         "f5": "평면 도형. 사각형 $ABCD$와 넓이가 같은 삼각형을 만드는 그림. 【라벨로 적을 것】 꼭짓점 «$A$»(왼쪽 위), «$B$»(왼쪽 아래), «$C$»(아래), «$D$»(오른쪽), 변 $BC$의 연장선 위의 점 «$E$»(오른쪽 아래), $A$에서 직선 $BC$에 내린 수선의 발 «$H$»(아래), $\\overline{BC}$ 아래에 «$9\\,\\mathrm{cm}$», $\\overline{CE}$ 아래에 «$5\\,\\mathrm{cm}$», $\\overline{AH}$ 옆에 «$6\\,\\mathrm{cm}$». 【그리기용 수(라벨 없음)】 $B=(0,\\ 0)$, $C=(9,\\ 0)$, $E=(14,\\ 0)$, $A=(2,\\ 6)$, $D=(9.8,\\ 3.6)$, $H=(2,\\ 0)$. 사각형의 네 변, 대각선 $\\overline{AC}$, 선분 $DE$, 선분 $CE$는 실선. 선분 $AE$와 $\\overline{AH}$는 점선. 【표시】 $\\overline{AC}$와 $\\overline{DE}$에 평행 표시(화살표 하나씩), $H$에 직각 표시. 넓이의 수는 적지 않는다. 색칠은 하지 않는다."
       }
+    },
+    "05-02": {
+      "sectionSha256": "f411cab0b0f9d30030f88140d33914fb67a5af9fb135333c23fa6fa8b30c592b",
+      "blocks": [
+        {
+          "kind": "head",
+          "blockId": "b1",
+          "lessonTitle": "빗변",
+          "covers": [],
+          "n": 1,
+          "title": "빗변"
+        },
+        {
+          "kind": "box",
+          "blockId": "b2",
+          "lessonTitle": "빗변",
+          "covers": [
+            "m2-05-02-c1",
+            "m2-05-02-xc1"
+          ],
+          "lines": [
+            "한 내각이 $90^\\circ$인 삼각형이 직각삼각형이고, 직각의 맞은편에 있는 변이 빗변이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b3",
+          "lessonTitle": "빗변",
+          "covers": [
+            "m2-05-02-xc2",
+            "m2-05-02-xo8"
+          ],
+          "markdown": "세 각의 합이 $180^\\circ$이므로 직각이 아닌 두 각의 합은 $90^\\circ$이고, 두 각은 모두 예각이다. 그래서 직각삼각형에는 둔각이 없고 직각이 가장 큰 각이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b4",
+          "lessonTitle": "빗변",
+          "covers": [
+            "m2-05-02-o1",
+            "m2-05-02-xc3",
+            "m2-05-02-xo2"
+          ],
+          "markdown": "가장 큰 각과 마주 보는 변이 가장 기므로 빗변은 직각삼각형에서 가장 긴 변이다. 빗변은 직각을 낀 변이 아니라 직각의 맞은편 변이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b5",
+          "lessonTitle": "빗변",
+          "covers": [
+            "m2-05-02-a1"
+          ],
+          "markdown": "빗변은 뜻으로 정해지므로 삼각형이 놓인 방향과는 상관없다. 빗변이 가로로 놓이고 직각을 낀 두 변이 기울어져 있어도 직각의 맞은편 변이 빗변이다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b6",
+          "lessonTitle": "빗변",
+          "covers": [
+            "m2-05-02-xc2"
+          ],
+          "markdown": "한 예각이 $30^\\circ$인 직각삼각형의 다른 예각은 $90^\\circ-30^\\circ=60^\\circ$이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b7",
+          "lessonTitle": "$\\mathrm{RHA}$ 합동",
+          "covers": [],
+          "n": 2,
+          "title": "$\\mathrm{RHA}$ 합동"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b8",
+          "lessonTitle": "$\\mathrm{RHA}$ 합동",
+          "covers": [],
+          "ref": "f3"
+        },
+        {
+          "kind": "box",
+          "blockId": "b9",
+          "lessonTitle": "$\\mathrm{RHA}$ 합동",
+          "covers": [
+            "m2-05-02-c4",
+            "m2-05-02-c3"
+          ],
+          "lines": [
+            "두 직각삼각형은 빗변끼리 길이가 같고 예각 하나씩도 크기가 같으면 합동이다. 이것을 $\\mathrm{RHA}$ 합동이라 한다.",
+            "$\\mathrm{R}$는 직각(Right angle), $\\mathrm{H}$는 빗변(Hypotenuse), $\\mathrm{A}$는 각(Angle)을 뜻하는 영어 낱말의 첫 글자이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b10",
+          "lessonTitle": "$\\mathrm{RHA}$ 합동",
+          "covers": [
+            "m2-05-02-c9"
+          ],
+          "markdown": "직각과 한 예각이 같으면 나머지 예각도 같아지므로, 빗변과 그 양 끝 각이 같아 $\\mathrm{ASA}$ 합동이 된다. $\\mathrm{RHA}$ 합동은 결국 $\\mathrm{ASA}$ 합동에서 나온다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b11",
+          "lessonTitle": "$\\mathrm{RHA}$ 합동",
+          "covers": [
+            "m2-05-02-xc8"
+          ],
+          "markdown": "두 직각삼각형을 견줄 때는 빗변이 같은지 먼저 보고, 이어서 예각 하나가 같은지 본다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b12",
+          "lessonTitle": "$\\mathrm{RHA}$ 합동",
+          "covers": [
+            "m2-05-02-o2",
+            "m2-05-02-xc13",
+            "m2-05-02-xo14"
+          ],
+          "markdown": "두 예각만 같으면 모양은 같아도 크기가 다를 수 있어 합동이라 할 수 없다. 두 예각이 $30^\\circ$, $60^\\circ$인 직각삼각형이라도 빗변이 $10\\,\\mathrm{cm}$인 것과 $20\\,\\mathrm{cm}$인 것은 포개어지지 않는다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b13",
+          "lessonTitle": "$\\mathrm{RHA}$ 합동",
+          "covers": [
+            "m2-05-02-c4",
+            "m2-05-02-c9"
+          ],
+          "label": "예제 1",
+          "problem": "빗변의 길이가 $10\\,\\mathrm{cm}$로 같고, 한 예각의 크기가 $30^\\circ$로 같은 두 직각삼각형이 합동인지 판단하고, 나머지 예각의 크기를 구하시오.",
+          "solution": "두 삼각형 모두 나머지 예각은 $90^\\circ-30^\\circ=60^\\circ$이다.\n\n그러면 빗변과 그 양 끝 각이 같으므로 $\\mathrm{ASA}$ 합동, 곧 빗변과 한 예각이 같은 $\\mathrm{RHA}$ 합동이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b14",
+          "lessonTitle": "$\\mathrm{RHS}$ 합동",
+          "covers": [],
+          "n": 3,
+          "title": "$\\mathrm{RHS}$ 합동"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b15",
+          "lessonTitle": "$\\mathrm{RHS}$ 합동",
+          "covers": [],
+          "ref": "f1"
+        },
+        {
+          "kind": "box",
+          "blockId": "b16",
+          "lessonTitle": "$\\mathrm{RHS}$ 합동",
+          "covers": [
+            "m2-05-02-c5",
+            "m2-05-02-c3",
+            "m2-05-02-o5"
+          ],
+          "lines": [
+            "두 직각삼각형은 빗변끼리 길이가 같고 나머지 한 변끼리도 길이가 같으면 합동이다. 이것을 $\\mathrm{RHS}$ 합동이라 한다.",
+            "$\\mathrm{S}$는 변(Side)의 첫 글자이다. 빗변은 이미 $\\mathrm{H}$로 썼으므로 $\\mathrm{S}$는 빗변이 아닌 변이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b17",
+          "lessonTitle": "$\\mathrm{RHS}$ 합동",
+          "covers": [
+            "m2-05-02-xc14",
+            "m2-05-02-xo23"
+          ],
+          "markdown": "$\\mathrm{RHS}$ 합동의 까닭: 두 직각삼각형을 빗변이 아닌 같은 길이의 변끼리 겹치고, 직각인 꼭짓점을 맞춘 채 서로 반대쪽에 놓는다. 두 직각이 이어져 $180^\\circ$가 되므로 남은 두 변이 한 직선을 이루고, 같은 길이의 두 빗변을 두 변으로 하는 이등변삼각형이 생긴다. 그 두 밑각이 같으므로 처음 두 직각삼각형은 빗변과 한 예각이 같아 $\\mathrm{RHA}$ 합동이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b18",
+          "lessonTitle": "$\\mathrm{RHS}$ 합동",
+          "covers": [
+            "m2-05-02-a1",
+            "m2-05-02-xc9"
+          ],
+          "markdown": "위 그림의 $\\triangle DEF$는 $\\angle F$가 직각이므로 빗변은 가로로 놓인 $\\overline{DE}$이다. 비스듬한 $\\overline{DF}$를 빗변으로 보면 틀린다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b19",
+          "lessonTitle": "$\\mathrm{RHS}$ 합동",
+          "covers": [
+            "m2-05-02-o3",
+            "m2-05-02-xc7",
+            "m2-05-02-xc21",
+            "m2-05-02-xo4"
+          ],
+          "markdown": "대응은 꼭짓점의 이름 차례가 아니라 직각과 빗변으로 정한다. 합동을 기호로 쓸 때는 대응점을 같은 차례로 쓰고, 같은 자리에 쓴 꼭짓점끼리 대응한다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b20",
+          "lessonTitle": "$\\mathrm{RHS}$ 합동",
+          "covers": [
+            "m2-05-02-xc12",
+            "m2-05-02-xo7",
+            "m2-05-02-xo13"
+          ],
+          "markdown": "합동인 두 직각삼각형에서는 대응변끼리, 대응각끼리 모두 같다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b21",
+          "lessonTitle": "$\\mathrm{RHS}$ 합동",
+          "covers": [
+            "m2-05-02-c5",
+            "m2-05-02-o3",
+            "m2-05-02-xo20"
+          ],
+          "label": "예제 2",
+          "problem": "위 그림에서 $\\angle B=\\angle F=90^\\circ$, $\\overline{AC}=\\overline{DE}=13\\,\\mathrm{cm}$, $\\overline{AB}=\\overline{EF}=5\\,\\mathrm{cm}$, $\\overline{BC}=12\\,\\mathrm{cm}$이다. 두 삼각형이 합동인지 판단하여 기호로 나타내고 $\\overline{DF}$의 길이를 구하시오.",
+          "solution": "빗변 $\\overline{AC}$와 $\\overline{DE}$가 같고, 빗변이 아닌 변 $\\overline{AB}$와 $\\overline{EF}$도 같으므로 $\\mathrm{RHS}$ 합동이다.\n\n직각인 $B$와 $F$가 짝이고, 같은 $5\\,\\mathrm{cm}$인 $\\overline{AB}$와 $\\overline{EF}$에서 $A$와 $E$가 짝이므로 남은 $C$와 $D$가 짝이다. 따라서 $\\triangle ABC\\equiv\\triangle EFD$이고, $\\angle A$의 대응각은 $\\angle E$이다.\n\n$\\triangle ABC\\equiv\\triangle DEF$로 쓰면 $\\overline{AB}$의 대응변이 $\\overline{DE}$가 되어 $5\\,\\mathrm{cm}$와 $13\\,\\mathrm{cm}$를 같다고 하는 셈이므로 틀린다. $\\overline{DF}$는 $\\overline{CB}$에 대응하므로 $\\overline{DF}=12\\,\\mathrm{cm}$이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b22",
+          "lessonTitle": "직각삼각형의 합동 조건",
+          "covers": [],
+          "n": 4,
+          "title": "직각삼각형의 합동 조건"
+        },
+        {
+          "kind": "box",
+          "blockId": "b23",
+          "lessonTitle": "직각삼각형의 합동 조건",
+          "covers": [
+            "m2-05-02-c6"
+          ],
+          "lines": [
+            "빗변의 길이가 같은 두 직각삼각형은 한 예각이나 다른 한 변이 하나 더 같으면 합동이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b24",
+          "lessonTitle": "직각삼각형의 합동 조건",
+          "covers": [
+            "m2-05-02-o4"
+          ],
+          "markdown": "빗변만 같아서는 합동이 아니다. 빗변이 $10\\,\\mathrm{cm}$로 같아도 한 예각이 $30^\\circ$인 것과 $45^\\circ$인 것은 모양이 다르다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b25",
+          "lessonTitle": "직각삼각형의 합동 조건",
+          "covers": [
+            "m2-05-02-xc16",
+            "m2-05-02-xo16",
+            "m2-05-02-xo17"
+          ],
+          "markdown": "$\\mathrm{RHA}$와 $\\mathrm{RHS}$는 둘 다 빗변이 같을 때만 쓴다. 빗변의 길이가 다르거나 같은지 알 수 없으면 두 조건은 쓸 수 없다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b26",
+          "lessonTitle": "직각삼각형의 합동 조건",
+          "covers": [
+            "m2-05-02-xc19",
+            "m2-05-02-xo15",
+            "m2-05-02-xo22",
+            "m2-05-02-a2"
+          ],
+          "markdown": "빗변에 더해 같은 것이 예각이면 $\\mathrm{RHA}$, 빗변이 아닌 변이면 $\\mathrm{RHS}$를 고른다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b27",
+          "lessonTitle": "직각삼각형의 합동 조건",
+          "covers": [
+            "m2-05-02-xo25",
+            "m2-05-02-xc10",
+            "m2-05-02-xo11",
+            "m2-05-02-xo24"
+          ],
+          "markdown": "직각을 낀 두 변의 길이가 각각 같으면 빗변이 아닌 두 변과 그 사이에 낀 직각이 같으므로 $\\mathrm{SAS}$ 합동이다. 빗변이 아닌 한 변과 그 양 끝 각이 같으면 $\\mathrm{ASA}$ 합동이다."
+        },
+        {
+          "kind": "steps",
+          "blockId": "b28",
+          "lessonTitle": "직각삼각형의 합동 조건",
+          "covers": [
+            "m2-05-02-xc19"
+          ],
+          "items": [
+            "두 직각삼각형의 빗변이 같은지 본다.",
+            "빗변에 더해 같은 것이 예각이면 $\\mathrm{RHA}$ 합동, 빗변이 아닌 변이면 $\\mathrm{RHS}$ 합동이다.",
+            "빗변이 같다는 것이 주어지지 않았으면 $\\mathrm{SSS}$, $\\mathrm{SAS}$, $\\mathrm{ASA}$로 따진다."
+          ]
+        },
+        {
+          "kind": "see",
+          "blockId": "b29",
+          "lessonTitle": "직각삼각형의 합동 조건",
+          "covers": [
+            "m2-05-02-c6"
+          ],
+          "markdown": "앞의 빗변 $10\\,\\mathrm{cm}$와 예각 $30^\\circ$가 같은 두 직각삼각형은 $\\mathrm{RHA}$ 합동이고, 위 그림의 두 삼각형은 빗변 $13\\,\\mathrm{cm}$와 다른 한 변 $5\\,\\mathrm{cm}$가 같아 $\\mathrm{RHS}$ 합동이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b30",
+          "lessonTitle": "점과 직선 사이의 거리",
+          "covers": [],
+          "n": 5,
+          "title": "점과 직선 사이의 거리"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b31",
+          "lessonTitle": "점과 직선 사이의 거리",
+          "covers": [],
+          "ref": "f4"
+        },
+        {
+          "kind": "box",
+          "blockId": "b32",
+          "lessonTitle": "점과 직선 사이의 거리",
+          "covers": [
+            "m2-05-02-c2",
+            "m2-05-02-xc6",
+            "m2-05-02-xo9"
+          ],
+          "lines": [
+            "직선 $l$ 밖의 점 $P$에서 직선 $l$에 수선을 그었을 때 수선과 직선이 만나는 점 $H$가 수선의 발이다.",
+            "$P$와 수선의 발 $H$ 사이의 길이 $\\overline{PH}$를 점과 직선 사이의 거리로 삼는다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b33",
+          "lessonTitle": "점과 직선 사이의 거리",
+          "covers": [
+            "m2-05-02-xo6"
+          ],
+          "markdown": "직선 위의 아무 점까지 잰 길이를 거리로 삼지 않는다. 직선 위에서 $H$가 아닌 점 $Q$까지 잰 $\\overline{PQ}$는 직각삼각형 $PHQ$의 빗변이라 $\\overline{PH}$보다 길다. $P$가 직선 $l$ 위에 있으면 $P$와 $l$ 사이의 거리는 $0$이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b34",
+          "lessonTitle": "각의 이등분선의 성질",
+          "covers": [],
+          "n": 6,
+          "title": "각의 이등분선의 성질"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b35",
+          "lessonTitle": "각의 이등분선의 성질",
+          "covers": [],
+          "ref": "f2"
+        },
+        {
+          "kind": "box",
+          "blockId": "b36",
+          "lessonTitle": "각의 이등분선의 성질",
+          "covers": [
+            "m2-05-02-c7"
+          ],
+          "lines": [
+            "각의 이등분선 위의 점은 어디에 있든 그 점에서 각의 두 변에 이르는 거리가 똑같다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b37",
+          "lessonTitle": "각의 이등분선의 성질",
+          "covers": [
+            "m2-05-02-xc11"
+          ],
+          "markdown": "$\\angle XOY$의 이등분선 위에 $O$가 아닌 점 $P$를 잡고 두 변 $OX$, $OY$에 그은 수선의 발을 $A$, $B$라 하자. $\\triangle AOP$와 $\\triangle BOP$는 $\\angle PAO=\\angle PBO=90^\\circ$인 직각삼각형이고 빗변 $\\overline{OP}$를 같이 가지며 $\\angle AOP=\\angle BOP$이다. 따라서 $\\triangle AOP\\equiv\\triangle BOP$, $\\mathrm{RHA}$ 합동이므로 $\\overline{PA}=\\overline{PB}$이다. $P$가 $O$이면 두 거리가 모두 $0$이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b38",
+          "lessonTitle": "각의 이등분선의 성질",
+          "covers": [
+            "m2-05-02-xo12"
+          ],
+          "markdown": "두 수선이 서로 다른 변에 그어져 있어도 합동인 두 삼각형의 대응변이므로 길이가 같다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b39",
+          "lessonTitle": "각의 이등분선의 성질",
+          "covers": [
+            "m2-05-02-xc15",
+            "m2-05-02-a3"
+          ],
+          "markdown": "각의 이등분선 위의 점을 꼭짓점으로 하고 두 변 위에 밑변을 잡은 두 삼각형은 높이가 같다. 그 점에서 두 변까지의 거리가 같기 때문이다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b40",
+          "lessonTitle": "각의 이등분선의 성질",
+          "covers": [
+            "m2-05-02-a3",
+            "m2-05-02-xc15"
+          ],
+          "label": "예제 3",
+          "problem": "위 그림에서 $P$는 $\\angle XOY$의 이등분선 위의 점이고 $\\overline{PA}\\perp\\overline{OX}$, $\\overline{PB}\\perp\\overline{OY}$이다. $\\overline{PA}=4\\,\\mathrm{cm}$, $\\overline{OQ}=9\\,\\mathrm{cm}$일 때 $\\triangle OPQ$의 넓이를 구하시오.",
+          "solution": "밑변 $\\overline{OQ}$에 대한 높이는 $P$에서 변 $OY$까지의 거리 $\\overline{PB}$이다. $\\overline{PA}$는 변 $OX$까지의 거리라 그대로는 높이가 아니다.\n\n$P$가 이등분선 위에 있으므로 $\\overline{PB}=\\overline{PA}=4\\,\\mathrm{cm}$이다. 따라서 넓이는 $\\frac{1}{2}\\times9\\times4=18$, 곧 $18\\,\\mathrm{cm}^2$이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b41",
+          "lessonTitle": "각의 두 변에서 같은 거리에 있는 점",
+          "covers": [],
+          "n": 7,
+          "title": "각의 두 변에서 같은 거리에 있는 점"
+        },
+        {
+          "kind": "box",
+          "blockId": "b42",
+          "lessonTitle": "각의 두 변에서 같은 거리에 있는 점",
+          "covers": [
+            "m2-05-02-c8"
+          ],
+          "lines": [
+            "각의 내부에서 두 변까지 같은 거리에 있는 점은 그 각의 이등분선 위에 놓인다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b43",
+          "lessonTitle": "각의 두 변에서 같은 거리에 있는 점",
+          "covers": [
+            "m2-05-02-xc20",
+            "m2-05-02-xo21"
+          ],
+          "markdown": "$180^\\circ$보다 작은 $\\angle XOY$의 내부의 점 $P$에서 두 변 $OX$, $OY$를 품은 직선에 그은 수선의 발을 $A$, $B$라 하고 $\\overline{PA}=\\overline{PB}$라 하자. $\\mathrm{RHS}$를 쓰기 전에 두 발이 $O$가 아닌지, 두 변 위에 놓이는지부터 따진다. $A$가 $O$라 하면 $\\overline{PO}=\\overline{PA}=\\overline{PB}$인데, $B$가 $O$가 아니면 $\\overline{PO}$는 직각삼각형 $PBO$의 빗변이라 $\\overline{PB}$보다 길어야 하므로 $B$도 $O$이다. 그러면 직선 $OX$와 $OY$가 둘 다 $O$에서 $\\overline{OP}$에 수직이어서 한 직선이 되므로 각이 생기지 않는다. $B$가 $O$일 때도 같다. 따라서 두 발은 $O$가 아니고, $\\triangle AOP$와 $\\triangle BOP$는 빗변 $\\overline{OP}$가 같고 $\\overline{PA}=\\overline{PB}$인 직각삼각형이므로 $\\triangle AOP\\equiv\\triangle BOP$, $\\mathrm{RHS}$ 합동이다. 곧 $\\angle AOP=\\angle BOP$이고, 두 각은 직각삼각형의 예각이다. $A$가 $O$ 너머, 곧 반직선 $OX$의 반대쪽에 있다고 하자. $\\angle XOP$와 $\\angle AOP$는 한 직선 위에서 이웃한 두 각이므로 $\\angle XOP=180^\\circ-\\angle AOP$이다. 이때 $B$가 반직선 $OY$ 위에 있으면 $\\angle XOP+\\angle YOP=180^\\circ-\\angle AOP+\\angle BOP=180^\\circ$이고, $B$도 $O$ 너머에 있으면 두 각이 모두 $90^\\circ$보다 커서 합이 $180^\\circ$보다 크다. 그런데 $P$가 각의 내부에 있으므로 $\\angle XOP+\\angle YOP=\\angle XOY$이고 이것은 $180^\\circ$보다 작아 어느 쪽도 맞지 않는다. $B$가 $O$ 너머에 있을 때도 같다. 따라서 $A$, $B$는 두 변 위에 있고 $\\angle XOP=\\angle AOP=\\angle BOP=\\angle YOP$이다. 따라서 $P$는 이등분선 위에 있다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b44",
+          "lessonTitle": "각의 두 변에서 같은 거리에 있는 점",
+          "covers": [
+            "m2-05-02-c8"
+          ],
+          "markdown": "앞의 성질은 각이 같아서 $\\mathrm{RHA}$로, 이 성질은 수선의 길이가 같아서 $\\mathrm{RHS}$로 합동을 보인다. 이 성질은 각의 내부의 점에 대해 말한 것이다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b45",
+          "lessonTitle": "각의 두 변에서 같은 거리에 있는 점",
+          "covers": [
+            "m2-05-02-c8"
+          ],
+          "label": "예제 4",
+          "problem": "$\\angle XOY$의 내부의 점 $M$에서 두 변까지의 거리가 모두 $6\\,\\mathrm{cm}$이고 $\\angle XOM=27^\\circ$일 때, $\\angle XOY$의 크기를 구하시오.",
+          "solution": "두 변까지의 거리가 같으므로 $M$은 $\\angle XOY$의 이등분선 위에 있다.\n\n따라서 $\\angle YOM=27^\\circ$이고 $\\angle XOY=27^\\circ\\times2=54^\\circ$이다."
+        }
+      ],
+      "figureRequests": {
+        "f1": "elem-1 · FigureSpec v2 도형 그림. 직각삼각형 두 개를 왼쪽 · 오른쪽에 나란히 그린다. 【라벨로 적을 것】 왼쪽 삼각형의 꼭짓점 «$A$», «$B$», «$C$»와 $\\angle B$의 직각 표시. 변 라벨: $\\overline{AB}$ 옆에 «$5\\,\\mathrm{cm}$», $\\overline{BC}$ 아래에 «$12\\,\\mathrm{cm}$», $\\overline{AC}$ 옆에 «$13\\,\\mathrm{cm}$». 오른쪽 삼각형의 꼭짓점 «$D$», «$E$», «$F$»와 $\\angle F$의 직각 표시. 변 라벨: $\\overline{DE}$ 아래에 «$13\\,\\mathrm{cm}$», $\\overline{EF}$ 옆에 «$5\\,\\mathrm{cm}$». $\\overline{DF}$에는 길이 라벨을 달지 않는다(묻는 값이다). 【그리기용 수(라벨 없음, 모양만 정함)】 왼쪽: $B(0,\\ 0)$, $C(12,\\ 0)$, $A(0,\\ 5)$ — 직각을 낀 두 변이 가로 · 세로로 놓이고 빗변 $\\overline{AC}$가 비스듬하다. 오른쪽: $D(0,\\ 0)$, $E(13,\\ 0)$, $F(11.08,\\ 4.62)$ — 빗변 $\\overline{DE}$가 아래에 가로로 놓이고 직각인 $F$가 위에 있어 직각을 낀 두 변 $\\overline{DF}$, $\\overline{EF}$가 비스듬하다. 두 삼각형은 같은 축척. 【표시】 같은 길이 표시: $\\overline{AB}$와 $\\overline{EF}$에 짧은 줄 하나씩, $\\overline{AC}$와 $\\overline{DE}$에 짧은 줄 둘씩. 그 밖의 라벨 없음.",
+        "f2": "elem-1 · FigureSpec v2 도형 그림. 꼭짓점 $O$에서 나가는 두 반직선으로 된 각. 【라벨로 적을 것】 점 «$O$», 아래 반직선 끝 «$X$», 위 반직선 끝 «$Y$». 각을 이등분하는 반직선 위의 점 «$P$». $P$에서 $\\overrightarrow{OX}$에 내린 수선의 발 «$A$», $\\overrightarrow{OY}$에 내린 수선의 발 «$B$». $\\overrightarrow{OY}$ 위의 점 «$Q$». 길이 라벨: $\\overline{PA}$ 옆에 «$4\\,\\mathrm{cm}$», $\\overline{OQ}$ 옆에 «$9\\,\\mathrm{cm}$». 【그리기용 수(라벨 없음, 모양만 정함)】 $O(0,\\ 0)$, $\\overrightarrow{OX}$는 가로 방향, $\\overrightarrow{OY}$는 $\\angle XOY=60^\\circ$ 방향. 이등분선은 $30^\\circ$ 방향으로 $O$에서 조금 지나 $P$까지 긋는다. $P(6.93,\\ 4)$, $A(6.93,\\ 0)$, $B(3.46,\\ 6)$, $Q(4.5,\\ 7.79)$. 선분 $\\overline{PA}$, $\\overline{PB}$, $\\overline{PQ}$, $\\overline{OP}$를 긋는다. 각의 크기 $60^\\circ$, $30^\\circ$는 라벨로 적지 않는다. 【표시】 $A$와 $B$에 직각 표시. $\\angle AOP$와 $\\angle BOP$에 같은 각 표시(호 하나씩). 삼각형 $OPQ$의 안쪽을 옅게 칠한다. $\\overline{PB}$에는 길이 라벨을 달지 않는다. 그 밖의 라벨 없음.",
+        "f3": "elem-1 · FigureSpec v2 도형 그림. 같은 크기의 직각삼각형 두 개를 다른 방향으로 놓아 나란히 그린다. 꼭짓점 이름은 적지 않는다. 【라벨로 적을 것】 두 삼각형 모두 직각 표시, 빗변 옆에 «$10\\,\\mathrm{cm}$», 한 예각에 «$30^\\circ$». 나머지 예각에는 라벨을 달지 않는다(묻는 값이다). 직각을 낀 두 변에도 라벨 없음. 【그리기용 수(라벨 없음, 모양만 정함)】 왼쪽: 직각 꼭짓점 $(0,\\ 0)$, $(8.66,\\ 0)$, $(0,\\ 5)$ — $30^\\circ$는 $(8.66,\\ 0)$의 각. 오른쪽: 왼쪽 삼각형을 좌우로 뒤집고 시계 방향으로 $90^\\circ$ 돌린 모양(빗변과 $30^\\circ$의 자리가 왼쪽과 다르게 보이게). 【표시】 두 빗변에 같은 길이 표시(짧은 줄 하나씩). 그 밖의 라벨 없음.",
+        "f4": "elem-1 · FigureSpec v2 도형 그림. 가로로 놓인 직선 하나와 그 위쪽의 점 하나. 【라벨로 적을 것】 직선 이름 «$l$»(오른쪽 끝), 점 «$P$», $P$에서 직선에 내린 수선의 발 «$H$», 직선 위의 다른 점 «$Q$». 길이 라벨 없음. 【그리기용 수(라벨 없음, 모양만 정함)】 $H(0,\\ 0)$, $P(0,\\ 3)$, $Q(4,\\ 0)$, 직선은 $x=-3$에서 $x=6$까지. 선분 $\\overline{PH}$와 $\\overline{PQ}$를 긋는다. 【표시】 $H$에 직각 표시. 그 밖의 라벨 없음."
+      }
+    },
+    "05-03": {
+      "sectionSha256": "9ead861daf93166f0aaa03e45d17b06c3b7ac06dafbe929f0495efc66a5deede",
+      "blocks": [
+        {
+          "kind": "head",
+          "blockId": "b1",
+          "lessonTitle": "선분의 수직이등분선의 성질",
+          "covers": [],
+          "n": 1,
+          "title": "선분의 수직이등분선의 성질"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b2",
+          "lessonTitle": "선분의 수직이등분선의 성질",
+          "covers": [],
+          "ref": "f1"
+        },
+        {
+          "kind": "box",
+          "blockId": "b3",
+          "lessonTitle": "선분의 수직이등분선의 성질",
+          "covers": [
+            "m2-05-03-xc1",
+            "m2-05-03-xo1",
+            "m2-05-03-c6"
+          ],
+          "lines": [
+            "선분 $AB$의 수직이등분선은 $AB$와 수직으로 만나면서 중점 $M$을 지나는 직선이다.",
+            "$AB$의 수직이등분선 위라면 점을 어디에 잡아도 그 점에서 두 끝 점 $A$, $B$까지의 거리가 같다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b4",
+          "lessonTitle": "선분의 수직이등분선의 성질",
+          "covers": [
+            "m2-05-03-c6"
+          ],
+          "markdown": "직선 $l$ 위의 점 $P$에 대하여 $\\overline{AM}=\\overline{BM}$이고 $\\angle PMA=\\angle PMB=90^\\circ$, $\\overline{PM}$은 공통이므로 두 변과 그 끼인각이 같아 $\\triangle PAM\\equiv\\triangle PBM$($\\mathrm{SAS}$ 합동)이다. 대응변이므로 $\\overline{PA}=\\overline{PB}$이다. $P$가 $M$에 놓이면 삼각형이 생기지 않지만 $\\overline{MA}=\\overline{MB}$이므로 거리가 같다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b5",
+          "lessonTitle": "외심",
+          "covers": [],
+          "n": 2,
+          "title": "외심"
+        },
+        {
+          "kind": "box",
+          "blockId": "b6",
+          "lessonTitle": "외심",
+          "covers": [
+            "m2-05-03-c1",
+            "m2-05-03-c2",
+            "m2-05-03-c3",
+            "m2-05-03-o1",
+            "m2-05-03-xc3",
+            "m2-05-03-c4"
+          ],
+          "lines": [
+            "삼각형의 세 꼭짓점이 모두 한 원 위에 놓일 때 그 원이 삼각형에 외접한다고 하고, 세 꼭짓점을 모두 지나는 그 원을 외접원이라 한다.",
+            "외접원의 중심에 붙인 이름이 외심이다. 원의 중심을 나타내는 글자를 따서 보통 $O$로 나타낸다.",
+            "세 변 각각의 수직이등분선을 그으면 셋이 한 점에 모이고, 그 점이 외심이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b7",
+          "lessonTitle": "외심",
+          "covers": [
+            "m2-05-03-a1",
+            "m2-05-03-xo8"
+          ],
+          "markdown": "$AB$의 수직이등분선과 $BC$의 수직이등분선이 만나는 점을 $O$라 하면, $BC$의 수직이등분선 위에 있으므로 $\\overline{OB}=\\overline{OC}$이고, $AB$의 수직이등분선 위에 있으므로 $\\overline{OA}=\\overline{OB}$이다. 따라서 $\\overline{OA}=\\overline{OB}=\\overline{OC}$이고, $O$를 중심으로 반지름이 $\\overline{OA}$인 원은 세 꼭짓점을 모두 지난다. 두 수직이등분선은 꼭 만난다. 둘이 평행하다면, 직선 $AB$는 $AB$의 수직이등분선과 직각으로 만나므로 평행선의 동위각으로 $BC$의 수직이등분선과도 직각으로 만난다. 직선 $BC$도 $BC$의 수직이등분선과 직각으로 만나므로 두 직선 $AB$, $BC$는 한 직선과 같은 크기의 동위각을 이루어 평행하다. 그런데 두 직선은 $B$를 함께 지나므로 한 직선이 되어 $A$, $B$, $C$가 한 직선 위에 놓인다. 세 점은 한 직선 위에 있지 않으므로 두 수직이등분선은 평행하지 않고 한 점에서 만난다."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b8",
+          "lessonTitle": "외심",
+          "covers": [],
+          "ref": "f2"
+        },
+        {
+          "kind": "note",
+          "blockId": "b9",
+          "lessonTitle": "외심",
+          "covers": [
+            "m2-05-03-c4",
+            "m2-05-03-xc11",
+            "m2-05-03-xo13"
+          ],
+          "markdown": "$O$에서 $\\overline{AC}$에 그은 수선이 $\\overline{AC}$와 만나는 점을 $N$이라 하면, 두 직각삼각형 $OAN$, $OCN$은 빗변이 $\\overline{OA}=\\overline{OC}$이고 $\\overline{ON}$이 공통이므로 $\\triangle OAN\\equiv\\triangle OCN$($\\mathrm{RHS}$ 합동)이다. 따라서 $\\overline{AN}=\\overline{CN}$이고 수선 $ON$이 곧 $AC$의 수직이등분선이다. $O$가 $\\overline{AC}$ 위에 있으면 $\\overline{OA}=\\overline{OC}$이므로 $O$가 바로 $\\overline{AC}$의 중점이다. 외심에서 한 변에 그은 수선은 그 변의 중점에서 만난다. 같은 까닭으로 세 꼭짓점에서 같은 거리에 있는 점은 어느 것이든 $AB$의 수직이등분선 위에도, $BC$의 수직이등분선 위에도 있다. 서로 다른 두 직선은 많아야 한 점에서 만나므로 그런 점은 외심 $O$ 하나뿐이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b10",
+          "lessonTitle": "외심",
+          "covers": [
+            "m2-05-03-xc4",
+            "m2-05-03-xo3"
+          ],
+          "markdown": "세 수직이등분선이 한 점에서 만나므로, 외심을 찾을 때는 두 변의 수직이등분선만 그어도 된다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b11",
+          "lessonTitle": "삼각형의 외심의 성질 — 거리",
+          "covers": [],
+          "n": 3,
+          "title": "삼각형의 외심의 성질 — 거리"
+        },
+        {
+          "kind": "box",
+          "blockId": "b12",
+          "lessonTitle": "삼각형의 외심의 성질 — 거리",
+          "covers": [
+            "m2-05-03-c5",
+            "m2-05-03-xc2",
+            "m2-05-03-xc6",
+            "m2-05-03-xo5",
+            "m2-05-03-xo17"
+          ],
+          "lines": [
+            "외심에서 세 꼭짓점까지의 거리는 모두 같고, 그 거리가 외접원의 반지름이다.",
+            "외심과 세 꼭짓점을 이은 세 선분은 길이가 서로 다르지 않고 모두 반지름으로 같다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b13",
+          "lessonTitle": "삼각형의 외심의 성질 — 거리",
+          "covers": [
+            "m2-05-03-xo2"
+          ],
+          "markdown": "중심에서 원 위의 점까지는 반지름이므로, 외심에서 꼭짓점까지의 거리는 외접원의 지름이 아니라 반지름이다. 지름은 그 두 배이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b14",
+          "lessonTitle": "삼각형의 외심의 성질 — 거리",
+          "covers": [
+            "m2-05-03-xc21",
+            "m2-05-03-xo22"
+          ],
+          "markdown": "한 직선 위에 있지 않은 세 집에서 같은 거리에 우물을 파려면, 세 집이 이루는 삼각형의 외심에 판다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b15",
+          "lessonTitle": "삼각형의 외심의 성질 — 거리",
+          "covers": [
+            "m2-05-03-c5",
+            "m2-05-03-xo2"
+          ],
+          "label": "예제 1",
+          "problem": "점 $O$가 $\\triangle ABC$의 외심이고 $\\overline{OB}=7\\,\\mathrm{cm}$일 때, $\\overline{OA}$, $\\overline{OC}$의 길이와 외접원의 지름을 구하시오.",
+          "solution": "외심에서 세 꼭짓점까지의 거리는 모두 같으므로 $\\overline{OA}=\\overline{OC}=7\\,\\mathrm{cm}$이다.\n\n이 거리가 외접원의 반지름이므로 지름은 그 두 배인 $14\\,\\mathrm{cm}$이다. 지름을 $7\\,\\mathrm{cm}$로 쓰면 반지름과 지름을 헷갈린 것이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b16",
+          "lessonTitle": "삼각형의 외심의 위치",
+          "covers": [],
+          "n": 4,
+          "title": "삼각형의 외심의 위치"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b17",
+          "lessonTitle": "삼각형의 외심의 위치",
+          "covers": [],
+          "ref": "f3"
+        },
+        {
+          "kind": "box",
+          "blockId": "b18",
+          "lessonTitle": "삼각형의 외심의 위치",
+          "covers": [
+            "m2-05-03-c7",
+            "m2-05-03-xc7",
+            "m2-05-03-xo6"
+          ],
+          "lines": [
+            "외심이 내부에 놓이는 것은 예각삼각형일 때이다. 직각삼각형이면 외심은 빗변의 중점에, 둔각삼각형이면 삼각형의 외부에 놓인다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b19",
+          "lessonTitle": "삼각형의 외심의 위치",
+          "covers": [
+            "m2-05-03-o4",
+            "m2-05-03-o3",
+            "m2-05-03-xo23"
+          ],
+          "markdown": "외접원의 중심이라고 모든 삼각형의 외심이 안쪽에 있는 것은 아니다. 둔각삼각형의 외심은 가장 긴 변 위가 아니라 둔각과 마주 보는 변의 바깥쪽에 있다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b20",
+          "lessonTitle": "삼각형의 외심의 위치",
+          "covers": [
+            "m2-05-03-xo25",
+            "m2-05-03-xc14",
+            "m2-05-03-xo16"
+          ],
+          "markdown": "거꾸로 외심이 안쪽에 있으면 예각삼각형이다. 외심이 한 변 위에 있으면 둔각삼각형이 아니라 직각삼각형이고, 그 변이 빗변이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b21",
+          "lessonTitle": "직각삼각형의 외접원",
+          "covers": [],
+          "n": 5,
+          "title": "직각삼각형의 외접원"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b22",
+          "lessonTitle": "직각삼각형의 외접원",
+          "covers": [],
+          "ref": "f4"
+        },
+        {
+          "kind": "box",
+          "blockId": "b23",
+          "lessonTitle": "직각삼각형의 외접원",
+          "covers": [
+            "m2-05-03-c8",
+            "m2-05-03-xc12",
+            "m2-05-03-a4"
+          ],
+          "lines": [
+            "직각삼각형의 외심은 빗변의 중점이므로, 외접원의 반지름은 빗변 길이의 절반이다.",
+            "빗변의 중점에서 직각인 꼭짓점까지의 거리도 반지름이므로 빗변의 절반이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b24",
+          "lessonTitle": "직각삼각형의 외접원",
+          "covers": [
+            "m2-05-03-c8"
+          ],
+          "markdown": "직각삼각형의 외심이 빗변의 중점인 까닭: $\\angle B=90^\\circ$인 직각삼각형 $ABC$에서 빗변 $\\overline{AC}$의 중점을 $M$이라 하고, $\\overline{BM}$을 $M$ 너머로 같은 길이만큼 늘인 점을 $D$라 한다. $\\triangle AMB$와 $\\triangle CMD$는 $\\overline{AM}=\\overline{CM}$, $\\overline{BM}=\\overline{DM}$이고 맞꼭지각이 같으므로 $\\mathrm{SAS}$ 합동이다. 따라서 $\\overline{AB}=\\overline{CD}$이고 $\\angle MCD=\\angle MAB$이므로 $\\angle DCB=\\angle MCD+\\angle ACB=\\angle BAC+\\angle ACB$이고, $\\triangle ABC$의 세 내각의 합에서 이것은 $180^\\circ-90^\\circ=90^\\circ$이다. $\\triangle ABC$와 $\\triangle DCB$는 $\\overline{AB}=\\overline{DC}$, $\\angle ABC=\\angle DCB=90^\\circ$이고 $\\overline{BC}$가 공통이므로 $\\mathrm{SAS}$ 합동이어서 $\\overline{AC}=\\overline{DB}$이다. $\\overline{MB}$는 $\\overline{DB}$의 절반이고 $\\overline{MA}$, $\\overline{MC}$는 $\\overline{AC}$의 절반이므로 $\\overline{MA}=\\overline{MB}=\\overline{MC}$이다. 세 꼭짓점에서 같은 거리에 있는 점은 외심 하나뿐이므로 $M$이 외심이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b25",
+          "lessonTitle": "직각삼각형의 외접원",
+          "covers": [
+            "m2-05-03-xc14"
+          ],
+          "markdown": "외심이 한 변 위에 있으면 직각삼각형인 까닭: 외심 $O$가 변 $\\overline{AC}$ 위에 있으면 $\\overline{OA}=\\overline{OB}=\\overline{OC}$이므로 $\\triangle OAB$와 $\\triangle OBC$는 이등변삼각형이고 $\\angle OBA=\\angle A$, $\\angle OBC=\\angle C$이다. 두 각을 더하면 $\\angle B=\\angle A+\\angle C$이고, 세 내각의 합이 $180^\\circ$이므로 $2\\angle B=180^\\circ$, 곧 $\\angle B=90^\\circ$이다. 따라서 직각삼각형이고 $\\overline{AC}$가 빗변이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b26",
+          "lessonTitle": "직각삼각형의 외접원",
+          "covers": [
+            "m2-05-03-o2"
+          ],
+          "markdown": "외심에서 같은 것은 세 꼭짓점까지의 거리이지 세 변까지의 거리가 아니다. 그림의 직각삼각형에서 외심 $O$는 빗변 $\\overline{AC}$ 위에 있어 $\\overline{AC}$까지의 거리는 $0$이지만, $\\overline{AB}$, $\\overline{BC}$까지의 거리는 $0$보다 크다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b27",
+          "lessonTitle": "직각삼각형의 외접원",
+          "covers": [
+            "m2-05-03-c8",
+            "m2-05-03-xc12"
+          ],
+          "label": "예제 2",
+          "problem": "$\\angle B=90^\\circ$인 직각삼각형 $ABC$에서 $\\overline{AC}=18\\,\\mathrm{cm}$이다. 외심 $O$에서 꼭짓점 $B$까지의 거리를 구하시오.",
+          "solution": "직각삼각형의 외심 $O$는 빗변의 중점이므로 외접원의 반지름은 빗변의 절반, 곧 $\\frac{1}{2}\\times18=9$이다.\n\n$\\overline{OB}$도 외접원의 반지름이므로 $\\overline{OA}=\\overline{OC}=\\overline{OB}=9\\,\\mathrm{cm}$이다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b28",
+          "lessonTitle": "직각삼각형의 외접원",
+          "covers": [
+            "m2-05-03-xc14",
+            "m2-05-03-c8"
+          ],
+          "label": "예제 3",
+          "problem": "외심 $O$가 변 $BC$ 위에 있는 삼각형 $ABC$에서 $\\overline{BC}=22\\,\\mathrm{cm}$이다. 이 삼각형은 어떤 삼각형인지 쓰고, $\\overline{OA}$의 길이를 구하시오.",
+          "solution": "외심이 한 변 위에 있으므로 직각삼각형이고, $\\overline{BC}$가 빗변이므로 $\\angle A=90^\\circ$이다.\n\n외심은 빗변의 중점이고 세 꼭짓점까지의 거리가 같으므로 $\\frac{1}{2}\\times22=11$, 곧 $\\overline{OA}=\\overline{OB}=\\overline{OC}=11\\,\\mathrm{cm}$이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b29",
+          "lessonTitle": "외심과 이등변삼각형",
+          "covers": [],
+          "n": 6,
+          "title": "외심과 이등변삼각형"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b30",
+          "lessonTitle": "외심과 이등변삼각형",
+          "covers": [],
+          "ref": "f5"
+        },
+        {
+          "kind": "box",
+          "blockId": "b31",
+          "lessonTitle": "외심과 이등변삼각형",
+          "covers": [
+            "m2-05-03-c9",
+            "m2-05-03-xc8",
+            "m2-05-03-xo10"
+          ],
+          "lines": [
+            "외심과 두 꼭짓점이 한 직선 위에 있지 않을 때, 세 점을 이어 만든 삼각형은 두 변이 반지름이므로 이등변삼각형이다.",
+            "외심이 안쪽에 있는 예각삼각형 $ABC$에서 $\\triangle OAB$, $\\triangle OBC$, $\\triangle OCA$는 모두 이등변삼각형이어서 각각 두 밑각이 같다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b32",
+          "lessonTitle": "외심과 이등변삼각형",
+          "covers": [
+            "m2-05-03-c9"
+          ],
+          "markdown": "직각삼각형에서는 외심과 빗변의 두 끝이 한 직선 위에 있어 삼각형이 생기지 않는다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b33",
+          "lessonTitle": "외심과 이등변삼각형",
+          "covers": [
+            "m2-05-03-xc9",
+            "m2-05-03-xo19"
+          ],
+          "markdown": "예각삼각형에서 세 밑각 $\\angle OAB$, $\\angle OBC$, $\\angle OCA$의 합은 $90^\\circ$이다. 삼각형 $ABC$의 세 내각에는 밑각이 두 번씩 들어가 그 두 배가 $180^\\circ$이기 때문이다. 세 밑각의 합을 $180^\\circ$로 쓰면 틀린다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b34",
+          "lessonTitle": "외심과 이등변삼각형",
+          "covers": [
+            "m2-05-03-xc17",
+            "m2-05-03-xc16"
+          ],
+          "markdown": "한 내각은 그 꼭짓점을 같이 쓰는 두 이등변삼각형의 밑각을 하나씩 더한 것이다. 둔각삼각형은 외심이 바깥에 있어 각이 이렇게 나뉘지 않으므로, 각을 구하기 전에 외심의 위치부터 확인한다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b35",
+          "lessonTitle": "외심과 이등변삼각형",
+          "covers": [
+            "m2-05-03-a2",
+            "m2-05-03-a3",
+            "m2-05-03-xc9",
+            "m2-05-03-xc17"
+          ],
+          "label": "예제 4",
+          "problem": "점 $O$는 예각삼각형 $ABC$의 외심이고 $\\angle OBC=28^\\circ$, $\\angle OAC=36^\\circ$이다. $\\angle OAB=x$일 때 $\\angle B$의 크기를 구하시오.",
+          "solution": "$\\overline{OB}=\\overline{OC}$이므로 $\\triangle OBC$는 이등변삼각형이고 $\\angle OCB=28^\\circ$이다. 같은 까닭으로 $\\angle OCA=36^\\circ$, $\\angle OBA=x$이다. $x$는 이등변삼각형 $\\triangle OAB$의 밑각이고 두 밑각이 같으면서 합이 $180^\\circ$보다 작으므로 $0^\\circ<x<90^\\circ$이다.\n\n세 내각에 밑각이 두 번씩 들어가므로 $2(x+28^\\circ+36^\\circ)=180^\\circ$, 곧 $x+28^\\circ+36^\\circ=90^\\circ$이고 $x=26^\\circ$이다. 따라서 $\\angle B=26^\\circ+28^\\circ=54^\\circ$이다. $x=180^\\circ-28^\\circ-36^\\circ=116^\\circ$는 범위 $0^\\circ<x<90^\\circ$를 벗어나므로, 세 밑각의 합을 $180^\\circ$로 쓰면 틀린다.\n\n확인 : $x=26^\\circ$는 $0^\\circ<x<90^\\circ$에 들고, $\\angle A=26^\\circ+36^\\circ=62^\\circ$, $\\angle C=28^\\circ+36^\\circ=64^\\circ$로 세 내각이 모두 $90^\\circ$보다 작아 예각삼각형이라는 조건에 맞고, $62^\\circ+54^\\circ+64^\\circ=180^\\circ$이다."
+        }
+      ],
+      "figureRequests": {
+        "f1": "평면 도형. 선분 하나와 그 수직이등분선. 【라벨로 적을 것】 선분의 두 끝 «$A$»(왼쪽), «$B$»(오른쪽), 중점 «$M$», 수직이등분선의 이름 «$l$»(직선 끝 가까이), 직선 $l$ 위의 점 «$P$». 【그리기용 수(라벨 없음)】 $\\overline{AB}$는 가로로 길이 $6$, $M$은 그 한가운데, $l$은 $M$을 지나는 세로 직선($\\overline{AB}$ 위아래로 뻗음), $P$는 $M$에서 위로 $4$인 자리. 선분 $\\overline{PA}$, $\\overline{PB}$를 실선으로 긋는다. 【표시】 $M$에 직각 표시, $\\overline{AM}$과 $\\overline{MB}$에 같은 길이 표시(짧은 금 하나씩). 길이의 수는 적지 않는다.",
+        "f2": "평면 도형. 예각삼각형 $ABC$와 그 외접원. 【라벨로 적을 것】 꼭짓점 «$A$»(위), «$B$»(왼쪽 아래), «$C$»(오른쪽 아래), 외심 «$O$», $\\overline{AB}$의 중점 «$M$». 【그리기용 수(라벨 없음)】 $B=(0,\\ 0)$, $C=(8,\\ 0)$, $A=(3,\\ 6)$인 예각삼각형. 두 변 $\\overline{AB}$, $\\overline{BC}$의 수직이등분선만 각 변의 중점을 지나도록 옅은 실선으로 긋고(삼각형 밖으로 조금 뻗음), 두 선이 한 점 $O=(4,\\ 1.75)$에서 만난다. $\\overline{AC}$의 수직이등분선과 $\\overline{AC}$의 중점은 그리지 않는다($\\overline{AC}$의 수직이등분선도 $O$를 지난다는 것은 설명에서 밝힐 결론이다). $O$를 중심으로 세 꼭짓점을 지나는 원을 실선으로. $\\overline{OA}$, $\\overline{OB}$, $\\overline{OC}$를 점선으로. 【표시】 $\\overline{AB}$, $\\overline{BC}$의 중점에 직각 표시, 중점 양쪽 반에 같은 길이 표시(변마다 금의 개수를 달리 — $\\overline{AB}$ 하나, $\\overline{BC}$ 둘). $\\overline{AC}$에는 표시하지 않는다. 길이 · 각의 수는 적지 않는다.",
+        "f3": "평면 도형 셋을 가로로 나란히. 칸 이름 «예각삼각형», «직각삼각형», «둔각삼각형»을 각 도형 아래에 적는다. 세 칸 모두 꼭짓점 «$A$», «$B$», «$C$», 외심 «$O$»(굵은 점), 외접원(실선), 세 변 $\\overline{AB}$, $\\overline{BC}$, $\\overline{CA}$의 수직이등분선(옅은 실선, 세 선 모두 $O$를 지나고 그 변의 중점과 $O$ 너머로 조금 뻗음 — 직각삼각형에서는 $\\overline{CA}$의 중점이 곧 $O$이다). 【그리기용 수(라벨 없음)】 예각삼각형: $B=(0,\\ 0)$, $C=(8,\\ 0)$, $A=(3,\\ 6)$, $O=(4,\\ 1.75)$(안쪽). 직각삼각형: $B=(0,\\ 0)$, $C=(8,\\ 0)$, $A=(0,\\ 6)$, $\\angle B$가 직각, $O=(4,\\ 3)$은 빗변 $\\overline{AC}$의 중점. 둔각삼각형: $B=(0,\\ 0)$, $C=(8,\\ 0)$, $A=(-2,\\ 3)$, $\\angle B$가 둔각, $O=\\left(4,\\ \\frac{29}{6}\\right)$은 변 $\\overline{AC}$의 바깥쪽(꼭짓점 $B$와 반대쪽). 세 칸의 축척은 같게. 【표시】 직각삼각형의 $B$에 직각 표시. 그 밖의 수 · 각 라벨 없음.",
+        "f4": "평면 도형. $\\angle B=90^\\circ$인 직각삼각형 $ABC$와 그 외접원. 【라벨로 적을 것】 꼭짓점 «$A$»(위), «$B$»(왼쪽 아래, 직각), «$C$»(오른쪽 아래), 빗변 $\\overline{AC}$ 옆에 «$18\\,\\mathrm{cm}$», 빗변의 중점에 외심 «$O$»(굵은 점). 【그리기용 수(라벨 없음)】 $B=(0,\\ 0)$, $A=(0,\\ 6)$, $C=(8,\\ 0)$(두 변의 비 $3:4$), $O=(4,\\ 3)$. $O$를 중심으로 세 꼭짓점을 지나는 원을 실선으로. $\\overline{OB}$를 점선으로. 【표시】 $B$에 직각 표시, $\\overline{AO}$와 $\\overline{OC}$에 같은 길이 표시(짧은 금 하나씩). $\\overline{OB}$의 길이는 적지 않는다(묻는 값이다).",
+        "f5": "평면 도형. 예각삼각형 $ABC$와 그 안쪽의 외심 $O$. 【라벨로 적을 것】 꼭짓점 «$A$»(위), «$B$»(왼쪽 아래), «$C$»(오른쪽 아래), 외심 «$O$». 각 라벨 셋: $\\angle OBC$(꼭짓점 $B$에서 $\\overline{BO}$와 $\\overline{BC}$ 사이)에 «$28^\\circ$», $\\angle OAC$(꼭짓점 $A$에서 $\\overline{AO}$와 $\\overline{AC}$ 사이)에 «$36^\\circ$», $\\angle OAB$(꼭짓점 $A$에서 $\\overline{AO}$와 $\\overline{AB}$ 사이)에 «$x$». 【그리기용 수(라벨 없음)】 $B=(0,\\ 0)$, $C=(10,\\ 0)$, $A=(5.98,\\ 8.24)$, $O=(5,\\ 2.66)$($\\angle A=62^\\circ$, $\\angle B=54^\\circ$, $\\angle C=64^\\circ$인 모양). $\\overline{OA}$, $\\overline{OB}$, $\\overline{OC}$를 실선으로. 외접원은 그리지 않는다. 【표시】 위 세 각에만 호 표시. $\\angle B$ 전체와 나머지 각의 크기는 적지 않는다(묻는 값이다)."
+      }
     }
   }
 }
