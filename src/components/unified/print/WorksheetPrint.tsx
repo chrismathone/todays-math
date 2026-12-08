@@ -96,12 +96,14 @@ export function WorksheetPrint({
   const Template = TEMPLATE_COMPONENTS[options.template];
   const questions = useMeasuredPages(Template, problems, options, meta);
   const hasEnglish = problems.some((problem) => problem.variant.english);
-  // 오늘 영어 «문제 추출» 문항에는 정답이 없다 — 그것만 있는 지면은 정답 · 해설 쪽을 만들지 않는다(2026-12-08).
+  // 오늘 영어 «문제 추출» 문항 — 해설을 만든 문항이 하나도 없으면 정답 · 해설 쪽을 만들지 않는다(2026-12-08 · 해설 생성 전에는
+  // 정답이 없다). 하나라도 있으면 수학과 같은 정답지(빠른 채점표 + «정답과 해설»)를 만들고 해설 글만 영어 렌더러가 그린다.
   const showAnswers =
     options.showAnswers &&
     !(
       problems.length > 0 &&
-      problems.every((problem) => problem.variant.englishExtract)
+      problems.every((problem) => problem.variant.englishExtract) &&
+      !problems.some((problem) => problem.variant.englishExtract?.solution)
     );
   const englishAnswers = useMeasuredPages(
     EnglishAnswerPage,

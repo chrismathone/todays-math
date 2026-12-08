@@ -1,12 +1,13 @@
 /**
- * 오늘 영어 «문제 추출» API 둘(`/api/english/extract/page` · `/read`)의 HTTP 틀 — 수학 «문제 추출»
+ * 오늘 영어 «문제 추출» API 셋(`/api/english/extract/page` · `/read` · `/solution`)의 HTTP 틀 — 수학 «문제 추출»
  * (`/api/studio/ai` · `src/lib/studio-ai/handler.ts`)과 같은 꼴이다.
  *
  * 순서: 로그인 401 · 역할 · 같은 출처 403(`authorizeStudio` — 수학과 같은 함수) → 메뉴 403(«문제 추출» `studio` —
  *       관문 `accountRouteAllowed` 와 같은 규칙 `englishRouteAllowed`) → JSON 아님 415 → 본문 상한 413 → 동시 상한 429 →
  *       계약 위반 400 → 모델 → 응답도 계약 스키마로 확인해 낸다. 감사는 수학과 같은 `ai.execute`.
- * 동시 상한은 한 사람 둘 · 서버 한 대 여덟 — 영어 라우트 둘이 같이 센다(수학의 셈과는 따로).
- * 실패는 까닭을 갈라 D-08 문구로(아래 `failure`). 서버 안에서 다시 묻지 않는다 — 다시 시도는 화면의 몫이다.
+ * 동시 상한은 한 사람 둘 · 서버 한 대 여덟 — 영어 라우트 셋이 같이 센다(수학의 셈과는 따로).
+ * 실패는 까닭을 갈라 D-08 문구로(아래 `failure`). 처리기는 다시 묻지 않는다 — 다시 시도는 화면의 몫이다(해설만 못 읽은 답을
+ * 서버 함수가 한 번 더 묻는다 — `run.server.ts`).
  * 응답의 실패 꼴은 수학과 같은 `{ error: "문구" }` — 화면이 수학의 읽기(`readAiJson`)를 그대로 쓴다.
  */
 import "server-only";
@@ -34,7 +35,10 @@ import {
 
 import { EnglishExtractImageError } from "./labels.server";
 import { EnglishExtractUnreadableError } from "./modelJson";
-import { EnglishExtractConfigError } from "./run.server";
+import {
+  EnglishExtractConfigError,
+  EnglishExtractNeedsImageError,
+} from "./run.server";
 
 /** 처리기의 시간 한도 — 수학과 같다(경로 상한 300초 안) */
 const DEADLINE_MS = 240_000;
@@ -46,6 +50,8 @@ export const ENGLISH_EXTRACT_MESSAGES = {
   notJson: "JSON 요청이 필요합니다.",
   badRequest: "그림과 요청 내용을 확인해 주세요.",
   badImage: "그림을 읽지 못했습니다.",
+  needsImage:
+    "그림이 필요한 문항입니다. 지금 해설 모델은 그림을 받지 않아 해설을 만들지 않았습니다.",
   tooMany: "진행 중인 AI 작업이 끝나면 다시 시도해 주세요.",
   notConfigured: "AI 연결이 설정되지 않았습니다.",
   upstreamBusy: "AI 서버가 응답하지 않습니다. 잠시 후 다시 시도해 주세요.",
@@ -116,6 +122,8 @@ function failure(
     return fail(ENGLISH_EXTRACT_MESSAGES.badImage, 400);
   if (error instanceof EnglishExtractConfigError)
     return fail(ENGLISH_EXTRACT_MESSAGES.notConfigured, 503);
+  if (error instanceof EnglishExtractNeedsImageError)
+    return fail(ENGLISH_EXTRACT_MESSAGES.needsImage, 422);
   if (error instanceof EnglishExtractUnreadableError) return fail(failed, 502);
   if (upstream) {
     if (upstream.status === 429)
@@ -143,11 +151,11 @@ function failure(
 }
 
 export interface EnglishExtractRouteSpec<Input, Output> {
-  /** 오류 기록의 action — `english-extract-page` · `english-extract-read` */
+  /** 오류 기록의 action — `english-extract-page` · `english-extract-read` · `english-extract-solution` */
   action: string;
   request: ZodType<Input>;
   response: ZodType<Output>;
-  /** 읽기 실패(502) 문구 */
+  /** 못 읽음(502) 문구 */
   failed: string;
   run: (input: Input, signal: AbortSignal) => Promise<Output>;
 }

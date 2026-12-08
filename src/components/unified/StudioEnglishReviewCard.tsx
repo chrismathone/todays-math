@@ -8,7 +8,11 @@
  *  - 문항 칸 — 발문 · 배점 · 주어진 문장 · 지문 · 각주 · 보기 ①~⑤(표 보기는 머리줄 + 칸) · 도표 설명.
  *  - 읽기 보기는 `<u>…</u>` 만 밑줄로(`EnglishUnderlineText`), 다른 꺾쇠는 글자 그대로 — HTML 로 넣지 않는다.
  *    빈칸 `_____` · `(   )` · `[x/y]` · 문단 사이 빈 줄 · 대화 줄바꿈은 그대로(`white-space: pre-wrap`).
- *  - 수학 칸(LaTeX · 정답 · 해설 · 난이도)은 없다. 도형은 수학 카드와 같다(2026-12-08 «필요한건 당겨써야지») — 그림을 눌러
+ *  - 정답 · 해설(2026-12-08 «영어도 전체 해설 생성») — 수학 카드의 «정답» · «해설» 자리에 정답 · 해석 · 해설 · 오답 풀이 · 어휘,
+ *    머리의 해석 · 어휘는 «같이 쓰는 머리» 상자 아래 한 번. 바닥의 «해설 생성 / 해설 다시 생성»은 수학 카드와 같은 자리 · 같은
+ *    잠금. 읽은 칸을 고쳐 글이 바뀌면 «해설 다시 생성 필요»(해설은 지우지 않는다). 글은 KaTeX 로 그리지 않는다(글자 그대로).
+ *    유형명(`kind`)은 보이지 않는다(데이터에만).
+ *  - 수학 칸(LaTeX · 난이도)은 없다. 도형은 수학 카드와 같다(2026-12-08 «필요한건 당겨써야지») — 그림을 눌러
  *    도형 편집기 · «도형 N개» 칸의 SVG 생성 · 진행 · 실패. 그림 자리는 지면처럼 주어진 문장과 지문 사이다. «그림 다시 찾기»만
  *    없다(이어 붙인 크롭 위의 자리는 쪽으로 못 돌린다 — 영어 도형은 쪽 인식 · ② «도형 추가»가 정한다).
  *  - 바닥의 «출력»(원본 이미지 · 인식한 텍스트)과 «담음 · 반영 전 · 반영»은 수학 카드와 같은 자리(④ — 2026-12-08). 지금 조각을 다
@@ -17,8 +21,11 @@
 import { useMemo, useState, type ReactNode } from "react";
 
 import type {
+  EnglishExtractDistractor,
   EnglishExtractGroupFields,
+  EnglishExtractHeadSolution,
   EnglishExtractQuestionFields,
+  EnglishExtractVocabulary,
 } from "@/contracts/englishExtract.contract";
 import { EnglishUnderlineText } from "@/components/english/EnglishPromptText";
 import AutoGrowTextarea from "@/components/ui/AutoGrowTextarea";
@@ -27,7 +34,22 @@ import {
   studioEnglishTitle,
   studioEnglishPartsSignature,
 } from "./studioEnglishExtract";
-import type { StudioEnglishHeadRead } from "./studioEnglishExtract";
+import type {
+  StudioEnglishHeadRead,
+  StudioEnglishHeadSolution,
+} from "./studioEnglishExtract";
+import {
+  studioEnglishHeadSolutionDraft,
+  studioEnglishHeadSolutionFromDraft,
+  studioEnglishHeadSolutionState,
+  studioEnglishSolutionBasis,
+  studioEnglishSolutionDraft,
+  studioEnglishSolutionFromDraft,
+  studioEnglishSolutionInput,
+  studioEnglishSolutionState,
+  type StudioEnglishHeadSolutionDraft,
+  type StudioEnglishSolutionDraft,
+} from "./studioEnglishSolution";
 import {
   studioEnglishCropHeads,
   studioEnglishCropReadState,
@@ -87,6 +109,14 @@ export interface StudioReviewEnglish {
     fields: EnglishExtractGroupFields,
     parts: readonly StudioEnglishPart[],
   ) => void;
+  /** 머리 열쇠마다 만든 해석 · 어휘(영어 작업의 `headSolutions` — ③ 해설) */
+  headSolutions?: Readonly<Record<string, StudioEnglishHeadSolution>>;
+  /** 머리 해석 · 어휘를 손으로 고쳤다 — 지금 머리 글(`fields` — 없으면 만든 때 그대로)을 본 것으로 적는다 */
+  onSaveHeadSolution?: (
+    key: string,
+    solution: EnglishExtractHeadSolution,
+    fields: EnglishExtractGroupFields | undefined,
+  ) => void;
   /**
    * 도형 다시 그리기 · 편집을 보낼 수 있나(`useStudioAi().figureAvailable`) — 영어 읽기(`available`)와 길이 다르다:
    * 도형은 수학과 같은 AI 연결로 간다.
@@ -128,6 +158,50 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
       <strong>{label}</strong>
       {children}
     </div>
+  );
+}
+
+/** 우리말 해석 · 해설 — 글자 그대로(줄바꿈 · 괄호 표기 «(→ 바른 말)» 를 지킨다). KaTeX 를 타지 않는다. */
+function PlainText({ text }: { text: string }) {
+  return <div className={styles.englishText}>{text}</div>;
+}
+
+const vocabularyText = (vocabulary: readonly EnglishExtractVocabulary[]) =>
+  vocabulary.map((item) => `${item.term} ${item.meaning}`.trim()).join("\n");
+const distractorText = (distractors: readonly EnglishExtractDistractor[]) =>
+  distractors.map((item) => `${item.mark} ${item.reason}`.trim()).join("\n");
+
+/** 머리의 해석 · 어휘 — 머리 상자 아래 한 번 */
+function HeadSolution({
+  solution,
+  stale,
+}: {
+  solution: EnglishExtractHeadSolution;
+  stale: boolean;
+}) {
+  return (
+    <>
+      {stale && (
+        <p className={styles.warning}>
+          해설 다시 생성 필요 — 머리 글이 바뀌었습니다.
+        </p>
+      )}
+      {solution.translation.trim() && (
+        <Field label="공통 지문 해석">
+          <PlainText text={solution.translation} />
+        </Field>
+      )}
+      {solution.vocabulary.length > 0 && (
+        <Field label="공통 지문 어휘">
+          <PlainText text={vocabularyText(solution.vocabulary)} />
+        </Field>
+      )}
+      {solution.warnings.map((warning, index) => (
+        <p className={styles.warning} key={index}>
+          {warning}
+        </p>
+      ))}
+    </>
   );
 }
 
@@ -298,6 +372,21 @@ export default function StudioEnglishReviewCard({
   >({});
   const [base, setBase] = useState<EditBase | null>(null);
   const [arrived, setArrived] = useState(false);
+  // ③ 해설 — 정답 · 해석 · 해설 · 오답 풀이 · 어휘, 머리마다 해석 · 어휘
+  const solution = crop.englishSolution;
+  const solutionState = studioEnglishSolutionState(crop, review.heads);
+  const solutionInput = studioEnglishSolutionInput(crop, review.heads);
+  const [solutionDraft, setSolutionDraft] =
+    useState<StudioEnglishSolutionDraft>(() =>
+      studioEnglishSolutionDraft(crop.answer, solution),
+    );
+  const [headSolutionDrafts, setHeadSolutionDrafts] = useState<
+    Record<string, StudioEnglishHeadSolutionDraft>
+  >({});
+  const [solutionOrigin, setSolutionOrigin] = useState<{
+    question: string;
+    heads: Record<string, string>;
+  } | null>(null);
   const jobs = allJobs.filter((job) => job.cropId === crop.id);
   const activeJob = jobs.find((job) =>
     ["queued", "running"].includes(job.state),
@@ -373,6 +462,30 @@ export default function StudioEnglishReviewCard({
     );
     setDraft(questionDraft);
     setHeadDrafts(drafts);
+    const solutionNow = studioEnglishSolutionDraft(crop.answer, solution);
+    const headSolutionsNow = Object.fromEntries(
+      heads.flatMap((head) =>
+        review.headSolutions?.[head.key]
+          ? [
+              [
+                head.key,
+                studioEnglishHeadSolutionDraft(review.headSolutions[head.key]),
+              ],
+            ]
+          : [],
+      ),
+    );
+    setSolutionDraft(solutionNow);
+    setHeadSolutionDrafts(headSolutionsNow);
+    setSolutionOrigin({
+      question: JSON.stringify(solutionNow),
+      heads: Object.fromEntries(
+        Object.entries(headSolutionsNow).map(([key, value]) => [
+          key,
+          JSON.stringify(value),
+        ]),
+      ),
+    });
     setBase({
       origin: {
         question: JSON.stringify(questionDraft),
@@ -392,6 +505,7 @@ export default function StudioEnglishReviewCard({
     setEditing(false);
     setArrived(false);
     setBase(null);
+    setSolutionOrigin(null);
   };
   const saveEdit = () => {
     const next = studioEnglishQuestionFromDraft(draft, fields);
@@ -415,32 +529,96 @@ export default function StudioEnglishReviewCard({
       setArrived(true);
       return;
     }
+    // 해설 칸 — 고친 것만. 손으로 고친 해설은 지금 읽은 글(이번에 고친 글 포함)을 본 것으로 적는다
+    const solutionChanged =
+      solutionOrigin !== null &&
+      JSON.stringify(solutionDraft) !== solutionOrigin.question;
+    const changedHeadSolutions = heads.filter(
+      (head) =>
+        solutionOrigin !== null &&
+        headSolutionDrafts[head.key] &&
+        JSON.stringify(headSolutionDrafts[head.key]) !==
+          solutionOrigin.heads[head.key],
+    );
     for (const head of changedHeads)
       review.onSaveHead(
         head.key,
         studioEnglishHeadFromDraft(headDrafts[head.key], head.read?.fields),
         head.parts,
       );
-    if (questionChanged) {
+    for (const head of changedHeadSolutions)
+      review.onSaveHeadSolution?.(
+        head.key,
+        studioEnglishHeadSolutionFromDraft(
+          headSolutionDrafts[head.key],
+          review.headSolutions?.[head.key],
+        ),
+        changedHeads.includes(head)
+          ? studioEnglishHeadFromDraft(headDrafts[head.key], head.read?.fields)
+          : head.read?.fields,
+      );
+    const readNow = questionChanged
+      ? {
+          fields: next,
+          parts: studioEnglishPartsSignature(
+            studioEnglishReadBundle(english).own,
+          ),
+          edited: true as const,
+        }
+      : english.read;
+    const solutionPatch = solutionChanged
+      ? studioEnglishSolutionFromDraft(
+          solutionDraft,
+          solution,
+          // 이번에 고친 읽은 칸(문항 · 머리)까지 넣은 지문
+          readNow && solutionInput
+            ? studioEnglishSolutionBasis({
+                question: readNow.fields,
+                heads: solutionInput.heads.map((head) => {
+                  const edited = changedHeads.find(
+                    (item) => item.key === head.key,
+                  );
+                  return edited
+                    ? {
+                        key: head.key,
+                        fields: studioEnglishHeadFromDraft(
+                          headDrafts[head.key],
+                          edited.read?.fields,
+                        ),
+                      }
+                    : head;
+                }),
+              })
+            : (solution?.basis ?? ""),
+        )
+      : null;
+    if (questionChanged || solutionPatch) {
       onSelect(crop.id);
       onUpdate(crop.id, {
-        english: {
-          ...english,
-          // 고친 칸은 지금 본문 조각을 읽은 것으로, 손으로 고친 것으로 적는다 — 자동 읽기가 덮지 않는다
-          read: {
-            fields: next,
-            parts: studioEnglishPartsSignature(
-              studioEnglishReadBundle(english).own,
-            ),
-            edited: true,
-          },
-        },
+        ...(questionChanged
+          ? {
+              english: {
+                ...english,
+                // 고친 칸은 지금 본문 조각을 읽은 것으로, 손으로 고친 것으로 적는다 — 자동 읽기가 덮지 않는다
+                read: readNow,
+              },
+            }
+          : {}),
+        ...(solutionPatch ?? {}),
       });
     }
     closeEdit();
   };
   const setHead = (key: string, patch: Partial<StudioEnglishHeadDraft>) =>
     setHeadDrafts((previous) => ({
+      ...previous,
+      [key]: { ...previous[key], ...patch },
+    }));
+  const setHeadSolution = (
+    key: string,
+    patch: Partial<StudioEnglishHeadSolutionDraft>,
+  ) =>
+    setHeadSolutionDrafts((previous) => ({
       ...previous,
       [key]: { ...previous[key], ...patch },
     }));
@@ -580,9 +758,48 @@ export default function StudioEnglishReviewCard({
                   }
                 />
               </label>
+              {headSolutionDrafts[head.key] && (
+                <>
+                  <label>
+                    공통 지문 해석
+                    <AutoGrowTextarea
+                      value={headSolutionDrafts[head.key].translation}
+                      onChange={(event) =>
+                        setHeadSolution(head.key, {
+                          translation: event.target.value,
+                        })
+                      }
+                    />
+                  </label>
+                  <label>
+                    공통 지문 어휘 (줄마다 하나 · 낱말 뜻)
+                    <AutoGrowTextarea
+                      value={headSolutionDrafts[head.key].vocabulary}
+                      onChange={(event) =>
+                        setHeadSolution(head.key, {
+                          vocabulary: event.target.value,
+                        })
+                      }
+                    />
+                  </label>
+                </>
+              )}
             </div>
           ) : head.read ? (
-            <HeadFields fields={head.read.fields} />
+            <>
+              <HeadFields fields={head.read.fields} />
+              {review.headSolutions?.[head.key] && (
+                <HeadSolution
+                  solution={review.headSolutions[head.key]}
+                  stale={
+                    studioEnglishHeadSolutionState(
+                      review.headSolutions[head.key],
+                      head.read.fields,
+                    ) === "stale"
+                  }
+                />
+              )}
+            </>
           ) : (
             <p className={styles.muted}>아직 읽지 않았습니다.</p>
           )}
@@ -684,6 +901,67 @@ export default function StudioEnglishReviewCard({
               }
             />
           </label>
+          {/* 수학 카드의 «정답» · «풀이» 칸 자리 — 해설지의 칸 차례 그대로 */}
+          <label>
+            정답
+            <AutoGrowTextarea
+              value={solutionDraft.answer}
+              onChange={(event) =>
+                setSolutionDraft((previous) => ({
+                  ...previous,
+                  answer: event.target.value,
+                }))
+              }
+            />
+          </label>
+          <label>
+            해석
+            <AutoGrowTextarea
+              value={solutionDraft.translation}
+              onChange={(event) =>
+                setSolutionDraft((previous) => ({
+                  ...previous,
+                  translation: event.target.value,
+                }))
+              }
+            />
+          </label>
+          <label>
+            해설
+            <AutoGrowTextarea
+              value={solutionDraft.explanation}
+              onChange={(event) =>
+                setSolutionDraft((previous) => ({
+                  ...previous,
+                  explanation: event.target.value,
+                }))
+              }
+            />
+          </label>
+          <label>
+            오답 풀이 (줄마다 하나 · 번호 까닭)
+            <AutoGrowTextarea
+              value={solutionDraft.distractors}
+              onChange={(event) =>
+                setSolutionDraft((previous) => ({
+                  ...previous,
+                  distractors: event.target.value,
+                }))
+              }
+            />
+          </label>
+          <label>
+            어휘 (줄마다 하나 · 낱말 뜻)
+            <AutoGrowTextarea
+              value={solutionDraft.vocabulary}
+              onChange={(event) =>
+                setSolutionDraft((previous) => ({
+                  ...previous,
+                  vocabulary: event.target.value,
+                }))
+              }
+            />
+          </label>
         </div>
       ) : fields ? (
         <QuestionFields fields={fields} figures={figureDisplay} />
@@ -766,6 +1044,46 @@ export default function StudioEnglishReviewCard({
             : null}
         </div>
       ) : null}
+      {/* 수학 카드의 «정답» · «해설» 자리 — 해설지의 칸 차례(정답 → 해석 → 해설 → 오답 풀이 → 어휘). 유형명은 보이지 않는다. */}
+      {!editing && solutionState === "stale" && !busy && (
+        <p className={styles.warning}>
+          해설 다시 생성 필요 — 읽은 글이 바뀌었습니다.
+        </p>
+      )}
+      {!editing && crop.answer.trim() && (
+        <Field label="정답">
+          <PlainText text={crop.answer} />
+        </Field>
+      )}
+      {!editing && solution && (
+        <>
+          {solution.translation.trim() && (
+            <Field label="해석">
+              <PlainText text={solution.translation} />
+            </Field>
+          )}
+          {solution.explanation.trim() && (
+            <Field label="해설">
+              <PlainText text={solution.explanation} />
+            </Field>
+          )}
+          {solution.distractors.length > 0 && (
+            <Field label="오답 풀이">
+              <PlainText text={distractorText(solution.distractors)} />
+            </Field>
+          )}
+          {solution.vocabulary.length > 0 && (
+            <Field label="어휘">
+              <PlainText text={vocabularyText(solution.vocabulary)} />
+            </Field>
+          )}
+          {solution.warnings.map((warning, index) => (
+            <p className={styles.warning} key={`solution-${index}`}>
+              {warning}
+            </p>
+          ))}
+        </>
+      )}
       {/* 모델이 «읽기 어려웠던 곳»으로 적은 줄 — 수학 경고 줄 꼴. 머리의 경고는 머리 칸 안에 있다. */}
       {!editing &&
         (fields?.warnings ?? []).map((warning, index) => (
@@ -793,6 +1111,15 @@ export default function StudioEnglishReviewCard({
             </option>
           </select>
         </label>
+        {/* 수학 카드와 같은 자리 · 같은 잠금 — 지금 조각을 다 읽은 문항만(수학 «내용이 있어야») */}
+        <button
+          type="button"
+          disabled={!available || busy || editing || locked || !solutionInput}
+          title={lockTitle}
+          onClick={() => onRun("solution", [crop.id])}
+        >
+          {solution ? "해설 다시 생성" : "해설 생성"}
+        </button>
         {locked && <span className={styles.lockNote}>{LOCKED_HINT}</span>}
         <button
           type="button"

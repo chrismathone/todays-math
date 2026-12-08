@@ -6,10 +6,15 @@
  * 발문 · 보기), 주어진 문장 상자, 표 보기(머리줄 (A)(B)), 빈칸 · 고르기 표기, (A)(B) 문단 · 대화 줄바꿈, 그림 모드 문항,
  * 다시 그린 도표가 든 글 모드 문항(2026-12-08 — 수학 도형 경로 · print-check `english-extract-figures`).
  * 배점은 데이터에만 있다(지면에 안 찍힌다).
+ *
+ * 정답 · 해설(2026-12-08 «영어도 전체 해설 생성» · print-check `english-extract-answer-20261208`)은 `withEnglishExtractSolutions`
+ * 가 붙인다 — 견본 화면은 해설이 붙은 판을 담는다(«정답 · 해설지 포함»을 켜면 정답지가 선다). 해석 · 해설도 지어낸 글이다.
  */
 import type {
   EnglishExtractGroupFields,
+  EnglishExtractHeadSolution,
   EnglishExtractQuestionFields,
+  EnglishExtractSolution,
 } from "@/contracts/englishExtract.contract";
 import type {
   StudioEnglishExtract,
@@ -213,4 +218,135 @@ export function englishExtractFigureSample(): StudioProblem[] {
       }),
     }),
   ];
+}
+
+/** 머리 [3~4] 의 해석 · 어휘 — 각주(torch)에 있는 낱말은 어휘에 넣지 않는다. */
+const HEAD_SOLUTION: EnglishExtractHeadSolution = {
+  translation:
+    "사자들은 (a) 움직이는 횃불 가까이에는 오려 하지 않았기 때문에 농장에서 멀리 떨어져 있었다. " +
+    "한 소년이 울타리를 따라 깜빡이는 불빛을 달았고, 소들은 마침내 안전해졌다.\n\n" +
+    "그의 이웃들은 곧 자기 농장에도 같은 불빛을 만들어 달라고 그에게 부탁했다.",
+  vocabulary: [
+    { term: "blinking", meaning: "깜빡이는" },
+    { term: "fence", meaning: "울타리" },
+    { term: "at last", meaning: "마침내" },
+  ],
+  warnings: [],
+};
+
+const solution = (
+  patch: Partial<EnglishExtractSolution> &
+    Pick<EnglishExtractSolution, "answer">,
+): EnglishExtractSolution => ({
+  kind: "",
+  translation: "",
+  explanation: "",
+  evidence: [],
+  distractors: [],
+  vocabulary: [],
+  warnings: [],
+  ...patch,
+});
+
+/** 견본 문항 id → 지어낸 정답 · 해설. `$15` · `<u>` 가 글자 그대로 나가는지 같이 본다. */
+const SOLUTIONS: Record<string, EnglishExtractSolution> = {
+  "sample-3": solution({
+    answer: "②",
+    kind: "내용 일치",
+    explanation:
+      "발문의 <u>NOT</u> 에 맞춰 글과 어긋나는 보기를 찾는다. 불빛 하나의 값($15)은 글에 나오지 않는다. " +
+      "따라서 글의 내용과 일치하지 않는 것은 ②이다.",
+    evidence: ["A boy set up blinking lights along the fence"],
+    distractors: [
+      { mark: "①", reason: "울타리를 따라 깜빡이는 불빛을 달았다고 했다." },
+      { mark: "④", reason: "불빛을 단 뒤 소들이 마침내 안전해졌다고 했다." },
+      { mark: "⑤", reason: "이웃들이 같은 불빛을 만들어 달라고 부탁했다." },
+    ],
+    vocabulary: [{ term: "according to", meaning: "~에 따르면" }],
+  }),
+  "sample-4": solution({
+    answer: "②",
+    kind: "요약문 완성",
+    translation:
+      "움직이는 불빛은 사자들을 (A) 떠나게 했고, 농장은 (B) 안전해졌다.",
+    explanation:
+      "사자들은 움직이는 횃불 가까이에 오지 않았고, 불빛을 단 뒤 소들이 안전해졌다. " +
+      "(A)에는 leave, (B)에는 safe 가 들어가야 하므로 가장 적절한 것은 ②이다.",
+    distractors: [
+      {
+        mark: "①",
+        reason: "rise(오르다)는 사자들이 물러난 내용과 맞지 않는다.",
+      },
+      { mark: "③", reason: "stay(머무르다)는 사자들이 떠난 내용과 반대다." },
+      { mark: "④", reason: "noisy(시끄러운)는 안전해진 결과와 맞지 않는다." },
+      { mark: "⑤", reason: "rise · noisy 둘 다 글과 맞지 않는다." },
+    ],
+    vocabulary: [
+      { term: "calm", meaning: "고요한" },
+      { term: "noisy", meaning: "시끄러운" },
+    ],
+  }),
+  "sample-5": solution({
+    answer: "①",
+    kind: "글의 순서",
+    translation:
+      "두 친구가 방과 후에 역에서 만났다.\n" +
+      "(A) 첫 문단은 여기서 시작하고, 여기서 끝난다.\n" +
+      "(B) W: 안녕. / M: 안녕. / W: ( ① ) 표는 가져왔니?",
+    explanation:
+      "주어진 글에서 두 친구가 만났으므로, 만난 장면을 잇는 (A)가 먼저 오고 둘의 대화인 (B)가 뒤에 온다. " +
+      "따라서 가장 적절한 것은 ①이다.",
+    distractors: [
+      {
+        mark: "②",
+        reason: "(B)의 대화는 만난 뒤의 일이라 (A)보다 앞설 수 없다.",
+      },
+    ],
+    vocabulary: [{ term: "station", meaning: "역" }],
+  }),
+  "sample-19": solution({
+    answer: "③",
+    kind: "도표",
+    explanation:
+      "도표에서 2021년의 읽기 시간은 2020년보다 줄었다. 따라서 도표의 내용과 일치하지 않는 것은 ③이다.",
+  }),
+  "sample-25": solution({
+    answer: "⑤",
+    kind: "도표",
+    translation:
+      "위 도표는 2019년부터 2021년까지 학생들의 주간 읽기 시간을 보여 준다.",
+    explanation:
+      "2019년의 읽기 시간(100)은 2020년(130)보다 적다. 따라서 도표의 내용과 일치하지 않는 것은 ⑤이다.",
+    distractors: [
+      { mark: "①", reason: "2019년 100에서 2020년 130으로 늘었다." },
+      { mark: "②", reason: "2020년이 130으로 가장 높다." },
+      { mark: "③", reason: "2020년 130에서 2021년 70으로 줄었다." },
+      { mark: "④", reason: "2021년 70은 2019년 100보다 낮다." },
+    ],
+    vocabulary: [{ term: "weekly", meaning: "주간의" }],
+  }),
+};
+
+/**
+ * 견본 문항에 정답 · 해설을 붙인다 — 작업실이 담는 꼴 그대로(정답은 겉칸 `answer` 와 `englishExtract.solution.answer`,
+ * 머리 해석은 머리마다 `solution`). 해설이 없는 id 는 그대로 둔다.
+ */
+export function withEnglishExtractSolutions(
+  problems: readonly StudioProblem[],
+): StudioProblem[] {
+  return problems.map((item) => {
+    const made = SOLUTIONS[item.id];
+    if (!made || !item.englishExtract) return item;
+    return {
+      ...item,
+      answer: made.answer,
+      englishExtract: {
+        ...item.englishExtract,
+        heads: item.englishExtract.heads.map((head) =>
+          head.key === HEAD_KEY ? { ...head, solution: HEAD_SOLUTION } : head,
+        ),
+        solution: made,
+      },
+    };
+  });
 }

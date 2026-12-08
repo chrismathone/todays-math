@@ -210,6 +210,7 @@ export function useStudioAi({
   onRotatePage,
   pageRecognizer,
   cropReader,
+  cropSolver,
 }: {
   crops: StudioCrop[];
   setCrops: Dispatch<SetStateAction<StudioCrop[]>>;
@@ -229,6 +230,12 @@ export function useStudioAi({
   pageRecognizer?: StudioAiPageRecognizer;
   /** 넘기면 «문자 인식»(`ocr`)을 이것이 맡는다(`StudioAiCropReader`). 수학은 넘기지 않는다. */
   cropReader?: StudioAiCropReader;
+  /**
+   * 넘기면 «해설 생성»(`solution`)을 이것이 맡는다 — 영어판(2026-12-08 «영어도 전체 해설 생성»). 꼴 · 규칙은 `cropReader` 와
+   * 같다(고침 함수면 넣을 때의 크롭에 맞춰 부르고, 바뀐 칸이 있으면 검수를 풀고 판을 올린다). 읽기의 뜻(`mode`)은 쓰지 않는다.
+   * 수학은 넘기지 않는다.
+   */
+  cropSolver?: StudioAiCropReader;
 }) {
   const ai = useDevAi();
   const [queue] = useState(() => new StudioAiQueue());
@@ -248,7 +255,10 @@ export function useStudioAi({
     ["ready", "unverified"].includes(provider.status),
   );
   const available =
-    Boolean(pageRecognizer) || Boolean(cropReader) || figureAvailable;
+    Boolean(pageRecognizer) ||
+    Boolean(cropReader) ||
+    Boolean(cropSolver) ||
+    figureAvailable;
   const figureAi = useStudioFigureAi({
     crops,
     setCrops,
@@ -281,6 +291,7 @@ export function useStudioAi({
     onRotatePage,
     pageRecognizer,
     cropReader,
+    cropSolver,
   });
   useLayoutEffect(() => {
     latest.current = {
@@ -292,6 +303,7 @@ export function useStudioAi({
       onRotatePage,
       pageRecognizer,
       cropReader,
+      cropSolver,
     };
     for (const { entry, owned } of pendingRotations.current.splice(0)) {
       if (
@@ -1029,7 +1041,13 @@ export function useStudioAi({
       )
         ? { ...patch, reviewed: false, revision: (current.revision ?? 0) + 1 }
         : patch;
-    const reader = job.action === "ocr" ? latest.current.cropReader : undefined;
+    // 맡긴 길 — 영어판의 «문자 인식»은 `cropReader`, «해설 생성»은 `cropSolver`(수학은 둘 다 없다)
+    const reader =
+      job.action === "ocr"
+        ? latest.current.cropReader
+        : job.action === "solution"
+          ? latest.current.cropSolver
+          : undefined;
     try {
       if (stale()) return;
       if (reader) {

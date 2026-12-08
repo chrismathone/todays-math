@@ -133,6 +133,19 @@ import {
   studioEnglishExtractProblem,
   studioEnglishOutputMode,
 } from "./studioEnglishOutput";
+import {
+  requestStudioEnglishSolution,
+  studioEnglishHeadSolutionBasis,
+  studioEnglishHeadSolutionRequest,
+  studioEnglishQuestionSolutionRequest,
+  studioEnglishSaveHeadSolution,
+  studioEnglishSolutionBasis,
+  studioEnglishSolutionInput,
+  studioEnglishSolutionNeedsImage,
+  studioEnglishSolutionPatch,
+  studioEnglishSolutionTargets,
+  studioEnglishSolved,
+} from "./studioEnglishSolution";
 import type { DevAiDetectedGrade } from "@/lib/dev-ai/contracts";
 import { drawStudioEnglishSample } from "./studioEnglishSample";
 import { useStudioDemo, useStudioDemoFile } from "./useStudioDemo";
@@ -416,8 +429,9 @@ export default function StudioView({
   /**
    * 오늘 영어 «문제 추출»(2026-12-07 원장님 «수학하고 같은 디자인») — 같은 화면의 영어판. ①②③ 을 한다:
    * 쪽 인식은 `POST /api/english/extract/page`, 시험지 전체를 묶어 문항 하나 = 크롭 하나. ③ 은 수학 검수 화면에
-   * 영어 칸을 넣었다(읽기 `POST /api/english/extract/read` — 2026-12-08 `studioEnglishRead.ts`). 담기 · 해설 · 도형 ·
-   * 양식 구성 · 기출분석은 세우지 않는다. 작업은 수학처럼 계정에 자동 저장한다(2026-12-08 원장님 승인 — 아래 줄 ·
+   * 영어 칸을 넣었다(읽기 `POST /api/english/extract/read` — 2026-12-08 `studioEnglishRead.ts`). 해설은 수학 «해설 생성»과
+   * 같은 단추 · 같은 작업으로 `POST /api/english/extract/solution` 을 부른다(2026-12-08 `studioEnglishSolution.ts`).
+   * 기출분석은 세우지 않는다. 작업은 수학처럼 계정에 자동 저장한다(2026-12-08 원장님 승인 — 아래 줄 ·
    * 바닥 글이 수학과 같다). 계정 자료의 종류만 영어 것(`englishExtraction`)이라 영어 «내 시험지»에 선다.
    */
   subject?: "math" | "english";
@@ -882,9 +896,79 @@ export default function StudioView({
       parts: studioEnglishPartsSignature(bundle.own),
     });
   };
+  /*
+   * 영어판 ③ 해설(2026-12-08 «영어도 전체 해설 생성») — 수학 «해설 생성»(`solution`) 자리의 크롭 작업으로 돈다(대기열 · 동시 2 ·
+   * 진행 띠 · 다시 시도 · 취소 · 끝 문구가 같다). 문항 하나의 작업: 붙은 머리 가운데 해석이 없거나 머리 글이 바뀐 것을 먼저
+   * 만들고(같은 머리는 한 번 — `englishHeadSolutions` 가 묶는다), 문항의 해설을 만든다. 그림은 도표 문항만 같이 보낸다.
+   * 정답은 크롭의 `answer`, 해설은 크롭의 `englishSolution`, 머리 해석은 영어 작업의 `headSolutions` 에 둔다.
+   */
+  const [englishHeadSolutions] = useState(() => new StudioEnglishSharedReads());
+  /** 머리마다 이 화면에서 마지막으로 해석을 만든 머리 글의 지문 — 상태가 다음 그림에 보이기 전에 같은 머리를 또 만들지 않게 */
+  const englishHeadsSolved = useRef(new Map<string, string>());
+  const solveEnglishCrop: StudioAiCropReader = async (crop, signal) => {
+    const work = latestEnglishWork.current;
+    const input = studioEnglishSolutionInput(crop, work.heads);
+    if (!crop.english || !input)
+      throw new Error("문제 내용을 먼저 문자 인식해 주세요.");
+    for (const head of input.heads) {
+      const basis = studioEnglishHeadSolutionBasis(head.fields);
+      if (
+        work.headSolutions?.[head.key]?.basis === basis ||
+        englishHeadsSolved.current.get(head.key) === basis
+      )
+        continue;
+      await englishHeadSolutions.read(
+        `${head.key}\n${basis}`,
+        async (shared) => {
+          const response = await requestStudioEnglishSolution(
+            studioEnglishHeadSolutionRequest(
+              latestCrops.current,
+              head.key,
+              englishHeadLabel(head.key),
+              head.fields,
+            ),
+            shared,
+          );
+          if (response.kind !== "group" || !mounted.current) return;
+          // 만드는 사이 머리 글이 바뀌었으면 버린다 — «다시 생성 필요»로 남는다
+          const now = latestEnglishWork.current.heads?.[head.key];
+          if (!now || studioEnglishHeadSolutionBasis(now.fields) !== basis)
+            return;
+          englishHeadsSolved.current.set(head.key, basis);
+          const solution = response.solution;
+          setEnglishWork((current) =>
+            studioEnglishSaveHeadSolution(current, head.key, solution, basis),
+          );
+        },
+        signal,
+      );
+    }
+    const imageDataUrl = studioEnglishSolutionNeedsImage(crop, input)
+      ? await studioEnglishReadImage(
+          studioEnglishReadBundle(crop.english).own,
+          work.pages,
+          crop.image,
+          signal,
+        )
+      : undefined;
+    const response = await requestStudioEnglishSolution(
+      studioEnglishQuestionSolutionRequest(crop, input, imageDataUrl),
+      signal,
+    );
+    if (response.kind !== "question")
+      throw new Error("해설 결과를 확인하지 못했습니다. 다시 시도해 주세요.");
+    // 넣을 때의 문항에 정답 · 해설만 — 만드는 사이 읽은 글이 바뀌었거나 해설을 손으로 고쳤으면 버린다
+    return studioEnglishSolutionPatch(
+      crop,
+      studioEnglishSolutionBasis(input),
+      response.solution,
+      () => latestEnglishWork.current.heads,
+    );
+  };
   const studioAi = useStudioAi({
     pageRecognizer: english ? recognizeEnglishPage : undefined,
     cropReader: english ? readEnglishCrop : undefined,
+    cropSolver: english ? solveEnglishCrop : undefined,
     crops,
     setCrops,
     activePages: livePages,
@@ -954,7 +1038,12 @@ export default function StudioView({
       ? studioEnglishExtractProblem(
           crop,
           // 쪽 영역까지 — 읽지 않은 머리는 원본 머리 조각 그림으로 묶음 위에 한 번(크롭에는 머리가 없다)
-          englishExtractReadOf(crop, englishWork.heads, englishWork.pages),
+          englishExtractReadOf(
+            crop,
+            englishWork.heads,
+            englishWork.pages,
+            englishWork.headSolutions,
+          ),
         )
       : studioProblem(crop);
   // 영어판은 담은 판의 영어 칸까지 견준다 — 머리를 고치면 문항 판 번호는 그대로라 판 번호만 보면 옛 머리가 나간다.
@@ -962,7 +1051,12 @@ export default function StudioView({
     english
       ? studioEnglishCartState(
           crop,
-          englishExtractReadOf(crop, englishWork.heads, englishWork.pages),
+          englishExtractReadOf(
+            crop,
+            englishWork.heads,
+            englishWork.pages,
+            englishWork.headSolutions,
+          ),
           cart.picked,
           cart.removed,
         )
@@ -981,11 +1075,15 @@ export default function StudioView({
   );
   // 해설은 담은 뒤에 만들어도 시험지에 저절로 들어간다(아래 효과) — 담은 문항도 «해설 없는 N개 생성»에 든다.
   // 뺀 문항만 건너뛴다(원장님 2026-11-11).
-  const unsolvedCrops = crops.filter(
-    (crop) =>
-      crop.content.trim() &&
-      !crop.solution.trim() &&
-      cartState(crop) !== "removed",
+  // 영어판은 지금 조각을 다 읽은 문항이 «내용이 있는» 문항이다(영어 글은 `content` 에 없다)
+  const unsolvedCrops = crops.filter((crop) =>
+    english
+      ? studioEnglishSolutionInput(crop, englishWork.heads) !== null &&
+        !studioEnglishSolved(crop) &&
+        cartState(crop) !== "removed"
+      : crop.content.trim() &&
+        !crop.solution.trim() &&
+        cartState(crop) !== "removed",
   );
   /**
    * 해설 생성이 끝난 담은 문항은 시험지의 같은 자리에 새 판을 넣는다(원장님 2026-11-11 «해설은 자동 반영»).
@@ -1000,7 +1098,11 @@ export default function StudioView({
     if (!solutionJobsDone) return;
     const done = new Set(solutionJobsDone.split(","));
     const reflect = crops.filter((crop) => {
-      if (!done.has(crop.id) || !crop.solution.trim()) return false;
+      if (
+        !done.has(crop.id) ||
+        !(crop.english ? studioEnglishSolved(crop) : crop.solution.trim())
+      )
+        return false;
       const entry = cart.picked.find((problem) => problem.id === crop.id);
       return Boolean(
         entry?.studioCrop &&
@@ -3593,10 +3695,15 @@ export default function StudioView({
    * 본문이 없으면 보낼 것이 없다 — 한 문항 «해설 생성» 도 그때 안 눌린다.
    * 줄 세우기·진행·취소·실패는 `studioAi.processCrops` 가 이미 하던 그대로 쓴다.
    */
-  const solutionTargets = crops.filter(
-    (crop) =>
-      !crop.solution.trim() && !crop.reviewed && Boolean(crop.content.trim()),
-  );
+  // 영어판 — 같은 규칙을 영어 칸으로(해설 없음 · 검수 전 · 지금 조각을 다 읽음 — `studioEnglishSolutionTargets`)
+  const solutionTargets = english
+    ? studioEnglishSolutionTargets(crops, englishWork.heads)
+    : crops.filter(
+        (crop) =>
+          !crop.solution.trim() &&
+          !crop.reviewed &&
+          Boolean(crop.content.trim()),
+      );
   // 다음 단계로 넘어가기 전에 남은 일. 실패·취소는 studioAi.running 에 없으므로 여기서 멈추지 않는다.
   const busyPages =
     studioAi.pageProgress.queued + studioAi.pageProgress.running;
@@ -3734,6 +3841,25 @@ export default function StudioView({
    * 상단의 «AI 연결» 칸은 없앴고(왼쪽 탭의 AI 상태판이 그 일을 한다), 그 안에 있던
    * «현재 쪽만 다시 인식»은 이 묶음에 남긴다.
    */
+  /** «전체 해설 생성» — 수학 · 영어판이 같은 단추 · 같은 자리 · 같은 툴팁(영어는 대상만 영어 칸으로 센다) */
+  const solutionButton = (
+    <button
+      type="button"
+      className={styles.secondaryButton}
+      disabled={!studioAi.available || !solutionTargets.length}
+      title={
+        solutionTargets.length ? undefined : "해설이 없는 문항이 없습니다."
+      }
+      onClick={() =>
+        void studioAi.processCrops(
+          "solution",
+          solutionTargets.map((crop) => crop.id),
+        )
+      }
+    >
+      전체 해설 생성
+    </button>
+  );
   const bulkActions = currentSource ? (
     <div className={styles.bulkActions} data-studio-bulk>
       <button
@@ -3760,22 +3886,25 @@ export default function StudioView({
         </button>
       ) : null}
       {step === "review" && english ? (
-        // 영어판 — 수학 «전체 디지털화» 자리. 안 읽었거나 다시 읽기가 필요한 문항만 읽는다(머리는 한 번).
-        <button
-          type="button"
-          className={styles.secondaryButton}
-          disabled={!studioAi.available || !englishReadTargets.length}
-          onClick={() =>
-            requestEnglishReads(
-              englishReadTargets
-                .filter((crop) => !studioAi.isCropBusy(crop.id))
-                .map((crop) => crop.id),
-              "auto",
-            )
-          }
-        >
-          전체 디지털화
-        </button>
+        // 영어판 — 수학 «전체 디지털화» · «전체 해설 생성» 자리. 안 읽었거나 다시 읽기가 필요한 문항만 읽는다(머리는 한 번).
+        <>
+          <button
+            type="button"
+            className={styles.secondaryButton}
+            disabled={!studioAi.available || !englishReadTargets.length}
+            onClick={() =>
+              requestEnglishReads(
+                englishReadTargets
+                  .filter((crop) => !studioAi.isCropBusy(crop.id))
+                  .map((crop) => crop.id),
+                "auto",
+              )
+            }
+          >
+            전체 디지털화
+          </button>
+          {solutionButton}
+        </>
       ) : step === "review" ? (
         <>
           <button
@@ -3786,24 +3915,7 @@ export default function StudioView({
           >
             전체 디지털화
           </button>
-          <button
-            type="button"
-            className={styles.secondaryButton}
-            disabled={!studioAi.available || !solutionTargets.length}
-            title={
-              solutionTargets.length
-                ? undefined
-                : "해설이 없는 문항이 없습니다."
-            }
-            onClick={() =>
-              void studioAi.processCrops(
-                "solution",
-                solutionTargets.map((crop) => crop.id),
-              )
-            }
-          >
-            전체 해설 생성
-          </button>
+          {solutionButton}
         </>
       ) : null}
     </div>
@@ -4543,6 +4655,18 @@ export default function StudioView({
                             )
                             .map((crop) => studioEnglishLabel(crop.english!)),
                         onSaveHead: saveEnglishHead,
+                        headSolutions: englishWork.headSolutions,
+                        onSaveHeadSolution: (key, solution, fields) =>
+                          setEnglishWork((work) =>
+                            studioEnglishSaveHeadSolution(
+                              work,
+                              key,
+                              solution,
+                              fields
+                                ? studioEnglishHeadSolutionBasis(fields)
+                                : (work.headSolutions?.[key]?.basis ?? ""),
+                            ),
+                          ),
                         figureAvailable: studioAi.figureAvailable,
                       }
                     : undefined
@@ -4954,10 +5078,11 @@ export default function StudioView({
                 </div>
               </div>
             ) : null}
-            {!english &&
-            (unreadCrops.length > 1 || unsolvedCrops.length > 1) ? (
+            {/* 영어판은 «해설 없는 N개 생성»만 — 읽기는 쪽 인식이 끝나면 저절로 돈다(③ 의 «전체 디지털화») */}
+            {(english ? 0 : unreadCrops.length) > 1 ||
+            unsolvedCrops.length > 1 ? (
               <div className={styles.aiBatch} aria-label="대기 문항 AI 처리">
-                {unreadCrops.length > 1 ? (
+                {!english && unreadCrops.length > 1 ? (
                   <button
                     type="button"
                     disabled={!unreadCrops.length || !studioAi.available}
@@ -4975,7 +5100,11 @@ export default function StudioView({
                   <button
                     type="button"
                     disabled={!unsolvedCrops.length || !studioAi.available}
-                    title="검수한 문제 내용과 원본 이미지로 해설을 차례로 생성합니다."
+                    title={
+                      english
+                        ? "검수한 문제 내용으로 해설을 차례로 생성합니다. 도표 문항은 원본 이미지를 같이 보냅니다."
+                        : "검수한 문제 내용과 원본 이미지로 해설을 차례로 생성합니다."
+                    }
                     onClick={() =>
                       void studioAi.processCrops(
                         "solution",

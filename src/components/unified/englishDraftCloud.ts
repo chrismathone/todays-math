@@ -31,7 +31,7 @@ export interface EnglishExtractPrint {
 
 export const ENGLISH_EXTRACT_PRINT_DEFAULT: EnglishExtractPrint = {
   title: "영어 시험지",
-  // 추출 문항에는 정답이 없다 — 정답 · 해설 쪽을 만들지 않는다
+  // 정답 · 해설지는 원장님이 켠다(수학 ④ 기본과 같다) — 해설을 만든 문항이 있을 때만 칸이 선다
   options: { ...DEFAULT_PRINT_OPTIONS, showAnswers: false },
   meta: { ...DEFAULT_PRINT_META, subject: "영어" },
 };
@@ -70,7 +70,8 @@ export function englishDraftPayload(
     problems: content.picked,
     removed: content.removed,
     columns: content.options.columns === 1 ? 1 : 2,
-    answers: false,
+    // 수학 시험지와 같은 칸 — «정답 · 해설지 포함»(2026-12-08 해설 생성 전에는 늘 false 였다)
+    answers: content.options.showAnswers === true,
     printOptions: content.options,
     printMeta: content.meta,
     workflow: {
@@ -104,9 +105,8 @@ export function readEnglishDraft(
     title,
     options: {
       ...ENGLISH_EXTRACT_PRINT_DEFAULT.options,
+      // 저장한 «정답 · 해설지 포함»을 그대로 연다(2026-12-08 해설 생성 — 해설이 없는 지면은 정답 쪽을 만들지 않는다)
       ...(record(payload.printOptions) as Partial<PrintOptions>),
-      // 추출 문항에는 정답이 없다 — 저장본이 무엇이든 정답 쪽은 만들지 않는다
-      showAnswers: false,
     },
     meta: {
       ...ENGLISH_EXTRACT_PRINT_DEFAULT.meta,

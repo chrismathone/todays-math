@@ -3,7 +3,8 @@
  *  ⑴ 한 쪽(단)에 안 들어가 줄어든 **글 모드** 영어 문항은 출력을 멈춘다 — 오늘 영어 지면 규칙(긴 지문을 읽기 어려운 글자로
  *     조용히 줄이지 않는다 · `EnglishBankPrint`). 그림 모드 문항은 수학처럼 줄여 싣는다(원본 한 장이다).
  *     이 멈춤은 «문제 이어 싣기»를 **끈** 지면의 규칙이다 — 켜면 글줄 경계에서 잘라 이어 싣는다(⑶).
- *  ⑵ 추출 문항에는 정답이 없다 — 영어 추출 문항만 있는 지면은 «정답 · 해설» 을 켜도 정답 쪽을 만들지 않는다.
+ *  ⑵ 해설을 만든 추출 문항이 하나도 없으면 «정답 · 해설» 을 켜도 정답 쪽을 만들지 않는다. 하나라도 있으면 수학 정답지 그대로
+ *     정답 쪽을 만들고 글만 영어 렌더러가 그린다(2026-12-08 «영어도 전체 해설 생성»).
  *  ⑶ «문제 이어 싣기» — 잘려 이어지는 조각은 같은 문항을 두 번 그려 이 단의 몫만 보이게 자른다(`PieceClip`).
  */
 import { render, screen, waitFor } from "@testing-library/react";
@@ -17,7 +18,11 @@ import {
   DEFAULT_PRINT_META,
   DEFAULT_PRINT_OPTIONS,
 } from "@/components/unified/print/types";
-import { englishExtractSample } from "../fixtures/englishExtractSheet";
+import type { StudioProblem } from "@/components/unified/types";
+import {
+  englishExtractSample,
+  withEnglishExtractSolutions,
+} from "../fixtures/englishExtractSheet";
 
 const layout = vi.hoisted(() => ({
   scales: [1, 1, 1, 1] as number[],
@@ -99,11 +104,12 @@ function preview(
   options = DEFAULT_PRINT_OPTIONS,
   title = "영어",
   printMeta = DEFAULT_PRINT_META,
+  problems: StudioProblem[] = englishExtractSample(),
 ) {
   const ready = vi.fn();
   const view = render(
     <WorksheetPrint
-      selected={englishExtractSheetProblems(englishExtractSample())}
+      selected={englishExtractSheetProblems(problems)}
       title={title}
       options={options}
       printMeta={printMeta}
@@ -228,14 +234,31 @@ describe("문제 이어 싣기 — 잘려 이어지는 조각", () => {
   });
 });
 
-describe("정답 쪽이 없다", () => {
-  it("«정답 · 해설» 이 켜져 있어도 영어 추출 문항만이면 정답 쪽을 만들지 않는다", async () => {
+describe("정답 쪽 — 해설을 만든 문항이 있을 때만", () => {
+  it("«정답 · 해설» 이 켜져 있어도 해설을 만든 영어 추출 문항이 없으면 정답 쪽을 만들지 않는다", async () => {
     const { ready } = preview({ ...DEFAULT_PRINT_OPTIONS, showAnswers: true });
     await waitFor(() => expect(ready).toHaveBeenLastCalledWith(true));
     expect(mathAnswers.calls.every((count) => count === 0)).toBe(true);
     expect(layout.answerCalls.every((count) => count === 0)).toBe(true);
     expect(screen.queryByText(/정답$/)).toBeNull();
     expect(screen.getByText(/A4 · 1단 · 4문항 · 1쪽/)).toBeInTheDocument();
+  });
+
+  it("해설을 만든 문항이 있으면 수학 정답지 그대로 정답 쪽을 만든다 — 글은 영어 렌더러(KaTeX 0)", async () => {
+    const { ready, container } = preview(
+      { ...DEFAULT_PRINT_OPTIONS, showAnswers: true },
+      "영어",
+      DEFAULT_PRINT_META,
+      withEnglishExtractSolutions(englishExtractSample()),
+    );
+    await waitFor(() => expect(ready).toHaveBeenLastCalledWith(true));
+    expect(mathAnswers.calls.some((count) => count === 4)).toBe(true);
+    const page = container.querySelector("[data-answer-page]")!;
+    expect(page).not.toBeNull();
+    expect(page.textContent).toContain("[1~2] 공통 지문");
+    expect(page.textContent).toContain("[해설]");
+    expect(page.textContent).toContain("($15)");
+    expect(page.querySelector(".katex")).toBeNull();
   });
 });
 

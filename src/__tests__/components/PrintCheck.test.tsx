@@ -277,7 +277,8 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     // 160: named-quantity-italic-20261205 — «넓이를 S라 할 때»의 S 기울임(문제 추출 16번).
     // 2026-12-08 정리: 낡음 셋 삭제(print-info-color-20261019 · exam-report-styles · exam-report-hifi) — `triage.ts`.
     // 162: english-extract-flow-20261208 — 영어 «문제 추출» ④ 문제 이어 싣기(글줄 경계로 잘라 다음 단 · 쪽으로 잇는다).
-    expect(ITEMS.length).toBe(162);
+    // 163: english-extract-answer-20261208 — 영어 «문제 추출» ④ 정답과 해설(해설 생성 · 영어 렌더러가 그리는 정답지).
+    expect(ITEMS.length).toBe(163);
     expect(ITEMS).toContainEqual(
       expect.objectContaining({
         id: "concept-blank-pick-20261112",

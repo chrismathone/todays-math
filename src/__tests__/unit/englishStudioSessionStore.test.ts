@@ -101,6 +101,61 @@ describe("영어 «문제 추출» 작업 — 계정 저장", () => {
     await expect(math.load()).rejects.toThrow("추출한 자료 형식");
   });
 
+  it("③ 해설(크롭의 정답 · `englishSolution`)과 머리 해석(`english.headSolutions`)이 계정 저장 뒤에도 그대로다(2026-12-08)", async () => {
+    const server = privateServer();
+    const store = new PrivateStudioSessionStore(
+      "owner-a",
+      undefined,
+      undefined,
+      new PrivateCloudClient("owner-a", server.transport),
+      memoryRecovery(),
+      ENGLISH,
+    );
+    await store.load();
+    const englishSolution = {
+      kind: "어법",
+      translation: "",
+      explanation: "따라서 가장 적절한 것은 ③이다.",
+      evidence: ["Lions kept away."],
+      distractors: [{ mark: "①", reason: "맞다." }],
+      vocabulary: [{ term: "fence", meaning: "울타리" }],
+      warnings: ['근거를 지문에서 찾지 못했습니다: "x"'],
+      basis: '["read"]',
+    };
+    const headSolutions = {
+      "h-1": {
+        translation: "머리 해석.",
+        vocabulary: [{ term: "torch", meaning: "횃불" }],
+        warnings: [],
+        basis: '["head"]',
+      },
+    };
+    const work = englishWork();
+    const data: StudioSessionData = {
+      ...work,
+      crops: work.crops.map((crop) => ({
+        ...crop,
+        answer: "③",
+        englishSolution,
+      })),
+      english: { pages: {}, removed: [], heads: {}, headSolutions },
+    };
+    await store.save(data, originals());
+    const restored = await new PrivateStudioSessionStore(
+      "owner-a",
+      store.documentId,
+      undefined,
+      new PrivateCloudClient("owner-a", server.transport),
+      memoryRecovery(),
+      ENGLISH,
+    ).load();
+    expect(restored?.data.crops[0]).toMatchObject({
+      answer: "③",
+      englishSolution,
+    });
+    expect(restored?.data.english?.headSolutions).toEqual(headSolutions);
+  });
+
   it("이 브라우저의 복구 사본 이름이 수학과 다르다 — 수학 «지금 작업»을 건드리지 않는다", () => {
     expect(studioRecoveryScope("owner-a")).toBe("owner-a");
     expect(studioRecoveryScope("owner-a", "extraction")).toBe("owner-a");

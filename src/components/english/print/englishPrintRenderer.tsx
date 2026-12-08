@@ -1,4 +1,5 @@
 import type { EnglishPrintRenderer } from "@/components/unified/print/EnglishPrintRenderer";
+import { EnglishExtractAnswer } from "./EnglishExtractAnswer";
 import {
   EnglishExtractHeads,
   EnglishExtractQuestion,
@@ -16,4 +17,5 @@ export const ENGLISH_PRINT_RENDERER: EnglishPrintRenderer = {
   ),
   ExtractQuestion: EnglishExtractQuestion,
   ExtractHeads: EnglishExtractHeads,
+  ExtractAnswer: EnglishExtractAnswer,
 };

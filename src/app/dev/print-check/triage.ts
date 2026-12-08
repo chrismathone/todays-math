@@ -781,7 +781,7 @@ export const TRIAGE: Record<string, TriageEntry> = {
     sheet: "english",
     line: "교사용 정답 상자의 옅은 회색 바탕이 종이에 보인다",
     prep: "오늘 영어 세트 하나를 교사용으로 출력",
-    how: "영어 인쇄용 하네스는 아직 없다 — `e2e/concept-blank-paper` 의 Vite 구성을 본떠 `EnglishPaper`(`useEnglishPages` 가 DOM 으로 쪽을 나눈다)를 띄우는 것을 새로 둔다. 자료는 `src/__tests__/fixtures/englishPrintSet.ts` 에 유형을 더한 고정 세트 + 공유 DB `english_question_set` 실제 세트 몇 개(읽기만). Chromium `emulateMedia({media:'print'})` + `page.pdf({format:'A4'})` → 300dpi PNG. view=teacher 로: ① `page.pdf({printBackground:false})` 래스터에서도 정답 상자 영역이 #e8e8eb 근처로 칠해지는가(`.teacherBox` 에 print-color-adjust: exact 가 있다 — 브라우저 «배경 그래픽» 설정과 무관한지 확인) ② 상자 왼쪽 3px 열 픽셀이 연속 ③ 이름표 · 본문 상자 겹침 0, 근거 칸 computed font-family 가 명조 ④ 상자마다 top · bottom 이 같은 A4 쪽 안 · 장마다 넘침 0 ⑤ 지면 글에 «점» · «배점» 0 ⑥ 학생용 · 교사용의 문항 번호 · 보기 순서 배열이 같다. 통과: 모두 0 · 같음.",
+    how: "영어 인쇄용 하네스는 아직 없다 — `e2e/concept-blank-paper` 의 Vite 구성을 본떠 `EnglishPaper`(`useEnglishPages` 가 DOM 으로 쪽을 나눈다)를 띄우는 것을 새로 둔다. 자료는 `src/__tests__/fixtures/englishPrintSet.ts` 에 유형을 더한 고정 세트 + 공유 DB 의 오늘 영어 실제 세트 몇 개(읽기만). Chromium `emulateMedia({media:'print'})` + `page.pdf({format:'A4'})` → 300dpi PNG. view=teacher 로: ① `page.pdf({printBackground:false})` 래스터에서도 정답 상자 영역이 #e8e8eb 근처로 칠해지는가(`.teacherBox` 에 print-color-adjust: exact 가 있다 — 브라우저 «배경 그래픽» 설정과 무관한지 확인) ② 상자 왼쪽 3px 열 픽셀이 연속 ③ 이름표 · 본문 상자 겹침 0, 근거 칸 computed font-family 가 명조 ④ 상자마다 top · bottom 이 같은 A4 쪽 안 · 장마다 넘침 0 ⑤ 지면 글에 «점» · «배점» 0 ⑥ 학생용 · 교사용의 문항 번호 · 보기 순서 배열이 같다. 통과: 모두 0 · 같음.",
     paper: [1],
     remainder:
       "정답 상자의 옅은 회색 바탕이 실제 프린터에서 사라지지 않는가(안 보여도 왼쪽 선 · 이름표는 남는다)",
@@ -894,7 +894,7 @@ export const TRIAGE: Record<string, TriageEntry> = {
     sheet: "english",
     line: "묶음마다 따로 뽑은 종이에 다른 묶음 문항 · 원 지문이 없다",
     prep: "여섯 유형이 다 든 영어 세트를 묶음마다 출력",
-    how: "영어 인쇄용 하네스는 아직 없다 — `e2e/concept-blank-paper` 의 Vite 구성을 본떠 `EnglishPaper`(`useEnglishPages` 가 DOM 으로 쪽을 나눈다)를 띄우는 것을 새로 둔다. 자료는 `src/__tests__/fixtures/englishPrintSet.ts` 에 유형을 더한 고정 세트 + 공유 DB `english_question_set` 실제 세트 몇 개(읽기만). Chromium `emulateMedia({media:'print'})` + `page.pdf({format:'A4'})` → 300dpi PNG. 묶음마다 학생용: ① 변형 묶음 DOM 에 원 지문 상자 0 ② 머리 묶음 줄 글 = 화면 단추 라벨 ③ 지면 문항 번호 집합 = 그 묶음 문항(다른 묶음 0) — 한 묶음이 한 인쇄 작업이라 양면이어도 두 묶음이 한 장에 붙지 않는다 ④ PDF 쪽 수 = 단추 쪽 수, 장마다 넘침 0 ⑤ «걷은 뒤» 같은 안내 글 0 ⑥ 묶음 하나 세트에 묶음 줄 0. 누출로 묶음이 셋인 세트를 공유 DB 에서 읽어 넣는다.",
+    how: "영어 인쇄용 하네스는 아직 없다 — `e2e/concept-blank-paper` 의 Vite 구성을 본떠 `EnglishPaper`(`useEnglishPages` 가 DOM 으로 쪽을 나눈다)를 띄우는 것을 새로 둔다. 자료는 `src/__tests__/fixtures/englishPrintSet.ts` 에 유형을 더한 고정 세트 + 공유 DB 의 오늘 영어 실제 세트 몇 개(읽기만). Chromium `emulateMedia({media:'print'})` + `page.pdf({format:'A4'})` → 300dpi PNG. 묶음마다 학생용: ① 변형 묶음 DOM 에 원 지문 상자 0 ② 머리 묶음 줄 글 = 화면 단추 라벨 ③ 지면 문항 번호 집합 = 그 묶음 문항(다른 묶음 0) — 한 묶음이 한 인쇄 작업이라 양면이어도 두 묶음이 한 장에 붙지 않는다 ④ PDF 쪽 수 = 단추 쪽 수, 장마다 넘침 0 ⑤ «걷은 뒤» 같은 안내 글 0 ⑥ 묶음 하나 세트에 묶음 줄 0. 누출로 묶음이 셋인 세트를 공유 DB 에서 읽어 넣는다.",
     notes:
       "«수업에서 묶음 1 → 걷기 → 묶음 2 순서를 따르게 되는가»는 종이 검수가 아니라 실사용 관찰 — 체크리스트에서 뺀다.",
   },
@@ -903,7 +903,7 @@ export const TRIAGE: Record<string, TriageEntry> = {
     sheet: "english",
     line: "어법 밑줄이 g · y · p 아래 끝에 닿지 않고 꺾쇠 글자가 없다",
     prep: "어법 문항이 든 영어 묶음을 출력",
-    how: "영어 인쇄용 하네스는 아직 없다 — `e2e/concept-blank-paper` 의 Vite 구성을 본떠 `EnglishPaper`(`useEnglishPages` 가 DOM 으로 쪽을 나눈다)를 띄우는 것을 새로 둔다. 자료는 `src/__tests__/fixtures/englishPrintSet.ts` 에 유형을 더한 고정 세트 + 공유 DB `english_question_set` 실제 세트 몇 개(읽기만). Chromium `emulateMedia({media:'print'})` + `page.pdf({format:'A4'})` → 300dpi PNG. 고정 자료에 g · y · p 가 든 밑줄 구간과 두 줄에 걸친 구간을 일부러 넣는다. 학생용 · 교사용: ① 지면 글에 «<u>» · «</u>» 0 ② 300dpi 래스터에서 g · y · p 아래 끝 픽셀과 밑줄 픽셀이 겹치지 않는다(지면 명조의 내림 깊이 < 0.3em + 1px) ③ 밑줄 ↔ 제 줄 기준선 거리 < 밑줄 ↔ 다음 줄 글자 윗끝 거리 ④ ①~⑤ 번호 상자 아래 밑줄 픽셀 0 ⑤ 줄 바뀐 구간은 getClientRects 줄마다 밑줄 ⑥ 선 색 · 굵기(1px 먹색) 확인 ⑦ 줄 끝 꼬리 길이 px 보고.",
+    how: "영어 인쇄용 하네스는 아직 없다 — `e2e/concept-blank-paper` 의 Vite 구성을 본떠 `EnglishPaper`(`useEnglishPages` 가 DOM 으로 쪽을 나눈다)를 띄우는 것을 새로 둔다. 자료는 `src/__tests__/fixtures/englishPrintSet.ts` 에 유형을 더한 고정 세트 + 공유 DB 의 오늘 영어 실제 세트 몇 개(읽기만). Chromium `emulateMedia({media:'print'})` + `page.pdf({format:'A4'})` → 300dpi PNG. 고정 자료에 g · y · p 가 든 밑줄 구간과 두 줄에 걸친 구간을 일부러 넣는다. 학생용 · 교사용: ① 지면 글에 «<u>» · «</u>» 0 ② 300dpi 래스터에서 g · y · p 아래 끝 픽셀과 밑줄 픽셀이 겹치지 않는다(지면 명조의 내림 깊이 < 0.3em + 1px) ③ 밑줄 ↔ 제 줄 기준선 거리 < 밑줄 ↔ 다음 줄 글자 윗끝 거리 ④ ①~⑤ 번호 상자 아래 밑줄 픽셀 0 ⑤ 줄 바뀐 구간은 getClientRects 줄마다 밑줄 ⑥ 선 색 · 굵기(1px 먹색) 확인 ⑦ 줄 끝 꼬리 길이 px 보고.",
     notes:
       "0.3em 은 «검수 시작값» — 래스터에서 닿으면 0.32em 으로 내리는 것까지 코드로 끝난다.",
   },
@@ -919,28 +919,28 @@ export const TRIAGE: Record<string, TriageEntry> = {
     sheet: "english",
     line: "교사용 첫 쪽 안내 두 줄이 본문과 겹치지 않는다",
     prep: "묶음이 둘 이상인 영어 세트를 교사용으로 출력",
-    how: "영어 인쇄용 하네스는 아직 없다 — `e2e/concept-blank-paper` 의 Vite 구성을 본떠 `EnglishPaper`(`useEnglishPages` 가 DOM 으로 쪽을 나눈다)를 띄우는 것을 새로 둔다. 자료는 `src/__tests__/fixtures/englishPrintSet.ts` 에 유형을 더한 고정 세트 + 공유 DB `english_question_set` 실제 세트 몇 개(읽기만). Chromium `emulateMedia({media:'print'})` + `page.pdf({format:'A4'})` → 300dpi PNG. 묶음 둘 이상 · 누출 짝이 있는 세트의 교사용: ① 안내 `dl` 이 첫 쪽에만 ② 이름표(«배부 순서» · «답이 보이는 문항») 높이 한 줄 ③ 값이 접혀도 이름 줄 · 본문 상자 교차 0 ④ 첫 쪽 넘침 0 ⑤ 안내 글을 화면이 쓰는 같은 함수 출력과 문자열 대조 ⑥ 교사용 문항 번호 = 세트 전체(학생용 묶음 선택과 무관).",
+    how: "영어 인쇄용 하네스는 아직 없다 — `e2e/concept-blank-paper` 의 Vite 구성을 본떠 `EnglishPaper`(`useEnglishPages` 가 DOM 으로 쪽을 나눈다)를 띄우는 것을 새로 둔다. 자료는 `src/__tests__/fixtures/englishPrintSet.ts` 에 유형을 더한 고정 세트 + 공유 DB 의 오늘 영어 실제 세트 몇 개(읽기만). Chromium `emulateMedia({media:'print'})` + `page.pdf({format:'A4'})` → 300dpi PNG. 묶음 둘 이상 · 누출 짝이 있는 세트의 교사용: ① 안내 `dl` 이 첫 쪽에만 ② 이름표(«배부 순서» · «답이 보이는 문항») 높이 한 줄 ③ 값이 접혀도 이름 줄 · 본문 상자 교차 0 ④ 첫 쪽 넘침 0 ⑤ 안내 글을 화면이 쓰는 같은 함수 출력과 문자열 대조 ⑥ 교사용 문항 번호 = 세트 전체(학생용 묶음 선택과 무관).",
   },
   "english-bare-choice-marks": {
     verdict: "내부",
     sheet: "english",
     line: "삽입 · 어법 문항에 «① ①»처럼 번호가 두 번 찍히지 않는다",
     prep: "삽입 · 밑줄형 어법 문항이 든 영어 세트 출력",
-    how: "`src/lib/english/options.ts` 단위 시험 + 영어 인쇄용 하네스는 아직 없다 — `e2e/concept-blank-paper` 의 Vite 구성을 본떠 `EnglishPaper`(`useEnglishPages` 가 DOM 으로 쪽을 나눈다)를 띄우는 것을 새로 둔다. 자료는 `src/__tests__/fixtures/englishPrintSet.ts` 에 유형을 더한 고정 세트 + 공유 DB `english_question_set` 실제 세트 몇 개(읽기만). Chromium `emulateMedia({media:'print'})` + `page.pdf({format:'A4'})` → 300dpi PNG: ① 삽입 문항 보기 줄 DOM 0 · 글 속 ( ① ) ~ ( ⑤ ) 다섯 ② 밑줄형 어법 보기 줄 0 ③ «① grow» 꼴은 번호 한 번 ④ 교사용 «정답 ③» ⑤ 보기 줄이 빠진 뒤 장마다 넘침 0 · 빈 쪽 0.",
+    how: "`src/lib/english/options.ts` 단위 시험 + 영어 인쇄용 하네스는 아직 없다 — `e2e/concept-blank-paper` 의 Vite 구성을 본떠 `EnglishPaper`(`useEnglishPages` 가 DOM 으로 쪽을 나눈다)를 띄우는 것을 새로 둔다. 자료는 `src/__tests__/fixtures/englishPrintSet.ts` 에 유형을 더한 고정 세트 + 공유 DB 의 오늘 영어 실제 세트 몇 개(읽기만). Chromium `emulateMedia({media:'print'})` + `page.pdf({format:'A4'})` → 300dpi PNG: ① 삽입 문항 보기 줄 DOM 0 · 글 속 ( ① ) ~ ( ⑤ ) 다섯 ② 밑줄형 어법 보기 줄 0 ③ «① grow» 꼴은 번호 한 번 ④ 교사용 «정답 ③» ⑤ 보기 줄이 빠진 뒤 장마다 넘침 0 · 빈 쪽 0.",
   },
   "english-four-choice-unmentioned": {
     verdict: "내부",
     sheet: "english",
     line: "«언급 없음» 문항 보기가 네 줄이고 다섯째 번호가 없다",
     prep: "«언급 없음»과 다섯 보기 문항이 섞인 세트 출력",
-    how: "영어 인쇄용 하네스는 아직 없다 — `e2e/concept-blank-paper` 의 Vite 구성을 본떠 `EnglishPaper`(`useEnglishPages` 가 DOM 으로 쪽을 나눈다)를 띄우는 것을 새로 둔다. 자료는 `src/__tests__/fixtures/englishPrintSet.ts` 에 유형을 더한 고정 세트 + 공유 DB `english_question_set` 실제 세트 몇 개(읽기만). Chromium `emulateMedia({media:'print'})` + `page.pdf({format:'A4'})` → 300dpi PNG: ① «언급 없음» 문항 보기 항목 4개 · 다섯째 번호 0 ② 보기 줄 간격 · 번호 열 computed 값이 다섯 보기 문항과 같다 ③ 교사용 정답 번호 ① ~ ④ ④ 문항 사이 간격이 다섯 보기 문항과 같다.",
+    how: "영어 인쇄용 하네스는 아직 없다 — `e2e/concept-blank-paper` 의 Vite 구성을 본떠 `EnglishPaper`(`useEnglishPages` 가 DOM 으로 쪽을 나눈다)를 띄우는 것을 새로 둔다. 자료는 `src/__tests__/fixtures/englishPrintSet.ts` 에 유형을 더한 고정 세트 + 공유 DB 의 오늘 영어 실제 세트 몇 개(읽기만). Chromium `emulateMedia({media:'print'})` + `page.pdf({format:'A4'})` → 300dpi PNG: ① «언급 없음» 문항 보기 항목 4개 · 다섯째 번호 0 ② 보기 줄 간격 · 번호 열 computed 값이 다섯 보기 문항과 같다 ③ 교사용 정답 번호 ① ~ ④ ④ 문항 사이 간격이 다섯 보기 문항과 같다.",
   },
   "english-open-types-d158": {
     verdict: "실물",
     sheet: "english",
     line: "해석 · 문장 전환 답 한 문장이 한 줄 답란에 손글씨로 들어간다",
     prep: "해석 · 문장 전환 · 단어 배열 문항이 든 세트 출력",
-    how: "영어 인쇄용 하네스는 아직 없다 — `e2e/concept-blank-paper` 의 Vite 구성을 본떠 `EnglishPaper`(`useEnglishPages` 가 DOM 으로 쪽을 나눈다)를 띄우는 것을 새로 둔다. 자료는 `src/__tests__/fixtures/englishPrintSet.ts` 에 유형을 더한 고정 세트 + 공유 DB `english_question_set` 실제 세트 몇 개(읽기만). Chromium `emulateMedia({media:'print'})` + `page.pdf({format:'A4'})` → 300dpi PNG: ② 공통 빈칸 문장이 줄마다 갈리고 빈칸 밑줄 존재 ③ «( 말 / 말 / 말 )» 에서 닫는 괄호만 다음 줄로 넘어간 줄 0 ④ 공통 빈칸 · 단어 배열이 변형 묶음 — 같은 장에 원 지문 상자 0 ⑤ 여러 줄 안내문 원문의 줄바꿈이 지문 상자에서 유지(white-space). ① 은 공유 DB 세트의 답 길이 분포와 답란 폭(mm)을 대어 «한 줄에 들어갈 손글씨 글자 수» 어림을 보고한다.",
+    how: "영어 인쇄용 하네스는 아직 없다 — `e2e/concept-blank-paper` 의 Vite 구성을 본떠 `EnglishPaper`(`useEnglishPages` 가 DOM 으로 쪽을 나눈다)를 띄우는 것을 새로 둔다. 자료는 `src/__tests__/fixtures/englishPrintSet.ts` 에 유형을 더한 고정 세트 + 공유 DB 의 오늘 영어 실제 세트 몇 개(읽기만). Chromium `emulateMedia({media:'print'})` + `page.pdf({format:'A4'})` → 300dpi PNG: ② 공통 빈칸 문장이 줄마다 갈리고 빈칸 밑줄 존재 ③ «( 말 / 말 / 말 )» 에서 닫는 괄호만 다음 줄로 넘어간 줄 0 ④ 공통 빈칸 · 단어 배열이 변형 묶음 — 같은 장에 원 지문 상자 0 ⑤ 여러 줄 안내문 원문의 줄바꿈이 지문 상자에서 유지(white-space). ① 은 공유 DB 세트의 답 길이 분포와 답란 폭(mm)을 대어 «한 줄에 들어갈 손글씨 글자 수» 어림을 보고한다.",
     paper: [2],
     remainder: "해석 · 문장 전환 답 한 문장을 한 줄 답란에 손으로 써 본다",
     notes: "모자라면 «유형별 답란 줄 수»는 원장님 결정(D-07).",
@@ -1110,6 +1110,15 @@ export const TRIAGE: Record<string, TriageEntry> = {
     how: "Chromium 으로 ④ 미리보기 · 인쇄 PDF: 조각(`[data-flow-piece]`)마다 경계 위아래 4px 안에 글자 잉크 0(반 글줄 없음) · 앞 조각 마지막 글줄 + 뒷 조각 첫 글줄이 원문 차례로 이어짐(글자 대조) · 밑줄(<u>) 아래끝이 앞 조각 안 · 뒷 조각 첫머리에 번호 · 빈 줄 없음 · 1단 · 2단 × 템플릿 둘 · 끔이면 옛 쪽 나누기와 같은 쪽 수. HWPX 는 이어 싣기 끔으로 내보낸다(`hwpxLayout.ts` 가 가린 조각을 아직 담는다).",
     notes:
       "HWPX 이어 싣기는 미지원 — `hwpxLayout.ts` 의 `visible()` 이 `[data-flow-piece]` 창 밖을 건너뛰게 하면 풀린다.",
+  },
+  "english-extract-answer-20261208": {
+    verdict: "내부",
+    sheet: "english-extract",
+    line: "영어 정답지에 공통 지문 해석이 한 번 · 문항마다 해석 → 해설 → 오답 → 어휘",
+    prep: "해설을 만든 영어 추출 시험지 ④ 에서 «정답 · 해설지 포함» 켬",
+    how: "`/dev/english-extract-paper` 에서 «정답 · 해설지 포함»을 켜고 1단 · 2단 인쇄 매체 PDF → 300dpi PNG: ① 빠른 채점표 칸 글 = ② · ② · ① · ③ · ⑤ ② «[1~2] 공통 지문» 1회 · 1번 해설 위 · 2번 위 0 ③ 문항 블록 안 차례 [해석] < [해설] < [오답 풀이] < [어휘](DOM 순서) ④ 정답지 안 `.katex` 0 · «<u>» 글자 0 · NOT 밑줄 픽셀 · «$15» 글자 그대로 ⑤ [오답 풀이] 줄 수 = 보기 수 - 1(1번 셋) ⑥ 해설 블록이 단 · 쪽 경계를 가로지르지 않는다(측정 쪽 나눔) ⑦ «빠른 정답만»이면 «정답과 해설» 0 ⑧ HWPX XML 정답 쪽 문단 차례. 단위 시험 `EnglishExtractAnswer.test.tsx` · `EnglishExtractPrintGuard.test.tsx` 가 ①~⑤ 의 DOM 쪽을 이미 잡는다.",
+    notes:
+      "해설 생성은 유료 AI 호출이라 견본은 지어낸 해설을 붙여 둔 판이다(`withEnglishExtractSolutions`). 운영 작업실의 실제 해설 글은 «전체 해설 생성» 뒤 같은 지면으로 본다.",
   },
   "english-extract-figures": {
     verdict: "내부",

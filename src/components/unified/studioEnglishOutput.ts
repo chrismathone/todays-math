@@ -23,6 +23,7 @@ import {
 } from "./studioCart";
 import type {
   StudioEnglishHeadRead,
+  StudioEnglishHeadSolution,
   StudioEnglishRegion,
 } from "./studioEnglishExtract";
 import { studioEnglishPartsSignature } from "./studioEnglishExtract";
@@ -50,15 +51,19 @@ export interface StudioEnglishRead {
 
 type Heads = Readonly<Record<string, StudioEnglishHeadRead>> | undefined;
 type Pages = Readonly<Record<string, readonly StudioEnglishRegion[]>>;
+type HeadSolutions =
+  Readonly<Record<string, StudioEnglishHeadSolution>> | undefined;
 
 /**
  * ③ 의 읽은 칸 — 문항 칸은 크롭의 `english.read`(읽기 상태 `studioEnglishCropReadState` 가 «read» 일 때만), 머리 칸은
  * 영어 작업의 `heads[머리 열쇠]`(그 머리의 지금 조각을 읽었을 때만). 머리 그림은 쪽 영역(`pages`)에서 꺼낸다.
+ * 머리의 해석 · 어휘(③ 해설 — 영어 작업의 `headSolutions`)는 넘기면 머리마다 싣는다(만든 지문 `basis` 는 빼고).
  */
 export function englishExtractReadOf(
   crop: StudioCrop,
   heads: Heads,
   pages?: Pages,
+  headSolutions?: HeadSolutions,
 ): StudioEnglishRead {
   const english = crop.english;
   if (!english) return { question: null, heads: [] };
@@ -76,6 +81,7 @@ export function englishExtractReadOf(
             ? entry.fields
             : null,
         source: studioEnglishPartsSignature(head.parts),
+        ...headSolutionOf(headSolutions?.[head.key]),
         ...(pages
           ? {
               images: studioEnglishPartImages(head.parts, pages, "").filter(
@@ -87,6 +93,17 @@ export function englishExtractReadOf(
     }),
   };
 }
+
+/** 만든 지문(`basis`)은 지면 칸에 싣지 않는다 */
+function withoutBasis<T extends { basis: string }>(value: T): Omit<T, "basis"> {
+  const copy: Partial<T> = { ...value };
+  delete copy.basis;
+  return copy as Omit<T, "basis">;
+}
+
+/** 머리 해석 — 있으면 싣는다 */
+const headSolutionOf = (solution: StudioEnglishHeadSolution | undefined) =>
+  solution ? { solution: withoutBasis(solution) } : {};
 
 /** 이 문항이 나갈 방식과, 글을 고를 수 있는지(문항 칸 · 머리 칸이 다 있을 때만). */
 export function studioEnglishOutputMode(
@@ -117,21 +134,27 @@ export function studioEnglishExtractFields(
   const figures = text
     ? (crop.figures ?? []).map((figure) => figure.image)
     : [];
+  // ③ 해설 — 정답은 크롭의 정답 칸 그대로, 만든 지문(`basis`)은 싣지 않는다. 그림 모드 문항도 싣는다(정답지는 글이다)
+  const solution = crop.englishSolution
+    ? { ...withoutBasis(crop.englishSolution), answer: crop.answer }
+    : undefined;
   return {
     ...(figures.length ? { figures } : {}),
     mode: text ? "text" : "image",
     label: crop.english?.label ?? "",
     question: text ? read.question : null,
-    heads: read.heads.map((head): StudioEnglishExtractHead =>
-      head.fields
+    heads: read.heads.map((head): StudioEnglishExtractHead => ({
+      ...(head.fields
         ? { key: head.key, fields: head.fields }
         : {
             key: head.key,
             fields: null,
             images: head.images ?? [],
             source: head.source,
-          },
-    ),
+          }),
+      ...(head.solution ? { solution: head.solution } : {}),
+    })),
+    ...(solution ? { solution } : {}),
   };
 }
 
@@ -165,7 +188,8 @@ function textPrint(value: string) {
 
 /**
  * 담은 판과 견주는 열쇠 — 그림 머리는 그림 글자(큰 data URL) 대신 조각 지문으로. 도형은 그림 글자의 지문으로 —
- * 다시 그리거나 고치거나 지우면 «반영 전»이다(2026-12-08).
+ * 다시 그리거나 고치거나 지우면 «반영 전»이다(2026-12-08). 해설 · 머리 해석도 견준다 — 머리 해석은 문항 판 번호를 안 올려
+ * (영어 작업에 있다) 판 번호만 보면 옛 해석이 지면에 남는다. 문항 해설은 해설 작업이 끝나면 저절로 반영된다(수학과 같다).
  */
 const extractKey = (value: StudioEnglishExtract | undefined) =>
   value
@@ -176,8 +200,10 @@ const extractKey = (value: StudioEnglishExtract | undefined) =>
         value.heads.map((head) => [
           head.key,
           head.fields ?? head.source ?? null,
+          head.solution ?? null,
         ]),
         (value.figures ?? []).map(textPrint),
+        value.solution ?? null,
       ])
     : "";
 

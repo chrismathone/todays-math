@@ -75,7 +75,23 @@ export interface StudioCrop {
    * 같이 쓰므로 조각이 여럿이다. `page` · `rect` 는 첫 본문 조각, `image` 는 조각들을 이어 붙인 한 장이다.
    */
   english?: StudioEnglishCrop;
+  /**
+   * 오늘 영어 «문제 추출» ③ 해설(2026-12-08 «영어도 전체 해설 생성»). 정답은 `answer` 칸이다(빠른 채점표 · 담기 견주기가 그 칸을
+   * 본다). 여기에는 해석 · 해설 · 근거 · 오답 풀이 · 어휘 · 경고와 해설을 만든 읽은 글의 지문(`basis`)을 둔다 — 읽은 칸을 고치면
+   * 지문이 달라져 «다시 생성 필요»다(`studioEnglishSolution.ts`). 맨 위 칸이다 — 묶기(`studioEnglishCrops`)가 `english` 를 다시
+   * 짓는다. 수학 크롭에는 없다.
+   */
+  englishSolution?: StudioEnglishSolution;
 }
+
+/** 크롭에 두는 영어 해설 — 계약의 해설에서 정답(크롭의 `answer`)을 뺀 칸 + 만든 글의 지문. */
+export type StudioEnglishSolution = Omit<
+  import("@/contracts/englishExtract.contract").EnglishExtractSolution,
+  "answer"
+> & {
+  /** 해설을 만든 읽은 칸(문항 + 붙은 머리)의 지문 — `studioEnglishSolutionBasis` */
+  basis: string;
+};
 
 /** 오늘 영어 «문제 추출» — 문항을 이루는 조각 하나(쪽 위 상자 하나). */
 export interface StudioEnglishPart {

@@ -2884,3 +2884,101 @@ describe("문항 읽기를 맡는 함수(오늘 영어 ③ · 2026-12-08)", () =
     ]);
   });
 });
+
+describe("해설을 맡는 함수(오늘 영어 ③ 해설 · 2026-12-08)", () => {
+  function mountSolver(
+    solver: (
+      crop: StudioCrop,
+      signal: AbortSignal,
+    ) => Promise<
+      | Partial<StudioCrop>
+      | ((current: StudioCrop) => Partial<StudioCrop> | null)
+    >,
+    initial = [crop("a"), crop("b"), crop("c")],
+  ) {
+    return renderHook(
+      () => {
+        const [crops, setCrops] = useState(initial);
+        const studio = useStudioAi({
+          crops,
+          setCrops,
+          contextKey: "source:1",
+          active: true,
+          onDetected: vi.fn(),
+          cropSolver: solver,
+        });
+        return { ...studio, crops, setCrops };
+      },
+      { wrapper: StrictMode },
+    );
+  }
+
+  it("«해설 생성» 자리에 서고(개발용 AI 를 부르지 않는다) 동시에 둘까지 — 넣으면 검수를 풀고 판을 올린다 · 완료 문구가 수학과 같다", async () => {
+    bridge.enabled = false;
+    const gates = [
+      deferred<Partial<StudioCrop>>(),
+      deferred<Partial<StudioCrop>>(),
+      deferred<Partial<StudioCrop>>(),
+    ];
+    let running = 0;
+    let peak = 0;
+    const solver = vi.fn(async (item: StudioCrop) => {
+      running += 1;
+      peak = Math.max(peak, running);
+      const result = await gates[["a", "b", "c"].indexOf(item.id)]!.promise;
+      running -= 1;
+      return result;
+    });
+    const { result } = mountSolver(solver, [
+      { ...crop("a"), reviewed: true },
+      crop("b"),
+      crop("c"),
+    ]);
+    expect(result.current.available).toBe(true);
+    let pending!: Promise<void>;
+    act(() => {
+      pending = result.current.processCrops("solution", ["a", "b", "c"]);
+    });
+    await waitFor(() => expect(solver).toHaveBeenCalledTimes(2));
+    expect(result.current.progress).toMatchObject({
+      action: "solution",
+      total: 3,
+    });
+    gates[0]!.resolve({ answer: "③" });
+    await waitFor(() => expect(solver).toHaveBeenCalledTimes(3));
+    gates[1]!.resolve({ answer: "①" });
+    gates[2]!.resolve({ answer: "②" });
+    await act(() => pending);
+    expect(peak).toBe(2);
+    expect(bridge.run).not.toHaveBeenCalled();
+    expect(result.current.crops.map((item) => item.answer)).toEqual([
+      "③",
+      "①",
+      "②",
+    ]);
+    expect(result.current.crops[0]).toMatchObject({
+      reviewed: false,
+      revision: 1,
+    });
+    expect(result.current.message).toContain("해설 생성 3문항 완료.");
+  });
+
+  it("실패는 문항마다 — 서버 문구(«그림이 필요한 문항») 그대로 남고 다시 시도하면 다시 만든다", async () => {
+    const solver = vi
+      .fn<(item: StudioCrop) => Promise<Partial<StudioCrop>>>()
+      .mockRejectedValueOnce(new Error("그림이 필요한 문항입니다."))
+      .mockResolvedValueOnce({ answer: "④" });
+    const { result } = mountSolver(solver, [crop("a")]);
+    await act(() => result.current.processCrops("solution", ["a"]));
+    expect(result.current.cropJobs).toEqual([
+      expect.objectContaining({
+        cropId: "a",
+        action: "solution",
+        state: "error",
+        error: "그림이 필요한 문항입니다.",
+      }),
+    ]);
+    await act(() => result.current.retryCrop("a", "solution"));
+    expect(result.current.crops[0].answer).toBe("④");
+  });
+});

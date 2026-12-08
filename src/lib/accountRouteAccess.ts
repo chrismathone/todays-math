@@ -16,9 +16,11 @@ import {
   ontologyPublisherRoute,
 } from "./math-ontology/access/readPolicy";
 
-/** 오늘 영어 «문제 추출»의 API 둘 */
+/** 오늘 영어 «문제 추출»의 API 셋 — ② 쪽 잘라내기 · ③ 읽기 · ③ 해설 */
 export const isEnglishExtractApiPath = (path: string) =>
-  path === "/api/english/extract/page" || path === "/api/english/extract/read";
+  path === "/api/english/extract/page" ||
+  path === "/api/english/extract/read" ||
+  path === "/api/english/extract/solution";
 
 const under = (path: string, base: string) =>
   path === base || path.startsWith(`${base}/`);
