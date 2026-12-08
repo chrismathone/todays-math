@@ -129,7 +129,8 @@ FigureSpec v2 에 **없는 것**: 수 모형, 수 카드, 연산 상자, 곱셈�
 | 삽화·사진 | `figureUrls` 오림. SVG 로 만들지 않는다 |
 
 `graph-1`의 `grid`는 `xStep`·`yStep`을 따로 받아 옅은 실선을 축과 데이터 뒤에 놓는다.
-읽기 안내선은 `segments[].dashed`로 그린다. `curves[]`의 `dashed`·`strokeWidth`는
+읽기 안내선은 `segments[].dashed`로 그린다. 사분면 이름처럼 옅게 표시할 글자는
+`labels[].muted:true`를 쓴다. `curves[]`의 `dashed`·`strokeWidth`는
 곡선마다 적용한다. `type:"sine"`은 `period`, `amplitude`, `phase`(x=0의 위상, 도),
 `yShift`(중심 높이), `domain`을 받는다. `axisBraces`의 `{from,to,label}`은 시간축
 아래에 범위 하나를 중괄호로 묶는다.
@@ -172,8 +173,11 @@ FigureSpec v2 에 **없는 것**: 수 모형, 수 카드, 연산 상자, 곱셈�
 | `clocks` | 아날로그 시계 한 개 이상 |
 | `table` | 머리+행 표. **viewBox 폭 ≤240**. 열 폭은 **내용에 비례** 배분 — 못 담으면 던진다.<br>`align`("center"/"left", 열별 배열 가능) — 줄기와 잎의 «잎»은 왼쪽 |
 | `tableStack` | 두 표를 한 그림 안에 위아래로 배치한다. `tables`에 `version`·`kind`를 뺀 표 옵션을 각각 넣는다. `columnTitle`, `shadeColumns`, `hatchColumns`(옅은 빗금), `mutedColumns`(옅은 글자)는 표마다 지정한다. 열 번호는 첫 열부터 0으로 센다. 같은 색을 쓰려면 두 표에 같은 `shadeTone`을 준다. `hatchColumns`·`mutedColumns`는 단독 `table`에서도 쓴다. |
+| `table.columnTitleAlign` · `cellLines` · `rowHeight` | `columnTitleAlign:"left"`는 표별 제목을 첫 열 왼쪽에 둔다. `cellLines:[{at:[행,열],lines}]`는 지정한 칸에 여러 줄을 놓는다. 한 줄 안의 한글과 수식은 `tapeRows`처럼 별도 문자열로 나눈다. `rowHeight`는 머리와 본문의 공통 칸 높이이고 안 주면 필요한 만큼 늘어난다. |
 | `table.columnArrows` | `side:"above"`는 표 위, 기본값 `"below"`는 표 아래에 둔다. 한 열을 건너는 화살표는 인접 열 화살표보다 표에서 더 멀리 놓인다. 오른쪽 행 라벨은 필요할 때 `rowEndLabels`에 넣는다. |
 | `tieredCylinderGraph` | 위가 열린 두 단 원기둥과 독립 좌표계를 한 그림에 놓는다. `tiers:[{diameter,height},{diameter,height}]`는 아래부터 주며 같은 축척을 쓴다. 높이 치수는 입력값에 선택 `unit`을 붙여 적는다. `graph`에 폭 240~340의 `graph-1` 스펙을 넣는다. |
+| `graphRow` | `panels:[{title,graph}, …]`에 좌표평면 두세 개를 넣는다. 각 `graph`에는 독립적인 범위·축·모눈을 주고 `width`·`height`는 뺀다. 제목은 각 칸의 위에 둔다. |
+| `ballBag` | `whiteCount`·`blackCount`로 공의 개수를 지정한다. 합 1~24개이며 위가 묶인 주머니 안에 같은 크기의 공을 겹치지 않게 놓는다. 개념서와 칠판에 흰색·검은색으로 표시하고 글자를 붙이지 않는다. |
 | `tape` | 길이 막대. 치수는 엔진 A `measured()`(점선 `6 4` + halo 라벨) |
 | `segmentLine` | 가로 선분 하나. `segments`의 `length`는 구간 폭의 비율을 정한다. 구간 사이에 세로 눈금을 긋고 `above`·`below` 라벨을 붙인다. `startLabel`·`endLabel`은 양 끝, `braceLabel`은 선분 전체를 묶는 아래 중괄호에 놓는다. 한글·수식 혼합 라벨은 `tapeRows`처럼 별도 문자열로 나눌 수 있다. |
 | `dotGrid` | 점 배열 (묶음) |
