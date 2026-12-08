@@ -446,9 +446,9 @@ describe("아래 줄 · 바닥 글이 수학과 같다 — 작업은 계정에 �
         this.setAttribute("open", "");
       },
     });
-    onTestFinished(() =>
-      Reflect.deleteProperty(HTMLDialogElement.prototype, "showModal"),
-    );
+    onTestFinished(() => {
+      Reflect.deleteProperty(HTMLDialogElement.prototype, "showModal");
+    });
     open({ storageScope: "owner-a", branchId: "branch-a" });
     await startExam();
     fireEvent.click(

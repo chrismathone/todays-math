@@ -79,6 +79,12 @@ export type EnglishStudioProps = {
   bankSeed?: EnglishBankMakerSeed;
   onBankSeedHandled?: (requestId: string) => void;
   onNotice: EnglishNotice;
+  /**
+   * «내 시험지»에 함께 세울 계정 자료(2026-12-08 원장님 승인 «영어 작업도 계정에») — 영어 «문제 추출»의 작업 ·
+   * ④ 시험지. 셸이 수학 내 시험지와 같은 부품으로 만들어 넘긴다. 시험이 없거나 시험 목록을 못 읽어도 선다
+   * (영어 «문제 추출»만 쓰는 계정은 시험이 없을 수 있다).
+   */
+  accountDocuments?: ReactNode;
 };
 
 type EditorSeed = { id: string; examId: string; set?: EnglishSet };
@@ -132,6 +138,7 @@ export default function EnglishStudio({
   bankSeed,
   onBankSeedHandled,
   onNotice,
+  accountDocuments,
 }: EnglishStudioProps) {
   const menus = normalizeWorkspaceMenus(allowedMenus);
   const canSchool = menus.includes("english-school");
@@ -458,6 +465,7 @@ export default function EnglishStudio({
             다시 시도
           </button>
         </div>
+        {view === "english-library" && accountDocuments}
         {newExamDialog}
       </div>
     );
@@ -515,6 +523,7 @@ export default function EnglishStudio({
                 </button>
               )}
             </section>
+            {view === "english-library" && accountDocuments}
           </>
         ) : (
           <>
@@ -650,6 +659,7 @@ export default function EnglishStudio({
                   onMake={
                     canMake ? () => onNavigate("english-maker") : undefined
                   }
+                  accountDocuments={accountDocuments}
                 />
               </PersistentView>
             )}

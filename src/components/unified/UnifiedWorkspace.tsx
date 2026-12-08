@@ -11,7 +11,11 @@ import { useLibrarySaveConfirmation } from "./LibrarySaveDialog";
 import { workspaceLibraryLabel } from "@/contracts/accountAccess.contract";
 import type { DocumentSharing } from "@/contracts/privateWorkspace.contract";
 import cloudStyles from "./PrivateLibrary.module.css";
-import { forgetPrivateExtraction } from "./privateStudioSessionStore";
+import { accountSaveStatusText } from "./accountSaveStatus";
+import {
+  forgetPrivateExtraction,
+  studioRecoveryScope,
+} from "./privateStudioSessionStore";
 import { WORKSPACE_PRODUCT_ATTRIBUTE } from "./workspaceProductBoot";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -754,8 +758,14 @@ function UnifiedWorkspaceContent({
    * 영어 «문제 추출» ④(2026-12-08 원장님 «수학과 동일한 프로그래스») — 담은 목록 · 서식은 수학 시험지(`selected` · 초안 ·
    * 문제은행 · 배지)와 따로 둔다(`useEnglishExtractCart`). ④ 는 영어 작업실과 같은 주소(#english-studio)에서 작업실을 숨기고
    * 띄운다 — 수학 ④ 가 작업실을 숨기고 뜨는 것과 같다. 단계 띠 «1 · 2»는 영어 작업실의 그 단계로 돌아간다.
+   * 계정 저장(2026-12-08 원장님 승인): 작업은 영어 자료(`englishExtraction` — 주소 `?englishExtraction=`), ④ 는 영어 시험지
+   * (`englishDraft`)로 자동 저장하고, 영어 «내 시험지»에서 골라 연다 — 수학 `extraction` · `draft` 와 같은 길이다.
    */
-  const englishCart = useEnglishExtractCart();
+  const englishCart = useEnglishExtractCart(storageScope);
+  const [englishExtraction, setEnglishExtraction] = useState<{
+    id?: string;
+    version: number;
+  }>({ version: 0 });
   const [englishStage, setEnglishStage] = useState<"studio" | "export">(
     "studio",
   );
@@ -1106,6 +1116,20 @@ function UnifiedWorkspaceContent({
             : { id: documentId, version: current.version + 1 },
         );
       }
+      // 영어 «문제 추출»의 작업 — 수학 `extraction` 과 같은 규칙, 영어판 작업실 권한으로만
+      const englishDocumentId = url.searchParams.get("englishExtraction");
+      if (
+        storageScope &&
+        englishDocumentId &&
+        /^[A-Za-z0-9_-]{1,100}$/.test(englishDocumentId) &&
+        can("english-studio")
+      ) {
+        setEnglishExtraction((current) =>
+          current.id === englishDocumentId
+            ? current
+            : { id: englishDocumentId, version: current.version + 1 },
+        );
+      }
       url.hash = next && next !== "home" ? next : "";
       if (url.href !== window.location.href)
         window.history.replaceState(null, "", url);
@@ -1375,6 +1399,97 @@ function UnifiedWorkspaceContent({
     persistWorksheet,
     visibility,
   );
+  /*
+   * 오늘 영어 «문제 추출»의 계정 저장(2026-12-08 원장님 승인 «영어 작업도 계정에») — 수학 «… 에 저장» · 내 시험지
+   * 열기 · 지우기와 같은 길을 영어 자료 종류로 한 벌 더 건다. 영어 자료는 수학 목록 · 수학 ④ 에 들어가지 않는다.
+   */
+  const { requestSave: saveEnglishSheet, dialog: englishSaveDialog } =
+    useLibrarySaveConfirmation(
+      branchId,
+      "englishDraft",
+      async (sharing?: DocumentSharing) => {
+        const saved = await englishCart.saveNow(sharing);
+        if (saved) setNotice("내 계정에 작업을 저장했습니다.");
+        return saved;
+      },
+      englishCart.visibility,
+      englishCart.documentId,
+    );
+  const { setSource: setEnglishSource } = englishCart;
+  const changeEnglishExtraction = useCallback(
+    (id?: string) => {
+      if (!storageScope) return;
+      setEnglishExtraction((current) =>
+        current.id === id ? current : { ...current, id },
+      );
+      // ④ 시험지가 어느 영어 작업에서 담았는지 — 수학 시험지의 `workflow.sourceDocumentId` 와 같다
+      setEnglishSource(id);
+      const url = new URL(window.location.href);
+      if (id) url.searchParams.set("englishExtraction", id);
+      else url.searchParams.delete("englishExtraction");
+      window.history.replaceState(null, "", url);
+    },
+    [storageScope, setEnglishSource],
+  );
+  /** 영어 «내 시험지»의 «추출한 자료» — 수학 `onOpenExtraction` 과 같다(편집은 «2 문항 검토», 이어서 작업은 기록된 단계). */
+  function openEnglishExtraction(id: string, options?: LibraryOpenOptions) {
+    if (!storageScope || !can("english-studio")) return;
+    setEnglishExtraction((current) => ({ id, version: current.version + 1 }));
+    setEnglishStepRequest(
+      options?.mode === "resume"
+        ? undefined
+        : { id: (englishStepRequest?.id ?? 0) + 1, step: "review" },
+    );
+    const url = new URL(window.location.href);
+    url.searchParams.set("englishExtraction", id);
+    window.history.replaceState(null, "", url);
+    navigate("english-studio");
+  }
+  /** 영어 «내 시험지»의 «시험지» — 영어 ④ 로 연다(수학 시험지 열기와 같다). 못 열면 그 줄이 까닭을 알린다. */
+  async function openEnglishDraft(id: string) {
+    if (!storageScope || !can("english-studio")) return;
+    await englishCart.open(id);
+    if (!navigate("english-studio")) return;
+    setEnglishStage("export");
+    setNotice("저장한 시험지를 불러왔습니다.");
+  }
+  /** 내 시험지에서 지운 뒤 — 이 브라우저의 복구 사본을 치우고, 지금 연 것이면 새 작업 · 빈 시험지로 돌아간다. */
+  async function forgetEnglishDocument(item: { id: string; kind: string }) {
+    if (!storageScope) return;
+    if (item.kind === "englishDraft") {
+      englishCart.forget(item.id);
+      return;
+    }
+    if (item.kind !== "englishExtraction") return;
+    await forgetPrivateExtraction(
+      studioRecoveryScope(storageScope, "englishExtraction"),
+      item.id,
+    );
+    const url = new URL(window.location.href);
+    if (
+      url.searchParams.get("englishExtraction") === item.id ||
+      englishExtraction.id === item.id
+    ) {
+      url.searchParams.delete("englishExtraction");
+      window.history.replaceState(null, "", url);
+      setEnglishExtraction((current) => ({ version: current.version + 1 }));
+    }
+  }
+  const englishAccountLibrary =
+    storageScope && can("english-library") ? (
+      <PrivateLibrary
+        product="english"
+        storageScope={storageScope}
+        branchId={branchId}
+        canExport={
+          can("english-studio") && canOutputFrom(allowedMenus, "studio")
+        }
+        canStudio={can("english-studio")}
+        onOpenDraft={openEnglishDraft}
+        onOpenExtraction={openEnglishExtraction}
+        onDeleted={forgetEnglishDocument}
+      />
+    ) : undefined;
   async function persistWorksheet(sharing?: DocumentSharing) {
     if (!canUseWorksheetDrafts) return false;
     setDismissedSaveError(null);
@@ -1641,13 +1756,7 @@ function UnifiedWorkspaceContent({
     allowedMenus,
     cloudSaveStatus:
       storageScope && canUseWorksheetDrafts
-        ? saveStatus === "saved"
-          ? savedAt
-            ? "계정에 저장됨"
-            : "작업 준비 완료"
-          : saveStatus === "error"
-            ? "계정 저장 실패 · 다시 저장해 주세요"
-            : "계정에 저장 중…"
+        ? accountSaveStatusText(saveStatus, Boolean(savedAt))
         : undefined,
     onImportFiles: can("studio") ? () => fileRef.current?.click() : undefined,
     onEditSource: can("studio")
@@ -1683,6 +1792,7 @@ function UnifiedWorkspaceContent({
       data-product={product}
     >
       {saveDialog}
+      {englishSaveDialog}
       <a
         className={s.skipLink}
         href="#workspace-content"
@@ -2309,10 +2419,12 @@ function UnifiedWorkspaceContent({
                 )}
               {/* 오늘의 영어(D-148) — 개념·SRS 블록과 같은 결로 마운트를 유지한다. `worksheetView` 에 넣지 않는다 */}
               {/*
-                영어 «문제 추출»(2026-12-07) — 수학 작업실을 그대로 쓰는 영어판을 따로 띄운다. 계정 자료 · 기출분석은
-                넘기지 않는다(작업실이 그 단추를 세우지 않는다). 수학 작업실과 상태를 나누지 않는다 — 담은 목록도 영어 것(④ — 2026-12-08).
+                영어 «문제 추출»(2026-12-07) — 수학 작업실을 그대로 쓰는 영어판을 따로 띄운다. 기출분석은 넘기지 않는다.
+                수학 작업실과 상태를 나누지 않는다 — 담은 목록도 영어 것(④ — 2026-12-08), 계정 자료도 영어 종류다.
+                수학 시험지 초안(`hydrated`)을 기다리지 않는다 — 영어는 그것을 쓰지 않고, `#english-studio` 로 바로 들어오면
+                수학 초안을 읽지 않아(`worksheetView` 밖) 영영 뜨지 않았다(2026-12-08).
               */}
-              {hydrated &&
+              {navigationReady &&
                 can("english-studio") &&
                 (opened.has("english-studio") || view === "english-studio") && (
                   <main
@@ -2322,7 +2434,7 @@ function UnifiedWorkspaceContent({
                     className={s.studioContent}
                   >
                     <StudioView
-                      key={`english:${storageScope ?? "preview"}`}
+                      key={`english:${storageScope ?? "preview"}:${englishExtraction.version}`}
                       subject="english"
                       active={
                         view === "english-studio" && englishStage === "studio"
@@ -2342,10 +2454,13 @@ function UnifiedWorkspaceContent({
                       stepRequest={englishStepRequest}
                       onCropCountChange={setEnglishCropCount}
                       storageScope={storageScope}
+                      documentId={englishExtraction.id}
+                      branchId={branchId}
+                      onDocumentChange={changeEnglishExtraction}
                     />
                   </main>
                 )}
-              {hydrated &&
+              {navigationReady &&
                 can("english-studio") &&
                 view === "english-studio" &&
                 englishStage === "export" && (
@@ -2365,6 +2480,21 @@ function UnifiedWorkspaceContent({
                         step,
                       }));
                     }}
+                    {...(storageScope
+                      ? {
+                          libraryLabel,
+                          saveStatus: accountSaveStatusText(
+                            englishCart.saveStatus === "idle"
+                              ? "saved"
+                              : englishCart.saveStatus,
+                            englishCart.saveStatus !== "idle",
+                          ),
+                          onSave: saveEnglishSheet,
+                          onRestore: can("english-library")
+                            ? () => navigate("english-library")
+                            : undefined,
+                        }
+                      : {})}
                   />
                 )}
               {canEnglish &&
@@ -2402,6 +2532,7 @@ function UnifiedWorkspaceContent({
                         )
                       }
                       onNotice={englishNotice}
+                      accountDocuments={englishAccountLibrary}
                     />
                   </main>
                 )}

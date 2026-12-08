@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useRef, type ReactNode, type Ref } from "react";
-import type { DocumentKind } from "@/contracts/privateWorkspace.contract";
+import type { StoredLibraryKind } from "@/contracts/privateWorkspace.contract";
 import { DOCUMENT_KINDS } from "@/contracts/privateWorkspace.contract";
 import {
   SHEET_TAGS,
@@ -18,7 +18,7 @@ import s from "./PrivateLibrary.module.css";
  * 값과 수는 부모(`PrivateLibrary`)가 쥐고 센다 — 이 줄은 보이고 고른 것을 올려 보낼 뿐이다.
  */
 
-export type LibraryKindFilter = DocumentKind | "all";
+export type LibraryKindFilter = StoredLibraryKind | "all";
 /** null 은 «태그 전체», "none" 은 «태그 없음»(시험지 · 연산 연습지 가운데 태그가 없는 것). */
 export type LibraryTagFilter = SheetTag | "none" | null;
 /**
@@ -93,10 +93,14 @@ function FilterSelect({
 }
 
 export type LibraryFilterBarProps = {
+  /** 고를 종류 — 수학 내 시험지는 넷(기본), 영어 «내 시험지»는 영어 둘(2026-12-08). */
+  kinds?: readonly { id: StoredLibraryKind; label: string }[];
+  /** 태그 칸 — 영어 자료에는 태그가 없어 세우지 않는다(기본은 세운다). */
+  tags?: boolean;
   kind: LibraryKindFilter;
   onKindChange: (kind: LibraryKindFilter) => void;
   allCount: number;
-  kindCounts: Record<DocumentKind, number>;
+  kindCounts: Partial<Record<StoredLibraryKind, number>>;
   /** 고른 태그 — 태그 없는 종류에서는 기억만 하고 걸리지 않는다(«· 미적용»). */
   tag: LibraryTagFilter;
   onTagChange: (tag: LibraryTagFilter) => void;
@@ -123,6 +127,8 @@ export type LibraryFilterBarProps = {
 };
 
 export default function LibraryFilterBar({
+  kinds = DOCUMENT_KINDS,
+  tags = true,
   kind,
   onKindChange,
   allCount,
@@ -160,13 +166,13 @@ export default function LibraryFilterBar({
           onChange={(value) => onKindChange(value as LibraryKindFilter)}
         >
           <option value="all">전체 자료 ({allCount})</option>
-          {DOCUMENT_KINDS.map((entry) => (
+          {kinds.map((entry) => (
             <option key={entry.id} value={entry.id}>
-              {entry.label} ({kindCounts[entry.id]})
+              {entry.label} ({kindCounts[entry.id] ?? 0})
             </option>
           ))}
         </FilterSelect>
-        {tagRests ? (
+        {!tags ? null : tagRests ? (
           // 태그 없는 종류 — 고른 태그가 있으면 «숙제 · 미적용», 열면 «태그 풀기». 없으면 칸 글이 곧 까닭인
           // «시험지 · 연산만»으로 꺼진다(꺼진 칸은 Tab 이 안 닿아 숨은 설명만으로는 까닭이 안 보인다).
           // 풀면 칸이 꺼지므로 초점은 그 칸을 꺼지게 한 종류 칸으로 옮긴다.

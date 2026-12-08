@@ -8,7 +8,10 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { PrivateDocumentSummary } from "@/contracts/privateWorkspace.contract";
+import type {
+  PrivateDocumentSummary,
+  StoredLibraryKind,
+} from "@/contracts/privateWorkspace.contract";
 import { documentWorkflow } from "@/contracts/workspaceWorkflow.contract";
 import PrivateLibrary from "@/components/unified/PrivateLibrary";
 import { PrivateCloudClient } from "@/components/unified/privateCloudClient";
@@ -1427,7 +1430,7 @@ describe("private library kinds · status · intersections (2026-10-16 review)",
       }),
     );
     const deleted = vi
-      .fn<(item: PrivateDocumentSummary) => Promise<void>>()
+      .fn<(item: PrivateDocumentSummary<StoredLibraryKind>) => Promise<void>>()
       .mockRejectedValueOnce(
         new Error("이 브라우저의 저장소를 열지 못했습니다."),
       )

@@ -6,7 +6,8 @@
  * 새 화면이 아니다 — 수학 ④ 의 `WorksheetEditor`(지면 · 인쇄 · PDF · HWPX · 단계 띠)를 영어 렌더러로 감싸 띄운다
  * (본보기 `EnglishExamOutput`). 영어에서 다른 것은 지면에 영어 문항을 그리는 부품 하나다(`EnglishExtractQuestion`).
  *  - 담은 목록은 셸(`UnifiedWorkspace`)이 수학 시험지와 **따로** 둔다 — 수학 초안 · 문제은행 · «시험지 구성» 배지와 섞이지 않는다.
- *    계정 저장은 원장님 결정 대기라 하지 않는다(화면 상태 — 새로 고침하면 지워진다).
+ *    계정에는 영어 자료(`englishDraft`)로 자동 저장한다(2026-12-08 원장님 승인) — «… 에 저장» · 저장 상태 줄이 수학 ④ 와 같다.
+ *    작업 파일 내보내기 · 불러오기는 영어에 없다(그 길은 수학 시험지 형식이다).
  *  - 같이 쓰는 머리는 지면 차례대로 정한다(`englishExtractSheetProblems` — 묶음마다 한 번 · 범위는 지면 번호).
  *  - 추출 문항에는 정답이 없다 — «정답 · 해설» 칸을 세우지 않는다(`noAnswerKey`).
  */
@@ -36,6 +37,10 @@ export default function EnglishExtractOutput({
   onMetaChange,
   cropCount,
   onGoToStep,
+  saveStatus,
+  libraryLabel,
+  onSave,
+  onRestore,
 }: {
   /** 영어 담은 목록(지면 차례). */
   picked: StudioProblem[];
@@ -50,6 +55,14 @@ export default function EnglishExtractOutput({
   cropCount?: number;
   /** 단계 띠 «1 범위 설정» · «2 문항 검토» — 영어판 작업실의 그 단계로. */
   onGoToStep: (step: "upload" | "crop" | "review") => void;
+  /** 저장 상태 줄 — 수학 ④ 와 같은 글자(`accountSaveStatusText`). 없으면 로그인 없는 미리보기의 안내. */
+  saveStatus?: string;
+  /** «… 에 저장»의 이름 — 수학과 같은 `workspaceLibraryLabel`(지점 계정은 «우리학원 시험지»). */
+  libraryLabel?: string;
+  /** «… 에 저장» — 있으면 수학 ④ 와 같은 저장 단추를 세운다(계정 저장). */
+  onSave?: () => void;
+  /** 빈 ④ 의 «저장한 작업 불러오기» — 영어 «내 시험지»로. */
+  onRestore?: () => void;
 }) {
   const selected = useMemo(() => englishExtractSheetProblems(picked), [picked]);
   const original = (problem: StudioProblem) =>
@@ -74,7 +87,8 @@ export default function EnglishExtractOutput({
       <WorksheetEditor
         builderScrollFrame
         noAnswerKey
-        draftActions={false}
+        draftActions={Boolean(onSave)}
+        libraryLabel={libraryLabel}
         selected={selected}
         title={print.title}
         setTitle={onTitleChange}
@@ -89,9 +103,8 @@ export default function EnglishExtractOutput({
           onOptionsChange({ columns: columns === 1 ? 1 : 2 })
         }
         setAnswers={NOTHING}
-        save={NOTHING}
-        restore={NOTHING}
-        download={NOTHING}
+        save={onSave ?? NOTHING}
+        restore={onRestore}
         toggle={(problem) => onRemove(original(problem))}
         move={move}
         reorder={reorder}
@@ -100,7 +113,10 @@ export default function EnglishExtractOutput({
         navigate={() => onGoToStep("upload")}
         cropCount={cropCount}
         onGoToStep={onGoToStep}
-        cloudSaveStatus="담은 문항은 이 화면에만 둡니다. 새로 고침하면 지워집니다."
+        cloudSaveStatus={
+          saveStatus ??
+          "담은 문항은 이 화면에만 둡니다. 새로 고침하면 지워집니다."
+        }
         outputNotice={
           figureAsText.length ? (
             <section className={s.notice} aria-label="영어 출력 확인">

@@ -15,6 +15,7 @@ import EnglishExtractOutput, {
   ENGLISH_EXTRACT_PRINT_DEFAULT,
 } from "@/components/english/EnglishExtractOutput";
 import type { StudioProblem } from "@/components/unified/types";
+import { accountSaveStatusText } from "@/components/unified/accountSaveStatus";
 import { englishExtractSample } from "../fixtures/englishExtractSheet";
 
 vi.mock("@/components/unified/print/useMeasuredPages", () => ({
@@ -50,7 +51,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function open(picked: StudioProblem[] = englishExtractSample()) {
+function open(
+  picked: StudioProblem[] = englishExtractSample(),
+  extra: Partial<Parameters<typeof EnglishExtractOutput>[0]> = {},
+) {
   const props = {
     picked,
     onReorder: vi.fn(),
@@ -61,6 +65,7 @@ function open(picked: StudioProblem[] = englishExtractSample()) {
     onMetaChange: vi.fn(),
     cropCount: 29,
     onGoToStep: vi.fn(),
+    ...extra,
   };
   const view = render(<EnglishExtractOutput {...props} />);
   const paper = view.container.querySelector<HTMLElement>(
@@ -176,5 +181,78 @@ describe("영어 ④ — 수학 ④ 그대로", () => {
     expect(screen.getByLabelText("영어 출력 확인")).toHaveTextContent(
       "1번은 도표 · 그림이 있는 문항입니다. 글로 출력하면 도표가 지면에 나오지 않습니다.",
     );
+  });
+});
+
+/**
+ * 계정 저장(2026-12-08 원장님 승인 «영어 작업도 계정에» · «좌우 동일한 구성») — ④ 의 «… 에 저장» · 저장 상태 줄이
+ * 수학 ④ 와 같은 부품(`WorksheetEditor`) · 같은 글자 함수(`accountSaveStatusText` — 수학 셸도 이것을 부른다)로 선다.
+ */
+describe("영어 ④ 의 계정 저장 — 수학 ④ 와 같은 단추 · 상태 줄", () => {
+  it("상태 줄의 글자는 수학과 한 함수 — 처음 · 저장됨 · 저장 중 · 실패", () => {
+    expect(accountSaveStatusText("saved", false)).toBe("작업 준비 완료");
+    expect(accountSaveStatusText("saved", true)).toBe("계정에 저장됨");
+    expect(accountSaveStatusText("saving", true)).toBe("계정에 저장 중…");
+    expect(accountSaveStatusText("error", true)).toBe(
+      "계정 저장 실패 · 다시 저장해 주세요",
+    );
+  });
+
+  it("«내 시험지에 저장» · «계정에 저장됨» — 수학 ④ 와 같고, 작업 파일 내보내기는 없다", () => {
+    const onSave = vi.fn();
+    open(undefined, {
+      onSave,
+      libraryLabel: "내 시험지",
+      saveStatus: accountSaveStatusText("saved", true),
+    });
+    const save = screen.getByRole("button", { name: "내 시험지에 저장" });
+    expect(save).toBeEnabled();
+    fireEvent.click(save);
+    expect(onSave).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("계정에 저장됨")).toHaveAttribute("role", "status");
+    expect(
+      screen.queryByText(
+        "담은 문항은 이 화면에만 둡니다. 새로 고침하면 지워집니다.",
+      ),
+    ).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: /작업 파일 내보내기/ }),
+    ).toBeNull();
+  });
+
+  it("학원 계정은 «우리학원 시험지에 저장»", () => {
+    open(undefined, {
+      onSave: vi.fn(),
+      libraryLabel: "우리학원 시험지",
+      saveStatus: accountSaveStatusText("saving", true),
+    });
+    expect(
+      screen.getByRole("button", { name: "우리학원 시험지에 저장" }),
+    ).toBeEnabled();
+    expect(screen.getByText("계정에 저장 중…")).toHaveAttribute(
+      "role",
+      "status",
+    );
+  });
+
+  it("빈 ④ 의 «저장한 작업 불러오기»는 영어 내 시험지로 — 그 메뉴가 없으면 세우지 않는다", () => {
+    const onRestore = vi.fn();
+    const first = open([], {
+      onSave: vi.fn(),
+      onRestore,
+      libraryLabel: "내 시험지",
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: "저장한 작업 불러오기" }),
+    );
+    expect(onRestore).toHaveBeenCalledTimes(1);
+    expect(
+      screen.getByRole("button", { name: "내 시험지에 저장" }),
+    ).toBeDisabled();
+    first.unmount();
+    open([], { onSave: vi.fn() });
+    expect(
+      screen.queryByRole("button", { name: "저장한 작업 불러오기" }),
+    ).toBeNull();
   });
 });

@@ -260,6 +260,7 @@ function StudioProbe({
   documentId,
   onExport,
   onAdd,
+  onDocumentChange,
   picked,
   stepRequest,
   subject = "math",
@@ -268,6 +269,7 @@ function StudioProbe({
   documentId?: string;
   onExport: () => void;
   onAdd?: (problems: StudioProblem[]) => void;
+  onDocumentChange?: (id?: string) => void;
   picked?: StudioProblem[];
   stepRequest?: { step: string };
   subject?: "math" | "english";
@@ -289,15 +291,22 @@ function StudioProbe({
         자료 출력 단계 열기
       </button>
       <span data-testid="studio-document-id">{documentId ?? ""}</span>
+      <span data-testid={`studio-document-${subject}`}>{documentId ?? ""}</span>
       <span data-testid="studio-subject">{subject}</span>
       <span data-testid={`studio-picked-${subject}`}>
         {picked?.map((problem) => problem.id).join(",") ?? ""}
       </span>
       <span data-testid={`studio-step-${subject}`}>{stepRequest?.step}</span>
       {subject === "english" && (
-        <button onClick={() => onAdd?.(englishExtractSample())}>
-          영어 문항 담기
-        </button>
+        <>
+          <button onClick={() => onAdd?.(englishExtractSample())}>
+            영어 문항 담기
+          </button>
+          {/* 작업실이 계정에 작업을 저장한 뒤 알리는 것(`onDocumentChange`) */}
+          <button onClick={() => onDocumentChange?.("en-new")}>
+            영어 작업 저장 알림
+          </button>
+        </>
       )}
     </>
   );
@@ -362,6 +371,7 @@ vi.mock("@/components/english/EnglishStudio", () => ({
     newExamOpen,
     onNewExam,
     onNotice,
+    accountDocuments,
   }: {
     view: string;
     bankSeed?: EnglishBankMakerSeed;
@@ -370,6 +380,7 @@ vi.mock("@/components/english/EnglishStudio", () => ({
     newExamOpen: boolean;
     onNewExam: () => void;
     onNotice: (message: string, tone?: "status" | "alert") => void;
+    accountDocuments?: ReactNode;
   }) {
     useEffect(() => {
       mocks.englishMount();
@@ -394,6 +405,7 @@ vi.mock("@/components/english/EnglishStudio", () => ({
         <button onClick={() => onNotice("영어 알림 줄", "status")}>
           영어 알림
         </button>
+        {view === "english-library" && accountDocuments}
       </>
     );
   },
@@ -1934,6 +1946,220 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
       window.dispatchEvent(new Event("popstate"));
     });
     expect(screen.getByTestId("studio-picked-math")).toBeEmptyDOMElement();
+  });
+
+  /**
+   * 2026-12-08 원장님 승인 «영어 작업도 계정에» — 영어 «내 시험지»에 계정 자료(영어 작업 · 영어 ④ 시험지)가 서고, 열면
+   * 영어판 작업실 · 영어 ④ 로 연다(수학 내 시험지의 추출한 자료 · 시험지 열기와 같다). 수학 자료는 영어 목록에 없다.
+   */
+  describe("영어 작업 · ④ 시험지의 계정 저장", () => {
+    function englishCloud() {
+      const cloud = privateServer();
+      cloud.switchAccount("teacher-one");
+      const at = "2026-12-08T00:00:00.000Z";
+      cloud.documents.set("teacher-one:en-work", {
+        id: "en-work",
+        kind: "englishExtraction",
+        title: "영진고 영어 추출",
+        problemCount: 29,
+        revision: 1,
+        createdAt: at,
+        updatedAt: at,
+        payload: { data: { sources: [], crops: [] } },
+      });
+      cloud.documents.set("teacher-one:en-sheet", {
+        id: "en-sheet",
+        kind: "englishDraft",
+        title: "영어 시험지 한 장",
+        problemCount: 4,
+        revision: 1,
+        createdAt: at,
+        updatedAt: at,
+        payload: {
+          version: 1,
+          title: "영어 시험지 한 장",
+          problems: englishExtractSample(),
+          removed: [],
+          columns: 2,
+          answers: false,
+          workflow: { source: "extraction", step: "output" },
+        },
+      });
+      cloud.documents.set("teacher-one:math-work", {
+        id: "math-work",
+        kind: "extraction",
+        title: "수학 추출",
+        problemCount: 3,
+        revision: 1,
+        createdAt: at,
+        updatedAt: at,
+        payload: { data: { sources: [], crops: [] } },
+      });
+      vi.stubGlobal("fetch", (url: RequestInfo | URL, init?: RequestInit) =>
+        String(url).startsWith("/api/library/")
+          ? cloud.transport(url, init)
+          : fetchMock(url, init),
+      );
+      return cloud;
+    }
+    const openEnglishLibrary = async () => {
+      render(
+        <UnifiedWorkspace
+          initialData={initialData}
+          allowedMenus={ALL}
+          currentUser={{ ...user, isAdmin: true, isSuperAdmin: true }}
+          storageScope="teacher-one"
+        />,
+      );
+      fireEvent.click(brand());
+      fireEvent.click(screen.getByRole("option", { name: "오늘 영어" }));
+      await screen.findByRole("heading", { name: "영어 패널" });
+      fireEvent.click(nav().getByRole("button", { name: "내 시험지" }));
+      return screen.findByRole("region", { name: "계정에 저장한 영어 자료" });
+    };
+
+    it("영어 «내 시험지»의 추출한 자료를 열면 영어판 작업실이 그 작업의 «2 문항 검토»로 열린다 — 수학 자료는 없다", async () => {
+      englishCloud();
+      const region = within(await openEnglishLibrary());
+      await region.findByRole("button", { name: "영진고 영어 추출 열기" });
+      expect(
+        region.queryByRole("button", { name: "수학 추출 열기" }),
+      ).toBeNull();
+      fireEvent.click(
+        region.getByRole("button", { name: "영진고 영어 추출 열기" }),
+      );
+      await waitFor(() => expect(window.location.hash).toBe("#english-studio"));
+      expect(screen.getByTestId("studio-document-english")).toHaveTextContent(
+        "en-work",
+      );
+      expect(screen.getByTestId("studio-step-english")).toHaveTextContent(
+        "review",
+      );
+      expect(
+        new URL(window.location.href).searchParams.get("englishExtraction"),
+      ).toBe("en-work");
+      // 수학 작업의 주소 인수는 건드리지 않는다
+      expect(
+        new URL(window.location.href).searchParams.get("extraction"),
+      ).toBeNull();
+    });
+
+    it("영어 «내 시험지»의 시험지를 열면 영어 ④ 가 그 목록으로 뜨고, 아래 줄은 수학 ④ 와 같다", async () => {
+      englishCloud();
+      const region = within(await openEnglishLibrary());
+      fireEvent.click(
+        await region.findByRole("button", { name: "영어 시험지 한 장 열기" }),
+      );
+      expect(
+        await screen.findByRole("heading", { name: "시험지 만들기" }),
+      ).toBeVisible();
+      expect(window.location.hash).toBe("#english-studio");
+      expect(screen.getByTestId("studio-picked-english")).toHaveTextContent(
+        "sample-3,sample-4,sample-5,sample-19",
+      );
+      expect(screen.getByDisplayValue("영어 시험지 한 장")).toBeVisible();
+      expect(
+        screen.getByRole("button", { name: "내 시험지에 저장" }),
+      ).toBeEnabled();
+      expect(screen.getByText("계정에 저장됨")).toHaveAttribute(
+        "role",
+        "status",
+      );
+      // 수학 시험지에는 영어 문항이 없다
+      act(() => {
+        window.history.pushState(null, "", "/#studio");
+        window.dispatchEvent(new Event("popstate"));
+      });
+      expect(screen.getByTestId("studio-picked-math")).toBeEmptyDOMElement();
+    });
+
+    it("영어 문항을 담으면 ④ 가 영어 시험지로 계정에 저장되고, 담은 작업 · 주소가 따라간다", async () => {
+      const cloud = englishCloud();
+      render(
+        <UnifiedWorkspace
+          initialData={initialData}
+          allowedMenus={ALL}
+          currentUser={{ ...user, isAdmin: true, isSuperAdmin: true }}
+          storageScope="teacher-one"
+        />,
+      );
+      fireEvent.click(brand());
+      fireEvent.click(screen.getByRole("option", { name: "오늘 영어" }));
+      await screen.findByRole("heading", { name: "영어 패널" });
+      fireEvent.click(nav().getByRole("button", { name: "문제 추출" }));
+      fireEvent.click(
+        screen.getByRole("button", { name: "영어 작업 저장 알림" }),
+      );
+      expect(
+        new URL(window.location.href).searchParams.get("englishExtraction"),
+      ).toBe("en-new");
+      fireEvent.click(screen.getByRole("button", { name: "영어 문항 담기" }));
+      await waitFor(() =>
+        expect(
+          [...cloud.documents.values()].filter(
+            (item) => item.kind === "englishDraft" && item.id !== "en-sheet",
+          ),
+        ).toHaveLength(1),
+      );
+      const saved = [...cloud.documents.values()].find(
+        (item) => item.kind === "englishDraft" && item.id !== "en-sheet",
+      )!;
+      expect(saved.problemCount).toBe(4);
+      expect(saved.payload.workflow).toEqual({
+        source: "extraction",
+        step: "output",
+        sourceDocumentId: "en-new",
+      });
+      // 수학 시험지 자료는 생기지 않는다
+      expect(
+        [...cloud.documents.values()].filter((item) => item.kind === "draft"),
+      ).toEqual([]);
+    });
+
+    it("주소의 영어 작업(`?englishExtraction=`)으로 다시 열면 그 작업 — 영어판 작업실 권한이 없으면 읽지 않는다", async () => {
+      englishCloud();
+      window.history.replaceState(
+        null,
+        "",
+        "/?englishExtraction=en-work#english-studio",
+      );
+      const { unmount } = render(
+        <UnifiedWorkspace
+          initialData={initialData}
+          allowedMenus={ALL}
+          currentUser={{ ...user, isAdmin: true, isSuperAdmin: true }}
+          storageScope="teacher-one"
+        />,
+      );
+      await waitFor(() =>
+        expect(screen.getByTestId("studio-document-english")).toHaveTextContent(
+          "en-work",
+        ),
+      );
+      unmount();
+      window.history.replaceState(
+        null,
+        "",
+        "/?englishExtraction=en-work#english-library",
+      );
+      render(
+        <UnifiedWorkspace
+          initialData={initialData}
+          allowedMenus={["english-library"]}
+          currentUser={user}
+          storageScope="teacher-one"
+        />,
+      );
+      const region = within(
+        await screen.findByRole("region", { name: "계정에 저장한 영어 자료" }),
+      );
+      // 목록은 보이되 영어판 작업실 권한이 없으면 열지 못한다
+      await region.findByText("영진고 영어 추출");
+      expect(
+        region.queryByRole("button", { name: "영진고 영어 추출 열기" }),
+      ).toBeNull();
+      expect(screen.queryByTestId("studio-document-english")).toBeNull();
+    });
   });
 
   it("«문제 추출»(studio) 권한이 없으면 영어 옆 메뉴에 없고, 영어 메뉴가 없는 계정은 #english-studio 로 영어에 들어오지 못한다", async () => {
