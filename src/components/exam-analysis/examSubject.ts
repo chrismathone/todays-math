@@ -41,6 +41,8 @@ export type ExamSubjectView = {
   essayNote: (pointsPct: number) => string;
   /** 문항별 분석 표 위 알림(난도가 무엇인지) — 없으면 그리지 않는다 */
   estimateNote: string | null;
+  /** 머리 한 줄 «객관식 N문항 · N점 / 서술형 N문항 · N점»(영어 — 계획 §6.4) */
+  formatLine: boolean;
 };
 
 /** 오늘의수학 결(DESIGN.md · 05 §2.2) — 난이도는 순서가 있는 값이라 코발트 한 색의 밝기 계단으로.
@@ -89,6 +91,7 @@ export const MATH_SUBJECT_VIEW: ExamSubjectView = {
   essayNote: (pct) =>
     `서술형 문항은 배점이 높고 변별력이 큰 문항입니다. 전체 배점의 ${pct}%로 ${pct >= 30 ? "높은" : pct >= 15 ? "적절한" : "낮은"} 비중을 차지하고 있습니다.`,
   estimateNote: null,
+  formatLine: false,
 };
 
 export const ExamSubjectContext =

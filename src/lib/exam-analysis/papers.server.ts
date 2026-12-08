@@ -205,6 +205,14 @@ export async function findScopedPaper(
   });
 }
 
+/** 과목을 가리지 않는 찾기(수학 · 영어) — 과목을 모르는 공용 라우트(문항 «피드백»)가 쓴다 */
+export async function findScopedPaperAnySubject(scope: ExamScope, id: string) {
+  if (!scope || !id || id.length > 40) return null;
+  return db.mathlabExamPaper.findFirst({
+    where: { id, ...scope, subject: { in: ["MATH", "ENGLISH"] } },
+  });
+}
+
 export async function readExamPaperDetail(
   scope: ExamScope,
   id: string,

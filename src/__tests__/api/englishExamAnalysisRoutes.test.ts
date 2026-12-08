@@ -3,7 +3,7 @@
  * 오늘 영어 «기출분석»(2026-12-08) 라우트(`/api/exam-analysis/english/**`).
  * 지키는 것: 영어 메뉴는 영어 시험지만 · 수학 메뉴는 수학 시험지만 · 같은 지점끼리 · 최고관리자는 모든 지점 ·
  * 열기 전 최고관리자 밖은 404 · 만들기는 과목을 ENGLISH 로 박는다 · 올리기 판정은 수학과 같은 함수 ·
- * 분석은 영어 지시문(en-v1.5.0)으로 · 영어 칸(핵심 단어 · 근거)을 거른다 · 재분석에도 교사 검토가 남는다 · 교정은 영어 허용값.
+ * 분석은 영어 지시문(en-v1.6.0)으로 · 영어 칸(핵심 단어 · 근거)을 거른다 · 재분석에도 교사 검토가 남는다 · 교정은 영어 허용값.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AccountAccess } from "@/contracts/accountAccess.contract";
@@ -22,6 +22,7 @@ const h = vi.hoisted(() => ({
     remove: vi.fn(async () => {}),
   },
   callClaude: vi.fn(),
+  calibrationSubjects: [] as unknown[],
   open: true,
 }));
 vi.mock("@/contracts/accountAccess.contract", async (load) => {
@@ -48,6 +49,13 @@ vi.mock("@/lib/errorLog/record", () => ({
 vi.mock("@/lib/exam-analysis/storage", async (load) => ({
   ...(await load<typeof import("@/lib/exam-analysis/storage")>()),
   examFileStorage: () => h.storage,
+}));
+// 보정은 꺼져 있다 — 분석 라우트가 «어느 과목의 보정»을 묻는지만 적는다
+vi.mock("@/lib/exam-analysis/calibrationApply.server", () => ({
+  examAnalyzeCalibration: vi.fn(async (...args: unknown[]) => {
+    h.calibrationSubjects.push(args[2]);
+    return undefined;
+  }),
 }));
 vi.mock("@/lib/exam-analysis/claudeTransport", async (load) => ({
   ...(await load<typeof import("@/lib/exam-analysis/claudeTransport")>()),
@@ -129,7 +137,7 @@ const q = (n: number | string, extra: Record<string, unknown> = {}) => ({
   question_format: "objective",
   difficulty: "2",
   question_type: "grammar",
-  ability_domain: "accuracy",
+  ability_domain: "form",
   points: 5,
   topic: "고1 영어 > 문법 > 관계대명사",
   ai_comment: "관계대명사를 고르는 문제입니다. 선행사를 먼저 찾으면 됩니다.",
@@ -482,7 +490,7 @@ describe("분석 — 영어 판", () => {
     expect(prompt).not.toContain("## 표기 규칙");
     expect(h.tables.analysis).toHaveLength(1);
     expect(h.tables.analysis[0]!.modelVersion).toBe(
-      "claude-sonnet-5-5 / prompt en-v1.5.0",
+      "claude-sonnet-5-5 / prompt en-v1.6.0",
     );
     expect(h.tables.paper.find((p) => p.id === "pE")).toMatchObject({
       status: "COMPLETED",
@@ -519,7 +527,8 @@ describe("분석 — 영어 판", () => {
     >[];
     expect(first).toMatchObject({
       question_type: "grammar",
-      ability_domain: "accuracy",
+      // en-v1.5.0 의 옛 능력 키는 영어 다섯으로 읽는다(accuracy → form)
+      ability_domain: "form",
       topic: "고1 영어 > 문법 > 관계대명사",
       key_vocab: [{ word: "however", meaning: "그러나" }],
       key_structures: [{ pattern: "too ~ to", meaning: "너무 ~해서" }],
@@ -583,6 +592,19 @@ describe("분석 — 영어 판", () => {
     });
   });
 
+  it("🔴 영어 분석은 영어 보정을 묻는다 · 수학 분석은 수학 보정(과목별 — 계획 §6.4)", async () => {
+    h.calibrationSubjects = [];
+    h.callClaude.mockResolvedValue(reply([q(1), q(2)]));
+    await run();
+    expect(h.calibrationSubjects).toEqual(["ENGLISH"]);
+    h.calibrationSubjects = [];
+    await mathAnalyze.POST(
+      req("POST", "/api/exam-analysis/pM/analyze"),
+      ctx({ id: "pM" }),
+    );
+    expect(h.calibrationSubjects).toEqual(["MATH"]);
+  });
+
   it("🔴 영어 분석 라우트로 수학 시험지를 분석하지 못한다(404)", async () => {
     expect((await run("pM")).status).toBe(404);
     expect(h.callClaude).not.toHaveBeenCalled();
@@ -600,7 +622,7 @@ describe("문항 교정 — 영어 허용값", () => {
     const res = await patch("1", {
       analysisId: "aE",
       question_type: "vocabulary",
-      ability_domain: "understanding",
+      ability_domain: "main_idea",
     });
     expect(res.status).toBe(200);
     const first = (
@@ -609,7 +631,7 @@ describe("문항 교정 — 영어 허용값", () => {
     expect(first).toMatchObject({
       question_type: "vocabulary",
       ai_question_type: "grammar",
-      ability_domain: "understanding",
+      ability_domain: "main_idea",
       manually_edited: true,
     });
     const summary = h.tables.analysis[0]!.summary as Record<
@@ -648,9 +670,200 @@ describe("문항 교정 — 영어 허용값", () => {
       (await patch("1", { analysisId: "aE", ability_domain: "calculation" }))
         .status,
     ).toBe(400);
+    // en-v1.5.0 의 옛 넷은 고칠 값이 아니다(읽을 때만 새 키로)
+    expect(
+      (await patch("1", { analysisId: "aE", ability_domain: "accuracy" }))
+        .status,
+    ).toBe(400);
     expect(
       (await patch("1", { analysisId: "old", difficulty: "4" })).status,
     ).toBe(409);
     expect(h.tables.correction).toHaveLength(0);
+  });
+});
+
+describe("문항 근거 저장 — english_analysis(계획 §6.4 · 4단계 앞당김)", () => {
+  const patch = (n: string, body: Record<string, unknown>) =>
+    englishQuestion.PATCH(
+      req("PATCH", `/api/exam-analysis/english/pE/questions/${n}`, body),
+      ctx({ id: "pE", questionNumber: n }),
+    );
+  const empty = () => ({
+    version: 1,
+    source: {
+      kind: "unknown",
+      title: null,
+      location: null,
+      evidence: null,
+      verification: "unverified",
+    },
+    transformation: "unknown",
+    transformation_evidence: null,
+    passage_id: null,
+    subtype: null,
+    skills: [],
+    thinking: null,
+    distractors: null,
+    writing_conditions: [],
+    accepted_answers: null,
+    scoring_criteria: null,
+    scoring_source: null,
+    achievement_standards: [],
+    standards_source: null,
+    next_practice: null,
+    subquestions: [],
+    observation: null,
+  });
+  const first = () =>
+    (h.tables.analysis[0]!.questions as Record<string, unknown>[])[0]!;
+
+  it("🔴 선생님이 출처를 고치면 «교사 확인» · 검토 표지(재분석 때 보존)", async () => {
+    h.tables.analysis[0]!.questions = [
+      q(1, {
+        english_analysis: {
+          ...empty(),
+          source: {
+            kind: "textbook",
+            title: null,
+            location: null,
+            evidence: "출제 레슨 소재와 맞음",
+            verification: "estimated",
+          },
+        },
+      }),
+      q(2),
+    ];
+    const res = await patch("1", {
+      analysisId: "aE",
+      english_analysis: {
+        ...empty(),
+        subtype: "purpose_mood",
+        source: {
+          kind: "workbook",
+          title: "부교재 3과",
+          location: null,
+          evidence: "출제 레슨 소재와 맞음",
+          // 화면이 옛 상태를 그대로 보내도 서버가 «교사 확인»으로 바꾼다
+          verification: "estimated",
+        },
+      },
+    });
+    expect(res.status).toBe(200);
+    expect(first()).toMatchObject({
+      english_analysis: {
+        subtype: "purpose_mood",
+        source: {
+          kind: "workbook",
+          title: "부교재 3과",
+          verification: "teacher_verified",
+        },
+      },
+      english_analysis_review: { reviewed_by: users.teacher },
+    });
+  });
+
+  it("출처를 그대로 두면 확인 상태도 그대로(AI 추정은 AI 추정)", async () => {
+    const estimated = {
+      ...empty(),
+      source: {
+        kind: "external",
+        title: null,
+        location: null,
+        evidence: "범위 밖 글",
+        verification: "estimated",
+      },
+    };
+    h.tables.analysis[0]!.questions = [
+      q(1, { english_analysis: estimated }),
+      q(2),
+    ];
+    const res = await patch("1", {
+      analysisId: "aE",
+      english_analysis: { ...estimated, next_practice: "연결어 찾기" },
+    });
+    expect(res.status).toBe(200);
+    expect(first()).toMatchObject({
+      english_analysis: {
+        next_practice: "연결어 찾기",
+        source: { verification: "estimated" },
+      },
+    });
+  });
+
+  it("검증에 걸리면 400 · 소문항 배점 합계가 어긋나면 400 · 저장하지 않는다", async () => {
+    expect(
+      (
+        await patch("1", {
+          analysisId: "aE",
+          english_analysis: { ...empty(), scoring_criteria: "부분점수" },
+        })
+      ).status,
+    ).toBe(400);
+    const res = await patch("1", {
+      analysisId: "aE",
+      english_analysis: {
+        ...empty(),
+        subquestions: [
+          { label: "(1)", points: 2, conditions: [], scoring_criteria: null },
+          { label: "(2)", points: 2, conditions: [], scoring_criteria: null },
+        ],
+      },
+    });
+    expect(res.status).toBe(400);
+    expect((await res.json()).error.message).toBe(
+      "소문항 배점 합계가 문항 배점과 일치해야 합니다",
+    );
+    expect(first()).not.toHaveProperty("english_analysis_review");
+  });
+
+  it("🔴 계약이 허용하는 가장 긴 근거 기록도 본문 상한에 걸리지 않는다", async () => {
+    const line = "가".repeat(200);
+    const note = "나".repeat(500);
+    const full = {
+      ...empty(),
+      source: {
+        kind: "workbook",
+        title: line,
+        location: line,
+        evidence: note,
+        verification: "teacher_verified",
+      },
+      transformation_evidence: null,
+      skills: Array.from({ length: 8 }, (_, i) => `${i}${line}`.slice(0, 200)),
+      distractors: note,
+      writing_conditions: Array.from({ length: 12 }, (_, i) =>
+        `${i}${line}`.slice(0, 200),
+      ),
+      accepted_answers: note,
+      scoring_criteria: note,
+      scoring_source: note,
+      achievement_standards: Array.from({ length: 8 }, (_, i) =>
+        `${i}${line}`.slice(0, 200),
+      ),
+      standards_source: note,
+      next_practice: note,
+      subquestions: Array.from({ length: 20 }, (_, i) => ({
+        label: `(${i + 1})`,
+        points: null,
+        conditions: Array.from({ length: 12 }, (_, k) =>
+          `${k}${line}`.slice(0, 200),
+        ),
+        scoring_criteria: note,
+      })),
+    };
+    const res = await patch("1", { analysisId: "aE", english_analysis: full });
+    expect(res.status).toBe(200);
+  });
+
+  it("🔴 수학 교정 라우트는 english_analysis 를 받지 않는다(400)", async () => {
+    h.tables.analysis.push(analysisRow("aM", "pM", [q(1)]));
+    const res = await mathQuestion.PATCH(
+      req("PATCH", "/api/exam-analysis/pM/questions/1", {
+        analysisId: "aM",
+        english_analysis: empty(),
+      }),
+      ctx({ id: "pM", questionNumber: "1" }),
+    );
+    expect(res.status).toBe(400);
   });
 });

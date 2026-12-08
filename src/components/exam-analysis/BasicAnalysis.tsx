@@ -183,7 +183,8 @@ function Pencil({ size = 12 }: { size?: number }) {
   );
 }
 
-function Card({
+/** 절 하나(제목 · 작은 부제 · 속) — 과목 화면이 더하는 절(`BasicAnalysis` 의 `slots`)도 이 틀을 쓴다 */
+export function Card({
   title,
   sub,
   children,
@@ -261,6 +262,119 @@ function Help({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+/**
+ * 머리 한 줄 «객관식 N문항 · N점 / 서술형 N문항 · N점»(과목 판 `formatLine` — 영어 · 계획 §6.4).
+ * 묶음은 문항 표의 형식 묶음과 같다(객관식 · 단답형 · 서술형 — 단답형은 문항이 있을 때만). 못 읽은 배점은 0 으로 센다(머리 «만점»과 같다).
+ */
+export function formatLineOf(qs: readonly AQ[]): string | null {
+  if (qs.length === 0) return null;
+  return FORMATS.flatMap((f) => {
+    const list = qs.filter((q) => q.format === f.key);
+    if (list.length === 0 && f.key === "short_answer") return [];
+    return [
+      `${f.label} ${list.length}문항 · ${sum(list.map((q) => q.points))}점`,
+    ];
+  }).join(" / ");
+}
+
+/** 막대 절 한 줄 — `BarSection` */
+export type BarRow = {
+  key: string;
+  label: string;
+  count: number;
+  /** 막대 오른쪽 칸(«12점» · «8점 + 미확인») */
+  points: string;
+  /** 줄 아래 작은 글(확인 상태 · 문항 번호) */
+  note?: string;
+};
+
+/**
+ * 막대 절 — «단원별 출제현황»과 같은 줄 꼴(이름 · 막대 안 문항 수 · 배점). 펼침이 없는 판이다.
+ * 과목 화면이 더하는 집계 절(영어 «출처별 · 세부 유형별 출제 현황»)이 쓴다.
+ */
+export function BarSection({
+  title,
+  sub,
+  rows,
+}: {
+  title: string;
+  sub?: string;
+  rows: readonly BarRow[];
+}) {
+  const max = Math.max(...rows.map((r) => r.count), 1);
+  return (
+    <section className={b.card} aria-label={title}>
+      <div className={b.cardHead}>
+        <h3>{title}</h3>
+        {sub && <span className={b.cardSub}>{sub}</span>}
+      </div>
+      <ul className={b.topics}>
+        {rows.map((r) => (
+          <li key={r.key}>
+            <div className={b.topicRow}>
+              <span className={b.barLabel}>{r.label}</span>
+              <span className={b.topicTrack}>
+                <span
+                  style={{
+                    width: `${Math.max((r.count / max) * 100, 12)}%`,
+                    background: CHART_COLORS[0],
+                  }}
+                >
+                  {r.count}문항
+                </span>
+              </span>
+              <span className={b.barPts}>{r.points}</span>
+            </div>
+            {r.note && <p className={b.barNote}>{r.note}</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** 작은 표 — 문항별 분석 표와 같은 꼴(머리 줄 · 칸 줄). 칸 머리가 `center` 면 가운데 맞춤 */
+export function PartTable({
+  label,
+  head,
+  rows,
+}: {
+  label: string;
+  head: readonly { text: string; center?: boolean; width?: number }[];
+  rows: readonly { key: string; cells: readonly ReactNode[] }[];
+}) {
+  return (
+    <div className={b.tableScroll}>
+      <table className={b.qTable} aria-label={label}>
+        <thead>
+          <tr>
+            {head.map((h) => (
+              <th
+                key={h.text}
+                style={h.width ? { width: h.width } : undefined}
+                data-c={h.center ? "" : undefined}
+              >
+                {h.text}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.key}>
+              {r.cells.map((cell, i) => (
+                <td key={i} data-c={head[i]?.center ? "" : undefined}>
+                  {cell}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 /* ───────────── 시험지 머리 — AnalysisDetail 헤더 ───────────── */
 
 function NumberLine({
@@ -322,10 +436,13 @@ export function PaperHead({
   qs,
   version,
   actions,
+  notes,
 }: {
   title: string;
   grade: string;
   qs: readonly AQ[];
+  /** 형식 줄 옆에 더하는 줄(과목 화면 — 영어 «복수 정답형 · 조합형 · 개수형» · «선지 언어») */
+  notes?: readonly string[];
   /** 분석에 쓴 지시문 판(`modelVersion` 의 «prompt v…») — 없으면 안 보인다 */
   version?: string | null;
   actions?: ReactNode;
@@ -346,6 +463,7 @@ export function PaperHead({
   );
   const level = Math.min(5, Math.max(1, Math.round(avg))) as Level;
   const subject = useExamSubject();
+  const formats = subject.formatLine ? formatLineOf(qs) : null;
   return (
     <div className={b.head}>
       <div className={b.headCopy}>
@@ -372,6 +490,12 @@ export function PaperHead({
           )}
           {version && <span className={b.version}>{version}</span>}
         </div>
+        {formats && <p className={b.formatLine}>{formats}</p>}
+        {notes?.map((line) => (
+          <p key={line} className={b.formatLine}>
+            {line}
+          </p>
+        ))}
       </div>
       <div className={b.headSide}>
         {actions}
@@ -1408,7 +1532,14 @@ const ESSAY_LABELS: Record<Level, string> = {
   5: "5(최고)",
 };
 
-function EssaySection({ qs }: { qs: readonly AQ[] }) {
+function EssaySection({
+  qs,
+  extra,
+}: {
+  qs: readonly AQ[];
+  /** 과목 화면이 더하는 서술형 목록(영어 — 세부 유형 · 조건 · 배점) */
+  extra?: ReactNode;
+}) {
   const subject = useExamSubject();
   const essays = qs.filter((q) => q.format === "essay");
   if (essays.length === 0) return null;
@@ -1519,6 +1650,7 @@ function EssaySection({ qs }: { qs: readonly AQ[] }) {
           </ol>
         </div>
       </div>
+      {extra}
       <p className={b.essayNote}>{subject.essayNote(ptsPct)}</p>
     </section>
   );
@@ -2499,12 +2631,23 @@ function GroupRows({
 
 /* ───────────── 기본 분석 — 원본 차례 그대로 ───────────── */
 
+/** 과목 화면이 더하는 절(영어 §6.4) — 수학 화면은 넘기지 않는다. 영어 값은 영어 화면 묶음이 만든다(이 파일은 영어 모듈을 모른다) */
+export type BasicSlots = {
+  /** «단원별 출제현황» 다음 */
+  afterTopics?: ReactNode;
+  /** «서술형 문항 집중 분석» 안, 끝 알림 앞 */
+  essay?: ReactNode;
+  /** «문항별 분석» 표 앞(난도 알림 다음) */
+  beforeTable?: ReactNode;
+};
+
 export function BasicAnalysis({
   qs,
   totalPoints = null,
   topicGroups,
   onPatch,
   feedback,
+  slots,
 }: {
   qs: readonly AQ[];
   /** 분석의 만점(`analysis.totalPoints`) — 배점 신뢰 조건의 기준. 없으면 100 */
@@ -2514,6 +2657,7 @@ export function BasicAnalysis({
   onPatch: Patch;
   /** 문항별 «피드백» 을 받을 시험지 · 분석 — 없으면 그 칸을 그리지 않는다 */
   feedback?: QuestionFeedbackTarget;
+  slots?: BasicSlots;
 }) {
   if (qs.length === 0)
     return <p className={b.small}>분석된 문항이 없습니다.</p>;
@@ -2526,6 +2670,7 @@ export function BasicAnalysis({
       topicGroups={topicGroups}
       onPatch={onPatch}
       feedback={feedback}
+      slots={slots}
     />
   );
 }
@@ -2536,12 +2681,14 @@ function BasicSections({
   topicGroups,
   onPatch,
   feedback,
+  slots,
 }: {
   qs: readonly AQ[];
   totalPoints: number | null;
   topicGroups: readonly TopicGroup[];
   onPatch: Patch;
   feedback?: QuestionFeedbackTarget;
+  slots?: BasicSlots;
 }) {
   const subject = useExamSubject();
   const pointsCheck = checkPointsReliable(qs, totalPoints);
@@ -2563,13 +2710,15 @@ function BasicSections({
         <AbilityRadar qs={qs} />
       </div>
       <TopicSection qs={qs} />
-      {reliable && <EssaySection qs={qs} />}
+      {slots?.afterTopics}
+      {reliable && <EssaySection qs={qs} extra={slots?.essay} />}
       {reliable && <PointsChart qs={qs} />}
       {reliable && subject.discrimination && <DiscriminationSection qs={qs} />}
       {subject.estimateNote && (
         // mathlab 영어 화면의 회색 알림 — 색 없는 알림 띠(테두리만)
         <p className={v.alert}>{subject.estimateNote}</p>
       )}
+      {slots?.beforeTable}
       <QuestionTable
         qs={qs}
         groups={topicGroups}

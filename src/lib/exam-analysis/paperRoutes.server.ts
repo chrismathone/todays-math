@@ -333,7 +333,15 @@ export async function examAnalyzeResponse(
   const outcome = await runExamAnalysis(
     { paperId: id, scope: actor.scope, userId: actor.account.id },
     // 보정은 꺼져 있다(`EXAM_CALIBRATION_APPLY` — mathlab 과 같은 «측정 전용») → undefined, AI 값 그대로
-    { storage, calibrate: await examAnalyzeCalibration(), profile },
+    {
+      storage,
+      calibrate: await examAnalyzeCalibration(
+        undefined,
+        undefined,
+        profile?.subject ?? "MATH",
+      ),
+      profile,
+    },
   );
   switch (outcome.kind) {
     case "not-found":
@@ -379,6 +387,12 @@ export async function examQuestionPatchResponse(
   rawNumber: string | undefined,
   input: ExamQuestionPatchInput,
   subject: ExamPaperSubject,
+  /** 과목만의 칸(영어 문항 근거) — 고친 문항에 더 입힌다. 문장을 돌려주면 400 으로 거절하고 저장하지 않는다 */
+  extra?: (
+    current: Record<string, unknown>,
+    next: Record<string, unknown>,
+    review: { reviewed_at: string; reviewed_by: string },
+  ) => string | null,
 ) {
   // Next 가 이미 푼 값일 수 있다 — 한 번 더 풀다 깨지면 받은 그대로 쓴다
   let questionNumber = rawNumber ?? "";
@@ -425,6 +439,13 @@ export async function examQuestionPatchResponse(
         reviewed_at: next.manually_edited_at,
         reviewed_by: actor.account.id,
       };
+    if (extra) {
+      const issue = extra(current, next, {
+        reviewed_at: String(next.manually_edited_at),
+        reviewed_by: actor.account.id,
+      });
+      if (issue) return { kind: "invalid" as const, message: issue };
+    }
     const updated = [...list];
     updated[idx] = next;
     let nextSummary: Record<string, unknown> | null = null;
@@ -471,6 +492,7 @@ export async function examQuestionPatchResponse(
     );
   if (outcome.kind === "no-question")
     return examNotFound("해당 문항을 찾을 수 없습니다.");
+  if (outcome.kind === "invalid") return examBadRequest(outcome.message);
   const { current, next, corrections } = outcome;
   const text = (v: unknown) => (v == null ? null : String(v));
 

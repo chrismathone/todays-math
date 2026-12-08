@@ -80,7 +80,7 @@ export function getTypeAxes(
   return toAxes(MATH_TYPE_KEYS, QUESTION_TYPE_LABELS, QUESTION_TYPE_COLORS);
 }
 
-/** 능력 축 — 수학 4능력(계산력·이해력·문제해결력·추론력) vs 영어 4능력(정확성·이해력·추론력·표현력). */
+/** 능력 축 — 수학 4능력(계산력·이해력·문제해결력·추론력) vs 영어 5능력(세부 정보 · 중심 내용 · 맥락·함축 추론 · 언어 형식·어휘 · 표현·쓰기). */
 export function getAbilityAxes(
   subject: string | null | undefined,
 ): ChartAxis[] {

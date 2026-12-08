@@ -16,6 +16,7 @@ import {
 import {
   ENGLISH_ABILITY_DOMAIN_LABELS,
   ENGLISH_ABILITY_KEYS,
+  ENGLISH_LEGACY_ABILITY_MAP,
   ENGLISH_QUESTION_TYPE_LABELS,
   ENGLISH_TYPE_TO_DOMAIN,
   ENGLISH_TYPE_TO_STANDARD,
@@ -65,9 +66,9 @@ export function normalizeAbilityDomain(
   if (toExamSubjectKey(subject) === "ENGLISH") {
     if (key && (ENGLISH_ABILITY_KEYS as readonly string[]).includes(key))
       return key;
-    if (key === "calculation") return "accuracy";
-    if (key === "problem_solving") return "expression";
-    if (key === "understanding" || key === "reasoning") return key;
+    // en-v1.5.0 까지의 넷 · 수학 키 → 영어 다섯(옛 분석 읽기)
+    if (key && ENGLISH_LEGACY_ABILITY_MAP[key])
+      return ENGLISH_LEGACY_ABILITY_MAP[key];
     const fromType = questionType
       ? ENGLISH_TYPE_TO_DOMAIN[questionType]
       : undefined;
@@ -135,11 +136,16 @@ export function abilityDomainLabel(
   subject?: string | null,
 ): string {
   if (!domain)
-    return toExamSubjectKey(subject) === "ENGLISH" ? "정확성" : "계산력";
+    return toExamSubjectKey(subject) === "ENGLISH"
+      ? ENGLISH_ABILITY_DOMAIN_LABELS.form!
+      : "계산력";
   const key = normalizeEnumKey(domain);
   if (toExamSubjectKey(subject) === "ENGLISH") {
+    const english = normalizeAbilityDomain("ENGLISH", key);
     return (
-      ENGLISH_ABILITY_DOMAIN_LABELS[key] || ABILITY_DOMAIN_LABELS[key] || domain
+      (english && ENGLISH_ABILITY_DOMAIN_LABELS[english]) ||
+      ABILITY_DOMAIN_LABELS[key] ||
+      domain
     );
   }
   return (

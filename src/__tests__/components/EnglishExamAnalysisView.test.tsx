@@ -127,7 +127,7 @@ const detail = (over: Partial<ExamPaperDetail> = {}): ExamPaperDetail => ({
       }),
     ],
     summary: { difficulty_distribution: {}, type_distribution: {} },
-    modelVersion: "claude-sonnet-5-5 / prompt en-v1.5.0",
+    modelVersion: "claude-sonnet-5-5 / prompt en-v1.6.0",
     totalQuestions: 3,
     totalPoints: 15,
     analyzedAt: "2026-05-02T03:00:00.000Z",
@@ -247,7 +247,7 @@ describe("시험지 한 장 — mathlab 영어 화면의 차례 · 문구", () =
     expect(
       screen.getAllByRole("tab").map((t) => t.textContent?.replace(/\d+$/, "")),
     ).toEqual(["기본 분석", "AI 코멘트"]);
-    expect(screen.queryByText("prompt en-v1.5.0")).toBeInTheDocument();
+    expect(screen.queryByText("prompt en-v1.6.0")).toBeInTheDocument();
     // 최신 판이라 재분석 권유가 없다
     expect(screen.queryByText(/이전 버전/)).not.toBeInTheDocument();
   });
@@ -266,13 +266,13 @@ describe("시험지 한 장 — mathlab 영어 화면의 차례 · 문구", () =
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "난도는 AI 추정 또는 교사 판단입니다. 실제 오답률·변별력을 뜻하지 않습니다.",
+        "난도는 AI 추정 또는 교사 판단입니다. 실제 오답률·변별력을 뜻하지 않습니다. 문항별 응답 통계가 있으면 아래 확인·수정에서 응답 집단과 출처를 함께 기록할 수 있습니다.",
       ),
     ).toBeInTheDocument();
-    // 피드백 칸은 아직 없다(영어 피드백은 다음 단계)
+    // 문항별 «피드백» 칸(수학과 같다 — 계획 §6.4)
     expect(
-      screen.queryByRole("columnheader", { name: "피드백" }),
-    ).not.toBeInTheDocument();
+      within(table()).getByRole("columnheader", { name: "피드백" }),
+    ).toBeInTheDocument();
   });
 
   it("🔴 난이도 색은 장미색 계단(4단계 #be123c · 흰 글자) — 수학 코발트가 아니다", async () => {
@@ -301,7 +301,8 @@ describe("시험지 한 장 — mathlab 영어 화면의 차례 · 문구", () =
     );
     const radar = screen.getByRole("region", { name: "능력 영역 분포" });
     expect(within(radar).getByRole("img").getAttribute("aria-label")).toBe(
-      "능력 영역 분포: 정확성 1문항, 이해력 1문항, 추론력 1문항, 표현력 0문항",
+      // 옛 넷(understanding · reasoning · accuracy)은 영어 다섯으로 읽는다
+      "능력 영역 분포: 세부 정보 파악 1문항, 중심 내용 파악 0문항, 맥락·함축 추론 1문항, 언어 형식·어휘 1문항, 표현·쓰기 0문항",
     );
     fireEvent.click(within(radar).getByRole("button", { name: "유형" }));
     expect(

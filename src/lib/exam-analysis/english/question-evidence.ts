@@ -7,6 +7,7 @@ export const SOURCE_LABELS = {
   textbook: "교과서",
   workbook: "부교재",
   mock: "학력평가·모의고사",
+  ebs: "EBS 연계 교재",
   handout: "프린트",
   external: "외부 지문",
   other: "기타",
@@ -14,6 +15,8 @@ export const SOURCE_LABELS = {
 export const VERIFICATION_LABELS = {
   unverified: "미확인",
   printed: "시험지 명시",
+  /** 인쇄된 출처는 없고 출제 레슨 · 지문 소재로 AI 가 짐작한 것(§6.4) — 책 이름 · 위치는 비운다 */
+  estimated: "AI 추정",
   teacher_verified: "교사 확인",
 } as const;
 export const TRANSFORMATION_LABELS = {
@@ -42,7 +45,9 @@ export const SUBTYPE_LABELS = {
   grammar_error: "문장 속 어법 오류",
   grammar_production: "어법 적용 영작",
   main_idea: "주제·제목·요지",
+  purpose_mood: "목적·심경·분위기",
   detail: "내용 일치·불일치",
+  chart: "도표",
   blank: "빈칸 추론",
   summary: "요약",
   sequence: "글의 순서",
@@ -54,11 +59,27 @@ export const SUBTYPE_LABELS = {
   conditional_writing: "조건 영작",
   sentence_order: "문장 배열",
   correction: "어법 고쳐 쓰기",
+  sentence_transform: "문장 전환",
   summary_writing: "요약 영작",
   dialogue: "대화·상황 표현",
   listening_detail: "듣기 세부 정보",
   listening_inference: "듣기 추론",
   other: "기타",
+} as const;
+/** 객관식 고르는 꼴(계획 §6.5 — 시험지만으로 판정). 객관식이 아니면 null */
+export const CHOICE_FORM_LABELS = {
+  single: "하나 고르기",
+  choose_n: "N개 고르기",
+  choose_all: "있는 대로 모두",
+  combination: "조합형",
+  count: "개수 세기",
+  matching: "짝짓기",
+} as const;
+/** 선지 언어(계획 §6.5). 선지가 없으면 null */
+export const OPTION_LANGUAGE_LABELS = {
+  english: "영어 선지",
+  korean: "한글 선지",
+  mixed: "혼합 선지",
 } as const;
 
 export interface EnglishQuestionAnalysis {
@@ -74,6 +95,8 @@ export interface EnglishQuestionAnalysis {
   transformation_evidence: string | null;
   passage_id: string | null;
   subtype: keyof typeof SUBTYPE_LABELS | null;
+  choice_form: keyof typeof CHOICE_FORM_LABELS | null;
+  option_language: keyof typeof OPTION_LANGUAGE_LABELS | null;
   skills: string[];
   thinking: keyof typeof THINKING_LABELS | null;
   distractors: string | null;
@@ -174,7 +197,11 @@ export function readEnglishQuestionAnalysis(
       title: text(s.title, 200),
       location: text(s.location, 200),
       evidence,
-      verification: evidence ? verification : "unverified",
+      // 근거 없는 확인은 미확인이다 — 교사 확인만은 선생님의 확인이 곧 근거다(§6.4)
+      verification:
+        evidence || verification === "teacher_verified"
+          ? verification
+          : "unverified",
     },
     transformation: transformEvidence
       ? (key(TRANSFORMATION_LABELS, r.transformation) ?? "unknown")
@@ -182,6 +209,8 @@ export function readEnglishQuestionAnalysis(
     transformation_evidence: transformEvidence,
     passage_id: text(r.passage_id, 80),
     subtype: key(SUBTYPE_LABELS, r.subtype),
+    choice_form: key(CHOICE_FORM_LABELS, r.choice_form),
+    option_language: key(OPTION_LANGUAGE_LABELS, r.option_language),
     skills: list(r.skills, 8),
     thinking: key(THINKING_LABELS, r.thinking),
     distractors: text(r.distractors),
@@ -230,7 +259,11 @@ export function parseEnglishQuestionAnalysisFromAI(
       scoring_criteria: null,
     }));
   }
-  if (result.source.verification !== "printed")
+  // 시험지 명시 · AI 추정만 AI 가 낼 수 있다. 추정일 때 책 이름 · 위치(모의고사 연 · 월 · 번호 …)는 지어낸 것이라 비운다.
+  if (result.source.verification === "estimated") {
+    result.source.title = null;
+    result.source.location = null;
+  } else if (result.source.verification !== "printed")
     result.source.verification = "unverified";
   return result;
 }
@@ -255,6 +288,8 @@ export interface EvidenceGroup {
   countPercent: number;
   pointsPercent: number | null;
   questions: string[];
+  /** 갈래 안 문항의 확인 상태별 수(출처 축의 «확인 상태» 칸) */
+  verifications: Partial<Record<keyof typeof VERIFICATION_LABELS, number>>;
 }
 export function buildEnglishEvidenceBreakdown(
   questions: AnalyzedQuestion[],
@@ -274,7 +309,13 @@ export function buildEnglishEvidenceBreakdown(
         : null;
   const buckets = new Map<
     string,
-    { count: number; points: number; questions: string[]; complete: boolean }
+    {
+      count: number;
+      points: number;
+      questions: string[];
+      complete: boolean;
+      verifications: EvidenceGroup["verifications"];
+    }
   >();
   for (const q of questions) {
     const a = readEnglishQuestionAnalysis(q.english_analysis);
@@ -291,8 +332,11 @@ export function buildEnglishEvidenceBreakdown(
       points: 0,
       questions: [],
       complete: true,
+      verifications: {},
     };
     const value = points(q.points);
+    const state = a.source.verification;
+    b.verifications[state] = (b.verifications[state] ?? 0) + 1;
     b.count++;
     b.points += value ?? 0;
     b.complete &&= value != null;
@@ -306,6 +350,7 @@ export function buildEnglishEvidenceBreakdown(
       points: roundPoints(b.points),
       pointsComplete: b.complete,
       questions: b.questions,
+      verifications: b.verifications,
       countPercent: questions.length
         ? roundPoints((b.count / questions.length) * 100)
         : 0,

@@ -2,6 +2,8 @@ import type { ExamSubjectView } from "@/components/exam-analysis/examSubject";
 import { ENGLISH_EXAM_API } from "@/components/exam-analysis/examAnalysisClient";
 import type { UploadSubject } from "@/components/exam-analysis/UploadForm";
 import {
+  ENGLISH_ABILITY_DOMAIN_LABELS,
+  ENGLISH_ABILITY_KEYS,
   ENGLISH_QUESTION_TYPE_LABELS,
   ENGLISH_TYPE_TO_STANDARD,
 } from "@/lib/exam-analysis/english/constants";
@@ -41,12 +43,12 @@ export const ENGLISH_SUBJECT_VIEW: ExamSubjectView = {
     { key: "communication", label: "의사소통", color: ACCENT },
   ],
   extraTypes: [{ key: "listening", label: "듣기", color: ACCENT }],
-  abilities: [
-    { key: "accuracy", label: "정확성", color: ACCENT },
-    { key: "understanding", label: "이해력", color: ACCENT },
-    { key: "reasoning", label: "추론력", color: ACCENT },
-    { key: "expression", label: "표현력", color: ACCENT },
-  ],
+  // 영어 능력 다섯(en-v1.6.0 — 수능 영어 행동영역) · 키와 이름은 한 원천(`ENGLISH_ABILITY_KEYS` · `…_LABELS`). 방사형은 오각형
+  abilities: ENGLISH_ABILITY_KEYS.map((key) => ({
+    key,
+    label: ENGLISH_ABILITY_DOMAIN_LABELS[key]!,
+    color: ACCENT,
+  })),
   typeKeyOf: (raw) => ENGLISH_TYPE_TO_STANDARD[raw] ?? raw,
   typeLabelOf: (raw) => ENGLISH_QUESTION_TYPE_LABELS[raw],
   // mathlab 영어 화면에는 변별 문항 절이 없다
@@ -54,9 +56,11 @@ export const ENGLISH_SUBJECT_VIEW: ExamSubjectView = {
   essayAverageNote: "AI 추정·교사 판단",
   essayNote: (pct) =>
     `서술형 배점은 전체의 ${pct}%입니다. 실제 변별력은 학생 응답으로 확인해야 하며, 부분점수·감점은 문항별 채점 기준을 따릅니다.`,
-  // mathlab 의 둘째 문장(응답 통계 기록)은 근거 칸(4단계)과 함께 들인다
+  // mathlab 그대로 두 문장 — 둘째 문장은 아래 근거 분석표의 [확인·수정]을 가리킨다(계획 §6.4)
   estimateNote:
-    "난도는 AI 추정 또는 교사 판단입니다. 실제 오답률·변별력을 뜻하지 않습니다.",
+    "난도는 AI 추정 또는 교사 판단입니다. 실제 오답률·변별력을 뜻하지 않습니다. 문항별 응답 통계가 있으면 아래 확인·수정에서 응답 집단과 출처를 함께 기록할 수 있습니다.",
+  // 머리 한 줄 «객관식 N문항 · N점 / 서술형 N문항 · N점»(계획 §6.4)
+  formatLine: true,
 };
 
 /** 시험지 올리기 — mathlab `ExamUploadForm` 영어 갈래(세부 과목 → 교과서 → 레슨) · 영어 파일명 약어 */

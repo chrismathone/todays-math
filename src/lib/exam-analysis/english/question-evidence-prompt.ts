@@ -1,5 +1,7 @@
-/** 지시문의 «영어 문항별 근거 기록» 절 — mathlab `english/question-evidence-prompt.ts` 그대로(2026-12-08). */
+/** 지시문의 «영어 문항별 근거 기록» 절 — mathlab `english/question-evidence-prompt.ts` 그대로(2026-12-08). en-v1.6.0 에서 «인쇄된 출처가 없으면» 한 줄(AI 추정 · 계획 §6.4)과 choice_form · option_language 두 줄(§6.5)을 더했다. */
 import {
+  CHOICE_FORM_LABELS,
+  OPTION_LANGUAGE_LABELS,
   readEnglishQuestionAnalysis,
   SOURCE_LABELS,
   SUBTYPE_LABELS,
@@ -21,10 +23,13 @@ ${mode}
 기본 구조:
 ${JSON.stringify(readEnglishQuestionAnalysis(null), null, 2)}
 
-- source.kind: ${JSON.stringify(SOURCE_LABELS)}. 시험지에 출처가 명시된 경우에만 종류·교재명(title)·단원/회차/쪽(location)·인쇄된 근거(evidence)를 기록하고 verification=printed. 출제범위에 있는 교과서라는 이유만으로 개별 문항 출처를 단정하지 않는다. 그 외 unknown/unverified.
+- source.kind: ${JSON.stringify(SOURCE_LABELS)}. 시험지에 출처가 명시된 경우에만 종류·교재명(title)·단원/회차/쪽(location)·인쇄된 근거(evidence)를 기록하고 verification=printed. 출제범위에 있는 교과서라는 이유만으로 개별 문항 출처를 단정하지 않는다.
+- 인쇄된 출처가 없으면: 지문 소재·본문이 위 "교과서 출제 레슨"(본문·소재)과 맞을 때 kind=textbook, 출제 범위 밖 글이 분명하면 kind=external 로 두고 verification=estimated. evidence 에 판단 근거를 한 문장으로 적는다(예: "출제 레슨 Lesson 3 본문 소재와 맞음"). estimated 일 때 title·location 은 null — 모의고사 연·월·번호, 책 이름, 단원·쪽은 시험지에 인쇄됐을 때만 적고 지어내지 않는다. 판단할 근거가 없으면 unknown/unverified.
 - transformation=unknown, transformation_evidence=null. 원문을 제공받지 않았으므로 변형·동일 여부를 추정하지 않는다.
 - passage_id: 같은 시험지 안에서 동일 지문을 공유하는 문항끼리 같은 짧은 식별자를 사용. 불명확하면 null.
 - subtype: ${JSON.stringify(SUBTYPE_LABELS)} 중 한 키. question_type(큰 영역)과 구분한다.
+- choice_form: ${JSON.stringify(CHOICE_FORM_LABELS)} 중 한 키 — 객관식 발문과 선지 꼴을 시험지에 보이는 대로만(예: "모두 고르시오"는 choose_all, "2개"는 choose_n, ㄱㄴㄷ 묶음 선지는 combination, "몇 개인가"는 count). 객관식이 아니거나 모르면 null.
+- option_language: ${JSON.stringify(OPTION_LANGUAGE_LABELS)} 중 한 키 — 선지가 영어인지 한글인지 시험지에 보이는 대로만. 선지가 없거나 모르면 null.
 - skills: 해당 문항에서 확인할 지식·기술 1~4개. 예: 수일치, 선행사 확인, 연결어와 논리 흐름. 없는 내용을 만들지 않는다.
 - thinking: ${JSON.stringify(THINKING_LABELS)} 중 요구 사고 하나.
 - distractors: 선지에서 확인되는 혼동 지점. 실제 학생이 틀렸다고 표현하지 않는다.

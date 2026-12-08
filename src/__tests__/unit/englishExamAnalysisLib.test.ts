@@ -1,6 +1,6 @@
 /**
  * 오늘 영어 «기출분석»(2026-12-08) — 영어 지시문 · 단원표 · 교과서 · 핵심 단어 거르기, 그리고 공용 파일이 영어 파일을 모른다는 것.
- * 지시문 글자는 mathlab 그대로다(`en-v1.5.0`) — 여기서는 «영어 판이 들어갔나»만 본다(글자 비교는 하지 않는다).
+ * 지시문 글자는 mathlab 그대로다(`en-v1.5.0` — en-v1.6.0 에서 근거 기록 한 줄 · 능력 줄만 바꿨다) — 여기서는 «영어 판이 들어갔나»만 본다(글자 비교는 하지 않는다).
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -46,7 +46,7 @@ const context = (over: Partial<ExamContext> = {}): ExamContext => ({
 });
 
 describe("영어 지시문", () => {
-  it("영어 역할 · 영어 유형 6 · 능력 4 · 근거 기록 · 허용 단원 목록이 들어간다 — 수학 지시문은 없다", () => {
+  it("영어 역할 · 영어 유형 6 · 능력 5 · 근거 기록 · 허용 단원 목록이 들어간다 — 수학 지시문은 없다", () => {
     const { combined_prompt, used_templates } =
       EnglishExamPromptBuilder.build(context());
     expect(combined_prompt).toContain("영어 시험지 분석 전문가");
@@ -54,7 +54,7 @@ describe("영어 지시문", () => {
       "grammar | vocabulary | reading | listening | writing | communication",
     );
     expect(combined_prompt).toContain(
-      "accuracy | understanding | reasoning | expression",
+      "detail | main_idea | inference | form | production",
     );
     expect(combined_prompt).toContain("영어 문항별 근거 기록");
     expect(combined_prompt).toContain("소단원 분류 목록");
