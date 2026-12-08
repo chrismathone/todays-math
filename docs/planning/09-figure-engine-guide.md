@@ -202,7 +202,7 @@ FigureSpec v2 에 **없는 것**: 수 모형, 수 카드, 연산 상자, 곱셈�
 | `freqPolygon` | 도수분포다각형(중1). 양끝을 **계급 하나 바깥의 도수 0** 으로 내려 닫는다<br>(그래서 넓이가 히스토그램과 같다). `bars:true` 로 겹쳐 그리기 · `series2` 2계열 |
 | `boxPlot` | 상자그림(중3). `values`=[최솟값,Q1,중앙값,Q3,최댓값](**순서 아니면 던짐**) +<br>`axisMin`/`axisMax`/`axisStep`(축은 **부르는 쪽이 정한다** — histogram 의 `classes`<br>와 같은 무늬). `series2`+`label` 로 두 상자 비교(유형05). |
 | `scatterPlot` | 산점도(중3). `points`=[[x,y],…] 2~40개(**축 범위 밖이면 던짐** — 그림이 곧<br>검산) + `xMin`/`xMax`/`xStep`·`yMin`/`yMax`/`yStep`. 상관관계는 점 배치로 —<br>양·음·무상관 판정은 시험이 점을 세어서 한다(엔진은 좌표만 검산). |
-| `groupedBarChart` | **영어 시험 도표**(2026-12-08, 원장님 «필요한건 당겨써야지») — 한 항목에 계열 1~4개 막대 + 범례.<br>`series`=[{name, values, fill}] · `fill` 은 흑백에서 갈리는 다섯(white·gray·black·hatch·dots — **같은 채움 둘이면 던짐**) · `orient:"horizontal"` · `valueLabels`+`decimals`+`valueSuffix`.<br>**못 읽은 값은 `null`** — 막대 없이 «?» 를 남긴다(지어내지 않는다 · 재작도는 경고 줄도 붙인다 `chartGapWarnings`). 폭은 **360 에 박혀 있다**(넓은 등급).<br>긴 영어 항목 이름은 3줄까지 접고, 값 표시는 막대 · 글자를 피해 앉는다(못 앉으면 던짐). 축은 `_axis_top` **한 벌** — 눈금 상한만 11(`max_ticks`, 0~100 을 10 씩) |
+| `groupedBarChart` | **영어 시험 도표**(2026-12-08, 원장님 «필요한건 당겨써야지») — 한 항목에 계열 1~4개 막대 + 범례.<br>`series`=[{name, values, fill}] · `fill` 은 흑백에서 갈리는 다섯(white·gray·black·hatch·dots — **같은 채움 둘이면 던짐**) · `orient:"horizontal"` · `valueLabels`+`decimals`+`valueSuffix`.<br>**못 읽은 값은 `null`** — 막대 없이 «?» 를 남긴다(지어내지 않는다 · 재작도는 경고 줄도 붙인다 `chartGapWarnings`). 폭은 **360 에 박혀 있다**(넓은 등급).<br>긴 영어 항목 이름은 3줄까지 접고, 값 표시는 막대 · 글자를 피해 앉는다(못 앉으면 던짐). 축은 `_axis_top` **한 벌** — 눈금 상한만 11(`max_ticks`, 0~100 을 10 씩).<br>🔴 **`orient` 는 원본 방향 그대로** — 세로 배치의 항목 이름은 `_category_names`(꺾은선도 같이)가 띄어쓰기에서 접고, 접을 수 없는 한 낱말은 이웃과 4단위 틈이 남으면 칸을 넘고, 그래도 안 되면 12 → 9 단위로 줄인다. 거절 문구(`KEEP_ORIENT`)는 방향을 바꾸라고 하지 않는다(§4-29) |
 | `multiLineChart` | 영어 시험 도표의 여러 계열 꺾은선. `series`=[{name, values, marker, line}] · 표지 여덟(○●△▲□■◇◆) × 선 셋(실선·점선 `5 3`·잔점선) — **같은 짝 둘이면 던짐**.<br>`null` 은 그 점에서 선을 끊는다. `yMin`(아래가 0 이 아닌 축) · 나머지는 `groupedBarChart` 와 같다. 코드는 `scripts/figure/elem_charts.py`(새 모듈 · 같은 elem-1 길) |
 
 ### 안 만든 kind — **왜 안 만들었는지**를 적어 둔다 (물결 5E, 2026-08-24)
@@ -1275,6 +1275,31 @@ ALLOW_SHARED_IMPORT=1 npx tsx scripts/qa/regen-engine-figures.ts --apply
 
 `externalId` 로 생성기를 되짚어 스펙을 다시 만들고, **되짚은 발문이 DB 와 다르면 그 행은
 건너뛴다**(생성기가 그 사이 바뀌었으면 그림만 새 문항 것으로 갈아 끼우는 셈이다).
+
+### 4-29. **엔진의 거절 문구가 원본을 바꾸라고 권했다** — 세로 막대가 가로로 나왔다 ❌ (2026-12-08 원장님)
+
+원장님 «세로막대그래프인데 가로막대그래프를 만들어버렷네? 그리고 아래쪽에 ( 괄호는 왜 생겼을까».
+영어 시험의 세로 묶음 막대(나라 이름 다섯 중 «United Kingdom» · «Netherlands»)를 ③ 다시 그리기에 넣었다.
+
+- **방향**: `groupedBarChart` 세로 배치는 항목 이름을 «칸 폭 - 4» 안에만 넣었고, 접을 수 없는 한 낱말
+  «Netherlands»(10단위 글자로 66.6)는 62단위 칸에 안 들어가 **던졌다** — 문구가 «이름을 줄이거나 orient 를
+  horizontal 로 쓰십시오» 였다. 재작도의 고침 고리(`figure-engine.ts` → `buildFigureSpecPrompt` 의
+  `engine-error-data`)는 그 문구를 모델에 그대로 넘기고, 지시문은 «이름을 줄이지 말라»고 한다 — 남는 길은
+  가로 막대다. 같은 사양을 엔진에 넣으면 세로는 반드시 거절, 가로는 통과한다(실측). 모델이 처음부터 가로를
+  골랐는지 이 문구를 따라 바꿨는지는 못 가렸다(성공한 재작도는 시도 기록 `figureTrail` 을 안 남긴다) —
+  그래서 지시문(첫 시도)과 거절 문구(고침) 둘 다 고쳤다.
+  → 세로 배치의 항목 이름을 한 함수(`_category_names`)로: 띄어쓰기에서 접고 · 한 낱말은 **이웃 이름과 틈이
+  남으면** 칸을 넘고 · 그래도 안 되면 9 단위까지 줄인다. 거절 문구 · 계약(docstring) · 지시문은 «원본 방향
+  그대로 · 그래도 안 되면 spec:null 로 원본을 남긴다».
+- **«(»**: 값 축 제목 «(%)» 의 `%` 가 TeX 주석으로 먹혔다. 같은 날 `src/lib/figure/mathjaxLabel.ts` 의
+  `toTex` 에서 고쳤는데, 작업실 재작도는 `typeset: false` 로 받은 엔진 SVG 를 **도형 편집기의
+  `mathjaxLabel.ts`** 로 조판한다 — 그 파일에 `toTex` 가 한 벌 더 있었다. 가로 배치에서 값 축 제목은 가로축 아래
+  가운데라 «(» 가 거기 찍혔다. → `toTex` 를 `src/lib/figure/labelTex.ts` 한 곳으로 모았다
+  (`figureEnglishChartsStudio.test.ts` 가 두 조판기의 글리프 · 폭을 견주고, ③ 의 길 그대로 «(%)» 를 잰다).
+
+교훈: **엔진의 거절 문구는 모델에게 주는 지시다** — 원본을 바꾸는 길(방향 · 이름 줄이기)을 권하면 고침 고리가
+그 길로 «통과»시킨다. 그리고 **고친 함수가 두 벌이면 고친 쪽만 시험이 잰다** — 화면 · 지면이 실제로 밟는 조판기를
+시험한다.
 
 ## 5. 작업 순서 (권장)
 

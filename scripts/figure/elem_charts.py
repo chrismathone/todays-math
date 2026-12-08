@@ -57,6 +57,16 @@ MAX_TICKS = 11
 PLOT_H = 150.0
 FONT = 12.0            # 눈금 숫자 · 항목 이름 · 범례 · 축 제목
 FONT_STEPS = (12.0, 11.0, 10.0)   # 항목 이름이 안 들어가면 이 차례로 줄인다(모두 같은 크기)
+# 세로 배치(묶음 막대 · 꺾은선)의 항목 이름 — 접어도 안 되면 조금 더 줄인다(값 표시의 마지막 단과 같은 9).
+CAT_STEPS = (12.0, 11.0, 10.0, 9.0)
+CAT_GAP = 4.0          # 이웃한 항목 이름 사이의 최소 틈(종전 «칸 폭 - 4» 의 4)
+# 엔진이 거절할 때 재작도 모델에 되먹이는 말 — **방향을 바꾸라고 하지 않는다**(원장님 신고 2026-12-08:
+# «세로막대그래프인데 가로막대그래프를 만들어버렷네?» — 종전 문구 «orient 를 horizontal 로 쓰십시오»를
+# 고침 고리가 모델에 그대로 넘겼다). 이름은 인쇄된 그대로다(지시문: never translate, abbreviate).
+KEEP_ORIENT = (
+    "원본의 막대 방향을 그대로 따르십시오(이름이 길거나 값이 촘촘하다고 orient 를 바꾸지 않습니다). "
+    "이름은 인쇄된 그대로 두고, 그래도 그릴 수 없으면 spec 을 null 로 해 원본 그림을 남기십시오"
+)
 TITLE_STEPS = (13.0, 12.0)
 VALUE_STEPS = (11.0, 10.5, 10.0, 9.5, 9.0)
 LINE_PITCH = 1.25      # 줄 간격 ÷ 글자 크기
@@ -266,21 +276,59 @@ def _value_axis(
 
 
 # ── 글자 배치 ────────────────────────────────────────────────────────────────
-def _wrap(text: str, size: float, max_w: float) -> list[str] | None:
-    """빈칸에서 끊어 `max_w` 안에 넣는다. 낱말 하나가 넘치거나 `MAX_LINES` 를 넘으면 None."""
+def _wrap(text: str, size: float, max_w: float, long_words: bool = False) -> list[str] | None:
+    """빈칸에서 끊어 `max_w` 안에 넣는다. 낱말 하나가 넘치거나 `MAX_LINES` 를 넘으면 None.
+
+    `long_words` 면 `max_w` 보다 넓은 낱말 하나(«Netherlands»)를 쪼개지 않고 제 줄에 둔다 —
+    넘친 폭이 괜찮은지는 부르는 쪽이 이웃과 견줘 정한다(`_category_names`).
+    """
     lines: list[str] = []
     cur = ""
     for word in text.split(" "):
-        if _label_w_max(word, size) > max_w:
+        if _label_w_max(word, size) > max_w and not long_words:
             return None
         cand = f"{cur} {word}" if cur else word
-        if _label_w_max(cand, size) <= max_w:
+        if not cur or _label_w_max(cand, size) <= max_w:
             cur = cand
         else:
             lines.append(cur)
             cur = word
     lines.append(cur)
     return lines if len(lines) <= MAX_LINES else None
+
+
+def _category_names(
+    cats: list[str], left: float, slot: float
+) -> tuple[float, list[list[str]]]:
+    """세로 배치(묶음 막대 · 꺾은선)의 항목 이름 — 칸 가운데 아래에 **모두 같은 크기**로 선다.
+
+    ⑴ 띄어쓰기에서 접는다(칸 폭 - 틈 안으로, 3줄까지) — «United Kingdom» 은 두 줄.
+    ⑵ 접을 수 없는 한 낱말(«Netherlands»)은 칸보다 넓어도 **이웃 이름과 틈이 남으면** 그대로 둔다.
+       이웃이 짧으면 그 칸의 남는 자리를 빌린다 — 이웃끼리만 견주면 되고, 둘 다 꽉 차면 종전 규칙과 같다.
+    ⑶ 그래도 안 되면 한 단씩 줄인다(`CAT_STEPS`).
+    방향을 바꾸지 않는다 — 원장님 신고 2026-12-08(세로 원본이 가로로 나왔다): 종전에는 ⑵ 가 없어
+    한 낱말이 칸보다 넓으면 던졌고, 그 문구가 «orient 를 horizontal 로» 를 권했다.
+    맨 왼쪽 이름은 값 축의 «0» 글자(축 왼쪽 · 이름 줄과 0.7단위 겹치는 높이)를 넘어가지 않는다.
+    """
+    centers = [left + slot * (i + 0.5) for i in range(len(cats))]
+    for size in CAT_STEPS:
+        wrapped = [_wrap(t, size, slot - CAT_GAP, long_words=True) for t in cats]
+        if any(w is None for w in wrapped):
+            continue
+        widths = [max(_label_w_max(ln, size) for ln in ls) for ls in wrapped]  # type: ignore[union-attr]
+        if centers[0] - widths[0] / 2 < left - TICK_GAP + CLEAR:
+            continue
+        if centers[-1] + widths[-1] / 2 > CHART_W - FIT_PAD:
+            continue
+        if all(
+            (widths[i] + widths[i + 1]) / 2 + CAT_GAP <= slot for i in range(len(cats) - 1)
+        ):
+            return size, wrapped  # type: ignore[return-value]
+    worst = max(cats, key=lambda t: max(_label_w_max(w, CAT_STEPS[-1]) for w in t.split(" ")))
+    raise ValueError(
+        f"항목 이름 «{worst}» 이 {slot:.0f}단위 칸에 안 들어갑니다(띄어쓰기에서 {MAX_LINES}줄로 접고 "
+        f"{CAT_STEPS[-1]:g}단위 글자까지 줄여도 이웃 이름과 겹칩니다) — {KEEP_ORIENT}"
+    )
 
 
 def _wrap_all(
@@ -574,6 +622,8 @@ def _grouped_bar_chart(spec: Mapping[str, Any]) -> str:
     fill: "white" | "gray" | "black" | "hatch" (diagonal lines) | "dots" — match each legend swatch.
     Default white, hatch, black, dots (one series: gray). Two series may not share a fill.
     orient: "vertical" (default) | "horizontal" (bars grow right; category names on the left).
+    orient copies the ORIGINAL bar direction - never change it to make text fit or to pass validation:
+    long category names under vertical bars wrap at spaces and shrink by themselves.
     title; yLabel = value-axis title or unit (e.g. "(%)", "Percentage (%)"); xLabel = category-axis title.
     yMax / yStep = printed value-axis top and tick step (at most 11 tick lines including 0; axis starts at 0).
     valueLabels: true only when numbers are printed at the bars; decimals (0..2) = printed decimal places;
@@ -604,10 +654,7 @@ def _grouped_bar_chart(spec: Mapping[str, Any]) -> str:
     plot_w = right - left
     n, ns = len(cats), len(series)
     slot = plot_w / n
-    cat_size, cat_lines = _wrap_all(
-        cats, slot - 4, FONT_STEPS, "항목 이름",
-        "이름을 줄이거나 orient 를 horizontal 로 쓰십시오",
-    )
+    cat_size, cat_lines = _category_names(cats, left, slot)
 
     y = _header(sheet, spec, series, False)
     y = _unit_label(sheet, left, y, y_label)
@@ -640,8 +687,9 @@ def _grouped_bar_chart(spec: Mapping[str, Any]) -> str:
         obstacles = [b for b, *_ in bars] + [bx for bx, _ in sheet.boxes]
         # 크기마다 후보 y 를 다시 잡는다 — 글자가 작아지면 막대에 더 붙는다.
         size, placed = _place_values_sized(bars, obstacles, (0, 0, CHART_W, bottom),
-                                           "값이 너무 촘촘합니다. 원본이 가로 막대면 orient 를 horizontal 로, "
-                                           "아니면 valueLabels 를 끄고 값을 경고에 적으십시오")
+                                           "값이 너무 촘촘합니다. 원본의 막대 방향은 그대로 두고"
+                                           "(값이 촘촘하다고 orient 를 바꾸지 않습니다) valueLabels 를 끄고 "
+                                           "값을 경고에 적으십시오")
         for cx, cy, text, anchor in placed:
             sheet.text(cx, cy, text, size, anchor)
 
@@ -684,7 +732,7 @@ def _grouped_bar_h(spec, cats, series, ticks, tick_labels, lo, hi, show_values, 
     sheet = _Sheet()
     n, ns = len(cats), len(series)
     cat_size, cat_lines = _wrap_all(
-        cats, CHART_W * 0.34, FONT_STEPS, "항목 이름", "이름을 줄이십시오"
+        cats, CHART_W * 0.34, FONT_STEPS, "항목 이름", KEEP_ORIENT
     )
     name_w = max(_label_w_max(ln, cat_size) for ls in cat_lines for ln in ls)
     left = FIT_PAD + name_w + TICK_GAP
@@ -786,9 +834,7 @@ def _multi_line_chart(spec: Mapping[str, Any]) -> str:
     plot_w = right - left
     n = len(cats)
     slot = plot_w / n
-    cat_size, cat_lines = _wrap_all(
-        cats, slot - 4, FONT_STEPS, "항목 이름", "이름을 줄이십시오"
-    )
+    cat_size, cat_lines = _category_names(cats, left, slot)
     y = _header(sheet, spec, series, True)
     y = _unit_label(sheet, left, y, y_label)
     top = y + _headroom(

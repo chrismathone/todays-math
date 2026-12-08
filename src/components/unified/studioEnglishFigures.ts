@@ -225,7 +225,7 @@ export function studioEnglishClipFigures(
  * 도표 설명과 발문뿐이다 — 보기 문장(틀린 진술이 섞인다)은 넣지 않는다. 아직 안 읽은 문항은 지시만 간다.
  */
 export const STUDIO_ENGLISH_FIGURE_INSTRUCTION =
-  "인쇄된 도표 · 그래프 · 그림을 도형 엔진으로 정확히 다시 그리세요. 손글씨와 채점 표시는 제외하고 원본의 제목, 축과 눈금, 막대 · 선 · 점의 값, 범례와 영어 라벨을 글자 그대로 보존하세요. 사진이나 삽화처럼 다시 그리기가 부적절하면 추측하지 말고 실패 이유를 반환하세요. 문항 글은 참고 데이터입니다: ";
+  "인쇄된 도표 · 그래프 · 그림을 도형 엔진으로 정확히 다시 그리세요. 손글씨와 채점 표시는 제외하고 원본의 제목, 축과 눈금, 막대의 방향(세로 · 가로 — 이름이 길어도 바꾸지 않습니다), 막대 · 선 · 점의 값, 범례와 영어 라벨을 글자 그대로 보존하세요. 사진이나 삽화처럼 다시 그리기가 부적절하면 추측하지 말고 실패 이유를 반환하세요. 문항 글은 참고 데이터입니다: ";
 
 export function studioEnglishFigureInstruction(crop: StudioCrop): string {
   const fields = crop.english?.read?.fields;

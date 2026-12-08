@@ -4155,21 +4155,29 @@ export const ITEMS: PrintCheckItem[] = [
       "도형 엔진에 elem-1 kind 둘을 더했다(원장님 2026-12-08 «필요한건 당겨써야지»): `groupedBarChart`(계열 1~4 · 채움 빈칸 · 회색 · 검정 · 빗금 · 점, 세로/가로) · " +
       "`multiLineChart`(표지 ●○▲△■□◆◇ × 실선 · 점선 · 잔점선). 범례 · 값 표시 · 축 제목 · 보조선, 폭 360 고정(70mm 등급). 못 읽은 값은 «?»(막대) · 끊긴 선. " +
       "라벨 조판도 바뀌었다 — `%` 가 TeX 주석이라 «(%)» 가 «(» 로 나가던 것을 고쳤고(한글 없이 `%` 가 든 수학 라벨도 이제 «%» 가 찍힌다), " +
-      "영어 글월 부호(’ ‐ – —)는 글 모드로 그린다(«Children’s» · «Ages 8-10» · «U.S.»).",
+      "영어 글월 부호(’ ‐ – —)는 글 모드로 그린다(«Children’s» · «Ages 8-10» · «U.S.»). " +
+      "같은 날 고침(원장님 신고 «세로막대그래프인데 가로막대그래프를 만들어버렷네? 그리고 아래쪽에 ( 괄호는 왜 생겼을까»): " +
+      "⑴ 세로 묶음 막대 · 꺾은선의 긴 항목 이름은 띄어쓰기에서 접고(«United / Kingdom»), 접을 수 없는 한 낱말(«Netherlands»)은 이웃 이름과 4단위 틈이 남으면 칸을 넘어 서며, " +
+      "그래도 안 되면 12 → 11 → 10 → 9 단위로 줄인다(항목 이름은 모두 같은 크기). 종전에는 던지며 «orient 를 horizontal 로» 를 권해 재작도가 가로 막대로 바꿨다 — 엔진 문구 · 지시문 · 계약이 이제 «원본 방향 그대로»다. " +
+      "⑵ 작업실 ③ 다시 그리기 · ④ 지면의 조판(도형 편집기 `mathjaxLabel.ts`)이 `toTex` 의 다른 한 벌을 써서 «(%)» 가 «(» 로 나갔다 — 서버와 한 함수(`labelTex.ts`)로 모았다.",
     look:
       "(제안) A4 100% · 흑백으로 출력한다. ① 빈칸 · 빗금 · 검정 · 점 네 채움이 막대와 범례 견본에서 한눈에 갈리는가 — 빗금(간격 3.6 · 0.6 굵기)이 회색 면으로 뭉개지거나 " +
       "점(반지름 0.75)이 안 보이면 불합격. 회색(#b4b4b4)이 흰 막대와 갈리는가. ② 꺾은선의 실선 · 점선 · 잔점선과 ● ○ ▲ 표지가 갈리는가(잔점선이 끊겨 안 보이면 불합격). " +
       "③ 영어 글자 — 제목 · 범례 · 항목 이름(3줄로 접힌 것 포함)이 서로 · 막대 · 점에 닿지 않는가, «Children’s» 의 ’ 가 프라임(′)이 아니고 s 가 기울지 않는가, " +
       "«8-10» 이 «8 − 10» 처럼 띄지 않는가, «(%)» 에 % 가 찍히는가. ④ 낱말 사이 띄어쓰기(수학 라벨과 같은 0.17em)가 좁아 낱말이 붙어 읽히면 알려 주십시오. " +
-      "⑤ 값 표시(«25.0%» 등)가 보조선 점선 위에 얹혀도 읽히는가.",
+      "⑤ 값 표시(«25.0%» 등)가 보조선 점선 위에 얹혀도 읽히는가. " +
+      "⑥ 세로 원본이 세로로 나왔는가 — 긴 나라 이름 다섯(«United Kingdom» · «Netherlands» …)의 세로 묶음 막대에서 «United / Kingdom» 이 두 줄, " +
+      "«Netherlands» 가 한 줄로 서고 이웃 이름과 붙어 읽히지 않는가, 9 ~ 10단위로 줄어든 항목 이름이 종이에서 읽히는가(너무 작으면 알려 주십시오). " +
+      "«(%)» 가 세로축 맨 위 눈금 위 왼쪽에 온전히 서는가(가로축 아래 «(» 하나면 불합격).",
     lookFromSource: false,
     evidence: [
-      "scripts/figure/elem_charts.py · scripts/figure/elementary.py(등록 · _label_w_max) · scripts/figure/elem_advanced.py(_axis_top max_ticks)",
-      "src/lib/figure/mathjaxLabel.ts(toTex — % · PROSE_MARKS) · scripts/figure/label-widths.json",
-      "scripts/figure/test_elem_charts.py · src/__tests__/unit/figureEnglishCharts.test.ts",
+      "scripts/figure/elem_charts.py(_category_names · KEEP_ORIENT) · scripts/figure/elementary.py(등록 · _label_w_max) · scripts/figure/elem_advanced.py(_axis_top max_ticks)",
+      "src/lib/figure/labelTex.ts(toTex — % · PROSE_MARKS · 두 조판기가 같이 부른다) · src/lib/figure/mathjaxLabel.ts · src/components/unified/figure-editor/mathjaxLabel.ts · scripts/figure/label-widths.json",
+      "src/lib/dev-ai/figure-prompt.ts(원본 방향 그대로) · src/components/unified/studioEnglishFigures.ts(막대의 방향)",
+      "scripts/figure/test_elem_charts.py · src/__tests__/unit/figureEnglishCharts.test.ts · src/__tests__/unit/figureEnglishChartsStudio.test.ts",
     ],
     needs:
-      "작업실 «다시 그리기»로 영어 시험의 도표 그림(막대 2 · 3계열, 꺾은선 2계열, 긴 영어 항목 이름)을 재작도한 시험지 한 장 — 영어 작업실 ② ~ ④ 배선(③ 갈래)이 들어가면 영어 시험지에서도.",
+      "작업실 «다시 그리기»로 영어 시험의 도표 그림(막대 2 · 3계열, 꺾은선 2계열, 긴 영어 항목 이름 — 세로 막대에 긴 나라 이름이 든 것 하나 포함)을 재작도한 시험지 한 장 — 영어 작업실 ② ~ ④ 배선(③ 갈래)이 들어가면 영어 시험지에서도.",
     status: "대기",
     changedOn: "2026-12-08",
   },

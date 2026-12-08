@@ -292,6 +292,24 @@ describe("재작도 지시가 도표를 이 사양으로 고르게 한다", () =
     expect(prompt).toMatch(/Never invent a value/i);
   });
 
+  // 원장님 신고 2026-12-08 «세로막대그래프인데 가로막대그래프를 만들어버렷네?» — 엔진의 거절 문구가
+  // «orient 를 horizontal 로 쓰십시오» 였고, 고침 고리가 그 말을 모델에 넘겼다.
+  it("방향은 원본을 따른다 — 이름이 길다고 · 검증을 넘기려고 orient 를 바꾸지 않는다", () => {
+    const prompt = buildFigureSpecPrompt({} as DevAiRequest);
+    expect(prompt).toMatch(/original bar direction/i);
+    expect(prompt).toMatch(/never switch orient/i);
+    const repair = buildFigureSpecPrompt({} as DevAiRequest, {
+      spec: groupedBar() as never,
+      error: "Figure spec rejected: 항목 이름이 칸에 안 들어갑니다",
+    });
+    expect(repair).toMatch(/keep the original bar direction/i);
+    const help = (
+      catalog as unknown as { elementary: Record<string, { help: string }> }
+    ).elementary.groupedBarChart!.help;
+    expect(help).toMatch(/ORIGINAL bar direction/);
+    expect(help).toMatch(/never change it/i);
+  });
+
   it("못 읽은 값이 있으면 엔진 쪽에서도 경고를 붙인다", () => {
     const spec = groupedBar();
     (spec.series[1] as { values: (number | null)[] }).values[3] = null;
