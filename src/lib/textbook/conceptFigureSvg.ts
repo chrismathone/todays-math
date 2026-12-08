@@ -4,6 +4,8 @@ import { assertSafeSvg } from "./assets";
 const SVG_ROOT = /^\s*<svg\b[^>]*>/;
 const SVG_TAG = /<[A-Za-z][^<>]*>/g;
 const ATTRIBUTE = /\s+([\w:-]+)\s*=\s*("[^"]*"|'[^']*')/g;
+const SOLID_FILL =
+  /^<path\b[^>]*\sdata-region=["']solid-fill-(blue|yellow|gray)["']/;
 const INK = /^(?:#000(?:000)?|#111(?:111)?|black)$/i;
 const WHITE = /^(?:#fff(?:f|fff(?:ff)?)?|white)$/i;
 const LIGHT_NAMED_COLORS: Record<string, string> = {
@@ -55,6 +57,7 @@ function lightFill(color: string) {
 function themeFills(svg: string) {
   const fills = new Map<string, number>();
   for (const [tag] of svg.matchAll(SVG_TAG)) {
+    if (SOLID_FILL.test(tag)) continue;
     for (const [, name, quoted] of tag.matchAll(ATTRIBUTE)) {
       if (name !== "fill") continue;
       const paint = lightFill(quoted!.slice(1, -1).trim());
@@ -136,6 +139,7 @@ export function styleConceptFigureSvg(svg: string): string {
       /\sdata-figure-tone=["'](hatch|muted|ball-light|ball-dark)["']/.exec(
         tag,
       )?.[1];
+    const solidFill = SOLID_FILL.exec(tag)?.[1];
     // The math label group supplies color to its currentColor glyphs.
     const emphasizedPaint =
       tag.startsWith("<path ") || tag.startsWith("<line ")
@@ -146,6 +150,8 @@ export function styleConceptFigureSvg(svg: string): string {
     return tag.replace(ATTRIBUTE, (attribute, name: string, quoted: string) => {
       if (name !== "stroke" && name !== "fill" && name !== "color")
         return attribute;
+      if (name === "fill" && solidFill)
+        return ` fill="var(--tb-figure-solid-${solidFill})"`;
       if (tone === "hatch" && name === "stroke")
         return ' stroke="var(--tb-figure-hatch)"';
       if (tone === "muted" && name === emphasizedPaint)

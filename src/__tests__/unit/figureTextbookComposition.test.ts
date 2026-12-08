@@ -6,6 +6,30 @@ import {
 } from "@/lib/textbook/conceptFigureSvg";
 
 describe("textbook figure composition", () => {
+  it("keeps designated face colors in the solid illustration palette", async () => {
+    const result = await renderFigureSpec(
+      {
+        version: "elem-1",
+        kind: "sphere",
+        r: 15,
+        view: {
+          hemisphere: true,
+          fill: "blue",
+          topFill: "yellow",
+          center: true,
+          dimensions: ["radius"],
+        },
+      },
+      { strict: true },
+    );
+    if (!result.ok) throw new Error(result.error);
+    const styled = styleConceptFigureSvg(result.svg);
+    expect(isSafeConceptFigureSvg(styled)).toBe(true);
+    expect(styled).toContain('fill="var(--tb-figure-solid-blue)"');
+    expect(styled).toContain('fill="var(--tb-figure-solid-yellow)"');
+    expect(styled).toContain('data-label="15 cm"');
+  });
+
   it("keeps polygon hatches in the textbook palette", async () => {
     const result = await renderFigureSpec(
       {

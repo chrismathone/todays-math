@@ -581,10 +581,12 @@
         "items"
       ],
       "optional": [
+        "connector",
         "label_metrics",
+        "rimGuide",
         "symbols"
       ],
-      "help": "Vessels or loose ingredients on a shared baseline, without inferring amounts.\n\nitems (1–5): {shape:\"beaker\"|\"cup\"|\"pile\", size?:[width,height], level?:0..1,\nshade?:\"clear\"|\"light\"|\"medium\"|\"dark\", topLabel?:string, labels?:line[]}.\nSize is in SVG units. Level is a fraction of the vessel height from bottom to rim;\n0 is empty. Liquid shade is independent of level. Omit level and shade for a pile.\nEach line below an item is a string or an array of up to four runs on one baseline,\nsuch as [\"Salt\", \"$99\\\\,\\\\mathrm{g}$\"]. Use separate runs for prose and LaTeX.\nsymbols is an optional string array with one entry per gap, e.g. [\"+\", \"→\"];\na blank entry leaves its gap empty. The server supplies label_metrics automatically."
+      "help": "Vessels or loose ingredients on a shared baseline, without inferring amounts.\n\nitems (1–5): {shape:\"beaker\"|\"cup\"|\"pile\", size?:[width,height], level?:0..1,\nshade?:\"clear\"|\"light\"|\"medium\"|\"dark\", topLabel?:string, labels?:line[]}.\nSize is in SVG units. Level is a fraction of the vessel height from bottom to rim;\n0 is empty. Liquid shade is independent of level. Omit level and shade for a pile.\nEach line below an item is a string or an array of up to four runs on one baseline,\nsuch as [\"Salt\", \"$99\\\\,\\\\mathrm{g}$\"]. Use separate runs for prose and LaTeX.\nsymbols is an optional string array with one entry per gap, e.g. [\"+\", \"→\"];\na blank entry leaves its gap empty. The server supplies label_metrics automatically.\n\nFor round vessels, give all items {shape:\"cylinder\"|\"invertedCone\",r,h,level?}.\nCylinder options include sphere (radius of the submerged ball), overflow:true (spout\nand receiving cup), comparisonSphere (a dashed adjacent circle matching the cylinder),\nand divisions (2–8 equal height intervals). connector:\"pour\" draws a curved arrow;\nconnector:\"arrow\" draws a straight arrow. rimGuide uses matching vessel heights."
     },
     "ballBag": {
       "required": [
@@ -757,6 +759,17 @@
       "optional": [],
       "help": "도형 여러 개. 라벨은 항상 각 도형 아래 같은 높이.\n\nFigureSpec `labels` 는 점 옆에 붙어 y 가 제각각이다 — 쓰지 않는다 (09 §4-7)."
     },
+    "solidRow": {
+      "required": [
+        "panels"
+      ],
+      "optional": [
+        "align",
+        "heightGuides",
+        "maxWidth"
+      ],
+      "help": "Shared-scale composition of 1–4 panels, each {title?,items:[{kind,...}]}.\n\nUse cylinder, cone, sphere, cuboid, netCylinder, netCone or revolvePlan in items.\nA panel may overlay a sphere and a transparent cylinder with matching dimensions.\nSections, fills and selected dimensions belong to each item. heightGuides links the\ncenters of the top and bottom levels for equal-height solids. align is floor (default)\nor center, and maxWidth is 240–480.\nSee the figure-engine guide for the options accepted by each solid type."
+    },
     "fracBars": {
       "required": [
         "cols",
@@ -925,23 +938,29 @@
         "h",
         "r"
       ],
-      "optional": [],
-      "help": ""
+      "optional": [
+        "view"
+      ],
+      "help": "Cylinder. Optional view selects the shared solidRow rendering and its annotations."
     },
     "cone": {
       "required": [
         "h",
         "r"
       ],
-      "optional": [],
-      "help": ""
+      "optional": [
+        "view"
+      ],
+      "help": "Cone. Optional view supports topRadius, removed, sections and selective dimensions."
     },
     "sphere": {
       "required": [
         "r"
       ],
-      "optional": [],
-      "help": ""
+      "optional": [
+        "view"
+      ],
+      "help": "Sphere. Optional view supports sections, center, radius dimensions and a hemisphere."
     },
     "netCuboid": {
       "required": [
@@ -959,9 +978,10 @@
       ],
       "optional": [
         "layout",
-        "pi"
+        "pi",
+        "view"
       ],
-      "help": ""
+      "help": "Cylinder net. Optional view controls center points, radii, dimensions and face fills."
     },
     "areaPoly": {
       "required": [
@@ -998,9 +1018,10 @@
         "pieces"
       ],
       "optional": [
-        "gap"
+        "gap",
+        "view"
       ],
-      "help": ""
+      "help": "Plan of revolution. Optional view pairs a single profile with its resulting solid."
     },
     "linearGraph": {
       "required": [
@@ -1033,9 +1054,11 @@
         "r"
       ],
       "optional": [
-        "labels"
+        "arcEmphasis",
+        "labels",
+        "view"
       ],
-      "help": ""
+      "help": "Cone net. arcEmphasis thickens the circular edge. Optional view controls faces and centers."
     },
     "histogram": {
       "required": [

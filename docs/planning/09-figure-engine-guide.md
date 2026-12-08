@@ -221,6 +221,7 @@ FigureSpec v2의 `segments` 객체에서 `emphasis:1`·`2`로 선분별 교재 �
 | `hollowSolid` | 구멍 뚫린 기둥(RPM 유형07). outer(cuboid\|cylinder) ⊖ inner 관통.<br>숨은 윤곽은 **가림 판정**으로 토막별 점선(면-쌍 규칙은 볼록 전용). 벽 <0.3 이면 던진다 |
 | `cutCuboid` | 일부를 잘라 낸 직육면체(RPM 유형08). `cut` 의 뺀 키 = 그 방향 전체.<br>둘 이상 빼면 던진다. 받은 컷 치수만 적는다(§4-20) |
 | `revolvePlan` | 회전 전 반평면 도형 + 축(RPM 유형14·20). rect·rightTri·rightTrap·semicircle·quarter<br>+ 쌓기. 축은 **실선**(원본 지면이 실선) + ℓ + 회전 화살표. 직각 표시는 직각 모퉁이 자동 |
+| `solidRow` | `panels:[{title?,items:[{kind,…}]}]`의 1~4칸을 한 축척으로 그린다. 기본 `align:"floor"`로 바닥을 맞추고 `align:"center"`는 높이가 다른 전개도와 겨냥도를 가운데에 놓는다. `heightGuides:true`는 높이가 같은 입체의 윗면 중심 높이와 바닥 중심 높이를 점선으로 잇는다. `maxWidth`는 240~480이다. |
 | `linearGraph` | 교과 좌표평면 위 일차함수 1~3직선(중2). 축 화살촉·원점 O·정수 눈금 획<br>·직선은 범위 경계까지·두 직선 교점. **`marks` 가 그래프 위에 없으면 던진다**<br>(그림이 곧 검산). 등척(그린 기울기=적힌 기울기), 기울기 \|m\| 1/6~6 밖은 던짐.<br>**폭은 240 에 박혀 있다** — `curveGraph` 와 좌표평면 한 벌을 쓴다 |
 | `curveGraph` | 쌍곡선(반비례)·포물선(이차함수)·직선을 **한 kind** 로(중1 정비례와 반비례,<br>중3 이차함수). `curves`=[{type:"inverse",k}\|{type:"quadratic",a,p,q}] 1~3개<br>+ `lines`(`linearGraph` 와 같은 문법) + `xRange`·`yRange`·`marks`·`grid`.<br>축·눈금·화살촉·글자는 `linearGraph` 와 **같은 코드**다(`_cp_*`).<br>던짐: marks 가 그래프 위 아님 · 쌍곡선이 두 가지로 안 보임 · 좌표축에 붙음<br>· 가지·팔이 1.2칸 미만 · 꼭짓점이 범위 밖 · 포물선이 1칸 미만으로 휨 · 라벨 과대 |
 | `histogram` | 히스토그램(중1). `classes`=계급의 양 끝 값(등간격) · `values`=도수.<br>**틈 없음 · 한 색 · 값 숫자 안 적음 · 경계값이 눈금** — barChart 와 넷이 다르다.<br>`hidden`(찢긴 자국, `total` 필수) · `series2`+`label`(두 집단) · `total`(합 검산) |
@@ -229,6 +230,28 @@ FigureSpec v2의 `segments` 객체에서 `emphasis:1`·`2`로 선분별 교재 �
 | `scatterPlot` | 산점도(중3). `points`=[[x,y],…] 2~40개(**축 범위 밖이면 던짐** — 그림이 곧<br>검산) + `xMin`/`xMax`/`xStep`·`yMin`/`yMax`/`yStep`. 상관관계는 점 배치로 —<br>양·음·무상관 판정은 시험이 점을 세어서 한다(엔진은 좌표만 검산). |
 | `groupedBarChart` | **영어 시험 도표**(2026-12-08, 원장님 «필요한건 당겨써야지») — 한 항목에 계열 1~4개 막대 + 범례.<br>`series`=[{name, values, fill}] · `fill` 은 흑백에서 갈리는 다섯(white·gray·black·hatch·dots — **같은 채움 둘이면 던짐**) · `orient:"horizontal"` · `valueLabels`+`decimals`+`valueSuffix`.<br>**못 읽은 값은 `null`** — 막대 없이 «?» 를 남긴다(지어내지 않는다 · 재작도는 경고 줄도 붙인다 `chartGapWarnings`). 폭은 **360 에 박혀 있다**(넓은 등급).<br>긴 영어 항목 이름은 3줄까지 접고, 값 표시는 막대 · 글자를 피해 앉는다(못 앉으면 던짐). 축은 `_axis_top` **한 벌** — 눈금 상한만 11(`max_ticks`, 0~100 을 10 씩).<br>🔴 **`orient` 는 원본 방향 그대로** — 세로 배치의 항목 이름은 `_category_names`(꺾은선도 같이)가 띄어쓰기에서 접고, 접을 수 없는 한 낱말은 이웃과 4단위 틈이 남으면 칸을 넘고, 그래도 안 되면 12 → 9 단위로 줄인다. 거절 문구(`KEEP_ORIENT`)는 방향을 바꾸라고 하지 않는다(§4-29) |
 | `multiLineChart` | 영어 시험 도표의 여러 계열 꺾은선. `series`=[{name, values, marker, line}] · 표지 여덟(○●△▲□■◇◆) × 선 셋(실선·점선 `5 3`·잔점선) — **같은 짝 둘이면 던짐**.<br>`null` 은 그 점에서 선을 끊는다. `yMin`(아래가 0 이 아닌 축) · 나머지는 `groupedBarChart` 와 같다. 코드는 `scripts/figure/elem_charts.py`(새 모듈 · 같은 elem-1 길) |
+
+### 입체도형 합성
+
+`solidRow`의 각 칸에는 아래 객체 하나를 넣는다. 반지름과 높이가 맞는 구와 투명한
+원기둥을 같은 칸에 넣을 때에는 구를 먼저 적는다. `cylinder`, `cone`, `sphere`,
+`revolvePlan`, `netCylinder`, `netCone`을 단독으로 그릴 때는 같은 옵션을 `view`에
+넣는다. `fill`과 `topFill`의 색은 `none`·`blue`·`yellow`·`gray` 중 고른다.
+
+| 입체도형 또는 전개도 | 합성에 쓰는 설정 |
+|---|---|
+| `cuboid` | `w,d,h`로 직사각형 밑면과 높이를 정한다. `topScale:1`이면 기둥, `0`이면 뿔, 사잇값이면 뿔대다. `removed:true`는 뿔대 위에 잘린 뿔의 보이는 모서리만 옅게 표시한다. |
+| `cylinder`, `cone` | `r,h`와 `axis`(회전축), `generator`(굵은 앞쪽 모선), `sections`(가로 단면), `axialFill`(회전축을 포함하는 단면의 채움), `center`, `dimensions:["radius","height"]`를 쓴다. 원뿔의 `rightAngle`과 `slant` 치수를 추가할 수 있다. 원뿔대는 `topRadius`로 자르고 `removed:true`에서 `topRadius`·`fullHeight`·`cutHeight`·`fullSlant`·`cutSlant` 치수를 선택한다. |
+| `sphere` | `r`, `fill`, `center`, `centerLabel`, `dimensions:["radius"]`, `sections`를 쓴다. `hemisphere:true`는 원형 단면을 위로 향하게 하고 `topFill`로 그 면을 채운다. |
+| `sections` | `{at,fill?,full?,radius?}`의 배열이다. `at`은 입체 바닥에서 잰 높이이고 반지름은 자동 계산한다. `radius`를 적으면 계산값과 일치해야 한다. 경계 뒤쪽은 점선이고 `full:true`는 경계 전체를 실선으로 긋는다. |
+| `netCylinder`, `netCone` | `fill`은 옆면, `topFill`은 밑면 채움이다. `center`와 `radii`로 중심점과 반지름 선분을 표시한다. `dimensions`에 `radius`·`height`(원기둥) 또는 `radius`·`slant`·`angle`(원뿔)을 고른다. `netCone.arcEmphasis:true`는 부채꼴 호만 굵게 그린다. |
+| `revolvePlan` | `pieces`에 `rect`, `rightTri`, `semicircle`, `rightTrap` 중 한 도형을 넣는다. 위에는 반평면 도형과 회전 화살표, 아래에는 그 도형에서 계산한 회전체를 놓는다. `generator:true`는 회전체의 앞쪽 모선 하나를 강조한다. |
+
+`vesselRow`는 `shape:"cylinder"`나 `"invertedCone"`과 `r,h,level`(수위 비율)을
+받는다. `divisions`로 높이 등분 눈금을 지정하고, `rimGuide:true`는 같은 높이의 입구를
+점선으로 잇는다. `connector:"pour"`는 붓는 방향의 굽은 화살표를 그린다. `sphere`는
+가라앉은 공의 반지름, `overflow:true`는 공이 완전히 잠긴 통의 주둥이와 받는 그릇이다.
+`comparisonSphere`의 옅은 점선 원은 원기둥과 같은 폭과 높이인지 검증한다.
 
 ### 안 만든 kind — **왜 안 만들었는지**를 적어 둔다 (물결 5E, 2026-08-24)
 

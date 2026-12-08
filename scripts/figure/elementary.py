@@ -90,7 +90,7 @@ OPTIONAL: dict[str, frozenset[str]] = {
     "opBox": frozenset({"output"}),
     "columnOp": frozenset({"result", "highlight"}),
     "longDivision": frozenset({"highlightRemainders"}),
-    "vesselRow": frozenset({"symbols", "label_metrics"}),
+    "vesselRow": frozenset({"symbols", "label_metrics", "connector", "rimGuide"}),
     "ballBag": frozenset({"width"}),
     "graphRow": frozenset({"panelHeight"}),
     "tieredCylinderGraph": frozenset({"unit"}),
@@ -3413,6 +3413,12 @@ def _validate_vessel_row(spec: Mapping[str, Any]) -> None:
     items = spec["items"]
     if not isinstance(items, list) or not 1 <= len(items) <= 5:
         raise ValueError("items 에 그릇 또는 더미를 1~5개 배열로 넣으십시오")
+    if _round_vessel_row(items):
+        if not all(isinstance(item, Mapping) and item.get("shape") in ("cylinder", "invertedCone") for item in items):
+            raise ValueError("Use either round vessels or the original beaker, cup or pile layout.")
+        return
+    if "connector" in spec or "rimGuide" in spec:
+        raise ValueError("connector and rimGuide apply to round vessels.")
     for index, item in enumerate(items):
         path = f"items[{index}]"
         if not isinstance(item, Mapping):
@@ -3503,6 +3509,10 @@ def _vessel_body(item: Mapping[str, Any], index: int, cx: float, floor: float, w
     return "".join(parts)
 
 
+def _round_vessel_row(items):
+    return any(isinstance(item, Mapping) and item.get("shape") in ("cylinder", "invertedCone") for item in items)
+
+
 def _vessel_row(spec: Mapping[str, Any]) -> str:
     r"""Vessels or loose ingredients on a shared baseline, without inferring amounts.
 
@@ -3514,8 +3524,17 @@ def _vessel_row(spec: Mapping[str, Any]) -> str:
     such as ["Salt", "$99\\,\\mathrm{g}$"]. Use separate runs for prose and LaTeX.
     symbols is an optional string array with one entry per gap, e.g. ["+", "→"];
     a blank entry leaves its gap empty. The server supplies label_metrics automatically.
+
+    For round vessels, give all items {shape:"cylinder"|"invertedCone",r,h,level?}.
+    Cylinder options include sphere (radius of the submerged ball), overflow:true (spout
+    and receiving cup), comparisonSphere (a dashed adjacent circle matching the cylinder),
+    and divisions (2–8 equal height intervals). connector:"pour" draws a curved arrow;
+    connector:"arrow" draws a straight arrow. rimGuide uses matching vessel heights.
     """
     items = spec["items"]
+    if _round_vessel_row(items):
+        from elem_solids import round_vessels
+        return round_vessels(spec)
     symbols = spec.get("symbols", [""] * (len(items) - 1))
     metrics = spec.get("label_metrics", {})
 

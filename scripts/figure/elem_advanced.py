@@ -2888,6 +2888,10 @@ SPHERE_PAD_H = 4.0
 
 
 def _cylinder(spec: Mapping[str, Any]) -> str:
+    """Cylinder. Optional view selects the shared solidRow rendering and its annotations."""
+    if "view" in spec:
+        from elem_solids import render_single
+        return render_single(spec)
     from core.figure_solid import circle3
 
     r = _num(spec["r"], "r", 0.4, 20)
@@ -2945,6 +2949,10 @@ def _cylinder(spec: Mapping[str, Any]) -> str:
 
 
 def _cone(spec: Mapping[str, Any]) -> str:
+    """Cone. Optional view supports topRadius, removed, sections and selective dimensions."""
+    if "view" in spec:
+        from elem_solids import render_single
+        return render_single(spec)
     from core.figure_solid import circle3
 
     r = _num(spec["r"], "r", 0.4, 20)
@@ -2974,6 +2982,10 @@ def _cone(spec: Mapping[str, Any]) -> str:
 
 
 def _sphere(spec: Mapping[str, Any]) -> str:
+    """Sphere. Optional view supports sections, center, radius dimensions and a hemisphere."""
+    if "view" in spec:
+        from elem_solids import render_single
+        return render_single(spec)
     r = _num(spec["r"], "r", 0.4, 20)
     # 지름이 곧 `ROUND_UNITS` — 같은 반지름의 원기둥 지름(2r·scale)과 같은 길이다.
     pr = ROUND_UNITS / 2.0
@@ -3055,22 +3067,24 @@ _NET_CYL_LAYOUTS: dict[str, tuple[tuple[str, float], tuple[str, float]]] = {
 }
 
 
+def _net_cylinder_circles(rw, rh, cr, name):
+    if name not in _NET_CYL_LAYOUTS:
+        raise ValueError(f"layout 은 {', '.join(_NET_CYL_LAYOUTS)} 중 하나여야 합니다")
+    return [(t * rw, -cr if side == "top" else rh + cr) for side, t in _NET_CYL_LAYOUTS[name]]
+
+
 def _net_cylinder(spec: Mapping[str, Any]) -> str:
+    """Cylinder net. Optional view controls center points, radii, dimensions and face fills."""
+    if "view" in spec:
+        from elem_solids import render_single
+        return render_single(spec)
     r = _num(spec["r"], "r", 0.4, 20)
     h = _num(spec["h"], "h", 0.4, 30)
     pi = _num(spec.get("pi", 3), "pi", 3, 3.15)
-    raw = spec.get("layout", "opp")
-    name = str(raw)
-    if name not in _NET_CYL_LAYOUTS:
-        raise ValueError(f"layout 은 {', '.join(_NET_CYL_LAYOUTS)} 중 하나여야 합니다")
     circ = 2 * r * pi
     u = ROUND_UNITS / max(circ, h, r * 2)
     rw, rh, cr = circ * u, h * u, r * u
-    circles: list[tuple[float, float]] = []
-    for side, t in _NET_CYL_LAYOUTS[name]:
-        cx = t * rw
-        cy = -cr if side == "top" else rh + cr
-        circles.append((cx, cy))
+    circles = _net_cylinder_circles(rw, rh, cr, str(spec.get("layout", "opp")))
     pad = 8.0
     xs = [0.0, rw] + [c[0] - cr for c in circles] + [c[0] + cr for c in circles]
     ys = [0.0, rh] + [c[1] - cr for c in circles] + [c[1] + cr for c in circles]
@@ -3140,9 +3154,7 @@ def _nc_arc_d(cx: float, cy: float, rad: float, a0: float, a1: float) -> str:
     return f"A {_n(rad)} {_n(rad)} 0 {large} 1 {_n(cx + x1)} {_n(cy + y1)}"
 
 
-def _net_cone(spec: Mapping[str, Any]) -> str:
-    r = _num(spec["r"], "r", 0.5, 20)
-    l = _num(spec["l"], "l", 0.5, 40)
+def _net_cone_angle(r, l):
     if l <= r:
         raise ValueError(
             f"모선 {_n(l)} 이 밑면 반지름 {_n(r)} 이하입니다 — 원뿔이 아닙니다 (l > r 이어야 합니다)"
@@ -3158,7 +3170,20 @@ def _net_cone(spec: Mapping[str, Any]) -> str:
         raise ValueError(
             f"중심각 {deg:.0f}° 는 {NC_DEG_MIN:.0f}~{NC_DEG_MAX:.0f}° 밖입니다 — 부채꼴로 안 읽힙니다"
         )
+    return deg
 
+
+def _net_cone(spec: Mapping[str, Any]) -> str:
+    """Cone net. arcEmphasis thickens the circular edge. Optional view controls faces and centers."""
+    if "view" in spec:
+        from elem_solids import render_single
+        return render_single(spec)
+    r = _num(spec["r"], "r", 0.5, 20)
+    l = _num(spec["l"], "l", 0.5, 40)
+    deg = _net_cone_angle(r, l)
+    emphasized = spec.get("arcEmphasis", False)
+    if not isinstance(emphasized, bool):
+        raise ValueError("arcEmphasis must be true or false.")
     raw = spec.get("labels", ["slant", "angle"])
     if not isinstance(raw, list) or any(v not in NC_LABELS for v in raw):
         raise ValueError(f"labels 는 {', '.join(NC_LABELS)} 중에서 고른 배열이어야 합니다")
@@ -3197,6 +3222,9 @@ def _net_cone(spec: Mapping[str, Any]) -> str:
         f'<circle cx="{_n(ox)}" cy="{_n(oy + base_cy * u)}" r="{_n(r * u)}" '
         f'fill="{FACE_TOP}" stroke="{INK}" stroke-width="{_n(SOLID_SW)}"/>',
     ]
+    if emphasized:
+        parts.append(f'<path d="M {_n(px0)} {_n(py0)} {_nc_arc_d(ox, oy, l * u, a0, a1)}" '
+                     f'fill="none" stroke="{INK}" stroke-width="3"/>')
     if "slant" in labels:
         # 모선은 **왼쪽** 직선 변에 적는다(0887 과 같은 자리).
         parts.append(_length_mark(px0, py0, ox, oy, f"{_n(l)} cm", off=12, fs=NC_LABEL_FS))
@@ -4119,6 +4147,10 @@ def _rev_arc(cx_cm: float, cy_cm: float, r_cm: float, a0: float, a1: float, n: i
 
 
 def _revolve_plan(spec: Mapping[str, Any]) -> str:
+    """Plan of revolution. Optional view pairs a single profile with its resulting solid."""
+    if "view" in spec:
+        from elem_solids import render_single
+        return render_single(spec)
     pieces = spec["pieces"]
     if not isinstance(pieces, list) or not 1 <= len(pieces) <= 3:
         raise ValueError("pieces 는 1~3개여야 합니다")
@@ -5132,7 +5164,22 @@ def _curve_graph(spec: Mapping[str, Any]) -> str:
     return _cp_svg(pl, parts)
 
 
+def _solid_row(spec: Mapping[str, Any]) -> str:
+    """Shared-scale composition of 1–4 panels, each {title?,items:[{kind,...}]}.
+
+    Use cylinder, cone, sphere, cuboid, netCylinder, netCone or revolvePlan in items.
+    A panel may overlay a sphere and a transparent cylinder with matching dimensions.
+    Sections, fills and selected dimensions belong to each item. heightGuides links the
+    centers of the top and bottom levels for equal-height solids. align is floor (default)
+    or center, and maxWidth is 240–480.
+    See the figure-engine guide for the options accepted by each solid type.
+    """
+    from elem_solids import render_row
+    return render_row(spec)
+
+
 ADV_FIELDS: dict[str, frozenset[str]] = {
+    "solidRow": frozenset({"panels"}),
     "fracBars": frozenset({"cols", "rows", "filled"}),
     "groupDots": frozenset({"groups", "each"}),
     "barChart": frozenset({"values"}),
@@ -5188,18 +5235,21 @@ ADV_OPTIONAL: dict[str, frozenset[str]] = {
     "rotateFlip": frozenset({"n", "showAfter"}),
     "symmetry": frozenset({"n", "cells", "motif"}),
     "stackCubes": frozenset({"views"}),
-    "netCylinder": frozenset({"pi", "layout"}),
+    "solidRow": frozenset({"heightGuides", "maxWidth", "align"}),
+    "netCylinder": frozenset({"pi", "layout", "view"}),
     "areaPoly": frozenset({"top", "d2"}),
-    "cylinder": frozenset(),
+    "cylinder": frozenset({"view"}),
+    "cone": frozenset({"view"}),
+    "sphere": frozenset({"view"}),
     "prism": frozenset({"net"}),
-    "revolvePlan": frozenset({"gap"}),
+    "revolvePlan": frozenset({"gap", "view"}),
     "linearGraph": frozenset({"marks", "grid"}),
     # `lines` — 곡선과 겹쳐 그리는 직선(정비례·교점 유형). `linearGraph` 와 같은 문법이다.
     # `marks`·`grid` 도 같다 — 좌표평면 규칙은 **한 벌**이다.
     "curveGraph": frozenset({"lines", "marks", "grid"}),
     # `labels` — 무엇을 적을지. "slant"·"angle"·"radius" 의 부분집합이고 값은 **엔진이 쓴다**
     # (스펙이 글자를 실어 나르면 그림이 r·l 과 다른 말을 할 수 있다). 기본은 슬랜트+중심각.
-    "netCone": frozenset({"labels"}),
+    "netCone": frozenset({"labels", "arcEmphasis", "view"}),
     # `total` — 도수의 총합. 합과 다르면 **던진다**(그림이 곧 검산).
     # `hidden` — 찢어져 안 보이는 계급 번호. 쓰면 `total` 이 **있어야 한다**.
     # `series2`·`label` — 두 집단 비교. 둘 다 이름이 있어야 한다.
@@ -5215,6 +5265,7 @@ ADV_OPTIONAL: dict[str, frozenset[str]] = {
     "scatterPlot": frozenset({"xLabel", "yLabel", "title"}),
 }
 ADV_RENDER = {
+    "solidRow": _solid_row,
     "fracBars": _frac_bars,
     "groupDots": _group_dots,
     "barChart": _bar_chart,
