@@ -13,14 +13,15 @@ const FAILED = "시험지 원본을 불러오지 못했습니다.";
 export async function loadExamPaperStudioFiles(
   paperId: string,
   fetchImpl: typeof fetch = fetch,
+  /** 과목 API 의 뿌리 — 수학 `/api/exam-analysis` · 영어 `/api/exam-analysis/english`(2026-12-08) */
+  api = "/api/exam-analysis",
 ): Promise<File[]> {
   let response: Response;
   let body: unknown = null;
   try {
-    response = await fetchImpl(
-      `/api/exam-analysis/${encodeURIComponent(paperId)}/files`,
-      { cache: "no-store" },
-    );
+    response = await fetchImpl(`${api}/${encodeURIComponent(paperId)}/files`, {
+      cache: "no-store",
+    });
     body = await response.json().catch(() => null);
   } catch {
     throw new Error(FAILED);

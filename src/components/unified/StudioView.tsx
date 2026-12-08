@@ -666,6 +666,8 @@ export default function StudioView({
             autoResume: false,
             kind: "englishExtraction",
             importLegacyOnce: true,
+            // 영어 기출분석 시험지에서 연 자료(`exam-{시험지 id}`)가 없으면 그 원본으로 새로 — 수학과 같다(2026-12-08)
+            ...(newDocumentFiles ? { createIfMissing: true } : {}),
           })
         : // 로그인 없는 미리보기 — 수학 미리보기와 다른 이름의 이 브라우저 저장소에 두고 이어 한다
           new StudioSessionStore("english-extract:preview", undefined, {
@@ -4663,11 +4665,11 @@ export default function StudioView({
           ) : null}
           {/*
           문제 추출 → 기출분석(원장님 2026-12-07 안 1 — «새로 시작» 왼쪽). 원본이 있을 때만 서고,
+          영어판도 같다(오늘 영어 «기출분석»으로 — 2026-12-08 · 작업실이 넘길 때만).
           «새로 시작»처럼 쪽 순서 단계에서는 숨는다. 넘기는 것은 이 작업의 파일 전부(쪽 순서 차례) —
           기출분석 «시험지 업로드» 양식이 파일이 붙은 채 열리고, 분석은 선생님이 [업로드]를 눌러야 시작한다.
         */}
-          {!english &&
-            onExamAnalysis &&
+          {onExamAnalysis &&
             sources.some(
               (source) => source.kind !== "sample" && source.original,
             ) && (

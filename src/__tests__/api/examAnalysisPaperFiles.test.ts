@@ -59,6 +59,7 @@ vi.mock("@/lib/exam-analysis/storage", async (load) => ({
 }));
 
 import { GET } from "@/app/api/exam-analysis/[id]/files/route";
+import { GET as englishGET } from "@/app/api/exam-analysis/english/[id]/files/route";
 
 const A = "a0000000-0000-4000-8000-00000000000a";
 const B = "b0000000-0000-4000-8000-00000000000b";
@@ -228,5 +229,38 @@ describe("원본 읽기 주소 — 보이는 범위 안에서만", () => {
     expect(h.noted).toEqual([
       expect.objectContaining({ action: "exam-analysis-read-url" }),
     ]);
+  });
+});
+
+describe("영어 — `GET /api/exam-analysis/english/[id]/files`(오늘 영어 기출분석 → 영어 문제 추출 · 계획 문서 §4 6단계)", () => {
+  const getEnglish = (id: string) =>
+    englishGET(
+      new Request(`http://localhost/api/exam-analysis/english/${id}/files`),
+      { params: Promise.resolve({ id }) },
+    );
+
+  it("영어 시험지의 원본 주소 — 🔴 수학 시험지는 영어 주소로 404 · 영어 시험지는 수학 주소로 404", async () => {
+    h.account = who("admin");
+    const res = await getEnglish("pEng");
+    expect(res.status).toBe(200);
+    expect((await res.json()).data.title).toBe("영어 시험지");
+    expect((await getEnglish("pA")).status).toBe(404);
+    expect((await get("pEng")).status).toBe(404);
+  });
+
+  it("🔴 영어 «문제 추출»을 못 쓰는 계정에는 주지 않는다(열기 전 최고관리자 밖 · 영어 메뉴 없음 · studio 없음)", async () => {
+    // 기출분석이 열려 있어도 영어 문제 추출이 닫혀 있으면(ENGLISH_EXTRACT_OPEN = false) 강사는 403
+    expect((await getEnglish("pEng")).status).toBe(403);
+    h.account = who(
+      "admin",
+      ALL_WORKSPACE_MENUS.filter((menu) => !menu.startsWith("english")),
+    );
+    expect((await getEnglish("pEng")).status).toBe(403);
+    h.account = who(
+      "admin",
+      ALL_WORKSPACE_MENUS.filter((menu) => menu !== "studio"),
+    );
+    expect((await getEnglish("pEng")).status).toBe(403);
+    expect(h.storage.createReadUrl).not.toHaveBeenCalled();
   });
 });
