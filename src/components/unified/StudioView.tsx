@@ -60,6 +60,13 @@ import type {
   PointerEvent,
   SVGProps,
 } from "react";
+import { flushSync } from "react-dom";
+import {
+  clampStudioZoom,
+  parseStudioZoom,
+  studioWheelFactor,
+  studioZoomOptions,
+} from "./studioZoom";
 import type {
   PDFDocumentLoadingTask,
   PDFDocumentProxy,
@@ -590,6 +597,8 @@ export default function StudioView({
   const [level, setLevel] = useState<SchoolLevel>("secondary");
   const [grade, setGrade] = useState("미지정");
   const [zoom, setZoom] = useState(100);
+  /** 숫자 칸에 적고 있는 글 — Enter · blur 에서 적용하고, 아니면 `null`(칸은 지금 비율을 보인다). */
+  const [zoomDraft, setZoomDraft] = useState<string | null>(null);
   const [importingBusy, setBusy] = useState(false);
   const [restoring, setRestoring] = useState(
     () => Boolean(cloudScope) || typeof indexedDB !== "undefined",
@@ -686,6 +695,9 @@ export default function StudioView({
   const restartDialog = useRef<HTMLDialogElement>(null);
   const cancelRestartButton = useRef<HTMLButtonElement>(null);
   const pageViewport = useRef<HTMLDivElement>(null);
+  const pageSizer = useRef<HTMLDivElement>(null);
+  /** 휠로 쌓는 소수 비율 — 상태는 정수라 작은 휠(트랙패드 오므리기)이 반올림에 먹히지 않게 여기에 쌓는다. */
+  const zoomExact = useRef<number | null>(null);
   const workspace = useRef<HTMLDivElement>(null);
   const [chromeHeight, setChromeHeight] = useState(0);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -1076,6 +1088,28 @@ export default function StudioView({
     rendered.sourceId === sourceId &&
     rendered.number === pageNumber,
   );
+  /*
+   * «전체 보기»의 쪽 폭(px) — 쪽 한 장이 스크롤 칸에 다 들어오는 크기. «너비 맞춤»(100%)의 폭은 칸의 안쪽 폭
+   * (`viewportSize.width`)이라, 전체 보기가 지금 몇 %로 보이는지는 둘의 비다(숫자 칸이 그 값을 보이고,
+   * Ctrl + 휠은 거기서 출발한다).
+   */
+  const fitPageWidth =
+    rendered && rendered.canvas.height > 0
+      ? Math.max(
+          1,
+          Math.min(
+            viewportSize.width - 24,
+            ((viewportSize.height - 24) * rendered.canvas.width) /
+              rendered.canvas.height,
+          ),
+        )
+      : 1;
+  const fitPagePercent =
+    viewportSize.width > 0
+      ? Math.max(1, Math.round((fitPageWidth / viewportSize.width) * 100))
+      : 100;
+  /** 지금 지면이 쪽 폭의 몇 %로 보이는가 — 전체 보기(0)도 실제 비율로 센다. */
+  const effectiveZoom = zoom === 0 ? fitPagePercent : zoom;
   // «N문항 담기»·«담고 내보내기»가 담을 것 — 뺀 것·고친 뒤 반영 전인 것은 없다(`studioCartPending`).
   const pendingCrops = studioCartPending(crops, cart.picked, cart.removed);
   const pendingCount = pendingCrops.length;
@@ -1403,6 +1437,33 @@ export default function StudioView({
     );
     observer.observe(viewport);
     return () => observer.disconnect();
+  }, [editing, step, pageReady]);
+
+  /*
+   * Ctrl(맥 ⌘) + 휠 확대 — 원장님 2026-12-08 «컨트롤+스크롤 (맥윈도우 관계없이)».
+   * React 의 `onWheel` 은 수동(passive) 리스너라 `preventDefault` 가 안 먹어 브라우저가 화면 전체를 같이
+   * 확대한다 — 네이티브 리스너를 `passive: false` 로 직접 단다. Ctrl · ⌘ 이 없는 휠은 건드리지 않아
+   * 지금처럼 스크롤한다. 트랙패드 오므리기는 브라우저가 Ctrl 이 눌린 휠로 보내므로 같이 된다.
+   */
+  const zoomByWheel = useEffectEvent((event: WheelEvent) => {
+    if (!event.ctrlKey && !event.metaKey) return;
+    event.preventDefault();
+    const base = clampStudioZoom(
+      zoomExact.current !== null &&
+        Math.round(zoomExact.current) === effectiveZoom
+        ? zoomExact.current
+        : effectiveZoom,
+    );
+    const next = clampStudioZoom(base * studioWheelFactor(event));
+    zoomExact.current = next;
+    changeZoom(Math.round(next), { x: event.clientX, y: event.clientY });
+  });
+  useEffect(() => {
+    const viewport = pageViewport.current;
+    if (!viewport) return;
+    const onWheel = (event: WheelEvent) => zoomByWheel(event);
+    viewport.addEventListener("wheel", onWheel, { passive: false });
+    return () => viewport.removeEventListener("wheel", onWheel);
   }, [editing, step, pageReady]);
 
   useEffect(() => {
@@ -2542,6 +2603,45 @@ export default function StudioView({
     }
   }
 
+  /**
+   * 확대를 바꾼다 — 바꾸기 전에 «기준 점»(포인터 아래, 없으면 보던 칸의 가운데)이 쪽 그림의 어느 비율 자리인지
+   * 재 두고, 새 크기가 그려진 뒤 그 점이 같은 화면 자리에 오도록 스크롤을 보정한다. 보정은 새 레이아웃을
+   * 읽어야 해서 `flushSync` 로 그 자리에서 그린다(휠 이벤트마다 부르므로 늘 한 번에 한 칸씩 맞는다).
+   */
+  function changeZoom(next: number, anchor?: { x: number; y: number }) {
+    const scroller = pageViewport.current;
+    const page = pageSizer.current;
+    if (!scroller || !page) {
+      setZoom(next);
+      setZoomDraft(null);
+      return;
+    }
+    const view = scroller.getBoundingClientRect();
+    const point = anchor ?? {
+      x: view.left + view.width / 2,
+      y: view.top + view.height / 2,
+    };
+    const before = page.getBoundingClientRect();
+    const fx = before.width > 0 ? (point.x - before.left) / before.width : 0.5;
+    const fy = before.height > 0 ? (point.y - before.top) / before.height : 0.5;
+    flushSync(() => {
+      setZoom(next);
+      setZoomDraft(null);
+    });
+    const after = pageSizer.current?.getBoundingClientRect();
+    if (!after || after.width <= 0 || after.height <= 0) return;
+    scroller.scrollLeft += after.left + fx * after.width - point.x;
+    scroller.scrollTop += after.top + fy * after.height - point.y;
+  }
+
+  /** 숫자 칸의 글을 적용한다 — 25~400 의 수만 받고, 아니면 칸을 직전 비율로 되돌린다. */
+  function commitZoomDraft() {
+    if (zoomDraft === null) return;
+    const value = parseStudioZoom(zoomDraft);
+    if (value === null) setZoomDraft(null);
+    else changeZoom(value);
+  }
+
   function pointAt(event: PointerEvent<HTMLDivElement>) {
     const bounds = event.currentTarget.getBoundingClientRect();
     const parent = cropTool === "add-figure" ? figureBounds()?.rect : undefined;
@@ -3591,20 +3691,6 @@ export default function StudioView({
           </button>
         </>
       )}
-      {step === "crop" && (
-        <select
-          aria-label="원본 확대 비율"
-          value={zoom}
-          onChange={(event) => setZoom(Number(event.target.value))}
-        >
-          <option value={0}>전체 보기</option>
-          <option value={75}>75%</option>
-          <option value={100}>너비 맞춤</option>
-          <option value={125}>125%</option>
-          <option value={150}>150%</option>
-          <option value={200}>200%</option>
-        </select>
-      )}
     </div>
   ) : null;
   /*
@@ -3715,6 +3801,50 @@ export default function StudioView({
       </button>
     </>
   ) : null;
+  /*
+   * 확대 칸 — 원장님 2026-12-08: 파일 이름을 줄이고 **그 오른쪽**에 두어 수기로도 지정한다. 숫자(25~400)와
+   * 고르기(전체 보기 · 너비 맞춤 · …) 둘이 한 값을 같이 쓴다. ② 잘라내기에서만 선다(검수 화면은 확대를 안 쓴다).
+   * Ctrl(⌘) + 휠은 쪽 그림 칸이 받는다(`zoomByWheel`).
+   */
+  const zoomControl =
+    currentSource && step === "crop" ? (
+      <div className={styles.zoomControl} data-studio-zoom>
+        <input
+          type="text"
+          inputMode="numeric"
+          autoComplete="off"
+          spellCheck={false}
+          aria-label="원본 확대 비율(%)"
+          title="25 ~ 400 · Enter 로 적용 · 지면 위에서 Ctrl(⌘) + 휠로도 조절"
+          value={zoomDraft ?? String(effectiveZoom)}
+          onFocus={(event) => event.currentTarget.select()}
+          onChange={(event) => setZoomDraft(event.currentTarget.value)}
+          onBlur={commitZoomDraft}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              commitZoomDraft();
+            } else if (event.key === "Escape" && zoomDraft !== null) {
+              // 적던 것만 버린다 — 편집창 확대를 푸는 Esc 로 새지 않게
+              event.preventDefault();
+              setZoomDraft(null);
+            }
+          }}
+        />
+        <span aria-hidden="true">%</span>
+        <select
+          aria-label="원본 확대 비율"
+          value={zoom}
+          onChange={(event) => changeZoom(Number(event.target.value))}
+        >
+          {studioZoomOptions(zoom).map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </div>
+    ) : null;
   const sourceToolbar = (
     <>
       <div className={styles.sourcePicker} data-studio-band-tools>
@@ -3742,6 +3872,7 @@ export default function StudioView({
           <span>원본 지면</span>
         )}
       </div>
+      {zoomControl}
       {currentSource ? (
         <label
           className={styles.sourceGrade}
@@ -4488,12 +4619,10 @@ export default function StudioView({
               >
                 {pageReady && rendered ? (
                   <div
+                    ref={pageSizer}
                     className={styles.pageSizer}
                     style={{
-                      width:
-                        zoom === 0
-                          ? `${Math.max(1, Math.min(viewportSize.width - 24, ((viewportSize.height - 24) * rendered.canvas.width) / rendered.canvas.height))}px`
-                          : `${zoom}%`,
+                      width: zoom === 0 ? `${fitPageWidth}px` : `${zoom}%`,
                     }}
                   >
                     <div
