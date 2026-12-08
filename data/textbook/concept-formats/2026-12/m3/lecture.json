@@ -1,0 +1,843 @@
+{
+  "sections": {
+    "03-01": {
+      "sectionSha256": "fb1ec2196a8ed3c3c0be643602b8a1ddbb40328a3de3408cd9dff54e3a7f82f5",
+      "blocks": [
+        {
+          "kind": "say",
+          "blockId": "l1",
+          "lessonTitle": "어떤 방정식을 이차방정식이라고 할까?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "오늘은 이차방정식이 무엇인지 알아보고, 그 해를 빠짐없이 구하는 방법을 배울 거야. 먼저 $x^2+3x=18$처럼 미지수 $x$의 제곱이 들어 있는 방정식을 보자. 우변의 항을 모두 좌변으로 옮겨 정리하면 이렇게 돼."
+        },
+        {
+          "kind": "math",
+          "blockId": "l2",
+          "lessonTitle": "어떤 방정식을 이차방정식이라고 할까?",
+          "covers": [],
+          "lines": [
+            "$x^2+3x=18$",
+            "$x^2+3x-18=0$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l3",
+          "lessonTitle": "어떤 방정식을 이차방정식이라고 할까?",
+          "covers": [
+            "m3-03-01-c1",
+            "m3-03-01-xc1"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "좌변이 $x$에 대한 이차식이 되었지. 이렇게 모든 항을 좌변으로 모아 정리했을 때 $ax^2+bx+c=0$ ($a$, $b$, $c$는 상수, $a\\neq0$) 꼴이 되는 방정식을 $x$에 대한 **이차방정식**이라고 해. 지금 식은 $a=1$, $b=3$, $c=-18$이야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l4",
+          "lessonTitle": "어떤 방정식을 이차방정식이라고 할까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "$x(x+5)=x^2+10$도 $x^2$이 보이니까 이차방정식이죠?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l5",
+          "lessonTitle": "어떤 방정식을 이차방정식이라고 할까?",
+          "covers": [
+            "m3-03-01-o1"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "보이는 것만으로 판단하면 안 돼. 좌변을 전개해서 항을 모두 좌변으로 옮기면 $x^2$이 지워지거든. 정리한 꼴이 일차방정식이니 이차방정식이 아니야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l6",
+          "lessonTitle": "어떤 방정식을 이차방정식이라고 할까?",
+          "covers": [],
+          "lines": [
+            "$x^2+5x=x^2+10$",
+            "$5x-10=0$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l7",
+          "lessonTitle": "어떤 방정식을 이차방정식이라고 할까?",
+          "covers": [
+            "m3-03-01-c2",
+            "m3-03-01-c3"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "이제 $x^2+3x=18$을 만족하는 $x$의 값을 찾아보자. $x=3$을 넣으면 $9+9=18$로 등식이 참이 돼. 이렇게 방정식에 넣었을 때 등식을 참으로 만드는 $x$의 값을 그 방정식의 **해** 또는 **근**이라고 해.\n\n그런데 $x=-6$을 넣어도 $36-18=18$로 참이야. **이차방정식을 푼다**는 것은 해를 빠짐없이 모두 구하는 것이라서, $x=3$ 하나 찾고 멈추면 다 푼 것이 아니야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l8",
+          "lessonTitle": "어떤 방정식을 이차방정식이라고 할까?",
+          "covers": [
+            "m3-03-01-a1",
+            "m3-03-01-xc7"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "해는 등식을 참으로 만드는 값이니까, 해를 넣으면 모르는 계수가 만족해야 할 조건을 얻어. 그 조건으로 계수가 하나로 정해질 때 값을 구할 수 있지. $x=-2$가 $x^2+kx+6=0$의 해라면 $x=-2$를 넣은 등식이 성립해야 하고, 이 조건에서 계수가 하나로 정해져."
+        },
+        {
+          "kind": "math",
+          "blockId": "l9",
+          "lessonTitle": "어떤 방정식을 이차방정식이라고 할까?",
+          "covers": [],
+          "lines": [
+            "$4-2k+6=0$",
+            "$k=5$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l10",
+          "lessonTitle": "곱이 $0$이면 무엇을 알 수 있을까?",
+          "covers": [
+            "m3-03-01-c4"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "해를 빠짐없이 구하는 첫째 방법은 곱의 성질에서 나와. 두 수를 곱했더니 $0$이 나왔다면, $0$이 아닌 수끼리 곱해서는 $0$이 나오지 않으니 둘 가운데 하나는 $0$이어야 하지.\n\n그래서 두 수나 식 $A$, $B$에 대하여 $AB=0$이면 $A=0$ 또는 $B=0$이야. 둘 가운데 적어도 하나는 $0$이라는 뜻이고, 이것을 **$AB=0$의 성질**이라고 해."
+        },
+        {
+          "kind": "say",
+          "blockId": "l11",
+          "lessonTitle": "곱이 $0$이면 무엇을 알 수 있을까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "이 성질로 $x^2+3x=18$도 풀 수 있어요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l12",
+          "lessonTitle": "곱이 $0$이면 무엇을 알 수 있을까?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "그럼. 우변을 $0$으로 만들고 좌변을 인수분해해서 $AB=0$ 꼴로 고치면 돼. 아래 차례를 보자."
+        },
+        {
+          "kind": "steps",
+          "blockId": "l13",
+          "lessonTitle": "곱이 $0$이면 무엇을 알 수 있을까?",
+          "covers": [],
+          "items": [
+            "우변을 $0$으로 만든다. $x^2+3x-18=0$",
+            "좌변을 인수분해한다. $(x+6)(x-3)=0$",
+            "$AB=0$의 성질에서 $x+6=0$ 또는 $x-3=0$",
+            "해를 모두 쓴다. $x=-6$ 또는 $x=3$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l14",
+          "lessonTitle": "곱이 $0$이면 무엇을 알 수 있을까?",
+          "covers": [
+            "m3-03-01-c5",
+            "m3-03-01-o2",
+            "m3-03-01-a2"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "넣어 보며 찾은 두 해가 한 번에 빠짐없이 나왔지. 이렇게 푸는 것을 **인수분해를 이용한 이차방정식의 풀이**라고 해. 우변을 먼저 $0$으로 만드는 까닭은 곱이 $0$일 때만 $AB=0$의 성질을 쓸 수 있기 때문이야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l15",
+          "lessonTitle": "곱이 $0$이면 무엇을 알 수 있을까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "$x^2+10x+25=0$은 $(x+5)^2=0$이라 해가 $x=-5$ 하나뿐이에요. 해가 하나면 일차방정식 아닌가요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l16",
+          "lessonTitle": "곱이 $0$이면 무엇을 알 수 있을까?",
+          "covers": [
+            "m3-03-01-c6",
+            "m3-03-01-xc11",
+            "m3-03-01-xo16",
+            "m3-03-01-xo17",
+            "m3-03-01-c8"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "방정식의 차수는 해의 개수가 아니라 정리한 식에서 가장 높은 차수로 정해. $(x+5)^2=0$은 $(x+5)(x+5)=0$이라 두 인수에서 나온 해가 모두 $x=-5$로 겹친 거야. 이렇게 겹친 해를 **중근**이라 하고, 해는 하나로 세.\n\n여기서 $25$는 $10$의 절반인 $5$의 제곱이야. 이차방정식이 (완전제곱식)$=0$ 꼴로 정리되면 중근을 갖는데, $x^2+ax+b=0$에서는 $b$가 $a$의 절반의 제곱일 때지. 이 식에서 $a$는 $x$의 계수, $b$는 상수항이야. 그래서 $x^2-14x+k=0$이 중근을 가지려면 $k=49$이고, 그때 $(x-7)^2=0$이라 중근은 $x=7$이야."
+        },
+        {
+          "kind": "board",
+          "blockId": "l17",
+          "lessonTitle": "곱이 $0$이면 무엇을 알 수 있을까?",
+          "covers": [],
+          "markdown": "**인수분해를 이용한 이차방정식의 풀이**\n\n우변을 $0$으로 만들고 좌변을 인수분해한다\n\n$AB=0$이면 $A=0$ 또는 $B=0$\n\n중근 : 두 해가 겹친 해 ((완전제곱식)$=0$ 꼴일 때)"
+        },
+        {
+          "kind": "say",
+          "blockId": "l18",
+          "lessonTitle": "인수분해가 되지 않으면 어떻게 풀까?",
+          "covers": [
+            "m3-03-01-c7",
+            "m3-03-01-xc5",
+            "m3-03-01-xc10"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "이번에는 $x^2=11$을 보자. 제곱해서 $11$이 되는 수는 $\\sqrt{11}$과 $-\\sqrt{11}$, 양수와 음수로 하나씩 있어. 일반적으로 $x^2=q$ ($q\\ge0$)이면 $x$는 $q$의 제곱근이라서 $x=\\pm\\sqrt{q}$야. $q>0$이면 서로 다른 두 해이고, $q=0$이면 $x=0$ 하나가 중근이야. 이것이 **제곱근을 이용한 이차방정식의 풀이**야.\n\n$3x^2=21$처럼 $x^2$ 앞에 수가 있으면 양변을 $3$으로 나누어 $x^2=7$로 고친 뒤 $x=\\pm\\sqrt{7}$을 구하면 돼."
+        },
+        {
+          "kind": "say",
+          "blockId": "l19",
+          "lessonTitle": "인수분해가 되지 않으면 어떻게 풀까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "$x^2-10x+14=0$은 곱이 $14$, 합이 $-10$인 두 정수가 없어서 인수분해가 안 돼요. 이런 건 어떻게 풀어요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l20",
+          "lessonTitle": "인수분해가 되지 않으면 어떻게 풀까?",
+          "covers": [
+            "m3-03-01-a3",
+            "m3-03-01-xc15"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "맞아, 좌변을 계수가 정수인 두 일차식의 곱으로 나타낼 수 없지. 이럴 땐 양변에 $x$의 계수의 절반의 제곱을 더해 좌변을 완전제곱식으로 만들고, 제곱근을 이용해 풀어."
+        },
+        {
+          "kind": "steps",
+          "blockId": "l21",
+          "lessonTitle": "인수분해가 되지 않으면 어떻게 풀까?",
+          "covers": [],
+          "items": [
+            "$x^2-10x=-14$",
+            "양변에 $x$의 계수의 절반의 제곱 $25$를 더한다.",
+            "$(x-5)^2=11$",
+            "$x-5=\\pm\\sqrt{11}$",
+            "$x=5\\pm\\sqrt{11}$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l22",
+          "lessonTitle": "인수분해가 되지 않으면 어떻게 풀까?",
+          "covers": [
+            "m3-03-01-c9"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "이렇게 푸는 것을 **완전제곱식을 이용한 이차방정식의 풀이**라고 해. 양변에 같은 수를 더했으니 해는 바뀌지 않아.\n\n일반적으로는 $x^2$의 계수가 $1$이 아니면 먼저 양변을 그 계수로 나누어 $1$로 만들어. 그다음 $x^2+bx=c$의 양변에 $\\left(\\frac{b}{2}\\right)^2$을 더하면 $\\left(x+\\frac{b}{2}\\right)^2=c+\\left(\\frac{b}{2}\\right)^2$이 되지."
+        },
+        {
+          "kind": "say",
+          "blockId": "l23",
+          "lessonTitle": "인수분해가 되지 않으면 어떻게 풀까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "그럼 이 방법은 인수분해가 안 될 때만 쓰는 거죠? 인수분해되는 방정식에는 못 쓰고요."
+        },
+        {
+          "kind": "say",
+          "blockId": "l24",
+          "lessonTitle": "인수분해가 되지 않으면 어떻게 풀까?",
+          "covers": [
+            "m3-03-01-o3",
+            "m3-03-01-c9",
+            "m3-03-01-xc14",
+            "m3-03-01-xo20"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "그렇지 않아. $x^2+3x=18$의 양변에 $\\frac{9}{4}$를 더하면 $\\left(x+\\frac{3}{2}\\right)^2=\\frac{81}{4}$이고, $x+\\frac{3}{2}=\\pm\\frac{9}{2}$라서 $x=3$ 또는 $x=-6$이 나와. 인수분해로 푼 해와 같지. 완전제곱식을 이용한 풀이는 어떤 이차방정식에도 쓸 수 있어.\n\n다만 더한 뒤 우변이 음수가 되면 해가 없어. $x^2-4x+9=0$을 고치면 $(x-2)^2=-5$인데, 실수의 제곱은 음수가 될 수 없으니 이 등식을 만족하는 실수 $x$는 없거든. 우변이 $0$이 되면 괄호 안을 $0$으로 만드는 값 하나가 중근이야."
+        },
+        {
+          "kind": "board",
+          "blockId": "l25",
+          "lessonTitle": "인수분해가 되지 않으면 어떻게 풀까?",
+          "covers": [],
+          "markdown": "**완전제곱식을 이용한 이차방정식의 풀이**\n\n$x^2=q$ ($q\\ge0$)이면 $x=\\pm\\sqrt{q}$ ($q=0$이면 중근 $x=0$)\n\n$x^2$의 계수가 $1$이 아니면 양변을 그 계수로 나눈다\n\n$x^2+bx=c$의 양변에 $\\left(\\frac{b}{2}\\right)^2$을 더한다\n\n$\\left(x+\\frac{b}{2}\\right)^2=c+\\left(\\frac{b}{2}\\right)^2$\n\n우변이 양수이면 두 해, $0$이면 중근, 음수이면 해가 없다"
+        },
+        {
+          "kind": "say",
+          "blockId": "l26",
+          "lessonTitle": "인수분해가 되지 않으면 어떻게 풀까?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "question",
+          "markdown": "마무리로 $x^2-3x=28$을 인수분해를 이용해 풀고, $2x^2+12x+8=0$은 완전제곱식으로 고쳐 풀어 보자. 각각 어떤 성질을 썼는지도 말해 볼래?",
+          "purpose": "check-question"
+        },
+        {
+          "kind": "say",
+          "blockId": "l27",
+          "lessonTitle": "인수분해가 되지 않으면 어떻게 풀까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "aha",
+          "markdown": "$x^2-3x-28=0$에서 $(x-7)(x+4)=0$이고, $AB=0$이면 $A=0$ 또는 $B=0$이니까 $x=7$ 또는 $x=-4$예요. $2x^2+12x+8=0$은 양변을 $2$로 나누면 $x^2+6x+4=0$이고, $x^2+6x=-4$의 양변에 $9$를 더해 $(x+3)^2=5$로 고쳐요. 그다음 제곱근을 이용하면 $x+3=\\pm\\sqrt{5}$라서 $x=-3\\pm\\sqrt{5}$예요."
+        }
+      ]
+    },
+    "03-02": {
+      "sectionSha256": "60cd8db8d7f83d7c703239c8a0bf5b3837e4c9dfb8d1cc560e3ff9e25fd1e3a6",
+      "blocks": [
+        {
+          "kind": "say",
+          "blockId": "l1",
+          "lessonTitle": "인수분해가 되지 않는 이차방정식을 한 번에 풀 수는 없을까?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "오늘은 계수만 넣으면 해가 나오는 식을 만들고, 그 식으로 근의 개수까지 알아볼 거야. 먼저 앞에서 배운 대로 $x^2-3x-1=0$을 인수분해를 이용해 풀 수 있을지 생각해 보자."
+        },
+        {
+          "kind": "say",
+          "blockId": "l2",
+          "lessonTitle": "인수분해가 되지 않는 이차방정식을 한 번에 풀 수는 없을까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "thinking",
+          "markdown": "곱이 $-1$, 합이 $-3$인 두 정수가 없어서 인수분해가 안 돼요."
+        },
+        {
+          "kind": "say",
+          "blockId": "l3",
+          "lessonTitle": "인수분해가 되지 않는 이차방정식을 한 번에 풀 수는 없을까?",
+          "covers": [
+            "m3-03-02-a1",
+            "m3-03-02-xc20"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "맞아. 계수가 정수인 일차식의 곱으로 나타낼 수 없으니, 이번에는 좌변을 완전제곱식으로 고쳐 풀어 보자. 방정식마다 고치는 대신 $ax^2+bx+c=0$ ($a\\neq0$)을 한 번에 고쳐 두자.\n\n$x^2$의 계수를 $1$로 만들려고 먼저 양변을 $a$로 나눠. $a\\neq0$이니 나눌 수 있지. 그다음은 앞에서 배운 완전제곱식 풀이 그대로야."
+        },
+        {
+          "kind": "steps",
+          "blockId": "l4",
+          "lessonTitle": "인수분해가 되지 않는 이차방정식을 한 번에 풀 수는 없을까?",
+          "covers": [
+            "m3-03-02-c5"
+          ],
+          "items": [
+            "양변을 $a$로 나누고 상수항을 우변으로 옮긴다. $x^2+\\frac{b}{a}x=-\\frac{c}{a}$",
+            "양변에 $\\left(\\frac{b}{2a}\\right)^2$을 더한다. $\\left(x+\\frac{b}{2a}\\right)^2=\\frac{b^2-4ac}{4a^2}$",
+            "양변에 $4a^2$을 곱한다. $(2ax+b)^2=b^2-4ac$",
+            "우변이 $0$ 이상이면 제곱근을 구한다. $2ax+b=\\pm\\sqrt{b^2-4ac}$ (우변이 음수이면 실수인 해가 없다)",
+            "$x$에 대하여 정리한다. $x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l5",
+          "lessonTitle": "인수분해가 되지 않는 이차방정식을 한 번에 풀 수는 없을까?",
+          "covers": [
+            "m3-03-02-c1"
+          ],
+          "role": "teacher",
+          "expression": "aha",
+          "markdown": "이 식을 **근의 공식**이라고 해. 근호 안의 $b^2-4ac$가 $0$ 이상이면 계수만 넣어 해를 바로 구하고, 음수이면 실수인 해가 없어."
+        },
+        {
+          "kind": "board",
+          "blockId": "l6",
+          "lessonTitle": "인수분해가 되지 않는 이차방정식을 한 번에 풀 수는 없을까?",
+          "covers": [],
+          "markdown": "**근의 공식**\n\n$ax^2+bx+c=0$ ($a\\neq0$)에서 $b^2-4ac\\ge0$이면\n\n$x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}$\n\n양변을 $a$로 나누고 좌변을 완전제곱식으로 고쳐 얻는다"
+        },
+        {
+          "kind": "say",
+          "blockId": "l7",
+          "lessonTitle": "인수분해가 되지 않는 이차방정식을 한 번에 풀 수는 없을까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "그럼 $x^2-3x-1=0$은 $a=1$, $b=3$, $c=1$을 넣으면 되죠?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l8",
+          "lessonTitle": "인수분해가 되지 않는 이차방정식을 한 번에 풀 수는 없을까?",
+          "covers": [
+            "m3-03-02-xc1",
+            "m3-03-02-xc2",
+            "m3-03-02-xc4"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "계수는 부호까지 읽어야 해. $b=-3$, $c=-1$이야. 그래서 분자의 첫 항은 $-b=3$이고 근호 안은 아래와 같아.\n\n$\\pm$는 두 해를 한꺼번에 쓴 것이라, 해는 $\\frac{3+\\sqrt{13}}{2}$와 $\\frac{3-\\sqrt{13}}{2}$야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l9",
+          "lessonTitle": "인수분해가 되지 않는 이차방정식을 한 번에 풀 수는 없을까?",
+          "covers": [],
+          "lines": [
+            "$(-3)^2-4\\times1\\times(-1)=13$",
+            "$x=\\frac{3\\pm\\sqrt{13}}{2}$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l10",
+          "lessonTitle": "인수분해가 되지 않는 이차방정식을 한 번에 풀 수는 없을까?",
+          "covers": [
+            "m3-03-02-o1",
+            "m3-03-02-xc9"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "근의 공식은 인수분해가 쉬운지와 관계없이 모든 이차방정식에 쓸 수 있어. $x^2-6=0$처럼 $x$의 항이 없어도 $b=0$, $c=-6$으로 읽으면 $x=\\frac{0\\pm\\sqrt{24}}{2}=\\pm\\sqrt{6}$이고, 제곱근을 이용해 푼 해와 같아."
+        },
+        {
+          "kind": "say",
+          "blockId": "l11",
+          "lessonTitle": "근의 공식을 더 간단히 쓸 수는 없을까?",
+          "covers": [
+            "m3-03-02-xc5"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "이번에는 $3x^2+4x-1=0$을 근의 공식으로 풀어 보자. $x=\\frac{-4\\pm\\sqrt{28}}{6}$이 나오는데, $\\sqrt{28}=2\\sqrt{7}$이니까 분자의 두 항과 분모를 모두 $2$로 나누어 $x=\\frac{-2\\pm\\sqrt{7}}{3}$으로 간단히 해."
+        },
+        {
+          "kind": "say",
+          "blockId": "l12",
+          "lessonTitle": "근의 공식을 더 간단히 쓸 수는 없을까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "$x$의 계수가 짝수일 때는 늘 $2$로 약분되는 거예요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l13",
+          "lessonTitle": "근의 공식을 더 간단히 쓸 수는 없을까?",
+          "covers": [
+            "m3-03-02-c6",
+            "m3-03-02-xc21",
+            "m3-03-02-xc13"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "실수인 근이 있을 때는 그래. $x$의 계수를 $2b'$으로 놓은 $ax^2+2b'x+c=0$에서는 근호 안이 $4b'^2-4ac=4(b'^2-ac)$라서, $b'^2-ac\\ge0$이면 근호에서 $2$를 꺼내 분자와 분모를 $2$로 약분할 수 있어. $b'^2-ac<0$이면 실수인 근이 없지. 그래서 미리 약분한 공식을 써. 이것을 **$x$의 계수가 짝수인 이차방정식의 근의 공식**이라고 해. $b'$은 $x$의 계수의 절반을 부호까지 읽은 값이야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l14",
+          "lessonTitle": "근의 공식을 더 간단히 쓸 수는 없을까?",
+          "covers": [],
+          "lines": [
+            "$x=\\frac{-b'\\pm\\sqrt{b'^2-ac}}{a}$ (단, $b'^2-ac\\ge0$)",
+            "$3x^2+4x-1=0$ : $b'=2$, $x=\\frac{-2\\pm\\sqrt{4+3}}{3}$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l15",
+          "lessonTitle": "근의 공식을 더 간단히 쓸 수는 없을까?",
+          "covers": [
+            "m3-03-02-c4",
+            "m3-03-02-xc6"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "계수가 $0.2x^2-0.6x+0.3=0$처럼 소수여도 근의 공식을 그대로 쓸 수는 있어. 하지만 양변에 $10$을 곱해 정수로 고치면 계산이 간단해. 양변에 $0$이 아닌 같은 수를 곱해도 해는 바뀌지 않거든. 분수 계수이면 분모의 최소공배수를 곱하면 돼."
+        },
+        {
+          "kind": "math",
+          "blockId": "l16",
+          "lessonTitle": "근의 공식을 더 간단히 쓸 수는 없을까?",
+          "covers": [],
+          "lines": [
+            "$2x^2-6x+3=0$",
+            "$b'=-3$, $x=\\frac{3\\pm\\sqrt{9-6}}{2}=\\frac{3\\pm\\sqrt{3}}{2}$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l17",
+          "lessonTitle": "근호 안의 값으로 무엇을 알 수 있을까?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "근의 공식의 근호 안 $b^2-4ac$를 세 방정식에서 구해 보자."
+        },
+        {
+          "kind": "math",
+          "blockId": "l18",
+          "lessonTitle": "근호 안의 값으로 무엇을 알 수 있을까?",
+          "covers": [],
+          "lines": [
+            "$x^2-3x-1=0$ : $9+4=13$",
+            "$4x^2-12x+9=0$ : $144-144=0$, $x=\\frac{12\\pm\\sqrt{0}}{8}=\\frac{3}{2}$",
+            "$x^2-3x+4=0$ : $9-16=-7$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l19",
+          "lessonTitle": "근호 안의 값으로 무엇을 알 수 있을까?",
+          "covers": [
+            "m3-03-02-c2",
+            "m3-03-02-a2",
+            "m3-03-02-xc11",
+            "m3-03-02-xc12"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "첫째처럼 양수이면 $\\pm$로 서로 다른 두 근이 나와. 둘째처럼 $0$이면 $\\pm$ 뒤가 $0$이 되어 두 해가 겹친 중근 하나이고, 셋째처럼 음수이면 실수인 근이 없어. 이것이 **이차방정식의 근의 개수**야. 그래서 해를 구하지 않고도 $b^2-4ac$의 부호만 보면 근이 몇 개인지 알 수 있지."
+        },
+        {
+          "kind": "say",
+          "blockId": "l20",
+          "lessonTitle": "근호 안의 값으로 무엇을 알 수 있을까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "그럼 $b^2-4ac$의 값이 클수록 근도 많아지나요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l21",
+          "lessonTitle": "근호 안의 값으로 무엇을 알 수 있을까?",
+          "covers": [
+            "m3-03-02-o2"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "그렇지 않아. 양수이기만 하면 $\\pm$로 두 근이 갈릴 뿐이라, 값이 크든 작든 근은 둘이야. 근의 개수는 크기가 아니라 부호로 정해져."
+        },
+        {
+          "kind": "say",
+          "blockId": "l22",
+          "lessonTitle": "근호 안의 값으로 무엇을 알 수 있을까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "$x^2+kx+36=0$이 중근을 가지려면 $k=12$인 거죠?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l23",
+          "lessonTitle": "근호 안의 값으로 무엇을 알 수 있을까?",
+          "covers": [
+            "m3-03-02-o3"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "하나가 빠졌어. $k^2-144=0$이어야 하니 $k$는 제곱해서 $144$가 되는 수, 곧 $k=12$ 또는 $k=-12$야. $k=-12$이면 $(x-6)^2=0$이라 중근은 $x=6$이지."
+        },
+        {
+          "kind": "board",
+          "blockId": "l24",
+          "lessonTitle": "근호 안의 값으로 무엇을 알 수 있을까?",
+          "covers": [],
+          "markdown": "**이차방정식의 근의 개수**\n\n$b^2-4ac>0$ : 서로 다른 두 근\n\n$b^2-4ac=0$ : 중근\n\n$b^2-4ac<0$ : 실수인 근이 없다"
+        },
+        {
+          "kind": "say",
+          "blockId": "l25",
+          "lessonTitle": "근호 안의 값으로 무엇을 알 수 있을까?",
+          "covers": [
+            "m3-03-02-c3",
+            "m3-03-02-a3"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "거꾸로 해가 주어지면 이차방정식을 만들 수 있어. $x^2$의 계수가 $a$ ($a\\neq0$)이고 서로 다른 두 근이 $\\alpha$, $\\beta$인 이차방정식은 $a(x-\\alpha)(x-\\beta)=0$이고, 이것을 **두 근이 주어진 이차방정식**이라고 해. $\\alpha$가 중근이라고 주어지면 $a(x-\\alpha)^2=0$이야.\n\n$x^2$의 계수가 $3$이면서 $1$과 $-6$을 해로 갖는 이차방정식을 $(x-1)(x+6)=0$으로만 쓰면 안 돼. 해는 맞지만 $x^2$의 계수가 $1$이거든. $3(x-1)(x+6)=0$, 곧 $3x^2+15x-18=0$이라고 써야 해."
+        },
+        {
+          "kind": "say",
+          "blockId": "l26",
+          "lessonTitle": "근호 안의 값으로 무엇을 알 수 있을까?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "question",
+          "markdown": "마무리로 $2x^2+6x-1=0$의 해를 구하고, $2x^2-x+3=0$의 근의 개수를 말해 볼래? 어떤 공식과 값을 썼는지도 함께 말해 보자.",
+          "purpose": "check-question"
+        },
+        {
+          "kind": "say",
+          "blockId": "l27",
+          "lessonTitle": "근호 안의 값으로 무엇을 알 수 있을까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "aha",
+          "markdown": "$2x^2+6x-1=0$은 $b'=3$이라 $x$의 계수가 짝수인 공식으로 $x=\\frac{-3\\pm\\sqrt{9+2}}{2}=\\frac{-3\\pm\\sqrt{11}}{2}$예요. $2x^2-x+3=0$은 $b^2-4ac=(-1)^2-4\\times2\\times3=-23$으로 음수라 실수인 근이 없어요."
+        }
+      ]
+    },
+    "03-03": {
+      "sectionSha256": "8807b390ff1893684b8a9319d4f37c5192a19984a7e1f94b70b9789c37028c9e",
+      "blocks": [
+        {
+          "kind": "say",
+          "blockId": "l1",
+          "lessonTitle": "방정식의 해가 모두 답일까?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "오늘은 문장으로 된 문제를 이차방정식으로 풀 거야. 먼저 이 문제를 보자. 어떤 자연수의 제곱에서 그 수의 $4$배를 빼면 $21$이야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l2",
+          "lessonTitle": "방정식의 해가 모두 답일까?",
+          "covers": [
+            "m3-03-03-c1",
+            "m3-03-03-xc1",
+            "m3-03-03-xc2"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "구하려는 수를 $x$로 놓고 문장의 말을 차례대로 연산으로 바꾸면 돼. 제곱에서 $4$배를 뺀 것과 $21$은 같은 양이니까, 두 식을 등호로 이어 방정식을 세우지."
+        },
+        {
+          "kind": "math",
+          "blockId": "l3",
+          "lessonTitle": "방정식의 해가 모두 답일까?",
+          "covers": [],
+          "lines": [
+            "$x^2-4x=21$",
+            "$x^2-4x-21=0$",
+            "$(x-7)(x+3)=0$",
+            "$x=7$ 또는 $x=-3$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l4",
+          "lessonTitle": "방정식의 해가 모두 답일까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "해가 둘인데 둘 다 답이에요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l5",
+          "lessonTitle": "방정식의 해가 모두 답일까?",
+          "covers": [
+            "m3-03-03-c2",
+            "m3-03-03-xc4",
+            "m3-03-03-a1",
+            "m3-03-03-o1"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "방정식에는 식으로 옮긴 관계만 담기니까, 자연수라는 조건은 해를 구한 뒤 따로 확인해야 해. $-3$은 자연수가 아니니 버리고 답은 $7$이야. $49-28=21$로 문장에도 맞지.\n\n그렇다고 $-3$이 방정식의 해가 아닌 건 아니야. $x=-3$을 넣으면 $9+12=21$로 방정식은 참이거든. 방정식의 해이지만 자연수라는 조건에 맞지 않아 문제의 답이 아닐 뿐이야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l6",
+          "lessonTitle": "방정식의 해가 모두 답일까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "연속하는 두 홀수인 자연수의 곱이 $143$이면, 연속하니까 $x$, $x+1$로 놓으면 되죠?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l7",
+          "lessonTitle": "방정식의 해가 모두 답일까?",
+          "covers": [
+            "m3-03-03-o2",
+            "m3-03-03-c3",
+            "m3-03-03-a2"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "연속하는 두 홀수는 $2$씩 차이 나니까, 작은 홀수를 $x$로 놓으면 다음 홀수는 $x+2$야. $x$, $x+1$로 놓으면 둘 가운데 하나는 짝수가 되거든.\n\n연속하는 두 자연수는 $1$씩 차이 나서 $x$, $x+1$이고, 연속하는 두 짝수는 작은 짝수를 $x$로 놓으면 다음 짝수가 $x+2$야. $x$, $x+2$만으로는 두 수의 차만 정해지니까, 끝에서 $x$가 홀수인지 짝수인지 확인해. 곱이 $143$인 두 홀수라면 식은 이렇게 돼."
+        },
+        {
+          "kind": "math",
+          "blockId": "l8",
+          "lessonTitle": "방정식의 해가 모두 답일까?",
+          "covers": [],
+          "lines": [
+            "$x(x+2)=143$",
+            "$x^2+2x-143=0$",
+            "$(x+13)(x-11)=0$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l9",
+          "lessonTitle": "방정식의 해가 모두 답일까?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "$x$는 홀수인 자연수여야 하니까 $x=11$이고, 두 수는 홀수인 자연수 $11$과 $13$이야. $11\\times13=143$으로 문장에도 맞지.\n\n그런데 조건에 맞는 해가 하나도 없을 때도 있어. $n$각형의 대각선은 $\\frac{n(n-3)}{2}$개이니, 대각선이 $15$개인 다각형을 찾으려면 아래 방정식을 풀어야 해. 인수분해가 안 되니 근의 공식을 쓰지."
+        },
+        {
+          "kind": "math",
+          "blockId": "l10",
+          "lessonTitle": "방정식의 해가 모두 답일까?",
+          "covers": [],
+          "lines": [
+            "$\\frac{n(n-3)}{2}=15$",
+            "$n^2-3n-30=0$",
+            "$n=\\frac{3\\pm\\sqrt{129}}{2}$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l10a",
+          "lessonTitle": "방정식의 해가 모두 답일까?",
+          "covers": [
+            "m3-03-03-o3",
+            "m3-03-03-xc9"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "$n$은 $3$ 이상의 자연수여야 해. $n$이 자연수라면 $2n-3$은 정수인데, 이 해에서는 $2n-3=\\pm\\sqrt{129}$이고 $11^2<129<12^2$이라 제곱이 $129$인 정수는 없어. 그래서 대각선이 $15$개인 다각형은 없어. 방정식의 해 가운데 조건에 맞는 것이 하나도 없으면 답이 없다고 말하면 돼."
+        },
+        {
+          "kind": "board",
+          "blockId": "l11",
+          "lessonTitle": "방정식의 해가 모두 답일까?",
+          "covers": [],
+          "markdown": "**문제의 뜻에 맞는 해**\n\n미지수 정하기 → 방정식 세우기 → 풀기 → 조건에 맞는지 확인하기\n\n연속하는 두 자연수 : 작은 수 $x$, 큰 수 $x+1$\n\n연속하는 두 짝수 또는 두 홀수 : 작은 수 $x$, 큰 수 $x+2$ (끝에서 $x$가 짝수인지 홀수인지 확인)"
+        },
+        {
+          "kind": "board",
+          "blockId": "l12",
+          "lessonTitle": "넓이와 높이에 관한 문제는 어떻게 세울까?",
+          "covers": [],
+          "markdown": "**넓이에 관한 활용**\n\n가로 $12\\,\\mathrm{m}$, 세로 $9\\,\\mathrm{m}$인 직사각형 땅\n\n폭이 같은 길을 가로와 세로로 하나씩 낸다\n\n길의 폭 $x\\,\\mathrm{m}$ · 남은 땅의 넓이 $70\\,\\mathrm{m}^2$",
+          "figure": "f1"
+        },
+        {
+          "kind": "say",
+          "blockId": "l13",
+          "lessonTitle": "넓이와 높이에 관한 문제는 어떻게 세울까?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "이번엔 넓이 문제야. 판서의 그림을 보고 길의 폭 $x\\,\\mathrm{m}$를 구해 보자."
+        },
+        {
+          "kind": "say",
+          "blockId": "l14",
+          "lessonTitle": "넓이와 높이에 관한 문제는 어떻게 세울까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "남은 땅이 네 조각으로 나뉘었는데 넓이를 어떻게 나타내요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l15",
+          "lessonTitle": "넓이와 높이에 관한 문제는 어떻게 세울까?",
+          "covers": [
+            "m3-03-03-c5",
+            "m3-03-03-xc5",
+            "m3-03-03-xc10"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "길을 가장자리로 옮겨 붙여 봐. 길을 옮겨도 두 길의 길이와 폭, 두 길이 겹친 정사각형이 그대로라 길의 넓이가 같고, 그래서 남은 넓이도 같아. 남은 땅은 가로 $(12-x)\\,\\mathrm{m}$, 세로 $(9-x)\\,\\mathrm{m}$인 직사각형 하나가 돼. 길의 폭과 남은 두 변이 모두 양수여야 하니 $0<x<9$야. 이렇게 바뀐 가로와 세로를 $x$의 식으로 나타내고 둘을 곱한 것이 넓이와 같다고 놓으면 $(12-x)(9-x)=70$이야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l16",
+          "lessonTitle": "넓이와 높이에 관한 문제는 어떻게 세울까?",
+          "covers": [],
+          "lines": [
+            "$x^2-21x+38=0$",
+            "$(x-2)(x-19)=0$",
+            "$x=2$ 또는 $x=19$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l17",
+          "lessonTitle": "넓이와 높이에 관한 문제는 어떻게 세울까?",
+          "covers": [
+            "m3-03-03-c2",
+            "m3-03-03-xc16",
+            "m3-03-03-a3"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "$0<x<9$에 드는 것은 $2$뿐이니 $19$는 버려야 해. 폭이 $19\\,\\mathrm{m}$이면 남은 땅의 세로 $9-x$가 음수가 되거든.\n\n그리고 식을 잘못 세웠을 수도 있으니 문장으로도 확인해 봐. 폭이 $2\\,\\mathrm{m}$이면 남은 땅은 가로 $10\\,\\mathrm{m}$, 세로 $7\\,\\mathrm{m}$라 넓이가 $70\\,\\mathrm{m}^2$로 맞아."
+        },
+        {
+          "kind": "say",
+          "blockId": "l18",
+          "lessonTitle": "넓이와 높이에 관한 문제는 어떻게 세울까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "쏘아 올린 공이 어떤 높이를 지나는 때도 이렇게 구할 수 있어요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l19",
+          "lessonTitle": "넓이와 높이에 관한 문제는 어떻게 세울까?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "그럼. 땅에서 쏘아 올린 지 $t$초 뒤의 높이가 $(30t-5t^2)\\,\\mathrm{m}$인 공이 다시 땅에 닿을 때까지 높이 $40\\,\\mathrm{m}$인 곳을 지나는 때를 구해 보자. 식을 세워 풀면 이렇게 돼."
+        },
+        {
+          "kind": "math",
+          "blockId": "l20",
+          "lessonTitle": "넓이와 높이에 관한 문제는 어떻게 세울까?",
+          "covers": [],
+          "lines": [
+            "$30t-5t^2=40$",
+            "$t^2-6t+8=0$",
+            "$(t-2)(t-4)=0$",
+            "$t=2$ 또는 $t=4$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l21",
+          "lessonTitle": "넓이와 높이에 관한 문제는 어떻게 세울까?",
+          "covers": [
+            "m3-03-03-c4",
+            "m3-03-03-xo9"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "해가 둘 나오는데 둘 다 답이야. $30t-5t^2=5t(6-t)$라 공은 $0<t<6$인 동안 떠 있고, $2$와 $4$는 모두 이 안에 있어. 공은 올라가면서 $2$초 뒤에 $40\\,\\mathrm{m}$인 곳을 지나고, 내려오면서 $4$초 뒤에 다시 지나거든. 쏘아 올린 물체는 출발한 높이보다 높고 최고 높이보다 낮은 곳을 올라갈 때와 내려올 때 한 번씩 지나서 해가 둘이 나와."
+        },
+        {
+          "kind": "say",
+          "blockId": "l22",
+          "lessonTitle": "넓이와 높이에 관한 문제는 어떻게 세울까?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "question",
+          "markdown": "마무리로 연속하는 두 짝수인 자연수의 곱이 $168$일 때, 두 수를 어떻게 놓고 어떤 방정식을 세우는지, 그리고 해 가운데 무엇을 버리는지 말해 볼래?",
+          "purpose": "check-question"
+        },
+        {
+          "kind": "say",
+          "blockId": "l23",
+          "lessonTitle": "넓이와 높이에 관한 문제는 어떻게 세울까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "aha",
+          "markdown": "연속하는 두 짝수는 $2$씩 차이 나니까 작은 짝수를 $x$로 놓으면 다음 짝수는 $x+2$이고, $x(x+2)=168$을 세워요. $(x+14)(x-12)=0$에서 $x=-14$ 또는 $x=12$인데, $x$는 짝수인 자연수여야 하니까 $-14$는 버리고 두 수는 짝수인 자연수 $12$와 $14$예요."
+        }
+      ]
+    }
+  }
+}
