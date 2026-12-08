@@ -6,6 +6,8 @@ import type {
 } from "@/lib/exam-analysis/english/commentary/schema";
 import { SOURCE_STATUS_LABELS } from "@/lib/exam-analysis/english/commentary/schema";
 import { formatPoints } from "@/lib/exam-analysis/shared/points";
+import "@/components/exam-analysis/commentary/v3/v3-sheet.css";
+import { themeClassName } from "@/lib/exam-analysis/commentary-themes";
 import r from "./EnglishCommentary.module.css";
 
 /**
@@ -236,7 +238,10 @@ export function EnglishCommentaryView({
     .filter(Boolean)
     .join(" ");
   return (
-    <article className={r.report} aria-label="영어 시험 총평 보고서">
+    <article
+      className={`v3 ${themeClassName(null)} ${r.report}`}
+      aria-label="영어 시험 총평 보고서"
+    >
       <header
         className={r.hero}
         {...attrs("header", `${title}. ${report.dek}`)}

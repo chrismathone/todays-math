@@ -97,7 +97,7 @@ const NYT: CommentaryThemeColors = {
   diff: ["#2F7B3A", "#6F9C76", "#888888", "#DA8B2C", "#BF1722"], // 기존 시안 확정값 그대로 (캡처 호환)
 };
 
-/** 매스랩 브랜드 블루 — 서비스 primary(#135bec) 계열. 학원 자료와 톤 일치. */
+/** 오늘수학 브랜드 블루 — 서비스 primary(#135bec) 계열. 학원 자료와 톤 일치. */
 const BRAND: CommentaryThemeColors = {
   accent: "#135BEC",
   gold: "#F59E0B",
@@ -419,7 +419,7 @@ export const COMMENTARY_THEMES: CommentaryTheme[] = [
   {
     id: "brand",
     label: "브랜드",
-    description: "매스랩 블루 계열 — 학원 자료와 통일",
+    description: "오늘수학 블루 계열 — 학원 자료와 통일",
     colors: BRAND,
   },
   {

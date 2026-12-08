@@ -63,8 +63,8 @@ const EDITORIAL: CommentaryCopy = {
   id: "editorial",
   label: "에디토리얼",
   description: "설명형 존댓말 — 잡지 기사 톤 (기본)",
-  author: "매스랩 AI 분석",
-  footerPrefix: "분석 · 매스랩 AI",
+  author: "오늘수학 AI 분석",
+  footerPrefix: "분석 · 오늘수학 AI",
   infographicSub: "데이터 · 시험의 얼개",
   infographicTitle: (n) => `한눈에 보는 ${n}문항의 구조`,
   infographicBodyFull:
@@ -86,8 +86,8 @@ const PRESS: CommentaryCopy = {
   id: "press",
   label: "기사체",
   description: "단정적 종결(~이다) — 신문 기사 톤",
-  author: "매스랩 분석팀",
-  footerPrefix: "취재·분석 · 매스랩",
+  author: "오늘수학 분석팀",
+  footerPrefix: "취재·분석 · 오늘수학",
   infographicSub: "출제 분석",
   infographicTitle: (n) => `${n}문항이 드러낸 출제 의도`,
   infographicBodyFull:
@@ -109,8 +109,8 @@ const OFFICIAL: CommentaryCopy = {
   id: "official",
   label: "보고서체",
   description: "사무적 서술 — 공식 문서 톤",
-  author: "매스랩 분석 시스템",
-  footerPrefix: "작성 · 매스랩 분석 시스템",
+  author: "오늘수학 분석 시스템",
+  footerPrefix: "작성 · 오늘수학 분석 시스템",
   infographicSub: "시험 구성 개요",
   infographicTitle: (n) => `출제 문항 구성 분석 (총 ${n}문항)`,
   infographicBodyFull:
@@ -132,8 +132,8 @@ const PARENT: CommentaryCopy = {
   id: "parent",
   label: "학부모 안내",
   description: "친근한 존댓말 — 가정 배포용",
-  author: "매스랩 AI 분석",
-  footerPrefix: "분석 · 매스랩",
+  author: "오늘수학 AI 분석",
+  footerPrefix: "분석 · 오늘수학",
   infographicSub: "한눈에 보기",
   infographicTitle: (n) => `이번 시험, ${n}문항은 이렇게 나왔어요`,
   infographicBodyFull:
@@ -148,7 +148,7 @@ const PARENT: CommentaryCopy = {
   conclusionKicker: "마무리 · 다음 시험을 위해",
   conclusionTitle: "다음 시험, 이렇게 준비하면 좋아요",
   qaSubLabel: (n) => `궁금해요 ${n}`,
-  letterSignoff: "매스랩 드림",
+  letterSignoff: "오늘수학 드림",
   // 학원 안에서는 당연한 말이지만 가정에서는 처음 듣는 말들. 본문에 나온 것만 표시된다.
   glossary: [
     { term: "변별력", plain: "학생들 사이의 실력 차이가 점수로 드러나는 정도" },

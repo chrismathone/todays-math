@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
  * 총평지(V3) CSS — 전역 CSS 에 넣지 않고 총평지 뿌리 한 곳 아래로만 건다(리드 2026-12-07).
- * 지키는 것: 파일 전체가 `@scope (.v3)` 하나 · 선택자는 모두 `.v3` 로 시작 · 전역 CSS 에 `.v3` 없음 ·
+ * 지키는 것: `@scope` 로 감싸지 않는다(2026-12-09 — @scope 안에서는 뿌리 자신이 안 걸려 디자인이 통째로 빠졌다) · 선택자는 모두 `.v3` 로 시작 · 전역 CSS 에 `.v3` 없음 ·
  * 이 파일을 싣는 곳은 총평 띠 하나 · 테마 · 골격 변수는 코드의 원천과 글자 그대로 같다 ·
  * 총평지가 부르는 서체 변수는 모두 누군가 싣는다 · 색은 캡처기가 읽는 값만(oklch · color-mix 없음).
  */
@@ -55,19 +55,16 @@ const declsOf = (selector: string) => {
 };
 
 describe("총평지 CSS 는 `.v3` 뿌리 아래에만", () => {
-  it("맨 위는 `@scope (.v3)` 하나 — 그 밖에 규칙이 없다", () => {
-    expect(scope).toHaveLength(1);
-    const at = scope[0] as AtRule;
-    expect(at.type).toBe("atrule");
-    expect(at.name).toBe("scope");
-    expect(at.params).toBe("(.v3)");
-  });
-
-  it("안에 다른 at-규칙이 없고(옮긴 원본에 없었다) 규칙은 수백 개", () => {
-    const inner: string[] = [];
-    (scope[0] as AtRule).walkAtRules((a) => void inner.push(a.name));
-    expect(inner).toEqual([]);
+  it("🔴 `@scope` 로 감싸지 않는다 — 그 안의 선택자는 «뿌리의 자손»이라 `.v3 { 변수 }` 가 뿌리에 안 걸린다(2026-12-09 운영)", () => {
+    const at: string[] = [];
+    ast.walkAtRules((a) => void at.push(a.name));
+    expect(at).toEqual([]);
+    expect(scope.every((n) => n.type === "rule")).toBe(true);
     expect(rules.length).toBeGreaterThan(700);
+    // 뿌리 자신에 거는 변수 규칙이 맨 위 수준에 있다
+    expect(rules.some((r) => r.selector === ".v3" && r.parent === ast)).toBe(
+      true,
+    );
   });
 
   it("모든 선택자가 `.v3` 로 시작한다 — 뿌리가 없어도 남의 요소에 걸리지 않는다", () => {
@@ -79,10 +76,13 @@ describe("총평지 CSS 는 `.v3` 뿌리 아래에만", () => {
 
   it("전역 CSS 에 `.v3` 규칙이 없고, 이 파일은 총평 띠만 싣는다", () => {
     expect(read("src/app/globals.css")).not.toMatch(/\.v3[\s.{:-]/);
-    const importers = [
-      "src/components/exam-analysis/commentary/CommentarySection.tsx",
-    ];
-    for (const f of importers) expect(read(f)).toContain('"./v3/v3-sheet.css"');
+    // 수학 총평 띠 · 영어 총평 보고서(mathlab 영어도 `.v3` 테마 변수를 읽는다 — 2026-12-09)
+    expect(
+      read("src/components/exam-analysis/commentary/CommentarySection.tsx"),
+    ).toContain('"./v3/v3-sheet.css"');
+    expect(
+      read("src/components/english/exam-analysis/EnglishCommentaryView.tsx"),
+    ).toContain('"@/components/exam-analysis/commentary/v3/v3-sheet.css"');
     // 다른 곳에서 싣지 않는다 — 앱 뿌리 레이아웃 · 전역 진입점
     expect(read("src/app/layout.tsx")).not.toContain("v3-sheet");
   });

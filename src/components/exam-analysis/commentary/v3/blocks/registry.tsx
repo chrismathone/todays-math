@@ -2128,7 +2128,7 @@ function renderChat(props: BlockRenderProps, leftAlign: boolean) {
           선
         </span>
         <div className="v3-chat-who">
-          <strong>매스랩 선생님</strong>
+          <strong>오늘수학 선생님</strong>
           <span>시험 분석</span>
         </div>
       </div>
