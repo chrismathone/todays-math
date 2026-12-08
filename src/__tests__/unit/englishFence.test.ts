@@ -32,6 +32,11 @@ const ENGLISH_DIRS = ["src/lib/english", "src/components/english"].map((d) =>
 const SCAN_ROOTS = ["src", "scripts", "e2e", ".claude"];
 const CODE = /\.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$/;
 const SKIP_DIRS = new Set(["node_modules", ".next", ".git", "coverage"]);
+/**
+ * 하위 에이전트의 워크트리(`.claude/worktrees/agent-…`) — 다른 가지의 사본이라 이 가지의 울타리가 아니다. 안 거르면 갈래를 돌리는
+ * 동안 main 의 이 시험이 갈래 사본의 영어 파일을 «울타리 밖»으로 센다(2026-12-08).
+ */
+const SKIP_PATHS = new Set([path.join(ROOT, ".claude", "worktrees")]);
 
 const rel = (abs: string) => path.relative(ROOT, abs).split(path.sep).join("/");
 
@@ -172,6 +177,7 @@ function walk(dir: string, out: string[], accept: (name: string) => boolean) {
   for (const name of names) {
     if (SKIP_DIRS.has(name)) continue;
     const abs = path.join(dir, name);
+    if (SKIP_PATHS.has(abs)) continue;
     const st = statSync(abs);
     if (st.isDirectory()) walk(abs, out, accept);
     else if (accept(name)) out.push(abs);

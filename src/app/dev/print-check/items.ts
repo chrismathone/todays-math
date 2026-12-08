@@ -4162,6 +4162,41 @@ export const ITEMS: PrintCheckItem[] = [
     changedOn: "2026-12-08",
   },
   {
+    id: "english-extract-descriptive",
+    title:
+      "오늘 영어 «문제 추출» ④ — 서술형의 〈보기〉·〈조건〉 상자와 답 줄 (수학 〈보기〉 상자와 같은 부품 · 빈칸은 줄 끝까지)",
+    changed:
+      "경명여고 1-1 기말 실물에서 원장님 2026-12-08 «보기가 제대로 구현 안됨. 수학의 보기 구현 참고» · «조건도 구현 안됨» · " +
+      "«You 뒤에 굉장히 밑줄이 길어야하는데 짧게 끝남. 시험지와 비슷한 길이로». ③ 읽기가 〈보기〉·〈조건〉 상자(`boxes`)와 서술형 답 줄" +
+      "(`answerLines` — «➡ You _____.» · «1) 물음 / ➡ _____»)을 지문과 따로 받는다. ④ 지면은 상자를 수학 〈보기〉 상자와 같은 부품" +
+      "(`StaticBoxQuoteCard` · `boxCardStyle.ts` — 위 가운데 «〈보기〉» · 칸은 줄마다 하나)으로, 답 줄의 빈칸은 남은 폭을 채우는 밑줄로 그린다. " +
+      "차례: 발문 → 지문 → 각주 → 상자 → 보기 ①~⑤ → 답 줄. 배점은 지면에 안 찍는다(D-148).",
+    look:
+      "(제안) /dev/english-extract-paper 를 1단 · 2단으로 출력한다 — 맨 끝 세 문항(견본 서술형 3 · 4 · 5)이 서술형이다. " +
+      "① 서술형 3: 지문 아래 «〈보기〉» 상자가 수학 시험지의 〈보기〉 상자와 같은 테두리 · 같은 머리 자리(위 가운데)로 서는가 · " +
+      "그 아래 «➡ You» 뒤 밑줄이 **단 오른쪽 끝까지** 이어지고 끝에 마침표가 서는가(짧게 끝나면 불합격). " +
+      "② 서술형 4: «〈조건〉» 상자 안 1. 2. 가 줄마다 서는가 · 답 줄 두 줄(«➡ In response, the teacher ____» · «____.»)이 둘 다 줄 끝까지인가. " +
+      "③ 서술형 5: 물음 줄(1) What do …)은 밑줄 없이 글 그대로, 그 아래 «➡ ____» 가 줄 끝까지인가. " +
+      "④ 밑줄 높이가 손으로 쓸 만한가(글줄 하나 남짓) — 너무 좁거나 넓으면 알린다. " +
+      "⑤ 2단에서 상자 · 답 줄이 단 끝에 걸리면 «문제 이어 싣기»가 상자째 · 답 줄 한 줄씩 넘기는가(상자 가운데서 잘리면 불합격). " +
+      "⑥ HWPX 로 내보내 한글에서 상자 테두리와 답 줄 밑줄이 남는가. ⑦ 운영 작업실에서 경명여고 서술형 쪽을 «이 쪽 다시 인식» 뒤 ③ 으로 읽어 같은 꼴로 나오는가.",
+    lookFromSource: false,
+    evidence: [
+      "src/components/english/print/EnglishExtractQuestion.tsx(EnglishExtractBoxes · EnglishExtractAnswerLines)",
+      "src/components/math/boxCardStyle.ts(수학 〈보기〉 상자 꼴 — MarkdownRenderer 와 함께 쓴다)",
+      "src/lib/english/extract/readPrompt.ts · readParse.ts · readSchema.ts(boxes · answerLines)",
+      "src/components/unified/print/flowMeasure.ts(이어 싣기 단위 — 상자 · 답 줄 한 줄)",
+      "src/app/dev/english-extract-paper/sample.ts(englishExtractDescriptiveSample)",
+      "src/__tests__/components/EnglishExtractQuestion.descriptive.test.tsx · EnglishExtractFlowCoverage.test.tsx",
+    ],
+    scale:
+      "영어 «문제 추출»에서 서술형(〈보기〉·〈조건〉 상자 · 답 줄)이 든 모든 시험지(열기 전 — 지금은 최고관리자만)",
+    status: "대기",
+    needs:
+      "/dev/english-extract-paper — 도표 문항 뒤에 지어낸 서술형 셋(〈보기〉 · 〈조건〉 · 물음+답 줄). 실제 시험지는 ⑦ 에서 운영 작업실로 본다.",
+    changedOn: "2026-12-08",
+  },
+  {
     id: "english-extract-flow-20261208",
     title:
       "오늘 영어 «문제 추출» ④ — 문제 이어 싣기 (영어 글이 단 끝 · 쪽 끝에서 글줄 경계로 잘려 다음 단 · 쪽으로 이어진다)",

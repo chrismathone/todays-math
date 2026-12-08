@@ -308,8 +308,12 @@ export interface StudioEnglishQuestionDraft {
   given: string;
   passage: string;
   notes: string;
+  /** 〈보기〉·〈조건〉 상자 — 상자마다 «<보기>» 머리 줄 + 항목 줄(`studioEnglishBoxesText`) */
+  boxes: string;
   /** 보기 ①~⑤ — 늘 다섯 칸(읽은 보기가 더 많으면 그만큼) */
   options: string[];
+  /** 답 줄 — 줄마다 하나 */
+  answerLines: string;
   figure: string;
 }
 
@@ -318,6 +322,42 @@ const linesOf = (text: string) =>
     .split("\n")
     .map((line) => line.trim())
     .filter(Boolean);
+
+/** 상자 머리 줄 «<보기>» · «〈조건〉» · «[조건]» — 이름만 */
+const BOX_HEAD = /^[<〈＜[]\s*([^<>〈〉＜＞[\]]{1,20}?)\s*[>〉＞\]]$/;
+
+/**
+ * 〈보기〉·〈조건〉 상자 ↔ 고치기 칸의 글 — 수학 원문의 상자 머리(`<보기>`)와 같은 표기다. 상자마다 머리 줄 «<보기>» 아래
+ * 항목을 줄마다 쓰고, 상자 사이는 빈 줄. 머리 줄 없이 쓴 첫 글은 이름 없는 상자다.
+ */
+export const studioEnglishBoxesText = (
+  boxes: EnglishExtractQuestionFields["boxes"],
+): string =>
+  (boxes ?? [])
+    .map((box) =>
+      [box.label.trim() ? `<${box.label.trim()}>` : "", box.text.trim()]
+        .filter(Boolean)
+        .join("\n"),
+    )
+    .join("\n\n");
+
+export function studioEnglishBoxesFromText(
+  text: string,
+): NonNullable<EnglishExtractQuestionFields["boxes"]> {
+  const boxes: { label: string; lines: string[] }[] = [];
+  for (const raw of text.split("\n")) {
+    const line = raw.trim();
+    const head = BOX_HEAD.exec(line);
+    if (head) boxes.push({ label: head[1]!.trim(), lines: [] });
+    else if (line) {
+      if (!boxes.length) boxes.push({ label: "", lines: [] });
+      boxes.at(-1)!.lines.push(line);
+    }
+  }
+  return boxes
+    .filter((box) => box.lines.length)
+    .map((box) => ({ label: box.label, text: box.lines.join("\n") }));
+}
 
 export const studioEnglishHeadDraft = (
   fields: EnglishExtractGroupFields | undefined,
@@ -353,7 +393,9 @@ export function studioEnglishQuestionDraft(
     given: fields?.given ?? "",
     passage: fields?.passage ?? "",
     notes: (fields?.notes ?? []).join("\n"),
+    boxes: studioEnglishBoxesText(fields?.boxes),
     options,
+    answerLines: (fields?.answerLines ?? []).join("\n"),
     figure: fields?.figure ?? "",
   };
 }
@@ -384,8 +426,10 @@ export function studioEnglishQuestionFromDraft(
     given: draft.given,
     passage: draft.passage,
     notes: linesOf(draft.notes),
+    boxes: studioEnglishBoxesFromText(draft.boxes),
     options,
     optionHeader: previous?.optionHeader ?? null,
+    answerLines: linesOf(draft.answerLines),
     figure: draft.figure.trim() ? draft.figure : null,
     warnings: previous?.warnings ?? [],
   };

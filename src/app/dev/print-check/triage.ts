@@ -1120,6 +1120,17 @@ export const TRIAGE: Record<string, TriageEntry> = {
     notes:
       "해설 생성은 유료 AI 호출이라 견본은 지어낸 해설을 붙여 둔 판이다(`withEnglishExtractSolutions`). 운영 작업실의 실제 해설 글은 «전체 해설 생성» 뒤 같은 지면으로 본다.",
   },
+  "english-extract-descriptive": {
+    verdict: "실물",
+    sheet: "english-extract",
+    line: "영어 서술형 답 줄 밑줄이 단 끝까지 · 손으로 쓸 높이 · 〈보기〉 상자는 수학과 같다",
+    prep: "`/dev/english-extract-paper` 맨 끝 서술형 셋을 1단 · 2단으로 출력",
+    how: "Chromium 으로 `/dev/english-extract-paper`(최고관리자 전용 — 로그인한 세션 필요) 인쇄 매체 PDF → 300dpi PNG: ① 서술형 3 · 4 · 5 의 답 줄 밑줄(`[data-english-extract-answer-blank]`) 오른쪽 끝 = 단 오른쪽 끝 ± 1mm(마침표가 있는 줄은 마침표 폭만큼 앞) ② «〈보기〉» · «〈조건〉» 상자 테두리 · 머리 자리가 수학 〈보기〉 상자(`StaticBoxQuoteCard` · `boxCardStyle.ts`)와 같은 클래스 · 같은 px ③ 〈조건〉 1. 2. 가 줄마다 · 물음 줄(1) What …)에는 밑줄 픽셀 0 ④ 2단에서 상자 · 답 줄이 단 끝에 걸리게 만든 자료로 «문제 이어 싣기» 조각 경계가 상자 안을 지나지 않음 ⑤ 글 문항에 «점]» 0(배점 없음 — D-148). HWPX XML: 상자 테두리 · 답 줄의 아래 테두리가 rect 장식으로 남음.",
+    paper: [2, 6],
+    remainder: "답 줄 밑줄 사이 높이가 학생이 손으로 쓸 만한가",
+    notes:
+      "`english-extract-paper` · `english-extract-figures` 와 같은 견본 지면 · 같은 HWPX 한 부로 같이 본다.",
+  },
   "english-extract-figures": {
     verdict: "내부",
     sheet: "hwpx",

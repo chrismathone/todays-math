@@ -92,9 +92,16 @@ export function assembleEnglishExam(
         groups.push(group);
         last = { kind: "group", entity: group };
       } else {
+        const label = sectionLabel(region.label) ?? "";
+        // 바로 앞 문항과 같은 번호면 같은 문항의 조각이다 — 한 문항을 둘로 갈라 낸 응답(«6» 이 두 영역 · 서술형의 번호 발문과
+        // 1) 2) 3) 답 줄을 따로 낸 응답). 시험지에 같은 번호가 잇달아 둘 인쇄되는 일은 없다. 번호를 모르는("") 영역은 잇지 않는다.
+        if (label && last?.kind === "question" && last.entity.label === label) {
+          last.entity.parts.push(part(page.pageKey, region, "own"));
+          continue;
+        }
         const question: EnglishExtractQuestion = {
           key,
-          label: sectionLabel(region.label) ?? "",
+          label,
           groupKeys: [],
           parts: [part(page.pageKey, region, "own")],
         };

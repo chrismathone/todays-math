@@ -37,6 +37,31 @@ const texts = (value: unknown): string[] =>
 
 const textOrNull = (value: unknown) => text(value).trim() || null;
 
+/** 상자 이름 — 둘레 괄호(<보기> · 〈조건〉 · [조건])를 걷는다 */
+const boxLabel = (value: unknown) =>
+  text(value)
+    .trim()
+    .replace(/^[<〈＜[(（]\s*/, "")
+    .replace(/\s*[>〉＞\])）]$/, "")
+    .trim();
+
+/** 〈보기〉 · 〈조건〉 상자 — {label, text} 만, 글이 빈 상자는 버린다. 계약의 상한(6)까지 */
+const boxesOf = (value: unknown) =>
+  (Array.isArray(value) ? value : [])
+    .flatMap((item) =>
+      isJsonRecord(item) && text(item.text).trim()
+        ? [{ label: boxLabel(item.label), text: text(item.text) }]
+        : [],
+    )
+    .slice(0, 6);
+
+/** 답 줄 — 줄 끝 배점(«[3점]»)을 걷고 빈 줄은 버린다(배점은 지면에 찍지 않는다 — D-148). 계약의 상한(20)까지 */
+const answerLinesOf = (value: unknown) =>
+  texts(value)
+    .map((line) => line.replace(/\s*\[\s*\d+(?:\.\d+)?\s*점\s*\]\s*$/, ""))
+    .filter((line) => line.trim())
+    .slice(0, 20);
+
 /** [2.7점] → 2.7 — 수나 수만 든 글자. 계약의 범위(0~100) 밖은 null */
 function pointsOf(value: unknown): number | null {
   const n =
@@ -81,10 +106,12 @@ export function parseEnglishExtractRead(
             given: text(raw.given),
             passage: text(raw.passage),
             notes: texts(raw.notes),
+            boxes: boxesOf(raw.boxes),
             options: texts(raw.options),
             optionHeader: texts(raw.optionHeader).length
               ? texts(raw.optionHeader)
               : null,
+            answerLines: answerLinesOf(raw.answerLines),
             figure: textOrNull(raw.figure),
             warnings: warningsOf(raw.warnings),
           }),

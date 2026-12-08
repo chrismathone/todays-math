@@ -237,6 +237,39 @@ describe("assembleEnglishExam", () => {
     expect(exam.questions.map((x) => x.label)).toEqual(["1", "2", "3"]);
   });
 
+  it("바로 앞 문항과 같은 번호의 영역은 그 문항의 조각이다 — 한 문항을 둘로 갈라 낸 응답(2026-12-08)", () => {
+    // 6번을 두 영역으로 · 서술형 번호 발문과 1) 2) 3) 답 줄을 따로 낸 응답
+    expect(
+      shape([
+        page("p1", q("5", 0, 100), q("6", 0, 300), q("6", 0, 500)),
+        page(
+          "p2",
+          q("서술형 1", 0, 100),
+          q("서술형 1", 0, 300),
+          q("서술형 2", 1, 100),
+        ),
+      ]),
+    ).toEqual([
+      { label: "5", parts: ["own@p1"] },
+      { label: "6", parts: ["own@p1", "own@p1"] },
+      { label: "서술형 1", parts: ["own@p2", "own@p2"] },
+      { label: "서술형 2", parts: ["own@p2"] },
+    ]);
+    // 번호를 모르는(«») 영역 · 사이에 머리가 낀 같은 번호는 잇지 않는다
+    expect(
+      shape([
+        page(
+          "p1",
+          q("", 0, 100),
+          q("", 0, 300),
+          q("7", 1, 100),
+          g("7", null, 1, 300),
+          q("7", 1, 400),
+        ),
+      ]).map((x) => x.label),
+    ).toEqual(["", "", "7", "7"]);
+  });
+
   it("열쇠는 «쪽 열쇠#영역 차례»로 시험지 안에서 유일하다", () => {
     const exam = assembleEnglishExam([
       page("a:1", q("1", 0, 100), q("1", 0, 400)),

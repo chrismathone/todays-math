@@ -4,6 +4,8 @@
  * 시험대 `step2-seg/prompt-read.mts`(v2 · 2026-12-07)를 글자 그대로 옮겼다 — 영진고 고1 영어 스캔 29문항에서 Sonnet 5.5 ·
  * 생각 강도 medium 으로 잰 문장이다(low 는 쉼표를 떨궜다). 고치면 다시 잰다: `scripts/qa/english-extract/live.ts`.
  * 이름이 없는 문항(손으로 그린 영역 · 번호를 모르는 이어지는 조각)은 빈 «» 대신 «문항 하나»로 부른다(2026-12-08).
+ * 2026-12-08 — 서술형 칸 둘을 더했다: 〈보기〉 · 〈조건〉 상자(`boxes` — 전에는 given · passage 에 «<보기>» 글자로 섞였다)와
+ * 답 줄(`answerLines` — 전에는 passage 끝에 «You _____.» 로 붙어 짧은 빈칸이 됐다). 🔴 이 판은 시험대로 다시 재지 않았다.
  * 받은 답은 `readParse.ts` 가 계약 꼴로 바꾸고 결정적 표기 맞춤(`normalize.ts`)을 거친다.
  */
 export function buildEnglishReadPrompt(
@@ -34,13 +36,15 @@ ${
     ? `- instruction: [n~m] 발문 줄 또는 ※ 안내 줄(번호 범위 포함, 인쇄된 그대로).
 - passage: 공통 지문. 없으면 "".
 - notes: 지문 아래 각주(* 로 시작하는 낱말 풀이)를 별표 묶음(* · ** · ***)마다 하나씩: ["*foothold 발판, 기반", "**vagus nerve 미주 신경"]. 없으면 [].`
-    : `- prompt: 번호 뒤의 한국어 발문(번호 · 배점 빼고). 발문이 없고 번호와 배점만 있으면 "".
-- points: 배점 숫자([2.7점] → 2.7). 없으면 null.
-- given: 상자 안의 주어진 문장 · 요약문(문장 삽입 · 요약 문항). 없으면 "".
-- passage: 지문(문단 · 대화). 없으면 "".
+    : `- prompt: 번호 뒤의 한국어 발문(번호 · 배점 빼고 — "서술형3." · "[6점]" · "[총9점, 부분점수 있음]" 은 prompt 에 넣지 않는다). 발문이 없고 번호와 배점만 있으면 "".
+- points: 배점 숫자([2.7점] → 2.7 · [총9점, 부분점수 있음] → 9). 없으면 null.
+- given: 이름 없는 상자 안의 주어진 문장 · 요약문(문장 삽입 · 요약 문항). 없으면 "". 이름이 인쇄된 상자(<보기> · <조건>)는 given 이 아니라 boxes 다.
+- passage: 지문(문단 · 대화). 없으면 "". 지문 아래의 <보기> · <조건> 상자와 답 줄은 passage 에 넣지 않는다.
 - notes: 각주(* 로 시작)를 별표 묶음(* · ** · ***)마다 하나씩: ["*foothold 발판, 기반", "**vagus nerve 미주 신경"]. 없으면 [].
+- boxes: 이름이 인쇄된 상자(<보기> · 〈보기〉 · <조건> · [조건])마다 {"label":"보기","text":"…"} 하나. label 은 괄호 없이 이름만("보기" · "조건"). text 는 상자 속 글 — 번호 붙은 항목(1. · 2. · (a) · ㄱ.)은 항목마다 줄바꿈(\\n), 한 줄에 늘어놓은 낱말은 인쇄된 그대로 한 줄("need / express / important"). 없으면 [].
 - options: 보기 ①~⑤ 를 차례대로, 번호 빼고. 보기가 표(머리줄 (A) (B) …)면 optionHeader 에 머리줄 칸을 ["(A)","(B)"] 로 쓰고 보기마다 칸을 " … " 로 잇는다("sensitive … conservation"). 보기가 없으면 [] (밑줄 번호를 고르는 문항 · 서술형).
 - optionHeader: 위의 표 머리줄. 없으면 null.
+- answerLines: 서술형에서 지문 · 상자 아래 답을 써 넣는 자리를 인쇄 줄마다 하나씩, 위에서 아래로: ["➡ You _____."] · ["1) What do the writer's grandparents do every weekend?","➡ _____","2) What do investors receive if a campaign is successful?","➡ _____"] · ["Q: What does blood do …?","A: _____"]. 답을 쓰는 빈 밑줄은 길이와 상관없이 "_____" 하나로 쓴다. 답 칸이 두 줄에 걸치면 줄마다 하나("➡ In response, the staff _____", "_____."). 줄 끝의 배점([3점])은 뺀다. 답 줄이 없으면 [].
 - figure: 도표 · 그림이 있으면 제목과 한 줄 설명(그림의 숫자는 옮기지 않는다 — 그림은 잘라 둔 그대로 쓴다). 없으면 null.`
 }
 - warnings: 읽기 어려웠던 곳만 짧게 한국어로. 없으면 [].
@@ -48,6 +52,6 @@ ${
 출력 형식(이 형식 하나만): ${
     kind === "group"
       ? `{"instruction":"","passage":"","notes":[],"warnings":[]}`
-      : `{"prompt":"","points":null,"given":"","passage":"","notes":[],"options":[],"optionHeader":null,"figure":null,"warnings":[]}`
+      : `{"prompt":"","points":null,"given":"","passage":"","notes":[],"boxes":[],"options":[],"optionHeader":null,"answerLines":[],"figure":null,"warnings":[]}`
   }`;
 }

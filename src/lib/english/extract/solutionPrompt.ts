@@ -56,6 +56,8 @@ function questionPrompt(
       notes: input.question.notes,
       options: input.question.options,
       optionHeader: input.question.optionHeader,
+      boxes: input.question.boxes ?? [],
+      answerLines: input.question.answerLines ?? [],
       figure: input.question.figure,
     },
   };
@@ -64,7 +66,7 @@ ${DATA_RULE}
 
 자료(exam-data): grade 학년 · sourceName 원본 이름 · label 문항 번호.
 - heads: 이 문항이 같이 쓰는 머리([n~m] 발문 줄 · 공통 지문 · 각주). 없으면 [].
-- question: prompt 발문 · given 상자 속 주어진 글(주어진 문장 · 요약문) · passage 지문 · notes 각주 · options 보기(①부터 차례) · optionHeader 표 보기의 머리줄(보기 칸은 « … » 로 이어져 있다) · figure 도표 설명.
+- question: prompt 발문 · given 상자 속 주어진 글(주어진 문장 · 요약문) · passage 지문 · notes 각주 · boxes 이름 붙은 상자(<보기> 의 낱말 · <조건> 의 조건 — 서술형 답은 이 조건을 모두 지킨다) · options 보기(①부터 차례) · optionHeader 표 보기의 머리줄(보기 칸은 « … » 로 이어져 있다) · answerLines 답을 써 넣는 줄(서술형 — «➡ You _____.» 처럼 답의 앞부분이 인쇄돼 있으면 모범 답안은 그 뒤를 이어 문장을 완성한다. 작은 물음 1) 2) 가 있으면 답을 차례대로 줄을 바꿔(\\n) «1) …» «2) …» 로) · figure 도표 설명.
 - 글의 <u>…</u> 는 시험지의 밑줄이다. _____ 는 빈칸이다. 보기가 없으면(options 가 []) 지문 속 번호(①<u>…</u>)를 고르는 문항이거나 서술형이다.
 ${withImage ? `${FIGURE_NOTE}\n` : ""}
 정답(answer):
@@ -116,6 +118,7 @@ function groupPrompt(
       passage: question.fields.passage,
       options: question.fields.options,
       optionHeader: question.fields.optionHeader,
+      boxes: question.fields.boxes ?? [],
     })),
   };
   return `한국 고등학교 영어 시험지에서 여러 문항(${input.label.replace(/[\s«»]+/g, " ").trim() || "묶음"})이 같이 쓰는 머리(공통 지문)의 해석과 어휘를 쓴다. 시중 영어 문제집의 «정답과 해설»에서 묶음 첫 문항 앞에 한 번 싣는 해석이다. 문항별 해설은 쓰지 않는다(문항마다 따로 쓴다).

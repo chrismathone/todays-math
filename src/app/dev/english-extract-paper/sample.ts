@@ -220,6 +220,66 @@ export function englishExtractFigureSample(): StudioProblem[] {
   ];
 }
 
+/**
+ * 서술형 — 〈보기〉·〈조건〉 상자와 답 줄(print-check `english-extract-descriptive` · 2026-12-08 원장님 «보기가 제대로 구현 안됨 ·
+ * 수학의 보기 구현 참고» · «조건도» · «You 뒤에 밑줄이 길어야 하는데 짧게 끝남»). 지어낸 글이다(경명여고 원문 없음).
+ * 견본 화면은 도표 문항 뒤에 붙인다. 시험의 넷(`englishExtractSample`)은 그대로 둔다.
+ */
+export function englishExtractDescriptiveSample(): StudioProblem[] {
+  return [
+    problem("sample-d3", 2, {
+      mode: "text",
+      label: "서술형 3",
+      heads: [],
+      question: question({
+        prompt:
+          "다음 글을 읽고, 밑줄 친 우리말과 같은 뜻이 되도록 <보기>에 주어진 어휘를 모두 활용하여 완전한 영어 문장을 쓰시오.",
+        points: 6,
+        passage:
+          "A short video helps people learn about a new club. <u>여러분은 그 동아리가 여러분에게 얼마나 중요한지를 표현할 필요가 있다.</u> Keep the video short and clear.",
+        boxes: [{ label: "보기", text: "need / express / important" }],
+        options: [],
+        answerLines: ["➡ You _____."],
+      }),
+    }),
+    problem("sample-d4", 2, {
+      mode: "text",
+      label: "서술형 4",
+      heads: [],
+      question: question({
+        prompt:
+          "다음 글을 읽고, 주어진 조건에 따라 빈칸에 알맞은 문장을 쓰시오.",
+        points: 6,
+        passage:
+          "Before the trip, one student asked whether the tent was necessary. In response, the teacher _____.",
+        boxes: [
+          {
+            label: "조건",
+            text: "1. 'recommend that 주어+동사' 구조를 사용할 것\n2. '텐트를 꼭 가져와야 한다고 권했다'는 내용으로 쓸 것",
+          },
+        ],
+        options: [],
+        answerLines: ["➡ In response, the teacher _____", "_____."],
+      }),
+    }),
+    problem("sample-d5", 2, {
+      mode: "text",
+      label: "서술형 5",
+      heads: [],
+      question: question({
+        prompt: "다음 글을 읽고, 물음에 대한 답을 완전한 영어 문장으로 쓰시오.",
+        points: 6,
+        passage: "My grandparents sell jam at the market every weekend.",
+        options: [],
+        answerLines: [
+          "1) What do the writer's grandparents do every weekend?",
+          "➡ _____",
+        ],
+      }),
+    }),
+  ];
+}
+
 /** 머리 [3~4] 의 해석 · 어휘 — 각주(torch)에 있는 낱말은 어휘에 넣지 않는다. */
 const HEAD_SOLUTION: EnglishExtractHeadSolution = {
   translation:

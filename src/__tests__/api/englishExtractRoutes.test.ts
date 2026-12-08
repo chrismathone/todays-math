@@ -11,6 +11,10 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/lib/audit", () => ({ recordAudit: vi.fn() }));
 vi.mock("@/lib/session", () => ({ getSessionUser: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
+vi.mock("@/lib/errorLog/scope", async (original) => {
+  const actual = await original<typeof import("@/lib/errorLog/scope")>();
+  return { ...actual, noteErrorLog: vi.fn(actual.noteErrorLog) };
+});
 vi.mock("@/lib/studio-ai/api", async (original) => ({
   ...(await original<typeof import("@/lib/studio-ai/api")>()),
   runModelApi: vi.fn(),
@@ -30,6 +34,8 @@ import {
 import { recordAudit } from "@/lib/audit";
 import { accountRouteAllowed } from "@/lib/accountRouteAccess";
 import { auth } from "@/lib/auth";
+import { englishReadSchema } from "@/lib/english/extract/readSchema";
+import { noteErrorLog } from "@/lib/errorLog/scope";
 import { getSessionUser } from "@/lib/session";
 import { runModelApi, StudioApiError } from "@/lib/studio-ai/api";
 import {
@@ -440,6 +446,50 @@ describe("③ 읽기", () => {
       "여러 문항이 같이 쓰는 머리",
     );
   });
+
+  it("답의 꼴(JSON Schema)을 모델에 건다 — 머리 · 문항마다 그 꼴(경명여고 [16~17] 502 · 2026-12-08)", async () => {
+    await readPost(post(READ, readBody));
+    vi.mocked(runModelApi).mockResolvedValue(
+      '{"instruction":"[3~4] 다음 글","passage":"","notes":[],"warnings":[]}',
+    );
+    await readPost(post(READ, { ...readBody, kind: "group", label: null }));
+    const calls = vi.mocked(runModelApi).mock.calls.map((call) => call[0]);
+    expect(calls[0].jsonSchema).toEqual(englishReadSchema("question"));
+    expect(calls[1].jsonSchema).toEqual(englishReadSchema("group"));
+  });
+
+  it("〈보기〉·〈조건〉 상자와 답 줄을 칸으로 낸다", async () => {
+    vi.mocked(runModelApi).mockResolvedValue(
+      JSON.stringify({
+        prompt:
+          "다음 글을 읽고, 주어진 조건에 따라 빈칸에 알맞은 문장을 쓰시오.",
+        points: 6,
+        given: "",
+        passage: "Before we started …",
+        notes: [],
+        boxes: [
+          {
+            label: "<조건>",
+            text: "1. 'recommend that 주어+동사'\n2. 영작할 것",
+          },
+        ],
+        options: [],
+        optionHeader: null,
+        answerLines: ["➡ In response, the staff _____", "_____. [6점]"],
+        figure: null,
+        warnings: [],
+      }),
+    );
+    const body = await (await readPost(post(READ, readBody))).json();
+    expect(englishExtractReadResponseSchema.safeParse(body).success).toBe(true);
+    expect(body.fields.boxes).toEqual([
+      { label: "조건", text: "1. 'recommend that 주어+동사'\n2. 영작할 것" },
+    ]);
+    expect(body.fields.answerLines).toEqual([
+      "➡ In response, the staff _____",
+      "_____.",
+    ]);
+  });
 });
 
 describe("실패는 까닭을 갈라 알린다 — 서버 안에서 다시 묻지 않는다", () => {
@@ -475,6 +525,11 @@ describe("실패는 까닭을 갈라 알린다 — 서버 안에서 다시 묻�
         /못했습니다\. 다시 시도해 주세요\.$/,
       );
       expect(runModelApi).toHaveBeenCalledTimes(1);
+      // 읽기는 못 읽은 답의 앞부분을 오류 기록에 남긴다 — 무엇을 냈는지 알아야 고친다
+      if (path === READ)
+        expect(noteErrorLog).toHaveBeenCalledWith({
+          detail: expect.stringContaining("죄송합니다. 읽을 수 없습니다."),
+        });
     },
   );
 

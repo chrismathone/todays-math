@@ -28,6 +28,10 @@ import type {
   EnglishExtractVocabulary,
 } from "@/contracts/englishExtract.contract";
 import { EnglishUnderlineText } from "@/components/english/EnglishPromptText";
+import {
+  EnglishExtractAnswerLines,
+  EnglishExtractBoxes,
+} from "@/components/english/print/EnglishExtractQuestion";
 import AutoGrowTextarea from "@/components/ui/AutoGrowTextarea";
 import { SourceEditorDisplay } from "@/components/math/editor/SourceEditorDisplay";
 import {
@@ -306,9 +310,20 @@ function QuestionFields({
           <EnglishText text={fields.notes.join("\n")} />
         </Field>
       )}
+      {/* 〈보기〉·〈조건〉 상자와 답 줄은 지면과 같은 부품으로 — 카드에서 본 꼴이 지면의 꼴이다 */}
+      {(fields.boxes ?? []).some((box) => box.text.trim()) && (
+        <Field label="상자">
+          <EnglishExtractBoxes boxes={fields.boxes} />
+        </Field>
+      )}
       {fields.options.length > 0 && (
         <Field label="보기">
           <Options fields={fields} />
+        </Field>
+      )}
+      {(fields.answerLines ?? []).some((line) => line.trim()) && (
+        <Field label="답란">
+          <EnglishExtractAnswerLines lines={fields.answerLines} />
         </Field>
       )}
       {fields.figure?.trim() && (
@@ -873,6 +888,18 @@ export default function StudioEnglishReviewCard({
               }
             />
           </label>
+          <label>
+            상자 (첫 줄에 &lt;보기&gt; · &lt;조건&gt;, 항목은 줄마다)
+            <AutoGrowTextarea
+              value={draft.boxes}
+              onChange={(event) =>
+                setDraft((previous) => ({
+                  ...previous,
+                  boxes: event.target.value,
+                }))
+              }
+            />
+          </label>
           {draft.options.map((option, index) => (
             <label key={index}>
               보기 {CIRCLED[index] ?? index + 1}
@@ -889,6 +916,18 @@ export default function StudioEnglishReviewCard({
               />
             </label>
           ))}
+          <label>
+            답란 (줄마다 하나, 빈칸은 _____)
+            <AutoGrowTextarea
+              value={draft.answerLines}
+              onChange={(event) =>
+                setDraft((previous) => ({
+                  ...previous,
+                  answerLines: event.target.value,
+                }))
+              }
+            />
+          </label>
           <label>
             도표 설명
             <AutoGrowTextarea

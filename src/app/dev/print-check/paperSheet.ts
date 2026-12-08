@@ -85,6 +85,10 @@ export const PAPER_SHEET: readonly PaperSheetLine[] = [
         where: "/english/sets/{세트id}/print",
       },
       {
+        what: "오늘 영어 «문제 추출» 서술형 답 줄(➡ You ____ .) · 〈보기〉 · 〈조건〉 상자",
+        where: "/dev/english-extract-paper 맨 끝 서술형 셋",
+      },
+      {
         what: "그림 자리 문항의 캡션 괄호 칸",
         where: "문제 추출에서 그림 자리를 넣은 시험지",
       },

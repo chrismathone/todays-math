@@ -25,6 +25,16 @@ import {
   englishOptionLayout,
 } from "@/lib/english/options";
 import {
+  BOX_CARD_CLASS,
+  BOX_GRID_CLASS,
+  BOX_ITEM_CLASS,
+  boxCardLabel,
+} from "@/components/math/boxCardStyle";
+import { StaticBoxQuoteCard } from "@/components/math/StaticBoxQuoteCard";
+import type { EnglishExtractQuestionFields } from "@/contracts/englishExtract.contract";
+import {
+  englishExtractAnswerLineParts,
+  englishExtractBoxItems,
   englishExtractGivenAfterPassage,
   englishExtractOptionTable,
 } from "@/lib/english/extract/sheet";
@@ -161,6 +171,104 @@ function Given({ text }: { text: string }) {
   );
 }
 
+/**
+ * 〈보기〉·〈조건〉 상자 — 수학 〈보기〉 상자와 같은 부품 · 같은 꼴(테두리 · 위 가운데 «〈보기〉» · 칸마다 한 줄 — 원장님
+ * 2026-12-08 «수학의 보기 구현 참고»). 수학 상자는 KaTeX 를 타는 글이지만 여기 칸은 영어 글(`<u>` 만 밑줄)이다.
+ * 훅 없는 정적 부품을 쓴다 — 1열이라 재는 일이 없고(`BoxQuoteCard` 도 1열은 재지 않는다), 서버 HTML(PDF)에서도 같다.
+ * ③ 검수 카드도 이 부품을 쓴다.
+ */
+export function EnglishExtractBoxes({
+  boxes,
+}: {
+  boxes: EnglishExtractQuestionFields["boxes"];
+}) {
+  const shown = (boxes ?? []).filter((box) => box.text.trim());
+  if (!shown.length) return null;
+  return (
+    <>
+      {shown.map((box, order) => (
+        <div key={order} data-english-extract-box="" lang="en">
+          <StaticBoxQuoteCard
+            className={BOX_CARD_CLASS}
+            label={box.label.trim() ? boxCardLabel(box.label.trim()) : null}
+            columns={1}
+            gridClassName={BOX_GRID_CLASS[1]}
+            itemClassName={BOX_ITEM_CLASS}
+            items={englishExtractBoxItems(box.text).map((item, index) => (
+              <EnglishExtractText key={index} text={item} />
+            ))}
+          />
+        </div>
+      ))}
+    </>
+  );
+}
+
+/**
+ * 답 줄(서술형) — 인쇄 줄마다 한 줄. 빈칸(«_____»)은 남은 폭을 채워 줄 끝까지 긋는다(원장님 2026-12-08 «You 뒤에 밑줄이
+ * 길어야 하는데 짧게 끝남 · 시험지와 비슷한 길이로»). 빈칸이 없는 줄(«Q: …?» · «1) What …?»)은 글 그대로.
+ * 빈칸은 밑 테두리다 — HWPX 수집기가 테두리를 그대로 옮긴다(`hwpxLayout.ts`). 줄 위에 손글씨 자리(줄 높이 2배)를 둔다.
+ * ③ 검수 카드도 이 부품을 쓴다.
+ */
+export function EnglishExtractAnswerLines({
+  lines,
+}: {
+  lines: EnglishExtractQuestionFields["answerLines"];
+}) {
+  const shown = (lines ?? []).filter((line) => line.trim());
+  if (!shown.length) return null;
+  return (
+    <div aria-label="답란" data-english-extract-answer-lines="" lang="en">
+      {shown.map((line, order) => {
+        const parts = englishExtractAnswerLineParts(line);
+        const writing = parts.some((part) => part.blank);
+        return (
+          <div
+            key={order}
+            data-english-extract-answer-line={writing ? "blank" : "text"}
+            style={
+              writing
+                ? {
+                    display: "flex",
+                    alignItems: "flex-end",
+                    gap: "0.3em",
+                    minHeight: "2.2em",
+                    margin: 0,
+                  }
+                : { margin: order ? "0.5em 0 0" : "0.4em 0 0" }
+            }
+          >
+            {parts.map((part, index) =>
+              part.blank ? (
+                <span
+                  key={index}
+                  aria-label="빈칸"
+                  data-english-extract-answer-blank=""
+                  style={{
+                    flexGrow: 1,
+                    flexShrink: 1,
+                    flexBasis: 0,
+                    minWidth: "3em",
+                    height: "1.1em",
+                    borderBottom: "1px solid currentColor",
+                  }}
+                />
+              ) : (
+                <span
+                  key={index}
+                  style={writing ? { flexGrow: 0, flexShrink: 1 } : undefined}
+                >
+                  <EnglishExtractText text={part.text} />
+                </span>
+              ),
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 /** 글 모드 문항의 도표 · 그림 — 수학 지면 그림(`NativeProblem`)과 같은 img 꼴 · 같은 폭 자 */
 function Figures({ urls }: { urls: readonly string[] | undefined }) {
   if (!urls?.length) return null;
@@ -259,7 +367,10 @@ function Options({
   );
 }
 
-/** 글 모드 문항의 본문 — 번호는 템플릿이 찍는다. 발문 → (상자) → 도표 → 지문 → 각주 → (요약문 상자) → 보기. */
+/**
+ * 글 모드 문항의 본문 — 번호는 템플릿이 찍는다.
+ * 발문 → (상자) → 도표 → 지문 → 각주 → (요약문 상자) → 〈보기〉·〈조건〉 → 보기 ①~⑤ → 답 줄.
+ */
 export function EnglishExtractQuestion({
   content,
 }: {
@@ -283,7 +394,9 @@ export function EnglishExtractQuestion({
       <Paragraphs text={question.passage} label="지문" />
       <Notes notes={question.notes} />
       {givenAfter && <Given text={question.given} />}
+      <EnglishExtractBoxes boxes={question.boxes} />
       <Options question={question} />
+      <EnglishExtractAnswerLines lines={question.answerLines} />
     </article>
   );
 }

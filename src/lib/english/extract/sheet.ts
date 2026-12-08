@@ -103,3 +103,31 @@ export function englishExtractOptionTable(
 /** 요약문 상자는 지문 뒤에 — 주어진 문장(삽입) · 주어진 글(순서)은 지문 앞이다. */
 export const englishExtractGivenAfterPassage = (prompt: string) =>
   /요약/.test(prompt);
+
+/**
+ * 〈보기〉·〈조건〉 상자의 칸 — 상자 속 글을 줄마다 한 칸으로(빈 줄은 버린다). 수학 상자처럼 1열이다
+ * (원장님 2026-12-08 «수학의 보기 구현 참고» — 그리는 부품은 수학 `StaticBoxQuoteCard`).
+ */
+export const englishExtractBoxItems = (text: string): string[] =>
+  text
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+/** 답 줄의 빈칸 — 밑줄 셋 이상(읽기는 «_____» 다섯으로 쓴다) */
+const ANSWER_BLANK = /_{3,}/;
+
+/**
+ * 답 줄 하나 → 글 · 빈칸 조각. 빈칸은 지면에서 남은 폭을 채워 줄 끝까지 긋는다(원장님 2026-12-08 «You 뒤에 밑줄이 길어야
+ * 하는데 짧게 끝남 · 시험지와 비슷한 길이로»). 빈칸이 여럿이면 남은 폭을 나눈다. 빈 글 조각은 버린다.
+ */
+export function englishExtractAnswerLineParts(
+  line: string,
+): { text: string; blank: boolean }[] {
+  const parts: { text: string; blank: boolean }[] = [];
+  line.split(new RegExp(`(${ANSWER_BLANK.source})`)).forEach((piece) => {
+    if (ANSWER_BLANK.test(piece)) parts.push({ text: "", blank: true });
+    else if (piece.trim()) parts.push({ text: piece.trim(), blank: false });
+  });
+  return parts;
+}

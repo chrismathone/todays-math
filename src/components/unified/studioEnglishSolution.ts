@@ -75,6 +75,9 @@ const questionText = (fields: EnglishExtractQuestionFields) => ({
   options: fields.options,
   optionHeader: fields.optionHeader,
   figure: fields.figure,
+  // 〈보기〉·〈조건〉 · 답 줄(2026-12-08) — 비었으면 칸을 안 쓴다(JSON 에서 빠진다): 이 칸이 없던 때 만든 해설의 지문이 그대로 맞는다
+  boxes: fields.boxes?.length ? fields.boxes : undefined,
+  answerLines: fields.answerLines?.length ? fields.answerLines : undefined,
 });
 const headText = (fields: EnglishExtractGroupFields) => ({
   instruction: fields.instruction,

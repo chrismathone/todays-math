@@ -21,6 +21,8 @@ import type { StudioCrop } from "@/components/unified/studioHelpers";
 import {
   studioEnglishCrops,
   studioEnglishExam,
+  studioEnglishHeadAsQuestion,
+  studioEnglishHeadIsQuestion,
   studioEnglishMoveRegion,
   studioEnglishPartsSignature,
   studioEnglishQuestions,
@@ -57,6 +59,8 @@ import {
   studioEnglishOptionCells,
   studioEnglishPartImages,
   studioEnglishPartsSettled,
+  studioEnglishBoxesFromText,
+  studioEnglishBoxesText,
   studioEnglishQuestionDraft,
   studioEnglishQuestionFromDraft,
   studioEnglishReadBundle,
@@ -535,6 +539,48 @@ describe("같이 쓰는 머리 — 고치면 붙은 문항 모두에", () => {
   });
 });
 
+describe("〈보기〉·〈조건〉 상자 · 답 줄 고치기 칸", () => {
+  it("상자는 «<보기>» 머리 줄 + 항목 줄, 상자 사이는 빈 줄 — 글로 바꾸고 되돌리면 같다", () => {
+    const boxes = [
+      { label: "보기", text: "need / express / important" },
+      { label: "조건", text: "1. 'recommend that' 구조\n2. 열 낱말" },
+    ];
+    const text = studioEnglishBoxesText(boxes);
+    expect(text).toBe(
+      "<보기>\nneed / express / important\n\n<조건>\n1. 'recommend that' 구조\n2. 열 낱말",
+    );
+    expect(studioEnglishBoxesFromText(text)).toEqual(boxes);
+    // 〈조건〉 · [조건] 머리도 읽고, 머리 없이 쓴 첫 글은 이름 없는 상자, 항목 없는 머리는 버린다
+    expect(
+      studioEnglishBoxesFromText("a / b\n〈조건〉\n1. x\n\n[보기]\n<빈 상자>"),
+    ).toEqual([
+      { label: "", text: "a / b" },
+      { label: "조건", text: "1. x" },
+    ]);
+    expect(studioEnglishBoxesText(undefined)).toBe("");
+  });
+
+  it("고치기 칸에 상자 · 답 줄이 오가고, 이 칸이 없던 읽기는 빈 칸이다", () => {
+    const draft = studioEnglishQuestionDraft(
+      questionFields({
+        boxes: [{ label: "보기", text: "need / express" }],
+        answerLines: ["➡ You _____.", "_____."],
+      }),
+    );
+    expect(draft.boxes).toBe("<보기>\nneed / express");
+    expect(draft.answerLines).toBe("➡ You _____.\n_____.");
+    const saved = studioEnglishQuestionFromDraft(
+      { ...draft, answerLines: "➡ You _____.\n\n  _____.  " },
+      questionFields(),
+    );
+    expect(saved?.boxes).toEqual([{ label: "보기", text: "need / express" }]);
+    expect(saved?.answerLines).toEqual(["➡ You _____.", "_____."]);
+    const old = studioEnglishQuestionDraft(questionFields());
+    expect(old.boxes).toBe("");
+    expect(old.answerLines).toBe("");
+  });
+});
+
 describe("문항 고치기 칸", () => {
   it("보기는 다섯 칸, 각주는 줄마다 하나, 배점은 숫자 — 빈 뒤쪽 보기는 걷는다", () => {
     const draft = studioEnglishQuestionDraft(
@@ -553,6 +599,8 @@ describe("문항 고치기 칸", () => {
         options: ["a", "b", "c"],
         points: 3,
         notes: ["*x 엑스"],
+        boxes: [],
+        answerLines: [],
       }),
     );
     expect(
@@ -584,8 +632,10 @@ describe("문항 고치기 칸", () => {
       given: "",
       passage: "",
       notes: [],
+      boxes: [],
       options: [],
       optionHeader: null,
+      answerLines: [],
       figure: null,
       warnings: [],
     });
@@ -776,5 +826,123 @@ describe("같이 쓰는 머리 읽기 — 한 번만", () => {
     await expect(
       shared.read("h", async () => "ok", new AbortController().signal),
     ).resolves.toBe("ok");
+  });
+});
+
+describe("머리로 잘못 잡힌 서술형 번호 발문 — 읽어 보니 문항 번호 줄이면 문항으로 되돌린다(경명여고 1-1 기말 2026-12-08)", () => {
+  const key = studioPageKey({ sourceId: "km", page: 8 });
+  const pages8 = [{ sourceId: "km", page: 8 }];
+  const region = (
+    id: string,
+    patch: Partial<StudioEnglishRegion>,
+    top: number,
+  ): StudioEnglishRegion => ({
+    kind: "question",
+    label: "",
+    from: null,
+    to: null,
+    continues: false,
+    box: { left: 50, top, width: 400, height: 50 },
+    lines: null,
+    attachedLines: 0,
+    id,
+    image: `data:image/png;base64,${id}`,
+    ...patch,
+  });
+  // 쪽 인식이 낸 잘못된 꼴 — «서술형1.» 발문 + 지문을 머리(범위 없음)로, 1) 2) 3) 답 줄을 «서술형 1» 문항으로
+  const work = (): StudioEnglishWork => ({
+    pages: {
+      [key]: [
+        region("h", { kind: "group", from: "서술형 1", to: null }, 100),
+        region("a", { label: "서술형 1" }, 200),
+        region("b", { label: "서술형 2" }, 300),
+        region("c", { label: "서술형 3" }, 400),
+      ],
+    },
+    removed: [],
+    heads: {
+      [`${key}#h`]: {
+        fields: {
+          instruction: "서술형1. 다음 글을 읽고 …",
+          passage: "After our application …",
+          notes: [],
+          warnings: [],
+        },
+        parts: "x",
+      },
+    },
+  });
+  const crops = (pages: StudioEnglishWork["pages"]) =>
+    studioEnglishCrops(
+      [],
+      studioEnglishQuestions(studioEnglishExam(pages8, pages), pages, []),
+      source,
+    ).crops;
+
+  it("문항 번호 줄로 시작하는 머리 글만 문항이다 — [n~m] · ※ · <서술형> 머리는 아니다", () => {
+    expect(
+      studioEnglishHeadIsQuestion(
+        "서술형1. 다음 글을 읽고, 밑줄 친 'the video'에 담긴 …",
+      ),
+    ).toBe("서술형 1");
+    expect(studioEnglishHeadIsQuestion("서술형 12. 다음 글을")).toBe(
+      "서술형 12",
+    );
+    expect(studioEnglishHeadIsQuestion("5. 다음 글의 주제로")).toBe("5");
+    for (const head of [
+      "[16~17] 글의 흐름으로 보아 …",
+      "※ 다음 글을 읽고 물음에 답하시오.",
+      "<서술형 1~2> 다음 글을 읽고",
+      "3~4 다음 글을 읽고",
+      "1) What do the writer's grandparents do?",
+      "",
+    ])
+      expect(studioEnglishHeadIsQuestion(head), head).toBeNull();
+  });
+
+  it("되돌리면 그 영역이 문항이 되고, 바로 뒤 같은 번호 조각(답 줄)이 붙고, 뒤 서술형에서 머리가 떨어진다", () => {
+    const before = crops(work().pages);
+    expect(before.map((crop) => crop.english!.label)).toEqual([
+      "서술형 1",
+      "서술형 2",
+      "서술형 3",
+    ]);
+    // 고치기 전: 범위 없는 머리가 뒤따르는 서술형 모두에 붙었다(원장님이 본 «같이 쓰는 머리 [서술형 1~]»)
+    expect(before.every((crop) => crop.english!.groupKeys.length === 1)).toBe(
+      true,
+    );
+
+    const fixed = studioEnglishHeadAsQuestion(work(), `${key}#h`, "서술형 1");
+    expect(fixed.heads).toEqual({});
+    const after = crops(fixed.pages);
+    expect(after.map((crop) => crop.english!.label)).toEqual([
+      "서술형 1",
+      "서술형 2",
+      "서술형 3",
+    ]);
+    expect(after.every((crop) => crop.english!.groupKeys.length === 0)).toBe(
+      true,
+    );
+    // 서술형 1 = 번호 발문 + 지문 조각 · 답 줄 조각
+    expect(
+      after[0].english!.parts.map((part) => [
+        part.key.split("#")[1],
+        part.role,
+      ]),
+    ).toEqual([
+      ["h", "own"],
+      ["a", "own"],
+    ]);
+  });
+
+  it("없는 열쇠 · 이미 문항인 영역이면 그대로 돌려준다", () => {
+    const same = work();
+    expect(studioEnglishHeadAsQuestion(same, `${key}#zz`, "서술형 1")).toBe(
+      same,
+    );
+    expect(studioEnglishHeadAsQuestion(same, `${key}#a`, "서술형 1")).toBe(
+      same,
+    );
+    expect(studioEnglishHeadAsQuestion(same, "열쇠", "서술형 1")).toBe(same);
   });
 });

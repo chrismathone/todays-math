@@ -21,6 +21,7 @@ import {
   type PrintTemplate,
 } from "@/components/unified/print/types";
 import {
+  englishExtractDescriptiveSample,
   englishExtractFigureSample,
   englishExtractSample,
 } from "../fixtures/englishExtractSheet";
@@ -30,6 +31,7 @@ function measureDom(template: PrintTemplate) {
   const problems = englishExtractSheetProblems([
     ...englishExtractSample(),
     ...englishExtractFigureSample(),
+    ...englishExtractDescriptiveSample(),
   ]);
   return render(
     <EnglishPrintRendererProvider value={ENGLISH_PRINT_RENDERER}>
@@ -65,6 +67,8 @@ describe.each(["jeongtong", "workbook"] as PrintTemplate[])(
         "[data-english-extract-notes] > li",
         '[data-english-extract-options="lines"] > li',
         '[data-english-extract-options="table"]',
+        "[data-english-extract-box]",
+        "[data-english-extract-answer-lines] > div",
         FLOW_PASSAGE,
       ])
         expect(dom.querySelector(selector), selector).not.toBeNull();

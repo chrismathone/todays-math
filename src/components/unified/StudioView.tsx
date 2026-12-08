@@ -99,6 +99,8 @@ import {
   studioEnglishRect,
   studioEnglishRegionAt,
   studioEnglishGroupLabel,
+  studioEnglishHeadAsQuestion,
+  studioEnglishHeadIsQuestion,
   studioEnglishStitch,
   studioEnglishWithIds,
   type StudioEnglishFreshRegion,
@@ -819,6 +821,8 @@ export default function StudioView({
    * 머리마다 하나라 조각이 A → B → A 로 돌아오면 다시 읽는다(리드 검토 5).
    */
   const englishHeadsRead = useRef(new Map<string, string>());
+  /** 읽어 보니 문항 번호 줄이라 문항으로 되돌린 머리 열쇠 — 그 머리를 기다리던 본문 읽기를 멈춘다 */
+  const englishHeadsAsQuestion = useRef(new Set<string>());
   const readEnglishCrop: StudioAiCropReader = async (crop, signal, mode) => {
     const work = latestEnglishWork.current;
     const target = crop.english;
@@ -859,6 +863,18 @@ export default function StudioView({
           )
             return;
           englishHeadsRead.current.set(head.key, signature);
+          // 머리가 아니라 문항 번호 줄(«서술형1. 다음 글을 …»)이었다 — 그 영역을 문항으로 되돌린다. 다시 묶으면 뒤의 같은
+          // 번호 조각이 붙고 다른 문항에서 머리가 떨어진다(`studioEnglishHeadAsQuestion` · 경명여고 1-1 기말 2026-12-08)
+          const asQuestion = studioEnglishHeadIsQuestion(
+            response.fields.instruction,
+          );
+          if (asQuestion) {
+            englishHeadsAsQuestion.current.add(head.key);
+            setEnglishWork((current) =>
+              studioEnglishHeadAsQuestion(current, head.key, asQuestion),
+            );
+            return;
+          }
           // 읽는 동안 원장님이 머리를 고쳤으면 덮지 않는다(수학 «고친 문항은 덮지 않는다»)
           if (latestEnglishWork.current.heads?.[head.key] !== before) return;
           const fields = response.fields;
@@ -874,6 +890,11 @@ export default function StudioView({
         signal,
       );
     }
+    // 붙은 머리가 문항으로 되돌아갔다 — 다시 묶은 문항을 자동 읽기가 새로 읽는다(지금 본문을 읽으면 버려질 수 있는 유료 호출)
+    if (
+      bundle.heads.some((head) => englishHeadsAsQuestion.current.has(head.key))
+    )
+      return {};
     if (!studioEnglishNeedsRead(target.read, bundle.own, mode)) return {};
     const response = await requestStudioEnglishRead(
       {

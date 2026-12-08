@@ -52,8 +52,10 @@ describe("parseEnglishExtractRead", () => {
         given: "",
         passage: "",
         notes: [],
+        boxes: [],
         options: [],
         optionHeader: null,
+        answerLines: [],
         figure: null,
         warnings: [],
       },
@@ -69,6 +71,45 @@ describe("parseEnglishExtractRead", () => {
         warnings: [],
       },
     });
+  });
+
+  it("〈보기〉·〈조건〉 상자 — 이름의 둘레 괄호를 걷고, 글이 빈 상자 · 꼴이 아닌 것은 버린다", () => {
+    const read = parseEnglishExtractRead(
+      "question",
+      question({
+        boxes: [
+          { label: "<보기>", text: "need / express / important" },
+          { label: "〈조건〉", text: "1. 'recommend that' 구조\n2. 열 낱말" },
+          { label: "보기", text: "  " },
+          "글자",
+          { label: "[조건]", text: "x" },
+        ],
+      }),
+    );
+    expect(read.kind === "question" && read.fields.boxes).toEqual([
+      { label: "보기", text: "need / express / important" },
+      { label: "조건", text: "1. 'recommend that' 구조\n2. 열 낱말" },
+      { label: "조건", text: "x" },
+    ]);
+  });
+
+  it("답 줄 — 줄 끝 배점은 걷고(지면에 배점을 안 찍는다) 빈 줄은 버린다", () => {
+    const read = parseEnglishExtractRead(
+      "question",
+      question({
+        answerLines: [
+          "1) What do the writer's grandparents do every weekend? [3점]",
+          "➡ _____",
+          "",
+          "➡ You _____.",
+        ],
+      }),
+    );
+    expect(read.kind === "question" && read.fields.answerLines).toEqual([
+      "1) What do the writer's grandparents do every weekend?",
+      "➡ _____",
+      "➡ You _____.",
+    ]);
   });
 
   it("배점 — 수나 «2.7» 같은 글자면 수로, 아니면 null", () => {

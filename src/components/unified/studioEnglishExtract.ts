@@ -729,3 +729,56 @@ export async function requestStudioEnglishPage(
     throw new Error("쪽 인식 결과를 확인하지 못했습니다. 다시 시도해 주세요.");
   return body.data;
 }
+
+/**
+ * 머리로 읽혔는데 글이 문항 번호 줄로 시작한다 — «서술형1. 다음 글을 …» · «5. 다음 글을 …». 그러면 그 이름(«서술형 1» · «5»),
+ * 아니면 null. [n~m] 범위 · ※ 안내 · <서술형> 같은 머리는 번호 뒤에 마침표가 오지 않는다.
+ * 2026-12-08 경명여고 1-1 기말: 쪽 인식이 «서술형1.» 번호 발문 + 지문을 머리로, 1) 2) 3) 답 줄을 문항으로 내 «같이 쓰는 머리
+ * [서술형 1~]»가 뒤 서술형 모두에 붙었다. 쪽 지시문이 1차로 막고(`pagePrompt.ts`), 이것이 ③ 에서 한 번 더 막는다.
+ */
+export function studioEnglishHeadIsQuestion(
+  instruction: string,
+): string | null {
+  const match = /^\s*(서술형)?\s*(\d{1,2})\s*[.．]\s*\S/.exec(instruction);
+  return match ? `${match[1] ? "서술형 " : ""}${Number(match[2])}` : null;
+}
+
+/**
+ * 머리 영역(머리 열쇠 = 그 머리의 첫 영역 열쇠)을 문항 영역으로 되돌린다 — 이름은 읽은 번호. 다시 묶으면 바로 뒤의 같은 번호
+ * 영역(답 줄만 잘린 조각)이 이 문항에 붙고(`assembleEnglishExam` — 같은 번호가 잇달면 한 문항), 다른 문항에서 머리가 떨어진다.
+ * 그 머리의 읽은 칸 · 해석은 버린다(이제 머리가 아니다). 영역이 없으면 그대로 돌려준다.
+ */
+export function studioEnglishHeadAsQuestion(
+  work: StudioEnglishWork,
+  key: string,
+  label: string,
+): StudioEnglishWork {
+  const split = key.lastIndexOf("#");
+  if (split < 0) return work;
+  const pageKey = key.slice(0, split);
+  const id = key.slice(split + 1);
+  const regions = work.pages[pageKey];
+  if (!regions?.some((region) => region.id === id && region.kind === "group"))
+    return work;
+  const without = <T>(record: Record<string, T> | undefined) => {
+    if (!record) return undefined;
+    const rest = { ...record };
+    delete rest[key];
+    return rest;
+  };
+  return {
+    ...work,
+    pages: {
+      ...work.pages,
+      [pageKey]: regions.map((region) =>
+        region.id === id
+          ? { ...region, kind: "question", label, from: null, to: null }
+          : region,
+      ),
+    },
+    ...(work.heads ? { heads: without(work.heads) } : {}),
+    ...(work.headSolutions
+      ? { headSolutions: without(work.headSolutions) }
+      : {}),
+  };
+}

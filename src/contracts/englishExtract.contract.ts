@@ -118,7 +118,8 @@ export type EnglishExtractGroupFields = z.infer<
 >;
 
 /**
- * 문항 본문의 칸. 글 안의 표기: 밑줄 `<u>…</u>` · 빈칸 `_____` · 이름 붙은 빈칸 `(A)_____` · 빈 괄호 `(   )` ·
+ * 문항 본문의 칸. 지면 차례: 발문 → 주어진 문장(given) → 도표 → 지문 → 각주 → 〈보기〉·〈조건〉 상자(boxes) → 보기 ①~⑤ → 답 줄.
+ * 글 안의 표기: 밑줄 `<u>…</u>` · 빈칸 `_____` · 이름 붙은 빈칸 `(A)_____` · 빈 괄호 `(   )` ·
  * 대괄호 고르기 `[x/y]` · 문단 머리 `(A) …` · 문단 사이 빈 줄 · 대화는 말하는 이마다 줄바꿈.
  * 서버가 결정적 표기 맞춤(곧은 따옴표 · … · 줄표 · ①뒤 붙임 · *각주)을 거친 뒤 낸다.
  */
@@ -137,11 +138,29 @@ export const englishExtractQuestionFieldsSchema = z.strictObject({
   optionHeader: z.array(z.string().max(20)).max(6).nullable(),
   /** 도표 · 그림의 제목과 한 줄 설명(그림은 잘라 둔 그대로 쓴다). 없으면 null. */
   figure: z.string().max(500).nullable(),
+  /**
+   * 이름이 인쇄된 상자 — 〈보기〉 · 〈조건〉(2026-12-08 원장님 «보기가 제대로 구현 안됨. 수학의 보기 구현 참고» · «조건도»).
+   * label 은 꺾쇠 없이 이름만(«보기» · «조건»), text 는 상자 속 글 — 항목(1. · (a) …)마다 줄바꿈. 지면 · 카드는 수학 〈보기〉 상자
+   * (`BoxQuoteCard`)로 그린다. 자리는 지문 · 각주 뒤, 보기 ①~⑤ · 답 줄 앞. 이름 없는 상자(주어진 문장 · 요약문)는 `given`.
+   * 칸이 없을 수 있다 — 이 칸을 넣기 전의 읽기 · 저장본.
+   */
+  boxes: z
+    .array(z.strictObject({ label: z.string().max(20), text: field }))
+    .max(6)
+    .optional(),
+  /**
+   * 답을 써 넣는 줄(서술형) — 인쇄 줄마다 하나: «➡ You _____.» · «1) _____» · «Q: …?» · «A: _____». 지면은 빈칸을 줄 끝까지
+   * 긋는다(원장님 «You 뒤에 밑줄이 길어야 하는데 짧게 끝남 · 시험지와 비슷한 길이로»). 배점은 뺀다. 칸이 없을 수 있다.
+   */
+  answerLines: z.array(z.string().max(2_000)).max(20).optional(),
   warnings,
 });
 export type EnglishExtractQuestionFields = z.infer<
   typeof englishExtractQuestionFieldsSchema
 >;
+export type EnglishExtractBoxField = NonNullable<
+  EnglishExtractQuestionFields["boxes"]
+>[number];
 
 export const englishExtractReadResponseSchema = z.discriminatedUnion("kind", [
   z.strictObject({

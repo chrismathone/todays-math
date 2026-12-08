@@ -36,6 +36,7 @@ import {
 import { buildEnglishPagePrompt } from "./pagePrompt";
 import { parseEnglishExtractRead } from "./readParse";
 import { buildEnglishReadPrompt } from "./readPrompt";
+import { englishReadSchema } from "./readSchema";
 import { segmentEnglishPage } from "./segment";
 import { finishEnglishExtractSolution } from "./solutionCheck";
 import { parseEnglishExtractSolution } from "./solutionParse";
@@ -151,10 +152,28 @@ export async function readEnglishExtract(
     imageDataUrl: input.imageDataUrl,
     action: "ocr",
     effort: ENGLISH_EXTRACT_READ_EFFORT,
+    // 답의 꼴을 모델에 건다 — 그림을 보는 Claude · Gemini 만(다른 길은 `runModelApi` 가 거절한다). `readSchema.ts`
+    ...(STRUCTURED_VENDORS.has(route.vendor)
+      ? { jsonSchema: englishReadSchema(input.kind) }
+      : {}),
     signal,
   });
-  return parseEnglishExtractRead(input.kind, text);
+  try {
+    return parseEnglishExtractRead(input.kind, text);
+  } catch (error) {
+    // 못 읽은 답의 앞부분을 오류 기록에 남긴다 — 무엇을 냈는지 모르면 고칠 수 없다(경명여고 [16~17] · 2026-12-08)
+    if (error instanceof EnglishExtractUnreadableError)
+      noteErrorLog({
+        detail: `모델 답(앞 ${UNREADABLE_HEAD}자 · 전체 ${text.length}자): ${text.slice(0, UNREADABLE_HEAD)}`,
+      });
+    throw error;
+  }
 }
+
+/** 구조화 출력(`jsonSchema`)을 받는 길 — `runModelApi` 가 다른 길에는 걸지 못하게 막는다 */
+const STRUCTURED_VENDORS = new Set(["anthropic", "gemini"]);
+/** 못 읽은 답을 오류 기록에 남기는 길이 */
+const UNREADABLE_HEAD = 1_500;
 
 /**
  * ③ 해설 — 읽은 칸(JSON) → 모델(solution 길 · 수학 해설과 같은 `resolveApiModel("auto", "solution")` — Sonnet 5.5 ·

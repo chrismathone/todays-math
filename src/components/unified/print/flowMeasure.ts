@@ -4,7 +4,7 @@
  * 문항 블록을 조각으로 가른다 — 자르는 규칙의 본문은 `flowCuts.ts`(순수 함수)다.
  *  - 지문 문단(`[data-english-extract-passage] > p`) — **글줄마다** 한 조각. 줄 사이가 자를 자리다.
  *  - 번호 머리 · 발문 · 같이 쓰는 머리의 발문 줄 · 그림 · 머리 원본 그림 — 쪼개지 않는 조각(본문 글줄 0).
- *  - 주어진 글 상자 · 각주 한 줄 · 보기 한 개(표 보기는 표 통째) — 쪼개지 않는 조각(본문 글줄은 센다).
+ *  - 주어진 글 상자 · 〈보기〉·〈조건〉 상자 · 답 줄 한 줄 · 각주 한 줄 · 보기 한 개(표 보기는 표 통째) — 쪼개지 않는 조각(본문 글줄은 센다).
  * 알 수 없는 상자는 안으로 내려가 찾는다 — 그 안의 위 조각만 만나므로 모르는 칸을 가운데서 자르는 일은 없다.
  *
  * 글줄은 `Range` 의 글 조각 상자를 줄로 묶어 얻는다(jsdom 은 이를 못 재므로 시험은 이 모듈을 대역으로 바꾼다).
@@ -27,6 +27,8 @@ export const FLOW_PLAIN_UNITS = [
 /** 쪼개지 않는, 본문 글줄이 있는 조각. */
 export const FLOW_BODY_UNITS = [
   "[data-english-extract-given]",
+  "[data-english-extract-box]",
+  "[data-english-extract-answer-lines] > div",
   "[data-english-extract-notes] > li",
   '[data-english-extract-options="lines"] > li',
   '[data-english-extract-options="table"]',
