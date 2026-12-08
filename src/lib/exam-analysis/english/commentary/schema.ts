@@ -36,13 +36,15 @@ export const ENGLISH_COMMENTARY_CONTRACT = 1 as const;
  * 생성 파이프라인(프롬프트·검증 규칙) 버전. 수학 `AGENT_PROMPT_VERSIONS.commentary` 와 독립.
  * 입력 서명에 포함되므로 올리면 기존 보고서에 '이전 기준' 배너가 뜬다.
  */
-export const ENGLISH_COMMENTARY_VERSION = "en-c-v1.1.0";
+export const ENGLISH_COMMENTARY_VERSION = "en-c-v1.2.0";
 /*
  * 오늘의수학에서 더한 것(en-c-v1.1.0 — 계획 `docs/planning/english-exam-analysis-20261208.md` §6.4-6):
  * - 출처의 확인 상태 셋(확인 · AI 추정 · 미확인) — 문항(`sourceStatus`)과 출처 묶음(`status`)에 싣는다.
  *   «AI 추정»(verification `estimated`)은 확인된 출처가 아니다 — 총평은 단정하지 않고 «추정»으로만 쓴다.
  * - 어려운 문항(`hardQuestions` — 난이도 4 · 5 의 번호 · 세부 유형 · 까닭) · 보고서의 «난이도와 어려운 문제» 문단(`difficulty`).
  *   학원 분석 글의 총평 꼴(기본 구성 · 난이도 · 특징 · 어려운 문제)을 덮으려고 더했다.
+ * en-c-v1.2.0(원장님 2026-12-08 «외부 지문 · AI 추정 … 없어도 될 듯»): AI 추정 출처를 바탕에서 지운다 — 문항 · 묶음 모두 «미확인».
+ *   «추정» 상태 값과 지시문 · 검증기의 추정 갈래는 옛 판 총평을 읽으려고 남긴다(새 바탕에서는 0).
  */
 
 function enumKeys<T extends Record<string, string>>(labels: T) {

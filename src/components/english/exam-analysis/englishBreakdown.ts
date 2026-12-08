@@ -1,6 +1,7 @@
 import type { BarRow } from "@/components/exam-analysis/BasicAnalysis";
 import {
   buildEnglishEvidenceBreakdown,
+  isConfirmedSource,
   OPTION_LANGUAGE_LABELS,
   readEnglishQuestionAnalysis,
   SUBTYPE_LABELS,
@@ -42,7 +43,17 @@ export function normalizeEnglishQuestion(
 const pointsText = (points: number, complete: boolean) =>
   complete ? `${formatPoints(points)}점` : `${formatPoints(points)}점 + 미확인`;
 
-/** ② 출처별 출제 현황 — 문항 수 · 배점 · 확인 상태(시험지 명시 · AI 추정 · 교사 확인) · 문항 번호 */
+/**
+ * 확인된 출처(시험지 명시 · 교사 확인)가 한 문항이라도 있는가 — 없으면 «출처별 출제 현황» 절 · 문항 표의 «출처» 칸을 그리지 않는다.
+ * 🔴 AI 추정은 세지 않는다(원장님 2026-12-08 «교과서를 전부 넣지 않는 이상 다 이렇게 나올 거 같네»).
+ */
+export function hasConfirmedSource(qs: readonly AnalyzedQuestion[]): boolean {
+  return qs.some((q) =>
+    isConfirmedSource(readEnglishQuestionAnalysis(q.english_analysis).source),
+  );
+}
+
+/** ② 출처별 출제 현황 — 문항 수 · 배점 · 확인 상태(시험지 명시 · 교사 확인 — AI 추정은 미확인에 든다) · 문항 번호 */
 export function sourceRows(
   qs: readonly AnalyzedQuestion[],
   declaredPoints: number | null,
@@ -51,9 +62,7 @@ export function sourceRows(
     .groups.slice()
     .sort((a, z) => z.count - a.count || z.points - a.points)
     .map((g) => {
-      const states = (
-        ["printed", "estimated", "teacher_verified"] as const
-      ).flatMap((k) =>
+      const states = (["printed", "teacher_verified"] as const).flatMap((k) =>
         g.verifications[k]
           ? [`${VERIFICATION_LABELS[k]} ${g.verifications[k]}`]
           : [],

@@ -46,7 +46,7 @@ const q = (
 const textbook = {
   kind: "textbook",
   evidence: "레슨 2 본문",
-  verification: "estimated",
+  verification: "teacher_verified",
 };
 const rich = (): AnalyzedQuestion[] => [
   q(1, {

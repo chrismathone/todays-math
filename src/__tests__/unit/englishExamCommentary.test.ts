@@ -20,6 +20,7 @@ import {
   type EnglishCommentaryInput,
   type EnglishCommentaryReport,
 } from "@/lib/exam-analysis/english/commentary";
+import { ENGLISH_COMMENTARY_VERSION } from "@/lib/exam-analysis/english/commentary/schema";
 import {
   generateEnglishCommentary,
   type GenerateTextFn,
@@ -146,7 +147,7 @@ describe("바탕(context) — 조사 반영", () => {
     expect(ctx.questions[1]!.abilityLabel).toBe(expected);
   });
 
-  it("출처 확인 상태 — AI 추정(estimated)은 확인이 아니다", () => {
+  it("🔴 출처 확인 상태 — AI 추정(estimated)은 «미확인»으로 넘긴다(원장님 2026-12-08)", () => {
     expect(
       englishSourceStatus({ kind: "textbook", verification: "printed" }),
     ).toBe("confirmed");
@@ -158,13 +159,43 @@ describe("바탕(context) — 조사 반영", () => {
     ).toBe("confirmed");
     expect(
       englishSourceStatus({ kind: "textbook", verification: "estimated" }),
-    ).toBe("estimated");
+    ).toBe("unconfirmed");
     expect(
       englishSourceStatus({ kind: "unknown", verification: "estimated" }),
     ).toBe("unconfirmed");
     expect(
       englishSourceStatus({ kind: "external", verification: "unverified" }),
     ).toBe("unconfirmed");
+  });
+
+  it("🔴 AI 추정 출처는 바탕에서 지운다 — 문항 · 출처 묶음 · 근거 줄 모두 «미확인» · 총평 판을 올렸다", () => {
+    const qs = baseQuestions();
+    (qs[1] as Record<string, unknown>).english_analysis = {
+      source: {
+        kind: "external",
+        evidence: "출제 범위 밖 글",
+        verification: "estimated",
+      },
+    };
+    const c = buildEnglishCommentaryContext(input(qs));
+    const q2 = c.questions[1]!;
+    expect(q2.sourceStatus).toBe("unconfirmed");
+    expect(q2.sourceLabel).toBe("미확인");
+    expect(q2.sourceKindLabel).toBeNull();
+    expect(q2.verificationLabel).toBe("미확인");
+    expect(q2.evidence.source).toMatchObject({
+      kind: "unknown",
+      evidence: null,
+      verification: "unverified",
+    });
+    expect(c.sources.find((g) => g.key === "external")).toBeUndefined();
+    expect(c.sources.find((g) => g.label === "미확인")!.status).toEqual({
+      confirmed: 0,
+      estimated: 0,
+      unconfirmed: 2,
+    });
+    expect(c.evidence.estimatedSources).toBe(0);
+    expect(ENGLISH_COMMENTARY_VERSION).toBe("en-c-v1.2.0");
   });
 
   it("준비 판정: 배점 합계가 만점과 다르면 막는다", () => {

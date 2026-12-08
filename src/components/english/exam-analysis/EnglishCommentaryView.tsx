@@ -85,7 +85,9 @@ function Distribution({
   );
 }
 
-/** 출처 표 — 묶음마다 확인 상태(확인 · AI 추정 · 미확인) */
+/**
+ * 출처 표 — 묶음마다 확인 상태(확인 · 미확인). 옛 판(en-c-v1.1.0) 총평의 «AI 추정»은 «미확인»에 더해 보인다(원장님 2026-12-08)
+ */
 function SourceDistribution({
   rows,
   total,
@@ -114,9 +116,17 @@ function SourceDistribution({
               </td>
               <td>{row.pointsComplete ? pts(row.points) : "미확인 포함"}</td>
               <td>
-                {(["confirmed", "estimated", "unconfirmed"] as const)
-                  .filter((k) => row.status[k] > 0)
-                  .map((k) => `${SOURCE_STATUS_LABELS[k]} ${row.status[k]}`)
+                {(
+                  [
+                    ["confirmed", row.status.confirmed],
+                    [
+                      "unconfirmed",
+                      row.status.unconfirmed + row.status.estimated,
+                    ],
+                  ] as const
+                )
+                  .filter(([, n]) => n > 0)
+                  .map(([k, n]) => `${SOURCE_STATUS_LABELS[k]} ${n}`)
                   .join(" · ")}
               </td>
             </tr>
@@ -556,11 +566,7 @@ export function EnglishCommentaryView({
           <li>
             상세 근거 {ctx.evidence.detailed}문항, 교사 검토{" "}
             {ctx.evidence.reviewed}문항, 출처 확인{" "}
-            {ctx.evidence.verifiedSources}문항
-            {ctx.evidence.estimatedSources > 0
-              ? `, 출처 AI 추정 ${ctx.evidence.estimatedSources}문항`
-              : ""}
-            입니다.
+            {ctx.evidence.verifiedSources}문항입니다.
           </li>
           <li>
             학습 제안은 문항의 요구에 따른 대비 방법입니다. 특정 학생의 실력을

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Fragment,
   useCallback,
   useEffect,
   useMemo,
@@ -187,10 +188,13 @@ function Pencil({ size = 12 }: { size?: number }) {
 export function Card({
   title,
   sub,
+  actions,
   children,
 }: {
   title: string;
   sub?: string;
+  /** 머리 오른쪽 단추(영어 «분석표 복사») — 없으면 그리지 않는다 */
+  actions?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -198,6 +202,7 @@ export function Card({
       <div className={b.cardHead}>
         <h3>{title}</h3>
         {sub && <span className={b.cardSub}>{sub}</span>}
+        {actions && <div className={b.cardActions}>{actions}</div>}
       </div>
       {children}
     </section>
@@ -2267,7 +2272,16 @@ function TopicPicker({
   );
 }
 
-function PointsCell({ q, onPatch }: { q: AQ; onPatch: Patch }) {
+function PointsCell({
+  q,
+  onPatch,
+  inline = false,
+}: {
+  q: AQ;
+  onPatch: Patch;
+  /** 번호 칸 안 한 줄(영어 «3번 · 3.5점») — 가운데 맞춤 대신 글줄에 붙이고 «점»을 단다 */
+  inline?: boolean;
+}) {
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState("");
   const save = () => {
@@ -2277,7 +2291,7 @@ function PointsCell({ q, onPatch }: { q: AQ; onPatch: Patch }) {
   };
   if (editing) {
     return (
-      <div className={b.editRow} data-center="">
+      <div className={b.editRow} data-center={inline ? undefined : ""}>
         <input
           className={b.ptsInput}
           inputMode="decimal"
@@ -2310,8 +2324,12 @@ function PointsCell({ q, onPatch }: { q: AQ; onPatch: Patch }) {
     );
   }
   return (
-    <div className={b.cellWithEdit} data-center="">
-      <span>{q.noPoints ? "–" : pts(q.points)}</span>
+    <div
+      className={b.cellWithEdit}
+      data-center={inline ? undefined : ""}
+      data-inline={inline ? "" : undefined}
+    >
+      <span>{q.noPoints ? "–" : `${pts(q.points)}${inline ? "점" : ""}`}</span>
       <button
         type="button"
         className={`${b.mini} ${b.pencil}`}
@@ -2461,12 +2479,18 @@ function QuestionTable({
   groups,
   onPatch,
   feedback,
+  extras,
 }: {
   qs: readonly AQ[];
   groups: readonly TopicGroup[];
   onPatch: Patch;
   feedback?: QuestionFeedbackTarget;
+  extras?: QuestionTableExtras;
 }) {
+  const columns = extras?.columns ?? [];
+  const pointsInNo = extras?.pointsInNo ?? false;
+  const colCount =
+    7 - (pointsInNo ? 1 : 0) + columns.length + (feedback ? 1 : 0);
   const edited = qs.filter(
     (q) => q.aiDiff !== undefined && q.aiDiff !== q.diff,
   );
@@ -2482,7 +2506,7 @@ function QuestionTable({
     .map((f) => ({ f, list: qs.filter((q) => q.format === f) }))
     .filter((g) => g.list.length > 0);
   return (
-    <Card title="문항별 분석">
+    <Card title="문항별 분석" actions={extras?.headActions}>
       {edited.length > 0 && (
         <p className={b.editedLine}>
           <span>
@@ -2499,7 +2523,11 @@ function QuestionTable({
         <table className={b.qTable}>
           <thead>
             <tr>
-              <th style={{ width: 56 }}>번호</th>
+              {pointsInNo ? (
+                <th style={{ width: 112 }}>문항·배점</th>
+              ) : (
+                <th style={{ width: 56 }}>번호</th>
+              )}
               <th style={{ width: 64 }} data-c="">
                 난이도
               </th>
@@ -2510,9 +2538,19 @@ function QuestionTable({
                 능력
               </th>
               <th>단원</th>
-              <th style={{ width: 72 }} data-c="">
-                배점
-              </th>
+              {columns.map((c) => (
+                <th
+                  key={c.key}
+                  style={c.width ? { width: c.width } : undefined}
+                >
+                  {c.head}
+                </th>
+              ))}
+              {!pointsInNo && (
+                <th style={{ width: 72 }} data-c="">
+                  배점
+                </th>
+              )}
               <th style={{ width: 72 }} data-c="">
                 신뢰도
               </th>
@@ -2533,6 +2571,8 @@ function QuestionTable({
                 onEditTopic={editTopic}
                 onPatch={onPatch}
                 feedback={feedback}
+                colCount={colCount}
+                extras={extras}
               />
             ))}
           </tbody>
@@ -2558,6 +2598,8 @@ function GroupRows({
   onEditTopic,
   onPatch,
   feedback,
+  colCount,
+  extras,
 }: {
   format: QFormat;
   list: readonly AQ[];
@@ -2565,12 +2607,15 @@ function GroupRows({
   onEditTopic: (q: AQ, opener: HTMLButtonElement) => void;
   onPatch: Patch;
   feedback?: QuestionFeedbackTarget;
+  colCount: number;
+  extras?: QuestionTableExtras;
 }) {
   const subject = useExamSubject();
+  const pointsInNo = extras?.pointsInNo ?? false;
   return (
     <>
       <tr className={b.groupRow} data-f={format}>
-        <td colSpan={feedback ? 8 : 7}>
+        <td colSpan={colCount}>
           <b>{FORMATS.find((f) => f.key === format)?.label}</b>
           <small>{list.length}문항</small>
         </td>
@@ -2578,63 +2623,92 @@ function GroupRows({
       {list.map((q) => {
         const pct = Math.round(q.conf * 100);
         const diffEdited = q.aiDiff !== undefined && q.aiDiff !== q.diff;
+        const editDot = diffEdited && (
+          <i
+            className={b.editDot}
+            title={`선생님 난이도 보정 (AI 원본 ${q.aiDiff ?? "–"} → ${q.diff ?? "–"})`}
+          />
+        );
+        const detail = extras?.rowDetail?.(q.no);
+        const hasDetail =
+          detail !== undefined && detail !== null && detail !== false;
         return (
-          <tr key={q.no}>
-            <td className={b.qNo}>
-              {q.no}
-              {diffEdited && (
-                <i
-                  className={b.editDot}
-                  title={`선생님 난이도 보정 (AI 원본 ${q.aiDiff ?? "–"} → ${q.diff ?? "–"})`}
-                />
+          <Fragment key={q.no}>
+            <tr data-has-detail={hasDetail ? "" : undefined}>
+              {pointsInNo ? (
+                <td className={b.qNo}>
+                  <span className={b.noPoints}>
+                    {/^\d+$/.test(q.no) ? `${q.no}번` : q.no}
+                    {editDot}
+                    {" · "}
+                    <PointsCell q={q} onPatch={onPatch} inline />
+                  </span>
+                </td>
+              ) : (
+                <td className={b.qNo}>
+                  {q.no}
+                  {editDot}
+                </td>
               )}
-            </td>
-            <td data-c="">
-              <DifficultyCell q={q} onPatch={onPatch} />
-            </td>
-            <td data-c="">
-              <EnumCell
-                q={q}
-                value={q.type}
-                ai={q.aiType}
-                options={[
-                  ...subject.types,
-                  // 문항이 그 유형일 때만(영어 «듣기» — mathlab 영어 표)
-                  ...subject.extraTypes.filter(
-                    (t) => subject.typeKeyOf(q.type) === t.key,
-                  ),
-                ]}
-                field="type"
-                onPatch={onPatch}
-              />
-            </td>
-            <td data-c="">
-              <EnumCell
-                q={q}
-                value={q.ability}
-                ai={q.aiAbility}
-                options={subject.abilities}
-                field="ability"
-                onPatch={onPatch}
-              />
-            </td>
-            <td className={b.topicCell}>
-              <TopicCell q={q} canEdit={canEditTopic} onEdit={onEditTopic} />
-            </td>
-            <td data-c="" className={b.ptsCell}>
-              <PointsCell q={q} onPatch={onPatch} />
-            </td>
-            <td data-c="">
-              <span className={b.confPill} data-tone={confTone(pct)}>
-                {pct}%
-              </span>
-            </td>
-            {feedback && (
               <td data-c="">
-                <FeedbackCell q={q} target={feedback} />
+                <DifficultyCell q={q} onPatch={onPatch} />
               </td>
+              <td data-c="">
+                <EnumCell
+                  q={q}
+                  value={q.type}
+                  ai={q.aiType}
+                  options={[
+                    ...subject.types,
+                    // 문항이 그 유형일 때만(영어 «듣기» — mathlab 영어 표)
+                    ...subject.extraTypes.filter(
+                      (t) => subject.typeKeyOf(q.type) === t.key,
+                    ),
+                  ]}
+                  field="type"
+                  onPatch={onPatch}
+                />
+              </td>
+              <td data-c="">
+                <EnumCell
+                  q={q}
+                  value={q.ability}
+                  ai={q.aiAbility}
+                  options={subject.abilities}
+                  field="ability"
+                  onPatch={onPatch}
+                />
+              </td>
+              <td className={b.topicCell}>
+                <TopicCell q={q} canEdit={canEditTopic} onEdit={onEditTopic} />
+              </td>
+              {extras?.columns?.map((c) => (
+                <td key={c.key} className={b.extraCell}>
+                  {c.cell(q.no)}
+                </td>
+              ))}
+              {!pointsInNo && (
+                <td data-c="" className={b.ptsCell}>
+                  <PointsCell q={q} onPatch={onPatch} />
+                </td>
+              )}
+              <td data-c="">
+                <span className={b.confPill} data-tone={confTone(pct)}>
+                  {pct}%
+                </span>
+              </td>
+              {feedback && (
+                <td data-c="">
+                  <FeedbackCell q={q} target={feedback} />
+                </td>
+              )}
+            </tr>
+            {hasDetail && (
+              <tr className={b.detailRow}>
+                <td colSpan={colCount}>{detail}</td>
+              </tr>
             )}
-          </tr>
+          </Fragment>
         );
       })}
     </>
@@ -2649,8 +2723,31 @@ export type BasicSlots = {
   afterTopics?: ReactNode;
   /** «서술형 문항 집중 분석» 안, 끝 알림 앞 */
   essay?: ReactNode;
-  /** «문항별 분석» 표 앞(난도 알림 다음) */
-  beforeTable?: ReactNode;
+  /** «문항별 분석» 표에 덧붙이는 칸 · 행 아래 줄 · 머리 단추(영어 근거 — 원장님 2026-12-08 «문항별 분석과 병합») */
+  questionTable?: QuestionTableExtras;
+};
+
+/** «문항별 분석» 표에 끼우는 칸 하나 — 값은 과목 화면이 문항 번호로 그린다 */
+export type QuestionColumn = {
+  key: string;
+  head: string;
+  width?: number;
+  cell: (no: string) => ReactNode;
+};
+
+/**
+ * «문항별 분석» 표에 과목 화면이 덧붙이는 것(영어 — 원장님 2026-12-08 근거 분석표를 이 표에 합침).
+ * 🔴 수학은 넘기지 않는다 — 넘기지 않으면 표는 그대로다(번호 칸 · 배점 칸 · 행 · 머리). 이 파일은 영어 모듈을 모른다.
+ */
+export type QuestionTableExtras = {
+  /** 카드 머리 오른쪽(영어 «분석표 복사») */
+  headActions?: ReactNode;
+  /** 번호 칸에 배점을 붙여 한 줄로(«3번 · 3.5점») — 따로 선 «배점» 칸은 뺀다 */
+  pointsInNo?: boolean;
+  /** «단원» 칸 다음에 끼우는 칸 */
+  columns?: readonly QuestionColumn[];
+  /** 문항 행 아래 한 줄(모든 칸에 걸침) — null 이면 그 문항은 줄이 없다 */
+  rowDetail?: (no: string) => ReactNode;
 };
 
 export function BasicAnalysis({
@@ -2730,12 +2827,12 @@ function BasicSections({
         // mathlab 영어 화면의 회색 알림 — 색 없는 알림 띠(테두리만)
         <p className={v.alert}>{subject.estimateNote}</p>
       )}
-      {slots?.beforeTable}
       <QuestionTable
         qs={qs}
         groups={topicGroups}
         onPatch={onPatch}
         feedback={feedback}
+        extras={slots?.questionTable}
       />
     </div>
   );

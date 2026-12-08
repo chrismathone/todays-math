@@ -21,6 +21,7 @@ import {
   CHOICE_FORM_LABELS,
   OPTION_LANGUAGE_LABELS,
   buildEnglishEvidenceBreakdown,
+  isConfirmedSource,
   parseEnglishQuestionAnalysisFromAI,
   readEnglishQuestionAnalysis,
   SOURCE_LABELS,
@@ -115,7 +116,7 @@ describe("출처 «AI 추정»(estimated) · EBS", () => {
     ).toBe("teacher_verified");
   });
 
-  it("출처 집계 — AI 추정도 그 갈래로 세고, 갈래마다 확인 상태를 센다", () => {
+  it("🔴 출처 집계 — AI 추정은 «미확인»으로 센다(원장님 2026-12-08 · 저장값은 그대로) · 갈래마다 확인 상태를 센다", () => {
     const qq = (n: number, source: unknown, points = 4) =>
       ({
         question_number: n,
@@ -137,10 +138,30 @@ describe("출처 «AI 추정»(estimated) · EBS", () => {
       null,
     );
     const textbook = groups.find((g) => g.label === "교과서")!;
-    expect(textbook.count).toBe(2);
-    expect(textbook.verifications).toEqual({ printed: 1, estimated: 1 });
+    expect(textbook.count).toBe(1);
+    expect(textbook.verifications).toEqual({ printed: 1 });
     expect(groups.find((g) => g.label === "EBS 연계 교재")!.count).toBe(1);
-    expect(groups.find((g) => g.label === "미확인")!.count).toBe(1);
+    const unknown = groups.find((g) => g.label === "미확인")!;
+    expect(unknown.questions).toEqual(["2", "4"]);
+    expect(unknown.verifications).toEqual({ unverified: 2 });
+  });
+
+  it("확인된 출처는 시험지 명시 · 교사 확인뿐 — AI 추정 · 미확인 · 갈래 모름은 아니다", () => {
+    expect(
+      isConfirmedSource({ kind: "textbook", verification: "printed" }),
+    ).toBe(true);
+    expect(
+      isConfirmedSource({ kind: "workbook", verification: "teacher_verified" }),
+    ).toBe(true);
+    expect(
+      isConfirmedSource({ kind: "textbook", verification: "estimated" }),
+    ).toBe(false);
+    expect(
+      isConfirmedSource({ kind: "external", verification: "unverified" }),
+    ).toBe(false);
+    expect(
+      isConfirmedSource({ kind: "unknown", verification: "printed" }),
+    ).toBe(false);
   });
 });
 

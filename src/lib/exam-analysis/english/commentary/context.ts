@@ -30,6 +30,7 @@ import {
 } from "../../shared/subject";
 import {
   buildEnglishEvidenceBreakdown,
+  isConfirmedSource,
   readEnglishQuestionAnalysis,
   SOURCE_LABELS,
   SUBTYPE_LABELS,
@@ -70,22 +71,15 @@ export function validateEnglishSubquestionPoints(
 }
 
 /**
- * 출처 확인 상태 — 시험지 명시 · 교사 확인은 «확인», AI 추정(verification `estimated` — 출처 추정 갈래가 더한다)은 «추정»,
- * 그 밖(미확인 · 종류 모름)은 «미확인». 🔴 추정을 확인으로 세지 않는다 — 총평은 추정 출처를 단정하지 않는다.
- * 확인 값은 문자열로 읽는다(라벨 표에 `estimated` 가 아직 없는 판에서도 같은 판정이 되게).
+ * 출처 확인 상태 — 시험지 명시 · 교사 확인은 «확인», 그 밖은 «미확인».
+ * 🔴 AI 추정(verification `estimated`)도 «미확인»이다(원장님 2026-12-08 · en-c-v1.2.0 — 그 전 판은 «추정»으로 넘겼다).
+ * «추정» 상태 값은 옛 판으로 저장된 총평을 읽으려고 스키마에 남는다.
  */
 export function englishSourceStatus(source: {
   kind: string;
   verification: string;
 }): EnglishSourceStatus {
-  if (source.kind === "unknown") return "unconfirmed";
-  if (source.verification === "estimated") return "estimated";
-  if (
-    source.verification === "printed" ||
-    source.verification === "teacher_verified"
-  )
-    return "confirmed";
-  return "unconfirmed";
+  return isConfirmedSource(source) ? "confirmed" : "unconfirmed";
 }
 
 /** 컨텍스트 입력 — ExamPaper 와 최신 ExamAnalysis 의 필요한 열만. Json 열은 unknown 그대로 받는다. */
@@ -146,6 +140,15 @@ function sanitizeEvidence(raw: unknown): EnglishQuestionAnalysis {
     }));
   }
   if (!e.standards_source) e.achievement_standards = [];
+  // 🔴 AI 추정 출처는 바탕에 싣지 않는다 — 미확인과 같다(원장님 2026-12-08 · 저장값은 그대로 · en-c-v1.2.0)
+  if (e.source.verification === "estimated")
+    e.source = {
+      kind: "unknown",
+      title: null,
+      location: null,
+      evidence: null,
+      verification: "unverified",
+    };
   return e;
 }
 
@@ -240,7 +243,7 @@ function normalizeQuestions(raw: unknown): NormalizedQuestion[] {
         : "미확인",
       verificationLabel:
         (VERIFICATION_LABELS as Record<string, string>)[verificationKey] ??
-        (verificationKey === "estimated" ? "AI 추정" : "미확인"),
+        "미확인",
       transformationLabel: evidence.transformation_evidence
         ? TRANSFORMATION_LABELS[evidence.transformation]
         : null,

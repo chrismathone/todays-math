@@ -55,87 +55,35 @@
   color: var(--learn-accent);
 }
 
-/* ── 근거 분석표 ── */
-.panelHead {
+/* ── «문항별 분석» 표에 합친 근거(원장님 2026-12-08) — 세부 유형 칸의 요구 사고 · 행 아래 한 줄 ── */
+.subLine {
+  display: block;
+  color: var(--learn-muted);
+  font-size: 12px;
+}
+.rowLine {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-.tableScroll {
-  overflow-x: auto;
-  margin-top: 12px;
-}
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-.table th {
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--learn-track);
+  gap: 4px 16px;
   color: var(--learn-muted);
   font-size: 12px;
-  font-weight: 500;
-  text-align: left;
-  white-space: nowrap;
-}
-.table td {
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--learn-neutral);
-  vertical-align: top;
+  line-height: 1.6;
   word-break: keep-all;
 }
-.table tbody tr:last-child td {
-  border-bottom: 0;
+.rowItem b {
+  margin-right: 6px;
+  color: var(--learn-ink);
+  font-weight: 600;
+}
+.rowLine .chips {
+  margin-top: 0;
+}
+.rowLine [data-end] {
+  margin-left: auto;
 }
 .nowrap {
   white-space: nowrap;
-}
-.cellText {
-  margin: 0;
-}
-.details {
-  margin-top: 6px;
-  font-size: 12px;
-}
-.details summary {
-  color: var(--learn-accent);
-  font-weight: 600;
-}
-.detailBody {
-  display: grid;
-  gap: 6px;
-  margin-top: 8px;
-  color: var(--learn-muted);
-}
-.detailBody p {
-  margin: 0;
-}
-.dl {
-  display: grid;
-  gap: 2px;
-  margin: 0;
-}
-.dl > div {
-  display: grid;
-  grid-template-columns: 7rem minmax(0, 1fr);
-  gap: 8px;
-}
-.dl dt {
-  color: var(--learn-muted);
-}
-.dl dd {
-  margin: 0;
-  color: var(--learn-ink);
-  overflow-wrap: anywhere;
-}
-.observation {
-  padding: 8px;
-  border-radius: 4px;
-  background: var(--learn-neutral);
 }
 .smallButton {
   display: inline-flex;

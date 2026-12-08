@@ -5,7 +5,6 @@ import Icon from "@/components/unified/WorkspaceIcon";
 import WorkProgress from "@/components/unified/WorkProgress";
 import w from "@/components/unified/Workroom.module.css";
 import {
-  BasicAnalysis,
   PaperFrame,
   PaperHead,
   SchoolStats,
@@ -52,12 +51,8 @@ import type {
   AnalysisCompleteness,
   AnalyzedQuestion,
 } from "@/lib/exam-analysis/types";
-import { EnglishEvidencePanel } from "./EnglishEvidencePanel";
-import {
-  EnglishCompositionSections,
-  EnglishEssayList,
-  KeyTermChips,
-} from "./EnglishSections";
+import { EnglishBasicAnalysis } from "./EnglishBasicAnalysis";
+import { KeyTermChips } from "./EnglishSections";
 import { headLines, normalizeEnglishQuestion } from "./englishBreakdown";
 import { EnglishCommentarySection } from "./EnglishCommentarySection";
 import { EnglishStudyStrategyTab } from "./EnglishStudyStrategyTab";
@@ -512,8 +507,13 @@ function EnglishPaperScreen({
               tabIndex={0}
             >
               {sub === "basic" && (
-                <BasicAnalysis
+                // 영어 절 · 문항 근거는 «문항별 분석» 표에 합친다(원장님 2026-12-08 — `EnglishBasicAnalysis`)
+                <EnglishBasicAnalysis
+                  key={analysis.id}
                   qs={qs}
+                  raw={raw}
+                  declaredPoints={declaredPoints}
+                  onSaveEvidence={onSaveEvidence}
                   totalPoints={analysis.totalPoints}
                   topicGroups={topicGroups}
                   onPatch={onPatch}
@@ -521,23 +521,6 @@ function EnglishPaperScreen({
                     examPaperId: detail.id,
                     analysisId: analysis.id,
                     questions: analysis.questions,
-                  }}
-                  slots={{
-                    afterTopics: (
-                      <EnglishCompositionSections
-                        qs={raw}
-                        declaredPoints={declaredPoints}
-                      />
-                    ),
-                    essay: <EnglishEssayList qs={raw} />,
-                    beforeTable: (
-                      <EnglishEvidencePanel
-                        key={analysis.id}
-                        questions={raw}
-                        declaredPoints={declaredPoints}
-                        onSave={onSaveEvidence}
-                      />
-                    ),
                   }}
                 />
               )}
