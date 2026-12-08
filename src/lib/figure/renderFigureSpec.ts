@@ -124,7 +124,7 @@ async function renderOnce(
   const typeset = options.typeset !== false;
   let input: string;
   try {
-    input = JSON.stringify(typeset ? withLabelMetrics(spec) : spec);
+    input = JSON.stringify(withLabelMetrics(spec, typeset));
     if (Buffer.byteLength(input) > 64 * 1024)
       return { ok: false, error: "도형 스펙이 너무 큽니다" };
     // Delayed server-only import retains direct Node/CLI use of the local engine.
