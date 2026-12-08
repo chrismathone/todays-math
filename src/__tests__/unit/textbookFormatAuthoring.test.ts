@@ -1,9 +1,10 @@
 // @vitest-environment node
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { TEXTBOOK_CHARACTERS } from "@/lib/textbook/characters";
+import { conceptManuscriptWithFigure } from "../fixtures/textbookConceptFormats/2026-12/m1/withFigure";
 import {
   assembleDialoguePersona,
   readDialoguePersonas,
@@ -13,12 +14,18 @@ import { buildAuthoringBrief } from "../../../scripts/textbook-formats/brief";
 import { checkSection } from "../../../scripts/textbook-formats/checkSection";
 import { commitSection } from "../../../scripts/textbook-formats/commit";
 import {
+  readJson,
   releaseDirectory,
   writeJson,
 } from "../../../scripts/textbook-formats/io";
 import {
+  convertDraftLines,
+  parseDraftLines,
+} from "../../../scripts/textbook-formats/lines";
+import {
   buildManifest,
   findSection,
+  type ManifestSection,
 } from "../../../scripts/textbook-formats/manifest";
 import {
   draftSchema,
@@ -277,6 +284,355 @@ describe("교재 형식 집필 도구", () => {
     ).not.toBe(sectionSha256(input));
   });
 
+  describe("집필 보조 — 피할 수식 · ○× 항목 · 줄 원고", () => {
+    const base = findSection("m1", "01-01");
+    const [concept] = base.concepts;
+    const [ox] = base.misconceptions;
+    const [apply] = base.written;
+    const synthetic: ManifestSection = {
+      ...base,
+      concepts: [
+        {
+          ...concept!,
+          example: { prompt: "$12=2^2\\times3$ 인가?", answer: "$3$" },
+        },
+      ],
+      misconceptions: [
+        {
+          ...ox!,
+          id: "m1-01-01-o1",
+          answer: true,
+          statement: "$7$은 소수이다.",
+        },
+        {
+          ...ox!,
+          id: "m1-01-01-o2",
+          answer: false,
+          statement: "$1$은 소수이다.",
+        },
+      ],
+      written: [
+        {
+          ...apply!,
+          id: "m1-01-01-a1",
+          prompt: "$15$와 $x$에서 $15 = 3\\times5$를 쓰는 까닭을 쓰시오.",
+        },
+        { ...apply!, id: "m1-01-01-a2", prompt: "$2^3$과 $15$를 견주시오." },
+      ],
+      pool: {
+        concepts: [
+          {
+            ...base.pool.concepts[0]!,
+            example: { prompt: "$7$의 약수는?", answer: "$1$, $7$" },
+          },
+        ],
+        misconceptions: [
+          {
+            ...base.pool.misconceptions[0]!,
+            answer: false,
+            statement: "$9$는 소수이다.",
+          },
+        ],
+        written: [
+          {
+            ...base.pool.written[0]!,
+            id: "m1-01-01-xa1",
+            prompt: "$2^3$의 값이 $8$인 까닭을 쓰시오.",
+          },
+        ],
+      },
+    };
+    const spec = "## 블록 꼴\n규격\n## 집필 규칙\n규칙";
+    const brief = () => buildAuthoringBrief(synthetic, spec, example().draft);
+    const part = (text: string, from: string, to: string) =>
+      text.slice(text.indexOf(from), text.indexOf(to, text.indexOf(from)));
+
+    it("적용 문항의 수식을 «피할 수식»으로, 개념의 예 · ○× 진술의 수식을 «겹치면 좋지 않음»으로 한 번씩 보인다", () => {
+      const text = brief();
+      expect(text).toContain("## 겹치면 안 되는 수식");
+      const avoid = part(
+        text,
+        "### 피할 수식(적용 문항)",
+        "### 겹치면 좋지 않음",
+      );
+      expect(avoid.split("\n").filter((line) => line.startsWith("- "))).toEqual(
+        [
+          "- $15$ — m1-01-01-a1 · m1-01-01-a2",
+          "- $15 = 3\\times5$ — m1-01-01-a1",
+          "- $2^3$ — m1-01-01-a2 · m1-01-01-xa1",
+          "- $8$ — m1-01-01-xa1",
+        ],
+      );
+      const soft = part(text, "### 겹치면 좋지 않음", "## 블록 꼴");
+      expect(soft.split("\n").filter((line) => line.startsWith("- "))).toEqual([
+        `- $12=2^2\\times3$ — ${concept!.id}`,
+        `- $3$ — ${concept!.id}`,
+        `- $7$ — m1-01-01-o1 · ${base.pool.concepts[0]!.id}`,
+        `- $1$ — m1-01-01-o2 · ${base.pool.concepts[0]!.id}`,
+        `- $9$ — ${base.pool.misconceptions[0]!.id}`,
+      ]);
+    });
+
+    it("수식이 없으면 «없음»으로 적는다", () => {
+      const bare: ManifestSection = {
+        ...synthetic,
+        concepts: [{ ...concept!, example: undefined }],
+        misconceptions: [],
+        written: [{ ...apply!, prompt: "$x$와 $y$의 관계를 쓰시오." }],
+        pool: { concepts: [], misconceptions: [], written: [] },
+      };
+      const text = buildAuthoringBrief(bare, spec, example().draft);
+      expect(
+        part(text, "### 피할 수식(적용 문항)", "### 겹치면 좋지 않음"),
+      ).toContain("없음");
+      expect(part(text, "### 겹치면 좋지 않음", "## 블록 꼴")).toContain(
+        "없음",
+      );
+    });
+
+    it("«오개념» 칸 대신 «○× 항목»으로 보이고 항목마다 은행의 참 · 거짓을 ○ · ×로 적는다", () => {
+      const text = brief();
+      expect(text).toContain("### ○× 항목");
+      expect(text).toMatch(/"id": "m1-01-01-o1",\s*"○×": "○"/);
+      expect(text).toMatch(/"id": "m1-01-01-o2",\s*"○×": "×"/);
+      expect(text).toMatch(
+        new RegExp(`"id": "${base.pool.misconceptions[0]!.id}",\\s*"○×": "×"`),
+      );
+      expect(text).not.toContain('"misconceptions"');
+      expect(text).not.toMatch(/"answer": (true|false)/);
+      expect(text).not.toContain("오개념 확인");
+    });
+
+    const lines = [
+      "# 주석은 건너뛴다",
+      "@section m1 01-01",
+      "@figure f1 medium | 수직선 위 $|x|=2$ 인 두 점 $-2$, $2$ | 수직선 그림이다.",
+      "@dialogue",
+      "== 수업",
+      "1 T q opening | c1 | 첫 문단¶둘째 문단",
+      "2 S1 check-answer a | | 답이에요.",
+      "3 B f1 | xo1 m1-01-01-a1 | **판서**↵둘째 줄",
+      "@lecture",
+      "== 수업",
+      "l1 say T | c1 | 강의",
+      "l2 say S2 q check-question | | 물음",
+      "l3 math | | $1$¦$2$",
+      "l4 steps | | 하나¦둘",
+      "l5 board f1 | | 판서",
+      "@book",
+      "== 수업",
+      "b1 head 1 | | 머리",
+      "b2 text | c1 | 글",
+      "b3 box | | 줄1¦줄2",
+      "b4 example 예제 1 | o1 | 문제⇥풀이",
+      "b5 sieve 30 | |",
+      "b6 figure f1 | | 캡션",
+      "b7 figure f1 | |",
+      "@uncovered c2 | 까닭",
+    ].join("\n");
+
+    it("줄 원고를 draftSchema 원고로 바꾼다 — 짧은 id · 문단 표지 · 그림", () => {
+      const { draft: converted, errors } = parseDraftLines(lines);
+      expect(errors).toEqual([]);
+      expect(draftSchema.parse(converted)).toEqual(converted);
+      expect(Object.keys(converted!)).toEqual([
+        "figures",
+        "dialogue",
+        "lecture",
+        "book",
+        "uncovered",
+      ]);
+      expect(converted!.figures).toEqual([
+        {
+          id: "f1",
+          size: "medium",
+          request: "수직선 위 $|x|=2$ 인 두 점 $-2$, $2$",
+          alt: "수직선 그림이다.",
+        },
+      ]);
+      expect(converted!.dialogue).toEqual([
+        {
+          turnId: 1,
+          kind: "speech",
+          role: "teacher",
+          expression: "question",
+          purpose: "opening",
+          lessonTitle,
+          covers: ["m1-01-01-c1"],
+          markdown: "첫 문단\n\n둘째 문단",
+        },
+        {
+          turnId: 2,
+          kind: "speech",
+          role: "student1",
+          expression: "aha",
+          purpose: "check-answer",
+          lessonTitle,
+          covers: [],
+          markdown: "답이에요.",
+        },
+        {
+          turnId: 3,
+          kind: "board",
+          role: "teacher",
+          expression: "neutral",
+          purpose: "explanation",
+          lessonTitle,
+          covers: ["m1-01-01-xo1", "m1-01-01-a1"],
+          markdown: "**판서**\n둘째 줄",
+          figure: "f1",
+        },
+      ]);
+      expect(converted!.lecture).toEqual([
+        {
+          kind: "say",
+          blockId: "l1",
+          lessonTitle,
+          covers: ["m1-01-01-c1"],
+          role: "teacher",
+          expression: "neutral",
+          markdown: "강의",
+        },
+        {
+          kind: "say",
+          blockId: "l2",
+          lessonTitle,
+          covers: [],
+          role: "student2",
+          expression: "question",
+          purpose: "check-question",
+          markdown: "물음",
+        },
+        {
+          kind: "math",
+          blockId: "l3",
+          lessonTitle,
+          covers: [],
+          lines: ["$1$", "$2$"],
+        },
+        {
+          kind: "steps",
+          blockId: "l4",
+          lessonTitle,
+          covers: [],
+          items: ["하나", "둘"],
+        },
+        {
+          kind: "board",
+          blockId: "l5",
+          lessonTitle,
+          covers: [],
+          markdown: "판서",
+          figure: "f1",
+        },
+      ]);
+      expect(converted!.book).toEqual([
+        {
+          kind: "head",
+          blockId: "b1",
+          lessonTitle,
+          covers: [],
+          n: 1,
+          title: "머리",
+        },
+        {
+          kind: "text",
+          blockId: "b2",
+          lessonTitle,
+          covers: ["m1-01-01-c1"],
+          markdown: "글",
+        },
+        {
+          kind: "box",
+          blockId: "b3",
+          lessonTitle,
+          covers: [],
+          lines: ["줄1", "줄2"],
+        },
+        {
+          kind: "example",
+          blockId: "b4",
+          lessonTitle,
+          covers: ["m1-01-01-o1"],
+          label: "예제 1",
+          problem: "문제",
+          solution: "풀이",
+        },
+        { kind: "sieve", blockId: "b5", lessonTitle, covers: [], n: 30 },
+        {
+          kind: "figure",
+          blockId: "b6",
+          lessonTitle,
+          covers: [],
+          ref: "f1",
+          caption: "캡션",
+        },
+        { kind: "figure", blockId: "b7", lessonTitle, covers: [], ref: "f1" },
+      ]);
+      expect(converted!.uncovered).toEqual([
+        { id: "m1-01-01-c2", reason: "까닭" },
+      ]);
+    });
+
+    it("틀린 줄은 줄 번호와 까닭을 모두 내고, 원고 꼴 검사도 줄로 되짚는다", () => {
+      const { draft: converted, errors } = parseDraftLines(
+        [
+          "@section m1 01-01",
+          "@dialogue",
+          "1 T | c1 | 묶음 제목이 없다",
+          "== 수업",
+          "2 X n | | 모르는 역할",
+          "3 T n f1 | | 말 차례의 그림",
+          "4 T n 끝없는 줄",
+          "5 T n bogus | | 모르는 표지",
+          "@book",
+          "== 수업",
+          "b1 example 예제 1 | | 풀이가 없다",
+          "b2 text | |",
+          "@cartoon",
+        ].join("\n"),
+      );
+      expect(converted).toBeUndefined();
+      const at = (line: number) =>
+        errors
+          .filter((error) => error.line === line)
+          .map(({ message }) => message);
+      expect(at(3).join()).toContain("==");
+      expect(at(5).join()).toContain("X");
+      expect(at(6).join()).toContain("f1");
+      expect(at(7).join()).toContain("|");
+      expect(at(8).join()).toContain("bogus");
+      expect(at(11).join()).toContain("⇥");
+      expect(at(12)).not.toEqual([]);
+      expect(at(13).join()).toContain("@cartoon");
+      expect(errors.every(({ line }) => line >= 0)).toBe(true);
+      expect(
+        parseDraftLines("@dialogue\n== 수업\n1 T n | c1 | 말").errors,
+      ).toContainEqual(
+        expect.objectContaining({
+          line: 3,
+          message: expect.stringContaining("@section"),
+        }),
+      );
+    });
+
+    it("명령줄은 틀린 줄이 있으면 쓰지 않고, 맞으면 원고를 쓴다", () => {
+      const root = mkdtempSync(join(tmpdir(), "textbook-lines-"));
+      try {
+        const source = join(root, "draft.src.txt");
+        const output = join(root, "draft.json");
+        writeFileSync(source, "@section m1 01-01\n@dialogue\n1 T | | 말");
+        expect(() => convertDraftLines(source, output)).toThrow(/줄 3/);
+        expect(existsSync(output)).toBe(false);
+        writeFileSync(source, lines);
+        expect(convertDraftLines(source, output)).toContain("대화 3(판서 1)");
+        expect(existsSync(output)).toBe(true);
+      } finally {
+        rmSync(root, { recursive: true, force: true });
+      }
+    });
+  });
+
   describe("그림 칸 — 도형 엔진 스펙을 세 형식이 같이 쓴다", () => {
     const spec = {
       version: "graph-1",
@@ -389,13 +745,105 @@ describe("교재 형식 집필 도구", () => {
       expect(sectionSha256(drawn)).not.toBe(sectionSha256(pending));
     });
 
-    it("그림 저장이 준비되기 전에는 그림이 든 원고를 저장하지 않는다", () => {
+    it("스펙 누락과 엔진 실패는 기존에 저장된 원고와 그림을 보존한다", async () => {
       const root = mkdtempSync(join(tmpdir(), "textbook-figure-"));
       try {
+        const options = { root, personas, leak };
+        const input = conceptManuscriptWithFigure();
+        const figure = input.figures![0]!;
         expect(
-          commitSection(section, withFigures(), [], { root, personas, leak })
-            .issues,
-        ).toContainEqual(expect.objectContaining({ code: "figure-storage" }));
+          (
+            await commitSection(
+              section,
+              { ...input, figures: [{ ...figure, spec: undefined }] },
+              [],
+              options,
+            )
+          ).issues,
+        ).toContainEqual(
+          expect.objectContaining({ code: "figure-pending", id: "f1" }),
+        );
+        expect(existsSync(join(root, "m1"))).toBe(false);
+        expect(
+          (await commitSection(section, input, [], options)).issues,
+        ).toEqual([]);
+        const file = join(root, "m1", "figures.json");
+        const original = readJson(file);
+        const failed = await commitSection(
+          section,
+          {
+            ...input,
+            figures: [{ ...figure, spec: { version: 2, extra: true } }],
+          },
+          [],
+          options,
+        );
+        expect(failed.issues).toContainEqual(
+          expect.objectContaining({
+            code: "figure-render",
+            id: "f1",
+            message: expect.stringContaining("extra"),
+          }),
+        );
+        expect(readJson(file)).toEqual(original);
+        expect(loadStoredManuscript("m1", "01-01", root).draft).toEqual(input);
+      } finally {
+        rmSync(root, { recursive: true, force: true });
+      }
+    });
+
+    it("실제 엔진 도형과 MathJax 라벨을 변환하여 저장하고 집계한다", async () => {
+      const root = mkdtempSync(join(tmpdir(), "textbook-figure-"));
+      try {
+        const input = conceptManuscriptWithFigure();
+        const sha = sectionSha256(input);
+        const result = await commitSection(section, input, [], {
+          root,
+          personas,
+          leak,
+        });
+        expect(result.issues).toEqual([]);
+        expect(result.sectionSha256).toBe(sha);
+        const file = join(root, "m1", "figures.json");
+        const saved = readJson(file);
+        const { id, size, alt, spec } = input.figures![0]!;
+        expect(saved).toEqual({
+          sections: {
+            "01-01": {
+              sectionSha256: sha,
+              figures: [
+                {
+                  id,
+                  size,
+                  alt,
+                  spec,
+                  svg: expect.stringContaining('data-label="3"'),
+                },
+              ],
+            },
+          },
+        });
+        expect(JSON.stringify(saved)).toContain("var(--tb-figure-fill)");
+        expect(JSON.stringify(saved)).toContain("var(--tb-figure-halo)");
+        expect(JSON.stringify(saved)).toContain("currentColor");
+        expect(JSON.stringify(saved)).not.toMatch(/#fff(?:fff)?/i);
+        expect(buildStatus(root, personas)).toContain("그림 1/1");
+        const stale = structuredClone(saved) as {
+          sections: Record<string, { sectionSha256: string }>;
+        };
+        stale.sections["01-01"]!.sectionSha256 = "0".repeat(64);
+        writeJson(file, stale);
+        expect(buildStatus(root, personas)).toContain("그림 0/1");
+        expect(
+          (
+            await commitSection(section, example().draft, [], {
+              root,
+              personas,
+              leak,
+            })
+          ).issues,
+        ).toEqual([]);
+        expect(readJson(file)).toEqual({ sections: {} });
       } finally {
         rmSync(root, { recursive: true, force: true });
       }
@@ -508,7 +956,7 @@ describe("교재 형식 집필 도구", () => {
     expect(count).toBe(340);
   });
 
-  it("손으로 고친 말씨를 다시 막고 뼈대 변경 시 기존 말씨와 검산을 무효화한다", () => {
+  it("손으로 고친 말씨를 다시 막고 뼈대 변경 시 기존 말씨와 검산을 무효화한다", async () => {
     const root = mkdtempSync(join(tmpdir(), "textbook-formats-"));
     try {
       const options = { root, personas, leak };
@@ -523,7 +971,7 @@ describe("교재 형식 집필 도구", () => {
         ...original.sections["01-01"],
       };
       expect(
-        commitSection(section, manuscript.draft, [voice], options)
+        (await commitSection(section, manuscript.draft, [voice], options))
           .sectionSha256,
       ).toBe(manuscript.sectionSha256);
       const directory = join(root, "m1");
@@ -545,7 +993,7 @@ describe("교재 형식 집필 도구", () => {
       file.sections["01-01"].dialogue["1"] += "!";
       writeJson(voicePath(directory, id), file);
       expect(
-        commitSection(section, manuscript.draft, [], options).issues,
+        (await commitSection(section, manuscript.draft, [], options)).issues,
       ).toContainEqual(
         expect.objectContaining({
           code: "forbidden-character",
@@ -557,12 +1005,14 @@ describe("교재 형식 집필 도구", () => {
       if (block?.kind !== "text") throw new Error("본문 블록이 필요합니다.");
       block.markdown += " 기준은 약수의 수이다.";
       expect(
-        commitSection(section, changed, [voice], options).issues,
+        (await commitSection(section, changed, [voice], options)).issues,
       ).toContainEqual(expect.objectContaining({ code: "voice-section-hash" }));
       expect(loadStoredManuscript("m1", "01-01", root).sectionSha256).toBe(
         manuscript.sectionSha256,
       );
-      expect(commitSection(section, changed, [], options).issues).toEqual([]);
+      expect(
+        (await commitSection(section, changed, [], options)).issues,
+      ).toEqual([]);
       expect(readVoiceFile(directory, id)?.sections["01-01"]).toBeUndefined();
       expect(buildStatus(root, personas)).toContain(
         "대화 말씨 0/20 · 강의 말씨 0/20 | 재검산 필요",

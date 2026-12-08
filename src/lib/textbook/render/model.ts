@@ -6,6 +6,7 @@ import type {
   TextbookItem,
 } from "@/contracts/textbookExchange.contract";
 import type { TextbookConceptBody } from "@/contracts/textbookConcept.contract";
+import type { TextbookRenderedConceptFigure } from "@/contracts/textbookConceptFormats.contract";
 import type {
   TextbookDialoguePresentation,
   TextbookSemantic,
@@ -98,6 +99,7 @@ export type RenderBlock = BlockBase &
         mirrorPortrait: boolean;
         markdown: string;
         presentation?: TextbookDialoguePresentation;
+        boardFigure?: TextbookRenderedConceptFigure;
         speakerName?: string;
       }
     | {

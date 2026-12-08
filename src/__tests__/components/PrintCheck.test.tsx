@@ -283,10 +283,11 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     // 166: english-extract-choices-scores-20261208 — 영어 «문제 추출» ④ 보기 번호 배치 · 배점(수학과 같은 함수).
     // 167: textbook-dialogue-chalkboard-sky-student — 교재 개념 대화의 칠판 판서 · 둘째 학생 하늘색 말풍선(2026-12-08).
     // 168–170: textbook-concept-lecture/book/sieve — 새 개념 형식과 체 그림.
-    // 171: textbook-theme-user-colors-20261208 — 교재 «구성 확인»의 사용자 지면 색.
-    // 172: textbook-theme-mono-20261208 — «흑백 인쇄» 색 묶음.
-    // 173: textbook-component-order-20261208 — 구성 차례를 바꾼 교재.
-    expect(ITEMS.length).toBe(173);
+    // 171: textbook-concept-figures-20261208 — 교재 개념 그림(개념서 · 칠판 · 사용자 색 · 흑백 인쇄).
+    // 172: textbook-theme-user-colors-20261208 — 교재 «구성 확인»의 사용자 지면 색.
+    // 173: textbook-theme-mono-20261208 — «흑백 인쇄» 색 묶음.
+    // 174: textbook-component-order-20261208 — 구성 차례를 바꾼 교재.
+    expect(ITEMS.length).toBe(174);
     expect(ITEMS).toContainEqual(
       expect.objectContaining({
         id: "concept-blank-pick-20261112",

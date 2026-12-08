@@ -5,6 +5,7 @@ import {
 } from "../../characters";
 import type { EditorialBlock } from "../editorial";
 import { escapeHtml as esc, renderTextbookMarkdown as md } from "../markdown";
+import { renderConceptFigureHtml } from "./conceptFigure";
 import { imageHtml, type RenderResources } from "./shared";
 
 type DialogueBlock = Extract<EditorialBlock, { kind: "dialogue" }>;
@@ -188,10 +189,11 @@ function boardHtml(input: {
   /** Prose with inline formulas, when the board is a statement instead of one formula. */
   text?: string;
   note?: string;
+  figureHtml?: string;
   lesson?: Lesson;
   sizePt?: number;
 }): string {
-  return `<div class="tb-dialogue-board" data-dialogue-role="board" data-dialogue-kind="board"${lessonAttrs(input.lesson)}${sizeAttrs(input.sizePt)}>${input.title ? `<small class="tb-board-title">${renderDialogueInlineHtml(input.title)}</small>` : ""}${input.formula ? `<div class="tb-board-formula">${dialogueMarkdownHtml(input.formula)}</div>` : ""}${input.text ? `<div class="tb-board-text">${dialogueMarkdownHtml(input.text)}</div>` : ""}${input.note ? `<div class="tb-board-note">${dialogueMarkdownHtml(input.note)}</div>` : ""}</div>`;
+  return `<div class="tb-dialogue-board" data-dialogue-role="board" data-dialogue-kind="board"${lessonAttrs(input.lesson)}${sizeAttrs(input.sizePt)}>${input.title ? `<small class="tb-board-title">${renderDialogueInlineHtml(input.title)}</small>` : ""}${input.formula ? `<div class="tb-board-formula">${dialogueMarkdownHtml(input.formula)}</div>` : ""}${input.text ? `<div class="tb-board-text">${dialogueMarkdownHtml(input.text)}</div>` : ""}${input.note ? `<div class="tb-board-note">${dialogueMarkdownHtml(input.note)}</div>` : ""}${input.figureHtml ?? ""}</div>`;
 }
 
 /** A board turn stores `**title**`, a blank line, then one formula or a statement, then notes. */
@@ -217,6 +219,9 @@ export function renderDialogueHtml(
       ...boardParts(block.markdown),
       lesson,
       sizePt: block.dialogueSizePt,
+      figureHtml: block.boardFigure
+        ? renderConceptFigureHtml(block.boardFigure, block.id, "board")
+        : undefined,
     });
   // Frozen bytes are addressed by SHA256. Only our explicit speaker namespace opts into
   // atlas clipping, so older single-image portraits and imported speakers keep their layout.

@@ -1,5 +1,6 @@
 import type { TextbookSemantic } from "@/contracts/textbookSemantic.contract";
 import { escapeHtml as esc } from "../markdown";
+import { renderConceptFigureHtml } from "./conceptFigure";
 import { dialogueMarkdownHtml as md } from "./dialogue";
 import { imageHtml, type RenderResources } from "./shared";
 
@@ -10,6 +11,7 @@ type Lecture = Extract<
 
 export function renderLectureBlockHtml(
   node: Lecture,
+  placementId: string,
   resources?: RenderResources,
 ): string {
   const { block, speaker, lessonStart } = node;
@@ -35,7 +37,10 @@ export function renderLectureBlockHtml(
       break;
     case "board": {
       const [title, ...body] = block.markdown.split("\n\n");
-      content = `<div class="${offset} tb-lecture-board"><div class="tb-lecture-board-title">${md(title)}</div>${md(body.join("\n\n"))}</div>`;
+      const figure = node.figure
+        ? renderConceptFigureHtml(node.figure, placementId, "board")
+        : "";
+      content = `<div class="${offset} tb-lecture-board"><div class="tb-lecture-board-title">${md(title)}</div>${md(body.join("\n\n"))}${figure}</div>`;
       break;
     }
   }

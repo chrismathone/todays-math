@@ -13,7 +13,12 @@ import {
 } from "./io";
 import { buildManifest, grades } from "./manifest";
 import { reviewFileSchema } from "./schema";
-import { readManuscriptFiles, readVoiceFile, storedManuscript } from "./store";
+import {
+  figureCounts,
+  readManuscriptFiles,
+  readVoiceFile,
+  storedManuscript,
+} from "./store";
 import { personaStamp, voiceTargets } from "./voiceBrief";
 
 const cell = (text: string) =>
@@ -30,8 +35,8 @@ export function buildStatus(root: string, personas: DialoguePersonas) {
     ...personaStamp(personas, id),
   }));
   const summaries = [
-    "| 학년 | 소단원 | 원고 | 검산 판정 | 대화 말씨 | 강의 말씨 |",
-    "| --- | ---: | ---: | ---: | ---: | ---: |",
+    "| 학년 | 소단원 | 원고 | 검산 판정 | 대화 말씨 | 강의 말씨 | 그림 |",
+    "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
   ];
   const thin = [
     "## 기본 은행 개념 2개 이하 소단원",
@@ -75,6 +80,8 @@ export function buildStatus(root: string, personas: DialoguePersonas) {
     let reviewed = 0;
     let gradeDialogue = 0;
     let gradeLecture = 0;
+    let gradeFigures = 0;
+    let gradeFigureQuota = 0;
     for (const {
       sectionKey,
       title,
@@ -120,6 +127,9 @@ export function buildStatus(root: string, personas: DialoguePersonas) {
       });
       gradeDialogue += dialogueCount;
       gradeLecture += lectureCount;
+      const figures = figureCounts(files, sectionKey);
+      gradeFigures += figures.ready;
+      gradeFigureQuota += figures.total;
       const manuscriptStatus = section
         ? "저장"
         : Object.values(files).some((file) =>
@@ -127,14 +137,14 @@ export function buildStatus(root: string, personas: DialoguePersonas) {
             )
           ? "해시 확인 필요"
           : "미작성";
-      const counts = `대화 말씨 ${dialogueCount}/${cast.length} · 강의 말씨 ${lectureCount}/${cast.length}`;
+      const counts = `${figures.total ? `그림 ${figures.ready}/${figures.total} · ` : ""}대화 말씨 ${dialogueCount}/${cast.length} · 강의 말씨 ${lectureCount}/${cast.length}`;
       rows.push(
         `| ${[`${sectionKey} ${title}`, `${manuscriptStatus} · ${counts}`, reviewStatus, `${base.C}/${base.O} · ${plus.C}/${plus.O}`, ...voiceCells].map(cell).join(" | ")} |`,
       );
     }
     const voiceQuota = sections.length * cast.length;
     summaries.push(
-      `| ${grade} | ${sections.length} | ${manuscripts} | ${reviewed} | ${gradeDialogue}/${voiceQuota} | ${gradeLecture}/${voiceQuota} |`,
+      `| ${grade} | ${sections.length} | ${manuscripts} | ${reviewed} | ${gradeDialogue}/${voiceQuota} | ${gradeLecture}/${voiceQuota} | 그림 ${gradeFigures}/${gradeFigureQuota} |`,
     );
     tables.push(rows.join("\n"));
   }

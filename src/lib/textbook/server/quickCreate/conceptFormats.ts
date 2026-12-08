@@ -42,12 +42,25 @@ export async function prependConceptFormat(
       `${unit.section}: ${details.join(", ")}의 말씨를 뼈대 문장으로 대신했습니다.`,
     );
   }
+  if (conceptFormat.missingFigureIds.length)
+    ctx.warnings.push(
+      `${unit.section}: 그림 ${conceptFormat.missingFigureIds.join(", ")}을 현재 원고에서 읽지 못했습니다.`,
+    );
 
   if (conceptFormat.format === "book") {
     section.blocks.unshift(
-      ...conceptFormat.blocks.map((block) =>
-        activityText("dialogue", "개념서", "", { kind: "conceptBook", block }),
-      ),
+      ...conceptFormat.blocks.flatMap((block) => {
+        const figure =
+          block.kind === "figure"
+            ? conceptFormat.figures[block.ref]
+            : undefined;
+        if (block.kind === "figure" && !figure) return [];
+        return activityText("dialogue", "개념서", "", {
+          kind: "conceptBook",
+          block,
+          ...(figure && { figure }),
+        });
+      }),
     );
     return;
   }
@@ -62,7 +75,7 @@ export async function prependConceptFormat(
         lessonNumber++;
         previousTitle = turn.lessonTitle;
       }
-      return freezeDialogueTurn(
+      const frozen = freezeDialogueTurn(
         {
           ...turn,
           presentation: {
@@ -73,6 +86,11 @@ export async function prependConceptFormat(
         },
         cast,
       );
+      const boardFigure =
+        turn.kind === "board" && turn.figure
+          ? conceptFormat.figures[turn.figure]
+          : undefined;
+      return boardFigure ? { ...frozen, boardFigure } : frozen;
     });
     section.blocks.unshift({
       blockId: randomUUID(),
@@ -103,11 +121,16 @@ export async function prependConceptFormat(
           }
         : undefined;
     if (block.kind === "say") previousRole = block.role;
+    const figure =
+      block.kind === "board" && block.figure
+        ? conceptFormat.figures[block.figure]
+        : undefined;
     return activityText("dialogue", "강의", "", {
       kind: "lecture",
       block,
       lessonStart,
       speaker,
+      ...(figure && { figure }),
     });
   });
   section.blocks.unshift(...blocks);
