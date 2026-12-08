@@ -5167,11 +5167,14 @@ def _curve_graph(spec: Mapping[str, Any]) -> str:
 def _solid_row(spec: Mapping[str, Any]) -> str:
     """Shared-scale composition of 1–4 panels, each {title?,items:[{kind,...}]}.
 
-    Use cylinder, cone, sphere, cuboid, netCylinder, netCone or revolvePlan in items.
+    Use cylinder, cone, sphere, cuboid, netCylinder, netCone, revolvePlan or circleRow in items.
     A panel may overlay a sphere and a transparent cylinder with matching dimensions.
     Sections, fills and selected dimensions belong to each item. heightGuides links the
     centers of the top and bottom levels for equal-height solids. align is floor (default)
     or center, equalPanels spaces panel axes evenly, and maxWidth is 240–480.
+    circleRow takes {kind:"circleRow",r,gap,fill,coverage}, with 1–6 coverage entries
+    "nearFull", "half" or "empty". r and gap share the solids' scale. Filled circles use
+    rounded pieces with narrow gaps. fill can be blue, yellow, gray or orange.
     See the figure-engine guide for the options accepted by each solid type.
     """
     from elem_solids import render_row

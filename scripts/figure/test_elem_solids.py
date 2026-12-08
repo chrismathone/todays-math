@@ -1,3 +1,5 @@
+from itertools import combinations, pairwise
+from math import hypot, pi
 import re
 import unittest
 from xml.etree import ElementTree
@@ -22,7 +24,81 @@ def solid(kind, **fields):
     return {"kind": kind, **fields}
 
 
+def separated(a, b):
+    for polygon in (a, b):
+        for (x, y), (nx, ny) in pairwise(polygon + polygon[:1]):
+            dx, dy = ny - y, x - nx
+            if dx or dy:
+                left = [px * dx + py * dy for px, py in a]
+                right = [px * dx + py * dy for px, py in b]
+                if max(left) < min(right) or max(right) < min(left):
+                    return True
+    return False
+
+
 class SolidComposition(unittest.TestCase):
+    def test_circle_row_shares_hemisphere_scale_and_shows_partial_coverage(self):
+        root = draw("solidRow", align="center", maxWidth=480, panels=[
+            panel(solid("sphere", r=3, hemisphere=True, fill="orange", topFill="yellow")),
+            panel(solid("circleRow", r=3, gap=1, fill="orange",
+                        coverage=["nearFull", "nearFull", "half", "empty", "empty"])),
+        ])
+        circles = [tag for tag in root.iter() if tag.tag.endswith("circle")]
+        self.assertEqual(len(circles), 5)
+        radius = float(circles[0].get("r"))
+        xs = [float(circle.get("cx")) for circle in circles]
+        ys = [float(circle.get("cy")) for circle in circles]
+        for circle in circles:
+            self.assertEqual(float(circle.get("r")), radius)
+            self.assertEqual(float(circle.get("cy")), ys[0])
+            self.assertEqual(circle.get("fill"), "#ffffff")
+            self.assertIsNone(circle.get("stroke-dasharray"))
+        for x1, x2 in zip(xs, xs[1:]):
+            self.assertAlmostEqual(x2 - x1, radius * (2 + 1 / 3), delta=0.02)
+        top, = [tag for tag in root.iter() if tag.get("data-region") == "solid-fill-yellow"]
+        self.assertEqual(float(re.search(r" A ([\d.]+)", top.get("d"))[1]), radius)
+        self.assertFalse(any(tag.tag.endswith("text") for tag in root.iter()))
+
+        # Each Q uses the original convex vertex as its control point. The
+        # polygon through those vertices encloses the rounded peel piece.
+        areas = [0.0] * len(circles)
+        pieces = [[] for _ in circles]
+        for tag in root.iter():
+            path = tag.get("d", "")
+            if " Q " not in path:
+                continue
+            self.assertEqual(tag.get("data-region"), "solid-fill-orange")
+            vertices = [(float(x), float(y)) for x, y in re.findall(r"Q ([\d.]+) ([\d.]+)", path)]
+            inside = [i for i, x in enumerate(xs)
+                      if all(hypot(px - x, py - ys[i]) < radius for px, py in vertices)]
+            self.assertEqual(len(inside), 1)
+            pieces[inside[0]].append(vertices)
+            areas[inside[0]] += abs(sum(x * ny - y * nx for (x, y), (nx, ny) in
+                                        pairwise(vertices + vertices[:1]))) / 2
+        for group in pieces:
+            for a, b in combinations(group, 2):
+                self.assertTrue(separated(a, b))
+        coverage = [area / (pi * radius ** 2) for area in areas]
+        for nearly_full in coverage[:2]:
+            self.assertGreater(nearly_full, 0.80)
+            self.assertLess(nearly_full, 0.95)
+        self.assertGreater(coverage[2], 0.38)
+        self.assertLess(coverage[2], 0.55)
+        self.assertEqual(coverage[3:], [0, 0])
+
+    def test_circle_row_rejects_invalid_gap_fill_coverage_and_unknown_keys(self):
+        base = solid("circleRow", r=3, gap=1, coverage=["half"], fill="orange")
+        for patch, reason in [
+            ({"gap": -1}, "gap"),
+            ({"gap": True}, "gap"),
+            ({"coverage": []}, "coverage"),
+            ({"coverage": ["quarter"]}, "coverage"),
+            ({"fill": "none"}, "fill"),
+            ({"width": 480}, "width"),
+        ]:
+            with self.subTest(patch=patch), self.assertRaisesRegex(ValueError, reason):
+                draw("solidRow", panels=[panel({**base, **patch})])
+
     def test_adjusted_cut_dimensions_keep_height_witnesses_horizontal(self):
         root = draw("cone", r=20, h=9, view={
             "topRadius": 8, "removed": True, "radiusLabel": "near",

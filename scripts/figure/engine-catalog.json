@@ -770,7 +770,7 @@
         "heightGuides",
         "maxWidth"
       ],
-      "help": "Shared-scale composition of 1–4 panels, each {title?,items:[{kind,...}]}.\n\nUse cylinder, cone, sphere, cuboid, netCylinder, netCone or revolvePlan in items.\nA panel may overlay a sphere and a transparent cylinder with matching dimensions.\nSections, fills and selected dimensions belong to each item. heightGuides links the\ncenters of the top and bottom levels for equal-height solids. align is floor (default)\nor center, equalPanels spaces panel axes evenly, and maxWidth is 240–480.\nSee the figure-engine guide for the options accepted by each solid type."
+      "help": "Shared-scale composition of 1–4 panels, each {title?,items:[{kind,...}]}.\n\nUse cylinder, cone, sphere, cuboid, netCylinder, netCone, revolvePlan or circleRow in items.\nA panel may overlay a sphere and a transparent cylinder with matching dimensions.\nSections, fills and selected dimensions belong to each item. heightGuides links the\ncenters of the top and bottom levels for equal-height solids. align is floor (default)\nor center, equalPanels spaces panel axes evenly, and maxWidth is 240–480.\ncircleRow takes {kind:\"circleRow\",r,gap,fill,coverage}, with 1–6 coverage entries\n\"nearFull\", \"half\" or \"empty\". r and gap share the solids' scale. Filled circles use\nrounded pieces with narrow gaps. fill can be blue, yellow, gray or orange.\nSee the figure-engine guide for the options accepted by each solid type."
     },
     "fracBars": {
       "required": [

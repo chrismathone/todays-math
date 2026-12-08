@@ -517,6 +517,12 @@ def _dashed_polyline(
     return "".join(out)
 
 
+def _circle(x, y, radius, fill="none", *, tone=None):
+    tone_attr = f' data-figure-tone="{tone}"' if tone else ""
+    return (f'<circle cx="{_n(x)}" cy="{_n(y)}" r="{_n(radius)}" fill="{fill}" '
+            f'stroke="{INK}" stroke-width="1.4"{tone_attr}/>')
+
+
 def _rect(
     x: float,
     y: float,
@@ -3260,8 +3266,7 @@ def _ball_bag(spec: Mapping[str, Any]) -> str:
             before = (color_index * black + count // 2) // count
             after = ((color_index + 1) * black + count // 2) // count
             fill, tone = (INK, "ball-dark") if after > before else (PAPER, "ball-light")
-            parts.append(f'<circle cx="{_n(cx)}" cy="{_n(cy)}" r="{_n(r)}" fill="{fill}" '
-                         f'stroke="{INK}" stroke-width="1.4" data-figure-tone="{tone}"/>')
+            parts.append(_circle(cx, cy, r, fill, tone=tone))
         index += in_row
     # Width changes the physical size in the textbook; keeping one viewBox preserves the geometry.
     body = "".join(parts)
