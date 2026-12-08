@@ -46,6 +46,7 @@ export interface FreezeTextbookVisualLibraryInput {
   userId: string;
   editionId: string;
   cast?: Partial<TextbookCastSelection>;
+  includeCast?: boolean;
   storyIds?: readonly RestStoryId[];
 }
 
@@ -57,7 +58,11 @@ export type TextbookVisualAssetLoader = (
 async function readBundledVisualAsset(src: string): Promise<Uint8Array> {
   return new Uint8Array(
     await readFile(
-      path.join(process.cwd(), "public/textbook", src.slice("/textbook/".length)),
+      path.join(
+        process.cwd(),
+        "public/textbook",
+        src.slice("/textbook/".length),
+      ),
     ),
   );
 }
@@ -67,14 +72,29 @@ async function readBundledVisualAsset(src: string): Promise<Uint8Array> {
  * then commit or roll back together. All files are validated before the first SQL write.
  * The content ID describes the untouched original PNG, not a cropped expression or public URL.
  */
+type FrozenVisuals = Omit<FrozenTextbookVisualLibrary, "cast"> & {
+  cast?: FrozenTextbookVisualLibrary["cast"];
+};
+
+export function freezeTextbookVisualLibrary(
+  tx: TextbookSql,
+  input: FreezeTextbookVisualLibraryInput & { includeCast?: true },
+  loadAsset?: TextbookVisualAssetLoader,
+): Promise<FrozenTextbookVisualLibrary>;
+export function freezeTextbookVisualLibrary(
+  tx: TextbookSql,
+  input: FreezeTextbookVisualLibraryInput,
+  loadAsset?: TextbookVisualAssetLoader,
+): Promise<FrozenVisuals>;
 export async function freezeTextbookVisualLibrary(
   tx: TextbookSql,
   input: FreezeTextbookVisualLibraryInput,
   loadAsset: TextbookVisualAssetLoader = readBundledVisualAsset,
-): Promise<FrozenTextbookVisualLibrary> {
+): Promise<FrozenVisuals> {
   let cast;
   try {
-    cast = resolveTextbookCast(input.cast);
+    cast =
+      input.includeCast === false ? undefined : resolveTextbookCast(input.cast);
   } catch {
     throw invalid("교재 등장인물 선택이 올바르지 않습니다.");
   }
@@ -85,7 +105,7 @@ export async function freezeTextbookVisualLibrary(
   });
   const identities = [
     ...new Map(
-      Object.values(cast).map((character) => [character.id, character]),
+      Object.values(cast ?? {}).map((character) => [character.id, character]),
     ).values(),
   ];
   const sources = [
@@ -170,7 +190,7 @@ export async function freezeTextbookVisualLibrary(
   });
   return {
     assets: uniqueAssets.map((entry) => entry.ref),
-    cast: {
+    cast: cast && {
       teacher: character(cast.teacher),
       student1: character(cast.student1),
       student2: character(cast.student2),

@@ -4365,6 +4365,42 @@ export const ITEMS: PrintCheckItem[] = [
       "중2-1 «1. 수와 식» 을 대화 켬으로 간편 생성해 «유리수와 소수» 학생용 PDF 1쪽 — 판서 · 첫째 학생(노랑) · 둘째 학생(하늘)이 한 쪽에 다 나온다. 같은 쪽을 컬러 · 흑백으로 한 장씩.",
     changedOn: "2026-12-08",
   },
+  {
+    id: "textbook-concept-lecture",
+    title: "교재 강의형 지면",
+    changed:
+      "교사 설명, 학생 질문, 가운데 수식, 차례 목록과 칠판을 강의 대본으로 배치한다.",
+    look: "A4 100%에서 얼굴과 이름이 왼쪽에 읽히는가. 같은 화자의 이어지는 말에 얼굴이 반복되거나, 학생 말에 말풍선이 있으면 불합격이다. 첫째 노란 선과 둘째 하늘색 선이 구별되고, 가운데 수식과 칠판 제목·본문이 선명해야 한다.",
+    lookFromSource: true,
+    evidence: ["src/lib/textbook/render/blocks/lecture.ts"],
+    needs: "중1 소수와 거듭제곱 강의형 본문이 있는 A4 지면.",
+    status: "대기",
+    changedOn: "2026-12-08",
+  },
+  {
+    id: "textbook-concept-book",
+    title: "교재 개념서형 지면",
+    changed:
+      "번호 머리, 정의 상자, 참고, 보기, 예제와 풀이를 개념서 지면으로 배치한다.",
+    look: "A4 100%에서 번호와 제목이 한 줄에 서고, 정의 상자와 › 참고가 구별되는가. 보기 표시와 예제·풀이가 한눈에 구별되어야 한다. 번호 머리가 앞 쪽 끝에 홀로 남거나 예제 상자가 잘리면 불합격이다.",
+    lookFromSource: true,
+    evidence: ["src/lib/textbook/render/blocks/conceptBook.ts"],
+    needs: "중1 소수와 거듭제곱 개념서형 본문이 있는 A4 지면.",
+    status: "대기",
+    changedOn: "2026-12-08",
+  },
+  {
+    id: "textbook-concept-sieve",
+    title: "에라토스테네스의 체 그림",
+    changed:
+      "열 칸씩 숫자를 놓고 소수는 강조하며 1과 합성수는 지운 표기로 나타낸다.",
+    look: "A4 100%에서 1~30이 열 칸씩 세 줄에 놓이고 2·3·5·7·11·13·17·19·23·29가 남는가. 흑백에서도 지운 수와 남긴 수를 구별할 수 있어야 한다. 숫자나 캡션이 잘리면 불합격이다.",
+    lookFromSource: true,
+    evidence: ["src/lib/textbook/render/blocks/conceptBook.ts"],
+    needs: "30까지 들어 있는 체 그림과 캡션이 있는 중1 개념서형 지면.",
+    status: "대기",
+    changedOn: "2026-12-08",
+  },
 ];
 
 /** 한 번에 다 보려면 어떤 시험지를 뽑아야 하나. */

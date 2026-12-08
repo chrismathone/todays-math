@@ -282,7 +282,8 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     // 165: prompt-negation-bold-20261208 — 발문 부정어 굵은 밑줄(수학 · 영어 한 규칙 `lib/promptNegation.ts`).
     // 166: english-extract-choices-scores-20261208 — 영어 «문제 추출» ④ 보기 번호 배치 · 배점(수학과 같은 함수).
     // 167: textbook-dialogue-chalkboard-sky-student — 교재 개념 대화의 칠판 판서 · 둘째 학생 하늘색 말풍선(2026-12-08).
-    expect(ITEMS.length).toBe(167);
+    // 168–170: textbook-concept-lecture/book/sieve — 새 개념 형식과 체 그림.
+    expect(ITEMS.length).toBe(170);
     expect(ITEMS).toContainEqual(
       expect.objectContaining({
         id: "concept-blank-pick-20261112",

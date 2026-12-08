@@ -44,7 +44,11 @@ export function appendFrontMatter(ctx: QuickCreateAssembly): void {
       addSection(
         "학습 안내",
         "auto-learning-guide",
-        selectedLearningGuide(components, questionModes.has(true)),
+        selectedLearningGuide(
+          components,
+          questionModes.has(true),
+          ctx.input.conceptFormat,
+        ),
       );
     if (components.learningPlan) {
       const blocks = [];

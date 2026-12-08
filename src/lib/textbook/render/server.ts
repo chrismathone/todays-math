@@ -188,9 +188,8 @@ async function measure(page: Page): Promise<BlockMeasurement[]> {
           const frame = child.matches("img[data-textbook-portrait-atlas]")
             ? child.parentElement
             : null;
-          const speaker = frame?.closest<HTMLElement>(
-            ".tb-dialogue-atlas[data-speaker-id]",
-          )?.dataset.speakerId;
+          const speaker =
+            frame?.closest<HTMLElement>("[data-speaker-id]")?.dataset.speakerId;
           const visible =
             frame?.matches(".tb-portrait-frame") &&
             speaker &&
@@ -263,9 +262,9 @@ export async function validateRenderedPages(
             const frame = child.matches("img[data-textbook-portrait-atlas]")
               ? child.parentElement
               : null;
-            const speaker = frame?.closest<HTMLElement>(
-              ".tb-dialogue-atlas[data-speaker-id]",
-            )?.dataset.speakerId;
+            const speaker =
+              frame?.closest<HTMLElement>("[data-speaker-id]")?.dataset
+                .speakerId;
             const visible =
               frame?.matches(".tb-portrait-frame") &&
               speaker &&

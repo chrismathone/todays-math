@@ -1,0 +1,20 @@
+export const TEXTBOOK_CONCEPT_FORMAT_PALETTE = `
+:where(.tb-paper,.tb-measure){
+  --tb-format-ink:#263d32;
+  --tb-format-secondary:#3e5448;
+  --tb-format-muted:#657c70;
+  --tb-format-accent:#436961;
+  --tb-format-edge:#cfdcc6;
+  --tb-format-paper:#fff;
+  --tb-format-definition:#eef3ec;
+  --tb-format-student1-line:#f1dc8a;
+  --tb-format-student2-line:#bcd6e8;
+  --tb-format-board-bg:#2e4a3b;
+  --tb-format-board-ink:#f4f2e8;
+  --tb-format-board-title:#f3dd8a;
+  --tb-format-board-frame:#9a7550;
+  --tb-format-solution-ink:#796825;
+  --tb-format-solution-line:#e3d38f;
+  --tb-format-sieve-crossed:#6c7c73;
+}
+`;
