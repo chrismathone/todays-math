@@ -3388,6 +3388,306 @@
           "markdown": "밑변이 $7$, 빗변이 $25$인 직각삼각형을 그리면 높이는 $\\sqrt{25^2-7^2}=24$예요. 그래서 $\\sin A=\\frac{24}{25}$이고, $\\angle B$에서는 높이와 밑변이 바뀌니 $\\tan B=\\frac{7}{24}$예요. 세 변을 $3$배로 늘여도 닮음이라 $\\sin A$는 $\\frac{24}{25}$ 그대로예요."
         }
       ]
+    },
+    "04-03": {
+      "sectionSha256": "87d73ffbc803a8ca03ad22fc1831238710405d42f377762306296fb02d13aefe",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "최댓값과 최솟값은 무엇일까?",
+          "covers": [],
+          "markdown": "지난 시간에 $y=-2(x+2)^2+2$에서 $-2(x+2)^2$은 $0$ 이하라 $y$의 값은 $2$보다 클 수 없다고 했지. 판서는 이 그래프와 $y=(x-5)^2-3$의 그래프를 한 좌표평면에 그린 거야. 두 그래프에서 $y$의 값이 어떻게 되는지 말해 볼래?"
+        },
+        {
+          "turnId": 2,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "최댓값과 최솟값은 무엇일까?",
+          "covers": [],
+          "markdown": "**이차함수의 최댓값과 최솟값**\n\n$y=-2(x+2)^2+2$, $y=(x-5)^2-3$의 그래프",
+          "figure": "f1"
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "최댓값과 최솟값은 무엇일까?",
+          "covers": [],
+          "markdown": "$y=-2(x+2)^2+2$는 $x=-2$일 때 $y$의 값이 $2$가 되고 그보다 커지지 않아요. $y=(x-5)^2-3$은 아래로 볼록하니까 반대로 가장 작은 값이 있을 것 같아요."
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "최댓값과 최솟값은 무엇일까?",
+          "covers": [
+            "m3-04-03-c1",
+            "m3-04-03-c2",
+            "m3-04-03-xc2",
+            "m3-04-03-xc14"
+          ],
+          "markdown": "맞아. 함수의 함숫값 가운데 가장 큰 값을 그 함수의 **최댓값**, 가장 작은 값을 **최솟값**이라고 해. $y=-2(x+2)^2+2$는 함숫값이 모두 $2$ 이하이고 $x=-2$일 때 실제로 $2$가 되니 최댓값은 $2$야. 모두 그 수 이하이고 실제로 그 수가 되는 $x$의 값이 있어야 최댓값이지. $x$의 범위가 실수 전체일 때 위로 볼록한 포물선은 꼭짓점이 가장 높은 점이라 꼭짓점의 $y$좌표가 최댓값이야."
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "최댓값과 최솟값은 무엇일까?",
+          "covers": [],
+          "markdown": "그럼 $y=(x-5)^2-3$은 꼭짓점이 가장 낮은 점이니까 최솟값은 $5$인가요?"
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "최댓값과 최솟값은 무엇일까?",
+          "covers": [
+            "m3-04-03-o1",
+            "m3-04-03-xc5",
+            "m3-04-03-xc1",
+            "m3-04-03-xc6",
+            "m3-04-03-a1"
+          ],
+          "markdown": "$5$는 꼭짓점의 $x$좌표야. $(x-5)^2$은 $0$ 이상이라 $y$는 $-3$ 이상이고, $x=5$일 때 $(x-5)^2$이 $0$이 되어 $y=-3$이야. 그래서 최솟값은 $-3$이고, 그 값을 갖게 하는 $x$의 값이 $5$야. 최솟값은 함숫값, 곧 가장 낮은 점의 $y$좌표이고 함숫값은 모두 최솟값 이상이지."
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "최댓값과 최솟값은 무엇일까?",
+          "covers": [],
+          "markdown": "$y=(x-5)^2-3$의 최댓값은 얼마예요?"
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "최댓값과 최솟값은 무엇일까?",
+          "covers": [
+            "m3-04-03-c4",
+            "m3-04-03-xo2",
+            "m3-04-03-xc8"
+          ],
+          "markdown": "없어. $x$의 범위가 실수 전체일 때 $x$가 $5$에서 멀어질수록 $y$의 값은 끝없이 커져. $x=105$이면 $y=9997$인 것처럼, 어떤 수를 최댓값이라고 해도 그보다 큰 함숫값이 있지. 아래로 볼록한 그래프는 위로 끝없이 올라가니 최댓값이 없고, 같은 까닭으로 위로 볼록한 $y=-2(x+2)^2+2$는 아래로 끝없이 내려가 최솟값이 없어. 그래서 $x$의 범위가 실수 전체이면 이차함수는 최댓값과 최솟값 가운데 하나만 가져."
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "최댓값과 최솟값은 무엇일까?",
+          "covers": [],
+          "markdown": "식이 $y=a(x-p)^2+q$ 꼴이면 바로 알 수 있겠네요?"
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "최댓값과 최솟값은 무엇일까?",
+          "covers": [
+            "m3-04-03-c3",
+            "m3-04-03-xc7"
+          ],
+          "markdown": "그래. $x$의 범위가 실수 전체일 때 $y=a(x-p)^2+q$ ($a\\neq0$)에서 $(x-p)^2$은 $0$ 이상이고 $x=p$일 때만 $0$이야. 그래서 $a>0$이면 $y$는 $q$ 이상이라 $x=p$에서 최솟값 $q$를 갖고, $a<0$이면 $y$는 $q$ 이하라 $x=p$에서 최댓값 $q$를 가져."
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "일반형으로 주어진 이차함수의 최댓값과 최솟값은?",
+          "covers": [],
+          "markdown": "이번엔 $y=-x^2-8x-10$처럼 일반형으로 주어진 이차함수를 보자. 최댓값이 있을까?"
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "일반형으로 주어진 이차함수의 최댓값과 최솟값은?",
+          "covers": [],
+          "markdown": "$x^2$의 계수가 음수라 위로 볼록하니까 최댓값이 있어요. 상수항 $-10$이 최댓값인가요?"
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "일반형으로 주어진 이차함수의 최댓값과 최솟값은?",
+          "covers": [
+            "m3-04-03-c5",
+            "m3-04-03-a2"
+          ],
+          "markdown": "상수항 $-10$은 $x=0$일 때의 함숫값일 뿐이야. 일반형은 표준형으로 고친 뒤 꼭짓점의 $y$좌표를 읽어. $x^2$의 계수 $-1$로 앞의 두 항을 묶고, 괄호 안에서 $8$의 절반의 제곱 $16$을 더하고 빼. 괄호 안에서 뺀 $16$은 밖으로 나오면서 $-1$이 곱해지니 부호에 조심해."
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "example",
+          "lessonTitle": "일반형으로 주어진 이차함수의 최댓값과 최솟값은?",
+          "covers": [],
+          "markdown": "$y=-(x^2+8x+16-16)-10=-(x+4)^2+16-10=-(x+4)^2+6$이에요. 그럼 최댓값은 $6$이에요."
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "일반형으로 주어진 이차함수의 최댓값과 최솟값은?",
+          "covers": [],
+          "markdown": "그 최댓값은 $x=4$일 때 갖는 거죠?"
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "일반형으로 주어진 이차함수의 최댓값과 최솟값은?",
+          "covers": [
+            "m3-04-03-o2",
+            "m3-04-03-c5"
+          ],
+          "markdown": "괄호 안이 $0$이 되는 $x$를 찾아야 해. $x+4=0$이니 $x=-4$에서 최댓값 $6$을 가져. $x=4$를 넣으면 $-(4+4)^2+6=-58$이야. 정리하면 $x$의 범위가 실수 전체일 때, 일반형은 표준형으로 고쳐 꼭짓점의 $y$좌표를 읽고, 그 값은 이차항의 계수가 음수이면 최댓값, 양수이면 최솟값이야."
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "일반형으로 주어진 이차함수의 최댓값과 최솟값은?",
+          "covers": [],
+          "markdown": "아래로 볼록할 때도 상수항이 최솟값은 아니겠네요?"
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "일반형으로 주어진 이차함수의 최댓값과 최솟값은?",
+          "covers": [
+            "m3-04-03-o3",
+            "m3-04-03-xc10"
+          ],
+          "markdown": "그래. 처음의 $y=(x-5)^2-3$을 전개하면 $y=x^2-10x+22$라 상수항은 $22$인데 최솟값은 $-3$이야. $a>0$일 때 $y=ax^2+bx+c$에서 $c$는 $x=0$일 때의 함숫값이고 최솟값은 모든 함숫값보다 작거나 같아. $x$의 범위가 실수 전체이면 $x=0$도 그 범위에 들어 있으니, 최솟값은 $c$보다 클 수 없어. 꼭짓점의 $x$좌표가 $0$일 때만 둘이 같지."
+        },
+        {
+          "turnId": 19,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "최댓값과 최솟값을 어디에 쓸까?",
+          "covers": [],
+          "markdown": "**최댓값 · 최솟값의 활용**\n\n길이 $28\\,\\mathrm{cm}$인 철사를 남김없이 구부려 만든 직사각형\n\n가로 $x\\,\\mathrm{cm}$",
+          "figure": "f2"
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "최댓값과 최솟값을 어디에 쓸까?",
+          "covers": [],
+          "markdown": "판서의 직사각형은 둘레가 철사의 길이와 같고, 가로만 $x\\,\\mathrm{cm}$로 적어 두었어. 넓이가 가장 크려면 가로를 얼마로 해야 할까?"
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "최댓값과 최솟값을 어디에 쓸까?",
+          "covers": [],
+          "markdown": "가로와 세로의 합이 $14\\,\\mathrm{cm}$니까 세로는 $(14-x)\\,\\mathrm{cm}$예요. 가로와 세로는 모두 양수라 $x>0$, $14-x>0$에서 $0<x<14$이고, 넓이를 $y\\,\\mathrm{cm}^2$라 하면 $y=x(14-x)$예요."
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "최댓값과 최솟값을 어디에 쓸까?",
+          "covers": [
+            "m3-04-03-c6"
+          ],
+          "markdown": "좋아. 범위를 먼저 정했으니 이 범위에서 넓이가 가장 큰 $x$를 찾는 거지. 표준형으로 고쳐 볼래?"
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "최댓값과 최솟값을 어디에 쓸까?",
+          "covers": [],
+          "markdown": "$y=-x^2+14x=-(x^2-14x+49-49)=-(x-7)^2+49$예요. 위로 볼록하니까 $x=7$에서 최댓값 $49$를 가져요."
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "최댓값과 최솟값을 어디에 쓸까?",
+          "covers": [
+            "m3-04-03-c6",
+            "m3-04-03-xc17",
+            "m3-04-03-a3"
+          ],
+          "markdown": "맞아. $x=7$은 $0<x<14$ 안에 있어 실제로 될 수 있는 값이니, 가로가 $7\\,\\mathrm{cm}$일 때 넓이가 $49\\,\\mathrm{cm}^2$로 가장 커. 이때 세로도 $14-7=7$이라 정사각형이야. 둘레가 정해진 직사각형은 가로를 $x$로 놓아 넓이를 $x$의 이차함수로 나타내면, 넓이가 가장 클 때 가로와 세로가 같아."
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "최댓값과 최솟값을 어디에 쓸까?",
+          "covers": [],
+          "markdown": "마무리로 $y=x^2-12x+29$의 최댓값과 최솟값을 구하고, 그 값을 갖게 하는 $x$의 값을 까닭과 함께 말해 볼래?"
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "최댓값과 최솟값을 어디에 쓸까?",
+          "covers": [],
+          "markdown": "$y=x^2-12x+36-36+29=(x-6)^2-7$이에요. $x^2$의 계수가 양수라 아래로 볼록하니 $x=6$에서 최솟값 $-7$을 갖고, 위로 끝없이 올라가니 최댓값은 없어요."
+        }
+      ]
     }
   }
 }
