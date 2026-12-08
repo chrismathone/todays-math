@@ -9909,6 +9909,2235 @@
           "markdown": "겉넓이의 비는 $9:25$, 부피의 비는 $27:125$예요. 축도에서는 가로와 세로가 둘 다 줄어서 넓이가 $\\frac{1}{2000^2}=\\frac{1}{4000000}$로 그려져요."
         }
       ]
+    },
+    "04-01": {
+      "sectionSha256": "b6dd7ad292ed5b6a922bd76d79ed3314b99a6577e8d1e9f4c019e4e3cebca624",
+      "blocks": [
+        {
+          "kind": "say",
+          "blockId": "l1",
+          "lessonTitle": "함수의 뜻",
+          "covers": [],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "오늘은 함수가 무엇인지 볼 거야. 빈 물통에 $1$분에 $3\\,\\mathrm{L}$씩 물을 받는다고 하자. 물을 받은 시간을 $x$분($x\\ge0$), 받은 물의 양을 $y\\,\\mathrm{L}$라 하면 $x$가 $1$, $2$, $3$일 때 $y$는 $3$, $6$, $9$이고, 늘 $y=3x$야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l2",
+          "lessonTitle": "함수의 뜻",
+          "covers": [
+            "m2-04-01-c1",
+            "m2-04-01-c2",
+            "m2-04-01-xo7"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "$x$, $y$처럼 정해진 값이 없이 여러 가지 값으로 바뀌는 수를 대신하는 문자를 **변수**라고 해.\n\n물통에서는 $x$의 값을 하나 고르면 그에 따라 $y$의 값이 딱 하나로 정해져. 이럴 때 $y$를 $x$의 **함수**라고 불러. $x$의 값마다 $y$의 값이 하나씩 정해지면 함수야."
+        },
+        {
+          "kind": "board",
+          "blockId": "l3",
+          "lessonTitle": "함수의 뜻",
+          "covers": [],
+          "markdown": "**표로 함수 확인하기**\n\n(가) 자연수 $x$의 약수를 $y$라 할 때\n\n(나) 자연수 $x$의 약수의 개수를 $y$라 할 때",
+          "figure": "f1"
+        },
+        {
+          "kind": "say",
+          "blockId": "l4",
+          "lessonTitle": "함수의 뜻",
+          "covers": [
+            "m2-04-01-c7",
+            "m2-04-01-xc7",
+            "m2-04-01-xo16",
+            "m2-04-01-xo26",
+            "m2-04-01-xc15",
+            "m2-04-01-xc14",
+            "m2-04-01-xo18"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "판서의 (가)는 자연수 $x$의 약수를 $y$로 놓은 표야. $x=6$ 칸에는 $y$의 값이 넷이나 대응해. $x$를 정하면 약수가 정해진다고 해서 함수가 되는 것은 아니야. $x$의 값 하나에 $y$의 값이 둘 이상 나오는 경우가 하나라도 있으면 함수가 아니거든. 여러 $x$를 넣어 보다가 그런 경우를 하나만 찾아도 돼. 그래서 자연수 $x$의 약수 $y$는 $x$의 함수가 아니야.\n\n반면 (나)처럼 약수의 개수를 $y$로 놓으면 $x$마다 개수가 하나로 정해지니까 함수야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l5",
+          "lessonTitle": "함수의 뜻",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "(나)에서는 $x=2$, $3$, $5$일 때 $y$가 모두 $2$예요. 서로 다른 $x$에 같은 $y$가 나오면 함수가 아닌 거 아니에요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l6",
+          "lessonTitle": "함수의 뜻",
+          "covers": [
+            "m2-04-01-o2",
+            "m2-04-01-xc8",
+            "m2-04-01-xo2",
+            "m2-04-01-xc2"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "함수인지는 $x$ 쪽에서 따져. 표에서 $x$마다 $y$가 하나씩만 적혀 있으면 함수이고, 서로 다른 $x$가 같은 $y$로 가도 괜찮아. 표의 $y$의 값이 모두 같더라도 $x$마다 하나씩이면 함수야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l7",
+          "lessonTitle": "함수의 뜻",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "자연수 $x$보다 작은 자연수를 $y$라 하면요? $x$를 정하면 그보다 작은 수가 정해지니까 함수 아닌가요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l8",
+          "lessonTitle": "함수의 뜻",
+          "covers": [
+            "m2-04-01-o3",
+            "m2-04-01-c7",
+            "m2-04-01-xc21",
+            "m2-04-01-xo24"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "$x=4$이면 $y$는 $1$, $2$, $3$으로 셋이야. 또 $x=1$이면 $1$보다 작은 자연수가 없어서 $y$가 하나도 정해지지 않아. $x$의 값 하나에 $y$의 값이 하나도 없을 때도 함수가 아니야.\n\n거꾸로 자연수 $x$보다 큰 자연수 $y$는 끝없이 많아서 역시 함수가 아니야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l9",
+          "lessonTitle": "함수의 뜻",
+          "covers": [
+            "m2-04-01-c6"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "앞 학년에서 배운 정비례와 반비례도 보자. $20\\,\\mathrm{L}$의 물을 $x$명($x$는 자연수)이 똑같이 나누어 가질 때 한 사람이 받는 물의 양을 $y\\,\\mathrm{L}$라 하면 $y=\\frac{20}{x}$이고, $x=4$이면 한 사람이 $5\\,\\mathrm{L}$씩 받아. 반비례 관계지.\n\n$a\\ne0$일 때 정비례 관계 $y=ax$와 반비례 관계 $y=\\frac{a}{x}$($x\\ne0$)는 $x$의 값마다 $y$의 값이 하나씩 정해지니까 모두 함수야. 처음에 본 $y=3x$도 정비례 관계라 함수였어."
+        },
+        {
+          "kind": "say",
+          "blockId": "l10",
+          "lessonTitle": "함숫값과 일차함수",
+          "covers": [
+            "m2-04-01-c5",
+            "m2-04-01-c3",
+            "m2-04-01-o1",
+            "m2-04-01-a1"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "$y$가 $x$의 함수라는 것을 기호로 $y=f(x)$와 같이 나타내. $f$는 함수를 뜻하는 영어 낱말의 첫 글자야.\n\n물이 처음부터 $5\\,\\mathrm{L}$ 들어 있는 물통에 $1$분에 $3\\,\\mathrm{L}$씩 받으면 $x$분($x\\ge0$) 뒤의 물의 양은 $f(x)=3x+5$야. $4$분 뒤의 물의 양은 $f(4)$로 나타내. $f(4)$는 $f$와 $4$를 곱한 값이 아니라 $x=4$에 대응하는 $y$의 값을 가리키는 기호야. 이처럼 $x$의 값 하나에 대응하여 정해지는 $y$의 값을 **함숫값**이라고 해."
+        },
+        {
+          "kind": "math",
+          "blockId": "l11",
+          "lessonTitle": "함숫값과 일차함수",
+          "covers": [],
+          "lines": [
+            "$f(4)=3\\times4+5=17$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l12",
+          "lessonTitle": "함숫값과 일차함수",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "$f(a+1)$은 $x$ 자리에 $a+1$을 넣어서 $3a+1+5$, 곧 $3a+6$인가요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l13",
+          "lessonTitle": "함숫값과 일차함수",
+          "covers": [
+            "m2-04-01-xc3",
+            "m2-04-01-xo21"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "$x$를 모두 $a+1$로 바꾸되 괄호를 쳐서 넣어야 해. $3$은 $a+1$ 전체에 곱해지거든. 넣는 값이 음수이거나 식이면 괄호부터 쳐. 물통에서는 $a+1$분 뒤의 물의 양이니 $a+1\\ge0$, 곧 $a\\ge-1$일 때 뜻이 있어."
+        },
+        {
+          "kind": "math",
+          "blockId": "l14",
+          "lessonTitle": "함숫값과 일차함수",
+          "covers": [],
+          "lines": [
+            "$f(a+1)=3(a+1)+5=3a+8$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l15",
+          "lessonTitle": "함숫값과 일차함수",
+          "covers": [
+            "m2-04-01-xc10",
+            "m2-04-01-a3",
+            "m2-04-01-xc16",
+            "m2-04-01-xo19"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "이 물통처럼 일차함수의 식이 주어져 있으면, 거꾸로 식을 주어진 함숫값과 같게 놓고 풀어 범위에 맞는 $x$의 값을 찾을 수 있어. 물의 양이 $20\\,\\mathrm{L}$가 되는 때는 $f(k)=20$인 $k$야. 여기서 $20$은 함숫값이고 $k$는 $x$의 값이야. 방정식 $3k+5=20$을 풀면 $3k=15$, $k=5$야. 시간이라 $k\\ge0$이어야 하는데 $k=5$는 맞으니까 $5$분 뒤야.\n\n$1$분에 받는 양을 모른다고 해 보자. $f(x)=ax+5$이고 $f(4)=17$이면 $4a+5=17$에서 $a=3$이야. 모르는 것이 $a$ 하나라서 조건 하나로 일차방정식을 풀어 정할 수 있어. 다만 그 조건은 $0$이 아닌 $x$에서의 함숫값이어야 해. $f(0)=5$는 $a$가 무엇이든 성립해서 $a$를 정하지 못하거든.\n\n처음 물의 양도 몰라서 $f(x)=ax+b$이면 서로 다른 두 $x$의 값에서의 함숫값이 있어야 해. 등식 두 개로 $a$, $b$를 정하거든. $f(0)=5$, $f(4)=17$이라 하면 $x=0$을 넣을 때 $ax$가 $0$이 되어 언제나 $f(0)=b$이니까 $b=5$이고, $4a+5=17$에서 $a=3$이야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l16",
+          "lessonTitle": "함숫값과 일차함수",
+          "covers": [],
+          "lines": [
+            "$3k+5=20$, $3k=15$, $k=5$",
+            "$4a+5=17$, $a=3$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l17",
+          "lessonTitle": "함숫값과 일차함수",
+          "covers": [
+            "m2-04-01-c4",
+            "m2-04-01-xc4",
+            "m2-04-01-a2",
+            "m2-04-01-c8",
+            "m2-04-01-xc13"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "$f(x)=3x+5$처럼 $y$가 $x$에 대한 일차식 $y=ax+b$($a$, $b$는 상수, $a\\ne0$)로 나타나는 함수를 **일차함수**라고 해. 처음에 본 $y=3x$도 상수항이 $0$인 일차함수야. 하지만 $y=\\frac{20}{x}$은 함수이긴 해도 $x$가 분모에 있어서 일차함수가 아니야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l18",
+          "lessonTitle": "함숫값과 일차함수",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "$y=3(x+2)-3x$는 $x$가 들어 있으니까 일차함수 아닌가요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l19",
+          "lessonTitle": "함숫값과 일차함수",
+          "covers": [
+            "m2-04-01-xc12",
+            "m2-04-01-xo8",
+            "m2-04-01-c8",
+            "m2-04-01-o4"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "식을 먼저 정리해야 해. $y=6$이 되어 $x$가 사라지니까 일차식이 아니고, 일차함수도 아니야. 반대로 $y=x(x+3)-x^2$은 $x^2$이 보여도 정리하면 $y=3x$라서 일차함수야. 판별은 정리한 다음에 해."
+        },
+        {
+          "kind": "math",
+          "blockId": "l20",
+          "lessonTitle": "함숫값과 일차함수",
+          "covers": [],
+          "lines": [
+            "$3(x+2)-3x=6$",
+            "$x(x+3)-x^2=3x$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l21",
+          "lessonTitle": "함숫값과 일차함수",
+          "covers": [
+            "m2-04-01-a4",
+            "m2-04-01-xc17"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "계수에 문자가 들어 있을 때도 같아. $y=(a-4)x^2+5x-2$가 $x$에 대한 일차함수가 되려면 $x^2$항이 남으면 안 되니까 $a-4=0$, $a=4$여야 해. 그러면 $y=5x-2$이고, $x$의 계수 $5$가 $0$이 아니라서 일차함수야. $x^2$의 계수는 $0$이고 $x$의 계수는 $0$이 아니어야 하지."
+        },
+        {
+          "kind": "say",
+          "blockId": "l22",
+          "lessonTitle": "함숫값과 일차함수",
+          "covers": [],
+          "role": "teacher",
+          "expression": "question",
+          "markdown": "마지막으로, 한 묶음에 $6$자루인 연필 $x$묶음($x$는 자연수)과 낱개 $4$자루를 합한 연필의 수를 $f(x)$자루라 하자. $f(x)$가 일차함수인지 말하고 $f(5)$를 구해 볼래?",
+          "purpose": "check-question"
+        },
+        {
+          "kind": "say",
+          "blockId": "l23",
+          "lessonTitle": "함숫값과 일차함수",
+          "covers": [],
+          "role": "student1",
+          "expression": "aha",
+          "markdown": "$f(x)=6x+4$로 $x$에 대한 일차식이니까 일차함수예요. $f(5)=6\\times5+4=34$라서 $34$자루예요.",
+          "purpose": "check-answer"
+        }
+      ]
+    },
+    "04-03": {
+      "sectionSha256": "8c4b29d1a21776d90358980ddfcb49a425f62eb56138af3b8a2121254a328f1e",
+      "blocks": [
+        {
+          "kind": "board",
+          "blockId": "l1",
+          "lessonTitle": "기울기",
+          "covers": [],
+          "markdown": "**기울기**\n\n$y=-\\frac{3}{4}x+2$의 그래프 위의 두 점\n\n$(0,\\ 2)$에서 $(4,\\ -1)$로",
+          "figure": "f1"
+        },
+        {
+          "kind": "say",
+          "blockId": "l2",
+          "lessonTitle": "기울기",
+          "covers": [],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "오늘은 일차함수의 그래프가 얼마나 기울어졌는지를 수 하나로 나타내 볼 거야.\n\n판서의 그림에서 $y=-\\frac{3}{4}x+2$의 그래프 위의 점 $(0,\\ 2)$를 떠나 점 $(4,\\ -1)$까지 가 보자. $x$의 값은 $0$에서 $4$로, $y$의 값은 $2$에서 $-1$로 바뀌었어. 이렇게 바뀔 때 늘어난 양을 증가량이라고 불러."
+        },
+        {
+          "kind": "say",
+          "blockId": "l3",
+          "lessonTitle": "기울기",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "$y$는 오히려 $3$ 줄었는데, 그것도 증가량이라고 하나요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l4",
+          "lessonTitle": "기울기",
+          "covers": [
+            "m2-04-03-xc1",
+            "m2-04-03-xc2",
+            "m2-04-03-xc6",
+            "m2-04-03-c1"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "줄어든 것도 증가량으로 나타낼 수 있어. 증가량은 언제나 나중 값에서 처음 값을 빼서 구해. $x$의 증가량은 $4-0=4$이고, $y$의 증가량은 $-1-2=-3$이야. $3$만큼 줄어든 것을 증가량 $-3$으로 나타낸 거지. 그림에서 눈금을 세어 봐도 오른쪽으로 $4$칸, 아래로 $3$칸이야.\n\n이제 $y$의 증가량을 $x$의 증가량으로 나눠 봐. $x$가 늘어난 만큼에 견주어 $y$가 얼마나 늘었는지 나타내는 이 비율이 일차함수 그래프의 기울기야. 나누는 수이니 $x$의 증가량이 $0$이 아니게, $x$좌표가 다른 두 점을 골라."
+        },
+        {
+          "kind": "math",
+          "blockId": "l5",
+          "lessonTitle": "기울기",
+          "covers": [
+            "m2-04-03-c1"
+          ],
+          "lines": [
+            "(기울기)$=\\frac{(y\\text{의 증가량})}{(x\\text{의 증가량})}$",
+            "$\\frac{-3}{4}=-\\frac{3}{4}$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l6",
+          "lessonTitle": "기울기",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "$x$의 증가량을 $y$의 증가량으로 나누어 $\\frac{4}{-3}$으로 해도 되나요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l7",
+          "lessonTitle": "기울기",
+          "covers": [
+            "m2-04-03-o3",
+            "m2-04-03-c2",
+            "m2-04-03-c4",
+            "m2-04-03-a1",
+            "m2-04-03-xc19"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "거꾸로야. 기울기는 $x$가 늘 때 $y$가 얼마나 바뀌는지를 재는 수라서 $y$의 증가량이 분자에, $x$의 증가량이 분모에 와. $\\frac{4}{-3}=-\\frac{4}{3}$은 $-\\frac{3}{4}$와 다른 수야.\n\n그런데 $-\\frac{3}{4}$는 식에서 $x$ 앞에 곱해진 수와 같지? 일차함수 $y=ax+b$($a\\neq0$)의 그래프에서 기울기는 언제나 일정하고, 그 값은 $x$의 계수 $a$야. $x$가 $0$에서 $1$로 $1$만큼 늘면 $y$는 $2$에서 $\\frac{5}{4}$로 바뀌어서 $y$의 증가량이 $\\frac{5}{4}-2=-\\frac{3}{4}$이야. 곧 $x$가 $1$ 늘 때마다 $y$는 $a$만큼 늘어나고, 여기처럼 $a$가 음수이면 그 절댓값 $\\frac{3}{4}$만큼 줄어들어. 일차함수는 $x$의 증가량이 같으면 $y$의 증가량도 늘 같아서 기울기가 어디서나 일정하고, 그래서 그래프가 직선이야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l8",
+          "lessonTitle": "기울기",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "식 끝에 있는 $2$를 기울기로 읽으면 안 되나요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l9",
+          "lessonTitle": "기울기",
+          "covers": [
+            "m2-04-03-o1",
+            "m2-04-03-xc7",
+            "m2-04-03-xo1",
+            "m2-04-03-xc9",
+            "m2-04-03-c5",
+            "m2-04-03-a2"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "$2$는 $x=0$일 때의 $y$의 값, 곧 $y$절편이야. $y=ax+b$에서 기울기는 $a$, $y$절편은 $b$라서 둘을 바꾸어 읽으면 안 돼. 그리고 일차함수는 $x$의 계수가 $0$이 아니니까 기울기가 $0$인 직선은 일차함수의 그래프가 될 수 없어.\n\n기울기를 알면 $x$가 얼마만큼 늘 때 $y$가 얼마나 바뀌는지 바로 구할 수 있어. $y$의 증가량은 $x$의 증가량에 기울기를 곱한 값이야. 이 그래프에서 $x$가 $12$만큼 늘면 $y$의 증가량은 $-\\frac{3}{4}\\times12=-9$라서 $y$는 $9$만큼 줄어. 기울기가 음수이면 $x$가 늘 때 $y$가 줄어드니까 $y$의 증가량을 음수로 계산하는 거야.\n\n그렇다고 $x$가 줄 때 $y$도 주는 것은 아니야. $x$가 $4$에서 $-4$로 줄면 $x$의 증가량은 $-4-4=-8$이고 $y$의 증가량은 $-\\frac{3}{4}\\times(-8)=6$이라 $y$는 $-1$에서 $5$로 늘어. 기울기가 음수이면 $y$의 증가량은 $x$의 증가량과 부호가 반대야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l10",
+          "lessonTitle": "기울기",
+          "covers": [
+            "m2-04-03-xc9",
+            "m2-04-03-a2"
+          ],
+          "lines": [
+            "$-\\frac{3}{4}\\times12=-9$",
+            "$-4-4=-8$",
+            "$-\\frac{3}{4}\\times(-8)=6$"
+          ]
+        },
+        {
+          "kind": "board",
+          "blockId": "l11",
+          "lessonTitle": "기울기와 $y$절편으로 그래프 그리기",
+          "covers": [],
+          "markdown": "**기울기와 $y$절편으로 그래프 그리기**\n\n$y=-3x+4$\n\n기울기 $-3$, $y$절편 $4$",
+          "figure": "f2"
+        },
+        {
+          "kind": "say",
+          "blockId": "l12",
+          "lessonTitle": "기울기와 $y$절편으로 그래프 그리기",
+          "covers": [
+            "m2-04-03-c6",
+            "m2-04-03-xc10"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "기울기와 $y$절편을 알면 그래프를 바로 그릴 수 있어. 판서의 그림을 보자. 먼저 $y$절편이 $4$이니 $y$축 위의 점 $(0,\\ 4)$를 찍어. 기울기가 $-3$이니 그 점에서 오른쪽으로 $1$ 가면 $y$는 $3$만큼 줄어. 그래서 아래로 $3$ 옮긴 점 $(1,\\ 1)$을 하나 더 찍고, 두 점을 지나는 직선을 그어.\n\n기울기가 분수이면 오른쪽으로 $1$ 가서 옮기기가 어려우니 기울기를 분모가 자연수인 분수로 보고 분모만큼 오른쪽으로 가. 기울기가 $\\frac{p}{q}$($q$는 자연수)이면 오른쪽으로 $q$만큼 갈 때 $y$의 증가량이 $\\frac{p}{q}\\times q=p$이니까 $y$좌표에 $p$를 더한 점을 찍어. 음수이면 $-\\frac{3}{4}=\\frac{-3}{4}$처럼 부호를 분자에 붙여. $y=-\\frac{3}{4}x+2$라면 $(0,\\ 2)$에서 오른쪽으로 $4$ 갈 때 $y$의 증가량이 $-\\frac{3}{4}\\times4=-3$이니까 아래로 $3$ 옮긴 $(4,\\ -1)$을 찍으면 돼. 첫 판서의 그림이 바로 그 모양이야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l13",
+          "lessonTitle": "기울기와 $y$절편으로 그래프 그리기",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "분자가 $3$이니까 오른쪽으로 $3$, 아래로 $4$ 가면 안 되나요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l14",
+          "lessonTitle": "기울기와 $y$절편으로 그래프 그리기",
+          "covers": [
+            "m2-04-03-xo11"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "오른쪽으로 가는 양은 $x$의 증가량이라 분모 $4$가 맡아. 오른쪽으로 $3$ 가면 $y$의 증가량은 $-\\frac{3}{4}\\times3=-\\frac{9}{4}$라서 아래로 $4$가 아니야. 오른쪽으로 $4$, 아래로 $3$이 맞아."
+        },
+        {
+          "kind": "steps",
+          "blockId": "l15",
+          "lessonTitle": "기울기와 $y$절편으로 그래프 그리기",
+          "covers": [
+            "m2-04-03-c6",
+            "m2-04-03-xc10"
+          ],
+          "items": [
+            "$y$절편으로 $y$축 위의 점을 찍는다.",
+            "그 점에서 오른쪽으로 $1$(기울기가 분수이면 분모가 자연수인 분수로 보고 분모만큼) 간다.",
+            "기울기에 오른쪽으로 간 거리를 곱한 $y$의 증가량만큼 위로, 증가량이 음수이면 그 절댓값만큼 아래로 옮겨 점을 하나 더 찍는다.",
+            "두 점을 직선으로 잇는다."
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l16",
+          "lessonTitle": "두 점으로 기울기 구하기",
+          "covers": [
+            "m2-04-03-c3"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "이번엔 식은 모르고 직선이 지나는 두 점만 알 때야. 두 점 $(-3,\\ 4)$, $(3,\\ 1)$을 지나는 직선의 기울기를 구해 보자. $x$의 증가량은 $3-(-3)=6$이고 $y$의 증가량은 $1-4=-3$이야. 두 점의 $x$좌표가 다르면 이렇게 $y$좌표의 차를 $x$좌표의 차로 나누어 기울기를 구해. $x$좌표가 같으면 분모가 $0$이 되니 이 방법을 쓸 수 없어."
+        },
+        {
+          "kind": "math",
+          "blockId": "l17",
+          "lessonTitle": "두 점으로 기울기 구하기",
+          "covers": [
+            "m2-04-03-c3"
+          ],
+          "lines": [
+            "$3-(-3)=6$, $1-4=-3$",
+            "$\\frac{-3}{6}=-\\frac{1}{2}$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l18",
+          "lessonTitle": "두 점으로 기울기 구하기",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "$\\frac{1-4}{-3-3}$으로 계산하면 $\\frac{1}{2}$이 나오는데요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l19",
+          "lessonTitle": "두 점으로 기울기 구하기",
+          "covers": [
+            "m2-04-03-xc12",
+            "m2-04-03-xo14",
+            "m2-04-03-a3",
+            "m2-04-03-o2"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "분자는 $(3,\\ 1)$에서 $(-3,\\ 4)$의 값을 뺐는데 분모는 거꾸로 뺐어. $y$좌표의 차와 $x$좌표의 차는 같은 출발점에서 같은 도착점까지의 변화라서 같은 차례로 빼야 해.\n\n두 차례를 함께 바꾸는 것은 괜찮아. 분자와 분모에 각각 $-1$을 곱한 꼴이라 나눈 값이 그대로거든."
+        },
+        {
+          "kind": "math",
+          "blockId": "l20",
+          "lessonTitle": "두 점으로 기울기 구하기",
+          "covers": [
+            "m2-04-03-o2"
+          ],
+          "lines": [
+            "$\\frac{4-1}{-3-3}=\\frac{3}{-6}=-\\frac{1}{2}$"
+          ]
+        },
+        {
+          "kind": "board",
+          "blockId": "l21",
+          "lessonTitle": "두 점으로 기울기 구하기",
+          "covers": [],
+          "markdown": "**세 점이 한 직선 위에 있을 조건**\n\n한 직선 위의 세 점 $(-3,\\ 4)$, $(-1,\\ 3)$, $(3,\\ 1)$",
+          "figure": "f3"
+        },
+        {
+          "kind": "say",
+          "blockId": "l22",
+          "lessonTitle": "두 점으로 기울기 구하기",
+          "covers": [
+            "m2-04-03-o4",
+            "m2-04-03-xo9",
+            "m2-04-03-c7",
+            "m2-04-03-xo25"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "판서의 그림처럼 이 직선은 점 $(-1,\\ 3)$도 지나. 다른 두 점을 고르면 기울기가 달라질 것 같지만 그렇지 않아. $(-3,\\ 4)$와 $(-1,\\ 3)$으로 구하면 $\\frac{3-4}{-1-(-3)}=\\frac{-1}{2}$, $(-1,\\ 3)$과 $(3,\\ 1)$로 구하면 $\\frac{1-3}{3-(-1)}=\\frac{-2}{4}$로 둘 다 $-\\frac{1}{2}$이야. 이 직선처럼 $x$좌표가 서로 다른 두 점을 고를 수 있는 직선에서는 어느 두 점을 골라도 기울기가 같아. $x$좌표가 같은 두 점은 $x$좌표의 차가 $0$이라 이 비를 구할 수 없어.\n\n그래서 $x$좌표가 서로 다른 세 점이 한 직선 위에 있으면 어느 두 점으로 구한 기울기도 같아. 거꾸로 한 점을 함께 쓰는 두 쌍의 기울기가 같으면, 두 직선이 그 점을 함께 지나고 기울기가 같으니 같은 직선이야. 세 점이 한 직선 위에 있는 거지."
+        },
+        {
+          "kind": "say",
+          "blockId": "l23",
+          "lessonTitle": "두 점으로 기울기 구하기",
+          "covers": [],
+          "role": "teacher",
+          "expression": "question",
+          "markdown": "마지막으로, 세 점 $(-2,\\ 5)$, $(1,\\ -1)$, $(3,\\ k)$가 한 직선 위에 있을 때 $k$의 값을 구해 볼래?",
+          "purpose": "check-question"
+        },
+        {
+          "kind": "say",
+          "blockId": "l24",
+          "lessonTitle": "두 점으로 기울기 구하기",
+          "covers": [
+            "m2-04-03-c7",
+            "m2-04-03-a4"
+          ],
+          "role": "student1",
+          "expression": "aha",
+          "markdown": "$(-2,\\ 5)$와 $(1,\\ -1)$로 구한 기울기는 $\\frac{-1-5}{1-(-2)}=\\frac{-6}{3}=-2$예요. 한 직선 위에 있으니 $(1,\\ -1)$과 $(3,\\ k)$로 구한 기울기도 $-2$라서 $\\frac{k-(-1)}{3-1}=-2$, $k+1=-4$, $k=-5$예요. $(-2,\\ 5)$와 $(3,\\ -5)$로 구해도 $\\frac{-5-5}{3-(-2)}=\\frac{-10}{5}=-2$예요.",
+          "purpose": "check-answer"
+        }
+      ]
+    },
+    "04-05": {
+      "sectionSha256": "0623e14629ed83ae5aeb2c09b2260e6cdf3f52e5b0b753d196007c37686f9d06",
+      "blocks": [
+        {
+          "kind": "say",
+          "blockId": "l1",
+          "lessonTitle": "기울기를 알 때 식 구하기",
+          "covers": [
+            "m2-04-05-xc1",
+            "m2-04-05-c1"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "오늘은 조건에 따라 일차함수의 식을 구하는 방법을 볼 거야.\n\n일차함수의 식은 $y=ax+b$ 꼴이니까 $a$와 $b$, 두 수만 찾으면 정해져. 기울기가 $a$($a\\ne0$), $y$절편이 $b$이면 식은 바로 $y=ax+b$야. 기울기가 $-4$이고 $y$절편이 $2$이면 $y=-4x+2$지."
+        },
+        {
+          "kind": "say",
+          "blockId": "l2",
+          "lessonTitle": "기울기를 알 때 식 구하기",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "$y$절편이 $2$, 기울기가 $-4$니까 $y=2x-4$라고 쓰면 안 돼요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l3",
+          "lessonTitle": "기울기를 알 때 식 구하기",
+          "covers": [
+            "m2-04-05-o1",
+            "m2-04-05-a1"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "자리가 바뀌었어. 기울기는 $x$의 계수 자리에, $y$절편은 상수항 자리에 들어가. $y=2x-4$는 기울기가 $2$인 다른 직선이야.\n\n식의 $-4$는 $x$가 $1$ 늘 때 $y$가 $4$ 준다는 뜻이고, $2$는 그래프가 $y$축과 만나는 점의 $y$좌표야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l4",
+          "lessonTitle": "기울기를 알 때 식 구하기",
+          "covers": [
+            "m2-04-05-c2",
+            "m2-04-05-o2",
+            "m2-04-05-xc10"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "기울기와 한 점이 주어지면 $y$절편을 구해야 해. 기울기가 $3$이고 점 $(-2,\\ 1)$을 지나는 직선은 $y=3x+b$로 놓을 수 있어. 기울기는 이미 아니까 모르는 건 $b$ 하나뿐이고, 점의 좌표를 넣는 건 바로 그 $b$를 구하려는 거야.\n\n점 $(p,\\ q)$를 지나면 $q=ap+b$이니 $b=q-ap$이지. 여기서는 $1-3\\times(-2)=7$이야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l5",
+          "lessonTitle": "기울기를 알 때 식 구하기",
+          "covers": [],
+          "lines": [
+            "$1=3\\times(-2)+b$",
+            "$1=-6+b$",
+            "$b=7$",
+            "$y=3x+7$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l6",
+          "lessonTitle": "기울기를 알 때 식 구하기",
+          "covers": [],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "구한 $y=3x+7$은 기울기가 $3$이고, $x=-2$를 넣으면 $3\\times(-2)+7=1$이라 점 $(-2,\\ 1)$도 지나."
+        },
+        {
+          "kind": "say",
+          "blockId": "l7",
+          "lessonTitle": "기울기를 알 때 식 구하기",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "$-2=3\\times1+b$로 넣어서 $b=-5$, $y=3x-5$가 나왔는데, 어디가 틀렸어요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l8",
+          "lessonTitle": "기울기를 알 때 식 구하기",
+          "covers": [
+            "m2-04-05-xc21",
+            "m2-04-05-xc8",
+            "m2-04-05-a2"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "$x$ 자리에 $1$, $y$ 자리에 $-2$를 넣어 두 좌표를 바꾼 거야. 점 $(-2,\\ 1)$은 $x=-2$, $y=1$이지.\n\n잘못은 구한 식에 처음 점을 넣어 보면 드러나. $y=3x-5$에 $x=-2$를 넣으면 $3\\times(-2)-5=-11$이라 $1$이 아니야. 구한 식의 그래프는 주어진 점을 지나야 하니까 이 식은 틀렸어."
+        },
+        {
+          "kind": "say",
+          "blockId": "l9",
+          "lessonTitle": "기울기를 알 때 식 구하기",
+          "covers": [
+            "m2-04-05-xo21",
+            "m2-04-05-xo9"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "점 하나만으로는 식이 정해지지 않아. $(-2,\\ 1)$을 지나는 직선은 $y=x+3$도 있고 $y=-x-1$도 있어. 기울기를 바꾸면 계속 나오지.\n\n거꾸로 구한 식이 점을 지난다고 다른 조건까지 맞는 것도 아니야. $y=x+3$은 $(-2,\\ 1)$을 지나지만 기울기가 $3$이 아니지. 확인할 때는 기울기도 점도 하나하나 봐야 해."
+        },
+        {
+          "kind": "board",
+          "blockId": "l10",
+          "lessonTitle": "기울기를 알 때 식 구하기",
+          "covers": [
+            "m2-04-05-c1",
+            "m2-04-05-c2"
+          ],
+          "markdown": "**기울기와 $y$절편이 주어질 때**\n\n기울기가 $a$($a\\ne0$), $y$절편이 $b$이면 $y=ax+b$\n\n기울기와 한 점이 주어질 때 : $y=ax+b$에 점의 좌표를 대입하여 $b$를 구한다."
+        },
+        {
+          "kind": "board",
+          "blockId": "l11",
+          "lessonTitle": "두 점이나 절편을 알 때 식 구하기",
+          "covers": [
+            "m2-04-05-c3"
+          ],
+          "markdown": "**서로 다른 두 점이 주어질 때**\n\n두 점 $(-1,\\ 4)$, $(3,\\ -4)$",
+          "figure": "f1"
+        },
+        {
+          "kind": "say",
+          "blockId": "l12",
+          "lessonTitle": "두 점이나 절편을 알 때 식 구하기",
+          "covers": [
+            "m2-04-05-c3",
+            "m2-04-05-xc11",
+            "m2-04-05-xo10"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "그림처럼 $x$좌표도 $y$좌표도 서로 다른 두 점 $(-1,\\ 4)$, $(3,\\ -4)$가 주어지면 두 점의 좌표로 먼저 기울기를 구하고, 그다음 한 점을 넣어 $y$절편을 구해. $x$좌표가 같으면 두 점을 잇는 선은 함수의 그래프가 아니고, $y$좌표가 같으면 기울기가 $0$이라 일차함수가 아니야.\n\n$(-1,\\ 4)$의 $4$를 $y$절편으로 읽으면 안 돼. $y$절편은 $x$좌표가 $0$인 점의 $y$좌표야. 한 점이 $(0,\\ b)$ 꼴로 $y$축 위에 있을 때만 $b$를 바로 $y$절편으로 읽어."
+        },
+        {
+          "kind": "say",
+          "blockId": "l13",
+          "lessonTitle": "두 점이나 절편을 알 때 식 구하기",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "$x$가 $-1$에서 $3$으로 $4$ 늘 때 $y$는 $4$에서 $-4$로 $8$ 줄었으니까 기울기는 $\\frac{-8}{4}=-2$인가요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l14",
+          "lessonTitle": "두 점이나 절편을 알 때 식 구하기",
+          "covers": [
+            "m2-04-05-a3",
+            "m2-04-05-xo11"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "맞아. 일차함수는 그래프 위 어느 두 점을 골라도 증가량의 비가 같아서, 두 점으로 구한 $-2$가 직선 전체의 기울기야. 이제 $y=-2x+b$에 한 점을 넣어. 두 점이 모두 이 직선 위에 있으니 어느 쪽을 넣어도 같은 $b$가 나와."
+        },
+        {
+          "kind": "math",
+          "blockId": "l15",
+          "lessonTitle": "두 점이나 절편을 알 때 식 구하기",
+          "covers": [],
+          "lines": [
+            "$4=2+b$, $b=2$",
+            "$-4=-6+b$, $b=2$",
+            "$y=-2x+2$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l16",
+          "lessonTitle": "두 점이나 절편을 알 때 식 구하기",
+          "covers": [
+            "m2-04-05-c4",
+            "m2-04-05-a4",
+            "m2-04-05-xo19"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "평행이라는 조건도 바꾸어 쓸 수 있어. 두 직선이 모두 $y=ax+b$ 꼴로 나타날 때, 평행하다는 건 기울기가 같고 $y$절편이 다르다는 뜻이야. 이 예의 두 직선이 그래. 직선 $y=-\\frac{3}{2}x+2$와 평행하고 $x$절편이 $4$인 직선은 기울기가 $-\\frac{3}{2}$이야.\n\n$x$절편이 $4$라는 건 점 $(4,\\ 0)$을 지난다는 뜻이니 이 점을 넣어 $y$절편을 구해. $0$이 아닌 기울기와 $x$절편이 주어지면 이렇게 식이 하나로 정해져."
+        },
+        {
+          "kind": "math",
+          "blockId": "l17",
+          "lessonTitle": "두 점이나 절편을 알 때 식 구하기",
+          "covers": [],
+          "lines": [
+            "$0=-\\frac{3}{2}\\times4+b$",
+            "$b=6$",
+            "$y=-\\frac{3}{2}x+6$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l18",
+          "lessonTitle": "두 점이나 절편을 알 때 식 구하기",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "$x$절편이 $4$니까 $y=-\\frac{3}{2}x+4$라고 하면 안 돼요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l19",
+          "lessonTitle": "두 점이나 절편을 알 때 식 구하기",
+          "covers": [
+            "m2-04-05-xc13"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "$4$는 $y$절편이 아니라 $x$절편이야. $y=-\\frac{3}{2}x+4$에 $x=4$를 넣으면 $-6+4=-2$라 $0$이 아니니까 점 $(4,\\ 0)$을 지나지 않아. 끝으로 처음 조건을 다시 보면, 구한 $y=-\\frac{3}{2}x+6$은 $-\\frac{3}{2}\\times4+6=0$이라 $x$절편이 $4$이고, $y$절편 $6$이 $2$와 다르니 $y=-\\frac{3}{2}x+2$와 일치하지 않고 평행해."
+        },
+        {
+          "kind": "board",
+          "blockId": "l20",
+          "lessonTitle": "두 점이나 절편을 알 때 식 구하기",
+          "covers": [
+            "m2-04-05-c5"
+          ],
+          "markdown": "**$x$절편과 $y$절편이 주어질 때**\n\n$x$절편 $-3$, $y$절편 $6$",
+          "figure": "f2"
+        },
+        {
+          "kind": "say",
+          "blockId": "l21",
+          "lessonTitle": "두 점이나 절편을 알 때 식 구하기",
+          "covers": [
+            "m2-04-05-c5",
+            "m2-04-05-o3",
+            "m2-04-05-xo22"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "두 절편만 알 때는 그림처럼 두 점 $(-3,\\ 0)$, $(0,\\ 6)$을 지난다고 바꾸어 써. $x$가 $3$ 늘 때 $y$가 $6$ 늘었으니 기울기는 $2$이고, $y$절편이 $6$이라 $y=2x+6$이야. $x$절편 $m$과 $y$절편 $n$이 모두 $0$이 아니면 두 점 $(m,\\ 0)$, $(0,\\ n)$을 지나니까 기울기는 $-\\frac{n}{m}$, 여기서는 $-\\frac{6}{-3}=2$야.\n\n그래서 식이 언제나 $y=mx+n$인 건 아니야. $y=-3x+6$이라 하면 $x$절편이 $2$가 되어 조건과 달라. 두 절편이 모두 $0$이면 원점 하나만 알려 주어서, 원점을 지나는 직선이 기울기마다 있으니 식이 정해지지 않아."
+        },
+        {
+          "kind": "say",
+          "blockId": "l22",
+          "lessonTitle": "두 점이나 절편을 알 때 식 구하기",
+          "covers": [],
+          "role": "teacher",
+          "expression": "question",
+          "markdown": "마지막으로 두 점 $(-2,\\ 7)$, $(1,\\ -2)$를 지나는 직선의 식을 구하고, 두 점으로 확인해 볼래?",
+          "purpose": "check-question"
+        },
+        {
+          "kind": "say",
+          "blockId": "l23",
+          "lessonTitle": "두 점이나 절편을 알 때 식 구하기",
+          "covers": [],
+          "role": "student2",
+          "expression": "aha",
+          "markdown": "$x$가 $3$ 늘 때 $y$가 $9$ 줄었으니 기울기는 $-3$이에요. $y=-3x+b$에 $(1,\\ -2)$를 넣으면 $-2=-3+b$, $b=1$이라 $y=-3x+1$이에요. $(-2,\\ 7)$도 $6+1=7$로 맞아요.",
+          "purpose": "check-answer"
+        }
+      ]
+    },
+    "04-06": {
+      "sectionSha256": "b9bf3bbce72053e30229e257ed7a538eb9881a5ab54ca5d6963d655bafbfca40",
+      "blocks": [
+        {
+          "kind": "say",
+          "blockId": "l1",
+          "lessonTitle": "온도에 관한 문제",
+          "covers": [
+            "m2-04-06-c1"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "오늘은 온도와 길이처럼 일정하게 변하는 양을 일차함수로 나타내 볼 거야.\n\n전기 포트에 $16\\,^\\circ\\mathrm{C}$ 물을 넣고 데우면 $1$분마다 $9\\,^\\circ\\mathrm{C}$씩 오른대. 활용 문제는 먼저 변하는 두 양을 $x$, $y$로 정해. 데운 지 $x$분($x\\ge0$) 뒤 온도를 $y\\,^\\circ\\mathrm{C}$라 하면 $x$분 동안 $9x\\,^\\circ\\mathrm{C}$ 오르니 $y=9x+16$이야. 이렇게 관계를 일차함수의 식으로 나타낸 뒤 값을 대입해 답을 구해."
+        },
+        {
+          "kind": "say",
+          "blockId": "l2",
+          "lessonTitle": "온도에 관한 문제",
+          "covers": [
+            "m2-04-06-c2",
+            "m2-04-06-xc1",
+            "m2-04-06-xc2",
+            "m2-04-06-o1"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "처음 양이 $b$이고 $x$가 $1$ 늘 때마다 $a$($a\\ne0$)씩 일정하게 변하면 $y=ax+b$야. $a$는 변화율이라 기울기, 곧 $x$가 $1$ 늘 때의 $y$의 증가량이고, $b$는 $x=0$일 때의 처음 값이라 $y$절편이야. 온도가 시간에 따라 일정하게 오르니 온도는 시간에 대한 일차함수지.\n\n그런데 이 포트는 물이 $70\\,^\\circ\\mathrm{C}$가 되면 데우기를 멈추고 그 온도를 그대로 지켜."
+        },
+        {
+          "kind": "say",
+          "blockId": "l3",
+          "lessonTitle": "온도에 관한 문제",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "그럼 데운 지 $8$분 뒤에는 $9\\times8+16=88$이니까 $88\\,^\\circ\\mathrm{C}$인가요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l4",
+          "lessonTitle": "온도에 관한 문제",
+          "covers": [
+            "m2-04-06-c5",
+            "m2-04-06-xc8",
+            "m2-04-06-xc7",
+            "m2-04-06-xo23"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "식은 $70\\,^\\circ\\mathrm{C}$가 될 때까지만 맞아. $y=70$을 넣어 $x$에 대한 방정식을 풀면 $x=6$이야.\n\n시간은 음수가 될 수 없으니 이 식은 $0\\le x\\le6$에서만 쓰고, 온도도 처음보다 낮아지지 않으니 $16\\le y\\le70$이야. $8$은 이 범위 밖이라 식에 넣은 $88$은 뜻이 없어. 주어진 $x$가 범위 안에 있을 때만 대입해서 $y$를 얻어."
+        },
+        {
+          "kind": "math",
+          "blockId": "l5",
+          "lessonTitle": "온도에 관한 문제",
+          "covers": [],
+          "lines": [
+            "$9x+16=70$",
+            "$9x=54$",
+            "$x=6$"
+          ]
+        },
+        {
+          "kind": "board",
+          "blockId": "l6",
+          "lessonTitle": "온도에 관한 문제",
+          "covers": [
+            "m2-04-06-c5"
+          ],
+          "markdown": "**변수의 범위**\n\n처음 $16\\,^\\circ\\mathrm{C}$, $1$분마다 $9\\,^\\circ\\mathrm{C}$씩 오른다.\n\n$70\\,^\\circ\\mathrm{C}$가 되면 그 온도를 지킨다.",
+          "figure": "f1"
+        },
+        {
+          "kind": "say",
+          "blockId": "l7",
+          "lessonTitle": "온도에 관한 문제",
+          "covers": [
+            "m2-04-06-a3"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "그림에서 $6$분 뒤로는 시간이 지나도 온도가 그대로라 $x$축에 평행한 선이 돼. $x$가 늘어도 $y$가 변하지 않으니까. 그래서 $8$분 뒤 온도는 $70\\,^\\circ\\mathrm{C}$야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l8",
+          "lessonTitle": "온도에 관한 문제",
+          "covers": [],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "이번에는 높이에 따른 기온이야. 기온이 높이의 일차함수이고, 높이 $3\\,\\mathrm{km}$에서 $4\\,^\\circ\\mathrm{C}$, $6\\,\\mathrm{km}$에서 $-11\\,^\\circ\\mathrm{C}$였어. 높이 $x\\,\\mathrm{km}$($x\\ge0$)의 기온을 $y\\,^\\circ\\mathrm{C}$라 하자."
+        },
+        {
+          "kind": "say",
+          "blockId": "l9",
+          "lessonTitle": "온도에 관한 문제",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "높이가 $3\\,\\mathrm{km}$ 늘 때 기온이 $15\\,^\\circ\\mathrm{C}$ 바뀌었으니까 기울기는 $5$인가요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l10",
+          "lessonTitle": "온도에 관한 문제",
+          "covers": [
+            "m2-04-06-xo4",
+            "m2-04-06-xc4",
+            "m2-04-06-a1",
+            "m2-04-06-c6"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "$15\\,^\\circ\\mathrm{C}$ 내려갔으니 $y$의 증가량은 $-15$야. 높이가 오를수록 기온이 내려가는 관계라 기울기는 음수가 돼.\n\n두 양이 일차함수 관계라고 주어졌거나, 어느 구간에서도 $x$의 증가량에 대한 $y$의 증가량의 비가 $0$이 아닌 같은 값이라고 주어졌을 때는 두 쌍의 값으로 기울기를 구하고 한 쌍을 넣어 식을 세울 수 있어. 여기서는 기온이 높이의 일차함수라고 주어졌어. 그런 것이 주어지지 않았다면, 몇 쌍의 값이 맞는다는 것만으로 일차함수라고 단정할 수는 없어."
+        },
+        {
+          "kind": "math",
+          "blockId": "l11",
+          "lessonTitle": "온도에 관한 문제",
+          "covers": [],
+          "lines": [
+            "$\\frac{-15}{3}=-5$",
+            "$4=-15+b$",
+            "$b=19$",
+            "$y=-5x+19$",
+            "$-5\\times6+19=-11$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l12",
+          "lessonTitle": "온도에 관한 문제",
+          "covers": [
+            "m2-04-06-c3",
+            "m2-04-06-o3"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "다른 한 쌍 $x=6$을 넣어 확인하면 $-5\\times6+19=-11$이라 식이 맞아. $19$는 높이가 $0$일 때, 곧 지면의 기온 $19\\,^\\circ\\mathrm{C}$라 $y$절편이야. 높이가 $1\\,\\mathrm{km}$ 오를 때마다 기온이 $a\\,^\\circ\\mathrm{C}$($a>0$)씩 일정하게 내려가면, 기울기가 $-a$이고 $y$절편이 지면의 기온인 일차함수가 돼.\n\n높이 $x$는 $0$ 이상이지만, 기온 $y$는 $6\\,\\mathrm{km}$의 $-11\\,^\\circ\\mathrm{C}$처럼 음수도 답이 될 수 있어. 기온은 영하로 내려갈 수 있으니까."
+        },
+        {
+          "kind": "say",
+          "blockId": "l13",
+          "lessonTitle": "길이에 관한 문제",
+          "covers": [],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "이번에는 길이야. 길이 $27\\,\\mathrm{cm}$인 양초에 불을 붙이면 $5$분마다 $3\\,\\mathrm{cm}$씩 일정하게 탄대. 불을 붙인 지 $x$분($x\\ge0$) 뒤 양초의 길이를 $y\\,\\mathrm{cm}$라 하자."
+        },
+        {
+          "kind": "say",
+          "blockId": "l14",
+          "lessonTitle": "길이에 관한 문제",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "$5$분마다 $3\\,\\mathrm{cm}$니까 $y=27-3x$라고 쓰면 안 돼요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l15",
+          "lessonTitle": "길이에 관한 문제",
+          "covers": [
+            "m2-04-06-xc10",
+            "m2-04-06-a2",
+            "m2-04-06-xc9",
+            "m2-04-06-c4",
+            "m2-04-06-xc6",
+            "m2-04-06-xo6",
+            "m2-04-06-xo9"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "$x$의 단위가 분이니 기울기는 $1$분마다 변하는 길이여야 해. $5$분마다 $3\\,\\mathrm{cm}$는 $1$분마다 $\\frac{3}{5}=0.6$, 곧 $0.6\\,\\mathrm{cm}$야. $y=27-3x$는 $1$분마다 $3\\,\\mathrm{cm}$씩 탈 때의 식이지.\n\n양초는 타는 만큼 짧아지니 남은 길이는 처음 길이에서 $1$분에 타는 길이의 $x$배를 뺀 $y=27-0.6x$이고, 기울기 $-0.6$은 음수야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l16",
+          "lessonTitle": "길이에 관한 문제",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "$50$분 뒤에는 $27-0.6\\times50=-3$이니까 길이가 $-3\\,\\mathrm{cm}$인가요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l17",
+          "lessonTitle": "길이에 관한 문제",
+          "covers": [
+            "m2-04-06-xc13",
+            "m2-04-06-c5",
+            "m2-04-06-xc20",
+            "m2-04-06-xo19"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "길이는 음수가 될 수 없어. 다 타는 때는 남은 길이가 $0$이 되는 때야. 그래서 $x$의 범위는 $0\\le x\\le45$, $y$의 범위는 $0\\le y\\le27$이야.\n\n$50$은 $45$보다 커서 범위 밖이라 식에 넣은 $-3$은 길이로서 뜻이 없어. $45$분에 다 탔으니 $50$분 뒤 남은 길이는 $0\\,\\mathrm{cm}$야. 그래서 이 식의 그래프도 끝없는 직선이 아니라 범위 안의 선분이야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l18",
+          "lessonTitle": "길이에 관한 문제",
+          "covers": [],
+          "lines": [
+            "$27-0.6x=0$",
+            "$0.6x=27$",
+            "$x=45$"
+          ]
+        },
+        {
+          "kind": "board",
+          "blockId": "l19",
+          "lessonTitle": "길이에 관한 문제",
+          "covers": [
+            "m2-04-06-c4",
+            "m2-04-06-c5"
+          ],
+          "markdown": "**길이에 관한 문제 — 타는 양초의 길이**\n\n(남은 길이)$=$(처음 길이)$-$($1$분에 타는 길이)$\\times x$\n\n변수의 범위 : 남은 길이가 $0$ 이상인 $x$, 곧 다 탈 때까지만 쓴다."
+        },
+        {
+          "kind": "say",
+          "blockId": "l20",
+          "lessonTitle": "길이에 관한 문제",
+          "covers": [
+            "m2-04-06-o2",
+            "m2-04-06-xc23"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "용수철도 같아. 길이 $14\\,\\mathrm{cm}$인 용수철에 추를 $1$개 달 때마다 $3\\,\\mathrm{cm}$씩 늘어나면, 추 $x$개($x$는 $0$ 이상의 정수)를 단 길이 $y\\,\\mathrm{cm}$는 $y=3x+14$야. $y=14x+3$으로 쓰면 추를 달지 않은 $x=0$일 때 길이가 $3\\,\\mathrm{cm}$가 되어 틀려.\n\n처음 길이 $14$가 상수항, 곧 $y$절편이고 $1$개마다 늘어나는 $3$이 기울기야. 추를 달지 않았을 때의 용수철 길이가 $y$절편이지. 추의 개수 $x$는 $0$ 이상의 정수만 돼."
+        },
+        {
+          "kind": "say",
+          "blockId": "l21",
+          "lessonTitle": "길이에 관한 문제",
+          "covers": [],
+          "role": "teacher",
+          "expression": "question",
+          "markdown": "마지막 문제야. 길이 $35\\,\\mathrm{cm}$인 양초가 일정한 빠르기로 타서 $12$분에 $5\\,\\mathrm{cm}$ 줄어든다. 불을 붙인 뒤 다 탈 때까지 $x$분 뒤의 길이를 $y\\,\\mathrm{cm}$라 하자. 식과 $x$의 범위를 구해 볼래?",
+          "purpose": "check-question"
+        },
+        {
+          "kind": "say",
+          "blockId": "l22",
+          "lessonTitle": "길이에 관한 문제",
+          "covers": [],
+          "role": "student1",
+          "expression": "aha",
+          "markdown": "$1$분에 $\\frac{5}{12}\\,\\mathrm{cm}$씩 타니까 $y=35-\\frac{5}{12}x$예요. $35-\\frac{5}{12}x=0$에서 $x=84$라 범위는 $0\\le x\\le84$예요.",
+          "purpose": "check-answer"
+        }
+      ]
+    },
+    "04-07": {
+      "sectionSha256": "0ea3885703c62f1f51f1d47983561a7ce4b7d14058fdcc95eee256286045df12",
+      "blocks": [
+        {
+          "kind": "say",
+          "blockId": "l1",
+          "lessonTitle": "거리와 물의 양에 관한 문제",
+          "covers": [],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "오늘은 거리, 물의 양, 요금, 도형의 넓이처럼 일정하게 변하는 양을 일차함수로 나타내 볼 거야.\n\n집에서 $2.7\\,\\mathrm{km}$ 떨어진 도서관까지 분속 $90\\,\\mathrm{m}$로 일정하게 걸어간대. 집을 출발한 지 $x$분 뒤 남은 거리를 $y\\,\\mathrm{m}$라 하자. $x$는 출발한 뒤 지난 시간이라 $0$ 이상이고, 남은 거리 $y$도 $0$ 이상이야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l2",
+          "lessonTitle": "거리와 물의 양에 관한 문제",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "전체 거리 $2.7$에서 간 거리 $90x$를 빼서 $y=2.7-90x$라고 쓰면 안 돼요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l3",
+          "lessonTitle": "거리와 물의 양에 관한 문제",
+          "covers": [
+            "m2-04-07-c1",
+            "m2-04-07-a1",
+            "m2-04-07-xc1",
+            "m2-04-07-o1",
+            "m2-04-07-xc2",
+            "m2-04-07-xo2"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "속력이 분속 $\\mathrm{m}$이니 거리의 단위도 $\\mathrm{m}$로 맞춰야 해. 그래서 처음 거리는 $2700$이야.\n\n속력이 $a$($a>0$)로 일정하면 $x$ 동안 간 거리는 $ax$로 $x$의 일차함수이고, $x=0$일 때 $0$이라 그 그래프는 원점을 지나. 여기서 간 거리는 $90x\\,\\mathrm{m}$이지. 일정한 속력으로 갈 때 도착할 때까지 남은 거리는 전체 거리에서 간 거리를 뺀 값이야. 시간이 갈수록 남은 거리가 줄어드니 기울기는 양수가 아니라, 속력의 수치에 음의 부호를 붙인 $-90$이야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l4",
+          "lessonTitle": "거리와 물의 양에 관한 문제",
+          "covers": [],
+          "lines": [
+            "$2.7\\,\\mathrm{km}=2700\\,\\mathrm{m}$",
+            "$y=2700-90x$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l5",
+          "lessonTitle": "거리와 물의 양에 관한 문제",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "그럼 $40$분 뒤에는 $2700-90\\times40=-900$이니까 $-900\\,\\mathrm{m}$ 남은 건가요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l6",
+          "lessonTitle": "거리와 물의 양에 관한 문제",
+          "covers": [
+            "m2-04-07-xc9",
+            "m2-04-07-xc11"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "남은 거리는 음수가 될 수 없어. 식으로 구한 값은 상황에 맞는지 먼저 확인해야 해. 도착하면 남은 거리가 $0$이니 그때의 $x$를 구해 보자."
+        },
+        {
+          "kind": "math",
+          "blockId": "l7",
+          "lessonTitle": "거리와 물의 양에 관한 문제",
+          "covers": [],
+          "lines": [
+            "$2700-90x=0$",
+            "$90x=2700$",
+            "$x=30$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l8",
+          "lessonTitle": "거리와 물의 양에 관한 문제",
+          "covers": [
+            "m2-04-07-xo23",
+            "m2-04-07-xc24",
+            "m2-04-07-xo24"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "범위와 함께 보면 이 식은 $0\\le x\\le30$에서만 쓰고, $40$은 범위 밖이라 $-900$은 뜻이 없어. $30$분에 이미 도착해 그 뒤로는 더 가지 않으니 $40$분 뒤 남은 거리는 $0\\,\\mathrm{m}$야. 확인하면 $x=30$은 $0\\le x\\le30$에 들고, $90\\times30=2700$으로 간 거리가 전체 거리와 같아.\n\n그래서 남은 거리의 그래프는 도착할 때까지인 $0\\le x\\le30$에서는 $x$절편에서 끝나는 선분이고, 도착한 뒤 그 자리에 머물면 그 뒤로 남은 거리는 계속 $0$이야. $x$절편 $30$은 출발 시각이 아니라 도착하는 데 걸린 시간이야."
+        },
+        {
+          "kind": "board",
+          "blockId": "l9",
+          "lessonTitle": "거리와 물의 양에 관한 문제",
+          "covers": [
+            "m2-04-07-c4"
+          ],
+          "markdown": "**그래프에서 식 읽기**\n\n물을 빼기 시작한 지 $x$분 뒤 남은 물의 양 $y\\,\\mathrm{L}$\n\n그래프가 두 점 $(2,\\ 49)$, $(5,\\ 28)$을 지난다.",
+          "figure": "f1"
+        },
+        {
+          "kind": "say",
+          "blockId": "l10",
+          "lessonTitle": "거리와 물의 양에 관한 문제",
+          "covers": [],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "이번에는 물통이야. 물을 일정하게 빼기 시작한 지 $x$분 뒤 남은 물의 양을 $y\\,\\mathrm{L}$라 하자. $x$는 물을 빼기 시작한 뒤 물이 다 빠질 때까지의 시간이라 $0$ 이상, 물의 양 $y$도 $0$ 이상이야. 그림의 그래프에서 지나는 두 점을 읽어 식을 세워 보자."
+        },
+        {
+          "kind": "say",
+          "blockId": "l11",
+          "lessonTitle": "거리와 물의 양에 관한 문제",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "$x$가 $3$ 늘 때 $y$가 $21$ 변했으니 기울기는 $7$이고, $(2,\\ 49)$를 넣으면 $49=14+b$, $b=35$라서 $y=7x+35$ 아닌가요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l12",
+          "lessonTitle": "거리와 물의 양에 관한 문제",
+          "covers": [
+            "m2-04-07-o2",
+            "m2-04-07-c4",
+            "m2-04-07-xc25"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "$49$에서 $28$로 줄었으니 $y$의 증가량은 $-21$이야. 물을 빼면 $1$분 동안의 변화량이 음수라 기울기도 음수이고, 넣으면 양수야. 그래프가 일차함수의 직선이면 이렇게 $x$좌표가 서로 다른 두 점을 읽어 기울기와 $y$절편을 구하고 식을 세워."
+        },
+        {
+          "kind": "math",
+          "blockId": "l13",
+          "lessonTitle": "거리와 물의 양에 관한 문제",
+          "covers": [],
+          "lines": [
+            "$\\frac{-21}{3}=-7$",
+            "$49=-14+b$",
+            "$b=63$",
+            "$y=-7x+63$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l14",
+          "lessonTitle": "거리와 물의 양에 관한 문제",
+          "covers": [
+            "m2-04-07-c2",
+            "m2-04-07-xc25"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "$(5,\\ 28)$도 $-35+63=28$로 맞아. 물이 다 빠지면 $-7x+63=0$에서 $x=9$이니 이 식은 $0\\le x\\le9$에서 써. $y$절편 $63$, 곧 처음 물의 양은 $63\\,\\mathrm{L}$이지.\n\n물통이 비거나 가득 차기 전까지 물을 일정하게 넣거나 빼면, $x$분 뒤 물의 양은 처음 양에 $1$분 동안의 변화량의 $x$배를 더한 값이야. 여기서는 $1$분에 $7\\,\\mathrm{L}$씩 빠져 변화량이 $-7$이라 $63+(-7)\\times x$이지."
+        },
+        {
+          "kind": "say",
+          "blockId": "l15",
+          "lessonTitle": "거리와 물의 양에 관한 문제",
+          "covers": [
+            "m2-04-07-a2"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "물이 $21\\,\\mathrm{L}$ 남는 때를 구해 볼까. $-7x+63$이 $x$분 뒤 물의 양이니, 그 값이 $21$이 되는 $x$를 찾으려고 방정식을 세워."
+        },
+        {
+          "kind": "math",
+          "blockId": "l16",
+          "lessonTitle": "거리와 물의 양에 관한 문제",
+          "covers": [],
+          "lines": [
+            "$-7x+63=21$",
+            "$-7x=-42$",
+            "$x=6$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l17",
+          "lessonTitle": "거리와 물의 양에 관한 문제",
+          "covers": [
+            "m2-04-07-xo9"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "범위는 앞에서 구한 $0\\le x\\le9$야. 식으로 구한 물의 양이 음수이면 상황에 맞지 않으니 그 뒤로는 이 식을 쓰지 않아.\n\n확인하면 $x=6$은 $0\\le x\\le9$에 들고, $-7\\times6+63=21$로 원래 조건도 만족해. $x=6$은 방정식을 풀어 정해진 값이고, 넣어 보는 것은 그 값의 점검이야. 그래서 물이 $21\\,\\mathrm{L}$ 남는 때는 $6$분 뒤야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l18",
+          "lessonTitle": "요금과 도형의 넓이에 관한 문제",
+          "covers": [
+            "m2-04-07-xo3"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "이번에는 요금이야. 자전거 대여료가 기본요금 $1500$원에, 빌린 시간에 비례해 $1$분에 $120$원씩 더해진대. $1$분이 안 되는 시간도 빌린 만큼 나누어 계산해. $x$분 빌린 요금을 $y$원이라 하자. 빌린 시간 $x$는 $0$ 이상이야. 그러면 $y=120x+1500$이야.\n\n시간에 따라 일정하게 늘어난다고 요금이 시간에 정비례하는 건 아니야. $y=120x$로 쓰면 $x=0$일 때 요금이 $0$원인데, 사용량이 $0$이어도 기본요금 $1500$원이 있어. $y=ax$ 꼴이 아니라서 정비례가 아니지."
+        },
+        {
+          "kind": "say",
+          "blockId": "l19",
+          "lessonTitle": "요금과 도형의 넓이에 관한 문제",
+          "covers": [
+            "m2-04-07-c3",
+            "m2-04-07-xc13",
+            "m2-04-07-xo13",
+            "m2-04-07-xo18"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "기본요금에 사용량만큼 일정하게 더해지는 요금은 기본요금이 $y$절편, 단위당 요금이 기울기인 일차함수야. 그래서 요금 그래프의 $y$절편 $1500$은 사용량이 $0$일 때의 요금, 곧 기본요금이지.\n\n기본요금 없이 $1$분에 $120$원만 낸다면 그때는 $y=120x$로, $y$절편이 $0$이라 원점을 지나는 정비례가 돼."
+        },
+        {
+          "kind": "board",
+          "blockId": "l20",
+          "lessonTitle": "요금과 도형의 넓이에 관한 문제",
+          "covers": [
+            "m2-04-07-c5"
+          ],
+          "markdown": "**움직이는 점과 도형의 넓이**\n\n$\\angle B=90^\\circ$, $\\overline{AB}=9\\,\\mathrm{cm}$, $\\overline{BC}=16\\,\\mathrm{cm}$인 직각삼각형 $ABC$\n\n점 $P$는 $B$를 떠나 $\\overline{BC}$ 위를 매초 $4\\,\\mathrm{cm}$씩 $C$까지 움직인다.",
+          "figure": "f2"
+        },
+        {
+          "kind": "say",
+          "blockId": "l21",
+          "lessonTitle": "요금과 도형의 넓이에 관한 문제",
+          "covers": [
+            "m2-04-07-xc19",
+            "m2-04-07-c5"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "출발한 지 $x$초 뒤 $\\triangle ABP$의 넓이를 $y\\,\\mathrm{cm}^2$라 하자. 길이 $l$인 변의 한 끝에서 다른 끝까지 매초 $v$($v>0$)씩 움직이면, 끝에 닿을 때까지 시간 $x$의 범위는 $0\\le x\\le\\frac{l}{v}$야. 여기서 점 $P$가 $C$에 닿는 때는 $16\\div4=4$, 곧 $4$초 뒤라서 $x$의 범위는 $0\\le x\\le4$야. $x=0$이면 $P$가 $B$에 있어 넓이를 $0$으로 봐.\n\n점이 매초 일정하게 움직이면 움직인 거리 $4x$를 밑변으로 삼아 넓이의 식을 세워."
+        },
+        {
+          "kind": "math",
+          "blockId": "l22",
+          "lessonTitle": "요금과 도형의 넓이에 관한 문제",
+          "covers": [],
+          "lines": [
+            "$\\overline{BP}=4x\\,\\mathrm{cm}$",
+            "$y=\\frac{1}{2}\\times4x\\times9=18x$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l23",
+          "lessonTitle": "요금과 도형의 넓이에 관한 문제",
+          "covers": [
+            "m2-04-07-a3",
+            "m2-04-07-o3"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "높이 $\\overline{AB}$는 그대로이고 밑변 $\\overline{BP}$만 일정하게 늘어서 넓이가 $x$의 일차함수가 되는 거야. $y=18x$는 원점을 지나는 정비례 꼴이야. 높이가 일정한 삼각형에서는 넓이가 밑변의 길이에 높이의 절반을 곱한 값이라, 밑변의 길이와 넓이는 언제나 정비례해."
+        },
+        {
+          "kind": "say",
+          "blockId": "l24",
+          "lessonTitle": "요금과 도형의 넓이에 관한 문제",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "그럼 도형의 넓이는 언제나 $x$의 일차함수예요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l25",
+          "lessonTitle": "요금과 도형의 넓이에 관한 문제",
+          "covers": [
+            "m2-04-07-xc7",
+            "m2-04-07-xc18"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "높이가 일정하고 밑변만 변할 때 이야기야. 두 길이가 함께 변하면 일차함수가 아닐 수 있어. 밑변과 높이가 모두 $x\\,\\mathrm{cm}$인 직각삼각형의 넓이는 $\\frac{1}{2}\\times x\\times x=\\frac{1}{2}x^2$이라 일차함수가 아니지.\n\n거꾸로 남은 $\\triangle APC$는 전체 넓이에서 $18x$를 뺀 $72-18x$야. 전체 넓이가 일정하고 빼는 부분의 넓이가 기울기가 양수인 일차함수라서, 나머지 넓이도 일차함수이고 기울기는 음수가 돼. $x=4$이면 $P$가 $C$에 있어 남는 삼각형이 없으니 그 넓이도 $0$으로 봐. $72-18\\times4=0$으로 식과도 맞아."
+        },
+        {
+          "kind": "math",
+          "blockId": "l26",
+          "lessonTitle": "요금과 도형의 넓이에 관한 문제",
+          "covers": [],
+          "lines": [
+            "$\\frac{1}{2}\\times16\\times9=72$",
+            "$72-18x$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l27",
+          "lessonTitle": "요금과 도형의 넓이에 관한 문제",
+          "covers": [],
+          "role": "teacher",
+          "expression": "question",
+          "markdown": "마지막으로 같은 그림에서 $\\triangle ABP$의 넓이가 $45\\,\\mathrm{cm}^2$가 되는 때는 출발한 지 몇 초 뒤일까? 범위에 드는지와 원래 조건을 따로 확인해 볼래?",
+          "purpose": "check-question"
+        },
+        {
+          "kind": "say",
+          "blockId": "l28",
+          "lessonTitle": "요금과 도형의 넓이에 관한 문제",
+          "covers": [],
+          "role": "student1",
+          "expression": "aha",
+          "markdown": "$18x=45$에서 $x=2.5$예요. $2.5$는 $0\\le x\\le4$에 들고, 그때 $\\overline{BP}=10\\,\\mathrm{cm}$라 $\\frac{1}{2}\\times10\\times9=45$로 맞아요.",
+          "purpose": "check-answer"
+        }
+      ]
+    },
+    "04-08": {
+      "sectionSha256": "c059c9bcd2153975ffb2f71947fcbb099317778d02a406fd29ab73ab3f140d6d",
+      "blocks": [
+        {
+          "kind": "say",
+          "blockId": "l1",
+          "lessonTitle": "미지수가 $2$개인 일차방정식의 그래프",
+          "covers": [],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "오늘은 미지수가 $2$개인 일차방정식의 해를 좌표평면에 나타내 볼 거야.\n\n미지수가 $2$개인 일차방정식의 해는 넣었을 때 등식이 성립하는 순서쌍 $(x,\\ y)$였지. $x$, $y$의 범위를 수 전체로 두고 $2x-3y-6=0$의 해를 구해 보자. $x=0$이면 $-3y-6=0$이라 $y=-2$이고, 같은 방법으로 $x$가 $-3$, $3$, $6$이면 $y$는 $-4$, $0$, $2$야. 해는 $(-3,\\ -4)$, $(0,\\ -2)$, $(3,\\ 0)$, $(6,\\ 2)$이지."
+        },
+        {
+          "kind": "board",
+          "blockId": "l2",
+          "lessonTitle": "미지수가 $2$개인 일차방정식의 그래프",
+          "covers": [
+            "m2-04-08-c1"
+          ],
+          "markdown": "**미지수가 $2$개인 일차방정식의 그래프**\n\n$2x-3y-6=0$\n\n$x$, $y$의 범위는 수 전체\n\n해 $(-3,\\ -4)$, $(0,\\ -2)$, $(3,\\ 0)$, $(6,\\ 2)$",
+          "figure": "f1"
+        },
+        {
+          "kind": "say",
+          "blockId": "l3",
+          "lessonTitle": "미지수가 $2$개인 일차방정식의 그래프",
+          "covers": [
+            "m2-04-08-c1",
+            "m2-04-08-xo1",
+            "m2-04-08-xo4"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "판서의 네 점은 한 직선 위에 놓여 있어. $y$의 계수가 $0$이 아니라서 $x$에 어떤 수를 넣어도 $y$가 하나씩 정해지니 해는 무수히 많고, 그 점을 모두 모으면 판서의 직선이 돼. 이렇게 해가 되는 순서쌍마다 점을 찍어 모은 전체를 이 방정식의 그래프라고 해.\n\n직선이 되는 건 $x$, $y$의 범위가 수 전체이기 때문이야. 범위를 자연수로 좁히면 판서의 네 점 가운데 $(6,\\ 2)$만 남고, 해 전체도 띄엄띄엄 놓인 점뿐이라 그래프가 직선이 되지 않아."
+        },
+        {
+          "kind": "say",
+          "blockId": "l4",
+          "lessonTitle": "미지수가 $2$개인 일차방정식의 그래프",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "그림 밖에 있는 점 $(9,\\ 4)$도 그래프 위에 있는지는 어떻게 알아요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l5",
+          "lessonTitle": "미지수가 $2$개인 일차방정식의 그래프",
+          "covers": [
+            "m2-04-08-xc2"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "좌표를 방정식에 넣어 등식이 성립하는지 보면 돼. 성립하니 $(9,\\ 4)$는 그래프 위에 있어. 성립하지 않는 점은 그래프 위에 없고."
+        },
+        {
+          "kind": "math",
+          "blockId": "l6",
+          "lessonTitle": "미지수가 $2$개인 일차방정식의 그래프",
+          "covers": [],
+          "lines": [
+            "$2\\times9-3\\times4-6=0$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l7",
+          "lessonTitle": "미지수가 $2$개인 일차방정식의 그래프",
+          "covers": [
+            "m2-04-08-xc5",
+            "m2-04-08-xo12"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "거꾸로 그래프를 그릴 때는 서로 다른 점 두 개면 직선이 정해져. $x$의 계수, $y$의 계수, 상수항이 모두 $0$이 아니면 $y=0$을 넣어 얻은 $(3,\\ 0)$과 $x=0$을 넣어 얻은 $(0,\\ -2)$, 곧 두 절편의 점을 이으면 돼. 두 미지수의 계수가 $0$이 아니고 상수항만 $0$이면 그래프가 원점을 지나 두 점이 원점 하나로 겹치니, 원점과 그 밖의 점을 하나 더 찍어야 해."
+        },
+        {
+          "kind": "steps",
+          "blockId": "l8",
+          "lessonTitle": "미지수가 $2$개인 일차방정식의 그래프",
+          "covers": [
+            "m2-04-08-xc5"
+          ],
+          "items": [
+            "$x$의 계수, $y$의 계수, 상수항이 모두 $0$이 아닐 때, $y=0$을 넣어 $x$축과 만나는 점을 구한다.",
+            "$x=0$을 넣어 $y$축과 만나는 점을 구한다.",
+            "두 점을 이어 직선을 긋는다."
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l9",
+          "lessonTitle": "미지수가 $2$개인 일차방정식의 그래프",
+          "covers": [],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "이제 $2x-3y-6=0$을 $y$에 대해 풀어 보자. $-3y=-2x+6$이고, 양변을 $-3$으로 나누면 $y=\\frac{2}{3}x-2$야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l10",
+          "lessonTitle": "미지수가 $2$개인 일차방정식의 그래프",
+          "covers": [],
+          "lines": [
+            "$-3y=-2x+6$",
+            "$y=\\frac{2}{3}x-2$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l11",
+          "lessonTitle": "미지수가 $2$개인 일차방정식의 그래프",
+          "covers": [
+            "m2-04-08-c3",
+            "m2-04-08-a2",
+            "m2-04-08-xc9"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "그래서 $2x-3y-6=0$의 그래프는 일차함수 $y=\\frac{2}{3}x-2$의 그래프와 같은 직선이야. 이 꼴로 바꾸면 $x$의 계수와 상수항에서 기울기 $\\frac{2}{3}$, $y$절편 $-2$를 바로 읽을 수 있어서 $y$에 대해 푸는 거야. 판서의 $(0,\\ -2)$가 $y$절편 자리지.\n\n일반적으로 $ax+by+c=0$은 $b\\ne0$이어야 $y$에 대해 풀 수 있고, $a\\ne0$이어야 $x$의 계수가 남아 일차함수가 돼. 두 조건이 맞으면 그래프는 $y$에 대해 풀어 얻은 일차함수의 그래프와 같은 직선이야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l12",
+          "lessonTitle": "미지수가 $2$개인 일차방정식의 그래프",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "그럼 $ax+by+c=0$ 꼴의 식은 $y$에 대해 풀기만 하면 전부 일차함수가 되나요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l13",
+          "lessonTitle": "미지수가 $2$개인 일차방정식의 그래프",
+          "covers": [
+            "m2-04-08-o3"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "앞에서 배운 미지수가 $2$개인 일차방정식이라면 $a\\ne0$, $b\\ne0$이라 맞아. 그런데 $ax+by+c=0$ 꼴에는 $a$나 $b$ 중 하나가 $0$인 식도 있어. $b=0$인 $2x+8=0$은 $y$가 없어서 $y$에 대해 풀 수 없고, 풀면 $x=-4$ 꼴이 돼. $a=0$인 $y-1=0$은 풀면 $y=1$인데, $x$가 없어서 일차함수가 아니야. 이런 식의 그래프는 뒤에서 따로 볼 거야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l14",
+          "lessonTitle": "미지수가 $2$개인 일차방정식의 그래프",
+          "covers": [
+            "m2-04-08-c8",
+            "m2-04-08-xc17"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "계수에서 바로 읽을 수도 있어. $ax+by+c=0$에서 $b\\ne0$이면 $y=-\\frac{a}{b}x-\\frac{c}{b}$이니까 기울기는 $-\\frac{a}{b}$, $y$절편은 $-\\frac{c}{b}$야. $2x-3y-6=0$이면 $a=2$, $b=-3$, $c=-6$이라 $-\\frac{2}{-3}=\\frac{2}{3}$, $-\\frac{-6}{-3}=-2$로 앞에서 구한 것과 같지.\n\n그래서 $a$, $b$, $c$의 부호만 알아도 그래프의 방향과 $y$축과 만나는 곳을 알 수 있어. $a$와 $b$의 부호가 다르면 $\\frac{a}{b}<0$이라 기울기가 양수야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l15",
+          "lessonTitle": "미지수가 $2$개인 일차방정식의 그래프",
+          "covers": [],
+          "lines": [
+            "$y=-\\frac{a}{b}x-\\frac{c}{b}$",
+            "$-\\frac{2}{-3}=\\frac{2}{3}$",
+            "$-\\frac{-6}{-3}=-2$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l16",
+          "lessonTitle": "미지수가 $2$개인 일차방정식의 그래프",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "$a$, $b$, $c$가 모두 양수이면 기울기도 $y$절편도 양수라서 제$4$사분면을 지나지 않나요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l17",
+          "lessonTitle": "미지수가 $2$개인 일차방정식의 그래프",
+          "covers": [
+            "m2-04-08-c8"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "앞에 붙은 $-$를 빠뜨렸어. $\\frac{a}{b}>0$이니 기울기 $-\\frac{a}{b}$는 음수이고, $\\frac{c}{b}>0$이니 $y$절편 $-\\frac{c}{b}$도 음수야. 오른쪽 아래로 향하면서 $y$축과 원점 아래에서 만나는 직선이라 제$2$, $3$, $4$사분면을 지나고 제$1$사분면은 지나지 않아."
+        },
+        {
+          "kind": "say",
+          "blockId": "l18",
+          "lessonTitle": "미지수가 $2$개인 일차방정식의 그래프",
+          "covers": [
+            "m2-04-08-xc14",
+            "m2-04-08-a4"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "계수 하나를 모를 때도 보자. $ax-3y-6=0$의 그래프가 점 $(6,\\ 2)$를 지나면, 그래프 위의 점은 방정식을 만족하니까 좌표를 넣어 $a$를 구해.\n\n처음의 $2x-3y-6=0$이지. 좌표를 넣으면 모르는 것이 $a$ 하나뿐인 일차방정식이 되고, $a$의 계수 $6$이 $0$이 아니라서 값이 하나로 정해져."
+        },
+        {
+          "kind": "math",
+          "blockId": "l19",
+          "lessonTitle": "미지수가 $2$개인 일차방정식의 그래프",
+          "covers": [],
+          "lines": [
+            "$6a-6-6=0$",
+            "$6a=12$",
+            "$a=2$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l20",
+          "lessonTitle": "미지수가 $2$개인 일차방정식의 그래프",
+          "covers": [
+            "m2-04-08-xc14"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "그런데 점 $(0,\\ -2)$를 지난다고만 하면 $0\\times a-3\\times(-2)-6=0$, 곧 $0=0$이라 $a$가 어떤 수여도 성립해. $x$좌표가 $0$이라 $a$에 곱해지는 수가 $0$이 된 거야. 대입해서 얻은 조건을 만족하는 상수가 하나뿐일 때만 값이 정해져."
+        },
+        {
+          "kind": "say",
+          "blockId": "l21",
+          "lessonTitle": "방정식 $x=p$, $y=q$의 그래프",
+          "covers": [],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "이번에는 $y=1$이야. $0\\times x+y-1=0$으로 보면 $ax+by+c=0$에서 $a=0$인 꼴이지. 그래프는 어떻게 될까?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l22",
+          "lessonTitle": "방정식 $x=p$, $y=q$의 그래프",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "$y$가 $1$인 점이면 $y$축 위의 점 $(0,\\ 1)$ 하나 아니에요?"
+        },
+        {
+          "kind": "board",
+          "blockId": "l23",
+          "lessonTitle": "방정식 $x=p$, $y=q$의 그래프",
+          "covers": [
+            "m2-04-08-c5",
+            "m2-04-08-c6"
+          ],
+          "markdown": "**방정식 $x=p$의 그래프 · 방정식 $y=q$의 그래프**\n\n$y=1$\n\n$x=-4$",
+          "figure": "f2"
+        },
+        {
+          "kind": "say",
+          "blockId": "l24",
+          "lessonTitle": "방정식 $x=p$, $y=q$의 그래프",
+          "covers": [
+            "m2-04-08-o1",
+            "m2-04-08-c6",
+            "m2-04-08-c2",
+            "m2-04-08-xc7",
+            "m2-04-08-xo7"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "판서를 보자. 식에 $x$가 없으니 $x$에는 아무 수나 올 수 있어. $(-2,\\ 1)$, $(0,\\ 1)$, $(5,\\ 1)$처럼 $y$좌표가 $1$인 점 전체가 해라서, 그래프는 점 $(0,\\ 1)$을 지나고 $y$축에 수직인 가로 직선이야. $1\\ne0$이라 $x$축과 평행하지.\n\n일반적으로 $y=q$의 그래프는 점 $(0,\\ q)$를 지나고 $y$축에 수직이야. $q\\ne0$이면 $x$축과 평행하고, $q=0$이면 $x$축과 일치해. 그래서 $x$축의 방정식은 $y=0$이야. 거꾸로 $y$축에 수직인 직선은 그 위의 점의 $y$좌표가 모두 같아서 언제나 $y=q$ 꼴이고."
+        },
+        {
+          "kind": "say",
+          "blockId": "l25",
+          "lessonTitle": "방정식 $x=p$, $y=q$의 그래프",
+          "covers": [
+            "m2-04-08-c5",
+            "m2-04-08-c2",
+            "m2-04-08-xo11",
+            "m2-04-08-xc10",
+            "m2-04-08-a3",
+            "m2-04-08-xc6",
+            "m2-04-08-xc21"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "$x=-4$는 반대로 식에 $y$가 없어. $(-4,\\ -1)$, $(-4,\\ 0)$, $(-4,\\ 5)$처럼 $y$좌표는 무엇이든 될 수 있고, $x$좌표가 $-4$인 점 전체가 그래프야. 서로 다른 두 점의 $x$좌표가 모두 $-4$이면 두 점을 지나는 직선도 $x=-4$이고, $-4\\ne0$이라 $y$축과 평행해.\n\n일반적으로 $x=p$의 그래프는 점 $(p,\\ 0)$을 지나고 $x$축에 수직이야. $p\\ne0$이면 $y$축과 평행하고, $p=0$이면 $y$축과 일치하니 $y$축의 방정식은 $x=0$이야. 그래서 $x$축에 수직인 직선은 $x=p$ 꼴이고, 점 $(p,\\ q)$를 지나는 세로 직선은 $x=p$, 가로 직선은 $y=q$야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l26",
+          "lessonTitle": "방정식 $x=p$, $y=q$의 그래프",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "$2x+8=0$은 $x$가 들어 있으니까 $x$축에 평행한 직선 아니에요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l27",
+          "lessonTitle": "방정식 $x=p$, $y=q$의 그래프",
+          "covers": [
+            "m2-04-08-o2",
+            "m2-04-08-a1",
+            "m2-04-08-xc13",
+            "m2-04-08-xo14",
+            "m2-04-08-c7",
+            "m2-04-08-xo25",
+            "m2-04-08-xc16",
+            "m2-04-08-xo19"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "$2x+8=0$을 풀면 $x=-4$, 곧 판서의 세로 직선이야. $y$축에 평행하고 $x$축에는 수직이지. $x$축에 평행하려면 $y$좌표가 모두 같아야 하니 그런 직선은 $y=q$ 꼴이야. 식에 남는 문자와 평행한 축의 이름이 서로 엇갈리는 거지.\n\n또 $x=-4$에서는 $x$의 값 $-4$ 하나에 $y$의 값이 무수히 많이 대응하니 함수가 아니야. 일반적으로 $x=p$의 그래프에서는 $x$의 값 $p$ 하나에 $y$의 값이 무수히 많아. 그래서 $2x+8=0$의 그래프는 일차함수의 그래프가 아니지. 거꾸로 $y=q$는 $x$마다 $y$가 $q$ 하나로 정해지니 함수이지만, $x$가 없어 일차함수는 아니야. $y=1$이 그래."
+        },
+        {
+          "kind": "say",
+          "blockId": "l28",
+          "lessonTitle": "방정식 $x=p$, $y=q$의 그래프",
+          "covers": [
+            "m2-04-08-c4",
+            "m2-04-08-xc12",
+            "m2-04-08-xc13"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "이제 모아 보자. $ax+by+c=0$은 $a=0$, $b\\ne0$이면 $y=q$ 꼴의 가로 직선, $b=0$, $a\\ne0$이면 $x=p$ 꼴의 세로 직선, $a\\ne0$, $b\\ne0$이면 일차함수의 그래프인 직선이야. $a$, $b$가 모두 $0$이면 식에 $x$도 $y$도 남지 않지. 그래서 $x$, $y$의 범위가 수 전체이고 $a$, $b$ 가운데 적어도 하나가 $0$이 아니면 그래프는 언제나 직선이라, 이런 꼴의 식을 직선의 방정식이라고 불러."
+        },
+        {
+          "kind": "say",
+          "blockId": "l29",
+          "lessonTitle": "방정식 $x=p$, $y=q$의 그래프",
+          "covers": [
+            "m2-04-08-xc19",
+            "m2-04-08-xo22",
+            "m2-04-08-o4"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "그럼 판서의 $x=-4$와 $y=1$은 어디서 만날까? $x=-4$와 $x=4$는?\n\n만나는 점은 두 식을 함께 만족해야 하니 $x$좌표가 $-4$, $y$좌표가 $1$인 점 $(-4,\\ 1)$이야. $x=-4$와 $x=4$가 만난다면 그 점의 $x$좌표가 $-4$이면서 $4$여야 하는데 그런 점은 없어. $x=a$와 $x=b$에서 $a\\ne b$이면 두 그래프는 언제나 만나지 않아."
+        },
+        {
+          "kind": "say",
+          "blockId": "l30",
+          "lessonTitle": "방정식 $x=p$, $y=q$의 그래프",
+          "covers": [],
+          "role": "teacher",
+          "expression": "question",
+          "markdown": "점 $(6,\\ -5)$를 지나고 $x$축에 수직인 직선과 $x$축에 평행한 직선의 방정식을 각각 구해 볼래?",
+          "purpose": "check-question"
+        },
+        {
+          "kind": "say",
+          "blockId": "l31",
+          "lessonTitle": "방정식 $x=p$, $y=q$의 그래프",
+          "covers": [
+            "m2-04-08-xc21",
+            "m2-04-08-xc6"
+          ],
+          "role": "student2",
+          "expression": "aha",
+          "markdown": "$x$축에 수직이면 $x$좌표가 모두 $6$인 세로 직선이라 $x=6$이고, $x$축에 평행하면 $y$좌표가 모두 $-5$인 가로 직선이라 $y=-5$예요.",
+          "purpose": "check-answer"
+        }
+      ]
+    },
+    "09-01": {
+      "sectionSha256": "27465ba05e80c53218ef0f36a5950adfbdd3d056cdc7552cb77ee0df9bc2eb08",
+      "blocks": [
+        {
+          "kind": "say",
+          "blockId": "l1",
+          "lessonTitle": "무엇을 세어야 경우의 수가 될까?",
+          "covers": [
+            "m2-09-01-c1",
+            "m2-09-01-c2",
+            "m2-09-01-xc4"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "오늘은 경우의 수를 배울 거야. $1$부터 $8$까지 자연수가 하나씩 적힌 카드 $8$장을 섞어 한 장을 뽑는다고 하자. 이렇게 같은 조건으로 여러 번 되풀이할 수 있는 실험이나 관찰에서 나올 수 있는 결과를 어떤 조건으로 묶어 나타낸 것을 **사건**이라고 해. $2$가 나온 것은 결과 하나이고, «짝수가 나온다»는 짝수 카드 가운데 하나가 나오는 사건이지.\n\n이 사건이 일어나는 경우는 $2$, $4$, $6$, $8$이야. 사건이 일어나는 경우를 빠짐없이 센 가짓수를 **경우의 수**라고 하니, «짝수가 나온다»의 경우의 수는 $4$야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l2",
+          "lessonTitle": "무엇을 세어야 경우의 수가 될까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "«$5$ 이상이 나온다»도 경우의 수가 $4$인데, «짝수가 나온다»와 같은 사건이에요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l3",
+          "lessonTitle": "무엇을 세어야 경우의 수가 될까?",
+          "covers": [
+            "m2-09-01-a1",
+            "m2-09-01-xc1",
+            "m2-09-01-xc8",
+            "m2-09-01-xo7"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "경우의 수는 같지만 들어 있는 결과가 달라. $2$가 나오면 «짝수가 나온다»는 일어났지만 «$5$ 이상이 나온다»는 일어나지 않았지. 그래서 경우의 수가 같다고 같은 사건은 아니야.\n\n또 «$9$ 이상이 나온다»처럼 조건에 맞는 결과가 하나도 없으면 경우의 수는 $0$이야. 경우의 수가 언제나 $1$ 이상인 건 아니지."
+        },
+        {
+          "kind": "math",
+          "blockId": "l4",
+          "lessonTitle": "무엇을 세어야 경우의 수가 될까?",
+          "covers": [],
+          "lines": [
+            "짝수가 나온다 : $2$, $4$, $6$, $8$",
+            "$5$ 이상이 나온다 : $5$, $6$, $7$, $8$",
+            "$9$ 이상이 나온다 : 없음"
+          ]
+        },
+        {
+          "kind": "board",
+          "blockId": "l5",
+          "lessonTitle": "무엇을 세어야 경우의 수가 될까?",
+          "covers": [],
+          "markdown": "**경우를 세는 방법**\n\n두 주사위를 함께 던진다. 하나는 빨강, 하나는 파랑이다.\n\n(빨간 눈, 파란 눈)의 차례로 적는다.",
+          "figure": "f1"
+        },
+        {
+          "kind": "say",
+          "blockId": "l6",
+          "lessonTitle": "무엇을 세어야 경우의 수가 될까?",
+          "covers": [
+            "m2-09-01-c3",
+            "m2-09-01-xc3",
+            "m2-09-01-xc6",
+            "m2-09-01-xc7"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "이 표에서 한 칸이 두 주사위의 눈 한 쌍이야. 두 눈의 합이 $9$인 칸을 찾으면 넷이야. 표나 나뭇가지 그림에 차례대로 적으면 겹치거나 빠뜨리는 경우 없이 셀 수 있지."
+        },
+        {
+          "kind": "math",
+          "blockId": "l7",
+          "lessonTitle": "무엇을 세어야 경우의 수가 될까?",
+          "covers": [],
+          "lines": [
+            "$(3,\\ 6)$, $(4,\\ 5)$, $(5,\\ 4)$, $(6,\\ 3)$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l8",
+          "lessonTitle": "무엇을 세어야 경우의 수가 될까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "$(4,\\ 5)$와 $(5,\\ 4)$는 같은 거니까 한 번만 세야 하지 않아요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l9",
+          "lessonTitle": "무엇을 세어야 경우의 수가 될까?",
+          "covers": [
+            "m2-09-01-xc11",
+            "m2-09-01-xo2",
+            "m2-09-01-o4",
+            "m2-09-01-xc13"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "두 주사위는 색으로 구별되니까 빨간 눈이 $4$인 결과와 파란 눈이 $4$인 결과는 서로 달라. 같은 칸을 두 번 적었을 때만 한 번으로 세는 거야.\n\n두 눈이 같은 경우는 왼쪽 위에서 오른쪽 아래로 이어지는 대각선의 칸들이야. 빨간 눈 하나에 같은 파란 눈이 하나씩 정해지니 $(1,\\ 1)$부터 $(6,\\ 6)$까지 주사위 한 개의 눈의 수와 같지. 머리 칸을 빼고 두 주사위의 눈을 짝지은 칸은 $6\\times6=36$개이고."
+        },
+        {
+          "kind": "say",
+          "blockId": "l10",
+          "lessonTitle": "더할까, 곱할까?",
+          "covers": [
+            "m2-09-01-c4",
+            "m2-09-01-xc9",
+            "m2-09-01-o1"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "책꽂이에 소설책 $7$권과 시집 $2$권이 있을 때 한 권만 골라 읽는 경우를 세어 보자. 소설책을 고르면 시집은 고르지 않으니 두 사건은 함께 일어나지 않아. 두 사건이 함께 일어나는 일이 없을 때, 둘 중 하나가 일어나는 경우의 수는 각 경우의 수를 더해.\n\n주사위 한 개에서 짝수의 눈 $3$가지와 홀수의 눈 $3$가지를 더하면 모든 눈 $6$가지가 되는 것도 그래서야. 두 사건은 함께 나오지 않고, 합치면 나올 수 있는 눈 전부거든."
+        },
+        {
+          "kind": "math",
+          "blockId": "l11",
+          "lessonTitle": "더할까, 곱할까?",
+          "covers": [],
+          "lines": [
+            "$7+2=9$"
+          ]
+        },
+        {
+          "kind": "board",
+          "blockId": "l12",
+          "lessonTitle": "더할까, 곱할까?",
+          "covers": [],
+          "markdown": "**두 사건 $A$, $B$가 동시에**\n\n그릇 $2$가지에서 하나, 맛 $4$가지에서 하나를 고른다.",
+          "figure": "f2"
+        },
+        {
+          "kind": "say",
+          "blockId": "l13",
+          "lessonTitle": "더할까, 곱할까?",
+          "covers": [
+            "m2-09-01-c5",
+            "m2-09-01-a2",
+            "m2-09-01-a3",
+            "m2-09-01-xc5",
+            "m2-09-01-xc10",
+            "m2-09-01-xc14"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "이번에는 그릇과 맛을 하나씩 모두 골라야 해. 나뭇가지 그림의 끝 하나가 결과 하나야. 그릇 하나를 고를 때마다 맛 $4$가지가 같은 수만큼 이어지니 곱하지. 한 사건의 각 경우마다 다른 사건의 경우의 수가 같으면, 둘이 잇달아 일어나는 경우의 수는 두 수의 곱이야. 여기서 «동시에»는 같은 순간이라는 뜻이 아니라, 그릇과 맛을 차례로 골라도 한 결과에 두 선택이 모두 들어 있다는 뜻이야.\n\n세 가지를 잇달아 할 때도 앞의 결과 하나마다 다음 것이 같은 수만큼 이어지면 계속 곱해. 두 주사위의 결과 $36$가지 하나하나에 동전의 앞면, 뒷면 두 가지가 이어지니 $6\\times6\\times2=72$가지야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l14",
+          "lessonTitle": "더할까, 곱할까?",
+          "covers": [],
+          "lines": [
+            "$2\\times4=8$",
+            "$6\\times6\\times2=72$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l15",
+          "lessonTitle": "더할까, 곱할까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "그럼 그릇이 $2$가지, 맛이 $4$가지면 조건이 어떻든 언제나 $8$가지예요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l16",
+          "lessonTitle": "더할까, 곱할까?",
+          "covers": [
+            "m2-09-01-o2",
+            "m2-09-01-xc16",
+            "m2-09-01-xc20",
+            "m2-09-01-xo23",
+            "m2-09-01-c6"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "곱하기 전에 확인할 게 있어. 녹차 맛은 컵에만 담는다면 콘에는 맛이 $3$가지, 컵에는 $4$가지라 그릇마다 이어지는 수가 같지 않아. 이때는 갈래마다 따로 세어 $3+4=7$가지로 더해.\n\n정리하면, 겹치지 않는 두 갈래 가운데 하나만 고를 때는 더하고, 앞의 각 경우마다 뒤의 경우의 수가 같은 두 가지를 잇달아 모두 고를 때는 곱해."
+        },
+        {
+          "kind": "math",
+          "blockId": "l17",
+          "lessonTitle": "더할까, 곱할까?",
+          "covers": [],
+          "lines": [
+            "$3+4=7$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l18",
+          "lessonTitle": "더할까, 곱할까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "겹치는 게 있으면요? $1$부터 $30$까지 적힌 카드 한 장에서 $2$의 배수 또는 $7$의 배수가 나오는 경우는 $15+4=19$가지 아닌가요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l19",
+          "lessonTitle": "더할까, 곱할까?",
+          "covers": [
+            "m2-09-01-c7",
+            "m2-09-01-o3",
+            "m2-09-01-xo15",
+            "m2-09-01-xc12",
+            "m2-09-01-xc17"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "$14$와 $28$은 $2$의 배수이면서 $7$의 배수라 두 번 세었어. 두 사건에 공통인 경우가 있으면 더한 뒤 겹친 만큼 빼야 해서 $15+4-2=17$가지야.\n\n그러니 둘 가운데 적어도 하나가 일어나는 경우의 수는 두 경우의 수의 합보다 클 수 없어. 겹침이 없으면 합과 같고, 있으면 그만큼 작지."
+        },
+        {
+          "kind": "math",
+          "blockId": "l20",
+          "lessonTitle": "더할까, 곱할까?",
+          "covers": [],
+          "lines": [
+            "$15+4-2=17$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l21",
+          "lessonTitle": "더할까, 곱할까?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "question",
+          "markdown": "마지막으로 정리해 보자. 빨간 주사위와 파란 주사위를 던져 두 눈의 합이 $4$인 경우의 수를 구하고, 소설책 $7$권, 시집 $2$권에서 한 권만 고를 때와 한 권씩 모두 고를 때의 경우의 수를 각각 구해 어느 때 더하고 어느 때 곱했는지 말해 볼래?",
+          "purpose": "check-question"
+        },
+        {
+          "kind": "say",
+          "blockId": "l22",
+          "lessonTitle": "더할까, 곱할까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "aha",
+          "markdown": "합이 $4$인 경우는 $(1,\\ 3)$, $(2,\\ 2)$, $(3,\\ 1)$로 $3$가지예요. 한 권만 고르면 두 갈래가 함께 일어나지 않으니 $7+2=9$가지이고, 한 권씩 모두 고르면 소설책 한 권마다 시집 $2$가지가 이어지니 $7\\times2=14$가지예요."
+        }
+      ]
+    },
+    "09-04": {
+      "sectionSha256": "b273a53add39f3fe49bcc29e8b2dd84d32e59436f731600f85fbd24f9fbfac74",
+      "blocks": [
+        {
+          "kind": "say",
+          "blockId": "l1",
+          "lessonTitle": "확률은 언제 더하고 언제 곱할까?",
+          "covers": [
+            "m2-09-04-c2",
+            "m2-09-04-xc1"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "오늘은 확률을 더하거나 곱해서 구하는 법을 볼 거야. $1$부터 $20$까지 자연수가 하나씩 적힌 카드 $20$장에서 각 카드가 나올 가능성이 같게 한 장을 뽑는다고 하자. $4$의 배수는 $5$장, $7$의 배수는 $2$장이고 둘 다인 카드는 없어.\n\n두 사건이 함께 일어나는 일이 없을 때, 둘 중 하나가 일어날 확률은 각 확률을 더한 값이야. 경우의 수 $5$와 $2$를 더한 다음 모든 경우의 수 $20$으로 나눈 것과 같으니, 경우의 수를 더하는 셈이 그대로 확률을 더하는 셈이 되지."
+        },
+        {
+          "kind": "math",
+          "blockId": "l2",
+          "lessonTitle": "확률은 언제 더하고 언제 곱할까?",
+          "covers": [],
+          "lines": [
+            "$\\frac{5}{20}+\\frac{2}{20}=\\frac{7}{20}$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l3",
+          "lessonTitle": "확률은 언제 더하고 언제 곱할까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "«짝수 또는 $4$의 배수»도 $\\frac{10}{20}+\\frac{5}{20}$으로 더하면 되죠?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l4",
+          "lessonTitle": "확률은 언제 더하고 언제 곱할까?",
+          "covers": [
+            "m2-09-04-xo2"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "$4$의 배수는 모두 짝수라서 두 사건이 함께 일어나. 그렇게 더하면 $4$의 배수 $5$장을 두 번 센 셈이야. 짝수가 나오기만 하면 둘 중 하나가 일어난 거니까 확률은 $\\frac{10}{20}$이지. 더하기 전에 두 사건이 함께 일어날 수 없는지부터 봐야 해."
+        },
+        {
+          "kind": "say",
+          "blockId": "l5",
+          "lessonTitle": "확률은 언제 더하고 언제 곱할까?",
+          "covers": [
+            "m2-09-04-c3",
+            "m2-09-04-c1",
+            "m2-09-04-a2",
+            "m2-09-04-xc2",
+            "m2-09-04-o2",
+            "m2-09-04-o1"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "이번에는 자유투야. $A$, $B$ 두 사람이 한 번 던져 성공할 확률이 저마다 $\\frac{3}{5}$, $\\frac{5}{7}$이고, 한 사람의 결과가 다른 사람의 확률을 바꾸지 않아. 두 사건이 서로 영향을 주지 않을 때, 둘이 함께 일어날 확률은 각 확률을 곱한 값이야. 여기서 «동시에»는 같은 순간이 아니라 두 사건이 모두 일어난다는 뜻이야.\n\n왜 곱하는지는 따로 모형을 세워 보면 돼. 같은 가능성으로 나오는 카드 $5$장 가운데 $3$장, 카드 $7$장 가운데 $5$장을 성공으로 정하고 두 묶음에서 한 장씩 서로 영향 없이 뽑으면, 짝은 모두 $5\\times7$가지이고 둘 다 성공인 짝은 $3\\times5$가지라 $\\frac{3\\times5}{5\\times7}=\\frac{3}{5}\\times\\frac{5}{7}$이야. 자유투에서는 한 사람의 결과가 다른 사람의 확률을 바꾸지 않는다는 주어진 조건으로 같은 곱을 쓰는 거지.\n\n정리하면 «또는»으로 이어진 두 사건이 함께 일어날 수 없으면 확률을 더하고, «그리고»로 이어진 두 사건이 서로 영향을 주지 않으면 곱해. 영향이 없다는 것과 함께 일어날 수 없다는 것은 달라. 두 사람은 모두 성공할 수 있거든. 또 $\\frac{3}{7}$은 $\\frac{3}{5}$보다도 $\\frac{5}{7}$보다도 크지 않아. 각 확률이 $1$ 이하라 곱하면 어느 쪽보다도 커지지 않지."
+        },
+        {
+          "kind": "math",
+          "blockId": "l6",
+          "lessonTitle": "확률은 언제 더하고 언제 곱할까?",
+          "covers": [],
+          "lines": [
+            "$\\frac{3}{5}\\times\\frac{5}{7}=\\frac{3}{7}$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l7",
+          "lessonTitle": "확률은 언제 더하고 언제 곱할까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "두 사람이 모두 실패할 확률도 $\\frac{3}{5}\\times\\frac{5}{7}$처럼 성공 확률을 곱하면 되나요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l8",
+          "lessonTitle": "확률은 언제 더하고 언제 곱할까?",
+          "covers": [
+            "m2-09-04-o4",
+            "m2-09-04-xc6",
+            "m2-09-04-xc11",
+            "m2-09-04-c7",
+            "m2-09-04-xc18"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "모두 실패할 확률은 실패 확률끼리 곱해. $A$가 실패할 확률은 $1-\\frac{3}{5}=\\frac{2}{5}$, $B$가 실패할 확률은 $1-\\frac{5}{7}=\\frac{2}{7}$이야.\n\n한 사람만 성공할 확률은 «$A$만 성공»과 «$B$만 성공»으로 나눠 각각 곱으로 구한 뒤 더해. 두 경우는 함께 일어나지 않거든. 한 사람만 성공에는 둘 다 성공한 경우가 들어가지 않아."
+        },
+        {
+          "kind": "math",
+          "blockId": "l9",
+          "lessonTitle": "확률은 언제 더하고 언제 곱할까?",
+          "covers": [],
+          "lines": [
+            "$\\frac{2}{5}\\times\\frac{2}{7}=\\frac{4}{35}$",
+            "$\\frac{3}{5}\\times\\frac{2}{7}=\\frac{6}{35}$, $\\frac{2}{5}\\times\\frac{5}{7}=\\frac{10}{35}$",
+            "$\\frac{6}{35}+\\frac{10}{35}=\\frac{16}{35}$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l10",
+          "lessonTitle": "확률은 언제 더하고 언제 곱할까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "$A$ 혼자 두 번 던질 때, 두 번 각각 성공할 확률이 $\\frac{3}{5}$이고 두 결과가 서로 영향을 주지 않으면 적어도 한 번 성공할 확률은 얼마일까요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l11",
+          "lessonTitle": "확률은 언제 더하고 언제 곱할까?",
+          "covers": [
+            "m2-09-04-c6",
+            "m2-09-04-a1",
+            "m2-09-04-a4",
+            "m2-09-04-xc10",
+            "m2-09-04-xc20"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "두 조건을 나눠서 보자. 두 번 각각의 성공 확률은 $\\frac{3}{5}$로 같고, 두 결과는 서로 영향을 주지 않는다고 하는 거야. «적어도 한 번 성공»이 일어나지 않는 경우는 «두 번 모두 실패»뿐이고 두 사건의 확률을 더하면 $1$이니, $1$에서 두 번 모두 실패할 확률을 빼면 돼. 두 번 각각의 성공 확률이 $\\frac{3}{5}$라서 실패 확률도 각각 $\\frac{2}{5}$이고, 서로 영향을 주지 않으니 그 둘을 곱해. 영향이 없다는 것만으로는 두 실패 확률이 같다고 할 수 없어. 둘째 성공 확률이 달랐다면 다른 수를 곱해야 하지."
+        },
+        {
+          "kind": "math",
+          "blockId": "l12",
+          "lessonTitle": "확률은 언제 더하고 언제 곱할까?",
+          "covers": [],
+          "lines": [
+            "$1-\\frac{2}{5}\\times\\frac{2}{5}=\\frac{21}{25}$"
+          ]
+        },
+        {
+          "kind": "board",
+          "blockId": "l13",
+          "lessonTitle": "꺼낸 공을 다시 넣을 때와 넣지 않을 때는?",
+          "covers": [],
+          "markdown": "**연속하여 뽑는 경우의 확률**\n\n흰 공 $5$개, 검은 공 $3$개가 든 주머니에서 두 번 꺼낸다.\n\n꺼낼 때마다 각 공이 나올 가능성은 같다.",
+          "figure": "f1"
+        },
+        {
+          "kind": "say",
+          "blockId": "l14",
+          "lessonTitle": "꺼낸 공을 다시 넣을 때와 넣지 않을 때는?",
+          "covers": [
+            "m2-09-04-c4",
+            "m2-09-04-xc3",
+            "m2-09-04-xc13"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "공을 하나 꺼내 색을 보고 다시 넣은 뒤 고르게 섞어 또 하나를 꺼낸다고 하자. 다시 넣었으니 두 번째에도 흰 공 $5$개, 모두 $8$개 그대로야. 꺼낸 공을 다시 넣고 고르게 섞어 매번 각 공이 뽑힐 가능성을 같게 하면, 공의 구성과 전체 개수가 처음 그대로라서 같은 색이 나올 확률도 처음과 같아."
+        },
+        {
+          "kind": "math",
+          "blockId": "l15",
+          "lessonTitle": "꺼낸 공을 다시 넣을 때와 넣지 않을 때는?",
+          "covers": [],
+          "lines": [
+            "$\\frac{5}{8}\\times\\frac{5}{8}=\\frac{25}{64}$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l16",
+          "lessonTitle": "꺼낸 공을 다시 넣을 때와 넣지 않을 때는?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "다시 넣지 않으면 전체 공만 하나 줄어드니까 $\\frac{5}{8}\\times\\frac{5}{7}$이죠?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l17",
+          "lessonTitle": "꺼낸 공을 다시 넣을 때와 넣지 않을 때는?",
+          "covers": [
+            "m2-09-04-c5",
+            "m2-09-04-a3",
+            "m2-09-04-xo17",
+            "m2-09-04-xc4",
+            "m2-09-04-xc8",
+            "m2-09-04-xc14",
+            "m2-09-04-xc15",
+            "m2-09-04-o3",
+            "m2-09-04-xc23"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "첫 번째에 흰 공이 나왔다면 흰 공도 하나 줄어. 남은 공은 흰 공 $4$개, 검은 공 $3$개라서, 첫 번째가 흰 공일 때 두 번째가 흰 공일 가능성은 $\\frac{4}{7}$이야. 그래도 곱하는 까닭은 공 $8$개를 서로 구별해 보면 알 수 있어. 순서 있는 두 공의 짝은 $8\\times7$개이고 모두 같은 가능성이며, 흰 공 두 개의 짝은 $5\\times4$개야. 첫 번째가 흰 공일 때의 $\\frac{4}{7}$은 처음의 $\\frac{5}{8}$보다 작지. 서로 다른 색이 섞여 있을 때 꺼낸 공을 돌려놓지 않으면, 방금 뽑힌 색이 다시 나올 확률은 처음보다 작아져.\n\n제비뽑기도 같아. 앞사람이 뽑은 제비를 다시 넣지 않고 확인했다면, 다음 사람이 당첨될 확률은 처음 제비가 아니라 남은 제비로 다시 계산해."
+        },
+        {
+          "kind": "math",
+          "blockId": "l18",
+          "lessonTitle": "꺼낸 공을 다시 넣을 때와 넣지 않을 때는?",
+          "covers": [],
+          "lines": [
+            "$\\frac{5\\times4}{8\\times7}=\\frac{5}{8}\\times\\frac{4}{7}=\\frac{5}{14}$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l19",
+          "lessonTitle": "꺼낸 공을 다시 넣을 때와 넣지 않을 때는?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "다시 넣지 않고 두 번 꺼낼 때 두 공의 색이 다를 확률은 흰 공 다음 검은 공이니까 $\\frac{5}{8}\\times\\frac{3}{7}$만 구하면 되죠?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l20",
+          "lessonTitle": "꺼낸 공을 다시 넣을 때와 넣지 않을 때는?",
+          "covers": [
+            "m2-09-04-xo21",
+            "m2-09-04-xc9",
+            "m2-09-04-xc12",
+            "m2-09-04-xc17"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "검은 공 다음 흰 공인 경우도 있어. 첫 번째가 흰 공일 때 두 번째가 검은 공일 가능성은 $\\frac{3}{7}$, 첫 번째가 검은 공일 때 두 번째가 흰 공일 가능성은 $\\frac{5}{7}$야. 첫 번째와 두 번째를 구별해 적으면 두 순서는 겹치지 않으니 더해야 해."
+        },
+        {
+          "kind": "math",
+          "blockId": "l21",
+          "lessonTitle": "꺼낸 공을 다시 넣을 때와 넣지 않을 때는?",
+          "covers": [],
+          "lines": [
+            "$\\frac{5}{8}\\times\\frac{3}{7}+\\frac{3}{8}\\times\\frac{5}{7}=\\frac{15}{28}$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l22",
+          "lessonTitle": "꺼낸 공을 다시 넣을 때와 넣지 않을 때는?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "question",
+          "markdown": "마지막으로 정리해 보자. 이 주머니에서 두 번 모두 검은 공일 확률을 다시 넣을 때와 넣지 않을 때로 나누어 구하고, 두 값이 왜 다른지 말해 볼래?",
+          "purpose": "check-question"
+        },
+        {
+          "kind": "say",
+          "blockId": "l23",
+          "lessonTitle": "꺼낸 공을 다시 넣을 때와 넣지 않을 때는?",
+          "covers": [
+            "m2-09-04-xc21"
+          ],
+          "role": "student1",
+          "expression": "aha",
+          "markdown": "다시 넣으면 $\\frac{3}{8}\\times\\frac{3}{8}=\\frac{9}{64}$이고, 넣지 않으면 $\\frac{3}{8}\\times\\frac{2}{7}=\\frac{3}{28}$이에요. 넣지 않으면 첫 번째가 검은 공일 때 남은 공 $7$개 가운데 검은 공이 $2$개라 둘째 분수의 분자와 분모가 모두 바뀌기 때문이에요."
+        }
+      ]
     }
   }
 }
