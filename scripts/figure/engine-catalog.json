@@ -526,7 +526,7 @@
         "items"
       ],
       "optional": [],
-      "help": ""
+      "help": "items: [{hour, minute, second?, label?, minuteTicks?, arcs?, shadeBetweenHands?}].\n\nminuteTicks:true draws 60 tick marks and keeps the 12 hour numbers.\narcs: up to two {hand:\"hour\"|\"minute\", radius:0.1..0.70, label?, labelAngle?, labelSide?}.\nEach arc sweeps clockwise from 12 to the indicated hand. Radius is a fraction\nof the dial radius. labelAngle positions the name clockwise from 12 in degrees.\nlabelSide can be inside or outside (default) of the arc.\nshadeBetweenHands:\"light\"|\"medium\"|\"dark\" fills the smaller sector between the hands."
     },
     "table": {
       "required": [
@@ -542,11 +542,13 @@
         "headerColumn",
         "headerFill",
         "maxWidth",
+        "rowArrows",
         "rowEndLabels",
         "shadeCells",
-        "shadeColumns"
+        "shadeColumns",
+        "shadeTone"
       ],
-      "help": "Cell marks use [row, column] indices in the rendered grid, starting at 0.\n\nheaders:null omits the top row; with headers, row 0 is the header.\nshadeCells paints selected cells; shadeColumns takes zero-based column indices and paints\nthe entire columns, including headers. circleCells draws rounded rings around selected labels.\nheaderFill:false removes the default header color; headerColumn:true bolds the first body column.\ncolumnTitle (string) sits above the data columns. rowEndLabels (one string per body row,\nor \"\" for no label) places text outside the right edge.\nmaxWidth (integer 240–480, default 240) allows a wider table. equalDataColumns:true gives\nthe value columns equal widths, excluding the first column when headerColumn:true.\ncolumnArrows takes [{from, to, label, dashed?}]: adjacent zero-based columns, rightward,\none per gap. dashed defaults to false. Arrows and captions sit below the bottom row."
+      "help": "Cell marks use [row, column] indices in the rendered grid, starting at 0.\n\nheaders:null omits the top row; with headers, row 0 is the header.\nshadeCells paints selected cells; shadeColumns takes zero-based column indices and paints\nthe entire columns, including headers. circleCells draws rounded rings around selected labels.\nshadeTone optionally selects light, medium or dark for the marked cells and columns.\nheaderFill:false removes the default header color; headerColumn:true bolds the first body column.\ncolumnTitle (string) sits above the data columns. rowEndLabels (one string per body row,\nor \"\" for no label) places text outside the right edge.\nmaxWidth (integer 240–480, default 240) allows a wider table. equalDataColumns:true gives\nthe value columns equal widths, excluding the first column when headerColumn:true.\ncolumnArrows takes [{from, to, label, dashed?}]: adjacent zero-based columns, rightward,\none per gap. dashed defaults to false. Arrows and captions sit below the bottom row.\nrowArrows takes [{from, to, label}] with distinct zero-based rows in the rendered grid.\nIt connects the row centers on the right of the table and labels each arrow once."
     },
     "vesselRow": {
       "required": [
@@ -558,6 +560,16 @@
       ],
       "help": "Vessels or loose ingredients on a shared baseline, without inferring amounts.\n\nitems (1–5): {shape:\"beaker\"|\"cup\"|\"pile\", size?:[width,height], level?:0..1,\nshade?:\"clear\"|\"light\"|\"medium\"|\"dark\", topLabel?:string, labels?:line[]}.\nSize is in SVG units. Level is a fraction of the vessel height from bottom to rim;\n0 is empty. Liquid shade is independent of level. Omit level and shade for a pile.\nEach line below an item is a string or an array of up to four runs on one baseline,\nsuch as [\"Salt\", \"$99\\\\,\\\\mathrm{g}$\"]. Use separate runs for prose and LaTeX.\nsymbols is an optional string array with one entry per gap, e.g. [\"+\", \"→\"];\na blank entry leaves its gap empty. The server supplies label_metrics automatically."
     },
+    "balance": {
+      "required": [
+        "left",
+        "right"
+      ],
+      "optional": [
+        "label_metrics"
+      ],
+      "help": "A level tabletop balance with two pans of equal width and height.\n\nleft and right: arrays (up to 8 objects each) of {shape:\"box\"|\"weight\", label?}.\nWeight shapes and sizes are identical across both pans. Box dimensions are\nlikewise shared by all boxes. Labels do not set a mass or tilt the beam."
+    },
     "tape": {
       "required": [
         "label",
@@ -568,6 +580,17 @@
         "unit"
       ],
       "help": ""
+    },
+    "tapeRows": {
+      "required": [
+        "rows"
+      ],
+      "optional": [
+        "braces",
+        "guides",
+        "label_metrics"
+      ],
+      "help": "Several tape bars with the same left edge and scale (rows 1–5).\n\nrows: [{label?, cells:[{length, label?, shade?, dashed?}], shades?:[{from,to,shade}]}].\nCells are contiguous. shades overlays a range measured from the row's left edge.\nbraces: [{row, side:\"above\"|\"below\", from, to, label}] in the same length units.\nguides: [{at,fromRow,toRow}] mark a length in the gaps between rows. Rows are zero-based.\nLabels are strings or arrays of lines. A line can be an array of text/math runs.\nshade is light, medium or dark. The server supplies label_metrics for typeset labels."
     },
     "dotGrid": {
       "required": [

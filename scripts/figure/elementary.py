@@ -59,7 +59,9 @@ KIND_FIELDS: dict[str, frozenset[str]] = {
     "clocks": frozenset({"items"}),
     "table": frozenset({"headers", "rows"}),
     "vesselRow": frozenset({"items"}),
+    "balance": frozenset({"left", "right"}),
     "tape": frozenset({"length", "label"}),
+    "tapeRows": frozenset({"rows"}),
     "dotGrid": frozenset({"rows", "cols"}),
     "boxedList": frozenset({"items"}),
     "pills": frozenset({"items"}),
@@ -83,10 +85,12 @@ OPTIONAL: dict[str, frozenset[str]] = {
     "columnOp": frozenset({"result", "highlight"}),
     "longDivision": frozenset({"highlightRemainders"}),
     "vesselRow": frozenset({"symbols", "label_metrics"}),
+    "balance": frozenset({"label_metrics"}),
     "numberLine": frozenset(
         {"min", "step", "hops", "barTo", "tick", "blanks", "ranges"}
     ),
     "tape": frozenset({"unit", "segments"}),
+    "tapeRows": frozenset({"guides", "braces", "label_metrics"}),
     "boxedList": frozenset({"marks"}),
     "pointGrid": frozenset({"lines", "square"}),
     "fracPie": frozenset({"start", "fill"}),
@@ -94,8 +98,8 @@ OPTIONAL: dict[str, frozenset[str]] = {
     "trapFour": frozenset({"fill"}),
     # `align` — 칸 정렬("center" 기본 / "left"). 줄기와 잎의 **잎**이 왼쪽이어야 한다.
     "table": frozenset({
-        "align", "shadeCells", "shadeColumns", "circleCells", "headerFill", "headerColumn",
-        "columnTitle", "rowEndLabels", "maxWidth", "equalDataColumns", "columnArrows",
+        "align", "shadeCells", "shadeColumns", "shadeTone", "circleCells", "headerFill", "headerColumn",
+        "columnTitle", "rowEndLabels", "maxWidth", "equalDataColumns", "columnArrows", "rowArrows",
     }),
 }
 
@@ -126,6 +130,12 @@ def validate_elementary(spec: Mapping[str, Any]) -> str:
         _validate_long_division(spec)
     elif kind == "vesselRow":
         _validate_vessel_row(spec)
+    elif kind == "balance":
+        _validate_balance(spec)
+    elif kind == "clocks":
+        _validate_clock_annotations(spec["items"])
+    elif kind == "tapeRows":
+        _validate_tape_rows(spec)
     return kind
 
 
@@ -1249,25 +1259,98 @@ def _number_line_ranges(
     return out
 
 
-def _clock_face(cx: float, cy: float, r: float, hour: int, minute: int, second: int | None) -> str:
+def _validate_clock_annotations(items: Any) -> None:
+    if not isinstance(items, list) or not items:
+        raise ValueError("items 에 시계 객체를 한 개 이상 넣으십시오")
+    for i, item in enumerate(items):
+        if not isinstance(item, Mapping):
+            raise ValueError(f"items[{i}] 에 시계 설정을 객체로 넣으십시오")
+        path = f"items[{i}]"
+        if not isinstance(item.get("minuteTicks", False), bool):
+            raise ValueError(f"{path}.minuteTicks 는 true 또는 false 로 쓰십시오")
+        if "shadeBetweenHands" in item and item["shadeBetweenHands"] not in ("light", "medium", "dark"):
+            raise ValueError(f"{path}.shadeBetweenHands 를 light, medium, dark 중 하나로 쓰십시오")
+        arcs = item.get("arcs", [])
+        if not isinstance(arcs, list) or len(arcs) > 2:
+            raise ValueError(f"{path}.arcs 에 시침·분침 호를 최대 두 개 넣으십시오")
+        hands, radii = set(), set()
+        for j, arc in enumerate(arcs):
+            name = f"{path}.arcs[{j}]"
+            if not isinstance(arc, Mapping) or set(arc) - {"hand", "radius", "label", "labelAngle", "labelSide"}:
+                raise ValueError(f"{name} 에 hand, radius 및 선택 키 label, labelAngle, labelSide 를 넣으십시오")
+            hand, radius = arc.get("hand"), arc.get("radius")
+            if hand not in ("hour", "minute") or hand in hands:
+                raise ValueError(f"{name}.hand 를 hour 또는 minute 중 아직 호가 없는 바늘로 쓰십시오")
+            if not _vessel_in_range(radius, 0.1, 0.70) or radius in radii:
+                raise ValueError(f"{name}.radius 에 시계 반지름의 0.1~0.70 배 사이에서 다른 호와 다른 수를 넣으십시오 (1 = 시계판 반지름)")
+            if "label" in arc and not _vessel_label(arc["label"]):
+                raise ValueError(f"{name}.label 에 시곗바늘 이름을 한 줄 문자열로 넣으십시오")
+            if "labelAngle" in arc and not _vessel_in_range(arc["labelAngle"], 0, 360):
+                raise ValueError(f"{name}.labelAngle 에 12시부터 시계 방향 각도 0~360 을 넣으십시오")
+            if arc.get("labelSide", "outside") not in ("inside", "outside"):
+                raise ValueError(f"{name}.labelSide 에 inside 또는 outside 를 넣으십시오")
+            hands.add(hand)
+            radii.add(radius)
+
+
+def _clock_face(
+    cx: float, cy: float, r: float, hour: int, minute: int, second: int | None,
+    annotations: Mapping[str, Any],
+) -> str:
     parts = [
         f'<circle cx="{_n(cx)}" cy="{_n(cy)}" r="{_n(r)}" fill="{PAPER}" '
         f'stroke="{INK}" stroke-width="2"/>',
-        f'<circle cx="{_n(cx)}" cy="{_n(cy)}" r="{_n(r + 4)}" fill="none" '
-        f'stroke="#7a9e86" stroke-width="5"/>',
     ]
-    for i in range(12):
-        ang = math.radians(i * 30 - 90)
-        inner, outer = r - 7, r - 2
+    full = annotations.get("minuteTicks", False)
+    arcs, shade = annotations.get("arcs", []), annotations.get("shadeBetweenHands")
+    enhanced = bool(full or arcs or shade)
+    if not enhanced:
+        parts.append(f'<circle cx="{_n(cx)}" cy="{_n(cy)}" r="{_n(r + 4)}" fill="none" '
+                     f'stroke="#7a9e86" stroke-width="5"/>')
+    h_angle, m_angle = 30 * (hour % 12) + 0.5 * minute, 6 * minute
+    reach = r - (26 if enhanced else 20)
+
+    def at(angle: float, radius: float) -> tuple[float, float]:
+        ang = math.radians(angle - 90)
+        return cx + radius * math.cos(ang), cy + radius * math.sin(ang)
+
+    def arc_path(start: float, size: float, radius: float) -> str:
+        x0, y0 = at(start, radius)
+        x1, y1 = at(start + size, radius)
+        command = f'A {_n(radius)} {_n(radius)} 0 {int(size > 180)} 1 {_n(x1)} {_n(y1)}'
+        return f'M {_n(x0)} {_n(y0)} {command}'
+
+    if shade:
+        size = (m_angle - h_angle) % 360
+        start = h_angle
+        if size > 180:
+            start, size = m_angle, 360 - size
+        if size:
+            d = arc_path(start, size, reach * 0.64).replace("M ", f"M {_n(cx)} {_n(cy)} L ", 1)
+            parts.append(f'<path d="{d} Z" fill="{_LIGHT_SHADES[shade]}" stroke="none"/>')
+    for arc in arcs:
+        angle = h_angle if arc["hand"] == "hour" else m_angle
+        radius = r * arc["radius"]
+        if angle:
+            parts.append(f'<path d="{arc_path(0, angle, radius)}" fill="none" stroke="{INK}" stroke-width="1"/>')
+
+    tick_count = 60 if full else 12
+    marks_per_hour = tick_count // 12
+    for i in range(tick_count):
+        ang = math.radians(i * (360 // tick_count) - 90)
+        major = i % marks_per_hour == 0
+        inner, outer = r - (9 if enhanced and major else 7 if major else 5), r - 2
+        sw = "1.2" if major else "0.65"
         parts.append(
             f'<line x1="{_n(cx + inner * math.cos(ang))}" y1="{_n(cy + inner * math.sin(ang))}" '
             f'x2="{_n(cx + outer * math.cos(ang))}" y2="{_n(cy + outer * math.sin(ang))}" '
-            f'stroke="{INK}" stroke-width="1.2"/>'
+            f'stroke="{INK}" stroke-width="{sw}"/>'
         )
-        lab = 12 if i == 0 else i
-        lx = cx + (r - 14) * math.cos(ang)
-        ly = cy + (r - 14) * math.sin(ang)
-        parts.append(_text(lx, ly, lab, size=8, weight="600"))
+        if major:
+            lab = i // marks_per_hour or 12
+            lx = cx + (r - (19 if enhanced else 14)) * math.cos(ang)
+            ly = cy + (r - (19 if enhanced else 14)) * math.sin(ang)
+            parts.append(_text(lx, ly, lab, size=13 if enhanced else 8, weight="600"))
 
     def hand(deg: float, length: float, sw: float, color: str) -> str:
         ang = math.radians(deg - 90)
@@ -1277,27 +1360,43 @@ def _clock_face(cx: float, cy: float, r: float, hour: int, minute: int, second: 
             f'stroke-linecap="round"/>'
         )
 
-    h = hour % 12
-    m = minute
     # 바늘은 숫자 고리(r - 14) 안에서 멈춘다 — 긴바늘이 숫자를 덮으면 «12» 가 뭉개진다
-    reach = r - 20
-    parts.append(hand(30 * h + 0.5 * m, reach * 0.64, 2.4, INK))
-    parts.append(hand(6 * m, reach, 1.8, INK))
+    parts.append(hand(h_angle, reach * 0.64, 2.4, INK))
+    parts.append(hand(m_angle, reach, 1.8, INK))
     if second is not None:
         parts.append(hand(6 * second, reach + 1, 1.0, "#c04545"))
     parts.append(f'<circle cx="{_n(cx)}" cy="{_n(cy)}" r="2.2" fill="{INK}"/>')
+    for arc in arcs:
+        if arc.get("label"):
+            angle = h_angle if arc["hand"] == "hour" else m_angle
+            direction = arc.get("labelAngle", angle / 2)
+            theta = math.radians(direction)
+            fs = 11
+            offset = abs(math.sin(theta)) * _label_w_max(arc["label"], fs) / 2 + abs(math.cos(theta)) * fs * 0.56 + 3
+            inside = arc.get("labelSide") == "inside"
+            radius = arc["radius"] * r + (-offset if inside else offset)
+            if radius <= 0:
+                raise ValueError("시계 호 안쪽에 라벨 자리가 없습니다. radius 또는 labelSide 를 확인하십시오")
+            x, y = at(direction, radius)
+            parts.append(_text(x, y, arc["label"], size=fs, weight="600"))
     return "".join(parts)
 
 
 def _clocks(spec: Mapping[str, Any]) -> str:
+    """items: [{hour, minute, second?, label?, minuteTicks?, arcs?, shadeBetweenHands?}].
+
+    minuteTicks:true draws 60 tick marks and keeps the 12 hour numbers.
+    arcs: up to two {hand:"hour"|"minute", radius:0.1..0.70, label?, labelAngle?, labelSide?}.
+    Each arc sweeps clockwise from 12 to the indicated hand. Radius is a fraction
+    of the dial radius. labelAngle positions the name clockwise from 12 in degrees.
+    labelSide can be inside or outside (default) of the arc.
+    shadeBetweenHands:"light"|"medium"|"dark" fills the smaller sector between the hands.
+    """
     items = spec["items"]
-    if not isinstance(items, list) or not items:
-        raise ValueError("items 는 비어 있지 않은 배열이어야 합니다")
-    r, gap, pad = 42.0, 28.0, 12.0
+    enhanced = any(item.get("minuteTicks") or item.get("arcs") or item.get("shadeBetweenHands") for item in items)
+    r, gap, pad = (86.0 if enhanced else 42.0), 28.0, 12.0
     parts: list[str] = []
     for i, item in enumerate(items):
-        if not isinstance(item, Mapping):
-            raise ValueError("clocks items 는 객체여야 합니다")
         cx = pad + r + 8 + i * (2 * r + gap + 16)
         cy = pad + r + 22
         lab = item.get("label")
@@ -1311,6 +1410,7 @@ def _clocks(spec: Mapping[str, Any]) -> str:
                 int(item["hour"]),
                 int(item["minute"]),
                 None if item.get("second") is None else int(item["second"]),
+                item,
             )
         )
         if i + 1 < len(items):
@@ -1399,6 +1499,8 @@ def _table_grid(spec: Mapping[str, Any]) -> list[list[Any]]:
 def _validate_table(spec: Mapping[str, Any]) -> None:
     grid = _table_grid(spec)
     rows, cols = len(grid), len(grid[0])
+    if "shadeTone" in spec:
+        _validate_tape_shade(spec["shadeTone"], "shadeTone")
     for key in ("headerFill", "headerColumn", "equalDataColumns"):
         if key in spec and not isinstance(spec[key], bool):
             raise ValueError(f"{key} 는 true 또는 false 여야 합니다")
@@ -1446,6 +1548,20 @@ def _validate_table(spec: Mapping[str, Any]) -> None:
             raise ValueError(f"{path}.label 에 화살표 라벨 문자열을 넣으십시오")
         if not isinstance(arrow.get("dashed", False), bool):
             raise ValueError(f"{path}.dashed 는 true 또는 false 여야 합니다")
+    row_arrows = spec.get("rowArrows", [])
+    if not isinstance(row_arrows, list) or len(row_arrows) > 4:
+        raise ValueError("rowArrows 에 {from, to, label} 객체를 최대 네 개 넣으십시오")
+    for i, arrow in enumerate(row_arrows):
+        path = f"rowArrows[{i}]"
+        if not isinstance(arrow, Mapping) or set(arrow) != {"from", "to", "label"}:
+            raise ValueError(f"{path} 에 from, to, label 을 넣으십시오")
+        start, end = arrow["from"], arrow["to"]
+        if any(type(r) is not int or not 0 <= r < rows for r in (start, end)):
+            raise ValueError(f"{path} 의 from·to 를 행 0~{rows - 1} 사이의 정수로 고치십시오")
+        if start == end:
+            raise ValueError(f"{path} 의 from 과 to 에 서로 다른 행 번호를 넣으십시오")
+        if not _vessel_label(arrow["label"]):
+            raise ValueError(f"{path}.label 에 한 줄 문자열을 넣으십시오")
 
 
 def _table(spec: Mapping[str, Any]) -> str:
@@ -1454,6 +1570,7 @@ def _table(spec: Mapping[str, Any]) -> str:
     headers:null omits the top row; with headers, row 0 is the header.
     shadeCells paints selected cells; shadeColumns takes zero-based column indices and paints
     the entire columns, including headers. circleCells draws rounded rings around selected labels.
+    shadeTone optionally selects light, medium or dark for the marked cells and columns.
     headerFill:false removes the default header color; headerColumn:true bolds the first body column.
     columnTitle (string) sits above the data columns. rowEndLabels (one string per body row,
     or "" for no label) places text outside the right edge.
@@ -1461,6 +1578,8 @@ def _table(spec: Mapping[str, Any]) -> str:
     the value columns equal widths, excluding the first column when headerColumn:true.
     columnArrows takes [{from, to, label, dashed?}]: adjacent zero-based columns, rightward,
     one per gap. dashed defaults to false. Arrows and captions sit below the bottom row.
+    rowArrows takes [{from, to, label}] with distinct zero-based rows in the rendered grid.
+    It connects the row centers on the right of the table and labels each arrow once.
     """
     headers, rows = spec["headers"], spec["rows"]
     grid = rows if headers is None else [headers, *rows]
@@ -1468,18 +1587,22 @@ def _table(spec: Mapping[str, Any]) -> str:
     align = _table_align(spec, cols)
     shade_cells = {tuple(cell) for cell in spec.get("shadeCells", [])}
     shade_columns = set(spec.get("shadeColumns", []))
+    shade_fill = _LIGHT_SHADES.get(spec.get("shadeTone"), FAINT)
     circle_cells = {tuple(cell) for cell in spec.get("circleCells", [])}
     header_fill = spec.get("headerFill", True)
     header_column = spec.get("headerColumn", False)
     column_title = spec.get("columnTitle", "")
     row_ends = spec.get("rowEndLabels", [])
     arrows = spec.get("columnArrows", [])
+    row_arrows = spec.get("rowArrows", [])
     pad, rh = 8.0, 24.0
     top = pad + (rh if column_title else 0)
     bottom = top + rh * len(grid)
     end_space = max((_label_w_max(label, 13) for label in row_ends), default=0)
     end_space += TABLE_CELL_PAD if end_space else 0
-    usable = spec.get("maxWidth", TABLE_VIEWBOX_MAX) - pad * 2 - end_space
+    side_widths = [_label_w_max(arrow["label"], 13) + 23 for arrow in row_arrows]
+    side_space = sum(side_widths)
+    usable = spec.get("maxWidth", TABLE_VIEWBOX_MAX) - pad * 2 - end_space - side_space
     # 옛 균등 규칙이 내던 총 폭 — 이보다 좁히지 않는다(지금 지면을 그대로 둔다).
     base = min(56.0, usable / cols) * cols
     cells_by_col = [[str(row[i]) for row in grid] for i in range(cols)]
@@ -1496,7 +1619,7 @@ def _table(spec: Mapping[str, Any]) -> str:
 
     centers = [xs[i] + widths[i] / 2 for i in range(cols)]
     # 기존 표의 세로줄 순서는 SVG 바이트 호환을 위해 유지한다.
-    grid_in_front = bool(shade_cells or shade_columns or circle_cells or column_title or arrows
+    grid_in_front = bool(shade_cells or shade_columns or circle_cells or column_title or arrows or row_arrows
                          or header_column or headers is None or not header_fill)
     parts = []
     if column_title:
@@ -1516,7 +1639,7 @@ def _table(spec: Mapping[str, Any]) -> str:
         marked = [i for i in range(cols) if i in shade_columns or (r, i) in shade_cells]
         if marked:
             parts.append(_rect(pad, y, total_w, rh, fill=fill, stroke="none", sw=0))
-            parts.extend(_rect(xs[i], y, widths[i], rh, fill=FAINT, stroke="none", sw=0)
+            parts.extend(_rect(xs[i], y, widths[i], rh, fill=shade_fill, stroke="none", sw=0)
                          for i in marked)
             fill = "none"
         parts.append(_rect(pad, y, total_w, rh, sw=1.2, fill=fill))
@@ -1548,7 +1671,15 @@ def _table(spec: Mapping[str, Any]) -> str:
             raise ValueError(f"columnArrows 의 {arrow['from']}→{arrow['to']} 라벨이 열 간격을 넘습니다. maxWidth 를 확인하십시오")
         parts.append(_arrow_right(x0 + 3, x1 - 3, bottom + 9, dashed=arrow.get("dashed", False)))
         parts.append(_text((x0 + x1) / 2, bottom + 23, arrow["label"], size=fs))
-    return _svg(pad * 2 + total_w + end_space, bottom + pad + (rh if arrows else 0), "".join(parts))
+    x = xs[-1] + end_space + 13
+    for arrow, slot in zip(row_arrows, side_widths):
+        y0 = top + (arrow["from"] + 0.5) * rh
+        y1 = top + (arrow["to"] + 0.5) * rh
+        draw_arrow = _arrow_down if y1 > y0 else _arrow_up
+        parts.append(draw_arrow(x, y0, y1))
+        parts.append(_text(x + 8, (y0 + y1) / 2, arrow["label"], size=fs, anchor="start"))
+        x += slot
+    return _svg(pad * 2 + total_w + end_space + side_space, bottom + pad + (rh if arrows else 0), "".join(parts))
 
 
 def _tape(spec: Mapping[str, Any]) -> str:
@@ -2767,7 +2898,7 @@ def _circle_parts(spec: Mapping[str, Any]) -> str:
 
 _VESSEL_SIZES = {"beaker": (76, 82), "cup": (46, 54), "pile": (46, 23)}
 # The same paints used in conceptFigureSvgStyle.test.ts, ordered by concentration.
-_VESSEL_SHADES = {"clear": "none", "light": "#f6f6f6", "medium": "#ddd", "dark": "#c8c8c8"}
+_LIGHT_SHADES = {"light": "#f6f6f6", "medium": "#ddd", "dark": "#c8c8c8"}
 _VESSEL_FONT = 16.8
 _VESSEL_PAD = 12
 _VESSEL_LABEL_GAP = 7
@@ -2788,6 +2919,89 @@ def _vessel_label(value: Any) -> bool:
 
 def _vessel_runs(line: str | list[str]) -> list[str]:
     return [line] if isinstance(line, str) else line
+
+
+def _validate_label_metrics(spec: Mapping[str, Any]) -> None:
+    metrics = spec.get("label_metrics", {})
+    if not isinstance(metrics, Mapping) or any(
+        not isinstance(box, list) or len(box) != 3 or not all(_vessel_in_range(v, -10, 200) for v in box) or box[0] < 0
+        for box in metrics.values()
+    ):
+        raise ValueError("label_metrics 의 각 항목을 유한한 [너비, 위 높이, 아래 높이] 배열로 고치십시오")
+
+
+def _measured_label(label: str, fs: float, metrics: Mapping[str, list[float]]) -> tuple[float, float, float]:
+    if label in metrics:
+        width, ascent, descent = metrics[label]
+        return fs * width, fs * max(0, ascent), fs * max(0, descent)
+    return _label_w_max(label, fs), 0.85 * fs, 0.25 * fs
+
+
+def _validate_balance(spec: Mapping[str, Any]) -> None:
+    for side in ("left", "right"):
+        items = spec[side]
+        if not isinstance(items, list) or len(items) > 8:
+            raise ValueError(f"{side} 에 접시 위 물체를 최대 여덟 개 배열로 넣으십시오")
+        for i, item in enumerate(items):
+            if (not isinstance(item, Mapping) or item.get("shape") not in ("box", "weight")
+                    or set(item) - {"shape", "label"}):
+                raise ValueError(f"{side}[{i}] 에 shape: box 또는 weight 와 선택 키 label 을 넣으십시오")
+            if "label" in item and not _vessel_label(item["label"]):
+                raise ValueError(f"{side}[{i}].label 에 물체 라벨을 한 줄 문자열로 넣으십시오")
+    _validate_label_metrics(spec)
+
+
+def _balance(spec: Mapping[str, Any]) -> str:
+    """A level tabletop balance with two pans of equal width and height.
+
+    left and right: arrays (up to 8 objects each) of {shape:"box"|"weight", label?}.
+    Weight shapes and sizes are identical across both pans. Box dimensions are
+    likewise shared by all boxes. Labels do not set a mass or tilt the beam.
+    """
+    sides = (spec["left"], spec["right"])
+    fs, pad, gap = 13, 10, 3
+    metrics = spec.get("label_metrics", {})
+    widths = {"weight": 30.0, "box": 39.0}
+    for item in sides[0] + sides[1]:
+        if "label" in item:
+            shape = item["shape"]
+            width, _, _ = _measured_label(item["label"], fs, metrics)
+            widths[shape] = max(width + 6, widths[shape])
+    widths["box"] = max(widths["box"], widths["weight"] + 6)
+    packed = [sum(widths[item["shape"]] for item in items) + gap * max(0, len(items) - 1) for items in sides]
+    pan_w = max(40, max(packed) + 10)
+    center_gap = 17
+    w = 2 * (pad + pan_w) + center_gap
+    if w > 480:
+        raise ValueError("저울이 지면 폭 480 을 넘습니다. 한 접시에 놓인 물체 수와 라벨 길이를 확인하십시오")
+    pan_y, beam_y = 59, 83
+    pan_lefts = (pad, pad + pan_w + center_gap)
+    centers = [x + pan_w / 2 for x in pan_lefts]
+    cx = w / 2
+    parts = [_seg((centers[0], beam_y), (centers[1], beam_y), sw=2.8)]
+    parts.append(f'<path d="M {_n(cx - 22)} 113 L {_n(cx)} {beam_y} L {_n(cx + 22)} 113 Z" '
+                 f'fill="none" stroke="{INK}" stroke-width="1.6" stroke-linejoin="round"/>')
+    for side, (items, x, center, used) in enumerate(zip(sides, pan_lefts, centers, packed)):
+        parts.append(_seg((center, pan_y + 5), (center, beam_y), sw=2.1))
+        parts.append(_rect(x, pan_y, pan_w, 5, rx=2, fill="none", sw=1.4))
+        x = center - used / 2
+        for i, item in enumerate(items):
+            shape = item["shape"]
+            width = widths[shape]
+            if shape == "box":
+                parts.append(_rect(x, pan_y - 38, width, 38, fill="none", sw=1.3))
+            else:
+                top, right = pan_y - 27, x + width
+                d = (f'M {_n(x + 3)} {top} L {_n(x)} {pan_y} H {_n(right)} '
+                     f'L {_n(right - 3)} {top} Z')
+                parts.append(f'<path d="{d}" fill="none" stroke="{INK}" stroke-width="1.3" data-region="weight-{side}-{i}"/>')
+                parts.append(_rect(x + width / 2 - 3.5, top - 4, 7, 4, rx=2, fill="none", sw=1.1))
+            if "label" in item:
+                _, ascent, descent = _measured_label(item["label"], fs, metrics)
+                y = pan_y - (19 if shape == "box" else 13.5) + (ascent - descent) / 2
+                parts.append(_text(x + width / 2, y, item["label"], size=fs, weight="400", baseline="alphabetic"))
+            x += width + gap
+    return _svg_raw(w, 123, "".join(parts))
 
 
 def _validate_vessel_row(spec: Mapping[str, Any]) -> None:
@@ -2814,7 +3028,7 @@ def _validate_vessel_row(spec: Mapping[str, Any]) -> None:
         if not _vessel_in_range(item.get("level", 0), 0, 1):
             raise ValueError(f"{path}.level 에 수위 비율 0~1 을 넣으십시오")
         shade = item.get("shade", "clear")
-        if not isinstance(shade, str) or shade not in _VESSEL_SHADES:
+        if not isinstance(shade, str) or (shade != "clear" and shade not in _LIGHT_SHADES):
             raise ValueError(f"{path}.shade 를 clear, light, medium, dark 중 하나로 쓰십시오")
         if "topLabel" in item and not _vessel_label(item["topLabel"]):
             raise ValueError(f"{path}.topLabel 에 1~200자의 한 줄 문자열을 넣으십시오")
@@ -2837,12 +3051,7 @@ def _validate_vessel_row(spec: Mapping[str, Any]) -> None:
             raise ValueError(f"symbols 에 그릇 사이 수({count})만큼 기호를 넣으십시오. 빈 사이는 빈 문자열을 쓰십시오")
         if any(symbol != "" and not _vessel_label(symbol) for symbol in symbols):
             raise ValueError("symbols 의 각 기호를 한 줄 문자열로 쓰십시오")
-    metrics = spec.get("label_metrics", {})
-    if not isinstance(metrics, Mapping) or any(
-        not isinstance(box, list) or len(box) != 3 or not all(_vessel_in_range(v, -10, 200) for v in box) or box[0] < 0
-        for box in metrics.values()
-    ):
-        raise ValueError("label_metrics 의 각 항목을 유한한 [너비, 위 높이, 아래 높이] 배열로 고치십시오")
+    _validate_label_metrics(spec)
 
 
 def _vessel_pile(cx: float, floor: float, w: float, h: float) -> str:
@@ -2871,7 +3080,7 @@ def _vessel_body(item: Mapping[str, Any], index: int, cx: float, floor: float, w
         surface = floor - h * level
         edge = inset * (1 - level)
         a, b = left + edge, right - edge
-        paint = _VESSEL_SHADES[item.get("shade", "clear")]
+        paint = _LIGHT_SHADES.get(item.get("shade"), "none")
         d = (f'M {_n(a)} {_n(surface)} H {_n(b)} L {_n(right - inset)} {_n(floor)} '
              f'H {_n(left + inset)} Z')
         parts.append(f'<path d="{d}" fill="{paint}" stroke="none" data-region="liquid-{index}"/>')
@@ -2906,10 +3115,7 @@ def _vessel_row(spec: Mapping[str, Any]) -> str:
     metrics = spec.get("label_metrics", {})
 
     def measure(label: str) -> tuple[float, float, float]:
-        if label in metrics:
-            width, ascent, descent = metrics[label]
-            return _VESSEL_FONT * width, _VESSEL_FONT * max(0, ascent), _VESSEL_FONT * max(0, descent)
-        return _label_w_max(label, _VESSEL_FONT), 0.85 * _VESSEL_FONT, 0.25 * _VESSEL_FONT
+        return _measured_label(label, _VESSEL_FONT, metrics)
 
     def line_width(runs: list[str]) -> float:
         return sum(measure(run)[0] for run in runs) + _VESSEL_RUN_GAP * (len(runs) - 1)
@@ -2970,6 +3176,206 @@ def _vessel_row(spec: Mapping[str, Any]) -> str:
     return _svg_raw(width, cursor + _VESSEL_PAD, "".join(parts))
 
 
+def _tape_list(value: Any, path: str, lo: int, hi: int) -> list:
+    if not isinstance(value, list) or not lo <= len(value) <= hi:
+        raise ValueError(f"{path} 에 {lo}~{hi}개를 배열로 넣으십시오")
+    return value
+
+
+def _tape_object(value: Any, path: str, required: set[str], optional: set[str]) -> None:
+    if not isinstance(value, Mapping) or not required <= set(value) <= required | optional:
+        allowed = sorted(required | optional)
+        raise ValueError(f"{path} 에 {', '.join(allowed)} 키를 가진 객체를 넣으십시오 (필수: {', '.join(sorted(required))})")
+
+
+def _tape_lines(value: str | list) -> list[list[str]]:
+    return [[value]] if isinstance(value, str) else [_vessel_runs(line) for line in value]
+
+
+def _validate_tape_label(value: Any, path: str) -> None:
+    if not isinstance(value, (str, list)):
+        raise ValueError(f"{path} 에 문자열 또는 줄마다 문자열을 넣은 배열을 쓰십시오")
+    lines = _tape_list(_tape_lines(value), path, 1, 4)
+    for line in lines:
+        if not isinstance(line, list) or not 1 <= len(line) <= 4 or not all(map(_vessel_label, line)):
+            raise ValueError(f"{path} 에 줄마다 문자열 1~4개를 넣으십시오. 글과 수식은 별도 문자열을 쓰십시오")
+
+
+def _validate_tape_shade(value: Any, path: str) -> None:
+    if not isinstance(value, str) or value not in _LIGHT_SHADES:
+        raise ValueError(f"{path} 에 light, medium, dark 중 하나를 쓰십시오")
+
+
+def _validate_tape_range(mark: Mapping[str, Any], total: float, path: str) -> None:
+    start, end = mark["from"], mark["to"]
+    if not (_vessel_in_range(start, 0, total) and _vessel_in_range(end, 0, total) and start < end):
+        raise ValueError(f"{path} 의 from·to 를 0~{total:g} 범위에서 작은 값부터 넣으십시오")
+
+
+def _validate_tape_rows(spec: Mapping[str, Any]) -> None:
+    rows = _tape_list(spec["rows"], "rows", 1, 5)
+    totals = []
+    for r, row in enumerate(rows):
+        path = f"rows[{r}]"
+        _tape_object(row, path, {"cells"}, {"label", "shades"})
+        if "label" in row:
+            _validate_tape_label(row["label"], f"{path}.label")
+        cells = _tape_list(row["cells"], f"{path}.cells", 1, 10)
+        total = 0
+        for i, cell in enumerate(cells):
+            spot = f"{path}.cells[{i}]"
+            _tape_object(cell, spot, {"length"}, {"label", "shade", "dashed"})
+            length = cell["length"]
+            if not _vessel_in_range(length, 0, 1e9) or length == 0:
+                raise ValueError(f"{spot}.length 에 0보다 크고 10억 이하인 길이를 넣으십시오")
+            total += length
+            if "label" in cell:
+                _validate_tape_label(cell["label"], f"{spot}.label")
+            if "shade" in cell:
+                _validate_tape_shade(cell["shade"], f"{spot}.shade")
+            if not isinstance(cell.get("dashed", False), bool):
+                raise ValueError(f"{spot}.dashed 는 true 또는 false 로 쓰십시오")
+        totals.append(total)
+        for i, shade in enumerate(_tape_list(row.get("shades", []), f"{path}.shades", 0, 10)):
+            spot = f"{path}.shades[{i}]"
+            _tape_object(shade, spot, {"from", "to", "shade"}, set())
+            _validate_tape_range(shade, total, spot)
+            _validate_tape_shade(shade["shade"], f"{spot}.shade")
+
+    sides = set()
+    for i, brace in enumerate(_tape_list(spec.get("braces", []), "braces", 0, 10)):
+        path = f"braces[{i}]"
+        _tape_object(brace, path, {"row", "side", "from", "to", "label"}, set())
+        r, side = brace["row"], brace["side"]
+        if type(r) is not int or not 0 <= r < len(rows) or side not in ("above", "below"):
+            raise ValueError(f"{path} 에 행 번호 0~{len(rows) - 1} 과 side: above 또는 below 를 넣으십시오")
+        if (r, side) in sides:
+            raise ValueError(f"{path}: 같은 행의 위·아래 각각에 중괄호를 한 개만 넣으십시오")
+        sides.add((r, side))
+        _validate_tape_range(brace, totals[r], path)
+        _validate_tape_label(brace["label"], f"{path}.label")
+
+    for i, guide in enumerate(_tape_list(spec.get("guides", []), "guides", 0, 12)):
+        path = f"guides[{i}]"
+        _tape_object(guide, path, {"at", "fromRow", "toRow"}, set())
+        start, end = guide["fromRow"], guide["toRow"]
+        if type(start) is not int or type(end) is not int or not 0 <= start < end < len(rows):
+            raise ValueError(f"{path} 의 fromRow·toRow 를 행 0~{len(rows) - 1} 사이에서 작은 번호부터 쓰십시오")
+        if not _vessel_in_range(guide["at"], 0, min(totals[start:end + 1])):
+            raise ValueError(f"{path}.at 에 연결할 모든 띠의 길이 범위 안의 수를 넣으십시오")
+    _validate_label_metrics(spec)
+
+
+def _tape_brace(x0: float, x1: float, y: float, sign: int) -> str:
+    mid = (x0 + x1) / 2
+    bend = min(8, (x1 - x0) / 5)
+    shelf, tip = y + sign * 5, y + sign * 11
+    d = (f'M {_n(x0)} {_n(y)} Q {_n(x0)} {_n(shelf)} {_n(x0 + bend)} {_n(shelf)} '
+         f'H {_n(mid - bend)} Q {_n(mid)} {_n(shelf)} {_n(mid)} {_n(tip)} '
+         f'Q {_n(mid)} {_n(shelf)} {_n(mid + bend)} {_n(shelf)} '
+         f'H {_n(x1 - bend)} Q {_n(x1)} {_n(shelf)} {_n(x1)} {_n(y)}')
+    return f'<path d="{d}" fill="none" stroke="{INK}" stroke-width="1.2" stroke-linejoin="round"/>'
+
+
+def _tape_rows(spec: Mapping[str, Any]) -> str:
+    """Several tape bars with the same left edge and scale (rows 1–5).
+
+    rows: [{label?, cells:[{length, label?, shade?, dashed?}], shades?:[{from,to,shade}]}].
+    Cells are contiguous. shades overlays a range measured from the row's left edge.
+    braces: [{row, side:"above"|"below", from, to, label}] in the same length units.
+    guides: [{at,fromRow,toRow}] mark a length in the gaps between rows. Rows are zero-based.
+    Labels are strings or arrays of lines. A line can be an array of text/math runs.
+    shade is light, medium or dark. The server supplies label_metrics for typeset labels.
+    """
+    rows = spec["rows"]
+    pad, width, fs, line_gap, run_gap = 10, 480, 13, 3, 3
+    metrics = spec.get("label_metrics", {})
+
+    def layout(value: Any) -> tuple[float, float, list]:
+        if value is None:
+            return 0, 0, []
+        lines = []
+        y = 0.0
+        widest = 0.0
+        for runs in _tape_lines(value):
+            boxes = [_measured_label(run, fs, metrics) for run in runs]
+            advances = [box[0] + run_gap for box in boxes]
+            span = sum(advances) - run_gap
+            y += max(box[1] for box in boxes)
+            lines.append((span, y, runs, advances))
+            y += max(box[2] for box in boxes) + line_gap
+            widest = max(widest, span)
+        return widest, y - line_gap, lines
+
+    def text_block(cx: float, top: float, block: tuple[float, float, list]) -> list[str]:
+        parts = []
+        for span, y, runs, advances in block[2]:
+            x = cx - span / 2
+            for run, advance in zip(runs, advances):
+                parts.append(_text(x, top + y, run, size=fs, anchor="start", weight="400", baseline="alphabetic"))
+                x += advance
+        return parts
+
+    sides = [layout(row.get("label")) for row in rows]
+    cell_blocks = [[layout(cell.get("label")) for cell in row["cells"]] for row in rows]
+    braces = {(b["row"], b["side"]): (b, layout(b["label"])) for b in spec.get("braces", [])}
+    height = max(26, 10 + max(block[1] for block in sides + [b for line in cell_blocks for b in line]))
+    gutter = max(block[0] for block in sides)
+    left = pad + (gutter + 8 if gutter else 0)
+    scale = (width - left - pad) / max(sum(cell["length"] for cell in row["cells"]) for row in rows)
+    if scale <= 0:
+        raise ValueError("띠 왼쪽 라벨이 지면을 넘습니다. 행 라벨을 여러 줄로 나누십시오")
+    tops, y = [], pad
+    for i in range(len(rows)):
+        if (i, "above") in braces:
+            y += 19 + braces[i, "above"][1][1]
+        tops.append(y)
+        y += height
+        if (i, "below") in braces:
+            y += 19 + braces[i, "below"][1][1]
+        y += 18 if i + 1 < len(rows) else pad
+
+    parts = []
+    for guide in spec.get("guides", []):
+        x = left + guide["at"] * scale
+        for r in range(guide["fromRow"], guide["toRow"]):
+            parts.append(_seg((x, tops[r] + height), (x, tops[r + 1]), sw=0.9, dash="3 3"))
+
+    for r, (row, top) in enumerate(zip(rows, tops)):
+        x = left
+        borders = []
+        labels = text_block(pad + gutter / 2, top + (height - sides[r][1]) / 2, sides[r])
+        for i, (cell, block) in enumerate(zip(row["cells"], cell_blocks[r])):
+            span = cell["length"] * scale
+            if span < 1 or (block[0] and block[0] > span - 4):
+                raise ValueError(f"rows[{r}].cells[{i}] 칸이 좁습니다. 값을 유지하고 라벨을 여러 줄로 나누거나 길이 범위를 확인하십시오")
+            if "shade" in cell:
+                parts.append(_rect(x, top, span, height, fill=_LIGHT_SHADES[cell["shade"]], stroke="none", sw=0))
+            borders.append(_rect(x, top, span, height, fill="none", sw=1.2,
+                                 dash="4 3" if cell.get("dashed") else None))
+            labels.extend(text_block(x + span / 2, top + (height - block[1]) / 2, block))
+            x += span
+        for shade in row.get("shades", []):
+            dx, span = shade["from"] * scale, (shade["to"] - shade["from"]) * scale
+            if span < 1:
+                raise ValueError(f"rows[{r}].shades 범위가 너무 좁습니다. from·to 를 확인하십시오")
+            parts.append(_rect(left + dx, top, span, height, fill=_LIGHT_SHADES[shade["shade"]], stroke="none", sw=0))
+        parts.extend(borders)
+        parts.extend(labels)
+
+    for (r, side), (brace, block) in braces.items():
+        x0, x1 = (left + brace[key] * scale for key in ("from", "to"))
+        cx = (x0 + x1) / 2
+        if x1 - x0 < 3 or not pad <= cx - block[0] / 2 <= cx + block[0] / 2 <= width - pad:
+            raise ValueError(f"braces 의 {r}행 {side} 라벨이나 범위가 지면을 넘습니다. 라벨의 줄 수와 범위를 확인하십시오")
+        sign = -1 if side == "above" else 1
+        edge = tops[r] if side == "above" else tops[r] + height
+        parts.append(_tape_brace(x0, x1, edge + sign * 3, sign))
+        label_top = edge - 18 - block[1] if side == "above" else edge + 18
+        parts.extend(text_block(cx, label_top, block))
+    return _svg_raw(width, y, "".join(parts))
+
+
 _RENDER = {
     "numberCards": _number_cards,
     "circleParts": _circle_parts,
@@ -2988,7 +3394,9 @@ _RENDER = {
     "clocks": _clocks,
     "table": _table,
     "vesselRow": _vessel_row,
+    "balance": _balance,
     "tape": _tape,
+    "tapeRows": _tape_rows,
     "dotGrid": _dot_grid,
     "boxedList": _boxed_list,
     "pills": _pills,
