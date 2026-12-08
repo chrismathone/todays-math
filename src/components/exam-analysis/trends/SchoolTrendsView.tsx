@@ -16,7 +16,8 @@ import {
 } from "@/lib/exam-analysis/trendKeys";
 
 import { BranchPickerField, type BranchPickerProps } from "./BranchPicker";
-import { levelColor, levelInk } from "./levelColors";
+import { useExamSubject } from "../examSubject";
+import { useLevelColors } from "./levelColors";
 import t from "./SchoolTrends.module.css";
 
 /**
@@ -71,6 +72,11 @@ export interface SchoolTrendsViewProps {
 
 export function SchoolTrendsView(props: SchoolTrendsViewProps) {
   const panelId = useId();
+  // 과목 판 — 수학이 기본, 오늘 영어 «기출분석»(2026-12-08)은 영어 유형 라벨 · 장미색 난이도 계단
+  const subject = useExamSubject();
+  const { levelColor, levelInk } = useLevelColors();
+  const typeLabel = (key: string) =>
+    subject.typeLabelOf(key) ?? TREND_TYPE_LABELS[key] ?? key;
   const { dashboard: data, insight: state, schoolExpanded } = props;
   const stats = data?.stats;
   const insight = state?.kind === "scope" ? state.insight : null;
@@ -197,9 +203,7 @@ export function SchoolTrendsView(props: SchoolTrendsViewProps) {
                     {data.distributions.questionType.map((x) => (
                       <DistRow
                         key={x.questionType}
-                        name={
-                          TREND_TYPE_LABELS[x.questionType] || x.questionType
-                        }
+                        name={typeLabel(x.questionType)}
                         count={x.count}
                         pct={x.pct}
                         extra={`난이도 ${TREND_DIFF_LABELS[x.avgDifficulty] || x.avgDifficulty}`}
@@ -547,6 +551,7 @@ function StatCard({
 }
 
 function SchoolTrendCard({ trend }: { trend: SchoolTrendCardView }) {
+  const { levelColor, levelInk } = useLevelColors();
   const dist = Object.entries(trend.difficultyDistribution).filter(
     ([, v]) => v > 0,
   );

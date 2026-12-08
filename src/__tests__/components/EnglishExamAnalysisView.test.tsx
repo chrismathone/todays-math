@@ -21,6 +21,7 @@ import {
   getEnglishTextbooks,
 } from "@/lib/exam-analysis/english/textbooks";
 import type { AnalyzedQuestion } from "@/lib/exam-analysis/types";
+import { buildTrendDashboard } from "@/lib/exam-analysis/trendDashboard";
 import { installDialogPolyfill } from "../helpers/textbookContentPicker";
 
 installDialogPolyfill();
@@ -196,7 +197,7 @@ async function openPaper(
 }
 
 describe("목록", () => {
-  it("영어 API 를 읽는다 · 과목 줄은 세부 과목(없으면 «영어») · 총평 칸 · 거르기는 없다 · 탭 줄 없이 [시험지 올리기]", async () => {
+  it("영어 API 를 읽는다 · 과목 줄은 세부 과목(없으면 «영어») · 총평 칸 · 거르기는 없다 · 탭은 «시험지 · 학교 경향» · [시험지 올리기]", async () => {
     routes = papersRoute;
     render(<EnglishExamAnalysisView />);
     const table = await screen.findByRole("table", { name: "시험지 목록" });
@@ -215,7 +216,11 @@ describe("목록", () => {
       screen.queryByRole("combobox", { name: "총평" }),
     ).not.toBeInTheDocument();
     expect(screen.getByRole("combobox", { name: "학년" })).toBeInTheDocument();
-    expect(screen.queryByRole("tablist")).not.toBeInTheDocument();
+    expect(
+      within(screen.getByRole("tablist", { name: "기출분석 메뉴" }))
+        .getAllByRole("tab")
+        .map((t) => t.textContent),
+    ).toEqual(["시험지", "학교 경향"]);
     expect(
       screen.getByRole("heading", { name: "기출분석" }),
     ).toBeInTheDocument();
@@ -547,5 +552,121 @@ describe("올리기 — mathlab 영어 갈래(세부 과목 → 교과서 → �
     expect(screen.getByPlaceholderText("예: 2025 1학기 중간고사")).toHaveValue(
       "가람고 1학년 공영1 2026년 1학기 중간고사",
     );
+  });
+});
+
+describe("학교 경향(계획 문서 §4 5단계) — 수학과 같은 자리 · 같은 꼴 · 영어 주소", () => {
+  const TRENDS = "/api/exam-analysis/english/trends";
+  const dashboard = {
+    ...buildTrendDashboard(
+      [
+        [
+          { difficulty: "4", question_type: "grammar", points: 4 },
+          { difficulty: "4", question_type: "grammar", points: 4 },
+          { difficulty: "2", question_type: "reading", points: 3 },
+        ],
+      ],
+      "ENGLISH",
+    ),
+    duplicatesSkipped: 0,
+  };
+
+  it("🔴 탭을 누르면 영어 경향 주소만 읽는다 — 수학 주소를 부르지 않는다 · 유형은 영어 라벨 · 난이도는 장미색", async () => {
+    routes = (c) =>
+      papersRoute(c) ??
+      (c.url.startsWith(`${TRENDS}/branches`)
+        ? ok({
+            data: {
+              canPick: false,
+              current: {
+                id: "b0000000-0000-4000-8000-00000000000b",
+                name: "가지점",
+              },
+              options: [],
+            },
+          })
+        : c.url.startsWith(`${TRENDS}/insights`)
+          ? ok({ data: { kind: "none" } })
+          : c.url.startsWith(`${TRENDS}?`)
+            ? ok({ data: dashboard })
+            : undefined);
+    render(<EnglishExamAnalysisView />);
+    await screen.findByRole("table", { name: "시험지 목록" });
+    fireEvent.click(screen.getByRole("tab", { name: "학교 경향" }));
+    expect(
+      await screen.findByRole("heading", { name: "문항 유형 분포" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "학교 경향" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    const typeCard = screen
+      .getByRole("heading", { name: "문항 유형 분포" })
+      .closest("section")!;
+    expect(within(typeCard).getByText("어법")).toBeInTheDocument();
+    expect(within(typeCard).getByText("독해")).toBeInTheDocument();
+    const trendCalls = calls.filter((c) => c.url.includes("/trends"));
+    expect(trendCalls.length).toBeGreaterThan(0);
+    expect(trendCalls.every((c) => c.url.startsWith(TRENDS))).toBe(true);
+    // 난이도 «심화»(4) 막대는 장미색 계단 4단계
+    const diffCard = screen
+      .getByRole("heading", { name: "난이도 분포" })
+      .closest("section")!;
+    expect(diffCard.innerHTML).toContain("rgb(190, 18, 60)");
+  });
+});
+
+describe("문제 추출 ↔ 기출분석 다리(계획 문서 §4 6단계) — 두 메뉴가 다 켜질 때만 작업실이 넘긴다", () => {
+  const pdf = (name: string) =>
+    new File(["%PDF"], name, { type: "application/pdf" });
+
+  it("넘겨받은 파일이 붙은 «시험지 업로드»로 열린다 — 올리기 전에는 아무것도 보내지 않는다", () => {
+    routes = papersRoute;
+    render(
+      <EnglishExamAnalysisView initialUpload={[pdf("가람고 영어.pdf")]} />,
+    );
+    expect(
+      screen.getByRole("heading", { name: "시험지 업로드" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "가람고 영어.pdf 제거" }),
+    ).toBeInTheDocument();
+    expect(calls.filter((c) => c.method !== "GET")).toEqual([]);
+  });
+
+  it("취소하면 목록 — 다시 [시험지 올리기]를 누르면 빈 양식", async () => {
+    routes = papersRoute;
+    render(<EnglishExamAnalysisView initialUpload={[pdf("가.pdf")]} />);
+    fireEvent.click(screen.getByRole("button", { name: "취소" }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "시험지 올리기" }),
+    );
+    expect(
+      screen.queryByRole("button", { name: "가.pdf 제거" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("시험지 머리의 [문제 추출로 열기] — 그 시험지 id 를 넘긴다", async () => {
+    const onOpenInStudio = vi.fn();
+    routes = (c) =>
+      papersRoute(c) ??
+      (c.url === `${API}/p1` ? ok({ data: detail() }) : undefined);
+    render(<EnglishExamAnalysisView onOpenInStudio={onOpenInStudio} />);
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "가람고 2026 1학기 중간 영어 열기",
+      }),
+    );
+    fireEvent.click(
+      await screen.findByRole("button", { name: "문제 추출로 열기" }),
+    );
+    expect(onOpenInStudio).toHaveBeenCalledWith("p1");
+  });
+
+  it("넘겨받지 않으면(한 메뉴만 켜짐) · 원본이 없으면 서지 않는다", async () => {
+    await openPaper(detail());
+    expect(
+      screen.queryByRole("button", { name: "문제 추출로 열기" }),
+    ).not.toBeInTheDocument();
   });
 });

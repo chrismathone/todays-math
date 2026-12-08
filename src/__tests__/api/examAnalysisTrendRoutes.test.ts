@@ -91,6 +91,9 @@ import * as trends from "@/app/api/exam-analysis/trends/route";
 import * as branches from "@/app/api/exam-analysis/trends/branches/route";
 import * as insights from "@/app/api/exam-analysis/trends/insights/route";
 import * as cron from "@/app/api/exam-analysis/trends/insights/cron/route";
+import * as enTrends from "@/app/api/exam-analysis/english/trends/route";
+import * as enBranches from "@/app/api/exam-analysis/english/trends/branches/route";
+import * as enInsights from "@/app/api/exam-analysis/english/trends/insights/route";
 import { ExamClaudeError } from "@/lib/exam-analysis/claudeTransport";
 import {
   loadTrendPapers,
@@ -420,9 +423,13 @@ describe("cron — 5분마다(vercel.json) · CRON_SECRET", () => {
     cron.GET(get("/api/exam-analysis/trends/insights/cron", headers));
 
   beforeEach(() => {
-    h.sql.listBranchPaperStates.mockResolvedValue([
-      { branchId: A, paperCount: 2, lastPaperUpdatedAt: t0 },
-    ]);
+    // 수학 지점만 바뀌었다 — 영어 갈래(같은 cron 이 이어 돈다)는 아래 영어 시험이 따로 준다
+    h.sql.listBranchPaperStates.mockImplementation(
+      async (_db: unknown, subject: string) =>
+        subject === "MATH"
+          ? [{ branchId: A, paperCount: 2, lastPaperUpdatedAt: t0 }]
+          : [],
+    );
     h.sql.loadInsightMarks.mockResolvedValue(new Map());
     h.sql.claimInsightBranch.mockResolvedValue(true);
     h.sql.releaseInsightBranch.mockResolvedValue(undefined);
@@ -500,9 +507,12 @@ describe("cron — 5분마다(vercel.json) · CRON_SECRET", () => {
       paper({ id: "pN", branchId: null, teacherId: users.admin }),
     );
     h.tables.analysis.push(analysisRow("aN", "pN", 4));
-    h.sql.listBranchPaperStates.mockResolvedValue([
-      { branchId: "none", paperCount: 1, lastPaperUpdatedAt: t0 },
-    ]);
+    h.sql.listBranchPaperStates.mockImplementation(
+      async (_db: unknown, subject: string) =>
+        subject === "MATH"
+          ? [{ branchId: "none", paperCount: 1, lastPaperUpdatedAt: t0 }]
+          : [],
+    );
     h.callClaude.mockResolvedValue({
       text: JSON.stringify(GOOD),
       model: "claude-sonnet-5-5",
@@ -550,6 +560,150 @@ describe("cron — 5분마다(vercel.json) · CRON_SECRET", () => {
     const [, released] = h.sql.releaseInsightBranch.mock.calls[0]!;
     expect(released.usage).toMatchObject({ calls: 1, inputTokens: 1060 });
     expect(released.mark.retry).toBe(true);
+  });
+});
+
+describe("🔴 영어 학교 경향(오늘 영어 «기출분석» 5단계) — 영어 주소 · 영어 시험지만", () => {
+  beforeEach(() => {
+    h.tables.analysis.push({
+      ...analysisRow("aEng", "pEng", 3),
+      questions: [
+        { question_number: 1, difficulty: "3", question_type: "Grammar" },
+        { question_number: 2, difficulty: "4", question_type: "어휘" },
+        { question_number: 3, difficulty: "2", question_type: "reading" },
+      ],
+    });
+  });
+
+  it("영어 대시보드는 영어 시험지만 · 영어 유형으로 센다 — 수학 주소는 영어를 섞지 않는다", async () => {
+    const d = await dashboardOf(
+      await enTrends.GET(
+        get("/api/exam-analysis/english/trends?mode=dashboard"),
+      ),
+    );
+    expect(d.stats).toMatchObject({ totalExams: 1, totalQuestions: 3 });
+    expect(
+      d.distributions.questionType.map((t) => t.questionType).sort(),
+    ).toEqual(["grammar", "reading", "vocabulary"]);
+    const math = await dashboardOf(
+      await trends.GET(get("/api/exam-analysis/trends?mode=dashboard")),
+    );
+    expect(math.stats.totalQuestions).toBe(2);
+    expect(
+      math.distributions.questionType.some((t) => t.questionType === "grammar"),
+    ).toBe(false);
+  });
+
+  it("학교별 목록 · 인사이트 칸 · 지점 목록은 ENGLISH 로 묻는다", async () => {
+    await enTrends.GET(get("/api/exam-analysis/english/trends"));
+    expect(h.sql.listSchoolTrendRows).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ branchId: A, subject: "ENGLISH" }),
+    );
+    await enInsights.GET(get("/api/exam-analysis/english/trends/insights"));
+    expect(h.sql.loadInsightRow).toHaveBeenCalledWith(
+      expect.anything(),
+      insightRowId(A, "ENGLISH", { grade: "", schoolKey: null }),
+    );
+    h.account = who("admin");
+    await enBranches.GET(get("/api/exam-analysis/english/trends/branches"));
+    expect(h.sql.listAnalyzedBranches).toHaveBeenCalledWith(
+      expect.anything(),
+      "ENGLISH",
+    );
+  });
+
+  it("닫혀 있으면(열기 전) 원장 · 강사는 404 — 영어 세 라우트도", async () => {
+    h.open = false;
+    h.account = who("owner");
+    for (const res of [
+      await enTrends.GET(get("/api/exam-analysis/english/trends")),
+      await enInsights.GET(get("/api/exam-analysis/english/trends/insights")),
+      await enBranches.GET(get("/api/exam-analysis/english/trends/branches")),
+    ])
+      expect(res.status).toBe(404);
+  });
+
+  describe("cron — 영어 갈래", () => {
+    const SECRET = "cron-secret-for-test";
+    const call = () =>
+      cron.GET(
+        get("/api/exam-analysis/trends/insights/cron", {
+          authorization: `Bearer ${SECRET}`,
+        }),
+      );
+    beforeEach(() => {
+      vi.stubEnv("CRON_SECRET", SECRET);
+      h.sql.listBranchPaperStates.mockImplementation(
+        async (_db: unknown, subject: string) =>
+          subject === "ENGLISH"
+            ? [{ branchId: A, paperCount: 1, lastPaperUpdatedAt: t0 }]
+            : [],
+      );
+      h.sql.loadInsightMarks.mockResolvedValue(new Map());
+      h.sql.claimInsightBranch.mockResolvedValue(true);
+      h.sql.releaseInsightBranch.mockResolvedValue(undefined);
+      h.sql.loadInsightRows.mockResolvedValue([]);
+      h.sql.loadSchoolRowIds.mockResolvedValue([]);
+      h.sql.upsertTrendRow.mockResolvedValue(undefined);
+      h.sql.removeTrendRows.mockResolvedValue(undefined);
+    });
+
+    it("🔴 기본은 AI 를 부르지 않는다 — 규칙 기반 글 · 영어 학교별 줄만 저장 · 표시 줄은 «AI 없음» 판", async () => {
+      const body = insightCronResponseSchema.parse(
+        await (await call()).json(),
+      ).data;
+      expect(h.callClaude).not.toHaveBeenCalled();
+      expect(body.branches).toEqual([
+        expect.objectContaining({
+          branchId: A,
+          subject: "ENGLISH",
+          outcome: "done",
+          aiCalls: 0,
+        }),
+      ]);
+      const saved = h.sql.upsertTrendRow.mock.calls.map((c) => c[1]);
+      expect(saved.length).toBeGreaterThan(0);
+      expect(saved.every((row) => row.subject === "ENGLISH")).toBe(true);
+      const school = saved.find((row) =>
+        (row.id as string).startsWith("school:"),
+      );
+      expect(Object.keys(school.trendData.type_distribution).sort()).toEqual([
+        "grammar",
+        "reading",
+        "vocabulary",
+      ]);
+      const [, released] = h.sql.releaseInsightBranch.mock.calls[0]!;
+      expect(released).toMatchObject({
+        subject: "ENGLISH",
+        usage: null,
+        mark: expect.objectContaining({ version: "1:rule", retry: false }),
+      });
+    });
+
+    it("EXAM_ANALYSIS_ENGLISH_INSIGHT_AI=on 이면 영어도 공용 Claude 전송 · 영어 지시문", async () => {
+      vi.stubEnv("EXAM_ANALYSIS_ENGLISH_INSIGHT_AI", "on");
+      h.callClaude.mockResolvedValue({
+        text: JSON.stringify(GOOD),
+        model: "claude-sonnet-5-5",
+        stopReason: "end_turn",
+        usage: USAGE,
+        costNanoUsd: 10_020_000,
+        elapsedMs: 7000,
+      });
+      const body = insightCronResponseSchema.parse(
+        await (await call()).json(),
+      ).data;
+      expect(body.branches[0]).toMatchObject({
+        subject: "ENGLISH",
+        aiCalls: 1,
+      });
+      expect(h.callClaude.mock.calls[0]![0].prompt).toContain(
+        "한국 영어 시험 분석 전문가",
+      );
+      const [, released] = h.sql.releaseInsightBranch.mock.calls[0]!;
+      expect(released.mark.version).toBe("1");
+    });
   });
 });
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useState } from "react";
+import Icon from "@/components/unified/WorkspaceIcon";
 import WorkProgress from "@/components/unified/WorkProgress";
 import w from "@/components/unified/Workroom.module.css";
 import {
@@ -32,6 +33,7 @@ import {
 } from "@/components/exam-analysis/ExamAnalysisView";
 import s from "@/components/exam-analysis/ExamAnalysisView.module.css";
 import { UploadForm } from "@/components/exam-analysis/UploadForm";
+import { SchoolTrendsPanel } from "@/components/exam-analysis/trends/SchoolTrendsPanel";
 import type { ExamPaperDetail } from "@/contracts/examAnalysis.contract";
 import { ANALYZING_STEP_LOGS } from "@/lib/exam-analysis/analyzing-progress-copy";
 import { getEnglishTopicOptionsGrouped } from "@/lib/exam-analysis/english/topics";
@@ -48,54 +50,99 @@ import { ENGLISH_SUBJECT_VIEW, ENGLISH_UPLOAD } from "./englishSubject";
  * 오늘 영어 «기출분석»(원장님 2026-12-08 «수학 기출분석같이 '영어 기출분석'을 따로 메뉴») — 수학 «기출분석» 화면의 영어판.
  * 목록 · 올리기 · 시험지 한 장의 부품은 수학 것을 그대로 쓰고(같은 틀 · 같은 차례), 과목 판만 넘긴다:
  * API 뿌리(`/api/exam-analysis/english`) · 영어 축과 문구(`englishSubject.ts`) · 올리기의 교과서 → 레슨.
- * 색은 작업실 틀(`[data-product="english"]`)의 장미색. 학교 경향 · 총평 · 학습 대책은 아직 없다(계획 문서 §4).
+ * 색은 작업실 틀(`[data-product="english"]`)의 장미색. 총평 · 학습 대책은 아직 없다(계획 문서 §4).
+ * «학교 경향» 탭(5단계)은 수학과 같은 자리 · 같은 부품이고 영어 주소(`/api/exam-analysis/english/trends`)만 읽는다.
+ * 문제 추출 다리(6단계)는 수학과 같은 규칙 — 작업실이 «문제 추출»과 «기출분석»이 둘 다 켜진 계정에만 넘긴다.
  * 시험지에서 목록으로 가는 단추는 두지 않는다 — 옆 메뉴 «기출분석»을 다시 누르면 목록이다(작업실이 `key` 로 새로 그린다).
  */
 
 type Screen =
   | { kind: "papers" }
+  | { kind: "trends" }
   | { kind: "upload" }
   /** autoStart — 방금 올린 시험지(원장님 2026-12-08 «업로드하면 바로 분석시작되게») */
   | { kind: "paper"; id: string; autoStart?: boolean };
 
-const ONLY_PAPERS = [["papers", "시험지"]] as const;
+/** 영어 학교 경향의 주소 — 수학 주소와 나눈다(한 주소가 두 과목을 섞지 않는다) */
+export const ENGLISH_TRENDS_API = `${ENGLISH_EXAM_API}/trends`;
 
-export default function EnglishExamAnalysisView() {
-  const [screen, setScreen] = useState<Screen>({ kind: "papers" });
+export default function EnglishExamAnalysisView({
+  initialUpload,
+  onOpenInStudio,
+}: {
+  /**
+   * 영어 «문제 추출»의 [기출분석 하기]가 넘긴 파일 — 이 파일을 붙인 «시험지 업로드»로 연다(수학과 같다).
+   * 처음 그릴 때만 읽는다(작업실은 그때 이 화면을 새로 그린다 — `key`). 취소하거나 올리면 다시 붙이지 않는다.
+   */
+  initialUpload?: readonly File[];
+  /** 시험지 원본을 영어 «문제 추출»로 연다 — 🔴 두 메뉴가 다 켜진 계정에만 작업실이 넘긴다. 없으면 단추가 없다 */
+  onOpenInStudio?: (paperId: string) => void;
+} = {}) {
+  const [screen, setScreen] = useState<Screen>(
+    initialUpload?.length ? { kind: "upload" } : { kind: "papers" },
+  );
+  const [carried, setCarried] = useState(initialUpload);
   // 목록이 알려 준다(지점이 없는 일반 계정은 올리지 못한다). 처음 읽기 전에는 단추 자리를 비워 둔다.
   const [canUpload, setCanUpload] = useState<boolean | null>(null);
   const uid = useId();
+  const ids: TabIds<"papers" | "trends"> = {
+    tab: (t) => `${uid}-tab-${t}`,
+    panel: (t) => `${uid}-panel-${t}`,
+  };
   if (screen.kind === "paper")
-    return <EnglishPaperScreen id={screen.id} autoStart={screen.autoStart} />;
+    return (
+      <EnglishPaperScreen
+        id={screen.id}
+        autoStart={screen.autoStart}
+        onOpenInStudio={onOpenInStudio}
+      />
+    );
+  // 올리기 양식은 «시험지» 탭 안이다(수학과 같다)
+  const tab = screen.kind === "trends" ? "trends" : "papers";
   return (
     <>
       <ListTop
-        ids={{
-          tab: (t) => `${uid}-tab-${t}`,
-          panel: (t) => `${uid}-panel-${t}`,
-        }}
-        tab="papers"
-        tabs={ONLY_PAPERS}
+        ids={ids}
+        tab={tab}
         canUpload={canUpload}
-        onTab={() => setScreen({ kind: "papers" })}
+        onTab={(next) => setScreen({ kind: next })}
         onUpload={() => setScreen({ kind: "upload" })}
       />
-      {screen.kind === "papers" && (
-        <ListScreen
-          api={ENGLISH_EXAM_API}
-          subjectLabel="영어"
-          commentary={false}
-          onCanUpload={setCanUpload}
-          onOpen={(id) => setScreen({ kind: "paper", id })}
-        />
-      )}
-      {screen.kind === "upload" && (
-        <UploadForm
-          subject={ENGLISH_UPLOAD}
-          onDone={(id) => setScreen({ kind: "paper", id, autoStart: true })}
-          onCancel={() => setScreen({ kind: "papers" })}
-        />
-      )}
+      <section
+        role="tabpanel"
+        id={ids.panel(tab)}
+        aria-labelledby={ids.tab(tab)}
+        tabIndex={0}
+      >
+        {screen.kind === "papers" && (
+          <ListScreen
+            api={ENGLISH_EXAM_API}
+            subjectLabel="영어"
+            commentary={false}
+            onCanUpload={setCanUpload}
+            onOpen={(id) => setScreen({ kind: "paper", id })}
+          />
+        )}
+        {screen.kind === "trends" && (
+          <ExamSubjectContext.Provider value={ENGLISH_SUBJECT_VIEW}>
+            <SchoolTrendsPanel api={ENGLISH_TRENDS_API} />
+          </ExamSubjectContext.Provider>
+        )}
+        {screen.kind === "upload" && (
+          <UploadForm
+            subject={ENGLISH_UPLOAD}
+            initialFiles={carried}
+            onDone={(id) => {
+              setCarried(undefined);
+              setScreen({ kind: "paper", id, autoStart: true });
+            }}
+            onCancel={() => {
+              setCarried(undefined);
+              setScreen({ kind: "papers" });
+            }}
+          />
+        )}
+      </section>
     </>
   );
 }
@@ -109,8 +156,10 @@ const POLL_MS = 4000;
 function EnglishPaperScreen({
   id,
   autoStart = false,
+  onOpenInStudio,
 }: {
   id: string;
+  onOpenInStudio?: (paperId: string) => void;
   /** 방금 올린 시험지 — 열리면 [분석 실행]을 기다리지 않고 분석을 시작한다(한 번만 · 대기 상태일 때만) */
   autoStart?: boolean;
 }) {
@@ -282,15 +331,28 @@ function EnglishPaperScreen({
           qs={analysis ? qs : []}
           version={version ? `prompt ${version}` : null}
           actions={
-            canStart && (
-              <button
-                type="button"
-                className={w.primaryButton}
-                onClick={() => void startAnalysis()}
-              >
-                분석 실행
-              </button>
-            )
+            <>
+              {/* 수학과 같은 자리(분석 실행 옆) — 원본이 있으면 분석 상태와 상관없이 선다 */}
+              {onOpenInStudio && detail.fileCount > 0 && (
+                <button
+                  type="button"
+                  className={w.outlineButton}
+                  onClick={() => onOpenInStudio(detail.id)}
+                >
+                  <Icon name="crop" size={18} />
+                  문제 추출로 열기
+                </button>
+              )}
+              {canStart && (
+                <button
+                  type="button"
+                  className={w.primaryButton}
+                  onClick={() => void startAnalysis()}
+                >
+                  분석 실행
+                </button>
+              )}
+            </>
           }
         />
         {analyzing && (

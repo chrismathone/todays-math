@@ -24,12 +24,16 @@ import { SchoolTrendsView } from "./SchoolTrendsView";
  * - 대시보드 · 인사이트: 학년 · 학교명 · 지점이 바뀔 때마다(학교명은 입력이 멈춘 뒤 한 번).
  * - 학교별 경향: 펼쳤을 때만(원본과 같다 — 학년 거르기는 걸리지 않는다).
  * 인사이트는 **읽기만 한다** — 원본의 [인사이트 생성]처럼 AI 를 부르지 않는다(배치가 만든다).
+ * 오늘 영어 «기출분석»(2026-12-08)은 같은 탭을 영어 주소(`api` — `/api/exam-analysis/english/trends`)로 연다.
+ * 라벨 · 난이도 색은 과목 판(`ExamSubjectContext`)을 따른다.
  */
 
 /** 학교명 입력이 멈춘 뒤 읽는 간격 */
 const SEARCH_DELAY_MS = 300;
 const LOAD_FAILED = "데이터 로드 실패";
 const BRANCH_PARAM = "branch";
+/** 수학 학교 경향의 주소 */
+export const MATH_TRENDS_API = "/api/exam-analysis/trends";
 /** 최고관리자 · 분석된 시험지가 아무 데도 없을 때 — «분석된 시험지가 없습니다» 한 줄 */
 const NOTHING_ANALYZED: TrendDashboardView = {
   ...emptyTrendDashboard(),
@@ -68,7 +72,12 @@ function writeBranchToAddress(branchId: string) {
     window.history.replaceState(window.history.state, "", url);
 }
 
-export function SchoolTrendsPanel() {
+export function SchoolTrendsPanel({
+  api = MATH_TRENDS_API,
+}: {
+  /** 학교 경향 주소의 뿌리 — 과목마다 따로(🔴 한 주소가 두 과목을 섞지 않는다) */
+  api?: string;
+} = {}) {
   const [grade, setGrade] = useState("");
   const [schoolSearch, setSchoolSearch] = useState("");
   const [search, setSearch] = useState("");
@@ -98,7 +107,7 @@ export function SchoolTrendsPanel() {
     const ctrl = new AbortController();
     asked.current ??= branchInAddress();
     read(
-      `/api/exam-analysis/trends/branches${queryString({ branch: asked.current })}`,
+      `${api}/branches${queryString({ branch: asked.current })}`,
       trendBranchesResponseSchema,
       ctrl.signal,
     )
@@ -110,7 +119,7 @@ export function SchoolTrendsPanel() {
         if (!isAbort(e)) setError(LOAD_FAILED);
       });
     return () => ctrl.abort();
-  }, [refreshKey]);
+  }, [api, refreshKey]);
 
   /**
    * 요청에 붙일 지점 — undefined 아직 모름 · null 볼 지점 없음(최고관리자 · 분석된 시험지 없음) ·
@@ -128,12 +137,12 @@ export function SchoolTrendsPanel() {
     const q = { grade, schoolName: search, branch: viewBranch };
     Promise.all([
       read(
-        `/api/exam-analysis/trends${queryString({ mode: "dashboard", ...q })}`,
+        `${api}${queryString({ mode: "dashboard", ...q })}`,
         trendDashboardResponseSchema,
         ctrl.signal,
       ),
       read(
-        `/api/exam-analysis/trends/insights${queryString(q)}`,
+        `${api}/insights${queryString(q)}`,
         trendInsightResponseSchema,
         ctrl.signal,
       ),
@@ -147,14 +156,14 @@ export function SchoolTrendsPanel() {
         if (!isAbort(e)) setError(LOAD_FAILED);
       });
     return () => ctrl.abort();
-  }, [grade, search, viewBranch, refreshKey]);
+  }, [api, grade, search, viewBranch, refreshKey]);
 
   useEffect(() => {
     if (!schoolExpanded || viewBranch === undefined || viewBranch === null)
       return;
     const ctrl = new AbortController();
     read(
-      `/api/exam-analysis/trends${queryString({ schoolName: search, branch: viewBranch })}`,
+      `${api}${queryString({ schoolName: search, branch: viewBranch })}`,
       schoolTrendListResponseSchema,
       ctrl.signal,
     )
@@ -163,7 +172,7 @@ export function SchoolTrendsPanel() {
         if (!isAbort(e)) setError(LOAD_FAILED);
       });
     return () => ctrl.abort();
-  }, [schoolExpanded, search, viewBranch, refreshKey]);
+  }, [api, schoolExpanded, search, viewBranch, refreshKey]);
 
   const pickBranch = (branchId: string) => {
     if (!branches?.canPick) return;

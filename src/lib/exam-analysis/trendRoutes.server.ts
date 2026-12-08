@@ -13,9 +13,11 @@ import {
 } from "./claudeTransport";
 import { readFileHashes, type InsightPaper } from "./examIdentity";
 import {
+  insightMarkVersion,
   runInsightBranch,
   runInsightCron,
   type InsightBranchStore,
+  type InsightCronBranch,
   type InsightCronResult,
 } from "./insightCron";
 import { EXAM_ANALYSIS_NO_BRANCH_MESSAGE } from "./gate";
@@ -24,6 +26,7 @@ import {
   createTrendHandlers,
   TRENDS_SUBJECT,
   type TrendReadStore,
+  type TrendSubject,
   type TrendViewer,
 } from "./trendHandlers";
 import {
@@ -183,6 +186,16 @@ export const trendHandlers = createTrendHandlers({
   store: readStore,
 });
 
+/**
+ * 오늘 영어 «기출분석»의 학교 경향(계획 문서 §4 5단계 · 2026-12-08) — 같은 관문 · 같은 표, 과목만 ENGLISH.
+ * `/api/exam-analysis/english/trends/**` 가 쓴다. 수학 처리기와 한 주소를 나누지 않는다.
+ */
+export const englishTrendHandlers = createTrendHandlers({
+  resolveViewer: resolveTrendViewer,
+  store: readStore,
+  subject: "ENGLISH",
+});
+
 type ClaudeCall = (request: ExamClaudeRequest) => Promise<ExamClaudeResult>;
 
 /**
@@ -239,47 +252,87 @@ function branchStore(tdb: TrendDatabase): InsightBranchStore {
 
 export const INSIGHT_CRON_ROUTE = "/api/exam-analysis/trends/insights/cron";
 
-/** cron 한 번 — 바뀐 지점만 · 지점마다 임대 · 지점에서 난 오류는 오류 기록에 남기고 다음 지점으로 */
-export async function runTrendInsightCron(): Promise<InsightCronResult> {
+/**
+ * 영어 인사이트에 AI 를 부르나 — 🔴 기본 꺼짐(값이 든다 · 오늘 영어 «기출분석» 5단계 2026-12-08).
+ * 꺼져 있어도 영어 지점은 돈다: 학교별 집계와 규칙 기반 글(AI 호출 0)만 둔다. `on` 이면 수학과 같은 전송 · 같은 값.
+ */
+export function englishInsightAiEnabled(
+  env: Record<string, string | undefined> = process.env,
+): boolean {
+  return env.EXAM_ANALYSIS_ENGLISH_INSIGHT_AI?.trim().toLowerCase() === "on";
+}
+
+/** 지점 갈래 결과에 과목을 붙인 것 — 한 cron 이 수학 · 영어를 이어 돈다 */
+export type TrendCronBranch = InsightCronBranch & { subject: TrendSubject };
+export interface TrendCronResult {
+  branches: TrendCronBranch[];
+  errors: (InsightCronResult["errors"][number] & { subject: TrendSubject })[];
+}
+
+/** 한 과목을 돈다 — 바뀐 지점만 · 지점마다 임대 */
+async function runSubjectCron(
+  subject: TrendSubject,
+  aiEnabled: boolean,
+  startedAt: number,
+): Promise<InsightCronResult> {
   const tdb = trendDatabase();
   const store = branchStore(tdb);
   const now = () => new Date();
   const models = new Map<string, ReturnType<typeof insightModelWithUsage>>();
-  const result = await runInsightCron({
-    listBranchStates: () => listBranchPaperStates(tdb, TRENDS_SUBJECT),
-    loadMarks: () => loadInsightMarks(tdb, TRENDS_SUBJECT),
+  return runInsightCron({
+    listBranchStates: () => listBranchPaperStates(tdb, subject),
+    loadMarks: () => loadInsightMarks(tdb, subject),
     claim: (branchId, at, leaseUntil) =>
       claimInsightBranch(tdb, {
         branchId,
-        subject: TRENDS_SUBJECT,
+        subject,
         now: at,
         leaseUntil,
       }),
     runBranch: async (branchId, shouldStop) => {
-      const model = insightModelWithUsage();
-      models.set(branchId, model);
+      const model = aiEnabled ? insightModelWithUsage() : null;
+      if (model) models.set(branchId, model);
       const run = await runInsightBranch({
         branchId,
-        subject: TRENDS_SUBJECT,
+        subject,
         store,
-        callModel: model.callModel,
+        callModel: model?.callModel ?? null,
         now,
         shouldStop,
       });
-      return { ...run, usage: model.usage() };
+      return { ...run, usage: model?.usage() ?? null };
     },
     // 지점이 중간에 던졌어도(AI 를 부른 뒤 저장 실패 등) 든 돈은 더한다
     release: (branchId, mark, usage) =>
       releaseInsightBranch(tdb, {
         branchId,
-        subject: TRENDS_SUBJECT,
+        subject,
         mark,
         usage: usage ?? models.get(branchId)?.usage() ?? null,
         now: new Date(),
       }),
     now,
+    version: insightMarkVersion(aiEnabled),
+    startedAt,
   });
-  for (const { branchId, error } of result.errors)
+}
+
+/**
+ * cron 한 번 — 수학, 이어서 영어(시간 예산은 둘이 나눠 쓴다). 바뀐 지점만 · 지점마다 임대 ·
+ * 지점에서 난 오류는 오류 기록에 남기고 다음 지점으로.
+ */
+export async function runTrendInsightCron(): Promise<TrendCronResult> {
+  const startedAt = Date.now();
+  const result: TrendCronResult = { branches: [], errors: [] };
+  for (const [subject, aiEnabled] of [
+    [TRENDS_SUBJECT, true],
+    ["ENGLISH", englishInsightAiEnabled()],
+  ] as const) {
+    const run = await runSubjectCron(subject, aiEnabled, startedAt);
+    result.branches.push(...run.branches.map((b) => ({ ...b, subject })));
+    result.errors.push(...run.errors.map((e) => ({ ...e, subject })));
+  }
+  for (const { branchId, subject, error } of result.errors)
     await recordErrorLog({
       source: "server",
       kind: "api-error",
@@ -289,7 +342,7 @@ export async function runTrendInsightCron(): Promise<InsightCronResult> {
       action: "exam-analysis-insight-cron",
       message: "학교 경향 인사이트 배치 — 지점 하나가 실패했습니다.",
       detail: describeError(error),
-      context: { branchId },
+      context: { branchId, subject },
     });
   return result;
 }

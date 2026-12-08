@@ -16,10 +16,11 @@ import { z } from "zod";
 
 import { normalizeSchoolName } from "./examIdentity";
 import type { TrendDashboard } from "./trendDashboard";
+import { toExamSubjectKey } from "./shared/subject";
 import {
   TREND_DIFF_LABELS,
   TREND_FORMAT_LABELS,
-  TREND_TYPE_LABELS,
+  trendTypeLabel,
 } from "./trendKeys";
 
 export interface InsightInput {
@@ -153,8 +154,16 @@ export function describeInsightRange(
   return parts.length ? `${count}(${parts.join(" · ")})` : count;
 }
 
-/** 원본 지시문 — 유형 라벨 · 범위 문장만 바꿨다 */
-export function buildInsightPrompt(input: InsightInput, range: string): string {
+/**
+ * 원본 지시문 — 유형 라벨 · 범위 문장만 바꿨다.
+ * 영어(오늘 영어 «기출분석» 5단계 · 2026-12-08)는 첫 줄의 과목과 유형 라벨(내신 6유형)만 다르다.
+ */
+export function buildInsightPrompt(
+  input: InsightInput,
+  range: string,
+  subject = "MATH",
+): string {
+  const subjectName = toExamSubjectKey(subject) === "ENGLISH" ? "영어" : "수학";
   const diffSummary = input.difficulty
     .filter((d) => d.count > 0)
     .map(
@@ -166,7 +175,7 @@ export function buildInsightPrompt(input: InsightInput, range: string): string {
     .filter((t) => t.count > 0)
     .map(
       (t) =>
-        `${TREND_TYPE_LABELS[t.questionType] || t.questionType}: ${t.count}문항(${t.pct}%)`,
+        `${trendTypeLabel(t.questionType, subject)}: ${t.count}문항(${t.pct}%)`,
     )
     .join(", ");
   const formatSummary = input.questionFormat
@@ -185,7 +194,7 @@ export function buildInsightPrompt(input: InsightInput, range: string): string {
       ? `이 데이터는 시험지 한 장이 아니라 시험지 ${input.totalExams}장을 모은 집계입니다.`
       : "이 데이터는 시험지 한 장의 분석입니다.";
 
-  return `당신은 한국 수학 시험 분석 전문가입니다.
+  return `당신은 한국 ${subjectName} 시험 분석 전문가입니다.
 
 다음 출제 경향 데이터를 분석하여 JSON으로 인사이트를 생성하세요.
 ${scopeLine}
@@ -219,8 +228,11 @@ export function parseTrendInsight(text: string): TrendInsight {
   return trendInsightSchema.parse(JSON.parse(body.slice(start, end + 1)));
 }
 
-/** 원본 `generateRuleBasedInsight` — 유형 라벨만 네 영역 */
-export function ruleBasedInsight(input: InsightInput): TrendInsight {
+/** 원본 `generateRuleBasedInsight` — 유형 라벨만 그 과목의 축(수학 네 영역 · 영어 내신 6유형) */
+export function ruleBasedInsight(
+  input: InsightInput,
+  subject = "MATH",
+): TrendInsight {
   const topType = input.questionType[0];
   const topTopic = input.topicFrequency[0];
   const highPct = input.difficulty
@@ -241,7 +253,7 @@ export function ruleBasedInsight(input: InsightInput): TrendInsight {
   const keyPatterns: string[] = [];
   if (topType)
     keyPatterns.push(
-      `${TREND_TYPE_LABELS[topType.questionType] || topType.questionType} 유형이 ${topType.pct}%로 가장 높은 비중`,
+      `${trendTypeLabel(topType.questionType, subject)} 유형이 ${topType.pct}%로 가장 높은 비중`,
     );
   if (topTopic)
     keyPatterns.push(`${topTopic.topic} 단원이 ${topTopic.pct}%로 최다 출제`);
@@ -279,9 +291,10 @@ export async function generateTrendInsight(args: {
   input: InsightInput;
   range: string;
   callModel: InsightTextModel;
+  subject?: string;
 }): Promise<TrendInsight> {
   const text = await args.callModel({
-    prompt: buildInsightPrompt(args.input, args.range),
+    prompt: buildInsightPrompt(args.input, args.range, args.subject),
     maxTokens: INSIGHT_MODEL_MAX_TOKENS,
     timeoutMs: INSIGHT_MODEL_TIMEOUT_MS,
   });
