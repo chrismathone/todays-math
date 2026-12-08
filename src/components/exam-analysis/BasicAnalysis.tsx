@@ -232,7 +232,16 @@ function Seg<T extends string>({
   );
 }
 
-function Help({ title, children }: { title: string; children: ReactNode }) {
+function Help({
+  title,
+  heading = "도움말",
+  children,
+}: {
+  title: string;
+  /** 창 머리 글 — 도움말 대신 다른 것을 보일 때(신뢰도 구간) */
+  heading?: string;
+  children: ReactNode;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   return (
     <>
@@ -246,7 +255,7 @@ function Help({ title, children }: { title: string; children: ReactNode }) {
       </button>
       <dialog ref={ref} className={b.dialog} aria-label={`${title} 도움말`}>
         <div className={b.dialogHead}>
-          <span>도움말</span>
+          <span>{heading}</span>
           <button
             type="button"
             className={`${b.mini} ${b.iconBtn}`}
@@ -952,30 +961,9 @@ function ConfidenceRow({ qs }: { qs: readonly AQ[] }) {
     <section className={b.confBox}>
       <div className={b.confRow}>
         <span>AI 분석 신뢰도</span>
-        <Help title="AI 분석 신뢰도">
-          <p>
-            <strong>신뢰도란?</strong>
-          </p>
-          <p>
-            AI가 각 문항의 <strong>메타데이터(난이도·유형·단원·배점)</strong>를
-            판별하면서 <strong>스스로 매긴</strong> 확신도의 평균입니다.
-          </p>
-          <p>
-            정답과 대조해 측정한 정확도가 <strong>아니므로</strong>, 이 수치가
-            높다고 분석이 맞다는 보장은 아닙니다.{" "}
-            <strong>어느 문항부터 검토할지 고를 때</strong> 쓰세요 —
-            난이도·단원은 문항별로 직접 교정할 수 있습니다.
-          </p>
-          <p>
-            <strong>신뢰도가 낮아지는 경우:</strong>
-          </p>
-          <ul>
-            <li>문항 텍스트가 불명확하거나 스캔 품질이 낮음</li>
-            <li>비정형적인 문제 유형이나 출제 형식</li>
-            <li>교육과정에 없는 내용이 포함됨</li>
-            <li>배점이 추정값인 경우 (시험지에 점수 표기 누락)</li>
-            <li>출제범위 외 단원이 의심되는 경우</li>
-          </ul>
+        {/* «?» 창에는 도움말 글 대신 신뢰도 구간 막대(원장님 2026-12-08 «? 눌렀을 때 오버레이 창에서 도움말 대신 신뢰도 구간 막대») */}
+        <Help title="AI 분석 신뢰도" heading="AI 분석 신뢰도 구간">
+          <ConfidenceBands qs={qs} />
         </Help>
         <b className={b.confValue} data-tone={tone}>
           {avg}%
@@ -988,7 +976,6 @@ function ConfidenceRow({ qs }: { qs: readonly AQ[] }) {
               : "일부 문항의 정확도가 낮습니다."}
         </span>
       </div>
-      <ConfidenceBands qs={qs} />
     </section>
   );
 }
@@ -1064,6 +1051,7 @@ function ConfidenceBands({ qs }: { qs: readonly AQ[] }) {
           style={{ left: `${left}%` }}
         >
           <b>이 시험지 {avg}%</b>
+          <i aria-hidden />
         </span>
       </div>
       <ul className={b.confBandList} aria-label="신뢰도 구간별 뜻">
@@ -1251,6 +1239,13 @@ function DifficultyDonut({
 
 /* ───────────── ③ 능력 영역 / 유형 분포 — TypeRadarChart ───────────── */
 
+/** 오각형 꼭짓점 이름 — 다섯 글자를 넘고 띄어쓰기가 있으면 마지막 낱말을 둘째 줄로(«중심 내용 / 파악») */
+export function radarLabelLines(label: string): string[] {
+  const at = label.lastIndexOf(" ");
+  if (label.length <= 5 || at <= 0) return [label];
+  return [label.slice(0, at), label.slice(at + 1)];
+}
+
 function AbilityRadar({ qs }: { qs: readonly AQ[] }) {
   const [mode, setMode] = useState<"ability" | "type">("ability");
   const subject = useExamSubject();
@@ -1345,17 +1340,34 @@ function AbilityRadar({ qs }: { qs: readonly AQ[] }) {
                 strokeWidth={2}
               />
               {active.map((it, i) => {
-                const [x, y] = polar(cx, cy, R + 20, angle(i));
+                // 꼭짓점 이름은 꼭짓점 «바깥» 쪽으로 붙인다 — 가운데 맞춤이면 긴 이름(«중심 내용 파악»)이 오각형 안으로 파고든다(원장님 2026-12-08)
+                const [x, y] = polar(cx, cy, R + 10, angle(i));
+                const dx = x - cx;
+                const dy = y - cy;
+                const anchor = dx > 4 ? "start" : dx < -4 ? "end" : "middle";
+                const lines = radarLabelLines(it.label);
+                const lineH = 14;
+                // 위 꼭짓점은 글의 아래가, 아래 꼭짓점은 글의 위가 꼭짓점에 닿게 · 옆은 가운데
+                const top =
+                  dy < -R * 0.6
+                    ? y - (lines.length - 1) * lineH - 4
+                    : dy > R * 0.6
+                      ? y + 10
+                      : y - ((lines.length - 1) * lineH) / 2;
                 return (
                   <text
                     key={it.key}
                     x={x}
-                    y={y}
-                    textAnchor="middle"
+                    y={top}
+                    textAnchor={anchor}
                     dominantBaseline="central"
                     className={b.radarLabel}
                   >
-                    {it.label}
+                    {lines.map((line, j) => (
+                      <tspan key={j} x={x} dy={j === 0 ? 0 : lineH}>
+                        {line}
+                      </tspan>
+                    ))}
                   </text>
                 );
               })}

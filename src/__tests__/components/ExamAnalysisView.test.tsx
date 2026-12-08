@@ -21,6 +21,7 @@ import type { AnalyzedQuestion } from "@/lib/exam-analysis/types";
 import { buildTrendDashboard } from "@/lib/exam-analysis/trendDashboard";
 import { topicGroupsOf } from "@/components/exam-analysis/analysisView";
 import { installDialogPolyfill } from "../helpers/textbookContentPicker";
+import { radarLabelLines } from "@/components/exam-analysis/BasicAnalysis";
 
 // 확인 창(ConfirmDialog) · 고르기 창(PickerDialog)은 showModal 로 연다 — jsdom 에는 없다
 installDialogPolyfill();
@@ -384,8 +385,27 @@ describe("시험지 한 장", () => {
     expect(screen.getByText("prompt v1.6.0")).toBeInTheDocument();
   });
 
-  it("🔴 신뢰도 막대 — 구간 셋(까닭 · 신뢰 정도 · 이 시험지의 문항 수)과 이 시험지 자리 표지(원장님 2026-12-08)", async () => {
+  it("오각형 꼭짓점 이름 — 긴 이름은 두 줄(안으로 파고들지 않게 · 원장님 2026-12-08)", () => {
+    expect(radarLabelLines("중심 내용 파악")).toEqual(["중심 내용", "파악"]);
+    expect(radarLabelLines("맥락·함축 추론")).toEqual(["맥락·함축", "추론"]);
+    expect(radarLabelLines("이해력")).toEqual(["이해력"]);
+    expect(radarLabelLines("서술·영작")).toEqual(["서술·영작"]);
+  });
+
+  it("🔴 신뢰도 막대 — «?» 창 안에 구간 셋(까닭 · 신뢰 정도 · 이 시험지의 문항 수)과 이 시험지 자리 화살표(원장님 2026-12-08)", async () => {
     await openPaper(detail());
+    // 화면에는 막대가 없다 — «?» 를 눌러야 창 안에 나온다
+    expect(
+      screen.queryByRole("img", { name: /AI 분석 신뢰도 구간/ }),
+    ).not.toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "AI 분석 신뢰도 도움말" }),
+    );
+    const dialog = screen.getByRole("dialog", {
+      name: "AI 분석 신뢰도 도움말",
+    });
+    expect(within(dialog).getByText("AI 분석 신뢰도 구간")).toBeInTheDocument();
+    expect(within(dialog).queryByText("신뢰도란?")).not.toBeInTheDocument();
     const bar = screen.getByRole("img", { name: /AI 분석 신뢰도 구간/ });
     expect(bar).toHaveAccessibleName(
       "AI 분석 신뢰도 구간 — 이 시험지 90%, 높음 구간",

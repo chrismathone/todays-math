@@ -70,7 +70,7 @@ export function EnglishEvidencePanel({
     try {
       await navigator.clipboard.writeText(
         [
-          "번호\t배점\t출처·확인 상태\t세부 유형\t핵심 기술\t요구 사고\t서술형 조건\t채점 기준\t채점 출처\t추정 난도\t실제 응답\t다음 연습",
+          "번호\t배점\t출처·확인 상태\t세부 유형\t핵심 기술\t요구 사고\t서술형 조건\t채점 기준\t채점 출처\t추정 난이도\t실제 응답\t다음 연습",
           ...rows,
         ].join("\n"),
       );
@@ -222,7 +222,7 @@ function EvidenceDetails({
     ["성취기준", a.achievement_standards.join(" · ")],
     ["성취기준 출처", a.standards_source],
     [
-      "난도 근거",
+      "난이도 근거",
       `${difficultyBasis(q)}${q.difficulty ? ` ${q.difficulty}단계` : ""}${q.difficulty_reason ? ` · ${q.difficulty_reason}` : ""}`,
     ],
   ];
@@ -258,7 +258,7 @@ function EvidenceDetails({
           {a.observation.observed_at && ` · ${a.observation.observed_at}`}
         </p>
       ) : (
-        <p>실제 응답 통계: 미확인. 추정 난도는 실제 오답률과 다릅니다.</p>
+        <p>실제 응답 통계: 미확인. 추정 난이도는 실제 오답률과 다릅니다.</p>
       )}
     </div>
   );

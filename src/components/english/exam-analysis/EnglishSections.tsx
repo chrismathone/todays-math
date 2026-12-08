@@ -33,30 +33,38 @@ export function EnglishCompositionSections({
         sub="시험지 명시 · AI 추정 · 교사 확인"
         rows={sourceRows(qs, declaredPoints)}
       />
-      <BarSection
-        title="세부 유형별 출제 현황"
-        sub={`${qs.length}문항`}
-        rows={subtypeRows(qs, declaredPoints)}
-      />
-      <Card title="어려운 문항" sub="난이도 4 · 5단계">
-        {hard.length === 0 ? (
-          <p className={e.muted}>난이도 4 · 5단계 문항이 없습니다.</p>
-        ) : (
-          <PartTable
-            label="어려운 문항"
-            head={[
-              { text: "번호", width: 72 },
-              { text: "난이도", center: true, width: 72 },
-              { text: "세부 유형", width: 160 },
-              { text: "까닭" },
-            ]}
-            rows={hard.map((h) => ({
-              key: h.no,
-              cells: [`${h.no}번`, `${h.level}단계`, h.subtype, h.reason],
-            }))}
-          />
-        )}
-      </Card>
+      {/* 세부 유형 · 어려운 문항은 두 단으로 — 한 단이면 오른쪽이 비었다(원장님 2026-12-08) */}
+      <div className={e.pair}>
+        <BarSection
+          title="세부 유형별 출제 현황"
+          sub={`${qs.length}문항`}
+          rows={subtypeRows(qs, declaredPoints)}
+        />
+        <Card title="어려운 문항" sub="난이도 4 · 5단계">
+          {hard.length === 0 ? (
+            <p className={e.muted}>난이도 4 · 5단계 문항이 없습니다.</p>
+          ) : (
+            <PartTable
+              label="어려운 문항"
+              head={[
+                { text: "번호", width: 84 },
+                { text: "난이도", center: true, width: 64 },
+                { text: "세부 유형", width: 104 },
+                { text: "까닭" },
+              ]}
+              rows={hard.map((h) => ({
+                key: h.no,
+                cells: [
+                  <span key="n" className={e.nowrap}>{`${h.no}번`}</span>,
+                  `${h.level}단계`,
+                  h.subtype,
+                  h.reason,
+                ],
+              }))}
+            />
+          )}
+        </Card>
+      </div>
     </>
   );
 }

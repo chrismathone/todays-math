@@ -24,9 +24,9 @@ const attrs = (id: string, summary: string) => ({
   "data-block-summary": summary,
 });
 const basis = {
-  teacher: "교사 판단 난도",
-  ai: "AI 추정 난도",
-  unknown: "난도 미확인",
+  teacher: "교사 판단 난이도",
+  ai: "AI 추정 난이도",
+  unknown: "난이도 미확인",
 };
 
 function Refs({ refs }: { refs: string[] }) {
@@ -325,7 +325,7 @@ export function EnglishCommentaryView({
               <tr>
                 <th scope="col">문항</th>
                 <th scope="col">세부 유형</th>
-                <th scope="col">난도</th>
+                <th scope="col">난이도</th>
                 <th scope="col">까닭</th>
               </tr>
             </thead>
@@ -484,10 +484,10 @@ export function EnglishCommentaryView({
         className={r.section}
         {...attrs(
           "evidence",
-          `출처 확인 ${ctx.evidence.verifiedSources} / ${ctx.totals.questionCount}문항. 난도는 AI 추정과 교사 판단을 구분합니다.`,
+          `출처 확인 ${ctx.evidence.verifiedSources} / ${ctx.totals.questionCount}문항. 난이도는 AI 추정과 교사 판단을 구분합니다.`,
         )}
       >
-        <h2>출처와 난도 판단의 범위</h2>
+        <h2>출처와 난이도 판단의 범위</h2>
         <SourceDistribution
           rows={ctx.sources}
           total={ctx.totals.questionCount}
@@ -499,7 +499,7 @@ export function EnglishCommentaryView({
         <table className={r.table}>
           <thead>
             <tr>
-              <th scope="col">난도 단계</th>
+              <th scope="col">난이도 단계</th>
               <th scope="col">문항 수</th>
             </tr>
           </thead>
@@ -520,7 +520,7 @@ export function EnglishCommentaryView({
         </table>
         <p className={r.note}>
           AI 추정 {ctx.difficulty.ai}문항 / 교사 판단 {ctx.difficulty.teacher}
-          문항. 난도는 문항의 요구를 해석한 값입니다.
+          문항. 난이도는 문항의 요구를 해석한 값입니다.
         </p>
         {ctx.examStats?.source && (
           <p className={r.note}>

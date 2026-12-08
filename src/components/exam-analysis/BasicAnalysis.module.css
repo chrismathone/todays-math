@@ -710,7 +710,7 @@
   grid-template-columns: repeat(3, 1fr);
   gap: 3px;
   height: 10px;
-  margin-top: 26px;
+  margin-top: 40px;
 }
 .confBar > span[data-tone] {
   border-radius: 3px;
@@ -728,34 +728,54 @@
 .confBar > span[data-tone="high"] {
   background: var(--learn-done);
 }
-/* 이 시험지 자리 — 막대 위 세로 금과 값 */
+/* 이 시험지 자리 — 막대 위 아래로 향한 화살표와 값(구간 색). 원장님 2026-12-08 «검은 줄 하나 말고 화살표» */
 .confMarker {
   position: absolute;
-  top: -6px;
-  bottom: -6px;
-  width: 2px;
-  margin-left: -1px;
-  background: var(--learn-ink);
+  bottom: calc(100% + 2px);
+  width: 0;
+}
+.confMarker i {
+  position: absolute;
+  bottom: 0;
+  left: -7px;
+  width: 0;
+  height: 0;
+  border-top: 9px solid var(--conf-arrow);
+  border-right: 7px solid transparent;
+  border-left: 7px solid transparent;
 }
 .confMarker b {
   position: absolute;
-  bottom: calc(100% + 2px);
-  left: 50%;
+  bottom: 10px;
+  left: 0;
   transform: translateX(-50%);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--conf-arrow);
+  color: #fff;
   white-space: nowrap;
   font-size: 12px;
   font-weight: 750;
-  color: var(--learn-ink);
+}
+.confMarker[data-band="low"] {
+  --conf-arrow: var(--learn-danger);
+}
+.confMarker[data-band="mid"] {
+  --conf-arrow: var(--learn-warning);
+}
+.confMarker[data-band="high"] {
+  --conf-arrow: var(--learn-done);
 }
 .confMarker[data-band="low"] b {
-  transform: translateX(-10%);
+  transform: translateX(-12%);
 }
 .confMarker[data-band="high"] b {
-  transform: translateX(-90%);
+  transform: translateX(-88%);
 }
+/* «?» 창(폭 440) 안 — 구간 설명은 한 줄에 하나 */
 .confBandList {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   margin: 0;
   padding: 0;

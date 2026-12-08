@@ -25,7 +25,7 @@ const ACCENT = "var(--learn-accent)";
 export const ENGLISH_SUBJECT_VIEW: ExamSubjectView = {
   subject: "ENGLISH",
   label: "영어",
-  headDiffLabel: "시험 추정 난도",
+  headDiffLabel: "시험 추정 난이도",
   // 1 → 5 짙어짐 · 3 · 4 · 5 칸 위 글자는 흰색(`diffInk` — 2.5 이상). 3단계가 기준색 #f43f5e
   diffColors: {
     1: "#fecdd3",
@@ -58,7 +58,7 @@ export const ENGLISH_SUBJECT_VIEW: ExamSubjectView = {
     `서술형 배점은 전체의 ${pct}%입니다. 실제 변별력은 학생 응답으로 확인해야 하며, 부분점수·감점은 문항별 채점 기준을 따릅니다.`,
   // mathlab 그대로 두 문장 — 둘째 문장은 아래 근거 분석표의 [확인·수정]을 가리킨다(계획 §6.4)
   estimateNote:
-    "난도는 AI 추정 또는 교사 판단입니다. 실제 오답률·변별력을 뜻하지 않습니다. 문항별 응답 통계가 있으면 아래 확인·수정에서 응답 집단과 출처를 함께 기록할 수 있습니다.",
+    "난이도는 AI 추정 또는 교사 판단입니다. 실제 오답률·변별력을 뜻하지 않습니다. 문항별 응답 통계가 있으면 아래 확인·수정에서 응답 집단과 출처를 함께 기록할 수 있습니다.",
   // 머리 한 줄 «객관식 N문항 · N점 / 서술형 N문항 · N점»(계획 §6.4)
   formatLine: true,
 };

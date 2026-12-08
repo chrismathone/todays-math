@@ -245,10 +245,10 @@ describe("목록", () => {
 });
 
 describe("시험지 한 장 — mathlab 영어 화면의 차례 · 문구", () => {
-  it("머리는 «영어» 꼬리표 · «시험 추정 난도» · 탭은 기본 분석 · AI 코멘트 · 학습 대책(3단계) 셋", async () => {
+  it("머리는 «영어» 꼬리표 · «시험 추정 난이도» · 탭은 기본 분석 · AI 코멘트 · 학습 대책(3단계) 셋", async () => {
     await openPaper(detail());
     expect(screen.getByText("영어")).toBeInTheDocument();
-    expect(screen.getByText("시험 추정 난도")).toBeInTheDocument();
+    expect(screen.getByText("시험 추정 난이도")).toBeInTheDocument();
     expect(
       screen.getAllByRole("tab").map((t) => t.textContent?.replace(/\d+$/, "")),
     ).toEqual(["기본 분석", "AI 코멘트", "학습 대책"]);
@@ -282,7 +282,7 @@ describe("시험지 한 장 — mathlab 영어 화면의 차례 · 문구", () =
     );
   });
 
-  it("변별 문항 절은 없고 · 서술형 절은 영어 문구 · 문항 표 위에 «난도는 AI 추정» 알림", async () => {
+  it("변별 문항 절은 없고 · 서술형 절은 영어 문구 · 문항 표 위에 «난이도는 AI 추정» 알림", async () => {
     await openPaper(detail());
     expect(
       screen.queryByRole("region", { name: "변별력 분석" }),
@@ -296,7 +296,7 @@ describe("시험지 한 장 — mathlab 영어 화면의 차례 · 문구", () =
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "난도는 AI 추정 또는 교사 판단입니다. 실제 오답률·변별력을 뜻하지 않습니다. 문항별 응답 통계가 있으면 아래 확인·수정에서 응답 집단과 출처를 함께 기록할 수 있습니다.",
+        "난이도는 AI 추정 또는 교사 판단입니다. 실제 오답률·변별력을 뜻하지 않습니다. 문항별 응답 통계가 있으면 아래 확인·수정에서 응답 집단과 출처를 함께 기록할 수 있습니다.",
       ),
     ).toBeInTheDocument();
     // 문항별 «피드백» 칸(수학과 같다 — 계획 §6.4)
