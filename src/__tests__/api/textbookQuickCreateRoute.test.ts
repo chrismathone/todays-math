@@ -160,11 +160,14 @@ describe("automatic textbook route", () => {
     const body = input();
     const response = await POST(post(body));
     expect(response.status).toBe(201);
-    expect(await response.json()).toEqual(value);
+    expect(await response.json()).toEqual({
+      ...value,
+      conceptFormat: "dialogue",
+    });
     expect(gate.create).toHaveBeenCalledWith(
       expect.anything(),
       expect.anything(),
-      body,
+      { ...body, conceptFormat: "dialogue" },
       expect.objectContaining({
         loadFigure: expect.any(Function),
         prepareVisuals: expect.any(Function),

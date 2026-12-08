@@ -25,6 +25,8 @@ import type {
 import type { OutlineUnitMeta } from "../editions";
 import type { TextbookActivity } from "@/contracts/textbookSemantic.contract";
 import type { TextbookSql } from "../sql";
+import type { FrozenTextbookVisualLibrary } from "../visualLibrary";
+import type { LoadedConceptFormatSection } from "./conceptFormatSource";
 
 /** Explicit, closed tier sets. A shortage reduces the count, never borrows a different difficulty. */
 export const QUICK_CREATE_DIFFICULTIES = {
@@ -59,6 +61,7 @@ export interface QuickCreateDependencies {
     },
   ) => Promise<{
     assetIds: string[];
+    cast?: FrozenTextbookVisualLibrary["cast"];
     dialogueForSection: (
       sectionKey: string,
     ) => Extract<ManuscriptBlock, { kind: "dialogue" }>["turns"];
@@ -70,6 +73,7 @@ export interface QuickCreateDependencies {
       imageAssetId: string;
     } | null;
   }>;
+  loadConceptFormat?: typeof import("./conceptFormatSource").loadTextbookConceptFormat;
   now?: () => Date;
 }
 export interface UnitRow {
@@ -180,4 +184,5 @@ export interface QuickCreateLesson {
   unit: UnitRow;
   section: SectionPlan;
   entries: ConceptEntry[];
+  conceptFormat?: LoadedConceptFormatSection;
 }

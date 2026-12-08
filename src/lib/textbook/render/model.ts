@@ -368,6 +368,10 @@ export function createTextbookRenderModel(
                           : `${b.blockId}.part-${i}`,
                       kind: "text",
                       markdown,
+                      ...(b.semantic?.node?.kind === "conceptBook" &&
+                      b.semantic.node.block.kind === "head"
+                        ? { keepWithNext: true }
+                        : {}),
                     }));
                   }
                   case "image":

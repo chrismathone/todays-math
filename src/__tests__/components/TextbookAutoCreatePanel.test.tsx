@@ -32,6 +32,7 @@ const catalog: QuickCreateCatalog = {
   })),
 };
 const result: QuickCreateResult = {
+  conceptFormat: "dialogue",
   book: {
     id: "44444444-4444-4444-8444-444444444444",
     ownerId: ids[0]!,

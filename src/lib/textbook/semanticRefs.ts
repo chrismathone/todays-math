@@ -81,6 +81,13 @@ export function remapSemanticRefs(
     const fragments = mapArray(node.fragments, fragment);
     if (fragments !== node.fragments)
       next = { ...next, node: { ...node, fragments } };
+  } else if (node?.kind === "lecture" && node.speaker) {
+    const portraitAssetId = assetOf(node.speaker.portraitAssetId);
+    if (portraitAssetId !== node.speaker.portraitAssetId)
+      next = {
+        ...next,
+        node: { ...node, speaker: { ...node.speaker, portraitAssetId } },
+      };
   }
   if (semantic.sourceFooter) {
     const sourceFooter = mapArray(semantic.sourceFooter, fragment);

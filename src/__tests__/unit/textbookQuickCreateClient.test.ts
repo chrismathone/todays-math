@@ -22,6 +22,7 @@ const input: QuickCreateInput = {
   includeConcepts: true,
 };
 const result: QuickCreateResult = {
+  conceptFormat: "dialogue",
   book: {
     id: randomUUID(),
     ownerId: randomUUID(),

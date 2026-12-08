@@ -23,6 +23,7 @@ import {
 } from "@/contracts/textbookPrimitives.contract";
 import { CURRICULUM_UNITS } from "../../../../prisma/seed-data/units";
 import { sectionTitleTex } from "@/lib/concept-blank/sections";
+import { textbookConceptFormatGradeSchema } from "@/contracts/textbookConceptFormats.contract";
 import { problemIneligibleReason } from "@/lib/problemEligibility";
 import { DEFAULT_PROBLEM_POOL } from "@/lib/problemPool";
 import { MISSING_ANSWER } from "@/lib/missingAnswer";
@@ -63,7 +64,8 @@ import {
   type SectionPlan,
   type UnitRow,
 } from "./quickCreate/context";
-import { prependDialogue } from "./quickCreate/dialogue";
+import { prependConceptFormat } from "./quickCreate/conceptFormats";
+import { loadTextbookConceptFormat } from "./quickCreate/conceptFormatSource";
 import { appendErrorCheck } from "./quickCreate/errorCheck";
 import { appendFrontMatter } from "./quickCreate/frontMatter";
 import { appendPreparation } from "./quickCreate/preparation";
@@ -149,6 +151,13 @@ export async function createQuickTextbook(
 ): Promise<QuickCreateResult> {
   const input = quickCreateInputSchema.parse(raw);
   const components = effectiveQuickCreateComponents(input);
+  const { conceptFormat, ...legacyInput } = input;
+  // An explicit default and an omitted format must replay pre-format receipts.
+  const idempotentInput = conceptFormat === "dialogue" ? legacyInput : input;
+  const cast =
+    input.conceptFormat === "book"
+      ? DEFAULT_QUICK_CREATE_CAST
+      : (input.cast ?? DEFAULT_QUICK_CREATE_CAST);
   return db.transaction(async (tx) => {
     const { result } = await runOnce(
       tx,
@@ -156,7 +165,7 @@ export async function createQuickTextbook(
         userId: actor.id,
         requestId: input.requestId,
         operation: "textbook-quick-create",
-        bodyHash: canonicalHash(JSON.parse(JSON.stringify(input))),
+        bodyHash: canonicalHash(JSON.parse(JSON.stringify(idempotentInput))),
       },
       async () => {
         const scope = quickCreateScopeSchema.parse({
@@ -246,14 +255,45 @@ export async function createQuickTextbook(
             DRAFT_TEMPLATE_VERSION,
           ],
         );
+        const source =
+          components.dialogue || components.dialogueCheck
+            ? await (deps.loadConceptFormat ?? loadTextbookConceptFormat)(
+                textbookConceptFormatGradeSchema.parse(
+                  `${input.schoolLevel === "elementary" ? "e" : "m"}${input.grade}`,
+                ),
+                conceptFormat,
+                components.dialogue && conceptFormat !== "book"
+                  ? cast
+                  : undefined,
+              )
+            : undefined;
+        const lessonSources = new Map(
+          source
+            ? units.map((unit) => {
+                const entries = coreConceptsForSection(keyOf(unit));
+                // Bank IDs are grade + short section key + the concept ordinal.
+                const code = entries[0]?.id.match(/^[em]\d-(.+)-c\d+$/)?.[1];
+                return [
+                  unit.id,
+                  { entries, conceptFormat: code ? source(code) : undefined },
+                ] as const;
+              })
+            : [],
+        );
+        const needsCast =
+          components.dialogue &&
+          (conceptFormat !== "book" ||
+            [...lessonSources.values()].some(
+              (lesson) => !lesson.conceptFormat,
+            ));
         const visuals =
-          components.dialogue || components.rest
+          needsCast || components.rest
             ? await deps.prepareVisuals?.(tx, {
                 userId: actor.id,
                 editionId,
-                cast: input.cast ?? DEFAULT_QUICK_CREATE_CAST,
+                cast,
                 units,
-                dialogue: components.dialogue,
+                dialogue: needsCast,
                 rest: components.rest,
                 semester: input.semester,
               })
@@ -336,12 +376,14 @@ export async function createQuickTextbook(
           const lesson: QuickCreateLesson = {
             unit,
             section,
-            entries: [...coreConceptsForSection(keyOf(unit))],
+            ...(lessonSources.get(unit.id) ?? {
+              entries: coreConceptsForSection(keyOf(unit)),
+            }),
           };
           appendPreparation(ctx, lesson);
           appendErrorCheck(ctx, lesson);
           appendConceptAndRecall(ctx, lesson);
-          await prependDialogue(ctx, lesson);
+          await prependConceptFormat(ctx, lesson);
           await appendProblemStages(ctx, lesson);
           splitLargeAutomaticLesson(ctx, section);
           if (!section.blocks.length)
@@ -488,6 +530,7 @@ export async function createQuickTextbook(
         }
         return quickCreateResultSchema.parse({
           book: await bookSummary(tx, actor, bookId),
+          conceptFormat,
           problemCount: items.length,
           conceptCount: concepts.length,
           warnings,

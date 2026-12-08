@@ -192,6 +192,7 @@ export function appendConceptAndRecall(
       entries,
       questionEntries: frozenEntries,
       sectionKey: keyOf(unit),
+      checkQuestions: lesson.conceptFormat?.checkQuestions,
       conceptKey: concept.conceptKey,
       components,
     }),

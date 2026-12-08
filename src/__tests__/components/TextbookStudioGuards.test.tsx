@@ -511,6 +511,7 @@ describe("B03 — 간편 생성이 끝났을 때", () => {
     })),
   };
   const result: QuickCreateResult = {
+    conceptFormat: "dialogue",
     book: {
       id: "44444444-4444-4444-8444-444444444444",
       ownerId: ids[0]!,
@@ -1711,6 +1712,7 @@ describe("B03 보완 — 생성 양식이 화면에서 사라진 뒤", () => {
     })),
   };
   const result: QuickCreateResult = {
+    conceptFormat: "dialogue",
     book: {
       id: "44444444-4444-4444-8444-444444444444",
       ownerId: ids[0]!,
