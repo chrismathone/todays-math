@@ -3328,6 +3328,246 @@
           "purpose": "check-answer"
         }
       ]
+    },
+    "04-01": {
+      "sectionSha256": "48b52ea7503815111c4c3cbf78ca38c8f1caa766dc26e3173b746b8baccea060",
+      "blocks": [
+        {
+          "kind": "say",
+          "blockId": "l1",
+          "lessonTitle": "수직선 위의 점은 어떻게 나타낼까?",
+          "covers": [
+            "m1-04-01-c1",
+            "m1-04-01-xc1",
+            "m1-04-01-xo5"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "한 칸이 $1$인 수직선에서 점 $P$는 원점에서 왼쪽으로 $6$만큼, 점 $Q$는 오른쪽으로 $\\frac{3}{2}$만큼 간 곳에 있다고 하자. 수직선의 각 점에 짝 지어진 수를 그 점의 **좌표**라고 하고, 좌표가 $a$인 점 $P$는 이름 뒤 괄호에 좌표를 넣어 $P(a)$로 써. 점 $P$는 $-6$, 점 $Q$는 $\\frac{3}{2}$인 곳에 있지."
+        },
+        {
+          "kind": "math",
+          "blockId": "l2",
+          "lessonTitle": "수직선 위의 점은 어떻게 나타낼까?",
+          "covers": [],
+          "lines": [
+            "$P(-6)$",
+            "$Q\\left(\\frac{3}{2}\\right)$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l3",
+          "lessonTitle": "평면 위의 점은 수 몇 개로 나타낼까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "평면 위의 점도 원점에서 오른쪽으로 $4$만큼처럼 수 하나로 나타내면 돼요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l4",
+          "lessonTitle": "평면 위의 점은 수 몇 개로 나타낼까?",
+          "covers": [
+            "m1-04-01-a1",
+            "m1-04-01-xc9"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "오른쪽으로 $4$만큼 간 곳은 위아래로 길게 늘어선 세로줄이라, 그 위의 점이 무수히 많아. 수직선에서는 한 방향의 위치만 정하면 되지만, 평면에서는 가로와 세로 두 방향의 위치를 모두 정해야 해. 그래서 평면 위의 점은 수 두 개로 나타내."
+        },
+        {
+          "kind": "board",
+          "blockId": "l5",
+          "lessonTitle": "평면 위의 점은 수 몇 개로 나타낼까?",
+          "covers": [],
+          "markdown": "**좌표평면**\n\n점 $A$, $B$, $C$, $D$",
+          "figure": "f1"
+        },
+        {
+          "kind": "say",
+          "blockId": "l6",
+          "lessonTitle": "평면 위의 점은 수 몇 개로 나타낼까?",
+          "covers": [
+            "m1-04-01-c3",
+            "m1-04-01-c4",
+            "m1-04-01-c5",
+            "m1-04-01-xo3",
+            "m1-04-01-xo8"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "판서처럼 두 수직선을 원점에서 수직으로 만나게 놓자. 가로 수직선을 **$x$축**, 세로 수직선을 **$y$축**이라 하고, 둘을 함께 **좌표축**이라고 해. 두 좌표축이 만나는 점은 **원점**이고 기호 $O$로 나타내. 좌표축이 그려져 있어 점의 위치를 수로 나타낼 수 있는 평면이 **좌표평면**이야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l7",
+          "lessonTitle": "점의 좌표는 어떻게 읽을까?",
+          "covers": [
+            "m1-04-01-c6",
+            "m1-04-01-c2",
+            "m1-04-01-c7",
+            "m1-04-01-xc2",
+            "m1-04-01-xc3",
+            "m1-04-01-xc5"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "점 $A$에서 두 축에 수직인 점선을 그으면 $x$축과는 $3$, $y$축과는 $4$에서 만나. 그래서 점 $A$의 좌표는 $(3, 4)$이고, $3$을 $x$좌표, $4$를 $y$좌표라고 해. 이렇게 두 수의 순서를 정해 괄호 안에 쉼표로 짝 지어 쓴 것을 **순서쌍**이라고 하지.\n\n점의 이름 뒤에 붙여 $A(3, 4)$로 써. 앞의 수는 가로 방향, 뒤의 수는 세로 방향의 위치야. 원점에서 오른쪽으로 $3$, 위로 $4$만큼 간 점이지. 곧 점 $P$에서 두 축에 수직인 선이 $x$축, $y$축과 만나는 수가 $a$, $b$이면 $P$의 좌표는 $(a, b)$이고 $P(a, b)$로 써."
+        },
+        {
+          "kind": "math",
+          "blockId": "l8",
+          "lessonTitle": "점의 좌표는 어떻게 읽을까?",
+          "covers": [],
+          "lines": [
+            "$A(3, 4)$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l9",
+          "lessonTitle": "점의 좌표는 어떻게 읽을까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "$(4, 3)$이라고 써도 같은 점이죠? $3$과 $4$가 다 들어 있잖아요."
+        },
+        {
+          "kind": "say",
+          "blockId": "l10",
+          "lessonTitle": "점의 좌표는 어떻게 읽을까?",
+          "covers": [
+            "m1-04-01-o1",
+            "m1-04-01-xo26"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "$(4, 3)$은 오른쪽으로 $4$, 위로 $3$만큼 간 점이라 $A$와 달라. 순서쌍은 순서가 다르면 다른 점을 나타내. 다만 $(-1, -1)$처럼 두 수가 같을 때만 순서를 바꾸어도 같은 점이야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l11",
+          "lessonTitle": "점의 좌표는 어떻게 읽을까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "점 $B$는 왼쪽으로 $1$, 아래로 $5$만큼 갔으니까 $(1, 5)$예요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l12",
+          "lessonTitle": "점의 좌표는 어떻게 읽을까?",
+          "covers": [
+            "m1-04-01-xc4",
+            "m1-04-01-xc13",
+            "m1-04-01-xo4",
+            "m1-04-01-xo9",
+            "m1-04-01-xo6"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "방향을 부호로 나타내야 해. 오른쪽과 위는 양수, 왼쪽과 아래는 음수야. $x$좌표가 음수인 점은 $y$축의 왼쪽에, $y$좌표가 음수인 점은 $x$축의 아래쪽에 있어. 좌표는 자연수만이 아니라 음수나 $0$, 분수일 수도 있어."
+        },
+        {
+          "kind": "math",
+          "blockId": "l13",
+          "lessonTitle": "점의 좌표는 어떻게 읽을까?",
+          "covers": [],
+          "lines": [
+            "$B(-1, -5)$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l14",
+          "lessonTitle": "좌표축 위의 점은?",
+          "covers": [
+            "m1-04-01-c8",
+            "m1-04-01-o2",
+            "m1-04-01-a2",
+            "m1-04-01-xo16",
+            "m1-04-01-xo20"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "점 $C$는 $(0, -5)$야. 좌표에 $0$이 있다고 $x$축 위의 점은 아니야. $x$좌표가 $0$이라는 건 원점에서 가로로 가지 않았다는 뜻이라 $C$는 $y$축 위에 있어. $x$축 위의 점은 원점에서 위나 아래로 가지 않은 자리에 있어서 $y$좌표가 $0$이야. $D$가 그래서 $D(-5, 0)$이지.\n\n곧 $x$축 위의 점은 $y$좌표가 $0$이고, $y$축 위의 점은 $x$좌표가 $0$이야. $x$축 위의 점의 $x$좌표는 양수일 수도, $0$일 수도, 음수일 수도 있어."
+        },
+        {
+          "kind": "math",
+          "blockId": "l15",
+          "lessonTitle": "좌표축 위의 점은?",
+          "covers": [],
+          "lines": [
+            "$C(0, -5)$",
+            "$D(-5, 0)$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l16",
+          "lessonTitle": "좌표축 위의 점은?",
+          "covers": [
+            "m1-04-01-o3",
+            "m1-04-01-c4"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "원점은 두 축이 만나는 점이라 $x$축 위의 점이면서 $y$축 위의 점이야. 그래서 $x$좌표도 $y$좌표도 $0$이고, 좌표는 $(0, 0)$이야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l17",
+          "lessonTitle": "좌표에 문자가 있으면?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "점 $(a+5, 3b-6)$이 원점이면, 두 좌표를 더한 $(a+5)+(3b-6)$이 $0$이면 되지 않아요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l18",
+          "lessonTitle": "좌표에 문자가 있으면?",
+          "covers": [
+            "m1-04-01-a3"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "두 좌표를 더해 $0$인 점은 $(1, -1)$처럼 원점이 아닌 것도 있어. 원점은 $x$좌표와 $y$좌표가 모두 $0$이라 두 등식이 함께 성립해야 해. 조건 하나에서 방정식이 두 개 나오는 거지."
+        },
+        {
+          "kind": "math",
+          "blockId": "l19",
+          "lessonTitle": "좌표에 문자가 있으면?",
+          "covers": [],
+          "lines": [
+            "$a+5=0$",
+            "$3b-6=0$",
+            "$a=-5$, $b=2$",
+            "$(-5+5, 3\\times2-6)=(0, 0)$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l20",
+          "lessonTitle": "좌표에 문자가 있으면?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "question",
+          "markdown": "마지막으로 확인해 보자. 원점에서 왼쪽으로 $3$, 위로 $4$만큼 간 점 $E$의 좌표를 쓰고, $E$가 $y$축과 $x$축의 어느 쪽에 있는지 말해 볼래? 또 $E$와 $x$좌표가 같은 $x$축 위의 점의 좌표도 말해 보자.",
+          "purpose": "check-question"
+        },
+        {
+          "kind": "say",
+          "blockId": "l21",
+          "lessonTitle": "좌표에 문자가 있으면?",
+          "covers": [],
+          "role": "student1",
+          "expression": "aha",
+          "markdown": "왼쪽은 음수, 위는 양수라서 $E(-3, 4)$예요. $x$좌표가 음수라 $y$축의 왼쪽에, $y$좌표가 양수라 $x$축의 위쪽에 있어요. $x$축 위의 점은 $y$좌표가 $0$이니까 $(-3, 0)$이에요.",
+          "purpose": "check-answer"
+        }
+      ]
     }
   }
 }
