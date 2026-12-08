@@ -146,29 +146,11 @@
   border-radius: 8px;
   background: var(--learn-surface);
 }
-/* 끄는 손잡이 — 끌기 · 잡는 손(D-30) · 놓을 자리 막대 · 끄는 블록의 흐림은 순서 바꾸기 공용 꼴(reorder.module.css) */
-.grip {
-  display: inline-flex;
-  flex-shrink: 0;
-  color: var(--learn-muted);
-}
-/* 손잡이 단추 — 옆의 위 · 아래 단추(.orderBtn)와 같은 꼴 */
-.editor button.grip {
-  min-height: 0;
-  padding: 1px 2px;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--learn-muted);
-  line-height: 1;
-}
-.editor button.grip:hover {
-  background: var(--learn-neutral);
-  color: var(--learn-ink);
-}
-.grip[data-locked] {
-  color: var(--learn-track);
-}
+/*
+ * 블록 줄 전체가 끄는 판(원장님 2026-12-08 «손잡이 없어도 드래그드랍가능하게» — 손잡이를 걷었다).
+ * 끌기 · 잡는 손(D-30 — 끌 수 있는 줄에만) · 놓을 자리 막대 · 끄는 블록의 흐림은 순서 바꾸기 공용 꼴
+ * (reorder.module.css) — 줄에 hover 배경은 두지 않는다.
+ */
 .toggle {
   flex-shrink: 0;
   width: 14px;

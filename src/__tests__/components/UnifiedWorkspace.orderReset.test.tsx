@@ -141,14 +141,10 @@ describe("끌어 옮기기", () => {
     const rows = within(
       screen.getByRole("tabpanel", { name: /문제 순서/ }),
     ).getAllByRole("listitem");
-    // 목록 0~300 × 0~200, 행은 34px 마다 30px 높이 — 1번 손잡이를 3번 행(68~98)의 아래쪽 반으로
+    // 목록 0~300 × 0~200, 행은 34px 마다 30px 높이 — 1번 행을 3번 행(68~98)의 아래쪽 반으로(손잡이 없이 행째)
     box(rows[0].parentElement!, 0, 0, 300, 200);
     rows.forEach((row, index) => box(row, 0, index * 34, 300, index * 34 + 30));
-    drag(
-      screen.getByRole("button", { name: "1번 문제 끌어서 옮기기" }),
-      [10, 15],
-      [10, 90],
-    );
+    drag(within(rows[0]).getByText("3쪽 1번"), [10, 15], [10, 90]);
     // 3쪽 1번을 맨 뒤로 — 원본 차례가 되어 «순서 초기화»가 흐려진다
     expect(orderNames()).toEqual(["1쪽 2번", "1쪽 5번", "3쪽 1번"]);
     expect(screen.getByRole("button", { name: "순서 초기화" })).toBeDisabled();

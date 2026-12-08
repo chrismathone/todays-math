@@ -66,8 +66,10 @@ export function TemplateEditor({ value, onChange, input }: Props) {
   const lockedAt = (idx: number) => !!defAt(idx)?.locked;
   /*
    * 블록 순서 끌기 — 순서 바꾸기 공용 끌기(`useReorder`, 원장님 2026-12-08 «끌어 옮기기 방식이 두 가지 남았다 —
-   * 하나로 합쳐»). 끄는 것은 블록 앞의 손잡이 하나(D-30), 놓을 자리는 블록의 반으로 앞 · 뒤, 키보드는 Alt+↑ ↓.
-   * 고정 블록(헤더 · 푸터)은 끌지 않고, 그 자리로도 옮기지 않는다.
+   * 하나로 합쳐»). 끄는 것은 블록 줄 전체다(같은 날 «손잡이 없어도 드래그드랍가능하게» · «점 여섯개도 넣지마» —
+   * 손잡이를 걷었다). 줄 안의 표시 칸 · 표현 칸 · 위아래 단추는 누르면 제 일을 하고 끌기를 시작하지 않는다.
+   * 놓을 자리는 블록의 반으로 앞 · 뒤, 키보드는 줄 안 어디에서든 Alt+↑ ↓. 고정 블록(헤더 · 푸터)은 끌리지 않고
+   * (잡는 손 커서도 없다 — D-30) 그 자리로도 옮기지 않는다.
    */
   const reorder = useReorder({
     axis: "y",
@@ -279,30 +281,16 @@ ${layout.traits}`}
             return (
               <li
                 key={bc.id}
-                className={t.block}
+                // 줄 전체가 끄는 판 — 고정 블록은 끌리지 않고 까닭만 title 로(옛 손잡이 자리 표지는 걷었다).
+                // tabIndex -1: 키보드로 옮긴 뒤 위아래 단추가 흐려지면 초점이 줄에 머문다(탭 자리는 늘지 않는다).
+                tabIndex={-1}
+                title={locked ? "고정 블록이라 옮길 수 없습니다" : undefined}
                 {...reorder.itemProps(idx)}
+                {...reorder.handleProps(idx, {
+                  surface: true,
+                  className: t.block,
+                })}
               >
-                {/* 끄는 손잡이 — 고정 블록은 손잡이 대신 표지만 */}
-                {locked ? (
-                  <span
-                    className={t.grip}
-                    data-locked
-                    title="고정 블록입니다"
-                    aria-hidden="true"
-                  >
-                    <Icon name="menu" size={14} />
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    aria-label={`${def.label} 끌어서 옮기기`}
-                    title="끌어서 옮기기 · Alt+↑ ↓"
-                    {...reorder.handleProps(idx, { className: t.grip })}
-                  >
-                    <Icon name="menu" size={14} />
-                  </button>
-                )}
-
                 {/* on/off */}
                 <input
                   type="checkbox"
@@ -367,6 +355,7 @@ ${layout.traits}`}
                       className={t.orderBtn}
                       title="위로"
                       aria-label={`${def.label} 위로`}
+                      aria-keyshortcuts="Alt+ArrowUp"
                     >
                       <span className={t.up}>
                         <Icon name="down" size={12} />
@@ -379,6 +368,7 @@ ${layout.traits}`}
                       className={t.orderBtn}
                       title="아래로"
                       aria-label={`${def.label} 아래로`}
+                      aria-keyshortcuts="Alt+ArrowDown"
                     >
                       <Icon name="down" size={12} />
                     </button>

@@ -8,10 +8,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { useRef, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { moveItem } from "@/components/reorder/reorderMath";
-import {
-  useReorder,
-  type ReorderMove,
-} from "@/components/reorder/useReorder";
+import { useReorder, type ReorderMove } from "@/components/reorder/useReorder";
 import { box, drag, dropMark, pointer } from "../helpers/reorderPointer";
 
 type Props = {
@@ -257,6 +254,234 @@ describe("useReorder — 포인터로 끌어 옮기기", () => {
     pointer("pointerMove", handle("a"), 10, 195); // 아래 가장자리
     expect(top).toBeGreaterThan(0);
     pointer("pointerUp", handle("a"), 10, 195);
+  });
+});
+
+/*
+ * 줄째 끌기 — 원장님 2026-12-08 «손잡이 없어도 드래그드랍가능하게» · «점 여섯개도 넣지마».
+ * 손잡이(⠿) 없이 줄(행 · 카드) 전체가 끄는 판이다. 줄 안의 단추 · 고르기 칸 · 링크를 누르면 끌지 않고 그 컨트롤이
+ * 제 일을 한다. 마우스는 4px 움직여야, 손가락은 길게 눌러야 끌린다(쓸어 넘기기는 그대로). 키보드는 줄 안
+ * 어디에서든 Alt+↑ ↓.
+ */
+type RowProps = {
+  initial?: string[];
+  canDrag?: (index: number) => boolean;
+  onRemove?: (item: string) => void;
+  /** 줄이 초점을 받을 수 있나(tabIndex -1) — 기본 참 */
+  focusable?: boolean;
+  /** 열쇠에 자리를 넣어 옮길 때마다 줄을 새로 그린다(시험지 만들기 검토 목록처럼) */
+  remount?: boolean;
+};
+
+function RowHarness({
+  initial = ["a", "b", "c", "d"],
+  canDrag,
+  onRemove,
+  focusable = true,
+  remount = false,
+}: RowProps) {
+  const [items, setItems] = useState(initial);
+  const root = useRef<HTMLOListElement>(null);
+  const reorder = useReorder({
+    axis: "y",
+    count: items.length,
+    root,
+    canDrag,
+    label: (index) => `${index + 1}번`,
+    onMove: ({ from, offset }) =>
+      setItems((list) => moveItem(list, from, offset)),
+  });
+  return (
+    <div>
+      <ol ref={root} aria-label="목록">
+        {items.map((item, index) => (
+          <li
+            key={remount ? `${item}:${index}` : item}
+            {...(focusable ? { tabIndex: -1 } : {})}
+            {...reorder.itemProps(index)}
+            {...reorder.handleProps(index, { surface: true })}
+          >
+            <span>{item} 글</span>
+            <span data-reorder-ignore="">{item} 메모</span>
+            <select aria-label={`${item} 표현`} defaultValue="가">
+              <option>가</option>
+            </select>
+            <button
+              type="button"
+              aria-label={`${item} 위로`}
+              disabled={index === 0}
+              onClick={() => setItems((list) => moveItem(list, index, -1))}
+            >
+              ↑
+            </button>
+            <button
+              type="button"
+              aria-label={`${item} 빼기`}
+              onClick={() => onRemove?.(item)}
+            >
+              ×
+            </button>
+          </li>
+        ))}
+      </ol>
+      {reorder.overlay}
+      <p aria-label="순서">{items.join(",")}</p>
+    </div>
+  );
+}
+
+const text = (item: string) => screen.getByText(`${item} 글`);
+const row = (item: string) => text(item).closest("li")!;
+const control = (name: string) => screen.getByRole("button", { name });
+const picker = (item: string) =>
+  screen.getByRole("combobox", { name: `${item} 표현` });
+
+describe("useReorder — 줄째 끌기(손잡이 없음)", () => {
+  it("줄의 글자에서 4px 넘게 움직이면 끌린다 — 손잡이 단추가 없어도", () => {
+    render(<RowHarness />);
+    layout();
+    // 마우스 누르기는 글자 고르기 · 그림 끌기를 막는다(기본 동작 취소)
+    expect(pointer("pointerDown", text("a"), 10, 15)).toBe(false);
+    pointer("pointerMove", text("a"), 12, 16); // 흔들림 — 아직 끌기가 아니다
+    expect(row("a")).not.toHaveAttribute("data-reorder-dragging");
+    pointer("pointerMove", text("a"), 10, 90);
+    expect(row("a")).toHaveAttribute("data-reorder-dragging");
+    expect(dropMark()).toHaveAttribute("data-reorder-target", "2");
+    pointer("pointerUp", text("a"), 10, 90);
+    expect(orderText()).toBe("b,c,a,d");
+    expect(live()).toContain("1번, 3번째로 옮겼습니다.");
+    expect(screen.queryByRole("button", { name: /끌기|끌어서/ })).toBeNull();
+  });
+
+  it("줄을 누르기만 하고 떼면 아무 일도 없다 — 줄 안 단추는 이어서 그대로 눌린다", () => {
+    const onRemove = vi.fn();
+    render(<RowHarness onRemove={onRemove} />);
+    layout();
+    pointer("pointerDown", text("b"), 10, 45);
+    pointer("pointerUp", text("b"), 10, 45);
+    fireEvent.click(text("b"), { detail: 1 });
+    expect(orderText()).toBe("a,b,c,d");
+    fireEvent.click(control("b 빼기"), { detail: 1 });
+    expect(onRemove).toHaveBeenCalledWith("b");
+  });
+
+  it("줄 안의 단추 · 고르기 칸 · 표지한 곳을 누르면 끌지 않고, 단추는 제 일을 한다", () => {
+    const onRemove = vi.fn();
+    render(<RowHarness onRemove={onRemove} />);
+    layout();
+    for (const target of [
+      control("a 빼기"),
+      control("b 위로"),
+      picker("a"),
+      screen.getByText("a 메모"),
+    ]) {
+      // 기본 동작(초점 · 고르기 칸 열기)을 막지 않는다
+      expect(pointer("pointerDown", target, 10, 15)).toBe(true);
+      pointer("pointerMove", target, 10, 90);
+      expect(dropMark()).toBeNull();
+      expect(document.querySelector("[data-reorder-dragging]")).toBeNull();
+      pointer("pointerUp", target, 10, 90);
+    }
+    expect(orderText()).toBe("a,b,c,d");
+    fireEvent.click(control("a 빼기"), { detail: 1 });
+    expect(onRemove).toHaveBeenCalledWith("a");
+    fireEvent.click(control("b 위로"), { detail: 1 });
+    expect(orderText()).toBe("b,a,c,d");
+  });
+
+  it("손가락 — 줄을 길게 누르면 끌리고, 바로 쓸면 끌지 않는다(목록 넘기기) · 단추 위 길게 누르기도 끌지 않는다", () => {
+    vi.useFakeTimers();
+    render(<RowHarness />);
+    layout();
+    const touch = { pointerType: "touch" } as const;
+    // 바로 쓸기 — 넘기기
+    pointer("pointerDown", text("a"), 10, 15, touch);
+    pointer("pointerMove", text("a"), 10, 40, touch);
+    pointer("pointerMove", text("a"), 10, 90, touch);
+    expect(dropMark()).toBeNull();
+    pointer("pointerUp", text("a"), 10, 90, touch);
+    expect(orderText()).toBe("a,b,c,d");
+    // 단추 위에서 길게 — 끌지 않는다
+    pointer("pointerDown", control("a 빼기"), 10, 15, touch);
+    act(() => vi.advanceTimersByTime(400));
+    expect(row("a")).not.toHaveAttribute("data-reorder-dragging");
+    pointer("pointerUp", control("a 빼기"), 10, 15, touch);
+    // 줄 글자 위에서 길게 — 끌린다
+    pointer("pointerDown", text("a"), 10, 15, touch);
+    act(() => vi.advanceTimersByTime(400));
+    expect(row("a")).toHaveAttribute("data-reorder-dragging");
+    pointer("pointerMove", text("a"), 10, 90, touch);
+    expect(dropMark()).not.toBeNull();
+    pointer("pointerUp", text("a"), 10, 90, touch);
+    expect(orderText()).toBe("b,c,a,d");
+  });
+
+  it("끌 수 없는 줄은 잡히지 않고 잡는 손 표지도 없다(D-30)", () => {
+    render(<RowHarness canDrag={(index) => index !== 0} />);
+    layout();
+    expect(row("a")).not.toHaveAttribute("data-reorder-handle");
+    expect(row("b")).toHaveAttribute("data-reorder-handle");
+    drag(text("a"), [10, 15], [10, 90]);
+    expect(orderText()).toBe("a,b,c,d");
+    expect(document.querySelector("[data-reorder-dragging]")).toBeNull();
+  });
+
+  it("Alt+↓ 를 줄 안 단추에서 누르면 그 줄이 옮겨지고, 초점은 옮긴 줄의 같은 단추에 남는다", () => {
+    render(<RowHarness />);
+    control("a 빼기").focus();
+    fireEvent.keyDown(control("a 빼기"), { key: "ArrowDown", altKey: true });
+    expect(orderText()).toBe("b,a,c,d");
+    expect(control("a 빼기")).toHaveFocus();
+    // 줄 자체(마우스로 누른 뒤)에서도
+    row("c").focus();
+    fireEvent.keyDown(row("c"), { key: "ArrowUp", altKey: true });
+    expect(orderText()).toBe("b,c,a,d");
+    expect(row("c")).toHaveFocus();
+  });
+
+  it("줄을 새로 그리는 목록에서도 초점은 옮긴 줄의 같은 단추로 되돌아온다", () => {
+    render(<RowHarness remount />);
+    const before = control("a 빼기");
+    before.focus();
+    fireEvent.keyDown(before, { key: "ArrowDown", altKey: true });
+    expect(orderText()).toBe("b,a,c,d");
+    expect(before.isConnected).toBe(false);
+    expect(control("a 빼기")).toHaveFocus();
+    expect(control("a 빼기").closest("li")).toHaveAttribute(
+      "data-reorder-index",
+      "1",
+    );
+  });
+
+  it("옮긴 줄의 그 단추가 흐려지면(맨 위의 ↑) 초점은 줄로 간다", () => {
+    render(<RowHarness />);
+    control("b 위로").focus();
+    fireEvent.keyDown(control("b 위로"), { key: "ArrowUp", altKey: true });
+    expect(orderText()).toBe("b,a,c,d");
+    expect(control("b 위로")).toBeDisabled();
+    expect(row("b")).toHaveFocus();
+  });
+
+  it("줄이 초점을 못 받으면 초점을 억지로 옮기지 않는다 — 오류도 없다", () => {
+    render(<RowHarness focusable={false} />);
+    control("b 위로").focus();
+    expect(() =>
+      fireEvent.keyDown(control("b 위로"), { key: "ArrowUp", altKey: true }),
+    ).not.toThrow();
+    expect(orderText()).toBe("b,a,c,d");
+    expect(document.activeElement).not.toBe(row("b"));
+    control("a 빼기").focus();
+    fireEvent.keyDown(control("a 빼기"), { key: "ArrowDown", altKey: true });
+    expect(orderText()).toBe("b,c,a,d");
+    expect(control("a 빼기")).toHaveFocus();
+  });
+
+  it("고르기 칸의 Alt+↓ 는 칸의 것 — 줄을 옮기지 않는다", () => {
+    render(<RowHarness />);
+    expect(
+      fireEvent.keyDown(picker("a"), { key: "ArrowDown", altKey: true }),
+    ).toBe(true);
+    expect(orderText()).toBe("a,b,c,d");
   });
 });
 
