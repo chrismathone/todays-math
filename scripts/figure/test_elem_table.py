@@ -50,6 +50,24 @@ class LegacyOutput(unittest.TestCase):
 
 
 class Marks(unittest.TestCase):
+    def test_hatch_and_muting_are_independent_and_include_headers(self):
+        svg = draw(shadeColumns=[0], hatchColumns=[1], mutedColumns=[2])
+        self.assertEqual([t.text for t in tags(svg, "text")
+                          if t.get("data-figure-tone") == "muted"], ["C", "3", "6"])
+        paths = [p for p in tags(svg, "path") if p.get("data-figure-tone") == "hatch"]
+        self.assertEqual(len(paths), 3)
+        for y, path in zip([8, 32, 56], paths):
+            points = [float(v) for v in path.get("d").replace("M", " ").replace("L", " ").split()]
+            self.assertTrue(all(64 <= x <= 120 for x in points[::2]))
+            self.assertTrue(all(y <= py <= y + 24 for py in points[1::2]))
+        self.assertEqual(len(shades(svg)), 3)
+
+    def test_new_column_marks_validate_indices(self):
+        for key in ("hatchColumns", "mutedColumns"):
+            for invalid in (1, [-1], [3], [True], [1.0]):
+                with self.subTest(key=key, invalid=invalid), self.assertRaisesRegex(ValueError, key):
+                    validate_elementary(table(**{key: invalid}))
+
     def test_only_selected_cells_are_shaded_and_grid_is_visible(self):
         svg = draw(headerFill=False, shadeCells=[[0, 2], [1, 0], [2, 0], [1, 0]])
         colored = shades(svg)

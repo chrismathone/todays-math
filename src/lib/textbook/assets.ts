@@ -128,6 +128,7 @@ export function assertSafeSvg(
       "xml:space",
       "data-region",
       "data-figure-emphasis",
+      "data-figure-tone",
     ])
       attributes.add(attribute);
   }
@@ -178,7 +179,7 @@ export function assertSafeSvg(
       if (
         inlineFigure &&
         /^(?:fill|stroke|color|stop-color)$/.test(key) &&
-        !/^(?:#[\da-f]{3,4}|#[\da-f]{6}|#[\da-f]{8}|[a-z]+|var\(--tb-figure-(?:halo|fill(?:-[23])?|emphasis(?:-2)?)\))$/i.test(
+        !/^(?:#[\da-f]{3,4}|#[\da-f]{6}|#[\da-f]{8}|[a-z]+|var\(--tb-figure-(?:halo|fill(?:-[23])?|emphasis(?:-2)?|hatch|muted)\))$/i.test(
           value.trim(),
         )
       )
@@ -197,6 +198,12 @@ export function assertSafeSvg(
         (!/^[12]$/.test(value) || !["path", "text", "g"].includes(name))
       )
         throw new Error("Unsupported SVG figure emphasis");
+      if (
+        key === "data-figure-tone" &&
+        !(value === "hatch" && name === "path") &&
+        !(value === "muted" && (name === "text" || name === "g"))
+      )
+        throw new Error("Unsupported SVG figure tone");
       if (
         key === "letter-spacing" &&
         (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:px)?$/.test(value) ||

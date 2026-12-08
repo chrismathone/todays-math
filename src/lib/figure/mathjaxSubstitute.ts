@@ -69,16 +69,20 @@ export function withLabelMetrics(spec: unknown, includeV2 = true): unknown {
   if (!spec || typeof spec !== "object") return spec;
   const record = spec as Record<string, unknown>;
   const kind = record.version === "elem-1" ? record.kind : undefined;
+  const measuredTable = kind === "tableStack" ||
+    (kind === "table" && (record.hatchColumns !== undefined || record.mutedColumns !== undefined));
   let labels: Set<string>;
   // Composite labels and labels inside narrow shapes require typeset dimensions.
   if (kind === "vesselRow") labels = collectVesselLabels(record);
   else if (kind === "balance") labels = collectBalanceLabels(record);
   else if (kind === "tapeRows") labels = collectTapeLabels(record);
+  else if (kind === "segmentLine") labels = collectSegmentLabels(record);
+  else if (measuredTable) labels = collectTableLabels(kind === "tableStack" ? record.tables : [record]);
   else if (includeV2 && record.version === 2) labels = collectLabels(record);
   else return spec;
   const metrics: Record<string, [number, number, number]> = {};
   for (const label of labels) {
-    const laid = typesetLabel(label);
+    const laid = (measuredTable ? typesetLabel(label, true) : null) ?? typesetLabel(label);
     if (laid) metrics[label] = [laid.widthEm, laid.ascentEm, laid.descentEm];
   }
   if (Object.keys(metrics).length === 0) return spec;
@@ -93,24 +97,56 @@ function collectBalanceLabels(spec: Record<string, unknown>): Set<string> {
   return labels;
 }
 
+function boundedObjects(value: unknown, max: number): Record<string, unknown>[] {
+  return Array.isArray(value)
+    ? value.slice(0, max).filter((item) => item && typeof item === "object")
+    : [];
+}
+
+function addTapeLabel(labels: Set<string>, value: unknown, depth = 2) {
+  if (typeof value === "string" && value.length <= 200 && value.trim()) {
+    labels.add(value);
+  } else if (depth > 0 && Array.isArray(value)) {
+    for (const part of value.slice(0, 4)) addTapeLabel(labels, part, depth - 1);
+  }
+}
+
 function collectTapeLabels(spec: Record<string, unknown>): Set<string> {
   const labels = new Set<string>();
-  const add = (value: unknown, depth = 2) => {
-    if (typeof value === "string" && value.length <= 200 && value.trim()) {
-      labels.add(value);
-    } else if (depth > 0 && Array.isArray(value)) {
-      for (const part of value.slice(0, 4)) add(part, depth - 1);
-    }
-  };
-  const items = (value: unknown, max: number): Record<string, unknown>[] =>
-    Array.isArray(value)
-      ? value.slice(0, max).filter((item) => item && typeof item === "object")
-      : [];
-  for (const row of items(spec.rows, 5)) {
-    add(row.label);
-    for (const cell of items(row.cells, 10)) add(cell.label);
+  for (const row of boundedObjects(spec.rows, 5)) {
+    addTapeLabel(labels, row.label);
+    for (const cell of boundedObjects(row.cells, 10)) addTapeLabel(labels, cell.label);
   }
-  for (const brace of items(spec.braces, 10)) add(brace.label);
+  for (const brace of boundedObjects(spec.braces, 10)) addTapeLabel(labels, brace.label);
+  return labels;
+}
+
+function collectSegmentLabels(spec: Record<string, unknown>): Set<string> {
+  const labels = new Set<string>();
+  for (const field of ["startLabel", "endLabel", "braceLabel"]) addTapeLabel(labels, spec[field]);
+  for (const segment of boundedObjects(spec.segments, 10)) {
+    addTapeLabel(labels, segment.above);
+    addTapeLabel(labels, segment.below);
+  }
+  return labels;
+}
+
+function collectTableLabels(value: unknown): Set<string> {
+  const labels = new Set<string>();
+  const add = (cell: unknown) => {
+    // Plain text already uses the shared glyph-width table.
+    if (typeof cell === "string" && cell.startsWith("$") && cell.endsWith("$") && cell.length <= 200)
+      labels.add(cell);
+  };
+  const addRow = (row: unknown) => {
+    if (Array.isArray(row)) row.slice(0, 20).forEach(add);
+  };
+  for (const table of boundedObjects(value, 2)) {
+    add(table.columnTitle);
+    addRow(table.headers);
+    if (Array.isArray(table.rows)) table.rows.slice(0, 100).forEach(addRow);
+    if (Array.isArray(table.rowEndLabels)) table.rowEndLabels.slice(0, 100).forEach(add);
+  }
   return labels;
 }
 
@@ -206,6 +242,7 @@ export function substituteLabels(svg: string): SubstituteResult {
       anchor,
       centerY: baseline === "middle" || baseline === "central",
       emphasis: emphasis === "1" || emphasis === "2" ? emphasis : undefined,
+      muted: attr(tag, "data-figure-tone") === "muted",
       owner:
         Number.isFinite(px) && Number.isFinite(py)
           ? { x: px, y: py }

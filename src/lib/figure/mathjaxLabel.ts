@@ -141,6 +141,7 @@ export interface PlaceOptions {
    */
   owner?: { x: number; y: number };
   emphasis?: "1" | "2";
+  muted?: boolean;
 }
 
 /**
@@ -180,7 +181,7 @@ export function placeLabel(
       paint,
     );
   const glyphs = repaint(
-    `fill="${opts.emphasis ? "currentColor" : color}" stroke="none"`,
+    `fill="${opts.emphasis || opts.muted ? "currentColor" : color}" stroke="none"`,
   );
   if (!isSafeFragment(glyphs)) return null;
 
@@ -219,9 +220,11 @@ export function placeLabel(
   const f = (v: number) => v.toFixed(3);
   return (
     `<g data-label="${escapeAttr(labelText)}"` +
-    (opts.emphasis
-      ? ` data-figure-emphasis="${opts.emphasis}" color="${color}"`
-      : "") +
+    (opts.muted
+      ? ` data-figure-tone="muted" color="${color}"`
+      : opts.emphasis
+        ? ` data-figure-emphasis="${opts.emphasis}" color="${color}"`
+        : "") +
     // 닻은 조판하면서 `transform` 에 녹는다 — 그러면 「이 라벨이 왼쪽 정렬인가」를
     // 되물을 길이 없다. 축 이름표를 닻으로 가려내는 검사가 실제로 있으므로 남긴다.
     // halo 는 잉크를 더하지 않지만 **밑의 실선을 지운다** — 겹침 판정기가 그만큼

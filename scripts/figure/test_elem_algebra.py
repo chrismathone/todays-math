@@ -142,6 +142,60 @@ class TapeRows(unittest.TestCase):
                 validate_elementary(elem("tapeRows", **options))
 
 
+class TableStack(unittest.TestCase):
+    def test_tables_keep_their_titles_columns_and_centered_positions(self):
+        svg = draw("tableStack", tables=[
+            {"headers": None, "rows": [["x", "1", "2"], ["y", "3", "2"]],
+             "columnTitle": "x+y=4", "shadeColumns": [1]},
+            {"headers": None, "rows": [["y", "1"], ["x", "3"]],
+             "columnTitle": "2x+y=7", "shadeColumns": [1], "hatchColumns": [0]},
+        ])
+        labels = {t.text: values(t, "x", "y") for t in tags(svg, "text")}
+        top_x, top_y = labels["x+y=4"]
+        bottom_x, bottom_y = labels["2x+y=7"]
+        self.assertEqual(top_x, bottom_x)
+        self.assertGreater(bottom_y - top_y, 72)
+        self.assertEqual(len([r for r in tags(svg, "rect") if r.get("fill") == "#f4f4f2"]), 4)
+        self.assertEqual(len(tags(svg, "path")), 2)
+
+    def test_each_nested_table_uses_the_table_validator(self):
+        top = {"headers": None, "rows": [["x"]]}
+        for bottom, error in [({**top, "unknown": 1}, "unknown"),
+                              ({**top, "mutedColumns": [1]}, "mutedColumns")]:
+            with self.subTest(bottom=bottom), self.assertRaisesRegex(ValueError, rf"tables\[1\].*{error}"):
+                validate_elementary(elem("tableStack", tables=[top, bottom]))
+
+
+class SegmentLine(unittest.TestCase):
+    def test_one_segment_with_proportional_tick_endpoints_labels_and_brace(self):
+        svg = draw("segmentLine", startLabel="집", endLabel="도서관", braceLabel="7 km", segments=[
+            {"length": 0.45, "above": "x km", "below": [["시속", "4 km", "걷기"]]},
+            {"length": 0.55, "above": "y km", "below": "달리기"},
+        ])
+        self.assertEqual(len(tags(svg, "rect")), 0)
+        axis, start, division, end = tags(svg, "line")
+        x0, x1, y = values(axis, "x1", "x2", "y1")
+        self.assertEqual([values(t, "x1")[0] for t in (start, end)], [x0, x1])
+        self.assertAlmostEqual((values(division, "x1")[0] - x0) / (x1 - x0), 0.45, places=3)
+        labels = {t.text: values(t, "x", "y") for t in tags(svg, "text")}
+        self.assertLess(labels["x km"][1], y)
+        self.assertGreater(labels["4 km"][1], y)
+        self.assertEqual(labels["x km"][1], labels["y km"][1])
+        self.assertEqual(labels["4 km"][1], labels["달리기"][1])
+        self.assertLess(labels["집"][0], x0)
+        self.assertGreater(labels["도서관"][0], x1)
+        brace = tags(svg, "path")[0].get("d").split()
+        self.assertEqual([float(brace[1]), float(brace[-2])], [x0, x1])
+        self.assertGreater(labels["7 km"][1], labels["달리기"][1])
+        self.assertNotIn("0.45", labels)
+
+    def test_rejects_nonpositive_parts_and_disallows_unknown_keys(self):
+        for part, error in [({"length": 0}, "length"), ({"length": True}, "length"),
+                            ({"length": 1, "tick": False}, "tick")]:
+            with self.subTest(part=part), self.assertRaisesRegex(ValueError, rf"segments\[0\].*{error}"):
+                validate_elementary(elem("segmentLine", segments=[part]))
+
+
 class ClockAnnotations(unittest.TestCase):
     def test_ticks_exact_angles_and_small_sector(self):
         svg = draw("clocks", items=[{"hour": 5, "minute": 40, "minuteTicks": True,
