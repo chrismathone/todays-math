@@ -7034,7 +7034,7 @@
       }
     },
     "07-04": {
-      "sectionSha256": "714d64c7113be3aea5b130634c206d1b54060c0f009c596c9b87ad81d3d0dcc9",
+      "sectionSha256": "0932e51e7d1a8efa6eb4af82bc210da4e4f446fc5d1ca42324291d3d37d21c72",
       "blocks": [
         {
           "kind": "head",
@@ -7289,6 +7289,36 @@
             "m2-07-04-xc19"
           ],
           "markdown": "두 밑변의 차의 절반 $\\frac{16-12}{2}=2$가 아니라 합의 절반이다. 거꾸로 $\\overline{MN}$과 한 밑변을 알면 $2\\times14-12=16$처럼 다른 밑변을 구한다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b25",
+          "lessonTitle": "사다리꼴의 두 변의 중점을 연결한 선분의 성질",
+          "covers": [],
+          "n": 5,
+          "title": "사각형의 중점을 연결한 도형"
+        },
+        {
+          "kind": "box",
+          "blockId": "b26",
+          "lessonTitle": "사다리꼴의 두 변의 중점을 연결한 선분의 성질",
+          "covers": [
+            "m2-07-04-xc20",
+            "m2-07-04-xo20"
+          ],
+          "lines": [
+            "볼록한 사각형의 네 변의 중점을 차례로 이어 만든 사각형은 사각형의 모양과 상관없이 평행사변형이다."
+          ]
+        },
+        {
+          "kind": "text",
+          "blockId": "b27",
+          "lessonTitle": "사다리꼴의 두 변의 중점을 연결한 선분의 성질",
+          "covers": [
+            "m2-07-04-xc20",
+            "m2-07-04-xo20"
+          ],
+          "markdown": "까닭: 볼록한 사각형 $ABCD$에서 네 변 $\\overline{AB}$, $\\overline{BC}$, $\\overline{CD}$, $\\overline{DA}$의 중점을 차례로 $E$, $F$, $G$, $H$라 하고 대각선 $AC$를 긋는다. $\\triangle ABC$에서 $\\overline{EF}\\parallel\\overline{AC}$, $\\overline{EF}=\\frac{1}{2}\\overline{AC}$이고, $\\triangle ACD$에서 $\\overline{HG}\\parallel\\overline{AC}$, $\\overline{HG}=\\frac{1}{2}\\overline{AC}$이다. 그래서 $\\overline{EF}\\parallel\\overline{HG}$이고 $\\overline{EF}=\\overline{HG}$이다. 사각형이 볼록하므로 $B$와 $D$가 직선 $AC$의 서로 반대쪽에 있어 두 선분은 한 직선 위에 있지 않다. 한 쌍의 대변이 평행하고 그 길이도 같으므로 $\\square EFGH$는 평행사변형이다."
         }
       ],
       "figureRequests": {
@@ -13163,6 +13193,2522 @@
         "f1": "graph-1 좌표평면 하나. 좌표 범위: $x$는 $-2$에서 $7$, $y$는 $-4$에서 $4$, 눈금 간격 $1$, 가로세로 같은 축척, 모눈 옅게, 두 축에 눈금 수를 적는다(교점을 눈금으로 읽는 그림이다). 【라벨로 적을 것】 원점 «O», 축 이름 «$x$», «$y$». 두 직선의 식 라벨 «$x-y=3$», «$x+2y=6$»(각 직선의 끝 가까이). 【그리기용 수】 직선 $x-y=3$은 $(0,\\ -3)$, $(3,\\ 0)$, $(7,\\ 4)$를 지나고, 직선 $x+2y=6$은 $(-2,\\ 4)$, $(0,\\ 3)$, $(6,\\ 0)$을 지난다. 두 직선을 좌표 범위 끝까지 긋는다. 두 직선이 만나는 점 $(4,\\ 1)$에 굵은 점을 찍되 좌표 라벨은 달지 않는다(눈금으로 읽는 값이다). 【표시】 그 밖의 점 · 라벨 · 색칠 없음.",
         "f2": "graph-1 작은 좌표평면 셋을 가로로 나란히. 칸 이름 «(가)», «(나)», «(다)»를 각 좌표평면 위에 적는다. 세 칸 모두 좌표 범위 $x$는 $-3$에서 $5$, $y$는 $-4$에서 $4$, 눈금 간격 $1$, 가로세로 같은 축척, 모눈 옅게, 축 눈금 수는 짝수만 적는다. 원점 «O», 축 이름 «$x$», «$y$». 【(가) 라벨】 직선 라벨 «$x+y=1$», «$x-2y=4$». 【(가) 그리기용 수】 $x+y=1$은 $(-3,\\ 4)$, $(1,\\ 0)$, $(5,\\ -4)$를 지나고, $x-2y=4$는 $(0,\\ -2)$, $(4,\\ 0)$을 지난다. 두 직선이 만나는 점 $(2,\\ -1)$에 굵은 점, 좌표 라벨 없음. 【(나) 라벨】 직선 라벨 «$2x+y=3$», «$4x+2y=-2$». 【(나) 그리기용 수】 $2x+y=3$은 $(0,\\ 3)$, $(2,\\ -1)$을 지나고, $4x+2y=-2$는 $(0,\\ -1)$, $(-2,\\ 3)$을 지난다(서로 평행한 두 직선, 범위 안에서 만나지 않는다). 【(다) 라벨】 한 직선만 그리고 그 직선 끝 위아래에 라벨 둘 «$x-3y=3$», «$2x-6y=6$»(같은 직선의 두 식). 【(다) 그리기용 수】 직선은 $(-3,\\ -2)$, $(0,\\ -1)$, $(3,\\ 0)$을 지난다. 【표시】 그 밖의 점 · 라벨 · 색칠 없음.",
         "f3": "graph-1 f1과 같은 좌표평면 · 같은 두 직선 · 같은 범위($x$는 $-2$에서 $7$, $y$는 $-4$에서 $4$, 눈금 간격 $1$, 가로세로 같은 축척, 모눈 옅게, 두 축에 눈금 수). 【라벨로 적을 것】 원점 «O», 축 이름 «$x$», «$y$», 직선 라벨 «$x-y=3$», «$x+2y=6$». 【그리기용 수】 직선 $x-y=3$은 $(0,\\ -3)$, $(3,\\ 0)$, $(7,\\ 4)$를, 직선 $x+2y=6$은 $(-2,\\ 4)$, $(0,\\ 3)$, $(6,\\ 0)$을 지난다. 두 직선의 교점 $(4,\\ 1)$과 네 점 $(3,\\ 0)$, $(6,\\ 0)$, $(0,\\ -3)$, $(0,\\ 3)$에 굵은 점을 찍고 좌표 라벨은 달지 않는다. 【색칠】 두 직선과 $x$축으로 둘러싸인 삼각형(꼭짓점 $(3,\\ 0)$, $(6,\\ 0)$, $(4,\\ 1)$)을 옅은 색 하나로, 두 직선과 $y$축으로 둘러싸인 삼각형(꼭짓점 $(0,\\ -3)$, $(0,\\ 3)$, $(4,\\ 1)$)을 다른 옅은 색(또는 빗금)으로 칠한다. 두 삼각형은 겹치지 않고, 점 $(3,\\ 0)$과 $(4,\\ 1)$을 잇는 선분을 함께 가진다(작은 삼각형의 한 변이 큰 삼각형의 한 변의 일부다). 【표시】 넓이 · 길이의 수는 적지 않는다(묻는 값이다)."
+      }
+    },
+    "05-04": {
+      "sectionSha256": "2beaa6daab91ae7e55376445849dfd01ec7115f5c0a8f220d24092e7d28a7c9d",
+      "blocks": [
+        {
+          "kind": "head",
+          "blockId": "b1",
+          "lessonTitle": "접선과 접점",
+          "covers": [],
+          "n": 1,
+          "title": "접선과 접점"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b2",
+          "lessonTitle": "접선과 접점",
+          "covers": [],
+          "ref": "f1"
+        },
+        {
+          "kind": "box",
+          "blockId": "b3",
+          "lessonTitle": "접선과 접점",
+          "covers": [
+            "m2-05-04-c1",
+            "m2-05-04-c2",
+            "m2-05-04-c3",
+            "m2-05-04-c7"
+          ],
+          "lines": [
+            "원과 직선이 단 한 점에서만 만날 때 직선과 원이 접한다고 한다. 원에 접하는 그 직선에 붙인 이름이 접선이고, 접선과 원이 만나는 하나뿐인 점이 접점이다.",
+            "원의 반지름을 접점까지 그으면 그 반지름은 언제나 그 점의 접선과 수직이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b4",
+          "lessonTitle": "접선과 접점",
+          "covers": [
+            "m2-05-04-xo6",
+            "m2-05-04-xo9"
+          ],
+          "markdown": "그림에서 직선 $l$은 원 $O$와 점 $T$ 하나에서만 만나므로 접선이고 $T$가 접점이며, $\\overline{OT}\\perp l$이다. 직선 $m$은 원과 두 점 $P$, $Q$에서 만나 원 안을 가로질러 지나므로 접선이 아니다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b5",
+          "lessonTitle": "내접원과 내심",
+          "covers": [],
+          "n": 2,
+          "title": "내접원과 내심"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b6",
+          "lessonTitle": "내접원과 내심",
+          "covers": [],
+          "ref": "f2"
+        },
+        {
+          "kind": "box",
+          "blockId": "b7",
+          "lessonTitle": "내접원과 내심",
+          "covers": [
+            "m2-05-04-c4",
+            "m2-05-04-c5",
+            "m2-05-04-c6",
+            "m2-05-04-o1",
+            "m2-05-04-xc1",
+            "m2-05-04-xo1"
+          ],
+          "lines": [
+            "세 변 모두에 원이 접하면 원은 그 삼각형에 내접한다고 말하고, 그런 원에 내접원이라는 이름을 붙인다.",
+            "내접원의 중심에 붙인 이름이 내심이다. 보통 $I$로 나타낸다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b8",
+          "lessonTitle": "내접원과 내심",
+          "covers": [
+            "m2-05-04-c7"
+          ],
+          "markdown": "그림의 원은 세 변 $BC$, $CA$, $AB$에 모두 접하고 접점이 $D$, $E$, $F$이다. 접점 $D$까지 그은 반지름 $\\overline{ID}$는 접선인 직선 $BC$와 직각으로 만난다. 그 까닭은 이렇다. 중심 $I$에서 직선 $BC$에 내린 수선의 발을 $H$라 하고 $H$가 $D$와 다르다고 하자. 직선 $BC$ 위에서 $H$를 사이에 두고 $D$의 반대쪽에 $\\overline{HG}=\\overline{HD}$인 점 $G$를 잡으면 $\\triangle IHD$와 $\\triangle IHG$는 $\\overline{IH}$가 공통이고 $\\angle IHD=\\angle IHG=90^\\circ$, $\\overline{HD}=\\overline{HG}$이므로 $\\mathrm{SAS}$ 합동이다. 따라서 $\\overline{IG}=\\overline{ID}$이어서 $G$도 원 위에 있고, 직선 $BC$가 원과 두 점에서 만나 접선이라는 데 어긋난다. 그러므로 $H$는 $D$이다. $E$, $F$에서도 마찬가지이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b9",
+          "lessonTitle": "삼각형의 내심의 성질 — 거리",
+          "covers": [],
+          "n": 3,
+          "title": "삼각형의 내심의 성질 — 거리"
+        },
+        {
+          "kind": "box",
+          "blockId": "b10",
+          "lessonTitle": "삼각형의 내심의 성질 — 거리",
+          "covers": [
+            "m2-05-04-c9",
+            "m2-05-04-xc4",
+            "m2-05-04-xo4"
+          ],
+          "lines": [
+            "내심에서 한 변에 수선을 그으면 그 발이 바로 접점이고, 수선의 길이가 내접원의 반지름이다.",
+            "따라서 내심에서 세 변까지 잰 거리는 모두 같고, 그 거리가 내접원의 반지름이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b11",
+          "lessonTitle": "삼각형의 내심의 성질 — 거리",
+          "covers": [
+            "m2-05-04-xo8"
+          ],
+          "markdown": "위 그림에서 $\\overline{ID}$, $\\overline{IE}$, $\\overline{IF}$는 접점까지 그은 반지름이라 각 변에 수직이고, $\\overline{ID}=\\overline{IE}=\\overline{IF}$이다. 내심에서 세 변까지의 거리가 서로 다르다고 하면 틀린다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b12",
+          "lessonTitle": "삼각형의 내심의 성질 — 거리",
+          "covers": [
+            "m2-05-04-xo5",
+            "m2-05-04-xo17"
+          ],
+          "markdown": "내접원은 세 변에 닿는 원이지 꼭짓점을 지나는 원이 아니다. $\\angle AFI=90^\\circ$인 직각삼각형 $AFI$에서 빗변 $\\overline{IA}$가 가장 긴 변이므로 반지름 $\\overline{IF}$보다 길다. 따라서 꼭짓점 $A$는 내접원 밖에 있고, 내접원의 반지름은 내심에서 꼭짓점까지가 아니라 내심에서 변까지의 거리이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b13",
+          "lessonTitle": "삼각형의 내심의 성질 — 각의 이등분선",
+          "covers": [],
+          "n": 4,
+          "title": "삼각형의 내심의 성질 — 각의 이등분선"
+        },
+        {
+          "kind": "box",
+          "blockId": "b14",
+          "lessonTitle": "삼각형의 내심의 성질 — 각의 이등분선",
+          "covers": [
+            "m2-05-04-c8",
+            "m2-05-04-xc3"
+          ],
+          "lines": [
+            "세 내각의 이등분선이 모두 지나는 점이 하나 있고, 그 점이 내심이다.",
+            "내심과 꼭짓점을 이은 선분은 그 꼭짓점의 각을 똑같이 둘로 나눈다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b15",
+          "lessonTitle": "삼각형의 내심의 성질 — 각의 이등분선",
+          "covers": [
+            "m2-05-04-c8"
+          ],
+          "markdown": "앞에서 각의 내부에 있는 점이 두 변까지 같은 거리에 있으면 그 각의 이등분선 위에 놓인다고 했다. 내접원은 삼각형 안에 있으므로 중심 $I$도 삼각형 안, 곧 세 각 모두의 내부에 있다. $\\overline{IF}=\\overline{ID}$이므로 $I$에서 $\\angle B$의 두 변 $BA$, $BC$까지의 거리가 같아 $I$는 $\\angle B$의 이등분선 위에, $\\overline{ID}=\\overline{IE}$이므로 $\\angle C$의 이등분선 위에, $\\overline{IE}=\\overline{IF}$이므로 $\\angle A$의 이등분선 위에 있다. 세 내각의 이등분선이 모두 $I$를 지나므로 셋은 한 점에서 만난다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b16",
+          "lessonTitle": "삼각형의 내심의 성질 — 각의 이등분선",
+          "covers": [
+            "m2-05-04-xc2",
+            "m2-05-04-xo2"
+          ],
+          "markdown": "내심은 두 내각의 이등분선 위에 모두 있고 서로 다른 두 직선은 많아야 한 점에서 만나므로, 내심을 찾을 때는 두 내각의 이등분선만 그어도 된다. 두 내각의 이등분선이 만나는 점은 외심이 아니라 내심이다. 외심은 변의 수직이등분선이 만나는 점이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b17",
+          "lessonTitle": "삼각형의 내심의 성질 — 각의 이등분선",
+          "covers": [
+            "m2-05-04-c8"
+          ],
+          "markdown": "내접원이 어떤 삼각형에서나 생기는 까닭: $\\angle B$의 이등분선이 변 $AC$와 만나는 점을 $K$, $\\angle C$의 이등분선이 변 $AB$와 만나는 점을 $L$이라 하자. 선분 $BK$는 삼각형을 둘로 나누고 $C$와 $L$은 그 서로 다른 쪽에 있으므로, 선분 $CL$은 $BK$와 삼각형 안의 한 점 $I$에서 만난다. $I$는 $\\angle B$의 이등분선 위에 있어 두 변 $BA$, $BC$까지의 거리가 같고, $\\angle C$의 이등분선 위에 있어 $CA$, $CB$까지의 거리가 같다. 따라서 $I$에서 세 변까지의 거리가 모두 같고, $\\angle A$의 내부에서 $AB$, $AC$까지의 거리가 같으므로 $\\angle A$의 이등분선 위에도 있다. $I$에서 직선 $BC$에 내린 수선의 발을 $D$라 하자. $\\angle IBC$, $\\angle ICB$는 각의 절반이라 둘 다 $90^\\circ$보다 작다. $D$가 $C$이거나 $C$ 너머에 있으면 $\\angle ICB$가 $90^\\circ$이거나 $\\triangle IDC$의 외각이 되어 $90^\\circ$보다 커지므로 그럴 수 없고, $B$ 쪽도 같으므로 $D$는 변 $BC$ 위에 놓인다. $I$를 중심으로 하고 $\\overline{ID}$를 반지름으로 하는 원을 그리면, 직선 $BC$ 위의 $D$가 아닌 점까지는 직각삼각형의 빗변이라 반지름보다 멀므로 직선 $BC$는 이 원과 $D$ 한 점에서만 만나 접한다. 나머지 두 변에서도 같으므로 이 원은 세 변에 모두 접하는 내접원이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b18",
+          "lessonTitle": "삼각형의 내심의 성질 — 각의 이등분선",
+          "covers": [
+            "m2-05-04-a1",
+            "m2-05-04-xc3"
+          ],
+          "markdown": "내심과 꼭짓점을 이은 선분 $\\overline{IB}$가 $\\angle B$를 이등분하므로 $\\angle B=2\\angle IBC$이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b19",
+          "lessonTitle": "삼각형의 내심의 위치",
+          "covers": [],
+          "n": 5,
+          "title": "삼각형의 내심의 위치"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b20",
+          "lessonTitle": "삼각형의 내심의 위치",
+          "covers": [],
+          "ref": "f3"
+        },
+        {
+          "kind": "box",
+          "blockId": "b21",
+          "lessonTitle": "삼각형의 내심의 위치",
+          "covers": [
+            "m2-05-04-c10",
+            "m2-05-04-xo7"
+          ],
+          "lines": [
+            "내심은 예각삼각형, 직각삼각형, 둔각삼각형 어느 것에서나 삼각형 안쪽에 있다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b22",
+          "lessonTitle": "삼각형의 내심의 위치",
+          "covers": [
+            "m2-05-04-o3",
+            "m2-05-04-xo7"
+          ],
+          "markdown": "외심은 둔각삼각형에서 삼각형 밖에 있지만, 둔각삼각형이라고 내심이 바깥에 있지는 않다. 내접원은 세 변에 안쪽에서 닿는 원이라 그 중심이 바깥에 있을 수 없고, 각의 이등분선도 삼각형 안으로 뻗어 안에서 만난다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b23",
+          "lessonTitle": "외심과 내심의 비교",
+          "covers": [],
+          "n": 6,
+          "title": "외심과 내심의 비교"
+        },
+        {
+          "kind": "box",
+          "blockId": "b24",
+          "lessonTitle": "외심과 내심의 비교",
+          "covers": [
+            "m2-05-04-xc13",
+            "m2-05-04-xo20"
+          ],
+          "lines": [
+            "외심은 세 꼭짓점에서, 내심은 세 변에서 같은 거리에 있다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b25",
+          "lessonTitle": "외심과 내심의 비교",
+          "covers": [
+            "m2-05-04-o2",
+            "m2-05-04-xo20"
+          ],
+          "markdown": "내심에서 세 꼭짓점까지의 거리가 늘 같은 것은 아니다. 내심 $I$에서 $\\overline{IA}=\\overline{IB}$이면 $\\triangle IAB$는 이등변삼각형이므로 두 밑각 $\\angle IAB$, $\\angle IBA$가 같다. 이 두 각은 $\\angle A$, $\\angle B$의 절반이므로 $\\angle A=\\angle B$이다. 그래서 세 거리가 모두 같으려면 $\\angle A=\\angle B=\\angle C$, 곧 정삼각형이어야 한다. 앞 그림의 직각삼각형처럼 세 각이 같지 않으면 세 거리가 모두 같지는 않다. 외심과 내심을 바꿔 말하면 틀린다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b26",
+          "lessonTitle": "외심과 내심의 비교",
+          "covers": [
+            "m2-05-04-o4",
+            "m2-05-04-xc8",
+            "m2-05-04-xo13"
+          ],
+          "markdown": "정삼각형은 어느 꼭짓점을 꼭지각으로 보아도 이등변삼각형이므로, 꼭지각의 이등분선이 마주 보는 변을 수직이등분한다. 각의 이등분선과 변의 수직이등분선이 같은 선이므로 정삼각형의 내심과 외심은 같은 점이다. 이때는 내심에서 세 꼭짓점까지의 거리도 같다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b27",
+          "lessonTitle": "외심과 내심의 비교",
+          "covers": [
+            "m2-05-04-o5",
+            "m2-05-04-xc10",
+            "m2-05-04-xo15"
+          ],
+          "markdown": "정삼각형이 아닌 이등변삼각형에서도 꼭지각의 이등분선 하나는 밑변의 수직이등분선이므로, 내심과 외심이 모두 이 선 위에 있다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b28",
+          "lessonTitle": "내심과 각의 크기",
+          "covers": [],
+          "n": 7,
+          "title": "내심과 각의 크기"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b29",
+          "lessonTitle": "내심과 각의 크기",
+          "covers": [],
+          "ref": "f4"
+        },
+        {
+          "kind": "box",
+          "blockId": "b30",
+          "lessonTitle": "내심과 각의 크기",
+          "covers": [
+            "m2-05-04-c13"
+          ],
+          "lines": [
+            "점 $I$가 $\\triangle ABC$의 내심이면 삼각형의 모양과 상관없이 $\\angle BIC=90^\\circ+\\frac{1}{2}\\angle A$이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b31",
+          "lessonTitle": "내심과 각의 크기",
+          "covers": [
+            "m2-05-04-xc5",
+            "m2-05-04-a2"
+          ],
+          "markdown": "$\\angle IBC$, $\\angle ICB$는 $\\angle B$, $\\angle C$의 절반이고, 세 내각의 절반을 모두 더하면 $\\frac{1}{2}\\times180^\\circ=90^\\circ$이다. 따라서 $\\angle IBC+\\angle ICB=90^\\circ-\\frac{1}{2}\\angle A$이고, $\\angle BIC=180^\\circ-\\left(90^\\circ-\\frac{1}{2}\\angle A\\right)$이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b32",
+          "lessonTitle": "내심과 각의 크기",
+          "covers": [
+            "m2-05-04-xo24"
+          ],
+          "markdown": "삼각형의 내각이므로 $0^\\circ<\\angle A<180^\\circ$이고 $\\frac{1}{2}\\angle A$는 $0^\\circ$보다 크고 $90^\\circ$보다 작다. 따라서 $90^\\circ<\\angle BIC<180^\\circ$이고, $\\angle BIC$가 직각보다 작은 경우는 없다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b33",
+          "lessonTitle": "내심과 각의 크기",
+          "covers": [
+            "m2-05-04-a1",
+            "m2-05-04-a2",
+            "m2-05-04-c13",
+            "m2-05-04-xc3",
+            "m2-05-04-xc5"
+          ],
+          "label": "예제 1",
+          "problem": "점 $I$가 $\\triangle ABC$의 내심이고 $\\angle IBC=32^\\circ$, $\\angle ICB=24^\\circ$일 때, $\\angle A$와 $\\angle BIC$의 크기를 구하시오.",
+          "solution": "$\\overline{IB}$, $\\overline{IC}$가 $\\angle B$, $\\angle C$를 이등분하므로 $\\angle B=2\\times32^\\circ=64^\\circ$, $\\angle C=2\\times24^\\circ=48^\\circ$이다. 따라서 $\\angle A=180^\\circ-64^\\circ-48^\\circ=68^\\circ$이다.\n\n$\\triangle IBC$의 세 각에서 $\\angle BIC=180^\\circ-32^\\circ-24^\\circ=124^\\circ$이다. $\\angle A=180^\\circ-32^\\circ-24^\\circ=124^\\circ$처럼 쓰면 $\\triangle IBC$의 남는 각을 $\\angle A$로 잘못 본 것이다.\n\n확인 : 범위로 보면 $68^\\circ$는 $0^\\circ<\\angle A<180^\\circ$에, $124^\\circ$는 $90^\\circ<\\angle BIC<180^\\circ$에 든다. 처음 조건으로 보면 주어진 $32^\\circ$, $24^\\circ$에 $\\angle A$의 절반 $34^\\circ$를 더해 $34^\\circ+32^\\circ+24^\\circ=90^\\circ$로 세 내각의 절반의 합이 맞고, 공식으로 구해도 $90^\\circ+\\frac{1}{2}\\times68^\\circ=124^\\circ$이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b34",
+          "lessonTitle": "삼각형의 내접원과 접선의 길이",
+          "covers": [],
+          "n": 8,
+          "title": "삼각형의 내접원과 접선의 길이"
+        },
+        {
+          "kind": "box",
+          "blockId": "b35",
+          "lessonTitle": "삼각형의 내접원과 접선의 길이",
+          "covers": [
+            "m2-05-04-c12"
+          ],
+          "lines": [
+            "한 꼭짓점에서 내접원의 두 접점까지 잰 길이는 서로 같다. 두 접점은 그 꼭짓점에 맞닿은 두 변 위에 있다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b36",
+          "lessonTitle": "삼각형의 내접원과 접선의 길이",
+          "covers": [
+            "m2-05-04-c12"
+          ],
+          "markdown": "그림에서 두 직각삼각형 $AFI$, $AEI$는 $\\angle AFI=\\angle AEI=90^\\circ$이고 빗변 $\\overline{AI}$가 공통이며 $\\overline{IF}=\\overline{IE}$이므로 $\\triangle AFI\\equiv\\triangle AEI$($\\mathrm{RHS}$ 합동)이다. 따라서 $\\overline{AF}=\\overline{AE}$이다. $B$, $C$에서도 마찬가지이다."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b37",
+          "lessonTitle": "삼각형의 내접원과 접선의 길이",
+          "covers": [],
+          "ref": "f5"
+        },
+        {
+          "kind": "note",
+          "blockId": "b38",
+          "lessonTitle": "삼각형의 내접원과 접선의 길이",
+          "covers": [
+            "m2-05-04-xc7",
+            "m2-05-04-xc16",
+            "m2-05-04-a4"
+          ],
+          "markdown": "한 꼭짓점에서 접점까지의 길이는 이웃한 두 변의 길이의 합에서 마주 보는 변의 길이를 빼고 반으로 나눈 값이다. 또 세 꼭짓점에서 접점까지의 길이를 모두 더해 두 배 하면 둘레가 된다. 세 길이가 둘레에 두 번씩 들어가기 때문이다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b39",
+          "lessonTitle": "삼각형의 내접원과 접선의 길이",
+          "covers": [
+            "m2-05-04-c12",
+            "m2-05-04-xc7",
+            "m2-05-04-xc16",
+            "m2-05-04-a4"
+          ],
+          "label": "예제 2",
+          "problem": "그림의 $\\triangle ABC$에서 $\\overline{AB}=13\\,\\mathrm{cm}$, $\\overline{BC}=14\\,\\mathrm{cm}$, $\\overline{CA}=15\\,\\mathrm{cm}$이고, 내접원이 세 변과 $D$, $E$, $F$에서 접한다. $\\overline{AF}$의 길이를 구하시오.",
+          "solution": "$\\overline{AF}=\\overline{AE}$이므로 $\\overline{AF}=\\overline{AE}=x\\,\\mathrm{cm}$라 하자. $x$는 길이라 $0$보다 크고 $\\overline{BF}=(13-x)\\,\\mathrm{cm}$도 $0$보다 커야 하므로 $0<x<13$이다.\n\n$\\overline{BF}=\\overline{BD}=(13-x)\\,\\mathrm{cm}$, $\\overline{CE}=\\overline{CD}=(15-x)\\,\\mathrm{cm}$이고 $\\overline{BD}+\\overline{CD}=14$이므로 $(13-x)+(15-x)=14$, $28-2x=14$, $x=7$이다. 따라서 $\\overline{AF}=7\\,\\mathrm{cm}$이다.\n\n확인 : 범위로 보면 $x=7$은 $0<x<13$에 든다. 처음 조건으로 보면 $\\overline{BD}=13-7=6$, $\\overline{CD}=15-7=8$이므로 세 변이 $7+6=13$, $6+8=14$, $7+8=15$로 모두 맞다. 이웃한 두 변의 합에서 마주 보는 변을 빼고 반으로 나누어도 $\\frac{13+15-14}{2}=7$이고, 둘레는 $2(7+6+8)=42$로 $13+14+15=42$와 같다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b40",
+          "lessonTitle": "삼각형의 내접원과 접선의 길이",
+          "covers": [
+            "m2-05-04-c12",
+            "m2-05-04-xc16"
+          ],
+          "label": "예제 3",
+          "problem": "둘레가 $32\\,\\mathrm{cm}$인 $\\triangle ABC$의 내접원이 세 변 $AB$, $BC$, $CA$와 각각 점 $F$, $D$, $E$에서 접하고 $\\overline{BC}=11\\,\\mathrm{cm}$일 때, $\\overline{AF}$의 길이를 구하시오.",
+          "solution": "$\\overline{AF}=\\overline{AE}$이고 $\\overline{BF}+\\overline{CE}=\\overline{BD}+\\overline{CD}=11$이므로 둘레는 $2\\overline{AF}+2\\times11=32$이다. 따라서 $\\overline{AF}=5\\,\\mathrm{cm}$이다.\n\n확인 : 길이이므로 $0$보다 크고, $2\\times5+2\\times11=32$로 둘레와 맞다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b41",
+          "lessonTitle": "삼각형의 넓이와 내접원의 반지름의 길이",
+          "covers": [],
+          "n": 9,
+          "title": "삼각형의 넓이와 내접원의 반지름의 길이"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b42",
+          "lessonTitle": "삼각형의 넓이와 내접원의 반지름의 길이",
+          "covers": [],
+          "ref": "f6"
+        },
+        {
+          "kind": "box",
+          "blockId": "b43",
+          "lessonTitle": "삼각형의 넓이와 내접원의 반지름의 길이",
+          "covers": [
+            "m2-05-04-c11",
+            "m2-05-04-xc11"
+          ],
+          "lines": [
+            "세 변의 길이가 $a$, $b$, $c$이고 내접원의 반지름이 $r$인 삼각형의 넓이를 $S$라 하면 $S=\\frac{1}{2}r(a+b+c)$이다.",
+            "둘레를 $l=a+b+c$라 하면 내접원의 반지름은 $r=\\frac{2S}{l}$이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b44",
+          "lessonTitle": "삼각형의 넓이와 내접원의 반지름의 길이",
+          "covers": [
+            "m2-05-04-xc6",
+            "m2-05-04-xo11"
+          ],
+          "markdown": "내심과 세 꼭짓점을 이으면 $\\triangle IAB$, $\\triangle IBC$, $\\triangle ICA$로 나뉜다. 원래 삼각형의 변을 밑변으로 하면 세 삼각형의 높이는 모두 반지름 $r$로 같다. 세 넓이를 더하면 밑변의 합이 둘레가 되어 위 식이 나온다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b45",
+          "lessonTitle": "삼각형의 넓이와 내접원의 반지름의 길이",
+          "covers": [
+            "m2-05-04-c11",
+            "m2-05-04-a3",
+            "m2-05-04-xc11",
+            "m2-05-04-xc6"
+          ],
+          "label": "예제 4",
+          "problem": "그림의 $\\triangle ABC$에서 $\\overline{AB}=13\\,\\mathrm{cm}$, $\\overline{BC}=14\\,\\mathrm{cm}$, $\\overline{CA}=15\\,\\mathrm{cm}$이고 넓이가 $84\\,\\mathrm{cm}^2$이다. 내접원의 반지름의 길이를 구하시오.",
+          "solution": "반지름을 $r\\,\\mathrm{cm}$라 하면 길이이므로 $r>0$이다. 세 삼각형의 넓이를 더하면 $\\frac{1}{2}\\times13\\times r+\\frac{1}{2}\\times14\\times r+\\frac{1}{2}\\times15\\times r=\\frac{1}{2}\\times r\\times42$이다.\n\n넓이를 이렇게 한 번, 주어진 $84\\,\\mathrm{cm}^2$로 한 번 나타냈으므로 둘을 같다고 놓으면 $\\frac{1}{2}\\times r\\times42=84$, $21r=84$, $r=4$이다. 따라서 반지름은 $4\\,\\mathrm{cm}$이다. $84\\div42=2$로 쓰면 절반을 빠뜨린 것이다.\n\n확인 : 범위로 보면 $r=4$는 $r>0$을 만족한다. 처음 조건에 넣으면 $\\frac{1}{2}\\times4\\times42=84$로 넓이가 맞다. $r=\\frac{2S}{l}$에 넣어도 $\\frac{2\\times84}{42}=4$이다."
+        }
+      ],
+      "figureRequests": {
+        "f1": "평면 도형. 원 하나와 직선 둘. 【라벨로 적을 것】 원의 중심 «$O$», 원에 접하는 직선 «$l$»(직선 오른쪽 끝 가까이), 접점 «$T$», 원을 가로지르는 직선 «$m$»(직선 오른쪽 끝 가까이), $m$이 원과 만나는 두 점 «$P$»(왼쪽), «$Q$»(오른쪽). 【그리기용 수(라벨 없음)】 $O=(0,\\ 0)$, 반지름 $2$. $l$은 $y=-2$인 가로 직선($x=-4$에서 $4$까지)이고 $T=(0,\\ -2)$. $m$은 $y=0.25x+1$인 직선($x=-4$에서 $4$까지)이고 $P=(-1.93,\\ 0.52)$, $Q=(1.46,\\ 1.37)$. 반지름 $\\overline{OT}$를 실선으로. 【표시】 $T$에 $\\overline{OT}$와 $l$ 사이의 직각 표시. 길이 · 각의 수는 적지 않는다.",
+        "f2": "평면 도형. 삼각형 $ABC$와 그 내접원. 【라벨로 적을 것】 꼭짓점 «$A$»(위), «$B$»(왼쪽 아래), «$C$»(오른쪽 아래), 내접원의 중심 «$I$», 접점 «$D$»($\\overline{BC}$ 위), «$E$»($\\overline{CA}$ 위), «$F$»($\\overline{AB}$ 위). 【그리기용 수(라벨 없음)】 $B=(0,\\ 0)$, $C=(10,\\ 0)$, $A=(3.51,\\ 7.20)$, $I=(4.16,\\ 2.60)$, 내접원의 반지름 $2.60$, $D=(4.16,\\ 0)$, $E=(6.09,\\ 4.34)$, $F=(1.82,\\ 3.74)$. 내접원을 실선으로. 반지름 $\\overline{ID}$, $\\overline{IE}$, $\\overline{IF}$를 실선으로, $\\overline{IA}$, $\\overline{IB}$, $\\overline{IC}$를 점선으로. 【표시】 $D$, $E$, $F$에 반지름과 변 사이의 직각 표시. 각의 이등분 표시는 하지 않는다(내심이 세 내각의 이등분선 위에 있다는 것은 설명에서 밝힐 결론이다). 길이 · 각의 수는 적지 않는다.",
+        "f3": "평면 도형 셋을 가로로 나란히. 칸 이름 «예각삼각형», «직각삼각형», «둔각삼각형»을 각 도형 아래에 적는다. 세 칸 모두 꼭짓점 «$A$», «$B$», «$C$», 내심 «$I$»(굵은 점)와 내접원(실선), 외심 «$O$»(속이 빈 작은 점, 외접원은 그리지 않음). 【그리기용 수(라벨 없음)】 예각삼각형: $B=(0,\\ 0)$, $C=(8,\\ 0)$, $A=(3,\\ 6)$, $I=(3.45,\\ 2.13)$, 내접원의 반지름 $2.13$, $O=(4,\\ 1.75)$. 직각삼각형: $B=(0,\\ 0)$, $C=(8,\\ 0)$, $A=(0,\\ 5)$, $\\angle B$가 직각, $I=(1.78,\\ 1.78)$, 내접원의 반지름 $1.78$, $O=(4,\\ 2.5)$는 빗변 $\\overline{AC}$의 중점. 둔각삼각형: $B=(0,\\ 0)$, $C=(8,\\ 0)$, $A=(-2,\\ 3)$, $\\angle B$가 둔각, $I=(0.58,\\ 1.09)$, 내접원의 반지름 $1.09$, $O=(4,\\ 4.83)$은 삼각형 밖. 세 칸의 축척은 같게. 【표시】 직각삼각형의 $B$에 직각 표시. 그 밖의 수 · 각 라벨 없음.",
+        "f4": "평면 도형. 삼각형 $ABC$와 내심 $I$(내접원은 그리지 않음). 【라벨로 적을 것】 꼭짓점 «$A$»(위), «$B$»(왼쪽 아래), «$C$»(오른쪽 아래), 내심 «$I$». 각 라벨 둘: $\\angle IBC$(꼭짓점 $B$에서 $\\overline{BI}$와 $\\overline{BC}$ 사이)에 «$32^\\circ$», $\\angle ICB$(꼭짓점 $C$에서 $\\overline{CI}$와 $\\overline{CB}$ 사이)에 «$24^\\circ$». 【그리기용 수(라벨 없음)】 $B=(0,\\ 0)$, $C=(10,\\ 0)$, $A=(3.51,\\ 7.20)$, $I=(4.16,\\ 2.60)$(그림 f2 와 같은 삼각형). $\\overline{IB}$, $\\overline{IC}$를 실선으로, $\\overline{IA}$를 점선으로. 【표시】 같은 각 표시: $\\angle IBA$와 $\\angle IBC$에 호 둘씩, $\\angle ICA$와 $\\angle ICB$에 호 셋씩. $\\angle BIC$와 $\\angle A$에는 라벨도 호도 달지 않는다(묻는 값이다).",
+        "f5": "평면 도형. 세 변의 길이가 주어진 삼각형 $ABC$와 그 내접원. 【라벨로 적을 것】 꼭짓점 «$A$»(위), «$B$»(왼쪽 아래), «$C$»(오른쪽 아래), 내심 «$I$», 접점 «$D$»($\\overline{BC}$ 위), «$E$»($\\overline{CA}$ 위), «$F$»($\\overline{AB}$ 위). 변 길이 라벨: $\\overline{AB}$ 바깥쪽에 «$13\\,\\mathrm{cm}$», $\\overline{BC}$ 아래에 «$14\\,\\mathrm{cm}$», $\\overline{CA}$ 바깥쪽에 «$15\\,\\mathrm{cm}$»(변 전체의 길이). 【그리기용 수(라벨 없음)】 $B=(0,\\ 0)$, $C=(14,\\ 0)$, $A=(5,\\ 12)$, $I=(6,\\ 4)$, 내접원의 반지름 $4$, $D=(6,\\ 0)$, $E=(9.2,\\ 6.4)$, $F=(2.31,\\ 5.54)$. 내접원을 실선으로. 반지름 $\\overline{IE}$, $\\overline{IF}$를 실선으로, $\\overline{IA}$를 점선으로. 【표시】 $E$, $F$에 반지름과 변 사이의 직각 표시. 같은 길이 표시: $\\overline{AF}$와 $\\overline{AE}$에 짧은 금 하나씩, $\\overline{BF}$와 $\\overline{BD}$에 둘씩, $\\overline{CD}$와 $\\overline{CE}$에 셋씩. 꼭짓점에서 접점까지의 길이와 반지름의 수는 적지 않는다(묻는 값이다).",
+        "f6": "평면 도형. 그림 f5 와 같은 삼각형 $ABC$를 내심 $I$로 세 삼각형으로 나눈 그림. 【라벨로 적을 것】 꼭짓점 «$A$»(위), «$B$»(왼쪽 아래), «$C$»(오른쪽 아래), 내심 «$I$». 변 길이 라벨: $\\overline{AB}$ 바깥쪽에 «$13\\,\\mathrm{cm}$», $\\overline{BC}$ 아래에 «$14\\,\\mathrm{cm}$», $\\overline{CA}$ 바깥쪽에 «$15\\,\\mathrm{cm}$». 세 반지름(내심에서 세 변에 그은 수선) 옆에 «$r$». 【그리기용 수(라벨 없음)】 $B=(0,\\ 0)$, $C=(14,\\ 0)$, $A=(5,\\ 12)$, $I=(6,\\ 4)$, 수선의 발 $(6,\\ 0)$, $(9.2,\\ 6.4)$, $(2.31,\\ 5.54)$. 내접원을 옅은 실선으로. $\\overline{IA}$, $\\overline{IB}$, $\\overline{IC}$를 실선으로 그어 세 삼각형 $IAB$, $IBC$, $ICA$로 나누고, 세 삼각형을 서로 다른 옅은 색으로 칠한다. 세 수선을 점선으로. 【표시】 세 수선의 발에 직각 표시. 반지름의 수와 넓이는 적지 않는다(묻는 값이다)."
+      }
+    },
+    "05-05": {
+      "sectionSha256": "1c9fb2d160197dcc7b5c9e9ba04fd9a2b140cf6b6efa40e4c34a68835b2b207f",
+      "blocks": [
+        {
+          "kind": "head",
+          "blockId": "b1",
+          "lessonTitle": "대변과 대각",
+          "covers": [],
+          "n": 1,
+          "title": "대변과 대각"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b2",
+          "lessonTitle": "대변과 대각",
+          "covers": [],
+          "ref": "f1"
+        },
+        {
+          "kind": "box",
+          "blockId": "b3",
+          "lessonTitle": "대변과 대각",
+          "covers": [
+            "m2-05-05-c1",
+            "m2-05-05-c2",
+            "m2-05-05-c3",
+            "m2-05-05-xc3"
+          ],
+          "lines": [
+            "사각형 $ABCD$는 기호 $\\square$를 앞에 붙여 $\\square ABCD$로 나타낸다. 기호 $\\square$ 뒤에 쓰는 꼭짓점 이름은 한 방향으로 돌면서 차례대로 쓴다.",
+            "사각형에서 마주 보는 두 변은 서로의 대변이고, 마주 보는 두 각은 서로의 대각이다.",
+            "건너편 꼭짓점끼리 이은 선분이 대각선이고, 사각형 하나에 대각선은 두 개 있다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b4",
+          "lessonTitle": "대변과 대각",
+          "covers": [
+            "m2-05-05-c1",
+            "m2-05-05-xo9"
+          ],
+          "markdown": "$\\square ABCD$는 $A$, $B$, $C$, $D$를 차례로 이어 만든 사각형이다. $A$, $C$, $B$, $D$ 차례로 이으면 선분이 서로 엇갈려 다른 도형이 되므로 $\\square ACBD$는 이 사각형이 아니다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b5",
+          "lessonTitle": "대변과 대각",
+          "covers": [
+            "m2-05-05-xc4",
+            "m2-05-05-xo3"
+          ],
+          "markdown": "어떤 변의 대변은 그 변과 꼭짓점을 하나도 함께 쓰지 않는 변이다. 꼭짓점을 함께 쓰는 두 변은 이웃한 변이다. 이웃하지 않는 꼭짓점의 짝이 둘이므로 대각선은 $\\overline{AC}$, $\\overline{BD}$ 두 개이다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b6",
+          "lessonTitle": "대변과 대각",
+          "covers": [
+            "m2-05-05-c2",
+            "m2-05-05-c3",
+            "m2-05-05-xo4"
+          ],
+          "markdown": "$\\square ABCD$에서 $\\overline{AB}$의 대변은 $\\overline{DC}$이고, $\\angle B$의 대각은 $\\angle D$이다. $\\overline{BC}$는 꼭짓점 $B$를 $\\overline{AB}$와 함께 쓰므로 대변이 아니라 이웃한 변이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b7",
+          "lessonTitle": "평행사변형",
+          "covers": [],
+          "n": 2,
+          "title": "평행사변형"
+        },
+        {
+          "kind": "box",
+          "blockId": "b8",
+          "lessonTitle": "평행사변형",
+          "covers": [
+            "m2-05-05-c4",
+            "m2-05-05-xc1",
+            "m2-05-05-xo1"
+          ],
+          "lines": [
+            "두 쌍의 대변이 모두 평행할 때 그 사각형에 평행사변형이라는 이름을 붙인다.",
+            "두 변이 평행함은 두 변 사이에 기호 $\\parallel$를 넣어 $\\overline{AB}\\parallel\\overline{DC}$처럼 나타낸다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b9",
+          "lessonTitle": "평행사변형",
+          "covers": [
+            "m2-05-05-xo7",
+            "m2-05-05-o1"
+          ],
+          "markdown": "대변이 한 쌍만 평행한 사각형은 평행사변형이 아니다. 거꾸로 평행사변형이면 두 쌍의 대변이 각각 평행하다는 것은 뜻에서 바로 나온다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b10",
+          "lessonTitle": "평행사변형의 성질",
+          "covers": [],
+          "n": 3,
+          "title": "평행사변형의 성질"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b11",
+          "lessonTitle": "평행사변형의 성질",
+          "covers": [],
+          "ref": "f2"
+        },
+        {
+          "kind": "box",
+          "blockId": "b12",
+          "lessonTitle": "평행사변형의 성질",
+          "covers": [
+            "m2-05-05-c5",
+            "m2-05-05-c6",
+            "m2-05-05-c8"
+          ],
+          "lines": [
+            "평행사변형에서는 두 쌍의 대변의 길이가 각각 같다.",
+            "평행사변형에서는 두 쌍의 대각의 크기가 각각 같다.",
+            "평행사변형에서 이웃한 두 각의 크기를 더하면 $180^\\circ$이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b13",
+          "lessonTitle": "평행사변형의 성질",
+          "covers": [
+            "m2-05-05-c9",
+            "m2-05-05-xc5",
+            "m2-05-05-xo5",
+            "m2-05-05-xc21",
+            "m2-05-05-xo24",
+            "m2-05-05-xc15"
+          ],
+          "markdown": "대각선 $\\overline{AC}$로 나눈 두 삼각형 $ABC$, $CDA$를 견준다. $\\overline{AB}\\parallel\\overline{DC}$이므로 엇각이라 $\\angle BAC=\\angle DCA$이고, $\\overline{AD}\\parallel\\overline{BC}$이므로 엇각이라 $\\angle BCA=\\angle DAC$이다. 평행사변형에 대각선을 그으면 평행한 두 변 사이에 크기가 같은 엇각이 생기며, $\\angle DAC$와 $\\angle BCA$도 엇각이라 크기가 다르지 않고 같다. $\\overline{AC}$는 공통이므로 한 변과 그 양 끝 각이 각각 같아 $\\triangle ABC\\equiv\\triangle CDA$($\\mathrm{ASA}$ 합동)이다. 대응변이므로 $\\overline{AB}=\\overline{CD}$, $\\overline{BC}=\\overline{DA}$이고, 대응각이므로 $\\angle B=\\angle D$이다. 또 $\\angle A=\\angle BAC+\\angle DAC=\\angle DCA+\\angle BCA=\\angle C$이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b14",
+          "lessonTitle": "평행사변형의 성질",
+          "covers": [
+            "m2-05-05-c5",
+            "m2-05-05-o4"
+          ],
+          "markdown": "평행사변형이 아닌 사각형에서는 대변의 길이가 같다는 보장이 없다. 평행사변형을 한 대각선으로 나누면 $\\overline{AB}=\\overline{CD}$, $\\overline{BC}=\\overline{DA}$이고 $\\overline{AC}$는 공통이어서 세 변이 각각 같으므로, 합동인 두 삼각형이 된다($\\mathrm{SSS}$ 합동)."
+        },
+        {
+          "kind": "note",
+          "blockId": "b15",
+          "lessonTitle": "평행사변형의 성질",
+          "covers": [
+            "m2-05-05-c8"
+          ],
+          "markdown": "이웃한 두 각이 $180^\\circ$가 되는 까닭: 두 각 $\\angle A$, $\\angle B$가 함께 낀 변 $\\overline{AB}$를 $B$ 너머로 늘인 직선 위에 점 $E$를 잡는다. $\\overline{AD}\\parallel\\overline{BC}$이므로 $\\angle A$와 $\\angle CBE$는 동위각이라 $\\angle A=\\angle CBE$이고, $\\angle ABC+\\angle CBE=180^\\circ$는 평각이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b16",
+          "lessonTitle": "평행사변형의 성질",
+          "covers": [
+            "m2-05-05-xc2",
+            "m2-05-05-a1",
+            "m2-05-05-xo25"
+          ],
+          "markdown": "평행사변형의 둘레는 이웃한 두 변의 길이를 더해 두 배 한 값이다. 평행사변형에서는 한 각만 알아도 대각은 같은 크기로, 이웃한 각은 $180^\\circ$에서 빼서 네 각을 모두 구한다. 이웃한 두 각의 크기가 같은 평행사변형이라면 합이 $180^\\circ$인 두 각이 같아 둘 다 $90^\\circ$이고, 대각도 같으므로 네 각이 모두 $90^\\circ$이다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b17",
+          "lessonTitle": "평행사변형의 성질",
+          "covers": [
+            "m2-05-05-c5",
+            "m2-05-05-xc2",
+            "m2-05-05-xo8"
+          ],
+          "label": "예제 1",
+          "problem": "그림의 평행사변형 $ABCD$에서 $\\overline{AB}=7\\,\\mathrm{cm}$, $\\overline{AD}=11\\,\\mathrm{cm}$일 때, $\\overline{CD}$, $\\overline{BC}$의 길이와 둘레를 구하시오.",
+          "solution": "대변의 길이가 같으므로 $\\overline{CD}=\\overline{AB}=7\\,\\mathrm{cm}$, $\\overline{BC}=\\overline{AD}=11\\,\\mathrm{cm}$이다.\n\n둘레는 이웃한 두 변의 길이를 더해 두 배 한 값이므로 $2\\times(7+11)=36$, 곧 $36\\,\\mathrm{cm}$이다.\n\n확인 : 네 변을 하나씩 더해도 $7+11+7+11=36$이다.\n\n이웃한 두 변이 $7\\,\\mathrm{cm}$, $11\\,\\mathrm{cm}$인 것처럼 평행사변형의 이웃한 두 변은 길이가 늘 같지는 않다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b18",
+          "lessonTitle": "평행사변형의 성질",
+          "covers": [
+            "m2-05-05-c6",
+            "m2-05-05-c8",
+            "m2-05-05-a1",
+            "m2-05-05-a2",
+            "m2-05-05-xc13",
+            "m2-05-05-o3",
+            "m2-05-05-xo17"
+          ],
+          "label": "예제 2",
+          "problem": "그림의 평행사변형 $ABCD$에서 $\\angle B=62^\\circ$일 때, $\\angle D$, $\\angle A$, $\\angle C$의 크기를 구하시오.",
+          "solution": "$\\angle D$는 $\\angle B$의 대각이므로 $\\angle D=\\angle B=62^\\circ$이다. $\\angle A$는 $\\angle B$와 이웃한 각이므로 $\\angle A=180^\\circ-62^\\circ=118^\\circ$이고, $\\angle C$는 $\\angle A$의 대각이므로 $\\angle C=\\angle A=118^\\circ$이다.\n\n다른 길 : 네 내각의 합은 $360^\\circ$이고 대각끼리 같으므로 $\\angle A$와 $62^\\circ$가 두 번씩 들어가 $2(\\angle A+62^\\circ)=360^\\circ$이다. 따라서 $\\angle A+62^\\circ=180^\\circ$이고 같은 $118^\\circ$가 나온다.\n\n확인 : 처음 조건에 다시 넣으면 $62^\\circ+118^\\circ+62^\\circ+118^\\circ=360^\\circ$이다. 대각끼리 더하면 $\\angle B+\\angle D=62^\\circ+62^\\circ=124^\\circ$, $\\angle A+\\angle C=118^\\circ+118^\\circ=236^\\circ$로 $180^\\circ$가 아니다. 더해서 $180^\\circ$가 되는 것은 이웃한 두 각이고, 그 두 각도 $62^\\circ$와 $118^\\circ$처럼 크기가 다를 수 있다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b19",
+          "lessonTitle": "평행사변형의 성질 — 대각선",
+          "covers": [],
+          "n": 4,
+          "title": "평행사변형의 성질 — 대각선"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b20",
+          "lessonTitle": "평행사변형의 성질 — 대각선",
+          "covers": [],
+          "ref": "f3"
+        },
+        {
+          "kind": "box",
+          "blockId": "b21",
+          "lessonTitle": "평행사변형의 성질 — 대각선",
+          "covers": [
+            "m2-05-05-c7",
+            "m2-05-05-xc6",
+            "m2-05-05-xo6"
+          ],
+          "lines": [
+            "평행사변형의 두 대각선은 서로를 이등분한다. 곧 두 대각선의 교점은 두 대각선 각각의 중점이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b22",
+          "lessonTitle": "평행사변형의 성질 — 대각선",
+          "covers": [
+            "m2-05-05-xc14",
+            "m2-05-05-xo18",
+            "m2-05-05-c7"
+          ],
+          "markdown": "두 대각선의 교점을 $O$라 하자. $\\triangle OAB$와 $\\triangle OCD$에서 $\\overline{AB}=\\overline{CD}$이고, $\\overline{AB}\\parallel\\overline{DC}$이므로 엇각끼리 $\\angle OAB=\\angle OCD$, $\\angle OBA=\\angle ODC$이다. 따라서 $\\triangle OAB\\equiv\\triangle OCD$($\\mathrm{ASA}$ 합동)이고, 대응변이므로 $\\overline{OA}=\\overline{OC}$, $\\overline{OB}=\\overline{OD}$이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b23",
+          "lessonTitle": "평행사변형의 성질 — 대각선",
+          "covers": [
+            "m2-05-05-o2",
+            "m2-05-05-xc20",
+            "m2-05-05-xo22"
+          ],
+          "markdown": "평행사변형의 두 대각선은 서로를 이등분할 뿐, 길이가 같다는 보장은 없다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b24",
+          "lessonTitle": "평행사변형의 성질 — 대각선",
+          "covers": [
+            "m2-05-05-c7",
+            "m2-05-05-o2",
+            "m2-05-05-xo22"
+          ],
+          "label": "예제 3",
+          "problem": "평행사변형 $ABCD$의 두 대각선의 교점을 $O$라 하자. $\\overline{OA}=6\\,\\mathrm{cm}$, $\\overline{OB}=9\\,\\mathrm{cm}$일 때, 두 대각선 $\\overline{AC}$, $\\overline{BD}$의 길이를 구하시오.",
+          "solution": "두 대각선은 서로를 이등분하므로 $\\overline{AC}=2\\times6=12$, 곧 $12\\,\\mathrm{cm}$이다. 또 $\\overline{OD}=\\overline{OB}=9\\,\\mathrm{cm}$이므로 $\\overline{BD}=2\\times9=18$, 곧 $18\\,\\mathrm{cm}$이다.\n\n$\\overline{BD}$를 $\\overline{AC}$와 같은 $12\\,\\mathrm{cm}$로 쓰면 틀린다. 이 평행사변형도 두 대각선이 $12\\,\\mathrm{cm}$와 $18\\,\\mathrm{cm}$로 다르다.\n\n확인 : 처음 조건에 다시 넣으면 $\\frac{1}{2}\\times12=6$, $\\frac{1}{2}\\times18=9$이다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b25",
+          "lessonTitle": "평행사변형의 성질 — 대각선",
+          "covers": [
+            "m2-05-05-a3"
+          ],
+          "label": "예제 4",
+          "problem": "그림의 평행사변형 $ABCD$에서 두 대각선의 교점 $O$를 지나는 직선이 $\\overline{AB}$, $\\overline{DC}$와 꼭짓점이 아닌 점 $P$, $Q$에서 만난다. $\\overline{OP}=7\\,\\mathrm{cm}$일 때, $\\overline{PQ}$의 길이를 구하시오.",
+          "solution": "$\\triangle OAP$와 $\\triangle OCQ$에서 두 대각선이 서로를 이등분하므로 $\\overline{OA}=\\overline{OC}$이고, $\\overline{AB}\\parallel\\overline{DC}$이므로 엇각이라 $\\angle OAP=\\angle OCQ$, 맞꼭지각이라 $\\angle AOP=\\angle COQ$이다. 따라서 $\\triangle OAP\\equiv\\triangle OCQ$($\\mathrm{ASA}$ 합동)이고 대응변이므로 $\\overline{OP}=\\overline{OQ}$, $\\overline{AP}=\\overline{CQ}$이다.\n\n그러므로 $\\overline{PQ}=2\\times7=14$, 곧 $14\\,\\mathrm{cm}$이다. 교점 $O$를 지나는 직선이 두 대변과 만나면 $O$가 두 만나는 점 사이를 이등분한다.\n\n확인 : $\\overline{OQ}=7\\,\\mathrm{cm}$라 $7+7=14$이다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b26",
+          "lessonTitle": "평행사변형의 성질 — 대각선",
+          "covers": [
+            "m2-05-05-c8",
+            "m2-05-05-c7"
+          ],
+          "label": "예제 5",
+          "problem": "평행사변형 $ABCD$에서 $\\angle D=75^\\circ$이고, 두 대각선의 교점 $O$에 대하여 $\\overline{OC}=8\\,\\mathrm{cm}$이다. $\\angle A$의 크기와 $\\overline{AC}$의 길이를 구하시오.",
+          "solution": "$\\angle A$와 $\\angle D$는 이웃한 두 각이므로 $\\angle A=180^\\circ-75^\\circ=105^\\circ$이다.\n\n교점 $O$는 $\\overline{AC}$의 중점이므로 $\\overline{AC}=2\\times8=16$, 곧 $16\\,\\mathrm{cm}$이다."
+        }
+      ],
+      "figureRequests": {
+        "f1": "평면 도형. 어느 두 변도 평행하지 않은 볼록 사각형 $ABCD$와 그 두 대각선. 【라벨로 적을 것】 꼭짓점 «$A$»(왼쪽 위), «$B$»(왼쪽 아래), «$C$»(오른쪽 아래), «$D$»(오른쪽 위). 【그리기용 수(라벨 없음)】 $A=(1,\\ 5)$, $B=(0,\\ 0)$, $C=(7,\\ 0)$, $D=(5.5,\\ 4)$ — 꼭짓점이 $A\\to B\\to C\\to D$ 차례로 한 방향을 돌고, 마주 보는 변끼리 평행하지도 길이가 같지도 않은 모양. 네 변은 실선, 대각선 $\\overline{AC}$, $\\overline{BD}$는 점선. 【표시】 없음. 길이 · 각의 수는 적지 않는다.",
+        "f2": "평면 도형. 평행사변형 $ABCD$. 【라벨로 적을 것】 꼭짓점 «$A$»(왼쪽 위), «$B$»(왼쪽 아래), «$C$»(오른쪽 아래), «$D$»(오른쪽 위), 변 $AB$를 $B$ 너머로 늘인 직선 위의 점 «$E$»($B$의 왼쪽 아래). 변 라벨: $\\overline{AB}$ 옆에 «$7\\,\\mathrm{cm}$», $\\overline{AD}$ 위에 «$11\\,\\mathrm{cm}$». 각 라벨: $\\angle ABC$(꼭짓점 $B$에서 $\\overline{BA}$와 $\\overline{BC}$ 사이, 사각형 안쪽)에 «$62^\\circ$». 【그리기용 수(라벨 없음)】 $B=(0,\\ 0)$, $C=(11,\\ 0)$, $A=(3.29,\\ 6.18)$, $D=(14.29,\\ 6.18)$, $E=(-1.41,\\ -2.65)$. 네 변은 실선, 대각선 $\\overline{AC}$는 점선, $\\overline{BE}$는 점선($\\overline{AB}$를 $B$ 너머로 늘인 것). 【표시】 평행 표시: $\\overline{AB}$와 $\\overline{DC}$에 화살촉 하나씩, $\\overline{AD}$와 $\\overline{BC}$에 화살촉 둘씩. 각 호는 $\\angle ABC$ 하나만. $\\overline{CD}$, $\\overline{BC}$의 길이와 $\\angle A$, $\\angle C$, $\\angle D$, $\\angle CBE$의 크기는 적지 않는다(묻는 값이다).",
+        "f3": "평면 도형. 평행사변형 $ABCD$와 두 대각선, 그 교점을 지나는 직선 하나. 【라벨로 적을 것】 꼭짓점 «$A$»(왼쪽 위), «$B$»(왼쪽 아래), «$C$»(오른쪽 아래), «$D$»(오른쪽 위), 두 대각선의 교점 «$O$», 변 $\\overline{AB}$ 위의 점 «$P$», 변 $\\overline{DC}$ 위의 점 «$Q$». 길이 라벨: $\\overline{OA}$ 옆에 «$6\\,\\mathrm{cm}$», $\\overline{OB}$ 옆에 «$9\\,\\mathrm{cm}$», $\\overline{OP}$ 옆에 «$7\\,\\mathrm{cm}$». 【그리기용 수(라벨 없음)】 $A=(-4.47,\\ 4)$, $B=(-8.06,\\ -4)$, $C=(4.47,\\ -4)$, $D=(8.06,\\ 4)$, $O=(0,\\ 0)$, $P=(-6.87,\\ -1.35)$, $Q=(6.87,\\ 1.35)$. 네 변은 실선, 대각선 $\\overline{AC}$, $\\overline{BD}$와 선분 $\\overline{PQ}$는 가는 실선. 【표시】 평행 표시: $\\overline{AB}$와 $\\overline{DC}$에 화살촉 하나씩, $\\overline{AD}$와 $\\overline{BC}$에 화살촉 둘씩. $\\overline{OC}$, $\\overline{OD}$, $\\overline{OQ}$, $\\overline{AC}$, $\\overline{BD}$, $\\overline{PQ}$의 길이는 적지 않고 같은 길이 표시도 하지 않는다(묻는 값이다)."
+      }
+    },
+    "05-06": {
+      "sectionSha256": "ec6a5ad2938dece7fa408ca0759d85f1fbfb34615fc16ae3166ea1f3a42ac91e",
+      "blocks": [
+        {
+          "kind": "head",
+          "blockId": "b1",
+          "lessonTitle": "평행사변형 조건 — 대변이 평행",
+          "covers": [],
+          "n": 1,
+          "title": "평행사변형 조건 — 대변이 평행"
+        },
+        {
+          "kind": "box",
+          "blockId": "b2",
+          "lessonTitle": "평행사변형 조건 — 대변이 평행",
+          "covers": [
+            "m2-05-06-c2"
+          ],
+          "lines": [
+            "마주 보는 두 쌍의 변이 모두 평행한 사각형은 평행사변형이다. 평행사변형의 뜻 그대로이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b3",
+          "lessonTitle": "평행사변형 조건 — 대변이 평행",
+          "covers": [
+            "m2-05-06-xc8"
+          ],
+          "markdown": "평행은 눈으로 확인하기 어려우므로, 평행사변형의 성질을 거꾸로 따져 길이나 각만으로 판별하는 조건을 얻는다. 다른 조건은 그 조건을 만족하는 사각형의 두 쌍의 대변이 평행해진다는 것을 증명한 것이어서, 그 조건을 만족하는 사각형은 뜻에 맞는 평행사변형이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b4",
+          "lessonTitle": "평행사변형 조건 — 대변의 길이",
+          "covers": [],
+          "n": 2,
+          "title": "평행사변형 조건 — 대변의 길이"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b5",
+          "lessonTitle": "평행사변형 조건 — 대변의 길이",
+          "covers": [],
+          "ref": "f1"
+        },
+        {
+          "kind": "box",
+          "blockId": "b6",
+          "lessonTitle": "평행사변형 조건 — 대변의 길이",
+          "covers": [
+            "m2-05-06-c3",
+            "m2-05-06-xc2"
+          ],
+          "lines": [
+            "두 쌍의 대변의 길이가 각각 같은 사각형은 평행사변형이다.",
+            "$\\square ABCD$에서 $\\overline{AB}=\\overline{DC}$, $\\overline{AD}=\\overline{BC}$가 모두 성립하면 평행사변형이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b7",
+          "lessonTitle": "평행사변형 조건 — 대변의 길이",
+          "covers": [
+            "m2-05-06-xc16",
+            "m2-05-06-xo18"
+          ],
+          "markdown": "(가)에서 대각선 $AC$를 그으면 $\\overline{AB}=\\overline{CD}$, $\\overline{BC}=\\overline{DA}$이고 $\\overline{AC}$는 공통이므로 $\\triangle ABC\\equiv\\triangle CDA$($\\mathrm{SSS}$ 합동)이다. 대응각이므로 $\\angle BAC=\\angle DCA$이고, 이 두 각은 $\\overline{AB}$와 $\\overline{DC}$를 대각선이 가로질러 생긴 엇각이므로 $\\overline{AB}\\parallel\\overline{DC}$이다. 같은 방법으로 $\\angle BCA=\\angle DAC$이므로 $\\overline{AD}\\parallel\\overline{BC}$이다. 두 쌍의 대변이 평행해지므로 평행사변형이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b8",
+          "lessonTitle": "평행사변형 조건 — 대변의 길이",
+          "covers": [
+            "m2-05-06-xc11"
+          ],
+          "markdown": "한 쌍의 대변의 길이만 같으면 이 합동을 얻을 수 없고, 실제로 평행사변형이 아닌 사각형도 있다. 뒤에서 그런 사각형을 본다. 두 쌍 모두 같아야 한다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b9",
+          "lessonTitle": "평행사변형 조건 — 대변의 길이",
+          "covers": [
+            "m2-05-06-o1",
+            "m2-05-06-xc6",
+            "m2-05-06-xo7"
+          ],
+          "markdown": "길이를 견줄 것은 이웃한 변이 아니라 마주 보는 변이다. (나)처럼 네 변의 길이가 차례로 $7$, $7$, $4$, $4$인 $\\square ABCD$는 $\\overline{AB}=\\overline{BC}=7$, $\\overline{CD}=\\overline{DA}=4$로 이웃한 두 변끼리 같지만, 대변 $\\overline{AB}$와 $\\overline{DC}$는 길이가 $7$과 $4$로 다르다. 평행사변형이라면 두 쌍의 대변의 길이가 각각 같아야 하므로 이 사각형은 평행사변형이 아니다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b10",
+          "lessonTitle": "평행사변형 조건 — 대각의 크기",
+          "covers": [],
+          "n": 3,
+          "title": "평행사변형 조건 — 대각의 크기"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b11",
+          "lessonTitle": "평행사변형 조건 — 대각의 크기",
+          "covers": [],
+          "ref": "f2"
+        },
+        {
+          "kind": "box",
+          "blockId": "b12",
+          "lessonTitle": "평행사변형 조건 — 대각의 크기",
+          "covers": [
+            "m2-05-06-c4",
+            "m2-05-06-xc3",
+            "m2-05-06-xo2"
+          ],
+          "lines": [
+            "두 쌍의 대각의 크기가 각각 같은 사각형은 평행사변형이다.",
+            "$\\angle A=\\angle C$, $\\angle B=\\angle D$인 $\\square ABCD$는 평행사변형이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b13",
+          "lessonTitle": "평행사변형 조건 — 대각의 크기",
+          "covers": [
+            "m2-05-06-xc10"
+          ],
+          "markdown": "그림에서 $\\angle A=\\angle C=a$, $\\angle B=\\angle D=b$라 하면 네 내각의 합이 $360^\\circ$이므로 $2a+2b=360^\\circ$, 곧 $a+b=180^\\circ$이다. 변 $AB$를 $B$ 쪽으로 늘인 선 위의 점 $E$에 대하여 $\\angle CBE=180^\\circ-b=a$이고, 이 각과 $\\angle A$는 동위각이므로 $\\overline{AD}\\parallel\\overline{BC}$이다. 변 $AD$를 $D$ 쪽으로 늘인 선 위의 점 $F$에 대하여 $\\angle CDF=180^\\circ-b=a$이므로 같은 까닭으로 $\\overline{AB}\\parallel\\overline{DC}$이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b14",
+          "lessonTitle": "평행사변형 조건 — 대각의 크기",
+          "covers": [
+            "m2-05-06-xc10",
+            "m2-05-06-xc9"
+          ],
+          "markdown": "이처럼 이웃한 두 각의 합이 모두 $180^\\circ$이면 두 쌍의 대변이 평행하므로 평행사변형이다. 네 각을 차례로 적었을 때 첫째와 셋째, 둘째와 넷째가 각각 같아야 두 쌍의 대각이 같다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b15",
+          "lessonTitle": "평행사변형 조건 — 대각의 크기",
+          "covers": [
+            "m2-05-06-a1",
+            "m2-05-06-xc1"
+          ],
+          "label": "예제 1",
+          "problem": "$\\square ABCD$에서 $\\angle A=\\angle C=105^\\circ$이다. 이 사각형이 평행사변형이 되려면 $\\angle B$의 크기가 얼마여야 하는지 구하시오.",
+          "solution": "각이 주어졌으므로 각에 관한 조건을 쓴다. $\\angle B=x$라 하면 $\\angle D=360^\\circ-105^\\circ-105^\\circ-x=150^\\circ-x$이고, 두 각 모두 사각형의 내각이므로 $0^\\circ$보다 커서 $0^\\circ<x<150^\\circ$이다.\n\n두 쌍의 대각의 크기가 각각 같아야 하므로 $x=150^\\circ-x$, 곧 $x=75^\\circ$이다. 평행사변형이면 대각의 크기가 같아야 하므로 $\\angle B$가 될 수 있는 값은 이것 하나이다.\n\n확인 : 범위와 함께 보면 $x=75^\\circ$는 $0^\\circ<x<150^\\circ$에 든다. 처음 조건에 넣으면 $105^\\circ+75^\\circ+105^\\circ+75^\\circ=360^\\circ$이고 $\\angle B=\\angle D=75^\\circ$이므로 두 쌍의 대각이 각각 같다. 평행사변형이 되었으므로 이웃한 두 각의 합으로 보아도 $180^\\circ-105^\\circ=75^\\circ$이다.\n\n대각이 한 쌍만 같고 다른 한 쌍이 다르면 평행사변형이 아니므로, 이처럼 나머지 한 쌍까지 맞춰야 한다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b16",
+          "lessonTitle": "평행사변형 조건 — 대각선",
+          "covers": [],
+          "n": 4,
+          "title": "평행사변형 조건 — 대각선"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b17",
+          "lessonTitle": "평행사변형 조건 — 대각선",
+          "covers": [],
+          "ref": "f3"
+        },
+        {
+          "kind": "box",
+          "blockId": "b18",
+          "lessonTitle": "평행사변형 조건 — 대각선",
+          "covers": [
+            "m2-05-06-c5",
+            "m2-05-06-xc4",
+            "m2-05-06-xo3"
+          ],
+          "lines": [
+            "두 대각선이 서로를 이등분하는 사각형은 평행사변형이다.",
+            "두 대각선의 교점 $O$에 대하여 $\\overline{OA}=\\overline{OC}$, $\\overline{OB}=\\overline{OD}$가 모두 성립하면 $\\square ABCD$는 평행사변형이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b19",
+          "lessonTitle": "평행사변형 조건 — 대각선",
+          "covers": [
+            "m2-05-06-a2"
+          ],
+          "markdown": "그림에서 $\\angle AOB=\\angle COD$(맞꼭지각)이므로 두 변과 그 끼인각이 같아 $\\triangle OAB\\equiv\\triangle OCD$($\\mathrm{SAS}$ 합동)이고, 대응변이므로 $\\overline{AB}=\\overline{CD}$이다. 같은 방법으로 $\\angle AOD=\\angle COB$(맞꼭지각)이므로 $\\triangle OAD\\equiv\\triangle OCB$($\\mathrm{SAS}$ 합동)이고 $\\overline{AD}=\\overline{CB}$이다. 두 쌍의 대변의 길이가 각각 같으므로 평행사변형이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b20",
+          "lessonTitle": "평행사변형 조건 — 대각선",
+          "covers": [
+            "m2-05-06-o5"
+          ],
+          "markdown": "대각선에 관한 조건은 서로를 이등분한다는 것 하나이다. 두 대각선의 길이가 같아야 한다는 조건은 없으므로, 그림처럼 대각선 $AC$와 $BD$의 길이가 달라도 서로를 이등분하면 평행사변형이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b21",
+          "lessonTitle": "대각선 조건은 두 대각선 모두",
+          "covers": [],
+          "n": 5,
+          "title": "대각선 조건은 두 대각선 모두"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b22",
+          "lessonTitle": "대각선 조건은 두 대각선 모두",
+          "covers": [],
+          "ref": "f4"
+        },
+        {
+          "kind": "box",
+          "blockId": "b23",
+          "lessonTitle": "대각선 조건은 두 대각선 모두",
+          "covers": [
+            "m2-05-06-xc12"
+          ],
+          "lines": [
+            "두 대각선이 모두 교점에서 이등분되어야 평행사변형이다. 대각선 하나만 이등분되어서는 모자란다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b24",
+          "lessonTitle": "대각선 조건은 두 대각선 모두",
+          "covers": [
+            "m2-05-06-a3"
+          ],
+          "markdown": "평행사변형의 대각선의 교점은 두 대각선의 공통 중점이다. 그 점을 중점으로 함께 쓰는 선분을 짝이 되는 대각선과 한 직선 위에 놓이지 않게 잡아 대각선으로 삼으면 또 하나의 평행사변형이 생긴다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b25",
+          "lessonTitle": "대각선 조건은 두 대각선 모두",
+          "covers": [
+            "m2-05-06-a3",
+            "m2-05-06-xc12"
+          ],
+          "label": "예제 2",
+          "problem": "평행사변형 $ABCD$의 두 대각선의 교점을 $O$라 하자. 직선 $BD$ 위에 있지 않은 점 $P$를 잡고, 직선 $PO$ 위에 $O$를 사이에 두고 $P$와 반대쪽에 점 $Q$를 잡는다. $\\overline{OP}=x+3$, $\\overline{OQ}=2x-1$일 때, $\\square PBQD$가 평행사변형이 되는 $x$의 값을 구하시오.",
+          "solution": "길이는 양수이므로 $x+3>0$, $2x-1>0$, 곧 $x>\\frac{1}{2}$이다.\n\n$\\square PBQD$의 두 대각선은 $\\overline{BD}$와 $\\overline{PQ}$이다. $\\overline{BD}$는 평행사변형 $ABCD$의 대각선이므로 이미 $O$에서 이등분된다. $\\overline{PQ}$도 $O$에서 이등분되어야 하므로 $x+3=2x-1$, 곧 $x=4$이다. 평행사변형이 되려면 $\\overline{PQ}$가 $O$에서 이등분되어야 하므로 $x$는 이 값 하나이다.\n\n확인 : 범위와 함께 보면 $x=4$는 $x>\\frac{1}{2}$에 든다. 처음 조건에 넣으면 $\\overline{OP}=4+3=7$, $\\overline{OQ}=2\\times4-1=7$이므로 $\\overline{OP}=\\overline{OQ}$이고, $\\overline{OB}=\\overline{OD}$와 함께 두 대각선이 서로를 이등분한다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b26",
+          "lessonTitle": "평행사변형 조건 — 한 쌍의 대변",
+          "covers": [],
+          "n": 6,
+          "title": "평행사변형 조건 — 한 쌍의 대변"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b27",
+          "lessonTitle": "평행사변형 조건 — 한 쌍의 대변",
+          "covers": [],
+          "ref": "f5"
+        },
+        {
+          "kind": "box",
+          "blockId": "b28",
+          "lessonTitle": "평행사변형 조건 — 한 쌍의 대변",
+          "covers": [
+            "m2-05-06-c6",
+            "m2-05-06-xc5",
+            "m2-05-06-xo5"
+          ],
+          "lines": [
+            "같은 한 쌍의 대변이 평행하고 그 길이도 같은 사각형은 평행사변형이다.",
+            "$\\overline{AD}\\parallel\\overline{BC}$, $\\overline{AD}=\\overline{BC}$인 $\\square ABCD$는 평행사변형이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b29",
+          "lessonTitle": "평행사변형 조건 — 한 쌍의 대변",
+          "covers": [
+            "m2-05-06-xc17",
+            "m2-05-06-xo24"
+          ],
+          "markdown": "그림에서 대각선 $AC$를 그으면 $\\overline{BC}=\\overline{DA}$, $\\angle BCA=\\angle DAC$(엇각)이고 $\\overline{AC}$는 공통이므로 $\\triangle ABC\\equiv\\triangle CDA$($\\mathrm{SAS}$ 합동)이다. 대응각이므로 $\\angle BAC=\\angle DCA$이고 이것은 엇각이므로 $\\overline{AB}\\parallel\\overline{DC}$이다. 다른 한 쌍의 대변도 평행해지므로 평행사변형이다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b30",
+          "lessonTitle": "평행사변형 조건 — 한 쌍의 대변",
+          "covers": [
+            "m2-05-06-c6",
+            "m2-05-06-xc5"
+          ],
+          "label": "예제 3",
+          "problem": "$\\overline{AD}\\parallel\\overline{BC}$인 $\\square ABCD$에서 $\\overline{AD}=3x-2$, $\\overline{BC}=x+8$이다. 평행사변형이 되는 $x$의 값과 $\\overline{AD}$의 길이를 구하시오.",
+          "solution": "길이는 양수이므로 $3x-2>0$, $x+8>0$, 곧 $x>\\frac{2}{3}$이다.\n\n평행한 한 쌍의 대변의 길이가 같으면 평행사변형이고, 평행사변형이면 대변의 길이가 같아야 하므로 $3x-2=x+8$, 곧 $x=5$이다.\n\n확인 : 범위와 함께 보면 $x=5$는 $x>\\frac{2}{3}$에 든다. 처음 조건에 넣으면 $3\\times5-2=13$, $5+8=13$이므로 $\\overline{AD}=\\overline{BC}=13$이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b31",
+          "lessonTitle": "평행사변형이 되는 조건",
+          "covers": [],
+          "n": 7,
+          "title": "평행사변형이 되는 조건"
+        },
+        {
+          "kind": "box",
+          "blockId": "b32",
+          "lessonTitle": "평행사변형이 되는 조건",
+          "covers": [
+            "m2-05-06-c1"
+          ],
+          "lines": [
+            "사각형이 평행사변형이 되는 조건은 다섯 가지이고, 그중 하나만 만족해도 평행사변형이다.",
+            "두 쌍의 대변이 각각 평행하다.",
+            "두 쌍의 대변의 길이가 각각 같다.",
+            "두 쌍의 대각의 크기가 각각 같다.",
+            "두 대각선이 서로를 이등분한다.",
+            "한 쌍의 대변이 평행하고 그 길이도 같다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b33",
+          "lessonTitle": "평행사변형이 되는 조건",
+          "covers": [
+            "m2-05-06-xo6",
+            "m2-05-06-xc22",
+            "m2-05-06-xo22"
+          ],
+          "markdown": "다섯 가지를 모두 확인할 필요는 없다. 조건 하나로 평행사변형임을 알면 평행사변형의 성질, 곧 대변의 길이와 대각의 크기가 각각 같고 두 대각선이 서로를 이등분한다는 것도 저절로 성립한다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b34",
+          "lessonTitle": "평행사변형이 되는 조건",
+          "covers": [
+            "m2-05-06-xc1"
+          ],
+          "markdown": "주어진 것이 각이면 각에 관한 조건을, 변이면 변에 관한 조건을 골라 쓴다. 조건의 일부만 주어졌으면 모자란 것을 채운다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b35",
+          "lessonTitle": "평행사변형이 되지 않는 경우",
+          "covers": [],
+          "n": 8,
+          "title": "평행사변형이 되지 않는 경우"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b36",
+          "lessonTitle": "평행사변형이 되지 않는 경우",
+          "covers": [],
+          "ref": "f6"
+        },
+        {
+          "kind": "box",
+          "blockId": "b37",
+          "lessonTitle": "평행사변형이 되지 않는 경우",
+          "covers": [
+            "m2-05-06-c7"
+          ],
+          "lines": [
+            "대변 한 쌍은 평행하고 나머지 한 쌍은 길이만 같은 사각형은 평행사변형이 아닐 수 있다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b38",
+          "lessonTitle": "평행사변형이 되지 않는 경우",
+          "covers": [
+            "m2-05-06-o4"
+          ],
+          "markdown": "한 쌍의 대변 조건은 평행한 바로 그 쌍의 길이가 같아야 한다. 그림의 $\\square ABCD$는 $\\overline{AD}\\parallel\\overline{BC}$, $\\overline{AB}=\\overline{DC}$이지만, 평행한 쌍은 $\\overline{AD}$, $\\overline{BC}$이고 길이가 같은 쌍은 $\\overline{AB}$, $\\overline{DC}$로 서로 다른 쌍이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b39",
+          "lessonTitle": "평행사변형이 되지 않는 경우",
+          "covers": [
+            "m2-05-06-o4",
+            "m2-05-06-o3",
+            "m2-05-06-xc11",
+            "m2-05-06-xo23"
+          ],
+          "markdown": "각을 보면 $\\angle A$와 $\\angle B$의 합은 $110^\\circ+70^\\circ=180^\\circ$이므로 $\\overline{AD}\\parallel\\overline{BC}$이지만, $\\angle B$와 $\\angle C$의 합은 $70^\\circ+70^\\circ=140^\\circ$이다. 평행사변형이라면 이웃한 두 각의 합이 모두 $180^\\circ$여야 하므로 이 사각형은 평행사변형이 아니다. 따라서 $\\overline{AB}$와 $\\overline{DC}$까지 평행할 수는 없어 평행한 대변은 한 쌍뿐이다. 이웃한 두 각의 합이 $180^\\circ$인 것 하나로는 한 쌍의 대변이 평행하다는 것만 알 수 있다. 대변 한 쌍의 길이만 같은 것도, 대변 한 쌍만 평행한 것도 평행사변형이라 하기에는 모자란다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b40",
+          "lessonTitle": "평행사변형이 되지 않는 경우",
+          "covers": [
+            "m2-05-06-xc7",
+            "m2-05-06-xo4"
+          ],
+          "markdown": "마주 보는 변 가운데 한 쌍만 평행한 사각형은 사다리꼴이다. 그림의 사각형은 평행하지 않은 두 변의 길이가 같은 사다리꼴이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b41",
+          "lessonTitle": "평행사변형이 되지 않는 경우",
+          "covers": [
+            "m2-05-06-o2",
+            "m2-05-06-xc9"
+          ],
+          "markdown": "그림의 사각형에는 $110^\\circ$인 각이 둘, $70^\\circ$인 각이 둘 있다. 그러나 $\\angle A$부터 차례로 적으면 $110^\\circ$, $70^\\circ$, $70^\\circ$, $110^\\circ$이어서 첫째와 셋째인 $\\angle A$와 $\\angle C$가 다르다. 같은 각끼리 이웃해 있으면 대각의 크기가 같지 않으므로, 크기가 같은 각이 두 쌍 있다고 평행사변형인 것은 아니다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b42",
+          "lessonTitle": "평행사변형이 되지 않는 경우",
+          "covers": [
+            "m2-05-06-xc20",
+            "m2-05-06-xo20"
+          ],
+          "markdown": "이 사다리꼴은 $\\overline{AB}=\\overline{DC}$, $\\angle ABC=\\angle DCB=70^\\circ$이고 $\\overline{BC}$는 공통이므로 $\\triangle ABC\\equiv\\triangle DCB$($\\mathrm{SAS}$ 합동)이고, 대응변이므로 $\\overline{AC}=\\overline{DB}$이다. 두 대각선의 길이가 같다는 것만으로는 평행사변형이라고 단정할 수 없다. 대각선에서 볼 것은 길이가 아니라 서로를 이등분하는지이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b43",
+          "lessonTitle": "평행사변형과 넓이",
+          "covers": [],
+          "n": 9,
+          "title": "평행사변형과 넓이"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b44",
+          "lessonTitle": "평행사변형과 넓이",
+          "covers": [],
+          "ref": "f7"
+        },
+        {
+          "kind": "box",
+          "blockId": "b45",
+          "lessonTitle": "평행사변형과 넓이",
+          "covers": [
+            "m2-05-06-c8"
+          ],
+          "lines": [
+            "평행사변형은 한 대각선으로 넓이가 같은 두 삼각형으로 나뉘고, 두 대각선으로는 넓이가 모두 같은 네 삼각형으로 나뉜다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b46",
+          "lessonTitle": "평행사변형과 넓이",
+          "covers": [
+            "m2-05-06-c8"
+          ],
+          "markdown": "한 대각선은 평행사변형을 합동인 두 삼각형으로 나눈다. 두 대각선의 교점 $O$는 두 대각선의 중점이므로, $\\triangle OAB$와 $\\triangle OBC$는 밑변 $\\overline{OA}$, $\\overline{OC}$의 길이가 같고 꼭짓점 $B$에서 직선 $AC$에 그은 높이를 함께 쓴다. 밑변의 길이와 높이가 각각 같은 두 삼각형은 넓이가 같으므로 두 넓이가 같다. 이웃한 삼각형끼리 차례로 견주면 네 삼각형의 넓이가 모두 같다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b47",
+          "lessonTitle": "평행사변형과 넓이",
+          "covers": [
+            "m2-05-06-c8"
+          ],
+          "label": "예제 4",
+          "problem": "평행사변형 $ABCD$의 두 대각선의 교점이 $O$이고 $\\triangle OBC$의 넓이가 $9\\,\\mathrm{cm}^2$일 때, $\\square ABCD$와 $\\triangle ABD$의 넓이를 각각 구하시오.",
+          "solution": "네 삼각형의 넓이가 모두 같으므로 $\\square ABCD$의 넓이는 $4\\times9=36$, 곧 $36\\,\\mathrm{cm}^2$이다. $\\triangle ABD$는 대각선 $BD$로 나눈 절반이므로 $36\\div2=18$, 곧 $18\\,\\mathrm{cm}^2$이다.\n\n확인 : $\\triangle ABD$는 $\\triangle OAB$와 $\\triangle ODA$를 합친 것이므로 $9+9=18$로 같다."
+        }
+      ],
+      "figureRequests": {
+        "f1": "평면 도형 둘을 가로로 나란히. 왼쪽 칸 이름 «(가)», 오른쪽 칸 이름 «(나)»를 각 도형 아래에 적는다. 두 칸의 축척은 같게. 【(가) 라벨로 적을 것】 꼭짓점 «$A$»(왼쪽 위), «$B$»(왼쪽 아래), «$C$»(오른쪽 아래), «$D$»(오른쪽 위). 【(가) 그리기용 수(라벨 없음)】 $B=(0,\\ 0)$, $C=(7,\\ 0)$, $D=(9,\\ 4)$, $A=(2,\\ 4)$인 사각형. 대각선 $\\overline{AC}$를 점선으로. 【(가) 표시】 $\\overline{AB}$와 $\\overline{DC}$에 같은 길이 표시(짧은 금 하나씩), $\\overline{AD}$와 $\\overline{BC}$에 같은 길이 표시(짧은 금 둘씩). 평행 표시 · 각 표시 · 길이의 수는 적지 않는다(평행은 본문에서 보이는 결론이다). 【(나) 라벨로 적을 것】 꼭짓점 «$A$»(왼쪽), «$B$»(아래), «$C$»(오른쪽), «$D$»(위), 변의 길이 «$7$»($\\overline{AB}$ 옆), «$7$»($\\overline{BC}$ 옆), «$4$»($\\overline{CD}$ 옆), «$4$»($\\overline{DA}$ 옆). 【(나) 그리기용 수(라벨 없음)】 $B=(0,\\ 0)$, $A=(-3.6,\\ 6)$, $C=(3.6,\\ 6)$, $D=(0,\\ 7.74)$인 볼록한 사각형(네 변이 차례로 $7$, $7$, $4$, $4$). 대각선은 긋지 않는다. 같은 길이 표시 · 평행 표시는 하지 않는다.",
+        "f2": "평면 도형. 사각형 $ABCD$와 두 변을 늘인 선. 【라벨로 적을 것】 꼭짓점 «$A$»(왼쪽 위), «$B$»(왼쪽 아래), «$C$»(오른쪽 아래), «$D$»(오른쪽 위), 변 $AB$를 $B$ 쪽으로 늘인 선 위의 점 «$E$», 변 $AD$를 $D$ 쪽으로 늘인 선 위의 점 «$F$». 각 라벨: $\\angle A$와 $\\angle C$ 안쪽에 «$a$», $\\angle B$와 $\\angle D$ 안쪽에 «$b$». 【그리기용 수(라벨 없음)】 $B=(0,\\ 0)$, $C=(7,\\ 0)$, $D=(9,\\ 4)$, $A=(2,\\ 4)$, $E=(-1,\\ -2)$, $F=(12,\\ 4)$. 사각형의 네 변은 실선, $\\overline{BE}$와 $\\overline{DF}$는 점선. 【표시】 $\\angle A$, $\\angle C$에 호 하나, $\\angle B$, $\\angle D$에 호 둘. 바깥 각 $\\angle CBE$와 $\\angle CDF$에는 호만 긋고 크기 라벨은 적지 않는다(본문에서 구하는 값이다). 평행 표시는 하지 않는다.",
+        "f3": "평면 도형. 사각형 $ABCD$와 두 대각선. 【라벨로 적을 것】 꼭짓점 «$A$»(왼쪽 위), «$B$»(왼쪽 아래), «$C$»(오른쪽 아래), «$D$»(오른쪽 위), 두 대각선의 교점 «$O$». 【그리기용 수(라벨 없음)】 $B=(0,\\ 0)$, $C=(7,\\ 0)$, $D=(9,\\ 4)$, $A=(2,\\ 4)$, $O=(4.5,\\ 2)$. 두 대각선 $\\overline{AC}$, $\\overline{BD}$를 실선으로(길이가 서로 다르고 수직이 아니다). 【표시】 $\\overline{OA}$와 $\\overline{OC}$에 같은 길이 표시(짧은 금 하나씩), $\\overline{OB}$와 $\\overline{OD}$에 같은 길이 표시(짧은 금 둘씩). 맞꼭지각 $\\angle AOB$와 $\\angle COD$에 호 하나씩, $\\angle AOD$와 $\\angle COB$에 호 둘씩. 변에는 표시하지 않고, 길이 · 각의 수와 평행 표시는 적지 않는다.",
+        "f4": "평면 도형. 평행사변형 $ABCD$와 그 안의 사각형 $PBQD$. 【라벨로 적을 것】 꼭짓점 «$A$»(왼쪽 위), «$B$»(왼쪽 아래), «$C$»(오른쪽 아래), «$D$»(오른쪽 위), 두 대각선의 교점 «$O$», 점 «$P$», «$Q$», 선분 $\\overline{OP}$ 옆에 «$x+3$», 선분 $\\overline{OQ}$ 옆에 «$2x-1$». 【그리기용 수(라벨 없음)】 $B=(0,\\ 0)$, $C=(8,\\ 0)$, $D=(10,\\ 5)$, $A=(2,\\ 5)$, $O=(5,\\ 2.5)$, $P=(3,\\ 4)$, $Q=(7,\\ 1)$. 평행사변형 $ABCD$의 네 변은 실선, 대각선 $\\overline{AC}$는 옅은 점선, 대각선 $\\overline{BD}$와 선분 $\\overline{PQ}$는 실선. 사각형 $PBQD$의 네 변 $\\overline{PB}$, $\\overline{BQ}$, $\\overline{QD}$, $\\overline{DP}$는 색 점선. 【표시】 평행사변형 $ABCD$의 두 쌍의 대변에 평행 표시(화살표 하나 · 둘). $\\overline{OP}$, $\\overline{OQ}$에는 같은 길이 표시를 하지 않는다(구하는 조건이다). 그 밖의 수는 적지 않는다.",
+        "f5": "평면 도형. 사각형 $ABCD$와 대각선 $\\overline{AC}$. 【라벨로 적을 것】 꼭짓점 «$A$»(왼쪽 위), «$B$»(왼쪽 아래), «$C$»(오른쪽 아래), «$D$»(오른쪽 위). 【그리기용 수(라벨 없음)】 $B=(0,\\ 0)$, $C=(7,\\ 0)$, $D=(9,\\ 4)$, $A=(2,\\ 4)$. 대각선 $\\overline{AC}$를 점선으로. 【표시】 $\\overline{AD}$와 $\\overline{BC}$에만 평행 표시(화살표 하나씩)와 같은 길이 표시(짧은 금 하나씩). 엇각 $\\angle DAC$와 $\\angle BCA$에 호 하나씩. $\\overline{AB}$, $\\overline{DC}$에는 아무 표시도 하지 않는다(본문에서 보이는 결론이다). 길이 · 각의 수는 적지 않는다.",
+        "f6": "평면 도형. 사각형 $ABCD$(윗변 $\\overline{AD}$가 아랫변 $\\overline{BC}$보다 짧다). 【라벨로 적을 것】 꼭짓점 «$A$»(왼쪽 위), «$B$»(왼쪽 아래), «$C$»(오른쪽 아래), «$D$»(오른쪽 위). 각 라벨: $\\angle A$ 안쪽에 «$110^\\circ$», $\\angle B$ 안쪽에 «$70^\\circ$», $\\angle C$ 안쪽에 «$70^\\circ$», $\\angle D$ 안쪽에 «$110^\\circ$». 【그리기용 수(라벨 없음)】 $B=(0,\\ 0)$, $C=(8,\\ 0)$, $A=(1.37,\\ 3.76)$, $D=(6.63,\\ 3.76)$($\\overline{AB}=\\overline{DC}=4$, 밑의 두 각 $70^\\circ$인 모양). 두 대각선 $\\overline{AC}$, $\\overline{BD}$를 옅은 점선으로. 【표시】 $\\overline{AD}$와 $\\overline{BC}$에 평행 표시(화살표 하나씩), $\\overline{AB}$와 $\\overline{DC}$에 같은 길이 표시(짧은 금 하나씩). $\\overline{AB}$, $\\overline{DC}$에는 평행 표시를 하지 않고, 대각선에는 같은 길이 표시를 하지 않는다.",
+        "f7": "평면 도형. 평행사변형 $ABCD$와 두 대각선. 【라벨로 적을 것】 꼭짓점 «$A$»(왼쪽 위), «$B$»(왼쪽 아래), «$C$»(오른쪽 아래), «$D$»(오른쪽 위), 두 대각선의 교점 «$O$», $\\triangle OBC$ 안쪽에 «$9\\,\\mathrm{cm}^2$». 【그리기용 수(라벨 없음)】 $B=(0,\\ 0)$, $C=(8,\\ 0)$, $D=(10,\\ 4.5)$, $A=(2,\\ 4.5)$, $O=(5,\\ 2.25)$. 두 대각선은 실선. $\\triangle OBC$만 옅게 색칠. 꼭짓점 $B$에서 직선 $AC$에 내린 수선을 점선으로 긋고 직각 표시(수선의 발은 $\\overline{OA}$ 위). 【표시】 두 쌍의 대변에 평행 표시(화살표 하나 · 둘). 다른 삼각형의 넓이와 전체 넓이는 적지 않는다(구하는 값이다)."
+      }
+    },
+    "05-07": {
+      "sectionSha256": "81ba9b81aa0c9628323089aa52553b1234303754e8039ccb682519d739ccf9a9",
+      "blocks": [
+        {
+          "kind": "head",
+          "blockId": "b1",
+          "lessonTitle": "직사각형",
+          "covers": [],
+          "n": 1,
+          "title": "직사각형"
+        },
+        {
+          "kind": "box",
+          "blockId": "b2",
+          "lessonTitle": "직사각형",
+          "covers": [
+            "m2-05-07-c1"
+          ],
+          "lines": [
+            "네 내각이 하나같이 $90^\\circ$인 사각형에 붙인 이름이 직사각형이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b3",
+          "lessonTitle": "직사각형",
+          "covers": [
+            "m2-05-07-xc1",
+            "m2-05-07-xo1"
+          ],
+          "markdown": "네 내각이 모두 $90^\\circ$이면 마주 보는 각끼리 같아 두 쌍의 대각이 같은 사각형이 되므로, 직사각형은 평행사변형의 한 갈래이고 평행사변형의 성질을 모두 가진다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b4",
+          "lessonTitle": "직사각형",
+          "covers": [
+            "m2-05-07-xo8"
+          ],
+          "markdown": "네 각이 직각이라는 것이지 네 변이 같다는 것이 아니다. 이웃한 두 변 $\\overline{AB}$와 $\\overline{BC}$는 길이가 다를 수 있다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b5",
+          "lessonTitle": "직사각형의 성질",
+          "covers": [],
+          "n": 2,
+          "title": "직사각형의 성질"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b6",
+          "lessonTitle": "직사각형의 성질",
+          "covers": [],
+          "ref": "f1"
+        },
+        {
+          "kind": "box",
+          "blockId": "b7",
+          "lessonTitle": "직사각형의 성질",
+          "covers": [
+            "m2-05-07-c4"
+          ],
+          "lines": [
+            "직사각형에서는 대각선 둘이 같은 길이이고, 교점에서 서로를 반씩 나눈다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b8",
+          "lessonTitle": "직사각형의 성질",
+          "covers": [
+            "m2-05-07-c4"
+          ],
+          "markdown": "$\\triangle ABC$와 $\\triangle DCB$에서, 직사각형은 평행사변형이라 대변끼리 길이가 같고 네 각이 직각이므로 $\\overline{AB}=\\overline{DC}$, $\\angle ABC=\\angle DCB=90^\\circ$이고 $\\overline{BC}$는 공통이므로 $\\triangle ABC\\equiv\\triangle DCB$($\\mathrm{SAS}$ 합동)이다. 따라서 $\\overline{AC}=\\overline{DB}$이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b9",
+          "lessonTitle": "직사각형의 성질",
+          "covers": [
+            "m2-05-07-a1",
+            "m2-05-07-xc16",
+            "m2-05-07-xo20"
+          ],
+          "markdown": "두 대각선의 길이가 같고 교점이 각각을 반으로 나누므로 $\\overline{OA}=\\overline{OB}=\\overline{OC}=\\overline{OD}$, 곧 교점에서 네 꼭짓점까지의 거리가 모두 같다. 그래서 $O$를 중심으로 하는 원 하나가 네 꼭짓점을 모두 지난다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b10",
+          "lessonTitle": "직사각형의 성질",
+          "covers": [
+            "m2-05-07-xc8",
+            "m2-05-07-xo10"
+          ],
+          "markdown": "$\\overline{OA}=\\overline{OB}$이므로 $\\triangle OAB$는 이등변삼각형이고 두 밑각이 같다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b11",
+          "lessonTitle": "직사각형의 성질",
+          "covers": [
+            "m2-05-07-a1",
+            "m2-05-07-xc8",
+            "m2-05-07-xo25",
+            "m2-05-07-o2"
+          ],
+          "label": "예제 1",
+          "problem": "직사각형 $ABCD$의 두 대각선의 교점을 $O$라 하자. $\\angle OBC=34^\\circ$일 때 $\\angle OAB$의 크기를 구하시오.",
+          "solution": "$\\angle OAB$는 직각인 $\\angle DAB$ 안의 각이므로 $0^\\circ<\\angle OAB<90^\\circ$이다.\n\n$\\angle ABC=90^\\circ$이므로 $\\angle OBA=90^\\circ-34^\\circ=56^\\circ$이다. $\\overline{OA}=\\overline{OB}$이므로 $\\triangle OAB$는 이등변삼각형이고 $\\angle OAB=\\angle OBA=56^\\circ$이다. 직사각형의 대각선이 꼭짓점의 각을 늘 반으로 나누는 것은 아니므로 $\\angle OBA=34^\\circ$로 쓰면 틀린다.\n\n확인 : 범위로 보면 $56^\\circ$는 $0^\\circ<\\angle OAB<90^\\circ$에 든다. 처음 조건으로 보면 $\\overline{OB}=\\overline{OC}$이므로 $\\angle OCB=34^\\circ$이고, $\\overline{AD}$와 $\\overline{BC}$가 평행해 엇각인 $\\angle OAD=\\angle OCB=34^\\circ$이므로 $56^\\circ+34^\\circ=90^\\circ$로 직각인 $\\angle DAB$와 맞다.\n\n이 직사각형에서 $\\angle OBA$와 $\\angle OBC$는 $56^\\circ$, $34^\\circ$로 달라 대각선이 $\\angle B$를 똑같이 나누지 않는다. 또 $\\angle AOB=180^\\circ-56^\\circ-56^\\circ=68^\\circ$이므로 두 대각선은 수직이 아니다. 직사각형의 대각선이 늘 수직으로 만나는 것은 아니다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b12",
+          "lessonTitle": "평행사변형이 직사각형이 되는 조건",
+          "covers": [],
+          "n": 3,
+          "title": "평행사변형이 직사각형이 되는 조건"
+        },
+        {
+          "kind": "box",
+          "blockId": "b13",
+          "lessonTitle": "평행사변형이 직사각형이 되는 조건",
+          "covers": [
+            "m2-05-07-c7"
+          ],
+          "lines": [
+            "평행사변형에서 한 내각이 직각이거나 대각선 둘이 같은 길이이면 직사각형이 된다. 평행사변형이라는 것이 먼저이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b14",
+          "lessonTitle": "평행사변형이 직사각형이 되는 조건",
+          "covers": [
+            "m2-05-07-c7"
+          ],
+          "markdown": "한 내각이 직각이면 이웃한 두 각의 합이 $180^\\circ$이므로 옆 각도 직각이고, 대각끼리 같으므로 네 각이 다 직각이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b15",
+          "lessonTitle": "평행사변형이 직사각형이 되는 조건",
+          "covers": [
+            "m2-05-07-o4"
+          ],
+          "markdown": "평행사변형 $ABCD$에서 $\\overline{AC}=\\overline{DB}$이면 $\\overline{AB}=\\overline{DC}$이고 $\\overline{BC}$는 공통이므로 $\\triangle ABC\\equiv\\triangle DCB$($\\mathrm{SSS}$ 합동), 곧 $\\angle ABC=\\angle DCB$이다. 이웃한 두 각이므로 합이 $180^\\circ$이고 둘 다 $90^\\circ$이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b16",
+          "lessonTitle": "평행사변형이 직사각형이 되는 조건",
+          "covers": [
+            "m2-05-07-xc13",
+            "m2-05-07-xo18"
+          ],
+          "markdown": "대각선으로 말하면, 대각선 둘이 서로를 반씩 나누고 길이도 같은 사각형은 직사각형이다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b17",
+          "lessonTitle": "평행사변형이 직사각형이 되는 조건",
+          "covers": [
+            "m2-05-07-c7",
+            "m2-05-07-o4",
+            "m2-05-07-xc13"
+          ],
+          "label": "예제 2",
+          "problem": "평행사변형 $ABCD$의 두 대각선의 교점을 $O$라 할 때 $\\overline{OA}=\\overline{OB}=7\\,\\mathrm{cm}$이면 어떤 사각형인지 쓰시오.",
+          "solution": "평행사변형이므로 교점이 대각선을 이등분하여 $\\overline{AC}=2\\times7=14$, $\\overline{BD}=2\\times7=14$이다. 두 대각선의 길이가 같으므로 직사각형이다.\n\n확인 : $\\overline{OA}=\\overline{OB}=\\overline{OC}=\\overline{OD}=7\\,\\mathrm{cm}$이므로 교점에서 네 꼭짓점까지의 거리가 같다는 직사각형의 성질과 맞다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b18",
+          "lessonTitle": "마름모",
+          "covers": [],
+          "n": 4,
+          "title": "마름모"
+        },
+        {
+          "kind": "box",
+          "blockId": "b19",
+          "lessonTitle": "마름모",
+          "covers": [
+            "m2-05-07-c2",
+            "m2-05-07-o1"
+          ],
+          "lines": [
+            "네 변의 길이가 하나같이 같은 사각형이 마름모이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b20",
+          "lessonTitle": "마름모",
+          "covers": [
+            "m2-05-07-xc2"
+          ],
+          "markdown": "두 쌍의 대변의 길이가 각각 같으므로 마름모도 평행사변형에 든다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b21",
+          "lessonTitle": "마름모",
+          "covers": [
+            "m2-05-07-xo2"
+          ],
+          "markdown": "네 각이 모두 직각일 필요는 없다. $\\angle ABC=64^\\circ$인 마름모도 있다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b22",
+          "lessonTitle": "마름모의 성질",
+          "covers": [],
+          "n": 5,
+          "title": "마름모의 성질"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b23",
+          "lessonTitle": "마름모의 성질",
+          "covers": [],
+          "ref": "f2"
+        },
+        {
+          "kind": "box",
+          "blockId": "b24",
+          "lessonTitle": "마름모의 성질",
+          "covers": [
+            "m2-05-07-c5",
+            "m2-05-07-xc4",
+            "m2-05-07-xo4",
+            "m2-05-07-xc10"
+          ],
+          "lines": [
+            "마름모에서는 두 대각선이 직각으로 만나 서로를 이등분한다.",
+            "마름모의 대각선은 꼭짓점의 각을 이등분한다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b25",
+          "lessonTitle": "마름모의 성질",
+          "covers": [
+            "m2-05-07-c5"
+          ],
+          "markdown": "$\\triangle ABD$는 $\\overline{AB}=\\overline{AD}$인 이등변삼각형이므로 밑변 $\\overline{BD}$의 수직이등분선이 꼭지각의 꼭짓점 $A$를 지난다. $\\triangle CBD$도 $\\overline{CB}=\\overline{CD}$이므로 그 직선이 $C$를 지난다. 두 점을 지나는 직선은 하나뿐이므로 그 직선이 바로 대각선 $AC$이고, $\\overline{AC}$는 $\\overline{BD}$를 수직이등분한다. 같은 까닭으로 $\\overline{BD}$도 $\\overline{AC}$를 수직이등분한다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b26",
+          "lessonTitle": "마름모의 성질",
+          "covers": [
+            "m2-05-07-xc9",
+            "m2-05-07-xo11",
+            "m2-05-07-xo16"
+          ],
+          "markdown": "두 대각선은 마름모를 네 직각삼각형으로 나누고, 세 변이 각각 같아 넷은 모두 합동이다. 예를 들어 $\\triangle ABO\\equiv\\triangle CBO$($\\mathrm{SSS}$ 합동)이므로 $\\angle ABO=\\angle CBO$이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b27",
+          "lessonTitle": "마름모의 성질",
+          "covers": [
+            "m2-05-07-o3"
+          ],
+          "markdown": "대각선 둘이 같은 길이까지 되면 대각선이 같은 평행사변형이라 직사각형이 되어 네 각이 모두 직각이어야 한다. 그림의 마름모는 $\\angle ABC=64^\\circ$이므로 두 대각선의 길이는 다르다. 마름모의 대각선은 직각으로 만나 서로를 이등분할 뿐, 길이가 늘 같은 것은 아니다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b28",
+          "lessonTitle": "마름모의 성질",
+          "covers": [
+            "m2-05-07-xc10",
+            "m2-05-07-xc12",
+            "m2-05-07-a3"
+          ],
+          "label": "예제 3",
+          "problem": "그림의 마름모 $ABCD$에서 $\\angle ABC=64^\\circ$일 때 $\\angle BAC$의 크기를 구하시오.",
+          "solution": "$\\overline{AB}=\\overline{BC}$이므로 $\\triangle ABC$는 이등변삼각형이고 $\\angle BAC$는 그 밑각이다. 두 밑각의 합이 $180^\\circ$보다 작으므로 $0^\\circ<\\angle BAC<90^\\circ$이다.\n\n두 밑각이 같으므로 $\\angle BAC=\\frac{180^\\circ-64^\\circ}{2}=58^\\circ$이다.\n\n다른 길로 보면, 대각선 $\\overline{BD}$가 $\\angle B$를 이등분하므로 $\\angle ABO=\\frac{1}{2}\\times64^\\circ=32^\\circ$이고, 두 대각선이 수직이라 $\\triangle ABO$는 $\\angle AOB=90^\\circ$인 직각삼각형이므로 $\\angle BAO=90^\\circ-32^\\circ=58^\\circ$이다. 또 이웃한 두 각의 합이 $180^\\circ$이므로 $\\angle BAD=180^\\circ-64^\\circ=116^\\circ$이고, 대각선 $\\overline{AC}$가 $\\angle A$를 이등분하므로 $\\frac{1}{2}\\times116^\\circ=58^\\circ$이다.\n\n확인 : 범위로 보면 $58^\\circ$는 $0^\\circ<\\angle BAC<90^\\circ$에 든다. 처음 조건으로 보면 $58^\\circ+58^\\circ+64^\\circ=180^\\circ$로 $\\triangle ABC$의 내각의 합이 맞다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b29",
+          "lessonTitle": "평행사변형이 마름모가 되는 조건",
+          "covers": [],
+          "n": 6,
+          "title": "평행사변형이 마름모가 되는 조건"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b30",
+          "lessonTitle": "평행사변형이 마름모가 되는 조건",
+          "covers": [],
+          "ref": "f3"
+        },
+        {
+          "kind": "box",
+          "blockId": "b31",
+          "lessonTitle": "평행사변형이 마름모가 되는 조건",
+          "covers": [
+            "m2-05-07-c8"
+          ],
+          "lines": [
+            "평행사변형은 이웃한 두 변이 같은 길이이거나 두 대각선이 수직이면 마름모가 된다. 평행사변형이라는 것이 먼저이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b32",
+          "lessonTitle": "평행사변형이 마름모가 되는 조건",
+          "covers": [
+            "m2-05-07-c8"
+          ],
+          "markdown": "평행사변형에서 이웃한 두 변이 같은 길이이면 대변끼리도 같으므로 네 변이 다 같다. 평행사변형에서 두 대각선이 수직이면, 서로를 이등분하기도 하므로 $\\overline{AC}$가 $\\overline{BD}$의 수직이등분선이 되어 그 위의 점 $A$에서 $B$, $D$까지의 거리가 같다. 곧 $\\overline{AB}=\\overline{AD}$이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b33",
+          "lessonTitle": "평행사변형이 마름모가 되는 조건",
+          "covers": [
+            "m2-05-07-o5",
+            "m2-05-07-xc19"
+          ],
+          "markdown": "두 대각선이 수직이라는 것만으로는 마름모라고 할 수 없다. 그림의 사각형은 두 대각선이 수직이고 $\\overline{OA}=\\overline{OC}=3\\,\\mathrm{cm}$, $\\overline{OB}=2\\,\\mathrm{cm}$, $\\overline{OD}=4\\,\\mathrm{cm}$이다. $\\overline{OB}\\neq\\overline{OD}$이므로 두 대각선이 서로를 이등분하지 않아 평행사변형이 아니고, 마름모는 평행사변형이므로 이 사각형은 마름모가 아니다. 이 사각형은 $3+3=2+4$이므로 대각선의 길이까지 같은데도 직사각형도 마름모도 아니다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b34",
+          "lessonTitle": "평행사변형이 마름모가 되는 조건",
+          "covers": [
+            "m2-05-07-c8"
+          ],
+          "label": "예제 4",
+          "problem": "평행사변형 $ABCD$에서 $\\angle ABD=\\angle ADB=41^\\circ$일 때, 이 사각형은 어떤 사각형인지 쓰고 $\\angle BAD$의 크기를 구하시오.",
+          "solution": "$\\triangle ABD$에서 두 각이 같으므로 $\\overline{AB}=\\overline{AD}$인 이등변삼각형이다. 이웃한 두 변이 같은 평행사변형이므로 마름모이다.\n\n$\\angle BAD=180^\\circ-41^\\circ-41^\\circ=98^\\circ$이므로 직각이 아니어서 정사각형은 아니다.\n\n확인 : 엇각이므로 $\\angle DBC=\\angle ADB=41^\\circ$, $\\angle ABC=41^\\circ+41^\\circ=82^\\circ$이고 $82^\\circ+98^\\circ=180^\\circ$로 이웃한 두 각의 합이 맞다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b35",
+          "lessonTitle": "마름모의 넓이",
+          "covers": [],
+          "n": 7,
+          "title": "마름모의 넓이"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b36",
+          "lessonTitle": "마름모의 넓이",
+          "covers": [],
+          "ref": "f4"
+        },
+        {
+          "kind": "box",
+          "blockId": "b37",
+          "lessonTitle": "마름모의 넓이",
+          "covers": [
+            "m2-05-07-xc6"
+          ],
+          "lines": [
+            "마름모의 넓이는 두 대각선의 길이를 곱해 $2$로 나눈 값이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b38",
+          "lessonTitle": "마름모의 넓이",
+          "covers": [
+            "m2-05-07-a2"
+          ],
+          "markdown": "두 대각선이 수직이므로, 대각선 $\\overline{BD}$로 나눈 $\\triangle ABD$, $\\triangle CBD$는 밑변이 $\\overline{BD}$이고 높이가 $\\overline{OA}$, $\\overline{OC}$이다. 넓이의 합은 $\\frac{1}{2}\\times\\overline{BD}\\times\\overline{OA}+\\frac{1}{2}\\times\\overline{BD}\\times\\overline{OC}=\\frac{1}{2}\\times\\overline{BD}\\times\\overline{AC}$이다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b39",
+          "lessonTitle": "마름모의 넓이",
+          "covers": [
+            "m2-05-07-xc6"
+          ],
+          "markdown": "그림처럼 대각선이 $\\overline{AC}=12\\,\\mathrm{cm}$, $\\overline{BD}=9\\,\\mathrm{cm}$인 마름모의 넓이는 $\\frac{1}{2}\\times12\\times9=54$, 곧 $54\\,\\mathrm{cm}^2$이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b40",
+          "lessonTitle": "정사각형",
+          "covers": [],
+          "n": 8,
+          "title": "정사각형"
+        },
+        {
+          "kind": "box",
+          "blockId": "b41",
+          "lessonTitle": "정사각형",
+          "covers": [
+            "m2-05-07-c3",
+            "m2-05-07-c11"
+          ],
+          "lines": [
+            "네 변의 길이도 같고 네 내각의 크기도 같은 사각형이 정사각형이다.",
+            "정사각형은 네 각이 직각이므로 직사각형이고 네 변이 같으므로 마름모여서, 두 사각형의 성질을 모두 가진다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b42",
+          "lessonTitle": "정사각형",
+          "covers": [
+            "m2-05-07-xo7"
+          ],
+          "markdown": "정사각형도 네 변이 같으므로 마름모이다. 정사각형이 마름모가 아니라고 하면 틀린다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b43",
+          "lessonTitle": "정사각형의 성질",
+          "covers": [],
+          "n": 9,
+          "title": "정사각형의 성질"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b44",
+          "lessonTitle": "정사각형의 성질",
+          "covers": [],
+          "ref": "f5"
+        },
+        {
+          "kind": "box",
+          "blockId": "b45",
+          "lessonTitle": "정사각형의 성질",
+          "covers": [
+            "m2-05-07-c6"
+          ],
+          "lines": [
+            "정사각형에서는 두 대각선이 같은 길이이고, 직각으로 만나며, 서로를 이등분한다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b46",
+          "lessonTitle": "정사각형의 성질",
+          "covers": [
+            "m2-05-07-c6",
+            "m2-05-07-xo17"
+          ],
+          "markdown": "직사각형의 성질로 두 대각선의 길이가 같고, 마름모의 성질로 직각으로 만나 서로를 이등분한다. 대각선 둘의 길이가 다르다고 하면 틀린다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b47",
+          "lessonTitle": "정사각형의 성질",
+          "covers": [
+            "m2-05-07-xc5"
+          ],
+          "markdown": "마름모처럼 대각선이 꼭짓점의 직각을 이등분하므로 대각선과 변이 이루는 각은 $\\frac{1}{2}\\times90^\\circ=45^\\circ$이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b48",
+          "lessonTitle": "정사각형의 성질",
+          "covers": [
+            "m2-05-07-xc7"
+          ],
+          "markdown": "정사각형도 마름모이므로 넓이를 두 대각선의 길이를 곱해 $2$로 나눠 구할 수도 있다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b49",
+          "lessonTitle": "직사각형이 정사각형이 되는 조건",
+          "covers": [],
+          "n": 10,
+          "title": "직사각형이 정사각형이 되는 조건"
+        },
+        {
+          "kind": "box",
+          "blockId": "b50",
+          "lessonTitle": "직사각형이 정사각형이 되는 조건",
+          "covers": [
+            "m2-05-07-c9"
+          ],
+          "lines": [
+            "직사각형은 이웃한 두 변이 같은 길이이거나 두 대각선이 수직이면 정사각형이 된다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b51",
+          "lessonTitle": "직사각형이 정사각형이 되는 조건",
+          "covers": [
+            "m2-05-07-c9"
+          ],
+          "markdown": "이웃한 두 변이 같으면 대변끼리도 같아 네 변이 다 같고, 두 대각선이 수직이면 직사각형도 평행사변형이므로 마름모가 된다. 어느 쪽이든 직사각형이면서 마름모이다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b52",
+          "lessonTitle": "직사각형이 정사각형이 되는 조건",
+          "covers": [
+            "m2-05-07-a4",
+            "m2-05-07-xc11",
+            "m2-05-07-c9"
+          ],
+          "label": "예제 5",
+          "problem": "평행사변형 $ABCD$의 두 대각선의 교점을 $O$라 할 때 $\\overline{OA}=\\overline{OB}=7\\,\\mathrm{cm}$이고 $\\overline{AB}=\\overline{AD}$이면 어떤 사각형인지 쓰시오.",
+          "solution": "평행사변형의 교점은 두 대각선을 각각 이등분하므로 $\\overline{OA}=\\overline{OB}=7\\,\\mathrm{cm}$이면 두 대각선의 길이가 같아 직사각형이다. 여기에 $\\overline{AB}=\\overline{AD}$이면 직사각형이면서 이웃한 두 변이 같으므로 정사각형이다.\n\n확인 : 정사각형은 두 대각선의 길이가 같고 서로를 이등분하므로 $\\overline{OA}=\\overline{OB}$이고, 네 변이 같으므로 $\\overline{AB}=\\overline{AD}$여서 처음 조건과 맞다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b53",
+          "lessonTitle": "마름모가 정사각형이 되는 조건",
+          "covers": [],
+          "n": 11,
+          "title": "마름모가 정사각형이 되는 조건"
+        },
+        {
+          "kind": "box",
+          "blockId": "b54",
+          "lessonTitle": "마름모가 정사각형이 되는 조건",
+          "covers": [
+            "m2-05-07-c10"
+          ],
+          "lines": [
+            "마름모는 한 내각이 직각이거나 대각선 둘이 같은 길이이면 정사각형이 된다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b55",
+          "lessonTitle": "마름모가 정사각형이 되는 조건",
+          "covers": [
+            "m2-05-07-c10"
+          ],
+          "markdown": "마름모도 평행사변형이므로 한 내각이 직각이거나 대각선 둘이 같은 길이이면 직사각형이 된다. 그래서 마름모이면서 직사각형이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b56",
+          "lessonTitle": "마름모가 정사각형이 되는 조건",
+          "covers": [
+            "m2-05-07-xc11",
+            "m2-05-07-xo14",
+            "m2-05-07-a4"
+          ],
+          "markdown": "직사각형이면서 마름모인 사각형이 바로 정사각형이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b57",
+          "lessonTitle": "마름모가 정사각형이 되는 조건",
+          "covers": [
+            "m2-05-07-xc14",
+            "m2-05-07-xc15",
+            "m2-05-07-xo19",
+            "m2-05-07-xo24"
+          ],
+          "markdown": "대각선만 보고 가를 수도 있다. 서로를 이등분하면 평행사변형, 거기에 길이가 같으면 직사각형, 수직이면 마름모, 길이도 같고 수직이면 정사각형이다. 서로를 수직이등분하면 마름모임을 알 수 있다. 여기에 길이도 같으면 정사각형이고, 길이가 서로 다르면 정사각형이 아니다."
+        }
+      ],
+      "figureRequests": {
+        "f1": "평면 도형. 직사각형 $ABCD$와 두 대각선. 【라벨로 적을 것】 꼭짓점 «$A$»(왼쪽 위), «$B$»(왼쪽 아래), «$C$»(오른쪽 아래), «$D$»(오른쪽 위), 대각선의 교점 «$O$». 각 라벨 하나: $\\angle OBC$(꼭짓점 $B$에서 $\\overline{BD}$와 $\\overline{BC}$ 사이)에 «$34^\\circ$». 【그리기용 수(라벨 없음)】 $A=(0,\\ 5.40)$, $B=(0,\\ 0)$, $C=(8,\\ 0)$, $D=(8,\\ 5.40)$, $O=(4,\\ 2.70)$(대각선과 밑변이 이루는 각이 $34^\\circ$인 모양). 대각선 $\\overline{AC}$, $\\overline{BD}$를 실선으로. 【표시】 네 꼭짓점에 직각 표시. $\\overline{OA}$와 $\\overline{OC}$에 같은 길이 표시(짧은 금 하나씩), $\\overline{OB}$와 $\\overline{OD}$에 그와 다른 같은 길이 표시(짧은 금 둘씩). 두 대각선이 각각 교점에서 반으로 나뉜다는 것만 보이고, 네 조각이 모두 같다는 표시는 하지 않는다(설명에서 밝힐 결론이다). $\\angle OAB$, $\\angle OBA$, $\\angle AOB$에는 라벨도 호도 달지 않는다(묻는 값이다).",
+        "f2": "평면 도형. 마름모 $ABCD$와 두 대각선(마름모를 꼭짓점이 위아래 · 좌우로 오게 놓는다). 【라벨로 적을 것】 꼭짓점 «$A$»(위), «$B$»(왼쪽), «$C$»(아래), «$D$»(오른쪽), 대각선의 교점 «$O$». 각 라벨 하나: $\\angle ABC$(꼭짓점 $B$에서 $\\overline{BA}$와 $\\overline{BC}$ 사이)에 «$64^\\circ$». 【그리기용 수(라벨 없음)】 $A=(0,\\ 3.12)$, $B=(-5,\\ 0)$, $C=(0,\\ -3.12)$, $D=(5,\\ 0)$, $O=(0,\\ 0)$. 대각선 $\\overline{AC}$, $\\overline{BD}$를 실선으로. 【표시】 네 변에 같은 길이 표시(짧은 금 하나씩). $O$에는 직각 표시를 하지 않는다(두 대각선이 수직으로 만난다는 것은 설명에서 밝힐 결론이다). $\\angle BAC$, $\\angle ABO$, $\\angle BAD$에는 라벨도 호도 달지 않는다(묻는 값이다).",
+        "f3": "평면 도형. 두 대각선이 수직으로 만나지만 서로를 이등분하지 않는 사각형 $ABCD$(연 모양). 【라벨로 적을 것】 꼭짓점 «$A$»(왼쪽), «$B$»(위), «$C$»(오른쪽), «$D$»(아래), 대각선의 교점 «$O$». 길이 라벨: $\\overline{OA}$ 옆에 «$3\\,\\mathrm{cm}$», $\\overline{OC}$ 옆에 «$3\\,\\mathrm{cm}$», $\\overline{OB}$ 옆에 «$2\\,\\mathrm{cm}$», $\\overline{OD}$ 옆에 «$4\\,\\mathrm{cm}$». 【그리기용 수(라벨 없음)】 $A=(-3,\\ 0)$, $B=(0,\\ 2)$, $C=(3,\\ 0)$, $D=(0,\\ -4)$, $O=(0,\\ 0)$. 네 변과 두 대각선을 실선으로. 【표시】 $O$에 직각 표시. 그 밖의 라벨 없음.",
+        "f4": "평면 도형. 두 대각선의 길이가 주어진 마름모 $ABCD$. 【라벨로 적을 것】 꼭짓점 «$A$»(위), «$B$»(왼쪽), «$C$»(아래), «$D$»(오른쪽), 대각선의 교점 «$O$». 길이 라벨: 대각선 $\\overline{AC}$ 옆에 «$12\\,\\mathrm{cm}$»(대각선 전체), 대각선 $\\overline{BD}$ 아래에 «$9\\,\\mathrm{cm}$»(대각선 전체). 【그리기용 수(라벨 없음)】 $A=(0,\\ 6)$, $B=(-4.5,\\ 0)$, $C=(0,\\ -6)$, $D=(4.5,\\ 0)$, $O=(0,\\ 0)$. 대각선 $\\overline{BD}$를 굵은 실선, $\\overline{AC}$를 점선으로. $\\triangle ABD$와 $\\triangle CBD$를 서로 다른 옅은 색으로 칠한다. 【표시】 $O$에 직각 표시. 넓이와 $\\overline{OA}$, $\\overline{OC}$의 길이는 적지 않는다.",
+        "f5": "평면 도형. 정사각형 $ABCD$와 두 대각선. 【라벨로 적을 것】 꼭짓점 «$A$»(왼쪽 위), «$B$»(왼쪽 아래), «$C$»(오른쪽 아래), «$D$»(오른쪽 위), 대각선의 교점 «$O$». 【그리기용 수(라벨 없음)】 $A=(0,\\ 4)$, $B=(0,\\ 0)$, $C=(4,\\ 0)$, $D=(4,\\ 4)$, $O=(2,\\ 2)$. 대각선 $\\overline{AC}$, $\\overline{BD}$를 실선으로. 【표시】 네 변에 같은 길이 표시(짧은 금 하나씩), 네 꼭짓점에 직각 표시, $O$에 직각 표시, $\\overline{OA}$, $\\overline{OB}$, $\\overline{OC}$, $\\overline{OD}$에 같은 길이 표시(짧은 금 둘씩), $\\angle BAC$와 $\\angle CAD$에 같은 각 표시(호 하나씩). 각의 수는 적지 않는다."
+      }
+    },
+    "05-08": {
+      "sectionSha256": "ab3550fad94fada11926dc50793a79fcd9701ffca4dbe7ceaa9f9f9c1c615cc9",
+      "uncovered": [
+        {
+          "id": "m2-05-08-c9",
+          "reason": "은행 c9 의 앞 절반 «사각형의 네 변의 중점을 차례로 이으면 언제나 평행사변형»은 07-04 «삼각형의 두 변의 중점을 연결한 선분의 성질»이 있어야 보일 수 있어(원장님 원칙 · 뒤 소단원 금지) 원고에 넣지 않았다. 리드 결정으로 그 증명은 07-04 세 형식에 넣었고(07-04 은행 xc20 · xo20 로 덮음), 여기서는 «뒤에서 본다»는 예고 한 줄만 둔다. 뒤 절반 «직사각형의 중점 → 마름모»만 $\\mathrm{SAS}$ 합동으로 세 형식에 덮었다."
+        }
+      ],
+      "blocks": [
+        {
+          "kind": "head",
+          "blockId": "b1",
+          "lessonTitle": "사다리꼴",
+          "covers": [],
+          "n": 1,
+          "title": "사다리꼴"
+        },
+        {
+          "kind": "box",
+          "blockId": "b2",
+          "lessonTitle": "사다리꼴",
+          "covers": [
+            "m2-05-08-c1",
+            "m2-05-08-xc1"
+          ],
+          "lines": [
+            "마주 보는 변 가운데 평행한 짝이 적어도 한 쌍 있는 사각형이 사다리꼴이다.",
+            "사다리꼴에서 평행한 두 변 가운데 위쪽을 윗변, 아래쪽을 아랫변이라 한다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b3",
+          "lessonTitle": "사다리꼴",
+          "covers": [
+            "m2-05-08-xo2",
+            "m2-05-08-o1",
+            "m2-05-08-c7",
+            "m2-05-08-xc19"
+          ],
+          "markdown": "한 쌍만 평행해도 되고 두 쌍이 다 평행할 필요는 없다. 그래서 두 쌍이 모두 평행한 평행사변형도 사다리꼴에 든다. 사다리꼴의 나머지 한 쌍의 변까지 평행하면 그 사다리꼴은 평행사변형이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b4",
+          "lessonTitle": "등변사다리꼴",
+          "covers": [],
+          "n": 2,
+          "title": "등변사다리꼴"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b5",
+          "lessonTitle": "등변사다리꼴",
+          "covers": [],
+          "ref": "f1"
+        },
+        {
+          "kind": "box",
+          "blockId": "b6",
+          "lessonTitle": "등변사다리꼴",
+          "covers": [
+            "m2-05-08-c2",
+            "m2-05-08-c3",
+            "m2-05-08-c4",
+            "m2-05-08-xo4"
+          ],
+          "lines": [
+            "아랫변 양 끝의 두 각이 크기가 같은 사다리꼴을 따로 등변사다리꼴이라 부른다.",
+            "등변사다리꼴에서 윗변과 아랫변을 뺀 나머지 두 변은 길이가 같다.",
+            "등변사다리꼴은 두 대각선의 길이도 같다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b7",
+          "lessonTitle": "등변사다리꼴",
+          "covers": [
+            "m2-05-08-xc2",
+            "m2-05-08-xo1"
+          ],
+          "markdown": "등변사다리꼴도 한 쌍의 변이 평행하므로 사다리꼴의 한 갈래이다. 앞에서 평행사변형이 되는 조건을 볼 때 본, 한 쌍의 대변만 평행하고 평행하지 않은 두 변의 길이가 같은 사다리꼴도 아랫변 양 끝의 두 각이 $70^\\circ$로 같으므로 등변사다리꼴이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b8",
+          "lessonTitle": "등변사다리꼴",
+          "covers": [
+            "m2-05-08-xc9",
+            "m2-05-08-a1",
+            "m2-05-08-xc4"
+          ],
+          "markdown": "사다리꼴에서는 윗변과 아랫변이 평행하므로, 그 사이에 낀 두 변의 양 끝 각은 각각 합이 $180^\\circ$이다. 평행사변형이 아니어도 그렇다. $\\overline{AD}\\parallel\\overline{BC}$인 사다리꼴 $ABCD$에서 $\\overline{AB}$를 $B$ 너머로 늘이면 $\\angle A$의 동위각이 $\\angle B$와 붙어 평각을 이루므로 $\\angle A+\\angle B=180^\\circ$이고, 같은 까닭으로 $\\angle D+\\angle C=180^\\circ$이다. 등변사다리꼴은 $\\angle B=\\angle C$이므로 $\\angle A=\\angle D$, 곧 윗변 양 끝의 두 각도 크기가 같다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b9",
+          "lessonTitle": "등변사다리꼴",
+          "covers": [
+            "m2-05-08-c3",
+            "m2-05-08-a2",
+            "m2-05-08-xc13"
+          ],
+          "markdown": "나머지 두 변이 같은 까닭: 윗변이 아랫변보다 짧을 때 $A$를 지나 $\\overline{DC}$에 평행한 직선이 $\\overline{BC}$와 만나는 점을 $E$라 한다. $\\overline{AD}\\parallel\\overline{EC}$이고 $\\overline{AE}\\parallel\\overline{DC}$이므로 $\\square AECD$는 평행사변형이고 $\\overline{AE}=\\overline{DC}$이다. $\\overline{AE}\\parallel\\overline{DC}$이므로 동위각이 같아 $\\angle AEB=\\angle C$이고, $\\angle C=\\angle B$이므로 $\\angle AEB=\\angle B$이다. 두 밑각이 같은 $\\triangle ABE$는 이등변삼각형이므로 $\\overline{AB}=\\overline{AE}=\\overline{DC}$이다. 윗변이 아랫변보다 긴 등변사다리꼴은 위아래를 뒤집어 보면 윗변 양 끝의 두 각도 같으므로 같은 길로 두 변의 길이가 같다. 윗변과 아랫변의 길이가 같으면 한 쌍의 대변 $\\overline{AD}$, $\\overline{BC}$가 평행하고 그 길이도 같으므로 평행사변형이고, 대변인 $\\overline{AB}$와 $\\overline{DC}$의 길이가 같다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b10",
+          "lessonTitle": "등변사다리꼴",
+          "covers": [
+            "m2-05-08-c4",
+            "m2-05-08-xc10",
+            "m2-05-08-xo10"
+          ],
+          "markdown": "두 대각선 $\\overline{AC}$, $\\overline{BD}$가 같은 까닭: $\\triangle ABC$와 $\\triangle DCB$에서 $\\overline{AB}=\\overline{DC}$이고 $\\angle B=\\angle C$이며 $\\overline{BC}$는 공통이다. 두 변과 그 끼인각이 같아 $\\triangle ABC\\equiv\\triangle DCB$($\\mathrm{SAS}$ 합동)이므로 $\\overline{AC}=\\overline{DB}$이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b11",
+          "lessonTitle": "등변사다리꼴",
+          "covers": [
+            "m2-05-08-xo26"
+          ],
+          "markdown": "두 대각선이 서로를 이등분하는 사각형은 평행사변형이므로, 사다리꼴의 두 대각선이 서로를 이등분하는 것은 평행사변형일 때뿐이다. 윗변과 아랫변의 길이가 같은 등변사다리꼴은 평행사변형이므로 $\\overline{AB}\\parallel\\overline{DC}$이기도 하여 그 사이에 낀 변 $\\overline{BC}$의 양 끝 각도 합이 $180^\\circ$이고, $\\angle B=\\angle C$이므로 두 각이 모두 $90^\\circ$이다. 평행사변형은 대각끼리 같으므로 네 각이 모두 직각인 직사각형이 되고, 이때는 두 대각선이 서로를 이등분한다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b12",
+          "lessonTitle": "등변사다리꼴",
+          "covers": [
+            "m2-05-08-c2",
+            "m2-05-08-a1",
+            "m2-05-08-c3",
+            "m2-05-08-o2"
+          ],
+          "label": "예제 1",
+          "problem": "그림과 같이 $\\overline{AD}\\parallel\\overline{BC}$인 등변사다리꼴 $ABCD$에서 $\\overline{AD}=5\\,\\mathrm{cm}$, $\\overline{BC}=14\\,\\mathrm{cm}$, $\\angle B=58^\\circ$이다. $A$를 지나 $\\overline{DC}$에 평행한 직선이 $\\overline{BC}$와 만나는 점을 $E$라 할 때, $\\angle C$, $\\angle A$, $\\angle D$의 크기와 $\\overline{BE}$의 길이를 구하시오. 또 두 대각선이 서로를 이등분하는지 판단하시오.",
+          "solution": "아랫변 양 끝의 두 각이 같으므로 $\\angle C=\\angle B=58^\\circ$이다. $\\overline{AB}$, $\\overline{DC}$는 평행한 두 변 사이에 낀 변이므로 $\\angle A=180^\\circ-58^\\circ=122^\\circ$, $\\angle D=180^\\circ-58^\\circ=122^\\circ$이다.\n\n$E$는 $B$와 $C$ 사이에 놓이므로 $0<\\overline{BE}<14$이다. $\\square AECD$는 평행사변형이므로 $\\overline{EC}=\\overline{AD}=5\\,\\mathrm{cm}$이고, $\\overline{BE}=14-5=9$, 곧 $9\\,\\mathrm{cm}$이다.\n\n두 대각선이 서로를 이등분한다면 평행사변형이어서 $\\overline{AD}=\\overline{BC}$여야 하는데 $5\\,\\mathrm{cm}$와 $14\\,\\mathrm{cm}$로 다르다. 따라서 이 등변사다리꼴의 두 대각선은 서로를 이등분하지 않는다. 윗변과 아랫변의 길이가 다른 등변사다리꼴은 모두 그렇다. 길이가 같다고 서로를 반씩 나눈다고 하면 틀린다.\n\n범위 : $0<9<14$로 $E$가 $B$와 $C$ 사이에 놓인다.\n\n확인 : 처음 조건에 다시 넣으면 $58^\\circ+58^\\circ+122^\\circ+122^\\circ=360^\\circ$이고, $9+5=14$로 $\\overline{BC}$의 길이와 맞다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b13",
+          "lessonTitle": "등변사다리꼴",
+          "covers": [
+            "m2-05-08-c4",
+            "m2-05-08-xc9"
+          ],
+          "label": "예제 2",
+          "problem": "$\\overline{AD}\\parallel\\overline{BC}$인 등변사다리꼴 $ABCD$에서 $\\angle A=104^\\circ$이고 $\\overline{AC}=13\\,\\mathrm{cm}$이다. $\\angle C$의 크기와 $\\overline{BD}$의 길이를 구하시오.",
+          "solution": "$\\angle A$와 $\\angle B$는 평행한 두 변 사이에 낀 변의 양 끝 각이므로 $\\angle B=180^\\circ-104^\\circ=76^\\circ$이고, 아랫변 양 끝의 두 각이 같으므로 $\\angle C=\\angle B=76^\\circ$이다.\n\n두 대각선의 길이가 같으므로 $\\overline{BD}=\\overline{AC}=13\\,\\mathrm{cm}$이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b14",
+          "lessonTitle": "여러 가지 사각형 사이의 관계",
+          "covers": [],
+          "n": 3,
+          "title": "여러 가지 사각형 사이의 관계"
+        },
+        {
+          "kind": "box",
+          "blockId": "b15",
+          "lessonTitle": "여러 가지 사각형 사이의 관계",
+          "covers": [
+            "m2-05-08-c5",
+            "m2-05-08-c7"
+          ],
+          "lines": [
+            "직사각형과 마름모는 모두 평행사변형에 들고, 정사각형은 직사각형에도 마름모에도 든다.",
+            "평행사변형도 사다리꼴의 한 종류이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b16",
+          "lessonTitle": "여러 가지 사각형 사이의 관계",
+          "covers": [
+            "m2-05-08-xo9",
+            "m2-05-08-c5"
+          ],
+          "markdown": "직사각형은 네 각이 모두 $90^\\circ$이므로 두 쌍의 대각의 크기가 각각 같아 평행사변형이다. 마름모는 네 변의 길이가 같으므로 두 쌍의 대변의 길이가 각각 같아 평행사변형이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b17",
+          "lessonTitle": "여러 가지 사각형 사이의 관계",
+          "covers": [
+            "m2-05-08-xc14",
+            "m2-05-08-xo14",
+            "m2-05-08-xc7",
+            "m2-05-08-o3",
+            "m2-05-08-xo5"
+          ],
+          "markdown": "평행사변형에 한 내각이 직각이라는 조건을 더하면 직사각형, 이웃한 두 변이 같다는 조건을 더하면 마름모가 된다. 정사각형은 네 각이 직각이라 직사각형에도 들고, 네 변이 같아 마름모에도 든다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b18",
+          "lessonTitle": "여러 가지 사각형 사이의 관계",
+          "covers": [
+            "m2-05-08-xo6",
+            "m2-05-08-xo17"
+          ],
+          "markdown": "거꾸로 네 각이 직각이 아닌 마름모는 정사각형이 아니고, 가로와 세로의 길이가 다른 직사각형은 마름모가 아니다."
+        },
+        {
+          "kind": "steps",
+          "blockId": "b19",
+          "lessonTitle": "여러 가지 사각형 사이의 관계",
+          "covers": [
+            "m2-05-08-c5",
+            "m2-05-08-c7"
+          ],
+          "items": [
+            "정사각형은 직사각형에도, 마름모에도 든다.",
+            "직사각형과 마름모는 평행사변형에 든다.",
+            "평행사변형과 등변사다리꼴은 사다리꼴에 든다."
+          ]
+        },
+        {
+          "kind": "head",
+          "blockId": "b20",
+          "lessonTitle": "여러 가지 사각형의 대각선의 성질",
+          "covers": [],
+          "n": 4,
+          "title": "여러 가지 사각형의 대각선의 성질"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b21",
+          "lessonTitle": "여러 가지 사각형의 대각선의 성질",
+          "covers": [],
+          "ref": "f2"
+        },
+        {
+          "kind": "box",
+          "blockId": "b22",
+          "lessonTitle": "여러 가지 사각형의 대각선의 성질",
+          "covers": [
+            "m2-05-08-c6",
+            "m2-05-08-c8"
+          ],
+          "lines": [
+            "두 대각선이 서로를 이등분하는 사각형은 평행사변형, 직사각형, 마름모, 정사각형이다. 윗변과 아랫변의 길이가 다른 등변사다리꼴은 서로를 이등분하지 않는다.",
+            "직사각형, 정사각형, 등변사다리꼴은 두 대각선의 길이가 같고, 마름모와 정사각형은 두 대각선이 수직이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b23",
+          "lessonTitle": "여러 가지 사각형의 대각선의 성질",
+          "covers": [
+            "m2-05-08-xc18",
+            "m2-05-08-xo25",
+            "m2-05-08-xo15",
+            "m2-05-08-a3"
+          ],
+          "markdown": "두 대각선이 서로를 이등분하면 평행사변형이다. 여기에 대각선이 수직이라는 조건을 더하면 마름모가 되고, 길이가 같다는 조건을 더하면 직사각형이 된다. 길이가 같다는 것으로 알 수 있는 것은 직사각형이라는 데까지이고, 마름모인지는 수직인지를 따로 보아야 한다. 정사각형이 되려면 두 대각선이 길이가 같고 서로를 수직이등분해야 한다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b24",
+          "lessonTitle": "여러 가지 사각형의 대각선의 성질",
+          "covers": [
+            "m2-05-08-xo22"
+          ],
+          "markdown": "길이가 같다는 것만으로는 직사각형이라 할 수 없다. 예제 1 의 등변사다리꼴은 $\\overline{AC}=\\overline{DB}$이지만 $\\angle B=58^\\circ$이므로 직사각형이 아니다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b25",
+          "lessonTitle": "여러 가지 사각형의 대각선의 성질",
+          "covers": [
+            "m2-05-08-a3",
+            "m2-05-08-c6",
+            "m2-05-08-c8"
+          ],
+          "label": "예제 3",
+          "problem": "사각형 $ABCD$의 두 대각선이 점 $O$에서 만나고 $\\overline{OA}=\\overline{OB}=\\overline{OC}=\\overline{OD}=6\\,\\mathrm{cm}$, $\\angle AOB=64^\\circ$이다. 이 사각형은 어떤 사각형인지 쓰시오.",
+          "solution": "$\\overline{OA}=\\overline{OC}$, $\\overline{OB}=\\overline{OD}$이므로 두 대각선이 서로를 이등분하여 평행사변형이다. $\\overline{AC}=\\overline{BD}=6+6=12$로 두 대각선의 길이도 같으므로 직사각형이다.\n\n그런데 $\\angle AOB=64^\\circ$이므로 두 대각선이 수직이 아니어서 마름모가 아니고, 따라서 정사각형도 아니다. 네 조각의 길이가 모두 $6\\,\\mathrm{cm}$로 같다고 정사각형이라 하면 틀린다.\n\n확인 : 직사각형의 두 대각선은 서로를 이등분하므로 $\\frac{1}{2}\\times12=6$로 처음 조건과 맞다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b26",
+          "lessonTitle": "각 변의 중점을 이어 만든 사각형",
+          "covers": [],
+          "n": 5,
+          "title": "각 변의 중점을 이어 만든 사각형"
+        },
+        {
+          "kind": "figure",
+          "blockId": "b27",
+          "lessonTitle": "각 변의 중점을 이어 만든 사각형",
+          "covers": [],
+          "ref": "f3"
+        },
+        {
+          "kind": "box",
+          "blockId": "b28",
+          "lessonTitle": "각 변의 중점을 이어 만든 사각형",
+          "covers": [
+            "m2-05-08-c9"
+          ],
+          "lines": [
+            "직사각형의 네 변의 중점을 차례로 이으면 마름모가 된다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b29",
+          "lessonTitle": "각 변의 중점을 이어 만든 사각형",
+          "covers": [
+            "m2-05-08-c9"
+          ],
+          "markdown": "직사각형 $ABCD$의 네 변의 중점을 $P$, $Q$, $R$, $S$라 하자. $\\triangle APS$와 $\\triangle BPQ$에서 $P$가 중점이므로 $\\overline{AP}=\\overline{BP}$이고, $\\overline{AS}$와 $\\overline{BQ}$는 길이가 같은 $\\overline{AD}$와 $\\overline{BC}$의 절반이므로 같다. 끼인각은 둘 다 직각이므로 $\\mathrm{SAS}$ 합동이다. 나머지 두 귀퉁이도 같은 까닭으로 $\\triangle APS\\equiv\\triangle BPQ\\equiv\\triangle CRQ\\equiv\\triangle DRS$이므로 $\\overline{PS}=\\overline{PQ}=\\overline{RQ}=\\overline{RS}$이고, 네 변이 모두 같으므로 마름모이다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b30",
+          "lessonTitle": "각 변의 중점을 이어 만든 사각형",
+          "covers": [
+            "m2-05-08-o4",
+            "m2-05-08-xc15",
+            "m2-05-08-xo18",
+            "m2-05-08-xc16"
+          ],
+          "label": "예제 4",
+          "problem": "그림의 마름모 $EFGH$에서 $\\angle E=124^\\circ$, $\\angle F=56^\\circ$이고, 네 변의 중점을 $K$, $L$, $M$, $N$이라 하자. $\\angle NKL$의 크기를 구하고, 사각형 $KLMN$이 마름모인지 판단하시오.",
+          "solution": "$\\overline{EK}=\\overline{EN}$인 이등변삼각형에서 $\\angle EKN=\\frac{1}{2}\\times(180^\\circ-124^\\circ)=28^\\circ$이고, 같은 까닭으로 $\\angle FKL=\\frac{1}{2}\\times(180^\\circ-56^\\circ)=62^\\circ$이므로 $\\angle NKL=180^\\circ-28^\\circ-62^\\circ=90^\\circ$이다. 다른 꼭짓점도 같아서 $KLMN$은 네 각이 모두 직각인 직사각형이다. 마름모의 이웃한 두 각은 합이 언제나 $180^\\circ$이므로 어느 마름모에서나 이렇게 직각이 나온다.\n\n$\\overline{KN}=\\overline{KL}$이라면 $\\overline{EK}=\\overline{FK}$, $\\overline{EN}=\\overline{FL}$이므로 $\\triangle EKN$과 $\\triangle FKL$은 세 변이 각각 같아 $\\mathrm{SSS}$ 합동이 되고 $\\angle E=\\angle F$여야 한다. 그런데 $124^\\circ$와 $56^\\circ$로 다르므로 $\\overline{KN}$과 $\\overline{KL}$은 길이가 다르다. 이웃한 두 변이 다르므로 마름모가 아니다.\n\n정사각형은 직사각형이기도 하므로 중점을 이으면 마름모가 되고, 마름모이기도 하므로 위와 같은 까닭으로 네 각이 직각이 된다. 그래서 정사각형의 중점을 이으면 정사각형이 되고, 이것도 마름모이다. 따라서 마름모의 중점을 이으면 마름모가 된다는 말은 정사각형이 아닌 마름모에서 틀린다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b31",
+          "lessonTitle": "각 변의 중점을 이어 만든 사각형",
+          "covers": [],
+          "markdown": "직사각형이나 마름모가 아닌 일반 사각형의 네 변의 중점을 차례로 이은 사각형이 늘 평행사변형이 되는지는, 뒤에서 삼각형의 두 변의 중점을 잇는 선분의 성질을 배운 뒤에 그 까닭과 함께 본다."
+        }
+      ],
+      "figureRequests": {
+        "f1": "평면 도형. $\\overline{AD}\\parallel\\overline{BC}$, $\\overline{AD}<\\overline{BC}$인 등변사다리꼴 $ABCD$. 【라벨로 적을 것】 꼭짓점 «$A$»(왼쪽 위), «$B$»(왼쪽 아래), «$C$»(오른쪽 아래), «$D$»(오른쪽 위), $\\overline{BC}$ 위의 점 «$E$», 두 대각선의 교점 «$O$». 변 라벨: $\\overline{AD}$ 위에 «$5\\,\\mathrm{cm}$», $\\overline{BC}$ 아래에 «$14\\,\\mathrm{cm}$». 각 라벨: $\\angle ABC$(꼭짓점 $B$에서 $\\overline{BA}$와 $\\overline{BC}$ 사이)에 «$58^\\circ$». 【그리기용 수(라벨 없음)】 $B=(0,\\ 0)$, $C=(14,\\ 0)$, $A=(4.5,\\ 7.2)$, $D=(9.5,\\ 7.2)$, $E=(9,\\ 0)$, $O=(7,\\ 5.31)$. 네 변은 실선. 선분 $\\overline{AE}$는 점선($\\overline{DC}$와 평행). 대각선 $\\overline{AC}$, $\\overline{BD}$는 가는 실선. 【표시】 평행 표시: $\\overline{AD}$와 $\\overline{BC}$에 화살촉 하나씩, $\\overline{AE}$와 $\\overline{DC}$에 화살촉 둘씩. 각 호는 $\\angle ABC$ 하나만. $\\angle A$, $\\angle C$, $\\angle D$, $\\angle AEB$의 크기와 $\\overline{AB}$, $\\overline{DC}$, $\\overline{AE}$, $\\overline{BE}$, $\\overline{EC}$, $\\overline{AC}$, $\\overline{BD}$의 길이는 적지 않고, 같은 길이 · 같은 각 표시도 하지 않는다(묻는 값이다).",
+        "f2": "평면 도형 넷을 가로로 나란히. 칸 이름 «평행사변형», «직사각형», «마름모», «정사각형»을 각 도형 아래에 적는다. 꼭짓점 이름 · 수 라벨은 적지 않는다. 네 칸 모두 두 대각선을 실선으로 긋는다. 【그리기용 수(라벨 없음)】 평행사변형: $(0,\\ 0)$, $(6,\\ 0)$, $(8,\\ 3.5)$, $(2,\\ 3.5)$ — 두 대각선의 길이가 다르고 수직이 아닌 모양. 직사각형: $(0,\\ 0)$, $(6,\\ 0)$, $(6,\\ 3.5)$, $(0,\\ 3.5)$. 마름모: $(3,\\ 0)$, $(6,\\ 2)$, $(3,\\ 4)$, $(0,\\ 2)$ — 두 대각선의 길이가 $6$과 $4$로 다른 모양. 정사각형: $(0,\\ 0)$, $(4,\\ 0)$, $(4,\\ 4)$, $(0,\\ 4)$. 네 칸의 축척은 같게. 【표시】 대각선의 교점에서 나뉜 네 조각에 같은 길이 표시: 평행사변형 · 마름모는 한 대각선의 두 조각에 금 하나씩, 다른 대각선의 두 조각에 금 둘씩. 직사각형 · 정사각형은 네 조각 모두 금 하나씩. 마름모 · 정사각형은 교점에 직각 표시. 그 밖의 라벨 없음.",
+        "f3": "평면 도형 둘을 가로로 나란히. 왼쪽 칸 이름 «직사각형», 오른쪽 칸 이름 «마름모». 【라벨로 적을 것】 왼쪽: 꼭짓점 «$A$»(왼쪽 위), «$B$»(왼쪽 아래), «$C$»(오른쪽 아래), «$D$»(오른쪽 위), 변의 중점 «$P$»($\\overline{AB}$), «$Q$»($\\overline{BC}$), «$R$»($\\overline{CD}$), «$S$»($\\overline{DA}$). 오른쪽: 꼭짓점 «$E$»(왼쪽 위), «$F$»(왼쪽 아래), «$G$»(오른쪽 아래), «$H$»(오른쪽 위), 변의 중점 «$K$»($\\overline{EF}$), «$L$»($\\overline{FG}$), «$M$»($\\overline{GH}$), «$N$»($\\overline{HE}$). 각 라벨: $\\angle E$에 «$124^\\circ$», $\\angle F$에 «$56^\\circ$». 【그리기용 수(라벨 없음)】 왼쪽: $A=(0,\\ 5)$, $B=(0,\\ 0)$, $C=(8,\\ 0)$, $D=(8,\\ 5)$, $P=(0,\\ 2.5)$, $Q=(4,\\ 0)$, $R=(8,\\ 2.5)$, $S=(4,\\ 5)$. 오른쪽: $F=(0,\\ 0)$, $G=(6,\\ 0)$, $E=(3.36,\\ 4.97)$, $H=(9.36,\\ 4.97)$, $K=(1.68,\\ 2.49)$, $L=(3,\\ 0)$, $M=(7.68,\\ 2.49)$, $N=(6.36,\\ 4.97)$. 바깥 사각형은 실선, 중점을 차례로 이은 사각형 $PQRS$, $KLMN$은 굵은 실선. 두 칸의 축척은 같게. 【표시】 왼쪽: 네 꼭짓점에 직각 표시. $\\overline{AB}$와 $\\overline{DC}$의 반쪽 넷에 금 하나씩, $\\overline{AD}$와 $\\overline{BC}$의 반쪽 넷에 금 둘씩. 오른쪽: 여덟 반쪽 모두 금 하나씩. $PQRS$, $KLMN$의 변 길이 · 각의 크기 · 직각 표시는 적지 않는다(묻는 값이다)."
+      }
+    },
+    "05-09": {
+      "sectionSha256": "433a27b57c09e6b0cbe1c91a6574a4452ba6ddb84479b0e62a5cedde6cda6af5",
+      "blocks": [
+        {
+          "kind": "head",
+          "blockId": "b1",
+          "lessonTitle": "삼각형의 넓이",
+          "covers": [],
+          "n": 1,
+          "title": "삼각형의 넓이"
+        },
+        {
+          "kind": "box",
+          "blockId": "b2",
+          "lessonTitle": "삼각형의 넓이",
+          "covers": [
+            "m2-05-09-c2"
+          ],
+          "lines": [
+            "삼각형의 넓이는 밑변의 길이와 높이를 곱한 값의 절반이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b3",
+          "lessonTitle": "삼각형의 넓이",
+          "covers": [
+            "m2-05-09-xc2"
+          ],
+          "markdown": "삼각형의 한 변을 밑변으로 고르면, 그 변을 품은 직선에 마주 보는 꼭짓점에서 수직으로 그은 선분의 길이가 높이이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b4",
+          "lessonTitle": "삼각형의 넓이",
+          "covers": [
+            "m2-05-09-a1",
+            "m2-05-09-xc8",
+            "m2-05-09-xo4"
+          ],
+          "markdown": "평행사변형은 대각선 하나로 합동인 두 삼각형으로 나뉘므로, 두 삼각형은 넓이가 같고 각각 평행사변형의 절반이다. 어느 삼각형이든 이런 평행사변형을 만들 수 있다. $\\triangle ABC$에서 $A$를 지나 $\\overline{BC}$에 평행한 직선과 $C$를 지나 $\\overline{AB}$에 평행한 직선을 그어 두 직선이 만나는 점을 $D$라 하면, 사각형 $ABCD$는 두 쌍의 대변이 평행하므로 평행사변형이다. 밑변은 $\\overline{BC}$ 그대로이고, 높이도 $A$에서 직선 $BC$까지의 거리로 $\\triangle ABC$와 같다. 대각선 $AC$가 이 평행사변형을 합동인 두 삼각형으로 나누므로 $\\triangle ABC$의 넓이는 그 절반이다. 삼각형은 밑변과 높이가 같은 평행사변형의 절반이므로 넓이의 공식에 절반이 붙는다."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b5",
+          "lessonTitle": "삼각형의 넓이",
+          "covers": [],
+          "ref": "f1"
+        },
+        {
+          "kind": "example",
+          "blockId": "b6",
+          "lessonTitle": "삼각형의 넓이",
+          "covers": [
+            "m2-05-09-c2",
+            "m2-05-09-a1"
+          ],
+          "label": "예제 1",
+          "problem": "밑변 $\\overline{BC}$의 길이가 $13\\,\\mathrm{cm}$이고 높이가 $6\\,\\mathrm{cm}$인 평행사변형 $ABCD$에서 대각선 $AC$로 나눈 $\\triangle ABC$의 넓이를 두 가지 방법으로 구하시오.",
+          "solution": "평행사변형의 넓이는 밑변의 길이와 높이의 곱이므로 $13\\times6=78$, 곧 $78\\,\\mathrm{cm}^2$이다. 대각선 $AC$는 평행사변형을 합동인 두 삼각형 $\\triangle ABC$, $\\triangle CDA$로 나누므로 $\\triangle ABC$의 넓이는 그 절반인 $39\\,\\mathrm{cm}^2$이다. $\\triangle ABC$의 밑변은 $\\overline{BC}$이고 높이는 평행사변형과 같은 $6\\,\\mathrm{cm}$이므로, 공식으로 구해도 $\\frac{1}{2}\\times13\\times6=39$로 같다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b7",
+          "lessonTitle": "평행선과 삼각형의 넓이",
+          "covers": [],
+          "n": 2,
+          "title": "평행선과 삼각형의 넓이"
+        },
+        {
+          "kind": "box",
+          "blockId": "b8",
+          "lessonTitle": "평행선과 삼각형의 넓이",
+          "covers": [
+            "m2-05-09-c1",
+            "m2-05-09-c3",
+            "m2-05-09-c6"
+          ],
+          "lines": [
+            "평행한 두 직선 사이에 수선을 그어 잰 거리는 위치와 관계없이 일정하다.",
+            "평행한 두 직선 사이에서 밑변이 공통인 두 삼각형은 높이가 같으므로 넓이가 같다.",
+            "밑변은 그대로 두고 꼭짓점을 밑변과 평행한 직선 위에서 옮기면 삼각형의 넓이는 변하지 않는다."
+          ]
+        },
+        {
+          "kind": "figure",
+          "blockId": "b9",
+          "lessonTitle": "평행선과 삼각형의 넓이",
+          "covers": [],
+          "ref": "f2"
+        },
+        {
+          "kind": "text",
+          "blockId": "b10",
+          "lessonTitle": "평행선과 삼각형의 넓이",
+          "covers": [
+            "m2-05-09-c1",
+            "m2-05-09-xc1",
+            "m2-05-09-xo1"
+          ],
+          "markdown": "두 직선 $l$과 $m$이 평행할 때, $l$ 위의 한 점에서 $m$에 수직인 선분을 그어 잰 길이가 두 직선 사이의 거리이다. 재는 점을 $l$ 위 어디로 옮겨도 이 길이는 달라지지 않는다."
+        },
+        {
+          "kind": "text",
+          "blockId": "b11",
+          "lessonTitle": "평행선과 삼각형의 넓이",
+          "covers": [
+            "m2-05-09-c3",
+            "m2-05-09-o4",
+            "m2-05-09-xc5",
+            "m2-05-09-o1"
+          ],
+          "markdown": "그림에서 $\\overline{BC}=8\\,\\mathrm{cm}$인 $\\triangle ABC$와 $\\triangle DBC$는 둘 다 $\\overline{BC}$를 밑변으로 쓰고, 높이는 꼭짓점 $A$, $D$에서 직선 $m$까지 수직으로 잰 거리이다. 두 꼭짓점이 모두 $l$ 위에 있으므로 높이는 $l$과 $m$ 사이의 거리로 같다. 밑변의 길이도 높이도 서로 같으니 $\\triangle ABC$와 $\\triangle DBC$의 넓이는 같다. $l$ 위의 어느 점을 꼭짓점으로 잡아도 마찬가지이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b12",
+          "lessonTitle": "평행선과 삼각형의 넓이",
+          "covers": [
+            "m2-05-09-o2",
+            "m2-05-09-xc4",
+            "m2-05-09-xo9"
+          ],
+          "markdown": "$\\triangle DBC$는 꼭짓점 $C$의 각이 둔각이라서, $D$에서 직선 $m$에 그은 수선이 변 $BC$의 연장선 위에 떨어진다. 이처럼 높이가 삼각형 밖에 그어지기도 한다. 두 삼각형은 모양이 달라 합동이 아니지만 넓이는 같다. 합동인 두 삼각형은 넓이가 같지만, 넓이가 같다고 합동인 것은 아니다. 밑변과 높이만 같으면 모양이 달라도 넓이가 같다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b13",
+          "lessonTitle": "평행선과 삼각형의 넓이",
+          "covers": [
+            "m2-05-09-xo24",
+            "m2-05-09-c6"
+          ],
+          "markdown": "꼭짓점 $A$를 $l$을 따라 멀리 옮겨 삼각형이 길쭉해져도, 높이는 $l$과 $m$ 사이의 거리 그대로이므로 넓이는 커지지 않는다. 모양을 바꾸면서 넓이를 지키는 방법이다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b14",
+          "lessonTitle": "평행선과 삼각형의 넓이",
+          "covers": [
+            "m2-05-09-a3"
+          ],
+          "label": "예제 2",
+          "problem": "그림에서 $\\overline{BC}=8\\,\\mathrm{cm}$이고 $\\triangle ABC$의 넓이가 $44\\,\\mathrm{cm}^2$일 때, 직선 $BC$에 대해 $A$와 같은 쪽에 있는 점 $P$로 $\\triangle PBC$의 넓이가 $44\\,\\mathrm{cm}^2$가 되게 하려면 $P$를 어디에 잡아야 하는지 구하시오.",
+          "solution": "$P$에서 직선 $BC$까지의 거리를 $h\\,\\mathrm{cm}$라 하면, 거리는 양수이므로 $h>0$이다. $\\triangle PBC$의 넓이로 식을 세우면 $\\frac{1}{2}\\times8\\times h=44$, 곧 $4h=44$이므로 $h=11$이다. $\\triangle ABC$도 밑변이 같고 넓이가 같으므로 $A$에서 직선 $BC$까지의 거리도 $11\\,\\mathrm{cm}$이다. 따라서 $P$는 $A$처럼 직선 $BC$에서 $11\\,\\mathrm{cm}$ 떨어진 곳, 곧 $A$를 지나고 직선 $BC$에 평행한 직선 위에 있어야 한다. 그림의 직선 $l$이 그 직선이다.\n\n확인: 먼저 범위를 보면 $h=11$은 $h>0$에 든다. 다음으로 처음 조건에 넣으면 $\\frac{1}{2}\\times8\\times11=44$이므로 넓이가 $44\\,\\mathrm{cm}^2$로 맞다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b15",
+          "lessonTitle": "평행선과 삼각형의 넓이",
+          "covers": [
+            "m2-05-09-a3",
+            "m2-05-09-xo22"
+          ],
+          "markdown": "이런 점 $P$는 한 점이 아니라 $l$ 위의 모든 점이다. $A$가 아닌 이런 점 $P$가 $l$ 위에 있는 까닭: $A$와 $P$에서 직선 $BC$에 그은 두 수선은 둘 다 직선 $BC$에 수직이므로 평행하고 길이도 같다. 두 수선의 양 끝을 이은 사각형은 한 쌍의 대변이 평행하고 그 길이도 같으므로 평행사변형이고, 따라서 직선 $AP$는 직선 $BC$와 평행하다. 곧 $A$를 지나는 평행선 $l$이다. 넓이가 같고 밑변을 같이 쓰는 두 삼각형이라도 남은 꼭짓점이 같은 점일 필요는 없다. 다만 $A$와 같은 쪽이라는 조건이 있어야 한다. 반대쪽이면 $m$ 아래로 $11\\,\\mathrm{cm}$ 떨어진 평행선 위의 점도 넓이가 같다. 그래서 밑변을 같이 쓰고 넓이가 같은 두 삼각형의 남은 꼭짓점이 서로 다르고 밑변에 대해 같은 쪽에 있으면, 두 꼭짓점을 이은 직선은 밑변과 평행하다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b16",
+          "lessonTitle": "높이가 같은 두 삼각형의 넓이의 비",
+          "covers": [],
+          "n": 3,
+          "title": "높이가 같은 두 삼각형의 넓이의 비"
+        },
+        {
+          "kind": "box",
+          "blockId": "b17",
+          "lessonTitle": "높이가 같은 두 삼각형의 넓이의 비",
+          "covers": [
+            "m2-05-09-c4"
+          ],
+          "lines": [
+            "두 삼각형의 높이가 같다면, 넓이를 견준 비는 밑변의 길이를 견준 비 그대로이다."
+          ]
+        },
+        {
+          "kind": "figure",
+          "blockId": "b18",
+          "lessonTitle": "높이가 같은 두 삼각형의 넓이의 비",
+          "covers": [],
+          "ref": "f3"
+        },
+        {
+          "kind": "text",
+          "blockId": "b19",
+          "lessonTitle": "높이가 같은 두 삼각형의 넓이의 비",
+          "covers": [
+            "m2-05-09-c4",
+            "m2-05-09-xc10"
+          ],
+          "markdown": "$\\triangle ABC$의 변 $BC$ 위의 점 $D$에 대하여 $\\triangle ABD$와 $\\triangle ADC$는 꼭짓점 $A$에서 직선 $BC$까지의 거리를 높이로 함께 쓴다. 높이가 같으면 삼각형의 넓이는 밑변의 길이에만 따라 달라지고, 밑변이 몇 배가 되면 넓이도 그만큼 배가 된다. 그래서 두 삼각형의 넓이의 비는 두 밑변의 길이의 비와 같다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b20",
+          "lessonTitle": "높이가 같은 두 삼각형의 넓이의 비",
+          "covers": [
+            "m2-05-09-o3"
+          ],
+          "markdown": "넓이를 견준다고 길이의 비를 제곱하여 $4^2:7^2=16:49$로 나누지 않는다. 높이가 같으면 넓이의 비는 밑변의 비 그대로이다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b21",
+          "lessonTitle": "높이가 같은 두 삼각형의 넓이의 비",
+          "covers": [
+            "m2-05-09-c4"
+          ],
+          "label": "예제 3",
+          "problem": "그림에서 $\\overline{BD}=4\\,\\mathrm{cm}$, $\\overline{DC}=7\\,\\mathrm{cm}$이고 $\\triangle ABC$의 넓이가 $77\\,\\mathrm{cm}^2$일 때, $\\triangle ABD$와 $\\triangle ADC$의 넓이를 각각 구하시오.",
+          "solution": "$\\overline{BC}$는 $4+7=11$이고 두 삼각형은 높이가 같으므로 $\\triangle ABD:\\triangle ADC=4:7$이다. 따라서 $\\triangle ABD$는 전체의 $\\frac{4}{11}$, $\\triangle ADC$는 전체의 $\\frac{7}{11}$이므로 $77\\times\\frac{4}{11}=28$, $77\\times\\frac{7}{11}=49$이다. $\\triangle ABD$는 $28\\,\\mathrm{cm}^2$, $\\triangle ADC$는 $49\\,\\mathrm{cm}^2$이다.\n\n확인: 처음 조건으로 보면 $28+49=77$이고 $28:49=4:7$이다."
+        },
+        {
+          "kind": "text",
+          "blockId": "b22",
+          "lessonTitle": "높이가 같은 두 삼각형의 넓이의 비",
+          "covers": [
+            "m2-05-09-xc9",
+            "m2-05-09-xo11",
+            "m2-05-09-xc21",
+            "m2-05-09-xc7"
+          ],
+          "markdown": "$D$가 $\\overline{BC}$의 중점이면 밑변의 길이가 같으므로 두 삼각형의 넓이가 같다. 꼭짓점과 마주 보는 변의 중점을 이은 선분이 넓이를 반씩 나눈다. $\\overline{BC}$를 $3$등분하는 두 점과 $A$를 이으면 넓이가 같은 삼각형이 $3$개 생기고, 높이는 그대로 두고 밑변을 $2$배로 늘리면 넓이도 $2$배가 된다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b23",
+          "lessonTitle": "높이가 같은 두 삼각형의 넓이의 비",
+          "covers": [
+            "m2-05-09-a2",
+            "m2-05-09-xo7"
+          ],
+          "markdown": "밑변의 비가 넓이의 비가 되는 것은 높이가 같을 때만이다. 밑변이 $4\\,\\mathrm{cm}$이고 높이가 $14\\,\\mathrm{cm}$인 삼각형의 넓이는 $\\frac{1}{2}\\times4\\times14=28$이고, 밑변이 $7\\,\\mathrm{cm}$이고 높이가 $8\\,\\mathrm{cm}$인 삼각형의 넓이는 $\\frac{1}{2}\\times7\\times8=28$이다. 밑변의 비는 $4:7$이지만 넓이의 비는 $1:1$이다. 밑변이 길어도 높이가 짧으면 넓이가 작아질 수 있으므로, 높이가 서로 다를 때는 높이까지 견주어야 한다. 넓이가 같은 두 삼각형이라도 밑변의 길이가 다를 수 있다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b24",
+          "lessonTitle": "높이가 같은 두 삼각형의 넓이의 비",
+          "covers": [
+            "m2-05-09-xc15",
+            "m2-05-09-xo14",
+            "m2-05-09-xc6",
+            "m2-05-09-xo5"
+          ],
+          "markdown": "거꾸로 밑변을 같이 쓰는 두 삼각형은 넓이의 비가 높이의 비와 같다. 높이가 $2$배이면 넓이도 $2$배이고, 높이를 절반으로 줄이면 넓이도 절반으로 준다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b25",
+          "lessonTitle": "높이가 같은 두 삼각형의 넓이의 비",
+          "covers": [
+            "m2-05-09-c4"
+          ],
+          "label": "예제 4",
+          "problem": "$\\triangle ABC$의 변 $BC$ 위의 점 $D$에 대하여 $\\overline{BD}=(3x-4)\\,\\mathrm{cm}$, $\\overline{DC}=(x+6)\\,\\mathrm{cm}$이고 $\\triangle ABD$와 $\\triangle ADC$의 넓이가 같을 때, $x$의 값을 구하시오.",
+          "solution": "길이는 양수이므로 $3x-4>0$, $x+6>0$, 곧 $x>\\frac{4}{3}$이다. 두 삼각형은 높이가 같으므로 넓이가 같으려면 밑변의 길이가 같아야 한다. 따라서 $3x-4=x+6$, 곧 $x=5$이다.\n\n확인: 범위와 함께 보면 $x=5$는 $x>\\frac{4}{3}$에 든다. 처음 조건에 넣으면 $3\\times5-4=11$, $5+6=11$이므로 $\\overline{BD}=\\overline{DC}=11$이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b26",
+          "lessonTitle": "사다리꼴에서 넓이가 같은 삼각형",
+          "covers": [],
+          "n": 4,
+          "title": "사다리꼴에서 넓이가 같은 삼각형"
+        },
+        {
+          "kind": "box",
+          "blockId": "b27",
+          "lessonTitle": "사다리꼴에서 넓이가 같은 삼각형",
+          "covers": [
+            "m2-05-09-c5"
+          ],
+          "lines": [
+            "사다리꼴의 두 대각선이 만드는 네 삼각형 가운데, 윗변과 아랫변을 뺀 두 변에 붙은 양옆의 두 삼각형은 넓이가 같다."
+          ]
+        },
+        {
+          "kind": "figure",
+          "blockId": "b28",
+          "lessonTitle": "사다리꼴에서 넓이가 같은 삼각형",
+          "covers": [],
+          "ref": "f4"
+        },
+        {
+          "kind": "text",
+          "blockId": "b29",
+          "lessonTitle": "사다리꼴에서 넓이가 같은 삼각형",
+          "covers": [
+            "m2-05-09-c5",
+            "m2-05-09-xc11",
+            "m2-05-09-xo10",
+            "m2-05-09-xc12",
+            "m2-05-09-xo16"
+          ],
+          "markdown": "$\\overline{AD}\\parallel\\overline{BC}$인 사다리꼴 $ABCD$의 두 대각선의 교점을 $O$라 하자. $\\triangle ABC$와 $\\triangle DBC$는 밑변 $\\overline{BC}$를 함께 쓰고, 꼭짓점 $A$, $D$가 $\\overline{BC}$와 평행한 직선 $AD$ 위에 있으므로 높이가 같다. 그래서 두 삼각형의 넓이가 같다. 두 삼각형에 함께 들어 있는 $\\triangle OBC$를 각각 빼면 남은 $\\triangle ABO$와 $\\triangle DCO$의 넓이도 같다. 이 두 삼각형이 윗변과 아랫변을 뺀 두 변 $\\overline{AB}$, $\\overline{DC}$에 붙은 양옆의 두 삼각형이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b30",
+          "lessonTitle": "사다리꼴에서 넓이가 같은 삼각형",
+          "covers": [
+            "m2-05-09-xc17"
+          ],
+          "markdown": "윗변 $\\overline{AD}$를 밑변으로 쓰는 $\\triangle ABD$와 $\\triangle ACD$도 높이가 사다리꼴의 높이로 같으므로 넓이가 같다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b31",
+          "lessonTitle": "사다리꼴에서 넓이가 같은 삼각형",
+          "covers": [
+            "m2-05-09-c5"
+          ],
+          "label": "예제 5",
+          "problem": "그림의 사다리꼴에서 $\\triangle ABC$의 넓이가 $75\\,\\mathrm{cm}^2$이고 $\\triangle OBC$의 넓이가 $45\\,\\mathrm{cm}^2$일 때, $\\triangle DCO$의 넓이를 구하시오.",
+          "solution": "$\\triangle DBC$는 $\\triangle ABC$와 넓이가 같으므로 $75\\,\\mathrm{cm}^2$이다. 여기서 $\\triangle OBC$를 빼면 $75-45=30$이므로 $\\triangle DCO$는 $30\\,\\mathrm{cm}^2$이다.\n\n확인: 처음 조건으로 보면 $30+45=75$이므로 $\\triangle DBC$의 넓이와 맞다. $\\triangle ABO$도 $75-45=30$이므로 양옆의 두 삼각형의 넓이가 같다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b32",
+          "lessonTitle": "사각형과 넓이가 같은 삼각형",
+          "covers": [],
+          "n": 5,
+          "title": "사각형과 넓이가 같은 삼각형"
+        },
+        {
+          "kind": "box",
+          "blockId": "b33",
+          "lessonTitle": "사각형과 넓이가 같은 삼각형",
+          "covers": [
+            "m2-05-09-c7"
+          ],
+          "lines": [
+            "볼록한 사각형 $ABCD$에서 $D$를 지나고 대각선 $AC$에 평행한 직선이 변 $BC$를 $C$ 쪽으로 늘인 직선과 만나는 점을 $E$라 하면, 사각형과 넓이가 같은 도형은 $\\triangle ABE$이다."
+          ]
+        },
+        {
+          "kind": "figure",
+          "blockId": "b34",
+          "lessonTitle": "사각형과 넓이가 같은 삼각형",
+          "covers": [],
+          "ref": "f5"
+        },
+        {
+          "kind": "text",
+          "blockId": "b35",
+          "lessonTitle": "사각형과 넓이가 같은 삼각형",
+          "covers": [
+            "m2-05-09-c7",
+            "m2-05-09-xc16",
+            "m2-05-09-xo18"
+          ],
+          "markdown": "$\\triangle ACD$와 $\\triangle ACE$는 밑변 $\\overline{AC}$를 함께 쓰고, 꼭짓점 $D$, $E$가 $\\overline{AC}$에 평행한 직선 위에 있으므로 높이가 같다. 그래서 두 삼각형의 넓이가 같다. 여기에 $\\triangle ABC$를 각각 더하면 $\\square ABCD$와 $\\triangle ABE$의 넓이가 같아진다. 꼭짓점 $D$를 대각선 $AC$에 평행한 직선을 따라 직선 $BC$ 위까지 옮긴 셈이다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b36",
+          "lessonTitle": "사각형과 넓이가 같은 삼각형",
+          "covers": [
+            "m2-05-09-c7"
+          ],
+          "label": "예제 6",
+          "problem": "그림에서 $\\overline{BC}=9\\,\\mathrm{cm}$, $\\overline{CE}=5\\,\\mathrm{cm}$이고 점 $A$에서 직선 $BC$까지의 거리가 $6\\,\\mathrm{cm}$일 때, $\\square ABCD$의 넓이를 구하시오.",
+          "solution": "$\\square ABCD$는 $\\triangle ABE$와 넓이가 같다. $\\overline{BE}$는 $9+5=14$이고 높이가 $6\\,\\mathrm{cm}$이므로 $\\frac{1}{2}\\times14\\times6=42$, 곧 $42\\,\\mathrm{cm}^2$이다.\n\n확인: $\\square ABCD$를 대각선 $AC$로 나누면 $\\triangle ABC$는 $\\frac{1}{2}\\times9\\times6=27$이고, $\\triangle ACD$는 $\\triangle ACE$와 넓이가 같아 $\\frac{1}{2}\\times5\\times6=15$이다. 더하면 $27+15=42$로 같은 값이다."
+        }
+      ],
+      "figureRequests": {
+        "f1": "평면 도형. 평행사변형 $ABCD$와 대각선 $AC$, 꼭짓점 $A$에서 변 $BC$에 내린 수선. 【라벨로 적을 것】 꼭짓점 «$A$»(왼쪽 위), «$B$»(왼쪽 아래), «$C$»(오른쪽 아래), «$D$»(오른쪽 위), 수선의 발 «$H$»(아래), 변 $BC$ 아래에 «$13\\,\\mathrm{cm}$», 선분 $AH$ 옆에 «$6\\,\\mathrm{cm}$». 【그리기용 수(라벨 없음)】 $B=(0,\\ 0)$, $C=(13,\\ 0)$, $D=(16,\\ 6)$, $A=(3,\\ 6)$, $H=(3,\\ 0)$. 네 변과 대각선 $\\overline{AC}$는 실선, $\\overline{AH}$는 점선. 【표시】 $H$에 직각 표시. $\\overline{AD}$와 $\\overline{BC}$에 평행 표시(화살표 하나씩), $\\overline{AB}$와 $\\overline{DC}$에 평행 표시(화살표 둘씩). 넓이의 수는 적지 않는다. 색칠은 하지 않는다.",
+        "f2": "평면 도형. 평행한 두 직선과 밑변을 함께 쓰는 두 삼각형. 【라벨로 적을 것】 위 직선의 이름 «$l$»(오른쪽 끝), 아래 직선의 이름 «$m$»(오른쪽 끝), $l$ 위의 점 «$A$», «$D$», $m$ 위의 점 «$B$», «$C$», 변 $BC$ 아래에 «$8\\,\\mathrm{cm}$». 【그리기용 수(라벨 없음)】 $m$은 $y=0$, $l$은 $y=11$인 가로 직선($x$는 $-2$에서 $14$까지). $B=(0,\\ 0)$, $C=(8,\\ 0)$, $A=(2,\\ 11)$, $D=(11,\\ 11)$. $\\triangle ABC$와 $\\triangle DBC$는 실선(두 삼각형의 선 색을 다르게). $A$에서 $m$에 내린 수선(발 $(2,\\ 0)$)과 $D$에서 $m$에 내린 수선(발 $(11,\\ 0)$)은 점선. $D$에서 내린 수선의 발은 변 $BC$ 밖, $C$의 오른쪽에 있다. 【표시】 $l$과 $m$에 평행 표시(화살표 하나씩), 두 수선의 발에 직각 표시. 두 수선에는 길이의 수도 같은 길이 표시도 적지 않는다(높이는 본문에서 구하는 값이다). 넓이의 수는 적지 않는다. 색칠은 하지 않는다.",
+        "f3": "평면 도형. $\\triangle ABC$와 변 $BC$ 위의 점 $D$. 【라벨로 적을 것】 꼭짓점 «$A$»(위), «$B$»(왼쪽 아래), «$C$»(오른쪽 아래), 점 «$D$»(아래), $\\overline{BD}$ 아래에 «$4\\,\\mathrm{cm}$», $\\overline{DC}$ 아래에 «$7\\,\\mathrm{cm}$». 【그리기용 수(라벨 없음)】 $B=(0,\\ 0)$, $D=(4,\\ 0)$, $C=(11,\\ 0)$, $A=(3,\\ 14)$. 세 변과 선분 $AD$는 실선. $A$에서 $\\overline{BC}$에 내린 수선(발 $(3,\\ 0)$)은 점선. 【표시】 수선의 발에 직각 표시. 높이의 수와 넓이의 수는 적지 않는다. 색칠은 하지 않는다.",
+        "f4": "평면 도형. 사다리꼴 $ABCD$와 두 대각선. 【라벨로 적을 것】 꼭짓점 «$A$»(왼쪽 위), «$B$»(왼쪽 아래), «$C$»(오른쪽 아래), «$D$»(오른쪽 위), 두 대각선의 교점 «$O$». 【그리기용 수(라벨 없음)】 $B=(0,\\ 0)$, $C=(9,\\ 0)$, $D=(8,\\ 5)$, $A=(2,\\ 5)$, $O=(4.8,\\ 3)$. 네 변과 두 대각선 $\\overline{AC}$, $\\overline{BD}$는 실선. 【표시】 $\\overline{AD}$와 $\\overline{BC}$에 평행 표시(화살표 하나씩). 넓이의 수는 적지 않는다. 색칠은 하지 않는다.",
+        "f5": "평면 도형. 사각형 $ABCD$와 넓이가 같은 삼각형을 만드는 그림. 【라벨로 적을 것】 꼭짓점 «$A$»(왼쪽 위), «$B$»(왼쪽 아래), «$C$»(아래), «$D$»(오른쪽), 변 $BC$의 연장선 위의 점 «$E$»(오른쪽 아래), $A$에서 직선 $BC$에 내린 수선의 발 «$H$»(아래), $\\overline{BC}$ 아래에 «$9\\,\\mathrm{cm}$», $\\overline{CE}$ 아래에 «$5\\,\\mathrm{cm}$», $\\overline{AH}$ 옆에 «$6\\,\\mathrm{cm}$». 【그리기용 수(라벨 없음)】 $B=(0,\\ 0)$, $C=(9,\\ 0)$, $E=(14,\\ 0)$, $A=(2,\\ 6)$, $D=(9.8,\\ 3.6)$, $H=(2,\\ 0)$. 사각형의 네 변, 대각선 $\\overline{AC}$, 선분 $DE$, 선분 $CE$는 실선. 선분 $AE$와 $\\overline{AH}$는 점선. 【표시】 $\\overline{AC}$와 $\\overline{DE}$에 평행 표시(화살표 하나씩), $H$에 직각 표시. 넓이의 수는 적지 않는다. 색칠은 하지 않는다."
       }
     }
   }
