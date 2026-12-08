@@ -228,6 +228,36 @@
     "notes": "Codex 단원 검산(고침 필요) → 고침 → 고침 재검산(그림 고침 1: 지름 라벨 범위) → 그림 고침 → 그림 재검산 통과."
   },
   {
+    "sectionKey": "07-01",
+    "sectionSha256": "dc72eab9f078ffa41dbdec2d20ae532f62cc7a1ab4bab70de2304d8120ef46f1",
+    "verdict": "통과",
+    "notes": "최종 재검산. f2는 같은 아래 밑면의 세 입체를 나란히 보여 주고, 떼어 낸 윗부분만 옅게 그렸다. 새 그림 사양을 빼면 직전 통과 지문과 같다."
+  },
+  {
+    "sectionKey": "07-02",
+    "sectionSha256": "7d9c3d4a3452c1a032e056e12402078df95af7ec9754cfae4275ddbe79c3caa8",
+    "verdict": "통과",
+    "notes": "최종 재검산. 현재 지문이 그림을 포함한 직전 통과 지문과 같다."
+  },
+  {
+    "sectionKey": "07-03",
+    "sectionSha256": "fe407d384af47a2aa33bbc5236dec72fcf2589c9413f724d692ce90f3c5c9f2c",
+    "verdict": "통과",
+    "notes": "최종 재검산. 네 그림의 회전축·모선·단면·전개도 치수가 글과 맞고 예제의 구할 값은 표시하지 않았다. 신규 사양을 빼고 f4의 보관 사양을 복원하면 직전 통과 지문과 같다."
+  },
+  {
+    "sectionKey": "07-04",
+    "sectionSha256": "a3a5bf27a8775d110a5101b637fbd8317d522e0f241ba3aebcd61e31af8d6c89",
+    "verdict": "통과",
+    "notes": "최종 재검산. f2는 원기둥과 전개도 모두 반지름 13 cm와 높이 8 cm만 준다. 새 그림 사양을 빼면 직전 통과 지문과 같다."
+  },
+  {
+    "sectionKey": "07-06",
+    "sectionSha256": "1bd52fbb3df6a02b2a3cd1e2692375ea08651452f81e3bb220f198f55acaab35",
+    "verdict": "통과",
+    "notes": "최종 재검산. 네 그림의 조건과 실험 표시가 글과 맞는다. 개념서 b17에서 a3 연결을 뺐으며 일반 연결 문장 b15에는 남겼다."
+  },
+  {
     "sectionKey": "08-01",
     "sectionSha256": "a9313b0e8bd6351f4fcb2531ea4d0d9b96cc6d652632ddf6378002afb14b0f82",
     "verdict": "통과",

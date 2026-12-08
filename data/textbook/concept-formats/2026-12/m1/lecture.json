@@ -11953,6 +11953,1326 @@
           "purpose": "check-answer"
         }
       ]
+    },
+    "07-01": {
+      "sectionSha256": "dc72eab9f078ffa41dbdec2d20ae532f62cc7a1ab4bab70de2304d8120ef46f1",
+      "blocks": [
+        {
+          "kind": "board",
+          "blockId": "l1",
+          "lessonTitle": "다면체란 어떤 입체도형일까?",
+          "covers": [],
+          "markdown": "**면 · 모서리 · 꼭짓점**\n\n위아래 두 면이 크기가 다른 삼각형인 입체도형",
+          "figure": "f1"
+        },
+        {
+          "kind": "say",
+          "blockId": "l2",
+          "lessonTitle": "다면체란 어떤 입체도형일까?",
+          "covers": [
+            "m1-07-01-c1",
+            "m1-07-01-c2"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "오늘은 다면체를 알아볼 거야. 판서의 입체도형은 위아래가 삼각형, 옆이 사다리꼴이고 모두 평평한 면이야. 이렇게 평평한 다각형 면으로만 겉이 모두 막힌 입체도형을 **다면체**라고 해.\n\n다면체의 겉을 이루는 다각형 하나하나가 **면**, 이웃한 두 면이 맞닿는 선분이 **모서리**, 모서리들이 모여드는 점이 **꼭짓점**이야. 판서에 화살표로 하나씩 짚어 두었어."
+        },
+        {
+          "kind": "say",
+          "blockId": "l3",
+          "lessonTitle": "다면체란 어떤 입체도형일까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "원기둥도 위아래 면이 평평한데, 다면체 아니에요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l4",
+          "lessonTitle": "다면체란 어떤 입체도형일까?",
+          "covers": [
+            "m1-07-01-o1",
+            "m1-07-01-xc1",
+            "m1-07-01-xo1"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "아니야. 원기둥의 위아래 면은 평평해도 원이라서 다각형이 아니고, 옆면은 굽은 면이야. 겉이 모두 다각형이어야 다면체지. 원뿔도 굽은 면이 있고, 구는 굽은 면으로만 둘러싸여 있어서 둘 다 다면체가 아니야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l5",
+          "lessonTitle": "다면체란 어떤 입체도형일까?",
+          "covers": [
+            "m1-07-01-c3",
+            "m1-07-01-xo6"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "다면체는 면의 개수로 이름을 붙여. 판서의 다면체는 삼각형 $2$개와 사다리꼴 $3$개로 면이 $5$개라서 **오면체**야. 면이 $4$개이면 **사면체**, $6$개이면 **육면체**라고 하지.\n\n이 다면체는 꼭짓점이 $6$개이지만 육면체가 아니야. 이름 속 «면»은 면의 개수를 세라는 뜻이라, 꼭짓점이나 모서리의 개수로는 이름을 붙이지 않아."
+        },
+        {
+          "kind": "math",
+          "blockId": "l6",
+          "lessonTitle": "다면체란 어떤 입체도형일까?",
+          "covers": [],
+          "lines": [
+            "$2+3=5$"
+          ]
+        },
+        {
+          "kind": "board",
+          "blockId": "l7",
+          "lessonTitle": "각기둥, 각뿔, 각뿔대는 무엇이 다를까?",
+          "covers": [],
+          "markdown": "**각기둥 · 각뿔 · 각뿔대**\n\n아래 밑면이 같은 사각형인 세 다면체",
+          "figure": "f2"
+        },
+        {
+          "kind": "say",
+          "blockId": "l8",
+          "lessonTitle": "각기둥, 각뿔, 각뿔대는 무엇이 다를까?",
+          "covers": [
+            "m1-07-01-c4",
+            "m1-07-01-xc2"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "판서의 세 다면체는 아래 밑면이 같은 사각형인데, 옆면은 왼쪽부터 직사각형, 삼각형, 사다리꼴이야.\n\n왼쪽처럼 위아래 두 밑면이 서로 평행하고 합동인 다각형이면서 옆면이 모두 직사각형인 다면체를 **각기둥**이라고 해. 이름은 밑면이 어떤 다각형인지로 붙여서 왼쪽은 사각기둥이야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l9",
+          "lessonTitle": "각기둥, 각뿔, 각뿔대는 무엇이 다를까?",
+          "covers": [
+            "m1-07-01-c5",
+            "m1-07-01-xc3"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "가운데처럼 밑면은 다각형 하나뿐이고, 삼각형인 옆면들이 모두 한 꼭짓점에 모이는 다면체가 **각뿔**이야. 각뿔도 밑면의 모양으로 이름을 붙이니 가운데는 사각뿔이지."
+        },
+        {
+          "kind": "say",
+          "blockId": "l10",
+          "lessonTitle": "각기둥, 각뿔, 각뿔대는 무엇이 다를까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "오른쪽은 사각뿔의 위가 잘려 나간 모양 같아요."
+        },
+        {
+          "kind": "say",
+          "blockId": "l11",
+          "lessonTitle": "각기둥, 각뿔, 각뿔대는 무엇이 다를까?",
+          "covers": [
+            "m1-07-01-c6",
+            "m1-07-01-xc7"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "맞아. 각뿔을 밑면과 평행한 평면으로 잘라 위의 작은 각뿔을 떼어 내면, 남은 아랫부분이 판서의 오른쪽 모양이야. 옅은 선이 떼어 낸 부분이지. 이런 다면체가 **각뿔대**이고, 두 밑면은 평행하지만 크기가 달라 합동이 아니며, 옆면은 모두 사다리꼴이야.\n\n오른쪽은 사각뿔대이고, 처음 판서의 오면체는 삼각뿔대야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l12",
+          "lessonTitle": "면, 모서리, 꼭짓점은 몇 개일까?",
+          "covers": [
+            "m1-07-01-c7",
+            "m1-07-01-a2",
+            "m1-07-01-xc8"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "판서의 사각기둥에서 꼭짓점은 위 밑면과 아래 밑면에 $4$개씩이고, 모서리는 위 밑면, 아래 밑면, 옆모서리가 $4$개씩이야.\n\n$n$이 $3$ 이상의 자연수일 때 $n$각기둥의 꼭짓점은 두 밑면에만 $n$개씩 있어서 $2n$개야. 모서리는 두 밑면의 $2n$개에 옆모서리 $n$개가 더해져 $3n$개라서, 꼭짓점보다 옆모서리의 개수만큼 많지. 면은 두 밑면과 옆면 $n$개로 $n+2$개이니 $n$각기둥은 $(n+2)$면체야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l13",
+          "lessonTitle": "면, 모서리, 꼭짓점은 몇 개일까?",
+          "covers": [],
+          "lines": [
+            "$4\\times2=8$",
+            "$4\\times3=12$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l14",
+          "lessonTitle": "면, 모서리, 꼭짓점은 몇 개일까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "사각뿔은 옆면이 밑면의 변마다 하나씩이니까 면이 $4$개죠?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l15",
+          "lessonTitle": "면, 모서리, 꼭짓점은 몇 개일까?",
+          "covers": [
+            "m1-07-01-c8",
+            "m1-07-01-a1",
+            "m1-07-01-xo8",
+            "m1-07-01-xc8"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "옆면만 셌어. 밑면도 면이니까 $4+1=5$개, 사각뿔은 오면체야.\n\n$n$각뿔은 옆면 $n$개와 밑면 $1$개로 면이 $n+1$개라서 $(n+1)$면체이지. 꼭짓점은 밑면의 $n$개에 옆면이 모이는 꼭짓점 하나를 더해 $n+1$개, 모서리는 밑면의 $n$개와 옆모서리 $n$개로 $2n$개야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l16",
+          "lessonTitle": "면, 모서리, 꼭짓점은 몇 개일까?",
+          "covers": [
+            "m1-07-01-c9",
+            "m1-07-01-xc6",
+            "m1-07-01-o2",
+            "m1-07-01-a3"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "사각뿔대는 두 밑면과 옆면 $4$개로 면의 개수가 사각기둥과 같고, 두 밑면에 꼭짓점이 $4$개씩, 옆모서리가 $4$개라서 모서리와 꼭짓점의 개수도 같아. $n$각뿔대도 면이 $n+2$개, 모서리가 $3n$개, 꼭짓점이 $2n$개로 개수는 $n$각기둥과 같아. 다만 각뿔대는 두 밑면의 크기가 다르고, 옆면이 직사각형이 아닌 사다리꼴이야. 그래서 삼각뿔대는 $3+2=5$에서 오면체야.\n\n거꾸로 개수를 알면 이 식에서 $3$ 이상의 자연수 $n$을 구해 몇 각뿔대인지 찾을 수 있어."
+        },
+        {
+          "kind": "say",
+          "blockId": "l17",
+          "lessonTitle": "면, 모서리, 꼭짓점은 몇 개일까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "그럼 면의 개수가 같은 각기둥과 각뿔은 밑면 모양도 같겠죠?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l18",
+          "lessonTitle": "면, 모서리, 꼭짓점은 몇 개일까?",
+          "covers": [
+            "m1-07-01-o3",
+            "m1-07-01-xc13"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "그렇지 않아. 삼각기둥은 $3+2=5$, 사각뿔은 $4+1=5$로 둘 다 오면체이지만 밑면은 삼각형과 사각형이야. 각뿔은 밑면이 하나뿐이라서, 면의 개수가 같으려면 각뿔의 밑면의 변이 하나 더 많아야 해. 삼각기둥, 삼각뿔대, 사각뿔이 모두 오면체인 까닭이지."
+        },
+        {
+          "kind": "say",
+          "blockId": "l19",
+          "lessonTitle": "면, 모서리, 꼭짓점은 몇 개일까?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "question",
+          "markdown": "마지막으로 확인해 보자. 꼭짓점이 $14$개인 각뿔대는 무엇이고, 면과 모서리는 몇 개일까?",
+          "purpose": "check-question"
+        },
+        {
+          "kind": "say",
+          "blockId": "l20",
+          "lessonTitle": "면, 모서리, 꼭짓점은 몇 개일까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "aha",
+          "markdown": "$n$각뿔대의 꼭짓점은 $2n$개니까 $2n=14$에서 $n=7$이에요. $7$은 $3$ 이상의 자연수이고 $2\\times7=14$로 맞으니 칠각뿔대예요. 면은 $7+2=9$개, 모서리는 $3\\times7=21$개예요.",
+          "purpose": "check-answer"
+        }
+      ]
+    },
+    "07-02": {
+      "sectionSha256": "7d9c3d4a3452c1a032e056e12402078df95af7ec9754cfae4275ddbe79c3caa8",
+      "blocks": [
+        {
+          "kind": "board",
+          "blockId": "l1",
+          "lessonTitle": "정다면체는 어떤 다면체일까?",
+          "covers": [],
+          "markdown": "**정다면체**\n\n정사면체 · 정육면체 · 정팔면체 · 정십이면체 · 정이십면체",
+          "figure": "f1"
+        },
+        {
+          "kind": "say",
+          "blockId": "l2",
+          "lessonTitle": "정다면체는 어떤 다면체일까?",
+          "covers": [
+            "m1-07-02-c1",
+            "m1-07-02-xc6"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "오늘은 판서의 다섯 다면체를 볼 거야. 한 다면체 안에서는 면이 모두 똑같은 정다각형이고, 꼭짓점마다 모인 면의 수도 같아.\n\n이렇게 면이 모두 서로 합동인 정다각형이고, 어느 꼭짓점에나 같은 개수의 면이 모이는 다면체를 **정다면체**라고 해. 이름은 면의 개수로 붙여서, 면이 $6$개인 것이 정육면체야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l3",
+          "lessonTitle": "정다면체는 어떤 다면체일까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "면이 모두 합동인 정삼각형이기만 하면 꼭짓점에 모인 면의 수는 저절로 같아지지 않아요?"
+        },
+        {
+          "kind": "board",
+          "blockId": "l4",
+          "lessonTitle": "정다면체는 어떤 다면체일까?",
+          "covers": [],
+          "markdown": "**면만 정다각형인 다면체**\n\n합동인 정사면체 두 개를 한 면끼리 맞붙인 육면체",
+          "figure": "f2"
+        },
+        {
+          "kind": "say",
+          "blockId": "l5",
+          "lessonTitle": "정다면체는 어떤 다면체일까?",
+          "covers": [
+            "m1-07-02-o2",
+            "m1-07-02-xc8"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "그렇지 않아. 판서의 육면체는 면이 모두 합동인 정삼각형이야. 그런데 맞붙인 면의 세 꼭짓점에는 면이 $4$개씩, 위아래 두 꼭짓점에는 $3$개씩 모여서 정다면체가 아니야. 두 조건을 따로 봐야 해."
+        },
+        {
+          "kind": "say",
+          "blockId": "l6",
+          "lessonTitle": "정다면체는 어떤 다면체일까?",
+          "covers": [
+            "m1-07-02-c2",
+            "m1-07-02-c3",
+            "m1-07-02-c4",
+            "m1-07-02-o1",
+            "m1-07-02-a1",
+            "m1-07-02-xo8"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "주사위 모양의 정육면체처럼 면이 모두 합동인 정사각형이고 꼭짓점마다 면이 $3$개씩 모이면 두 조건을 다 갖춘 정다면체야. 이런 정다면체는 처음 판서의 다섯 가지뿐이고, 면의 개수는 $4$, $6$, $8$, $12$, $20$이야.\n\n정사면체, 정팔면체, 정이십면체는 면이 정삼각형이고 한 꼭짓점에 모인 면이 $3$개, $4$개, $5$개야. 정육면체는 정사각형, 정십이면체는 정오각형이고 둘 다 $3$개씩이지. 면이 정삼각형인 것이 세 가지나 되는 건, 한 꼭짓점에 모인 면의 수가 달라서 서로 다른 정다면체가 되기 때문이야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l7",
+          "lessonTitle": "정다면체는 왜 다섯 가지뿐일까?",
+          "covers": [
+            "m1-07-02-c5",
+            "m1-07-02-xc16",
+            "m1-07-02-xc15",
+            "m1-07-02-xo15",
+            "m1-07-02-xo25"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "한 꼭짓점에 면이 어떻게 모일 수 있는지 찾아보자. 면 두 개로는 꼭짓점 둘레를 막을 수 없어서 한 꼭짓점에는 면이 $3$개 이상 모여야 해. 또 모인 각을 모두 더한 크기가 $360^\\circ$보다 작아야 꼭짓점이 뾰족하게 솟아. $360^\\circ$가 되면 면들이 평평하게 펼쳐지거든.\n\n정삼각형은 한 내각이 $60^\\circ$라서 $3$개, $4$개, $5$개가 모이는 배치는 조건에 맞고, 처음 판서의 정사면체, 정팔면체, 정이십면체에서 이 배치를 하나씩 확인할 수 있어. $6$개면 각의 합이 $360^\\circ$라서 안 되니까 정삼각형으로 가능한 배치는 세 가지야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l8",
+          "lessonTitle": "정다면체는 왜 다섯 가지뿐일까?",
+          "covers": [],
+          "lines": [
+            "$60^\\circ\\times3=180^\\circ$",
+            "$60^\\circ\\times4=240^\\circ$",
+            "$60^\\circ\\times5=300^\\circ$",
+            "$60^\\circ\\times6=360^\\circ$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l9",
+          "lessonTitle": "정다면체는 왜 다섯 가지뿐일까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "정육각형은 $3$개만 모이면 되잖아요. 정육각형으로 된 정다면체도 있지 않아요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l10",
+          "lessonTitle": "정다면체는 왜 다섯 가지뿐일까?",
+          "covers": [
+            "m1-07-02-o3"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "정육각형은 한 내각이 $\\frac{180^\\circ\\times(6-2)}{6}=120^\\circ$라서, 가장 적은 $3$개만 모여도 $120^\\circ\\times3=360^\\circ$로 평평해져. 그래서 정육각형을 면으로 하는 정다면체는 없어. 변이 더 많은 정다각형은 한 외각이 작아져 한 내각이 $120^\\circ$보다 크니까 역시 안 되지."
+        },
+        {
+          "kind": "say",
+          "blockId": "l11",
+          "lessonTitle": "정다면체는 왜 다섯 가지뿐일까?",
+          "covers": [
+            "m1-07-02-xc7"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "정사각형은 $3$개면 각의 합이 $360^\\circ$보다 작아 되지만, $4$개면 $360^\\circ$라서 안 돼. 정오각형은 한 내각이 $120^\\circ$보다 작아서 $3$개를 모아도 $120^\\circ\\times3=360^\\circ$보다 작지만, $4$개면 넘쳐.\n\n그래서 한 꼭짓점에서 가능한 배치가 나오는 정다각형은 정삼각형, 정사각형, 정오각형뿐이고, 배치는 정삼각형으로 세 가지, 정사각형과 정오각형으로 한 가지씩 모두 다섯 가지야. 안으로 오목하게 들어간 곳이 없는 정다면체는 이 다섯 종류뿐이라고 알려져 있고, 처음 판서의 다섯 모형에서 이 배치를 하나씩 확인할 수 있어."
+        },
+        {
+          "kind": "math",
+          "blockId": "l12",
+          "lessonTitle": "정다면체는 왜 다섯 가지뿐일까?",
+          "covers": [],
+          "lines": [
+            "$90^\\circ\\times3=270^\\circ$",
+            "$90^\\circ\\times4=360^\\circ$",
+            "$\\frac{180^\\circ\\times(5-2)}{5}=108^\\circ$",
+            "$108^\\circ\\times4=432^\\circ$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l13",
+          "lessonTitle": "꼭짓점과 모서리는 몇 개일까?",
+          "covers": [
+            "m1-07-02-a3",
+            "m1-07-02-xc9",
+            "m1-07-02-c6"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "이제 개수를 세 보자. 정육면체의 면 $6$개에 있는 변을 모두 더하면 $24$개인데, 정육면체의 모서리는 $12$개야. 모서리 하나를 이웃한 두 면이 함께 쓰니까, 면마다 변을 세면 모서리를 두 번씩 세기 때문이지.\n\n그래서 정다면체의 모서리 수는 면의 수에 한 면의 변의 수를 곱하고 $2$로 나누면 돼. 이렇게 세면 정사면체는 $6$개, 정육면체와 정팔면체는 $12$개, 정십이면체와 정이십면체는 $30$개야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l14",
+          "lessonTitle": "꼭짓점과 모서리는 몇 개일까?",
+          "covers": [],
+          "lines": [
+            "$6\\times4=24$",
+            "$6\\times4\\div2=12$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l15",
+          "lessonTitle": "꼭짓점과 모서리는 몇 개일까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "꼭짓점도 이런 식으로 셀 수 있어요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l16",
+          "lessonTitle": "꼭짓점과 모서리는 몇 개일까?",
+          "covers": [
+            "m1-07-02-a2",
+            "m1-07-02-xc10",
+            "m1-07-02-xo17"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "응. 면 $6$개의 꼭짓점을 모두 세어도 $24$개인데, 정육면체는 한 꼭짓점에 면이 $3$개씩 모이니까 같은 꼭짓점을 $3$번씩 센 거야. 그래서 $3$으로 나눠.\n\n꼭짓점 수는 면의 수에 한 면의 꼭짓점 수를 곱하고, 한 꼭짓점에 모인 면의 수로 나누면 돼."
+        },
+        {
+          "kind": "math",
+          "blockId": "l17",
+          "lessonTitle": "꼭짓점과 모서리는 몇 개일까?",
+          "covers": [],
+          "lines": [
+            "$6\\times4\\div3=8$"
+          ]
+        },
+        {
+          "kind": "board",
+          "blockId": "l18",
+          "lessonTitle": "정다면체의 전개도는 어떻게 알아볼까?",
+          "covers": [],
+          "markdown": "**정다면체의 전개도**\n\n합동인 정삼각형 $4$개를 변끼리 이어 붙인 세 도형",
+          "figure": "f3"
+        },
+        {
+          "kind": "say",
+          "blockId": "l19",
+          "lessonTitle": "정다면체의 전개도는 어떻게 알아볼까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "판서의 세 도형은 모두 정삼각형 $4$개를 이어 붙였으니까, 접으면 다 정사면체가 되죠?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l20",
+          "lessonTitle": "정다면체의 전개도는 어떻게 알아볼까?",
+          "covers": [
+            "m1-07-02-xo28",
+            "m1-07-02-xc25"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "(다)를 봐. 한 꼭짓점에 정삼각형 $4$개가 모여 있지. 정사면체는 한 꼭짓점에 면이 $3$개씩만 모이니까 (다)를 접으면 면이 겹쳐서 정사면체가 안 돼. (가)와 (나)는 접으면 정사면체가 돼.\n\n이렇게 접어서 그 정다면체가 되는 한 장의 평면도형을 정다면체의 **전개도**라고 하는데, 조각의 모양과 개수가 맞아도 이어 붙인 배열에 따라 전개도가 아닐 수 있어."
+        },
+        {
+          "kind": "say",
+          "blockId": "l21",
+          "lessonTitle": "정다면체의 전개도는 어떻게 알아볼까?",
+          "covers": [
+            "m1-07-02-xc25",
+            "m1-07-02-xa28",
+            "m1-07-02-xc26"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "전개도에서는 조각 하나가 면 하나가 되니까, 면과 합동인 정다각형이 면의 개수만큼 있어. (가)와 (나)가 모양이 달라도 정삼각형이 똑같이 $4$개인 까닭이지.\n\n그래서 전개도를 보고 정다면체를 알아낼 때, 조각이 정사각형이면 정육면체, 정오각형이면 정십이면체로 모양만 보면 되고, 정삼각형이면 조각의 개수까지 세어야 정해져."
+        },
+        {
+          "kind": "say",
+          "blockId": "l22",
+          "lessonTitle": "정다면체의 전개도는 어떻게 알아볼까?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "question",
+          "markdown": "마지막으로 확인해 보자. 어떤 정다면체의 전개도가 합동인 정삼각형 $8$개로 되어 있어. 이 정다면체는 무엇이고, 모서리는 몇 개일까?",
+          "purpose": "check-question"
+        },
+        {
+          "kind": "say",
+          "blockId": "l23",
+          "lessonTitle": "정다면체의 전개도는 어떻게 알아볼까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "aha",
+          "markdown": "조각이 정삼각형이라 개수를 세야 하는데 $8$개니까 면이 $8$개인 정팔면체예요. 정삼각형 $8$개의 변은 모두 $8\\times3$개인데, 모서리 하나를 두 면이 함께 쓰니까 모서리는 $8\\times3\\div2=12$개예요.",
+          "purpose": "check-answer"
+        }
+      ]
+    },
+    "07-03": {
+      "sectionSha256": "fe407d384af47a2aa33bbc5236dec72fcf2589c9413f724d692ce90f3c5c9f2c",
+      "blocks": [
+        {
+          "kind": "board",
+          "blockId": "l1",
+          "lessonTitle": "회전체는 어떻게 만들어질까?",
+          "covers": [],
+          "markdown": "**회전체**\n\n직사각형 · 직각삼각형 · 반원 · 두 각이 직각인 사다리꼴과 직선 $l$",
+          "figure": "f1"
+        },
+        {
+          "kind": "say",
+          "blockId": "l2",
+          "lessonTitle": "회전체는 어떻게 만들어질까?",
+          "covers": [
+            "m1-07-03-c1",
+            "m1-07-03-c2",
+            "m1-07-03-c3",
+            "m1-07-03-o1"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "판서의 네 평면도형을 같은 평면 위의 직선 $l$을 축으로 한 바퀴씩 돌리면 아래의 입체도형이 생겨. (가)는 원기둥, (나)는 원뿔, (다)는 구야.\n\n평면도형 하나를 그 평면 위의 직선 하나를 축으로 삼아 한 바퀴 돌리면 입체도형이 생기는데, 이것을 **회전체**라고 하고 축이 된 직선 $l$을 **회전축**이라고 해. 직사각형은 한 변, 직각삼각형은 직각을 낀 한 변, 반원은 지름을 회전축으로 돌렸으니 원기둥, 원뿔, 구는 모두 회전체야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l3",
+          "lessonTitle": "회전체는 어떻게 만들어질까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "직각을 낀 두 변의 길이가 다른 직각삼각형은 어느 변을 회전축으로 하느냐에 따라 원뿔이 달라져요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l4",
+          "lessonTitle": "회전체는 어떻게 만들어질까?",
+          "covers": [
+            "m1-07-03-a1",
+            "m1-07-03-c5"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "달라져. 직각을 낀 두 변이 $16\\,\\mathrm{cm}$, $10\\,\\mathrm{cm}$인 직각삼각형을 $16\\,\\mathrm{cm}$인 변을 회전축으로 돌리면 높이가 $16\\,\\mathrm{cm}$, 밑면의 반지름이 $10\\,\\mathrm{cm}$인 원뿔이, $10\\,\\mathrm{cm}$인 변을 회전축으로 돌리면 높이가 $10\\,\\mathrm{cm}$, 밑면의 반지름이 $16\\,\\mathrm{cm}$인 원뿔이 생겨. 회전축이 된 변의 길이가 원뿔의 높이, 회전축과 수직인 다른 직각변의 길이가 밑면의 반지름이 되니까, 축을 바꾸면 높이와 반지름이 서로 바뀌지.\n\n판서의 굵은 선분처럼 회전체에서 돌면서 옆면을 만드는 선분을 **모선**이라고 해."
+        },
+        {
+          "kind": "say",
+          "blockId": "l5",
+          "lessonTitle": "회전체는 어떻게 만들어질까?",
+          "covers": [
+            "m1-07-03-c6",
+            "m1-07-03-xc1",
+            "m1-07-03-xo3"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "(라)처럼 두 각이 직각인 사다리꼴을 두 직각 사이의 변을 축으로 돌리면, 원뿔을 밑면과 평행하게 잘라 위쪽 작은 원뿔을 떼어 낸 아래쪽 입체가 돼. 이 입체를 **원뿔대**라고 해. 두 밑면은 서로 평행하고 크기가 다른 원이야."
+        },
+        {
+          "kind": "board",
+          "blockId": "l6",
+          "lessonTitle": "회전체를 자르면 단면은 어떤 모양일까?",
+          "covers": [],
+          "markdown": "**회전체의 성질**\n\n원기둥 · 원뿔 · 원뿔대를 자르는 두 가지 평면",
+          "figure": "f2"
+        },
+        {
+          "kind": "say",
+          "blockId": "l7",
+          "lessonTitle": "회전체를 자르면 단면은 어떤 모양일까?",
+          "covers": [
+            "m1-07-03-c7",
+            "m1-07-03-a2",
+            "m1-07-03-xo14",
+            "m1-07-03-xc12",
+            "m1-07-03-xo15"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "판서의 (가)처럼 원기둥, 원뿔, 원뿔대, 구를 회전축과 수직으로 만나는 평면으로 두 부분이 되게 자르면, 잘린 면의 테두리의 점들이 모두 축에서 같은 거리에 있어서 단면이 언제나 원이야. 원뿔의 꼭짓점처럼 평면이 한 점에서만 닿는 곳은 단면이 생기지 않으니 빼고 말이야. 원기둥은 어느 높이에서 잘라도 이 원이 밑면과 합동이야.\n\n그래서 밑면의 반지름이 $17\\,\\mathrm{cm}$이고 높이가 $40\\,\\mathrm{cm}$인 원기둥을 밑면에서 $30\\,\\mathrm{cm}$ 높이에서 자른 단면보다, 밑면의 반지름이 $19\\,\\mathrm{cm}$이고 높이가 $20\\,\\mathrm{cm}$인 원기둥을 밑면에서 $10\\,\\mathrm{cm}$ 높이에서 자른 단면이 더 커. 두 단면은 각각 반지름이 $17\\,\\mathrm{cm}$, $19\\,\\mathrm{cm}$인 원이거든. 원기둥의 수직 단면의 크기는 원기둥의 높이나 자른 높이가 아니라 밑면의 반지름으로 정해져.\n\n다만 원뿔은 꼭짓점에 가까울수록 옆면이 회전축에 가까워져서 단면인 원이 작아져. 이 네 입체 가운데 수직 단면이 모두 합동인 것은 원기둥뿐이야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l8",
+          "lessonTitle": "회전체를 자르면 단면은 어떤 모양일까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "그럼 회전축을 포함하는 평면으로 잘라도 원기둥의 단면은 원이죠?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l9",
+          "lessonTitle": "회전체를 자르면 단면은 어떤 모양일까?",
+          "covers": [
+            "m1-07-03-o2",
+            "m1-07-03-c8",
+            "m1-07-03-c4",
+            "m1-07-03-xc17"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "아니야. 판서의 (나)처럼 회전축을 포함하게 자르면 원기둥의 단면은 직사각형이야. 이 단면은 돌리기 전의 직사각형과, 그것을 회전축에 대해 뒤집은 직사각형을 이어 붙인 모양이라 회전축을 따라 접으면 완전히 겹쳐.\n\n한 직선을 따라 접어 완전히 겹치는 도형을 **선대칭도형**, 그 직선을 **대칭축**이라고 하지. 회전체를 회전축을 포함하는 평면으로 자른 단면은 어느 방향으로 잘라도 모두 합동이고, 회전축을 대칭축으로 하는 선대칭도형이야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l10",
+          "lessonTitle": "회전체를 자르면 단면은 어떤 모양일까?",
+          "covers": [
+            "m1-07-03-c9"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "판서의 (다), (라)처럼 원뿔은 회전축을 포함하게 자르면 이등변삼각형, 원뿔대는 사다리꼴이 단면으로 나와. 둘 다 회전축을 대칭축으로 하는 선대칭도형이지."
+        },
+        {
+          "kind": "say",
+          "blockId": "l11",
+          "lessonTitle": "회전체를 자르면 단면은 어떤 모양일까?",
+          "covers": [
+            "m1-07-03-a3",
+            "m1-07-03-xc9",
+            "m1-07-03-xc10"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "가로 $7\\,\\mathrm{cm}$, 세로 $9\\,\\mathrm{cm}$인 직사각형을 길이가 $9\\,\\mathrm{cm}$인 한 변을 포함하는 직선을 회전축으로 한 바퀴 돌린 원기둥은 밑면의 반지름이 $7\\,\\mathrm{cm}$, 높이가 $9\\,\\mathrm{cm}$야. 회전축을 포함하는 평면으로 자르면 단면은 가로가 지름 $14\\,\\mathrm{cm}$, 세로가 $9\\,\\mathrm{cm}$인 직사각형이라 넓이는 $126\\,\\mathrm{cm}^2$야.\n\n단면은 처음 직사각형과 그 대칭인 직사각형을 붙인 모양이니까, 처음 넓이의 두 배로 구해도 같아."
+        },
+        {
+          "kind": "math",
+          "blockId": "l12",
+          "lessonTitle": "회전체를 자르면 단면은 어떤 모양일까?",
+          "covers": [],
+          "lines": [
+            "$14\\times9=126$",
+            "$7\\times9=63$",
+            "$63\\times2=126$"
+          ]
+        },
+        {
+          "kind": "board",
+          "blockId": "l13",
+          "lessonTitle": "구의 단면과 회전축은 어떨까?",
+          "covers": [],
+          "markdown": "**구의 단면**\n\n중심 $O$를 지나는 단면과 지나지 않는 단면",
+          "figure": "f3"
+        },
+        {
+          "kind": "say",
+          "blockId": "l14",
+          "lessonTitle": "구의 단면과 회전축은 어떨까?",
+          "covers": [
+            "m1-07-03-c10",
+            "m1-07-03-xc5",
+            "m1-07-03-xo26"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "구는 두 부분이 되게 자르면 어느 방향으로 잘라도 단면이 원이야. 구를 만든 반원의 중심이 구의 중심, 반원의 반지름이 구의 반지름이 돼.\n\n판서처럼 중심 $O$를 지나게 자르면 단면은 구와 반지름이 같은 원이고, 중심에서 멀어질수록 단면인 원이 작아져. 그래서 중심을 지나게 자를 때 단면이 가장 커."
+        },
+        {
+          "kind": "say",
+          "blockId": "l15",
+          "lessonTitle": "구의 단면과 회전축은 어떨까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "구는 반원을 지름을 축으로 돌린 거니까 회전축이 그 지름 하나뿐이죠?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l16",
+          "lessonTitle": "구의 단면과 회전축은 어떨까?",
+          "covers": [
+            "m1-07-03-o3"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "아니야. 구의 중심을 지나는 직선이면 어느 것이든 회전축이 될 수 있어. 그 직선을 품은 평면으로 구를 자르면 단면은 중심을 지나는 원이고, 이 원을 그 직선으로 나눈 반원은 구와 중심, 반지름이 같아서, 그 직선을 축으로 돌려도 처음과 같은 구가 되거든."
+        },
+        {
+          "kind": "board",
+          "blockId": "l17",
+          "lessonTitle": "회전체의 옆면을 펼치면 어떻게 될까?",
+          "covers": [],
+          "markdown": "**회전체의 전개도**\n\n밑면의 반지름 $7\\,\\mathrm{cm}$, 높이 $9\\,\\mathrm{cm}$인 원기둥\n\n밑면의 반지름 $7\\,\\mathrm{cm}$, 모선 $15\\,\\mathrm{cm}$인 원뿔",
+          "figure": "f4"
+        },
+        {
+          "kind": "say",
+          "blockId": "l18",
+          "lessonTitle": "회전체의 옆면을 펼치면 어떻게 될까?",
+          "covers": [
+            "m1-07-03-c11",
+            "m1-07-03-xo19"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "판서의 (가)는 앞의 원기둥의 전개도야. 옆면은 세로가 높이와 같은 $9\\,\\mathrm{cm}$인 직사각형이고, 그 가로는 다시 말면 밑면의 둘레에 꼭 맞으니까 밑면의 둘레와 같아. 그래서 가로는 $14\\pi\\,\\mathrm{cm}$야.\n\n(나)처럼 원뿔의 옆면을 펼치면 모선을 반지름으로 하는 부채꼴이 되고, 그 호의 길이도 밑면의 둘레와 같아. 그래서 부채꼴의 반지름은 $15\\,\\mathrm{cm}$, 호의 길이는 $14\\pi\\,\\mathrm{cm}$야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l19",
+          "lessonTitle": "회전체의 옆면을 펼치면 어떻게 될까?",
+          "covers": [],
+          "lines": [
+            "$2\\pi\\times7=14\\pi$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l20",
+          "lessonTitle": "회전체의 옆면을 펼치면 어떻게 될까?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "question",
+          "markdown": "마지막으로 확인해 보자. 직각을 낀 두 변이 $6\\,\\mathrm{cm}$, $11\\,\\mathrm{cm}$인 직각삼각형을 $11\\,\\mathrm{cm}$인 변을 회전축으로 한 바퀴 돌린 원뿔이 있어. 회전축을 포함하는 평면으로 자른 단면은 어떤 도형이고, 넓이는 얼마일까?",
+          "purpose": "check-question"
+        },
+        {
+          "kind": "say",
+          "blockId": "l21",
+          "lessonTitle": "회전체의 옆면을 펼치면 어떻게 될까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "aha",
+          "markdown": "회전축인 $11\\,\\mathrm{cm}$ 변이 높이, $6\\,\\mathrm{cm}$ 변이 밑면의 반지름이 돼요. 단면은 밑변이 지름 $12\\,\\mathrm{cm}$, 높이가 $11\\,\\mathrm{cm}$인 이등변삼각형이라 넓이는 $12\\times11\\div2=66$, 곧 $66\\,\\mathrm{cm}^2$예요. 처음 직각삼각형의 넓이 $6\\times11\\div2=33$의 두 배와 같아요.",
+          "purpose": "check-answer"
+        }
+      ]
+    },
+    "07-04": {
+      "sectionSha256": "a3a5bf27a8775d110a5101b637fbd8317d522e0f241ba3aebcd61e31af8d6c89",
+      "blocks": [
+        {
+          "kind": "board",
+          "blockId": "l1",
+          "lessonTitle": "기둥의 겉넓이는 어떻게 구할까?",
+          "covers": [],
+          "markdown": "**기둥의 겉넓이**\n\n직각을 낀 두 변이 $9\\,\\mathrm{cm}$, $12\\,\\mathrm{cm}$이고 나머지 한 변이 $15\\,\\mathrm{cm}$인 직각삼각형이 밑면\n\n높이가 $10\\,\\mathrm{cm}$인 삼각기둥과 그 전개도",
+          "figure": "f1"
+        },
+        {
+          "kind": "say",
+          "blockId": "l2",
+          "lessonTitle": "기둥의 겉넓이는 어떻게 구할까?",
+          "covers": [
+            "m1-07-04-c1",
+            "m1-07-04-xc5"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "오늘은 기둥의 겉넓이와 부피를 구해 볼 거야. 판서의 전개도를 보면 삼각기둥의 겉은 합동인 직각삼각형 두 개인 밑면과 직사각형 세 개인 옆면으로 이루어져 있어.\n\n**밑넓이**는 밑면 하나의 넓이이고, **옆넓이**는 옆면을 모두 더한 넓이야. 밑면이 직각을 낀 두 변이 $9\\,\\mathrm{cm}$, $12\\,\\mathrm{cm}$인 직각삼각형이니까 밑넓이는 $54\\,\\mathrm{cm}^2$야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l3",
+          "lessonTitle": "기둥의 겉넓이는 어떻게 구할까?",
+          "covers": [],
+          "lines": [
+            "$\\frac{1}{2}\\times9\\times12=54$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l4",
+          "lessonTitle": "기둥의 겉넓이는 어떻게 구할까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "겉넓이는 밑넓이에 옆넓이를 더하면 되죠?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l5",
+          "lessonTitle": "기둥의 겉넓이는 어떻게 구할까?",
+          "covers": [
+            "m1-07-04-o1",
+            "m1-07-04-c3"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "밑면이 위아래로 두 개니까 밑넓이는 두 번 더해야 해. 한 번만 더하면 밑면 하나가 빠져. 그래서 **기둥의 겉넓이**는 (밑넓이)$\\times2+$(옆넓이)야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l6",
+          "lessonTitle": "기둥의 겉넓이는 어떻게 구할까?",
+          "covers": [
+            "m1-07-04-c4"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "이제 옆넓이를 보자. 전개도의 옆면 세 개는 세로가 모두 높이인 $10\\,\\mathrm{cm}$이고, 가로가 $9\\,\\mathrm{cm}$, $12\\,\\mathrm{cm}$, $15\\,\\mathrm{cm}$인 직사각형이야.\n\n세 직사각형을 이어 붙이면 세로가 높이, 가로가 밑면의 둘레인 직사각형 하나가 돼. 옆면이 밑면의 변을 따라 한 바퀴 둘러싸기 때문이야. 그래서 **기둥의 옆넓이**는 (밑면의 둘레)$\\times$(높이)이고, 겉넓이는 $468\\,\\mathrm{cm}^2$야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l7",
+          "lessonTitle": "기둥의 겉넓이는 어떻게 구할까?",
+          "covers": [],
+          "lines": [
+            "$(9+12+15)\\times10=360$",
+            "$54\\times2+360=468$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l8",
+          "lessonTitle": "기둥의 겉넓이는 어떻게 구할까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "옆넓이는 밑넓이에 높이를 곱해서 $54\\times10$으로 구하면 안 돼요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l9",
+          "lessonTitle": "기둥의 겉넓이는 어떻게 구할까?",
+          "covers": [
+            "m1-07-04-xo8"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "안 돼. 옆넓이는 옆면의 넓이라서 밑면의 둘레에 높이를 곱해. 밑넓이에 높이를 곱한 $54\\times10=540$은 옆넓이가 아니라 기둥이 차지하는 공간의 크기, 곧 부피야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l10",
+          "lessonTitle": "기둥의 부피는 어떻게 구할까?",
+          "covers": [
+            "m1-07-04-c2",
+            "m1-07-04-xc1",
+            "m1-07-04-xo1",
+            "m1-07-04-xo17"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "직육면체의 부피는 가로, 세로, 높이를 곱했지. 직육면체에서는 가로와 세로의 곱이 밑넓이라서 밑넓이에 높이를 곱한 것과 같아.\n\n기둥은 밑면과 합동인 얇은 층이 높이만큼 쌓인 모양이라서, 밑면이 어떤 다각형이든 **기둥의 부피**는 (밑넓이)$\\times$(높이)야. 판서의 삼각기둥은 $54\\times10=540$이지."
+        },
+        {
+          "kind": "say",
+          "blockId": "l11",
+          "lessonTitle": "기둥의 부피는 어떻게 구할까?",
+          "covers": [
+            "m1-07-04-a1",
+            "m1-07-04-xc6"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "단위도 보자. 부피는 한 모서리가 $1\\,\\mathrm{cm}$인 정육면체의 부피 $1\\,\\mathrm{cm}^3$가 몇 개만큼 들어가는지로 재니까 $540\\,\\mathrm{cm}^3$처럼 $\\mathrm{cm}^3$를 붙여. 겉넓이는 한 변이 $1\\,\\mathrm{cm}$인 정사각형이 몇 개만큼인지로 재니까 $468\\,\\mathrm{cm}^2$처럼 $\\mathrm{cm}^2$를 붙이고."
+        },
+        {
+          "kind": "say",
+          "blockId": "l12",
+          "lessonTitle": "기둥의 부피는 어떻게 구할까?",
+          "covers": [
+            "m1-07-04-a3",
+            "m1-07-04-xc12",
+            "m1-07-04-xc11"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "거꾸로 높이를 모를 때도 있어. 겉넓이를 알면 두 밑넓이를 먼저 빼. 그러면 옆넓이만 남고, 옆넓이는 밑면의 둘레에 높이를 곱한 값이니까 둘레로 나누면 높이가 나와. 부피를 알면 부피를 밑넓이로 나누면 되고."
+        },
+        {
+          "kind": "board",
+          "blockId": "l13",
+          "lessonTitle": "원기둥의 겉넓이와 부피는 어떻게 구할까?",
+          "covers": [],
+          "markdown": "**원기둥의 옆넓이와 부피**\n\n밑면의 반지름이 $13\\,\\mathrm{cm}$, 높이가 $8\\,\\mathrm{cm}$인 원기둥과 그 전개도",
+          "figure": "f2"
+        },
+        {
+          "kind": "say",
+          "blockId": "l14",
+          "lessonTitle": "원기둥의 겉넓이와 부피는 어떻게 구할까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "판서의 전개도에서 옆면은 직사각형이고, 밑면과 맞닿는 변은 지름인 $26\\,\\mathrm{cm}$죠?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l15",
+          "lessonTitle": "원기둥의 겉넓이와 부피는 어떻게 구할까?",
+          "covers": [
+            "m1-07-04-o2",
+            "m1-07-04-xc10"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "직사각형은 맞아. 하지만 그 변은 밑면의 원을 한 바퀴 감싸니까 지름이 아니라 밑면의 둘레와 길이가 같아. $26\\pi\\,\\mathrm{cm}$이고, 다른 변은 높이 $8\\,\\mathrm{cm}$야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l16",
+          "lessonTitle": "원기둥의 겉넓이와 부피는 어떻게 구할까?",
+          "covers": [],
+          "lines": [
+            "$2\\pi\\times13=26\\pi$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l17",
+          "lessonTitle": "원기둥의 겉넓이와 부피는 어떻게 구할까?",
+          "covers": [
+            "m1-07-04-c5",
+            "m1-07-04-xc4"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "원기둥도 기둥이니까 같은 방법으로 구해. 밑면의 반지름이 $r$, 높이가 $h$인 원기둥의 옆면은 가로가 밑면의 둘레 $2\\pi r$, 세로가 $h$라서 옆넓이는 $2\\pi r\\times h=2\\pi rh$야. 밑넓이는 원의 넓이 $\\pi r^2$이니 부피는 $\\pi r^2\\times h=\\pi r^2h$이고.\n\n판서의 원기둥은 옆넓이, 밑넓이, 부피가 차례로 이렇게 나와. 부피는 $1352\\pi\\,\\mathrm{cm}^3$야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l18",
+          "lessonTitle": "원기둥의 겉넓이와 부피는 어떻게 구할까?",
+          "covers": [],
+          "lines": [
+            "$26\\pi\\times8=208\\pi$",
+            "$\\pi\\times13^2=169\\pi$",
+            "$169\\pi\\times8=1352\\pi$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l19",
+          "lessonTitle": "원기둥의 겉넓이와 부피는 어떻게 구할까?",
+          "covers": [
+            "m1-07-04-a2",
+            "m1-07-04-xc9"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "겉넓이는 위아래 밑면이 두 개라서 $169\\pi$가 두 번 들어가고, 옆면은 가로가 둘레 $26\\pi$, 세로가 높이 $8$인 직사각형이라 $26\\pi\\times8$이 들어가. 그래서 겉넓이는 $546\\pi\\,\\mathrm{cm}^2$야. 원기둥의 겉넓이는 $2\\pi r^2+2\\pi rh$로 나타낼 수 있어."
+        },
+        {
+          "kind": "math",
+          "blockId": "l20",
+          "lessonTitle": "원기둥의 겉넓이와 부피는 어떻게 구할까?",
+          "covers": [],
+          "lines": [
+            "$169\\pi\\times2+208\\pi=546\\pi$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l21",
+          "lessonTitle": "원기둥의 겉넓이와 부피는 어떻게 구할까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "높이는 그대로 두고 반지름만 $2$배로 늘이면 부피도 $2$배죠?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l22",
+          "lessonTitle": "원기둥의 겉넓이와 부피는 어떻게 구할까?",
+          "covers": [
+            "m1-07-04-o3",
+            "m1-07-04-o4",
+            "m1-07-04-xc13"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "밑면이 그대로일 때 높이가 $2$배가 되면 층이 두 배로 쌓이니 부피도 $2$배인 건 맞아. 그런데 반지름을 $2$배인 $26\\,\\mathrm{cm}$로 늘이면 밑넓이가 $\\pi\\times26^2=676\\pi$로 $169\\pi$의 $4$배가 돼. 밑넓이는 반지름을 두 번 곱하니까 $2\\times2=4$배야.\n\n그래서 높이가 같은 두 원기둥은 반지름의 비가 $1:2$이면 부피의 비가 $1:4$야. 부피의 비는 반지름의 비가 아니라 반지름의 비를 두 번 곱한 것이지."
+        },
+        {
+          "kind": "board",
+          "blockId": "l23",
+          "lessonTitle": "구멍이 뚫린 기둥은 어떻게 구할까?",
+          "covers": [],
+          "markdown": "**구멍이 뚫린 기둥**\n\n밑면이 한 변 $10\\,\\mathrm{cm}$인 정사각형이고 높이가 $7\\,\\mathrm{cm}$인 사각기둥\n\n한가운데에 한 변이 $5\\,\\mathrm{cm}$인 정사각형 모양 구멍을 두 밑면까지 뚫은 입체",
+          "figure": "f3"
+        },
+        {
+          "kind": "say",
+          "blockId": "l24",
+          "lessonTitle": "구멍이 뚫린 기둥은 어떻게 구할까?",
+          "covers": [
+            "m1-07-04-c6"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "판서의 입체에서 남은 부피는 큰 사각기둥에서 구멍만큼 빼서 $525\\,\\mathrm{cm}^3$야.\n\n겉넓이는 조심해야 해. 한 밑면은 구멍만큼 빠진 $10\\times10-5\\times5=75$이고, 옆넓이는 바깥 $10\\times4\\times7=280$에 구멍 안쪽 $5\\times4\\times7=140$까지 더해. 구멍을 뚫으면 안쪽 벽이 새로 겉으로 드러나거든. 그래서 겉넓이는 $570\\,\\mathrm{cm}^2$야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l25",
+          "lessonTitle": "구멍이 뚫린 기둥은 어떻게 구할까?",
+          "covers": [],
+          "lines": [
+            "$10\\times10\\times7-5\\times5\\times7=525$",
+            "$75\\times2+280+140=570$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l26",
+          "lessonTitle": "구멍이 뚫린 기둥은 어떻게 구할까?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "question",
+          "markdown": "마지막으로 확인해 보자. 밑면이 처음 판서의 직각삼각형과 같고 겉넓이가 $396\\,\\mathrm{cm}^2$인 삼각기둥의 높이는 얼마일까?",
+          "purpose": "check-question"
+        },
+        {
+          "kind": "say",
+          "blockId": "l27",
+          "lessonTitle": "구멍이 뚫린 기둥은 어떻게 구할까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "aha",
+          "markdown": "두 밑넓이는 $54\\times2=108$이고, 이걸 빼야 옆넓이만 남아요. $396-108=288$을 밑면의 둘레 $36$으로 나누면 $288\\div36=8$이에요. $8$은 양수라 높이가 될 수 있고, $108+36\\times8=396$으로 맞으니 높이는 $8\\,\\mathrm{cm}$예요.",
+          "purpose": "check-answer"
+        }
+      ]
+    },
+    "07-06": {
+      "sectionSha256": "1bd52fbb3df6a02b2a3cd1e2692375ea08651452f81e3bb220f198f55acaab35",
+      "blocks": [
+        {
+          "kind": "board",
+          "blockId": "l1",
+          "lessonTitle": "구의 겉넓이는 어떻게 구할까?",
+          "covers": [],
+          "markdown": "**구의 겉넓이**\n\n반지름이 $15\\,\\mathrm{cm}$인 구와, 이 구가 꼭 맞게 들어가는 원기둥",
+          "figure": "f1"
+        },
+        {
+          "kind": "say",
+          "blockId": "l2",
+          "lessonTitle": "구의 겉넓이는 어떻게 구할까?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "오늘은 구의 겉넓이와 부피를 구해 보자. 구의 겉넓이는 판서처럼 구가 위아래 밑면과 옆면에 꼭 닿게 들어가는 원기둥의 옆넓이와 견주어 알아볼 거야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l3",
+          "lessonTitle": "구의 겉넓이는 어떻게 구할까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "원기둥의 밑면의 반지름은 $15\\,\\mathrm{cm}$인데, 높이는 따로 알려 줘야 하지 않아요? 원뿔처럼 구도 반지름과 높이를 다 알아야 크기가 정해지잖아요."
+        },
+        {
+          "kind": "say",
+          "blockId": "l4",
+          "lessonTitle": "구의 겉넓이는 어떻게 구할까?",
+          "covers": [
+            "m1-07-06-xo1",
+            "m1-07-06-xc9"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "구는 반지름 하나만 알면 크기가 정해져. 구가 원기둥의 위아래 밑면에 꼭 닿으니까 원기둥의 높이는 구의 지름과 같아. 구에서 높이에 해당하는 길이가 바로 지름이라 따로 주지 않아도 돼.\n\n판서의 원기둥은 높이가 $30\\,\\mathrm{cm}$야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l5",
+          "lessonTitle": "구의 겉넓이는 어떻게 구할까?",
+          "covers": [],
+          "lines": [
+            "$15\\times2=30$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l6",
+          "lessonTitle": "구의 겉넓이는 어떻게 구할까?",
+          "covers": [
+            "m1-07-06-c1",
+            "m1-07-06-xo7",
+            "m1-07-06-xc8"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "구의 겉넓이는 이 원기둥의 옆넓이와 같다는 것이 알려져 있어. 반지름이 $r$이면 원기둥은 밑면의 둘레가 $2\\pi r$, 높이가 $2r$이니까 옆넓이를 구하면 이렇게 돼.\n\n그래서 **구의 겉넓이**는 $4\\pi r^2$이야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l7",
+          "lessonTitle": "구의 겉넓이는 어떻게 구할까?",
+          "covers": [],
+          "lines": [
+            "$2\\pi r\\times2r=4\\pi r^2$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l8",
+          "lessonTitle": "구의 겉넓이는 어떻게 구할까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "그럼 판서의 구는 반지름이 $15$이니까 $4\\pi\\times15=60\\pi$죠?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l9",
+          "lessonTitle": "구의 겉넓이는 어떻게 구할까?",
+          "covers": [
+            "m1-07-06-xo2",
+            "m1-07-06-xc6"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "겉넓이는 넓이라서 반지름을 두 번 곱해야 해. $4\\pi r^2$의 $r^2$은 $r\\times r$이야. 원기둥의 옆넓이로 구해도 같지.\n\n그래서 판서의 구의 겉넓이는 $900\\pi\\,\\mathrm{cm}^2$야. 넓이에는 $\\mathrm{cm}^2$, 부피에는 $\\mathrm{cm}^3$ 같은 단위를 붙여."
+        },
+        {
+          "kind": "math",
+          "blockId": "l10",
+          "lessonTitle": "구의 겉넓이는 어떻게 구할까?",
+          "covers": [],
+          "lines": [
+            "$4\\pi\\times15^2=900\\pi$",
+            "$2\\pi\\times15\\times30=900\\pi$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l11",
+          "lessonTitle": "구의 겉넓이는 어떻게 구할까?",
+          "covers": [
+            "m1-07-06-c1",
+            "m1-07-06-xc2",
+            "m1-07-06-a2",
+            "m1-07-06-xc1"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "반지름이 $15$인 원의 넓이와 견주면 구의 겉넓이는 그 $4$배야. 구를 중심을 지나게 반으로 자른 단면이 바로 그 원이니까, 단면의 넓이의 $4$배라고 해도 돼.\n\n지름이 주어지면 그 절반을 반지름으로 넣어. 또 $4r^2$은 지름 $2r$를 두 번 곱한 것과 같아서, 지름 $30$으로 바로 써도 같아."
+        },
+        {
+          "kind": "math",
+          "blockId": "l12",
+          "lessonTitle": "구의 겉넓이는 어떻게 구할까?",
+          "covers": [],
+          "lines": [
+            "$\\pi\\times15^2=225\\pi$",
+            "$225\\pi\\times4=900\\pi$",
+            "$\\pi\\times30^2=900\\pi$"
+          ]
+        },
+        {
+          "kind": "board",
+          "blockId": "l13",
+          "lessonTitle": "구의 부피는 어떻게 구할까?",
+          "covers": [],
+          "markdown": "**구와 원기둥의 부피**\n\n물이 가득 찬 넉넉한 통에 단단한 공을 완전히 잠기게 넣어 넘친 물을 모아, 안쪽 밑면의 반지름이 공의 반지름과 같고 안쪽 높이가 공의 지름과 같은 원기둥 그릇에 부은 모습",
+          "figure": "f2"
+        },
+        {
+          "kind": "say",
+          "blockId": "l14",
+          "lessonTitle": "구의 부피는 어떻게 구할까?",
+          "covers": [
+            "m1-07-06-c3",
+            "m1-07-06-xc21",
+            "m1-07-06-xo17"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "물이 가득 찬 넉넉한 통에 앞의 구와 크기가 같은 단단한 공을 완전히 잠기게 넣으면 공의 부피만큼 물이 넘쳐. 넘친 물을 모두 모아서, 안쪽 밑면의 반지름이 공의 반지름과 같고 안쪽 높이가 공의 지름과 같은, 바닥이 수평인 원기둥 그릇에 부어 보자. 이 그릇은 공이 꼭 맞게 들어가는 원기둥과 크기가 같아. 실제로 해 보면 물은 그릇 높이의 약 $\\frac{2}{3}$까지 차. 원기둥 그릇은 높이마다 물이 차는 부분의 넓이가 같으니까, 부피도 그릇 전체의 약 $\\frac{2}{3}$야.\n\n실험으로는 약 $\\frac{2}{3}$까지만 알 수 있고, 구의 부피가 그 구가 꼭 맞게 들어가는 원기둥의 부피의 정확히 $\\frac{2}{3}$라는 것이 알려져 있어. 그래서 원기둥에서 구를 뺀 빈 곳은 원기둥의 $\\frac{1}{3}$이야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l15",
+          "lessonTitle": "구의 부피는 어떻게 구할까?",
+          "covers": [
+            "m1-07-06-c2",
+            "m1-07-06-a1",
+            "m1-07-06-xc4"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "앞의 구가 꼭 맞게 들어가는 원기둥의 부피를 구하고 그 $\\frac{2}{3}$를 구하면 구의 부피는 $4500\\pi\\,\\mathrm{cm}^3$야. 반지름이 $r$이면 원기둥의 부피에 $\\frac{2}{3}$를 곱해 구의 부피를 얻어.\n\n그래서 **구의 부피**는 $\\frac{4}{3}\\pi r^3$이야. 부피는 길이를 세 번 곱해 재는 양이라 반지름이 세 번 곱해져 있어. 앞의 구도 반지름 $15$를 세 번 곱해서 바로 구할 수 있어."
+        },
+        {
+          "kind": "math",
+          "blockId": "l16",
+          "lessonTitle": "구의 부피는 어떻게 구할까?",
+          "covers": [],
+          "lines": [
+            "$\\pi\\times15^2\\times30=6750\\pi$",
+            "$6750\\pi\\times\\frac{2}{3}=4500\\pi$",
+            "$\\pi r^2\\times2r=2\\pi r^3$",
+            "$2\\pi r^3\\times\\frac{2}{3}=\\frac{4}{3}\\pi r^3$",
+            "$\\frac{4}{3}\\pi\\times15^3=4500\\pi$"
+          ]
+        },
+        {
+          "kind": "board",
+          "blockId": "l17",
+          "lessonTitle": "구의 부피는 어떻게 구할까?",
+          "covers": [],
+          "markdown": "**원뿔 · 구 · 원기둥의 부피의 비**\n\n반지름이 $15\\,\\mathrm{cm}$인 구와, 이 구가 꼭 맞게 들어가는 원기둥, 그 원기둥과 밑면, 높이가 같은 원뿔",
+          "figure": "f3"
+        },
+        {
+          "kind": "say",
+          "blockId": "l18",
+          "lessonTitle": "구의 부피는 어떻게 구할까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "판서처럼 원기둥에 원뿔을 꼭 맞게 넣으면, 원뿔도 구와 부피가 같겠죠? 둘 다 같은 원기둥에 꼭 맞으니까요."
+        },
+        {
+          "kind": "say",
+          "blockId": "l19",
+          "lessonTitle": "구의 부피는 어떻게 구할까?",
+          "covers": [
+            "m1-07-06-c5",
+            "m1-07-06-xc12",
+            "m1-07-06-xo13",
+            "m1-07-06-xo21"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "아니야. 원뿔의 부피는 밑면, 높이가 같은 원기둥의 $\\frac{1}{3}$이니까 구 $4500\\pi$의 절반이야.\n\n그래서 원뿔, 구, 원기둥의 부피의 비는 $1:2:3$이야. 원기둥에서 구를 뺀 빈 곳도 원뿔의 부피와 같고."
+        },
+        {
+          "kind": "math",
+          "blockId": "l20",
+          "lessonTitle": "구의 부피는 어떻게 구할까?",
+          "covers": [],
+          "lines": [
+            "$\\frac{1}{3}\\times\\pi\\times15^2\\times30=2250\\pi$",
+            "$2250\\pi:4500\\pi:6750\\pi=1:2:3$",
+            "$6750\\pi-4500\\pi=2250\\pi$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l21",
+          "lessonTitle": "구의 부피는 어떻게 구할까?",
+          "covers": [
+            "m1-07-06-o3",
+            "m1-07-06-xo18"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "정육면체 상자에 공을 꼭 맞게 넣으면, 공이 마주 보는 두 면에 꼭 닿으니까 상자의 한 모서리가 공의 지름이야. 이 상자는 공이 꼭 맞는 원기둥을 감싸서 원기둥보다 크니까, 같은 공이 차지하는 몫은 상자에서 더 작아."
+        },
+        {
+          "kind": "say",
+          "blockId": "l22",
+          "lessonTitle": "구의 부피는 어떻게 구할까?",
+          "covers": [
+            "m1-07-06-xc10",
+            "m1-07-06-a3",
+            "m1-07-06-c6"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "이번엔 거꾸로, 겉넓이가 $1296\\pi\\,\\mathrm{cm}^2$인 구의 부피를 구해 보자. 겉넓이와 부피는 같은 반지름으로 이어져 있으니까, 한쪽을 알면 반지름을 거쳐 다른 쪽을 구할 수 있어. 겉넓이 $4\\pi r^2$이 $1296\\pi$이니까 식은 아래처럼 돼. 겉넓이를 $4\\pi$로 나누면 반지름을 두 번 곱한 값이 나오니까, 반지름을 먼저 찾고 그 반지름을 부피 공식에 넣으면 돼. 반지름은 길이라서 양수이고, 양수는 클수록 두 번 곱한 값도 커지니까 두 번 곱해 $324$가 되는 수는 $18$ 하나뿐이야. 그래서 반지름은 $18\\,\\mathrm{cm}$, 부피는 $7776\\pi\\,\\mathrm{cm}^3$야.\n\n또 겉넓이에는 반지름이 두 번, 부피에는 세 번 곱해져 있으니까, 반지름이 $3$배가 되면 겉넓이는 $3\\times3=9$배, 부피는 $3\\times3\\times3=27$배가 돼. 반지름이 $k$배($k>0$)이면 겉넓이는 $k^2$배, 부피는 $k^3$배야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l23",
+          "lessonTitle": "구의 부피는 어떻게 구할까?",
+          "covers": [],
+          "lines": [
+            "$4\\times r\\times r=1296$",
+            "$r\\times r=1296\\div4=324$",
+            "$18\\times18=324$",
+            "$\\frac{4}{3}\\pi\\times18^3=7776\\pi$"
+          ]
+        },
+        {
+          "kind": "board",
+          "blockId": "l24",
+          "lessonTitle": "반구의 겉넓이와 부피는 어떻게 구할까?",
+          "covers": [],
+          "markdown": "**반구의 겉넓이와 부피**\n\n반지름이 $15\\,\\mathrm{cm}$인 구를 중심을 지나는 평면으로 잘라 만든 반구",
+          "figure": "f4"
+        },
+        {
+          "kind": "say",
+          "blockId": "l25",
+          "lessonTitle": "반구의 겉넓이와 부피는 어떻게 구할까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "반구는 구의 절반이니까 부피는 $4500\\pi\\div2=2250\\pi$이고, 겉넓이도 $900\\pi\\div2=450\\pi$죠?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l26",
+          "lessonTitle": "반구의 겉넓이와 부피는 어떻게 구할까?",
+          "covers": [
+            "m1-07-06-c4",
+            "m1-07-06-o2",
+            "m1-07-06-xo3",
+            "m1-07-06-xc3",
+            "m1-07-06-xc5",
+            "m1-07-06-xc7",
+            "m1-07-06-o1"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "부피는 맞아, $2250\\pi\\,\\mathrm{cm}^3$야. 구를 중심을 지나는 평면으로 자르면 합동인 두 반구로 나뉘니까 반구의 부피는 구의 절반이야. 그런데 $450\\pi$는 둥근 면의 넓이뿐이야. 잘린 면인 원도 겉에 드러나니까 그 넓이 $225\\pi$를 더해야 해.\n\n그래서 반구의 겉넓이는 $675\\pi\\,\\mathrm{cm}^2$야. 반지름이 $r$이면 반구의 부피는 $\\frac{2}{3}\\pi r^3$이고, 겉넓이는 둥근 면 $2\\pi r^2$에 원 $\\pi r^2$을 더한 $3\\pi r^2$이야. 그 가운데 원이 $\\frac{1}{3}$을 차지하지."
+        },
+        {
+          "kind": "math",
+          "blockId": "l27",
+          "lessonTitle": "반구의 겉넓이와 부피는 어떻게 구할까?",
+          "covers": [],
+          "lines": [
+            "$4500\\pi\\div2=2250\\pi$",
+            "$900\\pi\\div2=450\\pi$",
+            "$450\\pi+225\\pi=675\\pi$",
+            "$2\\pi r^2+\\pi r^2=3\\pi r^2$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l28",
+          "lessonTitle": "반구의 겉넓이와 부피는 어떻게 구할까?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "question",
+          "markdown": "마지막으로 확인해 보자. 지름이 $34\\,\\mathrm{cm}$인 구를 중심을 지나는 평면으로 잘라 만든 반구 하나의 겉넓이는 얼마일까? 구의 겉넓이의 절반이 아닌 까닭도 말해 보자.",
+          "purpose": "check-question"
+        },
+        {
+          "kind": "say",
+          "blockId": "l29",
+          "lessonTitle": "반구의 겉넓이와 부피는 어떻게 구할까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "aha",
+          "markdown": "반지름은 지름의 절반인 $17\\,\\mathrm{cm}$예요. 둥근 면은 구의 겉넓이의 절반이라 $2\\pi\\times17^2=578\\pi$이고, 잘린 면인 원 $\\pi\\times17^2=289\\pi$도 겉에 드러나서 더해야 해요. 그래서 $578\\pi+289\\pi=867\\pi$, 곧 $867\\pi\\,\\mathrm{cm}^2$예요.",
+          "purpose": "check-answer"
+        }
+      ]
     }
   }
 }
