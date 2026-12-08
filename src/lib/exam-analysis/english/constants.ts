@@ -13,7 +13,9 @@
 //            DIFFICULTY_SYSTEM_FRAMEWORK 를 제거하고 영어 루브릭 하나만 남김.
 //            H12 평가 축을 어휘·구문·추론·지문량·선지함정·친숙도로 교체, H14 는 번호 대신 유형 기준.
 // en-v1.5.0: 문항별 근거·소문항 보존, 내신/모의 문맥 분리, 추정 난도와 실측 분리.
-export const ENGLISH_PROMPT_VERSION = "en-v1.5.0";
+// en-v1.6.0(오늘의수학 2026-12-08 · 계획 §6.4): 출처 «AI 추정»(estimated — 출제 레슨 · 범위 밖 글) · 출처 갈래 ebs ·
+//            세부 유형 셋(목적·심경·분위기 · 도표 · 문장 전환) · 능력 축을 수학 본뜬 넷에서 영어 행동영역 다섯으로.
+export const ENGLISH_PROMPT_VERSION = "en-v1.6.0";
 
 // ── 영어 문항 유형 (내신 6유형) — 수학 TYPE_TO_STANDARD 와 분리 ──
 export const ENGLISH_QUESTION_TYPES = {
@@ -77,45 +79,74 @@ export const ENGLISH_TYPE_TO_STANDARD: Record<string, string> = {
   conversation: "communication",
 };
 
+/**
+ * 영어 능력(ability_domain) 다섯 — 수능 영어 이원분류표의 행동영역 · 2026 수능 영어 출제 분류에 맞춘 것
+ * (원장님 2026-12-08 «영어와 수학의 능력/유형이 요구하는 표현치가 각각 다르므로, 적절히 과목별로 영어를 설정할것»).
+ * 🔴 영어 능력 키의 한 원천이다 — 지시문 · 정규화 · 교정 계약 · 화면 축 · 다른 갈래(총평 · 학교 경향)가 여기서 읽는다.
+ * 유형 축(어법 · 어휘 · 독해 · 서술·영작 · 의사소통 · 듣기)은 내용 영역이라 그대로다.
+ */
 export const ENGLISH_ABILITY_DOMAINS = {
-  ACCURACY: { label: "정확성", labelEn: "Accuracy", color: "#3B82F6" },
-  UNDERSTANDING: {
-    label: "이해력",
-    labelEn: "Understanding",
+  DETAIL: { label: "세부 정보 파악", labelEn: "Detail", color: "#3B82F6" },
+  MAIN_IDEA: {
+    label: "중심 내용 파악",
+    labelEn: "Main idea",
     color: "#10B981",
   },
-  REASONING: { label: "추론력", labelEn: "Reasoning", color: "#8B5CF6" },
-  EXPRESSION: { label: "표현력", labelEn: "Expression", color: "#F97316" },
+  INFERENCE: {
+    label: "맥락·함축 추론",
+    labelEn: "Inference",
+    color: "#8B5CF6",
+  },
+  FORM: { label: "언어 형식·어휘", labelEn: "Form", color: "#6366F1" },
+  PRODUCTION: { label: "표현·쓰기", labelEn: "Production", color: "#F97316" },
 } as const;
 
 export const ENGLISH_ABILITY_KEYS = [
-  "accuracy",
-  "understanding",
-  "reasoning",
-  "expression",
+  "detail",
+  "main_idea",
+  "inference",
+  "form",
+  "production",
 ] as const;
+export type EnglishAbilityKey = (typeof ENGLISH_ABILITY_KEYS)[number];
 
 export const ENGLISH_ABILITY_DOMAIN_LABELS: Record<string, string> = {
-  accuracy: "정확성",
-  understanding: "이해력",
-  reasoning: "추론력",
-  expression: "표현력",
+  detail: ENGLISH_ABILITY_DOMAINS.DETAIL.label,
+  main_idea: ENGLISH_ABILITY_DOMAINS.MAIN_IDEA.label,
+  inference: ENGLISH_ABILITY_DOMAINS.INFERENCE.label,
+  form: ENGLISH_ABILITY_DOMAINS.FORM.label,
+  production: ENGLISH_ABILITY_DOMAINS.PRODUCTION.label,
 };
 
 export const ENGLISH_ABILITY_DOMAIN_COLORS: Record<string, string> = {
-  accuracy: ENGLISH_ABILITY_DOMAINS.ACCURACY.color,
-  understanding: ENGLISH_ABILITY_DOMAINS.UNDERSTANDING.color,
-  reasoning: ENGLISH_ABILITY_DOMAINS.REASONING.color,
-  expression: ENGLISH_ABILITY_DOMAINS.EXPRESSION.color,
+  detail: ENGLISH_ABILITY_DOMAINS.DETAIL.color,
+  main_idea: ENGLISH_ABILITY_DOMAINS.MAIN_IDEA.color,
+  inference: ENGLISH_ABILITY_DOMAINS.INFERENCE.color,
+  form: ENGLISH_ABILITY_DOMAINS.FORM.color,
+  production: ENGLISH_ABILITY_DOMAINS.PRODUCTION.color,
 };
 
-export const ENGLISH_TYPE_TO_DOMAIN: Record<string, string> = {
-  grammar: "accuracy",
-  vocabulary: "accuracy",
-  reading: "understanding",
-  listening: "understanding",
-  writing: "expression",
-  communication: "expression",
+/**
+ * en-v1.5.0 까지의 넷(수학 본뜬 정확성 · 이해력 · 추론력 · 표현력)과 수학 키 → 새 다섯. 옛 분석을 읽을 때 쓴다.
+ * «중심 내용 파악»(main_idea)은 옛 값에서 오지 않는다.
+ */
+export const ENGLISH_LEGACY_ABILITY_MAP: Record<string, EnglishAbilityKey> = {
+  accuracy: "form",
+  understanding: "detail",
+  reasoning: "inference",
+  expression: "production",
+  calculation: "form",
+  problem_solving: "production",
+};
+
+/** 능력이 비었을 때 유형으로 짐작하는 값 */
+export const ENGLISH_TYPE_TO_DOMAIN: Record<string, EnglishAbilityKey> = {
+  grammar: "form",
+  vocabulary: "form",
+  reading: "detail",
+  listening: "detail",
+  writing: "production",
+  communication: "production",
 };
 
 /** 프롬프트용 6유형 표. prompt-config-english 의 ENGLISH_EVALUATION_SYSTEM(내신 이원화)과 다름. */

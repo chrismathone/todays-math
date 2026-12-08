@@ -307,6 +307,21 @@ describe("피드백 — 남기기(강사 화면 · 기출분석 메뉴 관문)",
     );
   });
 
+  it("🔴 영어 시험지에도 남긴다 — 수학 · 영어 시험지만 찾는다(오늘 영어 «기출분석» 문항 피드백)", async () => {
+    db.mathlabExamPaper.findFirst.mockImplementation(
+      async (args: {
+        where: { id: string; branchId?: string; subject?: unknown };
+      }) =>
+        args.where.id === "pE" &&
+        args.where.branchId === A &&
+        JSON.stringify(args.where.subject).includes("ENGLISH")
+          ? { ...paper, id: "pE" }
+          : null,
+    );
+    const res = await post({ examPaperId: "pE", feedbackType: "other" });
+    expect(res.status).toBe(201);
+  });
+
   it("메뉴를 열기 전에는 최고관리자 밖 404", async () => {
     h.open = false;
     const res = await post({ examPaperId: "pA", feedbackType: "other" });

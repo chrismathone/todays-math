@@ -11,12 +11,12 @@ import {
   readExamJson,
 } from "@/lib/exam-analysis/access.server";
 import { feedbackCreateData } from "@/lib/exam-analysis/admin/feedback";
-import { findScopedPaper } from "@/lib/exam-analysis/papers.server";
+import { findScopedPaperAnySubject } from "@/lib/exam-analysis/papers.server";
 import { withErrorLog } from "@/lib/errorLog/withErrorLog";
 
 /**
  * POST /api/exam-analysis/feedback — 문항별 «피드백 남기기»(강사 화면 · 기출분석 메뉴 권한).
- * 볼 수 있는 시험지에만 남긴다(다른 지점은 404). 지점은 시험지의 것. 목록은 관리 콘솔에서 본다.
+ * 볼 수 있는 시험지에만 남긴다(다른 지점은 404). 지점은 시험지의 것. 목록은 관리 콘솔에서 본다. 수학 · 영어 시험지 둘 다.
  */
 async function handlePost(request: Request) {
   const { actor, response } = await examAnalysisActor(request);
@@ -26,7 +26,8 @@ async function handlePost(request: Request) {
   const parsed = examFeedbackCreateSchema.safeParse(raw);
   if (!parsed.success) return examBadRequest(firstIssueMessage(parsed.error));
   const input = parsed.data;
-  const paper = await findScopedPaper(actor.scope, input.examPaperId);
+  // 수학 · 영어 «기출분석» 둘 다 이 주소로 보낸다(과목을 가리지 않는다)
+  const paper = await findScopedPaperAnySubject(actor.scope, input.examPaperId);
   if (!paper) return examNotFound();
   if (input.analysisId) {
     const analysis = await db.mathlabExamAnalysis.findFirst({

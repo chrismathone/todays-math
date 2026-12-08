@@ -36,4 +36,11 @@ describe("examAnalyzeCalibration", () => {
     ]);
     expect(q).toMatchObject({ difficulty: "3", ai_difficulty: "2" });
   });
+
+  it("🔴 과목을 받는다 — 영어 분석은 영어 보정 줄만 읽는다(수학 보정이 입혀지지 않는다)", async () => {
+    const findCalibrations = vi.fn(async () => []);
+    await examAnalyzeCalibration(true, { findCalibrations }, "ENGLISH");
+    expect(findCalibrations).toHaveBeenCalledWith("ENGLISH");
+    expect(findCalibrations).not.toHaveBeenCalledWith("MATH");
+  });
 });

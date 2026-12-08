@@ -8,7 +8,8 @@
  * 공통 하네스·조립 순서는 `../shared/prompt-frame` 에 있다.
  *
  * 오늘의수학 이식(2026-12-08 · 오늘 영어 «기출분석»): mathlab `english/prompt-builder.ts` 그대로 — 바뀐 것은 import 경로와
- * DB 이름(클라이언트 `db` · 표 `mathlab_*`, 수학 이식과 같은 방식)뿐이다. 지시문 글자는 바꾸지 않았다.
+ * DB 이름(클라이언트 `db` · 표 `mathlab_*`, 수학 이식과 같은 방식)뿐이다.
+ * en-v1.6.0(같은 날 · 계획 §6.4): 능력(ability_domain) 줄만 바꿨다 — H4 · V4 · 예시의 능력 값 · 칸 규칙 · 유형/능력 구분 표.
  */
 
 import {
@@ -42,11 +43,11 @@ import { englishEvidencePrompt } from "./question-evidence-prompt";
 const HARD_CONSTRAINTS = `H3. 영어 유형(question_type)은 **정확히** 다음 6개 중 하나: grammar | vocabulary | reading | listening | writing | communication. 그 외 값 금지.
    - 대화문·회화 지문만으로 듣기로 분류하지 않는다. communication 또는 reading으로 분류한다.
    - listening은 시험지에 듣기 전용 문항이 명시된 경우에만.
-H4. 능력(ability_domain)은 **정확히** 다음 4개 중 하나: accuracy | understanding | reasoning | expression. 대문자, 한글, 기타 값 금지.`;
+H4. 능력(ability_domain)은 **정확히** 다음 5개 중 하나: detail | main_idea | inference | form | production. 대문자, 한글, 기타 값 금지.`;
 
 /** V3~V5, V14 — 영어 전용 자기검증 (공통 프레임에 주입) */
 const SELF_VERIFY = `V3. 모든 question_type 값이 6개 허용값 내인가? (grammar/vocabulary/reading/listening/writing/communication)
-V4. 모든 ability_domain 값이 4개 허용값 내인가? (accuracy/understanding/reasoning/expression)
+V4. 모든 ability_domain 값이 5개 허용값 내인가? (detail/main_idea/inference/form/production)
 V5. 지문·선지에 raw LaTeX/\`$...$\` 를 넣지 않았는가?
 V14. key_vocab / key_structures 는 해당 문항에 실제로 나온 표현만인가? 없으면 빈 배열 [] 인가?`;
 
@@ -341,13 +342,13 @@ export class EnglishExamPromptBuilder {
 
     const dominantTypeExample = "reading";
     const q1Type = "grammar";
-    const q1Ability = "accuracy";
+    const q1Ability = "form";
     const q2Type = "vocabulary";
-    const q2Ability = "accuracy";
+    const q2Ability = "form";
     const q16Type = "reading";
-    const q16Ability = "reasoning";
+    const q16Ability = "inference";
     const qEssayType = "writing";
-    const qEssayAbility = "expression";
+    const qEssayAbility = "production";
     const q1Comment =
       "기본 어법 규칙을 직접 확인하는 문제입니다. 주어와 동사의 형태를 함께 확인하는 연습이 필요합니다.";
     const q2Comment =
@@ -367,22 +368,24 @@ export class EnglishExamPromptBuilder {
       "key_structures": []`;
     const typeFieldRule = `${typeKeys} 중 하나 — **어법·어휘·독해 등 문항 유형** 기준`;
     const abilityFieldRule =
-      '"accuracy"(정확성), "understanding"(이해력), "reasoning"(추론력), "expression"(표현력) 중 하나 — **풀이에 요구되는 사고력** 기준';
+      '"detail"(세부 정보 파악), "main_idea"(중심 내용 파악), "inference"(맥락·함축 추론), "form"(언어 형식·어휘), "production"(표현·쓰기) 중 하나 — **풀이에 요구되는 사고력** 기준';
     const typeVsAbility = `**⚠️ question_type vs ability_domain 구분 (매우 중요!):**
 
 | | question_type (유형) | ability_domain (능력) |
 |---|---|---|
 | **기준** | 문항의 **평가 영역** | 풀이에 **요구되는 사고력** |
-| **판단법** | "이 문제는 어법/어휘/독해/듣기/영작 중 무엇인가?" | "정확성·이해·추론·표현 중 무엇이 핵심인가?" |
+| **판단법** | "이 문제는 어법/어휘/독해/듣기/영작 중 무엇인가?" | "세부 정보·중심 내용·추론·언어 형식·표현 중 무엇이 핵심인가?" |
 
-- **accuracy**(정확성): 어법 형태, 수일치, 시제, 어휘 형태가 핵심
-- **understanding**(이해력): 세부정보, 문맥 어휘, 듣기 정보 파악이 핵심
-- **reasoning**(추론력): 빈칸, 함축, 순서, 삽입이 핵심
-- **expression**(표현력): 영작, 문장 완성, 대화 완성이 핵심
+- **detail**(세부 정보 파악): 내용 일치·불일치, 지칭, 도표, 듣기 세부 정보가 핵심
+- **main_idea**(중심 내용 파악): 주제, 제목, 요지, 목적, 요약이 핵심
+- **inference**(맥락·함축 추론): 빈칸, 함축, 순서, 삽입, 무관한 문장, 심경 변화가 핵심
+- **form**(언어 형식·어휘): 어법 형태, 수일치, 시제, 문맥 어휘·어형 판단이 핵심
+- **production**(표현·쓰기): 조건 영작, 배열, 고쳐 쓰기, 서술, 대화 완성이 핵심
 
-예: "3인칭 단수 -s" → question_type: **grammar**, ability_domain: **accuracy**
-예: "빈칸 추론" → question_type: **reading**, ability_domain: **reasoning**
-예: "조건 영작" → question_type: **writing**, ability_domain: **expression**`;
+예: "3인칭 단수 -s" → question_type: **grammar**, ability_domain: **form**
+예: "글의 제목" → question_type: **reading**, ability_domain: **main_idea**
+예: "빈칸 추론" → question_type: **reading**, ability_domain: **inference**
+예: "조건 영작" → question_type: **writing**, ability_domain: **production**`;
 
     return `🔧 **[필수] JSON 출력 형식**
 
