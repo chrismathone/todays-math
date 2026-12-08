@@ -74,6 +74,11 @@ export function personaStamp(
   return { prompt, promptSha256, revision: personas.cards.get(id)!.revision };
 }
 
+// 인물 프롬프트(promptSha256 의 대상) 밖에 둔다 — 카드 SSOT 와 저장된 말씨의 해시를 바꾸지 않는다.
+// 검사기는 UNCHANGED_SKELETON_RULE 로 같은 것을 막는다(2026-12-08, 되돌린 636585b09).
+export const FRESH_VOICE_RULE =
+  "말씨는 인물마다 새로 쓴다. 뼈대 문장을 그대로 두거나 끝맺음만 바꾸지 않는다. 스크립트로 문장을 치환해 만들지 않는다.";
+
 export function buildVoiceBrief(
   manuscript: Manuscript,
   grade: string,
@@ -93,7 +98,7 @@ export function buildVoiceBrief(
     dialogue: empty(targets.dialogue),
     lecture: empty(targets.lecture),
   };
-  return `${prompt}\n# ${grade} ${sectionKey} 말씨 작업\n\n아래 두 형식의 지정된 발화만 한 파일에 작성한다. 학생 인물은 학생 두 자리를 각각 맡는다. 길이는 발화별로 검사하고 버릇과 종결 횟수는 형식마다 따로 센다. 판서와 나머지 블록은 쓰지 않는다. 이름 자리, 수식, 수식 밖 숫자와 굵은 용어를 보존한다. 아래 출력 꼴의 빈 문자열을 채우고 나머지 값은 그대로 둔다.\n\n## 뼈대 발화\n\n\`\`\`json\n${JSON.stringify(targets, null, 2)}\n\`\`\`\n\n## 출력 꼴\n\n\`\`\`json\n${JSON.stringify(output, null, 2)}\n\`\`\`\n`;
+  return `${prompt}\n# ${grade} ${sectionKey} 말씨 작업\n\n아래 두 형식의 지정된 발화만 한 파일에 작성한다. 학생 인물은 학생 두 자리를 각각 맡는다. 길이는 발화별로 검사하고 버릇과 종결 횟수는 형식마다 따로 센다. 판서와 나머지 블록은 쓰지 않는다. 이름 자리, 수식, 수식 밖 숫자와 굵은 용어를 보존한다. 아래 출력 꼴의 빈 문자열을 채우고 나머지 값은 그대로 둔다.\n\n## 공통 규칙 덧붙임\n\n- ${FRESH_VOICE_RULE}\n\n## 뼈대 발화\n\n\`\`\`json\n${JSON.stringify(targets, null, 2)}\n\`\`\`\n\n## 출력 꼴\n\n\`\`\`json\n${JSON.stringify(output, null, 2)}\n\`\`\`\n`;
 }
 
 export function checkSectionVoice(

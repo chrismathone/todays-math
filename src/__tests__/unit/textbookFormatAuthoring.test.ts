@@ -2,6 +2,7 @@
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { TEXTBOOK_CHARACTERS } from "@/lib/textbook/characters";
 import { conceptManuscriptWithFigure } from "../fixtures/textbookConceptFormats/2026-12/m1/withFigure";
@@ -13,11 +14,7 @@ import { textbookLeakIndex } from "../../../scripts/qa/concept-blank/textbookLea
 import { buildAuthoringBrief } from "../../../scripts/textbook-formats/brief";
 import { checkSection } from "../../../scripts/textbook-formats/checkSection";
 import { commitSection } from "../../../scripts/textbook-formats/commit";
-import {
-  readJson,
-  releaseDirectory,
-  writeJson,
-} from "../../../scripts/textbook-formats/io";
+import { readJson, writeJson } from "../../../scripts/textbook-formats/io";
 import {
   convertDraftLines,
   parseDraftLines,
@@ -47,7 +44,12 @@ import {
 const lessonTitle = "수업";
 const section = findSection("m1", "01-01");
 const personas = readDialoguePersonas();
-const example = () => loadStoredManuscript("m1", "01-01");
+// 원장님이 승인한 견본(커밋 7734cdfba 의 중1 01-01 세 원고 · 말씨 20명)을 옮겨 둔 시험 고정 자료.
+// 운영 data/ 는 정식 검산 고침(7dd45d099)처럼 다시 저장되면 지문 · 말씨가 바뀌므로 기대지 않는다.
+const approvedRoot = fileURLToPath(
+  new URL("../fixtures/textbookConceptFormats/2026-12", import.meta.url),
+);
+const example = () => loadStoredManuscript("m1", "01-01", approvedRoot);
 const leak = textbookLeakIndex([
   {
     terms: [
@@ -921,7 +923,12 @@ describe("교재 형식 집필 도구", () => {
         targets.lecture.map(({ id, markdown }) => [id, markdown]),
       ),
     };
-    expect(checkSectionVoice(manuscript, voice, personas).issues).toEqual([]);
+    // 뼈대를 그대로 말씨로 썼으니 뼈대 복사 막힘만 난다(그 셈은 textbookVoiceUnchangedSkeleton.test.ts).
+    expect(
+      checkSectionVoice(manuscript, voice, personas).issues.filter(
+        ({ code }) => code !== "unchanged-skeleton",
+      ),
+    ).toEqual([]);
     voice.lecture[say.blockId] +=
       " 이유가 정말 아주 많이 있으니까 자세하게 다 이야기해 보자.";
     expect(
@@ -941,7 +948,7 @@ describe("교재 형식 집필 도구", () => {
     expect(checkSection(section, manuscript.draft).issues).toEqual([]);
     let count = 0;
     for (const { id } of TEXTBOOK_CHARACTERS) {
-      const stored = readVoiceFile(join(releaseDirectory, "m1"), id)!;
+      const stored = readVoiceFile(join(approvedRoot, "m1"), id)!;
       const { characterId, revision, promptSha256 } = stored;
       const voice = stored.sections["01-01"];
       expect(voice.lecture).toEqual({});
@@ -962,7 +969,7 @@ describe("교재 형식 집필 도구", () => {
       const options = { root, personas, leak };
       const manuscript = example();
       const id = "teacher-f1";
-      const original = readVoiceFile(join(releaseDirectory, "m1"), id)!;
+      const original = readVoiceFile(join(approvedRoot, "m1"), id)!;
       const { characterId, revision, promptSha256 } = original;
       const voice = {
         characterId,
