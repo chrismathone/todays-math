@@ -1,0 +1,145 @@
+@font-face {
+  font-family: Pretendard;
+  src: url("../../../../public/fonts/PretendardVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  font-family: Pretendard, sans-serif;
+  background: #f7f8fa;
+  color: #202a38;
+  margin: 0;
+  word-break: keep-all;
+}
+header,
+main {
+  max-width: 1540px;
+  width: 91%;
+  margin: auto;
+}
+header {
+  min-height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #cbd0d8;
+}
+header span,
+.name {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+header span {
+  font-size: 21px;
+  font-weight: 740;
+  letter-spacing: -0.055em;
+}
+header a {
+  color: #344054;
+  font-size: 15px;
+  text-underline-offset: 4px;
+}
+.intro {
+  margin: clamp(32px, 4.1vw, 60px) 0 clamp(24px, 2.6vw, 40px);
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(37px, 4vw, 68px);
+  line-height: 1.15;
+  letter-spacing: -0.065em;
+  font-weight: 740;
+}
+.intro p {
+  font-size: clamp(16px, 1.4vw, 21px);
+  color: #505d6d;
+  margin-top: 12px;
+  line-height: 1.5;
+}
+ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px 22px;
+  padding: 0 0 44px;
+  margin: 0;
+  list-style: none;
+}
+li a {
+  color: inherit;
+  text-decoration: none;
+  display: block;
+  height: 100%;
+}
+a:focus-visible {
+  outline: 3px solid #2756d2;
+  outline-offset: 5px;
+}
+.preview {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.6;
+  object-fit: cover;
+  border: 1px solid #cbd0d8;
+  border-radius: 6px;
+  background: #e5e8ef;
+}
+.name {
+  margin: 13px 0 6px;
+}
+h2 {
+  font-size: clamp(21px, 1.55vw, 29px);
+  line-height: 1.3;
+  font-weight: 715;
+  letter-spacing: -0.055em;
+}
+.pick {
+  color: #274dc5;
+  border: 1px solid #9eb6fa;
+  border-radius: 3px;
+  padding: 2px 6px;
+  font-size: 13px;
+  font-weight: 680;
+}
+li p {
+  line-height: 1.55;
+  color: #526073;
+  font-size: 16px;
+  max-width: 34em;
+}
+li a:hover .preview {
+  border-color: #526073;
+  box-shadow: 0 4px 18px #122b521a;
+}
+li a:hover h2 {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 980px) {
+  ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 590px) {
+  header,
+  main {
+    width: calc(100% - 36px);
+  }
+  header {
+    min-height: 60px;
+  }
+  ol {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .name {
+    margin-top: 10px;
+  }
+}
