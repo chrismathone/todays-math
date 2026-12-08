@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="수업에서 시작해 학생의 개념 탐험과 기억 복습으로 이어지는 오늘 수학.">
+    <meta name="theme-color" content="#e8f2e3">
+    <title>탐험 교실 | 오늘 수학</title>
+    <link rel="icon" href="../../../../public/brand/favicon-32.png">
+    <link rel="stylesheet" href="journey.css">
+    <script src="journey.js" defer></script>
+  </head>
+  <body id="top">
+    <a class="skip-link" href="#main">본문 바로가기</a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#top">
+          <img src="../../../../public/brand/today-math-mark.svg" alt="" width="36" height="36">
+          오늘 수학<span class="brand-dot" aria-hidden="true">.</span>
+        </a>
+        <nav class="site-nav" aria-label="페이지 둘러보기">
+          <a href="#sample">탐험 맛보기</a>
+          <a href="#teachers">선생님 안내</a>
+        </nav>
+        <a class="header-signup" href="https://today.aywa.co.kr/signup?callbackUrl=%2F">
+          선생님 가입 <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="container hero-inner">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="trail-mark" aria-hidden="true"></span> 탐험 교실</p>
+            <h1 id="hero-title">선생님이 여는<br><span>오늘의 탐험.</span></h1>
+            <p class="hero-description">선생님이 시작 단원과 분량을 정하면,<br class="desktop-break"> 학생은 개념을 만나고, 문제를 풀고,<br class="desktop-break"> 배운 것을 다시 떠올려요.</p>
+            <div class="hero-actions">
+              <a class="action action-teacher" href="https://today.aywa.co.kr/login?callbackUrl=%2F">
+                선생님 작업실 <span aria-hidden="true">↗</span>
+              </a>
+              <a class="action action-student" href="https://today.aywa.co.kr/learn/login">
+                학생 로그인 <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
+
+          <figure class="hero-atlas">
+            <div class="atlas-scene">
+              <img class="atlas-terrain" src="../../../../public/images/journey/forest-board.webp" alt="" width="1240" height="1240" fetchpriority="high">
+              <div class="atlas-trail"></div>
+              <img class="atlas-cabin" src="../../../../public/images/journey/forest-base3.webp" alt="" width="384" height="384">
+              <img class="atlas-cart" src="../../../../public/images/journey/forest-left.webp" alt="" width="192" height="192">
+              <img class="atlas-guide" src="../../../../public/images/guides/marten/guide.webp" alt="" width="200" height="152">
+              <span class="atlas-place" aria-hidden="true">숲길 탐험</span>
+              <span class="atlas-compass" aria-hidden="true">N</span>
+              <a class="atlas-stop atlas-stop-concept" href="#concept" aria-label="개념 탐험 맛보기">개념 탐험</a>
+              <a class="atlas-stop atlas-stop-practice" href="#practice" aria-label="문제 풀이 맛보기">문제 풀이</a>
+              <a class="atlas-stop atlas-stop-memory" href="#memory" aria-label="기억 복습 맛보기">기억 복습</a>
+            </div>
+            <figcaption class="atlas-caption">
+              <span>지도에서 활동을 골라 보세요</span>
+              <a href="#sample">탐험 맛보기 <span aria-hidden="true">↓</span></a>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="sample" class="sample" aria-labelledby="sample-title">
+        <div class="container">
+          <div class="sample-heading">
+            <div>
+              <p class="eyebrow"><span class="trail-mark" aria-hidden="true"></span> 탐험 맛보기</p>
+              <h2 id="sample-title">같은 개념을<br>세 가지 활동으로.</h2>
+            </div>
+            <p>초등 5학년 ‘수의 범위’를 예로,<br> 개념을 배우고 문제를 푼 뒤 기억을 꺼내 보세요.</p>
+          </div>
+
+          <div class="field-book" data-activity-book>
+            <div class="book-tabs" aria-label="탐험 활동 예시">
+              <a id="concept-tab" href="#concept">개념 탐험</a>
+              <a id="practice-tab" href="#practice">문제 풀이</a>
+              <a id="memory-tab" href="#memory">기억 복습</a>
+            </div>
+            <section id="concept" class="book-page book-concept" aria-labelledby="concept-title">
+              <div class="book-scene">
+                <img class="book-landscape" src="../../../../public/images/journey/forest-board.webp" alt="" width="1240" height="1240" loading="lazy">
+                <img class="book-guide" src="../../../../public/images/guides/marten/guide.webp" alt="" width="200" height="152" loading="lazy">
+              </div>
+              <div class="book-copy">
+                <p class="book-label">개념 탐험 <span aria-hidden="true">/</span> 뜻 만나기</p>
+                <h3 id="concept-title">‘8 이상’에 8도 들어갈까요?</h3>
+                <p>개념 카드에서는 기준이 되는 수를 포함하는지 살펴봐요.</p>
+                <details class="book-answer">
+                  <summary>개념 확인하기</summary>
+                  <p>네. ‘이상’은 기준이 되는 수를 포함해요. 8 이상에는 8과 8보다 큰 수가 들어가요.</p>
+                </details>
+              </div>
+            </section>
+            <section id="practice" class="book-page book-practice" aria-labelledby="practice-title">
+              <div class="book-scene">
+                <img class="book-landscape" src="../../../../public/images/journey/shapes-board.webp" alt="" width="1240" height="1240" loading="lazy">
+                <img class="book-guide" src="../../../../public/images/guides/wood-friend/guide.webp" alt="" width="200" height="152" loading="lazy">
+              </div>
+              <div class="book-copy">
+                <p class="book-label">문제 풀이 <span aria-hidden="true">/</span> 개념 적용하기</p>
+                <h3 id="practice-title">12 이하인 자연수 중<br class="desktop-break"> 가장 큰 수는 무엇일까요?</h3>
+                <p>문제를 풀면서 기준이 되는 수를 포함하는지 따져 봐요.</p>
+                <details class="book-answer">
+                  <summary>풀이 펼치기</summary>
+                  <p>12예요. ‘이하’는 기준이 되는 수를 포함하므로 12가 가장 커요.</p>
+                </details>
+              </div>
+            </section>
+            <section id="memory" class="book-page book-memory" aria-labelledby="memory-title">
+              <div class="book-scene">
+                <img class="book-landscape" src="../../../../public/images/journey/sky-board.webp" alt="" width="1240" height="1240" loading="lazy">
+                <img class="book-guide" src="../../../../public/images/guides/paper-swallow/guide.webp" alt="" width="200" height="152" loading="lazy">
+              </div>
+              <div class="book-copy">
+                <p class="book-label">기억 복습 <span aria-hidden="true">/</span> 다시 떠올리기</p>
+                <h3 id="memory-title">‘미만’과 ‘이하’ 중<br class="desktop-break"> 기준이 되는 수를 빼는 말은?</h3>
+                <p>복습 때가 온 개념은 답을 열기 전에 먼저 내 말로 떠올려요.</p>
+                <details class="book-answer">
+                  <summary>답 확인하기</summary>
+                  <p>‘미만’이에요. 8 미만은 8보다 작은 수이고, 8 이하는 8과 8보다 작은 수예요.</p>
+                </details>
+              </div>
+            </section>
+            <p class="book-note">활동 흐름을 보여 주는 예시이며 체험 기록은 저장되지 않아요.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="teachers" class="teacher" aria-labelledby="teacher-title">
+        <div class="container teacher-inner">
+          <div class="teacher-copy">
+            <p class="eyebrow"><span class="trail-mark" aria-hidden="true"></span> 선생님 안내</p>
+            <h2 id="teacher-title">출발점을 정하고,<br>진도를 살펴보세요.</h2>
+            <p>초등 3~6학년 학습 계획을 학생별로 설정하고, 학생의 학습 기록을 다음 수업에 참고할 수 있어요.</p>
+            <a class="action action-light" href="https://today.aywa.co.kr/login?callbackUrl=%2F">
+              선생님 작업실 열기 <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+          <div class="teacher-notebook">
+            <h3>학습이 이어지는 순서</h3>
+            <ol>
+              <li>
+                <span class="notebook-stop" aria-hidden="true">1</span>
+                <div>
+                  <h4>학습 계획 설정</h4>
+                  <p>학생에 맞춰 시작 단원과 하루 문제 분량을 정해요.</p>
+                </div>
+              </li>
+              <li>
+                <span class="notebook-stop" aria-hidden="true">2</span>
+                <div>
+                  <h4>학생의 오늘 학습</h4>
+                  <p>학생은 탐험에서 개념과 문제를 만나고, 복습할 때가 된 개념을 다시 떠올려요.</p>
+                </div>
+              </li>
+              <li>
+                <span class="notebook-stop" aria-hidden="true">3</span>
+                <div>
+                  <h4>진도와 활동 기록 확인</h4>
+                  <p>학생별 학습 진도, 오늘 풀이, 복습 도래 여부를 보고, 개념 카드의 최근 탐험 기록도 확인해요.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <a class="brand" href="#top">
+          <img src="../../../../public/brand/today-math-mark.svg" alt="" width="29" height="29" loading="lazy">
+          오늘 수학<span class="brand-dot" aria-hidden="true">.</span>
+        </a>
+        <div class="footer-links">
+          <a href="https://today.aywa.co.kr/learn/login">학생 로그인</a>
+          <a href="index.html">시안 목록</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
