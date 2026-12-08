@@ -11,6 +11,7 @@ import {
 } from "./figure-prompt";
 import {
   FigureRedrawError,
+  chartGapWarnings,
   figureReasonError,
   parseFigureSpecResult,
   withTransparentBackground,
@@ -327,6 +328,7 @@ export async function redrawDevAiFigure(
       const warnings = [...generated.warnings];
       if (generated.note) warnings.push(generated.note);
       warnings.push(...repaired);
+      warnings.push(...chartGapWarnings(spec));
       lastRender = { svg: rendered.svg, spec, warnings };
       const comparison = await buildFigureComparisonImage(
         request.imageDataUrl,

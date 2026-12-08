@@ -553,9 +553,12 @@ def _label_w_max(text: str, size: float = 13.0) -> float:
     #
     #    ⚠️ 「조판되나」의 판정이 여기와 `mathjaxLabel.ts` 두 곳에 있다. 한쪽만
     #       바꾸면 자와 그림이 갈라진다 — 바꿀 때는 둘 다 본다.
+    #    ⚠️ 표에 실린 글자는 U+1100 위라도 MathJax 가 조판한다 — 영어 도표의 글월 부호
+    #       (’ ‐ – —, `mathjaxLabel.ts` 의 `PROSE_MARKS`)가 그렇다(2026-12-08). 지금 표에서
+    #       U+1100 위의 글자는 그 여섯뿐이라 수학 라벨의 판정은 그대로다.
     table = _width_table()
     widths = table.get("widths")
-    if not widths or any(ord(ch) >= 0x1100 for ch in text):
+    if not widths or any(ord(ch) >= 0x1100 and ch not in widths for ch in text):
         scale = size / 13.0
         return scale * sum(
             HANGUL_W_13 if ord(ch) >= 0x1100 else ASCII_W_13 for ch in text
@@ -2556,3 +2559,11 @@ from figure_assets import ASSET_FIELDS, ASSET_OPTIONAL, ASSET_RENDER  # noqa: E4
 KIND_FIELDS.update(ASSET_FIELDS)
 OPTIONAL.update(ASSET_OPTIONAL)
 _RENDER.update(ASSET_RENDER)
+
+# 영어 시험 도표 — 묶음 막대 · 여러 계열 꺾은선 (2026-12-08, 원장님 «필요한건 당겨써야지»).
+# 새 엔진이 아니라 elem-1 kind 둘이다. 규격·검증은 elem_charts.py 한 곳에.
+from elem_charts import CHART_FIELDS, CHART_OPTIONAL, CHART_RENDER  # noqa: E402
+
+KIND_FIELDS.update(CHART_FIELDS)
+OPTIONAL.update(CHART_OPTIONAL)
+_RENDER.update(CHART_RENDER)

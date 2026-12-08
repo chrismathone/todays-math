@@ -299,7 +299,7 @@ def _chart_values(
     return out
 
 
-def _y_step(y_max: float) -> int:
+def _y_step(y_max: float, max_ticks: int = MAX_Y_TICKS) -> int:
     """세로 눈금 한 칸.
 
     지금 규칙(`≤8→1` · `≤12→2` · 그 위 `5`)을 **바닥**으로 깔고, 그 걸음이 눈금을
@@ -311,10 +311,13 @@ def _y_step(y_max: float) -> int:
     없이는 못 한다(D-07). 그래서 상한만 두고 나머지는 손대지 않는다 (09 §4-23).
 
     사다리는 `1·2·5` 를 열 배씩 — 그 셋 말고는 「한 칸이 몇인가」가 암산이 안 된다.
+
+    `max_ticks` — 줄 수 상한. 기본은 `MAX_Y_TICKS`(초등·중등 지면 그대로). 영어 시험 도표만
+    원본의 눈금(0~100 을 10 씩 = 11줄)을 옮기려고 넓혀 부른다(`elem_charts.py`).
     """
     base = 1 if y_max <= 8 else (2 if y_max <= 12 else 5)
     for step in NICE_STEPS:
-        if step >= base and _tick_count(y_max, step) <= MAX_Y_TICKS:
+        if step >= base and _tick_count(y_max, step) <= max_ticks:
             return step
     return NICE_STEPS[-1]
 
@@ -325,7 +328,10 @@ def _tick_count(axis_top: float, step: int) -> int:
 
 
 def _axis_top(
-    y_max: float, data_max: float, y_step: int | None = None
+    y_max: float,
+    data_max: float,
+    y_step: int | None = None,
+    max_ticks: int = MAX_Y_TICKS,
 ) -> tuple[float, int]:
     """축 맨 위와 걸음.
 
@@ -372,16 +378,16 @@ def _axis_top(
         need = math.ceil(data_max / y_step - 1e-9) * y_step if data_max > 0 else 0.0
         top = max(top, float(need))
         ticks = _tick_count(top, y_step)
-        if ticks > MAX_Y_TICKS:
+        if ticks > max_ticks:
             raise ValueError(
                 f"yStep {y_step} 으로는 눈금이 {ticks}줄이 됩니다 "
-                f"({MAX_Y_TICKS}줄 이하여야 합니다. 축 맨 위 {top:g})"
+                f"({max_ticks}줄 이하여야 합니다. 축 맨 위 {top:g})"
             )
         return top, y_step
     # 사다리 칸을 한 번씩 다 밟아도 끝난다 — 같은 걸음이면 필요 높이가 그대로라
     # 다음 바퀴에서 반드시 돌아간다. +1 은 마지막 확인 한 바퀴.
     for _ in range(len(NICE_STEPS) + 1):
-        step = _y_step(top)
+        step = _y_step(top, max_ticks)
         need = math.ceil(data_max / step - 1e-9) * step if data_max > 0 else 0.0
         if need <= top:
             return top, step
