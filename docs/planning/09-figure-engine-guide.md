@@ -236,13 +236,14 @@ FigureSpec v2의 `segments` 객체에서 `emphasis:1`·`2`로 선분별 교재 �
 `solidRow`의 각 칸에는 아래 객체 하나를 넣는다. 반지름과 높이가 맞는 구와 투명한
 원기둥을 같은 칸에 넣을 때에는 구를 먼저 적는다. `cylinder`, `cone`, `sphere`,
 `revolvePlan`, `netCylinder`, `netCone`을 단독으로 그릴 때는 같은 옵션을 `view`에
-넣는다. `fill`과 `topFill`의 색은 `none`·`blue`·`yellow`·`gray` 중 고른다.
+넣는다. `fill`과 `topFill`의 색은 `none`·`blue`·`yellow`·`gray`·`orange` 중 고른다.
 
 | 입체도형 또는 전개도 | 합성에 쓰는 설정 |
 |---|---|
 | `cuboid` | `w,d,h`로 직사각형 밑면과 높이를 정한다. `topScale:1`이면 기둥, `0`이면 뿔, 사잇값이면 뿔대다. `removed:true`는 뿔대 위에 잘린 뿔의 보이는 모서리만 옅게 표시한다. |
 | `cylinder`, `cone` | `r,h`와 `axis`(회전축), `generator`(굵은 앞쪽 모선), `sections`(가로 단면), `axialFill`(회전축을 포함하는 단면의 채움), `center`, `dimensions:["radius","height"]`를 쓴다. 원뿔의 `rightAngle`과 `slant` 치수를 추가할 수 있다. 원뿔대는 `topRadius`로 자르고 `removed:true`에서 `topRadius`·`fullHeight`·`cutHeight`·`fullSlant`·`cutSlant` 치수를 선택한다. |
 | `sphere` | `r`, `fill`, `center`, `centerLabel`, `dimensions:["radius"]`, `sections`를 쓴다. `hemisphere:true`는 원형 단면을 위로 향하게 하고 `topFill`로 그 면을 채운다. |
+| `circleRow` | `r`과 `gap`(원 사이 간격)은 다른 칸의 입체와 같은 축척을 쓴다. `coverage`에 `"nearFull"`·`"half"`·`"empty"`를 왼쪽부터 1~6개 넣는다. 채운 원에는 서로 겹치지 않는 둥근 다각형을 그린다. 조각의 `fill`은 `blue`·`yellow`·`gray`·`orange` 중 하나를 쓴다. |
 | `sections` | `{at,fill?,full?,radius?}`의 배열이다. `at`은 입체 바닥에서 잰 높이이고 반지름은 자동 계산한다. `radius`를 적으면 계산값과 일치해야 한다. 경계 뒤쪽은 점선이고 `full:true`는 경계 전체를 실선으로 긋는다. |
 | `netCylinder`, `netCone` | `fill`은 옆면, `topFill`은 밑면 채움이다. `center`와 `radii`로 중심점과 반지름 선분을 표시한다. `dimensions`에 `radius`·`height`(원기둥) 또는 `radius`·`slant`·`angle`(원뿔)을 고른다. `netCone.arcEmphasis:true`는 부채꼴 호만 굵게 그린다. |
 | `revolvePlan` | `pieces`에 `rect`, `rightTri`, `semicircle`, `rightTrap` 중 한 도형을 넣는다. 위에는 반평면 도형과 회전 화살표, 아래에는 그 도형에서 계산한 회전체를 놓는다. `generator:true`는 회전체의 앞쪽 모선 하나를 강조한다. |

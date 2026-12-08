@@ -3,10 +3,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import math
+from random import Random
 
 from core.figure_svg import dim_label
 from elementary import (
-    INK, _arrow_right, _body_bbox, _length_mark, _n, _right_mark,
+    INK, PAPER, _arrow_right, _body_bbox, _circle, _length_mark, _n, _right_mark,
     _seg, _shift_body, _svg, _tape_list, _tape_object, _text, _text_extent,
     _vessel_in_range, _vessel_label,
 )
@@ -15,7 +16,7 @@ from elem_advanced import (
     _nc_polar, _net_cone_angle, _net_cylinder_circles, _off_towards, _rev_arc,
 )
 
-PAINTS = {"blue": "#bedff0", "yellow": "#f8eabb", "gray": "#eeeeee"}
+PAINTS = {"blue": "#bedff0", "yellow": "#f8eabb", "gray": "#eeeeee", "orange": "#f8d7b4"}
 AXIS_DASH = "7 3 1 3"
 
 
@@ -44,7 +45,7 @@ def _pt(p):
 
 def _path(d, *, width=SOLID_SW, dash=None, fill="none", ghost=False):
     if fill not in ("none", *PAINTS):
-        raise ValueError("Solid fill must be none, blue, yellow or gray.")
+        raise ValueError("Solid fill must be none, blue, yellow, gray or orange.")
     color = PAINTS.get(fill, "none")
     region = f' data-region="solid-fill-{fill}"' if fill != "none" else ""
     stroke = f' stroke="{INK}" stroke-width="{_n(width)}"' if width else ' stroke="none"'
@@ -319,7 +320,7 @@ def _ball(spec, u):
     else:
         if fill != "none":
             parts.append(_path(Rim(R, -R, 1).disk(), width=0, fill=fill))
-        parts.append(f'<circle cx="0" cy="{_n(-R)}" r="{_n(R)}" fill="none" stroke="{INK}" stroke-width="1.4"/>')
+        parts.append(_circle(0, -R, R))
         parts.append(_sections(spec, u, h, lambda at: math.sqrt(max(0, r * r - (at - r)**2)), sphere=True))
     if _flag(spec, "axis"):
         parts.append(_axis(-h * u))
@@ -533,8 +534,78 @@ def _vessel(spec, u):
     return "".join(parts)
 
 
+def _clip_to_cell(polygon, seed, neighbor):
+    """Keep the side of the perpendicular bisector nearer to the seed."""
+    dx, dy = neighbor[0] - seed[0], neighbor[1] - seed[1]
+    limit = dx * (seed[0] + neighbor[0]) / 2 + dy * (seed[1] + neighbor[1]) / 2
+    distances = [dx * x + dy * y - limit for x, y in polygon]
+    clipped = []
+    for i, (point, distance) in enumerate(zip(polygon, distances)):
+        previous = distances[i - 1]
+        if (distance < 0 < previous) or (previous < 0 < distance):
+            t = previous / (previous - distance)
+            a, b = polygon[i - 1]
+            clipped.append((a + t * (point[0] - a), b + t * (point[1] - b)))
+        if distance <= 0:
+            clipped.append(point)
+    return clipped
+
+
+def _rounded_piece(points, fill):
+    def inset(a, b):
+        return (0.84 * a[0] + 0.16 * b[0], 0.84 * a[1] + 0.16 * b[1])
+
+    parts = ["M " + _pt(inset(points[-1], points[0]))]
+    for i, vertex in enumerate(points):
+        before, after = points[i - 1], points[(i + 1) % len(points)]
+        parts.append(f"L {_pt(inset(vertex, before))} Q {_pt(vertex)} {_pt(inset(vertex, after))}")
+    return _path(" ".join(parts) + " Z", width=0, fill=fill)
+
+
+def _circle_pieces(cx, cy, radius, coverage, fill, index):
+    # Divide an inset disk into neighboring cells, then contract each cell
+    # about its seed to leave narrow gaps. Corner curves stay inside the cell.
+    rng = Random(index)
+    seeds = [(0, 0)]
+    for ring, count in ((0.40, 6), (0.78, 12)):
+        phase = rng.uniform(0, 360)
+        for i in range(count):
+            distance = ring + rng.uniform(-0.05, 0.05)
+            angle = phase + i * 360 / count + rng.uniform(-8, 8)
+            seeds.append(Rim(distance, 0, 1).point(angle))
+    rim = Rim(0.975, 0, 1)
+    disk = [rim.point(angle) for angle in range(0, 360, 10)]
+    for seed in seeds:
+        sx, sy = seed
+        if coverage == "half" and sy + 0.20 * sx < 0:
+            continue
+        polygon = disk
+        for neighbor in seeds:
+            if neighbor != seed:
+                polygon = _clip_to_cell(polygon, seed, neighbor)
+        points = [
+            (cx + radius * (sx + 0.94 * (x - sx)), cy + radius * (sy + 0.94 * (y - sy)))
+            for x, y in polygon
+        ]
+        yield _rounded_piece(points, fill)
+
+
+def _circle_row(spec, u):
+    radius = spec["r"] * u
+    step = (2 * spec["r"] + spec["gap"]) * u
+    coverage = spec["coverage"]
+    parts = []
+    for i, amount in enumerate(coverage):
+        x = (i - (len(coverage) - 1) / 2) * step
+        parts.append(_circle(x, -radius, radius, PAPER, tone="ball-light"))
+        if amount != "empty":
+            parts.extend(_circle_pieces(x, -radius, radius, amount, spec["fill"], i))
+    return "".join(parts)
+
+
 _DRAW = {"cylinder": _round, "cone": _round, "sphere": _ball, "cuboid": _rectangular,
-         "netCylinder": _net, "netCone": _net, "revolvePlan": _revolution, "vessel": _vessel}
+         "netCylinder": _net, "netCone": _net, "revolvePlan": _revolution, "vessel": _vessel,
+         "circleRow": _circle_row}
 
 
 def _size(spec):
@@ -550,6 +621,16 @@ def _size(spec):
         return 2 * r, 2 * h
     if kind == "cuboid":
         return _number(spec.get("w"), "w") + 0.36 * _number(spec.get("d"), "d"), _number(spec.get("h"), "h")
+    if kind == "circleRow":
+        _tape_object(spec, kind, {"kind", "r", "gap", "coverage", "fill"}, set())
+        r = _number(spec["r"], "r")
+        gap = _number(spec["gap"], "gap", 0.1, 80)
+        coverage = _tape_list(spec["coverage"], "coverage", 1, 6)
+        if any(amount not in ("nearFull", "half", "empty") for amount in coverage):
+            raise ValueError("coverage entries must be nearFull, half or empty.")
+        if spec["fill"] not in tuple(PAINTS):
+            raise ValueError("circleRow fill must be blue, yellow, gray or orange.")
+        return 2 * r * len(coverage) + gap * (len(coverage) - 1), 2 * r
     r = _number(spec.get("r"), "r")
     if kind == "sphere":
         return 2 * r, r if spec.get("hemisphere") is True else 2 * r

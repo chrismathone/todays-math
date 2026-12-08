@@ -5,7 +5,7 @@ const SVG_ROOT = /^\s*<svg\b[^>]*>/;
 const SVG_TAG = /<[A-Za-z][^<>]*>/g;
 const ATTRIBUTE = /\s+([\w:-]+)\s*=\s*("[^"]*"|'[^']*')/g;
 const SOLID_FILL =
-  /^<path\b[^>]*\sdata-region=["']solid-fill-(blue|yellow|gray)["']/;
+  /^<path\b[^>]*\sdata-region=["']solid-fill-(blue|yellow|gray|orange)["']/;
 const INK = /^(?:#000(?:000)?|#111(?:111)?|black)$/i;
 const WHITE = /^(?:#fff(?:f|fff(?:ff)?)?|white)$/i;
 const LIGHT_NAMED_COLORS: Record<string, string> = {

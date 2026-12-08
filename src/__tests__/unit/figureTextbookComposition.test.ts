@@ -30,6 +30,53 @@ describe("textbook figure composition", () => {
     expect(styled).toContain('data-label="15 cm"');
   });
 
+  it("keeps the orange peel and the yellow cut face distinct in the textbook palette", async () => {
+    const result = await renderFigureSpec(
+      {
+        version: "elem-1",
+        kind: "solidRow",
+        align: "center",
+        maxWidth: 480,
+        panels: [
+          {
+            items: [
+              {
+                kind: "sphere",
+                r: 3,
+                hemisphere: true,
+                fill: "orange",
+                topFill: "yellow",
+              },
+            ],
+          },
+          {
+            items: [
+              {
+                kind: "circleRow",
+                r: 3,
+                gap: 1,
+                fill: "orange",
+                coverage: ["nearFull", "nearFull", "half", "empty", "empty"],
+              },
+            ],
+          },
+        ],
+      },
+      { strict: true },
+    );
+    if (!result.ok) throw new Error(result.error);
+    const styled = styleConceptFigureSvg(result.svg);
+    expect(isSafeConceptFigureSvg(styled)).toBe(true);
+    expect(
+      styled.match(/fill="var\(--tb-figure-solid-orange\)"/g)?.length,
+    ).toBeGreaterThan(3);
+    expect(styled).toContain('fill="var(--tb-figure-solid-yellow)"');
+    expect(
+      styled.match(/<circle\b[^>]*fill="var\(--tb-figure-ball-light\)"/g),
+    ).toHaveLength(5);
+    expect(styled).not.toMatch(/<text|data-label=/);
+  });
+
   it("keeps polygon hatches in the textbook palette", async () => {
     const result = await renderFigureSpec(
       {
