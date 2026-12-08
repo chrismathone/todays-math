@@ -3864,6 +3864,313 @@
         "f2": "비커 그림 한 줄: 왼쪽 비커 + 소금 → 오른쪽 비커. 라벨로 적을 것: 왼쪽 비커 위 «$16\\%$», 비커 아래 «$350\\,\\mathrm{g}$»와 «소금 $56\\,\\mathrm{g}$». 가운데에 작은 소금 더미와 라벨 «소금 $x\\,\\mathrm{g}$». 오른쪽 비커 아래 «$(350+x)\\,\\mathrm{g}$»와 «소금 $(56+x)\\,\\mathrm{g}$». 비커 사이에 «$+$», «$\\rightarrow$» 기호. 그리기용(라벨 없음): 오른쪽 비커의 물 높이는 왼쪽보다 조금만 높다. 오른쪽 비커 물 색은 왼쪽보다 조금 진하게. 오른쪽 비커의 농도는 적지 않는다.",
         "f3": "비커 그림 한 줄: 왼쪽 비커 + 가운데 비커 → 오른쪽 비커. 라벨로 적을 것: 왼쪽 비커 위 «$11\\%$», 아래 «$600\\,\\mathrm{g}$»와 «소금 $66\\,\\mathrm{g}$». 가운데 비커 위 «$22\\%$», 아래 «$x\\,\\mathrm{g}$»와 «소금 $\\frac{22}{100}x\\,\\mathrm{g}$». 오른쪽 비커 아래 «$(600+x)\\,\\mathrm{g}$»와 «소금 $\\left(66+\\frac{22}{100}x\\right)\\,\\mathrm{g}$». 비커 사이에 «$+$», «$\\rightarrow$» 기호. 그리기용(라벨 없음): 오른쪽 비커가 가장 크고 물 높이가 가장 높다. 물 색은 왼쪽이 가장 옅고 가운데가 가장 진하며 오른쪽은 그 사이. 오른쪽 비커의 농도는 적지 않는다."
       }
+    },
+    "06-02": {
+      "sectionSha256": "d57c1dde8c64b960e4c8d658d8d8db8a4e5869b397082f7f886a8757c054bcd3",
+      "blocks": [
+        {
+          "kind": "head",
+          "blockId": "b1",
+          "lessonTitle": "삼각형의 닮음 조건",
+          "covers": [],
+          "n": 1,
+          "title": "삼각형의 닮음 조건"
+        },
+        {
+          "kind": "text",
+          "blockId": "b2",
+          "lessonTitle": "삼각형의 닮음 조건",
+          "covers": [
+            "m2-06-02-c5"
+          ],
+          "markdown": "합동 조건에서는 대응변의 길이가 같아야 하지만, 닮음 조건에서는 변을 견줄 때 대응변의 길이의 비를 본다."
+        },
+        {
+          "kind": "box",
+          "blockId": "b3",
+          "lessonTitle": "삼각형의 닮음 조건",
+          "covers": [
+            "m2-06-02-c1",
+            "m2-06-02-c2",
+            "m2-06-02-c3",
+            "m2-06-02-c4"
+          ],
+          "lines": [
+            "두 삼각형은 다음 가운데 하나를 만족하면 닮은 도형이다.",
+            "**$\\mathrm{SSS}$ 닮음** : 대응변끼리 견준 길이의 비가 세 쌍 모두 같다.",
+            "**$\\mathrm{SAS}$ 닮음** : 대응변 두 쌍에서 길이의 비가 같고, 그 사이에 끼인각의 크기도 같다.",
+            "**$\\mathrm{AA}$ 닮음** : 대응각 두 쌍의 크기가 저마다 같다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b4",
+          "lessonTitle": "삼각형의 닮음 조건",
+          "covers": [
+            "m2-06-02-xc6",
+            "m2-06-02-xo6",
+            "m2-06-02-xo8"
+          ],
+          "markdown": "$\\mathrm{S}$는 변, $\\mathrm{A}$는 각을 뜻한다. $\\mathrm{SSS}$ 닮음은 세 변의 길이가 각각 같을 필요가 없고, $\\mathrm{AA}$ 닮음은 변의 길이를 몰라도 된다."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b5",
+          "lessonTitle": "삼각형의 닮음 조건",
+          "covers": [],
+          "ref": "f1"
+        },
+        {
+          "kind": "note",
+          "blockId": "b6",
+          "lessonTitle": "삼각형의 닮음 조건",
+          "covers": [
+            "m2-06-02-a3",
+            "m2-06-02-xc5",
+            "m2-06-02-xc14"
+          ],
+          "markdown": "세 변으로 닮음을 알아볼 때는 이름 차례가 아니라 짧은 변부터 차례로 짝짓는다. 닮았다면 모든 변이 같은 배수로 늘어나므로 길이의 순서가 그대로이기 때문이다. 짝지은 세 비 가운데 하나라도 다르면 닮음이 아니다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b7",
+          "lessonTitle": "삼각형의 닮음 조건",
+          "covers": [
+            "m2-06-02-c2",
+            "m2-06-02-xc2",
+            "m2-06-02-xc9",
+            "m2-06-02-o3",
+            "m2-06-02-xo5"
+          ],
+          "label": "예제 1",
+          "problem": "위 그림의 두 삼각형이 닮음인지 알아보고, 닮음이면 기호로 나타내시오. 또 $\\angle A$와 크기가 같은 각을 쓰시오.",
+          "solution": "짧은 변부터 짝지으면 $5:15=1:3$, $6:18=1:3$, $7:21=1:3$이므로 $\\mathrm{SSS}$ 닮음이다. 이름 차례대로 견준 $5:21$, $7:15$는 대응변의 비가 아니다.\n\n$\\overline{AB}$와 $\\overline{EF}$, $\\overline{CA}$와 $\\overline{FD}$가 짝이므로 $A$와 $F$가 대응점이고 $\\triangle ABC\\backsim\\triangle FED$이다. 닮은 도형의 대응각은 크기가 같으므로 $\\angle A=\\angle F$, $\\angle B=\\angle E$, $\\angle C=\\angle D$이다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b8",
+          "lessonTitle": "삼각형의 닮음 조건",
+          "covers": [
+            "m2-06-02-c3",
+            "m2-06-02-xc3",
+            "m2-06-02-xc11",
+            "m2-06-02-a2"
+          ],
+          "markdown": "위 그림에서 $\\angle A$를 낀 두 변과 $\\angle F$를 낀 두 변은 $5:15=1:3$, $6:18=1:3$이다. 세 번째 변을 모르더라도 $\\angle A=\\angle F$이면 $\\mathrm{SAS}$ 닮음이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b9",
+          "lessonTitle": "삼각형의 닮음 조건",
+          "covers": [
+            "m2-06-02-o2",
+            "m2-06-02-xc20",
+            "m2-06-02-xo22"
+          ],
+          "markdown": "두 쌍의 변의 비만 같다고 닮음인 것은 아니다. $5$와 $6$을 좁게 벌린 삼각형과 $15$와 $18$을 넓게 벌린 삼각형은 두 변의 비가 같아도 모양이 다르다. $\\mathrm{SAS}$ 닮음에서는 같은 각이 두 변의 끼인각이어야 한다. 끼인각이 아닌 각이 같을 때는 닮음이 늘 정해지지는 않는다. 한 반직선 위에 $A$, $C_1$, $H$, $C_2$를 차례로 한 칸씩 떨어지게 놓고, $H$에서 수직으로 한 칸 떨어진 곳에 $B$를 찍어 보자. $\\overline{BH}$를 함께 쓰고 $\\overline{HC_1}=\\overline{HC_2}$인 두 직각삼각형은 합동이라 $\\overline{BC_1}=\\overline{BC_2}$이므로, $B$를 중심으로 $\\overline{BC_1}$을 반지름으로 하는 원은 반직선과 $C_1$, $C_2$ 두 점에서 만난다. $\\triangle ABC_1$과 $\\triangle ABC_2$는 $\\overline{AB}$를 함께 쓰고 $\\overline{BC_1}=\\overline{BC_2}$, $\\angle A$도 같다. 그런데 $\\triangle BHC_1$, $\\triangle BHC_2$는 직각이등변삼각형이라 $\\angle HC_1B=\\angle HC_2B=45^\\circ$이다. $C_1$에서 $A$와 $H$는 반대 방향에 있으므로 $\\angle AC_1B=180^\\circ-45^\\circ=135^\\circ$이고, $C_2$에서 $A$와 $H$는 같은 방향에 있으므로 $\\angle AC_2B=45^\\circ$이다. $\\triangle ABC_2$에는 이미 $45^\\circ$인 각 $\\angle AC_2B$가 있어 $135^\\circ$인 각이 함께 있을 수 없으니 두 삼각형은 닮지 않는다. 대응하는 두 변의 비와 그 두 변 사이의 각이 함께 같아야 $\\mathrm{SAS}$ 닮음이다. 같은 각이 끼인각이 아니면 이 정보만으로는 닮음을 항상 보장할 수 없다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b10",
+          "lessonTitle": "삼각형의 닮음 조건",
+          "covers": [
+            "m2-06-02-o1",
+            "m2-06-02-xc4",
+            "m2-06-02-xo4"
+          ],
+          "markdown": "대응각 두 쌍의 크기가 같으면 내각의 합이 $180^\\circ$이므로 남은 한 쌍도 같다. 따라서 각 두 쌍만 같아도 닮음이다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b11",
+          "lessonTitle": "삼각형의 닮음 조건",
+          "covers": [
+            "m2-06-02-c4",
+            "m2-06-02-a1",
+            "m2-06-02-xo16"
+          ],
+          "label": "예제 2",
+          "problem": "두 각이 $35^\\circ$, $65^\\circ$인 삼각형과 두 각이 $65^\\circ$, $80^\\circ$인 삼각형은 닮음인지 알아보시오.",
+          "solution": "첫 삼각형의 남은 각은 $180^\\circ-35^\\circ-65^\\circ=80^\\circ$이다. 두 삼각형은 $65^\\circ$와 $80^\\circ$의 두 쌍의 대응각의 크기가 같으므로 $\\mathrm{AA}$ 닮음이다. 각이 적힌 차례가 달라도 짝만 맞추면 된다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b12",
+          "lessonTitle": "삼각형의 닮음 조건",
+          "covers": [
+            "m2-06-02-o4",
+            "m2-06-02-xo14",
+            "m2-06-02-xo25"
+          ],
+          "markdown": "두 이등변삼각형이 언제나 닮음인 것은 아니다. 꼭지각이 $20^\\circ$이면 밑각은 $80^\\circ$, 꼭지각이 $90^\\circ$이면 밑각은 $45^\\circ$로 대응각이 다르다. 꼭지각이 같거나 밑각이 같은 두 이등변삼각형은 $\\mathrm{AA}$ 닮음이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b13",
+          "lessonTitle": "직각삼각형의 닮음",
+          "covers": [],
+          "n": 2,
+          "title": "직각삼각형의 닮음"
+        },
+        {
+          "kind": "box",
+          "blockId": "b14",
+          "lessonTitle": "직각삼각형의 닮음",
+          "covers": [
+            "m2-06-02-c6"
+          ],
+          "lines": [
+            "두 직각삼각형은 직각이 한 쌍 같으므로, 한 예각의 크기만 같아도 $\\mathrm{AA}$ 닮음이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b15",
+          "lessonTitle": "직각삼각형의 닮음",
+          "covers": [
+            "m2-06-02-xo9",
+            "m2-06-02-xo13"
+          ],
+          "markdown": "두 직각삼각형은 한 삼각형의 한 예각과 크기가 같은 각이 다른 삼각형에도 있으면 변의 길이를 몰라도 닮음이다. 그런 각이 없으면 닮지 않으므로 두 직각삼각형이 언제나 닮음인 것은 아니다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b16",
+          "lessonTitle": "종이접기에서 생기는 닮음",
+          "covers": [],
+          "n": 3,
+          "title": "종이접기에서 생기는 닮음"
+        },
+        {
+          "kind": "text",
+          "blockId": "b17",
+          "lessonTitle": "종이접기에서 생기는 닮음",
+          "covers": [
+            "m2-06-02-xc22"
+          ],
+          "markdown": "종이를 접은 그림에서는 접힌 부분이 원래 부분과 합동이라 각이 그대로 옮겨진다. 여기에 한 점에서 일직선을 이루는 각들의 합이 $180^\\circ$라는 것을 더해 대응각 두 쌍이 같음을 보인다."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b18",
+          "lessonTitle": "종이접기에서 생기는 닮음",
+          "covers": [],
+          "ref": "f3"
+        },
+        {
+          "kind": "see",
+          "blockId": "b19",
+          "lessonTitle": "종이접기에서 생기는 닮음",
+          "covers": [
+            "m2-06-02-xc22",
+            "m2-06-02-xa27"
+          ],
+          "markdown": "정삼각형 $ABC$를 꼭짓점 $A$가 변 $BC$ 위의 꼭짓점이 아닌 점 $D$에 오도록 접으면 $\\angle EDF=\\angle A=60^\\circ$이다. 점 $D$에서 $\\angle BDE$와 $\\angle FDC$의 합은 $180^\\circ-60^\\circ=120^\\circ$이고, $\\triangle EBD$에서 $\\angle BED$와 $\\angle BDE$의 합도 $180^\\circ-60^\\circ=120^\\circ$이다. 따라서 $\\angle BED=\\angle FDC$, $\\angle B=\\angle C$이므로 $\\triangle EBD\\backsim\\triangle DCF$ ($\\mathrm{AA}$ 닮음)이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b20",
+          "lessonTitle": "종이접기에서 생기는 닮음",
+          "covers": [
+            "m2-06-02-xo27"
+          ],
+          "markdown": "접어서 포개지는 두 삼각형은 합동이므로 닮음이다. 그러나 포개지지 않는 두 직각삼각형이 언제나 닮음인 것은 아니다. 한 삼각형의 한 예각과 같은 각이 다른 삼각형에 있는지 각을 따라가 확인해야 한다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b21",
+          "lessonTitle": "겹쳐 있는 삼각형에서 닮음 찾기",
+          "covers": [],
+          "n": 4,
+          "title": "겹쳐 있는 삼각형에서 닮음 찾기"
+        },
+        {
+          "kind": "text",
+          "blockId": "b22",
+          "lessonTitle": "겹쳐 있는 삼각형에서 닮음 찾기",
+          "covers": [
+            "m2-06-02-c9",
+            "m2-06-02-xc13"
+          ],
+          "markdown": "겹쳐 있는 두 삼각형에서는 공통인 각을 먼저 찾고, 같은 각이 하나 더 있거나 그 각을 낀 두 변의 비가 같은지 본다. 직각인 꼭짓점에서 빗변에 수선을 그으면 생기는 세 삼각형에서, 원래 삼각형과 $\\triangle ACH$는 $\\angle A$와 직각으로, 원래 삼각형과 $\\triangle CBH$는 $\\angle B$와 직각으로 $\\mathrm{AA}$ 닮음이다. 두 작은 삼각형은 모두 원래 삼각형과 닮았으므로 서로 닮았다."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b23",
+          "lessonTitle": "겹쳐 있는 삼각형에서 닮음 찾기",
+          "covers": [],
+          "ref": "f2"
+        },
+        {
+          "kind": "see",
+          "blockId": "b24",
+          "lessonTitle": "겹쳐 있는 삼각형에서 닮음 찾기",
+          "covers": [
+            "m2-06-02-xc9"
+          ],
+          "markdown": "$\\triangle ABC\\backsim\\triangle ACH$, $\\triangle ABC\\backsim\\triangle CBH$, $\\triangle ACH\\backsim\\triangle CBH$"
+        },
+        {
+          "kind": "box",
+          "blockId": "b25",
+          "lessonTitle": "겹쳐 있는 삼각형에서 닮음 찾기",
+          "covers": [
+            "m2-06-02-c7",
+            "m2-06-02-c8",
+            "m2-06-02-xc15"
+          ],
+          "lines": [
+            "직각삼각형에서 직각인 꼭짓점으로부터 빗변에 수선을 그었을 때",
+            "**직각삼각형의 닮음의 응용 — 변** : 직각을 낀 한 변의 길이의 제곱은 그 변의 빗변 쪽 끝점과 수선의 발 사이의 빗변 조각과 빗변 전체의 길이의 곱과 같다.",
+            "**직각삼각형의 닮음의 응용 — 수선** : 빗변에 그은 수선의 길이의 제곱은 수선의 발이 나눈 빗변의 두 조각의 길이의 곱과 같다."
+          ]
+        },
+        {
+          "kind": "see",
+          "blockId": "b26",
+          "lessonTitle": "겹쳐 있는 삼각형에서 닮음 찾기",
+          "covers": [
+            "m2-06-02-c8",
+            "m2-06-02-a4"
+          ],
+          "markdown": "$\\triangle ACH\\backsim\\triangle CBH$이므로 $\\overline{AH}:\\overline{CH}=\\overline{CH}:\\overline{BH}$, 곧 $\\overline{CH}^2=\\overline{AH}\\times\\overline{BH}$이다. $\\overline{CH}^2=9\\times16=144$이고 $12^2=144$이고 길이는 양수이므로 $\\overline{CH}=12$이다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b27",
+          "lessonTitle": "겹쳐 있는 삼각형에서 닮음 찾기",
+          "covers": [
+            "m2-06-02-c7"
+          ],
+          "markdown": "$\\triangle ABC\\backsim\\triangle ACH$이므로 $\\overline{AB}:\\overline{AC}=\\overline{AC}:\\overline{AH}$, 곧 $\\overline{AC}^2=\\overline{AH}\\times\\overline{AB}$이다. $\\overline{AB}=9+16=25$이므로 $\\overline{AC}^2=9\\times25=225$이고 $15^2=225$이고 길이는 양수이므로 $\\overline{AC}=15$이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b28",
+          "lessonTitle": "겹쳐 있는 삼각형에서 닮음 찾기",
+          "covers": [
+            "m2-06-02-xc21"
+          ],
+          "markdown": "직각을 낀 변의 길이의 제곱은 수선의 발에서 그 변의 빗변 위 끝점까지의 길이와 빗변 전체의 길이를 곱해 구한다. 다른 쪽 조각을 곱하면 다른 변의 제곱이 된다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b29",
+          "lessonTitle": "겹쳐 있는 삼각형에서 닮음 찾기",
+          "covers": [
+            "m2-06-02-c7",
+            "m2-06-02-xc21"
+          ],
+          "label": "예제 3",
+          "problem": "위 그림에서 $\\overline{BC}$의 길이를 구하시오.",
+          "solution": "$\\overline{BC}$의 길이의 제곱을 구할 때는 $B$ 쪽 조각 $\\overline{BH}$를 빗변 전체와 곱한다. $\\overline{BC}^2=16\\times25=400$이고 $20^2=400$, 길이는 양수이므로 $\\overline{BC}=20$이다.\n\n$25:20=20:16$이 성립하며, 넓이로도 빗변 $\\overline{AB}$와 높이 $\\overline{CH}$, 변 $\\overline{AC}$와 $\\overline{BC}$를 짝지어 $\\frac{1}{2}\\times25\\times12=\\frac{1}{2}\\times15\\times20=150$이다."
+        }
+      ],
+      "figureRequests": {
+        "f1": "세 변의 길이만 적힌 두 삼각형을 나란히 그린 그림. [라벨로 적을 수] 꼭짓점 이름 $A$, $B$, $C$, $D$, $E$, $F$. 길이 라벨 $\\overline{AB}$ «$5$», $\\overline{BC}$ «$7$», $\\overline{CA}$ «$6$», $\\overline{DE}$ «$21$», $\\overline{EF}$ «$15$», $\\overline{FD}$ «$18$». [그리기용 수 — 라벨 없음] 라벨과 같은 길이, 같은 축척. 왼쪽 $\\triangle ABC$: $B=(0,0)$, $C=(7,0)$, $A$ 는 $B$ 에서 거리 $5$, $C$ 에서 거리 $6$ 인 점 가운데 위쪽 점. 오른쪽 $\\triangle DEF$: $F=(10,0)$, $E=(25,0)$, $D$ 는 $F$ 에서 거리 $18$, $E$ 에서 거리 $21$ 인 점 가운데 위쪽 점(밑변이 $\\overline{EF}$ 라 왼쪽 삼각형과 놓인 방향이 다르다). [표시] 같은 각 표시 · 대응 표시는 하지 않는다(두 삼각형이 닮았다는 것과 대응은 원고가 이끄는 결론). 각 크기 라벨 · 좌표축 · 눈금 없음.",
+        "f2": "직각삼각형의 빗변에 수선을 그은 그림. [라벨로 적을 수] 꼭짓점 이름 $A$, $B$, $C$, 수선의 발 $H$. 길이 라벨 $\\overline{AH}$ «$9$», $\\overline{BH}$ «$16$». [그리기용 수 — 라벨 없음] $A=(0,0)$, $B=(25,0)$, $H=(9,0)$, $C=(9,12)$ — 빗변 $AB$ 를 아래에 둔다. $\\overline{CH}=12$, $\\overline{AC}=15$, $\\overline{BC}=20$, $\\overline{AB}=25$ 는 원고에서 구하는 값이라 라벨로 쓰지 않는다. [표시] $\\angle ACB$ 에 직각 표시, $H$ 에서 $\\overline{CH}$ 와 $\\overline{AB}$ 사이에 직각 표시. 선분 $CH$ 를 긋는다. 같은 각 표시는 하지 않는다(원고가 이끄는 결론). 좌표축 · 눈금 없음.",
+        "f3": "정삼각형을 접은 그림. [라벨로 적을 수] 꼭짓점 이름 $A$, $B$, $C$, 점 $D$, $E$, $F$. 각 라벨 없음, 길이 라벨 없음. [그리기용 수 — 라벨 없음] 한 변이 $9$ 인 정삼각형 $ABC$ 를 $B=(0,0)$, $C=(9,0)$, $A$ 위쪽에 둔다. $D$ 는 $\\overline{BC}$ 위 $\\overline{BD}=3$ 인 점. 접는 선은 선분 $AD$ 의 수직이등분선이고, $E$ 는 그 선과 $\\overline{AB}$ 의 교점, $F$ 는 그 선과 $\\overline{AC}$ 의 교점이다(곧 $\\overline{AE}=\\overline{ED}$, $\\overline{AF}=\\overline{FD}$). 접기 전의 $\\triangle AEF$ 자리는 점선으로, 접힌 $\\triangle DEF$ 는 실선으로 그리고 옅게 칠한다. 선분 $ED$, $FD$, $EF$ 를 긋는다. [표시] $\\angle EDF$ 에 호, $\\angle A$ 자리(점선 삼각형)에 같은 호 — 접어서 옮겨진 같은 각. $\\angle B$, $\\angle C$ 에는 표시하지 않는다. $\\triangle EBD$ 와 $\\triangle DCF$ 의 닮음 · 같은 각 $\\angle BED$, $\\angle FDC$ 는 원고가 이끄는 결론이라 표시하지 않는다. 좌표축 · 눈금 없음."
+      }
     }
   }
 }

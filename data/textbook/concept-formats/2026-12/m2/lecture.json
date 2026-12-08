@@ -3902,6 +3902,335 @@
           "purpose": "check-answer"
         }
       ]
+    },
+    "06-02": {
+      "sectionSha256": "d57c1dde8c64b960e4c8d658d8d8db8a4e5869b397082f7f886a8757c054bcd3",
+      "blocks": [
+        {
+          "kind": "say",
+          "blockId": "l1",
+          "lessonTitle": "두 삼각형이 닮았는지 어떻게 알아볼까?",
+          "covers": [
+            "m2-06-02-c1",
+            "m2-06-02-c5"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "닮은 두 삼각형은 대응변의 길이의 비가 모두 같고 대응각의 크기도 모두 같았어. 그런데 닮았는지 알아볼 때 변 셋, 각 셋을 전부 견줄 필요는 없어.\n\n합동 조건에서는 대응변의 길이가 같아야 했지만, 닮음 조건에서는 변을 견줄 때 길이 대신 길이의 비를 봐. 두 삼각형은 $\\mathrm{SSS}$ 닮음, $\\mathrm{SAS}$ 닮음, $\\mathrm{AA}$ 닮음 가운데 하나만 만족해도 닮은 도형이야."
+        },
+        {
+          "kind": "board",
+          "blockId": "l2",
+          "lessonTitle": "두 삼각형이 닮았는지 어떻게 알아볼까?",
+          "covers": [],
+          "markdown": "**$\\mathrm{SSS}$ 닮음**\n\n$\\overline{AB}=5$, $\\overline{BC}=7$, $\\overline{CA}=6$\n\n$\\overline{DE}=21$, $\\overline{EF}=15$, $\\overline{FD}=18$",
+          "figure": "f1"
+        },
+        {
+          "kind": "say",
+          "blockId": "l3",
+          "lessonTitle": "두 삼각형이 닮았는지 어떻게 알아볼까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "이름 차례대로 견주면 $5:21$이고 $7:15$라 비가 다르니까 닮지 않은 거죠?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l4",
+          "lessonTitle": "두 삼각형이 닮았는지 어떻게 알아볼까?",
+          "covers": [
+            "m2-06-02-a3",
+            "m2-06-02-xc5"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "이름 차례대로 짝지으면 안 돼. 닮았다면 모든 변이 같은 배수로 늘어나니 가장 짧은 변은 가장 짧은 변과, 가장 긴 변은 가장 긴 변과 짝이 될 수밖에 없어. 짧은 변부터 차례로 짝지어 보자."
+        },
+        {
+          "kind": "math",
+          "blockId": "l5",
+          "lessonTitle": "두 삼각형이 닮았는지 어떻게 알아볼까?",
+          "covers": [],
+          "lines": [
+            "$5:15=1:3$",
+            "$6:18=1:3$",
+            "$7:21=1:3$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l6",
+          "lessonTitle": "두 삼각형이 닮았는지 어떻게 알아볼까?",
+          "covers": [
+            "m2-06-02-c2",
+            "m2-06-02-xc2",
+            "m2-06-02-xo6",
+            "m2-06-02-xc6",
+            "m2-06-02-xc14",
+            "m2-06-02-xc9",
+            "m2-06-02-o3",
+            "m2-06-02-xo5"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "대응변 세 쌍에서 길이의 비가 모두 같으니 $\\mathrm{SSS}$ 닮음이야. $\\mathrm{S}$는 변을 뜻하고, 세 변의 길이가 각각 같을 필요는 없어. 짧은 것부터 짝지은 세 비 가운데 하나라도 다르면 닮음이 아니고.\n\n기호로 쓸 때는 짝지은 변으로 꼭짓점을 찾아. $\\overline{AB}$와 $\\overline{EF}$, $\\overline{CA}$와 $\\overline{FD}$가 짝이니 두 변이 같이 가진 $A$와 $F$가 대응점이야. 닮은 도형이니 대응각도 저절로 같아."
+        },
+        {
+          "kind": "math",
+          "blockId": "l7",
+          "lessonTitle": "두 삼각형이 닮았는지 어떻게 알아볼까?",
+          "covers": [],
+          "lines": [
+            "$\\triangle ABC\\backsim\\triangle FED$",
+            "$\\angle A=\\angle F$, $\\angle B=\\angle E$, $\\angle C=\\angle D$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l8",
+          "lessonTitle": "두 삼각형이 닮았는지 어떻게 알아볼까?",
+          "covers": [
+            "m2-06-02-c3",
+            "m2-06-02-xc3",
+            "m2-06-02-xc11",
+            "m2-06-02-a2"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "세 변을 다 몰라도 돼. 두 쌍의 변의 길이의 비가 같고 그 두 변 사이의 끼인각이 같아도 닮음이야. 이걸 $\\mathrm{SAS}$ 닮음이라고 해. 예를 들어 $\\angle A$를 낀 두 변과 $\\angle F$를 낀 두 변은 $5:15=1:3$, $6:18=1:3$이니 $\\angle A=\\angle F$만 알면 $\\mathrm{SAS}$ 닮음이지."
+        },
+        {
+          "kind": "say",
+          "blockId": "l9",
+          "lessonTitle": "두 삼각형이 닮았는지 어떻게 알아볼까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "두 변의 비만 같으면 되지 않나요? 각까지 꼭 봐야 해요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l10",
+          "lessonTitle": "두 삼각형이 닮았는지 어떻게 알아볼까?",
+          "covers": [
+            "m2-06-02-o2",
+            "m2-06-02-xc20",
+            "m2-06-02-xo22"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "두 변 사이를 얼마나 벌리느냐에 따라 셋째 변의 길이가 달라져. $5$와 $6$을 좁게 벌린 삼각형과 $15$와 $18$을 넓게 벌린 삼각형은 두 변의 비가 같아도 모양이 달라. 그래서 $\\mathrm{SAS}$ 닮음에서는 같은 각이 두 변의 끼인각이어야 해. 끼인각이 아닌 각이 같을 때는 닮음이 늘 정해지지는 않아. 한 반직선 위에 $A$, $C_1$, $H$, $C_2$를 차례로 한 칸씩 떨어지게 놓고, $H$에서 수직으로 한 칸 떨어진 곳에 $B$를 찍어 봐. $\\overline{BH}$를 함께 쓰고 $\\overline{HC_1}=\\overline{HC_2}$인 두 직각삼각형은 합동이라 $\\overline{BC_1}=\\overline{BC_2}$이니까 $B$를 중심으로 $\\overline{BC_1}$을 반지름으로 하는 원은 반직선과 $C_1$, $C_2$ 두 점에서 만나. $\\triangle ABC_1$과 $\\triangle ABC_2$는 $\\overline{AB}$를 함께 쓰고 $\\overline{BC_1}=\\overline{BC_2}$, $\\angle A$도 같아. 그런데 $\\triangle BHC_1$, $\\triangle BHC_2$는 직각이등변삼각형이라 $\\angle HC_1B=\\angle HC_2B=45^\\circ$이다. $C_1$에서 $A$와 $H$는 반대 방향에 있으니 $\\angle AC_1B=180^\\circ-45^\\circ=135^\\circ$이고, $C_2$에서 $A$와 $H$는 같은 방향에 있으니 $\\angle AC_2B=45^\\circ$야. $\\triangle ABC_2$에는 이미 $45^\\circ$인 각 $\\angle AC_2B$가 있어 $135^\\circ$인 각이 함께 있을 수 없으니 두 삼각형은 닮지 않아. 대응하는 두 변의 비와 그 두 변 사이의 각이 함께 같아야 $\\mathrm{SAS}$ 닮음이야. 같은 각이 끼인각이 아니면 이 정보만으로는 닮음을 항상 보장할 수 없어."
+        },
+        {
+          "kind": "say",
+          "blockId": "l11",
+          "lessonTitle": "각만 보고도 닮음을 알 수 있을까?",
+          "covers": [
+            "m2-06-02-c4",
+            "m2-06-02-o1",
+            "m2-06-02-xc4",
+            "m2-06-02-xo4",
+            "m2-06-02-a1",
+            "m2-06-02-xo8",
+            "m2-06-02-xo16"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "이번에는 각만 알 때야. 한 삼각형의 두 각이 $35^\\circ$, $65^\\circ$이고, 다른 삼각형의 두 각이 $65^\\circ$, $80^\\circ$라고 하자. 첫 삼각형의 남은 각을 구하면 두 쌍이 같아져.\n\n대응각 두 쌍의 크기가 같으면 내각의 합이 $180^\\circ$라서 남은 한 쌍도 저절로 같아. 그래서 각 두 쌍만 같으면 $\\mathrm{AA}$ 닮음이야. $\\mathrm{A}$는 각을 뜻하고, 변의 길이는 하나도 몰라도 돼. 같은 각이 적힌 차례가 달라도 짝만 맞추면 되고."
+        },
+        {
+          "kind": "math",
+          "blockId": "l12",
+          "lessonTitle": "각만 보고도 닮음을 알 수 있을까?",
+          "covers": [],
+          "lines": [
+            "$180^\\circ-35^\\circ-65^\\circ=80^\\circ$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l13",
+          "lessonTitle": "각만 보고도 닮음을 알 수 있을까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "이등변삼각형 둘은 모양이 비슷하니까 언제나 닮은 거죠?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l14",
+          "lessonTitle": "각만 보고도 닮음을 알 수 있을까?",
+          "covers": [
+            "m2-06-02-o4",
+            "m2-06-02-xo14",
+            "m2-06-02-xo25",
+            "m2-06-02-c6",
+            "m2-06-02-xo9",
+            "m2-06-02-xo13"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "꼭지각이 다르면 닮지 않아. 꼭지각이 $20^\\circ$이면 밑각은 $80^\\circ$, 꼭지각이 $90^\\circ$이면 밑각은 $45^\\circ$라 대응각이 같지 않거든. 거꾸로 꼭지각이 같거나 밑각이 같은 두 이등변삼각형은 각 두 쌍이 같아지니 $\\mathrm{AA}$ 닮음이야.\n\n직각삼각형은 더 간단해. 직각이 이미 한 쌍 같으니, 한 삼각형의 한 예각과 크기가 같은 각이 다른 삼각형에도 있으면 $\\mathrm{AA}$ 닮음이야. 그런 각이 없으면 닮지 않으니, 두 직각삼각형이 언제나 닮음인 것은 아니야."
+        },
+        {
+          "kind": "board",
+          "blockId": "l15",
+          "lessonTitle": "각만 보고도 닮음을 알 수 있을까?",
+          "covers": [],
+          "markdown": "**종이접기에서 생기는 닮음**\n\n정삼각형 $ABC$를 꼭짓점 $A$가 변 $BC$ 위의 꼭짓점이 아닌 점 $D$에 오도록 접는다.\n\n접는 선과 $\\overline{AB}$, $\\overline{AC}$의 교점 $E$, $F$",
+          "figure": "f3"
+        },
+        {
+          "kind": "say",
+          "blockId": "l16",
+          "lessonTitle": "각만 보고도 닮음을 알 수 있을까?",
+          "covers": [
+            "m2-06-02-xc22",
+            "m2-06-02-xa27"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "종이를 접은 모양에서도 닮음을 찾을 수 있어. 접힌 부분은 원래 부분과 합동이라 $\\angle EDF=\\angle A=60^\\circ$야.\n\n점 $D$에서 $\\overline{BC}$는 일직선이니 $\\angle BDE$와 $\\angle FDC$의 합은 $180^\\circ-60^\\circ=120^\\circ$이고, $\\triangle EBD$에서 $\\angle BED$와 $\\angle BDE$의 합도 $180^\\circ-60^\\circ=120^\\circ$야. 그래서 $\\angle BED=\\angle FDC$이고 $\\angle B=\\angle C$이니 두 삼각형은 $\\mathrm{AA}$ 닮음이지."
+        },
+        {
+          "kind": "math",
+          "blockId": "l17",
+          "lessonTitle": "각만 보고도 닮음을 알 수 있을까?",
+          "covers": [],
+          "lines": [
+            "$\\angle BED=\\angle FDC$",
+            "$\\triangle EBD\\backsim\\triangle DCF$ ($\\mathrm{AA}$ 닮음)"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l18",
+          "lessonTitle": "각만 보고도 닮음을 알 수 있을까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "그럼 접은 그림에 직각삼각형이 둘 보이면, 서로 포개지는 짝이 아니어도 언제나 닮았겠네요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l19",
+          "lessonTitle": "각만 보고도 닮음을 알 수 있을까?",
+          "covers": [
+            "m2-06-02-xo27"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "그렇지 않아. 접어서 포개지는 짝은 합동이니 닮음이지만, 포개지지 않는 두 직각삼각형은 한 삼각형의 한 예각과 같은 각이 다른 삼각형에 있는지 방금처럼 각을 따라가 확인해야 해. 그런 각이 없으면 닮지 않아."
+        },
+        {
+          "kind": "board",
+          "blockId": "l20",
+          "lessonTitle": "직각삼각형 안의 수선은 어떤 닮음을 만들까?",
+          "covers": [],
+          "markdown": "**직각삼각형의 닮음**\n\n$\\angle ACB=90^\\circ$, $\\overline{CH}\\perp\\overline{AB}$\n\n$\\overline{AH}=9$, $\\overline{BH}=16$",
+          "figure": "f2"
+        },
+        {
+          "kind": "say",
+          "blockId": "l21",
+          "lessonTitle": "직각삼각형 안의 수선은 어떤 닮음을 만들까?",
+          "covers": [
+            "m2-06-02-c9",
+            "m2-06-02-xc13",
+            "m2-06-02-xc9"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "직각인 꼭짓점 $C$에서 빗변에 수선을 그었더니 삼각형이 셋 생겼어. 겹쳐 있는 삼각형에서는 공통인 각을 먼저 찾고, 같은 각이 하나 더 있는지 봐.\n\n$\\triangle ABC$와 $\\triangle ACH$는 $\\angle A$를 같이 쓰고 둘 다 직각이 있으니 $\\mathrm{AA}$ 닮음이야. $\\triangle ABC$와 $\\triangle CBH$는 $\\angle B$와 직각으로 닮음이야. 두 작은 삼각형은 모두 원래 삼각형과 닮았으니 서로도 닮았어."
+        },
+        {
+          "kind": "math",
+          "blockId": "l22",
+          "lessonTitle": "직각삼각형 안의 수선은 어떤 닮음을 만들까?",
+          "covers": [],
+          "lines": [
+            "$\\triangle ABC\\backsim\\triangle ACH$",
+            "$\\triangle ABC\\backsim\\triangle CBH$",
+            "$\\triangle ACH\\backsim\\triangle CBH$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l23",
+          "lessonTitle": "직각삼각형 안의 수선은 어떤 닮음을 만들까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "그럼 이 닮음으로 $\\overline{CH}$의 길이를 구할 수 있어요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l24",
+          "lessonTitle": "직각삼각형 안의 수선은 어떤 닮음을 만들까?",
+          "covers": [
+            "m2-06-02-c8",
+            "m2-06-02-a4",
+            "m2-06-02-xc15"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "$\\triangle ACH\\backsim\\triangle CBH$에서 같은 자리끼리 비를 세우면 돼. 두 삼각형이 같이 쓰는 $\\overline{CH}$가 두 번 나오니 그 길이의 제곱이 두 조각의 곱이 되지. $12^2=144$, 길이는 양수이니 $\\overline{CH}=12$야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l25",
+          "lessonTitle": "직각삼각형 안의 수선은 어떤 닮음을 만들까?",
+          "covers": [],
+          "lines": [
+            "$\\overline{AH}:\\overline{CH}=\\overline{CH}:\\overline{BH}$",
+            "$\\overline{CH}^2=\\overline{AH}\\times\\overline{BH}$",
+            "$\\overline{CH}^2=9\\times16=144$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l26",
+          "lessonTitle": "직각삼각형 안의 수선은 어떤 닮음을 만들까?",
+          "covers": [
+            "m2-06-02-c7",
+            "m2-06-02-xc21"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "직각을 낀 변 $\\overline{AC}$도 같은 방법이야. $\\triangle ABC\\backsim\\triangle ACH$에서 비를 세우고, $\\overline{AB}=9+16=25$를 써. $15^2=225$이고 길이는 양수라 $\\overline{AC}=15$지.\n\n빗변 조각은 수선의 발에서 그 변의 빗변 위 끝점 $A$까지인 $\\overline{AH}$를 골라야 해. 다른 쪽 조각을 곱하면 다른 변의 제곱이 나와."
+        },
+        {
+          "kind": "math",
+          "blockId": "l27",
+          "lessonTitle": "직각삼각형 안의 수선은 어떤 닮음을 만들까?",
+          "covers": [],
+          "lines": [
+            "$\\overline{AB}:\\overline{AC}=\\overline{AC}:\\overline{AH}$",
+            "$\\overline{AC}^2=\\overline{AH}\\times\\overline{AB}$",
+            "$\\overline{AC}^2=9\\times25=225$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l28",
+          "lessonTitle": "직각삼각형 안의 수선은 어떤 닮음을 만들까?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "question",
+          "markdown": "마지막으로 정리해 보자. 판서의 삼각형에서 $\\overline{BC}$를 구할 때 빗변의 어느 조각을 곱해야 하는지 말하고 $\\overline{BC}$를 구해 보자. 두 직각삼각형이 닮음이 되려면 무엇이 같아야 하는지도 말해 볼래?",
+          "purpose": "check-question"
+        },
+        {
+          "kind": "say",
+          "blockId": "l29",
+          "lessonTitle": "직각삼각형 안의 수선은 어떤 닮음을 만들까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "aha",
+          "markdown": "$\\overline{BC}$의 길이의 제곱을 구하려면 $B$ 쪽 조각 $\\overline{BH}$를 빗변 전체와 곱해요. $\\overline{BC}^2=16\\times25=400$이고 $20^2=400$, 길이는 양수이니 $\\overline{BC}=20$이에요. $25:20=20:16$도 맞고, 넓이로도 빗변 $\\overline{AB}$와 높이 $\\overline{CH}$, 변 $\\overline{AC}$와 $\\overline{BC}$를 짝지어 $\\frac{1}{2}\\times25\\times12=\\frac{1}{2}\\times15\\times20=150$이에요. 한 삼각형의 한 예각과 같은 각이 다른 삼각형에도 있으면 두 직각삼각형은 $\\mathrm{AA}$ 닮음이에요."
+        }
+      ]
     }
   }
 }
