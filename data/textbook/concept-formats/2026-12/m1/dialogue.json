@@ -4233,6 +4233,2857 @@
           "markdown": "왼쪽은 음수, 위는 양수라서 $E(-3, 4)$예요. $x$좌표가 음수라 $y$축의 왼쪽에, $y$좌표가 양수라 $x$축의 위쪽에 있어요. $x$축 위의 점은 $y$좌표가 $0$이니까 $(-3, 0)$이에요."
         }
       ]
+    },
+    "03-01": {
+      "sectionSha256": "3766ce7b329154d16a6f380b9ae5261898e14093df06638bf22fb8ea1875caf8",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "문자를 쓰면 무엇이 좋을까?",
+          "covers": [],
+          "markdown": "한 권에 $1200$원인 공책을 $1$권, $2$권, $3$권 살 때의 값을 말해 볼래? 몇 권을 살지 모를 때는 어떻게 쓸까?"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "문자를 쓰면 무엇이 좋을까?",
+          "covers": [],
+          "markdown": "$1200$원, $2400$원, $3600$원이에요. 권수를 모르면 $1200$에 권수를 곱해야 할 것 같아요."
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "문자를 쓰면 무엇이 좋을까?",
+          "covers": [
+            "m1-03-01-c1",
+            "m1-03-01-xc1"
+          ],
+          "markdown": "그래. 권수처럼 바뀔 수 있는 양을 문자 $x$로 놓으면 $1200\\times x$원 하나로 모든 경우를 나타낼 수 있어. 이렇게 문자를 쓰면 수량 사이의 관계를 간단한 식으로 나타낼 수 있지. 한 변이 $a\\,\\mathrm{cm}$인 정삼각형의 둘레도 $3\\times a\\,\\mathrm{cm}$로 쓸 수 있어."
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "example",
+          "lessonTitle": "문자를 쓰면 무엇이 좋을까?",
+          "covers": [],
+          "markdown": "$5000$원을 내고 $x$원짜리 물건을 샀을 때 거스름돈은 $5000-x$원이라고 쓰면 돼요?"
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "문자를 쓰면 무엇이 좋을까?",
+          "covers": [
+            "m1-03-01-xc3"
+          ],
+          "markdown": "식은 맞아. 다만 합이나 차로 된 식에 단위를 붙일 때는 식을 괄호로 묶어 $(5000-x)$원으로 써. 괄호가 없으면 단위가 $x$에만 붙은 것처럼 읽히거든."
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "곱셈 기호와 나눗셈 기호는 어떻게 생략할까?",
+          "covers": [],
+          "markdown": "문자가 들어간 곱에서는 곱셈 기호를 생략해. $y\\times(-5)\\times x$는 어떻게 쓸까?"
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "곱셈 기호와 나눗셈 기호는 어떻게 생략할까?",
+          "covers": [],
+          "markdown": "곱셈 기호를 빼면 $y-5x$요."
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "곱셈 기호와 나눗셈 기호는 어떻게 생략할까?",
+          "covers": [
+            "m1-03-01-c2",
+            "m1-03-01-o1",
+            "m1-03-01-xo1"
+          ],
+          "markdown": "기호만 빼면 $-5$가 뺄셈으로 읽혀. 수는 문자 앞에, 문자끼리는 알파벳 순서로 써서 $y\\times(-5)\\times x=-5xy$야. 그래서 $b\\times7=7b$로 쓰고, $b7$로 쓰지 않아."
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "example",
+          "lessonTitle": "곱셈 기호와 나눗셈 기호는 어떻게 생략할까?",
+          "covers": [],
+          "markdown": "같은 문자가 여러 번 곱해지면 어떨까? $a\\times(-4)\\times b\\times a$를 써 볼래?"
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "곱셈 기호와 나눗셈 기호는 어떻게 생략할까?",
+          "covers": [],
+          "markdown": "수를 앞에 쓰고 문자를 늘어놓아서 $-4aab$요."
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "곱셈 기호와 나눗셈 기호는 어떻게 생략할까?",
+          "covers": [
+            "m1-03-01-c5",
+            "m1-03-01-a1",
+            "m1-03-01-o4",
+            "m1-03-01-xo8"
+          ],
+          "markdown": "같은 문자의 곱은 거듭제곱으로 써서 $a\\times(-4)\\times b\\times a=-4a^2b$야. $y\\times y\\times y\\times y=y^4$도 같지. 그리고 $1\\times a$는 $a$, $(-1)\\times a$는 $-a$로 $1$을 생략해서 $b\\times(-1)\\times a\\times b=-ab^2$이야."
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "곱셈 기호와 나눗셈 기호는 어떻게 생략할까?",
+          "covers": [],
+          "markdown": "$0.1\\times y$도 $1$을 생략해서 $0.y$로 써요?"
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "곱셈 기호와 나눗셈 기호는 어떻게 생략할까?",
+          "covers": [
+            "m1-03-01-o2",
+            "m1-03-01-xo2"
+          ],
+          "markdown": "아니. $1$을 생략하는 것은 곱하는 수가 $1$이나 $-1$일 때뿐이야. $0.1$의 $1$은 소수의 한 자리라서 $0.1y$로 써."
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "곱셈 기호와 나눗셈 기호는 어떻게 생략할까?",
+          "covers": [
+            "m1-03-01-c6",
+            "m1-03-01-xc8"
+          ],
+          "markdown": "나눗셈 기호도 생략해. 나누는 수나 문자가 $0$이 아닐 때, 분수 꼴로 쓰거나 역수의 곱으로 써. $7$로 나누는 것은 역수 $\\frac{1}{7}$을 곱하는 것과 같으니 $y\\div7=\\frac{y}{7}=\\frac{1}{7}y$야. 음수로 나눌 때는 음의 부호를 분수 앞에 두어 $y\\div(-6)=-\\frac{y}{6}$로 써."
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "곱셈 기호와 나눗셈 기호는 어떻게 생략할까?",
+          "covers": [],
+          "markdown": "그럼 $x\\div y\\times z$는 $\\frac{x}{yz}$예요?"
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "곱셈 기호와 나눗셈 기호는 어떻게 생략할까?",
+          "covers": [
+            "m1-03-01-o3",
+            "m1-03-01-xc7"
+          ],
+          "markdown": "앞에서부터 차례로 해. $y\\neq0$일 때 $x\\div y=\\frac{x}{y}$이고 여기에 $z$를 곱하니까 $\\frac{xz}{y}$야. $\\frac{x}{yz}$는 $yz$ 전체로 나눈 것이라 처음 식과 달라. $z=0$이면 처음 식의 값은 $0$인데, $\\frac{x}{yz}$는 $0$으로 나누는 꼴이라 값이 없거든."
+        },
+        {
+          "turnId": 17,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "곱셈 기호와 나눗셈 기호는 어떻게 생략할까?",
+          "covers": [],
+          "markdown": "**곱셈 기호의 생략**\n\n수는 문자 앞에, 문자끼리는 알파벳 순서로 쓴다.\n\n$1$은 생략하고, 같은 문자의 곱은 거듭제곱으로 쓴다.\n\n$a\\times(-4)\\times b\\times a=-4a^2b$\n\n**나눗셈 기호의 생략**\n\n나누는 수나 문자가 $0$이 아닐 때, 분수 꼴로 쓰거나 역수의 곱으로 쓴다.\n\n$y\\neq0$일 때 $x\\div y\\times z=\\frac{xz}{y}$"
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "식의 값은 어떻게 구할까?",
+          "covers": [
+            "m1-03-01-c3",
+            "m1-03-01-c4"
+          ],
+          "markdown": "이제 문자에 수를 넣어 보자. 문자 자리에 수를 바꾸어 넣는 것을 **대입**, 대입해서 얻은 계산 결과를 **식의 값**이라고 해. $x=-5$일 때 $x^2$의 값은 얼마일까?"
+        },
+        {
+          "turnId": 19,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "식의 값은 어떻게 구할까?",
+          "covers": [],
+          "markdown": "$-5$를 넣으면 $-5^2=-25$요."
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "식의 값은 어떻게 구할까?",
+          "covers": [
+            "m1-03-01-c7",
+            "m1-03-01-xo16",
+            "m1-03-01-xc14"
+          ],
+          "markdown": "음수를 대입할 때는 괄호를 쳐서 넣어야 해. $x^2=(-5)^2=25$야. 괄호 없이 쓴 $-5^2=-25$는 $5^2$에 음의 부호를 붙인 값으로, $-x^2=-(-5)^2=-25$와 같은 값이지."
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "식의 값은 어떻게 구할까?",
+          "covers": [],
+          "markdown": "$x=4$, $y=-5$일 때 $3x-y$는 $12-5=7$이에요?"
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "식의 값은 어떻게 구할까?",
+          "covers": [
+            "m1-03-01-a2",
+            "m1-03-01-xc4",
+            "m1-03-01-xc12",
+            "m1-03-01-xc13"
+          ],
+          "markdown": "생략된 곱셈 기호를 되살리고, 음수 $-5$에는 괄호를 쳐서 넣어 봐. $3x-y=3\\times4-(-5)=12+5=17$이야. $-y$는 $y$의 부호를 바꾼 수라서 $y$가 음수이면 $-y$는 양수가 되거든."
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "example",
+          "lessonTitle": "식의 값은 어떻게 구할까?",
+          "covers": [],
+          "markdown": "분수를 대입해 보자. $x=-\\frac{3}{5}$일 때 $-\\frac{3}{x}$의 값을 구해 볼래?"
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "식의 값은 어떻게 구할까?",
+          "covers": [
+            "m1-03-01-a3",
+            "m1-03-01-xc15"
+          ],
+          "markdown": "$\\frac{3}{x}=3\\div\\left(-\\frac{3}{5}\\right)=3\\times\\left(-\\frac{5}{3}\\right)=-5$이고, 앞에 음의 부호가 있으니까 $-\\frac{3}{x}=-(-5)=5$예요."
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "식의 값은 어떻게 구할까?",
+          "covers": [
+            "m1-03-01-a3"
+          ],
+          "markdown": "맞아. $\\frac{3}{x}$은 역수를 곱해서 음수 $-5$가 되었고, 앞의 음의 부호가 그 부호를 바꾸어 양수가 된 거야."
+        },
+        {
+          "turnId": 26,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "식의 값은 어떻게 구할까?",
+          "covers": [],
+          "markdown": "**식의 값**\n\n생략된 곱셈 기호를 되살린다.\n\n음수는 괄호를 쳐서 대입한다.\n\n$x=-5$일 때 $x^2=(-5)^2=25$, $-x^2=-(-5)^2=-25$"
+        },
+        {
+          "turnId": 27,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "식의 값은 어떻게 구할까?",
+          "covers": [],
+          "markdown": "$a\\times(-2)\\div b$를 기호를 생략하여 쓰고, $a=3$, $b=-6$일 때 식의 값을 구해 볼래?"
+        },
+        {
+          "turnId": 28,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "식의 값은 어떻게 구할까?",
+          "covers": [],
+          "markdown": "앞에서부터 생략하면 $-\\frac{2a}{b}$예요. 괄호를 쳐서 넣으면 $-\\frac{2\\times3}{(-6)}=-(-1)=1$이에요."
+        }
+      ]
+    },
+    "03-02": {
+      "sectionSha256": "b3f40fd2548f0f24bdde03dd5c1969236da108925bdbf6fb6020a543433f77c6",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "식을 이루는 항은 무엇일까?",
+          "covers": [],
+          "markdown": "$5a-2b-6$은 몇 개의 덩어리로 이루어져 있을까? 덩어리를 하나씩 말해 볼래?"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "식을 이루는 항은 무엇일까?",
+          "covers": [],
+          "markdown": "$5$, $a$, $2$, $b$, $6$의 다섯 개요."
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "식을 이루는 항은 무엇일까?",
+          "covers": [
+            "m1-03-02-c1",
+            "m1-03-02-a1",
+            "m1-03-02-xc1"
+          ],
+          "markdown": "$5a$는 $5\\times a$라서 $5$와 $a$가 곱으로 이어진 한 덩어리야. 뺄셈을 부호를 바꾸어 더하는 꼴로 고치면 $5a-2b-6=5a+(-2b)+(-6)$이 되고, 덧셈으로 이어진 하나하나가 보여. 이 하나하나를 **항**이라고 해. 그래서 항은 $5a$, $-2b$, $-6$의 세 개야."
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "식을 이루는 항은 무엇일까?",
+          "covers": [
+            "m1-03-02-c2",
+            "m1-03-02-c3"
+          ],
+          "markdown": "이 가운데 문자 없이 수만으로 된 항을 **상수항**이라고 해. 또 항에서 문자 앞에 곱해진 수는 그 문자의 **계수**라고 하지."
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "식을 이루는 항은 무엇일까?",
+          "covers": [],
+          "markdown": "그럼 상수항은 $6$이고, $b$의 계수는 $2$예요?"
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "식을 이루는 항은 무엇일까?",
+          "covers": [
+            "m1-03-02-o1",
+            "m1-03-02-xc2",
+            "m1-03-02-xc5",
+            "m1-03-02-xo8"
+          ],
+          "markdown": "항은 앞에 붙은 부호까지 함께 써. 그래서 상수항은 $-6$이고, $b$가 있는 항은 $-2b$라서 $b$의 계수는 $-2$야. $a$의 계수는 $5$이고."
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "example",
+          "lessonTitle": "식을 이루는 항은 무엇일까?",
+          "covers": [],
+          "markdown": "$\\frac{x}{4}$나 $-x$처럼 앞에 수가 안 보이는 항의 계수는요?"
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "식을 이루는 항은 무엇일까?",
+          "covers": [
+            "m1-03-02-xc3",
+            "m1-03-02-xc4",
+            "m1-03-02-xo4"
+          ],
+          "markdown": "곱셈 꼴로 고쳐 쓰면 보여. $\\frac{x}{4}=\\frac{1}{4}\\times x$라서 계수는 $\\frac{1}{4}$이야. $-x=(-1)\\times x$라서 $x$의 계수는 $-1$이고. $1$이 생략되어 있을 뿐이지."
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "example",
+          "lessonTitle": "식을 이루는 항은 무엇일까?",
+          "covers": [],
+          "markdown": "계수가 무엇을 알려 주는지 보자. $-\\frac{x}{3}+4$에 $x=0$, $x=3$, $x=6$을 차례로 넣어 볼래?"
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "식을 이루는 항은 무엇일까?",
+          "covers": [],
+          "markdown": "$4$, $3$, $2$예요. $x$가 $3$ 커질 때마다 값이 $1$씩 작아져요."
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "식을 이루는 항은 무엇일까?",
+          "covers": [
+            "m1-03-02-a2"
+          ],
+          "markdown": "$x$의 계수가 $-\\frac{1}{3}$이라서 그래. 이 식처럼 수와 $x$의 곱인 항 하나와 상수항으로 된 식에서는, $x$가 $1$ 커질 때 식의 값이 바뀌는 양이 $x$의 계수와 같아. 그래서 $x$가 $1$ 커질 때마다 $\\frac{1}{3}$씩 작아지고, $3$ 커지면 $1$ 작아지는 거야."
+        },
+        {
+          "turnId": 12,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "식을 이루는 항은 무엇일까?",
+          "covers": [],
+          "markdown": "**항**\n\n덧셈으로 이어진 하나하나\n\n$5a-2b-6=5a+(-2b)+(-6)$\n\n**상수항**은 $-6$, $a$의 **계수**는 $5$, $b$의 **계수**는 $-2$"
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "다항식과 차수는 무엇일까?",
+          "covers": [
+            "m1-03-02-c5",
+            "m1-03-02-c6"
+          ],
+          "markdown": "항 하나로 되어 있거나 여러 항을 더해 만든 식을 **다항식**이라고 해. 다항식 가운데 $-6y$처럼 항이 하나뿐인 식은 따로 **단항식**이라고 부르지."
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "다항식과 차수는 무엇일까?",
+          "covers": [],
+          "markdown": "$-6y$는 단항식이니까 다항식은 아니죠?"
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "다항식과 차수는 무엇일까?",
+          "covers": [
+            "m1-03-02-o3",
+            "m1-03-02-xc8",
+            "m1-03-02-xo7"
+          ],
+          "markdown": "단항식은 항이 하나인 다항식이야. 그래서 $-6y$는 단항식이면서 다항식이지. $8$처럼 수 하나로 된 식도 단항식이야."
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "다항식과 차수는 무엇일까?",
+          "covers": [],
+          "markdown": "이번엔 항의 **차수**야. $-3y^3$에서 $y$는 몇 번 곱해졌을까?"
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "다항식과 차수는 무엇일까?",
+          "covers": [],
+          "markdown": "$-3y^3=(-3)\\times y\\times y\\times y$니까 세 번이에요."
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "다항식과 차수는 무엇일까?",
+          "covers": [
+            "m1-03-02-c7",
+            "m1-03-02-xc10",
+            "m1-03-02-xo6"
+          ],
+          "markdown": "그래서 이 항의 차수는 $3$이야. 문자가 곱해진 횟수를 세면 그 항의 차수가 나와. $-3$은 계수이고 $3$은 차수라서 서로 다른 것이지."
+        },
+        {
+          "turnId": 19,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "다항식과 차수는 무엇일까?",
+          "covers": [],
+          "markdown": "그럼 $6+x-2x^2$의 차수는 항의 차수를 모두 더해서 $0+1+2=3$이에요?"
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "다항식과 차수는 무엇일까?",
+          "covers": [
+            "m1-03-02-c8",
+            "m1-03-02-xc16",
+            "m1-03-02-xc20",
+            "m1-03-02-xo24"
+          ],
+          "markdown": "다항식의 차수는 더해서 구하지 않아. $0$이 아닌 다항식은 더 간단히 할 수 없게 정리한 뒤, 차수가 가장 높은 항의 차수를 따라. $2x^2+3x-2x^2$은 $2x^2$을 더했다가 다시 빼는 식이라 정리하면 $3x$만 남아서 차수가 $1$이야. $6+x-2x^2$은 더 정리할 것이 없고 $-2x^2$의 차수 $2$가 가장 높으니 이 식의 차수는 $2$이고, 이런 식을 이차식이라고 해. 그 항이 맨 앞에 쓰여 있지 않아도 마찬가지야."
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "일차식은 어떤 식일까?",
+          "covers": [
+            "m1-03-02-c4"
+          ],
+          "markdown": "다항식 가운데 차수가 $1$인 것을 **일차식**이라고 해. $\\frac{y}{5}-2$, $x^2-4x$, $\\frac{3}{x}+2$ 가운데 일차식은 무엇일까?"
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "일차식은 어떤 식일까?",
+          "covers": [],
+          "markdown": "$\\frac{3}{x}+2$는 $x$가 한 번만 있으니까 일차식이고, $\\frac{y}{5}-2$는 분수라서 아닌 것 같아요."
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "일차식은 어떤 식일까?",
+          "covers": [
+            "m1-03-02-o4",
+            "m1-03-02-c9",
+            "m1-03-02-xc12",
+            "m1-03-02-xo12"
+          ],
+          "markdown": "거꾸로야. $\\frac{y}{5}-2=\\frac{1}{5}y-2$로 고치면 차수가 가장 높은 항이 일차라서 일차식이야. $\\frac{3}{x}+2$는 $x\\neq0$일 때만 값이 있는 식인데, 정리한 뒤에도 $\\frac{3}{x}$처럼 분모에 문자가 남아. 이런 항은 수와 문자의 곱으로 쓸 수 없어서 이 식은 다항식이 아니고, 그러니 일차식도 아니지."
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "일차식은 어떤 식일까?",
+          "covers": [],
+          "markdown": "$x^2-4x$는요? 일차인 항 $-4x$가 있는데요."
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "일차식은 어떤 식일까?",
+          "covers": [
+            "m1-03-02-o2"
+          ],
+          "markdown": "차수가 가장 높은 항은 $x^2$이고 그 차수가 $2$라서 이차식이야. 일차인 항이 들어 있다고 일차식이 되지는 않아."
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "일차식은 어떤 식일까?",
+          "covers": [
+            "m1-03-02-c10",
+            "m1-03-02-xo11"
+          ],
+          "markdown": "문자가 없는 경우도 보자. $6$처럼 $0$이 아닌 상수항만 있는 식은 차수가 $0$이라 일차식이 아니야. $0\\times x-2=-2$처럼 $x$에 대한 식 $ax+b$에서 $a=0$이면 상수만 남으니 $x$에 대한 일차식이 아니지."
+        },
+        {
+          "turnId": 27,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "example",
+          "lessonTitle": "일차식은 어떤 식일까?",
+          "covers": [],
+          "markdown": "$kx^2-2x+9$가 $x$에 대한 일차식이 되려면 $k$는 얼마여야 할까?"
+        },
+        {
+          "turnId": 28,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "일차식은 어떤 식일까?",
+          "covers": [
+            "m1-03-02-a3",
+            "m1-03-02-xc15"
+          ],
+          "markdown": "$k$가 $0$이 아니면 $x^2$이 있는 항이 남아서 이차식이 돼요. 그러니까 $k=0$이어야 하고, 그러면 $-2x+9$가 남아요."
+        },
+        {
+          "turnId": 29,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "일차식은 어떤 식일까?",
+          "covers": [
+            "m1-03-02-xc11",
+            "m1-03-02-xo20"
+          ],
+          "markdown": "맞아. 이때 남은 $x$의 계수 $-2$가 $0$이 아니니까 일차식이 되지. $x$에 대한 일차식은 $ax+b$ 꼴이고, $a$는 $0$이 아니어야 해."
+        },
+        {
+          "turnId": 30,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "일차식은 어떤 식일까?",
+          "covers": [],
+          "markdown": "**일차식**\n\n정리한 식에서 차수가 가장 높은 항이 일차인 다항식\n\n$\\frac{y}{5}-2=\\frac{1}{5}y-2$ → 일차식\n\n$x^2-4x$ → 이차식\n\n$\\frac{3}{x}+2$ → 다항식이 아님\n\n$0\\times x-2=-2$ → 일차식이 아님"
+        },
+        {
+          "turnId": 31,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "일차식은 어떤 식일까?",
+          "covers": [],
+          "markdown": "$7-3x+x^2$의 항을 모두 말하고, $x$의 계수와 상수항, 이 식의 차수를 말해 볼래? 일차식인지도 말해 보자."
+        },
+        {
+          "turnId": 32,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "일차식은 어떤 식일까?",
+          "covers": [],
+          "markdown": "항은 $7$, $-3x$, $x^2$이에요. $x$의 계수는 $-3$, 상수항은 $7$이에요. 차수가 가장 높은 항 $x^2$의 차수가 $2$라서 이 식의 차수는 $2$이고, 일차식이 아니라 이차식이에요."
+        }
+      ]
+    },
+    "03-05": {
+      "sectionSha256": "44c842f3d644b9a12ccce0131ff224cd6f1bdbb5e6bbb6e44e272417555b0ecc",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "양변에 같은 계산을 하면 등식은 어떻게 될까?",
+          "covers": [],
+          "markdown": "**등식과 저울**\n\n상자 하나의 무게는 $x\\,\\mathrm{g}$\n\n추 하나의 무게는 $100\\,\\mathrm{g}$",
+          "figure": "f1"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "양변에 같은 계산을 하면 등식은 어떻게 될까?",
+          "covers": [],
+          "markdown": "판서의 저울은 평형을 이루고 있어. 두 접시에서 추를 두 개씩 똑같이 덜어 내면 저울은 어떻게 될까? 상자의 무게도 알 수 있을까?"
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "양변에 같은 계산을 하면 등식은 어떻게 될까?",
+          "covers": [],
+          "markdown": "두 쪽이 똑같이 가벼워지니까 그대로 평형이에요. 왼쪽에는 상자만, 오른쪽에는 추 세 개가 남으니까 상자는 $300\\,\\mathrm{g}$이에요."
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "양변에 같은 계산을 하면 등식은 어떻게 될까?",
+          "covers": [
+            "m1-03-05-c1",
+            "m1-03-05-xc5",
+            "m1-03-05-xo1"
+          ],
+          "markdown": "저울을 식으로 쓰면 $x+200=500$이야. 추를 두 개씩 덜어 낸 것은 양변에서 $200$을 똑같이 뺀 것이고, 그 결과가 $x=300$이지. 등식의 두 변은 평형을 이룬 두 접시처럼 값이 같아서, 양쪽에 같은 수를 보태거나 양쪽에서 같은 수를 덜어도 깨지지 않아. 곧 $a=b$이면 $a+c=b+c$이고 $a-c=b-c$야. 이것을 **등식의 성질**이라고 해."
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "양변에 같은 계산을 하면 등식은 어떻게 될까?",
+          "covers": [],
+          "markdown": "그럼 $a=b$일 때 좌변에서 $4$를 빼고 우변에는 $4$를 더해도, 같은 수 $4$를 썼으니까 $a-4=b+4$ 아닌가요?"
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "양변에 같은 계산을 하면 등식은 어떻게 될까?",
+          "covers": [
+            "m1-03-05-o2",
+            "m1-03-05-o1"
+          ],
+          "markdown": "수는 같아도 계산이 달라. $b+4$는 $b-4$보다 $8$ 커서 $a-4$와 같지 않아. 양변에는 똑같은 계산을 해야 해. $a=b$이면 같은 수를 더한 $a+4=b+4$도, 같은 수를 뺀 $a-4=b-4$도 성립하지."
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "양변에 같은 계산을 하면 등식은 어떻게 될까?",
+          "covers": [],
+          "markdown": "이번엔 곱하기와 나누기야. 저울 양쪽에 올린 것을 똑같이 몇 배로 늘리거나 똑같이 나누면 어떻게 될까?"
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "양변에 같은 계산을 하면 등식은 어떻게 될까?",
+          "covers": [],
+          "markdown": "양쪽을 똑같이 세 배로 늘려도, 똑같이 반으로 나눠도 평형일 것 같아요."
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "양변에 같은 계산을 하면 등식은 어떻게 될까?",
+          "covers": [
+            "m1-03-05-c3",
+            "m1-03-05-xo3"
+          ],
+          "markdown": "맞아. 이것도 등식의 성질이야. $a=b$이면 $ac=bc$이고, 양변에 $0$을 곱해도 양변이 모두 $0$이 되니까 성립하지. 그런데 나눌 때는 조건이 붙어. $0$으로는 나눌 수 없으니까 $c\\neq0$일 때만 $\\frac{a}{c}=\\frac{b}{c}$야."
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "example",
+          "lessonTitle": "양변에 같은 계산을 하면 등식은 어떻게 될까?",
+          "covers": [],
+          "markdown": "그럼 $7a=7b$이면 양변을 $7$로 나누어서 $a=b$라고 해도 돼요?"
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "양변에 같은 계산을 하면 등식은 어떻게 될까?",
+          "covers": [
+            "m1-03-05-o3"
+          ],
+          "markdown": "그래. $7$은 $0$이 아니니까 양변을 $7$로 나눌 수 있고, 그러면 $a=b$야."
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "양변에 같은 계산을 하면 등식은 어떻게 될까?",
+          "covers": [],
+          "markdown": "그럼 $ac=bc$이면 언제나 $a=b$겠네요?"
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "양변에 같은 계산을 하면 등식은 어떻게 될까?",
+          "covers": [
+            "m1-03-05-o4",
+            "m1-03-05-c5"
+          ],
+          "markdown": "$c=0$일 때를 빠뜨렸어. $4\\times0=9\\times0$은 양변이 모두 $0$이라 참이지만 $4$와 $9$는 달라. $a=b$이면 $ac=bc$는 언제나 성립하지만, 거꾸로 $ac=bc$에서 $a=b$를 얻으려면 양변을 $c$로 나누어야 하니까 $c$가 $0$이 아니어야 해."
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "등식의 성질로 방정식을 어떻게 풀까?",
+          "covers": [
+            "m1-03-05-c4",
+            "m1-03-05-xc14"
+          ],
+          "markdown": "이제 방정식을 풀어 보자. 저울에서 $x=300$을 얻었듯이, 처음 식으로 되돌릴 수 있는 계산만 양변에 해서 좌변에 미지수 $x$만 남겨 '$x=$(수)' 꼴을 만들면 그 수가 해야. 양변에 같은 수를 더하거나 빼는 것, $0$이 아닌 같은 수를 곱하거나 그 수로 나누는 것이 그런 계산이지. $5x+6=-29$는 어떻게 하면 좋을까?"
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "등식의 성질로 방정식을 어떻게 풀까?",
+          "covers": [],
+          "markdown": "먼저 양변에서 $6$을 빼서 $5x=-35$로 만들고, 그다음 양변을 $5$로 나누면 $x=-7$이에요."
+        },
+        {
+          "turnId": 16,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "등식의 성질로 방정식을 어떻게 풀까?",
+          "covers": [],
+          "markdown": "**등식의 성질로 방정식 풀기**\n\n$5x+6=-29$\n\n$5x=-35$ (양변에서 $6$을 뺀다)\n\n$x=-7$ (양변을 $5$로 나눈다)"
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "등식의 성질로 방정식을 어떻게 풀까?",
+          "covers": [
+            "m1-03-05-c4",
+            "m1-03-05-a1",
+            "m1-03-05-xc9",
+            "m1-03-05-xc13",
+            "m1-03-05-xc18",
+            "m1-03-05-xc3"
+          ],
+          "markdown": "판서처럼 한 줄씩 보자. $6$은 $5x$에 더해진 수라서 양변에서 빼서 없앴고, $5$는 $x$에 곱해진 수라서 양변을 나누어 없앴어. $x$를 어떤 수로 나눈 꼴이면 거꾸로 양변에 그 수를 곱하면 되고. 좌변의 $6$만 빼면 두 변의 값이 달라지니까, 우변에서도 똑같이 $6$을 빼야 등식이 그대로 성립해."
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "등식의 성질로 방정식을 어떻게 풀까?",
+          "covers": [],
+          "markdown": "그런데 양변에서 $6$을 빼면 해도 $6$만큼 바뀌지 않아요?"
+        },
+        {
+          "turnId": 19,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "등식의 성질로 방정식을 어떻게 풀까?",
+          "covers": [
+            "m1-03-05-a3",
+            "m1-03-05-xo18",
+            "m1-03-05-xc17"
+          ],
+          "markdown": "바뀌지 않아. $x=-7$의 양변에 $5$를 곱하고 $6$을 더하면 처음 식 $5x+6=-29$로 돌아가거든. 이렇게 되돌릴 수 있으니까, 처음 식과 바꾼 식을 참이 되게 하는 값이 같아. 그런데 $5x+6=-29$의 양변에 $0$을 곱하면 $0=0$이 되어 어떤 수를 넣어도 참이야. 처음 해 $-7$을 넣어도, 해가 아니었던 $0$을 넣어도 참이라서 해와 해가 아닌 값을 가려낼 수 없어. 처음 식으로 되돌릴 수도 없으니, 풀 때는 $0$을 곱하지 않아."
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "등식의 성질로 방정식을 어떻게 풀까?",
+          "covers": [],
+          "markdown": "구한 $x=-7$이 정말 해인지는 어떻게 확인할 수 있을까?"
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "등식의 성질로 방정식을 어떻게 풀까?",
+          "covers": [],
+          "markdown": "처음 식에 넣어 봐요. $5\\times(-7)+6=-29$라 양변이 같아요."
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "등식의 성질로 방정식을 어떻게 풀까?",
+          "covers": [
+            "m1-03-05-a2"
+          ],
+          "markdown": "맞아. 해는 $x$ 자리에 넣었을 때 처음 방정식의 양변을 같게 만드는 값이야. 그러니 처음 식에 넣어서 양변이 같으면 해가 맞는 거지."
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "example",
+          "lessonTitle": "등식의 성질로 방정식을 어떻게 풀까?",
+          "covers": [],
+          "markdown": "$12=x-5$처럼 $x$가 우변에 있으면 어떻게 풀어요?"
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "등식의 성질로 방정식을 어떻게 풀까?",
+          "covers": [
+            "m1-03-05-c2",
+            "m1-03-05-xc12",
+            "m1-03-05-xo12"
+          ],
+          "markdown": "$a=b$이면 $b=a$야. 좌변과 우변을 서로 바꾸어 써도 등식은 성립하니까, $x-5=12$로 쓰고 양변에 $5$를 더하면 $x=17$이지. 바꾸지 않고 양변에 $5$를 더해 $17=x$로 풀어도 해는 같아."
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "등식의 성질로 방정식을 어떻게 풀까?",
+          "covers": [],
+          "markdown": "$1=3x+25$를 등식의 성질로 풀어 보자. 줄마다 양변에 무엇을 했는지 말하고, 구한 해가 맞는지도 확인해 볼래?"
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "등식의 성질로 방정식을 어떻게 풀까?",
+          "covers": [],
+          "markdown": "좌변과 우변을 바꾸어 $3x+25=1$로 써요. 양변에서 $25$를 빼면 $3x=-24$, 양변을 $3$으로 나누면 $x=-8$이에요. 처음 식에 넣으면 $3\\times(-8)+25=1$이라 맞아요."
+        }
+      ]
+    },
+    "03-07": {
+      "sectionSha256": "5c1f97214f154b70dafd382ec6561b9e4e1e5394c86592f193ed9b71b15f6799",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "해가 주어지면 무엇을 구할까?",
+          "covers": [],
+          "markdown": "$4x-a=13$의 해가 $x=7$이래. $a$의 값을 구할 수 있을까?"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "해가 주어지면 무엇을 구할까?",
+          "covers": [],
+          "markdown": "$x$에 $7$을 넣으면 $4\\times7-a=13$, 곧 $28-a=13$이니까 $a=15$예요."
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "해가 주어지면 무엇을 구할까?",
+          "covers": [
+            "m1-03-07-c1",
+            "m1-03-07-o1",
+            "m1-03-07-a1",
+            "m1-03-07-xc1",
+            "m1-03-07-xc2",
+            "m1-03-07-xc4"
+          ],
+          "markdown": "맞아. 해는 $x$에 넣었을 때 방정식이 참이 되는 값이야. 그래서 $x$가 있는 자리에 $7$을 넣은 등식도 참이어야 하지. 이렇게 해가 주어지면 그 값을 미지수에 대입해. 남은 문자를 $a$라 할 때, 남은 등식을 정리한 식이 $pa+q=0$ 꼴이고 $p\\neq0$이면, 곧 $a$에 대한 일차방정식이 되면 풀어서 $a$의 값을 하나로 구해. $28-a=13$은 정리하면 $-a+15=0$으로 $p=-1$이라 $a$가 하나로 정해지지."
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "해가 주어지면 무엇을 구할까?",
+          "covers": [],
+          "markdown": "해가 $x=7$이면 $a$도 $7$인 거 아니에요?"
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "해가 주어지면 무엇을 구할까?",
+          "covers": [
+            "m1-03-07-xo6",
+            "m1-03-07-xc3",
+            "m1-03-07-xo1"
+          ],
+          "markdown": "해는 $x$의 값이야. $a$는 $7$을 넣어 생긴 등식을 풀어서 구하지. 구한 값이 맞는지는 둘을 함께 넣어 보면 돼. $a=15$, $x=7$이면 $4\\times7-15=13$으로 양변이 같아. 해를 넣은 뒤 $a$에 곱해진 수가 $0$이 되면 어떨까? $x=0$이 $ax+5=5$를 만족한다고 하면, $a\\times0+5=5$는 $a$가 무엇이든 참이라 $a$를 하나로 정할 수 없어."
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "해가 주어지면 무엇을 구할까?",
+          "covers": [],
+          "markdown": "이번엔 해가 음수야. $ax+7=-5$의 해가 $x=-4$일 때는?"
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "해가 주어지면 무엇을 구할까?",
+          "covers": [],
+          "markdown": "$x$ 자리에 $-4$를 넣으면 $a-4+7=-5$예요."
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "해가 주어지면 무엇을 구할까?",
+          "covers": [
+            "m1-03-07-xc6",
+            "m1-03-07-xo4"
+          ],
+          "markdown": "$ax$는 $a\\times x$라서 그냥 붙여 쓰면 빼기가 되어 버려. 괄호를 쳐서 $a\\times(-4)+7=-5$로 써야 하고, $-4a=-12$라서 $a=3$이야. 부호를 떼고 계산한 뒤 음의 부호를 붙이는 것도 안 돼. $x=-4$일 때 $x+9$는 $5$인데, $4+9=13$에 음의 부호를 붙이면 $-13$이 되니까."
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "해가 같은 두 방정식은?",
+          "covers": [],
+          "markdown": "$4x+3=-9$와 $2x-a=-1$의 해가 같대. 어느 쪽부터 풀까?"
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "해가 같은 두 방정식은?",
+          "covers": [],
+          "markdown": "$a$가 없는 $4x+3=-9$부터요. $4x=-12$라서 $x=-3$이에요."
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "해가 같은 두 방정식은?",
+          "covers": [
+            "m1-03-07-c2",
+            "m1-03-07-a2",
+            "m1-03-07-xc9",
+            "m1-03-07-xc15",
+            "m1-03-07-xo15"
+          ],
+          "markdown": "맞아. 두 방정식의 해가 같다는 건 한 방정식의 해가 다른 방정식도 참이 되게 한다는 뜻이야. 그래서 $x$를 먼저 구할 수 있는 쪽에서 해를 구하고, 그 해를 다른 방정식에 대입해. 여기서는 $2x-a=-1$이 $a$를 몰라 $x$가 바로 나오지 않으니까 $a$가 없는 $4x+3=-9$를 먼저 고른 거야. $2\\times(-3)-a=-1$, 곧 $-6-a=-1$이고 $-a=5$라서 $a=-5$야."
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "해가 같은 두 방정식은?",
+          "covers": [],
+          "markdown": "해가 같으면 두 방정식 모양도 비슷해야 하지 않아요?"
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "해가 같은 두 방정식은?",
+          "covers": [
+            "m1-03-07-xo11"
+          ],
+          "markdown": "아니야. $3x=-9$와 $x+7=4$는 모양이 다르지만 해가 둘 다 $x=-3$이야. 해가 같다는 건 참이 되게 하는 값이 같다는 것뿐이야."
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "비례식으로 주어진 방정식은?",
+          "covers": [],
+          "markdown": "$x:10=6:4$를 만족하는 $x$의 값은 얼마일까?"
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "비례식으로 주어진 방정식은?",
+          "covers": [],
+          "markdown": "앞의 두 수끼리, 뒤의 두 수끼리 곱해서 $10x=24$ 아니에요?"
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "비례식으로 주어진 방정식은?",
+          "covers": [
+            "m1-03-07-c3",
+            "m1-03-07-xo8",
+            "m1-03-07-o2"
+          ],
+          "markdown": "비례식 $a:b=c:d$에서는 $b\\neq0$, $d\\neq0$이고, 양 끝 두 수의 곱 $ad$와 가운데 두 수의 곱 $bc$가 같아. 그래서 $x\\times4=10\\times6$, 곧 $4x=60$이고 $x=15$야. 미지수가 가운데에 있어도 마찬가지야. $3:x=6:10$이면 $x$는 $0$이 아니어야 하고, $6x=30$에서 $x=5$야. $3:5=6:10$으로 들어맞지."
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "비례식으로 주어진 방정식은?",
+          "covers": [],
+          "markdown": "$(x+1):4=(2x-3):3$은 $3x+1=8x-3$으로 쓰면 되죠?"
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "비례식으로 주어진 방정식은?",
+          "covers": [
+            "m1-03-07-a3",
+            "m1-03-07-xo14"
+          ],
+          "markdown": "비의 한 항 전체에 수를 곱해야 해. $x+1$과 $2x-3$은 항이 둘인 식이라 괄호로 묶어서 $3(x+1)=4(2x-3)$으로 써야 하지. 그러면 $3x+3=8x-12$에서 $-5x=-15$라서 $x=3$이야."
+        },
+        {
+          "turnId": 19,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "비례식으로 주어진 방정식은?",
+          "covers": [],
+          "markdown": "**비례식으로 주어진 방정식**\n\n$a:b=c:d$ ($b\\neq0$, $d\\neq0$) → $ad=bc$\n\n항이 둘인 식은 괄호로 묶어 곱한다."
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "해에 조건이 있으면?",
+          "covers": [],
+          "markdown": "$3x+a=15$의 해가 자연수가 되게 하는 자연수 $a$를 모두 찾아볼래?"
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "해에 조건이 있으면?",
+          "covers": [],
+          "markdown": "$a$에 수를 하나씩 넣어 보면 되나요?"
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "해에 조건이 있으면?",
+          "covers": [
+            "m1-03-07-c4"
+          ],
+          "markdown": "해를 $a$에 대한 식으로 나타내면 빠르게 찾을 수 있어. $3x=15-a$이니까 $x=\\frac{15-a}{3}$가 돼. 이 값이 자연수이려면 $15-a$가 $3$의 배수이면서 $0$보다 커야 해. 그래서 $a$는 $3$, $6$, $9$, $12$야. $a=15$이면 $x=\\frac{15-15}{3}=0$이라 자연수가 아니어서 빠져."
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "해에 조건이 있으면?",
+          "covers": [],
+          "markdown": "그럼 $0\\times x=-4$처럼 $x$의 계수가 $0$이면 해는 $x=0$이에요?"
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "해에 조건이 있으면?",
+          "covers": [
+            "m1-03-07-c5",
+            "m1-03-07-o3"
+          ],
+          "markdown": "$x=0$을 넣으면 좌변은 $0$, 우변은 $-4$라서 거짓이야. 어떤 수를 넣어도 좌변이 $0$이니까 해가 없어. 우변도 $0$인 $0\\times x=0$은 어떤 수를 넣어도 참이라 해가 무수히 많지. $2(x+1)=2x+7$을 정리하면 $0\\times x=5$라서 해가 없고, $4x-6=2(2x-3)$을 정리하면 $0\\times x=0$이라서 해가 무수히 많아. 정리하면 $ax=b$에서 $a=0$일 때, $b=0$이면 해가 무수히 많고 $b\\neq0$이면 해가 없어."
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "해에 조건이 있으면?",
+          "covers": [],
+          "markdown": "$a(x+3)=12$의 해가 $x=-7$일 때 $a$의 값을 구해 볼래?"
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "해에 조건이 있으면?",
+          "covers": [],
+          "markdown": "괄호를 쳐서 $-7$을 넣으면 $a\\times(-7+3)=12$, 곧 $-4a=12$라서 $a=-3$이에요."
+        }
+      ]
+    },
+    "03-09": {
+      "sectionSha256": "23c0481e83358f8fd98287326e92529233700a4069af1622a23e702ecc22f1d5",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "나이는 어떻게 식으로 나타낼까?",
+          "covers": [],
+          "markdown": "지금 아버지는 $41$살, 아들은 $14$살이야. 아버지의 나이가 아들의 나이의 $2$배가 되는 것은 몇 년 뒤일까?"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "나이는 어떻게 식으로 나타낼까?",
+          "covers": [
+            "m1-03-09-xc8"
+          ],
+          "markdown": "몇 년 뒤인지 묻는 거니까 그 햇수를 $x$로 놓아요. 햇수라서 $x$는 자연수예요."
+        },
+        {
+          "turnId": 3,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "나이는 어떻게 식으로 나타낼까?",
+          "covers": [],
+          "markdown": "**나이에 대한 문제**\n\n지금 아버지 $41$살, 아들 $14$살\n\n아버지의 나이가 아들의 나이의 $2$배가 되는 때",
+          "figure": "f1"
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "나이는 어떻게 식으로 나타낼까?",
+          "covers": [
+            "m1-03-09-c1",
+            "m1-03-09-xc8"
+          ],
+          "markdown": "좋아. 시간은 누구에게나 똑같이 흐르니까, 표처럼 $x$년 뒤에는 아버지만이 아니라 아들의 나이에도 $x$를 더해. 지금 나이에 두 사람 모두 같은 수를 더하는 거야."
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "나이는 어떻게 식으로 나타낼까?",
+          "covers": [],
+          "markdown": "그러면 $41+x=2(14+x)$로 놓으면 돼요?"
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "나이는 어떻게 식으로 나타낼까?",
+          "covers": [
+            "m1-03-09-a1",
+            "m1-03-09-xc3"
+          ],
+          "markdown": "맞아. 좌변은 $x$년 뒤 아버지의 나이이고, 우변은 같은 해 아들의 나이를 $2$배 한 값이야. 같은 때의 같은 나이를 두 가지로 나타냈으니 등호로 이을 수 있지. 풀면 $41+x=28+2x$에서 $x=13$이야. 활용 문제는 이렇게 구하려는 것을 $x$로 놓아 범위를 정하고, 방정식을 세워 풀고, 답이 그 범위와 문제의 뜻에 맞는지 확인하는 차례로 풀어."
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "aha",
+          "purpose": "example",
+          "lessonTitle": "나이는 어떻게 식으로 나타낼까?",
+          "covers": [],
+          "markdown": "$x=13$은 자연수이고, $41+13=54$, $14+13=27$, $54=2\\times27$이니까 맞아요."
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "나이는 어떻게 식으로 나타낼까?",
+          "covers": [],
+          "markdown": "아버지 나이가 아들 나이의 몇 배인지가 점점 줄어드니까, 나이 차도 해마다 $1$살씩 줄어드는 거죠?"
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "나이는 어떻게 식으로 나타낼까?",
+          "covers": [
+            "m1-03-09-c2",
+            "m1-03-09-o2",
+            "m1-03-09-xo10"
+          ],
+          "markdown": "그렇지 않아. 두 사람 모두 해마다 $1$살씩 많아지니까 나이의 차는 그대로야. 지금 $41-14=27$이고 $13$년 뒤에도 $54-27=27$이지. 해가 지나며 달라지는 것은 몇 배인지뿐이야."
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "나이는 어떻게 식으로 나타낼까?",
+          "covers": [],
+          "markdown": "몇 년 전을 물으면 어떻게 해요?"
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "나이는 어떻게 식으로 나타낼까?",
+          "covers": [
+            "m1-03-09-o1",
+            "m1-03-09-xc1",
+            "m1-03-09-xo2",
+            "m1-03-09-xc11"
+          ],
+          "markdown": "그때는 거꾸로 빼. $x$년 전 아들은 $(14-x)$살이고, 아버지도 똑같이 $(41-x)$살이야. 한 사람에게서만 빼면 안 돼. 그리고 그때 아들이 이미 태어났어야 하니까 $(14-x)$살은 $0$살 이상, 곧 $x$는 $14$ 이하인 자연수야. 아버지의 나이가 아들의 나이의 몇 배였던 때를 묻는다면 아들이 $0$살일 수는 없어. $0$의 몇 배는 $0$이라 아버지의 나이가 될 수 없거든. 그래서 그때는 $x$를 $14$보다 작은 자연수로 놓아."
+        },
+        {
+          "turnId": 12,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "남거나 모자라면 전체는 몇 개일까?",
+          "covers": [],
+          "markdown": "**과부족에 대한 문제**\n\n$3$자루씩 주면 $23$자루가 남는다.\n\n$5$자루씩 주면 $9$자루가 모자란다.",
+          "figure": "f2"
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "남거나 모자라면 전체는 몇 개일까?",
+          "covers": [],
+          "markdown": "이번에는 연필을 학생들에게 나누어 주는 문제야. 학생 수를 $x$명이라 하면 $x$는 자연수야. 판서의 두 방법에서 연필은 각각 몇 자루일까?"
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "남거나 모자라면 전체는 몇 개일까?",
+          "covers": [],
+          "markdown": "$3$자루씩 주면 $(3x+23)$자루이고, $9$자루가 모자라면 $(5x+9)$자루예요."
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "남거나 모자라면 전체는 몇 개일까?",
+          "covers": [
+            "m1-03-09-c3",
+            "m1-03-09-o3",
+            "m1-03-09-xc4",
+            "m1-03-09-xc5",
+            "m1-03-09-xo4"
+          ],
+          "markdown": "앞의 식은 맞아. 하지만 그림에서 $5x$는 모두에게 $5$자루씩 주는 데 필요한 개수야. 가진 연필은 그보다 $9$자루 적으니까 $(5x-9)$자루지. 곧 자연수 $a$, $b$에 대해 $a$개씩 $x$명에게 줄 때 $b$개가 남으면 $ax+b$, $b$개가 모자라면 $ax-b$야."
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "남거나 모자라면 전체는 몇 개일까?",
+          "covers": [],
+          "markdown": "연필은 그대로니까 $3x+23=5x-9$로 놓으면 되겠네요."
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "남거나 모자라면 전체는 몇 개일까?",
+          "covers": [
+            "m1-03-09-c5",
+            "m1-03-09-xc12",
+            "m1-03-09-xc25"
+          ],
+          "markdown": "맞아. 나누는 방법만 달라졌지 연필의 전체 개수는 같으니까 두 식을 같다고 놓는 거야. 이항하면 $23+9=5x-3x$, 곧 $32=2x$라서 $x=16$이야. $x=16$은 자연수이고 $3\\times16+23=71$, $5\\times16-9=71$로 같으니 학생은 $16$명, 연필은 $71$자루야."
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "남거나 모자라면 전체는 몇 개일까?",
+          "covers": [],
+          "markdown": "$23+9$가 $2x$와 같은 건 무슨 뜻이에요?"
+        },
+        {
+          "turnId": 19,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "남거나 모자라면 전체는 몇 개일까?",
+          "covers": [
+            "m1-03-09-a3",
+            "m1-03-09-xo1"
+          ],
+          "markdown": "한 사람에게 $1$자루씩 더 주려면 학생 수만큼, $2$자루씩 더 주려면 학생 수의 $2$배인 $2x$자루가 더 들어. 그림에서 칠한 부분이야. 남던 $23$자루를 다 쓰고도 $9$자루가 모자라니까, 더 든 연필은 $23+9=32$자루지."
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "예금은 어떻게 식으로 나타낼까?",
+          "covers": [],
+          "markdown": "마지막은 예금이야. 언니는 지금 $12600$원이 있고 매달 $600$원씩, 동생은 $2800$원이 있고 매달 $1300$원씩 저금해. 예금액은 매달 넣는 돈만큼만 늘어난다고 할 때, 두 사람의 예금액이 같아지는 것은 몇 개월 뒤일까?"
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "예금은 어떻게 식으로 나타낼까?",
+          "covers": [],
+          "markdown": "$x$개월 뒤라 하면 $x$는 자연수이고, 언니는 $(12600+600x)$원, 동생은 $(2800+1300x)$원이에요. $12600+600x=2800+1300x$에서 $9800=700x$라서 $x=14$예요."
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "예금은 어떻게 식으로 나타낼까?",
+          "covers": [
+            "m1-03-09-c4",
+            "m1-03-09-xc6",
+            "m1-03-09-xc9"
+          ],
+          "markdown": "맞아. 예금액이 매달 넣는 돈만큼만 늘어나니까, 매달 $a$원씩 $x$개월 동안 모으면 $ax$원이 쌓여 지금 예금액에 그만큼 더한 거고, 같아지는 때를 물으니 두 식을 같다고 놓은 거지. $x=14$는 자연수이고 $12600+600\\times14=21000$, $2800+1300\\times14=21000$이니 $14$개월 뒤에 둘 다 $21000$원이야."
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "예금은 어떻게 식으로 나타낼까?",
+          "covers": [],
+          "markdown": "동생은 처음에 훨씬 적었는데 어떻게 따라잡아요?"
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "예금은 어떻게 식으로 나타낼까?",
+          "covers": [
+            "m1-03-09-a2",
+            "m1-03-09-xc20",
+            "m1-03-09-xo21"
+          ],
+          "markdown": "지금 차는 $9800$원인데, 돈이 적은 동생이 매달 $700$원씩 더 모으니까 처음 같아질 때까지 그 차가 달마다 $700$원씩 좁혀져. 그래서 $9800\\div700=14$개월 뒤에 같아지지. 그 뒤로는 동생의 예금액이 더 많아져 차가 다시 벌어져. 거꾸로 돈이 많은 쪽이 더 많이 모으면 차는 벌어지기만 해."
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "예금은 어떻게 식으로 나타낼까?",
+          "covers": [],
+          "markdown": "지금 이모는 $43$살, 조카는 $17$살이야. 이모의 나이가 조카의 나이의 $3$배였던 것은 몇 년 전일까?"
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "예금은 어떻게 식으로 나타낼까?",
+          "covers": [],
+          "markdown": "$x$년 전이라 하면 $x$는 $17$보다 작은 자연수예요. $43-x=3(17-x)$에서 $43-x=51-3x$, $2x=8$이라서 $x=4$예요. $4$는 $17$보다 작은 자연수이고, $43-4=39$, $17-4=13$이고 $39=3\\times13$이니까 $4$년 전이에요."
+        }
+      ]
+    },
+    "03-10": {
+      "sectionSha256": "97574f690f07e5aba6af48950cd648430bff14401204a892138e0bbc75933907",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "퍼센트만큼 늘고 줄면?",
+          "covers": [],
+          "markdown": "$12000$원이던 물건 값이 $10\\%$ 올랐어. 오른 뒤의 값은 얼마일까?"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "퍼센트만큼 늘고 줄면?",
+          "covers": [],
+          "markdown": "$12000\\times\\frac{10}{100}=1200$이니까 $12000+1200=13200$, 곧 $13200$원이에요."
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "퍼센트만큼 늘고 줄면?",
+          "covers": [
+            "m1-03-10-c3",
+            "m1-03-10-xc3",
+            "m1-03-10-xc6"
+          ],
+          "markdown": "맞아. 처음 양을 $x$라 하면 $a\\%$ 늘 때 더해지는 양은 $x$에 $\\frac{a}{100}$를 곱한 $\\frac{a}{100}x$야. 그러니까 $x>0$, $a>0$일 때 늘어난 뒤의 양은 $x+\\frac{a}{100}x$로 나타내. 방금 구한 $13200$원은 처음 값의 $110\\%$가 되는 거지."
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "퍼센트만큼 늘고 줄면?",
+          "covers": [],
+          "markdown": "그럼 $13200$원에서 다시 $10\\%$ 내리면 $12000$원으로 돌아가죠?"
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "퍼센트만큼 늘고 줄면?",
+          "covers": [
+            "m1-03-10-o3",
+            "m1-03-10-c4",
+            "m1-03-10-xc17"
+          ],
+          "markdown": "아니야. 내릴 때는 오른 값 $13200$원이 기준이라서 $13200\\times\\frac{10}{100}=1320$원이 내려가. 그러면 $13200-1320=11880$이라서 처음보다 $120$원 적어. 같은 $10\\%$라도 올린 $1200$원보다 내린 $1320$원이 큰 거야. 줄 때는 이렇게 줄기 전의 양 $x$에서 $\\frac{a}{100}x$를 빼니까, $x>0$, $0<a\\leq100$일 때 줄어든 뒤의 양은 $x-\\frac{a}{100}x$가 돼."
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "늘어난 뒤의 양을 알면?",
+          "covers": [],
+          "markdown": "이번엔 거꾸로야. 어느 마을의 인구가 작년보다 $16\\%$ 늘어 올해 $464$명이 되었어. 작년 인구는 몇 명일까?"
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "늘어난 뒤의 양을 알면?",
+          "covers": [],
+          "markdown": "작년 인구를 $x$명으로 놓으면 $x+16=464$예요."
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "늘어난 뒤의 양을 알면?",
+          "covers": [
+            "m1-03-10-a3",
+            "m1-03-10-xc8",
+            "m1-03-10-xc14"
+          ],
+          "markdown": "작년 인구를 $x$명으로 놓은 건 좋아. 증가나 감소 문제는 보통 작년이나 처음의 양을 $x$로 놓거든. 사람 수니까 $x$는 자연수야. 하지만 $16\\%$는 $16$명이 아니라 작년 인구의 $\\frac{16}{100}$이라서, 올해 인구는 $\\left(x+\\frac{16}{100}x\\right)$명이야. 방정식 $x+\\frac{16}{100}x=464$의 양변에 $100$을 곱하면 $116x=46400$, $x=400$이지. $400$은 자연수라 범위에 맞고, 처음 조건에 넣어 보면 $400\\times\\frac{16}{100}=64$명이 늘어 $400+64=464$명이라 맞아. 그래서 작년 인구는 $400$명이야."
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "한쪽은 늘고 한쪽은 줄면?",
+          "covers": [],
+          "markdown": "어느 과수원에 작년에는 사과나무와 배나무가 모두 $650$그루 있었어. 올해 사과나무는 $8\\%$ 늘고 배나무는 $4\\%$ 줄어서 전체가 $19$그루 늘었대. 작년 사과나무는 몇 그루일까?"
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "한쪽은 늘고 한쪽은 줄면?",
+          "covers": [],
+          "markdown": "작년 사과나무를 $x$그루로 놓으면 배나무는 $(650-x)$그루예요."
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "한쪽은 늘고 한쪽은 줄면?",
+          "covers": [
+            "m1-03-10-c6",
+            "m1-03-10-xc11",
+            "m1-03-10-xo15",
+            "m1-03-10-xc15"
+          ],
+          "markdown": "맞아. 두 나무를 합하면 전체니까 그렇게 놓을 수 있고, 나무 수라서 $x$는 $650$보다 작은 자연수야. 늘어난 사과나무는 $\\frac{8}{100}x$그루, 줄어든 배나무는 $\\frac{4}{100}(650-x)$그루지. 전체의 변화량은 늘어난 양에서 줄어든 양을 뺀 것과 같으니까, 한쪽이 늘고 다른 쪽이 줄 때는 이렇게 식을 세우면 간단해. 곧 $\\frac{8}{100}x-\\frac{4}{100}(650-x)=19$야."
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "한쪽은 늘고 한쪽은 줄면?",
+          "covers": [],
+          "markdown": "줄어든 것도 변화니까 둘을 더해야 하지 않아요?"
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "한쪽은 늘고 한쪽은 줄면?",
+          "covers": [
+            "m1-03-10-xo16",
+            "m1-03-10-xc18"
+          ],
+          "markdown": "줄어든 나무는 전체를 줄이니까 빼야 해. 양변에 $100$을 곱하면 $8x-4(650-x)=1900$, 곧 $12x=4500$이라서 $x=375$야. $375$는 $650$보다 작은 자연수라 범위에 맞고, 처음 조건에 넣어 보면 사과나무는 $375\\times\\frac{8}{100}=30$그루 늘고 배나무는 $275\\times\\frac{4}{100}=11$그루 줄어서 $30-11=19$로 맞아. 작년 사과나무는 $375$그루지."
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "원가와 정가는 어떻게 다를까?",
+          "covers": [],
+          "markdown": "이제 물건을 파는 쪽에서 보자. 가게가 $3500$원에 사 온 물건에 그 값의 $60\\%$를 이익으로 붙여서 값을 매기려고 해. 얼마로 매길까?"
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "원가와 정가는 어떻게 다를까?",
+          "covers": [],
+          "markdown": "$3500\\times0.6=2100$이니까 $2100$원이에요."
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "원가와 정가는 어떻게 다를까?",
+          "covers": [
+            "m1-03-10-c1",
+            "m1-03-10-c2",
+            "m1-03-10-a1",
+            "m1-03-10-xc4"
+          ],
+          "markdown": "$2100$원은 붙이는 이익이야. 물건을 사 오거나 만드는 데 든 $3500$원이 **원가**이고, 팔려고 매긴 값이 **정가**야. 이 가게처럼 원가에 이익을 붙여 정가를 매기면 정가는 원가에 붙인 이익을 더한 값이니까 $3500+2100=5600$, 곧 $3500\\times1.6=5600$원이지. $3500\\times0.6$은 이익만 구한 것이고, 정가는 원가의 $1.6$배야. 원가가 $x$원이고 $a>0$일 때 $a\\%$의 이익을 붙이면 정가는 $\\left(x+\\frac{a}{100}x\\right)$원이 돼."
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "할인하면 이익은 얼마일까?",
+          "covers": [],
+          "markdown": "정가 $5600$원인 이 물건을 $35\\%$ 할인해 팔면 이익은 얼마일까?"
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "할인하면 이익은 얼마일까?",
+          "covers": [],
+          "markdown": "$5600\\times0.35=1960$원을 깎아 주니까 $5600-1960=3640$원에 팔아요."
+        },
+        {
+          "turnId": 19,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "할인하면 이익은 얼마일까?",
+          "covers": [
+            "m1-03-10-c5",
+            "m1-03-10-xc1",
+            "m1-03-10-xc2",
+            "m1-03-10-a2",
+            "m1-03-10-xc5",
+            "m1-03-10-xc7",
+            "m1-03-10-o1",
+            "m1-03-10-xo1"
+          ],
+          "markdown": "맞아. 깎아 준 $1960$원이 할인 금액이고, 실제로 받는 $3640$원이 **판매 가격**이야. 판매 가격이 원가보다 크니까, 판매 가격에서 원가를 뺀 $3640-3500=140$원이 **이익**이지. $35\\%$를 깎으면 정가의 $65\\%$가 남으니까 $5600\\times0.65=3640$으로 한 번에 구해도 돼. 할인 없이 정가대로 팔면 판매 가격이 곧 정가라서 이익은 $5600-3500=2100$원, 처음에 붙인 이익과 같아."
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "할인하면 이익은 얼마일까?",
+          "covers": [],
+          "markdown": "할인율이 같으면 정가가 $7200$원인 물건도 $1960$원을 깎아 주는 거죠?"
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "할인하면 이익은 얼마일까?",
+          "covers": [
+            "m1-03-10-o2",
+            "m1-03-10-xc12"
+          ],
+          "markdown": "할인 금액은 정가에 할인율을 곱한 값이라 정가마다 달라. $7200\\times0.35=2520$이니까 $2520$원을 깎아 줘. 할인율이 $0\\%$보다 크면, 같은 할인율에서 정가가 높을수록 할인 금액도 커. 곱하는 쪽이 원가가 아니라 정가라는 것도 기억해."
+        },
+        {
+          "turnId": 22,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "이익으로 원가를 구하려면?",
+          "covers": [],
+          "markdown": "**이익으로 원가 구하기**\n\n원가에 $45\\%$의 이익을 붙여 정가를 정한다.\n\n정가에서 $1300$원을 할인해 판다.\n\n이익은 $680$원이다.",
+          "figure": "f1"
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "이익으로 원가를 구하려면?",
+          "covers": [],
+          "markdown": "원가를 모르는 물건이야. 원가를 $x$원으로 놓으면 가격이니까 $x>0$이야. 판매 가격을 $x$에 대한 식으로 나타내 볼래?"
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "이익으로 원가를 구하려면?",
+          "covers": [],
+          "markdown": "정가는 $1.45x$원이고, 판매 가격은 $(1.45x-1300)$원이에요."
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "이익으로 원가를 구하려면?",
+          "covers": [
+            "m1-03-10-a4",
+            "m1-03-10-xc10",
+            "m1-03-10-xc16",
+            "m1-03-10-xo20"
+          ],
+          "markdown": "맞아. 이익은 판매 가격에서 원가를 뺀 $(1.45x-1300)-x=0.45x-1300$, 곧 $(0.45x-1300)$원이고, 그게 그림의 이익 칸이야. 그래서 $0.45x-1300=680$이고, 이 등식의 양변은 둘 다 이익을 나타내. $0.45x=1980$의 양변에 $100$을 곱하면 $45x=198000$이라서 $x=4400$이야. $4400$은 양수라 범위에 맞고, 처음 조건에 넣어 보면 정가는 $4400\\times1.45=6380$원, 판매 가격은 $6380-1300=5080$원, 이익은 $5080-4400=680$원으로 맞아. 그래서 원가는 $4400$원이야."
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "이익으로 원가를 구하려면?",
+          "covers": [],
+          "markdown": "어느 가게의 이번 달 판매량이 지난달보다 $36\\%$ 줄어 $1120$개가 되었어. 지난달 판매량을 구해 볼래? 미지수의 조건과 방정식도 같이 말해 보자."
+        },
+        {
+          "turnId": 27,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "이익으로 원가를 구하려면?",
+          "covers": [],
+          "markdown": "지난달 판매량을 $x$개로 놓으면 $x$는 자연수이고, $x-\\frac{36}{100}x=1120$이에요. 양변에 $100$을 곱하면 $64x=112000$이라서 $x=1750$이에요. $1750$은 자연수라 범위에 맞고, 처음 조건에 넣어 보면 $1750\\times\\frac{36}{100}=630$개가 줄어 $1750-630=1120$개라서 맞아요."
+        }
+      ]
+    },
+    "03-11": {
+      "sectionSha256": "6526119c2dd2e3632e6491d012085002a8450f9609acb6c6e5b66f46bd2754a3",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "거리, 속력, 시간은 어떤 관계일까?",
+          "covers": [],
+          "markdown": "자전거를 타고 시속 $12\\,\\mathrm{km}$로 $x$시간 달리면 몇 $\\mathrm{km}$를 갈까?"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "거리, 속력, 시간은 어떤 관계일까?",
+          "covers": [],
+          "markdown": "$1$시간에 $12\\,\\mathrm{km}$씩 가니까 $12x\\,\\mathrm{km}$예요."
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "거리, 속력, 시간은 어떤 관계일까?",
+          "covers": [
+            "m1-03-11-c1",
+            "m1-03-11-c2",
+            "m1-03-11-xc2",
+            "m1-03-11-o1"
+          ],
+          "markdown": "맞아. 같은 빠르기로 갈 때 거리는 속력에 시간을 곱한 값이야. 시속 $12\\,\\mathrm{km}$는 $1$시간 동안 $12\\,\\mathrm{km}$를 가는 빠르기라는 뜻이지. 이렇게 속력은 단위 시간에 간 거리라서, 간 거리를 걸린 시간으로 나누면 속력이 나와. 움직이는 동안 속력과 걸린 시간은 $0$보다 크니까 이 수로 나눌 수 있어. $1$분이나 $1$초 동안 간 거리로 나타낸 빠르기는 분속, 초속이라고 해. 같은 속력으로 $3$배 오래 달리면 곱하는 시간이 $3$배라서 간 거리도 $3$배가 되고."
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "거리, 속력, 시간은 어떤 관계일까?",
+          "covers": [],
+          "markdown": "그럼 $x\\,\\mathrm{km}$를 시속 $12\\,\\mathrm{km}$로 가는 데 걸리는 시간은요?"
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "거리, 속력, 시간은 어떤 관계일까?",
+          "covers": [
+            "m1-03-11-a1",
+            "m1-03-11-xc1"
+          ],
+          "markdown": "시간은 거리를 속력으로 나눈 값이니까 $\\frac{x}{12}$시간이야. $1$시간마다 $12\\,\\mathrm{km}$씩 가니까, $x\\,\\mathrm{km}$ 안에 $12\\,\\mathrm{km}$가 몇 번 들어 있는지 세면 그 횟수가 곧 걸린 시간이지."
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "거리, 속력, 시간은 어떤 관계일까?",
+          "covers": [],
+          "markdown": "분속 $120\\,\\mathrm{m}$로 $x\\,\\mathrm{m}$를 가면 걸리는 시간은 $120x$분이죠?"
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "거리, 속력, 시간은 어떤 관계일까?",
+          "covers": [
+            "m1-03-11-o2",
+            "m1-03-11-xc4"
+          ],
+          "markdown": "$120x$는 $x$분 동안 간 거리야. 걸리는 시간은 거리를 속력으로 나눈 $\\frac{x}{120}$분이지. 식이 거리를 나타내는지 시간을 나타내는지 단위를 보고 확인해."
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "단위가 다르면?",
+          "covers": [],
+          "markdown": "시속 $12\\,\\mathrm{km}$로 $40$분 달리면 몇 $\\mathrm{km}$를 갈까?"
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "단위가 다르면?",
+          "covers": [],
+          "markdown": "$12\\times40=480$이니까 $480\\,\\mathrm{km}$요."
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "단위가 다르면?",
+          "covers": [
+            "m1-03-11-c3",
+            "m1-03-11-xc3",
+            "m1-03-11-xc24"
+          ],
+          "markdown": "속력은 시간 단위인데 $40$분은 분 단위라서 그대로 곱하면 안 돼. $1$시간은 $60$분이라서 $a$분은 $\\frac{a}{60}$시간이니까, $40$분은 $\\frac{40}{60}=\\frac{2}{3}$시간이야. 그래서 $12\\times\\frac{2}{3}=8$, 곧 $8\\,\\mathrm{km}$이지. 식을 세우기 전에 시간은 시간끼리 맞추고, 거리도 $\\mathrm{km}$나 $\\mathrm{m}$ 한쪽으로 맞춰. $1\\,\\mathrm{km}$는 $1000\\,\\mathrm{m}$야."
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "갈 때와 올 때 속력이 다르면?",
+          "covers": [],
+          "markdown": "어떤 길을 갈 때는 시속 $8\\,\\mathrm{km}$, 올 때는 시속 $12\\,\\mathrm{km}$로 달렸더니 모두 $2$시간 $30$분 걸렸어. 편도 거리를 $x\\,\\mathrm{km}$로 놓고 식을 세워 볼래? 거리니까 $x>0$이야."
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "갈 때와 올 때 속력이 다르면?",
+          "covers": [],
+          "markdown": "갈 때 $\\frac{x}{8}$시간, 올 때 $\\frac{x}{12}$시간이고, $2$시간 $30$분은 $\\frac{5}{2}$시간이니까 $\\frac{x}{8}+\\frac{x}{12}=\\frac{5}{2}$예요."
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "갈 때와 올 때 속력이 다르면?",
+          "covers": [
+            "m1-03-11-c4",
+            "m1-03-11-xc9"
+          ],
+          "markdown": "맞아. 갈 때와 올 때 속력이 다르면 (갈 때 걸린 시간)$+$(올 때 걸린 시간)$=$(전체 시간)으로 세워. 양변에 $24$를 곱하면 $3x+2x=60$, $5x=60$이라서 $x=12$야. $x=12$는 양수라 범위에 맞고, 처음 조건에 넣어 보면 $\\frac{12}{8}+\\frac{12}{12}=\\frac{5}{2}$로 전체 시간이 맞아."
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "갈 때와 올 때 속력이 다르면?",
+          "covers": [],
+          "markdown": "그럼 평균 속력은 $8$과 $12$의 가운데인 시속 $10\\,\\mathrm{km}$예요?"
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "갈 때와 올 때 속력이 다르면?",
+          "covers": [
+            "m1-03-11-o3",
+            "m1-03-11-xc15",
+            "m1-03-11-xc20"
+          ],
+          "markdown": "평균 속력은 전체 거리를 전체 시간으로 나눈 값이야. 왕복 $24\\,\\mathrm{km}$를 $\\frac{5}{2}$시간에 갔으니 $24\\div\\frac{5}{2}=9.6$, 시속 $9.6\\,\\mathrm{km}$지. 느리게 달린 쪽에서 시간을 더 오래 썼기 때문에 두 속력의 가운데보다 느려."
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "갈 때와 올 때 속력이 다르면?",
+          "covers": [],
+          "markdown": "이번엔 시간 차가 주어진 경우야. 어떤 길을 시속 $10\\,\\mathrm{km}$로 가면 시속 $15\\,\\mathrm{km}$로 갈 때보다 $20$분 더 걸려. 거리를 $x\\,\\mathrm{km}$로 놓으면? 거리니까 $x>0$이야."
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "갈 때와 올 때 속력이 다르면?",
+          "covers": [],
+          "markdown": "$\\frac{x}{10}-\\frac{x}{15}=20$이에요."
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "갈 때와 올 때 속력이 다르면?",
+          "covers": [
+            "m1-03-11-a2",
+            "m1-03-11-xc10"
+          ],
+          "markdown": "좌변은 느리게 갈 때 걸리는 시간에서 빠르게 갈 때 걸리는 시간을 뺀 시간의 차야. 시간 단위이니까 우변도 $20$분을 시간으로 고친 $\\frac{1}{3}$이어야 해. $\\frac{x}{10}-\\frac{x}{15}=\\frac{1}{3}$의 양변에 $30$을 곱하면 $3x-2x=10$이라서 $x=10$, 곧 $10\\,\\mathrm{km}$야. $x=10$은 양수라 범위에 맞고, 처음 조건에 넣어 보면 $\\frac{10}{10}-\\frac{10}{15}=\\frac{1}{3}$로 시간 차가 맞아."
+        },
+        {
+          "turnId": 19,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "따라가서 만나는 문제는?",
+          "covers": [],
+          "markdown": "**따라가서 만나는 문제**\n\n언니는 분속 $75\\,\\mathrm{m}$로 먼저 출발\n\n동생은 $12$분 뒤 같은 곳에서 같은 길로 분속 $225\\,\\mathrm{m}$로 출발",
+          "figure": "f1"
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "따라가서 만나는 문제는?",
+          "covers": [],
+          "markdown": "판서처럼 언니가 먼저 출발하고 $12$분 뒤에 동생이 따라가. 동생이 출발한 지 $x$분 뒤에 만난다면 언니는 몇 분 걸은 걸까?"
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "따라가서 만나는 문제는?",
+          "covers": [],
+          "markdown": "언니는 $12$분 먼저 갔으니까 $(x+12)$분이에요."
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "따라가서 만나는 문제는?",
+          "covers": [
+            "m1-03-11-c5",
+            "m1-03-11-a3",
+            "m1-03-11-xc18"
+          ],
+          "markdown": "맞아. 같은 곳에서 출발해 같은 길로 가서 같은 곳에서 만났으니까 두 사람이 간 거리는 같아. 나중에 떠난 사람이 더 빨라야 따라잡을 수 있는데, $225>75$로 그렇지. 시간이니 $x>0$이고, $75(x+12)=225x$로 세우면 $75x+900=225x$, $150x=900$이라서 $x=6$이야. $x=6$은 양수라 범위에 맞고, 처음 조건에 넣어 보면 $75\\times18=225\\times6=1350$이니까 두 사람 모두 $1350\\,\\mathrm{m}$를 가서 같은 곳에서 만나."
+        },
+        {
+          "turnId": 23,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "둘레를 돌다 만나는 문제는?",
+          "covers": [],
+          "markdown": "**둘레를 도는 문제**\n\n둘레가 $2400\\,\\mathrm{m}$인 산책로\n\n같은 곳에서 동시에 출발 · 분속 $150\\,\\mathrm{m}$와 분속 $90\\,\\mathrm{m}$\n\n서로 반대 방향으로 돈다",
+          "figure": "f2"
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "둘레를 돌다 만나는 문제는?",
+          "covers": [],
+          "markdown": "두 사람이 반대 방향으로 돌다가 $x$분 뒤 처음 만난다면($x>0$), 두 사람이 간 거리는 어떤 관계일까?"
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "둘레를 돌다 만나는 문제는?",
+          "covers": [],
+          "markdown": "둘이 간 거리를 이으면 한 바퀴니까 $150x+90x=2400$이에요."
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "둘레를 돌다 만나는 문제는?",
+          "covers": [
+            "m1-03-11-c6"
+          ],
+          "markdown": "맞아. $240x=2400$이라서 $x=10$, 곧 $10$분 뒤에 처음 만나. $x=10$은 양수라 범위에 맞고, 처음 조건에 넣어 보면 $150\\times10+90\\times10=2400$으로 한 바퀴야. 두 사람이 각자 일정한 속력으로 방향을 바꾸지 않고 돈다면, 반대 방향이면 간 거리의 합이 한 바퀴의 길이와 같아. 같은 방향으로 돌 때는 두 속력이 달라야 해. 그러면 빠른 사람이 한 바퀴를 더 돌아 따라잡을 때 만나니까, 간 거리의 차가 한 바퀴의 길이와 같지. 속력이 같으면 처음부터 나란히 가서 거리의 차가 계속 $0$이야."
+        },
+        {
+          "turnId": 27,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "둘레를 돌다 만나는 문제는?",
+          "covers": [],
+          "markdown": "그럼 같은 곳에서 동시에 같은 방향으로 돌면 처음 만나는 건 몇 분 뒤일까?"
+        },
+        {
+          "turnId": 28,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "둘레를 돌다 만나는 문제는?",
+          "covers": [],
+          "markdown": "$150\\ne90$이라 같은 방향으로도 만나요. $x$분 뒤라 하면($x>0$) 간 거리의 차가 한 바퀴니까 $150x-90x=2400$, 곧 $60x=2400$이라서 $x=40$, $40$분 뒤예요. $x=40$은 양수이고, 넣어 보면 $150\\times40-90\\times40=2400$으로 맞아요."
+        }
+      ]
+    },
+    "03-12": {
+      "sectionSha256": "17966969098517495b07c993f483f52277b08d05f3cb2077a53ac9a3af199e4f",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "도형의 길이로 식을 세우려면?",
+          "covers": [],
+          "markdown": "**도형에 대한 문제**\n\n직사각형의 둘레는 $34\\,\\mathrm{cm}$\n\n가로는 세로의 $2$배보다 $1\\,\\mathrm{cm}$ 짧다",
+          "figure": "f1"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "도형의 길이로 식을 세우려면?",
+          "covers": [],
+          "markdown": "판서의 직사각형에서 세로를 $x\\,\\mathrm{cm}$로 놓으면 가로와 둘레는 어떻게 쓸까?"
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "도형의 길이로 식을 세우려면?",
+          "covers": [],
+          "markdown": "가로는 $(2x-1)\\,\\mathrm{cm}$예요. 둘레는 $x+(2x-1)=34$인가요?"
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "도형의 길이로 식을 세우려면?",
+          "covers": [
+            "m1-03-12-c1",
+            "m1-03-12-a1",
+            "m1-03-12-xc9"
+          ],
+          "markdown": "그건 가로와 세로를 하나씩만 더한 값이야. 그림처럼 직사각형에는 가로가 둘, 세로가 둘 있으니까 둘레는 (가로$+$세로)의 $2$배지. 길이는 양수라서 $x>0$이고 가로 $2x-1$도 양수여야 해. 식은 $2\\{x+(2x-1)\\}=34$야. 양변을 $2$로 나누면 $3x-1=17$, $3x=18$이라서 $x=6$이야. 세로 $6\\,\\mathrm{cm}$, 가로 $11\\,\\mathrm{cm}$야. $x=6$은 양수이고 가로는 $2\\times6-1=11$로 양수라 범위에 맞아. 처음 조건에 넣어 보면 둘레는 $2\\times(6+11)=34$이고, $11$은 $6$의 $2$배인 $12$보다 $1$ 짧아."
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "도형의 길이로 식을 세우려면?",
+          "covers": [],
+          "markdown": "넓이가 주어지면요?"
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "도형의 길이로 식을 세우려면?",
+          "covers": [
+            "m1-03-12-xc1"
+          ],
+          "markdown": "넓이도 공식에 미지수를 넣어 세워. 직사각형의 넓이는 가로와 세로의 곱이라서, 세로가 $7\\,\\mathrm{cm}$이고 넓이가 $91\\,\\mathrm{cm}^2$이면 가로를 $x\\,\\mathrm{cm}$로 놓아($x>0$) $7x=91$, $x=13$이지. $x=13$은 양수이고, 넣어 보면 $7\\times13=91$로 넓이가 맞아."
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "소금물의 농도는?",
+          "covers": [],
+          "markdown": "물 $465\\,\\mathrm{g}$에 소금 $35\\,\\mathrm{g}$을 녹였어. 농도는 몇 $\\%$일까?"
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "소금물의 농도는?",
+          "covers": [],
+          "markdown": "소금을 물로 나눠서 $\\frac{35}{465}\\times100$이에요."
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "소금물의 농도는?",
+          "covers": [
+            "m1-03-12-c2",
+            "m1-03-12-xc4",
+            "m1-03-12-xc5"
+          ],
+          "markdown": "나누는 수는 물이 아니라 소금물 전체야. 소금물의 양은 물과 소금을 더한 $465+35=500$, 곧 $500\\,\\mathrm{g}$이지. 농도는 소금물 전체에 대한 소금의 비율이라, 소금의 양을 소금물의 양으로 나누고 $100$을 곱해. $\\frac{35}{500}\\times100=7$, 곧 $7\\%$야."
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "소금물의 농도는?",
+          "covers": [
+            "m1-03-12-c3",
+            "m1-03-12-o1"
+          ],
+          "markdown": "거꾸로 소금의 양은, 농도가 $p\\%$이면 소금물의 양에 $\\frac{p}{100}$을 곱해서 구해. $15\\%$ 소금물 $260\\,\\mathrm{g}$에는 $260\\times\\frac{15}{100}=39$, 곧 소금 $39\\,\\mathrm{g}$이 있어. 그리고 소금이 똑같이 $35\\,\\mathrm{g}$이어도 소금물이 $700\\,\\mathrm{g}$이면 $\\frac{35}{700}\\times100=5$라서 농도는 $5\\%$로 낮아. 나누는 소금물의 양이 커지기 때문이지."
+        },
+        {
+          "turnId": 11,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "두 소금물을 섞으면?",
+          "covers": [],
+          "markdown": "**농도가 다른 두 소금물 섞기**\n\n$5\\%$ 소금물 $400\\,\\mathrm{g}$에 $15\\%$ 소금물을 섞는다\n\n섞은 소금물은 $11\\%$",
+          "figure": "f2"
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "두 소금물을 섞으면?",
+          "covers": [],
+          "markdown": "판서처럼 $11\\%$를 만들려면 $15\\%$ 소금물을 몇 $\\mathrm{g}$ 섞어야 할까?"
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "두 소금물을 섞으면?",
+          "covers": [],
+          "markdown": "$5\\%$와 $15\\%$를 섞으면 농도를 더해서 $20\\%$가 되는 거 아니에요?"
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "두 소금물을 섞으면?",
+          "covers": [
+            "m1-03-12-c4",
+            "m1-03-12-a2",
+            "m1-03-12-xc17"
+          ],
+          "markdown": "농도는 비율이라서 그대로 더할 수 없어. 섞을 때 실제로 더해지는 건 소금의 양과 소금물의 양이야. 그래서 섞기 전 두 소금물에 든 소금의 양의 합이 섞은 소금물에 든 소금의 양과 같다고 세워. $15\\%$ 소금물을 $x\\,\\mathrm{g}$ 섞는다고 하면($x>0$) $\\frac{5}{100}\\times400+\\frac{15}{100}x=\\frac{11}{100}(400+x)$의 양변에 $100$을 곱해 $2000+15x=4400+11x$, $4x=2400$이라서 $x=600$, 곧 $600\\,\\mathrm{g}$이야. $x=600$은 양수라 범위에 맞고, 처음 조건에 넣어 보면 소금은 $20+90=110$이고 $1000\\times\\frac{11}{100}=110$이라 섞은 소금물이 $11\\%$가 맞아. 섞어서 만드는 농도는 언제나 두 농도 사이에 있어서, $5\\%$와 $15\\%$로 $20\\%$는 만들 수 없지."
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "물을 넣거나 증발시키면?",
+          "covers": [],
+          "markdown": "$8\\%$ 소금물 $250\\,\\mathrm{g}$에 물을 넣어 $5\\%$로 만들려면 물을 몇 $\\mathrm{g}$ 넣어야 할까?"
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "물을 넣거나 증발시키면?",
+          "covers": [],
+          "markdown": "물을 넣으면 소금은 그대로니까 소금의 양으로 식을 세우면 될 것 같아요."
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "물을 넣거나 증발시키면?",
+          "covers": [
+            "m1-03-12-c5",
+            "m1-03-12-xc18"
+          ],
+          "markdown": "맞아. 소금이 다 녹아 있는 채로 물만 늘거나 줄 때는 소금의 양은 변하지 않고, 소금물의 양과 농도만 달라져. 물을 넣으면 농도가 낮아지니까 목표 농도는 처음 $8\\%$보다 낮아야 하는데, $5\\%$는 낮으니 만들 수 있어. 넣을 물을 $x\\,\\mathrm{g}$이라 하면 넣는 양이니 $x>0$이고, $\\frac{8}{100}\\times250=\\frac{5}{100}(250+x)$로 놓을 수 있어. 양변에 $100$을 곱하면 $2000=1250+5x$, $5x=750$이라서 $x=150$, 곧 물 $150\\,\\mathrm{g}$이야. $x=150$은 양수라 범위에 맞고, 처음 조건에 넣어 보면 소금 $20\\,\\mathrm{g}$이 $400\\,\\mathrm{g}$에 들어 $\\frac{20}{400}\\times100=5$로 $5\\%$가 돼."
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "물을 넣거나 증발시키면?",
+          "covers": [],
+          "markdown": "물을 아주 많이 넣으면 농도가 아예 없어질 수도 있어요?"
+        },
+        {
+          "turnId": 19,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "물을 넣거나 증발시키면?",
+          "covers": [
+            "m1-03-12-a3",
+            "m1-03-12-o2",
+            "m1-03-12-xc12"
+          ],
+          "markdown": "아니. 물을 아무리 넣어도 처음 소금 $20\\,\\mathrm{g}$은 그대로 남아 있어서 농도가 없어지지는 않아. 소금물의 양이 $2$배가 되면 나누는 수가 $2$배라서 농도가 절반이 될 뿐이지. $250\\,\\mathrm{g}$이 $500\\,\\mathrm{g}$이 되면 $8\\%$가 $4\\%$로 줄어. 거꾸로 물을 증발시키면, 물이 남아 소금이 다 녹아 있는 동안에는 소금물만 줄어서 농도가 높아져."
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "일에 대한 문제는?",
+          "covers": [],
+          "markdown": "어떤 일을 혼자 하면 언니는 $21$일, 동생은 $28$일 걸려. 둘이 함께 하면 며칠 걸릴까?"
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "일에 대한 문제는?",
+          "covers": [],
+          "markdown": "두 날수의 평균을 내서 $24.5$일이요."
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "일에 대한 문제는?",
+          "covers": [
+            "m1-03-12-c6",
+            "m1-03-12-a4",
+            "m1-03-12-xc7"
+          ],
+          "markdown": "둘이 함께 하면 혼자 할 때보다 빨리 끝나야 하잖아. 함께 일할 때 더해지는 건 날수가 아니라 하루에 하는 일의 양이야. 날마다 같은 양씩 일한다고 보고 전체 일의 양을 $1$로 놓으면, 혼자서 $a$일 걸리는 사람은 하루에 $\\frac{1}{a}$씩 해. 언니는 $\\frac{1}{21}$씩, 동생은 $\\frac{1}{28}$씩이지. 함께 $x$일 걸린다고 하면($x>0$) $\\left(\\frac{1}{21}+\\frac{1}{28}\\right)x=1$이고, 양변에 $84$를 곱하면 $4x+3x=84$, $7x=84$라서 $x=12$, 곧 $12$일이야. $x=12$는 양수라 범위에 맞고, 처음 조건에 넣어 보면 $12$일 동안 언니와 동생이 한 일은 $\\frac{12}{21}+\\frac{12}{28}=\\frac{4}{7}+\\frac{3}{7}=1$로 일을 다 마쳐."
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "일에 대한 문제는?",
+          "covers": [],
+          "markdown": "전체 일을 $1$ 말고 $84$로 놓으면 답이 달라지지 않아요?"
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "일에 대한 문제는?",
+          "covers": [
+            "m1-03-12-o3"
+          ],
+          "markdown": "달라지지 않아. $84$로 놓으면 언니는 하루에 $4$, 동생은 $3$만큼 해서 $7x=84$, 역시 $x=12$야. 전체를 어떤 양수로 놓아도 하루에 하는 양이 같은 비율로 바뀔 뿐이라 날수는 같아. $1$로 놓으면 계산이 간단할 뿐이지."
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "일에 대한 문제는?",
+          "covers": [],
+          "markdown": "혼자 하면 $30$일, $15$일 걸리는 두 사람이 함께 하면 며칠 걸릴까? 식을 세워 풀어 볼래?"
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "일에 대한 문제는?",
+          "covers": [],
+          "markdown": "하루에 $\\frac{1}{30}+\\frac{1}{15}$만큼 하니까 함께 $x$일 걸린다고 하면($x>0$) $\\left(\\frac{1}{30}+\\frac{1}{15}\\right)x=1$이에요. 양변에 $30$을 곱하면 $x+2x=30$, $3x=30$이라서 $x=10$, 곧 $10$일이에요. $x=10$은 양수이고, 넣어 보면 $\\frac{10}{30}+\\frac{10}{15}=\\frac{1}{3}+\\frac{2}{3}=1$로 일을 다 마쳐요."
+        }
+      ]
+    },
+    "03-13": {
+      "sectionSha256": "da2cff639d274c22bd140850bd7adcfe9468a81e5629354e0069767e8cafa100",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "전체와 부분의 비율로 식을 세우려면?",
+          "covers": [],
+          "markdown": "어느 반 학생의 $\\frac{3}{8}$이 안경을 쓰고, 안경을 쓰지 않은 학생은 $20$명이야. 반 학생은 모두 몇 명일까?"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "전체와 부분의 비율로 식을 세우려면?",
+          "covers": [],
+          "markdown": "전체를 $x$명이라 하면 $\\frac{3}{8}x=20$이에요."
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "전체와 부분의 비율로 식을 세우려면?",
+          "covers": [
+            "m1-03-13-c4",
+            "m1-03-13-a3",
+            "m1-03-13-xc11"
+          ],
+          "markdown": "$20$명은 안경을 쓰지 않은 학생이라 전체의 $\\frac{3}{8}$이 아니야. 전체를 $x$로 놓으면 각 부분은 $x$에 그 비율을 곱한 값이고, 겹치지 않게 나눈 부분을 모두 더하면 전체가 돼. 전체 $x$명은 사람 수라서 $x$는 자연수이고, 안경을 쓴 학생 $\\frac{3}{8}x$명도 자연수여야 해. 안경을 쓴 학생 $\\frac{3}{8}x$명과 쓰지 않은 학생 $20$명을 더하면 전체 $x$명이니까 $\\frac{3}{8}x+20=x$야. 좌변은 부분의 합, 우변은 전체지."
+        },
+        {
+          "turnId": 4,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "전체와 부분의 비율로 식을 세우려면?",
+          "covers": [
+            "m1-03-13-xc5"
+          ],
+          "markdown": "양변에 $8$을 곱하면 $3x+160=8x$, $5x=160$이라서 $x=32$, 곧 $32$명이야. $x=32$는 자연수이고 안경을 쓴 학생 $\\frac{3}{8}\\times32=12$도 자연수라 범위에 맞아. 처음 조건에 넣어 보면 $12+20=32$로 전체와 같아. 남은 비율 $1-\\frac{3}{8}=\\frac{5}{8}$을 써서 $\\frac{5}{8}x=20$으로 세워도 같아."
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "달력에서 날짜의 규칙은?",
+          "covers": [],
+          "markdown": "같은 달 달력에서 어떤 날짜와 그 바로 아래 칸, 같은 줄 바로 오른쪽 칸의 세 날짜를 더했더니 $50$이야. 두 칸에는 모두 같은 달의 날짜가 있어. 처음 날짜는 며칠일까?"
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "explanation",
+          "lessonTitle": "달력에서 날짜의 규칙은?",
+          "covers": [],
+          "markdown": "바로 아래 칸은 일주일 뒤니까 $7$만큼 크고, 바로 오른쪽 칸은 다음 날이니까 $1$만큼 커요."
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "달력에서 날짜의 규칙은?",
+          "covers": [
+            "m1-03-13-c2",
+            "m1-03-13-xc4"
+          ],
+          "markdown": "맞아. 같은 달 안이고 오른쪽 칸이 같은 줄에 있을 때 그래. 거꾸로 바로 위 칸은 $7$만큼 작고. 처음 날짜를 $x$일이라 하면 날짜이니 $x$는 자연수이고, 바로 오른쪽 칸이 있다고 했으니 $x$일은 그 줄의 맨 끝 칸이 아니야. 식은 $x+(x+7)+(x+1)=50$, $3x+8=50$, $3x=42$라서 $x=14$, 곧 $14$일이야. $x=14$는 자연수라 범위에 맞고, 처음 조건에 넣어 보면 $14+21+15=50$이야. 예를 들어 $14$일이 월요일인 달이면 $15$일은 같은 줄 바로 오른쪽, $21$일은 바로 아래 칸이라 이런 배치가 실제로 있어."
+        },
+        {
+          "turnId": 8,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "일정하게 늘어나는 규칙은?",
+          "covers": [],
+          "markdown": "**규칙 찾기**\n\n성냥개비로 정육각형을 한 줄로 이어 붙인다",
+          "figure": "f1"
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "일정하게 늘어나는 규칙은?",
+          "covers": [],
+          "markdown": "판서처럼 정육각형을 $n$개 이어 붙이려면 성냥개비가 몇 개 필요할까?"
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "일정하게 늘어나는 규칙은?",
+          "covers": [],
+          "markdown": "하나에 $6$개씩이니까 $6n$개예요."
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "일정하게 늘어나는 규칙은?",
+          "covers": [
+            "m1-03-13-c5",
+            "m1-03-13-a2",
+            "m1-03-13-xc6",
+            "m1-03-13-xc7"
+          ],
+          "markdown": "이웃한 두 정육각형은 변 하나를 함께 써. 그래서 첫째는 $6$개지만 둘째부터는 하나 붙일 때마다 $5$개씩만 더 들어. 이렇게 일정하게 늘어나는 규칙은 첫째 값과 한 번에 늘어나는 양을 먼저 찾고, 첫째 값에 늘어나는 양을 $(n-1)$번 더해. 그러면 $n$이 자연수일 때 $6+5(n-1)=5n+1$이야."
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "일정하게 늘어나는 규칙은?",
+          "covers": [],
+          "markdown": "그럼 성냥개비 $86$개를 남김없이 모두 쓰면 정육각형을 몇 개 이어 붙일 수 있어요?"
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "일정하게 늘어나는 규칙은?",
+          "covers": [
+            "m1-03-13-xc13",
+            "m1-03-13-xc22"
+          ],
+          "markdown": "$5n+1=86$을 풀면 $5n=85$, $n=17$이야. $17$은 자연수이고 $5\\times17+1=86$으로 맞으니 $17$개지. 그런데 $100$개라면 $5n+1=100$에서 $n=\\frac{99}{5}$라서 자연수가 아니야. $100$개를 남김없이 쓰는 방법은 없지."
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "시곗바늘은 얼마나 돌까?",
+          "covers": [],
+          "markdown": "분침은 $1$분에 몇 도씩 돌까?"
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "시곗바늘은 얼마나 돌까?",
+          "covers": [],
+          "markdown": "$60$분에 한 바퀴 $360^\\circ$를 도니까 $360\\div60=6$, $6^\\circ$예요."
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "시곗바늘은 얼마나 돌까?",
+          "covers": [
+            "m1-03-13-c1",
+            "m1-03-13-c3",
+            "m1-03-13-o1",
+            "m1-03-13-o2",
+            "m1-03-13-xc8",
+            "m1-03-13-xc9"
+          ],
+          "markdown": "맞아. 그래서 $15$분 동안은 $6\\times15=90$, 곧 $90^\\circ$로 한 바퀴의 $\\frac{1}{4}$을 돌아. 시침은 $1$시간에 숫자 한 칸인 $30^\\circ$를 도니까, 분침이 한 바퀴 도는 동안 시침은 $30^\\circ$를 돌지. $1$분에는 $30\\div60=0.5$, 곧 $0.5^\\circ$씩이야. 시계 문제에서 각은 $12$시 방향에서 시계 방향으로 돈 각으로 재."
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "시곗바늘은 얼마나 돌까?",
+          "covers": [],
+          "markdown": "$10$시 정각이면 $30\\times10=300$이니까 두 바늘이 이루는 각은 $300^\\circ$예요?"
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "시곗바늘은 얼마나 돌까?",
+          "covers": [
+            "m1-03-13-a1",
+            "m1-03-13-xc2"
+          ],
+          "markdown": "정각에는 분침이 $12$를 가리키고, 숫자 한 칸이 $30^\\circ$라서 $12$시 방향에서 시침이 돈 각은 $300^\\circ$가 맞아. 그런데 두 바늘이 이루는 각은 보통 작은 쪽을 말해. $300$이 $180$보다 크니까 $360-300=60$, 곧 $60^\\circ$야."
+        },
+        {
+          "turnId": 19,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "시곗바늘은 얼마나 돌까?",
+          "covers": [],
+          "markdown": "**시침과 분침이 이루는 각**\n\n$5$시 $40$분",
+          "figure": "f2"
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "시곗바늘은 얼마나 돌까?",
+          "covers": [],
+          "markdown": "판서의 $5$시 $40$분에 두 바늘이 이루는 각은 몇 도일까?"
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "시곗바늘은 얼마나 돌까?",
+          "covers": [],
+          "markdown": "분침은 $6\\times40=240$, $240^\\circ$ 돌았고, 시침은 $5$를 가리키니까 $150^\\circ$예요."
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "시곗바늘은 얼마나 돌까?",
+          "covers": [
+            "m1-03-13-c6"
+          ],
+          "markdown": "시침은 $40$분 동안에도 더 움직여. $a$시 $x$분에 $12$시 방향에서 시침은 $(30a+0.5x)^\\circ$, 분침은 $6x^\\circ$ 돌아 있어. 이때 $a$는 $0$부터 $11$까지의 정수로 $12$시는 $a=0$으로 놓고, $x$는 $0\\le x<60$이야. 그래서 시침은 $30\\times5+0.5\\times40=170$, 곧 $170^\\circ$야. 큰 각에서 작은 각을 뺀 차 $240-170=70$이 $180$ 이하이니까 두 바늘이 이루는 각은 $70^\\circ$야. 차가 $180^\\circ$를 넘으면 $360^\\circ$에서 차를 빼고."
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "시곗바늘은 얼마나 돌까?",
+          "covers": [],
+          "markdown": "$6$시와 $7$시 사이에 두 바늘이 겹치는 때는 언제일까?"
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "시곗바늘은 얼마나 돌까?",
+          "covers": [],
+          "markdown": "$6$시에 시침이 $180^\\circ$에 있으니까 분침이 $180^\\circ$ 도는 $6$시 $30$분이에요."
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "시곗바늘은 얼마나 돌까?",
+          "covers": [
+            "m1-03-13-o3",
+            "m1-03-13-a4",
+            "m1-03-13-xc14",
+            "m1-03-13-xc24"
+          ],
+          "markdown": "분침이 $180^\\circ$를 도는 $30$분 동안 시침도 $15^\\circ$ 더 가서, $6$시 $30$분의 시침은 $195^\\circ$에 있어. 겹친다는 건 두 바늘이 $12$시 방향에서 돈 각이 같다는 뜻이야. $6$시 $x$분($0<x<60$)으로 놓으면 $6x=180+0.5x$, $5.5x=180$이라서 $x=\\frac{360}{11}$이야. $x=\\frac{360}{11}$은 $32$보다 크고 $33$보다 작아서 $0<x<60$에 맞아. 처음 조건에 넣어 보면 분침은 $6\\times\\frac{360}{11}=\\frac{2160}{11}$, 시침은 $180+0.5\\times\\frac{360}{11}=180+\\frac{180}{11}=\\frac{2160}{11}$로 두 각이 같아. 곧 $6$시 $\\frac{360}{11}$분이지."
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "시곗바늘은 얼마나 돌까?",
+          "covers": [],
+          "markdown": "$11$시 $10$분에 두 바늘이 이루는 작은 각은 몇 도일까?"
+        },
+        {
+          "turnId": 27,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "시곗바늘은 얼마나 돌까?",
+          "covers": [],
+          "markdown": "시침은 $30\\times11+0.5\\times10=335$, 분침은 $6\\times10=60$이에요. 차 $335-60=275$가 $180$보다 크니까 $360-275=85$, 곧 $85^\\circ$예요."
+        }
+      ]
     }
   }
 }
