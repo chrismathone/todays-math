@@ -303,6 +303,110 @@ class GroupedBars(unittest.TestCase):
         self.assertEqual(len(lefts), 1)  # 모두 값 축 0 에서 시작한다
 
 
+# 원장님 신고 2026-12-08 «세로막대그래프인데 가로막대그래프를 만들어버렷네? 그리고 아래쪽에 ( 괄호는 왜 생겼을까».
+# 원본은 **세로** 묶음 막대 · 긴 나라 이름 둘 · 계열 둘 · 막대 위 값 · 세로축 위 «(%)» · 0~20 을 5 씩.
+# 이름 · 값은 같은 꼴의 합성 값이다.
+COUNTRIES = ["United Kingdom", "Netherlands", "Germany", "Spain", "Italy"]
+
+
+def countries(**over):
+    spec = bar(
+        title="Share of Households Using Service X in Five Countries, 2018 and 2019",
+        categories=COUNTRIES,
+        series=[
+            {"name": "2018", "values": [17.8, 9.1, 15.1, 4.8, 3.4], "fill": "white"},
+            {"name": "2019", "values": [19.2, 15.3, 14.2, 7.8, 5.9], "fill": "hatch"},
+        ],
+        yLabel="(%)", yMax=20, yStep=5, valueLabels=True, decimals=1,
+    )
+    spec.update(over)
+    return spec
+
+
+def placed(svg: str) -> list[dict]:
+    """글자마다 자리 · 닻 · 크기 — 엔진이 낸 `<text>` 그대로(조판 전)."""
+    out = []
+    for m in re.finditer(r"<text\b([^>]*)>(.*?)</text>", svg):
+        a = m.group(1)
+
+        def g(k, a=a):
+            mm = re.search(rf'\b{k}="([^"]*)"', a)
+            return mm.group(1) if mm else ""
+
+        out.append({"x": float(g("x")), "y": float(g("y")), "anchor": g("text-anchor"),
+                    "size": float(g("font-size")), "text": re.sub(r"<[^>]+>", "", m.group(2))})
+    return out
+
+
+class LongNamesKeepOrientation(unittest.TestCase):
+    """긴 항목 이름 때문에 방향이 바뀌면 안 된다 — 세로 원본은 세로로 그린다."""
+
+    def test_vertical_original_draws_vertical(self):
+        bars = bars_only(draw(countries()))
+        self.assertEqual(len(bars), 10)
+        # 세로 막대: 밑변이 하나(값 축 0)이고 막대마다 왼쪽 끝이 다르다.
+        self.assertEqual(len({round(r["y"] + r["h"], 1) for r in bars}), 1)
+        self.assertEqual(len({round(r["x"], 1) for r in bars}), 10)
+
+    def test_long_names_fold_at_spaces(self):
+        t = texts(draw(countries()))
+        self.assertNotIn("United Kingdom", t)   # 띄어쓰기에서 두 줄로 접는다
+        self.assertIn("United", t)
+        self.assertIn("Kingdom", t)
+        self.assertIn("Netherlands", t)          # 한 낱말은 쪼개지 않는다
+        for name in ("Germany", "Spain", "Italy"):
+            self.assertIn(name, t)
+
+    def test_category_names_same_size_and_apart(self):
+        svg = render_elementary(countries())
+        names = [p for p in placed(svg)
+                 if p["text"] in ("United", "Kingdom", "Netherlands", "Germany", "Spain", "Italy")]
+        self.assertEqual(len(names), 6)
+        self.assertEqual(len({p["size"] for p in names}), 1)  # 항목마다 크기가 갈리지 않는다
+        self.assertGreaterEqual(names[0]["size"], 9.0)
+        boxes = _text_bboxes(svg)
+        for i in range(len(boxes)):
+            for j in range(i + 1, len(boxes)):
+                a, b = boxes[i], boxes[j]
+                apart = a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1]
+                self.assertTrue(apart, f"«{a[4]}» × «{b[4]}»")
+
+    def test_unit_sits_above_value_axis_whole(self):
+        svg = draw(countries())
+        ps = placed(svg)
+        unit = [p for p in ps if p["text"] == "(%)"]
+        self.assertEqual(len(unit), 1, [p["text"] for p in ps])
+        top_tick = next(p for p in ps if p["text"] == "20")
+        zero = next(p for p in ps if p["text"] == "0")
+        self.assertLess(unit[0]["y"], top_tick["y"])          # 맨 위 눈금보다 위
+        self.assertLess(unit[0]["x"], zero["x"] + 30)          # 값 축 열(왼쪽)에 선다 — 가로축 아래 가운데가 아니다
+
+    def test_line_chart_long_names(self):
+        t = texts(draw(line(categories=COUNTRIES, yLabel="(%)")))
+        self.assertIn("Netherlands", t)
+        self.assertIn("Kingdom", t)
+
+    def test_hints_never_suggest_flipping_orientation(self):
+        long_words = ["Communication", "Entertainment", "Transportation", "Accommodation",
+                      "Infrastructure", "Administration", "Manufacturing", "Construction",
+                      "Agriculture", "Electricity"]
+        cases = [
+            bar(categories=long_words,
+                series=[{"name": "A", "values": [1] * 10}, {"name": "B", "values": [2] * 10}]),
+            line(categories=long_words,
+                 series=[{"name": "A", "values": [1] * 10}, {"name": "B", "values": [2] * 10}]),
+            bar(categories=[f"C{i}" for i in range(10)], valueLabels=True, decimals=2, valueSuffix="%",
+                series=[{"name": n, "values": [12.34 + i for i in range(10)]}
+                        for n in ("A", "B", "C", "D")]),
+        ]
+        for spec in cases:
+            with self.assertRaises(ValueError) as cm:
+                render_elementary(spec)
+            msg = str(cm.exception)
+            self.assertNotIn("horizontal", msg)
+            self.assertIn("방향", msg)
+
+
 class MultiLines(unittest.TestCase):
     def test_markers_and_dashes_differ(self):
         svg = draw(line())
