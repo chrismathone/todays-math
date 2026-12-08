@@ -3558,6 +3558,281 @@
           "markdown": "$180^\\circ-120^\\circ=60^\\circ$이니 삼각형의 넓이는 $\\frac{1}{2}\\times8\\times7\\times\\sin 60^\\circ=14\\sqrt{3}$이에요. 평행사변형의 넓이는 $8\\times7\\times\\sin 60^\\circ=28\\sqrt{3}$이라서 $2$배예요."
         }
       ]
+    },
+    "06-02": {
+      "sectionSha256": "2819d9d67f897da025267454ee5e9b8eddf7dcac306eea9679667d7b99af24bd",
+      "blocks": [
+        {
+          "kind": "say",
+          "blockId": "l1",
+          "lessonTitle": "원과 한 점에서만 만나는 직선은 어떤 성질이 있을까?",
+          "covers": [
+            "m3-06-02-c1",
+            "m3-06-02-xc1"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "오늘은 원의 접선이야. 직선을 원 쪽으로 밀어 가면 원과 만나지 않다가, 한 점에서 닿고, 더 밀면 두 점에서 만나. 직선과 원은 이렇게 세 가지로 만나지. 이 가운데 원과 한 점에서만 만나는 직선을 그 원의 **접선**, 만나는 그 점을 **접점**이라고 해."
+        },
+        {
+          "kind": "say",
+          "blockId": "l2",
+          "lessonTitle": "원과 한 점에서만 만나는 직선은 어떤 성질이 있을까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "원을 아주 살짝 스치는 직선은 두 점이 거의 붙어 있는데, 그런 직선도 접선이에요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l3",
+          "lessonTitle": "원과 한 점에서만 만나는 직선은 어떤 성질이 있을까?",
+          "covers": [
+            "m3-06-02-o1",
+            "m3-06-02-xc4"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "두 점이 아무리 가까워도 두 점에서 만나면 접선이 아니야. 접선은 원과 한 점에서만 만나서, 접선 위의 점 가운데 접점만 원 위에 있고 나머지는 모두 원 밖에 있어."
+        },
+        {
+          "kind": "board",
+          "blockId": "l4",
+          "lessonTitle": "원과 한 점에서만 만나는 직선은 어떤 성질이 있을까?",
+          "covers": [],
+          "markdown": "**원의 접선과 반지름**\n\n반지름 $\\overline{OA}=7$, $\\overline{OQ}=3$\n\n$\\ell\\perp\\overline{OA}$, $m\\perp\\overline{OA}$",
+          "figure": "f2"
+        },
+        {
+          "kind": "say",
+          "blockId": "l5",
+          "lessonTitle": "원과 한 점에서만 만나는 직선은 어떤 성질이 있을까?",
+          "covers": [
+            "m3-06-02-a1",
+            "m3-06-02-xc2",
+            "m3-06-02-xc3",
+            "m3-06-02-xo3"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "판서의 두 직선은 모두 반지름 $\\overline{OA}$에 수직이야. 중심에서 직선 $m$까지의 거리는 $3$으로 반지름 $7$보다 짧아서, $m$은 원의 안쪽을 지나 두 점에서 만나. 원 위의 끝점 $A$를 지나는 $\\ell$은 중심까지의 거리가 반지름과 같아 $A$에서만 만나니 접선이지.\n\n그러니 반지름에 수직인 직선이라고 다 접선은 아니야. $\\overline{OA}$ 위의 점을 지나는 수직선이라면 원 위의 끝점 $A$를 지날 때 접선이고, 어떤 직선이든 중심까지의 거리가 반지름과 같으면 접선이야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l6",
+          "lessonTitle": "원과 한 점에서만 만나는 직선은 어떤 성질이 있을까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "거꾸로 접선이 먼저 있으면, 접점을 지나는 반지름과 언제나 수직이에요?"
+        },
+        {
+          "kind": "board",
+          "blockId": "l7",
+          "lessonTitle": "원과 한 점에서만 만나는 직선은 어떤 성질이 있을까?",
+          "covers": [],
+          "markdown": "**원의 접선의 성질**\n\n원 $O$ 밖의 점 $P$에서 그은 두 접선의 접점 $A$, $B$\n\n$\\overline{OA}=7$, $\\overline{OP}=25$",
+          "figure": "f1"
+        },
+        {
+          "kind": "say",
+          "blockId": "l8",
+          "lessonTitle": "원과 한 점에서만 만나는 직선은 어떤 성질이 있을까?",
+          "covers": [
+            "m3-06-02-c2",
+            "m3-06-02-xo17",
+            "m3-06-02-o2"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "그래. 판서에서 접선 $PA$ 위의 점 가운데 접점 $A$만 원 위에 있으니 $A$가 중심 $O$에 가장 가까운 점이야. 직선 위의 점 가운데 한 점에 가장 가까운 점은 그 점에서 내린 수선의 발이니 $\\overline{OA}\\perp\\overline{PA}$지. $\\overline{OB}\\perp\\overline{PB}$도 마찬가지야.\n\n다만 접선에 수직인 직선이 모두 중심을 지나는 것은 아니야. 접점 $A$에서 세운 수선만 중심을 지나고, 접선 위의 다른 점에서 세운 수선은 $\\overline{OA}$와 평행해서 중심을 지나지 않아."
+        },
+        {
+          "kind": "say",
+          "blockId": "l9",
+          "lessonTitle": "원과 한 점에서만 만나는 직선은 어떤 성질이 있을까?",
+          "covers": [
+            "m3-06-02-c3",
+            "m3-06-02-xo9",
+            "m3-06-02-a2",
+            "m3-06-02-xc9"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "원 밖의 점 $P$에서 접점 $A$까지의 거리를 **접선의 길이**라고 해. 중심에서 접점까지의 거리인 반지름과는 달라. $\\angle OAP$가 직각이니 그 맞은편 변 $\\overline{OP}$가 빗변인 직각삼각형 $\\triangle OAP$에서 접선의 길이를 구해."
+        },
+        {
+          "kind": "math",
+          "blockId": "l10",
+          "lessonTitle": "원과 한 점에서만 만나는 직선은 어떤 성질이 있을까?",
+          "covers": [],
+          "lines": [
+            "$\\overline{PA}=\\sqrt{25^2-7^2}=24$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l11",
+          "lessonTitle": "원과 한 점에서만 만나는 직선은 어떤 성질이 있을까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "$\\overline{PB}$도 $24$예요?"
+        },
+        {
+          "kind": "steps",
+          "blockId": "l12",
+          "lessonTitle": "원과 한 점에서만 만나는 직선은 어떤 성질이 있을까?",
+          "covers": [
+            "m3-06-02-c6"
+          ],
+          "items": [
+            "$\\angle OAP=\\angle OBP=90^\\circ$",
+            "빗변 $\\overline{OP}$는 공통, $\\overline{OA}=\\overline{OB}$ (반지름)",
+            "$\\triangle OAP$와 $\\triangle OBP$는 $\\mathrm{RHS}$ 합동이므로 $\\overline{PA}=\\overline{PB}$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l13",
+          "lessonTitle": "원과 한 점에서만 만나는 직선은 어떤 성질이 있을까?",
+          "covers": [
+            "m3-06-02-c4",
+            "m3-06-02-c6",
+            "m3-06-02-xo18",
+            "m3-06-02-xc6",
+            "m3-06-02-xo2",
+            "m3-06-02-xo4"
+          ],
+          "role": "teacher",
+          "expression": "aha",
+          "markdown": "그래서 $\\overline{PA}=\\overline{PB}=24$야. 원 밖의 한 점에서는 접선을 $2$개 그을 수 있고, 그 점에서 두 접점까지의 길이는 서로 같아. 빗변 $\\overline{OP}$는 접선의 길이 $\\overline{PA}$보다 언제나 길지.\n\n원 위의 점에서는 접선이 하나뿐이고, 원 안의 점에서는 접선을 그을 수 없어."
+        },
+        {
+          "kind": "board",
+          "blockId": "l14",
+          "lessonTitle": "원이 삼각형과 사각형의 변에 모두 접하면?",
+          "covers": [],
+          "markdown": "**내접원과 접선의 길이**\n\n$\\angle C=90^\\circ$인 $\\triangle ABC$의 내접원\n\n$\\overline{AB}=13$, $\\overline{BC}=5$, $\\overline{CA}=12$",
+          "figure": "f3"
+        },
+        {
+          "kind": "say",
+          "blockId": "l15",
+          "lessonTitle": "원이 삼각형과 사각형의 변에 모두 접하면?",
+          "covers": [
+            "m3-06-02-c5",
+            "m3-06-02-xc7",
+            "m3-06-02-xc12"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "판서처럼 삼각형의 세 변에 모두 접하는 원이 그 삼각형의 내접원이야. 접점을 $D$, $E$, $F$라 하면 꼭짓점 $A$는 내접원 밖의 점이니 $\\overline{AD}$, $\\overline{AF}$는 $A$에서 그은 두 접선의 길이로 서로 같아. $B$, $C$에서도 마찬가지야. 그래서 $\\overline{AD}=x$로 놓고 세 변을 나타내. $\\overline{AF}$도 $x$야. 이때 $\\overline{AF}=x$는 $\\overline{CA}=12$보다 짧아 $x<12$이고, $B$에서 그은 접선의 길이 $13-x$는 $\\overline{BC}=5$보다 짧아 $x>8$이니 $8<x<12$야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l16",
+          "lessonTitle": "원이 삼각형과 사각형의 변에 모두 접하면?",
+          "covers": [],
+          "lines": [
+            "$\\overline{BD}=\\overline{BE}=13-x$, $\\overline{CF}=\\overline{CE}=12-x$",
+            "$(13-x)+(12-x)=5$, $x=10$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l17",
+          "lessonTitle": "원이 삼각형과 사각형의 변에 모두 접하면?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "접점이 변을 반으로 나눈다면 $\\overline{AD}=\\frac{13}{2}$일 텐데, 그렇지 않네요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l18",
+          "lessonTitle": "원이 삼각형과 사각형의 변에 모두 접하면?",
+          "covers": [
+            "m3-06-02-xo16",
+            "m3-06-02-c7"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "구한 $10$은 $8<x<12$를 만족하고, 접선의 길이 $10$, $3$, $2$로 $10+3=13$, $3+2=5$, $2+10=12$라 세 변이 맞아. 두 꼭짓점에서 나온 접선의 길이가 다르면 두 조각도 달라서, 여기서는 $\\overline{AD}=10$, $\\overline{BD}=3$이라 $D$는 $\\overline{AB}$의 중점이 아니야.\n\n넓이도 내접원으로 나타낼 수 있어. 내심을 세 꼭짓점과 이으면 높이가 모두 반지름 $r$인 세 삼각형이 생겨서, 세 변의 길이가 $a$, $b$, $c$이면 넓이는 $\\frac{1}{2}r(a+b+c)$야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l19",
+          "lessonTitle": "원이 삼각형과 사각형의 변에 모두 접하면?",
+          "covers": [],
+          "lines": [
+            "$\\frac{1}{2}\\times5\\times12=30$",
+            "$\\frac{1}{2}r\\times30=30$, $r=2$",
+            "$r=2>0$, $\\frac{1}{2}\\times2\\times30=30$"
+          ]
+        },
+        {
+          "kind": "board",
+          "blockId": "l20",
+          "lessonTitle": "원이 삼각형과 사각형의 변에 모두 접하면?",
+          "covers": [],
+          "markdown": "**원에 외접하는 사각형의 성질**\n\n원에 외접하는 사각형 $ABCD$\n\n$\\overline{AB}=7$, $\\overline{BC}=9$, $\\overline{CD}=5$",
+          "figure": "f4"
+        },
+        {
+          "kind": "say",
+          "blockId": "l21",
+          "lessonTitle": "원이 삼각형과 사각형의 변에 모두 접하면?",
+          "covers": [
+            "m3-06-02-c8",
+            "m3-06-02-a3",
+            "m3-06-02-xc8"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "판서처럼 네 변이 모두 한 원에 접하는 사각형을 그 원에 외접하는 사각형이라 해. 각 변은 양 끝 꼭짓점에서 그은 접선의 길이의 합이야. 마주 보는 두 변을 더하면 어느 쪽이든 네 꼭짓점의 접선의 길이를 한 번씩 더한 값이 되니 두 합이 같아. 이걸로 $\\overline{DA}$를 구해 보자."
+        },
+        {
+          "kind": "math",
+          "blockId": "l22",
+          "lessonTitle": "원이 삼각형과 사각형의 변에 모두 접하면?",
+          "covers": [],
+          "lines": [
+            "$\\overline{AB}+\\overline{CD}=\\overline{BC}+\\overline{DA}$",
+            "$\\overline{DA}=7+5-9=3$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l23",
+          "lessonTitle": "원이 삼각형과 사각형의 변에 모두 접하면?",
+          "covers": [
+            "m3-06-02-o3"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "이웃한 두 변의 합이 같다고 보아 $7+9=5+\\overline{DA}$에서 $\\overline{DA}=11$로 구하면 안 돼. 이 사각형에서 $\\overline{AB}+\\overline{BC}=16$, $\\overline{CD}+\\overline{DA}=8$이야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l24",
+          "lessonTitle": "원이 삼각형과 사각형의 변에 모두 접하면?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "question",
+          "markdown": "마지막으로 정리해 보자. 반지름이 $12$인 원 $O$ 밖의 점 $P$에서 $\\overline{OP}=37$이 되게 두 접선을 그었을 때, 두 접선의 길이를 구하고 두 길이가 같은 까닭을 말해 볼래?",
+          "purpose": "check-question"
+        },
+        {
+          "kind": "say",
+          "blockId": "l25",
+          "lessonTitle": "원이 삼각형과 사각형의 변에 모두 접하면?",
+          "covers": [],
+          "role": "student2",
+          "expression": "aha",
+          "markdown": "접선과 반지름이 수직이라 $\\overline{OP}$가 빗변이니 접선의 길이는 $\\sqrt{37^2-12^2}=35$예요. 두 직각삼각형은 빗변 $\\overline{OP}$가 공통이고 반지름이 같아 $\\mathrm{RHS}$ 합동이라 두 접선의 길이가 똑같이 $35$예요."
+        }
+      ]
     }
   }
 }

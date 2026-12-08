@@ -3809,6 +3809,341 @@
         "f3": "평행사변형. [라벨로 적을 수] 꼭짓점 이름 $A$, $B$, $C$, $D$. $\\overline{AB}$ «$4$», $\\overline{BC}$ «$9$», $\\angle B$ 에 «$60^\\circ$». [그리기용 수 — 라벨 없음] $\\overline{AB}=4$, $\\overline{BC}=9$, $\\angle B=60^\\circ$ 인 평행사변형 $ABCD$. [표시] 대각선 $\\overline{AC}$ 를 긋고 나뉜 두 삼각형에 옅은 색 둘을 칠한다. 대변끼리 같은 길이 표시. 좌표축 · 눈금 없음.",
         "f4": "두 대각선이 이루는 각이 보이는 사각형. [라벨로 적을 수] 꼭짓점 이름 $A$, $B$, $C$, $D$. 두 대각선에 «$6$», «$14$». 두 대각선이 교점에서 이루는 각 가운데 하나에 «$60^\\circ$», 그 이웃한 각 하나에 «$120^\\circ$». [그리기용 수 — 라벨 없음] 길이 $6$ 인 대각선 $\\overline{AC}$ 와 길이 $14$ 인 대각선 $\\overline{BD}$ 가 $60^\\circ$ 로 만나고, 교점이 $\\overline{AC}$ 를 $3$, $3$ 으로, $\\overline{BD}$ 를 $6$, $8$ 로 나눈다(조각 길이 라벨은 쓰지 않는다). 평행사변형이 아니게 보인다. [표시] 두 대각선을 실선으로. 좌표축 · 눈금 없음."
       }
+    },
+    "06-02": {
+      "sectionSha256": "2819d9d67f897da025267454ee5e9b8eddf7dcac306eea9679667d7b99af24bd",
+      "blocks": [
+        {
+          "kind": "head",
+          "blockId": "b1",
+          "lessonTitle": "접선 · 접점",
+          "covers": [],
+          "n": 1,
+          "title": "접선 · 접점"
+        },
+        {
+          "kind": "text",
+          "blockId": "b2",
+          "lessonTitle": "접선 · 접점",
+          "covers": [
+            "m3-06-02-xc1"
+          ],
+          "markdown": "직선과 원은 두 점에서 만나거나, 한 점에서 만나거나, 만나지 않는다."
+        },
+        {
+          "kind": "box",
+          "blockId": "b3",
+          "lessonTitle": "접선 · 접점",
+          "covers": [
+            "m3-06-02-c1"
+          ],
+          "lines": [
+            "**접선** : 원과 한 점에서만 만나는 직선",
+            "**접점** : 접선과 원이 만나는 그 한 점"
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b4",
+          "lessonTitle": "접선 · 접점",
+          "covers": [
+            "m3-06-02-o1",
+            "m3-06-02-xc4"
+          ],
+          "markdown": "두 점에서 만나는 직선은 두 점이 아무리 가까워도 접선이 아니다. 접선 위의 점 가운데 접점만 원 위에 있고, 나머지 점은 모두 원 밖에 있다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b5",
+          "lessonTitle": "원의 접선과 반지름",
+          "covers": [],
+          "n": 2,
+          "title": "원의 접선과 반지름"
+        },
+        {
+          "kind": "box",
+          "blockId": "b6",
+          "lessonTitle": "원의 접선과 반지름",
+          "covers": [
+            "m3-06-02-c2"
+          ],
+          "lines": [
+            "원의 접선은 그 접점에서 반지름과 직각으로 만난다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b7",
+          "lessonTitle": "원의 접선과 반지름",
+          "covers": [
+            "m3-06-02-xo17"
+          ],
+          "markdown": "접점은 접선 위의 점 가운데 중심에 가장 가까운 점이다. 직선 위의 점 가운데 한 점에 가장 가까운 점은 그 점에서 내린 수선의 발이므로 반지름과 접선은 수직이다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b8",
+          "lessonTitle": "원의 접선과 반지름",
+          "covers": [
+            "m3-06-02-o2"
+          ],
+          "markdown": "접선에 수직인 직선 가운데 중심을 지나는 것은 접점에서 세운 수선뿐이다. 접선 위의 다른 점에서 세운 수선은 그 수선과 평행하다."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b9",
+          "lessonTitle": "원의 접선과 반지름",
+          "covers": [],
+          "ref": "f2"
+        },
+        {
+          "kind": "see",
+          "blockId": "b10",
+          "lessonTitle": "원의 접선과 반지름",
+          "covers": [
+            "m3-06-02-a1",
+            "m3-06-02-xc2",
+            "m3-06-02-xc3",
+            "m3-06-02-xo3"
+          ],
+          "markdown": "반지름 $\\overline{OA}=7$, $\\overline{OQ}=3$, $\\ell\\perp\\overline{OA}$, $m\\perp\\overline{OA}$ : 직선 $m$은 중심까지의 거리가 $3$으로 반지름보다 짧아 원과 두 점에서 만난다. 원 위의 끝점 $A$를 지나는 직선 $\\ell$은 중심까지의 거리가 반지름과 같아 접선이다. 반지름에 수직인 직선이라고 모두 접선은 아니다. $\\overline{OA}$ 위의 점을 지나는 수직선은 원 위의 끝점 $A$를 지날 때 접선이고, 어떤 직선이든 중심까지의 거리가 반지름과 같으면 접선이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b11",
+          "lessonTitle": "원의 접선의 성질",
+          "covers": [],
+          "n": 3,
+          "title": "원의 접선의 성질"
+        },
+        {
+          "kind": "text",
+          "blockId": "b12",
+          "lessonTitle": "원의 접선의 성질",
+          "covers": [],
+          "markdown": "원 $O$ 밖의 점 $P$에서 원에 접선을 그어 접점을 $A$, $B$라 하자."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b13",
+          "lessonTitle": "원의 접선의 성질",
+          "covers": [],
+          "ref": "f1"
+        },
+        {
+          "kind": "box",
+          "blockId": "b14",
+          "lessonTitle": "원의 접선의 성질",
+          "covers": [
+            "m3-06-02-c3",
+            "m3-06-02-c4"
+          ],
+          "lines": [
+            "**접선의 길이** : 원 밖의 점 $P$에서 접점까지의 거리",
+            "원 밖의 한 점에서 그 원에 그을 수 있는 접선은 $2$개이고, 그 점에서 두 접점까지의 길이는 서로 같다. 곧 $\\overline{PA}=\\overline{PB}$이다."
+          ]
+        },
+        {
+          "kind": "steps",
+          "blockId": "b15",
+          "lessonTitle": "원의 접선의 성질",
+          "covers": [
+            "m3-06-02-c6"
+          ],
+          "items": [
+            "$\\angle OAP=\\angle OBP=90^\\circ$",
+            "빗변 $\\overline{OP}$는 공통, $\\overline{OA}=\\overline{OB}$ (반지름)",
+            "$\\triangle OAP$와 $\\triangle OBP$는 $\\mathrm{RHS}$ 합동이므로 $\\overline{PA}=\\overline{PB}$"
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b16",
+          "lessonTitle": "원의 접선의 성질",
+          "covers": [
+            "m3-06-02-xo9"
+          ],
+          "markdown": "접선의 길이는 중심에서 접점까지의 거리인 반지름과 다르다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b17",
+          "lessonTitle": "원의 접선의 성질",
+          "covers": [
+            "m3-06-02-a2",
+            "m3-06-02-xo18"
+          ],
+          "markdown": "$\\angle OAP$가 직각이므로 그 맞은편 변 $\\overline{OP}$가 빗변이다. 따라서 $\\overline{OP}$는 접선의 길이보다 길다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b18",
+          "lessonTitle": "원의 접선의 성질",
+          "covers": [
+            "m3-06-02-xc9"
+          ],
+          "markdown": "$\\overline{OA}=7$, $\\overline{OP}=25$ : $\\overline{PA}=\\sqrt{25^2-7^2}=24$이고 $\\overline{PA}=\\overline{PB}=24$"
+        },
+        {
+          "kind": "note",
+          "blockId": "b19",
+          "lessonTitle": "원의 접선의 성질",
+          "covers": [
+            "m3-06-02-xc6",
+            "m3-06-02-xo2",
+            "m3-06-02-xo4"
+          ],
+          "markdown": "원 위의 점에서 그을 수 있는 접선은 하나뿐이고, 원 안의 점에서는 접선을 그을 수 없다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b20",
+          "lessonTitle": "원의 접선의 성질",
+          "covers": [
+            "m3-06-02-c2",
+            "m3-06-02-c4",
+            "m3-06-02-c6"
+          ],
+          "label": "예제 1",
+          "problem": "반지름이 $12$인 원 $O$ 밖의 점 $P$에서 $\\overline{OP}=37$이 되게 두 접선을 그었다. 두 접선의 길이를 구하고 두 길이가 같은 까닭을 쓰시오.",
+          "solution": "접선과 반지름이 수직이므로 $\\overline{OP}$가 빗변이고, 접선의 길이는 $\\sqrt{37^2-12^2}=35$이다.\n\n두 직각삼각형은 빗변 $\\overline{OP}$가 공통이고 반지름이 같아 $\\mathrm{RHS}$ 합동이므로 두 접선의 길이는 똑같이 $35$이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b21",
+          "lessonTitle": "삼각형의 내접원의 성질",
+          "covers": [],
+          "n": 4,
+          "title": "삼각형의 내접원의 성질"
+        },
+        {
+          "kind": "text",
+          "blockId": "b22",
+          "lessonTitle": "삼각형의 내접원의 성질",
+          "covers": [
+            "m3-06-02-xc7"
+          ],
+          "markdown": "삼각형의 세 변에 모두 접하는 원을 그 삼각형의 내접원이라 한다."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b23",
+          "lessonTitle": "삼각형의 내접원의 성질",
+          "covers": [],
+          "ref": "f3"
+        },
+        {
+          "kind": "box",
+          "blockId": "b24",
+          "lessonTitle": "삼각형의 내접원의 성질",
+          "covers": [
+            "m3-06-02-c5",
+            "m3-06-02-c7"
+          ],
+          "lines": [
+            "**내접원과 접선의 길이** : 삼각형의 한 꼭짓점에서 내접원의 두 접점까지의 길이는 서로 같다.",
+            "세 변의 길이가 $a$, $b$, $c$이고 내접원의 반지름이 $r$이면 삼각형의 넓이는 $\\frac{1}{2}r(a+b+c)$이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b25",
+          "lessonTitle": "삼각형의 내접원의 성질",
+          "covers": [
+            "m3-06-02-xc12",
+            "m3-06-02-xo16"
+          ],
+          "markdown": "각 변은 양 끝 꼭짓점에서 나온 접선의 길이의 합이다. 두 꼭짓점의 접선의 길이가 다르면 접점은 변의 중점이 아니다."
+        },
+        {
+          "kind": "note",
+          "blockId": "b26",
+          "lessonTitle": "삼각형의 내접원의 성질",
+          "covers": [
+            "m3-06-02-c7"
+          ],
+          "markdown": "내심과 세 꼭짓점을 이으면 높이가 모두 $r$인 세 삼각형으로 나뉜다. 삼각형의 넓이는 이 세 삼각형의 넓이의 합이다."
+        },
+        {
+          "kind": "example",
+          "blockId": "b27",
+          "lessonTitle": "삼각형의 내접원의 성질",
+          "covers": [
+            "m3-06-02-c5",
+            "m3-06-02-c7",
+            "m3-06-02-xc12"
+          ],
+          "label": "예제 2",
+          "problem": "위 그림의 $\\triangle ABC$에서 $\\angle C=90^\\circ$, $\\overline{AB}=13$, $\\overline{BC}=5$, $\\overline{CA}=12$일 때 $\\overline{AD}$의 길이와 내접원의 반지름 $r$을 구하시오.",
+          "solution": "$\\overline{AD}=x$로 놓으면 $\\overline{AF}$도 $x$이다. $\\overline{AF}=x$는 $\\overline{CA}=12$보다 짧아 $x<12$이고, $B$에서 그은 접선의 길이 $13-x$는 $\\overline{BC}=5$보다 짧아 $x>8$이므로 $8<x<12$이다. $\\overline{BD}=\\overline{BE}=13-x$, $\\overline{CF}=\\overline{CE}=12-x$이므로 $(13-x)+(12-x)=5$, $x=10$이다. $10$은 $8<x<12$를 만족하고 $10+3=13$, $3+2=5$, $2+10=12$로 세 변이 맞으므로 $\\overline{AD}=10$이고, $\\overline{BD}=3$이라 $D$는 $\\overline{AB}$의 중점이 아니다.\n\n넓이는 $\\frac{1}{2}\\times5\\times12=30$이므로 $\\frac{1}{2}r\\times30=30$, $r=2$이다. $r=2$는 양수이고 $\\frac{1}{2}\\times2\\times30=30$이다."
+        },
+        {
+          "kind": "head",
+          "blockId": "b29",
+          "lessonTitle": "원에 외접하는 사각형의 성질",
+          "covers": [],
+          "n": 5,
+          "title": "원에 외접하는 사각형의 성질"
+        },
+        {
+          "kind": "text",
+          "blockId": "b30",
+          "lessonTitle": "원에 외접하는 사각형의 성질",
+          "covers": [
+            "m3-06-02-xc8"
+          ],
+          "markdown": "네 변이 모두 한 원에 접하는 사각형을 그 원에 외접하는 사각형이라 한다."
+        },
+        {
+          "kind": "figure",
+          "blockId": "b31",
+          "lessonTitle": "원에 외접하는 사각형의 성질",
+          "covers": [],
+          "ref": "f4"
+        },
+        {
+          "kind": "box",
+          "blockId": "b32",
+          "lessonTitle": "원에 외접하는 사각형의 성질",
+          "covers": [
+            "m3-06-02-c8"
+          ],
+          "lines": [
+            "원에 외접하는 사각형 $ABCD$에서 마주 보는 두 변의 길이의 합은 서로 같다. 곧 $\\overline{AB}+\\overline{CD}=\\overline{BC}+\\overline{DA}$이다."
+          ]
+        },
+        {
+          "kind": "note",
+          "blockId": "b33",
+          "lessonTitle": "원에 외접하는 사각형의 성질",
+          "covers": [
+            "m3-06-02-a3"
+          ],
+          "markdown": "각 변은 양 끝 꼭짓점에서 그은 접선의 길이의 합이다. 마주 보는 두 변의 합은 어느 쪽이든 네 꼭짓점의 접선의 길이를 한 번씩 더한 값이므로 서로 같다."
+        },
+        {
+          "kind": "see",
+          "blockId": "b34",
+          "lessonTitle": "원에 외접하는 사각형의 성질",
+          "covers": [],
+          "markdown": "$\\overline{AB}=7$, $\\overline{BC}=9$, $\\overline{CD}=5$ : $\\overline{DA}=7+5-9=3$"
+        },
+        {
+          "kind": "note",
+          "blockId": "b35",
+          "lessonTitle": "원에 외접하는 사각형의 성질",
+          "covers": [
+            "m3-06-02-o3"
+          ],
+          "markdown": "이웃한 두 변의 합은 같지 않을 수 있다. 위 사각형에서 $\\overline{AB}+\\overline{BC}=16$, $\\overline{CD}+\\overline{DA}=8$이다."
+        }
+      ],
+      "figureRequests": {
+        "f1": "원 밖의 한 점에서 그은 두 접선. [라벨로 적을 것] 중심 «$O$», 원 밖의 점 «$P$», 두 접점 «$A$»(위) · «$B$»(아래). 반지름 $\\overline{OA}$ 옆에 «$7$», 선분 $\\overline{OP}$ 아래에 «$25$». [그리기용 수 — 라벨 없음] 반지름 $7$, $O=(0,0)$, $P=(25,0)$, $A$ · $B$ 는 $P$ 에서 그은 두 접선의 접점으로 $A=\\left(\\frac{49}{25},\\frac{168}{25}\\right)$, $B=\\left(\\frac{49}{25},-\\frac{168}{25}\\right)$ ($\\overline{OA}\\perp\\overline{PA}$ 가 되는 자리). $\\overline{PA}=\\overline{PB}=24$ 는 원고에서 구하는 답이라 라벨로 쓰지 않는다. [표시] 반지름 $\\overline{OA}$ · $\\overline{OB}$ 와 선분 $\\overline{OP}$ 는 실선, 두 접선은 $P$ 에서 접점을 지나 조금 더 늘여 그린다. $A$ · $B$ 의 직각 표시와 $\\overline{PA}=\\overline{PB}$ 의 같은 길이 표시는 하지 않는다(대화에서 이끌어 내는 결론이다). 좌표축 · 눈금 없음.",
+        "f2": "반지름에 수직인 두 직선 — 하나는 접선, 하나는 원과 두 점에서 만난다. [라벨로 적을 것] 중심 «$O$», 원 위의 점 «$A$», 반지름 위의 점 «$Q$», 두 직선 이름 «$\\ell$»($A$ 를 지남) · «$m$»($Q$ 를 지남). $\\overline{OQ}$ 위쪽에 «$3$», $O$ 에서 $A$ 까지 아래쪽 치수선에 «$7$». [그리기용 수 — 라벨 없음] 반지름 $7$, $O=(0,0)$, $A=(7,0)$, $Q=(3,0)$. 직선 $\\ell$ 은 $x=7$ 에서 $y=-6$ 부터 $6$ 까지, 직선 $m$ 은 $x=3$ 에서 $y=-8$ 부터 $8$ 까지 그린다($m$ 은 원과 $(3,\\pm\\sqrt{40})$ 에서 만나지만 그 두 점에는 라벨이 없다). [표시] 반지름 $\\overline{OA}$ 실선, 두 직선 실선. $A$ 와 $Q$ 에 직각 표시(두 직선이 $\\overline{OA}$ 에 수직인 것은 주어진 조건이다). 좌표축 · 눈금 없음.",
+        "f3": "직각삼각형과 그 내접원. [라벨로 적을 것] 꼭짓점 «$A$» · «$B$» · «$C$», 내접원의 중심 «$I$», 접점 «$D$»($\\overline{AB}$ 위) · «$E$»($\\overline{BC}$ 위) · «$F$»($\\overline{CA}$ 위). $\\overline{AB}$ 바깥에 «$13$», $\\overline{BC}$ 왼쪽에 «$5$», $\\overline{CA}$ 아래에 «$12$». [그리기용 수 — 라벨 없음] $C=(0,0)$, $A=(12,0)$, $B=(0,5)$, $I=(2,2)$, 내접원 반지름 $2$, $D=\\left(\\frac{36}{13},\\frac{50}{13}\\right)$(내심 $I$ 에서 $\\overline{AB}$ 에 내린 수선의 발 — 직선 $5x+12y=60$ 위), $E=(0,2)$, $F=(2,0)$. 접선의 길이 $10$ · $3$ · $2$ 와 반지름 $2$ 는 원고에서 구하는 답이라 라벨로 쓰지 않는다. [표시] $C$ 에 직각 표시. 접선의 길이끼리 같은 길이 표시는 하지 않는다(원고에서 이끌어 내는 결론이다). 좌표축 · 눈금 없음.",
+        "f4": "원에 외접하는 사각형. [라벨로 적을 것] 꼭짓점 «$A$»(왼쪽 아래) · «$B$»(오른쪽 아래) · «$C$»(위) · «$D$»(왼쪽), 원의 중심 «$O$», 접점 «$E$»($\\overline{AB}$ 위) · «$F$»($\\overline{BC}$ 위) · «$G$»($\\overline{CD}$ 위) · «$H$»($\\overline{DA}$ 위). $\\overline{AB}$ 아래에 «$7$», $\\overline{BC}$ 바깥에 «$9$», $\\overline{CD}$ 바깥에 «$5$». $\\overline{DA}$ 에는 길이 라벨을 쓰지 않는다(원고에서 구하는 답 $3$). [그리기용 수 — 라벨 없음] 원의 중심 $O=(0,0)$, 반지름 $2.55$, $A=(-2,-2.55)$, $B=(5,-2.55)$, $C=(-0.29,4.73)$, $D=(-2.71,0.36)$, $E=(0,-2.55)$, $F=(2.06,1.5)$, $G=(-2.23,1.24)$, $H=(-2.48,-0.61)$ (꼭짓점마다 접선의 길이 $A$ $2$, $B$ $5$, $C$ $4$, $D$ $1$). 근삿값 좌표 대신 이 정의로 계산한다: 반지름 $r$ 은 $\\tan^{-1}\\frac{2}{r}+\\tan^{-1}\\frac{5}{r}+\\tan^{-1}\\frac{4}{r}+\\tan^{-1}\\frac{1}{r}=180^\\circ$ 를 만족하는 값(약 $2.55$)이고, 접점 $E$ 에서 시작해 원 위로 중심각 $2\\tan^{-1}\\frac{t}{r}$ 씩(차례로 $B$ · $C$ · $D$ · $A$ 의 접선의 길이 $t$) 돌아 $F$ · $G$ · $H$ 를 잡고, 이웃한 두 접점에서의 접선의 교점을 꼭짓점으로 한다. [표시] 사각형 네 변과 원은 실선. 같은 길이 표시는 하지 않는다. 좌표축 · 눈금 없음."
+      }
     }
   }
 }
