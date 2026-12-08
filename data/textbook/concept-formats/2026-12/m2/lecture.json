@@ -7813,6 +7813,1066 @@
           "markdown": "겸임할 수 없으면 $6\\times5=30$가지, 겸임할 수 있으면 $6\\times6=36$가지예요. 또 맨 앞에 설 사람 $6$가지마다 나머지 $5$명이 한 줄로 서는 $120$가지가 이어지니 $6$배예요."
         }
       ]
+    },
+    "08-01": {
+      "sectionSha256": "b107f199074334ce60f6d6ec64f1bd5b438f961dac031e320cd8f22ab9afa475",
+      "blocks": [
+        {
+          "kind": "say",
+          "blockId": "l1",
+          "lessonTitle": "직각삼각형의 세 변 사이에는 어떤 관계가 있을까?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "오늘은 직각삼각형의 세 변 사이에 숨은 관계를 찾아볼 거야. 세 변 위에 정사각형을 하나씩 세워 두고 넓이를 견주어 보자."
+        },
+        {
+          "kind": "board",
+          "blockId": "l2",
+          "lessonTitle": "직각삼각형의 세 변 사이에는 어떤 관계가 있을까?",
+          "covers": [],
+          "markdown": "**피타고라스 정리**\n\n$\\angle C=90^\\circ$\n\n$\\overline{BC}=8$, $\\overline{AC}=15$",
+          "figure": "f1"
+        },
+        {
+          "kind": "say",
+          "blockId": "l3",
+          "lessonTitle": "직각삼각형의 세 변 사이에는 어떤 관계가 있을까?",
+          "covers": [
+            "m2-08-01-c2",
+            "m2-08-01-xc1",
+            "m2-08-01-xc4",
+            "m2-08-01-xc6"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "직각을 이루는 두 변 $\\overline{BC}$, $\\overline{AC}$를 **직각을 낀 두 변**이라 하고, 직각 $C$와 마주 보는 나머지 변 $\\overline{AB}$를 빗변이라고 해. 한 변 위에 세운 정사각형의 넓이는 그 변의 길이의 제곱이니까 작은 두 정사각형의 넓이를 더하면 이렇게 돼."
+        },
+        {
+          "kind": "math",
+          "blockId": "l4",
+          "lessonTitle": "직각삼각형의 세 변 사이에는 어떤 관계가 있을까?",
+          "covers": [],
+          "lines": [
+            "$8^2=64$, $15^2=225$",
+            "$64+225=289$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l5",
+          "lessonTitle": "직각삼각형의 세 변 사이에는 어떤 관계가 있을까?",
+          "covers": [
+            "m2-08-01-c1",
+            "m2-08-01-xc5"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "빗변 위 정사각형의 넓이가 바로 이 합과 같아. 직각삼각형이면 빗변의 길이의 제곱은 직각을 낀 두 변의 길이를 저마다 제곱해 더한 값과 같고, 이것이 **피타고라스 정리**야. 직각을 낀 두 변을 $a$, $b$, 빗변을 $c$라 하면 $a^2+b^2=c^2$이지.\n\n그래서 $17^2=289$이고 길이는 양수이니 $\\overline{AB}=17$이야. 제곱한 값을 구했으면 제곱해서 그 값이 되는 양수를 길이로 고르면 돼."
+        },
+        {
+          "kind": "say",
+          "blockId": "l6",
+          "lessonTitle": "직각삼각형의 세 변 사이에는 어떤 관계가 있을까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "아무 삼각형이나 두 변의 제곱을 더하면 나머지 변의 제곱이 되나요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l7",
+          "lessonTitle": "직각삼각형의 세 변 사이에는 어떤 관계가 있을까?",
+          "covers": [
+            "m2-08-01-o2",
+            "m2-08-01-xc7",
+            "m2-08-01-xc14",
+            "m2-08-01-xo13",
+            "m2-08-01-xo5",
+            "m2-08-01-a1",
+            "m2-08-01-xc2",
+            "m2-08-01-xo1",
+            "m2-08-01-xo9",
+            "m2-08-01-o4"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "직각삼각형일 때만이야. 세 변이 $7$, $8$, $10$인 삼각형은 $7^2+8^2=113$인데 $10^2=100$이라 같지 않아. 그래서 이 관계를 쓰기 전에 직각이 있는지부터 확인해.\n\n빗변은 어떻게 돌려 놓아도 직각의 맞은편 변이야. 빗변의 제곱은 다른 두 변의 제곱을 더한 값이라 어느 한 변의 제곱보다 커서, 빗변이 세 변 가운데 가장 길지. 같은 까닭으로 직각을 낀 한 변을 그대로 두고 다른 변만 늘이면 제곱의 합이 커지니 빗변도 길어져."
+        },
+        {
+          "kind": "say",
+          "blockId": "l8",
+          "lessonTitle": "직각삼각형의 세 변 사이에는 어떤 관계가 있을까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "빗변이 $25$이고 한 변이 $7$이면, 나머지 변은 $25-7=18$ 아닌가요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l9",
+          "lessonTitle": "직각삼각형의 세 변 사이에는 어떤 관계가 있을까?",
+          "covers": [
+            "m2-08-01-c4",
+            "m2-08-01-a2",
+            "m2-08-01-xc3",
+            "m2-08-01-xo7",
+            "m2-08-01-xc8",
+            "m2-08-01-xc20",
+            "m2-08-01-xc12"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "정리는 길이끼리 더하고 빼는 관계가 아니라 제곱 사이의 관계야. 나머지 변을 $x$라 하고 빗변의 제곱에서 아는 변의 제곱을 빼면 돼. $-24$는 길이가 될 수 없으니 $x=24$지.\n\n$18$이면 $7^2+18^2=373$이라 $25^2=625$가 안 되니 틀린 값이야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l10",
+          "lessonTitle": "직각삼각형의 세 변 사이에는 어떤 관계가 있을까?",
+          "covers": [],
+          "lines": [
+            "$x^2+7^2=25^2$",
+            "$x^2=625-49=576$",
+            "$24^2=576$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l11",
+          "lessonTitle": "직각삼각형의 세 변 사이에는 어떤 관계가 있을까?",
+          "covers": [
+            "m2-08-01-a4",
+            "m2-08-01-xc18",
+            "m2-08-01-a3"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "세 변이 $7$, $24$, $x$인 직각삼각형이라고만 하면, 어느 변이 빗변인지 몰라 두 경우로 나눠야 해. $x$가 빗변이면 $x=25$야. $24$가 빗변이면 $x$는 제곱해서 $527$이 되는 양수이고, 양수끼리는 제곱이 큰 쪽이 수도 크니 $22<x<23$이지. 이때는 빗변 $24$가 가장 길어서 $x$가 $24$보다 짧아. 그래서 $x>24$라는 조건이 붙으면 첫째 경우만 남아 $x=25$로 정해져.\n\n직사각형에 대각선을 그으면 이웃한 두 변과 대각선이 직각삼각형을 만들고, 대각선이 그 빗변이야. 가로 $12$, 세로 $35$인 직사각형의 대각선은 $37^2=1369$라 길이가 $37$이지."
+        },
+        {
+          "kind": "math",
+          "blockId": "l12",
+          "lessonTitle": "직각삼각형의 세 변 사이에는 어떤 관계가 있을까?",
+          "covers": [],
+          "lines": [
+            "$x^2=7^2+24^2=625$",
+            "$x^2=24^2-7^2=527$, $22^2<527<23^2$",
+            "$22<x<23$",
+            "$12^2+35^2=1369$"
+          ]
+        },
+        {
+          "kind": "board",
+          "blockId": "l13",
+          "lessonTitle": "넓이를 옮기면 정리를 보일 수 있을까?",
+          "covers": [],
+          "markdown": "**유클리드의 방법**\n\n$\\angle ACB=90^\\circ$\n\n정사각형 $ACDE$, $CBFG$, $ABKJ$\n\n$\\overline{CH}\\perp\\overline{AB}$, 직선 $CH$와 $\\overline{JK}$의 교점 $M$",
+          "figure": "f2"
+        },
+        {
+          "kind": "say",
+          "blockId": "l14",
+          "lessonTitle": "넓이를 옮기면 정리를 보일 수 있을까?",
+          "covers": [
+            "m2-08-01-c6",
+            "m2-08-01-xc22",
+            "m2-08-01-xa27"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "세 변 위에 정사각형을 그리고 작은 두 정사각형의 넓이를 더하면 빗변 위 정사각형의 넓이가 됨을 보이는 증명을 **유클리드의 방법**이라고 해. 그림에서 직선 $CM$이 $\\square ABKJ$를 직사각형 둘로 나누지. 작은 정사각형 하나하나가 같은 쪽 직사각형 하나와 넓이가 같음을 보이면 돼.\n\n정사각형과 직사각형은 대각선으로 나눈 삼각형 넓이의 $2$배라서 그 반쪽 삼각형끼리 견주면 돼. 넓이를 그대로 두고 모양을 바꾸는 도구는 둘이야. 밑변을 그대로 두고 맞은편 꼭짓점을 밑변과 평행한 직선 위에서 옮기는 것, 그리고 두 변과 끼인각이 같은 합동인 삼각형으로 바꾸는 것이지. 정사각형은 네 변이 같고 네 각이 $90^\\circ$라 그런 짝을 찾기 좋아. 두 도구를 차례로 바꿔 가며 쓰면 되고, 어느 삼각형을 거치는지는 그림의 선분 $EB$, $CJ$를 따라가 보면 찾을 수 있어."
+        },
+        {
+          "kind": "say",
+          "blockId": "l15",
+          "lessonTitle": "넓이를 옮기면 정리를 보일 수 있을까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "꼭짓점을 옮기면 삼각형 모양이 달라지니까 넓이도 달라지지 않아요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l16",
+          "lessonTitle": "넓이를 옮기면 정리를 보일 수 있을까?",
+          "covers": [
+            "m2-08-01-xo26"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "밑변이 같고, 평행한 두 직선 사이의 거리는 어디서나 같아서 높이도 같아. 그러니 넓이는 그대로야. 밑변이 $10$이고 두 평행선 사이의 거리가 $6$이면 꼭짓점이 그 직선 위 어디에 있든 넓이는 같아.\n\n이것이 유클리드의 방법의 줄거리야. 작은 두 정사각형이 저마다 직사각형 하나와 넓이가 같다는 것을 이 두 도구로 보이기만 하면, 두 직사각형을 합친 것이 $\\square ABKJ$라서 정리가 나와."
+        },
+        {
+          "kind": "math",
+          "blockId": "l17",
+          "lessonTitle": "넓이를 옮기면 정리를 보일 수 있을까?",
+          "covers": [],
+          "lines": [
+            "$10\\times6\\div2=30$"
+          ]
+        },
+        {
+          "kind": "board",
+          "blockId": "l18",
+          "lessonTitle": "넓이를 옮기면 정리를 보일 수 있을까?",
+          "covers": [],
+          "markdown": "**피타고라스의 방법**\n\n직각을 낀 두 변이 $8$, $15$인 합동인 직각삼각형 네 개",
+          "figure": "f3"
+        },
+        {
+          "kind": "say",
+          "blockId": "l19",
+          "lessonTitle": "넓이를 옮기면 정리를 보일 수 있을까?",
+          "covers": [
+            "m2-08-01-c7",
+            "m2-08-01-xc19",
+            "m2-08-01-xo24"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "다른 증명도 있어. 같은 직각삼각형 네 개를 한 변이 $8+15=23$인 정사각형 안에 두 가지로 놓는 거야. 왼쪽은 가운데에 네 변이 모두 빗변인 도형이 남고, 오른쪽은 한 변이 $8$, $15$인 정사각형 둘이 남아. 왼쪽 가운데 도형은 큰 정사각형의 변 위 한 점에 두 삼각형의 서로 다른 예각이 하나씩 모이는데, 직각삼각형의 두 예각의 합은 $90^\\circ$라 남는 각도 $180^\\circ-90^\\circ=90^\\circ$야. 그래서 정사각형이지.\n\n같은 큰 정사각형에서 같은 네 삼각형을 덜어 냈으니 남는 넓이가 같고, 이것을 **피타고라스의 방법**이라고 해. 직각을 낀 두 변이 $a$, $b$인 어느 직각삼각형이든 한 변이 $a+b$인 정사각형 안에 똑같이 놓을 수 있으니 $a^2+b^2=c^2$이 나와."
+        },
+        {
+          "kind": "math",
+          "blockId": "l20",
+          "lessonTitle": "넓이를 옮기면 정리를 보일 수 있을까?",
+          "covers": [],
+          "lines": [
+            "$23^2=529$, $8\\times15\\div2=60$",
+            "$4\\times60=240$, $529-240=289$"
+          ]
+        },
+        {
+          "kind": "board",
+          "blockId": "l21",
+          "lessonTitle": "넓이를 옮기면 정리를 보일 수 있을까?",
+          "covers": [],
+          "markdown": "**바스카라의 방법**\n\n직각을 낀 두 변이 $8$, $15$인 합동인 직각삼각형 네 개",
+          "figure": "f4"
+        },
+        {
+          "kind": "say",
+          "blockId": "l22",
+          "lessonTitle": "넓이를 옮기면 정리를 보일 수 있을까?",
+          "covers": [
+            "m2-08-01-c8"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "이번에는 같은 삼각형 네 개를 빗변이 바깥에 오게 붙였어. 바깥 도형은 네 변이 빗변이고 모서리마다 두 예각이 모여 $90^\\circ$라 정사각형이고, 가운데에는 한 변이 $15-8=7$인 정사각형이 남아. 네 삼각형과 가운데 넓이로 빗변 위 정사각형의 넓이를 식으로 세우는 이 증명이 **바스카라의 방법**이야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l23",
+          "lessonTitle": "넓이를 옮기면 정리를 보일 수 있을까?",
+          "covers": [],
+          "lines": [
+            "$4\\times60+7^2=240+49=289$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l24",
+          "lessonTitle": "넓이를 옮기면 정리를 보일 수 있을까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "$8$, $15$에서는 맞는데, 다른 두 변이어도 네 삼각형과 가운데 넓이를 더하면 늘 두 변의 제곱의 합이 돼요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l25",
+          "lessonTitle": "넓이를 옮기면 정리를 보일 수 있을까?",
+          "covers": [
+            "m2-08-01-o1"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "직각을 낀 두 변이 다르면 짧은 변을 $a$, 긴 변을 $b$라 해. 가운데 정사각형의 한 변은 $b-a$야. 가운데에 드러난 각 변은 길이가 $b$인 직각변에서 이웃한 삼각형의 길이가 $a$인 직각변과 겹치는 부분을 뺀 것이라 모두 $b-a$이고, 이웃한 두 변은 저마다 한 삼각형의 직각을 낀 두 변을 따라 만나니 각이 직각이거든. 변이 $b$인 정사각형의 한 모서리에서 변이 $b-a$인 정사각형을 덜어 내면 두 변이 $b$, $a$인 직사각형과 두 변이 $a$, $b-a$인 직사각형이 남고, 뒤의 것에 변이 $a$인 정사각형을 이어 붙이면 두 변이 $a$, $b$인 직사각형이 돼. 그러니 $a^2+b^2$에서 가운데 넓이를 뺀 것은 $a\\times b$ 직사각형 둘, 곧 네 삼각형의 넓이야. 아래 첫 줄은 $8$, $15$로 이것을 확인한 식이야.\n\n직각을 낀 두 변이 모두 $a$로 같으면 가운데 남는 넓이가 없어. 빗변 위 정사각형은 네 삼각형뿐이라, 빗변의 제곱은 한 변의 제곱의 $2$배야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l26",
+          "lessonTitle": "넓이를 옮기면 정리를 보일 수 있을까?",
+          "covers": [],
+          "lines": [
+            "$225-49+64=240$",
+            "$c^2=4\\times\\frac{a\\times a}{2}=2a^2$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l27",
+          "lessonTitle": "세 변만 보고 직각삼각형인지 알 수 있을까?",
+          "covers": [
+            "m2-08-01-c5",
+            "m2-08-01-c3",
+            "m2-08-01-xc9",
+            "m2-08-01-xc11",
+            "m2-08-01-xo22"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "이번에는 거꾸로야. 세 변이 $9$, $40$, $41$인 삼각형이 있을 때 가장 긴 $41$을 빗변 자리에 놓고 견줘 보자.\n\n두 값이 같으니 이 삼각형은 길이가 $41$인 변을 빗변으로 하는 직각삼각형이고, 직각은 그 변의 맞은편 각이야. 또 $9$, $40$, $41$처럼 $a^2+b^2=c^2$을 만족하는 세 자연수의 짝을 **피타고라스 수**라고 불러."
+        },
+        {
+          "kind": "math",
+          "blockId": "l28",
+          "lessonTitle": "세 변만 보고 직각삼각형인지 알 수 있을까?",
+          "covers": [],
+          "lines": [
+            "$9^2+40^2=81+1600=1681$",
+            "$41^2=1681$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l29",
+          "lessonTitle": "세 변만 보고 직각삼각형인지 알 수 있을까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "$8$, $15$, $17$이 피타고라스 수니까 $1$씩 더한 $9$, $16$, $18$도 피타고라스 수겠네요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l30",
+          "lessonTitle": "세 변만 보고 직각삼각형인지 알 수 있을까?",
+          "covers": [
+            "m2-08-01-o3",
+            "m2-08-01-xc10",
+            "m2-08-01-xo16",
+            "m2-08-01-xo21",
+            "m2-08-01-xc21",
+            "m2-08-01-o5"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "$9^2+16^2=337$이고 $18^2=324$라 아니야. 더하는 대신 같은 자연수를 곱하면 돼. $2$를 곱한 $16$, $30$, $34$는 제곱 관계가 그대로야.\n\n세 변을 모두 $k$배($k>0$) 하면 세 제곱이 모두 $k^2$배가 되어 크기 관계가 그대로라서, 예각 · 직각 · 둔각 가운데 어느 삼각형인지도 바뀌지 않아."
+        },
+        {
+          "kind": "math",
+          "blockId": "l31",
+          "lessonTitle": "세 변만 보고 직각삼각형인지 알 수 있을까?",
+          "covers": [],
+          "lines": [
+            "$16^2+30^2=256+900=1156$",
+            "$34^2=1156$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l32",
+          "lessonTitle": "세 변만 보고 직각삼각형인지 알 수 있을까?",
+          "covers": [
+            "m2-08-01-c9",
+            "m2-08-01-xc16",
+            "m2-08-01-xo19",
+            "m2-08-01-xc17",
+            "m2-08-01-xo18"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "같지 않을 때도 가장 긴 변의 제곱과 나머지 두 제곱의 합을 견줘. 가장 긴 변을 $c$, 나머지 두 변을 $a$, $b$라 하면 $c^2$이 $a^2+b^2$보다 작으면 예각삼각형, 같으면 직각삼각형, 크면 둔각삼각형이야. $7$, $8$, $10$은 예각삼각형이고 $5$, $9$, $11$은 둔각삼각형이지.\n\n단 먼저 삼각형이 되는지 봐야 해. $2$, $6$, $9$는 $2+6=8$이 $9$보다 작아 삼각형이 아예 안 되니, $9^2=81$이 $2^2+6^2=40$보다 크다고 둔각삼각형이라 하면 안 돼."
+        },
+        {
+          "kind": "math",
+          "blockId": "l33",
+          "lessonTitle": "세 변만 보고 직각삼각형인지 알 수 있을까?",
+          "covers": [],
+          "lines": [
+            "$10^2=100$, $7^2+8^2=113$",
+            "$11^2=121$, $5^2+9^2=106$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l34",
+          "lessonTitle": "세 변만 보고 직각삼각형인지 알 수 있을까?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "question",
+          "markdown": "마지막으로 정리해 보자. 세 변이 $11$, $60$, $61$인 삼각형은 어떤 삼각형인지 까닭과 함께 말하고, 직각이 있다면 어느 변의 맞은편인지 말해 볼래? 빗변이 $25$, 한 변이 $7$일 때 나머지 변을 $25-7$로 구하면 안 되는 까닭도 말해 보자.",
+          "purpose": "check-question"
+        },
+        {
+          "kind": "say",
+          "blockId": "l35",
+          "lessonTitle": "세 변만 보고 직각삼각형인지 알 수 있을까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "aha",
+          "markdown": "$11^2+60^2=121+3600=3721$이고 $61^2=3721$이라 길이가 $61$인 변을 빗변으로 하는 직각삼각형이고, 직각은 그 변의 맞은편이에요. 또 정리는 제곱 사이의 관계라서 $x^2=625-49=576$으로 구해야 해요."
+        }
+      ]
+    },
+    "08-02": {
+      "sectionSha256": "229ef56c0a8e2ab27ec8e231fb08ba3e90ba3abd1be2da954b15ed58d9fa29c1",
+      "blocks": [
+        {
+          "kind": "say",
+          "blockId": "l1",
+          "lessonTitle": "직사각형과 이등변삼각형 안에서 직각삼각형을 찾으면?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "오늘은 피타고라스 정리를 여러 도형에 써 볼 거야. 어떤 도형이든 그 안에서 직각삼각형을 찾아내는 것이 첫걸음이야."
+        },
+        {
+          "kind": "board",
+          "blockId": "l2",
+          "lessonTitle": "직사각형과 이등변삼각형 안에서 직각삼각형을 찾으면?",
+          "covers": [],
+          "markdown": "**직사각형의 대각선**\n\n가로 $28$, 세로 $45$",
+          "figure": "f1"
+        },
+        {
+          "kind": "say",
+          "blockId": "l3",
+          "lessonTitle": "직사각형과 이등변삼각형 안에서 직각삼각형을 찾으면?",
+          "covers": [
+            "m2-08-02-c1",
+            "m2-08-02-a1",
+            "m2-08-02-xc1",
+            "m2-08-02-xc2",
+            "m2-08-02-xo1",
+            "m2-08-02-xo4",
+            "m2-08-02-xo5",
+            "m2-08-02-o1",
+            "m2-08-02-xo8"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "직사각형에 대각선을 그으면 직사각형의 한 각이 그대로 남아 직각삼각형 둘로 나뉘어. 마주 보는 변의 길이가 각각 같고 대각선은 함께 쓰니 두 직각삼각형은 합동이야. 이웃한 두 변이 직각을 끼고 대각선이 그 빗변이니, 가로와 세로가 $a$, $b$이면 대각선의 제곱은 $a^2+b^2$이야. 그림의 직사각형에서 대각선은 $53$이지.\n\n가로와 세로를 바꾸어도 더하는 차례만 바뀌니 대각선은 같고, 빗변이니 가로보다도 세로보다도 길어."
+        },
+        {
+          "kind": "math",
+          "blockId": "l4",
+          "lessonTitle": "직사각형과 이등변삼각형 안에서 직각삼각형을 찾으면?",
+          "covers": [],
+          "lines": [
+            "$28^2+45^2=784+2025=2809$",
+            "$53^2=2809$"
+          ]
+        },
+        {
+          "kind": "board",
+          "blockId": "l5",
+          "lessonTitle": "직사각형과 이등변삼각형 안에서 직각삼각형을 찾으면?",
+          "covers": [],
+          "markdown": "**이등변삼각형의 높이**\n\n$\\overline{AB}=\\overline{AC}=26$, $\\overline{BC}=20$\n\n$\\overline{AH}\\perp\\overline{BC}$",
+          "figure": "f2"
+        },
+        {
+          "kind": "say",
+          "blockId": "l6",
+          "lessonTitle": "직사각형과 이등변삼각형 안에서 직각삼각형을 찾으면?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "$\\triangle ABH$에서 빗변이 $26$이고 다른 한 변이 밑변 $20$이니까 $26^2$에서 $20^2$을 빼면 되죠?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l7",
+          "lessonTitle": "직사각형과 이등변삼각형 안에서 직각삼각형을 찾으면?",
+          "covers": [
+            "m2-08-02-c2",
+            "m2-08-02-a2",
+            "m2-08-02-xc10",
+            "m2-08-02-xo13",
+            "m2-08-02-xc5",
+            "m2-08-02-xc13"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "밑변 전체가 아니라 절반을 넣어야 해. $\\triangle ABH$와 $\\triangle ACH$는 빗변 $\\overline{AB}=\\overline{AC}$이고 $\\overline{AH}$를 같이 쓰는 직각삼각형이라 $\\mathrm{RHS}$ 합동이니, 수선은 밑변을 이등분해서 $\\overline{BH}=10$이야. 같은 두 변이 $a$, 밑변이 $b$, 높이가 $h$이면 $h^2=a^2-(b/2)^2$이야.\n\n$24^2=576$이라 높이는 $24$이고, 넓이는 밑변과 높이의 곱을 반으로 나누어 구해."
+        },
+        {
+          "kind": "math",
+          "blockId": "l8",
+          "lessonTitle": "직사각형과 이등변삼각형 안에서 직각삼각형을 찾으면?",
+          "covers": [],
+          "lines": [
+            "$h^2=26^2-10^2=676-100=576$",
+            "$20\\times24\\div2=240$"
+          ]
+        },
+        {
+          "kind": "board",
+          "blockId": "l9",
+          "lessonTitle": "직사각형과 이등변삼각형 안에서 직각삼각형을 찾으면?",
+          "covers": [],
+          "markdown": "**빗변 위의 높이**\n\n$\\angle C=90^\\circ$\n\n$\\overline{BC}=20$, $\\overline{CA}=48$",
+          "figure": "f3"
+        },
+        {
+          "kind": "say",
+          "blockId": "l10",
+          "lessonTitle": "직사각형과 이등변삼각형 안에서 직각삼각형을 찾으면?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "빗변을 밑변으로 놓으면 높이는 어떻게 구해요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l11",
+          "lessonTitle": "직사각형과 이등변삼각형 안에서 직각삼각형을 찾으면?",
+          "covers": [
+            "m2-08-02-c3",
+            "m2-08-02-xc14",
+            "m2-08-02-xo17"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "넓이를 두 가지로 써 봐. 직각을 낀 두 변이 $20$, $48$이니 먼저 빗변은 $52$야. 직각을 낀 두 변의 곱은 빗변과 그 위의 높이의 곱과 같으니, 두 변의 곱을 빗변으로 나누면 높이가 나와.\n\n두 변을 더한 $20+48=68$은 빗변보다도 길어서 높이가 될 수 없어."
+        },
+        {
+          "kind": "math",
+          "blockId": "l12",
+          "lessonTitle": "직사각형과 이등변삼각형 안에서 직각삼각형을 찾으면?",
+          "covers": [],
+          "lines": [
+            "$20^2+48^2=400+2304=2704$, $52^2=2704$",
+            "$20\\times48=52\\times h$",
+            "$h=\\frac{960}{52}=\\frac{240}{13}$"
+          ]
+        },
+        {
+          "kind": "board",
+          "blockId": "l13",
+          "lessonTitle": "네 직각삼각형으로 나누면 무엇이 같아질까?",
+          "covers": [],
+          "markdown": "**두 대각선이 직교하는 사각형의 성질**\n\n$\\overline{PR}\\perp\\overline{QS}$, 교점 $O$\n\n$\\overline{PQ}=7$, $\\overline{QR}=9$, $\\overline{RS}=8$",
+          "figure": "f4"
+        },
+        {
+          "kind": "say",
+          "blockId": "l14",
+          "lessonTitle": "네 직각삼각형으로 나누면 무엇이 같아질까?",
+          "covers": [
+            "m2-08-02-c4",
+            "m2-08-02-a3",
+            "m2-08-02-xc16"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "대각선이 수직이니 $O$ 둘레에 직각삼각형이 네 개 생기고, 네 변은 저마다 그 빗변이야. 마주 보는 두 변 $\\overline{PQ}$, $\\overline{RS}$의 제곱을 더하면 $\\overline{OP}$, $\\overline{OQ}$, $\\overline{OR}$, $\\overline{OS}$의 제곱이 한 번씩 더해지고, $\\overline{QR}$, $\\overline{SP}$ 쪽도 똑같아."
+        },
+        {
+          "kind": "math",
+          "blockId": "l15",
+          "lessonTitle": "네 직각삼각형으로 나누면 무엇이 같아질까?",
+          "covers": [],
+          "lines": [
+            "$\\overline{PQ}^2+\\overline{RS}^2=\\overline{QR}^2+\\overline{SP}^2$",
+            "$\\overline{SP}^2=49+64-81=32$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l16",
+          "lessonTitle": "네 직각삼각형으로 나누면 무엇이 같아질까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "그럼 이웃한 두 변끼리 제곱을 더해도 같겠네요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l17",
+          "lessonTitle": "네 직각삼각형으로 나누면 무엇이 같아질까?",
+          "covers": [
+            "m2-08-02-o3",
+            "m2-08-02-xo23"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "이웃한 변끼리는 $49+81=130$, $64+32=96$이라 달라. 같아지는 건 마주 보는 변끼리 제곱한 합이야.\n\n제곱하지 않은 길이의 합도 같지 않아. $5^2<32<6^2$이라 $\\overline{SP}$는 $6$보다 짧으니 $\\overline{QR}+\\overline{SP}$는 $15$보다 작은데, $\\overline{PQ}+\\overline{RS}$는 $15$거든."
+        },
+        {
+          "kind": "board",
+          "blockId": "l18",
+          "lessonTitle": "네 직각삼각형으로 나누면 무엇이 같아질까?",
+          "covers": [],
+          "markdown": "**피타고라스 정리를 이용한 직각삼각형의 성질**\n\n$\\angle C=90^\\circ$, $D$는 $\\overline{CA}$의 내부, $E$는 $\\overline{CB}$의 내부\n\n$\\overline{DE}=4$, $\\overline{AB}=11$, $\\overline{AE}=9$",
+          "figure": "f5"
+        },
+        {
+          "kind": "say",
+          "blockId": "l19",
+          "lessonTitle": "네 직각삼각형으로 나누면 무엇이 같아질까?",
+          "covers": [
+            "m2-08-02-c6"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "직각삼각형 안에서도 같은 생각을 써. $D$와 $E$를 두 변의 끝점이 아닌 안쪽에 잡았으니, 식에 나오는 네 선분은 모두 $C$에 직각을 둔 직각삼각형의 빗변이야. $D$나 $E$가 $C$에 놓이면 그중 어떤 삼각형은 생기지 않아. 그래서 양쪽 모두 $\\overline{CD}$, $\\overline{CE}$, $\\overline{CA}$, $\\overline{CB}$의 제곱을 한 번씩 더한 것이 돼."
+        },
+        {
+          "kind": "math",
+          "blockId": "l20",
+          "lessonTitle": "네 직각삼각형으로 나누면 무엇이 같아질까?",
+          "covers": [],
+          "lines": [
+            "$\\overline{DE}^2+\\overline{AB}^2=\\overline{AE}^2+\\overline{BD}^2$",
+            "$\\overline{BD}^2=16+121-81=56$"
+          ]
+        },
+        {
+          "kind": "board",
+          "blockId": "l21",
+          "lessonTitle": "네 직각삼각형으로 나누면 무엇이 같아질까?",
+          "covers": [],
+          "markdown": "**피타고라스 정리를 이용한 직사각형의 성질**\n\n직사각형 $EFGH$ 안의 점 $P$\n\n$\\overline{PE}=5$, $\\overline{PF}=4$, $\\overline{PG}=6$",
+          "figure": "f6"
+        },
+        {
+          "kind": "say",
+          "blockId": "l22",
+          "lessonTitle": "네 직각삼각형으로 나누면 무엇이 같아질까?",
+          "covers": [
+            "m2-08-02-c7",
+            "m2-08-02-xc17"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "$P$에서 네 변에 수선을 그으면, 꼭짓점까지의 거리는 저마다 가로 조각과 세로 조각을 직각을 낀 두 변으로 하는 빗변이야. 마주 보는 꼭짓점끼리 짝지으면 같은 네 조각의 제곱이 모여. 이웃한 꼭짓점끼리 짝지은 합은 같다는 보장이 없어."
+        },
+        {
+          "kind": "math",
+          "blockId": "l23",
+          "lessonTitle": "네 직각삼각형으로 나누면 무엇이 같아질까?",
+          "covers": [],
+          "lines": [
+            "$\\overline{PE}^2+\\overline{PG}^2=\\overline{PF}^2+\\overline{PH}^2$",
+            "$\\overline{PH}^2=25+36-16=45$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l24",
+          "lessonTitle": "네 직각삼각형으로 나누면 무엇이 같아질까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "제곱하지 않은 거리를 더한 $\\overline{PE}+\\overline{PG}$와 $\\overline{PF}+\\overline{PH}$도 같겠죠?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l25",
+          "lessonTitle": "네 직각삼각형으로 나누면 무엇이 같아질까?",
+          "covers": [
+            "m2-08-02-xo19"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "아니야. $P$를 대각선 $EG$ 위에서 두 대각선의 교점이 아닌 곳에 잡으면 $\\overline{PE}+\\overline{PG}=\\overline{EG}=\\overline{FH}$인데, $P$가 $\\overline{FH}$ 위에 있지 않으니 $\\overline{PF}+\\overline{PH}$는 $\\overline{FH}$보다 길어."
+        },
+        {
+          "kind": "board",
+          "blockId": "l26",
+          "lessonTitle": "반원과 입체의 겉면에서는 어떻게 쓸까?",
+          "covers": [],
+          "markdown": "**직각삼각형의 세 반원 사이의 관계**\n\n$\\angle C=90^\\circ$\n\n$\\overline{BC}=20$, $\\overline{CA}=48$",
+          "figure": "f7"
+        },
+        {
+          "kind": "say",
+          "blockId": "l27",
+          "lessonTitle": "반원과 입체의 겉면에서는 어떻게 쓸까?",
+          "covers": [
+            "m2-08-02-c5",
+            "m2-08-02-o2",
+            "m2-08-02-xc4",
+            "m2-08-02-xc15"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "세 변을 지름으로 반원을 그려 보자. 빗변은 $52$이니 반지름은 $10$, $24$, $26$이고, 세 반원의 넓이는 $50\\pi$, $288\\pi$, $338\\pi$야.\n\n셋이 같지는 않지만 작은 두 반원의 넓이의 합이 가장 큰 반원의 넓이와 같아. 반원의 넓이는 지름의 제곱에 같은 수를 곱한 값이라, 세 변의 제곱 사이의 관계가 넓이 사이의 관계로 그대로 옮겨 가거든."
+        },
+        {
+          "kind": "math",
+          "blockId": "l28",
+          "lessonTitle": "반원과 입체의 겉면에서는 어떻게 쓸까?",
+          "covers": [],
+          "lines": [
+            "$50\\pi+288\\pi=338\\pi$"
+          ]
+        },
+        {
+          "kind": "board",
+          "blockId": "l29",
+          "lessonTitle": "반원과 입체의 겉면에서는 어떻게 쓸까?",
+          "covers": [],
+          "markdown": "**히포크라테스의 원의 넓이**\n\n$\\angle C=90^\\circ$\n\n$\\overline{BC}=20$, $\\overline{CA}=48$",
+          "figure": "f8"
+        },
+        {
+          "kind": "say",
+          "blockId": "l30",
+          "lessonTitle": "반원과 입체의 겉면에서는 어떻게 쓸까?",
+          "covers": [
+            "m2-08-02-c8",
+            "m2-08-02-o4",
+            "m2-08-02-xc21"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "이번에는 빗변 위의 반원을 삼각형 쪽으로 뒤집어 그렸어. 빗변 $AB$의 중점에서 $A$, $B$, $C$까지의 거리가 같아. 삼각형을 직사각형으로 채워 보면 직사각형에서는 두 대각선이 서로를 이등분하고 그 길이도 같은데, 그 한 대각선이 빗변이고 다른 대각선이 $C$를 지나거든. 그래서 빗변을 지름으로 하는 반원의 호는 $C$를 지나고, 큰 반원과 초승달 두 개가 작은 두 반원과 삼각형을 합친 모양을 빈틈없이 채워. 그러니 작은 두 반원과 삼각형을 합친 넓이에서 큰 반원을 빼면 초승달만 남고, 작은 두 반원과 큰 반원의 넓이가 같으니 초승달 두 개의 넓이의 합은 삼각형의 넓이야. 이것이 **히포크라테스의 원의 넓이**야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l31",
+          "lessonTitle": "반원과 입체의 겉면에서는 어떻게 쓸까?",
+          "covers": [],
+          "lines": [
+            "$20\\times48\\div2=480$"
+          ]
+        },
+        {
+          "kind": "board",
+          "blockId": "l32",
+          "lessonTitle": "반원과 입체의 겉면에서는 어떻게 쓸까?",
+          "covers": [],
+          "markdown": "**겉면을 따라 가는 가장 짧은 길**\n\n직육면체 $ABCD$-$EFGH$\n\n$\\overline{AB}=8$, $\\overline{BC}=12$, $\\overline{AE}=21$",
+          "figure": "f9"
+        },
+        {
+          "kind": "say",
+          "blockId": "l33",
+          "lessonTitle": "반원과 입체의 겉면에서는 어떻게 쓸까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "꼭짓점 $A$에서 $G$까지 겉면을 따라 가는 가장 짧은 길은 어떻게 구해요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l34",
+          "lessonTitle": "반원과 입체의 겉면에서는 어떻게 쓸까?",
+          "covers": [
+            "m2-08-02-c9",
+            "m2-08-02-a4",
+            "m2-08-02-xc7",
+            "m2-08-02-xo9",
+            "m2-08-02-xo20",
+            "m2-08-02-xc18"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "입체의 면을 평면에 펴 놓은 그림이 전개도이고, 펼쳐도 면 위의 길이는 그대로야. 평면에서 두 점을 잇는 가장 짧은 선은 선분이지. 그런데 어느 두 면을 펼칠지부터 정해야 해.\n\n겉면을 $A$에 닿는 세 면과 $G$에 닿는 세 면으로 나누면, 어떤 길이든 두 묶음이 맞닿은 모서리 위의 한 점 $P$를 지나. $A$와 $P$는 한 면 위에 있으니 앞부분을 그 면 안의 선분 $AP$로 바꾸어도 길어지지 않고, $P$부터 $G$까지도 마찬가지야. 그래서 두 면만 지나는 길을 견주면 돼."
+        },
+        {
+          "kind": "say",
+          "blockId": "l35",
+          "lessonTitle": "반원과 입체의 겉면에서는 어떻게 쓸까?",
+          "covers": [
+            "m2-08-02-xo21",
+            "m2-08-02-xc19"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "한 가지로 펼쳐 구한 길이를 바로 답으로 삼으면 안 돼. 두 면의 짝이 여럿이라 다 견줘야 해. 앞면 $ABFE$와 옆면 $BCGF$를 펼치면 선분 $AG$가 모서리 $\\overline{BF}$를 지나. 아랫면 $ABCD$와 옆면 $BCGF$, 아랫면 $ABCD$와 뒷면 $DCGH$도 차례로 펼쳐 구하면 아래와 같아.\n\n앞면과 윗면을 펼친 직사각형은 아랫면과 뒷면을 펼친 것과 두 변이 같아. 나머지 짝도 이렇게 마주 보는 면으로 바꾼 것이라 세 가지 가운데 하나와 같은 길이가 나와. 세 선분이 모두 공통 모서리의 안쪽을 지나니 실제로 겉면 위의 길이고, 셋 가운데 가장 짧은 $29$가 답이야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l36",
+          "lessonTitle": "반원과 입체의 겉면에서는 어떻게 쓸까?",
+          "covers": [],
+          "lines": [
+            "$(8+12)^2+21^2=400+441=841$, $29^2=841$",
+            "$(8+21)^2+12^2=841+144=985$",
+            "$(12+21)^2+8^2=1089+64=1153$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l37",
+          "lessonTitle": "반원과 입체의 겉면에서는 어떻게 쓸까?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "question",
+          "markdown": "마지막으로 정리해 보자. 두 변이 $26$이고 밑변이 $20$인 이등변삼각형의 높이를 구할 때 직각을 낀 변에 밑변의 어떤 길이를 넣는지 말해 볼래? 또 두 대각선이 수직인 사각형에서는 어떤 두 변끼리 제곱한 합이 같은지도 말해 보자.",
+          "purpose": "check-question"
+        },
+        {
+          "kind": "say",
+          "blockId": "l38",
+          "lessonTitle": "반원과 입체의 겉면에서는 어떻게 쓸까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "aha",
+          "markdown": "수선이 밑변을 이등분하니까 절반인 $10$을 넣어서 $h^2=26^2-10^2=676-100=576$이고 높이는 $24$예요. 두 대각선이 수직인 사각형에서는 마주 보는 두 변끼리 제곱한 합이 같아요."
+        }
+      ]
+    },
+    "04-02": {
+      "sectionSha256": "d22a739c94f0c5c3b9c0cf26864cbafb13e61c58e9b7527705012b5916fbc123",
+      "blocks": [
+        {
+          "kind": "say",
+          "blockId": "l1",
+          "lessonTitle": "일차함수의 그래프와 평행이동",
+          "covers": [
+            "m2-04-02-xc1"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "오늘은 일차함수의 그래프를 그려 볼 거야. 앞 학년에서 그린 정비례 관계 $y=2x$의 그래프는 원점을 지나는 곧은 직선이었지. $x$의 범위가 수 전체일 때 $y=ax$($a\\ne0$)를 좌표평면에 그리면 원점을 통과하는 직선이 돼. 앞에서는 $x$가 자연수인 함수도 봤지만, 이제부터는 일차함수도 $x$의 범위를 수 전체로 두고 그래프를 볼 거야.\n\n일차함수 $y=2x+4$와 같이 놓고 보자. 같은 $x$의 값에서 $y=2x+4$의 $y$의 값은 $y=2x$의 $y$의 값보다 언제나 $4$만큼 커."
+        },
+        {
+          "kind": "board",
+          "blockId": "l2",
+          "lessonTitle": "일차함수의 그래프와 평행이동",
+          "covers": [],
+          "markdown": "**일차함수 $y=ax+b$의 그래프**\n\n$y=2x$, $y=2x+4$, $y=2x-2$\n\n$y=2x$ 위의 점 $(1,\\ 2)$",
+          "figure": "f1"
+        },
+        {
+          "kind": "say",
+          "blockId": "l3",
+          "lessonTitle": "일차함수의 그래프와 평행이동",
+          "covers": [
+            "m2-04-02-c1",
+            "m2-04-02-c4",
+            "m2-04-02-a1"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "$y=2x$ 위의 점 $(1,\\ 2)$는 $y=2x+4$의 그래프에서는 $x=1$일 때 $y$의 값이 $6$이니까 $(1,\\ 6)$으로 옮겨져. $x$좌표는 그대로이고 $y$좌표만 $4$만큼 커졌지. 다른 점들도 모두 위로 $4$만큼 움직여.\n\n이렇게 도형의 모양과 크기는 그대로 두고 같은 방향으로 같은 거리만큼 밀어 옮기는 것을 **평행이동**이라고 해. 그래서 일차함수 $y=ax+b$($a\\ne0$)의 그래프는 $y=ax$의 그래프를 $y$축을 따라 $b$만큼 평행이동해서 얻는 직선이야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l4",
+          "lessonTitle": "일차함수의 그래프와 평행이동",
+          "covers": [],
+          "lines": [
+            "$y=2\\times1+4=6$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l5",
+          "lessonTitle": "일차함수의 그래프와 평행이동",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "아래쪽에 있는 $y=2x-2$는 $-2$만큼 평행이동한 거예요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l6",
+          "lessonTitle": "일차함수의 그래프와 평행이동",
+          "covers": [
+            "m2-04-02-xc3",
+            "m2-04-02-xo2"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "맞아. $y$축을 따라 $k$만큼 평행이동하면 $k>0$일 때는 위로, $k<0$일 때는 아래로 옮겨지고, 식에서는 상수항에 $k$를 더해. $y=2x-2$는 $y=2x$를 아래로 $2$만큼 옮긴 거야.\n\n그래서 상수항이 클수록 그래프가 $y$축과 더 위쪽에서 만나. 판서의 세 직선은 $y$축과 상수항 $4$, $0$, $-2$인 곳에서 만나지."
+        },
+        {
+          "kind": "say",
+          "blockId": "l7",
+          "lessonTitle": "일차함수의 그래프와 평행이동",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "그럼 $y=2x+4$를 $y$축을 따라 $-6$만큼 평행이동하면 $y=2x-6$인가요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l8",
+          "lessonTitle": "일차함수의 그래프와 평행이동",
+          "covers": [
+            "m2-04-02-xo11",
+            "m2-04-02-o3"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "상수항을 $-6$으로 바꾸는 게 아니라 상수항 $4$에 $-6$을 더해야 해. 그래서 $y=2x-2$야. 판서의 맨 위 직선을 아래로 $6$만큼 내리면 맨 아래 직선이 되지.\n\n그리고 $y=2x$와 $y=2x+4$의 그래프는 서로 만나지 않아. 같은 $x$에서 $y$의 값이 늘 $4$만큼 차이 나서 같아지는 점이 없거든."
+        },
+        {
+          "kind": "math",
+          "blockId": "l9",
+          "lessonTitle": "일차함수의 그래프와 평행이동",
+          "covers": [],
+          "lines": [
+            "$4+(-6)=-2$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l10",
+          "lessonTitle": "일차함수의 그래프와 평행이동",
+          "covers": [
+            "m2-04-02-c7",
+            "m2-04-02-xc4"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "거꾸로, $y=2x$의 그래프를 $y$축을 따라 $k$만큼 평행이동한 그래프가 점 $(-1,\\ 5)$를 지난다고 하자. 평행이동한 식은 $y=2x+k$이고, 그래프가 어떤 점을 지나면 그 점의 좌표를 식에 대입했을 때 등식이 성립해. 점 $(p,\\ q)$가 $y=ax+b$의 그래프 위에 있으면 $q=ap+b$이지. $x=-1$, $y=5$를 넣으면 $k=7$이야.\n\n거꾸로 등식이 성립하지 않으면 그 점은 그래프 위에 없어. 점 $(2,\\ 10)$은 $2\\times2+7=11$이라 $10$과 달라서 $y=2x+7$의 그래프 위에 있지 않아."
+        },
+        {
+          "kind": "math",
+          "blockId": "l11",
+          "lessonTitle": "일차함수의 그래프와 평행이동",
+          "covers": [],
+          "lines": [
+            "$5=2\\times(-1)+k$, $k=7$"
+          ]
+        },
+        {
+          "kind": "board",
+          "blockId": "l12",
+          "lessonTitle": "$x$절편과 $y$절편",
+          "covers": [],
+          "markdown": "**$x$절편과 $y$절편**\n\n$y=2x-8$의 그래프\n\n$x$축과 만나는 점 $A$, $y$축과 만나는 점 $B$",
+          "figure": "f2"
+        },
+        {
+          "kind": "say",
+          "blockId": "l13",
+          "lessonTitle": "$x$절편과 $y$절편",
+          "covers": [
+            "m2-04-02-c2",
+            "m2-04-02-c3"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "그래프와 $x$축이 마주치는 점 $A$에서 읽은 $x$좌표가 **$x$절편**, 그래프와 $y$축이 마주치는 점 $B$에서 읽은 $y$좌표가 **$y$절편**이야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l14",
+          "lessonTitle": "$x$절편과 $y$절편",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "$x$절편은 $x$축과 관련 있으니까 $x=0$을 넣어서 $-8$ 아닌가요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l15",
+          "lessonTitle": "$x$절편과 $y$절편",
+          "covers": [
+            "m2-04-02-c5",
+            "m2-04-02-xc6",
+            "m2-04-02-xc7",
+            "m2-04-02-xo5",
+            "m2-04-02-o2",
+            "m2-04-02-o4",
+            "m2-04-02-xo24"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "$x$축 위의 점은 $x$좌표가 아니라 $y$좌표가 $0$이야. 그래서 $x$절편은 $y=0$을 넣어 구해. 일차함수는 $x$의 계수가 $0$이 아니라서 $y=0$을 넣은 방정식의 해가 하나로 정해져. $x$절편은 $4$야. $y$축 위의 점은 $x$좌표가 $0$이니까 $y$절편은 $x=0$을 넣어 구해. $x=0$이면 $y=-8$이니까 $-8$이 바로 $y$절편이야.\n\n$x$절편은 점 $A(4,\\ 0)$ 자체가 아니라 그 점의 $x$좌표인 수 $4$야. $y$좌표 $0$도 아니고. $y$절편도 점 $B(0,\\ -8)$의 $y$좌표인 수 $-8$이지."
+        },
+        {
+          "kind": "math",
+          "blockId": "l16",
+          "lessonTitle": "$x$절편과 $y$절편",
+          "covers": [],
+          "lines": [
+            "$0=2x-8$, $x=4$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l17",
+          "lessonTitle": "$x$절편과 $y$절편",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "$y=2x+7$의 $y$절편은 $x$ 앞에 있는 $2$인가요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l18",
+          "lessonTitle": "$x$절편과 $y$절편",
+          "covers": [
+            "m2-04-02-o1",
+            "m2-04-02-xc2",
+            "m2-04-02-xo1",
+            "m2-04-02-xc5",
+            "m2-04-02-xo8"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "$x=0$을 넣으면 $y=7$이니까 $y$절편은 상수항 $7$이야. $2$는 $x$의 계수지. $y=ax+b$의 $y$절편은 언제나 상수항 $b$야.\n\n$x=0$일 때 $y$가 하나로 정해지니 일차함수의 그래프는 $y$축과 꼭 한 번 만나. $y$절편이 $0$인 $y=2x$의 그래프는 원점을 지나고."
+        },
+        {
+          "kind": "say",
+          "blockId": "l19",
+          "lessonTitle": "$x$절편과 $y$절편",
+          "covers": [
+            "m2-04-02-c6",
+            "m2-04-02-a2",
+            "m2-04-02-xo18"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "두 절편이 $0$이 아니면 두 절편으로 그래프를 그릴 수 있어. $x$축 위의 점 $(4,\\ 0)$과 $y$축 위의 점 $(0,\\ -8)$을 찍고 직선으로 이으면 판서의 그래프가 돼. $y=2x$처럼 두 절편이 모두 $0$이면 두 점이 원점 하나로 겹쳐서 직선을 정하지 못해.\n\n$y$절편이 음수라도 그래프가 $x$축 아래에만 있는 것은 아니야. $x=5$이면 $y=2$라서 $x$축보다 위쪽을 지나."
+        },
+        {
+          "kind": "board",
+          "blockId": "l20",
+          "lessonTitle": "$x$절편과 $y$절편",
+          "covers": [],
+          "markdown": "**그래프와 두 축으로 둘러싸인 넓이**\n\n$y=2x-8$의 그래프와 두 좌표축으로 둘러싸인 삼각형 $OAB$",
+          "figure": "f3"
+        },
+        {
+          "kind": "say",
+          "blockId": "l21",
+          "lessonTitle": "$x$절편과 $y$절편",
+          "covers": [
+            "m2-04-02-c8",
+            "m2-04-02-a3",
+            "m2-04-02-xc16",
+            "m2-04-02-xo26",
+            "m2-04-02-xo19"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "이 그래프와 두 좌표축으로 둘러싸인 삼각형 $OAB$의 넓이를 구해 보자. $O$는 원점이야. 두 절편을 그대로 곱하면 $4\\times(-8)=-32$로 음수가 나와. 넓이는 길이로 구해야 해.\n\n그림의 직각삼각형 $OAB$에서 두 직각변의 길이는 두 절편의 절댓값 $4$와 $8$이야. 두 축이 직각으로 만나서 절편이 곧 직각변이 되는 거지. 절편을 그냥 곱하는 게 아니라 절댓값끼리 곱해서 절반을 해. 두 절편이 모두 $0$이 아니어야 이런 삼각형이 생겨."
+        },
+        {
+          "kind": "math",
+          "blockId": "l22",
+          "lessonTitle": "$x$절편과 $y$절편",
+          "covers": [],
+          "lines": [
+            "$\\frac{1}{2}\\times4\\times8=16$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l23",
+          "lessonTitle": "$x$절편과 $y$절편",
+          "covers": [],
+          "role": "teacher",
+          "expression": "question",
+          "markdown": "마지막으로, $y=2x-8$의 그래프를 $y$축을 따라 $12$만큼 평행이동한 그래프의 $x$절편과 $y$절편을 구해 볼래? $x$절편도 $12$만큼 바뀔까?",
+          "purpose": "check-question"
+        },
+        {
+          "kind": "say",
+          "blockId": "l24",
+          "lessonTitle": "$x$절편과 $y$절편",
+          "covers": [
+            "m2-04-02-xc20",
+            "m2-04-02-xo17",
+            "m2-04-02-xo25"
+          ],
+          "role": "student1",
+          "expression": "aha",
+          "markdown": "상수항에 $12$를 더하면 $y=2x+4$예요. $y$절편은 $4$이고, $0=2x+4$에서 $x$절편은 $-2$예요. $x$절편은 $4$에서 $-2$로 바뀌어서 $12$만큼 바뀌지 않아요.",
+          "purpose": "check-answer"
+        }
+      ]
     }
   }
 }
