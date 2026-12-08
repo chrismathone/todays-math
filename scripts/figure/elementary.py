@@ -3528,7 +3528,8 @@ def _vessel_row(spec: Mapping[str, Any]) -> str:
     For round vessels, give all items {shape:"cylinder"|"invertedCone",r,h,level?}.
     Cylinder options include sphere (radius of the submerged ball), overflow:true (spout
     and receiving cup), comparisonSphere (a dashed adjacent circle matching the cylinder),
-    and divisions (2–8 equal height intervals). connector:"pour" draws a curved arrow;
+    and divisions (2–8 equal height intervals). levelAtDivision selects an interior division
+    instead of level and links the waterline to the selected tick. connector:"pour" draws a curved arrow;
     connector:"arrow" draws a straight arrow. rimGuide uses matching vessel heights.
     """
     items = spec["items"]

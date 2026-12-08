@@ -253,6 +253,12 @@ FigureSpec v2의 `segments` 객체에서 `emphasis:1`·`2`로 선분별 교재 �
 가라앉은 공의 반지름, `overflow:true`는 공이 완전히 잠긴 통의 주둥이와 받는 그릇이다.
 `comparisonSphere`의 옅은 점선 원은 원기둥과 같은 폭과 높이인지 검증한다.
 
+가까운 반지름 라벨은 `radiusLabel:"near"`로 고른다. 원뿔대의 `cutDimensions:"parallel"`은
+높이와 모선 치수선을 각각 잰 선분과 나란히 놓는다. `axialAngle`은 가로 단면의 반지름
+방향을 회전축 둘레로 돌려 축 단면을 입체 윤곽에서 구분한다. `equalPanels:true`는 칸 중심
+사이의 간격을 같게 하며, `revolvePlan.arrowPosition:"above"`는 화살표를 평면도형 위에
+둔다. `levelAtDivision`은 `level` 대신 등분 눈금의 번호를 받아 수면과 해당 눈금을 잇는다.
+
 ### 안 만든 kind — **왜 안 만들었는지**를 적어 둔다 (물결 5E, 2026-08-24)
 
 > 안 쓰는 kind 는 빚이다. 그런데 「없다」만 적어 두면 다음 사람이 같은 조사를 다시 한다.

@@ -5171,7 +5171,7 @@ def _solid_row(spec: Mapping[str, Any]) -> str:
     A panel may overlay a sphere and a transparent cylinder with matching dimensions.
     Sections, fills and selected dimensions belong to each item. heightGuides links the
     centers of the top and bottom levels for equal-height solids. align is floor (default)
-    or center, and maxWidth is 240–480.
+    or center, equalPanels spaces panel axes evenly, and maxWidth is 240–480.
     See the figure-engine guide for the options accepted by each solid type.
     """
     from elem_solids import render_row
@@ -5235,7 +5235,7 @@ ADV_OPTIONAL: dict[str, frozenset[str]] = {
     "rotateFlip": frozenset({"n", "showAfter"}),
     "symmetry": frozenset({"n", "cells", "motif"}),
     "stackCubes": frozenset({"views"}),
-    "solidRow": frozenset({"heightGuides", "maxWidth", "align"}),
+    "solidRow": frozenset({"heightGuides", "maxWidth", "align", "equalPanels"}),
     "netCylinder": frozenset({"pi", "layout", "view"}),
     "areaPoly": frozenset({"top", "d2"}),
     "cylinder": frozenset({"view"}),

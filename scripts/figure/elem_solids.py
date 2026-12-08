@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import math
 
+from core.figure_svg import dim_label
 from elementary import (
     INK, _arrow_right, _body_bbox, _length_mark, _n, _right_mark,
     _seg, _shift_body, _svg, _tape_list, _tape_object, _text, _text_extent,
@@ -64,8 +65,8 @@ def _label(x, y, text, *, size=13):
     return _text(x, y, text, size=size, weight="400")
 
 
-def _dimension(a, b, value, toward, offset=12):
-    return _length_mark(*a, *b, f"{_n(value)} cm", off=_off_towards(a, b, toward, offset), fs=12)
+def _dimension(a, b, value, toward, offset=12, t=0.5):
+    return _length_mark(*a, *b, f"{_n(value)} cm", off=_off_towards(a, b, toward, offset), fs=12, t=t)
 
 
 @dataclass(frozen=True)
@@ -117,7 +118,7 @@ def _side(left, right, tangent):
             + " L " + _pt(right.point(opposite)) + right.arc(opposite, 360 + tangent) + " Z")
 
 
-def _shell(lower, upper, *, fill="none", topFill="none", width=SOLID_SW, hidden_top=False, inside=""):
+def _shell(lower, upper, *, fill="none", topFill="none", width=SOLID_SW, hidden_top=False, inside="", under_edges=""):
     tangent = _tangent(lower, upper)
     parts = []
     if fill != "none":
@@ -125,22 +126,33 @@ def _shell(lower, upper, *, fill="none", topFill="none", width=SOLID_SW, hidden_
     if topFill != "none" and upper.r:
         parts.append(_path(upper.disk(), width=0, fill=topFill))
     back, front = lower.halves(width, tangent)
-    parts.extend((back, inside, front))
+    parts.extend((under_edges, back, inside, front))
     for angle in (tangent, 180 - tangent):
         parts.append(_seg(lower.point(angle), upper.point(angle), sw=width))
     parts.append(upper.outline(full=not hidden_top, width=width))
     return "".join(parts)
 
 
-def _radius_mark(rim, value, *, center=False, dashed=False, label=True, above=True):
+def _radius_mark(rim, value, *, center=False, dashed=False, label=True, above=True, near=False):
     a, b = (0, rim.y), (rim.r, rim.y)
-    parts = [_seg(a, b, sw=0.9, dash=HIDDEN_DASH if dashed else None)]
+    parts = [_seg(a, b, sw=1.05 if near else 0.9, dash=HIDDEN_DASH if dashed else None)]
     if center:
         parts.append(_dot(*a))
-    if label:
+    if label and near:
+        # Use the same halo and text clearance as a measured edge, without a second line.
+        fs = max(7.5, min(11, rim.r / 3.05))
+        parts.append(dim_label(*a, *b, -8 if above else 8, f"{_n(value)} cm", fs=fs, t=0.47))
+    elif label:
         offset = max(10, rim.r * rim.ratio + 8) if rim.ratio < 0.5 else 10
         parts.append(_label(rim.r / 2, rim.y + (-offset if above else offset), f"{_n(value)} cm", size=12))
     return "".join(parts)
+
+
+def _near_radius(spec):
+    value = spec.get("radiusLabel", "outside")
+    if value not in ("outside", "near"):
+        raise ValueError("radiusLabel must be outside or near.")
+    return value == "near"
 
 
 def _axis(top, floor=0):
@@ -165,11 +177,50 @@ def _sections(spec, u, h, radius_at, *, sphere=False):
     return "".join(parts)
 
 
+def _axial_section(lower, upper, fill, angle, *, behind_shell=False):
+    l0, r0 = lower.point(angle + 180), lower.point(angle)
+    l1, r1 = upper.point(angle + 180), upper.point(angle)
+    shade = _polygon([l0, r0, r1, l1], fill=fill, width=0)
+    rear_edge, front_edge = [l1, l0, r0], [r0, r1, l1]
+    if behind_shell:
+        tangent = _tangent(lower, upper)
+        for ray, edge in ((angle + 180, rear_edge), (angle, front_edge)):
+            if any(abs(math.remainder(ray - side, 360)) < 1e-8 for side in (tangent, 180 - tangent)):
+                del edge[0]  # The shell already draws this side of the plane.
+    rear = _path("M " + " L ".join(map(_pt, rear_edge)), width=0.95, dash=HIDDEN_DASH)
+    front = _path("M " + " L ".join(map(_pt, front_edge)), width=1.15)
+    return (shade, rear + front) if behind_shell else ("", shade + rear + front)
+
+
+def _parallel_cut_dimensions(upper, tip, items, dims, tangent):
+    parts = []
+    heights = [(end, value) for key, end, value, _ in items if key in dims and key.endswith("Height")]
+    if heights:
+        far = max(end.r for end, _ in heights)
+        parts.append(_seg((-far - 8, tip[1]), tip, sw=0.65, dash="2 3"))
+    for end, value in heights:
+        lane = -end.r - 8
+        parts.append(_seg((lane, end.y), (-end.r, end.y), sw=0.65, dash="2 3"))
+        parts.append(_dimension((lane, tip[1]), (lane, end.y), value, (-1, 0), 8))
+    for key, end, value, _ in items:
+        if key in dims and key.endswith("Slant"):
+            # Translate both chord endpoints by the same horizontal amount. This
+            # keeps the measured bracket parallel to the generatrix it identifies.
+            shift = 12 if end is upper else 29
+            x, y = end.point(tangent)
+            parts.append(_seg(tip, (shift, tip[1]), sw=0.65, dash="1 2"))
+            parts.append(_seg((x, y), (x + shift, y), sw=0.65, dash="1 2"))
+            parts.append(_dimension((shift, tip[1]), (x + shift, y), value, (1, -0.2), 7,
+                                    t=0.72 if end is upper else 0.65))
+    return "".join(parts)
+
+
 def _round(spec, u):
     kind = spec["kind"]
     common = {"kind", "r", "h"}
     _tape_object(spec, kind, common, {"topRadius", "removed", "center", "axis", "generator", "sections",
-                 "axialFill", "dimensions", "fill", "topFill", "thin", "rightAngle"})
+                 "axialFill", "axialAngle", "dimensions", "fill", "topFill", "thin", "rightAngle",
+                 "radiusLabel", "cutDimensions"})
     polar = kind == "cone"
     r, h = (_number(spec[key], key) for key in ("r", "h"))
     r2 = _number(spec.get("topRadius", 0), "topRadius", 0, r) if polar else r
@@ -178,19 +229,25 @@ def _round(spec, u):
     removed = _flag(spec, "removed")
     if removed and not (polar and r2):
         raise ValueError("removed requires a nonzero topRadius on a cone.")
+    cut_style = spec.get("cutDimensions", "curved")
+    if cut_style not in ("curved", "parallel") or ("cutDimensions" in spec and not removed):
+        raise ValueError("cutDimensions is curved or parallel and requires a removed cone.")
     allowed = ["radius", "height"] + (["slant"] if polar and not r2 else [])
     if removed:
         allowed += ["topRadius", "fullHeight", "cutHeight", "fullSlant", "cutSlant"]
     dims = _choices(spec.get("dimensions", []), allowed, "dimensions")
     lower, upper = Rim(r * u, 0), Rim(r2 * u, -h * u)
-    parts = [_shell(lower, upper, fill=spec.get("fill", "none"), topFill=spec.get("topFill", "none"),
-                    width=0.95 if _flag(spec, "thin") else SOLID_SW, hidden_top=removed)]
-    parts.append(_sections(spec, u, h, lambda at: r + (r2 - r) * at / h))
+    section_shade, section_outline = "", ""
+    if "axialAngle" in spec and "axialFill" not in spec:
+        raise ValueError("axialAngle requires axialFill.")
     if "axialFill" in spec:
-        l0, r0, l1, r1 = (lower.point(205), lower.point(25), upper.point(205), upper.point(25))
-        parts.append(_polygon([l0, r0, r1, l1], fill=spec["axialFill"], width=0))
-        parts.append(_path("M " + _pt(l1) + " L " + _pt(l0) + " L " + _pt(r0), width=0.95, dash=HIDDEN_DASH))
-        parts.append(_path("M " + _pt(r0) + " L " + _pt(r1) + " L " + _pt(l1), width=1.15))
+        angle = _number(spec.get("axialAngle", 25), "axialAngle", 0, 75)
+        section_shade, section_outline = _axial_section(lower, upper, spec["axialFill"], angle,
+                                                        behind_shell="axialAngle" in spec)
+    parts = [_shell(lower, upper, fill=spec.get("fill", "none"), topFill=spec.get("topFill", "none"),
+                    width=0.95 if _flag(spec, "thin") else SOLID_SW, hidden_top=removed, under_edges=section_shade)]
+    parts.append(_sections(spec, u, h, lambda at: r + (r2 - r) * at / h))
+    parts.append(section_outline)
     top = upper.y
     if removed:
         full = h * r / (r - r2)
@@ -199,9 +256,12 @@ def _round(spec, u):
         tangent = _tangent(upper, Rim(0, top))
         for t in (tangent, 180 - tangent):
             parts.append(_path("M " + _pt(tip) + " L " + _pt(upper.point(t)), width=0.9, ghost=True))
-        for key, end, value, offset in [("fullHeight", lower, full, 33), ("cutHeight", upper, full - h, 13),
+        measures = [("fullHeight", lower, full, 33), ("cutHeight", upper, full - h, 13),
                                         ("fullSlant", lower, math.hypot(full, r), 27),
-                                        ("cutSlant", upper, math.hypot(full - h, r2), 12)]:
+                                        ("cutSlant", upper, math.hypot(full - h, r2), 12)]
+        if cut_style == "parallel":
+            parts.append(_parallel_cut_dimensions(upper, tip, measures, dims, tangent))
+        for key, end, value, offset in measures if cut_style == "curved" else ():
             if key not in dims:
                 continue
             if key.endswith("Height"):
@@ -228,12 +288,13 @@ def _round(spec, u):
         tangent = _tangent(lower, upper)
         parts.append(_dimension((0, upper.y), lower.point(tangent), math.hypot(r, h), (1, -0.2)))
     if "radius" in dims:
+        near_radius = _near_radius(spec)
         parts.append(_radius_mark(lower if polar else upper, r, center=_flag(spec, "center"),
-                                  dashed=polar, above=not polar))
+                                  dashed=polar, above=near_radius or not polar, near=near_radius))
     elif _flag(spec, "center"):
         parts.append(_dot(0, lower.y if polar else upper.y))
     if "topRadius" in dims:
-        parts.append(_radius_mark(upper, r2, dashed=True, above=False))
+        parts.append(_radius_mark(upper, r2, dashed=True, above=False, near=_near_radius(spec)))
     if _flag(spec, "rightAngle"):
         parts.append(_right_mark((0, 0), (0, top), (lower.r, 0), size=5))
     return "".join(parts)
@@ -242,7 +303,7 @@ def _round(spec, u):
 def _ball(spec, u):
     kind = spec["kind"]
     _tape_object(spec, kind, {"kind", "r"}, {"hemisphere", "fill", "topFill", "sections", "dimensions",
-                 "center", "centerLabel", "axis"})
+                 "center", "centerLabel", "axis", "radiusLabel"})
     r = _number(spec["r"], "r")
     half = _flag(spec, "hemisphere")
     h, R = (r if half else 2 * r), r * u
@@ -264,7 +325,7 @@ def _ball(spec, u):
         parts.append(_axis(-h * u))
     center = _flag(spec, "center")
     if "radius" in _choices(spec.get("dimensions", []), ["radius"], "dimensions"):
-        parts.append(_radius_mark(rim, r, center=center))
+        parts.append(_radius_mark(rim, r, center=center, near=_near_radius(spec)))
     elif center:
         parts.append(_dot(0, -R))
     if "centerLabel" in spec:
@@ -368,7 +429,10 @@ def _net(spec, u):
 
 
 def _revolution(spec, u):
-    _tape_object(spec, "revolvePlan", {"kind", "pieces"}, {"generator"})
+    _tape_object(spec, "revolvePlan", {"kind", "pieces"}, {"generator", "arrowPosition"})
+    position = spec.get("arrowPosition", "side")
+    if position not in ("side", "above"):
+        raise ValueError("arrowPosition must be side or above.")
     piece, = _tape_list(spec["pieces"], "pieces", 1, 1)
     if not isinstance(piece, dict):
         raise ValueError("A revolution pair requires a single profile object.")
@@ -397,19 +461,27 @@ def _revolution(spec, u):
     if shape != "semicircle":
         plan += _right_mark((0, floor), (0, floor - height * u), (r * u, floor), size=5)
     plan += _shift_body(_axis(-height * u), 0, floor)
-    arrow_y = floor - height * u + 8
+    arrow_y = floor - height * u + (-8 if position == "above" else 8)
     plan += _path(f"M -8 {_n(arrow_y)} A 8 3 0 1 1 7 {_n(arrow_y + 2)}", width=0.9)
     plan += f'<polygon points="7,{_n(arrow_y + 2)} 2.5,{_n(arrow_y + 4)} 4,{_n(arrow_y - 0.7)}" fill="{INK}"/>'
     return body + plan
 
 
 def _vessel(spec, u):
-    _tape_object(spec, "vessel", {"kind", "shape", "r", "h"}, {"level", "divisions", "sphere", "comparisonSphere", "overflow"})
+    _tape_object(spec, "vessel", {"kind", "shape", "r", "h"},
+                 {"level", "divisions", "levelAtDivision", "sphere", "comparisonSphere", "overflow"})
     r, h = (_number(spec[key], key) for key in ("r", "h"))
     if spec["shape"] not in ("cylinder", "invertedCone"):
         raise ValueError("A round vessel must be a cylinder or an invertedCone.")
     cone = spec["shape"] == "invertedCone"
-    level = _number(spec.get("level", 0), "level", 0, 1)
+    steps = spec.get("divisions")
+    if "divisions" in spec and (type(steps) is not int or not 2 <= steps <= 8):
+        raise ValueError("divisions must be an integer in 2–8.")
+    division = spec.get("levelAtDivision")
+    if "levelAtDivision" in spec and ("level" in spec or steps is None or type(division) is not int
+                                      or not 1 <= division < steps):
+        raise ValueError("levelAtDivision must name an interior division instead of level.")
+    level = division / steps if division is not None else _number(spec.get("level", 0), "level", 0, 1)
     sphere = spec.get("sphere")
     overflow = _flag(spec, "overflow")
     if "sphere" in spec:
@@ -450,15 +522,14 @@ def _vessel(spec, u):
         reference *= u
         outline = _path(Rim(reference, -reference, 1).disk(), width=1, dash=HIDDEN_DASH, ghost=True)
         parts.append(_shift_body(outline, -R - reference - 8, 0))
-    if "divisions" in spec:
-        steps = spec["divisions"]
-        if type(steps) is not int or not 2 <= steps <= 8:
-            raise ValueError("divisions must be an integer in 2–8.")
+    if steps is not None:
         x = R + 9
         parts.append(_seg((x, -height), (x, 0), sw=0.9))
         for i in range(steps + 1):
-            y = -height * i / steps
+            y = liquid.y if i == division else -height * i / steps
             parts.append(_seg((x - 3, y), (x + 3, y), sw=0.8))
+        if division is not None:
+            parts.append(_seg((liquid.r, liquid.y), (x - 3, liquid.y), sw=0.9, dash="2 2"))
     return "".join(parts)
 
 
@@ -536,10 +607,15 @@ def render_row(spec, *, connector=None, rimGuide=False):
     gap = 48 if connector else 17
     pad = 9
     available = width - 2 * pad - gap * (len(panels) - 1)
-    u = min(48, available / sum(spans), 170 / max(heights))
+    equal_panels = _flag(spec, "equalPanels")
+    panel_span = len(spans) * max(spans) if equal_panels else sum(spans)
+    u = min(48, available / panel_span, 170 / max(heights))
     for _ in range(12):
         bodies = ["".join(_DRAW[item["kind"]](item, u) for item in panel["items"]) for panel in panels]
         bounds = list(map(_bounds, bodies))
+        if equal_panels:
+            half = max(max(-left, right) for left, _, right, _ in bounds)
+            bounds = [(-half, top, half, bottom) for _, top, _, bottom in bounds]
         occupied = sum(b[2] - b[0] for b in bounds)
         if occupied <= available + 0.05:
             break
