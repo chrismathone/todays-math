@@ -1012,6 +1012,18 @@
       ],
       "help": ""
     },
+    "dotPlot": {
+      "required": [
+        "axisMax",
+        "axisMin",
+        "axisStep",
+        "rows"
+      ],
+      "optional": [
+        "axisLabelStep"
+      ],
+      "help": "공통 축척의 가로 수직선 1~3줄. rows 는 [{label, values:[수, ...]}].\n\naxisMin~axisMax 를 axisStep 간격으로 긋고, axisMin 에서 시작해 axisLabelStep\n간격으로 숫자를 적는다. axisLabelStep 은 axisStep 의 양의 정수배(기본은 axisStep).\n같은 줄의 같은 값은 점을 위로 쌓는다. 점 위에는 숫자 라벨을 쓰지 않는다."
+    },
     "boxPlot": {
       "required": [
         "axisMax",
@@ -1020,11 +1032,14 @@
         "values"
       ],
       "optional": [
+        "axisLabelStep",
         "label",
+        "maxWidth",
         "series2",
-        "xLabel"
+        "xLabel",
+        "xLabelPosition"
       ],
-      "help": ""
+      "help": "values 는 [최솟값, 제1사분위수, 중앙값, 제3사분위수, 최댓값].\n\nlabel 은 왼쪽 집단 이름이다. series2: {values, label} 을 쓰면 두 집단에 모두 이름이 필요하다.\naxisStep 은 눈금 간격이다. axisLabelStep 에 axisStep 의 양의 정수배를 주면 axisMin 부터\n그 간격에만 숫자를 붙인다. xLabelPosition: \"below\" 는 xLabel 을 축 아래에 놓는다(기본 \"right\").\nmaxWidth 는 그림 폭(240~480 정수, 기본 240)이다."
     },
     "scatterPlot": {
       "required": [
