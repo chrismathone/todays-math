@@ -67,6 +67,37 @@ describe("StudioAiQueue — 먼저 세우기", () => {
     expect(peak).toBe(2);
   });
 
+  it("앞에 세운 일이 여럿이면 세운 차례대로 — 문항 여럿을 한꺼번에 앞에 세워도 뒤집히지 않는다(2026-12-08)", async () => {
+    // 원장님이 해설 생성 중에 누른 «전체 디지털화» — 읽을 문항 여럿을 해설 대기열 앞에 세운다. 목록 차례 그대로 읽는다.
+    const queue = new StudioAiQueue(1);
+    const signal = new AbortController().signal;
+    const started: string[] = [];
+    const g = gate();
+    const job = (name: string, wait?: Promise<void>) => async () => {
+      started.push(name);
+      await wait;
+    };
+    const all = [
+      queue.enqueue(signal, job("해설1", g.wait)),
+      queue.enqueue(signal, job("해설2")),
+      queue.enqueue(signal, job("해설3")),
+      queue.enqueue(signal, job("읽기5"), true),
+      queue.enqueue(signal, job("읽기9"), true),
+      queue.enqueue(signal, job("읽기12"), true),
+    ];
+    await tick();
+    g.open();
+    await Promise.all(all);
+    expect(started).toEqual([
+      "해설1",
+      "읽기5",
+      "읽기9",
+      "읽기12",
+      "해설2",
+      "해설3",
+    ]);
+  });
+
   it("전제 — 그냥 세우면 차례대로다", async () => {
     const queue = new StudioAiQueue(1);
     const signal = new AbortController().signal;

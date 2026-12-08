@@ -29,6 +29,17 @@ import StudioQueueStatus from "./StudioQueueStatus";
 import { summarizePageWarnings } from "./pageWarningSummary";
 import StudioProgressStrip from "./StudioProgressStrip";
 import { studioCropWorkKind, studioWorkName } from "./studioWorkNames";
+import {
+  STUDIO_NO_AI_REASON,
+  studioAddReason,
+  studioCartToggleReason,
+  studioDigitizeReason,
+  studioExportReason,
+  studioRecognizeAllReason,
+  studioRecognizePageReason,
+  studioSolveAllReason,
+  type StudioComposeState,
+} from "./studioButtonReasons";
 import { applyStudioCropEdit, studioCropStatusOnly } from "./studioCropEdit";
 import { retainStudioFigures } from "./studioFigureReferences";
 import StudioFigureFailures, {
@@ -177,6 +188,7 @@ import {
   studioCropDigitized,
   studioDeleteWarning,
   studioFigureLabel,
+  studioCropNumber,
   studioFigureOwner,
   studioFigureProgressDetail,
   studioPixelRect,
@@ -1377,11 +1389,12 @@ export default function StudioView({
       }
       if (!englishStitched(crop) || studioAi.isCropBusy(id)) continue;
       englishReadsWaiting.current.delete(id);
-      if (mode === "retry") void studioAi.retryCrop(id, "ocr");
+      if (mode === "retry") void studioAi.retryCrop(id, "ocr", { first: true });
       else ready.set(mode, [...(ready.get(mode) ?? []), id]);
     }
+    // 원장님이 누른 읽기 — 기다리는 해설 앞에 선다(`requestEnglishReads`)
     for (const [mode, ids] of ready)
-      void studioAi.processCrops("ocr", ids, mode);
+      void studioAi.processCrops("ocr", ids, mode, { first: true });
     if (!englishReadsArmed.current) return;
     const targets = studioEnglishReadTargets(crops, englishWork.heads).filter(
       (crop) =>
@@ -1453,6 +1466,8 @@ export default function StudioView({
   /**
    * 원장님이 누른 읽기 — 이어 붙이기가 끝난 문항은 바로, 아니면 끝나기를 기다렸다가(`englishReadsWaiting`) 보낸다.
    * `mode` 를 안 주면 카드의 뜻: 다 읽은 문항이면 머리까지 처음부터(force), 아니면 손으로 고친 칸도 다시(explicit).
+   * 기다리는 해설 앞에 선다(`first` — 2026-12-08 원장님 «전체 디지털화 — 눌러도 아무 일이 없다»: 해설 생성 중에 누르면
+   * 같은 대기열의 해설이 다 끝난 뒤에야 읽었다). 읽기는 해설의 재료다.
    */
   function requestEnglishReads(
     ids: readonly string[],
@@ -1468,11 +1483,12 @@ export default function StudioView({
           ? "force"
           : "explicit");
       if (!englishStitched(crop)) englishReadsWaiting.current.set(id, next);
-      else if (next === "retry") void studioAi.retryCrop(id, "ocr");
+      else if (next === "retry")
+        void studioAi.retryCrop(id, "ocr", { first: true });
       else now.set(next, [...(now.get(next) ?? []), id]);
     }
     for (const [next, list] of now)
-      void studioAi.processCrops("ocr", list, next);
+      void studioAi.processCrops("ocr", list, next, { first: true });
   }
   /** 머리 이름표 «[3~4]» — 머리의 첫 영역이 범위를 안다. */
   const englishHeadLabel = (key: string) => {
@@ -3657,9 +3673,12 @@ export default function StudioView({
           : crop,
       ),
     );
+    // 원장님이 누른 읽기 — 기다리는 해설 앞에 선다(영어 `requestEnglishReads` 와 같다)
     void studioAi.processCrops(
       "ocr",
       crops.filter((crop) => !crop.content.trim()).map((crop) => crop.id),
+      undefined,
+      { first: true },
     );
     void studioAi.figureAi.run(
       crops.filter((crop) => crop.content.trim()).map((crop) => crop.id),
@@ -3701,6 +3720,10 @@ export default function StudioView({
   const englishReadTargets = english
     ? studioEnglishReadTargets(crops, englishWork.heads)
     : [];
+  /** «전체 디지털화»가 실제로 보낼 것 — 이미 작업이 도는(대기 · 진행) 문항은 뺀다 */
+  const englishDigitizeIdle = englishReadTargets.filter(
+    (crop) => !studioAi.isCropBusy(crop.id),
+  );
   // 영어판은 «지금 조각을 다 읽은 문항» 수(머리 포함) — 수학의 디지털화 셈과 같은 자리
   const digitalCount = english
     ? crops.filter(
@@ -3725,6 +3748,68 @@ export default function StudioView({
           !crop.reviewed &&
           Boolean(crop.content.trim()),
       );
+  /*
+   * 꺼진 단추의 까닭(원장님 2026-12-08 «담고 내보내기가 꺼져 있었는데 마우스를 올려도 이유가 안 나왔다 … 이런 걸 알 수
+   * 있도록») — 꺼진 단추의 `title` 에 한 문장. 조건 → 문장은 `studioButtonReasons.ts` 한 곳에서 짓는다(수학 · 영어 같다).
+   */
+  const noAi = studioAi.available
+    ? null
+    : studioAi.unavailableReason || STUDIO_NO_AI_REASON;
+  /** 지금 도는 작업 — `studioAi.running` 과 같은 것을 단계마다 가른다(아래 줄 «담기» · «내보내기»가 기다리는 것) */
+  const runningWork = {
+    pages: studioAi.pageProgress.queued + studioAi.pageProgress.running > 0,
+    ocr: (studioAi.cropJobs ?? []).some(
+      (job) =>
+        job.action === "ocr" && ["queued", "running"].includes(job.state),
+    ),
+    figures: (studioAi.cropJobs ?? []).some(
+      (job) =>
+        job.action === "figures" && ["queued", "running"].includes(job.state),
+    ),
+    svg: Boolean(studioAi.figureAi?.running),
+    solution: (studioAi.cropJobs ?? []).some(
+      (job) =>
+        job.action === "solution" && ["queued", "running"].includes(job.state),
+    ),
+  };
+  /*
+   * «전체 해설 생성»이 실제로 보낼 것 — 이미 해설을 만드는 중(대기 · 진행)인 문항은 뺀다. 대상이 다 줄에 섰으면 단추를
+   * 끈다(전에는 켜진 채 눌러도 같은 작업을 돌려받아 아무 일이 없었다 · 원장님 2026-12-08 «전체 디지털화»와 같은 자리).
+   */
+  const solutionIdle = solutionTargets.filter(
+    (crop) => !studioAi.isCropBusy(crop.id, "solution"),
+  );
+  // 대상이 없을 때 까닭을 가르는 셈 — 해설이 없는 문항, 그 가운데 검수 전인데 재료(본문 · 읽은 칸)가 아직 없는 문항
+  const unsolved = crops.filter((crop) =>
+    english
+      ? Boolean(crop.english) && !studioEnglishSolved(crop)
+      : !crop.solution.trim(),
+  );
+  /** 아래 줄 «N문항 담기» · «담고 내보내기»의 꺼진 까닭이 보는 것 — `compositionBlocked` 와 같은 조건을 가른다 */
+  const composeState: StudioComposeState = {
+    restoreFailed: sessionSave === "복원 실패",
+    loading: busy,
+    running: runningWork,
+    crops: crops.length,
+    pending: pendingCount,
+    picked: cart.picked.length,
+    removed: crops.some((crop) => cartState(crop) === "removed"),
+  };
+  const englishDigitizeReason = studioDigitizeReason({
+    noAi,
+    targets: englishReadTargets.length,
+    idle: englishDigitizeIdle.length,
+    empty: "읽을 문항이 없습니다.",
+  });
+  const solveAllReason = studioSolveAllReason({
+    noAi,
+    targets: solutionTargets.length,
+    idle: solutionIdle.length,
+    unsolved: unsolved.length,
+    unready: unsolved.filter(
+      (crop) => !crop.reviewed && !solutionTargets.includes(crop),
+    ).length,
+  });
   // 다음 단계로 넘어가기 전에 남은 일. 실패·취소는 studioAi.running 에 없으므로 여기서 멈추지 않는다.
   const busyPages =
     studioAi.pageProgress.queued + studioAi.pageProgress.running;
@@ -3779,14 +3864,14 @@ export default function StudioView({
       >
         이전 쪽
       </button>
-      <label>
+      <label className={styles.navPick}>
         <span className={styles.srOnly}>페이지</span>
         {/*
           고른 줄은 «3 / 8» — 새 쪽 번호 하나다(원장님 2026-12-08 «그냥 3/8 이렇게 … 어차피 파일 이름이 있어»).
           원본 파일이 둘 이상일 때만 펼친 목록에서 묶음 머리가 «어느 파일 몇 쪽»을 말한다(`studioPageChoices`).
         */}
         <select
-          className={styles.pageSelect}
+          className={styles.navSelect}
           aria-label="페이지 선택"
           title={
             pageChoiceRuns
@@ -3867,14 +3952,12 @@ export default function StudioView({
     <button
       type="button"
       className={styles.secondaryButton}
-      disabled={!studioAi.available || !solutionTargets.length}
-      title={
-        solutionTargets.length ? undefined : "해설이 없는 문항이 없습니다."
-      }
+      disabled={Boolean(solveAllReason)}
+      title={solveAllReason ?? undefined}
       onClick={() =>
         void studioAi.processCrops(
           "solution",
-          solutionTargets.map((crop) => crop.id),
+          solutionIdle.map((crop) => crop.id),
         )
       }
     >
@@ -3889,7 +3972,15 @@ export default function StudioView({
         disabled={
           !pageReady || !studioAi.available || sourceRecognizing || busy
         }
-        title="전체 페이지를 대기열에 넣어 최대 2쪽씩 인식합니다. 기존 영역은 유지합니다."
+        title={
+          studioRecognizeAllReason({
+            noAi,
+            loading: busy,
+            recognizing: sourceRecognizing,
+            pageReady,
+          }) ??
+          "전체 페이지를 대기열에 넣어 최대 2쪽씩 인식합니다. 기존 영역은 유지합니다."
+        }
         aria-busy={sourceRecognizing}
         onClick={() => recognizeSource()}
       >
@@ -3901,6 +3992,13 @@ export default function StudioView({
           className={styles.secondaryButton}
           aria-label={`현재 ${pageNumber}쪽만 다시 인식`}
           disabled={!pageReady || recognizingPage || !studioAi.available}
+          title={
+            studioRecognizePageReason({
+              noAi,
+              recognizing: recognizingPage,
+              pageReady,
+            }) ?? undefined
+          }
           onClick={() => recognizeSource(false)}
         >
           이 쪽 다시 인식
@@ -3908,16 +4006,18 @@ export default function StudioView({
       ) : null}
       {step === "review" && english ? (
         // 영어판 — 수학 «전체 디지털화» · «전체 해설 생성» 자리. 안 읽었거나 다시 읽기가 필요한 문항만 읽는다(머리는 한 번).
+        // 쓰임(2026-12-08 확인): 읽기는 쪽 인식이 끝나면 저절로 돌고 문항마다 한 번만 시도한다(`englishReadsTried`) —
+        // 이 단추는 그 뒤에 남은 것(실패 · 취소 · 읽는 사이 고쳐 버린 결과 · 되살린 작업의 안 읽은 문항)을 한꺼번에 읽는다.
+        // 대상이 다 이미 도는 중이면 끈다 — 눌러도 보낼 것이 없다(원장님 «눌러도 아무 일이 없다»).
         <>
           <button
             type="button"
             className={styles.secondaryButton}
-            disabled={!studioAi.available || !englishReadTargets.length}
+            disabled={Boolean(englishDigitizeReason)}
+            title={englishDigitizeReason ?? undefined}
             onClick={() =>
               requestEnglishReads(
-                englishReadTargets
-                  .filter((crop) => !studioAi.isCropBusy(crop.id))
-                  .map((crop) => crop.id),
+                englishDigitizeIdle.map((crop) => crop.id),
                 "auto",
               )
             }
@@ -3932,6 +4032,14 @@ export default function StudioView({
             type="button"
             className={styles.secondaryButton}
             disabled={!studioAi.available || !crops.length}
+            title={
+              studioDigitizeReason({
+                noAi,
+                targets: crops.length,
+                idle: crops.length,
+                empty: "자른 문제가 없습니다.",
+              }) ?? undefined
+            }
             onClick={digitizeAll}
           >
             전체 디지털화
@@ -3954,9 +4062,34 @@ export default function StudioView({
       >
         이전 문제
       </button>
-      <strong>
-        문제 {activeCropIndex + 1} <span>/ {crops.length}</span>
-      </strong>
+      {/*
+        문제 고르기 — 쪽 고르기와 같은 꼴 · 같은 클래스(원장님 2026-12-08 «쪽수도 쪽수지만 문제도 드랍다운으로 이동할 수
+        있게»). 이름은 카드 제목과 같다(수학 «문제 {인쇄 번호}» · 영어 `studioEnglishTitle`). 고르면 «이전 문제 · 다음
+        문제»와 같은 `selectCrop`. 긴 목록 고르기의 공용 부품은 «고르기 창»(CLAUDE.md 11)이지만 원장님이 «드롭다운»을
+        집으셨고 바로 옆 쪽 고르기가 드롭다운이라 그 꼴을 같이 쓴다.
+      */}
+      <label className={styles.navPick}>
+        <span className={styles.srOnly}>문제</span>
+        <select
+          className={styles.navSelect}
+          aria-label="문제 선택"
+          value={activeCropIndex}
+          disabled={recognizingPage}
+          onChange={(event) => {
+            const crop = crops[Number(event.target.value)];
+            if (crop) selectCrop(crop.id);
+          }}
+        >
+          {crops.map((crop, index) => (
+            <option key={crop.id} value={index}>
+              {crop.english
+                ? studioEnglishTitle(crop.english)
+                : `문제 ${studioCropNumber(crop, index + 1)}`}
+            </option>
+          ))}
+        </select>
+        <span>/ {crops.length}</span>
+      </label>
       <button
         type="button"
         className={styles.secondaryButton}
@@ -4633,19 +4766,25 @@ export default function StudioView({
                 jobs={studioAi.cropJobs ?? []}
                 figureJobs={figureJobs}
                 available={studioAi.available}
+                unavailableReason={noAi ?? undefined}
                 // 영어 카드를 고르면 그 쪽에 머문다 — 쪽을 넘는 문항이 시작하는 쪽으로 옮기지 않는다(②의 리드 검토 A 와 같다)
                 onSelect={english ? setActiveCropId : selectCrop}
                 onUpdate={updateCropById}
+                // 카드에서 누른 읽기는 기다리는 해설 앞에 선다(`requestEnglishReads` · `digitizeAll` 과 같다)
                 onRun={(action, ids) =>
                   english && action === "ocr"
                     ? requestEnglishReads(ids)
-                    : void studioAi.processCrops(action, ids)
+                    : void studioAi.processCrops(action, ids, undefined, {
+                        first: action === "ocr",
+                      })
                 }
                 onCancel={(id, action) => studioAi.cancelCropJob(id, action)}
                 onRetry={(id, action) =>
                   english && action === "ocr"
                     ? requestEnglishReads([id], "retry")
-                    : void studioAi.retryCrop(id, action)
+                    : void studioAi.retryCrop(id, action, {
+                        first: action === "ocr",
+                      })
                 }
                 onCrop={(crop, figure) => {
                   if (crop) selectCrop(crop.id);
@@ -5647,6 +5786,12 @@ export default function StudioView({
                 aria-expanded={cartOpen}
                 aria-controls={cartPanelId}
                 disabled={!cart.picked.length && !cart.removed.length}
+                title={
+                  studioCartToggleReason({
+                    picked: cart.picked.length,
+                    removed: cart.removed.length,
+                  }) ?? undefined
+                }
                 onClick={() => setCartOpen((value) => !value)}
               >
                 담은 문항 <b>{cart.picked.length}</b>{" "}
@@ -5656,6 +5801,7 @@ export default function StudioView({
                 type="button"
                 className={styles.secondaryButton}
                 disabled={!pendingCount || compositionBlocked}
+                title={studioAddReason(composeState) ?? undefined}
                 onClick={() => addProblems()}
               >
                 <Icon name="plus" />
@@ -5670,9 +5816,10 @@ export default function StudioView({
                     !(cart.picked.length + pendingCount) || compositionBlocked
                   }
                   title={
-                    pendingCount
+                    studioExportReason(composeState) ??
+                    (pendingCount
                       ? `추출 ${pendingCount}문항을 추가합니다. 현재 시험지 ${cart.picked.length}문항은 유지됩니다.`
-                      : `현재 시험지 ${cart.picked.length}문항을 구성합니다.`
+                      : `현재 시험지 ${cart.picked.length}문항을 구성합니다.`)
                   }
                   onClick={() => addProblems(true)}
                 >

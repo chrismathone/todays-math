@@ -133,6 +133,13 @@ const releaseReads = () => {
   holdReads = false;
   for (const release of heldReads.splice(0)) release();
 };
+/** 해설 요청을 붙잡아 둔다 — 풀면 그때 답한다(해설이 도는 동안 누른 읽기를 재려고) */
+let holdSolutions = false;
+const heldSolutions: (() => void)[] = [];
+/** 붙잡아 둔 해설 가운데 앞의 몇 개만 푼다(없으면 다) */
+const releaseSolutions = (count = Infinity) => {
+  for (const release of heldSolutions.splice(0, count)) release();
+};
 /** 그림 읽기(이어 붙이기)를 붙잡아 둔다 */
 let holdImages = false;
 const heldImages: (() => void)[] = [];
@@ -184,6 +191,8 @@ beforeEach(() => {
   prompt3Now = prompt3;
   headText = null;
   heldReads.length = 0;
+  holdSolutions = false;
+  heldSolutions.length = 0;
   holdImages = false;
   heldImages.length = 0;
   vi.stubGlobal("indexedDB", {});
@@ -228,7 +237,17 @@ beforeEach(() => {
           return pageResponse(
             Number(/page(\d+)$/.exec(String(body.imageDataUrl))?.[1]),
           );
-        if (url === ENGLISH_SOLUTION) return solutionResponse(body);
+        if (url === ENGLISH_SOLUTION) {
+          if (!holdSolutions) return solutionResponse(body);
+          return new Promise<Response>((resolve, reject) => {
+            heldSolutions.push(() => resolve(solutionResponse(body)));
+            init.signal?.addEventListener(
+              "abort",
+              () => reject(new DOMException("취소", "AbortError")),
+              { once: true },
+            );
+          });
+        }
         if (url === ENGLISH_READ) {
           if (
             !(typeof holdReads === "function"
@@ -479,6 +498,29 @@ describe("③ 읽기 — 머리는 한 번, 문항은 본문 조각만", () => {
     goToPage(1);
     expect(await screen.findByText("밑줄이 흐립니다.")).toBeVisible();
     expect(within(card("5")).getByText("인식 확인 필요")).toBeVisible();
+  });
+
+  it("문제 고르기(드롭다운) — 이름은 카드 제목과 같고(«서술형 1»), 고르면 그 문항의 쪽 · 카드로 간다(2026-12-08)", async () => {
+    open();
+    await startExam();
+    await review();
+    await readAll();
+    const problem = screen.getByRole("combobox", { name: "문제 선택" });
+    expect(problem.className).toBe(
+      screen.getByRole("combobox", { name: "페이지 선택" }).className,
+    );
+    expect(
+      within(problem)
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual(
+      LABELS.map((label) => (/^\d+$/.test(label) ? `문제 ${label}` : label)),
+    );
+    fireEvent.change(problem, {
+      target: { value: String(LABELS.indexOf("서술형 1")) },
+    });
+    await waitFor(() => expect(problem).toHaveDisplayValue("서술형 1"));
+    expect(card("서술형 1")).toHaveAttribute("data-selected", "true");
   });
 });
 
@@ -1381,5 +1423,162 @@ describe("읽기 결과는 읽은 조각 지문으로 가린다", () => {
     );
     expect(instructionOf("4")).not.toBe(before);
     expect(instructionOf("4")).toMatch(/^\[머리 \d+\]/);
+  });
+});
+
+/**
+ * 원장님 2026-12-08 — ③ 에서 «전체 해설 생성»이 도는 중(해설 14/27)에 «전체 디지털화»가 켜져 보였는데 눌러도 아무 일이
+ * 없었다. 재현: 읽기 하나가 실패한 채 해설을 돌리면, 누른 읽기는 같은 대기열(동시 2)의 해설 스물여덟 개 뒤에 섰다(카드에만
+ * «문제 인식 대기 중», 위 띠는 «해설»). 그리고 다시 누르면 대상이 이미 줄에 있어 정말로 아무것도 안 했다 — 단추는 켜진 채.
+ */
+describe("«전체 디지털화» — 해설을 만드는 동안(원장님 2026-12-08 «눌러도 아무 일이 없다»)", () => {
+  /** 5번 읽기만 실패시키고 다 읽는다 — «전체 디지털화»가 읽을 것이 5번 하나 남는다 */
+  async function failFiveThenReadAll() {
+    let failFive = true;
+    readRespond = (body) =>
+      body.kind === "question" && body.label === "5" && failFive
+        ? Response.json(
+            {
+              error: "AI 서버가 응답하지 않습니다. 잠시 후 다시 시도해 주세요.",
+            },
+            { status: 503 },
+          )
+        : readResponse(body);
+    await startExam();
+    await review();
+    await readAll();
+    failFive = false;
+  }
+  const digitize = () => screen.getByRole("button", { name: "전체 디지털화" });
+  const solveAll = () => screen.getByRole("button", { name: "전체 해설 생성" });
+
+  it("누른 읽기는 해설 대기열 뒤에 서지 않는다 — 자리가 나면 먼저 읽는다", async () => {
+    open();
+    await failFiveThenReadAll();
+    expect(digitize()).toBeEnabled();
+    holdSolutions = true;
+    fireEvent.click(solveAll());
+    await waitFor(() => expect(heldSolutions).toHaveLength(2));
+    fireEvent.click(digitize());
+    await settle();
+    const before = posts.length;
+    holdSolutions = false;
+    releaseSolutions();
+    await waitFor(() => expect(reads()).toHaveLength(38), { timeout: 8000 });
+    expect(reads()[37]).toMatchObject({ kind: "question", label: "5" });
+    // 앞의 두 자리가 비자마자 읽었다 — 남은 해설 스물여섯 개가 끝나기를 기다리지 않았다
+    const readAt = posts.findIndex(
+      (post, index) => index >= before && post.url === ENGLISH_READ,
+    );
+    expect(
+      posts
+        .slice(before, readAt)
+        .filter((post) => post.url === ENGLISH_SOLUTION).length,
+    ).toBeLessThan(5);
+    goToPage(1);
+    await waitFor(() =>
+      expect(within(card("5")).getByText(/5번 발문/)).toBeVisible(),
+    );
+  });
+
+  it("대상이 다 줄에 섰으면 꺼지고 까닭을 보인다 — «전체 해설 생성»도 같다", async () => {
+    open();
+    await failFiveThenReadAll();
+    holdSolutions = true;
+    fireEvent.click(solveAll());
+    await waitFor(() => expect(heldSolutions).toHaveLength(2));
+    // 해설은 대상 전부가 이미 줄에 섰다 — 또 눌러도 할 일이 없다
+    await waitFor(() => expect(solveAll()).toBeDisabled());
+    expect(solveAll()).toHaveAccessibleDescription("해설 생성 중입니다.");
+    expect(digitize()).toBeEnabled();
+    holdReads = true;
+    fireEvent.click(digitize());
+    await waitFor(() => expect(digitize()).toBeDisabled());
+    expect(digitize()).toHaveAccessibleDescription("문제 인식 중입니다.");
+    holdSolutions = false;
+    releaseSolutions();
+    releaseReads();
+    await waitFor(() => expect(reads()).toHaveLength(38), { timeout: 8000 });
+    // 다 읽었으면 읽을 것이 없다
+    await waitFor(() =>
+      expect(digitize()).toHaveAccessibleDescription("읽을 문항이 없습니다."),
+    );
+  });
+
+  it("«N문항 담기» · «담고 내보내기»는 해설이 끝날 때까지 꺼지고 그 까닭을 보인다", async () => {
+    open();
+    await startExam();
+    await review();
+    await readAll();
+    const add = screen.getByRole("button", { name: "29문항 담기" });
+    expect(add).toBeEnabled();
+    expect(add).not.toHaveAttribute("title");
+    holdSolutions = true;
+    fireEvent.click(solveAll());
+    await waitFor(() => expect(add).toBeDisabled());
+    expect(add).toHaveAccessibleDescription(
+      "해설 생성 중입니다. 끝나면 담을 수 있습니다.",
+    );
+    expect(
+      screen.getByRole("button", { name: /담고 내보내기/ }),
+    ).toHaveAccessibleDescription(
+      "해설 생성 중입니다. 끝나면 내보낼 수 있습니다.",
+    );
+    // 아무것도 안 담았다
+    expect(screen.getByRole("button", { name: /담은 문항 0/ })).toHaveAttribute(
+      "title",
+      "담은 문항이 없습니다.",
+    );
+    // 카드 — 해설을 만드는 문항은 «해설 생성» · «이 문제 검수 완료»가 작업이 끝나기를 기다린다
+    goToPage(0);
+    const one = await screen.findByRole("article", {
+      name: "문제 1 인식 결과",
+    });
+    await waitFor(() =>
+      expect(
+        within(one).getByRole("button", { name: "이 문제 검수 완료" }),
+      ).toBeDisabled(),
+    );
+    expect(
+      within(one).getByRole("button", { name: "이 문제 검수 완료" }),
+    ).toHaveAccessibleDescription(
+      "해설 생성 중입니다. 끝나면 누를 수 있습니다.",
+    );
+    holdSolutions = false;
+    releaseSolutions();
+    await waitFor(() => expect(add).toBeEnabled(), { timeout: 8000 });
+    expect(add).not.toHaveAttribute("title");
+  });
+
+  it("반증 — 읽는 동안 다른 카드에서 같이 쓰는 머리를 고쳐도 «읽을 문항»에 갇히지 않는다", async () => {
+    // 리드가 본 후보(a): 머리 읽기가 «읽은 머리» 표를 «손으로 고쳤으면 덮지 않는다»보다 먼저 적는다. 고친 머리는 지금 조각의
+    // 지문으로 저장돼 «읽음»이라 대상에 남지 않는다 — 단추가 켜진 채 헛도는 길이 아니다.
+    open();
+    await startExam();
+    await review();
+    await readAll();
+    goToPage(0);
+    await screen.findByRole("article", { name: "문제 3 인식 결과" });
+    holdReads = true;
+    fireEvent.click(
+      within(card("3")).getByRole("button", { name: "다시 인식" }),
+    );
+    await waitFor(() => expect(reads()).toHaveLength(38));
+    // 3번이 머리를 읽는 동안 4번 카드에서 같은 머리를 고친다
+    fireEvent.click(
+      within(card("4")).getByRole("button", { name: "내용 수정" }),
+    );
+    fireEvent.change(within(card("4")).getByLabelText("발문 줄"), {
+      target: { value: "손으로 고친 머리" },
+    });
+    fireEvent.click(within(card("4")).getByRole("button", { name: "저장" }));
+    releaseReads();
+    await waitFor(() =>
+      expect(within(card("3")).getByText("인식 완료")).toBeVisible(),
+    );
+    expect(instructionOf("3")).toBe("손으로 고친 머리");
+    expect(within(card("4")).queryByText("다시 읽기 필요")).toBeNull();
+    expect(digitize()).toBeDisabled();
+    expect(digitize()).toHaveAccessibleDescription("읽을 문항이 없습니다.");
   });
 });
