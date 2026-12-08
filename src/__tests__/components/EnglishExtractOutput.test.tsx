@@ -147,6 +147,34 @@ describe("영어 ④ — 수학 ④ 그대로", () => {
     ]);
   });
 
+  it("«문제 배치» 에 «문제 이어 싣기» — 단 사이 구분선 오른쪽에 같은 줄 · 기본 켜짐 · 끄면 옵션으로 알린다", () => {
+    const { onOptionsChange } = open(englishExtractSample(), {
+      print: {
+        ...ENGLISH_EXTRACT_PRINT_DEFAULT,
+        options: { ...ENGLISH_EXTRACT_PRINT_DEFAULT.options, columns: 2 },
+      },
+    });
+    const flow = screen.getByRole("checkbox", { name: "문제 이어 싣기" });
+    const divider = screen.getByRole("checkbox", { name: "단 사이 구분선" });
+    expect(flow).toBeChecked();
+    expect(flow.closest("label")!.parentElement).toBe(
+      divider.closest("label")!.parentElement,
+    );
+    fireEvent.click(flow);
+    expect(onOptionsChange).toHaveBeenCalledWith({ englishFlow: false });
+  });
+
+  it("영어 글 모드 문항이 하나도 없는 지면(그림 모드만)에서는 «문제 이어 싣기» 가 없다", () => {
+    const figureOnly = englishExtractSample().filter(
+      (problem) => problem.englishExtract?.mode === "image",
+    );
+    expect(figureOnly.length).toBeGreaterThan(0);
+    open(figureOnly);
+    expect(
+      screen.queryByRole("checkbox", { name: "문제 이어 싣기" }),
+    ).toBeNull();
+  });
+
   it("문제 순서 칸은 원본 자리 «1쪽 3번»으로, 빼기는 담은 목록의 그 문항을 돌려준다", () => {
     const picked = englishExtractSample();
     const { onRemove, onReorder } = open(picked);

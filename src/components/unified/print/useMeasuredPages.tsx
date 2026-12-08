@@ -8,6 +8,9 @@ import {
 } from "react";
 import { columnContentWidth } from "./geometry";
 import { getFontPack } from "./fontPacks";
+import type { FlowInfo } from "./flowCuts";
+import { measureFlowInfo } from "./flowMeasure";
+import { packFlowing } from "./flowPack";
 import { loadPrintFonts } from "./loadFonts";
 import { packMeasured } from "./pack";
 import type {
@@ -34,6 +37,8 @@ export function useMeasuredPages(
     key: string;
     contentKey: string;
     heights: number[];
+    /** 이어 싣기 문항의 자를 자리(그 밖의 문항 · 이어 싣기를 안 쓰면 `undefined`). */
+    flows: (FlowInfo | undefined)[];
     avail: { first: number; cont: number };
     fontError: boolean;
   } | null>(null);
@@ -46,6 +51,19 @@ export function useMeasuredPages(
   const contentKey = useMemo(
     () => JSON.stringify([problems, options, answer]),
     [problems, options, answer],
+  );
+  // 오늘 영어 «문제 이어 싣기» — 글 모드 문항만 글줄 경계로 잘라 단 · 쪽을 잇는다. 정답 쪽 · 문항 수 지정 배치는 대상이 아니다.
+  // 글 모드 문항 자리를 «1» · 나머지를 «0» 으로 적은 글 — 문자열이라 내용이 같으면 효과가 다시 돌지 않는다.
+  const flowSignature = useMemo(
+    () =>
+      !answer && options.englishFlow !== false && options.layoutMode !== "count"
+        ? problems
+            .map((problem) =>
+              problem.variant.englishExtract?.mode === "text" ? "1" : "0",
+            )
+            .join("")
+        : "",
+    [problems, answer, options.englishFlow, options.layoutMode],
   );
   const font = getFontPack(options.fontPack);
   const fontStyle = useMemo(
@@ -75,12 +93,17 @@ export function useMeasuredPages(
       // The screen measurement host is display:none in print media. Keep the
       // prepared pagination while printing instead of replacing it with zeros.
       if (cancelled || !root || !root.getClientRects().length) return;
-      const heights = Array.from(
+      const items = Array.from(
         root.querySelectorAll<HTMLElement>(
           "[data-measure-items] [data-measure-idx]",
         ),
-        (item) => item.getBoundingClientRect().height,
       );
+      const heights = items.map((item) => item.getBoundingClientRect().height);
+      const flows = flowSignature.includes("1")
+        ? items.map((item, index) =>
+            flowSignature[index] === "1" ? measureFlowInfo(item) : undefined,
+          )
+        : [];
       const availableHeight = (page: "first" | "cont") => {
         const body = root.querySelector<HTMLElement>(
           `[data-measure-probe="${page}"] .measure-body`,
@@ -102,6 +125,7 @@ export function useMeasuredPages(
           key,
           contentKey,
           heights,
+          flows,
           avail: { first, cont },
           fontError,
         };
@@ -147,7 +171,7 @@ export function useMeasuredPages(
       observer?.disconnect();
       cancelAnimationFrame(scheduled);
     };
-  }, [key, contentKey, options.fontPack]);
+  }, [key, contentKey, options.fontPack, flowSignature]);
 
   const ready = measured?.key === key;
   const layoutError =
@@ -155,26 +179,33 @@ export function useMeasuredPages(
   const pages = useMemo(
     () =>
       measured?.contentKey === contentKey && !layoutError
-        ? packMeasured(
-            measured.heights,
-            measured.avail,
-            answer
-              ? {
-                  ...options,
-                  template: "jeongtong",
-                  layoutMode: "spacing",
-                  smartSpacing: false,
-                }
-              : options,
-            problems.flatMap((problem, index) =>
-              index > 0 &&
-              problem.variant.arithmetic?.round !==
-                problems[index - 1].variant.arithmetic?.round
-                ? [index]
-                : [],
-            ),
-            !answer,
-          )
+        ? measured.flows.some(Boolean)
+          ? packFlowing(
+              measured.heights,
+              measured.flows,
+              measured.avail,
+              options,
+            )
+          : packMeasured(
+              measured.heights,
+              measured.avail,
+              answer
+                ? {
+                    ...options,
+                    template: "jeongtong",
+                    layoutMode: "spacing",
+                    smartSpacing: false,
+                  }
+                : options,
+              problems.flatMap((problem, index) =>
+                index > 0 &&
+                problem.variant.arithmetic?.round !==
+                  problems[index - 1].variant.arithmetic?.round
+                  ? [index]
+                  : [],
+              ),
+              !answer,
+            )
         : [],
     [contentKey, layoutError, measured, options, answer, problems],
   );

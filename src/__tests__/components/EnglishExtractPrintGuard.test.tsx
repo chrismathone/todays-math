@@ -1,8 +1,10 @@
 /**
- * 영어 «문제 추출» ④ — 수학 미리보기(`WorksheetPrint`)의 두 가지 영어 규칙(2026-12-08).
+ * 영어 «문제 추출» ④ — 수학 미리보기(`WorksheetPrint`)의 영어 규칙(2026-12-08).
  *  ⑴ 한 쪽(단)에 안 들어가 줄어든 **글 모드** 영어 문항은 출력을 멈춘다 — 오늘 영어 지면 규칙(긴 지문을 읽기 어려운 글자로
  *     조용히 줄이지 않는다 · `EnglishBankPrint`). 그림 모드 문항은 수학처럼 줄여 싣는다(원본 한 장이다).
+ *     이 멈춤은 «문제 이어 싣기»를 **끈** 지면의 규칙이다 — 켜면 글줄 경계에서 잘라 이어 싣는다(⑶).
  *  ⑵ 추출 문항에는 정답이 없다 — 영어 추출 문항만 있는 지면은 «정답 · 해설» 을 켜도 정답 쪽을 만들지 않는다.
+ *  ⑶ «문제 이어 싣기» — 잘려 이어지는 조각은 같은 문항을 두 번 그려 이 단의 몫만 보이게 자른다(`PieceClip`).
  */
 import { render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -21,6 +23,15 @@ const layout = vi.hoisted(() => ({
   scales: [1, 1, 1, 1] as number[],
   answerCalls: [] as number[],
   metas: [] as { title?: string; subject?: string }[],
+  /** 있으면 문제 쪽을 이 쪽 나누기로 돌려준다(이어 싣기 조각 시험). */
+  pages: undefined as
+    | {
+        indices: number[];
+        splitIndex: number;
+        scales: number[];
+        pieces: ({ from: number; to: number; scale: number } | undefined)[];
+      }[]
+    | undefined,
 }));
 vi.mock("@/components/unified/print/useMeasuredPages", () => ({
   useMeasuredPages: (
@@ -33,14 +44,17 @@ vi.mock("@/components/unified/print/useMeasuredPages", () => ({
     if (answers) layout.answerCalls.push(problems.length);
     else layout.metas.push(meta);
     return {
-      pages: problems.length
-        ? [
-            {
-              indices: problems.map((_, index) => index),
-              scales: layout.scales.slice(0, problems.length),
-            },
-          ]
-        : [],
+      pages:
+        layout.pages && !answers
+          ? layout.pages
+          : problems.length
+            ? [
+                {
+                  indices: problems.map((_, index) => index),
+                  scales: layout.scales.slice(0, problems.length),
+                },
+              ]
+            : [],
       ready: true,
       layoutError: false,
       fontError: false,
@@ -66,6 +80,7 @@ vi.mock("@/components/unified/print/useMeasuredAnswerPages", () => ({
 
 beforeEach(() => {
   layout.scales = [1, 1, 1, 1];
+  layout.pages = undefined;
   layout.answerCalls = [];
   layout.metas = [];
   mathAnswers.calls = [];
@@ -105,10 +120,13 @@ function preview(
   return { ready, ...view };
 }
 
-describe("줄어든 영어 글은 출력을 멈춘다", () => {
+/** «문제 이어 싣기» 를 끈 지면 — 지금까지의 동작 */
+const FLOW_OFF = { ...DEFAULT_PRINT_OPTIONS, englishFlow: false };
+
+describe("줄어든 영어 글은 출력을 멈춘다(문제 이어 싣기를 끈 지면)", () => {
   it("글 모드 문항이 줄면 멈추고 1단 · 그림 출력을 안내한다", async () => {
     layout.scales = [1, 0.8, 1, 1];
-    const { ready } = preview();
+    const { ready } = preview(FLOW_OFF);
     expect(
       screen.getByText(
         /한 쪽에 들어가지 않는 영어 지문이 있어 출력을 멈췄습니다/,
@@ -119,10 +137,94 @@ describe("줄어든 영어 글은 출력을 멈춘다", () => {
 
   it("그림 모드 문항(19번)만 줄면 수학처럼 줄여 싣는다", async () => {
     layout.scales = [1, 1, 1, 0.7];
-    const { ready } = preview();
+    const { ready } = preview(FLOW_OFF);
     await waitFor(() => expect(ready).toHaveBeenLastCalledWith(true));
     expect(screen.queryByText(/출력을 멈췄습니다/)).toBeNull();
     expect(screen.getByText(/해당 문제만 축소했습니다/)).toBeInTheDocument();
+  });
+});
+
+describe("문제 이어 싣기 — 잘려 이어지는 조각", () => {
+  const two = { ...DEFAULT_PRINT_OPTIONS, columns: 2 as const };
+  // 2번 문항이 왼쪽 단 끝에서 210px 에서 잘려 오른쪽 단 위로 이어진다
+  const pieces = (scale = 1) => [
+    {
+      indices: [0, 1, 1, 2, 3],
+      splitIndex: 2,
+      scales: [1, 1, scale, 1, 1],
+      pieces: [
+        undefined,
+        { from: 0, to: 210, scale: 1 },
+        { from: 210, to: 330, scale },
+        undefined,
+        undefined,
+      ],
+    },
+  ];
+  const clips = (container: HTMLElement) =>
+    Array.from(
+      container.querySelectorAll<HTMLElement>(
+        "[data-mathgen-document] [data-flow-piece]",
+      ),
+    );
+
+  it("이어 실려도 «출력을 멈췄습니다» 가 나오지 않고 출력할 수 있다", async () => {
+    layout.pages = pieces();
+    const { ready } = preview(two);
+    await waitFor(() => expect(ready).toHaveBeenLastCalledWith(true));
+    expect(screen.queryByText(/출력을 멈췄습니다/)).toBeNull();
+    expect(screen.queryByText(/해당 문제만 축소했습니다/)).toBeNull();
+  });
+
+  it("앞 조각은 위 210px 만, 뒷 조각은 210px 끌어올려 아래 120px 만 보인다 — 같은 쪽에 두 번 그려도 키가 겹치지 않는다", async () => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    layout.pages = pieces();
+    const { ready, container } = preview(two);
+    await waitFor(() => expect(ready).toHaveBeenLastCalledWith(true));
+    const [front, back] = clips(container);
+    expect(clips(container)).toHaveLength(2);
+    const frontWindow = front.firstElementChild as HTMLElement;
+    const backWindow = back.firstElementChild as HTMLElement;
+    expect(frontWindow.style.height).toBe("210px");
+    expect(frontWindow.style.overflow).toBe("hidden");
+    expect((frontWindow.firstElementChild as HTMLElement).style.marginTop).toBe(
+      "0px",
+    );
+    expect(backWindow.style.height).toBe("120px");
+    expect((backWindow.firstElementChild as HTMLElement).style.marginTop).toBe(
+      "-210px",
+    );
+    // 같은 문항(2번)의 같은 글이 두 조각에 그려지고, 화면 읽기 도구에는 첫 조각만 읽힌다
+    for (const clip of [front, back])
+      expect(
+        clip.querySelectorAll("[data-english-extract-question]"),
+      ).toHaveLength(1);
+    expect(front).not.toHaveAttribute("aria-hidden");
+    expect(back).toHaveAttribute("aria-hidden", "true");
+    // 통째로 실리는 문항은 감싸지 않는다 — 글 모드 셋 + 잘린 문항의 두 번째 그림(그림 모드 19번은 <img> 라 글 상자가 없다)
+    expect(
+      container.querySelectorAll(
+        "[data-mathgen-document] [data-english-extract-question]",
+      ),
+    ).toHaveLength(4);
+    expect(
+      errors.mock.calls.some((call) => String(call[0]).includes("same key")),
+    ).toBe(false);
+    errors.mockRestore();
+  });
+
+  it("조각 안의 문항은 따로 줄이지 않는다 — 축소는 조각 감싸개가 맡는다", async () => {
+    layout.pages = pieces(0.8);
+    const { container } = preview(two);
+    const [, back] = clips(container);
+    expect(back.style.zoom).toBe("0.8");
+    const item = back.querySelector<HTMLElement>("[data-measure-idx]")!;
+    expect(item.style.zoom).toBe("");
+  });
+
+  it("끄면 조각 감싸개가 없다(지금과 같다)", async () => {
+    const { container } = preview(FLOW_OFF);
+    expect(clips(container)).toHaveLength(0);
   });
 });
 

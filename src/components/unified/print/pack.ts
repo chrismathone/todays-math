@@ -1,4 +1,4 @@
-import type { PrintOptions } from "./types";
+import type { FlowPiece, PrintOptions } from "./types";
 
 export interface PackedPage {
   indices: number[];
@@ -6,6 +6,11 @@ export interface PackedPage {
   scales: number[];
   /** Equal trailing work space per question in each column, including its last. */
   whitespace?: number[];
+  /**
+   * 오늘 영어 «문제 이어 싣기» — `indices` 와 같은 차례. 문항의 일부만 이 단에 싣는 항목은 그 구간, 통째면 `undefined`.
+   * 같은 문항이 여러 단 · 쪽에 걸쳐 `indices` 에 거듭 나온다. 이어 싣기를 안 쓰면 이 칸이 없다.
+   */
+  pieces?: (FlowPiece | undefined)[];
 }
 /** Mathgen's measured, column-major packing, with bounded oversized cards in every mode. */
 export function packMeasured(

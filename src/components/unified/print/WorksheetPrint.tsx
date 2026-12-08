@@ -204,12 +204,15 @@ export function WorksheetPrint({
           problems={page.indices.map((index) => problems[index])}
           startingNumber={page.indices[0] + 1}
           splitIndex={page.splitIndex}
+          // 이어 싣는 조각의 축소는 조각 감싸개(`PieceClip`)가 맡는다 — 문항 자체는 배율 1 로 그린다.
           itemScales={page.scales.map((scale, offset) =>
-            problems[page.indices[offset]].variant.nativeDescriptive &&
-            options.template !== "pyeongga"
+            page.pieces?.[offset] ||
+            (problems[page.indices[offset]].variant.nativeDescriptive &&
+              options.template !== "pyeongga")
               ? 1
               : scale,
           )}
+          itemPieces={page.pieces}
           itemWhitespace={page.whitespace}
         />
       ),

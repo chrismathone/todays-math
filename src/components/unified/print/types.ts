@@ -86,6 +86,11 @@ export interface PrintTemplateProps {
   splitIndex?: number;
   /** Scale only a single card taller than its available page; never clip content. */
   itemScales?: number[];
+  /**
+   * 오늘 영어 «문제 이어 싣기» — 단 · 쪽 끝에서 글줄 경계로 잘려 이어 실리는 문항의 이 단 몫(문항 안 y 구간).
+   * 같은 문항을 통째로 그린 뒤 이 구간만 보이게 자른다(`PieceClip`). 없으면 문항 전체.
+   */
+  itemPieces?: (FlowPiece | undefined)[];
   itemWhitespace?: number[];
   /**
    * 측정 모드 — 화면 밖 측정 viewport 에서만 set. 값이 있으면 템플릿은 헤더/푸터/
@@ -93,6 +98,13 @@ export interface PrintTemplateProps {
    * 래퍼에 data-measure-idx 를 붙인다 (usePrintLayout 이 offsetHeight 실측).
    */
   measure?: { columnWidthPx: number };
+}
+
+/** 이어 싣기 한 조각 — 문항 안 `[from, to)` 구간(px, 문항 맨 위가 0)만 이 단에 보인다. `scale` 은 못 자를 만큼 큰 조각의 축소. */
+export interface FlowPiece {
+  from: number;
+  to: number;
+  scale: number;
 }
 
 export interface PrintOptions {
@@ -113,6 +125,11 @@ export interface PrintOptions {
   spacing: number;
   /** Additive storage field; absent in saved settings means false. */
   smartSpacing?: boolean;
+  /**
+   * 오늘 영어 «문제 이어 싣기»(2026-12-08) — 영어 글 모드 문항이 단 · 쪽 끝에서 글줄 경계로 잘려 다음 단 · 쪽으로 이어진다.
+   * 영어 글 모드 문항이 있는 시험지에서만 쓴다(수학은 그대로). 옛 저장본의 칸 없음은 **켜짐**이다 — `!== false` 로 읽는다.
+   */
+  englishFlow?: boolean;
   /** 정답 + 해설 페이지 포함 여부. */
   showAnswers: boolean;
   /** showAnswers true 일 때 — 해설 생략하고 빠른 정답만. */
@@ -156,6 +173,7 @@ export const DEFAULT_PRINT_OPTIONS: PrintOptions = {
   problemsPerColumn: 3, // count 모드 기본 — 1단당 3문항
   spacing: 18,
   smartSpacing: true,
+  englishFlow: true, // 영어 글 모드 문항 이어 싣기 — 영어 시험지는 보통 이어진다(원장님 2026-12-08)
   showAnswers: false,
   quickAnswerOnly: false,
   showDate: true,

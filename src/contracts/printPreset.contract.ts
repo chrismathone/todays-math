@@ -27,7 +27,7 @@ export const printPresetNameSchema = z
     `양식 이름은 ${PRINT_PRESET_NAME_MAX}자까지입니다.`,
   );
 
-/** 서식 설정 — 기존 필수 칸과 알려지지 않은 칸은 거절. smartSpacing만 옛 저장본에 없을 수 있다. */
+/** 서식 설정 — 기존 필수 칸과 알려지지 않은 칸은 거절. smartSpacing · englishFlow 만 옛 저장본에 없을 수 있다(englishFlow 의 없음은 켜짐). */
 export const printPresetOptionsSchema = z.strictObject({
   template: z.enum([
     "pyeongga",
@@ -43,6 +43,8 @@ export const printPresetOptionsSchema = z.strictObject({
   problemsPerColumn: z.number().int().min(2).max(4),
   spacing: z.number().finite().min(0).max(150),
   smartSpacing: z.boolean().optional(),
+  /** 영어 «문제 이어 싣기» — 옛 저장본에는 없고, 없으면 켜짐이다. */
+  englishFlow: z.boolean().optional(),
   showAnswers: z.boolean(),
   quickAnswerOnly: z.boolean(),
   showDate: z.boolean(),
@@ -191,8 +193,14 @@ export function presetDiffers(
 ): boolean {
   const now = presetContentOf(options, meta);
   if (!!preset.options.smartSpacing !== !!options.smartSpacing) return true;
+  // 칸이 없는 옛 양식의 «문제 이어 싣기»는 켜짐이다 — 없음과 true 는 같은 값이다.
+  if (
+    (preset.options.englishFlow !== false) !==
+    (options.englishFlow !== false)
+  )
+    return true;
   for (const key of Object.keys(preset.options) as (keyof PrintOptions)[]) {
-    if (key === "smartSpacing") continue;
+    if (key === "smartSpacing" || key === "englishFlow") continue;
     const a = preset.options[key];
     const b = now.options[key];
     const same =

@@ -1,0 +1,87 @@
+/**
+ * 오늘 영어 «문제 이어 싣기» — 측정용 숨은 틀에서 영어 글 모드 문항 한 개의 **자를 자리**를 잰다(DOM 을 읽는 부분).
+ *
+ * 문항 블록을 조각으로 가른다 — 자르는 규칙의 본문은 `flowCuts.ts`(순수 함수)다.
+ *  - 지문 문단(`[data-english-extract-passage] > p`) — **글줄마다** 한 조각. 줄 사이가 자를 자리다.
+ *  - 번호 머리 · 발문 · 같이 쓰는 머리의 발문 줄 · 그림 · 머리 원본 그림 — 쪼개지 않는 조각(본문 글줄 0).
+ *  - 주어진 글 상자 · 각주 한 줄 · 보기 한 개(표 보기는 표 통째) — 쪼개지 않는 조각(본문 글줄은 센다).
+ * 알 수 없는 상자는 안으로 내려가 찾는다 — 그 안의 위 조각만 만나므로 모르는 칸을 가운데서 자르는 일은 없다.
+ *
+ * 글줄은 `Range` 의 글 조각 상자를 줄로 묶어 얻는다(jsdom 은 이를 못 재므로 시험은 이 모듈을 대역으로 바꾼다).
+ */
+import {
+  clusterLineRects,
+  flowInfoFromSegments,
+  type FlowInfo,
+  type FlowSegment,
+} from "./flowCuts";
+
+/** 쪼개지 않는, 본문 글줄이 아닌 조각. 영어 지면(`EnglishExtractQuestion` · `ProblemHeader`)의 data-* 표지 — 시험이 실제 마크업과 맞는지 잰다. */
+export const FLOW_PLAIN_UNITS = [
+  "[data-problem-header]",
+  "[data-english-extract-prompt]",
+  "[data-english-extract-instruction]",
+  "[data-english-extract-figures]",
+  "[data-english-extract-head-image]",
+].join(",");
+/** 쪼개지 않는, 본문 글줄이 있는 조각. */
+export const FLOW_BODY_UNITS = [
+  "[data-english-extract-given]",
+  "[data-english-extract-notes] > li",
+  '[data-english-extract-options="lines"] > li',
+  '[data-english-extract-options="table"]',
+].join(",");
+/** 지문 문단 묶음 — 문단(`p`)마다 글줄로 가른다. */
+export const FLOW_PASSAGE = "[data-english-extract-passage]";
+
+function textLineRects(element: Element, top: number) {
+  const range = element.ownerDocument.createRange();
+  range.selectNodeContents(element);
+  return clusterLineRects(
+    Array.from(range.getClientRects(), (rect) => ({
+      top: rect.top - top,
+      bottom: rect.bottom - top,
+    })),
+  );
+}
+
+/** 상자가 차지한 글줄 수 — 줄 높이로 어림한다(주어진 글 상자의 테두리 · 여백은 한 줄 미만이라 반올림에서 빠진다). */
+function boxLines(element: Element, height: number) {
+  if (element.matches('[data-english-extract-options="table"]'))
+    return Math.max(1, element.querySelectorAll("tr").length);
+  const style = getComputedStyle(element);
+  const font = parseFloat(style.fontSize) || 13;
+  const lineHeight = parseFloat(style.lineHeight) || font * 1.5;
+  return Math.max(1, Math.round(height / lineHeight));
+}
+
+/**
+ * 문항 블록 한 개(`[data-measure-idx]`)의 자를 자리. 글 조각을 하나도 못 찾으면 `undefined`(통째로만 싣는다).
+ */
+export function measureFlowInfo(item: HTMLElement): FlowInfo | undefined {
+  const base = item.getBoundingClientRect();
+  const segments: FlowSegment[] = [];
+  const unit = (element: Element, body: boolean) => {
+    const rect = element.getBoundingClientRect();
+    if (rect.height <= 0) return;
+    segments.push({
+      top: rect.top - base.top,
+      bottom: rect.bottom - base.top,
+      lines: body ? boxLines(element, rect.height) : 0,
+    });
+  };
+  const walk = (element: Element) => {
+    if (element.matches(FLOW_PLAIN_UNITS)) return unit(element, false);
+    if (element.matches(FLOW_BODY_UNITS)) return unit(element, true);
+    if (element.matches(FLOW_PASSAGE)) {
+      for (const paragraph of Array.from(element.children))
+        for (const line of textLineRects(paragraph, base.top))
+          segments.push({ top: line.top, bottom: line.bottom, lines: 1 });
+      return;
+    }
+    for (const child of Array.from(element.children)) walk(child);
+  };
+  walk(item);
+  if (!segments.length) return undefined;
+  return flowInfoFromSegments(segments, base.height);
+}

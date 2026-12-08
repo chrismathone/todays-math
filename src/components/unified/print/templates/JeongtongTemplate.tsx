@@ -1,5 +1,6 @@
 import { PrintHeader } from "../PrintHeader";
 import { printPagePadding, scaledItemStyle } from "../geometry";
+import { clipToPiece } from "../PieceClip";
 // JeongtongTemplate.tsx (T2) — 정통 내신형 (학교 시험지 표 양식)
 // design_handoff 카피 + import path 조정 + ProblemBody import 교체.
 
@@ -24,6 +25,7 @@ export function JeongtongTemplate({
   options,
   splitIndex,
   itemScales,
+  itemPieces,
   itemWhitespace,
   measure,
 }: PrintTemplateProps) {
@@ -62,6 +64,10 @@ export function JeongtongTemplate({
     );
   };
 
+  // 영어 «문제 이어 싣기» — 단 끝에서 잘려 이어지는 문항은 이 단의 몫만 보이게 감싼다(몫이 없으면 그대로).
+  const renderPiece = (p: ProblemReview, i: number) =>
+    clipToPiece(renderItem(p, i), itemPieces?.[i], `${p.id}:${i}`, options);
+
   // 측정 모드 — 헤더/푸터/A4 chrome 없이 본문만 1단 flow, 타겟 컬럼 폭으로 렌더.
   // usePrintLayout 이 각 data-measure-idx 래퍼의 offsetHeight 를 실측한다.
   if (measure) {
@@ -75,7 +81,7 @@ export function JeongtongTemplate({
         }}
       >
         <BodyContainer columns={1} gap={gap}>
-          {problems.map(renderItem)}
+          {problems.map(renderPiece)}
         </BodyContainer>
       </div>
     );
@@ -126,7 +132,7 @@ export function JeongtongTemplate({
           fontFamily: "var(--paper-font-serif)",
         }}
       >
-        {problems.map(renderItem)}
+        {problems.map(renderPiece)}
       </BodyContainer>
 
       {/* 푸터 */}

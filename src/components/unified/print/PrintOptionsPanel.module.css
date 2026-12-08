@@ -34,3 +34,11 @@
   opacity: 0.55;
   cursor: not-allowed;
 }
+
+/* «문제 배치» 의 체크 칸들 — 한 줄에 나란히, 폭이 모자라면 아래 줄로 내려간다. */
+.checkRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 20px;
+}

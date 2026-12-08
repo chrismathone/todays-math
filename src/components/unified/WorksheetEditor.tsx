@@ -502,6 +502,9 @@ export default function WorksheetEditor({
               <PrintOptionsPanel
                 answersOnly={answersOnly}
                 noAnswerKey={noAnswerKey}
+                englishTextFlow={selected.some(
+                  (problem) => problem.englishExtract?.mode === "text",
+                )}
                 groupedArithmetic={Boolean(arithmeticRounds)}
                 title={title}
                 setTitle={setTitle}
