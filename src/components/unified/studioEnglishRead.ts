@@ -35,6 +35,7 @@ import type {
   StudioEnglishPart,
   StudioEnglishRead,
 } from "./studioHelpers";
+import { studioPageKey } from "./studioPageOrder";
 
 export const ENGLISH_EXTRACT_READ_ENDPOINT = "/api/english/extract/read";
 
@@ -87,6 +88,26 @@ export async function studioEnglishReadImage(
   if (!images.length || images.some((image) => !image))
     throw new Error("문제 이미지를 만들 수 없습니다.");
   return images.length === 1 ? images[0] : studioEnglishStitch(images, signal);
+}
+
+/**
+ * 문항의 조각이 다 섰나 — 자동 읽기가 이 문항을 지금 읽어도 되나. 수학처럼 쪽 인식이 끝난 쪽의 문항부터 바로 읽는다
+ * (원장님 2026-12-08 «진행 막대 포함 모든 과정을 … 일치하게» — 전에는 모든 쪽 인식이 끝나고 ③ 에 들어서야 읽었다).
+ *  - 조각(머리 · 본문)이 있는 쪽이 아직 인식 중(`busy` — 대기 · 그리는 중 · 인식 중)이면 아니다.
+ *  - 마지막 본문 조각이 이어지는데(`continues`) 그다음 쪽이 아직 인식 중이면 아니다 — 그 쪽이 끝나야 이어지는 조각이 선다.
+ *    다음 쪽이 인식 중이 아니면(끝났거나 · 돌리지 않았다) 더 올 조각이 없다.
+ */
+export function studioEnglishPartsSettled(
+  english: StudioEnglishCrop,
+  pages: Pages,
+  busy: ReadonlySet<string>,
+  nextPage: (pageKey: string) => string | undefined,
+): boolean {
+  if (english.parts.some((part) => busy.has(studioPageKey(part)))) return false;
+  const last = english.parts.filter((part) => part.role === "own").at(-1);
+  if (!last || !studioEnglishRegionAt(pages, last.key)?.continues) return true;
+  const next = nextPage(studioPageKey(last));
+  return !next || !busy.has(next);
 }
 
 export type StudioEnglishReadState = "unread" | "stale" | "read";

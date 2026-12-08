@@ -56,6 +56,7 @@ import {
   studioEnglishHeadFromDraft,
   studioEnglishOptionCells,
   studioEnglishPartImages,
+  studioEnglishPartsSettled,
   studioEnglishQuestionDraft,
   studioEnglishQuestionFromDraft,
   studioEnglishReadBundle,
@@ -221,6 +222,51 @@ describe("읽기 묶음 — 머리는 한 번, 문항은 본문 조각만", () =
     expect(
       studioEnglishReadTargets(done, rest).map((crop) => crop.english!.label),
     ).toEqual(["3", "4"]);
+  });
+});
+
+describe("조각이 다 섰나 — 쪽 인식이 끝난 쪽부터 바로 읽는다(2026-12-08 «수학과 같은 진행»)", () => {
+  const next = (key: string) => {
+    const index = live.findIndex((page) => studioPageKey(page) === key);
+    return live[index + 1] ? studioPageKey(live[index + 1]) : undefined;
+  };
+  const page = (n: number) => studioPageKey({ sourceId: "yj", page: n });
+
+  it("조각이 있는 쪽이 인식 중이면 아니다 — 다른 쪽이 도는 것은 상관없다", () => {
+    const pages = allPages();
+    const three = byLabel(cropsOf(pages), "3").english!;
+    expect(studioEnglishPartsSettled(three, pages, new Set(), next)).toBe(true);
+    expect(
+      studioEnglishPartsSettled(three, pages, new Set([page(1)]), next),
+    ).toBe(false);
+    // 다른 쪽(2쪽)이 인식 중이어도 1쪽에서 끝나는 3번은 읽는다
+    expect(
+      studioEnglishPartsSettled(three, pages, new Set([page(2)]), next),
+    ).toBe(true);
+  });
+
+  it("마지막 본문 조각이 다음 쪽으로 이어지면 그 쪽이 끝날 때까지 기다린다", () => {
+    const pages = allPages();
+    const crops = cropsOf(pages);
+    const last = crops.filter((crop) => crop.page === 1).at(-1)!.english!;
+    const lastOwn = last.parts.filter((part) => part.role === "own").at(-1)!;
+    const id = lastOwn.key.split("#")[1];
+    const continued = {
+      ...pages,
+      [page(1)]: pages[page(1)].map((region) =>
+        region.id === id ? { ...region, continues: true } : region,
+      ),
+    };
+    expect(studioEnglishPartsSettled(last, continued, new Set(), next)).toBe(
+      true,
+    );
+    expect(
+      studioEnglishPartsSettled(last, continued, new Set([page(2)]), next),
+    ).toBe(false);
+    // 이어지지 않으면 다음 쪽이 돌아도 읽는다
+    expect(
+      studioEnglishPartsSettled(last, pages, new Set([page(2)]), next),
+    ).toBe(true);
   });
 });
 

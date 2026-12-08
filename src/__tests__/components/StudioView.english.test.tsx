@@ -140,6 +140,8 @@ beforeEach(() => {
           return respond(
             Number(/page(\d+)$/.exec(String(body.imageDataUrl))?.[1]),
           );
+        // 수학처럼 ② 에서 쪽이 끝나면 바로 읽는다(2026-12-08) — 읽기는 `StudioView.englishReview` 가 자세히 본다
+        if (url === ENGLISH_READ) return readAnswer(body);
         return Response.json({ error: "수학 경로" }, { status: 500 });
       }
       gets.push(url);
@@ -205,16 +207,51 @@ function open(props: Partial<Parameters<typeof StudioView>[0]> = {}) {
   );
 }
 
+const ENGLISH_READ = "/api/english/extract/read";
+const pagePosts = () => posts.filter((post) => post.url === ENGLISH_PAGE);
+const readAnswer = (body: Record<string, unknown>) =>
+  body.kind === "group"
+    ? Response.json({
+        kind: "group",
+        fields: {
+          instruction: "다음 글을 읽고 물음에 답하시오.",
+          passage: "Shared passage.",
+          notes: [],
+          warnings: [],
+        },
+      })
+    : Response.json({
+        kind: "question",
+        fields: {
+          prompt: `${String(body.label)}번 발문`,
+          points: null,
+          given: "",
+          passage: "",
+          notes: [],
+          options: ["a", "b", "c", "d", "e"],
+          optionHeader: null,
+          figure: null,
+          warnings: [],
+        },
+      });
+
 const LABELS = [
   ...Array.from({ length: 24 }, (_, index) => String(index + 1)),
   ...Array.from({ length: 5 }, (_, index) => `서술형 ${index + 1}`),
 ];
+// 화면의 이름은 수학과 같은 «문제 03»(목록) · «문제 3»(상자) — 시험은 인쇄된 번호(«3» · «서술형 1» · «[5~8]»)로 부른다
 const listLabels = () =>
   Array.from(
     screen.getByLabelText("자른 문제 목록").querySelectorAll("strong"),
-  ).map((item) => item.textContent);
+  ).map((item) => item.textContent?.replace(/^문제 0*(\d+)$/, "$1"));
+const boxName = (name: string) => (/^\d+$/.test(name) ? `문제 ${name}` : name);
 const boxes = (name: string) =>
-  screen.queryAllByRole("button", { name: `${name} 영역` });
+  screen.queryAllByRole("button", {
+    // 유형을 고르면 «문제 5 · 객관식», 다 읽으면 «… · 완료»
+    name: new RegExp(
+      `^${boxName(name).replace(/[[\]~]/g, "\\$&")}( · .+)? 영역( · 완료)?$`,
+    ),
+  });
 
 async function startExam(expected: readonly string[] = LABELS) {
   const input = screen.getByLabelText("PDF 또는 이미지 파일 가져오기");
@@ -309,7 +346,7 @@ describe("영어판 단계 띠와 숨기는 것", () => {
       within(screen.getByRole("navigation", { name: "원본 범위 작업" }))
         .getAllByRole("button")
         .map((button) => button.textContent),
-    ).toEqual(["원본 가져오기", "문제 잘라내기"]);
+    ).toEqual(["원본 가져오기", "문제&도형 잘라내기"]);
   });
 
   it("셸이 영어 ④ 를 열어 주지 않으면(`canExport` 거짓) ④ 탭 · 담기를 세우지 않는다", async () => {
@@ -338,9 +375,13 @@ describe("영어판 단계 띠와 숨기는 것", () => {
       /도형/,
       /기출분석/,
       /에 저장/,
-      /디지털화|OCR/,
     ])
-      expect(names.filter((name) => hidden.test(name))).toEqual([]);
+      expect(
+        names.filter(
+          // 단계 이름 «문제&도형 잘라내기» 는 수학과 같다(원장님 2026-12-08 «좌우 동일한 구성») — 도형 도구가 없다는 뜻
+          (name) => name !== "문제&도형 잘라내기" && hidden.test(name),
+        ),
+      ).toEqual([]);
     expect(
       within(screen.getByLabelText("영역 편집 도구"))
         .getAllByRole("button")
@@ -355,17 +396,24 @@ describe("쪽 인식 — POST /api/english/extract/page", () => {
   it("쪽마다 영어 경로를 부르고(수학 AI 경로 없음), 묶어서 29문항을 «1 … 24 · 서술형 1 … 5» 차례로 세운다", async () => {
     open();
     await startExam();
-    expect(posts.map((post) => post.url)).toEqual(Array(8).fill(ENGLISH_PAGE));
-    expect(posts[0].body).toEqual({
+    expect(pagePosts()).toHaveLength(8);
+    expect(pagePosts()[0].body).toEqual({
       imageDataUrl: expect.stringMatching(/^data:image\/png;base64,page\d$/),
       sourceName: "[영진고][1학년][영어][2019-2-중간].pdf",
     });
-    expect(posts.map((post) => post.body.imageDataUrl).sort()).toEqual(
+    expect(
+      pagePosts()
+        .map((post) => post.body.imageDataUrl)
+        .sort(),
+    ).toEqual(
       Array.from(
         { length: 8 },
         (_, index) => `data:image/png;base64,page${index + 1}`,
       ),
     );
+    // 수학처럼 보던 쪽의 인식이 끝나면 그 쪽 첫 문제를 고른다(2026-12-08 — 전에는 아무것도 안 골랐다)
+    await waitFor(() => expect(editorHeading()).toHaveTextContent("문제 01"));
+    expect(boxes("1")[0]).toHaveAttribute("aria-pressed", "true");
     // 학년 칸은 수학 그대로 — 쪽 인식이 고1 로 맞춘다
     expect(screen.getByRole("combobox", { name: "시험지 학년" })).toHaveValue(
       "auto",
@@ -475,7 +523,7 @@ describe("고치기와 세션 저장", () => {
     await waitFor(() =>
       expect(listLabels()).toEqual(LABELS.filter((label) => label !== "2")),
     );
-    expect(posts).toHaveLength(9);
+    expect(pagePosts()).toHaveLength(9);
     expect(boxes("[3~4]")).toHaveLength(1);
     expect(boxes("[3~4]")[0].style.top).toBe(moved);
   });
@@ -541,7 +589,7 @@ describe("수학 동작은 그대로", () => {
         <StudioView onAdd={vi.fn()} onExport={vi.fn()} />
       </DevAiProvider>,
     );
-    fireEvent.click(screen.getByRole("button", { name: "예제로 시작" }));
+    fireEvent.click(screen.getByRole("button", { name: /예제 지면 둘러보기/ }));
     const recognize = await screen.findByRole("button", {
       name: "페이지 자동 인식",
     });
@@ -572,18 +620,31 @@ describe("검토 반영(2026-12-07 리드)", () => {
     await waitFor(() => expect(boxes("7")[0].style.top).not.toBe(top));
     expect(pageSelect()).toHaveValue("2");
 
-    // 마지막 쪽이 앞 쪽 문항(서술형 3)의 이어지는 조각으로 시작해도 «영역 확인»이 앞 쪽으로 돌려보내지 않는다
-    goToPage(7);
-    await waitFor(() => expect(boxes("서술형 3")).toHaveLength(1));
-    fireEvent.click(screen.getByRole("button", { name: "영역 확인" }));
-    expect(pageSelect()).toHaveValue("7");
     // 목록에서 고르면 그 문항이 시작하는 쪽으로 간다(수학 그대로)
+    goToPage(4);
     fireEvent.click(
       within(screen.getByLabelText("자른 문제 목록")).getByRole("button", {
-        name: /^7/,
+        name: /^문제 07/,
       }),
     );
     expect(pageSelect()).toHaveValue("1");
+
+    // 마지막 쪽이 앞 쪽 문항(서술형 3)의 이어지는 조각으로 시작해도 «영역 확인»이 앞 쪽으로 돌려보내지 않는다 —
+    // 수학처럼 ③ 으로 넘어가도(읽기가 끝났으면) 보던 쪽에 머문다
+    await waitFor(() =>
+      expect(screen.queryAllByText(/문제 인식 (대기 )?중/)).toEqual([]),
+    );
+    goToPage(7);
+    await waitFor(() => expect(boxes("서술형 3")).toHaveLength(1));
+    fireEvent.click(
+      screen.getByRole("button", { name: "영역 확인 · 문항 검수" }),
+    );
+    expect(pageSelect()).toHaveValue("7");
+    expect(
+      within(
+        screen.getByRole("navigation", { name: "제작 단계 이동" }),
+      ).getByRole("button", { name: /2 문항 검토/ }),
+    ).toHaveAttribute("aria-pressed", "true");
   });
 
   it("B · 쪽을 다시 인식해도 문항마다의 상태는 그 문항에 남는다 — 앞 영역을 고쳐 둔 때에도", async () => {
@@ -661,7 +722,7 @@ describe("검토 반영(2026-12-07 리드)", () => {
       screen.queryByRole("button", { name: "시연 시험지 열기" }),
     ).toBeNull();
     expect(gets.filter((url) => url.includes("file=info"))).toEqual([]);
-    fireEvent.click(screen.getByRole("button", { name: "예제로 시작" }));
+    fireEvent.click(screen.getByRole("button", { name: /예제 지면 둘러보기/ }));
     expect(
       await screen.findByRole("option", { name: "오늘 영어 · 연습용 예제" }),
     ).toBeInTheDocument();
@@ -679,7 +740,9 @@ describe("검토 반영(2026-12-07 리드)", () => {
     expect(
       await screen.findByRole("button", { name: "시연 시험지 열기" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /예제로 시작/ })).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: /예제 지면 둘러보기/ }),
+    ).toBeVisible();
   });
 
   it("F · 수학판과 같이 떠도 id 가 겹치지 않고, 영어판 «새로 시작» 창은 담은 문항 줄 없이 읽힌다", async () => {

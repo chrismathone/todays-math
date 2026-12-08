@@ -504,6 +504,15 @@ export function studioEnglishGroupLabel(
 export const studioEnglishLabel = (english: StudioEnglishCrop) =>
   english.label || "번호 없음";
 
+/**
+ * 화면의 문제 이름 — 수학과 같은 꼴(원장님 2026-12-08 «모든 과정을 시험지만 다르고 일치하게»). 인쇄된 번호가 수이면
+ * «문제 3»(목록 · 편집 제목은 수학처럼 두 자리 «문제 03»), «서술형 1» 같은 이름은 인쇄된 그대로, 없으면 «번호 없음».
+ */
+export const studioEnglishTitle = (english: StudioEnglishCrop, pad = false) =>
+  /^\d+$/.test(english.label)
+    ? `문제 ${pad ? english.label.padStart(2, "0") : english.label}`
+    : studioEnglishLabel(english);
+
 /** 영어판 쪽 위 상자 하나 — 문항의 본문 조각, 또는 같이 쓰는 머리 조각(한 번만 그린다). */
 export interface StudioEnglishBox {
   id: string;

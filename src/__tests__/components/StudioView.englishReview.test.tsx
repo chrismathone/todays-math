@@ -284,16 +284,26 @@ const LABELS = [
   ...Array.from({ length: 24 }, (_, index) => String(index + 1)),
   ...Array.from({ length: 5 }, (_, index) => `서술형 ${index + 1}`),
 ];
+// 화면의 이름은 수학과 같은 «문제 03»(목록) · «문제 3»(상자) — 시험은 인쇄된 번호(«3» · «서술형 1» · «[5~8]»)로 부른다
 const listLabels = () =>
   Array.from(
     screen.getByLabelText("자른 문제 목록").querySelectorAll("strong"),
-  ).map((item) => item.textContent);
+  ).map((item) => item.textContent?.replace(/^문제 0*(\d+)$/, "$1"));
+const boxName = (name: string) => (/^\d+$/.test(name) ? `문제 ${name}` : name);
 const boxes = (name: string) =>
-  screen.queryAllByRole("button", { name: `${name} 영역` });
+  screen.queryAllByRole("button", {
+    // 유형을 고르면 «문제 5 · 객관식», 다 읽으면 «… · 완료»
+    name: new RegExp(
+      `^${boxName(name).replace(/[[\]~]/g, "\\$&")}( · .+)? 영역( · 완료)?$`,
+    ),
+  });
 const steps = () =>
   within(screen.getByRole("navigation", { name: "제작 단계 이동" }));
 const card = (label: string) =>
-  screen.getByRole("article", { name: `문항 ${label} 인식 결과` });
+  screen.getByRole("article", {
+    // 수학 카드와 같은 이름 — 인쇄된 번호가 수이면 «문제 3», «서술형 1» 은 그대로
+    name: `${/^\d+$/.test(label) ? `문제 ${label}` : label} 인식 결과`,
+  });
 const head = (label: string) =>
   within(card(label)).getByRole("region", { name: /같이 쓰는 머리/ });
 const goToPage = (index: number) =>
@@ -358,12 +368,15 @@ async function readAll(total = 37) {
 }
 
 describe("③ 읽기 — 머리는 한 번, 문항은 본문 조각만", () => {
-  it("② 에서는 읽지 않고, ③ 에 들어서면 머리 8개 · 문항 29개를 한 번씩 읽는다", async () => {
+  it("수학처럼 ② 에서 쪽 인식이 끝나면 바로 읽는다 — 머리 8개 · 문항 29개를 한 번씩(2026-12-08)", async () => {
     open();
     await startExam();
-    expect(reads()).toEqual([]);
-    await review();
+    // ③ 에 들어서지 않아도 읽는다 — 진행 띠에 «문제» 가 선다(수학 «문제 인식»과 같은 자리)
     await readAll();
+    expect(
+      steps().getByRole("button", { name: /1 영역 지정/ }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await review();
     const all = reads();
     expect(all.filter((body) => body.kind === "group")).toHaveLength(8);
     expect(
@@ -395,7 +408,7 @@ describe("③ 읽기 — 머리는 한 번, 문항은 본문 조각만", () => {
     await readAll();
     goToPage(0);
     const three = await screen.findByRole("article", {
-      name: "문항 3 인식 결과",
+      name: "문제 3 인식 결과",
     });
     expect(within(head("3")).getByText(/^\[머리 \d\]/).textContent).toBe(
       within(head("4")).getByText(/^\[머리 \d\]/).textContent,
@@ -419,7 +432,7 @@ describe("③ 읽기 — 머리는 한 번, 문항은 본문 조각만", () => {
     for (const name of [/정답/, /해설/, /도형/, /배점 표시/])
       expect(within(three).queryByText(name)).toBeNull();
     expect(
-      within(three).getByRole("combobox", { name: "문항 3 출력 방식" }),
+      within(three).getByRole("combobox", { name: "문제 3 출력 방식" }),
     ).toHaveDisplayValue("인식한 텍스트");
     expect(screen.queryByRole("checkbox", { name: "배점 표시" })).toBeNull();
     // 모델 경고는 수학 경고 줄 꼴로 — 5번은 2쪽
@@ -436,16 +449,16 @@ describe("고치기 · 검수 · 다시 열기", () => {
     await review();
     await readAll();
     goToPage(0);
-    await screen.findByRole("article", { name: "문항 4 인식 결과" });
+    await screen.findByRole("article", { name: "문제 4 인식 결과" });
     fireEvent.click(
-      within(card("4")).getByRole("button", { name: "이 문항 검수 완료" }),
+      within(card("4")).getByRole("button", { name: "이 문제 검수 완료" }),
     );
     expect(within(card("4")).getByText("검수 완료")).toBeVisible();
     fireEvent.click(
       within(card("4")).getByRole("button", { name: "검수 완료 취소" }),
     );
     fireEvent.click(
-      within(card("3")).getByRole("button", { name: "이 문항 검수 완료" }),
+      within(card("3")).getByRole("button", { name: "이 문제 검수 완료" }),
     );
     fireEvent.click(
       within(card("4")).getByRole("button", { name: "내용 수정" }),
@@ -601,7 +614,7 @@ describe("다시 읽기 필요 · 실패", () => {
     await readAll();
     goToPage(1);
     const five = await screen.findByRole("article", {
-      name: "문항 5 인식 결과",
+      name: "문제 5 인식 결과",
     });
     expect(within(five).getByRole("alert")).toHaveTextContent(
       "AI 서버가 응답하지 않습니다. 잠시 후 다시 시도해 주세요.",
@@ -639,7 +652,7 @@ describe("리드 검토(2026-12-08) — 읽기 경로", () => {
     holdReads = true;
     fireEvent.click(
       within(
-        await screen.findByRole("article", { name: "문항 3 인식 결과" }),
+        await screen.findByRole("article", { name: "문제 3 인식 결과" }),
       ).getByRole("button", { name: "다시 인식" }),
     );
     await waitFor(() => expect(reads()).toHaveLength(38));
@@ -671,13 +684,13 @@ describe("리드 검토(2026-12-08) — 읽기 경로", () => {
     expect(instructionOf("4")).toBe("손으로 고친 머리");
   });
 
-  it("1 · 손으로 고친 머리 · 문항은 조각이 바뀌어도 자동 읽기 · «전체 문자 인식»이 덮지 않는다 — 카드의 «다시 인식»만 덮는다", async () => {
+  it("1 · 손으로 고친 머리 · 문항은 조각이 바뀌어도 자동 읽기 · «전체 디지털화»이 덮지 않는다 — 카드의 «다시 인식»만 덮는다", async () => {
     open();
     await startExam();
     await review();
     await readAll();
     goToPage(0);
-    await screen.findByRole("article", { name: "문항 3 인식 결과" });
+    await screen.findByRole("article", { name: "문제 3 인식 결과" });
     fireEvent.click(
       within(card("3")).getByRole("button", { name: "내용 수정" }),
     );
@@ -699,7 +712,7 @@ describe("리드 검토(2026-12-08) — 읽기 경로", () => {
     expect(within(card("3")).getByText("손으로 고친 발문")).toBeVisible();
     expect(instructionOf("4")).toBe("손으로 고친 머리");
     expect(
-      screen.getByRole("button", { name: "전체 문자 인식" }),
+      screen.getByRole("button", { name: "전체 디지털화" }),
     ).toBeDisabled();
     // 원장님이 누른 읽기는 고친 칸도 다시 읽는다
     fireEvent.click(
@@ -727,9 +740,9 @@ describe("리드 검토(2026-12-08) — 읽기 경로", () => {
     await review();
     await readAll();
     goToPage(0);
-    await screen.findByRole("article", { name: "문항 4 인식 결과" });
+    await screen.findByRole("article", { name: "문제 4 인식 결과" });
     fireEvent.click(
-      within(card("4")).getByRole("button", { name: "이 문항 검수 완료" }),
+      within(card("4")).getByRole("button", { name: "이 문제 검수 완료" }),
     );
     fireEvent.click(
       within(card("3")).getByRole("button", { name: "다시 인식" }),
@@ -753,7 +766,7 @@ describe("리드 검토(2026-12-08) — 읽기 경로", () => {
           })
         : readResponse(body);
     fireEvent.click(
-      within(card("4")).getByRole("button", { name: "이 문항 검수 완료" }),
+      within(card("4")).getByRole("button", { name: "이 문제 검수 완료" }),
     );
     await waitFor(() =>
       expect(
@@ -802,7 +815,7 @@ describe("리드 검토(2026-12-08) — 읽기 경로", () => {
     });
     failing = false;
     const before = reads().length;
-    fireEvent.click(screen.getByRole("button", { name: "전체 문자 인식" }));
+    fireEvent.click(screen.getByRole("button", { name: "전체 디지털화" }));
     await waitFor(() =>
       expect(
         reads()
@@ -832,37 +845,42 @@ describe("리드 검토(2026-12-08) — 읽기 경로", () => {
     expect(instructionOf("4")).toMatch(/^\[머리 \d+\]/);
   });
 
-  it("4 · ② 로 돌아가면 아직 시작 안 한 읽기는 나가지 않는다 — 돌던 것은 받고, ③ 으로 돌아오면 나머지를 읽는다", async () => {
+  it("4 · 단계를 오가도 읽기를 끊지 않는다 — 수학처럼 ② 에서 시작한 읽기가 ③ 에서도 이어지고, 문항마다 한 번만 읽는다", async () => {
     const view = open();
-    await startExam();
     holdReads = true;
-    await review();
-    await waitFor(() => expect(reads()).toHaveLength(2));
-    // 읽는 동안 단계 띠의 ② 는 막혀 있다 — 바깥(작업 공간)의 단계 요청으로 ② 로 간다
-    expect(steps().getByRole("button", { name: /1 영역 지정/ })).toBeDisabled();
+    await startExam();
+    // ② 에서 이미 읽기가 나갔다
+    await waitFor(() => expect(reads().length).toBeGreaterThan(0));
+    const first = reads().length;
     view.rerender(
       <DevAiProvider>
         <StudioView
           subject="english"
           onAdd={vi.fn()}
           onExport={vi.fn()}
-          stepRequest={{ id: 1, step: "crop" }}
+          stepRequest={{ id: 1, step: "review" }}
+        />
+      </DevAiProvider>,
+    );
+    view.rerender(
+      <DevAiProvider>
+        <StudioView
+          subject="english"
+          onAdd={vi.fn()}
+          onExport={vi.fn()}
+          stepRequest={{ id: 2, step: "crop" }}
         />
       </DevAiProvider>,
     );
     expect(
       await screen.findByRole("button", { name: "선택" }),
     ).toBeInTheDocument();
+    // 단계를 오가는 동안 붙잡힌 읽기가 끊기지 않았다 — 풀면 그 결과를 받고 나머지를 읽는다
+    expect(reads()).toHaveLength(first);
     releaseReads();
-    await settle();
-    await settle();
-    const started = reads().filter((body) => body.kind === "question");
-    expect(
-      started.every((body) => body.label === "1" || body.label === "2"),
-    ).toBe(true);
-    expect(reads().length).toBeLessThanOrEqual(3);
-    await review();
     await readAll();
+    await review();
+    await settle();
     expect(reads()).toHaveLength(37);
   });
 
@@ -949,7 +967,7 @@ describe("④ 로 담기 — 수학 ③ 과 같은 자리", () => {
     expect(problems.every((problem) => problem.content === "")).toBe(true);
     expect(three.croppedImage).toBeUndefined();
     goToPage(0);
-    await screen.findByRole("article", { name: "문항 3 인식 결과" });
+    await screen.findByRole("article", { name: "문제 3 인식 결과" });
     expect(within(card("3")).getByText("담음")).toBeVisible();
     expect(screen.getByRole("button", { name: /담은 문항 29/ })).toBeEnabled();
     fireEvent.click(screen.getByRole("button", { name: /내보내기/ }));
@@ -964,14 +982,14 @@ describe("④ 로 담기 — 수학 ③ 과 같은 자리", () => {
     await readAll();
     fireEvent.click(screen.getByRole("button", { name: "29문항 담기" }));
     goToPage(0);
-    await screen.findByRole("article", { name: "문항 3 인식 결과" });
+    await screen.findByRole("article", { name: "문제 3 인식 결과" });
     fireEvent.change(
-      within(card("3")).getByRole("combobox", { name: "문항 3 출력 방식" }),
+      within(card("3")).getByRole("combobox", { name: "문제 3 출력 방식" }),
       { target: { value: "image" } },
     );
     expect(within(card("3")).getByText("반영 전")).toBeVisible();
     fireEvent.click(
-      within(card("3")).getByRole("button", { name: "문항 3 고친 내용 반영" }),
+      within(card("3")).getByRole("button", { name: "문제 3 고친 내용 반영" }),
     );
     const [three] = added(onAdd);
     // 크롭 그림에는 머리가 없다(2026-12-08) — 머리는 묶음 위에 한 번, 읽었으니 글로
@@ -994,7 +1012,7 @@ describe("④ 로 담기 — 수학 ③ 과 같은 자리", () => {
     await readAll();
     fireEvent.click(screen.getByRole("button", { name: "29문항 담기" }));
     goToPage(0);
-    await screen.findByRole("article", { name: "문항 4 인식 결과" });
+    await screen.findByRole("article", { name: "문제 4 인식 결과" });
     fireEvent.click(
       within(card("4")).getByRole("button", { name: "내용 수정" }),
     );
@@ -1006,7 +1024,7 @@ describe("④ 로 담기 — 수학 ③ 과 같은 자리", () => {
     expect(within(card("4")).getByText("반영 전")).toBeVisible();
     expect(within(card("1")).getByText("담음")).toBeVisible();
     fireEvent.click(
-      within(card("3")).getByRole("button", { name: "문항 3 고친 내용 반영" }),
+      within(card("3")).getByRole("button", { name: "문제 3 고친 내용 반영" }),
     );
     expect(added(onAdd)[0]!.englishExtract!.heads[0]!.fields!.instruction).toBe(
       "[3~4] 고친 발문 줄",
@@ -1024,9 +1042,9 @@ describe("④ 로 담기 — 수학 ③ 과 같은 자리", () => {
       expect(screen.queryAllByText(/문제 인식 (대기 )?중/)).toEqual([]),
     );
     goToPage(0);
-    await screen.findByRole("article", { name: "문항 3 인식 결과" });
+    await screen.findByRole("article", { name: "문제 3 인식 결과" });
     const output = within(card("3")).getByRole("combobox", {
-      name: "문항 3 출력 방식",
+      name: "문제 3 출력 방식",
     });
     expect(output).toHaveDisplayValue("원본 이미지");
     expect(
@@ -1067,9 +1085,9 @@ describe("읽기 결과는 읽은 조각 지문으로 가린다", () => {
     await review();
     await readAll();
     goToPage(0);
-    await screen.findByRole("article", { name: "문항 3 인식 결과" });
+    await screen.findByRole("article", { name: "문제 3 인식 결과" });
     const output = () =>
-      within(card("3")).getByRole("combobox", { name: "문항 3 출력 방식" });
+      within(card("3")).getByRole("combobox", { name: "문제 3 출력 방식" });
     expect(output()).toHaveDisplayValue("인식한 텍스트");
     holdReads = (body) => body.kind === "question";
     prompt3Now = "새로 읽은 발문";
@@ -1092,7 +1110,7 @@ describe("읽기 결과는 읽은 조각 지문으로 가린다", () => {
     await review();
     await readAll();
     goToPage(0);
-    await screen.findByRole("article", { name: "문항 3 인식 결과" });
+    await screen.findByRole("article", { name: "문제 3 인식 결과" });
     holdReads = (body) => body.kind === "question";
     prompt3Now = "옛 조각을 읽은 발문";
     fireEvent.click(
@@ -1126,7 +1144,7 @@ describe("읽기 결과는 읽은 조각 지문으로 가린다", () => {
     await review();
     await readAll();
     goToPage(0);
-    await screen.findByRole("article", { name: "문항 3 인식 결과" });
+    await screen.findByRole("article", { name: "문제 3 인식 결과" });
     const before = instructionOf("3");
     holdReads = (body) => body.kind === "group";
     headText = "옛 조각을 읽은 머리";

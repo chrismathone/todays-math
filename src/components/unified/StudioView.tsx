@@ -79,6 +79,7 @@ import {
   studioEnglishExam,
   studioEnglishForgetRemoved,
   studioEnglishLabel,
+  studioEnglishTitle,
   studioEnglishMergePage,
   studioEnglishMoveRegion,
   studioEnglishImageParts,
@@ -107,6 +108,7 @@ import {
   studioEnglishReadImage,
   studioEnglishReadKey,
   studioEnglishReadPatch,
+  studioEnglishPartsSettled,
   studioEnglishReadTargets,
   studioEnglishSaveHead,
   StudioEnglishSharedReads,
@@ -469,10 +471,10 @@ export default function StudioView({
     EMPTY_STUDIO_ENGLISH_WORK,
   );
   /*
-   * 영어판 ③ 읽기의 때(2026-12-08) — 수학이 ③ 으로 넘어갈 때(«다음: OCR · 디지털화» → 안 읽은 문항의 문자 인식) 읽는 것과 같다.
-   * ② 에 있는 동안은 미룬다(수학 도형 생성 `figuresDeferred` 와 같은 까닭 — ② 에서 조각을 고치면 같은 문항을 또 읽는다).
-   * 원장님이 ③ 으로 넘어가면 켜고(`armEnglishReads` — 단계 띠 · 아래 «다음» · 시험지 화면의 단계 탭), ③ 에 있는 동안
-   * 인식 결과가 들어와 문항이 새로 서거나 조각이 바뀌면 그 문항을 읽는다(아래 `runEnglishReads`).
+   * 영어판 읽기의 때(2026-12-08 고침 — 원장님 «진행 막대 포함 모든 과정을 시험지만 다르고 일치하게»). 수학 ② 가 쪽 인식에 이어
+   * 문제 인식을 바로 돌리듯, 쪽 인식이 끝나면(`commit`) 켜서 그 쪽 문항을 ② 에서 바로 읽는다 — 진행 띠가 «페이지» 다음
+   * «문제»를 보인다. ② 에서는 쪽 인식이 세운 안 읽은 문항만 읽고, 손으로 그린 문항 · 상자를 고쳐 «다시 읽기 필요»가 된
+   * 문항은 ③ 에서 읽는다(아래 `runEnglishReads`). ③ 으로 넘어갈 때도 켠다(`armEnglishReads`).
    * 되살린 작업은 켜지 않는다 — 열기만으로 유료 호출을 하지 않는다(수학도 되살릴 때 인식하지 않는다).
    */
   const englishReadsArmed = useRef(false);
@@ -485,10 +487,13 @@ export default function StudioView({
   const englishReadsWaiting = useRef(
     new Map<string, StudioAiCropReadMode | "retry">(),
   );
+  /** 쪽 인식이 끝난 쪽(«원본:쪽») — 지금 보는 쪽이면 그 쪽 첫 문제를 고른다(수학 `onDetected` 와 같다). */
+  const englishDetected = useRef<string[]>([]);
+  // ③ 에 들어설 때 켠다(되살린 작업은 쪽 인식 없이 ③ 으로 갈 수 있다). 시도한 묶음은 비우지 않는다 — ② 에서 실패한 읽기를
+  // ③ 에 들어설 때마다 저절로 다시 부르지 않는다(수학도 실패한 인식은 «다시 시도»로만 · 유료 호출).
   const armEnglishReads = () => {
     if (!english) return;
     englishReadsArmed.current = true;
-    englishReadsTried.current.clear();
   };
   // 쪽 인식이 끝난 뒤 그 쪽의 손으로 그린 영역을 피하려고 — 결과는 요청을 보낸 뒤의 화면에 들어간다.
   const latestCrops = useRef(storedCrops);
@@ -716,6 +721,9 @@ export default function StudioView({
           ? ({ ...grade } as DevAiDetectedGrade)
           : undefined,
       commit: () => {
+        // 수학처럼 쪽이 끝나면 그 쪽 문제를 바로 읽고(②), 지금 보는 쪽이면 첫 문제를 고른다(`onDetected`)
+        englishReadsArmed.current = true;
+        englishDetected.current.push(`${page.sourceId}:${page.page}`);
         const fixed = latestCrops.current
           .filter(
             (crop) =>
@@ -1130,9 +1138,19 @@ export default function StudioView({
     if (english) deriveEnglish();
   }, [english, englishWork, livePages]);
 
-  // 쪽 인식이 도는 동안은 읽지 않는다 — 다음 쪽이 끝나야 쪽을 넘는 문항의 조각이 다 선다.
-  const englishPagesBusy =
-    studioAi.pageProgress.queued + studioAi.pageProgress.running;
+  // 인식 중인 쪽 — 그 쪽에 조각이 있거나 그 쪽으로 이어지는 문항은 아직 읽지 않는다(`studioEnglishPartsSettled`).
+  const englishBusyPages = new Set(
+    studioAi.pageJobs
+      .filter((job) => ["queued", "rendering", "running"].includes(job.state))
+      .map((job) => studioPageKey(job)),
+  );
+  const englishBusyKey = [...englishBusyPages].join("|");
+  const nextLivePage = (key: string) => {
+    const index = livePages.findIndex((page) => studioPageKey(page) === key);
+    return index >= 0 && livePages[index + 1]
+      ? studioPageKey(livePages[index + 1])
+      : undefined;
+  };
   // 이어 붙이기가 끝난 문항 — 읽는 동안 그림이 바뀌면 «읽는 동안 고친 문항»으로 결과를 버린다
   const englishStitched = (crop: StudioCrop) =>
     Boolean(
@@ -1141,13 +1159,7 @@ export default function StudioView({
         crop.english.imageParts === studioEnglishImageSignature(crop.english)),
     );
   const runEnglishReads = useEffectEvent(() => {
-    if (step !== "review") {
-      // ③ 을 떠나면 아직 시작 안 한 읽기는 빼고, 도는 것만 받는다(리드 검토 4 — 진행 중인 것은 끊지 않는다)
-      englishReadsArmed.current = false;
-      englishReadsWaiting.current.clear();
-      studioAi.cancelQueuedCrops("ocr");
-      return;
-    }
+    // 수학처럼 단계를 떠나도 읽기를 끊지 않는다 — 쪽마다 바로 읽는다(원장님 2026-12-08 «진행 막대 포함 모든 과정을 일치하게»)
     if (!studioAi.available) return;
     // 원장님이 누른 읽기 가운데 이어 붙이기가 끝난 것
     const ready = new Map<StudioAiCropReadMode, string[]>();
@@ -1164,12 +1176,24 @@ export default function StudioView({
     }
     for (const [mode, ids] of ready)
       void studioAi.processCrops("ocr", ids, mode);
-    if (!englishReadsArmed.current || englishPagesBusy) return;
+    if (!englishReadsArmed.current) return;
     const targets = studioEnglishReadTargets(crops, englishWork.heads).filter(
       (crop) =>
         !studioAi.isCropBusy(crop.id) &&
         !englishReadsWaiting.current.has(crop.id) &&
         englishStitched(crop) &&
+        studioEnglishPartsSettled(
+          crop.english!,
+          englishWork.pages,
+          englishBusyPages,
+          nextLivePage,
+        ) &&
+        // ② 에서는 쪽 인식이 세운 문항(열쇠가 있다) 가운데 안 읽은 것만 — 수학 ② 의 «문제 인식»과 같다. 손으로 그린
+        // 문항과 상자를 고친 뒤의 «다시 읽기 필요»는 ③ 에서 읽는다(고치는 동안 같은 문항을 거듭 읽지 않는다 · 유료 호출)
+        (step === "review" ||
+          (Boolean(crop.english!.key) &&
+            studioEnglishCropReadState(crop.english!, englishWork.heads) ===
+              "unread")) &&
         englishReadsTried.current.get(crop.id) !==
           studioEnglishReadKey(crop.english!),
     );
@@ -1192,10 +1216,34 @@ export default function StudioView({
     step,
     crops,
     englishWork,
-    englishPagesBusy,
+    englishBusyKey,
     studioAi.available,
     studioAi.cropJobs,
   ]);
+  // 쪽 인식이 끝났고 지금 그 쪽을 보고 있으면 그 쪽 첫 문제를 고른다 — 수학 `onDetected` 와 같다
+  // (전에는 아무것도 안 골라 ③ 이 «인식된 문제가 없습니다»를 보였다). 크롭은 묶기 뒤에 서서 그때까지 기다린다.
+  const selectEnglishDetected = useEffectEvent(() => {
+    if (!englishDetected.current.length || recognizingPage) return;
+    if (!englishDetected.current.includes(`${sourceId}:${pageNumber}`)) {
+      englishDetected.current = [];
+      return;
+    }
+    // 이미 이 쪽 문제를 고르고 있으면 그대로 둔다 — 쪽을 다시 인식해도 고른 문제가 남는다(리드 검토 B)
+    if (pageCrops.some((crop) => crop.id === activeCropId)) {
+      englishDetected.current = [];
+      return;
+    }
+    const box = englishBoxes.find((item) => item.part.role === "own");
+    if (!box) return;
+    englishDetected.current = [];
+    selectEnglishBox(box.id);
+    setSelection(null);
+    setInspectorOpen(true);
+  });
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 묶기가 크롭을 세운 뒤에야 고를 문제가 있다(`deriveEnglish` 도 효과)
+    if (english) selectEnglishDetected();
+  }, [english, crops, recognizingPage]);
   /**
    * 원장님이 누른 읽기 — 이어 붙이기가 끝난 문항은 바로, 아니면 끝나기를 기다렸다가(`englishReadsWaiting`) 보낸다.
    * `mode` 를 안 주면 카드의 뜻: 다 읽은 문항이면 머리까지 처음부터(force), 아니면 손으로 고친 칸도 다시(explicit).
@@ -1488,9 +1536,7 @@ export default function StudioView({
     if (
       pageCrops.length &&
       !window.confirm(
-        english
-          ? "현재 페이지의 문제 영역과 인식 내용을 지우고 90도 회전할까요?"
-          : "현재 페이지의 문제 영역과 인식 내용을 지우고 90도 회전할까요? 시험지에 이미 담은 문제는 유지됩니다.",
+        "현재 페이지의 문제 영역과 인식 내용을 지우고 90도 회전할까요? 시험지에 이미 담은 문제는 유지됩니다.",
       )
     )
       return;
@@ -3010,9 +3056,12 @@ export default function StudioView({
         : undefined;
       if (box) selectEnglishBox(box.id);
       else selectCrop(pageCrops[0].id);
-      // 다른 쪽이나 도형이 아직 도는 동안에는 넘기지 않는다 — 아래 막대 단추로 넘어간다.
-      // 영어판은 마지막 쪽에서 머문다 — ③ 으로는 단계 띠 · 아래 «다음: 문항 검토»로 넘어가고, 넘어갈 때 읽는다.
-      if (!english && !studioAi.running) setStep("review");
+      // 다른 쪽이나 도형 · 읽기가 아직 도는 동안에는 넘기지 않는다 — 아래 막대 단추로 넘어간다.
+      // 영어판도 수학과 같이 마지막 쪽에서 ③ 으로 넘어간다(원장님 2026-12-08 «모든 과정을 일치하게»).
+      if (!studioAi.running) {
+        if (english) armEnglishReads();
+        setStep("review");
+      }
     }
   }
 
@@ -3391,7 +3440,7 @@ export default function StudioView({
             )
           }
         >
-          전체 문자 인식
+          전체 디지털화
         </button>
       ) : step === "review" ? (
         <>
@@ -3810,7 +3859,6 @@ export default function StudioView({
           // (갈 수 없는 자리는 흐리게도 세우지 않는다 — 수학은 늘 세우고 권한으로 흐린다).
           canReview={crops.length > 0}
           showExport={!english || canExport}
-          cropStepLabel={english ? "문제 잘라내기" : undefined}
           canExport={canExport && !compositionBlocked}
           canCompose={cart.picked.length + pendingCount > 0}
           onStep={(next) => {
@@ -3864,11 +3912,10 @@ export default function StudioView({
           )}
           {step === "upload" ? (
             <>
-              {/* 예제 지면은 과목마다 — 수학은 수학 예제, 영어는 영어 예제(원장님 2026-12-08) */}
-              <button type="button" onClick={loadSample} disabled={busy}>
-                <Icon name="file" />
-                예제로 시작
-              </button>
+              {/*
+              «예제로 시작»은 걷었다(원장님 2026-12-08 «어차피 중앙에서 시작 가능하니까») — 예제는 가운데
+              «예제 지면 둘러보기» 하나로 연다. 수학은 수학 예제, 영어는 영어 예제.
+            */}
               {/*
               띠의 «파일 가져오기»는 지름길이다 — 이 단계의 본 자리(끌어 놓기 칸)에
               «내 컴퓨터에서 선택»이 그대로 있다. 그래서 채운 단추로 세우지 않는다
@@ -4148,9 +4195,7 @@ export default function StudioView({
                 <p>
                   PDF나 이미지를 여기에 놓아 주세요.
                   <br />
-                  {english
-                    ? "문제를 원본 그대로 잘라 사용할 수 있습니다."
-                    : "문제와 도형을 원본 그대로 잘라 사용할 수 있습니다."}
+                  문제와 도형을 원본 그대로 잘라 사용할 수 있습니다.
                 </p>
               </div>
               <button
@@ -4282,7 +4327,28 @@ export default function StudioView({
                           key={box.id}
                           id={box.id}
                           rect={box.part.rect}
-                          label={box.label}
+                          // 본문 상자는 수학과 같은 이름 «문제 3 · 객관식», 다 읽은 문제는 완료 표시 — 머리는 «[3~4]»
+                          label={(() => {
+                            const crop = crops.find(
+                              (item) => item.id === box.cropId,
+                            );
+                            return box.part.role === "own" && crop?.english
+                              ? `${studioEnglishTitle(crop.english)}${crop.questionType ? ` · ${STUDIO_QUESTION_TYPES[crop.questionType]}` : ""}`
+                              : box.label;
+                          })()}
+                          done={(() => {
+                            const crop = crops.find(
+                              (item) => item.id === box.cropId,
+                            );
+                            return (
+                              box.part.role === "own" &&
+                              Boolean(crop?.english) &&
+                              studioEnglishCropReadState(
+                                crop!.english!,
+                                englishWork.heads,
+                              ) === "read"
+                            );
+                          })()}
                           kind="problem"
                           selected={
                             selectedBoxId === box.id ||
@@ -4449,7 +4515,7 @@ export default function StudioView({
                   <strong>영역 편집</strong>
                   <span>
                     {english ? (
-                      `${pageCrops.length}문항`
+                      `${pageCrops.length}문제`
                     ) : (
                       <>
                         {pageCrops.length}문제 ·{" "}
@@ -4537,7 +4603,7 @@ export default function StudioView({
               <div className={styles.cropList} aria-label="자른 문제 목록">
                 {crops.map((crop, index) => {
                   const title = crop.english
-                    ? studioEnglishLabel(crop.english)
+                    ? studioEnglishTitle(crop.english, true)
                     : `문제 ${String(index + 1).padStart(2, "0")}`;
                   // 영어판은 ④ 로 나갈 방식(읽은 칸이 있어야 텍스트) — 영어 글은 `content` 에 없다
                   const textOut = crop.english
@@ -4594,7 +4660,7 @@ export default function StudioView({
                 <div className={styles.editorHeading}>
                   <h3>
                     {activeCrop.english
-                      ? studioEnglishLabel(activeCrop.english)
+                      ? studioEnglishTitle(activeCrop.english, true)
                       : `문제 ${String(
                           crops.findIndex((crop) => crop.id === activeCropId) +
                             1,
@@ -4942,8 +5008,7 @@ export default function StudioView({
             <>
               <div className={styles.selectionStatus}>
                 <strong>
-                  {pageNumber}쪽 · {pageCrops.length}
-                  {english ? "문항" : "문제"}
+                  {pageNumber}쪽 · {pageCrops.length}문제
                 </strong>
                 <span>
                   {pageInspected
@@ -4961,9 +5026,7 @@ export default function StudioView({
               >
                 {currentPageIndex < livePages.length - 1
                   ? "영역 확인 · 다음 쪽"
-                  : english
-                    ? "영역 확인"
-                    : "영역 확인 · 문항 검수"}
+                  : "영역 확인 · 문항 검수"}
               </button>
             </>
           ) : (
@@ -4992,7 +5055,7 @@ export default function StudioView({
                 title={
                   studioAi.running
                     ? english
-                      ? "자동 인식이 끝나면 넘어갈 수 있습니다. 문항 읽기는 다음 단계에서 시작합니다."
+                      ? "자동 인식이 끝나면 넘어갈 수 있습니다."
                       : "자동 인식이 끝나면 넘어갈 수 있습니다. 도형 생성은 다음 단계에서 시작합니다."
                     : undefined
                 }
@@ -5005,8 +5068,7 @@ export default function StudioView({
                     : digitizeAll
                 }
               >
-                {english ? "다음: 문항 검토" : "다음: OCR · 디지털화"}{" "}
-                <Icon name="arrow" />
+                다음: OCR · 디지털화 <Icon name="arrow" />
               </button>
             </>
           ) : english && !canExport ? null : (

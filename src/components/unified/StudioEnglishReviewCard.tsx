@@ -21,7 +21,7 @@ import type {
 import { EnglishUnderlineText } from "@/components/english/EnglishPromptText";
 import AutoGrowTextarea from "@/components/ui/AutoGrowTextarea";
 import {
-  studioEnglishLabel,
+  studioEnglishTitle,
   studioEnglishPartsSignature,
 } from "./studioEnglishExtract";
 import type { StudioEnglishHeadRead } from "./studioEnglishExtract";
@@ -242,7 +242,8 @@ export default function StudioEnglishReviewCard({
   onReflect?: (id: string) => void;
 }) {
   const english = crop.english!;
-  const label = studioEnglishLabel(english);
+  // 수학 카드와 같은 이름 «문제 3»(원장님 2026-12-08 «모든 과정을 시험지만 다르고 일치하게»)
+  const title = studioEnglishTitle(english);
   const heads = studioEnglishCropHeads(english, review.heads);
   const state = studioEnglishCropReadState(english, review.heads);
   // ④ 로 나갈 방식 — 지금 조각을 다 읽지 않았으면 원본 이미지(수학 «인식 전»과 같다)
@@ -368,7 +369,7 @@ export default function StudioEnglishReviewCard({
       className={styles.card}
       data-crop-id={crop.id}
       data-selected={activeId === crop.id}
-      aria-label={`문항 ${label} 인식 결과`}
+      aria-label={`${title} 인식 결과`}
     >
       <div className={styles.cardHeading}>
         <button
@@ -376,7 +377,7 @@ export default function StudioEnglishReviewCard({
           className={styles.number}
           onClick={() => onSelect(crop.id)}
         >
-          문항 {label}
+          {title}
         </button>
         {state !== "unread" && (
           <span>
@@ -622,7 +623,7 @@ export default function StudioEnglishReviewCard({
         <label>
           출력
           <select
-            aria-label={`문항 ${label} 출력 방식`}
+            aria-label={`${title} 출력 방식`}
             value={output.mode}
             disabled={editing || locked}
             title={locked ? LOCKED_HINT : undefined}
@@ -644,7 +645,7 @@ export default function StudioEnglishReviewCard({
           disabled={busy || editing}
           onClick={() => onUpdate(crop.id, { reviewed: !locked })}
         >
-          {locked ? "검수 완료 취소" : "이 문항 검수 완료"}
+          {locked ? "검수 완료 취소" : "이 문제 검수 완료"}
         </button>
         {/* 수학 카드와 같은 자리 — 표시와 «반영»은 한 덩어리로 줄 오른쪽 끝 */}
         {cart && studioCartLabel(cart) && (
@@ -653,7 +654,7 @@ export default function StudioEnglishReviewCard({
             {cart === "stale" && onReflect && (
               <button
                 type="button"
-                aria-label={`문항 ${label} 고친 내용 반영`}
+                aria-label={`${title} 고친 내용 반영`}
                 disabled={busy || editing}
                 onClick={() => onReflect(crop.id)}
               >

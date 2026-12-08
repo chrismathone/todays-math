@@ -186,7 +186,9 @@ describe("[기출분석 하기] — 단계 띠 «새로 시작» 왼쪽", () => 
 
   it("예제로 시작한 작업(원본 없음)에는 서지 않는다", async () => {
     open({ onExamAnalysis: vi.fn() });
-    const sample = await screen.findByRole("button", { name: /예제로 시작/ });
+    const sample = await screen.findByRole("button", {
+      name: /예제 지면 둘러보기/,
+    });
     await waitFor(() => expect(sample).toBeEnabled());
     await act(async () => {
       fireEvent.click(sample);
