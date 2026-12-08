@@ -3,40 +3,41 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="문제를 골라 우리 반에 맞는 학습지를 준비하는 오늘 수학. 수업에 쓰일 문제지와 정답·해설지 견본을 살펴보세요." />
+    <meta name="description" content="내 자료와 문제은행에서 문항을 골라 우리 반 학습지를 만드는 오늘 수학. 문제지와 정답·해설지 견본을 살펴보세요." />
     <title>수업 인쇄소 | 오늘 수학</title>
     <link rel="icon" href="../../../../public/brand/favicon-32.png" />
     <link rel="stylesheet" href="press.css" />
   </head>
   <body id="top">
     <a class="skip" href="#main">본문 바로가기</a>
-    <header class="masthead wrap">
+    <header class="site-header spread">
       <a class="brand" href="#top" aria-label="오늘 수학 페이지 맨 위">
-        <img src="../../../../public/brand/today-math-mark-mono.svg" alt="" width="32" height="32" />
+        <img src="../../../../public/brand/today-math-mark-mono.svg" alt="" width="28" height="28" />
         <span>오늘 수학<span class="brand-dot">.</span></span>
       </a>
       <nav class="site-nav" aria-label="서비스 소개">
         <a href="#proof">인쇄 견본</a>
         <a href="#process">만드는 순서</a>
       </nav>
-      <a class="header-login" href="https://today.aywa.co.kr/login?callbackUrl=%2F">교사 로그인 <span aria-hidden="true">↗</span></a>
+      <a class="login" href="https://today.aywa.co.kr/login?callbackUrl=%2F" target="_top">교사 로그인</a>
     </header>
 
     <main id="main" tabindex="-1">
-      <section class="hero wrap" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <p class="edition"><span class="registration" aria-hidden="true"></span> 수업 인쇄소</p>
-          <h1 id="hero-title">오늘 수업을,<br /><em>한 장에.</em></h1>
-          <p class="intro">가지고 있는 PDF와 이미지에서 문항을 가져오고,<br class="wide-break" /> 문제은행의 문제를 더해 우리 반 학습지를 만드세요.</p>
-          <div class="hero-actions">
-            <a class="button" href="https://today.aywa.co.kr/signup?callbackUrl=%2F">학습지 만들기 <span aria-hidden="true">↗</span></a>
-            <a class="underlink" href="#proof">견본 살펴보기 <span aria-hidden="true">↓</span></a>
-          </div>
+      <section class="cover spread" aria-labelledby="cover-title">
+        <h1 id="cover-title">수업 인쇄소</h1>
+        <div class="cover-intro">
+          <p>PDF와 이미지, 문제은행에서 문항을 골라<br /> 우리 반에 맞는 수학 학습지를 만드세요.</p>
+          <a class="primary-action" href="https://today.aywa.co.kr/signup?callbackUrl=%2F" target="_top">학습지 만들기</a>
         </div>
+      </section>
 
-        <figure class="proof" id="proof" aria-labelledby="proof-title">
-          <div class="proof-toolbar">
+      <section class="proof spread" id="proof" aria-labelledby="proof-title">
+        <div class="proof-bar">
+          <div class="proof-heading">
             <h2 id="proof-title">인쇄 견본</h2>
+            <span>A4 · 210 × 297 mm</span>
+          </div>
+          <div class="proof-actions">
             <fieldset class="proof-selector">
               <legend class="sr-only">볼 지면 선택</legend>
               <label>
@@ -48,122 +49,151 @@
                 <span>정답·해설지</span>
               </label>
             </fieldset>
+            <button class="print-control" type="button" hidden>견본 인쇄</button>
           </div>
+        </div>
 
-          <div class="proof-stage">
-            <div class="stage-marks" aria-hidden="true">
-              <span class="crop crop-tl"></span><span class="crop crop-tr"></span>
-              <span class="crop crop-bl"></span><span class="crop crop-br"></span>
-              <span class="stage-code">A4 / 210 × 297 MM</span>
-              <span class="ink-swatches"><i></i><i></i><i></i><i></i><i></i></span>
-            </div>
-            <div class="paper-stack">
-              <div class="back-sheet" aria-hidden="true"></div>
-              <article class="worksheet worksheet-question" aria-labelledby="worksheet-title">
-                <div class="paper-content">
-                  <header class="paper-heading">
-                    <div class="paper-kicker"><span>초등 5학년 · 수학</span><span>문제지</span></div>
-                    <h3 id="worksheet-title">다각형의 넓이</h3>
-                    <p class="name-line"><span>반</span><span>이름</span></p>
-                  </header>
+        <div class="proof-stage">
+          <figure class="ink-plate">
+            <svg viewBox="0 44 500 244" role="img" aria-label="평행사변형의 왼쪽 삼각형을 오른쪽으로 옮겨 밑변과 높이가 같은 직사각형을 만드는 도해">
+              <defs>
+                <pattern id="plate-stipple" width="4" height="4" patternUnits="userSpaceOnUse">
+                  <circle cx="1" cy="1" r=".55" fill="#443432" opacity=".48" />
+                </pattern>
+                <pattern id="plate-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+                  <path d="M0 0v5" stroke="#813c36" stroke-width="1.35" />
+                </pattern>
+              </defs>
+              <path d="M60 224 134 76h296l-74 148Z" fill="#e7ded2" transform="translate(3 3)" />
+              <path d="M60 224 134 76h296l-74 148Z" fill="url(#plate-stipple)" />
+              <path d="M60 224 134 76v148Z" fill="#904c43" opacity=".71" />
+              <path d="M356 224 430 76v148Z" fill="url(#plate-hatch)" stroke="#813c36" stroke-width="1.15" />
+              <path d="M60 224 134 76h296l-74 148Z" fill="none" stroke="#382c28" stroke-width="1.7" />
+              <path d="M134 76v148" fill="none" stroke="#782f2b" stroke-width="1.2" stroke-dasharray="4 4" />
+              <path d="M134 211h13v13" fill="none" stroke="#782f2b" stroke-width="1.1" />
+              <g fill="none" stroke="#675c53" stroke-width=".8">
+                <path d="M60 231v26m296-26v26M60 249h120m56 0h120" />
+                <path d="M439 76h28m-28 148h28m-8-148v52m0 42v54" />
+              </g>
+              <g fill="#5c2825" font-size="20" text-anchor="middle">
+                <text x="208" y="256">8 cm</text>
+                <text x="459" y="155">4 cm</text>
+              </g>
+            </svg>
+            <figcaption>
+              <span>평행사변형에서 직사각형으로</span>
+              <span class="plate-formula">밑변 × 높이</span>
+            </figcaption>
+          </figure>
 
-                  <section class="paper-problem">
-                    <p class="question-line"><b>01</b> 아래 평행사변형의 넓이를 구하세요.</p>
-                    <div class="parallelogram diagram" role="img" aria-label="밑변 8 센티미터, 높이 4 센티미터인 평행사변형">
-                      <div class="diagram-grid" aria-hidden="true">
-                        <div class="slanted-shape"></div><div class="height-line"></div>
-                        <span class="height-label">4 cm</span>
-                        <div class="base-line"><span>8 cm</span></div>
-                      </div>
-                    </div>
-                    <div class="work-lines" aria-label="풀이 공간"><span>풀이</span></div>
-                  </section>
+          <div class="paper-stack">
+            <div class="back-sheet" aria-hidden="true"></div>
 
-                  <section class="paper-problem second-problem">
-                    <p class="question-line"><b>02</b> 밑변이 6 cm, 높이가 3 cm인 삼각형의 넓이를 구하세요.</p>
-                    <div class="work-lines" aria-label="풀이 공간"><span>풀이</span></div>
-                  </section>
-                  <footer class="paper-footer"><span>오늘 수학</span><span>1 / 1</span></footer>
-                </div>
-              </article>
+            <article class="worksheet worksheet-question" aria-labelledby="worksheet-title">
+              <div class="paper-content">
+                <header class="paper-heading">
+                  <div class="paper-running"><span>초등 5학년 · 수학</span><span>문제지</span></div>
+                  <h3 id="worksheet-title">다각형의 넓이</h3>
+                  <p class="name-line"><span>반</span><span>이름</span></p>
+                </header>
 
-              <article class="worksheet worksheet-answer" aria-labelledby="answer-title">
-                <div class="paper-content">
-                  <header class="paper-heading">
-                    <div class="paper-kicker"><span>초등 5학년 · 수학</span><span>정답·해설지</span></div>
-                    <h3 id="answer-title">다각형의 넓이</h3>
-                  </header>
-                  <dl class="quick-key" aria-label="빠른 정답">
-                    <div><dt>01</dt><dd>32 cm²</dd></div>
-                    <div><dt>02</dt><dd>9 cm²</dd></div>
-                  </dl>
-                  <section class="paper-problem">
-                    <h4 class="question-line"><b>01</b> 평행사변형의 넓이</h4>
-                    <p class="solution-copy">왼쪽 끝의 삼각형을 오른쪽에 옮기면 밑변과 높이가 같은 직사각형이 됩니다.</p>
-                    <div class="parallelogram diagram rearranged" role="img" aria-label="왼쪽 삼각형을 오른쪽에 옮겨 만든 가로 8 센티미터, 세로 4 센티미터의 직사각형">
-                      <div class="diagram-grid" aria-hidden="true">
-                        <div class="slanted-shape"></div><div class="height-line"></div>
-                        <span class="height-label">4 cm</span>
-                        <div class="base-line"><span>8 cm</span></div>
-                      </div>
-                    </div>
-                    <p class="equation">8 × 4 = <strong>32 cm²</strong></p>
-                  </section>
-                  <section class="paper-problem second-problem">
-                    <h4 class="question-line"><b>02</b> 삼각형의 넓이</h4>
-                    <p class="solution-copy">밑변과 높이의 곱을 2로 나눕니다.</p>
-                    <p class="equation">6 × 3 ÷ 2 = <strong>9 cm²</strong></p>
-                  </section>
-                  <footer class="paper-footer"><span>오늘 수학</span><span>1 / 1</span></footer>
-                </div>
-              </article>
-            </div>
+                <section class="paper-problem">
+                  <h4 class="question-line"><span>01</span> 아래 평행사변형의 넓이를 구하세요.</h4>
+                  <svg class="paper-diagram" viewBox="0 0 260 114" role="img" aria-label="밑변 8 센티미터, 높이 4 센티미터인 평행사변형">
+                    <path d="M43 85 79 13h144l-36 72Z" fill="#e8dfd1" transform="translate(2 2)" />
+                    <path d="M43 85 79 13h144l-36 72Z" fill="#f1e9e3" fill-opacity=".6" stroke="#392b28" stroke-width="1.15" />
+                    <path d="M79 13v72" class="diagram-guide" stroke-dasharray="3 3" />
+                    <path d="M79 77h8v8M43 89v12m144-12v12M43 96h54m36 0h54" class="diagram-guide" />
+                    <g class="diagram-label">
+                      <text x="88" y="54">4 cm</text>
+                      <text x="102" y="100">8 cm</text>
+                    </g>
+                  </svg>
+                  <div class="work-area"><span>풀이</span></div>
+                </section>
+
+                <section class="paper-problem">
+                  <h4 class="question-line"><span>02</span> 밑변이 6 cm, 높이가 3 cm인 삼각형의 넓이를 구하세요.</h4>
+                  <div class="work-area"><span>풀이</span></div>
+                </section>
+
+                <footer class="paper-footer"><span>오늘 수학</span><span>1 / 1</span></footer>
+              </div>
+            </article>
+
+            <article class="worksheet worksheet-answer" aria-labelledby="answer-title">
+              <div class="paper-content">
+                <header class="paper-heading">
+                  <div class="paper-running"><span>초등 5학년 · 수학</span><span>정답·해설지</span></div>
+                  <h3 id="answer-title">다각형의 넓이</h3>
+                </header>
+                <dl class="answer-key" aria-label="정답">
+                  <div><dt>01</dt><dd>32 cm²</dd></div>
+                  <div><dt>02</dt><dd>9 cm²</dd></div>
+                </dl>
+
+                <section class="paper-problem">
+                  <h4 class="question-line"><span>01</span> 평행사변형의 넓이</h4>
+                  <p class="solution">왼쪽 끝의 삼각형을 오른쪽에 옮기면 밑변과 높이가 같은 직사각형이 됩니다.</p>
+                  <svg class="paper-diagram" viewBox="0 0 260 114" role="img" aria-label="왼쪽 삼각형을 오른쪽으로 옮겨 만든 가로 8 센티미터, 세로 4 센티미터의 직사각형">
+                    <defs>
+                      <pattern id="solution-hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+                        <path d="M0 0v4" stroke="#813c36" stroke-width=".8" />
+                      </pattern>
+                    </defs>
+                    <path d="M43 85 79 13v72Z" class="diagram-guide" stroke-dasharray="3 3" />
+                    <path d="M79 13h144v72H79Z" fill="#f1e9e3" stroke="#392b28" stroke-width="1.15" />
+                    <path d="M187 85 223 13v72Z" fill="url(#solution-hatch)" stroke="#813c36" stroke-width=".85" />
+                    <path d="M79 89v12m144-12v12M79 96h54m36 0h54" class="diagram-guide" />
+                    <g class="diagram-label">
+                      <text x="87" y="54">4 cm</text>
+                      <text x="138" y="100">8 cm</text>
+                    </g>
+                  </svg>
+                  <p class="equation">8 × 4 = <strong>32 cm²</strong></p>
+                </section>
+
+                <section class="paper-problem">
+                  <h4 class="question-line"><span>02</span> 삼각형의 넓이</h4>
+                  <p class="solution">밑변과 높이의 곱을 2로 나눕니다.</p>
+                  <p class="equation">6 × 3 ÷ 2 = <strong>9 cm²</strong></p>
+                </section>
+
+                <footer class="paper-footer"><span>오늘 수학</span><span>1 / 1</span></footer>
+              </div>
+            </article>
           </div>
-
-          <figcaption class="proof-caption">
-            <span>도형의 넓이를 다루는 예시 학습지</span>
-            <button class="print-control" type="button" hidden>이 견본 인쇄 <span aria-hidden="true">↗</span></button>
-          </figcaption>
-        </figure>
+        </div>
       </section>
 
-      <section class="process wrap" id="process" aria-labelledby="process-title">
-        <div class="process-intro">
-          <p class="edition"><span class="registration" aria-hidden="true"></span> 만드는 순서</p>
-          <h2 id="process-title">문제를 고르는 일부터<br />종이에 담는 일까지.</h2>
-        </div>
+      <section class="process spread" id="process" aria-labelledby="process-title">
+        <h2 id="process-title">학습지 만드는 순서</h2>
         <ol class="process-list">
           <li>
-            <h3>수업에 쓸 문항을 모아요</h3>
-            <p>가지고 있는 PDF나 이미지에서 필요한 부분을 가져오세요. 문제은행에서도 수업에 맞는 문항을 골라 담을 수 있어요.</p>
+            <h3>문항 고르기</h3>
+            <p>PDF와 이미지에서 필요한 문항을 가져오세요. 문제은행의 문항을 함께 담을 수 있어요.</p>
           </li>
           <li>
-            <h3>문제를 확인하고 순서를 잡아요</h3>
-            <p>가져온 문항과 수식을 확인하고, 편집 가능한 도형을 다듬어요. 학생이 풀어 갈 순서대로 문항을 배치해 보세요.</p>
+            <h3>문제 다듬기</h3>
+            <p>가져온 문항과 수식을 확인하고 편집 가능한 도형을 다듬어요. 수업 흐름에 맞게 순서를 정하세요.</p>
           </li>
           <li>
-            <h3>풀이 여백까지 살피고 인쇄해요</h3>
-            <p>한 단과 두 단 중에서 고르고 쪽 여백을 정하세요. 정답·해설지 포함 여부를 선택해 인쇄하거나 PDF로 저장할 수 있어요.</p>
+            <h3>지면 구성과 인쇄</h3>
+            <p>단 수와 풀이 여백을 정하고 정답·해설지 포함 여부를 선택하세요. 인쇄하거나 PDF로 저장할 수 있어요.</p>
           </li>
         </ol>
-      </section>
-
-      <section class="closing" aria-labelledby="closing-title">
-        <div class="closing-inner wrap">
-          <h2 id="closing-title">다음 수업에 건넬<br />첫 장을 만드세요.</h2>
-          <a class="button" href="https://today.aywa.co.kr/signup?callbackUrl=%2F">오늘 수학 시작하기 <span aria-hidden="true">↗</span></a>
-        </div>
+        <a class="primary-action" href="https://today.aywa.co.kr/signup?callbackUrl=%2F" target="_top">오늘 수학 시작하기</a>
       </section>
     </main>
 
-    <footer class="site-footer wrap">
+    <footer class="site-footer spread">
       <a class="brand" href="#top" aria-label="오늘 수학 페이지 맨 위">
-        <img src="../../../../public/brand/today-math-mark-mono.svg" alt="" width="27" height="27" />
+        <img src="../../../../public/brand/today-math-mark-mono.svg" alt="" width="24" height="24" />
         <span>오늘 수학<span class="brand-dot">.</span></span>
       </a>
       <nav aria-label="하단 링크">
-        <a href="https://today.aywa.co.kr/learn/login">학생 로그인 <span aria-hidden="true">↗</span></a>
-        <a href="index.html">시안 목록</a>
+        <a href="https://today.aywa.co.kr/learn/login" target="_top">학생 로그인</a>
+        <a href="index.html" target="_top">시안 목록</a>
       </nav>
     </footer>
 
