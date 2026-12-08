@@ -99,6 +99,11 @@ interface Props {
   onGoToStep?: (step: "upload" | "crop" | "review") => void;
   onImportFiles?: () => void;
   onEditSource?: (problem: StudioProblem) => void;
+  /**
+   * 줄마다 «원본 편집»을 끄는 까닭 — 있으면 단추를 끄고 `title` 로 알린다(`studioButtonReasons`). 영어 ④ 가 지금 열린
+   * 작업에 없는 문항을 거른다(2026-12-08). 안 넘기면 수학 그대로 다 켜진다.
+   */
+  editSourceReason?: (problem: StudioProblem) => string | null;
 }
 export default function WorksheetEditor({
   builderScrollFrame = false,
@@ -137,6 +142,7 @@ export default function WorksheetEditor({
   onGoToStep,
   onImportFiles,
   onEditSource,
+  editSourceReason,
   allowedMenus = WORKSPACE_MENUS.map((menu) => menu.id),
 }: Props) {
   const can = (menu: WorkspaceMenu) => allowedMenus.includes(menu);
@@ -712,6 +718,8 @@ export default function WorksheetEditor({
                                 type="button"
                                 className={`${s.secondaryButton} ${s.orderEdit}`}
                                 aria-label={`${i + 1}번 원본 편집`}
+                                disabled={Boolean(editSourceReason?.(p))}
+                                title={editSourceReason?.(p) ?? undefined}
                                 onClick={() => onEditSource(p)}
                               >
                                 <span>원본 편집</span>

@@ -30,6 +30,7 @@ import { summarizePageWarnings } from "./pageWarningSummary";
 import StudioProgressStrip from "./StudioProgressStrip";
 import { studioCropWorkKind, studioWorkName } from "./studioWorkNames";
 import {
+  STUDIO_ENGLISH_NOT_IN_WORK_REASON,
   STUDIO_NO_AI_REASON,
   studioAddReason,
   studioCartToggleReason,
@@ -433,6 +434,7 @@ export default function StudioView({
   documentId,
   onDocumentChange,
   onCropCountChange,
+  onCropIdsChange,
   canExport = true,
   picked,
   removed,
@@ -494,6 +496,11 @@ export default function StudioView({
   exportRequest?: { id: number };
   /** 자른 문제 수를 밖에 알린다 — 시험지 화면의 탭 배지가 쓴다(안 A). */
   onCropCountChange?: (count: number) => void;
+  /**
+   * 지금 작업에 있는 문항 id(쪽 차례) — 영어 ④ 의 «원본 편집»이 줄마다 켤지 정한다(2026-12-08). 저장된 작업을 되살리는
+   * 동안은 `null`(«모름») — ④ 가 그동안 «작업에 없다»고 말하지 않게.
+   */
+  onCropIdsChange?: (ids: readonly string[] | null) => void;
   onPageOrderChange?: (
     order: readonly StudioOrderedPage[],
     pageCrops: readonly StudioCartPageIdentity[],
@@ -1281,6 +1288,16 @@ export default function StudioView({
     onCropCountChange?.(crops.length),
   );
   useEffect(reportCropCount, [crops.length, reportCropCount]);
+  // 영어 ④ «원본 편집»이 이 값을 쓴다 — 되살리는 동안은 «모름»(null), 문항이 바뀔 때만 알린다
+  const cropIdsKey = restoring ? null : crops.map((crop) => crop.id).join("\n");
+  const reportCropIds = useEffectEvent(() =>
+    onCropIdsChange?.(
+      cropIdsKey === null ? null : crops.map((crop) => crop.id),
+    ),
+  );
+  useEffect(() => {
+    reportCropIds();
+  }, [cropIdsKey]);
   const readyToCrop =
     pageReady && selection && rendered
       ? studioPixelRect(
@@ -2752,12 +2769,41 @@ export default function StudioView({
         setBusy(false);
     }
   });
+  /**
+   * 영어 ④ «원본 편집»(2026-12-08) — 지금 작업에 있는 문항이면 그 쪽 · ③ 카드를 고른다(수학의 «있는 크롭» 길과 같다).
+   * 없는 문항은 되살리지 않는다: 영어 문항은 쪽 영역에서 묶여 나와(`deriveEnglish`) 담은 크롭 한 장으로 새 그림 원본을
+   * 만들면(수학의 길) 묶기 밖의 손으로 그린 문항이 작업에 하나 는다. ④ 는 그런 줄의 단추를 꺼 두고(`onCropIdsChange`),
+   * 여기서는 그래도 온 요청을 까닭과 함께 거른다.
+   */
+  const reopenEnglish = useEffectEvent((snapshots: StudioCrop[]) => {
+    const first = snapshots
+      .map((snapshot) => crops.find((crop) => crop.id === snapshot.id))
+      .find((crop) => crop !== undefined);
+    if (!first) {
+      setError(STUDIO_ENGLISH_NOT_IN_WORK_REASON);
+      return;
+    }
+    setError("");
+    setSourceId(first.sourceId);
+    setPageNumber(first.page);
+    setActiveCropId(first.id);
+    setSelectedBoxId(first.id);
+    setGrade(first.grade);
+    setLevel(first.level);
+    // ③ 에 들어서는 다른 길(단계 띠 · 마지막 쪽 확인)과 같이 읽기를 켠다
+    armEnglishReads();
+    setStep("review");
+    setInspectorOpen(true);
+    setNotice("저장한 문제의 원본과 검수 내용을 열었습니다.");
+  });
   useEffect(() => {
     if (!restoreRequest || handledRestore.current === restoreRequest.id || busy)
       return;
     handledRestore.current = restoreRequest.id;
-    void reopenRequested(restoreRequest.crops);
-  }, [restoreRequest, busy]);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 셸의 한 번짜리 요청(번호로 한 번만)을 받아 그 문항을 고른다
+    if (english) reopenEnglish(restoreRequest.crops);
+    else void reopenRequested(restoreRequest.crops);
+  }, [restoreRequest, busy, english]);
 
   function loadSample() {
     if (busy) return;
