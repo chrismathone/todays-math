@@ -2386,6 +2386,948 @@
           "purpose": "check-answer"
         }
       ]
+    },
+    "03-03": {
+      "sectionSha256": "c95f28485e3f22b7392342d3f414f1ae196609eeff98209edf20ff50a71b0515",
+      "blocks": [
+        {
+          "kind": "say",
+          "blockId": "l1",
+          "lessonTitle": "동류항은 무엇이고 어떻게 모을까?",
+          "covers": [
+            "m1-03-03-c1",
+            "m1-03-03-o2",
+            "m1-03-03-xc1",
+            "m1-03-03-xo1",
+            "m1-03-03-xc9"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "오늘은 식을 간단히 정리하는 방법을 배울 거야. $6a$, $-3a$, $6b$, $a^2$, $-8$, $\\frac{2}{5}$를 닮은 항끼리 묶어 보자. 앞에 곱해진 수가 같다고 $6a$와 $6b$를 한 묶음으로 하면 안 돼. 계수는 보지 않거든.\n\n두 항에 곱해진 문자가 같은지, 그 문자가 곱해진 횟수인 차수가 같은지만 봐. 둘 다 같으면 그 항들은 서로 **동류항**이야. $6a$와 $6b$는 문자가 달라서 동류항이 아니고, $6a$와 $-3a$는 계수의 부호가 달라도 동류항이야. $a^2$은 문자는 같아도 차수가 $2$라서 $6a$와 동류항이 아니지."
+        },
+        {
+          "kind": "say",
+          "blockId": "l2",
+          "lessonTitle": "동류항은 무엇이고 어떻게 모을까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "문자가 없는 $-8$과 $\\frac{2}{5}$는 어떻게 묶어요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l3",
+          "lessonTitle": "동류항은 무엇이고 어떻게 모을까?",
+          "covers": [
+            "m1-03-03-o1",
+            "m1-03-03-xo7"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "수만으로 된 상수항끼리도 서로 동류항이야. 그래서 $-8$과 $\\frac{2}{5}$는 한 묶음이지."
+        },
+        {
+          "kind": "say",
+          "blockId": "l4",
+          "lessonTitle": "동류항은 무엇이고 어떻게 모을까?",
+          "covers": [
+            "m1-03-03-c2",
+            "m1-03-03-a1",
+            "m1-03-03-xc2",
+            "m1-03-03-xc8",
+            "m1-03-03-xo3"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "동류항끼리는 한 항으로 모을 수 있어. $6a-3a$는 $a$가 $6$개에서 $3$개 빠진 셈이라 $3a$야. 두 항에 공통으로 곱해진 $a$를 분배법칙으로 묶어 내면, 계수끼리 계산하고 문자는 그대로 두게 돼.\n\n$-b$처럼 앞에 수가 안 보이는 항은 계수 $-1$을 되살려서 계산해."
+        },
+        {
+          "kind": "math",
+          "blockId": "l5",
+          "lessonTitle": "동류항은 무엇이고 어떻게 모을까?",
+          "covers": [],
+          "lines": [
+            "$6a-3a=(6-3)a=3a$",
+            "$-b+8b=(-1+8)b=7b$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l6",
+          "lessonTitle": "동류항은 무엇이고 어떻게 모을까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "$4b-1$도 모아서 $3b$로 쓰면 되죠?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l7",
+          "lessonTitle": "동류항은 무엇이고 어떻게 모을까?",
+          "covers": [
+            "m1-03-03-o3",
+            "m1-03-03-xc3",
+            "m1-03-03-xc6",
+            "m1-03-03-xc15",
+            "m1-03-03-xc16"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "$4b$와 $-1$은 동류항이 아니라서 한 항으로 모을 수 없어. $4b-1$은 더 간단히 할 수 없는 식이야.\n\n항이 여럿이면 동류항끼리, 곧 문자와 그 문자의 차수가 같은 항끼리만 모으고, 상수항은 상수항끼리 모아. 문자가 있는 항은 앞에 써. $8-3a+5a-9$를 정리해 보자."
+        },
+        {
+          "kind": "math",
+          "blockId": "l8",
+          "lessonTitle": "동류항은 무엇이고 어떻게 모을까?",
+          "covers": [],
+          "lines": [
+            "$8-3a+5a-9=(-3+5)a+(8-9)=2a-1$"
+          ]
+        },
+        {
+          "kind": "board",
+          "blockId": "l9",
+          "lessonTitle": "동류항은 무엇이고 어떻게 모을까?",
+          "covers": [],
+          "markdown": "**동류항**\n\n문자가 같고 그 문자의 차수도 같은 항\n\n상수항끼리도 동류항\n\n$6a-3a=(6-3)a=3a$\n\n$-b+8b=(-1+8)b=7b$\n\n$8-3a+5a-9=(-3+5)a+(8-9)=2a-1$"
+        },
+        {
+          "kind": "say",
+          "blockId": "l10",
+          "lessonTitle": "일차식에 수를 곱하거나 나누려면?",
+          "covers": [
+            "m1-03-03-xc4",
+            "m1-03-03-xo5"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "이번엔 식에 수를 곱해 보자. 단항식이면 곱셈의 교환법칙과 결합법칙으로 수끼리 묶어 곱하고 문자는 그대로 둬."
+        },
+        {
+          "kind": "math",
+          "blockId": "l11",
+          "lessonTitle": "일차식에 수를 곱하거나 나누려면?",
+          "covers": [],
+          "lines": [
+            "$5x\\times(-4)=5\\times(-4)\\times x=-20x$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l12",
+          "lessonTitle": "일차식에 수를 곱하거나 나누려면?",
+          "covers": [
+            "m1-03-03-c3",
+            "m1-03-03-xc10",
+            "m1-03-03-xo23"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "일차식에 수를 곱할 때는 분배법칙으로 그 수를 괄호 안의 모든 항에 곱해. $-4(3-2x)$를 $-12-2x$로 쓰면 $-4$를 앞 항에만 곱한 거야. 음수를 곱하면 모든 항의 부호가 바뀌어."
+        },
+        {
+          "kind": "math",
+          "blockId": "l13",
+          "lessonTitle": "일차식에 수를 곱하거나 나누려면?",
+          "covers": [],
+          "lines": [
+            "$-4(3-2x)=(-4)\\times3+(-4)\\times(-2x)=-12+8x=8x-12$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l14",
+          "lessonTitle": "일차식에 수를 곱하거나 나누려면?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "나눌 때도 그래요? $(12x-8)\\div4$는 $3x-8$인가요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l15",
+          "lessonTitle": "일차식에 수를 곱하거나 나누려면?",
+          "covers": [
+            "m1-03-03-c4",
+            "m1-03-03-xo12",
+            "m1-03-03-xo13"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "나눗셈도 모든 항에 해. $0$이 아닌 수로 나누는 것은 그 수의 역수를 곱하는 것과 같거든. 상수항 $-8$에도 $\\frac{1}{4}$을 곱해야 하지."
+        },
+        {
+          "kind": "math",
+          "blockId": "l16",
+          "lessonTitle": "일차식에 수를 곱하거나 나누려면?",
+          "covers": [],
+          "lines": [
+            "$(12x-8)\\div4=(12x-8)\\times\\frac{1}{4}=3x-2$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l17",
+          "lessonTitle": "일차식끼리 더하거나 빼려면?",
+          "covers": [
+            "m1-03-03-c5",
+            "m1-03-03-c6",
+            "m1-03-03-xc7",
+            "m1-03-03-xc12",
+            "m1-03-03-xo9",
+            "m1-03-03-xo17"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "이제 일차식끼리 빼 보자. $(2x-7)-(5x-2)$에서 괄호를 그냥 지워 $2x-7-5x-2$니까 $-3x-9$라고 하기 쉬운데, 이건 틀렸어.\n\n괄호 앞의 $-$는 괄호 안 식 전체에 $-1$을 곱한다는 뜻이야. 그래서 첫째 항뿐 아니라 $-2$도 부호가 바뀌어 $+2$가 돼. 앞 괄호는 앞이 $+$인 셈이라 부호를 그대로 둬. 괄호를 먼저 풀고 동류항끼리 모으자."
+        },
+        {
+          "kind": "math",
+          "blockId": "l18",
+          "lessonTitle": "일차식끼리 더하거나 빼려면?",
+          "covers": [],
+          "lines": [
+            "$(2x-7)-(5x-2)=2x-7-5x+2=-3x-5$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l19",
+          "lessonTitle": "일차식끼리 더하거나 빼려면?",
+          "covers": [
+            "m1-03-03-a2",
+            "m1-03-03-xc13"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "앞에 수가 곱해진 괄호도 먼저 풀어. $4(x-3)-2(3x-5)$에서 괄호 안의 $x$가 있는 항끼리 먼저 모으면 안 돼. 괄호 안의 항은 아직 앞의 수와 곱해진 채 묶여 있어서, 괄호를 풀어 항이 하나씩 드러나야 동류항끼리 모을 수 있거든."
+        },
+        {
+          "kind": "math",
+          "blockId": "l20",
+          "lessonTitle": "일차식끼리 더하거나 빼려면?",
+          "covers": [],
+          "lines": [
+            "$4(x-3)-2(3x-5)=4x-12-6x+10=-2x-2$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l21",
+          "lessonTitle": "일차식끼리 더하거나 빼려면?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "일차식에서 일차식을 빼면 언제나 일차식이 남죠?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l22",
+          "lessonTitle": "일차식끼리 더하거나 빼려면?",
+          "covers": [
+            "m1-03-03-o4"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "그렇지 않아. 아래처럼 $x$가 있는 항끼리 지워져 상수항만 남을 수도 있어. $5$는 차수가 $0$이라 일차식이 아니야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l23",
+          "lessonTitle": "일차식끼리 더하거나 빼려면?",
+          "covers": [],
+          "lines": [
+            "$(5x+2)-(5x-3)=5x+2-5x+3=5$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l24",
+          "lessonTitle": "일차식끼리 더하거나 빼려면?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "분모가 다른 분수 꼴도 보자. $\\frac{x+5}{6}-\\frac{3x-2}{4}$는 분모 $6$과 $4$의 최소공배수 $12$로 통분해."
+        },
+        {
+          "kind": "say",
+          "blockId": "l25",
+          "lessonTitle": "일차식끼리 더하거나 빼려면?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "분자가 $2x+10-9x-6$이라서 $\\frac{-7x+4}{12}$예요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l26",
+          "lessonTitle": "일차식끼리 더하거나 빼려면?",
+          "covers": [
+            "m1-03-03-c7",
+            "m1-03-03-a3",
+            "m1-03-03-xc17",
+            "m1-03-03-xo18"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "분수선은 분자 전체를 묶는 괄호 구실을 해. 그래서 통분할 때는 분자를 괄호로 묶어서, 앞 분자 전체에 $2$를, 뒤 분자 전체에 $3$을 곱하고 뒤 분자는 통째로 빼야 해. 뒤 분자의 $-2$에도 $-3$이 곱해져 $+6$이 되지."
+        },
+        {
+          "kind": "math",
+          "blockId": "l27",
+          "lessonTitle": "일차식끼리 더하거나 빼려면?",
+          "covers": [],
+          "lines": [
+            "$\\frac{x+5}{6}-\\frac{3x-2}{4}=\\frac{2(x+5)-3(3x-2)}{12}=\\frac{2x+10-9x+6}{12}=\\frac{-7x+16}{12}$"
+          ]
+        },
+        {
+          "kind": "board",
+          "blockId": "l28",
+          "lessonTitle": "일차식끼리 더하거나 빼려면?",
+          "covers": [],
+          "markdown": "**괄호 풀기**\n\n괄호 앞이 $+$이면 부호를 그대로, $-$이면 모든 항의 부호를 반대로\n\n$(2x-7)-(5x-2)=2x-7-5x+2=-3x-5$\n\n$\\frac{x+5}{6}-\\frac{3x-2}{4}=\\frac{2(x+5)-3(3x-2)}{12}=\\frac{2x+10-9x+6}{12}=\\frac{-7x+16}{12}$"
+        },
+        {
+          "kind": "say",
+          "blockId": "l29",
+          "lessonTitle": "일차식끼리 더하거나 빼려면?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "question",
+          "markdown": "마지막으로 정리해 보자. $\\frac{3}{4}(8x-12)-(x-6)$을 간단히 해 볼래? 두 괄호를 각각 어떻게 풀었는지도 말해 보자.",
+          "purpose": "check-question"
+        },
+        {
+          "kind": "say",
+          "blockId": "l30",
+          "lessonTitle": "일차식끼리 더하거나 빼려면?",
+          "covers": [],
+          "role": "student1",
+          "expression": "aha",
+          "markdown": "앞 괄호는 $\\frac{3}{4}$을 두 항에 모두 곱하고, 뒤 괄호는 앞이 $-$라서 두 항의 부호를 모두 바꿔요. 그래서 $\\frac{3}{4}(8x-12)-(x-6)=6x-9-x+6=5x-3$이에요.",
+          "purpose": "check-answer"
+        }
+      ]
+    },
+    "03-06": {
+      "sectionSha256": "5ebc84c11772fe292a8067816149d17d0f263ca66f4fbdea80245a5707e7fd18",
+      "blocks": [
+        {
+          "kind": "say",
+          "blockId": "l1",
+          "lessonTitle": "이항은 무엇일까?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "오늘은 일차방정식을 빠르게 푸는 방법이야. $x-6=14$를 등식의 성질로 풀면 양변에 $6$을 더해서 $x=20$이지."
+        },
+        {
+          "kind": "math",
+          "blockId": "l2",
+          "lessonTitle": "이항은 무엇일까?",
+          "covers": [],
+          "lines": [
+            "$x-6+6=14+6$",
+            "$x=14+6$",
+            "$x=20$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l3",
+          "lessonTitle": "이항은 무엇일까?",
+          "covers": [
+            "m1-03-06-c1",
+            "m1-03-06-c3",
+            "m1-03-06-o4",
+            "m1-03-06-xc1"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "결과만 보면 좌변의 $-6$이 우변으로 건너가 $+6$이 된 것과 같아. 이렇게 등호 한쪽에 있는 항을 부호를 반대로 바꾸어 다른 쪽으로 옮기는 것을 **이항**이라고 해. 양변에 같은 수를 더하거나 빼는 등식의 성질을 줄여 쓴 셈이야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l4",
+          "lessonTitle": "이항은 무엇일까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "옮기면 $6$이 다른 수로 바뀌기도 해요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l5",
+          "lessonTitle": "이항은 무엇일까?",
+          "covers": [
+            "m1-03-06-o1",
+            "m1-03-06-xc2"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "바뀌는 것은 부호뿐이야. 양변에 $6$을 더한 것이니 옮긴 항의 절댓값은 그대로지.\n\n$x$가 있는 항도 똑같이 옮겨. $7x=3x-24$에서 $3x$를 좌변으로 이항하면 $4x=-24$이고 $x=-6$이야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l6",
+          "lessonTitle": "이항은 무엇일까?",
+          "covers": [],
+          "lines": [
+            "$7x-3x=-24$",
+            "$4x=-24$",
+            "$x=-6$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l7",
+          "lessonTitle": "이항은 무엇일까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "$4x+11=-9$에서는 $11$도 옮기고 $4$도 옮기면 되죠?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l8",
+          "lessonTitle": "이항은 무엇일까?",
+          "covers": [
+            "m1-03-06-a1",
+            "m1-03-06-xc7"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "$11$은 더해진 항이라 이항할 수 있어. 하지만 $4$는 $x$에 곱해진 수라서 이항할 수 없어. $4$는 $0$이 아니니까 양변을 $4$로 나누어 없애면 $x=-5$야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l9",
+          "lessonTitle": "이항은 무엇일까?",
+          "covers": [],
+          "lines": [
+            "$4x=-9-11=-20$",
+            "$x=-5$"
+          ]
+        },
+        {
+          "kind": "board",
+          "blockId": "l10",
+          "lessonTitle": "이항은 무엇일까?",
+          "covers": [],
+          "markdown": "**이항**\n\n$x-6=14$ → $x=14+6$\n\n$7x=3x-24$ → $7x-3x=-24$\n\n더해지거나 빼진 항만 옮긴다. 곱해진 수가 $0$이 아니면 양변을 그 수로 나눈다."
+        },
+        {
+          "kind": "say",
+          "blockId": "l11",
+          "lessonTitle": "일차방정식은 어떤 방정식일까?",
+          "covers": [
+            "m1-03-06-c4",
+            "m1-03-06-xc6"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "$3x+2=x-6$의 우변에 있는 항을 모두 좌변으로 이항해 정리하면 $3x+2-x+6=0$, 곧 $2x+8=0$이야. 이렇게 모든 항을 좌변으로 옮겨 정리했을 때 (일차식)$=0$ 꼴이 되는 방정식을 **일차방정식**이라고 해. $a\\neq0$일 때 $ax+b=0$ 꼴이 되는 방정식이지."
+        },
+        {
+          "kind": "say",
+          "blockId": "l12",
+          "lessonTitle": "일차방정식은 어떤 방정식일까?",
+          "covers": [
+            "m1-03-06-o2",
+            "m1-03-06-xc13"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "$3x-4=3x+2$는 $x$가 있어서 일차방정식처럼 보이지만, 정리하면 $3x-4-3x-2=0$, 곧 $-6=0$이라서 $x$가 있는 항이 없어져. 그래서 일차방정식이 아니야.\n\n거꾸로 $x^2-2x=x^2+5$는 정리하면 $-2x-5=0$이라 일차방정식이고, $x^2+3=2x$처럼 $x^2$이 남으면 일차방정식이 아니지."
+        },
+        {
+          "kind": "say",
+          "blockId": "l13",
+          "lessonTitle": "일차방정식은 어떤 차례로 풀까?",
+          "covers": [
+            "m1-03-06-c2",
+            "m1-03-06-c5",
+            "m1-03-06-xc3",
+            "m1-03-06-xc8",
+            "m1-03-06-xc9"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "$2(x+4)=6x-12$를 풀어 보자. 괄호가 있으면 분배법칙으로 먼저 풀어 $2x+8=6x-12$로 만들어. 그다음 $x$가 있는 항은 좌변으로, 상수항은 우변으로 이항해 $ax=b$ 꼴을 만들어. 그리고 $x$의 계수가 $0$이 아니면, 곧 일차방정식이면 양변을 $x$의 계수로 나눠."
+        },
+        {
+          "kind": "math",
+          "blockId": "l14",
+          "lessonTitle": "일차방정식은 어떤 차례로 풀까?",
+          "covers": [],
+          "lines": [
+            "$2x+8=6x-12$",
+            "$2x-6x=-12-8$",
+            "$-4x=-20$",
+            "$x=5$"
+          ]
+        },
+        {
+          "kind": "steps",
+          "blockId": "l15",
+          "lessonTitle": "일차방정식은 어떤 차례로 풀까?",
+          "covers": [],
+          "items": [
+            "괄호가 있으면 분배법칙으로 푼다.",
+            "$x$가 있는 항은 좌변으로, 상수항은 우변으로 이항한다.",
+            "양변을 정리하여 $ax=b$ 꼴로 만든다.",
+            "$x$의 계수가 $0$이 아니면 양변을 $x$의 계수로 나눈다."
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l16",
+          "lessonTitle": "일차방정식은 어떤 차례로 풀까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "괄호를 풀기 전에 $6x$를 먼저 좌변으로 옮겨도 돼요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l17",
+          "lessonTitle": "일차방정식은 어떤 차례로 풀까?",
+          "covers": [
+            "m1-03-06-a2",
+            "m1-03-06-xc5"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "돼. 양변에서 $6x$를 빼는 것이라 괄호가 있어도 등식이 그대로 성립하니까, $2(x+4)-6x=-12$로 풀어도 해는 $x=5$야.\n\n구한 해는 처음 방정식에 넣어 확인해. 좌변은 $2\\times(5+4)=18$, 우변은 $6\\times5-12=18$로 같지."
+        },
+        {
+          "kind": "say",
+          "blockId": "l18",
+          "lessonTitle": "일차방정식은 어떤 차례로 풀까?",
+          "covers": [
+            "m1-03-06-c2",
+            "m1-03-06-xc10"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "괄호 앞의 수가 음수여도 차례는 같아. $2-3(x-4)=5x-2$에서는 괄호 앞의 수 $-3$을 $x$와 $-4$에 각각 곱해. $-3\\times(-4)=12$이니까 $2-3x+12=5x-2$가 되지. 정리한 뒤 이항해서 풀면 $x=2$야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l19",
+          "lessonTitle": "일차방정식은 어떤 차례로 풀까?",
+          "covers": [],
+          "lines": [
+            "$2-3x+12=5x-2$",
+            "$14-3x=5x-2$",
+            "$-3x-5x=-2-14$",
+            "$-8x=-16$",
+            "$x=2$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l20",
+          "lessonTitle": "계수가 소수나 분수이면?",
+          "covers": [
+            "m1-03-06-o3",
+            "m1-03-06-c6",
+            "m1-03-06-xc11",
+            "m1-03-06-xc23"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "$0.3x-2=0.1x+0.6$처럼 소수가 있으면, 소수점 아래 자리가 가장 긴 소수에 맞춰 $10$의 거듭제곱을 골라 양변에 곱해. 여기서는 모두 첫째 자리까지라 $10$을 곱해 계수를 정수로 바꾸고, 둘째 자리까지 있는 소수가 있으면 $100$을 곱해. 이때 $-2$를 빠뜨려 $3x-2=x+6$으로 쓰기 쉬운데, 양변 전체를 $10$배 하는 거니까 정수 항에도 곱해야 해."
+        },
+        {
+          "kind": "math",
+          "blockId": "l21",
+          "lessonTitle": "계수가 소수나 분수이면?",
+          "covers": [],
+          "lines": [
+            "$3x-20=x+6$",
+            "$2x=26$",
+            "$x=13$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l22",
+          "lessonTitle": "계수가 소수나 분수이면?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "분수는요? $\\frac{x+3}{4}=\\frac{2x-1}{6}$ 같은 거요."
+        },
+        {
+          "kind": "say",
+          "blockId": "l23",
+          "lessonTitle": "계수가 소수나 분수이면?",
+          "covers": [
+            "m1-03-06-c7",
+            "m1-03-06-xc12",
+            "m1-03-06-xc17"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "분모 $4$와 $6$의 최소공배수 $12$를 양변에 곱해. 분자 전체에 곱해야 하니 괄호로 묶어 써야 해."
+        },
+        {
+          "kind": "math",
+          "blockId": "l24",
+          "lessonTitle": "계수가 소수나 분수이면?",
+          "covers": [],
+          "lines": [
+            "$3(x+3)=2(2x-1)$",
+            "$3x+9=4x-2$",
+            "$-x=-11$",
+            "$x=11$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l25",
+          "lessonTitle": "계수가 소수나 분수이면?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "그럼 식 $\\frac{x+3}{4}-\\frac{2x-1}{6}$을 간단히 할 때도 $12$를 곱해 분모를 없애면 되죠?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l26",
+          "lessonTitle": "계수가 소수나 분수이면?",
+          "covers": [
+            "m1-03-06-a3"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "그건 안 돼. 식을 간단히 할 때는 값이 바뀌면 안 되는데, $12$를 곱하면 식의 값이 $12$배가 돼. 방정식은 양변에 $0$이 아닌 같은 수를 곱해도 해가 그대로라서 곱할 수 있는 거야."
+        },
+        {
+          "kind": "board",
+          "blockId": "l27",
+          "lessonTitle": "계수가 소수나 분수이면?",
+          "covers": [],
+          "markdown": "**계수가 소수인 일차방정식**\n\n소수점 아래 자리가 가장 긴 소수에 맞추어 $10$, $100$, … 가운데 하나를 양변의 모든 항에 곱한다.\n\n**계수가 분수인 일차방정식**\n\n양변의 모든 항에 분모의 최소공배수를 곱한다. 분자는 괄호로 묶는다."
+        },
+        {
+          "kind": "say",
+          "blockId": "l28",
+          "lessonTitle": "계수가 소수나 분수이면?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "question",
+          "markdown": "마지막으로 정리해 보자. $0.2(x-6)=0.4x+1$을 풀어 볼래? 처음에 양변에 무엇을 곱했는지도 말해 보자.",
+          "purpose": "check-question"
+        },
+        {
+          "kind": "say",
+          "blockId": "l29",
+          "lessonTitle": "계수가 소수나 분수이면?",
+          "covers": [],
+          "role": "student2",
+          "expression": "aha",
+          "markdown": "양변에 $10$을 곱하면 $2(x-6)=4x+10$이에요. 정수 $1$에도 곱해야 해요. 괄호를 풀면 $2x-12=4x+10$이고, 이항하면 $2x-4x=10+12$, 곧 $-2x=22$라서 $x=-11$이에요.",
+          "purpose": "check-answer"
+        }
+      ]
+    },
+    "03-08": {
+      "sectionSha256": "597e56928d4ffa660bad247067424429684d16d124ea9d78f1168dc7c236e9e8",
+      "blocks": [
+        {
+          "kind": "say",
+          "blockId": "l1",
+          "lessonTitle": "활용 문제는 어떤 차례로 풀까?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "오늘은 문장으로 주어진 문제를 일차방정식으로 푸는 방법이야. 어떤 수의 $3$배보다 $11$ 작은 수는 어떤 수보다 $27$ 크다고 할 때, 어떤 수를 구해 보자."
+        },
+        {
+          "kind": "say",
+          "blockId": "l2",
+          "lessonTitle": "활용 문제는 어떤 차례로 풀까?",
+          "covers": [
+            "m1-03-08-c1",
+            "m1-03-08-c2",
+            "m1-03-08-o1",
+            "m1-03-08-xc1",
+            "m1-03-08-xc4"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "먼저 구하려는 어떤 수를 미지수 $x$로 놓아. 어떤 수는 음수나 분수일 수도 있으니 $x$의 범위는 따로 없어. 그다음 문장이 말하는 관계대로 식을 써. $3$배 한 뒤 $11$을 빼니까 $3x-11$이고, '$3$배보다 $11$ 큰 수'였다면 $3$배 한 뒤 더해서 $3x+11$이야.\n\n문장은 $3x-11$이 $x+27$과 같다는 뜻이니까 방정식은 $3x-11=x+27$이지."
+        },
+        {
+          "kind": "math",
+          "blockId": "l3",
+          "lessonTitle": "활용 문제는 어떤 차례로 풀까?",
+          "covers": [],
+          "lines": [
+            "$3x-11=x+27$",
+            "$3x-x=27+11$",
+            "$2x=38$",
+            "$x=19$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l4",
+          "lessonTitle": "활용 문제는 어떤 차례로 풀까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "$3$배보다 $11$ 작으니까 $11-3x$로 써도 되지 않아요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l5",
+          "lessonTitle": "활용 문제는 어떤 차례로 풀까?",
+          "covers": [
+            "m1-03-08-xc2"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "$11-3x$는 $11$에서 $3x$를 뺀 수야. '$3x$보다 $11$ 작은 수'는 $3x$에서 $11$을 빼야 하니까 $3x-11$이 맞아.\n\n$11-3x=x+27$로 잘못 세우면 $x=-4$가 나와. 이 값은 잘못 세운 식에는 맞아."
+        },
+        {
+          "kind": "math",
+          "blockId": "l6",
+          "lessonTitle": "활용 문제는 어떤 차례로 풀까?",
+          "covers": [],
+          "lines": [
+            "$11-3x=x+27$",
+            "$-4x=16$",
+            "$x=-4$",
+            "$11-3\\times(-4)=23$, $-4+27=23$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l7",
+          "lessonTitle": "활용 문제는 어떤 차례로 풀까?",
+          "covers": [
+            "m1-03-08-a1",
+            "m1-03-08-xc5",
+            "m1-03-08-xo7"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "그런데 처음 문장으로 돌아가면 $3$배보다 $11$ 작은 수는 $3\\times(-4)-11=-23$이라서 $23$과 달라. 음수라서가 아니라 문장에 맞지 않아서 답이 아닌 거야.\n\n방정식을 잘못 세웠으면 그 해는 식에만 맞고 문장에는 맞지 않을 수 있어. 그래서 해는 처음 문장에 넣어 확인해. $x=19$일 때 $3\\times19-11=46$, $19+27=46$으로 맞지."
+        },
+        {
+          "kind": "board",
+          "blockId": "l8",
+          "lessonTitle": "활용 문제는 어떤 차례로 풀까?",
+          "covers": [],
+          "markdown": "**활용 문제 풀이 순서**\n\n구하려는 것을 미지수 $x$로 놓고, $x$가 될 수 있는 수의 범위를 정한다.\n\n수량 사이의 관계를 찾아 방정식을 세운다.\n\n방정식을 푼다.\n\n구한 해가 그 범위에 드는지, 처음 문장에 맞는지 확인한다."
+        },
+        {
+          "kind": "say",
+          "blockId": "l9",
+          "lessonTitle": "연속하는 수는 어떻게 놓을까?",
+          "covers": [
+            "m1-03-08-c3",
+            "m1-03-08-xc9"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "연속하는 세 정수의 합이 $-33$일 때 세 수 가운데 가장 작은 수를 구해 보자. 연속하는 세 정수는 가운데 수를 $x$로 놓아 $x-1$, $x$, $x+1$로 나타내. 이때 $x$는 정수야. 그러면 합에서 $-1$과 $+1$이 지워져 $3x$만 남으니 계산이 쉬워."
+        },
+        {
+          "kind": "math",
+          "blockId": "l10",
+          "lessonTitle": "연속하는 수는 어떻게 놓을까?",
+          "covers": [],
+          "lines": [
+            "$(x-1)+x+(x+1)=-33$",
+            "$3x=-33$",
+            "$x=-11$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l11",
+          "lessonTitle": "연속하는 수는 어떻게 놓을까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "question",
+          "markdown": "그럼 답은 $-11$이에요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l12",
+          "lessonTitle": "연속하는 수는 어떻게 놓을까?",
+          "covers": [
+            "m1-03-08-a2"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "아니야. $x$는 가운데 수로 놓은 거야. 묻는 건 가장 작은 수 $x-1$이니까 답은 $-12$이고, 세 수는 $-12$, $-11$, $-10$이야.\n\n$x=-11$은 정수이고 $(-12)+(-11)+(-10)=-33$이니까 조건에 맞아. 정수라서 음수여도 괜찮아."
+        },
+        {
+          "kind": "say",
+          "blockId": "l13",
+          "lessonTitle": "연속하는 수는 어떻게 놓을까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "연속하는 세 홀수라면 $x$, $x+1$, $x+2$로 놓으면 되죠?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l14",
+          "lessonTitle": "연속하는 수는 어떻게 놓을까?",
+          "covers": [
+            "m1-03-08-o2",
+            "m1-03-08-c4"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "홀수 다음 홀수는 $2$ 큰 수야. 그래서 연속하는 두 홀수는 홀수 $x$에 대하여 $x$, $x+2$이고, 세 홀수는 $x$, $x+2$, $x+4$로 놓아. 연속하는 짝수도 짝수 $x$로 똑같이 놓지.\n\n합이 $117$인 연속하는 세 홀수를 구해 보자. 이때 $x$는 홀수야."
+        },
+        {
+          "kind": "math",
+          "blockId": "l15",
+          "lessonTitle": "연속하는 수는 어떻게 놓을까?",
+          "covers": [],
+          "lines": [
+            "$x+(x+2)+(x+4)=117$",
+            "$3x+6=117$",
+            "$3x=111$",
+            "$x=37$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l16",
+          "lessonTitle": "연속하는 수는 어떻게 놓을까?",
+          "covers": [
+            "m1-03-08-c1"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "세 수는 $37$, $39$, $41$이야. $37$, $39$, $41$은 모두 홀수이고 $37+39+41=117$이니까 맞아.\n\n$x$, $x+1$, $x+2$로 놓았다면 $3x+3=117$에서 $x=38$이 나와 $38$, $39$, $40$이 되는데, 합은 맞아도 홀수가 아니라서 답이 될 수 없어."
+        },
+        {
+          "kind": "board",
+          "blockId": "l17",
+          "lessonTitle": "두 자리 수는 어떻게 식으로 쓸까?",
+          "covers": [],
+          "markdown": "**두 자리 수의 숫자 조건**\n\n두 숫자의 자리를 바꾼 수는 처음 수보다 $63$ 크다",
+          "figure": "f1"
+        },
+        {
+          "kind": "say",
+          "blockId": "l18",
+          "lessonTitle": "두 자리 수는 어떻게 식으로 쓸까?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "표의 처음 수와 바꾼 수를 각각 식으로 써 보자."
+        },
+        {
+          "kind": "say",
+          "blockId": "l19",
+          "lessonTitle": "두 자리 수는 어떻게 식으로 쓸까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "thinking",
+          "markdown": "처음 수는 $2+x$, 바꾼 수는 $x+2$예요. 그런데 이러면 두 수가 같아져요."
+        },
+        {
+          "kind": "say",
+          "blockId": "l20",
+          "lessonTitle": "두 자리 수는 어떻게 식으로 쓸까?",
+          "covers": [
+            "m1-03-08-o3",
+            "m1-03-08-c5"
+          ],
+          "role": "teacher",
+          "expression": "thinking",
+          "markdown": "숫자를 그냥 더하면 자리가 사라져. 십의 자리 숫자는 $10$이 몇 개인지를 나타내니까, $2$일 때 $20$, $x$일 때 $10x$야. 그래서 처음 수는 $20+x$, 바꾼 수는 $x+2$가 아니라 $10x+2$가 되지.\n\n십의 자리 숫자가 $a$, 일의 자리 숫자가 $b$인 두 자리 자연수는 $10a+b$이고, 자리를 바꾼 수는 $10b+a$야. 이때 $a$는 $1$부터 $9$까지의 자연수, $b$는 $0$부터 $9$까지의 정수야. $b=0$이면 자리를 바꾼 수는 한 자리 수 $a$가 되지. 표의 $x$는 바꾼 수의 십의 자리 숫자이기도 하니까 $0$이 될 수 없어서 $1\\le x\\le9$인 자연수야."
+        },
+        {
+          "kind": "say",
+          "blockId": "l21",
+          "lessonTitle": "두 자리 수는 어떻게 식으로 쓸까?",
+          "covers": [
+            "m1-03-08-a3",
+            "m1-03-08-xc18",
+            "m1-03-08-xc25",
+            "m1-03-08-xo26"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "바꾼 수가 처음 수보다 $63$ 크니까 방정식은 $10x+2=(20+x)+63$이야. 좌변은 자리를 바꾼 수이고, 우변은 처음 수에 $63$을 더한 수지."
+        },
+        {
+          "kind": "math",
+          "blockId": "l22",
+          "lessonTitle": "두 자리 수는 어떻게 식으로 쓸까?",
+          "covers": [],
+          "lines": [
+            "$10x+2=(20+x)+63$",
+            "$10x+2=x+83$",
+            "$9x=81$",
+            "$x=9$"
+          ]
+        },
+        {
+          "kind": "say",
+          "blockId": "l23",
+          "lessonTitle": "두 자리 수는 어떻게 식으로 쓸까?",
+          "covers": [
+            "m1-03-08-c1"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "확인은 둘이야. 먼저 $9$는 $1\\le x\\le9$에 들어. 그리고 처음 수는 $29$, 바꾼 수는 $92$이고 $92-29=63$이니까 문장에도 맞지."
+        },
+        {
+          "kind": "say",
+          "blockId": "l24",
+          "lessonTitle": "두 자리 수는 어떻게 식으로 쓸까?",
+          "covers": [],
+          "role": "student2",
+          "expression": "question",
+          "markdown": "그럼 자리를 바꾸면 수는 언제나 커지나요?"
+        },
+        {
+          "kind": "say",
+          "blockId": "l25",
+          "lessonTitle": "두 자리 수는 어떻게 식으로 쓸까?",
+          "covers": [
+            "m1-03-08-xo20"
+          ],
+          "role": "teacher",
+          "expression": "neutral",
+          "markdown": "아니야. 일의 자리 숫자가 십의 자리 숫자보다 클 때만 커져. 거꾸로 $92$의 자리를 바꾸면 $29$로 작아지지."
+        },
+        {
+          "kind": "say",
+          "blockId": "l26",
+          "lessonTitle": "두 자리 수는 어떻게 식으로 쓸까?",
+          "covers": [],
+          "role": "teacher",
+          "expression": "question",
+          "markdown": "마지막으로 확인해 보자. 연속하는 두 짝수의 합이 $86$일 때 두 수를 구하고, 구한 답이 조건에 맞는지도 확인해 볼래?",
+          "purpose": "check-question"
+        },
+        {
+          "kind": "say",
+          "blockId": "l27",
+          "lessonTitle": "두 자리 수는 어떻게 식으로 쓸까?",
+          "covers": [],
+          "role": "student1",
+          "expression": "aha",
+          "markdown": "작은 짝수를 $x$로 놓으면 $x$는 짝수이고 큰 짝수는 $x+2$예요. $x+(x+2)=86$에서 $2x+2=86$, $2x=84$, $x=42$라서 두 수는 $42$, $44$예요. 둘 다 짝수이고 $42+44=86$이라 조건에 맞아요.",
+          "purpose": "check-answer"
+        }
+      ]
     }
   }
 }
