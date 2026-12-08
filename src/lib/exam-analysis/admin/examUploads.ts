@@ -1,8 +1,11 @@
 import type { Prisma } from "@prisma/client";
 
+import { EXAM_NO_BRANCH_LABEL, examBranchIdOfKey } from "../noBranch";
+
 /**
  * 업로드 정리 — mathlab `admin/exam-uploads`(화면 · API). 최고관리자가 모든 지점의 시험지 업로드를
  * 대조 · 정리한다. 원본은 전부(1,000건)를 받아 브라우저에서 거르고 정렬했다 — 그 계산이 여기 있다.
+ * 지점 없는 최고관리자가 올린 시험지(원장님 2026-12-08)는 지점 칸이 null · 이름은 «지점 없음» · 거르기 값은 `none`.
  */
 
 export type UploadStatus = "PENDING" | "ANALYZING" | "COMPLETED" | "FAILED";
@@ -25,7 +28,8 @@ export interface ExamUploadItem {
   status: string;
   createdAt: string;
   teacher: { id: string; name: string; email: string } | null;
-  branchId: string;
+  /** null = «지점 없음»(지점 없는 최고관리자가 올린 시험지) */
+  branchId: string | null;
   branchName: string;
   school: { id: string; name: string } | null;
   analyses: {
@@ -71,6 +75,7 @@ export type UploadSortKey =
 
 export interface UploadFilters {
   search: string;
+  /** '' 전체 · 지점 id · `none`(«지점 없음») */
   branchId: string;
   status: string;
   grade: string;
@@ -109,7 +114,7 @@ export function filterAndSortUploads(
         i.title?.toLowerCase().includes(q) ||
         (i.school?.name ?? i.schoolName ?? "").toLowerCase().includes(q) ||
         (i.teacher?.name ?? "").toLowerCase().includes(q)) &&
-      (!f.branchId || i.branchId === f.branchId) &&
+      (!f.branchId || i.branchId === examBranchIdOfKey(f.branchId)) &&
       (!f.status || i.status === f.status) &&
       (!f.grade || i.grade === f.grade) &&
       (!f.map || mapStateOf(i) === f.map),
@@ -139,12 +144,12 @@ function intOr(raw: string | null, fallback: number): number {
   return Number.isFinite(n) ? n : fallback;
 }
 
-/** GET — 지점 · 검색(제목 · 학교 · 선생님 이름) */
+/** GET — 지점(`none` 이면 «지점 없음» 시험지) · 검색(제목 · 학교 · 선생님 이름) */
 export function uploadListQuery(params: URLSearchParams) {
   const where: Prisma.MathlabExamPaperWhereInput = {};
   const branchId = params.get("branchId");
   const search = params.get("search");
-  if (branchId) where.branchId = branchId;
+  if (branchId) where.branchId = examBranchIdOfKey(branchId);
   if (search)
     where.OR = [
       { title: { contains: search, mode: "insensitive" } },
@@ -168,7 +173,7 @@ export interface UploadRow {
   subject: string | null;
   status: string;
   createdAt: Date;
-  branchId: string;
+  branchId: string | null;
   fileUrls?: string | null;
   teacher: { id: string; name: string; email: string } | null;
   school: { id: string; name: string } | null;
@@ -195,7 +200,10 @@ export function mapUploadRows(
     createdAt: r.createdAt.toISOString(),
     teacher: r.teacher,
     branchId: r.branchId,
-    branchName: branchName.get(r.branchId) ?? r.branchId,
+    branchName:
+      r.branchId === null
+        ? EXAM_NO_BRANCH_LABEL
+        : (branchName.get(r.branchId) ?? r.branchId),
     school: r.school,
     analyses: r.analyses.map((a) => ({
       id: a.id,

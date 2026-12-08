@@ -50,6 +50,20 @@ describe("키", () => {
     expect(newExamUploadKey(BRANCH, "image/jpeg").endsWith(".jpg")).toBe(true);
   });
 
+  it("지점 없는 최고관리자의 새 키는 exam-analysis/none/{uuid}.{확장자} — 지점 폴더(uuid)와 겹치지 않는다", () => {
+    const key = newExamUploadKey(null, "application/pdf");
+    expect(key).toMatch(/^exam-analysis\/none\/[0-9a-f-]{36}\.pdf$/);
+    expect(isExamFileKey(key)).toBe(true);
+    expect(examUploadKeyOf(key)).toEqual({ branchId: null });
+    expect(parseStoredFileKeys(key)).toEqual([key]);
+    // 다른 낱말 폴더는 새 업로드가 아니다
+    expect(
+      examUploadKeyOf(
+        "exam-analysis/nobody/11111111-1111-4111-8111-111111111111.pdf",
+      ),
+    ).toBeNull();
+  });
+
   it("mathlab 꼴 옛 키도 키다 — 경로 넘기 · 빈 칸은 아니다", () => {
     expect(isExamFileKey("exam-analysis/1733900000000-ab12cd.pdf")).toBe(true);
     expect(

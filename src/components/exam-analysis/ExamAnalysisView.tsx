@@ -212,7 +212,8 @@ function ListTop({
             시험지 올리기
           </button>
         )}
-        {/* 지점이 없는 계정(최고관리자 등)은 올리면 403 이다 — 누를 수 있는데 막히는 단추 대신 까닭을 그 자리에 */}
+        {/* 지점이 없는 일반 계정은 올리면 403 이다 — 누를 수 있는데 막히는 단추 대신 까닭을 그 자리에.
+            지점 없는 최고관리자는 서버가 canUpload 를 참으로 준다(«지점 없음» 시험지 · 원장님 2026-12-08) */}
         {canUpload === false && (
           <p className={s.uploadNote}>{EXAM_ANALYSIS_UPLOAD_NOTE}</p>
         )}

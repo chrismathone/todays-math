@@ -31,7 +31,18 @@ import {
   nextOwnerDisabled,
 } from "@/contracts/branchOwnerMenus.contract";
 import { accountRouteAllowed } from "@/lib/accountRouteAccess";
-import { examAnalysisAllowed } from "@/lib/exam-analysis/gate";
+import {
+  examAnalysisAllowed,
+  examAnalysisCanUpload,
+  examAnalysisUploadTarget,
+  examPaperScopeOf,
+} from "@/lib/exam-analysis/gate";
+import {
+  EXAM_NO_BRANCH_KEY,
+  EXAM_NO_BRANCH_LABEL,
+  examBranchIdOfKey,
+  examBranchKeyOf,
+} from "@/lib/exam-analysis/noBranch";
 import { effectiveWorkspaceMenuPolicy } from "@/lib/workspaceMenuPolicy.server";
 import { proxy } from "@/proxy";
 
@@ -245,4 +256,48 @@ describe("🔴 전수 — `/api/exam-analysis` 아래 모든 라우트 파일의
         expect(accountRouteAllowed(account(who), method, url)).toBe(false);
     },
   );
+});
+
+describe("올리는 자리 — 지점 없는 최고관리자는 «지점 없음»으로(원장님 2026-12-08)", () => {
+  it("지점 사람은 자기 지점 · 지점 있는 최고관리자도 자기 지점", () => {
+    expect(examAnalysisUploadTarget(account("owner"))).toEqual({
+      branchId: BRANCH,
+    });
+    expect(examAnalysisUploadTarget(account("teacher"))).toEqual({
+      branchId: BRANCH,
+    });
+    expect(
+      examAnalysisUploadTarget({ ...account("superAdmin"), branchId: BRANCH }),
+    ).toEqual({ branchId: BRANCH });
+  });
+
+  it("🔴 지점 없는 최고관리자는 지점 칸이 빈 시험지로 올린다 — 막지 않는다", () => {
+    expect(examAnalysisUploadTarget(account("superAdmin"))).toEqual({
+      branchId: null,
+    });
+    expect(examAnalysisCanUpload(account("superAdmin"))).toBe(true);
+  });
+
+  it("🔴 지점 없는 일반 계정은 지금처럼 못 올린다", () => {
+    const loose = { ...account("teacher"), branchId: null };
+    expect(examAnalysisUploadTarget(loose)).toBeNull();
+    expect(examAnalysisCanUpload(loose)).toBe(false);
+  });
+
+  it("보이는 범위는 그대로 — 최고관리자 전부 · 지점 사람 자기 지점 · 지점 없는 일반 계정 없음", () => {
+    expect(examPaperScopeOf(account("superAdmin"))).toEqual({});
+    expect(examPaperScopeOf(account("teacher"))).toEqual({ branchId: BRANCH });
+    expect(
+      examPaperScopeOf({ ...account("teacher"), branchId: null }),
+    ).toBeNull();
+  });
+
+  it("«지점 없음»의 글자 열쇠 — 지점 id(uuid)와 겹치지 않고 오간다", () => {
+    expect(EXAM_NO_BRANCH_KEY).toBe("none");
+    expect(examBranchKeyOf(null)).toBe("none");
+    expect(examBranchKeyOf(BRANCH)).toBe(BRANCH);
+    expect(examBranchIdOfKey("none")).toBeNull();
+    expect(examBranchIdOfKey(BRANCH)).toBe(BRANCH);
+    expect(EXAM_NO_BRANCH_LABEL).toBe("지점 없음");
+  });
 });

@@ -11,10 +11,10 @@ import {
   examAnalysisActor,
   examBadRequest,
   examUnavailable,
-  examUploadBranchOr403,
+  examUploadTargetOr403,
   readExamJson,
 } from "@/lib/exam-analysis/access.server";
-import { examAnalysisUploadBranch } from "@/lib/exam-analysis/gate";
+import { examAnalysisCanUpload } from "@/lib/exam-analysis/gate";
 import {
   listExamPapers,
   matchSchoolByName,
@@ -49,7 +49,7 @@ async function handleGet(request: Request) {
       total,
       totalPages: Math.ceil(total / parsed.data.limit),
       owners,
-      canUpload: examAnalysisUploadBranch(actor.account) !== null,
+      canUpload: examAnalysisCanUpload(actor.account),
     },
   };
   return NextResponse.json(body, { headers: { "Cache-Control": "no-store" } });
@@ -59,23 +59,28 @@ async function handleGet(request: Request) {
  * POST /api/exam-analysis — 시험지 만들기.
  * 파일은 먼저 서명 주소(`signed-upload-urls`)로 이 지점 폴더에 올라와 있어야 한다. 서버가 다시 읽어
  * 형식(앞머리) · 크기를 확인하고 sha256 을 `exam_scope.fileSha256` 에 남긴다.
+ * 지점 없는 최고관리자는 `none` 폴더의 파일로 지점 칸이 빈 시험지(«지점 없음»)를 만든다(원장님 2026-12-08).
  */
 async function handlePost(request: Request) {
   const { actor, response } = await examAnalysisActor(request);
   if (response) return response;
-  const upload = examUploadBranchOr403(actor.account);
+  const upload = examUploadTargetOr403(actor.account);
   if (upload.response) return upload.response;
+  const { branchId } = upload.target;
   const parsed = examPaperCreateRequestSchema.safeParse(
     await readExamJson(request),
   );
   if (!parsed.success)
     return examBadRequest("시험지 정보가 올바르지 않습니다.");
   const input = parsed.data;
+  // 🔴 «같은 폴더»는 null 까지 정확히 맞춘다 — 옛 키(null 반환)가 «지점 없음»(branchId null)으로 지나가면 안 된다
+  const ownFolder = (key: string) => {
+    const owner = examUploadKeyOf(key);
+    return owner !== null && owner.branchId === branchId;
+  };
   if (
     new Set(input.fileKeys).size !== input.fileKeys.length ||
-    !input.fileKeys.every(
-      (key) => examUploadKeyOf(key)?.branchId === upload.branchId,
-    )
+    !input.fileKeys.every(ownFolder)
   )
     return examBadRequest("이 지점에서 올린 시험지 파일이 필요합니다.");
   const storage = examFileStorage();
@@ -121,7 +126,7 @@ async function handlePost(request: Request) {
 
   const paper = await db.mathlabExamPaper.create({
     data: {
-      branchId: upload.branchId,
+      branchId,
       teacherId: actor.account.id,
       title: input.title.trim(),
       subject: "MATH",

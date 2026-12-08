@@ -201,10 +201,13 @@ describe("두 메뉴가 다 켜진 계정(열기 전에는 최고관리자)", ()
     expect(window.location.hash).toBe("#examAnalysis");
   });
 
-  it("지점이 없는 계정은 시험지를 올리지 못한다 — 막히는 길 대신 [기출분석 하기]를 세우지 않는다", async () => {
+  it("🔴 지점이 없는 최고관리자도 [기출분석 하기]가 선다 — «지점 없음» 시험지로 올린다(원장님 2026-12-08)", async () => {
     open("studio", both, { isSuperAdmin: true, branchId: null });
-    await screen.findByLabelText("문제 추출 대역");
-    expect(lastStudio().onExamAnalysis).toBeUndefined();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "대역: 기출분석 하기" }),
+    );
+    expect(await screen.findByText("붙은 파일 가.pdf")).toBeVisible();
+    expect(window.location.hash).toBe("#examAnalysis");
   });
 
   it("[문제 추출로 열기] — 시험지마다 정해진 자료(exam-{시험지 id})로 문제 추출을 연다 · 없으면 원본으로 새로", async () => {

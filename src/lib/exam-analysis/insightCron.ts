@@ -46,6 +46,7 @@ export const INSIGHT_CRON_BUDGET_MS = 200 * 1000;
 
 /** 지점의 시험지 상태 — `GROUP BY branch_id` 한 번으로 읽는다 */
 export interface BranchPaperState {
+  /** 지점 열쇠 — 지점 id 또는 `none`(지점 칸이 빈 «지점 없음» 시험지 한 갈래 · 원장님 2026-12-08) */
   branchId: string;
   paperCount: number;
   lastPaperUpdatedAt: Date | null;

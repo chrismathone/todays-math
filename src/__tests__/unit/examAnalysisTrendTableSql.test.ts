@@ -66,10 +66,19 @@ beforeAll(async () => {
   await pg.exec(
     pick(/CREATE TABLE "mathlab_exam_school_trend" \([\s\S]+?\n\);/),
   );
-  // 시험지 표는 상태 읽기에 쓰는 칸만(외래 키 없이)
+  // «지점 없음»(원장님 2026-12-08) — 뒤 마이그레이션이 학교 경향 줄의 지점 칸을 비울 수 있게 했다
+  const noBranch = readFileSync(
+    "prisma/migrations/20261208170000_mathlab_exam_no_branch/migration.sql",
+    "utf8",
+  ).match(
+    /ALTER TABLE "mathlab_exam_school_trend" ALTER COLUMN "branch_id" DROP NOT NULL;/,
+  );
+  if (!noBranch) throw new Error("지점 없음 마이그레이션에서 못 찾음");
+  await pg.exec(noBranch[0]);
+  // 시험지 표는 상태 읽기에 쓰는 칸만(외래 키 없이) — 지점 칸은 뒤 마이그레이션처럼 비울 수 있다
   await pg.exec(`CREATE TABLE "mathlab_exam_paper" (
     "id" TEXT PRIMARY KEY,
-    "branch_id" UUID NOT NULL,
+    "branch_id" UUID,
     "subject" "mathlab_exam_subject" NOT NULL DEFAULT 'MATH',
     "updated_at" TIMESTAMP(3) NOT NULL,
     "status" "mathlab_exam_paper_status" NOT NULL DEFAULT 'COMPLETED'
@@ -533,6 +542,190 @@ describe("최고관리자의 지점 고르기 — 분석이 끝난 시험지가 
     expect(
       await loadBranchName(db, "55555555-5555-4555-8555-555555555555"),
     ).toBeNull();
+  });
+});
+
+describe("🔴 «지점 없음» 묶음 — 지점 칸이 빈 시험지 · 줄(원장님 2026-12-08)", () => {
+  const NONE = "none";
+  const noneInsight = () =>
+    insightRowRecord({
+      id: insightRowId(NONE, "MATH", { grade: "", schoolKey: null }),
+      branchId: NONE,
+      subject: "MATH",
+      grade: "",
+      schoolKey: null,
+      schoolName: null,
+      fingerprint: "f-none",
+      source: "ai",
+      aiAttempts: 0,
+      sampleSize: 1,
+      paperIds: ["n1"],
+      duplicatesSkipped: 0,
+      insight: GOOD,
+      generatedAt: T0,
+    });
+  const noneSchool = () =>
+    buildSchoolTrendRows({
+      branchId: NONE,
+      subject: "MATH",
+      period: "2026-12",
+      papers: [
+        {
+          paper: {
+            id: "n1",
+            subject: "MATH",
+            grade: "중2",
+            category: null,
+            schoolId: null,
+            schoolName: "누리중",
+            examScope: null,
+            status: "COMPLETED",
+            createdAt: T0,
+            updatedAt: T0,
+            latestAnalysisId: "an1",
+            questionCount: 1,
+          },
+          questions: [{ difficulty: "3", topic: "중2 수학 > 연립방정식" }],
+        },
+      ],
+    })[0]!;
+
+  it("줄의 지점 칸은 NULL — 고르기 · 목록 · 지우기가 지점 줄과 섞이지 않는다", async () => {
+    const insight = noneInsight();
+    const school = noneSchool();
+    await upsertTrendRow(db, insight, T0);
+    await upsertTrendRow(db, school, T0);
+    await upsertTrendRow(db, { ...school, sampleSize: 4 }, T0);
+    const raw = await pg.query<{ id: string; branch_id: string | null }>(
+      `SELECT id, branch_id FROM mathlab_exam_school_trend WHERE starts_with(id, 'insight:none:') OR starts_with(id, 'school:none:') ORDER BY id`,
+    );
+    expect(raw.rows).toEqual([
+      { id: insight.id, branch_id: null },
+      { id: school.id, branch_id: null },
+    ]);
+
+    expect((await loadInsightRows(db, NONE, "MATH")).map((r) => r.id)).toEqual([
+      insight.id,
+    ]);
+    expect(await loadSchoolRowIds(db, NONE, "MATH")).toEqual([school.id]);
+    const listed = await listSchoolTrendRows(db, {
+      branchId: NONE,
+      subject: "MATH",
+      excludePeriod: "ai-insight",
+    });
+    expect(listed.map((r) => [r.id, r.sampleSize])).toEqual([[school.id, 4]]);
+    // 지점 줄 쪽에서는 안 보인다
+    for (const branch of [BR, OTHER]) {
+      expect(
+        (await loadInsightRows(db, branch, "MATH")).map((r) => r.id),
+      ).not.toContain(insight.id);
+      expect(
+        (
+          await listSchoolTrendRows(db, {
+            branchId: branch,
+            subject: "MATH",
+            excludePeriod: "ai-insight",
+          })
+        ).map((r) => r.id),
+      ).not.toContain(school.id);
+    }
+    // 지점이 «지점 없음» 줄을 지우지 못하고, «지점 없음»은 제 줄만 지운다
+    await removeTrendRows(db, OTHER, [school.id]);
+    expect(await loadSchoolRowIds(db, NONE, "MATH")).toEqual([school.id]);
+    await removeTrendRows(db, NONE, [
+      school.id,
+      insightRowId(OTHER, "MATH", { grade: "", schoolKey: null }),
+    ]);
+    expect(await loadSchoolRowIds(db, NONE, "MATH")).toEqual([]);
+    expect(
+      await loadInsightRow(
+        db,
+        insightRowId(OTHER, "MATH", { grade: "", schoolKey: null }),
+      ),
+    ).not.toBeNull();
+  });
+
+  it("같은 id 로 지점이 써도 «지점 없음» 줄을 덮지 않는다 · 그 거꾸로도", async () => {
+    const insight = noneInsight();
+    const before = await loadInsightRow(db, insight.id);
+    await upsertTrendRow(db, { ...insight, branchId: BR, sampleSize: 99 }, T0);
+    expect(await loadInsightRow(db, insight.id)).toEqual(before);
+    const mine = insightRowId(BR, "MATH", { grade: "", schoolKey: null });
+    const mineBefore = await loadInsightRow(db, mine);
+    await upsertTrendRow(
+      db,
+      { ...insightRec("", null), branchId: NONE, sampleSize: 77 },
+      T0,
+    );
+    expect(await loadInsightRow(db, mine)).toEqual(mineBefore);
+  });
+
+  it("cron — «지점 없음» 시험지를 한 갈래로 센다 · 잡고 풀고 표시 줄을 읽는다", async () => {
+    await pg.exec(`INSERT INTO mathlab_exam_paper VALUES
+      ('n1', NULL, 'MATH', '2026-12-08 01:00:00.000', 'COMPLETED'),
+      ('n2', NULL, 'MATH', '2026-12-08 02:30:00.500', 'ANALYZING'),
+      ('n3', NULL, 'ENGLISH', '2026-12-09 01:00:00.000', 'COMPLETED');`);
+    const states = await listBranchPaperStates(db, "MATH");
+    expect(states.find((s) => s.branchId === NONE)).toEqual({
+      branchId: NONE,
+      paperCount: 2,
+      lastPaperUpdatedAt: new Date("2026-12-08T02:30:00.500Z"),
+    });
+    expect(states.filter((s) => s.branchId === NONE)).toHaveLength(1);
+
+    const lease = new Date(T0.getTime() + 6 * 60_000);
+    const claim = (now: Date) =>
+      claimInsightBranch(db, {
+        branchId: NONE,
+        subject: "MATH",
+        now,
+        leaseUntil: lease,
+      });
+    expect(await claim(T0)).toBe(true);
+    expect(await claim(new Date(T0.getTime() + 1000))).toBe(false);
+    const [markRow] = (
+      await pg.query<{ branch_id: string | null }>(
+        `SELECT branch_id FROM mathlab_exam_school_trend WHERE id = $1`,
+        [insightMarkId(NONE, "MATH")],
+      )
+    ).rows;
+    expect(markRow).toEqual({ branch_id: null });
+    expect((await loadInsightMarks(db, "MATH")).get(NONE)?.leaseUntil).toBe(
+      lease.toISOString(),
+    );
+    const done: InsightMark = {
+      version: "1",
+      paperCount: 2,
+      lastPaperUpdatedAt: "2026-12-08T02:30:00.500Z",
+      retry: false,
+      checkedAt: T0.toISOString(),
+      leaseUntil: null,
+    };
+    await releaseInsightBranch(db, {
+      branchId: NONE,
+      subject: "MATH",
+      mark: done,
+      now: T0,
+    });
+    expect((await loadInsightMarks(db, "MATH")).get(NONE)).toEqual(done);
+
+    // 시험지가 다 지워져도 표시 줄이 있으면 0장으로 — 남은 줄을 걷으러 한 번 더 돈다
+    await pg.exec(`DELETE FROM mathlab_exam_paper WHERE branch_id IS NULL;`);
+    expect(
+      (await listBranchPaperStates(db, "MATH")).find(
+        (s) => s.branchId === NONE,
+      ),
+    ).toEqual({ branchId: NONE, paperCount: 0, lastPaperUpdatedAt: null });
+  });
+
+  it("최고관리자의 지점 고르기 — 분석이 끝난 «지점 없음» 시험지가 있으면 «지점 없음» 한 줄", async () => {
+    await pg.exec(`INSERT INTO mathlab_exam_paper VALUES
+      ('n4', NULL, 'MATH', '2026-12-10 00:00:00.000', 'COMPLETED'),
+      ('n5', NULL, 'MATH', '2026-12-10 01:00:00.000', 'ANALYZING');`);
+    const options = await listAnalyzedBranches(db, "MATH");
+    expect(options[0]).toEqual({ id: NONE, name: "지점 없음", paperCount: 1 });
+    expect(options.filter((o) => o.id === NONE)).toHaveLength(1);
+    expect(await loadBranchName(db, NONE)).toBe("지점 없음");
   });
 });
 

@@ -19,6 +19,7 @@ import {
   type InsightCronResult,
 } from "./insightCron";
 import { EXAM_ANALYSIS_NO_BRANCH_MESSAGE } from "./gate";
+import { examBranchIdOfKey } from "./noBranch";
 import {
   createTrendHandlers,
   TRENDS_SUBJECT,
@@ -52,8 +53,10 @@ import { sumExamUsage, type ExamAnalysisUsageRecord } from "./usage";
  * 학교 경향의 속(`trendHandlers` · `insightCron`)을 꽂는다. 라우트 파일은 이것을 부르고 `withErrorLog` 를 두른다.
  *
  * - 읽기: 시험지 · 분석은 Prisma, 학교 경향 표(`mathlab_exam_school_trend`)는 SQL(`trendTableSql` — 마이그레이션 없음).
- * - 지점: 원장 · 강사는 자기 지점. 최고관리자(범위 `{}`)는 지점을 고른다. 지점 없는 계정은 403.
+ * - 지점: 원장 · 강사는 자기 지점. 최고관리자(범위 `{}`)는 지점을 고른다(«지점 없음» `none` 포함). 지점 없는 일반 계정은 403.
  * - AI: 배치만 부른다(cron) — 화면의 요청은 저장된 글을 읽기만 한다.
+ * - «지점 없음»(원장님 2026-12-08): cron 은 지점 칸이 빈 시험지도 한 갈래(`none`)로 돈다 — 최고관리자가 «지점 없음»을
+ *   골랐을 때 인사이트 · 학교별 목록이 비지 않게. 지점 하나와 같은 규칙(바뀌었을 때만 · 임대 · 3분 조용) · 같은 값.
  */
 
 type RawClient = {
@@ -77,13 +80,19 @@ function trendDatabase(): TrendDatabase {
   };
 }
 
-/** 이 지점 · 과목의 시험지 전부 — 해시는 올리기 라우트가 적은 `exam_scope.fileSha256` 을 읽는다(두 벌 두지 않는다) */
+/**
+ * 이 지점 · 과목의 시험지 전부 — 해시는 올리기 라우트가 적은 `exam_scope.fileSha256` 을 읽는다(두 벌 두지 않는다).
+ * `branchKey` 는 지점 id 또는 `none`(«지점 없음» — 지점 칸이 빈 시험지만 · 원장님 2026-12-08).
+ */
 export async function loadTrendPapers(
-  branchId: string,
+  branchKey: string,
   subject: string = TRENDS_SUBJECT,
 ): Promise<InsightPaper[]> {
   const rows = await db.mathlabExamPaper.findMany({
-    where: { branchId, subject: subject as "MATH" },
+    where: {
+      branchId: examBranchIdOfKey(branchKey),
+      subject: subject as "MATH",
+    },
     select: {
       id: true,
       subject: true,
@@ -156,7 +165,7 @@ const readStore: TrendReadStore = {
   branchName: (id) => loadBranchName(trendDatabase(), id),
 };
 
-/** 관문(ea-core)을 지난 사람의 지점 — 최고관리자는 고른다 · 지점 없는 계정은 403 */
+/** 관문(ea-core)을 지난 사람의 지점 — 최고관리자는 고른다(지점이 없어도) · 지점 없는 일반 계정은 403 */
 async function resolveTrendViewer(
   request: Request,
 ): Promise<TrendViewer | Response> {

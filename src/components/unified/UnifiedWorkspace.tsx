@@ -86,7 +86,7 @@ import { ENGLISH_WORKSPACE_TITLE, holdDocumentTitle } from "./workspaceTitle";
 import type { WorkspaceIdentity } from "./WorkspaceAccount";
 import type { FadingGate } from "@/lib/fading/enabled";
 import { SrsWorkspaceView } from "@/components/fading/teacher/SrsWorkspaceView";
-import { examAnalysisUploadBranch } from "@/lib/exam-analysis/gate";
+import { examAnalysisCanUpload } from "@/lib/exam-analysis/gate";
 import {
   examAnalysisStudioBridgeOpen,
   examPaperExtractionId,
@@ -2316,9 +2316,13 @@ function UnifiedWorkspaceContent({
                       documentId={extraction.id}
                       newDocumentFiles={examPaperFiles}
                       onExamAnalysis={
-                        // 지점이 없는 계정은 시험지를 올리지 못한다 — 막히는 길 대신 단추를 세우지 않는다
+                        // 지점이 없는 일반 계정은 시험지를 올리지 못한다 — 막히는 길 대신 단추를 세우지 않는다.
+                        // 지점 없는 최고관리자는 «지점 없음» 시험지로 올린다(원장님 2026-12-08)
                         examStudioBridge &&
-                        examAnalysisUploadBranch({ branchId: branchId ?? null })
+                        examAnalysisCanUpload({
+                          branchId: branchId ?? null,
+                          isSuperAdmin: currentUser?.isSuperAdmin === true,
+                        })
                           ? sendToExamAnalysis
                           : undefined
                       }
