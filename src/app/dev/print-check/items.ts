@@ -4147,6 +4147,32 @@ export const ITEMS: PrintCheckItem[] = [
       "/dev/english-extract-paper — 지어낸 견본 4문항(머리 묶음 둘 · 상자 · 표 보기 · 그림 문항). 운영에서는 로그인한 원장만 연다.",
     changedOn: "2026-12-08",
   },
+  {
+    id: "english-chart-figures-20261208",
+    title:
+      "영어 시험 도표 — 묶음 막대 · 여러 계열 꺾은선이 흑백 종이에서 계열별로 갈리는가",
+    changed:
+      "도형 엔진에 elem-1 kind 둘을 더했다(원장님 2026-12-08 «필요한건 당겨써야지»): `groupedBarChart`(계열 1~4 · 채움 빈칸 · 회색 · 검정 · 빗금 · 점, 세로/가로) · " +
+      "`multiLineChart`(표지 ●○▲△■□◆◇ × 실선 · 점선 · 잔점선). 범례 · 값 표시 · 축 제목 · 보조선, 폭 360 고정(70mm 등급). 못 읽은 값은 «?»(막대) · 끊긴 선. " +
+      "라벨 조판도 바뀌었다 — `%` 가 TeX 주석이라 «(%)» 가 «(» 로 나가던 것을 고쳤고(한글 없이 `%` 가 든 수학 라벨도 이제 «%» 가 찍힌다), " +
+      "영어 글월 부호(’ ‐ – —)는 글 모드로 그린다(«Children’s» · «Ages 8-10» · «U.S.»).",
+    look:
+      "(제안) A4 100% · 흑백으로 출력한다. ① 빈칸 · 빗금 · 검정 · 점 네 채움이 막대와 범례 견본에서 한눈에 갈리는가 — 빗금(간격 3.6 · 0.6 굵기)이 회색 면으로 뭉개지거나 " +
+      "점(반지름 0.75)이 안 보이면 불합격. 회색(#b4b4b4)이 흰 막대와 갈리는가. ② 꺾은선의 실선 · 점선 · 잔점선과 ● ○ ▲ 표지가 갈리는가(잔점선이 끊겨 안 보이면 불합격). " +
+      "③ 영어 글자 — 제목 · 범례 · 항목 이름(3줄로 접힌 것 포함)이 서로 · 막대 · 점에 닿지 않는가, «Children’s» 의 ’ 가 프라임(′)이 아니고 s 가 기울지 않는가, " +
+      "«8-10» 이 «8 − 10» 처럼 띄지 않는가, «(%)» 에 % 가 찍히는가. ④ 낱말 사이 띄어쓰기(수학 라벨과 같은 0.17em)가 좁아 낱말이 붙어 읽히면 알려 주십시오. " +
+      "⑤ 값 표시(«25.0%» 등)가 보조선 점선 위에 얹혀도 읽히는가.",
+    lookFromSource: false,
+    evidence: [
+      "scripts/figure/elem_charts.py · scripts/figure/elementary.py(등록 · _label_w_max) · scripts/figure/elem_advanced.py(_axis_top max_ticks)",
+      "src/lib/figure/mathjaxLabel.ts(toTex — % · PROSE_MARKS) · scripts/figure/label-widths.json",
+      "scripts/figure/test_elem_charts.py · src/__tests__/unit/figureEnglishCharts.test.ts",
+    ],
+    needs:
+      "작업실 «다시 그리기»로 영어 시험의 도표 그림(막대 2 · 3계열, 꺾은선 2계열, 긴 영어 항목 이름)을 재작도한 시험지 한 장 — 영어 작업실 ② ~ ④ 배선(③ 갈래)이 들어가면 영어 시험지에서도.",
+    status: "대기",
+    changedOn: "2026-12-08",
+  },
 ];
 
 /** 한 번에 다 보려면 어떤 시험지를 뽑아야 하나. */
