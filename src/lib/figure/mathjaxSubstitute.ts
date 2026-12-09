@@ -21,7 +21,9 @@
 import { placeLabel, typesetLabel } from "./mathjaxLabel";
 
 /** `<text …>` 를 통째로 잡는다. 엔진이 내는 형태만 상대한다(속성 순서가 고정이다). */
-const TEXT_RE = /<text\b([^>]*)>([\s\S]*?)<\/text>/g;
+// 스스로 닫는 빈 `<text …/>`(표의 빈 칸)는 잡지 않는다 — 잡으면 다음 칸의 `</text>` 까지 삼킨다.
+const TEXT_RE =
+  /<text\b((?:[^"'>/]|"[^"]*"|'[^']*'|\/(?!>))*)>([\s\S]*?)<\/text>/g;
 
 function attr(tag: string, name: string): string | null {
   const m = new RegExp(`\\b${name}="([^"]*)"`).exec(tag);

@@ -1,0 +1,184 @@
+[
+ [
+  {
+   "version": "elem-1",
+   "kind": "barChart",
+   "values": [
+    {
+     "label": "사과",
+     "value": 12
+    },
+    {
+     "label": "배",
+     "value": 7
+    },
+    {
+     "label": "감",
+     "value": 9
+    }
+   ]
+  },
+  "904b845c61d4b38e95e5ecda7db65bc843400366a4ad083789b147ccc97021f6"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "barChart",
+   "values": [
+    {
+     "label": "사과",
+     "value": 12
+    },
+    {
+     "label": "배",
+     "value": 7
+    },
+    {
+     "label": "감",
+     "value": 9
+    }
+   ],
+   "yStep": 2,
+   "yLabel": "(개)",
+   "title": "팔린 수"
+  },
+  "0b63f4ad19e42d1fd4acb815ab5ec69049e6d085503565430f46a97247572398"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "barChart",
+   "values": [
+    {
+     "label": "사과",
+     "value": 12
+    },
+    {
+     "label": "배",
+     "unknown": true
+    },
+    {
+     "label": "감",
+     "value": 9
+    }
+   ],
+   "yStep": 3
+  },
+  "50112d203ff3bc35e4608f6ee95c912953fad6cfad0957fdcc20d8caabecb158"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "barChart",
+   "values": [
+    {
+     "label": "사과",
+     "value": 12
+    },
+    {
+     "label": "배",
+     "value": 7
+    },
+    {
+     "label": "감",
+     "value": 9
+    }
+   ],
+   "orient": "horizontal",
+   "yLabel": "(개)"
+  },
+  "497eeb7500a43f1191854d5fdc6df041075df0279128b8517f5e0d6924006ab2"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "barChart",
+   "values": [
+    {
+     "label": "사과",
+     "value": 12
+    },
+    {
+     "label": "배",
+     "value": 7
+    },
+    {
+     "label": "감",
+     "value": 9
+    }
+   ],
+   "xLabel": "과일",
+   "yMax": 15
+  },
+  "b14744afde5967b3472c193875f422fe93670f0d4ca3e79cede7a1a78fcfa577"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "chartPair",
+   "charts": [
+    {
+     "kind": "barChart",
+     "values": [
+      {
+       "label": "사과",
+       "value": 12
+      },
+      {
+       "label": "배",
+       "value": 7
+      },
+      {
+       "label": "감",
+       "value": 9
+      }
+     ],
+     "yStep": 2,
+     "title": "팔린 수"
+    },
+    {
+     "kind": "lineChart",
+     "values": [
+      {
+       "label": "사과",
+       "value": 12
+      },
+      {
+       "label": "배",
+       "value": 7
+      },
+      {
+       "label": "감",
+       "value": 9
+      }
+     ],
+     "yStep": 3
+    }
+   ]
+  },
+  "b5b42bd7ddfe85e8fe331c9e5be320f375d23bd047ee4e6f4b164c1392763634"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "lineChart",
+   "values": [
+    {
+     "label": "사과",
+     "value": 12
+    },
+    {
+     "label": "배",
+     "value": 7
+    },
+    {
+     "label": "감",
+     "value": 9
+    }
+   ],
+   "yStep": 3,
+   "title": "기온"
+  },
+  "e6720efec224da91ff10be11c1e308eaaa2c5e3b06c0dda198961eee555ac9eb"
+ ]
+]

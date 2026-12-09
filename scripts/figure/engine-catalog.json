@@ -567,6 +567,7 @@
         "cellLines",
         "circleCells",
         "columnArrows",
+        "columnBraces",
         "columnRules",
         "columnTitle",
         "columnTitleAlign",
@@ -578,10 +579,12 @@
         "label_metrics",
         "maxWidth",
         "mutedColumns",
+        "rowArrowLane",
         "rowArrows",
         "rowEndLabels",
         "rowHeight",
         "rowRules",
+        "rowStartLabels",
         "shadeCells",
         "shadeColumns",
         "shadeTone"
@@ -593,7 +596,8 @@
         "tables"
       ],
       "optional": [
-        "label_metrics"
+        "label_metrics",
+        "layout"
       ],
       "help": "Two vertically stacked tables, centered independently in one SVG.\n\ntables: exactly two table objects (headers, rows, and table options, without version or kind).\nA table's columnTitle, shadeColumns, hatchColumns and mutedColumns apply only to that table.\nUse the same shadeTone in both tables for a visual match. The server supplies label_metrics."
     },
@@ -830,8 +834,15 @@
         "values"
       ],
       "optional": [
+        "blankBox",
+        "cellHeight",
+        "gridStep",
+        "guide",
         "orient",
+        "tickLabels",
         "title",
+        "valueLabels",
+        "width",
         "xLabel",
         "yLabel",
         "yMax",

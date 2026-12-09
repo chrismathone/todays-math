@@ -111,7 +111,7 @@ OPTIONAL: dict[str, frozenset[str]] = {
     # `cellHeight` · 칸의 divide/dots/outline — 엔진 3차(2026-12-09, 초5 1-1).
     "tapeRows": frozenset({"guides", "braces", "label_metrics", "width", "notes", "cellHeight"}),
     "segmentLine": frozenset({"startLabel", "endLabel", "braceLabel", "label_metrics"}),
-    "tableStack": frozenset({"label_metrics"}),
+    "tableStack": frozenset({"label_metrics", "layout"}),
     "boxedList": frozenset({"marks"}),
     "pointGrid": frozenset({"lines", "square"}),
     "fracPie": frozenset({"start", "fill"}),
@@ -123,6 +123,8 @@ OPTIONAL: dict[str, frozenset[str]] = {
         "columnTitle", "rowEndLabels", "maxWidth", "equalDataColumns", "columnArrows", "rowArrows",
         "hatchColumns", "mutedColumns", "label_metrics",
         "columnTitleAlign", "cellLines", "rowHeight", "footer", "borders", "rowRules", "columnRules",
+        # 엔진 5차 (E) — 화살표 한 열 · 열 묶음 괄호 · 왼쪽 바깥 라벨(2026-12-09, 초4 1-1).
+        "rowArrowLane", "columnBraces", "rowStartLabels",
     }),
 }
 
@@ -2799,6 +2801,7 @@ TABLE_MIN_CW = 24.0
 
 def _table_widths(
     label_widths: list[list[float]], usable: float, base: float, *, equal_from: int | None,
+    min_cw: float = TABLE_MIN_CW, cell_pad: float = TABLE_CELL_PAD,
 ) -> list[float]:
     """열 폭을 **내용에 비례해** 나눈다. 못 담으면 **던진다** (D-70).
 
@@ -2816,7 +2819,7 @@ def _table_widths(
     넘으면 던진다.
     """
     need = [
-        max(TABLE_MIN_CW, max(col) + TABLE_CELL_PAD * 2)
+        max(min_cw, max(col) + cell_pad * 2)
         for col in label_widths
     ]
     if equal_from is not None and equal_from < len(need):
@@ -2865,7 +2868,7 @@ def _table_grid(spec: Mapping[str, Any]) -> list[list[Any]]:
     return grid
 
 
-def _validate_table(spec: Mapping[str, Any]) -> None:
+def _validate_table(spec: Mapping[str, Any], *, narrow_ok: bool = False) -> None:
     _validate_label_metrics(spec)
     grid = _table_grid(spec)
     rows, cols = len(grid), len(grid[0])
@@ -2938,8 +2941,10 @@ def _validate_table(spec: Mapping[str, Any]) -> None:
         if not isinstance(labels, list) or len(labels) != count or any(not isinstance(s, str) for s in labels):
             raise ValueError(f"rowEndLabels 는 본문 행 수({count})와 같은 문자열 배열이어야 합니다. 빈 라벨은 \"\" 를 쓰십시오")
     max_width = spec.get("maxWidth", int(TABLE_VIEWBOX_MAX))
-    if type(max_width) is not int or not TABLE_VIEWBOX_MAX <= max_width <= TABLE_WIDE_VIEWBOX_MAX:
-        raise ValueError(f"maxWidth 는 {TABLE_VIEWBOX_MAX:g}~{TABLE_WIDE_VIEWBOX_MAX} 사이의 정수여야 합니다")
+    # 나란한 두 표(tableStack layout:"row")는 한 표가 넓은 지면의 반 — 160 부터 받는다.
+    floor = 160 if narrow_ok else TABLE_VIEWBOX_MAX
+    if type(max_width) is not int or not floor <= max_width <= TABLE_WIDE_VIEWBOX_MAX:
+        raise ValueError(f"maxWidth 는 {floor:g}~{TABLE_WIDE_VIEWBOX_MAX} 사이의 정수여야 합니다")
     arrows = spec.get("columnArrows", [])
     if not isinstance(arrows, list):
         raise ValueError("columnArrows 에 {from, to, label, dashed?} 객체의 배열을 넣으십시오")
@@ -2966,8 +2971,31 @@ def _validate_table(spec: Mapping[str, Any]) -> None:
         if not isinstance(arrow.get("dashed", False), bool):
             raise ValueError(f"{path}.dashed 는 true 또는 false 여야 합니다")
     row_arrows = spec.get("rowArrows", [])
-    if not isinstance(row_arrows, list) or len(row_arrows) > 4:
-        raise ValueError("rowArrows 에 {from, to, label} 객체를 최대 네 개 넣으십시오")
+    shared = spec.get("rowArrowLane", "separate")
+    if shared not in ("separate", "shared"):
+        raise ValueError('rowArrowLane 은 "separate"(기본) 또는 "shared" 입니다')
+    if not isinstance(row_arrows, list) or len(row_arrows) > (8 if shared == "shared" else 4):
+        raise ValueError("rowArrows 에 {from, to, label} 객체를 최대 네 개(rowArrowLane:\"shared\" 면 여덟 개) 넣으십시오")
+    if shared == "shared":
+        spans = sorted((min(a.get("from", 0), a.get("to", 0)), max(a.get("from", 0), a.get("to", 0)))
+                       for a in row_arrows if isinstance(a, Mapping))
+        if any(b[0] < a[1] for a, b in zip(spans, spans[1:])):
+            raise ValueError('rowArrowLane:"shared" 의 화살표는 행 구간이 겹치지 않아야 합니다')
+    body_rows = rows - int(spec["headers"] is not None)
+    starts = spec.get("rowStartLabels")
+    if starts is not None and (not isinstance(starts, list) or len(starts) != body_rows
+                               or not all(isinstance(v, str) for v in starts)):
+        raise ValueError(f"rowStartLabels 는 본문 행마다 하나씩 글자 {body_rows}개(없으면 \"\")입니다")
+    for i, brace in enumerate(_tape_list(spec.get("columnBraces", []), "columnBraces", 0, 8)):
+        path = f"columnBraces[{i}]"
+        _tape_object(brace, path, {"from", "to"}, {"label", "side"})
+        if any(type(brace[k]) is not int or not 0 <= brace[k] < cols for k in ("from", "to")) \
+                or brace["from"] > brace["to"]:
+            raise ValueError(f"{path} 의 from ≤ to 를 열 0~{cols - 1} 로 쓰십시오")
+        if brace.get("side", "below") not in ("above", "below"):
+            raise ValueError(f'{path}.side 는 "above" 또는 "below" 입니다')
+        if "label" in brace:
+            _validate_tape_label(brace["label"], f"{path}.label")
     for i, arrow in enumerate(row_arrows):
         path = f"rowArrows[{i}]"
         if not isinstance(arrow, Mapping) or set(arrow) != {"from", "to", "label"}:
@@ -2983,12 +3011,14 @@ def _validate_table(spec: Mapping[str, Any]) -> None:
 
 def _validate_table_stack(spec: Mapping[str, Any]) -> None:
     _validate_label_metrics(spec)
+    if spec.get("layout", "column") not in ("column", "row"):
+        raise ValueError('tableStack.layout 은 "column"(위아래, 기본) 또는 "row"(나란히) 입니다')
     allowed = OPTIONAL["table"] - {"label_metrics"}
     for i, table in enumerate(_tape_list(spec["tables"], "tables", 2, 2)):
         path = f"tables[{i}]"
         _tape_object(table, path, KIND_FIELDS["table"], allowed)
         try:
-            _validate_table(table)
+            _validate_table(table, narrow_ok=spec.get("layout") == "row")
         except ValueError as exc:
             raise ValueError(f"{path}: {exc}") from exc
 
@@ -3043,8 +3073,9 @@ def _table_rules(positions, start, end, rules, indices, *, vertical=False):
 
 
 def _table_layout(
-    spec: Mapping[str, Any], metrics: Mapping[str, list[float]],
+    spec: Mapping[str, Any], metrics: Mapping[str, list[float]], *, compact: bool = False,
 ) -> tuple[float, float, str]:
+    """compact — 나란한 두 표(tableStack layout:"row") 안: 글자 12 로 재고 열 최소 20 · 칸 안 여백 3 · 바깥 여백 4."""
     headers, rows = spec["headers"], spec["rows"]
     grid = rows if headers is None else [headers, *rows]
     cols = len(grid[0])
@@ -3071,23 +3102,33 @@ def _table_layout(
     def label_width(label: str, size: float) -> float:
         return _measured_label(label, size, metrics)[0]
 
-    pad, rh = 8.0, 24.0
-    end_space = max((label_width(label, 13) for label in row_ends), default=0)
+    pad, rh = (4.0, 24.0) if compact else (8.0, 24.0)
+    size0 = 12 if compact else 13
+    end_space = max((label_width(label, size0) for label in row_ends), default=0)
     end_space += TABLE_CELL_PAD if end_space else 0
-    side_widths = [label_width(arrow["label"], 13) + 23 for arrow in row_arrows]
+    side_widths = [label_width(arrow["label"], size0) + 23 for arrow in row_arrows]
+    if spec.get("rowArrowLane") == "shared" and side_widths:
+        # 이웃 행 사이 화살표가 한 열을 같이 쓴다(초4 1-1-1 f2 — 묶음 풀기 다섯 번).
+        side_widths = [max(side_widths)] + [0.0] * (len(side_widths) - 1)
     side_space = sum(side_widths)
-    usable = spec.get("maxWidth", TABLE_VIEWBOX_MAX) - pad * 2 - end_space - side_space
+    row_starts = spec.get("rowStartLabels", [])
+    start_space = max((label_width(label, size0) for label in row_starts), default=0)
+    start_space += TABLE_CELL_PAD if start_space else 0
+    column_braces = spec.get("columnBraces", [])
+    usable = spec.get("maxWidth", TABLE_VIEWBOX_MAX) - pad * 2 - end_space - side_space - start_space
     # 옛 균등 규칙이 내던 총 폭 — 이보다 좁히지 않는다(지금 지면을 그대로 둔다).
     base = min(56.0, usable / cols) * cols
     cell_blocks = {at: _tape_label_layout(lines, metrics) for at, lines in multiline.items()}
     label_widths = [
-        [cell_blocks[r, c][0] if (r, c) in cell_blocks else label_width(str(row[c]), 13)
+        [cell_blocks[r, c][0] if (r, c) in cell_blocks else label_width(str(row[c]), size0)
          for r, row in enumerate(grid)]
         for c in range(cols)
     ]
     data_start = int(header_column)
     widths = _table_widths(label_widths, usable, base,
-                           equal_from=data_start if spec.get("equalDataColumns") else None)
+                           equal_from=data_start if spec.get("equalDataColumns") else None,
+                           min_cw=20.0 if compact else TABLE_MIN_CW,
+                           cell_pad=3.0 if compact else TABLE_CELL_PAD)
     if ladder:
         # 교과서의 거꾸로 나눗셈은 칸이 좁다 — 나누는 수 칸은 글자 + 여백, 수 칸은 고르게.
         data = max(max(col) for col in label_widths[1:]) + 22
@@ -3116,12 +3157,16 @@ def _table_layout(
         title_height = rh
     above = max((a["to"] - a["from"] for a in arrows if a.get("side") == "above"), default=0)
     below = max((a["to"] - a["from"] for a in arrows if a.get("side", "below") == "below"), default=0)
-    top = pad + (title_height if column_title else 0) + rh * above
+    brace_blocks = [(b, _tape_label_layout(b.get("label"), metrics, fs)) for b in column_braces]
+    brace_up = max([18 + blk[1] for b, blk in brace_blocks if b.get("side") == "above"] or [0])
+    brace_down = max([18 + blk[1] for b, blk in brace_blocks if b.get("side", "below") == "below"] or [0])
+    top = pad + (title_height if column_title else 0) + rh * above + brace_up
     bottom = top + rh * len(grid)
-    xs = [pad]
+    xs = [pad + start_space]
     for w in widths:
         xs.append(xs[-1] + w)
-    total_w = xs[-1] - pad
+    total_w = xs[-1] - pad - start_space
+    pad_l = pad + start_space  # 표의 왼쪽 끝(왼쪽 바깥 라벨이 있으면 그만큼 오른쪽)
 
     centers = [xs[i] + widths[i] / 2 for i in range(cols)]
     # 기존 표의 세로줄 순서는 SVG 바이트 호환을 위해 유지한다.
@@ -3130,7 +3175,7 @@ def _table_layout(
     parts = []
     if column_title:
         title_align = spec.get("columnTitleAlign", "center")
-        x0 = xs[data_start] if title_align == "center" else pad
+        x0 = xs[data_start] if title_align == "center" else pad_l
         if label_width(column_title, fs) > xs[-1] - x0:
             raise ValueError("columnTitle 이 본문 열 폭을 넘습니다. maxWidth 또는 제목 위치를 확인하십시오")
         x, anchor = {"left": (x0, "start"), "center": ((x0 + xs[-1]) / 2, "middle"),
@@ -3147,7 +3192,7 @@ def _table_layout(
         fill = "#d7e0e8" if is_header and header_fill else PAPER
         marked = [i for i in range(cols) if i in shade_columns or (r, i) in shade_cells]
         if marked or hatch_columns:
-            parts.append(_rect(pad, y, total_w, rh, fill=fill, stroke="none", sw=0))
+            parts.append(_rect(pad_l, y, total_w, rh, fill=fill, stroke="none", sw=0))
             parts.extend(_rect(xs[i], y, widths[i], rh, fill=shade_fill, stroke="none", sw=0)
                          for i in marked)
             for i in sorted(hatch_columns):
@@ -3156,9 +3201,9 @@ def _table_layout(
             fill = "none"
         if custom_grid:
             if fill != "none":
-                parts.append(_rect(pad, y, total_w, rh, fill=fill, stroke="none", sw=0))
+                parts.append(_rect(pad_l, y, total_w, rh, fill=fill, stroke="none", sw=0))
         else:
-            parts.append(_rect(pad, y, total_w, rh, sw=1.2, fill=fill))
+            parts.append(_rect(pad_l, y, total_w, rh, sw=1.2, fill=fill))
         for i, cell in enumerate(row):
             left = not is_header and align[i] == "left"
             cx = xs[i] + TABLE_CELL_PAD if left else centers[i]
@@ -3190,7 +3235,7 @@ def _table_layout(
                      for r in range(len(grid) - 1))
     elif custom_grid:
         ys = [top + rh * r for r in range(len(grid) + 1)]
-        parts.extend(_table_rules(ys, pad, xs[-1], row_rules, () if columns_only else range(len(ys))))
+        parts.extend(_table_rules(ys, pad_l, xs[-1], row_rules, () if columns_only else range(len(ys))))
         parts.extend(_table_rules(xs, top, bottom, column_rules,
                                   range(1, cols) if columns_only else range(cols + 1), vertical=True))
     elif grid_in_front:
@@ -3208,21 +3253,36 @@ def _table_layout(
         parts.append(_arrow_right(x0 + 3, x1 - 3, edge + sign * (offset + 9), dashed=arrow.get("dashed", False)))
         parts.append(_text((x0 + x1) / 2, edge + sign * (offset + 23), arrow["label"], size=fs))
     x = xs[-1] + end_space + 13
+    shared_lane = spec.get("rowArrowLane") == "shared"
     for arrow, slot in zip(row_arrows, side_widths):
         y0 = top + (arrow["from"] + 0.5) * rh
         y1 = top + (arrow["to"] + 0.5) * rh
         draw_arrow = _arrow_down if y1 > y0 else _arrow_up
         parts.append(draw_arrow(x, y0, y1))
         parts.append(_text(x + 8, (y0 + y1) / 2, arrow["label"], size=fs, anchor="start"))
-        x += slot
-    height = bottom + pad + rh * below
+        x += 0 if shared_lane else slot
+    for r, label in enumerate(row_starts):
+        if label:
+            y = top + rh * (r + int(headers is not None) + 0.5)
+            parts.append(_text(pad_l - TABLE_CELL_PAD, y, label, size=fs, anchor="end"))
+    brace_base = {"below": bottom + rh * below + 4, "above": top - rh * above - 4}
+    for brace, block in brace_blocks:
+        side = brace.get("side", "below")
+        sign = 1 if side == "below" else -1
+        x0, x1 = xs[brace["from"]] + 3, xs[brace["to"] + 1] - 3
+        y0 = brace_base[side]
+        parts.append(_tape_brace(x0, x1, y0, sign))
+        if block[2]:
+            ty = y0 + 14 if side == "below" else y0 - 14 - block[1]
+            parts.extend(_tape_text_block((x0 + x1) / 2, ty, block, fs))
+    height = bottom + pad + rh * below + brace_down
     if "footer" in spec:
         block = _tape_label_layout(spec["footer"], metrics, fs)
         if block[0] > total_w:
             raise ValueError("footer 가 표 폭을 넘습니다. 줄을 나누거나 maxWidth 를 확인하십시오")
-        parts.extend(_tape_text_block(pad + total_w / 2, height, block, fs))
+        parts.extend(_tape_text_block(pad_l + total_w / 2, height, block, fs))
         height += block[1] + pad
-    return pad * 2 + total_w + end_space + side_space, height, "".join(parts)
+    return pad * 2 + start_space + total_w + end_space + side_space, height, "".join(parts)
 
 
 def _table_stack(spec: Mapping[str, Any]) -> str:
@@ -3233,7 +3293,20 @@ def _table_stack(spec: Mapping[str, Any]) -> str:
     Use the same shadeTone in both tables for a visual match. The server supplies label_metrics.
     """
     metrics = spec.get("label_metrics", {})
-    layouts = [_table_layout(table, metrics) for table in spec["tables"]]
+    row = spec.get("layout", "column") == "row"
+    layouts = [_table_layout(table, metrics, compact=row) for table in spec["tables"]]
+    if row:
+        # 두 표를 나란히(엔진 5차 (E), 초4 1-1-6 f2) — 위를 맞추고 사이 16. 넓은 지면 480 안.
+        gap = 16.0
+        width = sum(w for w, _, _ in layouts) + gap
+        if width > TABLE_WIDE_VIEWBOX_MAX + 1e-6:
+            raise ValueError(f"나란한 두 표의 폭 {width:.0f} 이 지면 {TABLE_WIDE_VIEWBOX_MAX} 을 넘습니다 — "
+                             "각 표의 maxWidth 를 줄이십시오")
+        x, parts = 0.0, []
+        for w, h, body in layouts:
+            parts.append(_shift_body(body, x, 0))
+            x += w + gap
+        return _svg(width, max(h for _, h, _ in layouts), "".join(parts), label_metrics=metrics)
     width = max(w for w, _, _ in layouts)
     gap, y = 8, 0
     parts = []
