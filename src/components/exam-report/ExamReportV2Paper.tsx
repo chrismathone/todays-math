@@ -798,6 +798,158 @@ export function planReplayPages(
   return pages;
 }
 
+/*
+ * 원장님 한마디의 자리 — 칸을 줄이지 않고 넓힌다(검토 2026-12-09 막는 것 2).
+ * 1쪽에 안 들어갈 만큼 길면 한마디를 «문항별 결과» 앞의 쪽으로 옮기고 1쪽에는 몇 쪽에 실었는지 한 줄만 둔다.
+ * 높이는 Chromium 에서 시안 CSS 로 잰 값(mm)으로 어림한다 — 어림이 빗나가 넘치면 화면은 경고하고
+ * 서버는 PDF 를 거절한다(`usePaperOverflow` · `pdfServer` 의 `.v2-sheet` 검사).
+ */
+const MM = {
+  /** 바닥글 윗선까지 — 잰 값 283.9mm 에서 4mm 를 남긴다. */
+  limit: 279.9,
+  top: 14,
+  gap: 4.2,
+  head: 27.5,
+  headSmall: 24.6,
+  /** 시험 이름이 90mm 칸에서 한 줄 늘 때(12pt). */
+  titleLine: 6.2,
+  numbers: 23.5,
+  level: 32.6,
+  band: 26.7,
+  /** 소제목(.v2-sh) 한 줄과 아래 여백. */
+  heading: 7.7,
+  factLine: 6.5,
+  nextLine: 5.9,
+  barLine: 4.2,
+  barRowPad: 1.4,
+  legend: 5,
+  noteLine: 6.2,
+  notePad: 6.4,
+  noteMin: 22,
+  /** 옮겼다고 알리는 한 줄(소제목 + 10pt 한 줄). */
+  pointer: 14,
+} as const;
+/** 한 줄에 드는 글자 수 — 칸 폭 ÷ 한글 한 자 폭(Chromium 에서 잰 값). 낱말 단위로 채우므로 띄어쓰기 몫이 남는다. */
+const PER_LINE = {
+  fact: 50,
+  next: 54,
+  note: 48,
+  title: 20,
+  barName: 7,
+} as const;
+/** 낱말 단위로 줄을 채워 센다(지면은 `word-break: keep-all`). 한 줄보다 긴 낱말은 글자로 끊긴다. */
+function wrappedLines(paragraph: string, perLine: number) {
+  let lines = 1;
+  let used = 0;
+  for (const word of paragraph.split(/\s+/).filter(Boolean)) {
+    const need = used ? used + 1 + word.length : word.length;
+    if (need <= perLine) {
+      used = need;
+      continue;
+    }
+    if (used) lines++;
+    lines += Math.floor(Math.max(0, word.length - 1) / perLine);
+    used = word.length % perLine || perLine;
+  }
+  return lines;
+}
+const linesOf = (text: string, perLine: number) =>
+  text.split("\n").reduce((n, p) => n + wrappedLines(p, perLine), 0);
+
+function barsMm(rows: readonly { name: string; classRate: number | null }[]) {
+  return (
+    MM.heading +
+    rows.reduce(
+      (sum, r) =>
+        sum +
+        Math.max(3.2, linesOf(r.name, PER_LINE.barName) * MM.barLine) +
+        MM.barRowPad,
+      0,
+    ) +
+    (rows.some((r) => r.classRate !== null) ? MM.legend : 0)
+  );
+}
+const noteBoxMm = (lines: number) =>
+  MM.heading + Math.max(MM.noteMin, lines * MM.noteLine + MM.notePad);
+
+/** 1쪽(한마디 칸을 뺀)의 어림 높이 — 종이 위끝부터 mm. */
+export function v2SummaryHeightMm(report: StudentExamReport) {
+  const a = report.analysis!;
+  const next = [
+    a.priority.length
+      ? `먼저 복습: ${a.priority.slice(0, 3).join(" · ")} (반 정답률이 높은 순)`
+      : "틀린 문항이 없습니다.",
+    a.priority.length
+      ? `다시 볼 유형: ${a.reviewSections
+          .slice(0, 2)
+          .map((x) => `${x.name} ${x.count}문항`)
+          .join(" · ")}`
+      : "",
+  ].filter(Boolean);
+  const blocks = [
+    MM.head +
+      (linesOf(report.publication.title, PER_LINE.title) - 1) * MM.titleLine,
+    linesOf(a.summary.map((p) => p.text).join(""), PER_LINE.fact) * MM.factLine,
+    MM.numbers,
+    ...(a.level ? [MM.level] : []),
+    ...(a.band ? [MM.band] : []),
+    Math.max(
+      barsMm(a.byDifficulty.map((d) => ({ ...d, name: d.key }))),
+      barsMm(a.byUnit),
+    ),
+    MM.heading +
+      next.reduce((n, t) => n + linesOf(t, PER_LINE.next), 0) * MM.nextLine,
+  ];
+  return (
+    MM.top + blocks.reduce((s, h) => s + h, 0) + MM.gap * (blocks.length - 1)
+  );
+}
+
+/** 1쪽에 한마디를 둘 수 있나. */
+export function v2NoteFitsSummary(report: StudentExamReport, note: string) {
+  return (
+    v2SummaryHeightMm(report) +
+      MM.gap +
+      noteBoxMm(linesOf(note, PER_LINE.note)) <=
+    MM.limit
+  );
+}
+
+/** 옮겼다는 한 줄을 1쪽에 둘 자리가 있나 — 없으면 한마디 쪽의 소제목만으로 둔다. */
+export function v2NotePointerFits(report: StudentExamReport) {
+  return v2SummaryHeightMm(report) + MM.gap + MM.pointer <= MM.limit;
+}
+
+/** 옮긴 한마디를 쪽마다 나눈다 — 문단(줄바꿈) 단위로, 한 문단이 한 쪽보다 길면 글자 수로 자른다. 글자는 버리지 않는다. */
+export function planNotePages(note: string) {
+  const capacity = Math.floor(
+    (MM.limit - MM.top - MM.headSmall - MM.gap - MM.heading - MM.notePad) /
+      MM.noteLine,
+  );
+  const pieces = note.split("\n").flatMap((p) => {
+    const max = capacity * PER_LINE.note;
+    if (p.length <= max) return [p];
+    const out: string[] = [];
+    for (let i = 0; i < p.length; i += max) out.push(p.slice(i, i + max));
+    return out;
+  });
+  const pages: string[][] = [];
+  let page: string[] = [];
+  let used = 0;
+  for (const p of pieces) {
+    const lines = wrappedLines(p, PER_LINE.note);
+    if (page.length && used + lines > capacity) {
+      pages.push(page);
+      page = [];
+      used = 0;
+    }
+    page.push(p);
+    used += lines;
+  }
+  if (page.length) pages.push(page);
+  return pages.map((lines) => lines.join("\n"));
+}
+
 /** v2 의 모든 쪽. 분석이 없으면(채점 전 · 결시) 빈 배열 — 호출자가 기존 지면으로 돌아간다. */
 export function reportV2Pages(
   report: StudentExamReport,
@@ -810,6 +962,19 @@ export function reportV2Pages(
     new Set(a.items.map((q) => q.chapter)).size > 1
       ? "단원별 맞힌 수"
       : "소단원별 맞힌 수";
+  const note =
+    options.note !== false && report.teacherNote.trim()
+      ? report.teacherNote
+      : "";
+  const noteMoved = Boolean(note) && !v2NoteFitsSummary(report, note);
+  const notePages = noteMoved ? planNotePages(note) : [];
+  const pointerFits = noteMoved && v2NotePointerFits(report);
+  // 옮긴 한마디는 1 요약 · (2 추세) 다음, 문항별 결과 앞에 선다.
+  const noteFrom = 2 + (a.trend ? 1 : 0);
+  const notePageRange =
+    notePages.length > 1
+      ? `${noteFrom} ~ ${noteFrom + notePages.length - 1}`
+      : `${noteFrom}`;
   const bodies: { label: string; body: ReactNode }[] = [];
   bodies.push({
     label: "요약",
@@ -856,10 +1021,16 @@ export function reportV2Pages(
           <Bars title={unitTitle} rows={a.byUnit} />
         </div>
         <NextSteps a={a} />
-        {options.note !== false && report.teacherNote.trim() && (
+        {note && !noteMoved && (
           <div data-v2-block="note">
             <h4 className="v2-sh">원장님 한마디</h4>
             <p className="v2-note">{report.teacherNote}</p>
+          </div>
+        )}
+        {noteMoved && pointerFits && (
+          <div data-v2-block="note-moved">
+            <h4 className="v2-sh">원장님 한마디</h4>
+            <p>글이 길어 {notePageRange}쪽에 실었습니다.</p>
           </div>
         )}
       </>
@@ -883,6 +1054,20 @@ export function reportV2Pages(
       ),
     });
   }
+  notePages.forEach((text, i) =>
+    bodies.push({
+      label: "원장님 한마디",
+      body: (
+        <>
+          <Head report={report} small />
+          <div data-v2-block="note">
+            <h4 className="v2-sh">원장님 한마디{i ? " (이어서)" : ""}</h4>
+            <p className="v2-note">{text}</p>
+          </div>
+        </>
+      ),
+    }),
+  );
   for (let from = 0; from < a.items.length; from += V2_ITEM_ROWS_PER_PAGE)
     bodies.push({
       label: "문항별 결과",
@@ -910,7 +1095,12 @@ export function reportV2Pages(
             <Head report={report} small />
             <h4 className="v2-sh">
               틀린 문항 다시 보기{i ? " (이어서)" : ""}
-              <small>반 정답률이 높은 문항부터 · 낸 그대로의 문제와 풀이</small>
+              <small>
+                {a.priorityByClassRate
+                  ? "반 정답률이 높은 문항부터"
+                  : "문항 번호 순"}{" "}
+                · 낸 그대로의 문제와 풀이
+              </small>
             </h4>
             {page.map((q) => (
               <Replay key={q.problemId} q={q} item={items.get(q.no)} />

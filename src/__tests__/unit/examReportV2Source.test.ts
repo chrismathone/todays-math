@@ -2,7 +2,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Prisma } from "@prisma/client";
 import {
-  buildClassExamReport,
   buildStudentExamReport,
   type ExamReportProblemRow,
   type ExamReportResult,
@@ -104,6 +103,197 @@ const MARKS = [
   [false, true, true, false],
 ];
 
+const OWNER = id(700);
+const BRANCH = id(701);
+const flip = (m: boolean[][]) => m.map((r) => r.map((v) => !v));
+const MONTHS = [
+  "",
+  "1",
+  "2",
+  "3",
+  "4",
+  "5",
+  "6",
+  "7",
+  "8",
+  "9",
+  "10",
+  "11",
+  "12",
+];
+
+interface MemTest {
+  id: string;
+  testDate: Date;
+  status: string;
+  predictionRunId: null;
+  publicationId: string;
+  userId: string;
+  classId: string;
+  class: {
+    name: string;
+    branchId: string | null;
+    userId: string;
+    eywaBindingId: string | null;
+  };
+  publication: {
+    id: string;
+    title: string;
+    testDate: Date;
+    examType: string;
+    userId: string;
+    branchId: string | null;
+  };
+  results: ReturnType<typeof results>;
+}
+function past(
+  n: number,
+  date: string,
+  chapter: string,
+  marks: boolean[][],
+  opts: { userId?: string; branchId?: string; takers?: number[] } = {},
+): MemTest {
+  const testId = id(n);
+  const pubId = id(n + 1);
+  const r = rows(testId, pubId, n * 10, chapter);
+  rowsByTest.set(testId, r);
+  const userId = opts.userId ?? OWNER;
+  const branchId = opts.branchId ?? BRANCH;
+  const all = results(testId, r, marks, n * 10 + 5);
+  return {
+    id: testId,
+    testDate: new Date(date),
+    status: "confirmed",
+    predictionRunId: null,
+    publicationId: pubId,
+    userId,
+    classId: id(n + 2),
+    class: { name: "예전 반", branchId, userId, eywaBindingId: null },
+    publication: {
+      id: pubId,
+      title: `${MONTHS[Number(date.slice(5, 7))]}월 월말평가`,
+      testDate: new Date(date),
+      examType: "monthly",
+      userId,
+      branchId,
+    },
+    results: opts.takers ? all.filter((_, i) => opts.takers!.includes(i)) : all,
+  };
+}
+/** Prisma where 의 쓰는 꼴만 따라 하는 작은 판정 — 범위 밖 행은 돌려주지 않는다. */
+function matches(value: unknown, where: unknown): boolean {
+  if (where === undefined) return true;
+  if (where === null || typeof where !== "object" || where instanceof Date)
+    return value instanceof Date && where instanceof Date
+      ? value.getTime() === where.getTime()
+      : value === where;
+  const w = where as Record<string, unknown>;
+  if (Array.isArray(w.AND))
+    return (w.AND as unknown[]).every((part) => matches(value, part));
+  if ("not" in w || "in" in w || "lt" in w) {
+    if ("not" in w && value === w.not) return false;
+    if ("in" in w && !(w.in as unknown[]).includes(value)) return false;
+    if ("lt" in w && !((value as Date) < (w.lt as Date))) return false;
+    return true;
+  }
+  return Object.entries(w).every(([k, v]) =>
+    matches((value as Record<string, unknown>)?.[k], v),
+  );
+}
+function memoryDb() {
+  const tests: MemTest[] = [];
+  const state = { pastWhere: undefined as unknown };
+  const client = {
+    test: {
+      findMany: vi.fn(async ({ where }: { where: Record<string, unknown> }) =>
+        tests.filter((t) => matches(t, where)),
+      ),
+    },
+    unit: {
+      findMany: vi.fn(async () => [
+        { chapter: "1. 수" },
+        { chapter: "1. 수" },
+        { chapter: "2. 문자와 식" },
+        { chapter: "3. 방정식" },
+        { chapter: "4. 좌표평면" },
+      ]),
+    },
+    testResult: {
+      findMany: vi.fn(
+        async ({
+          where,
+        }: {
+          where: {
+            testId?: string;
+            studentId?: { in: string[] };
+            test?: Record<string, unknown>;
+          };
+        }) => {
+          if (where.testId)
+            return tests.find((t) => t.id === where.testId)?.results ?? [];
+          state.pastWhere = where.test;
+          return tests
+            .filter((t) => matches(t, where.test))
+            .flatMap((t) =>
+              t.results
+                .filter((r) => where.studentId!.in.includes(r.studentId))
+                .map((r) => ({
+                  studentId: r.studentId,
+                  testId: t.id,
+                  test: { testDate: t.testDate },
+                })),
+            )
+            .sort(
+              (a, b) =>
+                b.test.testDate.getTime() - a.test.testDate.getTime() ||
+                a.testId.localeCompare(b.testId),
+            );
+        },
+      ),
+    },
+  } as unknown as Prisma.TransactionClient;
+  return {
+    client,
+    addTest: (t: MemTest) => tests.push(t),
+    get pastWhere() {
+      return state.pastWhere;
+    },
+  };
+}
+/** 이번 회 — 채점은 다섯 명, 명단(reports)은 넘긴 학생만. */
+function currentInput(roster: typeof STUDENTS) {
+  const current = rows(id(10), id(11), 100, "3. 방정식");
+  const raw = results(id(10), current, MARKS, 600);
+  const input = {
+    publication: { id: id(11), title: "12월 월말평가", testDate: "2026-12-05" },
+    test: {
+      id: id(10),
+      publicationId: id(11),
+      classId: id(9),
+      className: "중1 가람반",
+    },
+    problems: current as unknown as ExamReportProblemRow[],
+    results: raw.map((r) => ({
+      ...r,
+      takenAt: r.takenAt.toISOString(),
+    })) as ExamReportResult[],
+  };
+  return {
+    test: {
+      id: id(10),
+      testDate: new Date("2026-12-05"),
+      userId: OWNER,
+      class: { branchId: BRANCH, eywaBindingId: null },
+      publication: { userId: OWNER, branchId: BRANCH },
+    },
+    rows: current as never,
+    results: raw as never,
+    reports: roster.map((student) =>
+      buildStudentExamReport({ ...input, student }),
+    ),
+  };
+}
+
 describe("성적표 v2 — 지난 월말평가 읽기", () => {
   it("고정본 난이도를 읽는다(은행의 현재 값이 아니다)", () => {
     const meta = frozenMeta(rows(id(10), id(11), 100, "1. 수") as never);
@@ -116,104 +306,23 @@ describe("성적표 v2 — 지난 월말평가 읽기", () => {
   });
 
   it("반에 낸 월말평가만 · 이번 회 앞의 것만 묻고, 학생별로 묶는다", async () => {
-    const current = rows(id(10), id(11), 100, "3. 방정식");
-    const pastA = rows(id(20), id(21), 200, "1. 수");
-    const pastB = rows(id(30), id(31), 300, "2. 문자와 식");
-    rowsByTest.set(id(20), pastA);
-    rowsByTest.set(id(30), pastB);
-    const pastResults = {
-      [id(20)]: results(id(20), pastA, MARKS, 400),
-      [id(30)]: results(
-        id(30),
-        pastB,
-        MARKS.map((r) => r.map((v) => !v)),
-        500,
-      ),
-    };
-    const findTests = vi.fn<(args: { where: unknown }) => Promise<unknown[]>>(
-      async () => [
-        {
-          id: id(30),
-          testDate: new Date("2026-11-28"),
-          publicationId: id(31),
-          classId: id(9),
-          class: { name: "중1 가람반" },
-          publication: {
-            id: id(31),
-            title: "11월 월말평가",
-            testDate: new Date("2026-11-28"),
-          },
-        },
-        {
-          id: id(20),
-          testDate: new Date("2026-10-31"),
-          publicationId: id(21),
-          classId: id(9),
-          class: { name: "중1 가람반" },
-          publication: {
-            id: id(21),
-            title: "10월 월말평가",
-            testDate: new Date("2026-10-31"),
-          },
-        },
-      ],
+    const db = memoryDb();
+    db.addTest(past(20, "2026-10-31", "1. 수", MARKS));
+    db.addTest(past(30, "2026-11-28", "2. 문자와 식", flip(MARKS)));
+    const analyses = await loadExamReportAnalyses(
+      db.client,
+      currentInput(STUDENTS),
     );
-    const client = {
-      test: { findMany: findTests },
-      unit: {
-        findMany: vi.fn(async () => [
-          { chapter: "1. 수" },
-          { chapter: "1. 수" },
-          { chapter: "2. 문자와 식" },
-          { chapter: "3. 방정식" },
-          { chapter: "4. 좌표평면" },
-        ]),
-      },
-      testResult: {
-        findMany: vi.fn(async ({ where }: { where: { testId: string } }) =>
-          pastResults[where.testId].map((r) => ({ ...r, takenAt: r.takenAt })),
-        ),
-      },
-    } as unknown as Prisma.TransactionClient;
 
-    const input = {
-      publication: {
-        id: id(11),
-        title: "12월 월말평가",
-        testDate: "2026-12-05",
-      },
-      test: {
-        id: id(10),
-        publicationId: id(11),
-        classId: id(9),
-        className: "중1 가람반",
-      },
-      problems: current as unknown as ExamReportProblemRow[],
-      results: results(id(10), current, MARKS, 600).map((r) => ({
-        ...r,
-        takenAt: r.takenAt.toISOString(),
-      })) as ExamReportResult[],
-    };
-    const classReport = buildClassExamReport({ ...input, students: STUDENTS });
-    const reports = STUDENTS.map((student) =>
-      buildStudentExamReport({ ...input, student }),
-    );
-    const analyses = await loadExamReportAnalyses(client, {
-      test: { id: id(10), testDate: new Date("2026-12-05") },
-      rows: current as never,
-      classReport,
-      reports,
-    });
-
-    const where = findTests.mock.calls[0]?.[0].where;
-    expect(where).toMatchObject({
+    expect(db.pastWhere).toMatchObject({
       id: { not: id(10) },
       publicationId: { not: null },
       predictionRunId: null,
       status: { in: ["confirmed", "printed"] },
       testDate: { lt: new Date("2026-12-05") },
-      publication: { examType: "monthly" },
-      testResults: { some: { studentId: { in: STUDENTS.map((s) => s.id) } } },
+      userId: OWNER,
+      publication: { examType: "monthly", userId: OWNER, branchId: BRANCH },
+      class: { branchId: BRANCH, eywaBindingId: null, userId: OWNER },
     });
     expect(analyses.size).toBe(5);
     const a = analyses.get(STUDENTS[0].id)!;
@@ -248,5 +357,79 @@ describe("성적표 v2 — 지난 월말평가 읽기", () => {
     ]);
     expect(a.band).not.toBeNull();
     expect(a.classGraded).toBe(5);
+  });
+
+  it("다른 지점 · 다른 교사의 지난 시험은 학생 점수도 반 평균도 쓰지 않는다", async () => {
+    const db = memoryDb();
+    db.addTest(past(20, "2026-09-30", "1. 수", MARKS));
+    db.addTest(past(30, "2026-10-31", "1. 수", MARKS));
+    // 이동한 학생 1 의 예전 반 — 다른 교사(같은 지점) · 다른 지점. 점수 0 · 반 전원 0.
+    const zero = MARKS.map((r) => r.map(() => false));
+    db.addTest(
+      past(40, "2026-11-10", "2. 문자와 식", zero, { userId: id(801) }),
+    );
+    db.addTest(
+      past(50, "2026-11-20", "2. 문자와 식", zero, {
+        userId: id(802),
+        branchId: id(803),
+      }),
+    );
+    // 같은 교사라도 다른 지점의 발행본이면 범위 밖이다.
+    db.addTest(
+      past(60, "2026-11-25", "2. 문자와 식", zero, {
+        branchId: id(803),
+        userId: OWNER,
+      }),
+    );
+    const analyses = await loadExamReportAnalyses(
+      db.client,
+      currentInput(STUDENTS),
+    );
+    const a = analyses.get(STUDENTS[0].id)!;
+    expect(a.trend?.points.map((p) => p.label)).toEqual([
+      "9월",
+      "10월",
+      "12월",
+    ]);
+    expect(a.trend?.points.map((p) => p.classAverage100)).toEqual([70, 70, 70]);
+    expect(a.trend?.semester?.rows.map((r) => [r.chapter, r.first])).toEqual([
+      ["1. 수", 50],
+      ["2. 문자와 식", null],
+      ["3. 방정식", 50],
+      ["4. 좌표평면", null],
+    ]);
+  });
+
+  it("지난 기록의 한도는 학생마다 따로 센다 — 다른 학생의 최근 기록이 이동 학생의 기록을 밀어내지 않는다", async () => {
+    const db = memoryDb();
+    // 학생 1 만 본 옛 시험 둘.
+    db.addTest(past(20, "2025-03-31", "1. 수", MARKS, { takers: [0] }));
+    db.addTest(past(30, "2025-04-30", "1. 수", MARKS, { takers: [0] }));
+    // 학생 2 ~ 5 가 본 최근 시험 45회.
+    for (let k = 0; k < 45; k++) {
+      const day = new Date(Date.UTC(2026, 11, 1) - (k + 1) * 86_400_000);
+      db.addTest(
+        past(1000 + k * 10, day.toISOString().slice(0, 10), "1. 수", MARKS, {
+          takers: [1, 2, 3, 4],
+        }),
+      );
+    }
+    const analyses = await loadExamReportAnalyses(
+      db.client,
+      currentInput(STUDENTS),
+    );
+    expect(analyses.get(STUDENTS[0].id)!.trend?.points.length).toBe(3);
+    expect(analyses.get(STUDENTS[1].id)!.trend?.points.length).toBe(6);
+  });
+
+  it("이번 회의 반 표본도 그 시험의 채점 기록이다 — 채점 뒤 반을 옮긴 학생도 센다", async () => {
+    const db = memoryDb();
+    const input = currentInput(STUDENTS.slice(0, 4));
+    const analyses = await loadExamReportAnalyses(db.client, input);
+    const a = analyses.get(STUDENTS[0].id)!;
+    expect(analyses.size).toBe(4);
+    expect(a.classGraded).toBe(5);
+    expect(a.band).not.toBeNull();
+    expect(a.classAverage100).toBe(70);
   });
 });

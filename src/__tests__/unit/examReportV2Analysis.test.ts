@@ -59,10 +59,10 @@ describe("성적표 v2 분석 — 시안 H1-a 예시", () => {
     ]);
   });
 
-  it("성취 수준 — 기본 90 · 응용 75 · 심화 43 → 3수준, 다음은 심화 7문항 중 4문항", () => {
+  it("성취 수준 — 기본 90 · 응용 75 · 심화 42(내림) → 3수준, 다음은 심화 7문항 중 4문항", () => {
     expect(a.level).toEqual({
       level: 3,
-      next: { band: "심화", threshold: 50, rate: 43, target: 4, total: 7 },
+      next: { band: "심화", threshold: 50, rate: 42, target: 4, total: 7 },
     });
   });
 
@@ -212,6 +212,23 @@ describe("문턱과 숨김", () => {
         })),
     );
     expect(buildExamReportAnalysis(input).level?.level).toBe(level);
+  });
+
+  it("문턱 바로 아래 — 39/49 는 1수준이고 정답률은 내림으로 79% (판정과 같은 정수 비교)", () => {
+    const input = clone();
+    input.current.items = Array.from({ length: 49 }, (_, i) => ({
+      ...V2_FIXTURE_INPUT.current.items[0],
+      no: i + 1,
+      difficulty: "기본",
+      correct: i < 39,
+    }));
+    expect(buildExamReportAnalysis(input).level).toEqual({
+      level: 1,
+      next: { band: "기본", threshold: 80, rate: 79, target: 40, total: 49 },
+    });
+    // 40/49(81.6%)는 2수준 — 내림 표시도 문턱을 넘는다.
+    input.current.items[39].correct = true;
+    expect(buildExamReportAnalysis(input).level?.level).toBe(2);
   });
 
   it("5수준이면 다음 줄이 없다 · 다음 난이도 문항이 없으면 다음 줄이 없다", () => {

@@ -76,6 +76,12 @@ export interface AnalysisInput {
 const percent = (right: number, total: number) =>
   Math.round((right / total) * 100);
 const round1 = (n: number) => Math.round(n * 10) / 10;
+/**
+ * 수준 판정 옆에 쓰는 정답률은 **내림**이다 — 판정(정수 비교 `right×100 ≥ 문턱×total`)과 같은 기준이라
+ * 문턱 바로 아래(39/49 = 79.6%)가 «80%» 로 보이며 1수준이 되는 어긋남이 없다.
+ */
+const floorPercent = (right: number, total: number) =>
+  Math.floor((right * 100) / total);
 
 function tally(items: readonly AnalysisItem[]) {
   let right = 0;
@@ -142,7 +148,7 @@ function achievementLevel(items: readonly AnalysisItem[]) {
       ? {
           band: step[0],
           threshold: step[1],
-          rate: percent(t[step[0]].right, t[step[0]].total),
+          rate: floorPercent(t[step[0]].right, t[step[0]].total),
           target: Math.ceil((step[1] * t[step[0]].total) / 100),
           total: t[step[0]].total,
         }

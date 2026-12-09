@@ -9,6 +9,7 @@ import {
   styledReportTableDom,
   styledReportOverflow,
 } from "@/lib/examReport/styledReportDom";
+import { v2ReportOverflow } from "@/lib/examReport/v2/overflowDom";
 
 /** 시안과 같은 H1 원본 DOM 검사. 서버의 PDF 렌더에서도 다시 검사한다. */
 export function usePaperOverflow(key: string) {
@@ -66,6 +67,7 @@ export function usePaperOverflow(key: string) {
       const sheets = desk?.querySelectorAll<HTMLElement>(".er-sheet") ?? [];
       const overflow =
         (styled && root ? styledReportOverflow(root) : false) ||
+        (root ? v2ReportOverflow(root) > 0 : false) ||
         [...sheets].some((sheet) => {
           if (!sheet.clientHeight) return false;
           const rect = sheet.getBoundingClientRect();
@@ -84,7 +86,7 @@ export function usePaperOverflow(key: string) {
           );
         });
       const summary = root?.querySelector<HTMLElement>(
-        '[data-er-summary="true"] :is(.er-sheet,.sc-sheet)',
+        '[data-er-summary="true"] :is(.er-sheet,.sc-sheet,.v2-sheet)',
       );
       let remainingMm = metrics
         ? (Math.max(0, metrics.remaining) * 25.4) / 96
@@ -94,7 +96,10 @@ export function usePaperOverflow(key: string) {
         const scale =
           summary.getBoundingClientRect().height /
           (parseFloat(style.height) || summary.clientHeight);
-        const children = [...summary.children] as HTMLElement[];
+        // v2 의 바닥글은 종이 밑에 붙어 있어(absolute) 남은 자리에 넣지 않는다.
+        const children = [...summary.children].filter(
+          (child) => !child.classList.contains("v2-foot"),
+        ) as HTMLElement[];
         remainingMm =
           (Math.max(
             0,

@@ -194,7 +194,7 @@ export async function loadExamReportContext(
       ? await loadExamReportAnalyses(client, {
           test,
           rows: problems,
-          classReport,
+          results,
           reports: built.map((row) => row.report),
         })
       : null;

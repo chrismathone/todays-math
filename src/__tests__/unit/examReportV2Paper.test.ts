@@ -19,6 +19,16 @@ vi.mock("puppeteer-core", () => ({
   },
 }));
 
+/** 1,000자 · 줄바꿈 섞인 긴 한마디(저장 한도 끝). */
+const LONG_NOTE = (() => {
+  const unit =
+    "이번 달에는 꺾은선그래프의 눈금을 읽는 연습을 꾸준히 했습니다. 세로 눈금 한 칸의 크기를 먼저 적고 나서 읽으면 실수가 줄어듭니다.\n";
+  let s = "";
+  while (s.length < 1000) s += unit;
+  return s.slice(0, 999) + "끝";
+})();
+const report1 = (note?: string) =>
+  v2FixtureReport(V2_FIXTURE_INPUT, note ? { teacherNote: note } : {});
 const pagesOf = (html: string) =>
   [...html.matchAll(/data-v2-page="([^"]+)"/g)].map((m) => m[1]);
 const blocks = (html: string) =>
@@ -203,6 +213,67 @@ describe("성적표 v2 지면 (Hi-fi H1-a)", () => {
     expect(text).toMatch(/✕/);
     expect(text).toMatch(/▲|▼/);
     expect(text).toContain("이번에는 이 띠 안에 있습니다.");
+  });
+});
+
+describe("성적표 v2 — 검토 반영", () => {
+  it("채점 5명 미만이면 다시 보기 안내가 «문항 번호 순»이다", async () => {
+    const input = structuredClone(V2_FIXTURE_INPUT);
+    input.classScores100 = [60, 70, 72, 80];
+    input.current.items = input.current.items.map((q) => ({
+      ...q,
+      classAnswered: 4,
+      classCorrect: 2,
+    }));
+    const { html } = await buildExamReportPaperHtml(v2FixtureReport(input), {
+      format: "V2",
+      replay: true,
+    });
+    const text = html.replace(/<[^>]+>/g, "");
+    expect(text).toContain("문항 번호 순 · 낸 그대로의 문제와 풀이");
+    expect(text).not.toContain("반 정답률이 높은 문항부터");
+  });
+
+  it("짧은 한마디는 1쪽에 그대로 둔다", async () => {
+    const { html } = await buildExamReportPaperHtml(report1(), {
+      format: "V2",
+    });
+    expect(pagesOf(html)).toEqual(["요약", "추세", "문항별 결과"]);
+    expect(blocks(html.split('data-v2-page="추세"')[0])).toContain("note");
+  });
+
+  it("1쪽에 안 들어가는 한마디(1,000자)는 문항별 결과 앞 쪽으로 흘려 보낸다 — 줄이지 않는다", async () => {
+    const long = LONG_NOTE;
+    expect(long.length).toBe(1000);
+    const { html } = await buildExamReportPaperHtml(report1(long), {
+      format: "V2",
+    });
+    expect(pagesOf(html)).toEqual([
+      "요약",
+      "추세",
+      "원장님 한마디",
+      "문항별 결과",
+    ]);
+    const [first, rest] = html.split('data-v2-page="추세"');
+    expect(blocks(first)).not.toContain("note");
+    expect(blocks(first)).toContain("note-moved");
+    expect(first.replace(/<[^>]+>/g, "")).toContain("3쪽에 실었습니다");
+    const notePage = rest
+      .split('data-v2-page="원장님 한마디"')[1]
+      .split('data-v2-page="문항별 결과"')[0];
+    const flat = (t: string) => t.replace(/<[^>]+>/g, "").replace(/\s+/g, "");
+    expect(flat(notePage)).toContain(flat(long));
+  });
+
+  it("줄바꿈이 많은 한마디는 여러 쪽으로 나눠도 글자를 버리지 않는다", async () => {
+    const lines = Array.from({ length: 80 }, (_, i) => `${i + 1}번째 줄`);
+    const { html } = await buildExamReportPaperHtml(report1(lines.join("\n")), {
+      format: "V2",
+    });
+    const notePages = pagesOf(html).filter((p) => p === "원장님 한마디");
+    expect(notePages.length).toBeGreaterThan(1);
+    const text = html.replace(/<[^>]+>/g, "");
+    for (const line of lines) expect(text).toContain(line);
   });
 });
 
