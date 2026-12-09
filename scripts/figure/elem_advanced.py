@@ -2293,10 +2293,20 @@ def _pie_chart_book(spec: Mapping[str, Any], compact: bool = False) -> str:
                 parts.append(_text(tx, ty, t, size=fs, anchor="start" if tx >= cx else "end", weight="400"))
             else:
                 lines = p["text"]
-                rad = r * (0.6 if sweep > 60 else 0.68)
-                tx, ty = pt(mid, rad)
+                # 좁은 조각(60° 미만)은 글자 11 · 조금 바깥 — «박물관» 이 옆 경계선에 닿았다(초6 1-5-4 f3).
+                size = fs if sweep >= 60 else 11.0
+                tx, ty = pt(mid, r * (0.6 if sweep >= 60 else 0.64))
+                if sweep < 60:
+                    # 글은 가로로 눕는다 — 가운데 각이 아니라, 그 높이에서 두 반지름 사이 가운데에 둔다.
+                    xs = []
+                    for ang in (start, start + sweep):
+                        dy = -math.cos(math.radians(ang))
+                        if abs(dy) > 0.2:
+                            xs.append(cx + (ty - cy) / dy * math.sin(math.radians(ang)))
+                    if len(xs) == 2:
+                        tx = (xs[0] + xs[1]) / 2
                 for j, t in enumerate(lines):
-                    parts.append(_text(tx, ty + (j - (len(lines) - 1) / 2) * (fs + 1), t, size=fs, weight="400"))
+                    parts.append(_text(tx, ty + (j - (len(lines) - 1) / 2) * (size + 1), t, size=size, weight="400"))
         start += sweep
     height = cy + r + tick_room + pad + 4
     return _svg(width, height, "".join(parts))
@@ -2647,17 +2657,26 @@ def paint_order(voxels: list[tuple[int, int, int]]) -> list[tuple[int, int, int]
     return sorted(voxels, key=lambda v: (v[0] - v[1] + v[2], v[1], v[0]))
 
 
-def _iso_cube(view: Any, x: int, y: int, z: int, occ: set[tuple[int, int, int]]) -> str:
+def _iso_cube(view: Any, x: int, y: int, z: int, occ: set[tuple[int, int, int]], opaque: bool = False) -> str:
+    """opaque — 면마다 종이색 바탕을 먼저 깐다. 지면 꼴의 칠은 반투명(color-mix … transparent)이라
+    바탕이 없으면 뒤 쌓기나무의 면이 앞 쌓기나무 위로 비친다(초6 2-3 교과서 꼴 판, 2026-12-09)."""
     def p(dx: float, dy: float, dz: float) -> tuple[float, float]:
         return view((x + dx, y + dy, z + dz))
 
+    def face(pts: list[tuple[float, float]], fill: str) -> str:
+        under = ""
+        if opaque:
+            d = "M" + " L".join(f"{_n(a)},{_n(b)}" for a, b in pts) + " Z"
+            under = f'<path d="{d}" fill="#ffffff" stroke="none" data-figure-tone="paper"/>'
+        return under + _poly(pts, fill, 1.05)
+
     parts = []
     if (x, y, z + 1) not in occ:
-        parts.append(_poly([p(0, 0, 1), p(1, 0, 1), p(1, 1, 1), p(0, 1, 1)], FACE_TOP, 1.05))
+        parts.append(face([p(0, 0, 1), p(1, 0, 1), p(1, 1, 1), p(0, 1, 1)], FACE_TOP))
     if (x + 1, y, z) not in occ:
-        parts.append(_poly([p(1, 0, 0), p(1, 1, 0), p(1, 1, 1), p(1, 0, 1)], FACE_SIDE, 1.05))
+        parts.append(face([p(1, 0, 0), p(1, 1, 0), p(1, 1, 1), p(1, 0, 1)], FACE_SIDE))
     if (x, y - 1, z) not in occ:
-        parts.append(_poly([p(0, 0, 0), p(1, 0, 0), p(1, 0, 1), p(0, 0, 1)], FACE_FRONT, 1.05))
+        parts.append(face([p(0, 0, 0), p(1, 0, 0), p(1, 0, 1), p(0, 0, 1)], FACE_FRONT))
     return "".join(parts)
 
 
@@ -2714,9 +2733,264 @@ def _ortho_grid(voxels: list[tuple[int, int, int]], which: str, ox: float, oy: f
     return "".join(parts), w * cell, title_h + h * cell
 
 
+STACK_CUBE = 28.0   # 교과서 꼴 쌓기나무 한 모서리 · 칸 그림 한 칸(초6 2-3 그림 갈래 gen/stack_2_3.py 와 같다)
+STACK_PANEL_TYPES = ("iso", "view", "layer", "tiles")
+
+
+def _stack_heights(raw: Any, where: str) -> list[tuple[int, int, int]]:
+    """[[x, y, 층수]…] → 쌓기나무 칸. x 왼쪽→오른쪽, y 앞(0)→뒤."""
+    if not isinstance(raw, list) or not raw:
+        raise ValueError(f"{where} 는 [[x, y, 층수]…] 입니다")
+    out, seen = [], set()
+    for i, item in enumerate(raw):
+        if not isinstance(item, list) or len(item) != 3:
+            raise ValueError(f"{where}[{i}] 는 [x, y, 층수] 입니다")
+        x, y = _int(item[0], f"{where}[{i}][0]", 0, 6), _int(item[1], f"{where}[{i}][1]", 0, 6)
+        if (x, y) in seen:
+            raise ValueError(f"{where}: 같은 자리 ({x}, {y}) 가 두 번 있습니다")
+        seen.add((x, y))
+        out += [(x, y, z) for z in range(_int(item[2], f"{where}[{i}][2]", 1, 6))]
+    if len(out) > 48:
+        raise ValueError(f"{where}: 쌓기나무는 48개 이하입니다")
+    return out
+
+
+def _stack_arrow(a: tuple[float, float], b: tuple[float, float]) -> str:
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    ln = math.hypot(dx, dy) or 1.0
+    ux, uy = dx / ln, dy / ln
+    bx, by = b[0] - ux * 7, b[1] - uy * 7
+    return (_line(a, (bx, by), sw=1.2) + f'<polygon points="{_n(b[0])},{_n(b[1])} {_n(bx - uy * 3.6)},{_n(by + ux * 3.6)} '
+            f'{_n(bx + uy * 3.6)},{_n(by - ux * 3.6)}" fill="{INK}"/>')
+
+
+def _stack_panel(panel: Mapping[str, Any], k: int, default: list[tuple[int, int, int]]):
+    """판 하나 — (폭, 높이, 그리기(ox, 바닥 y) → svg 조각). 바닥에 맞춰 그린다."""
+    from core.figure_solid import View
+
+    where = f"panels[{k}]"
+    kind = panel.get("type")
+    if kind not in STACK_PANEL_TYPES:
+        raise ValueError(f"{where}.type 은 {' · '.join(STACK_PANEL_TYPES)} 가운데 하나입니다")
+    keys = {"iso": {"heights", "arrows"}, "view": {"heights", "which", "numbers", "frontArrow"},
+            "layer": {"cols", "rows", "filled"}, "tiles": {"cols", "rows", "grid", "pieces", "labels"}}[kind]
+    if set(panel) - keys - {"type", "caption"}:
+        raise ValueError(f"{where} 에 모르는 키: {sorted(set(panel) - keys - {'type', 'caption'})}")
+    C = STACK_CUBE
+    vox = _stack_heights(panel["heights"], f"{where}.heights") if "heights" in panel else default
+    if kind == "iso":
+        arrows = panel.get("arrows", [])
+        if not isinstance(arrows, list) or set(arrows) - {"front", "top", "side"}:
+            raise ValueError(f"{where}.arrows 는 front · top · side 가운데 고른 배열입니다")
+        probe = View(0.5, 45, C, (0.0, 0.0))
+        cs = [probe((x + a, y + b, z + c)) for x, y, z in vox for a in (0, 1) for b in (0, 1) for c in (0, 1)]
+        if "front" in arrows:
+            xs = [v[0] for v in vox]
+            cs += [probe(((min(xs) + max(xs) + 1) / 2, -2.9, 0))]
+        top_z = max(v[2] for v in vox) + 1
+        if "top" in arrows:
+            cs += [probe((0.5, 0.5, top_z + 2.3))]
+        x_right = max(v[0] for v in vox) + 1
+        if "side" in arrows:
+            cs += [probe((x_right + 2.4, 0.5, 0.5))]
+        minx, maxx = min(c[0] for c in cs), max(c[0] for c in cs)
+        miny, maxy = min(c[1] for c in cs), max(c[1] for c in cs)
+        lab_l = 22.0 if "front" in arrows else 0.0
+        lab_t = 16.0 if "top" in arrows else 0.0
+        lab_r = 20.0 if "side" in arrows else 0.0
+        w, h = maxx - minx + lab_l + lab_r, maxy - miny + lab_t
+
+        def draw(ox: float, base: float) -> str:
+            view = View(0.5, 45, C, (ox + lab_l - minx, base - maxy))
+            occ = set(vox)
+            out = [_iso_cube(view, x, y, z, occ, opaque=True) for x, y, z in paint_order(vox)]
+            if "front" in arrows:
+                xs = [v[0] for v in vox]
+                cx = (min(xs) + max(xs) + 1) / 2
+                a, b = view((cx, -2.9, 0)), view((cx, -0.45, 0))
+                out.append(_stack_arrow(a, b) + _text(a[0] - 9, a[1] + 6, "앞", size=13, anchor="end", weight="400"))
+            if "top" in arrows:
+                a, b = view((0.5, 0.5, top_z + 2.3)), view((0.5, 0.5, top_z + 0.35))
+                out.append(_stack_arrow(a, b) + _text(a[0], a[1] - 7, "위", size=13, weight="400"))
+            if "side" in arrows:
+                a, b = view((x_right + 2.4, 0.5, 0.5)), view((x_right + 0.35, 0.5, 0.5))
+                out.append(_stack_arrow(a, b) + _text(a[0] + 8, a[1] + 6, "옆", size=13, anchor="start", weight="400"))
+            return "".join(out)
+
+        return w, h, draw
+    if kind == "view":
+        which = panel.get("which")
+        if which not in ("top", "front", "side"):
+            raise ValueError(f"{where}.which 는 top · front · side 입니다")
+        numbers = panel.get("numbers", False)
+        front_arrow = panel.get("frontArrow", False)
+        if not isinstance(numbers, bool) or not isinstance(front_arrow, bool) or ((numbers or front_arrow) and which != "top"):
+            raise ValueError(f"{where}.numbers · frontArrow 는 which:top 에서만 true 입니다")
+        if which == "top":
+            hts: dict[tuple[int, int], int] = {}
+            for x, y, z in vox:
+                hts[(x, y)] = max(hts.get((x, y), 0), z + 1)
+            occ = set(hts)
+        elif which == "front":
+            occ = {(x, z) for x, _, z in vox}
+        else:  # 오른쪽 옆 — 앞줄이 왼쪽
+            occ = {(y, z) for _, y, z in vox}
+        nx, ny = max(c for c, _ in occ) + 1, max(r for _, r in occ) + 1
+        arrow_h = 50.0 if front_arrow else 0.0
+        w, h = nx * C, ny * C + arrow_h
+
+        def draw(ox: float, base: float) -> str:
+            top = base - arrow_h - ny * C
+            out = []
+            for c, r in sorted(occ):
+                x, y = ox + c * C, top + (ny - 1 - r) * C
+                out.append(_rect(x, y, C, C, fill="none" if numbers else FACE_FRONT, sw=1.1))
+                if numbers:
+                    out.append(_text(x + C / 2, y + C / 2 + 5, str(hts[(c, r)]), size=14, weight="400"))
+            if front_arrow:
+                cx = ox + nx * C / 2
+                out.append(_stack_arrow((cx, base - 4), (cx, base - arrow_h + 10))
+                           + _text(cx + 10, base - 6, "앞", size=13, anchor="start", weight="400"))
+            return "".join(out)
+
+        return w, h, draw
+    cols = _int(panel.get("cols"), f"{where}.cols", 1, 8)
+    rows = _int(panel.get("rows"), f"{where}.rows", 1, 8)
+
+    def cells_of(raw: Any, path: str) -> set[tuple[int, int]]:
+        if not isinstance(raw, list):
+            raise ValueError(f"{path} 는 [[열, 줄]…] 입니다(줄 0 이 아래)")
+        got = set()
+        for i, c in enumerate(raw):
+            if not isinstance(c, list) or len(c) != 2:
+                raise ValueError(f"{path}[{i}] 는 [열, 줄] 입니다")
+            got.add((_int(c[0], f"{path}[{i}][0]", 0, cols - 1), _int(c[1], f"{path}[{i}][1]", 0, rows - 1)))
+        return got
+
+    if kind == "layer":
+        filled = cells_of(panel.get("filled", []), f"{where}.filled")
+        w, h = cols * C, rows * C
+
+        def draw(ox: float, base: float) -> str:
+            out = []
+            for c in range(cols):
+                for r in range(rows):
+                    x, y = ox + c * C, base - (r + 1) * C
+                    if (c, r) in filled:
+                        out.append(_rect(x, y, C, C, fill=FACE_FRONT, sw=1.1))
+                    else:
+                        out.append(_rect(x, y, C, C, fill="none", sw=0.9).replace("/>", ' stroke-dasharray="3 2.5"/>', 1))
+            return "".join([o for o in out if 'stroke-dasharray' in o] + [o for o in out if 'stroke-dasharray' not in o])
+
+        return w, h, draw
+    # tiles — 덩어리 조각: 바깥 윤곽 실선 · 안쪽 칸 금 점선 · 칠함 / 빗금(초6 2-3-6)
+    T = 32.0
+    grid = panel.get("grid", False)
+    if not isinstance(grid, bool):
+        raise ValueError(f"{where}.grid 는 true 또는 false 입니다")
+    pieces = []
+    for i, pc in enumerate(panel.get("pieces", [])):
+        path = f"{where}.pieces[{i}]"
+        if not isinstance(pc, Mapping) or "cells" not in pc or set(pc) - {"cells", "fill", "hatch"} \
+                or pc.get("fill", "none") not in ("none", "light", "medium") or not isinstance(pc.get("hatch", False), bool):
+            raise ValueError(f"{path} 는 {{cells, fill?: none|light|medium, hatch?}} 입니다")
+        pieces.append((cells_of(pc["cells"], f"{path}.cells"), pc.get("fill", "none"), pc.get("hatch", False)))
+    labels = panel.get("labels", [])
+    for i, lab in enumerate(labels):
+        if not isinstance(lab, Mapping) or set(lab) != {"at", "text"} or not _vessel_label(lab["text"]) \
+                or not isinstance(lab["at"], list) or len(lab["at"]) != 2:
+            raise ValueError(f"{where}.labels[{i}] 는 {{at:[열, 줄], text}} 입니다(칸 단위 · 소수 가능)")
+    w, h = cols * T, rows * T
+
+    def draw(ox: float, base: float) -> str:
+        pt = lambda c, r: (ox + c * T, base - r * T)
+        out = []
+        if grid:
+            out.append(_rect(ox, base - rows * T, cols * T, rows * T, fill="none", sw=1.2))
+            for c in range(1, cols):
+                out.append(_line(pt(c, 0), pt(c, rows), sw=0.9, dash="3 2.5"))
+            for r in range(1, rows):
+                out.append(_line(pt(0, r), pt(cols, r), sw=0.9, dash="3 2.5"))
+        for occ, fill, hatch in pieces:
+            edges = {}
+            for c, r in occ:
+                for a, b, nb in (((c, r), (c + 1, r), (c, r - 1)), ((c + 1, r), (c + 1, r + 1), (c + 1, r)),
+                                 ((c + 1, r + 1), (c, r + 1), (c, r + 1)), ((c, r + 1), (c, r), (c - 1, r))):
+                    if nb not in occ:
+                        edges[a] = b
+            start = next(iter(edges)); loop = [start]; cur = edges[start]
+            while cur != start:
+                loop.append(cur); cur = edges[cur]
+            pts = [pt(*q) for q in loop]
+            colour = {"none": "none", "light": FACE_TOP, "medium": FACE_FRONT}[fill]
+            out.append(_poly(pts, colour, 1.3))
+            if hatch:
+                for c, r in occ:
+                    x, y = pt(c, r + 1)
+                    d = _diagonal_hatch(x + 0.5, y + 0.5, T - 1, T - 1, 5.0)
+                    out.append(f'<path d="{d}" fill="none" stroke="#999999" stroke-width="0.8" data-figure-tone="hatch"/>')
+            for c, r in occ:
+                if (c + 1, r) in occ:
+                    out.append(_line(pt(c + 1, r), pt(c + 1, r + 1), sw=0.9, dash="3 2.5"))
+                if (c, r + 1) in occ:
+                    out.append(_line(pt(c, r + 1), pt(c + 1, r + 1), sw=0.9, dash="3 2.5"))
+        for lab in labels:
+            x, y = pt(float(lab["at"][0]), float(lab["at"][1]))
+            out.append(_text(x, y + 5, str(lab["text"]), size=13, weight="400"))
+        return "".join(out)
+
+    return w, h, draw
+
+
+def _stack_panels(spec: Mapping[str, Any]) -> str:
+    """교과서 꼴 쌓기나무(엔진 5차, 2026-12-09 — 초6 2-3 그림 갈래 gen/stack_2_3.py 를 엔진으로 올림).
+
+    panels: 판 1~4개를 왼쪽부터 같은 바닥에 놓고, 판마다 아래 `caption` 을 한 줄에 맞춘다.
+      {type:"iso", heights?, arrows?:[front|top|side]} — 겨냥도와 보는 방향 화살표(«앞» · «위» · «옆»).
+      {type:"view", which:top|front|side, heights?, numbers?, frontArrow?} — 본 모양(칸 칠함).
+        numbers 면 위 모양 칸에 층수를 적고 칠하지 않는다 · frontArrow 는 아래에서 올라오는 «앞».
+      {type:"layer", cols, rows, filled:[[열, 줄]]} — 층별 모양(빈 자리는 점선 칸).
+      {type:"tiles", cols, rows, grid?, pieces:[{cells, fill?, hatch?}], labels?:[{at:[열, 줄], text}]}
+        — 덩어리 조각(윤곽 실선 · 안쪽 금 점선). 줄 0 이 아래.
+    heights 는 [[x, y, 층수]…] — 없으면 바깥 voxels. width 240 · 340 · 480(기본 480).
+    """
+    voxels = _parse_voxels(spec)
+    panels = spec["panels"]
+    if not isinstance(panels, list) or not 1 <= len(panels) <= 4:
+        raise ValueError("panels 는 판 1~4개의 배열입니다")
+    built = []
+    for k, pan in enumerate(panels):
+        if not isinstance(pan, Mapping):
+            raise ValueError(f"panels[{k}] 는 객체입니다")
+        if "caption" in pan and not _vessel_label(pan["caption"]):
+            raise ValueError(f"panels[{k}].caption 에 글을 넣으십시오")
+        built.append((*_stack_panel(pan, k, voxels), pan.get("caption")))
+    width = _num(spec.get("width", 480), "width", 240, TABLE_WIDE_VIEWBOX_MAX)
+    pad, fs = 12.0, 13.0
+    widths = [max(w, (_label_w_max(str(cap), fs) + 8) if cap else 0) for w, h, draw, cap in built]
+    gap = 36.0
+    total = sum(widths) + gap * (len(built) - 1)
+    if total > width - 2 * pad:
+        gap = max(16.0, (width - 2 * pad - sum(widths)) / max(1, len(built) - 1))
+        total = sum(widths) + gap * (len(built) - 1)
+        if total > width - 2 * pad:
+            raise ValueError(f"쌓기나무 판이 {total + 2 * pad:.0f} 로 넓습니다(width {width:g}) — 판을 나누십시오")
+    base = pad + max(h for _, h, _, _ in built)
+    has_cap = any(cap for *_, cap in built)
+    parts, x = [], (width - total) / 2
+    for (w, h, draw, cap), cw in zip(built, widths):
+        parts.append(draw(x + (cw - w) / 2, base))
+        if cap:
+            parts.append(_text(x + cw / 2, base + 24, str(cap), size=fs, weight="400"))
+        x += cw + gap
+    return _svg(width, base + (34.0 if has_cap else 0.0) + pad, "".join(parts))
+
+
 def _stack_cubes(spec: Mapping[str, Any]) -> str:
     from core.figure_solid import View
 
+    if "panels" in spec:
+        return _stack_panels(spec)
     voxels = _parse_voxels(spec)
     views = spec.get("views", ["iso"])
     if isinstance(views, str):
@@ -6089,7 +6363,8 @@ ADV_OPTIONAL: dict[str, frozenset[str]] = {
     "pictograph": frozenset({"hideUnit"}),
     "rotateFlip": frozenset({"n", "showAfter"}),
     "symmetry": frozenset({"n", "cells", "motif"}),
-    "stackCubes": frozenset({"views"}),
+    # `panels` · `width` — 엔진 5차 교과서 꼴 판(2026-12-09, 초6 2-3 gen/stack_2_3.py 를 엔진으로).
+    "stackCubes": frozenset({"views", "panels", "width"}),
     "solidRow": frozenset({"heightGuides", "maxWidth", "align", "equalPanels"}),
     "netCylinder": frozenset({"pi", "layout", "view"}),
     "areaPoly": frozenset({"top", "d2"}),

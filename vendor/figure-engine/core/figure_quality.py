@@ -595,7 +595,7 @@ def _validate_attr(tag: str, name: str, value: str) -> None:
             raise SvgSecurityError("data-figure-emphasis must be 1 or 2")
     elif name == "data-figure-tone":
         if (tag, value) not in {
-            ("path", "hatch"), ("text", "muted"), ("circle", "ball-light"), ("circle", "ball-dark")
+            ("path", "hatch"), ("path", "paper"), ("text", "muted"), ("circle", "ball-light"), ("circle", "ball-dark")
         }:
             raise SvgSecurityError("data-figure-tone does not match its SVG element")
     elif name == "data-mj":
