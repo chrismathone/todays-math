@@ -2293,10 +2293,20 @@ def _pie_chart_book(spec: Mapping[str, Any], compact: bool = False) -> str:
                 parts.append(_text(tx, ty, t, size=fs, anchor="start" if tx >= cx else "end", weight="400"))
             else:
                 lines = p["text"]
-                rad = r * (0.6 if sweep > 60 else 0.68)
-                tx, ty = pt(mid, rad)
+                # 좁은 조각(60° 미만)은 글자 11 · 조금 바깥 — «박물관» 이 옆 경계선에 닿았다(초6 1-5-4 f3).
+                size = fs if sweep >= 60 else 11.0
+                tx, ty = pt(mid, r * (0.6 if sweep >= 60 else 0.64))
+                if sweep < 60:
+                    # 글은 가로로 눕는다 — 가운데 각이 아니라, 그 높이에서 두 반지름 사이 가운데에 둔다.
+                    xs = []
+                    for ang in (start, start + sweep):
+                        dy = -math.cos(math.radians(ang))
+                        if abs(dy) > 0.2:
+                            xs.append(cx + (ty - cy) / dy * math.sin(math.radians(ang)))
+                    if len(xs) == 2:
+                        tx = (xs[0] + xs[1]) / 2
                 for j, t in enumerate(lines):
-                    parts.append(_text(tx, ty + (j - (len(lines) - 1) / 2) * (fs + 1), t, size=fs, weight="400"))
+                    parts.append(_text(tx, ty + (j - (len(lines) - 1) / 2) * (size + 1), t, size=size, weight="400"))
         start += sweep
     height = cy + r + tick_room + pad + 4
     return _svg(width, height, "".join(parts))
