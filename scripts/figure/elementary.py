@@ -1969,20 +1969,7 @@ def _column_op_marked(spec: Mapping[str, Any]) -> str:
             )
     else:
         parts.append(_rect(x0, y_line + 6, slots * dw, 18, rx=2, sw=1.1))
-    for k, t in enumerate(notes):
-        # 글과 수식이 섞인 줄(«① $8\times7$»)은 조각마다 따로 쓴다 — 한글이 든 라벨은 MathJax 가 조판하지 않는다.
-        nx = inner_w + 2
-        for seg in re.split(r"(\$[^$]+\$)", t):
-            if not seg.strip():
-                nx += 4 if seg else 0
-                continue
-            if seg[0] == " ":
-                nx += 4
-            word = seg.strip()
-            parts.append(_text(nx, y_top + 8 + 20 * k, word, size=13, anchor="start", weight="400"))
-            # 수식은 조판된 꼴로 잰다 — «\times» 는 한 글자 «×», «$» · 「\,」 · 중괄호는 폭이 없다.
-            shown = re.sub(r"\\[,;! ]|[${}]", "", word.replace("\\times", "×")) if word.startswith("$") else word
-            nx += _label_w_max(shown, 13.0) + (4 if seg.endswith(" ") else 1)
+    parts.extend(_column_notes(notes, inner_w + 2, y_top + 8)[0])
     return _svg(inner_w, inner_h, "".join(parts))
 
 
@@ -2057,12 +2044,39 @@ def _column_op_units(spec: Mapping[str, Any]) -> str:
 GRID_HEAD = ("일", "십", "백", "천", "만", "십만")
 
 
+def _column_notes(notes: list[str], x0: float, y0: float) -> tuple[list[str], float]:
+    """세로셈 틀 오른쪽 차례 글(notes) — 줄마다 20 아래로. (그린 조각, 가장 오른쪽 끝 x) 를 돌려준다.
+
+    글과 수식이 섞인 줄(«① $8\\times7$»)은 조각마다 따로 쓴다 — 한글이 든 라벨은 MathJax 가 조판하지 않는다.
+    marked · grid 두 꼴이 이 한 함수를 쓴다(2026-12-09 grid 가 notes 를 받고도 안 그리던 것)."""
+    parts: list[str] = []
+    right = x0
+    for k, t in enumerate(notes):
+        nx = x0
+        for seg in re.split(r"(\$[^$]+\$)", t):
+            if not seg.strip():
+                nx += 4 if seg else 0
+                continue
+            if seg[0] == " ":
+                nx += 4
+            word = seg.strip()
+            parts.append(_text(nx, y0 + 20 * k, word, size=13, anchor="start", weight="400"))
+            # 수식은 조판된 꼴로 잰다 — «\\times» 는 한 글자 «×», «$» · 「\\,」 · 중괄호는 폭이 없다.
+            shown = re.sub(r"\\[,;! ]|[${}]", "", word.replace("\\times", "×")) if word.startswith("$") else word
+            nx += _label_w_max(shown, 13.0) + (4 if seg.endswith(" ") else 1)
+        right = max(right, nx)
+    return parts, right
+
+
 def _column_op_grid(spec: Mapping[str, Any]) -> str:
     g = spec["grid"]
     if not isinstance(g, Mapping) or set(g) - {"places", "carry", "partials", "hatch"}:
         raise ValueError("grid 는 {places, carry?, partials?, hatch?} 입니다")
     if set(spec) & {"heads", "marks", "result", "highlight"}:
         raise ValueError("grid 는 heads · marks · result · highlight 와 함께 쓰지 않습니다")
+    notes = spec.get("notes", [])
+    if not isinstance(notes, list) or len(notes) > 3 or not all(isinstance(t, str) and t.strip() for t in notes):
+        raise ValueError("notes 는 오른쪽 차례 글 1~3줄입니다")
     n = g.get("places", 4)
     carry = g.get("carry", False)
     partials = g.get("partials", 0)
@@ -2108,6 +2122,7 @@ def _column_op_grid(spec: Mapping[str, Any]) -> str:
         for i, ch in enumerate(reversed(num)):
             parts.append(_text(col_x(i) + cw / 2, y0 + rh / 2, ch, size=15, weight="400"))
 
+    number_y = y
     number_row(top, y)
     y += rh
     number_row(bottom, y)
@@ -2129,7 +2144,12 @@ def _column_op_grid(spec: Mapping[str, Any]) -> str:
         rule(y)
     row_cells(y, rh)
     y += rh
-    return _svg(gx + gw + pad, y + pad, "".join(parts))
+    right = gx + gw + pad
+    if notes:  # 칸 오른쪽, 윗수 줄 높이부터 — 그만큼 폭을 넓힌다(1-4-3 f2 «1×4 · 8×4»).
+        note_parts, note_right = _column_notes(notes, gx + gw + 10, number_y + rh / 2 + 4)
+        parts.extend(note_parts)
+        right = max(right, note_right + pad)
+    return _svg(right, y + pad, "".join(parts))
 
 
 def _line_raw(x1: float, y1: float, x2: float, y2: float, sw: float) -> str:
