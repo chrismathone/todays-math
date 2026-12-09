@@ -37,11 +37,6 @@ export const textbookBookSummarySchema = z.strictObject({
   updatedAt: textbookDateSchema,
   draftEditionId: z.uuid().nullable(),
   latestPublishedEditionId: z.uuid().nullable(),
-  /**
-   * 초안 판본에 끝나지 않은 발행(PDF 조판) 요청이 있다 — 목록 상태 «조판 중»(2026-12-09 교재 제작 탭 H1).
-   * 주인에게만 참이다(남에게는 초안의 존재를 알리지 않는다). 선택 칸이라 옛 응답 · 옛 화면은 그대로다
-   */
-  publishing: z.boolean().optional(),
   /** 목록 한 줄에 보일 범위 · 분량 — 여는 판본(주인은 초안, 그 밖은 최근 발행본)의 것. 판본이 없으면 null (2026-12-04) */
   overview: z
     .strictObject({
@@ -62,6 +57,10 @@ export const textbookBookSummarySchema = z.strictObject({
 });
 export const textbookBookListSchema = z.strictObject({
   data: z.array(textbookBookSummarySchema).max(1000),
+});
+/** GET /api/textbook/books/publishing — 내가 조판 중인 교재 id(목록 상태 «조판 중» · 교재 행과 따로 읽는다) */
+export const textbookPublishingBooksSchema = z.strictObject({
+  bookIds: z.array(z.uuid()).max(1000),
 });
 export const textbookCreateBookSchema = textbookRequestSchema.extend({
   config: textbookConfigSchema,

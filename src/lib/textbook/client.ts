@@ -51,6 +51,7 @@ import {
   textbookAssignmentSchema,
   textbookBindingWriteSchema,
   textbookBookListSchema,
+  textbookPublishingBooksSchema,
   textbookBookSummarySchema,
   textbookCaptureItemsSchema,
   textbookCaptureResultSchema,
@@ -528,7 +529,7 @@ function linesOf(value: string): string[] {
     .filter((line) => line.length > 0);
 }
 
-function toBook(row: TextbookBookSummary): BookSummary {
+function toBook(row: TextbookBookSummary, publishing = false): BookSummary {
   return {
     bookId: row.id,
     title: row.title,
@@ -537,7 +538,7 @@ function toBook(row: TextbookBookSummary): BookSummary {
     // 초안이 먼저 — 발행만 있는 교재는 발행본(잠긴 읽기 화면)으로 연다
     activeEditionId: row.draftEditionId ?? row.latestPublishedEditionId,
     status: row.draftEditionId
-      ? row.publishing
+      ? publishing
         ? "publishing"
         : "draft"
       : row.latestPublishedEditionId
@@ -1176,10 +1177,22 @@ export function createTextbookApi(
 ): TextbookStudioApi {
   return {
     async listBooks() {
-      const body = await request(fetchImpl, `${BASE}/books`);
+      // 조판 중은 교재 행과 따로 읽는다 — 행에 칸을 더하면 옛 탭이 목록 전체를 거절한다(codex 재검토 2).
+      // 상태 표시일 뿐이라 이 읽기가 실패해도 목록은 보인다(«초안»으로).
+      const [body, publishing] = await Promise.all([
+        request(fetchImpl, `${BASE}/books`),
+        request(fetchImpl, `${BASE}/books/publishing`)
+          .then((raw) => {
+            const parsed = z
+              .strictObject({ data: textbookPublishingBooksSchema })
+              .safeParse(raw);
+            return new Set(parsed.success ? parsed.data.data.bookIds : []);
+          })
+          .catch(() => new Set<string>()),
+      ]);
       const parsed = textbookBookListSchema.safeParse(body);
       if (!parsed.success) fail(LOAD_ERROR);
-      return parsed.data.data.map(toBook);
+      return parsed.data.data.map((row) => toBook(row, publishing.has(row.id)));
     },
     async deleteBook(bookId) {
       await request(fetchImpl, `${BASE}/books/${bookId}`, { method: "DELETE" });
@@ -1903,7 +1916,7 @@ export function createTextbookApi(
       );
       if (!listed.success) fail(LOAD_ERROR);
       const book = listed.data.data
-        .map(toBook)
+        .map((row) => toBook(row))
         .find((item) => item.bookId === imported.bookId);
       if (!book) fail(LOAD_ERROR);
       return { mode: "copy", book, issues };

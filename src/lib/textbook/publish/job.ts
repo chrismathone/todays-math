@@ -216,10 +216,12 @@ export async function readOpenPublishJob(
   editionId: string,
 ): Promise<TextbookPublishJob | null> {
   await requireOwnedEdition(sql, actor, editionId);
+  // 목록의 «조판 중»과 같은 거름 — 원고가 바뀐 · 실패한 요청은 이어 쓰지 않는다(codex 재검토 4)
   const [open] = await sql.query<{ requestId: string }>(
-    `SELECT "request_id" AS "requestId" FROM "textbook_request"
-      WHERE "user_id" = $1::uuid AND "edition_id" = $2::uuid AND "operation" = 'publish' AND "state" = 'open'
-      ORDER BY "updated_at" DESC LIMIT 1`,
+    `SELECT r."request_id" AS "requestId"
+       FROM "textbook_request" r JOIN "textbook_edition" d ON d."id" = r."edition_id"
+      WHERE r."user_id" = $1::uuid AND r."edition_id" = $2::uuid AND ${livePublishRequestSql("r", "d")}
+      ORDER BY r."updated_at" DESC LIMIT 1`,
     [actor.id, editionId],
   );
   if (!open) return null;
@@ -228,4 +230,27 @@ export async function readOpenPublishJob(
     await loadPublishRequest(sql, actor.id, editionId, open.requestId),
     false,
   );
+}
+
+/**
+ * 살아 있는 발행 요청 — 초안 판본의 열린 publish 요청 가운데 원고가 그대로이고 실패하지 않은 것.
+ * 목록의 «조판 중»과 «이어서 만들기»의 재개 읽기가 이 한 거름을 쓴다(jobStatus 의 failed · runNextStep 의 그만두기와 같은 조건).
+ * `request` · `edition` 은 textbook_request · textbook_edition 의 별칭이다.
+ */
+export function livePublishRequestSql(
+  request: string,
+  edition: string,
+): string {
+  const r = request;
+  const d = edition;
+  return `${d}."status" = 'draft'
+    AND ${r}."operation" = 'publish' AND ${r}."state" = 'open'
+    AND ${r}."base_revision" = ${d}."revision"
+    AND NOT EXISTS (
+      SELECT 1 FROM "textbook_publish_step" live_s
+       WHERE live_s."user_id" = ${r}."user_id" AND live_s."request_id" = ${r}."request_id"
+         AND (jsonb_path_exists(COALESCE(live_s."result", '{}'::jsonb), '$.issues[*] ? (@.severity == "error")')
+              OR (live_s."state" = 'failed'
+                  AND (live_s."attempts" >= ${STEP_MAX_ATTEMPTS}
+                       OR jsonb_array_length(COALESCE(live_s."result"->'issues', '[]'::jsonb)) = 0))))`;
 }

@@ -34,7 +34,7 @@ import {
   sqlState,
 } from "./sql";
 
-import { STEP_MAX_ATTEMPTS } from "../publish/job";
+import { livePublishRequestSql } from "../publish/job";
 
 /** 초안이 처음 갖는 렌더러 · 템플릿 판 — 발행 예약 때 실제 조판기의 판으로 다시 적는다 */
 export const DRAFT_RENDERER_VERSION = "injaewon.textbook.renderer.v1";
@@ -47,18 +47,6 @@ const BOOK_SUMMARY_SQL = `
          (SELECT d."id" FROM "textbook_edition" d WHERE d."textbook_id" = t."id" AND d."status" = 'draft') AS "draftEditionId",
          (SELECT p."id" FROM "textbook_edition" p WHERE p."textbook_id" = t."id" AND p."status" = 'published'
            ORDER BY p."ordinal" DESC LIMIT 1) AS "latestPublishedEditionId",
-         EXISTS (SELECT 1 FROM "textbook_edition" d JOIN "textbook_request" r ON r."edition_id" = d."id"
-                  WHERE d."textbook_id" = t."id" AND d."status" = 'draft'
-                    AND r."operation" = 'publish' AND r."state" = 'open'
-                    -- 원고가 바뀐 요청 · 실패한 요청은 «조판 중»이 아니다(jobStatus 의 failed 와 같은 조건)
-                    AND r."base_revision" = d."revision"
-                    AND NOT EXISTS (
-                      SELECT 1 FROM "textbook_publish_step" s
-                       WHERE s."user_id" = r."user_id" AND s."request_id" = r."request_id"
-                         AND (jsonb_path_exists(COALESCE(s."result", '{}'::jsonb), '$.issues[*] ? (@.severity == "error")')
-                              OR (s."state" = 'failed'
-                                  AND (s."attempts" >= ${STEP_MAX_ATTEMPTS}
-                                       OR jsonb_array_length(COALESCE(s."result"->'issues', '[]'::jsonb)) = 0))))) AS "publishing",
          t."school_level" AS "schoolLevel", t."grade" AS "grade", t."semester" AS "semester",
          ae."id" AS "overviewEditionId", ae."outline" AS "outline",
          ae."config"->>'mode' AS "mode",
@@ -130,15 +118,12 @@ function toSummary(
     problemCount: _problemCount,
     mode: _mode,
     pageTarget: _pageTarget,
-    publishing: _publishing,
     ...summary
   } = row;
   return {
     ...summary,
     isOwner,
     draftEditionId: isOwner ? row.draftEditionId : null,
-    // 값이 있을 때만 싣는다 — f1f06135e 이전 화면의 strictObject 는 이 칸을 모른다(작업 중인 주인 행만 낯설다)
-    ...(isOwner && row.publishing === true ? { publishing: true } : {}),
     overview: overviewOf(row),
   };
 }
@@ -152,6 +137,25 @@ export async function listBooks(
     [actor.id, actor.branchId],
   );
   return rows.map((row) => toSummary(row, actor));
+}
+
+/**
+ * 내가 조판 중인 교재 — 목록 상태 «조판 중»(2026-12-09 H1). 교재 행 응답에 칸을 더하지 않고 따로 읽는다:
+ * 옛 탭의 strictObject 가 낯선 칸 하나로 목록 전체 · 판본 상세를 거절한다(codex 재검토 2). 주인의 초안만 본다.
+ */
+export async function listPublishingBooks(
+  sql: TextbookSql,
+  actor: TextbookActor,
+): Promise<string[]> {
+  const rows = await sql.query<{ bookId: string }>(
+    `SELECT DISTINCT d."textbook_id" AS "bookId"
+       FROM "textbook_request" r JOIN "textbook_edition" d ON d."id" = r."edition_id"
+       JOIN "textbook" t ON t."id" = d."textbook_id" AND t."user_id" = r."user_id"
+      WHERE r."user_id" = $1::uuid AND ${livePublishRequestSql("r", "d")}
+      ORDER BY 1 LIMIT 1000`,
+    [actor.id],
+  );
+  return rows.map((row) => row.bookId);
 }
 
 export async function bookSummary(
