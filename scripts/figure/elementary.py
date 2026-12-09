@@ -82,6 +82,7 @@ KIND_FIELDS: dict[str, frozenset[str]] = {
     "namedShapes": frozenset({"items"}),
 }
 OPTIONAL: dict[str, frozenset[str]] = {
+    "dotGrid": frozenset({"ringRows", "loose", "top", "left", "caption", "beside"}),
     # 자리 맞춤 · 묶어 바꾸기 · 두 장면(엔진 1차 2026-12-09). `align:"place"` 일 때만 —
     # 없으면 옛 그림과 바이트가 같다(`test_elem_place_value.py` GOLDEN).
     "base10": frozenset({"equation", "align", "heads", "title", "caption", "then", "exchange", "maxWidth"}),
@@ -101,7 +102,7 @@ OPTIONAL: dict[str, frozenset[str]] = {
     # `lines` · `numbers` · `major` · `width` · `label_metrics` — 엔진 3차(2026-12-09, 초5 1-1 «47-19+6»).
     "numberLine": frozenset(
         {"min", "step", "hops", "barTo", "tick", "blanks", "ranges",
-         "lines", "numbers", "major", "width", "label_metrics"}
+         "lines", "numbers", "major", "width", "label_metrics", "unit"}
     ),
     "tape": frozenset({"unit", "segments"}),
     # `width` · `notes` · 칸의 gap/above/below · 행의 endLabel — 엔진 2차(2026-12-09, 초6 1-1).
@@ -1862,7 +1863,7 @@ def _fmt_tick(v: float) -> str:
     return f"{v:.4f}".rstrip("0").rstrip(".")
 
 
-NL_ROW_KEYS = frozenset({"lines", "numbers", "major", "width", "label_metrics"})
+NL_ROW_KEYS = frozenset({"lines", "numbers", "major", "width", "label_metrics", "unit"})
 
 
 def _number_line(spec: Mapping[str, Any]) -> str:
@@ -2025,7 +2026,11 @@ def _number_line_rows(spec: Mapping[str, Any]) -> str:
     rows = []
     for r, line in enumerate(lines):
         path = f"lines[{r}]"
-        _tape_object(line, path, set(), {"label", "arrows", "braces"})
+        _tape_object(line, path, set(), {"label", "arrows", "braces", "points", "endDots"})
+        if not isinstance(line.get("endDots", True), bool):
+            raise ValueError(f"{path}.endDots 는 true 또는 false 여야 합니다")
+        points = [inside(_nl_num(v, f"{path}.points[{i}]"), f"{path}.points[{i}]")
+                  for i, v in enumerate(_tape_list(line.get("points", []), f"{path}.points", 0, 40))]
         if "label" in line:
             _validate_tape_label(line["label"], f"{path}.label")
         arrows = []
@@ -2051,15 +2056,18 @@ def _number_line_rows(spec: Mapping[str, Any]) -> str:
             if "label" in brace:
                 _validate_tape_label(brace["label"], f"{spot}.label")
             braces.append((a, b, brace.get("label")))
-        rows.append((line.get("label"), arrows, braces))
+        rows.append((line.get("label"), arrows, braces, points, line.get("endDots", True)))
 
     fs, pad, arc_h = 13.0, 10.0, 12.0
     def box(label: Any) -> tuple[float, float, list]:
         return _tape_label_layout(label, metrics, fs)
 
-    gutter = max([box(lab)[0] for lab, _, _ in rows if lab] or [0])
+    unit = spec.get("unit")
+    if unit is not None and not _vessel_label(unit):
+        raise ValueError("unit 에 단위 라벨 문자열을 넣으십시오")
+    gutter = max([box(row[0])[0] for row in rows if row[0]] or [0])
     left = pad + (gutter + 12 if gutter else 0) + 6
-    right = width - pad - 6
+    right = width - pad - 6 - (_label_w_max(unit, fs) + 10 if unit else 0)
     scale = (right - left) / (hi - lo)
 
     def xp(v: float) -> float:
@@ -2067,7 +2075,7 @@ def _number_line_rows(spec: Mapping[str, Any]) -> str:
 
     # 줄마다 위(활 · 활 라벨 · 괄호)와 아래(눈금 수 · 아래 활)의 높이를 잰다.
     plans, y = [], pad
-    for label, arrows, braces in rows:
+    for label, arrows, braces, points, end_dots in rows:
         above_arcs = [a for a in arrows if a[2] == "above"]
         below_arcs = [a for a in arrows if a[2] == "below"]
         lab_up = max([box(a[3])[1] for a in above_arcs] or [0])
@@ -2083,12 +2091,12 @@ def _number_line_rows(spec: Mapping[str, Any]) -> str:
             lab_down = max([box(a[3])[1] for a in below_arcs] or [0])
             down = max(down, 3 + arc_h + (4 + lab_down if lab_down else 0) + 2)
         y += up
-        plans.append((y, arc_top, label, above_arcs, below_arcs, braces))
+        plans.append((y, arc_top, label, above_arcs, below_arcs, braces, points, end_dots))
         y += down + 14
     height = y - 14 + pad
 
     parts: list[str] = []
-    for axis_y, arc_top, label, above_arcs, below_arcs, braces in plans:
+    for axis_y, arc_top, label, above_arcs, below_arcs, braces, points, end_dots in plans:
         parts.append(_seg((xp(lo), axis_y), (xp(hi), axis_y), sw=1.3))
         count = int(round((hi - lo) / tick))
         for k in range(count + 1):
@@ -2106,7 +2114,8 @@ def _number_line_rows(spec: Mapping[str, Any]) -> str:
         for a, b, side, lab in above_arcs + below_arcs:
             sign = -1 if side == "above" else 1
             parts.append(_nl_arc(xp(a), xp(b), axis_y, sign, arc_h))
-            dots.update((a, b))
+            if end_dots:
+                dots.update((a, b))
             if lab:
                 block = box(lab)
                 apex = axis_y + sign * (3 + arc_h)
@@ -2115,6 +2124,12 @@ def _number_line_rows(spec: Mapping[str, Any]) -> str:
                 parts.extend(_tape_text_block(cx, top, block, fs))
         for v in sorted(dots):
             parts.append(f'<circle cx="{_n(xp(v))}" cy="{_n(axis_y)}" r="2.6" fill="{INK}" stroke="none"/>')
+        for v in points:
+            # 칠한 큰 점 — 옅은 채움은 칠판에서 비쳐 눈금이 점을 가로질렀다.
+            parts.append(f'<circle cx="{_n(xp(v))}" cy="{_n(axis_y)}" r="4.2" fill="{INK}" stroke="none"/>')
+        if unit:
+            parts.append(_text(xp(hi) + 10, axis_y + 8 + fs * 0.85, unit, size=fs, weight="400",
+                               anchor="start", baseline="alphabetic"))
         for a, b, lab in braces:
             edge = axis_y - arc_top - 2
             parts.append(_tape_brace(xp(a), xp(b), edge, -1))
@@ -2441,8 +2456,11 @@ def _validate_table(spec: Mapping[str, Any]) -> None:
         raise ValueError('columnTitleAlign 은 "center", "left" 또는 "right" 여야 합니다')
     if "footer" in spec:
         _validate_tape_label(spec["footer"], "footer")
-    if spec.get("borders", "grid") not in ("grid", "columns"):
-        raise ValueError('borders 는 "grid" 또는 "columns" 여야 합니다')
+    if spec.get("borders", "grid") not in ("grid", "columns", "ladder"):
+        raise ValueError('borders 는 "grid", "columns" 또는 "ladder" 여야 합니다')
+    if spec.get("borders") == "ladder" and (spec["headers"] is not None or rows < 2 or cols < 2
+                                            or "rowRules" in spec or "columnRules" in spec):
+        raise ValueError('borders:"ladder" 는 headers:null · 두 줄 · 두 칸 이상, rowRules · columnRules 없이 씁니다')
     for key, count in (("rowRules", rows), ("columnRules", cols)):
         if key not in spec:
             continue
@@ -2549,6 +2567,9 @@ def _table(spec: Mapping[str, Any]) -> str:
     below the table and its arrows. rowEndLabels (one string per body row, or "" for no label)
     places text outside the right edge.
     borders:"columns" keeps only interior column dividers; "grid" is the default.
+borders:"ladder" (headers:null) draws the short-division ladder of elementary textbooks:
+a vertical rule after the first column and a rule under each row but the last, both only
+beside the value columns — first column = divisors, last row = what remains ("" in column 0).
     rowRules and columnRules take [{before,style:"single"|"double"|"thick"}]. The index
     before is zero-based in the rendered grid, including headers. Only interior boundaries
     may be specified. A rule draws in place of the default boundary, even in columns mode.
@@ -2601,9 +2622,10 @@ def _table_layout(
     row_arrows = spec.get("rowArrows", [])
     multiline = {tuple(item["at"]): item["lines"] for item in spec.get("cellLines", [])}
     columns_only = spec.get("borders") == "columns"
+    ladder = spec.get("borders") == "ladder"
     row_rules = spec.get("rowRules", [])
     column_rules = spec.get("columnRules", [])
-    custom_grid = columns_only or bool(row_rules or column_rules)
+    custom_grid = columns_only or ladder or bool(row_rules or column_rules)
 
     def label_width(label: str, size: float) -> float:
         return _measured_label(label, size, metrics)[0]
@@ -2625,6 +2647,10 @@ def _table_layout(
     data_start = int(header_column)
     widths = _table_widths(label_widths, usable, base,
                            equal_from=data_start if spec.get("equalDataColumns") else None)
+    if ladder:
+        # 교과서의 거꾸로 나눗셈은 칸이 좁다 — 나누는 수 칸은 글자 + 여백, 수 칸은 고르게.
+        data = max(max(col) for col in label_widths[1:]) + 22
+        widths = [max(label_widths[0]) + 18] + [data] * (cols - 1)
     # 글자 크기는 **가장 좁은 열**이 정한다 — 균등이던 시절과 같은 규칙이라
     # 폭이 안 바뀐 표는 크기도 그대로다.
     fs = 13 if min(widths) >= 36 else 12
@@ -2704,7 +2730,9 @@ def _table_layout(
                 ring_x = max(xs[i] + 2, min(center - ring_w / 2, xs[i + 1] - ring_w - 2))
                 parts.append(_rect(ring_x, y + 2, ring_w, ring_h, rx=ring_h / 2,
                                    fill="none", sw=1.2))
-            weight = "700" if is_header or (header_column and i == 0) else "600"
+            weight = "700" if is_header or (header_column and i == 0) else "400" if ladder else "600"
+            if ladder and str(cell) == "":
+                continue  # 빈 <text> 가 지면 조판에서 옆 칸 라벨을 못 바꾸게 했다(L 밖 첫 칸)
             if block:
                 parts.extend(_tape_text_block(cx, y + (rh - block[1]) / 2, block, fs,
                                               left=left, weight=weight, muted=i in muted_columns))
@@ -2713,7 +2741,13 @@ def _table_layout(
                                    anchor="start" if left else "middle", weight=weight, muted=i in muted_columns))
             if is_header and i and not grid_in_front and not custom_grid:
                 parts.append(divider(xs[i]))
-    if custom_grid:
+    if ladder:
+        # 거꾸로 나눗셈(공약수로 나누기): 나누는 수 오른쪽 세로줄 + 각 단 아래 가로줄 — 마지막 줄은 L 밖.
+        last = top + rh * (len(grid) - 1)
+        parts.append(_seg((xs[1], top + 3), (xs[1], last), sw=1.2))
+        parts.extend(_seg((xs[1], top + rh * (r + 1)), (xs[-1], top + rh * (r + 1)), sw=1.2)
+                     for r in range(len(grid) - 1))
+    elif custom_grid:
         ys = [top + rh * r for r in range(len(grid) + 1)]
         parts.extend(_table_rules(ys, pad, xs[-1], row_rules, () if columns_only else range(len(ys))))
         parts.extend(_table_rules(xs, top, bottom, column_rules,
@@ -2788,7 +2822,118 @@ def _tape(spec: Mapping[str, Any]) -> str:
     return _svg(w + pad * 2, bar_y + h + 8, "".join(parts))
 
 
+DOT_MARK_KEYS = frozenset({"ringRows", "loose", "top", "left", "caption", "beside"})
+DOT_STONE = "#dddddd"
+
+
+def _straight_dim(a, b, normal, label: str, *, gap: float = 10.0, fs: float = 12.0):
+    """곧은 양끝 화살표 치수선 + 연장선 + 라벨 — 변 `a→b` 의 `normal` 쪽 `gap` 만큼 밖.
+
+    돌려주는 것은 (svg, 라벨 상자). 화살촉은 엔진 에셋 `_dim_arrow` 를 쓰고 잉크만 엔진 INK 로
+    바꾼다(#333 은 지면이 currentColor 로 못 바꿔 칠판에서 검게 남았다).
+    """
+    from figure_assets import _dim_arrow
+
+    half = _label_w_max(label, fs) / 2
+    ox, oy = normal[0] * gap, normal[1] * gap
+    p, q = (a[0] + ox, a[1] + oy), (b[0] + ox, b[1] + oy)
+    ext = "".join(_seg((e[0] + normal[0] * 2, e[1] + normal[1] * 2),
+                       (e[0] + normal[0] * (gap + 3), e[1] + normal[1] * (gap + 3)), sw=0.6) for e in (a, b))
+    arrow = _dim_arrow(*p, *q, "").replace('"#333"', f'"{INK}"')
+    if normal[0]:
+        tx, ty = p[0] + normal[0] * (half + 4), (p[1] + q[1]) / 2
+    else:
+        tx, ty = (p[0] + q[0]) / 2, p[1] + normal[1] * 9
+    return (ext + arrow + _text(tx, ty, label, size=fs, weight="400"),
+            (tx - half - 1, ty - 7, tx + half + 1, ty + 7))
+
+
+def _dot_int(value: Any, name: str, lo: int, hi: int) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or not lo <= value <= hi:
+        raise ValueError(f"{name} 은 {lo} 이상 {hi} 이하의 정수여야 합니다")
+    return value
+
+
+def _dot_panel(spec: Mapping[str, Any], path: str):
+    """바둑돌 한 판 — (폭, 높이, 그리기(ox, oy) → svg)."""
+    rows = _dot_int(spec["rows"], f"{path}rows", 1, 12)
+    cols = _dot_int(spec["cols"], f"{path}cols", 1, 12)
+    ring = spec.get("ringRows", False)
+    if not isinstance(ring, bool):
+        raise ValueError(f"{path}ringRows 는 true 또는 false 여야 합니다")
+    loose = _dot_int(spec.get("loose", 0), f"{path}loose", 0, 24)
+    for key in ("top", "left", "caption"):
+        if key in spec and not _vessel_label(spec[key]):
+            raise ValueError(f"{path}{key} 에 라벨 문자열을 넣으십시오")
+    r, gx = 5.5, 16.0
+    gy = 22.0 if ring else 16.0
+    fs = 12.0
+    lead_l = (_label_w_max(spec["left"], fs) + 4 + 13) if "left" in spec else 0.0
+    lead_t = (13.0 + 16) if "top" in spec else 0.0
+    ring_pad = 4.0 if ring else 0.0
+    body_w = (cols - 1) * gx + 2 * r + 2 * ring_pad
+    loose_rows = -(-loose // cols) if loose else 0
+    body_h = (rows - 1) * gy + 2 * r + 2 * ring_pad + (loose_rows * gx + 6 if loose else 0)
+    cap_h = 24.0 if "caption" in spec else 0.0
+    if "caption" in spec:
+        body_w = max(body_w, _label_w_max(spec["caption"], 13) + 4)
+    w, h = lead_l + body_w, lead_t + body_h + cap_h
+
+    def draw(ox: float, oy: float) -> str:
+        x0 = ox + lead_l + ring_pad + r
+        y0 = oy + lead_t + ring_pad + r
+        out: list[str] = []
+        stone = lambda cx, cy: (f'<circle cx="{_n(cx)}" cy="{_n(cy)}" r="{_n(r)}" fill="{DOT_STONE}" '
+                                f'stroke="{INK}" stroke-width="1"/>')
+        for j in range(rows):
+            cy = y0 + j * gy
+            if ring:
+                rh = 2 * r + 2 * ring_pad
+                out.append(_rect(x0 - r - ring_pad, cy - rh / 2, (cols - 1) * gx + rh, rh,
+                                 rx=rh / 2, fill="none", sw=1.1))
+            out.extend(stone(x0 + i * gx, cy) for i in range(cols))
+        last = y0 + (rows - 1) * gy + r + ring_pad
+        for k in range(loose):
+            out.append(stone(x0 + (k % cols) * gx, last + 6 + r + (k // cols) * gx))
+        left_x, right_x = x0 - r, x0 + (cols - 1) * gx + r
+        top_y, bot_y = y0 - r, y0 + (rows - 1) * gy + r
+        if "top" in spec:
+            out.append(_straight_dim((left_x, top_y - ring_pad), (right_x, top_y - ring_pad), (0, -1),
+                                     spec["top"], fs=fs)[0])
+        if "left" in spec:
+            out.append(_straight_dim((left_x - ring_pad, top_y), (left_x - ring_pad, bot_y), (-1, 0),
+                                     spec["left"], fs=fs)[0])
+        if "caption" in spec:
+            out.append(_text(ox + lead_l + (w - lead_l) / 2, oy + h - 9, spec["caption"], size=13, weight="400"))
+        return "".join(out)
+
+    return w, h, draw
+
+
+def _dot_grid_marked(spec: Mapping[str, Any]) -> str:
+    """바둑돌 배열 — 줄마다 둥근 묶음(`ringRows`) · 묶음 밖 남는 돌(`loose`) · 위 · 왼쪽 곧은
+    치수선(`top` «8개» · `left` «4줄») · 아래 라벨(`caption`) · 오른쪽에 둘째 판(`beside`, 같은 키).
+    돌은 옅은 회색(지면에서 교재 채움)."""
+    panels = [_dot_panel(spec, "")]
+    if "beside" in spec:
+        other = spec["beside"]
+        if not isinstance(other, Mapping) or not {"rows", "cols"} <= set(other) or set(other) - (
+                {"rows", "cols"} | (DOT_MARK_KEYS - {"beside"})):
+            raise ValueError("beside 는 {rows, cols, ringRows?, loose?, top?, left?, caption?} 이어야 합니다")
+        panels.append(_dot_panel(other, "beside."))
+    pad, between = 10.0, 40.0
+    width = pad * 2 + sum(p[0] for p in panels) + between * (len(panels) - 1)
+    height = pad * 2 + max(p[1] for p in panels)
+    parts, x = [], pad
+    for w, h, draw in panels:
+        parts.append(draw(x, pad))
+        x += w + between
+    return _svg_raw(width, height, "".join(parts))
+
+
 def _dot_grid(spec: Mapping[str, Any]) -> str:
+    if DOT_MARK_KEYS & set(spec):
+        return _dot_grid_marked(spec)
     rows, cols = int(spec["rows"]), int(spec["cols"])
     if rows < 1 or cols < 1 or rows > 12 or cols > 12:
         raise ValueError("rows·cols 는 1 이상 12 이하여야 합니다")

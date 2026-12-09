@@ -12,6 +12,7 @@ from collections import Counter
 from typing import Any, Mapping
 
 from elementary import (
+    _straight_dim,
     DIM_OFF,
     FIT_PAD,
     GRID,
@@ -3348,8 +3349,6 @@ def _net_mark(rect, side: str, label: str, place: str):
     큰 호(`measured`)는 짧은 면의 두 변 라벨이 한 모퉁이에서 엇갈려 어느 변 것인지 안 읽혔다(초5 2-5-6).
     돌려주는 상자는 라벨 글자의 자리 — 겹침 검사에 쓴다.
     """
-    from figure_assets import _dim_arrow
-
     x, y, fw, fh = rect
     half = _label_w_max(label, 11) / 2
     a, b, normal = {
@@ -3366,20 +3365,8 @@ def _net_mark(rect, side: str, label: str, place: str):
             tx, ty = mx, my + ny * 10
         return (_text(tx, ty, label, size=11, weight="400"),
                 (tx - half - 1, ty - 7, tx + half + 1, ty + 7))
-    gap = 10.0
-    ox, oy = normal[0] * gap, normal[1] * gap
-    p, q = (a[0] + ox, a[1] + oy), (b[0] + ox, b[1] + oy)
-    ext = "".join(_line((e[0] + normal[0] * 2, e[1] + normal[1] * 2),
-                        (e[0] + normal[0] * (gap + 3), e[1] + normal[1] * (gap + 3)), sw=0.6) for e in (a, b))
-    # 에셋의 잉크(#333)는 지면이 currentColor 로 못 바꿔 칠판에서 검게 남았다 — 엔진 잉크로.
-    arrow = _dim_arrow(*p, *q, "").replace('"#333"', f'"{INK}"')
-    if vertical:
-        tx = p[0] + normal[0] * (half + 4)
-        ty = my
-    else:
-        tx, ty = mx, p[1] + normal[1] * 9
-    return (ext + arrow + _text(tx, ty, label, size=11, weight="400"),
-            (tx - half - 1, ty - 7, tx + half + 1, ty + 7))
+    return _straight_dim(a, b, normal, label, fs=11)
+
 
 def _net_cells(spec: Mapping[str, Any]) -> str:
     w = _num(spec["w"], "w", 0.5, 20)

@@ -539,6 +539,7 @@
         "ranges",
         "step",
         "tick",
+        "unit",
         "width"
       ],
       "help": "Number line from min (default 0) to max. tick = minor tick step, step = numbered tick step.\n\nhops [[a,b]…] dashed arcs · blanks [v…] empty boxes · barTo · ranges [{from,to,fromIn,toIn}].\nSeveral lines on one scale (any of these keys switches to it):\nlines: [{label?, arrows:[{from,to,label?,side?:\"above\"|\"below\"}], braces?:[{from,to,label?}]}]\n  — label sits left of the line; arrows are arcs with an arrowhead and a dot at both ends,\n  braces sit above the arrows. numbers: the only tick values printed (default every step).\nmajor: long tick every major units. width: 240–480 (default 480). The server supplies label_metrics."
@@ -580,7 +581,7 @@
         "shadeColumns",
         "shadeTone"
       ],
-      "help": "Cell marks use [row, column] indices in the rendered grid, starting at 0.\n\nheaders:null omits the top row; with headers, row 0 is the header.\nshadeCells paints selected cells; shadeColumns takes zero-based column indices and paints\nthe entire columns, including headers. circleCells draws rounded rings around selected labels.\nhatchColumns adds pale diagonal strokes; mutedColumns lightens the text. The two lists\nare independent and use the same zero-based indices, including the row-head column.\nshadeTone optionally selects light, medium or dark for the marked cells and columns.\nheaderFill:false removes the default header color; headerColumn:true bolds the first body column.\ncolumnTitle (string) is centered above the data columns by default. columnTitleAlign:\"left\"\nor \"right\" aligns it to that edge of the whole table. footer centers a tapeRows-style label\nbelow the table and its arrows. rowEndLabels (one string per body row, or \"\" for no label)\nplaces text outside the right edge.\nborders:\"columns\" keeps only interior column dividers; \"grid\" is the default.\nrowRules and columnRules take [{before,style:\"single\"|\"double\"|\"thick\"}]. The index\nbefore is zero-based in the rendered grid, including headers. Only interior boundaries\nmay be specified. A rule draws in place of the default boundary, even in columns mode.\nmaxWidth (integer 240–480, default 240) allows a wider table. equalDataColumns:true gives\nthe value columns equal widths, excluding the first column when headerColumn:true.\ncolumnArrows takes [{from, to, label, dashed?, side?}], pointing rightward one or two\nzero-based columns. side is above or below (default). Two-column arrows sit farther from\nthe table than adjacent-column arrows. Arrows in the same lane may not overlap.\nrowArrows takes [{from, to, label}] with distinct zero-based rows in the rendered grid.\nIt connects the row centers on the right of the table and labels each arrow once.\ncellLines takes [{at:[row,column],lines}] to replace a cell's rendered label. It uses\nthe tapeRows label syntax: a list of lines, each a string or a list of text/math runs.\nrowHeight (24–96) sets one common height for the grid, including its header. If unset,\nthe renderer grows all rows as needed. Explicit heights must fit every label.\nThe server supplies label_metrics for typeset labels in marked tables."
+      "help": "Cell marks use [row, column] indices in the rendered grid, starting at 0.\n\n    headers:null omits the top row; with headers, row 0 is the header.\n    shadeCells paints selected cells; shadeColumns takes zero-based column indices and paints\n    the entire columns, including headers. circleCells draws rounded rings around selected labels.\n    hatchColumns adds pale diagonal strokes; mutedColumns lightens the text. The two lists\n    are independent and use the same zero-based indices, including the row-head column.\n    shadeTone optionally selects light, medium or dark for the marked cells and columns.\n    headerFill:false removes the default header color; headerColumn:true bolds the first body column.\n    columnTitle (string) is centered above the data columns by default. columnTitleAlign:\"left\"\n    or \"right\" aligns it to that edge of the whole table. footer centers a tapeRows-style label\n    below the table and its arrows. rowEndLabels (one string per body row, or \"\" for no label)\n    places text outside the right edge.\n    borders:\"columns\" keeps only interior column dividers; \"grid\" is the default.\nborders:\"ladder\" (headers:null) draws the short-division ladder of elementary textbooks:\na vertical rule after the first column and a rule under each row but the last, both only\nbeside the value columns — first column = divisors, last row = what remains (\"\" in column 0).\n    rowRules and columnRules take [{before,style:\"single\"|\"double\"|\"thick\"}]. The index\n    before is zero-based in the rendered grid, including headers. Only interior boundaries\n    may be specified. A rule draws in place of the default boundary, even in columns mode.\n    maxWidth (integer 240–480, default 240) allows a wider table. equalDataColumns:true gives\n    the value columns equal widths, excluding the first column when headerColumn:true.\n    columnArrows takes [{from, to, label, dashed?, side?}], pointing rightward one or two\n    zero-based columns. side is above or below (default). Two-column arrows sit farther from\n    the table than adjacent-column arrows. Arrows in the same lane may not overlap.\n    rowArrows takes [{from, to, label}] with distinct zero-based rows in the rendered grid.\n    It connects the row centers on the right of the table and labels each arrow once.\n    cellLines takes [{at:[row,column],lines}] to replace a cell's rendered label. It uses\n    the tapeRows label syntax: a list of lines, each a string or a list of text/math runs.\n    rowHeight (24–96) sets one common height for the grid, including its header. If unset,\n    the renderer grows all rows as needed. Explicit heights must fit every label.\n    The server supplies label_metrics for typeset labels in marked tables.\n    "
     },
     "tableStack": {
       "required": [
@@ -684,7 +685,14 @@
         "cols",
         "rows"
       ],
-      "optional": [],
+      "optional": [
+        "beside",
+        "caption",
+        "left",
+        "loose",
+        "ringRows",
+        "top"
+      ],
       "help": ""
     },
     "boxedList": {
