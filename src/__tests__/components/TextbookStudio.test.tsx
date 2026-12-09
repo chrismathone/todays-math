@@ -193,7 +193,8 @@ function api(overrides: Partial<TextbookStudioApi> = {}): TextbookStudioApi {
     stepPublish: unused,
     finalize: unused,
     readJob: unused,
-    readOpenJob: unused,
+    // PDF 만들기는 예약 전에 열린 요청을 묻는다 — 기본은 «없음»
+    readOpenJob: vi.fn(async () => null),
     readExport: unused,
     importPackage: unused,
     ...overrides,

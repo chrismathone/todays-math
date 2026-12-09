@@ -34,7 +34,9 @@ import type {
   BookSummary,
   EditionDetail,
   NamedChoice,
+  PublishJob,
   SectionDetail,
+  StudioIssue,
 } from "@/components/textbook/model";
 import type { TextbookConcept } from "@/contracts/textbookConcept.contract";
 import { textbookSemanticSchema } from "@/contracts/textbookSemantic.contract";
@@ -219,7 +221,8 @@ function api(overrides: Partial<TextbookStudioApi> = {}): TextbookStudioApi {
     stepPublish: unused,
     finalize: unused,
     readJob: unused,
-    readOpenJob: unused,
+    // PDF 만들기는 예약 전에 열린 요청을 묻는다 — 기본은 «없음»
+    readOpenJob: vi.fn(async () => null),
     readExport: unused,
     importPackage: unused,
     ...overrides,
@@ -2457,5 +2460,154 @@ describe("codex 검토 f1f06135e — 화면", () => {
       await screen.findByRole("table", { name: "만든 교재" }),
     ).toBeVisible();
     expect(screen.queryByRole("region", { name: "교재 만들기" })).toBeNull();
+  });
+});
+
+describe("codex 둘째 재검토 — 화면", () => {
+  it("1) 조판 중을 모른 채 «초안»으로 열어도 «PDF 만들기»는 예약 전에 열린 요청을 묻고 이어 쓴다", async () => {
+    const reserve = vi.fn();
+    const preflight = vi.fn(async () => ({ ok: true, issues: [] }));
+    const client = api({
+      // /books/publishing 이 실패해 조판 중인 가 교재가 «초안»으로 보인다
+      listBooks: vi.fn(async () => uuidRows),
+      openEdition: vi.fn(async () => editionA()),
+      readOpenJob: vi.fn(async () => openJobA),
+      preflight,
+      reserve: reserve as unknown as TextbookStudioApi["reserve"],
+      stepPublish: vi.fn(
+        () => new Promise<never>(() => {}),
+      ) as unknown as TextbookStudioApi["stepPublish"],
+    });
+    render(<TextbookStudioView api={client} />);
+    const table = await screen.findByRole("table", { name: "만든 교재" });
+    fireEvent.click(within(table).getAllByRole("button", { name: "열기" })[0]!);
+    await screen.findByRole("heading", { name: "가 교재" });
+    fireEvent.click(screen.getByRole("button", { name: "PDF 만들기" }));
+    await waitFor(() =>
+      expect(client.stepPublish).toHaveBeenCalledWith(E1, "job-a"),
+    );
+    expect(client.readOpenJob).toHaveBeenCalledWith(E1);
+    expect(reserve).not.toHaveBeenCalled();
+    expect(preflight).not.toHaveBeenCalled();
+  });
+
+  it("1) 열린 요청을 확인하지 못하면 예약하지 않는다", async () => {
+    const reserve = vi.fn();
+    const client = api({
+      listBooks: vi.fn(async () => uuidRows),
+      openEdition: vi.fn(async () => editionA()),
+      readOpenJob: vi.fn(async () => {
+        throw new Error("잠시 뒤 다시 시도해 주세요.");
+      }),
+      preflight: vi.fn(async () => ({ ok: true, issues: [] })),
+      reserve: reserve as unknown as TextbookStudioApi["reserve"],
+    });
+    render(<TextbookStudioView api={client} />);
+    const table = await screen.findByRole("table", { name: "만든 교재" });
+    fireEvent.click(within(table).getAllByRole("button", { name: "열기" })[0]!);
+    await screen.findByRole("heading", { name: "가 교재" });
+    fireEvent.click(screen.getByRole("button", { name: "PDF 만들기" }));
+    expect(
+      await screen.findByText(/조판 상태를 확인하지 못했습니다/),
+    ).toBeVisible();
+    expect(reserve).not.toHaveBeenCalled();
+  });
+
+  it("3) A 확정 중 주소로 B 열기가 실패하면 A 의 발행 결과가 그대로 반영된다", async () => {
+    const finalize = deferred<PublishJob>();
+    const openEdition = vi.fn(async (id: string) => {
+      if (id === E2) throw new Error("판본을 읽지 못했습니다.");
+      return editionA();
+    });
+    const client = api({
+      listBooks: vi.fn(async () => resumeRows),
+      openEdition,
+      readOpenJob: vi.fn(async () => ({
+        ...openJobA,
+        status: "ready" as const,
+      })),
+      finalize: vi.fn(
+        () => finalize.promise,
+      ) as unknown as TextbookStudioApi["finalize"],
+    });
+    const view = render(<TextbookStudioView api={client} />);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "이어서 만들기" }),
+    );
+    await waitFor(() =>
+      expect(client.finalize).toHaveBeenCalledWith(E1, "job-a"),
+    );
+    view.rerender(<TextbookStudioView api={client} initialEditionId={E2} />);
+    expect(await screen.findByText("판본을 읽지 못했습니다.")).toBeVisible();
+    const reads = openEdition.mock.calls.filter(([id]) => id === E1).length;
+    await act(async () => {
+      finalize.resolve({
+        jobId: "job-a",
+        status: "finalized",
+        issues: [],
+        completedSteps: 5,
+        totalSteps: 5,
+      });
+    });
+    expect(await screen.findByText(/PDF가 완성되었습니다/)).toBeVisible();
+    // 발행본으로 판본을 다시 읽는다
+    await waitFor(() =>
+      expect(
+        openEdition.mock.calls.filter(([id]) => id === E1).length,
+      ).toBeGreaterThan(reads),
+    );
+  });
+
+  it("4) 주소로 B 를 열면 A 의 진행 수치 · «이어서 만들고 있습니다» 알림이 B 에 남지 않는다", async () => {
+    const client = api({
+      listBooks: vi.fn(async () => resumeRows),
+      openEdition: vi.fn(async (id: string) =>
+        id === E2 ? editionB() : editionA(),
+      ),
+      readOpenJob: vi.fn(async () => openJobA),
+      stepPublish: vi.fn(
+        () => new Promise<never>(() => {}),
+      ) as unknown as TextbookStudioApi["stepPublish"],
+    });
+    const view = render(<TextbookStudioView api={client} />);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "이어서 만들기" }),
+    );
+    await waitFor(() => expect(client.stepPublish).toHaveBeenCalled());
+    view.rerender(<TextbookStudioView api={client} initialEditionId={E2} />);
+    await screen.findByRole("heading", { name: "나 교재" });
+    expect(screen.queryByText(/2\/5/)).toBeNull();
+    expect(screen.queryByText(/이어서 만들고 있습니다/)).toBeNull();
+  });
+
+  it("4) A 의 늦은 사전 점검 실패가 주소로 연 B 에 뜨지 않는다", async () => {
+    const checking = deferred<{ ok: boolean; issues: StudioIssue[] }>();
+    const client = api({
+      listBooks: vi.fn(async () => uuidRows),
+      openEdition: vi.fn(async (id: string) =>
+        id === E2 ? editionB() : editionA(),
+      ),
+      preflight: vi.fn(
+        () => checking.promise,
+      ) as unknown as TextbookStudioApi["preflight"],
+    });
+    const view = render(<TextbookStudioView api={client} />);
+    const table = await screen.findByRole("table", { name: "만든 교재" });
+    fireEvent.click(within(table).getAllByRole("button", { name: "열기" })[0]!);
+    await screen.findByRole("heading", { name: "가 교재" });
+    fireEvent.click(screen.getByRole("button", { name: "PDF 만들기" }));
+    await waitFor(() => expect(client.preflight).toHaveBeenCalled());
+    view.rerender(<TextbookStudioView api={client} initialEditionId={E2} />);
+    await screen.findByRole("heading", { name: "나 교재" });
+    await act(async () => {
+      checking.resolve({
+        ok: false,
+        issues: [{ severity: "error", message: "가 교재의 넘침" }],
+      });
+    });
+    expect(screen.queryByText(/가 교재의 넘침/)).toBeNull();
+    expect(
+      screen.queryByText(/PDF를 만들기 전에 아래 항목을 확인해 주세요/),
+    ).toBeNull();
   });
 });
