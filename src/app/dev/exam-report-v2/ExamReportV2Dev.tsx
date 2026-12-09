@@ -11,8 +11,8 @@ import {
 } from "@/lib/examReport/v2/fixtures";
 import {
   V2_NOTE_MAX_LINES,
-  V2_NOTE_TOO_LONG,
   v2NoteLines,
+  v2NoteProblem,
 } from "@/lib/examReport/v2Note";
 import s from "./ExamReportV2Dev.module.css";
 
@@ -60,7 +60,8 @@ export function ExamReportV2Dev() {
   const [typed, setTyped] = useState<string | null>(null);
   const note = typed ?? noteText(noteKey);
   const lines = v2NoteLines(note ?? "");
-  const over = lines > V2_NOTE_MAX_LINES;
+  const problem = v2NoteProblem(note ?? "");
+  const over = Boolean(problem);
   const pages = studentExamReportPages(reportOf(scenario, note), {
     format: "V2",
     replay,
@@ -139,7 +140,7 @@ export function ExamReportV2Dev() {
         </p>
         {over && (
           <p role="alert" className={s.alert}>
-            {V2_NOTE_TOO_LONG}
+            {problem}
           </p>
         )}
       </div>

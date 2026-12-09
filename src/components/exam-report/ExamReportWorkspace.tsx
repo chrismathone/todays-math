@@ -20,8 +20,8 @@ import {
 } from "@/lib/examReport/settings";
 import {
   V2_NOTE_MAX_LINES,
-  V2_NOTE_TOO_LONG,
   v2NoteLines,
+  v2NoteProblem,
 } from "@/lib/examReport/v2Note";
 import { studentExamReportPages } from "./ExamReportPaper";
 import { EXAM_REPORT_PAPER_CSS } from "./paperStyles";
@@ -225,8 +225,8 @@ export function ExamReportWorkspace({
   // v2 의 한마디는 1쪽 고정 칸(4줄) — 지면 · 서버와 같은 판정(`v2Note`)으로 센다. S1 은 글자 상한만.
   const v2 = options?.format === "V2";
   const noteLines = v2NoteLines(note);
-  const tooManyLines = v2 && noteLines > V2_NOTE_MAX_LINES;
-  const tooLong = note.length > EXAM_REPORT_NOTE_LIMIT || tooManyLines;
+  const noteProblem = v2 ? v2NoteProblem(note) : null;
+  const tooLong = note.length > EXAM_REPORT_NOTE_LIMIT || Boolean(noteProblem);
   const blocked = Boolean(
     busy || !canEdit || checking || overflow || layoutError || tooLong,
   );
@@ -718,9 +718,9 @@ export function ExamReportWorkspace({
                                 ? "지면에 남은 자리는 미리보기에서 확인합니다."
                                 : `지면에 남은 자리: 세로 약 ${Math.floor(remainingMm)}mm. 줄바꿈에 따라 달라집니다.`}
                       </p>
-                      {tooManyLines ? (
+                      {noteProblem ? (
                         <p role="alert" className={s.error}>
-                          {V2_NOTE_TOO_LONG}
+                          {noteProblem}
                         </p>
                       ) : (
                         (overflow || tooLong) && (

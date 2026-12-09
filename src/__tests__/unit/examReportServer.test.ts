@@ -89,7 +89,7 @@ import {
   examReportStudentResponseSchema,
 } from "@/contracts/examReportWorkspace.contract";
 import type { SessionUser } from "@/lib/session";
-import { V2_NOTE_TOO_LONG } from "@/lib/examReport/v2Note";
+import { V2_NOTE_PICTOGRAPH, V2_NOTE_TOO_LONG } from "@/lib/examReport/v2Note";
 import { paperOptions, reportSnapshot } from "@/lib/examReport/read";
 import { buildExamReportPaperHtml } from "@/lib/examReport/paperHtml";
 import { examReportSnapshotSchema } from "@/contracts/eywaExamReport.contract";
@@ -834,6 +834,30 @@ describe("실제 성적표 읽기·쓰기 — DB·Chromium·외부 호출 없는
       teacherNote: "하나\n둘\n셋\n넷",
     });
     expect(ok.report.teacherNote).toBe("하나\n둘\n셋\n넷");
+  });
+  it("v2 반에서는 그림 글자를 거절하고, 줄바꿈 \\r 은 \\n 으로 맞춰 저장한다", async () => {
+    const { examReportNoteInputSchema } =
+      await import("@/contracts/examReportWorkspace.contract");
+    expect(
+      examReportNoteInputSchema.parse({
+        expectedRevision: 0,
+        teacherNote: "가\r\n나\r다",
+      }).teacherNote,
+    ).toBe("가\n나\n다");
+    await saveExamReportNote(session, testId, studentId, {
+      expectedRevision: 0,
+      teacherNote: "",
+    });
+    world.drafts[0].options = examReportOptionsSchema.parse({ format: "V2" });
+    const { revision } = (
+      await readExamReportStudent(session, testId, studentId)
+    ).summary;
+    await expect(
+      saveExamReportNote(session, testId, studentId, {
+        expectedRevision: revision,
+        teacherNote: "잘했어요 👍",
+      }),
+    ).rejects.toMatchObject({ status: 422, message: V2_NOTE_PICTOGRAPH });
   });
   it("S1 에서 길게 쓴 뒤 v2 로 바꾸면 확정 · 인쇄가 «한마디를 4줄 안으로 줄여 주세요»로 막힌다", async () => {
     const long = "눈금 한 칸을 먼저 적고 읽어 보세요. ".repeat(30);

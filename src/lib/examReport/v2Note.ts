@@ -3,6 +3,8 @@
  * 지면 · 입력 화면 · 서버(저장 · 확정 · 인쇄)가 이 한 판정을 같이 쓴다 — 화면만 막지 않는다.
  * 줄 수는 글자 폭을 더해 센다(글자 수로 세면 띄어쓰기 섞인 보통 문장이 칸 폭의 60% 에서 막혔다 — «칸을 비워 둔 채 막지 않는다»).
  * 폭은 Chromium · Pretendard 10pt 로 칸 안에서 잰 값(em)이고, 여유는 한 줄당 4% 만 둔다.
+ * 표에 없는 글자는 넉넉히 2em 으로 센다(운영 PDF 는 Sparticuz Chromium 이 그려 대체 글꼴이 Mac 과 다를 수 있다).
+ * 줄 높이를 키우는 그림 글자(이모지 등)와 폭을 믿을 수 없는 글자(아랍 합자 · 설형 문자 · 결합 부호 …)는 입력에서 거절한다.
  */
 
 /** 칸의 줄 수 — 10pt · 줄간 1.75. 칸 높이는 글 길이와 상관없이 이 줄 수만큼이다. */
@@ -10,10 +12,14 @@ export const V2_NOTE_MAX_LINES = 4;
 /** 칸 안쪽 폭(em) — 180mm − 안쪽 여백 7.2mm − 테두리를 10pt 로 나눈 실측값 48.81 에서 4% 를 덜었다. */
 export const V2_NOTE_LINE_EM = 48.81 * 0.96;
 export const V2_NOTE_TOO_LONG = "한마디를 4줄 안으로 줄여 주세요.";
+export const V2_NOTE_PICTOGRAPH = "한마디에는 그림 글자를 쓸 수 없습니다.";
+export const V2_NOTE_UNSUPPORTED =
+  "한마디에 지면에 찍을 수 없는 글자가 있습니다.";
 
 /**
  * 글자 폭(em) — 2026-12-09 `/dev/exam-report-v2` 의 `.v2-note` 안에서 글자마다 50번 이어 잰 값.
- * 숫자는 지면의 `tabular-nums` 로 모두 같다. 표에 없는 글자(한자 · 그림 글자 등)는 잰 것 가운데 가장 넓은 «—»(0.957)보다 넓게 1em 으로 본다.
+ * 숫자는 지면의 `tabular-nums` 로 모두 같다. 표에 없는 글자(한자 · 가나 · 그리스 문자 등)는 2em 으로 본다 —
+ * 받는 글자 전부(12만여 자)를 Chromium 에서 쟀을 때 2em 을 넘은 것은 `WIDE_EM` 의 몇 자뿐이었다(e2e 가 지킨다).
  */
 const ASCII_EM: Record<string, number> = {
   " ": 0.2509,
@@ -66,7 +72,8 @@ const ASCII_EM: Record<string, number> = {
   Y: 0.6336,
   Z: 0.5946,
   "[": 0.3407,
-  "\\": 0.2191,
+  // 글줄에서는 0.219 로 쟀지만 따로 재면 0.334 — 넓은 쪽.
+  "\\": 0.334,
   "]": 0.3407,
   "^": 0.4423,
   _: 0.4247,
@@ -135,9 +142,30 @@ const OTHER_EM: Record<string, number> = {
   "〈": 0.3407,
   "〉": 0.3407,
 };
+/** 표 밖에서 2em 을 넘거나 거의 닿은 글자 — Mac Chromium 에서 잰 값보다 넉넉히 3em. */
+const WIDE_EM: Record<string, number> = Object.fromEntries(
+  [..."㎯⸻🡐🡒㎮㎒㎣㎟㎨㎫㎓㏘"].map((ch) => [ch, 3]),
+);
 const HANGUL_EM = 0.864;
-const FULLWIDTH_EM = 0.9373;
-const UNKNOWN_EM = 1;
+/** 전각 · CJK 기호 — ％ 등은 0.937 이지만 대체 글꼴로 찍히는 것(々 〆 ￤ …)이 1.02 까지 잰다. */
+const FULLWIDTH_EM = 1.03;
+const UNKNOWN_EM = 2;
+
+/** 지면에 받는 글자 — 한글 · 라틴 · 그리스 · 키릴 · 한자 · 가나와 공통 글자(문장 부호 · 기호 · 숫자). 줄바꿈 · 탭은 따로. */
+const ALLOWED =
+  /^[\p{Script=Hangul}\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Common}]$/u;
+/** 줄 높이를 키우는 그림 글자 — 이모지 · 국기 글자 · 피부색 바꿈 · 그림으로 바꾸는 표지(VS16). */
+const PICTOGRAPH =
+  /[\p{Extended_Pictographic}\p{Emoji_Presentation}\p{Regional_Indicator}\p{Emoji_Modifier}\uFE0F]/u;
+/** 그림 글자 성질이 있어도 글로 찍히는 흔한 기호 — 받는다(e2e 가 줄 높이를 잰다). */
+const TEXT_SYMBOLS = new Set([..."©®™↔↕‼⁉"]);
+/** 결합 부호(겹쳐 쌓여 줄 높이를 키운다) · 미할당 · 사용자 정의 · 짝 없는 대리 · 제어 문자. */
+const REFUSED = /[\p{M}\p{Cn}\p{Co}\p{Cs}\p{Cc}]/u;
+
+/** 저장 전에 맞추는 한마디 — 줄바꿈은 \n 하나로(\r\n · \r 홀로), 글자는 NFC 로. 계약 · 화면 · 지면이 같은 글을 본다. */
+export function normalizeExamReportNote(note: string) {
+  return note.replace(/\r\n?/g, "\n").normalize("NFC");
+}
 
 /** 한 글자(코드 포인트)의 폭(em). */
 export function noteCharEm(ch: string) {
@@ -146,22 +174,23 @@ export function noteCharEm(ch: string) {
   if (known !== undefined) return known;
   const code = ch.codePointAt(0)!;
   if (
+    // 완성형 한글과 현대 호환 자모만 Pretendard 폭 — 옛 자모 · 첫가끝 자모는 대체 글꼴이라 표 밖(2em)으로 센다.
     (code >= 0xac00 && code <= 0xd7a3) ||
-    (code >= 0x1100 && code <= 0x11ff) ||
-    (code >= 0x3130 && code <= 0x318f)
+    (code >= 0x3131 && code <= 0x3163)
   )
     return HANGUL_EM;
   if ((code >= 0xff00 && code <= 0xffef) || (code >= 0x3000 && code <= 0x303f))
     return FULLWIDTH_EM;
   if (ch === "\t") return 8 * ASCII_EM[" "];
-  return UNKNOWN_EM;
+  return WIDE_EM[ch] ?? UNKNOWN_EM;
 }
 const textEm = (text: string) =>
   [...text].reduce((sum, ch) => sum + noteCharEm(ch), 0);
 
 /**
  * 한 문단이 차지하는 줄 수 — 지면(`white-space: pre-wrap` · `word-break: keep-all` · `overflow-wrap: anywhere`)처럼
- * 띄어쓰기에서만 줄을 바꾸고, 줄 끝의 띄어쓰기는 폭에 넣지 않는다. 한 줄보다 긴 낱말은 새 줄에서 글자로 끊는다.
+ * 띄어쓰기에서만 줄을 바꾸고, 줄 끝의 띄어쓰기는 폭에 넣지 않는다(걸려 넘친다). 문단 첫머리의 띄어쓰기는 첫 줄을 차지한다.
+ * 한 줄보다 긴 낱말은 새 줄에서 글자로 끊는다.
  * 실제 조판보다 줄을 적게 세지 않는 쪽으로만 어림한다.
  */
 export function noteParagraphLines(
@@ -171,12 +200,17 @@ export function noteParagraphLines(
   let lines = 1;
   let used = 0;
   let pendingSpace = 0;
+  let start = true;
   for (const piece of paragraph.split(/( +)/)) {
     if (!piece) continue;
     if (piece[0] === " ") {
-      pendingSpace += textEm(piece);
+      // 문단 첫머리의 띄어쓰기는 줄 끝에 걸리지 않고 첫 줄의 폭을 쓴다 — 넘치면 다음 낱말은 둘째 줄로 간다.
+      if (start) used += textEm(piece);
+      else pendingSpace += textEm(piece);
+      start = false;
       continue;
     }
+    start = false;
     const width = textEm(piece);
     if (used + pendingSpace + width <= lineEm) {
       used += pendingSpace + width;
@@ -206,35 +240,26 @@ export function noteParagraphLines(
 
 /** 한마디가 칸에서 차지하는 줄 수. 빈 글(공백뿐 포함)은 0줄 · 끝의 빈 줄은 싣지 않으므로 세지 않는다. */
 export function v2NoteLines(note: string) {
-  if (!note.trim()) return 0;
-  return note
+  const text = normalizeExamReportNote(note);
+  if (!text.trim()) return 0;
+  return text
     .replace(/\s+$/, "")
     .split("\n")
     .reduce((n, p) => n + noteParagraphLines(p), 0);
 }
 
-/** 한마디가 4줄 칸 안에 드나. */
-export function v2NoteFits(note: string) {
-  return v2NoteLines(note) <= V2_NOTE_MAX_LINES;
-}
-
-/** 다른 블록의 높이 어림용 — 글자 수로 낱말 단위 줄을 센다(지면은 `word-break: keep-all`). 한 줄보다 긴 낱말은 글자로 끊긴다. */
-export function wrappedLines(paragraph: string, perLine: number) {
-  let lines = 1;
-  let used = 0;
-  for (const word of paragraph.split(/\s+/).filter(Boolean)) {
-    const need = used ? used + 1 + word.length : word.length;
-    if (need <= perLine) {
-      used = need;
-      continue;
-    }
-    if (used) lines++;
-    lines += Math.floor(Math.max(0, word.length - 1) / perLine);
-    used = word.length % perLine || perLine;
+/** 한마디를 칸에 실을 수 없는 까닭(문구) — 실을 수 있으면 null. 지면 · 작업실 · 서버가 같이 쓴다. */
+export function v2NoteProblem(note: string) {
+  const text = normalizeExamReportNote(note);
+  for (const ch of text) {
+    if (ch === "\n" || ch === "\t") continue;
+    if (PICTOGRAPH.test(ch) && !TEXT_SYMBOLS.has(ch)) return V2_NOTE_PICTOGRAPH;
+    if (REFUSED.test(ch) || !ALLOWED.test(ch)) return V2_NOTE_UNSUPPORTED;
   }
-  return lines;
+  return v2NoteLines(text) > V2_NOTE_MAX_LINES ? V2_NOTE_TOO_LONG : null;
 }
 
-/** 줄바꿈으로 나눈 문단마다 접힌 줄 수를 더한다. */
-export const linesOf = (text: string, perLine: number) =>
-  text.split("\n").reduce((n, p) => n + wrappedLines(p, perLine), 0);
+/** 한마디가 4줄 칸 안에 드나(받지 않는 글자가 없고). */
+export function v2NoteFits(note: string) {
+  return v2NoteProblem(note) === null;
+}

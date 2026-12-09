@@ -422,6 +422,11 @@ describe("실제 성적표 H3 화면", () => {
     expect(screen.getByRole("button", { name: "문장 저장" })).toBeDisabled();
     fireEvent.click(confirm);
     expect(source.confirm).not.toHaveBeenCalled();
+    fireEvent.change(input, { target: { value: "잘했어요 👍" } });
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "한마디에는 그림 글자를 쓸 수 없습니다.",
+    );
+    expect(confirm).toBeDisabled();
   });
   it("기존 M1을 요약으로 열고 같은 설정 적용은 확정을 보존하며 변경할 때만 S1을 전송한다", async () => {
     const { source, list, rows } = fixture();

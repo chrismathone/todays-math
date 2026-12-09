@@ -5,7 +5,7 @@ import { A4Page } from "@/components/print/A4Page";
 import { ProblemContent } from "@/components/math/ProblemContent";
 import { MathText } from "@/components/math/MathText";
 import { scoreTo100 } from "@/lib/examReport/score100";
-import { V2_NOTE_MAX_LINES, linesOf } from "@/lib/examReport/v2Note";
+import { normalizeExamReportNote } from "@/lib/examReport/v2Note";
 
 /**
  * 성적표 v2 지면 — Wire A «요약 한 장 + 뒷장» · Hi-fi H1-a(2026-12-09 원장님 확정).
@@ -800,90 +800,10 @@ export function planReplayPages(
 }
 
 /*
- * 1쪽의 높이 어림 — 원장님 한마디는 1쪽 맨 아래의 고정 칸(4줄)이다(원장님 2026-12-09 «고정된 구성»).
- * 칸은 한마디가 있든 없든 같은 자리를 차지하고, 글은 `v2Note` 의 판정으로 4줄을 넘지 못한다 — 뒷장으로 옮기는 길은 없다.
- * 높이는 Chromium 에서 시안 CSS 로 잰 값(mm)으로 어림한다 — 어림이 빗나가 넘치면 화면은 경고하고
- * 서버는 PDF 를 거절한다(`usePaperOverflow` · `pdfServer` 의 `.v2-sheet` 검사).
+ * 원장님 한마디는 1쪽 맨 아래의 고정 칸(4줄)이다(원장님 2026-12-09 «고정된 구성»). 칸 높이는 CSS(`.v2-note` 의 height)가 정하고,
+ * 한마디가 없거나 꺼져도 같은 짜임을 보이지 않게(`note-space`) 둬 자리가 같다 — 블록 순서 시험이 지킨다.
+ * 글은 `v2Note` 의 판정(4줄 · 받는 글자)으로 입력 · 저장 · 확정에서 막힌다. 그래도 넘치면 넘침 검사가 화면 단추를 막고 서버는 PDF 를 거절한다.
  */
-const MM = {
-  /** 바닥글 윗선까지 — 잰 값 283.9mm 에서 4mm 를 남긴다. */
-  limit: 279.9,
-  top: 14,
-  gap: 4.2,
-  head: 27.5,
-  /** 시험 이름이 90mm 칸에서 한 줄 늘 때(12pt). */
-  titleLine: 6.2,
-  numbers: 23.5,
-  level: 32.6,
-  band: 26.7,
-  /** 소제목(.v2-sh) 한 줄과 아래 여백. */
-  heading: 7.7,
-  factLine: 6.5,
-  nextLine: 5.9,
-  barLine: 4.2,
-  barRowPad: 1.4,
-  legend: 5,
-  noteLine: 6.2,
-  notePad: 6.4,
-} as const;
-/** 한 줄에 드는 글자 수 — 칸 폭 ÷ 한글 한 자 폭(Chromium 에서 잰 값). 낱말 단위로 채우므로 띄어쓰기 몫이 남는다. */
-const PER_LINE = {
-  fact: 50,
-  next: 54,
-  title: 20,
-  barName: 7,
-} as const;
-
-function barsMm(rows: readonly { name: string; classRate: number | null }[]) {
-  return (
-    MM.heading +
-    rows.reduce(
-      (sum, r) =>
-        sum +
-        Math.max(3.2, linesOf(r.name, PER_LINE.barName) * MM.barLine) +
-        MM.barRowPad,
-      0,
-    ) +
-    (rows.some((r) => r.classRate !== null) ? MM.legend : 0)
-  );
-}
-/** 한마디 고정 칸(소제목 + 4줄 칸) — 글 길이 · 켜짐과 상관없이 같다. */
-export const V2_NOTE_BOX_MM =
-  MM.heading + V2_NOTE_MAX_LINES * MM.noteLine + MM.notePad;
-
-/** 1쪽의 어림 높이 — 종이 위끝부터 mm. 한마디 고정 칸을 늘 넣어 센다(한마디가 비어도 같다). */
-export function v2SummaryHeightMm(report: StudentExamReport) {
-  const a = report.analysis!;
-  const next = [
-    a.priority.length
-      ? `먼저 복습: ${a.priority.slice(0, 3).join(" · ")} (반 정답률이 높은 순)`
-      : "틀린 문항이 없습니다.",
-    a.priority.length
-      ? `다시 볼 유형: ${a.reviewSections
-          .slice(0, 2)
-          .map((x) => `${x.name} ${x.count}문항`)
-          .join(" · ")}`
-      : "",
-  ].filter(Boolean);
-  const blocks = [
-    MM.head +
-      (linesOf(report.publication.title, PER_LINE.title) - 1) * MM.titleLine,
-    linesOf(a.summary.map((p) => p.text).join(""), PER_LINE.fact) * MM.factLine,
-    MM.numbers,
-    ...(a.level ? [MM.level] : []),
-    ...(a.band ? [MM.band] : []),
-    Math.max(
-      barsMm(a.byDifficulty.map((d) => ({ ...d, name: d.key }))),
-      barsMm(a.byUnit),
-    ),
-    MM.heading +
-      next.reduce((n, t) => n + linesOf(t, PER_LINE.next), 0) * MM.nextLine,
-    V2_NOTE_BOX_MM,
-  ];
-  return (
-    MM.top + blocks.reduce((s, h) => s + h, 0) + MM.gap * (blocks.length - 1)
-  );
-}
 
 /** v2 의 모든 쪽. 분석이 없으면(채점 전 · 결시) 빈 배열 — 호출자가 기존 지면으로 돌아간다. */
 export function reportV2Pages(
@@ -900,7 +820,7 @@ export function reportV2Pages(
   // 칸이 4줄이라 끝의 빈 줄은 싣지 않는다 — 줄 수 판정(`v2NoteLines`)과 같은 글을 그린다.
   const note =
     options.note !== false && report.teacherNote.trim()
-      ? report.teacherNote.replace(/\s+$/, "")
+      ? normalizeExamReportNote(report.teacherNote).replace(/\s+$/, "")
       : "";
   const bodies: { label: string; body: ReactNode }[] = [];
   bodies.push({

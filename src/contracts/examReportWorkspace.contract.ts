@@ -5,6 +5,7 @@ import {
   studentExamReportSchema,
 } from "./examReport.contract";
 import { EXAM_REPORT_NOTE_LIMIT } from "@/lib/examReport/settings";
+import { normalizeExamReportNote } from "@/lib/examReport/v2Note";
 
 export const examReportStyleSchema = z.enum(["H1", "letter", "grid", "ledger"]);
 export type ExamReportStyle = z.infer<typeof examReportStyleSchema>;
@@ -51,7 +52,11 @@ export const examReportWorkflowStatusSchema = z.enum([
 ]);
 const revision = z.number().int().nonnegative();
 const digest = z.string().regex(/^[a-f0-9]{64}$/);
-const note = z.string().max(EXAM_REPORT_NOTE_LIMIT);
+/** 줄바꿈(\r\n · \r → \n) · NFC 를 맞춰 저장한다 — 화면 미리보기와 서버 PDF 가 같은 글을 그린다. */
+const note = z
+  .string()
+  .max(EXAM_REPORT_NOTE_LIMIT)
+  .transform(normalizeExamReportNote);
 export const examReportNoteInputSchema = z.strictObject({
   expectedRevision: revision,
   teacherNote: note,

@@ -40,7 +40,7 @@ import {
   type ExamReportContext,
 } from "./read";
 import { EXAM_REPORT_PDF_MAX_BYTES } from "./settings";
-import { V2_NOTE_TOO_LONG, v2NoteFits } from "./v2Note";
+import { v2NoteProblem } from "./v2Note";
 import { examReportStorage } from "./storage";
 
 function checkOwner(session: SessionUser, test: ExamReportContext["test"]) {
@@ -161,10 +161,10 @@ async function ensureDraft(
     },
   });
 }
-/** v2 의 한마디는 1쪽 고정 칸(4줄)에 든다 — 저장 · 확정 · 인쇄가 같은 판정으로 거절한다. S1 은 지금 동작 그대로. */
+/** v2 의 한마디는 1쪽 고정 칸(4줄)에 든다 — 저장 · 확정 · 인쇄가 같은 판정(4줄 · 그림 글자 · 찍을 수 없는 글자)으로 거절한다. S1 은 지금 동작 그대로. */
 function assertV2Note(format: string | undefined, note: string, who = "") {
-  if (format === "V2" && !v2NoteFits(note))
-    throw new ExamReportError(422, `${who}${V2_NOTE_TOO_LONG}`);
+  const problem = format === "V2" ? v2NoteProblem(note) : null;
+  if (problem) throw new ExamReportError(422, `${who}${problem}`);
 }
 /** 지면에 실릴 한마디(지면 설정에서 켜져 있을 때)가 칸을 넘으면 PDF 를 만들기 전에 멈춘다. */
 function assertPrintableNote(

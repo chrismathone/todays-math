@@ -15,15 +15,16 @@ import {
 import {
   V2_NOTE_MAX_LINES,
   V2_NOTE_LINE_EM,
+  V2_NOTE_PICTOGRAPH,
+  V2_NOTE_TOO_LONG,
+  V2_NOTE_UNSUPPORTED,
   noteCharEm,
   noteParagraphLines,
+  normalizeExamReportNote,
   v2NoteFits,
+  v2NoteProblem,
   v2NoteLines,
 } from "@/lib/examReport/v2Note";
-import {
-  V2_NOTE_BOX_MM,
-  v2SummaryHeightMm,
-} from "@/components/exam-report/ExamReportV2Paper";
 
 vi.mock("puppeteer-core", () => ({
   default: {
@@ -291,7 +292,6 @@ describe("성적표 v2 — 한마디는 1쪽 고정 칸(원장님 2026-12-09)", 
     expect(noteCharEm("가")).toBe(0.864);
     expect(noteCharEm(" ")).toBeCloseTo(0.25, 2);
     expect(noteCharEm("7")).toBe(0.6141);
-    expect(noteCharEm("漢")).toBe(1);
     // 한 줄에: 한글만 54자 · 숫자만 76자 · «—» 만 48자까지.
     expect(noteParagraphLines("가".repeat(54))).toBe(1);
     expect(noteParagraphLines("가".repeat(55))).toBe(2);
@@ -340,9 +340,45 @@ describe("성적표 v2 — 한마디는 1쪽 고정 칸(원장님 2026-12-09)", 
     expect(REPORT_V2_CSS).toMatch(/\.v2-note-space \{ visibility: hidden; \}/);
   });
 
-  it("1쪽 높이 어림은 한마디 칸을 늘 넣어 센다", () => {
-    expect(v2SummaryHeightMm(report1(FULL))).toBe(v2SummaryHeightMm(report1()));
-    expect(V2_NOTE_BOX_MM).toBeGreaterThan(30);
+  it("표 밖 글자는 2em · 그림 글자와 폭을 믿을 수 없는 글자는 거절한다 — 까닭을 한 줄로", () => {
+    expect(noteCharEm("漢")).toBe(2);
+    expect(noteCharEm("‱")).toBe(2);
+    expect(noteCharEm("㎯")).toBe(3);
+    expect(noteCharEm("⸻")).toBe(3);
+    for (const t of ["😀", "잘했어요 👍", "🇰🇷", "☺", "→\uFE0F", "✌🏽"])
+      expect(v2NoteProblem(t), t).toBe(V2_NOTE_PICTOGRAPH);
+    for (const t of ["﷽", "𒐫", "꧅", "a\u0301\u0301", "\u0007", "\uE000"])
+      expect(v2NoteProblem(t), t).toBe(V2_NOTE_UNSUPPORTED);
+    // 흔한 글 기호 · 한자 · 가나 · 그리스 · 키릴은 받는다.
+    for (const t of ["© ® ™ ↔ → ‱", "漢字 かな カナ αβγ абв", "é", "e\u0301"])
+      expect(v2NoteProblem(t), t).toBeNull();
+    expect(v2NoteProblem(`${FULL} ${"가".repeat(54)}`)).toBe(V2_NOTE_TOO_LONG);
+  });
+
+  it("줄바꿈은 \\n 하나로 · NFC 로 맞춘다 — \\r 홀로도 줄로 센다", () => {
+    expect(normalizeExamReportNote("가\r\n나\r다")).toBe("가\n나\n다");
+    expect(normalizeExamReportNote("e\u0301")).toBe("é");
+    const eight = Array.from({ length: 8 }, () => "가나다").join("\r");
+    expect(v2NoteLines(eight)).toBe(8);
+    expect(v2NoteProblem(eight)).toBe(V2_NOTE_TOO_LONG);
+  });
+
+  it("지면도 저장 전 옛 글의 \\r 을 줄바꿈으로 그린다 — 서버 PDF(HTML 파싱)와 화면이 같은 글", async () => {
+    const { html } = await buildExamReportPaperHtml(report1("가\r나\r\n다"), {
+      format: "V2",
+    });
+    expect(html).toContain('<p class="v2-note">가\n나\n다</p>');
+  });
+
+  it("문단 첫머리의 띄어쓰기도 폭에 넣는다 — 넘치면 낱말은 둘째 줄", () => {
+    expect(noteParagraphLines(`${" ".repeat(200)}가나다`)).toBe(2);
+    expect(noteParagraphLines(`${" ".repeat(10)}가나다`)).toBe(1);
+    const four = Array.from(
+      { length: 4 },
+      () => `${" ".repeat(200)}가나다`,
+    ).join("\n");
+    expect(v2NoteLines(four)).toBe(8);
+    expect(v2NoteFits(four)).toBe(false);
   });
 });
 

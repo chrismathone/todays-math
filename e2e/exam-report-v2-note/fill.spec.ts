@@ -1,7 +1,12 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
-import { V2_NOTE_MAX_LINES, v2NoteFits } from "../../src/lib/examReport/v2Note";
+import {
+  V2_NOTE_MAX_LINES,
+  noteCharEm,
+  v2NoteFits,
+  v2NoteProblem,
+} from "../../src/lib/examReport/v2Note";
 import { V2_FULL_NOTE } from "../../src/lib/examReport/v2/fixtures";
 
 /** 판정이 허용하는 가장 긴 «한 글자만» 글 — 띄어쓰기 없이(낱말 하나가 글자로 끊김) · 띄어쓰기를 끼워서. */
@@ -68,7 +73,30 @@ test("한마디 판정과 실제 조판 — 보통 문장은 칸 폭 90% 안팎�
     expect(fill).toBeGreaterThan(0.85);
   expect(Math.max(...full.fills)).toBeGreaterThan(0.88);
 
-  for (const ch of ["가", "7", "％", "—", "W", "漢", "m"])
+  // 표 안 글자 · 표 밖 넓은 글자(2em · 3em 으로 세는 것) · 그림 성질이 있어도 받는 글 기호.
+  for (const ch of [
+    "가",
+    "7",
+    "％",
+    "—",
+    "W",
+    "m",
+    "漢",
+    "か",
+    "カ",
+    "α",
+    "я",
+    "‱",
+    "㎯",
+    "⸻",
+    "㎒",
+    "⟷",
+    "↔",
+    "©",
+    "™",
+    "∑",
+    "─",
+  ])
     for (const spaced of [false, true]) {
       const text = widest(ch, spaced);
       const got = await measure(page, text);
@@ -83,6 +111,27 @@ test("한마디 판정과 실제 조판 — 보통 문장은 칸 폭 90% 안팎�
       expect(got.overflow, `${ch} ${spaced}`).toBe(false);
     }
 
+  // 문단 첫머리의 긴 띄어쓰기 — 판정이 허용하는 데까지(문단 둘 · 각 띄어쓰기 줄 + 낱말).
+  const lead = ["", ""].map(() => `${" ".repeat(200)}가나다`).join("\n");
+  expect(v2NoteFits(lead)).toBe(true);
+  expect(v2NoteFits(`${lead}\n${" ".repeat(200)}가나다`)).toBe(false);
+  const leadGot = await measure(page, lead);
+  rows.push({
+    case: "앞 띄어쓰기 200칸 + 낱말 × 2",
+    chars: lead.length,
+    ...leadGot,
+  });
+  expect(leadGot.lines).toBeLessThanOrEqual(V2_NOTE_MAX_LINES);
+  expect(leadGot.overflow).toBe(false);
+
+  // \r 홀로 이은 글 — 판정은 줄로 센다(넷까지 받는다).
+  const cr = Array.from({ length: 4 }, () => "가나다").join("\r");
+  expect(v2NoteFits(cr)).toBe(true);
+  expect(v2NoteFits(`${cr}\r가나다`)).toBe(false);
+  const crGot = await measure(page, cr.replace(/\r/g, "\n"));
+  rows.push({ case: "\\r 로 이은 4줄", chars: cr.length, ...crGot });
+  expect(crGot.lines).toBe(4);
+
   const out = path.join(process.cwd(), "test-results", "exam-report-v2-note");
   mkdirSync(out, { recursive: true });
   writeFileSync(path.join(out, "fill.json"), JSON.stringify(rows, null, 1));
@@ -94,4 +143,50 @@ test("한마디 판정과 실제 조판 — 보통 문장은 칸 폭 90% 안팎�
       )
       .join("\n"),
   );
+});
+
+test("받는 글자 전부(표 밖 포함)의 실제 폭이 판정의 폭 안이다", async ({
+  page,
+}) => {
+  await page.goto("/dev/exam-report-v2");
+  await page.evaluate(() => document.fonts.ready);
+  const chars: string[] = [];
+  for (let cp = 0x20; cp < 0x40000; cp++) {
+    if (cp >= 0xd800 && cp <= 0xdfff) continue;
+    const ch = String.fromCodePoint(cp);
+    if (v2NoteProblem(ch) === null) chars.push(ch);
+  }
+  expect(chars.length).toBeGreaterThan(100_000);
+  const widths = await page
+    .locator('[data-exam-report-page="V2"] .v2-note')
+    .first()
+    .evaluate((note, list) => {
+      const cs = getComputedStyle(note);
+      const ctx = document.createElement("canvas").getContext("2d")!;
+      ctx.font = `${cs.fontSize} ${cs.fontFamily}`;
+      const fs = parseFloat(cs.fontSize);
+      return list.map((ch) => ctx.measureText(ch).width / fs);
+    }, chars);
+  const over = chars
+    .map((ch, i) => ({
+      ch,
+      cp: ch.codePointAt(0)!.toString(16),
+      em: widths[i],
+      judged: noteCharEm(ch),
+    }))
+    .filter((r) => r.em > r.judged + 0.01);
+  console.log(
+    `받는 글자 ${chars.length}자 · 판정보다 넓은 글자 ${over.length}자`,
+    over.slice(0, 20),
+  );
+  const groups: Record<string, { n: number; max: number; sample: string }> = {};
+  for (const r of over) {
+    const key = String(r.judged);
+    const g = (groups[key] ??= { n: 0, max: 0, sample: "" });
+    g.n++;
+    g.max = Math.max(g.max, r.em);
+    if (g.sample.length < 40) g.sample += r.ch;
+  }
+  console.log(JSON.stringify(groups));
+  expect(over).toEqual([]);
 });
