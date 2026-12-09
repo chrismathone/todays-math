@@ -4,10 +4,13 @@
     npx tsx scripts/fonts/report-symbols/dump-policy.ts /tmp/policy.txt
     .venv/bin/python scripts/fonts/report-symbols/build.py <원본 글꼴 폴더> /tmp/policy.txt
 
-원본 글꼴 폴더에는 Noto 의 unhinted TTF 셋(OFL — github.com/notofonts/notofonts.github.io 의 fonts/<이름>/unhinted/ttf/)을 둔다:
-NotoSansSymbols2-Regular.ttf · NotoSansSymbols-Regular.ttf · NotoSansMath-Regular.ttf.
+원본 글꼴 폴더에는 OFL 글꼴 넷을 둔다:
+- Noto 의 unhinted TTF 셋(github.com/notofonts/notofonts.github.io 의 fonts/<이름>/unhinted/ttf/):
+  NotoSansSymbols2-Regular.ttf · NotoSansSymbols-Regular.ttf · NotoSansMath-Regular.ttf
+- NotoSansKR-VF.ttf — github.com/google/fonts 의 ofl/notosanskr/NotoSansKR[wght].ttf 를 이 이름으로
 
-글자 규칙(policy)이 받는 글자 가운데 Pretendard 에 없는 것을 Symbols 2 → Symbols → Math 차례로 골라 한 글꼴로 합친다.
+글자 규칙(policy)이 받는 글자 가운데 Pretendard 에 없는 것을 Noto Sans KR(동그라미 · 괄호 글자만) → Symbols 2 → Symbols → Math
+차례로 골라 한 글꼴로 합친다.
 - public/fonts/ReportSymbols-subset.woff2 (family «Report Symbols»)
 - src/lib/examReport/v2NoteGlyphs.data.ts (Pretendard · 기호 글꼴의 받는 글자 범위 · 1.5em 보다 넓은 글자)
 """
@@ -18,9 +21,33 @@ import sys
 from fontTools import subset
 from fontTools.merge import Merger
 from fontTools.ttLib import TTFont
+from fontTools.varLib import instancer
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../.."))
-SOURCES = ["NotoSansSymbols2", "NotoSansSymbols", "NotoSansMath"]
+# 동그라미 · 괄호 글자(㉠ ① ⑴ ㈀ ⒜ ❶ — 원장님들이 한마디에 흔히 쓴다, 2026-12-09)는 한글 글꼴 모양으로 맞추려고
+# Noto Sans KR 을 먼저 고른다 — 이 범위만. 한자를 두른 것(㈠ ㊀ …)은 넣지 않는다.
+ENCLOSED = [
+    (0x2460, 0x24FF),  # Enclosed Alphanumerics
+    (0x2776, 0x2793),  # Dingbat 동그라미 숫자
+    (0x3200, 0x321E),  # 괄호 한글
+    (0x3248, 0x324F),  # 검은 네모 안 동그라미 숫자
+    (0x3251, 0x325F),  # 동그라미 숫자 21 ~ 35
+    (0x3260, 0x327F),  # 동그라미 한글
+    (0x32B1, 0x32BF),  # 동그라미 숫자 36 ~ 50
+]
+
+
+def enclosed(c):
+    return any(a <= c <= b for a, b in ENCLOSED)
+
+
+# (파일 이름, 고를 글자의 조건) — 차례대로 고른다. 가변 글꼴은 굵기 400 으로 굳혀서 쓴다.
+SOURCES = [
+    ("NotoSansKR-VF", enclosed),
+    ("NotoSansSymbols2-Regular", None),
+    ("NotoSansSymbols-Regular", None),
+    ("NotoSansMath-Regular", None),
+]
 
 
 def ranges(codes):
@@ -40,11 +67,17 @@ def main(src_dir, policy_path):
     parts, wide = [], {}
     tmp = os.path.join(os.path.dirname(os.path.abspath(policy_path)), "report-symbols-parts")
     os.makedirs(tmp, exist_ok=True)
-    for name in SOURCES:
-        path = os.path.join(src_dir, f"{name}-Regular.ttf")
+    for name, only in SOURCES:
+        path = os.path.join(src_dir, f"{name}.ttf")
         font = TTFont(path)
+        if "fvar" in font:
+            font = instancer.instantiateVariableFont(font, {"wght": 400})
+            path = os.path.join(tmp, f"{name}-400.ttf")
+            font.save(path)
         cmap, upm = font.getBestCmap(), font["head"].unitsPerEm
-        mine = sorted(c for c in policy if c in cmap and c not in taken)
+        mine = sorted(
+            c for c in policy if c in cmap and c not in taken and (only is None or only(c))
+        )
         taken |= set(mine)
         for c in mine:
             em = font["hmtx"][cmap[c]][0] / upm
@@ -55,7 +88,7 @@ def main(src_dir, policy_path):
         opt.name_IDs = ["*"]
         opt.notdef_outline = True
         opt.hinting = False
-        opt.drop_tables += ["MATH", "GSUB", "GPOS", "GDEF", "vhea", "vmtx"]
+        opt.drop_tables += ["MATH", "GSUB", "GPOS", "GDEF", "vhea", "vmtx", "STAT", "HVAR", "MVAR"]
         part = TTFont(path)
         sub = subset.Subsetter(opt)
         sub.populate(unicodes=mine)

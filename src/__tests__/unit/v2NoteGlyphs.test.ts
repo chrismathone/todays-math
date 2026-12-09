@@ -34,6 +34,21 @@ describe("성적표 v2 한마디 — 실은 글꼴의 글리프", () => {
     expect(accepted).toBeGreaterThan(18_000);
   });
 
+  it("동그라미 · 괄호 글자 묶음(㉠ ① ⑴ ㈀ ⒜ ❶ …)은 한자를 두른 것만 빼고 받는다", () => {
+    const blocks: [number, number][] = [
+      [0x2460, 0x24ff],
+      [0x2776, 0x2793],
+      [0x3200, 0x321e],
+      [0x3260, 0x327f],
+    ];
+    const refused: string[] = [];
+    for (const [a, b] of blocks)
+      for (let cp = a; cp <= b; cp++)
+        if (v2NoteProblem(String.fromCodePoint(cp)) !== null)
+          refused.push(String.fromCodePoint(cp));
+    expect(refused).toEqual([]);
+  });
+
   it("범위 표는 «글자 규칙 ∩ 글꼴 cmap» 그대로다 — 글꼴을 바꾸면 만드는 도구를 다시 돌린다", () => {
     const wrong: string[] = [];
     for (let cp = 0x20; cp <= 0x10ffff; cp++) {
@@ -53,7 +68,7 @@ describe("성적표 v2 한마디 — 실은 글꼴의 글리프", () => {
   });
 
   it("원장님이 이름으로 집은 기호는 실은 글꼴로 찍힌다 · 기호 글꼴의 글자는 1.5em 이상으로 센다", () => {
-    for (const ch of "♥✔☺❤★♪☀☁☂☎♠♣♦✿❀✗✘⇒∠∴∵⊥∥≡") {
+    for (const ch of "♥✔☺❤★♪☀☁☂☎♠♣♦✿❀✗✘⇒∠∴∵⊥∥≡㉠㉡㉢①②③⑴⑵㈀⒜❶➊㉑㊱") {
       expect(v2NoteProblem(ch), ch).toBeNull();
       expect(noteGlyphFont(ch.codePointAt(0)!), ch).not.toBeNull();
     }

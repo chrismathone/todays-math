@@ -1,3 +1,7 @@
+Report Symbols — 아래 OFL 글꼴들의 부분 집합을 합친 것(scripts/fonts/report-symbols/build.py).
+Noto Sans Symbols 2 · Noto Sans Symbols · Noto Sans Math: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/symbols)
+Noto Sans KR: Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'
+
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/symbols)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

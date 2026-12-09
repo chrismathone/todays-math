@@ -8,6 +8,9 @@ import { defineConfig } from "@playwright/test";
  *
  * 잰 표는 `test-results/exam-report-v2-note/fill.json`.
  */
+/** 다른 워크트리의 개발 서버가 3472 를 쥐고 있으면 그 서버의 글꼴 · 출입 규칙으로 재게 된다 — 그때는 포트를 바꾼다. */
+const port = process.env.EXAM_REPORT_NOTE_PORT ?? "3472";
+
 export default defineConfig({
   testDir: ".",
   testMatch: "*.spec.ts",
@@ -15,11 +18,11 @@ export default defineConfig({
   timeout: 300_000,
   reporter: "list",
   outputDir: "../../test-results/exam-report-v2-note/runs",
-  use: { baseURL: "http://localhost:3472", headless: true },
+  use: { baseURL: `http://localhost:${port}`, headless: true },
   webServer: {
-    command: "npx next dev --port 3472",
+    command: `npx next dev --port ${port}`,
     cwd: "../..",
-    url: "http://localhost:3472/dev/exam-report-v2",
+    url: `http://localhost:${port}/dev/exam-report-v2`,
     reuseExistingServer: true,
     timeout: 240_000,
     // 워크트리에는 .env 가 없다 — 로그인 설정 경고(개발 오버레이)를 막는 시험용 값.

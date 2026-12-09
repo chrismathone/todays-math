@@ -11,7 +11,7 @@ import { noteGlyphFont } from "../../src/lib/examReport/v2NoteGlyphs";
 import { V2_FULL_NOTE } from "../../src/lib/examReport/v2/fixtures";
 
 /** 받는 글 기호 표본 — 그림 글자 성질이 있는 기본 평면 기호 + 흔한 글 기호. */
-const SYMBOLS_SAMPLE = "♥♡✔✓☺★☆♪♬☀☁☂☎✿❀♠♣♦✗✘⇒↔⛴❤✂∠∴∵";
+const SYMBOLS_SAMPLE = "♥♡✔✓☺★☆♪♬☀☁☂☎✿❀♠♣♦✗✘⇒↔⛴❤✂∠∴∵㉠㉡①②⑴⑵㈀⒜❶";
 
 /** 그림 글자 성질이 있는데 받는 글자 전부 + 기호 글꼴(Report Symbols)이 찍는 글자 전부 + 흔한 글 기호 — 줄 높이 · 컬러 이모지 여부를 하나씩 잰다. */
 function acceptedSymbols() {
@@ -124,6 +124,13 @@ test("한마디 판정과 실제 조판 — 보통 문장은 칸 폭 90% 안팎�
     "⛴",
     "❤",
     "∠",
+    "㉠",
+    "①",
+    "②",
+    "⑴",
+    "㈀",
+    "⒜",
+    "❶",
   ])
     for (const spaced of [false, true]) {
       const text = widest(ch, spaced);

@@ -44,7 +44,7 @@ test("서버 PDF — 한마디의 ✔ ☺ ❤ 가 실은 글꼴로 찍히고 다
       "--require",
       "./e2e/exam-report-v2-note/server-only-stub.cjs",
       "e2e/exam-report-v2-note/symbols-pdf.ts",
-      "http://localhost:3472",
+      test.info().project.use.baseURL!,
       file,
       note,
     ],
