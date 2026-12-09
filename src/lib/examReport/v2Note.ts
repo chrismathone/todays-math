@@ -20,6 +20,8 @@ export const V2_NOTE_TOO_LONG = "한마디를 4줄 안으로 줄여 주세요.";
 export const V2_NOTE_PICTOGRAPH = "한마디에는 컬러 이모지를 쓸 수 없습니다";
 export const V2_NOTE_UNSUPPORTED =
   "한마디에 지면에 찍을 수 없는 글자가 있습니다";
+/** 컬러 이모지와 찍을 수 없는 글자가 함께 있을 때의 머리 — 뒤에 « — 컬러 이모지: 😀 / 찍을 수 없는 글자: 漢» 이 붙는다. */
+export const V2_NOTE_MIXED = "한마디에 쓸 수 없는 글자가 있습니다";
 /** 문구에 짚어 주는 막힌 글자 수 — 더 있으면 «외 N자». */
 export const V2_NOTE_SHOWN_CHARS = 3;
 
@@ -292,18 +294,25 @@ export function v2NoteLines(note: string) {
 }
 
 export type V2NoteCheck = {
-  kind: "pictograph" | "unsupported" | "tooLong";
-  /** 막힌 글자(겹친 것은 한 번 · 나온 차례) — 보이지 않는 글자는 «U+200D» 처럼 부호로. 4줄 넘김은 빈 목록. */
-  chars: string[];
+  /** 막힌 까닭 — 컬러 이모지와 찍을 수 없는 글자가 함께 있으면 `mixed`(한 번에 둘 다 짚는다). */
+  kind: "pictograph" | "unsupported" | "mixed" | "tooLong";
+  /** 컬러 이모지로 막힌 것(겹친 것은 한 번 · 나온 차례) — 이모지 묶음째(👨‍👩‍👧 · 1️⃣ · 🇰🇷). */
+  pictographs: string[];
+  /** 찍을 수 없어 막힌 글자 — 보이지 않는 글자(ZWJ 홀로 · 방향 표지 · 제어 · 결합 부호 · 짝 없는 대리)는 «U+200D» 처럼 부호로. */
+  unsupported: string[];
   /** 작업실 화면 · 서버 422 가 같이 쓰는 문구. */
   message: string;
 };
 
 /** 화면에서 안 보이거나 앞 글자에 붙는 글자 — 제어 · 서식(ZWJ · 방향 표지) · 결합 부호 · 사용자 정의 · 미할당 · 대리 · 공백류. */
 const INVISIBLE = /[\p{Cc}\p{Cf}\p{Co}\p{Cn}\p{Cs}\p{M}\p{Z}]/u;
-/** 그 자체로 그림이 보이는 이모지 글자 — 이것이 든 글자 묶음은 묶음째 보인다(👨‍👩‍👧 · 1️⃣ · 🇰🇷). */
+/** 그 자체로 그림이 보이는 이모지 글자. */
 const VISIBLE_EMOJI =
   /[\p{Extended_Pictographic}\p{Emoji_Presentation}\p{Regional_Indicator}]/u;
+/** 이모지 묶음을 잇거나 꾸미는 글자 — 보이는 이모지 · 키캡과 한 묶음일 때만 이모지의 일부로 센다(홀로면 «찍을 수 없는 글자»). */
+const EMOJI_GLUE = /[\u200D\uFE0F\u20E3\p{Emoji_Modifier}]/u;
+/** 키캡 — 저장 전 맞춤이 `1` 뒤의 U+FE0F 를 떼어 `1⃣` 이 되므로 짚을 때는 1️⃣ 로 되붙인다. */
+const KEYCAP = /^([0-9#*])\uFE0F?\u20E3$/u;
 const codeLabel = (ch: string) =>
   `U+${ch.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0")}`;
 const graphemes = (text: string): string[] =>
@@ -313,36 +322,92 @@ const graphemes = (text: string): string[] =>
         (part) => part.segment,
       )
     : [...text];
+const listOf = (labels: string[]) => {
+  const head = labels.slice(0, V2_NOTE_SHOWN_CHARS).join(" · ");
+  const rest = labels.length - V2_NOTE_SHOWN_CHARS;
+  return rest > 0 ? `${head} 외 ${rest}자` : head;
+};
+const pushOnce = (list: string[], label: string) => {
+  if (!list.includes(label)) list.push(label);
+};
 
-/** 한마디를 칸에 실을 수 없는 까닭과 막힌 글자 — 실을 수 있으면 null. 지면 · 작업실 · 서버가 같이 쓴다. */
+/**
+ * 한마디를 칸에 실을 수 없는 까닭과 막힌 글자 — 실을 수 있으면 null. 지면 · 작업실 · 서버가 같이 쓴다.
+ * 받을지 막을지는 글자 하나하나(`accepted`)로 정한다 — 묶음(grapheme)은 «어떻게 짚어 보이나»에만 쓴다.
+ */
 export function v2NoteCheck(note: string): V2NoteCheck | null {
   const text = normalizeExamReportNote(note);
-  let kind: "pictograph" | "unsupported" | null = null;
-  const chars: string[] = [];
+  const pictographs: string[] = [];
+  const unsupported: string[] = [];
+  let first: "pictograph" | "unsupported" | null = null;
   for (const cluster of graphemes(text)) {
-    const blocked = [...cluster].filter(
+    const points = [...cluster];
+    const blocked = points.filter(
       (ch) => ch !== "\n" && ch !== "\t" && !accepted(ch),
     );
     if (blocked.length === 0) continue;
-    const pictograph = blocked.some(isPictograph);
-    // 까닭은 처음 막힌 글자의 것 하나 — 그 까닭의 글자만 모은다(고치면 다음 까닭이 보인다).
-    kind ??= pictograph ? "pictograph" : "unsupported";
-    if ((kind === "pictograph") !== pictograph) continue;
-    const shown = VISIBLE_EMOJI.test(cluster)
-      ? [cluster]
-      : blocked.map((ch) => (INVISIBLE.test(ch) ? codeLabel(ch) : ch));
-    for (const label of shown) if (!chars.includes(label)) chars.push(label);
+    const keycap = KEYCAP.test(cluster);
+    // 이 묶음이 컬러 이모지로 막혔나 — 막힌 글자 가운데 보이는 이모지가 있거나 키캡이다.
+    const emoji =
+      keycap ||
+      blocked.some((ch) => isPictograph(ch) && VISIBLE_EMOJI.test(ch));
+    const isEmojiPart = (ch: string) =>
+      emoji &&
+      isPictograph(ch) &&
+      (VISIBLE_EMOJI.test(ch) || EMOJI_GLUE.test(ch));
+    for (const ch of blocked) {
+      if (isEmojiPart(ch)) continue;
+      first ??= "unsupported";
+      pushOnce(unsupported, INVISIBLE.test(ch) ? codeLabel(ch) : ch);
+    }
+    if (emoji) {
+      first ??= "pictograph";
+      // 묶음에서 제 까닭이 아닌 막힌 글자(한자 · 결합 부호 · 대리 …)는 빼고, 앞뒤에 남은 ZWJ 는 걷는다.
+      const label = keycap
+        ? cluster.replace(KEYCAP, "$1\uFE0F\u20E3")
+        : points
+            .filter((ch) => accepted(ch) || isEmojiPart(ch))
+            .join("")
+            .replace(/^\u200D+|\u200D+$/gu, "");
+      pushOnce(pictographs, label);
+    }
   }
-  if (kind) {
-    const head = chars.slice(0, V2_NOTE_SHOWN_CHARS).join(" · ");
-    const rest = chars.length - V2_NOTE_SHOWN_CHARS;
-    const list = rest > 0 ? `${head} 외 ${rest}자` : head;
-    const prefix =
-      kind === "pictograph" ? V2_NOTE_PICTOGRAPH : V2_NOTE_UNSUPPORTED;
-    return { kind, chars, message: `${prefix}: ${list}` };
+  if (first) {
+    const both = pictographs.length > 0 && unsupported.length > 0;
+    if (!both)
+      return pictographs.length > 0
+        ? {
+            kind: "pictograph",
+            pictographs,
+            unsupported,
+            message: `${V2_NOTE_PICTOGRAPH}: ${listOf(pictographs)}`,
+          }
+        : {
+            kind: "unsupported",
+            pictographs,
+            unsupported,
+            message: `${V2_NOTE_UNSUPPORTED}: ${listOf(unsupported)}`,
+          };
+    // 두 까닭이 섞이면 한 번에 둘 다 — 먼저 나온 까닭부터.
+    const parts = [
+      `컬러 이모지: ${listOf(pictographs)}`,
+      `찍을 수 없는 글자: ${listOf(unsupported)}`,
+    ];
+    if (first === "unsupported") parts.reverse();
+    return {
+      kind: "mixed",
+      pictographs,
+      unsupported,
+      message: `${V2_NOTE_MIXED} — ${parts.join(" / ")}`,
+    };
   }
   return v2NoteLines(text) > V2_NOTE_MAX_LINES
-    ? { kind: "tooLong", chars: [], message: V2_NOTE_TOO_LONG }
+    ? {
+        kind: "tooLong",
+        pictographs,
+        unsupported,
+        message: V2_NOTE_TOO_LONG,
+      }
     : null;
 }
 

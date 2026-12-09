@@ -28,6 +28,7 @@ import {
 import {
   V2_NOTE_MAX_LINES,
   V2_NOTE_LINE_EM,
+  V2_NOTE_MIXED,
   V2_NOTE_PICTOGRAPH,
   V2_NOTE_TOO_LONG,
   V2_NOTE_UNSUPPORTED,
@@ -38,7 +39,9 @@ import {
   v2NoteCheck,
   v2NoteProblem,
   v2NoteLines,
+  v2NotePolicyAllows,
 } from "@/lib/examReport/v2Note";
+import { noteGlyphFont } from "@/lib/examReport/v2NoteGlyphs";
 
 vi.mock("puppeteer-core", () => ({
   default: {
@@ -360,15 +363,13 @@ describe("성적표 v2 — 한마디는 1쪽 고정 칸(원장님 2026-12-09)", 
     expect(noteCharEm("‱")).toBe(2);
     expect(noteCharEm("㎯")).toBe(3);
     expect(noteCharEm("⸻")).toBe(3);
-    // 컬러 이모지 — 그림 표시 · 보조 평면 · 국기 · 피부색 · 홀로 선 VS16 · 손과 사람 글자 · ZWJ 연쇄 · 키캡.
+    // 컬러 이모지 — 그림 표시 · 보조 평면 · 국기 · 피부색 · 손과 사람 글자 · ZWJ 연쇄 · 키캡.
     for (const t of [
       "😀",
       "잘했어요 👍",
       "🇰🇷",
-      "\uFE0F",
       "⭐\uFE0F",
       "✌\uFE0F",
-      "♥\u200D♥",
       "❤\u200D🔥",
       "1\uFE0F\u20E3",
       "✌🏽",
@@ -394,6 +395,10 @@ describe("성적표 v2 — 한마디는 1쪽 고정 칸(원장님 2026-12-09)", 
       "ℹ",
       "\u200E",
       "\uFE0E",
+      // 이모지 없이 홀로 선 VS16 · ZWJ 는 막는 것은 같고, 짚을 때는 «찍을 수 없는 글자»(U+ 부호)다.
+      "\uFE0F",
+      "잘했\u200D어요",
+      "♥\u200D♥",
     ])
       expect(v2NoteCheck(t)?.kind, t).toBe("unsupported");
     // 흔한 글 기호 · 가나 · 그리스 · 키릴 · 수학 기호는 받는다.
@@ -421,34 +426,137 @@ describe("성적표 v2 — 한마디는 1쪽 고정 칸(원장님 2026-12-09)", 
     );
     expect(v2NoteProblem("잘했어요 😀")).toBe(`${V2_NOTE_PICTOGRAPH}: 😀`);
     // 같은 글자 반복은 한 번만.
-    expect(v2NoteCheck("漢 漢 漢 字 漢")?.chars).toEqual(["漢", "字"]);
+    expect(v2NoteCheck("漢 漢 漢 字 漢")?.unsupported).toEqual(["漢", "字"]);
     expect(v2NoteProblem("😀😀👍😀")).toBe(`${V2_NOTE_PICTOGRAPH}: 😀 · 👍`);
     // 많으면 앞 3개 + 외 N자.
     expect(v2NoteProblem("一二三四五 一")).toBe(
       `${V2_NOTE_UNSUPPORTED}: 一 · 二 · 三 외 2자`,
     );
-    // ZWJ · 방향 표지 · 제어 문자 · 결합 부호는 부호로.
+    // ZWJ 홀로 · 방향 표지 · 제어 문자 · 결합 부호 · 짝 없는 대리는 부호로 — 이모지가 아니라 찍을 수 없는 글자다.
     expect(v2NoteProblem("잘했\u200D어요")).toBe(
-      `${V2_NOTE_PICTOGRAPH}: U+200D`,
+      `${V2_NOTE_UNSUPPORTED}: U+200D`,
     );
     expect(v2NoteProblem("가\u200E나\u0007")).toBe(
       `${V2_NOTE_UNSUPPORTED}: U+200E · U+0007`,
     );
-    expect(v2NoteCheck("a\u0301\u0301")?.chars).toEqual(["U+0301"]);
-    // 이모지 ZWJ 연쇄 · 국기는 묶음째 보인다. 키캡은 저장 전 맞춤이 1 뒤의 U+FE0F 를 떼어 «1 + U+20E3» 이 남는다.
-    expect(v2NoteCheck("👨\u200D👩\u200D👧 1\uFE0F\u20E3 🇰🇷")?.chars).toEqual([
-      "👨\u200D👩\u200D👧",
-      "U+20E3",
-      "🇰🇷",
+    expect(v2NoteCheck("a\u0301\u0301")?.unsupported).toEqual(["U+0301"]);
+    expect(v2NoteCheck("가\uD800나\uDC00")?.unsupported).toEqual([
+      "U+D800",
+      "U+DC00",
     ]);
-    // 까닭은 처음 막힌 글자의 것 — 그 까닭의 글자만 짚는다.
-    expect(v2NoteProblem("漢 😀 字")).toBe(`${V2_NOTE_UNSUPPORTED}: 漢 · 字`);
+    // 이모지 ZWJ 연쇄 · 키캡 · 국기는 묶음째 보인다 — 키캡은 맞춤이 뗀 U+FE0F 를 되붙여 1️⃣ 로.
+    expect(
+      v2NoteCheck("👨\u200D👩\u200D👧 1\uFE0F\u20E3 #\uFE0F\u20E3 🇰🇷"),
+    ).toMatchObject({
+      kind: "pictograph",
+      pictographs: [
+        "👨\u200D👩\u200D👧",
+        "1\uFE0F\u20E3",
+        "#\uFE0F\u20E3",
+        "🇰🇷",
+      ],
+      unsupported: [],
+    });
+    expect(v2NoteProblem("잘했어요 1\uFE0F\u20E3")).toBe(
+      `${V2_NOTE_PICTOGRAPH}: 1\uFE0F\u20E3`,
+    );
+    // 이모지 묶음에 붙은 한자 · 결합 부호 · 대리는 제 까닭(찍을 수 없는 글자)으로 — 이모지는 그것을 뺀 꼴로 보인다.
+    expect(v2NoteCheck("\u200D👨")).toMatchObject({
+      kind: "mixed",
+      pictographs: ["👨"],
+      unsupported: ["U+200D"],
+    });
+    expect(v2NoteCheck("😀\u0308")).toMatchObject({
+      kind: "mixed",
+      pictographs: ["😀"],
+      unsupported: ["U+0308"],
+    });
+    expect(v2NoteCheck("\uD800🏻")).toMatchObject({
+      pictographs: ["🏻"],
+      unsupported: ["U+D800"],
+    });
+    expect(v2NoteCheck("Ω\u0308\uFE0F")).toMatchObject({
+      kind: "unsupported",
+      unsupported: ["U+0308", "U+FE0F"],
+    });
+    // 두 까닭이 섞이면 한 번에 둘 다 — 먼저 나온 까닭부터.
+    expect(v2NoteProblem("漢 😀 字")).toBe(
+      `${V2_NOTE_MIXED} — 찍을 수 없는 글자: 漢 · 字 / 컬러 이모지: 😀`,
+    );
+    expect(v2NoteProblem("😀 漢 👍 字 🎉 一 🌈")).toBe(
+      `${V2_NOTE_MIXED} — 컬러 이모지: 😀 · 👍 · 🎉 외 1자 / 찍을 수 없는 글자: 漢 · 字 · 一`,
+    );
     // 4줄 넘김 문구는 그대로.
     expect(v2NoteCheck("하나\n둘\n셋\n넷\n다섯")).toEqual({
       kind: "tooLong",
-      chars: [],
+      pictographs: [],
+      unsupported: [],
       message: "한마디를 4줄 안으로 줄여 주세요.",
     });
+  });
+
+  it("짚는 꼴을 바꿔도 받을지 막을지는 옛 판정(글자 하나하나 · 처음 막힌 글자)과 같다 — 무작위 대조", () => {
+    // 옛 판정: 글자마다 «컬러 이모지 · 찍을 수 없는 글자»를 보고, 다 받으면 4줄 판정.
+    const oldBlocked = (note: string) => {
+      const text = normalizeExamReportNote(note);
+      for (const ch of text) {
+        if (ch === "\n" || ch === "\t") continue;
+        if (
+          !v2NotePolicyAllows(ch) ||
+          noteGlyphFont(ch.codePointAt(0)!) === null
+        )
+          return true;
+      }
+      return v2NoteLines(text) > 4;
+    };
+    const pool = [
+      ..."가나漢字aΩé ",
+      "\u1100",
+      "\u1161",
+      "😀",
+      "👨",
+      "🏻",
+      "🇰",
+      "🇷",
+      "❤",
+      "⭐",
+      "♥",
+      "1",
+      "#",
+      "\u20E3",
+      "\u200D",
+      "\uFE0F",
+      "\uFE0E",
+      "\u0301",
+      "\u0308",
+      "\u0007",
+      "\u200E",
+      "\uE000",
+      "\uD800",
+      "\uDC00",
+      "\u3000",
+      "\n",
+      "㉠",
+      "⚧",
+    ];
+    let seed = 20261209;
+    const rand = (n: number) => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return seed % n;
+    };
+    for (let i = 0; i < 20000; i++) {
+      const t = Array.from(
+        { length: 1 + rand(6) },
+        () => pool[rand(pool.length)],
+      ).join("");
+      const check = v2NoteCheck(t);
+      expect(check !== null, JSON.stringify(t)).toBe(oldBlocked(t));
+      if (check && check.kind !== "tooLong")
+        expect(
+          check.pictographs.length + check.unsupported.length,
+          JSON.stringify(t),
+        ).toBeGreaterThan(0);
+    }
   });
 
   it("받는 기호 바로 뒤의 표시 표지(U+FE0F · U+FE0E)는 떼어 글 기호로 받는다 — 폰 · Mac 이모지 창의 ❤️ ✔️", () => {

@@ -430,6 +430,10 @@ describe("실제 성적표 H3 화면", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(
       "한마디에 지면에 찍을 수 없는 글자가 있습니다: 漢 · 字",
     );
+    fireEvent.change(input, { target: { value: "잘했어요 👍 漢" } });
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "한마디에 쓸 수 없는 글자가 있습니다 — 컬러 이모지: 👍 / 찍을 수 없는 글자: 漢",
+    );
     expect(confirm).toBeDisabled();
   });
   it("기존 M1을 요약으로 열고 같은 설정 적용은 확정을 보존하며 변경할 때만 S1을 전송한다", async () => {
