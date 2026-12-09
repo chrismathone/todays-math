@@ -969,7 +969,7 @@ def _bar_chart_book(spec: Mapping[str, Any], values, compact: bool = False) -> s
         plot_w = width - left - right_w - 8
     slot = plot_w / n
     # 혼자 쓰는 그래프도 이름이 칸보다 넓으면 띄어쓰기에서 접는다(«박 터뜨리기» 가 «종목» 에 붙었다).
-    item_lines = [lines if len(lines) == 1 or _label_w_max(" ".join(lines), item_fs) > slot - 6
+    item_lines = [lines if len(lines) == 1 or _label_w_max(" ".join(lines), item_fs) > slot - 12
                   else [" ".join(lines)] for lines in item_lines]
     bw = min(slot * 0.55, 34.0)
     parts: list[str] = []
