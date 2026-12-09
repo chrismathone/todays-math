@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { textbookConceptIntegrationSchema } from "./textbookConcept.contract";
+import { textbookThemeSchema } from "./textbookQuickCreateLayout.contract";
 import { textbookRenderedConceptFigureSchema } from "./textbookConceptFormats.contract";
 import {
   textbookDialoguePresentationSchema,
@@ -214,6 +215,8 @@ export const textbookConfigSchema = z
     videoPolicy: z.enum(["required", "optional"]),
     // Absence means closed. An explicit assignment and this policy are both required by the QR reader.
     studentSolutionPolicy: z.enum(["never", "assigned"]).optional(),
+    /** 사용자 지면 색(교재 만들기 «구성 확인»). 없으면 지금 색. */
+    theme: textbookThemeSchema.optional(),
   })
   .superRefine((config, ctx) => {
     if (config.volume > config.volumeCount)

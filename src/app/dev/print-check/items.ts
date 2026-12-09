@@ -83,6 +83,22 @@ export const SPECIMEN_ITEM_IDS = [
 
 export const ITEMS: PrintCheckItem[] = [
   {
+    id: "elem-place-value-marks-20261209",
+    title: "초등 수 모형 자리 맞춤 · 세로셈 받아올림/받아내림 (엔진 1차)",
+    changed:
+      'base10 에 align:"place"(공통 열 · 자리 머리 · 천 모형 · 묶어 바꾸기 고리와 화살표 · 두 장면 · 새 모형 강조), columnOp 에 heads · marks(작은 수 · 빈 네모 · 빗금)가 생겼다. 옛 spec 의 지면은 바이트가 같다.',
+    look: "초3 1-1 그림 9장(엔진 미리보기 e3/figures/engine-preview)을 개념서 · 칠판 · 흑백으로 A4 100% 출력한다. 제안: 일 모형(약 0.5mm)이 뭉개지지 않는지, 고리 · 빗금 · 작은 받아올림 수가 강조색(흑백에서는 회색)으로 숫자와 구별되는지, 점선 모형 · 점선 상자의 점선이 끊겨 보이는지, 천 모형의 세 면이 갈리는지, 받아내림 «10» 두 개가 붙어 읽히지 않는지 본다.",
+    lookFromSource: false,
+    evidence: [
+      "scripts/figure/elementary.py",
+      "scripts/figure/test_elem_place_value.py",
+      "src/__tests__/unit/figurePlaceValueMarks.test.ts",
+    ],
+    needs: "초3 1-1 개념 원고에 spec 이 들어간 뒤의 교재 출력본",
+    status: "대기",
+    changedOn: "2026-12-09",
+  },
+  {
     id: "textbook-concept-figures-20261208",
     title: "교재 개념 그림 — 개념서 · 칠판 · 사용자 색 · 흑백 인쇄",
     changed:
@@ -4414,6 +4430,73 @@ export const ITEMS: PrintCheckItem[] = [
     evidence: ["src/lib/textbook/render/blocks/conceptBook.ts"],
     needs: "30까지 들어 있는 체 그림과 캡션이 있는 중1 개념서형 지면.",
     status: "대기",
+    changedOn: "2026-12-08",
+  },
+  {
+    id: "textbook-theme-user-colors-20261208",
+    title: "교재 제작 — 사용자 지면 색(«구성 확인»의 색 · 칸마다 고르기)",
+    changed:
+      "교재 만들기 «2 구성 확인»에서 고른 색을 교재에 저장하고(`config.theme`) 지면 CSS 변수로 덮는다 — 강조(번호 · 머리) · 첫째 학생 말풍선 · " +
+      "둘째 학생 말풍선 · 선생님 말풍선 · 칠판 · 개념 상자 여섯 칸. 박혀 있던 블록 색은 변수가 되었고 기본값은 지금 색이다(고르지 않은 교재는 바이트가 같다). " +
+      "글자와의 대비가 4.5:1 미만인 색은 화면과 서버가 둘 다 거절한다(칠판은 분필 글자 #f4f2e8 에 대어 잰다). 표지는 색을 따르지 않는다.",
+    look:
+      "(제안) «바다»와 «칸마다 고르기»로 여섯 칸을 다 바꾼 교재 한 권: ① 번호 · 머리 · 개념 상자 왼쪽 선이 고른 강조색인가 ② 세 말풍선이 고른 색으로 서로 구별되는가 " +
+      "③ 칠판 바탕이 고른 색이고 분필 글자 · 수식 · 분수선이 읽히는가 ④ 개념 상자 바탕이 고른 색인가 ⑤ 쪽 나눔이 같은 범위 기본색 교재와 같은가. " +
+      "불합격: 기본 초록이 섞여 남은 곳이 있다 · 연한 바탕이 종이에서 사라져 상자 경계가 안 보인다 · 칠판 글자가 뭉갠다.",
+    lookFromSource: false,
+    evidence: [
+      "src/lib/textbook/render/theme.ts(TEXTBOOK_THEME_CSS · textbookThemeVariables)",
+      "src/lib/textbook/render/blocks/dialogueCss.ts · contentCss.ts · html.ts(.tb-definition)",
+      "src/contracts/textbookQuickCreateLayout.contract.ts(TEXTBOOK_THEME_PRESETS · 대비 검사)",
+      "src/__tests__/unit/textbookThemeRender.test.ts(Chromium — 변수 판과 박힌 판의 자리 · 색이 같다)",
+      "화면 lane-create-ui-book-ocean.png(저장소 밖 .qa-artifacts/dialogue)",
+    ],
+    scale: "색을 바꿔 만든 교재만(기본색 교재는 그대로)",
+    status: "대기",
+    needs:
+      "중1 1학기 «1. 소인수분해»를 «바다» + 칸마다 하나씩 바꿔 간편 생성 — 개념 설명(말풍선 셋 · 칠판) · 개념 정리 · 유형 문제가 든 학생용 PDF 3쪽을 컬러로.",
+    changedOn: "2026-12-08",
+  },
+  {
+    id: "textbook-theme-mono-20261208",
+    title: "교재 제작 — «흑백 인쇄» 색 묶음",
+    changed:
+      "«구성 확인»의 색 묶음 «흑백 인쇄»: 강조 #333333 · 첫째 학생 #eeeeee · 둘째 학생 #d9d9d9 · 선생님 #ffffff · 칠판 #333333 · 개념 상자 #f0f0f0. " +
+      "흑백 프린터에서 컬러 교재를 뽑을 때 옅은 색이 사라지거나 비슷하게 찍히는 것을 먼저 회색 단계로 갈라 둔다.",
+    look:
+      "(제안) 흑백 레이저로: ① 첫째(#eeeeee) · 둘째(#d9d9d9) 학생 말풍선이 구별되는가 ② 선생님 흰 말풍선의 테두리가 보이는가 ③ 칠판(#333333)의 분필 글자 · 수식이 읽히는가 " +
+      "④ 개념 상자 바탕(#f0f0f0)이 종이와 구별되는가. 불합격: 두 학생 말풍선이 같아 보인다 · 칠판이 얼룩 · 줄무늬로 찍힌다 · 개념 상자가 안 보인다.",
+    lookFromSource: false,
+    evidence: [
+      "src/contracts/textbookQuickCreateLayout.contract.ts(TEXTBOOK_THEME_PRESETS.mono)",
+      "src/__tests__/unit/textbookThemeRender.test.ts(흑백 묶음 — 블록마다 자리 · 높이가 기본색과 같다)",
+    ],
+    scale: "«흑백 인쇄»로 만든 교재만",
+    status: "대기",
+    needs:
+      "위와 같은 범위를 «흑백 인쇄»로 간편 생성 — 같은 3쪽을 흑백 레이저로.",
+    changedOn: "2026-12-08",
+  },
+  {
+    id: "textbook-component-order-20261208",
+    title: "교재 제작 — 구성 차례를 바꾼 교재",
+    changed:
+      "«구성 확인»에서 카드를 끌어(또는 «앞으로 · 뒤로») 묶음 안의 차례를 바꾸면 모든 소단원이 같은 차례로 조립된다(`componentOrder` — 책 앞 · 소단원 · 단원 끝 · 책 뒤). " +
+      "표지 · 목차는 고정 · 맨 앞, 단원 도입은 단원 머리 고정. «대화 읽기 확인»은 «개념 설명» 앞으로 못 간다. 학습 안내 · 목차도 바꾼 차례를 따른다. 저장된 교재는 차례를 지닌다.",
+    look:
+      "(제안) «유형·실전 문제»를 «개념 설명» 앞으로 옮긴 교재: ① 소단원마다 유형 문제가 개념 설명보다 먼저 나오는가 ② 목차의 쪽 번호가 실제 쪽과 맞는가 " +
+      "③ 학습 안내의 활동 차례가 바꾼 차례인가 ④ 단원 도입이 단원 맨 앞에 그대로 있는가. 불합격: 소단원 하나라도 옛 차례 · 목차 쪽 번호가 어긋남 · 빈 쪽이 생김.",
+    lookFromSource: false,
+    evidence: [
+      "src/lib/textbook/server/quickCreate/componentOrder.ts",
+      "src/contracts/textbookQuickCreateLayout.contract.ts(QUICK_CREATE_ORDER_RULES · normalizeComponentOrder)",
+      "src/__tests__/unit/textbookQuickCreateOrder.test.ts",
+      "화면 lane-create-ui-dragging.png(저장소 밖 .qa-artifacts/dialogue)",
+    ],
+    scale: "차례를 바꿔 만든 교재만(보내지 않으면 지금 차례)",
+    status: "대기",
+    needs:
+      "중1 1학기 «1. 소인수분해» 다섯 소단원을 «유형·실전 문제»를 맨 앞으로 옮겨 간편 생성 — 목차 1쪽과 소단원 둘의 첫 쪽을 컬러로.",
     changedOn: "2026-12-08",
   },
 ];

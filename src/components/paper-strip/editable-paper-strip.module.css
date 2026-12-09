@@ -25,11 +25,46 @@
 }
 
 .grid {
+  --strip-gap: 14px;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
-  gap: 14px;
+  gap: var(--strip-gap);
   min-width: 0;
   align-items: start;
+}
+
+/* 묶음: 무리는 격자에 자리를 차지하지 않는다(카드가 묶음을 넘어 흐른다). 머리는 첫 카드 위 줄 사이에 선다. */
+.group {
+  display: contents;
+}
+
+.grid[data-grouped="true"] {
+  row-gap: 30px;
+  padding-top: 22px;
+}
+
+.head {
+  position: absolute;
+  left: -1px;
+  bottom: calc(100% + 5px);
+  width: calc(
+    var(--strip-head-span, 1) * 100% + (var(--strip-head-span, 1) - 1) *
+      var(--strip-gap)
+  );
+  overflow: hidden;
+  color: var(--learn-muted);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* 넓힌 안내 카드는 옆 쪽 카드와 같은 높이다. */
+.card[data-wide="true"] .thumbnail {
+  aspect-ratio: auto;
+  height: var(--strip-thumb-height, auto);
 }
 
 .card {
@@ -157,6 +192,13 @@
   background: var(--learn-surface);
 }
 
+.asideInner {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
 @container paper-editor (min-width: 981px) {
   .split {
     /* The actual wrapped header and shell padding determine the available height. */
@@ -175,11 +217,49 @@
   }
 }
 
+/*
+ * 흐름: 왼쪽이 높이를 정하고, 오른쪽은 그 높이 안에서 화면을 따라온다. 크기 봉쇄로 오른쪽 내용이 줄 높이를
+ * 늘리지 않는다. 옆 메뉴가 있는 1280 화면(틀 안 942px 남짓)에서도 나란히 서도록 문턱이 «나누기»보다 낮다.
+ * 오른쪽 폭은 쓰는 쪽이 `--strip-aside` 로 정한다.
+ */
+@container paper-editor (min-width: 860px) {
+  .split[data-layout="flow"] {
+    grid-template-columns: minmax(0, 1fr) var(--strip-aside, clamp(360px, 32%, 720px));
+    height: auto;
+  }
+  .split[data-layout="flow"] > .work {
+    overflow: visible;
+  }
+  .split[data-layout="flow"] > .aside {
+    contain: size;
+    overflow: visible;
+    padding: 0;
+  }
+  .split[data-layout="flow"] .asideInner {
+    position: sticky;
+    top: 12px;
+    max-height: min(100%, calc(100dvh - 24px));
+    overflow: auto;
+    padding: 16px;
+    scrollbar-gutter: stable;
+  }
+}
+
 @container paper-editor (max-width: 980px) {
-  .split {
+  .split:not([data-layout="flow"]) {
     grid-template-columns: minmax(0, 1fr);
   }
-  .aside {
+  .split:not([data-layout="flow"]) > .aside {
+    border-left: 0;
+    border-top: 1px solid var(--learn-track);
+  }
+}
+
+@container paper-editor (max-width: 859px) {
+  .split[data-layout="flow"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .split[data-layout="flow"] > .aside {
     border-left: 0;
     border-top: 1px solid var(--learn-track);
   }

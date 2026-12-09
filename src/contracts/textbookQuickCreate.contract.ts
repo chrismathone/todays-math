@@ -5,6 +5,12 @@ import {
 } from "./textbook.contract";
 import { textbookTitleSchema } from "./textbookPrimitives.contract";
 import {
+  componentOrderIssue,
+  normalizeComponentOrder,
+  quickCreateComponentOrderSchema,
+  textbookThemeSchema,
+} from "./textbookQuickCreateLayout.contract";
+import {
   textbookConceptFormatSchema,
   type TextbookConceptFormat,
 } from "./textbookConceptFormats.contract";
@@ -138,6 +144,10 @@ const quickCreateRequestBase = textbookRequestSchema.extend({
   /** Target maximum per curriculum section, shared between enabled problem components. */
   problemCountPerUnit: z.number().int().min(1).max(30),
   includeConcepts: z.boolean(),
+  /** 구성 확인 화면의 차례(묶음 안에서만). 없으면 지금 조립 순서. */
+  componentOrder: quickCreateComponentOrderSchema.optional(),
+  /** 칸 여섯의 지면 색 — 교재 설정에 저장한다. 없으면 지금 색. */
+  theme: textbookThemeSchema.optional(),
   title: textbookTitleSchema
     .transform((title) => title.trim())
     .refine((title) => title.length > 0)
@@ -174,6 +184,18 @@ const formattedQuickCreateRequest = z
   })
   .superRefine((input, ctx) => {
     const components = effectiveQuickCreateComponents(input);
+    const orderIssue =
+      input.componentOrder &&
+      componentOrderIssue(
+        normalizeComponentOrder(input.componentOrder),
+        components,
+      );
+    if (orderIssue)
+      ctx.addIssue({
+        code: "custom",
+        path: ["componentOrder", "section"],
+        message: orderIssue,
+      });
     if (
       !Object.entries(components).some(
         ([key, enabled]) => key !== "cover" && enabled,

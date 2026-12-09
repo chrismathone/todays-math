@@ -7,6 +7,35 @@
 .intro {
   margin-bottom: 28px;
 }
+/* 단계 줄: 1 범위와 구성 · 2 구성 확인 · 3 조판(E안). 누르는 단추가 아니다. */
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--learn-muted);
+}
+.steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--learn-track);
+  border-radius: 8px;
+}
+.steps li span {
+  font-weight: 700;
+}
+.steps li[aria-current="step"] {
+  border-color: var(--learn-accent);
+  background: var(--learn-soft);
+  color: var(--learn-ink);
+  font-weight: 700;
+}
 .intro h2 {
   margin: 6px 0 12px;
   font-size: clamp(22px, 3vw, 30px);
