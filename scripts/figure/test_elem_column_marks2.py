@@ -61,3 +61,22 @@ class Marks2(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Order(unittest.TestCase):
+    """B1 — 곱하는 차례 «①②③» 를 칸 위에(자리 머리가 있으면 그 위에)."""
+
+    def test_order_above_heads(self):
+        svg = render(top="124", op="×", bottom="2", heads=3, lines=True, answer=3, order=3)
+        ys = {t: float(y) for y, t in re.findall(r'<text x="[\d.]+" y="([\d.]+)"[^>]*>([①②③백십일])</text>', svg)}
+        self.assertEqual(set(ys), set("①②③백십일"))
+        self.assertLess(ys["①"], ys["일"])                  # 차례가 머리 위
+        xs = {t: float(x) for x, t in re.findall(r'<text x="([\d.]+)"[^>]*>([①②③백십일])</text>', svg)}
+        self.assertEqual(xs["①"], xs["일"])
+        self.assertEqual(xs["③"], xs["백"])
+
+    def test_order_without_heads_and_rejects(self):
+        svg = render(top="41", op="×", bottom="2", lines=True, order=2)
+        self.assertIn(">②</text>", svg)
+        with self.assertRaises(ValueError):
+            render(top="41", op="×", bottom="2", order=5)

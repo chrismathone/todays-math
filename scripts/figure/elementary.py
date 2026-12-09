@@ -99,7 +99,7 @@ OPTIONAL: dict[str, frozenset[str]] = {
     "opBox": frozenset({"output"}),
     # `heads`(자리 머리 칸 수) · `marks`(받아올림 · 빈 네모 · 받아내림 빗금) — 엔진 1차.
     "columnOp": frozenset({"result", "highlight", "heads", "marks", "grid",
-                           "decimals", "lines", "notes", "answer", "muted", "units", "boxes"}),
+                           "decimals", "lines", "notes", "answer", "muted", "units", "boxes", "order"}),
     "longDivision": frozenset({"highlightRemainders", "frame"}),
     "vesselRow": frozenset({"symbols", "label_metrics", "connector", "rimGuide"}),
     "ballBag": frozenset({"width"}),
@@ -131,6 +131,8 @@ OPTIONAL: dict[str, frozenset[str]] = {
         "columnTitleAlign", "cellLines", "rowHeight", "footer", "borders", "rowRules", "columnRules",
         # 엔진 5차 (E) — 화살표 한 열 · 열 묶음 괄호 · 왼쪽 바깥 라벨(2026-12-09, 초4 1-1).
         "rowArrowLane", "columnBraces", "rowStartLabels",
+        # 엔진 6차 B6 — 칸 사이 금 위 소수점 · 칸에서 칸으로 화살표(2026-12-09, 초4 2-3-1 · 2-3-3).
+        "points", "cellArrows",
     }),
 }
 
@@ -1803,6 +1805,10 @@ def _column_op_marked(spec: Mapping[str, Any]) -> str:
         raise ValueError("answer 는 답 칸 수 0~4(0 이면 나누지 않은 한 칸)입니다")
     if answer and result_s:
         raise ValueError("answer 는 result 가 없을 때(빈 답 칸)만 씁니다")
+    # 엔진 6차 B1(2026-12-09, 초3 1-4-2 · 2-1-1): 곱하는 차례 «①②③» — 일의 자리부터, 자리 머리 위에.
+    order = spec.get("order", 0)
+    if type(order) is not int or not 0 <= order <= slots:
+        raise ValueError("order 는 차례 표시 «①②…» 칸 수 0~4(일의 자리부터)입니다")
     muted = spec.get("muted", [])
     if not isinstance(muted, list) or not all(isinstance(m, str) and re.fullmatch(r"[tbr][0-3]", m) for m in muted):
         raise ValueError("muted 는 옅게 쓸 숫자 열쇠(t · b · r + 왼쪽부터 0~3) 배열입니다")
@@ -1850,8 +1856,9 @@ def _column_op_marked(spec: Mapping[str, Any]) -> str:
     box_pad = 12.0
     x0 = box_pad + 22
     head_h = 18.0 if heads else 0.0
+    order_h = 16.0 if order else 0.0
     mark_h = levels * 12.0 + (2.0 if levels else 0.0)
-    off = head_h + mark_h
+    off = order_h + head_h + mark_h
     y_top = box_pad + 8 + off
     inner_w = x0 + slots * dw + 10
     inner_h = box_pad * 2 + dh * 3 + 16 + off
@@ -1860,8 +1867,11 @@ def _column_op_marked(spec: Mapping[str, Any]) -> str:
     def slot_x(idx: int) -> float:
         return x0 + (slots - 1 - idx) * dw + dw / 2
 
+    if order:
+        for idx in range(order):
+            parts.append(_text(slot_x(idx), box_pad + 8, "①②③④"[idx], size=12, weight="400"))
     if heads:
-        hy = box_pad + 8
+        hy = box_pad + 8 + order_h
         for idx in range(heads):
             parts.append(_text(slot_x(idx), hy, COL_HEAD[idx], size=12))
         parts.append(
@@ -2265,6 +2275,7 @@ def _column_op(spec: Mapping[str, Any]) -> str:
     box:true 는 빈 네모, strike:true 는 그 자리 윗수에 빗금. 답 칸은 result 가 없으면 빈 칸.
     marks[].dashed:true(box 와 함께) — 작은 점선 올림 · 내림 칸.
     decimals:1|2 — 소수 세로셈(top · bottom 에 «5.7»). 점은 칸을 먹지 않고 세로 한 줄. marks.place 에 tenths · hundredths.
+    order:n — 곱하는 차례 «①②…» 를 일의 자리부터 n 칸 위에(heads 가 있으면 그 위).
     lines:true — 윗수 · 아랫수 자리 사이 옅은 세로 금(답 줄에는 없음). answer:n — 답 줄을 오른쪽부터 n 칸으로.
     units:[단위 2~3] — 단위 세로셈: top · bottom 은 칸마다 수 글 배열, boxes:[칸 번호] 위에 점선 받아올림 칸.
     notes:[글 1~3줄] — 틀 오른쪽 차례 글(«① $8\\times7$» — 글과 수식은 조각으로). muted:["b1"] — 옅게 쓸 숫자.
@@ -2273,7 +2284,7 @@ def _column_op(spec: Mapping[str, Any]) -> str:
         return _column_op_units(spec)
     if "grid" in spec:
         return _column_op_grid(spec)
-    if {"heads", "marks", "decimals", "lines", "notes", "answer", "muted"} & set(spec):
+    if {"heads", "marks", "decimals", "lines", "notes", "answer", "muted", "order"} & set(spec):
         return _column_op_marked(spec)
     top, bottom = str(spec["top"]), str(spec["bottom"])
     op = str(spec["op"])
@@ -3705,6 +3716,19 @@ def _validate_table(spec: Mapping[str, Any], *, narrow_ok: bool = False) -> None
     if starts is not None and (not isinstance(starts, list) or len(starts) != body_rows
                                or not all(isinstance(v, str) for v in starts)):
         raise ValueError(f"rowStartLabels 는 본문 행마다 하나씩 글자 {body_rows}개(없으면 \"\")입니다")
+    # points: [[행, 열]] — 그 칸 오른쪽 세로 금 위(글줄 높이)에 소수점. 마지막 열은 오른쪽 금이 테두리라 안 된다.
+    for i, at in enumerate(_tape_list(spec.get("points", []), "points", 0, 8)):
+        if not (isinstance(at, list) and len(at) == 2 and all(type(v) is int for v in at)
+                and 0 <= at[0] < rows and 0 <= at[1] < cols - 1):
+            raise ValueError(f"points[{i}] 는 [행 0~{rows - 1}, 열 0~{cols - 2}] — 그 칸 오른쪽 금 위의 소수점입니다")
+    # cellArrows: [{from:[행,열], to:[행,열]}] — 칸 가운데에서 칸 가운데로(끝을 조금 줄인) 곧은 화살표.
+    for i, arrow in enumerate(_tape_list(spec.get("cellArrows", []), "cellArrows", 0, 8)):
+        path = f"cellArrows[{i}]"
+        _tape_object(arrow, path, {"from", "to"}, set())
+        cells = (arrow["from"], arrow["to"])
+        if not all(isinstance(c, list) and len(c) == 2 and all(type(v) is int for v in c)
+                   and 0 <= c[0] < rows and 0 <= c[1] < cols for c in cells) or cells[0] == cells[1]:
+            raise ValueError(f"{path} 의 from · to 는 서로 다른 칸 [행, 열] 입니다")
     for i, brace in enumerate(_tape_list(spec.get("columnBraces", []), "columnBraces", 0, 8)):
         path = f"columnBraces[{i}]"
         _tape_object(brace, path, {"from", "to"}, {"label", "side"})
@@ -3772,6 +3796,8 @@ beside the value columns — first column = divisors, last row = what remains ("
     It connects the row centers on the right of the table and labels each arrow once.
     cellLines takes [{at:[row,column],lines}] to replace a cell's rendered label. It uses
     the tapeRows label syntax: a list of lines, each a string or a list of text/math runs.
+    points [[row, column]] puts a decimal point on the vertical line right of that cell (not the last column).
+    cellArrows [{from:[row,column], to:[row,column]}] draws a straight arrow between cell centers.
     rowHeight (24–96) sets one common height for the grid, including its header. If unset,
     the renderer grows all rows as needed. Explicit heights must fit every label.
     The server supplies label_metrics for typeset labels in marked tables.
@@ -3994,6 +4020,20 @@ def _table_layout(
         if block[2]:
             ty = y0 + 14 if side == "below" else y0 - 14 - block[1]
             parts.extend(_tape_text_block((x0 + x1) / 2, ty, block, fs))
+    for r, c in spec.get("points", []):
+        parts.append(f'<circle cx="{_n(xs[c + 1])}" cy="{_n(top + rh * r + rh / 2 + fs * 0.32)}" r="2.2" fill="{INK}"/>')
+    for arrow in spec.get("cellArrows", []):
+        (r0, c0), (r1, c1) = arrow["from"], arrow["to"]
+        ax, ay = centers[c0], top + rh * (r0 + 0.5)
+        bx, by = centers[c1], top + rh * (r1 + 0.5)
+        dx, dy = bx - ax, by - ay
+        d = math.hypot(dx, dy)
+        ux, uy = dx / d, dy / d
+        sx, sy, ex, ey = ax + ux * fs * 0.7, ay + uy * fs * 0.7, bx - ux * fs * 0.7, by - uy * fs * 0.7
+        hx, hy = ex - ux * 6, ey - uy * 6
+        parts.append(_seg((sx, sy), (hx, hy), sw=1.1))
+        parts.append(f'<polygon points="{_n(ex)},{_n(ey)} {_n(hx - uy * 3.2)},{_n(hy + ux * 3.2)} '
+                     f'{_n(hx + uy * 3.2)},{_n(hy - ux * 3.2)}" fill="{INK}"/>')
     height = bottom + pad + rh * below + brace_down
     if "footer" in spec:
         block = _tape_label_layout(spec["footer"], metrics, fs)

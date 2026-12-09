@@ -220,8 +220,9 @@ function collectTableLabels(value: unknown): Set<string> {
       table.rowEndLabels.slice(0, 100).forEach(add);
     if (Array.isArray(table.rowStartLabels))
       table.rowStartLabels.slice(0, 100).forEach(add);
+    // 열 묶음 라벨은 글과 수식 조각(tapeRows 꼴)일 수 있다 — 문자열만 모으면 조각을 못 잰다.
     for (const brace of boundedObjects(table.columnBraces, 20))
-      add(brace.label);
+      addTapeLabel(labels, brace.label);
     for (const cell of boundedObjects(table.cellLines, 200))
       addTapeLabel(labels, cell.lines);
   }
