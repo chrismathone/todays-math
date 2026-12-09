@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>교재 제작 탭 다시 짜기 · Wire 시안 A~E (2026-12-09)</title>
+<style>
+:root{
+  --ink:#172b4d; --muted:#596c86; --accent:#3159df; --accent-hover:#2448bd;
+  --bg:#f4f6fa; --surface:#fff; --nav:#14243d; --soft:#edf2ff; --neutral:#edf0f6;
+  --track:#dde3ec; --control:#b8c4d6; --done:#1d7550; --done-bg:#e9f5ee;
+  --warn:#8a5a06; --warn-bg:#fff4df; --danger:#b42318; --danger-bg:#fff0ee;
+  --on-nav-muted:#bdcbe3; --r:8px;
+  --tb:#086c61; --tb-soft:#edf5f0; --tb-board:#2e4a3b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#e6e9ef;color:var(--ink);font:14px/1.55 "Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+.doc{padding:32px 40px 80px}
+.doc>h1{font-size:24px;margin:0 0 6px}
+.doc>p{margin:4px 0;color:var(--muted);max-width:1100px}
+.notes{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;margin:20px 0 36px;max-width:1900px}
+.card{background:#fff;border:1px solid var(--track);border-radius:10px;padding:18px 20px}
+.card h2{font-size:18px;margin:0 0 10px}
+.card h3{font-size:15px;margin:14px 0 6px}
+table.plain{border-collapse:collapse;width:100%;font-size:13px}
+table.plain th,table.plain td{border-bottom:1px solid var(--track);padding:7px 8px;text-align:left;vertical-align:top}
+table.plain th{background:var(--bg);color:var(--muted);font-weight:600;font-size:12px}
+.tag{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:600}
+.tag.bad{background:var(--danger-bg);color:var(--danger)}
+.tag.warn{background:var(--warn-bg);color:var(--warn)}
+.tag.ok{background:var(--done-bg);color:var(--done)}
+.tag.nt{background:var(--neutral);color:var(--muted)}
+
+/* 안 */
+.option{margin:0 0 56px}
+.option>header{display:flex;align-items:baseline;gap:14px;margin-bottom:4px}
+.option>header h2{font-size:22px;margin:0}
+.option>header .one{color:var(--muted);font-size:15px}
+.option>.how{margin:0 0 14px;color:var(--muted);max-width:1500px}
+.row{display:flex;gap:28px;align-items:flex-start;width:max-content}
+.scene{width:1300px;flex:none}
+.scene>.cap{font-size:13px;font-weight:700;color:var(--muted);margin:0 0 6px}
+
+/* 화면 틀 */
+.app{display:flex;height:800px;border-radius:10px;overflow:hidden;box-shadow:0 8px 32px #172b4d29;background:var(--bg)}
+.side{width:196px;flex:none;background:var(--nav);color:#fff;padding:18px 12px;display:flex;flex-direction:column;gap:2px}
+.side .brand{display:flex;align-items:center;justify-content:space-between;border:1px solid #2b3d5c;border-radius:8px;padding:8px 10px;margin-bottom:14px;font-weight:700}
+.side .brand small{color:var(--on-nav-muted);font-weight:500}
+.side .m{padding:9px 10px;border-radius:8px;color:var(--on-nav-muted);font-size:14px}
+.side .m.on{background:#24375a;color:#fff;font-weight:600}
+.side hr{border:0;border-top:1px solid #2b3d5c;margin:8px 4px}
+.main{flex:1;min-width:0;padding:22px 26px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.ph{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+.ph h1{font-size:24px;margin:0;line-height:1.3}
+.ph p{margin:2px 0 0;color:var(--muted)}
+.ph .end{margin-left:auto;display:flex;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:var(--r);border:1px solid var(--control);background:#fff;color:var(--ink);font:inherit;font-weight:600;white-space:nowrap}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sm{min-height:36px;padding:0 12px;font-size:13px}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--accent)}
+.btn[disabled]{opacity:.45}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.surface{background:#fff;border:1px solid var(--track);border-radius:10px}
+.example{position:absolute;right:14px;bottom:8px;font-size:11px;color:var(--muted);background:#fff;border:1px solid var(--track);border-radius:6px;padding:1px 7px}
+
+/* 목록 */
+.filter{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.filter .f{min-height:40px;border:1px solid var(--control);border-radius:8px;padding:0 12px;display:flex;align-items:center;background:#fff;font-size:13px}
+.filter .count{margin-left:auto;color:var(--muted);font-size:13px}
+table.list{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}
+table.list th{padding:11px 12px;background:var(--bg);color:var(--muted);font-size:12px;font-weight:600;text-align:left;border-bottom:1px solid var(--track)}
+table.list td{padding:12px;border-bottom:1px solid var(--track);vertical-align:middle}
+table.list tr:last-child td{border-bottom:0}
+.tl{color:var(--accent);font-weight:650;font-size:15px}
+.tl+small{display:block;color:var(--muted);font-size:12px}
+.badge{display:inline-block;border:1px solid var(--control);border-radius:6px;background:var(--soft);padding:2px 7px;font-size:12px;font-weight:600}
+.badge.draft{background:var(--neutral);border-color:var(--track);color:var(--muted)}
+.badge.run{background:var(--warn-bg);border-color:#f0d9a8;color:var(--warn)}
+
+/* 단계 표시 */
+.steps{display:flex;gap:0;margin:0 0 14px;padding:0;list-style:none}
+.steps li{display:flex;align-items:center;gap:8px;color:var(--muted);font-weight:600;padding-right:16px}
+.steps li::after{content:"";width:36px;height:1px;background:var(--control);margin-left:8px}
+.steps li:last-child::after{display:none}
+.steps .n{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--control);display:inline-flex;align-items:center;justify-content:center;font-size:13px;background:#fff}
+.steps li.cur{color:var(--ink)} .steps li.cur .n{background:var(--accent);border-color:var(--accent);color:#fff}
+.steps li.done .n{background:var(--done-bg);border-color:var(--done);color:var(--done)}
+.back{color:var(--accent);font-weight:600;font-size:13px;display:inline-flex;align-items:center;min-height:32px}
+
+/* 입력 */
+.fs{display:flex;flex-direction:column;gap:12px}
+.lbl{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:4px}
+.sel{min-height:44px;border:1px solid var(--control);border-radius:8px;display:flex;align-items:center;padding:0 12px;background:#fff;justify-content:space-between;gap:8px}
+.sel::after{content:"▾";color:var(--muted);font-size:11px}
+.pick{min-height:44px;border:1px solid var(--track);border-radius:8px;display:flex;align-items:center;padding:0 6px 0 12px;background:#fff;gap:10px}
+.pick b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pick .muted{white-space:nowrap}
+.pick .btn{margin-left:auto}
+.seg{display:inline-flex;border:1px solid var(--control);border-radius:8px;overflow:hidden}
+.seg span{white-space:nowrap;min-height:42px;display:flex;align-items:center;padding:0 14px;border-right:1px solid var(--control);font-weight:600;background:#fff}
+.seg span:last-child{border-right:0}
+.seg span.on{background:var(--soft);color:var(--accent)}
+.seg span.off{color:#a3aec0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tgl{white-space:nowrap;border:1px solid var(--track);border-radius:8px;padding:6px 8px 6px 10px;display:flex;align-items:center;gap:6px;min-height:40px;background:#fff;font-size:13px}
+.tgl .sw{margin-left:auto;width:28px;height:16px;border-radius:9px;background:var(--track);position:relative;flex:none}
+.tgl .sw::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff}
+.tgl.on{border-color:#c8d5fb;background:#f7f9ff}
+.tgl.on .sw{background:var(--accent)} .tgl.on .sw::after{left:14px}
+.grp{font-size:12px;font-weight:700;color:var(--muted);margin:8px 0 4px}
+.avail{border-radius:8px;background:var(--neutral);padding:8px 12px;font-size:13px}
+.avail.warn{background:var(--warn-bg);color:var(--warn)}
+.input{min-height:44px;border:1px solid var(--control);border-radius:8px;display:flex;align-items:center;padding:0 12px;background:#fff}
+.input.ph-t{color:var(--muted)}
+
+/* 미리보기 */
+.strip{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start}
+.pg{width:78px}
+.pg .pp{height:104px;border:1px solid var(--track);border-radius:4px;background:#fff;box-shadow:0 2px 3px #172b4d10;padding:6px;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+.pg .pp i{display:block;height:3px;background:var(--track);border-radius:2px}
+.pg .pp i.h{height:7px;background:var(--tb);width:70%}
+.pg .pp i.s{width:60%} .pg .pp i.b{height:16px;background:var(--tb-soft)}
+.pg .pp i.bub{height:10px;width:65%;background:#fff0b8;border-radius:6px}
+.pg .pp i.bub2{height:10px;width:65%;background:#dcedf8;border-radius:6px;margin-left:auto}
+.pg .pp.cover{background:var(--tb);}
+.pg .pp.cover i{background:#ffffff66}
+.pg .pp.more{background:var(--neutral);border-style:dashed;font-size:10px;color:var(--muted);justify-content:center;text-align:center}
+.pg .cp{font-size:11px;line-height:1.35;margin-top:4px}
+.pg .cp em{font-style:normal;color:var(--muted)}
+.pg .cp .fx{display:inline-block;font-size:10px;background:var(--neutral);color:var(--muted);border-radius:4px;padding:0 4px;margin-top:1px}
+.pg.picked .pp{outline:2px solid var(--accent);outline-offset:2px}
+.pg.off .pp{opacity:.35}
+.chap{width:100%;font-size:11px;font-weight:700;color:var(--muted);border-top:1px solid var(--track);padding-top:4px}
+.large{border:1px solid var(--track);border-radius:8px;background:#fafbfd;padding:10px;display:flex;justify-content:center}
+.large .paper{width:200px;height:270px;background:#fff;box-shadow:0 2px 8px #172b4d1f;padding:14px;display:flex;flex-direction:column;gap:6px}
+.large .paper i{display:block;height:4px;background:var(--track);border-radius:2px}
+.large .paper i.h{height:10px;width:55%;background:var(--tb)}
+.large .paper i.b1{height:16px;width:70%;background:#fff0b8;border-radius:8px}
+.large .paper i.b2{height:16px;width:62%;background:#dcedf8;border-radius:8px;margin-left:auto}
+.large .paper i.bd{height:40px;background:var(--tb-board);border-radius:3px}
+.sws{display:flex;gap:6px;flex-wrap:wrap}
+.swb{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 10px;border:1px solid var(--control);border-radius:8px;font-size:13px;font-weight:600;background:#fff}
+.swb.on{border-color:var(--accent);background:var(--soft)}
+.dot{width:12px;height:12px;border-radius:3px;display:inline-block}
+
+/* 진행 */
+.prog{display:flex;flex-direction:column;gap:0}
+.pi{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--track)}
+.pi:last-child{border-bottom:0}
+.pi .st{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--control);flex:none;display:flex;align-items:center;justify-content:center;font-size:12px}
+.pi.done .st{background:var(--done);border-color:var(--done);color:#fff}
+.pi.run .st{border-color:var(--accent);border-top-color:transparent}
+.pi .nm{font-weight:600}
+.pi .end{margin-left:auto;color:var(--muted);font-size:13px}
+.bar{height:8px;border-radius:4px;background:var(--track);overflow:hidden}
+.bar>b{display:block;height:100%;background:var(--accent)}
+.lock b{white-space:nowrap}
+.lock{display:flex;gap:10px;align-items:flex-start;background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:10px 12px;font-size:13px}
+.sumtable{width:100%;border-collapse:collapse;font-size:13px}
+.sumtable th{width:96px;text-align:left;color:var(--muted);font-weight:600;padding:7px 0;vertical-align:top}
+.sumtable td{padding:7px 0;border-bottom:1px solid var(--track)}
+.sumtable tr:last-child td{border-bottom:0}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border:1px solid var(--track);border-radius:8px;background:#fff;font-size:13px}
+.chip b{font-weight:600}
+.chip .ed{color:var(--accent);font-weight:600;font-size:12px}
+.foot{display:flex;align-items:center;gap:12px;border-top:1px solid var(--track);background:#fff;margin:auto -26px -22px;padding:12px 26px}
+.foot .sum{font-size:13px}
+.foot .sum strong{font-size:14px}
+.foot .end{margin-left:auto;display:flex;gap:8px}
+.acc{border:1px solid var(--track);border-radius:10px;background:#fff;margin-bottom:10px}
+.acc>.ah{display:flex;align-items:center;gap:10px;padding:10px 14px;min-height:52px}
+.acc>.ah .n{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;border:1.5px solid var(--control)}
+.acc.done>.ah .n{background:var(--done-bg);border-color:var(--done);color:var(--done)}
+.acc.cur>.ah .n{background:var(--accent);border-color:var(--accent);color:#fff}
+.acc>.ah h3{margin:0;font-size:15px}
+.acc>.ah .s{color:var(--muted);font-size:13px}
+.acc>.ah .end{margin-left:auto}
+.acc>.ab{padding:0 14px 14px}
+.acc.wait{opacity:.6}
+.vsteps{width:180px;flex:none;display:flex;flex-direction:column;gap:6px}
+.vs{border:1px solid var(--track);border-radius:8px;background:#fff;padding:10px 12px}
+.vs .t{display:flex;gap:8px;align-items:center;font-weight:700}
+.vs .t .n{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;border:1.5px solid var(--control)}
+.vs.cur{border-color:var(--accent);background:var(--soft)}
+.vs.cur .n{background:var(--accent);border-color:var(--accent);color:#fff}
+.vs.done .n{background:var(--done-bg);border-color:var(--done);color:var(--done)}
+.vs .d{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45}
+.vs .d a{color:var(--accent);font-weight:600;text-decoration:none}
+.rcpt{width:220px;flex:none;display:flex;flex-direction:column;gap:10px}
+.dl{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--track)}
+.dl:last-child{border-bottom:0}
+.dl .nm{font-weight:600;min-width:110px}
+.dl .end{margin-left:auto;display:flex;gap:6px}
+</style>
+</head>
+<body>
+<div class="doc">
+<h1>교재 제작 탭 다시 짜기 · Wire 시안 A~E</h1>
+<p>원장님 요청(2026-12-09): 하단 «직접 원고 만들기» 단추 제거 · 첫 화면은 만든 교재 목록 · 우상단 «교재 만들기»로 만들기 과정에 들어간다 · 1 범위와 구성 → 2 구성 확인 → 3 조판.</p>
+<p>안마다 네 장면(① 목록 ② 1단계 ③ 2단계 ④ 3단계)을 가로로 놓았다. 색·부품은 지금 작업실 값(남색 옆 메뉴 #14243D · 바탕 #F4F6FA · 코발트 #3159DF · 조작 44px · 모서리 8px · 글자 14px). 교재 지면의 초록은 지금 교재 기본 색이다.</p>
+<p><b>예시</b> — 교재 이름 · 선생님 이름 · 쪽수 · 문제 수는 지어낸 값이다.</p>
+
+<div class="notes">
+  <div class="card">
+    <h2>지금 화면에서 두 번 나오는 것 (1단계 · 2단계)</h2>
+    <table class="plain">
+      <thead><tr><th>항목</th><th>1 범위와 구성 (지금)</th><th>2 구성 확인 (지금)</th><th>판정</th></tr></thead>
+      <tbody>
+        <tr><td>구성 켜고 끄기</td><td>«교재 구성 선택» 30가지 스위치 · 추천/모두 켜기/모두 끄기</td><td>카드 고르고 «이 구성 빼기» (다시 켜는 길은 없음)</td><td><span class="tag bad">겹침</span> 빼기만 둘째 자리에 있다</td></tr>
+        <tr><td>범위로 돌아가기</td><td>—</td><td>머리 «범위 바꾸기» + 아래 «범위로 돌아가기» 두 단추</td><td><span class="tag bad">겹침</span> 한 화면에 같은 일 둘</td></tr>
+        <tr><td>요약</td><td>요약 띠 «중2 1학기 · 3개 소단원 / 12가지 구성 · 최대 24문제»</td><td>머리 «범위 · 난이도 · 소단원 n개» + «대략 n쪽»</td><td><span class="tag bad">겹침</span> 같은 사실을 다른 말로 두 번</td></tr>
+        <tr><td>주 단추 이름</td><td>«이 범위로 교재 만들기» — 실제로는 2단계로 넘어갈 뿐</td><td>«이 구성으로 조판 시작»</td><td><span class="tag bad">겹침</span> «만들기»가 두 번, 첫 번째는 거짓</td></tr>
+        <tr><td>개념 대화 ↔ 형태</td><td>«개념 대화» 스위치</td><td>형태(대화형 · 강의형 · 개념서형) · 카드 이름 «개념 대화 · 대화형»</td><td><span class="tag warn">갈라짐</span> 한 결정이 두 단계에 나뉨</td></tr>
+        <tr><td>되돌릴 수 없음 안내</td><td>«완성한 뒤 … 수정하거나 PDF로 만들 수 있습니다»</td><td>«조판을 시작하면 형태와 순서를 되돌릴 수 없습니다»</td><td><span class="tag warn">어긋남</span> 두 문장이 서로 다른 말</td></tr>
+        <tr><td>제목</td><td>«교재 제목 직접 정하기» (접힘)</td><td>—</td><td><span class="tag nt">한 번</span> 자리만 정하면 된다</td></tr>
+        <tr><td>순서 · 색 · 등장인물</td><td>—</td><td>끌어 옮기기 · 앞으로/뒤로 · 색 묶음 · 칸마다 · 등장인물 바꾸기</td><td><span class="tag ok">한 번</span></td></tr>
+        <tr><td>3 조판</td><td colspan="2">단계 띠에만 있고 화면이 없다 — «조판 시작»은 교재 초안을 담고 교재 화면으로 넘어가며, PDF(발행·잠김)는 거기서 «PDF 만들기»를 따로 눌러야 한다</td><td><span class="tag bad">빈 단계</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h2>단계마다 맡을 일 (제안 한 벌)</h2>
+    <table class="plain">
+      <thead><tr><th>단계</th><th>묻는 것</th><th>여기에만 두는 것</th></tr></thead>
+      <tbody>
+        <tr><td><b>1 범위와 구성</b></td><td>무엇을 담나</td><td>학년·학기 · 시작/끝 범위(고르기 창) · 난이도 · 소단원당 최대 문제 수 · 형태(대화형 · 강의형 · 개념서형) · 구성 켜고 끄기 · 사용 가능 문제 수</td></tr>
+        <tr><td><b>2 구성 확인</b></td><td>어떻게 놓이나</td><td>구성 미리보기(누르면 크게) · 순서(카드째 끌기 · 앞으로/뒤로, 표지·목차는 앞 고정) · 색 · 등장인물 · 대략 쪽수</td></tr>
+        <tr><td><b>3 조판</b></td><td>확정하고 만든다</td><td>확정 내용 한 장 · 교재 제목 · «조판 시작»(되돌릴 수 없음은 여기 한 번) · 진행(담기 → 학생용 → 교사용 → 정답과 해설) · 결과(내려받기 · 세부 편집 · 목록으로)</td></tr>
+      </tbody>
+    </table>
+    <h3>안끼리 다르게 푼 것</h3>
+    <p class="muted" style="margin:0">구성 켜고 끄기를 1에만 둘지(A · B · D · E) 2로 몰지(C) · 단계 표시(가로 띠 · 세로 목차 · 접는 판 · 칩) · 요약과 다음 단추 자리(아래 고정 바 · 오른쪽 영수증 · 머리) · 3단계 진행 표시(목록 · 막대 · 쪽 띠 · 표).</p>
+    <h3>원장님께 따로 물을 것</h3>
+    <p class="muted" style="margin:0">지금은 «조판 시작»(초안을 담음)과 «PDF 만들기»(발행 · 원고 잠김)가 두 번의 누름이다. 시안은 3단계에서 한 번에 이어 도는 것으로 그렸다 — 그 사이에 «세부 편집»을 끼울지는 고르신 뒤 여쭙는다.</p>
+  </div>
+</div>
+
+<div id="options"></div>
+</div>
+
+<script>
+/* ───── 공통 부품 ───── */
+const SIDE = `<nav class="side"><div class="brand">오늘의 수학 <small>바꾸기</small></div>
+<div class="m">내 시험지</div><div class="m">문제은행</div><div class="m">기출분석</div><div class="m">개념 백지</div><div class="m on">교재 제작</div>
+<hr><div class="m">연산대장</div><div class="m">AI 문제 제작</div><div class="m">반 관리</div></nav>`;
+const EX = `<span class="example">예시 자료 · 지어낸 이름</span>`;
+const app = (inner) => `<div class="app">${SIDE}<div class="main">${inner}</div></div>`;
+const scene = (cap, inner) => `<div class="scene"><p class="cap">${cap}</p>${app(inner)}</div>`;
+
+const BOOKS = [
+  ["중2 1학기 일차함수 집중","중2 1학기 · Ⅳ-1 ~ Ⅳ-3","개념·연습","52쪽","김하늘","12-08","발행"],
+  ["중1 2학기 기본 도형 개념서","중1 2학기 · Ⅰ-1 ~ Ⅰ-4","개념","38쪽","김하늘","12-05","발행"],
+  ["초5 2학기 분수의 곱셈","초5 2학기 · 2-1 ~ 2-3","통합","44쪽","박서윤","12-04","초안"],
+  ["중3 1학기 제곱근과 실수","중3 1학기 · Ⅰ-1 ~ Ⅰ-2","연습","30쪽","이도윤","12-02","발행"],
+  ["중2 1학기 연립방정식 반복","중2 1학기 · Ⅲ-1 ~ Ⅲ-2","연습","28쪽","김하늘","11-28","발행"],
+  ["초6 1학기 비와 비율","초6 1학기 · 4-1 ~ 4-3","통합","46쪽","박서윤","11-25","초안"],
+];
+function listTable(opts={}){
+  const rows = BOOKS.map((b,i)=>{
+    const st = opts.running && i===0 ? `<span class="badge run">조판 중 18/52쪽</span>` : `<span class="badge ${b[6]==="초안"?"draft":""}">${b[6]}</span>`;
+    const t = opts.running && i===0 ? ["중2 1학기 일차함수와 그래프", "중2 1학기 · Ⅳ-1 ~ Ⅳ-3"] : [b[0], b[1]];
+    return `<tr><td class="muted small" style="text-align:center">${i+1}</td><td><span class="tl">${t[0]}</span><small>${t[1]}</small></td><td>${b[2]}</td><td>${b[3]}</td><td>${st}</td><td>${b[4]}</td><td class="muted">${b[5]}</td><td style="text-align:right"><span class="btn sm">열기</span></td></tr>`;
+  }).join("");
+  return `<div class="surface" style="overflow:hidden"><table class="list"><thead><tr><th style="width:44px;text-align:center">번호</th><th>제목 · 범위</th><th style="width:84px">구성</th><th style="width:64px">쪽수</th><th style="width:${opts.running?150:76}px">상태</th><th style="width:80px">만든 사람</th><th style="width:64px">만든 때</th><th style="width:76px"></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+const listHeader = (extra="") => `<div class="ph"><div><h1>교재 제작</h1><p>만든 교재를 열어 보거나, 새 교재를 만듭니다.</p></div><div class="end">${extra}<span class="btn pri">교재 만들기</span></div></div>`;
+const filterBar = `<div class="filter"><span class="f">전체 학년 ▾</span><span class="f">상태 전체 ▾</span><span class="f" style="min-width:220px;color:var(--muted)">제목 검색</span><span class="count">교재 <b>6</b>권</span></div>`;
+
+/* 1단계 부품 */
+const scopeFields = `
+<div class="grid3">
+  <div><div class="lbl">학년</div><div class="sel">중2</div></div>
+  <div><div class="lbl">학기</div><div class="sel">1학기</div></div>
+  <div><div class="lbl">난이도</div><div class="seg"><span>기초</span><span class="on">표준</span><span>심화</span></div></div>
+</div>
+<div><div class="lbl">범위 — 여기서부터 여기까지</div>
+  <div class="grid2"><div class="pick"><span class="muted small">시작</span><b>Ⅳ-1 일차함수와 그 그래프</b><span class="btn sm">고르기</span></div>
+  <div class="pick"><span class="muted small">끝</span><b>Ⅳ-3 일차함수와 일차방정식</b><span class="btn sm">고르기</span></div></div>
+</div>`;
+const countField = `<div><div class="lbl">소단원당 최대 문제 수</div><div class="input" style="width:120px">8</div></div>`;
+const formatField = `<div><div class="lbl">형태</div><div class="seg"><span class="on">대화형</span><span class="off">강의형 · 준비 중</span><span class="off">개념서형 · 준비 중</span></div></div>`;
+const avail = `<div class="avail">표준 난이도 사용 가능 214문제 · 서술형 38문제 포함 — 부족한 소단원은 준비된 만큼 담습니다.</div>`;
+const T = (name,on)=>`<div class="tgl ${on?"on":""}">${name}<span class="sw"></span></div>`;
+function toggles(compact){
+  const g = [
+    ["책 앞",[["표지",1],["목차",1],["학습 안내",0],["학습 계획",0]]],
+    ["소단원마다",[["단원 도입",1],["개념 대화",1],["개념 정리",1],["대표예제와 풀이",1],["유형·실전 문제",1],["서술형",1],["빈칸 개념 암기",0],["오류 점검",0]]],
+    ["단원 끝 · 책 뒤",[["단원 확인",1],["복습 문제",0],["쉬어가기",0],["개념 색인",0]]],
+  ];
+  return g.map(([n,items])=>`<div class="grp">${n}</div><div class="tg">${items.map(([a,b])=>T(a,b)).join("")}</div>`).join("") + (compact?"":`<p class="muted small" style="margin:6px 0 0">30가지 가운데 12가지 켬 · <span style="color:var(--accent);font-weight:600">추천 구성</span> · 나머지 18가지 펼치기</p>`);
+}
+
+/* 2단계 부품 */
+const PG = (name,cls="",extra="",fx="",sel=false,pages="")=>{
+  const kind = {cover:`<div class="pp cover"><i class="h" style="background:#fff;width:80%"></i><i></i><i class="s"></i></div>`,
+    more:`<div class="pp more">${extra}</div>`,
+    dlg:`<div class="pp"><i class="h"></i><i class="bub"></i><i class="bub2"></i><i class="bub"></i><i></i><i class="s"></i></div>`,
+    box:`<div class="pp"><i class="h"></i><i class="b"></i><i></i><i class="s"></i><i></i></div>`,
+    prob:`<div class="pp"><i class="h"></i><i></i><i class="s"></i><i></i><i></i><i class="s"></i><i></i></div>`}[cls||"prob"];
+  return `<div class="pg ${sel?"picked":""}">${kind}${cls==="more"?"":`<div class="cp">${name} <em>${pages}</em>${fx?`<br><span class="fx">${fx}</span>`:""}</div>`}</div>`;
+};
+function strip(selKey){
+  return `<div class="strip">
+  <div class="chap">책 앞</div>
+  ${PG("표지","cover","","고정",false,"1쪽")}${PG("목차","box","","고정",false,"1쪽")}
+  <div class="chap">Ⅳ. 일차함수 — 소단원 3개</div>
+  ${PG("단원 도입","box","","단원 처음 · 고정",false,"2쪽")}${PG("개념 대화 · 대화형","dlg","","",selKey==="dlg","4쪽")}${PG("개념 정리","box","","",false,"2쪽")}${PG("대표예제와 풀이","prob","","",false,"2쪽")}${PG("유형·실전 문제","prob","","",false,"4쪽")}${PG("서술형","prob","","",false,"2쪽")}
+  ${PG("","more","소단원 2개 더 — 같은 차례로")}
+  <div class="chap">단원 끝</div>
+  ${PG("단원 확인","prob","","",false,"3쪽")}
+  </div>`;
+}
+const largePrev = `<div class="large"><div class="paper"><i class="h"></i><i></i><i class="s" style="width:70%"></i><i class="b1"></i><i class="b2"></i><i class="b1" style="width:55%"></i><i class="bd"></i><i></i><i style="width:80%"></i><i style="width:60%"></i></div></div>`;
+const moves = `<div style="display:flex;gap:6px;margin-top:8px"><span class="btn sm">앞으로</span><span class="btn sm">뒤로</span>`;
+const colors = (sm)=>`<div><div class="lbl">색</div><div class="sws">
+ <span class="swb on"><i class="dot" style="background:#086c61"></i><i class="dot" style="background:#fff0b8"></i>기본</span>
+ <span class="swb"><i class="dot" style="background:#2f5d8a"></i><i class="dot" style="background:#fde7c8"></i>바다</span>
+ <span class="swb"><i class="dot" style="background:#9a4b2f"></i><i class="dot" style="background:#fbe3d4"></i>노을</span>
+ <span class="swb"><i class="dot" style="background:#333"></i><i class="dot" style="background:#eee"></i>흑백 인쇄</span>
+ ${sm?"":`<span class="swb">칸마다 고르기</span>`}</div></div>`;
+const castLine = `<div><div class="lbl">등장인물</div><div class="pick"><b>한결 선생님 · 서아 · 지호</b><span class="btn sm">바꾸기</span></div></div>`;
+
+/* 3단계 부품 */
+const confirmRows = (title=true)=>`<table class="sumtable">
+ <tr><th>범위</th><td>중2 1학기 · Ⅳ-1 일차함수와 그 그래프 ~ Ⅳ-3 일차함수와 일차방정식 (소단원 3개)</td></tr>
+ <tr><th>난이도 · 문제</th><td>표준 · 소단원당 최대 8문제 · 담을 문제 24개</td></tr>
+ <tr><th>형태 · 구성</th><td>대화형 · 12가지 구성</td></tr>
+ <tr><th>순서 · 색</th><td>표지 · 목차 → 단원 도입 → 개념 대화 → … → 단원 확인 · 기본 색 · 한결 선생님 · 서아 · 지호</td></tr>
+ <tr><th>대략 쪽수</th><td>52쪽 (정답과 해설 별책 따로)</td></tr>
+ ${title?`<tr><th>교재 제목</th><td><div class="input" style="min-height:40px">중2 1학기 일차함수와 그래프</div></td></tr>`:""}
+</table>`;
+const lockNote = `<div class="lock"><b>되돌릴 수 없음</b><span>조판을 시작하면 범위 · 구성 · 순서 · 형태를 바꿀 수 없습니다. 바꾸려면 새 교재를 만듭니다.</span></div>`;
+const progList = (variant)=>`<div class="prog">
+ <div class="pi done"><span class="st">✓</span><span class="nm">문제와 개념 담기</span><span class="end">24문제 · 개념 3개</span></div>
+ <div class="pi run"><span class="st"></span><span class="nm">학생용 조판</span>${variant==="bar"?`<div class="bar" style="flex:1;margin:0 12px"><b style="width:35%"></b></div>`:""}<span class="end">18/52쪽</span></div>
+ <div class="pi"><span class="st"></span><span class="nm">교사용 조판</span><span class="end">대기</span></div>
+ <div class="pi"><span class="st"></span><span class="nm">정답과 해설</span><span class="end">대기</span></div>
+</div>`;
+const resultBtns = `<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="btn pri" disabled>학생용 PDF 내려받기</span><span class="btn" disabled>교사용 PDF</span><span class="btn" disabled>정답과 해설 PDF</span></div>`;
+
+/* ───── 안 ───── */
+const STEPBAR = (cur)=>`<ol class="steps">${["범위와 구성","구성 확인","조판"].map((l,i)=>`<li class="${i+1<cur?"done":i+1===cur?"cur":""}"><span class="n">${i+1<cur?"✓":i+1}</span>${l}</li>`).join("")}</ol>`;
+const flowHead = (cur, right="") => `<div style="display:flex;align-items:center;gap:12px;margin-bottom:6px"><span class="back">← 교재 목록</span><h1 style="font-size:20px;margin:0">교재 만들기</h1><span style="margin-left:auto">${right}</span></div>${STEPBAR(cur)}`;
+
+const OPTIONS = [];
+
+/* A — 가로 단계 띠 + 아래 고정 바 */
+OPTIONS.push({id:"A", name:"가로 단계 띠 · 아래 고정 바", one:"위에 1-2-3 띠, 아래에 요약 한 줄과 이전/다음이 늘 같은 자리. 구성 켜고 끄기는 1단계에만.",
+ how:"요약은 아래 바 한 곳에서만 말한다(지금의 요약 띠 · 머리 요약을 하나로). 2단계는 «빼기» 없이 순서 · 색 · 인물만 — 구성을 바꾸려면 아래 바의 «이전». 3단계 진행은 단계별 줄 목록.",
+ scenes:[
+  app(`${listHeader()}${filterBar}${listTable()}`),
+  app(`${flowHead(1)}<div class="surface" style="padding:16px 18px;flex:1;overflow:hidden"><div class="fs">${scopeFields}<div class="grid2">${countField}${formatField}</div>${avail}<div><div class="lbl">구성</div>${toggles()}</div></div></div>
+   <div class="foot"><div class="sum"><strong>중2 1학기 · 소단원 3개</strong> <span class="muted">· 표준 · 12가지 구성 · 최대 24문제</span></div><div class="end"><span class="btn">취소</span><span class="btn pri">다음 — 구성 확인</span></div></div>`),
+  app(`${flowHead(2)}<div style="display:flex;gap:14px;flex:1;min-height:0"><div class="surface" style="padding:14px;flex:1"><div style="display:flex;align-items:baseline;gap:10px;margin-bottom:6px"><b>구성 미리보기</b><span class="muted small">카드를 끌어 옮기면 모든 소단원에 같은 차례로 들어갑니다</span></div>${strip("dlg")}<div style="margin-top:10px">${colors()}</div></div>
+   <div class="surface" style="padding:12px;width:250px;flex:none"><b>개념 대화 · 대화형</b><p class="muted small" style="margin:2px 0 8px">실제 원고 · 첫 소단원</p>${largePrev}${moves}</div><div style="margin-top:10px">${castLine}</div></div></div>
+   <div class="foot"><div class="sum"><strong>대략 52쪽</strong> <span class="muted">· 중2 1학기 · 소단원 3개 · 12가지 구성</span></div><div class="end"><span class="btn">이전 — 범위와 구성</span><span class="btn pri">다음 — 조판</span></div></div>`),
+  app(`${flowHead(3)}<div style="display:flex;gap:14px;flex:1;min-height:0"><div class="surface" style="padding:16px;flex:1"><b>확정한 내용</b>${confirmRows(false)}<div style="margin-top:12px" class="lbl">교재 제목</div><div class="input">중2 1학기 일차함수와 그래프</div></div>
+   <div class="surface" style="width:360px;flex:none;overflow:hidden"><div style="padding:12px 14px;border-bottom:1px solid var(--track)"><b>조판 진행</b> <span class="muted small">· 화면을 닫아도 이어서 만듭니다</span></div>${progList()}<div style="padding:12px 14px">${resultBtns}</div></div></div>
+   <div class="foot"><div class="sum muted">조판을 시작했습니다. 범위 · 구성 · 순서는 바꿀 수 없습니다.</div><div class="end"><span class="btn">교재 목록으로</span></div></div>`),
+ ]});
+
+/* B — 왼쪽 세로 단계 + 오른쪽 영수증 */
+const vsteps = (cur)=>`<div class="vsteps">
+ <div class="vs ${cur===1?"cur":"done"}"><div class="t"><span class="n">${cur>1?"✓":1}</span>범위와 구성</div><div class="d">${cur>1?`중2 1학기 · Ⅳ-1 ~ Ⅳ-3 · 표준 · 12가지 · <a>고치기</a>`:"무엇을 담나"}</div></div>
+ <div class="vs ${cur===2?"cur":cur>2?"done":""}"><div class="t"><span class="n">${cur>2?"✓":2}</span>구성 확인</div><div class="d">${cur>2?`기본 색 · 대화형 · <a>고치기</a>`:"어떻게 놓이나"}</div></div>
+ <div class="vs ${cur===3?"cur":""}"><div class="t"><span class="n">3</span>조판</div><div class="d">확정하고 만든다</div></div></div>`;
+const receipt = (btn, note="")=>`<div class="rcpt"><div class="surface" style="padding:14px"><b>담을 것</b><table class="sumtable" style="margin-top:4px">
+ <tr><th style="width:70px">범위</th><td>중2 1학기<br>소단원 3개</td></tr><tr><th style="width:70px">난이도</th><td>표준</td></tr><tr><th style="width:70px">문제</th><td>최대 24문제</td></tr><tr><th style="width:70px">구성</th><td>12가지 · 대화형</td></tr><tr><th style="width:70px">쪽수</th><td>대략 52쪽</td></tr></table></div>${note}${btn}</div>`;
+OPTIONS.push({id:"B", name:"왼쪽 단계 목차 · 오른쪽 영수증", one:"끝난 단계는 왼쪽에 요약 한 줄과 «고치기»로 남고, 오른쪽 «담을 것» 칸이 세 단계 내내 같은 자리에서 다음 단추를 든다.",
+ how:"요약은 오른쪽 영수증 한 곳. 왼쪽 목차가 단계 표시이자 돌아가기(«범위 바꾸기» 두 단추를 없앤다). 구성 켜고 끄기는 1단계에만. 3단계 진행은 전체 막대 + 단계별 막대.",
+ scenes:[
+  app(`${listHeader()}${filterBar}${listTable()}`),
+  app(`<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><span class="back">← 교재 목록</span><h1 style="font-size:20px;margin:0">교재 만들기</h1></div><div style="display:flex;gap:14px;flex:1;min-height:0">${vsteps(1)}<div class="surface" style="padding:14px;flex:1;overflow:hidden"><div class="fs">${scopeFields}<div class="grid2">${countField}${formatField}</div><div><div class="lbl">구성</div>${toggles(true)}</div></div></div>${receipt(`<span class="btn pri">다음 — 구성 확인</span>`, `<div class="avail small">사용 가능 214문제 · 서술형 38</div>`)}</div>`),
+  app(`<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><span class="back">← 교재 목록</span><h1 style="font-size:20px;margin:0">교재 만들기</h1></div><div style="display:flex;gap:14px;flex:1;min-height:0">${vsteps(2)}<div class="surface" style="padding:14px;flex:1;overflow:hidden"><b>구성 미리보기</b><span class="muted small"> · 누르면 아래에 크게</span><div style="margin-top:6px">${strip("dlg")}</div><div style="display:flex;gap:12px;margin-top:10px"><div style="width:170px">${largePrev.replace("width:200px;height:270px","width:120px;height:160px")}</div><div class="fs" style="flex:1">${colors(true)}${castLine}</div></div></div>${receipt(`<span class="btn pri">다음 — 조판</span>`)}</div>`),
+  app(`<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><span class="back">← 교재 목록</span><h1 style="font-size:20px;margin:0">교재 만들기</h1></div><div style="display:flex;gap:14px;flex:1;min-height:0">${vsteps(3)}<div class="surface" style="padding:16px;flex:1;display:flex;flex-direction:column;gap:12px"><div><div class="lbl">교재 제목</div><div class="input">중2 1학기 일차함수와 그래프</div></div>${lockNote}<div><div style="display:flex;justify-content:space-between"><b>조판 중</b><span class="muted">전체 35%</span></div><div class="bar" style="margin-top:6px;height:12px"><b style="width:35%"></b></div></div><div class="surface" style="overflow:hidden">${progList("bar")}</div>${resultBtns}</div>${receipt(`<span class="btn" disabled>조판 시작함</span>`)}</div>`),
+ ]});
+
+/* C — 구성을 2단계로 몰기 */
+const sideList = `<div class="surface" style="width:230px;flex:none;padding:12px;overflow:hidden"><div style="display:flex;justify-content:space-between;align-items:center"><b>구성</b><span class="btn sm ghost">추천 구성</span></div><p class="muted small" style="margin:0 0 6px">켜면 미리보기에 끼어 듭니다</p>
+ ${[["책 앞",[["표지",1],["목차",1],["학습 안내",0]]],["소단원마다",[["단원 도입",1],["개념 대화",1],["개념 정리",1],["대표예제와 풀이",1],["유형·실전 문제",1],["서술형",1],["빈칸 개념 암기",0],["오류 점검",0]]],["단원 끝",[["단원 확인",1],["복습 문제",0]]]].map(([n,it])=>`<div class="grp">${n}</div>${it.map(([a,b])=>`<div class="tgl ${b?"on":""}" style="margin-bottom:4px;min-height:34px">${a}<span class="sw"></span></div>`).join("")}`).join("")}
+ <p class="muted small" style="margin:6px 0 0">18가지 더 보기</p></div>`;
+OPTIONS.push({id:"C", name:"구성은 2단계에서 한 판으로", one:"1단계는 범위 · 난이도 · 문제 수 · 형태만 짧게. 구성 켜고 끄기를 2단계 미리보기 옆으로 옮겨, 켜고 끄는 즉시 카드가 끼고 빠진다.",
+ how:"겹침을 «한쪽으로 모으기»로 푼다 — 켜기 · 빼기 · 순서 · 색이 한 판. 1단계가 가장 짧다. 3단계 진행은 교재 쪽 띠가 왼쪽부터 차오르는 모양(PaperStrip 재사용).",
+ scenes:[
+  app(`${listHeader()}${filterBar}${listTable()}`),
+  app(`${flowHead(1)}<div class="surface" style="padding:20px 22px;max-width:640px"><div class="fs">${scopeFields}<div class="grid2">${countField}${formatField}</div>${avail}</div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px"><span class="btn">취소</span><span class="btn pri">다음 — 구성 확인</span></div></div><p class="muted small" style="margin-top:10px">구성은 다음 단계에서 미리보기를 보며 켜고 끕니다.</p>`),
+  app(`${flowHead(2, `<span class="muted small">대략 52쪽 · 12가지 구성</span>`)}<div style="display:flex;gap:12px;flex:1;min-height:0">${sideList}<div class="surface" style="padding:12px;flex:1;overflow:hidden"><b>구성 미리보기</b>${`<div style="margin-top:6px">${strip("dlg")}</div>`}<div style="margin-top:10px">${colors(true)}</div></div><div class="surface" style="padding:12px;width:220px;flex:none"><b>개념 대화 · 대화형</b>${largePrev.replace("width:200px;height:270px","width:170px;height:226px")}${moves}</div><div style="margin-top:8px">${castLine}</div></div></div>
+   <div style="display:flex;justify-content:space-between;margin-top:10px"><span class="btn">이전 — 범위</span><span class="btn pri">다음 — 조판</span></div>`),
+  app(`${flowHead(3)}<div class="surface" style="padding:14px 16px;margin-bottom:12px"><div style="display:flex;align-items:center;gap:12px"><b>중2 1학기 일차함수와 그래프</b><span class="muted small">표준 · 소단원 3개 · 24문제 · 대화형 · 12가지 구성 · 기본 색</span><span class="badge run" style="margin-left:auto">조판 중 18/52쪽</span></div></div>
+   <div class="surface" style="padding:14px 16px;flex:1;overflow:hidden"><b>학생용</b><span class="muted small"> · 만들어진 쪽부터 보입니다</span>
+   <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">${Array.from({length:26},(_,i)=>`<div class="pg" style="width:52px"><div class="pp" style="height:70px;${i<9?"":"opacity:.35;background:var(--neutral)"}">${i===0?'<i class="h" style="width:90%"></i>':'<i class="h"></i><i></i><i class="s"></i><i></i>'}</div></div>`).join("")}</div>
+   <div style="display:flex;gap:16px;margin-top:14px" class="small"><span><b>학생용</b> 18/52쪽</span><span class="muted">교사용 대기</span><span class="muted">정답과 해설 대기</span></div>
+   <div style="margin-top:12px">${resultBtns}</div></div>`),
+ ]});
+
+/* D — 한 쪽 접는 판 */
+OPTIONS.push({id:"D", name:"한 쪽에 접는 세 판", one:"세 단계가 한 쪽 위에 위아래로 있고, 끝난 판은 요약 한 줄로 접힌다. 페이지 이동 없이 위로 펴서 고친다.",
+ how:"단계 표시와 요약이 같은 것 — 접힌 판의 머리가 곧 요약이다. 구성 켜고 끄기는 1판에만. 다음 단추는 판마다 판 끝. 3단계 진행은 그 판 안의 단계 줄.",
+ scenes:[
+  app(`${listHeader()}${filterBar}${listTable()}`),
+  app(`<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><span class="back">← 교재 목록</span><h1 style="font-size:20px;margin:0">교재 만들기</h1></div>
+   <div class="acc cur"><div class="ah"><span class="n">1</span><h3>범위와 구성</h3><span class="s">무엇을 담나</span></div><div class="ab"><div class="fs">${scopeFields}<div class="grid2">${countField}${formatField}</div><div>${toggles(true)}</div></div><div style="display:flex;justify-content:flex-end;margin-top:10px"><span class="btn pri">다음 — 구성 확인</span></div></div></div>
+   <div class="acc wait"><div class="ah"><span class="n">2</span><h3>구성 확인</h3><span class="s">어떻게 놓이나</span></div></div>`),
+  app(`<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><span class="back">← 교재 목록</span><h1 style="font-size:20px;margin:0">교재 만들기</h1></div>
+   <div class="acc done"><div class="ah"><span class="n">✓</span><h3>범위와 구성</h3><span class="s">중2 1학기 · Ⅳ-1 ~ Ⅳ-3 · 표준 · 최대 24문제 · 대화형 · 12가지</span><span class="end btn sm">펴기</span></div></div>
+   <div class="acc cur"><div class="ah"><span class="n">2</span><h3>구성 확인</h3><span class="s">대략 52쪽</span><span class="end btn pri">다음 — 조판</span></div><div class="ab" style="display:flex;gap:12px"><div style="flex:1">${strip("dlg")}<div style="display:flex;gap:16px;margin-top:10px">${colors(true)}</div></div><div style="width:220px">${largePrev.replace("width:200px;height:270px","width:150px;height:200px")}${moves}</div><div style="margin-top:8px">${castLine}</div></div></div>
+   </div>
+   <div class="acc wait"><div class="ah"><span class="n">3</span><h3>조판</h3></div></div>`),
+  app(`<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><span class="back">← 교재 목록</span><h1 style="font-size:20px;margin:0">교재 만들기</h1></div>
+   <div class="acc done"><div class="ah"><span class="n">✓</span><h3>범위와 구성</h3><span class="s">중2 1학기 · Ⅳ-1 ~ Ⅳ-3 · 표준 · 최대 24문제 · 대화형 · 12가지</span><span class="end muted small">잠김</span></div></div>
+   <div class="acc done"><div class="ah"><span class="n">✓</span><h3>구성 확인</h3><span class="s">대략 52쪽 · 기본 색 · 한결 선생님 · 서아 · 지호</span><span class="end muted small">잠김</span></div></div>
+   <div class="acc cur"><div class="ah"><span class="n">3</span><h3>조판</h3><span class="s">중2 1학기 일차함수와 그래프</span></div><div class="ab"><div class="surface" style="overflow:hidden">${progList()}</div><div style="margin-top:12px;display:flex;align-items:center;gap:10px">${resultBtns}<span class="btn ghost" style="margin-left:auto">교재 목록으로</span></div></div></div>`),
+ ]});
+
+/* E — 머리에 요약 칩 */
+const chips = (cur)=>`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+ <span class="chip"><b>중2 1학기</b>${cur<3?'<span class="ed">바꾸기</span>':""}</span>
+ <span class="chip"><b>Ⅳ-1 ~ Ⅳ-3</b> <span class="muted">소단원 3개</span>${cur<3?'<span class="ed">바꾸기</span>':""}</span>
+ <span class="chip"><b>표준</b> <span class="muted">최대 24문제</span></span>
+ <span class="chip"><b>대화형</b></span>
+ <span class="chip"><b>12가지 구성</b></span>
+ ${cur>=2?`<span class="chip"><b>기본 색</b></span><span class="chip"><b>대략 52쪽</b></span>`:""}</div>`;
+const ehead = (cur, btn)=>`<div style="display:flex;align-items:center;gap:14px;margin-bottom:10px"><span class="back">← 교재 목록</span>
+ <div class="seg" style="font-size:13px">${["1 범위와 구성","2 구성 확인","3 조판"].map((l,i)=>`<span class="${i+1===cur?"on":""}" style="min-height:36px">${i+1<cur?"✓ ":""}${l}</span>`).join("")}</div>
+ <span style="margin-left:auto;display:flex;gap:8px">${btn}</span></div>`;
+OPTIONS.push({id:"E", name:"머리 띠에 요약 칩 · 다음은 오른쪽 위", one:"단계 표시 · 지금까지 고른 것 · 다음 단추가 모두 머리 한 줄에. 칩을 누르면 그 값만 고르기 창으로 고친다.",
+ how:"요약은 칩 줄 한 곳 — 2단계에서 범위를 고치려고 1단계로 돌아갈 필요가 없다(범위 칩 → 고르기 창). 구성 켜고 끄기는 1단계에만. 3단계 결과는 지면 세 벌을 줄마다 상태와 내려받기로 보이는 표.",
+ scenes:[
+  app(`${listHeader()}${filterBar}${listTable({running:true})}<p class="muted small" style="margin-top:8px">조판이 도는 교재는 목록 상태 칸에 진행을 보입니다.</p>`),
+  app(`${ehead(1, `<span class="btn">취소</span><span class="btn pri">다음</span>`)}${chips(1)}<div class="surface" style="padding:14px 16px;flex:1;overflow:hidden"><div class="fs">${scopeFields}<div class="grid2">${countField}${formatField}</div>${avail}<div><div class="lbl">구성</div>${toggles()}</div></div></div>`),
+  app(`${ehead(2, `<span class="btn">이전</span><span class="btn pri">다음</span>`)}${chips(2)}<div style="display:flex;gap:12px;flex:1;min-height:0"><div class="surface" style="padding:12px;flex:1;overflow:hidden">${strip("dlg")}<div style="display:flex;gap:16px;margin-top:10px">${colors()}</div></div><div class="surface" style="padding:12px;width:240px;flex:none"><b>개념 대화 · 대화형</b>${largePrev.replace("width:200px;height:270px","width:180px;height:240px")}${moves}</div><div style="margin-top:8px">${castLine}</div></div></div>`),
+  app(`${ehead(3, `<span class="btn">교재 목록으로</span>`)}${chips(3)}
+   <div class="surface" style="padding:14px 16px;margin-bottom:12px;display:flex;gap:12px;align-items:center"><div style="flex:1"><div class="lbl">교재 제목</div><div class="input">중2 1학기 일차함수와 그래프</div></div><div style="width:420px">${lockNote}</div></div>
+   <div class="surface" style="overflow:hidden"><div style="padding:10px 14px;border-bottom:1px solid var(--track);display:flex"><b>만드는 지면</b><span class="muted small" style="margin-left:8px">문제와 개념 담기 끝 · 24문제 · 개념 3개</span></div>
+    <div class="dl"><span class="nm">학생용</span><div class="bar" style="flex:1"><b style="width:35%"></b></div><span class="muted small" style="width:70px;text-align:right">18/52쪽</span><div class="end"><span class="btn sm" disabled>내려받기</span></div></div>
+    <div class="dl"><span class="nm">교사용</span><div class="bar" style="flex:1"><b style="width:0"></b></div><span class="muted small" style="width:70px;text-align:right">대기</span><div class="end"><span class="btn sm" disabled>내려받기</span></div></div>
+    <div class="dl"><span class="nm">정답과 해설</span><div class="bar" style="flex:1"><b style="width:0"></b></div><span class="muted small" style="width:70px;text-align:right">대기</span><div class="end"><span class="btn sm" disabled>내려받기</span></div></div></div>
+   <p class="muted small" style="margin-top:10px">화면을 닫아도 이어서 만듭니다. 끝나면 목록에서 열 수 있습니다.</p>`),
+ ]});
+
+const caps = ["① 교재 목록 (첫 화면) · 예시 자료","② 1단계 · 범위와 구성 · 예시 자료","③ 2단계 · 구성 확인 · 예시 자료","④ 3단계 · 조판 · 예시 자료"];
+document.getElementById("options").innerHTML = OPTIONS.map(o=>`<section class="option" id="opt-${o.id}"><header><h2>${o.id}안 · ${o.name}</h2><span class="one">${o.one}</span></header><p class="how">${o.how}</p><div class="row">${o.scenes.map((s,i)=>`<div class="scene"><p class="cap">${caps[i]}</p>${s}</div>`).join("")}</div></section>`).join("");
+</script>
+</body>
+</html>
