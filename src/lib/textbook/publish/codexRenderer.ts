@@ -6,6 +6,7 @@ import {
   createTextbookSpreadPdf,
   mergeTextbookPdfs,
   planTextbookChunks,
+  renderSolutionsPdf,
   renderTextbookChunk,
   renderTextbookOfflineHtml,
 } from "../render/server";
@@ -114,6 +115,31 @@ export const codexRenderer: TextbookRenderer = {
       pageMap: result.pageMap,
       issues: result.issues,
       qrChecks: result.qrChecks.map(readback),
+      nextPhysicalPageIndex: result.nextPhysicalPageIndex,
+      carry,
+    };
+  },
+
+  async renderSolutions({ exchange, readAsset, studentChunks }) {
+    const result = await renderSolutionsPdf({
+      exchange,
+      readAsset,
+      studentChunks: studentChunks.map(({ sectionIndices, carry }) => ({
+        sectionIndices,
+        pages: chunkCarry(carry).pages,
+      })),
+    });
+    const carry: ChunkCarry = {
+      pages: result.pages,
+      qrPlacements: result.qrPlacements,
+      artifactHash: result.artifactHash,
+    };
+    return {
+      pdf: result.pdf,
+      pageCount: result.pages.length,
+      pageMap: result.pageMap,
+      issues: result.issues,
+      qrChecks: [],
       nextPhysicalPageIndex: result.nextPhysicalPageIndex,
       carry,
     };

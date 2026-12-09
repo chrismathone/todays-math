@@ -79,6 +79,7 @@ export function publishDeps(
 ): PublishDeps {
   return {
     renderer,
+    publicationContract: process.env.TEXTBOOK_THREE_EDITIONS === "on" ? 2 : 1,
     validate: validateForPublish,
     freezeConcept: (concept) => freezeTextbookConcept(concept),
     packageArchive,

@@ -303,7 +303,7 @@ async function draft(actor: TextbookActor = owner) {
 async function reserve(
   target: { editionId: string; revision: number },
   h: Harness,
-  requestId = randomUUID(),
+  requestId: string = randomUUID(),
   actor = owner,
 ) {
   return reservePublish(
@@ -342,6 +342,60 @@ const editionRow = async (editionId: string) =>
       [editionId],
     )
   ).rows[0]!;
+
+it("예약한 계약 2는 스위치를 꺼도 학생용·교사용·별책을 확정한다", async () => {
+  const target = await draft();
+  const h = harness({ publicationContract: 2 });
+  const renderSolutions = vi.fn<
+    NonNullable<PublishDeps["renderer"]["renderSolutions"]>
+  >(async ({ studentChunks }) => ({
+    pdf: Buffer.from("%PDF-fake solutions"),
+    pageCount: 3,
+    pageMap: [],
+    issues: [],
+    qrChecks: [],
+    nextPhysicalPageIndex: 4,
+    carry: { qrChecks: [], studentChunks },
+  }));
+  h.deps.renderer.renderSolutions = renderSolutions;
+  const reservation = await reserve(target, h);
+  h.deps.publicationContract = 1;
+  expect(await reserve(target, h, reservation.requestId)).toMatchObject({
+    replayed: true,
+    totalSteps: reservation.totalSteps,
+  });
+  expect(
+    (await runAll(target.editionId, reservation.requestId, h)).status,
+  ).toBe("ready");
+  expect(h.rendered.map(({ variant }) => variant)).toEqual([
+    "student",
+    "teacher",
+  ]);
+  expect(renderSolutions).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({
+      studentChunks: [
+        { sectionIndices: [0, 1], carry: { qrChecks: expect.any(Array) } },
+      ],
+    }),
+  );
+  expect(h.merges).toBe(3);
+  const done = await finalizePublish(
+    db,
+    owner,
+    target.editionId,
+    reservation.requestId,
+    h.deps,
+  );
+  expect(done.artifacts?.map(({ kind }) => kind)).toEqual(
+    expect.arrayContaining([
+      "student-pdf",
+      "teacher-pdf",
+      "solutions-pdf",
+      "exchange-json",
+    ]),
+  );
+  expect(done.artifacts?.map(({ kind }) => kind)).not.toContain("answer-pdf");
+});
 
 describe("구획 묶기", () => {
   it("이어진 구획끼리, 구획 수 · 블록 수 한도 안에서 묶는다", () => {

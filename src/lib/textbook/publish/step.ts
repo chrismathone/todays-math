@@ -20,6 +20,7 @@ import {
 import { type TextbookActor, requireOwnedEdition } from "../access";
 import { BLOB_MAX_BYTES, putBlob, readBlobRange } from "../server/blobs";
 import { conflict, notFound } from "../server/errors";
+import { hasTextbookPageReferences } from "../render/pageReferences";
 import { assembleExchange, orderedSectionIds } from "../server/exchange";
 import { sha256 } from "../hash.server";
 import { type TextbookDb, type TextbookSql, SQL_NOW } from "../server/sql";
@@ -35,7 +36,11 @@ import {
   stepIssues,
   artifactRenderSteps,
 } from "./job";
-import type { PublishDeps, ReadEditionAsset } from "./rendererAdapter";
+import type {
+  PublishDeps,
+  ReadEditionAsset,
+  RenderedChunk,
+} from "./rendererAdapter";
 
 /** 판본의 색인에 있는 자산만 — 해시를 안다고 읽히지 않는다 */
 export function editionAssetReader(
@@ -203,9 +208,6 @@ export async function runNextStep(
       false,
     );
   if (request.state !== "open") return report();
-  if (request.publicationContract !== 1)
-    throw conflict("새 발행 계약으로 조판할 준비가 되지 않았습니다.");
-
   if (access.status !== "draft" || access.revision !== request.baseRevision) {
     await abandon(
       db,
@@ -225,8 +227,13 @@ export async function runNextStep(
     return report();
   const step = steps.find((entry) => entry.state !== "done");
   if (!step) return report();
-  if (step.view !== "student" && step.view !== "answers")
-    throw conflict("이 조판 걸음은 기존 발행 계약에서 처리할 수 없습니다.");
+  if (
+    step.view !== "student" &&
+    (request.publicationContract === 1
+      ? step.view !== "answers"
+      : step.view === "answers")
+  )
+    throw conflict("이 조판 걸음은 예약한 발행 계약에서 처리할 수 없습니다.");
   if (step.state === "running" && !step.leaseExpired) return report();
   if (step.attempts >= STEP_MAX_ATTEMPTS) {
     await abandon(
@@ -256,6 +263,19 @@ export async function runNextStep(
     return bytes;
   };
   const rendersOf = (view: StepRow["view"]) => artifactRenderSteps(steps, view);
+  const finishRender = (rendered: RenderedChunk, firstPageIndex: number) =>
+    finish(db, request, step, token, {
+      bytes: rendered.pdf,
+      pageCount: rendered.pageCount,
+      firstPageIndex,
+      result: {
+        pageMap: rendered.pageMap,
+        issues: rendered.issues,
+        qrChecks: rendered.qrChecks,
+        nextPhysicalPageIndex: rendered.nextPhysicalPageIndex,
+        carry: rendered.carry,
+      },
+    });
 
   try {
     const sameView = rendersOf(step.view);
@@ -265,9 +285,33 @@ export async function runNextStep(
         qrStates: ["reserved", "active"],
       });
       const order = await orderedSectionIds(db, editionId);
-      const sectionIndices = step.sectionIds.map((id) => order.indexOf(id));
-      if (sectionIndices.some((index) => index < 0))
-        throw new Error("예약한 구획이 판본에 없습니다.");
+      const indicesFor = (part: StepRow) => {
+        const indices = part.sectionIds.map((id) => order.indexOf(id));
+        if (indices.some((index) => index < 0))
+          throw new Error("예약한 구획이 판본에 없습니다.");
+        return indices;
+      };
+      const student = rendersOf("student");
+      const readAsset = editionAssetReader(db, editionId);
+      if (step.view === "solutions") {
+        if (!deps.renderer.renderSolutions)
+          throw new Error("정답과 해설을 조판할 수 없습니다.");
+        if (!student.length || student.some((entry) => entry.state !== "done"))
+          throw new Error(
+            "학생용 전권을 조판한 뒤 정답과 해설을 만들 수 있습니다.",
+          );
+        const rendered = await deps.renderer.renderSolutions({
+          exchange,
+          readAsset,
+          studentChunks: student.map((part) => ({
+            sectionIndices: indicesFor(part),
+            carry: part.result?.carry,
+          })),
+        });
+        await finishRender(rendered, 1);
+        return report();
+      }
+      const sectionIndices = indicesFor(step);
       const phaseRenders = steps.filter(
         (entry) =>
           entry.view === step.view &&
@@ -280,16 +324,16 @@ export async function runNextStep(
       const firstPageIndex =
         previous?.result?.nextPhysicalPageIndex ??
         exchange.config.print.firstPhysicalPageIndex;
-      // 해설판은 같은 구획 묶음의 학생용 걸음이 남긴 쪽 자리를 그대로 쓴다
+      // 교사용과 기존 답지는 같은 구획 묶음의 검증된 학생용 조판을 받는다.
       const twin =
-        step.view === "answers"
-          ? rendersOf("student").find(
+        step.view !== "student"
+          ? student.find(
               (entry) =>
                 JSON.stringify(entry.sectionIds) ===
                 JSON.stringify(step.sectionIds),
             )
           : undefined;
-      if (step.view === "answers" && twin?.state !== "done")
+      if (step.view !== "student" && twin?.state !== "done")
         throw new Error(
           "학생용 조판이 끝나지 않아 해설판을 조판할 수 없습니다.",
         );
@@ -312,10 +356,11 @@ export async function runNextStep(
         throw new Error("이 조각의 예약 배치를 찾을 수 없습니다.");
       const rendered = await deps.renderer.renderChunk({
         exchange,
-        readAsset: editionAssetReader(db, editionId),
+        readAsset,
         officialOrigin: deps.officialOrigin!,
         sectionIndices,
-        firstPhysicalPageIndex: firstPageIndex,
+        firstPhysicalPageIndex:
+          step.view === "teacher" ? twin!.firstPageIndex! : firstPageIndex,
         variant: step.view,
         ...(twin ? { studentCarry: twin.result?.carry } : {}),
         ...(ownReserve
@@ -323,20 +368,14 @@ export async function runNextStep(
               referenceCarries: reserved.map((entry) => entry.result?.carry),
               reservedCarry: ownReserve.result?.carry,
             }
-          : {}),
+          : step.view === "teacher" && hasTextbookPageReferences(exchange)
+            ? { referenceCarries: student.map((entry) => entry.result?.carry) }
+            : {}),
       });
-      await finish(db, request, step, token, {
-        bytes: rendered.pdf,
-        pageCount: rendered.pageCount,
-        firstPageIndex,
-        result: {
-          pageMap: rendered.pageMap,
-          issues: rendered.issues,
-          qrChecks: rendered.qrChecks,
-          nextPhysicalPageIndex: rendered.nextPhysicalPageIndex,
-          carry: rendered.carry,
-        },
-      });
+      await finishRender(
+        rendered,
+        step.view === "teacher" ? twin!.firstPageIndex! : firstPageIndex,
+      );
     } else if (step.kind === "merge") {
       // 합치기 — 그 판의 조각들을 차례로. 조각 바이트는 서버가 넣어 둔 것만 읽는다
       const chunks = [];
