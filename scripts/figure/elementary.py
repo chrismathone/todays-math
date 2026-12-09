@@ -2047,14 +2047,34 @@ def _validate_division_frame(spec: Mapping[str, Any]) -> None:
         raise ValueError("frame(빈 틀)에는 quotient · steps 를 null 로 두고 highlightRemainders 를 쓰지 않습니다")
     if not isinstance(dividend, str) or not re.fullmatch(r"(?:0|[1-9][0-9]*)(?:\.[0-9]+)?", dividend):
         raise ValueError("세로 나눗셈의 나뉠 수는 자릿수가 보존되는 수 문자열이어야 합니다")
-    if type(divisor) is not int or divisor < 1:
-        raise ValueError("세로 나눗셈의 나누는 수는 양의 정수여야 합니다")
+    grid = isinstance(frame, Mapping) and bool(FRAME_GRID_KEYS & set(frame))
+    if not (type(divisor) is int and divisor >= 1
+            or grid and isinstance(divisor, str) and _DECIMAL_DIVISOR_RE.fullmatch(divisor)):
+        raise ValueError("세로 나눗셈의 나누는 수는 양의 정수여야 합니다(칸 틀에서는 소수 문자열 \"0.08\" 도 된다)")
     digits = dividend.replace(".", "")
     if _division_content_width(digits, str(divisor)) > _DIVISION_WIDTH - 2 * _DIVISION_PAD:
         raise ValueError("세로 나눗셈의 자릿수가 지면 폭을 넘습니다")
+    if grid:
+        pad_n, pad_point = _frame_pad(frame)
+        if pad_point and "." in dividend:
+            raise ValueError("frame.pad.point 는 소수점이 없는 나뉠 수(4 → 4.□□)에만 씁니다")
+        digits += "□" * pad_n
+        if "shift" in frame:
+            sh = frame["shift"]
+            if (not isinstance(sh, Mapping) or set(sh) - {"places", "newPoint", "oldPoint"}
+                    or type(sh.get("places")) is not int or not 1 <= sh["places"] <= 3
+                    or not isinstance(sh.get("newPoint", False), bool) or sh.get("oldPoint", "keep") not in ("keep", "faint")):
+                raise ValueError("frame.shift 는 {places: 1~3, newPoint?, oldPoint?: keep|faint} 입니다")
+            if not isinstance(divisor, str) or len(divisor.partition(".")[2]) != sh["places"]:
+                raise ValueError("frame.shift.places 는 나누는 수의 소수 자릿수와 같아야 합니다(나누는 수가 자연수가 되게)")
+            after = len(dividend.partition(".")[2]) + pad_n
+            if "." not in dividend and not pad_point:
+                raise ValueError("소수점이 없는 나뉠 수는 pad.point 로 소수점을 찍어야 옮길 수 있습니다")
+            if after < sh["places"]:
+                raise ValueError("나뉠 수의 소수점 뒤 칸이 모자랍니다 — pad.boxes 로 빈 칸을 붙이십시오")
     if not isinstance(frame, Mapping) or set(frame) - {"boxes", "shadeBoxes", "rows", "arrow"} - FRAME_GRID_KEYS:
         raise ValueError("frame 은 {boxes?, shadeBoxes?, rows?, arrow?, stages?, arrows?, placeNames?, digitRules?, quotientNote?} 객체여야 합니다")
-    if FRAME_GRID_KEYS & set(frame):
+    if grid:
         _validate_frame_grid(frame, len(digits))
     boxes = frame.get("boxes", [])
     if (not isinstance(boxes, list) or len(set(boxes)) != len(boxes)
@@ -2076,7 +2096,18 @@ def _validate_division_frame(spec: Mapping[str, Any]) -> None:
 
 # 엔진 5차(2026-12-09, 초3 2-2) — 계산 단마다의 빈 칸 · 점선 칸 · 화살표 여럿 · 자리 이름 · «몫»«나머지».
 # 이 키가 하나라도 있으면 칸 간격이 넓은 «칸 틀»로 그린다(옛 frame 은 바이트 그대로).
-FRAME_GRID_KEYS = frozenset({"stages", "arrows", "placeNames", "digitRules", "quotientNote"})
+FRAME_GRID_KEYS = frozenset({"stages", "arrows", "placeNames", "digitRules", "quotientNote", "shift", "pad"})
+_DECIMAL_DIVISOR_RE = re.compile(r"(?:0|[1-9][0-9]*)\.[0-9]+")
+
+
+def _frame_pad(frame: Mapping[str, Any]) -> tuple[int, bool]:
+    pad = frame.get("pad")
+    if pad is None:
+        return 0, False
+    if (not isinstance(pad, Mapping) or set(pad) - {"boxes", "point"} or type(pad.get("boxes")) is not int
+            or not 1 <= pad["boxes"] <= 3 or not isinstance(pad.get("point", False), bool)):
+        raise ValueError("frame.pad 는 {boxes: 1~3, point?} 입니다 — 나뉠 수 끝에 붙는 빈 칸(point 면 그 앞에 소수점)")
+    return pad["boxes"], pad.get("point", False)
 
 
 def _frame_cell(cell: Any, where: str, n: int) -> dict:
@@ -2300,14 +2331,32 @@ def _long_division_grid(dividend: str, divisor: str, frame: Mapping[str, Any]) -
     placeNames: {above?, below?} — 숫자 자리마다 옅은 작은 글(«십의 자리») · above 는 몫 칸 위, below 는 나뉠 수 아래.
     digitRules: 나뉠 수 숫자 사이 옅은 짧은 세로 금(가로줄 아래만). quotientNote: 몫 칸 오른쪽 작은 글(«몫»).
     """
-    digits = dividend.replace(".", "")
+    pad_n, pad_point = _frame_pad(frame)
+    digits = dividend.replace(".", "") + "□" * pad_n
     n = len(digits)
     names = frame.get("placeNames", {})
     name_fs = 9.0
     name_w = max([0.0] + [_label_w_max(t, name_fs) for v in names.values() for t in v if t])
-    step = max(24.0, name_w + 6)
+    step = max(20.0 if "shift" in frame and not names else 24.0, name_w + 6)
     bw, bh = 16.0, 20.0
-    div_w = (len(divisor) - 1) * 9.5 + 10
+    dec = "." in divisor
+    # 소수 나누는 수는 숫자 사이를 넓히고 괄호에서 더 띄운다 — 옮긴 소수점이 괄호 곡선에 닿지 않게.
+    d_step, d_point, d_gap = (11.0, 15.0, 22.0) if dec else (9.5, 13.0, 13.0)
+    # 나누는 수의 글자 자리 — 숫자 사이 9.5, 소수점을 낀 사이는 13(점이 그 가운데).
+    div_pos: list[tuple[str, float]] = []
+    off, prev, pending = 0.0, None, False
+    for ch in divisor:
+        if ch == ".":
+            pending = True
+            continue
+        if prev is not None:
+            off += d_point if pending else d_step
+        if pending:
+            div_pos.append((".", (prev + off) / 2))
+            pending = False
+        div_pos.append((ch, off))
+        prev = off
+    div_w = off + 10 + (d_gap - 13)
     # 첫 숫자는 자리 간격과 상관없이 기호에서 같은 거리(자리 이름이 넓혀도 기호와 벌어지지 않게).
     content = div_w + 4 + 34 + (n - 0.5) * step + 6
     left = (_DIVISION_WIDTH - content) / 2
@@ -2344,17 +2393,45 @@ def _long_division_grid(dividend: str, divisor: str, frame: Mapping[str, Any]) -
     if frame.get("quotientNote"):
         parts.append(_text(cx(max(boxes)) + bw / 2 + 5, q_top + bh / 2, frame["quotientNote"],
                            size=10, anchor="start", weight="400"))
-    for j, char in enumerate(divisor):
-        parts.append(_text(bracket_x - 13 - (len(divisor) - 1 - j) * 9.5, num_y, char, size=16.8, weight="400"))
+    shift = frame.get("shift")
+    faint_old = bool(shift) and shift.get("oldPoint") == "faint"
+    div_x0 = bracket_x - d_gap - off
+    for char, ox in div_pos:
+        parts.append(_text(div_x0 + ox, num_y, char, size=16.8, weight="400", muted=char == "." and faint_old))
     x = first_x
     for char in dividend:
         if char == ".":
-            parts.append(_text(x - step / 2, num_y, char, size=16.8, weight="400"))
+            parts.append(_text(x - step / 2, num_y, char, size=16.8, weight="400", muted=faint_old))
         else:
             parts.append(_text(x, num_y, char, size=16.8, weight="400"))
             x += step
+    int_digits = len(dividend.partition(".")[0])
+    if pad_point:
+        parts.append(_text(first_x + (int_digits - 0.5) * step, num_y, ".", size=16.8, weight="400", muted=faint_old))
+    for k in range(n - pad_n, n):
+        parts.append(_rect(cx(k) - bw / 2, num_y - bh / 2 - 1, bw, bh, rx=1.5, sw=1.0))
     below = names.get("below")
     num_bottom = num_y + 9
+    if shift:
+        # 소수점 옮기기 — 옛 점에서 places 칸 오른쪽으로 숫자 아래 굽은 화살표, newPoint 면 끝에 작은 점.
+        places = shift["places"]
+        digit_x = [ox for ch, ox in div_pos if ch != "."]
+        point_i = next(i for i, (ch, _) in enumerate(div_pos) if ch == ".")
+        old_d = div_x0 + div_pos[point_i][1]
+        before = sum(1 for ch, _ in div_pos[:point_i] if ch != ".")
+        tgt = before + places - 1
+        new_d = div_x0 + digit_x[tgt] + (4.75 if tgt == len(digit_x) - 1 else (digit_x[tgt + 1] - digit_x[tgt]) / 2)
+        old_n = first_x + (int_digits - 0.5) * step
+        new_n = old_n + places * step
+        for x0, x1 in ((old_d, new_d), (old_n, new_n)):
+            yb = num_y + 10
+            parts.append(f'<path d="M {_n(x0)} {_n(yb)} Q {_n((x0 + x1) / 2)} {_n(yb + 11)} {_n(x1)} {_n(yb)}" '
+                         f'fill="none" stroke="{INK}" stroke-width="1"/>')
+            parts.append(f'<polygon points="{_n(x1)},{_n(yb - 0.5)} {_n(x1 - 5)},{_n(yb + 1.2)} {_n(x1 - 1.6)},{_n(yb + 4.6)}" '
+                         f'fill="{INK}"/>')
+            if shift.get("newPoint"):
+                parts.append(f'<circle cx="{_n(x1)}" cy="{_n(num_y + 5.5)}" r="1.7" fill="{INK}"/>')
+        num_bottom = num_y + 22
     if below:
         for i, t in enumerate(below):
             if t:

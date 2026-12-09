@@ -12,6 +12,24 @@ def render(dividend, divisor, frame):
                                          "divisor": divisor, "quotient": None, "steps": None, "frame": frame})
 
 
+class Decimal(unittest.TestCase):
+    def test_shift_arcs_points_pad(self):
+        svg = render("4", "0.16", {"pad": {"boxes": 2, "point": True}, "shift": {"places": 2, "newPoint": True}})
+        self.assertEqual(svg.count("<path d=\"M"), 2 + 1)  # 굽은 화살표 둘 + 괄호
+        self.assertEqual(svg.count('r="1.7"'), 2)
+        self.assertEqual(svg.count("<rect "), 2)
+        svg = render("4.35", "0.6", {"shift": {"places": 1, "oldPoint": "faint"}})
+        self.assertEqual(svg.count('data-figure-tone="muted"'), 2)
+
+    def test_shift_rejects(self):
+        for dv, d, frame in (("0.72", "0.08", {"shift": {"places": 1}}),
+                             ("1.8", "0.12", {"shift": {"places": 2}}),
+                             ("4", "0.16", {"pad": {"boxes": 2}, "shift": {"places": 2}}),
+                             ("0.72", "0.08", {"boxes": [0]})):
+            with self.assertRaises(ValueError, msg=(dv, d, frame)):
+                render(dv, d, frame)
+
+
 class Grid(unittest.TestCase):
     def test_stages_cells_and_arrows(self):
         svg = render("876", 6, {"boxes": [0, 1, 2], "stages": [
