@@ -212,7 +212,8 @@ export function scopeConceptFigureSvg(
       (attribute, name: string, quoted: string) => {
         const value = quoted.slice(1, -1);
         if (name === "id") return ` id="${prefix}${value}"`;
-        if (name === "href" || name === "xlink:href")
+        // data: 그림(PNG 에셋)은 바깥 참조가 아니다 — 안쪽 #참조만 자리 이름을 붙인다.
+        if ((name === "href" || name === "xlink:href") && value.startsWith("#"))
           return ` ${name}="#${prefix}${value.slice(1)}"`;
         if (root && (name === "role" || name === "aria-label")) return "";
         return attribute;
