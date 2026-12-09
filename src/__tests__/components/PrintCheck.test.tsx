@@ -291,7 +291,8 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     // 176: elem-tape-frac-20261209 — 초등 띠 늘어놓기 · 반으로 나눈 분수 막대(엔진 2차).
     // 177: elem-numberline-rows-20261209 — 초등 수직선 두 줄 · 칸 안 점선 · 낱개 동그라미(엔진 3차).
     // 178: elem-solids-marks-20261209 — 초등 직육면체 꼭짓점 이름 · 직각 표시 · 전개도 면 이름과 칸 배치(엔진 4차).
-    expect(ITEMS.length).toBe(178);
+    // 179·180: elem-factor-figures · elem-division-frame (2026-12-09).
+    expect(ITEMS.length).toBe(180);
     expect(ITEMS).toContainEqual(
       expect.objectContaining({
         id: "concept-blank-pick-20261112",

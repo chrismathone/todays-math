@@ -93,7 +93,7 @@ OPTIONAL: dict[str, frozenset[str]] = {
     "opBox": frozenset({"output"}),
     # `heads`(자리 머리 칸 수) · `marks`(받아올림 · 빈 네모 · 받아내림 빗금) — 엔진 1차.
     "columnOp": frozenset({"result", "highlight", "heads", "marks"}),
-    "longDivision": frozenset({"highlightRemainders"}),
+    "longDivision": frozenset({"highlightRemainders", "frame"}),
     "vesselRow": frozenset({"symbols", "label_metrics", "connector", "rimGuide"}),
     "ballBag": frozenset({"width"}),
     "graphRow": frozenset({"panelHeight"}),
@@ -1753,7 +1753,42 @@ def _division_content_width(digits: str, divisor: str) -> int:
     return (len(digits) + len(divisor)) * _DIVISION_DIGIT_STEP + _DIVISION_GUTTER
 
 
+def _validate_division_frame(spec: Mapping[str, Any]) -> None:
+    """빈 세로 나눗셈 틀 — 답(몫 · 단계)을 받지 않는다. quotient · steps 는 null 로 둔다."""
+    dividend, divisor, frame = spec["dividend"], spec["divisor"], spec["frame"]
+    if spec["quotient"] is not None or spec["steps"] is not None or "highlightRemainders" in spec:
+        raise ValueError("frame(빈 틀)에는 quotient · steps 를 null 로 두고 highlightRemainders 를 쓰지 않습니다")
+    if not isinstance(dividend, str) or not re.fullmatch(r"(?:0|[1-9][0-9]*)(?:\.[0-9]+)?", dividend):
+        raise ValueError("세로 나눗셈의 나뉠 수는 자릿수가 보존되는 수 문자열이어야 합니다")
+    if type(divisor) is not int or divisor < 1:
+        raise ValueError("세로 나눗셈의 나누는 수는 양의 정수여야 합니다")
+    digits = dividend.replace(".", "")
+    if _division_content_width(digits, str(divisor)) > _DIVISION_WIDTH - 2 * _DIVISION_PAD:
+        raise ValueError("세로 나눗셈의 자릿수가 지면 폭을 넘습니다")
+    if not isinstance(frame, Mapping) or set(frame) - {"boxes", "shadeBoxes", "rows", "arrow"}:
+        raise ValueError("frame 은 {boxes?, shadeBoxes?, rows?, arrow?} 객체여야 합니다")
+    boxes = frame.get("boxes", [])
+    if (not isinstance(boxes, list) or len(set(boxes)) != len(boxes)
+            or any(type(i) is not int or not 0 <= i < len(digits) for i in boxes)):
+        raise ValueError(f"frame.boxes 는 나뉠 수 숫자 자리(0~{len(digits) - 1}, 소수점 빼고 왼쪽부터)의 중복 없는 배열이어야 합니다")
+    shade = frame.get("shadeBoxes", [])
+    if not isinstance(shade, list) or any(i not in boxes for i in shade) or len(set(shade)) != len(shade):
+        raise ValueError("frame.shadeBoxes 는 boxes 안의 자리여야 합니다")
+    rows = frame.get("rows", 0)
+    if type(rows) is not int or rows not in (0, 2, 4, 6):
+        raise ValueError("frame.rows 는 빈 계산 줄 수 0 · 2 · 4 · 6(빼는 수 · 남는 수 짝)이어야 합니다")
+    if "arrow" in frame:
+        arrow = frame["arrow"]
+        if (not isinstance(arrow, Mapping) or set(arrow) != {"from", "toRow"}
+                or type(arrow["from"]) is not int or not 0 <= arrow["from"] < len(digits)
+                or type(arrow["toRow"]) is not int or not 1 <= arrow["toRow"] <= rows):
+            raise ValueError("frame.arrow 는 {from: 내려 쓸 숫자 자리, toRow: 1~rows 의 빈 줄} 이어야 합니다")
+
+
 def _validate_long_division(spec: Mapping[str, Any]) -> None:
+    if "frame" in spec:
+        _validate_division_frame(spec)
+        return
     dividend, divisor, quotient = spec["dividend"], spec["divisor"], spec["quotient"]
     for value, name in ((dividend, "나뉠 수"), (quotient, "몫")):
         if not isinstance(value, str) or not re.fullmatch(
@@ -1803,6 +1838,8 @@ def _long_division(spec: Mapping[str, Any]) -> str:
     steps: [{subtract, remainder}, ...]. 0.x 몫은 소수 첫째 자리부터 단계를 준다.
     highlightRemainders: 동그라미 칠 단계 번호 배열(0부터).
     """
+    if "frame" in spec:
+        return _long_division_frame(spec)
     dividend, divisor, quotient = spec["dividend"], str(spec["divisor"]), spec["quotient"]
     digits = dividend.replace(".", "")
     steps = spec["steps"]
@@ -1854,6 +1891,56 @@ def _long_division(spec: Mapping[str, Any]) -> str:
         if column + 1 < len(digits):
             row(digits[column + 1], x + step_x, y + 27)
     height = first_subtract_y + (len(steps) - 1) * step_y + 43
+    return _svg(_DIVISION_WIDTH, height, "".join(parts))
+
+
+def _long_division_frame(spec: Mapping[str, Any]) -> str:
+    """빈 세로 나눗셈 틀 — 기호 · 나누는 수 · 나뉠 수는 `_long_division` 과 같은 자리 · 크기.
+
+    frame.boxes: 몫 줄의 빈 네모(나뉠 수 숫자 자리, 소수점 빼고 왼쪽부터 0) · shadeBoxes: 그 가운데 옅게
+    칠할 칸 · rows: 빈 계산 줄 수(짝수 — 둘째 · 넷째 · 여섯째 줄 위에 가로줄) · arrow {from, toRow}:
+    나뉠 수의 그 자리 숫자에서 toRow 번째 빈 줄의 같은 자리로 내려오는 점선 화살표(내려 쓰기).
+    몫의 숫자 · 소수점 · 빼는 수 · 남는 수는 그리지 않는다(문제의 답).
+    """
+    dividend, divisor, frame = spec["dividend"], str(spec["divisor"]), spec["frame"]
+    digits = dividend.replace(".", "")
+    step_x = _DIVISION_DIGIT_STEP
+    left = (_DIVISION_WIDTH - _division_content_width(digits, divisor)) / 2
+    bracket_x = left + len(divisor) * step_x + 5
+    first_x = left + len(divisor) * step_x + _DIVISION_GUTTER + step_x / 2
+    rule_end = first_x + (len(digits) - 0.5) * step_x
+    parts = [
+        f'<path d="M {_n(bracket_x - 6)} 67 Q {_n(bracket_x + 9)} 57 '
+        f'{_n(bracket_x)} 41 L {_n(rule_end)} 41" fill="none" '
+        f'stroke="{INK}" stroke-width="1.4" stroke-linejoin="round"/>'
+    ]
+
+    def row(value: str, x: float, y: float) -> None:
+        for char in value:
+            if char == ".":
+                parts.append(_text(x - step_x / 2, y, char, size=16.8, weight="400"))
+            else:
+                parts.append(_text(x, y, char, size=16.8, weight="400"))
+                x += step_x
+
+    shade = set(frame.get("shadeBoxes", []))
+    for i in frame.get("boxes", []):
+        cx = first_x + i * step_x
+        parts.append(_rect(cx - 6, 16, 12, 18, rx=1.5, sw=1.0, fill="#dddddd" if i in shade else PAPER))
+    row(divisor, left + step_x / 2, 55)
+    row(dividend, first_x, 55)
+    rows, row_y, gap = frame.get("rows", 0), 83, 27
+    lo_x, hi_x = first_x - step_x / 2 - 9, rule_end + 7
+    for r in range(1, rows, 2):
+        y = row_y + r * gap - 14
+        parts.append(_seg((lo_x, y), (hi_x, y), sw=1.1))
+    if "arrow" in frame:
+        x = first_x + frame["arrow"]["from"] * step_x
+        y1 = row_y + (frame["arrow"]["toRow"] - 1) * gap - 9
+        parts.append(_seg((x, 64), (x, y1 - 4), sw=1.0, dash="3 2.4"))
+        parts.append(f'<polygon points="{_n(x - 3.2)},{_n(y1 - 6)} {_n(x + 3.2)},{_n(y1 - 6)} '
+                     f'{_n(x)},{_n(y1)}" fill="{INK}"/>')
+    height = row_y + max(rows - 1, 0) * gap + (16 if rows else -6)
     return _svg(_DIVISION_WIDTH, height, "".join(parts))
 
 
