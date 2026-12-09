@@ -1,0 +1,61 @@
+[
+ [
+  {
+   "version": "elem-1",
+   "kind": "stripChart",
+   "segments": [
+    {
+     "label": "가",
+     "pct": 40
+    },
+    {
+     "label": "나",
+     "pct": 35
+    },
+    {
+     "label": "다",
+     "pct": 25
+    }
+   ]
+  },
+  "3f66febf8c9fc8573534ea26a1b55e60a6fa53d1ac9804ec4952239f8b05bf30"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "pieChart",
+   "slices": [
+    {
+     "label": "가",
+     "pct": 50
+    },
+    {
+     "label": "나",
+     "pct": 30
+    },
+    {
+     "label": "다",
+     "pct": 20
+    }
+   ]
+  },
+  "d592334b0bacbf3a35e0e90725ff658a24fb894d64db0c0fc6d9914f48a49816"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "stripChart",
+   "segments": [
+    {
+     "label": "사과",
+     "pct": 12
+    },
+    {
+     "label": "배",
+     "pct": 88
+    }
+   ]
+  },
+  "c8933ba6048c78090e3f1cff6e46fc4c02575f7b33860284c1692c6e105bdceb"
+ ]
+]

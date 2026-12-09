@@ -1013,8 +1013,9 @@ def _chart_pair(spec: Mapping[str, Any]) -> str:
     for i, inner in enumerate(charts):
         if not isinstance(inner, Mapping):
             raise ValueError(f"charts[{i}] 는 객체여야 합니다")
-        if inner.get("kind") not in ("barChart", "lineChart"):
-            raise ValueError(f"charts[{i}].kind 는 barChart 또는 lineChart 여야 합니다")
+        book_strip = inner.get("kind") == "stripChart" and bool(STRIP_BOOK_KEYS & set(inner))
+        if inner.get("kind") not in ("barChart", "lineChart") and not book_strip:
+            raise ValueError(f"charts[{i}].kind 는 barChart · lineChart(또는 교과서 꼴 stripChart)여야 합니다")
         # 검증은 **단독 스펙과 같은 것**을 탄다 — 짝 안에서만 오타 키가 통과하면 안 된다.
         # 그린 뒤에는 «좁게»(compact) 라 폭을 내용이 정한다. 안쪽이 던지면 그대로 전파.
         kind = validate_elementary({**inner, "version": "elem-1"})
@@ -1026,7 +1027,7 @@ def _chart_pair(spec: Mapping[str, Any]) -> str:
 
     total_w = boxes[0][0] + PAIR_GAP + boxes[1][0]
     total_h = max(b[1] for b in boxes)
-    if all(BAR_BOOK_KEYS & set(inner) for inner in charts):
+    if all((BAR_BOOK_KEYS if inner.get("kind") != "stripChart" else STRIP_BOOK_KEYS) & set(inner) for inner in charts):
         # 교과서 꼴 짝은 교재 넓은 지면(480)에 실린다 — 문제은행 화면 가드(PAIR_FRAME_PX) 대신
         # «480 으로 줄여도 글자가 92% 이상» 을 지킨다.
         if total_w > 520:
@@ -1049,6 +1050,13 @@ def _chart_pair(spec: Mapping[str, Any]) -> str:
     #       (`_ALLOWED_TAGS` · `"desc": frozenset()`). 빈 태그로만 쓴다.
     #    ⚠️ 이 문자열은 `figureSvgFrame.ts` 의 `PAIR_DESC` 와 **같아야 한다.**
     #       한쪽만 고치면 짝이 조용히 `mid` 로 돌아간다 — 시험이 양쪽을 대조한다.
+    title = spec.get("title")
+    if title is not None:
+        # 짝 공통 제목(엔진 5차 (M), 초6 1-5-5 f1) — 두 그래프 위 가운데.
+        if not _vessel_label(title):
+            raise ValueError("title 에 글을 넣으십시오")
+        body = _text(total_w / 2, 12, str(title), size=14, weight="400") + _shift_body(body, 0.0, 26.0)
+        total_h += 26.0
     return _svg_raw(total_w, total_h, "<desc>chartPair</desc>" + body)
 
 
@@ -2114,7 +2122,189 @@ def _pictograph(spec: Mapping[str, Any]) -> str:
     return _svg(TABLE_VIEWBOX_MAX, y + pad, "".join(parts))
 
 
-def _strip_chart(spec: Mapping[str, Any]) -> str:
+STRIP_BOOK_KEYS = frozenset({"scale", "title", "width", "label", "also"})
+PIE_BOOK_KEYS = frozenset({"scale", "tickLabels", "title", "center", "width"})
+
+
+def _chart_parts(items: Any, path: str, sub: str) -> list[dict]:
+    """교과서 꼴 띠 · 원 조각 — {pct, label?, text?, open?, outside?}. pct 합 100."""
+    if not isinstance(items, list) or not 1 <= len(items) <= 8:
+        raise ValueError(f"{path} 는 조각 1~8개입니다")
+    out, total = [], 0.0
+    for i, item in enumerate(items):
+        where = f"{path}[{i}]"
+        if not isinstance(item, Mapping) or "pct" not in item or set(item) - {"pct", "label", "text", "open", sub}:
+            raise ValueError(f"{where} 는 {{pct, label?, text?, open?{', ' + sub + '?' if sub else ''}}} 입니다")
+        pct = _num(item["pct"], f"{where}.pct", 0.1, 100)
+        for key in ("open", sub):
+            if key and not isinstance(item.get(key, False), bool):
+                raise ValueError(f"{where}.{key} 는 true 또는 false 입니다")
+        if "text" in item and not isinstance(item["text"], str):
+            raise ValueError(f"{where}.text 는 글입니다(빈 글이면 이름을 안 적는다)")
+        if "text" in item:
+            text = [item["text"]] if item["text"] else []
+        elif item.get("label"):
+            text = [str(item["label"]), f"{pct:g}%"]
+        else:
+            text = []
+        # 지면은 옅은 채움을 밝기 3단으로 줄인다(conceptFigureSvg themeFills) — 여러 색을 주면 이웃 조각이
+        # 같은 단으로 겹쳐 보였다. 처음부터 3단을 이웃끼리 다르게 돌린다.
+        out.append({"pct": pct, "text": text, "open": item.get("open", False), "out": item.get(sub, False) if sub else False,
+                    "color": _LIGHT_SHADES[("light", "dark", "medium")[i % 3]]})
+        total += pct
+    if abs(total - 100) > 0.01:
+        raise ValueError(f"{path} 의 pct 합은 100이어야 합니다(지금 {total:g})")
+    if sub == "outside" and len(out) > 2 and out[-1]["color"] == out[0]["color"]:
+        # 원은 끝 조각이 첫 조각과 맞닿는다.
+        out[-1]["color"] = next(c for c in _LIGHT_SHADES.values() if c not in (out[0]["color"], out[-2]["color"]))
+    return out
+
+
+def _strip_chart_book(spec: Mapping[str, Any], compact: bool = False) -> str:
+    """교과서 꼴 띠그래프(엔진 5차 (M), 2026-12-09 — 초6 1-5).
+
+    scale: 띠 아래 작은 눈금 100칸 · 10칸마다 큰 눈금과 수 · 끝에 «(%)». title: 위 제목.
+    label: 띠 왼쪽 이름. also: [{label, segments}] 같은 길이 띠를 아래로 1~2개 더(조각 색은 차례가 같으면 같다).
+    조각 {pct, label?, text?, open?} — label 이면 «이름 pct%», text 면 그 글만(빈 글이면 아무것도),
+    open 이면 칠하지 않는다(그리는 중인 띠의 남은 자리). width 240 · 340 · 480.
+    """
+    strips = [{"label": spec.get("label"), "segments": spec["segments"]}]
+    also = spec.get("also", [])
+    if not isinstance(also, list) or len(also) > 2:
+        raise ValueError("also 는 띠 1~2개의 배열입니다")
+    for i, item in enumerate(also):
+        if not isinstance(item, Mapping) or "segments" not in item or set(item) - {"label", "segments"}:
+            raise ValueError(f"also[{i}] 는 {{label?, segments}} 입니다")
+        strips.append(item)
+    parsed = [(_chart_parts(st["segments"], "segments" if k == 0 else f"also[{k - 1}].segments", ""),
+               str(st["label"]) if st.get("label") else "") for k, st in enumerate(strips)]
+    scale = spec.get("scale", False)
+    if not isinstance(scale, bool):
+        raise ValueError("scale 은 true 또는 false 입니다")
+    title = spec.get("title")
+    width = 300.0 if compact else _num(spec.get("width", 480), "width", 240, TABLE_WIDE_VIEWBOX_MAX)
+    fs, pad = 12.0, 10.0
+    gutter = max(_label_w_max(lab, fs) for _, lab in parsed)
+    left = pad + (gutter + 8 if gutter else 0)
+    right_w = _label_w_max("(%)", 11) + _label_w_max("100", 11) / 2 + 6 if scale else 0.0
+    bw = width - left - pad - right_w
+    bh = 30.0
+    y = pad + (24.0 if title else 0.0)
+    parts = []
+    if title:
+        parts.append(_text(width / 2, pad + 8, str(title), size=14, weight="400"))
+    for segs, lab in parsed:
+        x = left
+        for seg in segs:
+            w = bw * seg["pct"] / 100
+            if not seg["open"]:
+                parts.append(_rect(x, y, w, bh, fill=seg["color"], sw=1.0))
+            lines = seg["text"]
+            if lines:
+                # 두 줄(이름 · 백분율)은 글자 11 로 쌓는다 — 12% 칸의 «배드민턴»(초6 1-5-1).
+                need = max(_label_w_max(t, fs if len(lines) == 1 else 11) for t in lines) + 2
+                if need > w:
+                    raise ValueError(f"조각 «{' '.join(lines)}» 이 칸({w:.0f})보다 넓습니다 — text 로 줄이십시오")
+                if len(lines) == 2 and _label_w_max(" ".join(lines), fs) + 6 <= w:
+                    lines = [" ".join(lines)]
+                for j, t in enumerate(lines):
+                    parts.append(_text(x + w / 2, y + bh / 2 + (j - (len(lines) - 1) / 2) * (fs + 1), t, size=fs if len(lines) == 1 else 11,
+                                       weight="400"))
+            x += w
+        parts.append(_rect(left, y, bw, bh, fill="none", sw=1.2))
+        if lab:
+            parts.append(_text(left - 8, y + bh / 2, lab, size=fs, anchor="end", weight="400"))
+        y += bh
+        if scale:
+            for k in range(101):
+                tx = left + bw * k / 100
+                ln = 7.0 if k % 10 == 0 else (4.5 if k % 5 == 0 else 3.0)
+                parts.append(f'<line x1="{_n(tx)}" y1="{_n(y)}" x2="{_n(tx)}" y2="{_n(y + ln)}" stroke="{INK}" '
+                             f'stroke-width="{_n(0.9 if k % 10 == 0 else 0.5)}"/>')
+                if k % 10 == 0:
+                    parts.append(_text(tx, y + 17, str(k), size=11, weight="400"))
+            parts.append(_text(left + bw + _label_w_max("100", 11) / 2 + 4, y + 17, "(%)", size=11, anchor="start",
+                               weight="400"))
+            y += 26
+        y += 14
+    return _svg(width, y - 14 + pad, "".join(parts))
+
+
+def _pie_chart_book(spec: Mapping[str, Any], compact: bool = False) -> str:
+    """교과서 꼴 원그래프(엔진 5차 (M)) — scale(둘레 작은 눈금 100칸 · 10칸마다 큰 눈금) · tickLabels(0 ~ 90) ·
+    title · center(중심 점) · 조각 {pct, label?, text?, open?, outside?} — outside 면 원 밖에 쓰고 짧은 선으로 잇는다.
+    조각이 {pct:100, open:true} 하나면 빈 눈금 원. 0 은 12시, 시계 방향."""
+    parsed = _chart_parts(spec["slices"], "slices", "outside")
+    for key in ("scale", "tickLabels", "center"):
+        if not isinstance(spec.get(key, False), bool):
+            raise ValueError(f"{key} 는 true 또는 false 입니다")
+    title = spec.get("title")
+    width = 300.0 if compact else _num(spec.get("width", 340), "width", 240, TABLE_WIDE_VIEWBOX_MAX)
+    fs, pad = 12.0, 10.0
+    out_room = 34.0 if any(p["out"] for p in parsed) else 0.0
+    tick_room = 18.0 if spec.get("tickLabels") else (8.0 if spec.get("scale") else 0.0)
+    r = min(90.0, (width - 2 * pad) / 2 - tick_room - out_room - 30)
+    top = pad + (24.0 if title else 0.0)
+    cx, cy = width / 2, top + tick_room + out_room + r + 4
+    parts = []
+    if title:
+        parts.append(_text(width / 2, pad + 8, str(title), size=14, weight="400"))
+    pt = lambda ang, rad: (cx + rad * math.sin(math.radians(ang)), cy - rad * math.cos(math.radians(ang)))
+    start = 0.0
+    single = len(parsed) == 1
+    for p in parsed:
+        sweep = 360 * p["pct"] / 100
+        if not p["open"]:
+            if single:
+                parts.append(f'<circle cx="{_n(cx)}" cy="{_n(cy)}" r="{_n(r)}" fill="{p["color"]}" stroke="none"/>')
+            else:
+                (x0, y0), (x1, y1) = pt(start, r), pt(start + sweep, r)
+                parts.append(f'<path d="M{_n(cx)} {_n(cy)} L{_n(x0)} {_n(y0)} A{_n(r)} {_n(r)} 0 {1 if sweep > 180 else 0} 1 '
+                             f'{_n(x1)} {_n(y1)} Z" fill="{p["color"]}" stroke="none"/>')
+        start += sweep
+    parts.append(f'<circle cx="{_n(cx)}" cy="{_n(cy)}" r="{_n(r)}" fill="none" stroke="{INK}" stroke-width="1.2"/>')
+    if not single:
+        start = 0.0
+        for p in parsed:
+            x, y = pt(start, r)
+            parts.append(f'<line x1="{_n(cx)}" y1="{_n(cy)}" x2="{_n(x)}" y2="{_n(y)}" stroke="{INK}" stroke-width="1.1"/>')
+            start += 360 * p["pct"] / 100
+    if spec.get("scale"):
+        for k in range(100):
+            ln = 7.0 if k % 10 == 0 else (4.5 if k % 5 == 0 else 3.0)
+            (x0, y0), (x1, y1) = pt(k * 3.6, r), pt(k * 3.6, r + ln)
+            parts.append(f'<line x1="{_n(x0)}" y1="{_n(y0)}" x2="{_n(x1)}" y2="{_n(y1)}" stroke="{INK}" '
+                         f'stroke-width="{_n(0.9 if k % 10 == 0 else 0.5)}"/>')
+            if spec.get("tickLabels") and k % 10 == 0:
+                lx, ly = pt(k * 3.6, r + 17)
+                parts.append(_text(lx, ly, str(k), size=11, weight="400"))
+    if spec.get("center"):
+        parts.append(f'<circle cx="{_n(cx)}" cy="{_n(cy)}" r="2" fill="{INK}"/>')
+    start = 0.0
+    for p in parsed:
+        sweep = 360 * p["pct"] / 100
+        mid = start + sweep / 2
+        if p["text"]:
+            if p["out"]:
+                t = " ".join(p["text"])
+                (ax, ay), (bx, by) = pt(mid, r * 0.85), pt(mid, r + tick_room + 10)
+                parts.append(f'<line x1="{_n(ax)}" y1="{_n(ay)}" x2="{_n(bx)}" y2="{_n(by)}" stroke="{INK}" stroke-width="0.8"/>')
+                tx, ty = pt(mid, r + tick_room + 16)
+                parts.append(_text(tx, ty, t, size=fs, anchor="start" if tx >= cx else "end", weight="400"))
+            else:
+                lines = p["text"]
+                rad = r * (0.6 if sweep > 60 else 0.68)
+                tx, ty = pt(mid, rad)
+                for j, t in enumerate(lines):
+                    parts.append(_text(tx, ty + (j - (len(lines) - 1) / 2) * (fs + 1), t, size=fs, weight="400"))
+        start += sweep
+    height = cy + r + tick_room + pad + 4
+    return _svg(width, height, "".join(parts))
+
+
+def _strip_chart(spec: Mapping[str, Any], compact: bool = False) -> str:
+    if STRIP_BOOK_KEYS & set(spec):
+        return _strip_chart_book(spec, compact)
     segs = spec["segments"]
     if not isinstance(segs, list) or not segs or len(segs) > 8:
         raise ValueError("segments 는 1~8개여야 합니다")
@@ -2145,6 +2335,8 @@ def _strip_chart(spec: Mapping[str, Any]) -> str:
 
 
 def _pie_chart(spec: Mapping[str, Any]) -> str:
+    if PIE_BOOK_KEYS & set(spec):
+        return _pie_chart_book(spec)
     slices = spec["slices"]
     if not isinstance(slices, list) or not slices or len(slices) > 8:
         raise ValueError("slices 는 1~8개여야 합니다")
@@ -5873,6 +6065,8 @@ ADV_FIELDS: dict[str, frozenset[str]] = {
     "scatterPlot": frozenset({"points", "xMin", "xMax", "xStep", "yMin", "yMax", "yStep"}),
 }
 ADV_OPTIONAL: dict[str, frozenset[str]] = {
+    # `title` — 짝 공통 제목(엔진 5차 (M), 2026-12-09).
+    "chartPair": frozenset({"title"}),
     # faceLabels · marks · cells · cellSize — 엔진 4차(초5 2-5 전개도).
     "netCuboid": frozenset({"faceLabels", "marks", "cells", "cellSize"}),
     # depthScale · vertexLabels · shadeFaces · faceLabels · rightAngle — 엔진 4차(2026-12-09, 초5 2-5).
@@ -5889,8 +6083,9 @@ ADV_OPTIONAL: dict[str, frozenset[str]] = {
     "barChart": frozenset({"yMax", "yStep", "yLabel", "xLabel", "orient", "title",
                            "gridStep", "tickLabels", "valueLabels", "guide", "blankBox", "width", "cellHeight"}),
     "lineChart": frozenset({"yMax", "yStep", "yLabel", "title"}),
-    "stripChart": frozenset(),
-    "pieChart": frozenset(),
+    # 엔진 5차 (M) 교과서 꼴 띠 · 원그래프(2026-12-09, 초6 1-5) — 있으면 `_strip_chart_book` · `_pie_chart_book`.
+    "stripChart": frozenset({"scale", "title", "width", "label", "also"}),
+    "pieChart": frozenset({"scale", "tickLabels", "title", "center", "width"}),
     "pictograph": frozenset({"hideUnit"}),
     "rotateFlip": frozenset({"n", "showAfter"}),
     "symmetry": frozenset({"n", "cells", "motif"}),

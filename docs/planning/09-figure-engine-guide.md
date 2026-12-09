@@ -188,7 +188,7 @@ FigureSpec v2의 `segments` 객체에서 `emphasis:1`·`2`로 선분별 교재 �
 | `ballBag` | `whiteCount`·`blackCount`로 공의 개수를 지정한다. 합 1~24개이며 위가 묶인 주머니 안에 같은 크기의 공을 겹치지 않게 놓는다. 개념서와 칠판에 흰색·검은색으로 표시하고 글자를 붙이지 않는다. |
 | `tape` | 길이 막대. 치수는 엔진 A `measured()`(점선 `6 4` + halo 라벨) |
 | `segmentLine` | 가로 선분 하나. `segments`의 `length`는 구간 폭의 비율을 정한다. 구간 사이에 세로 눈금을 긋고 `above`·`below` 라벨을 붙인다. `startLabel`·`endLabel`은 양 끝, `braceLabel`은 선분 전체를 묶는 아래 중괄호에 놓는다. 한글·수식 혼합 라벨은 `tapeRows`처럼 별도 문자열로 나눌 수 있다. |
-| `tapeRows` | 같은 왼쪽 끝 · 같은 축척의 띠 1~5줄. 칸은 이어 붙는다(`length` 비율 · `label` 칸 안 · `shade` · `dashed`), `braces`·`guides`·`shades`.<br>**엔진 2차(2026-12-09, 초6 1-1)**: 칸의 `gap`(2~40, 앞 칸과 띄움 — 통막대와 등분 막대를 **한 줄 · 한 축척**으로 늘어놓는다, 한 줄 칸 60개까지) · 칸 바깥 `above`·`below` 라벨(칸보다 넓으면 칸 가운데, 지면 안으로) · 줄 오른쪽 `endLabel` · `notes:[{row,side,from,to,label}]`(괄호 없이 범위 위/아래 라벨, `from = to` 면 한 점) · `braces` 는 한 쪽에 여럿(범위가 겹치지 않으면) · `label` 생략 가능(묶음만) · 바깥 라벨은 같은 쪽 괄호와 가로로 겹칠 때만 괄호 너머로 · `width`(240~480, 원고 size). **엔진 3차(초5 1-1)**: 칸 `divide`(2~12 — 칸 안의 금만 점선, 바깥선 · 큰 칸 경계는 실선) · `cellHeight`(26~80, 상자처럼 높은 칸) · 칸 `dots`(1~20, 5개씩 줄 — 낱개 동그라미) · 칸 `outline:false`(테두리 없이 동그라미 · 라벨만). 키가 없으면 옛 그림 바이트 그대로(`test_elem_tape_frac.py` GOLDEN)<br>**엔진 5차 (L)**: 칸 `hatch:true`(옅은 빗금 — 칠함 위에도) · 행 `bold:[길이 자리…]`(그 줄의 굵은 안쪽 경계 — 처음 등분을 남길 때) · `links:[{from:{row,cell,edge:start\|mid\|end}, to:{…}, arrow?, solid?}]`(두 줄 사이 점선 · 화살표 — 확대 표기는 칸 양 끝을 다음 줄 양 끝에, 그 틈은 34 로 넓힌다) |
+| `tapeRows` | 같은 왼쪽 끝 · 같은 축척의 띠 1~5줄. 칸은 이어 붙는다(`length` 비율 · `label` 칸 안 · `shade` · `dashed`), `braces`·`guides`·`shades`.<br>**엔진 2차(2026-12-09, 초6 1-1)**: 칸의 `gap`(2~40, 앞 칸과 띄움 — 통막대와 등분 막대를 **한 줄 · 한 축척**으로 늘어놓는다, 한 줄 칸 60개까지) · 칸 바깥 `above`·`below` 라벨(칸보다 넓으면 칸 가운데, 지면 안으로) · 줄 오른쪽 `endLabel` · `notes:[{row,side,from,to,label}]`(괄호 없이 범위 위/아래 라벨, `from = to` 면 한 점) · `braces` 는 한 쪽에 여럿(범위가 겹치지 않으면) · `label` 생략 가능(묶음만) · 바깥 라벨은 같은 쪽 괄호와 가로로 겹칠 때만 괄호 너머로 · `width`(240~480, 원고 size). **엔진 3차(초5 1-1)**: 칸 `divide`(2~12 — 칸 안의 금만 점선, 바깥선 · 큰 칸 경계는 실선) · `cellHeight`(26~80, 상자처럼 높은 칸) · 칸 `dots`(1~20, 5개씩 줄 — 낱개 동그라미) · 칸 `outline:false`(테두리 없이 동그라미 · 라벨만). 키가 없으면 옛 그림 바이트 그대로(`test_elem_tape_frac.py` GOLDEN)<br>**엔진 5차 (L)**: 칸 `hatch:true`(옅은 빗금 — 칠함 위에도) · 행 `bold:[길이 자리…]`(그 줄의 굵은 안쪽 경계 — 처음 등분을 남길 때) · `links:[{from:{row,cell,edge:start\|mid\|end}, to:{…}, arrow?, solid?}]`(두 줄 사이 점선 · 화살표 — 확대 표기는 칸 양 끝을 다음 줄 양 끝에, 그 틈은 34 로 넓힌다)<br>**엔진 5차 (F)**: 칸 `stack:n`(2~30 — 칸 안에 가는 막대 n장을 쌓고 칸 둘레를 둥근 묶음으로, 그 줄 키가 자람) · `stackLabel`(맨 위 막대 안 글 — 있으면 그림의 막대가 모두 글 높이). label · dots · divide · hatch 와 함께 쓰지 않는다 |
 | `dotGrid` | 점 배열 (묶음)<br>**2026-12-09(초5 1-2)**: 바둑돌 배열 — `ringRows`(줄마다 둥근 묶음) · `loose`(묶음 밖 남는 돌) · `top`/`left`(곧은 양끝 화살표 치수선 라벨 — `_straight_dim`, 전개도 `marks` 와 한 부품) · `caption` · `beside`(오른쪽 둘째 판, 같은 키). 이 키가 있으면 돌은 옅은 회색. 없으면 옛 그림 그대로(`test_elem_round5.py` GOLDEN)<br>**엔진 5차 (K)**: `stones:[[열,줄]…]`(판 안 그 칸에만 돌 — T 모양 · 계단) · `grid:true`(돌에 맞춘 옅은 모눈) · `beside` 를 배열로 주면 판 넷까지 나란히(아래 글 한 줄 맞춤, 폭 480 이하) |
 | `boxedList` | ①②③ 목록 상자 |
 | `pills` | 가로 알약 + 화살표 |
@@ -206,8 +206,8 @@ FigureSpec v2의 `segments` 객체에서 `emphasis:1`·`2`로 선분별 교재 �
 | `barChart` | 막대그래프<br>**엔진 5차 (I) 교과서 꼴**: `gridStep` · `tickLabels` · `cellHeight`(4~16) · `width` 240/340/480 · `valueLabels` · `guide:{value,label?}` · `blankBox` 가운데 하나라도 있으면 — `yMax` 필수 · 눈금선은 gridStep 마다(60칸까지) · 숫자는 tickLabels 에만 · 막대 한 색 · 값 숫자 없음 · unknown 은 «?» 없이 빈자리 · 이름은 칸보다 넓으면 띄어쓰기에서 접음. chartPair 안 둘 다 교과서 꼴이면 같은 cellHeight 로 «한 칸 같은 높이», 폭은 520 이하 |
 | `lineChart` | 꺾은선그래프 |
 | `pictograph` | 그림그래프. □ = N |
-| `stripChart` | 띠그래프. pct 합 100 |
-| `pieChart` | 원그래프. pct 합 100 |
+| `stripChart` | 띠그래프. pct 합 100<br>**엔진 5차 (M) 교과서 꼴**: `scale`(띠 아래 작은 눈금 100칸 · 10칸마다 수 · «(%)») · `title` · `width` · `label`(띠 왼쪽 이름) · `also:[{label,segments}]`(같은 길이 띠 1~2개 더) 가운데 하나라도 있으면. 조각 `{pct, label?, text?, open?}` — label 이면 «이름 pct%», text 면 그 글만, open 은 칠하지 않음. 조각 색은 지면 3단 밝기를 이웃끼리 다르게 |
+| `pieChart` | 원그래프. pct 합 100<br>**엔진 5차 (M) 교과서 꼴**: `scale`(둘레 100칸 눈금) · `tickLabels`(0~90) · `title` · `center`(중심 점) · `width`. 조각 `{pct, label?, text?, open?, outside?}` — outside 는 원 밖 글과 짧은 선. `{pct:100, open:true}` 하나면 빈 눈금 원 |
 | `protractor` | 각도기 눈금 읽기. 「재어 보세요」는 그리지 않는다 |
 | `rotateFlip` | 돌리기·뒤집기 전후 쌍 |
 | `symmetry` | 선대칭·점대칭 |
@@ -1071,7 +1071,7 @@ barChart·lineChart 의 선택 필드  yStep: 양의 정수
 
 #### 4-23-c. 그래프 짝(`chartPair`) — **폭은 내용이 정하고, 못 담으면 던진다** (D-70 계열, 원장님 확정 2026-08-23)
 
-두 그래프에서 같은 항목의 값을 읽어 곱하는 유형. 계약은 `{kind:"chartPair", charts:[스펙, 스펙]}`
+두 그래프에서 같은 항목의 값을 읽어 곱하는 유형. 계약은 `{kind:"chartPair", charts:[스펙, 스펙]}`(엔진 5차 (M): 선택 `title` — 두 그래프 위 공통 제목 · 안쪽에 교과서 꼴 `stripChart` 도 된다)
 이고 **안쪽은 단독 스펙과 완전히 같은 모양**이다(`orient`·`title`·`yStep` 포함).
 
 - **합성은 좌표를 옮겨서** 한다 — `sanitize_svg` 가 `transform` 을 막으므로 **확대·축소로
