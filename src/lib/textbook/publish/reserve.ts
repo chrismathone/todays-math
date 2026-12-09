@@ -192,6 +192,23 @@ export async function reservePublish(
     }
 
     const access = await requireOwnedDraft(tx, actor, editionId);
+    // 리비전보다 먼저 본다 — 앞 예약이 조판기의 판을 적으며 리비전을 올렸어도 «열린 요청»으로 알려야
+    // 화면이 그 요청을 이어 쓴다(codex 넷째 재검토 2)
+    // 살아 있는 남의 조판은 끊지 않는다(codex 셋째 재검토 1) — 판본 행을 잠근 채 보므로 두 예약이 엇갈리지 않는다.
+    // 화면이 본 바로 그 요청만 새 예약으로 바꿀 수 있다. 칸을 모르는 옛 화면(undefined)은 아무것도 못 끊는다.
+    const [live] = await tx.query<{ requestId: string }>(
+      `SELECT r."request_id" AS "requestId"
+         FROM "textbook_request" r JOIN "textbook_edition" d ON d."id" = r."edition_id"
+        WHERE r."edition_id" = $1::uuid AND ${livePublishRequestSql("r", "d")}
+        ORDER BY r."updated_at" DESC LIMIT 1`,
+      [editionId],
+    );
+    if (live && live.requestId !== input.seenOpenRequestId)
+      throw conflict(
+        "다른 창에서 이 교재의 PDF를 만들고 있습니다. 새로 고치면 그 조판이 이어집니다.",
+        { openRequestId: live.requestId },
+      );
+
     if (access.revision !== input.expectedRevision)
       throw revisionMismatch("판본", access.revision);
     const publicationContract = deps.publicationContract ?? 1;
@@ -234,21 +251,6 @@ export async function reservePublish(
         "VALIDATION_ERROR",
         "발행을 막는 사유가 있습니다.",
         { issues },
-      );
-
-    // 살아 있는 남의 조판은 끊지 않는다(codex 셋째 재검토 1) — 판본 행을 잠근 채 보므로 두 예약이 엇갈리지 않는다.
-    // 화면이 본 바로 그 요청만 새 예약으로 바꿀 수 있다. 칸을 모르는 옛 화면(undefined)은 아무것도 못 끊는다.
-    const [live] = await tx.query<{ requestId: string }>(
-      `SELECT r."request_id" AS "requestId"
-         FROM "textbook_request" r JOIN "textbook_edition" d ON d."id" = r."edition_id"
-        WHERE r."edition_id" = $1::uuid AND ${livePublishRequestSql("r", "d")}
-        ORDER BY r."updated_at" DESC LIMIT 1`,
-      [editionId],
-    );
-    if (live && live.requestId !== input.seenOpenRequestId)
-      throw conflict(
-        "다른 화면에서 이 교재의 PDF를 만들고 있습니다. 그 조판을 이어서 진행합니다.",
-        { openRequestId: live.requestId },
       );
 
     // 열려 있던 발행 작업은 그만둔다 — 그 작업이 예약한 QR 은 남고, 이번 예약이 그대로 쓴다

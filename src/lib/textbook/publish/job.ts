@@ -18,6 +18,12 @@ export const PUBLISH_OPERATION = "publish";
 export const STEP_MAX_ATTEMPTS = 3;
 /** 걸음 하나의 임대 — 조판 한도(300초)보다 조금 길게. 이 안에는 같은 걸음을 또 잡지 못한다 */
 export const STEP_LEASE_SECONDS = 330;
+/**
+ * 발행 요청이 «살아 있다»고 보는 시간 — 마지막 갱신(요청 · 단계)과 단계 임대가 이보다 오래 멈췄으면
+ * 버려진 요청으로 본다(탭을 닫았다). 새 예약이 그만두게 하고, 목록 · 재개에도 내놓지 않는다(codex 넷째 재검토 1).
+ * 한 단계 임대(330초)보다 넉넉히 길다.
+ */
+export const PUBLISH_STALE_SECONDS = 15 * 60;
 export type PublishStepView = "student" | "answers" | "teacher" | "solutions";
 
 export interface StepResult {
@@ -246,6 +252,13 @@ export function livePublishRequestSql(
   return `${d}."status" = 'draft'
     AND ${r}."operation" = 'publish' AND ${r}."state" = 'open'
     AND ${r}."base_revision" = ${d}."revision"
+    AND GREATEST(
+          ${r}."updated_at",
+          COALESCE((SELECT max(GREATEST(live_t."updated_at", COALESCE(live_t."lease_until", live_t."updated_at")))
+                      FROM "textbook_publish_step" live_t
+                     WHERE live_t."user_id" = ${r}."user_id" AND live_t."request_id" = ${r}."request_id"),
+                   ${r}."updated_at")
+        ) > (now() AT TIME ZONE 'UTC') - make_interval(secs => ${PUBLISH_STALE_SECONDS})
     AND NOT EXISTS (
       SELECT 1 FROM "textbook_publish_step" live_s
        WHERE live_s."user_id" = ${r}."user_id" AND live_s."request_id" = ${r}."request_id"

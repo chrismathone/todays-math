@@ -25,6 +25,10 @@ import type {
 } from "@/lib/textbook/publish/rendererAdapter";
 import { planChunks, reservePublish } from "@/lib/textbook/publish/reserve";
 import { runNextStep } from "@/lib/textbook/publish/step";
+import {
+  PUBLISH_STALE_SECONDS,
+  readOpenPublishJob,
+} from "@/lib/textbook/publish/job";
 import { createBook } from "@/lib/textbook/server/books";
 import {
   getEditionDetail,
@@ -642,6 +646,86 @@ describe("사전 검사 · 예약", () => {
       );
       expect(second.status).toBe("reserved");
       expect(await stateOf(a)).toBe("abandoned");
+    });
+  });
+
+  describe("살아 있음의 시간 기준 · 리비전 검사 순서 (codex 넷째 재검토 1 · 2)", () => {
+    const stateOf = async (requestId: string) =>
+      (
+        await pg.query<{ state: string }>(
+          `SELECT "state" FROM "textbook_request" WHERE "request_id" = $1`,
+          [requestId],
+        )
+      ).rows[0]?.state;
+    async function age(requestId: string, seconds: number) {
+      await pg.query(`ALTER TABLE "textbook_request" DISABLE TRIGGER USER`);
+      await pg.query(
+        `ALTER TABLE "textbook_publish_step" DISABLE TRIGGER USER`,
+      );
+      try {
+        const at = `(now() AT TIME ZONE 'UTC') - make_interval(secs => ${seconds})`;
+        await pg.query(
+          `UPDATE "textbook_request" SET "updated_at" = ${at} WHERE "request_id" = $1`,
+          [requestId],
+        );
+        await pg.query(
+          `UPDATE "textbook_publish_step" SET "updated_at" = ${at},
+                  "lease_until" = CASE WHEN "lease_until" IS NULL THEN NULL ELSE ${at} END
+            WHERE "request_id" = $1`,
+          [requestId],
+        );
+      } finally {
+        await pg.query(`ALTER TABLE "textbook_request" ENABLE TRIGGER USER`);
+        await pg.query(
+          `ALTER TABLE "textbook_publish_step" ENABLE TRIGGER USER`,
+        );
+      }
+    }
+
+    it("마지막 갱신 · 단계 임대가 기준보다 오래 멈춘 요청은 살아 있지 않다 — 옛 화면의 예약도 그만두게 하고 새로 예약한다", async () => {
+      const target = await draft();
+      const h = harness();
+      const a = randomUUID();
+      await reserve(target, h, a);
+      await runNextStep(db, owner, target.editionId, a, h.deps);
+      await age(a, PUBLISH_STALE_SECONDS + 60);
+      expect(await readOpenPublishJob(db, owner, target.editionId)).toBeNull();
+      const revision = (await editionRow(target.editionId)).revision;
+      const next = await reserve({ ...target, revision }, h);
+      expect(next.status).toBe("reserved");
+      expect(await stateOf(a)).toBe("abandoned");
+    });
+
+    it("기준 안에서 멈춘 요청은 아직 살아 있다", async () => {
+      const target = await draft();
+      const h = harness();
+      const a = randomUUID();
+      await reserve(target, h, a);
+      await age(a, PUBLISH_STALE_SECONDS - 60);
+      const revision = (await editionRow(target.editionId)).revision;
+      const error = await refusal(reserve({ ...target, revision }, h));
+      expect(error.status).toBe(409);
+      // 옛 화면은 이어 쓰지 못한다 — 실제 동작대로 알린다
+      expect(error.message).toContain("새로 고치면");
+      expect(await stateOf(a)).toBe("open");
+    });
+
+    it("첫 예약이 리비전을 올려도 뒤 예약은 REVISION_MISMATCH 가 아니라 409 + 열린 요청 번호다", async () => {
+      const target = await draft();
+      const h = harness();
+      const a = randomUUID();
+      await reserve(target, h, a, owner, null);
+      // 이 시험의 전제 — 첫 예약이 조판기의 판을 적으며 리비전을 올렸다
+      expect((await editionRow(target.editionId)).revision).not.toBe(
+        target.revision,
+      );
+      // B 는 예약 전에 본 리비전 그대로 보낸다
+      const error = await refusal(
+        reserve(target, h, randomUUID(), owner, null),
+      );
+      expect(error.status).toBe(409);
+      expect(error.details).toMatchObject({ openRequestId: a });
+      expect(await stateOf(a)).toBe("open");
     });
   });
 
