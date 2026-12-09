@@ -563,3 +563,6 @@ button.barButton {
   font-size: 14px;
   font-weight: 600;
 }
+.frameStage {
+  padding-bottom: 72px;
+}

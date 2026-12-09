@@ -260,9 +260,15 @@ export function TextbookStudioView({
    * 3단계 «조판»의 뒤쪽 — 흐름에서 초안을 담았거나(«draft») 목록의 «이어서 만들기»로 연 교재. 완성 보기 위에 단계 띠와 PDF 진행을 그린다.
    * «세부 편집»을 누르면 흐름은 끝난다 — 교재 화면에서 바로 PDF 를 만들고, 3단계로 돌아오는 단추는 없다(원장님 2026-12-09).
    */
-  const [flowStage, setFlowStage] = useState<"draft" | null>(null);
-  /** «이어서 만들기» — 이 판본이 열리고 다른 일이 끝나면 PDF 조판을 다시 건다 */
-  const resumeEditionId = useRef<string | null>(null);
+  const [flowStage, setFlowStage] = useState<{ editionId: string } | null>(
+    null,
+  );
+  /** 판본 열기의 차례 — 늦게 온 앞 열기(주소 · 목록)의 응답이 지금 연 판본을 덮지 않게 한다(codex 검토 5) */
+  const openTurn = useRef(0);
+  /** 목록 읽기의 차례 — 늦게 온 갱신이 그사이 지운 · 만든 교재를 되돌리지 않게 한다(codex 검토 6) */
+  const booksTurn = useRef(0);
+  /** 연 교재가 내 것인가 — 공유 발행본에는 «새 초안»을 두지 않는다(주소로 열었으면 알 수 없어 둔다) */
+  const [openedOwner, setOpenedOwner] = useState(true);
   const [simplePreview, setSimplePreview] = useState(true);
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   const [conceptSource, setConceptSource] = useState<TextbookConcept | null>(
@@ -336,11 +342,14 @@ export function TextbookStudioView({
   }, [viewport]);
 
   async function loadBooks() {
+    const turn = ++booksTurn.current;
     setLoadError(null);
     setBooks(null);
     try {
-      setBooks(await api.listBooks());
+      const next = await api.listBooks();
+      if (booksTurn.current === turn) setBooks(next);
     } catch (reason) {
+      if (booksTurn.current !== turn) return;
       setBooks([]);
       setLoadError(messageOf(reason));
     }
@@ -348,13 +357,14 @@ export function TextbookStudioView({
 
   useEffect(() => {
     let cancel = false;
+    const turn = ++booksTurn.current;
     api
       .listBooks()
       .then((rows) => {
-        if (!cancel) setBooks(rows);
+        if (!cancel && booksTurn.current === turn) setBooks(rows);
       })
       .catch((reason: unknown) => {
-        if (!cancel) {
+        if (!cancel && booksTurn.current === turn) {
           setBooks([]);
           setLoadError(messageOf(reason));
         }
@@ -443,7 +453,18 @@ export function TextbookStudioView({
       setDiffSummary(null);
       setConceptLink(null);
     },
-    [api],
+    // 세터는 바뀌지 않는다 — 컴파일러가 추론한 의존을 그대로 적는다
+    [
+      api,
+      setConceptSource,
+      setConceptRevision,
+      setConceptLinks,
+      setSavedLinks,
+      setConfirmLinkIds,
+      setConfirmEntryIds,
+      setPendingNav,
+      setDiffSummary,
+    ],
   );
 
   /** 늦게 끝난 요청이 «지금 연 판본»의 것인지 견줄 때 본다 */
@@ -471,9 +492,13 @@ export function TextbookStudioView({
   useEffect(() => {
     listEpoch.current += 1;
   }, [openEditionId, creating]);
+  const quickPreview = quickApi.preview;
   const trackedQuickApi = useMemo<QuickCreateApi>(
     () => ({
       listUnits: (scope) => quickApi.listUnits(scope),
+      // 2단계 «크게 보기» — 실제 서버의 마른 실행(codex 검토 3)
+      // 2단계 «크게 보기» — 실제 서버의 마른 실행(codex 검토 3)
+      preview: quickPreview?.bind(quickApi),
       create: async (input) => {
         const epoch = listEpoch.current;
         try {
@@ -485,7 +510,7 @@ export function TextbookStudioView({
         }
       },
     }),
-    [quickApi],
+    [quickApi, quickPreview],
   );
 
   const dirtyRef = useRef(false);
@@ -503,10 +528,11 @@ export function TextbookStudioView({
     );
     if (!id || dirtyRef.current) return;
     let cancel = false;
+    const turn = ++openTurn.current;
     api
       .openEdition(id)
       .then((next) => {
-        if (cancel) return;
+        if (cancel || openTurn.current !== turn) return;
         setPublishRead(null);
         setEdition(next);
         setSimplePreview(true);
@@ -522,7 +548,7 @@ export function TextbookStudioView({
         return loadSection(next, first.sectionId);
       })
       .catch((reason: unknown) => {
-        if (!cancel) setNotice(messageOf(reason));
+        if (!cancel && openTurn.current === turn) setNotice(messageOf(reason));
       });
     return () => {
       cancel = true;
@@ -589,26 +615,49 @@ export function TextbookStudioView({
   );
 
   /**
-   * 목록의 «이어서 만들기» — 조판 중인 교재를 열고 PDF 조판을 다시 건다. 화면은 앞서 받은 일의 번호를 모르므로
-   * 새 요청으로 처음 단계부터 다시 짠다(서버는 열린 앞 요청을 거둔다).
+   * 목록의 «이어서 만들기» — 조판 중인 교재를 열고, 그 판본에 열려 있는 발행 요청의 번호 · 단계를 그대로 이어 쓴다.
+   * 새로 예약하지 않는다 — 새 예약은 열린 요청을 그만두게 해 다른 탭의 조판을 끊는다(codex 검토 2026-12-09 막음 1).
    */
   async function resumeBook(book: BookSummary) {
-    if (!book.activeEditionId) return;
-    resumeEditionId.current = book.activeEditionId;
-    await openBook(book);
-    setFlowStage("draft");
+    const id = book.activeEditionId;
+    if (!id) return;
+    const opened = await openBook(book);
+    if (opened === null) return;
+    const { turn } = opened;
+    setFlowStage({ editionId: opened.editionId });
+    let job: PublishJob | null;
+    try {
+      job = await api.readOpenJob(opened.editionId);
+    } catch (reason) {
+      if (openTurn.current === turn) setNotice(messageOf(reason));
+      return;
+    }
+    if (openTurn.current !== turn) return;
+    if (!job || job.status === "failed") {
+      setNotice(
+        "이어 갈 조판이 없습니다. «PDF 만들기»를 눌러 새로 시작하세요.",
+      );
+      return;
+    }
+    await continuePdf(opened.editionId, job);
   }
 
-  async function openBook(book: BookSummary) {
-    if (!book.activeEditionId) return;
+  /** 판본을 연다 — 열었으면 그 열기의 차례 번호, 못 열었거나 더 늦은 열기에 밀렸으면 null(실패는 알림에 남긴다) */
+  async function openBook(
+    book: BookSummary,
+  ): Promise<{ turn: number; editionId: string } | null> {
+    if (!book.activeEditionId) return null;
+    const turn = ++openTurn.current;
     setFlowStage(null);
     setBusy(true);
     setNotice(null);
     try {
       const next = await api.openEdition(book.activeEditionId);
+      if (openTurn.current !== turn) return null;
       forgetExport();
       setPublishRead(null);
       setEdition(next);
+      setOpenedOwner(book.isOwner !== false);
       setPdfJob(null);
       pdfRequest.current = null;
       setPublishStatus("idle");
@@ -621,16 +670,23 @@ export function TextbookStudioView({
         loadTurn.current += 1;
         setDraft(null);
         setSaved(null);
-        return;
+        return { turn, editionId: next.editionId };
       }
       await loadSection(next, first.sectionId);
+      return openTurn.current === turn
+        ? { turn, editionId: next.editionId }
+        : null;
     } catch (reason) {
-      setNotice(messageOf(reason));
+      if (openTurn.current === turn) setNotice(messageOf(reason));
+      return null;
     } finally {
       setBusy(false);
     }
   }
 
+  /** 흐름의 3단계 뒤쪽 — 그 판본에 묶여 있다. 다른 판본이 열리면 흐름 화면이 아니다(codex 검토 5) */
+  const inFlow =
+    flowStage !== null && flowStage.editionId === edition?.editionId;
   const bookArchived =
     books?.find((row) => row.bookId === edition?.bookId)?.archived ?? false;
   /** 발행 확정이 성공했으면 판본을 다시 읽기 전에도 발행본으로 본다 */
@@ -734,13 +790,17 @@ export function TextbookStudioView({
     setConceptLink(null);
     setPublishRead(null);
     setFlowStage(null);
-    resumeEditionId.current = null;
+    setCreating(false);
+    openTurn.current += 1;
     // 교재 화면의 알림(«…을 담았습니다» 등)은 목록에 따라오지 않는다
     setNotice(null);
     // 목록의 상태 열(초안 · 조판 중 · 발행)을 새로 읽는다 — 화면은 지우지 않고 바꿔 끼운다
+    const turn = ++booksTurn.current;
     api
       .listBooks()
-      .then((next) => setBooks(next))
+      .then((next) => {
+        if (booksTurn.current === turn) setBooks(next);
+      })
       .catch(() => undefined);
   }
 
@@ -1298,14 +1358,50 @@ export function TextbookStudioView({
     }
   }
 
-  useEffect(() => {
-    if (!edition || busy || resumeEditionId.current !== edition.editionId)
-      return;
-    resumeEditionId.current = null;
-    void makeSimplePdf();
-    // makeSimplePdf 는 그릴 때마다 새로 지어진다 — 판본이 열린 그 차례에 한 번만 건다
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [edition, busy]);
+  /** 예약한(또는 이어 받은) 발행 작업을 끝까지 조판하고 확정한다 — 바쁨 표시는 부르는 쪽이 진다 */
+  async function followPdf(id: string, reserved: PublishJob) {
+    const result = await finishTextbookPdf(api, id, reserved, (job) => {
+      setPdfJob(job);
+      setPublishStatus(job.status);
+      setIssues(job.issues);
+    });
+    if (result.status === "finalized") {
+      // 발행은 끝났다 — 먼저 잠그고, 판본 다시 읽기는 따로 실패할 수 있다
+      setFinalizedEditionId(id);
+      setNotice("PDF가 완성되었습니다. 필요한 지면을 내려받으세요.");
+      await refreshPublished(id);
+    } else setNotice("PDF를 만들지 못했습니다. 아래 항목을 확인해 주세요.");
+  }
+
+  /** «이어서 만들기» — 열린 요청을 새로 예약하지 않고 그 번호로 이어 간다 */
+  async function continuePdf(id: string, job: PublishJob) {
+    pdfRequest.current = {
+      editionId: id,
+      revision: editionRef.current?.aggregateRevision ?? 0,
+      requestId: job.jobId,
+    };
+    setBusy(true);
+    setNotice("앞서 시작한 PDF 조판을 이어서 만들고 있습니다.");
+    try {
+      await followPdf(id, job);
+    } catch (reason) {
+      setNotice(messageOf(reason));
+      if (outcomeUnknown(reason)) await refreshPublished(id, true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /** «세부 편집» — 흐름은 여기서 끝난다. 교재 화면에서 바로 PDF 를 만든다(3단계로 돌아오는 단추 없음) */
+  function openDetailEdit() {
+    setFlowStage(null);
+    setSimplePreview(false);
+    setMode("student");
+    setPane("manuscript");
+    // 띠를 넘기다 보던 구획에서 편집이 열린다 — 저장 안 한 수정이 있으면 이동 가드가 먼저 묻는다.
+    const seen = visibleSection.current;
+    if (seen && seen !== draft?.sectionId) selectSection(seen);
+  }
 
   async function makeSimplePdf() {
     if (!edition || busy || publishUnknown || refuseLocked()) return;
@@ -1340,17 +1436,7 @@ export function TextbookStudioView({
         pdfRequest.current.requestId,
         edition.aggregateRevision,
       );
-      const result = await finishTextbookPdf(api, id, reserved, (job) => {
-        setPdfJob(job);
-        setPublishStatus(job.status);
-        setIssues(job.issues);
-      });
-      if (result.status === "finalized") {
-        // 발행은 끝났다 — 먼저 잠그고, 판본 다시 읽기는 따로 실패할 수 있다
-        setFinalizedEditionId(id);
-        setNotice("PDF가 완성되었습니다. 필요한 지면을 내려받으세요.");
-        await refreshPublished(id);
-      } else setNotice("PDF를 만들지 못했습니다. 아래 항목을 확인해 주세요.");
+      await followPdf(id, reserved);
     } catch (reason) {
       setNotice(messageOf(reason));
       // 응답을 못 받았으면 발행됐는지 알 수 없다 — 다시 만들기 전에 판본 상태부터 읽는다
@@ -1779,6 +1865,7 @@ export function TextbookStudioView({
           <button
             type="button"
             className={`${styles.primary} ${styles.end}`}
+            disabled={busy}
             onClick={() => {
               setNotice(null);
               setCreating(true);
@@ -1787,7 +1874,7 @@ export function TextbookStudioView({
             교재 만들기
           </button>
         ) : null}
-        {edition && !(flowStage && simplePreview) ? (
+        {edition && !(inFlow && simplePreview) ? (
           <button
             type="button"
             className={styles.button}
@@ -1796,7 +1883,7 @@ export function TextbookStudioView({
             목록
           </button>
         ) : null}
-        {edition && locked ? (
+        {edition && locked && openedOwner ? (
           <button
             type="button"
             className={styles.button}
@@ -1823,7 +1910,7 @@ export function TextbookStudioView({
           </button>
         </p>
       ) : null}
-      {notice && !(edition && flowStage && simplePreview) ? (
+      {notice && !(edition && inFlow && simplePreview) ? (
         <p role="status">{notice}</p>
       ) : null}
       {pendingNav ? (
@@ -1898,6 +1985,7 @@ export function TextbookStudioView({
                   overview: result.book.overview ?? null,
                   createdAt: result.book.createdAt,
                 };
+                booksTurn.current += 1;
                 setBooks((current) => [
                   ...(current ?? []).filter(
                     (row) => row.bookId !== book.bookId,
@@ -1915,8 +2003,16 @@ export function TextbookStudioView({
                   return;
                 }
                 setCreating(false);
-                await openBook(book);
-                setFlowStage("draft");
+                const opened = await openBook(book);
+                if (opened === null) {
+                  // 만들기는 됐다 — 열기만 실패했다. «안 만들어졌다»로 읽혀 또 만들지 않게 알린다
+                  setNotice(
+                    (reason) =>
+                      `${book.title} 교재를 만들었지만 열지 못했습니다. 목록에서 다시 여세요.${reason ? ` ${reason}` : ""}`,
+                  );
+                  return;
+                }
+                setFlowStage({ editionId: opened.editionId });
                 setPane("preview");
                 setNotice(
                   `${result.problemCount}문제와 ${result.conceptCount}개 개념을 담았습니다.${result.warnings.length ? ` ${result.warnings.join(" ")}` : ""}`,
@@ -1943,6 +2039,7 @@ export function TextbookStudioView({
                   api
                     .deleteBook(book.bookId)
                     .then(() => {
+                      booksTurn.current += 1;
                       setBooks((current) =>
                         (current ?? []).filter(
                           (row) => row.bookId !== book.bookId,
@@ -1970,16 +2067,8 @@ export function TextbookStudioView({
                 <button
                   type="button"
                   className={styles.button}
-                  onClick={() => {
-                    // 세부 편집에서 흐름은 끝난다 — 교재 화면에서 바로 PDF 를 만든다(3단계로 돌아오는 단추 없음)
-                    setFlowStage(null);
-                    setSimplePreview(false);
-                    setMode("student");
-                    setPane("manuscript");
-                    // 띠를 넘기다 보던 구획에서 편집이 열린다 — 저장 안 한 수정이 있으면 이동 가드가 먼저 묻는다.
-                    const seen = visibleSection.current;
-                    if (seen && seen !== draft?.sectionId) selectSection(seen);
-                  }}
+                  disabled={inFlow && busy}
+                  onClick={openDetailEdit}
                 >
                   세부 편집
                 </button>
@@ -2032,13 +2121,13 @@ export function TextbookStudioView({
                     수정하려면 새 초안을 만드세요.
                   </p>
                 ) : null}
-                {busy && pdfJob && !flowStage ? (
+                {busy && pdfJob && !inFlow ? (
                   <p role="status">
                     PDF 조판 {pdfJob.completedSteps ?? 0}/
                     {pdfJob.totalSteps ?? "…"}
                   </p>
                 ) : null}
-                {flowStage ? (
+                {inFlow ? (
                   <ol
                     className={styles.pdfSteps}
                     aria-label="조판 진행"
@@ -2121,7 +2210,7 @@ export function TextbookStudioView({
                 )}
               </>
             );
-            return flowStage ? (
+            return inFlow ? (
               <CreateFrame
                 notice={notice}
                 bar={
@@ -2138,6 +2227,7 @@ export function TextbookStudioView({
                     <button
                       type="button"
                       className={styles.button}
+                      disabled={busy}
                       onClick={() => requestNav({ kind: "list" })}
                     >
                       목록

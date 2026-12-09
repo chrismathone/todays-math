@@ -228,6 +228,9 @@ export function TextbookCreateFlowDev() {
             return async () => ({ ok: true, issues: [] });
           case "reserve":
             return async () => run.job;
+          case "readOpenJob":
+            // «이어서 만들기» — 조판 중인 e2 에만 열린 요청이 있다
+            return async (id: string) => (id === "e2" ? run.job : null);
           case "stepPublish":
             // 진행 화면을 보이도록 한 걸음 나아간 뒤 멈춘다
             return async () => {

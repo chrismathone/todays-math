@@ -193,6 +193,7 @@ function api(overrides: Partial<TextbookStudioApi> = {}): TextbookStudioApi {
     stepPublish: unused,
     finalize: unused,
     readJob: unused,
+    readOpenJob: unused,
     readExport: unused,
     importPackage: unused,
     ...overrides,

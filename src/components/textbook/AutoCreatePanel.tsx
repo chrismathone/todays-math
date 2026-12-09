@@ -130,7 +130,8 @@ export function CreateFrame({
           {notice}
         </p>
       ) : null}
-      <div className={styles.stage}>{children}</div>
+      {/* 고정 바 높이만큼 끝 여백 — 맨 끝까지 내리면 지면 띠의 쪽 이름 줄이 바 뒤에 숨지 않는다 */}
+      <div className={`${styles.stage} ${styles.frameStage}`}>{children}</div>
       {bar}
     </section>
   );
@@ -755,8 +756,9 @@ export function AutoCreatePanel({
         <p className={styles.lock} role="note">
           <strong>되돌릴 수 없음</strong>
           <span>
-            조판을 시작하면 범위 · 구성 · 순서 · 형태를 바꿀 수 없습니다.
-            바꾸려면 새 교재를 만듭니다.
+            조판을 시작하면 범위 · 구성 · 형태와 제작 단계의 구성 순서를 바꿀 수
+            없습니다. 바꾸려면 새 교재를 만듭니다. 목차와 원고는 세부 편집에서
+            고칠 수 있습니다.
           </span>
         </p>
       </div>

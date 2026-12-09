@@ -219,6 +219,7 @@ function api(overrides: Partial<TextbookStudioApi> = {}): TextbookStudioApi {
     stepPublish: unused,
     finalize: unused,
     readJob: unused,
+    readOpenJob: unused,
     readExport: unused,
     importPackage: unused,
     ...overrides,
@@ -1964,22 +1965,50 @@ describe("교재 제작 첫 화면 — 만든 교재 목록 (2026-12-09 H1)", ()
     ).toBeVisible();
   });
 
-  it("«이어서 만들기»는 교재를 열고 3단계 PDF 조판을 다시 건다", async () => {
-    const reserve = vi.fn(() => new Promise<never>(() => {}));
+  it("«이어서 만들기»는 새로 예약하지 않고 열린 발행 요청의 번호 · 단계를 이어 쓴다 — 다른 탭의 조판을 그만두게 하지 않는다", async () => {
+    const reserve = vi.fn();
+    const open = {
+      jobId: "job-open",
+      status: "running" as const,
+      issues: [],
+      completedSteps: 2,
+      totalSteps: 5,
+    };
+    const stepPublish = vi.fn(() => new Promise<never>(() => {}));
     const client = api({
       listBooks: vi.fn(async () => rows),
-      preflight: vi.fn(async () => ({ ok: true, issues: [] })),
+      readOpenJob: vi.fn(async () => open),
+      reserve: reserve as unknown as TextbookStudioApi["reserve"],
+      stepPublish: stepPublish as unknown as TextbookStudioApi["stepPublish"],
+    });
+    render(<TextbookStudioView api={client} />);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "이어서 만들기" }),
+    );
+    await waitFor(() =>
+      expect(stepPublish).toHaveBeenCalledWith("edition-1", "job-open"),
+    );
+    expect(reserve).not.toHaveBeenCalled();
+    expect(client.readOpenJob).toHaveBeenCalledWith("edition-1");
+    expect(screen.getByRole("list", { name: "조판 진행" })).toHaveTextContent(
+      "PDF 조판 2/5",
+    );
+  });
+
+  it("이어 갈 요청이 없으면 예약하지 않고 3단계에서 기다린다", async () => {
+    const reserve = vi.fn();
+    const client = api({
+      listBooks: vi.fn(async () => rows),
+      readOpenJob: vi.fn(async () => null),
       reserve: reserve as unknown as TextbookStudioApi["reserve"],
     });
     render(<TextbookStudioView api={client} />);
     fireEvent.click(
       await screen.findByRole("button", { name: "이어서 만들기" }),
     );
-    await waitFor(() => expect(reserve).toHaveBeenCalledOnce());
-    expect(client.openEdition).toHaveBeenCalledWith("edition-1");
-    expect(
-      screen.getByRole("list", { name: "교재 만들기 단계" }),
-    ).toBeVisible();
+    expect(await screen.findByText(/이어 갈 조판이 없습니다/)).toBeVisible();
+    expect(screen.getByRole("button", { name: "PDF 만들기" })).toBeEnabled();
+    expect(reserve).not.toHaveBeenCalled();
   });
 
   it("발행 교재는 잠긴 읽기 화면으로 열린다", async () => {
@@ -2003,5 +2032,222 @@ describe("교재 제작 첫 화면 — 만든 교재 목록 (2026-12-09 H1)", ()
     expect(
       screen.queryByRole("button", { name: "PDF 만들기" }),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe("codex 검토 f1f06135e — 화면", () => {
+  const rows: BookSummary[] = [
+    {
+      ...book,
+      bookId: "b-a",
+      title: "가 교재",
+      status: "draft",
+      isOwner: true,
+      activeEditionId: "edition-1",
+    },
+    {
+      ...book,
+      bookId: "b-b",
+      title: "나 교재",
+      status: "draft",
+      isOwner: true,
+      activeEditionId: "edition-2",
+    },
+  ];
+  const quick = (overrides: Partial<QuickCreateApi> = {}): QuickCreateApi => ({
+    listUnits: vi.fn(async () => ({
+      units: [
+        {
+          id: "11111111-1111-4111-8111-111111111111",
+          label: "유리수와 소수",
+          chapter: "수와 식",
+          section: "유리수와 소수",
+          problemCount: 12,
+          conceptCount: 3,
+        },
+      ],
+    })),
+    create: vi.fn(),
+    ...overrides,
+  });
+
+  it("막음 3 — 2단계 크게 보기가 서버 미리보기를 부른다", async () => {
+    const preview = vi.fn(() => new Promise<never>(() => {}));
+    render(
+      <TextbookStudioView
+        api={api({ listBooks: vi.fn(async () => rows) })}
+        quickApi={quick({
+          preview: preview as unknown as QuickCreateApi["preview"],
+        })}
+      />,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "교재 만들기" }));
+    const next = await screen.findByRole("button", {
+      name: "다음 — 구성 확인",
+    });
+    await waitFor(() => expect(next).toBeEnabled());
+    fireEvent.click(next);
+    await waitFor(() => expect(preview).toHaveBeenCalled(), { timeout: 2000 });
+  });
+
+  it("고칠 것 5 — 늦게 온 주소 판본 응답이 목록에서 연 판본을 덮지 않고, 열기 실패는 알린다", async () => {
+    const deepLink = deferred<EditionDetail>();
+    let failNext = false;
+    const openEdition = vi.fn((id: string) =>
+      failNext
+        ? Promise.reject(new Error("판본을 읽지 못했습니다."))
+        : id === "edition-2"
+          ? Promise.resolve({
+              ...editionOf(),
+              editionId: "edition-2",
+              title: "나 교재",
+            })
+          : deepLink.promise,
+    );
+    render(
+      <TextbookStudioView
+        api={api({ listBooks: vi.fn(async () => rows), openEdition })}
+        initialEditionId="edition-1"
+      />,
+    );
+    const table = await screen.findByRole("table", { name: "만든 교재" });
+    fireEvent.click(within(table).getAllByRole("button", { name: "열기" })[1]!);
+    await screen.findByRole("heading", { name: "나 교재" });
+    await act(async () => {
+      deepLink.resolve(editionOf());
+    });
+    expect(screen.getByRole("heading", { name: "나 교재" })).toBeVisible();
+    expect(screen.queryByRole("heading", { name: "분수의 덧셈" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "목록" }));
+    const again = await screen.findByRole("table", { name: "만든 교재" });
+    failNext = true;
+    fireEvent.click(within(again).getAllByRole("button", { name: "열기" })[0]!);
+    expect(await screen.findByText("판본을 읽지 못했습니다.")).toBeVisible();
+  });
+
+  it("고칠 것 6 — 목록 갱신의 늦은 응답이 그사이 지운 교재를 되살리지 않는다", async () => {
+    const refresh = deferred<BookSummary[]>();
+    const listBooks = vi
+      .fn()
+      .mockResolvedValueOnce(rows)
+      .mockImplementationOnce(() => refresh.promise);
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+    render(<TextbookStudioView api={api({ listBooks })} />);
+    const table = await screen.findByRole("table", { name: "만든 교재" });
+    fireEvent.click(within(table).getAllByRole("button", { name: "열기" })[0]!);
+    fireEvent.click(await screen.findByRole("button", { name: "목록" }));
+    const list = await screen.findByRole("table", { name: "만든 교재" });
+    fireEvent.click(within(list).getByRole("button", { name: "가 교재 삭제" }));
+    await waitFor(() => expect(within(list).queryByText("가 교재")).toBeNull());
+    await act(async () => {
+      refresh.resolve(rows);
+    });
+    expect(
+      within(screen.getByRole("table", { name: "만든 교재" })).queryByText(
+        "가 교재",
+      ),
+    ).toBeNull();
+    confirm.mockRestore();
+  });
+
+  it("고칠 것 7 — 흐름의 PDF 조판 중에는 «세부 편집» · «목록»을 잠근다", async () => {
+    const client = api({
+      listBooks: vi.fn(async () => [
+        { ...rows[0]!, status: "publishing" as const },
+      ]),
+      readOpenJob: vi.fn(async () => ({
+        jobId: "job-open",
+        status: "running" as const,
+        issues: [],
+        completedSteps: 1,
+        totalSteps: 4,
+      })),
+      stepPublish: vi.fn(
+        () => new Promise<never>(() => {}),
+      ) as unknown as TextbookStudioApi["stepPublish"],
+    });
+    render(<TextbookStudioView api={client} />);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "이어서 만들기" }),
+    );
+    await waitFor(() => expect(client.stepPublish).toHaveBeenCalled());
+    const bar = screen.getByRole("group", { name: "교재 만들기 진행" });
+    expect(
+      within(bar).getByRole("button", { name: "세부 편집" }),
+    ).toBeDisabled();
+    expect(within(bar).getByRole("button", { name: "목록" })).toBeDisabled();
+  });
+
+  it("고칠 것 8 — 판본을 여는 동안 «교재 만들기»를 잠그고, 공유 발행본의 «새 초안»은 주인에게만", async () => {
+    const opening = deferred<EditionDetail>();
+    const shared: BookSummary = {
+      ...book,
+      bookId: "b-shared",
+      title: "남의 발행 교재",
+      status: "published",
+      isOwner: false,
+      activeEditionId: "edition-1",
+    };
+    const openEdition = vi.fn().mockImplementationOnce(() => opening.promise);
+    render(
+      <TextbookStudioView
+        api={api({ listBooks: vi.fn(async () => [shared]), openEdition })}
+      />,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "열기" }));
+    expect(screen.getByRole("button", { name: "교재 만들기" })).toBeDisabled();
+    await act(async () => {
+      opening.resolve(editionOf("published"));
+    });
+    await screen.findByText(/발행되었거나 보관된 교재입니다/);
+    expect(screen.queryByRole("button", { name: "새 초안" })).toBeNull();
+  });
+
+  it("고칠 것 8 — 목록으로 돌아오면 만들기 양식이 아니라 목록이다", async () => {
+    const created: QuickCreateResult = {
+      conceptFormat: "dialogue",
+      book: {
+        id: "44444444-4444-4444-8444-444444444444",
+        ownerId: "11111111-1111-4111-8111-111111111111",
+        ownerName: "교사",
+        isOwner: true,
+        title: "새 교재",
+        visibility: "private",
+        sharedBranchId: null,
+        archivedAt: null,
+        createdAt: "2026-10-04T00:00:00.000Z",
+        updatedAt: "2026-10-04T00:00:00.000Z",
+        draftEditionId: "edition-1",
+        latestPublishedEditionId: null,
+      },
+      problemCount: 8,
+      conceptCount: 3,
+      warnings: [],
+    };
+    render(
+      <TextbookStudioView
+        api={api({ listBooks: vi.fn(async () => rows) })}
+        quickApi={quick({ create: vi.fn(async () => created) })}
+      />,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "교재 만들기" }));
+    const next = await screen.findByRole("button", {
+      name: "다음 — 구성 확인",
+    });
+    await waitFor(() => expect(next).toBeEnabled());
+    fireEvent.click(next);
+    fireEvent.click(await screen.findByRole("button", { name: "다음 — 조판" }));
+    expect(screen.getByText(/제작 단계의 구성 순서/)).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "조판 시작" }));
+    await screen.findByRole("list", { name: "조판 진행" });
+    const bar = screen.getByRole("group", { name: "교재 만들기 진행" });
+    await waitFor(() =>
+      expect(within(bar).getByRole("button", { name: "목록" })).toBeEnabled(),
+    );
+    fireEvent.click(within(bar).getByRole("button", { name: "목록" }));
+    expect(
+      await screen.findByRole("table", { name: "만든 교재" }),
+    ).toBeVisible();
+    expect(screen.queryByRole("region", { name: "교재 만들기" })).toBeNull();
   });
 });
