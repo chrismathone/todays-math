@@ -544,6 +544,22 @@ export async function createQuickTextbook(
         });
       },
     );
-    return quickCreateResultSchema.parse(result);
+    return quickCreateResultSchema.parse(withoutRetiredBookKeys(result));
   });
+}
+
+/**
+ * 완료 기록을 다시 읽을 때 지금 계약에 없는 옛 칸을 버린다 — f1f06135e(교재 제작 탭 H1 첫 판)는 교재 요약에
+ * `publishing` 을 두어 기록에 남겼고, 지금 strict 계약은 그 칸을 거절한다(codex 둘째 재검토 2). 그 칸만 버린다.
+ */
+function withoutRetiredBookKeys(result: unknown): unknown {
+  if (typeof result !== "object" || result === null) return result;
+  const record = result as { book?: unknown };
+  if (typeof record.book !== "object" || record.book === null) return result;
+  if (!("publishing" in record.book)) return result;
+  const { publishing: _retired, ...book } = record.book as Record<
+    string,
+    unknown
+  >;
+  return { ...record, book };
 }

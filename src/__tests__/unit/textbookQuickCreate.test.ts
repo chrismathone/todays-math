@@ -1722,6 +1722,32 @@ describe("quick create failure and idempotency", () => {
       createQuickTextbook(db, actor, { ...body, title: "새 제목" }, deps),
     ).rejects.toMatchObject({ status: 409 });
   });
+  it("replays a receipt saved by f1f06135e (book.publishing: false) — the old key is dropped, not refused", async () => {
+    const body = input();
+    const first = await createQuickTextbook(db, actor, body, deps);
+    // f1f06135e 의 화면 계약은 교재 요약에 publishing 칸을 두었고, 완료 기록에 그대로 남았다(codex 둘째 재검토 2)
+    // 닫힌 기록은 트리거가 지킨다 — 옛 꼴을 심는 동안만 끈다
+    await pg.query(`ALTER TABLE "textbook_request" DISABLE TRIGGER USER`);
+    try {
+      await pg.query(
+        `UPDATE "textbook_request" SET "result" = jsonb_set("result", '{book,publishing}', 'false'::jsonb)
+          WHERE "user_id" = $1 AND "request_id" = $2`,
+        [actor.id, body.requestId],
+      );
+    } finally {
+      await pg.query(`ALTER TABLE "textbook_request" ENABLE TRIGGER USER`);
+    }
+    const stored = await pg.query<{
+      result: { book: Record<string, unknown> };
+    }>(
+      `SELECT "result" FROM "textbook_request" WHERE "user_id" = $1 AND "request_id" = $2`,
+      [actor.id, body.requestId],
+    );
+    expect(stored.rows[0]!.result.book.publishing).toBe(false);
+    const replayed = await createQuickTextbook(db, actor, body, deps);
+    expect(replayed).toEqual(first);
+    expect(replayed.book).not.toHaveProperty("publishing");
+  });
   it("missing figures reduce the count to intact alternatives and replay the saved result", async () => {
     // Each section has eight eligible standard questions; the two with figures cannot be frozen.
     const body = input({ problemCountPerUnit: 8 });
