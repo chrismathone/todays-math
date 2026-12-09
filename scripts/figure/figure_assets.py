@@ -234,6 +234,34 @@ def _ruler_parts(ruler: Any, cw: float) -> tuple[list, list]:
     return segs, labs
 
 
+_INSET_KEYS = frozenset({"x", "y", "w", "spec"})
+_SVG_RE = re.compile(r'<svg viewBox="0 0 ([\d.]+) ([\d.]+)" xmlns="http://www.w3.org/2000/svg">(.*)</svg>', re.S)
+
+
+def _inset_part(inset: Any, cw: float, ch: float) -> str:
+    """선택 키 inset {x, y, w, spec} — elem-1 그림 하나를 장면 안 자리(x..x+w)에 가운데로 넣는다(리드 2026-12-09).
+
+    배율 1 고정: 넣은 그림의 글자 크기가 따로 그린 그림과 같다. 자리가 모자라면 줄이지 않고 던진다.
+    좌표는 엔진의 `_shift_body` 로 직접 옮긴다(정제기가 transform 을 막는 그림이 있다). 장면 안에 장면은 안 된다."""
+    from elementary import _shift_body, render_elementary  # 순환 import 를 피해 여기서
+
+    if not isinstance(inset, Mapping) or set(inset) != _INSET_KEYS:
+        raise ValueError("inset 은 {x, y, w, spec} 입니다")
+    sub = inset["spec"]
+    if not isinstance(sub, Mapping) or sub.get("kind") == "assetScene":
+        raise ValueError("inset.spec 은 assetScene 이 아닌 elem-1 그림입니다")
+    x, y, w = _num(inset["x"], "inset.x"), _num(inset["y"], "inset.y"), _num(inset["w"], "inset.w")
+    m = _SVG_RE.fullmatch(render_elementary(sub))
+    if not m:
+        raise ValueError("inset.spec 의 그림을 읽지 못했습니다")
+    iw, ih, body = float(m.group(1)), float(m.group(2)), m.group(3)
+    if iw > w + 1e-6:
+        raise ValueError(f"inset 자리 폭 {_n(w)} 이 그림 폭 {_n(iw)} 보다 좁습니다(줄이지 않는다 — 자리를 넓힐 것)")
+    if x < 0 or y < 0 or x + w > cw + 1e-6 or y + ih > ch + 1e-6:
+        raise ValueError(f"inset 이 canvas 밖으로 나갑니다({_n(x)},{_n(y)} {_n(w)}x{_n(ih)} / {_n(cw)}x{_n(ch)})")
+    return _shift_body(body, x + (w - iw) / 2, y)
+
+
 def render_asset_scene(spec: Mapping[str, Any]) -> str:
     items = spec.get("items")
     if not isinstance(items, list) or not items:
@@ -250,6 +278,9 @@ def render_asset_scene(spec: Mapping[str, Any]) -> str:
 
     parts: list[str] = []
     defs: dict[str, str] = {}
+    # inset — 넣은 elem-1 그림은 에셋 **아래**(접시저울 위 호박처럼 에셋이 그 위에 얹힌다).
+    if "inset" in spec:
+        parts.append(_inset_part(spec["inset"], cw, ch))
     # 엔진 5차(2026-12-09, 초3 2-3 · 2-4) — 묶음 상자는 에셋 **아래**에 깐다(바탕 채움이 에셋을 덮지 않게).
     for b, box in enumerate(spec.get("boxes") or []):
         if not isinstance(box, Mapping) or set(box) - {"x", "y", "w", "h", "rx", "dash", "fill"}:
@@ -380,7 +411,7 @@ ASSET_FIELDS: dict[str, frozenset[str]] = {
 }
 ASSET_OPTIONAL: dict[str, frozenset[str]] = {
     # 엔진 5차(2026-12-09): 묶음 상자 · 원/타원 · 라벨 글자 크기(수식 $…$ 는 add_mj_marks 가 조판에 싣는다).
-    "assetScene": frozenset({"canvas", "dims", "segments", "labels", "boxes", "circles", "fontSize", "ruler"}),
+    "assetScene": frozenset({"canvas", "dims", "segments", "labels", "boxes", "circles", "fontSize", "ruler", "inset"}),
 }
 ASSET_RENDER = {
     "assetScene": render_asset_scene,

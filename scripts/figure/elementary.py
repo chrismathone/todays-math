@@ -2039,7 +2039,11 @@ def _column_op_units(spec: Mapping[str, Any]) -> str:
         parts.append(_rect(lx, y_line + 6, w, 20, rx=2, sw=1.1))
     parts.append(_text(x0 - op_w / 2, y_bot, op, size=15))
     parts.append(_line_raw(x0 - 16, y_line, right_edge, y_line, 1.3))
-    return _svg(inner_w, inner_h, "".join(parts))
+    # 통째 `$…$` 머리(`$\mathrm{g}$` — 홑 «g» 를 정자체로)는 조판된 폭으로 잰다 — 날 TeX 를 글자로 재면
+    # 넘침 검사가 viewBox 를 벌린다(2026-12-09). 높이는 건드리지 않는다(올림 0 · 내림 -1).
+    metrics = {u: [_label_w_max(re.sub(r"\\mathrm|\\[,;! ]|[${}]", "", u), 12.0) / 12.0, 0.0, -1.0]
+               for u in units if re.fullmatch(r"\$[^$]+\$", u)}
+    return _svg(inner_w, inner_h, "".join(parts), label_metrics=metrics or None)
 
 
 # 엔진 5차 (G) 2026-12-09(초4 1-3-2): 세로셈 «자리 칸» — 열 머리(일 ~ 십만) · 낮은 받아올림 줄 ·
@@ -6046,9 +6050,12 @@ def _validate_vessel_row(spec: Mapping[str, Any]) -> None:
         shape = item.get("shape")
         if not isinstance(shape, str) or shape not in _VESSEL_SIZES:
             raise ValueError(f"{path}.shape 를 beaker, cup, pile 중 하나로 쓰십시오")
-        extra = set(item) - _VESSEL_LABEL_KEYS - {"level", "shade"}
+        extra = set(item) - _VESSEL_LABEL_KEYS - {"level", "shade", "ticks"}
         if extra:
             raise ValueError(f"{path} 에서 지원하지 않는 키 {', '.join(sorted(map(str, extra)))} 를 빼십시오")
+        # 선택 키 ticks: false — 비커의 기본 4등분 눈금을 뺀다(2026-12-09 · 눈금은 장면이 따로 그릴 때).
+        if "ticks" in item and (shape != "beaker" or not isinstance(item["ticks"], bool)):
+            raise ValueError(f"{path}.ticks 는 beaker 에만 true/false 로 씁니다")
         if shape == "pile" and ("level" in item or "shade" in item):
             raise ValueError(f"{path} 의 pile 에서는 level 과 shade 를 빼십시오")
         if "size" in item:
@@ -6120,7 +6127,7 @@ def _vessel_body(item: Mapping[str, Any], index: int, cx: float, floor: float, w
     outline = (f'{lip} {_n(left)} {_n(rim)} L {_n(left + inset)} {_n(floor)} '
                f'H {_n(right - inset)} L {_n(right)} {_n(rim)}')
     parts.append(f'<path d="{outline}" fill="none" stroke="{INK}" stroke-width="1.5" stroke-linejoin="round"/>')
-    if shape == "beaker":
+    if shape == "beaker" and item.get("ticks", True):
         for tick in (0.25, 0.50, 0.75):
             if abs(h * (tick - level)) < 3:
                 continue
