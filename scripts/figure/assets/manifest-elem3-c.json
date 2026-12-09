@@ -491,6 +491,18 @@
       "tags": [
         "PNG"
       ]
+    },
+    {
+      "slug": "cup-third",
+      "label": "물 1/3 컵",
+      "file": "cup-third.png",
+      "viewBox": [
+        68,
+        100
+      ],
+      "tags": [
+        "PNG"
+      ]
     }
   ]
 }

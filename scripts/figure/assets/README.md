@@ -1,6 +1,6 @@
 # 실물 에셋 목록
 
-`assetScene` kind(figure_assets.py) 가 합성에 쓰는 자작 SVG 76종.
+`assetScene` kind(figure_assets.py) 가 합성에 쓰는 자작 SVG 77종.
 규격·검증은 `figure_assets.py` 가 강제한다 (허용 태그만 · text/id/href/url 금지).
 
 **이 문서는 `python scripts/figure/build_asset_gallery.py` 가 생성한다 —
@@ -35,6 +35,7 @@
 | <img src="crayon.png" width="90"> | `crayon` | 크레파스(눕힘 · 두 끝 = 양 끝) | 160×24 | PNG |
 | <img src="cup-cone.svg" width="90"> | `cup-cone` | 원뿔 컵 | 80×100 | 사물 들이 원뿔 |
 | <img src="cup-cylinder.svg" width="90"> | `cup-cylinder` | 원기둥 컵 | 80×100 | 사물 들이 원기둥 |
+| <img src="cup-third.png" width="90"> | `cup-third` | 물 1/3 컵 | 68×100 | PNG |
 | <img src="desk-top.png" width="90"> | `desk-top` | 책상(위에서) | 300×82 | PNG |
 | <img src="dice.svg" width="90"> | `dice` | 주사위 | 100×100 | 사물 주사위 확률 경우의수 |
 | <img src="dumbbell.png" width="90"> | `dumbbell` | 아령 | 100×39 | PNG |
