@@ -10,7 +10,7 @@
     "api/mathgen-engine.py": {
       "maxDuration": 60,
       "includeFiles": "{scripts/figure/{render_spec.py,engine_path.py,elementary.py,elem_advanced.py,graph_scene.py,figure_assets.py,label-widths.json,assets/**},scripts/hwpx/**,vendor/figure-engine/**,vendor/hwpx/**}",
-      "excludeFiles": "{{.claude,.husky,src,docs,e2e,qa,scratch,prisma}/**,**/*.pyc,.env*,scripts/!(figure|hwpx)/**,scripts/figure/{*.{ts,mjs},*-*.py,build_*.py,svg_prune.py,enhance_guards.py,{hwp,figure,engine}-*.json,assets/README.md},vendor/!(figure-engine|hwpx)/**}"
+      "excludeFiles": "{{.claude,.husky,src,docs,e2e,qa,scratch,prisma,data}/**,**/*.pyc,.env*,scripts/!(figure|hwpx)/**,scripts/figure/{*.{ts,mjs},*-*.py,build_*.py,svg_prune.py,enhance_guards.py,{hwp,figure,engine}-*.json,assets/README.md},vendor/!(figure-engine|hwpx)/**}"
     },
     "api/ontology-engine.py": {
       "maxDuration": 600,
