@@ -1002,7 +1002,7 @@
         "faceLabels",
         "marks"
       ],
-      "help": "Cuboid net in the cross layout: [top] / [left][front][right] / [bottom] / [back].\n\nFolds are dashed, the outline solid. A non-cube prints w (back bottom), d (top left) and\nh (left-side left) in cm. Optional (엔진 4차):\nfaceLabels {top,left,front,right,bottom,back: text} — a name inside each face.\nmarks [{face, side:\"left\"|\"right\"|\"top\"|\"bottom\", label}] — print exactly these edge labels\n  instead of the three defaults (label may be \"$\\square$ cm\").\ncells [[col,row,label?]…] with w = d = h — equal squares on a grid instead (1–12 squares, edge-\n  connected, (1,1) is top left); cellSize 20–60 (default 40)."
+      "help": "Cuboid net in the cross layout: [top] / [left][front][right] / [bottom] / [back].\n\nFolds are dashed, the outline solid. A non-cube prints w (back bottom), d (top left) and\nh (left-side left) in cm. Optional (엔진 4차):\nfaceLabels {top,left,front,right,bottom,back: text} — a name inside each face.\nmarks [{face, side:\"left\"|\"right\"|\"top\"|\"bottom\", label, place?}] — print exactly these edge labels\n  instead of the three defaults: outside (default) is a short straight dimension line with arrowheads\n  and extension lines; place \"inside\" puts only the label inside the face next to that edge. Labels\n  are plain text (\"□ cm\"); overlapping labels are refused.\ncells [[col,row,label?]…] with w = d = h — equal squares on a grid instead (1–12 squares, edge-\n  connected, (1,1) is top left); cellSize 20–60 (default 40)."
     },
     "netCylinder": {
       "required": [

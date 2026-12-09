@@ -2891,7 +2891,7 @@ def _net_face(pts: list[tuple[float, float]], fill: str) -> str:
     )
 
 
-def _net_body(faces: list[tuple[list[tuple[float, float]], str]]) -> str:
+def _net_body(faces: list[tuple[list[tuple[float, float]], str]], start_mid: bool = False) -> str:
     """전개도 몸통 — 면은 **칠만**, 바깥 윤곽은 실선, 접는 선은 점선.
 
     `faces` 는 (꼭짓점 고리, 칠) 목록. 같은 변을 **두 면이 공유**하면 그 변이
@@ -2933,7 +2933,17 @@ def _net_body(faces: list[tuple[list[tuple[float, float]], str]]) -> str:
             (folds if count[ek] >= 2 else cuts).append((a, b))
 
     parts = [_net_face(pts, fill) for pts, fill in faces]
-    parts.append(_polyline(_net_outline_ring(cuts), sw=NET_SW))
+    ring = _net_outline_ring(cuts)
+    if start_mid:
+        # 고리의 시작 · 끝이 모퉁이면 butt 마개가 그 모퉁이에 작은 꼬리를 남긴다(초5 2-5-5).
+        # 곧게 이어지는 점(변의 가운데)에서 시작한다 — 칸 배치는 단위 변이라 그런 점이 늘 있다.
+        body = ring[:-1]
+        for j in range(len(body)):
+            p0, p1, p2 = body[j - 1], body[j], body[(j + 1) % len(body)]
+            if abs((p1[0] - p0[0]) * (p2[1] - p1[1]) - (p1[1] - p0[1]) * (p2[0] - p1[0])) < 1e-6:
+                ring = body[j:] + body[:j] + [body[j]]
+                break
+    parts.append(_polyline(ring, sw=NET_SW))
     parts += [_line(a, b, sw=NET_SW, dash=FOLD_DASH) for a, b in folds]
     return "".join(parts)
 
@@ -3247,8 +3257,10 @@ def _net_cuboid(spec: Mapping[str, Any]) -> str:
     Folds are dashed, the outline solid. A non-cube prints w (back bottom), d (top left) and
     h (left-side left) in cm. Optional (엔진 4차):
     faceLabels {top,left,front,right,bottom,back: text} — a name inside each face.
-    marks [{face, side:"left"|"right"|"top"|"bottom", label}] — print exactly these edge labels
-      instead of the three defaults (label may be "$\\square$ cm").
+    marks [{face, side:"left"|"right"|"top"|"bottom", label, place?}] — print exactly these edge labels
+      instead of the three defaults: outside (default) is a short straight dimension line with arrowheads
+      and extension lines; place "inside" puts only the label inside the face next to that edge. Labels
+      are plain text ("□ cm"); overlapping labels are refused.
     cells [[col,row,label?]…] with w = d = h — equal squares on a grid instead (1–12 squares, edge-
       connected, (1,1) is top left); cellSize 20–60 (default 40).
     """
@@ -3304,32 +3316,15 @@ def _net_cuboid(spec: Mapping[str, Any]) -> str:
         if not isinstance(marks, list) or not 0 <= len(marks) <= 8:
             raise ValueError("marks 에 변 라벨 0~8개를 배열로 넣으십시오")
         placed: list[tuple[float, float, float, float]] = []
-        # 가로 변의 라벨을 먼저 놓는다 — 겹치면 세로 변 라벨이 옆으로 비켜야 둘 다 제 변 곁에 남는다
-        # (거꾸로면 가로 변 라벨이 위로 멀리 밀려 어느 변인지 흐려졌다).
-        order = sorted(range(len(marks)), key=lambda j: 0 if isinstance(marks[j], Mapping)
-                       and marks[j].get("side") in ("top", "bottom") else 1)
-        for i in order:
-            mark = marks[i]
-            if (not isinstance(mark, Mapping) or set(mark) != {"face", "side", "label"}
+        for i, mark in enumerate(marks):
+            if (not isinstance(mark, Mapping) or not {"face", "side", "label"} <= set(mark) <= {"face", "side", "label", "place"}
                     or mark["face"] not in NET_FACES or mark["side"] not in NET_SIDES
+                    or mark.get("place", "outside") not in ("outside", "inside")
                     or not _vessel_label(mark["label"])):
-                raise ValueError(f"marks[{i}] 는 {{face, side: left|right|top|bottom, label}} 이어야 합니다")
-            x, y, fw, fh = rects[mark["face"]]
-            a, b, off = {
-                "left": ((x, y), (x, y + fh), 12), "right": ((x + fw, y), (x + fw, y + fh), -12),
-                "top": ((x, y), (x + fw, y), -12), "bottom": ((x, y + fh), (x + fw, y + fh), 12),
-            }[mark["side"]]
-            # 짧은 면의 두 변(가 왼쪽 · 나 위쪽)은 라벨이 한 모퉁이에 모인다. 겹치면 먼저 면 안쪽
-            # (같은 변의 반대쪽)에 두고, 그래도 겹치면 바깥으로 더 민다 — 멀리 밀면 어느 변인지 흐려진다.
-            half = _label_w_max(mark["label"], 11) / 2 + 2
-            inner_ok = (fw if mark["side"] in ("top", "bottom") else fh) >= 2 * half + 4
-            tries = [off] + ([-off] if inner_ok else []) + [off + (8 if off > 0 else -8) * k for k in range(1, 7)]
-            for off in tries:
-                svg = _length_mark(*a, *b, mark["label"], off=off, fs=11)
-                tx, ty = (float(v) for v in re.search(r'<text x="([-\d.]+)" y="([-\d.]+)"', svg).groups())
-                box = (tx - half, ty - 11, tx + half, ty + 4)
-                if not any(box[0] < q[2] and q[0] < box[2] and box[1] < q[3] and q[1] < box[3] for q in placed):
-                    break
+                raise ValueError(f"marks[{i}] 는 {{face, side: left|right|top|bottom, label, place?: outside|inside}} 이어야 합니다")
+            svg, box = _net_mark(rects[mark["face"]], mark["side"], mark["label"], mark.get("place", "outside"))
+            if any(box[0] < q[2] and q[0] < box[2] and box[1] < q[3] and q[1] < box[3] for q in placed):
+                raise ValueError(f'marks[{i}] 라벨이 앞 라벨과 겹칩니다. 한쪽을 place:"inside"(면 안, 변 바로 곁)로 두십시오')
             placed.append(box)
             parts.append(svg)
     # 면 안 곱셈(7×4)은 치수가 아니다. 직육면체만 변 밖에 cm.
@@ -3345,6 +3340,46 @@ def _net_cuboid(spec: Mapping[str, Any]) -> str:
     return _svg(width, height, "".join(parts))
 
 
+
+
+def _net_mark(rect, side: str, label: str, place: str):
+    """전개도 한 변의 라벨 — 바깥은 곧은 양끝 화살표 치수선(엔진 에셋의 `_dim_arrow`), 안은 라벨만.
+
+    큰 호(`measured`)는 짧은 면의 두 변 라벨이 한 모퉁이에서 엇갈려 어느 변 것인지 안 읽혔다(초5 2-5-6).
+    돌려주는 상자는 라벨 글자의 자리 — 겹침 검사에 쓴다.
+    """
+    from figure_assets import _dim_arrow
+
+    x, y, fw, fh = rect
+    half = _label_w_max(label, 11) / 2
+    a, b, normal = {
+        "left": ((x, y), (x, y + fh), (-1, 0)), "right": ((x + fw, y), (x + fw, y + fh), (1, 0)),
+        "top": ((x, y), (x + fw, y), (0, -1)), "bottom": ((x, y + fh), (x + fw, y + fh), (0, 1)),
+    }[side]
+    mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+    vertical = side in ("left", "right")
+    if place == "inside":
+        nx, ny = -normal[0], -normal[1]
+        if vertical:
+            tx, ty = mx + nx * (half + 4), my
+        else:
+            tx, ty = mx, my + ny * 10
+        return (_text(tx, ty, label, size=11, weight="400"),
+                (tx - half - 1, ty - 7, tx + half + 1, ty + 7))
+    gap = 10.0
+    ox, oy = normal[0] * gap, normal[1] * gap
+    p, q = (a[0] + ox, a[1] + oy), (b[0] + ox, b[1] + oy)
+    ext = "".join(_line((e[0] + normal[0] * 2, e[1] + normal[1] * 2),
+                        (e[0] + normal[0] * (gap + 3), e[1] + normal[1] * (gap + 3)), sw=0.6) for e in (a, b))
+    # 에셋의 잉크(#333)는 지면이 currentColor 로 못 바꿔 칠판에서 검게 남았다 — 엔진 잉크로.
+    arrow = _dim_arrow(*p, *q, "").replace('"#333"', f'"{INK}"')
+    if vertical:
+        tx = p[0] + normal[0] * (half + 4)
+        ty = my
+    else:
+        tx, ty = mx, p[1] + normal[1] * 9
+    return (ext + arrow + _text(tx, ty, label, size=11, weight="400"),
+            (tx - half - 1, ty - 7, tx + half + 1, ty + 7))
 
 def _net_cells(spec: Mapping[str, Any]) -> str:
     w = _num(spec["w"], "w", 0.5, 20)
@@ -3381,7 +3416,7 @@ def _net_cells(spec: Mapping[str, Any]) -> str:
     c0, r0 = min(c for c, _ in cells), min(r for _, r in cells)
     def origin(c: int, r: int) -> tuple[float, float]:
         return pad + (c - c0) * size, pad + (r - r0) * size
-    parts = [_net_body([(_rect_ring(*origin(c, r), size, size), FACE_TOP) for c, r in cells])]
+    parts = [_net_body([(_rect_ring(*origin(c, r), size, size), FACE_TOP) for c, r in cells], start_mid=True)]
     for (c, r), label in cells.items():
         if label:
             x, y = origin(c, r)
