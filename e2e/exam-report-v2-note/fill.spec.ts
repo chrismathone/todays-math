@@ -7,18 +7,23 @@ import {
   v2NoteFits,
   v2NoteProblem,
 } from "../../src/lib/examReport/v2Note";
+import { noteGlyphFont } from "../../src/lib/examReport/v2NoteGlyphs";
 import { V2_FULL_NOTE } from "../../src/lib/examReport/v2/fixtures";
 
 /** 받는 글 기호 표본 — 그림 글자 성질이 있는 기본 평면 기호 + 흔한 글 기호. */
-const SYMBOLS_SAMPLE = "♥♡✔✓☺★☆♪♬☀☁☂☎✿❀♠♣♦✗✘⇒↔⛴㊗❤✂";
+const SYMBOLS_SAMPLE = "♥♡✔✓☺★☆♪♬☀☁☂☎✿❀♠♣♦✗✘⇒↔⛴❤✂∠∴∵";
 
-/** 그림 글자 성질이 있는데 받는 글자 전부 + 흔한 글 기호 — 줄 높이 · 컬러 이모지 여부를 하나씩 잰다. */
+/** 그림 글자 성질이 있는데 받는 글자 전부 + 기호 글꼴(Report Symbols)이 찍는 글자 전부 + 흔한 글 기호 — 줄 높이 · 컬러 이모지 여부를 하나씩 잰다. */
 function acceptedSymbols() {
   const out: string[] = [...SYMBOLS_SAMPLE];
-  for (let cp = 0x20; cp < 0x10000; cp++) {
+  for (let cp = 0x20; cp <= 0x10ffff; cp++) {
     if (cp >= 0xd800 && cp <= 0xdfff) continue;
     const ch = String.fromCodePoint(cp);
-    if (/\p{Extended_Pictographic}/u.test(ch) && v2NoteProblem(ch) === null)
+    if (
+      (/\p{Extended_Pictographic}/u.test(ch) ||
+        noteGlyphFont(cp) === "symbols") &&
+      v2NoteProblem(ch) === null
+    )
       out.push(ch);
   }
   return [...new Set(out)];
@@ -96,14 +101,12 @@ test("한마디 판정과 실제 조판 — 보통 문장은 칸 폭 90% 안팎�
     "—",
     "W",
     "m",
-    "漢",
     "か",
     "カ",
     "α",
     "я",
     "‱",
     "㎯",
-    "⸻",
     "㎒",
     "⟷",
     "↔",
@@ -119,6 +122,8 @@ test("한마디 판정과 실제 조판 — 보통 문장은 칸 폭 90% 안팎�
     "☀",
     "♬",
     "⛴",
+    "❤",
+    "∠",
   ])
     for (const spaced of [false, true]) {
       const text = widest(ch, spaced);
@@ -191,12 +196,13 @@ test("받는 글자 전부(표 밖 포함)의 실제 폭이 판정의 폭 안이
   await page.goto("/dev/exam-report-v2");
   await page.evaluate(() => document.fonts.ready);
   const chars: string[] = [];
-  for (let cp = 0x20; cp < 0x40000; cp++) {
+  for (let cp = 0x20; cp <= 0x10ffff; cp++) {
     if (cp >= 0xd800 && cp <= 0xdfff) continue;
     const ch = String.fromCodePoint(cp);
     if (v2NoteProblem(ch) === null) chars.push(ch);
   }
-  expect(chars.length).toBeGreaterThan(100_000);
+  // 실은 글꼴(Pretendard ∪ Report Symbols)의 글리프 안만 받는다(2026-12-09) — 한자 등은 빠졌다.
+  expect(chars.length).toBeGreaterThan(18_000);
   const widths = await page
     .locator('[data-exam-report-page="V2"] .v2-note')
     .first()
@@ -237,7 +243,7 @@ test("받는 글 기호는 줄 높이를 키우지 않고 컬러 이모지로 �
   await page.goto("/dev/exam-report-v2");
   await page.evaluate(() => document.fonts.ready);
   const list = acceptedSymbols();
-  expect(list.length).toBeGreaterThan(100);
+  expect(list.length).toBeGreaterThan(4_000);
   const res = await page
     .locator('[data-exam-report-page="V2"] .v2-note')
     .first()
@@ -279,4 +285,44 @@ test("받는 글 기호는 줄 높이를 키우지 않고 컬러 이모지로 �
     bad,
   );
   expect(bad).toEqual([]);
+});
+
+test("받는 글자는 모두 실은 글꼴(Pretendard · Report Symbols)로 찍힌다 — 시스템 대체 글꼴 0", async ({
+  page,
+}) => {
+  await page.goto("/dev/exam-report-v2");
+  await page.evaluate(() => document.fonts.ready);
+  const chars: string[] = [];
+  for (let cp = 0x21; cp <= 0x10ffff; cp++) {
+    if (cp >= 0xd800 && cp <= 0xdfff) continue;
+    const ch = String.fromCodePoint(cp);
+    if (v2NoteProblem(ch) === null) chars.push(ch);
+  }
+  // 한마디 칸과 같은 글꼴 차례의 칸에 받는 글자 전부를 싣고, Chromium 이 실제로 쓴 글꼴을 묻는다.
+  await page
+    .locator('[data-exam-report-page="V2"] .v2-note')
+    .first()
+    .evaluate((note, text) => {
+      const cs = getComputedStyle(note);
+      const probe = document.createElement("div");
+      probe.id = "glyph-probe";
+      probe.style.cssText = `font-family:${cs.fontFamily};font-size:${cs.fontSize};white-space:normal;width:600px`;
+      probe.textContent = text;
+      note.parentElement!.appendChild(probe);
+    }, chars.join(" "));
+  await page.evaluate(() => document.fonts.ready);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("DOM.enable");
+  await cdp.send("CSS.enable");
+  const { root } = await cdp.send("DOM.getDocument");
+  const { nodeId } = await cdp.send("DOM.querySelector", {
+    nodeId: root.nodeId,
+    selector: "#glyph-probe",
+  });
+  const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId });
+  console.log(`받는 글자 ${chars.length}자 · 쓴 글꼴`, fonts);
+  expect(fonts.filter((f) => !f.isCustomFont)).toEqual([]);
+  expect(fonts.map((f) => f.familyName).sort()).toEqual(
+    ["Pretendard Variable", "Report Symbols"].sort(),
+  );
 });

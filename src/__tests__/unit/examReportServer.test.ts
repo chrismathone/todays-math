@@ -859,6 +859,30 @@ describe("실제 성적표 읽기·쓰기 — DB·Chromium·외부 호출 없는
       }),
     ).rejects.toMatchObject({ status: 422, message: V2_NOTE_PICTOGRAPH });
   });
+  it("v2 반에서 ♥ ✔ 같은 글 기호는 저장된다 — 이모지 창의 ❤️ ✔️ 는 표지를 떼어 저장한다", async () => {
+    await saveExamReportNote(session, testId, studentId, {
+      expectedRevision: 0,
+      teacherNote: "",
+    });
+    world.drafts[0].options = examReportOptionsSchema.parse({ format: "V2" });
+    const { revision } = (
+      await readExamReportStudent(session, testId, studentId)
+    ).summary;
+    const saved = await saveExamReportNote(session, testId, studentId, {
+      expectedRevision: revision,
+      teacherNote: "잘했어요 ♥ ✔ ☺ ★",
+    });
+    expect(saved.report.teacherNote).toBe("잘했어요 ♥ ✔ ☺ ★");
+    const { examReportNoteInputSchema } =
+      await import("@/contracts/examReportWorkspace.contract");
+    const typed = examReportNoteInputSchema.parse({
+      expectedRevision: saved.summary.revision,
+      teacherNote: "최고 ❤\uFE0F ✔\uFE0F",
+    });
+    expect(typed.teacherNote).toBe("최고 ❤ ✔");
+    const again = await saveExamReportNote(session, testId, studentId, typed);
+    expect(again.report.teacherNote).toBe("최고 ❤ ✔");
+  });
   it("S1 에서 길게 쓴 뒤 v2 로 바꾸면 확정 · 인쇄가 «한마디를 4줄 안으로 줄여 주세요»로 막힌다", async () => {
     const long = "눈금 한 칸을 먼저 적고 읽어 보세요. ".repeat(30);
     await saveExamReportNote(session, testId, studentId, {

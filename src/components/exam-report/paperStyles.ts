@@ -10,6 +10,15 @@ export const EXAM_REPORT_PAPER_CSS = `
   font-style: normal;
   font-display: block;
 }
+/* 한마디 칸의 글 기호(✔ ☺ ❤ ∠ …) — Pretendard 에 없는 것만 담은 부분 집합(Noto Sans Symbols 2 · Symbols · Math, OFL).
+   운영 PDF 렌더러에는 대체 글꼴이 없어 실어야 찍힌다. 만드는 도구: scripts/fonts/report-symbols/ */
+@font-face {
+  font-family: "Report Symbols";
+  src: url("/fonts/ReportSymbols-subset.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+}
 @font-face {
   font-family: Pretendard;
   src: url("/fonts/PretendardVariable.woff2") format("woff2");

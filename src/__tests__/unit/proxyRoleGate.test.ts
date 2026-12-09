@@ -182,6 +182,8 @@ describe("역할 게이트 관문", () => {
       "/fonts/NotoSerifKR-subset.woff2",
       "/fonts/PretendardVariable.woff2",
       "/fonts/NotoSerifKR-OFL.txt",
+      "/fonts/ReportSymbols-subset.woff2",
+      "/fonts/ReportSymbols-OFL.txt",
       "/fonts/Gaegu-Bold.woff2",
       "/fonts/Gaegu-OFL.txt",
       "/fonts/katex/KaTeX_Main-Regular.woff2",

@@ -472,6 +472,26 @@ export const ITEMS: PrintCheckItem[] = [
     changedOn: "2026-12-09",
   },
   {
+    id: "exam-report-v2-note-symbols-20261209",
+    title:
+      "성적표 v2 한마디의 글 기호(♥ ✔ ☺ ❤ ★ ∠ ∴) · 뒷장 ✕ — 실은 기호 글꼴",
+    changed:
+      "한마디에 글 기호를 받는다(원장님 2026-12-09). 운영 PDF 렌더러에는 대체 글꼴이 없어 Pretendard 에 없는 기호용 부분 집합 «Report Symbols»(Noto Sans Symbols 2 · Symbols · Math, OFL)를 실었다 — 한마디 칸과 v2 지면의 글꼴 차례에 들어간다. 받는 글자는 실은 글꼴에 글리프가 있는 것뿐이라 한자 · ㉠ 은 이제 거절된다. 뒷장 문항표의 ✕ 도 Pretendard 에 없어 Mac 에서는 Zapf Dingbats 로 · 운영에서는 □ 로 찍힐 자리였는데 이제 이 글꼴로 찍힌다.",
+    look: "한마디의 ♥ ✔ ☺ ❤ ★ ∠ ∴ 가 □ 없이 검은 글자로 찍히고 줄 간격이 고른가. ∠ ∴ 처럼 수학 글꼴에서 오는 기호의 크기가 본문과 어울리는가. 뒷장 문항표의 ✕ 가 ○ 와 같은 무게로 보이는가.",
+    lookFromSource: true,
+    evidence: [
+      ".qa-artifacts/exam-report-v2/symbols.png",
+      "e2e/exam-report-v2-note/pdf.spec.ts",
+      "public/fonts/ReportSymbols-subset.woff2",
+      "src/components/exam-report/v2Css.ts",
+      "src/lib/examReport/v2Note.ts",
+    ],
+    needs:
+      "운영(Vercel · Sparticuz Chromium)에서 한마디에 «♥ ✔ ☺ ❤ ★ ∠ ∴»를 넣은 학생의 확정 PDF 를 받아 1쪽 한마디 · 3쪽 ✕ 를 A4 100% 로 출력.",
+    status: "대기",
+    changedOn: "2026-12-09",
+  },
+  {
     id: "exam-report-confirmed-print",
     title: "실제 월말평가 성적표 — 확정 보관 PDF · 반 인쇄",
     changed:

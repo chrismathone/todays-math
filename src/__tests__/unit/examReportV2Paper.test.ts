@@ -340,18 +340,22 @@ describe("성적표 v2 — 한마디는 1쪽 고정 칸(원장님 2026-12-09)", 
     expect(REPORT_V2_CSS).toMatch(/\.v2-note-space \{ visibility: hidden; \}/);
   });
 
-  it("표 밖 글자는 2em · 그림 글자와 폭을 믿을 수 없는 글자는 거절한다 — 까닭을 한 줄로", () => {
+  it("표 밖 글자는 2em · 컬러 이모지와 실은 글꼴에 없는 글자는 거절한다 — 까닭을 한 줄로", () => {
     expect(noteCharEm("漢")).toBe(2);
     expect(noteCharEm("‱")).toBe(2);
     expect(noteCharEm("㎯")).toBe(3);
     expect(noteCharEm("⸻")).toBe(3);
-    // 컬러 이모지 — 그림 표시 · 보조 평면 · 국기 · 피부색 · VS16 · 손과 사람 글자(Mac 에서 컬러로 찍혔다).
+    // 컬러 이모지 — 그림 표시 · 보조 평면 · 국기 · 피부색 · 홀로 선 VS16 · 손과 사람 글자 · ZWJ 연쇄 · 키캡.
     for (const t of [
       "😀",
       "잘했어요 👍",
       "🇰🇷",
-      "→\uFE0F",
-      "♥\uFE0F",
+      "\uFE0F",
+      "⭐\uFE0F",
+      "✌\uFE0F",
+      "♥\u200D♥",
+      "❤\u200D🔥",
+      "1\uFE0F\u20E3",
       "✌🏽",
       "✌",
       "✍",
@@ -359,13 +363,31 @@ describe("성적표 v2 — 한마디는 1쪽 고정 칸(원장님 2026-12-09)", 
       "⛹",
       "🌡",
       "⭐",
-      "❤️",
     ])
       expect(v2NoteProblem(t), t).toBe(V2_NOTE_PICTOGRAPH);
-    for (const t of ["﷽", "𒐫", "꧅", "a\u0301\u0301", "\u0007", "\uE000"])
+    // 실은 글꼴(Pretendard ∪ Report Symbols)에 글리프가 없는 글자 — 운영 PDF 에서 □ 로 찍힌다. 한자 · ㉠ 도 여기다.
+    for (const t of [
+      "﷽",
+      "𒐫",
+      "꧅",
+      "a\u0301\u0301",
+      "\u0007",
+      "\uE000",
+      "漢字",
+      "㉠",
+      "ℹ",
+      "\u200E",
+      "\uFE0E",
+    ])
       expect(v2NoteProblem(t), t).toBe(V2_NOTE_UNSUPPORTED);
-    // 흔한 글 기호 · 한자 · 가나 · 그리스 · 키릴은 받는다.
-    for (const t of ["© ® ™ ↔ → ‱", "漢字 かな カナ αβγ абв", "é", "e\u0301"])
+    // 흔한 글 기호 · 가나 · 그리스 · 키릴 · 수학 기호는 받는다.
+    for (const t of [
+      "© ® ™ ↔ → ※",
+      "かな カナ αβγ абв",
+      "∠ ∴ ∵ ⊥ ∥ ≡",
+      "é",
+      "e\u0301",
+    ])
       expect(v2NoteProblem(t), t).toBeNull();
     // 글 기호는 받는다(원장님 2026-12-09) — 1.5em 으로 센다.
     for (const ch of "♥♡✔✓☺★☆♪♬☀☁☂☎✿❀♠♣♦✗✘⇒❤") {
@@ -373,6 +395,24 @@ describe("성적표 v2 — 한마디는 1쪽 고정 칸(원장님 2026-12-09)", 
       expect(noteCharEm(ch), ch).toBe(1.5);
     }
     expect(v2NoteProblem(`${FULL} ${"가".repeat(54)}`)).toBe(V2_NOTE_TOO_LONG);
+  });
+
+  it("받는 기호 바로 뒤의 표시 표지(U+FE0F · U+FE0E)는 떼어 글 기호로 받는다 — 폰 · Mac 이모지 창의 ❤️ ✔️", () => {
+    for (const [typed, saved] of [
+      ["❤\uFE0F", "❤"],
+      ["✔\uFE0F", "✔"],
+      ["☺\uFE0F", "☺"],
+      ["♥\uFE0F", "♥"],
+      ["♥\uFE0E", "♥"],
+      ["→\uFE0F", "→"],
+      ["잘했어요 ❤\uFE0F ✔\uFE0F", "잘했어요 ❤ ✔"],
+    ]) {
+      expect(normalizeExamReportNote(typed), typed).toBe(saved);
+      expect(v2NoteProblem(typed), typed).toBeNull();
+    }
+    // 컬러로만 찍히는 것 · 받지 않는 글자 뒤의 표지는 그대로 둔다(거절).
+    for (const t of ["⭐\uFE0F", "✌\uFE0F", "漢\uFE0F", "\uFE0F"])
+      expect(normalizeExamReportNote(t)).toBe(t);
   });
 
   it("줄바꿈은 \\n 하나로 · NFC 로 맞춘다 — \\r 홀로도 줄로 센다", () => {

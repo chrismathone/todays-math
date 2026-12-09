@@ -424,7 +424,7 @@ describe("실제 성적표 H3 화면", () => {
     expect(source.confirm).not.toHaveBeenCalled();
     fireEvent.change(input, { target: { value: "잘했어요 👍" } });
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "한마디에는 그림 글자를 쓸 수 없습니다.",
+      "한마디에는 컬러 이모지를 쓸 수 없습니다.",
     );
     expect(confirm).toBeDisabled();
   });
