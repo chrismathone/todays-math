@@ -45,6 +45,9 @@ const BOOK_SUMMARY_SQL = `
          (SELECT d."id" FROM "textbook_edition" d WHERE d."textbook_id" = t."id" AND d."status" = 'draft') AS "draftEditionId",
          (SELECT p."id" FROM "textbook_edition" p WHERE p."textbook_id" = t."id" AND p."status" = 'published'
            ORDER BY p."ordinal" DESC LIMIT 1) AS "latestPublishedEditionId",
+         EXISTS (SELECT 1 FROM "textbook_edition" d JOIN "textbook_request" r ON r."edition_id" = d."id"
+                  WHERE d."textbook_id" = t."id" AND d."status" = 'draft'
+                    AND r."operation" = 'publish' AND r."state" = 'open') AS "publishing",
          t."school_level" AS "schoolLevel", t."grade" AS "grade", t."semester" AS "semester",
          ae."id" AS "overviewEditionId", ae."outline" AS "outline",
          ae."config"->>'mode' AS "mode",
@@ -122,6 +125,7 @@ function toSummary(
     ...summary,
     isOwner,
     draftEditionId: isOwner ? row.draftEditionId : null,
+    publishing: isOwner && row.publishing === true,
     overview: overviewOf(row),
   };
 }

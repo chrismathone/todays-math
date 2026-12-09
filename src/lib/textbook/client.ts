@@ -532,7 +532,15 @@ function toBook(row: TextbookBookSummary): BookSummary {
     title: row.title,
     shared: row.visibility === "branch",
     archived: row.archivedAt !== null,
-    activeEditionId: row.draftEditionId,
+    // 초안이 먼저 — 발행만 있는 교재는 발행본(잠긴 읽기 화면)으로 연다
+    activeEditionId: row.draftEditionId ?? row.latestPublishedEditionId,
+    status: row.draftEditionId
+      ? row.publishing
+        ? "publishing"
+        : "draft"
+      : row.latestPublishedEditionId
+        ? "published"
+        : undefined,
     overview: row.overview ?? null,
     createdAt: row.createdAt,
     ownerName: row.ownerName,

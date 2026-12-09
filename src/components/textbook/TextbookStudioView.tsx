@@ -49,7 +49,6 @@ import {
   type PublishStatus,
   type SectionBlock,
   type SectionDetail,
-  type SolutionPolicy,
   type StudioIssue,
   type StudioPane,
   type VideoBinding,
@@ -58,7 +57,6 @@ import {
 import type { TextbookConcept } from "@/contracts/textbookConcept.contract";
 import {
   AssignmentPanel,
-  BookList,
   ConfigPanel,
   LectureLink,
   ObservationForm,
@@ -82,7 +80,7 @@ import { SolutionsPreview } from "@/components/textbook/SolutionsPreview";
 import { buildSectionPreview } from "@/components/textbook/previewModel";
 import { simpleSectionLabels } from "@/components/textbook/simpleNavigation";
 import styles from "@/components/textbook/textbook.module.css";
-import { AutoCreatePanel } from "./AutoCreatePanel";
+import { AutoCreatePanel, CreateSteps } from "./AutoCreatePanel";
 import { BookTable } from "./BookTable";
 import {
   httpQuickCreateApi,
@@ -256,30 +254,17 @@ export function TextbookStudioView({
   }, []);
   /** busy 가운데 «이 구획 저장» 이 도는 동안 — 이때만 원고 입력을 열어 둔다 */
   const [savingManuscript, setSavingManuscript] = useState(false);
-  const [showManual, setShowManual] = useState(false);
+  /** 교재 만들기 흐름(1 범위와 구성 · 2 구성 확인 · 3 조판)이 열려 있다 — 목록 대신 그린다(2026-12-09 H1) */
+  const [creating, setCreating] = useState(false);
+  /**
+   * 3단계 «조판»의 뒤쪽 — 흐름에서 초안을 담았거나(«draft») 목록의 «이어서 만들기»로 연 교재. 완성 보기 위에 단계 띠와 PDF 진행을 그린다.
+   * «세부 편집»을 누르면 흐름은 끝난다 — 교재 화면에서 바로 PDF 를 만들고, 3단계로 돌아오는 단추는 없다(원장님 2026-12-09).
+   */
+  const [flowStage, setFlowStage] = useState<"draft" | null>(null);
+  /** «이어서 만들기» — 이 판본이 열리고 다른 일이 끝나면 PDF 조판을 다시 건다 */
+  const resumeEditionId = useRef<string | null>(null);
   const [simplePreview, setSimplePreview] = useState(true);
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
-  const [title, setTitle] = useState("");
-  const [volumeCode, setVolumeCode] = useState("");
-  const [curriculumVersion, setCurriculumVersion] = useState("");
-  const [pageTarget, setPageTarget] = useState("");
-  const [videoPolicy, setVideoPolicy] = useState<"required" | "optional">(
-    "optional",
-  );
-  const [solutionPolicy, setSolutionPolicy] = useState<SolutionPolicy>("never");
-  const [schoolLevel, setSchoolLevel] = useState<
-    "elementary" | "middle" | "high"
-  >("elementary");
-  const [grade, setGrade] = useState("5");
-  const [semester, setSemester] = useState<"1" | "2">("1");
-  const [bookMode, setBookMode] = useState<
-    "integrated" | "concept" | "practice"
-  >("integrated");
-  const [innerMarginMm, setInnerMarginMm] = useState("15");
-  const [outerMarginMm, setOuterMarginMm] = useState("15");
-  const [coverMode, setCoverMode] = useState<"included" | "separate">(
-    "separate",
-  );
   const [conceptSource, setConceptSource] = useState<TextbookConcept | null>(
     null,
   );
@@ -461,13 +446,6 @@ export function TextbookStudioView({
     [api],
   );
 
-  /** 직접 생성의 요청 — 같은 입력이면 성공할 때까지 같은 번호를 쓴다 */
-  const manualRequest = useRef<{
-    plan: string;
-    requestId: string;
-    bookId: string;
-  } | null>(null);
-
   /** 늦게 끝난 요청이 «지금 연 판본»의 것인지 견줄 때 본다 */
   const editionRef = useRef<EditionDetail | null>(null);
   useEffect(() => {
@@ -492,7 +470,7 @@ export function TextbookStudioView({
   const openEditionId = edition?.editionId ?? null;
   useEffect(() => {
     listEpoch.current += 1;
-  }, [openEditionId, showManual]);
+  }, [openEditionId, creating]);
   const trackedQuickApi = useMemo<QuickCreateApi>(
     () => ({
       listUnits: (scope) => quickApi.listUnits(scope),
@@ -610,8 +588,20 @@ export function TextbookStudioView({
     [api],
   );
 
+  /**
+   * 목록의 «이어서 만들기» — 조판 중인 교재를 열고 PDF 조판을 다시 건다. 화면은 앞서 받은 일의 번호를 모르므로
+   * 새 요청으로 처음 단계부터 다시 짠다(서버는 열린 앞 요청을 거둔다).
+   */
+  async function resumeBook(book: BookSummary) {
+    if (!book.activeEditionId) return;
+    resumeEditionId.current = book.activeEditionId;
+    await openBook(book);
+    setFlowStage("draft");
+  }
+
   async function openBook(book: BookSummary) {
     if (!book.activeEditionId) return;
+    setFlowStage(null);
     setBusy(true);
     setNotice(null);
     try {
@@ -743,6 +733,15 @@ export function TextbookStudioView({
     setPendingNav(null);
     setConceptLink(null);
     setPublishRead(null);
+    setFlowStage(null);
+    resumeEditionId.current = null;
+    // 교재 화면의 알림(«…을 담았습니다» 등)은 목록에 따라오지 않는다
+    setNotice(null);
+    // 목록의 상태 열(초안 · 조판 중 · 발행)을 새로 읽는다 — 화면은 지우지 않고 바꿔 끼운다
+    api
+      .listBooks()
+      .then((next) => setBooks(next))
+      .catch(() => undefined);
   }
 
   async function createDraftCopy() {
@@ -1299,6 +1298,15 @@ export function TextbookStudioView({
     }
   }
 
+  useEffect(() => {
+    if (!edition || busy || resumeEditionId.current !== edition.editionId)
+      return;
+    resumeEditionId.current = null;
+    void makeSimplePdf();
+    // makeSimplePdf 는 그릴 때마다 새로 지어진다 — 판본이 열린 그 차례에 한 번만 건다
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [edition, busy]);
+
   async function makeSimplePdf() {
     if (!edition || busy || publishUnknown || refuseLocked()) return;
     if (dirtyRef.current) {
@@ -1765,8 +1773,20 @@ export function TextbookStudioView({
       className={styles.studio}
       data-narrow={narrow ? "true" : "false"}
     >
-      <header className={styles.row}>
+      <header className={`${styles.row} ${styles.listHead}`}>
         <h1>교재 제작</h1>
+        {!edition && !creating && books !== null ? (
+          <button
+            type="button"
+            className={`${styles.primary} ${styles.end}`}
+            onClick={() => {
+              setNotice(null);
+              setCreating(true);
+            }}
+          >
+            교재 만들기
+          </button>
+        ) : null}
         {edition ? (
           <button
             type="button"
@@ -1860,9 +1880,10 @@ export function TextbookStudioView({
       {books === null && !edition ? <p>교재를 불러오는 중입니다.</p> : null}
       {books !== null && !edition ? (
         <div className={styles.stack}>
-          {!showManual ? (
+          {creating ? (
             <AutoCreatePanel
               api={trackedQuickApi}
+              onCancel={() => setCreating(false)}
               onCreated={async (result) => {
                 const book: BookSummary = {
                   bookId: result.book.id,
@@ -1891,7 +1912,9 @@ export function TextbookStudioView({
                   );
                   return;
                 }
+                setCreating(false);
                 await openBook(book);
+                setFlowStage("draft");
                 setPane("preview");
                 setNotice(
                   `${result.problemCount}문제와 ${result.conceptCount}개 개념을 담았습니다.${result.warnings.length ? ` ${result.warnings.join(" ")}` : ""}`,
@@ -1899,13 +1922,14 @@ export function TextbookStudioView({
               }}
             />
           ) : null}
-          {books.length > 0 ? (
+          {!creating && books.length > 0 ? (
             <section className={styles.panel}>
               <h2 id="textbook-made-books">만든 교재</h2>
               <BookTable
                 books={books}
                 busy={busy}
                 onOpen={(book) => void openBook(book)}
+                onResume={(book) => void resumeBook(book)}
                 onDelete={(book) => {
                   if (
                     !window.confirm(
@@ -1930,143 +1954,16 @@ export function TextbookStudioView({
               />
             </section>
           ) : null}
-          <div className={styles.row}>
-            <button
-              type="button"
-              className={styles.button}
-              aria-expanded={showManual}
-              onClick={() => setShowManual((value) => !value)}
-            >
-              직접 원고 만들기
-            </button>
-          </div>
-          {showManual ? (
-            <BookList
-              books={[]}
-              emptyNote={books.length === 0}
-              title={title}
-              volumeCode={volumeCode}
-              busy={busy}
-              curriculumVersion={curriculumVersion}
-              pageTarget={pageTarget}
-              videoPolicy={videoPolicy}
-              studentSolutionPolicy={solutionPolicy}
-              schoolLevel={schoolLevel}
-              grade={grade}
-              semester={semester}
-              bookMode={bookMode}
-              innerMarginMm={innerMarginMm}
-              outerMarginMm={outerMarginMm}
-              coverMode={coverMode}
-              onTitle={setTitle}
-              onVolume={setVolumeCode}
-              onCurriculum={setCurriculumVersion}
-              onPageTarget={setPageTarget}
-              onVideoPolicy={setVideoPolicy}
-              onSolutionPolicy={setSolutionPolicy}
-              onSchoolLevel={(value) => {
-                setSchoolLevel(value);
-                const max = value === "elementary" ? 6 : 3;
-                if (Number(grade) > max) setGrade(String(max));
-              }}
-              onGrade={setGrade}
-              onSemester={setSemester}
-              onBookMode={setBookMode}
-              onInnerMargin={setInnerMarginMm}
-              onOuterMargin={setOuterMarginMm}
-              onCoverMode={setCoverMode}
-              onCreate={() => {
-                const pages = Number(pageTarget);
-                if (!Number.isSafeInteger(pages) || pages < 1) {
-                  setNotice("목표 쪽수는 1 이상의 정수입니다.");
-                  return;
-                }
-                const chosenGrade = Number(grade);
-                const gradeMax = schoolLevel === "elementary" ? 6 : 3;
-                if (
-                  !Number.isSafeInteger(chosenGrade) ||
-                  chosenGrade < 1 ||
-                  chosenGrade > gradeMax
-                ) {
-                  setNotice(
-                    schoolLevel === "elementary"
-                      ? "초등 학년은 1부터 6까지입니다."
-                      : "중·고등학교 학년은 1부터 3까지입니다.",
-                  );
-                  return;
-                }
-                const inner = Number(innerMarginMm);
-                const outer = Number(outerMarginMm);
-                if (
-                  !Number.isSafeInteger(inner) ||
-                  !Number.isSafeInteger(outer) ||
-                  inner < 8 ||
-                  inner > 40 ||
-                  outer < 8 ||
-                  outer > 40
-                ) {
-                  setNotice("여백은 8mm 이상 40mm 이하입니다.");
-                  return;
-                }
-                const plan = {
-                  title: title.trim(),
-                  volumeCode: volumeCode.trim(),
-                  curriculumVersion: curriculumVersion.trim(),
-                  pageTarget: pages,
-                  videoPolicy,
-                  studentSolutionPolicy: solutionPolicy,
-                  schoolLevel,
-                  grade: chosenGrade,
-                  semester: semester === "2" ? (2 as const) : (1 as const),
-                  mode: bookMode,
-                  innerMarginMm: inner,
-                  outerMarginMm: outer,
-                  coverMode,
-                };
-                // 응답을 못 받은 생성은 서버에서 성공했을 수 있다 — 같은 입력의 다시 시도는 같은 요청 · 같은 교재 번호로 보낸다
-                const serialized = JSON.stringify(plan);
-                if (manualRequest.current?.plan !== serialized)
-                  manualRequest.current = {
-                    plan: serialized,
-                    requestId: newRequestId(),
-                    bookId: crypto.randomUUID(),
-                  };
-                const { requestId, bookId } = manualRequest.current;
-                setBusy(true);
-                api
-                  .createBook({ ...plan, requestId, bookId })
-                  .then((book) => {
-                    manualRequest.current = null;
-                    setBooks((current) => [
-                      ...(current ?? []).filter(
-                        (row) => row.bookId !== book.bookId,
-                      ),
-                      book,
-                    ]);
-                    // 보낸 값과 같은 칸만 비운다 — 기다리는 사이 다음 권을 적기 시작했으면 그대로 둔다
-                    setTitle((value) =>
-                      value.trim() === plan.title ? "" : value,
-                    );
-                    setVolumeCode((value) =>
-                      value.trim() === plan.volumeCode ? "" : value,
-                    );
-                    setCurriculumVersion((value) =>
-                      value.trim() === plan.curriculumVersion ? "" : value,
-                    );
-                    setPageTarget((value) =>
-                      Number(value) === plan.pageTarget ? "" : value,
-                    );
-                  })
-                  .catch((reason: unknown) => setNotice(messageOf(reason)))
-                  .finally(() => setBusy(false));
-              }}
-              onOpen={(book) => void openBook(book)}
-            />
+          {!creating && books.length === 0 ? (
+            <p className={styles.muted}>
+              아직 만든 교재가 없습니다. «교재 만들기»로 시작하세요.
+            </p>
           ) : null}
         </div>
       ) : null}
       {edition && simplePreview ? (
         <div className={styles.stack}>
+          {flowStage ? <CreateSteps current={2} /> : null}
           <div className={styles.simpleHead}>
             <h2>{edition.title}</h2>
             <div className={styles.row}>
@@ -2074,6 +1971,8 @@ export function TextbookStudioView({
                 type="button"
                 className={styles.button}
                 onClick={() => {
+                  // 세부 편집에서 흐름은 끝난다 — 교재 화면에서 바로 PDF 를 만든다(3단계로 돌아오는 단추 없음)
+                  setFlowStage(null);
                   setSimplePreview(false);
                   setMode("student");
                   setPane("manuscript");
@@ -2131,10 +2030,45 @@ export function TextbookStudioView({
               초안을 만드세요.
             </p>
           ) : null}
-          {busy && pdfJob ? (
+          {busy && pdfJob && !flowStage ? (
             <p role="status">
               PDF 조판 {pdfJob.completedSteps ?? 0}/{pdfJob.totalSteps ?? "…"}
             </p>
+          ) : null}
+          {flowStage ? (
+            <ol
+              className={styles.pdfSteps}
+              aria-label="조판 진행"
+              aria-live="polite"
+            >
+              {(
+                [
+                  ["초안 담기", "done"],
+                  [
+                    "PDF 조판",
+                    published ? "done" : busy && pdfJob ? "running" : "waiting",
+                  ],
+                  ["발행 · 내려받기", published ? "done" : "waiting"],
+                ] as const
+              ).map(([label, state]) => (
+                <li key={label} data-state={state}>
+                  <span aria-hidden="true">
+                    {state === "done" ? "✓" : state === "running" ? "…" : "·"}
+                  </span>
+                  {label}
+                  {label === "PDF 조판" && state === "running" && pdfJob
+                    ? ` ${pdfJob.completedSteps ?? 0}/${pdfJob.totalSteps ?? "…"}`
+                    : ""}
+                  <span className={styles.visuallyHidden}>
+                    {state === "done"
+                      ? " · 끝"
+                      : state === "running"
+                        ? " · 진행 중"
+                        : " · 대기"}
+                  </span>
+                </li>
+              ))}
+            </ol>
           ) : null}
           {issues.length ? <ReviewTable issues={issues} /> : null}
           {draft &&

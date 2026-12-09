@@ -41,6 +41,7 @@ import {
   type Db,
   type World,
   draftWithContent,
+  fakeHash,
   finalizePublish,
   insertAsset,
   insertConcept,
@@ -1159,6 +1160,80 @@ describe("구획 — 구획마다 CAS, 자리는 블록 순서가 정한다", ()
       ),
     );
     expect(error).toMatchObject({ status: 409, code: "CONFLICT" });
+  });
+});
+
+/** 목록의 «조판 중» — 초안 판본에 끝나지 않은 발행 요청이 있는 책(2026-12-09 교재 제작 탭 H1 상태 열) */
+async function openRequest(
+  userId: string,
+  editionId: string,
+  operation = "publish",
+  state = "open",
+) {
+  const requestId = randomUUID();
+  await pg.query(
+    `INSERT INTO "textbook_request" ("user_id", "request_id", "operation", "edition_id", "state", "base_revision", "body_hash", "updated_at")
+     VALUES ($1, $2, $3, $4, $5, 1, $6, now())`,
+    [userId, requestId, operation, editionId, state, fakeHash(requestId)],
+  );
+  return requestId;
+}
+
+describe("목록 — 조판 중", () => {
+  it("주인의 초안에 열린 발행 요청이 있으면 publishing 이다 — 끝나면 아니다", async () => {
+    const draft = await draftWithContent(
+      pg,
+      { ...world, userA: owner.id },
+      owner.id,
+    );
+    const before = (await listBooks(db, owner)).find(
+      (entry) => entry.id === draft.bookId,
+    )!;
+    expect(before.publishing).toBe(false);
+    const plan = await reservePublish(pg, draft);
+    const during = (await listBooks(db, owner)).find(
+      (entry) => entry.id === draft.bookId,
+    )!;
+    expect(during.publishing).toBe(true);
+    await runSteps(pg, draft, plan);
+    await finalizePublish(pg, draft, plan);
+    const after = (await listBooks(db, owner)).find(
+      (entry) => entry.id === draft.bookId,
+    )!;
+    expect(after.publishing).toBe(false);
+  });
+
+  it("그만둔 발행 요청 · 다른 작업의 열린 요청은 세지 않는다", async () => {
+    const { bookId, editionId } = await newBook();
+    await openRequest(owner.id, editionId, "publish", "abandoned");
+    await openRequest(owner.id, editionId, "textbook-quick-create", "open");
+    const listed = (await listBooks(db, owner)).find(
+      (entry) => entry.id === bookId,
+    )!;
+    expect(listed.publishing).toBe(false);
+  });
+
+  it("공유한 책의 새 초안이 조판 중이어도 동료 · 다른 지점에는 알리지 않는다 (소유 범위 안에서만)", async () => {
+    const book = await publishedBook(true);
+    const { edition } = await createEdition(
+      db,
+      owner,
+      book.bookId,
+      requestKey(owner, "edition-create"),
+      { label: "2판" },
+    );
+    await openRequest(owner.id, edition.edition.editionId);
+    const mine = (await listBooks(db, owner)).find(
+      (entry) => entry.id === book.bookId,
+    )!;
+    expect(mine.publishing).toBe(true);
+    const theirs = (await listBooks(db, colleague)).find(
+      (entry) => entry.id === book.bookId,
+    )!;
+    expect(theirs.publishing).toBe(false);
+    expect(
+      (await listBooks(db, outsider)).some((entry) => entry.id === book.bookId),
+    ).toBe(false);
   });
 });
 

@@ -1,4 +1,5 @@
 import {
+  cleanup,
   fireEvent,
   render,
   screen,
@@ -80,19 +81,18 @@ beforeAll(() => {
 
 async function open(client = api(), switches: string[] = []) {
   render(<AutoCreatePanel api={client} onCreated={async () => {}} />);
-  await screen.findAllByRole("option", { name: /정수와 유리수/ });
-  fireEvent.change(screen.getByRole("combobox", { name: "끝 범위" }), {
-    target: { value: ids[2] },
-  });
-  if (switches.length) {
-    fireEvent.click(screen.getByText("교재 구성 선택"));
-    for (const name of switches)
-      fireEvent.click(screen.getByRole("switch", { name: new RegExp(name) }));
-  }
-  fireEvent.click(
-    screen.getByRole("button", { name: "이 범위로 교재 만들기" }),
+  await waitFor(() =>
+    expect(
+      screen.getByRole("button", { name: "끝 범위 고르기" }),
+    ).toBeEnabled(),
   );
-  await screen.findByRole("button", { name: "이 구성으로 조판 시작" });
+  fireEvent.click(screen.getByRole("button", { name: "끝 범위 고르기" }));
+  fireEvent.click(screen.getByRole("radio", { name: /정수와 유리수/ }));
+  fireEvent.click(screen.getByRole("button", { name: "닫기" }));
+  for (const name of switches)
+    fireEvent.click(screen.getByRole("switch", { name: new RegExp(name) }));
+  fireEvent.click(screen.getByRole("button", { name: "다음 — 구성 확인" }));
+  await screen.findByRole("button", { name: "다음 — 조판" });
   return client;
 }
 const grid = () => screen.getByRole("region", { name: "구성 미리보기" });
@@ -121,44 +121,46 @@ function layout() {
 const left = (index: number) => index * 110 + 20;
 const right = (index: number) => index * 110 + 80;
 async function start(client: ReturnType<typeof api>) {
-  fireEvent.click(
-    screen.getByRole("button", { name: "이 구성으로 조판 시작" }),
-  );
+  fireEvent.click(screen.getByRole("button", { name: "다음 — 조판" }));
+  fireEvent.click(screen.getByRole("button", { name: "조판 시작" }));
   await waitFor(() => expect(client.create).toHaveBeenCalled());
   return client.create.mock.calls.at(-1)![0];
 }
 
 describe("구성 확인", () => {
   it("shows the steps, the range, the format, the cast and the book's groups, first lesson only", async () => {
+    // 형태는 1단계에서 고른다(H1) — 고르기 칸을 먼저 본다
+    render(<AutoCreatePanel api={api()} onCreated={async () => {}} />);
+    const formats = await screen.findByRole("radiogroup", { name: "형태" });
+    expect(
+      within(formats).getByRole("radio", { name: "대화형" }),
+    ).toHaveAttribute("aria-checked", "true");
+    // TEXTBOOK_CONCEPT_FORMATS_OPEN is closed until the formats lane is merged.
+    expect(
+      within(formats).getByRole("radio", { name: "강의형 · 준비 중" }),
+    ).toBeDisabled();
+    expect(
+      within(formats).getByRole("radio", { name: "개념서형 · 준비 중" }),
+    ).toBeDisabled();
+    cleanup();
     await open();
     const steps = screen.getByRole("list", { name: "교재 만들기 단계" });
     expect(
       within(steps)
         .getAllByRole("listitem")
         .map((li) => li.textContent),
-    ).toEqual(["1범위와 구성 · 끝", "2구성 확인", "3조판"]);
+    ).toEqual(["✓범위와 구성 · 끝", "2구성 확인", "3조판"]);
     expect(within(steps).getByText("구성 확인").closest("li")).toHaveAttribute(
       "aria-current",
       "step",
     );
+    // 요약은 아래 바 한 줄에만 있다
     expect(
-      screen.getByText("중2 1학기 · 소수와 거듭제곱 ~ 정수와 유리수"),
-    ).toBeVisible();
-    expect(screen.getByText("표준 · 소단원 3개")).toBeVisible();
-    const formats = screen.getByRole("radiogroup", { name: "형태" });
+      screen.getByRole("group", { name: "교재 만들기 진행" }),
+    ).toHaveTextContent("중2 1학기 · 소단원 3개 · 표준 · 대화형");
     expect(
-      within(formats).getByRole("radio", { name: "대화형" }),
-    ).toHaveAttribute("aria-checked", "true");
-    // TEXTBOOK_CONCEPT_FORMATS_OPEN is closed until the formats lane is merged.
-    expect(
-      within(formats).getByRole("radio", { name: "강의형" }),
-    ).toBeDisabled();
-    expect(
-      within(formats).getByRole("radio", { name: "개념서형" }),
-    ).toBeDisabled();
-    expect(
-      screen.getByText("강의형 · 개념서형은 준비 중입니다."),
-    ).toBeVisible();
+      screen.queryByRole("radiogroup", { name: "형태" }),
+    ).not.toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "등장인물 바꾸기" }),
     ).toBeVisible();
@@ -426,25 +428,22 @@ describe("구성 확인", () => {
     });
   });
 
-  it("returns to the range keeping the order and colours, and takes a card out", async () => {
+  it("returns to the range keeping the order and colours; a card is taken out only in step 1", async () => {
     const client = await open();
     fireEvent.click(card("유형·실전 문제"));
     fireEvent.click(screen.getByRole("button", { name: "앞으로" }));
     fireEvent.click(screen.getByRole("button", { name: /흑백 인쇄/ }));
-    fireEvent.click(screen.getByRole("button", { name: "범위로 돌아가기" }));
     expect(
-      screen.getByRole("button", { name: "이 범위로 교재 만들기" }),
-    ).toBeVisible();
-    fireEvent.click(
-      screen.getByRole("button", { name: "이 범위로 교재 만들기" }),
-    );
-    await screen.findByRole("button", { name: "이 구성으로 조판 시작" });
+      screen.queryByRole("button", { name: "이 구성 빼기" }),
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "이전" }));
+    fireEvent.click(screen.getByRole("switch", { name: /개념 학습/ }));
+    fireEvent.click(screen.getByRole("button", { name: "다음 — 구성 확인" }));
+    await screen.findByRole("button", { name: "다음 — 조판" });
     expect(screen.getByRole("button", { name: /흑백 인쇄/ })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
-    fireEvent.click(card("개념 학습"));
-    fireEvent.click(screen.getByRole("button", { name: "이 구성 빼기" }));
     expect(
       within(grid()).queryByRole("button", { name: "개념 학습 크게 보기" }),
     ).toBeNull();

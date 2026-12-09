@@ -103,49 +103,33 @@ export function QuickCreateReview({
   api,
   plan,
   components,
-  onComponentsChange,
   lessons,
-  rangeLabel,
-  detailLabel,
   gradeLabel,
   problemCount,
   cast,
   onCastChange,
   format,
-  onFormatChange,
   order,
   onOrderChange,
   theme,
   onThemeChange,
   busy,
-  canStart,
-  error,
-  onBack,
-  onStart,
 }: {
   api: QuickCreateApi;
   plan: QuickCreateReviewPlan;
   components: QuickCreateComponents;
-  onComponentsChange: (next: QuickCreateComponents) => void;
   lessons: readonly { id: string; chapter: string; section: string }[];
-  rangeLabel: string;
-  detailLabel: string;
   gradeLabel: string;
   problemCount: number;
   cast: QuickCreateCastChoice;
   onCastChange: (next: QuickCreateCastChoice) => void;
+  /** 1단계에서 고른 형태 — 카드 이름 · 크게 보기의 원고 꼴에 쓴다(고르기는 1단계에만 있다). */
   format: QuickCreateConceptFormat;
-  onFormatChange: (next: QuickCreateConceptFormat) => void;
   order: QuickCreateComponentOrder;
   onOrderChange: (next: QuickCreateComponentOrder) => void;
   theme: TextbookTheme;
   onThemeChange: (next: TextbookTheme) => void;
   busy: boolean;
-  /** 1단계의 조건(범위 · 구성 · 문항 수)이 지금도 맞는가 — «이 구성 빼기» 뒤에도 다시 잰다. */
-  canStart: boolean;
-  error: string | null;
-  onBack: () => void;
-  onStart: () => void;
 }) {
   const chapters = [...new Set(lessons.map((lesson) => lesson.chapter))];
   const firstChapterLessons = lessons.filter(
@@ -462,38 +446,14 @@ export function QuickCreateReview({
   /** Whether «앞으로 · 뒤로» has a card to step over (a pair rule still answers with its reason). */
   const canStep = (delta: 1 | -1) =>
     selected !== null && attempt(selected, delta) !== null;
-  const contentLeft = Object.entries(components).some(
-    ([key, value]) => value && key !== "cover" && key !== selected,
-  );
 
   return (
     <div className={styles.review} style={colourVars} ref={reviewRef}>
-      <div className={styles.topline}>
-        <strong>{rangeLabel}</strong>
-        <span className={styles.muted}>{detailLabel}</span>
-        <span className={styles.muted}>형태</span>
-        <div className={styles.segments} role="radiogroup" aria-label="형태">
-          {QUICK_CREATE_CONCEPT_FORMATS.map((entry) => {
-            const open =
-              entry.key === "dialogue" || TEXTBOOK_CONCEPT_FORMATS_OPEN;
-            return (
-              <button
-                key={entry.key}
-                type="button"
-                role="radio"
-                aria-checked={format === entry.key}
-                disabled={!open || busy}
-                title={open ? undefined : "준비 중입니다."}
-                onClick={() => onFormatChange(entry.key)}
-              >
-                {entry.label}
-              </button>
-            );
-          })}
-        </div>
-        {format !== "book" ? (
+      {format !== "book" ? (
+        <div className={styles.topline}>
           <span className={styles.cast}>
-            <span>{castNames}</span>
+            <span className={styles.muted}>등장인물</span>
+            <strong>{castNames}</strong>
             <button
               type="button"
               ref={castButton}
@@ -504,18 +464,7 @@ export function QuickCreateReview({
               등장인물 바꾸기
             </button>
           </span>
-        ) : null}
-        <button
-          type="button"
-          className={`${styles.button} ${styles.end}`}
-          disabled={busy}
-          onClick={onBack}
-        >
-          범위 바꾸기
-        </button>
-      </div>
-      {!TEXTBOOK_CONCEPT_FORMATS_OPEN ? (
-        <p className={styles.note}>강의형 · 개념서형은 준비 중입니다.</p>
+        </div>
       ) : null}
 
       <PaperStrip
@@ -696,17 +645,6 @@ export function QuickCreateReview({
                   >
                     뒤로
                   </button>
-                  <button
-                    type="button"
-                    className={styles.button}
-                    disabled={busy || !contentLeft}
-                    onClick={() => {
-                      onComponentsChange({ ...components, [selected]: false });
-                      setNotice(`${nameOf(selected)} 구성을 뺐습니다.`);
-                    }}
-                  >
-                    이 구성 빼기
-                  </button>
                 </div>
               ) : null}
             </>
@@ -714,33 +652,6 @@ export function QuickCreateReview({
         }}
       />
       {reorder.overlay}
-
-      <div className={styles.bottom}>
-        <button
-          type="button"
-          className={styles.button}
-          disabled={busy}
-          onClick={onBack}
-        >
-          범위로 돌아가기
-        </button>
-        <p className={styles.muted}>
-          조판을 시작하면 형태와 순서를 되돌릴 수 없습니다.
-        </p>
-        <button
-          type="button"
-          className={styles.startButton}
-          disabled={busy || !canStart}
-          onClick={onStart}
-        >
-          {busy ? "문제와 개념을 담고 있습니다…" : "이 구성으로 조판 시작"}
-        </button>
-      </div>
-      {error ? (
-        <p role="alert" className={styles.error}>
-          {error}
-        </p>
-      ) : null}
 
       {castOpen ? (
         <PickerDialog

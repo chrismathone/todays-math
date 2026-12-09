@@ -1494,7 +1494,7 @@ describe("만든 교재 목록 — 같은 제목을 가르는 한 줄 (2026-12-0
     },
   };
 
-  it("범위 · 구성 · 쪽수 · 만든 사람 · 만든 때를 칸으로 보여 주고 분량 · 상태는 없다", async () => {
+  it("범위 · 구성 · 쪽수 · 만든 사람 · 만든 때를 칸으로 보여 주고 분량은 없다 · 상태 열은 2026-12-09 H1 로 섰다", async () => {
     render(
       <TextbookStudioView
         api={api({ listBooks: vi.fn(async () => [listed]) })}
@@ -1513,8 +1513,8 @@ describe("만든 교재 목록 — 같은 제목을 가르는 한 줄 (2026-12-0
     expect(row).not.toHaveTextContent("101구획");
     expect(row).not.toHaveTextContent("초안");
     expect(
-      within(table).queryByRole("columnheader", { name: "상태" }),
-    ).toBeNull();
+      within(table).getByRole("columnheader", { name: "상태" }),
+    ).toBeVisible();
     expect(
       within(table).queryByRole("columnheader", { name: "분량" }),
     ).toBeNull();
