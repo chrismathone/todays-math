@@ -504,18 +504,20 @@ export interface PublishPlan {
   baseRevision: number;
   qrId: string;
   stepBlobs: string[];
+  contract?: 1 | 2;
 }
 
 /** 발행 예약 — 요청 기록 · QR 예약 · 조판 걸음 둘(학생용 · 해설). 집계 revision 을 올리지 않는다 */
 export async function reservePublish(
   db: Db,
   draft: DraftWithContent,
+  contract: 1 | 2 = 1,
 ): Promise<PublishPlan> {
   const requestId = uuid();
   const baseRevision = await revisionOf(db, draft.editionId);
   await db.query(
-    `INSERT INTO "textbook_request" ("user_id", "request_id", "operation", "edition_id", "state", "base_revision", "body_hash", "updated_at")
-     VALUES ($1, $2, 'publish', $3, 'open', $4, $5, $6)`,
+    `INSERT INTO "textbook_request" ("user_id", "request_id", "operation", "edition_id", "state", "base_revision", "body_hash", "updated_at"${contract === 2 ? ', "publication_contract"' : ""})
+     VALUES ($1, $2, 'publish', $3, 'open', $4, $5, $6${contract === 2 ? ", 2" : ""})`,
     [
       draft.userId,
       requestId,
@@ -529,20 +531,32 @@ export async function reservePublish(
     editionId: draft.editionId,
     itemId: draft.itemId,
   });
-  for (const [idx, view] of ["student", "answers"].entries())
+  const views =
+    contract === 2
+      ? ["student", "teacher", "solutions"]
+      : ["student", "answers"];
+  const steps =
+    contract === 2
+      ? views.flatMap((view) => [
+          { view, kind: "render" },
+          { view, kind: "merge" },
+        ])
+      : views.map((view) => ({ view, kind: "render" }));
+  for (const [idx, { view, kind }] of steps.entries())
     await db.query(
-      `INSERT INTO "textbook_publish_step" ("user_id", "request_id", "idx", "view", "section_ids", "updated_at")
-       VALUES ($1, $2, $3, $4, $5::jsonb, $6)`,
+      `INSERT INTO "textbook_publish_step" ("user_id", "request_id", "idx", "view", "section_ids", "updated_at", "kind")
+       VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7)`,
       [
         draft.userId,
         requestId,
         idx,
         view,
-        JSON.stringify([draft.sectionId]),
+        JSON.stringify(kind === "merge" ? [] : [draft.sectionId]),
         now(),
+        kind,
       ],
     );
-  return { requestId, baseRevision, qrId: qr.id, stepBlobs: [] };
+  return { requestId, baseRevision, qrId: qr.id, stepBlobs: [], contract };
 }
 
 /** 서버가 조판 걸음을 끝낸다 — 임대를 잡고, 바이트를 넣고, 결과를 적는다 */
@@ -551,7 +565,8 @@ export async function runSteps(
   draft: DraftWithContent,
   plan: PublishPlan,
 ): Promise<void> {
-  for (const idx of [0, 1]) {
+  const indices = plan.contract === 2 ? [0, 1, 2, 3, 4, 5] : [0, 1];
+  for (const idx of indices) {
     const token = uuid();
     await db.query(
       `UPDATE "textbook_publish_step" SET "state" = 'running', "attempts" = "attempts" + 1,
@@ -585,6 +600,7 @@ export async function finalizePublish(
   draft: DraftWithContent,
   plan: PublishPlan,
   skip: FinalizeSkip[] = [],
+  artifacts?: readonly (readonly [string, string])[],
 ): Promise<void> {
   await db.transaction(async (tx) => {
     const locked = await tx.query<{ revision: number; status: string }>(
@@ -619,9 +635,14 @@ export async function finalizePublish(
         ],
       );
     if (!skip.includes("artifacts")) {
-      const kinds = [
+      const pdfKinds = artifacts?.map(
+        ([kind, sha]) => [kind, "application/pdf", sha] as const,
+      ) ?? [
         ["student-pdf", "application/pdf", plan.stepBlobs[0]!],
         ["answer-pdf", "application/pdf", plan.stepBlobs[1]!],
+      ];
+      const kinds = [
+        ...pdfKinds,
         [
           "exchange-json",
           "application/json",
