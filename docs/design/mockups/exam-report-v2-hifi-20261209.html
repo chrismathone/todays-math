@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>월말평가 성적표 v2 — Hi-fi 5안 (Wire A · 2026-12-09)</title>
+<title>월말평가 성적표 v2 — Hi-fi H1 견줌 3안 (2026-12-09)</title>
 <style>
   @font-face{font-family:"Noto Serif KR";src:url("../../../public/fonts/NotoSerifKR-subset.woff2") format("woff2");font-weight:100 900}
   @font-face{font-family:Pretendard;src:url("../../../public/fonts/PretendardVariable.woff2") format("woff2");font-weight:45 920}
@@ -143,13 +143,41 @@
   .t-h5 .main{display:flex;flex-direction:column;gap:3.6mm}
   .t-h5 .note{min-height:16mm}
   .t-h5 .trend svg{height:24mm}
+
+  /* 성취 수준 · 견줌 칸 */
+  .lv{display:grid;grid-template-columns:repeat(5,1fr);gap:1.2mm}
+  .lv>div{border:1px solid var(--ink15);padding:1.6mm 2mm;display:flex;flex-direction:column;gap:.2mm}
+  .lv b{font-size:12pt;line-height:1.2;color:var(--ink50)}
+  .lv span{font-size:8.6pt;font-weight:650;color:var(--ink70)}
+  .lv small{font-size:7.2pt;color:var(--ink50)}
+  .lv .past{background:var(--ink04)}
+  .lv .on{border:1.6px solid var(--ink);background:var(--ink04)}
+  .lv .on b,.lv .on span{color:var(--ink)}
+  .lvnext{font-size:9.2pt;margin-top:1.6mm!important}
+  .band{position:relative;height:13mm;margin:1mm 3mm 0}
+  .band .axis{position:absolute;left:0;right:0;top:5mm;height:1px;background:var(--ink30)}
+  .band .mid{position:absolute;top:3.4mm;height:3.4mm;background:var(--ink15)}
+  .band .me{position:absolute;top:2.6mm;transform:translateX(-50%);text-align:center}
+  .band .me i{display:block;width:5mm;height:5mm;border-radius:50%;background:var(--ink);margin:0 auto;transform:translateY(-.8mm)}
+  .band .me span{font-size:8.4pt;font-weight:700;white-space:nowrap}
+  .band em{position:absolute;top:6.4mm;transform:translateX(-50%);font-style:normal;font-size:7.4pt;color:var(--ink50)}
+  .band em{top:auto;bottom:0}
+  .bandnote{font-size:8.8pt;color:var(--ink70);margin-top:1mm!important}
+  .gr{width:auto;min-width:100mm}
+  .dist{display:grid;grid-template-columns:repeat(5,16mm);gap:3mm;align-items:end}
+  .dist>div{text-align:center;font-size:8.4pt}
+  .dist .col{height:12mm;display:flex;align-items:flex-end;justify-content:center}
+  .dist .col i{display:block;width:9mm;background:var(--ink15)}
+  .dist .on .col i{background:var(--ink)}
+  .dist b{display:block;font-size:9pt}
+  .dist span{color:var(--ink50);font-size:7.6pt}
 </style>
 </head>
 <body>
 <header class="top">
-  <h1>월말평가 성적표 v2 — Hi-fi 5안 (Wire A «요약 한 장 + 뒷장»)</h1>
+  <h1>월말평가 성적표 v2 — Hi-fi H1 · 성취 수준과 «돌려 보이는 견줌» 3안</h1>
   <p>고르신 A 짜임(1쪽 요약(추이까지) · 2쪽 문항별 결과 · 3쪽~ 틀린 문항 다시 보기, 선택)을 실제 지면 치수(A4 · pt)와 지면 색(<code>PAPER_COLORS</code>) · 글꼴(Pretendard · Noto Serif KR · 원장 펜은 Gaegu)로 다섯 가지 결로 그렸습니다. 내용 · 숫자는 다섯 안 모두 같습니다(지어낸 예시).</p>
-  <p>다른 점만 보시면 됩니다 — <b>H1</b> 지금 운영 H1 결 그대로 · <b>H2</b> 남색 한 점 · <b>H3</b> 원장 펜(벽돌색 손글씨) · <b>H4</b> 칸 장부 · <b>H5</b> 큰 숫자 옆 기둥.</p>
+  <p>H1 로 정하신 뒤 «예상 백분위 · 성취 수준»의 답: <b>예상 백분위는 뺀다</b>(견줄 전국 분포가 없다). <b>성취 수준 5단계는 난이도 도달 기준</b>으로 넣고, 남과 견주기는 1쪽에 한 칸만 — 세 가지로 돌려 보였습니다. 2 ~ 4쪽은 셋 모두 같습니다. 반 채점 5명 미만이면 견줌 칸은 숨깁니다. (H2 ~ H5 는 git 이력 <code>f17b17060</code>)</p>
 </header>
 <div class="toolbar">
   <label><input type="checkbox" id="big"> 실제 크기로 보기</label>
@@ -272,35 +300,52 @@ const std = (tone) => [
   page("4쪽 — 틀린 문항 다시 보기 (선택 · 기본 끔)", B.head(true) + priority.slice(0, 3).map(B.replay).join(""), 4, 4),
 ];
 
+// ── 남과 견주기를 돌려 보이는 칸 (원장님 12-09 «최대한 돌려서») ──
+const CLASS_SCORES = [48,55,58,61,63,66,68,70,72,74,76,80,82,84]; // 14명 · 평균 68.4
+const sorted = [...CLASS_SCORES].sort((a,b)=>a-b);
+const q1 = sorted[Math.floor(sorted.length*0.25)], q3 = sorted[Math.ceil(sorted.length*0.75)-1];
+// 성취 수준 — 난이도 도달 기준(남과 견주지 않음)
+const pct = Object.fromEntries(byDiff.map(d => [d.k, Math.round(d.r / d.n * 100)]));
+const LEVELS = [
+  { n:1, k:"기본 다지기", rule:"기본 80% 미만" },
+  { n:2, k:"기본 도달", rule:"기본 80% 이상" },
+  { n:3, k:"응용 도달", rule:"+ 응용 70% 이상" },
+  { n:4, k:"심화 도전", rule:"+ 심화 50% 이상" },
+  { n:5, k:"심화 도달", rule:"+ 심화 80% 이상" },
+];
+const myLevel = pct.기본 < 80 ? 1 : pct.응용 < 70 ? 2 : pct.심화 < 50 ? 3 : pct.심화 < 80 ? 4 : 5;
+const LEVEL_DIST = [2,4,5,2,1];
+const C = {
+  level: () => `<div><h4 class="sh">성취 수준<small>난이도별 정답률로 정합니다 — 다른 학생과 견주지 않습니다</small></h4>
+    <div class="lv">${LEVELS.map(l => `<div class="${l.n === myLevel ? "on" : l.n < myLevel ? "past" : ""}"><b>${l.n}</b><span>${l.k}</span><small>${l.rule}</small></div>`).join("")}</div>
+    <p class="lvnext">지금 <b>${myLevel}수준</b> · 심화 정답률이 ${pct.심화}% → <b>50%를 넘으면 ${myLevel + 1}수준</b>입니다 (심화 7문항 중 4문항).</p></div>`,
+  band: () => { const L = 40, R = 100, x = v => (v - L) / (R - L) * 100;
+    return `<div><h4 class="sh">반 안에서<small>우리 반 채점 ${GRADED}명 · 순위는 적지 않습니다</small></h4>
+    <div class="band"><div class="axis"></div><div class="mid" style="left:${x(q1)}%;width:${x(q3)-x(q1)}%"></div>
+      <div class="me" style="left:${x(score)}%"><i></i><span>나 ${score}</span></div>
+      ${[40,60,80,100].map(v => `<em style="left:${x(v)}%">${v}</em>`).join("")}</div>
+    <p class="bandnote">진한 띠는 <b>반 학생 가운데 절반</b>이 받은 점수 구간(${q1} ~ ${q3}점)입니다. ${score >= q1 && score <= q3 ? "이번에는 이 띠 안에 있습니다." : score > q3 ? "이번에는 띠보다 위에 있습니다." : "이번에는 띠보다 아래에 있습니다."}</p></div>`; },
+  growth: () => `<div><h4 class="sh">반과 함께 본 변화<small>점수 대신 «오른 폭»을 견줍니다</small></h4>
+    <table class="gr"><tr><th></th><th class="rt">11월 → 12월</th><th class="rt">7월 → 12월</th></tr>
+    <tr><td><b>나</b></td><td class="rt dn">${ME[5]-ME[4]}점</td><td class="rt up">+${ME[5]-ME[0]}점</td></tr>
+    <tr><td>반 평균</td><td class="rt">${(CLS[5]-CLS[4]).toFixed(1)}점</td><td class="rt">+${(CLS[5]-CLS[0]).toFixed(1)}점</td></tr></table>
+    <p class="bandnote">반년 동안 반 평균은 ${(CLS[5]-CLS[0]).toFixed(1)}점, 나는 ${ME[5]-ME[0]}점 올랐습니다.</p></div>`,
+  dist: () => `<div><h4 class="sh">우리 반의 수준<small>이번 시험 · 학생 수만, 이름 없이</small></h4>
+    <div class="dist">${LEVEL_DIST.map((c, i) => `<div class="${i + 1 === myLevel ? "on" : ""}"><div class="col"><i style="height:${c / 5 * 100}%"></i></div><b>${c}명</b><span>${i + 1}수준</span></div>`).join("")}</div>
+    <p class="bandnote">진한 칸이 나의 수준입니다.</p></div>`,
+};
+const p1 = (extra) => page("1쪽 — 요약", B.head() + B.fact() + B.nums() + C.level() + extra + `<div class="two">${B.diff()}${B.unit()}</div>` + B.next() + B.note(), 1, 4);
+const rest = std("#0E0E10").slice(1);
 const OPTIONS = [
-  { id: "H1", theme: "t-h1", name: "지금 운영 H1 결 그대로",
-    why: `운영 성적표의 머리(굵은 윗줄 · 명조 이름 · 큰 숫자 줄)를 그대로 쓰고 <em>새 블록만 같은 먹색</em>으로 얹었다. 색은 틀린 표시(벽돌색) 하나뿐. 흑백 인쇄에서 잃는 것이 없다.`,
-    pages: () => std("#0E0E10") },
-  { id: "H2", theme: "t-h2", name: "남색 한 점",
-    why: `윗줄 · 막대 · 점수 · 제목 점만 <em>남색(#1B2A4E)</em>. 사실 한 줄을 옅은 띠에 넣어 1쪽에서 먼저 눈이 간다. 흑백에서는 H1 과 거의 같다.`,
-    pages: () => std("#1B2A4E") },
-  { id: "H3", theme: "t-h3", name: "원장 펜",
-    why: `지면은 먹색, <em>사람이 쓴 것만 벽돌색 손글씨</em> — 점수 · ✕ · 원장님 한마디. 사진 채점 첨삭(A안)과 같은 결이라 «원장님이 직접 본 성적표»로 읽힌다. 사실 한 줄의 숫자에 형광 밑줄.`,
-    pages: () => std("#0E0E10") },
-  { id: "H4", theme: "t-h4", name: "칸 장부",
-    why: `구역마다 <em>테두리 칸 + 검은 꼬리표</em>(요약 · 점수 · 난이도 …), 표는 전부 칸선. 종이 성적표 · 통지표에 익숙한 학부모에게 «어디를 보면 되는지»가 칸으로 갈린다. 가장 빽빽하다.`,
-    pages: () => [
-      page("1쪽 — 요약", B.head() + blk("요약", B.fact()) + blk("점수", B.nums()) + blk("추이", B.trend("#0E0E10")) + blk("난이도 · 단원", `<div class="two">${B.diff().replace('class="sh"','class="sh keep"')}${B.unit().replace('class="sh"','class="sh keep"')}</div>`) + blk("다음 할 일", B.next()) + blk("원장님 한마디", B.note()), 1, 4),
-      page("2쪽 — 추세 (학부모용 자세히)", B.head(true) + blk("점수 추이", B.line2("#0E0E10")) + blk("지난달과", B.delta()) + blk("난이도별 추이", B.diffTrend("#0E0E10")) + `<div class="two">${blk("단원 기록", B.semester())}${blk("되풀이", B.repeat())}</div>`, 2, 4),
-      page("3쪽 — 문항별 결과", B.head(true) + blk("문항별 결과", B.table()), 3, 4),
-      page("4쪽 — 틀린 문항 다시 보기 (선택 · 기본 끔)", B.head(true) + priority.slice(0, 3).map(q => blk(q.n + "번", B.replay(q))).join(""), 4, 4),
-    ] },
-  { id: "H5", theme: "t-h5", name: "큰 숫자 옆 기둥",
-    why: `1쪽 왼쪽 <em>회색 기둥에 숫자만</em>(점수 크게 · 맞힌 수 · 반 평균 · 난이도), 오른쪽에 글(사실 한 줄 · 단원 · 다음 할 일 · 한마디). 숫자와 말이 갈려 훑기 쉽다. 2 · 3쪽은 H1 과 같다.`,
-    pages: () => [
-      page("1쪽 — 요약", B.head() + `<div class="side"><div class="col">
-          <div class="big"><p class="k">이번 시험</p><p class="v">${score}<small>점</small></p></div>
-          <div class="mid"><p class="k" style="font-size:8.5pt;color:var(--ink70)">맞힌 문항</p><p class="v">${right}<small>/ ${total}</small></p></div>
-          <div class="mid"><p class="k" style="font-size:8.5pt;color:var(--ink70)">반 평균 · 채점 ${GRADED}명</p><p class="v">${CLASS_AVG}<small>점</small></p></div>
-          ${B.diff()}</div>
-        <div class="main">${B.fact()}${B.unit()}${B.trend("#0E0E10")}${B.next()}${B.note()}</div></div>`, 1, 4),
-      ...std("#0E0E10").slice(1),
-    ] },
+  { id: "H1-a", theme: "t-h1", name: "수준 + «가운데 절반» 띠",
+    why: `성취 수준은 <em>난이도 도달 기준</em>(남과 견주지 않음). 견줌은 숫자 없이 <em>반 학생 가운데 절반이 받은 점수 띠</em>와 내 점 하나 — «띠 안 / 위 / 아래» 세 갈래 말만. 순위 · 백분위는 어디에도 없다. 반 정답률 · 반 평균 눈금(막대 위 빨간 선)은 그대로.`,
+    pages: () => [p1(C.band()), ...rest] },
+  { id: "H1-b", theme: "t-h1", name: "수준 + «오른 폭» 견주기",
+    why: `점수 자체가 아니라 <em>지난달 · 반년 동안 오른 폭</em>을 반 평균과 나란히. «반보다 몇 점 높다»보다 «반보다 많이 올랐다»가 앞에 선다. 위치를 드러내는 칸이 가장 적은 안.`,
+    pages: () => [p1(C.growth()), ...rest] },
+  { id: "H1-c", theme: "t-h1", name: "수준 + 우리 반 수준 분포",
+    why: `같은 다섯 수준에 <em>반 학생이 몇 명씩</em> 있는지 막대로 — 내 칸만 진하게. 견줌이 «수준»의 말로 돌려진다. 다만 위아래가 가장 잘 보이는 안이라 셋 중 가장 직접적이다.`,
+    pages: () => [p1(C.dist()), ...rest] },
 ];
 
 document.getElementById("root").innerHTML = OPTIONS.map(o => `
