@@ -1,0 +1,1764 @@
+{
+ "at": "2026-12-09",
+ "note": "입체 선 이음 갱신(2026-12-09-입체선이음-all.json.gz)에서 덮지 않은 행 170. 평면 그림이 linejoin 과 다른 까닭으로 엔진과 다르다. 🔴 markedShape 는 발문이 같은데 그림의 길이 라벨이 바뀐다 — 객관식은 refresh-engine-figures.sameProblem 이 정답을 안 봐서, 계획째 --apply 하면 정답과 어긋난 그림이 붙을 수 있다. 덮으려면 refresh-engine-content.ts 의 문지기(그림의 라벨)를 거치거나 정답을 같이 본다.",
+ "counts": {
+  "fracPie": 88,
+  "markedShape": 66,
+  "table": 16
+ },
+ "markedShapeLabelsDiffer": 11,
+ "rows": [
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-2 합동인 도형의 성질 알아보기|f01|객관식|s20260827",
+   "problemCode": "E50902-A05-010",
+   "kind": "markedShape",
+   "labelsBefore": [
+    "16 cm",
+    "12 cm",
+    "12 cm"
+   ],
+   "labelsAfter": [
+    "13 cm",
+    "12 cm",
+    "12 cm"
+   ],
+   "labelsDiffer": true
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-2 합동인 도형의 성질 알아보기|f01|객관식|s20261836",
+   "problemCode": "E50902-A05-012",
+   "kind": "markedShape",
+   "labelsBefore": [
+    "6 cm",
+    "10 cm",
+    "10 cm"
+   ],
+   "labelsAfter": [
+    "5 cm",
+    "10 cm",
+    "10 cm"
+   ],
+   "labelsDiffer": true
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-2 합동인 도형의 성질 알아보기|f01|객관식|s20262845",
+   "problemCode": "E50902-A05-013",
+   "kind": "markedShape",
+   "labelsBefore": [
+    "11 cm",
+    "13 cm",
+    "13 cm"
+   ],
+   "labelsAfter": [
+    "9 cm",
+    "13 cm",
+    "13 cm"
+   ],
+   "labelsDiffer": true
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-2 합동인 도형의 성질 알아보기|f01|객관식|s20264863",
+   "problemCode": "E50902-A05-018",
+   "kind": "markedShape",
+   "labelsBefore": [
+    "10 cm",
+    "7 cm",
+    "7 cm"
+   ],
+   "labelsAfter": [
+    "8 cm",
+    "7 cm",
+    "7 cm"
+   ],
+   "labelsDiffer": true
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-2 합동인 도형의 성질 알아보기|f01|객관식|s20265872",
+   "problemCode": "E50902-A05-020",
+   "kind": "markedShape",
+   "labelsBefore": [
+    "14 cm",
+    "8 cm",
+    "8 cm"
+   ],
+   "labelsAfter": [
+    "11 cm",
+    "8 cm",
+    "8 cm"
+   ],
+   "labelsDiffer": true
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-2 합동인 도형의 성질 알아보기|f01|객관식|s20266881",
+   "problemCode": "E50902-A05-022",
+   "kind": "markedShape",
+   "labelsBefore": [
+    "4 cm",
+    "7 cm",
+    "7 cm"
+   ],
+   "labelsAfter": [
+    "3 cm",
+    "7 cm",
+    "7 cm"
+   ],
+   "labelsDiffer": true
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-2 합동인 도형의 성질 알아보기|f01|객관식|s20267890",
+   "problemCode": "E50902-A05-024",
+   "kind": "markedShape",
+   "labelsBefore": [
+    "10 cm",
+    "6 cm",
+    "6 cm"
+   ],
+   "labelsAfter": [
+    "8 cm",
+    "6 cm",
+    "6 cm"
+   ],
+   "labelsDiffer": true
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-2 합동인 도형의 성질 알아보기|f01|객관식|s20268899",
+   "problemCode": "E50902-A05-026",
+   "kind": "markedShape",
+   "labelsBefore": [
+    "14 cm",
+    "8 cm",
+    "8 cm"
+   ],
+   "labelsAfter": [
+    "11 cm",
+    "8 cm",
+    "8 cm"
+   ],
+   "labelsDiffer": true
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-2 합동인 도형의 성질 알아보기|f01|객관식|s20269908",
+   "problemCode": "E50902-A05-028",
+   "kind": "markedShape",
+   "labelsBefore": [
+    "10 cm",
+    "7 cm",
+    "7 cm"
+   ],
+   "labelsAfter": [
+    "8 cm",
+    "7 cm",
+    "7 cm"
+   ],
+   "labelsDiffer": true
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-2 합동인 도형의 성질 알아보기|f01|객관식|s20270917",
+   "problemCode": "E50902-A05-030",
+   "kind": "markedShape",
+   "labelsBefore": [
+    "12 cm",
+    "10 cm",
+    "10 cm"
+   ],
+   "labelsAfter": [
+    "10 cm",
+    "10 cm",
+    "10 cm"
+   ],
+   "labelsDiffer": true
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-2 합동인 도형의 성질 알아보기|f01|객관식|s20271926",
+   "problemCode": "E50902-A05-032",
+   "kind": "markedShape",
+   "labelsBefore": [
+    "17 cm",
+    "11 cm",
+    "11 cm"
+   ],
+   "labelsAfter": [
+    "13 cm",
+    "11 cm",
+    "11 cm"
+   ],
+   "labelsDiffer": true
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f01|객관식|s20260827",
+   "problemCode": "E50903-A05-010",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f01|객관식|s20261836",
+   "problemCode": "E50903-A05-012",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f01|객관식|s20262845",
+   "problemCode": "E50903-A05-013",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f01|객관식|s20263854",
+   "problemCode": "E50903-A05-016",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f01|객관식|s20264863",
+   "problemCode": "E50903-A05-018",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f01|객관식|s20265872",
+   "problemCode": "E50903-A05-020",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f01|객관식|s20267890",
+   "problemCode": "E50903-A05-022",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f01|객관식|s20268899",
+   "problemCode": "E50903-A05-024",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f01|객관식|s20279998",
+   "problemCode": "E50903-A05-026",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f01|객관식|s20283025",
+   "problemCode": "E50903-A05-028",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f01|객관식|s20285043",
+   "problemCode": "E50903-A05-030",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f01|객관식|s20303205",
+   "problemCode": "E50903-A05-032",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f01|단답형|s20260827",
+   "problemCode": "E50903-A05-009",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f01|단답형|s20261836",
+   "problemCode": "E50903-A05-011",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f01|단답형|s20262845",
+   "problemCode": "E50903-A05-014",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f01|단답형|s20263854",
+   "problemCode": "E50903-A05-015",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f01|단답형|s20264863",
+   "problemCode": "E50903-A05-017",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f01|단답형|s20265872",
+   "problemCode": "E50903-A05-019",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f01|단답형|s20267890",
+   "problemCode": "E50903-A05-021",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f01|단답형|s20268899",
+   "problemCode": "E50903-A05-023",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f01|단답형|s20279998",
+   "problemCode": "E50903-A05-025",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f01|단답형|s20283025",
+   "problemCode": "E50903-A05-027",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f01|단답형|s20285043",
+   "problemCode": "E50903-A05-029",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f01|단답형|s20303205",
+   "problemCode": "E50903-A05-031",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f05|객관식|s20260827",
+   "problemCode": "E50903-A09-002",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f05|객관식|s20261836",
+   "problemCode": "E50903-A09-004",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f05|객관식|s20262845",
+   "problemCode": "E50903-A09-006",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f05|객관식|s20263854",
+   "problemCode": "E50903-A09-008",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f05|객관식|s20264863",
+   "problemCode": "E50903-A09-010",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f05|객관식|s20265872",
+   "problemCode": "E50903-A09-012",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f05|객관식|s20266881",
+   "problemCode": "E50903-A09-014",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f05|객관식|s20267890",
+   "problemCode": "E50903-A09-016",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f05|객관식|s20269908",
+   "problemCode": "E50903-A09-018",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f05|객관식|s20270917",
+   "problemCode": "E50903-A09-020",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f05|객관식|s20271926",
+   "problemCode": "E50903-A09-022",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f05|객관식|s20273944",
+   "problemCode": "E50903-A09-024",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f05|단답형|s20260827",
+   "problemCode": "E50903-A09-001",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f05|단답형|s20261836",
+   "problemCode": "E50903-A09-003",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f05|단답형|s20262845",
+   "problemCode": "E50903-A09-005",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f05|단답형|s20263854",
+   "problemCode": "E50903-A09-007",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f05|단답형|s20264863",
+   "problemCode": "E50903-A09-009",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f05|단답형|s20265872",
+   "problemCode": "E50903-A09-011",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f05|단답형|s20266881",
+   "problemCode": "E50903-A09-013",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f05|단답형|s20267890",
+   "problemCode": "E50903-A09-015",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f05|단답형|s20269908",
+   "problemCode": "E50903-A09-017",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f05|단답형|s20270917",
+   "problemCode": "E50903-A09-019",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f05|단답형|s20271926",
+   "problemCode": "E50903-A09-021",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f05|단답형|s20273944",
+   "problemCode": "E50903-A09-023",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f09|단답형|s20260827",
+   "problemCode": "E50903-A13-001",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f09|단답형|s20261836",
+   "problemCode": "E50903-A13-002",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f09|단답형|s20262845",
+   "problemCode": "E50903-A13-003",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f09|단답형|s20263854",
+   "problemCode": "E50903-A13-004",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f09|단답형|s20264863",
+   "problemCode": "E50903-A13-005",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f09|단답형|s20273944",
+   "problemCode": "E50903-A13-006",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-3 합동과 대칭|2-3-3 선대칭도형과 그 성질 알아보기|f09|단답형|s20285043",
+   "problemCode": "E50903-A13-007",
+   "kind": "markedShape",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-1 똑같이 나누기|f01|객관식|s20261836",
+   "problemCode": "E30601-A01-004",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-1 똑같이 나누기|f01|객관식|s20262845",
+   "problemCode": "E30601-A01-006",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-1 똑같이 나누기|f01|객관식|s20263854",
+   "problemCode": "E30601-A01-008",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-1 똑같이 나누기|f01|객관식|s20271926",
+   "problemCode": "E30601-A01-024",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-1 똑같이 나누기|f01|단답형|s20261836",
+   "problemCode": "E30601-A01-003",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-1 똑같이 나누기|f01|단답형|s20262845",
+   "problemCode": "E30601-A01-005",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-1 똑같이 나누기|f01|단답형|s20263854",
+   "problemCode": "E30601-A01-007",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-1 똑같이 나누기|f01|단답형|s20271926",
+   "problemCode": "E30601-A01-023",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-1 똑같이 나누기|f05|객관식|s20261836",
+   "problemCode": "E30601-A05-004",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-1 똑같이 나누기|f05|객관식|s20265872",
+   "problemCode": "E30601-A05-012",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-1 똑같이 나누기|f05|객관식|s20271926",
+   "problemCode": "E30601-A05-024",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-1 똑같이 나누기|f05|단답형|s20261836",
+   "problemCode": "E30601-A05-003",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-1 똑같이 나누기|f05|단답형|s20265872",
+   "problemCode": "E30601-A05-011",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-1 똑같이 나누기|f05|단답형|s20271926",
+   "problemCode": "E30601-A05-023",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-1 똑같이 나누기|f06|객관식|s20260827",
+   "problemCode": "E30601-A06-002",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-1 똑같이 나누기|f06|객관식|s20261836",
+   "problemCode": "E30601-A06-003",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-1 똑같이 나누기|f06|객관식|s20262845",
+   "problemCode": "E30601-A06-005",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-1 똑같이 나누기|f06|객관식|s20266881",
+   "problemCode": "E30601-A06-014",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-1 똑같이 나누기|f06|객관식|s20267890",
+   "problemCode": "E30601-A06-016",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-1 똑같이 나누기|f06|객관식|s20269908",
+   "problemCode": "E30601-A06-020",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-1 똑같이 나누기|f06|객관식|s20270917",
+   "problemCode": "E30601-A06-022",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-1 똑같이 나누기|f06|단답형|s20260827",
+   "problemCode": "E30601-A06-001",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-1 똑같이 나누기|f06|단답형|s20261836",
+   "problemCode": "E30601-A06-006",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-1 똑같이 나누기|f06|단답형|s20262845",
+   "problemCode": "E30601-A06-004",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-1 똑같이 나누기|f06|단답형|s20266881",
+   "problemCode": "E30601-A06-013",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-1 똑같이 나누기|f06|단답형|s20267890",
+   "problemCode": "E30601-A06-015",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-1 똑같이 나누기|f06|단답형|s20269908",
+   "problemCode": "E30601-A06-019",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-1 똑같이 나누기|f06|단답형|s20270917",
+   "problemCode": "E30601-A06-021",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-3 분수 알아보기(2)|f05|객관식|s20261836",
+   "problemCode": "E30603-A05-006",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-3 분수 알아보기(2)|f05|객관식|s20266881",
+   "problemCode": "E30603-A05-014",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-3 분수 알아보기(2)|f05|객관식|s20270917",
+   "problemCode": "E30603-A05-022",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-3 분수 알아보기(2)|f05|객관식|s20271926",
+   "problemCode": "E30603-A05-024",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-3 분수 알아보기(2)|f05|단답형|s20261836",
+   "problemCode": "E30603-A05-005",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-3 분수 알아보기(2)|f05|단답형|s20266881",
+   "problemCode": "E30603-A05-013",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-3 분수 알아보기(2)|f05|단답형|s20270917",
+   "problemCode": "E30603-A05-021",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-3 분수 알아보기(2)|f05|단답형|s20271926",
+   "problemCode": "E30603-A05-023",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-3 분수 알아보기(2)|f09|객관식|s20260827",
+   "problemCode": "E30603-A09-002",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-3 분수 알아보기(2)|f09|객관식|s20261836",
+   "problemCode": "E30603-A09-004",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-3 분수 알아보기(2)|f09|객관식|s20263854",
+   "problemCode": "E30603-A09-008",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-3 분수 알아보기(2)|f09|객관식|s20264863",
+   "problemCode": "E30603-A09-010",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-3 분수 알아보기(2)|f09|객관식|s20265872",
+   "problemCode": "E30603-A09-012",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-3 분수 알아보기(2)|f09|객관식|s20267890",
+   "problemCode": "E30603-A09-016",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-3 분수 알아보기(2)|f09|객관식|s20268899",
+   "problemCode": "E30603-A09-018",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-3 분수 알아보기(2)|f09|객관식|s20269908",
+   "problemCode": "E30603-A09-020",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-3 분수 알아보기(2)|f09|객관식|s20270917",
+   "problemCode": "E30603-A09-022",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-3 분수 알아보기(2)|f09|단답형|s20260827",
+   "problemCode": "E30603-A09-001",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-3 분수 알아보기(2)|f09|단답형|s20261836",
+   "problemCode": "E30603-A09-003",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-3 분수 알아보기(2)|f09|단답형|s20263854",
+   "problemCode": "E30603-A09-007",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-3 분수 알아보기(2)|f09|단답형|s20264863",
+   "problemCode": "E30603-A09-009",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-3 분수 알아보기(2)|f09|단답형|s20265872",
+   "problemCode": "E30603-A09-011",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-3 분수 알아보기(2)|f09|단답형|s20267890",
+   "problemCode": "E30603-A09-015",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-3 분수 알아보기(2)|f09|단답형|s20268899",
+   "problemCode": "E30603-A09-017",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-3 분수 알아보기(2)|f09|단답형|s20269908",
+   "problemCode": "E30603-A09-019",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-3 분수 알아보기(2)|f09|단답형|s20270917",
+   "problemCode": "E30603-A09-021",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-3 분수 알아보기(2)|f10|객관식|s20264863",
+   "problemCode": "E30603-A10-010",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-3 분수 알아보기(2)|f10|객관식|s20266881",
+   "problemCode": "E30603-A10-014",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-3 분수 알아보기(2)|f10|객관식|s20267890",
+   "problemCode": "E30603-A10-016",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-3 분수 알아보기(2)|f10|객관식|s20268899",
+   "problemCode": "E30603-A10-018",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-3 분수 알아보기(2)|f10|단답형|s20264863",
+   "problemCode": "E30603-A10-009",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-3 분수 알아보기(2)|f10|단답형|s20266881",
+   "problemCode": "E30603-A10-013",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-3 분수 알아보기(2)|f10|단답형|s20267890",
+   "problemCode": "E30603-A10-015",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초3|1-6 분수와 소수|1-6-3 분수 알아보기(2)|f10|단답형|s20268899",
+   "problemCode": "E30603-A10-017",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|1-3 대응 관계|1-3-1 두 양 사이의 대응 관계|f01|객관식|s20260827",
+   "problemCode": "E50301-A05-011",
+   "kind": "table",
+   "labelsBefore": [
+    "□",
+    "3",
+    "4",
+    "5",
+    "6",
+    "△",
+    "11",
+    "14"
+   ],
+   "labelsAfter": [
+    "□",
+    "3",
+    "4",
+    "5",
+    "6",
+    "△",
+    "11",
+    "13",
+    "14"
+   ],
+   "labelsDiffer": true
+  },
+  {
+   "externalId": "engine-elem:초5|1-3 대응 관계|1-3-1 두 양 사이의 대응 관계|f01|객관식|s20261836",
+   "problemCode": "E50301-A05-013",
+   "kind": "table",
+   "labelsBefore": [
+    "□",
+    "5",
+    "6",
+    "7",
+    "8",
+    "△",
+    "20",
+    "24"
+   ],
+   "labelsAfter": [
+    "□",
+    "5",
+    "6",
+    "7",
+    "8",
+    "△",
+    "20",
+    "24",
+    "32"
+   ],
+   "labelsDiffer": true
+  },
+  {
+   "externalId": "engine-elem:초5|1-3 대응 관계|1-3-1 두 양 사이의 대응 관계|f01|객관식|s20265872",
+   "problemCode": "E50301-A05-021",
+   "kind": "table",
+   "labelsBefore": [
+    "□",
+    "8",
+    "9",
+    "10",
+    "11",
+    "△",
+    "40",
+    "55"
+   ],
+   "labelsAfter": [
+    "□",
+    "8",
+    "9",
+    "10",
+    "11",
+    "△",
+    "40",
+    "50",
+    "55"
+   ],
+   "labelsDiffer": true
+  },
+  {
+   "externalId": "engine-elem:초5|1-3 대응 관계|1-3-1 두 양 사이의 대응 관계|f01|객관식|s20266881",
+   "problemCode": "E50301-A05-023",
+   "kind": "table",
+   "labelsBefore": [
+    "□",
+    "3",
+    "4",
+    "5",
+    "6",
+    "△",
+    "11",
+    "12"
+   ],
+   "labelsAfter": [
+    "□",
+    "3",
+    "4",
+    "5",
+    "6",
+    "△",
+    "11",
+    "12",
+    "14"
+   ],
+   "labelsDiffer": true
+  },
+  {
+   "externalId": "engine-elem:초5|1-3 대응 관계|1-3-1 두 양 사이의 대응 관계|f01|객관식|s20267890",
+   "problemCode": "E50301-A05-025",
+   "kind": "table",
+   "labelsBefore": [
+    "□",
+    "8",
+    "9",
+    "10",
+    "11",
+    "△",
+    "12",
+    "15"
+   ],
+   "labelsAfter": [
+    "□",
+    "8",
+    "9",
+    "10",
+    "11",
+    "△",
+    "12",
+    "14",
+    "15"
+   ],
+   "labelsDiffer": true
+  },
+  {
+   "externalId": "engine-elem:초5|1-3 대응 관계|1-3-1 두 양 사이의 대응 관계|f01|객관식|s20268899",
+   "problemCode": "E50301-A05-027",
+   "kind": "table",
+   "labelsBefore": [
+    "□",
+    "8",
+    "9",
+    "10",
+    "11",
+    "△",
+    "10",
+    "11"
+   ],
+   "labelsAfter": [
+    "□",
+    "8",
+    "9",
+    "10",
+    "11",
+    "△",
+    "10",
+    "11",
+    "13"
+   ],
+   "labelsDiffer": true
+  },
+  {
+   "externalId": "engine-elem:초5|1-3 대응 관계|1-3-1 두 양 사이의 대응 관계|f01|객관식|s20269908",
+   "problemCode": "E50301-A05-029",
+   "kind": "table",
+   "labelsBefore": [
+    "□",
+    "2",
+    "3",
+    "4",
+    "5",
+    "△",
+    "10",
+    "25"
+   ],
+   "labelsAfter": [
+    "□",
+    "2",
+    "3",
+    "4",
+    "5",
+    "△",
+    "10",
+    "20",
+    "25"
+   ],
+   "labelsDiffer": true
+  },
+  {
+   "externalId": "engine-elem:초5|1-3 대응 관계|1-3-1 두 양 사이의 대응 관계|f01|객관식|s20270917",
+   "problemCode": "E50301-A05-031",
+   "kind": "table",
+   "labelsBefore": [
+    "□",
+    "2",
+    "3",
+    "4",
+    "5",
+    "△",
+    "12",
+    "18"
+   ],
+   "labelsAfter": [
+    "□",
+    "2",
+    "3",
+    "4",
+    "5",
+    "△",
+    "12",
+    "18",
+    "30"
+   ],
+   "labelsDiffer": true
+  },
+  {
+   "externalId": "engine-elem:초5|1-3 대응 관계|1-3-1 두 양 사이의 대응 관계|f01|단답형|s20260827",
+   "problemCode": "E50301-A05-010",
+   "kind": "table",
+   "labelsBefore": [
+    "□",
+    "3",
+    "4",
+    "5",
+    "6",
+    "△",
+    "11",
+    "14"
+   ],
+   "labelsAfter": [
+    "□",
+    "3",
+    "4",
+    "5",
+    "6",
+    "△",
+    "11",
+    "13",
+    "14"
+   ],
+   "labelsDiffer": true
+  },
+  {
+   "externalId": "engine-elem:초5|1-3 대응 관계|1-3-1 두 양 사이의 대응 관계|f01|단답형|s20261836",
+   "problemCode": "E50301-A05-012",
+   "kind": "table",
+   "labelsBefore": [
+    "□",
+    "5",
+    "6",
+    "7",
+    "8",
+    "△",
+    "20",
+    "24"
+   ],
+   "labelsAfter": [
+    "□",
+    "5",
+    "6",
+    "7",
+    "8",
+    "△",
+    "20",
+    "24",
+    "32"
+   ],
+   "labelsDiffer": true
+  },
+  {
+   "externalId": "engine-elem:초5|1-3 대응 관계|1-3-1 두 양 사이의 대응 관계|f01|단답형|s20265872",
+   "problemCode": "E50301-A05-020",
+   "kind": "table",
+   "labelsBefore": [
+    "□",
+    "8",
+    "9",
+    "10",
+    "11",
+    "△",
+    "40",
+    "55"
+   ],
+   "labelsAfter": [
+    "□",
+    "8",
+    "9",
+    "10",
+    "11",
+    "△",
+    "40",
+    "50",
+    "55"
+   ],
+   "labelsDiffer": true
+  },
+  {
+   "externalId": "engine-elem:초5|1-3 대응 관계|1-3-1 두 양 사이의 대응 관계|f01|단답형|s20266881",
+   "problemCode": "E50301-A05-022",
+   "kind": "table",
+   "labelsBefore": [
+    "□",
+    "3",
+    "4",
+    "5",
+    "6",
+    "△",
+    "11",
+    "12"
+   ],
+   "labelsAfter": [
+    "□",
+    "3",
+    "4",
+    "5",
+    "6",
+    "△",
+    "11",
+    "12",
+    "14"
+   ],
+   "labelsDiffer": true
+  },
+  {
+   "externalId": "engine-elem:초5|1-3 대응 관계|1-3-1 두 양 사이의 대응 관계|f01|단답형|s20267890",
+   "problemCode": "E50301-A05-024",
+   "kind": "table",
+   "labelsBefore": [
+    "□",
+    "8",
+    "9",
+    "10",
+    "11",
+    "△",
+    "12",
+    "15"
+   ],
+   "labelsAfter": [
+    "□",
+    "8",
+    "9",
+    "10",
+    "11",
+    "△",
+    "12",
+    "14",
+    "15"
+   ],
+   "labelsDiffer": true
+  },
+  {
+   "externalId": "engine-elem:초5|1-3 대응 관계|1-3-1 두 양 사이의 대응 관계|f01|단답형|s20268899",
+   "problemCode": "E50301-A05-026",
+   "kind": "table",
+   "labelsBefore": [
+    "□",
+    "8",
+    "9",
+    "10",
+    "11",
+    "△",
+    "10",
+    "11"
+   ],
+   "labelsAfter": [
+    "□",
+    "8",
+    "9",
+    "10",
+    "11",
+    "△",
+    "10",
+    "11",
+    "13"
+   ],
+   "labelsDiffer": true
+  },
+  {
+   "externalId": "engine-elem:초5|1-3 대응 관계|1-3-1 두 양 사이의 대응 관계|f01|단답형|s20269908",
+   "problemCode": "E50301-A05-028",
+   "kind": "table",
+   "labelsBefore": [
+    "□",
+    "2",
+    "3",
+    "4",
+    "5",
+    "△",
+    "10",
+    "25"
+   ],
+   "labelsAfter": [
+    "□",
+    "2",
+    "3",
+    "4",
+    "5",
+    "△",
+    "10",
+    "20",
+    "25"
+   ],
+   "labelsDiffer": true
+  },
+  {
+   "externalId": "engine-elem:초5|1-3 대응 관계|1-3-1 두 양 사이의 대응 관계|f01|단답형|s20270917",
+   "problemCode": "E50301-A05-030",
+   "kind": "table",
+   "labelsBefore": [
+    "□",
+    "2",
+    "3",
+    "4",
+    "5",
+    "△",
+    "12",
+    "18"
+   ],
+   "labelsAfter": [
+    "□",
+    "2",
+    "3",
+    "4",
+    "5",
+    "△",
+    "12",
+    "18",
+    "30"
+   ],
+   "labelsDiffer": true
+  },
+  {
+   "externalId": "engine-elem:초5|2-2 분수의 곱셈|2-2-1 (분수)×(자연수)의 계산|f05|객관식|s20261836",
+   "problemCode": "E50801-A09-004",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-2 분수의 곱셈|2-2-1 (분수)×(자연수)의 계산|f05|객관식|s20262845",
+   "problemCode": "E50801-A09-006",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-2 분수의 곱셈|2-2-1 (분수)×(자연수)의 계산|f05|객관식|s20263854",
+   "problemCode": "E50801-A09-008",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-2 분수의 곱셈|2-2-1 (분수)×(자연수)의 계산|f05|객관식|s20265872",
+   "problemCode": "E50801-A09-012",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-2 분수의 곱셈|2-2-1 (분수)×(자연수)의 계산|f05|객관식|s20267890",
+   "problemCode": "E50801-A09-016",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-2 분수의 곱셈|2-2-1 (분수)×(자연수)의 계산|f05|객관식|s20268899",
+   "problemCode": "E50801-A09-018",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-2 분수의 곱셈|2-2-1 (분수)×(자연수)의 계산|f05|객관식|s20269908",
+   "problemCode": "E50801-A09-020",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-2 분수의 곱셈|2-2-1 (분수)×(자연수)의 계산|f05|단답형|s20261836",
+   "problemCode": "E50801-A09-003",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-2 분수의 곱셈|2-2-1 (분수)×(자연수)의 계산|f05|단답형|s20262845",
+   "problemCode": "E50801-A09-005",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-2 분수의 곱셈|2-2-1 (분수)×(자연수)의 계산|f05|단답형|s20263854",
+   "problemCode": "E50801-A09-007",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-2 분수의 곱셈|2-2-1 (분수)×(자연수)의 계산|f05|단답형|s20265872",
+   "problemCode": "E50801-A09-011",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-2 분수의 곱셈|2-2-1 (분수)×(자연수)의 계산|f05|단답형|s20267890",
+   "problemCode": "E50801-A09-015",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-2 분수의 곱셈|2-2-1 (분수)×(자연수)의 계산|f05|단답형|s20268899",
+   "problemCode": "E50801-A09-017",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-2 분수의 곱셈|2-2-1 (분수)×(자연수)의 계산|f05|단답형|s20269908",
+   "problemCode": "E50801-A09-019",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-2 분수의 곱셈|2-2-3 진분수의 곱셈|f05|객관식|s20261836",
+   "problemCode": "E50803-A09-004",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-2 분수의 곱셈|2-2-3 진분수의 곱셈|f05|객관식|s20262845",
+   "problemCode": "E50803-A09-006",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-2 분수의 곱셈|2-2-3 진분수의 곱셈|f05|객관식|s20263854",
+   "problemCode": "E50803-A09-008",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-2 분수의 곱셈|2-2-3 진분수의 곱셈|f05|객관식|s20266881",
+   "problemCode": "E50803-A09-014",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-2 분수의 곱셈|2-2-3 진분수의 곱셈|f05|객관식|s20268899",
+   "problemCode": "E50803-A09-018",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-2 분수의 곱셈|2-2-3 진분수의 곱셈|f05|객관식|s20271926",
+   "problemCode": "E50803-A09-024",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-2 분수의 곱셈|2-2-3 진분수의 곱셈|f05|단답형|s20261836",
+   "problemCode": "E50803-A09-003",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-2 분수의 곱셈|2-2-3 진분수의 곱셈|f05|단답형|s20262845",
+   "problemCode": "E50803-A09-005",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-2 분수의 곱셈|2-2-3 진분수의 곱셈|f05|단답형|s20263854",
+   "problemCode": "E50803-A09-007",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-2 분수의 곱셈|2-2-3 진분수의 곱셈|f05|단답형|s20266881",
+   "problemCode": "E50803-A09-013",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-2 분수의 곱셈|2-2-3 진분수의 곱셈|f05|단답형|s20268899",
+   "problemCode": "E50803-A09-017",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  },
+  {
+   "externalId": "engine-elem:초5|2-2 분수의 곱셈|2-2-3 진분수의 곱셈|f05|단답형|s20271926",
+   "problemCode": "E50803-A09-023",
+   "kind": "fracPie",
+   "labelsBefore": [],
+   "labelsAfter": [],
+   "labelsDiffer": false
+  }
+ ]
+}
