@@ -188,6 +188,7 @@ FigureSpec v2의 `segments` 객체에서 `emphasis:1`·`2`로 선분별 교재 �
 | `ballBag` | `whiteCount`·`blackCount`로 공의 개수를 지정한다. 합 1~24개이며 위가 묶인 주머니 안에 같은 크기의 공을 겹치지 않게 놓는다. 개념서와 칠판에 흰색·검은색으로 표시하고 글자를 붙이지 않는다. |
 | `tape` | 길이 막대. 치수는 엔진 A `measured()`(점선 `6 4` + halo 라벨) |
 | `segmentLine` | 가로 선분 하나. `segments`의 `length`는 구간 폭의 비율을 정한다. 구간 사이에 세로 눈금을 긋고 `above`·`below` 라벨을 붙인다. `startLabel`·`endLabel`은 양 끝, `braceLabel`은 선분 전체를 묶는 아래 중괄호에 놓는다. 한글·수식 혼합 라벨은 `tapeRows`처럼 별도 문자열로 나눌 수 있다. |
+| `tapeRows` | 같은 왼쪽 끝 · 같은 축척의 띠 1~5줄. 칸은 이어 붙는다(`length` 비율 · `label` 칸 안 · `shade` · `dashed`), `braces`·`guides`·`shades`.<br>**엔진 2차(2026-12-09, 초6 1-1)**: 칸의 `gap`(2~40, 앞 칸과 띄움 — 통막대와 등분 막대를 **한 줄 · 한 축척**으로 늘어놓는다, 한 줄 칸 60개까지) · 칸 바깥 `above`·`below` 라벨(칸보다 넓으면 칸 가운데, 지면 안으로) · 줄 오른쪽 `endLabel` · `notes:[{row,side,from,to,label}]`(괄호 없이 범위 위/아래 라벨, `from = to` 면 한 점) · `braces` 는 한 쪽에 여럿(범위가 겹치지 않으면) · `label` 생략 가능(묶음만) · 바깥 라벨은 같은 쪽 괄호와 가로로 겹칠 때만 괄호 너머로 · `width`(240~480, 원고 size). 키가 없으면 옛 그림 바이트 그대로(`test_elem_tape_frac.py` GOLDEN) |
 | `dotGrid` | 점 배열 (묶음) |
 | `boxedList` | ①②③ 목록 상자 |
 | `pills` | 가로 알약 + 화살표 |
@@ -200,7 +201,7 @@ FigureSpec v2의 `segments` 객체에서 `emphasis:1`·`2`로 선분별 교재 �
 | `triRow` | 삼각형을 한 줄로. `filled` 로 색칠 |
 | `trapFour` | 이등변사다리꼴 = 합동인 직각삼각형 넷. 내부 점선 |
 | `namedShapes` | 이름 붙인 도형 묶음. 라벨은 항상 도형 아래, 같은 행은 같은 높이.<br>`items[].marks` 로 등변 tick·직각 기호를 켠다 — **기본은 끔** |
-| `fracBars` | 분수×자연수 막대격자 |
+| `fracBars` | 분수×자연수 막대격자. **엔진 2차**: `boxWidth`·`boxHeight`(40~464, 정사각형은 같은 값) — 칸을 붙여 금 하나로, 빈 칸은 흰색 · `split:{cells,shade?}` 고른 칸만 가운데 가로 점선(조각선)으로 반을 나누고 `lower`(기본)/`upper` 반을 더 짙게(지면에서는 채움 둘째 단계) · `labels:[{cell,label,side?}]` 칸 위(첫 줄)/아래(끝 줄) 라벨. 키가 없으면 옛 그림 그대로 |
 | `barChart` | 막대그래프 |
 | `lineChart` | 꺾은선그래프 |
 | `pictograph` | 그림그래프. □ = N |

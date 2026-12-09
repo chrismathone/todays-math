@@ -655,9 +655,11 @@
       "optional": [
         "braces",
         "guides",
-        "label_metrics"
+        "label_metrics",
+        "notes",
+        "width"
       ],
-      "help": "Several tape bars with the same left edge and scale (rows 1–5).\n\nrows: [{label?, cells:[{length, label?, shade?, dashed?}], shades?:[{from,to,shade}]}].\nCells are contiguous. shades overlays a range measured from the row's left edge.\nbraces: [{row, side:\"above\"|\"below\", from, to, label}] in the same length units.\nguides: [{at,fromRow,toRow}] mark a length in the gaps between rows. Rows are zero-based.\nLabels are strings or arrays of lines. A line can be an array of text/math runs.\nshade is light, medium or dark. The server supplies label_metrics for typeset labels."
+      "help": "Several tape bars with the same left edge and scale (rows 1–5).\n\nrows: [{label?, endLabel?, cells:[{length, label?, shade?, dashed?, gap?, above?, below?}], shades?:[{from,to,shade}]}].\nCells are contiguous unless a cell has gap (drawing units 2–40 before it) — whole bars and a\ndivided bar can stand apart on one line with one scale (up to 60 cells). label sits inside the\ncell; above/below sit outside it. endLabel sits right of the row. shades overlays a range\nmeasured from the row's left edge (gaps are not lengths).\nbraces: [{row, side:\"above\"|\"below\", from, to, label?}] in the same length units — several per\nside if they do not overlap; label may be left out. notes: [{row, side, from, to, label}] put\na label over a range (from = to for one point) without a brace.\nguides: [{at,fromRow,toRow}] mark a length in the gaps between rows. Rows are zero-based.\nwidth: 240–480 (default 480) — match the manuscript size.\nLabels are strings or arrays of lines. A line can be an array of text/math runs.\nshade is light, medium or dark. The server supplies label_metrics for typeset labels."
     },
     "segmentLine": {
       "required": [
@@ -788,9 +790,13 @@
         "rows"
       ],
       "optional": [
-        "fill"
+        "boxHeight",
+        "boxWidth",
+        "fill",
+        "labels",
+        "split"
       ],
-      "help": ""
+      "help": "Fraction grid: cols × rows equal cells, filled = count (from the first cell) or cell indices.\n\nfill: colour of filled cells. Optional (any one switches to the sized layout):\nboxWidth/boxHeight: outer size in drawing units (40–464; a square is boxWidth = boxHeight).\nsplit: {cells:[index…], shade?:\"lower\"|\"upper\"|\"none\"} — a dashed line across the middle of\n  the listed cells halves each of them; shade (default lower) fills that half darker.\nlabels: [{cell, label, side?:\"above\"|\"below\"}] — text/math outside one cell (above → first row,\n  below → last row)."
     },
     "groupDots": {
       "required": [
