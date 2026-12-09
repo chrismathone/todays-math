@@ -173,6 +173,21 @@ def render_asset_scene(spec: Mapping[str, Any]) -> str:
         raise ValueError("canvas 는 40~480 x 30~360 안이어야 합니다")
 
     parts: list[str] = []
+    # 엔진 5차(2026-12-09, 초3 2-3 · 2-4) — 묶음 상자는 에셋 **아래**에 깐다(바탕 채움이 에셋을 덮지 않게).
+    for b, box in enumerate(spec.get("boxes") or []):
+        if not isinstance(box, Mapping) or set(box) - {"x", "y", "w", "h", "rx", "dash", "fill"}:
+            raise ValueError(f"boxes[{b}] 는 {{x, y, w, h, rx?, dash?, fill?}} 입니다")
+        fill = box.get("fill", "none")
+        if fill not in _BOX_FILLS:
+            raise ValueError(f"boxes[{b}].fill 은 none · light · medium 입니다")
+        w, h = _num(box.get("w"), "w"), _num(box.get("h"), "h")
+        rx = _num(box.get("rx", 6), "rx")
+        if w <= 0 or h <= 0 or not 0 <= rx <= min(w, h) / 2:
+            raise ValueError(f"boxes[{b}] 의 w · h 는 양수, rx 는 0 ~ 짧은 변의 반입니다")
+        dash = ' stroke-dasharray="4 3"' if box.get("dash", True) else ""
+        parts.append(f'<rect x="{_n(_num(box.get("x"), "x"))}" y="{_n(_num(box.get("y"), "y"))}" '
+                     f'width="{_n(w)}" height="{_n(h)}" rx="{_n(rx)}" fill="{_BOX_FILLS[fill]}" '
+                     f'stroke="{INK}" stroke-width="1.1"{dash}/>')
     for i, it in enumerate(items):
         if not isinstance(it, Mapping):
             raise ValueError(f"items[{i}] 는 객체여야 합니다")
@@ -187,17 +202,44 @@ def render_asset_scene(spec: Mapping[str, Any]) -> str:
         tf = f"translate({_n(x)},{_n(y)}) scale({_n(s)})"
         if flip:
             tf += f" translate({_n(vb_w)},0) scale(-1,1)"
-        parts.append(f'<g transform="{tf}">{body}</g>')
+        op = ""
+        if "opacity" in it:
+            o = _num(it["opacity"], f"items[{i}].opacity")
+            if not 0.15 <= o <= 1:
+                raise ValueError(f"items[{i}].opacity 는 0.15~1 입니다(흐리게 깔기)")
+            op = f' opacity="{_n(o)}"'
+        parts.append(f'<g transform="{tf}"{op}>{body}</g>')
 
     for j, seg in enumerate(spec.get("segments") or []):
         if not isinstance(seg, list) or len(seg) not in (4, 5):
             raise ValueError(f"segments[{j}] 는 [x1,y1,x2,y2(,\"dash\")] 여야 합니다")
+        if len(seg) == 5 and seg[4] not in ("dash", "bold"):
+            raise ValueError(f"segments[{j}] 의 다섯째는 \"dash\" 또는 \"bold\" 입니다")
         dash = ' stroke-dasharray="5 4"' if len(seg) == 5 and seg[4] == "dash" else ""
+        sw = "2.4" if len(seg) == 5 and seg[4] == "bold" else "1.1"
         parts.append(
             f'<line x1="{_n(_num(seg[0], "x1"))}" y1="{_n(_num(seg[1], "y1"))}" '
             f'x2="{_n(_num(seg[2], "x2"))}" y2="{_n(_num(seg[3], "y2"))}" '
-            f'stroke="{INK}" stroke-width="1.1"{dash}/>'
+            f'stroke="{INK}" stroke-width="{sw}"{dash}/>'
         )
+    # 원 · 타원(엔진 5차) — 에셋 위에 얹는다. center 면 중심 점.
+    for c, cir in enumerate(spec.get("circles") or []):
+        if not isinstance(cir, Mapping) or set(cir) - {"cx", "cy", "r", "rx", "ry", "dash", "center"}:
+            raise ValueError(f"circles[{c}] 는 {{cx, cy, r 또는 rx·ry, dash?, center?}} 입니다")
+        cx_, cy_ = _num(cir.get("cx"), "cx"), _num(cir.get("cy"), "cy")
+        if "r" in cir:
+            if "rx" in cir or "ry" in cir:
+                raise ValueError(f"circles[{c}] 는 r(원) 또는 rx·ry(타원) 하나입니다")
+            rx_ = ry_ = _num(cir["r"], "r")
+        else:
+            rx_, ry_ = _num(cir.get("rx"), "rx"), _num(cir.get("ry"), "ry")
+        if rx_ <= 0 or ry_ <= 0:
+            raise ValueError(f"circles[{c}] 의 반지름은 양수입니다")
+        dash = ' stroke-dasharray="5 4"' if cir.get("dash") else ""
+        parts.append(f'<ellipse cx="{_n(cx_)}" cy="{_n(cy_)}" rx="{_n(rx_)}" ry="{_n(ry_)}" fill="none" '
+                     f'stroke="{INK}" stroke-width="1.3"{dash}/>')
+        if cir.get("center"):
+            parts.append(f'<circle cx="{_n(cx_)}" cy="{_n(cy_)}" r="2.2" fill="{INK}"/>')
 
     for k, d in enumerate(spec.get("dims") or []):
         if not isinstance(d, Mapping):
@@ -212,12 +254,19 @@ def render_asset_scene(spec: Mapping[str, Any]) -> str:
             )
         )
 
+    base_fs = spec.get("fontSize", 11)
     for m, lab in enumerate(spec.get("labels") or []):
         if not isinstance(lab, Mapping) or "text" not in lab:
             raise ValueError(f"labels[{m}] 는 {{x,y,text}} 여야 합니다")
+        fs = _num(lab.get("size", base_fs), f"labels[{m}].size")
+        if not 9 <= fs <= 18:
+            raise ValueError(f"labels[{m}].size · fontSize 는 9~18 입니다(다른 elem-1 그림은 13)")
+        anchor = lab.get("anchor", "middle")
+        if anchor not in ("start", "middle", "end"):
+            raise ValueError(f"labels[{m}].anchor 는 start · middle · end 입니다")
         parts.append(
             f'<text x="{_n(_num(lab.get("x"), "x"))}" y="{_n(_num(lab.get("y"), "y"))}" '
-            f'font-size="11" text-anchor="middle" fill="{INK}">{lab["text"]}</text>'
+            f'font-size="{_n(fs)}" text-anchor="{anchor}" fill="{INK}">{lab["text"]}</text>'
         )
 
     return (
@@ -226,11 +275,15 @@ def render_asset_scene(spec: Mapping[str, Any]) -> str:
     )
 
 
+_BOX_FILLS = {"none": "none", "light": "#f6f6f6", "medium": "#dddddd"}
+
+
 ASSET_FIELDS: dict[str, frozenset[str]] = {
     "assetScene": frozenset({"items"}),
 }
 ASSET_OPTIONAL: dict[str, frozenset[str]] = {
-    "assetScene": frozenset({"canvas", "dims", "segments", "labels"}),
+    # 엔진 5차(2026-12-09): 묶음 상자 · 원/타원 · 라벨 글자 크기(수식 $…$ 는 add_mj_marks 가 조판에 싣는다).
+    "assetScene": frozenset({"canvas", "dims", "segments", "labels", "boxes", "circles", "fontSize"}),
 }
 ASSET_RENDER = {
     "assetScene": render_asset_scene,

@@ -184,6 +184,7 @@ function collectNumberLineLabels(spec: Record<string, unknown>): Set<string> {
 /** 수 모형 자유 배치(엔진 5차 C) — 무리의 위 · 아래 · 옆 라벨과 모형마다 붙는 라벨. */
 function collectBase10FreeLabels(spec: Record<string, unknown>): Set<string> {
   const labels = new Set<string>();
+  addTapeLabel(labels, spec.title);
   const lines = Array.isArray(spec.rows) ? spec.rows.slice(0, 4) : [];
   for (const line of lines)
     for (const group of boundedObjects(line, 8)) {
