@@ -57,6 +57,9 @@ import {
  * (`englishExtractUsable` — 셸의 영어 작업실과 같은 판정)이 만든다.
  */
 function canEditDocument(account: AccountAccess, kind: StoredLibraryKind) {
+  // 영어 시험지는 «시험지 만들기»(영어 «내 시험지» 메뉴 english-library — 2026-12-09 «저장되게 만든다»)도 만든다
+  if (kind === "englishDraft" && account.menus.includes("english-library"))
+    return true;
   if (isEnglishDocumentKind(kind)) return englishExtractUsable(account);
   const menus = account.menus;
   if (kind === "draft")

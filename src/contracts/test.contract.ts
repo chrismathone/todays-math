@@ -236,6 +236,46 @@ export const testDetailResponseSchema = dataResponseSchema(
 );
 export type TestDetailResponse = z.infer<typeof testDetailResponseSchema>;
 
+/**
+ * GET /api/tests/library — 수학 «내 시험지»에 함께 싣는 «오늘의 테스트»(원장님 2026-12-09 «함께 보이게»).
+ *
+ * 매일 자동 출제 · 오늘의 테스트 생성 · 장바구니 · 예측 문제지가 세운 `test` 행을 목록 줄 하나로 비춘다 — 여는 단추만(고치기 ·
+ * 지우기는 `/tests/{id}` 화면이 진다). 반에 낸 월말평가(`publicationId`)는 «내 시험지»의 시험지 줄이 이미 있어 싣지 않는다.
+ *  - `mine` — `1` 이면 내 시험만(«내 자료만»). 학원 소속이 아니면 늘 내 시험만, 소속이면 그 지점 반의 시험만 싣는다
+ *    (최고관리자도 다른 지점 · 지점 없는 반이 섞이지 않는다).
+ *  - `origin` — 표에 있는 값으로만 가른다: `autoDraftRunId` → «자동 출제», `predictionRunId` → «예측 문제지».
+ *    장바구니 · 직접 생성은 표에 가를 칸이 없어 `null`(표지 없음 — 지어내지 않는다).
+ *  - 최근 `TEST_LIBRARY_LIMIT` 개(시험일 · 만든 때 내림차순). `total` 은 범위 안의 전체 수.
+ */
+export const TEST_LIBRARY_LIMIT = 200;
+export const testLibraryQuerySchema = z.strictObject({
+  mine: z.enum(["1"]).optional(),
+});
+export const testLibraryOriginSchema = z.enum(["autoDraft", "prediction"]);
+export type TestLibraryOrigin = z.infer<typeof testLibraryOriginSchema>;
+export const testLibraryItemSchema = z.strictObject({
+  id: uuidSchema,
+  testType: testTypeSchema,
+  status: testStatusSchema,
+  testDate: isoDateSchema,
+  createdAt: isoDateTimeSchema,
+  className: z.string(),
+  /** 학생별 시험이면 그 학생 이름 — 반 전체 시험이면 null */
+  studentName: z.string().nullable(),
+  problemCount: z.number().int().min(0),
+  origin: testLibraryOriginSchema.nullable(),
+  /** 이 계정이 주인인 시험인가(«내 자료만» 거르기) */
+  mine: z.boolean(),
+});
+export type TestLibraryItem = z.infer<typeof testLibraryItemSchema>;
+export const testLibraryResponseSchema = dataResponseSchema(
+  z.strictObject({
+    items: z.array(testLibraryItemSchema).max(TEST_LIBRARY_LIMIT),
+    total: z.number().int().min(0),
+  }),
+);
+export type TestLibraryResponse = z.infer<typeof testLibraryResponseSchema>;
+
 // ─────────────────────────────────────────────
 // 문제 교체 (S-05, 1클릭 — 확인 모달 없음)
 // ─────────────────────────────────────────────

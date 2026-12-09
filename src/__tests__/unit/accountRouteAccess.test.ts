@@ -332,6 +332,17 @@ describe("account approval and menu route policy", () => {
     for (const path of ["/api/problems", "/api/studio/ai", "/api/new-feature"])
       expect(accountRouteAllowed(limited, "GET", path)).toBe(false);
     expect(accountRouteAllowed(limited, "GET", "/api/tests")).toBe(true);
+    // 수학 «내 시험지»의 «오늘의 테스트»(2026-12-09) — 시험 화면과 같은 관문(출력 메뉴)
+    expect(accountRouteAllowed(limited, "GET", "/api/tests/library")).toBe(
+      true,
+    );
+    expect(
+      accountRouteAllowed(
+        { ...account, menus: ["english-library"] },
+        "GET",
+        "/api/tests/library",
+      ),
+    ).toBe(false);
     expect(accountRouteAllowed({ ...account, menus: [] }, "GET", "/")).toBe(
       true,
     );

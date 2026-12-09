@@ -50,11 +50,20 @@ export function Harness({
   openSetId,
   log,
   allowedMenus,
+  storageScope,
+  openSheetRequest,
 }: {
   initialView?: EnglishPanelView;
   openSetId?: string;
   log: HarnessLog;
   allowedMenus?: WorkspaceMenu[];
+  /** «시험지 만들기»의 계정 저장소 — 없으면 그 화면에만 둔다(전과 같다) */
+  storageScope?: string;
+  openSheetRequest?: {
+    id: string;
+    version: number;
+    step?: "scope" | "review" | "output";
+  };
 }) {
   const [view, setView] = useState<EnglishPanelView>(initialView);
   const [newExamOpen, setNewExamOpen] = useState(false);
@@ -90,6 +99,8 @@ export function Harness({
         onNotice={(message, tone = "status") =>
           log.notices.push({ message, tone })
         }
+        storageScope={storageScope}
+        openSheetRequest={openSheetRequest}
       />
     </div>
   );

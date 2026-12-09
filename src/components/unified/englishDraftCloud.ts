@@ -89,6 +89,11 @@ export function readEnglishDraft(
   title: string,
   payload: Record<string, unknown>,
 ): EnglishDraftContent {
+  // 영어 «시험지 만들기»의 시험지(2026-12-09 — 같은 종류 · `builder: "englishExam"`)는 그 화면이 연다 — ④ 에 들이지 않는다
+  if (payload.builder === "englishExam")
+    throw new Error(
+      "시험지 만들기에서 만든 시험지입니다. 영어 내 시험지에서 다시 열어 주세요.",
+    );
   if (!Array.isArray(payload.problems))
     throw new Error("영어 시험지의 문항 목록을 읽지 못했습니다.");
   const workflow = record(payload.workflow);
