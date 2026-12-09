@@ -85,6 +85,8 @@ export function withLabelMetrics(spec: unknown, includeV2 = true): unknown {
   else if (kind === "segmentLine") labels = collectSegmentLabels(record);
   else if (kind === "numberLine" && record.lines !== undefined)
     labels = collectNumberLineLabels(record);
+  else if (kind === "base10" && record.layout === "free")
+    labels = collectBase10FreeLabels(record);
   else if (measuredTable)
     labels = collectTableLabels(
       kind === "tableStack" ? record.tables : [record],
@@ -171,6 +173,20 @@ function collectNumberLineLabels(spec: Record<string, unknown>): Set<string> {
     for (const tick of boundedObjects(line.tickLabels, 40))
       addTapeLabel(labels, tick.label);
   }
+  return labels;
+}
+
+/** 수 모형 자유 배치(엔진 5차 C) — 무리의 위 · 아래 · 옆 라벨과 모형마다 붙는 라벨. */
+function collectBase10FreeLabels(spec: Record<string, unknown>): Set<string> {
+  const labels = new Set<string>();
+  const lines = Array.isArray(spec.rows) ? spec.rows.slice(0, 4) : [];
+  for (const line of lines)
+    for (const group of boundedObjects(line, 8)) {
+      addTapeLabel(labels, group.eachLabel);
+      const label = group.label;
+      if (label && typeof label === "object")
+        addTapeLabel(labels, (label as Record<string, unknown>).text);
+    }
   return labels;
 }
 

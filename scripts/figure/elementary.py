@@ -85,7 +85,9 @@ OPTIONAL: dict[str, frozenset[str]] = {
     "dotGrid": frozenset({"ringRows", "loose", "top", "left", "caption", "beside"}),
     # 자리 맞춤 · 묶어 바꾸기 · 두 장면(엔진 1차 2026-12-09). `align:"place"` 일 때만 —
     # 없으면 옛 그림과 바이트가 같다(`test_elem_place_value.py` GOLDEN).
-    "base10": frozenset({"equation", "align", "heads", "title", "caption", "then", "exchange", "maxWidth"}),
+    # `layout:"free"` · `width` · `below` · `label_metrics` — 엔진 5차 (C) 자유 배치(2026-12-09).
+    "base10": frozenset({"equation", "align", "heads", "title", "caption", "then", "exchange", "maxWidth",
+                         "layout", "width", "below", "label_metrics"}),
     "markedShape": frozenset({"sides", "angles", "equal", "right", "diagonals"}),
     "lineRelation": frozenset({"labels", "distance", "marks", "perpCount"}),
     "tiling": frozenset({"pieceSide", "targetSide", "labels"}),
@@ -838,6 +840,11 @@ def _base10(spec: Mapping[str, Any]) -> str:
     - title · caption(글자 또는 배열) · then:{rows,title?,caption?} — 같은 축척의 오른쪽 장면과 가운데 화살표.
     - maxWidth(160~480) — 원고 size(240 · 340 · 480)에 맞춰 칸을 줄이고, 못 담으면 던진다.
     """
+    if "layout" in spec or "below" in spec or "width" in spec or "label_metrics" in spec:
+        if spec.get("layout") != "free" or set(spec) & (B10_PLACE_KEYS | {"equation"}):
+            raise ValueError('width · below 는 layout:"free" 와 함께 쓰고, free 에는 align · heads · then · equation 을 '
+                             '쓰지 않습니다')
+        return _base10_free(spec)
     if any(k in spec for k in B10_PLACE_KEYS):
         if spec.get("align") != "place":
             raise ValueError('heads · title · caption · then · exchange · maxWidth 는 align:"place" 와 함께 씁니다')
@@ -1282,6 +1289,249 @@ def _b10_arc(a: tuple[float, float], b: tuple[float, float], apex_y: float) -> s
         f'<polygon points="{_n(tx - 3.5)},{_n(tip - 6)} {_n(tx + 3.5)},{_n(tip - 6)} {_n(tx)},{_n(tip)}" '
         f'fill="{INK}"/>'
     )
+
+
+# ── 수 모형 자유 배치 (`base10` + `layout:"free"`) — 엔진 5차 (C) 2026-12-09 ──────────
+#
+# 자리 맞춤(`align:"place"`)은 줄 사이 공통 열 · 백 6개부터 두 줄로 접기 · 낱개 세로 묶음이 규칙이라
+# 초6 1-3(소수의 나눗셈)의 «판 여섯 장 한 줄 + 막대 아홉» · «판마다 점선 묶음» · «막대 서른을 열씩 세 무더기»
+# · 아래의 빈 상자 · 병, 초4 1-1-1 의 «천 모형 열 개 한 줄 + 빈 자릿값 표»를 못 그렸다(문의 e4/figures/1-1.md ·
+# e6/figures/1-3.md). 자유 배치는 **무리(group)를 왼쪽에서 오른쪽으로** 놓는다:
+#   rows: [[무리 | {"arrow": true}, …], …] — 바깥 배열은 줄(위에서 아래로), 줄 안은 왼쪽부터.
+#   무리: {model:"thousand"|"hundred"|"ten"|"one", count, perRow?, piles?, loose?, fill?, split?,
+#          boxEach?, ring?, eachLabel?, label?:{text, side:"above"|"below", at?}}
+#   below: {boxes:n} | {bottles:n} | {table:[열 머리, …]} — 그림 아래 가운데에 빈 자리.
+# 칸 크기는 width(240 · 340 · 480, 기본 340)에 맞춰 줄인다(최대 4.4). 모형 부품은 자리 맞춤과 같다.
+B10_FREE_MODELS = {"thousand": "thousands", "hundred": "hundreds", "ten": "tens", "one": "ones"}
+B10_FREE_GROUP_KEYS = frozenset({"model", "count", "perRow", "piles", "loose", "fill", "split", "boxEach",
+                                 "ring", "eachLabel", "label"})
+B10_FREE_FILLS = {"light": FAINT, "medium": "#e2e2dc", "dark": "#cfcfc8"}
+
+
+def _b10_free_group(g: Any, path: str) -> dict[str, Any]:
+    if isinstance(g, Mapping) and set(g) == {"arrow"}:
+        if g["arrow"] is not True:
+            raise ValueError(f"{path}.arrow 는 true 여야 합니다")
+        return {"arrow": True}
+    _tape_object(g, path, {"model", "count"}, B10_FREE_GROUP_KEYS - {"model", "count"})
+    if g["model"] not in B10_FREE_MODELS:
+        raise ValueError(f"{path}.model 은 thousand · hundred · ten · one 가운데 하나여야 합니다")
+    count = g["count"]
+    if isinstance(count, bool) or not isinstance(count, int) or not 1 <= count <= 40:
+        raise ValueError(f"{path}.count 는 1~40 정수여야 합니다")
+    out: dict[str, Any] = {"place": B10_FREE_MODELS[g["model"]], "count": count}
+    for key, hi in (("perRow", 40), ("piles", 8)):
+        v = g.get(key, count if key == "perRow" else 1)
+        if isinstance(v, bool) or not isinstance(v, int) or not 1 <= v <= hi:
+            raise ValueError(f"{path}.{key} 는 1~{hi} 정수여야 합니다")
+        out[key] = v
+    if out["piles"] > 1 and (count % out["piles"] or "perRow" in g):
+        raise ValueError(f"{path}.piles 는 count 를 나누어떨어지게 하고 perRow 와 같이 쓰지 않습니다")
+    for key in ("loose", "boxEach", "ring"):
+        if not isinstance(g.get(key, False), bool):
+            raise ValueError(f"{path}.{key} 는 true 또는 false 여야 합니다")
+        out[key] = g.get(key, False)
+    fill = g.get("fill", "light")
+    if fill not in B10_FREE_FILLS:
+        raise ValueError(f"{path}.fill 은 light · medium · dark 가운데 하나여야 합니다")
+    out["fill"] = B10_FREE_FILLS[fill]
+    split = g.get("split")
+    if split is not None and not (split == "columns" and out["place"] == "hundreds"
+                                  or split == "cells" and out["place"] == "tens"):
+        raise ValueError(f'{path}.split 은 판의 "columns"(세로 금 진하게) · 막대의 "cells"(작은 칸 열) 만 됩니다')
+    out["split"] = split
+    if "eachLabel" in g:
+        _validate_tape_label(g["eachLabel"], f"{path}.eachLabel")
+    out["each"] = g.get("eachLabel")
+    out["label"] = None
+    if "label" in g:
+        lab = g["label"]
+        _tape_object(lab, f"{path}.label", {"text"}, {"side", "at"})
+        _validate_tape_label(lab["text"], f"{path}.label.text")
+        side = lab.get("side", "below")
+        at = lab.get("at", 0)
+        if side not in ("above", "below", "right") or isinstance(at, bool) or not isinstance(at, int) \
+                or not 0 <= at < count:
+            raise ValueError(f'{path}.label 의 side 는 above · below · right, at 은 0~{count - 1} 입니다')
+        out["label"] = (lab["text"], side, at)
+    return out
+
+
+def _b10_free_items(g: dict[str, Any], c: float) -> tuple[list[tuple[float, float, float, float]], float, float]:
+    """한 무리의 모형 자리(왼쪽 위 원점) · 폭 · 높이."""
+    big = 10 * c
+    place = g["place"]
+    if place == "thousands":
+        d = big * 0.5 * math.cos(math.radians(45))
+        w = h = big + d
+    else:
+        w, h = {"hundreds": (big, big), "tens": (c, big), "ones": (c, c)}[place]
+    gap = {"thousands": 6, "hundreds": 5, "tens": 3, "ones": 3}[place] * (2.2 if g["loose"] else 1)
+    if g["boxEach"]:
+        gap = max(gap, 12)
+    pile_gap = max(3 * gap, 3 * c)
+    per = g["count"] // g["piles"] if g["piles"] > 1 else g["perRow"]
+    items = []
+    for i in range(g["count"]):
+        line, col = divmod(i, per) if g["piles"] == 1 else (0, i)
+        x = col * (w + gap)
+        if g["piles"] > 1:
+            x += (i // per) * (pile_gap - gap)
+        items.append((x, line * (h + max(gap, 8 if g["boxEach"] else 6)), w, h))
+    gw = max(x + w for x, _, w, _ in items)
+    gh = max(y + h for _, y, _, h in items)
+    return items, gw, gh
+
+
+def _b10_free_model(g: dict[str, Any], x: float, y: float, c: float) -> str:
+    place = g["place"]
+    if place == "tens" and g["split"] == "cells":
+        out = [_rect(x, y, c, 10 * c, sw=1.0, fill=g["fill"])]
+        out += [_seg((x, y + k * c), (x + c, y + k * c), sw=0.6) for k in range(1, 10)]
+        return "".join(out)
+    body = _b10_module(place, x, y, c, "plain", g["fill"])
+    if place == "hundreds" and g["split"] == "columns":
+        body += "".join(_seg((x + k * c, y), (x + k * c, y + 10 * c), sw=1.1) for k in range(1, 10))
+    return body
+
+
+def _base10_free(spec: Mapping[str, Any]) -> str:
+    metrics = spec.get("label_metrics", {})
+    width = spec.get("width", 340)
+    if width not in (240, 340, 480):
+        raise ValueError("width 는 240 · 340 · 480 가운데 하나입니다")
+    raw = spec["rows"]
+    if not isinstance(raw, list) or not 1 <= len(raw) <= 4:
+        raise ValueError('layout:"free" 의 rows 는 줄 1~4개 배열이고 줄마다 무리 배열입니다')
+    lines = []
+    for r, line in enumerate(raw):
+        if not isinstance(line, list) or not 1 <= len(line) <= 8:
+            raise ValueError(f"rows[{r}] 는 무리 1~8개 배열이어야 합니다")
+        lines.append([_b10_free_group(g, f"rows[{r}][{i}]") for i, g in enumerate(line)])
+        if all("arrow" in g for g in lines[-1]):
+            raise ValueError(f"rows[{r}] 에 모형 무리가 없습니다")
+    below = spec.get("below")
+    if below is not None:
+        if not isinstance(below, Mapping) or len(below) != 1 or next(iter(below)) not in ("boxes", "bottles", "table"):
+            raise ValueError("below 는 {boxes:n} · {bottles:n} · {table:[열 머리…]} 가운데 하나입니다")
+        key, val = next(iter(below.items()))
+        if key == "table":
+            if not isinstance(val, list) or not 1 <= len(val) <= 8 or not all(_vessel_label(v) for v in val):
+                raise ValueError("below.table 은 열 머리 글자 1~8개입니다")
+        elif isinstance(val, bool) or not isinstance(val, int) or not 1 <= val <= 10:
+            raise ValueError(f"below.{key} 는 1~10 정수입니다")
+
+    fs, pad, arrow_w, group_gap = 13.0, 10.0, 34.0, 14.0
+
+    def lab_box(v):
+        return _tape_label_layout(v, metrics, fs)
+
+    def line_width(line, c):
+        total = 0.0
+        for k, g in enumerate(line):
+            gw = arrow_w if "arrow" in g else _b10_free_items(g, c)[1] + (12 if g["ring"] else 0)
+            if "arrow" not in g and g["label"] and g["label"][1] == "right":
+                gw += 6 + lab_box(g["label"][0])[0]
+            total += gw + (group_gap if k else 0)
+        return total
+
+    c = 6.0
+    avail = width - 2 * pad
+    while c > 1.6 and max(line_width(line, c) for line in lines) > avail:
+        c = round(c - 0.1, 2)
+    if max(line_width(line, c) for line in lines) > avail:
+        raise ValueError(f"모형이 많아 폭 {width} 에 담지 못합니다 — width 를 넓히거나 perRow 로 접으십시오")
+
+    parts: list[str] = []
+    y = pad
+    for line in lines:
+        dims = [None if "arrow" in g else _b10_free_items(g, c) for g in line]
+        body_h = max(d[2] for d in dims if d)
+        up = max([lab_box(g["each"])[1] + 4 + (6 if g["ring"] else 0) for g in line
+                  if "arrow" not in g and g["each"]] +
+                 [lab_box(g["label"][0])[1] + 5 for g in line if "arrow" not in g and g["label"]
+                  and g["label"][1] == "above"] + [0])
+        down = max([lab_box(g["label"][0])[1] + 6 for g in line if "arrow" not in g and g["label"]
+                    and g["label"][1] == "below"] + [0])
+        ring_pad = 6 if any("arrow" not in g and (g["ring"] or g["boxEach"]) for g in line) else 0
+        top = y + up + ring_pad
+        x = pad + (avail - line_width(line, c)) / 2
+        for g, d in zip(line, dims):
+            if d is None:
+                ay = top + body_h / 2
+                parts.append(_seg((x + 6, ay), (x + arrow_w - 9, ay), sw=1.3))
+                parts.append(f'<polygon points="{_n(x + arrow_w - 4)},{_n(ay)} {_n(x + arrow_w - 11)},{_n(ay - 3.8)} '
+                             f'{_n(x + arrow_w - 11)},{_n(ay + 3.8)}" fill="{INK}"/>')
+                x += arrow_w + group_gap
+                continue
+            items, gw, gh = d
+            ox = x + (6 if g["ring"] else 0)
+            oy = top + (body_h - gh) / 2
+            for k, (ix, iy, iw, ih) in enumerate(items):
+                parts.append(_b10_free_model(g, ox + ix, oy + iy, c))
+                if g["boxEach"]:
+                    parts.append(_b10_dashed_rect(ox + ix - 4, oy + iy - 4, iw + 8, ih + 8, "3 2"))
+                if g["each"]:
+                    b = lab_box(g["each"])
+                    parts.extend(_tape_text_block(ox + ix + iw / 2, oy + iy - 4 - b[1], b, fs))
+            if g["ring"]:
+                # 모형마다 붙은 위 라벨(«1000»)은 묶음 안에 든다 — 테두리가 글자를 지나지 않게.
+                lift = lab_box(g["each"])[1] + 4 if g["each"] else 0
+                parts.append(_rect(x, oy - 6 - lift, gw + 12, gh + 12 + lift, rx=8, sw=1.2, fill="none"))
+            if g["label"]:
+                text, side, at = g["label"]
+                ix, iy, iw, ih = items[at]
+                b = lab_box(text)
+                # 위 · 아래 라벨은 줄의 머리 · 발치에 가지런히 — 무리 높이가 달라도 한 줄로 읽힌다.
+                if side == "above":
+                    parts.extend(_tape_text_block(ox + ix + iw / 2, top - ring_pad - 5 - b[1], b, fs))
+                elif side == "below":
+                    parts.extend(_tape_text_block(ox + ix + iw / 2, top + body_h + ring_pad + 6, b, fs))
+                else:
+                    parts.extend(_tape_text_block(ox + ix + iw + 6, oy + iy + ih / 2 - b[1] / 2, b, fs, left=True))
+            x += gw + (12 if g["ring"] else 0) + group_gap
+            if g["label"] and g["label"][1] == "right":
+                x += 6 + lab_box(g["label"][0])[0]
+        y = top + body_h + ring_pad + down + 14
+    if below is not None:
+        key, val = next(iter(below.items()))
+        y += 4
+        if key == "table":
+            n = len(val)
+            cw = min(56.0, (avail - 20) / n)
+            x0 = pad + (avail - cw * n) / 2
+            rh = 24.0
+            parts.append(_rect(x0, y, cw * n, rh * 2, sw=1.2, fill="none"))
+            parts.append(_seg((x0, y + rh), (x0 + cw * n, y + rh), sw=1.0))
+            for k, head in enumerate(val):
+                if k:
+                    parts.append(_seg((x0 + k * cw, y), (x0 + k * cw, y + 2 * rh), sw=1.0))
+                parts.append(_text(x0 + (k + 0.5) * cw, y + rh / 2, head, size=fs, weight="400"))
+            y += 2 * rh
+        else:
+            n = val
+            bw = min(44.0, (avail - (n - 1) * 10) / n)
+            bh = bw * (0.8 if key == "boxes" else 1.5)
+            x0 = pad + (avail - n * bw - (n - 1) * 10) / 2
+            for k in range(n):
+                bx = x0 + k * (bw + 10)
+                if key == "boxes":
+                    parts.append(_rect(bx, y, bw, bh, rx=2, sw=1.2, fill="none"))
+                else:
+                    neck = bw * 0.36
+                    nx = bx + (bw - neck) / 2
+                    sh = bh * 0.28
+                    d = (f"M {_n(nx)} {_n(y)} H {_n(nx + neck)} V {_n(y + sh * 0.6)} "
+                         f"Q {_n(bx + bw)} {_n(y + sh * 0.75)} {_n(bx + bw)} {_n(y + sh * 1.4)} "
+                         f"V {_n(y + bh - 3)} Q {_n(bx + bw)} {_n(y + bh)} {_n(bx + bw - 3)} {_n(y + bh)} "
+                         f"H {_n(bx + 3)} Q {_n(bx)} {_n(y + bh)} {_n(bx)} {_n(y + bh - 3)} "
+                         f"V {_n(y + sh * 1.4)} Q {_n(bx)} {_n(y + sh * 0.75)} {_n(nx)} {_n(y + sh * 0.6)} Z")
+                    parts.append(f'<path d="{d}" fill="none" stroke="{INK}" stroke-width="1.3" stroke-linejoin="round"/>')
+            y += bh
+        y += pad
+    else:
+        y = y - 14 + pad
+    return _svg(width, y, "".join(parts), label_metrics=metrics)
 
 
 def _base10_place(spec: Mapping[str, Any]) -> str:
