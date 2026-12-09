@@ -52,7 +52,7 @@ export const TEXTBOOK_CONTENT_CSS = `
 .tb-question-task>.tb-recall-text p{margin:0 0 2mm}.tb-question-task .tb-blank-sentence{margin-top:2mm}
 .tb-concept-rows{border-top:.6pt solid var(--tb-light)}
 .tb-concept-row{display:grid;grid-template-columns:23mm minmax(0,1fr);column-gap:3mm;padding:2.2mm 3mm;border-bottom:.55pt solid var(--tb-light);font-size:8.8pt;line-height:1.9;word-break:keep-all}
-.tb-concept-row:first-child{padding:3.2mm 4.5mm;border-bottom:0;border-left:2.3pt solid var(--tb-accent);border-radius:0 4mm 0 0;background:var(--tb-soft);color:var(--tb-dark);font-size:10pt;line-height:1.85}
+.tb-concept-row:first-child{padding:3.2mm 4.5mm;border-bottom:0;border-left:2.3pt solid var(--tb-accent);border-radius:0 4mm 0 0;background:var(--tb-concept-box,var(--tb-soft));color:var(--tb-dark);font-size:10pt;line-height:1.85}
 .tb-concept-row-label{padding-top:.5mm;font-size:7.5pt;font-weight:700;color:var(--tb-accent)}.tb-concept-row-body{min-width:0}.tb-concept-row-body p{margin:0}.tb-concept-row-body p+p{margin-top:1.2mm}
 ${C}{display:flex;flex-direction:column;gap:2.6mm;min-width:0}
 ${C} .section-label{display:flex;align-items:center;gap:2.4mm;margin:2mm 0 1.5mm;color:var(--tb-accent);font-size:10.8pt;font-weight:700;letter-spacing:-.3px;line-height:1.5}

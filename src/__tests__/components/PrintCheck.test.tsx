@@ -285,7 +285,10 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     // 168–170: textbook-concept-lecture/book/sieve — 새 개념 형식과 체 그림.
     // 171: textbook-concept-figures-20261208 — 교재 개념 그림(개념서 · 칠판 · 사용자 색 · 흑백 인쇄).
     // 172: elem-place-value-marks-20261209 — 초등 수 모형 자리 맞춤 · 세로셈 받아올림/받아내림(엔진 1차).
-    expect(ITEMS.length).toBe(172);
+    // 173: textbook-theme-user-colors-20261208 — 교재 «구성 확인»의 사용자 지면 색.
+    // 174: textbook-theme-mono-20261208 — «흑백 인쇄» 색 묶음.
+    // 175: textbook-component-order-20261208 — 구성 차례를 바꾼 교재.
+    expect(ITEMS.length).toBe(175);
     expect(ITEMS).toContainEqual(
       expect.objectContaining({
         id: "concept-blank-pick-20261112",

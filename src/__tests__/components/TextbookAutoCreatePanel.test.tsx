@@ -5,7 +5,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { AutoCreatePanel } from "@/components/textbook/AutoCreatePanel";
 import type { QuickCreateApi } from "@/lib/textbook/quickCreateClient";
 import {
@@ -83,6 +83,31 @@ function availableCatalog(
     ],
   };
 }
+beforeAll(() => {
+  // jsdom has no modal dialogs: the cast picker (PickerDialog) opens with showModal.
+  HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+    this.setAttribute("open", "");
+  };
+  HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+    this.removeAttribute("open");
+  };
+});
+/** Step 1's button no longer makes the book: it opens «2 구성 확인», where it starts. */
+async function review() {
+  fireEvent.click(
+    screen.getByRole("button", { name: "이 범위로 교재 만들기" }),
+  );
+  return screen.findByRole("button", { name: "이 구성으로 조판 시작" });
+}
+async function reviewAndStart() {
+  fireEvent.click(await review());
+}
+/** The cast moved from step 1 to the review's top line (E안). */
+function chooseCast(choose: () => void) {
+  fireEvent.click(screen.getByRole("button", { name: "등장인물 바꾸기" }));
+  choose();
+  fireEvent.click(screen.getByRole("button", { name: "닫기" }));
+}
 function enableAllComponents() {
   fireEvent.click(screen.getByText("교재 구성 선택"));
   const controls = screen.getAllByRole("switch");
@@ -111,8 +136,10 @@ describe("simple textbook creation", () => {
     fireEvent.change(screen.getByRole("combobox", { name: "난이도" }), {
       target: { value: "challenge" },
     });
+    await review();
+    expect(client.create).not.toHaveBeenCalled();
     fireEvent.click(
-      screen.getByRole("button", { name: "이 범위로 교재 만들기" }),
+      screen.getByRole("button", { name: "이 구성으로 조판 시작" }),
     );
     await waitFor(() => expect(onCreated).toHaveBeenCalledWith(result));
     expect(client.create).toHaveBeenCalledWith(
@@ -127,9 +154,11 @@ describe("simple textbook creation", () => {
         includeConcepts: true,
       }),
     );
-    expect(vi.mocked(client.create).mock.calls[0]![0]).not.toHaveProperty(
-      "title",
-    );
+    // An untouched order and colour send nothing: the request is today's.
+    for (const field of ["title", "componentOrder", "theme", "conceptFormat"])
+      expect(vi.mocked(client.create).mock.calls[0]![0]).not.toHaveProperty(
+        field,
+      );
   });
 
   it("submits component switches and the selected character", async () => {
@@ -139,23 +168,26 @@ describe("simple textbook creation", () => {
     fireEvent.click(screen.getByText("교재 구성 선택"));
     fireEvent.click(screen.getByRole("switch", { name: /개념 대화/ }));
     fireEvent.click(screen.getByRole("switch", { name: /쉬어가기/ }));
-    fireEvent.click(screen.getByText("등장인물 선택"));
-    const teacherChoices = screen.getAllByRole("button", { name: /^선생님 / });
-    expect(teacherChoices).toHaveLength(10);
-    fireEvent.click(teacherChoices[9]!);
-    const firstStudentChoices = screen.getAllByRole("button", {
-      name: /^첫 번째 학생 /,
+    expect(screen.queryByText("등장인물 선택")).not.toBeInTheDocument();
+    const start = await review();
+    chooseCast(() => {
+      const teacherChoices = screen.getAllByRole("button", {
+        name: /^선생님 /,
+      });
+      expect(teacherChoices).toHaveLength(10);
+      fireEvent.click(teacherChoices[9]!);
+      const firstStudentChoices = screen.getAllByRole("button", {
+        name: /^첫 번째 학생 /,
+      });
+      const secondStudentChoices = screen.getAllByRole("button", {
+        name: /^두 번째 학생 /,
+      });
+      expect(firstStudentChoices).toHaveLength(10);
+      expect(secondStudentChoices).toHaveLength(10);
+      fireEvent.click(firstStudentChoices[9]!);
+      fireEvent.click(secondStudentChoices[8]!);
     });
-    const secondStudentChoices = screen.getAllByRole("button", {
-      name: /^두 번째 학생 /,
-    });
-    expect(firstStudentChoices).toHaveLength(10);
-    expect(secondStudentChoices).toHaveLength(10);
-    fireEvent.click(firstStudentChoices[9]!);
-    fireEvent.click(secondStudentChoices[8]!);
-    fireEvent.click(
-      screen.getByRole("button", { name: "이 범위로 교재 만들기" }),
-    );
+    fireEvent.click(start);
     await waitFor(() => expect(client.create).toHaveBeenCalled());
     expect(client.create).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -199,13 +231,17 @@ describe("simple textbook creation", () => {
         ),
       ).toBeVisible();
       expect(screen.getByText(/28가지 구성 · 최대 8문제/)).toBeVisible();
-      fireEvent.click(screen.getByText("등장인물 선택"));
-      fireEvent.click(screen.getAllByRole("button", { name: /^선생님 / })[9]!);
       const submit = screen.getByRole("button", {
         name: "이 범위로 교재 만들기",
       });
       expect(submit).toBeEnabled();
-      fireEvent.click(submit);
+      const start = await review();
+      chooseCast(() =>
+        fireEvent.click(
+          screen.getAllByRole("button", { name: /^선생님 / })[9]!,
+        ),
+      );
+      fireEvent.click(start);
       await waitFor(() =>
         expect(onCreated).toHaveBeenCalledWith(adjustedResult),
       );
@@ -226,9 +262,15 @@ describe("simple textbook creation", () => {
           ),
         }),
       );
-      for (const control of controls)
+      // «범위 바꾸기» returns to step 1 with every selection kept.
+      fireEvent.click(screen.getByRole("button", { name: "범위 바꾸기" }));
+      fireEvent.click(screen.getByText("교재 구성 선택"));
+      for (const control of screen.getAllByRole("switch"))
         expect(control).toHaveAttribute("aria-checked", "true");
-      expect(count).toHaveValue(8);
+      expect(controls).toHaveLength(28);
+      expect(
+        screen.getByRole("spinbutton", { name: "소단원당 최대 문제 수" }),
+      ).toHaveValue(8);
     },
   );
 
@@ -248,7 +290,7 @@ describe("simple textbook creation", () => {
       name: "이 범위로 교재 만들기",
     });
     expect(submit).toBeEnabled();
-    fireEvent.click(submit);
+    await reviewAndStart();
     await waitFor(() =>
       expect(client.create).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -283,7 +325,7 @@ describe("simple textbook creation", () => {
       name: "이 범위로 교재 만들기",
     });
     expect(submit).toBeEnabled();
-    fireEvent.click(submit);
+    await reviewAndStart();
     await waitFor(() => expect(onCreated).toHaveBeenCalledWith(conceptResult));
     expect(client.create).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -445,12 +487,10 @@ describe("simple textbook creation", () => {
       <AutoCreatePanel api={api({ create })} onCreated={async () => {}} />,
     );
     await screen.findAllByRole("option", { name: "지수법칙" });
-    fireEvent.click(
-      screen.getByRole("button", { name: "이 범위로 교재 만들기" }),
-    );
+    await reviewAndStart();
     await screen.findByRole("alert");
     fireEvent.click(
-      screen.getByRole("button", { name: "이 범위로 교재 만들기" }),
+      screen.getByRole("button", { name: "이 구성으로 조판 시작" }),
     );
     await waitFor(() => expect(create).toHaveBeenCalledTimes(2));
     expect(create.mock.calls[0]![0].requestId).toBe(

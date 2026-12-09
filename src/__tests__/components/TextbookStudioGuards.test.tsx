@@ -547,6 +547,10 @@ describe("B03 — 간편 생성이 끝났을 때", () => {
     });
     await waitFor(() => expect(submit).toBeEnabled());
     fireEvent.click(submit);
+    // 교재 만들기 «2 구성 확인»(원장님 확정 2026-12-08 E안) — 구성을 본 뒤에 조판을 시작한다
+    fireEvent.click(
+      await screen.findByRole("button", { name: "이 구성으로 조판 시작" }),
+    );
     await waitFor(() => expect(quickApi.create).toHaveBeenCalledOnce());
     return quickApi;
   }
@@ -1748,6 +1752,10 @@ describe("B03 보완 — 생성 양식이 화면에서 사라진 뒤", () => {
     });
     await waitFor(() => expect(submit).toBeEnabled());
     fireEvent.click(submit);
+    // «2 구성 확인»을 지나 조판을 시작한다
+    fireEvent.click(
+      await screen.findByRole("button", { name: "이 구성으로 조판 시작" }),
+    );
     await waitFor(() => expect(quickApi.create).toHaveBeenCalledOnce());
   }
 
