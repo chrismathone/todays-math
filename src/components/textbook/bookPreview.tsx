@@ -24,17 +24,15 @@ import { measureTextbookPreview } from "@/lib/textbook/render/browser";
 import type { TextbookRenderModel } from "@/lib/textbook/render/model";
 
 import { withBrowserQrImages } from "./browserQr";
-import { ContentPicker } from "./contentPicker";
 import { messageOf } from "./measuredPreview";
 import type { EditionDetail, SectionDetail } from "./model";
 import { buildSectionPreview, type PreviewResources } from "./previewModel";
-import { contentOutline } from "./simpleNavigation";
 import styles from "./textbook.module.css";
 
 /**
  * 완성 보기의 미리보기 — 교재 전체를 한 띠로 옆으로 넘겨 본다(원장님 2026-10-07 «전 페이지를 우스크롤로 · 개념 백지의 쪽 목록처럼»).
  *
- * 띠와 크게 보기는 공용 부품(`PaperStrip`)이고, 내용 고르기는 공용 창 틀(`PickerDialog`)이다. 이전 · 다음 단추와 배율 단추는 없다.
+ * 띠와 크게 보기는 공용 부품(`PaperStrip`)을 사용한다. 이전 · 다음 단추와 배율 단추는 없다.
  * 조판은 지금처럼 **구획마다 따로** 한다 — 앞에서부터 차례로 불러와 측정해 띠에 이어 붙이고, 고른 구획은 차례를 앞당긴다.
  * 그래서 쪽 번호와 «앞 구획에 이어 붙는 자리»는 여기서 정해지지 않는다(PDF 에서 정해진다) — 쪽 아래에는 구획 이름과 그 구획 안의 차례만 적는다.
  * 원고를 고치지 않는다. 이동(저장 안 한 수정의 가드 포함)은 부르는 쪽이 한다.
@@ -87,7 +85,7 @@ const BookPage = memo(function BookPage({
 function useBookEntries(input: {
   api: TextbookStudioApi;
   edition: EditionDetail;
-  variant: "student" | "answers";
+  variant: "student" | "teacher";
   material: PreviewMaterial | null;
   materialReady: boolean;
   seed: BookPreviewSeed | null;
@@ -259,15 +257,13 @@ export function BookPreview({
   currentSectionId,
   seed,
   cache,
-  disabled = false,
   modes = null,
   footer = null,
-  onPick,
   onVisibleSection,
 }: {
   api: TextbookStudioApi;
   edition: EditionDetail;
-  variant: "student" | "answers";
+  variant: "student" | "teacher";
   material: PreviewMaterial | null;
   /** 미리보기 재료(문항 · 그림)를 읽었는가 — 읽기 전에는 조판을 시작하지 않는다. */
   materialReady: boolean;
@@ -277,13 +273,9 @@ export function BookPreview({
   currentSectionId: string | null;
   seed: BookPreviewSeed | null;
   cache: BookPreviewCache;
-  /** 처리 중 — 내용 고르기를 잠근다. */
-  disabled?: boolean;
   /** 지면 종류 단추(교사 화면). */
   modes?: ReactNode;
   footer?: ReactNode;
-  /** «내용 고르기»에서 다른 구획을 골랐다 — 부르는 쪽이 이동한다(가드 포함). */
-  onPick: (sectionId: string) => void;
   /** 넘기다가 맨 앞에 보이는 구획이 바뀌었다. */
   onVisibleSection?: (sectionId: string) => void;
 }) {
@@ -296,10 +288,6 @@ export function BookPreview({
     seed,
     cache,
   });
-  const outline = useMemo(
-    () => contentOutline(edition, labels),
-    [edition, labels],
-  );
   const [visible, setVisible] = useState<string | null>(null);
   const [jump, setJump] = useState<{
     sectionId: string | null;
@@ -384,20 +372,6 @@ export function BookPreview({
           <span className={styles.muted}>지금</span>{" "}
           <span data-book-preview-where>{where ?? "구획 없음"}</span>
         </p>
-        <ContentPicker
-          outline={outline}
-          currentSectionId={shown}
-          disabled={disabled}
-          onPick={(sectionId) => {
-            if (sectionId === currentSectionId) {
-              // 이미 고른 구획 — 띠만 그 자리로 되돌린다.
-              setJump((old) => ({ ...old, nonce: old.nonce + 1 }));
-              setVisible(sectionId);
-              return;
-            }
-            onPick(sectionId);
-          }}
-        />
       </div>
       <PaperStrip
         label="교재 지면"

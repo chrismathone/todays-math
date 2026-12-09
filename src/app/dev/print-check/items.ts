@@ -83,6 +83,22 @@ export const SPECIMEN_ITEM_IDS = [
 
 export const ITEMS: PrintCheckItem[] = [
   {
+    id: "textbook-three-editions-teacher-20261209",
+    title: "교재 학생용·교사용의 같은 쪽과 답 색",
+    changed:
+      "교사용 미리보기와 조판은 학생용 배치에 벽돌색 답과 교사용 표지를 얹습니다.",
+    look: "같은 교재를 컬러와 흑백 A4 100% 양면으로 출력한다. 제목·권차 아래 교사용 17pt가 읽히고, 표지 그림과 겹치지 않는지 확인한다. 두 책의 옆 탭·꼬리말·쪽 번호·문항·풀이선·QR 위치가 같아야 한다. 학생용이 비워 둔 빈칸과 쓰기 자리에서 긴 답·다층 수식이 선이나 다른 내용과 겹치지 않는지 보고, 두 책의 문제와 개념 QR을 실제 휴대폰으로 읽는다.",
+    lookFromSource: true,
+    evidence: [
+      "docs/planning/tracks/reports/textbook-three-editions-20261209.md",
+      "src/__tests__/unit/textbookThreeEditions.integration.test.ts",
+    ],
+    status: "대기",
+    needs:
+      "동일 실제 원고의 두 조판 PDF, 긴 제목·긴 개념 답·서술형·QR, 양면 프린터와 휴대폰",
+    changedOn: "2026-12-09",
+  },
+  {
     id: "elem-tape-frac-20261209",
     title: "초등 띠 늘어놓기 · 반으로 나눈 분수 막대 (엔진 2차)",
     changed:

@@ -202,7 +202,7 @@ export function TextbookStudioView({
   } | null>(null);
   const [showServer, setShowServer] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const [mode, setMode] = useState<PreviewMode>("draft");
+  const [mode, setMode] = useState<PreviewMode>("student");
   const [zoom, setZoom] = useState<ZoomMode>("fit");
   const [pane, setPane] = useState<StudioPane>("manuscript");
   const [panel, setPanel] = useState<Panel>("edit");
@@ -1570,9 +1570,7 @@ export function TextbookStudioView({
     ? orderBlankPicks(draft.picks)
     : { ok: true as const, groups: [] };
   const previewVariant =
-    audience === "student" || mode === "student" || mode === "draft"
-      ? "student"
-      : "answers";
+    audience === "teacher" && mode === "teacher" ? "teacher" : "student";
   const measureIdentity = `${edition?.editionId ?? ""}:${draft?.sectionId ?? ""}`;
   const measureKey = `${measureIdentity}:${previewVariant}`;
   if (seenMeasureKey !== measureKey) {
@@ -2049,7 +2047,7 @@ export function TextbookStudioView({
                 className={styles.button}
                 onClick={() => {
                   setSimplePreview(false);
-                  setMode("draft");
+                  setMode("student");
                   setPane("manuscript");
                   // 띠를 넘기다 보던 구획에서 편집이 열린다 — 저장 안 한 수정이 있으면 이동 가드가 먼저 묻는다.
                   const seen = visibleSection.current;
@@ -2083,7 +2081,7 @@ export function TextbookStudioView({
                     href={`/api/textbook/editions/${edition.editionId}/pdf?kind=answers`}
                     download
                   >
-                    해설 PDF 내려받기
+                    기존 답지 PDF 내려받기
                   </a>
                 </>
               ) : null}
@@ -2131,14 +2129,12 @@ export function TextbookStudioView({
                 : null
             }
             cache={bookCache}
-            disabled={busy}
             modes={
               audience === "teacher" ? (
                 <PreviewModeButtons current={mode} onMode={setMode} />
               ) : null
             }
             footer={simpleAnswerNote}
-            onPick={selectSection}
             onVisibleSection={(sectionId) => {
               visibleSection.current = sectionId;
             }}
@@ -2672,7 +2668,6 @@ export function TextbookStudioView({
                   draft={draft}
                   editionId={edition.editionId}
                   audience={audience}
-                  mode={mode}
                   locked={locked}
                   existingBlankItems={conceptSource?.blankItems ?? []}
                   confirmEntryIds={confirmEntryIds}

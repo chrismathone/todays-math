@@ -40,10 +40,8 @@ import {
   TextbookStudioView,
   leavingHref,
 } from "@/components/textbook/TextbookStudioView";
-import {
-  installDialogPolyfill,
-  pickContent,
-} from "@/__tests__/helpers/textbookContentPicker";
+import { installDialogPolyfill } from "@/__tests__/helpers/textbookContentPicker";
+import { scrollToTextbookSection } from "@/__tests__/helpers/textbookPreview";
 import { requestTextbookNavigation } from "@/lib/textbook/navigation";
 
 const book: BookSummary = {
@@ -429,14 +427,14 @@ describe("T02 · T03 — 저장하지 않은 원고를 덮는 이동", () => {
     await openStudio(api());
     edit("고친 문장");
     fireEvent.click(screen.getByRole("button", { name: "완성 교재 보기" }));
-    pickContent({ group: "연습" });
+    scrollToTextbookSection("연습");
+    fireEvent.click(screen.getByRole("button", { name: "세부 편집" }));
     // 경고는 완성 보기에서도 보인다 — 원고를 덮지 않았다(아래에서 고친 문장이 그대로인 것을 본다)
     expect(prompt()).toBeVisible();
     fireEvent.click(
       within(prompt()).getByRole("button", { name: "계속 편집" }),
     );
     noPrompt();
-    fireEvent.click(screen.getByRole("button", { name: "세부 편집" }));
     expect(screen.getByRole("textbox", { name: "대사" })).toHaveValue(
       "고친 문장",
     );

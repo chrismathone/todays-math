@@ -366,8 +366,8 @@ export async function renderTextbookChunk(
   )
     throw new Error("Render chunks require 1–8 contiguous valid sections");
   if (input.studentPages) {
-    if (input.variant !== "answers")
-      throw new Error("Student page references are only accepted for answers");
+    if (input.variant === "student")
+      throw new Error("Student page references require a teacher edition");
     const studentModel = createTextbookRenderModel(exchange, "student");
     const pageMap = studentPageMapFromPages(
       input.sectionIndices.map((i) => studentModel.sections[i]),
@@ -513,7 +513,7 @@ export async function renderTextbookChunk(
       },
     );
     // Writing-space alignment is a student layout constraint, not answer padding.
-    if (input.variant === "student")
+    if (input.variant !== "answers")
       alignTextbookSpreads(layout.pages, model.sections);
     const sourceWritingIds = sourceWritingBlockIds(model);
     if (sourceWritingIds.length) {
@@ -545,6 +545,8 @@ export async function renderTextbookChunk(
     }
     if (input.reservedPages)
       assertTextbookReferenceLayoutUnchanged(input.reservedPages, layout.pages);
+    if (input.variant === "teacher" && input.studentPages)
+      assertTextbookReferenceLayoutUnchanged(input.studentPages, layout.pages);
     const body = layout.pages
       .map((p) =>
         renderPageHtml(

@@ -39,11 +39,8 @@ import type {
 import type { TextbookConcept } from "@/contracts/textbookConcept.contract";
 import { textbookSemanticSchema } from "@/contracts/textbookSemantic.contract";
 import { TextbookStudioView } from "@/components/textbook/TextbookStudioView";
-import {
-  contentPickerButton,
-  installDialogPolyfill,
-  pickContent,
-} from "@/__tests__/helpers/textbookContentPicker";
+import { installDialogPolyfill } from "@/__tests__/helpers/textbookContentPicker";
+import { scrollToTextbookSection } from "@/__tests__/helpers/textbookPreview";
 
 const book: BookSummary = {
   bookId: "book-1",
@@ -406,10 +403,7 @@ describe("B02 — 문항 가져오기 · 개념 저장이 도는 사이", () => 
     const request = deferred<Captured>();
     const { fresh } = await startCapture(request.promise);
     fireEvent.click(screen.getByRole("button", { name: "완성 교재 보기" }));
-    // 처리 중에는 «내용 고르기» 가 잠긴다 — 다른 구획으로 옮길 길이 없다(띠가 읽는 것은 원고에 닿지 않는다).
-    expect(contentPickerButton()).toBeDisabled();
-    fireEvent.click(contentPickerButton());
-    expect(screen.queryByRole("dialog", { name: "내용 고르기" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "내용 고르기" })).toBeNull();
 
     await act(async () => {
       request.resolve({
@@ -418,7 +412,7 @@ describe("B02 — 문항 가져오기 · 개념 저장이 도는 사이", () => 
         aggregateRevision: 10,
       } as Captured);
     });
-    await waitFor(() => expect(contentPickerButton()).toBeEnabled());
+    expect(screen.getByRole("button", { name: "세부 편집" })).toBeEnabled();
   });
 
   it("가져오기가 실패해도 잠금은 풀린다", async () => {
@@ -1225,7 +1219,8 @@ describe("늦은 응답 — 그사이 다른 판본이 열렸을 때", () => {
     const view = await openStudio(client);
     // 다른 구획으로 옮기는 중 — 그 구획을 읽고 있다
     fireEvent.click(screen.getByRole("button", { name: "완성 교재 보기" }));
-    pickContent({ group: "연습" });
+    scrollToTextbookSection("연습");
+    fireEvent.click(screen.getByRole("button", { name: "세부 편집" }));
     await waitFor(() =>
       expect(getSection).toHaveBeenCalledWith("edition-1", "section-2"),
     );
@@ -1271,7 +1266,8 @@ describe("늦은 응답 — 그사이 다른 판본이 열렸을 때", () => {
     });
     const view = await openStudio(client);
     fireEvent.click(screen.getByRole("button", { name: "완성 교재 보기" }));
-    pickContent({ group: "연습" });
+    scrollToTextbookSection("연습");
+    fireEvent.click(screen.getByRole("button", { name: "세부 편집" }));
     await waitFor(() =>
       expect(getSection).toHaveBeenCalledWith("edition-1", "section-2"),
     );
@@ -1595,10 +1591,7 @@ describe("B02 인접 — 문항 하나의 작업 · 삭제 · 검색이 도는 �
     await waitFor(() => expect(recaptureItem).toHaveBeenCalledOnce());
     expect(line()).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "완성 교재 보기" }));
-    // 처리 중에는 «내용 고르기» 가 잠긴다 — 다른 구획으로 옮길 길이 없다(띠가 읽는 것은 원고에 닿지 않는다).
-    expect(contentPickerButton()).toBeDisabled();
-    fireEvent.click(contentPickerButton());
-    expect(screen.queryByRole("dialog", { name: "내용 고르기" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "내용 고르기" })).toBeNull();
 
     await act(async () => {
       request.resolve({
@@ -1662,10 +1655,7 @@ describe("B02 인접 — 문항 하나의 작업 · 삭제 · 검색이 도는 �
     await waitFor(() => expect(deleteSection).toHaveBeenCalledOnce());
     expect(line()).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "완성 교재 보기" }));
-    // 처리 중에는 «내용 고르기» 가 잠긴다 — 다른 구획으로 옮길 길이 없다(띠가 읽는 것은 원고에 닿지 않는다).
-    expect(contentPickerButton()).toBeDisabled();
-    fireEvent.click(contentPickerButton());
-    expect(screen.queryByRole("dialog", { name: "내용 고르기" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "내용 고르기" })).toBeNull();
 
     await act(async () => {
       request.resolve();
