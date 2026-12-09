@@ -345,13 +345,33 @@ describe("성적표 v2 — 한마디는 1쪽 고정 칸(원장님 2026-12-09)", 
     expect(noteCharEm("‱")).toBe(2);
     expect(noteCharEm("㎯")).toBe(3);
     expect(noteCharEm("⸻")).toBe(3);
-    for (const t of ["😀", "잘했어요 👍", "🇰🇷", "☺", "→\uFE0F", "✌🏽"])
+    // 컬러 이모지 — 그림 표시 · 보조 평면 · 국기 · 피부색 · VS16 · 손과 사람 글자(Mac 에서 컬러로 찍혔다).
+    for (const t of [
+      "😀",
+      "잘했어요 👍",
+      "🇰🇷",
+      "→\uFE0F",
+      "♥\uFE0F",
+      "✌🏽",
+      "✌",
+      "✍",
+      "☝",
+      "⛹",
+      "🌡",
+      "⭐",
+      "❤️",
+    ])
       expect(v2NoteProblem(t), t).toBe(V2_NOTE_PICTOGRAPH);
     for (const t of ["﷽", "𒐫", "꧅", "a\u0301\u0301", "\u0007", "\uE000"])
       expect(v2NoteProblem(t), t).toBe(V2_NOTE_UNSUPPORTED);
     // 흔한 글 기호 · 한자 · 가나 · 그리스 · 키릴은 받는다.
     for (const t of ["© ® ™ ↔ → ‱", "漢字 かな カナ αβγ абв", "é", "e\u0301"])
       expect(v2NoteProblem(t), t).toBeNull();
+    // 글 기호는 받는다(원장님 2026-12-09) — 1.5em 으로 센다.
+    for (const ch of "♥♡✔✓☺★☆♪♬☀☁☂☎✿❀♠♣♦✗✘⇒❤") {
+      expect(v2NoteProblem(`잘했어요 ${ch}`), ch).toBeNull();
+      expect(noteCharEm(ch), ch).toBe(1.5);
+    }
     expect(v2NoteProblem(`${FULL} ${"가".repeat(54)}`)).toBe(V2_NOTE_TOO_LONG);
   });
 

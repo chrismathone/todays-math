@@ -4,7 +4,7 @@
  * 줄 수는 글자 폭을 더해 센다(글자 수로 세면 띄어쓰기 섞인 보통 문장이 칸 폭의 60% 에서 막혔다 — «칸을 비워 둔 채 막지 않는다»).
  * 폭은 Chromium · Pretendard 10pt 로 칸 안에서 잰 값(em)이고, 여유는 한 줄당 4% 만 둔다.
  * 표에 없는 글자는 넉넉히 2em 으로 센다(운영 PDF 는 Sparticuz Chromium 이 그려 대체 글꼴이 Mac 과 다를 수 있다).
- * 줄 높이를 키우는 그림 글자(이모지 등)와 폭을 믿을 수 없는 글자(아랍 합자 · 설형 문자 · 결합 부호 …)는 입력에서 거절한다.
+ * 글 기호(♥ ✔ ☺ ★ ♪ ☀ ⇒ …)는 받는다(원장님 2026-12-09). 컬러 이모지로 찍히는 그림 글자와 폭을 믿을 수 없는 글자(아랍 합자 · 설형 문자 · 결합 부호 …)는 입력에서 거절한다.
  */
 
 /** 칸의 줄 수 — 10pt · 줄간 1.75. 칸 높이는 글 길이와 상관없이 이 줄 수만큼이다. */
@@ -146,6 +146,13 @@ const OTHER_EM: Record<string, number> = {
 const WIDE_EM: Record<string, number> = Object.fromEntries(
   [..."㎯⸻🡐🡒㎮㎒㎣㎟㎨㎫㎓㏘"].map((ch) => [ch, 3]),
 );
+/**
+ * 글 기호 — 그림 글자 성질이 있지만 기본 표시가 글자인 기본 평면 기호(♥ ✔ ☺ ☀ ☎ ♠ ✂ …)와 흔히 쓰는 글 기호(♡ ✓ ★ ♪ ✿ ✗ ⇒ …).
+ * 2026-12-09 Mac Chromium(Pretendard + 대체 글꼴)에서 잰 폭은 0.49 ~ 1.29em(↔ 가 가장 넓다) · 줄 높이는 그대로.
+ * 운영 PDF(Sparticuz Chromium)는 대체 글꼴이 달라 컬러 이모지 글꼴(≈1.28em)로 찍힐 수도 있어 1.5em 으로 센다.
+ */
+const SYMBOL_EM = 1.5;
+const COMMON_SYMBOLS = new Set([..."♡✓★☆♪♫♬♩✿❀✗✘⇒⇔⇐"]);
 const HANGUL_EM = 0.864;
 /** 전각 · CJK 기호 — ％ 등은 0.937 이지만 대체 글꼴로 찍히는 것(々 〆 ￤ …)이 1.02 까지 잰다. */
 const FULLWIDTH_EM = 1.03;
@@ -154,11 +161,17 @@ const UNKNOWN_EM = 2;
 /** 지면에 받는 글자 — 한글 · 라틴 · 그리스 · 키릴 · 한자 · 가나와 공통 글자(문장 부호 · 기호 · 숫자). 줄바꿈 · 탭은 따로. */
 const ALLOWED =
   /^[\p{Script=Hangul}\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Common}]$/u;
-/** 줄 높이를 키우는 그림 글자 — 이모지 · 국기 글자 · 피부색 바꿈 · 그림으로 바꾸는 표지(VS16). */
+/**
+ * 그림(컬러 이모지)으로 찍히는 글자 — 기본 표시가 그림인 것 · 국기 글자 · 피부색 바꿈 · 피부색을 받는 손 · 사람 글자(☝ ⛹ ✌ ✍ —
+ * 글 표시가 기본이어도 Mac Chromium 에서 컬러 이모지로 찍혔다) · 그림으로 바꾸는 표지(VS16) · 보조 평면의 그림 글자(😀 류).
+ */
 const PICTOGRAPH =
-  /[\p{Extended_Pictographic}\p{Emoji_Presentation}\p{Regional_Indicator}\p{Emoji_Modifier}\uFE0F]/u;
-/** 그림 글자 성질이 있어도 글로 찍히는 흔한 기호 — 받는다(e2e 가 줄 높이를 잰다). */
-const TEXT_SYMBOLS = new Set([..."©®™↔↕‼⁉"]);
+  /[\p{Emoji_Presentation}\p{Regional_Indicator}\p{Emoji_Modifier}\p{Emoji_Modifier_Base}\uFE0F]/u;
+const EXT_PICTOGRAPHIC = /\p{Extended_Pictographic}/u;
+function isPictograph(ch: string) {
+  if (PICTOGRAPH.test(ch)) return true;
+  return EXT_PICTOGRAPHIC.test(ch) && ch.codePointAt(0)! > 0xffff;
+}
 /** 결합 부호(겹쳐 쌓여 줄 높이를 키운다) · 미할당 · 사용자 정의 · 짝 없는 대리 · 제어 문자. */
 const REFUSED = /[\p{M}\p{Cn}\p{Co}\p{Cs}\p{Cc}]/u;
 
@@ -182,6 +195,7 @@ export function noteCharEm(ch: string) {
   if ((code >= 0xff00 && code <= 0xffef) || (code >= 0x3000 && code <= 0x303f))
     return FULLWIDTH_EM;
   if (ch === "\t") return 8 * ASCII_EM[" "];
+  if (EXT_PICTOGRAPHIC.test(ch) || COMMON_SYMBOLS.has(ch)) return SYMBOL_EM;
   return WIDE_EM[ch] ?? UNKNOWN_EM;
 }
 const textEm = (text: string) =>
@@ -253,7 +267,7 @@ export function v2NoteProblem(note: string) {
   const text = normalizeExamReportNote(note);
   for (const ch of text) {
     if (ch === "\n" || ch === "\t") continue;
-    if (PICTOGRAPH.test(ch) && !TEXT_SYMBOLS.has(ch)) return V2_NOTE_PICTOGRAPH;
+    if (isPictograph(ch)) return V2_NOTE_PICTOGRAPH;
     if (REFUSED.test(ch) || !ALLOWED.test(ch)) return V2_NOTE_UNSUPPORTED;
   }
   return v2NoteLines(text) > V2_NOTE_MAX_LINES ? V2_NOTE_TOO_LONG : null;

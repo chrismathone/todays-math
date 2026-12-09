@@ -9,6 +9,21 @@ import {
 } from "../../src/lib/examReport/v2Note";
 import { V2_FULL_NOTE } from "../../src/lib/examReport/v2/fixtures";
 
+/** 받는 글 기호 표본 — 그림 글자 성질이 있는 기본 평면 기호 + 흔한 글 기호. */
+const SYMBOLS_SAMPLE = "♥♡✔✓☺★☆♪♬☀☁☂☎✿❀♠♣♦✗✘⇒↔⛴㊗❤✂";
+
+/** 그림 글자 성질이 있는데 받는 글자 전부 + 흔한 글 기호 — 줄 높이 · 컬러 이모지 여부를 하나씩 잰다. */
+function acceptedSymbols() {
+  const out: string[] = [...SYMBOLS_SAMPLE];
+  for (let cp = 0x20; cp < 0x10000; cp++) {
+    if (cp >= 0xd800 && cp <= 0xdfff) continue;
+    const ch = String.fromCodePoint(cp);
+    if (/\p{Extended_Pictographic}/u.test(ch) && v2NoteProblem(ch) === null)
+      out.push(ch);
+  }
+  return [...new Set(out)];
+}
+
 /** 판정이 허용하는 가장 긴 «한 글자만» 글 — 띄어쓰기 없이(낱말 하나가 글자로 끊김) · 띄어쓰기를 끼워서. */
 function widest(ch: string, spaced: boolean) {
   const make = (n: number) =>
@@ -96,6 +111,14 @@ test("한마디 판정과 실제 조판 — 보통 문장은 칸 폭 90% 안팎�
     "™",
     "∑",
     "─",
+    // 글 기호(원장님 2026-12-09) — 1.5em 으로 센다.
+    "♥",
+    "✔",
+    "☺",
+    "★",
+    "☀",
+    "♬",
+    "⛴",
   ])
     for (const spaced of [false, true]) {
       const text = widest(ch, spaced);
@@ -110,6 +133,23 @@ test("한마디 판정과 실제 조판 — 보통 문장은 칸 폭 90% 안팎�
       );
       expect(got.overflow, `${ch} ${spaced}`).toBe(false);
     }
+
+  // 받는 글 기호로만 꽉 채운 4줄 — 띄어쓰기 섞어 판정이 허용하는 데까지.
+  const SYMS = [...SYMBOLS_SAMPLE];
+  let mixed = "";
+  for (let i = 0; ; i++) {
+    const next = mixed + (i % 3 === 2 ? " " : "") + SYMS[i % SYMS.length];
+    if (!v2NoteFits(next)) break;
+    mixed = next;
+  }
+  const mixedGot = await measure(page, mixed);
+  rows.push({
+    case: "글 기호만 · 판정이 허용하는 데까지",
+    chars: mixed.length,
+    ...mixedGot,
+  });
+  expect(mixedGot.lines).toBeLessThanOrEqual(V2_NOTE_MAX_LINES);
+  expect(mixedGot.overflow).toBe(false);
 
   // 문단 첫머리의 긴 띄어쓰기 — 판정이 허용하는 데까지(문단 둘 · 각 띄어쓰기 줄 + 낱말).
   const lead = ["", ""].map(() => `${" ".repeat(200)}가나다`).join("\n");
@@ -189,4 +229,54 @@ test("받는 글자 전부(표 밖 포함)의 실제 폭이 판정의 폭 안이
   }
   console.log(JSON.stringify(groups));
   expect(over).toEqual([]);
+});
+
+test("받는 글 기호는 줄 높이를 키우지 않고 컬러 이모지로 찍히지 않는다", async ({
+  page,
+}) => {
+  await page.goto("/dev/exam-report-v2");
+  await page.evaluate(() => document.fonts.ready);
+  const list = acceptedSymbols();
+  expect(list.length).toBeGreaterThan(100);
+  const res = await page
+    .locator('[data-exam-report-page="V2"] .v2-note')
+    .first()
+    .evaluate((note, chars) => {
+      const cs = getComputedStyle(note);
+      const probe = document.createElement("div");
+      probe.style.cssText = `position:absolute;left:0;top:0;white-space:nowrap;font-size:${cs.fontSize};line-height:${cs.lineHeight};font-family:${cs.fontFamily}`;
+      note.parentElement!.appendChild(probe);
+      probe.textContent = "가";
+      const base = probe.getBoundingClientRect().height;
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 60;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
+      ctx.font = `40px ${cs.fontFamily}`;
+      ctx.textBaseline = "top";
+      const rows = chars.map((ch) => {
+        probe.textContent = `가${ch}가`;
+        const grow = probe.getBoundingClientRect().height - base;
+        ctx.clearRect(0, 0, 60, 60);
+        ctx.fillStyle = "#000";
+        ctx.fillText(ch, 2, 2);
+        const px = ctx.getImageData(0, 0, 60, 60).data;
+        let color = 0;
+        for (let i = 0; i < px.length; i += 4)
+          if (
+            px[i + 3] > 50 &&
+            (Math.abs(px[i] - px[i + 1]) > 30 ||
+              Math.abs(px[i + 1] - px[i + 2]) > 30)
+          )
+            color++;
+        return { ch, grow, color };
+      });
+      probe.remove();
+      return rows;
+    }, list);
+  const bad = res.filter((r) => r.grow > 0.5 || r.color > 0);
+  console.log(
+    `글 기호 ${res.length}자 · 줄 높이를 키우거나 컬러로 찍힌 글자`,
+    bad,
+  );
+  expect(bad).toEqual([]);
 });
