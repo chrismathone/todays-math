@@ -564,8 +564,11 @@ def _ball(spec, u):
     if "centerLabel" in spec:
         if not center or not _vessel_label(spec["centerLabel"]):
             raise ValueError("centerLabel requires a center point and a one-line label.")
-        label = _label(-13, -R - 6 if half else -R + 1, spec["centerLabel"])
-        if half and "top" in _hatch_faces(spec, ["top"]):
+        hatched = half and "top" in _hatch_faces(spec, ["top"])
+        # 빗금 자른 면: 중심점 바로 왼쪽 아래 — 테두리에서 떨어진 빗금 안(리드 2026-12-09).
+        at = (-11, -R + min(5.0, R * rim.ratio * 0.35)) if hatched else (-13, -R - 6 if half else -R + 1)
+        label = _label(*at, spec["centerLabel"])
+        if hatched:
             # 빗금 위에 앉는 글 — 종이색 테로 빗금을 끊는다(자리는 그대로, 리드 2026-12-09).
             label = label.replace("<text ", '<text paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" ', 1)
         parts.append(label)
