@@ -109,7 +109,8 @@ OPTIONAL: dict[str, frozenset[str]] = {
     "tape": frozenset({"unit", "segments"}),
     # `width` · `notes` · 칸의 gap/above/below · 행의 endLabel — 엔진 2차(2026-12-09, 초6 1-1).
     # `cellHeight` · 칸의 divide/dots/outline — 엔진 3차(2026-12-09, 초5 1-1).
-    "tapeRows": frozenset({"guides", "braces", "label_metrics", "width", "notes", "cellHeight"}),
+    # `links` — 엔진 5차 (L) 행 사이 점선 · 화살표(2026-12-09). 칸 `hatch` · 행 `bold` 도 같은 차.
+    "tapeRows": frozenset({"guides", "braces", "label_metrics", "width", "notes", "cellHeight", "links"}),
     "segmentLine": frozenset({"startLabel", "endLabel", "braceLabel", "label_metrics"}),
     "tableStack": frozenset({"label_metrics", "layout"}),
     "boxedList": frozenset({"marks"}),
@@ -5170,7 +5171,7 @@ def _validate_tape_rows(spec: Mapping[str, Any]) -> None:
     totals = []
     for r, row in enumerate(rows):
         path = f"rows[{r}]"
-        _tape_object(row, path, {"cells"}, {"label", "shades", "endLabel"})
+        _tape_object(row, path, {"cells"}, {"label", "shades", "endLabel", "bold"})
         for key in ("label", "endLabel"):
             if key in row:
                 _validate_tape_label(row[key], f"{path}.{key}")
@@ -5180,7 +5181,7 @@ def _validate_tape_rows(spec: Mapping[str, Any]) -> None:
         for i, cell in enumerate(cells):
             spot = f"{path}.cells[{i}]"
             _tape_object(cell, spot, {"length"},
-                         {"label", "shade", "dashed", "gap", "above", "below", "divide", "dots", "outline"})
+                         {"label", "shade", "dashed", "gap", "above", "below", "divide", "dots", "outline", "hatch"})
             length = cell["length"]
             if not _vessel_in_range(length, 0, 1e9) or length == 0:
                 raise ValueError(f"{spot}.length 에 0보다 크고 10억 이하인 길이를 넣으십시오")
@@ -5198,11 +5199,16 @@ def _validate_tape_rows(spec: Mapping[str, Any]) -> None:
                 raise ValueError(f"{spot}.dots 는 칸 안 동그라미 수 1~20 이고 label 과 함께 쓰지 않습니다")
             if not isinstance(cell.get("outline", True), bool):
                 raise ValueError(f"{spot}.outline 은 true 또는 false 로 쓰십시오")
+            if not isinstance(cell.get("hatch", False), bool):
+                raise ValueError(f"{spot}.hatch 는 true 또는 false 로 쓰십시오")
             if "gap" in cell:
                 g = cell["gap"]
                 if i == 0 or isinstance(g, bool) or not isinstance(g, (int, float)) or not 2 <= g <= 40:
                     raise ValueError(f"{spot}.gap 은 둘째 칸부터, 앞 칸과 띄울 지면 단위 2~40 을 쓰십시오")
         totals.append(total)
+        for i, at in enumerate(_tape_list(row.get("bold", []), f"{path}.bold", 0, 30)):
+            if not _vessel_in_range(at, 0, total) or at in (0, total):
+                raise ValueError(f"{path}.bold[{i}] 는 띠 안쪽 길이 자리(0과 {total:g} 사이)여야 합니다")
         for i, shade in enumerate(_tape_list(row.get("shades", []), f"{path}.shades", 0, 10)):
             spot = f"{path}.shades[{i}]"
             _tape_object(shade, spot, {"from", "to", "shade"}, set())
@@ -5235,6 +5241,24 @@ def _validate_tape_rows(spec: Mapping[str, Any]) -> None:
         if not (_vessel_in_range(start, 0, totals[r]) and _vessel_in_range(end, 0, totals[r]) and start <= end):
             raise ValueError(f"{path} 의 from·to 를 0~{totals[r]:g} 범위에서 작은 값부터 넣으십시오")
         _validate_tape_label(note["label"], f"{path}.label")
+
+    for i, link in enumerate(_tape_list(spec.get("links", []), "links", 0, 12)):
+        path = f"links[{i}]"
+        _tape_object(link, path, {"from", "to"}, {"arrow", "solid"})
+        ends = []
+        for key in ("from", "to"):
+            end = link[key]
+            _tape_object(end, f"{path}.{key}", {"row", "cell"}, {"edge"})
+            r, c = end["row"], end["cell"]
+            if type(r) is not int or not 0 <= r < len(rows) or type(c) is not int \
+                    or not 0 <= c < len(rows[r]["cells"]) or end.get("edge", "mid") not in ("start", "mid", "end"):
+                raise ValueError(f"{path}.{key} 는 {{row, cell, edge: start|mid|end}} — 있는 행 · 칸이어야 합니다")
+            ends.append(r)
+        if ends[0] == ends[1]:
+            raise ValueError(f"{path} 는 서로 다른 두 행을 잇습니다")
+        for key in ("arrow", "solid"):
+            if not isinstance(link.get(key, False), bool):
+                raise ValueError(f"{path}.{key} 는 true 또는 false 입니다")
 
     for i, guide in enumerate(_tape_list(spec.get("guides", []), "guides", 0, 12)):
         path = f"guides[{i}]"
@@ -5394,15 +5418,19 @@ def _tape_rows(spec: Mapping[str, Any]) -> str:
             items = outside.get((r, side), [])
             room[r, side] = max([brace_room(r, side)] + [item[3] + 6 + item[2][1] for item in items])
 
+    # 행 사이를 잇는 선(links)이 지나는 틈은 화살표가 읽히게 넓힌다.
+    linked = {min(l["from"]["row"], l["to"]["row"]) + k for l in spec.get("links", [])
+              for k in range(abs(l["from"]["row"] - l["to"]["row"]))}
     tops, y = [], pad
     for i in range(len(rows)):
         y += room[i, "above"]
         tops.append(y)
         y += height
         y += room[i, "below"]
-        y += 18 if i + 1 < len(rows) else pad
+        y += (34 if i in linked else 18) if i + 1 < len(rows) else pad
 
     parts = []
+    cell_x: dict[int, list[tuple[float, float]]] = {}
     for guide in spec.get("guides", []):
         for r in range(guide["fromRow"], guide["toRow"]):
             x = xpos(r, guide["at"], end=True)
@@ -5419,6 +5447,11 @@ def _tape_rows(spec: Mapping[str, Any]) -> str:
                 raise ValueError(f"rows[{r}].cells[{i}] 칸이 좁습니다. 값을 유지하고 라벨을 여러 줄로 나누거나 길이 범위를 확인하십시오")
             if "shade" in cell:
                 parts.append(_rect(x, top, span, height, fill=_LIGHT_SHADES[cell["shade"]], stroke="none", sw=0))
+            if cell.get("hatch"):
+                # 표 · 다각형과 같은 옅은 빗금 — 지면은 `--tb-figure-hatch` 로 바꾼다.
+                d = _diagonal_hatch(x + 0.5, top + 0.5, span - 1, height - 1, 4.5)
+                parts.append(f'<path d="{d}" fill="none" stroke="#999999" stroke-width="0.8" data-figure-tone="hatch"/>')
+            cell_x.setdefault(r, []).append((x, x + span))
             if cell.get("outline", True):
                 borders.append(_rect(x, top, span, height, fill="none", sw=1.2,
                                      dash="4 3" if cell.get("dashed") else None))
@@ -5447,8 +5480,34 @@ def _tape_rows(spec: Mapping[str, Any]) -> str:
             if x1 - x0 < 1:
                 raise ValueError(f"rows[{r}].shades 범위가 너무 좁습니다. from·to 를 확인하십시오")
             parts.append(_rect(x0, top, x1 - x0, height, fill=_LIGHT_SHADES[shade["shade"]], stroke="none", sw=0))
+        for at in row.get("bold", []):
+            bx = xpos(r, at, end=True)
+            borders.append(_seg((bx, top), (bx, top + height), sw=2.6))
         parts.extend(borders)
         parts.extend(labels)
+
+    for link in spec.get("links", []):
+        pts = []
+        for key in ("from", "to"):
+            end = link[key]
+            x0, x1 = cell_x[end["row"]][end["cell"]]
+            pts.append(({"start": x0, "mid": (x0 + x1) / 2, "end": x1}[end.get("edge", "mid")], end["row"]))
+        (xa, ra), (xb, rb) = pts
+        ya = tops[ra] + height if ra < rb else tops[ra]
+        yb = tops[rb] if ra < rb else tops[rb] + height
+        ya, yb = ya + (2 if ra < rb else -2), yb - (2 if ra < rb else -2)
+        if link.get("arrow"):
+            dx, dy = xb - xa, yb - ya
+            ln = math.hypot(dx, dy)
+            ux, uy = dx / ln, dy / ln
+            tip_x, tip_y = xb, yb
+            xb, yb = xb - ux * 7, yb - uy * 7
+            parts.append(f'<polygon points="{_n(tip_x)},{_n(tip_y)} {_n(xb - uy * 3.6)},{_n(yb + ux * 3.6)} '
+                         f'{_n(xb + uy * 3.6)},{_n(yb - ux * 3.6)}" fill="{INK}"/>')
+        if link.get("solid"):
+            parts.append(_seg((xa, ya), (xb, yb), sw=1.2))
+        else:
+            parts.append(_dashed_polyline([(xa, ya), (xb, yb)], "3.5 2.5", sw=1.0))
 
     for (r, side), items in outside.items():
         sign = -1 if side == "above" else 1
