@@ -2552,8 +2552,106 @@ def _pie_chart(spec: Mapping[str, Any]) -> str:
     return _svg(min(TABLE_VIEWBOX_MAX, 240), max(pad * 2 + r * 2, ly + 4), "".join(parts))
 
 
+# 엔진 5차 (D) 2026-12-09(초4 1-2-2): 교과서 꼴 각도기 — 안팎 두 줄 눈금(1도 금 · 10도 수) · 기준 변 왼/오른 ·
+# 두 변을 각도기 밖까지 · 중심 · 밑금 · 두 눈금 · 각 이름표. 이 키가 없으면 옛 바이트 그대로.
+PROTRACTOR_BOOK_KEYS = frozenset({"scales", "base", "extend", "labels", "width"})
+_PROT_LABEL_KEYS = ("center", "base", "inner", "outer", "angle")
+
+
+def _protractor_book(spec: Mapping[str, Any], deg: float) -> str:
+    scales = spec.get("scales", "double")
+    base = spec.get("base", "right")
+    extend = spec.get("extend", True)
+    labels = spec.get("labels", {})
+    width = spec.get("width", 480)
+    if scales not in ("single", "double") or base not in ("left", "right") or not isinstance(extend, bool):
+        raise ValueError("scales 는 single|double, base 는 left|right, extend 는 true|false 입니다")
+    if not isinstance(labels, Mapping) or set(labels) - set(_PROT_LABEL_KEYS):
+        raise ValueError(f"labels 의 키는 {', '.join(_PROT_LABEL_KEYS)} 입니다")
+    for k, v in labels.items():
+        if not isinstance(v, str) or not v or "$" in v or len(v) > 12:
+            raise ValueError(f"labels.{k} 는 12자 이하 글(수식 없이)입니다")
+    if scales == "single" and ("inner" in labels):
+        raise ValueError("labels.inner 는 scales:double 일 때만 씁니다")
+    if width not in (340, 480):
+        raise ValueError("width 는 340 또는 480 입니다")
+    r = 150.0 if width == 480 else 112.0
+    ext = r + 28 if extend else r
+    cx = width / 2
+    # 각의 두 변 — 기준 변은 밑금 위(오른쪽 θ=0 · 왼쪽 θ=180), 다른 변은 기준 변에서 deg 만큼 벌어진다.
+    th0 = 0.0 if base == "right" else 180.0
+    th1 = deg if base == "right" else 180.0 - deg
+    rise = ext * math.sin(math.radians(th1))
+    cy = 12 + max(r + 8, rise)
+    fs = 10.0 if width == 480 else 8.5
+
+    def at(theta: float, rad: float) -> tuple[float, float]:
+        a = math.radians(theta)
+        return cx + rad * math.cos(a), cy - rad * math.sin(a)
+
+    parts = [
+        f'<path d="M{_n(cx - r)} {_n(cy)} A{_n(r)} {_n(r)} 0 0 1 {_n(cx + r)} {_n(cy)} Z" '
+        f'fill="{FAINT}" stroke="{INK}" stroke-width="1.4"/>',
+    ]
+    for d in range(0, 181):
+        t = 10.0 if d % 10 == 0 else 6.5 if d % 5 == 0 else 3.5
+        parts.append(_line(at(d, r), at(d, r - t), sw=0.9 if d % 10 == 0 else 0.6))
+    out_r, in_r = r - 19, r - 38
+
+    def num_at(d: float, rad: float) -> tuple[float, float]:
+        # 0 · 180 끝의 수는 밑금에 앉지 않게 밑금 위로 올린다.
+        x, y = at(d, rad)
+        return x, min(y, cy - 8)
+
+    for d in range(0, 181, 10):
+        # 바깥쪽 줄은 왼쪽 끝 0 → 오른쪽 끝 180, 안쪽 줄은 오른쪽 끝 0 → 왼쪽 끝 180.
+        x, y = num_at(d, out_r)
+        parts.append(_text(x, y, str(180 - d), size=fs, weight="400"))
+        if scales == "double":
+            x, y = num_at(d, in_r)
+            parts.append(_text(x, y, str(d), size=fs * 0.9, weight="400"))
+    # 두 변 — 각도기 밖까지(extend) 굵게.
+    parts.append(_line((cx, cy), at(th0, ext), sw=1.8))
+    parts.append(_line((cx, cy), at(th1, ext), sw=1.8))
+    parts.append(f'<circle cx="{_n(cx)}" cy="{_n(cy)}" r="2.6" fill="{INK}"/>')
+    lf = 12.0
+    if "angle" in labels:
+        # 각 표시 호와 이름 — 두 변 사이 가운데, 중심 가까이.
+        lo, hi = min(th0, th1), max(th0, th1)
+        a0, a1 = math.radians(lo), math.radians(hi)
+        ar = 22.0
+        parts.append(f'<path d="M{_n(cx + ar * math.cos(a0))} {_n(cy - ar * math.sin(a0))} '
+                     f'A{_n(ar)} {_n(ar)} 0 0 0 {_n(cx + ar * math.cos(a1))} {_n(cy - ar * math.sin(a1))}" '
+                     f'fill="none" stroke="{INK}" stroke-width="1.1"/>')
+        x, y = at((lo + hi) / 2, 38)
+        parts.append(_text(x, y, labels["angle"], size=lf + 1, weight="700"))
+    bottom = cy + 6
+    if "center" in labels:
+        parts.append(_text(cx, cy + 16, labels["center"], size=lf, weight="400"))
+        bottom = cy + 24
+    if "base" in labels:
+        # 밑금 이름 — 기준 변이 없는 쪽의 밑금 아래(변 글과 안 겹치게).
+        bx = cx + (-1 if base == "right" else 1) * r * 0.55
+        parts.append(_text(bx, cy + 16, labels["base"], size=lf, weight="400"))
+        bottom = cy + 24
+    side = -1 if base == "right" else 1  # 이름표는 다른 변이 없는 쪽에
+    sx = cx + side * (r + 8)
+    anchor = "end" if side < 0 else "start"
+    # 눈금 이름표 — 글에서 테두리까지 가로 금, 거기서 두 수 사이 빈 자리로 줄 안까지 반지름 금.
+    for key, theta, stop in (("outer", 90 - side * 35, out_r + 1), ("inner", 90 - side * 55, in_r + 2)):
+        if key not in labels:
+            continue
+        rx, ry = at(theta, r)
+        parts.append(_line((sx, ry), (rx, ry), sw=0.8))
+        parts.append(_line((rx, ry), at(theta, stop), sw=0.8))
+        parts.append(_text(sx + side * 3, ry, labels[key], size=lf, weight="400", anchor=anchor))
+    return _svg(width, bottom + 6, "".join(parts))
+
+
 def _protractor(spec: Mapping[str, Any]) -> str:
     deg = _num(spec["deg"], "deg", 1, 179)
+    if PROTRACTOR_BOOK_KEYS & set(spec):
+        return _protractor_book(spec, deg)
     cx, cy, r = 110.0, 88.0, 72.0
     parts = [
         f'<path d="M{_n(cx - r)} {_n(cy)} A{_n(r)} {_n(r)} 0 0 1 {_n(cx + r)} {_n(cy)}" '
@@ -6505,6 +6603,8 @@ ADV_FIELDS: dict[str, frozenset[str]] = {
 ADV_OPTIONAL: dict[str, frozenset[str]] = {
     # `title` — 짝 공통 제목(엔진 5차 (M), 2026-12-09).
     "chartPair": frozenset({"title"}),
+    # 교과서 꼴 각도기 — 엔진 5차 (D) 2026-12-09(초4 1-2-2).
+    "protractor": frozenset({"scales", "base", "extend", "labels", "width"}),
     # faceLabels · marks · cells · cellSize — 엔진 4차(초5 2-5 전개도).
     "netCuboid": frozenset({"faceLabels", "marks", "cells", "cellSize"}),
     # depthScale · vertexLabels · shadeFaces · faceLabels · rightAngle — 엔진 4차(2026-12-09, 초5 2-5).
