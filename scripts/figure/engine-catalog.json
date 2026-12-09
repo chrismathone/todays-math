@@ -509,7 +509,7 @@
         "marks",
         "result"
       ],
-      "help": "세로셈. top · op · bottom(+ result · highlight) — 그뿐이면 옛 그림 그대로.\n\nheads:n(1~4) — 오른쪽부터 일 · 십 · 백 · 천 자리 머리.\nmarks:[{place, text?, box?, strike?}] — place 는 ones · tens · hundreds · thousands, 윗수 위에 강조색으로:\ntext 는 작은 받아올림 · 받은 수(배열이면 아래부터 쌓고 strike 면 마지막 것만 남기고 빗금),\nbox:true 는 빈 네모, strike:true 는 그 자리 윗수에 빗금. 답 칸은 result 가 없으면 빈 칸."
+      "help": "세로셈. top · op · bottom(+ result · highlight) — 그뿐이면 옛 그림 그대로.\n\nheads:n(1~4) — 오른쪽부터 일 · 십 · 백 · 천 자리 머리.\nmarks:[{place, text?, box?, strike?, tone?}] — place 는 ones · tens · hundreds · thousands, 윗수 위에 강조색으로.\ntone:\"gain\" 은 받은 양(«+10»)을 바뀐 숫자와 다른 색(강조 2) · 더 작은 글자로:\ntext 는 작은 받아올림 · 받은 수(배열이면 아래부터 쌓고 strike 면 마지막 것만 남기고 빗금),\nbox:true 는 빈 네모, strike:true 는 그 자리 윗수에 빗금. 답 칸은 result 가 없으면 빈 칸."
     },
     "longDivision": {
       "required": [

@@ -1309,7 +1309,10 @@ def _base10_place(spec: Mapping[str, Any]) -> str:
     pad, arrow_w = 8.0, 34.0
     # 위에서부터: 제목 · 화살표 라벨 · 자리 머리 · 화살표 띠 · 줄. 머리는 상자 바로 위에 붙는다.
     title_h = 20.0 if any(p["title"] for p in panels) else 0.0
-    label_h = 18.0 if ex and ex["label"] else 0.0
+    # 라벨과 자리 머리 사이에 한 줄을 비운다 — 붙어 있으면 «일 모형 … 개»가 «백 · 십 · 일»과 한 줄로
+    # 읽혔다(리드 1차 덧 ②, 칠판에서 더 심함). 라벨은 띠 위쪽에 두고 머리가 있을 때만 아래 16 을 비운다
+    # — 머리가 없으면 그 빈 줄이 라벨을 화살표에서 떼어 놓기만 한다(1-1-3 f1).
+    label_h = (18.0 + (16.0 if heads else 0.0)) if ex and ex["label"] else 0.0
     head_h = 18.0 if heads else 0.0
     ex_h = 16.0 if ex else 0.0
     top_h = pad + title_h + label_h + head_h + ex_h
@@ -1363,7 +1366,7 @@ def _base10_place(spec: Mapping[str, Any]) -> str:
         parts.append(_b10_arc(anchors0["from"], anchors0["to"], band_top + 3))
         if ex["label"]:
             mid_x = (anchors0["from"][0] + anchors0["to"][0]) / 2
-            parts.append(_text(mid_x, pad + title_h + label_h / 2, ex["label"], size=B10_LABEL))
+            parts.append(_text(mid_x, pad + title_h + 9, ex["label"], size=B10_LABEL))
     svg = _svg(ox - arrow_w + pad, bottom + pad - 6, "".join(parts))
     if max_w is not None and float(re.search(r'viewBox="0 0 ([\d.]+)', svg).group(1)) > max_w + 0.01:
         raise ValueError(f"수 모형이 maxWidth {max_w} 를 넘었습니다")
@@ -1379,12 +1382,22 @@ COL_PLACES = ("ones", "tens", "hundreds", "thousands")
 COL_HEAD = ("일", "십", "백", "천")
 
 
-def _col_mark_text(x: float, y: float, t: str) -> str:
+# 받은 양(«+10»)은 바뀐 숫자(빗금 위 «8»)와 **다른 색 · 더 작은 글자** — 1-1-3 f2 요청문.
+# 강조 2(FigureSpec v2 `emphasis:2` 와 같은 색) → 지면 `--tb-figure-emphasis-2`(책 풀이색 · 칠판 둘째 학생색).
+EMPH_2 = "#215e91"
+COL_MARK_TONES = ("change", "gain")
+
+
+def _col_mark_text(x: float, y: float, t: str, tone: str = "change") -> str:
     # 두 글자(«10»)는 한 칸(18)에 이웃 «10» 과 붙지 않게 한 단계 작게 — 1-1-4 f2 실측.
     size = 11 if len(t) == 1 else 10
-    return (f'<text x="{_n(x)}" y="{_n(y)}" fill="{EMPH}" font-size="{size}" '
+    if tone == "gain":
+        paint, level, size = EMPH_2, "2", min(size, 9 if len(t) >= 3 else 10)
+    else:
+        paint, level = EMPH, "1"
+    return (f'<text x="{_n(x)}" y="{_n(y)}" fill="{paint}" font-size="{size}" '
             f'font-family="Batang, serif" font-weight="700" text-anchor="middle" '
-            f'dominant-baseline="central" data-figure-emphasis="1">{_esc(t)}</text>')
+            f'dominant-baseline="central" data-figure-emphasis="{level}">{_esc(t)}</text>')
 
 
 def _col_strike(cx: float, cy: float, half_w: float, half_h: float) -> str:
@@ -1408,8 +1421,11 @@ def _column_op_marked(spec: Mapping[str, Any]) -> str:
     parsed = []
     used = set()
     for m in marks:
-        if not isinstance(m, Mapping) or set(m) - {"place", "text", "box", "strike"}:
-            raise ValueError("marks 항목은 {place, text?, box?, strike?} 객체여야 합니다")
+        if not isinstance(m, Mapping) or set(m) - {"place", "text", "box", "strike", "tone"}:
+            raise ValueError("marks 항목은 {place, text?, box?, strike?, tone?} 객체여야 합니다")
+        tone = m.get("tone", "change")
+        if tone not in COL_MARK_TONES:
+            raise ValueError("marks.tone 은 change(바뀐 숫자) · gain(받은 양) 중 하나입니다")
         place = m.get("place")
         if place not in COL_PLACES:
             raise ValueError("marks.place 는 ones · tens · hundreds · thousands 여야 합니다")
@@ -1419,8 +1435,8 @@ def _column_op_marked(spec: Mapping[str, Any]) -> str:
         used.add(place)
         text = m.get("text", [])
         text = [text] if isinstance(text, str) else text
-        if not isinstance(text, list) or not all(isinstance(t, str) and t.strip() and len(t) <= 2 for t in text):
-            raise ValueError("marks.text 는 두 글자 이하 글자 또는 그 배열이어야 합니다")
+        if not isinstance(text, list) or not all(isinstance(t, str) and t.strip() and len(t) <= 3 for t in text):
+            raise ValueError("marks.text 는 세 글자 이하 글자(«+10» 까지) 또는 그 배열이어야 합니다")
         box = m.get("box", False)
         strike = m.get("strike", False)
         if not isinstance(box, bool) or not isinstance(strike, bool):
@@ -1434,8 +1450,8 @@ def _column_op_marked(spec: Mapping[str, Any]) -> str:
             raise ValueError(f"빗금 칠 윗수 숫자가 {place} 자리에 없습니다")
         if not has_digit and idx >= heads:
             raise ValueError(f"{place} 자리에 숫자도 머리도 없습니다")
-        parsed.append((idx, text, box, strike))
-    levels = max([max(len(t), 1) for _i, t, _b, _s in parsed] or [0])
+        parsed.append((idx, text, box, strike, tone))
+    levels = max([max(len(t), 1) for _i, t, _b, _s, _tn in parsed] or [0])
     dw, dh = 18.0, 22.0
     box_pad = 12.0
     x0 = box_pad + 22
@@ -1480,7 +1496,7 @@ def _column_op_marked(spec: Mapping[str, Any]) -> str:
 
     y_digit = y_top + 8
     digits(top, y_digit, "t")
-    for idx, text, box, strike in parsed:
+    for idx, text, box, strike, tone in parsed:
         cx = slot_x(idx)
         if strike:
             parts.append(_col_strike(cx, y_digit, 5.5, 6.5))
@@ -1493,7 +1509,7 @@ def _column_op_marked(spec: Mapping[str, Any]) -> str:
             )
         for k, t in enumerate(text):
             ty = y_digit - 14 - 12 * k
-            parts.append(_col_mark_text(cx, ty, t))
+            parts.append(_col_mark_text(cx, ty, t, tone))
             if strike and k + 1 < len(text):
                 parts.append(_col_strike(cx, ty, 3.0 * len(t) + 1.5, 4.0))
     parts.append(_text(x0 - 12, y_top + dh + 8, op, size=15))
@@ -1666,7 +1682,8 @@ def _column_op(spec: Mapping[str, Any]) -> str:
     """세로셈. top · op · bottom(+ result · highlight) — 그뿐이면 옛 그림 그대로.
 
     heads:n(1~4) — 오른쪽부터 일 · 십 · 백 · 천 자리 머리.
-    marks:[{place, text?, box?, strike?}] — place 는 ones · tens · hundreds · thousands, 윗수 위에 강조색으로:
+    marks:[{place, text?, box?, strike?, tone?}] — place 는 ones · tens · hundreds · thousands, 윗수 위에 강조색으로.
+    tone:"gain" 은 받은 양(«+10»)을 바뀐 숫자와 다른 색(강조 2) · 더 작은 글자로:
     text 는 작은 받아올림 · 받은 수(배열이면 아래부터 쌓고 strike 면 마지막 것만 남기고 빗금),
     box:true 는 빈 네모, strike:true 는 그 자리 윗수에 빗금. 답 칸은 result 가 없으면 빈 칸.
     """
