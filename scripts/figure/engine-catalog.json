@@ -514,6 +514,7 @@
         "top"
       ],
       "optional": [
+        "grid",
         "heads",
         "highlight",
         "marks",
