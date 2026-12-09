@@ -115,3 +115,24 @@ describe("styleConceptFigureSvg — 채움 단계", () => {
     ).toEqual(["", "", "-2", "-3", "-3"]);
   });
 });
+
+// Batang 이 없는 기계(macOS)에서 lang=ko 의 serif 대체가 AppleMyungjo 로 가 한글 라벨의 글자 사이가
+// 벌어졌다(초6 1-4-4 «평균으로 한 시간에 간 거리» 폭 155.9 → 163.5, 2026-12-09 리드 지적).
+// 확정 글꼴 Batang 은 맨 앞 그대로 — 없을 때 나눔명조로 물러선다.
+describe("styleConceptFigureSvg — 그림 글자 글꼴 대체 차례", () => {
+  it("엔진의 Batang, serif 뒤에 나눔명조를 끼운다", () => {
+    const out = styleConceptFigureSvg(
+      svg('<text x="1" y="9" font-family="Batang, serif">가</text>'),
+    );
+    expect(out).toContain(
+      'font-family="Batang, Nanum Myeongjo, NanumMyeongjo, serif"',
+    );
+  });
+
+  it("다른 글꼴 값은 건드리지 않는다", () => {
+    const out = styleConceptFigureSvg(
+      svg('<text x="1" y="9" font-family="sans-serif">가</text>'),
+    );
+    expect(out).toContain('font-family="sans-serif"');
+  });
+});
