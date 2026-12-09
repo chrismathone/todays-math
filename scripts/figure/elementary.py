@@ -82,13 +82,16 @@ KIND_FIELDS: dict[str, frozenset[str]] = {
     "namedShapes": frozenset({"items"}),
 }
 OPTIONAL: dict[str, frozenset[str]] = {
-    "base10": frozenset({"equation"}),
+    # 자리 맞춤 · 묶어 바꾸기 · 두 장면(엔진 1차 2026-12-09). `align:"place"` 일 때만 —
+    # 없으면 옛 그림과 바이트가 같다(`test_elem_place_value.py` GOLDEN).
+    "base10": frozenset({"equation", "align", "heads", "title", "caption", "then", "exchange", "maxWidth"}),
     "markedShape": frozenset({"sides", "angles", "equal", "right", "diagonals"}),
     "lineRelation": frozenset({"labels", "distance", "marks", "perpCount"}),
     "tiling": frozenset({"pieceSide", "targetSide", "labels"}),
     "circleParts": frozenset({"radius", "diameter", "center", "show"}),
     "opBox": frozenset({"output"}),
-    "columnOp": frozenset({"result", "highlight"}),
+    # `heads`(자리 머리 칸 수) · `marks`(받아올림 · 빈 네모 · 받아내림 빗금) — 엔진 1차.
+    "columnOp": frozenset({"result", "highlight", "heads", "marks"}),
     "longDivision": frozenset({"highlightRemainders"}),
     "vesselRow": frozenset({"symbols", "label_metrics", "connector", "rimGuide"}),
     "ballBag": frozenset({"width"}),
@@ -819,9 +822,27 @@ def _one(x: float, y: float, cell: float = 2.2) -> str:
 
 
 def _base10(spec: Mapping[str, Any]) -> str:
+    """수 모형. rows:[{hundreds,tens,ones}] — 키가 그뿐이면 옛 그림(문제은행) 그대로.
+
+    align:"place" 를 주면 자리 맞춤 그림이 된다:
+    - 줄 사이 백 · 십 · 일(· 천)이 공통 열. heads:true 로 자리 머리. rows[].label(왼쪽) · note(오른쪽).
+    - rows[].thousands 천 모형(정육면체, 앞면 = 백 모형). 백이 6개 이상이면 «두 줄에 5개씩».
+    - rows[].new:{tens,ones,…} — 그 자리 마지막 n개는 새로 생긴 모형(옅은 채움 + 강조 테두리), 나머지는 흰 모형.
+    - exchange:{from,to,label?,rows?} — 이웃 자리 바꾸기. 위로(ones→tens)는 rows 의 낱개 10개를 고리로 묶고
+      첫 줄 to 칸에 점선 모형 1개, 아래로(tens→ones)는 첫 줄의 마지막 from 모형에서 점선 상자 속 10개로 화살표.
+    - title · caption(글자 또는 배열) · then:{rows,title?,caption?} — 같은 축척의 오른쪽 장면과 가운데 화살표.
+    - maxWidth(160~480) — 원고 size(240 · 340 · 480)에 맞춰 칸을 줄이고, 못 담으면 던진다.
+    """
+    if any(k in spec for k in B10_PLACE_KEYS):
+        if spec.get("align") != "place":
+            raise ValueError('heads · title · caption · then · exchange · maxWidth 는 align:"place" 와 함께 씁니다')
+        return _base10_place(spec)
     rows = spec["rows"]
     if not isinstance(rows, list) or not rows:
         raise ValueError("rows 는 비어 있지 않은 배열이어야 합니다")
+    for row in rows:
+        if isinstance(row, Mapping) and set(row) & (B10_ROW_KEYS - set(B10_ORDER[1:])):
+            raise ValueError('rows 의 thousands · label · note · new 는 align:"place" 와 함께 씁니다')
     cell = 2.4
     pad = 8
     row_h = cell * 10 + 12
@@ -862,6 +883,631 @@ def _base10(spec: Mapping[str, Any]) -> str:
         parts.append(_text(width / 2, y + 10, eq, size=14))
         y += 24
     return _svg(width + pad, y + pad, "".join(parts))
+
+
+# ── 수 모형 자리 맞춤 (`base10` + `align:"place"`) — 엔진 1차 2026-12-09 ────────────
+#
+# 초3 1-1 개념 원고의 그림 다섯 장이 옛 `base10` 으로는 안 됐다(문의 `e3/figures/1-1.md`):
+# 두 줄의 십 · 일 시작점이 서로 다르고(112 vs 82), 낱개 8개가 줄 테두리를 넘었다(91.2 > 88).
+# 옛 길은 **그대로 둔다** — 문제은행 SVG 가 그 길로 구워져 있다. 새 키는 이 함수만 탄다.
+#
+# - 열: 천 · 백 · 십 · 일을 **줄 사이 공통 열**에 둔다. 열 폭 = 그 열의 가장 넓은 줄.
+# - 띠: 백 모형이 5개를 넘으면 두 줄(«두 줄에 5개씩»). 띠 높이는 그림 전체가 같다.
+#   낱개는 5개씩 세로 묶음 — 묶음 높이 9칸 < 모형 길이 10칸이라 줄을 안 넘는다.
+# - 묶어 바꾸기(`exchange`): 위로(낱개 10 → 윗자리 1)는 고리 + 화살표 + 점선 모형,
+#   아래로(윗자리 1 → 낱개 10)는 화살표 + 점선 상자 속 10개. 화살표는 첫 줄 위로 굽는다.
+# - 두 장면(`then`): 같은 축척(칸 크기)으로 오른쪽 칸에, 가운데 화살표.
+# - 새로 생긴 모형(`rows[].new`)만 옅게 칠한다 — 그림에 `new` 가 있으면 나머지는 흰 모형.
+# - 점선은 조각선(`_dashed_polyline`) — `stroke-dasharray` 는 치수 판정기의 표식이다.
+B10_ORDER = ("thousands", "hundreds", "tens", "ones")
+B10_HEAD = {"thousands": "천", "hundreds": "백", "tens": "십", "ones": "일"}
+B10_ROW_KEYS = frozenset({"thousands", "hundreds", "tens", "ones", "label", "note", "new"})
+B10_PLACE_KEYS = frozenset({"align", "heads", "title", "caption", "then", "exchange", "maxWidth"})
+B10_THEN_KEYS = frozenset({"title", "rows", "caption"})
+B10_LABEL = 13.0
+EMPH = "#a4384b"  # FigureSpec v2 `emphasis:1` 과 같은 색 — 지면은 `--tb-figure-emphasis` 로 바뀐다.
+_CUBE_TOP = "#e8e8e3"
+# 새로 생긴 모형의 채움. 흰 모형과 엔진 PNG 에서도 갈리게 FAINT 보다 짙다 — 밝기 0.84 라
+# 지면 저장 단계(`conceptFigureSvg.lightFill`, 문턱 0.78)에서 `--tb-figure-fill` 로 바뀐다.
+B10_NEW_FILL = "#d6d6d0"
+_CUBE_SIDE = "#dadad4"
+
+
+def _b10_lines(text_or_list: Any, key: str) -> list[str]:
+    if text_or_list is None:
+        return []
+    items = [text_or_list] if isinstance(text_or_list, str) else text_or_list
+    if not isinstance(items, list) or not all(isinstance(t, str) and t.strip() for t in items):
+        raise ValueError(f"{key} 는 글자 또는 글자 배열이어야 합니다")
+    return list(items)
+
+
+def _b10_rows(rows: Any) -> list[dict[str, Any]]:
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("rows 는 비어 있지 않은 배열이어야 합니다")
+    out = []
+    for row in rows:
+        if not isinstance(row, Mapping):
+            raise ValueError("rows 항목은 객체여야 합니다")
+        extra = set(row) - B10_ROW_KEYS
+        if extra:
+            raise ValueError(f"rows 항목에 허용되지 않은 키: {', '.join(sorted(extra))}")
+        counts = {p: _count(row.get(p, 0)) for p in B10_ORDER}
+        if counts["thousands"] > 5:
+            raise ValueError("천 모형은 5개까지입니다")
+        new = row.get("new", {})
+        if not isinstance(new, Mapping) or set(new) - set(B10_ORDER[1:]):
+            raise ValueError("new 는 hundreds · tens · ones 개수 객체여야 합니다")
+        new_counts = {p: _count(new.get(p, 0)) for p in B10_ORDER}
+        for p in B10_ORDER:
+            if new_counts[p] > counts[p]:
+                raise ValueError(f"new.{p} 가 그 자리 모형 수보다 많습니다")
+        for key in ("label", "note"):
+            if key in row and not (isinstance(row[key], str) and row[key].strip()):
+                raise ValueError(f"rows[].{key} 는 비어 있지 않은 글자여야 합니다")
+        out.append({"counts": counts, "new": new_counts,
+                    "label": row.get("label"), "note": row.get("note")})
+    return out
+
+
+def _b10_groups(row: Mapping[str, Any], place: str) -> list[list[Any]]:
+    """한 줄 · 한 자리의 모형 무리: [개수, 모양]. 모양은 plain · new · dash · boxed."""
+    n, k = row["counts"][place], row["new"][place]
+    groups = [[n - k, "plain"], [k, "new"]] + row.get("extra", {}).get(place, [])
+    return [g for g in groups if g[0] > 0]
+
+
+def _b10_pack(place: str, groups: list[list[Any]], c: float, lines: int):
+    """무리를 칸 안에 놓는다. 돌려주는 것: ([(x, y, w, h, 무리 번호, 모양)], 폭). 원점은 칸 왼쪽 위."""
+    big = 10 * c
+    items: list[tuple[float, float, float, float, int, str]] = []
+    x = 0.0
+    for gi, (count, style) in enumerate(groups):
+        if place == "ones":
+            blocks = math.ceil(count / 5)
+            for b in range(blocks):
+                col, line = divmod(b, lines)
+                for j in range(min(5, count - b * 5)):
+                    items.append((x + col * 2 * c, line * (big + 4) + j * 2 * c, c, c, gi, style))
+            gw = (math.ceil(blocks / lines) - 1) * 2 * c + c
+        elif place == "thousands":
+            d = big * 0.5 * math.cos(math.radians(45))
+            band = lines * big + (lines - 1) * 4
+            top = max(0.0, (band - big - d) / 2)  # 띠 가운데 — 백 모형 두 줄 옆에서 위로 붙지 않게
+            for i in range(count):
+                items.append((x + i * (big + d + 6), top, big + d, big + d, gi, style))
+            gw = count * (big + d + 6) - 6
+        else:
+            w, pitch = (big, big + 5) if place == "hundreds" else (c, c + 3)
+            # 백은 «두 줄에 5개씩», 십은 10개 이상일 때만 5개씩 나눈다 — 십 6개가 3 · 3 으로
+            # 갈리면 «맨 오른쪽 십 모형»이 아랫줄로 가 화살표가 모형을 가로지른다(1-1-3 f1).
+            used = min(lines, math.ceil(count / 5)) if place == "hundreds" or count >= 10 else 1
+            per = math.ceil(count / used)
+            for i in range(count):
+                line, col = divmod(i, per)
+                items.append((x + col * pitch, line * (big + 4), w, big, gi, style))
+            gw = (per - 1) * pitch + w
+        x += gw + (6 if style == "boxed" or (gi + 1 < len(groups) and groups[gi + 1][1] == "boxed") else 4 * c / 2.4 + 2)
+    width = x - (4 * c / 2.4 + 2) if groups else 0.0
+    if groups and groups[-1][1] == "boxed":
+        width = x - 6
+    return items, max(width, 0.0)
+
+
+def _b10_cube(x: float, y: float, big: float) -> str:
+    from core.figure_solid import View
+
+    d = big * 0.5 * math.cos(math.radians(45))
+    view = View(0.5, 45, big, (x, y + big + d))
+
+    def face(pts, fill):
+        s = " ".join(f"{_n(px)},{_n(py)}" for px, py in (view(p) for p in pts))
+        return f'<polygon points="{s}" fill="{fill}" stroke="{INK}" stroke-width="1"/>'
+
+    parts = [
+        face([(0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1)], FAINT),
+        face([(0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1)], _CUBE_TOP),
+        face([(1, 0, 0), (1, 1, 0), (1, 1, 1), (1, 0, 1)], _CUBE_SIDE),
+    ]
+    for i in range(1, 10):
+        t = i / 10
+        segs = [((t, 0, 0), (t, 0, 1)), ((0, 0, t), (1, 0, t)),      # 앞면
+                ((t, 0, 1), (t, 1, 1)), ((1, 0, t), (1, 1, t))]      # 윗면 · 옆면의 깊이 방향 선
+        if i % 2 == 0:
+            # 깊이를 가르는 선은 둘에 하나 — 깊이가 앞면의 0.35 배라 열 줄이면 칠판에서 면이 뭉갰다(1-1-2 f3).
+            segs += [((0, t, 1), (1, t, 1)), ((1, t, 0), (1, t, 1))]
+        for a, b in segs:
+            (x1, y1), (x2, y2) = view(a), view(b)
+            parts.append(f'<line x1="{_n(x1)}" y1="{_n(y1)}" x2="{_n(x2)}" y2="{_n(y2)}" '
+                         f'stroke="{INK}" stroke-width="0.3"/>')
+    return "".join(parts)
+
+
+def _b10_dashed_rect(x: float, y: float, w: float, h: float, dash: str) -> str:
+    return _dashed_polyline([(x, y), (x + w, y), (x + w, y + h), (x, y + h), (x, y)], dash, sw=1.0)
+
+
+def _b10_module(place: str, x: float, y: float, c: float, style: str, plain_fill: str) -> str:
+    if place == "thousands":
+        return _b10_cube(x, y, 10 * c)
+    if style == "dash":
+        w, h = {"hundreds": (10 * c, 10 * c), "tens": (c, 10 * c), "ones": (c, c)}[place]
+        return _b10_dashed_rect(x, y, w, h, "2 1.6")
+    fill = B10_NEW_FILL if style == "new" else plain_fill
+    if style == "new":
+        # 새로 생긴 모형 — 옅은 채움 + **강조색 테두리**. 십 · 일 모형은 폭이 0.5mm 남짓이라
+        # 지면의 옅은 채움(18 %)만으로는 책 · 칠판 어디서도 안 갈렸다(1-1-4 f1 지면 실측).
+        # `<rect>` 는 강조 표지를 못 받으므로(sanitize_svg) 테두리는 `<path>` 로 낸다.
+        w, h = {"hundreds": (10 * c, 10 * c), "tens": (c, 10 * c), "ones": (c, c)}[place]
+        grid = ""
+        if place == "hundreds":
+            for i in range(1, 10):
+                dd = i * c
+                grid += (f'<line x1="{_n(x + dd)}" y1="{_n(y)}" x2="{_n(x + dd)}" y2="{_n(y + h)}" '
+                         f'stroke="{INK}" stroke-width="0.5"/>'
+                         f'<line x1="{_n(x)}" y1="{_n(y + dd)}" x2="{_n(x + w)}" y2="{_n(y + dd)}" '
+                         f'stroke="{INK}" stroke-width="0.5"/>')
+        return (f'<path d="M{_n(x)} {_n(y)} L{_n(x + w)} {_n(y)} L{_n(x + w)} {_n(y + h)} L{_n(x)} {_n(y + h)} Z" '
+                f'fill="{fill}" stroke="{EMPH}" stroke-width="1.1" data-figure-emphasis="1"/>' + grid)
+    if place == "hundreds":
+        s = c * 10
+        parts = [_rect(x, y, s, s, sw=1.1, fill=fill)]
+        for i in range(11):
+            dd = i * c
+            parts.append(f'<line x1="{_n(x + dd)}" y1="{_n(y)}" x2="{_n(x + dd)}" y2="{_n(y + s)}" '
+                         f'stroke="{INK}" stroke-width="0.5"/>')
+            parts.append(f'<line x1="{_n(x)}" y1="{_n(y + dd)}" x2="{_n(x + s)}" y2="{_n(y + dd)}" '
+                         f'stroke="{INK}" stroke-width="0.5"/>')
+        return "".join(parts)
+    if place == "tens":
+        return _rect(x, y, c, c * 10, sw=1.0, fill=fill)
+    return _rect(x, y, c, c, sw=0.9, fill=fill)
+
+
+def _union_outline(rects: list[tuple[float, float, float, float]]) -> list[list[tuple[float, float]]]:
+    """축에 나란한 직사각형들의 합집합 둘레(시계 방향 꼭짓점 목록들)."""
+    xs = sorted({v for r in rects for v in (r[0], r[2])})
+    ys = sorted({v for r in rects for v in (r[1], r[3])})
+
+    def covered(i: int, j: int) -> bool:
+        if i < 0 or j < 0 or i >= len(xs) - 1 or j >= len(ys) - 1:
+            return False
+        cx, cy = (xs[i] + xs[i + 1]) / 2, (ys[j] + ys[j + 1]) / 2
+        return any(r[0] <= cx <= r[2] and r[1] <= cy <= r[3] for r in rects)
+
+    edges: dict[tuple[float, float], tuple[float, float]] = {}
+    for i in range(len(xs) - 1):
+        for j in range(len(ys) - 1):
+            if not covered(i, j):
+                continue
+            x0, x1, y0, y1 = xs[i], xs[i + 1], ys[j], ys[j + 1]
+            if not covered(i, j - 1):
+                edges[(x0, y0)] = (x1, y0)
+            if not covered(i + 1, j):
+                edges[(x1, y0)] = (x1, y1)
+            if not covered(i, j + 1):
+                edges[(x1, y1)] = (x0, y1)
+            if not covered(i - 1, j):
+                edges[(x0, y1)] = (x0, y0)
+    loops = []
+    while edges:
+        start, nxt = next(iter(edges.items()))
+        pts = [start]
+        edges.pop(start)
+        while nxt != start:
+            pts.append(nxt)
+            nxt = edges.pop(nxt)
+        # 한 직선 위의 가운데 점을 걷는다.
+        clean = []
+        for k, p in enumerate(pts):
+            a, b = pts[k - 1], pts[(k + 1) % len(pts)]
+            if (a[0] == p[0] == b[0]) or (a[1] == p[1] == b[1]):
+                continue
+            clean.append(p)
+        loops.append(clean)
+    return loops
+
+
+def _rounded_path(pts: list[tuple[float, float]], r: float) -> str:
+    n = len(pts)
+    segs = []
+    for k in range(n):
+        p, a, b = pts[k], pts[k - 1], pts[(k + 1) % n]
+        la = math.hypot(a[0] - p[0], a[1] - p[1])
+        lb = math.hypot(b[0] - p[0], b[1] - p[1])
+        rr = min(r, la / 2, lb / 2)
+        p_in = (p[0] + (a[0] - p[0]) * rr / la, p[1] + (a[1] - p[1]) * rr / la)
+        p_out = (p[0] + (b[0] - p[0]) * rr / lb, p[1] + (b[1] - p[1]) * rr / lb)
+        segs.append((p_in, p, p_out))
+    d = f"M{_n(segs[0][2][0])} {_n(segs[0][2][1])}"
+    for k in range(1, n + 1):
+        p_in, p, p_out = segs[k % n]
+        d += f" L{_n(p_in[0])} {_n(p_in[1])} Q{_n(p[0])} {_n(p[1])} {_n(p_out[0])} {_n(p_out[1])}"
+    return d + " Z"
+
+
+def _b10_exchange(spec: Mapping[str, Any], rows: list[dict[str, Any]]) -> dict[str, Any] | None:
+    ex = spec.get("exchange")
+    if ex is None:
+        return None
+    if not isinstance(ex, Mapping) or set(ex) - {"from", "to", "label", "rows"}:
+        raise ValueError("exchange 는 {from, to, label?, rows?} 객체여야 합니다")
+    src, dst = ex.get("from"), ex.get("to")
+    if src not in B10_ORDER or dst not in B10_ORDER or abs(B10_ORDER.index(src) - B10_ORDER.index(dst)) != 1:
+        raise ValueError("exchange.from · to 는 이웃한 두 자리여야 합니다")
+    if "thousands" in (src, dst):
+        raise ValueError("exchange 는 백 · 십 · 일 사이만 그립니다 (천은 then 으로 두 장면)")
+    label = ex.get("label")
+    if label is not None and not (isinstance(label, str) and label.strip()):
+        raise ValueError("exchange.label 은 비어 있지 않은 글자여야 합니다")
+    up = B10_ORDER.index(dst) < B10_ORDER.index(src)
+    if up:
+        pick_rows = ex.get("rows", list(range(len(rows))))
+        if not isinstance(pick_rows, list) or not all(isinstance(i, int) and 0 <= i < len(rows) for i in pick_rows):
+            raise ValueError("exchange.rows 는 줄 번호 배열이어야 합니다")
+        if sum(rows[i]["counts"][src] - rows[i]["new"][src] for i in pick_rows) < 10:
+            raise ValueError("묶을 모형이 10개가 안 됩니다")
+        rows[0].setdefault("extra", {}).setdefault(dst, []).append([1, "dash"])
+    else:
+        if "rows" in ex:
+            raise ValueError("exchange.rows 는 묶어 올릴 때만 씁니다")
+        if rows[0]["counts"][src] < 1:
+            raise ValueError("첫 줄에 풀 모형이 없습니다")
+        rows[0].setdefault("extra", {}).setdefault(dst, []).append([10, "boxed"])
+        pick_rows = []
+    return {"from": src, "to": dst, "label": label, "up": up, "rows": pick_rows}
+
+
+def _b10_panel_layout(panel: dict[str, Any], c: float, lines: int, heads: bool, top_h: float):
+    """한 장면의 모양을 잰다. 원점 (0,0) 기준 조각들과 폭 · 줄 띠 위치를 돌려준다."""
+    rows = panel["rows"]
+    big = 10 * c
+    band = lines * big + (lines - 1) * 4
+    if any(r["counts"]["thousands"] for r in rows):
+        band = max(band, big * (1 + 0.5 * math.cos(math.radians(45))))
+    places = [p for p in B10_ORDER if any(_b10_groups(r, p) for r in rows)]
+    packs = {p: [_b10_pack(p, _b10_groups(r, p), c, lines) for r in rows] for p in places}
+    col_w = {p: max(w for _items, w in packs[p]) for p in places}
+    inner, gap = 6.0, 10.0
+    label_w = max([_label_w_max(r["label"], B10_LABEL) + 6 for r in rows if r["label"]] or [0.0])
+    note_w = max([_label_w_max(r["note"], B10_LABEL) + 6 for r in rows if r["note"]] or [0.0])
+    box_x = label_w
+    col_x, x = {}, box_x + inner
+    for p in places:
+        col_x[p] = x
+        x += col_w[p] + gap
+    box_w = x - gap + inner - box_x
+    row_h = band + 2 * inner
+    row_y = [top_h + i * (row_h + 8) for i in range(len(rows))]
+    width = box_x + box_w + note_w
+    return {"places": places, "packs": packs, "col_x": col_x, "col_w": col_w, "box_x": box_x,
+            "box_w": box_w, "row_y": row_y, "row_h": row_h, "inner": inner, "width": width,
+            "bottom": row_y[-1] + row_h}
+
+
+def _b10_draw_panel(panel, lay, c, ox, heads, ex, plain_fill, head_y):
+    parts: list[str] = []
+    rows = panel["rows"]
+    picked: list[tuple[int, float, float, float, float]] = []
+    anchors: dict[str, tuple[float, float]] = {}
+    for ri, row in enumerate(rows):
+        by = lay["row_y"][ri]
+        bx = ox + lay["box_x"]
+        parts.append(_rect(bx, by, lay["box_w"], lay["row_h"], rx=6, sw=1.2, fill=PAPER))
+        if row["label"]:
+            parts.append(_text(bx - 6, by + lay["row_h"] / 2, row["label"], size=B10_LABEL, anchor="end"))
+        if row["note"]:
+            parts.append(_text(bx + lay["box_w"] + 6, by + lay["row_h"] / 2, row["note"],
+                               size=B10_LABEL, anchor="start"))
+    for ri, row in enumerate(rows):
+        gy = lay["row_y"][ri] + lay["inner"]
+        for p in lay["places"]:
+            items, _w = lay["packs"][p][ri]
+            gx = ox + lay["col_x"][p]
+            groups = _b10_groups(row, p)
+            taken = 0
+            # 묶을 낱개는 **줄의 끝에서부터** 고른다 — 둘째 줄에서 한 개만 묶을 때
+            # 묶음 둘레에 안 묶인 이웃이 끼지 않는다(1-1-1 f1 첫 시안).
+            plain_items = [it for it in items if it[5] == "plain"]
+            if ex and ex["up"] and p == ex["from"] and ri in ex["rows"]:
+                for (x, y, w, h, _gi, _st) in reversed(plain_items):
+                    if len(picked) < 10:
+                        picked.append((ri, gx + x, gy + y, w, h))
+            for (x, y, w, h, gi, style) in items:
+                parts.append(_b10_module(p, gx + x, gy + y, c, style, plain_fill))
+                if ex and ri == 0 and p == ex["to"] and style == "dash":
+                    anchors["to"] = (gx + x + w / 2, gy + y)
+                if ex and not ex["up"] and ri == 0 and p == ex["from"] and style == "plain":
+                    anchors["from"] = (gx + x + w / 2, gy + y)  # 마지막 것이 남는다
+                taken += 1
+            for gi, (count, style) in enumerate(groups):
+                if style != "boxed":
+                    continue
+                mine = [it for it in items if it[4] == gi]
+                x0 = min(it[0] for it in mine) - 2.5
+                y0 = min(it[1] for it in mine) - 2.5
+                x1 = max(it[0] + it[2] for it in mine) + 2.5
+                y1 = max(it[1] + it[3] for it in mine) + 2.5
+                parts.append(_b10_dashed_rect(gx + x0, gy + y0, x1 - x0, y1 - y0, "3 2"))
+                anchors["to"] = (gx + (x0 + x1) / 2, gy + y0)
+    if ex and ex["up"]:
+        m = 1.6
+        rects = []
+        by_row: dict[int, dict[float, list]] = {}
+        for ri, x, y, w, h in picked:
+            by_row.setdefault(ri, {}).setdefault(x, []).append((x, y, w, h))
+        spans = []
+        for ri in sorted(by_row):
+            cols = by_row[ri]
+            row_rects = []
+            for x, cells in cols.items():
+                row_rects.append((x - m, min(cy for _x, cy, _w, _h in cells) - m,
+                                  x + cells[0][2] + m, max(cy + ch for _x, cy, _w, ch in cells) + m))
+            rects.extend(row_rects)
+            spans.append(row_rects)
+        for a, b in zip(spans, spans[1:]):
+            ax0, ax1 = min(r[0] for r in a), max(r[2] for r in a)
+            bx0, bx1 = min(r[0] for r in b), max(r[2] for r in b)
+            lo, hi = max(ax0, bx0), min(ax1, bx1)
+            if hi - lo < 2 * m:
+                lo, hi = b[0][0], b[0][2]
+            rects.append((lo, max(r[3] for r in a), hi, min(r[1] for r in b)))
+        loops = _union_outline(rects)
+        if len(loops) != 1:
+            raise ValueError("묶음 고리가 한 덩어리로 안 이어집니다")
+        parts.append(f'<path d="{_rounded_path(loops[0], 2.5)}" fill="none" stroke="{EMPH}" '
+                     f'stroke-width="1.3" data-figure-emphasis="1"/>')
+        first = spans[0]
+        anchors["from"] = ((min(r[0] for r in first) + max(r[2] for r in first)) / 2,
+                           min(r[1] for r in first))
+    if heads:
+        for p in lay["places"]:
+            parts.append(_text(ox + lay["col_x"][p] + lay["col_w"][p] / 2, head_y, B10_HEAD[p],
+                               size=B10_LABEL))
+    return parts, anchors
+
+
+def _b10_arc(a: tuple[float, float], b: tuple[float, float], apex_y: float) -> str:
+    (sx, sy), (tx, ty) = a, b
+    cy = (4 * apex_y - (sy + ty) / 2) / 3
+    tip = ty - 1
+    return (
+        f'<path d="M{_n(sx)} {_n(sy - 1)} C{_n(sx)} {_n(cy)} {_n(tx)} {_n(cy)} {_n(tx)} {_n(tip - 5)}" '
+        f'fill="none" stroke="{INK}" stroke-width="1.2"/>'
+        f'<polygon points="{_n(tx - 3.5)},{_n(tip - 6)} {_n(tx + 3.5)},{_n(tip - 6)} {_n(tx)},{_n(tip)}" '
+        f'fill="{INK}"/>'
+    )
+
+
+def _base10_place(spec: Mapping[str, Any]) -> str:
+    heads = spec.get("heads", False)
+    if not isinstance(heads, bool):
+        raise ValueError("heads 는 참 또는 거짓이어야 합니다")
+    if "equation" in spec:
+        raise ValueError('align:"place" 에서는 equation 대신 caption 을 씁니다')
+    panels = [{"title": spec.get("title"), "rows": _b10_rows(spec["rows"]),
+               "caption": _b10_lines(spec.get("caption"), "caption")}]
+    for key in ("title",):
+        if key in spec and not (isinstance(spec[key], str) and spec[key].strip()):
+            raise ValueError("title 은 비어 있지 않은 글자여야 합니다")
+    then = spec.get("then")
+    if then is not None:
+        if not isinstance(then, Mapping) or "rows" not in then or set(then) - B10_THEN_KEYS:
+            raise ValueError("then 은 {rows, title?, caption?} 객체여야 합니다")
+        if "title" in then and not (isinstance(then["title"], str) and then["title"].strip()):
+            raise ValueError("then.title 은 비어 있지 않은 글자여야 합니다")
+        panels.append({"title": then.get("title"), "rows": _b10_rows(then["rows"]),
+                       "caption": _b10_lines(then.get("caption"), "then.caption")})
+    ex = _b10_exchange(spec, panels[0]["rows"])
+    max_w = spec.get("maxWidth")
+    if max_w is not None and (isinstance(max_w, bool) or not isinstance(max_w, (int, float))
+                              or not 160 <= max_w <= TABLE_WIDE_VIEWBOX_MAX):
+        raise ValueError("maxWidth 는 160~480 사이 수여야 합니다")
+    any_new = any(r["new"][p] for pnl in panels for r in pnl["rows"] for p in B10_ORDER)
+    plain_fill = PAPER if any_new else FAINT
+    lines = max(max(1, math.ceil(r["counts"]["hundreds"] / 5)) for pnl in panels for r in pnl["rows"])
+    pad, arrow_w = 8.0, 34.0
+    # 위에서부터: 제목 · 화살표 라벨 · 자리 머리 · 화살표 띠 · 줄. 머리는 상자 바로 위에 붙는다.
+    title_h = 20.0 if any(p["title"] for p in panels) else 0.0
+    label_h = 18.0 if ex and ex["label"] else 0.0
+    head_h = 18.0 if heads else 0.0
+    ex_h = 16.0 if ex else 0.0
+    top_h = pad + title_h + label_h + head_h + ex_h
+
+    def measure(c: float):
+        lays = [_b10_panel_layout(p, c, lines, heads, top_h) for p in panels]
+        widths = []
+        for pnl, lay in zip(panels, lays):
+            texts = ([pnl["title"]] if pnl["title"] else []) + pnl["caption"]
+            tw = max([_label_w_max(t, B10_LABEL) for t in texts] or [0.0])
+            widths.append(max(lay["width"], tw))
+        if ex and ex["label"]:
+            widths[0] = max(widths[0], _label_w_max(ex["label"], B10_LABEL))
+        return lays, widths, pad * 2 + sum(widths) + arrow_w * (len(panels) - 1)
+
+    c = 2.4
+    lays, widths, total = measure(c)
+    if max_w is not None:
+        while total > max_w and c > 1.65:
+            c = round(c - 0.1, 2)
+            lays, widths, total = measure(c)
+        if total > max_w:
+            raise ValueError(f"수 모형이 maxWidth {max_w} 에 안 들어갑니다 (폭 {total:.0f})")
+    parts: list[str] = []
+    ox = pad
+    bottom = 0.0
+    anchors0: dict[str, tuple[float, float]] = {}
+    for k, (pnl, lay, w) in enumerate(zip(panels, lays, widths)):
+        shift = ox + (w - lay["width"]) / 2
+        box_mid = shift + lay["box_x"] + lay["box_w"] / 2
+        body, anchors = _b10_draw_panel(pnl, lay, c, shift, heads, ex if k == 0 else None,
+                                        plain_fill, pad + title_h + label_h + head_h / 2)
+        parts.extend(body)
+        if k == 0:
+            anchors0 = anchors
+        if pnl["title"]:
+            parts.append(_text(box_mid, pad + title_h / 2 - 2, pnl["title"], size=B10_LABEL))
+        y = lay["bottom"] + 6
+        for line in pnl["caption"]:
+            parts.append(_text(box_mid, y + 9, line, size=B10_LABEL))
+            y += 18
+        bottom = max(bottom, y)
+        if k + 1 < len(panels):
+            mid_y = (lay["row_y"][0] + lay["bottom"]) / 2
+            parts.append(_arrow_right(ox + w + 8, ox + w + arrow_w - 8, mid_y))
+        ox += w + arrow_w
+    if ex:
+        if "from" not in anchors0 or "to" not in anchors0:
+            raise ValueError("묶어 바꾸기의 화살표 자리를 못 찾았습니다")
+        band_top = pad + title_h + label_h + head_h
+        parts.append(_b10_arc(anchors0["from"], anchors0["to"], band_top + 3))
+        if ex["label"]:
+            mid_x = (anchors0["from"][0] + anchors0["to"][0]) / 2
+            parts.append(_text(mid_x, pad + title_h + label_h / 2, ex["label"], size=B10_LABEL))
+    svg = _svg(ox - arrow_w + pad, bottom + pad - 6, "".join(parts))
+    if max_w is not None and float(re.search(r'viewBox="0 0 ([\d.]+)', svg).group(1)) > max_w + 0.01:
+        raise ValueError(f"수 모형이 maxWidth {max_w} 를 넘었습니다")
+    return svg
+
+
+# ── 세로셈 자리 머리 · 받아올림 · 받아내림 (`columnOp` + heads/marks) — 엔진 1차 ──────
+#
+# 옛 `_column_op` 은 그대로 둔다(키가 없으면 그 함수). 여기서는 옛 배치를 위로 밀고
+# 머리 띠와 표시 띠만 더한다 — 칸 · 글자 크기 · 답 칸이 옛 그림과 같다.
+# 표시는 `data-figure-emphasis="1"` — 지면에서 강조색(책 주황 · 칠판 제목색)으로 바뀐다.
+COL_PLACES = ("ones", "tens", "hundreds", "thousands")
+COL_HEAD = ("일", "십", "백", "천")
+
+
+def _col_mark_text(x: float, y: float, t: str) -> str:
+    # 두 글자(«10»)는 한 칸(18)에 이웃 «10» 과 붙지 않게 한 단계 작게 — 1-1-4 f2 실측.
+    size = 11 if len(t) == 1 else 10
+    return (f'<text x="{_n(x)}" y="{_n(y)}" fill="{EMPH}" font-size="{size}" '
+            f'font-family="Batang, serif" font-weight="700" text-anchor="middle" '
+            f'dominant-baseline="central" data-figure-emphasis="1">{_esc(t)}</text>')
+
+
+def _col_strike(cx: float, cy: float, half_w: float, half_h: float) -> str:
+    return (f'<line x1="{_n(cx - half_w)}" y1="{_n(cy + half_h)}" x2="{_n(cx + half_w)}" '
+            f'y2="{_n(cy - half_h)}" stroke="{EMPH}" stroke-width="1.2" data-figure-emphasis="1"/>')
+
+
+def _column_op_marked(spec: Mapping[str, Any]) -> str:
+    top, bottom = str(spec["top"]), str(spec["bottom"])
+    op = str(spec["op"])
+    result = spec.get("result")
+    result_s = None if result is None else str(result)
+    hi = spec.get("highlight")
+    slots = 4
+    heads = spec.get("heads", 0)
+    if isinstance(heads, bool) or not isinstance(heads, int) or not 0 <= heads <= slots:
+        raise ValueError("heads 는 0~4 정수(오른쪽부터 일 · 십 · 백 · 천)여야 합니다")
+    marks = spec.get("marks", [])
+    if not isinstance(marks, list):
+        raise ValueError("marks 는 배열이어야 합니다")
+    parsed = []
+    used = set()
+    for m in marks:
+        if not isinstance(m, Mapping) or set(m) - {"place", "text", "box", "strike"}:
+            raise ValueError("marks 항목은 {place, text?, box?, strike?} 객체여야 합니다")
+        place = m.get("place")
+        if place not in COL_PLACES:
+            raise ValueError("marks.place 는 ones · tens · hundreds · thousands 여야 합니다")
+        idx = COL_PLACES.index(place)
+        if place in used:
+            raise ValueError(f"marks 에 {place} 가 두 번 나옵니다")
+        used.add(place)
+        text = m.get("text", [])
+        text = [text] if isinstance(text, str) else text
+        if not isinstance(text, list) or not all(isinstance(t, str) and t.strip() and len(t) <= 2 for t in text):
+            raise ValueError("marks.text 는 두 글자 이하 글자 또는 그 배열이어야 합니다")
+        box = m.get("box", False)
+        strike = m.get("strike", False)
+        if not isinstance(box, bool) or not isinstance(strike, bool):
+            raise ValueError("marks.box · strike 는 참 또는 거짓이어야 합니다")
+        if box and text:
+            raise ValueError("marks 의 box 와 text 는 함께 쓰지 않습니다")
+        if not box and not text and not strike:
+            raise ValueError("marks 항목에 표시할 것이 없습니다")
+        has_digit = idx < len(top) and top[len(top) - 1 - idx] != " "
+        if strike and not has_digit:
+            raise ValueError(f"빗금 칠 윗수 숫자가 {place} 자리에 없습니다")
+        if not has_digit and idx >= heads:
+            raise ValueError(f"{place} 자리에 숫자도 머리도 없습니다")
+        parsed.append((idx, text, box, strike))
+    levels = max([max(len(t), 1) for _i, t, _b, _s in parsed] or [0])
+    dw, dh = 18.0, 22.0
+    box_pad = 12.0
+    x0 = box_pad + 22
+    head_h = 18.0 if heads else 0.0
+    mark_h = levels * 12.0 + (2.0 if levels else 0.0)
+    off = head_h + mark_h
+    y_top = box_pad + 8 + off
+    inner_w = x0 + slots * dw + 10
+    inner_h = box_pad * 2 + dh * 3 + 16 + off
+    parts = [_rect(6, 6, inner_w - 12, inner_h - 12, rx=6, sw=1.2)]
+
+    def slot_x(idx: int) -> float:
+        return x0 + (slots - 1 - idx) * dw + dw / 2
+
+    if heads:
+        hy = box_pad + 8
+        for idx in range(heads):
+            parts.append(_text(slot_x(idx), hy, COL_HEAD[idx], size=12))
+        parts.append(
+            f'<line x1="{_n(x0 + (slots - heads) * dw)}" y1="{_n(hy + 9)}" x2="{_n(x0 + slots * dw)}" '
+            f'y2="{_n(hy + 9)}" stroke="{INK}" stroke-width="0.6"/>'
+        )
+
+    def digits(s: str, y: float, key: str) -> None:
+        raw = s
+        s = s.rjust(slots)
+        shift = slots - len(raw)
+        for i, ch in enumerate(s):
+            if ch == " ":
+                continue
+            cx = x0 + i * dw + dw / 2
+            if hi == f"{key}{i - shift}":
+                bs = 15.0
+                parts.append(
+                    _rect(cx - bs / 2, y - bs / 2, bs, bs, rx=1.5, sw=1.1, stroke="#b45a55")
+                )
+            parts.append(
+                f'<text x="{_n(cx)}" y="{_n(y)}" fill="{INK}" font-size="15" '
+                f'font-family="Batang, serif" font-weight="700" text-anchor="middle" '
+                f'dominant-baseline="central">{_esc(ch)}</text>'
+            )
+
+    y_digit = y_top + 8
+    digits(top, y_digit, "t")
+    for idx, text, box, strike in parsed:
+        cx = slot_x(idx)
+        if strike:
+            parts.append(_col_strike(cx, y_digit, 5.5, 6.5))
+        if box:
+            s, by = 9.0, y_digit - 15
+            parts.append(
+                f'<path d="M{_n(cx - s / 2)} {_n(by - s / 2)} L{_n(cx + s / 2)} {_n(by - s / 2)} '
+                f'L{_n(cx + s / 2)} {_n(by + s / 2)} L{_n(cx - s / 2)} {_n(by + s / 2)} Z" '
+                f'fill="none" stroke="{EMPH}" stroke-width="1.1" data-figure-emphasis="1"/>'
+            )
+        for k, t in enumerate(text):
+            ty = y_digit - 14 - 12 * k
+            parts.append(_col_mark_text(cx, ty, t))
+            if strike and k + 1 < len(text):
+                parts.append(_col_strike(cx, ty, 3.0 * len(t) + 1.5, 4.0))
+    parts.append(_text(x0 - 12, y_top + dh + 8, op, size=15))
+    digits(bottom, y_top + dh + 8, "b")
+    y_line = y_top + dh * 2 + 2
+    parts.append(
+        f'<line x1="{_n(x0 - 16)}" y1="{_n(y_line)}" x2="{_n(x0 + slots * dw)}" '
+        f'y2="{_n(y_line)}" stroke="{INK}" stroke-width="1.3"/>'
+    )
+    if result_s:
+        digits(result_s, y_line + 16, "r")
+    else:
+        parts.append(_rect(x0, y_line + 6, slots * dw, 18, rx=2, sw=1.1))
+    return _svg(inner_w, inner_h, "".join(parts))
 
 
 def _op_box(spec: Mapping[str, Any]) -> str:
@@ -1017,6 +1663,15 @@ def _box_chain(spec: Mapping[str, Any]) -> str:
 
 
 def _column_op(spec: Mapping[str, Any]) -> str:
+    """세로셈. top · op · bottom(+ result · highlight) — 그뿐이면 옛 그림 그대로.
+
+    heads:n(1~4) — 오른쪽부터 일 · 십 · 백 · 천 자리 머리.
+    marks:[{place, text?, box?, strike?}] — place 는 ones · tens · hundreds · thousands, 윗수 위에 강조색으로:
+    text 는 작은 받아올림 · 받은 수(배열이면 아래부터 쌓고 strike 면 마지막 것만 남기고 빗금),
+    box:true 는 빈 네모, strike:true 는 그 자리 윗수에 빗금. 답 칸은 result 가 없으면 빈 칸.
+    """
+    if "heads" in spec or "marks" in spec:
+        return _column_op_marked(spec)
     top, bottom = str(spec["top"]), str(spec["bottom"])
     op = str(spec["op"])
     result = spec.get("result")

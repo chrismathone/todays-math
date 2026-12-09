@@ -444,6 +444,14 @@ export const TRIAGE: Record<string, TriageEntry> = {
     codex:
       "내부→실물: 조판 복구는 내부 관문이지만 학생용·답지·펼침면의 실제 스캔이 별도 조건이고 원장도 휴대폰을 미검으로 남겼다.",
   },
+  "elem-place-value-marks-20261209": {
+    verdict: "실물",
+    sheet: "textbook",
+    line: "수 모형 고리 · 새 모형 · 세로셈 빗금과 작은 수가 종이에서 갈린다",
+    prep: "초3 1-1 그림 9장이 든 교재를 개념서 · 칠판 · 흑백으로 출력",
+    how: "내부는 끝냈다 — `scripts/figure/test_elem_place_value.py`(옛 spec 바이트 같음 · 공통 열 · 줄 안 낱개 · 고리 하나 · 점선은 조각선) · `src/__tests__/unit/figurePlaceValueMarks.test.ts`(저장 단계에서 강조 · 채움이 지면 변수로 바뀌고 엔진 색이 남지 않음) · 엔진/지면 PNG(e3/figures/engine-preview 의 *.engine.png · *.book.png · *.board.png). 종이에서만 볼 것: 0.5mm 남짓한 일 모형과 강조색이 흑백 인쇄에서 갈리는지.",
+    hold: "원고에 spec 이 들어간 뒤 textbook-concept-figures-20261208 과 같은 출력본으로 본다.",
+  },
   "textbook-structure-edit-intro": {
     verdict: "내부",
     sheet: "textbook",
