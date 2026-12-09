@@ -17,7 +17,8 @@ async function styled(spec: Record<string, unknown>) {
   return styleConceptFigureSvg(result.svg);
 }
 
-const ENGINE_COLORS = /#a4384b|#d6d6d0|#f4f4f2|#e8e8e3|#dadad4|#111111/i;
+const ENGINE_COLORS =
+  /#a4384b|#215e91|#d6d6d0|#f4f4f2|#e8e8e3|#dadad4|#111111/i;
 
 describe("place-value figures on the textbook page", () => {
   it("turns the regroup loop and new-module outlines into the emphasis color", async () => {
@@ -96,6 +97,24 @@ describe("place-value figures on the textbook page", () => {
       /data-figure-emphasis="1"[^>]*color="var\(--tb-figure-emphasis\)"/,
     );
     expect(borrow).not.toMatch(ENGINE_COLORS);
+
+    const gain = await styled({
+      kind: "columnOp",
+      top: "925",
+      op: "−",
+      bottom: "372",
+      marks: [
+        { place: "hundreds", strike: true, text: "8" },
+        { place: "tens", text: "+10", tone: "gain" },
+      ],
+    });
+    expect(gain).toMatch(
+      /data-figure-emphasis="2"[^>]*color="var\(--tb-figure-emphasis-2\)"/,
+    );
+    expect(gain).toMatch(
+      /data-figure-emphasis="1"[^>]*color="var\(--tb-figure-emphasis\)"/,
+    );
+    expect(gain).not.toMatch(ENGINE_COLORS);
 
     const boxes = await styled({
       kind: "columnOp",
