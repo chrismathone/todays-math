@@ -503,6 +503,20 @@
       "tags": [
         "PNG"
       ]
+    },
+    {
+      "slug": "beaker-full",
+      "label": "물이 가득 찬 비커(눈금 없음)",
+      "file": "beaker-full.png",
+      "viewBox": [
+        66,
+        100
+      ],
+      "tags": [
+        "사물",
+        "들이",
+        "비커"
+      ]
     }
   ]
 }
