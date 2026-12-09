@@ -459,11 +459,11 @@ describe("TextbookStudioView", () => {
     );
     expect(paper).not.toHaveTextContent("11/12");
 
+    // 초안 보기를 걷은 뒤 메모 칸은 교사 편집 칸에 늘 있고, 지면에는 실리지 않는다.
     fireEvent.click(screen.getByRole("button", { name: "학생용" }));
-    expect(
-      screen.queryByRole("textbox", { name: "구획 정답 메모" }),
-    ).not.toBeInTheDocument();
-    expect(screen.queryByText("11/12")).not.toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "지면" })).not.toHaveTextContent(
+      "11/12",
+    );
 
     fireEvent.click(screen.getByRole("button", { name: "교사용" }));
     const teacherPaper = screen.getByRole("region", { name: "지면" });
@@ -471,9 +471,6 @@ describe("TextbookStudioView", () => {
     expect(teacherPaper).toHaveTextContent(
       "판본 원본이 없어 측정하지 않습니다.",
     );
-    expect(
-      screen.queryByRole("textbox", { name: "구획 정답 메모" }),
-    ).not.toBeInTheDocument();
   });
 
   it("gives a student audience no answer and no teacher preview switch", async () => {
