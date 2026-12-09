@@ -49,6 +49,7 @@ import {
 } from "./blocks/front";
 import { renderProblemHtml } from "./blocks/problem";
 import { renderRecallHtml } from "./blocks/recall";
+import { TEXTBOOK_SOLUTIONS_CSS } from "./solutionsCss";
 import { imageHtml, type RenderResources } from "./blocks/shared";
 import { textbookThemeAttributes, TEXTBOOK_THEME_CSS } from "./theme";
 
@@ -138,6 +139,7 @@ ${TEXTBOOK_CONCEPT_FORMAT_PALETTE}
 ${TEXTBOOK_LECTURE_CSS}
 ${TEXTBOOK_CONCEPT_BOOK_CSS}
 ${TEXTBOOK_CONCEPT_FIGURE_CSS}
+${TEXTBOOK_SOLUTIONS_CSS}
 .tb-cover-title:has(.tb-cover-teacher){position:relative}
 .tb-cover .tb-cover-teacher{position:absolute;top:100%;left:0;font-size:17pt!important;font-weight:700;line-height:1.15;margin:1mm 0 0!important}
 .tb-work-area:has(>.tb-teacher-answer),.tb-blank:has(>.tb-teacher-answer),.tb-problem-head:has(>.tb-teacher-answer){position:relative}
@@ -146,6 +148,22 @@ ${TEXTBOOK_CONCEPT_FIGURE_CSS}
 .tb-blank-keyword>.tb-teacher-answer{text-align:center;top:auto;bottom:.25mm;min-width:0}
 .tb-problem-head>.tb-teacher-answer{left:auto;text-align:right;max-width:48%}
 `;
+
+/** 실제 꼬리말과 별책의 참조가 같은 레이블을 읽는다. */
+export function textbookFooterLabel(
+  page: TextbookPage,
+  model: TextbookRenderModel,
+): string {
+  const section = model.sections.find(
+    (candidate) =>
+      candidate.unitKey === page.unitKey &&
+      candidate.sectionKey === page.sectionKey,
+  );
+  return section?.blocks.some((block) => block.semantic)
+    ? (model.variant === "answers" ? "A" : "") +
+        String(page.physicalPageIndex).padStart(3, "0")
+    : page.printedPageLabel;
+}
 
 export function renderPageHtml(
   page: TextbookPage,
@@ -246,9 +264,7 @@ export function renderPageHtml(
   const running = recovered
     ? `${esc(schoolLabel)} ${esc(model.config.displayCode)} <small> / ${esc(runningUnit)}</small>`
     : `${esc(model.config.displayCode)} · ${esc(model.title)}<small>${esc(page.unitTitle)}</small>`;
-  const footerNumber = recovered
-    ? `${model.variant === "answers" ? "A" : ""}${String(page.physicalPageIndex).padStart(3, "0")}`
-    : page.printedPageLabel;
+  const footerNumber = textbookFooterLabel(page, model);
   const placementHtml = (
     p: TextbookPage["blocks"][number],
     offsetX = 0,
