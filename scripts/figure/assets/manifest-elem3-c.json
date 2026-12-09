@@ -1,0 +1,496 @@
+{
+  "assets": [
+    {
+      "slug": "bowl",
+      "label": "둥근 그릇",
+      "file": "bowl.png",
+      "viewBox": [
+        120,
+        56
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "plate",
+      "label": "빈 접시",
+      "file": "plate.png",
+      "viewBox": [
+        100,
+        44
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "acorn",
+      "label": "도토리",
+      "file": "acorn.png",
+      "viewBox": [
+        32,
+        40
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "gonggi-stone",
+      "label": "공깃돌",
+      "file": "gonggi-stone.png",
+      "viewBox": [
+        24,
+        20
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "coin",
+      "label": "동전",
+      "file": "coin.png",
+      "viewBox": [
+        28,
+        16
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "pumpkin",
+      "label": "호박",
+      "file": "pumpkin.png",
+      "viewBox": [
+        100,
+        84
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "paper-cup",
+      "label": "종이컵(잘린 원뿔)",
+      "file": "paper-cup.png",
+      "viewBox": [
+        60,
+        72
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "pencil",
+      "label": "연필",
+      "file": "pencil.png",
+      "viewBox": [
+        14,
+        90
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "pencil-cup",
+      "label": "연필 통",
+      "file": "pencil-cup.png",
+      "viewBox": [
+        44,
+        50
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "crayon",
+      "label": "크레파스(눕힘 · 두 끝 = 양 끝)",
+      "file": "crayon.png",
+      "viewBox": [
+        160,
+        24
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "key",
+      "label": "열쇠(눕힘 · 두 끝 = 양 끝)",
+      "file": "key.png",
+      "viewBox": [
+        170,
+        44
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "nail",
+      "label": "못(눕힘 · 두 끝 = 양 끝)",
+      "file": "nail.png",
+      "viewBox": [
+        150,
+        16
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "compass",
+      "label": "컴퍼스(침 0.055 · 연필 0.941 · 아래 끝)",
+      "file": "compass.png",
+      "viewBox": [
+        120,
+        130
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "colored-pencil-box",
+      "label": "색연필 통(12자루)",
+      "file": "colored-pencil-box.png",
+      "viewBox": [
+        90,
+        70
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "paint-can",
+      "label": "페인트 통",
+      "file": "paint-can.png",
+      "viewBox": [
+        80,
+        96
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "vase-empty",
+      "label": "빈 꽃병",
+      "file": "vase-empty.png",
+      "viewBox": [
+        30,
+        60
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "vase-full",
+      "label": "물 가득 꽃병",
+      "file": "vase-full.png",
+      "viewBox": [
+        30,
+        60
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "vase-tilted",
+      "label": "기울인 빈 꽃병",
+      "file": "vase-tilted.png",
+      "viewBox": [
+        60,
+        61
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "pot-empty",
+      "label": "빈 냄비",
+      "file": "pot-empty.png",
+      "viewBox": [
+        112,
+        50
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "pot-full",
+      "label": "물 가득 냄비",
+      "file": "pot-full.png",
+      "viewBox": [
+        112,
+        50
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "bottle-empty",
+      "label": "빈 1 L 병",
+      "file": "bottle-empty.png",
+      "viewBox": [
+        43,
+        100
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "bottle-full",
+      "label": "물 가득 1 L 병",
+      "file": "bottle-full.png",
+      "viewBox": [
+        43,
+        100
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "water-bottle",
+      "label": "물병",
+      "file": "water-bottle.png",
+      "viewBox": [
+        40,
+        118
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "mug",
+      "label": "머그컵",
+      "file": "mug.png",
+      "viewBox": [
+        80,
+        74
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "desk-top",
+      "label": "책상(위에서)",
+      "file": "desk-top.png",
+      "viewBox": [
+        300,
+        82
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "school",
+      "label": "학교",
+      "file": "school.png",
+      "viewBox": [
+        110,
+        84
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "library",
+      "label": "도서관",
+      "file": "library.png",
+      "viewBox": [
+        100,
+        66
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "train-station",
+      "label": "기차역",
+      "file": "train-station.png",
+      "viewBox": [
+        120,
+        61
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "stake",
+      "label": "말뚝",
+      "file": "stake.png",
+      "viewBox": [
+        20,
+        69
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "beach-ball",
+      "label": "비치볼",
+      "file": "beach-ball.png",
+      "viewBox": [
+        60,
+        60
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "dumbbell",
+      "label": "아령",
+      "file": "dumbbell.png",
+      "viewBox": [
+        100,
+        39
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "baseball",
+      "label": "야구공",
+      "file": "baseball.png",
+      "viewBox": [
+        60,
+        60
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "paper-bundle",
+      "label": "끈으로 묶은 종이 더미",
+      "file": "paper-bundle.png",
+      "viewBox": [
+        100,
+        56
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "clay",
+      "label": "찰흙 덩어리",
+      "file": "clay.png",
+      "viewBox": [
+        100,
+        62
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "egg-tray",
+      "label": "빈 달걀판(10칸)",
+      "file": "egg-tray.png",
+      "viewBox": [
+        130,
+        41
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "egg-basket",
+      "label": "달걀 바구니",
+      "file": "egg-basket.png",
+      "viewBox": [
+        110,
+        88
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "cookie",
+      "label": "쿠키",
+      "file": "cookie.png",
+      "viewBox": [
+        40,
+        40
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "chocolate-bar",
+      "label": "판 초콜릿 한 칸",
+      "file": "chocolate-bar.png",
+      "viewBox": [
+        40,
+        40
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "colored-paper-box",
+      "label": "색종이 상자(꽉 참)",
+      "file": "colored-paper-box.png",
+      "viewBox": [
+        80,
+        43
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "storybook",
+      "label": "동화책",
+      "file": "storybook.png",
+      "viewBox": [
+        80,
+        40
+      ],
+      "tags": [
+        "PNG"
+      ]
+    },
+    {
+      "slug": "measuring-cup-full",
+      "label": "물 가득 계량컵(오른쪽 옆면 곧음 · 눈금 없음)",
+      "file": "measuring-cup-full.png",
+      "viewBox": [
+        90,
+        101
+      ],
+      "tags": [
+        "PNG"
+      ]
+    }
+  ]
+}
