@@ -1927,7 +1927,9 @@ def _long_division_frame(spec: Mapping[str, Any]) -> str:
     for i in frame.get("boxes", []):
         cx = first_x + i * step_x
         parts.append(_rect(cx - 6, 16, 12, 18, rx=1.5, sw=1.0, fill="#dddddd" if i in shade else PAPER))
-    row(divisor, left + step_x / 2, 55)
+    # 나누는 수는 한 수로 읽히게 숫자 사이를 좁힌다(나뉠 수의 자리 간격은 몫 칸과 맞춰야 해서 그대로).
+    for j, char in enumerate(divisor):
+        parts.append(_text(bracket_x - 13 - (len(divisor) - 1 - j) * 9.5, 55, char, size=16.8, weight="400"))
     row(dividend, first_x, 55)
     rows, row_y, gap = frame.get("rows", 0), 83, 27
     lo_x, hi_x = first_x - step_x / 2 - 9, rule_end + 7
