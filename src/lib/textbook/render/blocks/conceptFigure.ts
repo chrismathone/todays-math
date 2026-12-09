@@ -30,7 +30,6 @@ export function renderConceptFigureHtml(
 export const TEXTBOOK_CONCEPT_FIGURE_CSS = `
 .tb-concept-figure{margin:2mm auto 0;text-align:center;break-inside:avoid;--tb-figure-hatch:color-mix(in srgb,currentColor 24%,var(--tb-figure-halo));--tb-figure-muted:color-mix(in srgb,currentColor 70%,var(--tb-figure-halo));--tb-figure-ball-light:var(--tb-format-paper);--tb-figure-ball-dark:#111111}
 .tb-concept-figure>svg{display:block;margin:0 auto;max-width:100%;height:auto}
-.tb-concept-figure-board use{filter:invert(1) hue-rotate(180deg)}
 ${Object.entries(CONCEPT_FIGURE_WIDTH_UNITS)
   .map(
     ([size, units]) =>
