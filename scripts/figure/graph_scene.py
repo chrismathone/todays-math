@@ -220,6 +220,8 @@ def _graph_right_angle(mark, point, screen, inside):
 
 
 def render_graph(spec, *, frame=None):
+    from engine_path import ensure_on_path
+    ensure_on_path()  # 시험·판정기가 render_graph 를 바로 불러도 `core` 를 찾게 (engine_path.py 머리말)
     from core.figure_svg import line as engine_line, curve_path, txt
     from graph_native import NativeCurve, NATIVE_TYPES, SineCurve, band_boundaries, sample_screen
     fields = FIELDS
