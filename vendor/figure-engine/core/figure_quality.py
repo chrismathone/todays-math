@@ -91,12 +91,13 @@ _ALLOWED_TAGS = frozenset({
     "linearGradient",
     "radialGradient",
     "stop",
+    # PNG 에셋의 좁은 예외(리드 2026-12-09 ①) — 자리 · 주소는 _check_limits_and_shape 와 _png_asset_attr 가 좁힌다.
+    "image",
+    "use",
 })
 _BLOCKED_TAGS = frozenset({
     "script",
     "foreignobject",
-    "image",
-    "use",
     "style",
     "iframe",
     "object",
@@ -217,13 +218,19 @@ _TAG_ATTRS = {
     "linearGradient": frozenset({"id", "x1", "y1", "x2", "y2", "gradientUnits"}),
     "radialGradient": frozenset({"id", "cx", "cy", "r", "fx", "fy", "gradientUnits"}),
     "stop": frozenset({"offset", "stop-color", "stop-opacity"}),
+    "image": frozenset({"id", "width", "height", "preserveAspectRatio", "href"}),
+    "use": frozenset({"href"}),
 }
+# PNG 에셋: 주소는 base64 PNG 하나뿐, 쓰는 쪽은 #id 하나뿐. 길이 상한은 에셋 로더(96 KB → base64 128 K) 위에 여유.
+_PNG_DATA_RE = re.compile(r"^data:image/png;base64,[A-Za-z0-9+/]+={0,2}$")
+_PNG_DATA_MAX_CHARS = 140_000
+_USE_REF_RE = re.compile(r"^#([A-Za-z][\w.:-]*)$")
 _GRADIENT_TAGS = frozenset({"linearGradient", "radialGradient"})
 _PAINT_ATTRS = frozenset({"fill", "stroke"})
 _LOCAL_REF_RE = re.compile(r"^url\(\s*#([A-Za-z][\w.:-]*)\s*\)$")
 _ID_RE = re.compile(r"^[A-Za-z][\w.:-]*$")
 
-_CONTAINER_CHILDREN = (_ALLOWED_TAGS - {"svg", "tspan", "stop"}
+_CONTAINER_CHILDREN = (_ALLOWED_TAGS - {"svg", "tspan", "stop", "image"}
                        - _GRADIENT_TAGS)
 _TEXT_CHILDREN = frozenset({"tspan"})
 _DRAWABLE_TAGS = frozenset({
@@ -494,7 +501,21 @@ def _validate_font_family(value: str) -> None:
         raise SvgSecurityError("font-family contains control characters")
 
 
+def _png_asset_attr(tag: str, name: str, value: str) -> bool:
+    """image 의 href(base64 PNG) · use 의 href(#id) 면 검사해 True — 아니면 False(일반 규칙으로)."""
+    if name != "href" or tag not in {"image", "use"}:
+        return False
+    if tag == "image":
+        if len(value) > _PNG_DATA_MAX_CHARS or not _PNG_DATA_RE.match(value):
+            raise SvgSecurityError("image href must be a base64 PNG data URL")
+    elif not _USE_REF_RE.match(value):
+        raise SvgSecurityError("use href must be a local #id")
+    return True
+
+
 def _validate_attr(tag: str, name: str, value: str) -> None:
+    if _png_asset_attr(tag, name, value):
+        return
     if len(value) > (MAX_PATH_CHARS if name == "d" else MAX_ATTRIBUTE_CHARS):
         raise SvgSecurityError(f"attribute {name} is too long")
     lowered_name = name.lower()
@@ -659,8 +680,10 @@ def _check_limits_and_shape(root: ET.Element) -> None:
             raise SvgSecurityError(f"<{tag}> may only appear inside <defs>")
         if tag == "stop" and parent_tag not in _GRADIENT_TAGS:
             raise SvgSecurityError("<stop> may only appear inside a gradient")
-        if parent_tag == "defs" and tag not in _GRADIENT_TAGS:
-            raise SvgSecurityError(f"<defs> may only contain gradients, not <{tag}>")
+        if parent_tag == "defs" and tag not in _GRADIENT_TAGS | {"image"}:
+            raise SvgSecurityError(f"<defs> may only contain gradients or images, not <{tag}>")
+        if tag == "image" and (parent_tag != "defs" or not element.get("id")):
+            raise SvgSecurityError("<image> may only appear inside <defs> with an id")
         if parent_tag in _GRADIENT_TAGS and tag != "stop":
             raise SvgSecurityError(f"gradients may only contain <stop>, not <{tag}>")
         if parent_tag in {"text", "tspan"} and tag not in _TEXT_CHILDREN:
@@ -741,6 +764,12 @@ def sanitize_svg(svg: str) -> str:
     clean_root = rebuild(root, is_root=True)
     defined = {e.get("id") for e in clean_root.iter()
                if _local_tag(e.tag)[0] in _GRADIENT_TAGS and e.get("id")}
+    images = {e.get("id") for e in clean_root.iter() if _local_tag(e.tag)[0] == "image"}
+    for element in clean_root.iter():
+        if _local_tag(element.tag)[0] == "use":
+            ref = _USE_REF_RE.match(element.get("href") or "")
+            if not ref or ref.group(1) not in images:
+                raise SvgSecurityError("use must point at a PNG asset image in <defs>")
     for element in clean_root.iter():
         for attr in _PAINT_ATTRS:
             ref = _LOCAL_REF_RE.match((element.get(attr) or "").strip())

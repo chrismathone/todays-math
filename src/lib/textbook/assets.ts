@@ -112,6 +112,8 @@ export function assertSafeSvg(
   const ids = new Set<string>();
   if (inlineFigure) {
     tags.add("use");
+    // PNG 에셋(assetScene, 2026-12-09) — <defs> 안 id 가 있는 <image> 하나, 주소는 base64 PNG 만.
+    tags.add("image");
     attributes.delete("clip-path");
     attributes.delete("mask");
     for (const attribute of [
@@ -239,9 +241,16 @@ export function assertSafeSvg(
         if (!/^[A-Za-z][\w:.-]*$/.test(value) || ids.has(value))
           throw new Error("Invalid inline SVG id");
         ids.add(value);
-        if (name === "path" && stack.includes("defs")) glyphIds.add(value);
+        if ((name === "path" || name === "image") && stack.includes("defs"))
+          glyphIds.add(value);
       }
-      if (key === "href" || key === "xlink:href") {
+      if (name === "image" && key === "href") {
+        if (
+          !stack.includes("defs") ||
+          !/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(value)
+        )
+          throw new Error("External SVG resource");
+      } else if (key === "href" || key === "xlink:href") {
         if (name !== "use" || !/^#[A-Za-z][\w:.-]*$/.test(value))
           throw new Error("External SVG resource");
         references.push(value.slice(1));

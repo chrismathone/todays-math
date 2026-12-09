@@ -14,6 +14,10 @@ RPM 지면의 실물 맥락 그림(기차·터널·가로등·수조 …)은 순
   글자가 필요한 자리는 에셋이 아니라 **장면의 label** 로 얹는다(지면 글꼴과 한 벌).
 - 선화: stroke 는 잉크색 계열(#222~#555), fill 은 옅은 채움. 지면 인쇄에서 뭉개지지
   않아야 한다(가는 회색 금지 — §4-11 점격자 교훈의 반대 방향).
+- PNG 에셋(리드 2026-12-09 — 손 · 얼굴처럼 선화로 어색한 것은 Codex PNG, 배경 투명): manifest 의 file 이
+  .png 면 PNG 머리 · 96 KB 이하 · 화소 비율 = viewBox 비율(1%)을 확인하고, 장면 <defs> 에 base64 <image> 한 번 ·
+  놓을 때마다 <use href="#asset-…">. 정제기(core/figure_quality.py)의 좁은 예외가 이 꼴만 받는다.
+  칠판은 지면 CSS 가 use 의 밝기를 뒤집는다.
 - manifest.json: {"assets": [{"slug","label","file","viewBox":[w,h],"tags":[...]}]}
   슬러그는 kebab-case 영문. **로더가 manifest 에 없는 파일·규격 위반을 던진다.**
 
@@ -97,6 +101,9 @@ def _asset_body(slug: str) -> tuple[float, float, str]:
     path = os.path.join(ASSET_DIR, row["file"])
     if not os.path.exists(path):
         raise ValueError(f"에셋 파일이 없습니다: {row['file']}")
+    if row["file"].endswith(".png"):
+        _body_cache[slug] = _png_body(slug, path, row["viewBox"])
+        return _body_cache[slug]
     with open(path, encoding="utf-8") as f:
         svg = f.read()
     if _FORBIDDEN_RE.search(svg):
@@ -115,6 +122,31 @@ def _asset_body(slug: str) -> tuple[float, float, str]:
             raise ValueError(f"에셋 {slug} 에 허용 밖 태그: <{tag}>")
     _body_cache[slug] = (vb_w, vb_h, inner)
     return _body_cache[slug]
+
+
+# PNG 에셋(리드 2026-12-09 — 손 · 얼굴처럼 선화로 어색한 것은 Codex PNG, 배경 투명).
+# 장면 SVG 안에 data: 그림으로 한 번만 싣고(<defs>) 놓을 때마다 <use> 로 부른다 — 지면 SVG 상한 1 MiB.
+PNG_MAX_BYTES = 96 * 1024  # 장면 SVG 상한 512 KB(정제기) — PNG 셋까지 싣는다
+
+
+def _png_body(slug: str, path: str, view_box: list) -> tuple[float, float, str]:
+    import base64
+    import struct
+
+    with open(path, "rb") as f:
+        data = f.read()
+    if data[:8] != b"\x89PNG\r\n\x1a\n" or data[12:16] != b"IHDR":
+        raise ValueError(f"에셋 {slug} 는 PNG 가 아닙니다")
+    if len(data) > PNG_MAX_BYTES:
+        raise ValueError(f"에셋 {slug} PNG 가 {len(data) // 1024} KB 입니다 — {PNG_MAX_BYTES // 1024} KB 이하로")
+    pw, ph = struct.unpack(">II", data[16:24])
+    vb_w, vb_h = float(view_box[0]), float(view_box[1])
+    if abs(pw / ph - vb_w / vb_h) > 0.01 * (vb_w / vb_h):
+        raise ValueError(f"에셋 {slug} PNG 비율 {pw}x{ph} 이 manifest viewBox {view_box} 와 다릅니다")
+    ref = f"asset-{slug}"
+    image = (f'<image width="{_n(vb_w)}" height="{_n(vb_h)}" id="{ref}" preserveAspectRatio="none" '
+             f'href="data:image/png;base64,{base64.b64encode(data).decode()}"/>')
+    return (vb_w, vb_h, f"\0png:{ref}\0{image}")
 
 
 def list_assets() -> list[dict[str, Any]]:
@@ -175,6 +207,7 @@ def render_asset_scene(spec: Mapping[str, Any]) -> str:
         raise ValueError("canvas 는 40~480 x 30~360 안이어야 합니다")
 
     parts: list[str] = []
+    defs: dict[str, str] = {}
     # 엔진 5차(2026-12-09, 초3 2-3 · 2-4) — 묶음 상자는 에셋 **아래**에 깐다(바탕 채움이 에셋을 덮지 않게).
     for b, box in enumerate(spec.get("boxes") or []):
         if not isinstance(box, Mapping) or set(box) - {"x", "y", "w", "h", "rx", "dash", "fill"}:
@@ -210,6 +243,10 @@ def render_asset_scene(spec: Mapping[str, Any]) -> str:
             if not 0.15 <= o <= 1:
                 raise ValueError(f"items[{i}].opacity 는 0.15~1 입니다(흐리게 깔기)")
             op = f' opacity="{_n(o)}"'
+        if body.startswith("\0png:"):
+            ref, image = body[5:].split("\0", 1)
+            defs.setdefault(ref, image)
+            body = f'<use href="#{ref}"/>'
         parts.append(f'<g transform="{tf}"{op}>{body}</g>')
 
     for j, seg in enumerate(spec.get("segments") or []):
@@ -284,7 +321,8 @@ def render_asset_scene(spec: Mapping[str, Any]) -> str:
 
     return (
         f'<svg viewBox="0 0 {_n(cw)} {_n(ch)}" xmlns="http://www.w3.org/2000/svg">'
-        f'<rect width="{_n(cw)}" height="{_n(ch)}" fill="#fff"/>' + "".join(parts) + "</svg>"
+        + (f'<defs>{"".join(defs.values())}</defs>' if defs else "")
+        + f'<rect width="{_n(cw)}" height="{_n(ch)}" fill="#fff"/>' + "".join(parts) + "</svg>"
     )
 
 

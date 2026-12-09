@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { renderFigureSpec } from "@/lib/figure/renderFigureSpec";
 import {
   isSafeConceptFigureSvg,
+  scopeConceptFigureSvg,
   styleConceptFigureSvg,
 } from "@/lib/textbook/conceptFigureSvg";
 import { TEXTBOOK_CONCEPT_FIGURE_CSS } from "@/lib/textbook/render/blocks/conceptFigure";
@@ -193,5 +194,52 @@ describe("styleConceptFigureSvg — 종이색 바탕", () => {
         svg('<text x="1" y="1" data-figure-tone="paper">가</text>'),
       ),
     ).toBe(false);
+  });
+});
+
+// PNG 에셋(리드 2026-12-09) — assetScene 이 data: 그림을 <defs> 에 한 번 싣고 <use href="#…"> 로 부른다.
+describe("scopeConceptFigureSvg — PNG 에셋", () => {
+  const png = svg(
+    '<defs><image width="10" height="7" id="asset-hand" href="data:image/png;base64,iVBORw0KGgo="/></defs><use href="#asset-hand"/>',
+  );
+  it("data: 그림 주소는 그대로 두고 안쪽 #참조만 자리 이름을 붙인다", () => {
+    const out = scopeConceptFigureSvg(png, "p1", "그림");
+    expect(out).toContain('href="data:image/png;base64,iVBORw0KGgo="');
+    expect(out).toContain('id="tb-figure-p1-asset-hand"');
+    expect(out).toContain('<use href="#tb-figure-p1-asset-hand"/>');
+    expect(isSafeConceptFigureSvg(png)).toBe(true);
+  });
+  it("칠판에서는 PNG 그림의 밝기를 뒤집는다(검은 선이 칠판에 묻히지 않게)", () => {
+    expect(TEXTBOOK_CONCEPT_FIGURE_CSS).toMatch(
+      /\.tb-concept-figure-board use\{filter:invert\(1\) hue-rotate\(180deg\)\}/,
+    );
+  });
+});
+
+describe("isSafeConceptFigureSvg — PNG 에셋의 문", () => {
+  const wrap = (inner: string) =>
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50">${inner}</svg>`;
+  it("defs 밖의 image 는 막는다", () => {
+    expect(
+      isSafeConceptFigureSvg(
+        wrap(
+          '<image width="10" height="7" id="a" href="data:image/png;base64,iVBORw0KGgo="/>',
+        ),
+      ),
+    ).toBe(false);
+  });
+  it("PNG 가 아닌 data: · 바깥 주소는 막는다", () => {
+    for (const href of [
+      "data:image/svg+xml;base64,PHN2Zz4=",
+      "https://example.com/a.png",
+      "data:image/png;base64,ab cd",
+    ])
+      expect(
+        isSafeConceptFigureSvg(
+          wrap(
+            `<defs><image width="10" height="7" id="a" href="${href}"/></defs><use href="#a"/>`,
+          ),
+        ),
+      ).toBe(false);
   });
 });
