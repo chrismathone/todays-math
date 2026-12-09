@@ -211,6 +211,10 @@ export type BookSummary = {
   /** 목록 한 줄의 범위 · 분량 · 만든 때(2026-12-04 — 같은 제목의 교재를 가른다). 모르면 없다 */
   overview?: BookOverview | null;
   createdAt?: string;
+  /** 만든 사람 — 지점에 공유된 교재가 섞이므로 목록에 보인다(2026-12-09) */
+  ownerName?: string;
+  /** 지우기는 주인만 */
+  isOwner?: boolean;
 };
 
 export type BookOverview = {
@@ -222,6 +226,8 @@ export type BookOverview = {
   sectionUnitCount: number;
   problemCount: number;
   sectionCount: number;
+  mode?: "integrated" | "concept" | "practice" | null;
+  pageTarget?: number | null;
 };
 
 export type StudioIssue = {

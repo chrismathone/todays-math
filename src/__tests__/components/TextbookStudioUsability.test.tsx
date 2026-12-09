@@ -199,6 +199,7 @@ function api(overrides: Partial<TextbookStudioApi> = {}): TextbookStudioApi {
     saveSection: unused,
     patchEdition: unused,
     deleteSection: unused,
+    deleteBook: unused,
     captureItems: unused,
     diffItem: unused,
     recaptureItem: unused,
@@ -1474,23 +1475,28 @@ describe("T03 — 승인한 이동이 같은 이동을 다시 물어 올 때 (�
   });
 });
 
-describe("만든 교재 목록 — 같은 제목을 가르는 한 줄 (2026-12-04)", () => {
-  it("범위 · 분량 · 만든 때 · 상태를 칸으로 보여 준다", async () => {
-    const listed = {
-      ...book,
-      title: "중2 1학기 자동 교재",
-      createdAt: "2026-12-04T10:50:41.819Z",
-      overview: {
-        schoolLevel: "middle",
-        grade: 2,
-        semester: 1,
-        firstSection: "유리수와 소수",
-        lastSection: "다항식의 곱셈과 나눗셈",
-        sectionUnitCount: 8,
-        problemCount: 64,
-        sectionCount: 101,
-      },
-    };
+describe("만든 교재 목록 — 같은 제목을 가르는 한 줄 (2026-12-04 · 2026-12-09)", () => {
+  const listed = {
+    ...book,
+    title: "중2 1학기 자동 교재",
+    createdAt: "2026-12-04T10:50:41.819Z",
+    ownerName: "박원장",
+    isOwner: true,
+    overview: {
+      schoolLevel: "middle",
+      grade: 2,
+      semester: 1,
+      firstSection: "유리수와 소수",
+      lastSection: "다항식의 곱셈과 나눗셈",
+      sectionUnitCount: 8,
+      problemCount: 64,
+      sectionCount: 101,
+      mode: "integrated" as const,
+      pageTarget: 48,
+    },
+  };
+
+  it("범위 · 구성 · 쪽수 · 만든 사람 · 만든 때를 칸으로 보여 주고 분량 · 상태는 없다", async () => {
     render(
       <TextbookStudioView
         api={api({ listBooks: vi.fn(async () => [listed]) })}
@@ -1502,9 +1508,65 @@ describe("만든 교재 목록 — 같은 제목을 가르는 한 줄 (2026-12-0
     expect(row).toHaveTextContent("중2 1학기");
     expect(row).toHaveTextContent("유리수와 소수 ~ 다항식의 곱셈과 나눗셈");
     expect(row).toHaveTextContent("소단원 8개");
-    expect(row).toHaveTextContent("64문제 · 101구획");
+    expect(row).toHaveTextContent("통합");
+    expect(row).toHaveTextContent("48쪽");
+    expect(row).toHaveTextContent("박원장");
     expect(row).toHaveTextContent("12월 4일 19:50");
-    expect(row).toHaveTextContent("초안");
+    expect(row).not.toHaveTextContent("101구획");
+    expect(row).not.toHaveTextContent("초안");
+    expect(
+      within(table).queryByRole("columnheader", { name: "상태" }),
+    ).toBeNull();
+    expect(
+      within(table).queryByRole("columnheader", { name: "분량" }),
+    ).toBeNull();
     expect(within(row).getByRole("button", { name: "열기" })).toBeEnabled();
+  });
+
+  it("삭제 — 확인을 받고 지운 뒤 목록에서 뺀다 · 남의 교재에는 단추가 없다", async () => {
+    const other = {
+      ...listed,
+      bookId: "other-book",
+      title: "공유 교재",
+      isOwner: false,
+      ownerName: "김강사",
+    };
+    const deleteBook = vi.fn(async () => undefined);
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+    render(
+      <TextbookStudioView
+        api={api({ listBooks: vi.fn(async () => [listed, other]), deleteBook })}
+      />,
+    );
+    const table = await screen.findByRole("table", { name: "만든 교재" });
+    expect(
+      within(table).queryByRole("button", { name: "공유 교재 삭제" }),
+    ).toBeNull();
+    fireEvent.click(
+      within(table).getByRole("button", { name: "중2 1학기 자동 교재 삭제" }),
+    );
+    expect(confirm).toHaveBeenCalledOnce();
+    await waitFor(() => expect(deleteBook).toHaveBeenCalledWith(listed.bookId));
+    await waitFor(() =>
+      expect(within(table).queryByText("중2 1학기 자동 교재")).toBeNull(),
+    );
+    expect(within(table).getByText("공유 교재")).toBeInTheDocument();
+    confirm.mockRestore();
+  });
+
+  it("삭제 — 확인을 거절하면 보내지 않는다", async () => {
+    const deleteBook = vi.fn(async () => undefined);
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    render(
+      <TextbookStudioView
+        api={api({ listBooks: vi.fn(async () => [listed]), deleteBook })}
+      />,
+    );
+    const table = await screen.findByRole("table", { name: "만든 교재" });
+    fireEvent.click(
+      within(table).getByRole("button", { name: "중2 1학기 자동 교재 삭제" }),
+    );
+    expect(deleteBook).not.toHaveBeenCalled();
+    confirm.mockRestore();
   });
 });

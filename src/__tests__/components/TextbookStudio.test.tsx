@@ -153,6 +153,7 @@ function api(overrides: Partial<TextbookStudioApi> = {}): TextbookStudioApi {
   });
   return {
     listBooks: vi.fn(async () => [book]),
+    deleteBook: vi.fn(async () => undefined),
     createBook: unused,
     openEdition: vi.fn(async () => edition),
     createEdition: unused,

@@ -1,14 +1,16 @@
 /**
- * PATCH /api/textbook/books/{bookId} — 목록 제목 · 공유 · 보관. 주인만.
+ * PATCH  /api/textbook/books/{bookId} — 목록 제목 · 공유 · 보관. 주인만.
+ * DELETE /api/textbook/books/{bookId} — 초안뿐인 교재 지우기. 주인만(2026-12-09).
  */
 import {
   textbookBookSummarySchema,
   textbookUpdateBookSchema,
 } from "@/contracts/textbook.contract";
 import { withErrorLog } from "@/lib/errorLog/withErrorLog";
-import { updateBook } from "@/lib/textbook/server/books";
+import { deleteBook, updateBook } from "@/lib/textbook/server/books";
 import {
   data,
+  plain,
   readBody,
   requestKeyOf,
   textbookRoute,
@@ -31,5 +33,15 @@ export const PATCH = withErrorLog(
         body,
       );
       return data(textbookBookSummarySchema, book);
+    }),
+);
+
+export const DELETE = withErrorLog(
+  "/api/textbook/books/[bookId]",
+  (request: Request, context: Context) =>
+    textbookRoute(request, async ({ actor, db }) => {
+      const bookId = uuidParam((await context.params).bookId, "교재");
+      await deleteBook(db, actor, bookId);
+      return plain({ bookId, deleted: true });
     }),
 );

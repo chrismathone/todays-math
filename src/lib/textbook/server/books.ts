@@ -26,7 +26,13 @@ import { remapSemanticRefs } from "../semanticRefs";
 import { getEditionDetail } from "./editions";
 import { conflict, invalid, notFound } from "./errors";
 import { type RequestKey, runOnce } from "./requests";
-import { type TextbookDb, type TextbookSql, SQL_NOW, isoColumn } from "./sql";
+import {
+  type TextbookDb,
+  type TextbookSql,
+  SQL_NOW,
+  isoColumn,
+  sqlState,
+} from "./sql";
 
 /** 초안이 처음 갖는 렌더러 · 템플릿 판 — 발행 예약 때 실제 조판기의 판으로 다시 적는다 */
 export const DRAFT_RENDERER_VERSION = "injaewon.textbook.renderer.v1";
@@ -41,11 +47,14 @@ const BOOK_SUMMARY_SQL = `
            ORDER BY p."ordinal" DESC LIMIT 1) AS "latestPublishedEditionId",
          t."school_level" AS "schoolLevel", t."grade" AS "grade", t."semester" AS "semester",
          ae."id" AS "overviewEditionId", ae."outline" AS "outline",
+         ae."config"->>'mode' AS "mode",
+         CASE WHEN jsonb_typeof(ae."config"->'pageBudget'->'target') = 'number'
+              THEN (ae."config"->'pageBudget'->>'target')::int END AS "pageTarget",
          (SELECT count(*)::int FROM "textbook_section" s WHERE s."edition_id" = ae."id") AS "sectionCount",
          (SELECT count(*)::int FROM "textbook_item" i WHERE i."edition_id" = ae."id") AS "problemCount"
     FROM "textbook" t JOIN "user" o ON o."id" = t."user_id"
     LEFT JOIN LATERAL (
-      SELECT e."id", e."outline" FROM "textbook_edition" e
+      SELECT e."id", e."outline", e."config" FROM "textbook_edition" e
        WHERE e."textbook_id" = t."id"
          AND ((t."user_id" = $1::uuid AND e."status" = 'draft') OR e."status" = 'published')
        ORDER BY (t."user_id" = $1::uuid AND e."status" = 'draft') DESC, e."ordinal" DESC
@@ -60,7 +69,11 @@ type BookSummaryRow = Omit<TextbookBookSummary, "isOwner" | "overview"> & {
   outline: unknown;
   sectionCount: number | null;
   problemCount: number | null;
+  mode: string | null;
+  pageTarget: number | null;
 };
+
+const MODES = ["integrated", "concept", "practice"] as const;
 
 /** 판본 목차(outline.units[].goals)에서 처음 · 끝 소단원과 소단원 수를 읽는다 */
 function overviewOf(row: BookSummaryRow): TextbookBookSummary["overview"] {
@@ -82,6 +95,8 @@ function overviewOf(row: BookSummaryRow): TextbookBookSummary["overview"] {
     sectionUnitCount: goals.length,
     problemCount: Number(row.problemCount ?? 0),
     sectionCount: Number(row.sectionCount ?? 0),
+    mode: MODES.find((mode) => mode === row.mode) ?? null,
+    pageTarget: row.pageTarget === null ? null : Number(row.pageTarget),
   };
 }
 
@@ -99,6 +114,8 @@ function toSummary(
     outline: _outline,
     sectionCount: _sectionCount,
     problemCount: _problemCount,
+    mode: _mode,
+    pageTarget: _pageTarget,
     ...summary
   } = row;
   return {
@@ -268,6 +285,52 @@ export async function updateBook(
       return { bookId };
     });
     return { book: await bookSummary(tx, actor, bookId), replayed };
+  });
+}
+
+/**
+ * 교재 지우기 — 주인만, 초안뿐인 교재만(2026-12-09 원장님 «삭제도 없네»). 발행본은 학생 · QR 이 기대므로
+ * DB 가 지우지 못하게 막는다(`textbook_guard_edition`) — 그 앞에서 까닭을 말로 거절한다.
+ * 판본을 먼저 지우면 구획 · 배치 · 개념 · 자산 색인 · 요청 기록이 따라 지워진다(CASCADE).
+ */
+export async function deleteBook(
+  db: TextbookDb,
+  actor: TextbookActor,
+  bookId: string,
+): Promise<void> {
+  await db.transaction(async (tx) => {
+    await requireOwnedBook(tx, actor, bookId, { lock: true });
+    const [state] = await tx.query<{ published: boolean; derived: boolean }>(
+      `SELECT EXISTS (SELECT 1 FROM "textbook_edition" e
+                       WHERE e."textbook_id" = $1::uuid AND e."status" <> 'draft') AS "published",
+              EXISTS (SELECT 1 FROM "textbook_edition" c
+                        JOIN "textbook_edition" e ON e."id" = c."derived_from_edition_id"
+                       WHERE e."textbook_id" = $1::uuid AND c."textbook_id" <> $1::uuid) AS "derived"`,
+      [bookId],
+    );
+    if (state?.published)
+      throw conflict(
+        "발행한 판본이 있는 교재는 지울 수 없습니다. 학생과 QR 이 그 판본을 씁니다.",
+      );
+    if (state?.derived)
+      throw conflict(
+        "이 교재를 바탕으로 만든 다른 교재가 있어 지울 수 없습니다.",
+      );
+    try {
+      await tx.execute(
+        `DELETE FROM "textbook_edition" WHERE "textbook_id" = $1::uuid`,
+        [bookId],
+      );
+      await tx.execute(`DELETE FROM "textbook" WHERE "id" = $1::uuid`, [
+        bookId,
+      ]);
+    } catch (error) {
+      if (sqlState(error) === "23503")
+        throw conflict(
+          "조판 중이거나 다른 기록이 이 교재를 가리키고 있어 지울 수 없습니다.",
+        );
+      throw error;
+    }
   });
 }
 

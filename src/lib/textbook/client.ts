@@ -209,6 +209,8 @@ export type PreviewMaterial = {
 
 export interface TextbookStudioApi {
   listBooks(): Promise<BookSummary[]>;
+  /** 초안뿐인 교재 지우기 — 주인만(2026-12-09) */
+  deleteBook(bookId: string): Promise<void>;
   createBook(input: {
     title: string;
     volumeCode: string;
@@ -525,6 +527,8 @@ function toBook(row: TextbookBookSummary): BookSummary {
     activeEditionId: row.draftEditionId,
     overview: row.overview ?? null,
     createdAt: row.createdAt,
+    ownerName: row.ownerName,
+    isOwner: row.isOwner,
   };
 }
 
@@ -1158,6 +1162,9 @@ export function createTextbookApi(
       const parsed = textbookBookListSchema.safeParse(body);
       if (!parsed.success) fail(LOAD_ERROR);
       return parsed.data.data.map(toBook);
+    },
+    async deleteBook(bookId) {
+      await request(fetchImpl, `${BASE}/books/${bookId}`, { method: "DELETE" });
     },
     async createBook(input) {
       const bookId = input.bookId ?? crypto.randomUUID();

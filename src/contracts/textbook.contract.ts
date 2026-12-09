@@ -48,6 +48,9 @@ export const textbookBookSummarySchema = z.strictObject({
       sectionUnitCount: z.int().min(0),
       problemCount: z.int().min(0),
       sectionCount: z.int().min(0),
+      /** 교재 구성(통합 · 개념 · 연습)과 목표 쪽수 — 판본 설정에서 (2026-12-09 원장님 «구성이랑 쪽수만») */
+      mode: z.enum(["integrated", "concept", "practice"]).nullable().optional(),
+      pageTarget: z.int().min(0).nullable().optional(),
     })
     .nullable()
     .optional(),

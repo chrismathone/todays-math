@@ -735,6 +735,8 @@ describe("quick create curriculum and validation", () => {
       sectionUnitCount: e3.length,
       problemCount: result.problemCount,
       sectionCount,
+      mode: expect.stringMatching(/^(integrated|concept|practice)$/),
+      pageTarget: expect.any(Number),
     });
   });
   it.each(["basic", "standard", "challenge"] as const)(

@@ -360,12 +360,21 @@ button.pickerItem[aria-current="true"] {
 }
 .bookTable td:nth-child(3),
 .bookTable td:nth-child(4),
-.bookTable td:nth-child(5) {
+.bookTable td:nth-child(5),
+.bookTable td:nth-child(6) {
   white-space: nowrap;
 }
 .bookTable td:last-child {
   width: 1%;
   text-align: right;
+  white-space: nowrap;
+}
+.bookActions {
+  display: inline-flex;
+  gap: 6px;
+}
+.bookActions .button {
+  white-space: nowrap;
 }
 .bookRange {
   display: flex;
@@ -400,7 +409,7 @@ button.pickerItem[aria-current="true"] {
   }
   .bookTable td:last-child {
     grid-column: 2;
-    grid-row: 1 / span 5;
+    grid-row: 1 / span 6;
     align-self: center;
   }
 }

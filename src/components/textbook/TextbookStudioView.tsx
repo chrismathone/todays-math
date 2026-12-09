@@ -1880,6 +1880,27 @@ export function TextbookStudioView({
                 books={books}
                 busy={busy}
                 onOpen={(book) => void openBook(book)}
+                onDelete={(book) => {
+                  if (
+                    !window.confirm(
+                      `«${book.title}»을(를) 지웁니다. 구획과 문제 배치도 함께 지워지고 되돌릴 수 없습니다.`,
+                    )
+                  )
+                    return;
+                  setBusy(true);
+                  api
+                    .deleteBook(book.bookId)
+                    .then(() => {
+                      setBooks((current) =>
+                        (current ?? []).filter(
+                          (row) => row.bookId !== book.bookId,
+                        ),
+                      );
+                      setNotice("교재를 지웠습니다.");
+                    })
+                    .catch((reason: unknown) => setNotice(messageOf(reason)))
+                    .finally(() => setBusy(false));
+                }}
               />
             </section>
           ) : null}
