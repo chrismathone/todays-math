@@ -3,16 +3,20 @@
  * 지면 · 입력 화면 · 서버(저장 · 확정 · 인쇄)가 이 한 판정을 같이 쓴다 — 화면만 막지 않는다.
  * 줄 수는 글자 폭을 더해 센다(글자 수로 세면 띄어쓰기 섞인 보통 문장이 칸 폭의 60% 에서 막혔다 — «칸을 비워 둔 채 막지 않는다»).
  * 폭은 Chromium · Pretendard 10pt 로 칸 안에서 잰 값(em)이고, 여유는 한 줄당 4% 만 둔다.
- * 표에 없는 글자는 넉넉히 2em 으로 센다(운영 PDF 는 Sparticuz Chromium 이 그려 대체 글꼴이 Mac 과 다를 수 있다).
- * 줄 높이를 키우는 그림 글자(이모지 등)와 폭을 믿을 수 없는 글자(아랍 합자 · 설형 문자 · 결합 부호 …)는 입력에서 거절한다.
+ * 표에 없는 글자는 넉넉히 2em(기호 글꼴의 글자는 1.5em)으로 센다.
+ * 받는 글자는 **실은 글꼴(Pretendard ∪ 기호 부분 집합 `Report Symbols`)에 글리프가 있는 것뿐**이다 — 운영 PDF 의 Sparticuz Chromium 에는
+ * 대체 글꼴이 없어(Open Sans 하나) 글리프가 없으면 □ 로 찍힌다. 그래서 한자처럼 글꼴에 없는 글자는 «찍을 수 없는 글자»다.
+ * 글 기호(♥ ✔ ☺ ★ ♪ ☀ ⇒ ∠ ∴ …)는 받는다(원장님 2026-12-09). 컬러 이모지와 결합 부호 · 제어 문자는 거절한다.
  */
+
+import { SYMBOL_WIDE_EM, noteGlyphFont } from "./v2NoteGlyphs";
 
 /** 칸의 줄 수 — 10pt · 줄간 1.75. 칸 높이는 글 길이와 상관없이 이 줄 수만큼이다. */
 export const V2_NOTE_MAX_LINES = 4;
 /** 칸 안쪽 폭(em) — 180mm − 안쪽 여백 7.2mm − 테두리를 10pt 로 나눈 실측값 48.81 에서 4% 를 덜었다. */
 export const V2_NOTE_LINE_EM = 48.81 * 0.96;
 export const V2_NOTE_TOO_LONG = "한마디를 4줄 안으로 줄여 주세요.";
-export const V2_NOTE_PICTOGRAPH = "한마디에는 그림 글자를 쓸 수 없습니다.";
+export const V2_NOTE_PICTOGRAPH = "한마디에는 컬러 이모지를 쓸 수 없습니다.";
 export const V2_NOTE_UNSUPPORTED =
   "한마디에 지면에 찍을 수 없는 글자가 있습니다.";
 
@@ -146,6 +150,13 @@ const OTHER_EM: Record<string, number> = {
 const WIDE_EM: Record<string, number> = Object.fromEntries(
   [..."㎯⸻🡐🡒㎮㎒㎣㎟㎨㎫㎓㏘"].map((ch) => [ch, 3]),
 );
+/**
+ * 기호 글꼴(`Report Symbols` — Noto Sans Symbols 2 · Symbols · Math 의 부분 집합)에서 찍히는 글자 — 2026-12-09 글꼴의 전진 폭은
+ * 0.2 ~ 1.5em 이 거의 전부라 1.5em 으로 센다. 그보다 넓은 몇 자는 `SYMBOL_WIDE_EM`(만드는 도구가 적는다).
+ * Pretendard 에 있는 기호(♥ ★ ♪ ⇒ …)는 아래 표 밖 규칙을 따른다(2em · 그림 글자 성질이 있으면 1.5em).
+ */
+const SYMBOL_EM = 1.5;
+const COMMON_SYMBOLS = new Set([..."♡✓★☆♪♫♬♩✿❀✗✘⇒⇔⇐"]);
 const HANGUL_EM = 0.864;
 /** 전각 · CJK 기호 — ％ 등은 0.937 이지만 대체 글꼴로 찍히는 것(々 〆 ￤ …)이 1.02 까지 잰다. */
 const FULLWIDTH_EM = 1.03;
@@ -154,17 +165,44 @@ const UNKNOWN_EM = 2;
 /** 지면에 받는 글자 — 한글 · 라틴 · 그리스 · 키릴 · 한자 · 가나와 공통 글자(문장 부호 · 기호 · 숫자). 줄바꿈 · 탭은 따로. */
 const ALLOWED =
   /^[\p{Script=Hangul}\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Common}]$/u;
-/** 줄 높이를 키우는 그림 글자 — 이모지 · 국기 글자 · 피부색 바꿈 · 그림으로 바꾸는 표지(VS16). */
+/**
+ * 컬러 이모지로 찍히는 글자 — 기본 표시가 그림인 것 · 국기 글자 · 피부색 바꿈 · 피부색을 받는 손 · 사람 글자(☝ ⛹ ✌ ✍) ·
+ * 그림으로 바꾸는 표지(VS16 — 받는 기호 바로 뒤의 것은 `normalizeExamReportNote` 가 뗀다) · 이모지를 잇는 ZWJ · 키캡 표지(U+20E3) ·
+ * 보조 평면의 그림 글자(😀 류).
+ */
 const PICTOGRAPH =
-  /[\p{Extended_Pictographic}\p{Emoji_Presentation}\p{Regional_Indicator}\p{Emoji_Modifier}\uFE0F]/u;
-/** 그림 글자 성질이 있어도 글로 찍히는 흔한 기호 — 받는다(e2e 가 줄 높이를 잰다). */
-const TEXT_SYMBOLS = new Set([..."©®™↔↕‼⁉"]);
+  /[\p{Emoji_Presentation}\p{Regional_Indicator}\p{Emoji_Modifier}\p{Emoji_Modifier_Base}\uFE0F\u200D\u20E3]/u;
+const EXT_PICTOGRAPHIC = /\p{Extended_Pictographic}/u;
+function isPictograph(ch: string) {
+  if (PICTOGRAPH.test(ch)) return true;
+  return EXT_PICTOGRAPHIC.test(ch) && ch.codePointAt(0)! > 0xffff;
+}
 /** 결합 부호(겹쳐 쌓여 줄 높이를 키운다) · 미할당 · 사용자 정의 · 짝 없는 대리 · 제어 문자. */
 const REFUSED = /[\p{M}\p{Cn}\p{Co}\p{Cs}\p{Cc}]/u;
 
-/** 저장 전에 맞추는 한마디 — 줄바꿈은 \n 하나로(\r\n · \r 홀로), 글자는 NFC 로. 계약 · 화면 · 지면이 같은 글을 본다. */
+/**
+ * 글자 규칙(글꼴과 상관없이) — 받는 문자 체계 안이고, 컬러 이모지 · 결합 부호 · 제어 문자 등이 아니다.
+ * 실제로 받는 글자는 이것과 «실은 글꼴에 글리프가 있다»의 교집합이다(`v2NoteGlyphs.generated.ts` 는 그 교집합을 적는다 —
+ * `scripts/fonts/report-symbols/` 가 만들고 `v2NoteGlyphs.test.ts` 가 글꼴 파일의 cmap 과 대조한다).
+ */
+export function v2NotePolicyAllows(ch: string) {
+  return !isPictograph(ch) && !REFUSED.test(ch) && ALLOWED.test(ch);
+}
+const accepted = (ch: string) =>
+  v2NotePolicyAllows(ch) && noteGlyphFont(ch.codePointAt(0)!) !== null;
+
+/**
+ * 저장 전에 맞추는 한마디 — 줄바꿈은 \n 하나로(\r\n · \r 홀로), 글자는 NFC 로. 계약 · 화면 · 지면이 같은 글을 본다.
+ * 받는 기본 평면 기호 바로 뒤의 표시 표지(U+FE0F 그림 · U+FE0E 글)는 뗀다 — 폰 · Mac 이모지 창은 ❤ ✔ ☺ 에 U+FE0F 를 붙여 넣는다.
+ * 떼면 실은 글꼴의 글 모양으로 찍힌다. 컬러로만 찍히는 것(⭐ · ✌ · 국기 …)은 떼지 않고 거절한다.
+ */
 export function normalizeExamReportNote(note: string) {
-  return note.replace(/\r\n?/g, "\n").normalize("NFC");
+  return note
+    .replace(/\r\n?/g, "\n")
+    .normalize("NFC")
+    .replace(/([^\uFE0E\uFE0F])[\uFE0E\uFE0F]/gu, (whole, base: string) =>
+      base.codePointAt(0)! <= 0xffff && accepted(base) ? base : whole,
+    );
 }
 
 /** 한 글자(코드 포인트)의 폭(em). */
@@ -173,6 +211,7 @@ export function noteCharEm(ch: string) {
   const known = ASCII_EM[ch] ?? OTHER_EM[ch];
   if (known !== undefined) return known;
   const code = ch.codePointAt(0)!;
+  if (noteGlyphFont(code) === "symbols") return SYMBOL_WIDE_EM[ch] ?? SYMBOL_EM;
   if (
     // 완성형 한글과 현대 호환 자모만 Pretendard 폭 — 옛 자모 · 첫가끝 자모는 대체 글꼴이라 표 밖(2em)으로 센다.
     (code >= 0xac00 && code <= 0xd7a3) ||
@@ -182,6 +221,7 @@ export function noteCharEm(ch: string) {
   if ((code >= 0xff00 && code <= 0xffef) || (code >= 0x3000 && code <= 0x303f))
     return FULLWIDTH_EM;
   if (ch === "\t") return 8 * ASCII_EM[" "];
+  if (EXT_PICTOGRAPHIC.test(ch) || COMMON_SYMBOLS.has(ch)) return SYMBOL_EM;
   return WIDE_EM[ch] ?? UNKNOWN_EM;
 }
 const textEm = (text: string) =>
@@ -253,8 +293,8 @@ export function v2NoteProblem(note: string) {
   const text = normalizeExamReportNote(note);
   for (const ch of text) {
     if (ch === "\n" || ch === "\t") continue;
-    if (PICTOGRAPH.test(ch) && !TEXT_SYMBOLS.has(ch)) return V2_NOTE_PICTOGRAPH;
-    if (REFUSED.test(ch) || !ALLOWED.test(ch)) return V2_NOTE_UNSUPPORTED;
+    if (isPictograph(ch)) return V2_NOTE_PICTOGRAPH;
+    if (!accepted(ch)) return V2_NOTE_UNSUPPORTED;
   }
   return v2NoteLines(text) > V2_NOTE_MAX_LINES ? V2_NOTE_TOO_LONG : null;
 }

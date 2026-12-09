@@ -108,7 +108,8 @@ async function preparePage(page: Page, input: PdfPayload, origin: string) {
   });
   await page.evaluate(async (selfHosted: boolean) => {
     const families = selfHosted
-      ? ["Noto Serif KR", "Pretendard"]
+      ? // 성적표 자체 글꼴 — 한마디 칸의 기호 부분 집합까지(렌더러에 대체 글꼴이 없어 못 실으면 □ 로 찍힌다).
+        ["Noto Serif KR", "Pretendard", "Report Symbols"]
       : [
           "Noto Serif KR",
           "Noto Sans KR",
