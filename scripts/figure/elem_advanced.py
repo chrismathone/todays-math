@@ -6365,7 +6365,8 @@ ADV_OPTIONAL: dict[str, frozenset[str]] = {
     "symmetry": frozenset({"n", "cells", "motif"}),
     # `panels` · `width` — 엔진 5차 교과서 꼴 판(2026-12-09, 초6 2-3 gen/stack_2_3.py 를 엔진으로).
     "stackCubes": frozenset({"views", "panels", "width"}),
-    "solidRow": frozenset({"heightGuides", "maxWidth", "align", "equalPanels"}),
+    # connector — 칸 사이 화살표(엔진 5차 2026-12-09, 초6 2-6-2)
+    "solidRow": frozenset({"heightGuides", "maxWidth", "align", "equalPanels", "connector"}),
     "netCylinder": frozenset({"pi", "layout", "view"}),
     "areaPoly": frozenset({"top", "d2"}),
     "cylinder": frozenset({"view"}),
