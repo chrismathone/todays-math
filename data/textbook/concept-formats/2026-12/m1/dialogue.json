@@ -16338,6 +16338,325 @@
           "markdown": "부피에는 꼭짓점에서 밑면에 수직으로 내린 높이 $40\\,\\mathrm{cm}$를 써요. 모선 $41\\,\\mathrm{cm}$는 비스듬한 선분이라 높이가 아니에요. $\\frac{1}{3}\\times\\pi\\times9^2\\times40=1080\\pi$, 곧 $1080\\pi\\,\\mathrm{cm}^3$예요."
         }
       ]
+    },
+    "01-05": {
+      "sectionSha256": "76f7d188995f3e7f8b1316dc48e7a0fa5d19bb2a7962160fdd7f7273377c4816",
+      "turns": [
+        {
+          "turnId": 1,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "opening",
+          "lessonTitle": "남김없이 똑같이 나눌 때는 무엇을 구할까?",
+          "covers": [],
+          "markdown": "연필 $54$자루와 공책 $90$권을 학생들에게 남김없이 똑같이 나누어 주려고 해. 학생 수가 될 수 있는 수는 무엇일까?"
+        },
+        {
+          "turnId": 2,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "opening",
+          "lessonTitle": "남김없이 똑같이 나눌 때는 무엇을 구할까?",
+          "covers": [],
+          "markdown": "학생 수로 $54$도 $90$도 나누어떨어져야 하니까, 두 수의 공약수 $1$, $2$, $3$, $6$, $9$, $18$이에요."
+        },
+        {
+          "turnId": 3,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "남김없이 똑같이 나눌 때는 무엇을 구할까?",
+          "covers": [
+            "m1-01-05-c1",
+            "m1-01-05-c2",
+            "m1-01-05-a1",
+            "m1-01-05-xc1",
+            "m1-01-05-xc7",
+            "m1-01-05-xo1"
+          ],
+          "markdown": "맞아. 물건을 자르지 않고 남김없이 똑같이 나눌 때 사람 수는 물건 개수의 약수여야 하니까, 두 가지를 함께 나누면 **공약수**야. 공약수가 여럿이라 '되도록 많은 학생'이라는 말이 붙어야 하나로 정해지고, 그때 쓰는 게 가장 큰 공약수인 **최대공약수** $18$이야. 그러면 한 학생은 연필 $54\\div18=3$자루, 공책 $90\\div18=5$권씩 받지."
+        },
+        {
+          "turnId": 4,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "남김없이 똑같이 나눌 때는 무엇을 구할까?",
+          "covers": [],
+          "markdown": "**최대공약수의 활용**\n\n가로 $56\\,\\mathrm{cm}$, 세로 $42\\,\\mathrm{cm}$인 종이\n\n크기가 같은 가장 큰 정사각형으로 남김없이 자르기",
+          "figure": "f1"
+        },
+        {
+          "turnId": 5,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "남김없이 똑같이 나눌 때는 무엇을 구할까?",
+          "covers": [],
+          "markdown": "자를 때도 같은 생각을 써. 판서의 종이를 크기가 같은 가장 큰 정사각형으로 남김없이 자르려면 한 변을 얼마로 해야 할까?"
+        },
+        {
+          "turnId": 6,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "남김없이 똑같이 나눌 때는 무엇을 구할까?",
+          "covers": [],
+          "markdown": "짧은 변이 $42\\,\\mathrm{cm}$니까 그걸 한 변으로 한 정사각형이 가장 크지 않아요?"
+        },
+        {
+          "turnId": 7,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "남김없이 똑같이 나눌 때는 무엇을 구할까?",
+          "covers": [
+            "m1-01-05-c2",
+            "m1-01-05-xc2",
+            "m1-01-05-xc10",
+            "m1-01-05-xo6"
+          ],
+          "markdown": "그러면 가로에서 $14\\,\\mathrm{cm}$가 남아. 남김없이 자르려면 한 변이 가로와 세로를 모두 나누어떨어지게 하는 공약수여야 하니, 가장 큰 한 변은 최대공약수 $14\\,\\mathrm{cm}$야. 그림처럼 가로로 $4$개, 세로로 $3$개씩, 모두 $12$개가 나와."
+        },
+        {
+          "turnId": 8,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "남김없이 똑같이 나눌 때는 무엇을 구할까?",
+          "covers": [],
+          "markdown": "가로 $40\\,\\mathrm{cm}$, 세로 $21\\,\\mathrm{cm}$인 종이는요? $40$과 $21$은 공약수가 $1$뿐이에요."
+        },
+        {
+          "turnId": 9,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "남김없이 똑같이 나눌 때는 무엇을 구할까?",
+          "covers": [
+            "m1-01-05-o2"
+          ],
+          "markdown": "그런 두 수를 서로소라고 했지. 가로와 세로의 길이가 서로소인 자연수이면 공약수가 $1$뿐이라서, 한 변이 $1\\,\\mathrm{cm}$보다 긴 자연수 길이인 같은 크기의 정사각형으로는 남김없이 자를 수 없어."
+        },
+        {
+          "turnId": 10,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "남김없이 똑같이 나눌 때는 무엇을 구할까?",
+          "covers": [],
+          "markdown": "나머지가 있을 때도 보자. 공책 $68$권을 학생들에게 똑같이 나누어 주었더니 $5$권이 남았어. 학생 수는 몇 명일 수 있을까?"
+        },
+        {
+          "turnId": 11,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "thinking",
+          "purpose": "misconception",
+          "lessonTitle": "남김없이 똑같이 나눌 때는 무엇을 구할까?",
+          "covers": [],
+          "markdown": "$5$권을 빼면 $68-5=63$권을 남김없이 나눈 거니까, $63$의 약수 $1$, $3$, $7$, $9$, $21$, $63$이 다 될 수 있어요."
+        },
+        {
+          "turnId": 12,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "남김없이 똑같이 나눌 때는 무엇을 구할까?",
+          "covers": [
+            "m1-01-05-c4",
+            "m1-01-05-xo12"
+          ],
+          "markdown": "나머지를 뺀 생각은 맞아. 나누어지는 수에서 나머지를 뺀 $63$은 학생 수의 **배수**야. 하지만 $5$권이 남았다면 학생은 $5$명보다 많아야 해. $3$명이면 남은 $5$권을 한 권씩 더 나누어 줄 수 있잖아. 그래서 학생 수는 $7$, $9$, $21$, $63$ 가운데 하나야."
+        },
+        {
+          "turnId": 13,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "다시 함께 일어나는 때는 무엇을 구할까?",
+          "covers": [],
+          "markdown": "이번엔 되풀이되는 일이야. 두 종이 각각 $12$분, $33$분마다 울려. 오후 $1$시에 함께 울렸다면 처음으로 다시 함께 울리는 때는 언제일까?"
+        },
+        {
+          "turnId": 14,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "thinking",
+          "purpose": "example",
+          "lessonTitle": "다시 함께 일어나는 때는 무엇을 구할까?",
+          "covers": [],
+          "markdown": "$12$의 배수와 $33$의 배수가 처음 같아지는 게 $132$니까, $132$분 뒤인 오후 $3$시 $12$분이에요."
+        },
+        {
+          "turnId": 15,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "다시 함께 일어나는 때는 무엇을 구할까?",
+          "covers": [
+            "m1-01-05-c1",
+            "m1-01-05-c3",
+            "m1-01-05-a2",
+            "m1-01-05-xc4",
+            "m1-01-05-xc12",
+            "m1-01-05-xo3",
+            "m1-01-05-xo5"
+          ],
+          "markdown": "맞아. 일정한 간격으로 되풀이되는 때는 그 간격의 **배수**만큼 지난 때라서, 함께 울린 때부터 다시 함께 울리는 때는 $12$와 $33$의 **공배수**만큼 지난 때야. 공배수는 끝없이 많으니 '처음으로'가 붙으면 가장 작은 **최소공배수** $132$를 구해. 그 뒤로도 $264$분 뒤, $396$분 뒤처럼 $132$의 배수만큼 지날 때마다 함께 울려."
+        },
+        {
+          "turnId": 16,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "다시 함께 일어나는 때는 무엇을 구할까?",
+          "covers": [],
+          "markdown": "톱니가 $32$개, $48$개인 두 톱니바퀴는요? 처음 맞물린 두 톱니가 다시 맞물릴 때까지 돌아간 톱니 수는 최대공약수 $16$개일 것 같아요."
+        },
+        {
+          "turnId": 17,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "다시 함께 일어나는 때는 무엇을 구할까?",
+          "covers": [
+            "m1-01-05-o1",
+            "m1-01-05-xc5",
+            "m1-01-05-xc13",
+            "m1-01-05-xo7"
+          ],
+          "markdown": "거꾸로야. 맞물려 도는 두 바퀴는 돌아간 톱니 수가 서로 같고, 처음 맞물린 두 톱니가 다시 만나려면 두 바퀴가 모두 몇 바퀴씩 온전히 돌아야 해. 그래서 돌아간 톱니 수는 $32$와 $48$의 공배수이고, 처음 다시 맞물릴 때는 최소공배수 $96$개야. 그동안 두 바퀴는 각각 $96\\div32=3$바퀴, $96\\div48=2$바퀴 돌아."
+        },
+        {
+          "turnId": 18,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "다시 함께 일어나는 때는 무엇을 구할까?",
+          "covers": [],
+          "markdown": "종이를 자르는 것과 반대로, 카드를 붙여서 정사각형을 만들 때는요?"
+        },
+        {
+          "turnId": 19,
+          "kind": "board",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "다시 함께 일어나는 때는 무엇을 구할까?",
+          "covers": [],
+          "markdown": "**최소공배수의 활용**\n\n가로 $10\\,\\mathrm{cm}$, 세로 $4\\,\\mathrm{cm}$인 카드\n\n같은 방향으로 빈틈없이 붙여 가장 작은 정사각형 만들기",
+          "figure": "f2"
+        },
+        {
+          "turnId": 20,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "다시 함께 일어나는 때는 무엇을 구할까?",
+          "covers": [
+            "m1-01-05-c3",
+            "m1-01-05-xc3",
+            "m1-01-05-xc11",
+            "m1-01-05-xc22"
+          ],
+          "markdown": "붙일 때는 한 변이 카드의 가로와 세로를 각각 몇 번씩 이어 맞춘 길이라서 공배수야. 그래서 가장 작은 정사각형의 한 변은 $10$과 $4$의 최소공배수 $20\\,\\mathrm{cm}$이고, 그림처럼 카드는 한 줄에 $2$장씩 $5$줄, 모두 $10$장이 들어."
+        },
+        {
+          "turnId": 21,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "explanation",
+          "lessonTitle": "최대공약수와 최소공배수는 어떤 사이일까?",
+          "covers": [],
+          "markdown": "마지막으로 두 수 사이의 관계를 보자. $15$와 $35$의 최대공약수는 $5$야. 최소공배수는 얼마일까?"
+        },
+        {
+          "turnId": 22,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "question",
+          "purpose": "misconception",
+          "lessonTitle": "최대공약수와 최소공배수는 어떤 사이일까?",
+          "covers": [],
+          "markdown": "두 수를 곱한 $15\\times35=525$ 아니에요?"
+        },
+        {
+          "turnId": 23,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "correction",
+          "lessonTitle": "최대공약수와 최소공배수는 어떤 사이일까?",
+          "covers": [
+            "m1-01-05-c6",
+            "m1-01-05-a3"
+          ],
+          "markdown": "두 수의 곱이 최소공배수가 되는 건 서로소일 때뿐이야. $15=3\\times5$, $35=7\\times5$에서 최대공약수 $5$를 빼고 남은 $3$과 $7$은 서로소이니, 최소공배수는 $3\\times7\\times5=105$야. 곱 $525$에는 $5$가 한 번 더 들어 있지."
+        },
+        {
+          "turnId": 24,
+          "kind": "speech",
+          "role": "student1",
+          "expression": "aha",
+          "purpose": "explanation",
+          "lessonTitle": "최대공약수와 최소공배수는 어떤 사이일까?",
+          "covers": [],
+          "markdown": "그럼 $15\\times35=525=5\\times105$니까, 두 수의 곱은 최대공약수와 최소공배수를 곱한 것과 같네요."
+        },
+        {
+          "turnId": 25,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "neutral",
+          "purpose": "explanation",
+          "lessonTitle": "최대공약수와 최소공배수는 어떤 사이일까?",
+          "covers": [
+            "m1-01-05-c5",
+            "m1-01-05-c6",
+            "m1-01-05-o3"
+          ],
+          "markdown": "그래. 두 자연수 $A$, $B$의 최대공약수를 $G$, 최소공배수를 $L$이라 하자. $A=a\\times G$, $B=b\\times G$($a$, $b$는 서로소)로 놓으면 $L=a\\times b\\times G$야. 그래서 $A\\times B=G\\times L$이고, 두 수를 몰라도 곱과 최대공약수만 알면 최소공배수를 구할 수 있어. 곱 $525$를 최대공약수 $5$로 나누면 $525\\div5=105$가 나오지."
+        },
+        {
+          "turnId": 26,
+          "kind": "speech",
+          "role": "teacher",
+          "expression": "question",
+          "purpose": "check-question",
+          "lessonTitle": "최대공약수와 최소공배수는 어떤 사이일까?",
+          "covers": [],
+          "markdown": "'되도록 많은 사람에게 남김없이 나누기'와 '처음으로 다시 함께'에서 각각 무엇을 구하는지 까닭과 함께 말해 보자. 또 두 자연수의 곱이 $1210$, 최대공약수가 $11$이면 최소공배수는 얼마일까?"
+        },
+        {
+          "turnId": 27,
+          "kind": "speech",
+          "role": "student2",
+          "expression": "aha",
+          "purpose": "check-answer",
+          "lessonTitle": "최대공약수와 최소공배수는 어떤 사이일까?",
+          "covers": [],
+          "markdown": "남김없이 나누는 사람 수는 두 개수를 모두 나누어떨어지게 하는 공약수이고 가장 많은 수를 찾으니 최대공약수예요. 다시 함께 일어나는 때는 두 간격의 공배수만큼 지난 때이고 처음을 찾으니 최소공배수예요. 최소공배수는 $1210\\div11=110$이에요."
+        }
+      ]
     }
   }
 }
