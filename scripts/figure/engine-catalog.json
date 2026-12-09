@@ -914,16 +914,21 @@
         "w"
       ],
       "optional": [
-        "showDimensions"
+        "depthScale",
+        "faceLabels",
+        "rightAngle",
+        "shadeFaces",
+        "showDimensions",
+        "vertexLabels"
       ],
-      "help": ""
+      "help": "Cabinet-projected cuboid: w front width, d receding depth, h height (dimensions in cm).\n\nshowDimensions (default true). Optional (any one switches to the marked layout):\ndepthScale 0.25–0.5 (default 0.5) — shorten the receding edges further.\nvertexLabels {A…H: name} — A–D bottom (A front left, B front right, C back right, D back left),\n  E–H above them. shadeFaces subset of top/bottom/front/right — only those faces get one light\n  fill (the bottom shows through). faceLabels {top?, bottom?} — a word right of that face.\nrightAngle {edge:[P,Q]} — from the middle of edge PQ a short line into each of its two faces and\n  a right-angle mark between them."
     },
     "cuboidPair": {
       "required": [
         "items"
       ],
       "optional": [],
-      "help": "Two cabinet-projected cuboids or cubes with one scale and front baseline.\n\nitems: two {w,d,h,caption?,dimensions?} objects from left to right.\nw is the front width, d is the receding depth and h is the front height.\nOnly the front faces are shaded. The engine draws hidden edges as dashed lines.\nDimensions are bare numbers. dimensions defaults to [\"w\",\"h\",\"d\"];\nspecify [\"w\"] to label only the front lower edge or [] to omit all dimensions."
+      "help": "Two cabinet-projected cuboids or cubes with one scale and front baseline.\n\nitems: two {w,d,h,caption?,dimensions?,hidden?} objects from left to right.\nhidden: \"dashed\" (default) or \"none\" — leave the hidden edges out (엔진 4차, 겨냥도와 견주기).\nw is the front width, d is the receding depth and h is the front height.\nOnly the front faces are shaded. The engine draws hidden edges as dashed lines.\nDimensions are bare numbers. dimensions defaults to [\"w\",\"h\",\"d\"];\nspecify [\"w\"] to label only the front lower edge or [] to omit all dimensions."
     },
     "cuboidSurfacePath": {
       "required": [
@@ -991,8 +996,13 @@
         "h",
         "w"
       ],
-      "optional": [],
-      "help": ""
+      "optional": [
+        "cellSize",
+        "cells",
+        "faceLabels",
+        "marks"
+      ],
+      "help": "Cuboid net in the cross layout: [top] / [left][front][right] / [bottom] / [back].\n\nFolds are dashed, the outline solid. A non-cube prints w (back bottom), d (top left) and\nh (left-side left) in cm. Optional (엔진 4차):\nfaceLabels {top,left,front,right,bottom,back: text} — a name inside each face.\nmarks [{face, side:\"left\"|\"right\"|\"top\"|\"bottom\", label}] — print exactly these edge labels\n  instead of the three defaults (label may be \"$\\square$ cm\").\ncells [[col,row,label?]…] with w = d = h — equal squares on a grid instead (1–12 squares, edge-\n  connected, (1,1) is top left); cellSize 20–60 (default 40)."
     },
     "netCylinder": {
       "required": [

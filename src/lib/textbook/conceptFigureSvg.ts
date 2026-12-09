@@ -13,6 +13,10 @@ const LIGHT_NAMED_COLORS: Record<string, string> = {
   pink: "#ffc0cb",
   yellow: "#ffff00",
 };
+// 초등 입체 엔진의 옆면 색(elem_advanced FACE_SIDE). 밝기 0.76 이라 문턱 아래로 떨어져
+// 직육면체 옆면만 엔진의 황갈색으로 칠판 · 책에 남았다(2026-12-09 엔진 4차에서 발견).
+// 문턱은 FigureSpec v2 와 같이 쓰는 값이라 내리지 않고 이 색만 받는다.
+const ENGINE_SOLID_FACES = new Set(["d4c09e"]);
 const THEME_FILLS = [
   "var(--tb-figure-fill)",
   "var(--tb-figure-fill-2)",
@@ -46,7 +50,7 @@ function lightFill(color: string) {
       0.7152 * ((rgb >> 8) & 255) +
       0.0722 * (rgb & 255)) /
     255;
-  if (luminance >= 0.78) {
+  if (luminance >= 0.78 || ENGINE_SOLID_FACES.has(full.slice(0, 6))) {
     return {
       key: full.slice(6) === "ff" ? full.slice(0, 6) : full,
       luminance,
