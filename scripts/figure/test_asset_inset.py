@@ -67,3 +67,51 @@ class InsetValidation(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class InsetList(unittest.TestCase):
+    """inset 은 객체 하나 또는 1~3개 배열(2026-12-09 — 수 모형 줄 + 오른쪽 «바꾸기» 칸 둘)."""
+
+    def test_object_form_unchanged_by_list_of_one(self):
+        one = {"x": 180, "y": 20, "w": 140, "spec": COLUMN}
+        self.assertEqual(render_asset_scene({**BASE, "inset": one}), render_asset_scene({**BASE, "inset": [one]}))
+
+    def test_two_insets_both_drawn(self):
+        a = {"x": 60, "y": 10, "w": 120, "spec": COLUMN}
+        b = {"x": 200, "y": 10, "w": 120, "spec": COLUMN}
+        svg = render_asset_scene({**BASE, "inset": [a, b]})
+        self.assertEqual(svg.count('width="104" height="94"'), 2)
+
+    def test_list_bounds(self):
+        one = {"x": 180, "y": 20, "w": 140, "spec": COLUMN}
+        for bad in ([], [one] * 4):
+            with self.subTest(n=len(bad)), self.assertRaises(ValueError):
+                render_asset_scene({**BASE, "inset": bad})
+
+
+class InsetOnlyScene(unittest.TestCase):
+    """items 는 inset 이 있을 때만 비어도 된다(엔진 그림 셋을 한 장면에 — 2026-12-09)."""
+
+    def test_empty_items_with_inset(self):
+        svg = render_asset_scene({"version": "elem-1", "kind": "assetScene", "canvas": [340, 160], "items": [],
+                                  "inset": {"x": 100, "y": 10, "w": 140, "spec": COLUMN}})
+        self.assertIn('width="104" height="94"', svg)
+
+    def test_empty_items_without_inset_throws(self):
+        with self.assertRaises(ValueError):
+            render_asset_scene({"version": "elem-1", "kind": "assetScene", "canvas": [340, 160], "items": []})
+
+
+class EmptyItemsWithDrawing(unittest.TestCase):
+    """items 는 그릴 것(inset · boxes · segments · circles · dims · ruler)이 하나라도 있으면 비어도 된다 —
+    중1 01-05 의 직사각형 분할 · 카드 채우기(2026-12-09)."""
+
+    def test_boxes_only(self):
+        svg = render_asset_scene({"version": "elem-1", "kind": "assetScene", "canvas": [240, 140], "items": [],
+                                  "boxes": [{"x": 20, "y": 20, "w": 100, "h": 60, "fill": "none"}]})
+        self.assertIn('width="100" height="60"', svg)
+
+    def test_labels_only_throws(self):
+        with self.assertRaises(ValueError):
+            render_asset_scene({"version": "elem-1", "kind": "assetScene", "canvas": [240, 140], "items": [],
+                                "labels": [{"x": 20, "y": 20, "text": "가"}]})

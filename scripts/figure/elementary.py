@@ -1383,7 +1383,7 @@ def _b10_arc(a: tuple[float, float], b: tuple[float, float], apex_y: float) -> s
 # 맨 위 title(«$51\div3$»).
 B10_FREE_MODELS = {"thousand": "thousands", "hundred": "hundreds", "ten": "tens", "one": "ones", "plate": "plate"}
 B10_FREE_GROUP_KEYS = frozenset({"model", "count", "perRow", "piles", "loose", "fill", "split", "boxEach",
-                                 "ring", "eachLabel", "label", "zone"})
+                                 "ring", "eachLabel", "label", "zone", "gap"})
 B10_FREE_FILLS = {"light": FAINT, "medium": "#e2e2dc", "dark": "#cfcfc8"}
 
 
@@ -1423,6 +1423,10 @@ def _b10_free_group(g: Any, path: str) -> dict[str, Any]:
                                   or split == "cells" and out["place"] == "tens"):
         raise ValueError(f'{path}.split 은 판의 "columns"(세로 금 진하게) · 막대의 "cells"(작은 칸 열) 만 됩니다')
     out["split"] = split
+    # 선택 키 gap: 0 — 모형을 빈틈없이 붙인다(백 모형으로 만든 직사각형 — 초3 2-1-3 f1, 2026-12-09). 0 만 받는다.
+    if "gap" in g and (isinstance(g["gap"], bool) or g["gap"] != 0 or not isinstance(g["gap"], int)):
+        raise ValueError(f"{path}.gap 은 0 만 씁니다(빈틈없이 붙이기)")
+    out["tight"] = "gap" in g
     if "eachLabel" in g:
         _validate_tape_label(g["eachLabel"], f"{path}.eachLabel")
     out["each"] = g.get("eachLabel")
@@ -1452,6 +1456,8 @@ def _b10_free_items(g: dict[str, Any], c: float) -> tuple[list[tuple[float, floa
     gap = {"thousands": 6, "hundreds": 5, "tens": 3, "ones": 3, "plate": 8}[place] * (2.2 if g["loose"] else 1)
     if g["boxEach"]:
         gap = max(gap, 12)
+    if g.get("tight"):
+        gap = 0
     pile_gap = max(3 * gap, 3 * c)
     per = g["count"] // g["piles"] if g["piles"] > 1 else g["perRow"]
     items = []
@@ -1460,7 +1466,7 @@ def _b10_free_items(g: dict[str, Any], c: float) -> tuple[list[tuple[float, floa
         x = col * (w + gap)
         if g["piles"] > 1:
             x += (i // per) * (pile_gap - gap)
-        items.append((x, line * (h + max(gap, 8 if g["boxEach"] else 6)), w, h))
+        items.append((x, line * (h + (0 if g.get("tight") else max(gap, 8 if g["boxEach"] else 6))), w, h))
     gw = max(x + w for x, _, w, _ in items)
     gh = max(y + h for _, y, _, h in items)
     return items, gw, gh

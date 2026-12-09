@@ -264,8 +264,11 @@ def _inset_part(inset: Any, cw: float, ch: float) -> str:
 
 def render_asset_scene(spec: Mapping[str, Any]) -> str:
     items = spec.get("items")
-    if not isinstance(items, list) or not items:
-        raise ValueError("items 는 비어 있지 않은 배열이어야 합니다")
+    # 그릴 것(inset · boxes · segments · circles · dims · ruler)이 있으면 items 는 비어도 된다 —
+    # 엔진 그림 여럿을 한 장면에 · 직사각형 분할만(2026-12-09). 라벨만 있는 장면은 안 된다.
+    drawn = any(spec.get(k) for k in ("inset", "boxes", "segments", "circles", "dims", "ruler"))
+    if not isinstance(items, list) or (not items and not drawn):
+        raise ValueError("items 는 비어 있지 않은 배열이어야 합니다(inset · boxes · segments 같은 그릴 것이 있을 때만 [] 가능)")
     canvas = spec.get("canvas", [240, 140])
     if not isinstance(canvas, list) or len(canvas) != 2:
         raise ValueError("canvas 는 [w,h] 여야 합니다")
@@ -280,7 +283,13 @@ def render_asset_scene(spec: Mapping[str, Any]) -> str:
     defs: dict[str, str] = {}
     # inset — 넣은 elem-1 그림은 에셋 **아래**(접시저울 위 호박처럼 에셋이 그 위에 얹힌다).
     if "inset" in spec:
-        parts.append(_inset_part(spec["inset"], cw, ch))
+        insets = spec["inset"]
+        if isinstance(insets, list):  # 1~3개 배열(수 모형 줄 + «바꾸기» 칸 둘 — 2026-12-09)
+            if not 1 <= len(insets) <= 3:
+                raise ValueError("inset 배열은 1~3개입니다")
+        else:
+            insets = [insets]
+        parts.extend(_inset_part(one, cw, ch) for one in insets)
     # 엔진 5차(2026-12-09, 초3 2-3 · 2-4) — 묶음 상자는 에셋 **아래**에 깐다(바탕 채움이 에셋을 덮지 않게).
     for b, box in enumerate(spec.get("boxes") or []):
         if not isinstance(box, Mapping) or set(box) - {"x", "y", "w", "h", "rx", "dash", "fill"}:
