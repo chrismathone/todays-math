@@ -16,6 +16,8 @@ import {
 } from "@/lib/examReport/v2/fixtures";
 import {
   V2_UNIT_BARS_MAX,
+  V2_UNIT_BUDGET_MM,
+  V2_UNIT_DENSE_MM,
   V2_UNIT_GROUP_MAX,
   v2UnitBarsPlan,
 } from "@/lib/examReport/v2/unitBars";
@@ -438,18 +440,57 @@ describe("성적표 v2 — 소단원이 많을 때(원장님 2026-12-09 (가) ·
         expect(plan.grouped, `${n}×${len}`).toBe(true);
         expect(plan.groupSize).toBeLessThanOrEqual(V2_UNIT_GROUP_MAX);
         expect(plan.bars).toBeLessThanOrEqual(V2_UNIT_BARS_MAX);
-        expect(plan.lines).toBeLessThanOrEqual(V2_UNIT_BARS_MAX * 1.105);
+        expect(plan.heightMm).toBeLessThanOrEqual(V2_UNIT_BUDGET_MM);
         expect(plan.dense).toBe(2);
       }
     // 묶음 이름은 «첫» 한 줄 + «~ 끝» 한 줄 — 41자도 줄마다 한 줄로 센다.
-    expect(v2UnitBarsPlan(names(32, 41)).lines).toBeCloseTo(
-      v2UnitBarsPlan(names(32, 41)).bars * (2 + 0.4 / 3.83),
-      5,
-    );
+    const g41 = v2UnitBarsPlan(names(32, 41));
+    expect(g41.lines).toBe(g41.bars * 2);
     // 두 줄 고정 짜임이라 이름 길이(41자까지)와 상관없이 같은 크기로 묶는다.
     expect(v2UnitBarsPlan(names(32, 13)).groupSize).toBe(
       v2UnitBarsPlan(names(32, 41)).groupSize,
     );
+  });
+
+  it("꺾이는 이름이 있으면 촘촘 2단계 · 높이는 그 단계 치수로 센다(검토 F1)", () => {
+    // 두 줄 이름 9개 + 한 줄 1개 — 막대 수로는 1단계(10개)지만 이름이 꺾이니 2단계.
+    const wrap = [...names(9, 70), v2ManyUnitName(9, 30)];
+    const p1 = v2UnitBarsPlan(wrap);
+    expect(p1).toMatchObject({ grouped: false, bars: 10, dense: 2, lines: 19 });
+    expect(p1.heightMm).toBeCloseTo(
+      19 * V2_UNIT_DENSE_MM[2].line + 10 * V2_UNIT_DENSE_MM[2].gap,
+      6,
+    );
+    expect(p1.heightMm).toBeLessThanOrEqual(V2_UNIT_BUDGET_MM);
+    // 옛 판정(막대 수로 1단계 · 2단계 치수로 셈)이 놓쳤던 것 — 1단계 치수로는 1쪽 몫을 넘는다.
+    expect(
+      19 * V2_UNIT_DENSE_MM[1].line + 10 * V2_UNIT_DENSE_MM[1].gap,
+    ).toBeGreaterThan(V2_UNIT_BUDGET_MM);
+    // 6개 × 세 줄 이름 — 막대 수로는 기본(0단계)이지만 2단계.
+    const p2 = v2UnitBarsPlan(names(6, 110));
+    expect(p2).toMatchObject({ grouped: false, bars: 6, dense: 2, lines: 18 });
+    expect(
+      18 * V2_UNIT_DENSE_MM[0].line + 6 * V2_UNIT_DENSE_MM[0].gap,
+    ).toBeGreaterThan(V2_UNIT_BUDGET_MM);
+    // 꺾이는 이름이 많아 2단계로도 안 서면 묶는다(막대 수가 19 이하여도).
+    expect(v2UnitBarsPlan(names(12, 70)).grouped).toBe(true);
+  });
+
+  it("대단원이 여럿이면 묶음 글 · 뒷장 표도 «단원»(1쪽 제목과 같은 갈래 · 검토 F2)", async () => {
+    const input = v2ManyUnitsInput(24, 22);
+    input.current.items = input.current.items.map((q) => ({
+      ...q,
+      chapter: q.section,
+    }));
+    const { html } = await buildExamReportPaperHtml(v2FixtureReport(input), {
+      format: "V2",
+    });
+    expect(pagesOf(html)).toContain("단원별 결과");
+    expect(pagesOf(html)).not.toContain("소단원별 결과");
+    expect(html).toContain("단원 24개를 차례대로 묶음");
+    expect(html).not.toContain("소단원 24개");
+    expect(html).toContain("<th>단원</th>");
+    expect(html).toContain("묶음을 단원 하나하나로");
   });
 
   it("1쪽은 «단원별 맞힌 수» · 묶음 이름은 양 끝 소단원 · 뒷장에 «소단원별 결과» 표", async () => {
@@ -488,6 +529,70 @@ describe("성적표 v2 — 소단원이 많을 때(원장님 2026-12-09 (가) ·
     );
     expect(pagesOf(plain.html)).not.toContain("소단원별 결과");
     expect(plain.html).toContain("소단원별 맞힌 수");
+  });
+
+  it("옛 발행본(차례 칸 없음)의 byUnit 은 main 6b596e850 과 글자 그대로 같다 — 확정본 지문이 그대로 남는다", () => {
+    // 교육과정 차례와 문항 번호 순이 어긋난 시험(뒤집음) — 차례 칸이 없으면 문항 번호 순 그대로.
+    const input = v2ManyUnitsInput(8, 22, { withOrder: false });
+    input.current.items = input.current.items.reverse().map((q, i) => {
+      const old = { ...q, no: i + 1 };
+      delete old.unitOrder;
+      return old;
+    });
+    // main(6b596e850)의 buildExamReportAnalysis 가 같은 입력에 낸 값(2026-12-09 에 그 판으로 뽑음).
+    const MAIN_BY_UNIT = [
+      {
+        name: "1-1-1 받아올림이 두 번, 세 번 있",
+        right: 3,
+        total: 4,
+        classRate: 29,
+      },
+      {
+        name: "1-1-8 받아올림이 두 번, 세 번 있",
+        right: 2,
+        total: 3,
+        classRate: 64,
+      },
+      {
+        name: "1-1-7 받아올림이 두 번, 세 번 있",
+        right: 2,
+        total: 3,
+        classRate: 29,
+      },
+      {
+        name: "1-1-6 받아올림이 두 번, 세 번 있",
+        right: 2,
+        total: 3,
+        classRate: 64,
+      },
+      {
+        name: "1-1-5 받아올림이 두 번, 세 번 있",
+        right: 2,
+        total: 3,
+        classRate: 29,
+      },
+      {
+        name: "1-1-4 받아올림이 두 번, 세 번 있",
+        right: 2,
+        total: 3,
+        classRate: 64,
+      },
+      {
+        name: "1-1-3 받아올림이 두 번, 세 번 있",
+        right: 3,
+        total: 3,
+        classRate: 29,
+      },
+      {
+        name: "1-1-2 받아올림이 두 번, 세 번 있",
+        right: 1,
+        total: 3,
+        classRate: 64,
+      },
+    ];
+    const a = buildExamReportAnalysis(input);
+    expect(JSON.stringify(a.byUnit)).toBe(JSON.stringify(MAIN_BY_UNIT));
+    expect(a.byUnitGroups).toBeUndefined();
   });
 
   it("차례는 교육과정 차례(unitOrder) — 하나라도 모르면 문항 번호 순으로 대신한다", () => {

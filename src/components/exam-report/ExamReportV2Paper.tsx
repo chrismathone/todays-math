@@ -761,11 +761,14 @@ function ItemTable({
 /** 뒷장 «소단원별 결과» — 1쪽 막대를 묶었을 때만. 차례는 1쪽 묶음과 같다(시험에 처음 나온 차례). */
 function UnitTable({
   a,
+  word,
   from,
   to,
   continued,
 }: {
   a: Analysis;
+  /** 막대 하나의 이름 — 대단원이 여럿이면 «단원», 아니면 «소단원»(1쪽 제목과 같은 갈래). */
+  word: string;
   from: number;
   to: number;
   continued: boolean;
@@ -774,9 +777,9 @@ function UnitTable({
   return (
     <div data-v2-block="unitTable">
       <h4 className="v2-sh">
-        소단원별 결과{continued ? " (이어서)" : ""}
+        {word}별 결과{continued ? " (이어서)" : ""}
         <small>
-          1쪽 «단원별 맞힌 수»의 묶음을 소단원 하나하나로 풀었습니다
+          1쪽 «단원별 맞힌 수»의 묶음을 {word} 하나하나로 풀었습니다
         </small>
       </h4>
       <table className="v2-table">
@@ -787,7 +790,7 @@ function UnitTable({
         </colgroup>
         <thead>
           <tr>
-            <th>소단원</th>
+            <th>{word}</th>
             <th className="v2-rt">맞힌 수</th>
             <th className="v2-rt">반 정답률</th>
           </tr>
@@ -897,10 +900,10 @@ export function reportV2Pages(
   const score100 = scoreTo100(report.score.value, report.score.maximum);
   // 막대 판정은 분석과 같은 함수(`v2UnitBarsPlan`) — 줄 사이 단계도 거기서.
   const unitPlan = v2UnitBarsPlan(a.byUnit.map((u) => u.name));
-  const unitTitle =
-    new Set(a.items.map((q) => q.chapter)).size > 1
-      ? "단원별 맞힌 수"
-      : "소단원별 맞힌 수";
+  // 막대 하나가 무엇인가 — 대단원이 여럿이면 대단원(«단원»), 아니면 소단원. 1쪽 제목 · 묶음 글 · 뒷장 표가 같이 쓴다.
+  const unitWord =
+    new Set(a.items.map((q) => q.chapter)).size > 1 ? "단원" : "소단원";
+  const unitTitle = `${unitWord}별 맞힌 수`;
   // 칸이 4줄이라 끝의 빈 줄은 싣지 않는다 — 줄 수 판정(`v2NoteLines`)과 같은 글을 그린다.
   const note =
     options.note !== false && report.teacherNote.trim()
@@ -957,7 +960,7 @@ export function reportV2Pages(
               units
               dense={unitPlan.dense}
               title="단원별 맞힌 수"
-              note={`소단원 ${a.byUnit.length}개를 차례대로 묶음 · 하나하나는 뒷장 표`}
+              note={`${unitWord} ${a.byUnit.length}개를 차례대로 묶음 · 하나하나는 뒷장 표`}
               rows={a.byUnitGroups.map((g) => ({
                 ...g,
                 name: v2UnitGroupName(g.first, g.last, g.units),
@@ -1010,12 +1013,13 @@ export function reportV2Pages(
   if (a.byUnitGroups)
     for (let from = 0; from < a.byUnit.length; from += V2_ITEM_ROWS_PER_PAGE)
       bodies.push({
-        label: "소단원별 결과",
+        label: `${unitWord}별 결과`,
         body: (
           <>
             <Head report={report} small />
             <UnitTable
               a={a}
+              word={unitWord}
               from={from}
               to={from + V2_ITEM_ROWS_PER_PAGE}
               continued={from > 0}

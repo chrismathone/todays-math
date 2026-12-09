@@ -252,16 +252,19 @@ const MANY_UNITS_DIFF = [
 ];
 export function v2ManyUnitsInput(
   units: number,
-  nameLength: number,
+  /** 이름 길이 — 소단원마다 다르게 하려면 함수(차례 번호 → 길이). */
+  nameLength: number | ((unit: number) => number),
   { withOrder = true }: { withOrder?: boolean } = {},
 ): AnalysisInput {
+  const lengthOf = (u: number) =>
+    typeof nameLength === "number" ? nameLength : nameLength(u);
   const input: AnalysisInput = structuredClone(V2_FIXTURE_INPUT);
   input.current.items = Array.from({ length: Math.max(25, units) }, (_, k) => ({
     no: k + 1,
     problemId: uuid(k + 1),
     difficulty: MANY_UNITS_DIFF[k % MANY_UNITS_DIFF.length],
     chapter: "1. 덧셈과 뺄셈",
-    section: v2ManyUnitName(k % units, nameLength),
+    section: v2ManyUnitName(k % units, lengthOf(k % units)),
     unitOrder: withOrder ? 500 + (k % units) : null,
     correct: (k * 7) % 10 < 7,
     classCorrect: 4 + ((k * 5) % 10),

@@ -35,6 +35,8 @@ const SCENARIOS = {
   units32: "소단원 32개 · 이름 41자 — 묶음",
   units32short: "소단원 32개 · 이름 22자 — 묶음",
   units32noorder: "소단원 32개 · 차례 모름(문항 번호 순) — 묶음",
+  units10wrap: "소단원 10개 · 두 줄 이름 9개 + 한 줄 1개",
+  units6tall: "소단원 6개 · 세 줄 이름",
 } as const;
 type Scenario = keyof typeof SCENARIOS;
 
@@ -46,6 +48,9 @@ const MANY_UNITS: Partial<
   units32: () => v2ManyUnitsInput(32, 41),
   units32short: () => v2ManyUnitsInput(32, 22),
   units32noorder: () => v2ManyUnitsInput(32, 41, { withOrder: false }),
+  // 꺾이는 이름 — 지금 단원표에는 없지만(최장 41자) 판정이 이름 길이에 기대지 않는지 본다.
+  units10wrap: () => v2ManyUnitsInput(10, (u) => (u < 9 ? 70 : 30)),
+  units6tall: () => v2ManyUnitsInput(6, 110),
 };
 
 function reportOf(scenario: Scenario, note: string | undefined) {

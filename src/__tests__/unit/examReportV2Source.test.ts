@@ -305,7 +305,7 @@ describe("성적표 v2 — 지난 월말평가 읽기", () => {
     ]);
   });
 
-  it("소단원 차례 — 고정본의 unitOrder 가 먼저, 옛 발행본은 은행 문항의 단원에서, 둘 다 없으면 null", () => {
+  it("소단원 차례 — 고정본의 unitOrder 만 읽는다 · 옛 발행본은 은행 단원이 있어도 null(문항 번호 순 · 낸 그대로)", () => {
     const base = rows(id(10), id(11), 100, "1. 수") as unknown as {
       problem: { unit: Record<string, unknown> | null };
       publicationProblem: Record<string, unknown>;
@@ -316,7 +316,7 @@ describe("성적표 v2 — 지난 월말평가 읽기", () => {
     base[2].problem.unit = null;
     expect(frozenMeta(base as never).map((m) => m.unitOrder)).toEqual([
       7,
-      42,
+      null,
       null,
       null,
     ]);
