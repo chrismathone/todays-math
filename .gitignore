@@ -339,3 +339,6 @@ charts.json
 
 # `scripts/qa/probe-table-width.ts` 가 뿌리에 쓰는 스펙 덤프 (수 MB)
 elem-specs.json
+
+# 저장소 뿌리의 임시 캡처(리드 · 갈래 스크린샷) — 커밋·배포 안 함
+/*.png

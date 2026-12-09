@@ -1,0 +1,9 @@
+# 배포에 안 쓰는 것 — 업로드·함수 묶음을 키우지 않게 (원장님 12-09 «쓸데없이 배포 커지게 하지 말고»)
+# 🔴 data/ · public/ · scripts/ 는 앱이 런타임에 읽는다(next.config.ts outputFileTracingIncludes · vercel.json includeFiles) — 여기 넣지 말 것
+/docs/
+/scratch/
+/.qa-artifacts/
+/e2e/
+/.claude/
+/.husky/
+/*.png
