@@ -1027,6 +1027,8 @@ class FigureScene:
     labels: dict[str, PointLabel] = field(default_factory=dict, init=False)
     # 홀로 찍는 점(점 레코드의 `dot: true` — 2026-12-09, 초3 2-3 원의 중심). show_points 와 상관없이 찍는다.
     dot_points: set[str] = field(default_factory=set, init=False)
+    # 엔진 5차 (H) 2026-12-09(초6 1-2-2): 선분 끝 화살촉 — {선분 이름: "start"|"end"|"both"}.
+    segment_arrows: dict[str, str] = field(default_factory=dict, init=False)
     #: 라벨 → (폭em, 밑선 위em, 밑선 아래em).  **TS 가 MathJax 로 잰 값**이다.
     #: 비어 있으면 예전 어림으로 물러선다(파이썬만 직접 부르는 QA 도구용).
     label_metrics: dict[str, tuple[float, float, float]] = field(
@@ -2931,6 +2933,18 @@ class FigureScene:
                 f'x2="{_fmt(b.x + tx)}" y2="{_fmt(b.y + ty)}" '
                 f'stroke="{paint}" '
                 f'stroke-width="{_fmt(self._segment_width(segment))}"{dash}{emphasis}/>')
+            arrow = self.segment_arrows.get(segment.name)
+            if arrow:
+                length = math.hypot(b.x - a.x, b.y - a.y)
+                ux, uy = (b.x - a.x) / length, (b.y - a.y) / length
+                ends = ([(a, -1.0)] if arrow in ("start", "both") else []) + \
+                       ([(b, 1.0)] if arrow in ("end", "both") else [])
+                for tip, sign in ends:
+                    bx, by = tip.x - sign * 8.0 * ux, tip.y - sign * 8.0 * uy
+                    main.append(
+                        f'<polygon points="{_fmt(tip.x + tx)},{_fmt(tip.y + ty)} '
+                        f'{_fmt(bx - 3.6 * uy + tx)},{_fmt(by + 3.6 * ux + ty)} '
+                        f'{_fmt(bx + 3.6 * uy + tx)},{_fmt(by - 3.6 * ux + ty)}" fill="{paint}"/>')
         for arc_name in sorted(self.arcs):
             arc = self.arcs[arc_name]
             start_point = self.points[arc.p1]
@@ -3367,6 +3381,7 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
     raw_points: list[tuple[str, Any]] = []
     constructed_points: list[tuple[str, Mapping[str, Any], str]] = []
     dotted: list[str] = []
+    segment_arrows: dict[str, str] = {}
     stripped = []
     for name, item in point_records:
         if isinstance(item, Mapping) and "dot" in item:
@@ -3435,6 +3450,12 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
                 continue
             if not isinstance(item, Mapping):
                 raise FigureSpecError(f"segments.{name} must be an object or [p1, p2]")
+            if "arrows" in item:
+                arrow = item["arrows"]
+                if arrow not in ("start", "end", "both"):
+                    raise FigureSpecError(f"segments.{name}.arrows must be start, end or both")
+                segment_arrows[name] = arrow
+                item = {k: v for k, v in item.items() if k != "arrows"}
             _strict_keys(item, {"points", "p1", "p2", "dash", "dashed",
                                 "ticks", "parallel", "emphasis", "stroke_width"}, f"segments.{name}")
             if "points" in item:
@@ -3624,6 +3645,7 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
                         item["font_size"], f"labels.{point_name}.font_size"),
                     italic=italic, emphasis=item.get("emphasis"))
         scene.dot_points = set(dotted)
+        scene.segment_arrows = dict(segment_arrows)
         scene.validate()
     except FigureSpecError:
         raise
