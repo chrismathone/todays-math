@@ -264,7 +264,12 @@ def render_asset_scene(spec: Mapping[str, Any]) -> str:
         anchor = lab.get("anchor", "middle")
         if anchor not in ("start", "middle", "end"):
             raise ValueError(f"labels[{m}].anchor 는 start · middle · end 입니다")
-        text = (f'<text x="{_n(_num(lab.get("x"), "x"))}" y="{_n(_num(lab.get("y"), "y"))}" '
+        # halo: 글 둘레에 종이색 테 — 지나가는 선(바퀴살)을 글자 자리에서 끊는다(반구 «ㅇ» 와 같은 방식).
+        if not isinstance(lab.get("halo", False), bool):
+            raise ValueError(f"labels[{m}].halo 는 true 또는 false 입니다")
+        halo = ('paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" '
+                if lab.get("halo") else "")
+        text = (f'<text {halo}x="{_n(_num(lab.get("x"), "x"))}" y="{_n(_num(lab.get("y"), "y"))}" '
                 f'font-size="{_n(fs)}" text-anchor="{anchor}" fill="{INK}">{lab["text"]}</text>')
         if "rotate" in lab:
             # 선과 나란한 길이 글(엔진 5차 2026-12-09, 초3 2-3-2 — 굵은 반지름 옆 «25 cm»). 글 자리를 축으로 돈다.
