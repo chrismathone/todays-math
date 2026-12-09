@@ -30,6 +30,9 @@ RPM 지면의 실물 맥락 그림(기차·터널·가로등·수조 …)은 순
      "labels":[{"x":50,"y":10,"text":"터널"}],
      "canvas":[240,120]}
 
+선택 키 ruler(리드 2026-12-09) — {"x","y","unit","max","min"?,"cm"?}: 물건을 대는 눈금 자. 0(min) 눈금 x · 윗변 y ·
+1 cm = unit. 장면의 선 · 글로 펴므로 글꼴 · 잉크가 다른 덧그림과 같다. 라벨의 $ 는 라벨 전체를 감쌀 때만 된다.
+
 검증 실패는 전부 **던진다** — 조용한 폴백 금지(브리프 계약).
 """
 from __future__ import annotations
@@ -195,6 +198,42 @@ def _dim_arrow(x1: float, y1: float, x2: float, y2: float, label: str) -> str:
     return "".join(parts)
 
 
+_WHOLE_MATH_RE = re.compile(r"\$[^$]+\$")
+_RULER_KEYS = frozenset({"x", "y", "unit", "max", "min", "cm"})
+RULER_H = 30  # 자 몸 높이
+
+
+def _ruler_parts(ruler: Any, cw: float) -> tuple[list, list]:
+    """선택 키 ruler → 장면의 선 · 글(리드 2026-12-09 — 크레파스 · 열쇠 · 못 · 컴퍼스가 같은 자를 쓴다).
+
+    {x, y, unit, max, min?=0, cm?=true}: 윗변 y · min 눈금 x · 1 cm = unit. 큰 눈금 min..max, 사이 작은 눈금
+    10칸(5 mm 는 조금 길게) · 숫자는 큰 눈금 아래 · «cm» 은 자 오른쪽 끝. 장면의 선 · 글로 펴서
+    글꼴 · 잉크가 다른 덧그림과 같다."""
+    if not isinstance(ruler, Mapping) or set(ruler) - _RULER_KEYS or not {"x", "y", "unit", "max"} <= set(ruler):
+        raise ValueError("ruler 는 {x, y, unit, max, min?, cm?} 입니다")
+    x0, y0 = _num(ruler["x"], "ruler.x"), _num(ruler["y"], "ruler.y")
+    u = _num(ruler["unit"], "ruler.unit")
+    lo, hi = ruler.get("min", 0), ruler["max"]
+    if not (isinstance(lo, int) and isinstance(hi, int) and 0 <= lo < hi <= 30):
+        raise ValueError("ruler.min · max 는 0 ≤ min < max ≤ 30 인 정수입니다")
+    if not 8 <= u <= 80:
+        raise ValueError("ruler.unit(1 cm 의 폭)은 8~80 입니다")
+    left, right = x0 - 6, x0 + (hi - lo) * u + (30 if ruler.get("cm", True) else 12)
+    if left < 0 or right > cw:
+        raise ValueError(f"ruler 가 canvas 밖으로 나갑니다({_n(left)}~{_n(right)} / {_n(cw)})")
+    segs: list = [[left, y0, right, y0], [left, y0 + RULER_H, right, y0 + RULER_H],
+                  [left, y0, left, y0 + RULER_H], [right, y0, right, y0 + RULER_H]]
+    labs: list = []
+    for c in range(hi - lo + 1):
+        for m in range(10 if c < hi - lo else 1):
+            x = round(x0 + c * u + m * u / 10, 3)
+            segs.append([x, y0, x, y0 + (11 if m == 0 else 7 if m == 5 else 4)])
+        labs.append({"x": x0 + c * u, "y": y0 + 24, "text": str(lo + c), "size": 10})
+    if ruler.get("cm", True):
+        labs.append({"x": right - 2, "y": y0 + 24, "text": "cm", "size": 9, "anchor": "end"})
+    return segs, labs
+
+
 def render_asset_scene(spec: Mapping[str, Any]) -> str:
     items = spec.get("items")
     if not isinstance(items, list) or not items:
@@ -205,6 +244,9 @@ def render_asset_scene(spec: Mapping[str, Any]) -> str:
     cw, ch = _num(canvas[0], "canvas[0]"), _num(canvas[1], "canvas[1]")
     if not (40 <= cw <= 480 and 30 <= ch <= 360):
         raise ValueError("canvas 는 40~480 x 30~360 안이어야 합니다")
+    if "ruler" in spec:  # 자는 선 · 글로 편다 — 자 몸은 에셋 아래(덧그림 선이 먼저 깔린다)
+        rs, rl = _ruler_parts(spec["ruler"], cw)
+        spec = {**spec, "segments": rs + list(spec.get("segments") or []), "labels": list(spec.get("labels") or []) + rl}
 
     parts: list[str] = []
     defs: dict[str, str] = {}
@@ -297,6 +339,10 @@ def render_asset_scene(spec: Mapping[str, Any]) -> str:
     for m, lab in enumerate(spec.get("labels") or []):
         if not isinstance(lab, Mapping) or "text" not in lab:
             raise ValueError(f"labels[{m}] 는 {{x,y,text}} 여야 합니다")
+        # 지면 조판은 라벨 «전체»가 $…$ 일 때만 수식으로 읽는다 — 글 속에 섞인 $ 는 TeX 원문이 찍힌다(e3 1-5-3 f2).
+        t_ = str(lab["text"])
+        if "$" in t_ and not _WHOLE_MATH_RE.fullmatch(t_):
+            raise ValueError(f"labels[{m}].text 의 $ 는 라벨 전체를 감쌀 때만 됩니다(«{t_}» — 글로 쓰거나 전체를 수식으로)")
         fs = _num(lab.get("size", base_fs), f"labels[{m}].size")
         if not 9 <= fs <= 18:
             raise ValueError(f"labels[{m}].size · fontSize 는 9~18 입니다(다른 elem-1 그림은 13)")
@@ -334,7 +380,7 @@ ASSET_FIELDS: dict[str, frozenset[str]] = {
 }
 ASSET_OPTIONAL: dict[str, frozenset[str]] = {
     # 엔진 5차(2026-12-09): 묶음 상자 · 원/타원 · 라벨 글자 크기(수식 $…$ 는 add_mj_marks 가 조판에 싣는다).
-    "assetScene": frozenset({"canvas", "dims", "segments", "labels", "boxes", "circles", "fontSize"}),
+    "assetScene": frozenset({"canvas", "dims", "segments", "labels", "boxes", "circles", "fontSize", "ruler"}),
 }
 ASSET_RENDER = {
     "assetScene": render_asset_scene,
