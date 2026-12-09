@@ -50,7 +50,9 @@ class PerLineRange(unittest.TestCase):
         self.assertEqual(float(t["500"].get("x")), float(t["40"].get("x")))
         dots = tags(svg, "circle")
         self.assertEqual(len(dots), 2)
-        self.assertEqual(float(t["489"].get("x")), float(dots[0].get("cx")))
+        x = float(t["489"].get("x"))  # 띠 라벨 꼴 — 왼쪽 끝에서 시작하는 글
+        self.assertLess(x, float(dots[0].get("cx")))
+        self.assertLess(float(dots[0].get("cx")), x + 30)
         self.assertLess(float(t["489"].get("y")), float(dots[0].get("cy")))  # 점 위
 
     def test_shared_scale_line_is_shorter(self):
@@ -58,11 +60,13 @@ class PerLineRange(unittest.TestCase):
             {"axisArrow": True, "tickLabels": [{"at": 400, "label": "400 km"}]},
             {"max": 300, "tick": 75, "axisArrow": True, "tickLabels": [{"at": 300, "label": "300 km"}]}])
         t = texts(svg)
-        x0 = float(t["0"].get("x"))
-        self.assertAlmostEqual((float(t["300 km"].get("x")) - x0) / (float(t["400 km"].get("x")) - x0), 0.75)
+        axes = [l for l in tags(svg, "line") if l.get("stroke-width") == "1.3"]
+        (a0, a1), (b0, b1) = [(float(l.get("x1")), float(l.get("x2"))) for l in axes]
+        self.assertEqual(a0, b0)
+        self.assertAlmostEqual((b1 - b0) / (a1 - a0), 0.75)
         self.assertEqual(len(tags(svg, "polygon")), 2)
         width = float(ElementTree.fromstring(svg).get("viewBox").split()[2])
-        self.assertLess(float(t["400 km"].get("x")) + 25, width)  # 끝 라벨이 그림 안
+        self.assertLess(float(t["400 km"].get("x")) + 40, width)  # 끝 라벨이 그림 안
 
     def test_tick_labels_blank_bold_and_end_dots(self):
         svg = draw(min=0, max=4, tick=1, step=1, lines=[{

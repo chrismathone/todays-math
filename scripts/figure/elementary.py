@@ -2164,8 +2164,8 @@ def _number_line_rows(spec: Mapping[str, Any]) -> str:
             spot = f"{path}.points[{i}]"
             if isinstance(v, Mapping):
                 _tape_object(v, spot, {"at"}, {"label"})
-                if "label" in v and not _vessel_label(v["label"]):
-                    raise ValueError(f"{spot}.label 에 라벨 문자열을 넣으십시오")
+                if "label" in v:
+                    _validate_tape_label(v["label"], f"{spot}.label")
                 points.append((inside(_nl_num(v["at"], f"{spot}.at"), f"{spot}.at"), v.get("label")))
             else:
                 points.append((inside(_nl_num(v, spot), spot), None))
@@ -2175,8 +2175,8 @@ def _number_line_rows(spec: Mapping[str, Any]) -> str:
             _tape_object(item, spot, {"at"}, {"label", "blank"})
             if ("label" in item) == bool(item.get("blank")) or ("blank" in item and item["blank"] is not True):
                 raise ValueError(f"{spot} 에는 label 과 blank:true 가운데 하나만 넣으십시오")
-            if "label" in item and not _vessel_label(item["label"]):
-                raise ValueError(f"{spot}.label 에 라벨 문자열을 넣으십시오")
+            if "label" in item:
+                _validate_tape_label(item["label"], f"{spot}.label")
             tick_labels.append((inside(_nl_num(item["at"], f"{spot}.at"), f"{spot}.at"), item.get("label")))
         bold = []
         for i, seg in enumerate(_tape_list(line.get("bold", []), f"{path}.bold", 0, 4)):
@@ -2227,7 +2227,7 @@ def _number_line_rows(spec: Mapping[str, Any]) -> str:
     left = pad + (gutter + 12 if gutter else 0) + 6
     right = width - pad - 6 - (_label_w_max(unit, fs) + 10 if unit else 0)
     # 줄 끝 눈금의 글 라벨(«400 km»)은 가운데 정렬이라 반이 오른쪽으로 나간다 — 그만큼 들인다.
-    end_half = max([_label_w_max(lab, fs) / 2 - 6 for row in rows for v, lab in row[3]["tick_labels"]
+    end_half = max([box(lab)[0] / 2 - 6 for row in rows for v, lab in row[3]["tick_labels"]
                     if lab and abs(v - row[3]["hi"]) < 1e-9 and not row[3].get("fit")] + [0])
     right -= end_half
     scale = (right - left) / (hi - lo)
@@ -2290,7 +2290,8 @@ def _number_line_rows(spec: Mapping[str, Any]) -> str:
             if lab is None:
                 parts.append(_rect(xp(v) - 7, axis_y + 9, 14, 16, rx=1.5, sw=1.0))
             else:
-                parts.append(_text(xp(v), axis_y + 8 + fs * 0.85, lab, size=fs, weight="400", baseline="alphabetic"))
+                # 글 라벨은 띠 라벨 꼴(문자열 또는 [«$64$», «만»] 조각) — 수는 조판, 한글은 글자로.
+                parts.extend(_tape_text_block(xp(v), axis_y + 8, box(lab), fs))
         if label:
             block = box(label)
             parts.extend(_tape_text_block(pad + gutter / 2, axis_y - block[1] / 2, block, fs))
@@ -2314,11 +2315,9 @@ def _number_line_rows(spec: Mapping[str, Any]) -> str:
             if lab:
                 # 위 활이 이 점에서 떠나면 라벨은 점 왼쪽 위로 비킨다(활과 겹치지 않게).
                 starts_arc = any(abs(a - v) < 1e-9 or abs(b - v) < 1e-9 for a, b, _, _ in above_arcs)
-                if starts_arc:
-                    parts.append(_text(xp(v) - 5, axis_y - 9, lab, size=fs, weight="400", anchor="end",
-                                       baseline="alphabetic"))
-                else:
-                    parts.append(_text(xp(v), axis_y - 10, lab, size=fs, weight="400", baseline="alphabetic"))
+                block = box(lab)
+                cx = xp(v) - 5 - block[0] / 2 if starts_arc else xp(v)
+                parts.extend(_tape_text_block(cx, axis_y - 9 - block[1], block, fs))
         if unit:
             parts.append(_text(xp(line_hi) + 10, axis_y + 8 + fs * 0.85, unit, size=fs, weight="400",
                                anchor="start", baseline="alphabetic"))

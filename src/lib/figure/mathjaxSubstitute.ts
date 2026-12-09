@@ -165,6 +165,11 @@ function collectNumberLineLabels(spec: Record<string, unknown>): Set<string> {
       addTapeLabel(labels, arrow.label);
     for (const brace of boundedObjects(line.braces, 4))
       addTapeLabel(labels, brace.label);
+    // 엔진 5차 (B) — 점 위 라벨 · 눈금 아래 글 라벨.
+    for (const point of boundedObjects(line.points, 40))
+      addTapeLabel(labels, point.label);
+    for (const tick of boundedObjects(line.tickLabels, 40))
+      addTapeLabel(labels, tick.label);
   }
   return labels;
 }
