@@ -26,7 +26,7 @@ CONTRACT = {
         'segments': 'list of {from:[x,y],to:[x,y],dashed?:boolean,arrow?:boolean,strokeWidth?:0.8–5 screen units default 1.7}; finite visible segments only',
         'polygons': 'list of {points:[[x,y],...],fill?:"#eeeeee",dashed?:boolean,hatch?:"up"|"down"}. Hatch is pale and clipped to the polygon. Up rises left to right, down falls; keep hatched vertices inside the graph ranges.',
         'circles': 'list of {center:[x,y],radius:number,dashed?:boolean}; a geometric circle in DATA units (stretches to an ellipse when x/y scales differ) — never use it for printed dots; use points',
-        'points': 'list of {at:[x,y],radius?:pixels 1..6 default 3,open?:boolean}; small printed dots at graph points (vertices, endpoints, intersections) in fixed screen pixels, filled black or open (white inside)',
+        'points': 'list of {at:[x,y],radius?:pixels 1..6 default 3,open?:boolean,stone?:boolean}; small printed dots at graph points (vertices, endpoints, intersections) in fixed screen pixels, filled black or open (white inside). stone: dark #333333 fill with ink rim that stays dark on the chalkboard (black go stones); not with open',
         'labels': 'list of {at:[x,y],text:string,dx?:pixels,dy?:pixels,size?:pixels,anchor?:"start"|"middle"|"end",muted?:boolean}; only printed labels; math can use $...$ LaTeX and is typeset as vector glyphs. Korean text cannot be typeset: write a label containing Korean as plain text without $ (e.g. "x(초)"). muted lightens secondary labels such as quadrant names in both textbook styles.',
         'axisBreaks': 'list of {at:[x,y],axis?:"x"|"y",size?:pixels 10..24 default 14}; the printed wavy ∿ axis-break mark (물결선) ON an axis line where the axis skips values (e.g. between O and the first tick of a scatter plot whose data start far from 0). at = centre of the mark placed ON that axis line (same y as the x-axis line, same x as the y-axis line); axis = which axis it cuts, default "x"; size = its length along the axis in fixed screen pixels. The engine draws a smooth wave and blanks the axis line under it — never imitate it with short segments or curves',
         'grid': 'optional {xStep?,yStep?}. Draws pale solid vertical lines at multiples of xStep and horizontal lines at multiples of yStep in graph units, behind all ink. Supply at least one positive step; at most 60 lines per axis. Zero is skipped for the axes. Use dashed segments for reading guides.',
@@ -68,7 +68,7 @@ FIELDS = {
     'segments': {'from', 'to', 'dashed', 'arrow', 'strokeWidth'},
     'polygons': {'points', 'fill', 'dashed', 'hatch'},
     'circles': {'center', 'radius', 'dashed'},
-    'points': {'at', 'radius', 'open'},
+    'points': {'at', 'radius', 'open', 'stone'},
     'labels': {'at', 'text', 'dx', 'dy', 'size', 'anchor', 'muted'},
     'axisBreaks': {'at', 'axis', 'size'},
     'axisBraces': {'from', 'to', 'label'},
@@ -256,7 +256,7 @@ def render_graph(spec, *, frame=None):
         if not isinstance(value,list) or len(value)>100 or any(not isinstance(i,dict) for i in value): raise ValueError(f'{key}는 최대 100개의 객체 목록이어야 합니다.')
         for item in value:
             if set(item) - fields[key]: raise ValueError(f'{key}에 지원하지 않는 필드가 있습니다.')
-            for flag in ('dashed', 'arrow', 'open', 'muted'):
+            for flag in ('dashed', 'arrow', 'open', 'muted', 'stone'):
                 if flag in item and not isinstance(item[flag], bool): raise ValueError(f'{flag}는 참/거짓이어야 합니다.')
         return value
     # marginRight(엔진 5차 (J) 2026-12-09, 초4 1-4): 모눈 오른쪽 밖 글 자리(픽셀) — 칸 크기는 그대로, 바탕만 넓힌다.
@@ -408,7 +408,10 @@ def render_graph(spec, *, frame=None):
     for dot in items('points'):
         px,py=screen(dot.get('at'));r=num(dot.get('radius',3))
         if not 1<=r<=6:raise ValueError('점의 반지름은 1~6 픽셀이어야 합니다.')
-        fill,stroke=('#fff',' stroke="#111" stroke-width="1.4"') if dot.get('open') else ('#111','')
+        # stone(2026-12-09, 초6 1-4-3 바둑돌): 속 #333333 · 테 잉크 — 잉크 #111 은 칠판에서 분필이 돼 «흰 돌»로 읽혔다.
+        if dot.get('stone') and dot.get('open'):raise ValueError('stone 과 open 은 함께 쓸 수 없습니다.')
+        fill,stroke=('#fff',' stroke="#111" stroke-width="1.4"') if dot.get('open') else \
+            ('#333333',' stroke="#111" stroke-width="1.4"') if dot.get('stone') else ('#111','')
         out.append(f'<circle cx="{px:.3f}" cy="{py:.3f}" r="{r:g}" fill="{fill}"{stroke}/>')
     braces = items('axisBraces')
     if len(braces) > 1:
