@@ -803,6 +803,7 @@
       ],
       "optional": [
         "align",
+        "connector",
         "equalPanels",
         "heightGuides",
         "maxWidth"

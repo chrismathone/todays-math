@@ -106,6 +106,81 @@ class Rim:
         return _path(far, width=0.85, dash=HIDDEN_DASH), _path(near, width=width)
 
 
+HATCH_STROKE = 'fill="none" stroke="#999999" stroke-width="0.8" data-figure-tone="hatch"'
+MARK_SW = 2.4          # 굵은 모선 · 자르는 선
+CUT_DASH = "6 4"
+
+
+def _hatch_ellipse(cx, cy, a, b, gap=7.0):
+    """타원 안 빗금(오른쪽 위로 45°) — 잘라 낼 clipPath 를 못 쓰므로 선마다 타원과 만나는 두 점을 푼다."""
+    if a <= 0 or b <= 0:
+        return ""
+    A = 1 / a**2 + 1 / b**2
+    reach = math.sqrt(a * a + b * b)
+    segs = []
+    k = -reach + (reach % gap)
+    while k < reach:
+        # 선: y - cy = k - (x - cx)  →  x² / a² + (k - x)² / b² = 1  (x 는 cx 기준)
+        B, C = -2 * k / b**2, k * k / b**2 - 1
+        disc = B * B - 4 * A * C
+        if disc > 0:
+            r = math.sqrt(disc)
+            x0, x1 = (-B - r) / (2 * A), (-B + r) / (2 * A)
+            if x1 - x0 > 0.6:
+                segs.append(f"M{_n(cx + x0)} {_n(cy + k - x0)} L{_n(cx + x1)} {_n(cy + k - x1)}")
+        k += gap
+    return f'<path d="{" ".join(segs)}" {HATCH_STROKE}/>' if segs else ""
+
+
+def _arrow(a, b, *, sw=0.95, head=6.0, both=False):
+    """a → b 곧은 화살표(both 면 양쪽)."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    ln = math.hypot(dx, dy) or 1.0
+    ux, uy = dx / ln, dy / ln
+
+    def tip(p, sx, sy):
+        bx, by = p[0] - sx * head, p[1] - sy * head
+        w = head * 0.45
+        return (f'<polygon points="{_n(p[0])},{_n(p[1])} {_n(bx - sy * w)},{_n(by + sx * w)} '
+                f'{_n(bx + sy * w)},{_n(by - sx * w)}" fill="{INK}"/>')
+
+    start = (a[0] + ux * head * 0.8, a[1] + uy * head * 0.8) if both else a
+    end = (b[0] - ux * head * 0.8, b[1] - uy * head * 0.8)
+    return _seg(start, end, sw=sw) + tip(b, ux, uy) + (tip(a, -ux, -uy) if both else "")
+
+
+def _face_labels(spec, tips, reach):
+    """tips: {이름: (면 위 점, 쪽, 글 높이)}. reach: 입체가 좌우로 차지하는 반폭."""
+    labels = spec.get("faceLabels")
+    if labels is None:
+        return ""
+    if not isinstance(labels, dict) or not labels or set(labels) - set(tips):
+        raise ValueError(f"faceLabels takes {', '.join(tips)}.")
+    parts = []
+    for key, text in labels.items():
+        if not _vessel_label(text):
+            raise ValueError("faceLabels entries must be one-line labels.")
+        tip, side, y = tips[key]
+        sign = -1 if side == "left" else 1
+        x = sign * (reach + 22)
+        parts.append(_text(x + sign * 4, y, text, size=13, weight="400",
+                           anchor="end" if sign < 0 else "start"))
+        parts.append(_arrow((x, y), tip))
+    return "".join(parts)
+
+
+def _hatch_faces(spec, allowed):
+    faces = spec.get("hatchFaces", [])
+    return _choices(faces, allowed, "hatchFaces")
+
+
+def _point_label(at, text, toward, gap=11.0):
+    if not _vessel_label(text):
+        raise ValueError("Point labels must be one-line labels.")
+    ln = math.hypot(*toward) or 1.0
+    return _dot(*at) + _label(at[0] + toward[0] / ln * gap, at[1] + toward[1] / ln * gap + 4.5, text)
+
+
 def _tangent(lower, upper):
     slope = ROUND_RATIO * (upper.r - lower.r) / (lower.y - upper.y)
     if abs(slope) >= 1:
@@ -221,19 +296,33 @@ def _round(spec, u):
     common = {"kind", "r", "h"}
     _tape_object(spec, kind, common, {"topRadius", "removed", "center", "axis", "generator", "sections",
                  "axialFill", "axialAngle", "dimensions", "fill", "topFill", "thin", "rightAngle",
-                 "radiusLabel", "cutDimensions"})
+                 "radiusLabel", "cutDimensions",
+                 # 엔진 5차(2026-12-09, 초6 2-6): 빗금 면 · 면 이름표 · 높이 화살표 · 통 · 원뿔 선 긋기 · 점 이름
+                 "hatchFaces", "faceLabels", "heightArrows", "bulge", "rulings", "surface", "points",
+                 "generators", "radiusTo"})
     polar = kind == "cone"
     r, h = (_number(spec[key], key) for key in ("r", "h"))
-    r2 = _number(spec.get("topRadius", 0), "topRadius", 0, r) if polar else r
-    if (polar and r2 >= r) or (not polar and "topRadius" in spec):
-        raise ValueError("A cone's topRadius must be smaller than its base radius.")
+    # 위가 넓은 뿔대(컵) — topRadius 가 밑면보다 크면 위로 벌어진다(잘라 낸 원뿔과 함께 쓰지 않는다).
+    r2 = _number(spec.get("topRadius", 0), "topRadius", 0, 2 * r) if polar else r
+    if (polar and (math.isclose(r2, r) or (r2 > r and _flag(spec, "removed")))) or (not polar and "topRadius" in spec):
+        raise ValueError("A cone's topRadius must differ from its base radius (larger only without removed).")
+    if polar and ({"bulge", "heightArrows"} & set(spec)):
+        raise ValueError("bulge and heightArrows are cylinder options.")
+    if not polar and ({"rulings", "surface", "points", "generators", "radiusTo"} & set(spec)):
+        raise ValueError("rulings, surface, points, generators and radiusTo are cone options.")
+    if "bulge" in spec:
+        return _barrel(spec, u, r, h)
+    if polar and "surface" in spec and not _flag(spec, "surface"):
+        return _cone_lines(spec, u, r, h)
+    if "rulings" in spec or "surface" in spec:
+        raise ValueError("rulings needs surface:false (lines only).")
     removed = _flag(spec, "removed")
     if removed and not (polar and r2):
         raise ValueError("removed requires a nonzero topRadius on a cone.")
     cut_style = spec.get("cutDimensions", "curved")
     if cut_style not in ("curved", "parallel") or ("cutDimensions" in spec and not removed):
         raise ValueError("cutDimensions is curved or parallel and requires a removed cone.")
-    allowed = ["radius", "height"] + (["slant"] if polar and not r2 else [])
+    allowed = ["radius", "height"] + (["slant"] if polar and not r2 else []) + ([] if polar else ["diameter"])
     if removed:
         allowed += ["topRadius", "fullHeight", "cutHeight", "fullSlant", "cutSlant"]
     dims = _choices(spec.get("dimensions", []), allowed, "dimensions")
@@ -245,7 +334,13 @@ def _round(spec, u):
         angle = _number(spec.get("axialAngle", 25), "axialAngle", 0, 75)
         section_shade, section_outline = _axial_section(lower, upper, spec["axialFill"], angle,
                                                         behind_shell="axialAngle" in spec)
-    parts = [_shell(lower, upper, fill=spec.get("fill", "none"), topFill=spec.get("topFill", "none"),
+    hatch = _hatch_faces(spec, ["top", "bottom"] if not polar else ["bottom"])
+    hatch_d = ""
+    if "bottom" in hatch:
+        hatch_d += _hatch_ellipse(0, 0, lower.r, lower.r * lower.ratio)
+    if "top" in hatch:
+        hatch_d += _hatch_ellipse(0, upper.y, upper.r, upper.r * upper.ratio)
+    parts = [hatch_d + _shell(lower, upper, fill=spec.get("fill", "none"), topFill=spec.get("topFill", "none"),
                     width=0.95 if _flag(spec, "thin") else SOLID_SW, hidden_top=removed, under_edges=section_shade)]
     parts.append(_sections(spec, u, h, lambda at: r + (r2 - r) * at / h))
     parts.append(section_outline)
@@ -275,7 +370,22 @@ def _round(spec, u):
             parts.append(_dimension(a, b, value, direction, offset))
     if _flag(spec, "axis"):
         parts.append(_axis(top))
-    if _flag(spec, "generator"):
+    generator = spec.get("generator", False)
+    if isinstance(generator, dict):
+        # {dash?, angle?, cutRims?} — 펼치기 전 «자르는 선»(초6 2-6-2): 굵은 점선 모선과 테두리를 따라 자르는 가는 점선.
+        _tape_object(generator, "generator", set(), {"dash", "angle", "cutRims"})
+        g_angle = _number(generator.get("angle", 65), "generator.angle", 20, 160)
+        parts.append(_seg(lower.point(g_angle), upper.point(g_angle), sw=MARK_SW if _flag(generator, "dash") else 2.9,
+                          dash=CUT_DASH if _flag(generator, "dash") else None))
+        if _flag(generator, "cutRims"):
+            tangent = _tangent(lower, upper)
+            for rim, keep, lo, hi in ((upper, 118, 0, 360), (lower, 62, tangent, 180 - tangent)):
+                guide = Rim(rim.r + 3.5, rim.y, (rim.r * rim.ratio + 3.5) / (rim.r + 3.5))
+                # 붙어 남는 짧은 자리(펼친 그림에서 원이 변에 닿는 곳) 둘레 14° 만 비운다.
+                for a, b in ((lo, keep - 14), (keep + 14, hi)):
+                    if b - a > 2:
+                        parts.append(_path("M " + _pt(guide.point(a)) + guide.arc(a, b), width=0.8, dash="1.5 2"))
+    elif _flag(spec, "generator"):
         parts.append(_seg(lower.point(65), upper.point(65), sw=2.9))
     if "height" in dims:
         if polar:
@@ -296,15 +406,131 @@ def _round(spec, u):
         parts.append(_dot(0, lower.y if polar else upper.y))
     if "topRadius" in dims:
         parts.append(_radius_mark(upper, r2, dashed=True, above=False, near=_near_radius(spec)))
-    if _flag(spec, "rightAngle"):
+    if "diameter" in dims:
+        parts.append(_seg((-upper.r, upper.y), (upper.r, upper.y), sw=0.9) + _dot(0, upper.y))
+        parts.append(_label(0, upper.y - max(10, upper.r * upper.ratio + 8), f"{_n(2 * r)} cm", size=12))
+    if polar:
+        parts.append(_cone_marks(spec, lower, top))
+    if _flag(spec, "rightAngle") and "radiusTo" not in spec:
         parts.append(_right_mark((0, 0), (0, top), (lower.r, 0), size=5))
+    parts.append(_height_arrows(spec, lower, upper))
+    reach = max(lower.r, upper.r)
+    mid = (upper.y + lower.y) / 2
+    tips = {"top": ((-upper.r * 0.3, upper.y), "left", upper.y - 14),
+            "bottom": ((-lower.r * 0.3, lower.y + lower.r * lower.ratio * 0.4), "left", lower.y + lower.r * lower.ratio + 14),
+            "side": ((reach * 0.42 if not polar else lower.r * 0.3, mid + (lower.r * lower.ratio * 0.6 if not polar else lower.r * lower.ratio * 0.2)), "right", mid)}
+    if polar:
+        tips = {"bottom": tips["bottom"], "side": ((lower.r * 0.32, mid * 0.75 + lower.r * lower.ratio * 0.3), "right", mid * 0.75),
+                "apex": ((2, top + 2), "right", top - 2)}
+    parts.append(_face_labels(spec, tips, reach))
+    return "".join(parts)
+
+
+def _height_arrows(spec, lower, upper):
+    """원기둥 옆 바깥에 두 밑면 사이 양쪽 화살표(수 대신 기호) · 바닥선 · 직각 · 위 밑면 끝에서 보조 점선(초6 2-6-1)."""
+    arrows = spec.get("heightArrows")
+    if arrows is None:
+        return ""
+    arrows = _tape_list(arrows, "heightArrows", 1, 2)
+    sides = []
+    for i, item in enumerate(arrows):
+        _tape_object(item, f"heightArrows[{i}]", {"side"}, {"label"})
+        if item["side"] not in ("left", "right") or item["side"] in sides:
+            raise ValueError("heightArrows sides must be distinct left/right.")
+        sides.append(item["side"])
+    R, top = lower.r, upper.y
+    parts = [_seg((-R - 34, 0), (R + 34, 0), sw=1.0)]
+    for item in arrows:
+        sign = -1 if item["side"] == "left" else 1
+        x = sign * (R + 13)
+        parts.append(_seg((sign * R, top), (sign * (R + 22), top), sw=0.8, dash="3 2.5"))
+        parts.append(_arrow((x, top), (x, 0), both=True))
+        parts.append(_right_mark((x, 0), (x, top), (x + sign * 10, 0), size=5))
+        if "label" in item:
+            if not _vessel_label(item["label"]):
+                raise ValueError("heightArrows label must be a one-line label.")
+            parts.append(_text(x + sign * 7, top / 2 + 4.5, item["label"], size=13, weight="400",
+                               anchor="end" if sign < 0 else "start"))
+    return "".join(parts)
+
+
+def _barrel(spec, u, r, h):
+    """옆이 부푼 통(초6 2-6-1 «다») — 위아래 원이 같고 옆 윤곽이 매끄럽게 bulge 배까지 부푼다."""
+    for key in spec:
+        if key not in {"kind", "r", "h", "bulge", "thin"}:
+            raise ValueError(f"bulge does not combine with {key}.")
+    k = _number(spec["bulge"], "bulge", 1.05, 1.6)
+    R, H = r * u, h * u
+    lower, upper = Rim(R, 0), Rim(R, -H)
+    width = 0.95 if _flag(spec, "thin") else SOLID_SW
+    cx = (2 * k - 1) * R
+    back, front = lower.halves(width, 0)
+    sides = "".join(_path(f"M {_pt((sg * R, 0))} Q {_pt((sg * cx, -H / 2))} {_pt((sg * R, -H))}", width=width)
+                    for sg in (-1, 1))
+    return back + front + sides + upper.outline(full=True, width=width)
+
+
+def _cone_points(spec):
+    pts = spec.get("points", {})
+    if not isinstance(pts, dict) or set(pts) - {"apex", "center", "rim"}:
+        raise ValueError("points takes apex, center and rim.")
+    return pts
+
+
+def _cone_marks(spec, lower, top):
+    """원뿔의 점 이름 · 고른 모선 · 점선 반지름(초6 2-6-3). 각도는 밑면 둘레의 Rim 각(0 오른쪽 · 90 앞)."""
+    parts = []
+    pts = _cone_points(spec)
+    gens = _tape_list(spec.get("generators", []), "generators", 0, 4)
+    for g in gens:
+        a = _number(g, "generators[]", 0, 360)
+        parts.append(_seg((0, top), lower.point(a), sw=MARK_SW))
+    if "radiusTo" in spec:
+        a = _number(spec["radiusTo"], "radiusTo", 0, 360)
+        rim = lower.point(a)
+        parts.append(_seg((0, 0), rim, sw=0.9, dash=HIDDEN_DASH))
+        if _flag(spec, "rightAngle"):
+            parts.append(_right_mark((0, 0), (0, top), rim, size=6))
+    if "center" in pts or "radiusTo" in spec:
+        parts.append(_seg((0, top), (0, 0), sw=0.9, dash=HIDDEN_DASH))
+    if "apex" in pts:
+        parts.append(_point_label((0, top), pts["apex"], (0, -1), 9))
+    elif spec.get("faceLabels", {}).get("apex") if isinstance(spec.get("faceLabels"), dict) else False:
+        parts.append(_dot(0, top))
+    if "center" in pts:
+        parts.append(_point_label((0, 0), pts["center"], (1, -0.55), 11))
+    for i, item in enumerate(_tape_list(pts.get("rim", []), "points.rim", 0, 4)):
+        _tape_object(item, f"points.rim[{i}]", {"angle", "label"}, set())
+        a = _number(item["angle"], "points.rim.angle", 0, 360)
+        x, y = lower.point(a)
+        parts.append(_point_label((x, y), item["label"], (math.cos(math.radians(a)), 0.9 * math.sin(math.radians(a)) + 0.25), 9))
+    return "".join(parts)
+
+
+def _cone_lines(spec, u, r, h):
+    """옆면 없이 꼭짓점에서 밑면 둘레 점으로 가는 선만(원뿔 만들기 — 초6 2-6-3). 앞 선 실선 · 뒤 선 점선."""
+    for key in spec:
+        if key not in {"kind", "r", "h", "surface", "rulings", "center"}:
+            raise ValueError(f"surface:false does not combine with {key}.")
+    n = int(_number(spec.get("rulings", 12), "rulings", 4, 24))
+    R, H = r * u, h * u
+    lower, apex = Rim(R, 0), (0, -H)
+    tangent = _tangent(lower, Rim(0, -H))
+    parts = list(lower.halves(1.05, 0))
+    for i in range(n):
+        a = 360 * (i + 0.5) / n     # 반 칸 돌려 앞 한가운데 선이 점선 축과 겹치지 않게
+        front = tangent < a < 180 - tangent
+        parts.append(_seg(apex, lower.point(a), sw=0.85, dash=None if front else HIDDEN_DASH))
+    parts.append(_seg(apex, (0, 0), sw=0.85, dash=HIDDEN_DASH) + _dot(*apex) + _dot(0, 0))
     return "".join(parts)
 
 
 def _ball(spec, u):
     kind = spec["kind"]
     _tape_object(spec, kind, {"kind", "r"}, {"hemisphere", "fill", "topFill", "sections", "dimensions",
-                 "center", "centerLabel", "axis", "radiusLabel"})
+                 "center", "centerLabel", "axis", "radiusLabel",
+                 # 엔진 5차(2026-12-09, 초6 2-6-4): 겉면 · 자른 면 둘레 점과 중심에서 긋는 선 · 자른 면 빗금
+                 "rimPoints", "radii", "hatchFaces"})
     r = _number(spec["r"], "r")
     half = _flag(spec, "hemisphere")
     h, R = (r if half else 2 * r), r * u
@@ -312,9 +538,15 @@ def _ball(spec, u):
     fill = spec.get("fill", "none")
     parts = []
     if half:
-        parts.append(_path("M " + _pt((-R, -R)) + f" A {_n(R)} {_n(R)} 0 0 0 " + _pt((R, -R)) + " Z",
-                           fill=fill))
-        parts.append(_path(rim.disk(), fill=spec.get("topFill", "none")))
+        bowl = "M " + _pt((-R, -R)) + f" A {_n(R)} {_n(R)} 0 0 0 " + _pt((R, -R))
+        # 칠은 닫은 경로, 윤곽은 열린 경로 — 닫는 Z 가 자른 면을 가로지르는 지름 선을 긋고 있었다(2026-12-09).
+        if fill != "none":
+            parts.append(_path(bowl + " Z", width=0, fill=fill))
+        parts.append(_path(bowl))
+        if "top" in _hatch_faces(spec, ["top"]):
+            parts.append(_path(rim.disk(), fill=spec.get("topFill", "none")) + _hatch_ellipse(0, -R, R, R * rim.ratio))
+        else:
+            parts.append(_path(rim.disk(), fill=spec.get("topFill", "none")))
         if spec.get("sections"):
             raise ValueError("A hemisphere shows its exposed cut face directly.")
     else:
@@ -332,7 +564,23 @@ def _ball(spec, u):
     if "centerLabel" in spec:
         if not center or not _vessel_label(spec["centerLabel"]):
             raise ValueError("centerLabel requires a center point and a one-line label.")
-        parts.append(_label(-13, -R + 1, spec["centerLabel"]))
+        parts.append(_label(-13, -R - 6 if half else -R + 1, spec["centerLabel"]))
+    if "hatchFaces" in spec and not half:
+        raise ValueError("A whole sphere has no flat face to hatch.")
+    points = _tape_list(spec.get("rimPoints", []), "rimPoints", 0, 4)
+    style = spec.get("radii")
+    if style not in (None, "dashed", "solid") or (style and not points) or (points and not center):
+        raise ValueError("rimPoints need center:true; radii is dashed or solid.")
+    for i, item in enumerate(points):
+        _tape_object(item, f"rimPoints[{i}]", {"angle", "label"}, set())
+        a = math.radians(_number(item["angle"], "rimPoints.angle", 0, 360))
+        # 구: 바깥 윤곽 원 위(0° 오른쪽 · 90° 위) — 반구: 자른 면 둘레(Rim 각 — 0° 오른쪽 · 90° 앞).
+        at = (R * math.cos(a), -R + (R * rim.ratio * math.sin(a) if half else -R * math.sin(a)))
+        out = (math.cos(a), (math.sin(a) if half else -math.sin(a)))
+        if style:
+            parts.append(_seg((0, -R), at, sw=1.05 if style == "solid" else 0.9,
+                              dash=HIDDEN_DASH if style == "dashed" else None))
+        parts.append(_point_label(at, item["label"], out, 11))
     return "".join(parts)
 
 
@@ -380,7 +628,7 @@ def _net(spec, u):
     cone = kind == "netCone"
     key = "l" if cone else "h"
     optional = {"fill", "topFill", "dimensions", "center", "radii"}
-    optional |= {"arcEmphasis", "labels"} if cone else {"layout", "pi"}
+    optional |= {"arcEmphasis", "labels"} if cone else {"layout", "pi", "cutEdges", "edgeLabels"}
     _tape_object(spec, kind, {"kind", "r", key}, optional)
     r, span = _number(spec["r"], "r"), _number(spec[key], key)
     R, height = r * u, span * u
@@ -412,7 +660,27 @@ def _net(spec, u):
         w = 2 * R * pi
         left, bottom = -w / 2, -2 * R
         top = bottom - height
-        parts.append(_polygon([(left, top), (-left, top), (-left, bottom), (left, bottom)], fill=fill))
+        cut = spec.get("cutEdges")
+        if cut not in (None, "dashed"):
+            raise ValueError("cutEdges must be dashed.")
+        rect = [(left, top), (-left, top), (-left, bottom), (left, bottom)]
+        if cut:
+            # 왼쪽 · 오른쪽 변은 겨냥도의 자르는 선과 같은 굵은 점선(초6 2-6-2).
+            parts.append(_polygon(rect, fill=fill, width=0))
+            parts.append(_path(f"M {_pt(rect[0])} L {_pt(rect[1])} M {_pt(rect[3])} L {_pt(rect[2])}"))
+            for x in (left, -left):
+                parts.append(_seg((x, top), (x, bottom), sw=MARK_SW, dash=CUT_DASH))
+        else:
+            parts.append(_polygon(rect, fill=fill))
+        marks = spec.get("edgeLabels", {})
+        if not isinstance(marks, dict) or set(marks) - {"top", "left"} or not all(map(_vessel_label, marks.values())):
+            raise ValueError("edgeLabels takes top and left one-line labels.")
+        if "top" in marks:   # 위 변에는 원이 붙어 있어 치수선은 변 안쪽(아래)에 둔다.
+            parts.append(_length_mark(left, top, -left, top, marks["top"],
+                                      off=_off_towards((left, top), (-left, top), (0, 1), 11), fs=13))
+        if "left" in marks:
+            parts.append(_length_mark(left, top, left, bottom, marks["left"],
+                                      off=_off_towards((left, top), (left, bottom), (-1, 0), 12), fs=13))
         centers = [(left + cx, top + cy) for cx, cy in
                    _net_cylinder_circles(w, height, R, str(spec.get("layout", "opp")))]
         if "height" in labels:
@@ -640,6 +908,8 @@ def _size(spec):
     h = _number(spec.get("h"), "h")
     if kind == "netCylinder":
         return 2 * math.pi * r, h + 4 * r
+    if kind == "cone" and isinstance(spec.get("topRadius"), (int, float)) and spec["topRadius"] > r:
+        r = float(spec["topRadius"])
     return (4 if "comparisonSphere" in spec else 2) * r, h
 
 
@@ -661,13 +931,26 @@ def _pour_arrow(x1, x2, y1, y2):
 def render_row(spec, *, connector=None, rimGuide=False):
     """Fit all panel bodies, including annotations, at a single physical scale."""
     panels = _tape_list(spec["panels"], "panels", 1, 4)
+    # 엔진 5차(2026-12-09, 초6 2-6): 칸 아래 이름 caption · 칸 사이 화살표 connector · 한 칸에 구 쌓기 stack
+    if "connector" in spec:
+        if connector or spec["connector"] != "arrow" or len(panels) < 2:
+            raise ValueError("solidRow connector is arrow between two or more panels.")
+        connector = "arrow"
     for i, panel in enumerate(panels):
-        _tape_object(panel, f"panels[{i}]", {"items"}, {"title"})
-        items = _tape_list(panel["items"], f"panels[{i}].items", 1, 2)
+        _tape_object(panel, f"panels[{i}]", {"items"}, {"title", "caption", "stack", "floorLine", "centerLine", "heightArrow"})
+        stack = _flag(panel, "stack")
+        items = _tape_list(panel["items"], f"panels[{i}].items", 1, 3 if stack else 2)
         if not all(isinstance(item, dict) for item in items):
             raise ValueError("Each solidRow item must be an object with a kind.")
-        if "title" in panel and not _vessel_label(panel["title"]):
-            raise ValueError("A panel title must be a one-line label.")
+        for key in ("title", "caption"):
+            if key in panel and not _vessel_label(panel[key]):
+                raise ValueError(f"A panel {key} must be a one-line label.")
+        if not stack and {"floorLine", "centerLine", "heightArrow"} & set(panel):
+            raise ValueError("floorLine, centerLine and heightArrow belong to a stack panel.")
+        if stack:
+            if len(items) < 2 or any(it.get("kind") != "sphere" or it.get("hemisphere") for it in items):
+                raise ValueError("A stack panel piles two or three whole spheres.")
+            continue
         if len(items) == 2:
             ball, tube = items
             if (ball.get("kind") != "sphere" or ball.get("hemisphere") or tube.get("kind") != "cylinder"
@@ -676,7 +959,8 @@ def render_row(spec, *, connector=None, rimGuide=False):
                 raise ValueError("A concentric overlay needs a full sphere and a transparent cylinder with matching diameter and height.")
     sizes = [[_size(item) for item in panel["items"]] for panel in panels]
     spans = [max(w for w, _ in size) for size in sizes]
-    heights = [max(h for _, h in size) for size in sizes]
+    heights = [sum(h for _, h in size) if panel.get("stack") else max(h for _, h in size)
+               for panel, size in zip(panels, sizes)]
     shared_height = heights[0]
     guides = _flag(spec, "heightGuides")
     align = spec.get("align", "floor")
@@ -692,7 +976,8 @@ def render_row(spec, *, connector=None, rimGuide=False):
     panel_span = len(spans) * max(spans) if equal_panels else sum(spans)
     u = min(48, available / panel_span, 170 / max(heights))
     for _ in range(12):
-        bodies = ["".join(_DRAW[item["kind"]](item, u) for item in panel["items"]) for panel in panels]
+        bodies = [_stack_body(panel, size, u) if panel.get("stack") else
+                  "".join(_DRAW[item["kind"]](item, u) for item in panel["items"]) for panel, size in zip(panels, sizes)]
         bounds = list(map(_bounds, bodies))
         if equal_panels:
             half = max(max(-left, right) for left, _, right, _ in bounds)
@@ -739,7 +1024,46 @@ def render_row(spec, *, connector=None, rimGuide=False):
             else:
                 stroke.append(_arrow_right(right + 6, left - 5, y))
     y_bottom = max(b[3] + offset for b, offset in zip(bounds, offsets))
+    if any("caption" in panel for panel in panels):
+        cap_y = floor + y_bottom + 22
+        for panel, (a, b) in zip(panels, slots):
+            if "caption" in panel:
+                result.append(_label((a + b) / 2, cap_y, panel["caption"], size=14))
+        y_bottom += 30
     return _svg(x - gap + pad, floor + y_bottom + pad, "".join(stroke + result))
+
+
+def _stack_body(panel, size, u):
+    """구를 아래부터 쌓는다 — 다음 구가 아래 구 맨 위 한 점에 닿는다(초6 2-6-4 눈사람)."""
+    parts, y, reach = [], 0.0, 0.0
+    tops = []
+    for item, (w, h) in zip(panel["items"], size):
+        parts.append(_shift_body(_DRAW[item["kind"]](item, u), 0, -y * u))
+        y += h
+        tops.append(y)
+        reach = max(reach, w / 2 * u)
+    total = y * u
+    if _flag(panel, "floorLine"):
+        parts.insert(0, _seg((-reach - 30, 0), (reach + 18, 0), sw=1.0))
+    if _flag(panel, "centerLine"):
+        parts.insert(0, _seg((0, 0), (0, -total), sw=0.85, dash=HIDDEN_DASH))
+        for t in tops[:-1]:
+            parts.append(_dot(0, -t * u))
+    if "heightArrow" in panel:
+        arrow = panel["heightArrow"]
+        _tape_object(arrow, "heightArrow", {"side"}, {"label"})
+        if arrow["side"] not in ("left", "right"):
+            raise ValueError("heightArrow side is left or right.")
+        sign = -1 if arrow["side"] == "left" else 1
+        x = sign * (reach + 16)
+        parts.append(_seg((sign * 6, -total), (x + sign * 6, -total), sw=0.8, dash="3 2.5"))
+        parts.append(_arrow((x, 0), (x, -total), both=True))
+        if "label" in arrow:
+            if not _vessel_label(arrow["label"]):
+                raise ValueError("heightArrow label must be a one-line label.")
+            parts.append(_text(x + sign * 7, -total / 2 + 4.5, arrow["label"], size=13, weight="400",
+                               anchor="end" if sign < 0 else "start"))
+    return "".join(parts)
 
 
 def render_single(spec):
