@@ -12,6 +12,9 @@ from collections import Counter
 from typing import Any, Mapping
 
 from elementary import (
+    _LIGHT_SHADES,
+    _diagonal_hatch,
+    _tape_brace,
     _straight_dim,
     DIM_OFF,
     FIT_PAD,
@@ -198,6 +201,8 @@ def _frac_bars(spec: Mapping[str, Any]) -> str:
     labels: [{cell, label, side?:"above"|"below"}] — text/math outside one cell (above → first row,
       below → last row).
     """
+    if "cell" in spec:
+        return _frac_grid(spec)
     if FRAC_BAR_KEYS & set(spec):
         return _frac_bars_sized(spec)
     cols = _int(spec["cols"], "cols", 2, 16)
@@ -230,6 +235,158 @@ def _frac_bars(spec: Mapping[str, Any]) -> str:
     h = pad * 2 + rows * ch + (rows - 1) * gap
     return _svg(TABLE_VIEWBOX_MAX, h, "".join(parts))
 
+
+
+FRAC_GRID_KEYS = frozenset({"cols", "rows", "filled", "cell", "ranges", "hatch", "labels", "caption"})
+
+
+def _frac_grid_panel(spec: Mapping[str, Any], path: str, cell: float):
+    """맞닿은 모눈 한 장 — (폭, 높이, 그리기(ox, oy, cap_y) → svg). 칸 번호는 왼쪽 위부터 줄 차례."""
+    if not isinstance(spec, Mapping) or not {"cols", "rows", "filled"} <= set(spec) or set(spec) - FRAC_GRID_KEYS - (
+            {"brace", "legend", "beside", "version", "kind", "fill"} if not path else set()):
+        raise ValueError(f"{path or 'fracBars '}모눈은 {{cols, rows, filled, ranges?, hatch?, labels?, caption?}} 입니다")
+    cols = _int(spec["cols"], f"{path}cols", 1, 10)
+    rows = _int(spec["rows"], f"{path}rows", 1, 10)
+    total = cols * rows
+    shade_of: dict[int, str] = {}
+    raw = spec["filled"]
+    if isinstance(raw, list):
+        for item in raw:
+            shade_of[_int(item, f"{path}filled", 0, total - 1)] = "light"
+    else:
+        shade_of.update({i: "light" for i in range(_int(raw, f"{path}filled", 0, total))})
+
+    def span(item: Any, where: str) -> range:
+        if not isinstance(item, Mapping) or not {"from", "to"} <= set(item):
+            raise ValueError(f"{where} 는 {{from, to}} — 칸 번호 from 부터 to 앞까지입니다")
+        a, b = _int(item["from"], f"{where}.from", 0, total - 1), _int(item["to"], f"{where}.to", 1, total)
+        if b <= a:
+            raise ValueError(f"{where} 의 to 는 from 보다 커야 합니다")
+        return range(a, b)
+
+    for k, item in enumerate(spec.get("ranges", [])):
+        where = f"{path}ranges[{k}]"
+        if set(item) - {"from", "to", "shade"} or item.get("shade", "light") not in _LIGHT_SHADES:
+            raise ValueError(f"{where} 는 {{from, to, shade: light|medium|dark}} 입니다")
+        shade_of.update({i: item.get("shade", "light") for i in span(item, where)})
+    hatched: set[int] = set()
+    for k, item in enumerate(spec.get("hatch", [])):
+        hatched.update(span(item, f"{path}hatch[{k}]"))
+    labels = []
+    for k, item in enumerate(spec.get("labels", [])):
+        where = f"{path}labels[{k}]"
+        if not isinstance(item, Mapping) or not {"cell", "label"} <= set(item) <= {"cell", "label", "side"} \
+                or item.get("side", "above") not in ("above", "below", "left", "right") or not _vessel_label(item["label"]):
+            raise ValueError(f"{where} 는 {{cell, label, side: above|below|left|right}} 입니다")
+        labels.append((_int(item["cell"], f"{where}.cell", 0, total - 1), item.get("side", "above"), str(item["label"])))
+    caption = spec.get("caption")
+    if caption is not None and not _vessel_label(caption):
+        raise ValueError(f"{path}caption 에 글을 넣으십시오")
+    fs = 13.0
+    gw, gh = cols * cell, rows * cell
+    # 수식 라벨은 조판된 폭으로 — TeX 명령 · 괄호 · $ 를 빼고 잰다(«$1\,\mathrm{km}^2$» → «1km2»).
+    bare = lambda t: re.sub(r"\\[a-zA-Z]+|\\.|[{}$^_]", "", t)
+    side_w = {s: max([_label_w_max(bare(t), fs) + 8 for c, sd, t in labels if sd == s] or [0]) for s in ("left", "right")}
+    top = 20.0 if any(sd == "above" for _, sd, _ in labels) else 0.0
+    below = 20.0 if any(sd == "below" for _, sd, _ in labels) else 0.0
+    cap_w = _label_w_max(caption, fs) + 4 if caption else 0.0
+    w = max(side_w["left"] + gw + side_w["right"], cap_w + abs(side_w["left"] - side_w["right"]))
+    h = top + gh + below + (24.0 if caption else 0.0)
+
+    def draw(ox: float, oy: float, cap_y: float | None = None) -> str:
+        gx = ox + (w - gw) / 2 + (side_w["left"] - side_w["right"]) / 2
+        gy = oy + top
+        out = []
+        for i in range(total):
+            x, y = gx + (i % cols) * cell, gy + (i // cols) * cell
+            if i in shade_of:
+                out.append(_rect(x, y, cell, cell, fill=_LIGHT_SHADES[shade_of[i]], stroke="none", sw=0))
+            if i in hatched:
+                d = _diagonal_hatch(x + 0.4, y + 0.4, cell - 0.8, cell - 0.8, 4.0)
+                out.append(f'<path d="{d}" fill="none" stroke="#999999" stroke-width="0.8" data-figure-tone="hatch"/>')
+        for c in range(cols + 1):
+            out.append(f'<line x1="{_n(gx + c * cell)}" y1="{_n(gy)}" x2="{_n(gx + c * cell)}" y2="{_n(gy + gh)}" '
+                       f'stroke="{INK}" stroke-width="0.8"/>')
+        for r in range(rows + 1):
+            out.append(f'<line x1="{_n(gx)}" y1="{_n(gy + r * cell)}" x2="{_n(gx + gw)}" y2="{_n(gy + r * cell)}" '
+                       f'stroke="{INK}" stroke-width="0.8"/>')
+        out.append(_rect(gx, gy, gw, gh, fill="none", sw=1.3))
+        for c, sd, t in labels:
+            cx, cy = gx + (c % cols + 0.5) * cell, gy + (c // cols + 0.5) * cell
+            if sd == "above":
+                out.append(_text(cx, gy - 8, t, size=fs, weight="400"))
+            elif sd == "below":
+                out.append(_text(cx, gy + gh + 15, t, size=fs, weight="400"))
+            elif sd == "left":
+                out.append(_text(gx - 6, cy, t, size=fs, anchor="end", weight="400"))
+            else:
+                out.append(_text(gx + gw + 6, cy, t, size=fs, anchor="start", weight="400"))
+        if caption:
+            out.append(_text(gx + gw / 2, cap_y if cap_y is not None else oy + h - 8, caption, size=fs, weight="400"))
+        return "".join(out)
+
+    return w, h, gw, gh, top, draw
+
+
+def _frac_grid(spec: Mapping[str, Any]) -> str:
+    """맞닿은 모눈(엔진 5차 (M), 2026-12-09) — `cell`(칸 한 변 8~40)이 있으면.
+
+    cols · rows 1~10(100칸 모눈 = 10 × 10) · filled(개수 또는 칸 번호, 옅은 채움) · ranges [{from, to, shade}]
+    (칸 번호 from 부터 to 앞까지 — 이어 칠하는 두 색) · hatch [{from, to}](칠함 위 빗금) · labels
+    [{cell, label, side}] · caption(아래 글) · brace {label}(모눈 왼쪽 세로 중괄호 — «1») · legend
+    [{label, shade? | hatch?}](오른쪽 견본) · beside(같은 칸 크기의 둘째 모눈 — 같은 키, brace · legend 없이).
+    """
+    cell = _num(spec["cell"], "cell", 8, 40)
+    panels = [_frac_grid_panel(spec, "", cell)]
+    if "beside" in spec:
+        panels.append(_frac_grid_panel(spec["beside"], "beside.", cell))
+    brace = spec.get("brace")
+    if brace is not None and (not isinstance(brace, Mapping) or set(brace) != {"label"} or not _vessel_label(brace["label"])):
+        raise ValueError("brace 는 {label} — 모눈 왼쪽 세로 중괄호와 라벨입니다")
+    legend = spec.get("legend", [])
+    if not isinstance(legend, list) or len(legend) > 4:
+        raise ValueError("legend 는 견본 4개까지의 배열입니다")
+    for k, item in enumerate(legend):
+        if not isinstance(item, Mapping) or "label" not in item or set(item) - {"label", "shade", "hatch"} \
+                or item.get("shade", "light") not in _LIGHT_SHADES or not _vessel_label(item["label"]):
+            raise ValueError(f"legend[{k}] 는 {{label, shade?, hatch?}} 입니다")
+    fs, pad = 13.0, 10.0
+    brace_w = (_label_w_max(str(brace["label"]), fs) + 24) if brace else 0.0
+    swatch = 14.0
+    legend_w = (max(_label_w_max(str(i["label"]), fs) + (swatch + 6 if {"shade", "hatch"} & set(i) else 0)
+                    for i in legend) + 16) if legend else 0.0
+    between = 30.0
+    width = pad * 2 + brace_w + sum(p[0] for p in panels) + between * (len(panels) - 1) + legend_w
+    height = pad * 2 + max(p[1] for p in panels)
+    if width > TABLE_WIDE_VIEWBOX_MAX:
+        raise ValueError(f"모눈 그림 폭이 {width:.0f} 입니다(480 이하) — cell 을 줄이십시오")
+    parts, x = [], pad + brace_w
+    for k, (w, h, gw, gh, top, draw) in enumerate(panels):
+        parts.append(draw(x, pad, height - pad - 8 if len(panels) > 1 else None))
+        if k == 0 and brace:
+            gx = x + (w - gw) / 2
+            # 세로 중괄호 — 띠의 중괄호 부품을 돌려 쓴다.
+            parts.append(f'<g transform="rotate(-90 {_n(gx - 4)} {_n(pad + top + gh)})">'
+                         f'{_tape_brace(gx - 4, gx - 4 + gh, pad + top + gh, -1)}</g>'.replace(
+                             f"{_n(gx - 4)} {_n(pad + top + gh)} Q", f"{_n(gx - 4)} {_n(pad + top + gh)} Q", 1))
+            parts.append(_text(gx - 20, pad + top + gh / 2, str(brace["label"]), size=fs, anchor="end", weight="400"))
+        x += w + between
+    if legend:
+        lx = x - between + 16
+        gh0, top0 = panels[0][3], panels[0][4]
+        ly = pad + top0 + gh0 / 2 - (len(legend) - 1) * 12
+        for item in legend:
+            tx = lx
+            if {"shade", "hatch"} & set(item):
+                parts.append(_rect(lx, ly - swatch / 2, swatch, swatch,
+                                   fill=_LIGHT_SHADES[item.get("shade", "light")] if "shade" in item else PAPER, sw=0.9))
+                if item.get("hatch"):
+                    d = _diagonal_hatch(lx + 0.4, ly - swatch / 2 + 0.4, swatch - 0.8, swatch - 0.8, 4.0)
+                    parts.append(f'<path d="{d}" fill="none" stroke="#999999" stroke-width="0.8" data-figure-tone="hatch"/>')
+                tx += swatch + 6
+            parts.append(_text(tx, ly, str(item["label"]), size=fs, anchor="start", weight="400"))
+            ly += 24
+    return _svg_raw(width, height, "".join(parts))
 
 
 def _frac_cells(spec: Mapping[str, Any]) -> tuple[int, int, set[int]]:
@@ -5722,7 +5879,9 @@ ADV_OPTIONAL: dict[str, frozenset[str]] = {
     "cuboid": frozenset({"showDimensions", "depthScale", "vertexLabels", "shadeFaces", "faceLabels", "rightAngle"}),
     "cuboidSurfacePath": frozenset({"dimensions", "vertexLabels"}),
     # `boxWidth`·`boxHeight`·`split`·`labels` — 엔진 2차(2026-12-09, 초6 1-1-2 f2 «3/5 ÷ 2»).
-    "fracBars": frozenset({"fill", "boxWidth", "boxHeight", "split", "labels"}),
+    # `cell` · `ranges` · `hatch` · `caption` · `brace` · `legend` · `beside` — 엔진 5차 (M) 맞닿은 모눈.
+    "fracBars": frozenset({"fill", "boxWidth", "boxHeight", "split", "labels",
+                           "cell", "ranges", "hatch", "caption", "brace", "legend", "beside"}),
     # `yStep` — 「눈금 한 칸은 몇」 발문이 말하는 걸음. 있으면 **그대로 긋는다** (D-70).
     # `orient` — "vertical"(기본) / "horizontal". 값 축을 어느 화면 축에 눕히는가만 바꾼다.
     # `gridStep` · `tickLabels` · `valueLabels` · `guide` · `blankBox` · `width` · `cellHeight` —

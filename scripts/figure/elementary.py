@@ -82,7 +82,8 @@ KIND_FIELDS: dict[str, frozenset[str]] = {
     "namedShapes": frozenset({"items"}),
 }
 OPTIONAL: dict[str, frozenset[str]] = {
-    "dotGrid": frozenset({"ringRows", "loose", "top", "left", "caption", "beside"}),
+    # `stones` · `grid` · `beside` 배열(판 셋까지) — 엔진 5차 (K) 2026-12-09.
+    "dotGrid": frozenset({"ringRows", "loose", "top", "left", "caption", "beside", "stones", "grid"}),
     # 자리 맞춤 · 묶어 바꾸기 · 두 장면(엔진 1차 2026-12-09). `align:"place"` 일 때만 —
     # 없으면 옛 그림과 바이트가 같다(`test_elem_place_value.py` GOLDEN).
     # `layout:"free"` · `width` · `below` · `label_metrics` — 엔진 5차 (C) 자유 배치(2026-12-09).
@@ -3337,7 +3338,7 @@ def _tape(spec: Mapping[str, Any]) -> str:
     return _svg(w + pad * 2, bar_y + h + 8, "".join(parts))
 
 
-DOT_MARK_KEYS = frozenset({"ringRows", "loose", "top", "left", "caption", "beside"})
+DOT_MARK_KEYS = frozenset({"ringRows", "loose", "top", "left", "caption", "beside", "stones", "grid"})
 DOT_STONE = "#dddddd"
 
 
@@ -3377,6 +3378,21 @@ def _dot_panel(spec: Mapping[str, Any], path: str):
     if not isinstance(ring, bool):
         raise ValueError(f"{path}ringRows 는 true 또는 false 여야 합니다")
     loose = _dot_int(spec.get("loose", 0), f"{path}loose", 0, 24)
+    # stones — 판(cols × rows) 안의 칸 좌표 [열, 줄] 에만 돌을 놓는다(T 모양 · 계단 모양).
+    stones = None
+    if "stones" in spec:
+        raw = spec["stones"]
+        if ring or loose or not isinstance(raw, list) or not 1 <= len(raw) <= cols * rows:
+            raise ValueError(f"{path}stones 는 [열, 줄] 칸 좌표 배열이고 ringRows · loose 와 함께 쓰지 않습니다")
+        stones = []
+        for k, cell in enumerate(raw):
+            if (not isinstance(cell, list) or len(cell) != 2 or not all(type(v) is int for v in cell)
+                    or not (0 <= cell[0] < cols and 0 <= cell[1] < rows) or tuple(cell) in stones):
+                raise ValueError(f"{path}stones[{k}] 는 판 안의 겹치지 않는 [열 0~{cols - 1}, 줄 0~{rows - 1}] 입니다")
+            stones.append(tuple(cell))
+    grid = spec.get("grid", False)
+    if not isinstance(grid, bool):
+        raise ValueError(f"{path}grid 는 true 또는 false 여야 합니다")
     for key in ("top", "left", "caption"):
         if key in spec and not _vessel_label(spec[key]):
             raise ValueError(f"{path}{key} 에 라벨 문자열을 넣으십시오")
@@ -3389,15 +3405,33 @@ def _dot_panel(spec: Mapping[str, Any], path: str):
     body_w = (cols - 1) * gx + 2 * r + 2 * ring_pad
     loose_rows = -(-loose // cols) if loose else 0
     body_h = (rows - 1) * gy + 2 * r + 2 * ring_pad + (loose_rows * gx + 6 if loose else 0)
+    if grid:
+        # 모눈 칸에 맞춘 돌 — 칸 한 변이 돌 간격, 둘레에 반 칸.
+        body_w += gx - 2 * r
+        body_h += gx - 2 * r
     cap_h = 24.0 if "caption" in spec else 0.0
+    stones_w = body_w
     if "caption" in spec:
         body_w = max(body_w, _label_w_max(spec["caption"], 13) + 4)
     w, h = lead_l + body_w, lead_t + body_h + cap_h
+    new_style = stones is not None or grid
 
-    def draw(ox: float, oy: float) -> str:
+    def draw(ox: float, oy: float, cap_y: float | None = None) -> str:
         x0 = ox + lead_l + ring_pad + r
         y0 = oy + lead_t + ring_pad + r
         out: list[str] = []
+        if new_style:
+            x0 += (body_w - stones_w) / 2
+            if grid:
+                x0 += gx / 2 - r
+                y0 += gx / 2 - r
+                gl, gt = x0 - gx / 2, y0 - gx / 2
+                line = lambda a, b: (f'<line x1="{_n(a[0])}" y1="{_n(a[1])}" x2="{_n(b[0])}" y2="{_n(b[1])}" '
+                                     f'stroke="{GRID}" stroke-width="{_n(GRID_SW)}"/>')
+                for i in range(cols + 1):
+                    out.append(line((gl + i * gx, gt), (gl + i * gx, gt + rows * gx)))
+                for j in range(rows + 1):
+                    out.append(line((gl, gt + j * gx), (gl + cols * gx, gt + j * gx)))
         stone = lambda cx, cy: (f'<circle cx="{_n(cx)}" cy="{_n(cy)}" r="{_n(r)}" fill="{DOT_STONE}" '
                                 f'stroke="{INK}" stroke-width="1"/>')
         for j in range(rows):
@@ -3406,7 +3440,7 @@ def _dot_panel(spec: Mapping[str, Any], path: str):
                 rh = 2 * r + 2 * ring_pad
                 out.append(_rect(x0 - r - ring_pad, cy - rh / 2, (cols - 1) * gx + rh, rh,
                                  rx=rh / 2, fill="none", sw=1.1))
-            out.extend(stone(x0 + i * gx, cy) for i in range(cols))
+            out.extend(stone(x0 + i * gx, cy) for i in range(cols) if stones is None or (i, j) in stones)
         last = y0 + (rows - 1) * gy + r + ring_pad
         for k in range(loose):
             out.append(stone(x0 + (k % cols) * gx, last + 6 + r + (k // cols) * gx))
@@ -3419,7 +3453,8 @@ def _dot_panel(spec: Mapping[str, Any], path: str):
             out.append(_straight_dim((left_x - ring_pad, top_y), (left_x - ring_pad, bot_y), (-1, 0),
                                      spec["left"], fs=fs)[0])
         if "caption" in spec:
-            out.append(_text(ox + lead_l + (w - lead_l) / 2, oy + h - 9, spec["caption"], size=13, weight="400"))
+            out.append(_text(ox + lead_l + (w - lead_l) / 2, cap_y if cap_y is not None else oy + h - 9,
+                             spec["caption"], size=13, weight="400"))
         return "".join(out)
 
     return w, h, draw
@@ -3430,18 +3465,25 @@ def _dot_grid_marked(spec: Mapping[str, Any]) -> str:
     치수선(`top` «8개» · `left` «4줄») · 아래 라벨(`caption`) · 오른쪽에 둘째 판(`beside`, 같은 키).
     돌은 옅은 회색(지면에서 교재 채움)."""
     panels = [_dot_panel(spec, "")]
+    many = isinstance(spec.get("beside"), list)
     if "beside" in spec:
-        other = spec["beside"]
-        if not isinstance(other, Mapping) or not {"rows", "cols"} <= set(other) or set(other) - (
-                {"rows", "cols"} | (DOT_MARK_KEYS - {"beside"})):
-            raise ValueError("beside 는 {rows, cols, ringRows?, loose?, top?, left?, caption?} 이어야 합니다")
-        panels.append(_dot_panel(other, "beside."))
-    pad, between = 10.0, 40.0
+        others = spec["beside"] if many else [spec["beside"]]
+        if many and not 1 <= len(others) <= 3:
+            raise ValueError("beside 배열은 판 1~3개입니다(모두 판 넷까지)")
+        for k, other in enumerate(others):
+            if not isinstance(other, Mapping) or not {"rows", "cols"} <= set(other) or set(other) - (
+                    {"rows", "cols"} | (DOT_MARK_KEYS - {"beside"})):
+                raise ValueError("beside 는 {rows, cols, ringRows?, loose?, top?, left?, caption?, stones?, grid?} 이어야 합니다")
+            panels.append(_dot_panel(other, f"beside[{k}]." if many else "beside."))
+    pad, between = 10.0, 28.0 if many else 40.0
     width = pad * 2 + sum(p[0] for p in panels) + between * (len(panels) - 1)
     height = pad * 2 + max(p[1] for p in panels)
+    if width > TABLE_WIDE_VIEWBOX_MAX:
+        raise ValueError(f"바둑돌 판을 나란히 놓으니 폭이 {width:.0f} 입니다(480 이하) — 판 수나 돌 수를 줄이십시오")
     parts, x = [], pad
     for w, h, draw in panels:
-        parts.append(draw(x, pad))
+        # 판이 여럿이면 아래 글을 한 줄에 맞춘다(키가 다른 판).
+        parts.append(draw(x, pad, height - pad - 9) if many else draw(x, pad))
         x += w + between
     return _svg_raw(width, height, "".join(parts))
 

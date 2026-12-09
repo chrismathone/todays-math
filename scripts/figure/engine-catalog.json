@@ -698,9 +698,11 @@
       "optional": [
         "beside",
         "caption",
+        "grid",
         "left",
         "loose",
         "ringRows",
+        "stones",
         "top"
       ],
       "help": ""
@@ -814,10 +816,17 @@
         "rows"
       ],
       "optional": [
+        "beside",
         "boxHeight",
         "boxWidth",
+        "brace",
+        "caption",
+        "cell",
         "fill",
+        "hatch",
         "labels",
+        "legend",
+        "ranges",
         "split"
       ],
       "help": "Fraction grid: cols × rows equal cells, filled = count (from the first cell) or cell indices.\n\nfill: colour of filled cells. Optional (any one switches to the sized layout):\nboxWidth/boxHeight: outer size in drawing units (40–464; a square is boxWidth = boxHeight).\nsplit: {cells:[index…], shade?:\"lower\"|\"upper\"|\"none\"} — a dashed line across the middle of\n  the listed cells halves each of them; shade (default lower) fills that half darker.\nlabels: [{cell, label, side?:\"above\"|\"below\"}] — text/math outside one cell (above → first row,\n  below → last row)."
