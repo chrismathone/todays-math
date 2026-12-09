@@ -1,0 +1,30 @@
+.shell {
+  padding: 24px;
+  background: var(--learn-bg);
+  color: var(--learn-ink);
+  min-height: 100vh;
+}
+.shell h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 750;
+}
+.meta {
+  margin: 8px 0 16px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--learn-muted);
+}
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0 0 16px;
+  border: 0;
+  padding: 0;
+  font-size: 14px;
+}
+.choices legend {
+  font-weight: 650;
+  margin-bottom: 6px;
+}

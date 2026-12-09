@@ -1,4 +1,5 @@
 import { FOUR_STYLE_CSS } from "./fourStyleCss";
+import { REPORT_V2_CSS } from "./v2Css";
 
 /** 선택된 H1 CSS의 정본. 화면과 서버 HTML이 같은 문자열을 쓴다. */
 export const EXAM_REPORT_PAPER_CSS = `
@@ -255,4 +256,5 @@ export const EXAM_REPORT_PAPER_CSS = `
   }
 }
 ${FOUR_STYLE_CSS}
+${REPORT_V2_CSS}
 `;

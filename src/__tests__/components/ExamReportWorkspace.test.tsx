@@ -339,12 +339,16 @@ describe("실제 성적표 H3 화면", () => {
     fireEvent.click(screen.getByRole("button", { name: "닫기" }));
     fireEvent.click(screen.getByRole("button", { name: "반 지면 설정" }));
     const dialog = screen.getByRole("dialog", { name: "반 지면 설정" });
-    expect(within(dialog).getAllByRole("radio")).toHaveLength(5);
+    expect(within(dialog).getAllByRole("radio")).toHaveLength(6);
     expect(
       within(dialog)
         .getByRole("group", { name: "학생 성적표 구성" })
         .querySelectorAll("input"),
-    ).toHaveLength(1);
+    ).toHaveLength(2);
+    // 다시 보기 칸은 v2 를 고를 때만 보인다.
+    expect(
+      within(dialog).queryByLabelText("틀린 문항 다시 보기 · 기본 꺼짐"),
+    ).toBeNull();
     expect(
       within(dialog)
         .getByRole("group", { name: "학생 성적표 양식" })
@@ -364,6 +368,29 @@ describe("실제 성적표 H3 화면", () => {
         "fixture-test",
         "a".repeat(64),
         expect.objectContaining({ format: "S1", wrongQuestions: false }),
+      ),
+    );
+  });
+  it("v2(요약 한 장 + 뒷장)를 고르면 다시 보기를 켤 수 있고 그대로 전송한다", async () => {
+    const { source } = fixture();
+    await ready(source);
+    fireEvent.click(screen.getByRole("button", { name: "반 지면 설정" }));
+    const dialog = screen.getByRole("dialog", { name: "반 지면 설정" });
+    fireEvent.click(within(dialog).getByLabelText("요약 한 장 + 뒷장"));
+    expect(
+      within(dialog).getByRole("group", { name: "학생 성적표 양식" }),
+    ).toBeDisabled();
+    const replay = within(dialog).getByLabelText(
+      "틀린 문항 다시 보기 · 기본 꺼짐",
+    );
+    expect(replay).not.toBeChecked();
+    fireEvent.click(replay);
+    fireEvent.click(within(dialog).getByRole("button", { name: "적용" }));
+    await waitFor(() =>
+      expect(source.settings).toHaveBeenCalledWith(
+        "fixture-test",
+        "a".repeat(64),
+        expect.objectContaining({ format: "V2", wrongReplay: true }),
       ),
     );
   });

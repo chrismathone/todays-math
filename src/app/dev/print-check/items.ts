@@ -451,6 +451,25 @@ export const ITEMS: PrintCheckItem[] = [
     changedOn: "2026-10-18",
   },
   {
+    id: "exam-report-v2-20261209",
+    title: "월말평가 성적표 v2 — 요약 한 장 + 뒷장(Hi-fi H1-a)",
+    changed:
+      "반 지면 설정의 «요약 한 장 + 뒷장»을 고르면 1쪽 요약(사실 한 줄 · 점수 · 성취 수준 · 반 안에서 가운데 절반 띠 · 난이도/소단원 막대 · 다음 할 일 · 원장님 한마디) · 2쪽 추세(지난 월말평가 2회 이상일 때만) · 3쪽 문항별 결과 · 4쪽 틀린 문항 다시 보기(선택 · 기본 끔)를 낸다. 화면과 서버 PDF 가 같은 CSS 문자열이다. 재시험 원천이 없어 «재시험 뒤» 열 · 재시험 날짜 줄은 숨는다.",
+    look: "흑백 · 배경 인쇄 끔에서 정오(○ · ✕) · 오르내림(▲ · ▼) · 띠 안/위/아래 문장 · 나/반 평균 선(실선 · 점선)이 구별되는가. 1쪽 블록이 겹치거나 쪽 밖으로 넘치지 않는가(긴 이름 · 긴 원장님 문장 · 소단원 이름이 긴 시험). 문항표 30행 넘는 시험의 이어지는 쪽, 다시 보기 쪽의 수식 · 그림이 잘리지 않는가. 9pt 미만 글자(띠 눈금 7.4pt · 범례 7.6pt 는 시안 치수)가 읽히는가.",
+    lookFromSource: true,
+    evidence: [
+      "docs/design/mockups/exam-report-v2-hifi-20261209.html",
+      "docs/planning/monthly-exam-plan-20261017.md",
+      "src/components/exam-report/ExamReportV2Paper.tsx",
+      "src/components/exam-report/v2Css.ts",
+      "src/lib/examReport/v2/analysis.ts",
+    ],
+    needs:
+      "/dev/exam-report-v2 의 예시(지어낸 자료)를 A4 100% · 흑백으로 출력. 실제 반: 낸 월말평가의 성적표 → 반 지면 설정 «요약 한 장 + 뒷장» → 미리보기 · 반 인쇄 · 확정 PDF 를 출력해 같은지 본다.",
+    status: "대기",
+    changedOn: "2026-12-09",
+  },
+  {
     id: "exam-report-confirmed-print",
     title: "실제 월말평가 성적표 — 확정 보관 PDF · 반 인쇄",
     changed:

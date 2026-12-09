@@ -186,7 +186,9 @@ export function ExamReportWorkspace({
   if (selected?.report.status === "graded" && options) {
     try {
       const outputOptions = {
-        mode: options.format,
+        mode: options.format === "M1" ? ("M1" as const) : ("S1" as const),
+        format: options.format === "V2" ? ("V2" as const) : undefined,
+        replay: options.wrongReplay === true,
         style: options.style ?? "H1",
         wrong: options.wrongQuestions,
         retry: options.retries,
@@ -272,6 +274,9 @@ export function ExamReportWorkspace({
     if (!list || !pendingOptions || busy) return;
     // 기존 M1도 같은 요약이다. 설정을 그대로 닫는 것만으로 확정을 풀지 않는다.
     if (
+      (pendingOptions.format === "V2") === (list.options.format === "V2") &&
+      Boolean(pendingOptions.wrongReplay) ===
+        Boolean(list.options.wrongReplay) &&
       (pendingOptions.style ?? "H1") === (list.options.style ?? "H1") &&
       pendingOptions.wrongQuestions === list.options.wrongQuestions &&
       pendingOptions.retries === list.options.retries &&
@@ -341,7 +346,10 @@ export function ExamReportWorkspace({
   function open(next: "students" | "settings", button: HTMLButtonElement) {
     opener.current = button;
     if (next === "settings" && options)
-      setPendingOptions({ ...options, format: "S1" });
+      setPendingOptions({
+        ...options,
+        format: options.format === "V2" ? "V2" : "S1",
+      });
     setDialog(next);
   }
   const filtered =
@@ -485,8 +493,11 @@ export function ExamReportWorkspace({
             </span>
           </p>
           <p className={s.meta}>
-            지면: 요약 한 장 · {STYLE_LABELS[options?.style ?? "H1"]} · 반
-            전체에 적용
+            지면:{" "}
+            {options?.format === "V2"
+              ? "요약 한 장 + 뒷장"
+              : `요약 한 장 · ${STYLE_LABELS[options?.style ?? "H1"]}`}{" "}
+            · 반 전체에 적용
           </p>
         </div>
         <section className={s.printBar} aria-label="반 인쇄">
@@ -619,7 +630,7 @@ export function ExamReportWorkspace({
                       ) : (
                         <PaperStrip
                           label="선택한 학생의 성적표"
-                          hint={`${STYLE_LABELS[options?.style ?? "H1"]} · 요약 한 장 · ${pages.length}쪽 · 쪽을 누르면 크게 봅니다.`}
+                          hint={`${options?.format === "V2" ? "요약 한 장 + 뒷장" : `${STYLE_LABELS[options?.style ?? "H1"]} · 요약 한 장`} · ${pages.length}쪽 · 쪽을 누르면 크게 봅니다.`}
                           pages={pages.map((node, i) => ({
                             key: `${selectedId}-${i}`,
                             node: <div className={s.paper}>{node}</div>,
@@ -784,7 +795,12 @@ export function ExamReportWorkspace({
             <div className={s.settingLayout}>
               <fieldset className={s.settingFields} disabled={Boolean(busy)}>
                 <legend>학생 성적표 구성</legend>
-                {([["S1", "요약 한 장"]] as const).map(([format, label]) => (
+                {(
+                  [
+                    ["S1", "요약 한 장"],
+                    ["V2", "요약 한 장 + 뒷장"],
+                  ] as const
+                ).map(([format, label]) => (
                   <label key={format}>
                     <input
                       type="radio"
@@ -798,7 +814,10 @@ export function ExamReportWorkspace({
                   </label>
                 ))}
               </fieldset>
-              <fieldset className={s.settingFields} disabled={Boolean(busy)}>
+              <fieldset
+                className={s.settingFields}
+                disabled={Boolean(busy) || pendingOptions.format === "V2"}
+              >
                 <legend>학생 성적표 양식</legend>
                 {(Object.keys(STYLE_LABELS) as ExamReportStyle[]).map(
                   (style) => (
@@ -840,6 +859,21 @@ export function ExamReportWorkspace({
                   {label}
                 </label>
               ))}
+              {pendingOptions.format === "V2" && (
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={pendingOptions.wrongReplay === true}
+                    onChange={(event) =>
+                      setPendingOptions(
+                        (old) =>
+                          old && { ...old, wrongReplay: event.target.checked },
+                      )
+                    }
+                  />
+                  틀린 문항 다시 보기 · 기본 꺼짐
+                </label>
+              )}
             </fieldset>
             <p className={s.meta}>
               문장 칸은 문장이 있는 학생에게만 표시됩니다. 반 평균은 응시 학생
