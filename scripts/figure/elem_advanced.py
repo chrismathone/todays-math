@@ -159,9 +159,11 @@ def _num(value: Any, name: str, lo: float, hi: float) -> float:
     return n
 
 
-def _poly(pts: list[tuple[float, float]], fill: str, sw: float = 1.3) -> str:
+def _poly(pts: list[tuple[float, float]], fill: str, sw: float = 1.3, round_join: bool = False) -> str:
+    """round_join — 비스듬한 입체 면. 45° 예각 꼭짓점에서 기본 miter 끝이 도형 밖으로 삐죽 튄다(원장님 12-09 쌓기나무)."""
     s = " ".join(f"{_n(x)},{_n(y)}" for x, y in pts)
-    return f'<polygon points="{s}" fill="{fill}" stroke="{INK}" stroke-width="{_n(sw)}"/>'
+    join = ' stroke-linejoin="round"' if round_join else ""
+    return f'<polygon points="{s}" fill="{fill}" stroke="{INK}" stroke-width="{_n(sw)}"{join}/>'
 
 
 def _line(a: tuple[float, float], b: tuple[float, float], sw: float = 1.3, dash: str | None = None) -> str:
@@ -2930,7 +2932,7 @@ def _iso_cube(view: Any, x: int, y: int, z: int, occ: set[tuple[int, int, int]],
         if opaque:
             d = "M" + " L".join(f"{_n(a)},{_n(b)}" for a, b in pts) + " Z"
             under = f'<path d="{d}" fill="#ffffff" stroke="none" data-figure-tone="paper"/>'
-        return under + _poly(pts, fill, 1.05)
+        return under + _poly(pts, fill, 1.05, round_join=True)
 
     parts = []
     if (x, y, z + 1) not in occ:
@@ -3185,7 +3187,7 @@ def _stack_panel(panel: Mapping[str, Any], k: int, default: list[tuple[int, int,
                 loop.append(cur); cur = edges[cur]
             pts = [pt(*q) for q in loop]
             colour = {"none": "none", "light": FACE_TOP, "medium": FACE_FRONT}[fill]
-            out.append(_poly(pts, colour, 1.3))
+            out.append(_poly(pts, colour, 1.3, round_join=True))
             if hatch:
                 for c, r in occ:
                     x, y = pt(c, r + 1)
@@ -3502,9 +3504,9 @@ def _cuboid_parts(view, w, d, h, dimensions, unit, fills, hidden=True):
         return view((x, y, z))
 
     parts = [
-        _poly([p(0, 0, 0), p(w, 0, 0), p(w, 0, h), p(0, 0, h)], fills[0]),
-        _poly([p(w, 0, 0), p(w, d, 0), p(w, d, h), p(w, 0, h)], fills[1]),
-        _poly([p(0, 0, h), p(w, 0, h), p(w, d, h), p(0, d, h)], fills[2]),
+        _poly([p(0, 0, 0), p(w, 0, 0), p(w, 0, h), p(0, 0, h)], fills[0], round_join=True),
+        _poly([p(w, 0, 0), p(w, d, 0), p(w, d, h), p(w, 0, h)], fills[1], round_join=True),
+        _poly([p(0, 0, h), p(w, 0, h), p(w, d, h), p(0, d, h)], fills[2], round_join=True),
     ]
     # 각기둥·각뿔과 같은 기준: 안 보이는 모서리는 점선이다 (09 §4-14).
     verts3 = [(x, y, z) for x in (0.0, w) for y in (0.0, d) for z in (0.0, h)]
@@ -4055,13 +4057,13 @@ def _prism(spec: Mapping[str, Any]) -> str:
         j = (i + 1) % sides
         depth = (bot3[i][1] + bot3[j][1]) / 2
         fill = FACE_FRONT if depth < 0 else FACE_SIDE
-        faces.append((depth, _poly([bot[i], bot[j], top[j], top[i]], fill, SOLID_SW)))
+        faces.append((depth, _poly([bot[i], bot[j], top[j], top[i]], fill, SOLID_SW, round_join=True)))
     faces.sort(key=lambda t: t[0], reverse=True)
     # 숨은 모서리는 **맨 위에** 그린다. 면 아래에 깔면 칠에 덮여 겨냥도가 막힌
     # 덩어리가 된다 — 그러면 면·모서리를 셀 수 없다(원장님 2026-08-22).
     parts = (
         [svg for _, svg in faces]
-        + [_poly(top, FACE_TOP, 1.2)]
+        + [_poly(top, FACE_TOP, 1.2, round_join=True)]
         + _hidden_lines(view, verts3, faces_idx)
     )
     return _svg(svg_w, svg_h, "".join(parts))
@@ -4090,10 +4092,10 @@ def _pyramid(spec: Mapping[str, Any]) -> str:
         j = (i + 1) % sides
         depth = (base3[i][1] + base3[j][1]) / 2
         fill = FACE_FRONT if depth < 0 else FACE_SIDE
-        faces.append((depth, _poly([base[i], base[j], apex], fill, SOLID_SW)))
+        faces.append((depth, _poly([base[i], base[j], apex], fill, SOLID_SW, round_join=True)))
     faces.sort(key=lambda t: t[0], reverse=True)
     parts = (
-        [_poly(base, FACE_TOP, 1.1)]
+        [_poly(base, FACE_TOP, 1.1, round_join=True)]
         + [svg for _, svg in faces]
         + _hidden_lines(view, verts3, faces_idx)
     )
@@ -4184,9 +4186,9 @@ def _cylinder(spec: Mapping[str, Any]) -> str:
     # 옆면은 곧은 사다리꼴이 아니다 — 위·아래 앞쪽 호를 그대로 잇는다.
     # 예전처럼 네 점 사각형으로 덮으면 밑면 타원을 가로지르는 실선이 남는다.
     parts = [
-        _poly(near_top + near_bot, FACE_FRONT, SOLID_SW),
+        _poly(near_top + near_bot, FACE_FRONT, SOLID_SW, round_join=True),
         _polyline(far_bot, sw=1.05, dash=HIDDEN_DASH),
-        _poly(top, FACE_TOP, SOLID_SW),
+        _poly(top, FACE_TOP, SOLID_SW, round_join=True),
     ]
     tl, bl = top[i_l], bot[i_l]
     c_top = view((0.0, 0.0, h))
@@ -4240,7 +4242,7 @@ def _cone(spec: Mapping[str, Any]) -> str:
     i_left = max(range(n), key=lambda i: polar(ring[i]))
     near, far = _split_ring(ring, i_right, i_left)
     parts = [
-        _poly([apex] + near, FACE_FRONT, SOLID_SW),
+        _poly([apex] + near, FACE_FRONT, SOLID_SW, round_join=True),
         _polyline(far, sw=1.05, dash=HIDDEN_DASH),
     ]
     return _svg(svg_w, svg_h, "".join(parts))

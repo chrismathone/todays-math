@@ -1086,7 +1086,7 @@ def _b10_cube(x: float, y: float, big: float) -> str:
 
     def face(pts, fill):
         s = " ".join(f"{_n(px)},{_n(py)}" for px, py in (view(p) for p in pts))
-        return f'<polygon points="{s}" fill="{fill}" stroke="{INK}" stroke-width="1"/>'
+        return f'<polygon points="{s}" fill="{fill}" stroke="{INK}" stroke-width="1" stroke-linejoin="round"/>'
 
     parts = [
         face([(0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1)], FAINT),

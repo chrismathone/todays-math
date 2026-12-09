@@ -48,7 +48,8 @@ def _path(d, *, width=SOLID_SW, dash=None, fill="none", ghost=False):
         raise ValueError("Solid fill must be none, blue, yellow, gray or orange.")
     color = PAINTS.get(fill, "none")
     region = f' data-region="solid-fill-{fill}"' if fill != "none" else ""
-    stroke = f' stroke="{INK}" stroke-width="{_n(width)}"' if width else ' stroke="none"'
+    # 비스듬한 입체의 예각 꼭짓점 — 기본 miter 끝이 밖으로 튄다(원장님 12-09). 선 있는 윤곽은 모두 둥근 이음.
+    stroke = f' stroke="{INK}" stroke-width="{_n(width)}" stroke-linejoin="round"' if width else ' stroke="none"'
     dashed = f' stroke-dasharray="{dash}"' if dash else ""
     opacity = ' stroke-opacity="0.45"' if ghost else ""
     return f'<path d="{d}" fill="{color}"{stroke}{dashed}{opacity}{region}/>'
