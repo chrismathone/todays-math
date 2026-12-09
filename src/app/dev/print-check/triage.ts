@@ -444,6 +444,14 @@ export const TRIAGE: Record<string, TriageEntry> = {
     codex:
       "내부→실물: 조판 복구는 내부 관문이지만 학생용·답지·펼침면의 실제 스캔이 별도 조건이고 원장도 휴대폰을 미검으로 남겼다.",
   },
+  "elem-numberline-rows-20261209": {
+    verdict: "실물",
+    sheet: "textbook",
+    line: "수직선 눈금 · 화살촉 · 칸 안 점선 · 낱개 동그라미가 종이에서 갈린다",
+    prep: "초5 1-1 그림 5장이 든 교재를 개념서 · 칠판 · 흑백으로 출력",
+    how: "내부는 끝냈다 — `scripts/figure/test_elem_tape_frac.py`(옛 spec 바이트 같음 · 두 줄 같은 축척 · 47 만 적음 · 긴 눈금은 10 의 배수 · 칸 안 점선은 조각선 · 동그라미 5+4 · 거절) · `src/__tests__/unit/figureTapeFracRound2.test.ts`(줄 · 활 라벨의 조판 치수 수집 · 지면 색) · 엔진/지면 PNG(e5/figures/engine-preview 의 *.engine.png · *.book.png · *.board.png). 종이에서만 볼 것: 1칸 눈금과 화살촉이 흑백 인쇄에서 뭉개지지 않는지.",
+    hold: "원고에 spec 이 들어간 뒤 textbook-concept-figures-20261208 과 같은 출력본으로 본다.",
+  },
   "elem-tape-frac-20261209": {
     verdict: "실물",
     sheet: "textbook",

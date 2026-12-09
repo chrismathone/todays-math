@@ -98,12 +98,15 @@ OPTIONAL: dict[str, frozenset[str]] = {
     "graphRow": frozenset({"panelHeight"}),
     "tieredCylinderGraph": frozenset({"unit"}),
     "balance": frozenset({"label_metrics"}),
+    # `lines` · `numbers` · `major` · `width` · `label_metrics` — 엔진 3차(2026-12-09, 초5 1-1 «47-19+6»).
     "numberLine": frozenset(
-        {"min", "step", "hops", "barTo", "tick", "blanks", "ranges"}
+        {"min", "step", "hops", "barTo", "tick", "blanks", "ranges",
+         "lines", "numbers", "major", "width", "label_metrics"}
     ),
     "tape": frozenset({"unit", "segments"}),
     # `width` · `notes` · 칸의 gap/above/below · 행의 endLabel — 엔진 2차(2026-12-09, 초6 1-1).
-    "tapeRows": frozenset({"guides", "braces", "label_metrics", "width", "notes"}),
+    # `cellHeight` · 칸의 divide/dots/outline — 엔진 3차(2026-12-09, 초5 1-1).
+    "tapeRows": frozenset({"guides", "braces", "label_metrics", "width", "notes", "cellHeight"}),
     "segmentLine": frozenset({"startLabel", "endLabel", "braceLabel", "label_metrics"}),
     "tableStack": frozenset({"label_metrics"}),
     "boxedList": frozenset({"marks"}),
@@ -1859,7 +1862,21 @@ def _fmt_tick(v: float) -> str:
     return f"{v:.4f}".rstrip("0").rstrip(".")
 
 
+NL_ROW_KEYS = frozenset({"lines", "numbers", "major", "width", "label_metrics"})
+
+
 def _number_line(spec: Mapping[str, Any]) -> str:
+    """Number line from min (default 0) to max. tick = minor tick step, step = numbered tick step.
+
+    hops [[a,b]…] dashed arcs · blanks [v…] empty boxes · barTo · ranges [{from,to,fromIn,toIn}].
+    Several lines on one scale (any of these keys switches to it):
+    lines: [{label?, arrows:[{from,to,label?,side?:"above"|"below"}], braces?:[{from,to,label?}]}]
+      — label sits left of the line; arrows are arcs with an arrowhead and a dot at both ends,
+      braces sit above the arrows. numbers: the only tick values printed (default every step).
+    major: long tick every major units. width: 240–480 (default 480). The server supplies label_metrics.
+    """
+    if NL_ROW_KEYS & set(spec):
+        return _number_line_rows(spec)
     lo = float(spec.get("min", 0))
     hi = float(spec["max"])
     step = float(spec.get("step", 5))
@@ -1941,6 +1958,170 @@ def _number_line(spec: Mapping[str, Any]) -> str:
             )
     return _svg(span + pad * 2 + 16, 78, "".join(parts))
 
+
+
+def _nl_num(value: Any, path: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"{path} 는 수여야 합니다")
+    return float(value)
+
+
+def _nl_arc(xa: float, xb: float, y: float, sign: int, h: float) -> str:
+    """xa → xb 로 가는 활 화살표. sign -1 이면 축 위, 1 이면 축 아래."""
+    mx, y0 = (xa + xb) / 2, y + sign * 3
+    cy = y0 + sign * 2 * h
+    path = (f'<path d="M {_n(xa)} {_n(y0)} Q {_n(mx)} {_n(cy)} {_n(xb)} {_n(y0)}" fill="none" '
+            f'stroke="{INK}" stroke-width="1.2"/>')
+    dx, dy = xb - mx, y0 - cy
+    length = math.hypot(dx, dy) or 1.0
+    ux, uy = dx / length, dy / length
+    size = 6.0
+    bx, by = xb - ux * size, y0 - uy * size
+    px, py = -uy * size * 0.45, ux * size * 0.45
+    head = (f'<polygon points="{_n(xb)},{_n(y0)} {_n(bx + px)},{_n(by + py)} {_n(bx - px)},{_n(by - py)}" '
+            f'fill="{INK}" stroke="none"/>')
+    return path + head
+
+
+def _number_line_rows(spec: Mapping[str, Any]) -> str:
+    lo = _nl_num(spec.get("min", 0), "min")
+    hi = _nl_num(spec["max"], "max")
+    tick = _nl_num(spec.get("tick", 1), "tick")
+    step = _nl_num(spec.get("step", 5), "step")
+    major = _nl_num(spec.get("major", step), "major")
+    if hi <= lo or tick <= 0 or step <= 0 or major <= 0:
+        raise ValueError("max 는 min 보다 크고 tick · step · major 는 양수여야 합니다")
+    if (hi - lo) / tick > 100:
+        raise ValueError("눈금이 100개를 넘습니다. tick 을 늘리십시오")
+    for key in ("hops", "blanks", "barTo", "ranges"):
+        if key in spec:
+            raise ValueError(f"lines 를 쓰는 수직선에는 {key} 대신 lines[].arrows 를 쓰십시오")
+    width = spec.get("width", 480)
+    if isinstance(width, bool) or not isinstance(width, (int, float)) or not 240 <= width <= TABLE_WIDE_VIEWBOX_MAX:
+        raise ValueError("width 는 240~480 사이 수여야 합니다")
+    _validate_label_metrics(spec)
+    metrics = spec.get("label_metrics", {})
+
+    def inside(v: float, path: str) -> float:
+        if not lo - 1e-9 <= v <= hi + 1e-9:
+            raise ValueError(f"{path}={v:g} 가 수직선({lo:g}~{hi:g}) 밖입니다")
+        return v
+
+    def on(v: float, unit: float) -> bool:
+        q = (v - lo) / unit
+        return abs(q - round(q)) < 1e-6
+
+    raw_numbers = spec.get("numbers")
+    if raw_numbers is None:
+        numbers = None
+    else:
+        if not isinstance(raw_numbers, list) or len(raw_numbers) > 40:
+            raise ValueError("numbers 는 적을 눈금 값 0~40개 배열이어야 합니다")
+        numbers = [inside(_nl_num(v, f"numbers[{i}]"), f"numbers[{i}]") for i, v in enumerate(raw_numbers)]
+
+    lines = spec.get("lines", [{}])
+    if not isinstance(lines, list) or not 1 <= len(lines) <= 4:
+        raise ValueError("lines 에 수직선 1~4줄을 배열로 넣으십시오")
+    rows = []
+    for r, line in enumerate(lines):
+        path = f"lines[{r}]"
+        _tape_object(line, path, set(), {"label", "arrows", "braces"})
+        if "label" in line:
+            _validate_tape_label(line["label"], f"{path}.label")
+        arrows = []
+        for i, arrow in enumerate(_tape_list(line.get("arrows", []), f"{path}.arrows", 0, 8)):
+            spot = f"{path}.arrows[{i}]"
+            _tape_object(arrow, spot, {"from", "to"}, {"label", "side"})
+            a = inside(_nl_num(arrow["from"], f"{spot}.from"), f"{spot}.from")
+            b = inside(_nl_num(arrow["to"], f"{spot}.to"), f"{spot}.to")
+            side = arrow.get("side", "above")
+            if a == b or side not in ("above", "below"):
+                raise ValueError(f"{spot} 의 from · to 를 다르게, side 는 above 또는 below 로 쓰십시오")
+            if "label" in arrow:
+                _validate_tape_label(arrow["label"], f"{spot}.label")
+            arrows.append((a, b, side, arrow.get("label")))
+        braces = []
+        for i, brace in enumerate(_tape_list(line.get("braces", []), f"{path}.braces", 0, 4)):
+            spot = f"{path}.braces[{i}]"
+            _tape_object(brace, spot, {"from", "to"}, {"label"})
+            a = inside(_nl_num(brace["from"], f"{spot}.from"), f"{spot}.from")
+            b = inside(_nl_num(brace["to"], f"{spot}.to"), f"{spot}.to")
+            if a >= b:
+                raise ValueError(f"{spot} 의 from 을 to 보다 작게 쓰십시오")
+            if "label" in brace:
+                _validate_tape_label(brace["label"], f"{spot}.label")
+            braces.append((a, b, brace.get("label")))
+        rows.append((line.get("label"), arrows, braces))
+
+    fs, pad, arc_h = 13.0, 10.0, 12.0
+    def box(label: Any) -> tuple[float, float, list]:
+        return _tape_label_layout(label, metrics, fs)
+
+    gutter = max([box(lab)[0] for lab, _, _ in rows if lab] or [0])
+    left = pad + (gutter + 12 if gutter else 0) + 6
+    right = width - pad - 6
+    scale = (right - left) / (hi - lo)
+
+    def xp(v: float) -> float:
+        return left + (v - lo) * scale
+
+    # 줄마다 위(활 · 활 라벨 · 괄호)와 아래(눈금 수 · 아래 활)의 높이를 잰다.
+    plans, y = [], pad
+    for label, arrows, braces in rows:
+        above_arcs = [a for a in arrows if a[2] == "above"]
+        below_arcs = [a for a in arrows if a[2] == "below"]
+        lab_up = max([box(a[3])[1] for a in above_arcs] or [0])
+        up = 8.0
+        if above_arcs:
+            up = 3 + arc_h + (4 + lab_up if lab_up else 0) + 2
+        arc_top = up
+        if braces:
+            brace_lab = max([box(b[2])[1] for b in braces] or [0])
+            up += 14 + (6 + brace_lab if brace_lab else 0)
+        down = 8 + fs
+        if below_arcs:
+            lab_down = max([box(a[3])[1] for a in below_arcs] or [0])
+            down = max(down, 3 + arc_h + (4 + lab_down if lab_down else 0) + 2)
+        y += up
+        plans.append((y, arc_top, label, above_arcs, below_arcs, braces))
+        y += down + 14
+    height = y - 14 + pad
+
+    parts: list[str] = []
+    for axis_y, arc_top, label, above_arcs, below_arcs, braces in plans:
+        parts.append(_seg((xp(lo), axis_y), (xp(hi), axis_y), sw=1.3))
+        count = int(round((hi - lo) / tick))
+        for k in range(count + 1):
+            v = lo + k * tick
+            long = abs(v / major - round(v / major)) < 1e-6  # 긴 눈금은 0 부터의 배수(10, 20, …)
+            t = 6.0 if long else 3.5
+            parts.append(_seg((xp(v), axis_y - t), (xp(v), axis_y + t), sw=1.1 if long else 0.8))
+        shown = numbers if numbers is not None else [lo + k * step for k in range(int((hi - lo) / step + 1e-9) + 1)]
+        for v in shown:
+            parts.append(_text(xp(v), axis_y + 8 + fs * 0.85, _fmt_tick(v), size=fs, weight="400", baseline="alphabetic"))
+        if label:
+            block = box(label)
+            parts.extend(_tape_text_block(pad + gutter / 2, axis_y - block[1] / 2, block, fs))
+        dots = set()
+        for a, b, side, lab in above_arcs + below_arcs:
+            sign = -1 if side == "above" else 1
+            parts.append(_nl_arc(xp(a), xp(b), axis_y, sign, arc_h))
+            dots.update((a, b))
+            if lab:
+                block = box(lab)
+                apex = axis_y + sign * (3 + arc_h)
+                top = apex - 4 - block[1] if side == "above" else apex + 4
+                cx = min(max((xp(a) + xp(b)) / 2, pad + block[0] / 2), width - pad - block[0] / 2)
+                parts.extend(_tape_text_block(cx, top, block, fs))
+        for v in sorted(dots):
+            parts.append(f'<circle cx="{_n(xp(v))}" cy="{_n(axis_y)}" r="2.6" fill="{INK}" stroke="none"/>')
+        for a, b, lab in braces:
+            edge = axis_y - arc_top - 2
+            parts.append(_tape_brace(xp(a), xp(b), edge, -1))
+            if lab:
+                block = box(lab)
+                parts.extend(_tape_text_block((xp(a) + xp(b)) / 2, edge - 17 - block[1], block, fs))
+    return _svg_raw(width, height, "".join(parts))
 
 def _number_line_ranges(
     raw: Any, lo: float, hi: float
@@ -4323,6 +4504,10 @@ def _validate_tape_rows(spec: Mapping[str, Any]) -> None:
         w = spec["width"]
         if isinstance(w, bool) or not isinstance(w, (int, float)) or not 240 <= w <= TABLE_WIDE_VIEWBOX_MAX:
             raise ValueError("width 는 240~480 사이 수(원고 size: 240 · 340 · 480)여야 합니다")
+    if "cellHeight" in spec:
+        h = spec["cellHeight"]
+        if isinstance(h, bool) or not isinstance(h, (int, float)) or not 26 <= h <= 80:
+            raise ValueError("cellHeight 는 26~80 사이 수(띠 높이, 지면 단위)여야 합니다")
     totals = []
     for r, row in enumerate(rows):
         path = f"rows[{r}]"
@@ -4335,7 +4520,8 @@ def _validate_tape_rows(spec: Mapping[str, Any]) -> None:
         total = 0
         for i, cell in enumerate(cells):
             spot = f"{path}.cells[{i}]"
-            _tape_object(cell, spot, {"length"}, {"label", "shade", "dashed", "gap", "above", "below"})
+            _tape_object(cell, spot, {"length"},
+                         {"label", "shade", "dashed", "gap", "above", "below", "divide", "dots", "outline"})
             length = cell["length"]
             if not _vessel_in_range(length, 0, 1e9) or length == 0:
                 raise ValueError(f"{spot}.length 에 0보다 크고 10억 이하인 길이를 넣으십시오")
@@ -4347,6 +4533,12 @@ def _validate_tape_rows(spec: Mapping[str, Any]) -> None:
                 _validate_tape_shade(cell["shade"], f"{spot}.shade")
             if not isinstance(cell.get("dashed", False), bool):
                 raise ValueError(f"{spot}.dashed 는 true 또는 false 로 쓰십시오")
+            if "divide" in cell and (type(cell["divide"]) is not int or not 2 <= cell["divide"] <= 12):
+                raise ValueError(f"{spot}.divide 는 칸 안을 점선으로 나눌 수 2~12 여야 합니다")
+            if "dots" in cell and (type(cell["dots"]) is not int or not 1 <= cell["dots"] <= 20 or "label" in cell):
+                raise ValueError(f"{spot}.dots 는 칸 안 동그라미 수 1~20 이고 label 과 함께 쓰지 않습니다")
+            if not isinstance(cell.get("outline", True), bool):
+                raise ValueError(f"{spot}.outline 은 true 또는 false 로 쓰십시오")
             if "gap" in cell:
                 g = cell["gap"]
                 if i == 0 or isinstance(g, bool) or not isinstance(g, (int, float)) or not 2 <= g <= 40:
@@ -4471,7 +4663,8 @@ def _tape_rows(spec: Mapping[str, Any]) -> str:
     cell_blocks = [[layout(cell.get("label")) for cell in row["cells"]] for row in rows]
     brace_list = [(b, layout(b.get("label"))) for b in spec.get("braces", [])]
     braces = {(b["row"], b["side"]): (b, blk) for b, blk in brace_list}
-    height = max(26, 10 + max(block[1] for block in sides + ends + [b for line in cell_blocks for b in line]))
+    height = max(spec.get("cellHeight", 26),
+                 10 + max(block[1] for block in sides + ends + [b for line in cell_blocks for b in line]))
     gutter = max(block[0] for block in sides)
     end_gutter = max(block[0] for block in ends)
     left = pad + (gutter + 8 if gutter else 0)
@@ -4567,8 +4760,25 @@ def _tape_rows(spec: Mapping[str, Any]) -> str:
                 raise ValueError(f"rows[{r}].cells[{i}] 칸이 좁습니다. 값을 유지하고 라벨을 여러 줄로 나누거나 길이 범위를 확인하십시오")
             if "shade" in cell:
                 parts.append(_rect(x, top, span, height, fill=_LIGHT_SHADES[cell["shade"]], stroke="none", sw=0))
-            borders.append(_rect(x, top, span, height, fill="none", sw=1.2,
-                                 dash="4 3" if cell.get("dashed") else None))
+            if cell.get("outline", True):
+                borders.append(_rect(x, top, span, height, fill="none", sw=1.2,
+                                     dash="4 3" if cell.get("dashed") else None))
+            if "divide" in cell:
+                # 칸 안의 금만 점선 — 칸의 바깥선과 큰 칸 경계는 실선 그대로(조각선: 치수 점선과 구별).
+                for k in range(1, cell["divide"]):
+                    dx = x + span * k / cell["divide"]
+                    borders.append(_dashed_polyline([(dx, top), (dx, top + height)], "3 2.4", sw=0.9))
+            if "dots" in cell:
+                n, pitch = cell["dots"], 12.0
+                lines = math.ceil(n / 5)
+                if min(n, 5) * pitch > span or lines * pitch > height:
+                    raise ValueError(f"rows[{r}].cells[{i}] 칸이 동그라미 {n}개에 좁습니다. length 나 cellHeight 를 늘리십시오")
+                y0 = top + height / 2 - (lines - 1) * pitch / 2
+                for k in range(n):
+                    row_n = min(5, n - (k // 5) * 5)
+                    cx = x + span / 2 + ((k % 5) - (row_n - 1) / 2) * pitch
+                    labels.append(f'<circle cx="{_n(cx)}" cy="{_n(y0 + (k // 5) * pitch)}" r="4" '
+                                  f'fill="{PAPER}" stroke="{INK}" stroke-width="1.1"/>')
             labels.extend(_tape_text_block(x + span / 2, top + (height - block[1]) / 2, block))
             x += span
         if ends[r][2]:

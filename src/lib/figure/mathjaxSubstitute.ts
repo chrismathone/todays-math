@@ -83,6 +83,8 @@ export function withLabelMetrics(spec: unknown, includeV2 = true): unknown {
   else if (kind === "balance") labels = collectBalanceLabels(record);
   else if (kind === "tapeRows") labels = collectTapeLabels(record);
   else if (kind === "segmentLine") labels = collectSegmentLabels(record);
+  else if (kind === "numberLine" && record.lines !== undefined)
+    labels = collectNumberLineLabels(record);
   else if (measuredTable)
     labels = collectTableLabels(
       kind === "tableStack" ? record.tables : [record],
@@ -150,6 +152,19 @@ function collectSegmentLabels(spec: Record<string, unknown>): Set<string> {
   for (const segment of boundedObjects(spec.segments, 10)) {
     addTapeLabel(labels, segment.above);
     addTapeLabel(labels, segment.below);
+  }
+  return labels;
+}
+
+/** 수직선 여러 줄(엔진 3차) — 왼쪽 식 · 활 라벨 · 괄호 라벨의 자리를 조판 치수로 잡는다. */
+function collectNumberLineLabels(spec: Record<string, unknown>): Set<string> {
+  const labels = new Set<string>();
+  for (const line of boundedObjects(spec.lines, 4)) {
+    addTapeLabel(labels, line.label);
+    for (const arrow of boundedObjects(line.arrows, 8))
+      addTapeLabel(labels, arrow.label);
+    for (const brace of boundedObjects(line.braces, 4))
+      addTapeLabel(labels, brace.label);
   }
   return labels;
 }

@@ -289,7 +289,8 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     // 174: textbook-theme-mono-20261208 — «흑백 인쇄» 색 묶음.
     // 175: textbook-component-order-20261208 — 구성 차례를 바꾼 교재.
     // 176: elem-tape-frac-20261209 — 초등 띠 늘어놓기 · 반으로 나눈 분수 막대(엔진 2차).
-    expect(ITEMS.length).toBe(176);
+    // 177: elem-numberline-rows-20261209 — 초등 수직선 두 줄 · 칸 안 점선 · 낱개 동그라미(엔진 3차).
+    expect(ITEMS.length).toBe(177);
     expect(ITEMS).toContainEqual(
       expect.objectContaining({
         id: "concept-blank-pick-20261112",

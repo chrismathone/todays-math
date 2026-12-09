@@ -176,7 +176,7 @@ FigureSpec v2의 `segments` 객체에서 `emphasis:1`·`2`로 선분별 교재 �
 | `boxChain` | 엑셀처럼 열 맞춘 계단 (`219 → +462 ↑ □ → +138 ↑ □`) |
 | `columnOp` | 세로셈 (덧셈·곱셈). `highlight` 로 자릿값 칸.<br>`heads:n`(1~4) 오른쪽부터 일·십·백·천 머리 · `marks:[{place,text?,box?,strike?}]`(엔진 1차) — 윗수 위에 강조색(`data-figure-emphasis="1"`)으로 작은 받아올림 수 · 빈 네모 · 빗금. `text` 배열은 아래부터 쌓고 `strike` 면 마지막 것만 남기고 빗금(0 → 10 → 9). 두 글자 수는 한 단계 작게. `tone:"gain"` 은 받은 양(«+10», 세 글자까지)을 바뀐 숫자와 **다른 색(강조 2 → 지면 `--tb-figure-emphasis-2`) · 더 작은 글자**로. 답 칸은 그대로 |
 | `longDivision` | 세로 나눗셈. `dividend`와 `quotient`는 소수 자릿수를 맞춘 수 문자열, `divisor`는 양의 정수다. `steps`는 `{subtract, remainder}`의 배열이며 `highlightRemainders`는 동그라미 칠 단계 번호(0부터)다. 소수 몫이 0으로 시작하면 뺄셈 단계는 소수 첫째 자리부터 준다. 자연수 몫과 나머지도 지원한다. 엔진은 단계마다 빼는 수와 나머지, 전체 몫을 검산하고 폭은 340 단위로 고정한다. |
-| `numberLine` | 수직선. `min`/`step`/`tick`/`blanks` 소수 눈금 |
+| `numberLine` | 수직선 한 줄(`max` · `min` · `step` 숫자 눈금 · `tick` · `hops` · `blanks` · `barTo` · `ranges`).<br>**엔진 3차(2026-12-09, 초5 1-1)**: `lines:[{label?,arrows:[{from,to,label?,side?}],braces?:[{from,to,label?}]}]`(1~4줄, **같은 축척** — 왼쪽 식 라벨 · 화살촉 있는 활과 양 끝 점 · 활 위 라벨 · 활 위에 묶는 괄호, 라벨 생략 가능) · `numbers`(적을 눈금 값만, 예 `[47]`) · `major`(0 부터 그 배수마다 긴 눈금) · `width`(240~480). 라벨은 `tapeRows` 형식(글/수식 조각). 이 키들이 없으면 옛 그림 바이트 그대로 |
 | `clocks` | 아날로그 시계 한 개 이상 |
 | `table` | 머리+행 표. **viewBox 폭 ≤240**. 열 폭은 **내용에 비례** 배분 — 못 담으면 던진다.<br>`align`("center"/"left", 열별 배열 가능) — 줄기와 잎의 «잎»은 왼쪽 |
 | `tableStack` | 두 표를 한 그림 안에 위아래로 배치한다. `tables`에 `version`·`kind`를 뺀 표 옵션을 각각 넣는다. `columnTitle`, `shadeColumns`, `hatchColumns`(옅은 빗금), `mutedColumns`(옅은 글자)는 표마다 지정한다. 열 번호는 첫 열부터 0으로 센다. 같은 색을 쓰려면 두 표에 같은 `shadeTone`을 준다. `hatchColumns`·`mutedColumns`는 단독 `table`에서도 쓴다. |
@@ -188,7 +188,7 @@ FigureSpec v2의 `segments` 객체에서 `emphasis:1`·`2`로 선분별 교재 �
 | `ballBag` | `whiteCount`·`blackCount`로 공의 개수를 지정한다. 합 1~24개이며 위가 묶인 주머니 안에 같은 크기의 공을 겹치지 않게 놓는다. 개념서와 칠판에 흰색·검은색으로 표시하고 글자를 붙이지 않는다. |
 | `tape` | 길이 막대. 치수는 엔진 A `measured()`(점선 `6 4` + halo 라벨) |
 | `segmentLine` | 가로 선분 하나. `segments`의 `length`는 구간 폭의 비율을 정한다. 구간 사이에 세로 눈금을 긋고 `above`·`below` 라벨을 붙인다. `startLabel`·`endLabel`은 양 끝, `braceLabel`은 선분 전체를 묶는 아래 중괄호에 놓는다. 한글·수식 혼합 라벨은 `tapeRows`처럼 별도 문자열로 나눌 수 있다. |
-| `tapeRows` | 같은 왼쪽 끝 · 같은 축척의 띠 1~5줄. 칸은 이어 붙는다(`length` 비율 · `label` 칸 안 · `shade` · `dashed`), `braces`·`guides`·`shades`.<br>**엔진 2차(2026-12-09, 초6 1-1)**: 칸의 `gap`(2~40, 앞 칸과 띄움 — 통막대와 등분 막대를 **한 줄 · 한 축척**으로 늘어놓는다, 한 줄 칸 60개까지) · 칸 바깥 `above`·`below` 라벨(칸보다 넓으면 칸 가운데, 지면 안으로) · 줄 오른쪽 `endLabel` · `notes:[{row,side,from,to,label}]`(괄호 없이 범위 위/아래 라벨, `from = to` 면 한 점) · `braces` 는 한 쪽에 여럿(범위가 겹치지 않으면) · `label` 생략 가능(묶음만) · 바깥 라벨은 같은 쪽 괄호와 가로로 겹칠 때만 괄호 너머로 · `width`(240~480, 원고 size). 키가 없으면 옛 그림 바이트 그대로(`test_elem_tape_frac.py` GOLDEN) |
+| `tapeRows` | 같은 왼쪽 끝 · 같은 축척의 띠 1~5줄. 칸은 이어 붙는다(`length` 비율 · `label` 칸 안 · `shade` · `dashed`), `braces`·`guides`·`shades`.<br>**엔진 2차(2026-12-09, 초6 1-1)**: 칸의 `gap`(2~40, 앞 칸과 띄움 — 통막대와 등분 막대를 **한 줄 · 한 축척**으로 늘어놓는다, 한 줄 칸 60개까지) · 칸 바깥 `above`·`below` 라벨(칸보다 넓으면 칸 가운데, 지면 안으로) · 줄 오른쪽 `endLabel` · `notes:[{row,side,from,to,label}]`(괄호 없이 범위 위/아래 라벨, `from = to` 면 한 점) · `braces` 는 한 쪽에 여럿(범위가 겹치지 않으면) · `label` 생략 가능(묶음만) · 바깥 라벨은 같은 쪽 괄호와 가로로 겹칠 때만 괄호 너머로 · `width`(240~480, 원고 size). **엔진 3차(초5 1-1)**: 칸 `divide`(2~12 — 칸 안의 금만 점선, 바깥선 · 큰 칸 경계는 실선) · `cellHeight`(26~80, 상자처럼 높은 칸) · 칸 `dots`(1~20, 5개씩 줄 — 낱개 동그라미) · 칸 `outline:false`(테두리 없이 동그라미 · 라벨만). 키가 없으면 옛 그림 바이트 그대로(`test_elem_tape_frac.py` GOLDEN) |
 | `dotGrid` | 점 배열 (묶음) |
 | `boxedList` | ①②③ 목록 상자 |
 | `pills` | 가로 알약 + 화살표 |

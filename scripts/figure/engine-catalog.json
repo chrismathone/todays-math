@@ -531,12 +531,17 @@
         "barTo",
         "blanks",
         "hops",
+        "label_metrics",
+        "lines",
+        "major",
         "min",
+        "numbers",
         "ranges",
         "step",
-        "tick"
+        "tick",
+        "width"
       ],
-      "help": ""
+      "help": "Number line from min (default 0) to max. tick = minor tick step, step = numbered tick step.\n\nhops [[a,b]…] dashed arcs · blanks [v…] empty boxes · barTo · ranges [{from,to,fromIn,toIn}].\nSeveral lines on one scale (any of these keys switches to it):\nlines: [{label?, arrows:[{from,to,label?,side?:\"above\"|\"below\"}], braces?:[{from,to,label?}]}]\n  — label sits left of the line; arrows are arcs with an arrowhead and a dot at both ends,\n  braces sit above the arrows. numbers: the only tick values printed (default every step).\nmajor: long tick every major units. width: 240–480 (default 480). The server supplies label_metrics."
     },
     "clocks": {
       "required": [
@@ -654,6 +659,7 @@
       ],
       "optional": [
         "braces",
+        "cellHeight",
         "guides",
         "label_metrics",
         "notes",
