@@ -211,6 +211,13 @@ export async function publishExam(
   if (!first || !last)
     return jsonError("VALIDATION_ERROR", "문항의 단원을 찾지 못했습니다.", 422);
 
+  // 소단원의 교육과정 차례를 고정본에 싣는다 — 성적표 v2 의 단원 묶음 차례(낸 때의 단원표 그대로).
+  const orderOfUnit = new Map(units.map((u) => [u.id, u.orderIndex]));
+  for (const p of problems) {
+    const order = orderOfUnit.get(byId.get(p.problemId)!.unitId);
+    if (typeof order === "number") p.unitOrder = order;
+  }
+
   const examType = examPublicationTypeSchema.parse(input.examType);
   try {
     const created = await db.$transaction(async (tx) => {

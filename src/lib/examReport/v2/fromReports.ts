@@ -12,6 +12,8 @@ export interface FrozenItemMeta {
   grade: string;
   chapter: string;
   section: string;
+  /** 소단원의 교육과정 차례 — 고정본의 값, 옛 발행본은 은행 문항의 단원에서. 모르면 null. */
+  unitOrder: number | null;
 }
 
 /** 반 전체에서 채점된 학생의 100점 환산 점수(명단 순서). */
@@ -54,6 +56,7 @@ export function analysisExamOf({
       difficulty: m.difficulty,
       chapter: m.chapter,
       section: m.section,
+      unitOrder: m.unitOrder,
       correct: report.status === "graded" ? q.isCorrect : null,
       classCorrect: c.correctCount,
       classAnswered: c.answeredCount,

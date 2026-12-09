@@ -8,6 +8,7 @@ import {
   V2_FIXTURE_INPUT,
   V2_FULL_NOTE,
   v2FixtureReport,
+  v2ManyUnitsInput,
 } from "@/lib/examReport/v2/fixtures";
 import {
   V2_NOTE_MAX_LINES,
@@ -29,11 +30,31 @@ const SCENARIOS = {
   normal: "예시 그대로",
   noTrend: "지난 기록 1회 — 추세 쪽 없음",
   small: "반 채점 4명 — 띠 · 반 정답률 숨김",
+  units13: "소단원 13개 · 이름 41자",
+  units19: "소단원 19개 · 이름 41자",
+  units32: "소단원 32개 · 이름 41자 — 묶음",
+  units32short: "소단원 32개 · 이름 22자 — 묶음",
+  units32noorder: "소단원 32개 · 차례 모름(문항 번호 순) — 묶음",
+  units10wrap: "소단원 10개 · 두 줄 이름 9개 + 한 줄 1개",
+  units6tall: "소단원 6개 · 세 줄 이름",
 } as const;
 type Scenario = keyof typeof SCENARIOS;
 
+const MANY_UNITS: Partial<
+  Record<Scenario, () => ReturnType<typeof v2ManyUnitsInput>>
+> = {
+  units13: () => v2ManyUnitsInput(13, 41),
+  units19: () => v2ManyUnitsInput(19, 41),
+  units32: () => v2ManyUnitsInput(32, 41),
+  units32short: () => v2ManyUnitsInput(32, 22),
+  units32noorder: () => v2ManyUnitsInput(32, 41, { withOrder: false }),
+  // 꺾이는 이름 — 지금 단원표에는 없지만(최장 41자) 판정이 이름 길이에 기대지 않는지 본다.
+  units10wrap: () => v2ManyUnitsInput(10, (u) => (u < 9 ? 70 : 30)),
+  units6tall: () => v2ManyUnitsInput(6, 110),
+};
+
 function reportOf(scenario: Scenario, note: string | undefined) {
-  const input = structuredClone(V2_FIXTURE_INPUT);
+  const input = MANY_UNITS[scenario]?.() ?? structuredClone(V2_FIXTURE_INPUT);
   if (scenario === "noTrend") input.past = input.past.slice(-1);
   if (scenario === "small") {
     input.classScores100 = [60, 72, 76, 80];

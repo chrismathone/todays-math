@@ -70,12 +70,30 @@ ${P} .v2-nums .v2-k { font-size: 8.5pt; color: var(--v2-ink70); }
 ${P} .v2-nums .v2-v { font-size: 24pt; font-weight: 750; line-height: 1.3; }
 ${P} .v2-nums .v2-v small { font-size: 9pt; font-weight: 400; color: var(--v2-ink70); padding-left: 1.4mm; }
 ${P} .v2-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }
+/* 1쪽 (가) 오른쪽 긴 열 — 왼쪽 58mm 에 난이도 막대 · «반 안에서» 띠, 오른쪽에 소단원 막대(이름 한 줄 · 41자까지). */
+${P} .v2-split { display: grid; grid-template-columns: 58mm minmax(0, 1fr); column-gap: 6mm; align-items: start; }
+${P} .v2-left { display: flex; flex-direction: column; gap: 4.2mm; min-width: 0; }
+${P} .v2-left .v2-sh { flex-wrap: wrap; column-gap: 2.4mm; row-gap: 0; }
+${P} .v2-left .v2-band { margin: 1mm 2mm 0; }
+${P} .v2-units .v2-sh { flex-wrap: wrap; column-gap: 2.4mm; row-gap: 0; }
 ${P} .v2-bars .v2-r { display: grid; grid-template-columns: 24mm 1fr 13mm; gap: 2.4mm; align-items: center; margin: 1.4mm 0; font-size: 9.2pt; }
 ${P} .v2-bars .v2-r > span:first-child { overflow-wrap: anywhere; line-height: 1.3; }
 ${P} .v2-bars .v2-t { height: 3.2mm; background: var(--v2-ink08); position: relative; }
 ${P} .v2-bars .v2-f { position: absolute; inset: 0 auto 0 0; background: var(--v2-tone); }
 ${P} .v2-bars .v2-n { text-align: right; font-weight: 650; }
 ${P} .v2-bars .v2-n small { font-weight: 400; color: var(--v2-ink50); }
+${P} .v2-units .v2-r { grid-template-columns: minmax(0, 1fr) 17mm 12mm; }
+/* 묶음 이름은 «첫 소단원» / «~ 끝 소단원» 두 줄 고정 — 줄마다 블록(이름 칸 82mm 에 «~ » + 41자까지 한 줄). */
+${P} .v2-units .v2-rl { display: block; }
+/* 막대가 많으면 줄 사이만 정해진 두 단계로 좁힌다(7줄 · 11줄부터 — \`v2UnitBarsPlan\`). 글자 크기는 그대로. */
+${P} .v2-units[data-v2-dense="1"] .v2-r { margin: .6mm 0; }
+${P} .v2-units[data-v2-dense="1"] .v2-r > span { line-height: 1.25; }
+${P} .v2-units[data-v2-dense="2"] .v2-r { margin: .2mm 0; }
+${P} .v2-units[data-v2-dense="2"] .v2-r > span { line-height: 1.18; }
+${P} .v2-units[data-v2-dense="2"] .v2-t { height: 2.6mm; }
+/* 촘촘하면 반 평균 눈금이 이웃 막대의 눈금과 이어져 막대 밖 금처럼 보인다 — 돌출을 줄 사이 안으로. */
+${P} .v2-units[data-v2-dense="1"] .v2-t .v2-avg { top: -.5mm; bottom: -.5mm; }
+${P} .v2-units[data-v2-dense="2"] .v2-t .v2-avg { top: -.3mm; bottom: -.3mm; }
 ${P} .v2-bars .v2-t .v2-avg { position: absolute; top: -.9mm; bottom: -.9mm; width: .5mm; background: var(--v2-brick); transform: translateX(-50%); }
 ${P} .v2-lg { font-size: 7.6pt; color: var(--v2-ink50); margin-top: 1mm !important; }
 ${P} .v2-lg .v2-avg { display: inline-block; width: .5mm; height: 2.6mm; background: var(--v2-brick); vertical-align: -.4mm; margin-right: 1mm; }
