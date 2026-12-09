@@ -99,7 +99,7 @@ OPTIONAL: dict[str, frozenset[str]] = {
     "opBox": frozenset({"output"}),
     # `heads`(자리 머리 칸 수) · `marks`(받아올림 · 빈 네모 · 받아내림 빗금) — 엔진 1차.
     "columnOp": frozenset({"result", "highlight", "heads", "marks", "grid",
-                           "decimals", "lines", "notes", "answer", "muted"}),
+                           "decimals", "lines", "notes", "answer", "muted", "units", "boxes"}),
     "longDivision": frozenset({"highlightRemainders", "frame"}),
     "vesselRow": frozenset({"symbols", "label_metrics", "connector", "rimGuide"}),
     "ballBag": frozenset({"width"}),
@@ -1956,6 +1956,68 @@ def _column_op_marked(spec: Mapping[str, Any]) -> str:
     return _svg(inner_w, inner_h, "".join(parts))
 
 
+# 엔진 6차 B3 2026-12-09(초3 1-5-5 · 1-5-6 · 2-5-3 · 2-5-6): 단위 세로셈 — 칸 머리가 단위(시간 · 분 · 초,
+# L · mL, kg · g)이고 칸마다 여러 자리 수. 수는 칸의 오른쪽 끝에 맞추고, boxes 의 칸 위에 작은 점선 받아올림
+# · 받아내림 칸, 답 줄은 칸마다 빈 네모 하나.
+def _column_op_units(spec: Mapping[str, Any]) -> str:
+    units, top, bottom = spec["units"], spec["top"], spec["bottom"]
+    if set(spec) & {"heads", "marks", "grid", "result", "highlight", "decimals", "lines", "notes", "answer", "muted"}:
+        raise ValueError("units 는 boxes 말고 다른 세로셈 꾸밈과 함께 쓰지 않습니다")
+    if not isinstance(units, list) or not 2 <= len(units) <= 3 or not all(isinstance(u, str) and u.strip() for u in units):
+        raise ValueError("units 는 칸 머리 단위 2~3개입니다(«시간» · «분» · «초»)")
+    n = len(units)
+    for name, row in (("top", top), ("bottom", bottom)):
+        if not isinstance(row, list) or len(row) != n or not all(isinstance(v, str) and v.isdigit() and len(v) <= 4 for v in row):
+            raise ValueError(f"{name} 는 units 와 같은 수의 1~4자리 수 글 배열입니다")
+    boxes = spec.get("boxes", [])
+    if not isinstance(boxes, list) or len(set(boxes)) != len(boxes) or \
+            not all(type(b) is int and 0 <= b < n for b in boxes):
+        raise ValueError(f"boxes 는 받아올림 · 받아내림 칸을 둘 단위 칸 번호(0~{n - 1}) 배열입니다")
+    op = str(spec["op"])
+    dw, dh, pad, op_w, gap = 9.5, 22.0, 12.0, 22.0, 12.0
+    widths = [max(30.0, dw * max(len(a), len(b)) + 12, _label_w_max(re.sub(r"\\mathrm|[${}]", "", u), 12.0) + 8)
+              for u, a, b in zip(units, top, bottom)]
+    x0 = pad + op_w
+    lefts = []
+    x = x0
+    for w in widths:
+        lefts.append(x)
+        x += w + gap
+    right_edge = x - gap
+    head_y = pad + 10
+    box_h = 14.0 if boxes else 0.0
+    y_top = head_y + 18 + box_h + 8
+    y_bot = y_top + dh
+    y_line = y_bot + 14
+    inner_w = right_edge + pad
+    inner_h = y_line + 6 + 20 + pad
+    parts = [_rect(6, 6, inner_w - 12, inner_h - 12, rx=6, sw=1.2)]
+    for u, lx, w in zip(units, lefts, widths):
+        parts.append(_text(lx + w / 2, head_y, u, size=12, weight="400"))
+    parts.append(_line_raw(x0, head_y + 10, right_edge, head_y + 10, 0.6))
+
+    def number(v: str, lx: float, w: float, y: float) -> None:
+        parts.append(
+            f'<text x="{_n(lx + w - 4)}" y="{_n(y)}" fill="{INK}" font-size="15" font-family="Batang, serif" '
+            f'font-weight="700" text-anchor="end" dominant-baseline="central">{_esc(v)}</text>'
+        )
+
+    for k, (lx, w) in enumerate(zip(lefts, widths)):
+        number(top[k], lx, w, y_top)
+        number(bottom[k], lx, w, y_bot)
+        if k in boxes:
+            sz, cx, cy = 9.0, lx + w - 4 - dw * len(top[k]) / 2, y_top - 15
+            parts.append(
+                f'<path d="M{_n(cx - sz / 2)} {_n(cy - sz / 2)} L{_n(cx + sz / 2)} {_n(cy - sz / 2)} '
+                f'L{_n(cx + sz / 2)} {_n(cy + sz / 2)} L{_n(cx - sz / 2)} {_n(cy + sz / 2)} Z" fill="none" '
+                f'stroke="{EMPH}" stroke-width="1.1" data-figure-emphasis="1" stroke-dasharray="2 1.5"/>'
+            )
+        parts.append(_rect(lx, y_line + 6, w, 20, rx=2, sw=1.1))
+    parts.append(_text(x0 - op_w / 2, y_bot, op, size=15))
+    parts.append(_line_raw(x0 - 16, y_line, right_edge, y_line, 1.3))
+    return _svg(inner_w, inner_h, "".join(parts))
+
+
 # 엔진 5차 (G) 2026-12-09(초4 1-3-2): 세로셈 «자리 칸» — 열 머리(일 ~ 십만) · 낮은 받아올림 줄 ·
 # 빈 부분 곱 줄 · 칸 빗금 · 곱 줄. grid 가 없으면 옛 그림 그대로.
 GRID_HEAD = ("일", "십", "백", "천", "만", "십만")
@@ -2204,8 +2266,11 @@ def _column_op(spec: Mapping[str, Any]) -> str:
     marks[].dashed:true(box 와 함께) — 작은 점선 올림 · 내림 칸.
     decimals:1|2 — 소수 세로셈(top · bottom 에 «5.7»). 점은 칸을 먹지 않고 세로 한 줄. marks.place 에 tenths · hundredths.
     lines:true — 윗수 · 아랫수 자리 사이 옅은 세로 금(답 줄에는 없음). answer:n — 답 줄을 오른쪽부터 n 칸으로.
+    units:[단위 2~3] — 단위 세로셈: top · bottom 은 칸마다 수 글 배열, boxes:[칸 번호] 위에 점선 받아올림 칸.
     notes:[글 1~3줄] — 틀 오른쪽 차례 글(«① $8\\times7$» — 글과 수식은 조각으로). muted:["b1"] — 옅게 쓸 숫자.
     """
+    if "units" in spec:
+        return _column_op_units(spec)
     if "grid" in spec:
         return _column_op_grid(spec)
     if {"heads", "marks", "decimals", "lines", "notes", "answer", "muted"} & set(spec):

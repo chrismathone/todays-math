@@ -516,6 +516,7 @@
       ],
       "optional": [
         "answer",
+        "boxes",
         "decimals",
         "grid",
         "heads",
@@ -524,9 +525,10 @@
         "marks",
         "muted",
         "notes",
-        "result"
+        "result",
+        "units"
       ],
-      "help": "세로셈. top · op · bottom(+ result · highlight) — 그뿐이면 옛 그림 그대로.\n\nheads:n(1~4) — 오른쪽부터 일 · 십 · 백 · 천 자리 머리.\nmarks:[{place, text?, box?, strike?, tone?}] — place 는 ones · tens · hundreds · thousands, 윗수 위에 강조색으로.\ntone:\"gain\" 은 받은 양(«+10»)을 바뀐 숫자와 다른 색(강조 2) · 더 작은 글자로:\ntext 는 작은 받아올림 · 받은 수(배열이면 아래부터 쌓고 strike 면 마지막 것만 남기고 빗금),\nbox:true 는 빈 네모, strike:true 는 그 자리 윗수에 빗금. 답 칸은 result 가 없으면 빈 칸.\nmarks[].dashed:true(box 와 함께) — 작은 점선 올림 · 내림 칸.\ndecimals:1|2 — 소수 세로셈(top · bottom 에 «5.7»). 점은 칸을 먹지 않고 세로 한 줄. marks.place 에 tenths · hundredths.\nlines:true — 윗수 · 아랫수 자리 사이 옅은 세로 금(답 줄에는 없음). answer:n — 답 줄을 오른쪽부터 n 칸으로.\nnotes:[글 1~3줄] — 틀 오른쪽 차례 글(«① $8\\times7$» — 글과 수식은 조각으로). muted:[\"b1\"] — 옅게 쓸 숫자."
+      "help": "세로셈. top · op · bottom(+ result · highlight) — 그뿐이면 옛 그림 그대로.\n\nheads:n(1~4) — 오른쪽부터 일 · 십 · 백 · 천 자리 머리.\nmarks:[{place, text?, box?, strike?, tone?}] — place 는 ones · tens · hundreds · thousands, 윗수 위에 강조색으로.\ntone:\"gain\" 은 받은 양(«+10»)을 바뀐 숫자와 다른 색(강조 2) · 더 작은 글자로:\ntext 는 작은 받아올림 · 받은 수(배열이면 아래부터 쌓고 strike 면 마지막 것만 남기고 빗금),\nbox:true 는 빈 네모, strike:true 는 그 자리 윗수에 빗금. 답 칸은 result 가 없으면 빈 칸.\nmarks[].dashed:true(box 와 함께) — 작은 점선 올림 · 내림 칸.\ndecimals:1|2 — 소수 세로셈(top · bottom 에 «5.7»). 점은 칸을 먹지 않고 세로 한 줄. marks.place 에 tenths · hundredths.\nlines:true — 윗수 · 아랫수 자리 사이 옅은 세로 금(답 줄에는 없음). answer:n — 답 줄을 오른쪽부터 n 칸으로.\nunits:[단위 2~3] — 단위 세로셈: top · bottom 은 칸마다 수 글 배열, boxes:[칸 번호] 위에 점선 받아올림 칸.\nnotes:[글 1~3줄] — 틀 오른쪽 차례 글(«① $8\\times7$» — 글과 수식은 조각으로). muted:[\"b1\"] — 옅게 쓸 숫자."
     },
     "longDivision": {
       "required": [
