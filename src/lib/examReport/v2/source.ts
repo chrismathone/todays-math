@@ -30,12 +30,22 @@ export function frozenMeta(rows: Rows): FrozenItemMeta[] {
   return rows.map((row) => {
     const frozen = (row as TestContentLink).publicationProblem;
     if (!frozen) throw new Error("낸 그대로의 문항을 불러오지 못했습니다.");
+    // 차례: 고정본(낸 때의 단원표)이 먼저, 옛 발행본은 은행 문항의 지금 단원에서. 둘 다 없으면 null(문항 번호 순으로 대신).
+    const unit = (row.problem as { unit?: { orderIndex?: unknown } | null })
+      .unit;
+    const unitOrder =
+      typeof frozen.unitOrder === "number"
+        ? frozen.unitOrder
+        : typeof unit?.orderIndex === "number"
+          ? unit.orderIndex
+          : null;
     return {
       problemId: row.problemId,
       difficulty: frozen.difficulty,
       grade: frozen.grade,
       chapter: frozen.chapter,
       section: frozen.section,
+      unitOrder,
     };
   });
 }

@@ -11,7 +11,18 @@ import {
   V2_FULL_NOTE,
   fillV2Note,
   v2FixtureReport,
+  v2ManyUnitName,
+  v2ManyUnitsInput,
 } from "@/lib/examReport/v2/fixtures";
+import {
+  V2_UNIT_BARS_MAX,
+  V2_UNIT_GROUP_MAX,
+  v2UnitBarsPlan,
+} from "@/lib/examReport/v2/unitBars";
+import {
+  buildExamReportAnalysis,
+  orderUnits,
+} from "@/lib/examReport/v2/analysis";
 import {
   V2_NOTE_MAX_LINES,
   V2_NOTE_LINE_EM,
@@ -98,8 +109,9 @@ describe("성적표 v2 지면 (Hi-fi H1-a)", () => {
       "summary",
       "numbers",
       "level",
-      "band",
+      // (가) 오른쪽 긴 열 — 왼쪽 칸에 난이도 막대 · 띠, 오른쪽에 소단원 막대(원장님 2026-12-09).
       "난이도별 맞힌 수",
+      "band",
       "소단원별 맞힌 수",
       "next",
       "note",
@@ -397,5 +409,104 @@ describe("성적표 v2 설정의 저장 모양", () => {
     expect(
       examReportOptionsForStorage({ ...base, format: "V2", wrongReplay: true }),
     ).toEqual({ ...base, format: "V2", wrongReplay: true });
+  });
+});
+
+describe("성적표 v2 — 소단원이 많을 때(원장님 2026-12-09 (가) · (B))", () => {
+  const names = (n: number, len: number) =>
+    Array.from({ length: n }, (_, i) => v2ManyUnitName(i, len));
+
+  it("판정 한 함수 — 19개 · 41자까지 묶지 않고, 줄 사이 단계는 7 · 11개부터", () => {
+    expect(V2_UNIT_BARS_MAX).toBe(19);
+    expect(v2ManyUnitName(0, 41)).toHaveLength(41);
+    for (const [n, dense] of [
+      [3, 0],
+      [7, 1],
+      [11, 2],
+      [13, 2],
+      [19, 2],
+    ] as const) {
+      const plan = v2UnitBarsPlan(names(n, 41));
+      expect(plan, `${n}`).toMatchObject({ grouped: false, bars: n, dense });
+    }
+  });
+
+  it("20개 넘으면 차례대로 묶는다 — 묶음마다 10개 이하 · 1쪽 몫 안 · 가장 많은 막대", () => {
+    for (const n of [20, 25, 32, 40, 60])
+      for (const len of [13, 22, 41]) {
+        const plan = v2UnitBarsPlan(names(n, len));
+        expect(plan.grouped, `${n}×${len}`).toBe(true);
+        expect(plan.groupSize).toBeLessThanOrEqual(V2_UNIT_GROUP_MAX);
+        expect(plan.bars).toBeLessThanOrEqual(V2_UNIT_BARS_MAX);
+        expect(plan.lines).toBeLessThanOrEqual(V2_UNIT_BARS_MAX * 1.105);
+        expect(plan.dense).toBe(2);
+      }
+    // 짧은 이름은 덜 묶는다.
+    expect(v2UnitBarsPlan(names(32, 13)).groupSize).toBeLessThan(
+      v2UnitBarsPlan(names(32, 41)).groupSize,
+    );
+  });
+
+  it("1쪽은 «단원별 맞힌 수» · 묶음 이름은 양 끝 소단원 · 뒷장에 «소단원별 결과» 표", async () => {
+    const report = v2FixtureReport(v2ManyUnitsInput(32, 22));
+    const a = report.analysis!;
+    expect(a.byUnit).toHaveLength(32);
+    const groups = a.byUnitGroups!;
+    expect(groups.reduce((s, g) => s + g.units, 0)).toBe(32);
+    expect(groups.reduce((s, g) => s + g.total, 0)).toBe(
+      a.byUnit.reduce((s, u) => s + u.total, 0),
+    );
+    expect(groups[0].first).toBe(v2ManyUnitName(0, 22));
+    const { html } = await buildExamReportPaperHtml(report, { format: "V2" });
+    expect(pagesOf(html)).toEqual([
+      "요약",
+      "추세",
+      "소단원별 결과",
+      "소단원별 결과",
+      "문항별 결과",
+      "문항별 결과",
+    ]);
+    const first = html.split('data-v2-page="추세"')[0];
+    expect(blocks(first)).toContain("단원별 맞힌 수");
+    expect(first).toContain(`${groups[0].first} ~ ${groups[0].last}`);
+    expect(first).toContain("소단원 32개를 차례대로 묶음");
+    expect(first).toContain('data-v2-dense="2"');
+    expect([...html.matchAll(/data-v2-unit-row/g)]).toHaveLength(32);
+    expect(html).toContain("소단원별 결과 (이어서)");
+    // 19개는 묶지 않고 뒷장 표도 없다.
+    const plain = await buildExamReportPaperHtml(
+      v2FixtureReport(v2ManyUnitsInput(19, 41)),
+      { format: "V2" },
+    );
+    expect(pagesOf(plain.html)).not.toContain("소단원별 결과");
+    expect(plain.html).toContain("소단원별 맞힌 수");
+  });
+
+  it("차례는 교육과정 차례(unitOrder) — 하나라도 모르면 문항 번호 순으로 대신한다", () => {
+    const g = (k: string, ...orders: (number | null)[]) =>
+      [k, orders.map((unitOrder) => ({ unitOrder }))] as [
+        string,
+        { unitOrder: number | null }[],
+      ];
+    expect(
+      orderUnits([g("c", 30), g("a", 10, 40), g("b", 20)]).map(([k]) => k),
+    ).toEqual(["a", "b", "c"]);
+    expect(
+      orderUnits([g("c", 30), g("a", 10), g("b", null)]).map(([k]) => k),
+    ).toEqual(["c", "a", "b"]);
+    // 분석 — 차례를 거꾸로 주면 묶음도 거꾸로 · 차례가 없으면 문항 번호 순.
+    const input = v2ManyUnitsInput(32, 22);
+    input.current.items = input.current.items.map((q) => ({
+      ...q,
+      unitOrder: 1000 - (q.unitOrder ?? 0),
+    }));
+    const reversed = buildExamReportAnalysis(input);
+    expect(reversed.byUnit[0].name).toBe(v2ManyUnitName(31, 22));
+    expect(reversed.byUnitGroups![0].first).toBe(v2ManyUnitName(31, 22));
+    const none = buildExamReportAnalysis(
+      v2ManyUnitsInput(32, 22, { withOrder: false }),
+    );
+    expect(none.byUnit[0].name).toBe(v2ManyUnitName(0, 22));
+    expect(none.byUnitGroups![0].first).toBe(v2ManyUnitName(0, 22));
   });
 });

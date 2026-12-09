@@ -6,6 +6,7 @@ import { ProblemContent } from "@/components/math/ProblemContent";
 import { MathText } from "@/components/math/MathText";
 import { scoreTo100 } from "@/lib/examReport/score100";
 import { normalizeExamReportNote } from "@/lib/examReport/v2Note";
+import { v2UnitBarsPlan, v2UnitGroupName } from "@/lib/examReport/v2/unitBars";
 
 /**
  * 성적표 v2 지면 — Wire A «요약 한 장 + 뒷장» · Hi-fi H1-a(2026-12-09 원장님 확정).
@@ -109,6 +110,9 @@ function Page({
 function Bars({
   title,
   rows,
+  note,
+  units = false,
+  dense,
 }: {
   title: string;
   rows: {
@@ -117,10 +121,22 @@ function Bars({
     total: number;
     classRate: number | null;
   }[];
+  /** 제목 옆 작은 글. */
+  note?: string;
+  /** 오른쪽 긴 열의 소단원 막대 — 줄 사이 단계는 `v2UnitBarsPlan` 이 정한다. */
+  units?: boolean;
+  dense?: 0 | 1 | 2;
 }) {
   return (
-    <div className="v2-bars" data-v2-block={title}>
-      <h4 className="v2-sh">{title}</h4>
+    <div
+      className={units ? "v2-bars v2-units" : "v2-bars"}
+      data-v2-block={title}
+      data-v2-dense={units ? dense : undefined}
+    >
+      <h4 className="v2-sh">
+        {title}
+        {note && <small>{note}</small>}
+      </h4>
       {rows.map((r) => (
         <div className="v2-r" key={r.name}>
           <span>{r.name}</span>
@@ -728,6 +744,58 @@ function ItemTable({
   );
 }
 
+/** 뒷장 «소단원별 결과» — 1쪽 막대를 묶었을 때만. 차례는 1쪽 묶음과 같다(시험에 처음 나온 차례). */
+function UnitTable({
+  a,
+  from,
+  to,
+  continued,
+}: {
+  a: Analysis;
+  from: number;
+  to: number;
+  continued: boolean;
+}) {
+  const showRate = a.byUnit.some((u) => u.classRate !== null);
+  return (
+    <div data-v2-block="unitTable">
+      <h4 className="v2-sh">
+        소단원별 결과{continued ? " (이어서)" : ""}
+        <small>
+          1쪽 «단원별 맞힌 수»의 묶음을 소단원 하나하나로 풀었습니다
+        </small>
+      </h4>
+      <table className="v2-table">
+        <colgroup>
+          <col />
+          <col style={{ width: "22mm" }} />
+          <col style={{ width: "19mm" }} />
+        </colgroup>
+        <thead>
+          <tr>
+            <th>소단원</th>
+            <th className="v2-rt">맞힌 수</th>
+            <th className="v2-rt">반 정답률</th>
+          </tr>
+        </thead>
+        <tbody>
+          {a.byUnit.slice(from, to).map((u) => (
+            <tr key={u.name} data-v2-unit-row>
+              <td>{u.name}</td>
+              <td className="v2-rt">
+                {u.right} / {u.total}
+              </td>
+              <td className="v2-rt">
+                {showRate && u.classRate !== null ? `${u.classRate}%` : ""}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 type Question = StudentExamReport["questions"][number];
 function Replay({
   q,
@@ -813,6 +881,8 @@ export function reportV2Pages(
   const a = report.analysis;
   if (!a || report.status !== "graded") return [];
   const score100 = scoreTo100(report.score.value, report.score.maximum);
+  // 막대 판정은 분석과 같은 함수(`v2UnitBarsPlan`) — 줄 사이 단계도 거기서.
+  const unitPlan = v2UnitBarsPlan(a.byUnit.map((u) => u.name));
   const unitTitle =
     new Set(a.items.map((q) => q.chapter)).size > 1
       ? "단원별 맞힌 수"
@@ -859,13 +929,34 @@ export function reportV2Pages(
           )}
         </div>
         {a.level && <Level level={a.level} />}
-        {a.band && <Band band={a.band} graded={a.classGraded} />}
-        <div className="v2-two">
-          <Bars
-            title="난이도별 맞힌 수"
-            rows={a.byDifficulty.map((d) => ({ ...d, name: d.key }))}
-          />
-          <Bars title={unitTitle} rows={a.byUnit} />
+        {/* (가) 오른쪽 긴 열(원장님 2026-12-09) — 왼쪽 좁은 열에 난이도 막대와 띠, 오른쪽에 소단원 막대(이름 한 줄). */}
+        <div className="v2-split">
+          <div className="v2-left">
+            <Bars
+              title="난이도별 맞힌 수"
+              rows={a.byDifficulty.map((d) => ({ ...d, name: d.key }))}
+            />
+            {a.band && <Band band={a.band} graded={a.classGraded} />}
+          </div>
+          {a.byUnitGroups ? (
+            <Bars
+              units
+              dense={unitPlan.dense}
+              title="단원별 맞힌 수"
+              note={`소단원 ${a.byUnit.length}개를 차례대로 묶음 · 하나하나는 뒷장 표`}
+              rows={a.byUnitGroups.map((g) => ({
+                ...g,
+                name: v2UnitGroupName(g.first, g.last, g.units),
+              }))}
+            />
+          ) : (
+            <Bars
+              units
+              dense={unitPlan.dense}
+              title={unitTitle}
+              rows={a.byUnit}
+            />
+          )}
         </div>
         <NextSteps a={a} />
         {note ? (
@@ -901,6 +992,23 @@ export function reportV2Pages(
       ),
     });
   }
+  // 1쪽 막대를 묶었으면 소단원 하나하나의 결과를 뒷장 표로 싣는다(문항별 결과 앞).
+  if (a.byUnitGroups)
+    for (let from = 0; from < a.byUnit.length; from += V2_ITEM_ROWS_PER_PAGE)
+      bodies.push({
+        label: "소단원별 결과",
+        body: (
+          <>
+            <Head report={report} small />
+            <UnitTable
+              a={a}
+              from={from}
+              to={from + V2_ITEM_ROWS_PER_PAGE}
+              continued={from > 0}
+            />
+          </>
+        ),
+      });
   for (let from = 0; from < a.items.length; from += V2_ITEM_ROWS_PER_PAGE)
     bodies.push({
       label: "문항별 결과",

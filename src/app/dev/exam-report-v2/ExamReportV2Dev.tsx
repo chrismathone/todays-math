@@ -8,6 +8,7 @@ import {
   V2_FIXTURE_INPUT,
   V2_FULL_NOTE,
   v2FixtureReport,
+  v2ManyUnitsInput,
 } from "@/lib/examReport/v2/fixtures";
 import {
   V2_NOTE_MAX_LINES,
@@ -29,11 +30,26 @@ const SCENARIOS = {
   normal: "예시 그대로",
   noTrend: "지난 기록 1회 — 추세 쪽 없음",
   small: "반 채점 4명 — 띠 · 반 정답률 숨김",
+  units13: "소단원 13개 · 이름 41자",
+  units19: "소단원 19개 · 이름 41자",
+  units32: "소단원 32개 · 이름 41자 — 묶음",
+  units32short: "소단원 32개 · 이름 22자 — 묶음",
+  units32noorder: "소단원 32개 · 차례 모름(문항 번호 순) — 묶음",
 } as const;
 type Scenario = keyof typeof SCENARIOS;
 
+const MANY_UNITS: Partial<
+  Record<Scenario, () => ReturnType<typeof v2ManyUnitsInput>>
+> = {
+  units13: () => v2ManyUnitsInput(13, 41),
+  units19: () => v2ManyUnitsInput(19, 41),
+  units32: () => v2ManyUnitsInput(32, 41),
+  units32short: () => v2ManyUnitsInput(32, 22),
+  units32noorder: () => v2ManyUnitsInput(32, 41, { withOrder: false }),
+};
+
 function reportOf(scenario: Scenario, note: string | undefined) {
-  const input = structuredClone(V2_FIXTURE_INPUT);
+  const input = MANY_UNITS[scenario]?.() ?? structuredClone(V2_FIXTURE_INPUT);
   if (scenario === "noTrend") input.past = input.past.slice(-1);
   if (scenario === "small") {
     input.classScores100 = [60, 72, 76, 80];

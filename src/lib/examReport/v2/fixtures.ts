@@ -225,3 +225,47 @@ export const V2_FULL_NOTE = fillV2Note(
     " ",
   ),
 );
+
+/**
+ * 소단원이 많은 시험의 지어낸 예시 — 1쪽 «소단원별 맞힌 수» 막대의 넘침 시험 · /dev 화면용(실제 학생 기록이 아니다).
+ * 이름은 공유 DB 단원표에서 가장 긴 소단원 이름(«1-1-2 받아올림이 두 번, 세 번 있는 (세 자리 수)+(세 자리 수)», 41자)의 꼴을
+ * `nameLength` 자로 늘이거나 줄인다. 문항은 `max(25, units)` 개 · 소단원을 돌아가며 맡는다.
+ * `withOrder` 가 거짓이면 교육과정 차례(`unitOrder`)를 비워 «문항 번호 순» 갈래를 탄다.
+ */
+const MANY_UNITS_BODY =
+  "받아올림이 두 번, 세 번 있는 (세 자리 수)+(세 자리 수) 계산하고 어림셈으로 확인하기";
+export function v2ManyUnitName(i: number, nameLength: number) {
+  const prefix = `1-${Math.floor(i / 9) + 1}-${(i % 9) + 1} `;
+  let body = MANY_UNITS_BODY;
+  while (prefix.length + body.length < nameLength)
+    body += ` ${MANY_UNITS_BODY}`;
+  return (prefix + body.slice(0, nameLength - prefix.length)).trimEnd();
+}
+const MANY_UNITS_DIFF = [
+  "기본",
+  "응용",
+  "기본",
+  "심화중",
+  "응용",
+  "기본",
+  "심화상",
+];
+export function v2ManyUnitsInput(
+  units: number,
+  nameLength: number,
+  { withOrder = true }: { withOrder?: boolean } = {},
+): AnalysisInput {
+  const input: AnalysisInput = structuredClone(V2_FIXTURE_INPUT);
+  input.current.items = Array.from({ length: Math.max(25, units) }, (_, k) => ({
+    no: k + 1,
+    problemId: uuid(k + 1),
+    difficulty: MANY_UNITS_DIFF[k % MANY_UNITS_DIFF.length],
+    chapter: "1. 덧셈과 뺄셈",
+    section: v2ManyUnitName(k % units, nameLength),
+    unitOrder: withOrder ? 500 + (k % units) : null,
+    correct: (k * 7) % 10 < 7,
+    classCorrect: 4 + ((k * 5) % 10),
+    classAnswered: 14,
+  }));
+  return input;
+}

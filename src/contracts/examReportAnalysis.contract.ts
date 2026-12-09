@@ -23,6 +23,20 @@ export const examReportAnalysisSchema = z.strictObject({
     z.strictObject({ key: difficultyBandSchema, ...tally }),
   ),
   byUnit: z.array(z.strictObject({ name: z.string(), ...tally })),
+  /**
+   * `byUnit` 이 1쪽에 다 서지 않을 때(`v2UnitBarsPlan` — 19줄 넘게)만 있다: 시험에 처음 나온 차례대로 이어 묶은 막대.
+   * 이름은 양 끝 소단원(first ~ last) — 지어내지 않는다. 소단원 하나하나는 뒷장 «소단원별 결과» 표가 `byUnit` 으로 싣는다.
+   */
+  byUnitGroups: z
+    .array(
+      z.strictObject({
+        first: z.string(),
+        last: z.string(),
+        units: count.min(1),
+        ...tally,
+      }),
+    )
+    .optional(),
   level: z
     .strictObject({
       level: z.number().int().min(1).max(5),

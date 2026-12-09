@@ -1,3 +1,4 @@
+import { chunkInOrder, v2UnitBarsPlan } from "./unitBars";
 import type {
   DifficultyBand,
   ExamReportAnalysis,
@@ -47,6 +48,8 @@ export interface AnalysisItem {
   difficulty: string;
   chapter: string;
   section: string;
+  /** 소단원의 교육과정 차례(`unit.order_index`). 모르면 null · 없음 — 그때 단원 차례는 문항 번호 순. */
+  unitOrder?: number | null;
   /** 이 학생의 정오. 결시 · 미채점이면 null. */
   correct: boolean | null;
   /** 반에서 이 문항을 맞힌 학생 수 / 채점된 학생 수. */
@@ -112,6 +115,26 @@ function groupBy<T>(rows: readonly T[], key: (row: T) => string) {
     else groups.set(k, [row]);
   }
   return groups;
+}
+
+/**
+ * 단원 묶음(이름 → 문항들, 문항 번호 순으로 처음 나온 차례)을 교육과정 차례로 줄 세운다.
+ * 한 묶음의 차례는 그 안 문항의 가장 작은 `unitOrder`. 차례를 모르는 문항이 하나라도 있으면 받은 차례(문항 번호 순) 그대로.
+ */
+export function orderUnits<T extends Pick<AnalysisItem, "unitOrder">>(
+  groups: readonly [string, readonly T[]][],
+): [string, T[]][] {
+  const out = groups.map(([k, rows]) => [k, [...rows]] as [string, T[]]);
+  const known = out.every(([, rows]) =>
+    rows.every((q) => typeof q.unitOrder === "number"),
+  );
+  if (!known) return out;
+  const key = (rows: readonly T[]) =>
+    Math.min(...rows.map((q) => q.unitOrder as number));
+  return out
+    .map((g, i) => ({ g, i, k: key(g[1]) }))
+    .sort((a, b) => a.k - b.k || a.i - b.i)
+    .map(({ g }) => g);
 }
 
 function bandTally(items: readonly AnalysisItem[], band: DifficultyBand) {
@@ -343,19 +366,38 @@ export function buildExamReportAnalysis(
   const chapters = new Set(items.map((q) => q.chapter));
   const unitKey = (q: AnalysisItem) =>
     chapters.size > 1 ? q.chapter : q.section;
-  const byUnit = [...groupBy(items, unitKey)].flatMap(([name, rows]) => {
+  // 단원 차례: 교육과정 차례(`unitOrder`)가 모든 문항에 있으면 그 차례, 하나라도 없으면 문항 번호 순(처음 나온 차례).
+  const unitGroups = orderUnits(
+    [...groupBy(items, unitKey)].filter(([, rows]) => tally(rows).total),
+  );
+  const unitRow = (name: string, rows: readonly AnalysisItem[]) => {
     const t = tally(rows);
-    return t.total
-      ? [
-          {
-            name,
-            right: t.right,
-            total: t.total,
-            classRate: classRateOf(t.classCorrect, t.classAnswered, graded),
-          },
-        ]
-      : [];
-  });
+    return {
+      name,
+      right: t.right,
+      total: t.total,
+      classRate: classRateOf(t.classCorrect, t.classAnswered, graded),
+    };
+  };
+  const byUnit = unitGroups.map(([name, rows]) => unitRow(name, rows));
+  // 1쪽에 다 서지 않으면 그 차례대로 이어 묶는다(판정은 `v2UnitBarsPlan` 한 곳 · 원장님 2026-12-09 (B)).
+  const unitPlan = v2UnitBarsPlan(byUnit.map((u) => u.name));
+  const byUnitGroups = unitPlan.grouped
+    ? chunkInOrder(unitGroups, unitPlan.groupSize).map((chunk) => {
+        const { right, total, classRate } = unitRow(
+          "",
+          chunk.flatMap(([, rows]) => rows),
+        );
+        return {
+          first: chunk[0][0],
+          last: chunk[chunk.length - 1][0],
+          units: chunk.length,
+          right,
+          total,
+          classRate,
+        };
+      })
+    : undefined;
   const wrong = items.filter((q) => q.correct === false);
   const byRate = graded >= CLASS_MIN_GRADED;
   const priority = [...wrong]
@@ -380,6 +422,7 @@ export function buildExamReportAnalysis(
     classAverage100,
     byDifficulty,
     byUnit,
+    ...(byUnitGroups ? { byUnitGroups } : {}),
     level: achievementLevel(items),
     band: middleBand(
       input.classScores100,

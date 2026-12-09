@@ -305,6 +305,23 @@ describe("성적표 v2 — 지난 월말평가 읽기", () => {
     ]);
   });
 
+  it("소단원 차례 — 고정본의 unitOrder 가 먼저, 옛 발행본은 은행 문항의 단원에서, 둘 다 없으면 null", () => {
+    const base = rows(id(10), id(11), 100, "1. 수") as unknown as {
+      problem: { unit: Record<string, unknown> | null };
+      publicationProblem: Record<string, unknown>;
+    }[];
+    base[0].publicationProblem.unitOrder = 7;
+    base[0].problem.unit = { ...base[0].problem.unit, orderIndex: 99 };
+    base[1].problem.unit = { ...base[1].problem.unit, orderIndex: 42 };
+    base[2].problem.unit = null;
+    expect(frozenMeta(base as never).map((m) => m.unitOrder)).toEqual([
+      7,
+      42,
+      null,
+      null,
+    ]);
+  });
+
   it("반에 낸 월말평가만 · 이번 회 앞의 것만 묻고, 학생별로 묶는다", async () => {
     const db = memoryDb();
     db.addTest(past(20, "2026-10-31", "1. 수", MARKS));
