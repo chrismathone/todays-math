@@ -836,7 +836,7 @@ describe("실제 성적표 읽기·쓰기 — DB·Chromium·외부 호출 없는
     expect(ok.report.teacherNote).toBe("하나\n둘\n셋\n넷");
   });
   it("S1 에서 길게 쓴 뒤 v2 로 바꾸면 확정 · 인쇄가 «한마디를 4줄 안으로 줄여 주세요»로 막힌다", async () => {
-    const long = "눈금 한 칸을 먼저 적고 읽어 보세요. ".repeat(12);
+    const long = "눈금 한 칸을 먼저 적고 읽어 보세요. ".repeat(30);
     await saveExamReportNote(session, testId, studentId, {
       expectedRevision: 0,
       teacherNote: long,

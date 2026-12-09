@@ -6,22 +6,18 @@ import { studentExamReportPages } from "@/components/exam-report/ExamReportPaper
 import { EXAM_REPORT_PAPER_CSS } from "@/components/exam-report/paperStyles";
 import {
   V2_FIXTURE_INPUT,
+  V2_FULL_NOTE,
   v2FixtureReport,
 } from "@/lib/examReport/v2/fixtures";
 import {
   V2_NOTE_MAX_LINES,
-  V2_NOTE_PER_LINE,
   V2_NOTE_TOO_LONG,
   v2NoteLines,
 } from "@/lib/examReport/v2Note";
 import s from "./ExamReportV2Dev.module.css";
 
-/** 한마디 고정 칸(4줄)을 보는 예시 — 예시 그대로 · 칸을 꼭 채운 4줄 · 없음. */
-const FULL_NOTE = Array.from({ length: V2_NOTE_MAX_LINES }, (_, i) =>
-  `${i + 1}. ${"세로 눈금 한 칸이 얼마인지 먼저 적고 읽어 보세요. ".repeat(3)}`
-    .slice(0, V2_NOTE_PER_LINE)
-    .trim(),
-).join("\n");
+/** 한마디 고정 칸(4줄)을 보는 예시 — 예시 그대로 · 칸을 꼭 채운 4줄(보통 문장) · 없음. */
+const FULL_NOTE = V2_FULL_NOTE;
 const NOTES = {
   sample: "예시 그대로",
   full: "4줄 꽉 참",

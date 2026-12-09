@@ -8,11 +8,15 @@ import { studentExamReportSchema } from "@/contracts/examReport.contract";
 import { examReportSnapshotSchema } from "@/contracts/eywaExamReport.contract";
 import {
   V2_FIXTURE_INPUT,
+  V2_FULL_NOTE,
+  fillV2Note,
   v2FixtureReport,
 } from "@/lib/examReport/v2/fixtures";
 import {
   V2_NOTE_MAX_LINES,
-  V2_NOTE_PER_LINE,
+  V2_NOTE_LINE_EM,
+  noteCharEm,
+  noteParagraphLines,
   v2NoteFits,
   v2NoteLines,
 } from "@/lib/examReport/v2Note";
@@ -254,12 +258,8 @@ describe("성적표 v2 — 검토 반영", () => {
 });
 
 describe("성적표 v2 — 한마디는 1쪽 고정 칸(원장님 2026-12-09)", () => {
-  /** 칸을 꼭 채우는 4줄 — 한 줄에 46자(판정의 한 줄)씩 낱말로 채운다. */
-  const FULL = Array.from({ length: V2_NOTE_MAX_LINES }, (_, i) =>
-    `${i + 1}줄 ${"눈금 한 칸 먼저 적기 ".repeat(8)}`
-      .slice(0, V2_NOTE_PER_LINE)
-      .trim(),
-  ).join("\n");
+  /** 띄어쓰기 섞인 보통 문장으로 판정이 허용하는 데까지 채운 4줄. */
+  const FULL = V2_FULL_NOTE;
   const first = (html: string) => html.split('data-v2-page="추세"')[0];
 
   it("4줄 꽉 찬 한마디는 1쪽 칸에 그대로 든다 — 뒷장으로 옮기는 쪽이 없다", async () => {
@@ -277,13 +277,35 @@ describe("성적표 v2 — 한마디는 1쪽 고정 칸(원장님 2026-12-09)", 
 
   it("5줄째는 칸을 넘는다 — 줄바꿈으로도, 긴 한 문단으로도", () => {
     expect(v2NoteFits(`${FULL}\n다섯째 줄`)).toBe(false);
-    expect(v2NoteFits("가".repeat(V2_NOTE_PER_LINE * 4))).toBe(true);
-    expect(v2NoteFits("가".repeat(V2_NOTE_PER_LINE * 4 + 1))).toBe(false);
+    expect(v2NoteFits(`${FULL} ${"가".repeat(54)}`)).toBe(false);
     expect(v2NoteFits("가\n\n\n\n나")).toBe(false);
     // 끝의 빈 줄은 싣지 않으므로 세지 않는다 · 빈 글은 0줄.
     expect(v2NoteLines(`${FULL}\n\n  \n`)).toBe(V2_NOTE_MAX_LINES);
     expect(v2NoteLines("   ")).toBe(0);
     expect(v2NoteFits(LONG_NOTE)).toBe(false);
+  });
+
+  it("글자 폭으로 센다 — 보통 문장은 글자 수 46 일률보다 훨씬 많이 들고, 넓은 글자는 덜 든다", () => {
+    // 한 줄 폭: 실측 48.81em 에서 4% 를 덜었다.
+    expect(V2_NOTE_LINE_EM).toBeCloseTo(46.86, 2);
+    expect(noteCharEm("가")).toBe(0.864);
+    expect(noteCharEm(" ")).toBeCloseTo(0.25, 2);
+    expect(noteCharEm("7")).toBe(0.6141);
+    expect(noteCharEm("漢")).toBe(1);
+    // 한 줄에: 한글만 54자 · 숫자만 76자 · «—» 만 48자까지.
+    expect(noteParagraphLines("가".repeat(54))).toBe(1);
+    expect(noteParagraphLines("가".repeat(55))).toBe(2);
+    expect(noteParagraphLines("7".repeat(76))).toBe(1);
+    expect(noteParagraphLines("7".repeat(77))).toBe(2);
+    expect(noteParagraphLines("—".repeat(48))).toBe(1);
+    expect(noteParagraphLines("—".repeat(49))).toBe(2);
+    // 보통 문장 4줄은 46자 일률(184자)보다 길다.
+    expect(FULL.length).toBeGreaterThan(230);
+    // 띄어쓰기에서만 줄을 바꾼다 — 다음 낱말이 안 들면 낱말째 다음 줄로.
+    expect(noteParagraphLines(`${"가".repeat(50)} ${"나".repeat(5)}`)).toBe(2);
+    expect(fillV2Note(["가".repeat(10)])).toBe(
+      Array.from({ length: 20 }, () => "가".repeat(10)).join(" "),
+    );
   });
 
   it("한마디가 없거나 꺼져 있어도 1쪽 블록 차례 · 칸 자리는 같다 — 테두리 · 제목만 그리지 않는다", async () => {

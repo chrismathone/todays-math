@@ -4,6 +4,7 @@ import {
   type AnalysisExam,
   type AnalysisInput,
 } from "./analysis";
+import { v2NoteFits } from "../v2Note";
 
 /**
  * 시안 H1-a 와 같은 지어낸 예시(초4-2 꺾은선그래프 25문항 · 반 14명). 시험과 /dev 화면이 함께 쓴다.
@@ -208,3 +209,19 @@ export function v2FixtureReport(
     analysis: buildExamReportAnalysis(input),
   };
 }
+
+/** 판정(`v2NoteFits`)이 허용하는 데까지 낱말을 더해 한마디 칸을 꼭 채운 글 — 지어낸 예시. */
+export function fillV2Note(words: readonly string[]) {
+  let note = "";
+  for (let i = 0; ; i++) {
+    const next = note ? `${note} ${words[i % words.length]}` : words[0];
+    if (!v2NoteFits(next)) return note;
+    note = next;
+  }
+}
+/** 띄어쓰기 섞인 보통 문장으로 4줄을 채운 한마디. */
+export const V2_FULL_NOTE = fillV2Note(
+  "그래프에서 두 때의 값을 읽어 차이를 구하는 문제를 세 번 놓쳤어요. 세로 눈금 한 칸이 얼마인지 먼저 적고 읽어 보세요. 다음 시험 전까지 교재 42쪽의 연습 문제를 하루 두 문제씩 풀어 오면 좋겠습니다. 심화 문제는 끝까지 붙들고 생각한 흔적이 보여 반가웠어요. 풀이 과정을 한 줄씩 적는 습관을 이어 가면 실수가 줄어들 거예요. 12월에는 꺾은선그래프와 막대그래프를 견주어 보는 연습을 함께 하겠습니다. 집에서도 신문이나 뉴스의 그래프를 보면 눈금부터 읽어 보도록 도와주세요.".split(
+    " ",
+  ),
+);
