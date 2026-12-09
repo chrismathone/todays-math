@@ -269,6 +269,13 @@ export function TextbookStudioView({
   const booksTurn = useRef(0);
   /** 연 교재가 내 것인가 — 공유 발행본에는 «새 초안»을 두지 않는다(주소로 열었으면 알 수 없어 둔다) */
   const [openedOwner, setOpenedOwner] = useState(true);
+  /** 주소로 판본을 읽는 중 — 그동안 «교재 만들기»를 잠근다(codex 재검토 5) */
+  const [addressReading, setAddressReading] = useState(0);
+  /** 만들기 양식이 열려 있나 — 늦게 온 주소 응답이 양식을 닫지 않게 한다(비동기 응답이 지금 값을 읽는다) */
+  const creatingRef = useRef(false);
+  useEffect(() => {
+    creatingRef.current = creating;
+  }, [creating]);
   const [simplePreview, setSimplePreview] = useState(true);
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   const [conceptSource, setConceptSource] = useState<TextbookConcept | null>(
@@ -529,10 +536,24 @@ export function TextbookStudioView({
     if (!id || dirtyRef.current) return;
     let cancel = false;
     const turn = ++openTurn.current;
+    // 읽는 동안의 표시 — 효과 안에서 바로 상태를 바꾸지 않고 다음 차례에 올린다(늘린 것만 줄인다)
+    let settled = false;
+    let counted = false;
+    const settle = () => {
+      if (settled) return;
+      settled = true;
+      if (counted) setAddressReading((count) => Math.max(0, count - 1));
+    };
+    void Promise.resolve().then(() => {
+      if (settled) return;
+      counted = true;
+      setAddressReading((count) => count + 1);
+    });
     api
       .openEdition(id)
       .then((next) => {
-        if (cancel || openTurn.current !== turn) return;
+        // 그사이 만들기 양식을 열었으면 그 양식을 닫지 않는다(codex 재검토 5)
+        if (cancel || openTurn.current !== turn || creatingRef.current) return;
         setPublishRead(null);
         setEdition(next);
         setSimplePreview(true);
@@ -548,10 +569,13 @@ export function TextbookStudioView({
         return loadSection(next, first.sectionId);
       })
       .catch((reason: unknown) => {
-        if (!cancel && openTurn.current === turn) setNotice(messageOf(reason));
-      });
+        if (!cancel && openTurn.current === turn && !creatingRef.current)
+          setNotice(messageOf(reason));
+      })
+      .finally(settle);
     return () => {
       cancel = true;
+      settle();
     };
   }, [api, initialEditionId, loadSection]);
 
@@ -625,21 +649,37 @@ export function TextbookStudioView({
     if (opened === null) return;
     const { turn } = opened;
     setFlowStage({ editionId: opened.editionId });
-    let job: PublishJob | null;
+    // 재개 조회를 기다리는 동안에도 처리 중이다 — «PDF 만들기»가 새 예약으로 다른 탭의 요청을 끊지 않게(codex 재검토 1)
+    setBusy(true);
     try {
-      job = await api.readOpenJob(opened.editionId);
-    } catch (reason) {
-      if (openTurn.current === turn) setNotice(messageOf(reason));
-      return;
+      let job: PublishJob | null;
+      try {
+        job = await api.readOpenJob(opened.editionId);
+      } catch (reason) {
+        if (openTurn.current === turn) setNotice(messageOf(reason));
+        return;
+      }
+      if (openTurn.current !== turn) return;
+      if (!job || job.status === "failed") {
+        // 이어 갈 요청이 없다 — 원고가 바뀌었거나 실패한 요청은 서버가 돌려주지 않는다. 초안 3단계로 연다
+        setBooks((current) =>
+          current
+            ? current.map((row) =>
+                row.bookId === book.bookId && row.status === "publishing"
+                  ? { ...row, status: "draft" }
+                  : row,
+              )
+            : current,
+        );
+        setNotice(
+          "이어 갈 조판이 없습니다. «PDF 만들기»를 눌러 새로 시작하세요.",
+        );
+        return;
+      }
+      await continuePdf(opened.editionId, job, turn);
+    } finally {
+      setBusy(false);
     }
-    if (openTurn.current !== turn) return;
-    if (!job || job.status === "failed") {
-      setNotice(
-        "이어 갈 조판이 없습니다. «PDF 만들기»를 눌러 새로 시작하세요.",
-      );
-      return;
-    }
-    await continuePdf(opened.editionId, job);
   }
 
   /** 판본을 연다 — 열었으면 그 열기의 차례 번호, 못 열었거나 더 늦은 열기에 밀렸으면 null(실패는 알림에 남긴다) */
@@ -1358,23 +1398,30 @@ export function TextbookStudioView({
     }
   }
 
-  /** 예약한(또는 이어 받은) 발행 작업을 끝까지 조판하고 확정한다 — 바쁨 표시는 부르는 쪽이 진다 */
-  async function followPdf(id: string, reserved: PublishJob) {
+  /**
+   * 예약한(또는 이어 받은) 발행 작업을 끝까지 조판하고 확정한다 — 바쁨 표시는 부르는 쪽이 진다.
+   * 그사이 다른 판본을 열었으면(판본 열기 차례가 바뀌면) 진행 · 결과를 지금 화면에 올리지 않는다(codex 재검토 3).
+   */
+  async function followPdf(id: string, reserved: PublishJob, turn: number) {
+    const live = () => openTurn.current === turn;
     const result = await finishTextbookPdf(api, id, reserved, (job) => {
+      if (!live()) return;
       setPdfJob(job);
       setPublishStatus(job.status);
       setIssues(job.issues);
     });
     if (result.status === "finalized") {
-      // 발행은 끝났다 — 먼저 잠그고, 판본 다시 읽기는 따로 실패할 수 있다
+      // 발행은 끝났다 — 판본 번호로 잠근다(다른 판본 화면에는 영향이 없다). 알림 · 다시 읽기는 그 화면에서만
       setFinalizedEditionId(id);
+      if (!live()) return;
       setNotice("PDF가 완성되었습니다. 필요한 지면을 내려받으세요.");
       await refreshPublished(id);
-    } else setNotice("PDF를 만들지 못했습니다. 아래 항목을 확인해 주세요.");
+    } else if (live())
+      setNotice("PDF를 만들지 못했습니다. 아래 항목을 확인해 주세요.");
   }
 
   /** «이어서 만들기» — 열린 요청을 새로 예약하지 않고 그 번호로 이어 간다 */
-  async function continuePdf(id: string, job: PublishJob) {
+  async function continuePdf(id: string, job: PublishJob, turn: number) {
     pdfRequest.current = {
       editionId: id,
       revision: editionRef.current?.aggregateRevision ?? 0,
@@ -1383,8 +1430,9 @@ export function TextbookStudioView({
     setBusy(true);
     setNotice("앞서 시작한 PDF 조판을 이어서 만들고 있습니다.");
     try {
-      await followPdf(id, job);
+      await followPdf(id, job, turn);
     } catch (reason) {
+      if (openTurn.current !== turn) return;
       setNotice(messageOf(reason));
       if (outcomeUnknown(reason)) await refreshPublished(id, true);
     } finally {
@@ -1410,6 +1458,7 @@ export function TextbookStudioView({
       return;
     }
     const id = edition.editionId;
+    const turn = openTurn.current;
     setBusy(true);
     setNotice("교재를 확인하고 PDF를 만들고 있습니다.");
     try {
@@ -1436,8 +1485,9 @@ export function TextbookStudioView({
         pdfRequest.current.requestId,
         edition.aggregateRevision,
       );
-      await followPdf(id, reserved);
+      await followPdf(id, reserved, turn);
     } catch (reason) {
+      if (openTurn.current !== turn) return;
       setNotice(messageOf(reason));
       // 응답을 못 받았으면 발행됐는지 알 수 없다 — 다시 만들기 전에 판본 상태부터 읽는다
       if (outcomeUnknown(reason)) await refreshPublished(id, true);
@@ -1865,9 +1915,12 @@ export function TextbookStudioView({
           <button
             type="button"
             className={`${styles.primary} ${styles.end}`}
-            disabled={busy}
+            disabled={busy || addressReading > 0}
             onClick={() => {
               setNotice(null);
+              // 앞서 시작한 판본 열기(주소 · 목록)의 늦은 응답은 버린다
+              openTurn.current += 1;
+              creatingRef.current = true;
               setCreating(true);
             }}
           >
