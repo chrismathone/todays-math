@@ -78,8 +78,8 @@ export const codexRenderer: TextbookRenderer = {
   },
 
   async renderChunk(input) {
-    if (input.variant === "answers" && input.studentCarry === undefined)
-      throw new Error("해설판에는 검증한 학생용 쪽 참조가 필요합니다.");
+    if (input.variant !== "student" && input.studentCarry === undefined)
+      throw new Error("검증한 학생용 쪽 참조가 필요합니다.");
     const result = await renderTextbookChunk({
       exchange: input.exchange,
       readAsset: input.readAsset,
@@ -98,7 +98,7 @@ export const codexRenderer: TextbookRenderer = {
       ...(input.reservedCarry
         ? { reservedPages: chunkCarry(input.reservedCarry).pages }
         : {}),
-      // 학생용 묶음은 원문 쪽 참조만 제공한다. 해설은 실제 분량으로 따로 조판한다.
+      // 기존 답지는 원문 쪽을 참조하고, 교사용은 실제 쪽과 자리를 견준다.
       ...(input.studentCarry === undefined
         ? {}
         : { studentPages: chunkCarry(input.studentCarry).pages }),

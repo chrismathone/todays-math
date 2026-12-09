@@ -2383,6 +2383,7 @@ model TextbookRequest {
   state        String   @db.VarChar(10)
   baseRevision Int?     @map("base_revision")
   bodyHash     String   @map("body_hash") @db.Char(64)
+  publicationContract Int @default(1) @map("publication_contract") @db.SmallInt
   result       Json?    @db.JsonB
   createdAt    DateTime @default(dbgenerated("(now() AT TIME ZONE 'UTC'::text)")) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
@@ -2402,8 +2403,8 @@ model TextbookPublishStep {
   idx            Int
   /// render(구획 묶음 조판) · merge(조각을 합치고 QR 을 다시 읽는다) · spread(펼침면) · offline(단일 HTML)
   kind           String    @default("render") @db.VarChar(8)
-  /// student · answers
-  view           String    @db.VarChar(8)
+  /// student · answers(기존 답지) · teacher · solutions
+  view           String    @db.VarChar(9)
   sectionIds     Json      @map("section_ids") @db.JsonB
   /// queued · running · done · failed
   state          String    @default("queued") @db.VarChar(8)

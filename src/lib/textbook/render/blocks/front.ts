@@ -82,5 +82,11 @@ export function renderCoverHtml(
           ? 30
           : 22;
   const codeSize = model.config.displayCode.length > 12 ? 24 : 45;
-  return `<article class="tb-paper tb-cover" data-textbook-page="${page.physicalPageIndex}" style="--tb-cover-title-size:${titleSize}pt;--tb-cover-code-size:${codeSize}pt"><div class="tb-cover-top">INJAEWON MATHEMATICS<span>${school}</span></div><div class="tb-cover-title"><p>인재원 수학</p><h1>${esc(model.title)}</h1><div class="tb-cover-code">${esc(model.config.displayCode)}</div><p class="tb-cover-sub">${model.config.grade}학년 · ${model.config.semester}학기 · ${model.config.volume}권</p>${model.variant === "answers" ? '<p class="tb-cover-edition">정답과 해설</p>' : ""}</div><figure class="tb-cover-art">${editorialImage(resources, "cover.png", "종이와 유리 재질의 수학 조형 정원")}</figure><div class="tb-cover-equations"><span>개념 · 유형 · 설명</span><i aria-hidden="true"></i><span>${esc(model.config.displayCode)}</span></div><div class="tb-cover-bottom"><span>개념을 읽고, 풀이를 설명하다</span><b>INJAEWON</b></div></article>`;
+  const edition =
+    model.variant === "teacher"
+      ? '<p class="tb-cover-edition tb-cover-teacher">교사용</p>'
+      : model.variant === "answers"
+        ? '<p class="tb-cover-edition">정답과 해설</p>'
+        : "";
+  return `<article class="tb-paper tb-cover" data-textbook-page="${page.physicalPageIndex}" style="--tb-cover-title-size:${titleSize}pt;--tb-cover-code-size:${codeSize}pt"><div class="tb-cover-top">INJAEWON MATHEMATICS<span>${school}</span></div><div class="tb-cover-title"><p>인재원 수학</p><h1>${esc(model.title)}</h1><div class="tb-cover-code">${esc(model.config.displayCode)}</div><p class="tb-cover-sub">${model.config.grade}학년 · ${model.config.semester}학기 · ${model.config.volume}권</p>${edition}</div><figure class="tb-cover-art">${editorialImage(resources, "cover.png", "종이와 유리 재질의 수학 조형 정원")}</figure><div class="tb-cover-equations"><span>개념 · 유형 · 설명</span><i aria-hidden="true"></i><span>${esc(model.config.displayCode)}</span></div><div class="tb-cover-bottom"><span>개념을 읽고, 풀이를 설명하다</span><b>INJAEWON</b></div></article>`;
 }

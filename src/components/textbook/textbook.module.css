@@ -132,59 +132,6 @@
 .stripWaiting p {
   margin: 0;
 }
-/* 내용 고르기 창 — 대단원 · 소단원 · 활동 세 단 */
-.pickerColumns {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1.2fr);
-  min-height: 100%;
-}
-.pickerColumn {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-  padding: 12px;
-}
-.pickerColumn + .pickerColumn {
-  border-left: 1px solid var(--learn-track);
-}
-button.pickerItem {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 44px;
-  padding: 8px 12px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--learn-ink);
-  text-align: left;
-  cursor: pointer;
-}
-button.pickerItem:hover {
-  background: var(--learn-neutral);
-}
-button.pickerItem[aria-pressed="true"],
-button.pickerItem[aria-current="true"] {
-  background: var(--learn-soft);
-  border-color: var(--learn-accent);
-  color: var(--learn-accent);
-}
-.pickerCount {
-  color: var(--learn-muted);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-}
-@media (max-width: 640px) {
-  .pickerColumns {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .pickerColumn + .pickerColumn {
-    border-left: 0;
-    border-top: 1px solid var(--learn-track);
-  }
-}
 .row {
   display: flex;
   flex-wrap: wrap;

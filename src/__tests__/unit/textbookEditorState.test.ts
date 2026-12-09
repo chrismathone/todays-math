@@ -90,9 +90,9 @@ describe("textbook editor rules", () => {
 
   it("hides answers from a student audience in every preview mode", () => {
     expect(visibleAnswer("student", "teacher", "11/12")).toBeNull();
-    expect(visibleAnswer("student", "draft", "11/12")).toBeNull();
+    expect(visibleAnswer("student", "solutions", "11/12")).toBeNull();
     expect(visibleAnswer("teacher", "student", "11/12")).toBeNull();
-    expect(visibleAnswer("teacher", "draft", "11/12")).toBe("11/12");
+    expect(visibleAnswer("teacher", "solutions", "11/12")).toBeNull();
     expect(visibleAnswer("teacher", "teacher", "11/12")).toBe("11/12");
   });
 

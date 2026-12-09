@@ -19,7 +19,7 @@ import {
 
 import { type TextbookActor, requireOwnedEdition } from "../access";
 import { BLOB_MAX_BYTES, putBlob, readBlobRange } from "../server/blobs";
-import { notFound } from "../server/errors";
+import { conflict, notFound } from "../server/errors";
 import { assembleExchange, orderedSectionIds } from "../server/exchange";
 import { sha256 } from "../hash.server";
 import { type TextbookDb, type TextbookSql, SQL_NOW } from "../server/sql";
@@ -203,6 +203,8 @@ export async function runNextStep(
       false,
     );
   if (request.state !== "open") return report();
+  if (request.publicationContract !== 1)
+    throw conflict("새 발행 계약으로 조판할 준비가 되지 않았습니다.");
 
   if (access.status !== "draft" || access.revision !== request.baseRevision) {
     await abandon(
@@ -223,6 +225,8 @@ export async function runNextStep(
     return report();
   const step = steps.find((entry) => entry.state !== "done");
   if (!step) return report();
+  if (step.view !== "student" && step.view !== "answers")
+    throw conflict("이 조판 걸음은 기존 발행 계약에서 처리할 수 없습니다.");
   if (step.state === "running" && !step.leaseExpired) return report();
   if (step.attempts >= STEP_MAX_ATTEMPTS) {
     await abandon(

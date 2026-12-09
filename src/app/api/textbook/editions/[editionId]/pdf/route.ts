@@ -7,12 +7,19 @@ export const runtime = "nodejs";
 export const maxDuration = 300;
 type Context = { params: Promise<{ editionId: string }> };
 
+const pdfKinds = {
+  student: "student-pdf",
+  answers: "answer-pdf",
+  teacher: "teacher-pdf",
+  solutions: "solutions-pdf",
+} as const;
+
 export const GET = withErrorLog(
   "/api/textbook/editions/[editionId]/pdf",
   (request: Request, context: Context) =>
     textbookRoute(request, async ({ actor, db }) => {
       const kind = new URL(request.url).searchParams.get("kind") ?? "student";
-      if (kind !== "student" && kind !== "answers")
+      if (!Object.hasOwn(pdfKinds, kind))
         throw new TextbookError(
           400,
           "VALIDATION_ERROR",
@@ -26,7 +33,7 @@ export const GET = withErrorLog(
           db,
           actor,
           editionId,
-          kind === "student" ? "student-pdf" : "answer-pdf",
+          pdfKinds[kind as keyof typeof pdfKinds],
         ),
       );
     }),

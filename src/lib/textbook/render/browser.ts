@@ -169,7 +169,7 @@ export async function measureTextbookPreview(
       model.config,
       { includeCover: model.config.print.coverMode === "included" },
     );
-    if (model.variant === "student")
+    if (model.variant !== "answers")
       alignTextbookSpreads(layout.pages, model.sections);
     const sourceWritingIds = sourceWritingBlockIds(model);
     if (sourceWritingIds.length) {

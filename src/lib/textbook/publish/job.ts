@@ -11,12 +11,13 @@ import type { TextbookIssue } from "@/contracts/textbookPrimitives.contract";
 
 import { notFound } from "../server/errors";
 import type { TextbookSql } from "../server/sql";
-import type { PublishVariant, QrReadback } from "./rendererAdapter";
+import type { QrReadback } from "./rendererAdapter";
 
 export const PUBLISH_OPERATION = "publish";
 export const STEP_MAX_ATTEMPTS = 3;
 /** 걸음 하나의 임대 — 조판 한도(300초)보다 조금 길게. 이 안에는 같은 걸음을 또 잡지 못한다 */
 export const STEP_LEASE_SECONDS = 330;
+export type PublishStepView = "student" | "answers" | "teacher" | "solutions";
 
 export interface StepResult {
   referencePhase?: "reserve" | "final";
@@ -33,7 +34,7 @@ export interface StepResult {
 /** Initial reference measurements are not deliverable pages or final pageMap entries. */
 export function artifactRenderSteps(
   steps: readonly StepRow[],
-  view: PublishVariant,
+  view: PublishStepView,
 ): StepRow[] {
   return steps.filter(
     (step) =>
@@ -46,7 +47,7 @@ export function artifactRenderSteps(
 export interface StepRow {
   idx: number;
   kind: "render" | "merge" | "spread" | "offline";
-  view: PublishVariant;
+  view: PublishStepView;
   sectionIds: string[];
   state: "queued" | "running" | "done" | "failed";
   attempts: number;
@@ -64,6 +65,7 @@ export interface PublishRequestRow {
   state: "open" | "done" | "abandoned";
   baseRevision: number;
   bodyHash: string;
+  publicationContract: 1 | 2;
   result: {
     manifestHash?: string;
     failure?: string;
@@ -79,7 +81,8 @@ export async function loadPublishRequest(
 ): Promise<PublishRequestRow> {
   const [row] = await sql.query<PublishRequestRow>(
     `SELECT "request_id" AS "requestId", "user_id" AS "userId", "edition_id" AS "editionId", "state",
-            "base_revision" AS "baseRevision", "body_hash" AS "bodyHash", "result"
+            "base_revision" AS "baseRevision", "body_hash" AS "bodyHash",
+            "publication_contract" AS "publicationContract", "result"
        FROM "textbook_request"
       WHERE "user_id" = $1::uuid AND "request_id" = $2::uuid AND "operation" = 'publish' AND "edition_id" = $3::uuid
       ${options.lock ? "FOR UPDATE" : ""}`,
@@ -106,6 +109,8 @@ export async function loadSteps(
 const MIME: Record<TextbookArtifact["kind"], string> = {
   "student-pdf": "application/pdf",
   "answer-pdf": "application/pdf",
+  "teacher-pdf": "application/pdf",
+  "solutions-pdf": "application/pdf",
   "spread-pdf": "application/pdf",
   "offline-html": "text/html; charset=utf-8",
   "exchange-json": "application/json",

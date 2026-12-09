@@ -166,6 +166,8 @@ export const textbookArtifactSchema = z.strictObject({
   kind: z.enum([
     "student-pdf",
     "answer-pdf",
+    "teacher-pdf",
+    "solutions-pdf",
     "spread-pdf",
     "offline-html",
     "exchange-json",
