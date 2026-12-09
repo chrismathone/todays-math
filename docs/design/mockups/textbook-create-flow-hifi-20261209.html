@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>교재 제작 탭 다시 짜기 · Hi-fi H1~H5 (A안 · 2026-12-09)</title>
+<style>
+@font-face{font-family:"PretendardMock";src:url("../../../public/fonts/PretendardVariable.woff2") format("woff2");font-weight:100 900}
+:root{
+  --ink:#172b4d; --muted:#596c86; --accent:#3159df; --accent-hover:#2448bd;
+  --bg:#f4f6fa; --surface:#fff; --nav:#14243d; --soft:#edf2ff; --soft-hover:#e1e9ff; --neutral:#edf0f6;
+  --track:#dde3ec; --control:#b8c4d6; --done:#1d7550; --done-bg:#e9f5ee;
+  --warn:#8a5a06; --warn-bg:#fff4df; --danger:#b42318; --danger-bg:#fff0ee;
+  --on-nav-muted:#bdcbe3;
+  --tb:#086c61; --tb-dark:#073f3b; --tb-soft:#edf5f0; --tb-board:#2e4a3b; --tb-s1:#fff0b8; --tb-s2:#dcedf8;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#dfe3ea;color:var(--ink);font:14px/1.55 "PretendardMock","Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all}
+.doc{padding:32px 40px 80px}
+.doc>h1{font-size:24px;margin:0 0 6px}
+.doc>p{margin:4px 0;color:var(--muted);max-width:1200px}
+.matrix{background:#fff;border:1px solid var(--track);border-radius:12px;padding:16px 20px;margin:18px 0 40px;max-width:1500px}
+.matrix h2{font-size:18px;margin:0 0 10px}
+table.plain{border-collapse:collapse;width:100%;font-size:13px}
+table.plain th,table.plain td{border-bottom:1px solid var(--track);padding:8px 10px;text-align:left;vertical-align:top}
+table.plain th{background:var(--bg);color:var(--muted);font-weight:600;font-size:12px}
+table.plain td b{color:var(--ink)}
+
+.option{margin:0 0 64px}
+.option>header{display:flex;align-items:baseline;gap:14px;margin-bottom:4px}
+.option>header h2{font-size:24px;margin:0}
+.option>header .one{color:var(--muted);font-size:15px}
+.option>.how{margin:0 0 16px;color:var(--muted);max-width:1600px}
+.row{display:flex;gap:32px;align-items:flex-start;width:max-content}
+.scene{width:1360px;flex:none}
+.scene>.cap{font-size:13px;font-weight:700;color:var(--muted);margin:0 0 6px}
+
+/* 작업실 틀 */
+.app{display:flex;min-height:900px;border-radius:12px;overflow:hidden;box-shadow:0 8px 32px #172b4d29;background:var(--bg);position:relative}
+.side{width:212px;flex:none;background:var(--nav);color:#fff;padding:18px 12px;display:flex;flex-direction:column;gap:2px}
+.side .brand{display:flex;align-items:center;justify-content:space-between;border:1px solid #2b3d5c;border-radius:10px;padding:10px 12px;margin-bottom:16px;font-weight:700;font-size:15px}
+.side .brand small{color:var(--on-nav-muted);font-weight:500;font-size:12px}
+.side .m{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 12px;border-radius:8px;color:var(--on-nav-muted);font-size:14px}
+.side .m::before{content:"";width:16px;height:16px;border:1.6px solid currentColor;border-radius:4px;opacity:.7}
+.side .m.on{background:#24375a;color:#fff;font-weight:600}
+.side hr{border:0;border-top:1px solid #2b3d5c;margin:10px 4px}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.content{flex:1;padding:24px 28px 28px;display:flex;flex-direction:column;gap:16px}
+.ph{display:flex;align-items:flex-start;gap:12px}
+.ph h1{font-size:24px;margin:0;line-height:1.3}
+.ph p{margin:4px 0 0;color:var(--muted)}
+.ph .end{margin-left:auto;display:flex;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--control);background:#fff;color:var(--ink);font:inherit;font-weight:600;white-space:nowrap}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sm{min-height:36px;padding:0 12px;font-size:13px}
+.btn.link{border:0;background:none;color:var(--accent);padding:0 4px}
+.btn[disabled]{opacity:.45}
+.muted{color:var(--muted)} .small{font-size:12px} .b{font-weight:700}
+.surface{background:#fff;border:1px solid var(--track);border-radius:12px}
+.pad{padding:18px 20px}
+.lbl{font-size:13px;color:var(--muted);margin-bottom:8px;display:block}
+.h3{font-size:16px;font-weight:700;margin:0}
+
+/* 목록 표 — «내 시험지» 꼴 */
+.filter{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.filter .f{min-height:40px;border:1px solid var(--control);border-radius:8px;padding:0 12px;display:flex;align-items:center;gap:8px;background:#fff;font-size:14px}
+.filter .f::after{content:"";width:7px;height:7px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg) translateY(-2px)}
+.filter .q{min-width:240px;color:var(--muted)} .filter .q::after{display:none}
+.filter .count{margin-left:auto;color:var(--muted);font-size:13px} .filter .count b{color:var(--ink)}
+.board{border:1px solid var(--track);border-radius:10px;background:#fff;overflow:hidden}
+table.list{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}
+table.list th{padding:12px 14px;background:var(--bg);color:var(--muted);font-size:12px;font-weight:600;text-align:left;border-bottom:1px solid var(--track);white-space:nowrap}
+table.list td{padding:14px;border-bottom:1px solid var(--track);vertical-align:middle}
+table.list.compact td{padding:9px 14px}
+table.list tr:last-child td{border-bottom:0}
+.num{text-align:center;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.tl{color:var(--accent);font-weight:650;font-size:15px;line-height:1.5}
+.tl+small{display:block;color:var(--muted);font-size:12px;line-height:1.6}
+.badge{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--control);border-radius:6px;background:var(--soft);padding:3px 8px;font-size:12px;font-weight:600;white-space:nowrap}
+.badge.draft{background:var(--neutral);border-color:var(--track);color:var(--muted)}
+.badge.run{background:var(--warn-bg);border-color:#efd8a6;color:var(--warn)}
+.badge.pub{background:var(--done-bg);border-color:#b9dcc8;color:var(--done)}
+.cover-mini{width:34px;height:46px;border-radius:3px;background:var(--tb);position:relative;flex:none;box-shadow:0 1px 3px #172b4d33}
+.cover-mini::after{content:"";position:absolute;left:5px;right:5px;top:8px;height:4px;background:#ffffffaa;border-radius:2px}
+.cover-mini.o{background:#2f5d8a}.cover-mini.s{background:#9a4b2f}.cover-mini.k{background:#333}
+
+/* 단계 띠 다섯 모양 */
+.sb1{display:flex;gap:8px;margin:0;padding:0;list-style:none;font-size:13px;color:var(--muted)}
+.sb1 li{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--track);border-radius:8px;background:#fff}
+.sb1 li b{font-weight:700}
+.sb1 li.cur{border-color:var(--accent);background:var(--soft);color:var(--ink);font-weight:700}
+.sb1 li.done{color:var(--done);border-color:#b9dcc8;background:var(--done-bg)}
+
+.sb2{display:flex;align-items:center;margin:0;padding:0;list-style:none}
+.sb2 li{display:flex;align-items:center;gap:10px;color:var(--muted);font-weight:600;font-size:14px}
+.sb2 li+li::before{content:"";width:64px;height:2px;background:var(--track);margin:0 14px}
+.sb2 li.done+li::before{background:var(--done)}
+.sb2 .n{width:30px;height:30px;border-radius:50%;border:2px solid var(--control);display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;background:#fff}
+.sb2 li.cur{color:var(--ink)} .sb2 li.cur .n{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 0 4px var(--soft)}
+.sb2 li.done .n{background:var(--done);border-color:var(--done);color:#fff}
+
+.sb3{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--track);background:#fff;margin:-24px -28px 0;padding:0 28px}
+.sb3 div{padding:14px 4px 12px;color:var(--muted);font-weight:600;border-bottom:3px solid transparent;display:flex;gap:8px;align-items:baseline}
+.sb3 div small{font-weight:500;font-size:12px}
+.sb3 div.cur{color:var(--ink);border-bottom-color:var(--accent)}
+.sb3 div.done{color:var(--done);border-bottom-color:#9fcfb3}
+
+.sb4{display:flex;flex-direction:column;gap:8px}
+.sb4 .t{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+.sb4 .t b{color:var(--ink);font-size:15px}
+.sb4 .t .sep{color:var(--control)}
+.sb4 .rail{height:4px;border-radius:2px;background:var(--track);overflow:hidden}
+.sb4 .rail i{display:block;height:100%;background:var(--accent)}
+
+.sb5{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sb5 div{border:1px solid var(--track);border-radius:10px;background:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center}
+.sb5 .n{width:28px;height:28px;border-radius:8px;background:var(--neutral);color:var(--muted);display:inline-flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.sb5 b{display:block;font-size:14px} .sb5 small{color:var(--muted);font-size:12px}
+.sb5 .cur{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)} .sb5 .cur .n{background:var(--accent);color:#fff}
+.sb5 .done .n{background:var(--done-bg);color:var(--done)}
+
+.flowtop{display:flex;align-items:center;gap:14px}
+.flowtop .back{color:var(--accent);font-weight:600;font-size:14px;display:inline-flex;align-items:center;min-height:36px}
+.flowtop h1{font-size:22px;margin:0}
+
+/* 아래 고정 바 다섯 밀도 */
+.bar{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--track);box-shadow:0 -4px 16px #172b4d0d;display:flex;align-items:center;gap:14px;padding:12px 28px}
+.bar .end{margin-left:auto;display:flex;gap:8px}
+.bar.slim{padding:8px 28px}
+.bar .sum strong{font-size:15px}
+.bar .sum span{color:var(--muted)}
+.bar .stats{display:flex;gap:0}
+.bar .stats div{padding:2px 16px;border-left:1px solid var(--track)}
+.bar .stats div:first-child{border-left:0;padding-left:0}
+.bar .stats b{display:block;font-size:18px;line-height:1.2;font-variant-numeric:tabular-nums}
+.bar .stats small{color:var(--muted);font-size:12px}
+.bar .chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;min-height:30px;padding:0 10px;border-radius:15px;background:var(--neutral);font-size:13px;font-weight:600}
+.bar .warn{color:var(--warn);font-size:13px}
+
+/* 입력 — 지금 교재 화면 칸 */
+.scope{display:flex;gap:16px;align-items:end}
+.scope>label,.scope>div{flex:1;min-width:0}
+.sel{min-height:48px;border:1px solid var(--control);border-radius:8px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:#fff}
+.sel::after{content:"";width:7px;height:7px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg) translateY(-2px)}
+.input{min-height:48px;border:1px solid var(--control);border-radius:8px;display:flex;align-items:center;padding:0 14px;background:#fff}
+.pick{min-height:48px;border:1px solid var(--track);border-radius:8px;display:flex;align-items:center;padding:0 6px 0 14px;background:#fff;gap:10px}
+.pick .k{color:var(--muted);font-size:12px;white-space:nowrap}
+.pick b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pick .btn{margin-left:auto}
+.arrow{padding-bottom:14px;color:var(--accent);flex:none !important}
+.seg{display:inline-flex;border:1px solid var(--control);border-radius:8px;overflow:hidden;background:#fff}
+.seg span{min-height:46px;display:flex;align-items:center;padding:0 16px;border-right:1px solid var(--control);font-weight:600;white-space:nowrap}
+.seg span:last-child{border-right:0}
+.seg span.on{background:var(--soft);color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)}
+.seg span.off{color:#9aa6b8;background:#fafbfc}
+.avail{border-radius:10px;background:var(--soft);padding:12px 16px;font-size:13px}
+.avail strong{display:block;font-size:14px;margin-bottom:2px}
+
+/* 구성 스위치 다섯 배치 */
+.sw{flex:none;width:36px;height:22px;border-radius:20px;background:var(--control);padding:3px;display:inline-block}
+.sw i{display:block;width:16px;height:16px;border-radius:50%;background:#fff}
+.on .sw{background:var(--accent)} .on .sw i{transform:translateX(14px)}
+.tg2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tcard{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:74px;padding:14px 16px;border:1px solid var(--track);border-radius:10px;background:#fff}
+.tcard strong{display:block;font-size:14px}.tcard small{display:block;margin-top:5px;color:var(--muted);font-size:12px;line-height:1.5}
+.tcard.on{border-color:var(--accent);background:var(--soft)}
+.tg4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tmini{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px 0 12px;border:1px solid var(--track);border-radius:8px;background:#fff;font-size:13px;font-weight:600;white-space:nowrap}
+.tmini .sw{margin-left:auto}
+.tmini.on{border-color:#c4d2fb;background:#f7f9ff}
+.grp{font-size:12px;font-weight:700;color:var(--muted);margin:14px 0 8px;display:flex;gap:8px;align-items:center}
+.grp::after{content:"";flex:1;height:1px;background:var(--track)}
+.trows{border:1px solid var(--track);border-radius:10px;overflow:hidden}
+.trow{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 16px;border-top:1px solid var(--track);background:#fff}
+.trow:first-child{border-top:0}
+.trow.gh{background:var(--bg);min-height:34px;font-size:12px;font-weight:700;color:var(--muted)}
+.trow strong{width:150px;flex:none}
+.trow small{color:var(--muted);font-size:12px}
+.trow .sw{margin-left:auto}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid var(--control);border-radius:20px;background:#fff;font-size:13px;font-weight:600}
+.pill.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.pill.on::before{content:"✓";font-size:12px}
+.twopane{display:grid;grid-template-columns:200px 1fr;border:1px solid var(--track);border-radius:10px;overflow:hidden;background:#fff}
+.twopane nav{background:var(--bg);border-right:1px solid var(--track);padding:8px}
+.twopane nav div{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;font-weight:600;font-size:14px}
+.twopane nav div small{color:var(--muted);font-weight:600}
+.twopane nav div.on{background:#fff;box-shadow:0 0 0 1px var(--track);color:var(--accent)}
+.twopane .list{padding:4px 0}
+
+/* PaperStrip — 편집 띠 */
+.ps{display:grid;grid-template-columns:minmax(0,1fr) 380px;background:var(--bg);border:1px solid var(--track);border-radius:12px;overflow:hidden}
+.ps .work{padding:16px 18px 18px;min-width:0}
+.ps .work .head{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}
+.ps .hint{margin:0 0 12px;color:var(--muted);font-size:13px}
+.psgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:14px 12px;align-items:start}
+.pshead{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--muted);margin:6px 0 -6px}
+.card{position:relative;display:grid;gap:6px;padding:7px;border:1px solid var(--track);border-radius:10px;background:#fff}
+.card.picked{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.card.more{border-style:dashed;background:var(--neutral)}
+.thumb{aspect-ratio:210/297;border:1px solid var(--track);border-radius:3px;background:#fff;overflow:hidden;position:relative;padding:8px 7px;display:flex;flex-direction:column;gap:4px}
+.thumb::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--tb)}
+.thumb i{display:block;height:3px;border-radius:2px;background:var(--track)}
+.thumb i.h{height:8px;width:62%;background:var(--tb)}
+.thumb i.s{width:58%}
+.thumb i.box{height:22px;background:var(--tb-soft);border:1px solid #cfe3d8}
+.thumb i.b1{height:11px;width:68%;background:var(--tb-s1);border-radius:6px}
+.thumb i.b2{height:11px;width:62%;background:var(--tb-s2);border-radius:6px;margin-left:auto}
+.thumb i.bd{height:20px;background:var(--tb-board)}
+.thumb i.q{height:3px;width:84%}
+.thumb i.qn{height:6px;width:16px;background:var(--tb);border-radius:2px;margin-top:3px}
+.thumb.cover{background:var(--tb);padding:14px 9px}
+.thumb.cover::before{display:none}
+.thumb.cover i{background:#ffffffb3}
+.thumb.cover i.h{background:#fff;height:10px;width:85%}
+.thumb.morep{background:transparent;border:0;align-items:center;justify-content:center;text-align:center;font-size:11px;color:var(--muted);line-height:1.4}
+.thumb.morep::before{display:none}
+.cap2{font-size:12px;line-height:1.4;display:flex;flex-direction:column;gap:3px}
+.cap2 .pg{color:var(--muted)}
+.fixed{display:inline-block;align-self:flex-start;font-size:11px;font-weight:600;background:var(--neutral);color:var(--muted);border-radius:4px;padding:0 6px}
+.ps aside{border-left:1px solid var(--track);background:#fff;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.large{border:1px solid var(--track);border-radius:8px;background:#f7f8fa;padding:14px;display:flex;justify-content:center}
+.paper{width:250px;aspect-ratio:210/297;background:#fff;box-shadow:0 2px 10px #172b4d24;padding:16px 16px;display:flex;flex-direction:column;gap:7px;font-size:7.5px;line-height:1.45;color:#1f2a2a;position:relative}
+.paper::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:var(--tb)}
+.paper .ttl{font-size:11px;font-weight:800;color:var(--tb-dark);border-bottom:1.5px solid var(--tb);padding-bottom:4px;display:flex;justify-content:space-between}
+.paper .bub{border-radius:8px;padding:5px 7px;max-width:78%;border:1px solid #e9d68a}
+.paper .bub.s1{background:var(--tb-s1)} .paper .bub.s2{background:var(--tb-s2);border-color:#b7d4ea;margin-left:auto} .paper .bub.t{background:#fff;border-color:#cfd8d4}
+.paper .who{font-weight:800;font-size:7px;display:block}
+.paper .board{background:var(--tb-board);color:#f2f7f3;border-radius:4px;padding:7px 9px;font-size:8.5px;text-align:center}
+.paper .cbox{background:var(--tb-soft);border:1px solid #cfe3d8;border-radius:4px;padding:5px 7px}
+.moves{display:flex;gap:8px}
+.colors{display:flex;gap:8px;flex-wrap:wrap}
+.swb{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1px solid var(--control);border-radius:8px;font-size:13px;font-weight:600;background:#fff}
+.swb.on{border-color:var(--accent);background:var(--soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.dot{width:14px;height:14px;border-radius:3px;display:inline-block;border:1px solid #0000001a}
+.castline{display:flex;align-items:center;gap:10px}
+.castline>span:first-child{display:inline-flex;flex:none}
+.face{width:34px;height:34px;border-radius:50%;background:#f3e7d3;border:2px solid #fff;box-shadow:0 0 0 1px var(--track);margin-left:-10px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#7a5a2f}
+.face:first-child{margin-left:0;background:#dbe9e3;color:var(--tb-dark)}
+
+/* 3단계 */
+.confirm{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.sumtable{width:100%;border-collapse:collapse;font-size:14px}
+.sumtable th{width:110px;text-align:left;color:var(--muted);font-weight:600;padding:10px 0;vertical-align:top;font-size:13px}
+.sumtable td{padding:10px 0;border-bottom:1px solid var(--track)}
+.sumtable tr:last-child td,.sumtable tr:last-child th{border-bottom:0}
+.lock{display:flex;gap:10px;align-items:flex-start;background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:12px 14px;font-size:13px}
+.lock b{white-space:nowrap}
+.plan{display:flex;flex-direction:column;gap:0;border:1px solid var(--track);border-radius:10px;overflow:hidden}
+.plan div{display:flex;gap:12px;align-items:center;padding:12px 14px;border-top:1px solid var(--track);background:#fff}
+.plan div:first-child{border-top:0}
+.plan .k{width:24px;height:24px;border-radius:50%;background:var(--neutral);color:var(--muted);display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex:none}
+.plan small{color:var(--muted);margin-left:auto;font-size:12px;text-align:right}
+.plan .stop{background:var(--soft)}
+.vlist{border:1px solid var(--track);border-radius:10px;overflow:hidden;background:#fff}
+.vi{display:flex;align-items:center;gap:14px;padding:14px 16px;border-top:1px solid var(--track)}
+.vi:first-child{border-top:0}
+.vi .st{width:26px;height:26px;border-radius:50%;border:2px solid var(--control);flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.vi.done .st{background:var(--done);border-color:var(--done);color:#fff}
+.vi.run .st{border-color:var(--accent);border-right-color:var(--track)}
+.vi.stop .st{border-color:var(--accent);background:var(--soft);color:var(--accent)}
+.vi .nm{font-weight:700}
+.vi .ds{color:var(--muted);font-size:13px}
+.vi .end{margin-left:auto;display:flex;gap:8px;align-items:center;color:var(--muted);font-size:13px}
+.vi.run{background:#fbfcff}
+.meter{height:10px;border-radius:5px;background:var(--track);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent);border-radius:5px}
+.timeline{display:grid;grid-template-columns:repeat(4,1fr);position:relative}
+.timeline::before{content:"";position:absolute;left:12.5%;right:12.5%;top:15px;height:2px;background:var(--track)}
+.timeline .tp{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:0 6px}
+.timeline .tp .st{width:32px;height:32px;border-radius:50%;background:#fff;border:2px solid var(--control);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.timeline .tp.done .st{background:var(--done);border-color:var(--done);color:#fff}
+.timeline .tp.run .st{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 0 5px var(--soft)}
+.timeline .tp b{font-size:14px}.timeline .tp small{color:var(--muted);font-size:12px}
+.fillstrip{display:grid;grid-template-columns:repeat(13,1fr);gap:8px}
+.fillstrip .t2{aspect-ratio:210/297;border:1px solid var(--track);border-radius:3px;background:#fff;padding:5px;display:flex;flex-direction:column;gap:3px;position:relative}
+.fillstrip .t2::before{content:"";position:absolute;inset:0 auto 0 0;width:2px;background:var(--tb)}
+.fillstrip .t2 i{display:block;height:2px;background:var(--track)} .fillstrip .t2 i.h{height:5px;width:60%;background:var(--tb)}
+.fillstrip .t2.wait{background:var(--neutral);border-style:dashed}
+.fillstrip .t2.wait::before,.fillstrip .t2.wait i{display:none}
+.dlrow{display:flex;gap:8px;flex-wrap:wrap}
+.notice{background:var(--done-bg);color:var(--done);border-radius:10px;padding:12px 14px;font-size:14px;font-weight:600}
+
+/* PickerDialog */
+.backdrop{position:absolute;inset:0;background:#10213fb3;display:flex;align-items:flex-start;justify-content:center;padding-top:90px;z-index:5}
+.dialog{width:640px;background:#fff;border:1px solid var(--track);border-radius:14px;overflow:hidden;box-shadow:0 18px 60px #14243d26}
+.dialog header{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--track)}
+.dialog header h2{margin:0;font-size:17px}
+.dialog header .acts{margin-left:auto;display:flex;gap:8px}
+.dialog .body{max-height:460px;overflow:auto}
+.opt{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 20px;border-top:1px solid var(--track)}
+.opt.gh{background:var(--bg);min-height:36px;font-size:12px;font-weight:700;color:var(--muted)}
+.opt .rd{width:18px;height:18px;border-radius:50%;border:2px solid var(--control);flex:none}
+.opt.on{background:var(--soft)} .opt.on .rd{border:5px solid var(--accent)}
+.opt small{margin-left:auto;color:var(--muted);font-size:12px}
+.ex{font-size:11px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="doc">
+<h1>교재 제작 탭 다시 짜기 · Hi-fi H1~H5 (A안)</h1>
+<p>A안의 짜임을 지킨다 — 위 가로 단계 띠 · 아래 고정 바(요약 한 줄 + 이전/다음) · 구성 켜고 끄기는 1단계에만 · 2단계는 어떻게 놓이나 · 3단계 조판. 안끼리는 시각 처리만 다르다.</p>
+<p>조판은 지금 실제 동작대로 그렸다 — «조판 시작»이 <b>초안을 담고</b>(«문제와 개념을 담고 있습니다…»), «PDF 만들기»가 <b>PDF 조판 n/m</b> 뒤 판본을 발행하고 원고를 잠근다. 범위는 PickerDialog, 구성 미리보기는 편집 띠 PaperStrip, 칸·스위치·단추는 지금 교재 화면의 값.</p>
+<p><b>예시</b> — 교재 이름 · 선생님 이름 · 쪽수 · 문제 수는 지어낸 값이다. 장면은 높이를 내용만큼 늘려 잘리지 않게 찍었다.</p>
+
+<div class="matrix">
+<h2>안끼리 다른 것</h2>
+<table class="plain">
+<thead><tr><th></th><th>단계 띠</th><th>아래 고정 바</th><th>구성 스위치 칸</th><th>조판 진행</th><th>목록 표</th><th>(1) 초안 뒤 «세부 편집»</th><th>(2) 상태 열</th></tr></thead>
+<tbody>
+<tr><td><b>H1</b></td><td>지금 쓰는 번호 칩</td><td>한 줄 요약 + 단추</td><td>두 줄 카드(설명 포함) — 지금 화면 그대로</td><td>세로 단계 목록</td><td>보통 행 높이</td><td><b>끼운다</b> — 초안 뒤 멈춤</td><td><b>있다</b> 초안 · 조판 중 · 발행</td></tr>
+<tr><td><b>H2</b></td><td>원과 이음선</td><td>숫자 네 칸(소단원 · 문제 · 구성 · 쪽)</td><td>네 줄 작은 스위치</td><td>큰 막대 하나</td><td>촘촘한 행</td><td><b>안 끼운다</b> — 이어서 PDF</td><td><b>없다</b> — 제목 아래 작은 줄</td></tr>
+<tr><td><b>H3</b></td><td>전폭 탭 + 밑줄</td><td>얇은 바 · 칩 요약</td><td>묶음별 표 행</td><td>쪽 띠가 차오름</td><td>표지 작은 그림 + 보통 행</td><td><b>고른다</b> — 3단계 확정 칸의 선택</td><td><b>있다</b> 조판 중은 n/m</td></tr>
+<tr><td><b>H4</b></td><td>글자 경로 + 가는 진행선</td><td>단추만 · 요약은 흐린 한 줄</td><td>알약 단추</td><td>가로 시간줄</td><td>보통 행 · 상태 없음</td><td><b>끼운다</b> — 시간줄의 한 칸</td><td><b>없다</b></td></tr>
+<tr><td><b>H5</b></td><td>설명 붙은 단계 카드</td><td>요약 + 주의 문구 자리</td><td>왼쪽 묶음 · 오른쪽 목록</td><td>단계 표(상태 · 수)</td><td>촘촘한 행 + 상태</td><td><b>안 끼운다</b></td><td><b>있다</b></td></tr>
+</tbody></table>
+</div>
+
+<div id="options"></div>
+</div>
+
+<script>
+const SIDE = `<nav class="side"><div class="brand">오늘의 수학<small>바꾸기</small></div>
+<div class="m">내 시험지</div><div class="m">문제은행</div><div class="m">기출분석</div><div class="m">개념 백지</div><div class="m on">교재 제작</div>
+<hr><div class="m">연산대장</div><div class="m">AI 문제 제작</div><div class="m">반 관리</div></nav>`;
+const app = (content, bar="", overlay="") => `<div class="app">${SIDE}<div class="main"><div class="content">${content}</div>${bar}</div>${overlay}</div>`;
+
+/* ── 목록 ── */
+const BOOKS = [
+  ["중2 1학기 일차함수와 그래프","중2 1학기 · Ⅳ-1 ~ Ⅳ-3","통합","—","김하늘","12-09","run","",""],
+  ["중2 1학기 일차함수 집중","중2 1학기 · Ⅳ-1 ~ Ⅳ-2","개념·연습","52쪽","김하늘","12-08","pub","o"],
+  ["중1 2학기 기본 도형 개념서","중1 2학기 · Ⅰ-1 ~ Ⅰ-4","개념","38쪽","김하늘","12-05","pub",""],
+  ["초5 2학기 분수의 곱셈","초5 2학기 · 2-1 ~ 2-3","통합","44쪽","박서윤","12-04","draft","s"],
+  ["중3 1학기 제곱근과 실수","중3 1학기 · Ⅰ-1 ~ Ⅰ-2","연습","30쪽","이도윤","12-02","pub","k"],
+  ["중2 1학기 연립방정식 반복","중2 1학기 · Ⅲ-1 ~ Ⅲ-2","연습","28쪽","김하늘","11-28","pub",""],
+  ["초6 1학기 비와 비율","초6 1학기 · 4-1 ~ 4-3","통합","46쪽","박서윤","11-25","draft","o"],
+];
+const STATUS = {run:`<span class="badge run">조판 중 · PDF 7/18</span>`, pub:`<span class="badge pub">발행</span>`, draft:`<span class="badge draft">초안</span>`};
+const STATUS_TXT = {run:"조판 중", pub:"발행", draft:"초안"};
+function listScene({compact=false, status=true, cover=false, statusInline=false}={}){
+  const rows = BOOKS.map((b,i)=>`<tr><td class="num">${i+1}</td>
+   <td>${cover?`<div style="display:flex;gap:12px;align-items:center"><span class="cover-mini ${b[7]}"></span><div>`:""}<span class="tl">${b[0]}</span><small>${b[1]}${statusInline?` · ${b[6]==="run"?"조판 중 7/18":STATUS_TXT[b[6]]}`:""}</small>${cover?"</div></div>":""}</td>
+   <td>${b[2]}</td><td>${b[3]}</td>${status?`<td>${STATUS[b[6]]}</td>`:""}<td>${b[4]}</td><td class="muted">${b[5]}</td>
+   <td style="text-align:right"><span class="btn sm">${b[6]==="run"?"진행 보기":"열기"}</span></td></tr>`).join("");
+  return app(`<div class="ph"><div><h1>교재 제작</h1><p>만든 교재를 열어 보거나 새 교재를 만듭니다.</p></div><div class="end"><span class="btn pri">교재 만들기</span></div></div>
+  <div class="filter"><span class="f">전체 학년</span>${status?`<span class="f">상태 전체</span>`:""}<span class="f">만든 사람 전체</span><span class="f q">제목 검색</span><span class="count">교재 <b>${BOOKS.length}</b>권</span></div>
+  <div class="board"><table class="list ${compact?"compact":""}"><thead><tr><th style="width:58px;text-align:center">번호</th><th>제목 · 범위</th><th style="width:96px">구성</th><th style="width:70px">쪽수</th>${status?`<th style="width:170px">상태</th>`:""}<th style="width:90px">만든 사람</th><th style="width:74px">만든 때</th><th style="width:110px"></th></tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="ex">예시 자료 · 지어낸 이름</p>`);
+}
+
+/* ── 단계 띠 ── */
+const LBL = ["범위와 구성","구성 확인","조판"], SUB = ["무엇을 담나","어떻게 놓이나","확정하고 만든다"];
+const stepbars = {
+ sb1:c=>`<ol class="sb1">${LBL.map((l,i)=>`<li class="${i+1<c?"done":i+1===c?"cur":""}"><b>${i+1<c?"✓":i+1}</b>${l}</li>`).join("")}</ol>`,
+ sb2:c=>`<ol class="sb2">${LBL.map((l,i)=>`<li class="${i+1<c?"done":i+1===c?"cur":""}"><span class="n">${i+1<c?"✓":i+1}</span>${l}</li>`).join("")}</ol>`,
+ sb3:c=>`<div class="sb3">${LBL.map((l,i)=>`<div class="${i+1<c?"done":i+1===c?"cur":""}">${i+1}. ${l}<small>${SUB[i]}</small></div>`).join("")}</div>`,
+ sb4:c=>`<div class="sb4"><div class="t">${LBL.map((l,i)=>i+1===c?`<b>${i+1} ${l}</b>`:`<span>${i+1} ${l}</span>`).join(`<span class="sep">›</span>`)}<span style="margin-left:auto">${c}/3단계</span></div><div class="rail"><i style="width:${c===1?20:c===2?55:90}%"></i></div></div>`,
+ sb5:c=>`<div class="sb5">${LBL.map((l,i)=>`<div class="${i+1<c?"done":i+1===c?"cur":""}"><span class="n">${i+1<c?"✓":i+1}</span><span><b>${l}</b><small>${SUB[i]}</small></span></div>`).join("")}</div>`,
+};
+const flowtop = (sbKey,c)=> sbKey==="sb3"
+  ? `${stepbars.sb3(c)}<div class="flowtop"><span class="back">← 교재 목록</span><h1>교재 만들기</h1></div>`
+  : `<div class="flowtop"><span class="back">← 교재 목록</span><h1>교재 만들기</h1></div>${stepbars[sbKey](c)}`;
+
+/* ── 고정 바 ── */
+const SUM = {1:["중2 1학기 · 소단원 3개","표준 · 12가지 구성 · 최대 24문제"],2:["대략 52쪽","중2 1학기 · 소단원 3개 · 대화형 · 기본 색"],3:["중2 1학기 일차함수와 그래프","대략 52쪽 · 24문제 · 12가지 구성"]};
+const NEXT = {1:"다음 — 구성 확인",2:"다음 — 조판",3:"조판 시작"};
+const PREV = {1:"취소",2:"이전",3:"이전"};
+const bars = {
+ b1:c=>`<div class="bar"><div class="sum"><strong>${SUM[c][0]}</strong> <span>· ${SUM[c][1]}</span></div><div class="end"><span class="btn">${PREV[c]}</span><span class="btn pri">${NEXT[c]}</span></div></div>`,
+ b2:c=>`<div class="bar"><div class="stats"><div><b>3</b><small>소단원</small></div><div><b>24</b><small>최대 문제</small></div><div><b>12</b><small>구성</small></div><div><b>${c===1?"—":"52"}</b><small>대략 쪽</small></div></div><div class="end"><span class="btn">${PREV[c]}</span><span class="btn pri">${NEXT[c]}</span></div></div>`,
+ b3:c=>`<div class="bar slim"><div class="chips"><span class="chip">중2 1학기</span><span class="chip">Ⅳ-1 ~ Ⅳ-3</span><span class="chip">표준</span><span class="chip">12가지</span>${c>1?`<span class="chip">대략 52쪽</span>`:""}</div><div class="end"><span class="btn">${PREV[c]}</span><span class="btn pri">${NEXT[c]}</span></div></div>`,
+ b4:c=>`<div class="bar"><span class="muted small">${SUM[c][0]} · ${SUM[c][1]}</span><div class="end"><span class="btn">${PREV[c]}</span><span class="btn pri">${NEXT[c]}</span></div></div>`,
+ b5:c=>`<div class="bar"><div class="sum"><strong>${SUM[c][0]}</strong><br><span class="small">${SUM[c][1]}</span></div>${c===3?`<span class="warn">조판을 시작하면 범위 · 구성 · 순서 · 형태를 바꿀 수 없습니다.</span>`:""}<div class="end"><span class="btn">${PREV[c]}</span><span class="btn pri">${NEXT[c]}</span></div></div>`,
+};
+
+/* ── 1단계 ── */
+const COMP = [
+ ["책 앞",[["표지","학년·학기와 교재 제목",1],["목차","선택한 활동과 실제 쪽수",1],["학습 안내","이 교재로 공부하는 순서",0],["학습 계획","범위별 학습과 복습 기록",0]]],
+ ["소단원마다",[["단원 도입","배울 내용과 준비할 개념",1],["개념 대화","선생님과 학생의 대화로 개념",1],["개념 정리","정의·성질·예제 정리",1],["대표예제와 풀이","풀이 흐름을 따라 하는 예제",1],["유형·실전 문제","유형별 연습",1],["서술형","풀이 과정을 쓰는 문제",1],["빈칸 개념 암기","핵심 낱말 빈칸 채우기",0],["오류 점검","틀린 풀이 고치기",0]]],
+ ["단원 끝 · 책 뒤",[["단원 확인","배운 내용 확인하기",1],["복습 문제","선택한 범위 다시 연습하기",0],["쉬어가기","수학 삽화와 짧은 이야기",0],["개념 색인","개념 이름으로 찾기",0]]],
+];
+const toggles = {
+ t1:()=>COMP.map(([g,it])=>`<div class="grp">${g}</div><div class="tg2">${it.map(([a,h,o])=>`<div class="tcard ${o?"on":""}"><span><strong>${a}</strong><small>${h}</small></span><span class="sw"><i></i></span></div>`).join("")}</div>`).join(""),
+ t2:()=>COMP.map(([g,it])=>`<div class="grp">${g}</div><div class="tg4">${it.map(([a,h,o])=>`<div class="tmini ${o?"on":""}">${a}<span class="sw"><i></i></span></div>`).join("")}</div>`).join(""),
+ t3:()=>`<div class="trows">${COMP.map(([g,it])=>`<div class="trow gh">${g}<span style="margin-left:auto">${it.filter(x=>x[2]).length}/${it.length} 켬</span></div>${it.map(([a,h,o])=>`<div class="trow ${o?"on":""}"><strong>${a}</strong><small>${h}</small><span class="sw"><i></i></span></div>`).join("")}`).join("")}</div>`,
+ t4:()=>COMP.map(([g,it])=>`<div class="grp">${g}</div><div class="pills">${it.map(([a,h,o])=>`<span class="pill ${o?"on":""}">${a}</span>`).join("")}</div>`).join(""),
+ t5:()=>`<div class="twopane"><nav>${COMP.map(([g,it],i)=>`<div class="${i===1?"on":""}">${g}<small>${it.filter(x=>x[2]).length}/${it.length}</small></div>`).join("")}<div>그 밖의 구성<small>0/14</small></div></nav><div class="list">${COMP[1][1].map(([a,h,o])=>`<div class="trow ${o?"on":""}"><strong>${a}</strong><small>${h}</small><span class="sw"><i></i></span></div>`).join("")}</div></div>`,
+};
+const compHead = `<div style="display:flex;align-items:center;gap:8px;margin-top:6px"><span class="h3">구성</span><span class="muted small">30가지 가운데 12가지 켬</span><span style="margin-left:auto;display:flex;gap:6px"><span class="btn sm">추천 구성</span><span class="btn sm">모두 켜기</span><span class="btn sm">모두 끄기</span></span></div>`;
+function step1(tKey){
+  return `<div class="surface pad" style="display:flex;flex-direction:column;gap:18px">
+   <div class="scope"><div><span class="lbl">학년</span><div class="sel">중2</div></div><div><span class="lbl">학기</span><div class="sel">1학기</div></div><div><span class="lbl">난이도</span><div class="seg"><span>기초</span><span class="on">표준</span><span>심화</span></div></div><div><span class="lbl">소단원당 최대 문제 수</span><div class="input">8</div></div></div>
+   <div class="scope"><div><span class="lbl">시작 범위</span><div class="pick"><b>Ⅳ-1 일차함수와 그 그래프</b><span class="btn sm">고르기</span></div></div><span class="arrow">→</span><div><span class="lbl">끝 범위</span><div class="pick"><b>Ⅳ-3 일차함수와 일차방정식의 관계</b><span class="btn sm">고르기</span></div></div></div>
+   <div><span class="lbl">형태</span><div class="seg"><span class="on">대화형</span><span class="off">강의형 · 준비 중</span><span class="off">개념서형 · 준비 중</span></div></div>
+   <div class="avail"><strong>표준 난이도 사용 가능 214문제 · 서술형 38문제 포함</strong>선택한 난이도의 문제만 소단원당 목표 최대 수까지 담습니다. 부족한 소단원은 준비된 만큼 담습니다.</div>
+   <div>${compHead}${toggles[tKey]()}</div>
+   <p class="ex" style="margin:0">예시 자료 · 지어낸 이름</p></div>`;
+}
+const picker = `<div class="backdrop"><div class="dialog"><header><h2>시작 범위 고르기</h2><div class="acts"><span class="btn" style="min-height:44px">취소</span><span class="btn pri">고르기</span></div></header>
+ <div class="body">
+ <div class="opt gh">Ⅲ. 연립방정식</div>
+ <div class="opt"><span class="rd"></span>Ⅲ-1 연립일차방정식<small>표준 62문제</small></div>
+ <div class="opt"><span class="rd"></span>Ⅲ-2 연립방정식의 활용<small>표준 48문제</small></div>
+ <div class="opt gh">Ⅳ. 일차함수</div>
+ <div class="opt on"><span class="rd"></span><b>Ⅳ-1 일차함수와 그 그래프</b><small>표준 81문제</small></div>
+ <div class="opt"><span class="rd"></span>Ⅳ-2 일차함수의 그래프의 성질<small>표준 70문제</small></div>
+ <div class="opt"><span class="rd"></span>Ⅳ-3 일차함수와 일차방정식의 관계<small>표준 63문제</small></div>
+ </div></div></div>`;
+
+/* ── 2단계 ── */
+const TH = {
+ cover:`<div class="thumb cover"><i class="h"></i><i style="width:60%"></i><i style="width:40%;margin-top:auto"></i></div>`,
+ toc:`<div class="thumb"><i class="h"></i><i></i><i class="s"></i><i></i><i class="s"></i><i></i><i class="s"></i></div>`,
+ intro:`<div class="thumb"><i class="h"></i><i class="box"></i><i></i><i class="s"></i><i></i></div>`,
+ dlg:`<div class="thumb"><i class="h"></i><i class="b1"></i><i class="b2"></i><i class="b1" style="width:52%"></i><i class="bd"></i><i class="b2" style="width:48%"></i></div>`,
+ con:`<div class="thumb"><i class="h"></i><i class="box"></i><i></i><i class="s"></i><i class="box"></i></div>`,
+ prob:`<div class="thumb"><i class="h"></i><i class="qn"></i><i class="q"></i><i class="s"></i><i class="qn"></i><i class="q"></i><i class="s"></i></div>`,
+};
+const C = (th,name,pg,fx="",sel=false)=>`<div class="card ${sel?"picked":""}">${TH[th]}<div class="cap2"><span>${name} <span class="pg">${pg}</span></span>${fx?`<span class="fixed">${fx}</span>`:""}</div></div>`;
+const stripCards = `<div class="psgrid">
+ <div class="pshead">책 앞</div>${C("cover","표지","1쪽","고정")}${C("toc","목차","1쪽","고정")}
+ <div class="pshead">Ⅳ. 일차함수 — Ⅳ-1 일차함수와 그 그래프</div>${C("intro","단원 도입","2쪽","단원 처음 · 고정")}${C("dlg","개념 대화 · 대화형","4쪽","",true)}${C("con","개념 정리","2쪽")}${C("prob","대표예제와 풀이","2쪽")}${C("prob","유형·실전 문제","4쪽")}${C("prob","서술형","2쪽")}
+ <div class="card more"><div class="thumb morep">소단원 2개 더<br>같은 차례로</div><div class="cap2"><span class="pg">Ⅳ-2 · Ⅳ-3</span></div></div>
+ <div class="pshead">단원 끝</div>${C("prob","단원 확인","3쪽")}
+</div>`;
+const paper = `<div class="paper"><div class="ttl"><span>개념 대화 · 일차함수</span><span>Ⅳ-1</span></div>
+ <div class="bub t"><span class="who">한결 선생님</span>물을 1분에 2L씩 채우면, 시간과 물의 양 사이에 어떤 관계가 있을까?</div>
+ <div class="bub s1"><span class="who">서아</span>1분이면 2L, 2분이면 4L … 시간에 2를 곱하면 돼요.</div>
+ <div class="bub s2"><span class="who">지호</span>처음에 3L가 있었다면 3을 더해야겠네요.</div>
+ <div class="board">y = 2x + 3</div>
+ <div class="cbox"><b>일차함수</b> — y가 x에 관한 일차식 y = ax + b (a ≠ 0)로 나타내어질 때</div>
+ <div class="bub t"><span class="who">한결 선생님</span>그래서 a를 기울기, b를 y절편이라고 해.</div></div>`;
+const colorsRow = `<div class="colors">
+ <span class="swb on"><i class="dot" style="background:#086c61"></i><i class="dot" style="background:#fff0b8"></i><i class="dot" style="background:#2e4a3b"></i>기본</span>
+ <span class="swb"><i class="dot" style="background:#2f5d8a"></i><i class="dot" style="background:#fde7c8"></i><i class="dot" style="background:#1f3a4f"></i>바다</span>
+ <span class="swb"><i class="dot" style="background:#9a4b2f"></i><i class="dot" style="background:#fbe3d4"></i><i class="dot" style="background:#3b2f2b"></i>노을</span>
+ <span class="swb"><i class="dot" style="background:#333"></i><i class="dot" style="background:#eee"></i><i class="dot" style="background:#333"></i>흑백 인쇄</span>
+ <span class="swb">칸마다 고르기</span></div>`;
+const castRow = `<div class="castline"><span><span class="face">한</span><span class="face">서</span><span class="face">지</span></span><span><b>한결 선생님 · 서아 · 지호</b></span><span class="btn sm" style="margin-left:auto">등장인물 바꾸기</span></div>`;
+function step2(){
+  return `<div class="ps"><div class="work"><div class="head"><span class="h3">구성 미리보기</span><span class="muted small">대략 52쪽</span></div>
+   <p class="hint">카드를 끌어 옮기면 모든 소단원에 같은 차례로 들어갑니다. 누르면 오른쪽에 크게 보입니다. 표지 · 목차는 앞에 고정입니다.</p>${stripCards}
+   <div style="margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:20px"><div><span class="lbl">색</span>${colorsRow}<p class="muted small" style="margin:8px 0 0">글자와의 대비가 4.5:1 미만인 색은 고를 수 없습니다.</p></div><div><span class="lbl">등장인물</span>${castRow}</div></div></div>
+   <aside><div><b>개념 대화 · 대화형</b><div class="muted small">실제 원고 · 실제 색 · 중2 · Ⅳ-1 첫 소단원</div></div><div class="large">${paper}</div><div class="moves"><span class="btn sm">앞으로</span><span class="btn sm">뒤로</span></div><p class="muted small" style="margin:0">쪽 나눔은 조판할 때 정해집니다. 구성을 빼거나 더하려면 이전 단계에서 바꿉니다.</p></aside></div>
+   <p class="ex" style="margin:0">예시 자료 · 지어낸 이름</p>`;
+}
+
+/* ── 3단계 ── */
+const confirmTable = `<table class="sumtable">
+ <tr><th>범위</th><td>중2 1학기 · Ⅳ-1 일차함수와 그 그래프 ~ Ⅳ-3 일차함수와 일차방정식의 관계 · 소단원 3개</td></tr>
+ <tr><th>난이도 · 문제</th><td>표준 · 소단원당 최대 8문제</td></tr>
+ <tr><th>형태 · 구성</th><td>대화형 · 12가지 구성</td></tr>
+ <tr><th>순서</th><td>표지 · 목차 → 단원 도입 → 개념 대화 → 개념 정리 → 대표예제와 풀이 → 유형·실전 문제 → 서술형 → 단원 확인</td></tr>
+ <tr><th>색 · 등장인물</th><td>기본 · 한결 선생님 · 서아 · 지호</td></tr>
+ <tr><th>대략 쪽수</th><td>52쪽 · 정답과 해설은 별책</td></tr></table>`;
+const lockNote = `<div class="lock"><b>되돌릴 수 없음</b><span>조판을 시작하면 범위 · 구성 · 순서 · 형태를 바꿀 수 없습니다. 바꾸려면 새 교재를 만듭니다.</span></div>`;
+const planBox = (edit)=>`<div><span class="lbl">조판 순서</span><div class="plan">
+ <div><span class="k">1</span>초안 담기<small>문제와 개념을 담습니다</small></div>
+ ${edit==="yes"?`<div class="stop"><span class="k">2</span>초안 확인 · 세부 편집<small>원하면 고치고 넘어갑니다</small></div>`:edit==="choice"?`<div><span class="k">2</span><span>초안 확인 · 세부 편집</span><small><span class="btn sm" style="min-height:32px">PDF 전에 멈추기 · 켬</span></small></div>`:""}
+ <div><span class="k">${edit==="no"?2:3}</span>PDF 만들기 · 발행<small>학생용 · 교사용 · 정답과 해설 · 발행 뒤 원고 잠김</small></div></div></div>`;
+function step3confirm(edit){
+  return `<div class="confirm"><div class="surface pad"><span class="h3">확정할 내용</span>${confirmTable}</div>
+   <div style="display:flex;flex-direction:column;gap:14px"><div class="surface pad"><span class="lbl">교재 제목</span><div class="input">중2 1학기 일차함수와 그래프</div><p class="muted small" style="margin:6px 0 0">비워 두면 «중2 1학기 · Ⅳ-1 ~ Ⅳ-3»으로 정합니다.</p></div>
+   <div class="surface pad">${planBox(edit)}</div>${lockNote}</div></div>`;
+}
+const DL = `<div class="dlrow"><span class="btn pri" disabled>학생용 PDF 내려받기</span><span class="btn" disabled>교사용 PDF 내려받기</span><span class="btn" disabled>정답과 해설 PDF 내려받기</span></div>`;
+/* 진행 다섯 표현 — 지금 동작: 초안 담기 → (세부 편집) → PDF 만들기(PDF 조판 n/m) → 발행 */
+const progress = {
+ p1:(edit)=>`<div class="vlist">
+  <div class="vi done"><span class="st">✓</span><div><div class="nm">초안 담기</div><div class="ds">24문제와 개념 3개를 담았습니다.</div></div><span class="end">12:04</span></div>
+  ${edit?`<div class="vi done"><span class="st">✓</span><div><div class="nm">초안 확인 · 세부 편집</div><div class="ds">서술형 2문제를 고쳤습니다.</div></div><span class="end"><span class="btn sm" disabled>세부 편집</span></span></div>`:""}
+  <div class="vi run"><span class="st"></span><div style="flex:1"><div class="nm">PDF 만들기</div><div class="ds">PDF 조판 7/18</div><div class="meter" style="margin-top:8px;max-width:420px"><i style="width:39%"></i></div></div><span class="end">화면을 닫아도 이어서 만듭니다</span></div>
+  <div class="vi"><span class="st">${edit?4:3}</span><div><div class="nm">발행</div><div class="ds">학생용 · 교사용 · 정답과 해설 · 발행 뒤 원고 잠김</div></div><span class="end">대기</span></div></div>`,
+ p2:()=>`<div class="surface pad" style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:baseline;gap:10px"><span class="h3">PDF를 만들고 있습니다</span><span class="muted">PDF 조판 7/18</span><span style="margin-left:auto;font-size:28px;font-weight:800;font-variant-numeric:tabular-nums">39%</span></div>
+  <div class="meter" style="height:16px"><i style="width:39%"></i></div>
+  <div class="muted small">초안 담기 끝 — 24문제 · 개념 3개 → PDF 만들기 → 발행. 화면을 닫아도 이어서 만듭니다. 끝나면 목록에서 «발행»으로 보입니다.</div></div>`,
+ p3:()=>`<div class="surface pad" style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:baseline;gap:10px"><span class="h3">학생용 지면</span><span class="muted small">조판 단계 수(7/18)만큼 채워 보입니다 — 쪽 단위 신호는 지금 없습니다</span><span class="badge run" style="margin-left:auto">PDF 조판 7/18</span></div>
+  <div class="fillstrip">${Array.from({length:26},(_,i)=>`<div class="t2 ${i<10?"":"wait"}"><i class="h"></i><i></i><i style="width:70%"></i><i></i><i style="width:55%"></i></div>`).join("")}</div>
+  <div class="muted small">초안 담기 끝(24문제 · 개념 3개) · 교사용 · 정답과 해설은 같은 작업에서 함께 만듭니다.</div></div>`,
+ p4:(edit)=>`<div class="surface pad"><div class="timeline">
+  <div class="tp done"><span class="st">✓</span><b>초안 담기</b><small>24문제 · 개념 3개</small></div>
+  <div class="tp done"><span class="st">✓</span><b>세부 편집</b><small>건너뜀</small></div>
+  <div class="tp run"><span class="st">3</span><b>PDF 만들기</b><small>PDF 조판 7/18</small></div>
+  <div class="tp"><span class="st">4</span><b>발행</b><small>원고 잠김</small></div></div>
+  <div class="meter" style="margin:18px 12.5% 0"><i style="width:60%"></i></div></div>`,
+ p5:()=>`<div class="board"><table class="list"><thead><tr><th>단계</th><th style="width:160px">상태</th><th style="width:220px">진행</th><th style="width:220px">결과</th></tr></thead><tbody>
+  <tr><td><b>초안 담기</b></td><td><span class="badge pub">끝</span></td><td class="muted">—</td><td>24문제 · 개념 3개</td></tr>
+  <tr><td><b>PDF 만들기</b></td><td><span class="badge run">조판 중</span></td><td><div style="display:flex;gap:10px;align-items:center"><div class="meter" style="flex:1"><i style="width:39%"></i></div><span class="small">7/18</span></div></td><td class="muted">학생용 · 교사용 · 정답과 해설</td></tr>
+  <tr><td><b>발행</b></td><td><span class="badge draft">대기</span></td><td class="muted">—</td><td class="muted">발행 뒤 원고 잠김</td></tr></tbody></table></div>`,
+};
+const pausePanel = (style)=>`<div class="notice">초안을 담았습니다. 24문제와 개념 3개.</div>
+ <div class="surface pad" style="display:flex;gap:20px;align-items:center"><div style="flex:1"><span class="h3">PDF 전에 초안을 확인합니다</span><p class="muted" style="margin:4px 0 0">세부 편집에서 문제 · 개념 원고를 고칠 수 있습니다. PDF를 만들면 판본이 발행되어 원고가 잠깁니다.</p></div><span class="btn">세부 편집</span><span class="btn pri">PDF 만들기</span></div>
+ <div class="surface" style="padding:14px 18px"><div style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><span class="h3">학생용 미리보기</span><span class="muted small">조판 전 · 대략 52쪽</span></div><div class="fillstrip">${Array.from({length:13},(_,i)=>`<div class="t2"><i class="h"></i><i></i><i style="width:70%"></i><i></i></div>`).join("")}</div></div>`;
+
+/* ── 안 ── */
+const OPTIONS = [
+ {id:"H1", name:"지금 화면 그대로 키우기", one:"지금 교재 화면의 번호 칩 · 두 줄 스위치 카드를 그대로 쓰고, 초안 뒤 한 번 멈춰 세부 편집을 고를 수 있게 한다. 목록에 상태 열.",
+  sb:"sb1", bar:"b1", tg:"t1", pg:"p1", list:{status:true}, edit:"yes"},
+ {id:"H2", name:"숫자로 읽는 바 · 한 번에 끝까지", one:"원과 이음선 단계 띠, 아래 바는 숫자 네 칸. 조판은 멈추지 않고 PDF까지 이어 돌며 큰 막대 하나로 보인다. 목록은 촘촘하고 상태는 제목 아래 작은 줄.",
+  sb:"sb2", bar:"b2", tg:"t2", pg:"p2", list:{compact:true,status:false,statusInline:true}, edit:"no", pickerOn:true},
+ {id:"H3", name:"탭과 쪽 띠", one:"전폭 탭 단계, 칩 요약의 얇은 바, 묶음별 표 행 스위치. 조판 진행은 학생용 쪽 띠가 차오른다. 세부 편집 멈춤은 3단계에서 켜고 끈다. 목록에 표지 그림과 상태 열.",
+  sb:"sb3", bar:"b3", tg:"t3", pg:"p3", list:{cover:true,status:true}, edit:"choice"},
+ {id:"H4", name:"조용한 경로 · 시간줄", one:"글자 경로와 가는 진행선, 단추만 남긴 바, 알약 단추 구성. 조판은 가로 시간줄이고 세부 편집 칸이 늘 그 안에 있다. 목록에는 상태 열이 없다.",
+  sb:"sb4", bar:"b4", tg:"t4", pg:"p4", list:{status:false}, edit:"yes"},
+ {id:"H5", name:"설명 카드 · 두 칸 구성", one:"설명이 붙은 단계 카드, 주의 문구 자리가 있는 바, 왼쪽 묶음 · 오른쪽 목록의 구성 칸. 조판은 단계 표. 멈춤 없이 PDF까지, 목록은 촘촘하고 상태 열.",
+  sb:"sb5", bar:"b5", tg:"t5", pg:"p5", list:{compact:true,status:true}, edit:"no"},
+];
+function scenesOf(o){
+  const s = [];
+  s.push(["① 교재 목록 (첫 화면)", listScene(o.list)]);
+  s.push(["② 1단계 · 범위와 구성", app(`${flowtop(o.sb,1)}${step1(o.tg)}`, bars[o.bar](1))]);
+  if (o.pickerOn) s.push(["②′ 1단계 · 시작 범위 고르기 창 (PickerDialog)", app(`${flowtop(o.sb,1)}${step1(o.tg)}`, bars[o.bar](1), picker)]);
+  s.push(["③ 2단계 · 구성 확인", app(`${flowtop(o.sb,2)}${step2()}`, bars[o.bar](2))]);
+  s.push(["④ 3단계 · 확정", app(`${flowtop(o.sb,3)}${step3confirm(o.edit)}`, bars[o.bar](3))]);
+  if (o.edit==="yes" || o.edit==="choice") s.push(["⑤ 3단계 · 초안 담은 뒤 멈춤", app(`${flowtop(o.sb,3)}${pausePanel()}`, `<div class="bar"><span class="muted small">초안은 목록에 «초안»으로 남습니다. 나중에 열어 PDF를 만들 수 있습니다.</span><div class="end"><span class="btn">교재 목록으로</span></div></div>`)]);
+  const editDone = o.edit!=="no";
+  s.push([`${editDone?"⑥":"⑤"} 3단계 · PDF 만들기 중`, app(`${flowtop(o.sb,3)}${o.edit==="no"?`<div class="notice">초안을 담았습니다. 이어서 PDF를 만듭니다.</div>`:""}${progress[o.pg](editDone)}<div><span class="lbl">발행되면 내려받기</span>${DL}</div>`, `<div class="bar"><span class="muted small">PDF가 완성되면 이 판본이 발행되어 원고가 잠깁니다. 수정하려면 새 초안을 만듭니다.</span><div class="end"><span class="btn">교재 목록으로</span></div></div>`)]);
+  return s;
+}
+document.getElementById("options").innerHTML = OPTIONS.map(o=>`<section class="option" id="opt-${o.id}"><header><h2>${o.id} · ${o.name}</h2></header><p class="how">${o.one}</p><div class="row">${scenesOf(o).map(([cap,html])=>`<div class="scene"><p class="cap">${cap}</p>${html}</div>`).join("")}</div></section>`).join("");
+</script>
+</body>
+</html>
