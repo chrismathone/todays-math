@@ -21,10 +21,10 @@
 | <img src="cup-cone.svg" width="90"> | `cup-cone` | 원뿔 컵 | 80×100 | 사물 들이 원뿔 |
 | <img src="cup-cylinder.svg" width="90"> | `cup-cylinder` | 원기둥 컵 | 80×100 | 사물 들이 원기둥 |
 | <img src="dice.svg" width="90"> | `dice` | 주사위 | 100×100 | 사물 주사위 확률 경우의수 |
-| <img src="eye-side.png" width="90"> | `eye-side` | 옆을 보는 눈 | 40×24 | 사람 눈 눈높이 들이 PNG |
 | <img src="face-mark.png" width="90"> | `face-mark` | 얼굴 표시 | 40×40 | 사람 얼굴 표시 PNG |
 | <img src="flagpole.svg" width="90"> | `flagpole` | 깃대 | 70×130 | 야외 높이 |
 | <img src="hand-open.png" width="90"> | `hand-open` | 편 손(한 뼘) | 100×70 | 사람 손 뼘 길이 PNG |
+| <img src="head-side.png" width="90"> | `head-side` | 옆모습 머리(눈높이) | 40×40 | 사람 얼굴 눈높이 들이 PNG |
 | <img src="ice-cream-cone.svg" width="90"> | `ice-cream-cone` | 아이스크림콘 | 90×120 | 음식 원뿔 반구 |
 | <img src="matchstick.svg" width="90"> | `matchstick` | 성냥개비 | 80×110 | 사물 성냥개비 규칙찾기 |
 | <img src="mountain.svg" width="90"> | `mountain` | 산 | 160×92 | 야외 등산 거리 속력 |
