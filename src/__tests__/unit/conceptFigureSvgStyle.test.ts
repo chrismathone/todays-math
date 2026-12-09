@@ -209,10 +209,8 @@ describe("scopeConceptFigureSvg — PNG 에셋", () => {
     expect(out).toContain('<use href="#tb-figure-p1-asset-hand"/>');
     expect(isSafeConceptFigureSvg(png)).toBe(true);
   });
-  it("칠판에서는 PNG 그림의 밝기를 뒤집는다(검은 선이 칠판에 묻히지 않게)", () => {
-    expect(TEXTBOOK_CONCEPT_FIGURE_CSS).toMatch(
-      /\.tb-concept-figure-board use\{filter:invert\(1\) hue-rotate\(180deg\)\}/,
-    );
+  it("칠판에서도 PNG 그림은 그대로 둔다(뒤집으면 얼굴 · 살색이 검게 — 리드 12-09)", () => {
+    expect(TEXTBOOK_CONCEPT_FIGURE_CSS).not.toMatch(/filter:\s*invert/);
   });
 });
 

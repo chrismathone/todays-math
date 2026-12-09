@@ -17,7 +17,7 @@ RPM 지면의 실물 맥락 그림(기차·터널·가로등·수조 …)은 순
 - PNG 에셋(리드 2026-12-09 — 손 · 얼굴처럼 선화로 어색한 것은 Codex PNG, 배경 투명): manifest 의 file 이
   .png 면 PNG 머리 · 96 KB 이하 · 화소 비율 = viewBox 비율(1%)을 확인하고, 장면 <defs> 에 base64 <image> 한 번 ·
   놓을 때마다 <use href="#asset-…">. 정제기(core/figure_quality.py)의 좁은 예외가 이 꼴만 받는다.
-  칠판은 지면 CSS 가 use 의 밝기를 뒤집는다.
+  칠판에서도 그대로 둔다(뒤집으면 얼굴 · 살색이 검게 — 리드 12-09). 옅은 칠이 칠판 위에서 또렷하다.
 - manifest.json: {"assets": [{"slug","label","file","viewBox":[w,h],"tags":[...]}]}
   슬러그는 kebab-case 영문. **로더가 manifest 에 없는 파일·규격 위반을 던진다.**
 
