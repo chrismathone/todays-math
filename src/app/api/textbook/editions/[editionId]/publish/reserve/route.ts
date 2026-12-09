@@ -27,12 +27,17 @@ export const POST = withErrorLog(
     textbookRoute(request, async ({ actor, db }) => {
       const editionId = uuidParam((await context.params).editionId, "판본");
       const body = await readBody(request, textbookPublishReserveSchema);
+      // 재시도 대조는 예약 내용으로만 — «본 열린 요청»은 다시 볼 때마다 달라질 수 있다
+      const hashed = {
+        requestId: body.requestId,
+        expectedRevision: body.expectedRevision,
+      };
       const job = await reservePublish(
         db,
         actor,
         editionId,
         body,
-        requestKeyOf(actor, "publish", body, { editionId }).bodyHash,
+        requestKeyOf(actor, "publish", hashed, { editionId }).bodyHash,
         publishDeps(),
       );
       return data(textbookPublishJobSchema, job, job.replayed ? 200 : 201);

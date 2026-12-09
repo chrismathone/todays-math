@@ -141,6 +141,8 @@ export class TextbookRequestError extends Error {
   readonly serverRevision: number | null;
   readonly serverSection: SectionDetail | null;
   readonly issues: StudioIssue[];
+  /** 예약 409 — 이 판본에 살아 있는 다른 발행 요청의 번호(화면은 그 요청을 이어 쓴다) */
+  readonly openRequestId: string | null;
 
   constructor(
     message: string,
@@ -149,6 +151,7 @@ export class TextbookRequestError extends Error {
       serverRevision?: number | null;
       serverSection?: SectionDetail | null;
       issues?: StudioIssue[];
+      openRequestId?: string | null;
     },
   ) {
     super(message);
@@ -157,6 +160,7 @@ export class TextbookRequestError extends Error {
     this.serverRevision = extras?.serverRevision ?? null;
     this.serverSection = extras?.serverSection ?? null;
     this.issues = extras?.issues ?? [];
+    this.openRequestId = extras?.openRequestId ?? null;
   }
 }
 
@@ -409,6 +413,8 @@ export interface TextbookStudioApi {
     editionId: string,
     requestId: string,
     expectedRevision: number,
+    /** 예약 직전 /publish/open 에서 본 열린 요청(없으면 null) — 서버가 다른 살아 있는 요청을 끊지 않고 409 로 알린다 */
+    seenOpenRequestId?: string | null,
   ): Promise<PublishJob>;
   stepPublish(editionId: string, requestId: string): Promise<PublishJob>;
   finalize(editionId: string, requestId: string): Promise<PublishJob>;
@@ -1083,10 +1089,15 @@ function errorMessage(body: unknown, status: number): TextbookRequestError {
     const parsed = z.array(textbookIssueSchema).safeParse(details.issues);
     if (parsed.success) issues = studioIssues(parsed.data);
   }
+  const openRequestId =
+    details && typeof details.openRequestId === "string"
+      ? details.openRequestId
+      : null;
   return new TextbookRequestError(message, status, {
     serverRevision,
     serverSection,
     issues,
+    openRequestId,
   });
 }
 
@@ -1783,10 +1794,11 @@ export function createTextbookApi(
       const issues = studioIssues(result.issues);
       return result.canPublish ? { ok: true, issues } : { ok: false, issues };
     },
-    async reserve(editionId, requestId, expectedRevision) {
+    async reserve(editionId, requestId, expectedRevision, seenOpenRequestId) {
       const payload = parseRequest(textbookPublishReserveSchema, {
         requestId,
         expectedRevision,
+        ...(seenOpenRequestId === undefined ? {} : { seenOpenRequestId }),
       });
       return toJob(
         parseData(

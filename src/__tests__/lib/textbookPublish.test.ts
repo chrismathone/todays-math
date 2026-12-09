@@ -305,12 +305,18 @@ async function reserve(
   h: Harness,
   requestId: string = randomUUID(),
   actor = owner,
+  /** 화면이 본 열린 요청 — undefined 는 이 칸을 모르는 옛 화면 */
+  seenOpenRequestId?: string | null,
 ) {
   return reservePublish(
     db,
     actor,
     target.editionId,
-    { requestId, expectedRevision: target.revision },
+    {
+      requestId,
+      expectedRevision: target.revision,
+      ...(seenOpenRequestId === undefined ? {} : { seenOpenRequestId }),
+    },
     fakeHash(`${requestId}:${target.revision}`),
     h.deps,
   );
@@ -556,7 +562,14 @@ describe("사전 검사 · 예약", () => {
       ).rows;
     const before = await slugs();
     const revision = (await editionRow(target.editionId)).revision;
-    const second = await reserve({ ...target, revision }, h);
+    // 화면이 본 열린 요청이 바로 그것일 때만 그만둔다
+    const second = await reserve(
+      { ...target, revision },
+      h,
+      randomUUID(),
+      owner,
+      first,
+    );
     expect(second.status).toBe("reserved");
     expect(await slugs()).toEqual(before);
     const old = await pg.query<{ state: string }>(
@@ -567,6 +580,69 @@ describe("사전 검사 · 예약", () => {
     const stale = await runNextStep(db, owner, target.editionId, first, h.deps);
     expect(stale.status).toBe("failed");
     expect(h.rendered).toEqual([]);
+  });
+
+  describe("열린 요청 조회와 예약 사이 경쟁 (codex 셋째 재검토 1)", () => {
+    const stateOf = async (requestId: string) =>
+      (
+        await pg.query<{ state: string }>(
+          `SELECT "state" FROM "textbook_request" WHERE "request_id" = $1`,
+          [requestId],
+        )
+      ).rows[0]?.state;
+
+    it("B 가 «열린 요청 없음»을 본 뒤 A 가 먼저 예약하면, B 의 예약은 409(A 의 번호)이고 A 는 열린 채다", async () => {
+      const target = await draft();
+      const h = harness();
+      // B: /publish/open → null (화면이 본 값)
+      const seenByB = null;
+      // A: 다른 탭이 먼저 예약한다
+      const a = randomUUID();
+      await reserve(target, h, a, owner, null);
+      const revision = (await editionRow(target.editionId)).revision;
+      // B: 본 값을 싣고 예약한다
+      const b = randomUUID();
+      const error = await refusal(
+        reserve({ ...target, revision }, h, b, owner, seenByB),
+      );
+      expect(error.status).toBe(409);
+      expect(error.details).toMatchObject({ openRequestId: a });
+      expect(await stateOf(a)).toBe("open");
+      expect(await stateOf(b)).toBeUndefined();
+    });
+
+    it("이 칸을 모르는 옛 화면의 예약도 살아 있는 남의 조판을 끊지 않는다 — 409", async () => {
+      const target = await draft();
+      const h = harness();
+      const a = randomUUID();
+      await reserve(target, h, a);
+      const revision = (await editionRow(target.editionId)).revision;
+      const error = await refusal(reserve({ ...target, revision }, h));
+      expect(error.status).toBe(409);
+      expect(error.details).toMatchObject({ openRequestId: a });
+      expect(await stateOf(a)).toBe("open");
+    });
+
+    it("살아 있지 않은 열린 요청(예약 뒤 원고가 바뀜)은 그대로 그만두고 새로 예약한다", async () => {
+      const target = await draft();
+      const h = harness();
+      const a = randomUUID();
+      await reserve(target, h, a);
+      await pg.query(
+        `UPDATE "textbook_edition" SET "revision" = "revision" + 1 WHERE "id" = $1`,
+        [target.editionId],
+      );
+      const revision = (await editionRow(target.editionId)).revision;
+      const second = await reserve(
+        { ...target, revision },
+        h,
+        randomUUID(),
+        owner,
+        null,
+      );
+      expect(second.status).toBe("reserved");
+      expect(await stateOf(a)).toBe("abandoned");
+    });
   });
 
   it("남의 판본은 예약하지 못한다", async () => {

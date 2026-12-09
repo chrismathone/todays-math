@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 
 import { textbookBookListSchema } from "@/contracts/textbook.contract";
-import { createTextbookApi } from "@/lib/textbook/client";
+import { TextbookRequestError, createTextbookApi } from "@/lib/textbook/client";
 
 const OWNER = "11111111-1111-4111-8111-111111111111";
 const row = (overrides: Record<string, unknown>) => ({
@@ -125,5 +125,37 @@ describe("조판 중 읽기", () => {
     ).listBooks();
     expect(books.map((book) => book.status)).toEqual(["draft"]);
     expect(seen.some((url) => url.endsWith("/books/publishing"))).toBe(true);
+  });
+});
+
+describe("예약 — 본 열린 요청 (codex 셋째 재검토 1)", () => {
+  it("본 열린 요청을 싣고, 409 의 다른 요청 번호를 오류에 담는다", async () => {
+    const OPEN = "66666666-6666-4666-8666-666666666666";
+    const bodies: unknown[] = [];
+    const api = createTextbookApi((async (
+      _input: RequestInfo | URL,
+      init?: RequestInit,
+    ) => {
+      bodies.push(JSON.parse(String(init?.body)));
+      return json(
+        {
+          error: {
+            code: "CONFLICT",
+            message: "다른 화면에서 이 교재의 PDF를 만들고 있습니다.",
+            details: { openRequestId: OPEN },
+          },
+        },
+        409,
+      );
+    }) as typeof fetch);
+    const error = await api
+      .reserve(DRAFT, "77777777-7777-4777-8777-777777777777", 4, null)
+      .catch((reason: unknown) => reason);
+    expect(bodies[0]).toMatchObject({
+      seenOpenRequestId: null,
+      expectedRevision: 4,
+    });
+    expect(error).toBeInstanceOf(TextbookRequestError);
+    expect((error as TextbookRequestError).openRequestId).toBe(OPEN);
   });
 });

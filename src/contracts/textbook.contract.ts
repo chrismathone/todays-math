@@ -199,6 +199,12 @@ export type TextbookEditionPdfKind = z.infer<
 >;
 export const textbookPublishReserveSchema = textbookRequestSchema.extend({
   expectedRevision: textbookRevisionSchema,
+  /**
+   * 예약 직전 화면이 /publish/open 에서 본 열린 요청(없으면 null). 서버는 살아 있는 요청이 이것과 다르면
+   * 끊지 않고 409(그 번호)를 돌려준다. 이 칸을 모르는 옛 화면(빠짐)은 살아 있는 요청을 하나도 못 끊는다.
+   * 같은 요청 번호의 재시도 대조(body hash)에는 넣지 않는다 — 다시 볼 때마다 값이 달라질 수 있다.
+   */
+  seenOpenRequestId: z.uuid().nullable().optional(),
 });
 export const textbookPublishJobSchema = z.strictObject({
   requestId: z.uuid(),

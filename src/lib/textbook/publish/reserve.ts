@@ -25,6 +25,7 @@ import { orderedSectionIds } from "../server/exchange";
 import { type TextbookDb, type TextbookSql, SQL_NOW } from "../server/sql";
 import {
   PUBLISH_OPERATION,
+  livePublishRequestSql,
   loadPublishRequest,
   publishJob,
   type PublishStepView,
@@ -149,7 +150,12 @@ export async function reservePublish(
   db: TextbookDb,
   actor: TextbookActor,
   editionId: string,
-  input: { requestId: string; expectedRevision: number },
+  input: {
+    requestId: string;
+    expectedRevision: number;
+    /** 화면이 예약 직전 /publish/open 에서 본 열린 요청(없으면 null). 이 칸을 모르는 옛 화면은 undefined */
+    seenOpenRequestId?: string | null;
+  },
   bodyHash: string,
   deps: PublishDeps,
 ): Promise<TextbookPublishJob> {
@@ -228,6 +234,21 @@ export async function reservePublish(
         "VALIDATION_ERROR",
         "발행을 막는 사유가 있습니다.",
         { issues },
+      );
+
+    // 살아 있는 남의 조판은 끊지 않는다(codex 셋째 재검토 1) — 판본 행을 잠근 채 보므로 두 예약이 엇갈리지 않는다.
+    // 화면이 본 바로 그 요청만 새 예약으로 바꿀 수 있다. 칸을 모르는 옛 화면(undefined)은 아무것도 못 끊는다.
+    const [live] = await tx.query<{ requestId: string }>(
+      `SELECT r."request_id" AS "requestId"
+         FROM "textbook_request" r JOIN "textbook_edition" d ON d."id" = r."edition_id"
+        WHERE r."edition_id" = $1::uuid AND ${livePublishRequestSql("r", "d")}
+        ORDER BY r."updated_at" DESC LIMIT 1`,
+      [editionId],
+    );
+    if (live && live.requestId !== input.seenOpenRequestId)
+      throw conflict(
+        "다른 화면에서 이 교재의 PDF를 만들고 있습니다. 그 조판을 이어서 진행합니다.",
+        { openRequestId: live.requestId },
       );
 
     // 열려 있던 발행 작업은 그만둔다 — 그 작업이 예약한 QR 은 남고, 이번 예약이 그대로 쓴다
