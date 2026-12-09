@@ -63,6 +63,13 @@
   background: var(--learn-accent);
   color: var(--learn-on-accent);
 }
+/* 위 `.studio :is(… button)` 이 강조 단추의 흰 글자를 덮었다(특정성 0,1,1 > 0,1,0) — 강조 단추는 흰 글자다 */
+.studio .primary {
+  color: var(--learn-on-accent);
+}
+.studio .primary:disabled {
+  color: var(--learn-muted);
+}
 
 .stack {
   display: flex;
@@ -530,4 +537,72 @@
   cursor: pointer;
   min-height: 32px;
   font-weight: 600;
+}
+/* 목록 상태 열(2026-12-09 H1) — 초안 · 조판 중 · 발행 */
+.bookStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--learn-neutral);
+  color: var(--learn-muted);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.bookStatus::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.bookStatus[data-status="publishing"] {
+  background: var(--learn-warning-bg);
+  color: var(--learn-warning);
+}
+.bookStatus[data-status="published"] {
+  background: var(--learn-done-bg);
+  color: var(--learn-done);
+}
+.listHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.listHead h1 {
+  margin: 0;
+}
+.listHead .end {
+  margin-left: auto;
+}
+.pdfSteps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--learn-track);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.pdfSteps li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--learn-track);
+  font-size: 14px;
+}
+.pdfSteps li:first-child {
+  border-top: 0;
+}
+.pdfSteps li[data-state="done"] {
+  color: var(--learn-done);
+}
+.pdfSteps li[data-state="running"] {
+  background: var(--learn-soft);
+  font-weight: 700;
+}
+.pdfSteps li[data-state="waiting"] {
+  color: var(--learn-muted);
 }

@@ -86,7 +86,13 @@ export async function claimStep(
             "lease_until" = (now() AT TIME ZONE 'UTC') + make_interval(secs => $5::int), "updated_at" = ${SQL_NOW}
       WHERE "user_id" = $1::uuid AND "request_id" = $2::uuid AND "idx" = $3::int AND "attempts" < $6::int
         AND ("state" IN ('queued', 'failed')
-             OR ("state" = 'running' AND "lease_until" < (now() AT TIME ZONE 'UTC')))`,
+             OR ("state" = 'running' AND "lease_until" < (now() AT TIME ZONE 'UTC')))
+        -- 요청이 열려 있을 때만 · 요청 행을 나눠 잠근다 — 새 예약의 «그만두기»(요청 행을 잠근다)와 줄을 선다:
+        -- 그만두기가 먼저면 여기서 기다렸다가 열림이 아니어서 못 잡고, 임대가 먼저면 예약이 새 임대를 보고 409 다
+        -- (codex 다섯째 재검토 — 막는 것 1)
+        AND EXISTS (SELECT 1 FROM "textbook_request" r
+                     WHERE r."user_id" = $1::uuid AND r."request_id" = $2::uuid AND r."state" = 'open'
+                       FOR SHARE)`,
     [
       step.userId,
       step.requestId,
@@ -97,6 +103,23 @@ export async function claimStep(
     ],
   );
   return claimed === 1 ? token : null;
+}
+
+/**
+ * 걸음의 결과(성공 · 실패)를 적기 전에 — 요청 행을 나눠 잠그고 그만둔 요청이 아닌지 본다. 그만둔 요청의 늦은 결과는
+ * 버린다. 잠금이 새 예약의 그만두기와 줄을 세운다(codex 다섯째 재검토 — 고칠 것 · 여섯째 — 고칠 것 1)
+ */
+async function holdUnabandoned(
+  tx: TextbookSql,
+  request: PublishRequestRow,
+): Promise<boolean> {
+  const [held] = await tx.query<{ one: number }>(
+    `SELECT 1 AS "one" FROM "textbook_request"
+      WHERE "user_id" = $1::uuid AND "request_id" = $2::uuid AND "state" <> 'abandoned'
+      FOR SHARE`,
+    [request.userId, request.requestId],
+  );
+  return Boolean(held);
 }
 
 async function finish(
@@ -117,6 +140,7 @@ async function finish(
     );
   const hash = sha256(done.bytes);
   await db.transaction(async (tx) => {
+    if (!(await holdUnabandoned(tx, request))) return;
     await putBlob(tx, hash, done.bytes);
     // 임대 토큰이 맞을 때만 — 임대를 잃은 조판의 결과는 적히지 않는다
     await tx.execute(
@@ -162,7 +186,7 @@ export function manuscriptIssuesOf(error: unknown): TextbookIssue[] {
 }
 
 async function fail(
-  sql: TextbookSql,
+  db: TextbookDb,
   request: PublishRequestRow,
   step: StepRow,
   token: string,
@@ -172,24 +196,27 @@ async function fail(
     error instanceof Error ? error.message : String(error)
   ).slice(0, 2000);
   const issues = manuscriptIssuesOf(error);
-  await sql.execute(
-    `UPDATE "textbook_publish_step" SET "state" = 'failed', "result" = $5::jsonb, "updated_at" = ${SQL_NOW}
+  await db.transaction(async (sql) => {
+    if (!(await holdUnabandoned(sql, request))) return;
+    await sql.execute(
+      `UPDATE "textbook_publish_step" SET "state" = 'failed', "result" = $5::jsonb, "updated_at" = ${SQL_NOW}
       WHERE "user_id" = $1::uuid AND "request_id" = $2::uuid AND "idx" = $3::int
         AND "state" = 'running' AND "lease_token" = $4::uuid`,
-    [
-      request.userId,
-      request.requestId,
-      step.idx,
-      token,
-      JSON.stringify({
-        ...(step.result?.referencePhase
-          ? { referencePhase: step.result.referencePhase }
-          : {}),
-        error: message,
-        ...(issues.length ? { issues } : {}),
-      }),
-    ],
-  );
+      [
+        request.userId,
+        request.requestId,
+        step.idx,
+        token,
+        JSON.stringify({
+          ...(step.result?.referencePhase
+            ? { referencePhase: step.result.referencePhase }
+            : {}),
+          error: message,
+          ...(issues.length ? { issues } : {}),
+        }),
+      ],
+    );
+  });
 }
 
 export async function runNextStep(

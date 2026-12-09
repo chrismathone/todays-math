@@ -228,6 +228,8 @@ function api(overrides: Partial<TextbookStudioApi> = {}): TextbookStudioApi {
     stepPublish: unused,
     finalize: unused,
     readJob: unused,
+    // PDF 만들기는 예약 전에 열린 요청을 묻는다 — 기본은 «없음»
+    readOpenJob: vi.fn(async () => null),
     readExport: unused,
     importPackage: unused,
     ...overrides,
@@ -599,6 +601,63 @@ describe("T04 — 발행 확정 뒤의 다시 읽기", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "확정" }));
   }
+
+  it("세부 편집의 «예약»도 본 열린 요청을 싣고, 409 면 그 요청을 이어 쓴다 (codex 넷째 재검토 5)", async () => {
+    const reserve = vi.fn(async () => {
+      throw new TextbookRequestError(
+        "다른 창에서 이 교재의 PDF를 만들고 있습니다.",
+        409,
+        { openRequestId: "job-x" },
+      );
+    });
+    const readOpenJob = vi
+      .fn()
+      .mockResolvedValueOnce(null)
+      .mockResolvedValue({ ...job, jobId: "job-x", status: "running" });
+    const readJob = vi.fn(async (_edition: string, jobId: string) => ({
+      ...job,
+      jobId,
+      status: "ready" as const,
+    }));
+    const client = api({
+      reserve: reserve as unknown as TextbookStudioApi["reserve"],
+      readOpenJob,
+      readJob: readJob as unknown as TextbookStudioApi["readJob"],
+    });
+    await openStudio(client);
+    fireEvent.click(screen.getByRole("button", { name: "발행" }));
+    fireEvent.click(screen.getByRole("button", { name: "예약" }));
+    await waitFor(() =>
+      expect(readJob).toHaveBeenCalledWith(expect.any(String), "job-x"),
+    );
+    expect(reserve).toHaveBeenCalledOnce();
+    expect((reserve.mock.calls[0] as unknown[])[3]).toBeNull();
+  });
+
+  it("세부 편집의 «예약»은 살아 있는 열린 요청이 있으면 새로 예약하지 않고 이어 쓴다", async () => {
+    const reserve = vi.fn();
+    const readJob = vi.fn(async (_edition: string, jobId: string) => ({
+      ...job,
+      jobId,
+      status: "ready" as const,
+    }));
+    const client = api({
+      reserve: reserve as unknown as TextbookStudioApi["reserve"],
+      readOpenJob: vi.fn(async () => ({
+        ...job,
+        jobId: "job-open",
+        status: "running" as const,
+      })),
+      readJob: readJob as unknown as TextbookStudioApi["readJob"],
+    });
+    await openStudio(client);
+    fireEvent.click(screen.getByRole("button", { name: "발행" }));
+    fireEvent.click(screen.getByRole("button", { name: "예약" }));
+    await waitFor(() =>
+      expect(readJob).toHaveBeenCalledWith(expect.any(String), "job-open"),
+    );
+    expect(reserve).not.toHaveBeenCalled();
+  });
 
   it("확정이 성공하면 다시 읽기 전에 잠그고, 읽기가 실패하면 읽기만 다시 시도한다", async () => {
     const openEdition = vi
@@ -1494,7 +1553,7 @@ describe("만든 교재 목록 — 같은 제목을 가르는 한 줄 (2026-12-0
     },
   };
 
-  it("범위 · 구성 · 쪽수 · 만든 사람 · 만든 때를 칸으로 보여 주고 분량 · 상태는 없다", async () => {
+  it("범위 · 구성 · 쪽수 · 만든 사람 · 만든 때를 칸으로 보여 주고 분량은 없다 · 상태 열은 2026-12-09 H1 로 섰다", async () => {
     render(
       <TextbookStudioView
         api={api({ listBooks: vi.fn(async () => [listed]) })}
@@ -1513,8 +1572,8 @@ describe("만든 교재 목록 — 같은 제목을 가르는 한 줄 (2026-12-0
     expect(row).not.toHaveTextContent("101구획");
     expect(row).not.toHaveTextContent("초안");
     expect(
-      within(table).queryByRole("columnheader", { name: "상태" }),
-    ).toBeNull();
+      within(table).getByRole("columnheader", { name: "상태" }),
+    ).toBeVisible();
     expect(
       within(table).queryByRole("columnheader", { name: "분량" }),
     ).toBeNull();

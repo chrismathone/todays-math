@@ -23,6 +23,7 @@ import {
   createBook,
   createEdition,
   listBooks,
+  listPublishingBooks,
   updateBook,
 } from "@/lib/textbook/server/books";
 import {
@@ -30,6 +31,15 @@ import {
   saveStructure,
 } from "@/lib/textbook/server/editions";
 import { TextbookError } from "@/lib/textbook/server/errors";
+import {
+  textbookBookListSchema,
+  textbookEditionDetailSchema,
+} from "@/contracts/textbook.contract";
+import { readOpenPublishJob } from "@/lib/textbook/publish/job";
+import {
+  oldTextbookBookListSchema,
+  oldTextbookEditionDetailSchema,
+} from "../fixtures/textbookContractBeforeH1";
 import {
   deleteSection,
   getSection,
@@ -41,6 +51,7 @@ import {
   type Db,
   type World,
   draftWithContent,
+  fakeHash,
   finalizePublish,
   insertAsset,
   insertConcept,
@@ -1159,6 +1170,191 @@ describe("구획 — 구획마다 CAS, 자리는 블록 순서가 정한다", ()
       ),
     );
     expect(error).toMatchObject({ status: 409, code: "CONFLICT" });
+  });
+});
+
+/** 목록의 «조판 중» — 초안 판본에 끝나지 않은 발행 요청이 있는 책(2026-12-09 교재 제작 탭 H1 상태 열) */
+async function openRequest(
+  userId: string,
+  editionId: string,
+  operation = "publish",
+  state = "open",
+) {
+  const requestId = randomUUID();
+  await pg.query(
+    `INSERT INTO "textbook_request" ("user_id", "request_id", "operation", "edition_id", "state", "base_revision", "body_hash", "updated_at")
+     VALUES ($1, $2, $3, $4, $5, $6, $7, now())`,
+    [
+      userId,
+      requestId,
+      operation,
+      editionId,
+      state,
+      await revisionOf(pg, editionId),
+      fakeHash(requestId),
+    ],
+  );
+  return requestId;
+}
+
+/** 조판 중 — 목록 응답 밖의 읽기(교재 행 모양은 H1 이전 그대로, codex 재검토 2) */
+async function publishingOf(actor: TextbookActor, bookId: string) {
+  return (await listPublishingBooks(db, actor)).includes(bookId);
+}
+
+describe("목록 — 조판 중", () => {
+  it("주인의 초안에 열린 발행 요청이 있으면 publishing 이다 — 끝나면 아니다", async () => {
+    const draft = await draftWithContent(
+      pg,
+      { ...world, userA: owner.id },
+      owner.id,
+    );
+    expect(await publishingOf(owner, draft.bookId)).toBe(false);
+    const plan = await reservePublish(pg, draft);
+    expect(await publishingOf(owner, draft.bookId)).toBe(true);
+    await runSteps(pg, draft, plan);
+    await finalizePublish(pg, draft, plan);
+    expect(await publishingOf(owner, draft.bookId)).toBe(false);
+  });
+
+  it("그만둔 발행 요청 · 다른 작업의 열린 요청은 세지 않는다", async () => {
+    const { bookId, editionId } = await newBook();
+    await openRequest(owner.id, editionId, "publish", "abandoned");
+    await openRequest(owner.id, editionId, "textbook-quick-create", "open");
+    expect(await publishingOf(owner, bookId)).toBe(false);
+  });
+
+  it("공유한 책의 새 초안이 조판 중이어도 동료 · 다른 지점에는 알리지 않는다 (소유 범위 안에서만)", async () => {
+    const book = await publishedBook(true);
+    const { edition } = await createEdition(
+      db,
+      owner,
+      book.bookId,
+      requestKey(owner, "edition-create"),
+      { label: "2판" },
+    );
+    await openRequest(owner.id, edition.edition.editionId);
+    expect(await publishingOf(owner, book.bookId)).toBe(true);
+    expect(await publishingOf(colleague, book.bookId)).toBe(false);
+    expect(
+      (await listBooks(db, outsider)).some((entry) => entry.id === book.bookId),
+    ).toBe(false);
+  });
+});
+
+describe("목록 — 조판 중이 아닌 열린 요청 (codex 검토 4)", () => {
+  async function failStep(
+    draft: { userId: string },
+    requestId: string,
+    patch: { attempts: number; result: unknown },
+  ) {
+    await pg.query(
+      `UPDATE "textbook_publish_step" SET "state" = 'failed', "attempts" = $3, "result" = $4::jsonb
+        WHERE "user_id" = $1 AND "request_id" = $2 AND "idx" = 0`,
+      [draft.userId, requestId, patch.attempts, JSON.stringify(patch.result)],
+    );
+  }
+  const newDraft = () =>
+    draftWithContent(pg, { ...world, userA: owner.id }, owner.id);
+
+  it("재시도를 다 쓴 걸음이 있으면 «조판 중»이 아니라 초안이다", async () => {
+    const draft = await newDraft();
+    const plan = await reservePublish(pg, draft);
+    await failStep(draft, plan.requestId, {
+      attempts: 3,
+      result: { error: "조판기 오류" },
+    });
+    expect(await publishingOf(owner, draft.bookId)).toBe(false);
+    expect(await readOpenPublishJob(db, owner, draft.editionId)).toBeNull();
+  });
+
+  it("막는 사유가 남은 걸음이 있으면 초안이다", async () => {
+    const draft = await newDraft();
+    const plan = await reservePublish(pg, draft);
+    await failStep(draft, plan.requestId, {
+      attempts: 1,
+      result: {
+        error: "넘침",
+        issues: [
+          { code: "overflow", severity: "error", message: "넘침", path: [] },
+        ],
+      },
+    });
+    expect(await publishingOf(owner, draft.bookId)).toBe(false);
+    expect(await readOpenPublishJob(db, owner, draft.editionId)).toBeNull();
+  });
+
+  it("예약 뒤 원고가 바뀐 요청은 초안이다", async () => {
+    const draft = await newDraft();
+    await reservePublish(pg, draft);
+    await pg.query(
+      `UPDATE "textbook_edition" SET "revision" = "revision" + 1 WHERE "id" = $1`,
+      [draft.editionId],
+    );
+    expect(await publishingOf(owner, draft.bookId)).toBe(false);
+    expect(await readOpenPublishJob(db, owner, draft.editionId)).toBeNull();
+  });
+});
+
+describe("열린 발행 요청 읽기 — «이어서 만들기» (codex 검토 1)", () => {
+  it("주인의 열린 요청을 번호 · 단계 그대로 돌려주고, 다른 요청을 그만두게 하지 않는다", async () => {
+    const draft = await draftWithContent(
+      pg,
+      { ...world, userA: owner.id },
+      owner.id,
+    );
+    expect(await readOpenPublishJob(db, owner, draft.editionId)).toBeNull();
+    const plan = await reservePublish(pg, draft);
+    const job = await readOpenPublishJob(db, owner, draft.editionId);
+    expect(job).toMatchObject({
+      requestId: plan.requestId,
+      editionId: draft.editionId,
+      status: "reserved",
+    });
+    expect(job!.totalSteps).toBeGreaterThan(0);
+    const states = await pg.query<{ state: string }>(
+      `SELECT "state" FROM "textbook_request" WHERE "request_id" = $1`,
+      [plan.requestId],
+    );
+    expect(states.rows).toEqual([{ state: "open" }]);
+    await runSteps(pg, draft, plan);
+    await finalizePublish(pg, draft, plan);
+    expect(await readOpenPublishJob(db, owner, draft.editionId)).toBeNull();
+  });
+
+  it("주인이 아니면 읽지 못한다", async () => {
+    const { editionId } = await newBook();
+    const error = await refusal(readOpenPublishJob(db, colleague, editionId));
+    expect([403, 404]).toContain(error.status);
+  });
+});
+
+describe("옛 화면 호환 (codex 재검토 2)", () => {
+  const wire = (value: unknown): unknown => JSON.parse(JSON.stringify(value));
+  it("조판 중인 교재가 있어도 새 목록 · 판본 응답을 f1f06135e^ 파서가 그대로 읽는다", async () => {
+    // 정식 생성 경로의 교재(설정이 계약에 맞는다)에 살아 있는 발행 요청을 단다
+    const draft = await newBook();
+    await openRequest(owner.id, draft.editionId);
+    await publishedBook(true);
+    expect(await publishingOf(owner, draft.bookId)).toBe(true);
+    for (const actor of [owner, colleague]) {
+      // 라우트가 내보내는 그대로(지금 계약으로 parse → JSON) — 거르지 않는다, 조판 중인 행까지 전부
+      const body = wire(
+        textbookBookListSchema.parse({ data: await listBooks(db, actor) }),
+      );
+      expect((body as { data: unknown[] }).data.length).toBeGreaterThan(0);
+      expect(
+        oldTextbookBookListSchema.safeParse(body).error?.issues,
+      ).toBeUndefined();
+    }
+    const detail = wire(
+      textbookEditionDetailSchema.parse(
+        await getEditionDetail(db, owner, draft.editionId),
+      ),
+    );
+    expect(
+      oldTextbookEditionDetailSchema.safeParse(detail).error?.issues,
+    ).toBeUndefined();
   });
 });
 

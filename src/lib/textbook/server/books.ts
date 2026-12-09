@@ -34,6 +34,8 @@ import {
   sqlState,
 } from "./sql";
 
+import { livePublishRequestSql } from "../publish/job";
+
 /** 초안이 처음 갖는 렌더러 · 템플릿 판 — 발행 예약 때 실제 조판기의 판으로 다시 적는다 */
 export const DRAFT_RENDERER_VERSION = "injaewon.textbook.renderer.v1";
 export const DRAFT_TEMPLATE_VERSION = "injaewon.textbook.template.v1";
@@ -135,6 +137,25 @@ export async function listBooks(
     [actor.id, actor.branchId],
   );
   return rows.map((row) => toSummary(row, actor));
+}
+
+/**
+ * 내가 조판 중인 교재 — 목록 상태 «조판 중»(2026-12-09 H1). 교재 행 응답에 칸을 더하지 않고 따로 읽는다:
+ * 옛 탭의 strictObject 가 낯선 칸 하나로 목록 전체 · 판본 상세를 거절한다(codex 재검토 2). 주인의 초안만 본다.
+ */
+export async function listPublishingBooks(
+  sql: TextbookSql,
+  actor: TextbookActor,
+): Promise<string[]> {
+  const rows = await sql.query<{ bookId: string }>(
+    `SELECT DISTINCT d."textbook_id" AS "bookId"
+       FROM "textbook_request" r JOIN "textbook_edition" d ON d."id" = r."edition_id"
+       JOIN "textbook" t ON t."id" = d."textbook_id" AND t."user_id" = r."user_id"
+      WHERE r."user_id" = $1::uuid AND ${livePublishRequestSql("r", "d")}
+      ORDER BY 1 LIMIT 1000`,
+    [actor.id],
+  );
+  return rows.map((row) => row.bookId);
 }
 
 export async function bookSummary(
