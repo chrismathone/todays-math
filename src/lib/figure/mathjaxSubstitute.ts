@@ -78,7 +78,10 @@ export function withLabelMetrics(spec: unknown, includeV2 = true): unknown {
         record.mutedColumns !== undefined ||
         record.cellLines !== undefined ||
         record.rowHeight !== undefined ||
-        record.footer !== undefined));
+        record.footer !== undefined ||
+        // 왼쪽 라벨 · 열 묶음 라벨도 수식이면 잰 치수로 자리를 잡는다(2026-12-09, 초3 2-5).
+        record.rowStartLabels !== undefined ||
+        record.columnBraces !== undefined));
   let labels: Set<string>;
   // Composite labels and labels inside narrow shapes require typeset dimensions.
   if (kind === "vesselRow") labels = collectVesselLabels(record);
@@ -214,6 +217,10 @@ function collectTableLabels(value: unknown): Set<string> {
     if (Array.isArray(table.rows)) table.rows.slice(0, 100).forEach(addRow);
     if (Array.isArray(table.rowEndLabels))
       table.rowEndLabels.slice(0, 100).forEach(add);
+    if (Array.isArray(table.rowStartLabels))
+      table.rowStartLabels.slice(0, 100).forEach(add);
+    for (const brace of boundedObjects(table.columnBraces, 20))
+      add(brace.label);
     for (const cell of boundedObjects(table.cellLines, 200))
       addTapeLabel(labels, cell.lines);
   }
