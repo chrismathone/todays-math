@@ -24,6 +24,10 @@
  *   ⑹ 발행 예약 둘                   → 열린 발행 작업은 하나
  *   ⑺ 같은 revision 으로 담기 둘     → 하나만 담긴다
  *   ⑻ 같은 바이트를 두 계정이 올리기 → 바이트는 한 줄, 둘 다 끝맺는다
+ *   ⑼ 만료로 본 뒤 재개한 조판 ↔ 새 예약 → 재개가 임대를 잡았으면 새 예약은 409(그 요청 번호), 앞 요청은 열린 채
+ *   ⑽ 확정 검증 중 15분을 넘김 ↔ 새 예약 → 확정이 이긴다(새 예약은 409)
+ *   ⑾ 그만둔 요청의 늦은 조판 결과   → 걸음이 done 으로 적히지 않는다
+ *   (⑼ ~ ⑾ 은 차례를 문으로 정해 한 번씩 돈다 — codex 다섯째 재검토)
  */
 import { randomUUID } from "node:crypto";
 
@@ -38,6 +42,10 @@ import type {
   QrReadback,
 } from "@/lib/textbook/publish/rendererAdapter";
 import { reservePublish } from "@/lib/textbook/publish/reserve";
+import {
+  PUBLISH_STALE_SECONDS,
+  livePublishRequestSql,
+} from "@/lib/textbook/publish/job";
 import { runNextStep } from "@/lib/textbook/publish/step";
 import { completeUpload, putUploadChunk } from "@/lib/textbook/server/blobs";
 import { createBook, createEdition } from "@/lib/textbook/server/books";
@@ -537,6 +545,226 @@ async function sameBytesTwoOwners(a: TextbookActor, b: TextbookActor) {
   );
 }
 
+/** 열었다 닫는 문 — 한쪽을 원하는 자리에 세워 두고 다른 쪽을 지나가게 한다 */
+function gate() {
+  let open!: () => void;
+  let reached!: () => void;
+  const opened = new Promise<void>((resolve) => (open = resolve));
+  const arrived = new Promise<void>((resolve) => (reached = resolve));
+  return {
+    open,
+    arrived,
+    /** 문 앞에 닿았음을 알리고 열릴 때까지 기다린다 */
+    wait: async () => {
+      reached();
+      await opened;
+    },
+  };
+}
+
+/** 요청과 그 걸음의 활동 시각을 `seconds` 초 전으로 돌린다(시간이 흐른 것처럼) */
+async function age(requestId: string, seconds: number) {
+  await prisma.$transaction([
+    prisma.$executeRawUnsafe(
+      `ALTER TABLE "textbook_request" DISABLE TRIGGER USER`,
+    ),
+    prisma.$executeRawUnsafe(
+      `ALTER TABLE "textbook_publish_step" DISABLE TRIGGER USER`,
+    ),
+    prisma.$executeRawUnsafe(
+      `UPDATE "textbook_request" SET "updated_at" = (now() AT TIME ZONE 'UTC') - make_interval(secs => $2::int)
+        WHERE "request_id" = $1::uuid`,
+      requestId,
+      seconds,
+    ),
+    prisma.$executeRawUnsafe(
+      `UPDATE "textbook_publish_step"
+          SET "updated_at" = (now() AT TIME ZONE 'UTC') - make_interval(secs => $2::int),
+              "lease_until" = CASE WHEN "lease_until" IS NULL THEN NULL
+                                   ELSE (now() AT TIME ZONE 'UTC') - make_interval(secs => $2::int) END
+        WHERE "request_id" = $1::uuid`,
+      requestId,
+      seconds,
+    ),
+    prisma.$executeRawUnsafe(
+      `ALTER TABLE "textbook_request" ENABLE TRIGGER USER`,
+    ),
+    prisma.$executeRawUnsafe(
+      `ALTER TABLE "textbook_publish_step" ENABLE TRIGGER USER`,
+    ),
+  ]);
+}
+
+const requestState = async (requestId: string) =>
+  (
+    await sql<{ state: string }>(
+      `SELECT "state" FROM "textbook_request" WHERE "request_id" = $1::uuid`,
+      requestId,
+    )
+  )[0]?.state;
+
+const isLive = async (requestId: string) =>
+  (
+    await sql(
+      `SELECT 1 FROM "textbook_request" r JOIN "textbook_edition" d ON d."id" = r."edition_id"
+        WHERE r."request_id" = $1::uuid AND ${livePublishRequestSql("r", "d")}`,
+      requestId,
+    )
+  ).length > 0;
+
+const reserveWith = (
+  actor: TextbookActor,
+  editionId: string,
+  revision: number,
+  using: PublishDeps,
+  seenOpenRequestId?: string | null,
+  requestId = randomUUID(),
+) =>
+  reservePublish(
+    db,
+    actor,
+    editionId,
+    { requestId, expectedRevision: revision, seenOpenRequestId },
+    sha256(Buffer.from(requestId)),
+    using,
+  );
+
+const openRequestIdOf = (result: PromiseSettledResult<unknown>) =>
+  result.status === "rejected"
+    ? ((result.reason as { details?: { openRequestId?: string } })?.details
+        ?.openRequestId ?? null)
+    : null;
+
+/** ⑼ B 가 A 를 만료로 본 뒤(사전 점검에서 멈춤) A 가 재개해 임대를 새로 잡는다 */
+async function resumeAfterStaleVersusReserve(actor: TextbookActor) {
+  const made = await draft(actor);
+  const a = randomUUID();
+  await reserveWith(actor, made.editionId, made.revision, deps, null, a);
+  await age(a, PUBLISH_STALE_SECONDS + 60);
+  const revision = (
+    await sql<{ revision: number }>(
+      `SELECT "revision" FROM "textbook_edition" WHERE "id" = $1::uuid`,
+      made.editionId,
+    )
+  )[0]!.revision;
+  const preflight = gate();
+  const render = gate();
+  const reserving = reserveWith(actor, made.editionId, revision, {
+    ...deps,
+    validate: async () => {
+      await preflight.wait();
+      return [];
+    },
+  });
+  await preflight.arrived;
+  const resuming = runNextStep(db, actor, made.editionId, a, {
+    ...deps,
+    renderer: {
+      ...deps.renderer,
+      renderChunk: async (input) => {
+        await render.wait();
+        return deps.renderer.renderChunk(input);
+      },
+    },
+  });
+  // A 가 임대를 잡고 조판에 들어갔다 — 또는(고친 뒤) 임대를 못 잡고 끝났다
+  await Promise.race([render.arrived, resuming]);
+  const liveBefore = await isLive(a);
+  preflight.open();
+  const [reserved] = await Promise.allSettled([reserving]);
+  render.open();
+  await Promise.allSettled([resuming]);
+  const state = await requestState(a);
+  check(
+    "⑼ 재개가 임대를 잡았으면 새 예약은 409(그 번호) · 앞 요청은 열린 채",
+    // 재개는 늘 임대를 잡아야 한다 — 예약은 사전 점검 동안 요청 행을 잠그지 않는다(못 잡았으면 이 차례를 못 잰 것)
+    liveBefore &&
+      !ok(reserved) &&
+      openRequestIdOf(reserved) === a &&
+      state === "open",
+    `재개 뒤 살아 있음 ${liveBefore} · 예약 ${why(reserved)} · A ${state}`,
+  );
+}
+
+/** ⑽ 확정 검증을 붙잡아 둔 사이 시간이 흘러 15분 기준을 넘긴다 */
+async function finalizeVersusStaleReserve(actor: TextbookActor) {
+  const made = await readyToFinalize(actor);
+  await age(made.requestId, PUBLISH_STALE_SECONDS - 2);
+  const check1 = gate();
+  const finalizing = finalizePublish(
+    db,
+    actor,
+    made.editionId,
+    made.requestId,
+    {
+      ...deps,
+      validate: async () => {
+        await check1.wait();
+        return [];
+      },
+    },
+  );
+  await check1.arrived;
+  await new Promise((resolve) => setTimeout(resolve, 3000));
+  const revision = (
+    await sql<{ revision: number }>(
+      `SELECT "revision" FROM "textbook_edition" WHERE "id" = $1::uuid`,
+      made.editionId,
+    )
+  )[0]!.revision;
+  const [reserved] = await Promise.allSettled([
+    reserveWith(actor, made.editionId, revision, deps),
+  ]);
+  check1.open();
+  const [finalized] = await Promise.allSettled([finalizing]);
+  check(
+    "⑽ 확정 중인 요청은 살아 있다 — 확정이 이기고 새 예약은 409",
+    ok(finalized) &&
+      !ok(reserved) &&
+      openRequestIdOf(reserved) === made.requestId,
+    `확정 ${why(finalized)} · 예약 ${why(reserved)}`,
+  );
+}
+
+/** ⑾ A 의 조판을 붙잡아 둔 사이 B 가 A 를 보고 새로 예약(A 를 그만두게)한다 — A 의 늦은 결과 */
+async function lateStepOfAbandoned(actor: TextbookActor) {
+  const made = await draft(actor);
+  const a = randomUUID();
+  await reserveWith(actor, made.editionId, made.revision, deps, null, a);
+  const render = gate();
+  const running = runNextStep(db, actor, made.editionId, a, {
+    ...deps,
+    renderer: {
+      ...deps.renderer,
+      renderChunk: async (input) => {
+        await render.wait();
+        return deps.renderer.renderChunk(input);
+      },
+    },
+  });
+  await render.arrived;
+  const revision = (
+    await sql<{ revision: number }>(
+      `SELECT "revision" FROM "textbook_edition" WHERE "id" = $1::uuid`,
+      made.editionId,
+    )
+  )[0]!.revision;
+  const [reserved] = await Promise.allSettled([
+    reserveWith(actor, made.editionId, revision, deps, a),
+  ]);
+  render.open();
+  await Promise.allSettled([running]);
+  const [{ done }] = await sql<{ done: number }>(
+    `SELECT count(*)::int AS done FROM "textbook_publish_step" WHERE "request_id" = $1::uuid AND "state" = 'done'`,
+    a,
+  );
+  check(
+    "⑾ 그만둔 요청의 늦은 조판 결과는 적히지 않는다",
+    ok(reserved) && (await requestState(a)) === "abandoned" && done === 0,
+    `예약 ${why(reserved)} · A ${await requestState(a)} · A 의 done 걸음 ${done}`,
+  );
+}
+
 async function main() {
   const [{ version }] = await sql<{ version: string }>(`SELECT version()`);
   console.log(version.split(",")[0]);
@@ -547,6 +775,16 @@ async function main() {
     throw new Error("교재 표가 없다 — 이 DB 에 마이그레이션을 먼저 적용한다");
   const owner = await teacher();
   const other = await teacher();
+
+  await resumeAfterStaleVersusReserve(owner);
+  await finalizeVersusStaleReserve(owner);
+  await lateStepOfAbandoned(owner);
+  if (process.env.TEXTBOOK_CONCURRENCY_ONLY_GATED) {
+    for (const failure of failures) console.error(`  ${failure}`);
+    if (failures.length) process.exitCode = 1;
+    else console.log("⑼ ~ ⑾ — 깨진 불변식 0건.");
+    return;
+  }
 
   const winners: Record<string, number> = {};
   for (let round = 0; round < ROUNDS; round++) {
@@ -574,7 +812,7 @@ async function main() {
       console.error(`  ${failure}`);
     process.exitCode = 1;
   } else {
-    console.log("경합 8갈래 — 깨진 불변식 0건.");
+    console.log("경합 11갈래 — 깨진 불변식 0건.");
   }
 }
 

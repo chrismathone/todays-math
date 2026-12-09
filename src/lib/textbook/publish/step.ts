@@ -86,7 +86,13 @@ export async function claimStep(
             "lease_until" = (now() AT TIME ZONE 'UTC') + make_interval(secs => $5::int), "updated_at" = ${SQL_NOW}
       WHERE "user_id" = $1::uuid AND "request_id" = $2::uuid AND "idx" = $3::int AND "attempts" < $6::int
         AND ("state" IN ('queued', 'failed')
-             OR ("state" = 'running' AND "lease_until" < (now() AT TIME ZONE 'UTC')))`,
+             OR ("state" = 'running' AND "lease_until" < (now() AT TIME ZONE 'UTC')))
+        -- 요청이 열려 있을 때만 · 요청 행을 나눠 잠근다 — 새 예약의 «그만두기»(요청 행을 잠근다)와 줄을 선다:
+        -- 그만두기가 먼저면 여기서 기다렸다가 열림이 아니어서 못 잡고, 임대가 먼저면 예약이 새 임대를 보고 409 다
+        -- (codex 다섯째 재검토 — 막는 것 1)
+        AND EXISTS (SELECT 1 FROM "textbook_request" r
+                     WHERE r."user_id" = $1::uuid AND r."request_id" = $2::uuid AND r."state" = 'open'
+                       FOR SHARE)`,
     [
       step.userId,
       step.requestId,
@@ -117,6 +123,14 @@ async function finish(
     );
   const hash = sha256(done.bytes);
   await db.transaction(async (tx) => {
+    // 그만둔 요청의 늦은 결과는 버린다 — 요청 행을 나눠 잠가 그만두기와 줄을 세운다(codex 다섯째 재검토 — 고칠 것)
+    const [open] = await tx.query<{ one: number }>(
+      `SELECT 1 AS "one" FROM "textbook_request"
+        WHERE "user_id" = $1::uuid AND "request_id" = $2::uuid AND "state" <> 'abandoned'
+        FOR SHARE`,
+      [request.userId, request.requestId],
+    );
+    if (!open) return;
     await putBlob(tx, hash, done.bytes);
     // 임대 토큰이 맞을 때만 — 임대를 잃은 조판의 결과는 적히지 않는다
     await tx.execute(

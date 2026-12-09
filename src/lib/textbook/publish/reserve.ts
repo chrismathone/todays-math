@@ -146,6 +146,9 @@ async function reserveQrTargets(
   );
 }
 
+const LIVE_ELSEWHERE =
+  "다른 창에서 이 교재의 PDF를 만들고 있습니다. 새로 고치면 그 조판이 이어집니다.";
+
 export async function reservePublish(
   db: TextbookDb,
   actor: TextbookActor,
@@ -204,10 +207,7 @@ export async function reservePublish(
       [editionId],
     );
     if (live && live.requestId !== input.seenOpenRequestId)
-      throw conflict(
-        "다른 창에서 이 교재의 PDF를 만들고 있습니다. 새로 고치면 그 조판이 이어집니다.",
-        { openRequestId: live.requestId },
-      );
+      throw conflict(LIVE_ELSEWHERE, { openRequestId: live.requestId });
 
     if (access.revision !== input.expectedRevision)
       throw revisionMismatch("판본", access.revision);
@@ -252,6 +252,26 @@ export async function reservePublish(
         "발행을 막는 사유가 있습니다.",
         { issues },
       );
+
+    // 그만두기 직전에 다시 본다 — 위의 판정과 여기 사이(사전 점검)에 앞 요청이 재개해 임대를 잡았거나 확정을
+    // 시작했을 수 있다. 열린 요청 행을 먼저 잠근다: 임대 잡기 · 확정 시작 · 걸음 저장은 같은 행을 잠그므로 줄을 서고,
+    // 잠근 뒤의 새 문장은 그들이 남긴 것을 본다(codex 다섯째 재검토 — 막는 것 1)
+    await tx.query(
+      `SELECT "request_id" FROM "textbook_request"
+        WHERE "edition_id" = $1::uuid AND "operation" = 'publish' AND "state" = 'open'
+        FOR UPDATE`,
+      [editionId],
+    );
+    const [stillLive] = await tx.query<{ requestId: string }>(
+      `SELECT r."request_id" AS "requestId"
+         FROM "textbook_request" r JOIN "textbook_edition" d ON d."id" = r."edition_id"
+        WHERE r."edition_id" = $1::uuid AND ${livePublishRequestSql("r", "d")}
+          AND r."request_id" IS DISTINCT FROM $2::uuid
+        ORDER BY r."updated_at" DESC LIMIT 1`,
+      [editionId, input.seenOpenRequestId ?? null],
+    );
+    if (stillLive)
+      throw conflict(LIVE_ELSEWHERE, { openRequestId: stillLive.requestId });
 
     // 열려 있던 발행 작업은 그만둔다 — 그 작업이 예약한 QR 은 남고, 이번 예약이 그대로 쓴다
     await tx.execute(

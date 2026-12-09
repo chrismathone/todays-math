@@ -24,7 +24,7 @@ import type {
   RenderedChunk,
 } from "@/lib/textbook/publish/rendererAdapter";
 import { planChunks, reservePublish } from "@/lib/textbook/publish/reserve";
-import { runNextStep } from "@/lib/textbook/publish/step";
+import { claimStep, runNextStep } from "@/lib/textbook/publish/step";
 import {
   PUBLISH_STALE_SECONDS,
   readOpenPublishJob,
@@ -681,6 +681,91 @@ describe("사전 검사 · 예약", () => {
         );
       }
     }
+
+    it("그만둔 요청의 늦은 조판 결과는 적히지 않는다 (codex 다섯째 재검토 — 고칠 것)", async () => {
+      const target = await draft();
+      const h = harness();
+      const a = randomUUID();
+      await reserve(target, h, a);
+      const revision = (await editionRow(target.editionId)).revision;
+      const render = h.deps.renderer.renderChunk;
+      let replaced: unknown;
+      const late = harness();
+      late.deps = {
+        ...h.deps,
+        renderer: {
+          ...h.deps.renderer,
+          // 조판하는 사이 다른 창이 A 를 보고 새로 예약했다(A 는 그만둔 요청이 된다)
+          renderChunk: async (input) => {
+            replaced = await reserve(
+              { ...target, revision },
+              h,
+              randomUUID(),
+              owner,
+              a,
+            );
+            return render(input);
+          },
+        },
+      };
+      await runNextStep(db, owner, target.editionId, a, late.deps);
+      expect(replaced).toMatchObject({ status: "reserved" });
+      expect(await stateOf(a)).toBe("abandoned");
+      const { rows } = await pg.query<{ state: string; sha256: string | null }>(
+        `SELECT "state", "sha256" FROM "textbook_publish_step" WHERE "request_id" = $1 ORDER BY "idx" LIMIT 1`,
+        [a],
+      );
+      expect(rows[0]).toMatchObject({ state: "running", sha256: null });
+    });
+
+    it("그만둔 요청의 걸음은 임대를 잡지 못한다 (codex 다섯째 재검토 — 막는 것 1)", async () => {
+      const target = await draft();
+      const h = harness();
+      const a = randomUUID();
+      await reserve(target, h, a);
+      const revision = (await editionRow(target.editionId)).revision;
+      await reserve({ ...target, revision }, h, randomUUID(), owner, a);
+      expect(await stateOf(a)).toBe("abandoned");
+      expect(
+        await claimStep(pgliteTextbookDb(pg), {
+          userId: owner.id,
+          requestId: a,
+          idx: 0,
+        }),
+      ).toBeNull();
+    });
+
+    it("확정을 시작한 요청은 살아 있다 — 검증이 길어도 새 예약이 끊지 못한다 (codex 다섯째 재검토 — 막는 것 2)", async () => {
+      const target = await draft();
+      const h = harness();
+      const a = randomUUID();
+      await reserve(target, h, a);
+      expect((await runAll(target.editionId, a, h)).status).toBe("ready");
+      // 확정 직전에 15분이 지났다
+      await age(a, PUBLISH_STALE_SECONDS + 60);
+      let raced: TextbookError | null = null;
+      const slow = harness();
+      slow.deps = {
+        ...h.deps,
+        // 확정의 검증 중에 옛 화면이 새로 예약한다
+        validate: async () => {
+          const revision = (await editionRow(target.editionId)).revision;
+          raced = await refusal(reserve({ ...target, revision }, h));
+          return [];
+        },
+      };
+      const done = await finalizePublish(
+        db,
+        owner,
+        target.editionId,
+        a,
+        slow.deps,
+      );
+      expect(done.status).toBe("published");
+      expect(raced).not.toBeNull();
+      expect(raced!.status).toBe(409);
+      expect(raced!.details).toMatchObject({ openRequestId: a });
+    });
 
     it("마지막 갱신 · 단계 임대가 기준보다 오래 멈춘 요청은 살아 있지 않다 — 옛 화면의 예약도 그만두게 하고 새로 예약한다", async () => {
       const target = await draft();

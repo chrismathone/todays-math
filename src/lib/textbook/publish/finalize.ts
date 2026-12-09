@@ -184,6 +184,15 @@ export async function finalizePublish(
   if (request.state === "done") return publishJob(db, request, true);
   if (request.state !== "open")
     throw conflict("그만둔 발행 작업입니다. 발행을 다시 시작해 주세요.");
+  // 확정을 시작했다고 적는다 — 검증이 길어도 이 요청은 «살아 있음»(15분 기준)에 든다. 요청 행을 잠그는 문장이라
+  // 새 예약의 그만두기와 줄을 선다: 그만두기가 먼저면 0행이고 여기서 멈춘다(codex 다섯째 재검토 — 막는 것 2)
+  const touched = await db.execute(
+    `UPDATE "textbook_request" SET "updated_at" = ${SQL_NOW}
+      WHERE "user_id" = $1::uuid AND "request_id" = $2::uuid AND "state" = 'open'`,
+    [actor.id, requestId],
+  );
+  if (touched !== 1)
+    throw conflict("그만둔 발행 작업입니다. 발행을 다시 시작해 주세요.");
 
   // ── 트랜잭션 밖의 확인 — 느린 것(자산 바이트 검증)은 잠금 없이 한다. 확정 안에서 revision 을 다시 본다
   const steps = await loadSteps(db, actor.id, requestId);
