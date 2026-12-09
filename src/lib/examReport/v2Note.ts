@@ -16,9 +16,12 @@ export const V2_NOTE_MAX_LINES = 4;
 /** 칸 안쪽 폭(em) — 180mm − 안쪽 여백 7.2mm − 테두리를 10pt 로 나눈 실측값 48.81 에서 4% 를 덜었다. */
 export const V2_NOTE_LINE_EM = 48.81 * 0.96;
 export const V2_NOTE_TOO_LONG = "한마디를 4줄 안으로 줄여 주세요.";
-export const V2_NOTE_PICTOGRAPH = "한마디에는 컬러 이모지를 쓸 수 없습니다.";
+/** 막힌 글자를 짚는 문구의 머리 — 뒤에 «: 😀» 처럼 막힌 글자가 붙는다(`v2NoteCheck`). */
+export const V2_NOTE_PICTOGRAPH = "한마디에는 컬러 이모지를 쓸 수 없습니다";
 export const V2_NOTE_UNSUPPORTED =
-  "한마디에 지면에 찍을 수 없는 글자가 있습니다.";
+  "한마디에 지면에 찍을 수 없는 글자가 있습니다";
+/** 문구에 짚어 주는 막힌 글자 수 — 더 있으면 «외 N자». */
+export const V2_NOTE_SHOWN_CHARS = 3;
 
 /**
  * 글자 폭(em) — 2026-12-09 `/dev/exam-report-v2` 의 `.v2-note` 안에서 글자마다 50번 이어 잰 값.
@@ -288,15 +291,64 @@ export function v2NoteLines(note: string) {
     .reduce((n, p) => n + noteParagraphLines(p), 0);
 }
 
-/** 한마디를 칸에 실을 수 없는 까닭(문구) — 실을 수 있으면 null. 지면 · 작업실 · 서버가 같이 쓴다. */
-export function v2NoteProblem(note: string) {
+export type V2NoteCheck = {
+  kind: "pictograph" | "unsupported" | "tooLong";
+  /** 막힌 글자(겹친 것은 한 번 · 나온 차례) — 보이지 않는 글자는 «U+200D» 처럼 부호로. 4줄 넘김은 빈 목록. */
+  chars: string[];
+  /** 작업실 화면 · 서버 422 가 같이 쓰는 문구. */
+  message: string;
+};
+
+/** 화면에서 안 보이거나 앞 글자에 붙는 글자 — 제어 · 서식(ZWJ · 방향 표지) · 결합 부호 · 사용자 정의 · 미할당 · 대리 · 공백류. */
+const INVISIBLE = /[\p{Cc}\p{Cf}\p{Co}\p{Cn}\p{Cs}\p{M}\p{Z}]/u;
+/** 그 자체로 그림이 보이는 이모지 글자 — 이것이 든 글자 묶음은 묶음째 보인다(👨‍👩‍👧 · 1️⃣ · 🇰🇷). */
+const VISIBLE_EMOJI =
+  /[\p{Extended_Pictographic}\p{Emoji_Presentation}\p{Regional_Indicator}]/u;
+const codeLabel = (ch: string) =>
+  `U+${ch.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0")}`;
+const graphemes = (text: string): string[] =>
+  typeof Intl !== "undefined" && "Segmenter" in Intl
+    ? Array.from(
+        new Intl.Segmenter("ko", { granularity: "grapheme" }).segment(text),
+        (part) => part.segment,
+      )
+    : [...text];
+
+/** 한마디를 칸에 실을 수 없는 까닭과 막힌 글자 — 실을 수 있으면 null. 지면 · 작업실 · 서버가 같이 쓴다. */
+export function v2NoteCheck(note: string): V2NoteCheck | null {
   const text = normalizeExamReportNote(note);
-  for (const ch of text) {
-    if (ch === "\n" || ch === "\t") continue;
-    if (isPictograph(ch)) return V2_NOTE_PICTOGRAPH;
-    if (!accepted(ch)) return V2_NOTE_UNSUPPORTED;
+  let kind: "pictograph" | "unsupported" | null = null;
+  const chars: string[] = [];
+  for (const cluster of graphemes(text)) {
+    const blocked = [...cluster].filter(
+      (ch) => ch !== "\n" && ch !== "\t" && !accepted(ch),
+    );
+    if (blocked.length === 0) continue;
+    const pictograph = blocked.some(isPictograph);
+    // 까닭은 처음 막힌 글자의 것 하나 — 그 까닭의 글자만 모은다(고치면 다음 까닭이 보인다).
+    kind ??= pictograph ? "pictograph" : "unsupported";
+    if ((kind === "pictograph") !== pictograph) continue;
+    const shown = VISIBLE_EMOJI.test(cluster)
+      ? [cluster]
+      : blocked.map((ch) => (INVISIBLE.test(ch) ? codeLabel(ch) : ch));
+    for (const label of shown) if (!chars.includes(label)) chars.push(label);
   }
-  return v2NoteLines(text) > V2_NOTE_MAX_LINES ? V2_NOTE_TOO_LONG : null;
+  if (kind) {
+    const head = chars.slice(0, V2_NOTE_SHOWN_CHARS).join(" · ");
+    const rest = chars.length - V2_NOTE_SHOWN_CHARS;
+    const list = rest > 0 ? `${head} 외 ${rest}자` : head;
+    const prefix =
+      kind === "pictograph" ? V2_NOTE_PICTOGRAPH : V2_NOTE_UNSUPPORTED;
+    return { kind, chars, message: `${prefix}: ${list}` };
+  }
+  return v2NoteLines(text) > V2_NOTE_MAX_LINES
+    ? { kind: "tooLong", chars: [], message: V2_NOTE_TOO_LONG }
+    : null;
+}
+
+/** 한마디를 칸에 실을 수 없는 까닭(문구) — 실을 수 있으면 null. */
+export function v2NoteProblem(note: string) {
+  return v2NoteCheck(note)?.message ?? null;
 }
 
 /** 한마디가 4줄 칸 안에 드나(받지 않는 글자가 없고). */

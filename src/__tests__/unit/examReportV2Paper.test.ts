@@ -35,6 +35,7 @@ import {
   noteParagraphLines,
   normalizeExamReportNote,
   v2NoteFits,
+  v2NoteCheck,
   v2NoteProblem,
   v2NoteLines,
 } from "@/lib/examReport/v2Note";
@@ -378,7 +379,7 @@ describe("성적표 v2 — 한마디는 1쪽 고정 칸(원장님 2026-12-09)", 
       "🌡",
       "⭐",
     ])
-      expect(v2NoteProblem(t), t).toBe(V2_NOTE_PICTOGRAPH);
+      expect(v2NoteCheck(t)?.kind, t).toBe("pictograph");
     // 실은 글꼴(Pretendard ∪ Report Symbols)에 글리프가 없는 글자 — 운영 PDF 에서 □ 로 찍힌다. 한자 · ㉠ 도 여기다.
     for (const t of [
       "﷽",
@@ -394,7 +395,7 @@ describe("성적표 v2 — 한마디는 1쪽 고정 칸(원장님 2026-12-09)", 
       "\u200E",
       "\uFE0E",
     ])
-      expect(v2NoteProblem(t), t).toBe(V2_NOTE_UNSUPPORTED);
+      expect(v2NoteCheck(t)?.kind, t).toBe("unsupported");
     // 흔한 글 기호 · 가나 · 그리스 · 키릴 · 수학 기호는 받는다.
     for (const t of [
       "© ® ™ ↔ → ※",
@@ -412,6 +413,42 @@ describe("성적표 v2 — 한마디는 1쪽 고정 칸(원장님 2026-12-09)", 
       expect(noteCharEm(ch), ch).toBe(1.5);
     }
     expect(v2NoteProblem(`${FULL} ${"가".repeat(54)}`)).toBe(V2_NOTE_TOO_LONG);
+  });
+
+  it("막힌 글자를 문구에 짚는다 — 겹친 것은 한 번 · 앞 3개 + «외 N자» · 보이지 않는 글자는 U+ 부호", () => {
+    expect(v2NoteProblem("잘했어요 漢字")).toBe(
+      `${V2_NOTE_UNSUPPORTED}: 漢 · 字`,
+    );
+    expect(v2NoteProblem("잘했어요 😀")).toBe(`${V2_NOTE_PICTOGRAPH}: 😀`);
+    // 같은 글자 반복은 한 번만.
+    expect(v2NoteCheck("漢 漢 漢 字 漢")?.chars).toEqual(["漢", "字"]);
+    expect(v2NoteProblem("😀😀👍😀")).toBe(`${V2_NOTE_PICTOGRAPH}: 😀 · 👍`);
+    // 많으면 앞 3개 + 외 N자.
+    expect(v2NoteProblem("一二三四五 一")).toBe(
+      `${V2_NOTE_UNSUPPORTED}: 一 · 二 · 三 외 2자`,
+    );
+    // ZWJ · 방향 표지 · 제어 문자 · 결합 부호는 부호로.
+    expect(v2NoteProblem("잘했\u200D어요")).toBe(
+      `${V2_NOTE_PICTOGRAPH}: U+200D`,
+    );
+    expect(v2NoteProblem("가\u200E나\u0007")).toBe(
+      `${V2_NOTE_UNSUPPORTED}: U+200E · U+0007`,
+    );
+    expect(v2NoteCheck("a\u0301\u0301")?.chars).toEqual(["U+0301"]);
+    // 이모지 ZWJ 연쇄 · 국기는 묶음째 보인다. 키캡은 저장 전 맞춤이 1 뒤의 U+FE0F 를 떼어 «1 + U+20E3» 이 남는다.
+    expect(v2NoteCheck("👨\u200D👩\u200D👧 1\uFE0F\u20E3 🇰🇷")?.chars).toEqual([
+      "👨\u200D👩\u200D👧",
+      "U+20E3",
+      "🇰🇷",
+    ]);
+    // 까닭은 처음 막힌 글자의 것 — 그 까닭의 글자만 짚는다.
+    expect(v2NoteProblem("漢 😀 字")).toBe(`${V2_NOTE_UNSUPPORTED}: 漢 · 字`);
+    // 4줄 넘김 문구는 그대로.
+    expect(v2NoteCheck("하나\n둘\n셋\n넷\n다섯")).toEqual({
+      kind: "tooLong",
+      chars: [],
+      message: "한마디를 4줄 안으로 줄여 주세요.",
+    });
   });
 
   it("받는 기호 바로 뒤의 표시 표지(U+FE0F · U+FE0E)는 떼어 글 기호로 받는다 — 폰 · Mac 이모지 창의 ❤️ ✔️", () => {
