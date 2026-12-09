@@ -2406,10 +2406,13 @@ def _long_division_grid(dividend: str, divisor: str, frame: Mapping[str, Any]) -
             parts.append(_text(x, num_y, char, size=16.8, weight="400"))
             x += step
     int_digits = len(dividend.partition(".")[0])
+    # 끝 빈 칸은 숫자 높이(가로줄에서 띄운다) · 소수점은 앞 숫자 쪽으로 붙여 칸과 숫자 사이만큼 벌린다(리드 2026-12-09).
+    pw, ph = 13.0, 15.0
     if pad_point:
-        parts.append(_text(first_x + (int_digits - 0.5) * step, num_y, ".", size=16.8, weight="400", muted=faint_old))
+        parts.append(_text(first_x + (int_digits - 0.5) * step - 3.5, num_y, ".", size=16.8, weight="400",
+                           muted=faint_old))
     for k in range(n - pad_n, n):
-        parts.append(_rect(cx(k) - bw / 2, num_y - bh / 2 - 1, bw, bh, rx=1.5, sw=1.0))
+        parts.append(_rect(cx(k) - pw / 2, num_y - ph / 2 - 1.5, pw, ph, rx=1.5, sw=1.0))
     below = names.get("below")
     num_bottom = num_y + 9
     if shift:
