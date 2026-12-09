@@ -2468,7 +2468,12 @@ def _cuboid_marked(spec: Mapping[str, Any]) -> str:
             return tuple(q)
 
         for i, sign in dirs:
-            parts.append(_line(view(m3), view(move(m3, i, sign, reach[i])), sw=1.15))
+            # 가려진 면(아랫면 z=0 · 뒷면 y=d · 왼쪽 옆면 x=0) 위의 선은 점선 — 앞면 뒤로 지나는 선이
+            # 실선이면 두 선이 같은 면 위의 선처럼 읽혔다(초5 2-5-3 f2 집필 갈래).
+            other = next(j for j in axes if j != i)
+            hidden = a3[other] == (d if other == 1 else 0)
+            seg = [view(m3), view(move(m3, i, sign, reach[i]))]
+            parts.append(_dashed_polyline(seg, "3.5 2.5", sw=1.15) if hidden else _line(*seg, sw=1.15))
         (i1, s1), (i2, s2) = dirs
         c1 = move(m3, i1, s1, leg[i1])
         c2 = move(c1, i2, s2, leg[i2])
