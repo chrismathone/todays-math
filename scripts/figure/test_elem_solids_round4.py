@@ -115,6 +115,8 @@ FACES = {"top": "가", "left": "나", "front": "다", "right": "라", "bottom": 
 class NetCuboidMarks(unittest.TestCase):
     def test_face_labels_and_default_dimensions(self):
         svg = draw("netCuboid", w=9, d=2, h=7, faceLabels=FACES)
+        # 마주 보는 면 찾기의 그림 — 크기별 짝 색이 답을 보이지 않게 여섯 면 한 색.
+        self.assertEqual(len({r.get("fill") for r in tags(svg, "rect") if r.get("fill") not in ("none", "#ffffff")}), 1)
         t = [x.text for x in tags(svg, "text")]
         self.assertTrue(set(FACES.values()) <= set(t))
         self.assertTrue({"9 cm", "2 cm", "7 cm"} <= set(t))
