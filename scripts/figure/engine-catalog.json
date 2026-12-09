@@ -538,6 +538,7 @@
         "hops",
         "label_metrics",
         "lines",
+        "links",
         "major",
         "min",
         "numbers",

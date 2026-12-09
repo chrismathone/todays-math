@@ -105,7 +105,7 @@ OPTIONAL: dict[str, frozenset[str]] = {
     # `lines` · `numbers` · `major` · `width` · `label_metrics` — 엔진 3차(2026-12-09, 초5 1-1 «47-19+6»).
     "numberLine": frozenset(
         {"min", "step", "hops", "barTo", "tick", "blanks", "ranges",
-         "lines", "numbers", "major", "width", "label_metrics", "unit"}
+         "lines", "numbers", "major", "width", "label_metrics", "unit", "links"}
     ),
     "tape": frozenset({"unit", "segments"}),
     # `width` · `notes` · 칸의 gap/above/below · 행의 endLabel — 엔진 2차(2026-12-09, 초6 1-1).
@@ -2406,10 +2406,13 @@ def _long_division_grid(dividend: str, divisor: str, frame: Mapping[str, Any]) -
             parts.append(_text(x, num_y, char, size=16.8, weight="400"))
             x += step
     int_digits = len(dividend.partition(".")[0])
+    # 끝 빈 칸은 숫자 높이(가로줄에서 띄운다) · 소수점은 앞 숫자 쪽으로 붙여 칸과 숫자 사이만큼 벌린다(리드 2026-12-09).
+    pw, ph = 13.0, 15.0
     if pad_point:
-        parts.append(_text(first_x + (int_digits - 0.5) * step, num_y, ".", size=16.8, weight="400", muted=faint_old))
+        parts.append(_text(first_x + (int_digits - 0.5) * step - 3.5, num_y, ".", size=16.8, weight="400",
+                           muted=faint_old))
     for k in range(n - pad_n, n):
-        parts.append(_rect(cx(k) - bw / 2, num_y - bh / 2 - 1, bw, bh, rx=1.5, sw=1.0))
+        parts.append(_rect(cx(k) - pw / 2, num_y - ph / 2 - 1.5, pw, ph, rx=1.5, sw=1.0))
     below = names.get("below")
     num_bottom = num_y + 9
     if shift:
@@ -2478,7 +2481,7 @@ def _fmt_tick(v: float) -> str:
     return f"{v:.4f}".rstrip("0").rstrip(".")
 
 
-NL_ROW_KEYS = frozenset({"lines", "numbers", "major", "width", "label_metrics", "unit"})
+NL_ROW_KEYS = frozenset({"lines", "numbers", "major", "width", "label_metrics", "unit", "links"})
 
 
 def _number_line(spec: Mapping[str, Any]) -> str:
@@ -2679,7 +2682,8 @@ def _number_line_rows(spec: Mapping[str, Any]) -> str:
     for r, line in enumerate(lines):
         path = f"lines[{r}]"
         _tape_object(line, path, set(), {"label", "arrows", "braces", "points", "endDots", "min", "max",
-                                         "tick", "major", "numbers", "fit", "tickLabels", "bold", "axisArrow"})
+                                         "tick", "major", "numbers", "fit", "tickLabels", "bold", "axisArrow",
+                                         "upperTick"})
         for key in ("endDots", "fit", "axisArrow"):
             if not isinstance(line.get(key, key == "endDots"), bool):
                 raise ValueError(f"{path}.{key} 는 true 또는 false 여야 합니다")
@@ -2738,9 +2742,31 @@ def _number_line_rows(spec: Mapping[str, Any]) -> str:
             if "label" in brace:
                 _validate_tape_label(brace["label"], f"{spot}.label")
             braces.append((a, b, brace.get("label")))
+        # upperTick(엔진 5차 2026-12-09, 초5 1-4-5): 축 위쪽에만 다른 간격의 눈금 — 그때 tick 눈금은 아래쪽에만.
+        upper = None
+        if "upperTick" in line:
+            upper = _nl_num(line["upperTick"], f"{path}.upperTick")
+            if upper <= 0 or (own["hi"] - own["lo"]) / upper > 100:
+                raise ValueError(f"{path}.upperTick 은 양수이고 눈금은 100개 이하여야 합니다")
         own.update(points=points, tick_labels=tick_labels, bold=bold, end_dots=line.get("endDots", True),
-                   axis_arrow=line.get("axisArrow", False))
+                   axis_arrow=line.get("axisArrow", False), upper_tick=upper)
         rows.append((line.get("label"), arrows, braces, own))
+
+    # links(엔진 5차): 줄 사이 대응 점선 — 위 줄의 한 칸을 아래 줄로 넓혀 그린다(확대 수직선).
+    links = []
+    for i, ln in enumerate(_tape_list(spec.get("links", []), "links", 0, 4)):
+        spot = f"links[{i}]"
+        _tape_object(ln, spot, {"from", "to"}, set())
+        ends = []
+        for key in ("from", "to"):
+            pair = ln[key]
+            if (not isinstance(pair, list) or len(pair) != 2 or type(pair[0]) is not int
+                    or not 0 <= pair[0] < len(rows)):
+                raise ValueError(f"{spot}.{key} 는 [줄 번호, 값] 입니다")
+            ends.append((pair[0], rows[pair[0]][3]["inside"](_nl_num(pair[1], f"{spot}.{key}[1]"), f"{spot}.{key}[1]")))
+        if ends[1][0] != ends[0][0] + 1:
+            raise ValueError(f"{spot} 은 바로 아래 줄로 잇습니다(from 줄 + 1 = to 줄)")
+        links.append(tuple(ends))
 
     fs, pad, arc_h = 13.0, 10.0, 12.0
     def box(label: Any) -> tuple[float, float, list]:
@@ -2783,7 +2809,7 @@ def _number_line_rows(spec: Mapping[str, Any]) -> str:
             arc_top = max(arc_top, 8 + fs + 4) if not above_arcs else arc_top
         y += up
         plans.append((y, arc_top, label, above_arcs, below_arcs, braces, own))
-        y += down + 14
+        y += down + 14 + (26 if any(a[0] == len(plans) - 1 for a, _ in links) else 0)
     height = y - 14 + pad
 
     parts: list[str] = []
@@ -2799,11 +2825,16 @@ def _number_line_rows(spec: Mapping[str, Any]) -> str:
         for a, b in own["bold"]:
             parts.append(_seg((xp(a), axis_y), (xp(b), axis_y), sw=3.4))
         count = int(round((line_hi - line_lo) / line_tick))
+        upper = own["upper_tick"]
         for k in range(count + 1):
             v = line_lo + k * line_tick
             long = abs(v / line_major - round(v / line_major)) < 1e-6  # 긴 눈금은 0 부터의 배수(10, 20, …)
             t = 6.0 if long else 3.5
-            parts.append(_seg((xp(v), axis_y - t), (xp(v), axis_y + t), sw=1.1 if long else 0.8))
+            parts.append(_seg((xp(v), axis_y - (0 if upper else t)), (xp(v), axis_y + t), sw=1.1 if long else 0.8))
+        if upper:
+            for k in range(int(round((line_hi - line_lo) / upper)) + 1):
+                v = line_lo + k * upper
+                parts.append(_seg((xp(v), axis_y - 6.0), (xp(v), axis_y), sw=1.1))
         line_numbers = own["numbers"]
         shown = line_numbers if line_numbers is not None else [
             line_lo + k * step for k in range(int((line_hi - line_lo) / step + 1e-9) + 1)]
@@ -2853,6 +2884,11 @@ def _number_line_rows(spec: Mapping[str, Any]) -> str:
             if lab:
                 block = box(lab)
                 parts.extend(_tape_text_block((xp(a) + xp(b)) / 2, edge - 17 - block[1], block, fs))
+    for (fl, fv), (tl, tv) in links:
+        fy, tyy = plans[fl][0], plans[tl][0]
+        fx = plans[fl][6]["xp_factory"](left, right, xp_global)(fv)
+        tx = plans[tl][6]["xp_factory"](left, right, xp_global)(tv)
+        parts.append(_seg((fx, fy + 8 + fs + 4), (tx, tyy - 8), sw=0.9, dash="4 3"))
     return _svg_raw(width, height, "".join(parts))
 
 def _number_line_ranges(
