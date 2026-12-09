@@ -1025,6 +1025,8 @@ class FigureScene:
     angles: dict[str, AngleMark] = field(default_factory=dict, init=False)
     dimensions: dict[str, DimensionMark] = field(default_factory=dict, init=False)
     labels: dict[str, PointLabel] = field(default_factory=dict, init=False)
+    # 홀로 찍는 점(점 레코드의 `dot: true` — 2026-12-09, 초3 2-3 원의 중심). show_points 와 상관없이 찍는다.
+    dot_points: set[str] = field(default_factory=set, init=False)
     #: 라벨 → (폭em, 밑선 위em, 밑선 아래em).  **TS 가 MathJax 로 잰 값**이다.
     #: 비어 있으면 예전 어림으로 물러선다(파이썬만 직접 부르는 QA 도구용).
     label_metrics: dict[str, tuple[float, float, float]] = field(
@@ -2238,6 +2240,12 @@ class FigureScene:
             if name != point_name and _point_in_box(point.x, point.y, box, 1.5):
                 hard += 1
                 cost += 100.0
+        # 홀로 찍은 점(dot)은 제 이름도 비킨다 — 안 그러면 «가» 가 점에 붙었다(2026-12-09).
+        if point_name in self.dot_points:
+            own = self.points[point_name]
+            if _point_in_box(own.x, own.y, box, self.style.point_radius + 2.5):
+                hard += 1
+                cost += 100.0
         for segment in self.segments.values():
             if self._segment_hits_label(segment, box):
                 hard += 1
@@ -2824,7 +2832,8 @@ class FigureScene:
             if layout.tick_line is not None:
                 bounds.append(layout.label_box)
         for point in self.points.values():
-            r = self.style.point_radius if self.style.show_points else stroke_pad
+            r = (self.style.point_radius if self.style.show_points or point.name in self.dot_points
+                 else stroke_pad)
             bounds.append((point.x - r, point.y - r, point.x + r, point.y + r))
         for angle in self.angles.values():
             vertex = self.points[angle.vertex]
@@ -3022,15 +3031,22 @@ class FigureScene:
                     f'x2="{_fmt(x2 + tx)}" y2="{_fmt(y2 + ty)}" '
                     f'stroke="{escape(style.stroke, quote=True)}" '
                     f'stroke-width="{_fmt(style.mark_width)}" stroke-linecap="round"/>')
+        dot_names = set(self.dot_points)
         if style.show_points:
             referenced = {ref for segment in self.segments.values()
                           for ref in (segment.p1, segment.p2)}
             referenced.update(angle.vertex for angle in self.angles.values())
+            dot_names -= referenced
             for name in sorted(referenced):
                 point = self.points[name]
                 marks.append(
                     f'<circle cx="{_fmt(point.x + tx)}" cy="{_fmt(point.y + ty)}" '
                     f'r="{_fmt(style.point_radius)}" fill="{escape(style.stroke, quote=True)}"/>')
+        for name in sorted(dot_names):
+            point = self.points[name]
+            marks.append(
+                f'<circle cx="{_fmt(point.x + tx)}" cy="{_fmt(point.y + ty)}" '
+                f'r="{_fmt(style.point_radius)}" fill="{escape(style.stroke, quote=True)}"/>')
 
         font_family = escape(style.font_family, quote=True)
         for angle_name in sorted(self.angles):
@@ -3350,6 +3366,17 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
 
     raw_points: list[tuple[str, Any]] = []
     constructed_points: list[tuple[str, Mapping[str, Any], str]] = []
+    dotted: list[str] = []
+    stripped = []
+    for name, item in point_records:
+        if isinstance(item, Mapping) and "dot" in item:
+            if not isinstance(item["dot"], bool):
+                raise FigureSpecError(f"points.{name}.dot must be boolean")
+            if item["dot"]:
+                dotted.append(name)
+            item = {k: v for k, v in item.items() if k != "dot"}
+        stripped.append((name, item))
+    point_records = stripped
     for name, item in point_records:
         if isinstance(item, Sequence) and not isinstance(item, (str, bytes)):
             if len(item) != 2:
@@ -3596,6 +3623,7 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
                     font_size=None if item.get("font_size") is None else _spec_number(
                         item["font_size"], f"labels.{point_name}.font_size"),
                     italic=italic, emphasis=item.get("emphasis"))
+        scene.dot_points = set(dotted)
         scene.validate()
     except FigureSpecError:
         raise

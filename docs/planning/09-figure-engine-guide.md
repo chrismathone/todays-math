@@ -97,6 +97,9 @@ spec = {
 svg = compile_figure_spec(spec).render_svg()
 ```
 
+점 레코드에 `"dot": true` 를 주면 선분 · 각 없이도 그 점을 찍는다(원의 중심 — 2026-12-09, 초3 2-3-3).
+`style.show_points` 와 상관없고, 그 점의 이름표는 점을 비켜 앉는다. 길이 0.2 선분으로 점을 찍던 우회는 쓰지 않는다.
+
 **계층 B — 프리미티브 직접 조립**
 FigureSpec v2에 **없는 것**: 곡선(함수 그래프)·입체도형·통계 그래프.
 이때만 `figure_svg`/`figure_solid`로 f-string SVG를 조립한다.
