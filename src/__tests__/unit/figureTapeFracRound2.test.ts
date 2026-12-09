@@ -78,7 +78,9 @@ describe("fracBars sized square", () => {
       labels: [{ cell: 0, label: "$\\frac{1}{5}$" }],
     });
     expect(svg.match(/fill="var\(--tb-figure-fill\)"/g)).toHaveLength(3);
-    expect(svg.match(/fill="var\(--tb-figure-fill-2\)"/g)).toHaveLength(3);
+    // 옅은 채움이 둘이면 1단 · 3단(2026-12-09 — 1단 · 2단은 같은 칠로 보였다).
+    expect(svg.match(/fill="var\(--tb-figure-fill-3\)"/g)).toHaveLength(3);
+    expect(svg).not.toContain("--tb-figure-fill-2)");
     expect(svg).not.toMatch(/#e6e6e6|#c8c8c8|#f4efe6|#111111/i);
     expect(svg).not.toContain("stroke-dasharray");
     expect(svg).toContain("data-mml-node");

@@ -54,6 +54,35 @@ describe("styleConceptFigureSvg — 채움 단계", () => {
     );
   });
 
+  it("옅은 채움이 정확히 둘이면 1단 · 3단으로 벌린다(비 그림의 두 대상)", async () => {
+    // 2026-12-09 초6 1-4-1: 둘을 1단 · 2단(책 18% · 30%)에 두면 귤 · 사과가 같은 칠로 보였다.
+    const boundary = [
+      { seg: ["A", "B"] },
+      { seg: ["B", "C"] },
+      { seg: ["C", "A"] },
+    ];
+    const result = await renderFigureSpec(
+      {
+        version: 2,
+        points: { A: [10, 10], B: [60, 10], C: [60, 50] },
+        regions: {
+          dark: { boundary, fill: "#c8c8c8" },
+          light: { boundary, fill: "#f6f6f6" },
+        },
+      },
+      { strict: true },
+    );
+    if (!result.ok) throw new Error(result.error);
+    const styled = styleConceptFigureSvg(result.svg);
+    expect(styled).toContain(
+      'fill="var(--tb-figure-fill)" stroke="none" data-region="light"',
+    );
+    expect(styled).toContain(
+      'fill="var(--tb-figure-fill-3)" stroke="none" data-region="dark"',
+    );
+    expect(styled).not.toContain("--tb-figure-fill-2)");
+  });
+
   it("엔진의 세 옅은 채움을 밝기순으로 갈라 두 지면에서 허용한다", async () => {
     const boundary = [
       { seg: ["A", "B"] },

@@ -70,12 +70,16 @@ function themeFills(svg: string) {
   }
   // Rank the engine's distinct paints from lightest to darkest. Keep the
   // original variable for a single shade and cap larger palettes at three.
+  // Exactly two paints take the first and third shade: on the first and
+  // second (18% · 30% in the book) the two things a ratio picture compares
+  // read as one paint (2026-12-09, grade 6 1-4-1).
+  const tiers = fills.size === 2 ? [0, 2] : [0, 1, 2];
   return new Map(
     [...fills]
       .sort(([a, aLight], [b, bLight]) => bLight - aLight || a.localeCompare(b))
       .map(([key], index) => [
         key,
-        THEME_FILLS[Math.min(index, THEME_FILLS.length - 1)]!,
+        THEME_FILLS[tiers[Math.min(index, tiers.length - 1)]!]!,
       ]),
   );
 }
