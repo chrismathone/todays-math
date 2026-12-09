@@ -264,10 +264,16 @@ def render_asset_scene(spec: Mapping[str, Any]) -> str:
         anchor = lab.get("anchor", "middle")
         if anchor not in ("start", "middle", "end"):
             raise ValueError(f"labels[{m}].anchor 는 start · middle · end 입니다")
-        parts.append(
-            f'<text x="{_n(_num(lab.get("x"), "x"))}" y="{_n(_num(lab.get("y"), "y"))}" '
-            f'font-size="{_n(fs)}" text-anchor="{anchor}" fill="{INK}">{lab["text"]}</text>'
-        )
+        text = (f'<text x="{_n(_num(lab.get("x"), "x"))}" y="{_n(_num(lab.get("y"), "y"))}" '
+                f'font-size="{_n(fs)}" text-anchor="{anchor}" fill="{INK}">{lab["text"]}</text>')
+        if "rotate" in lab:
+            # 선과 나란한 길이 글(엔진 5차 2026-12-09, 초3 2-3-2 — 굵은 반지름 옆 «25 cm»). 글 자리를 축으로 돈다.
+            a = _num(lab["rotate"], f"labels[{m}].rotate")
+            if not -90 <= a <= 90:
+                raise ValueError(f"labels[{m}].rotate 는 -90~90 도입니다(글이 뒤집히지 않게)")
+            text = (f'<g transform="rotate({_n(a)} {_n(_num(lab.get("x"), "x"))} {_n(_num(lab.get("y"), "y"))})">'
+                    f'{text}</g>')
+        parts.append(text)
 
     return (
         f'<svg viewBox="0 0 {_n(cw)} {_n(ch)}" xmlns="http://www.w3.org/2000/svg">'
