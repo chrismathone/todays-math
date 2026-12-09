@@ -84,6 +84,8 @@ KIND_FIELDS: dict[str, frozenset[str]] = {
 OPTIONAL: dict[str, frozenset[str]] = {
     # `stones` · `grid` · `beside` 배열(판 셋까지) — 엔진 5차 (K) 2026-12-09.
     "dotGrid": frozenset({"ringRows", "loose", "top", "left", "caption", "beside", "stones", "grid"}),
+    # 글 카드 여러 줄 · 글자 크기 · 위 제목 · 오른쪽 표 — 엔진 5차 2026-12-09(초3 2-6-2).
+    "numberCards": frozenset({"perRow", "size", "title", "beside", "besideBelow"}),
     # 자리 맞춤 · 묶어 바꾸기 · 두 장면(엔진 1차 2026-12-09). `align:"place"` 일 때만 —
     # 없으면 옛 그림과 바이트가 같다(`test_elem_place_value.py` GOLDEN).
     # `layout:"free"` · `width` · `below` · `label_metrics` — 엔진 5차 (C) 자유 배치(2026-12-09).
@@ -760,10 +762,69 @@ def _length_mark(
     return measured(x0, y0, x1, y1, off, str(label), fs=fs, t=t)
 
 
+# 엔진 5차(2026-12-09, 초3 2-6-2): 글 카드 여러 줄 · 글자 크기 · 위 제목 · 오른쪽 표. 없으면 옛 바이트 그대로.
+CARDS_GRID_KEYS = frozenset({"perRow", "size", "title", "beside", "besideBelow"})
+
+
+def _number_cards_grid(spec: Mapping[str, Any]) -> str:
+    cards = [str(c) for c in spec["cards"]]
+    if len(cards) > 40:
+        raise ValueError("cards 는 40장까지입니다")
+    per = spec.get("perRow", len(cards))
+    fs = spec.get("size", 13)
+    if type(per) is not int or not 1 <= per <= 12:
+        raise ValueError("perRow 는 한 줄의 카드 수 1~12 입니다")
+    if not isinstance(fs, (int, float)) or isinstance(fs, bool) or not 9 <= fs <= 18:
+        raise ValueError("size 는 글자 크기 9~18 입니다")
+    pad, gap = 8.0, 5.0
+    cw = max(_label_w_max(c, fs) for c in cards) + 10
+    ch = fs + 14
+    parts: list[str] = []
+    top = pad
+    if spec.get("title"):
+        if not isinstance(spec["title"], str) or "$" in spec["title"]:
+            raise ValueError("title 은 글 한 줄입니다 — 수는 $ 없이(조판하지 않는 글자 라벨)")
+        parts.append(_text(pad, pad + 8, spec["title"], size=12, anchor="start", weight="400"))
+        top += 22
+    rows = (len(cards) + per - 1) // per
+    for i, c in enumerate(cards):
+        r, k = divmod(i, per)
+        x, y = pad + k * (cw + gap), top + r * (ch + gap)
+        parts.append(_rect(x, y, cw, ch, rx=3, sw=1.2))
+        parts.append(_text(x + cw / 2, y + ch / 2, c, size=fs, weight="400"))
+    right = pad + per * cw + (per - 1) * gap
+    bottom = top + rows * ch + (rows - 1) * gap
+    if "beside" in spec:
+        table = spec["beside"]
+        if not isinstance(table, Mapping) or table.get("kind") != "table":
+            raise ValueError("beside 는 elem-1 표(kind table) 하나입니다")
+        svg = render_elementary({"version": "elem-1", **table})
+        m = re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', svg)
+        tw, th = float(m.group(1)), float(m.group(2))
+        inner = re.sub(r"^<svg[^>]*>", "", svg)[: -len("</svg>")]
+        below = spec.get("besideBelow", False)
+        if not isinstance(below, bool):
+            raise ValueError("besideBelow 는 true 또는 false 입니다")
+        if below:
+            # 폭이 모자라면 표를 카드 아래 가운데로(6장 한 줄 + 표가 480 을 넘었다 — 초3 2-6-2 f1).
+            parts.append(_shift_body(inner, max(pad, (right + pad - tw) / 2), bottom + 14))
+            right = max(right, pad + tw)
+            bottom += 14 + th
+        else:
+            parts.append(_shift_body(inner, right + 16, top))
+            right += 16 + tw
+            bottom = max(bottom, top + th)
+    if right + pad > 480:
+        raise ValueError(f"카드와 표가 폭 480 을 넘습니다({right + pad:.0f}) — perRow · size 를 줄이십시오")
+    return _svg(right + pad, bottom + pad, "".join(parts))
+
+
 def _number_cards(spec: Mapping[str, Any]) -> str:
     cards = spec["cards"]
     if not isinstance(cards, list) or not cards:
         raise ValueError("cards 는 비어 있지 않은 배열이어야 합니다")
+    if CARDS_GRID_KEYS & set(spec):
+        return _number_cards_grid(spec)
     w, h, gap = 36, 42, 10
     pad = 4
     total = pad * 2 + len(cards) * w + (len(cards) - 1) * gap

@@ -388,7 +388,13 @@
       "required": [
         "cards"
       ],
-      "optional": [],
+      "optional": [
+        "beside",
+        "besideBelow",
+        "perRow",
+        "size",
+        "title"
+      ],
       "help": ""
     },
     "circleParts": {
