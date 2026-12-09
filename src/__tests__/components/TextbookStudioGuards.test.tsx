@@ -572,18 +572,27 @@ describe("B03 — 간편 생성이 끝났을 때", () => {
     await waitFor(() =>
       expect(openEdition).toHaveBeenCalledWith("edition-new"),
     );
-    expect(
-      await screen.findByText(/8문제와 3개 개념을 담았습니다\./),
-    ).toBeVisible();
-    const steps = screen.getByRole("list", { name: "교재 만들기 단계" });
+    // 다른 단계와 같은 판 — 흰 카드 안 · 위 단계 띠 · 알림 띠 · 아래 고정 바(리드 2026-12-09)
+    const frame = await screen.findByRole("region", { name: "교재 만들기" });
+    const notice = await within(frame).findByRole("status");
+    expect(notice).toHaveTextContent(/8문제와 3개 개념을 담았습니다\./);
+    const steps = within(frame).getByRole("list", { name: "교재 만들기 단계" });
     expect(steps.querySelector('[aria-current="step"]')?.textContent).toContain(
       "조판",
     );
-    expect(screen.getByRole("list", { name: "조판 진행" })).toHaveTextContent(
-      "초안 담기",
-    );
-    expect(screen.getByRole("button", { name: "세부 편집" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "PDF 만들기" })).toBeVisible();
+    // 알림 띠는 단계 띠 바로 아래
+    expect(steps.nextElementSibling).toBe(notice);
+    expect(
+      within(frame).getByRole("list", { name: "조판 진행" }),
+    ).toHaveTextContent("초안 담기");
+    // 제목 옆 «목록»은 없다 — 고정 바의 왼쪽(취소/이전 자리)에, 세부 편집 · PDF 만들기는 오른쪽에
+    expect(screen.getAllByRole("button", { name: "목록" })).toHaveLength(1);
+    const bar = within(frame).getByRole("group", { name: "교재 만들기 진행" });
+    expect(
+      within(bar)
+        .getAllByRole("button")
+        .map((button) => button.textContent),
+    ).toEqual(["목록", "세부 편집", "PDF 만들기"]);
 
     // 세부 편집으로 가면 흐름은 끝난다 — 완성 보기로 돌아와도 단계 띠가 없고, PDF 는 거기서 바로 만든다
     fireEvent.click(screen.getByRole("button", { name: "세부 편집" }));
@@ -596,6 +605,19 @@ describe("B03 — 간편 생성이 끝났을 때", () => {
     expect(
       screen.queryByRole("list", { name: "교재 만들기 단계" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("3단계 고정 바의 «목록»은 목록으로 돌아간다 — 초안으로 남는다", async () => {
+    const request = deferred<QuickCreateResult>();
+    await startQuickCreate(api(), request.promise);
+    await act(async () => {
+      request.resolve(result);
+    });
+    const bar = await screen.findByRole("group", { name: "교재 만들기 진행" });
+    fireEvent.click(within(bar).getByRole("button", { name: "목록" }));
+    expect(
+      await screen.findByRole("table", { name: "만든 교재" }),
+    ).toBeVisible();
   });
 });
 

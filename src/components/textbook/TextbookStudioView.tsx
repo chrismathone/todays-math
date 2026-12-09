@@ -80,7 +80,7 @@ import { SolutionsPreview } from "@/components/textbook/SolutionsPreview";
 import { buildSectionPreview } from "@/components/textbook/previewModel";
 import { simpleSectionLabels } from "@/components/textbook/simpleNavigation";
 import styles from "@/components/textbook/textbook.module.css";
-import { AutoCreatePanel, CreateSteps } from "./AutoCreatePanel";
+import { AutoCreatePanel, CreateBar, CreateFrame } from "./AutoCreatePanel";
 import { BookTable } from "./BookTable";
 import {
   httpQuickCreateApi,
@@ -1787,7 +1787,7 @@ export function TextbookStudioView({
             교재 만들기
           </button>
         ) : null}
-        {edition ? (
+        {edition && !(flowStage && simplePreview) ? (
           <button
             type="button"
             className={styles.button}
@@ -1823,7 +1823,9 @@ export function TextbookStudioView({
           </button>
         </p>
       ) : null}
-      {notice ? <p role="status">{notice}</p> : null}
+      {notice && !(edition && flowStage && simplePreview) ? (
+        <p role="status">{notice}</p>
+      ) : null}
       {pendingNav ? (
         // 보기 분기 밖에 둔다 — 완성 보기에서도 세부 편집에서도 같은 자리에 뜬다
         <div
@@ -1961,153 +1963,202 @@ export function TextbookStudioView({
           ) : null}
         </div>
       ) : null}
-      {edition && simplePreview ? (
-        <div className={styles.stack}>
-          {flowStage ? <CreateSteps current={2} /> : null}
-          <div className={styles.simpleHead}>
-            <h2>{edition.title}</h2>
-            <div className={styles.row}>
-              <button
-                type="button"
-                className={styles.button}
-                onClick={() => {
-                  // 세부 편집에서 흐름은 끝난다 — 교재 화면에서 바로 PDF 를 만든다(3단계로 돌아오는 단추 없음)
-                  setFlowStage(null);
-                  setSimplePreview(false);
-                  setMode("student");
-                  setPane("manuscript");
-                  // 띠를 넘기다 보던 구획에서 편집이 열린다 — 저장 안 한 수정이 있으면 이동 가드가 먼저 묻는다.
-                  const seen = visibleSection.current;
-                  if (seen && seen !== draft?.sectionId) selectSection(seen);
-                }}
-              >
-                세부 편집
-              </button>
-              {!locked ? (
+      {edition && simplePreview
+        ? (() => {
+            const actions = (
+              <>
                 <button
                   type="button"
-                  className={styles.primary}
-                  disabled={busy || publishUnknown}
-                  aria-describedby={`pdf-publish-note-${edition.editionId}`}
-                  onClick={() => void makeSimplePdf()}
+                  className={styles.button}
+                  onClick={() => {
+                    // 세부 편집에서 흐름은 끝난다 — 교재 화면에서 바로 PDF 를 만든다(3단계로 돌아오는 단추 없음)
+                    setFlowStage(null);
+                    setSimplePreview(false);
+                    setMode("student");
+                    setPane("manuscript");
+                    // 띠를 넘기다 보던 구획에서 편집이 열린다 — 저장 안 한 수정이 있으면 이동 가드가 먼저 묻는다.
+                    const seen = visibleSection.current;
+                    if (seen && seen !== draft?.sectionId) selectSection(seen);
+                  }}
                 >
-                  {busy ? "PDF를 만들고 있습니다…" : "PDF 만들기"}
+                  세부 편집
                 </button>
-              ) : null}
-              {published ? (
-                <>
-                  {(
-                    [
-                      ["student-pdf", "student", "학생용"],
-                      ["teacher-pdf", "teacher", "교사용"],
-                      ["solutions-pdf", "solutions", "정답과 해설"],
-                      ["answer-pdf", "answers", "기존 답지"],
-                    ] as const
-                  )
-                    .filter(([kind]) => downloadKinds.has(kind))
-                    .map(([kind, view, label]) => (
-                      <a
-                        key={kind}
-                        className={
-                          view === "student" ? styles.primary : styles.button
-                        }
-                        href={`/api/textbook/editions/${edition.editionId}/pdf?kind=${view}`}
-                        download
-                      >
-                        {label} PDF 내려받기
-                      </a>
+                {!locked ? (
+                  <button
+                    type="button"
+                    className={styles.primary}
+                    disabled={busy || publishUnknown}
+                    aria-describedby={`pdf-publish-note-${edition.editionId}`}
+                    onClick={() => void makeSimplePdf()}
+                  >
+                    {busy ? "PDF를 만들고 있습니다…" : "PDF 만들기"}
+                  </button>
+                ) : null}
+                {published ? (
+                  <>
+                    {(
+                      [
+                        ["student-pdf", "student", "학생용"],
+                        ["teacher-pdf", "teacher", "교사용"],
+                        ["solutions-pdf", "solutions", "정답과 해설"],
+                        ["answer-pdf", "answers", "기존 답지"],
+                      ] as const
+                    )
+                      .filter(([kind]) => downloadKinds.has(kind))
+                      .map(([kind, view, label]) => (
+                        <a
+                          key={kind}
+                          className={
+                            view === "student" ? styles.primary : styles.button
+                          }
+                          href={`/api/textbook/editions/${edition.editionId}/pdf?kind=${view}`}
+                          download
+                        >
+                          {label} PDF 내려받기
+                        </a>
+                      ))}
+                  </>
+                ) : null}
+              </>
+            );
+            const body = (
+              <>
+                {!locked ? (
+                  <p
+                    className={styles.muted}
+                    id={`pdf-publish-note-${edition.editionId}`}
+                  >
+                    PDF가 완성되면 이 판본이 발행되어 원고가 잠깁니다.
+                    수정하려면 새 초안을 만드세요.
+                  </p>
+                ) : null}
+                {busy && pdfJob && !flowStage ? (
+                  <p role="status">
+                    PDF 조판 {pdfJob.completedSteps ?? 0}/
+                    {pdfJob.totalSteps ?? "…"}
+                  </p>
+                ) : null}
+                {flowStage ? (
+                  <ol
+                    className={styles.pdfSteps}
+                    aria-label="조판 진행"
+                    aria-live="polite"
+                  >
+                    {(
+                      [
+                        ["초안 담기", "done"],
+                        [
+                          "PDF 조판",
+                          published
+                            ? "done"
+                            : busy && pdfJob
+                              ? "running"
+                              : "waiting",
+                        ],
+                        ["발행 · 내려받기", published ? "done" : "waiting"],
+                      ] as const
+                    ).map(([label, state]) => (
+                      <li key={label} data-state={state}>
+                        <span aria-hidden="true">
+                          {state === "done"
+                            ? "✓"
+                            : state === "running"
+                              ? "…"
+                              : "·"}
+                        </span>
+                        {label}
+                        {label === "PDF 조판" && state === "running" && pdfJob
+                          ? ` ${pdfJob.completedSteps ?? 0}/${pdfJob.totalSteps ?? "…"}`
+                          : ""}
+                        <span className={styles.visuallyHidden}>
+                          {state === "done"
+                            ? " · 끝"
+                            : state === "running"
+                              ? " · 진행 중"
+                              : " · 대기"}
+                        </span>
+                      </li>
                     ))}
-                </>
-              ) : null}
-            </div>
-          </div>
-          {!locked ? (
-            <p
-              className={styles.muted}
-              id={`pdf-publish-note-${edition.editionId}`}
-            >
-              PDF가 완성되면 이 판본이 발행되어 원고가 잠깁니다. 수정하려면 새
-              초안을 만드세요.
-            </p>
-          ) : null}
-          {busy && pdfJob && !flowStage ? (
-            <p role="status">
-              PDF 조판 {pdfJob.completedSteps ?? 0}/{pdfJob.totalSteps ?? "…"}
-            </p>
-          ) : null}
-          {flowStage ? (
-            <ol
-              className={styles.pdfSteps}
-              aria-label="조판 진행"
-              aria-live="polite"
-            >
-              {(
-                [
-                  ["초안 담기", "done"],
-                  [
-                    "PDF 조판",
-                    published ? "done" : busy && pdfJob ? "running" : "waiting",
-                  ],
-                  ["발행 · 내려받기", published ? "done" : "waiting"],
-                ] as const
-              ).map(([label, state]) => (
-                <li key={label} data-state={state}>
-                  <span aria-hidden="true">
-                    {state === "done" ? "✓" : state === "running" ? "…" : "·"}
-                  </span>
-                  {label}
-                  {label === "PDF 조판" && state === "running" && pdfJob
-                    ? ` ${pdfJob.completedSteps ?? 0}/${pdfJob.totalSteps ?? "…"}`
-                    : ""}
-                  <span className={styles.visuallyHidden}>
-                    {state === "done"
-                      ? " · 끝"
-                      : state === "running"
-                        ? " · 진행 중"
-                        : " · 대기"}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          ) : null}
-          {issues.length ? <ReviewTable issues={issues} /> : null}
-          {draft &&
-          audience === "teacher" &&
-          draft.templateKey.startsWith("auto-lesson") ? (
-            <p className={styles.muted}>
-              개념 원고 준비됨 · 어휘와 수업 흐름은 전체 편집 검수 전
-            </p>
-          ) : null}
-          {/* 교재 전체를 한 띠로 옆으로 넘겨 본다 — 구획 단추 벽 · 이전/다음 · 배율 단추를 대신한다 */}
-          {solutions ?? (
-            <BookPreview
-              api={api}
-              edition={edition}
-              variant={previewVariant}
-              material={material}
-              materialReady={loadedMaterial?.editionId === edition.editionId}
-              labels={sectionLabels}
-              currentSectionId={draft?.sectionId ?? null}
-              seed={
-                draft
-                  ? {
-                      section: draft,
-                      conceptSource,
-                      conceptRevision,
-                      dirty: workDirty,
+                  </ol>
+                ) : null}
+                {issues.length ? <ReviewTable issues={issues} /> : null}
+                {draft &&
+                audience === "teacher" &&
+                draft.templateKey.startsWith("auto-lesson") ? (
+                  <p className={styles.muted}>
+                    개념 원고 준비됨 · 어휘와 수업 흐름은 전체 편집 검수 전
+                  </p>
+                ) : null}
+                {/* 교재 전체를 한 띠로 옆으로 넘겨 본다 — 구획 단추 벽 · 이전/다음 · 배율 단추를 대신한다 */}
+                {solutions ?? (
+                  <BookPreview
+                    api={api}
+                    edition={edition}
+                    variant={previewVariant}
+                    material={material}
+                    materialReady={
+                      loadedMaterial?.editionId === edition.editionId
                     }
-                  : null
-              }
-              cache={bookCache}
-              modes={modes}
-              footer={simpleAnswerNote}
-              onVisibleSection={(sectionId) => {
-                visibleSection.current = sectionId;
-              }}
-            />
-          )}
-        </div>
-      ) : null}
+                    labels={sectionLabels}
+                    currentSectionId={draft?.sectionId ?? null}
+                    seed={
+                      draft
+                        ? {
+                            section: draft,
+                            conceptSource,
+                            conceptRevision,
+                            dirty: workDirty,
+                          }
+                        : null
+                    }
+                    cache={bookCache}
+                    modes={modes}
+                    footer={simpleAnswerNote}
+                    onVisibleSection={(sectionId) => {
+                      visibleSection.current = sectionId;
+                    }}
+                  />
+                )}
+              </>
+            );
+            return flowStage ? (
+              <CreateFrame
+                notice={notice}
+                bar={
+                  <CreateBar
+                    title={edition.title}
+                    detail={
+                      published
+                        ? "PDF 완성"
+                        : busy && pdfJob
+                          ? `PDF 조판 ${pdfJob.completedSteps ?? 0}/${pdfJob.totalSteps ?? "…"}`
+                          : "초안 담음"
+                    }
+                  >
+                    <button
+                      type="button"
+                      className={styles.button}
+                      onClick={() => requestNav({ kind: "list" })}
+                    >
+                      목록
+                    </button>
+                    {actions}
+                  </CreateBar>
+                }
+              >
+                {body}
+              </CreateFrame>
+            ) : (
+              <div className={styles.stack}>
+                <div className={styles.simpleHead}>
+                  <h2>{edition.title}</h2>
+                  <div className={styles.row}>{actions}</div>
+                </div>
+                {body}
+              </div>
+            );
+          })()
+        : null}
       {edition && !simplePreview ? (
         <div className={styles.stack}>
           <button

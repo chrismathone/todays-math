@@ -551,3 +551,15 @@ button.barButton {
     flex: 1;
   }
 }
+
+/* 단계 띠 아래 한 줄 알림 띠(3단계 뒤쪽) */
+.notice {
+  margin: -8px 0 16px;
+  padding: 10px 14px;
+  border: 1px solid #b9dcc8;
+  border-radius: 10px;
+  background: var(--learn-done-bg);
+  color: var(--learn-done);
+  font-size: 14px;
+  font-weight: 600;
+}

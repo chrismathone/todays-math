@@ -109,6 +109,33 @@ export function CreateBar({
   );
 }
 
+/**
+ * 3단계의 뒤쪽(초안 담은 뒤 · PDF 진행) 판 — 다른 단계와 같은 흰 카드 안에 위 단계 띠 · 한 줄 알림 띠 · 아래 고정 바를 둔다
+ * (리드 2026-12-09 «머리가 거칠다»). 교재 화면이 그린다.
+ */
+export function CreateFrame({
+  notice,
+  bar,
+  children,
+}: {
+  notice?: ReactNode;
+  bar: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <section className={styles.creator} aria-label="교재 만들기">
+      <CreateSteps current={2} />
+      {notice ? (
+        <p role="status" className={styles.notice}>
+          {notice}
+        </p>
+      ) : null}
+      <div className={styles.stage}>{children}</div>
+      {bar}
+    </section>
+  );
+}
+
 export function AutoCreatePanel({
   api,
   onCreated,
