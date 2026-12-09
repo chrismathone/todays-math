@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>30분 흐름 Hi-fi</title>
+<!-- 저장소 안의 파일만 읽는다: 글꼴 · KaTeX · 칠판 에셋은 지금 /dev/stepwise 가 쓰는 것 그대로 -->
+<link rel="stylesheet" href="../../../node_modules/katex/dist/katex.min.css">
+<script defer src="../../../node_modules/katex/dist/katex.min.js"></script>
+<script defer src="../../../node_modules/katex/dist/contrib/auto-render.min.js"></script>
+<style>
+@font-face { font-family: "PretendardLocal"; src: url("../../../public/fonts/PretendardVariable.woff2") format("woff2"); font-weight: 45 920; }
+:root {
+  --bg: #f6f4ef; --paper: #fff; --ink: #203653; --muted: #52627a; --line: #dee4ea; --blue: #3159de; --soft: #f4f7fe;
+  --asset: "../../../public/images/stepwise";
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #e9e7e1; color: var(--ink); font: 400 16px/1.65 "PretendardLocal", system-ui, sans-serif; }
+.doc { max-width: 1240px; margin: 0 auto; padding: 32px 16px 80px; }
+.doc h1 { font-size: 26px; margin: 0 0 6px; }
+.doc > p { max-width: 920px; margin: 6px 0; color: #3b4b63; }
+.decided { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; margin: 16px 0; font-size: 14px; }
+.decided ul { margin: 4px 0 0; padding-left: 18px; }
+nav.tabs { position: sticky; top: 0; z-index: 10; display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 0; background: #e9e7e1; }
+nav.tabs a { text-decoration: none; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; font-size: 14px; }
+section.opt { background: var(--paper); border-radius: 18px; padding: 20px; margin: 26px 0; scroll-margin-top: 60px; }
+section.opt > h2 { margin: 0; font-size: 22px; }
+section.opt > .sub { color: var(--muted); font-size: 14px; margin: 2px 0 12px; }
+.frames { display: grid; gap: 18px; }
+.frame h3 { font-size: 14px; margin: 0 0 6px; color: var(--muted); font-weight: 650; }
+.frame .note { font-size: 13px; color: var(--muted); margin-top: 6px; max-width: 900px; }
+.pc { font-size: 14px; margin: 12px 0 0; padding-left: 18px; }
+.pc li { margin: 2px 0; }
+
+/* 화면 한 장 = 1180×760 을 줄여 보인다 */
+.shot { --s: .85; width: calc(1180px * var(--s)); height: calc(650px * var(--s)); overflow: hidden; border: 1px solid #d8d4ca; border-radius: 12px; max-width: 100%; }
+@media (max-width: 1060px) { .shot { --s: .6; } }
+@media (max-width: 760px) { .shot { --s: .29; } }
+.screen { width: 1180px; height: 650px; transform: scale(var(--s)); transform-origin: 0 0; background: var(--bg); position: relative; }
+
+/* ── 지금 화면의 머리 · 진행 줄 · 일터 (stepwise.module.css 값) ── */
+.top { margin: 0 30px; padding: 12px 0 0; min-height: 38px; display: flex; align-items: center; justify-content: space-between; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 750; color: #35547b; }
+.proto { color: var(--muted); font-size: 11px; font-weight: 500; border-left: 1px solid var(--line); padding-left: 10px; }
+.tools { display: flex; gap: 8px; }
+.switch { display: flex; background: #edece7; padding: 3px; border-radius: 9px; gap: 3px; }
+.switch span { padding: 6px 11px; border-radius: 7px; font-size: 12px; }
+.switch span.on { background: var(--paper); color: var(--blue); font-weight: 650; box-shadow: 0 1px 4px #172b4d14; }
+.body { margin: 0 30px; padding: 12px 0 0; }
+.progress { margin-bottom: 10px; min-height: 26px; }
+.progressHead { display: flex; justify-content: space-between; font-size: 12px; line-height: 1.4; margin-bottom: 7px; }
+.track { height: 5px; border-radius: 9px; background: #dce4ef; overflow: hidden; }
+.workspace { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding: 18px; background: var(--paper); border-radius: 21px; align-items: stretch; }
+.withSide .top, .withSide .body { margin-left: 230px; }
+
+/* ── 판 ── */
+.chalk { --frame-slice: 26; --frame-width: 16px; --tray-height: 36px; --tray-overlap: -8px; --board-base: #203e34; --board-ink: #f4f5e9; --board-accent: #ffdf86; --board-tag: #addfff; --recess: #101b15a8; }
+.src { display: flex; flex-direction: column; }
+.board { position: relative; isolation: isolate; color: var(--board-ink); padding: 29px 28px 30px; filter: drop-shadow(0 4px 5px #231b172e); display: flex; flex-direction: column; min-height: 480px; flex: 1 1 auto; }
+.board::before, .board::after { content: ""; position: absolute; pointer-events: none; }
+.board::before { z-index: -1; inset: 16px; background: url("../../../public/images/stepwise/boards/chalkboard-surface.png") repeat var(--board-base); box-shadow: inset 0 3px 9px var(--recess); }
+.board::after { inset: 0; border: 16px solid transparent; border-image: url("../../../public/images/stepwise/boards/chalkboard-frame.svg") 26 stretch; }
+.tray { position: relative; height: 36px; margin: -8px 8px 0; background: url("../../../public/images/stepwise/boards/chalkboard-tray.svg") center / 100% 100% no-repeat; filter: drop-shadow(0 3px 3px #231b1736); }
+.tray::after { content: ""; position: absolute; bottom: 9px; left: 12px; width: 268px; height: 43px; background: url("../../../public/images/stepwise/boards/chalkboard-tools.svg") left center / contain no-repeat; }
+.qboard { margin-bottom: 28px; padding: 29px 30px 30px; }
+.lab { font-size: 14px; font-weight: 700; color: var(--board-tag); display: flex; justify-content: space-between; }
+.lab .count { color: var(--board-ink); opacity: .75; font-weight: 500; }
+.question { font-size: 30px; margin-top: 8px; line-height: 1.5; }
+.story { font-size: 19px; line-height: 1.6; margin-top: 6px; word-break: keep-all; }
+.trail { list-style: none; padding: 12px 0 4px; margin: 12px 0 0; display: grid; gap: 12px; border-top: 1px solid color-mix(in srgb, var(--board-ink) 22%, transparent); }
+.line { display: grid; grid-template-columns: 30px 1fr; gap: 8px; }
+.mark { color: var(--board-accent); font-size: 15px; padding-top: 4px; }
+.stepNote { display: block; font-size: 16px; opacity: .88; line-height: 1.5; }
+.rule { display: inline-block; margin-right: 4px; padding: 0 7px; border-radius: 5px; border: 1px solid currentColor; color: var(--board-tag); font-size: 13px; font-weight: 700; line-height: 1.7; }
+.lineMath { font-size: 25px; }
+.blank { display: inline-grid; place-items: center; width: 150px; height: 40px; border: 1.5px dashed var(--board-tag); border-radius: 8px; color: var(--board-tag); font-weight: 650; font-size: 18px; }
+.promptNote { display: block; margin: 12px 0 6px; font-size: 17px; }
+.prompt { font-size: 27px; font-weight: 700; margin: 10px 0 14px; }
+.choices { display: grid; gap: 8px; }
+.choice { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 9px 14px; border-radius: 10px; border: 2px dashed color-mix(in srgb, var(--board-ink) 42%, transparent); font-size: 21px; }
+.choice.focus { outline: 3px solid var(--blue); outline-offset: 3px; }
+.choice.picked { border-style: solid; border-color: color-mix(in srgb, var(--board-ink) 80%, transparent); background: color-mix(in srgb, var(--board-ink) 8%, transparent); }
+.key { flex: none; min-width: 22px; height: 22px; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: #203653; background: #f4f5e9; border-radius: 5px; box-shadow: 0 2px 0 #9fb0a8; }
+.quiet { margin-top: auto; padding: 12px 0 0 20px; font-size: 14px; opacity: .75; }
+.hint { margin-top: auto; padding-top: 12px; font-size: 15px; opacity: .8; }
+.btnRow { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.btn { font-size: 16px; min-height: 46px; padding: 0 20px; display: inline-grid; place-items: center; border-radius: 10px; border: 2px solid color-mix(in srgb, var(--board-ink) 70%, transparent); color: var(--board-ink); font-weight: 650; }
+.btn.main { background: var(--board-ink); color: #203e34; border-color: var(--board-ink); }
+.circled { display: inline-block; padding: 0 10px; border: 2px solid var(--board-accent); border-radius: 48% 52% 50% 46% / 60% 55% 58% 52%; transform: rotate(-1.5deg); }
+.res { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; }
+.res li { display: grid; grid-template-columns: 34px 1fr 46px; align-items: center; gap: 8px; font-size: 21px; padding-bottom: 10px; border-bottom: 1px solid color-mix(in srgb, var(--board-ink) 18%, transparent); }
+.res .no { color: var(--board-tag); font-size: 17px; font-weight: 700; }
+.res .ox { font-size: 30px; color: var(--board-accent); text-align: center; line-height: 1; }
+.res small { display: block; font-size: 15px; opacity: .8; }
+.end { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 22px; text-align: center; }
+.end .big { font-size: 34px; font-weight: 750; }
+.end .again { font-size: 19px; line-height: 1.6; }
+.end .again b { color: var(--board-accent); font-weight: 650; }
+
+/* ── H1 이름표 줄 ── */
+.segRow { display: flex; gap: 4px; }
+.segRow > div { display: grid; gap: 6px; }
+.segRow .nm { font-size: 13px; color: #8494ab; font-weight: 600; white-space: nowrap; }
+.segRow .bar { height: 5px; border-radius: 9px; background: #dce4ef; }
+.segRow .done .nm { color: #52627a; }
+.segRow .done .bar { background: #9fb4ec; }
+.segRow .on .nm { color: var(--blue); font-weight: 750; }
+.segRow .on .bar { background: var(--blue); }
+
+/* ── H2 명패 ── */
+.plaqueWrap { position: absolute; left: 50%; top: -22px; transform: translateX(-50%); z-index: 3; display: grid; justify-items: center; }
+.plaque { padding: 6px 22px 7px; border-radius: 6px; color: #fff7e2; font-size: 17px; font-weight: 750; letter-spacing: .02em; white-space: nowrap;
+  background: linear-gradient(#a8743f, #8a5a2c); box-shadow: inset 0 1px 0 #d4a26e, inset 0 -2px 0 #6b4220, 0 3px 6px #2a1a0c55; border: 1px solid #5e3a1b; }
+.plaque small { font-weight: 550; opacity: .85; margin-left: 6px; }
+.pegs { display: flex; gap: 7px; margin-top: 5px; }
+.pegs i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #8a5a2c; background: #f6f4ef; }
+.pegs i.f { background: #8a5a2c; }
+.pegs i.on { background: #ffdf86; border-color: #8a5a2c; }
+
+/* ── H3 칠판 구석의 오늘 차례 ── */
+.corner { position: absolute; right: 34px; bottom: 32px; display: grid; gap: 2px; text-align: right; font-size: 15px; line-height: 1.5; color: var(--board-ink); }
+.corner .t { font-size: 13px; color: var(--board-tag); font-weight: 700; margin-bottom: 2px; }
+.corner .d { opacity: .5; text-decoration: line-through; text-decoration-color: var(--board-accent); text-decoration-thickness: 2px; }
+.corner .on { opacity: 1; font-weight: 700; }
+.corner .on span { display: inline-block; padding: 0 8px; border: 2px solid var(--board-accent); border-radius: 48% 52% 50% 46% / 60% 55% 58% 52%; transform: rotate(-2deg); }
+.corner .n { opacity: .72; }
+
+/* ── H4 사이 화면 ── */
+.curName { font-size: 12px; font-weight: 700; color: #35547b; }
+.wipe { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+.wipe .num { font-size: 20px; color: var(--board-tag); font-weight: 700; }
+.wipe .ttl { font-size: 46px; font-weight: 800; line-height: 1.2; }
+.wipe ul { margin: 6px 0 0; padding-left: 22px; font-size: 21px; line-height: 1.8; }
+.smear { position: absolute; inset: 16px; z-index: -1; background: repeating-linear-gradient(-8deg, transparent 0 22px, #ffffff0c 22px 34px); pointer-events: none; }
+
+/* ── H5 왼쪽 차례판 ── */
+.side { position: absolute; left: 16px; top: 64px; width: 196px; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 12px 12px 14px; display: grid; gap: 4px; }
+.side .t { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+.side .seg { padding: 8px 10px; border-radius: 10px; display: grid; gap: 6px; }
+.side .seg .nm { font-size: 14px; font-weight: 650; color: #8494ab; }
+.side .seg.done .nm { color: #52627a; }
+.side .seg.on { background: var(--soft); box-shadow: inset 0 0 0 1.5px #9db8e1; }
+.side .seg.on .nm { color: var(--blue); }
+.side .dots { display: flex; gap: 4px; flex-wrap: wrap; }
+.side .dots i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid #9aa8bd; }
+.side .dots i.f { background: #52627a; border-color: #52627a; }
+.side .dots i.c { border-color: var(--blue); }
+
+.aiLabel { display: inline-block; height: 22px; aspect-ratio: 76 / 22; margin-right: 6px; vertical-align: -6px; background: url("../../../public/images/stepwise/labels/ai-written-chalk.svg") left center / contain no-repeat; }
+.rec { border-left: 5px solid var(--blue); background: var(--soft); }
+.cmp { width: 100%; border-collapse: collapse; font-size: 14px; }
+.cmp th, .cmp td { text-align: left; border-bottom: 1px solid var(--line); padding: 6px 8px; vertical-align: top; }
+.cmp th { color: var(--muted); font-weight: 650; }
+</style>
+</head>
+<body>
+<main class="doc">
+<h1>단계별 풀이 고르기 — 하루 30분 흐름 Hi-fi 5안</h1>
+<p>Wire에서 고르신 짜임(A 구간 다섯 + C의 오름 + E의 혼자 풀기)을 지금 칠판 화면 위에 올렸습니다. 다섯 안은 <b>오늘의 차례를 화면 어디에, 어떤 모양으로 보이느냐</b>가 다릅니다. 안마다 같은 세 장면 — 푸는 중 · 혼자 풀기 · 끝 — 을 보입니다.</p>
+<p>칠판, 글꼴, 보기 상자, 번호 키는 지금 <code>/dev/stepwise</code> 의 에셋과 치수를 그대로 썼습니다. 진행 표시와 끝 화면만 새것입니다.</p>
+<div class="decided">
+  <b>정하신 것 (12/2)</b>
+  <ul>
+    <li>구간 다섯: 몸풀기 0–5분 · 핵심 5–13 · 섞어 오르기 13–21 · 혼자 풀기 21–27 · 다시 27–30. 시간이 되면 지금 문항을 마치고 다음 구간으로 갑니다.</li>
+    <li>핵심 · 섞어 오르기 안에서는 확인된 만큼 단이 오릅니다(괄호 없는 식 → 괄호 → 음수 → 양변에 x).</li>
+    <li>혼자 풀기 4문항: 첨삭 · 도장 · AI 작성 · «아직 모르겠어요» 없음. 다 푼 뒤 한꺼번에 ○ ×.</li>
+    <li>활용 하루 2문항: 섞어 오르기에 1, 혼자 풀기에 1. 유형 넷은 날마다 돌아가며.</li>
+    <li>걸린 시간은 교사 보기에만. 30분 뒤 끝 화면에 «더 풀기».</li>
+    <li>식 · 활용 토글은 흐름이 둘을 섞으므로 학생 화면에서 뺍니다(아래 그림의 머리에 없음).</li>
+  </ul>
+</div>
+
+<nav class="tabs" aria-label="안 바로가기">
+  <a href="#H1">H1 이름표 줄</a><a href="#H2">H2 칠판 명패</a><a href="#H3">H3 칠판 구석의 차례</a><a href="#H4">H4 사이 화면</a><a href="#H5">H5 왼쪽 차례판</a><a href="#cmp">견주기</a>
+</nav>
+
+<div id="opts"></div>
+
+<section class="opt" id="cmp">
+  <h2>견주기</h2>
+  <table class="cmp" style="margin-top:10px">
+    <tr><th></th><th>H1 이름표 줄</th><th>H2 칠판 명패</th><th>H3 칠판 구석</th><th>H4 사이 화면</th><th>H5 왼쪽 차례판</th></tr>
+    <tr><th>늘 보이나</th><td>늘</td><td>늘</td><td>늘</td><td>구간 이름만 · 바뀔 때 크게</td><td>늘</td></tr>
+    <tr><th>어디에</th><td>칠판 위 진행 줄</td><td>오른쪽 칠판 틀 위</td><td>왼쪽 칠판 안 오른쪽 아래</td><td>두 칠판 전체(잠깐)</td><td>화면 왼쪽 띠</td></tr>
+    <tr><th>문항 수가 보이나</th><td>아니요</td><td>혼자 풀기에서만</td><td>혼자 풀기에서만</td><td>혼자 풀기에서만</td><td>점으로(푼 만큼)</td></tr>
+    <tr><th>칠판 자리를 먹나</th><td>아니요</td><td>아니요</td><td>왼쪽 판 오른쪽 아래 한 모서리</td><td>아니요</td><td>아니요(왼쪽 띠 — 지금 글꼴 목록 자리)</td></tr>
+    <tr><th>좁은 화면</th><td>낱말이 줄 바꿈</td><td>그대로</td><td>판이 위아래면 위 판의 같은 자리</td><td>그대로</td><td>띠가 머리 아래 한 줄로</td></tr>
+  </table>
+</section>
+
+<section class="opt rec">
+  <h2>제 추천 — H3 칠판 구석의 차례, 구간이 바뀔 때만 H4의 사이 화면</h2>
+  <ul class="pc">
+    <li><b>H3</b>는 선생님이 칠판 아래 구석에 그날 할 일을 적어 두고 지워 가는 모습입니다. 칠판 화면과 하나로 읽히고, 시계처럼 보이지 않습니다. «오늘의수학만의 틀»에 가장 가깝다고 봅니다.</li>
+    <li>구간이 바뀌는 순간은 학생이 놓치기 쉽습니다. 특히 «혼자 풀기»는 규칙이 바뀌므로(첨삭 없음), 그때만 <b>H4</b>처럼 칠판을 한 번 지우고 «4 · 혼자 풀기»를 크게 적습니다.</li>
+    <li>가장 무난한 것은 H1입니다. 지금 진행 줄 자리를 그대로 쓰므로 바꿀 것이 가장 적습니다.</li>
+    <li>H5는 문항 점이 보여 «몇 개 남았나»를 세게 됩니다. 시간으로 넘어가는 흐름과 어긋나서 권하지 않습니다.</li>
+  </ul>
+</section>
+</main>
+
+<script>
+/* 세 장면의 판 내용 — 안마다 같고, 진행 표시만 다르다 */
+const tray = '<div class="tray"></div>';
+const leftWork = (extra = "") => `
+  <div class="src"><div class="board chalk">${extra}
+    <div class="lab"><span>방정식 · 3단</span></div>
+    <div class="question">$3(x-2)=5x+4$</div>
+    <ol class="trail">
+      <li class="line"><span class="mark">1</span><span><span class="stepNote"><span class="aiLabel"></span><span class="rule">분배법칙</span>$3$을 괄호 안 각 항에 곱하면</span><span class="lineMath">$3x-6=5x+4$</span></span></li>
+      <li class="line"><span class="mark">2</span><span><span class="blank">?</span></span></li>
+    </ol>
+  </div>${tray}</div>`;
+const rightWork = (label = "섞어 오르기", count = "") => `
+  <div class="board chalk qboard">
+    <div class="lab"><span>${label}</span><span class="count">${count}</span></div>
+    <span class="promptNote"><span class="rule">등식의 성질</span>양변에서 $5x$를 빼고 양변에 $6$을 더하면</span>
+    <div class="prompt">다음 줄은?</div>
+    <div class="choices">
+      <div class="choice"><span class="key">1</span>$-2x=-2$</div>
+      <div class="choice"><span class="key">2</span>$8x=10$</div>
+      <div class="choice focus"><span class="key">3</span>$-2x=10$</div>
+      <div class="choice"><span class="key">4</span>$8x=-2$</div>
+    </div>
+    <div class="quiet">아직 모르겠어요</div>
+  </div>`;
+const leftSolo = (extra = "") => `
+  <div class="src"><div class="board chalk">${extra}
+    <div class="lab"><span>방정식</span></div>
+    <div class="question">$5-2(x-1)=x-2$</div>
+  </div>${tray}</div>`;
+const rightSolo = (label = "혼자 풀기", count = "2 / 4") => `
+  <div class="board chalk qboard">
+    <div class="lab"><span>${label}</span><span class="count">${count}</span></div>
+    <div class="prompt">$x$의 값은?</div>
+    <div class="choices">
+      <div class="choice"><span class="key">1</span>$x=9$</div>
+      <div class="choice"><span class="key">2</span>$x=-3$</div>
+      <div class="choice picked"><span class="key">3</span>$x=3$</div>
+      <div class="choice"><span class="key">4</span>$x=-9$</div>
+    </div>
+    <div class="hint">고르면 바로 다음 문항으로 넘어가요. 맞았는지는 넷을 다 푼 뒤에 봐요.</div>
+  </div>`;
+const leftEnd = (extra = "") => `
+  <div class="src"><div class="board chalk">${extra}
+    <div class="lab"><span>오늘의 혼자 풀기</span></div>
+    <ol class="res">
+      <li><span class="no">①</span><span>$2(x+5)=3x-4$<small>고른 답 $x=14$</small></span><span class="ox">○</span></li>
+      <li><span class="no">②</span><span>$5-2(x-1)=x-2$<small>고른 답 $x=3$</small></span><span class="ox">○</span></li>
+      <li><span class="no">③</span><span>활용 · 나이<small>고른 답 아버지 $40$살</small></span><span class="ox">×</span></li>
+      <li><span class="no">④</span><span>$4x-7=2x+9$<small>고른 답 $x=8$</small></span><span class="ox">○</span></li>
+    </ol>
+  </div>${tray}</div>`;
+const rightEnd = (label = "오늘") => `
+  <div class="board chalk qboard">
+    <div class="lab"><span>${label}</span><span class="count"></span></div>
+    <div class="end">
+      <div class="big">오늘은 여기까지</div>
+      <div class="again">다시 볼 것<br><b>몇 년 후의 나이를 식으로 나타내기</b></div>
+      <div class="btnRow"><span class="btn">③ 풀이 보기</span><span class="btn main">더 풀기</span></div>
+    </div>
+  </div>`;
+
+const head = `<div class="top"><div class="brand">오늘 수학<span class="proto">단계별 풀이 · 시안</span></div>
+  <div class="tools"><div class="switch"><span class="on">칠판</span><span>화이트보드</span></div><div class="switch"><span class="on">학생 연습</span><span>선생님 보기</span></div></div></div>`;
+const screen = (progress, left, right, cls = "", extra = "") =>
+  `<div class="shot"><div class="screen ${cls}">${extra}${head}<div class="body"><div class="progress">${progress}</div><div class="workspace">${left}${right}</div></div></div></div>`;
+
+/* H1 — 이름표 줄 */
+const SEGS = [["몸풀기", 5], ["핵심", 8], ["섞어 오르기", 8], ["혼자 풀기", 6], ["다시", 3]];
+const segRow = (cur) => `<div class="segRow">${SEGS.map(([n, w], i) =>
+  `<div class="${i < cur ? "done" : i === cur ? "on" : ""}" style="flex:${w}"><span class="nm">${n}</span><span class="bar"></span></div>`).join("")}</div>`;
+/* H2 — 명패(오른쪽 칠판 틀 위) */
+const pegs = (cur) => `<div class="pegs">${SEGS.map((_, i) => `<i class="${i < cur ? "f" : i === cur ? "on" : ""}"></i>`).join("")}</div>`;
+const plaque = (txt, cur, small = "") => `<div class="plaqueWrap"><div class="plaque">${txt}${small ? `<small>${small}</small>` : ""}</div>${cur >= 0 ? pegs(cur) : ""}</div>`;
+const withPlaque = (boardHtml, p) => boardHtml.replace('<div class="board chalk qboard">', `<div class="board chalk qboard" style="overflow:visible">${p}`);
+/* H3 — 칠판 구석 */
+const corner = (cur, soloCount = "") => `<div class="corner"><span class="t">오늘 할 것</span>${SEGS.map(([n], i) =>
+  i < cur ? `<span class="d">${n}</span>` : i === cur ? `<span class="on"><span>${n}${soloCount ? " " + soloCount : ""}</span></span>` : `<span class="n">${n}</span>`).join("")}</div>`;
+const cornerEnd = `<div class="corner"><span class="t">오늘 할 것</span>${SEGS.map(([n]) => `<span class="d">${n}</span>`).join("")}</div>`;
+/* H5 — 왼쪽 차례판 */
+const side = (cur, dots) => `<div class="side"><span class="t">오늘의 차례</span>${SEGS.map(([n], i) =>
+  `<div class="seg ${i < cur ? "done" : i === cur ? "on" : ""}"><span class="nm">${n}</span><span class="dots">${(dots[i] || "").split("").map((c) => `<i class="${c === "f" ? "f" : c === "c" ? "c" : ""}"></i>`).join("")}</span></div>`).join("")}</div>`;
+
+const OPTS = [
+  { id: "H1", name: "H1 이름표 줄", sub: "지금의 «1바퀴 · 1 / 8» 진행 줄 자리에 구간 이름 다섯과 마디 막대. 지금 구간만 파랗게.",
+    frames: [
+      ["푸는 중 — 섞어 오르기", screen(segRow(2), leftWork(), rightWork("섞어 오르기")), "마디 막대는 구간이 끝나야 칠해집니다. 구간 안에서 차오르지 않으므로 시계처럼 읽히지 않습니다."],
+      ["혼자 풀기 — 2 / 4", screen(segRow(3), leftSolo(), rightSolo()), "혼자 풀기에서는 오른쪽 칠판에만 «2 / 4»를 적습니다. 보기를 고르면 분필 테두리가 진해진 채 다음 문항으로 넘어갑니다."],
+      ["끝", screen(segRow(5), leftEnd(), rightEnd()), "다섯 마디가 다 칠해집니다. 걸린 시간은 교사 보기에만 있습니다."],
+    ],
+    pc: ["+ 지금 화면에서 바꿀 것이 가장 적습니다. 어린 학생도 낱말로 읽습니다.", "− 칠판 밖의 작은 글씨라, 칠판에 눈이 가 있는 학생은 구간이 바뀐 것을 놓치기 쉽습니다."] },
+
+  { id: "H2", name: "H2 칠판 명패", sub: "진행 줄을 없애고, 오른쪽 칠판 틀 위에 나무 명패 하나. 아래 못 다섯 개가 구간입니다.",
+    frames: [
+      ["푸는 중 — 섞어 오르기", screen("", leftWork(), withPlaque(rightWork("", ""), plaque("섞어 오르기", 2))), "명패는 칠판 틀과 같은 나무 빛입니다. 끝난 구간의 못은 칠해지고, 지금 구간의 못은 노란 분필 색입니다."],
+      ["혼자 풀기 — 2 / 4", screen("", leftSolo(), withPlaque(rightSolo("", ""), plaque("혼자 풀기", 3, "2 / 4"))), "혼자 풀기의 문항 수는 명패 안에 붙습니다."],
+      ["끝", screen("", leftEnd(), withPlaque(rightEnd(""), plaque("오늘 끝", 5))), ""],
+    ],
+    pc: ["+ 칠판 둘만 남아 화면이 가장 조용합니다.", "− 못 다섯 개만으로는 «몇 번째 구간인지»가 낱말로 안 보입니다. 이름은 지금 구간 것만 읽힙니다."] },
+
+  { id: "H3", name: "H3 칠판 구석의 오늘 차례", sub: "선생님이 칠판 아래 구석에 그날 할 일을 적어 두듯. 끝난 것은 분필로 긋고, 지금 것은 노란 분필로 동그라미.",
+    frames: [
+      ["푸는 중 — 섞어 오르기", screen("", leftWork(corner(2)), rightWork("섞어 오르기")), "풀이 줄은 위에서부터 채워지므로 오른쪽 아래 모서리는 비어 있던 자리입니다. 줄이 많은 활용 문제에서도 겹치지 않는지는 Hi-fi 확정 뒤 실제 문항으로 잽니다."],
+      ["혼자 풀기 — 2 / 4", screen("", leftSolo(corner(3, "2/4")), rightSolo()), "동그라미 안에 «2/4»가 붙습니다."],
+      ["끝", screen("", leftEnd(), rightEnd()), "끝나면 구석의 차례를 지우고 그 판에 혼자 풀기 결과를 적습니다(결과 넷이 아래 모서리까지 내려오므로)."],
+    ],
+    pc: ["+ 칠판 화면과 하나로 읽히고 시계처럼 보이지 않습니다. 다섯 구간의 이름이 늘 보입니다.", "− 왼쪽 판의 오른쪽 아래 모서리를 씁니다. 판이 위아래로 놓이는 좁은 화면에서는 위 판의 같은 자리로 갑니다."] },
+
+  { id: "H4", name: "H4 사이 화면", sub: "늘 보이는 것은 진행 줄 자리의 구간 이름 한 낱말뿐. 구간이 바뀔 때 두 칠판을 지우고 다음 구간을 크게 적습니다.",
+    frames: [
+      ["푸는 중 — 섞어 오르기", screen('<div class="progressHead"><span class="curName">섞어 오르기</span><span></span></div>', leftWork(), rightWork("섞어 오르기")), ""],
+      ["구간이 바뀔 때 — 혼자 풀기로", screen('<div class="progressHead"><span class="curName">혼자 풀기</span><span></span></div>',
+        `<div class="src"><div class="board chalk"><div class="smear"></div><div class="wipe"><span class="num">4 / 5</span><span class="ttl">혼자 풀기</span><ul><li>네 문항, 답까지</li><li>첨삭도 AI 작성도 없어요</li><li>맞았는지는 다 푼 뒤에 봐요</li></ul></div></div>${tray}</div>`,
+        `<div class="board chalk qboard"><div class="smear"></div><div class="end"><div class="btnRow"><span class="btn main">시작 (Enter)</span></div></div></div>`),
+        "칠판을 지우개로 닦는 움직임 뒤에 글이 적힙니다(움직임 줄이기 설정이면 바로 보입니다). 다른 구간도 같은 모양으로 한 번씩 나옵니다."],
+      ["끝", screen('<div class="progressHead"><span class="curName">오늘 끝</span><span></span></div>', leftEnd(), rightEnd()), ""],
+    ],
+    pc: ["+ 구간이 바뀐 것을 놓치지 않습니다. 혼자 풀기의 규칙을 그 자리에서 알려 줍니다.", "− 사이 화면마다 한 번 더 누릅니다(30분에 네 번). 푸는 중에는 남은 구간이 안 보입니다."] },
+
+  { id: "H5", name: "H5 왼쪽 차례판", sub: "지금 칠판 글꼴 목록이 있는 왼쪽 띠에 오늘의 차례. 구간마다 푼 문항이 점으로 쌓입니다(맞고 틀림의 색은 없음).",
+    frames: [
+      ["푸는 중 — 섞어 오르기", screen("", leftWork(), rightWork("섞어 오르기"), "withSide", side(2, ["f", "ffff", "ffc", "", ""])), "점은 푼 만큼만 생깁니다. 혼자 풀기 칸만 처음부터 빈 점 넷이 있습니다."],
+      ["혼자 풀기 — 2 / 4", screen("", leftSolo(), rightSolo(), "withSide", side(3, ["f", "ffff", "fffff", "ffc_", ""])), ""],
+      ["끝", screen("", leftEnd(), rightEnd(), "withSide", side(5, ["f", "ffff", "fffff", "ffff", "ff"])), ""],
+    ],
+    pc: ["+ 교사가 학생 뒤에서 봐도 어디까지 했는지 한눈에 보입니다.", "− 점이 «몇 개 남았나»를 세게 만들어, 시간으로 넘어가는 흐름과 어긋납니다. 칠판 글꼴 목록은 다른 자리로 옮겨야 합니다."] },
+];
+
+document.getElementById("opts").innerHTML = OPTS.map((o) => `
+  <section class="opt" id="${o.id}">
+    <h2>${o.name}</h2><p class="sub">${o.sub}</p>
+    <div class="frames">${o.frames.map(([t, s, n]) => `<div class="frame"><h3>${t}</h3>${s}${n ? `<p class="note">${n}</p>` : ""}</div>`).join("")}</div>
+    <ul class="pc">${o.pc.map((x) => `<li>${x}</li>`).join("")}</ul>
+  </section>`).join("");
+
+window.addEventListener("DOMContentLoaded", () => {
+  renderMathInElement(document.body, { delimiters: [{ left: "$", right: "$", display: false }], throwOnError: false });
+});
+</script>
+</body>
+</html>

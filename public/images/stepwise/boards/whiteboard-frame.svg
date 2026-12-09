@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+<defs><linearGradient id="rail" gradientUnits="userSpaceOnUse" x2="0" y2="18"><stop offset="0" stop-color="#58616a"/><stop offset="0.1" stop-color="#ced4d9"/><stop offset="0.22" stop-color="#f6f8fa"/><stop offset="0.31" stop-color="#acb6bf"/><stop offset="0.67" stop-color="#a9b2bb"/><stop offset="0.73" stop-color="#e3e7ea"/><stop offset="0.81" stop-color="#78838b"/><stop offset="1" stop-color="#424c53"/></linearGradient><linearGradient id="cap" x2="0" y2="1"><stop offset="0" stop-color="#acb7bf"/><stop offset="1" stop-color="#67737e"/></linearGradient><clipPath id="miter"><path d="M0 0H144L126 18H18Z"/></clipPath><clipPath id="round"><rect width="144" height="144" rx="8"/></clipPath><g id="edge"><path d="M0 0H144L126 18H18Z" fill="url(#rail)"/><g clip-path="url(#miter)" fill="none"><path d="M-4 4.00 C 25 4.12 42 3.88 65 4.00 S 101 4.10 148 4.00" stroke="#66737f" stroke-opacity=".39" stroke-width=".35"/>
+<path d="M-4 7.90 C 25 8.02 42 7.78 65 7.90 S 101 8.00 148 7.90" stroke="#fff" stroke-opacity=".38" stroke-width=".35"/>
+<path d="M-4 11.80 C 25 11.92 42 11.68 65 11.80 S 101 11.90 148 11.80" stroke="#66737f" stroke-opacity=".39" stroke-width=".35"/>
+<path d="M-4 6.70 C 25 6.82 42 6.58 65 6.70 S 101 6.80 148 6.70" stroke="#66737f" stroke-opacity=".39" stroke-width=".35"/>
+<path d="M-4 10.60 C 25 10.72 42 10.48 65 10.60 S 101 10.70 148 10.60" stroke="#fff" stroke-opacity=".38" stroke-width=".35"/>
+<path d="M-4 5.50 C 25 5.62 42 5.38 65 5.50 S 101 5.60 148 5.50" stroke="#66737f" stroke-opacity=".39" stroke-width=".35"/>
+<path d="M-4 9.40 C 25 9.52 42 9.28 65 9.40 S 101 9.50 148 9.40" stroke="#66737f" stroke-opacity=".39" stroke-width=".35"/>
+<path d="M-4 4.30 C 25 4.42 42 4.18 65 4.30 S 101 4.40 148 4.30" stroke="#fff" stroke-opacity=".38" stroke-width=".35"/>
+<path d="M-4 8.20 C 25 8.32 42 8.08 65 8.20 S 101 8.30 148 8.20" stroke="#66737f" stroke-opacity=".39" stroke-width=".35"/>
+<path d="M-4 12.10 C 25 12.22 42 11.98 65 12.10 S 101 12.20 148 12.10" stroke="#66737f" stroke-opacity=".39" stroke-width=".35"/>
+<path d="M-4 7.00 C 25 7.12 42 6.88 65 7.00 S 101 7.10 148 7.00" stroke="#fff" stroke-opacity=".38" stroke-width=".35"/>
+<path d="M-4 10.90 C 25 11.02 42 10.78 65 10.90 S 101 11.00 148 10.90" stroke="#66737f" stroke-opacity=".39" stroke-width=".35"/>
+<path d="M-4 5.80 C 25 5.92 42 5.68 65 5.80 S 101 5.90 148 5.80" stroke="#66737f" stroke-opacity=".39" stroke-width=".35"/></g></g><g id="corner"><g><path d="M0 15V8Q0 0 8 0h10v8H12q-4 0-4 4v6H0z" fill="#46515b"/><path d="M1 15V8Q1 1 8 1h9v5H12q-6 0-6 6v5H1z" fill="url(#cap)"/><path d="M4 17V8q0-4 4-4h9" fill="none" stroke="#d1d8dd" opacity=".54"/></g></g></defs>
+<g clip-path="url(#round)">
+<g transform="rotate(0 72 72)"><use href="#edge"/></g>
+<g transform="rotate(90 72 72)"><use href="#edge"/></g>
+<g transform="rotate(180 72 72)"><use href="#edge"/></g>
+<g transform="rotate(270 72 72)"><use href="#edge"/></g>
+<path d="M0 0l18 18M144 0l-18 18M144 144l-18 -18M0 144l18 -18" fill="none" stroke="#626d76" stroke-width="0.8" opacity=".8"/>
+<use href="#corner" transform="rotate(0 72 72)"/>
+<use href="#corner" transform="rotate(90 72 72)"/>
+<use href="#corner" transform="rotate(180 72 72)"/>
+<use href="#corner" transform="rotate(270 72 72)"/>
+</g>
+</svg>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+<defs><linearGradient id="rail" gradientUnits="userSpaceOnUse" x2="0" y2="26"><stop offset="0" stop-color="#382013"/><stop offset="0.08" stop-color="#a66e40"/><stop offset="0.17" stop-color="#ca955e"/><stop offset="0.27" stop-color="#b7824e"/><stop offset="0.68" stop-color="#9a5f36"/><stop offset="0.74" stop-color="#86502f"/><stop offset="0.8" stop-color="#ab774a"/><stop offset="0.85" stop-color="#603a23"/><stop offset="1" stop-color="#302019"/></linearGradient><linearGradient id="cap" x2="0" y2="1"><stop offset="0" stop-color="#acb7bf"/><stop offset="1" stop-color="#67737e"/></linearGradient><clipPath id="miter"><path d="M0 0H144L118 26H26Z"/></clipPath><clipPath id="round"><rect width="144" height="144" rx="5"/></clipPath><g id="edge"><path d="M0 0H144L118 26H26Z" fill="url(#rail)"/><g clip-path="url(#miter)" fill="none"><path d="M-4 4.00 C 25 4.37 42 3.63 65 4.00 S 101 4.30 148 4.00" stroke="#542f1e" stroke-opacity=".39" stroke-width=".65"/>
+<path d="M-4 11.37 C 25 12.11 42 10.63 65 11.37 S 101 11.96 148 11.37" stroke="#ffd29b" stroke-opacity=".38" stroke-width=".46"/>
+<path d="M-4 18.73 C 25 19.84 42 17.62 65 18.73 S 101 19.62 148 18.73" stroke="#542f1e" stroke-opacity=".39" stroke-width=".65"/>
+<path d="M-4 9.10 C 25 10.58 42 7.62 65 9.10 S 101 10.28 148 9.10" stroke="#542f1e" stroke-opacity=".39" stroke-width=".65"/>
+<path d="M-4 16.47 C 25 16.84 42 16.10 65 16.47 S 101 16.76 148 16.47" stroke="#ffd29b" stroke-opacity=".38" stroke-width=".46"/>
+<path d="M-4 6.83 C 25 7.57 42 6.09 65 6.83 S 101 7.43 148 6.83" stroke="#542f1e" stroke-opacity=".39" stroke-width=".65"/>
+<path d="M-4 14.20 C 25 15.31 42 13.09 65 14.20 S 101 15.09 148 14.20" stroke="#542f1e" stroke-opacity=".39" stroke-width=".65"/>
+<path d="M-4 4.57 C 25 6.05 42 3.09 65 4.57 S 101 5.75 148 4.57" stroke="#ffd29b" stroke-opacity=".38" stroke-width=".46"/>
+<path d="M-4 11.93 C 25 12.30 42 11.56 65 11.93 S 101 12.23 148 11.93" stroke="#542f1e" stroke-opacity=".39" stroke-width=".65"/>
+<path d="M-4 19.30 C 25 20.04 42 18.56 65 19.30 S 101 19.89 148 19.30" stroke="#542f1e" stroke-opacity=".39" stroke-width=".65"/>
+<path d="M-4 9.67 C 25 10.78 42 8.56 65 9.67 S 101 10.55 148 9.67" stroke="#ffd29b" stroke-opacity=".38" stroke-width=".46"/>
+<path d="M-4 17.03 C 25 18.51 42 15.55 65 17.03 S 101 18.22 148 17.03" stroke="#542f1e" stroke-opacity=".39" stroke-width=".65"/>
+<path d="M-4 7.40 C 25 7.77 42 7.03 65 7.40 S 101 7.70 148 7.40" stroke="#542f1e" stroke-opacity=".39" stroke-width=".65"/>
+<path d="M-4 14.77 C 25 15.51 42 14.03 65 14.77 S 101 15.36 148 14.77" stroke="#ffd29b" stroke-opacity=".38" stroke-width=".46"/>
+<path d="M-4 5.13 C 25 6.24 42 4.02 65 5.13 S 101 6.02 148 5.13" stroke="#542f1e" stroke-opacity=".39" stroke-width=".65"/>
+<path d="M-4 12.50 C 25 13.98 42 11.02 65 12.50 S 101 13.68 148 12.50" stroke="#542f1e" stroke-opacity=".39" stroke-width=".65"/>
+<path d="M-4 19.87 C 25 20.24 42 19.50 65 19.87 S 101 20.16 148 19.87" stroke="#ffd29b" stroke-opacity=".38" stroke-width=".46"/>
+<path d="M-4 10.23 C 25 10.97 42 9.49 65 10.23 S 101 10.83 148 10.23" stroke="#542f1e" stroke-opacity=".39" stroke-width=".65"/>
+<path d="M-4 17.60 C 25 18.71 42 16.49 65 17.60 S 101 18.49 148 17.60" stroke="#542f1e" stroke-opacity=".39" stroke-width=".65"/>
+<path d="M-4 7.97 C 25 9.45 42 6.49 65 7.97 S 101 9.15 148 7.97" stroke="#ffd29b" stroke-opacity=".38" stroke-width=".46"/>
+<path d="M-4 15.33 C 25 15.70 42 14.96 65 15.33 S 101 15.63 148 15.33" stroke="#542f1e" stroke-opacity=".39" stroke-width=".65"/>
+<path d="M-4 5.70 C 25 6.44 42 4.96 65 5.70 S 101 6.29 148 5.70" stroke="#542f1e" stroke-opacity=".39" stroke-width=".65"/>
+<path d="M-4 13.07 C 25 14.18 42 11.96 65 13.07 S 101 13.95 148 13.07" stroke="#ffd29b" stroke-opacity=".38" stroke-width=".46"/>
+<path d="M-4 20.43 C 25 21.91 42 18.95 65 20.43 S 101 21.62 148 20.43" stroke="#542f1e" stroke-opacity=".39" stroke-width=".65"/>
+<path d="M-4 10.80 C 25 11.17 42 10.43 65 10.80 S 101 11.10 148 10.80" stroke="#542f1e" stroke-opacity=".39" stroke-width=".65"/></g></g></defs>
+<g clip-path="url(#round)">
+<g transform="rotate(0 72 72)"><use href="#edge"/></g>
+<g transform="rotate(90 72 72)"><use href="#edge"/></g>
+<g transform="rotate(180 72 72)"><use href="#edge"/></g>
+<g transform="rotate(270 72 72)"><use href="#edge"/></g>
+<path d="M0 0l26 26M144 0l-26 26M144 144l-26 -26M0 144l26 -26" fill="none" stroke="#43261c" stroke-width="1.1" opacity=".8"/>
+
+</g>
+</svg>

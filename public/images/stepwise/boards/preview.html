@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>풀이 보드 미리보기</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; padding: 28px 16px 32px; background: #eeeae2; color: #292623; font: 15px system-ui, sans-serif; }
+main { max-width: 900px; margin: auto; }
+h1 { margin: 0 0 18px; font-size: 23px; }
+.gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 25px 24px; align-items: start; }
+figure { margin: 0; min-width: 0; }
+figcaption { margin: 0 0 7px; font-size: 14px; font-weight: 650; }
+.chalkboard { --surface: url(chalkboard-surface.png); --frame: url(chalkboard-frame.svg); --tray: url(chalkboard-tray.svg); --tools: url(chalkboard-tools.svg); --frame-slice: 26; --frame-width: 26px; --tray-height: 36px; --tray-overlap: -8px; --tray-side: 8px; --tools-width: 268px; --tools-height: 43px; --tools-left: 12px; --tools-bottom: 9px; --recess: #101b15a8; --base: #203e34; --ink: #f4f5e9; --accent: #ffdf86; --tag: #addfff; }
+.whiteboard { --surface: url(whiteboard-surface.png); --frame: url(whiteboard-frame.svg); --tray: url(whiteboard-tray.svg); --tools: url(whiteboard-tools.svg); --frame-slice: 18; --frame-width: 18px; --tray-height: 30px; --tray-overlap: -6px; --tray-side: 7px; --tools-width: 272px; --tools-height: 36px; --tools-left: 12px; --tools-bottom: 7px; --recess: #48535b65; --base: #f8f9f7; --ink: #20252a; --accent: #a02e3b; --tag: #164e9b; }
+.board { position: relative; isolation: isolate; padding: calc(var(--frame-width) + 13px) calc(var(--frame-width) + 12px) calc(var(--frame-width) + 14px); color: var(--ink); filter: drop-shadow(0 4px 5px #231b172e); }
+.board::before, .board::after { content: ""; position: absolute; pointer-events: none; }
+.board::before { z-index: -1; inset: var(--frame-width); background: var(--surface) repeat var(--base); box-shadow: inset 0 3px 9px var(--recess); }
+.board::after { inset: 0; border: var(--frame-width) solid transparent; border-image: var(--frame) var(--frame-slice) stretch; }
+.equation { margin: 0 0 8px; font: 600 22px Georgia, serif; }
+ol { list-style: none; padding: 0; margin: 0; }
+li { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 0 8px; border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent); padding: 4px 0; }
+.tag { color: var(--tag); font-size: 11px; font-weight: 680; border: 1px solid currentColor; padding: 0 5px 1px; border-radius: 4px; }
+.todo { font-size: 13px; }
+.math { grid-column: 2; font: 17px Georgia, serif; }
+.answer { color: var(--accent); }
+.tray { position: relative; height: var(--tray-height); margin: var(--tray-overlap) var(--tray-side) 0; background: var(--tray) center / 100% 100% no-repeat; filter: drop-shadow(0 3px 3px #231b1736); }
+.tray::after { content: ""; position: absolute; bottom: var(--tools-bottom); left: var(--tools-left); width: var(--tools-width); height: var(--tools-height); background: var(--tools) center / contain no-repeat; }
+@media (max-width: 700px) { .gallery { grid-template-columns: 1fr; } }
+</style></head><body><main><h1>풀이 보드 미리보기</h1><div class="gallery">
+<figure class="chalkboard"><figcaption>칠판 · 3줄</figcaption>
+<div class="board"><p class="equation">3(x − 2) + 4 = 2x + 9</p><ol>
+<li><span class="tag">전개</span><span class="todo">괄호 풀기</span><span class="math">3x − 6 + 4 = 2x + 9</span></li>
+<li><span class="tag">정리</span><span class="todo">상수끼리 더하기</span><span class="math">3x − 2 = 2x + 9</span></li>
+<li><span class="tag">이항</span><span class="todo">양변에서 2x 빼기</span><span class="math">x − 2 = 9</span></li>
+</ol></div><div class="tray" aria-hidden="true"></div></figure>
+<figure class="whiteboard"><figcaption>화이트보드 · 3줄</figcaption>
+<div class="board"><p class="equation">3(x − 2) + 4 = 2x + 9</p><ol>
+<li><span class="tag">전개</span><span class="todo">괄호 풀기</span><span class="math">3x − 6 + 4 = 2x + 9</span></li>
+<li><span class="tag">정리</span><span class="todo">상수끼리 더하기</span><span class="math">3x − 2 = 2x + 9</span></li>
+<li><span class="tag">이항</span><span class="todo">양변에서 2x 빼기</span><span class="math">x − 2 = 9</span></li>
+</ol></div><div class="tray" aria-hidden="true"></div></figure>
+<figure class="chalkboard"><figcaption>칠판 · 6줄</figcaption>
+<div class="board"><p class="equation">3(x − 2) + 4 = 2x + 9</p><ol>
+<li><span class="tag">전개</span><span class="todo">괄호 풀기</span><span class="math">3x − 6 + 4 = 2x + 9</span></li>
+<li><span class="tag">정리</span><span class="todo">상수끼리 더하기</span><span class="math">3x − 2 = 2x + 9</span></li>
+<li><span class="tag">이항</span><span class="todo">양변에서 2x 빼기</span><span class="math">x − 2 = 9</span></li>
+<li><span class="tag">이항</span><span class="todo">양변에 2 더하기</span><span class="math answer">x = 11</span></li>
+<li><span class="tag">검산</span><span class="todo">왼쪽에 11 대입하기</span><span class="math">3(11 − 2) + 4 = 31</span></li>
+<li><span class="tag">검산</span><span class="todo">오른쪽에 11 대입하기</span><span class="math">2 × 11 + 9 = 31</span></li>
+</ol></div><div class="tray" aria-hidden="true"></div></figure>
+<figure class="whiteboard"><figcaption>화이트보드 · 6줄</figcaption>
+<div class="board"><p class="equation">3(x − 2) + 4 = 2x + 9</p><ol>
+<li><span class="tag">전개</span><span class="todo">괄호 풀기</span><span class="math">3x − 6 + 4 = 2x + 9</span></li>
+<li><span class="tag">정리</span><span class="todo">상수끼리 더하기</span><span class="math">3x − 2 = 2x + 9</span></li>
+<li><span class="tag">이항</span><span class="todo">양변에서 2x 빼기</span><span class="math">x − 2 = 9</span></li>
+<li><span class="tag">이항</span><span class="todo">양변에 2 더하기</span><span class="math answer">x = 11</span></li>
+<li><span class="tag">검산</span><span class="todo">왼쪽에 11 대입하기</span><span class="math">3(11 − 2) + 4 = 31</span></li>
+<li><span class="tag">검산</span><span class="todo">오른쪽에 11 대입하기</span><span class="math">2 × 11 + 9 = 31</span></li>
+</ol></div><div class="tray" aria-hidden="true"></div></figure>
+</div></main></body></html>

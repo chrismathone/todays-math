@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>30분 흐름 Wire</title>
+<style>
+:root {
+  --bg: #e6e6e6; --paper: #fff; --ink: #111; --muted: #666; --line: #bbb;
+  --fill: #d4d4d4; --dark: #555; --mark: #2f55d4; --soft: #eef1fb;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.65 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+main { max-width: 1240px; margin: 0 auto; padding: 32px 16px 80px; }
+h1 { font-size: 26px; margin: 0 0 8px; }
+h2 { font-size: 21px; margin: 0; }
+h3 { font-size: 15px; margin: 18px 0 6px; }
+p { margin: 6px 0; }
+.lead { max-width: 900px; color: #333; }
+.box { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; margin: 18px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { border-bottom: 1px solid #ddd; padding: 6px 8px; text-align: left; vertical-align: top; }
+th { color: var(--muted); font-weight: 600; }
+td.n { font-variant-numeric: tabular-nums; }
+.note { color: var(--muted); font-size: 13px; }
+nav.tabs { position: sticky; top: 0; z-index: 2; display: flex; gap: 6px; flex-wrap: wrap;
+  background: var(--bg); padding: 10px 0; border-bottom: 1px solid var(--line); }
+nav.tabs a { text-decoration: none; color: var(--ink); border: 1px solid var(--line); background: var(--paper);
+  border-radius: 8px; padding: 6px 12px; font-size: 14px; }
+.variant { background: var(--paper); border: 2px solid #888; border-radius: 12px; padding: 20px; margin: 28px 0; scroll-margin-top: 60px; }
+.variant > header { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.tag { font-size: 13px; color: var(--muted); }
+.cols { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 22px; margin-top: 14px; }
+@media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+
+/* 30분 띠 */
+.timeline { display: flex; height: 46px; border: 1px solid var(--dark); border-radius: 6px; overflow: hidden; margin: 8px 0 2px; }
+.timeline > div { border-right: 1px solid var(--dark); padding: 4px 6px; font-size: 12px; line-height: 1.3;
+  background: var(--fill); overflow: hidden; }
+.timeline > div:last-child { border-right: 0; }
+.timeline > div.alt { background: #bdbdbd; }
+.timeline > div.hi { background: #9a9a9a; color: #fff; }
+.ticks { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* 화면 스케치 */
+.screen { border: 1px solid var(--dark); border-radius: 8px; background: #f4f4f4; overflow: hidden; }
+.screen .top { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: #fff; border-bottom: 1px solid var(--line); font-size: 12px; flex-wrap: wrap; }
+.screen .brand { width: 70px; height: 12px; background: var(--fill); border-radius: 3px; }
+.screen .grow { flex: 1; }
+.screen .toggle { border: 1px solid var(--line); border-radius: 6px; padding: 1px 8px; color: var(--muted); }
+.screen .boards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; }
+.board { background: #6b6b6b; border-radius: 4px; height: 150px; padding: 10px; color: #eee; font-size: 11px; }
+.board .ln { height: 8px; background: #8e8e8e; border-radius: 2px; margin: 7px 0; }
+.board .ln.s { width: 55%; } .board .ln.m { width: 75%; }
+.board .opt { height: 18px; background: #8e8e8e; border-radius: 3px; margin: 6px 0; display: flex; align-items: center; padding-left: 5px; font-size: 10px; }
+.callout { outline: 2px dashed var(--mark); outline-offset: 2px; border-radius: 6px; }
+.lbl { font-size: 11px; color: var(--mark); margin: 4px 10px 8px; }
+
+/* 진행 표시 부품 */
+.segs { display: flex; gap: 2px; }
+.segs span { padding: 1px 7px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); white-space: nowrap; }
+.segs span.on { border-color: var(--ink); color: var(--ink); font-weight: 600; }
+.segs span.done { background: var(--fill); }
+.dots { display: flex; gap: 3px; align-items: center; }
+.dots i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--dark); display: inline-block; }
+.dots i.f { background: var(--dark); }
+.stair { display: flex; align-items: flex-end; gap: 2px; height: 26px; }
+.stair span { width: 34px; border: 1px solid var(--dark); border-bottom: 0; font-size: 10px; text-align: center; color: var(--muted); background: #fff; }
+.stair span.on { background: var(--dark); color: #fff; }
+.stair span.done { background: var(--fill); }
+
+/* 끝 화면 */
+.end { border: 1px solid var(--dark); border-radius: 8px; background: #6b6b6b; color: #f2f2f2; padding: 14px; font-size: 13px; }
+.end b { color: #fff; }
+.end .row { border-top: 1px solid #8a8a8a; padding-top: 6px; margin-top: 6px; }
+.end .btn { display: inline-block; margin-top: 10px; border: 1px solid #ddd; border-radius: 6px; padding: 2px 10px; }
+
+ul.pc { margin: 4px 0; padding-left: 18px; }
+ul.pc li { margin: 2px 0; }
+.plus::marker { content: "+  "; }
+.minus::marker { content: "−  "; }
+.who { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 14px; }
+.who dt { color: var(--muted); }
+.who dd { margin: 0; }
+.rec { border-left: 4px solid var(--mark); background: var(--soft); }
+</style>
+</head>
+<body>
+<main>
+
+<h1>단계별 풀이 고르기 — 하루 30분 흐름 Wire 5안</h1>
+<p class="lead">컴퓨터로만 30분 동안 무엇을 어떤 차례로 푸는지를 정하는 구조 시안입니다. 칠판 두 장과 보기 넷, 첨삭, 도장은 지금 화면 그대로이고, 여기서 정할 것은 <b>문항의 차례</b>, <b>끝나는 때</b>, <b>학생이 보는 진행 표시</b>, <b>끝 화면</b>입니다. 회색 상자는 자리만 잡은 것입니다.</p>
+
+<div class="box">
+  <h3 style="margin-top:0">시안의 바탕 — 지금 엔진으로 잰 «한 바퀴에 고르는 횟수»</h3>
+  <table>
+    <tr><th>바퀴</th><th>학생</th><th>첫 바퀴</th><th>둘째 ~ 여섯째 바퀴</th><th>30분에 도는 바퀴(가정 아래)</th></tr>
+    <tr><td>식 (8문항)</td><td>다 맞히는 학생</td><td class="n">12.8번</td><td class="n">8.7 ~ 10.7번</td><td class="n">약 4 ~ 7바퀴</td></tr>
+    <tr><td>식 (8문항)</td><td>70% 맞히는 학생</td><td class="n">16.6번</td><td class="n">13.4 ~ 15.4번</td><td class="n">약 3 ~ 5바퀴</td></tr>
+    <tr><td>활용 (4문항)</td><td>다 맞히는 학생</td><td class="n">24.9번</td><td class="n">16.3 ~ 16.6번</td><td class="n">약 2 ~ 4바퀴</td></tr>
+    <tr><td>활용 (4문항)</td><td>70% 맞히는 학생</td><td class="n">33.2번</td><td class="n">24.8 ~ 26.9번</td><td class="n">약 1 ~ 2바퀴</td></tr>
+  </table>
+  <p class="note">씨앗 100개로 시뮬레이션했고, 틀리면 다시 골라 맞힌다고 보았습니다. AI 작성 줄은 세지 않았습니다. «한 번 고르는 데 15 ~ 30초»는 <b>재지 않은 가정</b>입니다(학생 자료가 없습니다).</p>
+  <p class="note">그래서 지금 짜임대로 30분을 돌리면, 잘하는 학생은 같은 8문항 꼴을 네 번 넘게 다시 만납니다. 활용만 고른 학생은 개념 문항을 하나도 만나지 않습니다. 다섯 안 모두 이 둘을 고치는 방법입니다.</p>
+</div>
+
+<div class="box">
+  <h3 style="margin-top:0">다섯 안에 똑같이 들어가는 것 (지금까지 정한 원칙)</h3>
+  <ul class="pc">
+    <li>남은 시간 카운트다운은 없습니다. 빨리 푼 것에 주는 보상도, 오늘의 총점 하나도 없습니다.</li>
+    <li>30분이 되어도 문항 도중에 끊지 않습니다. 그 문항을 마치고 끝 화면으로 갑니다.</li>
+    <li>AI 작성 줄은 성공으로 세지 않습니다. 반응 시간도 판정에 쓰지 않습니다.</li>
+    <li>교사 보기에는 첫 선택, 다시 고름, 개념 확인이 지금처럼 문항별로 남습니다.</li>
+    <li>DB가 없는 지금은 새로고침하면 처음부터 시작합니다. 다음 날 이어서 하기는 저장이 생긴 뒤의 일입니다.</li>
+  </ul>
+</div>
+
+<nav class="tabs" aria-label="안 바로가기">
+  <a href="#A">A 구간 다섯</a>
+  <a href="#B">B 오늘의 문항 판</a>
+  <a href="#C">C 계단 오르기</a>
+  <a href="#D">D 식과 활용의 짝</a>
+  <a href="#E">E 연습 뒤 혼자 풀기</a>
+  <a href="#cmp">견주기</a>
+</nav>
+
+<!-- ───────── A ───────── -->
+<section class="variant" id="A">
+  <header><h2>A. 구간 다섯 — 시간으로 넘어간다</h2><span class="tag">Codex 합의안(11/25)을 그대로 화면으로 옮긴 것</span></header>
+  <div class="timeline">
+    <div style="flex:5">몸풀기<br>지난 단계 1문항</div>
+    <div class="alt" style="flex:8">핵심<br>AI 작성 + 핵심 단계 4 ~ 5</div>
+    <div style="flex:8">섞어 오르기<br>괄호 · 음수 · 양변 x, 틀린 줄, 무엇을 했나, 활용 1</div>
+    <div class="hi" style="flex:6">혼자 풀기<br>안내 없이 답 3 ~ 4</div>
+    <div class="alt" style="flex:3">다시<br>틀린 것 1 ~ 2</div>
+  </div>
+  <div class="ticks"><span>0분</span><span>5</span><span>13</span><span>21</span><span>27</span><span>30</span></div>
+
+  <div class="cols">
+    <div>
+      <h3>푸는 동안의 화면</h3>
+      <div class="screen">
+        <div class="top"><span class="brand"></span><span class="grow"></span>
+          <span class="segs callout"><span class="done">몸풀기</span><span class="done">핵심</span><span class="on">섞어 오르기</span><span>혼자 풀기</span><span>다시</span></span>
+          <span class="toggle">식 · 활용</span></div>
+        <div class="lbl">구간 이름 다섯. 지금 구간만 진하게 보이고 시간은 보이지 않습니다.</div>
+        <div class="boards">
+          <div class="board">문제 · 풀이 줄<div class="ln m"></div><div class="ln s"></div><div class="ln"></div></div>
+          <div class="board">다음 줄은?<div class="opt">1</div><div class="opt">2</div><div class="opt">3</div><div class="opt">4</div></div>
+        </div>
+      </div>
+      <p class="note">구간이 바뀔 때는 오른쪽 칠판 맨 위에 «이제 혼자 풀기 — 첨삭 없이 답까지»라는 한 줄이 한 번 나옵니다.</p>
+      <h3>끝 화면</h3>
+      <div class="end"><b>오늘 30분</b> · 18문항
+        <div class="row">혼자 풀기 4문항 중 첫 선택 3</div>
+        <div class="row">다시 볼 것: 음수를 넘길 때 부호</div>
+        <span class="btn">더 풀기</span></div>
+    </div>
+    <div>
+      <h3>학생에 따라</h3>
+      <dl class="who">
+        <dt>잘하는 학생</dt><dd>구간 안에서 식의 단계가 1단 → 4단으로 오릅니다. «섞어 오르기»에서 활용 문제를 만납니다.</dd>
+        <dt>느린 학생</dt><dd>구간마다 푸는 문항이 줄어도 시간이 되면 다음 구간으로 넘어가므로, 늘 «혼자 풀기»까지 갑니다.</dd>
+      </dl>
+      <h3>좋은 점 · 걸리는 점</h3>
+      <ul class="pc">
+        <li class="plus">누구나 하루 안에 «혼자 풀기»를 만납니다. «혼자 풀었다»는 증거를 매일 같은 자리에서 얻습니다.</li>
+        <li class="plus">교사가 «몇 분쯤이면 어디»를 알 수 있습니다.</li>
+        <li class="minus">문항 중간에 구간이 끝나면 그 구간이 들쭉날쭉하게 끝납니다. 문항을 마치고 넘어갑니다.</li>
+        <li class="minus">활용 문제가 하루 1 ~ 2문항뿐입니다.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── B ───────── -->
+<section class="variant" id="B">
+  <header><h2>B. 오늘의 문항 판 — 문항 수로 끝난다</h2><span class="tag">하루 분량을 처음에 정해 두고, 다 풀면 끝</span></header>
+  <div class="timeline">
+    <div style="flex:3">개념 3</div>
+    <div class="alt" style="flex:5">식 단계 5</div>
+    <div style="flex:2">틀린 줄 2</div>
+    <div class="alt" style="flex:3">활용 3</div>
+    <div class="hi" style="flex:2">답 2</div>
+    <div style="flex:1">다시 1</div>
+  </div>
+  <div class="ticks"><span>1번</span><span>16번 — 다 풀면 끝(걸린 시간은 학생마다 다름)</span></div>
+
+  <div class="cols">
+    <div>
+      <h3>푸는 동안의 화면</h3>
+      <div class="screen">
+        <div class="top"><span class="brand"></span><span class="grow"></span>
+          <span class="dots callout"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>&nbsp;7 / 16</span>
+          <span class="toggle">식 · 활용</span></div>
+        <div class="lbl">점 16개. 푼 문항이 칠해집니다(맞고 틀림의 색은 넣지 않습니다).</div>
+        <div class="boards">
+          <div class="board">문제 · 풀이 줄<div class="ln m"></div><div class="ln s"></div></div>
+          <div class="board">물음<div class="opt">1</div><div class="opt">2</div><div class="opt">3</div><div class="opt">4</div></div>
+        </div>
+      </div>
+      <p class="note">식/활용 토글은 없어집니다. 오늘의 판에 둘이 섞여 들어가기 때문입니다.</p>
+      <h3>끝 화면</h3>
+      <div class="end"><b>오늘의 16문항 끝</b> · 24분
+        <div class="row">처음에 맞힌 단계: 괄호 풀기 · 동류항</div>
+        <div class="row">다시 볼 것: 활용 — 나이 식 세우기</div>
+        <span class="btn">5문항 더</span></div>
+    </div>
+    <div>
+      <h3>학생에 따라</h3>
+      <dl class="who">
+        <dt>잘하는 학생</dt><dd>15 ~ 20분 만에 끝납니다(가정 아래). 30분을 채우려면 «더» 단추를 눌러야 합니다.</dd>
+        <dt>느린 학생</dt><dd>40분이 넘게 걸릴 수 있습니다. 뒤쪽의 «답 2»에 닿기 전에 수업이 끝날 수 있습니다.</dd>
+      </dl>
+      <h3>좋은 점 · 걸리는 점</h3>
+      <ul class="pc">
+        <li class="plus">학생이 끝을 봅니다(«7 / 16»). 같은 날 모든 학생이 같은 짜임의 문항을 풀어 교사가 견주기 쉽습니다.</li>
+        <li class="plus">원장님이 반마다 문항 수를 정할 수 있습니다(그 자리는 저장이 생긴 뒤에).</li>
+        <li class="minus">«30분 붙잡아 두기»와 어긋납니다. 시간이 아니라 분량이 기준이기 때문입니다.</li>
+        <li class="minus">빨리 끝내려고 찍는 동기가 생깁니다(끝이 보이므로).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── C ───────── -->
+<section class="variant" id="C">
+  <header><h2>C. 계단 오르기 — 실력으로 올라간다</h2><span class="tag">같은 꼴의 되풀이를 «단»으로 끊는다</span></header>
+  <div class="timeline">
+    <div style="flex:4">1단<br>괄호 없는 식</div>
+    <div class="alt" style="flex:6">2단<br>괄호</div>
+    <div style="flex:7">3단<br>음수</div>
+    <div class="alt" style="flex:7">4단<br>양변에 x</div>
+    <div class="hi" style="flex:6">5단<br>활용</div>
+  </div>
+  <div class="ticks"><span>0분</span><span>잘하는 학생의 예 — 느린 학생은 2 ~ 3단에서 30분이 될 수 있다</span><span>30</span></div>
+
+  <div class="cols">
+    <div>
+      <h3>푸는 동안의 화면</h3>
+      <div class="screen">
+        <div class="top"><span class="brand"></span><span class="grow"></span>
+          <span class="stair callout"><span class="done" style="height:10px"></span><span class="done" style="height:14px"></span><span class="on" style="height:18px">3단</span><span style="height:22px"></span><span style="height:26px">활용</span></span>
+          <span class="toggle">식 · 활용</span></div>
+        <div class="lbl">계단 다섯. 지금 단만 진하게 보입니다. 내려가는 일은 화면에 보이지 않습니다(같은 단을 다른 꼴로 다시 풀 뿐).</div>
+        <div class="boards">
+          <div class="board">문제 · 풀이 줄<div class="ln m"></div><div class="ln s"></div><div class="ln"></div></div>
+          <div class="board">다음 줄은?<div class="opt">1</div><div class="opt">2</div><div class="opt">3</div><div class="opt">4</div></div>
+        </div>
+      </div>
+      <p class="note">한 단 = 개념 1 + 풀이 따라가기 + 틀린 줄 + 안내 없이 답. <b>그 단의 개념이 «확인»되고 답을 첫 선택에 맞히면</b> 다음 단으로 올라갑니다. 못 맞히면 같은 단을 숫자와 꼴을 바꿔 다시 풉니다.</p>
+      <h3>끝 화면</h3>
+      <div class="end"><b>오늘 30분</b> · 3단까지
+        <div class="row">올라간 단: 1단 · 2단</div>
+        <div class="row">3단에서 다시 볼 것: 음수 항 넘기기</div>
+        <span class="btn">더 풀기</span></div>
+    </div>
+    <div>
+      <h3>학생에 따라</h3>
+      <dl class="who">
+        <dt>잘하는 학생</dt><dd>15분 안팎에 활용에 닿습니다. 같은 꼴을 되풀이하지 않습니다.</dd>
+        <dt>느린 학생</dt><dd>30분 내내 2단에 머물 수 있습니다. 그래도 같은 단 안에서 숫자와 문항 꼴이 바뀝니다.</dd>
+      </dl>
+      <h3>좋은 점 · 걸리는 점</h3>
+      <ul class="pc">
+        <li class="plus">잘하는 학생의 반복 문제를 가장 바로 풉니다. 올라간 것이 곧 보상이 되어 도장 말고 다른 보상이 필요 없습니다.</li>
+        <li class="minus">DB가 없는 지금은 날마다 1단부터 시작합니다(교사가 시작 단을 고르는 칸을 두면 덜합니다).</li>
+        <li class="minus">«올라감»의 기준이 첫 선택 몇 번이라 찍어서 오를 수 있습니다. 지금 판정 기준(연달아 2번)을 그대로 써야 합니다.</li>
+        <li class="minus">느린 학생은 «혼자 풀기»와 활용을 하루 내내 못 만날 수 있습니다.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── D ───────── -->
+<section class="variant" id="D">
+  <header><h2>D. 식과 활용의 짝 — 같은 꼴을 두 번 만난다</h2><span class="tag">식 하나를 풀고, 그 꼴의 식이 나오는 활용 하나</span></header>
+  <div class="timeline">
+    <div style="flex:6">짝 1<br>식 → 활용 → 답</div>
+    <div class="alt" style="flex:6">짝 2<br>(괄호)</div>
+    <div style="flex:6">짝 3<br>(음수)</div>
+    <div class="alt" style="flex:6">짝 4<br>(양변에 x)</div>
+    <div class="hi" style="flex:6">짝 5 …</div>
+  </div>
+  <div class="ticks"><span>0분</span><span>짝마다 약 5 ~ 8분(가정) — 짝 사이에 개념 문항 하나</span><span>30</span></div>
+
+  <div class="cols">
+    <div>
+      <h3>푸는 동안의 화면</h3>
+      <div class="screen">
+        <div class="top"><span class="brand"></span><span class="grow"></span>
+          <span class="segs callout"><span class="on">짝 3</span><span class="done">식</span><span class="on">활용</span><span>답</span></span>
+          <span class="toggle" style="opacity:.4">식 · 활용</span></div>
+        <div class="lbl">지금 짝의 세 칸. 식/활용 토글은 없어집니다.</div>
+        <div class="boards">
+          <div class="board">활용 문제 글<div class="ln"></div><div class="ln m"></div><div class="ln s" style="background:#a8a8a8"></div><div style="font-size:10px;color:#ddd">↑ 방금 푼 식과 같은 꼴</div></div>
+          <div class="board">조건을 식으로<div class="opt">1</div><div class="opt">2</div><div class="opt">3</div><div class="opt">4</div></div>
+        </div>
+      </div>
+      <p class="note">활용 문제를 마치면 왼쪽 칠판에 «앞의 식 3(x+4) = …와 같은 꼴»이라는 한 줄을 적습니다.</p>
+      <h3>끝 화면</h3>
+      <div class="end"><b>오늘 30분</b> · 짝 4
+        <div class="row">식 → 활용으로 옮긴 꼴: 괄호 · 음수</div>
+        <div class="row">다시 볼 것: 거리 · 속력 · 시간 식 세우기</div>
+        <span class="btn">더 풀기</span></div>
+    </div>
+    <div>
+      <h3>학생에 따라</h3>
+      <dl class="who">
+        <dt>잘하는 학생</dt><dd>짝이 빨리 넘어가고 꼴이 오릅니다. 날마다 활용 유형 넷을 다 만납니다.</dd>
+        <dt>느린 학생</dt><dd>활용 한 문항이 길어서(고르기 6 ~ 8번) 짝 2 ~ 3에서 30분이 됩니다.</dd>
+      </dl>
+      <h3>좋은 점 · 걸리는 점</h3>
+      <ul class="pc">
+        <li class="plus">«식을 풀 줄 안다»에서 «문제를 식으로 만든다»로 바로 이어집니다. 활용이 매일 들어갑니다.</li>
+        <li class="minus">활용 유형이 넷뿐이라 «괄호 꼴 → 나이 · 금액», «x 양변 → 나이 · 속력»처럼 짝이 정해집니다. 짝이 될 수 없는 식 꼴도 있습니다(엔진에서 확인이 필요합니다).</li>
+        <li class="minus">활용은 읽을 글이 많아 어린 학생에게 30분이 무겁습니다.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── E ───────── -->
+<section class="variant" id="E">
+  <header><h2>E. 연습 뒤 혼자 풀기 — 마지막 5분은 도움 없이</h2><span class="tag">25분 연습(엔진이 약한 것부터) + 5분 혼자 풀기 4문항</span></header>
+  <div class="timeline">
+    <div style="flex:25">연습 — 엔진이 약한 단계 · 개념부터 골라 냅니다. 식과 활용을 섞고, 첨삭과 AI 작성이 있습니다.</div>
+    <div class="hi" style="flex:5">혼자 풀기<br>4문항</div>
+  </div>
+  <div class="ticks"><span>0분</span><span>25</span><span>30</span></div>
+
+  <div class="cols">
+    <div>
+      <h3>푸는 동안의 화면</h3>
+      <div class="screen">
+        <div class="top"><span class="brand"></span><span class="grow"></span>
+          <span class="segs callout"><span class="done">연습</span><span class="on">혼자 풀기 2 / 4</span></span>
+          <span class="toggle" style="opacity:.4">식 · 활용</span></div>
+        <div class="lbl">연습 중에는 «연습» 한 칸만, 혼자 풀기에 들어가면 «2 / 4».</div>
+        <div class="boards">
+          <div class="board">문제<div class="ln m"></div><div class="ln s"></div></div>
+          <div class="board">답은?<div class="opt">1</div><div class="opt">2</div><div class="opt">3</div><div class="opt">4</div><div style="font-size:10px;color:#ddd">첨삭 · 도장 없음 — 고르면 다음으로</div></div>
+        </div>
+      </div>
+      <p class="note">혼자 풀기의 4문항은 연습에서 나온 적 없는 꼴로 만듭니다. 맞고 틀림은 4문항을 다 푼 뒤에 한꺼번에 보여 줍니다.</p>
+      <h3>끝 화면</h3>
+      <div class="end"><b>혼자 풀기 4문항</b>
+        <div class="row">① 맞음 · ② 맞음 · ③ 틀림 — 풀이 보기 · ④ 맞음</div>
+        <div class="row">연습에서 많이 다시 고른 것: 음수 넘기기</div>
+        <span class="btn">③ 풀이 보기</span></div>
+    </div>
+    <div>
+      <h3>학생에 따라</h3>
+      <dl class="who">
+        <dt>잘하는 학생</dt><dd>연습이 약한 곳이 없으면 어려운 단으로 갑니다(이 부분은 C와 같습니다).</dd>
+        <dt>느린 학생</dt><dd>연습이 약한 단계에 머뭅니다. 혼자 풀기는 늘 25분에 시작합니다.</dd>
+      </dl>
+      <h3>좋은 점 · 걸리는 점</h3>
+      <ul class="pc">
+        <li class="plus">Codex가 꼽은 «혼자 풀었다»에 가장 가까운 증거(도움 없이 처음 보는 꼴을 첫 선택으로)가 매일 4개씩 따로 남습니다.</li>
+        <li class="plus">시범 운영에서 종이 시험과 견줄 짝이 생깁니다.</li>
+        <li class="minus">연습의 차례를 엔진이 정해서, 학생마다 그날 무엇을 했는지가 다릅니다. 교사가 한눈에 보기 어렵습니다.</li>
+        <li class="minus">«약한 것부터»가 같은 단계를 오래 되풀이할 수 있습니다. 오래 붙잡는 상한을 정해야 합니다.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 견주기 ───────── -->
+<section class="box" id="cmp" style="scroll-margin-top:60px">
+  <h2>견주기</h2>
+  <table style="margin-top:10px">
+    <tr><th></th><th>A 구간 다섯</th><th>B 문항 판</th><th>C 계단</th><th>D 짝</th><th>E 연습 + 혼자</th></tr>
+    <tr><th>끝나는 때</th><td>30분</td><td>16문항</td><td>30분</td><td>30분</td><td>30분</td></tr>
+    <tr><th>진행 표시</th><td>구간 이름 다섯</td><td>점 16개 · 7 / 16</td><td>계단 다섯</td><td>짝 번호 · 세 칸</td><td>연습 / 혼자 2 / 4</td></tr>
+    <tr><th>잘하는 학생의 되풀이</th><td>구간 안에서 단이 오름</td><td>없음(일찍 끝남)</td><td>가장 적음</td><td>꼴이 오름</td><td>엔진이 어려운 쪽으로</td></tr>
+    <tr><th>느린 학생이 «혼자 풀기»를 만나나</th><td>늘</td><td>못 만날 수 있음</td><td>못 만날 수 있음</td><td>짝마다 답 하나</td><td>늘</td></tr>
+    <tr><th>활용</th><td>하루 1 ~ 2</td><td>3</td><td>맨 위 단에서만</td><td>짝마다</td><td>섞어서</td></tr>
+    <tr><th>교사가 견주기</th><td>쉬움</td><td>가장 쉬움</td><td>단으로</td><td>짝으로</td><td>혼자 풀기 4문항으로</td></tr>
+    <tr><th>DB 없이 지금 될까</th><td>됨</td><td>됨</td><td>매일 1단부터</td><td>됨(짝이 될 꼴 확인)</td><td>됨</td></tr>
+  </table>
+</section>
+
+<section class="box rec">
+  <h2>제 추천 — A를 뼈대로, C의 «오름»과 E의 «혼자 풀기 방식»을 얹기</h2>
+  <ul class="pc">
+    <li>뼈대는 <b>A</b>입니다. 시간으로 넘어가야 30분 목표와 맞고, 느린 학생도 매일 «혼자 풀기»를 만납니다.</li>
+    <li>A의 «핵심 · 섞어 오르기» 구간 안에서는 <b>C처럼</b> 확인된 만큼 다음 단으로 올립니다. 그러면 잘하는 학생이 같은 꼴을 되풀이하지 않습니다.</li>
+    <li>A의 «혼자 풀기» 구간은 <b>E처럼</b> 첨삭, 도장, AI 작성을 모두 빼고 끝에 한꺼번에 보여 줍니다.</li>
+    <li>B(분량으로 끝남)는 «30분 붙잡아 두기»와 어긋나서 권하지 않습니다. D는 엔진으로 짝이 되는 꼴을 확인한 뒤에 활용 구간의 방식으로 쓸 수 있습니다.</li>
+  </ul>
+  <p class="note">고르신 뒤 여쭐 세부: 끝 화면에 걸린 분을 보일지 · 30분 뒤 «더 풀기»를 둘지 · 활용을 하루 몇 문항 · 구간 이름의 낱말 · 혼자 풀기 문항 수(3 또는 4).</p>
+</section>
+
+</main>
+</body>
+</html>

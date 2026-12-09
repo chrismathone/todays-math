@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="272" height="36" viewBox="0 0 272 36">
+<defs><linearGradient id="barrel" x2="0" y2="1"><stop stop-color="#fcfdfe"/><stop offset=".43" stop-color="#e6ebef"/><stop offset="1" stop-color="#a2abb4"/></linearGradient><linearGradient id="black" x2="0" y2="1"><stop stop-color="#62707b"/><stop offset=".43" stop-color="#39434d"/><stop offset="1" stop-color="#161d24"/></linearGradient><linearGradient id="blue" x2="0" y2="1"><stop stop-color="#84b4f8"/><stop offset=".43" stop-color="#3975b8"/><stop offset="1" stop-color="#204572"/></linearGradient><linearGradient id="red" x2="0" y2="1"><stop stop-color="#ee9093"/><stop offset=".43" stop-color="#b5434c"/><stop offset="1" stop-color="#75242d"/></linearGradient><linearGradient id="eraser" x2="0" y2="1"><stop stop-color="#8797a3"/><stop offset=".43" stop-color="#576874"/><stop offset="1" stop-color="#33434e"/></linearGradient><linearGradient id="foam" x2="0" y2="1"><stop stop-color="#827f7d"/><stop offset=".43" stop-color="#5d5958"/><stop offset="1" stop-color="#3f3b3b"/></linearGradient>
+<filter id="shadow" x="-20%" y="-55%" width="150%" height="220%"><feDropShadow dx="1" dy="2" stdDeviation="1.3" flood-color="#233240" flood-opacity=".62"/></filter></defs>
+<g transform="translate(6 16) rotate(-4)" filter="url(#shadow)">
+<rect width="61" height="10" rx="4.5" fill="url(#barrel)" stroke="#83909b" stroke-width=".55"/>
+<path d="M19 0v10H5q-5 0-5-5t5-5zM56 0q5 0 5 5t-5 5z" fill="url(#black)"/>
+<path d="M5 2h10m8 0h29" stroke="#fff" stroke-opacity=".7" stroke-linecap="round"/>
+<path d="M3 5h15" stroke="#111d28" stroke-opacity=".34"/><path d="M20 1v8" stroke="#697581" opacity=".65"/>
+</g>
+<g transform="translate(76 17) rotate(3)" filter="url(#shadow)">
+<rect width="56" height="10" rx="4.5" fill="url(#barrel)" stroke="#83909b" stroke-width=".55"/>
+<path d="M19 0v10H5q-5 0-5-5t5-5zM51 0q5 0 5 5t-5 5z" fill="url(#blue)"/>
+<path d="M5 2h10m8 0h24" stroke="#fff" stroke-opacity=".7" stroke-linecap="round"/>
+<path d="M3 5h15" stroke="#111d28" stroke-opacity=".34"/><path d="M20 1v8" stroke="#697581" opacity=".65"/>
+</g>
+<g transform="translate(141 16) rotate(-3)" filter="url(#shadow)">
+<rect width="54" height="10" rx="4.5" fill="url(#barrel)" stroke="#83909b" stroke-width=".55"/>
+<path d="M19 0v10H5q-5 0-5-5t5-5zM49 0q5 0 5 5t-5 5z" fill="url(#red)"/>
+<path d="M5 2h10m8 0h22" stroke="#fff" stroke-opacity=".7" stroke-linecap="round"/>
+<path d="M3 5h15" stroke="#111d28" stroke-opacity=".34"/><path d="M20 1v8" stroke="#697581" opacity=".65"/>
+</g>
+<g transform="translate(207 4) rotate(3)" filter="url(#shadow)">
+<path d="M5 6h44l9 7v10q0 3-4 3H9q-4 0-6-3l-2-6z" fill="url(#foam)" stroke="#434b53"/>
+<path d="M5 2h41q3 0 5 2l7 7v8H8L1 13V7q0-5 4-5Z" fill="url(#eraser)" stroke="#43505b"/>
+<path d="M6 3h39q4 0 6 3l3 4H9L3 7z" fill="#a1adb6"/>
+<path d="M12 6h33m-31 2h33M11 22h40" fill="none" stroke="#c9d2da" stroke-opacity=".53" stroke-linecap="round"/>
+</g></svg>
