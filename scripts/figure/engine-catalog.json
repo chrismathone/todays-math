@@ -1245,8 +1245,11 @@
         "items"
       ],
       "optional": [
+        "boxes",
         "canvas",
+        "circles",
         "dims",
+        "fontSize",
         "labels",
         "segments"
       ],
