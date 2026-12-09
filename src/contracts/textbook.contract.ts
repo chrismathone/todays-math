@@ -180,6 +180,19 @@ export const textbookArtifactSchema = z.strictObject({
   byteLength: z.number().int().nonnegative(),
   pageCount: z.number().int().nonnegative().nullable(),
 });
+const textbookEditionPdfKindSchema = z.enum([
+  "student-pdf",
+  "answer-pdf",
+  "teacher-pdf",
+  "solutions-pdf",
+]);
+export const textbookEditionPdfDetailSchema =
+  textbookEditionDetailSchema.extend({
+    pdfKinds: z.array(textbookEditionPdfKindSchema).max(4).optional(),
+  });
+export type TextbookEditionPdfKind = z.infer<
+  typeof textbookEditionPdfKindSchema
+>;
 export const textbookPublishReserveSchema = textbookRequestSchema.extend({
   expectedRevision: textbookRevisionSchema,
 });

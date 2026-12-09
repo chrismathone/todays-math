@@ -25,6 +25,7 @@ import {
   normalizeMathgenText,
 } from "./normalizeMathgenText";
 import { canonicalizeMathSpans, findMathSpans } from "./segments";
+import { REPEAT_DOT_RE } from "./displayWidth";
 
 /** HTML entity 디코딩. */
 export const decodeHtmlEntities = (text: string): string =>
@@ -666,14 +667,10 @@ const dotsOverRepeatingDigits = (digits: string): string => {
   return `${repeatDotTex(first)}${digits.slice(1, -1)}${repeatDotTex(last)}`;
 };
 
-const repeatingDigitsToDots = (math: string): string =>
-  math
-    .replace(/\\(?:overline|bar)\s*\{(\d+)\}/g, (_m, digits: string) =>
-      dotsOverRepeatingDigits(digits),
-    )
-    .replace(/\\dot\s*\{(\d)\}/g, (_m, digit: string) => repeatDotTex(digit))
-    .replace(/(\d)\u0305/g, (_m, digit: string) => repeatDotTex(digit))
-    .replace(/(\d)\u0304/g, (_m, digit: string) => repeatDotTex(digit));
+export const repeatingDigitsToDots = (math: string): string =>
+  math.replace(REPEAT_DOT_RE, (_match, overline, dot, combined) =>
+    dotsOverRepeatingDigits(overline ?? dot ?? combined),
+  );
 
 /**
  * 이미 **정자인 구간** — 여기 안의 대문자는 다시 감싸면 안 된다

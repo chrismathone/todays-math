@@ -476,6 +476,14 @@ export const TRIAGE: Record<string, TriageEntry> = {
     how: "내부는 조판 시험과 PNG 미리보기로 본다 — 종이에서만 갈리는 색 · 굵기 · 글자 크기가 남는다.",
     hold: "실제 원고의 두 조판 PDF 가 나온 뒤 본다.",
   },
+  "textbook-three-editions-solutions-20261209": {
+    verdict: "실물",
+    sheet: "textbook",
+    line: "정답과 해설 별책의 정답표 · 두 단 풀이 · 학생용 쪽 참조가 종이에서 맞는다",
+    prep: "같은 교재의 학생용과 정답과 해설을 컬러와 흑백 A4 100% 양면 출력",
+    how: "내부는 조판 시험(`textbookSolutions.integration.test.ts` — 쪽 참조 · 순환소수 점 · 분수 줄 겹침 0)과 PNG 견본으로 본다 — 종이에서만 갈리는 여백 · 색 · 글자 크기가 남는다.",
+    hold: "실제 원고의 학생용 · 별책 PDF 가 나온 뒤 본다.",
+  },
   "textbook-concept-figures-20261208": {
     verdict: "실물",
     sheet: "textbook",

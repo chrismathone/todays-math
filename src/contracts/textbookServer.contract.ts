@@ -253,6 +253,16 @@ export const textbookSectionPreviewSchema = z.strictObject({
   exchange: textbookExchangeSchema,
 });
 
+export const textbookSolutionsPreviewSchema = z.strictObject({
+  pages: z.array(
+    z.strictObject({ label: z.string(), title: z.string(), html: z.string() }),
+  ),
+});
+
+export type TextbookSolutionsPreview = z.infer<
+  typeof textbookSolutionsPreviewSchema
+>;
+
 export type TextbookSectionPreview = z.infer<
   typeof textbookSectionPreviewSchema
 >;

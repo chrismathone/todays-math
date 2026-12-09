@@ -77,6 +77,11 @@ export interface TextbookRenderer {
     referenceCarries?: unknown[];
     reservedCarry?: unknown;
   }): Promise<RenderedChunk>;
+  renderSolutions?(input: {
+    exchange: TextbookExchange;
+    readAsset: ReadEditionAsset;
+    studentChunks: Array<{ sectionIndices: number[]; carry: unknown }>;
+  }): Promise<RenderedChunk>;
   mergeChunks(
     chunks: Array<{ pdf: Uint8Array; pageCount: number; carry: unknown }>,
     maxBytes: number,
@@ -131,6 +136,8 @@ export type ConceptFreezer = (concept: TextbookConcept) => TextbookConcept;
 
 export interface PublishDeps {
   renderer: TextbookRenderer;
+  /** 새 예약에서만 읽는다. 이미 예약된 작업은 저장된 계약을 따른다. */
+  publicationContract?: 1 | 2;
   validate: PublishValidator;
   freezeConcept: ConceptFreezer;
   /** 없으면 교환 패키지 산출물을 만들지 않는다(내보내기가 그때그때 만든다) */

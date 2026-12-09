@@ -62,6 +62,13 @@ import {
 } from "./bundle.server";
 import { generateTextbookQrs, modelQrTargets } from "./qr.server";
 import {
+  createSolutionsBook,
+  measureSolutionsHtml,
+  paginateSolutions,
+  type SolutionsSheet,
+  type StudentSolutionChunk,
+} from "./solutions";
+import {
   withTextbookPageReferences,
   assertTextbookReferenceLayoutUnchanged,
 } from "./pageReferences";
@@ -91,6 +98,16 @@ export interface RenderTextbookChunkInput {
     phase: "integrity" | "measuring" | "layout" | "pdf" | "qr",
   ) => void;
 }
+
+export interface RenderSolutionsInput {
+  exchange: TextbookExchange;
+  readAsset: ReadTextbookAsset;
+  studentChunks: readonly StudentSolutionChunk[];
+  browser?: Browser;
+  signal?: AbortSignal;
+  /** 화면 조판은 PDF 바이트를 만들 필요가 없다. */
+  previewOnly?: boolean;
+}
 export interface TextbookChunkResult {
   pdf: Uint8Array;
   html: string;
@@ -108,6 +125,16 @@ export interface TextbookChunkResult {
     measuredBlocks: number;
   };
 }
+
+type TextbookChunkLayout = Pick<
+  TextbookChunkResult,
+  "pages" | "pageMap" | "nextPhysicalPageIndex"
+>;
+type SolutionsPreviewLayout = {
+  sheets: SolutionsSheet[];
+  pages: TextbookPage[];
+};
+type SolutionsPdfResult = TextbookChunkResult & SolutionsPreviewLayout;
 
 async function trustedPage(
   browser: Browser,
@@ -171,6 +198,120 @@ async function loadReady(page: Page, html: string): Promise<void> {
     // A synchronous layout read works with manuscript JavaScript disabled.
     document.documentElement.getBoundingClientRect();
   });
+}
+
+/** 별책은 검증한 학생용 쪽을 참조하고, 자기 지면은 독립적으로 측정한다. */
+export function renderSolutionsPdf(
+  input: RenderSolutionsInput & { previewOnly: true },
+): Promise<SolutionsPreviewLayout>;
+export function renderSolutionsPdf(
+  input: RenderSolutionsInput & { previewOnly?: false },
+): Promise<SolutionsPdfResult>;
+export async function renderSolutionsPdf(
+  input: RenderSolutionsInput,
+): Promise<SolutionsPreviewLayout | SolutionsPdfResult> {
+  if (input.signal?.aborted) throw new Error("별책 조판이 중단되었습니다.");
+  const started = performance.now();
+  const { exchange } = input;
+  const [bundle, assets] = await Promise.all([
+    loadTextbookLocalBundle(),
+    loadTextbookAssets(exchange.assets, input.readAsset),
+  ]);
+  const trusted = new Map([...bundle.resources, ...assets]);
+  const resolver: RenderResources = {
+    editorialAssetUrl: editorialResourceUrl,
+    assetUrl: (id) => {
+      const url = RESOURCE_ORIGIN + "/assets/" + encodeURIComponent(id);
+      if (!trusted.has(url)) throw new Error("별책 그림을 찾을 수 없습니다.");
+      return url;
+    },
+    qrDataUrl: () => {
+      throw new Error("정답과 해설에는 QR을 싣지 않습니다.");
+    },
+  };
+  const model = createSolutionsBook(exchange, input.studentChunks, resolver);
+  const browser = input.browser ?? (await launchExportBrowser());
+  const { page, errors } = await trustedPage(browser, trusted);
+  const abort = () => {
+    void page.close();
+  };
+  const timer = setTimeout(abort, 180_000);
+  input.signal?.addEventListener("abort", abort, { once: true });
+  try {
+    const document = (body: string) =>
+      textbookHtmlDocument(
+        exchange.config.title,
+        body,
+        bundle.fontCss,
+        bundle.katexCss,
+      );
+    await loadReady(page, document(measureSolutionsHtml(model)));
+    const measured = await page.$$eval("[data-solution-measure]", (nodes) =>
+      nodes.map((node) => {
+        const element = node as HTMLElement;
+        const box = element.getBoundingClientRect();
+        return [
+          element.dataset.solutionMeasure!,
+          {
+            height: (box.height * 25.4) / 96,
+            overflow: element.scrollWidth > element.clientWidth + 2,
+          },
+        ] as const;
+      }),
+    );
+    const sheets = paginateSolutions(
+      exchange,
+      model,
+      new Map(measured),
+      resolver,
+    );
+    const body = sheets.map((sheet) => sheet.html).join("");
+    const html = document(body);
+    await loadReady(page, html);
+    const overflow = await page.$$eval(".tb-solutions-content", (nodes) =>
+      nodes.some(
+        (node) =>
+          node.scrollHeight > node.clientHeight + 2 ||
+          node.scrollWidth > node.clientWidth + 2,
+      ),
+    );
+    if (errors.length) throw new Error(errors.join("\n"));
+    if (overflow) throw new Error("별책의 문항이 본문 여백을 넘습니다.");
+    const pages = sheets.map((sheet) => sheet.page);
+    if (input.previewOnly) return { sheets, pages };
+    const pdf = await page.pdf({
+      format: "A4",
+      printBackground: true,
+      preferCSSPageSize: true,
+      margin: { top: 0, bottom: 0, left: 0, right: 0 },
+      timeout: 60_000,
+    });
+    if ((await PDFDocument.load(pdf)).getPageCount() !== pages.length)
+      throw new Error("별책 PDF의 실제 쪽 수가 조판과 다릅니다.");
+    return {
+      pdf,
+      html,
+      pages,
+      sheets,
+      pageMap: [],
+      qrChecks: [],
+      qrPlacements: [],
+      issues: [],
+      artifactHash: sha256(pdf),
+      nextPhysicalPageIndex: pages.length + 1,
+      metrics: {
+        elapsedMs: performance.now() - started,
+        htmlBytes: Buffer.byteLength(html),
+        pdfBytes: pdf.length,
+        measuredBlocks: measured.length,
+      },
+    };
+  } finally {
+    clearTimeout(timer);
+    input.signal?.removeEventListener("abort", abort);
+    await page.close().catch(() => {});
+    if (!input.browser) await browser.close();
+  }
 }
 async function measure(page: Page): Promise<BlockMeasurement[]> {
   const introFits = await page.evaluate(measureIntroGeometry);
@@ -333,10 +474,28 @@ export async function validateRenderedPages(
   return result;
 }
 
-/** Bounded server-owned chunk. No submitted HTML/PDF and no remote resource fetch is accepted. */
-export async function renderTextbookChunk(
+export function measureTextbookChunk(
+  input: RenderTextbookChunkInput,
+): Promise<TextbookChunkLayout> {
+  return renderChunk({ ...input, layoutOnly: true });
+}
+
+export function renderTextbookChunk(
   input: RenderTextbookChunkInput,
 ): Promise<TextbookChunkResult> {
+  return renderChunk(input);
+}
+
+/** Bounded server-owned chunk. No submitted HTML/PDF and no remote resource fetch is accepted. */
+function renderChunk(
+  input: RenderTextbookChunkInput & { layoutOnly: true },
+): Promise<TextbookChunkLayout>;
+function renderChunk(
+  input: RenderTextbookChunkInput & { layoutOnly?: false },
+): Promise<TextbookChunkResult>;
+async function renderChunk(
+  input: RenderTextbookChunkInput & { layoutOnly?: boolean },
+): Promise<TextbookChunkLayout | TextbookChunkResult> {
   const started = performance.now();
   if (input.signal?.aborted) throw new Error("Textbook render aborted");
   const { exchange, officialOrigin } = input;
@@ -564,6 +723,12 @@ export async function renderTextbookChunk(
     const qrPlacements = await validateRenderedPages(page, model, layout.pages);
     if (errors.length) throw new Error(errors.join("\n"));
     if (input.signal?.aborted) throw new Error("Textbook render aborted");
+    if (input.layoutOnly)
+      return {
+        pages: layout.pages,
+        pageMap: layout.pageMap,
+        nextPhysicalPageIndex: layout.nextPhysicalPageIndex,
+      };
     input.onProgress?.("pdf");
     const pdf = await page.pdf({
       format: "A4",

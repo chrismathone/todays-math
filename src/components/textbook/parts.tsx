@@ -2526,16 +2526,12 @@ export function PreviewModeButtons({
         label="교사용"
         onMode={onMode}
       />
-      <button
-        type="button"
-        className={styles.button}
-        disabled
-        title="준비 중"
-        aria-description="준비 중"
-        aria-pressed={false}
-      >
-        정답과 해설
-      </button>
+      <ModeButton
+        current={current}
+        mode="solutions"
+        label="정답과 해설"
+        onMode={onMode}
+      />
     </div>
   );
 }

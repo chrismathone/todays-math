@@ -196,6 +196,7 @@ export type EditionDetail = {
   structureRevision: number;
   /** 판본 행의 revision. 담기·다시 고정·발행 예약이 이 값을 보낸다. */
   aggregateRevision: number;
+  pdfKinds?: import("@/contracts/textbook.contract").TextbookEditionPdfKind[];
   config: EditionConfig;
   units: OutlineUnit[];
   /** 목차 PATCH에 그대로 되돌리는 서버 원고. 없으면 순서를 저장하지 않는다. */
