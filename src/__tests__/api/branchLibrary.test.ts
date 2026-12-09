@@ -1877,6 +1877,49 @@ describe("English extraction documents share the routes but never enter the math
     expect(find(viewer, "same-id")!.kind).toBe("draft");
   });
 
+  it("영어 «시험지 만들기»(english-library)만 있는 계정도 영어 시험지를 저장한다 — 영어 작업은 아니다", async () => {
+    // 2026-12-09 원장님 «저장되게 만든다» — 시험지 만들기는 영어 «내 시험지» 메뉴로 열린다(studio 없음)
+    account = { ...account, isSuperAdmin: false, menus: ["english-library"] };
+    const sheet = await saveDocument(
+      englishReq("en-sheet-new", "PUT", "", {
+        kind: "englishDraft",
+        title: "중3 영어 시험지",
+        payload: {
+          version: 1,
+          builder: "englishExam",
+          title: "중3 영어 시험지",
+          problems: [{ key: "a" }, { key: "b" }, { key: "c" }],
+          workflow: { source: "bank", step: "review" },
+        },
+        expectedRevision: null,
+      }),
+      "en-sheet-new",
+    );
+    expect(sheet.status).toBe(200);
+    expect((await sheet.json()).data).toMatchObject({
+      kind: "englishDraft",
+      problemCount: 3,
+      workflow: { source: "bank", step: "review" },
+    });
+    expect(
+      (
+        await saveDocument(
+          englishReq("en-work-new", "PUT", "", {
+            kind: "englishExtraction",
+            title: "x",
+            payload: { data: { crops: [] } },
+            expectedRevision: null,
+          }),
+          "en-work-new",
+        )
+      ).status,
+    ).toBe(403);
+    // 수학 시험지는 여전히 못 쓴다
+    expect(
+      (await saveDocument(req("PUT", "", saveBody()), "math-new")).status,
+    ).toBe(403);
+  });
+
   it("동료가 학원에 공개한 영어 자료는 목록에 서고, 사본도 영어 자료로 연다", async () => {
     englishOnly();
     docs.push(

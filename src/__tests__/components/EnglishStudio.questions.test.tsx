@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { server } from "@/mocks/server";
@@ -12,6 +18,7 @@ import {
   isEnglishView,
 } from "@/components/english/views";
 import { bankUiItem } from "../fixtures/englishBankUi";
+import { privateServer } from "../fixtures/privateCloud";
 import { Harness, installDialogShim, makeLog } from "./EnglishStudio.harness";
 
 const set = ENGLISH_MOCK_SETS[0]!;
@@ -136,5 +143,93 @@ describe("English bank workspace integration", () => {
     expect(
       screen.queryByRole("heading", { name: "첫 시험을 등록해 주세요" }),
     ).toBeNull();
+  });
+});
+
+/**
+ * 원장님 2026-12-09 «저장되게 만든다» — 시험지 만들기는 계정 저장소가 있으면 수학 시험지처럼 고칠 때마다 계정에 저장하고,
+ * 영어 «내 시험지»의 «시험지» 줄(셸의 `openSheetRequest`)로 그 시험지를 그 단계로 다시 연다.
+ */
+describe("시험지 만들기 — 계정 저장", () => {
+  function libraryRoutes() {
+    const cloud = privateServer();
+    server.use(
+      http.all("/api/library/*", async ({ request }) => {
+        const url = new URL(request.url);
+        const body =
+          request.method === "GET" || request.method === "HEAD"
+            ? undefined
+            : await request.text();
+        return cloud.transport(`${url.pathname}${url.search}`, {
+          method: request.method,
+          headers: request.headers,
+          body,
+        });
+      }),
+    );
+    return cloud;
+  }
+  it("담으면 잠시 뒤 영어 시험지로 저장되고, 다시 열면 그 시험지가 저장한 단계로 선다", async () => {
+    const cloud = libraryRoutes();
+    const view = render(
+      <Harness
+        initialView="english-questions"
+        log={makeLog()}
+        allowedMenus={["english-library"]}
+        storageScope="owner-a"
+      />,
+    );
+    await compose();
+    const savedSheet = () =>
+      [...cloud.documents.values()].find((doc) => doc.kind === "englishDraft");
+    await waitFor(
+      () => {
+        expect(savedSheet()?.payload).toMatchObject({
+          builder: "englishExam",
+          workflow: { source: "bank", step: "review" },
+        });
+        expect((savedSheet()!.payload.problems as unknown[]).length).toBe(1);
+      },
+      { timeout: 3000 },
+    );
+    const saved = savedSheet()!;
+    expect(saved.title).toBe("영어 시험지");
+    view.unmount();
+
+    const reopened = makeLog();
+    render(
+      <Harness
+        initialView="english-questions"
+        log={reopened}
+        allowedMenus={["english-library"]}
+        storageScope="owner-a"
+        openSheetRequest={{ id: saved.id, version: 1, step: "review" }}
+      />,
+    );
+    expect(
+      await within(
+        await screen.findByRole("region", { name: "문항 검토" }),
+      ).findByRole("button", { name: "원본 세트 열기" }),
+    ).toBeVisible();
+    await waitFor(() =>
+      expect(reopened.notices).toContainEqual({
+        message: "저장한 시험지를 불러왔습니다.",
+        tone: "status",
+      }),
+    );
+  });
+
+  it("계정 저장소가 없으면 전처럼 이 화면에만 둔다 — 계정에 보내지 않는다", async () => {
+    const cloud = libraryRoutes();
+    render(
+      <Harness
+        initialView="english-questions"
+        log={makeLog()}
+        allowedMenus={["english-library"]}
+      />,
+    );
+    await compose();
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    expect(cloud.transport).not.toHaveBeenCalled();
   });
 });

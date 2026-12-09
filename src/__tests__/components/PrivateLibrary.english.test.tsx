@@ -124,8 +124,10 @@ describe("영어 «내 시험지» — 계정에 저장한 영어 작업 · 시�
       "전체 자료 (2)",
       "시험지 (1)",
       "추출한 자료 (1)",
-      // «담은 곳» — 시험지가 기록한 출처 길만 센다(이 시험지는 기록이 없다)
+      // «담은 곳» — 시험지가 기록한 출처 길만 센다(이 시험지는 기록이 없다).
+      // «AI 제작 세트» — 시험지 만들기가 저장한 시험지(2026-12-09 «저장되게 만든다»)
       "문제 추출에서 (0)",
+      "AI 제작 세트에서 (0)",
     ]);
     const tag = screen.getByRole("combobox", { name: "태그" });
     expect(
@@ -333,6 +335,7 @@ describe("영어 «내 시험지» — 계정에 저장한 영어 작업 · 시�
       "추출한 자료 (1)",
       "AI 제작 세트 (2)",
       "문제 추출에서 (0)",
+      "AI 제작 세트에서 (0)",
     ]);
     const set = row("협력의 가치 · 외부지문 기본 훈련");
     expect(set.getByText("AI 제작 세트")).toBeVisible();
@@ -527,5 +530,112 @@ describe("영어 «내 시험지» — 계정에 저장한 영어 작업 · 시�
     expect(screen.getByRole("combobox", { name: "태그" })).toHaveDisplayValue(
       "시험지 · 연산만",
     );
+  });
+});
+
+describe("영어 «내 시험지» — 시험지 만들기에서 저장한 시험지(2026-12-09 «저장되게 만든다»)", () => {
+  const summary = (patch: Record<string, unknown>) => ({
+    kind: "englishDraft",
+    problemCount: 4,
+    revision: 1,
+    ownerId: "owner-a",
+    isOwner: true,
+    visibility: "private",
+    sharedBranchId: null,
+    createdAt: "2026-12-09T00:00:00.000Z",
+    updatedAt: "2026-12-09T00:00:00.000Z",
+    ...patch,
+  });
+  function stubList() {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json({
+          data: [
+            summary({
+              id: "builder-sheet",
+              title: "중3 중간 대비",
+              workflow: { source: "bank", step: "review" },
+            }),
+            summary({
+              id: "extract-sheet",
+              title: "영진고 ④",
+              workflow: { source: "extraction", step: "output" },
+            }),
+          ],
+          meta: { total: 2, page: 1, pageSize: 100 },
+        }),
+      ),
+    );
+  }
+
+  it("«시험지» 종류 · «AI 제작 세트» 표지로 서고, 편집은 출력 단계 · 이어서 작업은 기록된 단계로 시험지 만들기에서 연다", async () => {
+    stubList();
+    const openSheet = vi.fn();
+    const openDraft = vi.fn();
+    render(
+      <PrivateLibrary
+        product="english"
+        storageScope="owner-a"
+        canExport
+        canStudio
+        onOpenDraft={openDraft}
+        onOpenExtraction={vi.fn()}
+        onOpenEnglishSheet={openSheet}
+      />,
+    );
+    await screen.findByRole("button", { name: "중3 중간 대비 열기" });
+    const built = row("중3 중간 대비");
+    expect(built.getByText("시험지")).toBeVisible();
+    expect(built.getByText("AI 제작 세트")).toBeVisible();
+    expect(built.getByText("2 문항 검토")).toBeVisible();
+    expect(row("영진고 ④").getByText("문제 추출")).toBeVisible();
+    fireEvent.click(built.getByRole("button", { name: "중3 중간 대비 열기" }));
+    await waitFor(() =>
+      expect(openSheet).toHaveBeenCalledWith("builder-sheet"),
+    );
+    fireEvent.click(
+      built.getByRole("button", { name: "중3 중간 대비 이어서 작업" }),
+    );
+    await waitFor(() =>
+      expect(openSheet).toHaveBeenLastCalledWith("builder-sheet", {
+        mode: "resume",
+        workflow: { source: "bank", step: "review" },
+      }),
+    );
+    // «문제 추출» ④ 의 시험지는 그대로 ④ 로 연다
+    fireEvent.click(
+      row("영진고 ④").getByRole("button", { name: "영진고 ④ 열기" }),
+    );
+    await waitFor(() =>
+      expect(openDraft).toHaveBeenCalledWith("extract-sheet"),
+    );
+    expect(openSheet).not.toHaveBeenCalledWith("extract-sheet");
+    expect(openDraft).not.toHaveBeenCalledWith("builder-sheet");
+    const kind = screen.getByRole("combobox", { name: "자료 종류" });
+    fireEvent.change(kind, { target: { value: "from:englishSet" } });
+    expect(screen.queryByRole("button", { name: "영진고 ④ 열기" })).toBeNull();
+  });
+
+  it("시험지 만들기를 열 수 없는 계정이면 그 줄은 열기 권한 없음 — ④ 로 잘못 열지 않는다", async () => {
+    stubList();
+    const openDraft = vi.fn();
+    render(
+      <PrivateLibrary
+        product="english"
+        storageScope="owner-a"
+        canExport
+        canStudio
+        onOpenDraft={openDraft}
+        onOpenExtraction={vi.fn()}
+      />,
+    );
+    await screen.findByText("중3 중간 대비");
+    expect(
+      screen.queryByRole("button", { name: "중3 중간 대비 열기" }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "중3 중간 대비 이어서 작업" }),
+    ).toBeNull();
   });
 });

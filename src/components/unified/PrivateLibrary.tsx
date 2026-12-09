@@ -108,9 +108,21 @@ const EXTRACTION_ORIGIN: LibraryOrigin = {
   id: "extraction",
   label: "문제 추출",
 };
+/**
+ * 영어 «시험지 만들기»(2026-12-09 «저장되게 만든다»)가 저장한 시험지 — 문항은 저장된 문제 세트(AI 제작 세트)에서만 담는다
+ * (`/api/english/questions/*` 가 `english_question_set` 만 읽는다). 수학 «시험지 만들기»와 같은 기록(`source = "bank"`)이다.
+ */
+const ENGLISH_SET_ORIGIN: LibraryOrigin = {
+  id: "englishSet",
+  label: "AI 제작 세트",
+};
+/** 영어 «시험지 만들기»의 시험지인가 — 여는 길이 «문제 추출» ④ 가 아니라 그 화면이다. */
+const isEnglishExamSheet = (item: LibrarySummary) =>
+  item.kind === "englishDraft" && item.workflow?.source === "bank";
 function documentOrigin(item: LibrarySummary): LibraryOrigin | undefined {
   if (pairedDocumentKind(item.kind) !== "draft") return undefined;
-  if (item.workflow?.source === "bank") return BANK_ORIGIN;
+  if (item.workflow?.source === "bank")
+    return isEnglishDocumentKind(item.kind) ? ENGLISH_SET_ORIGIN : BANK_ORIGIN;
   if (item.workflow?.source === "extraction") return EXTRACTION_ORIGIN;
   return undefined;
 }
@@ -133,6 +145,13 @@ export type LibraryExtraRow = {
   /** `groups` 의 id — 좁히기 칸이 고른 값과 같을 때만 남는다 */
   group?: string;
   origin?: LibraryOrigin;
+  /**
+   * 이 계정의 자료인가 — «내 자료만»이 거른다. 없으면 이 계정의 것으로 본다(영어 세트 · 듣기 세트는 계정의 범위로 읽어 온다).
+   * 수학 «오늘의 테스트»는 학원 범위로 읽어 와 동료의 시험이 섞이므로 줄마다 적는다.
+   */
+  owned?: boolean;
+  /** 수정 아이콘의 풀이 — 없으면 «수정 · 편집 화면 열기» */
+  openTitle?: string;
   onOpen?: () => void;
 };
 export type LibraryExtraSource = {
@@ -141,6 +160,8 @@ export type LibraryExtraSource = {
   loading: boolean;
   error?: string;
   onRefresh: () => void;
+  /** 목록 아래 한 줄 안내(오늘의 테스트 «최근 200개만») */
+  notice?: string;
   /** «담은 곳» 묶음에 더할 출처 — 줄의 `origin` 과 같은 값 */
   origins?: readonly LibraryOrigin[];
   /** 좁히기 칸 이름(영어 «시험») — `groups` 가 비면 칸을 세우지 않는다 */
@@ -198,6 +219,14 @@ type PrivateLibraryProps = {
     id: string,
     options?: LibraryOpenOptions,
   ) => void | Promise<void>;
+  /**
+   * 영어 «시험지 만들기»의 시험지를 그 화면에서 연다(2026-12-09) — 없으면 그 줄은 열 수 없다(이름 변경 · 삭제는 된다).
+   * 편집은 «3 양식 구성·출력», 이어서 작업은 기록된 단계(`options.workflow.step`).
+   */
+  onOpenEnglishSheet?: (
+    id: string,
+    options?: LibraryOpenOptions,
+  ) => void | Promise<void>;
   onImport?: () => void;
   onNew?: () => void;
   /** 서버 삭제가 끝난 뒤 이 브라우저에 남은 복구 자료를 치운다 — 실패해도 삭제는 되돌아오지 않는다. */
@@ -235,6 +264,7 @@ function PrivateLibraryContent({
   onOpenConceptBlank,
   canArithmetic = false,
   onOpenArithmetic,
+  onOpenEnglishSheet,
   onImport,
   onNew,
   onDeleted,
@@ -259,7 +289,9 @@ function PrivateLibraryContent({
   );
   const origins = useMemo(
     () => [
-      ...(english ? [EXTRACTION_ORIGIN] : [BANK_ORIGIN, EXTRACTION_ORIGIN]),
+      ...(english
+        ? [EXTRACTION_ORIGIN, ENGLISH_SET_ORIGIN]
+        : [BANK_ORIGIN, EXTRACTION_ORIGIN]),
       ...extras.flatMap((source) => source.origins ?? []),
     ],
     [english, extras],
@@ -410,7 +442,8 @@ function PrivateLibraryContent({
     [items, extras],
   );
   const entryOwned = useCallback(
-    (entry: Entry) => (entry.doc ? owned(entry.doc) : true),
+    (entry: Entry) =>
+      entry.doc ? owned(entry.doc) : entry.extra?.owned !== false,
     [owned],
   );
   const entryWorking = useCallback(
@@ -551,6 +584,13 @@ function PrivateLibraryContent({
     const workflow = item.workflow;
     if (!workflow || !isWorkingDocument(item) || !owned(item)) return undefined;
     const kind = pairedDocumentKind(item.kind);
+    if (isEnglishExamSheet(item))
+      return onOpenEnglishSheet
+        ? () =>
+            openDocument(item, (id) =>
+              onOpenEnglishSheet(id, { mode: "resume", workflow }),
+            )
+        : undefined;
     if (kind === "draft") {
       if (!canExport) return undefined;
       const restorable =
@@ -586,6 +626,10 @@ function PrivateLibraryContent({
     // 동료 자료는 사본을 만들어 연다 — 연산 쓰기 문이 닫혀 있으면 사본도 못 만든다.
     if (!owned(item) && kind === "arithmeticSheet" && !arithmeticWritable)
       return undefined;
+    if (isEnglishExamSheet(item))
+      return onOpenEnglishSheet
+        ? () => openDocument(item, (id) => onOpenEnglishSheet(id))
+        : undefined;
     if (kind === "draft")
       return canExport ? () => openDocument(item, onOpenDraft) : undefined;
     if (kind === "conceptBlank")
@@ -882,6 +926,13 @@ function PrivateLibraryContent({
           </div>
         )}
       </div>
+      {extras.map((source) =>
+        source.notice ? (
+          <p key={`${source.kind.id}:notice`} className={s.note}>
+            {source.notice}
+          </p>
+        ) : null,
+      )}
       <p className={s.note}>
         {branchId
           ? "비공개 자료는 작성자만 볼 수 있습니다. 동료의 공개 자료는 사본으로 열어 내 계정에 비공개 저장합니다."
@@ -950,7 +1001,7 @@ function ExtraItem({
             <button
               type="button"
               aria-label={`${row.title} 수정`}
-              title="수정 · 편집 화면 열기"
+              title={row.openTitle ?? "수정 · 편집 화면 열기"}
               onClick={row.onOpen}
             >
               <Icon name="edit" />

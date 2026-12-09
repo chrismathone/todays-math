@@ -48,7 +48,9 @@ import {
 import EnglishDialog from "./EnglishDialog";
 import EnglishEditor, { type EnglishEditorHandle } from "./EnglishEditor";
 import EnglishExamPicker from "./EnglishExamPicker";
-import EnglishExamBuilder from "./EnglishExamBuilder";
+import EnglishExamBuilder, {
+  type EnglishExamSheetRequest,
+} from "./EnglishExamBuilder";
 import EnglishMakerView from "./EnglishMakerView";
 import EnglishPrepView from "./EnglishPrepView";
 import {
@@ -90,6 +92,16 @@ export type EnglishStudioProps = {
    * 저장소)을 붙여 그리고, 이 화면은 AI 제작 세트 줄(`sets`)을 넘긴다. 없으면(시험 틀 · 계정 저장소 없음) 세트만 선다.
    */
   renderLibrary?: (sets: LibraryExtraSource) => ReactNode;
+  /**
+   * «시험지 만들기»의 계정 저장(원장님 2026-12-09 «저장되게 만든다») — 셸의 계정 저장소. 없으면 그 화면에만 둔다.
+   * `openSheetRequest` 는 영어 «내 시험지»의 «시험지»(시험지 만들기에서 만든 것) 줄을 눌렀을 때, `forgottenSheet` 는 지웠을 때.
+   */
+  storageScope?: string;
+  openSheetRequest?: EnglishExamSheetRequest;
+  forgottenSheet?: { id: string; version: number };
+  /** 영어 «내 시험지»의 [새 시험지] — 바뀔 때마다 시험지 만들기가 빈 새 시험지로 선다 */
+  newSheetRequest?: number;
+  onSheetOpened?: (version: number) => void;
 };
 
 type EditorSeed = { id: string; examId: string; set?: EnglishSet };
@@ -144,6 +156,11 @@ export default function EnglishStudio({
   onBankSeedHandled,
   onNotice,
   renderLibrary,
+  storageScope,
+  openSheetRequest,
+  forgottenSheet,
+  newSheetRequest,
+  onSheetOpened,
 }: EnglishStudioProps) {
   const menus = normalizeWorkspaceMenus(allowedMenus);
   const canSchool = menus.includes("english-school");
@@ -569,6 +586,17 @@ export default function EnglishStudio({
             onOpenSet={(item) => {
               requestEditor({ id: item.setId, examId: item.examId });
             }}
+            storageScope={storageScope}
+            libraryLabel={libraryLabel}
+            openRequest={openSheetRequest}
+            forgottenId={forgottenSheet}
+            newRequest={newSheetRequest}
+            onOpened={(version) => {
+              onSheetOpened?.(version);
+              onNotice("저장한 시험지를 불러왔습니다.");
+            }}
+            onOpenFailed={(message) => onNotice(message, "alert")}
+            onOpenLibrary={() => onNavigate("english-library")}
           />
         </PersistentView>
       )}

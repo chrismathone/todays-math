@@ -77,6 +77,7 @@ import type { PrintPreset } from "@/contracts/printPreset.contract";
 import type { WorkspaceWorkflowStep } from "@/contracts/workspaceWorkflow.contract";
 import type { LibraryExtraSource, LibraryOpenOptions } from "./PrivateLibrary";
 import { useListeningLibrarySource } from "@/components/english/listening/useListeningLibrarySource";
+import { useTestLibrarySource } from "./useTestLibrarySource";
 import WorkroomHome, { formatDraftDate } from "./WorkroomHome";
 import Icon, { type WorkspaceIconName } from "./WorkspaceIcon";
 import TodayMathMark from "@/components/brand/TodayMathMark";
@@ -907,6 +908,17 @@ function UnifiedWorkspaceContent({
     id: string;
     version: number;
   }>();
+  /** 영어 «시험지 만들기»의 시험지 — 영어 «내 시험지»에서 열거나(`open…`) 지웠을 때(`forgotten…`) 그 화면에 알린다 */
+  const [openEnglishSheet, setOpenEnglishSheet] = useState<{
+    id: string;
+    version: number;
+    step?: WorkspaceWorkflowStep;
+  }>();
+  const [forgottenEnglishSheet, setForgottenEnglishSheet] = useState<{
+    id: string;
+    version: number;
+  }>();
+  const [newEnglishSheet, setNewEnglishSheet] = useState<number>();
   const [newTitle, setNewTitle] = useState("");
   const [quickQuery, setQuickQuery] = useState("");
   const [libraryQuery, setLibraryQuery] = useState("");
@@ -1497,6 +1509,11 @@ function UnifiedWorkspaceContent({
     if (!storageScope) return;
     if (item.kind === "englishDraft") {
       englishCart.forget(item.id);
+      // 시험지 만들기에서 연 시험지일 수도 있다 — 그 화면도 같은 id 면 빈 새 시험지로 돌아간다
+      setForgottenEnglishSheet((current) => ({
+        id: item.id,
+        version: (current?.version ?? 0) + 1,
+      }));
       return;
     }
     if (item.kind !== "englishExtraction") return;
@@ -1526,6 +1543,15 @@ function UnifiedWorkspaceContent({
         setOpenListening({ id, version: Date.now() });
     },
   });
+  /*
+   * 수학 «내 시험지»의 «오늘의 테스트»(원장님 2026-12-09 «함께 보이게») — 자동 출제 · 오늘의 테스트 생성 · 장바구니 ·
+   * 예측 문제지가 세운 시험을 같은 목록에 싣는다. 누르면 지금 쓰는 테스트 화면(`/tests/{id}`)을 연다. 시험 화면의 관문
+   * (`/tests` · `/api/tests` — 출력 메뉴)과 같은 조건일 때만 읽는다.
+   */
+  const testLibrary = useTestLibrarySource({
+    active: view === "library" && canOutputFrom(allowedMenus),
+    onOpen: (id) => router.push(`/tests/${id}`),
+  });
   const renderEnglishLibrary = (sets: LibraryExtraSource) => (
     <PrivateLibrary
       product="english"
@@ -1535,10 +1561,30 @@ function UnifiedWorkspaceContent({
       canStudio={can("english-studio")}
       onOpenDraft={openEnglishDraft}
       onOpenExtraction={openEnglishExtraction}
+      onOpenEnglishSheet={
+        can("english-library")
+          ? (id, options) => {
+              if (!navigate("english-questions")) return;
+              setOpenEnglishSheet({
+                id,
+                // 연 뒤 요청을 걷어도(`onSheetOpened`) 다음 요청의 차례가 앞 것과 겹치지 않게
+                version: Date.now(),
+                step:
+                  options?.mode === "resume"
+                    ? (options.workflow?.step as
+                        WorkspaceWorkflowStep | undefined)
+                    : "output",
+              });
+            }
+          : undefined
+      }
       onDeleted={forgetEnglishDocument}
       onNew={
         can("english-library")
-          ? () => void navigate("english-questions")
+          ? () => {
+              // 시험지 만들기에 연 시험지가 있어도 [새 시험지]는 빈 새 시험지로(연 것은 계정에 저장돼 있다)
+              if (navigate("english-questions")) setNewEnglishSheet(Date.now());
+            }
           : undefined
       }
       extras={listeningLibrary ? [sets, listeningLibrary] : [sets]}
@@ -2696,6 +2742,15 @@ function UnifiedWorkspaceContent({
                       }
                       onNotice={englishNotice}
                       renderLibrary={renderEnglishLibrary}
+                      storageScope={storageScope}
+                      openSheetRequest={openEnglishSheet}
+                      forgottenSheet={forgottenEnglishSheet}
+                      newSheetRequest={newEnglishSheet}
+                      onSheetOpened={(version) =>
+                        setOpenEnglishSheet((current) =>
+                          current?.version === version ? undefined : current,
+                        )
+                      }
                     />
                   </main>
                 )}
@@ -2764,6 +2819,7 @@ function UnifiedWorkspaceContent({
                   canExport={canOutputFrom(allowedMenus, "library")}
                   canStudio={can("studio")}
                   canBank={can("bank")}
+                  extras={testLibrary ? [testLibrary] : undefined}
                   canArithmetic={can("arithmetic")}
                   onOpenArithmetic={(id, options) => {
                     if (!can("arithmetic")) return;
