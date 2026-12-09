@@ -430,3 +430,67 @@
 
 /* «다음 줄» — 넷이 같은 규칙 · 한 일이면 물음 위에 한 번만(검토 2026-11-26 뒤) */
 .promptNote { display: block; margin-bottom: 6px; font-size: 17px; font-weight: 500; }
+
+/* ── 하루 30분 흐름 (원장님 2026-12-02 · 시안 stepwise-flow30-hifi-20261202.html) ── */
+.bottomButton:disabled { cursor: default; opacity: .5; }
+.bottomButton:disabled:hover { color: var(--muted); }
+
+/* 진행 표시 고르기 — H1 기본 · H3 (원장님 2026-12-07) */
+.displayPick { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.displaySelect {
+  font: inherit; font-size: 12px; color: var(--ink); background: #edece7; border: 0; border-radius: 9px;
+  min-height: 40px; padding: 0 10px;
+}
+.displaySelect:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+/* H1 이름표 줄 — 구간 이름 다섯과 마디 막대(폭은 구간의 분) */
+.segRow { list-style: none; display: flex; gap: 4px; margin: 0 0 10px; padding: 0; min-height: 26px; }
+.seg { flex: 1 1 0; min-width: 0; display: grid; gap: 6px; }
+.segName { font-size: 13px; line-height: 1.4; color: #8494ab; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.segBar { height: 5px; border-radius: 9px; background: #dce4ef; }
+.segDone .segName { color: var(--muted); }
+.segDone .segBar { background: #9fb4ec; }
+.segOn .segName { color: var(--blue); font-weight: 750; }
+.segOn .segBar { background: var(--blue); }
+@container (max-width: 600px) { .segName { font-size: 12px; white-space: normal; } }
+
+/* H3 칠판 구석의 차례 — 판의 맨 끝 줄, 오른쪽 아래 */
+.corner {
+  margin-top: auto; align-self: flex-end; padding-top: 14px; display: grid; gap: 2px; text-align: right;
+  font-size: 15px; line-height: 1.5; color: var(--board-ink);
+}
+.cornerTitle { font-size: 13px; color: var(--board-tag); font-weight: 700; margin-bottom: 2px; }
+.cornerDone { opacity: .5; text-decoration: line-through; text-decoration-color: var(--board-accent); text-decoration-thickness: 2px; }
+.cornerNext { opacity: .72; }
+.cornerOn { font-weight: 700; }
+.cornerOn span {
+  display: inline-block; padding: 0 8px; border: 2px solid var(--board-accent);
+  border-radius: 48% 52% 50% 46% / 60% 55% 58% 52%; transform: rotate(-2deg);
+}
+
+/* 혼자 풀기 */
+.soloHint { margin-top: auto; padding-top: 12px; font-size: 15px; color: var(--board-ink); opacity: .8; }
+
+/* 끝 화면 */
+.soloResults { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; }
+.soloResults li {
+  display: grid; grid-template-columns: 34px minmax(0, 1fr) 46px; align-items: center; gap: 8px; font-size: 21px;
+  padding-bottom: 10px; border-bottom: 1px solid color-mix(in srgb, var(--board-ink) 18%, transparent);
+}
+.soloResults small { display: block; font-size: 15px; opacity: .8; }
+.soloNo { color: var(--board-tag); font-size: 17px; font-weight: 700; }
+.soloOx { font-size: 30px; color: var(--board-accent); text-align: center; line-height: 1; }
+.dayEnd { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 22px; text-align: center; color: var(--board-ink); }
+.dayEndTitle { font-size: 34px; font-weight: 750; }
+.dayEndAgain { font-size: 19px; line-height: 1.6; }
+.dayEndAgain b { color: var(--board-accent); font-weight: 650; }
+/* 판 위의 보조 단추(끝 화면의 «풀이 보기») — 흰 단추가 분필 글씨를 지웠다 */
+.questionBoard .button:not(.primary) {
+  background: transparent; color: var(--board-ink);
+  border: 2px solid color-mix(in srgb, var(--board-ink) 70%, transparent);
+}
+.questionBoard .button:not(.primary):hover { background: color-mix(in srgb, var(--board-ink) 10%, transparent); }
+/* 1240 ~ 1340 폭: 글꼴 목록 자리(220) + 1120 이 화면보다 넓어 오른쪽이 잘렸다 */
+@container (min-width: 1240px) {
+  .top, .body, .bottom { max-width: min(1120px, calc(100cqw - 240px)); }
+}

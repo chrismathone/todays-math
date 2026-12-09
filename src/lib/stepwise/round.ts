@@ -46,7 +46,8 @@ export type RoundRole =
   | "wordConsecutive"
   | "wordAge"
   | "wordPrice"
-  | "wordSpeed";
+  | "wordSpeed"
+  | "why";
 
 export const ROUND_ROLES: readonly RoundRole[] = [
   "conceptSolution",
@@ -90,6 +91,7 @@ export const ROLE_LABEL: Record<RoundRole, string> = {
   findError: "틀린 줄 찾기",
   answer: "답 고르기",
   recheck: "다시 확인",
+  why: "무엇을 했나",
 };
 
 /** 한 물음의 기록 — 첫 선택과 다시 고른 것을 가른다. */
@@ -319,33 +321,41 @@ export function buildRoundItem(
       return buildFindErrorItem(4, s);
     case "answer":
       return buildAnswerItem(cycle<Tier>([3, 4]), s);
-    case "recheck": {
-      const weak = [...weakKinds(records)];
-      const kind = weak[weak.length - 1];
-      if (kind) {
-        // 괄호 풀기는 놓친 꼴로 다시 — 까닭을 놓쳤으면 까닭, 다음 줄을 놓쳤으면 다음 줄
-        const last = [...records]
-          .reverse()
-          .find((r) => r.kind === kind && !r.autoFilled);
-        return buildRecheckItem(kind, s, {
-          distributeAsk: last?.form === REASON_FORM ? "why" : "next",
-        });
-      }
-      // 한쪽 꼴로만 확인한 개념 — 다른 꼴로 다시 묻는다
-      const st = conceptStatus(records);
-      if (st.distribute.ground && !st.distribute.apply)
-        return buildRecheckItem("distribute", s, { distributeAsk: "next" });
-      if (st.distribute.apply && !st.distribute.ground)
-        return buildDistributeValueItem(s, true);
-      if (st.equality.ground && !st.equality.apply)
-        return buildRecheckItem("moveConst", s);
-      if (st.equality.apply && !st.equality.ground)
-        return buildMoveMeaningItem(4, s);
-      if (st.solution.ground && !st.solution.apply)
-        return buildAnswerItem(4, s);
-      if (st.solution.apply && !st.solution.ground)
-        return buildSubstituteItem(4, s);
+    case "recheck":
+      return buildRecheckFor(records, s);
+    case "why":
       return buildWhyItem(4, s);
-    }
   }
+}
+
+/** «다시 확인» — 약한 단계, 아니면 한쪽 꼴로만 확인한 개념, 둘 다 없으면 «무엇을 했나». */
+export function buildRecheckFor(
+  records: readonly QuestionRecord[],
+  s: number,
+): RoundItem {
+  const weak = [...weakKinds(records)];
+  const kind = weak[weak.length - 1];
+  if (kind) {
+    // 괄호 풀기는 놓친 꼴로 다시 — 까닭을 놓쳤으면 까닭, 다음 줄을 놓쳤으면 다음 줄
+    const last = [...records]
+      .reverse()
+      .find((r) => r.kind === kind && !r.autoFilled);
+    return buildRecheckItem(kind, s, {
+      distributeAsk: last?.form === REASON_FORM ? "why" : "next",
+    });
+  }
+  // 한쪽 꼴로만 확인한 개념 — 다른 꼴로 다시 묻는다
+  const st = conceptStatus(records);
+  if (st.distribute.ground && !st.distribute.apply)
+    return buildRecheckItem("distribute", s, { distributeAsk: "next" });
+  if (st.distribute.apply && !st.distribute.ground)
+    return buildDistributeValueItem(s, true);
+  if (st.equality.ground && !st.equality.apply)
+    return buildRecheckItem("moveConst", s);
+  if (st.equality.apply && !st.equality.ground)
+    return buildMoveMeaningItem(4, s);
+  if (st.solution.ground && !st.solution.apply) return buildAnswerItem(4, s);
+  if (st.solution.apply && !st.solution.ground)
+    return buildSubstituteItem(4, s);
+  return buildWhyItem(4, s);
 }

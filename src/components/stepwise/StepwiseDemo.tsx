@@ -2,9 +2,11 @@
 
 /**
  * 단계별 풀이 고르기 — /dev 시안 (2026-11-25).
- * 단계와 답을 **번호로만** 고른다(숫자 입력 없음). 한 바퀴 5문항, 끝나면 새 바퀴(문제가 끊기지 않는다).
+ * 단계와 답을 **번호로만** 고른다(숫자 입력 없음). 하루 30분 흐름 — 구간 다섯을 시간으로 넘어간다(`flow.ts`).
+ * 진행 표시는 H1 이름표 줄이 기본, 머리의 «진행 표시»에서 H3 칠판 구석으로 바꿔 본다(원장님 2026-12-07).
  * 기록은 이 화면을 연 동안에만 — DB 저장 없음.
- * 흐름 근거: docs/planning/stepwise-solve-handoff-20261125.md §8(원장님 · Codex 합의).
+ * 흐름 근거: docs/planning/stepwise-solve-handoff-20261125.md §8(원장님 · Codex 합의) ·
+ * 시안 docs/design/mockups/stepwise-flow30-hifi-20261202.html.
  */
 import {
   useCallback,
@@ -29,19 +31,28 @@ import {
 import { CONCEPT_LABEL, type Concept } from "@/lib/stepwise/concept";
 import {
   ROLE_LABEL,
-  buildRoundItem,
   conceptStatus,
   firstTry,
   recordTags,
-  rolesFor,
-  type RoundMode,
+  roundSeed,
   weakKinds,
   type QuestionRecord,
   type RoundItem,
   type RoundRole,
 } from "@/lib/stepwise/round";
 import s from "./stepwise.module.css";
-import type { WordItem } from "@/lib/stepwise/word";
+import { WORD_KIND_LABEL, type WordItem } from "@/lib/stepwise/word";
+import {
+  SEGMENTS,
+  SEGMENT_LABEL,
+  SOLO_COUNT,
+  buildFlowItem,
+  climb,
+  dayNumber,
+  nextSegment,
+  type Ladder,
+  type Segment,
+} from "@/lib/stepwise/flow";
 import {
   BOARD_FONTS,
   BoardInk,
@@ -69,15 +80,29 @@ interface LoggedItem {
   index: number;
   role: RoundRole;
   item: RoundItem;
+  segment: Segment;
 }
 
 interface State {
-  /** 식만 · 활용 문제 — 바퀴의 문항이 달라진다. */
-  mode: RoundMode;
   seed: number;
+  /** 흐름에는 바퀴가 없다 — 기록 열쇠를 맞추려고 늘 0. */
   round: number;
+  /** 오늘 몇 번째 문항(0부터) — 기록의 itemIndex. */
   index: number;
   item: RoundItem;
+  role: RoundRole;
+  segment: Segment;
+  /** 이 구간에서 몇 번째 문항. */
+  segIndex: number;
+  ladder: Ladder;
+  /** 섞어 오르기에서 푼 활용 수(하루 하나). */
+  wordDone: number;
+  soloDone: number;
+  /** 끝 화면에서 «더 풀기»를 누른 뒤. */
+  extra: boolean;
+  day: number;
+  /** 시연용 «다음 구간» 단추가 앞당긴 시간(ms). */
+  offsetMs: number;
   /** 안내 풀이에서 지금 묻는 단계(자동 채움은 건너뛴다). */
   step: number;
   picks: number[];
@@ -85,7 +110,7 @@ interface State {
   shownAt: number;
   firstMs?: number;
   feedback: string;
-  phase: "question" | "itemDone" | "roundDone";
+  phase: "question" | "itemDone" | "dayDone";
   records: QuestionRecord[];
   log: LoggedItem[];
   startedAt: number;
@@ -134,7 +159,7 @@ function firstAsked(item: RoundItem, from: number) {
 
 /** 자동 채움 단계를 기록으로 남긴다(성공으로 세지 않는다). */
 function autoRecords(
-  st: Pick<State, "round" | "index" | "item" | "mode">,
+  st: Pick<State, "round" | "index" | "item" | "role">,
   from: number,
   to: number,
 ): QuestionRecord[] {
@@ -143,7 +168,7 @@ function autoRecords(
   return steps.slice(from, to).map((step, k) => ({
     round: st.round,
     itemIndex: st.index,
-    role: rolesFor(st.mode)[st.index]!,
+    role: st.role,
     kind: step.kind,
     ...recordTags(st.item, step.kind, from + k),
     stepIndex: from + k,
@@ -155,31 +180,38 @@ function autoRecords(
   }));
 }
 
-function enterItem(
-  prev: Omit<
-    State,
-    | "item"
-    | "step"
-    | "picks"
-    | "revealed"
-    | "shownAt"
-    | "feedback"
-    | "phase"
-    | "firstMs"
-  >,
-): State {
-  const item = buildRoundItem(
-    prev.round,
-    prev.index,
-    prev.seed,
+type Carry = Omit<
+  State,
+  | "item"
+  | "role"
+  | "step"
+  | "picks"
+  | "revealed"
+  | "shownAt"
+  | "feedback"
+  | "phase"
+  | "firstMs"
+>;
+
+function enterItem(prev: Carry): State {
+  const { item, role } = buildFlowItem(
+    {
+      segment: prev.segment,
+      segIndex: prev.segIndex,
+      level: prev.ladder.level,
+      wordDone: prev.wordDone,
+      extra: prev.extra,
+    },
+    roundSeed(prev.seed, prev.round, prev.index),
     prev.records,
-    prev.mode,
+    prev.day,
   );
   const step = firstAsked(item, 0);
-  const base = { ...prev, item, step: 0 };
+  const base = { ...prev, item, role, step: 0 };
   return {
     ...prev,
     item,
+    role,
     step,
     picks: [],
     revealed: false,
@@ -192,24 +224,71 @@ function enterItem(
       {
         round: prev.round,
         index: prev.index,
-        role: rolesFor(prev.mode)[prev.index]!,
+        role,
         item,
+        segment: prev.segment,
       },
     ],
   };
 }
 
-function freshState(seed: number, mode: RoundMode = "eq"): State {
+function freshState(seed: number): State {
   const now = Date.now();
   return enterItem({
-    mode,
     seed,
     round: 0,
     index: 0,
+    segment: "warmup",
+    segIndex: 0,
+    ladder: { level: 1, streak: 0 },
+    wordDone: 0,
+    soloDone: 0,
+    extra: false,
+    day: dayNumber(now),
+    offsetMs: 0,
     records: [],
     log: [],
     startedAt: now,
     lastAt: now,
+  });
+}
+
+/** 오늘 연습한 분 — 시연 단추가 앞당긴 만큼 더한다. */
+const minutesOf = (
+  st: Pick<State, "startedAt" | "offsetMs">,
+  now = Date.now(),
+) => (now - st.startedAt + st.offsetMs) / 60000;
+
+const mineOf = (st: Pick<State, "records" | "round" | "index">) =>
+  st.records.filter(
+    (r) => r.round === st.round && r.itemIndex === st.index && !r.autoFilled,
+  );
+
+/** 문항을 마친 뒤 — 단 오름 · 활용 수를 셈하고, 시간이 된 구간의 다음 문항으로(30분이 지났으면 끝 화면). */
+function finishItem(prev: State): State {
+  let ladder = prev.ladder;
+  if (
+    (prev.segment === "core" || prev.segment === "mixed") &&
+    (prev.role === "full" || prev.role === "focused")
+  ) {
+    const mine = mineOf(prev);
+    ladder = climb(ladder, mine.length > 0 && mine.every(firstTry));
+  }
+  const wordDone =
+    prev.wordDone +
+    (prev.segment === "mixed" && prev.item.type === "word" ? 1 : 0);
+  const soloDone = prev.soloDone + (prev.segment === "solo" ? 1 : 0);
+  const seg = nextSegment(prev.segment, minutesOf(prev), soloDone, prev.extra);
+  if (seg === "end")
+    return { ...prev, ladder, wordDone, soloDone, phase: "dayDone" };
+  return enterItem({
+    ...prev,
+    ladder,
+    wordDone,
+    soloDone,
+    segment: seg,
+    segIndex: seg === prev.segment ? prev.segIndex + 1 : 0,
+    index: prev.index + 1,
   });
 }
 
@@ -274,10 +353,14 @@ function wrongFeedback(st: State, pick: number): string {
   return "이 값을 x에 넣어 보세요. 양변이 같아지지 않아요.";
 }
 
+/** 진행 표시 — H1 이름표 줄(기본) · H3 칠판 구석의 차례(원장님 2026-12-07 «h1 기본, 드랍다운에 h3»). */
+type Display = "h1" | "h3";
+
 export function StepwiseDemo({ initialSeed }: { initialSeed: number }) {
   const [st, setSt] = useState<State>(() => freshState(initialSeed));
   const [view, setView] = useState<"student" | "teacher">("student");
   const [board, setBoard] = useState<Board>("chalk");
+  const [display, setDisplay] = useState<Display>("h1");
   const fontId = useSyncExternalStore(subscribeFont, readFont, () => "default");
   const font = BOARD_FONTS.find((f) => f.id === fontId) ?? BOARD_FONTS[0]!;
   const pickFont = useCallback((id: string) => writeFont(id), []);
@@ -299,6 +382,11 @@ export function StepwiseDemo({ initialSeed }: { initialSeed: number }) {
       const cur = current(prev);
       const picks = [...prev.picks, pick];
       const firstMs = prev.firstMs ?? Date.now() - prev.shownAt;
+      // 혼자 풀기 — 첨삭 없이 고른 것을 남기고 바로 다음 문항(맞고 틀림은 넷을 다 푼 뒤에)
+      if (prev.segment === "solo") {
+        setAnnounce("다음 문항으로 넘어갑니다.");
+        return finishItem(soloRecord({ ...prev, picks, firstMs }));
+      }
       if (pick === cur.answerIndex) {
         setAnnounce("맞았어요.");
         return advance({ ...prev, picks, firstMs }, false);
@@ -314,7 +402,7 @@ export function StepwiseDemo({ initialSeed }: { initialSeed: number }) {
 
   const reveal = useCallback(() => {
     setSt((prev) =>
-      prev.phase === "question"
+      prev.phase === "question" && prev.segment !== "solo"
         ? { ...prev, revealed: true, feedback: "" }
         : prev,
     );
@@ -328,20 +416,51 @@ export function StepwiseDemo({ initialSeed }: { initialSeed: number }) {
   }, []);
 
   const next = useCallback(() => {
+    setSt((prev) => (prev.phase === "itemDone" ? finishItem(prev) : prev));
+  }, []);
+
+  /** 끝 화면의 «더 풀기» — 섞어 오르기부터 다시 이어 간다. */
+  const more = useCallback(() => {
+    setSt((prev) =>
+      prev.phase === "dayDone"
+        ? enterItem({
+            ...prev,
+            extra: true,
+            segment: "mixed",
+            segIndex: 0,
+            index: prev.index + 1,
+          })
+        : prev,
+    );
+  }, []);
+
+  /** 시연만 — 30분을 기다리지 않고 지금 구간의 끝으로 시간을 앞당겨 다음 구간을 띄운다. */
+  const skipSegment = useCallback(() => {
     setSt((prev) => {
-      if (prev.phase === "itemDone") {
-        if (prev.index + 1 < rolesFor(prev.mode).length)
-          return enterItem({ ...prev, index: prev.index + 1 });
-        return { ...prev, phase: "roundDone" };
-      }
-      if (prev.phase === "roundDone")
-        return enterItem({ ...prev, round: prev.round + 1, index: 0 });
-      return prev;
+      if (prev.phase === "dayDone" || prev.extra) return prev;
+      const end = SEGMENTS.find((x) => x.id === prev.segment)!.endMin;
+      const now = Date.now();
+      const offsetMs =
+        prev.offsetMs + Math.max(0, end * 60000 - minutesOf(prev, now) * 60000);
+      const soloDone = prev.segment === "solo" ? SOLO_COUNT : prev.soloDone;
+      const moved = { ...prev, offsetMs, soloDone, lastAt: now };
+      const seg = nextSegment(prev.segment, minutesOf(moved, now), soloDone);
+      // 손대지 않은 문항은 기록에서 뺀다(교사 보기에 «진행 중»으로 남지 않게)
+      const touched = mineOf(prev).length > 0;
+      const log = touched ? prev.log : prev.log.slice(0, -1);
+      if (seg === "end") return { ...moved, log, phase: "dayDone" };
+      return enterItem({
+        ...moved,
+        log,
+        segment: seg,
+        segIndex: 0,
+        index: prev.index + 1,
+      });
     });
   }, []);
 
   const restart = useCallback(() => {
-    setSt((prev) => freshState(Date.now() % 100000, prev.mode));
+    setSt(() => freshState(Date.now() % 100000));
     setView("student");
   }, []);
 
@@ -354,7 +473,7 @@ export function StepwiseDemo({ initialSeed }: { initialSeed: number }) {
         : "[data-primary]",
     );
     el?.focus({ preventScroll: true });
-  }, [st.index, st.step, st.phase, st.revealed, st.round, view]);
+  }, [st.index, st.step, st.phase, st.revealed, view]);
 
   return (
     <div className={s.root} ref={scope}>
@@ -365,29 +484,17 @@ export function StepwiseDemo({ initialSeed }: { initialSeed: number }) {
           오늘 수학 <span className={s.proto}>단계별 풀이 · 시안</span>
         </div>
         <div className={s.topTools}>
-          <div className={s.switch} aria-label="문제 갈래">
-            {(
-              [
-                ["eq", "식"],
-                ["word", "활용"],
-              ] as const
-            ).map(([mode, label]) => (
-              <button
-                key={mode}
-                type="button"
-                className={s.switchButton}
-                aria-pressed={st.mode === mode}
-                onClick={() => {
-                  setSt((prev) =>
-                    prev.mode === mode ? prev : freshState(prev.seed, mode),
-                  );
-                  setView("student");
-                }}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          <label className={s.displayPick}>
+            <span>진행 표시</span>
+            <select
+              className={s.displaySelect}
+              value={display}
+              onChange={(e) => setDisplay(e.target.value as Display)}
+            >
+              <option value="h1">H1 이름표 줄</option>
+              <option value="h3">H3 칠판 구석</option>
+            </select>
+          </label>
           <div className={s.switch} aria-label="판 고르기">
             <button
               type="button"
@@ -432,18 +539,15 @@ export function StepwiseDemo({ initialSeed }: { initialSeed: number }) {
           <Teacher st={st} />
         ) : (
           <>
-            <Progress st={st} />
-            {st.phase === "roundDone" ? (
-              <RoundSummary
-                st={st}
-                onNext={next}
-                onTeacher={() => setView("teacher")}
-              />
+            {display === "h1" && <SegRow st={st} />}
+            {st.phase === "dayDone" ? (
+              <DayEnd st={st} board={board} font={font} onMore={more} />
             ) : (
               <ItemView
                 st={st}
                 board={board}
                 font={font}
+                corner={display === "h3"}
                 onChoose={choose}
                 onReveal={reveal}
                 onUnderstood={understood}
@@ -454,6 +558,14 @@ export function StepwiseDemo({ initialSeed }: { initialSeed: number }) {
         )}
       </main>
       <footer className={s.bottom}>
+        <button
+          type="button"
+          className={s.bottomButton}
+          onClick={skipSegment}
+          disabled={st.phase === "dayDone" || st.extra}
+        >
+          다음 구간으로(시연)
+        </button>
         <button type="button" className={s.bottomButton} onClick={restart}>
           처음부터
         </button>
@@ -465,6 +577,26 @@ export function StepwiseDemo({ initialSeed }: { initialSeed: number }) {
   );
 }
 
+/** 혼자 풀기의 한 번 고름 — 첨삭 · 다시 고르기 없이 첫 선택만 남긴다. */
+function soloRecord(prev: State): State {
+  const cur = current(prev);
+  const it = prev.item;
+  const rec: QuestionRecord = {
+    round: prev.round,
+    itemIndex: prev.index,
+    role: prev.role,
+    kind: cur.kind,
+    ...recordTags(it, cur.kind, multiSteps(it) ? prev.step : undefined),
+    stepIndex: multiSteps(it) ? prev.step : undefined,
+    picks: prev.picks,
+    answerIndex: cur.answerIndex,
+    revealed: false,
+    autoFilled: false,
+    firstMs: prev.firstMs,
+  };
+  return { ...prev, records: [...prev.records, rec], lastAt: Date.now() };
+}
+
 /** 맞혔거나(revealed=false) 풀이를 보고 이해했을 때 — 기록을 남기고 다음 단계 · 문항으로. */
 function advance(prev: State, viaReveal: boolean): State {
   const cur = current(prev);
@@ -472,7 +604,7 @@ function advance(prev: State, viaReveal: boolean): State {
   const rec: QuestionRecord = {
     round: prev.round,
     itemIndex: prev.index,
-    role: rolesFor(prev.mode)[prev.index]!,
+    role: prev.role,
     kind: cur.kind,
     ...recordTags(it, cur.kind, multiSteps(it) ? prev.step : undefined),
     stepIndex: multiSteps(it) ? prev.step : undefined,
@@ -514,36 +646,76 @@ function advance(prev: State, viaReveal: boolean): State {
   return { ...prev, records, phase: "itemDone", feedback: "", revealed: false };
 }
 
-function Progress({ st }: { st: State }) {
-  const roles = rolesFor(st.mode);
-  const ROUND_LEN = roles.length;
-  const done =
-    st.phase === "roundDone"
-      ? ROUND_LEN
-      : st.index + (st.phase === "itemDone" ? 1 : 0);
-  const label =
-    st.phase === "roundDone" ? "한 바퀴 마무리" : ROLE_LABEL[roles[st.index]!];
+const SEG_ORDER: readonly Segment[] = SEGMENTS.map((x) => x.id);
+
+/** 구간마다 끝났나 · 지금인가. 끝 화면이면 다섯 다 끝, «더 풀기» 뒤에는 섞어 오르기만 지금. */
+function segStates(st: State): ("done" | "on" | "next")[] {
+  if (st.phase === "dayDone") return SEG_ORDER.map(() => "done");
+  if (st.extra) return SEG_ORDER.map((id) => (id === "mixed" ? "on" : "done"));
+  const cur = SEG_ORDER.indexOf(st.segment);
+  return SEG_ORDER.map((_, i) =>
+    i < cur ? "done" : i === cur ? "on" : "next",
+  );
+}
+
+/**
+ * H1 이름표 줄 — 진행 줄 자리에 구간 이름 다섯과 마디 막대. 막대 폭은 구간의 분(5 · 8 · 8 · 6 · 3).
+ * 마디는 구간이 끝나야 칠해진다(구간 안에서 차오르지 않는다 — 시계처럼 읽히지 않게).
+ */
+function SegRow({ st }: { st: State }) {
+  const states = segStates(st);
+  const cur = states.indexOf("on");
   return (
-    <div className={s.progress}>
-      <div className={s.progressHead}>
-        <strong>오늘의 풀이 연습 · {label}</strong>
-        <span>
-          {st.round + 1}바퀴 · {Math.min(st.index + 1, ROUND_LEN)} / {ROUND_LEN}
-        </span>
-      </div>
-      <div
-        className={s.track}
-        role="progressbar"
-        aria-label="한 바퀴 진행"
-        aria-valuenow={done}
-        aria-valuemin={0}
-        aria-valuemax={ROUND_LEN}
-      >
-        <span
-          className={s.trackFill}
-          style={{ width: `${(done / ROUND_LEN) * 100}%` }}
-        />
-      </div>
+    <ol className={s.segRow} aria-label="오늘의 차례">
+      {SEGMENTS.map((seg, i) => {
+        const width = seg.endMin - (i === 0 ? 0 : SEGMENTS[i - 1]!.endMin);
+        return (
+          <li
+            key={seg.id}
+            className={`${s.seg} ${states[i] === "done" ? s.segDone : states[i] === "on" ? s.segOn : ""}`}
+            style={{ flexGrow: width }}
+            aria-current={i === cur ? "step" : undefined}
+          >
+            <span className={s.segName}>{seg.label}</span>
+            <span className={s.segBar} aria-hidden="true" />
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/**
+ * H3 칠판 구석의 차례 — 왼쪽 판 오른쪽 아래에 분필로 «오늘 할 것». 끝난 구간은 긋고, 지금 구간은 노란 동그라미.
+ * 판의 맨 끝 줄로 둔다(풀이 줄이 길면 그 아래로 밀린다 — 겹치지 않는다).
+ */
+function Corner({ st }: { st: State }) {
+  const states = segStates(st);
+  const solo =
+    st.segment === "solo" && !st.extra
+      ? ` ${st.soloDone + 1}/${SOLO_COUNT}`
+      : "";
+  return (
+    <div className={s.corner} aria-label="오늘 할 것">
+      <span className={s.cornerTitle}>오늘 할 것</span>
+      {SEGMENTS.map((seg, i) =>
+        states[i] === "done" ? (
+          <span key={seg.id} className={s.cornerDone}>
+            {seg.label}
+          </span>
+        ) : states[i] === "on" ? (
+          <span key={seg.id} className={s.cornerOn} aria-current="step">
+            <span>
+              {seg.label}
+              {seg.id === "solo" ? solo : ""}
+            </span>
+          </span>
+        ) : (
+          <span key={seg.id} className={s.cornerNext}>
+            {seg.label}
+          </span>
+        ),
+      )}
     </div>
   );
 }
@@ -714,6 +886,8 @@ interface ItemProps {
   st: State;
   board?: Board;
   font?: BoardFont;
+  /** H3 — 왼쪽 판 구석에 오늘의 차례. */
+  corner?: boolean;
   onChoose: (i: number) => void;
   onReveal: () => void;
   onUnderstood: () => void;
@@ -724,6 +898,8 @@ function ItemView(p: ItemProps) {
   const { st } = p;
   const it = st.item;
   const src = sourceOf(it);
+  // 혼자 풀기 — 판에는 문제만(풀이 줄 · 마무리 없음)
+  const solo = st.segment === "solo";
   return (
     <div className={s.workspace}>
       <aside className={s.source}>
@@ -741,8 +917,8 @@ function ItemView(p: ItemProps) {
                 delayMs={i * 250}
               />
             ))}
-            {it.type === "guided" && <Trail st={st} item={it} />}
-            {it.type === "word" && <WordTrail st={st} item={it} />}
+            {!solo && it.type === "guided" && <Trail st={st} item={it} />}
+            {!solo && it.type === "word" && <WordTrail st={st} item={it} />}
             {it.type === "concept" && it.lines && (
               <ol className={s.trailList} aria-label="풀이">
                 {it.lines.map((line, i) => (
@@ -771,6 +947,7 @@ function ItemView(p: ItemProps) {
               </ol>
             )}
             {st.phase === "itemDone" && <BoardFinish st={st} />}
+            {p.corner && <Corner st={st} />}
           </BoardInk>
         </div>
         <div
@@ -1211,9 +1388,72 @@ function stepQuestion(step: GuidedStep): {
   };
 }
 
-function Question({ st, onChoose, onReveal, onUnderstood }: ItemProps) {
+function Question(p: ItemProps) {
+  if (p.st.segment === "solo") return <SoloQuestion {...p} />;
+  return <GuidedQuestion {...p} />;
+}
+
+/**
+ * 혼자 풀기 — 안내 · 첨삭 · «아직 모르겠어요» 없이 답 하나를 고르면 바로 다음 문항(원장님 2026-12-02).
+ * 활용은 문제 글의 «묻는 답»만 고른다.
+ */
+function SoloQuestion({ st, onChoose }: ItemProps) {
   const it = st.item;
-  const role = rolesFor(st.mode)[st.index]!;
+  let prompt: React.ReactNode;
+  let options: React.ReactNode[];
+  if (it.type === "word") {
+    const g = it.stages[0]!;
+    const choices = g.stage === "solve" ? [] : g.choices;
+    prompt = <Ink text={g.stage === "solve" ? "" : g.prompt} />;
+    options = choices.map((c) => (
+      <span key={c.text} className={s.choiceText}>
+        <Ink text={c.text} />
+      </span>
+    ));
+  } else if (it.type === "answer") {
+    prompt = <Ink text={`$x$의 값은?`} />;
+    options = it.choices.map((c) => (
+      <Ink key={c.latex} text={m(`x = ${c.latex}`)} />
+    ));
+  } else {
+    prompt = null;
+    options = [];
+  }
+  return (
+    <>
+      <div className={s.panelHead}>
+        <span className={s.label}>혼자 풀기</span>
+        <span className={s.count}>
+          {st.soloDone + 1} / {SOLO_COUNT}
+        </span>
+      </div>
+      <div className={s.prompt} role="heading" aria-level={2}>
+        {prompt}
+      </div>
+      <div className={`${s.choices} ${s.choicesList}`}>
+        {options.map((node, i) => (
+          <Choice
+            key={`${st.index}-${i}`}
+            index={i}
+            wrong={false}
+            right={false}
+            disabled={false}
+            onChoose={onChoose}
+          >
+            {node}
+          </Choice>
+        ))}
+      </div>
+      <p className={s.soloHint}>
+        고르면 바로 다음 문항으로 넘어가요. 맞았는지는 넷을 다 푼 뒤에 봐요.
+      </p>
+    </>
+  );
+}
+
+function GuidedQuestion({ st, onChoose, onReveal, onUnderstood }: ItemProps) {
+  const it = st.item;
+  const role = st.role;
   let head: React.ReactNode;
   let prompt: React.ReactNode;
   let live: React.ReactNode = null;
@@ -1424,7 +1664,6 @@ function Question({ st, onChoose, onReveal, onUnderstood }: ItemProps) {
 }
 
 function ItemDone({ st, onNext }: ItemProps) {
-  const isLast = st.index + 1 >= rolesFor(st.mode).length;
   const summary = doneSummary(st);
   // 도장은 한 번에 맞힌 문항에만(원장님 2026-11-26) — 물은 단계를 모두 첫 선택으로 맞혔을 때
   const mine = st.records.filter(
@@ -1453,7 +1692,7 @@ function ItemDone({ st, onNext }: ItemProps) {
           aria-keyshortcuts="Enter"
           onClick={onNext}
         >
-          {isLast ? "한 바퀴 정리" : "다음 문제"} <EnterKey />
+          다음 문제 <EnterKey />
         </button>
       </div>
     </>
@@ -1475,92 +1714,191 @@ function statusOf(recs: QuestionRecord[]): {
 const toneClass = (t: "good" | "help" | "") =>
   t === "good" ? s.tagGood : t === "help" ? s.tagHelp : "";
 
-function RoundSummary({
+/** 혼자 풀기 넷의 결과 — 기록에서 다시 모은다. */
+function soloResults(st: State) {
+  return st.log
+    .filter((e) => e.segment === "solo")
+    .map((e) => {
+      const r = st.records.find(
+        (x) => x.round === e.round && x.itemIndex === e.index && !x.autoFilled,
+      );
+      return { entry: e, rec: r };
+    })
+    .filter((x) => x.rec);
+}
+
+function soloChoiceText(item: RoundItem, pick: number): string {
+  if (item.type === "answer") return m(`x = ${item.choices[pick]!.latex}`);
+  if (item.type === "word") {
+    const g = item.stages[0]!;
+    return g.stage === "solve" ? "" : g.choices[pick]!.text;
+  }
+  return "";
+}
+
+const CIRCLED = ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧"];
+
+/**
+ * 끝 화면 — 왼쪽 판에 혼자 풀기 넷의 ○ ×, 오른쪽 판에 «오늘은 여기까지» · 다시 볼 것 · «더 풀기».
+ * 걸린 시간은 학생에게 보이지 않는다(교사 보기에만 — 원장님 2026-12-02).
+ */
+function DayEnd({
   st,
-  onNext,
-  onTeacher,
+  board,
+  font,
+  onMore,
 }: {
   st: State;
-  onNext: () => void;
-  onTeacher: () => void;
+  board: Board;
+  font: BoardFont;
+  onMore: () => void;
 }) {
-  const rows = rolesFor(st.mode).map((role, i) => {
-    const recs = st.records.filter(
-      (r) => r.round === st.round && r.itemIndex === i,
-    );
-    const asked = recs.filter((r) => !r.autoFilled);
-    const auto = recs.length - asked.length;
-    const first = asked.filter(firstTry).length;
-    const status = statusOf(recs);
-    const desc =
-      role === "full" ||
-      role === "focused" ||
-      role === "recheck" ||
-      role.startsWith("word")
-        ? `물은 단계 ${asked.length} · 처음 선택 정답 ${first}${auto ? ` · AI 작성 ${auto}(성공으로 세지 않음)` : ""}`
-        : role === "answer"
-          ? "단계 안내 없이 고른 답"
-          : role === "findError"
-            ? "풀이에서 처음 틀린 줄"
-            : role.startsWith("concept")
-              ? "개념의 근거를 묻는 물음"
-              : "";
-    return { role, desc, status };
-  });
-  const indep = rows.find((r) => r.role === "answer");
+  const results = soloResults(st);
+  const wrong = results.findIndex((x) => !firstTry(x.rec!));
+  const [open, setOpen] = useState(false);
+  const weak = [...weakKinds(st.records)];
+  const missedWord = results.find(
+    (x) => x.entry.item.type === "word" && !firstTry(x.rec!),
+  )?.entry.item;
+  const again =
+    weak.length > 0
+      ? STEP_KIND_LABEL[weak[weak.length - 1]!]
+      : missedWord?.type === "word"
+        ? `활용 · ${WORD_KIND_LABEL[missedWord.kind]}`
+        : "";
+  const tone = board === "white" ? s.boardWhite : s.boardChalk;
+  const shown = wrong >= 0 ? results[wrong]!.entry.item : null;
   return (
-    <section className={s.card}>
-      <div className={s.resultBanner}>
-        <span className={s.resultIcon} aria-hidden="true">
-          ✓
-        </span>
-        <div>
-          <h2 className={s.resultTitle}>{st.round + 1}바퀴를 마쳤어요.</h2>
-          {indep && (
-            <p className={s.muted}>안내 없이 고른 답: {indep.status.label}</p>
-          )}
+    <div className={s.workspace}>
+      <aside className={s.source}>
+        <div className={`${s.board} ${tone}`} style={fontStyle(font)}>
+          <BoardInk font={font}>
+            <span className={s.sourceLabel}>오늘의 혼자 풀기</span>
+            <ol className={s.soloResults} aria-label="혼자 풀기 결과">
+              {results.map(({ entry, rec }, i) => {
+                const ok = firstTry(rec!);
+                const src =
+                  entry.item.type === "word"
+                    ? `활용 · ${WORD_KIND_LABEL[entry.item.kind]}`
+                    : sourceOf(entry.item).lines[0]!;
+                return (
+                  <li key={entry.index}>
+                    <span className={s.soloNo}>{CIRCLED[i]}</span>
+                    <span>
+                      <Ink text={src} />
+                      <small>
+                        고른 답{" "}
+                        <Ink
+                          text={soloChoiceText(entry.item, rec!.picks[0]!)}
+                        />
+                      </small>
+                    </span>
+                    <span
+                      className={s.soloOx}
+                      aria-label={ok ? "맞음" : "틀림"}
+                    >
+                      {ok ? "○" : "×"}
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+          </BoardInk>
         </div>
-      </div>
-      <div className={s.rows}>
-        {rows.map((r) => (
-          <div key={r.role} className={s.row}>
-            <div>
-              <h3>{ROLE_LABEL[r.role]}</h3>
-              <p>{r.desc}</p>
-            </div>
-            <span className={`${s.tag} ${toneClass(r.status.tone)}`}>
-              {r.status.label}
-            </span>
+        <div className={`${s.tray} ${tone}`} aria-hidden="true" />
+      </aside>
+      <section
+        className={`${s.panel} ${s.board} ${s.questionBoard} ${tone}`}
+        style={fontStyle(font)}
+        aria-label="오늘"
+      >
+        <BoardInk font={font}>
+          <div className={s.panelHead}>
+            <span className={s.label}>오늘</span>
           </div>
-        ))}
-      </div>
-      <div className={s.actions}>
-        <button
-          type="button"
-          className={`${s.button} ${s.quiet}`}
-          onClick={onTeacher}
-        >
-          학습 기록 보기
-        </button>
-        <button
-          type="button"
-          className={`${s.button} ${s.primary}`}
-          data-primary=""
-          aria-keyshortcuts="Enter"
-          onClick={onNext}
-        >
-          다음 바퀴 <EnterKey />
-        </button>
-      </div>
-    </section>
+          {open && shown ? (
+            <div className={s.reveal}>
+              <SoloSolution item={shown} />
+            </div>
+          ) : (
+            <div className={s.dayEnd}>
+              <h2 className={s.dayEndTitle}>오늘은 여기까지</h2>
+              {again && (
+                <p className={s.dayEndAgain}>
+                  다시 볼 것
+                  <br />
+                  <b>{again}</b>
+                </p>
+              )}
+            </div>
+          )}
+          <div className={`${s.actions} ${s.actionsEnd}`}>
+            {wrong >= 0 && (
+              <button
+                type="button"
+                className={s.button}
+                onClick={() => setOpen((v) => !v)}
+              >
+                {open ? "닫기" : `${CIRCLED[wrong]} 풀이 보기`}
+              </button>
+            )}
+            <button
+              type="button"
+              className={`${s.button} ${s.primary}`}
+              data-primary=""
+              aria-keyshortcuts="Enter"
+              onClick={onMore}
+            >
+              더 풀기 <EnterKey />
+            </button>
+          </div>
+        </BoardInk>
+      </section>
+    </div>
   );
 }
 
+/** 끝 화면의 «풀이 보기» — 틀린 혼자 풀기 문항의 풀이. */
+function SoloSolution({ item }: { item: RoundItem }) {
+  if (item.type === "answer")
+    return (
+      <>
+        <strong>풀이</strong>
+        <div className={s.revealLines}>
+          <ChoiceLine eq={item.problem.eq} />
+          {item.solution.map((l, i) => (
+            <ChoiceLine key={i} note={item.solutionNotes[i]} eq={l} />
+          ))}
+        </div>
+      </>
+    );
+  if (item.type === "word") {
+    const g = item.stages[0]!;
+    return (
+      <>
+        <strong>풀이</strong>
+        <div className={s.revealLines}>
+          <Ink text={item.story} />
+          <span>
+            식 <Ink text={eqText(item.eq)} /> · 해{" "}
+            <Ink text={m(`x = ${item.x}`)} />
+          </span>
+          {g.stage !== "solve" && <Ink text={g.line} />}
+        </div>
+      </>
+    );
+  }
+  return null;
+}
+
 function Teacher({ st }: { st: State }) {
-  const minutes = Math.max(0, Math.round((st.lastAt - st.startedAt) / 60000));
+  // 걸린 시간은 교사 보기에만(원장님 2026-12-02)
+  const minutes = Math.max(0, Math.round(minutesOf(st, st.lastAt)));
   const asked = st.records.filter((r) => !r.autoFilled);
   const indep = st.records.filter((r) => r.role === "answer");
   const indepFirst = indep.filter(firstTry).length;
+  const solo = soloResults(st);
+  const soloFirst = solo.filter((x) => firstTry(x.rec!)).length;
   const weak = [...weakKinds(st.records)];
   const concepts = conceptStatus(st.records);
   const rows = useMemo(
@@ -1589,6 +1927,15 @@ function Teacher({ st }: { st: State }) {
             처음 선택 정답 <strong>{asked.filter(firstTry).length}</strong>
           </span>
           <span>
+            지금 단 <strong>{st.ladder.level}단</strong>
+          </span>
+          <span>
+            혼자 풀기 첫 정답{" "}
+            <strong>
+              {soloFirst} / {solo.length}
+            </strong>
+          </span>
+          <span>
             안내 없는 새 문제 첫 정답{" "}
             <strong>
               {indepFirst} / {indep.length}
@@ -1606,7 +1953,8 @@ function Teacher({ st }: { st: State }) {
             >
               <div>
                 <h3>
-                  {entry.round + 1}-{entry.index + 1}. {ROLE_LABEL[entry.role]}
+                  {entry.index + 1}. {SEGMENT_LABEL[entry.segment]} ·{" "}
+                  {ROLE_LABEL[entry.role]}
                 </h3>
                 <div className={s.small}>
                   <MathText text={sourceOf(entry.item).lines.join(" · ")} />
