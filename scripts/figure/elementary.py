@@ -101,7 +101,7 @@ OPTIONAL: dict[str, frozenset[str]] = {
     "ballBag": frozenset({"width"}),
     "graphRow": frozenset({"panelHeight"}),
     "tieredCylinderGraph": frozenset({"unit"}),
-    "balance": frozenset({"label_metrics"}),
+    "balance": frozenset({"label_metrics", "tilt", "caption", "beside"}),
     # `lines` · `numbers` · `major` · `width` · `label_metrics` — 엔진 3차(2026-12-09, 초5 1-1 «47-19+6»).
     "numberLine": frozenset(
         {"min", "step", "hops", "barTo", "tick", "blanks", "ranges",
@@ -2795,9 +2795,34 @@ def _number_line_ranges(
     return out
 
 
+def _validate_scale_dials(items: list) -> None:
+    for i, item in enumerate(items):
+        path = f"items[{i}]"
+        if not isinstance(item, Mapping) or set(item) - {"dial", "caption"} or "dial" not in item:
+            raise ValueError(f"{path} 는 {{dial, caption?}} 입니다(시계와 접시저울을 한 그림에 섞지 않는다)")
+        d = item["dial"]
+        if not isinstance(d, Mapping) or set(d) - {"labels", "minor", "needle", "sweep"} or "labels" not in d:
+            raise ValueError(f"{path}.dial 은 {{labels, minor?, needle?, sweep?}} 입니다")
+        labels = d["labels"]
+        if not isinstance(labels, list) or not 2 <= len(labels) <= 12 or not all(isinstance(t, str) for t in labels):
+            raise ValueError(f"{path}.dial.labels 는 숫자 눈금 글 2~12개입니다(0 부터 시계 방향)")
+        minor = d.get("minor", 1)
+        if type(minor) is not int or not 1 <= minor <= 10:
+            raise ValueError(f"{path}.dial.minor 는 숫자 눈금 사이 칸 수 1~10 입니다")
+        steps = (len(labels) - 1) * minor
+        if "needle" in d and (type(d["needle"]) is not int or not 0 <= d["needle"] <= steps):
+            raise ValueError(f"{path}.dial.needle 은 0 에서 센 작은 눈금 번호(0~{steps})입니다 — 바늘은 눈금 줄 위에 선다")
+        sweep = d.get("sweep", 360 * (len(labels) - 1) / len(labels))
+        if not isinstance(sweep, (int, float)) or not 60 <= sweep <= 360:
+            raise ValueError(f"{path}.dial.sweep 은 0 에서 마지막 숫자까지의 각 60~360 입니다")
+
+
 def _validate_clock_annotations(items: Any) -> None:
     if not isinstance(items, list) or not items:
         raise ValueError("items 에 시계 객체를 한 개 이상 넣으십시오")
+    if any(isinstance(item, Mapping) and "dial" in item for item in items):
+        _validate_scale_dials(items)
+        return
     for i, item in enumerate(items):
         if not isinstance(item, Mapping):
             raise ValueError(f"items[{i}] 에 시계 설정을 객체로 넣으십시오")
@@ -2929,6 +2954,8 @@ def _clocks(spec: Mapping[str, Any]) -> str:
     shadeBetweenHands:"light"|"medium"|"dark" fills the smaller sector between the hands.
     """
     items = spec["items"]
+    if "dial" in items[0]:
+        return _scale_dials(items)
     enhanced = any(item.get("minuteTicks") or item.get("arcs") or item.get("shadeBetweenHands") for item in items)
     r, gap, pad = (86.0 if enhanced else 42.0), 28.0, 12.0
     parts: list[str] = []
@@ -2955,6 +2982,58 @@ def _clocks(spec: Mapping[str, Any]) -> str:
     n = len(items)
     width = pad * 2 + n * (2 * r + 16) + (n - 1) * gap
     return _svg(width, pad + 2 * r + 36, "".join(parts))
+
+
+def _scale_dials(items: list) -> str:
+    """접시저울(엔진 5차 2026-12-09, 초3 2-5-5) — clocks 의 item 이 {dial:{labels, minor, needle, sweep}, caption?} 이면.
+
+    맨 위 0 에서 시계 방향으로 숫자 눈금 labels 를 같은 간격(sweep 안)에 두고, 이웃 숫자 사이를 minor 칸으로 나눈다.
+    needle 은 0 에서 센 작은 눈금 번호 — 바늘이 그 눈금 줄 위에 선다(끝은 강조색). 접시 · 받침 · 몸통을 함께 그린다.
+    """
+    r, pad, gap = 54.0, 10.0, 30.0
+    bw = 2 * r + 34
+    parts: list[str] = []
+    height = 0.0
+    for i, item in enumerate(items):
+        d = item["dial"]
+        labels, minor = d["labels"], d.get("minor", 1)
+        steps = (len(labels) - 1) * minor
+        sweep = float(d.get("sweep", 360 * (len(labels) - 1) / len(labels)))
+        x0 = pad + i * (bw + 16 + gap)
+        cx = x0 + 8 + bw / 2
+        plate_y = pad + 10
+        parts.append(_rect(cx - bw / 2 - 8, plate_y, bw + 16, 7, rx=3, fill="#e8e8e3", sw=1.4))
+        parts.append(_rect(cx - 9, plate_y + 7, 18, 9, fill="#e8e8e3", sw=1.3))
+        top = plate_y + 16
+        bh = 2 * r + 34
+        parts.append(f'<path d="M {_n(cx - bw / 2)} {_n(top)} L {_n(cx + bw / 2)} {_n(top)} '
+                     f'L {_n(cx + bw / 2 + 6)} {_n(top + bh)} L {_n(cx - bw / 2 - 6)} {_n(top + bh)} Z" '
+                     f'fill="#f4f4f2" stroke="{INK}" stroke-width="1.6" stroke-linejoin="round"/>')
+        cy = top + 17 + r
+        parts.append(f'<circle cx="{_n(cx)}" cy="{_n(cy)}" r="{_n(r)}" fill="{PAPER}" stroke="{INK}" stroke-width="1.6"/>')
+
+        def at(k: float, rad: float) -> tuple[float, float]:
+            a = math.radians(sweep * k / steps)
+            return cx + rad * math.sin(a), cy - rad * math.cos(a)
+
+        for k in range(steps + 1):
+            major = k % minor == 0
+            parts.append(_seg(at(k, r - (10 if major else 5.5)), at(k, r - 1), sw=1.5 if major else 0.8))
+            if major:
+                x, y = at(k, r - 21)
+                parts.append(_text(x, y, labels[k // minor], size=10, weight="400"))
+        if "needle" in d:
+            tip, mid = at(d["needle"], r - 3), at(d["needle"], r * 0.45)
+            parts.append(_seg((cx, cy), mid, sw=1.8))
+            parts.append(f'<line x1="{_n(mid[0])}" y1="{_n(mid[1])}" x2="{_n(tip[0])}" y2="{_n(tip[1])}" '
+                         f'stroke="{EMPH}" stroke-width="1.8" data-figure-emphasis="1"/>')
+            parts.append(f'<circle cx="{_n(cx)}" cy="{_n(cy)}" r="3.2" fill="{INK}"/>')
+        height = top + bh
+        if item.get("caption"):
+            parts.append(_text(cx, height + 14, item["caption"], size=12, weight="400"))
+            height += 22
+    n = len(items)
+    return _svg(pad * 2 + n * (bw + 16) + (n - 1) * gap, height + pad, "".join(parts))
 
 
 # 표 칸의 좌우 여백(한쪽). 글자와 세로줄 사이 최소 틈.
@@ -5076,6 +5155,17 @@ def _validate_balance(spec: Mapping[str, Any]) -> None:
                 raise ValueError(f"{side}[{i}] 에 shape: box 또는 weight 와 선택 키 label 을 넣으십시오")
             if "label" in item and not _vessel_label(item["label"]):
                 raise ValueError(f"{side}[{i}].label 에 물체 라벨을 한 줄 문자열로 넣으십시오")
+    if spec.get("tilt") not in (None, "left", "right") or not isinstance(spec.get("caption", ""), str):
+        raise ValueError("tilt 는 내려간 접시 쪽 left · right, caption 은 글입니다")
+    beside = spec.get("beside", [])
+    if not isinstance(beside, list) or len(beside) > 2:
+        raise ValueError("beside 는 옆에 둘 저울 1~2대입니다")
+    for k, pn in enumerate(beside):
+        if not isinstance(pn, Mapping) or set(pn) - {"left", "right", "tilt", "caption"} or {"left", "right"} - set(pn):
+            raise ValueError(f"beside[{k}] 는 {{left, right, tilt?, caption?}} 입니다")
+        if any("label" in it for it in list(pn["left"]) + list(pn["right"]) if isinstance(it, Mapping)):
+            raise ValueError(f"beside[{k}] 의 물체에는 라벨을 달지 않습니다(서버가 재지 않는다 — 라벨은 첫 저울에)")
+        _validate_balance({"left": pn["left"], "right": pn["right"], "tilt": pn.get("tilt"), "caption": pn.get("caption", "")})
     _validate_label_metrics(spec)
 
 
@@ -5086,9 +5176,15 @@ def _balance(spec: Mapping[str, Any]) -> str:
     Weight shapes and sizes are identical across both pans. Box dimensions are
     likewise shared by all boxes. Labels do not set a mass or tilt the beam.
     """
-    sides = (spec["left"], spec["right"])
+    if BALANCE_PANEL_KEYS & set(spec):
+        return _balance_panels(spec)
+    w, body = _balance_body((spec["left"], spec["right"]), spec.get("label_metrics", {}))
+    return _svg_raw(w, 123, body)
+
+
+def _balance_body(sides: tuple, metrics: Mapping[str, Any], tilt: str | None = None) -> tuple[float, str]:
+    """저울 한 대 — (폭, 마크업). tilt 가 없으면 옛 바이트 그대로."""
     fs, pad, gap = 13, 10, 3
-    metrics = spec.get("label_metrics", {})
     widths = {"weight": 30.0, "box": 39.0}
     for item in sides[0] + sides[1]:
         if "label" in item:
@@ -5106,10 +5202,27 @@ def _balance(spec: Mapping[str, Any]) -> str:
     pan_lefts = (pad, pad + pan_w + center_gap)
     centers = [x + pan_w / 2 for x in pan_lefts]
     cx = w / 2
-    parts = [_seg((centers[0], beam_y), (centers[1], beam_y), sw=2.8)]
+    # tilt: 내려간 접시 쪽(엔진 5차 2026-12-09, 초3 2-5-4 — 빈 접시인데 기운 저울). 막대가 받침 꼭지를 축으로 돈다.
+    shift = [(0.0, 0.0), (0.0, 0.0)]
+    if tilt:
+        ang = math.radians(11)
+        down = 0 if tilt == "left" else 1
+        for k in (0, 1):
+            dx = centers[k] - cx
+            sign = 1 if k == down else -1
+            shift[k] = (cx + dx * math.cos(ang) - centers[k], sign * abs(dx) * math.sin(ang))
+    ends = [(centers[k] + shift[k][0], beam_y + shift[k][1]) for k in (0, 1)]
+    parts = [_seg(ends[0], ends[1], sw=2.8)]
     parts.append(f'<path d="M {_n(cx - 22)} 113 L {_n(cx)} {beam_y} L {_n(cx + 22)} 113 Z" '
                  f'fill="none" stroke="{INK}" stroke-width="1.6" stroke-linejoin="round"/>')
     for side, (items, x, center, used) in enumerate(zip(sides, pan_lefts, centers, packed)):
+        if tilt:
+            sub = []
+            _balance_pan(sub, side, items, x, center, used, pan_w, pan_y, widths, gap, fs, metrics)
+            dx, dy = shift[side]
+            sub.insert(0, _seg((center, pan_y + 5), (center, beam_y), sw=2.1))
+            parts.append(_shift_body("".join(sub), dx, dy))
+            continue
         parts.append(_seg((center, pan_y + 5), (center, beam_y), sw=2.1))
         parts.append(_rect(x, pan_y, pan_w, 5, rx=2, fill="none", sw=1.4))
         x = center - used / 2
@@ -5129,7 +5242,54 @@ def _balance(spec: Mapping[str, Any]) -> str:
                 y = pan_y - (19 if shape == "box" else 13.5) + (ascent - descent) / 2
                 parts.append(_text(x + width / 2, y, item["label"], size=fs, weight="400", baseline="alphabetic"))
             x += width + gap
-    return _svg_raw(w, 123, "".join(parts))
+    return w, "".join(parts)
+
+
+def _balance_pan(parts, side, items, x, center, used, pan_w, pan_y, widths, gap, fs, metrics) -> None:
+    """기운 저울의 접시 하나(옛 줄과 같은 그리기 — 옮기기는 부른 쪽이)."""
+    parts.append(_rect(x, pan_y, pan_w, 5, rx=2, fill="none", sw=1.4))
+    x = center - used / 2
+    for i, item in enumerate(items):
+        shape = item["shape"]
+        width = widths[shape]
+        if shape == "box":
+            parts.append(_rect(x, pan_y - 38, width, 38, fill="none", sw=1.3))
+        else:
+            top, right = pan_y - 27, x + width
+            parts.append(f'<path d="M {_n(x + 3)} {top} L {_n(x)} {pan_y} L {_n(right)} {pan_y} '
+                         f'L {_n(right - 3)} {top} Z" fill="none" stroke="{INK}" stroke-width="1.3"/>')
+            parts.append(_rect(x + width / 2 - 3.5, top - 4, 7, 4, rx=2, fill="none", sw=1.1))
+        if "label" in item:
+            _, ascent, descent = _measured_label(item["label"], fs, metrics)
+            y = pan_y - (19 if shape == "box" else 13.5) + (ascent - descent) / 2
+            parts.append(_text(x + width / 2, y, item["label"], size=fs, weight="400", baseline="alphabetic"))
+        x += width + gap
+
+
+BALANCE_PANEL_KEYS = frozenset({"tilt", "caption", "beside"})
+
+
+def _balance_panels(spec: Mapping[str, Any]) -> str:
+    """저울 1~3대를 나란히 — 대마다 tilt(내려간 쪽 left|right) · caption(받침 아래 글)."""
+    panels = [{"left": spec["left"], "right": spec["right"], "tilt": spec.get("tilt"), "caption": spec.get("caption")}]
+    panels += [dict(p) for p in spec.get("beside", [])]
+    metrics = spec.get("label_metrics", {})
+    out, x, h = [], 0.0, 123.0
+    for k, pn in enumerate(panels):
+        w, body = _balance_body((pn["left"], pn["right"]), metrics, pn.get("tilt"))
+        if k:
+            x += 24
+        out.append(_shift_body(body, x, 0))
+        if pn.get("caption"):
+            out.append(_text(x + w / 2, 131, pn["caption"], size=12, weight="400"))
+            h = 142.0
+        x += w
+    if x > 480:
+        raise ValueError("저울들이 지면 폭 480 을 넘습니다")
+    return _svg(x, h, "".join(out))
+
+
+
 
 
 def _validate_vessel_row(spec: Mapping[str, Any]) -> None:
