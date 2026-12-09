@@ -462,6 +462,7 @@
         "align",
         "below",
         "caption",
+        "emptyPlaces",
         "equation",
         "exchange",
         "heads",
