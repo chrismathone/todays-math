@@ -90,7 +90,7 @@ OPTIONAL: dict[str, frozenset[str]] = {
     # 자리 맞춤 · 묶어 바꾸기 · 두 장면(엔진 1차 2026-12-09). `align:"place"` 일 때만 —
     # 없으면 옛 그림과 바이트가 같다(`test_elem_place_value.py` GOLDEN).
     # `layout:"free"` · `width` · `below` · `label_metrics` — 엔진 5차 (C) 자유 배치(2026-12-09).
-    "base10": frozenset({"equation", "align", "heads", "title", "caption", "then", "exchange", "maxWidth",
+    "base10": frozenset({"equation", "align", "heads", "title", "caption", "then", "exchange", "maxWidth", "emptyPlaces",
                          "layout", "width", "below", "label_metrics"}),
     "markedShape": frozenset({"sides", "angles", "equal", "right", "diagonals"}),
     "lineRelation": frozenset({"labels", "distance", "marks", "perpCount"}),
@@ -986,7 +986,7 @@ def _base10(spec: Mapping[str, Any]) -> str:
 B10_ORDER = ("thousands", "hundreds", "tens", "ones")
 B10_HEAD = {"thousands": "천", "hundreds": "백", "tens": "십", "ones": "일"}
 B10_ROW_KEYS = frozenset({"thousands", "hundreds", "tens", "ones", "label", "note", "new"})
-B10_PLACE_KEYS = frozenset({"align", "heads", "title", "caption", "then", "exchange", "maxWidth"})
+B10_PLACE_KEYS = frozenset({"align", "heads", "title", "caption", "then", "exchange", "maxWidth", "emptyPlaces"})
 B10_THEN_KEYS = frozenset({"title", "rows", "caption"})
 B10_LABEL = 13.0
 EMPH = "#a4384b"  # FigureSpec v2 `emphasis:1` 과 같은 색 — 지면은 `--tb-figure-emphasis` 로 바뀐다.
@@ -1249,9 +1249,10 @@ def _b10_panel_layout(panel: dict[str, Any], c: float, lines: int, heads: bool, 
     band = lines * big + (lines - 1) * 4
     if any(r["counts"]["thousands"] for r in rows):
         band = max(band, big * (1 + 0.5 * math.cos(math.radians(45))))
-    places = [p for p in B10_ORDER if any(_b10_groups(r, p) for r in rows)]
+    empty = panel.get("empty", [])
+    places = [p for p in B10_ORDER if any(_b10_groups(r, p) for r in rows) or p in empty]
     packs = {p: [_b10_pack(p, _b10_groups(r, p), c, lines) for r in rows] for p in places}
-    col_w = {p: max(w for _items, w in packs[p]) for p in places}
+    col_w = {p: max([w for _items, w in packs[p]] + ([big * 0.7] if p in empty else [])) for p in places}
     inner, gap = 6.0, 10.0
     label_w = max([_label_w_max(r["label"], B10_LABEL) + 6 for r in rows if r["label"]] or [0.0])
     note_w = max([_label_w_max(r["note"], B10_LABEL) + 6 for r in rows if r["note"]] or [0.0])
@@ -1283,12 +1284,16 @@ def _b10_draw_panel(panel, lay, c, ox, heads, ex, plain_fill, head_y):
         if row["note"]:
             parts.append(_text(bx + lay["box_w"] + 6, by + lay["row_h"] / 2, row["note"],
                                size=B10_LABEL, anchor="start"))
+    band_h = lay["row_h"] - 2 * lay["inner"]
     for ri, row in enumerate(rows):
         gy = lay["row_y"][ri] + lay["inner"]
         for p in lay["places"]:
             items, _w = lay["packs"][p][ri]
             gx = ox + lay["col_x"][p]
             groups = _b10_groups(row, p)
+            if not groups and p in panel.get("empty", []):
+                parts.append(_rect(gx, gy, lay["col_w"][p], band_h, fill=_LIGHT_SHADES["light"], stroke="none", sw=0))
+                parts.append(_b10_dashed_rect(gx, gy, lay["col_w"][p], band_h, "3 2"))
             taken = 0
             # 묶을 낱개는 **줄의 끝에서부터** 고른다 — 둘째 줄에서 한 개만 묶을 때
             # 묶음 둘레에 안 묶인 이웃이 끼지 않는다(1-1-1 f1 첫 시안).
@@ -1658,6 +1663,12 @@ def _base10_place(spec: Mapping[str, Any]) -> str:
             raise ValueError("then.title 은 비어 있지 않은 글자여야 합니다")
         panels.append({"title": then.get("title"), "rows": _b10_rows(then["rows"]),
                        "caption": _b10_lines(then.get("caption"), "then.caption")})
+    # 엔진 6차 B7(2026-12-09, 초3 2-1-1 f3): 모형이 없는 자리도 열을 두고 옅은 점선 칸으로(«비어 있음»).
+    empty = spec.get("emptyPlaces", [])
+    if not isinstance(empty, list) or len(set(empty)) != len(empty) or not set(empty) <= set(B10_ORDER):
+        raise ValueError("emptyPlaces 는 thousands · hundreds · tens · ones 중 겹치지 않는 자리 이름 배열입니다")
+    for pnl in panels:
+        pnl["empty"] = list(empty)
     ex = _b10_exchange(spec, panels[0]["rows"])
     max_w = spec.get("maxWidth")
     if max_w is not None and (isinstance(max_w, bool) or not isinstance(max_w, (int, float))
@@ -6261,7 +6272,13 @@ def _validate_tape_rows(spec: Mapping[str, Any]) -> None:
     totals = []
     for r, row in enumerate(rows):
         path = f"rows[{r}]"
-        _tape_object(row, path, {"cells"}, {"label", "shades", "endLabel", "bold"})
+        _tape_object(row, path, {"cells"}, {"label", "shades", "endLabel", "bold", "line"})
+        # 엔진 6차 B7(2026-12-09, 초6 1-4-3 f2): line:true — 이 줄은 칸이 아니라 같은 길이의 수직선(양 끝 눈금).
+        if not isinstance(row.get("line", False), bool):
+            raise ValueError(f"{path}.line 은 true 또는 false 로 쓰십시오")
+        if row.get("line") and ({"label", "shades", "endLabel", "bold"} & set(row) or any(
+                set(c) - {"length"} for c in row["cells"] if isinstance(c, Mapping))):
+            raise ValueError(f"{path}.line 줄의 칸에는 length 만 씁니다(글은 notes 로)")
         for key in ("label", "endLabel"):
             if key in row:
                 _validate_tape_label(row[key], f"{path}.{key}")
@@ -6284,8 +6301,8 @@ def _validate_tape_rows(spec: Mapping[str, Any]) -> None:
                 _validate_tape_shade(cell["shade"], f"{spot}.shade")
             if not isinstance(cell.get("dashed", False), bool):
                 raise ValueError(f"{spot}.dashed 는 true 또는 false 로 쓰십시오")
-            if "divide" in cell and (type(cell["divide"]) is not int or not 2 <= cell["divide"] <= 12):
-                raise ValueError(f"{spot}.divide 는 칸 안을 점선으로 나눌 수 2~12 여야 합니다")
+            if "divide" in cell and (type(cell["divide"]) is not int or not 2 <= cell["divide"] <= 20):
+                raise ValueError(f"{spot}.divide 는 칸 안을 점선으로 나눌 수 2~20 이어야 합니다")
             if "dots" in cell and (type(cell["dots"]) is not int or not 1 <= cell["dots"] <= 20 or "label" in cell):
                 raise ValueError(f"{spot}.dots 는 칸 안 동그라미 수 1~20 이고 label 과 함께 쓰지 않습니다")
             if not isinstance(cell.get("outline", True), bool):
@@ -6448,7 +6465,7 @@ def _tape_rows(spec: Mapping[str, Any]) -> str:
     # 막대 안에 글(`stackLabel`)이 있으면 그 그림의 막대를 모두 글 높이로(묶음끼리 막대 굵기가 같게).
     STACK_BAR = 13.0 if any("stackLabel" in c for row in rows for c in row["cells"]) else 7.0
     STACK_GAP, STACK_PAD = 3.0, 5.0
-    hts = [max([height] + [cell["stack"] * STACK_BAR + (cell["stack"] - 1) * STACK_GAP + 2 * STACK_PAD
+    hts = [12.0 if row.get("line") else max([height] + [cell["stack"] * STACK_BAR + (cell["stack"] - 1) * STACK_GAP + 2 * STACK_PAD
                             for cell in row["cells"] if "stack" in cell]) for row in rows]
     gutter = max(block[0] for block in sides)
     end_gutter = max(block[0] for block in ends)
@@ -6541,6 +6558,12 @@ def _tape_rows(spec: Mapping[str, Any]) -> str:
     for r, (row, top) in enumerate(zip(rows, tops)):
         height = hts[r]
         x = left
+        if row.get("line"):
+            x1 = xpos(r, totals[r], end=True)
+            mid = top + height / 2
+            parts.append(_seg((left, mid), (x1, mid), sw=1.4))
+            parts.extend(_seg((px, mid - 5), (px, mid + 5), sw=1.2) for px in (left, x1))
+            continue
         borders = []
         labels = _tape_text_block(pad + gutter / 2, top + (height - sides[r][1]) / 2, sides[r])
         for i, (cell, block) in enumerate(zip(row["cells"], cell_blocks[r])):
