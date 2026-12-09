@@ -2019,8 +2019,10 @@ def _validate_division_frame(spec: Mapping[str, Any]) -> None:
     digits = dividend.replace(".", "")
     if _division_content_width(digits, str(divisor)) > _DIVISION_WIDTH - 2 * _DIVISION_PAD:
         raise ValueError("세로 나눗셈의 자릿수가 지면 폭을 넘습니다")
-    if not isinstance(frame, Mapping) or set(frame) - {"boxes", "shadeBoxes", "rows", "arrow"}:
-        raise ValueError("frame 은 {boxes?, shadeBoxes?, rows?, arrow?} 객체여야 합니다")
+    if not isinstance(frame, Mapping) or set(frame) - {"boxes", "shadeBoxes", "rows", "arrow"} - FRAME_GRID_KEYS:
+        raise ValueError("frame 은 {boxes?, shadeBoxes?, rows?, arrow?, stages?, arrows?, placeNames?, digitRules?, quotientNote?} 객체여야 합니다")
+    if FRAME_GRID_KEYS & set(frame):
+        _validate_frame_grid(frame, len(digits))
     boxes = frame.get("boxes", [])
     if (not isinstance(boxes, list) or len(set(boxes)) != len(boxes)
             or any(type(i) is not int or not 0 <= i < len(digits) for i in boxes)):
@@ -2037,6 +2039,60 @@ def _validate_division_frame(spec: Mapping[str, Any]) -> None:
                 or type(arrow["from"]) is not int or not 0 <= arrow["from"] < len(digits)
                 or type(arrow["toRow"]) is not int or not 1 <= arrow["toRow"] <= rows):
             raise ValueError("frame.arrow 는 {from: 내려 쓸 숫자 자리, toRow: 1~rows 의 빈 줄} 이어야 합니다")
+
+
+# 엔진 5차(2026-12-09, 초3 2-2) — 계산 단마다의 빈 칸 · 점선 칸 · 화살표 여럿 · 자리 이름 · «몫»«나머지».
+# 이 키가 하나라도 있으면 칸 간격이 넓은 «칸 틀»로 그린다(옛 frame 은 바이트 그대로).
+FRAME_GRID_KEYS = frozenset({"stages", "arrows", "placeNames", "digitRules", "quotientNote"})
+
+
+def _frame_cell(cell: Any, where: str, n: int) -> dict:
+    if type(cell) is int:
+        cell = {"at": cell}
+    if not isinstance(cell, Mapping) or set(cell) - {"at", "dashed", "note"} or "at" not in cell:
+        raise ValueError(f"{where} 는 자리 번호 또는 {{at, dashed?, note?}} 입니다")
+    if type(cell["at"]) is not int or not 0 <= cell["at"] < n:
+        raise ValueError(f"{where}.at 은 나뉠 수 숫자 자리(0~{n - 1})입니다")
+    if not isinstance(cell.get("dashed", False), bool) or not isinstance(cell.get("note", ""), str):
+        raise ValueError(f"{where} 의 dashed 는 true/false · note 는 글입니다")
+    return {"at": cell["at"], "dashed": cell.get("dashed", False), "note": cell.get("note", "")}
+
+
+def _validate_frame_grid(frame: Mapping[str, Any], n: int) -> None:
+    if "rows" in frame or "arrow" in frame:
+        raise ValueError("frame.stages · arrows · placeNames … 와 rows · arrow 는 함께 쓰지 않습니다")
+    stages = frame.get("stages", [])
+    if not isinstance(stages, list) or len(stages) > 4:
+        raise ValueError("frame.stages 는 계산 단 0~4개입니다")
+    for k, st in enumerate(stages):
+        if not isinstance(st, Mapping) or set(st) - {"subtract", "rest"} or not st.get("subtract"):
+            raise ValueError(f"frame.stages[{k}] 는 {{subtract:[자리], rest?:[칸]}} 입니다")
+        for key in ("subtract", "rest"):
+            cells = st.get(key, [])
+            if not isinstance(cells, list):
+                raise ValueError(f"frame.stages[{k}].{key} 는 배열입니다")
+            ats = [_frame_cell(c, f"frame.stages[{k}].{key}[{i}]", n)["at"] for i, c in enumerate(cells)]
+            if len(set(ats)) != len(ats):
+                raise ValueError(f"frame.stages[{k}].{key} 에 같은 자리가 두 번 있습니다")
+    for i, ar in enumerate(frame.get("arrows", [])):
+        if (not isinstance(ar, Mapping) or set(ar) != {"from", "toStage"} or type(ar["from"]) is not int
+                or type(ar["toStage"]) is not int or not 0 <= ar["toStage"] < len(stages)):
+            raise ValueError(f"frame.arrows[{i}] 는 {{from: 나뉠 수 자리, toStage: 0부터의 단}} 입니다")
+        rest = [_frame_cell(c, "rest", n)["at"] for c in stages[ar["toStage"]].get("rest", [])]
+        if ar["from"] not in rest:
+            raise ValueError(f"frame.arrows[{i}] 는 그 단의 남은 수 줄에 있는 칸(rest)으로 내려와야 합니다")
+    names = frame.get("placeNames", {})
+    if not isinstance(names, Mapping) or set(names) - {"above", "below"}:
+        raise ValueError("frame.placeNames 는 {above?, below?} 입니다")
+    for key, val in names.items():
+        if not isinstance(val, list) or len(val) != n or not all(v is None or isinstance(v, str) for v in val):
+            raise ValueError(f"frame.placeNames.{key} 는 나뉠 수 숫자마다 하나(글 또는 null)인 배열입니다")
+    if "above" in names and not frame.get("boxes"):
+        raise ValueError("frame.placeNames.above 는 몫 칸(boxes) 위에 답니다")
+    if not isinstance(frame.get("digitRules", False), bool) or not isinstance(frame.get("quotientNote", ""), str):
+        raise ValueError("frame.digitRules 는 true/false · quotientNote 는 글입니다")
+    if frame.get("quotientNote") and not frame.get("boxes"):
+        raise ValueError("frame.quotientNote 는 몫 칸(boxes) 옆에 답니다")
 
 
 def _validate_long_division(spec: Mapping[str, Any]) -> None:
@@ -2157,6 +2213,8 @@ def _long_division_frame(spec: Mapping[str, Any]) -> str:
     몫의 숫자 · 소수점 · 빼는 수 · 남는 수는 그리지 않는다(문제의 답).
     """
     dividend, divisor, frame = spec["dividend"], str(spec["divisor"]), spec["frame"]
+    if FRAME_GRID_KEYS & set(frame):
+        return _long_division_grid(dividend, divisor, frame)
     digits = dividend.replace(".", "")
     step_x = _DIVISION_DIGIT_STEP
     left = (_DIVISION_WIDTH - _division_content_width(digits, divisor)) / 2
@@ -2198,6 +2256,110 @@ def _long_division_frame(spec: Mapping[str, Any]) -> str:
                      f'{_n(x)},{_n(y1)}" fill="{INK}"/>')
     height = row_y + max(rows - 1, 0) * gap + (16 if rows else -6)
     return _svg(_DIVISION_WIDTH, height, "".join(parts))
+
+
+def _long_division_grid(dividend: str, divisor: str, frame: Mapping[str, Any]) -> str:
+    """칸 틀(엔진 5차 2026-12-09, 초3 2-2) — 교과서의 빈 나눗셈 칸.
+
+    stages: [{subtract:[자리], rest?:[칸]}] — 단마다 뺄 수 칸 줄 · 짧은 가로줄 · 남은 수 칸 줄(rest 가 없으면 줄까지만).
+      칸은 자리 번호 또는 {at, dashed?, note?} — dashed 는 다른 색 점선 칸(내려 쓸 칸 · 나머지), note 는 칸 오른쪽 작은 글.
+    arrows: [{from, toStage}] — 나뉠 수 그 자리 숫자에서 그 단의 같은 자리 남은 수 칸으로 내려오는 점선 화살표.
+    placeNames: {above?, below?} — 숫자 자리마다 옅은 작은 글(«십의 자리») · above 는 몫 칸 위, below 는 나뉠 수 아래.
+    digitRules: 나뉠 수 숫자 사이 옅은 짧은 세로 금(가로줄 아래만). quotientNote: 몫 칸 오른쪽 작은 글(«몫»).
+    """
+    digits = dividend.replace(".", "")
+    n = len(digits)
+    names = frame.get("placeNames", {})
+    name_fs = 9.0
+    name_w = max([0.0] + [_label_w_max(t, name_fs) for v in names.values() for t in v if t])
+    step = max(24.0, name_w + 6)
+    bw, bh = 16.0, 20.0
+    div_w = (len(divisor) - 1) * 9.5 + 10
+    # 첫 숫자는 자리 간격과 상관없이 기호에서 같은 거리(자리 이름이 넓혀도 기호와 벌어지지 않게).
+    content = div_w + 4 + 34 + (n - 0.5) * step + 6
+    left = (_DIVISION_WIDTH - content) / 2
+    bracket_x = left + div_w + 4
+    first_x = bracket_x + 34
+    rule_end = first_x + (n - 0.5) * step
+    oy = 16.0 if names.get("above") else 0.0
+    q_top = 12 + oy
+    bar = q_top + bh + 7
+    num_y = bar + 15
+    parts = [
+        f'<path d="M {_n(bracket_x - 6)} {_n(bar + 26)} Q {_n(bracket_x + 9)} {_n(bar + 16)} '
+        f'{_n(bracket_x)} {_n(bar)} L {_n(rule_end)} {_n(bar)}" fill="none" '
+        f'stroke="{INK}" stroke-width="1.4" stroke-linejoin="round"/>'
+    ]
+
+    def cx(i: int) -> float:
+        return first_x + i * step
+
+    def box(i: int, top: float, dashed: bool = False, fill: str = PAPER) -> str:
+        x = cx(i) - bw / 2
+        if dashed:
+            return (f'<path d="M {_n(x)} {_n(top)} L {_n(x + bw)} {_n(top)} L {_n(x + bw)} {_n(top + bh)} L {_n(x)} {_n(top + bh)} Z" fill="{PAPER}" '
+                    f'stroke="{EMPH}" stroke-width="1.2" stroke-dasharray="3 2" data-figure-emphasis="1"/>')
+        return _rect(x, top, bw, bh, rx=1.5, sw=1.0, fill=fill)
+
+    shade = set(frame.get("shadeBoxes", []))
+    boxes = frame.get("boxes", [])
+    for i in boxes:
+        parts.append(box(i, q_top, fill="#dddddd" if i in shade else PAPER))
+    for i, t in enumerate(names.get("above") or []):
+        if t:
+            parts.append(_text(cx(i), q_top - 7, t, size=name_fs, weight="400", muted=True))
+    if frame.get("quotientNote"):
+        parts.append(_text(cx(max(boxes)) + bw / 2 + 5, q_top + bh / 2, frame["quotientNote"],
+                           size=10, anchor="start", weight="400"))
+    for j, char in enumerate(divisor):
+        parts.append(_text(bracket_x - 13 - (len(divisor) - 1 - j) * 9.5, num_y, char, size=16.8, weight="400"))
+    x = first_x
+    for char in dividend:
+        if char == ".":
+            parts.append(_text(x - step / 2, num_y, char, size=16.8, weight="400"))
+        else:
+            parts.append(_text(x, num_y, char, size=16.8, weight="400"))
+            x += step
+    below = names.get("below")
+    num_bottom = num_y + 9
+    if below:
+        for i, t in enumerate(below):
+            if t:
+                parts.append(_text(cx(i), num_y + 17, t, size=name_fs, weight="400", muted=True))
+        num_bottom = num_y + 23
+    if frame.get("digitRules"):
+        for i in range(1, n):
+            xr = cx(i) - step / 2
+            parts.append(f'<line x1="{_n(xr)}" y1="{_n(bar + 3)}" x2="{_n(xr)}" y2="{_n(num_bottom)}" '
+                         f'stroke="#aaaaaa" stroke-width="0.8"/>')
+    y = num_bottom + 10
+    rest_tops: dict[tuple[int, int], float] = {}
+    for k, st in enumerate(frame.get("stages", [])):
+        sub = [_frame_cell(c, "", n) for c in st["subtract"]]
+        rest = [_frame_cell(c, "", n) for c in st.get("rest", [])]
+        for c in sub:
+            parts.append(box(c["at"], y, c["dashed"]))
+        ats = [c["at"] for c in sub + rest]
+        line_y = y + bh + 5
+        parts.append(_seg((cx(min(ats)) - bw / 2 - 4, line_y), (cx(max(ats)) + bw / 2 + 4, line_y), sw=1.1))
+        if rest:
+            top = line_y + 5
+            for c in rest:
+                parts.append(box(c["at"], top, c["dashed"]))
+                rest_tops[(k, c["at"])] = top
+                if c["note"]:
+                    parts.append(_text(cx(c["at"]) + bw / 2 + 5, top + bh / 2, c["note"], size=10,
+                                       anchor="start", weight="400"))
+            y = top + bh + 10
+        else:
+            y = line_y + 10
+    for ar in frame.get("arrows", []):
+        xa = cx(ar["from"])
+        y1 = rest_tops[(ar["toStage"], ar["from"])] - 1.5
+        parts.append(_seg((xa, num_bottom - (2 if below else 0)), (xa, y1 - 4), sw=1.0, dash="3 2.4"))
+        parts.append(f'<polygon points="{_n(xa - 3.2)},{_n(y1 - 6)} {_n(xa + 3.2)},{_n(y1 - 6)} '
+                     f'{_n(xa)},{_n(y1)}" fill="{INK}"/>')
+    return _svg(_DIVISION_WIDTH, y + 2, "".join(parts))
 
 
 def _fmt_tick(v: float) -> str:
