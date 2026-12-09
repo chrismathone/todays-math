@@ -1,6 +1,6 @@
 # 실물 에셋 목록
 
-`assetScene` kind(figure_assets.py) 가 합성에 쓰는 자작 SVG 77종.
+`assetScene` kind(figure_assets.py) 가 합성에 쓰는 자작 SVG 78종.
 규격·검증은 `figure_assets.py` 가 강제한다 (허용 태그만 · text/id/href/url 금지).
 
 **이 문서는 `python scripts/figure/build_asset_gallery.py` 가 생성한다 —
@@ -14,6 +14,7 @@
 | <img src="balance-scale.svg" width="90"> | `balance-scale` | 양팔저울 | 140×110 | 사물 저울 등식 |
 | <img src="baseball.png" width="90"> | `baseball` | 야구공 | 60×60 | PNG |
 | <img src="beach-ball.png" width="90"> | `beach-ball` | 비치볼 | 60×60 | PNG |
+| <img src="beaker-full.png" width="90"> | `beaker-full` | 물이 가득 찬 비커(눈금 없음) | 66×100 | 사물 들이 비커 |
 | <img src="bicycle.svg" width="90"> | `bicycle` | 자전거 | 120×75 | 탈것 거리 속력 |
 | <img src="boat.svg" width="90"> | `boat` | 배 | 140×78 | 탈것 강 유속 속력 |
 | <img src="bottle-empty.png" width="90"> | `bottle-empty` | 빈 1 L 병 | 43×100 | PNG |
