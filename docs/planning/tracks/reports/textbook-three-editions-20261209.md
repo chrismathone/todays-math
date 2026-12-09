@@ -9,7 +9,7 @@
 | 자리 | 확인한 동작 |
 | --- | --- |
 | 미리보기 | `PreviewMode`는 `draft / student / teacher`이고 기본은 `draft`다. 세부 미리보기와 완성 보기의 `PreviewModeButtons`가 «초안 · 학생용 · 교사용»을 공유한다. `draft`와 `student`는 학생 지면을 그리되 초안은 원고의 답을 편집 중에 볼 수 있다. `teacher`는 `answers`로 그리며 구획의 교사용 메모도 별도로 표시할 수 있다. [모드와 답 표시](../../../../src/components/textbook/model.ts#L349) · [공용 단추](../../../../src/components/textbook/parts.tsx#L2511) · [뷰 연결](../../../../src/components/textbook/TextbookStudioView.tsx#L1572) |
-| 내용 고르기 | `BookPreview`의 «내용 고르기»는 지면 종류와 별개인 구획 이동 창이다. 완성 보기는 구획을 따로 측정하고 옆으로 넘기므로, PDF의 연속 쪽과 앞 구획에 이어 붙는 위치를 확정하지 못한다. 초안 편집과 미저장 수정 가드는 별도 경로다. [교재 미리보기](../../../../src/components/textbook/bookPreview.tsx#L35) · [구획 고르기](../../../../src/components/textbook/contentPicker.tsx) |
+| 내용 고르기 | 기준 커밋에서 `BookPreview`의 «내용 고르기»는 지면 종류와 별개인 구획 이동 창이었다(`contentPicker.tsx`). 완성 보기는 구획을 따로 측정하고 옆으로 넘기므로, PDF의 연속 쪽과 앞 구획에 이어 붙는 위치를 확정하지 못한다. 초안 편집과 미저장 수정 가드는 별도 경로다. [교재 미리보기](../../../../src/components/textbook/bookPreview.tsx) |
 | 기존 `answers` 조판 | 표지는 «정답과 해설», 옆 탭도 «정답과 해설», 편집 메타데이터가 적용된 쪽의 번호는 `A002` 형식이다. 꼬리말의 단원/학습 단계와 옆 탭은 별개다. 일반 1단짜리 연습 문항은 유형과 조건에 따라 본문과 정답 상자를 나란히 놓아 두 열을 사용하고, 원본 복원·대표예제 묶음·기존 전폭 문항은 예외다. 학생용 쪽은 원문 참조에 쓰고 답지는 자체 조판한다. 같은 쪽 수가 나온 책도 배치 일치의 근거로 삼을 수 없다. [표지](../../../../src/lib/textbook/render/blocks/front.ts#L85) · [쪽 번호·옆 탭·이어짐](../../../../src/lib/textbook/render/html.ts#L241) · [렌더 모델](../../../../src/lib/textbook/render/model.ts#L557) · [배치 예외](../../../../src/lib/textbook/render/answerLayout.ts) |
 | 정답·해설의 정본 | 배치 `textbook_item`의 `itemId`가 불변 스냅숏을 가리킨다. `payload.answer`와 `payload.solution`(없을 수 있음), 발문과 그림 자산을 캡처한다. 같은 스냅숏이 여러 번 놓이면 문항 번호와 쪽은 각 배치의 값이다. 학생 투영은 원래 공개인 대표예제 풀이를 담고 연습 문제의 답·해설을 걸러낸다. [캡처](../../../../src/lib/textbook/snapshotFromProblem.ts#L250) · [교환 형식 조립](../../../../src/lib/textbook/server/exchange.ts) · [학생/답지 렌더 모델](../../../../src/lib/textbook/render/model.ts#L548) |
 | 개념·서술 답 | 개념 빈칸은 `concept-recall`의 구조화된 행과 빈칸 표기(`[[…]]`, `{{…}}`, 은행 행의 `{핵심어}`)에서 해석한다. 개념 질문은 `semantic.node.questions`의 `answer / requiredIdeas`를, 연결된 개념백지 형식은 개념의 `frozen.entries`를 읽는다. 구획의 `teacherAnswer`는 별도로 저장되는 교사용 원고다. 일반 서술형은 같은 문항 스냅숏의 정답·풀이를 쓰며 배점이나 채점 기준을 자동으로 추정할 근거는 없다. [개념 질문 투영](../../../../src/lib/textbook/render/model.ts#L399) · [개념 빈칸](../../../../src/lib/textbook/render/blocks/recall.ts) · [고정 개념 계약](../../../../src/contracts/textbookConcept.contract.ts) · [구획 원고](../../../../src/lib/textbook/server/sections.ts#L51) |
@@ -86,3 +86,15 @@
 4. 기존 발행본은 «기존 답지 PDF»로 보존하고, 새 두 PDF는 새 발행부터 만들까요?
 
 Wire 선택 뒤 선택한 구조의 Hi-fi 4~5안으로 실제 여백·글자 크기·표지·색을 확인하고, 확정 뒤 제품 구현에 착수한다. [D-07 절차](../../05-design-system.md#0-디자인-작업-방식-확정)
+
+## 원장님 결정과 후속 작업 · 2026-12-09
+
+- 별책은 **D안 + 권두 빠른 정답표**로 간다. 짧은 풀이 두 단과 서술·그림 풀이의 전폭 배치를 사용한다. 공개 대표예제는 학생용 쪽만 표시한다. 별책에는 QR을 싣지 않는다.
+- 교사용은 **벽돌색 `#8A3B12`**, 표지 제목·권차 아래 **«교사용» 17pt 굵게**로 정했다. 구획 정답 메모의 별책 수록은 후속 범위 확인 사항이다.
+- 이미 만들어진 `answer-pdf`는 **«기존 답지 PDF»**다. 교사용과 정답과 해설은 새 계약으로 발행하는 판본부터 추가한다.
+
+[별책 Hi-fi 4안과 교사용 견본](../../../design/mockups/textbook-answers-hifi-20261209.html)은 같은 원고 64문항과 빈칸 45행으로 정답표, 본문, 전폭 풀이를 비교한다. 표지 포함 H1 13쪽, H2 13쪽, H3 19쪽, H4 11쪽이다. 대표예제 8개는 학생용 쪽만 표시했다. 실제 원고의 교사용 030쪽과 표지는 파일 끝에 있다. 두 겹괄호 회귀 표본을 수정한 뒤 학생용 초안 195쪽을 로컬 조판해 64문항의 쪽 참조를 확인했다. 읽기 편한 여백과 쪽 수의 균형은 H1을 기준으로 비교할 수 있다.
+
+미리보기는 세 종류 중 학생용으로 시작하고, 별책은 준비 중이다. 교사용 조판은 학생용과 같은 배치 규칙에 답을 얹으며, 같은 학생용 조각을 제공받으면 쪽 및 블록 배치 일치를 검사한다. 실제 교재 초안 195쪽의 학생용과 교사용 배치가 모두 일치했다. QR이 있는 시험 원고에서 문제 QR의 위치·URL, 학생용 답 비공개, 교사용 표지·답도 Chromium으로 대조했다. 관련 Vitest 13개 파일 297개 시험과 타입 검사·Prisma 스키마 검사를 통과했다. 실물 인쇄와 실제 휴대폰으로 QR을 읽는 검수는 대기 상태다. [실물 검수 항목](../../../../src/app/dev/print-check/items.ts)
+
+새 발행 요청에는 DB의 불변 `publication_contract`를 사용한다. 기본값 1은 기존 조판과 필수 3종, 값 2는 신형 조판 걸음과 필수 4종을 검사한다. 값 2의 세 PDF 해시는 대응 지면의 병합 결과와 일치해야 한다. 격리 DB에서 산출물 누락·다른 지면의 PDF 해시·계약 표지 변경을 거절하는 동작을 확인했다. DB 변경 파일을 운영에 먼저 적용하고, 신구 종류를 읽는 서버·클라이언트를 배포한 뒤, 승인된 별책 조판 및 새 예약·발행 확정을 연결해 신형 쓰기를 연다. [마이그레이션](../../../../prisma/migrations/20261209140000_textbook_three_editions/migration.sql)
