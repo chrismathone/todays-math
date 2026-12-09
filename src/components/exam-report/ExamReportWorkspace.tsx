@@ -18,6 +18,11 @@ import {
   EXAM_REPORT_NOTE_LIMIT,
   EXAM_REPORT_STATUS_LABEL,
 } from "@/lib/examReport/settings";
+import {
+  V2_NOTE_MAX_LINES,
+  v2NoteLines,
+  v2NoteProblem,
+} from "@/lib/examReport/v2Note";
 import { studentExamReportPages } from "./ExamReportPaper";
 import { EXAM_REPORT_PAPER_CSS } from "./paperStyles";
 import {
@@ -186,7 +191,9 @@ export function ExamReportWorkspace({
   if (selected?.report.status === "graded" && options) {
     try {
       const outputOptions = {
-        mode: options.format,
+        mode: options.format === "M1" ? ("M1" as const) : ("S1" as const),
+        format: options.format === "V2" ? ("V2" as const) : undefined,
+        replay: options.wrongReplay === true,
         style: options.style ?? "H1",
         wrong: options.wrongQuestions,
         retry: options.retries,
@@ -215,7 +222,11 @@ export function ExamReportWorkspace({
   const absent =
     list?.students.filter((student) => student.status === "absent").length ?? 0;
   const canEdit = selected?.report.status === "graded";
-  const tooLong = note.length > EXAM_REPORT_NOTE_LIMIT;
+  // v2 의 한마디는 1쪽 고정 칸(4줄) — 지면 · 서버와 같은 판정(`v2Note`)으로 센다. S1 은 글자 상한만.
+  const v2 = options?.format === "V2";
+  const noteLines = v2NoteLines(note);
+  const noteProblem = v2 ? v2NoteProblem(note) : null;
+  const tooLong = note.length > EXAM_REPORT_NOTE_LIMIT || Boolean(noteProblem);
   const blocked = Boolean(
     busy || !canEdit || checking || overflow || layoutError || tooLong,
   );
@@ -272,6 +283,9 @@ export function ExamReportWorkspace({
     if (!list || !pendingOptions || busy) return;
     // 기존 M1도 같은 요약이다. 설정을 그대로 닫는 것만으로 확정을 풀지 않는다.
     if (
+      (pendingOptions.format === "V2") === (list.options.format === "V2") &&
+      Boolean(pendingOptions.wrongReplay) ===
+        Boolean(list.options.wrongReplay) &&
       (pendingOptions.style ?? "H1") === (list.options.style ?? "H1") &&
       pendingOptions.wrongQuestions === list.options.wrongQuestions &&
       pendingOptions.retries === list.options.retries &&
@@ -341,7 +355,10 @@ export function ExamReportWorkspace({
   function open(next: "students" | "settings", button: HTMLButtonElement) {
     opener.current = button;
     if (next === "settings" && options)
-      setPendingOptions({ ...options, format: "S1" });
+      setPendingOptions({
+        ...options,
+        format: options.format === "V2" ? "V2" : "S1",
+      });
     setDialog(next);
   }
   const filtered =
@@ -485,8 +502,11 @@ export function ExamReportWorkspace({
             </span>
           </p>
           <p className={s.meta}>
-            지면: 요약 한 장 · {STYLE_LABELS[options?.style ?? "H1"]} · 반
-            전체에 적용
+            지면:{" "}
+            {options?.format === "V2"
+              ? "요약 한 장 + 뒷장"
+              : `요약 한 장 · ${STYLE_LABELS[options?.style ?? "H1"]}`}{" "}
+            · 반 전체에 적용
           </p>
         </div>
         <section className={s.printBar} aria-label="반 인쇄">
@@ -619,7 +639,7 @@ export function ExamReportWorkspace({
                       ) : (
                         <PaperStrip
                           label="선택한 학생의 성적표"
-                          hint={`${STYLE_LABELS[options?.style ?? "H1"]} · 요약 한 장 · ${pages.length}쪽 · 쪽을 누르면 크게 봅니다.`}
+                          hint={`${options?.format === "V2" ? "요약 한 장 + 뒷장" : `${STYLE_LABELS[options?.style ?? "H1"]} · 요약 한 장`} · ${pages.length}쪽 · 쪽을 누르면 크게 봅니다.`}
                           pages={pages.map((node, i) => ({
                             key: `${selectedId}-${i}`,
                             node: <div className={s.paper}>{node}</div>,
@@ -676,9 +696,15 @@ export function ExamReportWorkspace({
                         <p
                           id="note-count"
                           aria-live="polite"
-                          data-limit={note.length >= EXAM_REPORT_NOTE_LIMIT}
+                          data-limit={
+                            v2
+                              ? noteLines >= V2_NOTE_MAX_LINES
+                              : note.length >= EXAM_REPORT_NOTE_LIMIT
+                          }
                         >
-                          {note.length}자 · 저장 상한 {EXAM_REPORT_NOTE_LIMIT}자
+                          {v2
+                            ? `${V2_NOTE_MAX_LINES}줄 중 ${noteLines}줄`
+                            : `${note.length}자 · 저장 상한 ${EXAM_REPORT_NOTE_LIMIT}자`}
                         </p>
                       </div>
                       <p id="note-space" className={s.meta} role="status">
@@ -692,11 +718,17 @@ export function ExamReportWorkspace({
                                 ? "지면에 남은 자리는 미리보기에서 확인합니다."
                                 : `지면에 남은 자리: 세로 약 ${Math.floor(remainingMm)}mm. 줄바꿈에 따라 달라집니다.`}
                       </p>
-                      {(overflow || tooLong) && (
+                      {noteProblem ? (
                         <p role="alert" className={s.error}>
-                          지면을 벗어나거나 문장 상한을 넘었습니다. 문장을
-                          줄이거나 반 지면 설정을 조정해 주세요.
+                          {noteProblem}
                         </p>
+                      ) : (
+                        (overflow || tooLong) && (
+                          <p role="alert" className={s.error}>
+                            지면을 벗어나거나 문장 상한을 넘었습니다. 문장을
+                            줄이거나 반 지면 설정을 조정해 주세요.
+                          </p>
+                        )
                       )}
                       <p className={s.meta}>
                         ‘이 학생 확정’은 현재 문장 저장을 포함합니다. 문장
@@ -784,7 +816,12 @@ export function ExamReportWorkspace({
             <div className={s.settingLayout}>
               <fieldset className={s.settingFields} disabled={Boolean(busy)}>
                 <legend>학생 성적표 구성</legend>
-                {([["S1", "요약 한 장"]] as const).map(([format, label]) => (
+                {(
+                  [
+                    ["S1", "요약 한 장"],
+                    ["V2", "요약 한 장 + 뒷장"],
+                  ] as const
+                ).map(([format, label]) => (
                   <label key={format}>
                     <input
                       type="radio"
@@ -798,7 +835,10 @@ export function ExamReportWorkspace({
                   </label>
                 ))}
               </fieldset>
-              <fieldset className={s.settingFields} disabled={Boolean(busy)}>
+              <fieldset
+                className={s.settingFields}
+                disabled={Boolean(busy) || pendingOptions.format === "V2"}
+              >
                 <legend>학생 성적표 양식</legend>
                 {(Object.keys(STYLE_LABELS) as ExamReportStyle[]).map(
                   (style) => (
@@ -840,6 +880,21 @@ export function ExamReportWorkspace({
                   {label}
                 </label>
               ))}
+              {pendingOptions.format === "V2" && (
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={pendingOptions.wrongReplay === true}
+                    onChange={(event) =>
+                      setPendingOptions(
+                        (old) =>
+                          old && { ...old, wrongReplay: event.target.checked },
+                      )
+                    }
+                  />
+                  틀린 문항 다시 보기 · 기본 꺼짐
+                </label>
+              )}
             </fieldset>
             <p className={s.meta}>
               문장 칸은 문장이 있는 학생에게만 표시됩니다. 반 평균은 응시 학생

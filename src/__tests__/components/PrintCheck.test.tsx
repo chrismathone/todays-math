@@ -23,6 +23,7 @@ describe("실물 출력 검수 목록 — 데이터", () => {
    * 아무도 모른다. 항목을 늘리거나 줄이면 이 숫자도 같이 고쳐야 한다 — 그게 의도다.
    */
   it("항목 수가 바뀌면 알아차린다", () => {
+    // 183: 월말평가 성적표 v2 — 요약 한 장 + 뒷장(2026-12-09 — exam-report-v2-20261209 · Hi-fi H1-a).
     // 164(지운 셋을 빼고 다시 센 수): 오늘 영어 «문제 추출» 서술형의 〈보기〉·〈조건〉 상자와 답 줄(2026-12-08 — english-extract-descriptive · 경명여고 1-1 기말).
     // 161: «낡음» 셋을 지움(2026-12-08 원장님 «실물 검수 체크툴 정리») — print-info-color-20261019 ·
     //     exam-report-styles · exam-report-hifi. 조건은 대체 항목의 triage `how` 에 «승계» 한 줄로 옮겼다.
@@ -294,7 +295,7 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     // 179: textbook-three-editions-teacher-20261209 — 학생용·교사용 대응 지면.
     // 180·181: elem-factor-figures · elem-division-frame (2026-12-09).
     // 182: textbook-three-editions-solutions-20261209 — H2 별책.
-    expect(ITEMS.length).toBe(182);
+    expect(ITEMS.length).toBe(183);
     expect(ITEMS).toContainEqual(
       expect.objectContaining({
         id: "concept-blank-pick-20261112",

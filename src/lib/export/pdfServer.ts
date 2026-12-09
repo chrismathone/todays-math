@@ -9,6 +9,7 @@ import {
   styledReportTableDom,
   styledReportOverflow,
 } from "@/lib/examReport/styledReportDom";
+import { v2ReportOverflow } from "@/lib/examReport/v2/overflowDom";
 
 const PACK =
   "https://github.com/Sparticuz/chromium/releases/download/v149.0.0/chromium-v149.0.0-pack.x64.tar";
@@ -158,6 +159,12 @@ async function preparePage(page: Page, input: PdfPayload, origin: string) {
     );
     await page.evaluate(styledReportTableDom, null, layout);
   }
+  // 성적표 v2 는 넘친 글을 숨긴다 — 잘린 PDF 를 만들지 않고 거절한다.
+  const v2Overflow = await page.evaluate(v2ReportOverflow);
+  if (v2Overflow)
+    throw new Error(
+      `성적표 ${v2Overflow}쪽이 지면을 벗어납니다. 문장·지면 설정을 확인해 주세요.`,
+    );
   if (await page.evaluate(styledReportOverflow))
     throw new Error(
       "성적표가 지면을 벗어납니다. 문장·지면 설정을 확인해 주세요.",

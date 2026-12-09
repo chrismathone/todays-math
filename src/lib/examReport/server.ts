@@ -40,6 +40,7 @@ import {
   type ExamReportContext,
 } from "./read";
 import { EXAM_REPORT_PDF_MAX_BYTES } from "./settings";
+import { v2NoteProblem } from "./v2Note";
 import { examReportStorage } from "./storage";
 
 function checkOwner(session: SessionUser, test: ExamReportContext["test"]) {
@@ -160,6 +161,19 @@ async function ensureDraft(
     },
   });
 }
+/** v2 의 한마디는 1쪽 고정 칸(4줄)에 든다 — 저장 · 확정 · 인쇄가 같은 판정(4줄 · 그림 글자 · 찍을 수 없는 글자)으로 거절한다. S1 은 지금 동작 그대로. */
+function assertV2Note(format: string | undefined, note: string, who = "") {
+  const problem = format === "V2" ? v2NoteProblem(note) : null;
+  if (problem) throw new ExamReportError(422, `${who}${problem}`);
+}
+/** 지면에 실릴 한마디(지면 설정에서 켜져 있을 때)가 칸을 넘으면 PDF 를 만들기 전에 멈춘다. */
+function assertPrintableNote(
+  entry: ExamReportContext["entries"][number],
+  who = "",
+) {
+  const options = paperOptions(entry.snapshot!);
+  if (options.note) assertV2Note(options.format, entry.report.teacherNote, who);
+}
 async function saveNoteInTransaction(
   session: SessionUser,
   testId: string,
@@ -172,6 +186,8 @@ async function saveNoteInTransaction(
     const entry = reportEntry(context, studentId);
     if (entry.summary.revision !== input.expectedRevision)
       throw reportConflict();
+    if (input.teacherNote !== undefined)
+      assertV2Note(context.options.format, input.teacherNote);
     const draft = await ensureDraft(tx, context, studentId);
     if (
       input.teacherNote !== undefined &&
@@ -255,6 +271,8 @@ export async function confirmExamReport(
   const entry = reportEntry(prepared, studentId);
   if (entry.summary.status === "confirmed")
     return reportStudentData(prepared, studentId);
+  // S1 에서 길게 쓴 뒤 v2 로 바꾼 한마디는 여기서 막힌다(저장은 문장을 안 보낸 확정에서 건너뛴다).
+  assertPrintableNote(entry);
   const draft = entry.draft!;
   const snapshot = entry.snapshot!;
   const sourceDigest = examReportSnapshotDigest(snapshot);
@@ -399,6 +417,9 @@ export async function printExamReports(
   );
   if (!targets.length)
     throw new ExamReportError(422, "선택한 범위에 인쇄할 학생이 없습니다.");
+  for (const target of targets)
+    if (target.summary.status !== "confirmed")
+      assertPrintableNote(target, `${target.student.name} 학생 — `);
   const pdfs = await buildPdfBatch(
     targets.map(
       (target) => async () =>

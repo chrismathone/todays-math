@@ -22,7 +22,11 @@ import { canonicalHash } from "@/lib/textbook/hash.server";
 import { examReportSnapshotDigest } from "@/lib/eywa/managedExamReports";
 import { buildStudentExamReport, buildClassExamReport } from "./build";
 import { loadExamReportProblems } from "./problems";
-import { EXAM_REPORT_LAYOUT_VERSION } from "./settings";
+import {
+  EXAM_REPORT_LAYOUT_VERSION,
+  EXAM_REPORT_V2_LAYOUT_VERSION,
+} from "./settings";
+import { loadExamReportAnalyses } from "./v2/source";
 
 type Draft = ExamReportDraft & {
   confirmedArtifact: ExamReportArtifact | null;
@@ -51,7 +55,10 @@ export function reportSnapshot(
   return examReportSnapshotSchema.parse({
     report,
     options,
-    layoutVersion: EXAM_REPORT_LAYOUT_VERSION,
+    layoutVersion:
+      options.format === "V2"
+        ? EXAM_REPORT_V2_LAYOUT_VERSION
+        : EXAM_REPORT_LAYOUT_VERSION,
     classComparison:
       options.classAverage && rollup.averageScore !== null
         ? { averageScore: rollup.averageScore, gradedCount: rollup.gradedCount }
@@ -169,13 +176,31 @@ export async function loadExamReportContext(
     ...input,
     students: students.map(({ id, name }) => ({ id, name })),
   });
-  const entries = students.map((student) => {
+  const built = students.map((student) => {
     const draft = drafts.find((row) => row.studentId === student.id);
-    const report = buildStudentExamReport({
-      ...input,
-      student: { id: student.id, name: student.name },
-      teacherNote: draft?.teacherNote,
-    });
+    return {
+      student,
+      draft,
+      report: buildStudentExamReport({
+        ...input,
+        student: { id: student.id, name: student.name },
+        teacherNote: draft?.teacherNote,
+      }),
+    };
+  });
+  // 성적표 v2 를 고른 반에서만 분석을 싣는다 — 다른 반의 보고서 · 확정 지문은 그대로다.
+  const analyses =
+    options.format === "V2"
+      ? await loadExamReportAnalyses(client, {
+          test,
+          rows: problems,
+          results,
+          reports: built.map((row) => row.report),
+        })
+      : null;
+  const entries = built.map(({ student, draft, report: base }) => {
+    const analysis = analyses?.get(student.id);
+    const report = analysis ? { ...base, analysis } : base;
     const snapshot = reportSnapshot(report, options, classReport.rollup);
     return {
       student,
@@ -231,6 +256,8 @@ export function paperOptions(snapshot: ExamReportSnapshot) {
   const options = examReportOptionsSchema.parse(snapshot.options);
   return {
     mode: "S1" as const,
+    format: options.format === "V2" ? ("V2" as const) : undefined,
+    replay: options.wrongReplay === true,
     style: options.style ?? "H1",
     wrong: options.wrongQuestions,
     retry: options.retries,

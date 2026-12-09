@@ -11,11 +11,16 @@ import {
   type ExamReportStyle,
 } from "./StyledExamReportPaper";
 import type { WrongTableLayout } from "@/lib/examReport/wrongTable";
+import { reportV2Pages } from "./ExamReportV2Paper";
 
 export interface ExamReportOutputOptions {
   style?: ExamReportStyle;
   /** 저장된 M1도 S1 요약으로 출력한다. 기존 호출의 읽기 호환용이다. */
   mode?: "S1" | "M1";
+  /** 성적표 v2(요약 한 장 + 뒷장). 분석이 실린 채점 완료 보고서에서만 — 아니면 기존 지면. */
+  format?: "V2";
+  /** v2 의 4쪽 «틀린 문항 다시 보기». 기본 끔. */
+  replay?: boolean;
   wrong?: boolean;
   retry?: boolean;
   note?: boolean;
@@ -134,6 +139,14 @@ export function studentExamReportPages(
   report: StudentExamReport,
   options: ExamReportOutputOptions = {},
 ) {
+  if (options.format === "V2") {
+    const pages = reportV2Pages(report, {
+      average: Boolean(options.average),
+      note: options.note,
+      replay: options.replay,
+    });
+    if (pages.length) return pages;
+  }
   return styleReportPages(options.style ?? "H1", report, {
     header: { name: "오늘의수학", line: "월말평가 성적표" },
     footer: "오늘의수학",
@@ -156,7 +169,11 @@ export function StudentExamReportPaper({
   return (
     <div
       data-mathgen-document="true"
-      data-exam-report-document={options?.style ?? "H1"}
+      data-exam-report-document={
+        options?.format === "V2" && report.analysis
+          ? "V2"
+          : (options?.style ?? "H1")
+      }
     >
       {studentExamReportPages(report, options)}
     </div>

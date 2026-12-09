@@ -2,6 +2,8 @@
 export const EXAM_REPORT_NOTE_LIMIT = 1000;
 export const EXAM_REPORT_WRONG_TABLE_SINGLE_LIMIT = 10;
 export const EXAM_REPORT_LAYOUT_VERSION = "h1-v2";
+/** 성적표 v2(요약 한 장 + 뒷장 · Hi-fi H1-a · 2026-12-09). */
+export const EXAM_REPORT_V2_LAYOUT_VERSION = "report-v2-h1a";
 export const EXAM_REPORT_PDF_MAX_BYTES = 4_000_000;
 export const EXAM_REPORT_STATUS_LABEL = {
   none: "문장 없음",

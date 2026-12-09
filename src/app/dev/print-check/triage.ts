@@ -316,6 +316,16 @@ export const TRIAGE: Record<string, TriageEntry> = {
     prep: "기출 대비 서술형 연습을 학생용·정답과 해설 포함으로 각각 출력",
     how: "서술형 가족을 생성해 학생용·정답과 해설 포함 두 판을 같은 WorksheetPrint 경로로 Chromium A4 렌더. 판정: 학생 판 DOM 에 정답·채점 기준·부분점수 텍스트 0, 풀이 공간 높이가 기준(WritingArea mm) 이상, 교사 판에 단계별 배점·허용 풀이·오류 항목 수 = rubric 항목 수, 본문 영역 이탈 0, 이어지는 쪽에서 해설이 끊기지 않고 순서대로.",
   },
+  "exam-report-v2-20261209": {
+    verdict: "실물",
+    sheet: "exam-report",
+    line: "v2 네 쪽이 흑백에서도 글자로 읽히고 1쪽이 넘치지 않는다",
+    prep: "/dev/exam-report-v2 예시와 실제 반 v2 성적표를 A4 100% 흑백으로 출력",
+    how: "내부로 먼저: buildExamReportPaperHtml(format V2) → buildPdf(자체 글꼴 모드)로 예시 · 긴 이름 · 긴 문장 · 45문항 · 다시 보기 켬을 뽑아 printBackground:false 회색조 PNG 와 텍스트 층 검사. 판정: 1쪽 블록 겹침 · 이탈 0, 쪽 수 = 요약 1 + 추세 0/1 + 문항표 ⌈n/30⌉ + 다시 보기, ○ · ✕ · ▲ · ▼ · 띠 문장이 텍스트 층에 있음, 금지 낱말(등수 · 백분위 · 등급) 0. 그다음 종이.",
+    hold: "흑백 레이저에서 띠의 옅은 회색 · 점선 반 평균 · 막대 위 반 평균 눈금이 구별되는지는 종이만 안다 — 원장님 실물 검수.",
+    notes:
+      "Hi-fi H1-a(2026-12-09 원장님). 재시험 원천(원기록 연결)이 DB 에 없어 학기 기록의 «재시험 뒤» 열과 재시험 날짜 줄은 숨는다(계획서 §15.6).",
+  },
   "exam-report-confirmed-print": {
     verdict: "내부",
     sheet: "exam-report",
