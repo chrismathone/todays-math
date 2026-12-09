@@ -444,6 +444,22 @@ export const TRIAGE: Record<string, TriageEntry> = {
     codex:
       "내부→실물: 조판 복구는 내부 관문이지만 학생용·답지·펼침면의 실제 스캔이 별도 조건이고 원장도 휴대폰을 미검으로 남겼다.",
   },
+  "elem-factor-figures-20261209": {
+    verdict: "실물",
+    sheet: "textbook",
+    line: "L자 나눗셈 · 바둑돌 배열 · 수직선 점이 종이에서 갈린다",
+    prep: "초5 1-2 그림 11장이 든 교재를 개념서 · 칠판 · 흑백으로 출력",
+    how: "내부는 끝냈다 — `scripts/figure/test_elem_round5.py`(옛 spec 바이트 같음 · L자 줄 자리 · 빈 칸 <text> 없음 · 묶음 수 · 치수선 · 점 · 단위 · 거절) · 엔진/지면 PNG(e5/figures/engine-preview/1-2-*). 종이에서만 볼 것: 회색 돌과 칠한 점의 흑백 대비.",
+    hold: "원고 출력본으로 textbook-concept-figures-20261208 과 같이 본다.",
+  },
+  "elem-division-frame-20261209": {
+    verdict: "실물",
+    sheet: "textbook",
+    line: "빈 세로 나눗셈 틀의 칸 · 줄 간격이 손글씨에 맞는다",
+    prep: "초4 · 초6 1-3 의 세로 나눗셈 틀 7장이 든 교재를 출력",
+    how: "내부는 끝냈다 — `scripts/figure/test_elem_division_frame.py`(옛 spec 바이트 같음 · 나누는 수 · 나뉠 수 숫자만 · 칸이 숫자 바로 위 · 가로줄 수 · 화살표 끝 자리 · 거절) · 엔진/지면 PNG(e4 · e6 figures/engine-preview/1-3-*/f2.*). 종이에서만 볼 것: 칸 크기 · 줄 간격이 손으로 쓰기에 넉넉한지.",
+    hold: "원고 출력본으로 본다.",
+  },
   "elem-solids-marks-20261209": {
     verdict: "실물",
     sheet: "textbook",

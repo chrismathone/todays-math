@@ -37,7 +37,7 @@ describe("elem-1 longDivision", () => {
       "longDivision",
       expect.objectContaining({
         required: ["dividend", "divisor", "quotient", "steps"],
-        optional: ["highlightRemainders"],
+        optional: ["frame", "highlightRemainders"],
       }),
     );
   });

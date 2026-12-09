@@ -453,13 +453,17 @@
       ],
       "optional": [
         "align",
+        "below",
         "caption",
         "equation",
         "exchange",
         "heads",
+        "label_metrics",
+        "layout",
         "maxWidth",
         "then",
-        "title"
+        "title",
+        "width"
       ],
       "help": "수 모형. rows:[{hundreds,tens,ones}] — 키가 그뿐이면 옛 그림(문제은행) 그대로.\n\nalign:\"place\" 를 주면 자리 맞춤 그림이 된다:\n- 줄 사이 백 · 십 · 일(· 천)이 공통 열. heads:true 로 자리 머리. rows[].label(왼쪽) · note(오른쪽).\n- rows[].thousands 천 모형(정육면체, 앞면 = 백 모형). 백이 6개 이상이면 «두 줄에 5개씩».\n- rows[].new:{tens,ones,…} — 그 자리 마지막 n개는 새로 생긴 모형(옅은 채움 + 강조 테두리), 나머지는 흰 모형.\n- exchange:{from,to,label?,rows?} — 이웃 자리 바꾸기. 위로(ones→tens)는 rows 의 낱개 10개를 고리로 묶고\n  첫 줄 to 칸에 점선 모형 1개, 아래로(tens→ones)는 첫 줄의 마지막 from 모형에서 점선 상자 속 10개로 화살표.\n- title · caption(글자 또는 배열) · then:{rows,title?,caption?} — 같은 축척의 오른쪽 장면과 가운데 화살표.\n- maxWidth(160~480) — 원고 size(240 · 340 · 480)에 맞춰 칸을 줄이고, 못 담으면 던진다."
     },
@@ -519,6 +523,7 @@
         "steps"
       ],
       "optional": [
+        "frame",
         "highlightRemainders"
       ],
       "help": "세로 나눗셈. dividend/quotient 는 같은 소수 자릿수의 문자열, divisor 는 양의 정수.\n\nsteps: [{subtract, remainder}, ...]. 0.x 몫은 소수 첫째 자리부터 단계를 준다.\nhighlightRemainders: 동그라미 칠 단계 번호 배열(0부터)."
@@ -539,6 +544,7 @@
         "ranges",
         "step",
         "tick",
+        "unit",
         "width"
       ],
       "help": "Number line from min (default 0) to max. tick = minor tick step, step = numbered tick step.\n\nhops [[a,b]…] dashed arcs · blanks [v…] empty boxes · barTo · ranges [{from,to,fromIn,toIn}].\nSeveral lines on one scale (any of these keys switches to it):\nlines: [{label?, arrows:[{from,to,label?,side?:\"above\"|\"below\"}], braces?:[{from,to,label?}]}]\n  — label sits left of the line; arrows are arcs with an arrowhead and a dot at both ends,\n  braces sit above the arrows. numbers: the only tick values printed (default every step).\nmajor: long tick every major units. width: 240–480 (default 480). The server supplies label_metrics."
@@ -580,7 +586,7 @@
         "shadeColumns",
         "shadeTone"
       ],
-      "help": "Cell marks use [row, column] indices in the rendered grid, starting at 0.\n\nheaders:null omits the top row; with headers, row 0 is the header.\nshadeCells paints selected cells; shadeColumns takes zero-based column indices and paints\nthe entire columns, including headers. circleCells draws rounded rings around selected labels.\nhatchColumns adds pale diagonal strokes; mutedColumns lightens the text. The two lists\nare independent and use the same zero-based indices, including the row-head column.\nshadeTone optionally selects light, medium or dark for the marked cells and columns.\nheaderFill:false removes the default header color; headerColumn:true bolds the first body column.\ncolumnTitle (string) is centered above the data columns by default. columnTitleAlign:\"left\"\nor \"right\" aligns it to that edge of the whole table. footer centers a tapeRows-style label\nbelow the table and its arrows. rowEndLabels (one string per body row, or \"\" for no label)\nplaces text outside the right edge.\nborders:\"columns\" keeps only interior column dividers; \"grid\" is the default.\nrowRules and columnRules take [{before,style:\"single\"|\"double\"|\"thick\"}]. The index\nbefore is zero-based in the rendered grid, including headers. Only interior boundaries\nmay be specified. A rule draws in place of the default boundary, even in columns mode.\nmaxWidth (integer 240–480, default 240) allows a wider table. equalDataColumns:true gives\nthe value columns equal widths, excluding the first column when headerColumn:true.\ncolumnArrows takes [{from, to, label, dashed?, side?}], pointing rightward one or two\nzero-based columns. side is above or below (default). Two-column arrows sit farther from\nthe table than adjacent-column arrows. Arrows in the same lane may not overlap.\nrowArrows takes [{from, to, label}] with distinct zero-based rows in the rendered grid.\nIt connects the row centers on the right of the table and labels each arrow once.\ncellLines takes [{at:[row,column],lines}] to replace a cell's rendered label. It uses\nthe tapeRows label syntax: a list of lines, each a string or a list of text/math runs.\nrowHeight (24–96) sets one common height for the grid, including its header. If unset,\nthe renderer grows all rows as needed. Explicit heights must fit every label.\nThe server supplies label_metrics for typeset labels in marked tables."
+      "help": "Cell marks use [row, column] indices in the rendered grid, starting at 0.\n\n    headers:null omits the top row; with headers, row 0 is the header.\n    shadeCells paints selected cells; shadeColumns takes zero-based column indices and paints\n    the entire columns, including headers. circleCells draws rounded rings around selected labels.\n    hatchColumns adds pale diagonal strokes; mutedColumns lightens the text. The two lists\n    are independent and use the same zero-based indices, including the row-head column.\n    shadeTone optionally selects light, medium or dark for the marked cells and columns.\n    headerFill:false removes the default header color; headerColumn:true bolds the first body column.\n    columnTitle (string) is centered above the data columns by default. columnTitleAlign:\"left\"\n    or \"right\" aligns it to that edge of the whole table. footer centers a tapeRows-style label\n    below the table and its arrows. rowEndLabels (one string per body row, or \"\" for no label)\n    places text outside the right edge.\n    borders:\"columns\" keeps only interior column dividers; \"grid\" is the default.\nborders:\"ladder\" (headers:null) draws the short-division ladder of elementary textbooks:\na vertical rule after the first column and a rule under each row but the last, both only\nbeside the value columns — first column = divisors, last row = what remains (\"\" in column 0).\n    rowRules and columnRules take [{before,style:\"single\"|\"double\"|\"thick\"}]. The index\n    before is zero-based in the rendered grid, including headers. Only interior boundaries\n    may be specified. A rule draws in place of the default boundary, even in columns mode.\n    maxWidth (integer 240–480, default 240) allows a wider table. equalDataColumns:true gives\n    the value columns equal widths, excluding the first column when headerColumn:true.\n    columnArrows takes [{from, to, label, dashed?, side?}], pointing rightward one or two\n    zero-based columns. side is above or below (default). Two-column arrows sit farther from\n    the table than adjacent-column arrows. Arrows in the same lane may not overlap.\n    rowArrows takes [{from, to, label}] with distinct zero-based rows in the rendered grid.\n    It connects the row centers on the right of the table and labels each arrow once.\n    cellLines takes [{at:[row,column],lines}] to replace a cell's rendered label. It uses\n    the tapeRows label syntax: a list of lines, each a string or a list of text/math runs.\n    rowHeight (24–96) sets one common height for the grid, including its header. If unset,\n    the renderer grows all rows as needed. Explicit heights must fit every label.\n    The server supplies label_metrics for typeset labels in marked tables.\n    "
     },
     "tableStack": {
       "required": [
@@ -684,7 +690,14 @@
         "cols",
         "rows"
       ],
-      "optional": [],
+      "optional": [
+        "beside",
+        "caption",
+        "left",
+        "loose",
+        "ringRows",
+        "top"
+      ],
       "help": ""
     },
     "boxedList": {

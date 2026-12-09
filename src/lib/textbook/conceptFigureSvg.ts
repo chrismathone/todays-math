@@ -93,6 +93,8 @@ export function isSafeConceptFigureSvg(svg: string): boolean {
 }
 
 /** Called on server-generated SVG at authoring time. The stored result is shared by all formats. */
+const FIGURE_FONT_FALLBACK = "Batang, Nanum Myeongjo, NanumMyeongjo, serif";
+
 export function styleConceptFigureSvg(svg: string): string {
   const root = SVG_ROOT.exec(svg)?.[0];
   const box = root && figureSvgViewBox(root);
@@ -152,6 +154,12 @@ export function styleConceptFigureSvg(svg: string): string {
           ? "fill"
           : "color";
     return tag.replace(ATTRIBUTE, (attribute, name: string, quoted: string) => {
+      // 확정 글꼴 Batang 이 없는 기계에서 serif 대체(AppleMyungjo)가 한글 글자 사이를 벌렸다 —
+      // Batang 은 맨 앞 그대로 두고 나눔명조로 물러서게 한다(2026-12-09).
+      if (name === "font-family")
+        return /^["']\s*Batang,\s*serif\s*["']$/.test(quoted)
+          ? ` font-family="${FIGURE_FONT_FALLBACK}"`
+          : attribute;
       if (name !== "stroke" && name !== "fill" && name !== "color")
         return attribute;
       if (name === "fill" && solidFill)

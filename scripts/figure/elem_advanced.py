@@ -12,6 +12,7 @@ from collections import Counter
 from typing import Any, Mapping
 
 from elementary import (
+    _straight_dim,
     DIM_OFF,
     FIT_PAD,
     GRID,
@@ -2453,9 +2454,13 @@ def _cuboid_marked(spec: Mapping[str, Any]) -> str:
         for i in axes:
             sign = 1 if a3[i] == 0 else -1
             dirs.append((i, sign))
-        # 화면에서 두 선이 비슷한 길이로 보이게 — 깊이(y) 쪽은 투영이 k 배로 줄어든다.
+        # «두 면 사이»의 직각으로 읽히게(초5 2-5-3 집필 갈래): 깊이(y) 쪽 선은 면을 거의 가로지르게
+        # 길게, 표시는 모서리 바로 곁에 작게 — 화면에서 두 다리가 같은 길이로 보이게 깊이 쪽은 k 로 나눈다.
         base = 0.45 * min(dims3[i] for i, _ in dirs)
-        reach = {i: min(0.9 * dims3[i], base / (k if i == 1 else 1.0)) for i, _ in dirs}
+        reach = {i: 0.85 * dims3[i] if i == 1 else min(0.9 * dims3[i], max(base, 0.6 * dims3[i]))
+                 for i, _ in dirs}
+        leg_base = 0.3 * min(dims3[i] if i != 1 else dims3[i] * k for i, _ in dirs)
+        leg = {i: min(0.4 * reach[i], leg_base / (k if i == 1 else 1.0)) for i, _ in dirs}
 
         def move(p3, i, sign, t):
             q = list(p3)
@@ -2463,11 +2468,16 @@ def _cuboid_marked(spec: Mapping[str, Any]) -> str:
             return tuple(q)
 
         for i, sign in dirs:
-            parts.append(_line(view(m3), view(move(m3, i, sign, reach[i])), sw=1.15))
+            # 가려진 면(아랫면 z=0 · 뒷면 y=d · 왼쪽 옆면 x=0) 위의 선은 점선 — 앞면 뒤로 지나는 선이
+            # 실선이면 두 선이 같은 면 위의 선처럼 읽혔다(초5 2-5-3 f2 집필 갈래).
+            other = next(j for j in axes if j != i)
+            hidden = a3[other] == (d if other == 1 else 0)
+            seg = [view(m3), view(move(m3, i, sign, reach[i]))]
+            parts.append(_dashed_polyline(seg, "3.5 2.5", sw=1.15) if hidden else _line(*seg, sw=1.15))
         (i1, s1), (i2, s2) = dirs
-        c1 = move(m3, i1, s1, 0.3 * reach[i1])
-        c2 = move(c1, i2, s2, 0.3 * reach[i2])
-        c3 = move(m3, i2, s2, 0.3 * reach[i2])
+        c1 = move(m3, i1, s1, leg[i1])
+        c2 = move(c1, i2, s2, leg[i2])
+        c3 = move(m3, i2, s2, leg[i2])
         parts.append(_polyline([view(c1), view(c2), view(c3)], sw=1.0))
     return _svg((maxx - minx) + pad_l + pad_r, (maxy - miny) + pad_t + pad_b, "".join(parts))
 
@@ -3293,15 +3303,18 @@ def _net_cuboid(spec: Mapping[str, Any]) -> str:
     }
     # 여섯 면이 맞닿는 다섯 변이 **접는 선**이다(면 6장 - 1). 어느 변인지는
     # `_net_body` 가 공유 여부로 정한다 — 좌표로 짚으면 w·d·h 가 바뀔 때 어긋난다.
+    # 면 이름 · 고른 변 라벨이 있는 전개도는 «마주 보는 면 찾기»의 그림이다 — 크기별 짝 색이
+    # 그 답(가–마 · 나–라 · 다–바)을 보였다(초5 2-5-6). 그때는 모든 면을 한 색으로.
+    one = FACE_TOP if ("faceLabels" in spec or "marks" in spec) else None
     parts = [
         _net_body(
             [
                 (_rect_ring(ox, oy, ww, dd), FACE_TOP),
-                (_rect_ring(ox - dd, oy + dd, dd, hh), FACE_SIDE),
-                (_rect_ring(ox, oy + dd, ww, hh), FACE_FRONT),
-                (_rect_ring(ox + ww, oy + dd, dd, hh), FACE_SIDE),
+                (_rect_ring(ox - dd, oy + dd, dd, hh), one or FACE_SIDE),
+                (_rect_ring(ox, oy + dd, ww, hh), one or FACE_FRONT),
+                (_rect_ring(ox + ww, oy + dd, dd, hh), one or FACE_SIDE),
                 (_rect_ring(ox, oy + dd + hh, ww, dd), FACE_TOP),
-                (_rect_ring(ox, oy + dd + hh + dd, ww, hh), FACE_FRONT),
+                (_rect_ring(ox, oy + dd + hh + dd, ww, hh), one or FACE_FRONT),
             ]
         )
     ]
@@ -3348,8 +3361,6 @@ def _net_mark(rect, side: str, label: str, place: str):
     큰 호(`measured`)는 짧은 면의 두 변 라벨이 한 모퉁이에서 엇갈려 어느 변 것인지 안 읽혔다(초5 2-5-6).
     돌려주는 상자는 라벨 글자의 자리 — 겹침 검사에 쓴다.
     """
-    from figure_assets import _dim_arrow
-
     x, y, fw, fh = rect
     half = _label_w_max(label, 11) / 2
     a, b, normal = {
@@ -3366,20 +3377,8 @@ def _net_mark(rect, side: str, label: str, place: str):
             tx, ty = mx, my + ny * 10
         return (_text(tx, ty, label, size=11, weight="400"),
                 (tx - half - 1, ty - 7, tx + half + 1, ty + 7))
-    gap = 10.0
-    ox, oy = normal[0] * gap, normal[1] * gap
-    p, q = (a[0] + ox, a[1] + oy), (b[0] + ox, b[1] + oy)
-    ext = "".join(_line((e[0] + normal[0] * 2, e[1] + normal[1] * 2),
-                        (e[0] + normal[0] * (gap + 3), e[1] + normal[1] * (gap + 3)), sw=0.6) for e in (a, b))
-    # 에셋의 잉크(#333)는 지면이 currentColor 로 못 바꿔 칠판에서 검게 남았다 — 엔진 잉크로.
-    arrow = _dim_arrow(*p, *q, "").replace('"#333"', f'"{INK}"')
-    if vertical:
-        tx = p[0] + normal[0] * (half + 4)
-        ty = my
-    else:
-        tx, ty = mx, p[1] + normal[1] * 9
-    return (ext + arrow + _text(tx, ty, label, size=11, weight="400"),
-            (tx - half - 1, ty - 7, tx + half + 1, ty + 7))
+    return _straight_dim(a, b, normal, label, fs=11)
+
 
 def _net_cells(spec: Mapping[str, Any]) -> str:
     w = _num(spec["w"], "w", 0.5, 20)

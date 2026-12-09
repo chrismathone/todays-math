@@ -292,7 +292,8 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     // 177: elem-numberline-rows-20261209 — 초등 수직선 두 줄 · 칸 안 점선 · 낱개 동그라미(엔진 3차).
     // 178: elem-solids-marks-20261209 — 초등 직육면체 꼭짓점 이름 · 직각 표시 · 전개도 면 이름과 칸 배치(엔진 4차).
     // 179: textbook-three-editions-teacher-20261209 — 학생용·교사용 대응 지면.
-    expect(ITEMS.length).toBe(179);
+    // 180·181: elem-factor-figures · elem-division-frame (2026-12-09).
+    expect(ITEMS.length).toBe(181);
     expect(ITEMS).toContainEqual(
       expect.objectContaining({
         id: "concept-blank-pick-20261112",

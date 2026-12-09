@@ -83,6 +83,38 @@ export const SPECIMEN_ITEM_IDS = [
 
 export const ITEMS: PrintCheckItem[] = [
   {
+    id: "elem-factor-figures-20261209",
+    title:
+      "초등 거꾸로 나눗셈 L자 · 바둑돌 묶음 배열 · 수직선 독립 점 (초5 1-2)",
+    changed:
+      'table borders:"ladder", dotGrid 의 ringRows · loose · top · left · caption · beside, numberLine lines[].points · endDots · unit 이 생겼다. 옛 spec 의 엔진 SVG 는 바이트가 같다.',
+    look: "초5 1-2 그림 11장(e5/1-2-*/figures)을 개념서 · 칠판 · 흑백으로 A4 100% 출력한다. 제안: L자 줄이 나누는 수와 몫 사이를 가르는지, 바둑돌 회색이 흑백에서 돌로 읽히는지, 둥근 묶음 테두리와 돌이 붙어 보이지 않는지, 치수선 화살촉이 뭉개지지 않는지, 전구 자리 점이 눈금과 갈리는지 본다.",
+    lookFromSource: false,
+    evidence: [
+      "scripts/figure/elementary.py",
+      "scripts/figure/test_elem_round5.py",
+    ],
+    needs: "초5 1-2 개념 원고의 교재 출력본",
+    status: "대기",
+    changedOn: "2026-12-09",
+  },
+  {
+    id: "elem-division-frame-20261209",
+    title:
+      "초등 빈 세로 나눗셈 틀 — 몫 칸 · 빈 계산 줄 · 내려 쓰기 점선 화살표 (엔진 5차 A)",
+    changed:
+      "longDivision 에 frame(빈 틀)이 생겼다 — quotient · steps 를 null 로 두고 몫 칸 · 옅게 칠한 칸 · 빈 계산 줄 · 가로줄 · 점선 화살표만 그린다. 옛 spec 의 엔진 SVG 는 바이트가 같다.",
+    look: "초4 1-3-4~7 f2 · 초6 1-3-1~3 f2 를 개념서 · 칠판 · 흑백으로 A4 100% 출력한다. 제안: 몫 칸이 손으로 쓸 만한 크기인지, 칠한 칸이 흑백에서 보이는지, 빈 줄 간격이 손글씨 숫자에 넉넉한지, 점선 화살표가 가로줄과 겹쳐도 읽히는지 본다.",
+    lookFromSource: false,
+    evidence: [
+      "scripts/figure/elementary.py",
+      "scripts/figure/test_elem_division_frame.py",
+    ],
+    needs: "초4 · 초6 1-3 원고의 교재 출력본",
+    status: "대기",
+    changedOn: "2026-12-09",
+  },
+  {
     id: "elem-solids-marks-20261209",
     title:
       "초등 직육면체 꼭짓점 이름 · 직각 표시 · 전개도 면 이름과 칸 배치 (엔진 4차)",

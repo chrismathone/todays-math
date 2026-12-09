@@ -75,6 +75,16 @@ class CuboidMarked(unittest.TestCase):
         self.assertGreater(min(num(w, "x") for w in words), texts(svg)["ㄷ"][0])
         self.assertEqual(len(tags(svg, "polyline")), 1)
 
+    def test_right_angle_line_on_hidden_bottom_is_dashed(self):
+        # 앞면 위의 선(ㅂㄴ 방향)은 실선 하나, 아랫면 위의 선(ㅂㅅ 방향)은 앞면에 가려 점선 조각들.
+        plain = draw("cuboid", w=7, d=4, h=3, showDimensions=False)
+        marked = draw("cuboid", w=7, d=4, h=3, showDimensions=False, rightAngle={"edge": ["A", "B"]})
+        thick = [l for l in tags(marked, "line") if l.get("stroke-width") == "1.15"]
+        self.assertGreaterEqual(len(thick), 3)
+        verticals = [l for l in thick if l.get("x1") == l.get("x2")]
+        self.assertEqual(len(verticals), 1)
+        self.assertGreater(len(tags(marked, "line")), len(tags(plain, "line")) + 3)
+
     def test_depth_scale_makes_depth_shorter_than_height(self):
         svg = draw("cuboid", w=10, d=6, h=3, depthScale=0.3)
         pts = [tuple(map(float, p.split(","))) for p in tags(svg, "polygon")[1].get("points").split()]
@@ -115,6 +125,8 @@ FACES = {"top": "가", "left": "나", "front": "다", "right": "라", "bottom": 
 class NetCuboidMarks(unittest.TestCase):
     def test_face_labels_and_default_dimensions(self):
         svg = draw("netCuboid", w=9, d=2, h=7, faceLabels=FACES)
+        # 마주 보는 면 찾기의 그림 — 크기별 짝 색이 답을 보이지 않게 여섯 면 한 색.
+        self.assertEqual(len({r.get("fill") for r in tags(svg, "rect") if r.get("fill") not in ("none", "#ffffff")}), 1)
         t = [x.text for x in tags(svg, "text")]
         self.assertTrue(set(FACES.values()) <= set(t))
         self.assertTrue({"9 cm", "2 cm", "7 cm"} <= set(t))
