@@ -83,6 +83,21 @@ export const SPECIMEN_ITEM_IDS = [
 
 export const ITEMS: PrintCheckItem[] = [
   {
+    id: "textbook-three-editions-solutions-20261209",
+    title: "교재 정답과 해설 H2 별책",
+    changed:
+      "권두 빠른 정답표와 두 단 풀이 위에 서술형·그림의 전폭 풀이를 조판합니다.",
+    look: "중2-1 학생용과 별책을 A4 100% 양면과 흑백으로 출력한다. 학생용 쪽 참조를 같은 문항과 대조한다. 권두 표의 줄무늬와 세로 여백, 안쪽 17mm·바깥쪽 13mm, 보라색 정답 줄, 전폭 전환선, 수식과 그림의 재단 간격을 확인한다. 대표예제는 쪽 위치만 적혀 있고 별책에 QR이 없는지 살핀다.",
+    lookFromSource: true,
+    evidence: [
+      "docs/design/mockups/textbook-answers-hifi-20261209.html",
+      "src/__tests__/unit/textbookSolutions.integration.test.ts",
+    ],
+    status: "대기",
+    needs: "같은 실제 원고의 학생용·별책 PDF와 양면 프린터",
+    changedOn: "2026-12-09",
+  },
+  {
     id: "elem-solids-marks-20261209",
     title:
       "초등 직육면체 꼭짓점 이름 · 직각 표시 · 전개도 면 이름과 칸 배치 (엔진 4차)",

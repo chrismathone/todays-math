@@ -60,6 +60,7 @@ import {
   textbookCreateBookSchema,
   textbookCreateEditionSchema,
   textbookEditionDetailSchema,
+  textbookEditionPdfDetailSchema,
   textbookExportResponseSchema,
   textbookImportResultSchema,
   textbookImportSchema,
@@ -116,6 +117,8 @@ import {
   textbookUploadCompleteResultSchema,
   textbookUploadCompleteSchema,
   textbookVideoListSchema,
+  textbookSolutionsPreviewSchema,
+  type TextbookSolutionsPreview,
 } from "@/contracts/textbookServer.contract";
 
 const BASE = "/api/textbook";
@@ -312,6 +315,11 @@ export interface TextbookStudioApi {
   listOwnedTests(classId: string, studentId?: string): Promise<NamedChoice[]>;
   listUnitProblems(unitId: string): Promise<NamedChoice[]>;
   readPreviewMaterial(editionId: string): Promise<PreviewMaterial>;
+  readSolutionsPreview?(
+    editionId: string,
+    revision: number,
+    signal: AbortSignal,
+  ): Promise<TextbookSolutionsPreview>;
   saveConcept(input: {
     editionId: string;
     conceptKey: string;
@@ -1202,12 +1210,12 @@ export function createTextbookApi(
       );
     },
     async openEdition(editionId) {
-      return toEdition(
-        parseData(
-          textbookEditionDetailSchema,
-          await request(fetchImpl, `${BASE}/editions/${editionId}`),
-        ),
+      const detail = parseData(
+        textbookEditionPdfDetailSchema,
+        await request(fetchImpl, `${BASE}/editions/${editionId}?pdfKinds=1`),
       );
+      const { pdfKinds, ...structure } = detail;
+      return { ...toEdition(structure), pdfKinds };
     },
     async createEdition(bookId, sourceEditionId, requestId) {
       const payload = parseRequest(textbookCreateEditionSchema, {
@@ -1496,6 +1504,16 @@ export function createTextbookApi(
           `/api/problems?unitId=${encodeURIComponent(unitId)}&page=${page}&pageSize=100`,
       );
       return rows.map((row) => ({ id: row.id, label: row.problemCode }));
+    },
+    async readSolutionsPreview(editionId, revision, signal) {
+      return parseData(
+        textbookSolutionsPreviewSchema,
+        await request(
+          fetchImpl,
+          `${BASE}/editions/${editionId}/solutions-preview?revision=${revision}`,
+          { signal },
+        ),
+      );
     },
     async readPreviewMaterial(editionId) {
       const parsed = parseWhole(

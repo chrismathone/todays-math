@@ -78,6 +78,7 @@ import {
   type BookPreviewCache,
 } from "@/components/textbook/bookPreview";
 import { SectionMeasure } from "@/components/textbook/measuredPreview";
+import { SolutionsPreview } from "@/components/textbook/SolutionsPreview";
 import { buildSectionPreview } from "@/components/textbook/previewModel";
 import { simpleSectionLabels } from "@/components/textbook/simpleNavigation";
 import styles from "@/components/textbook/textbook.module.css";
@@ -1339,7 +1340,7 @@ export function TextbookStudioView({
       if (result.status === "finalized") {
         // 발행은 끝났다 — 먼저 잠그고, 판본 다시 읽기는 따로 실패할 수 있다
         setFinalizedEditionId(id);
-        setNotice("PDF가 완성되었습니다. 학생용 또는 해설을 내려받으세요.");
+        setNotice("PDF가 완성되었습니다. 필요한 지면을 내려받으세요.");
         await refreshPublished(id);
       } else setNotice("PDF를 만들지 못했습니다. 아래 항목을 확인해 주세요.");
     } catch (reason) {
@@ -1678,7 +1679,33 @@ export function TextbookStudioView({
     ) : null;
   })();
 
-  const previewPanel = draft ? (
+  const modes =
+    audience === "teacher" ? (
+      <PreviewModeButtons current={mode} onMode={setMode} />
+    ) : null;
+  const showSolutions =
+    audience === "teacher" && mode === "solutions" && edition;
+  const solutions = showSolutions ? (
+    <SolutionsPreview
+      key={`${edition.editionId}:${edition.aggregateRevision}`}
+      api={api}
+      edition={edition}
+      dirty={workDirty}
+      panelId={!simplePreview ? `${editorTabsId}-preview-panel` : undefined}
+      tabLabelledBy={
+        narrow && !simplePreview ? `${editorTabsId}-preview-tab` : undefined
+      }
+      modes={modes}
+    />
+  ) : null;
+  const downloadKinds = new Set(
+    edition?.pdfKinds ??
+      pdfJob?.artifacts?.map(({ kind }) => kind) ?? [
+        "student-pdf",
+        "answer-pdf",
+      ],
+  );
+  const sectionPreviewPanel = draft ? (
     <>
       {audience === "teacher" &&
         draft.templateKey.startsWith("auto-lesson") && (
@@ -1730,6 +1757,7 @@ export function TextbookStudioView({
   ) : (
     <p className={styles.muted}>미리볼 구획이 없습니다.</p>
   );
+  const previewPanel = solutions ?? sectionPreviewPanel;
 
   return (
     <div
@@ -2069,20 +2097,27 @@ export function TextbookStudioView({
               ) : null}
               {published ? (
                 <>
-                  <a
-                    className={styles.primary}
-                    href={`/api/textbook/editions/${edition.editionId}/pdf?kind=student`}
-                    download
-                  >
-                    학생용 PDF 내려받기
-                  </a>
-                  <a
-                    className={styles.button}
-                    href={`/api/textbook/editions/${edition.editionId}/pdf?kind=answers`}
-                    download
-                  >
-                    기존 답지 PDF 내려받기
-                  </a>
+                  {(
+                    [
+                      ["student-pdf", "student", "학생용"],
+                      ["teacher-pdf", "teacher", "교사용"],
+                      ["solutions-pdf", "solutions", "정답과 해설"],
+                      ["answer-pdf", "answers", "기존 답지"],
+                    ] as const
+                  )
+                    .filter(([kind]) => downloadKinds.has(kind))
+                    .map(([kind, view, label]) => (
+                      <a
+                        key={kind}
+                        className={
+                          view === "student" ? styles.primary : styles.button
+                        }
+                        href={`/api/textbook/editions/${edition.editionId}/pdf?kind=${view}`}
+                        download
+                      >
+                        {label} PDF 내려받기
+                      </a>
+                    ))}
                 </>
               ) : null}
             </div>
@@ -2110,35 +2145,33 @@ export function TextbookStudioView({
             </p>
           ) : null}
           {/* 교재 전체를 한 띠로 옆으로 넘겨 본다 — 구획 단추 벽 · 이전/다음 · 배율 단추를 대신한다 */}
-          <BookPreview
-            api={api}
-            edition={edition}
-            variant={previewVariant}
-            material={material}
-            materialReady={loadedMaterial?.editionId === edition.editionId}
-            labels={sectionLabels}
-            currentSectionId={draft?.sectionId ?? null}
-            seed={
-              draft
-                ? {
-                    section: draft,
-                    conceptSource,
-                    conceptRevision,
-                    dirty: workDirty,
-                  }
-                : null
-            }
-            cache={bookCache}
-            modes={
-              audience === "teacher" ? (
-                <PreviewModeButtons current={mode} onMode={setMode} />
-              ) : null
-            }
-            footer={simpleAnswerNote}
-            onVisibleSection={(sectionId) => {
-              visibleSection.current = sectionId;
-            }}
-          />
+          {solutions ?? (
+            <BookPreview
+              api={api}
+              edition={edition}
+              variant={previewVariant}
+              material={material}
+              materialReady={loadedMaterial?.editionId === edition.editionId}
+              labels={sectionLabels}
+              currentSectionId={draft?.sectionId ?? null}
+              seed={
+                draft
+                  ? {
+                      section: draft,
+                      conceptSource,
+                      conceptRevision,
+                      dirty: workDirty,
+                    }
+                  : null
+              }
+              cache={bookCache}
+              modes={modes}
+              footer={simpleAnswerNote}
+              onVisibleSection={(sectionId) => {
+                visibleSection.current = sectionId;
+              }}
+            />
+          )}
         </div>
       ) : null}
       {edition && !simplePreview ? (

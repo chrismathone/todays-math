@@ -32,6 +32,7 @@ import {
 import { exportEdition } from "@/lib/textbook/server/exportEdition";
 import { captureItems } from "@/lib/textbook/server/items";
 import { saveSection } from "@/lib/textbook/server/sections";
+import { solutionsPreview } from "@/lib/textbook/server/solutionsPreview";
 import type { TextbookDb } from "@/lib/textbook/server/sql";
 
 import {
@@ -71,10 +72,11 @@ afterAll(async () => {
 const SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80" viewBox="0 0 120 80"><path d="M10 70 L60 10 L110 70 Z" fill="none" stroke="black"/></svg>`;
 
 describe.skipIf(!run)("실제 조판기로 발행한다", () => {
-  it("예약 → 걸음 여섯 → 확정. 산출물 여덟 가지가 실제 PDF · HTML · ZIP 으로 남고, 패키지를 다시 읽을 수 있다", async () => {
+  async function verifyPublication(publicationContract: 1 | 2) {
     const deps: PublishDeps = {
       ...publishDeps(codexRenderer),
       officialOrigin: ORIGIN,
+      publicationContract,
     };
 
     const { book } = await createBook(
@@ -192,8 +194,8 @@ describe.skipIf(!run)("실제 조판기로 발행한다", () => {
       );
       throw error;
     });
-    // 학생용 조판 · 합치기, 해설 조판 · 합치기, 펼침면, 단일 HTML
-    expect(reserved.totalSteps).toBe(6);
+    const steps = publicationContract === 1 ? 6 : 8;
+    expect(reserved.totalSteps).toBe(steps);
     let job = reserved;
     for (
       let guard = 0;
@@ -205,20 +207,26 @@ describe.skipIf(!run)("실제 조판기로 발행한다", () => {
     expect(job.issues.filter((issue) => issue.severity === "error")).toEqual(
       [],
     );
-    expect(job).toMatchObject({ status: "ready", completedSteps: 6 });
+    expect(job).toMatchObject({ status: "ready", completedSteps: steps });
 
     const done = await finalizePublish(db, owner, editionId, requestId, deps);
     expect(done.status).toBe("published");
-    expect(done.artifacts.map((artifact) => artifact.kind).sort()).toEqual([
-      "answer-pdf",
-      "exchange-json",
-      "exchange-zip",
-      "mapping-csv",
-      "offline-html",
-      "spread-pdf",
-      "student-pdf",
-      "validation-json",
-    ]);
+    const companions =
+      publicationContract === 1
+        ? ["answer-pdf"]
+        : ["teacher-pdf", "solutions-pdf"];
+    expect(done.artifacts.map((artifact) => artifact.kind).sort()).toEqual(
+      [
+        ...companions,
+        "exchange-json",
+        "exchange-zip",
+        "mapping-csv",
+        "offline-html",
+        "spread-pdf",
+        "student-pdf",
+        "validation-json",
+      ].sort(),
+    );
     const bytesOf = new Map<string, Buffer>();
     for (const artifact of done.artifacts) {
       const stored = await pg.query<{ bytes: Uint8Array }>(
@@ -229,13 +237,34 @@ describe.skipIf(!run)("실제 조판기로 발행한다", () => {
       expect(sha256(bytes)).toBe(artifact.sha256);
       bytesOf.set(artifact.kind, bytes);
     }
-    for (const kind of ["student-pdf", "answer-pdf", "spread-pdf"])
+    for (const kind of ["student-pdf", ...companions, "spread-pdf"])
       expect(bytesOf.get(kind)!.subarray(0, 5).toString()).toBe("%PDF-");
     const student = done.artifacts.find((a) => a.kind === "student-pdf")!;
-    const answers = done.artifacts.find((a) => a.kind === "answer-pdf")!;
-    // 해설판은 따로 쪽을 나눈다 — 쪽 수가 학생용과 같을 까닭이 없다. 둘 다 실제 쪽이 있다
     expect(student.pageCount).toBeGreaterThan(0);
-    expect(answers.pageCount).toBeGreaterThan(0);
+    for (const kind of companions)
+      expect(
+        done.artifacts.find((artifact) => artifact.kind === kind)?.pageCount,
+      ).toBeGreaterThan(0);
+    if (publicationContract === 2) {
+      expect(
+        done.artifacts.find((artifact) => artifact.kind === "teacher-pdf")
+          ?.pageCount,
+      ).toBe(student.pageCount);
+      const published = await getEditionDetail(db, owner, editionId);
+      const view = await solutionsPreview(
+        db,
+        owner,
+        editionId,
+        published.edition.revision,
+        new AbortController().signal,
+      );
+      expect(view.pages[1]?.title).toBe("빠른 정답표");
+      expect(
+        view.pages.some((page) =>
+          page.html.includes(`/api/textbook/editions/${editionId}/assets/`),
+        ),
+      ).toBe(true);
+    }
     // 학생용 단일 HTML 에는 정답이 없다. 바깥 주소를 부르지 않는다(스크립트도 없다)
     const html = bytesOf.get("offline-html")!.toString();
     expect(html).toContain("구획 1");
@@ -285,5 +314,11 @@ describe.skipIf(!run)("실제 조판기로 발행한다", () => {
       "2027-01-01T00:00:00.000Z",
     );
     expect(exported.edition.manifestHash).toBe(done.manifestHash);
-  }, 600_000);
+  }
+
+  it.each([1, 2] as const)(
+    "계약 %s의 실제 PDF·HTML·ZIP을 발행하고 다시 읽는다",
+    verifyPublication,
+    600_000,
+  );
 });

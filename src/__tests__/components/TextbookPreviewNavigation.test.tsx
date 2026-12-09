@@ -197,6 +197,15 @@ function fixture() {
       qrTargets: [],
       conceptQrTargets: [],
     })),
+    readSolutionsPreview: vi.fn(async () => ({
+      pages: [
+        {
+          label: "",
+          title: "표지",
+          html: '<article class="tb-cover">별책 정답과 해설</article>',
+        },
+      ],
+    })),
   } as unknown as TextbookStudioApi;
   return { client, edition, sections };
 }
@@ -310,7 +319,29 @@ const where = (preview: HTMLElement) =>
   preview.querySelector("[data-book-preview-where]")!.textContent;
 
 describe("textbook preview page and section navigation", () => {
-  it("학생용으로 열고 교사용과 준비 중인 별책만 선택지에 둔다", async () => {
+  it.each([
+    ["기존", ["student-pdf", "answer-pdf"], ["학생용", "기존 답지"]],
+    [
+      "신규",
+      ["student-pdf", "teacher-pdf", "solutions-pdf"],
+      ["학생용", "교사용", "정답과 해설"],
+    ],
+  ] as const)(
+    "%s 발행본에 보관된 지면만 내려받는다",
+    async (_label, kinds, names) => {
+      const { client, edition } = fixture();
+      edition.structureSource!.edition.status = "published";
+      edition.pdfKinds = [...kinds];
+      await openPreview(client);
+      expect(
+        screen
+          .getAllByRole("link", { name: /PDF 내려받기/ })
+          .map((link) => link.textContent),
+      ).toEqual(names.map((name) => `${name} PDF 내려받기`));
+    },
+  );
+
+  it("학생용으로 열고 교사용과 정답과 해설 별책을 오간다", async () => {
     const { client } = fixture();
     const preview = await openPreview(client);
     const editions = within(preview).getByRole("group", { name: "지면 종류" });
@@ -323,18 +354,33 @@ describe("textbook preview page and section navigation", () => {
       within(editions).getByRole("button", { name: "학생용" }),
     ).toHaveAttribute("aria-pressed", "true");
     expect(
-      within(editions).getByRole("button", { name: "정답과 해설" }),
-    ).toBeDisabled();
-    expect(
       within(preview).queryByRole("button", { name: "내용 고르기" }),
     ).toBeNull();
-    fireEvent.click(within(editions).getByRole("button", { name: "교사용" }));
+    fireEvent.click(
+      within(editions).getByRole("button", { name: "정답과 해설" }),
+    );
+    const booklet = await screen.findByRole("region", {
+      name: "정답과 해설 지면",
+    });
+    expect(booklet).toHaveTextContent("별책 정답과 해설");
+    expect(client.readSolutionsPreview).toHaveBeenCalledWith(
+      editionId,
+      1,
+      expect.any(AbortSignal),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "교사용" }));
     await waitFor(() =>
-      expect(preview.querySelector(".tb-cover")).toHaveTextContent("교사용"),
+      expect(
+        screen
+          .getByRole("region", { name: "미리보기" })
+          .querySelector(".tb-cover"),
+      ).toHaveTextContent("교사용"),
     );
-    expect(preview.querySelector(".tb-cover")).not.toHaveTextContent(
-      "정답과 해설",
-    );
+    expect(
+      screen
+        .getByRole("region", { name: "미리보기" })
+        .querySelector(".tb-cover"),
+    ).not.toHaveTextContent("정답과 해설");
   });
 
   it("keeps all captured production activities in the strip without a content picker", async () => {
