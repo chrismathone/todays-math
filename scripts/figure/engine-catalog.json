@@ -570,8 +570,12 @@
       "required": [
         "items"
       ],
-      "optional": [],
-      "help": "items: [{hour, minute, second?, label?, minuteTicks?, arcs?, shadeBetweenHands?}].\n\nminuteTicks:true draws 60 tick marks and keeps the 12 hour numbers.\narcs: up to two {hand:\"hour\"|\"minute\", radius:0.1..0.70, label?, labelAngle?, labelSide?}.\nEach arc sweeps clockwise from 12 to the indicated hand. Radius is a fraction\nof the dial radius. labelAngle positions the name clockwise from 12 in degrees.\nlabelSide can be inside or outside (default) of the arc.\nshadeBetweenHands:\"light\"|\"medium\"|\"dark\" fills the smaller sector between the hands."
+      "optional": [
+        "arrow",
+        "band",
+        "bandSide"
+      ],
+      "help": "items: [{hour, minute, second?, label?, minuteTicks?, arcs?, shadeBetweenHands?, caption?, smooth?}].\n\ncaption: 1–2 lines under the clock. smooth:true moves the minute and hour hands with the seconds.\narrow:false drops the → between clocks. band: a time strip in minutes — {length, minor?, ends?:\"tick\"|\"dot\",\nmarks?:[{at, label?, side?:\"above\"|\"below\", arrow?, tall?}], shade?:{from,to}, brace?:{from,to,label?}, note?}.\nbandSide \"right\" (default, beside the clocks, width 480) or \"below\".\n\nminuteTicks:true draws 60 tick marks and keeps the 12 hour numbers.\narcs: up to two {hand:\"hour\"|\"minute\", radius:0.1..0.70, label?, labelAngle?, labelSide?}.\nEach arc sweeps clockwise from 12 to the indicated hand. Radius is a fraction\nof the dial radius. labelAngle positions the name clockwise from 12 in degrees.\nlabelSide can be inside or outside (default) of the arc.\nshadeBetweenHands:\"light\"|\"medium\"|\"dark\" fills the smaller sector between the hands."
     },
     "table": {
       "required": [

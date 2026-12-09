@@ -118,6 +118,8 @@ OPTIONAL: dict[str, frozenset[str]] = {
     "tapeRows": frozenset({"guides", "braces", "label_metrics", "width", "notes", "cellHeight", "links"}),
     "segmentLine": frozenset({"startLabel", "endLabel", "braceLabel", "label_metrics"}),
     "tableStack": frozenset({"label_metrics", "layout"}),
+    # 엔진 6차 B4 — 시간 띠 band · 띠 자리 bandSide · 시계 사이 화살표 끄기 arrow(2026-12-09, 초3 1-5-5 · 1-5-6).
+    "clocks": frozenset({"band", "bandSide", "arrow"}),
     "boxedList": frozenset({"marks"}),
     "pointGrid": frozenset({"lines", "square"}),
     "fracPie": frozenset({"start", "fill"}),
@@ -175,6 +177,7 @@ def validate_elementary(spec: Mapping[str, Any]) -> str:
         _validate_balance(spec)
     elif kind == "clocks":
         _validate_clock_annotations(spec["items"])
+        _validate_clock_band(spec)
     elif kind == "tapeRows":
         _validate_tape_rows(spec)
     elif kind == "segmentLine":
@@ -3316,6 +3319,11 @@ def _validate_clock_annotations(items: Any) -> None:
         path = f"items[{i}]"
         if not isinstance(item.get("minuteTicks", False), bool):
             raise ValueError(f"{path}.minuteTicks 는 true 또는 false 로 쓰십시오")
+        if not isinstance(item.get("smooth", False), bool):
+            raise ValueError(f"{path}.smooth 는 true 또는 false 로 쓰십시오")
+        cap = item.get("caption", [])
+        if not isinstance(cap, list) or len(cap) > 2 or not all(isinstance(c, str) and c.strip() for c in cap):
+            raise ValueError(f"{path}.caption 은 시계 아래 글 1~2줄(문자열 배열)입니다")
         if "shadeBetweenHands" in item and item["shadeBetweenHands"] not in ("light", "medium", "dark"):
             raise ValueError(f"{path}.shadeBetweenHands 를 light, medium, dark 중 하나로 쓰십시오")
         arcs = item.get("arcs", [])
@@ -3341,6 +3349,150 @@ def _validate_clock_annotations(items: Any) -> None:
             radii.add(radius)
 
 
+def _validate_clock_band(spec: Mapping[str, Any]) -> None:
+    if not isinstance(spec.get("arrow", True), bool):
+        raise ValueError("arrow 는 true 또는 false 입니다(시계 사이 → 표시)")
+    if "bandSide" in spec and spec["bandSide"] not in ("right", "below"):
+        raise ValueError('bandSide 는 "right" 또는 "below" 입니다')
+    if "band" not in spec:
+        if "bandSide" in spec:
+            raise ValueError("bandSide 는 band 와 함께 씁니다")
+        return
+    band = spec["band"]
+    if not isinstance(band, Mapping) or set(band) - {"length", "minor", "marks", "shade", "brace", "note", "ends"}:
+        raise ValueError("band 에 length 와 선택 키 minor, marks, shade, brace, note, ends 를 넣으십시오")
+    length = band.get("length")
+    if type(length) is not int or not 1 <= length <= 1440:
+        raise ValueError("band.length 는 띠 전체 길이(분) 1~1440 정수입니다")
+    minor = band.get("minor")
+    if minor is not None and (type(minor) is not int or minor <= 0 or length % minor or length // minor > 48):
+        raise ValueError("band.minor 는 length 를 나누어떨어지게 하는 작은 눈금 간격(칸 48개 이하)입니다")
+    if band.get("ends", "tick") not in ("tick", "dot"):
+        raise ValueError('band.ends 는 "tick"(기본) 또는 "dot" 입니다')
+    marks = band.get("marks", [])
+    if not isinstance(marks, list) or len(marks) > 10:
+        raise ValueError("band.marks 에 눈금 글을 최대 열 개 넣으십시오")
+    for i, mark in enumerate(marks):
+        path = f"band.marks[{i}]"
+        if not isinstance(mark, Mapping) or "at" not in mark or set(mark) - {"at", "label", "side", "arrow", "tall"}:
+            raise ValueError(f"{path} 에 at 과 선택 키 label, side, arrow, tall 을 넣으십시오")
+        if type(mark["at"]) is not int or not 0 <= mark["at"] <= length:
+            raise ValueError(f"{path}.at 은 0~{length} 정수(분)입니다")
+        if "label" in mark and not (isinstance(mark["label"], str) and mark["label"].strip()):
+            raise ValueError(f"{path}.label 은 한 줄 글입니다")
+        if mark.get("side", "below") not in ("above", "below"):
+            raise ValueError(f'{path}.side 는 "above" 또는 "below" 입니다')
+        for key in ("arrow", "tall"):
+            if not isinstance(mark.get(key, False), bool):
+                raise ValueError(f"{path}.{key} 는 true 또는 false 입니다")
+        if mark.get("arrow") and mark.get("side") != "above":
+            raise ValueError(f"{path}.arrow 는 side:\"above\" 글에만 씁니다")
+    for key in ("shade", "brace"):
+        if key in band:
+            part = band[key]
+            allowed = {"from", "to", "label"} if key == "brace" else {"from", "to"}
+            if not isinstance(part, Mapping) or set(part) - allowed or not {"from", "to"} <= set(part):
+                raise ValueError(f"band.{key} 에 from, to{' 와 선택 키 label' if key == 'brace' else ''} 을 넣으십시오")
+            if not all(type(part[k]) is int for k in ("from", "to")) or not 0 <= part["from"] < part["to"] <= length:
+                raise ValueError(f"band.{key} 는 0 ≤ from < to ≤ {length} 입니다")
+    if "note" in band and not (isinstance(band["note"], str) and band["note"].strip()):
+        raise ValueError("band.note 는 띠 아래 오른쪽 한 줄 글입니다")
+
+
+def _clock_band(band: Mapping[str, Any], x0: float, span: float, y: float) -> str:
+    """시간 띠 — 분 단위 수직선. y 는 띠 가운데 줄. 위 · 아래 자리는 `_clock_band_room` 과 같다."""
+    length = band["length"]
+
+    def xp(v: float) -> float:
+        return x0 + v / length * span
+
+    fs = 12
+    parts: list[str] = []
+    if "shade" in band:
+        a, b = xp(band["shade"]["from"]), xp(band["shade"]["to"])
+        parts.append(_rect(a, y - 6, b - a, 12, fill=_LIGHT_SHADES["medium"], stroke="none", sw=0))
+    parts.append(_seg((xp(0), y), (xp(length), y), sw=1.4))
+    marks = band.get("marks", [])
+    tall = {m["at"] for m in marks if m.get("tall")}
+    if band.get("minor"):
+        for v in range(0, length + 1, band["minor"]):
+            h = 9 if v in tall else 5
+            parts.append(_seg((xp(v), y - h), (xp(v), y + h), sw=1.2 if v in tall else 0.9))
+    for v in tall - set(range(0, length + 1, band.get("minor") or length + 1)):
+        parts.append(_seg((xp(v), y - 9), (xp(v), y + 9), sw=1.2))
+    if band.get("ends", "tick") == "dot":
+        parts.extend(f'<circle cx="{_n(xp(v))}" cy="{_n(y)}" r="3" fill="{INK}"/>' for v in (0, length))
+    elif not band.get("minor"):
+        parts.extend(_seg((xp(v), y - 6), (xp(v), y + 6), sw=1.2) for v in (0, length))
+    up = _clock_band_room(band, span)[0]
+    rows = _clock_band_rows(band, span)
+    brace_base = y - 10
+    if "brace" in band:
+        a, b = xp(band["brace"]["from"]) + 3, xp(band["brace"]["to"]) - 3
+        parts.append(_tape_brace(a, b, brace_base, -1))
+        if band["brace"].get("label"):
+            parts.append(_text((a + b) / 2, brace_base - 20, band["brace"]["label"], size=fs, weight="600"))
+    for m in marks:
+        if "label" not in m:
+            continue
+        x = xp(m["at"])
+        if m.get("side") == "above" and m.get("arrow"):
+            ty = y - up + 7
+            parts.append(_text(x, ty, m["label"], size=fs, weight="600"))
+            tip = y - (9 if m["at"] in tall else 6) - 1
+            parts.append(_seg((x, ty + 9), (x, tip - 5), sw=1.1))
+            parts.append(f'<polygon points="{_n(x - 3.2)},{_n(tip - 6)} {_n(x + 3.2)},{_n(tip - 6)} {_n(x)},{_n(tip)}" fill="{INK}"/>')
+        else:
+            above = m.get("side") == "above"
+            row = rows[id(m)]
+            parts.append(_text(x, y + (-1 if above else 1) * (19 + 15 * row), m["label"], size=fs, weight="600"))
+    if band.get("note"):
+        parts.append(_text(xp(length), y + _clock_band_room(band, span)[1] - 9, band["note"], size=fs,
+                           anchor="end", weight="400"))
+    return "".join(parts)
+
+
+def _clock_band_rows(band: Mapping[str, Any], span: float) -> dict[int, int]:
+    """같은 쪽 이웃 글이 겹치면 다음 줄로(0 · 1). 화살표 글은 따로 그린다."""
+    rows: dict[int, int] = {}
+    for side in ("above", "below"):
+        placed: list[tuple[float, float, int]] = []
+        for m in sorted((m for m in band.get("marks", []) if "label" in m and not m.get("arrow")
+                         and m.get("side", "below") == side), key=lambda m: m["at"]):
+            x = m["at"] / band["length"] * span
+            half = _label_w_max(m["label"], 12) / 2
+            row = 0
+            while any(r == row and x - half < right + 4 and x + half > left - 4 for left, right, r in placed):
+                row += 1
+            if row > 1:
+                raise ValueError("시간 띠 글이 세 줄로 겹칩니다 — 글을 줄이거나 bandSide 를 바꾸십시오")
+            placed.append((x - half, x + half, row))
+            rows[id(m)] = row
+    return rows
+
+
+def _clock_band_room(band: Mapping[str, Any], span: float = 1e9) -> tuple[float, float, float]:
+    """(위 자리, 아래 자리, 양 끝 글 반폭) — 띠 가운데 줄에서 잰다."""
+    marks = band.get("marks", [])
+    rows = _clock_band_rows(band, span)
+    extra = {side: 15.0 * max([rows[id(m)] for m in marks if id(m) in rows
+                               and m.get("side", "below") == side] or [0]) for side in ("above", "below")}
+    up = 10.0
+    if any(m.get("side") == "above" and "label" in m and not m.get("arrow") for m in marks):
+        up = 27.0 + extra["above"]
+    if "brace" in band:
+        up = max(up, 21.0 + (16 if band["brace"].get("label") else 0))
+    if any(m.get("arrow") for m in marks):
+        up += 30.0
+    down = 10.0
+    if any(m.get("side", "below") == "below" and "label" in m for m in marks):
+        down = 27.0 + extra["below"]
+    if band.get("note"):
+        down += 18.0
+    half = max([_label_w_max(m["label"], 12) / 2 for m in marks if "label" in m] or [0])
+    return up, down, half
+
+
 def _clock_face(
     cx: float, cy: float, r: float, hour: int, minute: int, second: int | None,
     annotations: Mapping[str, Any],
@@ -3356,6 +3508,10 @@ def _clock_face(
         parts.append(f'<circle cx="{_n(cx)}" cy="{_n(cy)}" r="{_n(r + 4)}" fill="none" '
                      f'stroke="#7a9e86" stroke-width="5"/>')
     h_angle, m_angle = 30 * (hour % 12) + 0.5 * minute, 6 * minute
+    if annotations.get("smooth") and second:
+        # 초에 따라 분침 · 시침도 움직인다(초3 1-5-4 f1 — 2시 0분 38초의 분침은 한 칸의 38/60).
+        h_angle += second / 120
+        m_angle += second / 10
     reach = r - (26 if enhanced else 20)
 
     def at(angle: float, radius: float) -> tuple[float, float]:
@@ -3412,7 +3568,9 @@ def _clock_face(
     parts.append(hand(h_angle, reach * 0.64, 2.4, INK))
     parts.append(hand(m_angle, reach, 1.8, INK))
     if second is not None:
-        parts.append(hand(6 * second, reach + 1, 1.0, "#c04545"))
+        s_angle = 6 * second
+        # smooth 시계의 초침은 가장 길게 — 숫자 고리를 지나 작은 눈금까지(초3 1-5-4 f1).
+        parts.append(hand(s_angle, r - 8 if annotations.get("smooth") else reach + 1, 1.0, "#c04545"))
     parts.append(f'<circle cx="{_n(cx)}" cy="{_n(cy)}" r="2.2" fill="{INK}"/>')
     for arc in arcs:
         if arc.get("label"):
@@ -3431,7 +3589,12 @@ def _clock_face(
 
 
 def _clocks(spec: Mapping[str, Any]) -> str:
-    """items: [{hour, minute, second?, label?, minuteTicks?, arcs?, shadeBetweenHands?}].
+    """items: [{hour, minute, second?, label?, minuteTicks?, arcs?, shadeBetweenHands?, caption?, smooth?}].
+
+    caption: 1–2 lines under the clock. smooth:true moves the minute and hour hands with the seconds.
+    arrow:false drops the → between clocks. band: a time strip in minutes — {length, minor?, ends?:"tick"|"dot",
+    marks?:[{at, label?, side?:"above"|"below", arrow?, tall?}], shade?:{from,to}, brace?:{from,to,label?}, note?}.
+    bandSide "right" (default, beside the clocks, width 480) or "below".
 
     minuteTicks:true draws 60 tick marks and keeps the 12 hour numbers.
     arcs: up to two {hand:"hour"|"minute", radius:0.1..0.70, label?, labelAngle?, labelSide?}.
@@ -3445,6 +3608,8 @@ def _clocks(spec: Mapping[str, Any]) -> str:
         return _scale_dials(items)
     enhanced = any(item.get("minuteTicks") or item.get("arcs") or item.get("shadeBetweenHands") for item in items)
     r, gap, pad = (86.0 if enhanced else 42.0), 28.0, 12.0
+    if "band" in spec or not spec.get("arrow", True) or any(item.get("caption") for item in items):
+        return _clocks_band(spec, r, gap, pad)
     parts: list[str] = []
     for i, item in enumerate(items):
         cx = pad + r + 8 + i * (2 * r + gap + 16)
@@ -3469,6 +3634,51 @@ def _clocks(spec: Mapping[str, Any]) -> str:
     n = len(items)
     width = pad * 2 + n * (2 * r + 16) + (n - 1) * gap
     return _svg(width, pad + 2 * r + 36, "".join(parts))
+
+
+def _clocks_band(spec: Mapping[str, Any], r: float, gap: float, pad: float) -> str:
+    """엔진 6차 B4 — 시계 아래 글(caption) · 화살표 끄기 · 시간 띠(band) 를 쓰는 시계 줄."""
+    items = spec["items"]
+    arrow = spec.get("arrow", True)
+    lines = max(len(item.get("caption", [])) for item in items)
+    parts: list[str] = []
+    top = pad + (22 if any(item.get("label") for item in items) else 8)
+    cy = top + r
+    step = 2 * r + gap + 16
+    for i, item in enumerate(items):
+        cx = pad + r + 8 + i * step
+        if item.get("label"):
+            parts.append(_text(cx, pad + 8, item["label"], size=11, weight="600"))
+        parts.append(_clock_face(cx, cy, r, int(item["hour"]), int(item["minute"]),
+                                 None if item.get("second") is None else int(item["second"]), item))
+        for j, line in enumerate(item.get("caption", [])):
+            parts.append(_text(cx, cy + r + 16 + 17 * j, line, size=12, weight="600" if j == 0 else "400"))
+        if arrow and i + 1 < len(items):
+            parts.append(_text(cx + r + gap / 2 + 4, cy, "→", size=14))
+    n = len(items)
+    width = pad * 2 + n * (2 * r + 16) + (n - 1) * gap
+    height = cy + r + (8 + 17 * lines if lines else 4) + pad
+    band = spec.get("band")
+    if band:
+        half = _clock_band_room(band)[2]
+        if spec.get("bandSide", "right") == "right":
+            x0 = width + 6 + half
+            span = TABLE_WIDE_VIEWBOX_MAX - pad - half - x0
+            if span < 120:
+                raise ValueError("시계 오른쪽에 시간 띠 자리가 모자랍니다 — bandSide:\"below\" 를 쓰십시오")
+            up, down, _ = _clock_band_room(band, span)
+            y = max(cy, pad + up)
+            parts.append(_clock_band(band, x0, span, y))
+            width = TABLE_WIDE_VIEWBOX_MAX
+            height = max(height, y + down + pad)
+        else:
+            x0 = pad + 8 + half
+            span = width - pad - 8 - half - x0
+            up, down, _ = _clock_band_room(band, span)
+            y = height + up
+            parts.append(_clock_band(band, x0, span, y))
+            height = y + down + pad
+    return _svg(width, height, "".join(parts))
 
 
 def _scale_dials(items: list) -> str:
