@@ -438,7 +438,6 @@ export function SectionEditor({
   draft,
   editionId,
   audience,
-  mode,
   locked,
   conflictMessage,
   serverText,
@@ -483,7 +482,6 @@ export function SectionEditor({
   draft: SectionDetail;
   editionId: string;
   audience: Audience;
-  mode: PreviewMode;
   locked: boolean;
   conflictMessage: string | null;
   serverText: string | null;
@@ -541,7 +539,6 @@ export function SectionEditor({
   lectureLink?: ReactNode;
 }) {
   const order = orderBlankPicks(draft.picks);
-  const placement = answerPlacement(audience, mode);
   const mirrorsOk = draft.portraits.every((portrait) =>
     portraitMirrorAllowed(portrait.side, portrait.mirror),
   );
@@ -1038,7 +1035,7 @@ export function SectionEditor({
             </select>
           </label>
         ))}
-        {placement === "manuscript" ? (
+        {audience === "teacher" ? (
           <>
             <label className={styles.field}>
               <span>구획 정답 메모</span>
@@ -2517,7 +2514,6 @@ export function PreviewModeButtons({
 }) {
   return (
     <div className={styles.row} role="group" aria-label="지면 종류">
-      <ModeButton current={current} mode="draft" label="초안" onMode={onMode} />
       <ModeButton
         current={current}
         mode="student"
@@ -2530,6 +2526,16 @@ export function PreviewModeButtons({
         label="교사용"
         onMode={onMode}
       />
+      <button
+        type="button"
+        className={styles.button}
+        disabled
+        title="준비 중"
+        aria-description="준비 중"
+        aria-pressed={false}
+      >
+        정답과 해설
+      </button>
     </div>
   );
 }

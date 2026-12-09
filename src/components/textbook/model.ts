@@ -26,7 +26,7 @@ export type RegisterFields = {
 };
 
 export type Audience = "teacher" | "student";
-export type PreviewMode = "draft" | "student" | "teacher";
+export type PreviewMode = "student" | "teacher" | "solutions";
 export type ZoomMode = "fit" | "wide";
 export type StudioPane = "manuscript" | "preview";
 export type SectionStatus = "draft" | "saved" | "needs-review" | "error";
@@ -286,7 +286,7 @@ export type PaperPreviewInput = {
   blocks: SectionBlock[];
   portraits: Portrait[];
   answer: string | null;
-  answerPlacement: "manuscript" | "sheet" | "hidden";
+  answerPlacement: "sheet" | "hidden";
   parityMessage: string | null;
   pageLabel: string;
 };
@@ -349,11 +349,8 @@ export function orderBlankPicks(picks: readonly BlankPick[]): OrderResult {
 export function answerPlacement(
   audience: Audience,
   mode: PreviewMode,
-): "manuscript" | "sheet" | "hidden" {
-  if (audience !== "teacher") return "hidden";
-  if (mode === "student") return "hidden";
-  if (mode === "draft") return "manuscript";
-  return "sheet";
+): "sheet" | "hidden" {
+  return audience === "teacher" && mode === "teacher" ? "sheet" : "hidden";
 }
 
 /** 학생 세션에는 모드와 무관하게 정답을 넘기지 않는다. */

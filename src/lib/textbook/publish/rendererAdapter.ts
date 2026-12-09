@@ -15,7 +15,7 @@ import type {
 } from "@/contracts/textbookExchange.contract";
 import type { TextbookIssue } from "@/contracts/textbookPrimitives.contract";
 
-export type PublishVariant = "student" | "answers";
+export type PublishVariant = "student" | "answers" | "teacher";
 
 /** 판본의 색인에 있는 자산만 읽어 준다 — 없는 id 면 던진다 */
 export type ReadEditionAsset = (assetId: string) => Promise<Uint8Array>;
@@ -69,7 +69,7 @@ export interface TextbookRenderer {
     variant: PublishVariant;
     /**
      * 같은 구획 묶음의 검증한 학생용 `carry`는 원문 쪽 참조만 제공한다.
-     * 해설판은 실제 정답·해설 분량으로 독립 조판하고 자체 QR 위치를 검증한다.
+     * 기존 답지는 독립 조판하고, 교사용은 학생용과 같은 위치인지 검증한다.
      * 서버가 걸음 줄에서 읽어 준다 — 요청 본문에서 오지 않는다.
      */
     studentCarry?: unknown;

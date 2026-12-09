@@ -45,6 +45,59 @@ afterAll(async () => {
   await db.close();
 });
 
+describe("새 발행 계약", () => {
+  it("요청의 계약 표지가 고정되고 새 PDF 두 개가 모두 있어야 발행한다", async () => {
+    const draft = await draftWithContent(db, world);
+    const plan = await reservePublish(db, draft, 2);
+    expect(
+      (
+        await rejected(
+          db.query(
+            "UPDATE textbook_request SET publication_contract=1 WHERE request_id=$1",
+            [plan.requestId],
+          ),
+        )
+      ).code,
+    ).toBe("23514");
+    await runSteps(db, draft, plan);
+    const student = ["student-pdf", plan.stepBlobs[1]!] as const;
+    const teacher = ["teacher-pdf", plan.stepBlobs[3]!] as const;
+    const solutions = ["solutions-pdf", plan.stepBlobs[5]!] as const;
+    expect(
+      (
+        await rejected(
+          finalizePublish(
+            db,
+            draft,
+            plan,
+            [],
+            [student, ["answer-pdf", plan.stepBlobs[3]!]],
+          ),
+        )
+      ).code,
+    ).toBe("23514");
+    expect(
+      (await rejected(finalizePublish(db, draft, plan, [], [student, teacher])))
+        .code,
+    ).toBe("23514");
+    expect(
+      (
+        await rejected(
+          finalizePublish(
+            db,
+            draft,
+            plan,
+            [],
+            [student, teacher, ["solutions-pdf", plan.stepBlobs[3]!]],
+          ),
+        )
+      ).code,
+    ).toBe("23514");
+    await finalizePublish(db, draft, plan, [], [student, teacher, solutions]);
+    expect(await statusOf(db, draft.editionId)).toBe("published");
+  });
+});
+
 describe("표 · RLS · 권한", () => {
   it("전용 표 20개가 생기고 그 밖의 textbook 표는 없다", async () => {
     const { rows } = await db.query<{ table_name: string }>(

@@ -30,7 +30,7 @@ export {
   TEXTBOOK_RENDERER_VERSION,
   TEXTBOOK_TEMPLATE_VERSION,
 } from "./versions";
-export type TextbookVariant = "student" | "answers";
+export type TextbookVariant = "student" | "teacher" | "answers";
 export type TextbookEditorialStage =
   | "opening"
   | "concept"
@@ -119,6 +119,7 @@ export type RenderBlock = BlockBase &
         continuation?: boolean;
         lastPart?: boolean;
         answersVisible?: boolean;
+        teacherAnswers?: true;
         memoryPhases?: readonly ("study" | "keywords" | "sentences")[];
         displayRows?: RecallDisplayRow[];
         rowHeightsMm?: Readonly<Record<string, number>>;
@@ -141,6 +142,7 @@ export type RenderBlock = BlockBase &
         qr: RenderQr | null;
         sourcePageLabel: string | null;
         answer?: string;
+        teacherAnswer?: string;
         solution?: string | null;
         /** Answer variant only: the answer stands beside the question (see answerLayout). */
         answerPlacement?: AnswerPlacement;
@@ -306,7 +308,7 @@ export function createTextbookRenderModel(
                   ...(b.semantic
                     ? {
                         semantic:
-                          variant === "student" &&
+                          variant !== "answers" &&
                           b.semantic.node?.kind === "conceptQuestions"
                             ? { ...b.semantic, node: undefined }
                             : b.semantic,
@@ -397,11 +399,16 @@ export function createTextbookRenderModel(
                         : {}),
                     }));
                   case "concept-recall": {
+                    const teacher =
+                      variant === "teacher"
+                        ? { teacherAnswers: true as const }
+                        : {};
                     const questionNode = b.semantic?.node;
                     if (questionNode?.kind === "conceptQuestions") {
                       return [
                         {
                           ...base,
+                          ...teacher,
                           kind: "recall",
                           phase: b.phase,
                           questionRows: questionNode.questions.map(
@@ -438,7 +445,7 @@ export function createTextbookRenderModel(
                         .join("\n\n") !== b.markdown;
                     if (rows && !edited) {
                       const hidden =
-                        variant === "student" && b.phase !== "study";
+                        variant !== "answers" && b.phase !== "study";
                       const safeNode = hidden
                         ? {
                             ...node!,
@@ -449,6 +456,7 @@ export function createTextbookRenderModel(
                       return [
                         {
                           ...base,
+                          ...teacher,
                           kind: "recall",
                           phase: b.phase,
                           semantic: { ...b.semantic!, node: safeNode },
@@ -458,6 +466,7 @@ export function createTextbookRenderModel(
                             rows,
                             b.phase,
                             variant === "answers",
+                            variant === "teacher",
                           ),
                           // Structured rows are validated/projected by their own format parser.
                           // TeX braces are not legacy recall delimiters.
@@ -478,6 +487,7 @@ export function createTextbookRenderModel(
                     const parts = splitRecallMarkdown(b.markdown);
                     return parts.map((markdown, i) => ({
                       ...base,
+                      ...teacher,
                       ...(edited
                         ? { semantic: { ...b.semantic!, node: undefined } }
                         : {}),
@@ -493,6 +503,7 @@ export function createTextbookRenderModel(
                       pieces: recallPieces(
                         markdown,
                         /\[\[|\{\{/.test(markdown) ? phase : "study",
+                        variant === "teacher",
                       ),
                       repetitionChecks:
                         b.phase === "study" &&
@@ -595,7 +606,9 @@ export function createTextbookRenderModel(
                                   solution: payload.solution,
                                 },
                               }
-                            : {}),
+                            : variant === "teacher"
+                              ? { teacherAnswer: payload.answer }
+                              : {}),
                       },
                     ];
                   }

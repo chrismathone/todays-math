@@ -138,6 +138,13 @@ ${TEXTBOOK_CONCEPT_FORMAT_PALETTE}
 ${TEXTBOOK_LECTURE_CSS}
 ${TEXTBOOK_CONCEPT_BOOK_CSS}
 ${TEXTBOOK_CONCEPT_FIGURE_CSS}
+.tb-cover-title:has(.tb-cover-teacher){position:relative}
+.tb-cover .tb-cover-teacher{position:absolute;top:100%;left:0;font-size:17pt!important;font-weight:700;line-height:1.15;margin:1mm 0 0!important}
+.tb-work-area:has(>.tb-teacher-answer),.tb-blank:has(>.tb-teacher-answer),.tb-problem-head:has(>.tb-teacher-answer){position:relative}
+.tb-teacher-answer{position:absolute;top:0;left:0;right:0;z-index:1;color:#8a3b12;font-weight:700;font-size:8.5pt;line-height:1.5;pointer-events:none}
+.tb-teacher-answer p{margin:0}
+.tb-blank-keyword>.tb-teacher-answer{text-align:center;top:auto;bottom:.25mm;min-width:0}
+.tb-problem-head>.tb-teacher-answer{left:auto;text-align:right;max-width:48%}
 `;
 
 export function renderPageHtml(

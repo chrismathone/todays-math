@@ -47,7 +47,7 @@ export async function pdfSource(
   sql: TextbookSql,
   actor: TextbookActor,
   editionId: string,
-  kind: "student-pdf" | "answer-pdf",
+  kind: "student-pdf" | "answer-pdf" | "teacher-pdf" | "solutions-pdf",
 ): Promise<ByteSource> {
   await requireReadableEdition(sql, actor, editionId);
   const [row] = await sql.query<{ id: string }>(

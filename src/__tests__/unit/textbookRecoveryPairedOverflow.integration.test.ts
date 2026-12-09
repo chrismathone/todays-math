@@ -825,8 +825,9 @@ describe.skipIf(!run)(
       const plan = codexRenderer.planChunks!(data.exchange);
       const manuscript = data.exchange.units.flatMap((unit) => unit.sections);
       type Row = Record<string, unknown>;
-      const rows: Record<TextbookVariant, Row[]> = { student: [], answers: [] };
-      const chunks: Record<TextbookVariant, TextbookChunkResult[]> = {
+      type ComparedVariant = "student" | "answers";
+      const rows: Record<ComparedVariant, Row[]> = { student: [], answers: [] };
+      const chunks: Record<ComparedVariant, TextbookChunkResult[]> = {
         student: [],
         answers: [],
       };
