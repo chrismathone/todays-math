@@ -648,7 +648,10 @@
         "right"
       ],
       "optional": [
-        "label_metrics"
+        "beside",
+        "caption",
+        "label_metrics",
+        "tilt"
       ],
       "help": "A level tabletop balance with two pans of equal width and height.\n\nleft and right: arrays (up to 8 objects each) of {shape:\"box\"|\"weight\", label?}.\nWeight shapes and sizes are identical across both pans. Box dimensions are\nlikewise shared by all boxes. Labels do not set a mass or tilt the beam."
     },
