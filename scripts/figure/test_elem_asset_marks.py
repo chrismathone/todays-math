@@ -29,6 +29,12 @@ class Marks(unittest.TestCase):
         self.assertIn('stroke-width="2.4"', svg)
         self.assertIn('font-size="13" text-anchor="start"', svg)
 
+    def test_label_rotate(self):
+        svg = draw(labels=[{"x": 50, "y": 40, "text": "25 cm", "rotate": -22.5}])
+        self.assertIn('<g transform="rotate(-22.5 50 40)"><text', svg)
+        with self.assertRaises(ValueError):
+            draw(labels=[{"x": 0, "y": 0, "text": "a", "rotate": 120}])
+
     def test_rejects(self):
         for kw in ({"boxes": [{"x": 0, "y": 0, "w": 10, "h": 10, "fill": "red"}]},
                    {"circles": [{"cx": 0, "cy": 0, "r": 3, "rx": 2}]},
