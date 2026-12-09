@@ -202,6 +202,7 @@ FigureSpec v2의 `segments` 객체에서 `emphasis:1`·`2`로 선분별 교재 �
 | `trapFour` | 이등변사다리꼴 = 합동인 직각삼각형 넷. 내부 점선 |
 | `namedShapes` | 이름 붙인 도형 묶음. 라벨은 항상 도형 아래, 같은 행은 같은 높이.<br>`items[].marks` 로 등변 tick·직각 기호를 켠다 — **기본은 끔** |
 | `fracBars` | 분수×자연수 막대격자. **엔진 2차**: `boxWidth`·`boxHeight`(40~464, 정사각형은 같은 값) — 칸을 붙여 금 하나로, 빈 칸은 흰색 · `split:{cells,shade?}` 고른 칸만 가운데 가로 점선(조각선)으로 반을 나누고 `lower`(기본)/`upper` 반을 더 짙게(지면에서는 채움 둘째 단계) · `labels:[{cell,label,side?}]` 칸 위(첫 줄)/아래(끝 줄) 라벨. 키가 없으면 옛 그림 그대로 |
+| `netCuboid` | 십자 배치 전개도(접는 선 점선). **엔진 4차**: `faceLabels`(top·left·front·right·bottom·back 면 안 이름) · `marks:[{face,side,label}]`(기본 치수 셋 대신 고른 변만 — 가로 변 라벨을 먼저 놓고 겹치면 세로 변 라벨이 비킨다) · 이 둘이 있으면 전개도를 크게(300×330 안) · `cells:[[열,행,라벨?]]`(정육면체만, 같은 정사각형을 모눈에 — 변으로 이어져야, 접는 선은 맞닿은 변) · `cellSize`(20~60, 기본 40 — 여러 그림이 같은 칸 크기) |
 | `barChart` | 막대그래프 |
 | `lineChart` | 꺾은선그래프 |
 | `pictograph` | 그림그래프. □ = N |
@@ -211,8 +212,8 @@ FigureSpec v2의 `segments` 객체에서 `emphasis:1`·`2`로 선분별 교재 �
 | `rotateFlip` | 돌리기·뒤집기 전후 쌍 |
 | `symmetry` | 선대칭·점대칭 |
 | `stackCubes` | 쌓기나무. voxels [x,y,z], views iso·top·front·side |
-| `cuboid` | 직육면체 겨냥도. `View` 사방투영. 숨은 모서리 셋은 점선. `showDimensions:false`는 역산 문항의 치수선·치수 글자를 숨긴다(기본 `true`, 도형·숨은 모서리는 유지) |
-| `cuboidPair` | 두 직육면체나 정육면체를 같은 사방투영 방향·축척과 앞면 바닥 높이에 놓는다. `items:[{w,d,h,caption?,dimensions?}, …]`는 왼쪽부터 두 항목이다. 앞면만 같은 옅은 색이고 숨은 모서리는 점선이다. 치수 라벨에는 단위를 붙이지 않는다. `dimensions:["w"]`는 앞면 아래 모서리만 표시한다. |
+| `cuboid` | 직육면체 겨냥도. `View` 사방투영. 숨은 모서리 셋은 점선. `showDimensions:false`는 역산 문항의 치수선·치수 글자를 숨긴다(기본 `true`, 도형·숨은 모서리는 유지)<br>**엔진 4차(2026-12-09, 초5 2-5)**: `depthScale`(0.25~0.5 — 비스듬한 깊이를 더 줄여 «세로 6 cm 가 높이 3 cm 보다 짧아 보이게») · `vertexLabels:{A…H}`(A~D 아래 앞 왼쪽부터 · E~H 위, `cuboidSurfacePath` 와 같은 약속 — 꼭짓점마다 비어 있는 쪽 고정) · `shadeFaces`(top·bottom·front·right 중 고른 면만 한 색, 아랫면은 비쳐 보이게) · `faceLabels:{top?,bottom?}`(면 높이에 맞춰 오른쪽) · `rightAngle:{edge:[P,Q]}`(모서리 가운데에서 두 면으로 짧은 선 + 3D 직각 표시). 이 키들이 없으면 옛 그림 그대로(`test_elem_solids_round4.py` GOLDEN) |
+| `cuboidPair` | 두 직육면체나 정육면체를 같은 사방투영 방향·축척과 앞면 바닥 높이에 놓는다. `items:[{w,d,h,caption?,dimensions?}, …]`는 왼쪽부터 두 항목이다. 앞면만 같은 옅은 색이고 숨은 모서리는 점선이다. 치수 라벨에는 단위를 붙이지 않는다. `dimensions:["w"]`는 앞면 아래 모서리만 표시한다.<br>**엔진 4차**: 항목 `hidden:"none"` — 가려진 모서리를 아예 안 그린 비교용(기본 `"dashed"`) |
 | `cuboidSurfacePath` | `w,d,h`는 각각 AB·BC·AE 길이다. 왼쪽 겨냥도와 오른쪽의 앞면 ABFE·오른쪽 옆면 BCGF 펼침에 같은 경로를 긋는다. `path`는 `["A","G"]` 또는 `["E","C"]`다. `vertexLabels`로 꼭짓점 문자를 바꾸고 `dimensions`로 표시할 치수만 고를 수 있다. 펼침의 BF는 실선이며, 경로가 BF를 지나는 위치는 엔진이 구한다. |
 | `prism` / `pyramid` | 각기둥·각뿔. **숨은 모서리는 점선, 면 위에** 그린다 |
 | `cylinder` / `cone` / `sphere` | 원기둥·원뿔·구. 타원은 **축에 나란**하고 `ROUND_RATIO`=**0.15**.<br>원뿔은 꼭대기→밑면 접선 + 보이는 호. 삼각형+타원 금지 |

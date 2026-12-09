@@ -444,6 +444,14 @@ export const TRIAGE: Record<string, TriageEntry> = {
     codex:
       "내부→실물: 조판 복구는 내부 관문이지만 학생용·답지·펼침면의 실제 스캔이 별도 조건이고 원장도 휴대폰을 미검으로 남겼다.",
   },
+  "elem-solids-marks-20261209": {
+    verdict: "실물",
+    sheet: "textbook",
+    line: "꼭짓점 이름 · 직각 표시 · 면 칠 · 전개도 변 라벨이 종이에서 갈린다",
+    prep: "초5 2-5 그림 8장이 든 교재를 개념서 · 칠판 · 흑백으로 출력",
+    how: "내부는 끝냈다 — `scripts/figure/test_elem_solids_round4.py`(옛 spec 바이트 같음 · 꼭짓점 이름 자리 · 위아래 면만 칠 · 직각 표시 · 깊이가 높이보다 짧음 · 가려진 모서리 없음 · 변 라벨 안 겹침 · 칸 배치 접는 선 다섯 · 거절) · `src/__tests__/unit/figureSolidsRound4.test.ts`(지면에서 엔진 면 색이 남지 않음 — 옆면 #d4c09e 포함) · 엔진/지면 PNG(e5/figures/engine-preview/2-5-* 의 *.engine.png · *.book.png · *.board.png). 종이에서만 볼 것: 작은 직각 표시와 면 칠이 흑백 인쇄에서 갈리는지.",
+    hold: "원고에 spec 이 들어간 뒤 textbook-concept-figures-20261208 과 같은 출력본으로 본다.",
+  },
   "elem-numberline-rows-20261209": {
     verdict: "실물",
     sheet: "textbook",

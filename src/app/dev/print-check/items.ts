@@ -83,6 +83,24 @@ export const SPECIMEN_ITEM_IDS = [
 
 export const ITEMS: PrintCheckItem[] = [
   {
+    id: "elem-solids-marks-20261209",
+    title:
+      "초등 직육면체 꼭짓점 이름 · 직각 표시 · 전개도 면 이름과 칸 배치 (엔진 4차)",
+    changed:
+      "cuboid 에 depthScale · vertexLabels · shadeFaces · faceLabels · rightAngle, cuboidPair 항목 hidden, netCuboid 에 faceLabels · marks · cells · cellSize 가 생겼다. 교재 저장 단계가 직육면체 옆면 색(#d4c09e)을 채움 단계로 받는다 — 전에는 칠판 · 책에 엔진의 황갈색으로 남았다. 옛 spec 의 엔진 SVG 는 바이트가 같다.",
+    look: "초5 2-5 그림 8장(엔진 미리보기 e5/figures/engine-preview/2-5-*)을 개념서 · 칠판 · 흑백으로 A4 100% 출력한다. 제안: ㄱ~ㅇ 이 꼭짓점에 붙어 읽히는지(ㄴ · ㅇ 은 면 안쪽), 직각 표시가 작아 뭉개지지 않는지, 윗면 · 아랫면 칠이 흑백에서 보이는지, 직육면체 옆면이 다른 면과 갈리는지, 2-5-6 f2 의 «2 cm» · «□ cm» 가 제 변에 이어져 보이는지, 세로 6 cm 가 높이 3 cm 보다 짧아 보이는지 본다.",
+    lookFromSource: false,
+    evidence: [
+      "scripts/figure/elem_advanced.py",
+      "scripts/figure/test_elem_solids_round4.py",
+      "src/lib/textbook/conceptFigureSvg.ts",
+      "src/__tests__/unit/figureSolidsRound4.test.ts",
+    ],
+    needs: "초5 2-5 개념 원고에 spec 이 들어간 뒤의 교재 출력본",
+    status: "대기",
+    changedOn: "2026-12-09",
+  },
+  {
     id: "elem-numberline-rows-20261209",
     title: "초등 수직선 두 줄 · 칸 안 점선 · 낱개 동그라미 (엔진 3차)",
     changed:

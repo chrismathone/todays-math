@@ -2320,7 +2320,25 @@ def _off_towards(
     return -mag
 
 
+CUBOID_MARK_KEYS = frozenset({"depthScale", "vertexLabels", "shadeFaces", "faceLabels", "rightAngle"})
+# 꼭짓점 이름 A~H — cuboidSurfacePath 와 같은 약속(A~D 아래 · E~H 위, A 앞 왼쪽부터 돈다).
+CUBOID_VERTS = ("A", "B", "C", "D", "E", "F", "G", "H")
+CUBOID_SHADE = "#efe7da"
+
+
 def _cuboid(spec: Mapping[str, Any]) -> str:
+    """Cabinet-projected cuboid: w front width, d receding depth, h height (dimensions in cm).
+
+    showDimensions (default true). Optional (any one switches to the marked layout):
+    depthScale 0.25–0.5 (default 0.5) — shorten the receding edges further.
+    vertexLabels {A…H: name} — A–D bottom (A front left, B front right, C back right, D back left),
+      E–H above them. shadeFaces subset of top/bottom/front/right — only those faces get one light
+      fill (the bottom shows through). faceLabels {top?, bottom?} — a word right of that face.
+    rightAngle {edge:[P,Q]} — from the middle of edge PQ a short line into each of its two faces and
+      a right-angle mark between them.
+    """
+    if CUBOID_MARK_KEYS & set(spec):
+        return _cuboid_marked(spec)
     from core.figure_solid import View
 
     show_dimensions = spec.get("showDimensions", True)
@@ -2351,7 +2369,109 @@ def _cuboid(spec: Mapping[str, Any]) -> str:
     return _svg((maxx - minx) + pad_l + pad_r, (maxy - miny) + pad_t + pad_b, "".join(parts))
 
 
-def _cuboid_parts(view, w, d, h, dimensions, unit, fills):
+
+def _cuboid_marked(spec: Mapping[str, Any]) -> str:
+    from core.figure_solid import View
+
+    show_dimensions = spec.get("showDimensions", True)
+    if not isinstance(show_dimensions, bool):
+        raise ValueError("showDimensions 는 참 또는 거짓이어야 합니다")
+    w = _num(spec["w"], "w", 0.5, 40)
+    d = _num(spec["d"], "d", 0.5, 40)
+    h = _num(spec["h"], "h", 0.5, 40)
+    k = _num(spec.get("depthScale", 0.5), "depthScale", 0.25, 0.5)
+    names = spec.get("vertexLabels", {})
+    if (not isinstance(names, Mapping) or set(names) - set(CUBOID_VERTS)
+            or any(not _vessel_label(v) or _label_w_max(v, 13) > 27 for v in names.values())
+            or len(set(names.values())) != len(names)):
+        raise ValueError("vertexLabels 에 A~H 의 짧고 서로 다른 꼭짓점 이름을 넣으십시오")
+    shade = spec.get("shadeFaces", None)
+    if shade is not None and (not isinstance(shade, list) or set(shade) - {"top", "bottom", "front", "right"}
+                              or len(set(shade)) != len(shade)):
+        raise ValueError("shadeFaces 에 top, bottom, front, right 중 칠할 면을 한 번씩 넣으십시오")
+    face_labels = spec.get("faceLabels", {})
+    if (not isinstance(face_labels, Mapping) or set(face_labels) - {"top", "bottom"}
+            or any(not _vessel_label(v) for v in face_labels.values())):
+        raise ValueError("faceLabels 에 top · bottom 면 옆에 쓸 한 줄 글을 넣으십시오")
+    box = {"A": (0, 0, 0), "B": (w, 0, 0), "C": (w, d, 0), "D": (0, d, 0),
+           "E": (0, 0, h), "F": (w, 0, h), "G": (w, d, h), "H": (0, d, h)}
+    right_angle = spec.get("rightAngle")
+    edge = None
+    if right_angle is not None:
+        ends = right_angle.get("edge") if isinstance(right_angle, Mapping) else None
+        if (set(right_angle) != {"edge"} or not isinstance(ends, list) or len(ends) != 2
+                or any(e not in box for e in ends)
+                or sum(a != b for a, b in zip(box[ends[0]], box[ends[1]])) != 1):
+            raise ValueError('rightAngle 은 {edge:["A","B"]} 처럼 한 모서리의 두 꼭짓점(A~H)이어야 합니다')
+        edge = ends
+
+    mx = max(w, d, h)
+    scale = SOLID_UNITS / mx
+    depth_px = k * scale * d
+    if depth_px < 24.0:
+        scale *= 24.0 / depth_px
+    probe = View(k, 45, scale, (0.0, 0.0))
+    corners0 = [probe(c) for c in box.values()]
+    minx, maxx = min(c[0] for c in corners0), max(c[0] for c in corners0)
+    miny, maxy = min(c[1] for c in corners0), max(c[1] for c in corners0)
+    label_w = max([_label_w_max(v, 13) for v in face_labels.values()] or [0])
+    pad_l, pad_t, pad_r, pad_b = _dim_pads((44.0, 22.0, 48.0, 44.0))
+    pad_r += label_w + ((26 if names else 14) if label_w else 0)
+    view = View(k, 45, scale, (pad_l - minx, pad_t - miny))
+    if shade is None:
+        fills = (FACE_FRONT, FACE_SIDE, FACE_TOP)
+        bottom_fill = None
+    else:
+        fills = tuple(CUBOID_SHADE if f in shade else "none" for f in ("front", "right", "top"))
+        bottom_fill = CUBOID_SHADE if "bottom" in shade else None
+    parts: list[str] = []
+    if bottom_fill:
+        parts.append(_poly([view(box[v]) for v in "ABCD"], bottom_fill, sw=0))
+    dimensions = ("w", "h", "d") if show_dimensions else ()
+    parts += _cuboid_parts(view, w, d, h, dimensions, "cm", fills)
+
+    pts = {v: view(c) for v, c in box.items()}
+    # 꼭짓점마다 비어 있는 쪽 — 앞 네 꼭짓점은 바깥, 안쪽 모퉁이 F 는 윗면 모서리 위,
+    # 가려진 D 는 밑면 안(점선 모서리 사이). 무게중심 쪽으로 밀면 F · D 가 면 안으로 들어갔다.
+    offsets = {"A": (-11, 9), "B": (2, 12), "C": (11, 4), "D": (10, 9),
+               "E": (-11, -6), "F": (-9, 10), "G": (11, -8), "H": (-5, -11)}
+    for v, name in names.items():
+        x, y = pts[v]
+        dx, dy = offsets[v]
+        parts.append(_text(x + dx, y + dy, name, size=13, weight="600"))
+    right_x = max(p[0] for p in pts.values()) + (26 if names else 14)
+    for face, verts in (("top", "EFGH"), ("bottom", "ABCD")):
+        if face in face_labels:
+            fy = sum(pts[v][1] for v in verts) / 4
+            parts.append(_text(right_x, fy, face_labels[face], size=13, weight="400", anchor="start"))
+    if edge:
+        a3, b3 = box[edge[0]], box[edge[1]]
+        m3 = tuple((p + q) / 2 for p, q in zip(a3, b3))
+        dims3 = (w, d, h)
+        axes = [i for i in range(3) if a3[i] == b3[i]]
+        dirs = []
+        for i in axes:
+            sign = 1 if a3[i] == 0 else -1
+            dirs.append((i, sign))
+        # 화면에서 두 선이 비슷한 길이로 보이게 — 깊이(y) 쪽은 투영이 k 배로 줄어든다.
+        base = 0.45 * min(dims3[i] for i, _ in dirs)
+        reach = {i: min(0.9 * dims3[i], base / (k if i == 1 else 1.0)) for i, _ in dirs}
+
+        def move(p3, i, sign, t):
+            q = list(p3)
+            q[i] += sign * t
+            return tuple(q)
+
+        for i, sign in dirs:
+            parts.append(_line(view(m3), view(move(m3, i, sign, reach[i])), sw=1.15))
+        (i1, s1), (i2, s2) = dirs
+        c1 = move(m3, i1, s1, 0.3 * reach[i1])
+        c2 = move(c1, i2, s2, 0.3 * reach[i2])
+        c3 = move(m3, i2, s2, 0.3 * reach[i2])
+        parts.append(_polyline([view(c1), view(c2), view(c3)], sw=1.0))
+    return _svg((maxx - minx) + pad_l + pad_r, (maxy - miny) + pad_t + pad_b, "".join(parts))
+
+def _cuboid_parts(view, w, d, h, dimensions, unit, fills, hidden=True):
     def p(x: float, y: float, z: float) -> tuple[float, float]:
         return view((x, y, z))
 
@@ -2374,7 +2494,8 @@ def _cuboid_parts(view, w, d, h, dimensions, unit, fills):
         [vi(0, 0, 0), vi(w, 0, 0), vi(w, d, 0), vi(0, d, 0)],
         [vi(0, 0, h), vi(w, 0, h), vi(w, d, h), vi(0, d, h)],
     ]
-    parts += _hidden_lines(view, verts3, faces_idx)
+    if hidden:
+        parts += _hidden_lines(view, verts3, faces_idx)
 
     if dimensions:
         avoid = _DimSpace(_seen_edges(view, _box_edges(w, d, h)))
@@ -2397,7 +2518,8 @@ def _cuboid_dimensions(spec: Mapping[str, Any], path="") -> tuple[str, ...]:
 def _cuboid_pair(spec: Mapping[str, Any]) -> str:
     """Two cabinet-projected cuboids or cubes with one scale and front baseline.
 
-    items: two {w,d,h,caption?,dimensions?} objects from left to right.
+    items: two {w,d,h,caption?,dimensions?,hidden?} objects from left to right.
+    hidden: "dashed" (default) or "none" — leave the hidden edges out (엔진 4차, 겨냥도와 견주기).
     w is the front width, d is the receding depth and h is the front height.
     Only the front faces are shaded. The engine draws hidden edges as dashed lines.
     Dimensions are bare numbers. dimensions defaults to ["w","h","d"];
@@ -2409,7 +2531,9 @@ def _cuboid_pair(spec: Mapping[str, Any]) -> str:
     selections = []
     for i, item in enumerate(items):
         path = f"items[{i}]"
-        _tape_object(item, path, {"w", "d", "h"}, {"caption", "dimensions"})
+        _tape_object(item, path, {"w", "d", "h"}, {"caption", "dimensions", "hidden"})
+        if item.get("hidden", "dashed") not in ("dashed", "none"):
+            raise ValueError(f"{path}.hidden 은 dashed(가려진 모서리 점선) 또는 none(안 그림)이어야 합니다")
         for key in ("w", "d", "h"):
             if not _vessel_in_range(item[key], 0.5, 40):
                 raise ValueError(f"{path}.{key} 는 0.5~40 사이여야 합니다")
@@ -2431,7 +2555,8 @@ def _cuboid_pair(spec: Mapping[str, Any]) -> str:
             raise ValueError(f"items[{i}] 의 모서리를 같은 축척에서 구분하기 어렵습니다")
         cx = (i + 0.5) * panel
         view = View(0.5, 45, scale, (cx - extent * scale / 2, baseline))
-        parts.extend(_cuboid_parts(view, w, d, h, dimensions, "", (FAINT, "none", "none")))
+        parts.extend(_cuboid_parts(view, w, d, h, dimensions, "", (FAINT, "none", "none"),
+                                   hidden=item.get("hidden", "dashed") == "dashed"))
         caption = item.get("caption")
         if caption:
             if _label_w_max(caption, 14) > panel - 16:
@@ -3112,7 +3237,26 @@ def _sphere(spec: Mapping[str, Any]) -> str:
     return _svg(svg_w, svg_h, "".join(parts))
 
 
+NET_FACES = ("top", "left", "front", "right", "bottom", "back")
+NET_SIDES = ("left", "right", "top", "bottom")
+
+
 def _net_cuboid(spec: Mapping[str, Any]) -> str:
+    """Cuboid net in the cross layout: [top] / [left][front][right] / [bottom] / [back].
+
+    Folds are dashed, the outline solid. A non-cube prints w (back bottom), d (top left) and
+    h (left-side left) in cm. Optional (엔진 4차):
+    faceLabels {top,left,front,right,bottom,back: text} — a name inside each face.
+    marks [{face, side:"left"|"right"|"top"|"bottom", label}] — print exactly these edge labels
+      instead of the three defaults (label may be "$\\square$ cm").
+    cells [[col,row,label?]…] with w = d = h — equal squares on a grid instead (1–12 squares, edge-
+      connected, (1,1) is top left); cellSize 20–60 (default 40).
+    """
+    if "cells" in spec:
+        return _net_cells(spec)
+    for key in ("cellSize",):
+        if key in spec:
+            raise ValueError("cellSize 는 cells 와 함께 쓰십시오")
     w = _num(spec["w"], "w", 0.5, 20)
     d = _num(spec["d"], "d", 0.5, 20)
     h = _num(spec["h"], "h", 0.5, 40)
@@ -3120,12 +3264,21 @@ def _net_cuboid(spec: Mapping[str, Any]) -> str:
     span_w = d + w + d
     span_h = d + h + d + h
     u = min(22.0, (208.0 - extra_l - extra_r) / span_w, (200.0 - extra_t - extra_b) / span_h)
+    if "faceLabels" in spec or "marks" in spec:
+        # 면 이름 · 고른 변 라벨이 들어가는 배치는 크게 — 208×200 에서는 2 cm 면이 17단위라
+        # 이름이 겨우 들고 두 변 라벨이 한 모퉁이에 몰렸다(초5 2-5-6). medium 340 폭 안.
+        u = min(30.0, (300.0 - extra_l - extra_r) / span_w, (330.0 - extra_t - extra_b) / span_h)
     ww, dd, hh = w * u, d * u, h * u
     #     [top]
     # [L][front][R]
     #     [bot]
     #     [back]
     ox, oy = extra_l + dd, extra_t
+    rects = {
+        "top": (ox, oy, ww, dd), "left": (ox - dd, oy + dd, dd, hh), "front": (ox, oy + dd, ww, hh),
+        "right": (ox + ww, oy + dd, dd, hh), "bottom": (ox, oy + dd + hh, ww, dd),
+        "back": (ox, oy + dd + hh + dd, ww, hh),
+    }
     # 여섯 면이 맞닿는 다섯 변이 **접는 선**이다(면 6장 - 1). 어느 변인지는
     # `_net_body` 가 공유 여부로 정한다 — 좌표로 짚으면 w·d·h 가 바뀔 때 어긋난다.
     parts = [
@@ -3140,8 +3293,47 @@ def _net_cuboid(spec: Mapping[str, Any]) -> str:
             ]
         )
     ]
+    labels = spec.get("faceLabels", {})
+    if not isinstance(labels, Mapping) or set(labels) - set(NET_FACES) or not all(map(_vessel_label, labels.values())):
+        raise ValueError("faceLabels 에 top·left·front·right·bottom·back 면 안에 쓸 한 줄 글을 넣으십시오")
+    for face, text in labels.items():
+        x, y, fw, fh = rects[face]
+        parts.append(_text(x + fw / 2, y + fh / 2, text, size=13, weight="400"))
+    marks = spec.get("marks")
+    if marks is not None:
+        if not isinstance(marks, list) or not 0 <= len(marks) <= 8:
+            raise ValueError("marks 에 변 라벨 0~8개를 배열로 넣으십시오")
+        placed: list[tuple[float, float, float, float]] = []
+        # 가로 변의 라벨을 먼저 놓는다 — 겹치면 세로 변 라벨이 옆으로 비켜야 둘 다 제 변 곁에 남는다
+        # (거꾸로면 가로 변 라벨이 위로 멀리 밀려 어느 변인지 흐려졌다).
+        order = sorted(range(len(marks)), key=lambda j: 0 if isinstance(marks[j], Mapping)
+                       and marks[j].get("side") in ("top", "bottom") else 1)
+        for i in order:
+            mark = marks[i]
+            if (not isinstance(mark, Mapping) or set(mark) != {"face", "side", "label"}
+                    or mark["face"] not in NET_FACES or mark["side"] not in NET_SIDES
+                    or not _vessel_label(mark["label"])):
+                raise ValueError(f"marks[{i}] 는 {{face, side: left|right|top|bottom, label}} 이어야 합니다")
+            x, y, fw, fh = rects[mark["face"]]
+            a, b, off = {
+                "left": ((x, y), (x, y + fh), 12), "right": ((x + fw, y), (x + fw, y + fh), -12),
+                "top": ((x, y), (x + fw, y), -12), "bottom": ((x, y + fh), (x + fw, y + fh), 12),
+            }[mark["side"]]
+            # 짧은 면의 두 변(가 왼쪽 · 나 위쪽)은 라벨이 한 모퉁이에 모인다. 겹치면 먼저 면 안쪽
+            # (같은 변의 반대쪽)에 두고, 그래도 겹치면 바깥으로 더 민다 — 멀리 밀면 어느 변인지 흐려진다.
+            half = _label_w_max(mark["label"], 11) / 2 + 2
+            inner_ok = (fw if mark["side"] in ("top", "bottom") else fh) >= 2 * half + 4
+            tries = [off] + ([-off] if inner_ok else []) + [off + (8 if off > 0 else -8) * k for k in range(1, 7)]
+            for off in tries:
+                svg = _length_mark(*a, *b, mark["label"], off=off, fs=11)
+                tx, ty = (float(v) for v in re.search(r'<text x="([-\d.]+)" y="([-\d.]+)"', svg).groups())
+                box = (tx - half, ty - 11, tx + half, ty + 4)
+                if not any(box[0] < q[2] and q[0] < box[2] and box[1] < q[3] and q[1] < box[3] for q in placed):
+                    break
+            placed.append(box)
+            parts.append(svg)
     # 면 안 곱셈(7×4)은 치수가 아니다. 직육면체만 변 밖에 cm.
-    if not (w == d == h):
+    elif not (w == d == h):
         back_y = oy + dd + hh + dd + hh
         parts.append(_length_mark(ox, back_y, ox + ww, back_y, f"{_n(w)} cm", off=12, fs=11))
         parts.append(_length_mark(ox, oy, ox, oy + dd, f"{_n(d)} cm", off=12, fs=11))
@@ -3152,6 +3344,51 @@ def _net_cuboid(spec: Mapping[str, Any]) -> str:
     height = extra_t + dd + hh + dd + hh + extra_b
     return _svg(width, height, "".join(parts))
 
+
+
+def _net_cells(spec: Mapping[str, Any]) -> str:
+    w = _num(spec["w"], "w", 0.5, 20)
+    if not (w == spec["d"] == spec["h"]):
+        raise ValueError("cells 는 정육면체(w = d = h)의 전개도에만 씁니다")
+    for key in ("faceLabels", "marks"):
+        if key in spec:
+            raise ValueError(f"cells 를 쓰면 {key} 대신 칸마다 라벨을 넣으십시오")
+    size = _num(spec.get("cellSize", 40), "cellSize", 20, 60)
+    raw = spec["cells"]
+    if not isinstance(raw, list) or not 1 <= len(raw) <= 12:
+        raise ValueError("cells 에 [열, 행, 라벨?] 1~12개를 배열로 넣으십시오")
+    cells: dict[tuple[int, int], str | None] = {}
+    for i, item in enumerate(raw):
+        if not isinstance(item, list) or len(item) not in (2, 3):
+            raise ValueError(f"cells[{i}] 는 [열, 행] 또는 [열, 행, 라벨] 이어야 합니다")
+        col, row = _int(item[0], f"cells[{i}] 열", 1, 12), _int(item[1], f"cells[{i}] 행", 1, 12)
+        label = item[2] if len(item) == 3 else None
+        if label is not None and not _vessel_label(label):
+            raise ValueError(f"cells[{i}] 의 라벨은 한 줄 글이어야 합니다")
+        if (col, row) in cells:
+            raise ValueError(f"cells[{i}]: ({col}, {row}) 칸이 두 번 나옵니다")
+        cells[col, row] = label
+    seen, stack = set(), [next(iter(cells))]
+    while stack:
+        c = stack.pop()
+        if c in seen:
+            continue
+        seen.add(c)
+        stack += [n for n in ((c[0] + 1, c[1]), (c[0] - 1, c[1]), (c[0], c[1] + 1), (c[0], c[1] - 1)) if n in cells]
+    if len(seen) != len(cells):
+        raise ValueError("cells 의 칸이 변으로 모두 이어져야 합니다")
+    pad = 10.0
+    c0, r0 = min(c for c, _ in cells), min(r for _, r in cells)
+    def origin(c: int, r: int) -> tuple[float, float]:
+        return pad + (c - c0) * size, pad + (r - r0) * size
+    parts = [_net_body([(_rect_ring(*origin(c, r), size, size), FACE_TOP) for c, r in cells])]
+    for (c, r), label in cells.items():
+        if label:
+            x, y = origin(c, r)
+            parts.append(_text(x + size / 2, y + size / 2, label, size=14, weight="400"))
+    cols = max(c for c, _ in cells) - c0 + 1
+    rows = max(r for _, r in cells) - r0 + 1
+    return _svg(cols * size + pad * 2, rows * size + pad * 2, "".join(parts))
 
 # 원기둥 전개도: 원은 옆면 직사각형의 긴 변(둘레)에만 접한다.
 # 짧은 변(높이)에 붙이면 접을 수 없는 그림이 된다. t 는 긴 변 위 접점 비율.
@@ -5323,7 +5560,10 @@ ADV_FIELDS: dict[str, frozenset[str]] = {
     "scatterPlot": frozenset({"points", "xMin", "xMax", "xStep", "yMin", "yMax", "yStep"}),
 }
 ADV_OPTIONAL: dict[str, frozenset[str]] = {
-    "cuboid": frozenset({"showDimensions"}),
+    # faceLabels · marks · cells · cellSize — 엔진 4차(초5 2-5 전개도).
+    "netCuboid": frozenset({"faceLabels", "marks", "cells", "cellSize"}),
+    # depthScale · vertexLabels · shadeFaces · faceLabels · rightAngle — 엔진 4차(2026-12-09, 초5 2-5).
+    "cuboid": frozenset({"showDimensions", "depthScale", "vertexLabels", "shadeFaces", "faceLabels", "rightAngle"}),
     "cuboidSurfacePath": frozenset({"dimensions", "vertexLabels"}),
     # `boxWidth`·`boxHeight`·`split`·`labels` — 엔진 2차(2026-12-09, 초6 1-1-2 f2 «3/5 ÷ 2»).
     "fracBars": frozenset({"fill", "boxWidth", "boxHeight", "split", "labels"}),
