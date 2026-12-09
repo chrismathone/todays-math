@@ -183,6 +183,7 @@ def _polyline(
 
 
 FRAC_SPLIT_FILL = "#c8c8c8"  # 반을 더 짙게 — 지면에서는 연한 채움 단계(--tb-figure-fill-*)로 바뀐다.
+FRAC_LABEL_BAND = 28.0
 FRAC_BAR_KEYS = frozenset({"boxWidth", "boxHeight", "split", "labels"})
 
 
@@ -284,7 +285,7 @@ def _frac_bars_sized(spec: Mapping[str, Any]) -> str:
             raise ValueError(f"labels[{i}].label 에 글을 넣으십시오")
         places.append((cell, side, item["label"]))
 
-    top = pad + (22.0 if any(side == "above" for _, side, _ in places) else 0.0)
+    top = pad + (FRAC_LABEL_BAND if any(side == "above" for _, side, _ in places) else 0.0)
     parts: list[str] = []
     rules: list[str] = []
     for r in range(rows):
@@ -304,7 +305,8 @@ def _frac_bars_sized(spec: Mapping[str, Any]) -> str:
     bottom = top + box_h
     for cell, side, label in places:
         cx = pad + (cell % cols + 0.5) * cw
-        y = top - 7 if side == "above" else bottom + 16
+        # 기준선을 칸에서 11 띄운다 — 분수 라벨의 아래(분모)가 윗변에 닿지 않게(칠판에서 붙어 보였다).
+        y = top - 11 if side == "above" else bottom + 16
         parts.append(_text(cx, y, label, size=13))
     if any(side == "below" for _, side, _ in places):
         bottom += 22.0
