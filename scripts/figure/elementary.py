@@ -6332,12 +6332,16 @@ def _validate_tape_rows(spec: Mapping[str, Any]) -> None:
     for i, brace in enumerate(_tape_list(spec.get("braces", []), "braces", 0, 20)):
         path = f"braces[{i}]"
         # label 은 고를 수 있다 — 묶음만 보이고 길이(몫)는 적지 않는 그림(초6 1-1-2 f1).
-        _tape_object(brace, path, {"row", "side", "from", "to"}, {"label"})
+        _tape_object(brace, path, {"row", "side", "from", "to"}, {"label", "level"})
         r, side = brace["row"], brace["side"]
         if type(r) is not int or not 0 <= r < len(rows) or side not in ("above", "below"):
             raise ValueError(f"{path} 에 행 번호 0~{len(rows) - 1} 과 side: above 또는 below 를 넣으십시오")
         _validate_tape_range(brace, totals[r], path)
-        here = spans.setdefault((r, side), [])
+        # level(엔진 6차 덤 B, 2026-12-09 — 초6 2-2-1 · 2-2-5): 같은 쪽 괄호를 띠에서 먼 단으로(0 이 띠 곁).
+        level = brace.get("level", 0)
+        if type(level) is not int or not 0 <= level <= 2:
+            raise ValueError(f"{path}.level 은 띠에서 먼 단 0~2 입니다")
+        here = spans.setdefault((r, side, level), [])
         if any(brace["from"] < b and a < brace["to"] for a, b in here):
             raise ValueError(f"{path}: 같은 행 같은 쪽의 중괄호는 범위가 겹치지 않게, 한 자리에 한 개만 넣으십시오")
         here.append((brace["from"], brace["to"]))
@@ -6439,8 +6443,9 @@ def _tape_rows(spec: Mapping[str, Any]) -> str:
     divided bar can stand apart on one line with one scale (up to 60 cells). label sits inside the
     cell; above/below sit outside it. endLabel sits right of the row. shades overlays a range
     measured from the row's left edge (gaps are not lengths).
-    braces: [{row, side:"above"|"below", from, to, label?}] in the same length units — several per
-    side if they do not overlap; label may be left out. notes: [{row, side, from, to, label}] put
+    braces: [{row, side:"above"|"below", from, to, label?, level?}] in the same length units — several per
+    side if they do not overlap; label may be left out. level 0–2 (default 0, next to the bar) stacks
+    overlapping braces farther out: braces overlap only across different levels. notes: [{row, side, from, to, label}] put
     a label over a range (from = to for one point) without a brace.
     guides: [{at,fromRow,toRow}] mark a length in the gaps between rows. Rows are zero-based.
     width: 240–480 (default 480) — match the manuscript size.
@@ -6515,11 +6520,14 @@ def _tape_rows(spec: Mapping[str, Any]) -> str:
                 spans.append((min(x0, cx - blk[0] / 2), max(x1, cx + blk[0] / 2)))
         return spans
 
-    def brace_room(r: int, side: str) -> float:
-        here = [blk for b, blk in brace_list if b["row"] == r and b["side"] == side]
+    def level_room(r: int, side: str, level: int) -> float:
+        here = [blk for b, blk in brace_list if b["row"] == r and b["side"] == side and b.get("level", 0) == level]
         if not here:
             return 0
         return 19 + max(blk[1] for blk in here) if any(blk[2] for blk in here) else 16
+
+    def brace_room(r: int, side: str) -> float:
+        return sum(level_room(r, side, level) for level in range(3))
 
     # 바깥 라벨은 띠 바로 곁에 둔다. 같은 쪽 중괄호와 가로로 겹치는 것만 중괄호 너머로 민다.
     for key, items in outside.items():
@@ -6562,7 +6570,12 @@ def _tape_rows(spec: Mapping[str, Any]) -> str:
             x1 = xpos(r, totals[r], end=True)
             mid = top + height / 2
             parts.append(_seg((left, mid), (x1, mid), sw=1.4))
-            parts.extend(_seg((px, mid - 5), (px, mid + 5), sw=1.2) for px in (left, x1))
+            # 칸 경계마다 눈금(칸이 하나면 양 끝만) — 초6 2-2-5 f1 의 0 ~ 9 눈금.
+            at, ticks = 0.0, [left]
+            for cell in row["cells"]:
+                at += cell["length"]
+                ticks.append(xpos(r, at, end=True))
+            parts.extend(_seg((px, mid - 5), (px, mid + 5), sw=1.2) for px in ticks)
             continue
         borders = []
         labels = _tape_text_block(pad + gutter / 2, top + (height - sides[r][1]) / 2, sides[r])
@@ -6665,6 +6678,7 @@ def _tape_rows(spec: Mapping[str, Any]) -> str:
             raise ValueError(f"braces 의 {r}행 {side} 라벨이나 범위가 지면을 넘습니다. 라벨의 줄 수와 범위를 확인하십시오")
         sign = -1 if side == "above" else 1
         edge = tops[r] if side == "above" else tops[r] + hts[r]
+        edge += sign * sum(level_room(r, side, k) for k in range(brace.get("level", 0)))
         parts.append(_tape_brace(x0, x1, edge + sign * 3, sign))
         if block[2]:
             label_top = edge - 18 - block[1] if side == "above" else edge + 18

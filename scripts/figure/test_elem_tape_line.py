@@ -41,3 +41,10 @@ class Line(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Ticks(unittest.TestCase):
+    def test_ticks_at_cell_bounds(self):
+        one = render(rows=[TAPE, LINE])
+        many = render(rows=[TAPE, {"line": True, "cells": [{"length": 1} for _ in range(19)] + [{"length": 1}]}])
+        self.assertEqual(many.count("<line") - one.count("<line"), 19)

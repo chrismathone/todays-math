@@ -31,6 +31,7 @@ CONTRACT = {
         'axisBreaks': 'list of {at:[x,y],axis?:"x"|"y",size?:pixels 10..24 default 14}; the printed wavy ∿ axis-break mark (물결선) ON an axis line where the axis skips values (e.g. between O and the first tick of a scatter plot whose data start far from 0). at = centre of the mark placed ON that axis line (same y as the x-axis line, same x as the y-axis line); axis = which axis it cuts, default "x"; size = its length along the axis in fixed screen pixels. The engine draws a smooth wave and blanks the axis line under it — never imitate it with short segments or curves',
         'grid': 'optional {xStep?,yStep?}. Draws pale solid vertical lines at multiples of xStep and horizontal lines at multiples of yStep in graph units, behind all ink. Supply at least one positive step; at most 60 lines per axis. Zero is skipped for the axes. Use dashed segments for reading guides.',
         'axisBraces': 'optional list of at most one {from,to,label}. Draws a brace below the x-axis through y=0 from x=from to x=to (both inside xRange, from < to). Leave space for the brace above the label.',
+        'braces': 'list of up to 8 {from:[x,y],to:[x,y],side:"above"|"below"|"left"|"right",offset?:pixels 2..60 default 6,label?:string}. A curly brace along a horizontal (above/below) or vertical (left/right) span in graph units, drawn offset pixels outside the span, with its label beyond the tip. Several braces may sit on one side at different offsets (e.g. part braces at 6, the whole at 30). Use for area models and part-whole spans; axisBraces stays for the one brace under the x-axis.',
         'rightAngles': 'list of {vertex:[x,y],points:[[x1,y1],[x2,y2]],size?:pixels 3..12 default 6}. The points indicate the two perpendicular rays from vertex in graph units. The mark follows their displayed directions and fits within the two sides. Give all three points inside the graph ranges.',
     },
     'example': {'version':'graph-1','xRange':[-4,4],'yRange':[-2,11],
@@ -72,6 +73,7 @@ FIELDS = {
     'labels': {'at', 'text', 'dx', 'dy', 'size', 'anchor', 'muted'},
     'axisBreaks': {'at', 'axis', 'size'},
     'axisBraces': {'from', 'to', 'label'},
+    'braces': {'from', 'to', 'side', 'label', 'offset'},
     'rightAngles': {'vertex', 'points', 'size'},
     'grid': {'xStep', 'yStep'},
 }
@@ -432,6 +434,41 @@ def render_graph(spec, *, frame=None):
         out.append(_tape_brace(left, right, y + 23, 1))
         out.append(txt((left + right) / 2, y + 49, label, fs=13))
     labels=items('labels')
+    # 엔진 6차 덤 B(2026-12-09, 초5 2-2-4 · 2-4-5 넓이 모형): 가로 · 세로 중괄호 여럿. 글은 라벨 길로 낸다.
+    gbraces = items('braces')
+    if len(gbraces) > 8: raise ValueError('braces 는 8개까지입니다.')
+    for brace in gbraces:
+        (ax, ay), (bx, by) = point(brace.get('from')), point(brace.get('to'))
+        side = brace.get('side')
+        horizontal = side in ('above', 'below')
+        if side not in ('above', 'below', 'left', 'right') or (ay != by if horizontal else ax != bx) \
+                or (ax == bx and ay == by):
+            raise ValueError('braces 는 가로(above · below) 또는 세로(left · right) 구간이고 두 끝이 달라야 합니다.')
+        off = num(brace.get('offset', 6))
+        if not 2 <= off <= 60: raise ValueError('braces.offset 은 2~60 픽셀입니다.')
+        (sx0, sy0), (sx1, sy1) = screen([ax, ay]), screen([bx, by])
+        sign = 1 if side in ('below', 'right') else -1
+        if horizontal:
+            x0, x1 = sorted((sx0, sx1)); y = sy0 + sign * off
+            mid, bend = (x0 + x1) / 2, min(8, (x1 - x0) / 5)
+            shelf, tip = y + sign * 5, y + sign * 11
+            d = (f'M {x0:.3f} {y:.3f} Q {x0:.3f} {shelf:.3f} {x0 + bend:.3f} {shelf:.3f} H {mid - bend:.3f} '
+                 f'Q {mid:.3f} {shelf:.3f} {mid:.3f} {tip:.3f} Q {mid:.3f} {shelf:.3f} {mid + bend:.3f} {shelf:.3f} '
+                 f'H {x1 - bend:.3f} Q {x1:.3f} {shelf:.3f} {x1:.3f} {y:.3f}')
+            lab = {'dx': 0, 'dy': sign * (off + 11) + (13 if sign > 0 else -9)}
+        else:
+            y0, y1 = sorted((sy0, sy1)); x = sx0 + sign * off
+            mid, bend = (y0 + y1) / 2, min(8, (y1 - y0) / 5)
+            shelf, tip = x + sign * 5, x + sign * 11
+            d = (f'M {x:.3f} {y0:.3f} Q {shelf:.3f} {y0:.3f} {shelf:.3f} {y0 + bend:.3f} V {mid - bend:.3f} '
+                 f'Q {shelf:.3f} {mid:.3f} {tip:.3f} {mid:.3f} Q {shelf:.3f} {mid:.3f} {shelf:.3f} {mid + bend:.3f} '
+                 f'V {y1 - bend:.3f} Q {shelf:.3f} {y1:.3f} {x:.3f} {y1:.3f}')
+            lab = {'dx': sign * (off + 15), 'dy': 4, 'anchor': 'start' if sign > 0 else 'end'}
+        out.append(f'<path d="{d}" fill="none" stroke="#111" stroke-width="1.2" stroke-linejoin="round"/>')
+        text = brace.get('label')
+        if text is not None:
+            if not isinstance(text, str) or not text.strip(): raise ValueError('braces.label 은 한 줄 글입니다.')
+            labels = labels + [{'at': [(ax + bx) / 2, (ay + by) / 2], 'text': text, 'size': 15, **lab}]
     if spec.get('axes',True):
         if frame is None:
             if ylo<=0<=yhi: labels=labels+[{'at':[xhi,0],'text':'x','dx':4,'dy':23}]

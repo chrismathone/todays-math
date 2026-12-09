@@ -20,6 +20,7 @@
       "axisBreaks": "list of {at:[x,y],axis?:\"x\"|\"y\",size?:pixels 10..24 default 14}; the printed wavy ∿ axis-break mark (물결선) ON an axis line where the axis skips values (e.g. between O and the first tick of a scatter plot whose data start far from 0). at = centre of the mark placed ON that axis line (same y as the x-axis line, same x as the y-axis line); axis = which axis it cuts, default \"x\"; size = its length along the axis in fixed screen pixels. The engine draws a smooth wave and blanks the axis line under it — never imitate it with short segments or curves",
       "grid": "optional {xStep?,yStep?}. Draws pale solid vertical lines at multiples of xStep and horizontal lines at multiples of yStep in graph units, behind all ink. Supply at least one positive step; at most 60 lines per axis. Zero is skipped for the axes. Use dashed segments for reading guides.",
       "axisBraces": "optional list of at most one {from,to,label}. Draws a brace below the x-axis through y=0 from x=from to x=to (both inside xRange, from < to). Leave space for the brace above the label.",
+      "braces": "list of up to 8 {from:[x,y],to:[x,y],side:\"above\"|\"below\"|\"left\"|\"right\",offset?:pixels 2..60 default 6,label?:string}. A curly brace along a horizontal (above/below) or vertical (left/right) span in graph units, drawn offset pixels outside the span, with its label beyond the tip. Several braces may sit on one side at different offsets (e.g. part braces at 6, the whole at 30). Use for area models and part-whole spans; axisBraces stays for the one brace under the x-axis.",
       "rightAngles": "list of {vertex:[x,y],points:[[x1,y1],[x2,y2]],size?:pixels 3..12 default 6}. The points indicate the two perpendicular rays from vertex in graph units. The mark follows their displayed directions and fits within the two sides. Give all three points inside the graph ranges."
     },
     "example": {
@@ -703,7 +704,7 @@
         "notes",
         "width"
       ],
-      "help": "Several tape bars with the same left edge and scale (rows 1–5).\n\nrows: [{label?, endLabel?, cells:[{length, label?, shade?, dashed?, gap?, above?, below?}], shades?:[{from,to,shade}]}].\nCells are contiguous unless a cell has gap (drawing units 2–40 before it) — whole bars and a\ndivided bar can stand apart on one line with one scale (up to 60 cells). label sits inside the\ncell; above/below sit outside it. endLabel sits right of the row. shades overlays a range\nmeasured from the row's left edge (gaps are not lengths).\nbraces: [{row, side:\"above\"|\"below\", from, to, label?}] in the same length units — several per\nside if they do not overlap; label may be left out. notes: [{row, side, from, to, label}] put\na label over a range (from = to for one point) without a brace.\nguides: [{at,fromRow,toRow}] mark a length in the gaps between rows. Rows are zero-based.\nwidth: 240–480 (default 480) — match the manuscript size.\nLabels are strings or arrays of lines. A line can be an array of text/math runs.\nshade is light, medium or dark. The server supplies label_metrics for typeset labels."
+      "help": "Several tape bars with the same left edge and scale (rows 1–5).\n\nrows: [{label?, endLabel?, cells:[{length, label?, shade?, dashed?, gap?, above?, below?}], shades?:[{from,to,shade}]}].\nCells are contiguous unless a cell has gap (drawing units 2–40 before it) — whole bars and a\ndivided bar can stand apart on one line with one scale (up to 60 cells). label sits inside the\ncell; above/below sit outside it. endLabel sits right of the row. shades overlays a range\nmeasured from the row's left edge (gaps are not lengths).\nbraces: [{row, side:\"above\"|\"below\", from, to, label?, level?}] in the same length units — several per\nside if they do not overlap; label may be left out. level 0–2 (default 0, next to the bar) stacks\noverlapping braces farther out: braces overlap only across different levels. notes: [{row, side, from, to, label}] put\na label over a range (from = to for one point) without a brace.\nguides: [{at,fromRow,toRow}] mark a length in the gaps between rows. Rows are zero-based.\nwidth: 240–480 (default 480) — match the manuscript size.\nLabels are strings or arrays of lines. A line can be an array of text/math runs.\nshade is light, medium or dark. The server supplies label_metrics for typeset labels."
     },
     "segmentLine": {
       "required": [
@@ -996,6 +997,7 @@
         "voxels"
       ],
       "optional": [
+        "floor",
         "panels",
         "views",
         "width"
@@ -1010,6 +1012,7 @@
       ],
       "optional": [
         "depthScale",
+        "dimensions",
         "faceLabels",
         "rightAngle",
         "shadeFaces",
@@ -1022,7 +1025,10 @@
       "required": [
         "items"
       ],
-      "optional": [],
+      "optional": [
+        "unit",
+        "width"
+      ],
       "help": "Two cabinet-projected cuboids or cubes with one scale and front baseline.\n\nitems: two {w,d,h,caption?,dimensions?,hidden?} objects from left to right.\nhidden: \"dashed\" (default) or \"none\" — leave the hidden edges out (엔진 4차, 겨냥도와 견주기).\nw is the front width, d is the receding depth and h is the front height.\nOnly the front faces are shaded. The engine draws hidden edges as dashed lines.\nDimensions are bare numbers. dimensions defaults to [\"w\",\"h\",\"d\"];\nspecify [\"w\"] to label only the front lower edge or [] to omit all dimensions."
     },
     "cuboidSurfacePath": {

@@ -3011,7 +3011,7 @@ def _stack_heights(raw: Any, where: str) -> list[tuple[int, int, int]]:
         if (x, y) in seen:
             raise ValueError(f"{where}: 같은 자리 ({x}, {y}) 가 두 번 있습니다")
         seen.add((x, y))
-        out += [(x, y, z) for z in range(_int(item[2], f"{where}[{i}][2]", 1, 6))]
+        out += [(x, y, z) for z in range(_int(item[2], f"{where}[{i}][2]", 1, 10))]  # 엔진 6차 덤 B: 6 → 10(초5 2-6-1 f1 8층)
     if len(out) > 48:
         raise ValueError(f"{where}: 쌓기나무는 48개 이하입니다")
     return out
@@ -3214,7 +3214,8 @@ def _stack_panels(spec: Mapping[str, Any]) -> str:
       {type:"layer", cols, rows, filled:[[열, 줄]]} — 층별 모양(빈 자리는 점선 칸).
       {type:"tiles", cols, rows, grid?, pieces:[{cells, fill?, hatch?}], labels?:[{at:[열, 줄], text}]}
         — 덩어리 조각(윤곽 실선 · 안쪽 금 점선). 줄 0 이 아래.
-    heights 는 [[x, y, 층수]…] — 없으면 바깥 voxels. width 240 · 340 · 480(기본 480).
+    heights 는 [[x, y, 층수]…](층수 1~10) — 없으면 바깥 voxels. width 240 · 340 · 480(기본 480).
+    floor:true 는 판들 아래 바닥선 하나.
     """
     voxels = _parse_voxels(spec)
     panels = spec["panels"]
@@ -3240,6 +3241,12 @@ def _stack_panels(spec: Mapping[str, Any]) -> str:
     base = pad + max(h for _, h, _, _ in built)
     has_cap = any(cap for *_, cap in built)
     parts, x = [], (width - total) / 2
+    # floor:true — 판들 아래 바닥선 하나(엔진 6차 덤 B, 초5 2-6-1 f1 쌓기나무 탑 넷).
+    floor = spec.get("floor", False)
+    if not isinstance(floor, bool):
+        raise ValueError("floor 는 true 또는 false 입니다")
+    if floor:
+        parts.append(_line((x - 8, base), (x + total + 8, base), sw=1.4))
     for (w, h, draw, cap), cw in zip(built, widths):
         parts.append(draw(x + (cw - w) / 2, base))
         if cap:
@@ -3372,7 +3379,9 @@ def _cuboid(spec: Mapping[str, Any]) -> str:
     # viewBox 폭 문턱(160/320)을 넘나들지 않게 오른쪽 여백을 같은 만큼 줄인다.
     pad_l, pad_t, pad_r, pad_b = _dim_pads((44.0, 22.0, 48.0, 44.0))
     view = View(0.5, 45, scale, (pad_l - minx, pad_t - miny))
-    dimensions = ("w", "h", "d") if show_dimensions else ()
+    dimensions = _cuboid_dimensions(spec) if show_dimensions else ()
+    if "dimensions" in spec and not show_dimensions:
+        raise ValueError("dimensions 는 showDimensions:false 와 함께 쓰지 않습니다")
     parts = _cuboid_parts(view, w, d, h, dimensions, "cm", (FACE_FRONT, FACE_SIDE, FACE_TOP))
     return _svg((maxx - minx) + pad_l + pad_r, (maxy - miny) + pad_t + pad_b, "".join(parts))
 
@@ -3558,7 +3567,13 @@ def _cuboid_pair(spec: Mapping[str, Any]) -> str:
             raise ValueError(f"{path}.caption 에 한 줄 문자열을 넣으십시오")
         selections.append(_cuboid_dimensions(item, f"{path}."))
 
-    width, panel, top = 480, 240, 14
+    unit = spec.get("unit", "")
+    if unit not in ("", "cm"):
+        raise ValueError('unit 은 "cm" 만 쓸 수 있습니다(없으면 수만)')
+    width = spec.get("width", 480)
+    if width not in (340, 480):
+        raise ValueError("width 는 340 또는 480(원고 size medium · wide)입니다")
+    panel, top = width / 2, 14
     projection = View(0.5, 45, 1, (0, 0))
     extents = [projection((item["w"], item["d"], item["h"])) for item in items]
     scale = min((panel - 80) / max(x for x, _ in extents),
@@ -3572,7 +3587,7 @@ def _cuboid_pair(spec: Mapping[str, Any]) -> str:
             raise ValueError(f"items[{i}] 의 모서리를 같은 축척에서 구분하기 어렵습니다")
         cx = (i + 0.5) * panel
         view = View(0.5, 45, scale, (cx - extent * scale / 2, baseline))
-        parts.extend(_cuboid_parts(view, w, d, h, dimensions, "", (FAINT, "none", "none"),
+        parts.extend(_cuboid_parts(view, w, d, h, dimensions, unit, (FAINT, "none", "none"),
                                    hidden=item.get("hidden", "dashed") == "dashed"))
         caption = item.get("caption")
         if caption:
@@ -6608,7 +6623,11 @@ ADV_OPTIONAL: dict[str, frozenset[str]] = {
     # faceLabels · marks · cells · cellSize — 엔진 4차(초5 2-5 전개도).
     "netCuboid": frozenset({"faceLabels", "marks", "cells", "cellSize"}),
     # depthScale · vertexLabels · shadeFaces · faceLabels · rightAngle — 엔진 4차(2026-12-09, 초5 2-5).
-    "cuboid": frozenset({"showDimensions", "depthScale", "vertexLabels", "shadeFaces", "faceLabels", "rightAngle"}),
+    "cuboid": frozenset({"showDimensions", "depthScale", "vertexLabels", "shadeFaces", "faceLabels", "rightAngle",
+                         # 엔진 6차 덤 B — 치수 하나만(2026-12-09, 초5 2-5-2 f2).
+                         "dimensions"}),
+    # 엔진 6차 덤 B — 치수에 단위 · 중간 폭 340(2026-12-09, 초5 2-5-2 f1).
+    "cuboidPair": frozenset({"unit", "width"}),
     "cuboidSurfacePath": frozenset({"dimensions", "vertexLabels"}),
     # `boxWidth`·`boxHeight`·`split`·`labels` — 엔진 2차(2026-12-09, 초6 1-1-2 f2 «3/5 ÷ 2»).
     # `cell` · `ranges` · `hatch` · `caption` · `brace` · `legend` · `beside` — 엔진 5차 (M) 맞닿은 모눈.
@@ -6629,7 +6648,7 @@ ADV_OPTIONAL: dict[str, frozenset[str]] = {
     "rotateFlip": frozenset({"n", "showAfter"}),
     "symmetry": frozenset({"n", "cells", "motif"}),
     # `panels` · `width` — 엔진 5차 교과서 꼴 판(2026-12-09, 초6 2-3 gen/stack_2_3.py 를 엔진으로).
-    "stackCubes": frozenset({"views", "panels", "width"}),
+    "stackCubes": frozenset({"views", "panels", "width", "floor"}),
     # connector — 칸 사이 화살표(엔진 5차 2026-12-09, 초6 2-6-2)
     "solidRow": frozenset({"heightGuides", "maxWidth", "align", "equalPanels", "connector"}),
     "netCylinder": frozenset({"pi", "layout", "view"}),
