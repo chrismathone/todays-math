@@ -869,7 +869,13 @@ def _chart_pair(spec: Mapping[str, Any]) -> str:
 
     total_w = boxes[0][0] + PAIR_GAP + boxes[1][0]
     total_h = max(b[1] for b in boxes)
-    _assert_ticks_readable(total_w)
+    if all(BAR_BOOK_KEYS & set(inner) for inner in charts):
+        # 교과서 꼴 짝은 교재 넓은 지면(480)에 실린다 — 문제은행 화면 가드(PAIR_FRAME_PX) 대신
+        # «480 으로 줄여도 글자가 92% 이상» 을 지킨다.
+        if total_w > 520:
+            raise ValueError(f"교과서 꼴 짝 그래프가 {total_w:.0f}단위로 넓습니다(520 이하) — 항목 이름을 줄이십시오")
+    else:
+        _assert_ticks_readable(total_w)
     # 아래를 맞춘다 — 두 그래프의 가로축이 같은 줄에 와야 견주기 쉽다.
     body = "".join(
         _shift_body(b, x, total_h - b_h)
@@ -889,9 +895,125 @@ def _chart_pair(spec: Mapping[str, Any]) -> str:
     return _svg_raw(total_w, total_h, "<desc>chartPair</desc>" + body)
 
 
+BAR_BOOK_KEYS = frozenset({"gridStep", "tickLabels", "valueLabels", "guide", "blankBox", "width", "cellHeight"})
+
+
+def _bar_chart_book(spec: Mapping[str, Any], values, compact: bool = False) -> str:
+    """교과서 꼴 세로 막대그래프 — 엔진 5차 (I).
+
+    옛 막대그래프는 폭 240 고정 · 막대마다 다른 색 · 막대 위 값 · 눈금 9줄 상한 · 지운 막대는 «?» 상자라
+    초4 1-5 의 «0~15 눈금선 16개 · 숫자는 0 5 10 15 에만 · 같은 색 · 값 없음» 과 «그리는 중인 그래프의
+    빈자리», 초5 2-6-2 의 «평균 점선 · 넷째 주 □» 를 못 그렸다. 새 키가 하나라도 있으면 여기로 온다:
+      yMax(필수) · gridStep(눈금선 걸음, 기본 yStep 또는 1) · tickLabels(숫자를 적을 눈금 값, 기본 전부)
+      · cellHeight(눈금 한 칸의 높이 4~16 — 짝 그래프에서 «한 칸은 종이 위 같은 높이») · width 240/340/480
+      · valueLabels(막대 위 글, 항목마다 하나 · "" 는 없음) · guide {value, label?}(가로 점선)
+      · blankBox(그 항목 자리의 빈 네모 «□» — 값은 unknown 으로).
+    unknown 항목은 «?» 상자 없이 **빈자리**(항목 이름만). 막대는 한 색, 값 숫자는 적지 않는다.
+    """
+    if _orient(spec):
+        raise ValueError("교과서 꼴 막대그래프(gridStep · tickLabels …)는 세로형만 됩니다")
+    if "yMax" not in spec:
+        raise ValueError("교과서 꼴 막대그래프는 yMax(세로 눈금 맨 위)를 적어야 합니다")
+    y_max = _num(spec["yMax"], "yMax", 1, 10000)
+    step = _num(spec.get("gridStep", spec.get("yStep", 1)), "gridStep", 0.001, 10000)
+    cells = y_max / step
+    if abs(cells - round(cells)) > 1e-6 or not 1 <= round(cells) <= 60:
+        raise ValueError("yMax 는 gridStep 의 정수배(1~60칸)여야 합니다")
+    cells = int(round(cells))
+    if any(v is not None and v > y_max + 1e-9 for _, v in values):
+        raise ValueError("막대 값이 yMax 를 넘습니다")
+    ticks = spec.get("tickLabels", [step * k for k in range(cells + 1)])
+    if not isinstance(ticks, list) or not all(
+            isinstance(t, (int, float)) and not isinstance(t, bool) and 0 <= t <= y_max + 1e-9
+            and abs(t / step - round(t / step)) < 1e-6 for t in ticks):
+        raise ValueError("tickLabels 는 0~yMax 안의 gridStep 배수 목록이어야 합니다")
+    n = len(values)
+    labels = spec.get("valueLabels", [""] * n)
+    if not isinstance(labels, list) or len(labels) != n or not all(isinstance(t, str) for t in labels):
+        raise ValueError(f"valueLabels 는 항목마다 하나씩 글자 {n}개(없으면 \"\")여야 합니다")
+    blank = spec.get("blankBox")
+    if blank is not None and (type(blank) is not int or not 0 <= blank < n or values[blank][1] is not None):
+        raise ValueError("blankBox 는 unknown 항목의 번호(0부터)여야 합니다")
+    guide = spec.get("guide")
+    if guide is not None:
+        if not isinstance(guide, Mapping) or set(guide) - {"value", "label"} or "value" not in guide:
+            raise ValueError("guide 는 {value, label?} 이어야 합니다")
+        _num(guide["value"], "guide.value", 0, y_max)
+    width = spec.get("width", 240)
+    if width not in (240, 340, 480):
+        raise ValueError("width 는 240 · 340 · 480 가운데 하나입니다")
+    cell_h = spec.get("cellHeight", max(4.0, min(14.0, 150.0 / cells)))
+    if isinstance(cell_h, bool) or not isinstance(cell_h, (int, float)) or not 4 <= cell_h <= 16:
+        raise ValueError("cellHeight 는 4~16 입니다")
+
+    fs = 13.0
+    title = str(spec.get("title", ""))
+    ylab, xlab = str(spec.get("yLabel", "")), str(spec.get("xLabel", ""))
+    tick_txt = [str(int(t)) if t == int(t) else _n(t) for t in ticks]
+    left = max([_label_w_max(t, fs) for t in tick_txt] + [0]) + 12
+    guide_w = _label_w_max(str(guide.get("label", "")), fs) + 8 if guide and guide.get("label") else 0
+    right_w = max(guide_w, _label_w_max(xlab, fs) + 8 if xlab else 0)
+    plot_h = cells * cell_h
+    # 막대 위 글이 맨 위 눈금 근처까지 오르면 그만큼 위를 비운다.
+    tall = any(t and (v or 0) >= y_max - 2 * step for t, (_, v) in zip(labels, values))
+    top = 8 + (22 if title else 0) + (22 if ylab else 6) + (12 if tall else 0)
+    item_fs = 12.0 if compact else fs
+    # 짝(chartPair) 안에서는 항목 이름을 띄어쓰기에서 두 줄로 접는다 — «과일 꼬치» 한 줄이 칸 폭을 정해
+    # 두 그래프가 넓은 지면(480)을 넘었다(초4 1-5-3 f2).
+    item_lines = [str(lab).split(" ", 1) for lab, _ in values]
+    if compact:
+        label_w = max(_label_w_max(line, item_fs) for lines in item_lines for line in lines)
+        plot_w = (label_w + 4) * n + 4
+        width = left + plot_w + right_w + 6
+    else:
+        plot_w = width - left - right_w - 8
+    slot = plot_w / n
+    # 혼자 쓰는 그래프도 이름이 칸보다 넓으면 띄어쓰기에서 접는다(«박 터뜨리기» 가 «종목» 에 붙었다).
+    item_lines = [lines if len(lines) == 1 or _label_w_max(" ".join(lines), item_fs) > slot - 6
+                  else [" ".join(lines)] for lines in item_lines]
+    bw = min(slot * 0.55, 34.0)
+    parts: list[str] = []
+    for k in range(1, cells + 1):
+        y = top + plot_h - k * cell_h
+        parts.append(_line((left, y), (left + plot_w, y), sw=0.45))
+    for t, txt in zip(ticks, tick_txt):
+        y = top + plot_h - t / step * cell_h
+        parts.append(_text(left - 6, y, txt, size=fs, anchor="end", weight="400"))
+    parts.append(_line((left, top - 4), (left, top + plot_h)))
+    parts.append(_line((left, top + plot_h), (left + plot_w, top + plot_h)))
+    for i, (lab, val) in enumerate(values):
+        cx = left + slot * (i + 0.5)
+        if val is not None and val > 0:
+            h = val / step * cell_h
+            parts.append(_rect(cx - bw / 2, top + plot_h - h, bw, h, fill=CHART[0], sw=1.05))
+        if labels[i]:
+            y = top + plot_h - (val or 0) / step * cell_h
+            parts.append(_text(cx, y - 9, labels[i], size=fs, weight="400"))
+        if i == blank:
+            parts.append(_rect(cx - 7, top + plot_h - 22, 14, 16, fill="none", sw=1.1))
+        for j, line in enumerate(item_lines[i]):
+            parts.append(_text(cx, top + plot_h + 14 + j * (item_fs + 2), line, size=item_fs, weight="400"))
+    if guide is not None:
+        gy = top + plot_h - guide["value"] / step * cell_h
+        parts.append(_dashed_polyline([(left, gy), (left + plot_w + 4, gy)], "5 3", sw=1.2))
+        if guide.get("label"):
+            parts.append(_text(left + plot_w + 8, gy, str(guide["label"]), size=fs, anchor="start", weight="400"))
+    if ylab:
+        # 세로축 이름은 축 맨 위 바로 위, 축 왼쪽 눈금 숫자 열에서 시작.
+        parts.append(_text(4.0, top - 16, ylab, size=fs, anchor="start", weight="400"))
+    if xlab:
+        parts.append(_text(left + plot_w + 8, top + plot_h + 14, xlab, size=fs, anchor="start", weight="400"))
+    if title:
+        parts.append(_text(left + plot_w / 2, 16, title, size=14))
+    extra = (item_fs + 2) * (max(len(lines) for lines in item_lines) - 1)
+    return _svg(width, top + plot_h + 28 + extra, "".join(parts))
+
+
 def _bar_chart(spec: Mapping[str, Any], compact: bool = False) -> str:
     # 「가려진 값을 받는가」는 **여기서 정하지 않는다** — `CHART_ACCEPTS_UNKNOWN` 이 정한다.
     values = _chart_values_of("barChart", spec["values"], "values")
+    if BAR_BOOK_KEYS & set(spec):
+        return _bar_chart_book(spec, values, compact=compact)
     data_max = max(v for _, v in values if v is not None)
     y_max = _num(spec.get("yMax", data_max or 1), "yMax", 1, 10000)
     # 축 규칙은 **방향보다 위**에 있다 — 사다리·9줄·yStep·인상·던짐이 한 벌뿐이다.
@@ -5603,7 +5725,10 @@ ADV_OPTIONAL: dict[str, frozenset[str]] = {
     "fracBars": frozenset({"fill", "boxWidth", "boxHeight", "split", "labels"}),
     # `yStep` — 「눈금 한 칸은 몇」 발문이 말하는 걸음. 있으면 **그대로 긋는다** (D-70).
     # `orient` — "vertical"(기본) / "horizontal". 값 축을 어느 화면 축에 눕히는가만 바꾼다.
-    "barChart": frozenset({"yMax", "yStep", "yLabel", "xLabel", "orient", "title"}),
+    # `gridStep` · `tickLabels` · `valueLabels` · `guide` · `blankBox` · `width` · `cellHeight` —
+    # 엔진 5차 (I) 교과서 꼴 막대그래프(2026-12-09, 초4 1-5 · 초5 2-6). 하나라도 있으면 `_bar_chart_book`.
+    "barChart": frozenset({"yMax", "yStep", "yLabel", "xLabel", "orient", "title",
+                           "gridStep", "tickLabels", "valueLabels", "guide", "blankBox", "width", "cellHeight"}),
     "lineChart": frozenset({"yMax", "yStep", "yLabel", "title"}),
     "stripChart": frozenset(),
     "pieChart": frozenset(),

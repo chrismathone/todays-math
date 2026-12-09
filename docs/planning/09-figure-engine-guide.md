@@ -203,7 +203,7 @@ FigureSpec v2의 `segments` 객체에서 `emphasis:1`·`2`로 선분별 교재 �
 | `namedShapes` | 이름 붙인 도형 묶음. 라벨은 항상 도형 아래, 같은 행은 같은 높이.<br>`items[].marks` 로 등변 tick·직각 기호를 켠다 — **기본은 끔** |
 | `fracBars` | 분수×자연수 막대격자. **엔진 2차**: `boxWidth`·`boxHeight`(40~464, 정사각형은 같은 값) — 칸을 붙여 금 하나로, 빈 칸은 흰색 · `split:{cells,shade?}` 고른 칸만 가운데 가로 점선(조각선)으로 반을 나누고 `lower`(기본)/`upper` 반을 더 짙게(지면에서는 채움 둘째 단계) · `labels:[{cell,label,side?}]` 칸 위(첫 줄)/아래(끝 줄) 라벨. 키가 없으면 옛 그림 그대로 |
 | `netCuboid` | 십자 배치 전개도(접는 선 점선). **엔진 4차**: `faceLabels`(top·left·front·right·bottom·back 면 안 이름) · `marks:[{face,side,label,place?}]`(기본 치수 셋 대신 고른 변만 — 바깥은 짧은 곧은 양끝 화살표 치수선, `place:"inside"` 는 면 안 변 바로 곁에 라벨만 · 겹치면 거절, 큰 호는 짧은 면 모퉁이에서 엇갈려 안 쓴다) · 이 둘이 있으면 전개도를 크게(300×330 안) · `cells:[[열,행,라벨?]]`(정육면체만, 같은 정사각형을 모눈에 — 변으로 이어져야, 접는 선은 맞닿은 변) · `cellSize`(20~60, 기본 40 — 여러 그림이 같은 칸 크기) |
-| `barChart` | 막대그래프 |
+| `barChart` | 막대그래프<br>**엔진 5차 (I) 교과서 꼴**: `gridStep` · `tickLabels` · `cellHeight`(4~16) · `width` 240/340/480 · `valueLabels` · `guide:{value,label?}` · `blankBox` 가운데 하나라도 있으면 — `yMax` 필수 · 눈금선은 gridStep 마다(60칸까지) · 숫자는 tickLabels 에만 · 막대 한 색 · 값 숫자 없음 · unknown 은 «?» 없이 빈자리 · 이름은 칸보다 넓으면 띄어쓰기에서 접음. chartPair 안 둘 다 교과서 꼴이면 같은 cellHeight 로 «한 칸 같은 높이», 폭은 520 이하 |
 | `lineChart` | 꺾은선그래프 |
 | `pictograph` | 그림그래프. □ = N |
 | `stripChart` | 띠그래프. pct 합 100 |

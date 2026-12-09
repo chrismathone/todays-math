@@ -834,8 +834,15 @@
         "values"
       ],
       "optional": [
+        "blankBox",
+        "cellHeight",
+        "gridStep",
+        "guide",
         "orient",
+        "tickLabels",
         "title",
+        "valueLabels",
+        "width",
         "xLabel",
         "yLabel",
         "yMax",
