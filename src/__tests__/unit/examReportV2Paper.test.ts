@@ -441,8 +441,13 @@ describe("성적표 v2 — 소단원이 많을 때(원장님 2026-12-09 (가) ·
         expect(plan.lines).toBeLessThanOrEqual(V2_UNIT_BARS_MAX * 1.105);
         expect(plan.dense).toBe(2);
       }
-    // 짧은 이름은 덜 묶는다.
-    expect(v2UnitBarsPlan(names(32, 13)).groupSize).toBeLessThan(
+    // 묶음 이름은 «첫» 한 줄 + «~ 끝» 한 줄 — 41자도 줄마다 한 줄로 센다.
+    expect(v2UnitBarsPlan(names(32, 41)).lines).toBeCloseTo(
+      v2UnitBarsPlan(names(32, 41)).bars * (2 + 0.4 / 3.83),
+      5,
+    );
+    // 두 줄 고정 짜임이라 이름 길이(41자까지)와 상관없이 같은 크기로 묶는다.
+    expect(v2UnitBarsPlan(names(32, 13)).groupSize).toBe(
       v2UnitBarsPlan(names(32, 41)).groupSize,
     );
   });
@@ -468,7 +473,10 @@ describe("성적표 v2 — 소단원이 많을 때(원장님 2026-12-09 (가) ·
     ]);
     const first = html.split('data-v2-page="추세"')[0];
     expect(blocks(first)).toContain("단원별 맞힌 수");
-    expect(first).toContain(`${groups[0].first} ~ ${groups[0].last}`);
+    // 묶음 이름은 두 줄 고정 짜임 — «첫 소단원» / «~ 끝 소단원».
+    expect(first).toContain(
+      `<span class="v2-rl">${groups[0].first}</span><span class="v2-rl">~ ${groups[0].last}</span>`,
+    );
     expect(first).toContain("소단원 32개를 차례대로 묶음");
     expect(first).toContain('data-v2-dense="2"');
     expect([...html.matchAll(/data-v2-unit-row/g)]).toHaveLength(32);

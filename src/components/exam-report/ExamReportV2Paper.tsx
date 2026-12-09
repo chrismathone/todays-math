@@ -116,7 +116,8 @@ function Bars({
 }: {
   title: string;
   rows: {
-    name: string;
+    /** 한 줄 글, 또는 줄 고정 짜임(묶음 이름 «첫» / «~ 끝»). */
+    name: string | readonly string[];
     right: number;
     total: number;
     classRate: number | null;
@@ -138,8 +139,21 @@ function Bars({
         {note && <small>{note}</small>}
       </h4>
       {rows.map((r) => (
-        <div className="v2-r" key={r.name}>
-          <span>{r.name}</span>
+        <div
+          className="v2-r"
+          key={typeof r.name === "string" ? r.name : r.name.join("\n")}
+        >
+          {typeof r.name === "string" ? (
+            <span>{r.name}</span>
+          ) : (
+            <span>
+              {r.name.map((line, i) => (
+                <span key={i} className="v2-rl">
+                  {line}
+                </span>
+              ))}
+            </span>
+          )}
           <div className="v2-t">
             <div
               className="v2-f"

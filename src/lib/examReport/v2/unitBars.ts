@@ -4,15 +4,18 @@ import { noteParagraphLines } from "../v2Note";
  * 성적표 v2 1쪽 «소단원별 맞힌 수» 막대의 판정 — 지면(`ExamReportV2Paper`) · 분석(`analysis.ts`) · 시험이 이 한 곳을 쓴다.
  *
  * 1쪽은 (가) «오른쪽 긴 열»(원장님 2026-12-09): 왼쪽 58mm 에 난이도 막대와 «반 안에서» 띠,
- * 오른쪽 넓은 열에 소단원 막대 — 이름 칸 79mm(9.2pt 로 약 24em · 단원표에서 가장 긴 41자 이름이 한 줄).
+ * 오른쪽 넓은 열에 소단원 막대 — 이름 칸 82mm(9.2pt 로 약 25em · 단원표에서 가장 긴 41자 이름이 한 줄).
  * 1쪽이 넘치면 소단원을 교육과정 차례로 **이어 묶어**(묶음마다 10개 이하) «첫 소단원 ~ 끝 소단원» 으로 보이고,
  * 소단원 하나하나는 뒷장 «소단원별 결과» 표에 싣는다(원장님 2026-12-09 (B) — 단원 이름을 지어내지 않는다).
  *
  * 기준 숫자는 Chromium 실측(한마디 4줄 꽉 참 · 반 평균 · 띠 켬 · 재시험 줄 없음)이다:
  * 촘촘 2단계에서 한 줄 막대 19개까지 1쪽에 들고 20개는 넘친다 → 막대 줄 수의 합(+ 막대 사이)을 19줄 몫으로 센다.
  */
-/** 이름 칸 폭(em) — 79.2mm ÷ (9.2pt = 3.2456mm). 41자 이름(실측 78.3mm = 24.1em)이 한 줄. */
-export const V2_UNIT_NAME_EM = 24.4;
+/**
+ * 이름 칸 폭(em) — 82.2mm ÷ (9.2pt = 3.2456mm) = 25.3em(막대 17mm). 41자 이름(실측 78.3mm = 24.1em)은 물론
+ * 묶음 둘째 줄 «~ » + 41자도 한 줄(2026-12-09 — 묶음 이름 두 줄 고정 짜임).
+ */
+export const V2_UNIT_NAME_EM = 25.3;
 /** 1쪽 오른쪽 열이 받는 막대 줄 수(실측 — 한 줄 막대 19개). */
 export const V2_UNIT_BARS_MAX = 19;
 /** 묶음 하나의 소단원 수 상한(원장님 2026-12-09). */
@@ -33,9 +36,16 @@ export interface V2UnitBarsPlan {
   lines: number;
 }
 
-/** 묶음의 이름 — 양 끝 소단원. 하나뿐이면 그 이름. */
-export function v2UnitGroupName(first: string, last: string, units: number) {
-  return units > 1 ? `${first} ~ ${last}` : first;
+/**
+ * 묶음의 이름 — 양 끝 소단원의 **두 줄 고정 짜임**: «첫 소단원» 한 줄 + «~ 끝 소단원» 한 줄(줄 첫머리에 ~).
+ * 각 줄은 이름 칸 한 줄 안에 든다(41자 + «~ » 까지 — 이름 칸 폭이 그 몫이다). 하나뿐이면 그 이름 한 줄.
+ */
+export function v2UnitGroupName(
+  first: string,
+  last: string,
+  units: number,
+): string[] {
+  return units > 1 ? [first, `~ ${last}`] : [first];
 }
 
 /** 차례를 지킨 채 `size` 개씩 이어 자른다. */
@@ -45,9 +55,16 @@ export function chunkInOrder<T>(rows: readonly T[], size: number): T[][] {
   return out;
 }
 
-const barLines = (names: readonly string[]) =>
-  names.reduce(
-    (sum, name) => sum + noteParagraphLines(name, V2_UNIT_NAME_EM) + GAP_LINES,
+/** 막대 이름(한 줄 글 또는 줄 고정 짜임)이 차지하는 줄 수의 합 — 막대 사이 몫 포함. */
+const barLines = (names: readonly (string | readonly string[])[]) =>
+  names.reduce<number>(
+    (sum, name) =>
+      sum +
+      (typeof name === "string" ? [name] : name).reduce(
+        (n, line) => n + noteParagraphLines(line, V2_UNIT_NAME_EM),
+        0,
+      ) +
+      GAP_LINES,
     0,
   );
 const BUDGET = V2_UNIT_BARS_MAX * (1 + GAP_LINES) + 1e-9;

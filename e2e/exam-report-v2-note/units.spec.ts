@@ -29,6 +29,24 @@ for (const c of CASES)
     if (c.grouped) {
       await expect(first.locator(".v2-sh")).toContainText("단원별 맞힌 수");
       expect(await names.count()).toBeLessThanOrEqual(19);
+      // 묶음 이름은 두 줄 고정 — «첫 소단원» 한 줄 + «~ 끝 소단원» 한 줄, 줄마다 꺾이지 않는다.
+      const shapes = await names.evaluateAll((els) =>
+        els.map((el) =>
+          [...el.querySelectorAll(".v2-rl")].map((line) => ({
+            text: line.textContent ?? "",
+            lines: Math.round(
+              line.getBoundingClientRect().height /
+                parseFloat(getComputedStyle(line).lineHeight),
+            ),
+          })),
+        ),
+      );
+      for (const shape of shapes) {
+        expect(shape.length === 1 || shape.length === 2).toBe(true);
+        for (const line of shape) expect(line.lines, line.text).toBe(1);
+        if (shape.length === 2)
+          expect(shape[1].text.startsWith("~ ")).toBe(true);
+      }
       await expect(
         page.locator('[data-v2-page="소단원별 결과"]').first(),
       ).toBeAttached();

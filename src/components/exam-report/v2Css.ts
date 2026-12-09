@@ -82,7 +82,9 @@ ${P} .v2-bars .v2-t { height: 3.2mm; background: var(--v2-ink08); position: rela
 ${P} .v2-bars .v2-f { position: absolute; inset: 0 auto 0 0; background: var(--v2-tone); }
 ${P} .v2-bars .v2-n { text-align: right; font-weight: 650; }
 ${P} .v2-bars .v2-n small { font-weight: 400; color: var(--v2-ink50); }
-${P} .v2-units .v2-r { grid-template-columns: minmax(0, 1fr) 20mm 12mm; }
+${P} .v2-units .v2-r { grid-template-columns: minmax(0, 1fr) 17mm 12mm; }
+/* 묶음 이름은 «첫 소단원» / «~ 끝 소단원» 두 줄 고정 — 줄마다 블록(이름 칸 82mm 에 «~ » + 41자까지 한 줄). */
+${P} .v2-units .v2-rl { display: block; }
 /* 막대가 많으면 줄 사이만 정해진 두 단계로 좁힌다(7줄 · 11줄부터 — \`v2UnitBarsPlan\`). 글자 크기는 그대로. */
 ${P} .v2-units[data-v2-dense="1"] .v2-r { margin: .6mm 0; }
 ${P} .v2-units[data-v2-dense="1"] .v2-r > span { line-height: 1.25; }
