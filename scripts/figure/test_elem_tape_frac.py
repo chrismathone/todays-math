@@ -136,7 +136,8 @@ class FracBarsSized(unittest.TestCase):
         self.assertNotIn("stroke-dasharray", svg)
         right_of_third = num(cells[2], "x") + num(cells[2], "width")
         self.assertTrue(all(num(d, "x2") <= right_of_third + 0.01 for d in dashes))
-        self.assertLess(num(texts(svg)["1/5"], "y"), num(cells[0], "y"))
+        # 분수 라벨의 분모가 윗변에 닿지 않게 — 기준선은 칸에서 10 넘게 띄운다(2차 덧).
+        self.assertLessEqual(num(texts(svg)["1/5"], "y"), num(cells[0], "y") - 10)
 
     def test_upper_and_no_shade(self):
         upper = draw("fracBars", **self.spec(split={"cells": [1], "shade": "upper"}))
