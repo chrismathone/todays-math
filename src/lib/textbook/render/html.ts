@@ -21,7 +21,10 @@ import {
   AUTOMATIC_INTRO_CSS,
 } from "./blocks/automaticIntro";
 import { renderConceptHtml } from "./blocks/concept";
-import { FRACTION_CHOICE_CSS } from "./blocks/fractionChoiceRows";
+import {
+  CHOICE_FORMULA_CLEARANCE_EM,
+  FRACTION_CHOICE_CSS,
+} from "./blocks/fractionChoiceRows";
 import { BANK_ACTIVITY_CSS } from "./blocks/bankActivities";
 import {
   renderDialogueHtml,
@@ -140,6 +143,9 @@ ${TEXTBOOK_LECTURE_CSS}
 ${TEXTBOOK_CONCEPT_BOOK_CSS}
 ${TEXTBOOK_CONCEPT_FIGURE_CSS}
 ${TEXTBOOK_SOLUTIONS_CSS}
+.tb-paper .repeat-dot,.tb-measure .repeat-dot{position:relative;display:inline-block;padding-top:.38em;line-height:1;vertical-align:baseline}
+.tb-paper .repeat-dot::before,.tb-measure .repeat-dot::before{content:'';position:absolute;top:.02em;left:50%;width:.28em;height:.28em;transform:translateX(-50%);border-radius:50%;background:currentColor;pointer-events:none}
+:is(.tb-solutions,.tb-teacher-answer,.tb-worked-solution) [data-textbook-math]>.katex>.katex-html>.katex-base:has(.mfrac){margin-block:${CHOICE_FORMULA_CLEARANCE_EM}em}
 .tb-cover-title:has(.tb-cover-teacher){position:relative}
 .tb-cover .tb-cover-teacher{position:absolute;top:100%;left:0;font-size:17pt!important;font-weight:700;line-height:1.15;margin:1mm 0 0!important}
 .tb-work-area:has(>.tb-teacher-answer),.tb-blank:has(>.tb-teacher-answer),.tb-problem-head:has(>.tb-teacher-answer){position:relative}

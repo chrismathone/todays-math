@@ -3,6 +3,7 @@ import remarkParse from "remark-parse";
 import remarkMath from "remark-math";
 import remarkGfm from "remark-gfm";
 import { unified } from "unified";
+import { repeatingDigitsToDots } from "@/lib/math/textPreprocess";
 
 export const escapeHtml = (text: string): string =>
   text.replace(
@@ -57,11 +58,13 @@ function renderMath(tex: string, displayMode: boolean): string {
   )
     throw new Error("지원하지 않는 수식 명령입니다.");
   const html = katex.renderToString(
-    displayMode ? tex : breakNestedArithmetic(tex),
+    repeatingDigitsToDots(displayMode ? tex : breakNestedArithmetic(tex)),
     {
       throwOnError: true,
       strict: false,
-      trust: false,
+      // 원고의 HTML 명령은 위에서 거절하고, 순환소수 변환이 넣은 점만 허용한다.
+      trust: (context) =>
+        context.command === "\\htmlClass" && context.class === "repeat-dot",
       output: "html",
       displayMode,
       maxExpand: 1000,

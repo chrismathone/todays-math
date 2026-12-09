@@ -96,7 +96,8 @@ const BINARY_MINUS_RE = /(?<=[A-Za-z0-9)\]}])\s*-/g;
  * 실측 `$0.\dot{5}=0.555555555$` 185px · `$1.333\cdots =1.\dot{3}\dot{3}$` 233px —
  * 근사로는 각각 97px·85px 로 봤다. 표기 하나에 **6 단위**를 얹어야 실측과 맞는다.
  */
-const REPEAT_DOT_RE = /\\dot\s*\{|\\overline\s*\{\s*\d/g;
+export const REPEAT_DOT_RE =
+  /\\(?:overline|bar)\s*\{\s*(\d+)\s*\}|\\dot\s*\{\s*(\d)\s*\}|(\d)[\u0304\u0305]/g;
 const REPEAT_DOT_EXTRA = 6;
 
 function countMatches(text: string, pattern: RegExp): number {
