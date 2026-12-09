@@ -424,7 +424,15 @@ describe("실제 성적표 H3 화면", () => {
     expect(source.confirm).not.toHaveBeenCalled();
     fireEvent.change(input, { target: { value: "잘했어요 👍" } });
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "한마디에는 컬러 이모지를 쓸 수 없습니다.",
+      "한마디에는 컬러 이모지를 쓸 수 없습니다: 👍",
+    );
+    fireEvent.change(input, { target: { value: "잘했어요 漢字" } });
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "한마디에 지면에 찍을 수 없는 글자가 있습니다: 漢 · 字",
+    );
+    fireEvent.change(input, { target: { value: "잘했어요 👍 漢" } });
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "한마디에 쓸 수 없는 글자가 있습니다 — 컬러 이모지: 👍 / 찍을 수 없는 글자: 漢",
     );
     expect(confirm).toBeDisabled();
   });

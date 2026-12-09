@@ -857,7 +857,10 @@ describe("실제 성적표 읽기·쓰기 — DB·Chromium·외부 호출 없는
         expectedRevision: revision,
         teacherNote: "잘했어요 👍",
       }),
-    ).rejects.toMatchObject({ status: 422, message: V2_NOTE_PICTOGRAPH });
+    ).rejects.toMatchObject({
+      status: 422,
+      message: `${V2_NOTE_PICTOGRAPH}: 👍`,
+    });
   });
   it("v2 반에서 ♥ ✔ 같은 글 기호는 저장된다 — 이모지 창의 ❤️ ✔️ 는 표지를 떼어 저장한다", async () => {
     await saveExamReportNote(session, testId, studentId, {
