@@ -2341,7 +2341,7 @@ def _long_division_grid(dividend: str, divisor: str, frame: Mapping[str, Any]) -
     bw, bh = 16.0, 20.0
     dec = "." in divisor
     # 소수 나누는 수는 숫자 사이를 넓히고 괄호에서 더 띄운다 — 옮긴 소수점이 괄호 곡선에 닿지 않게.
-    d_step, d_point, d_gap = (11.0, 15.0, 22.0) if dec else (9.5, 13.0, 13.0)
+    d_step, d_point, d_gap = (11.0, 14.0, 22.0) if dec else (9.5, 13.0, 13.0)
     # 나누는 수의 글자 자리 — 숫자 사이 9.5, 소수점을 낀 사이는 13(점이 그 가운데).
     div_pos: list[tuple[str, float]] = []
     off, prev, pending = 0.0, None, False
@@ -2352,7 +2352,7 @@ def _long_division_grid(dividend: str, divisor: str, frame: Mapping[str, Any]) -
         if prev is not None:
             off += d_point if pending else d_step
         if pending:
-            div_pos.append((".", (prev + off) / 2))
+            div_pos.append((".", prev + (5.5 if dec else (off - prev) / 2)))
             pending = False
         div_pos.append((ch, off))
         prev = off
@@ -2399,9 +2399,11 @@ def _long_division_grid(dividend: str, divisor: str, frame: Mapping[str, Any]) -
     for char, ox in div_pos:
         parts.append(_text(div_x0 + ox, num_y, char, size=16.8, weight="400", muted=char == "." and faint_old))
     x = first_x
+    # 소수점은 앞 숫자에 붙인다(교과서 — 리드 2026-12-09). 옛 칸 틀(소수 없는 나뉠 수)은 바이트 그대로.
+    pt_off = -step + 6.5 if "." in dividend or pad_point else -step / 2
     for char in dividend:
         if char == ".":
-            parts.append(_text(x - step / 2, num_y, char, size=16.8, weight="400", muted=faint_old))
+            parts.append(_text(x + pt_off, num_y, char, size=16.8, weight="400", muted=faint_old))
         else:
             parts.append(_text(x, num_y, char, size=16.8, weight="400"))
             x += step
@@ -2409,7 +2411,7 @@ def _long_division_grid(dividend: str, divisor: str, frame: Mapping[str, Any]) -
     # 끝 빈 칸은 숫자 높이(가로줄에서 띄운다) · 소수점은 앞 숫자 쪽으로 붙여 칸과 숫자 사이만큼 벌린다(리드 2026-12-09).
     pw, ph = 13.0, 15.0
     if pad_point:
-        parts.append(_text(first_x + (int_digits - 0.5) * step - 3.5, num_y, ".", size=16.8, weight="400",
+        parts.append(_text(first_x + int_digits * step + pt_off, num_y, ".", size=16.8, weight="400",
                            muted=faint_old))
     for k in range(n - pad_n, n):
         parts.append(_rect(cx(k) - pw / 2, num_y - ph / 2 - 1.5, pw, ph, rx=1.5, sw=1.0))
@@ -2423,8 +2425,8 @@ def _long_division_grid(dividend: str, divisor: str, frame: Mapping[str, Any]) -
         old_d = div_x0 + div_pos[point_i][1]
         before = sum(1 for ch, _ in div_pos[:point_i] if ch != ".")
         tgt = before + places - 1
-        new_d = div_x0 + digit_x[tgt] + (4.75 if tgt == len(digit_x) - 1 else (digit_x[tgt + 1] - digit_x[tgt]) / 2)
-        old_n = first_x + (int_digits - 0.5) * step
+        new_d = div_x0 + digit_x[tgt] + 5.5
+        old_n = first_x + int_digits * step + pt_off
         new_n = old_n + places * step
         for x0, x1 in ((old_d, new_d), (old_n, new_n)):
             yb = num_y + 10
