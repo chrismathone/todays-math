@@ -6,8 +6,14 @@ import {
   scanNameCaptureViewSchema,
   type ScanWrittenName,
 } from "@/contracts/conceptBlankScanName.contract";
-import { scanReadSchema } from "@/contracts/conceptBlankScan.contract";
-import { scanRegistrationSchema } from "@/contracts/conceptBlankScanPhoto.contract";
+import {
+  scanReadSchema,
+  scanReadTagsOf,
+} from "@/contracts/conceptBlankScan.contract";
+import {
+  SCAN_CORNERS_MISSING,
+  scanRegistrationSchema,
+} from "@/contracts/conceptBlankScanPhoto.contract";
 import type { ScanDatabase, ScanSql } from "./database";
 import {
   loadScanIssue,
@@ -15,7 +21,13 @@ import {
   scanSubmissionAccess,
   type ScanIdentity,
 } from "./issuance";
-import { matchWrittenScanName, scanNameCandidates } from "./name";
+import {
+  looseScanName,
+  similarScanName,
+  matchWrittenScanName,
+  scanNameCandidates,
+} from "./name";
+import { existingScanSubmission, SCAN_ALREADY_SUBMITTED } from "./submission";
 import { inspectScanPhoto } from "./photo.server";
 import { prepareScanPhoto } from "./flatten.server";
 import { readScanPageWithName, SCAN_READ_PROMPT_VERSION } from "./read";
@@ -42,6 +54,8 @@ type Capture = {
   request_id: string;
   photo: unknown;
   readings: unknown;
+  /** 칸 id → 읽는 모델이 본 표지 — NULL 은 2026-12-07 칸이 서기 전의 촬영 */
+  reading_tags: unknown;
   read_prompt_version: string | null;
   requested_model: string | null;
   written_name: string | null;
@@ -102,6 +116,7 @@ export async function startScanNameCapture(
     printedSheetId: issue.id,
     pageCount: issue.snapshot.pageCount,
     origin: deps.origin,
+    layout: issue.layout,
   });
   if (image.qr.page !== 1)
     throw new ScanAccessError(
@@ -112,6 +127,8 @@ export async function startScanNameCapture(
     (p) => p.part === "student" && p.number === 1,
   )!;
   const prepared = await prepareScanPhoto(image, page);
+  if (prepared.registration.status !== "matched")
+    throw new ScanAccessError(SCAN_CORNERS_MISSING, 400);
   const newId = randomUUID(),
     photoId = randomUUID();
   const photo = {
@@ -203,6 +220,9 @@ async function linkCapture(
       );
     return { id: row.submission_id };
   }
+  // 시험지 하나 · 학생 하나에 제출은 하나 — 이미 낸 학생에게 새 답안을 붙이지 않는다.
+  if (await existingScanSubmission(tx, issue.id, studentId))
+    throw new ScanAccessError(SCAN_ALREADY_SUBMITTED, 409);
   const photo = photoSchema.parse(row.photo),
     readings = z.array(scanReadSchema).parse(row.readings);
   const result =
@@ -246,7 +266,7 @@ async function linkCapture(
   );
   for (const reading of readings)
     await tx.query(
-      `INSERT INTO concept_blank_scan_read(id,submission_id,photo_id,slot_id,status,text,prompt_version,requested_model) VALUES($1::uuid,$2::uuid,$3::uuid,$4::text,$5::text,$6::text,$7::text,$8::text)`,
+      `INSERT INTO concept_blank_scan_read(id,submission_id,photo_id,slot_id,status,text,prompt_version,requested_model,tags) VALUES($1::uuid,$2::uuid,$3::uuid,$4::text,$5::text,$6::text,$7::text,$8::text,$9::jsonb)`,
       [
         randomUUID(),
         row.id,
@@ -256,6 +276,14 @@ async function linkCapture(
         reading.text,
         row.read_prompt_version ?? SCAN_READ_PROMPT_VERSION,
         row.requested_model ?? (config ?? scanConfig()).model,
+        // 표지 칸이 서기 전에 읽어 둔 촬영은 표지를 모른다 — 빈 표지로 지어내지 않는다.
+        row.reading_tags && typeof row.reading_tags === "object"
+          ? JSON.stringify(
+              scanReadTagsOf(
+                (row.reading_tags as Record<string, unknown>)[reading.id],
+              ),
+            )
+          : null,
       ],
     );
   await tx.query(
@@ -294,16 +322,34 @@ export async function getScanNameCapture(
     ? { text: row.written_name ?? "", status: row.written_name_status }
     : null;
   const match = name ? matchWrittenScanName(name, students) : null;
+  const loose = name?.text ? looseScanName(name.text) : null;
   const q = search.trim().slice(0, 100).toLocaleLowerCase();
-  const filtered = students
-    .filter((s) => `${s.name} ${s.className}`.toLocaleLowerCase().includes(q))
-    .map((s) => ({
+  const readText = name?.status === "read" ? name.text : "";
+  const rows = students.map((s) => {
+    const candidate =
+      !!match?.candidateIds.includes(s.id) ||
+      (!!loose && looseScanName(s.name) === loose);
+    return {
       id: s.id,
       name: s.name,
       className: s.className,
-      candidate: !!match?.candidateIds.includes(s.id),
-    }))
-    .sort((a, b) => Number(b.candidate) - Number(a.candidate));
+      candidate,
+      similar: !candidate && !!readText && similarScanName(readText, s.name),
+    };
+  });
+  // 같은 이름이 없고 비슷한 이름이 꼭 하나면 그 학생을 권한다 — 연결은 교사가 누를 때만.
+  const near = rows.filter((s) => s.similar);
+  const suggestion =
+    match?.result === "none" &&
+    !rows.some((s) => s.candidate) &&
+    near.length === 1
+      ? { id: near[0].id, name: near[0].name, className: near[0].className }
+      : null;
+  const rank = (s: (typeof rows)[number]) =>
+    s.candidate ? 2 : s.similar ? 1 : 0;
+  const filtered = rows
+    .filter((s) => `${s.name} ${s.className}`.toLocaleLowerCase().includes(q))
+    .sort((a, b) => rank(b) - rank(a));
   return scanNameCaptureViewSchema.parse({
     id,
     printedSheetId: row.printed_sheet_id,
@@ -312,6 +358,7 @@ export async function getScanNameCapture(
     lastError: row.last_error,
     writtenName: name,
     result: match?.result ?? null,
+    suggestion,
     students: filtered.slice(0, 50),
     hasMoreStudents: filtered.length > 50,
   });
@@ -355,18 +402,41 @@ export async function runScanNameCapture(
       const name = result.writtenName!,
         match = matchWrittenScanName(name, students);
       const [saved] = await tx.query<Capture>(
-        `UPDATE concept_blank_scan_name_capture SET read_prompt_version=$6::text,requested_model=$7::text,readings=$2::jsonb,written_name=$3::text,written_name_status=$4::text,name_match_result=$5::text,job_id=NULL,job_started_at=NULL,job_waiting=false,last_error=NULL WHERE id=$1::uuid RETURNING *`,
+        `UPDATE concept_blank_scan_name_capture SET read_prompt_version=$6::text,requested_model=$7::text,readings=$2::jsonb,reading_tags=$8::jsonb,written_name=$3::text,written_name_status=$4::text,name_match_result=$5::text,job_id=NULL,job_started_at=NULL,job_waiting=false,last_error=NULL WHERE id=$1::uuid RETURNING *`,
         [
           job.id,
-          JSON.stringify(result.readings),
+          // readings 는 옛 판이 엄격하게 읽는 꼴 그대로 — 표지는 옆 칸(되돌려도 학생 고르기가 깨지지 않게).
+          JSON.stringify(
+            result.readings.map(({ id, status, text }) => ({
+              id,
+              status,
+              text,
+            })),
+          ),
           name.text,
           name.status,
           match.result,
           SCAN_READ_PROMPT_VERSION,
           (deps.config ?? scanConfig()).model,
+          JSON.stringify(
+            Object.fromEntries(
+              result.readings.map((reading) => [
+                reading.id,
+                reading.tags ?? [],
+              ]),
+            ),
+          ),
         ],
       );
-      if (match.studentId)
+      // 이름이 이미 낸 학생과 맞으면 붙이지 않고 둔다 — 교사가 고르면 그때 까닭을 알린다.
+      if (
+        match.studentId &&
+        !(await existingScanSubmission(
+          tx,
+          current.printed_sheet_id,
+          match.studentId,
+        ))
+      )
         await linkCapture(
           actor,
           saved,

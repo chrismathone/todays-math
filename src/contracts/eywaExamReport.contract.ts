@@ -22,8 +22,9 @@ export const examReportSnapshotSchema = z
     layoutVersion: z.string().min(1).max(100),
     options: z
       .strictObject({
-        format: z.enum(["S1", "M1"]),
+        format: z.enum(["S1", "M1", "V2"]),
         style: examReportStyleSchema.optional(),
+        wrongReplay: z.boolean().optional(),
         wrongQuestions: z.boolean(),
         retries: z.boolean(),
         teacherNote: z.boolean(),
@@ -61,6 +62,11 @@ export const examReportSnapshotSchema = z
         classComparison.averageScore > (report.score.maximum ?? 0))
     )
       ctx.addIssue({ code: "custom", message: "반 평균의 근거가 없습니다." });
+    if ((options.format === "V2") !== (report.analysis !== undefined))
+      ctx.addIssue({
+        code: "custom",
+        message: "v2 성적표는 분석과 함께만 확정합니다.",
+      });
     if (
       new Set(report.questions.map((q) => q.problemId)).size !==
         report.questionCount ||

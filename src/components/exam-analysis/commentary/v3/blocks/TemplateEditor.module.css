@@ -1,0 +1,259 @@
+/*
+ * 총평 템플릿 편집기 — mathlab 의 차례 · 문구, 오늘의수학 틀(리드 2026-12-07 «둘레는 오늘수학 틀»).
+ * 흰 면 · 1px 선 · 강조색 하나 · 그림자 없음. 누르는 칸(고르기 단추 · 순서 단추)에만 바탕이 바뀐다(D-30).
+ * 작업실의 `.workspace button { font: inherit }` · 44px 높이는 층 밖 규칙이라 여기서 크기를 직접 정한다.
+ */
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  color: var(--learn-ink);
+}
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.head h4 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+.count,
+.hint,
+.group,
+.desc,
+.audience {
+  color: var(--learn-muted);
+}
+.count {
+  font-weight: 500;
+}
+.hint {
+  font-size: 11px;
+}
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.group {
+  margin-bottom: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.editor button.choice {
+  display: block;
+  min-height: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--learn-track);
+  border-radius: 8px;
+  background: var(--learn-surface);
+  color: var(--learn-ink);
+  text-align: left;
+}
+.editor button.choice[data-swatch] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.editor button.choice:hover {
+  background: var(--learn-soft-hover);
+}
+.editor button.choice[aria-pressed="true"] {
+  border-color: var(--learn-accent);
+  background: var(--learn-soft);
+}
+.label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+}
+.choice[aria-pressed="true"] .label {
+  color: var(--learn-accent);
+}
+.labelRow {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.audience {
+  flex-shrink: 0;
+  font-size: 10px;
+}
+.desc {
+  display: block;
+  margin-top: 2px;
+  overflow: hidden;
+  font-size: 10px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.choiceText {
+  min-width: 0;
+}
+.swatch {
+  display: flex;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 1px solid var(--learn-track);
+  border-radius: 4px;
+}
+.swatch > span {
+  display: block;
+  width: 12px;
+  height: 24px;
+}
+.editor button.reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 0;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--learn-muted);
+  font-size: 11px;
+}
+.editor button.reset:hover {
+  background: var(--learn-neutral);
+  color: var(--learn-ink);
+}
+.blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.block {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--learn-track);
+  border-radius: 8px;
+  background: var(--learn-surface);
+}
+/*
+ * 블록 줄 전체가 끄는 판(원장님 2026-12-08 «손잡이 없어도 드래그드랍가능하게» — 손잡이를 걷었다).
+ * 끌기 · 잡는 손(D-30 — 끌 수 있는 줄에만) · 놓을 자리 막대 · 끄는 블록의 흐림은 순서 바꾸기 공용 꼴
+ * (reorder.module.css) — 줄에 hover 배경은 두지 않는다.
+ */
+.toggle {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--learn-accent);
+}
+.blockText {
+  flex: 1;
+  min-width: 0;
+}
+.blockLabel {
+  display: block;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.blockLabel[data-dimmed] {
+  color: var(--learn-muted);
+}
+.tag {
+  margin-left: 6px;
+  color: var(--learn-muted);
+  font-size: 10px;
+  font-weight: 500;
+}
+.tag[data-tone="warning"] {
+  color: var(--learn-warning);
+}
+.variant {
+  flex-shrink: 0;
+  max-width: 110px;
+  padding: 4px 6px;
+  border: 1px solid var(--learn-track);
+  border-radius: 6px;
+  background: var(--learn-surface);
+  color: var(--learn-ink);
+  font-size: 11px;
+}
+.variant:disabled {
+  opacity: 0.4;
+}
+.order {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+}
+.editor button.orderBtn {
+  display: inline-flex;
+  min-height: 0;
+  padding: 1px 2px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--learn-muted);
+  line-height: 1;
+}
+.editor button.orderBtn:hover:not(:disabled) {
+  background: var(--learn-neutral);
+  color: var(--learn-ink);
+}
+.editor button.orderBtn:disabled {
+  opacity: 0.3;
+}
+.up {
+  display: inline-flex;
+  transform: rotate(180deg);
+}
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--learn-track);
+}
+.actions button {
+  min-height: 0;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.actions button.cancel {
+  border: 1px solid var(--learn-track);
+  background: var(--learn-surface);
+  color: var(--learn-ink);
+}
+.actions button.cancel:hover:not(:disabled) {
+  background: var(--learn-neutral);
+}
+.actions button.save {
+  border: 0;
+  background: var(--learn-accent);
+  color: var(--learn-on-accent);
+}
+.actions button.save:hover:not(:disabled) {
+  background: var(--learn-accent-hover);
+}
+.actions button:disabled {
+  opacity: 0.45;
+}

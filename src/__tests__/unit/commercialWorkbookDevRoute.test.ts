@@ -11,7 +11,7 @@ vi.mock("next/navigation", () => ({ notFound }));
 vi.mock("@/components/commercial-workbooks/CommercialWorkbookDemo", () => ({
   default: () => null,
 }));
-import Page from "@/app/dev/commercial-workbooks/page";
+import Page from "@/app/dev/commercial-workbooks/page.dev";
 
 afterEach(() => {
   vi.unstubAllEnvs();

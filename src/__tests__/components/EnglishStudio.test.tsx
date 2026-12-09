@@ -167,7 +167,7 @@ describe("[EnglishStudio] 오늘의 작업", () => {
     // 뷰를 오가도 시험 목록은 다시 읽지 않는다
     fireEvent.click(sets.getByRole("button", { name: "전체 보기" }));
     expect(currentView()).toBe("english-library");
-    await screen.findByRole("heading", { name: "내 문제 세트" });
+    await screen.findByRole("heading", { name: "내 시험지" });
     expect(
       requests.seen.filter(
         (r) => r.method === "GET" && r.url === "/api/english/exams",
@@ -544,7 +544,7 @@ describe("[EnglishStudio] 오늘의 작업", () => {
     ).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "목록" }));
     expect(
-      await screen.findByRole("heading", { name: "내 문제 세트" }),
+      await screen.findByRole("heading", { name: "내 시험지" }),
     ).toBeVisible();
   });
 
@@ -655,9 +655,12 @@ describe("[EnglishStudio] 오늘의 작업", () => {
     await waitFor(() => expect(log.setOpened).toHaveBeenCalledOnce());
     expect(localStorage.getItem(STORAGE_KEY)).toBe(ENGLISH_EXAM_A_ID);
     fireEvent.click(screen.getByRole("button", { name: "목록" }));
+    // 목록은 수학과 같은 «내 시험지» — 모든 시험의 세트가 한 표에 선다(2026-12-09 통일)
     expect(
-      await screen.findByRole("button", { name: "침산중학교" }),
-    ).toHaveAttribute("aria-pressed", "true");
+      await screen.findByRole("button", {
+        name: "협력의 가치 · 외부지문 기본 훈련 열기",
+      }),
+    ).toBeVisible();
   });
 
   it("school-only access hides creation and library actions", async () => {

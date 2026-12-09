@@ -12,6 +12,27 @@ function EnglishQuestion({
   return <Question content={content} />;
 }
 
+/**
+ * 오늘 영어 «문제 추출» 문항(글 모드) — 영어 글은 수학 파서(`UnifiedProblem` · KaTeX)를 타지 않는다.
+ * 보기 번호 배치 · 배점 숨기기는 수학 문항과 같은 시험지 설정을 넘긴다(2026-12-08).
+ */
+function EnglishExtractQuestion({
+  content,
+  options,
+}: {
+  content: NonNullable<ProblemReview["variant"]["englishExtract"]>;
+  options: PrintOptions;
+}) {
+  const { ExtractQuestion } = useEnglishPrintRenderer();
+  return (
+    <ExtractQuestion
+      content={content}
+      choiceLayout={options.choiceLayout}
+      hideScores={options.hideScores !== false}
+    />
+  );
+}
+
 /** Keep the unified math/figure renderer and its display-only elementary fractions. */
 export function ProblemBody({
   problem,
@@ -35,6 +56,11 @@ export function ProblemBody({
     >
       {problem.english ? (
         <EnglishQuestion content={problem.english} />
+      ) : problem.englishExtract?.mode === "text" ? (
+        <EnglishExtractQuestion
+          content={problem.englishExtract}
+          options={options}
+        />
       ) : (
         <UnifiedProblem
           problem={problem}

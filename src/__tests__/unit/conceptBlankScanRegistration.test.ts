@@ -4,10 +4,13 @@ import type { ScanLayoutPage } from "@/contracts/conceptBlankScanIssued.contract
 import { scanRegistrationSchema } from "@/contracts/conceptBlankScanPhoto.contract";
 import {
   registerScanPhoto,
+  SCAN_QR_TOLERANCE_MM,
+  type ScanRegistrationDiagnosis,
   fitScanHomography,
   projectScanPoint,
   scanQrDataCorners,
 } from "@/lib/concept-blank/scan/registration";
+import { bentPhoto } from "../helpers/conceptBlankScanBentPhoto";
 
 const layout = {
   part: "student",
@@ -26,7 +29,7 @@ const layout = {
   ],
 } satisfies ScanLayoutPage;
 const transform = [4, 0, 30, 0, 4, 30, 0, 0, 1];
-function picture(omit = -1, extra = false) {
+function picture(omit = -1, extra = false, glyph = false) {
   const width = 900,
     height = 1250;
   const data = new Uint8ClampedArray(width * height * 4).fill(255);
@@ -45,6 +48,20 @@ function picture(omit = -1, extra = false) {
     }
   });
   if (extra) ring(80, 56);
+  if (glyph) {
+    // 인쇄 글자 «ㅁ» 처럼 속이 빈 네모가 글줄 안에 있다 — 둘레에 이웃 글자의 잉크가 있다.
+    ring(80, 56);
+    for (const [x0, y0, x1, y1] of [
+      [90, 50, 93, 62],
+      [96, 52, 104, 55],
+      [74, 66, 87, 68],
+    ])
+      for (let py = y0; py < y1; py++)
+        for (let px = x0; px < x1; px++) {
+          const index = (py * width + px) * 4;
+          data[index] = data[index + 1] = data[index + 2] = 0;
+        }
+  }
   const corners = scanQrDataCorners(layout.qr, 6).map((p) =>
     projectScanPoint(transform, p),
   );
@@ -95,6 +112,13 @@ describe("trusted paper to photo registration", () => {
       expect(result).not.toHaveProperty("transform");
     }
   });
+  it("ignores a hollow printed glyph inside a text line next to a corner mark", () => {
+    const { image, qr } = picture(-1, false, true);
+    const result = registerScanPhoto(image, layout, qr);
+    expect(result.status).toBe("matched");
+    if (result.status !== "matched") throw new Error(result.reason);
+    expect(result.slots[0].points[0].x * image.width).toBeCloseTo(109.5, 1);
+  });
   it("does not extrapolate small QR corner noise into distant answer positions", () => {
     const { image, qr } = picture();
     qr.corners[2] = { x: qr.corners[2].x + 1.2, y: qr.corners[2].y + 1.2 };
@@ -102,6 +126,96 @@ describe("trusted paper to photo registration", () => {
     expect(result.status).toBe("matched");
     if (result.status !== "matched") throw new Error(result.reason);
     expect(result.slots[0].points[0].y * image.height).toBeCloseTo(989.5, 1);
+  });
+  it("accepts a sheet whose printed QR sits 1.8 mm below its layout spot — measured on a real sheet", () => {
+    // 2026-12-04 운영 지면 b36ed0f5: 반듯이 편 사진에서도 QR 이 0.5~0.8mm 아래 · 종이가 휘면 1.25 를 넘었다.
+    const { image, qr } = picture();
+    const shifted = {
+      ...qr,
+      corners: qr.corners.map((p) => ({ x: p.x, y: p.y + 1.8 * 4 })),
+    };
+    let diagnosis: ScanRegistrationDiagnosis | undefined;
+    const result = registerScanPhoto(
+      image,
+      layout,
+      shifted,
+      (d) => (diagnosis = d),
+    );
+    expect(result.status).toBe("matched");
+    expect(diagnosis).toMatchObject({
+      candidates: [1, 1, 1, 1],
+      offPage: 0,
+      matches: 1,
+    });
+    expect(diagnosis!.bestQrErrorMm).toBeGreaterThan(1.5);
+    expect(diagnosis!.bestQrErrorMm).toBeLessThan(SCAN_QR_TOLERANCE_MM);
+    expect(SCAN_QR_TOLERANCE_MM).toBeLessThan(3);
+  });
+  it("tells the log why it failed: which corner had no mark, or how far the QR was off", () => {
+    let missing: ScanRegistrationDiagnosis | undefined;
+    const lost = picture(2);
+    registerScanPhoto(lost.image, layout, lost.qr, (d) => (missing = d));
+    expect(missing).toMatchObject({
+      candidates: [1, 1, 0, 1],
+      bestQrErrorMm: null,
+      matches: 0,
+    });
+    let far: ScanRegistrationDiagnosis | undefined;
+    const { image, qr } = picture();
+    const moved = {
+      ...qr,
+      corners: qr.corners.map((p) => ({ x: p.x + 12, y: p.y })),
+    };
+    registerScanPhoto(image, layout, moved, (d) => (far = d));
+    expect(far!.matches).toBe(0);
+    expect(far!.bestQrErrorMm).toBeGreaterThan(SCAN_QR_TOLERANCE_MM);
+  });
+  it("finds the far corners from the photo's own corners when a curled QR points the search away", () => {
+    // 2026-12-04 운영 2쪽: 말린 귀의 QR 이 둘레 종이보다 세로로 15% 짧게 찍혔다. 20mm QR 로 280mm 아래를
+    // 짐작하니 아래 두 표식 자리가 4cm 넘게 빗나가 «네 모서리가 안 보인다»로 거절됐다 — 네 표식은 다 보였다.
+    const frame = [
+      { x: 178, y: 113 },
+      { x: 1738, y: 110 },
+      { x: 1838, y: 2440 },
+      { x: 106, y: 2490 },
+    ]; // 그 사진의 표식 자리 × 0.8
+    const bent = bentPhoto({
+      sheet: "b36ed0f5-660e-4793-8392-4ea9b7bb8208",
+      page: 2,
+      curl: 0,
+      squash: 0.15,
+      frame,
+    });
+    // QR 판독기가 내는 귀 — 한가운데를 두고 세로로 15% 짧다.
+    const middle = (bent.qrCorners[0].y + bent.qrCorners[3].y) / 2;
+    const squashed = {
+      version: 6,
+      corners: bent.qrCorners.map((p) => ({
+        x: p.x,
+        y: middle + (p.y - middle) * 0.85,
+      })),
+    };
+    let diagnosis: ScanRegistrationDiagnosis | undefined;
+    const result = registerScanPhoto(
+      bent.image,
+      bent.layout,
+      squashed,
+      (d) => (diagnosis = d),
+    );
+    expect(result.status).toBe("matched");
+    if (result.status !== "matched") throw new Error(result.reason);
+    expect(diagnosis).toMatchObject({ candidates: [1, 1, 1, 1], matches: 1 });
+    // 답 칸은 휘지 않은 종이 그대로의 자리 — 표식 넷이 정한다.
+    const truth = projectScanPoint(
+      fitScanHomography(bent.layout.markers!, frame)!,
+      bent.layout.slots[0].box,
+    );
+    expect(
+      Math.abs(result.slots[0].points[0].x * bent.image.width - truth.x),
+    ).toBeLessThan(3);
+    expect(
+      Math.abs(result.slots[0].points[0].y * bent.image.height - truth.y),
+    ).toBeLessThan(3);
   });
   it("does not use the markers' own fitting residual as proof of correctness", () => {
     const { image, qr } = picture();

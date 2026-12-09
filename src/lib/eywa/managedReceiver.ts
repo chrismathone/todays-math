@@ -8,6 +8,7 @@ import {
   reconcileManagedAccounts,
 } from "./managedAccounts";
 import { applyEywaRelations } from "./managedRelations";
+import { autoIssueBindingStudentAccounts } from "@/lib/learn/bulkStudentAccounts";
 import { EywaAccessError, controlOrderError } from "./managedPolicy";
 import {
   bindingConfig,
@@ -29,9 +30,16 @@ export async function receiveEvent(raw: string, bindingId: string) {
     throw new EywaAccessError("binding_mismatch");
   const bodyHash = sha256(raw);
   try {
-    await db.eywaInbox.create({
-      data: { eventId: event.eventId, bindingId, bodyHash, payload: event },
-    });
+    // 에이와는 «받음»에 머문 알림을 15초 뒤 다시 보낸다 — 이미 있으면 넣지 않는다(중복 키 오류 기록을 남기지 않게).
+    if (
+      !(await db.eywaInbox.findUnique({
+        where: { eventId: event.eventId },
+        select: { eventId: true },
+      }))
+    )
+      await db.eywaInbox.create({
+        data: { eventId: event.eventId, bindingId, bodyHash, payload: event },
+      });
   } catch (error) {
     if (
       !(error instanceof Prisma.PrismaClientKnownRequestError) ||
@@ -128,7 +136,35 @@ export async function processBinding(bindingId: string, limit = 10) {
         if (issue && issue !== "control_superseded")
           throw new EywaAccessError(issue);
         let status = "applied";
-        if (fresh.control.enabled && fresh.control.healthy) {
+        // 30분마다 오는 «확인» 이벤트(reconcile)만 모인 묶음은 전체 스냅숏을 받지 않는다 — 권한(control)만
+        // 맞추고 계정 대응을 다시 본다. 반 · 학생 · 수강이 바뀌면 eywa 가 content · security 이벤트를 따로 보낸다
+        // (하루 한 번 full_digest 도). 원장님 2026-12-03 «변경된 것만 가져오면 되잖아».
+        const controlOnly = events.every(
+          (item) => eventSchema.parse(item.payload).kind === "reconcile",
+        );
+        if (controlOnly && fresh.control.enabled && fresh.control.healthy) {
+          status = await db.$transaction(
+            async (tx) => {
+              const binding = await assertFence(tx, bindingId, lease.token);
+              if (
+                binding.mode === "active" &&
+                fresh.control.mode === "active" &&
+                !binding.retiredAt
+              )
+                await reconcileManagedAccounts(
+                  tx,
+                  binding,
+                  fresh.control,
+                  fresh.started,
+                );
+              const conflicts = await tx.eywaManagedAccount.count({
+                where: { bindingId, status: { in: ["candidate", "conflict"] } },
+              });
+              return conflicts ? "conflict" : "applied";
+            },
+            { timeout: 60_000, isolationLevel: "Serializable" },
+          );
+        } else if (fresh.control.enabled && fresh.control.healthy) {
           const snapshot = await fetchSnapshot(config);
           const collections = validateCompleteSnapshot(
             snapshot.manifest,
@@ -172,23 +208,37 @@ export async function processBinding(bindingId: string, limit = 10) {
                     relationResult.unresolvedProgress)
                 ) {
                   const reviewId = randomUUID();
-                  await tx.accountAuditLog.create({
-                    data: {
-                      id: reviewId,
+                  // 같은 «확인 필요»(미결 학생 · 진도 줄 · 충돌)가 매번 다시 적히지 않게 — 내용이 바뀔 때만 남긴다.
+                  const previous = await tx.accountAuditLog.findFirst({
+                    where: {
                       action: "eywa.relation_conflicts",
-                      outcome: "denied",
-                      details: {
-                        bindingId,
-                        snapshotId: snapshot.manifest.snapshotId,
-                        eventId: event.eventId,
-                        reason: "관계 충돌",
-                        reviewId,
-                        conflicts: relationResult.conflicts,
-                        deferredStudents: relationResult.deferredStudents,
-                        unresolvedProgress: relationResult.unresolvedProgress,
-                      },
+                      details: { path: ["bindingId"], equals: bindingId },
                     },
+                    orderBy: { createdAt: "desc" },
+                    select: { details: true },
                   });
+                  if (
+                    !previous ||
+                    conflictSummary(previous.details) !==
+                      conflictSummary(relationResult)
+                  )
+                    await tx.accountAuditLog.create({
+                      data: {
+                        id: reviewId,
+                        action: "eywa.relation_conflicts",
+                        outcome: "denied",
+                        details: {
+                          bindingId,
+                          snapshotId: snapshot.manifest.snapshotId,
+                          eventId: event.eventId,
+                          reason: "관계 충돌",
+                          reviewId,
+                          conflicts: relationResult.conflicts,
+                          deferredStudents: relationResult.deferredStudents,
+                          unresolvedProgress: relationResult.unresolvedProgress,
+                        },
+                      },
+                    });
                   await tx.eywaBinding.update({
                     where: { id: bindingId },
                     data: {
@@ -219,6 +269,12 @@ export async function processBinding(bindingId: string, limit = 10) {
           );
         }
         await finishEvent(bindingId, lease.token, event, status);
+        // 원장님 2026-12-03 — 반 · 학생이 들어온 뒤 계정 없는 재원생에게 학생 계정을 만든다.
+        // 동기화의 성패와 묶지 않는다(실패해도 다음 동기화에서 다시 한다).
+        if (!controlOnly && (status === "applied" || status === "conflict"))
+          await autoIssueBindingStudentAccounts(bindingId).catch(() =>
+            console.error("Unable to auto-issue student accounts."),
+          );
         batchStatus = status;
         results.push({ eventId: row.eventId, status });
       } catch (error) {
@@ -262,6 +318,18 @@ export async function processBinding(bindingId: string, limit = 10) {
     });
   }
   return { busy: false, results };
+}
+function conflictSummary(value: unknown) {
+  const v = (value ?? {}) as {
+    conflicts?: unknown;
+    deferredStudents?: unknown;
+    unresolvedProgress?: unknown;
+  };
+  return JSON.stringify([
+    v.conflicts ?? [],
+    v.deferredStudents ?? 0,
+    v.unresolvedProgress ?? 0,
+  ]);
 }
 async function finishEvent(
   bindingId: string,

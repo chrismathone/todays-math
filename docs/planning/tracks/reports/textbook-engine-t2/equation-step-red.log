@@ -1,0 +1,51 @@
+
+ RUN  v4.1.11 /Volumes/새 볼륨/today-worktrees/today_/textbook-t2-equation
+
+ ❯ src/__tests__/unit/middleTextbookEquation.test.ts (10 tests | 2 failed) 302ms
+     × exports the nine equation families under the textbook source 55ms
+     × Q09 has reproducible, varied problems with independently verified answers 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/__tests__/unit/middleTextbookEquation.test.ts > textbook equations from the printed problem > exports the nine equation families under the textbook source
+AssertionError: expected [ …(8) ] to deeply equal [ …(9) ]
+
+- Expected
++ Received
+
+@@ -5,7 +5,6 @@
+    "textbook-20261125|교과서 문자와 식|Q04",
+    "textbook-20261125|교과서 문자와 식|Q05",
+    "textbook-20261125|교과서 문자와 식|Q06",
+    "textbook-20261125|교과서 문자와 식|Q07",
+    "textbook-20261125|교과서 문자와 식|Q08",
+-   "textbook-20261125|교과서 문자와 식|Q09",
+  ]
+
+ ❯ src/__tests__/unit/middleTextbookEquation.test.ts:14:52
+     12| describe("textbook equations from the printed problem", () => {
+     13|   it("exports the nine equation families under the textbook source", (…
+     14|     expect(M1_TEXTBOOK_EQUATION.map((e) => e.key)).toEqual(
+       |                                                    ^
+     15|       Array.from(
+     16|         { length: 9 },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/__tests__/unit/middleTextbookEquation.test.ts > textbook equations from the printed problem > Q09 has reproducible, varied problems with independently verified answers
+TypeError: Cannot read properties of undefined (reading 'handler')
+ ❯ src/__tests__/unit/middleTextbookEquation.test.ts:27:25
+     25|       const shapes = new Set<number>();
+     26|       for (let seed = 0; seed < 200; seed++) {
+     27|         const p = entry.handler(createRng(seed));
+       |                         ^
+     28|         expect(p).toEqual(entry.handler(createRng(seed)));
+     29|         seen.add(p.content);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 8 passed (10)
+   Start at  21:26:37
+   Duration  796ms (transform 195ms, setup 255ms, import 22ms, tests 302ms, environment 170ms)

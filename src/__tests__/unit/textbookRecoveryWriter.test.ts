@@ -384,6 +384,8 @@ const difference = (a: number, b: number): Seed => ({
 const png = tinyPng(30, 40, "portrait");
 const portraitId = sha256(png);
 const deps: QuickCreateDependencies = {
+  // 운영 data/ 의 세 형식 원고에 기대지 않는다(초3 원고가 저장되면 이 시험이 바뀐다).
+  loadConceptFormat: async () => () => undefined,
   loadFigure: async () => png,
   prepareVisuals: async (tx, scope) => {
     await putAsset(

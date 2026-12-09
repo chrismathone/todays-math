@@ -1,19 +1,19 @@
 .overlay {
-  --crop-edge: #2588c3;
-  --crop-ink: #155b88;
+  --crop-edge: var(--learn-accent);
+  --crop-ink: var(--learn-accent-hover);
   position: absolute;
   box-sizing: border-box;
   z-index: 2;
   border: 1px solid var(--crop-edge);
   border-radius: 2px;
-  background: rgb(14 165 233 / 5%);
+  background: color-mix(in srgb, var(--learn-accent) 5%, transparent);
   cursor: move;
   touch-action: none;
   user-select: none;
 }
 
 .problem {
-  --crop-edge: #2588c3;
+  --crop-edge: var(--learn-accent);
 }
 
 .figure {
@@ -85,8 +85,8 @@
 .doneChip {
   padding: 1px 5px;
   border-radius: 0 0 3px 3px;
-  background: #e7edf8;
-  color: #31568f;
+  background: var(--learn-soft-hover);
+  color: var(--learn-accent-hover);
   font-family: inherit;
   font-size: var(--text-caption, 12px);
   font-weight: 600;

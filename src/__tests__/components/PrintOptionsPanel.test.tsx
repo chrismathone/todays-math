@@ -216,4 +216,144 @@ describe("Mathgen print spacing presets", () => {
       expect.objectContaining({ choiceLayout: "auto" }),
     );
   });
+
+  describe("영어 «문제 이어 싣기» — 문제 배치 칸(2026-12-08)", () => {
+    const base = {
+      title: "영어",
+      setTitle: vi.fn(),
+      meta: DEFAULT_PRINT_META,
+      onMeta: vi.fn(),
+    };
+    const flowBox = () =>
+      screen.queryByRole("checkbox", { name: "문제 이어 싣기" });
+
+    it("영어 글 모드 문항이 없는 시험지(수학)에서는 보이지 않는다", () => {
+      render(
+        <PrintOptionsPanel
+          {...base}
+          onOptions={vi.fn()}
+          options={{ ...DEFAULT_PRINT_OPTIONS, columns: 2 }}
+        />,
+      );
+      expect(flowBox()).toBeNull();
+      expect(
+        screen.getByRole("checkbox", { name: "단 사이 구분선" }),
+      ).toBeVisible();
+    });
+
+    it("2단에서는 «단 사이 구분선» 과 같은 줄(같은 부모)에 나란히 놓이고, 기본은 켜짐이다", () => {
+      render(
+        <PrintOptionsPanel
+          {...base}
+          englishTextFlow
+          onOptions={vi.fn()}
+          options={{ ...DEFAULT_PRINT_OPTIONS, columns: 2 }}
+        />,
+      );
+      const divider = screen.getByRole("checkbox", { name: "단 사이 구분선" });
+      expect(flowBox()).toBeChecked();
+      expect(flowBox()!.closest("label")!.parentElement).toBe(
+        divider.closest("label")!.parentElement,
+      );
+      // 구분선 다음에 이어 싣기 — 오른쪽(또는 아래)
+      expect(
+        divider.compareDocumentPosition(flowBox()!) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    });
+
+    it("끄고 켜면 englishFlow 값을 알린다", () => {
+      const onOptions = vi.fn();
+      const view = render(
+        <PrintOptionsPanel
+          {...base}
+          englishTextFlow
+          onOptions={onOptions}
+          options={{ ...DEFAULT_PRINT_OPTIONS, columns: 2 }}
+        />,
+      );
+      fireEvent.click(flowBox()!);
+      expect(onOptions).toHaveBeenLastCalledWith({ englishFlow: false });
+      view.rerender(
+        <PrintOptionsPanel
+          {...base}
+          englishTextFlow
+          onOptions={onOptions}
+          options={{ ...DEFAULT_PRINT_OPTIONS, columns: 2, englishFlow: false }}
+        />,
+      );
+      expect(flowBox()).not.toBeChecked();
+      fireEvent.click(flowBox()!);
+      expect(onOptions).toHaveBeenLastCalledWith({ englishFlow: true });
+    });
+
+    it("칸이 없는 옛 저장 값은 켜짐으로 읽는다", () => {
+      const { englishFlow: _omitted, ...legacy } = DEFAULT_PRINT_OPTIONS;
+      void _omitted;
+      render(
+        <PrintOptionsPanel
+          {...base}
+          englishTextFlow
+          onOptions={vi.fn()}
+          options={{ ...legacy, columns: 2 }}
+        />,
+      );
+      expect(flowBox()).toBeChecked();
+    });
+
+    it("1단에서도 보이고(쪽을 넘어 이어진다) 풀이 공간 칸은 그대로 있다", () => {
+      render(
+        <PrintOptionsPanel
+          {...base}
+          englishTextFlow
+          onOptions={vi.fn()}
+          options={{ ...DEFAULT_PRINT_OPTIONS, columns: 1 }}
+        />,
+      );
+      expect(flowBox()).toBeVisible();
+      expect(
+        screen.getByRole("combobox", { name: "오른쪽 풀이 공간" }),
+      ).toBeVisible();
+      expect(
+        screen.queryByRole("checkbox", { name: "단 사이 구분선" }),
+      ).toBeNull();
+    });
+
+    it("문항 수 지정 배치에서는 쓸 수 없다고 알리고 칸을 잠근다", () => {
+      render(
+        <PrintOptionsPanel
+          {...base}
+          englishTextFlow
+          onOptions={vi.fn()}
+          options={{
+            ...DEFAULT_PRINT_OPTIONS,
+            columns: 2,
+            layoutMode: "count",
+          }}
+        />,
+      );
+      expect(flowBox()).toBeDisabled();
+      expect(flowBox()).toHaveAccessibleDescription(
+        "문항 수 지정에서는 문항을 이어 싣지 않습니다.",
+      );
+    });
+
+    it("기본값으로 재설정하면 켜짐으로 돌아간다", () => {
+      const onOptions = vi.fn();
+      render(
+        <PrintOptionsPanel
+          {...base}
+          englishTextFlow
+          onOptions={onOptions}
+          options={{ ...DEFAULT_PRINT_OPTIONS, columns: 2, englishFlow: false }}
+        />,
+      );
+      fireEvent.click(
+        screen.getByRole("button", { name: "기본값으로 재설정" }),
+      );
+      expect(onOptions).toHaveBeenLastCalledWith(
+        expect.objectContaining({ englishFlow: true }),
+      );
+    });
+  });
 });

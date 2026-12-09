@@ -264,40 +264,19 @@ describe("StudioFigureEditor", () => {
     );
   });
 
-  it("downloads sanitized SVG without applying or closing the editor", async () => {
-    const createObjectURL = vi.fn<(blob: Blob) => string>(
-        () => "blob:figure-export",
-      ),
-      revokeObjectURL = vi.fn();
-    vi.stubGlobal(
-      "URL",
-      class extends URL {
-        static createObjectURL = createObjectURL;
-        static revokeObjectURL = revokeObjectURL;
-      },
-    );
-    const click = vi
-      .spyOn(HTMLAnchorElement.prototype, "click")
-      .mockImplementation(() => {});
-    const onSave = vi.fn(),
-      onClose = vi.fn();
+  it("«SVG 저장»(파일 내려받기) 단추가 없다 — 원장님 2026-12-08 «svg 저장버튼 제거»", () => {
     render(
       <StudioFigureEditor
         image={crop}
         initialSvg={initialSvg}
         index={1}
-        onSave={onSave}
-        onClose={onClose}
+        onSave={vi.fn()}
+        onClose={vi.fn()}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "SVG 저장" }));
-    await waitFor(() => expect(click).toHaveBeenCalledOnce());
-    expect(createObjectURL.mock.calls[0][0]).toMatchObject({
-      type: "image/svg+xml",
-    });
-    expect(click.mock.instances[0]).toHaveAttribute("download", "도형-2.svg");
-    expect(onSave).not.toHaveBeenCalled();
-    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "도형 적용" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "취소" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "SVG 저장" })).toBeNull();
   });
 
   it("aborts a pending redraw on close and ignores a late result", async () => {

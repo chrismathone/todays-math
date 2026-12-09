@@ -148,7 +148,7 @@ async function open(canExport = true) {
       <StudioView onAdd={onAdd} onExport={onExport} canExport={canExport} />
     </DevAiProvider>,
   );
-  fireEvent.click(screen.getByRole("button", { name: "예제로 시작" }));
+  fireEvent.click(screen.getByRole("button", { name: /예제 지면 둘러보기/ }));
   await waitFor(() =>
     expect(
       screen.getByRole("button", { name: "페이지 자동 인식" }),
@@ -461,7 +461,7 @@ describe("Studio AI review controls", () => {
     ).not.toBeInTheDocument();
     expect(screen.queryByText(/값을 구하세요/)).not.toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "예제로 시작" }),
+      screen.getByRole("button", { name: /예제 지면 둘러보기/ }),
     ).toBeInTheDocument();
     expect(onAdd).toHaveBeenCalledTimes(1);
   });
@@ -611,9 +611,12 @@ describe("Studio AI review controls", () => {
       within(failures).getByRole("button", { name: "도형 1-1" }),
     ).toHaveAttribute("title", expect.stringContaining("도형 생성 실패"));
     fireEvent.click(within(failures).getByRole("button", { name: "도형 2-1" }));
-    expect(screen.getByLabelText("문항 검수 이동")).toHaveTextContent(
-      "문제 2 / 2",
-    );
+    // 지금 문제는 문제 고르기(드롭다운 · 2026-12-08)가 보인다
+    expect(
+      within(screen.getByLabelText("문항 검수 이동")).getByRole("combobox", {
+        name: "문제 선택",
+      }),
+    ).toHaveDisplayValue("문제 2");
     expect(
       screen.getByRole("article", { name: "문제 2 인식 결과" }),
     ).toHaveAttribute("data-selected", "true");

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>오늘 수학 · 랜딩페이지 시안 비교</title>
+    <link rel="icon" href="../../../../public/brand/favicon-32.png" />
+    <link rel="stylesheet" href="gallery.css" />
+    <script src="gallery.js" defer></script>
+  </head>
+  <body>
+    <header class="toolbar">
+      <h1>시안 비교</h1>
+      <nav aria-label="시안 선택">
+        <a data-view="integrated" href="integrated.html">통합 스크롤</a>
+        <a data-view="studio" href="studio.html">문항 작업실</a>
+        <a data-view="press" href="press.html">수업 인쇄소</a>
+        <a data-view="journey" href="journey.html">탐험 교실</a>
+        <a data-view="lab" href="lab.html">개념 실험실</a>
+        <a data-view="desks" href="desks.html">두 과목의 책상</a>
+      </nav>
+      <select id="chooser" aria-label="시안 선택" hidden>
+        <option value="integrated">통합 스크롤</option>
+        <option value="studio">문항 작업실</option>
+        <option value="press">수업 인쇄소</option>
+        <option value="journey">탐험 교실</option>
+        <option value="lab">개념 실험실</option>
+        <option value="desks">두 과목의 책상</option>
+        <option value="all">다섯 안 한눈에</option>
+      </select>
+      <div class="tools">
+        <a class="all-link" href="#all">한눈에 보기</a
+        ><a id="standalone" href="integrated.html">단독 보기</a>
+      </div>
+    </header>
+    <main>
+      <iframe
+        id="preview"
+        src="integrated.html"
+        title="통합 스크롤 시안"
+      ></iframe>
+      <section id="all" aria-labelledby="all-title">
+        <header>
+          <h2 id="all-title">오늘 수학 홈페이지 시안</h2>
+          <a href="https://today.aywa.co.kr/">현재 사이트</a>
+        </header>
+        <div class="compare-options">
+          <div class="integrated-links">
+            <a
+              class="integrated-entry"
+              data-view="integrated"
+              href="integrated.html"
+              >다섯 안을 엮은 통합 스크롤 시안 보기
+              <span aria-hidden="true">→</span></a
+            >
+            <a href="media/scroll-walkthrough.webm">스크롤 영상 보기</a>
+          </div>
+          <fieldset class="preview-format">
+            <legend>미리보기 범위</legend>
+            <label
+              ><input type="radio" name="extent" value="full" checked />전체
+              페이지</label
+            >
+            <label
+              ><input type="radio" name="extent" value="cover" />첫 화면</label
+            >
+          </fieldset>
+        </div>
+        <ol>
+          <li>
+            <a data-view="studio" href="studio.html">
+              <div class="caption">
+                <h3>문항 작업실</h3>
+                <p>원본을 교정하고, 문제를 골라 학습지를 만드는 작업실.</p>
+              </div>
+              <img
+                class="page-flow"
+                src="media/full-studio.webp"
+                width="640"
+                height="2137"
+                alt=""
+              />
+              <img
+                class="page-cover"
+                src="media/preview-studio.webp"
+                width="720"
+                height="450"
+                alt=""
+              />
+            </a>
+          </li>
+          <li>
+            <a data-view="press" href="press.html">
+              <div class="caption">
+                <h3>수업 인쇄소</h3>
+                <p>수업 목적에 맞는 지면을 고르고, 인쇄할 한 장을 다듬는 곳.</p>
+              </div>
+              <img
+                class="page-flow"
+                src="media/full-press.webp"
+                width="640"
+                height="2592"
+                alt=""
+              />
+              <img
+                class="page-cover"
+                src="media/preview-press.webp"
+                width="720"
+                height="450"
+                alt=""
+              />
+            </a>
+          </li>
+          <li>
+            <a data-view="journey" href="journey.html">
+              <div class="caption">
+                <h3>탐험 교실</h3>
+                <p>학생이 길잡이와 함께 개념을 만나고 다시 풀어 보는 교실.</p>
+              </div>
+              <img
+                class="page-flow"
+                src="media/full-journey.webp"
+                width="640"
+                height="2652"
+                alt=""
+              />
+              <img
+                class="page-cover"
+                src="media/preview-journey.webp"
+                width="720"
+                height="450"
+                alt=""
+              />
+            </a>
+          </li>
+          <li>
+            <a data-view="lab" href="lab.html">
+              <div class="caption">
+                <h3>개념 실험실</h3>
+                <p>도형을 움직여 원리를 발견하고, 활동지로 이어 가는 실험실.</p>
+              </div>
+              <img
+                class="page-flow"
+                src="media/full-lab.webp"
+                width="640"
+                height="2258"
+                alt=""
+              />
+              <img
+                class="page-cover"
+                src="media/preview-lab.webp"
+                width="720"
+                height="450"
+                alt=""
+              />
+            </a>
+          </li>
+          <li>
+            <a data-view="desks" href="desks.html">
+              <div class="caption">
+                <h3>두 과목의 책상</h3>
+                <p>
+                  수학 풀이와 영어 듣기를 경험하고, 과목별 수업을 준비하는 곳.
+                </p>
+              </div>
+              <img
+                class="page-flow"
+                src="media/full-desks.webp"
+                width="640"
+                height="2358"
+                alt=""
+              />
+              <img
+                class="page-cover"
+                src="media/preview-desks.webp"
+                width="720"
+                height="450"
+                alt=""
+              />
+            </a>
+          </li>
+        </ol>
+      </section>
+    </main>
+  </body>
+</html>

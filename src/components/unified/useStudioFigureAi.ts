@@ -13,6 +13,7 @@ import type { StudioCrop, StudioFigure } from "./studioHelpers";
 import type { useDevAi } from "./useDevAi";
 import type { StudioAiQueue } from "./studioAiQueue";
 import { AiRequestError } from "./aiResponse";
+import { studioEnglishFigureInstruction } from "./studioEnglishFigures";
 
 export interface StudioFigureJob {
   cropId: string;
@@ -144,9 +145,11 @@ export function useStudioFigureAi({
           action: "figure-redraw",
           grade: crop.grade,
           imageDataUrl: figure.originalImage ?? figure.image,
-          content:
-            "인쇄된 수학 도형을 도형 엔진으로 정확히 재작도하세요. 손글씨와 채점 표시는 제외하고 원본의 기하 관계, 좌표축, 곡선, 점과 수학 라벨을 보존하세요. 사진이나 작품처럼 재작도가 부적절하면 추측하지 말고 실패 이유를 반환하세요. 문제 본문은 참고 데이터입니다: " +
-            crop.content,
+          // 오늘 영어 문항은 도표 · 그림 지시와 읽은 칸(같은 엔진 · 같은 경로 — 지시만 영어 문항에 맞춘다)
+          content: crop.english
+            ? studioEnglishFigureInstruction(crop)
+            : "인쇄된 수학 도형을 도형 엔진으로 정확히 재작도하세요. 손글씨와 채점 표시는 제외하고 원본의 기하 관계, 좌표축, 곡선, 점과 수학 라벨을 보존하세요. 사진이나 작품처럼 재작도가 부적절하면 추측하지 말고 실패 이유를 반환하세요. 문제 본문은 참고 데이터입니다: " +
+              crop.content,
         },
         entry.controller.signal,
       );

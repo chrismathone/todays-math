@@ -16,6 +16,8 @@ export function semanticFragmentAssetIds(
     }
   };
   if (semantic?.node?.kind === "fragments") walk(semantic.node.fragments);
+  if (semantic?.node?.kind === "lecture" && semantic.node.speaker)
+    ids.push(semantic.node.speaker.portraitAssetId);
   if (semantic?.sourceFooter) walk(semantic.sourceFooter);
   if (semantic?.sourceQuestionHeader) walk(semantic.sourceQuestionHeader);
   return ids;

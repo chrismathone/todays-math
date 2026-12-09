@@ -4,8 +4,8 @@ import {
   mkdtempSync,
   writeFileSync,
   mkdirSync,
-  rmSync,
 } from "node:fs";
+import { rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { createInterface } from "node:readline";
 import { once } from "node:events";
@@ -125,6 +125,6 @@ export async function writeCanonicalSourceNQuads(
     throw error;
   } finally {
     for (const reader of readers) reader.close();
-    rmSync(scratch, { recursive: true, force: true });
+    await rm(scratch, { recursive: true, force: true });
   }
 }

@@ -23,6 +23,7 @@ import {
 } from "@/contracts/textbookPrimitives.contract";
 import { CURRICULUM_UNITS } from "../../../../prisma/seed-data/units";
 import { sectionTitleTex } from "@/lib/concept-blank/sections";
+import { textbookConceptFormatGradeSchema } from "@/contracts/textbookConceptFormats.contract";
 import { problemIneligibleReason } from "@/lib/problemEligibility";
 import { DEFAULT_PROBLEM_POOL } from "@/lib/problemPool";
 import { MISSING_ANSWER } from "@/lib/missingAnswer";
@@ -45,13 +46,14 @@ import {
 } from "./items";
 import { runOnce } from "./requests";
 import { EDITION_MAX_SECTIONS, SECTION_MAX_BYTES } from "./sections";
+import { sectionLimitMessage } from "./quickCreate/sectionLimit";
 import { SQL_NOW, type TextbookDb, type TextbookSql, uuidList } from "./sql";
 import {
   appendConceptAndRecall,
   wantsConceptFamily,
 } from "./quickCreate/conceptRecall";
 import {
-  conceptIndex,
+  getConceptIndex,
   DEFAULT_QUICK_CREATE_CAST,
   gradeLabel,
   keyOf,
@@ -62,7 +64,12 @@ import {
   type SectionPlan,
   type UnitRow,
 } from "./quickCreate/context";
-import { prependDialogue } from "./quickCreate/dialogue";
+import {
+  orderFrontMatter,
+  orderLessonBlocks,
+} from "./quickCreate/componentOrder";
+import { prependConceptFormat } from "./quickCreate/conceptFormats";
+import { loadTextbookConceptFormat } from "./quickCreate/conceptFormatSource";
 import { appendErrorCheck } from "./quickCreate/errorCheck";
 import { appendFrontMatter } from "./quickCreate/frontMatter";
 import { appendPreparation } from "./quickCreate/preparation";
@@ -101,7 +108,7 @@ export function quickCreateSemester(
   }
   return null;
 }
-async function scopedUnits(
+export async function scopedUnits(
   sql: TextbookSql,
   scope: QuickCreateScope,
   lock = false,
@@ -132,7 +139,7 @@ export async function listQuickCreateUnits(
       section: unit.section,
       label: `${unit.chapter} · ${unit.section}`,
       problemCount: unit.problemCount,
-      conceptCount: conceptIndex.get(keyOf(unit))?.length ?? 0,
+      conceptCount: getConceptIndex(unit.grade).get(keyOf(unit))?.length ?? 0,
       availability: availability.get(unit.id),
     })),
   };
@@ -148,6 +155,13 @@ export async function createQuickTextbook(
 ): Promise<QuickCreateResult> {
   const input = quickCreateInputSchema.parse(raw);
   const components = effectiveQuickCreateComponents(input);
+  const { conceptFormat, ...legacyInput } = input;
+  // An explicit default and an omitted format must replay pre-format receipts.
+  const idempotentInput = conceptFormat === "dialogue" ? legacyInput : input;
+  const cast =
+    input.conceptFormat === "book"
+      ? DEFAULT_QUICK_CREATE_CAST
+      : (input.cast ?? DEFAULT_QUICK_CREATE_CAST);
   return db.transaction(async (tx) => {
     const { result } = await runOnce(
       tx,
@@ -155,7 +169,7 @@ export async function createQuickTextbook(
         userId: actor.id,
         requestId: input.requestId,
         operation: "textbook-quick-create",
-        bodyHash: canonicalHash(JSON.parse(JSON.stringify(input))),
+        bodyHash: canonicalHash(JSON.parse(JSON.stringify(idempotentInput))),
       },
       async () => {
         const scope = quickCreateScopeSchema.parse({
@@ -217,6 +231,7 @@ export async function createQuickTextbook(
           },
           videoPolicy: "optional",
           studentSolutionPolicy: "never",
+          ...(input.theme ? { theme: input.theme } : {}),
         });
         await tx.execute(
           `INSERT INTO "textbook" ("id", "user_id", "school_level", "grade", "semester", "volume", "volume_count", "display_code", "title", "updated_at")
@@ -245,14 +260,45 @@ export async function createQuickTextbook(
             DRAFT_TEMPLATE_VERSION,
           ],
         );
+        const source =
+          components.dialogue || components.dialogueCheck
+            ? await (deps.loadConceptFormat ?? loadTextbookConceptFormat)(
+                textbookConceptFormatGradeSchema.parse(
+                  `${input.schoolLevel === "elementary" ? "e" : "m"}${input.grade}`,
+                ),
+                conceptFormat,
+                components.dialogue && conceptFormat !== "book"
+                  ? cast
+                  : undefined,
+              )
+            : undefined;
+        const lessonSources = new Map(
+          source
+            ? units.map((unit) => {
+                const entries = coreConceptsForSection(keyOf(unit));
+                // Bank IDs are grade + short section key + the concept ordinal.
+                const code = entries[0]?.id.match(/^[em]\d-(.+)-c\d+$/)?.[1];
+                return [
+                  unit.id,
+                  { entries, conceptFormat: code ? source(code) : undefined },
+                ] as const;
+              })
+            : [],
+        );
+        const needsCast =
+          components.dialogue &&
+          (conceptFormat !== "book" ||
+            [...lessonSources.values()].some(
+              (lesson) => !lesson.conceptFormat,
+            ));
         const visuals =
-          components.dialogue || components.rest
+          needsCast || components.rest
             ? await deps.prepareVisuals?.(tx, {
                 userId: actor.id,
                 editionId,
-                cast: input.cast ?? DEFAULT_QUICK_CREATE_CAST,
+                cast,
                 units,
-                dialogue: components.dialogue,
+                dialogue: needsCast,
                 rest: components.rest,
                 semester: input.semester,
               })
@@ -305,6 +351,7 @@ export async function createQuickTextbook(
           },
         };
         appendFrontMatter(ctx);
+        orderFrontMatter(ctx);
         for (const unit of units) {
           if (ctx.chapter !== unit.chapter) {
             if (ctx.chapter) appendRest(ctx);
@@ -335,13 +382,16 @@ export async function createQuickTextbook(
           const lesson: QuickCreateLesson = {
             unit,
             section,
-            entries: [...coreConceptsForSection(keyOf(unit))],
+            ...(lessonSources.get(unit.id) ?? {
+              entries: coreConceptsForSection(keyOf(unit)),
+            }),
           };
           appendPreparation(ctx, lesson);
           appendErrorCheck(ctx, lesson);
           appendConceptAndRecall(ctx, lesson);
-          await prependDialogue(ctx, lesson);
+          await prependConceptFormat(ctx, lesson);
           await appendProblemStages(ctx, lesson);
+          orderLessonBlocks(ctx, section);
           splitLargeAutomaticLesson(ctx, section);
           if (!section.blocks.length)
             sections.splice(sections.indexOf(section), 1);
@@ -362,7 +412,7 @@ export async function createQuickTextbook(
         if (!sections.length) throw invalid("교재에 넣을 구성요소가 없습니다.");
         if (sections.length > EDITION_MAX_SECTIONS)
           throw invalid(
-            `교재 구획은 ${EDITION_MAX_SECTIONS}개까지입니다. 범위를 줄여 주세요.`,
+            sectionLimitMessage(sections, units.length, EDITION_MAX_SECTIONS),
           );
         if (
           [...assets.values()].reduce(
@@ -487,12 +537,29 @@ export async function createQuickTextbook(
         }
         return quickCreateResultSchema.parse({
           book: await bookSummary(tx, actor, bookId),
+          conceptFormat,
           problemCount: items.length,
           conceptCount: concepts.length,
           warnings,
         });
       },
     );
-    return quickCreateResultSchema.parse(result);
+    return quickCreateResultSchema.parse(withoutRetiredBookKeys(result));
   });
+}
+
+/**
+ * 완료 기록을 다시 읽을 때 지금 계약에 없는 옛 칸을 버린다 — f1f06135e(교재 제작 탭 H1 첫 판)는 교재 요약에
+ * `publishing` 을 두어 기록에 남겼고, 지금 strict 계약은 그 칸을 거절한다(codex 둘째 재검토 2). 그 칸만 버린다.
+ */
+function withoutRetiredBookKeys(result: unknown): unknown {
+  if (typeof result !== "object" || result === null) return result;
+  const record = result as { book?: unknown };
+  if (typeof record.book !== "object" || record.book === null) return result;
+  if (!("publishing" in record.book)) return result;
+  const { publishing: _retired, ...book } = record.book as Record<
+    string,
+    unknown
+  >;
+  return { ...record, book };
 }

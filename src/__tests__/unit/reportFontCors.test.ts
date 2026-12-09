@@ -8,7 +8,7 @@ import nextConfig from "../../../next.config";
  * 성적표 PDF 가 «글꼴을 불러오지 못했습니다»로 멈춘다(2026-10-18 실측).
  */
 describe("성적표 자체 글꼴 CORS", () => {
-  it("두 글꼴 파일에만 Access-Control-Allow-Origin 을 붙인다", async () => {
+  it("성적표 글꼴 파일 셋에만 Access-Control-Allow-Origin 을 붙인다", async () => {
     const rules = (await nextConfig.headers?.()) ?? [];
     const fontRules = rules.filter((r) =>
       r.headers.some((h) => h.key === "Access-Control-Allow-Origin"),
@@ -16,6 +16,7 @@ describe("성적표 자체 글꼴 CORS", () => {
     expect(fontRules.map((r) => r.source).sort()).toEqual([
       "/fonts/NotoSerifKR-subset.woff2",
       "/fonts/PretendardVariable.woff2",
+      "/fonts/ReportSymbols-subset.woff2",
     ]);
     for (const r of fontRules)
       expect(r.headers).toContainEqual({

@@ -1,16 +1,21 @@
 // @vitest-environment node
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { openScanTestDb } from "../helpers/conceptBlankScanDb";
 import { seedWorld } from "../helpers/textbookPglite";
 import {
   issueScanPaper,
+  loadScanIssue,
+  readIssuedScanArtifact,
   readIssuedScanPaper,
   scanSubmissionAccess,
 } from "@/lib/concept-blank/scan/issuance";
 import { createScanSnapshot } from "@/lib/concept-blank/scan/snapshot";
 import { FIXTURE_BANK } from "@/lib/concept-blank/fixture";
 import type { ScanIssuedLayout } from "@/contracts/conceptBlankScanIssued.contract";
+import { scanPublicationEdition } from "@/lib/concept-blank/scan/paper.server";
+import { scanPaperCss } from "@/lib/concept-blank/scan/paperCss.server";
+import { scanFontFingerprint } from "@/lib/concept-blank/scan/fonts.server";
 
 let local: Awaited<ReturnType<typeof openScanTestDb>>;
 let world: Awaited<ReturnType<typeof seedWorld>>;
@@ -85,6 +90,81 @@ afterAll(async () => {
 });
 
 describe("issued paper identity and current ownerScope", () => {
+  it("preserves a legacy issue on retry and freezes classifications on a new issue", async () => {
+    const actor = { kind: "teacher" as const, id: world.userA };
+    const requestId = randomUUID();
+    const legacy = structuredClone(snapshot);
+    for (const page of legacy.pages) {
+      for (const target of page.targets) delete target.classification;
+    }
+    const origin = "https://test.example";
+    const oldEdition = createHash("sha256")
+      .update(
+        JSON.stringify([
+          "scan-paper-v5",
+          legacy,
+          scanPaperCss(),
+          scanFontFingerprint(),
+          origin,
+        ]),
+      )
+      .digest("hex");
+    const newEdition = scanPublicationEdition(selection, FIXTURE_BANK, origin);
+    expect(newEdition).not.toBe(oldEdition);
+    expect(scanPublicationEdition(selection, FIXTURE_BANK, origin)).toBe(
+      newEdition,
+    );
+
+    const first = await issueScanPaper(
+      actor,
+      { requestId, selection },
+      {
+        db: local.db,
+        publicationEdition: oldEdition,
+        render: async () => ({ ...rendered, snapshot: legacy }),
+      },
+    );
+    const originalArtifact = await readIssuedScanArtifact(
+      actor,
+      first.id,
+      "both",
+      local.db,
+    );
+    const render = vi.fn().mockResolvedValue(rendered);
+    const deps = { db: local.db, publicationEdition: newEdition, render };
+    await expect(
+      issueScanPaper(actor, { requestId, selection }, deps),
+    ).resolves.toEqual(first);
+    expect(render).not.toHaveBeenCalled();
+    expect((await loadScanIssue(first.id, local.db)).snapshot).toEqual(legacy);
+    expect(
+      await readIssuedScanArtifact(actor, first.id, "both", local.db),
+    ).toEqual(originalArtifact);
+
+    const fresh = await issueScanPaper(
+      actor,
+      { requestId: randomUUID(), selection },
+      deps,
+    );
+    expect(fresh.id).not.toBe(first.id);
+    const frozen = (await loadScanIssue(fresh.id, local.db)).snapshot;
+    expect(frozen).toEqual(snapshot);
+    expect(frozen.bankFingerprint).toBe(legacy.bankFingerprint);
+    expect(frozen.pages[0].targets[0].classification).toMatchObject({
+      source: "concept",
+    });
+    const newArtifact = await readIssuedScanArtifact(
+      actor,
+      fresh.id,
+      "both",
+      local.db,
+    );
+    expect(newArtifact.publicationKey).not.toBe(
+      originalArtifact.publicationKey,
+    );
+    expect(newArtifact.pages).toEqual(originalArtifact.pages);
+  });
+
   it("issues once per request and reprints the frozen artifact without rendering again", async () => {
     const render = vi.fn().mockResolvedValue(rendered);
     const deps = { db: local.db, render };
@@ -93,13 +173,15 @@ describe("issued paper identity and current ownerScope", () => {
     const first = await issueScanPaper(actor, { requestId, selection }, deps);
     const again = await issueScanPaper(actor, { requestId, selection }, deps);
     expect(first.id).toBe(again.id);
+    expect(render).toHaveBeenCalledTimes(1);
+    // 다시 인쇄하면 새 시험지다(원장님 2026-12-02 «나») — 재시험지가 지난 결과를 열지 않는다.
     const freshClick = await issueScanPaper(
       actor,
       { requestId: randomUUID(), selection },
       deps,
     );
-    expect(freshClick.id).toBe(first.id);
-    expect(render).toHaveBeenCalledTimes(1);
+    expect(freshClick.id).not.toBe(first.id);
+    expect(render).toHaveBeenCalledTimes(2);
     expect(
       await readIssuedScanPaper(actor, first.id, "key", local.db),
     ).toContain("private answer key");
@@ -112,7 +194,7 @@ describe("issued paper identity and current ownerScope", () => {
     ).rejects.toThrow(/다른 고르기/);
   });
 
-  it("concurrent first clicks keep exactly one publication row after both renderers finish", async () => {
+  it("concurrent retries of one print request keep exactly one publication row", async () => {
     const before = await local.db.query<{ count: string }>(
       `SELECT count(*)::text AS count FROM concept_blank_printed_sheet`,
     );
@@ -130,11 +212,12 @@ describe("issued paper identity and current ownerScope", () => {
         return rendered;
       },
     };
+    const requestId = randomUUID();
     const [a, b] = await Promise.all(
       [1, 2].map(() =>
         issueScanPaper(
           { kind: "teacher", id: world.userA },
-          { requestId: randomUUID(), selection },
+          { requestId, selection },
           deps,
         ),
       ),

@@ -30,6 +30,14 @@ import MainPage from "@/app/(main)/page";
 import WorkspacePage from "@/components/unified/WorkspacePage";
 import ExamReportPage from "@/app/(main)/exam-reports/[testId]/page";
 
+/** 작업실 페이지는 그리기 전 스크립트와 작업실을 함께 낸다(2026-12-08 — 새로고침에 수학이 비치지 않게) — 작업실 요소만 꺼낸다 */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const workspaceOf = (page: any) =>
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  ([] as any[])
+    .concat(page.props.children)
+    .find((child) => child?.type === "workspace");
+
 const user = {
   id: "teacher-one",
   name: "김선생",
@@ -64,7 +72,9 @@ describe("public landing and authenticated main entry", () => {
     const page = await ExamReportPage({ params: Promise.resolve({ testId }) });
     expect(page.type).toBe(WorkspacePage);
     expect(page.props.examReportTestId).toBe(testId);
-    const workspace = await WorkspacePage({ user, examReportTestId: testId });
+    const workspace = workspaceOf(
+      await WorkspacePage({ user, examReportTestId: testId }),
+    );
     expect(workspace.props.examReportTestId).toBe(testId);
     expect(mocks.bootstrap).not.toHaveBeenCalled();
   });
@@ -113,7 +123,7 @@ describe("public landing and authenticated main entry", () => {
     mocks.bootstrap.mockImplementation(() => new Promise(() => {}));
     for (const id of ["teacher-one", "teacher-two"]) {
       mocks.auth.mockResolvedValue({ user: { ...user, id, role: "director" } });
-      const page = await WorkspacePage({ user: { ...user, id } });
+      const page = workspaceOf(await WorkspacePage({ user: { ...user, id } }));
       expect(page.props.storageScope).toBe(id);
       expect(page.props.currentUser.id).toBe(id);
       expect(page.key).toBe(id);
@@ -137,14 +147,14 @@ describe("public landing and authenticated main entry", () => {
     });
     const entry = await MainPage();
     expect(entry.type).toBe(WorkspacePage);
-    const page = await WorkspacePage({ user });
+    const page = workspaceOf(await WorkspacePage({ user }));
     expect(page.props.allowedMenus).toEqual([]);
     expect(mocks.bootstrap).not.toHaveBeenCalled();
   });
 
   it("keeps the shell independent of bank failure", async () => {
     mocks.bootstrap.mockRejectedValue(new Error("database unavailable"));
-    const page = await WorkspacePage({ user });
+    const page = workspaceOf(await WorkspacePage({ user }));
     expect(page.props.storageScope).toBe(user.id);
     expect(page.props.initialData.problems).toEqual([]);
     expect(page.props.initialData.error).toBeUndefined();

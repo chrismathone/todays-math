@@ -32,6 +32,11 @@ const ENGLISH_DIRS = ["src/lib/english", "src/components/english"].map((d) =>
 const SCAN_ROOTS = ["src", "scripts", "e2e", ".claude"];
 const CODE = /\.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$/;
 const SKIP_DIRS = new Set(["node_modules", ".next", ".git", "coverage"]);
+/**
+ * 하위 에이전트의 워크트리(`.claude/worktrees/agent-…`) — 다른 가지의 사본이라 이 가지의 울타리가 아니다. 안 거르면 갈래를 돌리는
+ * 동안 main 의 이 시험이 갈래 사본의 영어 파일을 «울타리 밖»으로 센다(2026-12-08).
+ */
+const SKIP_PATHS = new Set([path.join(ROOT, ".claude", "worktrees")]);
 
 const rel = (abs: string) => path.relative(ROOT, abs).split(path.sep).join("/");
 
@@ -104,9 +109,21 @@ const NEVER_FORBIDDEN = [
   "src/__tests__/",
   // ai 트랙의 실물 탐침 — 영어 쪽 파일 · 어디서도 import 되지 않음 (리드 D1, 2026-09-30 — HTTP 로 바꾸지 않는다)
   "scripts/qa/probe-english-generate-live.ts",
-  // 모델 벤치 — 영어 쪽 도구 폴더(제품 프롬프트 · 파서 · 검증기 · 품질 검사를 그대로 부른다, 25 §12). 어디서도 import 되지 않음
+  // 모델 벤치 — 영어 쪽 도구 폴더(제품 프롬프트 · 파서 · 검증기 · 품질 검사를 그대로 부른다, 25 §12). 폴더 안 `cli.ts` 만
+  // 수학 쪽 QA(`concept-blank/havruta/review.ts` · `consult-three-way.ts`)가 가져간다 — `cli.ts` 는 영어 모듈에 닿지 않아
+  // 사슬 검사(아래 «폴더 예외는 여기서 재지 않는다»)가 그 길을 지킨다.
   "scripts/qa/english-bench/",
   "scripts/qa/english-listening/",
+  // 오늘 영어 «문제 추출» 실물 점검(2026-12-07) — 영어 쪽 도구 폴더. 라우트와 같은 서버 함수를 부르고 어디서도 import 되지 않는다
+  // (리드 · 사람만 실행 — 실제 모델을 부른다).
+  "scripts/qa/english-extract/",
+  // Claude 기능 일곱 갈래 평가 시험(2026-10-22) — 그 하나가 영어 사진 읽기(`readEnglishPhoto`)다. 자체 `vitest.config.mts` 로만
+  // 돌고(DB · 네트워크 없음 — README), 어디서도 import 되지 않는다. 수학 제품 모듈이 아니라 두 제품의 실제 서버 함수를 나란히 재는 시험이다.
+  "scripts/qa/claude-api-evaluation/features/features.test.ts",
+  "scripts/qa/claude-api-evaluation/features/guards.test.ts",
+  // 남은 SRS 정책 확인의 브라우저 장면(2026-10-22) — 실제 통합 셸(`UnifiedWorkspace` — 영어를 불러도 되는 곳)을 띄운다.
+  // 메모리 응답만 쓰고(README) 어디서도 import 되지 않는다.
+  "scripts/qa/srs-remaining-policy/fixture.tsx",
 ];
 
 /** ⑵ 표·모델 접근이 허용되는 곳(브리프 §1.7 ⑵ + `prismaTestDouble.ts` 의 합성 한 줄) */
@@ -160,6 +177,7 @@ function walk(dir: string, out: string[], accept: (name: string) => boolean) {
   for (const name of names) {
     if (SKIP_DIRS.has(name)) continue;
     const abs = path.join(dir, name);
+    if (SKIP_PATHS.has(abs)) continue;
     const st = statSync(abs);
     if (st.isDirectory()) walk(abs, out, accept);
     else if (accept(name)) out.push(abs);
@@ -711,6 +729,26 @@ describe("영어 울타리 — ⑴ import 사슬", () => {
 
   it("문제은행·시험지·엔진·AI·자동 출제·복습·탐험·스크립트 쪽에서는 몇 단계를 돌아가도 영어 모듈에 닿지 않는다", () => {
     expect(chainLeaks()).toEqual([]);
+  });
+
+  it("scripts/ 아래 파일 이름으로 적은 예외는 실재하고 운반책이 아니다 — 아무도 가져가지 않는다", () => {
+    // 폴더 예외(english-bench/ · english-listening/)는 여기서 재지 않는다 — 폴더 안 도우미(`english-bench/cli.ts`)를
+    // 다른 스크립트가 빌려 쓰는데, 그 도우미는 영어 모듈에 닿지 않아 위 사슬 검사가 따로 지킨다.
+    const named = NEVER_FORBIDDEN.filter(
+      (p) => p.startsWith("scripts/") && !p.endsWith("/"),
+    );
+    expect(named.length).toBeGreaterThan(1);
+    const scanned = [...SCAN.graph.keys()].map(rel);
+    // ai 트랙의 탐침은 이 워크트리에 없다(위 머리말) — 나머지는 실재해야 한다
+    for (const p of named)
+      if (p !== "scripts/qa/probe-english-generate-live.ts")
+        expect(scanned, p).toContain(p);
+    const carriedBy: string[] = [];
+    for (const [file, edges] of SCAN.graph)
+      for (const { target } of edges)
+        if (named.includes(rel(target)))
+          carriedBy.push(`${rel(file)} → ${rel(target)}`);
+    expect(carriedBy).toEqual([]);
   });
 
   it("셸 · 영어 화면 · 영어 API 는 금지 뿌리가 아니다 (quick 울타리를 베끼면 셸이 막힌다)", () => {

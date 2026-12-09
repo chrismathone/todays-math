@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { box, drag } from "@/__tests__/helpers/reorderPointer";
 import { SimpleHifi } from "./SimpleHifi";
 import { BLOCKERS, FORMATS, TIERS, VARIANTS, questionsFor } from "./fixtures";
 
@@ -479,5 +480,30 @@ describe("Wire A를 유지한 Hi-fi 네 안", () => {
     expect(cards(frame("H1-2"))[0].dataset.hifiQuestion).toBe(
       questionsFor(VARIANTS[0])[0].id,
     );
+  });
+
+  it("번호를 끌어 다른 줄의 아래쪽 반에 놓으면 그 뒤로 — 공용 끌기", () => {
+    render(<SimpleHifi />);
+    const review = frame("H2-2");
+    const before = cards(review).map((card) => card.dataset.hifiQuestion);
+    const handle = query(review).getByRole("button", {
+      name: "1번 문항 본문으로 이동, Alt와 방향키로 순서 변경",
+    });
+    // 순서표 0~400 × 0~400, 줄은 50px 마다 40px 높이
+    const wrap = handle.closest("table")!.parentElement!;
+    box(wrap, 0, 0, 400, 400);
+    wrap
+      .querySelectorAll<HTMLElement>("[data-reorder-index]")
+      .forEach((row) => {
+        const index = Number(row.dataset.reorderIndex);
+        box(row, 0, index * 50, 400, index * 50 + 40);
+      });
+    drag(handle, [20, 20], [20, 135]); // 3번(100~140)의 아래쪽 반
+    expect(cards(review).map((card) => card.dataset.hifiQuestion)).toEqual([
+      before[1],
+      before[2],
+      before[0],
+      ...before.slice(3),
+    ]);
   });
 });

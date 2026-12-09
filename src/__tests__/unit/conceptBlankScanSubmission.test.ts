@@ -2,9 +2,12 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createHash, randomUUID } from "node:crypto";
 import QRCode from "qrcode";
+import sharp from "sharp";
+import { bentPhoto } from "../helpers/conceptBlankScanBentPhoto";
 import { openScanTestDb } from "../helpers/conceptBlankScanDb";
-import { scanWorld } from "../helpers/conceptBlankScanFixture";
+import { nextScanSheet, scanWorld } from "../helpers/conceptBlankScanFixture";
 import { scanCorrectionInputSchema } from "@/contracts/conceptBlankScanApi.contract";
+import { scanMatchedBypass } from "../helpers/scanMatchedPrepare";
 import {
   beginScanSubmission,
   getScanSubmission,
@@ -13,6 +16,11 @@ import {
   overrideScanGrade,
 } from "@/lib/concept-blank/scan/submission";
 import type { ScanPhotoStorage } from "@/lib/concept-blank/scan/storage.server";
+vi.mock("@/lib/concept-blank/scan/flatten.server", async (original) =>
+  (await import("../helpers/scanMatchedPrepare")).matchedPrepare(
+    await original(),
+  ),
+);
 
 let local: Awaited<ReturnType<typeof openScanTestDb>>;
 let world: Awaited<ReturnType<typeof scanWorld>>;
@@ -40,12 +48,15 @@ const photo = (part = "student", p = world.issued.id) =>
     width: 700,
     margin: 4,
   });
-const start = (requestId = randomUUID()) =>
-  beginScanSubmission(
+const start = async (requestId?: string) => {
+  // 요청 번호를 주면 같은 요청의 되풀이를 본다 — 시험지는 그대로.
+  if (!requestId) await nextScanSheet(local, world);
+  return beginScanSubmission(
     world.student,
-    { printedSheetId: world.issued.id, requestId },
+    { printedSheetId: world.issued.id, requestId: requestId ?? randomUUID() },
     local.db,
   );
+};
 beforeAll(async () => {
   local = await openScanTestDb();
   world = await scanWorld(local);
@@ -145,7 +156,7 @@ describe("scan submissions, staged photos and immutable answers", () => {
       ),
     ).rejects.toThrow(/같은 요청/);
   });
-  it("validates photo QR, stores uncertain registration with no overlays and replaces without losing evidence", async () => {
+  it("validates photo QR, stores the matched registration and replaces without losing evidence", async () => {
     const a = await start();
     await expect(
       addScanPhoto(
@@ -159,7 +170,10 @@ describe("scan submissions, staged photos and immutable answers", () => {
       addScanPhoto(
         world.student,
         a.id,
-        { revision: 0, imageDataUrl: await photo("student", randomUUID()) },
+        {
+          revision: 0,
+          imageDataUrl: await photo("student", randomUUID()),
+        },
         deps(),
       ),
     ).rejects.toThrow(/다른 발행/);
@@ -170,8 +184,8 @@ describe("scan submissions, staged photos and immutable answers", () => {
       deps(),
     );
     let view = await getScanSubmission(world.student, a.id, local.db);
-    expect(view.photos[0].registration.status).toBe("uncertain");
-    expect(view.photos[0].registration).not.toHaveProperty("slots");
+    // 표식 넷을 맞춘 사진만 저장된다(시험 대역이 합성 사진을 «맞춘 사진»으로 만든다).
+    expect(view.photos[0].registration.status).toBe("matched");
     await expect(
       addScanPhoto(
         world.student,
@@ -187,7 +201,10 @@ describe("scan submissions, staged photos and immutable answers", () => {
     await addScanPhoto(
       world.student,
       a.id,
-      { revision: view.revision, imageDataUrl: await photo() },
+      {
+        revision: view.revision,
+        imageDataUrl: await photo(),
+      },
       deps(),
     );
     view = await getScanSubmission(world.student, a.id, local.db);
@@ -210,6 +227,30 @@ describe("scan submissions, staged photos and immutable answers", () => {
       ),
     ).toBe(true);
   });
+  it("stops a photo whose four corner marks did not register before storing or reading it — there is no way to upload it anyway", async () => {
+    // 원장님 2026-12-02: 운영 사진 셋이 모두 모서리 표식이 잘려 사진 위 첨삭이 한 번도 안 그려졌다.
+    // 원장님 2026-12-03: 표식 네 개가 아니면 분석하지 않는다 — 다시 찍게 한다(«이대로 올리기» 없앰).
+    const a = await start();
+    const uploads = vi.mocked(storage.upload).mock.calls.length;
+    scanMatchedBypass.on = false;
+    try {
+      for (const input of [
+        { revision: 0, imageDataUrl: await photo() },
+        { revision: 0, imageDataUrl: await photo(), allowUnmatched: true },
+      ])
+        // 옛 화면의 «이대로 올리기» 칸은 이제 계약에 없다 — 입력 검사에서 막힌다.
+        await expect(
+          addScanPhoto(world.student, a.id, input as never, deps()),
+        ).rejects.toThrow();
+    } finally {
+      scanMatchedBypass.on = true;
+    }
+    expect(vi.mocked(storage.upload).mock.calls.length).toBe(uploads);
+    expect(
+      (await getScanSubmission(world.student, a.id, local.db)).photos,
+    ).toEqual([]);
+  });
+
   it("keeps a staged metadata row on upload failure and will not promote an older in-flight upload", async () => {
     const a = await start();
     const imageDataUrl = await photo();
@@ -361,5 +402,35 @@ describe("scan submissions, staged photos and immutable answers", () => {
     await expect(
       overrideScanGrade(world.teacher, a.id, override, local.db),
     ).rejects.toThrow(/최신/);
+  });
+});
+
+describe("curled photos", () => {
+  it("takes a curled page whose QR no reader decodes — the issued layout reaches the photo check", async () => {
+    // 2026-12-04 운영 2쪽. 쪽 자리(layout)가 사진 검사까지 가야 네 표식 · 인쇄한 QR 칸으로 쪽을 찾는다.
+    const a = await start();
+    const { image } = bentPhoto({
+      sheet: world.issued.id,
+      page: 1,
+      curl: 1,
+      origin,
+      layout: world.layout.pages[0],
+    });
+    const png = await sharp(Buffer.from(image.data), {
+      raw: { width: image.width, height: image.height, channels: 4 },
+    })
+      .removeAlpha()
+      .png()
+      .toBuffer();
+    const added = await addScanPhoto(
+      world.student,
+      a.id,
+      {
+        revision: 0,
+        imageDataUrl: `data:image/png;base64,${png.toString("base64")}`,
+      },
+      deps(),
+    );
+    expect(added.page).toBe(1);
   });
 });

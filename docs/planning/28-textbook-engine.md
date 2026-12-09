@@ -42,3 +42,6 @@
 ## 4. 진행
 
 - 2026-11-25 — 문서 작성. 0단계를 Codex 트랙 `textbook-engine-census` 에 맡김(지시서 `tracks/briefs/textbook-engine-census.md`).
+- 2026-11-25 — **0단계 끝**(`tracks/reports/textbook-engine-census.md`): 중1 · 중2 8,502행 → ⓐ 155 · ⓑ 2,673 · ⓒ 5,674(그림 3,327행 연결 · 522행 직접 열람 — 나머지 그림 행은 표본만). 1단계 트랙 9개 제안 → 원장님 «T1 부터».
+- 2026-11-25 — **T1 끝 · main 병합 · 배포**(`tracks/reports/textbook-engine-t1.md`): 새 30유형(출처 `textbook-20261125` — RPM 출처와 분리 · 승인 목록 `textbook-engine-t1/approved-types.json`) · 기존 재사용 15 · 대체 원장 470행 · 보류 74행. 기존 1,517키 출력 불변. 🔴 **아직 적재 · 잠금 전** — 30유형은 `unloaded-types.json` 에 빚으로 적었다(2단계에서 갚는다).
+- 2026-11-29 — **T1 적재 · 잠금(2단계)** — 드라이런을 원장님께 보이고 «그대로 적재하고 잠가». 적재 169문항(계획 `scripts/import/plans/2026-11-29-교과서엔진-T1.json` · 원장 `tracks/reports/engine-load-교과서엔진-T1-30유형.json` · 전부 출제 허용). 잠금은 대체 원장의 470 가운데 열린 468(이미 잠김 2) + 그 원문의 열린 지정 변형 540 — `hold-school-textbook.ts --hold-ids scripts/import/textbook/engine-locks/t1-20261129.json`(이번에 더한 «목록만 잠금»). 교과서 출제 가능 11,822 → 11,354. `unloaded-types.json` 빚 30 → 0. 되돌림: 원문은 `--release`(externalId 목록) · 변형은 대응을 다시 검증한 뒤.

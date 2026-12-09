@@ -1,8 +1,10 @@
 import { z } from "zod";
 import {
   CONCEPT_BLANK_FORMS,
+  CONCEPT_BLANK_LEVELS,
   conceptBlankSelectionSchema,
   figureItemSchema,
+  sectionKeySchema,
 } from "./conceptBlank.contract";
 
 /** v1 freezes print-time content. Never rebuild a saved snapshot from today's bank. */
@@ -36,6 +38,12 @@ export const scanQuestionSchema = z.strictObject({
   prompt: nonempty,
   figure: figureItemSchema.optional(),
 });
+export const scanClassificationSchema = z.strictObject({
+  source: z.enum(["concept", "ox", "apply", "figure"]),
+  sourceId: id,
+  section: sectionKeySchema,
+  conceptId: id.optional(),
+});
 export const scanTargetSchema = z.strictObject({
   id,
   questionId: id,
@@ -48,6 +56,13 @@ export const scanTargetSchema = z.strictObject({
     .max(10),
   /** A has region-level writing but concept-level judgments; no invented matching rule. */
   manualReviewReason: nonempty.optional(),
+  /** Frozen on new issues only. Older snapshots have no classification. */
+  classification: scanClassificationSchema.optional(),
+  /**
+   * 그 문항의 난이도 — 발행 때 분류와 같은 확인을 지난 목표에만 얼린다(원장님 2026-12-07 «가능한 모든 팩터들로» ·
+   * Codex 협의 (나)). 읽는 판을 먼저 내고 쓰는 판을 나중에 — 없는 옛 지면은 지금 은행으로 소급하지 않는다.
+   */
+  level: z.enum(CONCEPT_BLANK_LEVELS).optional(),
 });
 const pageBase = z.strictObject({
   number: positiveInt,
@@ -110,11 +125,39 @@ export const scanSnapshotSchema = z
       });
   });
 
+/** 읽는 모델이 칸마다 돌려주는 표지 — 이 차례가 저장 · 화면의 차례다. 판정에는 쓰지 않는 관찰 기록. */
+export const SCAN_READ_TAGS = [
+  "clear",
+  "faint",
+  "erased",
+  "outside",
+  "red-overlap",
+  "blank",
+] as const;
+/** «확인 필요»의 까닭 곁에 다는 표지 — 또렷함 · 빈칸은 까닭이 아니다(원장님 2026-12-07 «? 이유 저장도 진행해»). */
+export const SCAN_READ_MARKS = [
+  "faint",
+  "erased",
+  "outside",
+  "red-overlap",
+] as const;
+export const scanReadTagsSchema = z
+  .array(z.enum(SCAN_READ_TAGS))
+  .max(SCAN_READ_TAGS.length);
+/** 아는 표지만 한 번씩, 정해진 차례로 — 모르는 값 · 배열이 아닌 꼴은 걷는다(모델 응답 · 저장된 값 모두). */
+export function scanReadTagsOf(
+  value: unknown,
+): (typeof SCAN_READ_TAGS)[number][] {
+  return Array.isArray(value)
+    ? SCAN_READ_TAGS.filter((tag) => value.includes(tag))
+    : [];
+}
 export const scanReadSchema = z
   .strictObject({
     id,
     status: z.enum(["read", "uncertain", "unreadable", "blank"]),
     text,
+    tags: scanReadTagsSchema.optional(),
   })
   .superRefine((r, ctx) => {
     if (
@@ -172,6 +215,19 @@ export const scanSubmissionStateSchema = z.enum([
   "graded",
   "teacher-corrected",
 ]);
+export const SCAN_PUBLISHED_STATES: readonly z.infer<
+  typeof scanSubmissionStateSchema
+>[] = ["graded", "teacher-corrected"];
+export const SCAN_REVIEW_CAUSE_CODES = [
+  "read-uncertain",
+  "read-unreadable",
+  "marked-unsure",
+  "no-read",
+  "no-model-row",
+  "manual",
+  "model",
+  "teacher",
+] as const;
 export const scanSubmissionSchema = z
   .strictObject({
     id,
@@ -203,6 +259,7 @@ export const scanSubmissionSchema = z
 export type ScanSnapshot = z.infer<typeof scanSnapshotSchema>;
 export type ScanPage = z.infer<typeof scanPageSchema>;
 export type ScanTarget = z.infer<typeof scanTargetSchema>;
+export type ScanClassification = z.infer<typeof scanClassificationSchema>;
 export type ScanRead = z.infer<typeof scanReadSchema>;
 export type ScanCorrection = z.infer<typeof scanCorrectionSchema>;
 export type ScanGrade = z.infer<typeof scanGradeSchema>;

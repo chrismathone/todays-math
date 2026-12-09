@@ -1,0 +1,8 @@
+
+ RUN  v4.1.11 /Volumes/새 볼륨/today-worktrees/today_/textbook-t2-expression
+
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  21:32:25
+   Duration  819ms (transform 188ms, setup 247ms, import 16ms, tests 342ms, environment 169ms)

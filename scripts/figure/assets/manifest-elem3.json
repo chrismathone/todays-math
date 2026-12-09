@@ -1,0 +1,111 @@
+{
+  "assets": [
+    {
+      "slug": "hand-open",
+      "label": "편 손(한 뼘)",
+      "file": "hand-open.png",
+      "viewBox": [
+        100,
+        70
+      ],
+      "tags": [
+        "사람",
+        "손",
+        "뼘",
+        "길이",
+        "PNG"
+      ]
+    },
+    {
+      "slug": "face-mark",
+      "label": "얼굴 표시",
+      "file": "face-mark.png",
+      "viewBox": [
+        40,
+        40
+      ],
+      "tags": [
+        "사람",
+        "얼굴",
+        "표시",
+        "PNG"
+      ]
+    },
+    {
+      "slug": "person-holding-stick",
+      "label": "막대 쥔 사람",
+      "file": "person-holding-stick.png",
+      "viewBox": [
+        70,
+        110
+      ],
+      "tags": [
+        "사람",
+        "막대",
+        "원",
+        "PNG"
+      ]
+    },
+    {
+      "slug": "head-side",
+      "label": "옆모습 머리(눈높이)",
+      "file": "head-side.png",
+      "viewBox": [
+        40,
+        40
+      ],
+      "tags": [
+        "사람",
+        "얼굴",
+        "눈높이",
+        "들이",
+        "PNG"
+      ]
+    },
+    {
+      "slug": "strawberry",
+      "label": "딸기",
+      "file": "strawberry.png",
+      "viewBox": [
+        40,
+        44
+      ],
+      "tags": [
+        "음식",
+        "딸기",
+        "나눗셈",
+        "PNG"
+      ]
+    },
+    {
+      "slug": "chair",
+      "label": "의자",
+      "file": "chair.png",
+      "viewBox": [
+        40,
+        48
+      ],
+      "tags": [
+        "사물",
+        "의자",
+        "곱셈",
+        "배열",
+        "PNG"
+      ]
+    },
+    {
+      "slug": "kettle",
+      "label": "주전자",
+      "file": "kettle.png",
+      "viewBox": [
+        120,
+        110
+      ],
+      "tags": [
+        "사물",
+        "들이",
+        "PNG"
+      ]
+    }
+  ]
+}

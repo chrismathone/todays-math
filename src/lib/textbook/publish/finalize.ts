@@ -184,7 +184,6 @@ export async function finalizePublish(
   if (request.state === "done") return publishJob(db, request, true);
   if (request.state !== "open")
     throw conflict("그만둔 발행 작업입니다. 발행을 다시 시작해 주세요.");
-
   // ── 트랜잭션 밖의 확인 — 느린 것(자산 바이트 검증)은 잠금 없이 한다. 확정 안에서 revision 을 다시 본다
   const steps = await loadSteps(db, actor.id, requestId);
   if (jobStatus(request, steps) !== "ready") {
@@ -193,21 +192,57 @@ export async function finalizePublish(
       throw blocked(issues);
     throw conflict("조판이 아직 끝나지 않았습니다.");
   }
+  // 확정을 시작했다고 적는다 — 검증이 길어도 이 요청은 «살아 있음»(15분 기준)에 든다. 준비 확인을 지난 뒤에만 적는다:
+  // 조판이 안 끝나 거절되는 확정이 만료 요청을 되살리지 않게(codex 여섯째 재검토 — 고칠 것 2).
+  // 요청 행을 잠그는 문장이라 새 예약의 그만두기 · 같은 요청의 다른 확정과 줄을 선다(codex 다섯째 재검토 — 막는 것 2)
+  const touched = await db.execute(
+    `UPDATE "textbook_request" SET "updated_at" = ${SQL_NOW}
+      WHERE "user_id" = $1::uuid AND "request_id" = $2::uuid AND "state" = 'open'`,
+    [actor.id, requestId],
+  );
+  if (touched !== 1) {
+    // 다른 창이 같은 요청을 먼저 확정했으면 그 결과를 그대로 돌려준다(codex 여섯째 재검토 — 막는 것)
+    const now = await loadPublishRequest(db, actor.id, editionId, requestId);
+    if (now.state === "done") return publishJob(db, now, true);
+    throw conflict("그만둔 발행 작업입니다. 발행을 다시 시작해 주세요.");
+  }
   const reserved = await assembleExchange(db, editionId, {
     exportedAt: deps.now().toISOString(),
     qrStates: ["reserved", "active"],
   });
   const paged = collectPageMap(steps, reserved);
-  const merged = (view: "student" | "answers") =>
-    steps.find((step) => step.kind === "merge" && step.view === view)!;
+  const pdfs =
+    request.publicationContract === 2
+      ? ([
+          ["student", "student-pdf"],
+          ["teacher", "teacher-pdf"],
+          ["solutions", "solutions-pdf"],
+        ] as const)
+      : ([
+          ["student", "student-pdf"],
+          ["answers", "answer-pdf"],
+        ] as const);
+  const merged = pdfs.map(([view, kind]) => {
+    const step = steps.find(
+      (entry) => entry.kind === "merge" && entry.view === view,
+    );
+    if (!step) throw conflict("발행 계약에 필요한 PDF가 없습니다.");
+    return { view, kind, step };
+  });
   const extra = (kind: "spread" | "offline") =>
     steps.find((step) => step.kind === kind);
   const spread = extra("spread");
   const issues = [
     ...paged.issues,
-    ...qrReadbackIssues(merged("student").result?.qrChecks ?? [], reserved),
-    ...qrReadbackIssues(merged("answers").result?.qrChecks ?? [], reserved, {
-      requireAll: false,
+    ...merged.flatMap(({ view, step }) => {
+      const qrs = step.result?.qrChecks ?? [];
+      if (view === "solutions")
+        return qrs.length
+          ? [issue("qr-unexpected", "정답과 해설 지면에 QR이 있습니다.")]
+          : [];
+      return qrReadbackIssues(qrs, reserved, {
+        requireAll: view !== "answers",
+      });
     }),
     // 펼침면은 다른 파일이다 — 그 파일에서 다시 읽은 것을 따로 본다
     ...(spread
@@ -276,11 +311,7 @@ export async function finalizePublish(
       [editionId],
     );
 
-    for (const [view, kind] of [
-      ["student", "student-pdf"],
-      ["answers", "answer-pdf"],
-    ] as const) {
-      const step = merged(view);
+    for (const { view, kind, step } of merged) {
       await insertArtifact(tx, editionId, {
         kind,
         sha256: step.sha256!,

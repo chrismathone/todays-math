@@ -1,0 +1,279 @@
+/* 구성 카드의 A4 미니어처. 크기는 카드 폭(cqw)을 따르고, 색은 구성 확인의 변수를 따른다. */
+.page {
+  container-type: inline-size;
+  width: 100%;
+  height: 100%;
+  background: #fff;
+}
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 3.2cqw;
+  width: 100%;
+  height: 100%;
+  padding: 9cqw 8cqw 8cqw 11cqw;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: #fff;
+}
+.page i,
+.page b,
+.page span {
+  display: block;
+  flex: none;
+}
+.line,
+.lineAccent {
+  height: 2.6cqw;
+  border-radius: 2cqw;
+  background: #dde3ec;
+}
+.lineAccent {
+  height: 3.4cqw;
+  background: var(--qc-accent);
+}
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: 3cqw;
+  padding: 4cqw;
+  border: 1px solid #dde3ec;
+  border-radius: 2cqw;
+  box-sizing: border-box;
+}
+.concept {
+  border: 0;
+  border-left: 2.6cqw solid var(--qc-accent);
+  border-radius: 0 4cqw 0 0;
+  background: var(--qc-concept);
+}
+.soft {
+  border: 0;
+  background: var(--qc-accent-soft);
+}
+.rule {
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 7cqw,
+    #e8edf3 7cqw calc(7cqw + 1px)
+  );
+}
+.cover {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  margin: -9cqw -8cqw -8cqw -11cqw;
+  background: var(--qc-accent);
+}
+.cover span {
+  color: #fff;
+  font-size: 10cqw;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.3;
+  padding: 0 6cqw;
+}
+.tocRow,
+.step,
+.check {
+  display: flex !important;
+  align-items: center;
+  gap: 3cqw;
+}
+.tocRow {
+  justify-content: space-between;
+}
+.dot {
+  width: 6cqw;
+  height: 2.6cqw;
+  border-radius: 2cqw;
+  background: #c7d2e0;
+}
+.step b {
+  width: 7cqw;
+  height: 7cqw;
+  border-radius: 50%;
+  background: var(--qc-accent);
+  color: #fff;
+  font-size: 4.6cqw;
+  line-height: 7cqw;
+  text-align: center;
+}
+.step .line {
+  flex: 1;
+}
+.check i:first-child {
+  width: 6cqw;
+  height: 6cqw;
+  border: 1px solid var(--qc-accent);
+  border-radius: 1cqw;
+}
+.cross {
+  color: var(--qc-accent);
+  font-size: 8cqw;
+  font-weight: 700;
+  line-height: 1;
+}
+.table {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: #dde3ec;
+  border: 1px solid #dde3ec;
+}
+.table i {
+  height: 12cqw;
+  background: #fff;
+}
+.bubble {
+  width: 74%;
+  height: 11cqw;
+  border-radius: 3cqw;
+  border: 1px solid #dfe8e1;
+  box-sizing: border-box;
+}
+.small {
+  height: 8cqw;
+}
+.teacher {
+  background: var(--qc-teacher);
+  border-color: var(--qc-teacher-line);
+}
+.student1,
+.student2 {
+  align-self: flex-end;
+}
+.student1 {
+  background: var(--qc-student1);
+  border-color: var(--qc-student1-line);
+}
+.student2 {
+  background: var(--qc-student2);
+  border-color: var(--qc-student2-line);
+}
+.board {
+  display: flex !important;
+  flex-direction: column;
+  gap: 2.6cqw;
+  margin: 1.5cqw 3cqw;
+  padding: 3.4cqw 5cqw;
+  background: var(--qc-board);
+  box-shadow: 0 0 0 1.6cqw #9a7550;
+}
+.board i {
+  height: 2.4cqw;
+  border-radius: 2cqw;
+  background: #f4f2e8;
+  opacity: 0.85;
+}
+.board i:first-child {
+  width: 45%;
+  background: #f3dd8a;
+}
+.blankRow {
+  display: flex !important;
+  align-items: flex-end;
+  gap: 6%;
+  height: 7cqw;
+}
+.blank {
+  height: 1px;
+  border-bottom: 1.4px solid #6a7c90;
+}
+.qa {
+  display: flex !important;
+  flex-direction: column;
+  gap: 3cqw;
+}
+.workLine {
+  height: 5cqw;
+  border-bottom: 1px solid #d3dbe6;
+}
+.columns {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  gap: 4cqw;
+}
+.columns span {
+  display: flex !important;
+  flex-direction: column;
+  gap: 2.4cqw;
+  padding: 3cqw;
+  border: 1px solid #dde3ec;
+  border-radius: 2cqw;
+}
+.map {
+  position: relative;
+  height: 60cqw;
+}
+.map i {
+  position: absolute;
+  width: 26cqw;
+  height: 12cqw;
+  border: 1px solid var(--qc-accent);
+  border-radius: 6cqw;
+  background: var(--qc-accent-soft);
+}
+.map i:nth-child(1) {
+  left: 28%;
+  top: 0;
+}
+.map i:nth-child(2) {
+  left: 0;
+  top: 40%;
+}
+.map i:nth-child(3) {
+  right: 0;
+  top: 40%;
+}
+.map i:nth-child(4) {
+  left: 28%;
+  bottom: 0;
+}
+.problem {
+  display: flex !important;
+  flex-direction: column;
+  gap: 2.4cqw;
+  padding: 3cqw;
+  border-top: 1px solid #dde3ec;
+  box-sizing: border-box;
+}
+.problem b {
+  color: var(--qc-accent);
+  font-size: 5.6cqw;
+  font-weight: 700;
+  line-height: 1;
+}
+.illustration {
+  height: 42cqw;
+  border-radius: 3cqw;
+  background: linear-gradient(135deg, #f4e7c9, #dcebdc);
+}
+.index {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  gap: 3cqw 6cqw;
+}
+.index span {
+  display: flex !important;
+  align-items: center;
+  gap: 2cqw;
+}
+.index .line {
+  flex: 1;
+}
+.index b {
+  width: 5cqw;
+  height: 2.6cqw;
+  border-radius: 1cqw;
+  background: var(--qc-accent);
+  opacity: 0.6;
+}
+.more {
+  margin: auto;
+  color: var(--learn-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}

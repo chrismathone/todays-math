@@ -148,7 +148,7 @@ describe("페이지 로딩 스켈레톤", () => {
 
 describe("[D-07] 시안 목록이 새지 않는다", () => {
   it("PageSkeletons 가 내보낸 자리는 전부 /dev/skeletons 에 실린다", () => {
-    const page = readFileSync("src/app/dev/skeletons/page.tsx", "utf-8");
+    const page = readFileSync("src/app/dev/skeletons/page.dev.tsx", "utf-8");
     const exported = collectBarrelExports(
       "src/components/ui/PageSkeletons.tsx",
     );

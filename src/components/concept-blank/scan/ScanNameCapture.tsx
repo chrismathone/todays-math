@@ -1,19 +1,45 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type MutableRefObject,
+} from "react";
 import { PickerDialog } from "@/components/picker-dialog/PickerDialog";
 import type { ScanNameCaptureView } from "@/contracts/conceptBlankScanName.contract";
 import { encodeScanPhoto, SCAN_PHOTO_ACCEPT } from "./image";
 import type { ScanSource } from "./api";
 import s from "./scan.module.css";
+import {
+  ScanCornerGuide,
+  ScanCornerRetry,
+  scanPhotoRefusal,
+} from "./ScanCornerGuide";
+import { SCAN_CORNERS_MISSING } from "@/contracts/conceptBlankScanPhoto.contract";
+import { SCAN_JOB_DETAIL, ScanProgress } from "./ScanProgress";
+import type { ScanShotResult } from "./ScanCamera";
+
+/** 화면 안 카메라(`ScanApp` 이 띄운다)가 1쪽을 이 화면의 이름 읽기로 보낼 때 쓰는 손잡이. */
+export type ScanNameBridge = {
+  send(file: File): Promise<ScanShotResult>;
+  pickFile(): void;
+  nativeCamera(): void;
+};
 
 export function ScanNameCapture({
   issueId,
   source,
   onLinked,
+  onCamera,
+  bridgeRef,
 }: {
   issueId: string;
   source: ScanSource;
   onLinked: (id: string) => Promise<void>;
+  /** 있으면 «1쪽 찍기»가 화면 안 카메라를 연다. */
+  onCamera?: () => void;
+  bridgeRef?: MutableRefObject<ScanNameBridge | null>;
 }) {
   const [captureId, setCaptureId] = useState<string | undefined>(() =>
     typeof window === "undefined"
@@ -22,12 +48,15 @@ export function ScanNameCapture({
         undefined),
   );
   const [view, setView] = useState<ScanNameCaptureView>();
+  const [uploading, setUploading] = useState<number>();
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [picker, setPicker] = useState(false),
     [query, setQuery] = useState("");
   const input = useRef<HTMLInputElement>(null),
     camera = useRef<HTMLInputElement>(null),
+    [cornerFile, setCornerFile] = useState<File>(),
+    [refused, setRefused] = useState<string>(),
     opener = useRef<HTMLButtonElement>(null),
     autoOpened = useRef<string | null>(null),
     linking = useRef(false),
@@ -52,6 +81,7 @@ export function ScanNameCapture({
         next.writtenName &&
         !next.job &&
         !next.submissionId &&
+        !next.suggestion &&
         autoOpened.current !== next.id
       ) {
         autoOpened.current = next.id;
@@ -99,23 +129,77 @@ export function ScanNameCapture({
       setBusy(false);
     }
   };
+  /** 1쪽을 올려 이름 읽기를 시작한다 — 받은 뒤의 화면 상태까지. 거절은 던진다. */
+  const send = async (file: File) => {
+    setUploading(Date.now());
+    const result = await (async () => {
+      try {
+        const image = await encodeScanPhoto(file);
+        return await source.nameStart({
+          printedSheetId: issueId,
+          requestId: crypto.randomUUID(),
+          imageDataUrl: image.dataUrl,
+        });
+      } finally {
+        setUploading(undefined);
+      }
+    })();
+    const url = new URL(window.location.href);
+    url.searchParams.set("nameCapture", result.id);
+    window.history.replaceState(null, "", url);
+    setCaptureId(result.id);
+    setView(undefined);
+    setQuery("");
+  };
   const photo = (file?: File) => {
     if (!file) return;
+    setCornerFile(undefined);
+    setRefused(undefined);
     void act(async () => {
-      const image = await encodeScanPhoto(file);
-      const result = await source.nameStart({
-        printedSheetId: issueId,
-        requestId: crypto.randomUUID(),
-        imageDataUrl: image.dataUrl,
-      });
-      const url = new URL(window.location.href);
-      url.searchParams.set("nameCapture", result.id);
-      window.history.replaceState(null, "", url);
-      setCaptureId(result.id);
-      setView(undefined);
-      setQuery("");
+      try {
+        await send(file);
+      } catch (cause) {
+        // 모서리를 못 맞춘 사진 — AI 에 보내기 전에 멈췄다. 다시 찍기 창을 띄운다.
+        if (cause instanceof Error && cause.message === SCAN_CORNERS_MISSING) {
+          setCornerFile(file);
+          return;
+        }
+        // 그 밖의 거절 — 까닭을 찍는 사람 눈앞에.
+        setRefused(scanPhotoRefusal(cause));
+        throw cause;
+      }
     });
   };
+  useEffect(() => {
+    if (!bridgeRef) return;
+    bridgeRef.current = {
+      // 카메라가 띄운 쪽 — 거절의 까닭은 카메라의 상태 카드가 보여 준다.
+      send: async (file) => {
+        if (inFlight.current)
+          return {
+            status: "refused",
+            reason: "앞선 사진을 올리는 중입니다. 잠시 뒤 다시 찍어 주세요.",
+          };
+        inFlight.current = true;
+        setBusy(true);
+        setError("");
+        try {
+          await send(file);
+          return { status: "saved", page: 1 };
+        } catch (cause) {
+          return { status: "refused", reason: scanPhotoRefusal(cause) };
+        } finally {
+          inFlight.current = false;
+          setBusy(false);
+        }
+      },
+      pickFile: () => input.current?.click(),
+      nativeCamera: () => camera.current?.click(),
+    };
+    return () => {
+      bridgeRef.current = null;
+    };
+  });
   const choose = (studentId: string) =>
     void act(async () => {
       const result = await source.nameAction(captureId!, {
@@ -127,10 +211,38 @@ export function ScanNameCapture({
   const waiting = busy || !!view?.job;
   return (
     <section aria-label="1쪽 촬영">
+      {cornerFile || refused ? (
+        <ScanCornerRetry
+          reason={cornerFile ? undefined : refused}
+          onRetake={() => {
+            setCornerFile(undefined);
+            setRefused(undefined);
+            if (onCamera) onCamera();
+            else camera.current?.click();
+          }}
+          onCancel={() => {
+            setCornerFile(undefined);
+            setRefused(undefined);
+          }}
+        />
+      ) : null}
+      {view?.job ? (
+        <ScanProgress
+          label={
+            view.job === "waiting"
+              ? "앞선 요청을 기다리는 중"
+              : "1쪽에서 이름과 답을 읽는 중"
+          }
+          detail={SCAN_JOB_DETAIL}
+        />
+      ) : uploading ? (
+        <ScanProgress label="사진을 올리는 중" startedAt={uploading} />
+      ) : null}
       <p className={s.notice}>
-        채점하기 전의 답안을 1쪽부터 찍어 주세요. QR과 네 모서리 표식이 모두
-        나오게 한 쪽 전체를 찍습니다. 1쪽의 이름을 읽어 학생을 찾습니다.
+        채점하기 전의 답안을 1쪽부터 찍어 주세요. 1쪽의 이름을 읽어 학생을
+        찾습니다.
       </p>
+      <ScanCornerGuide />
       <p className={s.meta}>
         사진은 답과 이름을 읽고 채점하려고 외부 AI(Claude)로 보냅니다.
       </p>
@@ -144,7 +256,7 @@ export function ScanNameCapture({
           type="button"
           className={s.primary}
           disabled={waiting}
-          onClick={() => camera.current?.click()}
+          onClick={() => (onCamera ? onCamera() : camera.current?.click())}
         >
           1쪽 찍기
         </button>
@@ -191,7 +303,7 @@ export function ScanNameCapture({
             void act(async () => receive(await source.nameGet(captureId)))
           }
         >
-          다시 확인
+          새로 불러오기
         </button>
       ) : null}
       {view?.job ? (
@@ -233,13 +345,28 @@ export function ScanNameCapture({
                   }`
                 : "이름을 또렷하게 읽지 못했습니다."}
           </p>
+          {view.suggestion ? (
+            <>
+              <p>
+                비슷한 이름: {view.suggestion.name} ·{" "}
+                {view.suggestion.className}
+              </p>
+              <button
+                type="button"
+                disabled={waiting}
+                onClick={() => choose(view.suggestion!.id)}
+              >
+                {view.suggestion.name} 학생으로 연결
+              </button>
+            </>
+          ) : null}
           <button
             ref={opener}
             type="button"
             disabled={waiting}
             onClick={() => setPicker(true)}
           >
-            학생 고르기
+            {view.suggestion ? "다른 학생 고르기" : "학생 고르기"}
           </button>
         </>
       ) : null}
@@ -253,8 +380,12 @@ export function ScanNameCapture({
           <div className={s.pickerBody}>
             {view.writtenName?.text ? (
               <p>
-                읽은 이름: {view.writtenName.text}. 이름이 같은 학생을 위에
-                두었습니다.
+                읽은 이름: {view.writtenName.text}.{" "}
+                {view.students.some((student) => student.candidate)
+                  ? "이름이 같은 학생을 위에 두었습니다."
+                  : view.students.some((student) => student.similar)
+                    ? "같은 이름은 없어 비슷한 이름을 위에 두었습니다."
+                    : "명단에서 같은 이름을 찾지 못했습니다. 이름이나 반으로 찾아 주세요."}
               </p>
             ) : null}
             <label>
@@ -265,13 +396,17 @@ export function ScanNameCapture({
             {view.students.map((student) => (
               <div className={s.rosterRow} key={student.id}>
                 <span>
-                  {student.candidate ? "이름 같음 · " : ""}
+                  {student.candidate
+                    ? "이름 같음 · "
+                    : student.similar
+                      ? "비슷한 이름 · "
+                      : ""}
                   {student.name} · {student.className}
                 </span>
                 <button
                   type="button"
                   disabled={busy}
-                  aria-label={`${student.name} 고르기`}
+                  aria-label={`${student.name} · ${student.className} 고르기`}
                   onClick={() => choose(student.id)}
                 >
                   고르기

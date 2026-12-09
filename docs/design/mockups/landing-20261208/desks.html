@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>두 과목의 책상 · 오늘 수학과 오늘 영어</title>
+    <link rel="icon" href="../../../../public/brand/favicon-32.png" />
+    <link rel="stylesheet" href="desks.css" />
+    <script src="desks.js" defer></script>
+  </head>
+  <body id="top">
+    <a href="#main" class="skip">본문 바로가기</a>
+    <header class="deskhead">
+      <a href="#top" class="brand"
+        ><img
+          src="../../../../public/brand/today-math-mark.svg"
+          width="33"
+          height="33"
+          alt=""
+        />오늘 수학 <span>·</span> 오늘 영어</a
+      >
+      <nav class="contents-nav" aria-label="페이지 안내">
+        <a href="#process">과목 안내</a><a href="#samples-title">자료 견본</a
+        ><a href="#listening">듣기 체험</a><a href="#planning">수업 준비표</a>
+      </nav>
+      <details class="desk-menu">
+        <summary>메뉴</summary>
+        <nav aria-label="모바일 페이지 안내">
+          <a href="#process">과목 안내</a><a href="#samples-title">자료 견본</a
+          ><a href="#listening">듣기 체험</a><a href="#planning">수업 준비표</a
+          ><a target="_top" href="https://today.aywa.co.kr/learn/login"
+            >학생 로그인</a
+          >
+        </nav>
+      </details>
+      <nav class="accounts" aria-label="계정">
+        <a target="_top" href="https://today.aywa.co.kr/learn/login"
+          >학생 로그인</a
+        ><a
+          class="login"
+          target="_top"
+          href="https://today.aywa.co.kr/login?callbackUrl=%2F"
+          >선생님 로그인</a
+        >
+      </nav>
+    </header>
+    <main id="main">
+      <section class="opening" aria-labelledby="intro-title">
+        <div class="intro">
+          <p class="rubric">선생님 작업실</p>
+          <h1 id="intro-title">오늘은 어떤 <br />수업인가요?</h1>
+          <p class="standfirst">
+            과목을 고르면 선생님이 만들 수 있는<br class="wide-only" />
+            수업 자료를 펼쳐 볼 수 있어요.
+          </p>
+        </div>
+        <div class="bookends">
+          <a class="cover math" href="#math-sample">
+            <div class="photo">
+              <img
+                class="still"
+                src="media/math-desk.webp"
+                width="767"
+                height="1024"
+                alt=""
+              />
+            </div>
+            <div class="cover-copy">
+              <h2>수학 작업실</h2>
+              <span>도형 학습지 보기</span>
+            </div>
+          </a>
+          <a class="cover english" href="#english-sample">
+            <div class="photo">
+              <img
+                class="still"
+                src="media/english-desk.webp"
+                width="766"
+                height="1024"
+                alt=""
+              />
+            </div>
+            <div class="cover-copy">
+              <h2>영어 작업실</h2>
+              <span>독해 자료 보기</span>
+            </div>
+          </a>
+        </div>
+      </section>
+      <section
+        class="desk-process"
+        id="process"
+        aria-labelledby="process-title"
+      >
+        <div class="desk-intro">
+          <p class="rubric">과목별 수업 준비</p>
+          <h2 id="process-title">같은 수업 준비,<br />과목마다 다른 순서.</h2>
+        </div>
+        <div class="process-table">
+          <table>
+            <caption>
+              선생님 작업실에서 수업 자료를 준비하는 순서
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">준비 단계</th>
+                <th scope="col">오늘 수학</th>
+                <th scope="col">오늘 영어</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">자료 모으기</th>
+                <td>
+                  PDF·문제 사진에서 필요한 문항을 고르거나, 문제은행에서 단원과
+                  유형을 정합니다.
+                </td>
+                <td>
+                  시험 범위를 정리하고 수업 지문을 입력하거나 사진에서 글을
+                  읽어옵니다.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">검토하기</th>
+                <td>
+                  분수, 기호, 도형의 표시를 원본과 대조하고 풀이에 필요한 조건을
+                  살핍니다.
+                </td>
+                <td>
+                  문항과 해설의 근거를 원문에서 확인하고, 시험에 넣을 문제를
+                  고릅니다.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">수업에 쓰기</th>
+                <td>
+                  문항 순서와 풀이 여백을 정해 문제지와 정답지를 준비합니다.
+                </td>
+                <td>
+                  검토한 세트를 모아 시험지를 구성하고 인쇄할 지면을 확인합니다.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="samples" aria-labelledby="samples-title">
+        <h2 id="samples-title">수업 자료 견본</h2>
+        <div class="sample-row" id="math-sample">
+          <div class="table-copy">
+            <p class="subject math-ink">오늘 수학</p>
+            <h3>도형 한 문제를<br />우리 반 학습지로.</h3>
+            <p>
+              가지고 있는 PDF와 이미지에서 필요한 문제를 가져오세요. 수식과
+              도형을 확인한 뒤 문제은행에서 고른 문항과 함께 학습지에 담습니다.
+            </p>
+            <a
+              class="text-link"
+              target="_top"
+              href="https://today.aywa.co.kr/signup?callbackUrl=%2F"
+              >선생님 가입하기</a
+            >
+          </div>
+          <article class="proof math-proof" aria-label="수학 학습지 예시">
+            <header><b>수학 학습지</b><span>예시 문항</span></header>
+            <p>밑변이 6 cm이고 높이가 4 cm인<br />삼각형의 넓이를 구하세요.</p>
+            <div
+              class="triangle-figure"
+              role="img"
+              aria-label="밑변 6센티미터, 높이 4센티미터인 삼각형"
+            >
+              <span class="length">6 cm</span><span class="height">4 cm</span>
+            </div>
+            <details>
+              <summary>풀이 보기</summary>
+              <p>밑변 × 높이 ÷ 2 = 6 × 4 ÷ 2 = <b>12 cm²</b></p>
+            </details>
+          </article>
+        </div>
+        <div class="sample-row" id="english-sample">
+          <div class="table-copy">
+            <p class="subject english-ink">오늘 영어</p>
+            <h3>지문 한 편을<br />독해 문제 세트로.</h3>
+            <p>
+              시험 범위와 자료를 정리하고 지문에 맞는 문항과 해설을 준비하세요.
+              검토한 문제 세트를 보관하고 시험지로 구성할 수 있어요.
+            </p>
+            <a
+              class="text-link"
+              target="_top"
+              href="https://today.aywa.co.kr/login?callbackUrl=%2F"
+              >선생님 로그인</a
+            >
+          </div>
+          <article class="proof english-proof" aria-label="영어 독해 자료 예시">
+            <header><b>영어 독해 자료</b><span>예시 문항</span></header>
+            <p lang="en" class="passage">
+              When the library closed for repairs, Mina set a small shelf
+              outside her door. By Friday, her neighbors had filled it with
+              books to share.
+            </p>
+            <p class="prompt">이웃 사람들은 왜 책을 선반에 놓았나요?</p>
+            <details>
+              <summary>해설 보기</summary>
+              <p>
+                마지막 문장의 <em lang="en">books to share</em>에서 이웃끼리
+                책을 나누어 읽기 위해서였음을 알 수 있어요.
+              </p>
+            </details>
+          </article>
+        </div>
+      </section>
+      <section
+        class="listening-room"
+        id="listening"
+        aria-labelledby="listening-title"
+      >
+        <figure class="listening-photo">
+          <img
+            src="media/desks-library.webp"
+            width="1200"
+            height="600"
+            loading="lazy"
+            alt="오후 햇빛이 비치는 학교 도서관의 대출대와 책장"
+          />
+        </figure>
+        <div class="listen-layout">
+          <div class="desk-intro">
+            <p class="rubric">영어듣기 체험</p>
+            <h2 id="listening-title">안내 방송에서<br />장소를 찾아보세요.</h2>
+            <p>
+              책을 반납하려는 학생에게 보내는 짧은 방송입니다. 오늘과 내일의
+              장소가 어떻게 다른지 들어보세요.
+            </p>
+            <audio
+              controls
+              preload="none"
+              aria-label="학교 도서관 안내 방송 예시"
+            >
+              <source
+                src="media/desks-library-announcement.m4a"
+                type="audio/mp4"
+              />
+              안내 방송을 들으려면
+              <a href="media/desks-library-announcement.m4a"
+                >음원 파일을 여세요.</a
+              >
+            </audio>
+            <p class="audio-note">약 15초 · 자체 제작 예시 · 영어 합성 음성</p>
+            <details class="transcript">
+              <summary>영어 대본 보기</summary>
+              <p lang="en">
+                Good morning, everyone. The school library is closed this
+                afternoon. If you need to return a book today, please put it in
+                the blue box next to the music room. Tomorrow you can return
+                books at the library desk again. Thank you.
+              </p>
+            </details>
+          </div>
+          <form id="listen-question">
+            <fieldset>
+              <legend>오늘 책을 어디에 반납해야 하나요?</legend>
+              <label
+                ><input required name="place" type="radio" value="desk" />
+                도서관 안내 데스크</label
+              ><label
+                ><input required name="place" type="radio" value="box" /> 음악실
+                옆 파란 상자</label
+              ><label
+                ><input required name="place" type="radio" value="shelf" />
+                교무실 앞 선반</label
+              ><label
+                ><input required name="place" type="radio" value="art" /> 미술실
+                안 책상</label
+              ><label
+                ><input required name="place" type="radio" value="gym" /> 체육관
+                입구</label
+              >
+            </fieldset>
+            <button type="submit">답 확인하기</button>
+            <p id="listen-feedback" role="status"></p>
+          </form>
+        </div>
+      </section>
+      <section class="desk-plans" id="planning" aria-labelledby="plans-title">
+        <div class="desk-intro">
+          <p class="rubric">수업 준비표</p>
+          <h2 id="plans-title">한 차시를 꺼내 쓰세요.</h2>
+          <p>
+            같은 자료를 도입 질문부터 마무리 확인까지 이어 쓰는 예시입니다.
+            과목을 고르면 해당 준비표 한 장을 인쇄할 수 있어요.
+          </p>
+        </div>
+        <div class="plan-book">
+          <fieldset class="plan-picker">
+            <legend>준비할 수업</legend>
+            <label
+              ><input type="radio" name="lesson" value="math" checked /><span
+                >수학 · 삼각형의 넓이</span
+              ></label
+            ><label
+              ><input type="radio" name="lesson" value="english" /><span
+                >영어 · 도서관 이야기</span
+              ></label
+            >
+          </fieldset>
+          <article class="lesson-note" id="lesson-math">
+            <header>
+              <small>교사용 수업 준비표 · 수학 예시</small>
+              <h3>삼각형의 넓이</h3>
+              <p>수업 목표　밑변과 높이를 찾아 넓이를 말할 수 있다.</p>
+            </header>
+            <ol>
+              <li>
+                <b>수업 열기</b>
+                <p>
+                  밑변 6 cm를 가리키고 “어느 선이 높이일까?”라고 묻습니다.
+                  학생이 밑변과 수직인 선을 찾아 표시하게 하세요.
+                </p>
+              </li>
+              <li>
+                <b>함께 풀기</b>
+                <p>
+                  높이 4 cm인 삼각형 두 개를 붙이면 밑변 6 cm, 높이 4 cm인
+                  평행사변형이 됩니다. 24 cm²의 절반이 12 cm²임을 설명합니다.
+                </p>
+              </li>
+              <li>
+                <b>마무리 확인</b>
+                <p>
+                  밑변을 8 cm로 바꾸면 넓이는 얼마일까요? 높이가 그대로이므로 8
+                  × 4 ÷ 2 = 16 cm²입니다.
+                </p>
+              </li>
+            </ol>
+          </article>
+          <article class="lesson-note" id="lesson-english">
+            <header>
+              <small>교사용 수업 준비표 · 영어 예시</small>
+              <h3>도서관 이야기 읽고 듣기</h3>
+              <p>수업 목표　글과 방송에서 행동의 이유와 장소를 찾을 수 있다.</p>
+            </header>
+            <ol>
+              <li>
+                <b>수업 열기</b>
+                <p>
+                  독해 지문의 첫 문장을 읽고 도서관이 문을 닫은 이유를 찾습니다.
+                  <i lang="en">for repairs</i>가 근거입니다.
+                </p>
+              </li>
+              <li>
+                <b>근거 찾기</b>
+                <p>
+                  이웃이 책을 가져온 목적을 묻고 마지막 문장의
+                  <i lang="en">to share</i>에 표시합니다. 자기 말로 이유를
+                  설명하게 하세요.
+                </p>
+              </li>
+              <li>
+                <b>듣기로 확인</b>
+                <p>
+                  별도의 도서관 안내 방송을 듣고 <i lang="en">today</i>와
+                  <i lang="en">tomorrow</i>에 해당하는 장소를 나눠 적습니다.
+                  오늘은 음악실 옆 파란 상자, 내일은 도서관 안내 데스크입니다.
+                </p>
+              </li>
+            </ol>
+          </article>
+          <button class="plan-print" type="button">선택한 준비표 인쇄</button>
+        </div>
+      </section>
+      <section class="desk-help" id="help" aria-labelledby="desk-help-title">
+        <div class="desk-intro">
+          <p class="rubric">처음 이용하는 분께</p>
+          <h2 id="desk-help-title">수업 전 궁금한 점</h2>
+        </div>
+        <div class="desk-answers">
+          <details>
+            <summary>수학과 영어 작업실은 누가 사용할 수 있나요?</summary>
+            <p>
+              선생님 계정으로 로그인하면 해당 계정에 허용된 과목과 메뉴가
+              열립니다. 학원에서 발급받은 학생 계정은 학생 학습 화면으로
+              이어집니다.
+            </p>
+          </details>
+          <details>
+            <summary>영어 지문은 어떤 방식으로 준비하나요?</summary>
+            <p>
+              영어 작업실에서 시험 범위별 자료를 모으고 지문을 직접 입력할 수
+              있습니다. 사진에서 읽어 온 지문은 원문과 대조한 다음 문항 준비에
+              쓰세요.
+            </p>
+          </details>
+          <details>
+            <summary>학생도 영어듣기를 바로 볼 수 있나요?</summary>
+            <p>
+              학생용 영어듣기는 학원에서 해당 학생에게 메뉴를 열어 준 경우
+              이용할 수 있습니다. 이 페이지의 예시 방송은 바로 들어볼 수 있어요.
+            </p>
+          </details>
+          <details>
+            <summary>준비표를 수업에 가져갈 수 있나요?</summary>
+            <p>
+              위에서 수학 또는 영어를 선택한 다음 ‘선택한 준비표 인쇄’를
+              누르세요. 브라우저에서 종이 출력이나 PDF 저장을 선택할 수
+              있습니다.
+            </p>
+          </details>
+        </div>
+      </section>
+      <section class="desk-enter" aria-labelledby="desk-enter-title">
+        <div class="desk-intro">
+          <p class="rubric">작업실 입장</p>
+          <h2 id="desk-enter-title">내 수업을 준비할 시간.</h2>
+        </div>
+        <div class="entry-lanes">
+          <div>
+            <h3>선생님</h3>
+            <p>이메일 계정으로 들어가 사용할 수 있는 과목 작업실을 여세요.</p>
+            <a
+              class="entry-button"
+              target="_top"
+              href="https://today.aywa.co.kr/login?callbackUrl=%2F"
+              >선생님 로그인</a
+            ><a
+              target="_top"
+              href="https://today.aywa.co.kr/signup?callbackUrl=%2F"
+              >선생님 가입하기</a
+            >
+          </div>
+          <div>
+            <h3>학생</h3>
+            <p>학원에서 발급받은 아이디로 오늘의 학습을 이어가세요.</p>
+            <a
+              class="entry-button"
+              target="_top"
+              href="https://today.aywa.co.kr/learn/login"
+              >학생 로그인</a
+            >
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <strong>오늘 수학 · 오늘 영어</strong>
+      <nav aria-label="수업 자료">
+        <a href="#math-sample">수학 자료</a
+        ><a href="#english-sample">영어 자료</a><a href="#listening">영어듣기</a
+        ><a href="#planning">준비표 인쇄</a>
+      </nav>
+      <nav aria-label="하단 안내">
+        <a href="#help">이용 안내</a><a href="#top">맨 위로</a
+        ><a target="_top" href="index.html#all">시안 목록</a>
+      </nav>
+    </footer>
+  </body>
+</html>

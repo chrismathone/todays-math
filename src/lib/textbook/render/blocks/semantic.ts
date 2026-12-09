@@ -7,6 +7,8 @@ import { escapeHtml as esc, renderTextbookMarkdown as md } from "../markdown";
 import { imageHtml, type RenderResources } from "./shared";
 import { dialogueMarkdownHtml, v15DisplayMarkdown } from "./dialogue";
 import { bankActivityOf, renderBankActivityHtml } from "./bankActivities";
+import { renderLectureBlockHtml } from "./lecture";
+import { renderConceptBookBlockHtml } from "./conceptBook";
 
 function inlineMarkdown(source: string): string {
   const html = dialogueMarkdownHtml(v15DisplayMarkdown(source));
@@ -66,6 +68,8 @@ export function textPrintsFromStructure(
     case "references":
     case "exampleGroup":
     case "board":
+    case "lecture":
+    case "conceptBook":
       return true;
     case "unitIntro":
       return templateKey === "auto-unit-intro";
@@ -86,6 +90,10 @@ export function renderSemanticTextHtml(
   const semantic = block.semantic;
   const node = semantic?.node;
   if (!semantic || !node) return null;
+  if (node.kind === "lecture")
+    return renderLectureBlockHtml(node, block.id, resources);
+  if (node.kind === "conceptBook")
+    return renderConceptBookBlockHtml(node, block.id);
   const bankActivity = renderBankActivityHtml(block);
   if (bankActivity !== null) return bankActivity;
   if (node.kind === "fragments") {

@@ -4,6 +4,7 @@ import type { SchoolLevel } from "./types";
 import type { StudioAiPageJob } from "./useStudioAi";
 import { PrivateStudioSessionStore } from "./privateStudioSessionStore";
 import type { DocumentSharing } from "@/contracts/privateWorkspace.contract";
+import type { StudioEnglishWork } from "./studioEnglishExtract";
 
 export interface StoredStudioSource {
   id: string;
@@ -28,6 +29,8 @@ export interface StudioSessionData {
   grade: string;
   level: SchoolLevel;
   completedPages?: StudioAiPageJob[];
+  /** 오늘 영어 «문제 추출»의 묶기 재료(쪽마다 인식한 영역 · 지운 문항). 수학 작업에는 없다. */
+  english?: StudioEnglishWork;
 }
 
 interface Envelope {
@@ -38,7 +41,32 @@ interface Envelope {
 
 export interface StudioSessionStoreOptions {
   autoResume?: boolean;
+  /**
+   * 고른 자료(`documentId`)가 계정에 없으면 그 id 로 새 자료를 시작한다 — 기출분석 시험지의
+   * [문제 추출로 열기]가 시험지마다 정해진 id(`exam-{시험지 id}`)를 열 때만 쓴다(`studioBridge.ts`).
+   * 내 시험지에서 지운 뒤 다시 누른 것도 새로 시작한다. 계정 저장소(scope)가 있을 때만 뜻이 있다.
+   */
+  createIfMissing?: boolean;
+  /**
+   * 계정 저장소로 보내지 않고 이 브라우저(IndexedDB)에만 둔다 — 로그인 없는 영어판 미리보기(`english-extract:preview`).
+   * 로그인한 영어판은 2026-12-08 부터 계정 저장소에 둔다(`kind: "englishExtraction"`).
+   */
+  localOnly?: boolean;
+  /**
+   * 계정 자료의 종류 — 수학 «추출한 자료»(기본) 또는 오늘 영어 «문제 추출»의 작업(2026-12-08 원장님 승인).
+   * 영어 작업은 영어 «내 시험지»에만 서고, 이 브라우저의 복구 사본도 수학과 따로 둔다.
+   */
+  kind?: "extraction" | "englishExtraction";
+  /**
+   * 고른 작업이 없어도 이 브라우저에만 있던 옛 작업을 한 번 계정으로 옮긴다(`PrivateStudioSessionStore.importLegacyOnce`).
+   * 영어판이 쓴다 — 계정 저장 전에는 이 브라우저(`english-extract:{scope}`)에만 두고 늘 이어 했다.
+   */
+  importLegacyOnce?: boolean;
 }
+
+/** 계정 저장 전의 영어 작업 저장소 이름(2026-12-07 ~ 12-08) — 한 번 옮길 때 읽고, 지우지 않는다. */
+export const englishLocalStudioScope = (scope: string) =>
+  `english-extract:${scope}`;
 
 const DB_NAME = "today-math-studio-v1";
 const CONFLICT =
@@ -262,16 +290,30 @@ export class StudioSessionStore {
     documentId?: string,
     options: StudioSessionStoreOptions = {},
   ) {
-    this.store = scope
-      ? new PrivateStudioSessionStore(
-          scope,
-          documentId,
-          () => new LocalStudioSessionStore(scope).load(),
-          undefined,
-          undefined,
-          options,
-        )
-      : new LocalStudioSessionStore(undefined, options, documentId);
+    this.store =
+      scope && !options.localOnly
+        ? new PrivateStudioSessionStore(
+            scope,
+            documentId,
+            options.kind === "englishExtraction"
+              ? // 계정 저장 전 영어 작업 — 늘 이어 하던 «active» 하나(`autoResume: true` 로 연 저장소)
+                () =>
+                  typeof indexedDB === "undefined"
+                    ? Promise.resolve(null)
+                    : new LocalStudioSessionStore(
+                        englishLocalStudioScope(scope),
+                        { autoResume: true },
+                      ).load()
+              : () => new LocalStudioSessionStore(scope).load(),
+            undefined,
+            undefined,
+            options,
+          )
+        : new LocalStudioSessionStore(
+            options.localOnly ? scope : undefined,
+            options,
+            documentId,
+          );
   }
   load() {
     return this.store.load();

@@ -22,6 +22,10 @@ import {
 import { routeAccessFor } from "@/lib/routeAccess";
 import { isTextbookEditorialRead } from "@/lib/textbook/render/editorialAssets";
 import { accountRouteAllowed } from "@/lib/accountRouteAccess";
+import {
+  examAnalysisHiddenStatus,
+  isExamAnalysisApiPath,
+} from "@/lib/exam-analysis/gate";
 import { ontologyMachineRoute } from "@/lib/math-ontology/access/readPolicy";
 import { recordAudit } from "@/lib/audit";
 import { isLabPath } from "@/lib/labPath";
@@ -89,9 +93,22 @@ function rejected(
   const privateInsight = /^\/api\/students\/[^/]+\/math-srs\/insight$/.test(
     pathname,
   );
+  const scanSummary =
+    /^\/api\/concept-blank\/scan\/submissions\/[^/]+\/summary$/.test(pathname);
+  const privateScanRecords =
+    (req.method === "GET" || req.method === "HEAD") &&
+    (pathname === "/api/concept-blank/scan/submissions" ||
+      pathname === "/api/concept-blank/scan/records/choices" ||
+      scanSummary);
+  if (privateScanRecords)
+    response.headers.set("Cache-Control", "private, no-store");
   return logRejectedResponse({
-    route: privateInsight ? "/api/students/[id]/math-srs/insight" : pathname,
-    ...(privateInsight ? { metadataOnly: true } : {}),
+    route: privateInsight
+      ? "/api/students/[id]/math-srs/insight"
+      : scanSummary
+        ? "/api/concept-blank/scan/submissions/[id]/summary"
+        : pathname,
+    ...(privateInsight || privateScanRecords ? { metadataOnly: true } : {}),
     request: req,
     response,
     userId: who.userId,
@@ -201,6 +218,10 @@ export const proxy = auth(async (req) => {
       pathname === "/fonts/NotoSerifKR-subset.woff2" ||
       pathname === "/fonts/PretendardVariable.woff2" ||
       pathname === "/fonts/NotoSerifKR-OFL.txt" ||
+      pathname === "/fonts/ReportSymbols-subset.woff2" ||
+      pathname === "/fonts/ReportSymbols-OFL.txt" ||
+      pathname === "/fonts/Gaegu-Bold.woff2" ||
+      pathname === "/fonts/Gaegu-OFL.txt" ||
       /^\/fonts\/katex\/KaTeX_[A-Za-z0-9-]+\.woff2$/.test(pathname) ||
       pathname.startsWith("/figures/") ||
       pathname.startsWith("/figures-svg/") ||
@@ -276,6 +297,20 @@ export const proxy = auth(async (req) => {
         },
       });
     if (!allowed) {
+      // 기출분석은 열기 전(`EXAM_ANALYSIS_OPEN`) 최고관리자 밖에는 있는 줄도 모르게 404(2026-12-07).
+      if (
+        account.approvalStatus === "approved" &&
+        isExamAnalysisApiPath(pathname) &&
+        examAnalysisHiddenStatus() === 404
+      )
+        return rejected(
+          req,
+          NextResponse.json(
+            { error: { code: "NOT_FOUND", message: "찾을 수 없습니다." } },
+            { status: 404 },
+          ),
+          { userId: user.id },
+        );
       if (pathname.startsWith("/api/"))
         return rejected(
           req,

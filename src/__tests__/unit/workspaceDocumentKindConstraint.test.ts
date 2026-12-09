@@ -15,10 +15,12 @@ import { PGlite } from "@electric-sql/pglite";
 
 import {
   DOCUMENT_KINDS,
+  ENGLISH_DOCUMENT_KINDS,
   EXAM_CONDITION_KIND,
   PRINT_PRESET_KIND,
   documentKindLabel,
   documentKindSchema,
+  englishDocumentKindLabel,
   libraryDocumentKindSchema,
   saveDocumentSchema,
 } from "@/contracts/privateWorkspace.contract";
@@ -111,6 +113,32 @@ describe("내 시험지 자료 종류 ↔ DB CHECK(workspace_document_kind_check
     ).toBe(false);
   });
 
+  // 2026-12-08 원장님 승인 — 오늘 영어 «문제 추출»의 작업 · ④ 시험지를 계정에. 같은 표, 수학 자료 목록에는 없다.
+  it("영어 자료 둘은 표의 종류 · 자료 저장 형식에는 있고 수학 자료 종류 · 화면의 종류에는 없다", () => {
+    expect([...ENGLISH_DOCUMENT_KINDS].sort()).toEqual([
+      "englishDraft",
+      "englishExtraction",
+    ]);
+    for (const kind of ENGLISH_DOCUMENT_KINDS) {
+      expect(documentKindSchema.options).toContain(kind);
+      expect(libraryDocumentKindSchema.options).not.toContain(kind);
+      expect(DOCUMENT_KINDS.map((entry) => entry.id)).not.toContain(kind);
+      // 표의 kind 칸은 VARCHAR(20)
+      expect(kind.length).toBeLessThanOrEqual(20);
+      expect(
+        saveDocumentSchema.safeParse({
+          kind,
+          title: "영어",
+          payload: {},
+          expectedRevision: null,
+        }).success,
+      ).toBe(true);
+    }
+    // 이름은 수학과 같은 낱말(원장님 «좌우 동일한 구성»)
+    expect(englishDocumentKindLabel("englishDraft")).toBe("시험지");
+    expect(englishDocumentKindLabel("englishExtraction")).toBe("추출한 자료");
+  });
+
   it("widens the real PostgreSQL CHECK without losing old rows or allowing unknown kinds", async () => {
     const memory = new PGlite();
     try {
@@ -140,6 +168,7 @@ describe("내 시험지 자료 종류 ↔ DB CHECK(workspace_document_kind_check
         "20261014190000_workspace_document_arithmetic_sheet",
         "20261016180000_workspace_document_exam_condition",
         "20261016210000_workspace_document_print_preset",
+        "20261208120000_workspace_document_english_kinds",
       ])
         await memory.exec(
           readFileSync(

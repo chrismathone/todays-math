@@ -40,13 +40,14 @@ type RecallBlock = Extract<EditorialBlock, { kind: "recall" }> & {
 export type RecallDisplayPiece =
   | { kind: "text"; markdown: string }
   | { kind: "key"; markdown: string }
-  | { kind: "blank"; widthEm: number };
+  | { kind: "blank"; widthEm: number; teacherAnswer?: string };
 export interface RecallDisplayRow {
   rowKey: string;
   label: string;
   pieces: RecallDisplayPiece[];
   /** The whole body is withheld (student sentence writing). */
   hidden: boolean;
+  teacherAnswer?: string;
   /** Common height in line pitches: one pure function of the row, identical in every phase. */
   lines: number;
 }
@@ -137,6 +138,7 @@ export function recallDisplayRows(
   rows: readonly TextbookSemanticRow[],
   phase: RecallPhase,
   reveal: boolean,
+  includeTeacherAnswer = false,
 ): RecallDisplayRow[] {
   return rows.map((row) => {
     const source = canonicalPieces(row);
@@ -148,7 +150,14 @@ export function recallDisplayRows(
     );
     const base = { rowKey: row.rowKey, label: row.label, lines };
     if (phase === "sentences" && !reveal)
-      return { ...base, pieces: [], hidden: true };
+      return {
+        ...base,
+        pieces: [],
+        hidden: true,
+        ...(includeTeacherAnswer
+          ? { teacherAnswer: source.map((piece) => piece.markdown).join("") }
+          : {}),
+      };
     return {
       ...base,
       hidden: false,
@@ -157,7 +166,13 @@ export function recallDisplayRows(
           return { kind: "text", markdown: piece.markdown };
         return reveal
           ? { kind: "key", markdown: piece.markdown }
-          : { kind: "blank", widthEm: blankWidthEm(piece.markdown) };
+          : {
+              kind: "blank",
+              widthEm: blankWidthEm(piece.markdown),
+              ...(includeTeacherAnswer
+                ? { teacherAnswer: piece.markdown }
+                : {}),
+            };
       }),
     };
   });
@@ -183,8 +198,8 @@ export function commonRecallRowHeights(
 const MARK = String.fromCharCode(0xe000);
 const OPEN = String.fromCharCode(0xe001);
 const CLOSE = String.fromCharCode(0xe002);
-const keywordBlank = (widthEm: number) =>
-  `<span class="tb-blank tb-blank-keyword" data-writing-space="keyword" role="textbox" aria-label="빈칸" style="width:${widthEm}em"></span>`;
+const keywordBlank = (widthEm?: number, answer?: string, name = "빈칸") =>
+  `<span class="tb-blank tb-blank-keyword" data-writing-space="keyword" role="textbox" aria-label="${name}"${widthEm === undefined ? "" : ` style="width:${widthEm}em"`}>${answer ? `<span class="tb-teacher-answer">${labelHtml(answer)}</span>` : ""}</span>`;
 const SEAM = String.fromCharCode(0xe003);
 /**
  * The pieces of one row, typeset as one Markdown source. A key that is a formula may touch the
@@ -203,11 +218,14 @@ export function typesetRecallPieces(
   }
   return typeset(markdown).replaceAll(SEAM, "");
 }
-const writingLines = (count: number, label: string) =>
-  `<span class="tb-blank tb-blank-sentence" data-writing-space="sentence" role="textbox" aria-label="${label}">${'<span class="tb-write-line"></span>'.repeat(count)}</span>`;
+const writingLines = (count: number, label: string, answer?: string) =>
+  `<span class="tb-blank tb-blank-sentence" data-writing-space="sentence" role="textbox" aria-label="${label}">${'<span class="tb-write-line"></span>'.repeat(count)}${answer ? `<span class="tb-teacher-answer">${labelHtml(answer)}</span>` : ""}</span>`;
 /** The original sentence sheet: one rule under the space the hidden sentence would take. */
-const writingRule = (label: string) =>
-  `<span class="tb-blank tb-blank-sentence tb-blank-rule" data-writing-space="sentence" role="textbox" aria-label="${label}"><span class="tb-write-line"></span></span>`;
+const writingRule = (label: string, answer?: string) =>
+  writingLines(1, label, answer).replace(
+    "tb-blank-sentence",
+    "tb-blank-sentence tb-blank-rule",
+  );
 
 /**
  * `source`: the row is an original v15 row. Its formulas are set in display style as they are
@@ -220,20 +238,23 @@ function rowBodyHtml(
 ): string {
   if (row.hidden)
     return source && lines < 2
-      ? writingRule("문장으로 개념 쓰기")
-      : writingLines(lines, "문장으로 개념 쓰기");
-  const blanks: number[] = [];
+      ? writingRule("문장으로 개념 쓰기", row.teacherAnswer)
+      : writingLines(lines, "문장으로 개념 쓰기", row.teacherAnswer);
+  const blanks: Extract<RecallDisplayPiece, { kind: "blank" }>[] = [];
   const parts = row.pieces.map((piece) => {
     if (piece.kind === "text") return piece.markdown;
     if (piece.kind === "key") return `${OPEN}${piece.markdown}${CLOSE}`;
-    blanks.push(piece.widthEm);
+    blanks.push(piece);
     return MARK;
   });
   let blank = 0;
   return typesetRecallPieces(parts, (markdown) =>
     md(source ? displayStyleMath(markdown) : markdown),
   )
-    .replaceAll(MARK, () => keywordBlank(blanks[blank++]))
+    .replaceAll(MARK, () => {
+      const { widthEm, teacherAnswer } = blanks[blank++];
+      return keywordBlank(widthEm, teacherAnswer);
+    })
     .replaceAll(OPEN, '<span class="tb-memory-key">')
     .replaceAll(CLOSE, "</span>");
 }
@@ -393,7 +414,7 @@ function errorCheckHtml(block: RecallBlock): string {
     if (piece.kind === "text") statement += piece.markdown;
     else
       close(
-        `<div class="tb-error-answer"><span class="tb-error-ox" role="group" aria-label="옳음 또는 틀림 표시"><i>○</i><i>×</i></span>${writingLines(2, "이유 쓰기")}</div>`,
+        `<div class="tb-error-answer"><span class="tb-error-ox" role="group" aria-label="옳음 또는 틀림 표시"><i>○</i><i>×</i></span>${writingLines(2, "이유 쓰기", piece.teacherAnswer)}</div>`,
       );
   }
   close("");
@@ -417,6 +438,7 @@ function termRecallHtml(block: RecallBlock): string {
               Math.round(
                 Math.min(40, Math.max(4, advanceEm(row.label) + 1)) * 10,
               ) / 10,
+              block.teacherAnswers ? row.label : undefined,
             );
         return `<div class="tb-term-row" data-row-key="${esc(row.rowKey)}"><div class="tb-term-name">${term}</div><div class="tb-term-definition">${rowBodyHtml(row, row.lines)}</div></div>`;
       })
@@ -437,8 +459,7 @@ function termRecallHtml(block: RecallBlock): string {
     for (const piece of block.pieces) {
       if (piece.kind === "blank") {
         close();
-        term =
-          '<span class="tb-blank tb-blank-keyword" data-writing-space="keyword" role="textbox" aria-label="용어 쓰기"></span>';
+        term = keywordBlank(undefined, piece.teacherAnswer, "용어 쓰기");
       } else definition += piece.markdown;
     }
     close();
@@ -461,7 +482,7 @@ function legacyHtml(block: RecallBlock): string {
         .join(
           "",
         )}</div><div class="tb-recall-checkbar"><b>${PHASES[block.phase].subtitle}</b>${NAME_DATE}</div>`;
-  return `<section class="tb-recall${block.continuation ? " tb-recall-continuation" : ""}" data-phase="${block.phase}">${introduction}<div class="tb-recall-content">${block.pieces.map((p) => (p.kind === "blank" ? (p.scope === "sentence" ? writingLines(3, "문장으로 개념 쓰기") : '<span class="tb-blank tb-blank-keyword" data-writing-space="keyword" role="textbox" aria-label="빈칸"></span>') : `<div class="tb-recall-text">${recallTextHtml(p.markdown)}</div>`)).join("")}</div>${block.repetitionChecks ? '<div class="tb-repetition" aria-label="학습 반복 확인">1회 ○　2회 ○　3회 ○　4회 ○</div>' : ""}${block.lastPart === false ? "" : `<p class="tb-study-footer">${block.phase === "study" ? "조건과 예를 함께 확인한다." : "이 단원의 개념학습으로 채점한다."}</p>`}</section>`;
+  return `<section class="tb-recall${block.continuation ? " tb-recall-continuation" : ""}" data-phase="${block.phase}">${introduction}<div class="tb-recall-content">${block.pieces.map((p) => (p.kind === "blank" ? (p.scope === "sentence" ? writingLines(3, "문장으로 개념 쓰기", p.teacherAnswer) : keywordBlank(undefined, p.teacherAnswer)) : `<div class="tb-recall-text">${recallTextHtml(p.markdown)}</div>`)).join("")}</div>${block.repetitionChecks ? '<div class="tb-repetition" aria-label="학습 반복 확인">1회 ○　2회 ○　3회 ○　4회 ○</div>' : ""}${block.lastPart === false ? "" : `<p class="tb-study-footer">${block.phase === "study" ? "조건과 예를 함께 확인한다." : "이 단원의 개념학습으로 채점한다."}</p>`}</section>`;
 }
 
 export function renderRecallHtml(
@@ -475,7 +496,11 @@ export function renderRecallHtml(
       .map(({ entryId, prompt, answer, requiredIdeas }) => {
         const body = revealed(recall)
           ? `<div class="tb-recall-text"><p>참고 답</p>${md(answer ?? "")}${requiredIdeas?.length ? `<p>확인할 내용 · 한 항목 안의 표현은 대안입니다.</p><ul>${requiredIdeas.map((idea) => `<li>${md(idea.anyOf.join(" / "))}</li>`).join("")}</ul>` : ""}</div>`
-          : writingLines(8, "물음에 대한 답 쓰기");
+          : writingLines(
+              8,
+              "물음에 대한 답 쓰기",
+              recall.teacherAnswers ? answer : undefined,
+            );
         return `<div class="tb-question-task" data-question-id="${esc(entryId)}"><div class="tb-recall-text">${md(prompt)}</div>${body}</div>`;
       })
       .join("");

@@ -1,0 +1,90 @@
+/*
+ * «학습 대책» 탭 — mathlab 의 열한 절을 오늘의수학 틀에 담는다(리드 2026-12-07 «원래 내용, 틀만 오늘수학»).
+ * 바뀌는 것은 틀뿐: 면(흰 바탕 · 1px 선 · 10px 둥글기) · 머리 단추 · 접기 꺾쇠 · 강조색.
+ * 색 아이콘 상자 · 그라데이션 · 그림자는 없다. 절 안의 차례 · 문구 · 계산은 원본 그대로.
+ * 머리는 진짜 단추라 손가락 · 바탕 바뀜을 준다(D-30). 작업실의 `.workspace button { font: inherit }` 는
+ * 층 밖 규칙이라 Tailwind 글자 크기를 이긴다 — 머리 글자 크기는 여기서 직접 정한다.
+ */
+.tab {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+}
+.toolbar button {
+  min-height: 0;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--learn-accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+.toolbar button:hover {
+  background: var(--learn-soft);
+}
+.section {
+  overflow: hidden;
+  border: 1px solid var(--learn-track);
+  border-radius: 10px;
+  background: var(--learn-surface);
+  color: var(--learn-ink);
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 16px;
+  border: 0;
+  background: var(--learn-surface);
+  color: var(--learn-ink);
+  text-align: left;
+}
+.head:hover {
+  background: var(--learn-soft-hover);
+}
+.headText {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  min-width: 0;
+}
+.headText > span:first-child {
+  font-size: 15px;
+  font-weight: 700;
+}
+.headText > span + span {
+  color: var(--learn-muted);
+  font-size: 12px;
+}
+.body {
+  padding: 4px 16px 16px;
+  border-top: 1px solid var(--learn-track);
+}
+.chev {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--learn-muted);
+  transition: transform 0.15s;
+}
+.chev[data-open] {
+  transform: rotate(180deg);
+}
+.empty {
+  margin: 0;
+  padding: 32px;
+  border: 1px solid var(--learn-track);
+  border-radius: 10px;
+  background: var(--learn-surface);
+  color: var(--learn-muted);
+  font-size: 14px;
+  text-align: center;
+}

@@ -6,6 +6,7 @@ export const bulkStudentAccountStatusSchema = z.enum([
   "ready",
   "issued",
   "existing",
+  /** D-165 뒤로는 내지 않는다(기본 비밀번호라 연락처가 필요 없다) — 되돌린 서버의 응답을 읽으려고 남긴다. */
   "missing_phone",
   "duplicate_name",
   "invalid_name",

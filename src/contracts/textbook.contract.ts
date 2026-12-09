@@ -37,9 +37,30 @@ export const textbookBookSummarySchema = z.strictObject({
   updatedAt: textbookDateSchema,
   draftEditionId: z.uuid().nullable(),
   latestPublishedEditionId: z.uuid().nullable(),
+  /** 목록 한 줄에 보일 범위 · 분량 — 여는 판본(주인은 초안, 그 밖은 최근 발행본)의 것. 판본이 없으면 null (2026-12-04) */
+  overview: z
+    .strictObject({
+      schoolLevel: z.string().max(12).nullable(),
+      grade: z.int().nullable(),
+      semester: z.int().nullable(),
+      firstSection: z.string().max(300).nullable(),
+      lastSection: z.string().max(300).nullable(),
+      sectionUnitCount: z.int().min(0),
+      problemCount: z.int().min(0),
+      sectionCount: z.int().min(0),
+      /** 교재 구성(통합 · 개념 · 연습)과 목표 쪽수 — 판본 설정에서 (2026-12-09 원장님 «구성이랑 쪽수만») */
+      mode: z.enum(["integrated", "concept", "practice"]).nullable().optional(),
+      pageTarget: z.int().min(0).nullable().optional(),
+    })
+    .nullable()
+    .optional(),
 });
 export const textbookBookListSchema = z.strictObject({
   data: z.array(textbookBookSummarySchema).max(1000),
+});
+/** GET /api/textbook/books/publishing — 내가 조판 중인 교재 id(목록 상태 «조판 중» · 교재 행과 따로 읽는다) */
+export const textbookPublishingBooksSchema = z.strictObject({
+  bookIds: z.array(z.uuid()).max(1000),
 });
 export const textbookCreateBookSchema = textbookRequestSchema.extend({
   config: textbookConfigSchema,
@@ -149,6 +170,8 @@ export const textbookArtifactSchema = z.strictObject({
   kind: z.enum([
     "student-pdf",
     "answer-pdf",
+    "teacher-pdf",
+    "solutions-pdf",
     "spread-pdf",
     "offline-html",
     "exchange-json",
@@ -161,8 +184,27 @@ export const textbookArtifactSchema = z.strictObject({
   byteLength: z.number().int().nonnegative(),
   pageCount: z.number().int().nonnegative().nullable(),
 });
+const textbookEditionPdfKindSchema = z.enum([
+  "student-pdf",
+  "answer-pdf",
+  "teacher-pdf",
+  "solutions-pdf",
+]);
+export const textbookEditionPdfDetailSchema =
+  textbookEditionDetailSchema.extend({
+    pdfKinds: z.array(textbookEditionPdfKindSchema).max(4).optional(),
+  });
+export type TextbookEditionPdfKind = z.infer<
+  typeof textbookEditionPdfKindSchema
+>;
 export const textbookPublishReserveSchema = textbookRequestSchema.extend({
   expectedRevision: textbookRevisionSchema,
+  /**
+   * 예약 직전 화면이 /publish/open 에서 본 열린 요청(없으면 null). 서버는 살아 있는 요청이 이것과 다르면
+   * 끊지 않고 409(그 번호)를 돌려준다. 이 칸을 모르는 옛 화면(빠짐)은 살아 있는 요청을 하나도 못 끊는다.
+   * 같은 요청 번호의 재시도 대조(body hash)에는 넣지 않는다 — 다시 볼 때마다 값이 달라질 수 있다.
+   */
+  seenOpenRequestId: z.uuid().nullable().optional(),
 });
 export const textbookPublishJobSchema = z.strictObject({
   requestId: z.uuid(),

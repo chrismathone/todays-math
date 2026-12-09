@@ -49,7 +49,7 @@
   flex-direction: column;
   align-items: stretch;
   flex: none;
-  background: #f2f6ff;
+  background: var(--learn-soft);
   border-bottom: 1px solid var(--studio-line);
 }
 .queueSummary {
@@ -124,7 +124,7 @@
   white-space: nowrap;
 }
 .queueChips button:hover {
-  background: #eef3ff;
+  background: var(--learn-soft);
 }
 .queueChips button b {
   font-weight: 500;
@@ -132,7 +132,7 @@
 }
 .queueChips button[data-state="running"] b,
 .queueChips button[data-state="rendering"] b {
-  color: #3159df;
+  color: var(--learn-accent);
 }
 .queueChips button[data-state="complete"] b,
 .queueChips button[data-state="empty"] b {
@@ -272,8 +272,8 @@
   gap: 8px;
   padding: 4px 10px;
   border-bottom: 1px solid var(--studio-line);
-  background: #edf2ff;
-  color: #2448bb;
+  background: var(--learn-soft);
+  color: var(--learn-accent-hover);
 }
 .aiFeedback[role="alert"],
 .aiWarnings {
@@ -291,7 +291,7 @@
   padding: 6px 10px;
   border: 1px solid var(--studio-line);
   background: white;
-  color: #2448bb;
+  color: var(--learn-accent-hover);
 }
 .aiFeedback button {
   flex-shrink: 0;
@@ -378,8 +378,8 @@
   box-shadow: 0 2px 3px #172b4d0d;
 }
 .primaryButton:hover:not(:disabled) {
-  background: #2445bb;
-  border-color: #2445bb;
+  background: var(--learn-accent-hover);
+  border-color: var(--learn-accent-hover);
 }
 /* 남은 일은 버튼 밖에 적는다 — 버튼 안에 넣으면 공유 상자의 nowrap 이 풀려 화살표가 내려간다. */
 .buttonHint {
@@ -393,8 +393,8 @@
   color: var(--studio-ink);
 }
 .secondaryButton:hover:not(:disabled) {
-  background: #edf2ff;
-  border-color: #a7b8e9;
+  background: var(--learn-soft);
+  border-color: var(--learn-focus);
 }
 .restartDialog {
   width: min(420px, calc(100vw - 32px));
@@ -448,7 +448,7 @@
   padding: 9px 16px;
   color: var(--studio-muted);
   border-inline: 1px solid var(--studio-line);
-  background: #f8faff;
+  background: var(--learn-wash);
   font-size: var(--text-body, 14px);
 }
 .error {
@@ -535,21 +535,31 @@
   line-height: 1.4;
 }
 .pageTools button:hover:not(:disabled) {
-  background: #edf2ff;
+  background: var(--learn-soft);
 }
-.pageTools label {
+/* 쪽 고르기 · 문제 고르기 — 한 꼴(원장님 2026-12-08 «쪽수도 쪽수지만 문제도 드랍다운으로 이동할 수 있게» ·
+   «쪽수 드랍다운이 쓸데없이 네모 큰 것 같네»). «[3 ▾] / 8» · «[문제 16 ▾] / 27».
+   닫힌 칸은 고른 줄의 글자 폭만큼이다(`field-sizing: content` — 전에는 세 자리 쪽 번호 자리를 늘 비워 둔 4.75em).
+   펼친 목록은 브라우저가 가장 긴 선택지(파일이 둘 이상일 때의 묶음 머리 «파일 이름 · 원본 1~3쪽»)에 맞춰 따로 넓힌다.
+   이 속성을 모르는 브라우저는 닫힌 칸도 가장 긴 선택지 폭을 쓰므로 상한으로 묶는다. 높이는 옆 단추와 같다(44px). */
+.navPick {
   display: flex;
   align-items: center;
   gap: 5px;
   white-space: nowrap;
+  color: var(--studio-muted);
 }
-.pageTools select {
+.navSelect {
+  field-sizing: content;
+  width: auto;
+  min-width: 0;
+  max-width: 8em;
+  padding: 5px;
   background: white;
   border: 1px solid var(--studio-line);
   border-radius: 6px;
   color: var(--studio-ink);
-  padding: 7px;
-  max-width: 95px;
+  font-size: var(--text-body, 14px);
 }
 .divider {
   width: 1px;
@@ -573,7 +583,7 @@
   overflow: auto;
 }
 .dragOver {
-  background: #eaf0ff;
+  background: var(--learn-soft);
   border-color: var(--studio-primary);
 }
 .uploadIllustration {
@@ -583,9 +593,9 @@
   height: 64px;
   flex-shrink: 0;
   margin-bottom: 16px;
-  border: 1px solid #c4d1f7;
+  border: 1px solid var(--learn-line);
   border-radius: 16px;
-  background: #eaf0ff;
+  background: var(--learn-soft);
   color: var(--studio-primary);
 }
 .uploadCopy h2 {
@@ -625,7 +635,7 @@
   padding: 8px;
   border: 0;
   background: transparent;
-  color: #2448bb;
+  color: var(--learn-accent-hover);
   font-weight: 600;
 }
 .sampleLink button:hover:not(:disabled),
@@ -642,7 +652,7 @@
   border-bottom: 1px solid #c9d3e2;
   color: var(--studio-ink);
   font-size: var(--text-body, 14px);
-  background: #edf2f9;
+  background: var(--learn-soft);
 }
 .cropHint > button {
   margin-left: auto;
@@ -650,7 +660,7 @@
   background: white;
   border: 1px solid #b9c7df;
   border-radius: var(--control-radius, 8px);
-  color: #2448bb;
+  color: var(--learn-accent-hover);
   font-size: var(--text-body, 14px);
   font-weight: 600;
 }
@@ -696,7 +706,7 @@
 }
 .rectangle {
   border: 3px solid var(--studio-primary);
-  background: #3159df0d;
+  background: color-mix(in srgb, var(--learn-accent) 5%, transparent);
   box-shadow: 0 0 0 9999px #172b4d40;
   z-index: 6;
 }
@@ -881,14 +891,14 @@
   font-size: var(--text-body, 14px);
 }
 .cropToolButtons > button[aria-pressed="true"] {
-  background: #eaf0ff;
-  border-color: #8eaaff;
-  color: #2448bb;
+  background: var(--learn-soft);
+  border-color: var(--learn-focus);
+  color: var(--learn-accent-hover);
   font-weight: 700;
 }
 .cropToolButtons > button:hover:not(:disabled) {
-  background: #f1f5ff;
-  border-color: #a0b4dc;
+  background: var(--learn-soft);
+  border-color: var(--learn-focus);
 }
 .cropLegend {
   display: flex;
@@ -1041,6 +1051,10 @@
   background: white;
   border-left: 1px solid var(--studio-line);
 }
+/* 검수 칸이 숨으면(원본 없음 · 검수 단계 · 패널 접음) 캔버스가 폭을 다 쓴다 — 빈 둘째 칸이 남지 않게. */
+.workspace:has(> .inspector[hidden]) {
+  grid-template-columns: minmax(0, 1fr);
+}
 .inspectorTitle {
   display: flex;
   align-items: center;
@@ -1060,8 +1074,8 @@
   min-width: 28px;
   height: 28px;
   border-radius: 6px;
-  background: #eaf0ff;
-  color: #2448bb;
+  background: var(--learn-soft);
+  color: var(--learn-accent-hover);
   font-size: var(--text-body, 14px);
   font-weight: 750;
 }
@@ -1109,8 +1123,8 @@
 }
 .segmented button[aria-pressed="true"] {
   background: white;
-  border-color: #9fb4ee;
-  color: #2448bb;
+  border-color: var(--learn-focus);
+  color: var(--learn-accent-hover);
   font-weight: 600;
   box-shadow: 0 1px 3px #172b4d0f;
 }
@@ -1131,8 +1145,8 @@
   width: 48px;
   height: 48px;
   margin-bottom: 16px;
-  background: #edf2ff;
-  border: 1px solid #c4d1f7;
+  background: var(--learn-soft);
+  border: 1px solid var(--learn-line);
   border-radius: 10px;
   color: var(--studio-primary);
 }
@@ -1168,10 +1182,10 @@
   flex-shrink: 0;
   width: 26px;
   height: 26px;
-  border: 1px solid #c4d1f7;
+  border: 1px solid var(--learn-line);
   border-radius: 50%;
-  color: #2448bb;
-  background: #edf2ff;
+  color: var(--learn-accent-hover);
+  background: var(--learn-soft);
   font-size: var(--text-body, 14px);
   font-weight: 650;
 }
@@ -1209,12 +1223,12 @@
   border-radius: 7px;
 }
 .cropItem[aria-pressed="true"] {
-  background: #edf2ff;
+  background: var(--learn-soft);
   border: 2px solid var(--studio-primary);
   padding: 9px;
 }
 .cropItem:hover {
-  background: #f3f6fc;
+  background: var(--learn-soft);
 }
 .cropItem > img {
   flex-shrink: 0;
@@ -1252,8 +1266,8 @@
   flex-shrink: 0;
   padding: 2px 5px;
   border-radius: 4px;
-  background: #e7edf8;
-  color: #31568f;
+  background: var(--learn-soft-hover);
+  color: var(--learn-accent-hover);
   font-size: var(--text-caption, 12px);
   font-weight: 600;
   line-height: 1.4;
@@ -1314,7 +1328,7 @@
   padding: 8px 0;
   background: transparent;
   border: 0;
-  color: #2448bb;
+  color: var(--learn-accent-hover);
   text-align: left;
   font-size: var(--text-body, 14px);
 }
@@ -1421,8 +1435,8 @@
 }
 .outputMode label:has(input:checked) {
   border-color: var(--studio-primary);
-  background: #edf2ff;
-  color: #2448bb;
+  background: var(--learn-soft);
+  color: var(--learn-accent-hover);
   font-weight: 650;
 }
 .outputMode label:has(input:disabled) {
@@ -1468,10 +1482,18 @@
 .selectionStatus strong {
   font-size: var(--text-body, 14px);
   font-weight: 700;
+  white-space: nowrap;
 }
+/* 좁으면 낱말 사이에서만 줄을 바꾼다 — 전에는 «선택하세» / «요»처럼 글자 하나가 다음 줄로 떨어졌다
+   (원장님 2026-12-08 «줄바꿈 수정»). */
 .selectionStatus > span {
   color: var(--studio-muted);
   font-size: var(--text-body, 14px);
+  word-break: keep-all;
+  text-wrap: pretty;
+}
+.actionBar > [role="status"] {
+  white-space: nowrap;
 }
 .outputActions {
   display: flex;
@@ -1710,15 +1732,15 @@
 }
 .editorTabs button[aria-pressed="true"],
 .editorTools button[aria-pressed="true"]:where(:not(.primaryButton)) {
-  background: #e7edfb;
-  border-color: #cbd8f3;
-  color: #3159df;
+  background: var(--learn-soft);
+  border-color: var(--learn-line);
+  color: var(--learn-accent);
 }
 .editorTabs b {
   font-size: var(--text-caption, 12px);
   padding: 1px 5px;
   border-radius: 4px;
-  background: #e1e8f7;
+  background: var(--learn-soft-hover);
 }
 .editorTools button:where(:not(.primaryButton)) {
   border-color: #d4deed;
@@ -1745,12 +1767,41 @@
   container: studio-canvas / inline-size;
   min-height: 0;
   position: relative;
-} /* 파일 이름은 둘째 줄에서 남는 폭을 먼저 먹되 460px 까지 — 그 위는 줄이 한 줄로 남는 데 쓴다.
-   전에는 240px 이라 «[경신중][2][25-2-중간][미래…» 에서 잘렸다. 잘려도 title 로 다 보인다. */
+} /* 파일 이름은 둘째 줄에서 남는 폭을 먹되 280px 까지 — 그 오른쪽에 확대 칸(.zoomControl) · 학년이 붙는다.
+   원장님 2026-12-08 «시험지 파일명을 축소하고 그 우측에 확대비율» — 전에는 460px 로 길게 잡아 확대 칸이
+   설 자리가 없었다. 긴 이름은 말줄임으로 보이고 전체 이름은 title 에 있다. 좁은 칸은 아래 컨테이너 규칙이
+   더 줄인다. */
 .editing .sourcePicker {
-  flex: 1 1 200px;
-  max-width: 460px;
+  flex: 1 1 160px;
+  max-width: 280px;
   min-width: 100px;
+}
+/* 확대 칸 — 숫자(25~400) + «%» + 고르기. 파일 고르기 바로 오른쪽, 학년 앞. 높이는 둘째 줄 다른 칸과 같다. */
+.zoomControl {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 4px;
+  color: var(--studio-muted);
+}
+.zoomControl input,
+.zoomControl select {
+  background: white;
+  border: 1px solid var(--studio-line);
+  border-radius: 6px;
+  color: var(--studio-ink);
+  font-size: var(--text-body, 14px);
+}
+.zoomControl input {
+  width: 52px;
+  padding: 0 6px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.zoomControl select {
+  min-width: 88px;
+  max-width: 116px;
+  padding: 5px;
 }
 .editing .sourcePicker > svg {
   display: none;
@@ -1765,11 +1816,6 @@
   width: auto;
   margin-left: auto;
   gap: 6px;
-}
-.editing .pageTools select {
-  padding: 5px;
-  max-width: 116px;
-  font-size: var(--text-body, 14px);
 }
 .editing .pageTools button {
   flex: none;
@@ -1813,12 +1859,12 @@
   gap: 6px;
 }
 .pageEmpty button {
-  border: 1px solid #cbd8ec;
+  border: 1px solid var(--learn-line);
   border-radius: 8px;
   padding: 0 10px;
   height: 34px;
   background: white;
-  color: #3159cb;
+  color: var(--learn-accent-hover);
   cursor: pointer;
 }
 .compactType {
@@ -1831,7 +1877,7 @@
 }
 .compactType select {
   height: 34px;
-  border: 1px solid #cbd8ec;
+  border: 1px solid var(--learn-line);
   border-radius: 8px;
   padding: 0 8px;
   background: white;
@@ -1963,6 +2009,18 @@
     height: auto;
   }
 }
+/* 파일 이름 칸은 컨테이너가 좁아질수록 먼저 줄어든다 — 확대 칸 · 학년 · 쪽 이동이 한 줄에 남게. */
+@container studio (max-width: 1400px) {
+  .editing .sourcePicker {
+    max-width: 220px;
+  }
+}
+@container studio (max-width: 1030px) {
+  .editing .sourcePicker {
+    flex-basis: 140px;
+    max-width: 180px;
+  }
+}
 @container studio (max-width: 980px) {
   .editorTabs h1 {
     display: none;
@@ -2036,7 +2094,12 @@
     justify-self: end;
   }
 }
-@container studio (max-width: 800px) {
+/*
+ * 위아래로 쌓는 경계 — 800 → 700(원장님 2026-12-08 «좁은화면에서 영수 구조가 다르네 · 수학처럼 좌우로»). 영 · 수는 같은 규칙인데
+ * 영어 창이 13px 좁아(페이지 스크롤 막대) 800 을 넘어 쌓였다. 쌓이면 쪽이 길어져 스크롤 막대가 남아 다시 넓혀도 안 돌아왔다.
+ * 700 이면 검수 칸 290px 옆 지면이 410px 를 지킨다. 검수 비교 칸(`StudioReviewPane.module.css`)도 같은 경계다.
+ */
+@container studio (max-width: 700px) {
   .editing.reviewMode .canvasColumn {
     height: auto;
     overflow: visible;

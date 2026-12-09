@@ -97,3 +97,46 @@ export function resolveTextbookCast(
     student2: choose("student2Id", "student"),
   };
 }
+
+/** The three seats of a concept conversation. */
+export type TextbookCastRole = keyof TextbookCast;
+
+export interface TextbookDialogueSeat {
+  readonly side: "left" | "right";
+  readonly mirrorPortrait: boolean;
+}
+
+/**
+ * Where each cast member sits. Both students speak from the right; the second student's
+ * portrait is turned to face the first. A saved turn keeps only its speaker and that turn
+ * (`mirrorPortrait`), so the page reads the seat back from this same table: the turned face
+ * and the second student's bubble colour are one fact, never decided apart.
+ */
+export const TEXTBOOK_DIALOGUE_SEATS: Readonly<
+  Record<TextbookCastRole, TextbookDialogueSeat>
+> = Object.freeze({
+  teacher: Object.freeze({ side: "left", mirrorPortrait: false }),
+  student1: Object.freeze({ side: "right", mirrorPortrait: false }),
+  student2: Object.freeze({ side: "right", mirrorPortrait: true }),
+});
+
+/** The seat a new book records for a cast role. */
+export function textbookDialogueSeat(
+  role: TextbookCastRole,
+): TextbookDialogueSeat {
+  return TEXTBOOK_DIALOGUE_SEATS[role];
+}
+
+/**
+ * The seat of a saved turn, from its speaker's role and its stored portrait turn: a student
+ * whose portrait is turned is the second student. A teacher is always the teacher.
+ */
+export function textbookDialogueSeatOf(turn: {
+  role: TextbookCharacter["role"];
+  mirrorPortrait: boolean;
+}): TextbookCastRole {
+  if (turn.role === "teacher") return "teacher";
+  return turn.mirrorPortrait === TEXTBOOK_DIALOGUE_SEATS.student2.mirrorPortrait
+    ? "student2"
+    : "student1";
+}

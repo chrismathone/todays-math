@@ -1,15 +1,26 @@
 import {
   canOutputFrom,
+  englishExtractOpenFor,
   normalizeWorkspaceMenus,
   type AccountAccess,
   type WorkspaceMenu,
 } from "@/contracts/accountAccess.contract";
 import { canUseExamStudy } from "./examStudyAccess";
 import {
+  examAnalysisAllowed,
+  isExamAnalysisApiPath,
+} from "./exam-analysis/gate";
+import {
   ontologyReadRoute,
   ontologyOperationRoute,
   ontologyPublisherRoute,
 } from "./math-ontology/access/readPolicy";
+
+/** 오늘 영어 «문제 추출»의 API 셋 — ② 쪽 잘라내기 · ③ 읽기 · ③ 해설 */
+export const isEnglishExtractApiPath = (path: string) =>
+  path === "/api/english/extract/page" ||
+  path === "/api/english/extract/read" ||
+  path === "/api/english/extract/solution";
 
 const under = (path: string, base: string) =>
   path === base || path.startsWith(`${base}/`);
@@ -135,6 +146,10 @@ export function englishRouteAllowed(
     return read ? school || maker || library : method === "POST" && maker;
   if (/^\/api\/english\/sets\/[^/]+$/.test(path))
     return (read || method === "PUT" || method === "DELETE") && library;
+  // 오늘 영어 «문제 추출»(2026-12-07) — 수학 «문제 추출»과 같은 메뉴(`studio`)로 연다. 영어 메뉴 값을 따로 두지 않는다.
+  // 쪽 그림 · 조각 그림이 외부 모델로 나간다(수학과 같다). 라우트도 이 함수로 다시 본다(`english/extract/handler.server.ts`).
+  if (isEnglishExtractApiPath(path))
+    return method === "POST" && allowed.includes("studio");
   return false;
 }
 export function accountRouteAllowed(
@@ -188,6 +203,11 @@ export function accountRouteAllowed(
   )
     return any("textbook");
   // «연산대장»은 2026-10-16 부터 제 메뉴다 — «시험지 만들기»(bank)에 딸리지 않는다.
+  if (path === "/api/arithmetic/v2/packs")
+    return (
+      (account.isSuperAdmin || any("arithmetic")) &&
+      (method === "GET" || method === "HEAD")
+    );
   if (
     path === "/api/arithmetic/catalog" ||
     path === "/api/arithmetic/v2/catalog"
@@ -201,9 +221,11 @@ export function accountRouteAllowed(
   )
     return any("arithmetic") && method === "POST";
   // 전용 제작 메뉴의 문서 종류는 처리기에서 다시 검사한다. 원본 파일 경로는 열지 않는다.
+  // 영어 «내 시험지»(2026-12-08)도 — 영어 작업 · ④ 시험지가 같은 자료 길에 산다(처리기가 영어 종류만 열어 준다).
   if (
     (canOutputFrom(account.menus, "arithmetic") ||
-      canOutputFrom(account.menus, "conceptBlank")) &&
+      canOutputFrom(account.menus, "conceptBlank") ||
+      any("english-library")) &&
     ((path === "/api/library/documents" && ["GET", "HEAD"].includes(method)) ||
       (/^\/api\/library\/documents\/[^/]+$/.test(path) &&
         ["GET", "HEAD", "PUT", "POST", "PATCH", "DELETE"].includes(method)))
@@ -311,11 +333,20 @@ export function accountRouteAllowed(
   if (path === "/api/units") return any("bank", "studio", "teaching");
   // 오늘의 영어(D-148) — 자료·세트·생성 API 와 크롬 없는 인쇄 페이지(`/english/sets/{id}/print`) 둘 다.
   // `/api` 밖 경로는 아래에서 기본 통과라, 인쇄 페이지를 여기 적지 않으면 메뉴를 끈 계정도 연다.
+  // 오늘 영어 «문제 추출»은 열기 전(`ENGLISH_EXTRACT_OPEN`)에는 최고관리자만 — 메뉴 값이 수학과 같은 studio 라 메뉴로 못 가른다
+  if (isEnglishExtractApiPath(path) && !englishExtractOpenFor(account))
+    return false;
   if (under(path, "/api/english") || under(path, "/english"))
     return englishRouteAllowed(account.menus, method, path);
+  if (path === "/api/concept-blank/bank")
+    return (method === "GET" || method === "HEAD") && any("conceptBlank");
+  if (path === "/api/math-srs/fading/preview")
+    return (method === "GET" || method === "HEAD") && any("srs");
   // 개념 백지 — 발행·사진 채점도 기존 메뉴를 따른다. 각 라우트가 소유/학생 범위를 다시 확인한다.
   if (under(path, "/concept-blank") || under(path, "/api/concept-blank/scan"))
     return any("conceptBlank");
+  // 기출분석(2026-12-07) — 열기 전에는 최고관리자만(`EXAM_ANALYSIS_OPEN`). 각 라우트가 지점 범위를 다시 본다.
+  if (isExamAnalysisApiPath(path)) return examAnalysisAllowed(account);
   if (under(path, "/api")) return false; // Newly added resource routes must declare their menu.
   return true; // Images/fonts and established static assets are not feature endpoints.
 }

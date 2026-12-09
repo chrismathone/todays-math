@@ -55,7 +55,8 @@ import QuestionFormatPicker from "./QuestionFormatPicker";
 import { FORMAT_LABEL } from "@/lib/problem/questionSelectionClient";
 import QuestionPicker from "./QuestionPicker";
 import ReplaceDialog from "./ReplaceDialog";
-import { moveQuestion, useQuestionReorder } from "./useQuestionReorder";
+import { moveItem } from "@/components/reorder/reorderMath";
+import { useReorder } from "@/components/reorder/useReorder";
 import { useBuilderScrollFrame } from "./useBuilderScrollFrame";
 import {
   REVIEW_SORT_OPTIONS,
@@ -802,14 +803,24 @@ export default function ExamBuilder<T>({
         .join(" "),
     );
   }
-  const reorder = useQuestionReorder(questions, change, reviewRef);
-  const orderReorder = useQuestionReorder(
-    questions,
-    change,
-    orderRef,
-    "[data-exam-order]",
-  );
-  const activeReorder = reorder.drag ? reorder : orderReorder;
+  /*
+   * 끌어 옮기기 — 순서 바꾸기 공용 끌기(`useReorder`, 원장님 2026-12-08 «끌어 옮기기 방식이 두 가지 남았다 —
+   * 하나로 합쳐»). 검토 목록은 문항 카드 전체(같은 날 «손잡이 없어도 드래그드랍가능하게» · «점 여섯개도
+   * 넣지마» — 손잡이 ⠿ 를 걷었다), 순서표는 번호 단추가 끄는 자리다. 카드 안의 단추(형식 변경 · 교체 · 삭제 ·
+   * ↑ ↓)는 누르면 제 일을 하고 끌기를 시작하지 않는다 — 마우스는 4px 움직이면, 손가락은 길게 눌러야 끌린다.
+   * 놓기의 셈 · 막대 · 흐림 · Alt+↑ ↓ · 화면 읽기 알림은 ① «쪽 순서» · ④ «문제 순서»와 한 벌이다.
+   */
+  const reorderOptions = {
+    axis: "y" as const,
+    count: questions.length,
+    disabled: disabled || busy,
+    label: (index: number) => `${index + 1}번 문항`,
+    onMove: ({ from, offset }: { from: number; offset: number }) => {
+      change(moveItem(questions, from, offset));
+    },
+  };
+  const reorder = useReorder({ ...reorderOptions, root: reviewRef });
+  const orderReorder = useReorder({ ...reorderOptions, root: orderRef });
   useEffect(() => {
     if (!picker?.replaceId || !reviewRef.current) return;
     const observer = new ResizeObserver(([entry]) =>
@@ -2161,36 +2172,21 @@ export default function ExamBuilder<T>({
                     {visibleQuestions.map((item, local) => {
                       const index = reviewStart + local;
                       const info = source.info(item);
-                      const handle = orderReorder.handleProps(index);
                       return (
                         <tr
                           key={`${identity(item)}:${index}`}
                           data-exam-order
                           data-exam-index={index}
+                          {...orderReorder.itemProps(index)}
                         >
                           <td>
                             <button
                               type="button"
-                              className={s.orderHandle}
                               aria-label={`${index + 1}번 문항 본문으로 이동, Alt와 방향키로 순서 변경`}
                               disabled={actionsDisabled}
-                              {...handle}
-                              onKeyDown={(event) => {
-                                if (
-                                  event.altKey &&
-                                  ["ArrowUp", "ArrowDown"].includes(event.key)
-                                ) {
-                                  event.preventDefault();
-                                  change(
-                                    moveQuestion(
-                                      questions,
-                                      index,
-                                      index +
-                                        (event.key === "ArrowUp" ? -1 : 1),
-                                    ),
-                                  );
-                                } else handle.onKeyDown(event);
-                              }}
+                              {...orderReorder.handleProps(index, {
+                                className: s.orderHandle,
+                              })}
                               onClick={() => {
                                 const target =
                                   reviewRef.current?.querySelector<HTMLElement>(
@@ -2218,6 +2214,7 @@ export default function ExamBuilder<T>({
                   <p className={s.empty}>담은 문항이 없습니다.</p>
                 )}
                 {pagination("순서표 쪽 이동")}
+                {orderReorder.overlay}
               </section>
               <section
                 className={`${s.panel} ${s.outputAction}`}
@@ -2410,23 +2407,18 @@ export default function ExamBuilder<T>({
                         return (
                           <article
                             key={`${identity(item)}:${index}`}
-                            className={`${s.question} ${reorder.drag?.from === index ? s.dragging : ""} ${swappedId === info.id ? s.justSwapped : ""}`}
                             data-exam-question
                             data-exam-index={index}
+                            {...reorder.itemProps(index)}
+                            // 카드 전체가 끄는 판 — 손잡이는 없다(잡는 손 커서는 끌 수 있을 때만 · D-30)
+                            {...reorder.handleProps(index, {
+                              surface: true,
+                              className: `${s.question} ${swappedId === info.id ? s.justSwapped : ""}`,
+                            })}
                             tabIndex={-1}
                             data-question-id={info.id}
                           >
                             <div className={s.questionTop}>
-                              <button
-                                type="button"
-                                className={s.handle}
-                                aria-label={`${index + 1}번 문항 위치 이동`}
-                                title="끌어서 이동 · Space와 방향키로 이동"
-                                disabled={actionsDisabled}
-                                {...reorder.handleProps(index)}
-                              >
-                                ⠿
-                              </button>
                               <strong className={s.number}>
                                 {String(index + 1).padStart(2, "0")}
                               </strong>
@@ -2517,11 +2509,10 @@ export default function ExamBuilder<T>({
                               <button
                                 type="button"
                                 aria-label={`${index + 1}번 문항 위로`}
+                                aria-keyshortcuts="Alt+ArrowUp"
                                 disabled={actionsDisabled || index === 0}
                                 onClick={() =>
-                                  change(
-                                    moveQuestion(questions, index, index - 1),
-                                  )
+                                  change(moveItem(questions, index, -1))
                                 }
                               >
                                 ↑
@@ -2529,14 +2520,13 @@ export default function ExamBuilder<T>({
                               <button
                                 type="button"
                                 aria-label={`${index + 1}번 문항 아래로`}
+                                aria-keyshortcuts="Alt+ArrowDown"
                                 disabled={
                                   actionsDisabled ||
                                   index === questions.length - 1
                                 }
                                 onClick={() =>
-                                  change(
-                                    moveQuestion(questions, index, index + 1),
-                                  )
+                                  change(moveItem(questions, index, 1))
                                 }
                               >
                                 ↓
@@ -2550,13 +2540,9 @@ export default function ExamBuilder<T>({
                 ))
               )}
               {pagination("문항 목록 쪽 이동")}
+              {reorder.overlay}
             </section>
           </div>
-        </div>
-      )}
-      {activeReorder.drag && activeReorder.line && (
-        <div className={s.dropTarget} style={activeReorder.line} role="status">
-          여기로 문제 이동
         </div>
       )}
       {conditionsOpen && conditions && (

@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import { useEffect } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import StudioStepBar from "@/components/unified/StudioStepBar";
 import StudioView from "@/components/unified/StudioView";
 import WorksheetEditor from "@/components/unified/WorksheetEditor";
 import { DevAiProvider } from "@/components/unified/useDevAi";
@@ -388,5 +389,55 @@ describe("5 · ④ 시험지 구성 화면도 같은 띠를 쓴다", () => {
       "PDF 내려받기",
     ])
       expect(within(bar()).getByRole("button", { name })).toBeInTheDocument();
+  });
+});
+
+describe("6 · 오늘 영어 «문제 추출»의 띠(2026-12-07)", () => {
+  it("«양식 구성·출력»을 세우지 않고 잘라내기 탭 이름은 «문제 잘라내기»다 — 넘기지 않으면 수학 그대로", () => {
+    const { rerender } = render(
+      <StudioStepBar
+        step="crop"
+        cropCount={29}
+        pickedCount={0}
+        canCrop
+        canOrder
+        canReview={false}
+        canExport={false}
+        showExport={false}
+        cropStepLabel="문제 잘라내기"
+        onStep={vi.fn()}
+      />,
+    );
+    const names = (label: string) =>
+      within(screen.getByRole("navigation", { name: label }))
+        .getAllByRole("button")
+        .map((button) => button.textContent);
+    expect(names("제작 단계 이동")).toEqual([
+      "쪽 순서",
+      "1 영역 지정",
+      "2 문항 검토 29",
+    ]);
+    expect(names("원본 범위 작업")).toEqual(["원본 가져오기", "문제 잘라내기"]);
+    rerender(
+      <StudioStepBar
+        step="crop"
+        cropCount={29}
+        pickedCount={0}
+        canCrop
+        canOrder
+        canReview
+        onStep={vi.fn()}
+      />,
+    );
+    expect(names("제작 단계 이동")).toEqual([
+      "쪽 순서",
+      "1 영역 지정",
+      "2 문항 검토 29",
+      "3 양식 구성·출력 0",
+    ]);
+    expect(names("원본 범위 작업")).toEqual([
+      "원본 가져오기",
+      "문제&도형 잘라내기",
+    ]);
   });
 });

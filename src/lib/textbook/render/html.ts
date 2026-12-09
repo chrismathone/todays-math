@@ -21,7 +21,10 @@ import {
   AUTOMATIC_INTRO_CSS,
 } from "./blocks/automaticIntro";
 import { renderConceptHtml } from "./blocks/concept";
-import { FRACTION_CHOICE_CSS } from "./blocks/fractionChoiceRows";
+import {
+  CHOICE_FORMULA_CLEARANCE_EM,
+  FRACTION_CHOICE_CSS,
+} from "./blocks/fractionChoiceRows";
 import { BANK_ACTIVITY_CSS } from "./blocks/bankActivities";
 import {
   renderDialogueHtml,
@@ -32,6 +35,10 @@ import {
   renderDialogueGuideHtml,
 } from "./blocks/dialogue";
 import { DIALOGUE_CSS } from "./blocks/dialogueCss";
+import { TEXTBOOK_LECTURE_CSS } from "./blocks/lecture";
+import { TEXTBOOK_CONCEPT_BOOK_CSS } from "./blocks/conceptBook";
+import { TEXTBOOK_CONCEPT_FIGURE_CSS } from "./blocks/conceptFigure";
+import { TEXTBOOK_CONCEPT_FORMAT_PALETTE } from "./blocks/conceptFormatPalette";
 import { TEXTBOOK_CONTENT_CSS } from "./blocks/contentCss";
 import {
   renderSemanticTextHtml,
@@ -45,7 +52,9 @@ import {
 } from "./blocks/front";
 import { renderProblemHtml } from "./blocks/problem";
 import { renderRecallHtml } from "./blocks/recall";
+import { TEXTBOOK_SOLUTIONS_CSS } from "./solutionsCss";
 import { imageHtml, type RenderResources } from "./blocks/shared";
+import { textbookThemeAttributes, TEXTBOOK_THEME_CSS } from "./theme";
 
 export type { RenderResources } from "./blocks/shared";
 export function renderBlockHtml(
@@ -106,7 +115,7 @@ export const TEXTBOOK_CSS = `
 .tb-work-area{position:relative;display:flex;margin-top:3mm;flex:1}.tb-work-lines{flex:1}.tb-work-line{height:7mm;border-bottom:.2mm solid #aabcb9}
 .tb-qr{width:24mm;margin:0 0 0 3mm;flex:none;align-self:flex-end;text-align:center}.tb-qr img{width:24mm;height:24mm;image-rendering:pixelated}.tb-qr figcaption{font-size:7pt;line-height:3mm}
 .tb-problem-figure,.tb-figure{margin:2mm 0}.tb-figure img{max-height:180mm;object-fit:contain;margin:auto}.tb-problem-figure img{max-height:120mm;object-fit:contain;margin:auto}.tb-choice-label{font-size:8pt}.tb-figure figcaption{font-size:8pt;text-align:center;margin-top:2mm}
-.tb-answer,.tb-worked{margin-top:3mm;padding:3mm;border-top:1.3pt solid var(--tb-accent);background:#fafbf8}.tb-concept{border:0;border-left:2.3pt solid var(--tb-accent);border-radius:0 4mm 0 0;padding:3.5mm 4.5mm;background:var(--tb-soft);color:var(--tb-dark)}.tb-concept .tb-qr{margin-top:3mm;margin-left:auto}.tb-goal{font-size:8.3pt;color:var(--tb-accent);margin-bottom:3mm}.tb-definition{padding:3mm;background:#edf5f2}.tb-concept-part{margin-top:2mm}
+.tb-answer,.tb-worked{margin-top:3mm;padding:3mm;border-top:1.3pt solid var(--tb-accent);background:#fafbf8}.tb-concept{border:0;border-left:2.3pt solid var(--tb-accent);border-radius:0 4mm 0 0;padding:3.5mm 4.5mm;background:var(--tb-soft);color:var(--tb-dark)}.tb-concept .tb-qr{margin-top:3mm;margin-left:auto}.tb-goal{font-size:8.3pt;color:var(--tb-accent);margin-bottom:3mm}.tb-definition{padding:3mm;background:var(--tb-concept-box,#edf5f2)}.tb-concept-part{margin-top:2mm}
 .tb-dialogue{display:flex;align-items:flex-start;gap:4mm}.tb-dialogue-right{flex-direction:row-reverse}.tb-portrait{width:22mm;flex:none}.tb-mirrored img{transform:scaleX(-1)}.tb-bubble{flex:1;min-width:0;padding:4mm;border:.3mm solid #a0b9b5;border-radius:4mm}.tb-bubble>strong{font-size:8pt;color:#436961}
 .tb-dialogue-atlas{width:fit-content;max-width:93%;gap:1.7mm;align-self:flex-start}.tb-dialogue-atlas.tb-dialogue-right{max-width:89%;align-self:flex-end;margin-left:auto}.tb-dialogue-atlas .tb-portrait{width:9.5mm;display:flex;flex-direction:column;align-items:center;gap:.15mm}.tb-portrait-frame{position:relative;display:block;width:9.5mm;height:9.5mm;flex:none;overflow:hidden;isolation:isolate}.tb-paper .tb-portrait-frame img,.tb-measure .tb-portrait-frame img{position:absolute;width:200%;height:200%;max-width:none;left:0;top:0}.tb-paper .tb-expression-question img,.tb-measure .tb-expression-question img{left:-100%}.tb-paper .tb-expression-thinking img,.tb-measure .tb-expression-thinking img{top:-100%}.tb-paper .tb-expression-aha img,.tb-measure .tb-expression-aha img{left:-100%;top:-100%}.tb-frame-mirrored{transform:scaleX(-1)}.tb-portrait-name{font-size:5.5pt;line-height:1.1;white-space:nowrap;color:#657c70}.tb-dialogue-atlas .tb-bubble{position:relative;flex:initial;padding:1.5mm 2.7mm;border:.45pt solid #dfe8e1;background:white;border-radius:.9mm 3mm 3mm 3mm;font-size:10.5pt;line-height:1.77;box-shadow:0 .3mm .4mm #253c2c08;color:#263d32}.tb-dialogue-atlas .tb-bubble:before{content:'';position:absolute;left:-1.8mm;top:2.4mm;width:2mm;height:2.6mm;background:inherit;clip-path:polygon(100% 0,0 0,100% 100%)}.tb-dialogue-atlas.tb-speaker-student .tb-bubble{background:#fff0b8;border-color:#eadfaf;border-radius:3mm .9mm 3mm 3mm}.tb-dialogue-atlas.tb-dialogue-right .tb-bubble:before{left:auto;right:-1.8mm;clip-path:polygon(0 0,100% 0,0 100%)}
 .tb-recall{padding:4mm;border:.3mm solid #b5c9c4}.tb-recall-text{display:inline}.tb-recall-text p{display:inline}.tb-blank{display:inline-block;vertical-align:middle;border-bottom:.3mm solid #455b59;height:8mm;min-width:22mm;margin:0 1mm}.tb-blank-sentence{display:block;width:100%;height:21mm}.tb-repetition{margin-top:4mm;text-align:right}
@@ -117,6 +126,7 @@ export const TEXTBOOK_CSS = `
 .tb-block[data-template-key="auto-unit-intro"] .tb-section-heading,.tb-measure-block[data-template-key="auto-unit-intro"] .tb-section-heading{background:var(--tb-dark);color:white;border:0;border-radius:0 0 12mm 0;padding:12mm 7mm;font-size:28pt;letter-spacing:-1px;margin-bottom:8mm}.tb-block[data-template-key="auto-unit-intro"] .tb-section-heading:before,.tb-measure-block[data-template-key="auto-unit-intro"] .tb-section-heading:before{content:'이 단원의 배움';display:block;font-size:8pt;line-height:1.6;letter-spacing:.03em;color:var(--tb-signal);margin-bottom:4mm}.tb-block[data-template-key="auto-unit-intro"] .tb-prose,.tb-measure-block[data-template-key="auto-unit-intro"] .tb-prose{border-left:2pt solid var(--tb-accent);padding-left:4mm;font-size:10pt;line-height:1.9}.tb-block[data-template-key="auto-unit-intro"] .tb-prose h2,.tb-measure-block[data-template-key="auto-unit-intro"] .tb-prose h2{font-size:15pt;color:var(--tb-accent);margin-top:5mm}
 .tb-paper[data-template-key="rest"]{background:#fffdf6}.tb-block[data-template-key="rest"] .tb-section-heading,.tb-measure-block[data-template-key="rest"] .tb-section-heading{background:transparent;border:0;padding-left:0;color:#334d35}.tb-block[data-template-key="rest"] .tb-figure img,.tb-measure-block[data-template-key="rest"] .tb-figure img{max-height:85mm}.tb-block[data-template-key="rest"] .tb-prose,.tb-measure-block[data-template-key="rest"] .tb-prose{font-size:10pt;line-height:1.9;color:#354a37}.tb-block[data-template-key="rest"] .tb-prose h3,.tb-measure-block[data-template-key="rest"] .tb-prose h3{font-size:9pt;border-top:.65pt solid #d3dec7;padding-top:3mm;margin-top:4mm;color:#5b7550}
 @media screen{.tb-paper{box-shadow:0 2px 10px #0002}.tb-spread{overflow:auto}}@media print{.tb-spread{display:block}.tb-paper{box-shadow:none}}
+${TEXTBOOK_THEME_CSS}
 ${EDITORIAL_CSS}
 ${TEXTBOOK_CONTENT_CSS}
 ${DIALOGUE_CSS}
@@ -128,7 +138,38 @@ ${SOURCE_PROBLEM_CSS}
 ${SOURCE_ACTIVITY_CSS}
 ${FRACTION_CHOICE_CSS}
 ${AUTOMATIC_INTRO_CSS}
+${TEXTBOOK_CONCEPT_FORMAT_PALETTE}
+${TEXTBOOK_LECTURE_CSS}
+${TEXTBOOK_CONCEPT_BOOK_CSS}
+${TEXTBOOK_CONCEPT_FIGURE_CSS}
+${TEXTBOOK_SOLUTIONS_CSS}
+.tb-paper .repeat-dot,.tb-measure .repeat-dot{position:relative;display:inline-block;padding-top:.38em;line-height:1;vertical-align:baseline}
+.tb-paper .repeat-dot::before,.tb-measure .repeat-dot::before{content:'';position:absolute;top:.02em;left:50%;width:.28em;height:.28em;transform:translateX(-50%);border-radius:50%;background:currentColor;pointer-events:none}
+:is(.tb-solutions,.tb-teacher-answer,.tb-worked-solution) [data-textbook-math]>.katex>.katex-html>.katex-base:has(.mfrac){margin-block:${CHOICE_FORMULA_CLEARANCE_EM}em}
+.tb-cover-title:has(.tb-cover-teacher){position:relative}
+.tb-cover .tb-cover-teacher{position:absolute;top:100%;left:0;font-size:17pt!important;font-weight:700;line-height:1.15;margin:1mm 0 0!important}
+.tb-work-area:has(>.tb-teacher-answer),.tb-blank:has(>.tb-teacher-answer),.tb-problem-head:has(>.tb-teacher-answer){position:relative}
+.tb-teacher-answer{position:absolute;top:0;left:0;right:0;z-index:1;color:#8a3b12;font-weight:700;font-size:8.5pt;line-height:1.5;pointer-events:none}
+.tb-teacher-answer p{margin:0}
+.tb-blank-keyword>.tb-teacher-answer{text-align:center;top:auto;bottom:.25mm;min-width:0}
+.tb-problem-head>.tb-teacher-answer{left:auto;text-align:right;max-width:48%}
 `;
+
+/** 실제 꼬리말과 별책의 참조가 같은 레이블을 읽는다. */
+export function textbookFooterLabel(
+  page: TextbookPage,
+  model: TextbookRenderModel,
+): string {
+  const section = model.sections.find(
+    (candidate) =>
+      candidate.unitKey === page.unitKey &&
+      candidate.sectionKey === page.sectionKey,
+  );
+  return section?.blocks.some((block) => block.semantic)
+    ? (model.variant === "answers" ? "A" : "") +
+        String(page.physicalPageIndex).padStart(3, "0")
+    : page.printedPageLabel;
+}
 
 export function renderPageHtml(
   page: TextbookPage,
@@ -229,9 +270,7 @@ export function renderPageHtml(
   const running = recovered
     ? `${esc(schoolLabel)} ${esc(model.config.displayCode)} <small> / ${esc(runningUnit)}</small>`
     : `${esc(model.config.displayCode)} · ${esc(model.title)}<small>${esc(page.unitTitle)}</small>`;
-  const footerNumber = recovered
-    ? `${model.variant === "answers" ? "A" : ""}${String(page.physicalPageIndex).padStart(3, "0")}`
-    : page.printedPageLabel;
+  const footerNumber = textbookFooterLabel(page, model);
   const placementHtml = (
     p: TextbookPage["blocks"][number],
     offsetX = 0,
@@ -369,7 +408,7 @@ export function renderPageHtml(
   const sourceTone = section?.blocks.find(
     (block) => block.semantic?.source?.tone,
   )?.semantic?.source?.tone;
-  return `<article class="tb-paper${recovered ? " tb-recovered" : ""} tb-stage-${stage} tb-page-${page.physicalPageIndex % 2 === 0 ? "even" : "odd"}" data-editorial-stage="${stage}" data-textbook-page="${page.physicalPageIndex}" data-section-key="${esc(page.sectionKey)}" data-template-key="${esc(section?.templateKey ?? "")}"${sourceTone ? ` data-source-tone="${sourceTone}"` : ""}><header class="tb-header" style="left:${left}mm;right:${right}mm"><span class="tb-running-brand"><i aria-hidden="true"></i>인재원 수학</span><span class="tb-running-context">${running}</span></header><aside class="tb-edge-tab" aria-label="현재 학습 단계">${esc(model.variant === "answers" ? "정답과 해설" : stageLabel)}</aside>${backdrop}${content}${sourceFooterHtml}${continueNote}<footer class="tb-footer" style="left:${left}mm;right:${right}mm"><strong>${esc(footerNumber)}</strong><span>${esc(recovered ? page.unitTitle : EDITORIAL_STAGES[stage].label)}</span><span class="tb-footer-brand">INJAEWON<i aria-hidden="true"></i></span></footer></article>`;
+  return `<article class="tb-paper${recovered ? " tb-recovered" : ""} tb-stage-${stage} tb-page-${page.physicalPageIndex % 2 === 0 ? "even" : "odd"}" data-editorial-stage="${stage}" data-textbook-page="${page.physicalPageIndex}" data-section-key="${esc(page.sectionKey)}" data-template-key="${esc(section?.templateKey ?? "")}"${sourceTone ? ` data-source-tone="${sourceTone}"` : ""}${textbookThemeAttributes(model.config.theme)}><header class="tb-header" style="left:${left}mm;right:${right}mm"><span class="tb-running-brand"><i aria-hidden="true"></i>인재원 수학</span><span class="tb-running-context">${running}</span></header><aside class="tb-edge-tab" aria-label="현재 학습 단계">${esc(model.variant === "answers" ? "정답과 해설" : stageLabel)}</aside>${backdrop}${content}${sourceFooterHtml}${continueNote}<footer class="tb-footer" style="left:${left}mm;right:${right}mm"><strong>${esc(footerNumber)}</strong><span>${esc(recovered ? page.unitTitle : EDITORIAL_STAGES[stage].label)}</span><span class="tb-footer-brand">INJAEWON<i aria-hidden="true"></i></span></footer></article>`;
 }
 
 export function measurementHtml(

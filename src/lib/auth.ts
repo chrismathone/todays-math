@@ -211,7 +211,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       credentials: { ticket: { type: "text" } },
       authorize: (credentials) => authorizeManagedSso(credentials?.ticket),
     }),
-    /** Legacy SSO remains available only outside managed identities. */
+    /** Legacy SSO: outside managed tenants, plus fixed-linked protected accounts inside them (2026-12-04). */
     Credentials({
       id: EYWA_SSO_PROVIDER_ID,
       name: "eywa",
@@ -234,6 +234,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                 deletedAt: true,
                 suspendedAt: true,
                 sessionVersion: true,
+                isSuperAdmin: true,
+                isAdmin: true,
+                branchRole: true,
               },
             });
             if (linked && (await isManagedIdentity(linked.id, eywaUserId)))

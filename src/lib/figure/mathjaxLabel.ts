@@ -27,6 +27,8 @@ import { AllPackages } from "mathjax-full/js/input/tex/AllPackages.js";
 import { mathjax } from "mathjax-full/js/mathjax.js";
 import { SVG } from "mathjax-full/js/output/svg.js";
 
+import { toTex } from "@/lib/figure/labelTex";
+
 /** MathJax 내부 좌표: **1 em = 1000 단위**. */
 const EM_UNITS = 1000;
 
@@ -68,47 +70,7 @@ function ensure(): void {
   });
 }
 
-/**
- * 라벨 글을 TeX 로 옮긴다.
- *
- * 라벨은 두 가지로 온다 — 이미 TeX 인 것(`$3x^\circ+5^\circ$`)과 **그냥 글**인 것
- * (`5 cm` · `70°`). 그냥 글을 TeX 수식으로 바로 먹이면 **낱말이 변수가 된다** —
- * `5 cm` 이 `5·c·m` 으로 읽혀 `cm` 이 기울어지고 사이가 붙는다(실측으로 그랬다).
- *
- * 그래서 글로 온 것은 옮겨 준다:
- *   · `°`        → `^\circ`
- *   · 낱말(영문 2자 이상) → `\mathrm{…}`   (단위·함수 이름은 정자체다)
- *   · 빈칸       → `\,`                    (수식의 가는 빈칸)
- * 홑 **소문자**(`x`·`a`·`l`)는 변수라 이탤릭 그대로 두고, 홑 **대문자**(`A`·`O`)는
- * **점 이름이라 정자체**로 돌린다 — 근거는 아래 주석에 실측으로 적었다.
- */
-function toTex(label: string): string {
-  let text = label.trim();
-  // `$…$` 로 감싼 것은 **「이건 수식이다」는 뜻**이다 — 아래 «점 이름은 정자체»
-  // 규칙을 걸지 않는다. 넓이 `S`·부피 `V` 처럼 홑 대문자를 **변수로** 쓰려면
-  // 스펙에 `$S$` 라고 적으면 된다(손 예외 목록을 두지 않기 위한 탈출구).
-  const wasMath =
-    text.startsWith("$") && text.endsWith("$") && text.length >= 2;
-  if (wasMath) {
-    text = text.slice(1, -1);
-  }
-  if (/\\[a-zA-Z]/.test(text)) return text.replace(/°/g, "^\\circ ");
-  // ⚠️ **낱말 → `\mathrm` 을 먼저** 하고 `°` 를 나중에 옮긴다. 순서를 바꾸면 방금
-  //    넣은 `\circ` 의 `circ` 가 낱말로 잡혀 `\mathrm{circ}` 가 되고, 지면에
-  //    `125^\mathrm{circ}` 같은 날 글자가 그대로 나간다(실측으로 그랬다).
-  //
-  // 🔴 **홑 대문자는 «점 이름»이라 정자체다.** TeX 기본은 홑 글자를 변수로 보고
-  //    이탤릭으로 그리는데, 그러면 지면에서 **본문과 그림이 어긋난다** — 우리
-  //    문항 본문은 이미 `$\mathrm{ABCD}$` 로 적는다(중2 닮음 한 파일에만 166곳).
-  //    RPM 정본을 세어도 같다(`.rpm-src` 1-2 · 10~70쪽 · 그림 곁 낱글자 실측):
-  //    `A`(정자체 145/153)·`B`·`C`·`D`·`O`(29/37) 가 **`EHsang-Plain`(정자체)**,
-  //    소문자 `a`·`b`·`c`·`l`·`m`·`n`·`x`·`y` 는 **`EHsang-Italic`(이탤릭) 100%**.
-  //    그래서 대문자만 정자체로 돌리고 소문자는 그대로 둔다.
-  const romanized = wasMath
-    ? text.replace(/[A-Za-z]{2,}/g, (word) => `\\mathrm{${word}}`)
-    : text.replace(/[A-Za-z]{2,}|[A-Z]/g, (word) => `\\mathrm{${word}}`);
-  return romanized.replace(/ +/g, "\\,").replace(/°/g, "^\\circ ");
-}
+// 라벨 글 → TeX 는 다른 조판기와 **한 함수**다(`@/lib/figure/labelTex` — 두 벌이던 것이 갈라져 «(%)» 가 «(» 로 나갔다).
 
 /**
  * 라벨 하나를 조판한다. **못 하면 `null`** — 던지지 않는다.
@@ -178,6 +140,8 @@ export interface PlaceOptions {
    * 꼭짓점 사이에 앉으면 엉뚱한 쪽을 집는다(`figure_scene` 의 점 라벨 주석).
    */
   owner?: { x: number; y: number };
+  emphasis?: "1" | "2";
+  muted?: boolean;
 }
 
 /**
@@ -216,7 +180,9 @@ export function placeLabel(
       /stroke="currentColor"\s+fill="currentColor"\s+stroke-width="0"/,
       paint,
     );
-  const glyphs = repaint(`fill="${color}" stroke="none"`);
+  const glyphs = repaint(
+    `fill="${opts.emphasis || opts.muted ? "currentColor" : color}" stroke="none"`,
+  );
   if (!isSafeFragment(glyphs)) return null;
 
   // 🔴 **halo 는 글자 전체를 한 번 두르고, 그 위에 글자를 얹는다.**
@@ -254,6 +220,11 @@ export function placeLabel(
   const f = (v: number) => v.toFixed(3);
   return (
     `<g data-label="${escapeAttr(labelText)}"` +
+    (opts.muted
+      ? ` data-figure-tone="muted" color="${color}"`
+      : opts.emphasis
+        ? ` data-figure-emphasis="${opts.emphasis}" color="${color}"`
+        : "") +
     // 닻은 조판하면서 `transform` 에 녹는다 — 그러면 「이 라벨이 왼쪽 정렬인가」를
     // 되물을 길이 없다. 축 이름표를 닻으로 가려내는 검사가 실제로 있으므로 남긴다.
     // halo 는 잉크를 더하지 않지만 **밑의 실선을 지운다** — 겹침 판정기가 그만큼

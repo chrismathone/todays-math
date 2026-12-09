@@ -125,4 +125,24 @@ describe("private scan photo storage transport", () => {
     ).rejects.toThrow();
     expect(failed).toHaveBeenCalledTimes(1);
   });
+  it("accepts the first-page name photo key that name capture writes", async () => {
+    // 2026-12-02 운영: 이름 사진 열쇠 `교사/names/촬영/사진` 을 길 검사가 거절해 모든 이름 촬영이 503 이었다.
+    const names =
+      "00000000-0000-4000-8000-000000000001/names/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000003";
+    const fetcher = fake(),
+      storage = createScanPhotoStorage(config, fetcher);
+    await storage.upload(names, bytes, "image/png");
+    expect(
+      fetcher.mock.calls.some(([url]) =>
+        String(url).endsWith(`/object/${config.bucket}/${names}`),
+      ),
+    ).toBe(true);
+    await storage.remove(names);
+    for (const bad of [
+      "00000000-0000-4000-8000-000000000001/other/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000003",
+      "00000000-0000-4000-8000-000000000001/names/00000000-0000-4000-8000-000000000002",
+      "names/00000000-0000-4000-8000-000000000001/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000003",
+    ])
+      await expect(storage.remove(bad)).rejects.toThrow(/비공개/);
+  });
 });

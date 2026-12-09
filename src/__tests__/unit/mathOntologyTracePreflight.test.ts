@@ -1,5 +1,6 @@
 import { it, expect } from "vitest";
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, unlinkSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { resolve, dirname, join, relative } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -15,7 +16,7 @@ const required = [
   "scripts/ontology/compiler/compiler.py",
   "scripts/ontology/compiler/packaged.py",
 ];
-it("rejects a required compiler path replaced by a directory but permits nonrequired dependency directories", () => {
+it("rejects a required compiler path replaced by a directory but permits nonrequired dependency directories", async () => {
   const root = mkdtempSync(join(tmpdir(), "ontology-preflight-"));
   try {
     for (const path of required) {
@@ -50,7 +51,7 @@ it("rejects a required compiler path replaced by a directory but permits nonrequ
     expect(good.status).toBe(0);
     expect(JSON.parse(good.stdout).ok).toBe(true);
     const compiler = join(root, "scripts/ontology/compiler/compiler.py");
-    rmSync(compiler);
+    unlinkSync(compiler);
     mkdirSync(compiler);
     const bad = run();
     expect(bad.status).toBe(1);
@@ -60,12 +61,12 @@ it("rejects a required compiler path replaced by a directory but permits nonrequ
       reason: "not-regular-file",
     });
   } finally {
-    rmSync(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, force: true });
   }
 });
 
 import { createHash } from "node:crypto";
-it("rejects changed pinned artifact bytes even when every traced required path remains present", () => {
+it("rejects changed pinned artifact bytes even when every traced required path remains present", async () => {
   const root = mkdtempSync(join(tmpdir(), "ontology-preflight-hash-"));
   const hash = (s: string) =>
     "sha256:" + createHash("sha256").update(s).digest("hex");
@@ -126,6 +127,6 @@ it("rejects changed pinned artifact bytes even when every traced required path r
       reason: "byte-hash-mismatch",
     });
   } finally {
-    rmSync(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, force: true });
   }
 });

@@ -97,6 +97,8 @@ function localScale(h: number[], p: ScanPoint) {
   );
 }
 
+const ISOLATION_MAX_INK = 0.04;
+
 /** Version 1 marks are 3mm hollow squares, .6mm stroke, centred at the frozen locations. */
 export function scanMarkerCandidates(
   image: ScanPixels,
@@ -163,6 +165,32 @@ export function scanMarkerCandidates(
         mean = localMean(x, y);
       dark[y * w + x] = value < mean * 0.78 && value < mean - 24 ? 1 : 0;
     }
+  const ink = dark.slice();
+  /** 둘레 띠의 잉크 비율 — 표식은 빈 여백에 홀로 찍힌다. */
+  const ringInk = (x0: number, y0: number, x1: number, y1: number) => {
+    const side = Math.max(x1 - x0, y1 - y0) + 1,
+      inner = Math.max(2, Math.round(side * 0.15)),
+      outer = Math.round(side * 0.8);
+    let inked = 0,
+      total = 0;
+    for (let y = Math.max(0, y0 - outer); y <= Math.min(h - 1, y1 + outer); y++)
+      for (
+        let x = Math.max(0, x0 - outer);
+        x <= Math.min(w - 1, x1 + outer);
+        x++
+      ) {
+        if (
+          x >= x0 - inner &&
+          x <= x1 + inner &&
+          y >= y0 - inner &&
+          y <= y1 + inner
+        )
+          continue;
+        total++;
+        inked += ink[y * w + x];
+      }
+    return total ? inked / total : 1;
+  };
   const candidates: ScanPoint[] = [];
   for (let index = 0; index < dark.length; index++) {
     if (!dark[index]) continue;
@@ -218,16 +246,40 @@ export function scanMarkerCandidates(
     const cx = Math.round(point.x) - left,
       cy = Math.round(point.y) - top;
     if (lum[cy * w + cx] < localMean(cx, cy) * 0.9) continue;
+    // 인쇄 글자 «ㅁ» 도 속이 빈 네모다 — 이웃 글자가 둘레에 잉크를 남긴다(2026-11-27 가상 정면 사진).
+    if (ringInk(minX, minY, maxX, maxY) > ISOLATION_MAX_INK) continue;
     candidates.push(point);
   }
   return candidates;
 }
+
+/**
+ * 네 표식이 맞춘 종이에서 QR 이 이만큼 안에 있어야 한다(mm). 이 값이 맞는 조합 하나만 남긴다.
+ * 처음 값 1.25 는 설계값이었다. 2026-12-04 운영 지면(b36ed0f5)을 재 보니, 반듯이 편 사진에서도
+ * 인쇄된 QR 이 지면 좌표보다 0.5~0.8mm 아래에 있었다(통과한 1쪽 0.78). 종이가 3mm 쯤 휘면 1.25 를 넘어
+ * «모서리가 안 보인다»로 거절됐다. 틀린 표식(글자 «ㅁ» 등)을 고르면 QR 이 수 mm ~ 수십 mm 어긋나므로
+ * 2.5 로도 가른다. 여러 조합이 맞으면 여전히 거절한다.
+ */
+export const SCAN_QR_TOLERANCE_MM = 2.5;
+
+/** 맞추지 못한 까닭을 오류 기록에 남기려고 — 화면 문구는 하나다(SCAN_CORNERS_MISSING). */
+export type ScanRegistrationDiagnosis = {
+  /** 표식마다 찾은 후보 수 — tl · tr · br · bl 차례 */
+  candidates: number[];
+  /** 네 후보 조합 가운데 QR 과 가장 가까웠던 오차(mm) — 조합을 못 만들었으면 null */
+  bestQrErrorMm: number | null;
+  /** QR 은 맞았는데 종이 귀가 사진 밖으로 나간 조합 수 */
+  offPage: number;
+  /** 모든 검사를 지난 조합 수 — 1 이어야 맞춘 것이다 */
+  matches: number;
+};
 
 /** QR predicts the search only. Four separate marks fit the page; QR is the independent check. */
 export function registerScanPhoto(
   image: ScanPixels,
   layout: ScanLayoutPage,
   qr: ScanQrGeometry,
+  diagnose?: (diagnosis: ScanRegistrationDiagnosis) => void,
 ): ScanRegistration {
   const uncertain = (reason: string): ScanRegistration => ({
     version: 1,
@@ -268,27 +320,110 @@ export function registerScanPhoto(
     top: Math.min(...qr.corners.map((p) => p.y)) - padding,
     bottom: Math.max(...qr.corners.map((p) => p.y)) + padding,
   };
+  const outsideQr = (p: ScanPoint) =>
+    p.x < qrBounds.left ||
+    p.x > qrBounds.right ||
+    p.y < qrBounds.top ||
+    p.y > qrBounds.bottom;
   const found = markers.map((m) =>
     scanMarkerCandidates(
       image,
       projectScanPoint(estimate, m),
       localScale(estimate, m),
-    ).filter(
-      (p) =>
-        p.x < qrBounds.left ||
-        p.x > qrBounds.right ||
-        p.y < qrBounds.top ||
-        p.y > qrBounds.bottom,
-    ),
+    ).filter(outsideQr),
   );
-  if (
-    found.some((points) => points.length === 0) ||
-    found.reduce((total, points) => total * points.length, 1) > 4096
-  )
-    return uncertain(
+  const diagnosis: ScanRegistrationDiagnosis = {
+    candidates: found.map((points) => points.length),
+    bestQrErrorMm: null,
+    offPage: 0,
+    matches: 0,
+  };
+  const missing = () =>
+    uncertain(
       "네 모서리 표식을 분명하게 맞추지 못했습니다. 쪽·문항 목록에서 확인해 주세요.",
     );
+  const tooMany = (sets: ScanPoint[][]) =>
+    sets.reduce((total, points) => total * points.length, 1) > 4096;
+  if (tooMany(found)) {
+    diagnose?.(diagnosis);
+    return missing();
+  }
+  let matches = fitMarkerSets(image, layout, qr, sourceQr, found, diagnosis);
+  // 종이가 휘면 작은 QR 에서 넓힌 짐작이 먼 아래 귀에서 수 cm 빗나간다(2026-12-04 운영 2쪽: 위 둘만 찾음).
+  // 그때만 사진 귀퉁이에서 찾은 후보를 더해 다시 맞춘다 — 판정(QR 오차 · 종이 안 · 하나뿐)은 같다.
+  if (matches.length === 0) {
+    const wide = scanCornerCandidates(image, layout).map((extra, k) => {
+      const merged = [...found[k]];
+      for (const p of extra.filter(outsideQr))
+        if (
+          !merged.some((q) => distance(p, q) < localScale(estimate, markers[k]))
+        )
+          merged.push(p);
+      return merged;
+    });
+    diagnosis.candidates = wide.map((points) => points.length);
+    if (
+      !tooMany(wide) &&
+      wide.some((points, k) => points.length > found[k].length)
+    )
+      matches = fitMarkerSets(image, layout, qr, sourceQr, wide, diagnosis);
+  }
+  diagnosis.matches = matches.length;
+  diagnose?.(diagnosis);
+  if (diagnosis.candidates.some((n) => n === 0)) return missing();
+  return matches.length === 1
+    ? matches[0]
+    : uncertain(
+        "QR과 네 모서리의 위치를 하나로 확정하지 못했습니다. 번호 표시 없이 확인해 주세요.",
+      );
+}
+
+/**
+ * 사진 귀퉁이 넷에서 표식 후보를 모은다 — QR 없이, 종이가 사진의 긴 변을 51% ~ 100% 채운다고 보고.
+ * QR 이 가리키는 자리가 빗나갔을 때(종이가 휨) · QR 을 못 풀었을 때(qrMatch.ts) 쓴다.
+ */
+export function scanCornerCandidates(
+  image: ScanPixels,
+  page: ScanLayoutPage,
+): ScanPoint[][] {
+  const markers = page.markers;
+  if (!markers) return [[], [], [], []];
+  const spanX = markers[1].x - markers[0].x,
+    spanY = markers[3].y - markers[0].y;
+  const portrait = image.height >= image.width;
+  const long = Math.max(image.width, image.height);
+  const found: ScanPoint[][] = [[], [], [], []];
+  for (const fill of [1, 0.8, 0.64, 0.51]) {
+    const scale = (fill * long) / page.height;
+    const halfX = ((portrait ? spanX : spanY) / 2) * scale,
+      halfY = ((portrait ? spanY : spanX) / 2) * scale;
+    const cx = image.width / 2,
+      cy = image.height / 2;
+    [
+      { x: cx - halfX, y: cy - halfY },
+      { x: cx + halfX, y: cy - halfY },
+      { x: cx + halfX, y: cy + halfY },
+      { x: cx - halfX, y: cy + halfY },
+    ].forEach((p, k) => {
+      for (const c of scanMarkerCandidates(image, p, scale))
+        if (!found[k].some((q) => distance(q, c) < scale)) found[k].push(c);
+    });
+  }
+  return found;
+}
+
+/** 표식 후보 조합마다 종이를 맞추고, QR 이 그 종이의 제자리에 있는 조합만 남긴다(둘이면 거기서 멈춘다). */
+function fitMarkerSets(
+  image: ScanPixels,
+  layout: ScanLayoutPage,
+  qr: ScanQrGeometry,
+  sourceQr: ScanPoint[],
+  found: ScanPoint[][],
+  diagnosis: ScanRegistrationDiagnosis,
+): ScanRegistration[] {
+  const markers = layout.markers!;
   const matches: ScanRegistration[] = [];
+  if (found.some((points) => points.length === 0)) return matches;
   const visit = (centres: ScanPoint[]) => {
     if (matches.length > 1) return;
     if (centres.length < 4) {
@@ -304,8 +439,13 @@ export function registerScanPhoto(
           localScale(transform, p),
       ),
     );
-    // Design thresholds, not measured phone accuracy. Fail closed; never relax after retry.
-    if (!Number.isFinite(qrErrorMm) || qrErrorMm > 1.25) return;
+    if (
+      Number.isFinite(qrErrorMm) &&
+      (diagnosis.bestQrErrorMm === null || qrErrorMm < diagnosis.bestQrErrorMm)
+    )
+      diagnosis.bestQrErrorMm = qrErrorMm;
+    // Fail closed; never relax after retry.
+    if (!Number.isFinite(qrErrorMm) || qrErrorMm > SCAN_QR_TOLERANCE_MM) return;
     const pageCorners = boxPoints({
       x: 0,
       y: 0,
@@ -322,8 +462,10 @@ export function registerScanPhoto(
           p.x > image.width + slack ||
           p.y > image.height + slack,
       )
-    )
+    ) {
+      diagnosis.offPage++;
       return;
+    }
     const slots = layout.slots.map((slot) => ({
       slotId: slot.slotId,
       points: boxPoints(slot.box).map((p) => {
@@ -341,9 +483,5 @@ export function registerScanPhoto(
     if (result.success) matches.push(result.data);
   };
   visit([]);
-  return matches.length === 1
-    ? matches[0]
-    : uncertain(
-        "QR과 네 모서리의 위치를 하나로 확정하지 못했습니다. 번호 표시 없이 확인해 주세요.",
-      );
+  return matches;
 }

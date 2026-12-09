@@ -1,4 +1,5 @@
 import "server-only";
+import { SCAN_READ_TAGS } from "@/contracts/conceptBlankScan.contract";
 
 /** Only the first JSON value: never skip a damaged value in favour of a later answer.
  * Scan balanced containers with quoted/escaped braces; do not use a greedy brace regex. */
@@ -74,10 +75,24 @@ export const SCAN_READ_OUTPUT_SCHEMA = object({
       text: string,
       tags: {
         type: "array",
-        items: {
-          type: "string",
-          enum: ["clear", "faint", "erased", "outside", "red-overlap", "blank"],
-        },
+        items: { type: "string", enum: [...SCAN_READ_TAGS] },
+      },
+    }),
+  },
+  written_name: { anyOf: [object({ status, text: string }), { type: "null" }] },
+});
+/** v4 — 칸마다 사진의 물리 글줄(위→아래). 첨삭 밑줄을 글줄에 맞추려고만 쓴다(M2). */
+export const SCAN_READ_LINES_OUTPUT_SCHEMA = object({
+  slots: {
+    type: "array",
+    items: object({
+      id: string,
+      status,
+      text: string,
+      lines: { type: "array", items: string },
+      tags: {
+        type: "array",
+        items: { type: "string", enum: [...SCAN_READ_TAGS] },
       },
     }),
   },
@@ -93,6 +108,21 @@ export const SCAN_GRADE_OUTPUT_SCHEMA = object({
         enum: ["correct", "partial", "incorrect", "review"],
       },
       reason: string,
+    }),
+  },
+});
+/** 첨삭을 함께 묻는 판(계획 §6.2 4 · 5). 판정 칸은 위와 같고 notes 는 따로 검증한다. */
+export const SCAN_GRADE_MARKUP_OUTPUT_SCHEMA = object({
+  grades: SCAN_GRADE_OUTPUT_SCHEMA.properties.grades,
+  notes: {
+    type: "array",
+    items: object({
+      targetId: string,
+      slotId: string,
+      kind: { type: "string", enum: ["wrong", "missing", "example"] },
+      quote: string,
+      say: string,
+      fix: string,
     }),
   },
 });

@@ -22,7 +22,13 @@ export const workflowDocumentKey = (
  */
 export async function listDocumentWorkflows(items: AuthorizedDocument[]) {
   const eligible = items.filter((item) =>
-    ["draft", "extraction", "arithmeticSheet"].includes(item.kind),
+    [
+      "draft",
+      "extraction",
+      "arithmeticSheet",
+      "englishDraft",
+      "englishExtraction",
+    ].includes(item.kind),
   );
   const result = new Map<string, DocumentWorkflow>();
   if (!eligible.length) return result;

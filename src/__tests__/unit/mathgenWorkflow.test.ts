@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   buildDevAiPrompt,
+  DevAiParseError,
   executeMathgenTask,
   parseDevAiResult,
 } from "@/lib/dev-ai/tasks";
@@ -164,6 +165,20 @@ describe("source Mathgen OCR and solution workflow", () => {
     expect(() =>
       parseDevAiResult("풀이만 쓰고 끝났다 {5,6}", "solution"),
     ).toThrow(/읽지 못했습니다/);
+    // 글이 쌍점으로 끝나도 결과 객체다 — 걸러 내는 것은 배열 원소 · 칸의 값으로 든 덩어리뿐이다.
+    expect(
+      parseDevAiResult(
+        'B−A={5,6}이다. 결과는 다음과 같다:\n{"answer":"③","solution":"step1) $s=10$이다."}',
+        "solution",
+      ).answer,
+    ).toBe("③");
+  });
+
+  it("does not take one finished object inside a cut-off reply as the result", () => {
+    // 잘린 해설 응답 — 안쪽 `{"content":…}` 하나를 결과로 주우면 다시 묻기(DevAiParseError)가 안 돈다.
+    const raw =
+      '풀이를 정리한다 {5,6}\n{"answer":"③","figures":[{"content":"x","bbox":{"left":1,"top":1,"width":2,"height":2}}],"solution":"step1) $B-A';
+    expect(() => parseDevAiResult(raw, "solution")).toThrow(DevAiParseError);
   });
 
   it("re-asks once when the model's reply cannot be read, then uses the second reply", async () => {

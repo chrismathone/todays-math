@@ -1,0 +1,127 @@
+--- a/src/lib/exam-analysis/ai-engine.ts
++++ b/src/lib/exam-analysis/ai-engine.ts
+@@ -202,6 +202,75 @@
+   return buffer.toString('base64');
+ }
+ 
++
++// ── BENCH COPY: Claude transport (mirrors todays-math src/lib/studio-ai/api.ts anthropic branch, streaming) ──
++type BenchCall = { vendor: string; model: string; usage: unknown; stop: unknown; ms?: number };
++function benchRecord(c: BenchCall) {
++  const g = globalThis as unknown as { __benchALS?: { getStore(): BenchCall[] | undefined } };
++  g.__benchALS?.getStore()?.push(c);
++}
++async function benchCallClaude({ images, prompt, mimeTypeHint }: { images: string[]; prompt: string; mimeTypeHint?: string }): Promise<string> {
++  const key = process.env.BENCH_ANTHROPIC_KEY;
++  if (!key) throw new Error('BENCH_ANTHROPIC_KEY missing');
++  const model = process.env.BENCH_CLAUDE_MODEL || 'claude-sonnet-5-5';
++  const content: unknown[] = [];
++  for (const img of images) {
++    const mime = mimeTypeHint || detectMimeFromBase64(img) || getMimeType(img);
++    const data = stripDataUriPrefix(img);
++    content.push(mime === 'application/pdf'
++      ? { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data } }
++      : { type: 'image', source: { type: 'base64', media_type: mime, data } });
++  }
++  const suffix = process.env.BENCH_PROMPT_SUFFIX === '1'
++    ? '\n\n## 표기 규칙 (반드시 지킬 것)\n1. topic 은 «과목(학년) > 가운데 > 소단원» 꼴이다. 가운데 칸에는 «[필수] 소단원 분류 목록»에서 그 소단원이 속한 줄의 머리 이름(콜론 앞)을 글자 그대로 쓴다. «수학 단원 분류표»의 대단원 이름은 topic 에 쓰지 않는다(그 표는 범위 참고용이다). 과목(학년) 칸은 예시와 같은 표기를 쓴다.\n2. question_number 는 시험지에 인쇄된 머리말과 번호를 그대로 쓴다. «서답형»을 «서술형»으로 바꾸거나, 인쇄된 번호를 새로 매기지 않는다(예: 인쇄가 [단답형 1] 다음 [서술형 2]이면 "단답형1", "서술형2").'
++    : '';
++  content.push({ type: 'text', text: prompt + suffix });
++  const body = {
++    model,
++    max_tokens: Number(process.env.BENCH_MAX_TOKENS || 32000),
++    output_config: { effort: process.env.BENCH_EFFORT || 'low' },
++    stream: true,
++    messages: [{ role: 'user', content }],
++  };
++  const t0 = Date.now();
++  const res = await fetch('https://api.anthropic.com/v1/messages', {
++    method: 'POST',
++    headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
++    body: JSON.stringify(body),
++    signal: AbortSignal.timeout(Number(process.env.BENCH_TIMEOUT_MS || 900000)),
++  });
++  if (!res.ok || !res.body) {
++    const t = await res.text().catch(() => '');
++    throw new Error(`claude http ${res.status}: ${t.slice(0, 400)}`);
++  }
++  const decoder = new TextDecoder();
++  let buf = '';
++  let text = '';
++  let stop: string | null = null;
++  const usage: Record<string, unknown> = {};
++  const blockTypes: string[] = [];
++  for await (const chunk of res.body as unknown as AsyncIterable<Uint8Array>) {
++    buf += decoder.decode(chunk, { stream: true });
++    let idx;
++    while ((idx = buf.indexOf('\n\n')) >= 0) {
++      const evt = buf.slice(0, idx); buf = buf.slice(idx + 2);
++      const line = evt.split('\n').find((l) => l.startsWith('data: '));
++      if (!line) continue;
++      const d = JSON.parse(line.slice(6));
++      if (d.type === 'message_start') Object.assign(usage, d.message?.usage ?? {});
++      else if (d.type === 'content_block_start') blockTypes.push(d.content_block?.type);
++      else if (d.type === 'content_block_delta' && d.delta?.type === 'text_delta') text += d.delta.text;
++      else if (d.type === 'message_delta') { stop = d.delta?.stop_reason ?? stop; Object.assign(usage, d.usage ?? {}); }
++      else if (d.type === 'error') throw new Error(`claude stream error: ${JSON.stringify(d.error).slice(0, 300)}`);
++    }
++  }
++  benchRecord({ vendor: 'anthropic', model, usage, stop, ms: Date.now() - t0 });
++  const bad = blockTypes.filter((t) => t !== 'text' && t !== 'thinking' && t !== 'redacted_thinking');
++  if (bad.length) throw new Error(`claude unexpected blocks: ${bad.join(',')}`);
++  if (stop !== 'end_turn') throw new Error(`claude stop_reason ${stop}`);
++  return text;
++}
++
+ // ── Gemini Vision 호출 ──
+ 
+ interface GeminiVisionCallOptions {
+@@ -240,6 +309,11 @@
+   onProgress,
+   onRepair,
+ }: GeminiVisionCallOptions): Promise<T> {
++  if (process.env.BENCH_VENDOR === 'anthropic') {
++    const responseText = await benchCallClaude({ images, prompt, mimeTypeHint });
++    if (jsonMode) return parseJsonResponse<T>(responseText, onRepair);
++    return responseText as unknown as T;
++  }
+   if (isCliExamAnalysisEnabled() && !modelOverride) {
+     onProgress?.('AI 분석 호출 (시험지 읽는 중)');
+     const responseText = await callCliVision({ images, prompt, mimeTypeHint, onProgress });
+@@ -287,6 +361,7 @@
+   });
+ 
+   const responseText = response.text;
++  benchRecord({ vendor: 'gemini', model: modelOverride || MODEL, usage: (response as unknown as { usageMetadata?: unknown }).usageMetadata ?? null, stop: (response as unknown as { candidates?: Array<{ finishReason?: string }> }).candidates?.[0]?.finishReason ?? null });
+   if (!responseText) {
+     // errorMessage로 DB 저장 후 사용자 화면에 렌더되는 경로 — 모델명 비노출 규칙(#0)
+     throw new Error('AI 응답이 비어있습니다');
+--- a/src/lib/db.ts
++++ b/src/lib/db.ts
+@@ -1,9 +1,20 @@
++// BENCH COPY — read-only guard. The benchmark must never write to the live mathlab DB.
+ import { PrismaClient } from '@prisma/client';
+ 
+-const globalForPrisma = globalThis as unknown as {
+-  prisma: PrismaClient | undefined;
+-};
++const READ_OPS = new Set(['findFirst', 'findFirstOrThrow', 'findMany', 'findUnique', 'findUniqueOrThrow', 'count', 'aggregate', 'groupBy']);
+ 
+-export const prisma = globalForPrisma.prisma ?? new PrismaClient();
+-
+-if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;
++const base = new PrismaClient();
++export const prisma = base.$extends({
++  query: {
++    $allModels: {
++      async $allOperations({ operation, model, args, query }) {
++        if (!READ_OPS.has(operation)) throw new Error(`[bench] blocked write: ${model}.${operation}`);
++        return query(args);
++      },
++    },
++    async $allOperations({ operation, args, query }) {
++      if (operation.startsWith('$executeRaw') || operation.startsWith('$queryRaw')) throw new Error(`[bench] blocked raw: ${operation}`);
++      return query(args);
++    },
++  },
++}) as unknown as PrismaClient;

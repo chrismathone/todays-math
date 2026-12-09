@@ -1,10 +1,20 @@
 import { FOUR_STYLE_CSS } from "./fourStyleCss";
+import { REPORT_V2_CSS } from "./v2Css";
 
 /** 선택된 H1 CSS의 정본. 화면과 서버 HTML이 같은 문자열을 쓴다. */
 export const EXAM_REPORT_PAPER_CSS = `
 @font-face {
   font-family: "Noto Serif KR";
   src: url("/fonts/NotoSerifKR-subset.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+}
+/* 한마디 칸의 글 기호(✔ ☺ ❤ ∠ …) — Pretendard 에 없는 것만 담은 부분 집합(Noto Sans Symbols 2 · Symbols · Math, OFL).
+   운영 PDF 렌더러에는 대체 글꼴이 없어 실어야 찍힌다. 만드는 도구: scripts/fonts/report-symbols/ */
+@font-face {
+  font-family: "Report Symbols";
+  src: url("/fonts/ReportSymbols-subset.woff2") format("woff2");
   font-weight: 100 900;
   font-style: normal;
   font-display: block;
@@ -255,4 +265,5 @@ export const EXAM_REPORT_PAPER_CSS = `
   }
 }
 ${FOUR_STYLE_CSS}
+${REPORT_V2_CSS}
 `;

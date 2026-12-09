@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { textbookConceptIntegrationSchema } from "./textbookConcept.contract";
+import { textbookThemeSchema } from "./textbookQuickCreateLayout.contract";
+import { textbookRenderedConceptFigureSchema } from "./textbookConceptFormats.contract";
 import {
   textbookDialoguePresentationSchema,
   textbookSemanticSchema,
@@ -213,6 +215,8 @@ export const textbookConfigSchema = z
     videoPolicy: z.enum(["required", "optional"]),
     // Absence means closed. An explicit assignment and this policy are both required by the QR reader.
     studentSolutionPolicy: z.enum(["never", "assigned"]).optional(),
+    /** 사용자 지면 색(교재 만들기 «구성 확인»). 없으면 지금 색. */
+    theme: textbookThemeSchema.optional(),
   })
   .superRefine((config, ctx) => {
     if (config.volume > config.volumeCount)
@@ -228,15 +232,21 @@ export const textbookConfigSchema = z
         message: "중·고등학교 학년은 1~3입니다.",
       });
   });
-export const textbookDialogueTurnSchema = z.strictObject({
-  speakerId: textbookIdSchema,
-  side: z.enum(["left", "right"]),
-  expression: z.enum(["neutral", "question", "thinking", "aha"]),
-  portraitAssetId: textbookIdSchema,
-  mirrorPortrait: z.boolean(),
-  markdown: textbookTextSchema,
-  presentation: textbookDialoguePresentationSchema.optional(),
-});
+export const textbookDialogueTurnSchema = z
+  .strictObject({
+    speakerId: textbookIdSchema,
+    side: z.enum(["left", "right"]),
+    expression: z.enum(["neutral", "question", "thinking", "aha"]),
+    portraitAssetId: textbookIdSchema,
+    mirrorPortrait: z.boolean(),
+    markdown: textbookTextSchema,
+    presentation: textbookDialoguePresentationSchema.optional(),
+    boardFigure: textbookRenderedConceptFigureSchema.optional(),
+  })
+  .refine((turn) => !turn.boardFigure || turn.presentation?.kind === "board", {
+    path: ["boardFigure"],
+    message: "대화의 그림은 판서 차례에 둡니다.",
+  });
 export const textbookBlockSchema = z
   .discriminatedUnion("kind", [
     z.strictObject({

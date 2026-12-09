@@ -1693,31 +1693,8 @@ export function FigureEditor({
               ? "원본·AI 요청"
               : "원본 보기"}
         </button>
+        {/* «SVG 저장»(파일 내려받기)은 걷었다 — 원장님 2026-12-08 «svg 저장버튼 제거». 도형은 «도형 적용»으로 문항에 싣는다. */}
         <div className="ml-auto flex gap-2">
-          <Btn
-            kind="ghost"
-            disabled={busy}
-            onClick={async () => {
-              setBusy(true);
-              setError("");
-              try {
-                const url = URL.createObjectURL(
-                  new Blob([await output()], { type: "image/svg+xml" }),
-                );
-                const link = document.createElement("a");
-                link.href = url;
-                link.download = `${figureName.replace(/\s+/g, "-")}.svg`;
-                link.click();
-                setTimeout(() => URL.revokeObjectURL(url), 1000);
-              } catch (e) {
-                setError((e as Error).message);
-              } finally {
-                setBusy(false);
-              }
-            }}
-          >
-            SVG 저장
-          </Btn>
           <Btn kind="ghost" onClick={close} disabled={busy && !redrawing}>
             취소
           </Btn>

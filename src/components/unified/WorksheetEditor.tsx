@@ -35,6 +35,7 @@ import s from "./WorksheetEditor.module.css";
 import { useBuilderScrollFrame } from "../exam-builder/useBuilderScrollFrame";
 import { arithmeticOutputGroups } from "@/lib/arithmeticOutputLayout";
 import { MathText } from "@/components/math/MathText";
+import { useReorder } from "@/components/reorder/useReorder";
 import { arithmeticTypeTitle } from "@/lib/arithmetic-v2/presentation/text";
 import type { SheetTag } from "@/contracts/sheetTag.contract";
 interface Props {
@@ -46,6 +47,8 @@ interface Props {
   settingsSlots?: PrintOptionsSlots;
   /** Arithmetic output has a key only, with no solution pages. */
   answersOnly?: boolean;
+  /** 정답이 없는 지면(오늘 영어 «문제 추출») — 서식 설정에 «정답 · 해설» 칸이 없다. */
+  noAnswerKey?: boolean;
   /** Saved retry plans preserve both designated slots and cannot add, remove, or reorder. */
   fixedComposition?: boolean;
   /** Read-only plans have no workspace draft storage actions. */
@@ -71,9 +74,15 @@ interface Props {
   setColumns: (value: number) => void;
   setAnswers: (value: boolean) => void;
   save: () => void;
-  restore: () => void;
-  download: () => void;
+  /** «저장한 작업 불러오기» — 없으면 단추를 세우지 않는다(영어 «내 시험지» 메뉴가 없는 계정의 영어 ④). */
+  restore?: () => void;
+  /** «작업 파일 내보내기» — 없으면 단추를 세우지 않는다(영어 ④ 는 작업 파일 길이 없다). */
+  download?: () => void;
   toggle: (problem: StudioProblem) => void;
+  /**
+   * `index` 의 문항을 `direction` 칸 옮긴다 — 사이 문항은 한 칸씩 밀린다(`moveWorksheetItem`).
+   * ↑ ↓ 단추 · 손잡이의 Alt+↑ ↓ 는 ±1, 끌어 놓기는 놓은 자리까지의 칸 수를 넘긴다(원장님 2026-12-08).
+   */
   move: (index: number, direction: number) => void;
   /** 「순서 초기화」가 세운 차례를 통째로 적용한다 — 되돌리기는 부모가 맡는다. */
   reorder: (next: StudioProblem[]) => void;
@@ -88,12 +97,18 @@ interface Props {
   onGoToStep?: (step: "upload" | "crop" | "review") => void;
   onImportFiles?: () => void;
   onEditSource?: (problem: StudioProblem) => void;
+  /**
+   * 줄마다 «원본 편집»을 끄는 까닭 — 있으면 단추를 끄고 `title` 로 알린다(`studioButtonReasons`). 영어 ④ 가 지금 열린
+   * 작업에 없는 문항을 거른다(2026-12-08). 안 넘기면 수학 그대로 다 켜진다.
+   */
+  editSourceReason?: (problem: StudioProblem) => string | null;
 }
 export default function WorksheetEditor({
   builderScrollFrame = false,
   sheetTag,
   settingsSlots,
   answersOnly = false,
+  noAnswerKey = false,
   fixedComposition = false,
   draftActions = true,
   beforeOutput,
@@ -125,6 +140,7 @@ export default function WorksheetEditor({
   onGoToStep,
   onImportFiles,
   onEditSource,
+  editSourceReason,
   allowedMenus = WORKSPACE_MENUS.map((menu) => menu.id),
 }: Props) {
   const can = (menu: WorkspaceMenu) => allowedMenus.includes(menu);
@@ -141,6 +157,22 @@ export default function WorksheetEditor({
   const addFromBankRef = useRef<HTMLButtonElement>(null);
   const removedIndexRef = useRef<number | null>(null);
   const [tab, setTab] = useState<"settings" | "order">("settings");
+  /*
+   * 「문제 순서」 끌어 옮기기(원장님 2026-12-08 «문제 순서를 드래그드랍으로 이동 가능하게») — 순서 바꾸기 공용 끌기
+   * `useReorder`(① «쪽 순서» · 미리보기 · 시험지 만들기와 한 벌). 대상 행의 반으로 앞 · 뒤를 가르고, 제자리 틈이면
+   * 놓을 자리를 그리지 않는다. 놓으면 ↑ ↓ 와 같은 `move` 를 부른다 — 미리보기 · 저장 · 「순서 초기화」가 그 길을
+   * 그대로 따라온다. 끄는 것은 행 전체다(원장님 2026-12-08 «손잡이 없어도 드래그드랍가능하게» · «점 여섯개도
+   * 넣지마» — 손잡이 ⠿ 를 걷었다). 마우스는 4px 움직이면, 손가락은 길게 눌러야 끌린다. 행 안의 단추(원본 편집 ·
+   * ↑ · ↓ · ×)는 누르면 제 일을 하고 끌기를 시작하지 않는다. 잡는 손 커서는 끌 수 있는 행에만(D-30).
+   * 키보드는 행 안 어느 단추에서든 Alt+↑ ↓ — 옮긴 뒤 초점이 머물 수 있게 행은 tabIndex -1(탭 자리는 늘지 않는다).
+   */
+  const orderReorder = useReorder({
+    axis: "y",
+    count: selected.length,
+    root: orderListRef,
+    label: (index) => `${index + 1}번 문제`,
+    onMove: ({ from, offset }) => move(from, offset),
+  });
   // 「순서 초기화」는 이미 원본 차례이면 할 일이 없다 — 그때는 흐리게 둔다.
   const sourceOrdered = isSourceOrdered(selected);
   const arithmeticRounds = useMemo(
@@ -417,7 +449,7 @@ export default function WorksheetEditor({
               </button>
             )}
           </div>
-          {draftActions && (
+          {draftActions && restore && (
             <button className={s.textButton} onClick={restore}>
               저장한 작업 불러오기
             </button>
@@ -496,6 +528,10 @@ export default function WorksheetEditor({
             >
               <PrintOptionsPanel
                 answersOnly={answersOnly}
+                noAnswerKey={noAnswerKey}
+                englishTextFlow={selected.some(
+                  (problem) => problem.englishExtract?.mode === "text",
+                )}
                 groupedArithmetic={Boolean(arithmeticRounds)}
                 title={title}
                 setTitle={setTitle}
@@ -566,18 +602,27 @@ export default function WorksheetEditor({
                 <ol className={s.orderList} ref={orderListRef}>
                   {selected.map((p, i) => {
                     const row = worksheetRowLabel(p);
+                    // 한 행: 번호 · 이름 · 부가 정보(흐린 글자, 좁으면 말줄임) · 단추(원장님 2026-12-08
+                    // «너무 카드가 거대하다. 한 행으로 해도 충분할 듯»). 행 전체가 끄는 판 — 손잡이는 없다.
                     return (
-                      <li key={p.id}>
+                      <li
+                        key={p.id}
+                        {...(fixedComposition
+                          ? {}
+                          : {
+                              tabIndex: -1,
+                              ...orderReorder.itemProps(i),
+                              ...orderReorder.handleProps(i, { surface: true }),
+                            })}
+                      >
                         <span className={s.orderNumber}>
                           {String(i + 1).padStart(2, "0")}
                         </span>
-                        <div>
-                          <strong title={row.title}>{row.text}</strong>
-                          <small>
-                            {p.grade ? `${p.grade} · ` : ""}
-                            {p.difficulty || "내 자료"}
-                          </small>
-                        </div>
+                        <strong title={row.title}>{row.text}</strong>
+                        <small>
+                          {p.grade ? `${p.grade} · ` : ""}
+                          {p.difficulty || "내 자료"}
+                        </small>
                         {!fixedComposition && (
                           <div className={s.orderActions}>
                             {can("studio") && p.studioCrop && onEditSource && (
@@ -585,6 +630,8 @@ export default function WorksheetEditor({
                                 type="button"
                                 className={`${s.secondaryButton} ${s.orderEdit}`}
                                 aria-label={`${i + 1}번 원본 편집`}
+                                disabled={Boolean(editSourceReason?.(p))}
+                                title={editSourceReason?.(p) ?? undefined}
                                 onClick={() => onEditSource(p)}
                               >
                                 <span>원본 편집</span>
@@ -595,6 +642,7 @@ export default function WorksheetEditor({
                               className={s.orderStep}
                               disabled={i === 0}
                               aria-label={`${i + 1}번 문제 위로`}
+                              aria-keyshortcuts="Alt+ArrowUp"
                               onClick={() => move(i, -1)}
                             >
                               ↑
@@ -604,6 +652,7 @@ export default function WorksheetEditor({
                               className={s.orderStep}
                               disabled={i === selected.length - 1}
                               aria-label={`${i + 1}번 문제 아래로`}
+                              aria-keyshortcuts="Alt+ArrowDown"
                               onClick={() => move(i, 1)}
                             >
                               ↓
@@ -623,8 +672,9 @@ export default function WorksheetEditor({
                   })}
                 </ol>
               )}
+              {orderReorder.overlay}
             </div>
-            {(can("bank") || draftActions) && (
+            {(can("bank") || (draftActions && download)) && (
               <div className={s.bottomActions}>
                 {can("bank") && (
                   <button
@@ -635,7 +685,7 @@ export default function WorksheetEditor({
                     <Icon name="plus" size={16} /> 문제 더 담기
                   </button>
                 )}
-                {draftActions && (
+                {draftActions && download && (
                   <button className={s.secondaryButton} onClick={download}>
                     <Icon name="save" size={18} /> 작업 파일 내보내기
                   </button>
@@ -662,6 +712,12 @@ export default function WorksheetEditor({
             options={options}
             printMeta={meta}
             onReady={setPrintReady}
+            // 미리보기에서 바로 끌어 옮기기 — «문제 순서» 탭이 열려 있을 때만(원장님 2026-12-08). 목록과 같은 move.
+            onMove={
+              tab === "order" && !fixedComposition && !arithmeticRounds
+                ? move
+                : undefined
+            }
           />
         </div>
       )}

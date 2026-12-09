@@ -9,7 +9,12 @@ import {
   type QuickCreateResult,
   type QuickCreateScope,
 } from "@/contracts/textbookQuickCreate.contract";
+import {
+  quickCreatePreviewSchema,
+  type QuickCreatePreview,
+} from "@/contracts/textbookQuickCreatePreview.contract";
 
+export type { QuickCreatePreview } from "@/contracts/textbookQuickCreatePreview.contract";
 export type {
   QuickCreateCatalog,
   QuickCreateInput,
@@ -19,6 +24,8 @@ export type {
 export interface QuickCreateApi {
   listUnits(scope: QuickCreateScope): Promise<QuickCreateCatalog>;
   create(input: QuickCreateInput): Promise<QuickCreateResult>;
+  /** 구성 확인의 크게 보기 — 첫 소단원의 마른 실행(저장하지 않는다). 없으면 화면이 크게 보기를 비워 둔다. */
+  preview?(input: QuickCreateInput): Promise<QuickCreatePreview>;
 }
 export class QuickCreateApiError extends Error {
   constructor(
@@ -33,6 +40,7 @@ export class QuickCreateApiError extends Error {
 async function readResponse<T extends z.ZodType>(
   response: Response,
   schema: T,
+  failure = "교재를 만들지 못했습니다.",
 ): Promise<z.output<T>> {
   let body: unknown;
   try {
@@ -48,7 +56,7 @@ async function readResponse<T extends z.ZodType>(
       body as { error?: { message?: string; code?: string } } | null
     )?.error;
     throw new QuickCreateApiError(
-      error?.message ?? "교재를 만들지 못했습니다.",
+      error?.message ?? failure,
       response.status,
       error?.code,
     );
@@ -87,6 +95,20 @@ export const httpQuickCreateApi: QuickCreateApi = {
         body: JSON.stringify(body),
       }),
       quickCreateResultSchema,
+    );
+  },
+  async preview(input) {
+    const body = quickCreateInputSchema.parse(input);
+    return readResponse(
+      await fetch("/api/textbook/quick-create/preview", {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      }),
+      quickCreatePreviewSchema,
+      "구성 미리보기를 불러오지 못했습니다.",
     );
   },
 };

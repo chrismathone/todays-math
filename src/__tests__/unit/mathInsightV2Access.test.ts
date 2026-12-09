@@ -174,6 +174,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
 });
 function managed() {
   w.user.authSource = "eywa";
@@ -384,7 +385,11 @@ it.each(["membership", "enrollment", "lease"])(
   "POST revalidates current managed %s after inference",
   async (reason) => {
     managed();
-    vi.stubEnv("GEMINI_API_KEY", "synthetic-key");
+    // 인사이트의 기본 공급자는 Claude 다(3a9c58715, 2026-11-11 — `insightModelConfig`). 기계의 `.env` 에 기대지 않게
+    // 고르기 변수를 비우고 그 공급자의 키만 가짜로 넣는다(키가 없으면 모델을 부르기 전에 503).
+    vi.stubEnv("MATH_INSIGHT_VENDOR", "");
+    vi.stubEnv("MATH_INSIGHT_MODEL", "");
+    vi.stubEnv("ANTHROPIC_API_KEY", "synthetic-key");
     vi.mocked(runModelApi).mockImplementationOnce(async (input) => {
       if (reason === "membership") w.memberships[0].revokedAt = clock;
       if (reason === "enrollment") w.enrollments[0].endedAt = clock;

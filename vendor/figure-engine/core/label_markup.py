@@ -116,6 +116,11 @@ _SPACES = {",": " ", ";": " ", " ": " "}
 # ⚠️ `$S$` 처럼 홑 대문자를 **변수로** 쓰는 탈출구는 조판 경로에만 있다(`toTex` 가
 #    `$…$` 를 보고 규칙을 안 건다). 여기서는 `$` 를 벗기므로 그 구분이 없지만,
 #    그런 라벨은 금지 문자가 없어 **늘 조판 경로로 간다** — 닿지 않는 자리다.
+def _is_hangul(ch: str) -> bool:
+    code = ord(ch)
+    return 0xAC00 <= code <= 0xD7A3 or 0x1100 <= code <= 0x11FF or 0x3130 <= code <= 0x318F
+
+
 _ROMAN_CHARS = set("0123456789+-=<>()[]{}/|:,.'°±×÷∠≤"
                    "≥≠∥⊥△□′∽≅√"
                    "∞⋯…   −"
@@ -277,7 +282,8 @@ def parse_label(label: str) -> list[Piece]:
             _emit(out, char, italic=False, shift="deg", overline=overline)
             pending = None
             continue
-        italic = (not forced_roman) and (char not in _ROMAN_CHARS)
+        # 한글은 수식 변수가 아니다 — 글자마다 기울어 지면에서 비스듬히 섰다(초6 2-4-4 «양 끝 두 수»).
+        italic = (not forced_roman) and (char not in _ROMAN_CHARS) and not _is_hangul(char)
         _emit(out, char, italic=italic, shift=pending or shift, overline=overline)
         pending = None
 

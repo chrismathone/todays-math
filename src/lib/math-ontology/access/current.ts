@@ -1,5 +1,5 @@
 import "server-only";
-import { teacherGate } from "@/lib/math-srs/courseTeacherRoutes";
+import { teacherGate } from "@/lib/math-srs/teacherGate";
 import {
   freshInsightV2Access,
   freshInsightV2Student,

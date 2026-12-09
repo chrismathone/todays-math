@@ -20,6 +20,7 @@ import {
   DEFAULT_PRINT_OPTIONS,
   type PrintMeta,
 } from "@/components/unified/print/types";
+import { optionsLine } from "@/components/unified/print/printPresetText";
 
 const sheetMeta: PrintMeta = {
   ...DEFAULT_PRINT_META,
@@ -248,5 +249,41 @@ describe("print preset contract (W6)", () => {
         grade: "중3",
       }),
     ).toBe(false);
+  });
+
+  /** 영어 «문제 이어 싣기»(2026-12-08) — 칸이 없는 옛 양식은 깨지지 않고 켜짐으로 읽는다. */
+  it("an old preset without englishFlow still parses and means 켜짐", () => {
+    const { englishFlow: _omitted, ...legacy } = DEFAULT_PRINT_OPTIONS;
+    void _omitted;
+    expect(printPresetOptionsSchema.parse(legacy)).toEqual(legacy);
+    const preset = {
+      options: printPresetOptionsSchema.parse(legacy),
+      head: presetContentOf(DEFAULT_PRINT_OPTIONS, sheetMeta).head,
+    };
+    // 지금 시험지가 켜짐이면 같고, 끔이면 다르다
+    expect(presetDiffers(preset, DEFAULT_PRINT_OPTIONS, sheetMeta)).toBe(false);
+    expect(
+      presetDiffers(
+        preset,
+        { ...DEFAULT_PRINT_OPTIONS, englishFlow: false },
+        sheetMeta,
+      ),
+    ).toBe(true);
+    // 적용하면 칸 없음이 그대로 오지만 읽는 쪽이 켜짐으로 본다
+    expect(applyPresetTo(preset, sheetMeta).options.englishFlow).not.toBe(
+      false,
+    );
+  });
+
+  it("stores englishFlow=false and compares it", () => {
+    const off = { ...DEFAULT_PRINT_OPTIONS, englishFlow: false };
+    const preset = presetContentOf(off, sheetMeta);
+    expect(printPresetOptionsSchema.parse(preset.options).englishFlow).toBe(
+      false,
+    );
+    expect(presetDiffers(preset, off, sheetMeta)).toBe(false);
+    expect(presetDiffers(preset, DEFAULT_PRINT_OPTIONS, sheetMeta)).toBe(true);
+    expect(optionsLine(off)).toContain("문제 이어 싣기 끔");
+    expect(optionsLine(DEFAULT_PRINT_OPTIONS)).not.toContain("이어 싣기");
   });
 });

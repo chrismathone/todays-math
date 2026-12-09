@@ -197,7 +197,7 @@ describe("🔴 ⑤ 발급 칸 두 상태 (시안 issue())", () => {
     await user.clear(await card().findByLabelText("아이디"));
     await user.type(card().getByLabelText("아이디"), "m1a-01");
     await user.click(card().getByRole("button", { name: "계정 생성" }));
-    await card().findByText("초기 비밀번호 — 지금 한 번만 보입니다");
+    await card().findByText("초기 비밀번호");
     expect(calls.find((c) => c.method === "POST")?.body).toStrictEqual({
       loginId: "m1a-01",
     });
@@ -207,7 +207,7 @@ describe("🔴 ⑤ 발급 칸 두 상태 (시안 issue())", () => {
     expect(card().getByText(PIN)).toBeInTheDocument();
     expect(
       card().getByText(
-        "저장하지 않아 다시 볼 수 없습니다. 학생에게 전하면 첫 로그인에서 새 비밀번호로 바꿉니다.",
+        "학생에게 전하면 첫 로그인에서 숫자 4자리 새 비밀번호로 바꿉니다.",
       ),
     ).toBeInTheDocument();
     expect(
@@ -301,9 +301,7 @@ describe("🔴 ② 초기 비밀번호는 그 화면에만 — 저장소 · URL 
     await open(user, SEO.name);
     await card().findByText("m1a-01");
     expect(screen.queryByText(PIN)).not.toBeInTheDocument();
-    expect(
-      screen.queryByText("초기 비밀번호 — 지금 한 번만 보입니다"),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText("초기 비밀번호")).not.toBeInTheDocument();
   });
 });
 

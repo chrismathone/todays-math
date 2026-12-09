@@ -5,12 +5,16 @@
  *   ALLOW_SHARED_IMPORT=1 npx tsx --env-file=.env scripts/import/textbook/hold-school-textbook.ts --hold --apply
  *   ALLOW_SHARED_IMPORT=1 npx tsx --env-file=.env scripts/import/textbook/hold-school-textbook.ts --release <목록.json> --apply
  *   ALLOW_SHARED_IMPORT=1 npx tsx --env-file=.env scripts/import/textbook/hold-school-textbook.ts --release-passed --apply
+ *   ALLOW_SHARED_IMPORT=1 npx tsx --env-file=.env scripts/import/textbook/hold-school-textbook.ts --hold-ids <목록.json> --apply
  *
  * 잠금은 `direct_use_allowed = false` 다 — 문제은행에는 보이고 출제에는 안 뽑힌다(`problemPool.ts` 가 권하는 방식이고,
  * 그림 유실 잠금이 같은 칸을 쓴다). 행을 지우지 않으므로 문항 번호 · id 가 그대로다.
  *
  * `--hold` 는 교과서 문항 **전부**를 잠근다. `--release` 는 목록(`externalId` 의 JSON 배열)에 든 것만 푼다 —
  * 무엇을 풀지는 부르는 쪽이 정한다(적재기의 계획 `load/plan.json` 에서 «흠 없음»으로 남은 줄).
+ *
+ * `--hold-ids` 는 목록(문항 `id` 의 JSON 배열)에 든 열린 교과서 문항만 잠근다 — 교과서 엔진(28번 문서)이 대체한
+ * 문항만 잠글 때 쓴다(원장님 2026-11-25 «대체되면 그 문항만 잠금»). 그 원문의 열린 지정 변형도 같은 트랜잭션에서 잠근다.
  *
  * `--release-passed` 는 **사람이 검수 화면에서 «통과»를 준** 잠긴 문항만 푼다(원장님 2026-10-08 «이건 직접 검수»).
  * 검수 화면의 «출제에서 빠져 있다» 줄에 잠긴 문항이 나온다. 거기서 통과(`pass`)를 주면 기록(`problem_review_log`)이 남고,
@@ -122,23 +126,43 @@ async function main(): Promise<void> {
   console.log(`지금 — 출제 가능 ${before.open} · 잠김 ${before.held}`);
 
   const releaseFile = valueOf("--release");
+  const holdFile = valueOf("--hold-ids");
   if (has("--release-passed")) return await releasePassed();
-  if (!has("--hold") && !releaseFile) return;
-  if (has("--hold") && releaseFile)
-    throw new Error("--hold 와 --release 는 같이 쓰지 않는다");
+  if (!has("--hold") && !releaseFile && !holdFile) return;
+  if ([has("--hold"), !!releaseFile, !!holdFile].filter(Boolean).length > 1)
+    throw new Error("--hold · --hold-ids · --release 는 같이 쓰지 않는다");
+  const holdIds = holdFile
+    ? (JSON.parse(readFileSync(holdFile, "utf8")) as string[])
+    : null;
+  if (
+    holdIds &&
+    (!Array.isArray(holdIds) || holdIds.some((id) => typeof id !== "string"))
+  )
+    throw new Error("목록은 문항 id 의 JSON 배열이어야 한다");
+  const holdWhere = {
+    source: "school_textbook",
+    directUseAllowed: true,
+    ...(holdIds ? { id: { in: holdIds } } : {}),
+  } as const;
 
   const ids = releaseFile
     ? (JSON.parse(readFileSync(releaseFile, "utf8")) as string[])
     : null;
   if (ids && (!Array.isArray(ids) || ids.some((id) => typeof id !== "string")))
     throw new Error("목록은 externalId 의 JSON 배열이어야 한다");
-  console.log(ids ? `풀 문항 ${ids.length}` : "교과서 문항 전부를 잠근다");
+  console.log(
+    ids
+      ? `풀 문항 ${ids.length}`
+      : holdIds
+        ? `목록 ${holdIds.length} 가운데 열린 교과서 문항만 잠근다`
+        : "교과서 문항 전부를 잠근다",
+  );
   // 잠그는 원문의 열린 지정 변형 — 같은 트랜잭션에서 잠근다
   const openSources = ids
     ? []
     : (
         await prisma.problem.findMany({
-          where: { source: "school_textbook", directUseAllowed: true },
+          where: holdWhere,
           select: { id: true },
         })
       ).map((row) => row.id);
@@ -146,7 +170,10 @@ async function main(): Promise<void> {
     new Map(openSources.map((id) => [id, SLOT_LOCK_REASON.locked])),
     await findDesignatedSlotRows(prisma, openSources),
   );
-  if (!ids) console.log(`같이 잠그는 열린 지정 변형 ${slotLocks.length}`);
+  if (!ids)
+    console.log(
+      `잠글 원문 ${openSources.length} · 같이 잠그는 열린 지정 변형 ${slotLocks.length}`,
+    );
 
   if (!has("--apply")) {
     console.log("\n드라이런이다 — DB 에 아무것도 쓰지 않았다.");
@@ -184,7 +211,7 @@ async function main(): Promise<void> {
   } else {
     const [result, ...slots] = await prisma.$transaction([
       prisma.problem.updateMany({
-        where: { source: "school_textbook", directUseAllowed: true },
+        where: holdWhere,
         data: { directUseAllowed: false },
       }),
       ...Array.from(

@@ -5,28 +5,40 @@ import {
   studentExamReportSchema,
 } from "./examReport.contract";
 import { EXAM_REPORT_NOTE_LIMIT } from "@/lib/examReport/settings";
+import { normalizeExamReportNote } from "@/lib/examReport/v2Note";
 
 export const examReportStyleSchema = z.enum(["H1", "letter", "grid", "ledger"]);
 export type ExamReportStyle = z.infer<typeof examReportStyleSchema>;
 
 export const examReportOptionsSchema = z.strictObject({
   /** M1은 기존 저장값·확정 PDF 지문 호환용. 새 선택·출력은 S1 요약만 쓴다. */
-  format: z.enum(["S1", "M1"]).default("S1"),
+  /** V2 = 요약 한 장 + 뒷장(성적표 v2 · Wire A · Hi-fi H1-a · 2026-12-09). */
+  format: z.enum(["S1", "M1", "V2"]).default("S1"),
   /** 생략은 H1. 구성(format)과 독립적인 지면 모양이다. */
   style: examReportStyleSchema.optional(),
   wrongQuestions: z.boolean().default(true),
   retries: z.boolean().default(true),
   teacherNote: z.boolean().default(true),
   classAverage: z.boolean().default(false),
+  /** v2 의 4쪽 «틀린 문항 다시 보기». 생략 = 꺼짐 — 칸이 없던 저장값 · 확정 지문을 바꾸지 않는다. */
+  wrongReplay: z.boolean().optional(),
 });
 export type ExamReportOptions = z.infer<typeof examReportOptionsSchema>;
 
 /** 기본 양식은 기존 JSON 모양을 유지해 설정·확정 보관본의 지문을 바꾸지 않는다. */
 export function examReportOptionsForStorage({
   style,
+  wrongReplay,
   ...options
 }: ExamReportOptions): ExamReportOptions {
-  return style && style !== "H1" ? { ...options, style } : options;
+  // 다시 보기는 v2 에서 켰을 때만 남긴다 — 꺼짐 · 다른 구성은 칸이 없던 저장값과 같은 지문이다.
+  const replay =
+    options.format === "V2" && wrongReplay === true
+      ? { wrongReplay: true }
+      : {};
+  return style && style !== "H1"
+    ? { ...options, ...replay, style }
+    : { ...options, ...replay };
 }
 
 export const examReportWorkflowStatusSchema = z.enum([
@@ -40,7 +52,11 @@ export const examReportWorkflowStatusSchema = z.enum([
 ]);
 const revision = z.number().int().nonnegative();
 const digest = z.string().regex(/^[a-f0-9]{64}$/);
-const note = z.string().max(EXAM_REPORT_NOTE_LIMIT);
+/** 줄바꿈(\r\n · \r → \n) · NFC 를 맞춰 저장한다 — 화면 미리보기와 서버 PDF 가 같은 글을 그린다. */
+const note = z
+  .string()
+  .max(EXAM_REPORT_NOTE_LIMIT)
+  .transform(normalizeExamReportNote);
 export const examReportNoteInputSchema = z.strictObject({
   expectedRevision: revision,
   teacherNote: note,
@@ -52,7 +68,7 @@ export const examReportConfirmInputSchema = z.strictObject({
 export const examReportSettingsInputSchema = z.strictObject({
   expectedOptionsDigest: digest,
   options: examReportOptionsSchema.extend({
-    format: z.literal("S1").default("S1"),
+    format: z.enum(["S1", "V2"]).default("S1"),
   }),
 });
 export const examReportPrintInputSchema = z.strictObject({

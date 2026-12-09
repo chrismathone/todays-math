@@ -142,9 +142,7 @@ describe("로그인 화면 — 에이와 자동 로그인 안내", () => {
       expect(
         screen.getByRole("textbox", { name: "이메일 또는 학생 아이디" }),
       ).toBeInTheDocument();
-      expect(
-        screen.getByRole("button", { name: "로그인" }),
-      ).toBeEnabled();
+      expect(screen.getByRole("button", { name: "로그인" })).toBeEnabled();
     },
   );
 
@@ -246,6 +244,23 @@ describe("확인 화면 — 누르면", () => {
     await user.click(screen.getByRole("button", { name: label }));
     await waitFor(() => expect(nav.push).toHaveBeenCalledWith("/"));
     expect(bodies).toStrictEqual([{ action }]);
+  });
+
+  it.each([
+    ["연결", "studio", "/studio#studio"],
+    ["연결", "concept-blank-records", "/concept-blank/records"],
+    ["연결", "exam-analysis", "/#examAnalysis"],
+    ["연결", "https://outside.example", "/"],
+    ["연결 안 함", "studio", "/"],
+  ])("[%s] 응답의 entry=%s → %s", async (label, entry, destination) => {
+    server.use(
+      http.post("/api/account/eywa-link", () =>
+        HttpResponse.json({ data: { entry } }),
+      ),
+    );
+    const user = await renderConfirm();
+    await user.click(screen.getByRole("button", { name: label }));
+    await waitFor(() => expect(nav.push).toHaveBeenCalledWith(destination));
   });
 
   it("거절되면 서버 문구를 경고 줄에 보이고 머문다", async () => {

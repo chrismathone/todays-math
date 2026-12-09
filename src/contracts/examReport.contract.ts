@@ -5,6 +5,7 @@ import {
   uuidSchema,
 } from "./common.contract";
 import { testProblemItemSchema } from "./test.contract";
+import { examReportAnalysisSchema } from "./examReportAnalysis.contract";
 
 /** M5 — 화면과 독립인 한 회차의 읽기 계약. 단원 정답률·종합 지수는 만들지 않는다. */
 const count = z.number().int().nonnegative();
@@ -76,6 +77,8 @@ export const studentExamReportSchema = z.strictObject({
   retries: z.array(
     z.strictObject({ testId: uuidSchema, testDate: isoDateSchema, ...outcome }),
   ),
+  /** 성적표 v2 를 고른 반에서만 싣는다(없으면 기존 지면 · 기존 확정 지문 그대로). */
+  analysis: examReportAnalysisSchema.optional(),
 });
 export type StudentExamReport = z.infer<typeof studentExamReportSchema>;
 export const classExamReportSchema = z.strictObject({

@@ -3,6 +3,7 @@ import remarkParse from "remark-parse";
 import remarkMath from "remark-math";
 import remarkGfm from "remark-gfm";
 import { unified } from "unified";
+import { repeatingDigitsToDots } from "@/lib/math/textPreprocess";
 
 export const escapeHtml = (text: string): string =>
   text.replace(
@@ -29,6 +30,26 @@ const parser = unified().use(remarkParse).use(remarkMath).use(remarkGfm);
 export const parseTextbookMarkdown = (markdown: string): unknown =>
   parser.parse(markdown);
 
+/** 괄호 세 겹인 계산식은 괄호의 크기 차이를 지키면서 연산 기호에서 줄을 넘긴다. */
+function breakNestedArithmetic(tex: string): string {
+  const fences = /\\(left|right)(\\[{}]|[[\]()])/g;
+  if (
+    tex.match(fences)?.join(" ") !==
+    "\\left[ \\left\\{ \\left( \\right) \\right\\} \\right]"
+  )
+    return tex;
+  if (!/^[\da-zA-Z+\-=\s]+$/.test(tex.replace(fences, ""))) return tex;
+  return tex.replace(fences, (_, side: string, fence: string) => {
+    const size =
+      fence === "(" || fence === ")"
+        ? "big"
+        : fence.startsWith("\\")
+          ? "Big"
+          : "bigg";
+    return "\\" + size + side[0] + fence;
+  });
+}
+
 function renderMath(tex: string, displayMode: boolean): string {
   if (
     /\\(?:href|url|includegraphics|html\w*|def|gdef|newcommand|renewcommand)\b/.test(
@@ -36,15 +57,20 @@ function renderMath(tex: string, displayMode: boolean): string {
     )
   )
     throw new Error("지원하지 않는 수식 명령입니다.");
-  const html = katex.renderToString(tex, {
-    throwOnError: true,
-    strict: false,
-    trust: false,
-    output: "html",
-    displayMode,
-    maxExpand: 1000,
-    maxSize: 20,
-  });
+  const html = katex.renderToString(
+    repeatingDigitsToDots(displayMode ? tex : breakNestedArithmetic(tex)),
+    {
+      throwOnError: true,
+      strict: false,
+      // 원고의 HTML 명령은 위에서 거절하고, 순환소수 변환이 넣은 점만 허용한다.
+      trust: (context) =>
+        context.command === "\\htmlClass" && context.class === "repeat-dot",
+      output: "html",
+      displayMode,
+      maxExpand: 1000,
+      maxSize: 20,
+    },
+  );
   if (html.includes("katex-error") || /#cc0000/i.test(html))
     throw new Error("수식 렌더 실패");
   return `<span data-textbook-math>${html}</span>`;
@@ -184,11 +210,12 @@ export function renderTextbookMarkdown(markdown: string): string {
 
 export type RecallPiece =
   | { kind: "text"; markdown: string }
-  | { kind: "blank"; scope: "keyword" | "sentence" };
+  | { kind: "blank"; scope: "keyword" | "sentence"; teacherAnswer?: string };
 /** Explicit legacy marker adapter. Hidden answer text is removed before a student render model exists. */
 export function recallPieces(
   source: string,
   phase: "study" | "keywords" | "sentences",
+  includeTeacherAnswer = false,
 ): RecallPiece[] {
   const pieces: RecallPiece[] = [];
   let at = 0;
@@ -234,7 +261,13 @@ export function recallPieces(
     const hidden = phase === "sentences" || (phase === "keywords" && keyword);
     pieces.push(
       hidden
-        ? { kind: "blank", scope: keyword ? "keyword" : "sentence" }
+        ? {
+            kind: "blank",
+            scope: keyword ? "keyword" : "sentence",
+            ...(includeTeacherAnswer
+              ? { teacherAnswer: source.slice(index + 2, end) }
+              : {}),
+          }
         : { kind: "text", markdown: source.slice(index + 2, end) },
     );
     at = end + 2;

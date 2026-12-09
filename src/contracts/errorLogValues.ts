@@ -54,3 +54,12 @@ export const CLIENT_LOG_PATH_MAX = 300;
 export const ERROR_LOG_RETENTION_DAYS = 90;
 /** AI 도형 재작도 · «요청대로 고치기» 실패 때 남기는 크롭 이미지의 상한(바이트) */
 export const ERROR_LOG_IMAGE_MAX_BYTES = 2 * 1024 * 1024;
+
+/**
+ * 개념 백지 사진 채점에서 거절한 사진 — 왜 거절됐는지 보려고 그 요청의 오류 기록에 붙인다
+ * (원장님 2026-12-04 «실패한 사진도 왜 실패했는지 로그 체크하기 위해 일부 수집»).
+ * 학생 글씨 · 이름이 든 사진이라 기록 줄은 90일 두되 **사진은 7일 뒤** 지운다 — 쓰지 않은
+ * 답안 사진의 보관 기간(26 §13)과 같다. 사진을 보는 화면은 없다(오류 기록 이미지와 같다).
+ */
+export const SCAN_REFUSED_PHOTO_ACTION = "scan-photo-refused";
+export const SCAN_REFUSED_PHOTO_RETENTION_DAYS = 7;

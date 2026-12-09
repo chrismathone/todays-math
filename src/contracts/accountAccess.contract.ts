@@ -13,13 +13,17 @@ export type WorkspaceProduct = (typeof WORKSPACE_PRODUCTS)[number]["id"];
 export const WORKSPACE_MENUS = [
   { id: "home", label: "오늘의 작업" },
   { id: "bank", label: "시험지 만들기" },
-  // 원장님 2026-10-16 — «시험지 만들기» 바로 아래. 그동안 bank 에 얹혀 관리 콘솔이 켜고 끌 수 없었다.
-  // 관문 `/api/arithmetic/**` · 연산 학습지 자료 경로가 이 메뉴를 본다(두 CHECK 는 `20261016120000_menu_arithmetic`).
-  { id: "arithmetic", label: "연산대장" },
   { id: "studio", label: "문제 추출" },
+  // 2026-12-07 — mathlab 기출분석 이식. 원장님: 옆 메뉴 금 위(두 과목 공용 — 영어에도 생길 메뉴) ·
+  // «문제 추출» 바로 다음, 보관함(시험지 · 내보내기 / 내 시험지) 앞. 🔴 열기 전에는 최고관리자만 — 아래 `EXAM_ANALYSIS_OPEN`.
+  { id: "examAnalysis", label: "기출분석" },
   // 저장된 메뉴 값과 DB CHECK 호환용. 출력 권한·관리 선택·옆 메뉴에는 쓰지 않는다.
   { id: "export", label: "시험지 · 내보내기" },
   { id: "library", label: "내 시험지" },
+  // 원장님 2026-10-16 메뉴로 섬(그동안 bank 에 얹혀 관리 콘솔이 켜고 끌 수 없었다). 2026-12-07 구분선 기준 —
+  // 수학만의 메뉴라 금 아래 첫 줄로 내렸다(전에는 «시험지 만들기» 바로 아래).
+  // 관문 `/api/arithmetic/**` · 연산 학습지 자료 경로가 이 메뉴를 본다(두 CHECK 는 `20261016120000_menu_arithmetic`).
+  { id: "arithmetic", label: "연산대장" },
   { id: "textbook", label: "교재 제작" },
   { id: "teaching", label: "수업 · 학생 관리" },
   // D-124 ⑽ — «수업 · 학생 관리» 바로 아래. 강의 목록은 서비스 공용, 쓰기는 isAdmin 만(⑼).
@@ -28,8 +32,9 @@ export const WORKSPACE_MENUS = [
   { id: "conceptBlank", label: "개념 백지" },
   { id: "srs", label: "오늘의 기억 · SRS" },
   { id: "english-school", label: "학교별 내신 대비", product: "english" },
-  { id: "english-maker", label: "문제 만들기", product: "english" },
   { id: "english-library", label: "문제 보관함", product: "english" },
+  // 2026-12-07 구분선 기준 — 영어만의 메뉴라 금 아래 첫 줄(옆 메뉴 «AI 문제 제작»)
+  { id: "english-maker", label: "문제 만들기", product: "english" },
   { id: "english-listening", label: "영어듣기", product: "english" },
   { id: "english-bank", label: "자료은행", product: "english" },
 ] as const;
@@ -37,10 +42,11 @@ export const WORKSPACE_MENUS = [
 export const workspaceMenuSchema = z.enum([
   "home",
   "bank",
-  "arithmetic",
   "studio",
+  "examAnalysis",
   "export",
   "library",
+  "arithmetic",
   "textbook",
   "teaching",
   "concept",
@@ -48,8 +54,8 @@ export const workspaceMenuSchema = z.enum([
   "srs",
   "english",
   "english-school",
-  "english-maker",
   "english-library",
+  "english-maker",
   "english-listening",
   "english-bank",
 ]);
@@ -57,6 +63,63 @@ export type WorkspaceMenu = z.infer<typeof workspaceMenuSchema>;
 export const ALL_WORKSPACE_MENUS: WorkspaceMenu[] = WORKSPACE_MENUS.map(
   (menu) => menu.id,
 );
+/**
+ * 기출분석을 모두에게 열었나(2026-12-07). 꺼져 있는 동안 옆 메뉴 · 화면 · API 를 여는 사람은 최고관리자뿐이다
+ * (개발 서버도 같다) — 일반 원장 · 강사 · 검수 계정에는 메뉴가 없고 `/api/exam-analysis/**` 는 404 다.
+ * 메뉴 값은 «끄는 목록»이라 코드에 메뉴를 넣는 순간 모든 계정에 켜진다 — 그래서 이 값으로 막아 둔다.
+ * **여는 것은 이 값을 true 로 바꾸는 커밋 하나다**(그 뒤로는 개인 메뉴 ∩ 지점 메뉴대로). 시험 `examAnalysisGate.test.ts`.
+ */
+export const EXAM_ANALYSIS_OPEN = false;
+
+/**
+ * 오늘 영어 «문제 추출»(뷰 `english-studio` · API `/api/english/extract/*`)을 모두에게 열었나(2026-12-07).
+ * 메뉴 값은 수학 «문제 추출»과 같은 `studio` 라 메뉴로는 가를 수 없다 — 그래서 이 값으로 막는다. 꺼져 있는 동안 옆 메뉴 ·
+ * 화면 · API 를 여는 사람은 최고관리자뿐이다(② 잘라내기까지 선 화면을 원장님이 운영에서 먼저 확인하신다).
+ * **여는 것은 이 값을 true 로 바꾸는 커밋 하나다.** 시험 `englishExtractRoutes.test.ts` · `UnifiedWorkspace.access.test.tsx`.
+ */
+export const ENGLISH_EXTRACT_OPEN = false;
+export function englishExtractOpenFor(
+  account: { isSuperAdmin?: boolean | null },
+  open: boolean = ENGLISH_EXTRACT_OPEN,
+): boolean {
+  return open || account.isSuperAdmin === true;
+}
+
+/**
+ * 영어 «문제 추출»을 쓸 수 있나 — 열렸고(또는 최고관리자) · 메뉴 `studio` · 영어 메뉴가 하나는 있다.
+ * 셸의 `can("english-studio")` 와 같은 판정이다. 영어 작업 · ④ 시험지를 계정에 저장하는 길(`/api/library/documents` 의
+ * 영어 종류)이 이것으로 쓰기를 연다(2026-12-08).
+ */
+export function englishExtractUsable(
+  account: {
+    isSuperAdmin?: boolean | null;
+    menus: readonly WorkspaceMenu[];
+  },
+  open: boolean = ENGLISH_EXTRACT_OPEN,
+): boolean {
+  return (
+    englishExtractOpenFor(account, open) &&
+    account.menus.includes("studio") &&
+    account.menus.some(
+      (menu) => menu.startsWith("english-") || menu === "english",
+    )
+  );
+}
+
+/** 아직 모두에게 열지 않은 메뉴 — 최고관리자가 아니면 서비스에서 끈 메뉴로 본다(지점 원장의 메뉴 고르기에도 안 보인다). */
+export function workspacePreviewMenusUnavailable(
+  account: { isSuperAdmin?: boolean | null },
+  open: boolean = EXAM_ANALYSIS_OPEN,
+): WorkspaceMenu[] {
+  return open || account.isSuperAdmin === true ? [] : ["examAnalysis"];
+}
+/** 지점 원장 · 에이와가 고르지 않는 메뉴(열기 전 메뉴) — 지난 값은 보존한다. */
+export function workspacePreviewMenus(
+  open: boolean = EXAM_ANALYSIS_OPEN,
+): WorkspaceMenu[] {
+  return open ? [] : ["examAnalysis"];
+}
+
 /** 관리 화면에서 고르는 메뉴. 저장된 export 값은 지우지 않는다. */
 export const WORKSPACE_SELECTABLE_MENUS = WORKSPACE_MENUS.filter(
   (menu) => menu.id !== "export",
@@ -172,14 +235,14 @@ export function workspaceMenuOptionsOf(
         permission: "english-school",
       },
       {
-        id: "english-maker",
-        label: "문제 만들기",
-        permission: "english-maker",
-      },
-      {
         id: "english-library",
         label: "문제 보관함",
         permission: "english-library",
+      },
+      {
+        id: "english-maker",
+        label: "문제 만들기",
+        permission: "english-maker",
       },
       {
         id: "english-listening",

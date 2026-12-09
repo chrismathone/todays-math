@@ -8,7 +8,10 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { PrivateDocumentSummary } from "@/contracts/privateWorkspace.contract";
+import type {
+  PrivateDocumentSummary,
+  StoredLibraryKind,
+} from "@/contracts/privateWorkspace.contract";
 import { documentWorkflow } from "@/contracts/workspaceWorkflow.contract";
 import PrivateLibrary from "@/components/unified/PrivateLibrary";
 import { PrivateCloudClient } from "@/components/unified/privateCloudClient";
@@ -1167,10 +1170,56 @@ describe("private library kinds · status · intersections (2026-10-16 review)",
       "연산 연습지 (0)",
       "추출한 자료 (2)",
       "개념 백지 (1)",
+      // «담은 곳»(2026-12-09) — 시험지가 기록한 출처 길
+      "문제은행에서 (2)",
+      "문제 추출에서 (0)",
     ]);
     expect(picker("보기 범위").value).toBe("all");
     expect(workingOption()).toBe("내 작업 중만 (3)");
     expect(screen.queryByRole("button", { name: /^작업 중/ })).toBeNull();
+  });
+
+  it("«담은 곳» — 시험지 줄에 출처 표지, 종류 칸의 «담은 곳»으로 거른다 · 기록이 없으면 표지 없음(2026-12-09)", async () => {
+    const mixed: PrivateDocumentSummary[] = [
+      ...five,
+      {
+        ...boardItems[0],
+        id: "d3",
+        title: "추출에서 담은 시험지",
+        workflow: { source: "extraction", step: "output" },
+      },
+      { ...boardItems[0], id: "d4", title: "기록 없는 옛 시험지" },
+    ];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => listResponse(mixed)),
+    );
+    render(
+      <PrivateLibrary
+        {...boardProps()}
+        onOpenConceptBlank={vi.fn()}
+        canConceptBlank
+      />,
+    );
+    await screen.findByRole("table");
+    const rowOf = (title: string) =>
+      within(screen.getByText(title, { selector: "button" }).closest("tr")!);
+    expect(rowOf("시험지 작업 중").getByText("문제은행")).toBeVisible();
+    expect(rowOf("추출에서 담은 시험지").getByText("문제 추출")).toBeVisible();
+    expect(rowOf("기록 없는 옛 시험지").queryByText("문제은행")).toBeNull();
+    expect(rowOf("기록 없는 옛 시험지").queryByText("문제 추출")).toBeNull();
+    // 추출한 자료 자체에는 «담은 곳» 표지가 없다(종류가 곧 출처)
+    expect(rowOf("추출 작업 중").queryByText("문제 추출")).toBeNull();
+    expect(options("자료 종류").slice(-2)).toEqual([
+      "문제은행에서 (2)",
+      "문제 추출에서 (1)",
+    ]);
+    choose("자료 종류", "from:extraction");
+    expect(titles()).toEqual(["추출에서 담은 시험지"]);
+    // «담은 곳»을 골라도 태그 칸은 쉬지 않는다
+    expect(picker("태그")).not.toBeDisabled();
+    choose("자료 종류", "from:bank");
+    expect(titles()).toEqual(["시험지 출력 단계", "시험지 작업 중"]);
   });
 
   it.each([
@@ -1224,6 +1273,9 @@ describe("private library kinds · status · intersections (2026-10-16 review)",
       "연산 연습지 (0)",
       "추출한 자료 (1)",
       "개념 백지 (0)",
+      // «담은 곳»(2026-12-09) — 시험지가 기록한 출처 길
+      "문제은행에서 (2)",
+      "문제 추출에서 (0)",
     ]);
     // 종류를 바꿔도 작업 중은 남는다(교집합) — 종류와 보기는 서로 덮어쓰지 않는다
     choose("자료 종류", "extraction");
@@ -1427,7 +1479,7 @@ describe("private library kinds · status · intersections (2026-10-16 review)",
       }),
     );
     const deleted = vi
-      .fn<(item: PrivateDocumentSummary) => Promise<void>>()
+      .fn<(item: PrivateDocumentSummary<StoredLibraryKind>) => Promise<void>>()
       .mockRejectedValueOnce(
         new Error("이 브라우저의 저장소를 열지 못했습니다."),
       )
@@ -1642,6 +1694,9 @@ describe("private library tag filter (W8)", () => {
       "연산 연습지 (0)",
       "추출한 자료 (1)",
       "개념 백지 (1)",
+      // «담은 곳»(2026-12-09) — 시험지가 기록한 출처 길
+      "문제은행에서 (1)",
+      "문제 추출에서 (0)",
     ]);
     expect(picker("보기 범위").value).toBe("all");
     expect(workingOption()).toBe("내 작업 중만 (1)");

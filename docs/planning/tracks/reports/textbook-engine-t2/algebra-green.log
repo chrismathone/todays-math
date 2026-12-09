@@ -1,0 +1,9 @@
+
+ RUN  v4.1.11 /Volumes/새 볼륨/today-worktrees/textbook-engine-t2
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  21:08:38
+   Duration  787ms (transform 304ms, setup 391ms, import 10ms, tests 98ms, environment 227ms)
+

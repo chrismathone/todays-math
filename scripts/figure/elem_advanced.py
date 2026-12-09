@@ -8,9 +8,14 @@ from __future__ import annotations
 
 import math
 import re
+from collections import Counter
 from typing import Any, Mapping
 
 from elementary import (
+    _LIGHT_SHADES,
+    _diagonal_hatch,
+    _tape_brace,
+    _straight_dim,
     DIM_OFF,
     FIT_PAD,
     GRID,
@@ -18,9 +23,11 @@ from elementary import (
     INK,
     PAPER,
     TABLE_VIEWBOX_MAX,
+    TABLE_WIDE_VIEWBOX_MAX,
     _arrow_right,
     _dashed_polyline,
     _esc,
+    _fmt_tick,
     _label_w_max,
     _text_bboxes,
     _length_mark,
@@ -29,7 +36,11 @@ from elementary import (
     _shift_body,
     _svg,
     _svg_raw,
+    _tape_list,
+    _tape_object,
     _text,
+    _vessel_in_range,
+    _vessel_label,
 )
 
 # 🔴 **입체 그림의 획 굵기** — 원장님 확정 2026-08-28 (D-07 · 시안 ②).
@@ -148,9 +159,11 @@ def _num(value: Any, name: str, lo: float, hi: float) -> float:
     return n
 
 
-def _poly(pts: list[tuple[float, float]], fill: str, sw: float = 1.3) -> str:
+def _poly(pts: list[tuple[float, float]], fill: str, sw: float = 1.3, round_join: bool = False) -> str:
+    """round_join — 비스듬한 입체 면. 45° 예각 꼭짓점에서 기본 miter 끝이 도형 밖으로 삐죽 튄다(원장님 12-09 쌓기나무)."""
     s = " ".join(f"{_n(x)},{_n(y)}" for x, y in pts)
-    return f'<polygon points="{s}" fill="{fill}" stroke="{INK}" stroke-width="{_n(sw)}"/>'
+    join = ' stroke-linejoin="round"' if round_join else ""
+    return f'<polygon points="{s}" fill="{fill}" stroke="{INK}" stroke-width="{_n(sw)}"{join}/>'
 
 
 def _line(a: tuple[float, float], b: tuple[float, float], sw: float = 1.3, dash: str | None = None) -> str:
@@ -175,7 +188,25 @@ def _polyline(
     )
 
 
+FRAC_SPLIT_FILL = "#c8c8c8"  # 반을 더 짙게 — 지면에서는 연한 채움 단계(--tb-figure-fill-*)로 바뀐다.
+FRAC_LABEL_BAND = 28.0
+FRAC_BAR_KEYS = frozenset({"boxWidth", "boxHeight", "split", "labels"})
+
+
 def _frac_bars(spec: Mapping[str, Any]) -> str:
+    """Fraction grid: cols × rows equal cells, filled = count (from the first cell) or cell indices.
+
+    fill: colour of filled cells. Optional (any one switches to the sized layout):
+    boxWidth/boxHeight: outer size in drawing units (40–464; a square is boxWidth = boxHeight).
+    split: {cells:[index…], shade?:"lower"|"upper"|"none"} — a dashed line across the middle of
+      the listed cells halves each of them; shade (default lower) fills that half darker.
+    labels: [{cell, label, side?:"above"|"below"}] — text/math outside one cell (above → first row,
+      below → last row).
+    """
+    if "cell" in spec:
+        return _frac_grid(spec)
+    if FRAC_BAR_KEYS & set(spec):
+        return _frac_bars_sized(spec)
     cols = _int(spec["cols"], "cols", 2, 16)
     rows = _int(spec["rows"], "rows", 1, 8)
     filled_raw = spec["filled"]
@@ -206,6 +237,240 @@ def _frac_bars(spec: Mapping[str, Any]) -> str:
     h = pad * 2 + rows * ch + (rows - 1) * gap
     return _svg(TABLE_VIEWBOX_MAX, h, "".join(parts))
 
+
+
+FRAC_GRID_KEYS = frozenset({"cols", "rows", "filled", "cell", "ranges", "hatch", "labels", "caption"})
+
+
+def _frac_grid_panel(spec: Mapping[str, Any], path: str, cell: float):
+    """맞닿은 모눈 한 장 — (폭, 높이, 그리기(ox, oy, cap_y) → svg). 칸 번호는 왼쪽 위부터 줄 차례."""
+    if not isinstance(spec, Mapping) or not {"cols", "rows", "filled"} <= set(spec) or set(spec) - FRAC_GRID_KEYS - (
+            {"brace", "legend", "beside", "version", "kind", "fill"} if not path else set()):
+        raise ValueError(f"{path or 'fracBars '}모눈은 {{cols, rows, filled, ranges?, hatch?, labels?, caption?}} 입니다")
+    cols = _int(spec["cols"], f"{path}cols", 1, 10)
+    rows = _int(spec["rows"], f"{path}rows", 1, 10)
+    total = cols * rows
+    shade_of: dict[int, str] = {}
+    raw = spec["filled"]
+    if isinstance(raw, list):
+        for item in raw:
+            shade_of[_int(item, f"{path}filled", 0, total - 1)] = "light"
+    else:
+        shade_of.update({i: "light" for i in range(_int(raw, f"{path}filled", 0, total))})
+
+    def span(item: Any, where: str) -> range:
+        if not isinstance(item, Mapping) or not {"from", "to"} <= set(item):
+            raise ValueError(f"{where} 는 {{from, to}} — 칸 번호 from 부터 to 앞까지입니다")
+        a, b = _int(item["from"], f"{where}.from", 0, total - 1), _int(item["to"], f"{where}.to", 1, total)
+        if b <= a:
+            raise ValueError(f"{where} 의 to 는 from 보다 커야 합니다")
+        return range(a, b)
+
+    for k, item in enumerate(spec.get("ranges", [])):
+        where = f"{path}ranges[{k}]"
+        if set(item) - {"from", "to", "shade"} or item.get("shade", "light") not in _LIGHT_SHADES:
+            raise ValueError(f"{where} 는 {{from, to, shade: light|medium|dark}} 입니다")
+        shade_of.update({i: item.get("shade", "light") for i in span(item, where)})
+    hatched: set[int] = set()
+    for k, item in enumerate(spec.get("hatch", [])):
+        hatched.update(span(item, f"{path}hatch[{k}]"))
+    labels = []
+    for k, item in enumerate(spec.get("labels", [])):
+        where = f"{path}labels[{k}]"
+        if not isinstance(item, Mapping) or not {"cell", "label"} <= set(item) <= {"cell", "label", "side"} \
+                or item.get("side", "above") not in ("above", "below", "left", "right") or not _vessel_label(item["label"]):
+            raise ValueError(f"{where} 는 {{cell, label, side: above|below|left|right}} 입니다")
+        labels.append((_int(item["cell"], f"{where}.cell", 0, total - 1), item.get("side", "above"), str(item["label"])))
+    caption = spec.get("caption")
+    if caption is not None and not _vessel_label(caption):
+        raise ValueError(f"{path}caption 에 글을 넣으십시오")
+    fs = 13.0
+    gw, gh = cols * cell, rows * cell
+    # 수식 라벨은 조판된 폭으로 — TeX 명령 · 괄호 · $ 를 빼고 잰다(«$1\,\mathrm{km}^2$» → «1km2»).
+    bare = lambda t: re.sub(r"\\[a-zA-Z]+|\\.|[{}$^_]", "", t)
+    side_w = {s: max([_label_w_max(bare(t), fs) + 8 for c, sd, t in labels if sd == s] or [0]) for s in ("left", "right")}
+    top = 20.0 if any(sd == "above" for _, sd, _ in labels) else 0.0
+    below = 20.0 if any(sd == "below" for _, sd, _ in labels) else 0.0
+    cap_w = _label_w_max(caption, fs) + 4 if caption else 0.0
+    w = max(side_w["left"] + gw + side_w["right"], cap_w + abs(side_w["left"] - side_w["right"]))
+    h = top + gh + below + (24.0 if caption else 0.0)
+
+    def draw(ox: float, oy: float, cap_y: float | None = None) -> str:
+        gx = ox + (w - gw) / 2 + (side_w["left"] - side_w["right"]) / 2
+        gy = oy + top
+        out = []
+        for i in range(total):
+            x, y = gx + (i % cols) * cell, gy + (i // cols) * cell
+            if i in shade_of:
+                out.append(_rect(x, y, cell, cell, fill=_LIGHT_SHADES[shade_of[i]], stroke="none", sw=0))
+            if i in hatched:
+                d = _diagonal_hatch(x + 0.4, y + 0.4, cell - 0.8, cell - 0.8, 4.0)
+                out.append(f'<path d="{d}" fill="none" stroke="#999999" stroke-width="0.8" data-figure-tone="hatch"/>')
+        for c in range(cols + 1):
+            out.append(f'<line x1="{_n(gx + c * cell)}" y1="{_n(gy)}" x2="{_n(gx + c * cell)}" y2="{_n(gy + gh)}" '
+                       f'stroke="{INK}" stroke-width="0.8"/>')
+        for r in range(rows + 1):
+            out.append(f'<line x1="{_n(gx)}" y1="{_n(gy + r * cell)}" x2="{_n(gx + gw)}" y2="{_n(gy + r * cell)}" '
+                       f'stroke="{INK}" stroke-width="0.8"/>')
+        out.append(_rect(gx, gy, gw, gh, fill="none", sw=1.3))
+        for c, sd, t in labels:
+            cx, cy = gx + (c % cols + 0.5) * cell, gy + (c // cols + 0.5) * cell
+            if sd == "above":
+                out.append(_text(cx, gy - 8, t, size=fs, weight="400"))
+            elif sd == "below":
+                out.append(_text(cx, gy + gh + 15, t, size=fs, weight="400"))
+            elif sd == "left":
+                out.append(_text(gx - 6, cy, t, size=fs, anchor="end", weight="400"))
+            else:
+                out.append(_text(gx + gw + 6, cy, t, size=fs, anchor="start", weight="400"))
+        if caption:
+            out.append(_text(gx + gw / 2, cap_y if cap_y is not None else oy + h - 8, caption, size=fs, weight="400"))
+        return "".join(out)
+
+    return w, h, gw, gh, top, draw
+
+
+def _frac_grid(spec: Mapping[str, Any]) -> str:
+    """맞닿은 모눈(엔진 5차 (M), 2026-12-09) — `cell`(칸 한 변 8~40)이 있으면.
+
+    cols · rows 1~10(100칸 모눈 = 10 × 10) · filled(개수 또는 칸 번호, 옅은 채움) · ranges [{from, to, shade}]
+    (칸 번호 from 부터 to 앞까지 — 이어 칠하는 두 색) · hatch [{from, to}](칠함 위 빗금) · labels
+    [{cell, label, side}] · caption(아래 글) · brace {label}(모눈 왼쪽 세로 중괄호 — «1») · legend
+    [{label, shade? | hatch?}](오른쪽 견본) · beside(같은 칸 크기의 둘째 모눈 — 같은 키, brace · legend 없이).
+    """
+    cell = _num(spec["cell"], "cell", 8, 40)
+    panels = [_frac_grid_panel(spec, "", cell)]
+    if "beside" in spec:
+        panels.append(_frac_grid_panel(spec["beside"], "beside.", cell))
+    brace = spec.get("brace")
+    if brace is not None and (not isinstance(brace, Mapping) or set(brace) != {"label"} or not _vessel_label(brace["label"])):
+        raise ValueError("brace 는 {label} — 모눈 왼쪽 세로 중괄호와 라벨입니다")
+    legend = spec.get("legend", [])
+    if not isinstance(legend, list) or len(legend) > 4:
+        raise ValueError("legend 는 견본 4개까지의 배열입니다")
+    for k, item in enumerate(legend):
+        if not isinstance(item, Mapping) or "label" not in item or set(item) - {"label", "shade", "hatch"} \
+                or item.get("shade", "light") not in _LIGHT_SHADES or not _vessel_label(item["label"]):
+            raise ValueError(f"legend[{k}] 는 {{label, shade?, hatch?}} 입니다")
+    fs, pad = 13.0, 10.0
+    brace_w = (_label_w_max(str(brace["label"]), fs) + 24) if brace else 0.0
+    swatch = 14.0
+    legend_w = (max(_label_w_max(str(i["label"]), fs) + (swatch + 6 if {"shade", "hatch"} & set(i) else 0)
+                    for i in legend) + 16) if legend else 0.0
+    between = 30.0
+    width = pad * 2 + brace_w + sum(p[0] for p in panels) + between * (len(panels) - 1) + legend_w
+    height = pad * 2 + max(p[1] for p in panels)
+    if width > TABLE_WIDE_VIEWBOX_MAX:
+        raise ValueError(f"모눈 그림 폭이 {width:.0f} 입니다(480 이하) — cell 을 줄이십시오")
+    parts, x = [], pad + brace_w
+    for k, (w, h, gw, gh, top, draw) in enumerate(panels):
+        parts.append(draw(x, pad, height - pad - 8 if len(panels) > 1 else None))
+        if k == 0 and brace:
+            gx = x + (w - gw) / 2
+            # 세로 중괄호 — 띠의 중괄호 부품을 돌려 쓴다.
+            parts.append(f'<g transform="rotate(-90 {_n(gx - 4)} {_n(pad + top + gh)})">'
+                         f'{_tape_brace(gx - 4, gx - 4 + gh, pad + top + gh, -1)}</g>'.replace(
+                             f"{_n(gx - 4)} {_n(pad + top + gh)} Q", f"{_n(gx - 4)} {_n(pad + top + gh)} Q", 1))
+            parts.append(_text(gx - 20, pad + top + gh / 2, str(brace["label"]), size=fs, anchor="end", weight="400"))
+        x += w + between
+    if legend:
+        lx = x - between + 16
+        gh0, top0 = panels[0][3], panels[0][4]
+        ly = pad + top0 + gh0 / 2 - (len(legend) - 1) * 12
+        for item in legend:
+            tx = lx
+            if {"shade", "hatch"} & set(item):
+                parts.append(_rect(lx, ly - swatch / 2, swatch, swatch,
+                                   fill=_LIGHT_SHADES[item.get("shade", "light")] if "shade" in item else PAPER, sw=0.9))
+                if item.get("hatch"):
+                    d = _diagonal_hatch(lx + 0.4, ly - swatch / 2 + 0.4, swatch - 0.8, swatch - 0.8, 4.0)
+                    parts.append(f'<path d="{d}" fill="none" stroke="#999999" stroke-width="0.8" data-figure-tone="hatch"/>')
+                tx += swatch + 6
+            parts.append(_text(tx, ly, str(item["label"]), size=fs, anchor="start", weight="400"))
+            ly += 24
+    return _svg_raw(width, height, "".join(parts))
+
+
+def _frac_cells(spec: Mapping[str, Any]) -> tuple[int, int, set[int]]:
+    cols = _int(spec["cols"], "cols", 2, 16)
+    rows = _int(spec["rows"], "rows", 1, 8)
+    total = cols * rows
+    filled_raw = spec["filled"]
+    if isinstance(filled_raw, (int, float)) and not isinstance(filled_raw, bool):
+        return cols, rows, set(range(_int(filled_raw, "filled", 0, total)))
+    if isinstance(filled_raw, list):
+        return cols, rows, {_int(item, "filled", 0, total - 1) for item in filled_raw}
+    raise ValueError("filled 는 개수 또는 칸 번호 배열이어야 합니다")
+
+
+def _frac_bars_sized(spec: Mapping[str, Any]) -> str:
+    cols, rows, filled = _frac_cells(spec)
+    total = cols * rows
+    fill_on = str(spec.get("fill") or FILL)
+    pad, gap = 8.0, 4.0
+    box_w = _num(spec.get("boxWidth", TABLE_VIEWBOX_MAX - pad * 2), "boxWidth", 40, 464)
+    box_h = _num(spec.get("boxHeight", rows * 22.0 + (rows - 1) * gap), "boxHeight", 20, 464)
+    cw = box_w / cols
+    ch = (box_h - (rows - 1) * gap) / rows
+    if ch < 14:
+        raise ValueError("boxHeight 가 행 수에 비해 낮습니다. 칸 높이가 14 이상이 되게 하십시오")
+
+    split = spec.get("split")
+    split_cells: set[int] = set()
+    shade = "lower"
+    if split is not None:
+        if not isinstance(split, Mapping) or not {"cells"} <= set(split) <= {"cells", "shade"}:
+            raise ValueError("split 은 {cells:[칸 번호…], shade?} 객체여야 합니다")
+        if not isinstance(split["cells"], list) or not split["cells"]:
+            raise ValueError("split.cells 에 반으로 나눌 칸 번호를 하나 이상 넣으십시오")
+        split_cells = {_int(c, "split.cells", 0, total - 1) for c in split["cells"]}
+        shade = split.get("shade", "lower")
+        if shade not in ("lower", "upper", "none"):
+            raise ValueError("split.shade 는 lower, upper, none 중 하나여야 합니다")
+
+    labels = spec.get("labels", [])
+    if not isinstance(labels, list) or len(labels) > total:
+        raise ValueError(f"labels 는 칸마다 하나까지(최대 {total}개) 배열로 넣으십시오")
+    places: list[tuple[int, str, str]] = []
+    for i, item in enumerate(labels):
+        if not isinstance(item, Mapping) or not {"cell", "label"} <= set(item) <= {"cell", "label", "side"}:
+            raise ValueError(f"labels[{i}] 는 {{cell, label, side?}} 객체여야 합니다")
+        cell = _int(item["cell"], f"labels[{i}].cell", 0, total - 1)
+        side = item.get("side", "above")
+        if side not in ("above", "below"):
+            raise ValueError(f"labels[{i}].side 는 above 또는 below 여야 합니다")
+        if (side == "above" and cell >= cols) or (side == "below" and cell < total - cols):
+            raise ValueError(f"labels[{i}]: above 는 첫 행, below 는 마지막 행의 칸에만 붙습니다")
+        if not isinstance(item["label"], str) or not item["label"].strip():
+            raise ValueError(f"labels[{i}].label 에 글을 넣으십시오")
+        places.append((cell, side, item["label"]))
+
+    top = pad + (FRAC_LABEL_BAND if any(side == "above" for _, side, _ in places) else 0.0)
+    parts: list[str] = []
+    rules: list[str] = []
+    for r in range(rows):
+        for c in range(cols):
+            i = r * cols + c
+            x, y = pad + c * cw, top + r * (ch + gap)
+            # 빈 칸은 흰색 — FAINT 는 가장 연한 «채움»으로 읽혀 지면(칠판)에서 칠한 칸처럼 보였다.
+            parts.append(_rect(x, y, cw, ch, sw=1.05, fill=fill_on if i in filled else PAPER))
+            if i in split_cells:
+                mid = y + ch / 2
+                if shade != "none":
+                    hy = mid if shade == "lower" else y
+                    parts.append(_rect(x, hy, cw, ch / 2, fill=FRAC_SPLIT_FILL, stroke="none", sw=0))
+                    parts.append(_rect(x, y, cw, ch, sw=1.05, fill="none"))
+                rules.append(_dashed_polyline([(x, mid), (x + cw, mid)], "3 2.4", sw=0.9))
+    parts.extend(rules)
+    bottom = top + box_h
+    for cell, side, label in places:
+        cx = pad + (cell % cols + 0.5) * cw
+        # 기준선을 칸에서 11 띄운다 — 분수 라벨의 아래(분모)가 윗변에 닿지 않게(칠판에서 붙어 보였다).
+        y = top - 11 if side == "above" else bottom + 16
+        parts.append(_text(cx, y, label, size=13))
+    if any(side == "below" for _, side, _ in places):
+        bottom += 22.0
+    return _svg(box_w + pad * 2, bottom + pad, "".join(parts))
 
 # 항목의 허용 키. 오타가 조용히 무시되면 「지웠는데 왜 그대로냐」가 된다 (namedShapes 와 같다).
 _VALUE_ITEM_KEYS = frozenset({"label", "value", "unknown"})
@@ -299,7 +564,7 @@ def _chart_values(
     return out
 
 
-def _y_step(y_max: float) -> int:
+def _y_step(y_max: float, max_ticks: int = MAX_Y_TICKS) -> int:
     """세로 눈금 한 칸.
 
     지금 규칙(`≤8→1` · `≤12→2` · 그 위 `5`)을 **바닥**으로 깔고, 그 걸음이 눈금을
@@ -311,10 +576,13 @@ def _y_step(y_max: float) -> int:
     없이는 못 한다(D-07). 그래서 상한만 두고 나머지는 손대지 않는다 (09 §4-23).
 
     사다리는 `1·2·5` 를 열 배씩 — 그 셋 말고는 「한 칸이 몇인가」가 암산이 안 된다.
+
+    `max_ticks` — 줄 수 상한. 기본은 `MAX_Y_TICKS`(초등·중등 지면 그대로). 영어 시험 도표만
+    원본의 눈금(0~100 을 10 씩 = 11줄)을 옮기려고 넓혀 부른다(`elem_charts.py`).
     """
     base = 1 if y_max <= 8 else (2 if y_max <= 12 else 5)
     for step in NICE_STEPS:
-        if step >= base and _tick_count(y_max, step) <= MAX_Y_TICKS:
+        if step >= base and _tick_count(y_max, step) <= max_ticks:
             return step
     return NICE_STEPS[-1]
 
@@ -325,7 +593,10 @@ def _tick_count(axis_top: float, step: int) -> int:
 
 
 def _axis_top(
-    y_max: float, data_max: float, y_step: int | None = None
+    y_max: float,
+    data_max: float,
+    y_step: int | None = None,
+    max_ticks: int = MAX_Y_TICKS,
 ) -> tuple[float, int]:
     """축 맨 위와 걸음.
 
@@ -372,16 +643,16 @@ def _axis_top(
         need = math.ceil(data_max / y_step - 1e-9) * y_step if data_max > 0 else 0.0
         top = max(top, float(need))
         ticks = _tick_count(top, y_step)
-        if ticks > MAX_Y_TICKS:
+        if ticks > max_ticks:
             raise ValueError(
                 f"yStep {y_step} 으로는 눈금이 {ticks}줄이 됩니다 "
-                f"({MAX_Y_TICKS}줄 이하여야 합니다. 축 맨 위 {top:g})"
+                f"({max_ticks}줄 이하여야 합니다. 축 맨 위 {top:g})"
             )
         return top, y_step
     # 사다리 칸을 한 번씩 다 밟아도 끝난다 — 같은 걸음이면 필요 높이가 그대로라
     # 다음 바퀴에서 반드시 돌아간다. +1 은 마지막 확인 한 바퀴.
     for _ in range(len(NICE_STEPS) + 1):
-        step = _y_step(top)
+        step = _y_step(top, max_ticks)
         need = math.ceil(data_max / step - 1e-9) * step if data_max > 0 else 0.0
         if need <= top:
             return top, step
@@ -744,8 +1015,9 @@ def _chart_pair(spec: Mapping[str, Any]) -> str:
     for i, inner in enumerate(charts):
         if not isinstance(inner, Mapping):
             raise ValueError(f"charts[{i}] 는 객체여야 합니다")
-        if inner.get("kind") not in ("barChart", "lineChart"):
-            raise ValueError(f"charts[{i}].kind 는 barChart 또는 lineChart 여야 합니다")
+        book_strip = inner.get("kind") == "stripChart" and bool(STRIP_BOOK_KEYS & set(inner))
+        if inner.get("kind") not in ("barChart", "lineChart") and not book_strip:
+            raise ValueError(f"charts[{i}].kind 는 barChart · lineChart(또는 교과서 꼴 stripChart)여야 합니다")
         # 검증은 **단독 스펙과 같은 것**을 탄다 — 짝 안에서만 오타 키가 통과하면 안 된다.
         # 그린 뒤에는 «좁게»(compact) 라 폭을 내용이 정한다. 안쪽이 던지면 그대로 전파.
         kind = validate_elementary({**inner, "version": "elem-1"})
@@ -757,7 +1029,13 @@ def _chart_pair(spec: Mapping[str, Any]) -> str:
 
     total_w = boxes[0][0] + PAIR_GAP + boxes[1][0]
     total_h = max(b[1] for b in boxes)
-    _assert_ticks_readable(total_w)
+    if all((BAR_BOOK_KEYS if inner.get("kind") != "stripChart" else STRIP_BOOK_KEYS) & set(inner) for inner in charts):
+        # 교과서 꼴 짝은 교재 넓은 지면(480)에 실린다 — 문제은행 화면 가드(PAIR_FRAME_PX) 대신
+        # «480 으로 줄여도 글자가 92% 이상» 을 지킨다.
+        if total_w > 520:
+            raise ValueError(f"교과서 꼴 짝 그래프가 {total_w:.0f}단위로 넓습니다(520 이하) — 항목 이름을 줄이십시오")
+    else:
+        _assert_ticks_readable(total_w)
     # 아래를 맞춘다 — 두 그래프의 가로축이 같은 줄에 와야 견주기 쉽다.
     body = "".join(
         _shift_body(b, x, total_h - b_h)
@@ -774,12 +1052,135 @@ def _chart_pair(spec: Mapping[str, Any]) -> str:
     #       (`_ALLOWED_TAGS` · `"desc": frozenset()`). 빈 태그로만 쓴다.
     #    ⚠️ 이 문자열은 `figureSvgFrame.ts` 의 `PAIR_DESC` 와 **같아야 한다.**
     #       한쪽만 고치면 짝이 조용히 `mid` 로 돌아간다 — 시험이 양쪽을 대조한다.
+    title = spec.get("title")
+    if title is not None:
+        # 짝 공통 제목(엔진 5차 (M), 초6 1-5-5 f1) — 두 그래프 위 가운데.
+        if not _vessel_label(title):
+            raise ValueError("title 에 글을 넣으십시오")
+        body = _text(total_w / 2, 12, str(title), size=14, weight="400") + _shift_body(body, 0.0, 26.0)
+        total_h += 26.0
     return _svg_raw(total_w, total_h, "<desc>chartPair</desc>" + body)
+
+
+BAR_BOOK_KEYS = frozenset({"gridStep", "tickLabels", "valueLabels", "guide", "blankBox", "width", "cellHeight"})
+
+
+def _bar_chart_book(spec: Mapping[str, Any], values, compact: bool = False) -> str:
+    """교과서 꼴 세로 막대그래프 — 엔진 5차 (I).
+
+    옛 막대그래프는 폭 240 고정 · 막대마다 다른 색 · 막대 위 값 · 눈금 9줄 상한 · 지운 막대는 «?» 상자라
+    초4 1-5 의 «0~15 눈금선 16개 · 숫자는 0 5 10 15 에만 · 같은 색 · 값 없음» 과 «그리는 중인 그래프의
+    빈자리», 초5 2-6-2 의 «평균 점선 · 넷째 주 □» 를 못 그렸다. 새 키가 하나라도 있으면 여기로 온다:
+      yMax(필수) · gridStep(눈금선 걸음, 기본 yStep 또는 1) · tickLabels(숫자를 적을 눈금 값, 기본 전부)
+      · cellHeight(눈금 한 칸의 높이 4~16 — 짝 그래프에서 «한 칸은 종이 위 같은 높이») · width 240/340/480
+      · valueLabels(막대 위 글, 항목마다 하나 · "" 는 없음) · guide {value, label?}(가로 점선)
+      · blankBox(그 항목 자리의 빈 네모 «□» — 값은 unknown 으로).
+    unknown 항목은 «?» 상자 없이 **빈자리**(항목 이름만). 막대는 한 색, 값 숫자는 적지 않는다.
+    """
+    if _orient(spec):
+        raise ValueError("교과서 꼴 막대그래프(gridStep · tickLabels …)는 세로형만 됩니다")
+    if "yMax" not in spec:
+        raise ValueError("교과서 꼴 막대그래프는 yMax(세로 눈금 맨 위)를 적어야 합니다")
+    y_max = _num(spec["yMax"], "yMax", 1, 10000)
+    step = _num(spec.get("gridStep", spec.get("yStep", 1)), "gridStep", 0.001, 10000)
+    cells = y_max / step
+    if abs(cells - round(cells)) > 1e-6 or not 1 <= round(cells) <= 60:
+        raise ValueError("yMax 는 gridStep 의 정수배(1~60칸)여야 합니다")
+    cells = int(round(cells))
+    if any(v is not None and v > y_max + 1e-9 for _, v in values):
+        raise ValueError("막대 값이 yMax 를 넘습니다")
+    ticks = spec.get("tickLabels", [step * k for k in range(cells + 1)])
+    if not isinstance(ticks, list) or not all(
+            isinstance(t, (int, float)) and not isinstance(t, bool) and 0 <= t <= y_max + 1e-9
+            and abs(t / step - round(t / step)) < 1e-6 for t in ticks):
+        raise ValueError("tickLabels 는 0~yMax 안의 gridStep 배수 목록이어야 합니다")
+    n = len(values)
+    labels = spec.get("valueLabels", [""] * n)
+    if not isinstance(labels, list) or len(labels) != n or not all(isinstance(t, str) for t in labels):
+        raise ValueError(f"valueLabels 는 항목마다 하나씩 글자 {n}개(없으면 \"\")여야 합니다")
+    blank = spec.get("blankBox")
+    if blank is not None and (type(blank) is not int or not 0 <= blank < n or values[blank][1] is not None):
+        raise ValueError("blankBox 는 unknown 항목의 번호(0부터)여야 합니다")
+    guide = spec.get("guide")
+    if guide is not None:
+        if not isinstance(guide, Mapping) or set(guide) - {"value", "label"} or "value" not in guide:
+            raise ValueError("guide 는 {value, label?} 이어야 합니다")
+        _num(guide["value"], "guide.value", 0, y_max)
+    width = spec.get("width", 240)
+    if width not in (240, 340, 480):
+        raise ValueError("width 는 240 · 340 · 480 가운데 하나입니다")
+    cell_h = spec.get("cellHeight", max(4.0, min(14.0, 150.0 / cells)))
+    if isinstance(cell_h, bool) or not isinstance(cell_h, (int, float)) or not 4 <= cell_h <= 16:
+        raise ValueError("cellHeight 는 4~16 입니다")
+
+    fs = 13.0
+    title = str(spec.get("title", ""))
+    ylab, xlab = str(spec.get("yLabel", "")), str(spec.get("xLabel", ""))
+    tick_txt = [str(int(t)) if t == int(t) else _n(t) for t in ticks]
+    left = max([_label_w_max(t, fs) for t in tick_txt] + [0]) + 12
+    guide_w = _label_w_max(str(guide.get("label", "")), fs) + 8 if guide and guide.get("label") else 0
+    right_w = max(guide_w, _label_w_max(xlab, fs) + 8 if xlab else 0)
+    plot_h = cells * cell_h
+    # 막대 위 글이 맨 위 눈금 근처까지 오르면 그만큼 위를 비운다.
+    tall = any(t and (v or 0) >= y_max - 2 * step for t, (_, v) in zip(labels, values))
+    top = 8 + (22 if title else 0) + (22 if ylab else 6) + (12 if tall else 0)
+    item_fs = 12.0 if compact else fs
+    # 짝(chartPair) 안에서는 항목 이름을 띄어쓰기에서 두 줄로 접는다 — «과일 꼬치» 한 줄이 칸 폭을 정해
+    # 두 그래프가 넓은 지면(480)을 넘었다(초4 1-5-3 f2).
+    item_lines = [str(lab).split(" ", 1) for lab, _ in values]
+    if compact:
+        label_w = max(_label_w_max(line, item_fs) for lines in item_lines for line in lines)
+        plot_w = (label_w + 4) * n + 4
+        width = left + plot_w + right_w + 6
+    else:
+        plot_w = width - left - right_w - 8
+    slot = plot_w / n
+    # 혼자 쓰는 그래프도 이름이 칸보다 넓으면 띄어쓰기에서 접는다(«박 터뜨리기» 가 «종목» 에 붙었다).
+    item_lines = [lines if len(lines) == 1 or _label_w_max(" ".join(lines), item_fs) > slot - 12
+                  else [" ".join(lines)] for lines in item_lines]
+    bw = min(slot * 0.55, 34.0)
+    parts: list[str] = []
+    for k in range(1, cells + 1):
+        y = top + plot_h - k * cell_h
+        parts.append(_line((left, y), (left + plot_w, y), sw=0.45))
+    for t, txt in zip(ticks, tick_txt):
+        y = top + plot_h - t / step * cell_h
+        parts.append(_text(left - 6, y, txt, size=fs, anchor="end", weight="400"))
+    parts.append(_line((left, top - 4), (left, top + plot_h)))
+    parts.append(_line((left, top + plot_h), (left + plot_w, top + plot_h)))
+    for i, (lab, val) in enumerate(values):
+        cx = left + slot * (i + 0.5)
+        if val is not None and val > 0:
+            h = val / step * cell_h
+            parts.append(_rect(cx - bw / 2, top + plot_h - h, bw, h, fill=CHART[0], sw=1.05))
+        if labels[i]:
+            y = top + plot_h - (val or 0) / step * cell_h
+            parts.append(_text(cx, y - 9, labels[i], size=fs, weight="400"))
+        if i == blank:
+            parts.append(_rect(cx - 7, top + plot_h - 22, 14, 16, fill="none", sw=1.1))
+        for j, line in enumerate(item_lines[i]):
+            parts.append(_text(cx, top + plot_h + 14 + j * (item_fs + 2), line, size=item_fs, weight="400"))
+    if guide is not None:
+        gy = top + plot_h - guide["value"] / step * cell_h
+        parts.append(_dashed_polyline([(left, gy), (left + plot_w + 4, gy)], "5 3", sw=1.2))
+        if guide.get("label"):
+            parts.append(_text(left + plot_w + 8, gy, str(guide["label"]), size=fs, anchor="start", weight="400"))
+    if ylab:
+        # 세로축 이름은 축 맨 위 바로 위, 축 왼쪽 눈금 숫자 열에서 시작.
+        parts.append(_text(4.0, top - 16, ylab, size=fs, anchor="start", weight="400"))
+    if xlab:
+        parts.append(_text(left + plot_w + 8, top + plot_h + 14, xlab, size=fs, anchor="start", weight="400"))
+    if title:
+        parts.append(_text(left + plot_w / 2, 16, title, size=14))
+    extra = (item_fs + 2) * (max(len(lines) for lines in item_lines) - 1)
+    return _svg(width, top + plot_h + 28 + extra, "".join(parts))
 
 
 def _bar_chart(spec: Mapping[str, Any], compact: bool = False) -> str:
     # 「가려진 값을 받는가」는 **여기서 정하지 않는다** — `CHART_ACCEPTS_UNKNOWN` 이 정한다.
     values = _chart_values_of("barChart", spec["values"], "values")
+    if BAR_BOOK_KEYS & set(spec):
+        return _bar_chart_book(spec, values, compact=compact)
     data_max = max(v for _, v in values if v is not None)
     y_max = _num(spec.get("yMax", data_max or 1), "yMax", 1, 10000)
     # 축 규칙은 **방향보다 위**에 있다 — 사다리·9줄·yStep·인상·던짐이 한 벌뿐이다.
@@ -1336,7 +1737,7 @@ def _freq_polygon(spec: Mapping[str, Any]) -> str:
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-# boxPlot · scatterPlot — 산포도·상자그림과 산점도 (물결 6E, 2026-08-24)
+# dotPlot · boxPlot · scatterPlot — 점그래프·상자그림·산점도
 #
 # 막고 있던 것: 3-2 「산포도」 7 + 「상자그림과 산점도」 10 = 17유형. `stripChart`(pct
 # 문법)·`pointGrid`(찍힌 점에만 라벨)로는 못 그린다 — 다섯 수 요약과 (x,y) 실수좌표는
@@ -1355,6 +1756,10 @@ BOX_ROW_H = 40.0       # 집단 하나가 차지하는 세로 칸(상자 + 위�
 BOX_CAP_H = 12.0       # 수염 끝 세로 표시 높이
 BOX_LABEL_GAP = 8.0    # 집단 이름표와 축 사이 간격
 AXIS_MAX_TICKS = 20    # 눈금 상한 — 이 위는 숫자가 붙어 안 읽힌다
+DENSE_AXIS_MAX_TICKS = 60  # 숫자를 적지 않는 작은 눈금도 있는 축
+DOT_PLOT_R = 2.6
+DOT_PLOT_STACK_STEP = 7.0
+DOT_PLOT_MAX_VALUES = 60
 SCATTER_R = 2.6        # 산점도 점 반지름
 SCATTER_MAX_POINTS = 40
 SCATTER_PAD_L = 30.0
@@ -1363,7 +1768,8 @@ SCATTER_PAD_R = 10.0
 
 
 def _axis_from_spec(
-    lo_key: str, hi_key: str, step_key: str, spec: Mapping[str, Any], pool: list[float]
+    lo_key: str, hi_key: str, step_key: str, spec: Mapping[str, Any], pool: list[float],
+    *, max_ticks: int = AXIS_MAX_TICKS,
 ) -> tuple[float, float, float, list[float]]:
     """부르는 쪽이 실어 온 축 범위·걸음을 **검산만** 한다 — 여기서 새로 고르지 않는다.
 
@@ -1372,11 +1778,13 @@ def _axis_from_spec(
     """
     lo = _num(spec[lo_key], lo_key, -100000, 100000)
     hi = _num(spec[hi_key], hi_key, -100000, 100000)
-    if hi <= lo:
+    if not hi > lo:
         raise ValueError(f"{hi_key} 는 {lo_key} 보다 커야 합니다")
     step = _num(spec[step_key], step_key, 1e-6, 100000)
+    if not step > 0:
+        raise ValueError(f"{step_key} 에 양수를 쓰십시오")
     for v in pool:
-        if v < lo - 1e-7 or v > hi + 1e-7:
+        if not lo - 1e-7 <= v <= hi + 1e-7:
             raise ValueError(
                 f"값 {_n(v)} 가 축 범위 [{_n(lo)}, {_n(hi)}] 밖입니다 — "
                 f"그림이 자료를 못 담습니다"
@@ -1385,9 +1793,105 @@ def _axis_from_spec(
     if abs(n - round(n)) > 1e-6:
         raise ValueError(f"{step_key} 이 {lo_key}~{hi_key} 를 나누어떨어지지 않습니다")
     ticks_n = int(round(n))
-    if not 1 <= ticks_n <= AXIS_MAX_TICKS:
-        raise ValueError(f"눈금이 {ticks_n}개입니다 (1~{AXIS_MAX_TICKS}개여야 합니다)")
+    if not 1 <= ticks_n <= max_ticks:
+        raise ValueError(
+            f"눈금 간격이 {ticks_n}개입니다. {step_key} 또는 축 범위를 바꿔 1~{max_ticks}개로 맞추십시오"
+        )
     return lo, hi, step, [lo + i * step for i in range(ticks_n + 1)]
+
+
+def _sparse_axis_labels(
+    spec: Mapping[str, Any], tick_step: float, ticks: list[float]
+) -> list[str | None]:
+    label_step = _num(spec.get("axisLabelStep", tick_step), "axisLabelStep", tick_step, 100000)
+    multiple = label_step / tick_step
+    if not math.isfinite(multiple) or abs(multiple - round(multiple)) > 1e-6:
+        raise ValueError("axisLabelStep 에 axisStep 의 양의 정수배를 쓰십시오")
+    every = round(multiple)
+    return [_fmt_tick(value) if i % every == 0 else None for i, value in enumerate(ticks)]
+
+
+def _check_axis_labels(ticks: list[float], labels: list[str | None], scale: float) -> None:
+    previous = None
+    for value, label in zip(ticks, labels):
+        if label is None:
+            continue
+        half_width = _label_w_max(label, TICK_FONT) / 2
+        if previous:
+            prev_value, prev_half_width = previous
+            if (value - prev_value) * scale < prev_half_width + half_width + 2:
+                raise ValueError("눈금 숫자가 겹칩니다. axisLabelStep 을 늘리거나 축 범위를 좁히십시오")
+        previous = value, half_width
+
+
+def _stat_number_axis(
+    px, y: float, lo: float, hi: float, ticks: list[float], labels: list[str | None]
+) -> list[str]:
+    parts = [_line((px(lo), y), (px(hi), y), sw=1.0)]
+    for value, label in zip(ticks, labels):
+        x = px(value)
+        length = 4 if label is not None else 2
+        parts.append(_line((x, y), (x, y + length), sw=0.9))
+        if label is not None:
+            parts.append(_text(x, y + 14, label, size=14))
+    return parts
+
+
+def _dot_plot(spec: Mapping[str, Any]) -> str:
+    """공통 축척의 가로 수직선 1~3줄. rows 는 [{label, values:[수, ...]}].
+
+    axisMin~axisMax 를 axisStep 간격으로 긋고, axisMin 에서 시작해 axisLabelStep
+    간격으로 숫자를 적는다. axisLabelStep 은 axisStep 의 양의 정수배(기본은 axisStep).
+    같은 줄의 같은 값은 점을 위로 쌓는다. 점 위에는 숫자 라벨을 쓰지 않는다.
+    """
+    raw_rows = spec["rows"]
+    if not isinstance(raw_rows, list) or not 1 <= len(raw_rows) <= 3:
+        raise ValueError("rows 에 점그래프 1~3줄을 [{label, values}] 형식으로 쓰십시오")
+    labels: list[str] = []
+    rows: list[Counter[float]] = []
+    for i, row in enumerate(raw_rows):
+        if not isinstance(row, Mapping) or set(row) != {"label", "values"}:
+            raise ValueError(f"rows[{i}] 에 label 과 values 만 쓰십시오")
+        label, values = row["label"], row["values"]
+        if not isinstance(label, str) or not label.strip() or len(label.splitlines()) != 1:
+            raise ValueError(f"rows[{i}].label 에 한 줄 이름을 쓰십시오")
+        if not isinstance(values, list) or not 1 <= len(values) <= DOT_PLOT_MAX_VALUES:
+            raise ValueError(f"rows[{i}].values 에 1~{DOT_PLOT_MAX_VALUES}개의 수를 배열로 쓰십시오")
+        labels.append(label)
+        rows.append(Counter(
+            _num(v, f"rows[{i}].values[{j}]", -100000, 100000) for j, v in enumerate(values)
+        ))
+
+    lo, hi, step, ticks = _axis_from_spec(
+        "axisMin", "axisMax", "axisStep", spec, [v for row in rows for v in row],
+        max_ticks=DENSE_AXIS_MAX_TICKS,
+    )
+    numbers = _sparse_axis_labels(spec, step, ticks)
+    width = TABLE_WIDE_VIEWBOX_MAX
+    left = FIT_PAD + max(_label_w_max(label) for label in labels) + BOX_LABEL_GAP
+    right = width - max(DOT_PLOT_R + FIT_PAD, _label_w_max(numbers[-1] or "", TICK_FONT) / 2)
+    if right - left < max(STAT_MIN_PLOT_W, 2 * DOT_PLOT_R * (len(ticks) - 1)):
+        raise ValueError("점그래프의 축이 좁습니다. 줄 이름을 줄이거나 axisStep 을 늘리십시오")
+    _check_axis_labels(ticks, numbers, (right - left) / (hi - lo))
+
+    def px(value: float) -> float:
+        return left + (right - left) * (value - lo) / (hi - lo)
+
+    parts: list[str] = []
+    bottom = 0.0
+    for label, row in zip(labels, rows):
+        y = bottom + 22 + (max(row.values()) - 1) * DOT_PLOT_STACK_STEP
+        parts.append(_text(left - BOX_LABEL_GAP, y - 9, label, size=13, anchor="end"))
+        parts.extend(_stat_number_axis(px, y, lo, hi, ticks, numbers))
+        for value, count in row.items():
+            x = px(value)
+            for level in range(count):
+                center_y = y - 9 - level * DOT_PLOT_STACK_STEP
+                parts.append(
+                    f'<circle cx="{_n(x)}" cy="{_n(center_y)}" r="{_n(DOT_PLOT_R)}" fill="{INK}"/>'
+                )
+        bottom = y + 32
+    return _fixed_width_svg(width, bottom - 6, "".join(parts), "점그래프", "줄 이름을 줄이십시오")
 
 
 def _box_five(raw: Any, name: str) -> list[float]:
@@ -1421,6 +1925,13 @@ def _box_row(px, y: float, five: list[float]) -> list[str]:
 
 
 def _box_plot(spec: Mapping[str, Any]) -> str:
+    """values 는 [최솟값, 제1사분위수, 중앙값, 제3사분위수, 최댓값].
+
+    label 은 왼쪽 집단 이름이다. series2: {values, label} 을 쓰면 두 집단에 모두 이름이 필요하다.
+    axisStep 은 눈금 간격이다. axisLabelStep 에 axisStep 의 양의 정수배를 주면 axisMin 부터
+    그 간격에만 숫자를 붙인다. xLabelPosition: "below" 는 xLabel 을 축 아래에 놓는다(기본 "right").
+    maxWidth 는 그림 폭(240~480 정수, 기본 240)이다.
+    """
     values1 = _box_five(spec["values"], "values")
     label1 = str(spec.get("label", ""))
     rows, labels = [values1], [label1]
@@ -1442,28 +1953,38 @@ def _box_plot(spec: Mapping[str, Any]) -> str:
             )
         rows.append(values2)
         labels.append(label2)
-    elif label1:
-        raise ValueError("label 은 series2 와 함께 씁니다 — 한 상자에는 이름표를 안 답니다")
-
     pool = [v for row in rows for v in row]
-    lo, hi, _step, ticks = _axis_from_spec("axisMin", "axisMax", "axisStep", spec, pool)
-    tick_labels = [_n(v) for v in ticks]
+    sparse = "axisLabelStep" in spec
+    lo, hi, step, ticks = _axis_from_spec(
+        "axisMin", "axisMax", "axisStep", spec, pool,
+        max_ticks=DENSE_AXIS_MAX_TICKS if sparse else AXIS_MAX_TICKS,
+    )
+    tick_labels = _sparse_axis_labels(spec, step, ticks) if sparse else [_n(v) for v in ticks]
     xlab = str(spec.get("xLabel", ""))
+    position = spec.get("xLabelPosition", "right")
+    if position not in ("right", "below"):
+        raise ValueError('xLabelPosition 에 "right" 또는 "below" 를 쓰십시오')
+    width = spec.get("maxWidth", int(STAT_VIEWBOX))
+    if type(width) is not int or not STAT_VIEWBOX <= width <= TABLE_WIDE_VIEWBOX_MAX:
+        raise ValueError(f"maxWidth 에 {STAT_VIEWBOX:g}~{TABLE_WIDE_VIEWBOX_MAX} 사이의 정수를 쓰십시오")
 
     left = max(
         (max(_label_w_max(lb) for lb in labels) + BOX_LABEL_GAP) if label1 else 0.0,
-        _label_w_max(tick_labels[0]) / 2 + FIT_PAD,
+        _label_w_max(tick_labels[0] or "") / 2 + FIT_PAD,
         12.0,
     )
-    tail = _label_w_max(tick_labels[-1]) / 2 + FIT_PAD
-    if xlab:
+    last_half_width = _label_w_max(tick_labels[-1] or "") / 2
+    tail = last_half_width + FIT_PAD
+    if xlab and position == "right":
         tail += UNIT_GAP + _label_w_max(xlab)
-    plot_w = STAT_VIEWBOX - left - tail
+    plot_w = width - left - tail
     if plot_w < STAT_MIN_PLOT_W:
         raise ValueError(
             f"이름표가 넓어 그림 칸이 {plot_w:.0f}단위밖에 안 남습니다 "
             f"({STAT_MIN_PLOT_W:.0f} 이상이어야 합니다) — 이름을 줄이십시오"
         )
+    if sparse:
+        _check_axis_labels(ticks, tick_labels, plot_w / (hi - lo))
 
     def px(v: float) -> float:
         return left + plot_w * (v - lo) / (hi - lo)
@@ -1476,15 +1997,18 @@ def _box_plot(spec: Mapping[str, Any]) -> str:
         if lb:
             parts.append(_text(left - BOX_LABEL_GAP, y, lb, size=13, anchor="end"))
     axis_y = top + BOX_ROW_H * len(rows)
-    parts.append(_line((left, axis_y), (left + plot_w, axis_y), sw=1.0))
-    for v, lb in zip(ticks, tick_labels):
-        x = px(v)
-        parts.append(_line((x, axis_y), (x, axis_y + 4), sw=0.9))
-        parts.append(_text(x, axis_y + 14, lb, size=14))
+    parts.extend(_stat_number_axis(px, axis_y, lo, hi, ticks, tick_labels))
+    height = axis_y + 24.0
     if xlab:
-        x_unit = px(ticks[-1]) + _label_w_max(tick_labels[-1]) / 2 + UNIT_GAP
-        parts.append(_text(x_unit, axis_y + 14, xlab, size=13, anchor="start"))
-    return _stat_svg(axis_y + 24.0, "".join(parts))
+        if position == "below":
+            parts.append(_text(left + plot_w / 2, axis_y + 32, xlab, size=13))
+            height = axis_y + 43
+        else:
+            x_unit = px(ticks[-1]) + last_half_width + UNIT_GAP
+            parts.append(_text(x_unit, axis_y + 14, xlab, size=13, anchor="start"))
+    return _fixed_width_svg(
+        width, height, "".join(parts), "통계 그림", "라벨을 줄이거나 maxWidth 를 늘리십시오"
+    )
 
 
 def _scatter_points(
@@ -1576,7 +2100,171 @@ def _scatter_plot(spec: Mapping[str, Any]) -> str:
     return _stat_svg(bottom + 24.0, "".join(parts))
 
 
+PICTO_BOOK_KEYS = frozenset({"icon", "bigUnit", "unitName", "title", "blankTitle", "columns", "legend",
+                             "legendText", "example", "beside", "width"})
+
+
+def _picto_icon(slug: str, x: float, base: float, w: float) -> str:
+    """에셋 아이콘을 폭 w 로, 바닥 base 에 맞춰 놓는다."""
+    from figure_assets import _asset_body
+
+    vb_w, vb_h, body = _asset_body(slug)
+    s = w / vb_w
+    return f'<g transform="translate({_n(x)},{_n(base - vb_h * s)}) scale({_n(s)})">{body}</g>'
+
+
+def _pictograph_book(spec: Mapping[str, Any]) -> str:
+    """교과서 꼴 그림그래프(엔진 5차, 2026-12-09 — 초3 2-6).
+
+    icon: 에셋 slug(큰 · 작은 그림이 같은 모양 · 크기만 다르다). unit: 작은 그림 하나의 값 · bigUnit: 큰 그림 하나의 값.
+    items: [{label, count?}] — count 는 그 줄의 **값**(엔진이 큰 · 작은 그림 수로 가른다) · 없으면 빈 칸.
+    columns: [왼쪽 머리, 오른쪽 머리] · title(위 제목) 또는 blankTitle(글 없는 빈 제목 칸) · unitName(«대» …).
+    legend(기본 true): 오른쪽 아래 설명 상자 «큰 그림 10대 · 작은 그림 1대» — legendText {big?, small?} 로 글을 바꾼다(«□대»).
+    example: {caption, label, count} — 틀 아래 따로 한 줄 띠와 그 오른쪽 작은 설명.
+    beside: elem-1 표 하나를 왼쪽에. width 240 · 340 · 480.
+    """
+    icon = spec["icon"]
+    unit = _int(spec["unit"], "unit", 1, 100)
+    big = _int(spec.get("bigUnit", unit * 10), "bigUnit", unit + 1, 1000)
+    if big % unit:
+        raise ValueError("bigUnit 은 unit 의 배수입니다")
+    name = str(spec.get("unitName", ""))
+    items = spec["items"]
+    if not isinstance(items, list) or not 1 <= len(items) <= 6:
+        raise ValueError("items 는 1~6개여야 합니다")
+    rows = []
+    for i, item in enumerate(items):
+        if not isinstance(item, Mapping) or "label" not in item or set(item) - {"label", "count"}:
+            raise ValueError(f"items[{i}] 는 {{label, count?}} 입니다(count 는 그 줄의 값)")
+        if "count" in item:
+            v = _int(item["count"], f"items[{i}].count", 0, 9 * big + 9 * unit)
+            if v % unit:
+                raise ValueError(f"items[{i}].count 는 unit 의 배수입니다")
+            rows.append((str(item["label"]), v // big, (v % big) // unit))
+        else:
+            rows.append((str(item["label"]), None, None))
+    cols = spec.get("columns", ["", ""])
+    if not isinstance(cols, list) or len(cols) != 2:
+        raise ValueError("columns 는 [왼쪽 머리, 오른쪽 머리] 입니다")
+    if "title" in spec and spec.get("blankTitle"):
+        raise ValueError("title 과 blankTitle 은 함께 쓰지 않습니다")
+    legend = spec.get("legend", True)
+    texts = spec.get("legendText", {})
+    if not isinstance(legend, bool) or not isinstance(texts, Mapping) or set(texts) - {"big", "small"}:
+        raise ValueError("legend 는 true/false · legendText 는 {big?, small?} 입니다")
+    width = _num(spec.get("width", 340), "width", 240, TABLE_WIDE_VIEWBOX_MAX)
+    from figure_assets import _asset_body
+
+    vb_w, vb_h, _ = _asset_body(str(icon))
+    fs, pad = 13.0, 10.0
+    parts: list[str] = []
+    x0 = pad
+    beside_h = 0.0
+    if "beside" in spec:
+        import elementary
+
+        table = spec["beside"]
+        if not isinstance(table, Mapping) or table.get("kind") != "table":
+            raise ValueError("beside 는 elem-1 표(kind table) 하나입니다")
+        svg = elementary.render_elementary({"version": "elem-1", **table})
+        m = re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', svg)
+        tw, th = float(m.group(1)), float(m.group(2))
+        inner = re.sub(r"^<svg[^>]*>", "", svg)[: -len("</svg>")]
+        inner = re.sub(r'^<rect width="[\d.]+" height="[\d.]+" fill="#ffffff"/>', "", inner)
+        parts.append(f'<g transform="translate({_n(pad)},{_n(pad)})">{inner}</g>')
+        x0, beside_h = pad + tw + 16, th
+    W = width - x0 - pad
+    label_w = max([_label_w_max(str(cols[0]), fs)] + [_label_w_max(lab, fs) for lab, _, _ in rows]) + 16
+    icon_col = W - label_w
+    # 큰 그림 폭 — 가장 긴 줄이 칸에 들게(작은 그림은 큰 것의 0.6배 · 사이 2).
+    need = max([1.0] + [b * 1.0 + s * 0.6 + (0.5 if b and s else 0) for _, b, s in rows if b is not None])
+    ex = spec.get("example")
+    if ex is not None:
+        if not isinstance(ex, Mapping) or set(ex) - {"caption", "label", "count"} or "count" not in ex:
+            raise ValueError("example 은 {caption?, label?, count} 입니다")
+        ev = _int(ex["count"], "example.count", 0, 9 * big + 9 * unit)
+        eb, es = ev // big, (ev % big) // unit
+        need = max(need, eb + es * 0.6 + 0.5)
+    bw = min(22.0 if vb_w / vb_h > 1.2 else 17.0, (icon_col - 12) / need - 2.2)
+    if bw < 9:
+        raise ValueError(f"그림이 너무 작아집니다(큰 그림 폭 {bw:.1f}) — width 를 넓히거나 줄 값을 줄이십시오")
+    sw = bw * 0.6
+    bh = bw * vb_h / vb_w
+    row_h = max(24.0, bh + 10)
+    y = pad
+    title_h = 0.0
+    if spec.get("blankTitle"):
+        parts.append(_rect(x0 + W * 0.15, y, W * 0.7, 22, fill="none", sw=1.1))
+        title_h = 30.0
+    elif "title" in spec:
+        parts.append(_text(x0 + W / 2, y + 12, str(spec["title"]), size=fs, weight="400"))
+        title_h = 26.0
+    top = y + title_h
+    head_h = 24.0
+    n = len(rows)
+    tab_h = head_h + n * row_h
+    parts.append(_rect(x0, top, W, tab_h, fill="none", sw=1.3))
+    parts.append(_line((x0 + label_w, top), (x0 + label_w, top + tab_h), sw=1.0))
+    parts.append(_line((x0, top + head_h), (x0 + W, top + head_h), sw=1.0))
+    parts.append(_text(x0 + label_w / 2, top + head_h / 2 + 4.5, str(cols[0]), size=fs, weight="400"))
+    parts.append(_text(x0 + label_w + icon_col / 2, top + head_h / 2 + 4.5, str(cols[1]), size=fs, weight="400"))
+
+    def icons(xs: float, base: float, nb: int, ns: int) -> tuple[list[str], float]:
+        out, x = [], xs
+        for _ in range(nb):
+            out.append(_picto_icon(str(icon), x, base, bw)); x += bw + 2.2
+        if nb and ns:
+            x += bw * 0.5 - 2.2
+        for _ in range(ns):
+            out.append(_picto_icon(str(icon), x, base, sw)); x += sw + 2.2
+        return out, x
+
+    for k, (lab, b, s_) in enumerate(rows):
+        ry = top + head_h + k * row_h
+        if k:
+            parts.append(_line((x0, ry), (x0 + W, ry), sw=0.8))
+        parts.append(_text(x0 + label_w / 2, ry + row_h / 2 + 4.5, lab, size=fs, weight="400"))
+        if b is not None:
+            parts += icons(x0 + label_w + 8, ry + row_h - 5, b, s_)[0]
+    bottom = top + tab_h
+
+    def legend_box(right: float, ytop: float, big_t: str, small_t: str) -> tuple[str, float]:
+        tw = max(_label_w_max(big_t, 12), _label_w_max(small_t, 12))
+        bw_ = 8 + bw + 6 + tw + 8 + 10 + sw + 6 + tw + 8
+        lx = right - bw_
+        h = bh + 12
+        out = [_rect(lx, ytop, bw_, h, fill="none", sw=0.9),
+               _picto_icon(str(icon), lx + 8, ytop + h - 6, bw),
+               _text(lx + 8 + bw + 6, ytop + h / 2 + 4.5, big_t, size=12, anchor="start", weight="400"),
+               _picto_icon(str(icon), lx + 8 + bw + 6 + tw + 18, ytop + h - 6, sw),
+               _text(lx + 8 + bw + 6 + tw + 18 + sw + 6, ytop + h / 2 + 4.5, small_t, size=12, anchor="start", weight="400")]
+        return "".join(out), h
+
+    if legend:
+        box, h = legend_box(x0 + W, bottom + 6, str(texts.get("big", f"{big}{name}")), str(texts.get("small", f"{unit}{name}")))
+        parts.append(box)
+        bottom += 6 + h
+    if ex is not None:
+        ey = bottom + 14
+        if ex.get("caption"):
+            parts.append(_text(x0, ey + 9, str(ex["caption"]), size=12, anchor="start", weight="400"))
+            ey += 18
+        parts.append(_rect(x0, ey, W, row_h, fill="none", sw=1.1))
+        parts.append(_line((x0 + label_w, ey), (x0 + label_w, ey + row_h), sw=1.0))
+        parts.append(_text(x0 + label_w / 2, ey + row_h / 2 + 4.5, str(ex.get("label", "")), size=fs, weight="400"))
+        ic, _end = icons(x0 + label_w + 8, ey + row_h - 5, eb, es)
+        parts += ic
+        box, h = legend_box(x0 + W, ey + row_h + 6, f"{big}{name}", f"{unit}{name}")
+        parts.append(box)
+        bottom = ey + row_h + 6 + h
+    return _svg(width, max(bottom, pad + beside_h) + pad, "".join(parts))
+
+
 def _pictograph(spec: Mapping[str, Any]) -> str:
+    if PICTO_BOOK_KEYS & set(spec):
+        if "icon" not in spec:
+            raise ValueError("교과서 꼴 그림그래프는 icon(에셋 slug)이 필요합니다")
+        return _pictograph_book(spec)
     unit = _int(spec["unit"], "unit", 1, 100)
     items = spec["items"]
     if not isinstance(items, list) or not items or len(items) > 6:
@@ -1600,7 +2288,199 @@ def _pictograph(spec: Mapping[str, Any]) -> str:
     return _svg(TABLE_VIEWBOX_MAX, y + pad, "".join(parts))
 
 
-def _strip_chart(spec: Mapping[str, Any]) -> str:
+STRIP_BOOK_KEYS = frozenset({"scale", "title", "width", "label", "also"})
+PIE_BOOK_KEYS = frozenset({"scale", "tickLabels", "title", "center", "width"})
+
+
+def _chart_parts(items: Any, path: str, sub: str) -> list[dict]:
+    """교과서 꼴 띠 · 원 조각 — {pct, label?, text?, open?, outside?}. pct 합 100."""
+    if not isinstance(items, list) or not 1 <= len(items) <= 8:
+        raise ValueError(f"{path} 는 조각 1~8개입니다")
+    out, total = [], 0.0
+    for i, item in enumerate(items):
+        where = f"{path}[{i}]"
+        if not isinstance(item, Mapping) or "pct" not in item or set(item) - {"pct", "label", "text", "open", sub}:
+            raise ValueError(f"{where} 는 {{pct, label?, text?, open?{', ' + sub + '?' if sub else ''}}} 입니다")
+        pct = _num(item["pct"], f"{where}.pct", 0.1, 100)
+        for key in ("open", sub):
+            if key and not isinstance(item.get(key, False), bool):
+                raise ValueError(f"{where}.{key} 는 true 또는 false 입니다")
+        if "text" in item and not isinstance(item["text"], str):
+            raise ValueError(f"{where}.text 는 글입니다(빈 글이면 이름을 안 적는다)")
+        if "text" in item:
+            text = [item["text"]] if item["text"] else []
+        elif item.get("label"):
+            text = [str(item["label"]), f"{pct:g}%"]
+        else:
+            text = []
+        # 지면은 옅은 채움을 밝기 3단으로 줄인다(conceptFigureSvg themeFills) — 여러 색을 주면 이웃 조각이
+        # 같은 단으로 겹쳐 보였다. 처음부터 3단을 이웃끼리 다르게 돌린다.
+        out.append({"pct": pct, "text": text, "open": item.get("open", False), "out": item.get(sub, False) if sub else False,
+                    "color": _LIGHT_SHADES[("light", "dark", "medium")[i % 3]]})
+        total += pct
+    if abs(total - 100) > 0.01:
+        raise ValueError(f"{path} 의 pct 합은 100이어야 합니다(지금 {total:g})")
+    if sub == "outside" and len(out) > 2 and out[-1]["color"] == out[0]["color"]:
+        # 원은 끝 조각이 첫 조각과 맞닿는다.
+        out[-1]["color"] = next(c for c in _LIGHT_SHADES.values() if c not in (out[0]["color"], out[-2]["color"]))
+    return out
+
+
+def _strip_chart_book(spec: Mapping[str, Any], compact: bool = False) -> str:
+    """교과서 꼴 띠그래프(엔진 5차 (M), 2026-12-09 — 초6 1-5).
+
+    scale: 띠 아래 작은 눈금 100칸 · 10칸마다 큰 눈금과 수 · 끝에 «(%)». title: 위 제목.
+    label: 띠 왼쪽 이름. also: [{label, segments}] 같은 길이 띠를 아래로 1~2개 더(조각 색은 차례가 같으면 같다).
+    조각 {pct, label?, text?, open?} — label 이면 «이름 pct%», text 면 그 글만(빈 글이면 아무것도),
+    open 이면 칠하지 않는다(그리는 중인 띠의 남은 자리). width 240 · 340 · 480.
+    """
+    strips = [{"label": spec.get("label"), "segments": spec["segments"]}]
+    also = spec.get("also", [])
+    if not isinstance(also, list) or len(also) > 2:
+        raise ValueError("also 는 띠 1~2개의 배열입니다")
+    for i, item in enumerate(also):
+        if not isinstance(item, Mapping) or "segments" not in item or set(item) - {"label", "segments"}:
+            raise ValueError(f"also[{i}] 는 {{label?, segments}} 입니다")
+        strips.append(item)
+    parsed = [(_chart_parts(st["segments"], "segments" if k == 0 else f"also[{k - 1}].segments", ""),
+               str(st["label"]) if st.get("label") else "") for k, st in enumerate(strips)]
+    scale = spec.get("scale", False)
+    if not isinstance(scale, bool):
+        raise ValueError("scale 은 true 또는 false 입니다")
+    title = spec.get("title")
+    width = 300.0 if compact else _num(spec.get("width", 480), "width", 240, TABLE_WIDE_VIEWBOX_MAX)
+    fs, pad = 12.0, 10.0
+    gutter = max(_label_w_max(lab, fs) for _, lab in parsed)
+    left = pad + (gutter + 8 if gutter else 0)
+    right_w = _label_w_max("(%)", 11) + _label_w_max("100", 11) / 2 + 6 if scale else 0.0
+    bw = width - left - pad - right_w
+    bh = 30.0
+    y = pad + (24.0 if title else 0.0)
+    parts = []
+    if title:
+        parts.append(_text(width / 2, pad + 8, str(title), size=14, weight="400"))
+    for segs, lab in parsed:
+        x = left
+        for seg in segs:
+            w = bw * seg["pct"] / 100
+            if not seg["open"]:
+                parts.append(_rect(x, y, w, bh, fill=seg["color"], sw=1.0))
+            lines = seg["text"]
+            if lines:
+                # 두 줄(이름 · 백분율)은 글자 11 로 쌓는다 — 12% 칸의 «배드민턴»(초6 1-5-1).
+                need = max(_label_w_max(t, fs if len(lines) == 1 else 11) for t in lines) + 2
+                if need > w:
+                    raise ValueError(f"조각 «{' '.join(lines)}» 이 칸({w:.0f})보다 넓습니다 — text 로 줄이십시오")
+                if len(lines) == 2 and _label_w_max(" ".join(lines), fs) + 6 <= w:
+                    lines = [" ".join(lines)]
+                for j, t in enumerate(lines):
+                    parts.append(_text(x + w / 2, y + bh / 2 + (j - (len(lines) - 1) / 2) * (fs + 1), t, size=fs if len(lines) == 1 else 11,
+                                       weight="400"))
+            x += w
+        parts.append(_rect(left, y, bw, bh, fill="none", sw=1.2))
+        if lab:
+            parts.append(_text(left - 8, y + bh / 2, lab, size=fs, anchor="end", weight="400"))
+        y += bh
+        if scale:
+            for k in range(101):
+                tx = left + bw * k / 100
+                ln = 7.0 if k % 10 == 0 else (4.5 if k % 5 == 0 else 3.0)
+                parts.append(f'<line x1="{_n(tx)}" y1="{_n(y)}" x2="{_n(tx)}" y2="{_n(y + ln)}" stroke="{INK}" '
+                             f'stroke-width="{_n(0.9 if k % 10 == 0 else 0.5)}"/>')
+                if k % 10 == 0:
+                    parts.append(_text(tx, y + 17, str(k), size=11, weight="400"))
+            parts.append(_text(left + bw + _label_w_max("100", 11) / 2 + 4, y + 17, "(%)", size=11, anchor="start",
+                               weight="400"))
+            y += 26
+        y += 14
+    return _svg(width, y - 14 + pad, "".join(parts))
+
+
+def _pie_chart_book(spec: Mapping[str, Any], compact: bool = False) -> str:
+    """교과서 꼴 원그래프(엔진 5차 (M)) — scale(둘레 작은 눈금 100칸 · 10칸마다 큰 눈금) · tickLabels(0 ~ 90) ·
+    title · center(중심 점) · 조각 {pct, label?, text?, open?, outside?} — outside 면 원 밖에 쓰고 짧은 선으로 잇는다.
+    조각이 {pct:100, open:true} 하나면 빈 눈금 원. 0 은 12시, 시계 방향."""
+    parsed = _chart_parts(spec["slices"], "slices", "outside")
+    for key in ("scale", "tickLabels", "center"):
+        if not isinstance(spec.get(key, False), bool):
+            raise ValueError(f"{key} 는 true 또는 false 입니다")
+    title = spec.get("title")
+    width = 300.0 if compact else _num(spec.get("width", 340), "width", 240, TABLE_WIDE_VIEWBOX_MAX)
+    fs, pad = 12.0, 10.0
+    out_room = 34.0 if any(p["out"] for p in parsed) else 0.0
+    tick_room = 18.0 if spec.get("tickLabels") else (8.0 if spec.get("scale") else 0.0)
+    r = min(90.0, (width - 2 * pad) / 2 - tick_room - out_room - 30)
+    top = pad + (24.0 if title else 0.0)
+    cx, cy = width / 2, top + tick_room + out_room + r + 4
+    parts = []
+    if title:
+        parts.append(_text(width / 2, pad + 8, str(title), size=14, weight="400"))
+    pt = lambda ang, rad: (cx + rad * math.sin(math.radians(ang)), cy - rad * math.cos(math.radians(ang)))
+    start = 0.0
+    single = len(parsed) == 1
+    for p in parsed:
+        sweep = 360 * p["pct"] / 100
+        if not p["open"]:
+            if single:
+                parts.append(f'<circle cx="{_n(cx)}" cy="{_n(cy)}" r="{_n(r)}" fill="{p["color"]}" stroke="none"/>')
+            else:
+                (x0, y0), (x1, y1) = pt(start, r), pt(start + sweep, r)
+                parts.append(f'<path d="M{_n(cx)} {_n(cy)} L{_n(x0)} {_n(y0)} A{_n(r)} {_n(r)} 0 {1 if sweep > 180 else 0} 1 '
+                             f'{_n(x1)} {_n(y1)} Z" fill="{p["color"]}" stroke="none"/>')
+        start += sweep
+    parts.append(f'<circle cx="{_n(cx)}" cy="{_n(cy)}" r="{_n(r)}" fill="none" stroke="{INK}" stroke-width="1.2"/>')
+    if not single:
+        start = 0.0
+        for p in parsed:
+            x, y = pt(start, r)
+            parts.append(f'<line x1="{_n(cx)}" y1="{_n(cy)}" x2="{_n(x)}" y2="{_n(y)}" stroke="{INK}" stroke-width="1.1"/>')
+            start += 360 * p["pct"] / 100
+    if spec.get("scale"):
+        for k in range(100):
+            ln = 7.0 if k % 10 == 0 else (4.5 if k % 5 == 0 else 3.0)
+            (x0, y0), (x1, y1) = pt(k * 3.6, r), pt(k * 3.6, r + ln)
+            parts.append(f'<line x1="{_n(x0)}" y1="{_n(y0)}" x2="{_n(x1)}" y2="{_n(y1)}" stroke="{INK}" '
+                         f'stroke-width="{_n(0.9 if k % 10 == 0 else 0.5)}"/>')
+            if spec.get("tickLabels") and k % 10 == 0:
+                lx, ly = pt(k * 3.6, r + 17)
+                parts.append(_text(lx, ly, str(k), size=11, weight="400"))
+    if spec.get("center"):
+        parts.append(f'<circle cx="{_n(cx)}" cy="{_n(cy)}" r="2" fill="{INK}"/>')
+    start = 0.0
+    for p in parsed:
+        sweep = 360 * p["pct"] / 100
+        mid = start + sweep / 2
+        if p["text"]:
+            if p["out"]:
+                t = " ".join(p["text"])
+                (ax, ay), (bx, by) = pt(mid, r * 0.85), pt(mid, r + tick_room + 10)
+                parts.append(f'<line x1="{_n(ax)}" y1="{_n(ay)}" x2="{_n(bx)}" y2="{_n(by)}" stroke="{INK}" stroke-width="0.8"/>')
+                tx, ty = pt(mid, r + tick_room + 16)
+                parts.append(_text(tx, ty, t, size=fs, anchor="start" if tx >= cx else "end", weight="400"))
+            else:
+                lines = p["text"]
+                # 좁은 조각(60° 미만)은 글자 11 · 조금 바깥 — «박물관» 이 옆 경계선에 닿았다(초6 1-5-4 f3).
+                size = fs if sweep >= 60 else 11.0
+                tx, ty = pt(mid, r * (0.6 if sweep >= 60 else 0.64))
+                if sweep < 60:
+                    # 글은 가로로 눕는다 — 가운데 각이 아니라, 그 높이에서 두 반지름 사이 가운데에 둔다.
+                    xs = []
+                    for ang in (start, start + sweep):
+                        dy = -math.cos(math.radians(ang))
+                        if abs(dy) > 0.2:
+                            xs.append(cx + (ty - cy) / dy * math.sin(math.radians(ang)))
+                    if len(xs) == 2:
+                        tx = (xs[0] + xs[1]) / 2
+                for j, t in enumerate(lines):
+                    parts.append(_text(tx, ty + (j - (len(lines) - 1) / 2) * (size + 1), t, size=size, weight="400"))
+        start += sweep
+    height = cy + r + tick_room + pad + 4
+    return _svg(width, height, "".join(parts))
+
+
+def _strip_chart(spec: Mapping[str, Any], compact: bool = False) -> str:
+    if STRIP_BOOK_KEYS & set(spec):
+        return _strip_chart_book(spec, compact)
     segs = spec["segments"]
     if not isinstance(segs, list) or not segs or len(segs) > 8:
         raise ValueError("segments 는 1~8개여야 합니다")
@@ -1631,6 +2511,8 @@ def _strip_chart(spec: Mapping[str, Any]) -> str:
 
 
 def _pie_chart(spec: Mapping[str, Any]) -> str:
+    if PIE_BOOK_KEYS & set(spec):
+        return _pie_chart_book(spec)
     slices = spec["slices"]
     if not isinstance(slices, list) or not slices or len(slices) > 8:
         raise ValueError("slices 는 1~8개여야 합니다")
@@ -1672,8 +2554,106 @@ def _pie_chart(spec: Mapping[str, Any]) -> str:
     return _svg(min(TABLE_VIEWBOX_MAX, 240), max(pad * 2 + r * 2, ly + 4), "".join(parts))
 
 
+# 엔진 5차 (D) 2026-12-09(초4 1-2-2): 교과서 꼴 각도기 — 안팎 두 줄 눈금(1도 금 · 10도 수) · 기준 변 왼/오른 ·
+# 두 변을 각도기 밖까지 · 중심 · 밑금 · 두 눈금 · 각 이름표. 이 키가 없으면 옛 바이트 그대로.
+PROTRACTOR_BOOK_KEYS = frozenset({"scales", "base", "extend", "labels", "width"})
+_PROT_LABEL_KEYS = ("center", "base", "inner", "outer", "angle")
+
+
+def _protractor_book(spec: Mapping[str, Any], deg: float) -> str:
+    scales = spec.get("scales", "double")
+    base = spec.get("base", "right")
+    extend = spec.get("extend", True)
+    labels = spec.get("labels", {})
+    width = spec.get("width", 480)
+    if scales not in ("single", "double") or base not in ("left", "right") or not isinstance(extend, bool):
+        raise ValueError("scales 는 single|double, base 는 left|right, extend 는 true|false 입니다")
+    if not isinstance(labels, Mapping) or set(labels) - set(_PROT_LABEL_KEYS):
+        raise ValueError(f"labels 의 키는 {', '.join(_PROT_LABEL_KEYS)} 입니다")
+    for k, v in labels.items():
+        if not isinstance(v, str) or not v or "$" in v or len(v) > 12:
+            raise ValueError(f"labels.{k} 는 12자 이하 글(수식 없이)입니다")
+    if scales == "single" and ("inner" in labels):
+        raise ValueError("labels.inner 는 scales:double 일 때만 씁니다")
+    if width not in (340, 480):
+        raise ValueError("width 는 340 또는 480 입니다")
+    r = 150.0 if width == 480 else 112.0
+    ext = r + 28 if extend else r
+    cx = width / 2
+    # 각의 두 변 — 기준 변은 밑금 위(오른쪽 θ=0 · 왼쪽 θ=180), 다른 변은 기준 변에서 deg 만큼 벌어진다.
+    th0 = 0.0 if base == "right" else 180.0
+    th1 = deg if base == "right" else 180.0 - deg
+    rise = ext * math.sin(math.radians(th1))
+    cy = 12 + max(r + 8, rise)
+    fs = 10.0 if width == 480 else 8.5
+
+    def at(theta: float, rad: float) -> tuple[float, float]:
+        a = math.radians(theta)
+        return cx + rad * math.cos(a), cy - rad * math.sin(a)
+
+    parts = [
+        f'<path d="M{_n(cx - r)} {_n(cy)} A{_n(r)} {_n(r)} 0 0 1 {_n(cx + r)} {_n(cy)} Z" '
+        f'fill="{FAINT}" stroke="{INK}" stroke-width="1.4"/>',
+    ]
+    for d in range(0, 181):
+        t = 10.0 if d % 10 == 0 else 6.5 if d % 5 == 0 else 3.5
+        parts.append(_line(at(d, r), at(d, r - t), sw=0.9 if d % 10 == 0 else 0.6))
+    out_r, in_r = r - 19, r - 38
+
+    def num_at(d: float, rad: float) -> tuple[float, float]:
+        # 0 · 180 끝의 수는 밑금에 앉지 않게 밑금 위로 올린다.
+        x, y = at(d, rad)
+        return x, min(y, cy - 8)
+
+    for d in range(0, 181, 10):
+        # 바깥쪽 줄은 왼쪽 끝 0 → 오른쪽 끝 180, 안쪽 줄은 오른쪽 끝 0 → 왼쪽 끝 180.
+        x, y = num_at(d, out_r)
+        parts.append(_text(x, y, str(180 - d), size=fs, weight="400"))
+        if scales == "double":
+            x, y = num_at(d, in_r)
+            parts.append(_text(x, y, str(d), size=fs * 0.9, weight="400"))
+    # 두 변 — 각도기 밖까지(extend) 굵게.
+    parts.append(_line((cx, cy), at(th0, ext), sw=1.8))
+    parts.append(_line((cx, cy), at(th1, ext), sw=1.8))
+    parts.append(f'<circle cx="{_n(cx)}" cy="{_n(cy)}" r="2.6" fill="{INK}"/>')
+    lf = 12.0
+    if "angle" in labels:
+        # 각 표시 호와 이름 — 두 변 사이 가운데, 중심 가까이.
+        lo, hi = min(th0, th1), max(th0, th1)
+        a0, a1 = math.radians(lo), math.radians(hi)
+        ar = 22.0
+        parts.append(f'<path d="M{_n(cx + ar * math.cos(a0))} {_n(cy - ar * math.sin(a0))} '
+                     f'A{_n(ar)} {_n(ar)} 0 0 0 {_n(cx + ar * math.cos(a1))} {_n(cy - ar * math.sin(a1))}" '
+                     f'fill="none" stroke="{INK}" stroke-width="1.1"/>')
+        x, y = at((lo + hi) / 2, 38)
+        parts.append(_text(x, y, labels["angle"], size=lf + 1, weight="700"))
+    bottom = cy + 6
+    if "center" in labels:
+        parts.append(_text(cx, cy + 16, labels["center"], size=lf, weight="400"))
+        bottom = cy + 24
+    if "base" in labels:
+        # 밑금 이름 — 기준 변이 없는 쪽의 밑금 아래(변 글과 안 겹치게).
+        bx = cx + (-1 if base == "right" else 1) * r * 0.55
+        parts.append(_text(bx, cy + 16, labels["base"], size=lf, weight="400"))
+        bottom = cy + 24
+    side = -1 if base == "right" else 1  # 이름표는 다른 변이 없는 쪽에
+    sx = cx + side * (r + 8)
+    anchor = "end" if side < 0 else "start"
+    # 눈금 이름표 — 글에서 테두리까지 가로 금, 거기서 두 수 사이 빈 자리로 줄 안까지 반지름 금.
+    for key, theta, stop in (("outer", 90 - side * 35, out_r + 1), ("inner", 90 - side * 55, in_r + 2)):
+        if key not in labels:
+            continue
+        rx, ry = at(theta, r)
+        parts.append(_line((sx, ry), (rx, ry), sw=0.8))
+        parts.append(_line((rx, ry), at(theta, stop), sw=0.8))
+        parts.append(_text(sx + side * 3, ry, labels[key], size=lf, weight="400", anchor=anchor))
+    return _svg(width, bottom + 6, "".join(parts))
+
+
 def _protractor(spec: Mapping[str, Any]) -> str:
     deg = _num(spec["deg"], "deg", 1, 179)
+    if PROTRACTOR_BOOK_KEYS & set(spec):
+        return _protractor_book(spec, deg)
     cx, cy, r = 110.0, 88.0, 72.0
     parts = [
         f'<path d="M{_n(cx - r)} {_n(cy)} A{_n(r)} {_n(r)} 0 0 1 {_n(cx + r)} {_n(cy)}" '
@@ -1941,17 +2921,26 @@ def paint_order(voxels: list[tuple[int, int, int]]) -> list[tuple[int, int, int]
     return sorted(voxels, key=lambda v: (v[0] - v[1] + v[2], v[1], v[0]))
 
 
-def _iso_cube(view: Any, x: int, y: int, z: int, occ: set[tuple[int, int, int]]) -> str:
+def _iso_cube(view: Any, x: int, y: int, z: int, occ: set[tuple[int, int, int]], opaque: bool = False) -> str:
+    """opaque — 면마다 종이색 바탕을 먼저 깐다. 지면 꼴의 칠은 반투명(color-mix … transparent)이라
+    바탕이 없으면 뒤 쌓기나무의 면이 앞 쌓기나무 위로 비친다(초6 2-3 교과서 꼴 판, 2026-12-09)."""
     def p(dx: float, dy: float, dz: float) -> tuple[float, float]:
         return view((x + dx, y + dy, z + dz))
 
+    def face(pts: list[tuple[float, float]], fill: str) -> str:
+        under = ""
+        if opaque:
+            d = "M" + " L".join(f"{_n(a)},{_n(b)}" for a, b in pts) + " Z"
+            under = f'<path d="{d}" fill="#ffffff" stroke="none" data-figure-tone="paper"/>'
+        return under + _poly(pts, fill, 1.05, round_join=True)
+
     parts = []
     if (x, y, z + 1) not in occ:
-        parts.append(_poly([p(0, 0, 1), p(1, 0, 1), p(1, 1, 1), p(0, 1, 1)], FACE_TOP, 1.05))
+        parts.append(face([p(0, 0, 1), p(1, 0, 1), p(1, 1, 1), p(0, 1, 1)], FACE_TOP))
     if (x + 1, y, z) not in occ:
-        parts.append(_poly([p(1, 0, 0), p(1, 1, 0), p(1, 1, 1), p(1, 0, 1)], FACE_SIDE, 1.05))
+        parts.append(face([p(1, 0, 0), p(1, 1, 0), p(1, 1, 1), p(1, 0, 1)], FACE_SIDE))
     if (x, y - 1, z) not in occ:
-        parts.append(_poly([p(0, 0, 0), p(1, 0, 0), p(1, 0, 1), p(0, 0, 1)], FACE_FRONT, 1.05))
+        parts.append(face([p(0, 0, 0), p(1, 0, 0), p(1, 0, 1), p(0, 0, 1)], FACE_FRONT))
     return "".join(parts)
 
 
@@ -2008,9 +2997,271 @@ def _ortho_grid(voxels: list[tuple[int, int, int]], which: str, ox: float, oy: f
     return "".join(parts), w * cell, title_h + h * cell
 
 
+STACK_CUBE = 28.0   # 교과서 꼴 쌓기나무 한 모서리 · 칸 그림 한 칸(초6 2-3 그림 갈래 gen/stack_2_3.py 와 같다)
+STACK_PANEL_TYPES = ("iso", "view", "layer", "tiles")
+
+
+def _stack_heights(raw: Any, where: str) -> list[tuple[int, int, int]]:
+    """[[x, y, 층수]…] → 쌓기나무 칸. x 왼쪽→오른쪽, y 앞(0)→뒤."""
+    if not isinstance(raw, list) or not raw:
+        raise ValueError(f"{where} 는 [[x, y, 층수]…] 입니다")
+    out, seen = [], set()
+    for i, item in enumerate(raw):
+        if not isinstance(item, list) or len(item) != 3:
+            raise ValueError(f"{where}[{i}] 는 [x, y, 층수] 입니다")
+        x, y = _int(item[0], f"{where}[{i}][0]", 0, 6), _int(item[1], f"{where}[{i}][1]", 0, 6)
+        if (x, y) in seen:
+            raise ValueError(f"{where}: 같은 자리 ({x}, {y}) 가 두 번 있습니다")
+        seen.add((x, y))
+        out += [(x, y, z) for z in range(_int(item[2], f"{where}[{i}][2]", 1, 10))]  # 엔진 6차 덤 B: 6 → 10(초5 2-6-1 f1 8층)
+    if len(out) > 48:
+        raise ValueError(f"{where}: 쌓기나무는 48개 이하입니다")
+    return out
+
+
+def _stack_arrow(a: tuple[float, float], b: tuple[float, float]) -> str:
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    ln = math.hypot(dx, dy) or 1.0
+    ux, uy = dx / ln, dy / ln
+    bx, by = b[0] - ux * 7, b[1] - uy * 7
+    return (_line(a, (bx, by), sw=1.2) + f'<polygon points="{_n(b[0])},{_n(b[1])} {_n(bx - uy * 3.6)},{_n(by + ux * 3.6)} '
+            f'{_n(bx + uy * 3.6)},{_n(by - ux * 3.6)}" fill="{INK}"/>')
+
+
+def _stack_panel(panel: Mapping[str, Any], k: int, default: list[tuple[int, int, int]]):
+    """판 하나 — (폭, 높이, 그리기(ox, 바닥 y) → svg 조각). 바닥에 맞춰 그린다."""
+    from core.figure_solid import View
+
+    where = f"panels[{k}]"
+    kind = panel.get("type")
+    if kind not in STACK_PANEL_TYPES:
+        raise ValueError(f"{where}.type 은 {' · '.join(STACK_PANEL_TYPES)} 가운데 하나입니다")
+    keys = {"iso": {"heights", "arrows"}, "view": {"heights", "which", "numbers", "frontArrow"},
+            "layer": {"cols", "rows", "filled"}, "tiles": {"cols", "rows", "grid", "pieces", "labels"}}[kind]
+    if set(panel) - keys - {"type", "caption"}:
+        raise ValueError(f"{where} 에 모르는 키: {sorted(set(panel) - keys - {'type', 'caption'})}")
+    C = STACK_CUBE
+    vox = _stack_heights(panel["heights"], f"{where}.heights") if "heights" in panel else default
+    if kind == "iso":
+        arrows = panel.get("arrows", [])
+        if not isinstance(arrows, list) or set(arrows) - {"front", "top", "side"}:
+            raise ValueError(f"{where}.arrows 는 front · top · side 가운데 고른 배열입니다")
+        probe = View(0.5, 45, C, (0.0, 0.0))
+        cs = [probe((x + a, y + b, z + c)) for x, y, z in vox for a in (0, 1) for b in (0, 1) for c in (0, 1)]
+        if "front" in arrows:
+            xs = [v[0] for v in vox]
+            cs += [probe(((min(xs) + max(xs) + 1) / 2, -2.9, 0))]
+        top_z = max(v[2] for v in vox) + 1
+        if "top" in arrows:
+            cs += [probe((0.5, 0.5, top_z + 2.3))]
+        x_right = max(v[0] for v in vox) + 1
+        if "side" in arrows:
+            cs += [probe((x_right + 2.4, 0.5, 0.5))]
+        minx, maxx = min(c[0] for c in cs), max(c[0] for c in cs)
+        miny, maxy = min(c[1] for c in cs), max(c[1] for c in cs)
+        lab_l = 22.0 if "front" in arrows else 0.0
+        lab_t = 16.0 if "top" in arrows else 0.0
+        lab_r = 20.0 if "side" in arrows else 0.0
+        w, h = maxx - minx + lab_l + lab_r, maxy - miny + lab_t
+
+        def draw(ox: float, base: float) -> str:
+            view = View(0.5, 45, C, (ox + lab_l - minx, base - maxy))
+            occ = set(vox)
+            out = [_iso_cube(view, x, y, z, occ, opaque=True) for x, y, z in paint_order(vox)]
+            if "front" in arrows:
+                xs = [v[0] for v in vox]
+                cx = (min(xs) + max(xs) + 1) / 2
+                a, b = view((cx, -2.9, 0)), view((cx, -0.45, 0))
+                out.append(_stack_arrow(a, b) + _text(a[0] - 9, a[1] + 6, "앞", size=13, anchor="end", weight="400"))
+            if "top" in arrows:
+                a, b = view((0.5, 0.5, top_z + 2.3)), view((0.5, 0.5, top_z + 0.35))
+                out.append(_stack_arrow(a, b) + _text(a[0], a[1] - 7, "위", size=13, weight="400"))
+            if "side" in arrows:
+                a, b = view((x_right + 2.4, 0.5, 0.5)), view((x_right + 0.35, 0.5, 0.5))
+                out.append(_stack_arrow(a, b) + _text(a[0] + 8, a[1] + 6, "옆", size=13, anchor="start", weight="400"))
+            return "".join(out)
+
+        return w, h, draw
+    if kind == "view":
+        which = panel.get("which")
+        if which not in ("top", "front", "side"):
+            raise ValueError(f"{where}.which 는 top · front · side 입니다")
+        numbers = panel.get("numbers", False)
+        front_arrow = panel.get("frontArrow", False)
+        if not isinstance(numbers, bool) or not isinstance(front_arrow, bool) or ((numbers or front_arrow) and which != "top"):
+            raise ValueError(f"{where}.numbers · frontArrow 는 which:top 에서만 true 입니다")
+        if which == "top":
+            hts: dict[tuple[int, int], int] = {}
+            for x, y, z in vox:
+                hts[(x, y)] = max(hts.get((x, y), 0), z + 1)
+            occ = set(hts)
+        elif which == "front":
+            occ = {(x, z) for x, _, z in vox}
+        else:  # 오른쪽 옆 — 앞줄이 왼쪽
+            occ = {(y, z) for _, y, z in vox}
+        nx, ny = max(c for c, _ in occ) + 1, max(r for _, r in occ) + 1
+        arrow_h = 50.0 if front_arrow else 0.0
+        w, h = nx * C, ny * C + arrow_h
+
+        def draw(ox: float, base: float) -> str:
+            top = base - arrow_h - ny * C
+            out = []
+            for c, r in sorted(occ):
+                x, y = ox + c * C, top + (ny - 1 - r) * C
+                out.append(_rect(x, y, C, C, fill="none" if numbers else FACE_FRONT, sw=1.1))
+                if numbers:
+                    out.append(_text(x + C / 2, y + C / 2 + 5, str(hts[(c, r)]), size=14, weight="400"))
+            if front_arrow:
+                cx = ox + nx * C / 2
+                out.append(_stack_arrow((cx, base - 4), (cx, base - arrow_h + 10))
+                           + _text(cx + 10, base - 6, "앞", size=13, anchor="start", weight="400"))
+            return "".join(out)
+
+        return w, h, draw
+    cols = _int(panel.get("cols"), f"{where}.cols", 1, 8)
+    rows = _int(panel.get("rows"), f"{where}.rows", 1, 8)
+
+    def cells_of(raw: Any, path: str) -> set[tuple[int, int]]:
+        if not isinstance(raw, list):
+            raise ValueError(f"{path} 는 [[열, 줄]…] 입니다(줄 0 이 아래)")
+        got = set()
+        for i, c in enumerate(raw):
+            if not isinstance(c, list) or len(c) != 2:
+                raise ValueError(f"{path}[{i}] 는 [열, 줄] 입니다")
+            got.add((_int(c[0], f"{path}[{i}][0]", 0, cols - 1), _int(c[1], f"{path}[{i}][1]", 0, rows - 1)))
+        return got
+
+    if kind == "layer":
+        filled = cells_of(panel.get("filled", []), f"{where}.filled")
+        w, h = cols * C, rows * C
+
+        def draw(ox: float, base: float) -> str:
+            out = []
+            for c in range(cols):
+                for r in range(rows):
+                    x, y = ox + c * C, base - (r + 1) * C
+                    if (c, r) in filled:
+                        out.append(_rect(x, y, C, C, fill=FACE_FRONT, sw=1.1))
+                    else:
+                        out.append(_rect(x, y, C, C, fill="none", sw=0.9).replace("/>", ' stroke-dasharray="3 2.5"/>', 1))
+            return "".join([o for o in out if 'stroke-dasharray' in o] + [o for o in out if 'stroke-dasharray' not in o])
+
+        return w, h, draw
+    # tiles — 덩어리 조각: 바깥 윤곽 실선 · 안쪽 칸 금 점선 · 칠함 / 빗금(초6 2-3-6)
+    T = 32.0
+    grid = panel.get("grid", False)
+    if not isinstance(grid, bool):
+        raise ValueError(f"{where}.grid 는 true 또는 false 입니다")
+    pieces = []
+    for i, pc in enumerate(panel.get("pieces", [])):
+        path = f"{where}.pieces[{i}]"
+        if not isinstance(pc, Mapping) or "cells" not in pc or set(pc) - {"cells", "fill", "hatch"} \
+                or pc.get("fill", "none") not in ("none", "light", "medium") or not isinstance(pc.get("hatch", False), bool):
+            raise ValueError(f"{path} 는 {{cells, fill?: none|light|medium, hatch?}} 입니다")
+        pieces.append((cells_of(pc["cells"], f"{path}.cells"), pc.get("fill", "none"), pc.get("hatch", False)))
+    labels = panel.get("labels", [])
+    for i, lab in enumerate(labels):
+        if not isinstance(lab, Mapping) or set(lab) != {"at", "text"} or not _vessel_label(lab["text"]) \
+                or not isinstance(lab["at"], list) or len(lab["at"]) != 2:
+            raise ValueError(f"{where}.labels[{i}] 는 {{at:[열, 줄], text}} 입니다(칸 단위 · 소수 가능)")
+    w, h = cols * T, rows * T
+
+    def draw(ox: float, base: float) -> str:
+        pt = lambda c, r: (ox + c * T, base - r * T)
+        out = []
+        if grid:
+            out.append(_rect(ox, base - rows * T, cols * T, rows * T, fill="none", sw=1.2))
+            for c in range(1, cols):
+                out.append(_line(pt(c, 0), pt(c, rows), sw=0.9, dash="3 2.5"))
+            for r in range(1, rows):
+                out.append(_line(pt(0, r), pt(cols, r), sw=0.9, dash="3 2.5"))
+        for occ, fill, hatch in pieces:
+            edges = {}
+            for c, r in occ:
+                for a, b, nb in (((c, r), (c + 1, r), (c, r - 1)), ((c + 1, r), (c + 1, r + 1), (c + 1, r)),
+                                 ((c + 1, r + 1), (c, r + 1), (c, r + 1)), ((c, r + 1), (c, r), (c - 1, r))):
+                    if nb not in occ:
+                        edges[a] = b
+            start = next(iter(edges)); loop = [start]; cur = edges[start]
+            while cur != start:
+                loop.append(cur); cur = edges[cur]
+            pts = [pt(*q) for q in loop]
+            colour = {"none": "none", "light": FACE_TOP, "medium": FACE_FRONT}[fill]
+            out.append(_poly(pts, colour, 1.3, round_join=True))
+            if hatch:
+                for c, r in occ:
+                    x, y = pt(c, r + 1)
+                    d = _diagonal_hatch(x + 0.5, y + 0.5, T - 1, T - 1, 5.0)
+                    out.append(f'<path d="{d}" fill="none" stroke="#999999" stroke-width="0.8" data-figure-tone="hatch"/>')
+            for c, r in occ:
+                if (c + 1, r) in occ:
+                    out.append(_line(pt(c + 1, r), pt(c + 1, r + 1), sw=0.9, dash="3 2.5"))
+                if (c, r + 1) in occ:
+                    out.append(_line(pt(c, r + 1), pt(c + 1, r + 1), sw=0.9, dash="3 2.5"))
+        for lab in labels:
+            x, y = pt(float(lab["at"][0]), float(lab["at"][1]))
+            out.append(_text(x, y + 5, str(lab["text"]), size=13, weight="400"))
+        return "".join(out)
+
+    return w, h, draw
+
+
+def _stack_panels(spec: Mapping[str, Any]) -> str:
+    """교과서 꼴 쌓기나무(엔진 5차, 2026-12-09 — 초6 2-3 그림 갈래 gen/stack_2_3.py 를 엔진으로 올림).
+
+    panels: 판 1~4개를 왼쪽부터 같은 바닥에 놓고, 판마다 아래 `caption` 을 한 줄에 맞춘다.
+      {type:"iso", heights?, arrows?:[front|top|side]} — 겨냥도와 보는 방향 화살표(«앞» · «위» · «옆»).
+      {type:"view", which:top|front|side, heights?, numbers?, frontArrow?} — 본 모양(칸 칠함).
+        numbers 면 위 모양 칸에 층수를 적고 칠하지 않는다 · frontArrow 는 아래에서 올라오는 «앞».
+      {type:"layer", cols, rows, filled:[[열, 줄]]} — 층별 모양(빈 자리는 점선 칸).
+      {type:"tiles", cols, rows, grid?, pieces:[{cells, fill?, hatch?}], labels?:[{at:[열, 줄], text}]}
+        — 덩어리 조각(윤곽 실선 · 안쪽 금 점선). 줄 0 이 아래.
+    heights 는 [[x, y, 층수]…](층수 1~10) — 없으면 바깥 voxels. width 240 · 340 · 480(기본 480).
+    floor:true 는 판들 아래 바닥선 하나.
+    """
+    voxels = _parse_voxels(spec)
+    panels = spec["panels"]
+    if not isinstance(panels, list) or not 1 <= len(panels) <= 4:
+        raise ValueError("panels 는 판 1~4개의 배열입니다")
+    built = []
+    for k, pan in enumerate(panels):
+        if not isinstance(pan, Mapping):
+            raise ValueError(f"panels[{k}] 는 객체입니다")
+        if "caption" in pan and not _vessel_label(pan["caption"]):
+            raise ValueError(f"panels[{k}].caption 에 글을 넣으십시오")
+        built.append((*_stack_panel(pan, k, voxels), pan.get("caption")))
+    width = _num(spec.get("width", 480), "width", 240, TABLE_WIDE_VIEWBOX_MAX)
+    pad, fs = 12.0, 13.0
+    widths = [max(w, (_label_w_max(str(cap), fs) + 8) if cap else 0) for w, h, draw, cap in built]
+    gap = 36.0
+    total = sum(widths) + gap * (len(built) - 1)
+    if total > width - 2 * pad:
+        gap = max(16.0, (width - 2 * pad - sum(widths)) / max(1, len(built) - 1))
+        total = sum(widths) + gap * (len(built) - 1)
+        if total > width - 2 * pad:
+            raise ValueError(f"쌓기나무 판이 {total + 2 * pad:.0f} 로 넓습니다(width {width:g}) — 판을 나누십시오")
+    base = pad + max(h for _, h, _, _ in built)
+    has_cap = any(cap for *_, cap in built)
+    parts, x = [], (width - total) / 2
+    # floor:true — 판들 아래 바닥선 하나(엔진 6차 덤 B, 초5 2-6-1 f1 쌓기나무 탑 넷).
+    floor = spec.get("floor", False)
+    if not isinstance(floor, bool):
+        raise ValueError("floor 는 true 또는 false 입니다")
+    if floor:
+        parts.append(_line((x - 8, base), (x + total + 8, base), sw=1.4))
+    for (w, h, draw, cap), cw in zip(built, widths):
+        parts.append(draw(x + (cw - w) / 2, base))
+        if cap:
+            parts.append(_text(x + cw / 2, base + 24, str(cap), size=fs, weight="400"))
+        x += cw + gap
+    return _svg(width, base + (34.0 if has_cap else 0.0) + pad, "".join(parts))
+
+
 def _stack_cubes(spec: Mapping[str, Any]) -> str:
     from core.figure_solid import View
 
+    if "panels" in spec:
+        return _stack_panels(spec)
     voxels = _parse_voxels(spec)
     views = spec.get("views", ["iso"])
     if isinstance(views, str):
@@ -2043,7 +3294,7 @@ def _stack_cubes(spec: Mapping[str, Any]) -> str:
         # 순서 규칙은 `paint_order` 한 곳에 있다 — 판정기가 그것을 그대로 부른다.
         ordered = paint_order(voxels)
         for vx, vy, vz in ordered:
-            parts.append(_iso_cube(view, vx, vy, vz, occ))
+            parts.append(_iso_cube(view, vx, vy, vz, occ, opaque=True))
         x_cursor += (maxx - minx) + gap
         height = max(height, (maxy - miny) + pad)
     for name in ("top", "front", "side"):
@@ -2086,7 +3337,25 @@ def _off_towards(
     return -mag
 
 
+CUBOID_MARK_KEYS = frozenset({"depthScale", "vertexLabels", "shadeFaces", "faceLabels", "rightAngle"})
+# 꼭짓점 이름 A~H — cuboidSurfacePath 와 같은 약속(A~D 아래 · E~H 위, A 앞 왼쪽부터 돈다).
+CUBOID_VERTS = ("A", "B", "C", "D", "E", "F", "G", "H")
+CUBOID_SHADE = "#efe7da"
+
+
 def _cuboid(spec: Mapping[str, Any]) -> str:
+    """Cabinet-projected cuboid: w front width, d receding depth, h height (dimensions in cm).
+
+    showDimensions (default true). Optional (any one switches to the marked layout):
+    depthScale 0.25–0.5 (default 0.5) — shorten the receding edges further.
+    vertexLabels {A…H: name} — A–D bottom (A front left, B front right, C back right, D back left),
+      E–H above them. shadeFaces subset of top/bottom/front/right — only those faces get one light
+      fill (the bottom shows through). faceLabels {top?, bottom?} — a word right of that face.
+    rightAngle {edge:[P,Q]} — from the middle of edge PQ a short line into each of its two faces and
+      a right-angle mark between them.
+    """
+    if CUBOID_MARK_KEYS & set(spec):
+        return _cuboid_marked(spec)
     from core.figure_solid import View
 
     show_dimensions = spec.get("showDimensions", True)
@@ -2112,15 +3381,132 @@ def _cuboid(spec: Mapping[str, Any]) -> str:
     # viewBox 폭 문턱(160/320)을 넘나들지 않게 오른쪽 여백을 같은 만큼 줄인다.
     pad_l, pad_t, pad_r, pad_b = _dim_pads((44.0, 22.0, 48.0, 44.0))
     view = View(0.5, 45, scale, (pad_l - minx, pad_t - miny))
+    dimensions = _cuboid_dimensions(spec) if show_dimensions else ()
+    if "dimensions" in spec and not show_dimensions:
+        raise ValueError("dimensions 는 showDimensions:false 와 함께 쓰지 않습니다")
+    parts = _cuboid_parts(view, w, d, h, dimensions, "cm", (FACE_FRONT, FACE_SIDE, FACE_TOP))
+    return _svg((maxx - minx) + pad_l + pad_r, (maxy - miny) + pad_t + pad_b, "".join(parts))
 
+
+
+def _cuboid_marked(spec: Mapping[str, Any]) -> str:
+    from core.figure_solid import View
+
+    show_dimensions = spec.get("showDimensions", True)
+    if not isinstance(show_dimensions, bool):
+        raise ValueError("showDimensions 는 참 또는 거짓이어야 합니다")
+    w = _num(spec["w"], "w", 0.5, 40)
+    d = _num(spec["d"], "d", 0.5, 40)
+    h = _num(spec["h"], "h", 0.5, 40)
+    k = _num(spec.get("depthScale", 0.5), "depthScale", 0.25, 0.5)
+    names = spec.get("vertexLabels", {})
+    if (not isinstance(names, Mapping) or set(names) - set(CUBOID_VERTS)
+            or any(not _vessel_label(v) or _label_w_max(v, 13) > 27 for v in names.values())
+            or len(set(names.values())) != len(names)):
+        raise ValueError("vertexLabels 에 A~H 의 짧고 서로 다른 꼭짓점 이름을 넣으십시오")
+    shade = spec.get("shadeFaces", None)
+    if shade is not None and (not isinstance(shade, list) or set(shade) - {"top", "bottom", "front", "right"}
+                              or len(set(shade)) != len(shade)):
+        raise ValueError("shadeFaces 에 top, bottom, front, right 중 칠할 면을 한 번씩 넣으십시오")
+    face_labels = spec.get("faceLabels", {})
+    if (not isinstance(face_labels, Mapping) or set(face_labels) - {"top", "bottom"}
+            or any(not _vessel_label(v) for v in face_labels.values())):
+        raise ValueError("faceLabels 에 top · bottom 면 옆에 쓸 한 줄 글을 넣으십시오")
+    box = {"A": (0, 0, 0), "B": (w, 0, 0), "C": (w, d, 0), "D": (0, d, 0),
+           "E": (0, 0, h), "F": (w, 0, h), "G": (w, d, h), "H": (0, d, h)}
+    right_angle = spec.get("rightAngle")
+    edge = None
+    if right_angle is not None:
+        ends = right_angle.get("edge") if isinstance(right_angle, Mapping) else None
+        if (set(right_angle) != {"edge"} or not isinstance(ends, list) or len(ends) != 2
+                or any(e not in box for e in ends)
+                or sum(a != b for a, b in zip(box[ends[0]], box[ends[1]])) != 1):
+            raise ValueError('rightAngle 은 {edge:["A","B"]} 처럼 한 모서리의 두 꼭짓점(A~H)이어야 합니다')
+        edge = ends
+
+    mx = max(w, d, h)
+    scale = SOLID_UNITS / mx
+    depth_px = k * scale * d
+    if depth_px < 24.0:
+        scale *= 24.0 / depth_px
+    probe = View(k, 45, scale, (0.0, 0.0))
+    corners0 = [probe(c) for c in box.values()]
+    minx, maxx = min(c[0] for c in corners0), max(c[0] for c in corners0)
+    miny, maxy = min(c[1] for c in corners0), max(c[1] for c in corners0)
+    label_w = max([_label_w_max(v, 13) for v in face_labels.values()] or [0])
+    pad_l, pad_t, pad_r, pad_b = _dim_pads((44.0, 22.0, 48.0, 44.0))
+    pad_r += label_w + ((26 if names else 14) if label_w else 0)
+    view = View(k, 45, scale, (pad_l - minx, pad_t - miny))
+    if shade is None:
+        fills = (FACE_FRONT, FACE_SIDE, FACE_TOP)
+        bottom_fill = None
+    else:
+        fills = tuple(CUBOID_SHADE if f in shade else "none" for f in ("front", "right", "top"))
+        bottom_fill = CUBOID_SHADE if "bottom" in shade else None
+    parts: list[str] = []
+    if bottom_fill:
+        parts.append(_poly([view(box[v]) for v in "ABCD"], bottom_fill, sw=0))
+    dimensions = ("w", "h", "d") if show_dimensions else ()
+    parts += _cuboid_parts(view, w, d, h, dimensions, "cm", fills)
+
+    pts = {v: view(c) for v, c in box.items()}
+    # 꼭짓점마다 비어 있는 쪽 — 앞 네 꼭짓점은 바깥, 안쪽 모퉁이 F 는 윗면 모서리 위,
+    # 가려진 D 는 밑면 안(점선 모서리 사이). 무게중심 쪽으로 밀면 F · D 가 면 안으로 들어갔다.
+    offsets = {"A": (-11, 9), "B": (2, 12), "C": (11, 4), "D": (10, 9),
+               "E": (-11, -6), "F": (-9, 10), "G": (11, -8), "H": (-5, -11)}
+    for v, name in names.items():
+        x, y = pts[v]
+        dx, dy = offsets[v]
+        parts.append(_text(x + dx, y + dy, name, size=13, weight="600"))
+    right_x = max(p[0] for p in pts.values()) + (26 if names else 14)
+    for face, verts in (("top", "EFGH"), ("bottom", "ABCD")):
+        if face in face_labels:
+            fy = sum(pts[v][1] for v in verts) / 4
+            parts.append(_text(right_x, fy, face_labels[face], size=13, weight="400", anchor="start"))
+    if edge:
+        a3, b3 = box[edge[0]], box[edge[1]]
+        m3 = tuple((p + q) / 2 for p, q in zip(a3, b3))
+        dims3 = (w, d, h)
+        axes = [i for i in range(3) if a3[i] == b3[i]]
+        dirs = []
+        for i in axes:
+            sign = 1 if a3[i] == 0 else -1
+            dirs.append((i, sign))
+        # «두 면 사이»의 직각으로 읽히게(초5 2-5-3 집필 갈래): 깊이(y) 쪽 선은 면을 거의 가로지르게
+        # 길게, 표시는 모서리 바로 곁에 작게 — 화면에서 두 다리가 같은 길이로 보이게 깊이 쪽은 k 로 나눈다.
+        base = 0.45 * min(dims3[i] for i, _ in dirs)
+        reach = {i: 0.85 * dims3[i] if i == 1 else min(0.9 * dims3[i], max(base, 0.6 * dims3[i]))
+                 for i, _ in dirs}
+        leg_base = 0.3 * min(dims3[i] if i != 1 else dims3[i] * k for i, _ in dirs)
+        leg = {i: min(0.4 * reach[i], leg_base / (k if i == 1 else 1.0)) for i, _ in dirs}
+
+        def move(p3, i, sign, t):
+            q = list(p3)
+            q[i] += sign * t
+            return tuple(q)
+
+        for i, sign in dirs:
+            # 가려진 면(아랫면 z=0 · 뒷면 y=d · 왼쪽 옆면 x=0) 위의 선은 점선 — 앞면 뒤로 지나는 선이
+            # 실선이면 두 선이 같은 면 위의 선처럼 읽혔다(초5 2-5-3 f2 집필 갈래).
+            other = next(j for j in axes if j != i)
+            hidden = a3[other] == (d if other == 1 else 0)
+            seg = [view(m3), view(move(m3, i, sign, reach[i]))]
+            parts.append(_dashed_polyline(seg, "3.5 2.5", sw=1.15) if hidden else _line(*seg, sw=1.15))
+        (i1, s1), (i2, s2) = dirs
+        c1 = move(m3, i1, s1, leg[i1])
+        c2 = move(c1, i2, s2, leg[i2])
+        c3 = move(m3, i2, s2, leg[i2])
+        parts.append(_polyline([view(c1), view(c2), view(c3)], sw=1.0))
+    return _svg((maxx - minx) + pad_l + pad_r, (maxy - miny) + pad_t + pad_b, "".join(parts))
+
+def _cuboid_parts(view, w, d, h, dimensions, unit, fills, hidden=True):
     def p(x: float, y: float, z: float) -> tuple[float, float]:
         return view((x, y, z))
 
-    inside = p(w / 2, d / 2, h / 2)
     parts = [
-        _poly([p(0, 0, 0), p(w, 0, 0), p(w, 0, h), p(0, 0, h)], FACE_FRONT),
-        _poly([p(w, 0, 0), p(w, d, 0), p(w, d, h), p(w, 0, h)], FACE_SIDE),
-        _poly([p(0, 0, h), p(w, 0, h), p(w, d, h), p(0, d, h)], FACE_TOP),
+        _poly([p(0, 0, 0), p(w, 0, 0), p(w, 0, h), p(0, 0, h)], fills[0], round_join=True),
+        _poly([p(w, 0, 0), p(w, d, 0), p(w, d, h), p(w, 0, h)], fills[1], round_join=True),
+        _poly([p(0, 0, h), p(w, 0, h), p(w, d, h), p(0, d, h)], fills[2], round_join=True),
     ]
     # 각기둥·각뿔과 같은 기준: 안 보이는 모서리는 점선이다 (09 §4-14).
     verts3 = [(x, y, z) for x in (0.0, w) for y in (0.0, d) for z in (0.0, h)]
@@ -2136,24 +3522,163 @@ def _cuboid(spec: Mapping[str, Any]) -> str:
         [vi(0, 0, 0), vi(w, 0, 0), vi(w, d, 0), vi(0, d, 0)],
         [vi(0, 0, h), vi(w, 0, h), vi(w, d, h), vi(0, d, h)],
     ]
-    parts += _hidden_lines(view, verts3, faces_idx)
+    if hidden:
+        parts += _hidden_lines(view, verts3, faces_idx)
 
-    avoid = _DimSpace(_seen_edges(view, [(e[0], e[1]) for e in _box_edges(w, d, h)]))
+    if dimensions:
+        avoid = _DimSpace(_seen_edges(view, _box_edges(w, d, h)))
+        edges = (((0, 0, 0), (w, 0, 0)), ((0, 0, 0), (0, 0, h)), ((w, 0, 0), (w, d, 0)))
+        parts.extend(_cuboid_dim_parts(view, w, d, h, edges, avoid, unit=unit, dimensions=dimensions))
+    return parts
 
-    def dim(a: tuple[float, float], b: tuple[float, float], label: str) -> None:
-        span = math.hypot(b[0] - a[0], b[1] - a[1])
-        off = _outward_off(a, b, inside, DIM_OFF if span >= 28 else DIM_OFF + 6)
-        off, t = _dim_place(a, b, label, off, avoid, DIM_FS)
-        mark = _length_mark(a[0], a[1], b[0], b[1], label, off=off, fs=DIM_FS, t=t)
-        parts.append(mark)
-        avoid.add(mark, _dim_label_box(a, b, off, label, DIM_FS, t))
 
-    # 역산 문항에서 묻는 길이를 적으면 답이 된다. 도형과 숨은 모서리는 그대로 둔다.
-    if show_dimensions:
-        dim(p(0, 0, 0), p(w, 0, 0), f"{_n(w)} cm")
-        dim(p(0, 0, 0), p(0, 0, h), f"{_n(h)} cm")
-        dim(p(w, 0, 0), p(w, d, 0), f"{_n(d)} cm")
-    return _svg((maxx - minx) + pad_l + pad_r, (maxy - miny) + pad_t + pad_b, "".join(parts))
+def _cuboid_dimensions(spec: Mapping[str, Any], path="") -> tuple[str, ...]:
+    allowed = ("w", "h", "d")
+    if "dimensions" not in spec:
+        return allowed
+    dimensions = spec["dimensions"]
+    if (not isinstance(dimensions, list) or any(key not in allowed for key in dimensions)
+            or len(set(dimensions)) != len(dimensions)):
+        raise ValueError(f'{path}dimensions 에 "w", "h", "d" 중 표시할 치수를 한 번씩 넣으십시오')
+    return tuple(dimensions)
+
+
+def _cuboid_pair(spec: Mapping[str, Any]) -> str:
+    """Two cabinet-projected cuboids or cubes with one scale and front baseline.
+
+    items: two {w,d,h,caption?,dimensions?,hidden?} objects from left to right.
+    hidden: "dashed" (default) or "none" — leave the hidden edges out (엔진 4차, 겨냥도와 견주기).
+    w is the front width, d is the receding depth and h is the front height.
+    Only the front faces are shaded. The engine draws hidden edges as dashed lines.
+    Dimensions are bare numbers. dimensions defaults to ["w","h","d"];
+    specify ["w"] to label only the front lower edge or [] to omit all dimensions.
+    """
+    from core.figure_solid import View
+
+    items = _tape_list(spec["items"], "items", 2, 2)
+    selections = []
+    for i, item in enumerate(items):
+        path = f"items[{i}]"
+        _tape_object(item, path, {"w", "d", "h"}, {"caption", "dimensions", "hidden"})
+        if item.get("hidden", "dashed") not in ("dashed", "none"):
+            raise ValueError(f"{path}.hidden 은 dashed(가려진 모서리 점선) 또는 none(안 그림)이어야 합니다")
+        for key in ("w", "d", "h"):
+            if not _vessel_in_range(item[key], 0.5, 40):
+                raise ValueError(f"{path}.{key} 는 0.5~40 사이여야 합니다")
+        if "caption" in item and not _vessel_label(item["caption"]):
+            raise ValueError(f"{path}.caption 에 한 줄 문자열을 넣으십시오")
+        selections.append(_cuboid_dimensions(item, f"{path}."))
+
+    unit = spec.get("unit", "")
+    if unit not in ("", "cm"):
+        raise ValueError('unit 은 "cm" 만 쓸 수 있습니다(없으면 수만)')
+    width = spec.get("width", 480)
+    if width not in (340, 480):
+        raise ValueError("width 는 340 또는 480(원고 size medium · wide)입니다")
+    panel, top = width / 2, 14
+    projection = View(0.5, 45, 1, (0, 0))
+    extents = [projection((item["w"], item["d"], item["h"])) for item in items]
+    scale = min((panel - 80) / max(x for x, _ in extents),
+                160 / max(-y for _, y in extents))
+    baseline = top + scale * max(-y for _, y in extents)
+    caption_y = baseline + 54
+    parts = []
+    for i, (item, (extent, _), dimensions) in enumerate(zip(items, extents, selections)):
+        w, d, h = (item[key] for key in ("w", "d", "h"))
+        if min(w, h) * scale < 6 or d * scale * 0.5 < 4:
+            raise ValueError(f"items[{i}] 의 모서리를 같은 축척에서 구분하기 어렵습니다")
+        cx = (i + 0.5) * panel
+        view = View(0.5, 45, scale, (cx - extent * scale / 2, baseline))
+        parts.extend(_cuboid_parts(view, w, d, h, dimensions, unit, (FAINT, "none", "none"),
+                                   hidden=item.get("hidden", "dashed") == "dashed"))
+        caption = item.get("caption")
+        if caption:
+            if _label_w_max(caption, 14) > panel - 16:
+                raise ValueError(f"items[{i}].caption 이 그림 폭을 넘습니다")
+            parts.append(_text(cx, caption_y, caption, size=14))
+    height = caption_y + 12 if any("caption" in item for item in items) else baseline + 40
+    return _fixed_width_svg(width, height, "".join(parts), "cuboidPair", "치수·설명 자리와 도형 비율을 확인하십시오.")
+
+
+def _cuboid_surface_path(spec: Mapping[str, Any]) -> str:
+    """Cabinet cuboid and its unfolded front/right faces with the same surface route.
+
+    w, d, h are the lengths of AB, BC and AE with A–D on the bottom and E–H above.
+    path is ["A","G"] or ["E","C"] (either order), the opposite corners of the
+    unfolded ABFE and BCGF faces. Their shared edge BF is solid in the unfolded view.
+    The path crosses BF at a height computed from the unfolded diagonal.
+    vertexLabels optionally overrides A–H with short unique printed names.
+    dimensions optionally selects keys w, d, h; all three are printed by default
+    as bare numbers in both views. The engine does not label the route length.
+    """
+    from core.figure_solid import View
+
+    for key in ("w", "d", "h"):
+        if not _vessel_in_range(spec[key], 0.5, 40):
+            raise ValueError(f"{key} 는 0.5~40 사이여야 합니다")
+    w, d, h = (spec[key] for key in ("w", "d", "h"))
+    path = spec["path"]
+    if not isinstance(path, list) or path not in (["A", "G"], ["G", "A"], ["E", "C"], ["C", "E"]):
+        raise ValueError('path 에 펼친 두 면의 마주 보는 꼭짓점 ["A","G"] 또는 ["E","C"] 를 넣으십시오')
+    start, end = path if path[0] in ("A", "E") else path[::-1]
+    dimensions = _cuboid_dimensions(spec)
+
+    names = {name: name for name in "ABCDEFGH"}
+    overrides = spec.get("vertexLabels", {})
+    if (not isinstance(overrides, Mapping) or set(overrides) - set(names)
+            or any(not _vessel_label(label) or _label_w_max(label, 13) > 27 for label in overrides.values())):
+        raise ValueError("vertexLabels 에 A~H 의 짧은 꼭짓점 이름을 넣으십시오")
+    names.update(overrides)
+    if len(set(names.values())) != len(names):
+        raise ValueError("vertexLabels 의 꼭짓점 이름은 서로 달라야 합니다")
+
+    panel = 240
+    # A 45° depth edge can nearly coincide with the projected surface route.
+    # Choose the cabinet angle farther from the route's incline.
+    path_angle = math.degrees(math.atan(h / (w + d)))
+    depth_angle = 32 if path_angle >= 41 else 50
+    probe = View(0.5, depth_angle, 1, (0, 0))
+    span_x, span_y = probe((w, d, h))
+    scale = min(164 / (w + d), 190 / -span_y)
+    if min(w, d, h) * scale < 22:
+        raise ValueError("w·d·h 의 비율이 커서 펼친 면의 꼭짓점 이름을 놓을 자리가 부족합니다")
+    baseline = 22 - span_y * scale
+    view = View(0.5, depth_angle, scale, ((panel - span_x * scale) / 2, baseline))
+    box = {
+        "A": (0, 0, 0), "B": (w, 0, 0), "C": (w, d, 0), "D": (0, d, 0),
+        "E": (0, 0, h), "F": (w, 0, h), "G": (w, d, h), "H": (0, d, h),
+    }
+    z0, z1 = box[start][2], box[end][2]
+    hinge_z = z0 + (z1 - z0) * w / (w + d)
+    parts = _cuboid_parts(view, w, d, h, dimensions, "", ("none", "none", "none"))
+    parts.append(_polyline([view(box[start]), view((w, 0, hinge_z)), view(box[end])], sw=1.85, dash="3 2"))
+    offsets = {
+        "A": (-9, 8), "B": (-1, 10), "C": (10, 3), "D": (8, 10),
+        "E": (-10, -4), "F": (-7, -9), "G": (10, -8), "H": (-4, -9),
+    }
+    for name, (dx, dy) in offsets.items():
+        x, y = view(box[name])
+        parts.append(_text(x + dx, y + dy, names[name], size=13, weight="600"))
+
+    left = panel + (panel - (w + d) * scale) / 2
+    hinge_x = left + w * scale
+    right = hinge_x + d * scale
+    top = baseline - h * scale
+    flat = {"A": (left, baseline), "B": (hinge_x, baseline), "C": (right, baseline),
+            "E": (left, top), "F": (hinge_x, top), "G": (right, top)}
+    parts.extend([
+        _rect(left, top, right - left, baseline - top, fill="none", sw=1.3),
+        _line(flat["B"], flat["F"]),
+        _polyline([flat[start], flat[end]], sw=1.85, dash="3 2"),
+    ])
+    for name, (x, y) in flat.items():
+        parts.append(_text(x, y + (10 if y == baseline else -10), names[name], size=13, weight="600"))
+    for key, value, a, b in (("w", w, "A", "B"), ("d", d, "B", "C"), ("h", h, "A", "E")):
+        if key in dimensions:
+            parts.append(_length_mark(*flat[a], *flat[b], _n(value), off=-12 if key == "h" else 12,
+                                      fs=DIM_FS))
+    return _fixed_width_svg(2 * panel, baseline + 36, "".join(parts),
+                            "cuboidSurfacePath", "도형 비율과 꼭짓점 이름을 확인하십시오.")
 
 
 # 서로 다른 꼭짓점의 **화면 x** 가 이보다 가까우면 세로 모서리가 겹쳐 보인다(반지름 1 기준).
@@ -2400,7 +3925,7 @@ def _net_face(pts: list[tuple[float, float]], fill: str) -> str:
     )
 
 
-def _net_body(faces: list[tuple[list[tuple[float, float]], str]]) -> str:
+def _net_body(faces: list[tuple[list[tuple[float, float]], str]], start_mid: bool = False) -> str:
     """전개도 몸통 — 면은 **칠만**, 바깥 윤곽은 실선, 접는 선은 점선.
 
     `faces` 는 (꼭짓점 고리, 칠) 목록. 같은 변을 **두 면이 공유**하면 그 변이
@@ -2442,7 +3967,17 @@ def _net_body(faces: list[tuple[list[tuple[float, float]], str]]) -> str:
             (folds if count[ek] >= 2 else cuts).append((a, b))
 
     parts = [_net_face(pts, fill) for pts, fill in faces]
-    parts.append(_polyline(_net_outline_ring(cuts), sw=NET_SW))
+    ring = _net_outline_ring(cuts)
+    if start_mid:
+        # 고리의 시작 · 끝이 모퉁이면 butt 마개가 그 모퉁이에 작은 꼬리를 남긴다(초5 2-5-5).
+        # 곧게 이어지는 점(변의 가운데)에서 시작한다 — 칸 배치는 단위 변이라 그런 점이 늘 있다.
+        body = ring[:-1]
+        for j in range(len(body)):
+            p0, p1, p2 = body[j - 1], body[j], body[(j + 1) % len(body)]
+            if abs((p1[0] - p0[0]) * (p2[1] - p1[1]) - (p1[1] - p0[1]) * (p2[0] - p1[0])) < 1e-6:
+                ring = body[j:] + body[:j] + [body[j]]
+                break
+    parts.append(_polyline(ring, sw=NET_SW))
     parts += [_line(a, b, sw=NET_SW, dash=FOLD_DASH) for a, b in folds]
     return "".join(parts)
 
@@ -2522,13 +4057,13 @@ def _prism(spec: Mapping[str, Any]) -> str:
         j = (i + 1) % sides
         depth = (bot3[i][1] + bot3[j][1]) / 2
         fill = FACE_FRONT if depth < 0 else FACE_SIDE
-        faces.append((depth, _poly([bot[i], bot[j], top[j], top[i]], fill, SOLID_SW)))
+        faces.append((depth, _poly([bot[i], bot[j], top[j], top[i]], fill, SOLID_SW, round_join=True)))
     faces.sort(key=lambda t: t[0], reverse=True)
     # 숨은 모서리는 **맨 위에** 그린다. 면 아래에 깔면 칠에 덮여 겨냥도가 막힌
     # 덩어리가 된다 — 그러면 면·모서리를 셀 수 없다(원장님 2026-08-22).
     parts = (
         [svg for _, svg in faces]
-        + [_poly(top, FACE_TOP, 1.2)]
+        + [_poly(top, FACE_TOP, 1.2, round_join=True)]
         + _hidden_lines(view, verts3, faces_idx)
     )
     return _svg(svg_w, svg_h, "".join(parts))
@@ -2557,10 +4092,10 @@ def _pyramid(spec: Mapping[str, Any]) -> str:
         j = (i + 1) % sides
         depth = (base3[i][1] + base3[j][1]) / 2
         fill = FACE_FRONT if depth < 0 else FACE_SIDE
-        faces.append((depth, _poly([base[i], base[j], apex], fill, SOLID_SW)))
+        faces.append((depth, _poly([base[i], base[j], apex], fill, SOLID_SW, round_join=True)))
     faces.sort(key=lambda t: t[0], reverse=True)
     parts = (
-        [_poly(base, FACE_TOP, 1.1)]
+        [_poly(base, FACE_TOP, 1.1, round_join=True)]
         + [svg for _, svg in faces]
         + _hidden_lines(view, verts3, faces_idx)
     )
@@ -2620,6 +4155,10 @@ SPHERE_PAD_H = 4.0
 
 
 def _cylinder(spec: Mapping[str, Any]) -> str:
+    """Cylinder. Optional view selects the shared solidRow rendering and its annotations."""
+    if "view" in spec:
+        from elem_solids import render_single
+        return render_single(spec)
     from core.figure_solid import circle3
 
     r = _num(spec["r"], "r", 0.4, 20)
@@ -2647,9 +4186,9 @@ def _cylinder(spec: Mapping[str, Any]) -> str:
     # 옆면은 곧은 사다리꼴이 아니다 — 위·아래 앞쪽 호를 그대로 잇는다.
     # 예전처럼 네 점 사각형으로 덮으면 밑면 타원을 가로지르는 실선이 남는다.
     parts = [
-        _poly(near_top + near_bot, FACE_FRONT, SOLID_SW),
+        _poly(near_top + near_bot, FACE_FRONT, SOLID_SW, round_join=True),
         _polyline(far_bot, sw=1.05, dash=HIDDEN_DASH),
-        _poly(top, FACE_TOP, SOLID_SW),
+        _poly(top, FACE_TOP, SOLID_SW, round_join=True),
     ]
     tl, bl = top[i_l], bot[i_l]
     c_top = view((0.0, 0.0, h))
@@ -2677,6 +4216,10 @@ def _cylinder(spec: Mapping[str, Any]) -> str:
 
 
 def _cone(spec: Mapping[str, Any]) -> str:
+    """Cone. Optional view supports topRadius, removed, sections and selective dimensions."""
+    if "view" in spec:
+        from elem_solids import render_single
+        return render_single(spec)
     from core.figure_solid import circle3
 
     r = _num(spec["r"], "r", 0.4, 20)
@@ -2699,13 +4242,17 @@ def _cone(spec: Mapping[str, Any]) -> str:
     i_left = max(range(n), key=lambda i: polar(ring[i]))
     near, far = _split_ring(ring, i_right, i_left)
     parts = [
-        _poly([apex] + near, FACE_FRONT, SOLID_SW),
+        _poly([apex] + near, FACE_FRONT, SOLID_SW, round_join=True),
         _polyline(far, sw=1.05, dash=HIDDEN_DASH),
     ]
     return _svg(svg_w, svg_h, "".join(parts))
 
 
 def _sphere(spec: Mapping[str, Any]) -> str:
+    """Sphere. Optional view supports sections, center, radius dimensions and a hemisphere."""
+    if "view" in spec:
+        from elem_solids import render_single
+        return render_single(spec)
     r = _num(spec["r"], "r", 0.4, 20)
     # 지름이 곧 `ROUND_UNITS` — 같은 반지름의 원기둥 지름(2r·scale)과 같은 길이다.
     pr = ROUND_UNITS / 2.0
@@ -2734,36 +4281,91 @@ def _sphere(spec: Mapping[str, Any]) -> str:
     return _svg(svg_w, svg_h, "".join(parts))
 
 
+NET_FACES = ("top", "left", "front", "right", "bottom", "back")
+NET_SIDES = ("left", "right", "top", "bottom")
+
+
 def _net_cuboid(spec: Mapping[str, Any]) -> str:
+    """Cuboid net in the cross layout: [top] / [left][front][right] / [bottom] / [back].
+
+    Folds are dashed, the outline solid. A non-cube prints w (back bottom), d (top left) and
+    h (left-side left) in cm. Optional (엔진 4차):
+    faceLabels {top,left,front,right,bottom,back: text} — a name inside each face.
+    marks [{face, side:"left"|"right"|"top"|"bottom", label, place?}] — print exactly these edge labels
+      instead of the three defaults: outside (default) is a short straight dimension line with arrowheads
+      and extension lines; place "inside" puts only the label inside the face next to that edge. Labels
+      are plain text ("□ cm"); overlapping labels are refused.
+    cells [[col,row,label?]…] with w = d = h — equal squares on a grid instead (1–12 squares, edge-
+      connected, (1,1) is top left); cellSize 20–60 (default 40).
+    """
+    if "cells" in spec:
+        return _net_cells(spec)
+    for key in ("cellSize",):
+        if key in spec:
+            raise ValueError("cellSize 는 cells 와 함께 쓰십시오")
     w = _num(spec["w"], "w", 0.5, 20)
     d = _num(spec["d"], "d", 0.5, 20)
-    h = _num(spec["h"], "h", 0.5, 20)
+    h = _num(spec["h"], "h", 0.5, 40)
     extra_l, extra_t, extra_r, extra_b = 32.0, 16.0, 16.0, 32.0
     span_w = d + w + d
     span_h = d + h + d + h
     u = min(22.0, (208.0 - extra_l - extra_r) / span_w, (200.0 - extra_t - extra_b) / span_h)
+    if "faceLabels" in spec or "marks" in spec:
+        # 면 이름 · 고른 변 라벨이 들어가는 배치는 크게 — 208×200 에서는 2 cm 면이 17단위라
+        # 이름이 겨우 들고 두 변 라벨이 한 모퉁이에 몰렸다(초5 2-5-6). medium 340 폭 안.
+        u = min(30.0, (300.0 - extra_l - extra_r) / span_w, (330.0 - extra_t - extra_b) / span_h)
     ww, dd, hh = w * u, d * u, h * u
     #     [top]
     # [L][front][R]
     #     [bot]
     #     [back]
     ox, oy = extra_l + dd, extra_t
+    rects = {
+        "top": (ox, oy, ww, dd), "left": (ox - dd, oy + dd, dd, hh), "front": (ox, oy + dd, ww, hh),
+        "right": (ox + ww, oy + dd, dd, hh), "bottom": (ox, oy + dd + hh, ww, dd),
+        "back": (ox, oy + dd + hh + dd, ww, hh),
+    }
     # 여섯 면이 맞닿는 다섯 변이 **접는 선**이다(면 6장 - 1). 어느 변인지는
     # `_net_body` 가 공유 여부로 정한다 — 좌표로 짚으면 w·d·h 가 바뀔 때 어긋난다.
+    # 면 이름 · 고른 변 라벨이 있는 전개도는 «마주 보는 면 찾기»의 그림이다 — 크기별 짝 색이
+    # 그 답(가–마 · 나–라 · 다–바)을 보였다(초5 2-5-6). 그때는 모든 면을 한 색으로.
+    one = FACE_TOP if ("faceLabels" in spec or "marks" in spec) else None
     parts = [
         _net_body(
             [
                 (_rect_ring(ox, oy, ww, dd), FACE_TOP),
-                (_rect_ring(ox - dd, oy + dd, dd, hh), FACE_SIDE),
-                (_rect_ring(ox, oy + dd, ww, hh), FACE_FRONT),
-                (_rect_ring(ox + ww, oy + dd, dd, hh), FACE_SIDE),
+                (_rect_ring(ox - dd, oy + dd, dd, hh), one or FACE_SIDE),
+                (_rect_ring(ox, oy + dd, ww, hh), one or FACE_FRONT),
+                (_rect_ring(ox + ww, oy + dd, dd, hh), one or FACE_SIDE),
                 (_rect_ring(ox, oy + dd + hh, ww, dd), FACE_TOP),
-                (_rect_ring(ox, oy + dd + hh + dd, ww, hh), FACE_FRONT),
+                (_rect_ring(ox, oy + dd + hh + dd, ww, hh), one or FACE_FRONT),
             ]
         )
     ]
+    labels = spec.get("faceLabels", {})
+    if not isinstance(labels, Mapping) or set(labels) - set(NET_FACES) or not all(map(_vessel_label, labels.values())):
+        raise ValueError("faceLabels 에 top·left·front·right·bottom·back 면 안에 쓸 한 줄 글을 넣으십시오")
+    for face, text in labels.items():
+        x, y, fw, fh = rects[face]
+        parts.append(_text(x + fw / 2, y + fh / 2, text, size=13, weight="400"))
+    marks = spec.get("marks")
+    if marks is not None:
+        if not isinstance(marks, list) or not 0 <= len(marks) <= 8:
+            raise ValueError("marks 에 변 라벨 0~8개를 배열로 넣으십시오")
+        placed: list[tuple[float, float, float, float]] = []
+        for i, mark in enumerate(marks):
+            if (not isinstance(mark, Mapping) or not {"face", "side", "label"} <= set(mark) <= {"face", "side", "label", "place"}
+                    or mark["face"] not in NET_FACES or mark["side"] not in NET_SIDES
+                    or mark.get("place", "outside") not in ("outside", "inside")
+                    or not _vessel_label(mark["label"])):
+                raise ValueError(f"marks[{i}] 는 {{face, side: left|right|top|bottom, label, place?: outside|inside}} 이어야 합니다")
+            svg, box = _net_mark(rects[mark["face"]], mark["side"], mark["label"], mark.get("place", "outside"))
+            if any(box[0] < q[2] and q[0] < box[2] and box[1] < q[3] and q[1] < box[3] for q in placed):
+                raise ValueError(f'marks[{i}] 라벨이 앞 라벨과 겹칩니다. 한쪽을 place:"inside"(면 안, 변 바로 곁)로 두십시오')
+            placed.append(box)
+            parts.append(svg)
     # 면 안 곱셈(7×4)은 치수가 아니다. 직육면체만 변 밖에 cm.
-    if not (w == d == h):
+    elif not (w == d == h):
         back_y = oy + dd + hh + dd + hh
         parts.append(_length_mark(ox, back_y, ox + ww, back_y, f"{_n(w)} cm", off=12, fs=11))
         parts.append(_length_mark(ox, oy, ox, oy + dd, f"{_n(d)} cm", off=12, fs=11))
@@ -2774,6 +4376,77 @@ def _net_cuboid(spec: Mapping[str, Any]) -> str:
     height = extra_t + dd + hh + dd + hh + extra_b
     return _svg(width, height, "".join(parts))
 
+
+
+
+def _net_mark(rect, side: str, label: str, place: str):
+    """전개도 한 변의 라벨 — 바깥은 곧은 양끝 화살표 치수선(엔진 에셋의 `_dim_arrow`), 안은 라벨만.
+
+    큰 호(`measured`)는 짧은 면의 두 변 라벨이 한 모퉁이에서 엇갈려 어느 변 것인지 안 읽혔다(초5 2-5-6).
+    돌려주는 상자는 라벨 글자의 자리 — 겹침 검사에 쓴다.
+    """
+    x, y, fw, fh = rect
+    half = _label_w_max(label, 11) / 2
+    a, b, normal = {
+        "left": ((x, y), (x, y + fh), (-1, 0)), "right": ((x + fw, y), (x + fw, y + fh), (1, 0)),
+        "top": ((x, y), (x + fw, y), (0, -1)), "bottom": ((x, y + fh), (x + fw, y + fh), (0, 1)),
+    }[side]
+    mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+    vertical = side in ("left", "right")
+    if place == "inside":
+        nx, ny = -normal[0], -normal[1]
+        if vertical:
+            tx, ty = mx + nx * (half + 4), my
+        else:
+            tx, ty = mx, my + ny * 10
+        return (_text(tx, ty, label, size=11, weight="400"),
+                (tx - half - 1, ty - 7, tx + half + 1, ty + 7))
+    return _straight_dim(a, b, normal, label, fs=11)
+
+
+def _net_cells(spec: Mapping[str, Any]) -> str:
+    w = _num(spec["w"], "w", 0.5, 20)
+    if not (w == spec["d"] == spec["h"]):
+        raise ValueError("cells 는 정육면체(w = d = h)의 전개도에만 씁니다")
+    for key in ("faceLabels", "marks"):
+        if key in spec:
+            raise ValueError(f"cells 를 쓰면 {key} 대신 칸마다 라벨을 넣으십시오")
+    size = _num(spec.get("cellSize", 40), "cellSize", 20, 60)
+    raw = spec["cells"]
+    if not isinstance(raw, list) or not 1 <= len(raw) <= 12:
+        raise ValueError("cells 에 [열, 행, 라벨?] 1~12개를 배열로 넣으십시오")
+    cells: dict[tuple[int, int], str | None] = {}
+    for i, item in enumerate(raw):
+        if not isinstance(item, list) or len(item) not in (2, 3):
+            raise ValueError(f"cells[{i}] 는 [열, 행] 또는 [열, 행, 라벨] 이어야 합니다")
+        col, row = _int(item[0], f"cells[{i}] 열", 1, 12), _int(item[1], f"cells[{i}] 행", 1, 12)
+        label = item[2] if len(item) == 3 else None
+        if label is not None and not _vessel_label(label):
+            raise ValueError(f"cells[{i}] 의 라벨은 한 줄 글이어야 합니다")
+        if (col, row) in cells:
+            raise ValueError(f"cells[{i}]: ({col}, {row}) 칸이 두 번 나옵니다")
+        cells[col, row] = label
+    seen, stack = set(), [next(iter(cells))]
+    while stack:
+        c = stack.pop()
+        if c in seen:
+            continue
+        seen.add(c)
+        stack += [n for n in ((c[0] + 1, c[1]), (c[0] - 1, c[1]), (c[0], c[1] + 1), (c[0], c[1] - 1)) if n in cells]
+    if len(seen) != len(cells):
+        raise ValueError("cells 의 칸이 변으로 모두 이어져야 합니다")
+    pad = 10.0
+    c0, r0 = min(c for c, _ in cells), min(r for _, r in cells)
+    def origin(c: int, r: int) -> tuple[float, float]:
+        return pad + (c - c0) * size, pad + (r - r0) * size
+    parts = [_net_body([(_rect_ring(*origin(c, r), size, size), FACE_TOP) for c, r in cells], start_mid=True)]
+    for (c, r), label in cells.items():
+        if label:
+            x, y = origin(c, r)
+            parts.append(_text(x + size / 2, y + size / 2, label, size=14, weight="400"))
+    cols = max(c for c, _ in cells) - c0 + 1
+    rows = max(r for _, r in cells) - r0 + 1
+    return _svg(cols * size + pad * 2, rows * size + pad * 2, "".join(parts))
 
 # 원기둥 전개도: 원은 옆면 직사각형의 긴 변(둘레)에만 접한다.
 # 짧은 변(높이)에 붙이면 접을 수 없는 그림이 된다. t 는 긴 변 위 접점 비율.
@@ -2787,22 +4460,24 @@ _NET_CYL_LAYOUTS: dict[str, tuple[tuple[str, float], tuple[str, float]]] = {
 }
 
 
+def _net_cylinder_circles(rw, rh, cr, name):
+    if name not in _NET_CYL_LAYOUTS:
+        raise ValueError(f"layout 은 {', '.join(_NET_CYL_LAYOUTS)} 중 하나여야 합니다")
+    return [(t * rw, -cr if side == "top" else rh + cr) for side, t in _NET_CYL_LAYOUTS[name]]
+
+
 def _net_cylinder(spec: Mapping[str, Any]) -> str:
+    """Cylinder net. Optional view controls center points, radii, dimensions and face fills."""
+    if "view" in spec:
+        from elem_solids import render_single
+        return render_single(spec)
     r = _num(spec["r"], "r", 0.4, 20)
     h = _num(spec["h"], "h", 0.4, 30)
     pi = _num(spec.get("pi", 3), "pi", 3, 3.15)
-    raw = spec.get("layout", "opp")
-    name = str(raw)
-    if name not in _NET_CYL_LAYOUTS:
-        raise ValueError(f"layout 은 {', '.join(_NET_CYL_LAYOUTS)} 중 하나여야 합니다")
     circ = 2 * r * pi
     u = ROUND_UNITS / max(circ, h, r * 2)
     rw, rh, cr = circ * u, h * u, r * u
-    circles: list[tuple[float, float]] = []
-    for side, t in _NET_CYL_LAYOUTS[name]:
-        cx = t * rw
-        cy = -cr if side == "top" else rh + cr
-        circles.append((cx, cy))
+    circles = _net_cylinder_circles(rw, rh, cr, str(spec.get("layout", "opp")))
     pad = 8.0
     xs = [0.0, rw] + [c[0] - cr for c in circles] + [c[0] + cr for c in circles]
     ys = [0.0, rh] + [c[1] - cr for c in circles] + [c[1] + cr for c in circles]
@@ -2872,9 +4547,7 @@ def _nc_arc_d(cx: float, cy: float, rad: float, a0: float, a1: float) -> str:
     return f"A {_n(rad)} {_n(rad)} 0 {large} 1 {_n(cx + x1)} {_n(cy + y1)}"
 
 
-def _net_cone(spec: Mapping[str, Any]) -> str:
-    r = _num(spec["r"], "r", 0.5, 20)
-    l = _num(spec["l"], "l", 0.5, 40)
+def _net_cone_angle(r, l):
     if l <= r:
         raise ValueError(
             f"모선 {_n(l)} 이 밑면 반지름 {_n(r)} 이하입니다 — 원뿔이 아닙니다 (l > r 이어야 합니다)"
@@ -2890,7 +4563,20 @@ def _net_cone(spec: Mapping[str, Any]) -> str:
         raise ValueError(
             f"중심각 {deg:.0f}° 는 {NC_DEG_MIN:.0f}~{NC_DEG_MAX:.0f}° 밖입니다 — 부채꼴로 안 읽힙니다"
         )
+    return deg
 
+
+def _net_cone(spec: Mapping[str, Any]) -> str:
+    """Cone net. arcEmphasis thickens the circular edge. Optional view controls faces and centers."""
+    if "view" in spec:
+        from elem_solids import render_single
+        return render_single(spec)
+    r = _num(spec["r"], "r", 0.5, 20)
+    l = _num(spec["l"], "l", 0.5, 40)
+    deg = _net_cone_angle(r, l)
+    emphasized = spec.get("arcEmphasis", False)
+    if not isinstance(emphasized, bool):
+        raise ValueError("arcEmphasis must be true or false.")
     raw = spec.get("labels", ["slant", "angle"])
     if not isinstance(raw, list) or any(v not in NC_LABELS for v in raw):
         raise ValueError(f"labels 는 {', '.join(NC_LABELS)} 중에서 고른 배열이어야 합니다")
@@ -2929,6 +4615,9 @@ def _net_cone(spec: Mapping[str, Any]) -> str:
         f'<circle cx="{_n(ox)}" cy="{_n(oy + base_cy * u)}" r="{_n(r * u)}" '
         f'fill="{FACE_TOP}" stroke="{INK}" stroke-width="{_n(SOLID_SW)}"/>',
     ]
+    if emphasized:
+        parts.append(f'<path d="M {_n(px0)} {_n(py0)} {_nc_arc_d(ox, oy, l * u, a0, a1)}" '
+                     f'fill="none" stroke="{INK}" stroke-width="3"/>')
     if "slant" in labels:
         # 모선은 **왼쪽** 직선 변에 적는다(0887 과 같은 자리).
         parts.append(_length_mark(px0, py0, ox, oy, f"{_n(l)} cm", off=12, fs=NC_LABEL_FS))
@@ -3381,8 +5070,8 @@ def _chain_segs(view, chains) -> list:
     return out
 
 
-def _cuboid_dim_parts(view, w: float, d: float, h: float, edges3,
-                      avoid=None) -> list[str]:
+def _cuboid_dim_parts(view, w: float, d: float, h: float, edges3, avoid=None, *,
+                      unit="cm", dimensions=("w", "h", "d")) -> list[str]:
     """직육면체 계열 바깥 치수 세 개 — `_cuboid` 와 같은 자리·같은 `measured()` 한 벌.
 
     edges3 는 (w모서리, h모서리, d모서리) 의 3D 끝점 쌍 — 컷이 그 모서리를 끊었으면
@@ -3390,7 +5079,10 @@ def _cuboid_dim_parts(view, w: float, d: float, h: float, edges3,
     """
     inside = view((w / 2, d / 2, h / 2))
     parts: list[str] = []
-    for (a3, b3), label in zip(edges3, (f"{_n(w)} cm", f"{_n(h)} cm", f"{_n(d)} cm")):
+    for key, value, (a3, b3) in zip(("w", "h", "d"), (w, h, d), edges3):
+        if key not in dimensions:
+            continue
+        label = f"{_n(value)} {unit}".rstrip()
         a, b = view(a3), view(b3)
         span = math.hypot(b[0] - a[0], b[1] - a[1])
         off = _outward_off(a, b, inside, DIM_OFF if span >= 28 else DIM_OFF + 6)
@@ -3848,6 +5540,10 @@ def _rev_arc(cx_cm: float, cy_cm: float, r_cm: float, a0: float, a1: float, n: i
 
 
 def _revolve_plan(spec: Mapping[str, Any]) -> str:
+    """Plan of revolution. Optional view pairs a single profile with its resulting solid."""
+    if "view" in spec:
+        from elem_solids import render_single
+        return render_single(spec)
     pieces = spec["pieces"]
     if not isinstance(pieces, list) or not 1 <= len(pieces) <= 3:
         raise ValueError("pieces 는 1~3개여야 합니다")
@@ -4861,7 +6557,25 @@ def _curve_graph(spec: Mapping[str, Any]) -> str:
     return _cp_svg(pl, parts)
 
 
+def _solid_row(spec: Mapping[str, Any]) -> str:
+    """Shared-scale composition of 1–4 panels, each {title?,items:[{kind,...}]}.
+
+    Use cylinder, cone, sphere, cuboid, netCylinder, netCone, revolvePlan or circleRow in items.
+    A panel may overlay a sphere and a transparent cylinder with matching dimensions.
+    Sections, fills and selected dimensions belong to each item. heightGuides links the
+    centers of the top and bottom levels for equal-height solids. align is floor (default)
+    or center, equalPanels spaces panel axes evenly, and maxWidth is 240–480.
+    circleRow takes {kind:"circleRow",r,gap,fill,coverage}, with 1–6 coverage entries
+    "nearFull", "half" or "empty". r and gap share the solids' scale. Filled circles use
+    rounded pieces with narrow gaps. fill can be blue, yellow, gray or orange.
+    See the figure-engine guide for the options accepted by each solid type.
+    """
+    from elem_solids import render_row
+    return render_row(spec)
+
+
 ADV_FIELDS: dict[str, frozenset[str]] = {
+    "solidRow": frozenset({"panels"}),
     "fracBars": frozenset({"cols", "rows", "filled"}),
     "groupDots": frozenset({"groups", "each"}),
     "barChart": frozenset({"values"}),
@@ -4875,6 +6589,8 @@ ADV_FIELDS: dict[str, frozenset[str]] = {
     "symmetry": frozenset({"axis"}),
     "stackCubes": frozenset({"voxels"}),
     "cuboid": frozenset({"w", "d", "h"}),
+    "cuboidPair": frozenset({"items"}),
+    "cuboidSurfacePath": frozenset({"w", "d", "h", "path"}),
     "prism": frozenset({"sides", "h"}),
     "pyramid": frozenset({"sides", "h"}),
     "cylinder": frozenset({"r", "h"}),
@@ -4897,34 +6613,60 @@ ADV_FIELDS: dict[str, frozenset[str]] = {
     "histogram": frozenset({"classes", "values"}),
     "freqPolygon": frozenset({"classes", "values"}),
     # 중3 통계 (물결 6E, RPM 3-2 산포도·상자그림과 산점도) — 위 절 참조.
+    "dotPlot": frozenset({"rows", "axisMin", "axisMax", "axisStep"}),
     "boxPlot": frozenset({"values", "axisMin", "axisMax", "axisStep"}),
     "scatterPlot": frozenset({"points", "xMin", "xMax", "xStep", "yMin", "yMax", "yStep"}),
 }
 ADV_OPTIONAL: dict[str, frozenset[str]] = {
-    "cuboid": frozenset({"showDimensions"}),
-    "fracBars": frozenset({"fill"}),
+    # `title` — 짝 공통 제목(엔진 5차 (M), 2026-12-09).
+    "chartPair": frozenset({"title"}),
+    # 교과서 꼴 각도기 — 엔진 5차 (D) 2026-12-09(초4 1-2-2).
+    "protractor": frozenset({"scales", "base", "extend", "labels", "width"}),
+    # faceLabels · marks · cells · cellSize — 엔진 4차(초5 2-5 전개도).
+    "netCuboid": frozenset({"faceLabels", "marks", "cells", "cellSize"}),
+    # depthScale · vertexLabels · shadeFaces · faceLabels · rightAngle — 엔진 4차(2026-12-09, 초5 2-5).
+    "cuboid": frozenset({"showDimensions", "depthScale", "vertexLabels", "shadeFaces", "faceLabels", "rightAngle",
+                         # 엔진 6차 덤 B — 치수 하나만(2026-12-09, 초5 2-5-2 f2).
+                         "dimensions"}),
+    # 엔진 6차 덤 B — 치수에 단위 · 중간 폭 340(2026-12-09, 초5 2-5-2 f1).
+    "cuboidPair": frozenset({"unit", "width"}),
+    "cuboidSurfacePath": frozenset({"dimensions", "vertexLabels"}),
+    # `boxWidth`·`boxHeight`·`split`·`labels` — 엔진 2차(2026-12-09, 초6 1-1-2 f2 «3/5 ÷ 2»).
+    # `cell` · `ranges` · `hatch` · `caption` · `brace` · `legend` · `beside` — 엔진 5차 (M) 맞닿은 모눈.
+    "fracBars": frozenset({"fill", "boxWidth", "boxHeight", "split", "labels",
+                           "cell", "ranges", "hatch", "caption", "brace", "legend", "beside"}),
     # `yStep` — 「눈금 한 칸은 몇」 발문이 말하는 걸음. 있으면 **그대로 긋는다** (D-70).
     # `orient` — "vertical"(기본) / "horizontal". 값 축을 어느 화면 축에 눕히는가만 바꾼다.
-    "barChart": frozenset({"yMax", "yStep", "yLabel", "xLabel", "orient", "title"}),
+    # `gridStep` · `tickLabels` · `valueLabels` · `guide` · `blankBox` · `width` · `cellHeight` —
+    # 엔진 5차 (I) 교과서 꼴 막대그래프(2026-12-09, 초4 1-5 · 초5 2-6). 하나라도 있으면 `_bar_chart_book`.
+    "barChart": frozenset({"yMax", "yStep", "yLabel", "xLabel", "orient", "title",
+                           "gridStep", "tickLabels", "valueLabels", "guide", "blankBox", "width", "cellHeight"}),
     "lineChart": frozenset({"yMax", "yStep", "yLabel", "title"}),
-    "stripChart": frozenset(),
-    "pieChart": frozenset(),
-    "pictograph": frozenset({"hideUnit"}),
+    # 엔진 5차 (M) 교과서 꼴 띠 · 원그래프(2026-12-09, 초6 1-5) — 있으면 `_strip_chart_book` · `_pie_chart_book`.
+    "stripChart": frozenset({"scale", "title", "width", "label", "also"}),
+    "pieChart": frozenset({"scale", "tickLabels", "title", "center", "width"}),
+    # 교과서 꼴(엔진 5차 2026-12-09, 초3 2-6) — icon 이 있으면 PICTO_BOOK_KEYS 로 그린다.
+    "pictograph": frozenset({"hideUnit"}) | PICTO_BOOK_KEYS,
     "rotateFlip": frozenset({"n", "showAfter"}),
     "symmetry": frozenset({"n", "cells", "motif"}),
-    "stackCubes": frozenset({"views"}),
-    "netCylinder": frozenset({"pi", "layout"}),
+    # `panels` · `width` — 엔진 5차 교과서 꼴 판(2026-12-09, 초6 2-3 gen/stack_2_3.py 를 엔진으로).
+    "stackCubes": frozenset({"views", "panels", "width", "floor"}),
+    # connector — 칸 사이 화살표(엔진 5차 2026-12-09, 초6 2-6-2)
+    "solidRow": frozenset({"heightGuides", "maxWidth", "align", "equalPanels", "connector"}),
+    "netCylinder": frozenset({"pi", "layout", "view"}),
     "areaPoly": frozenset({"top", "d2"}),
-    "cylinder": frozenset(),
+    "cylinder": frozenset({"view"}),
+    "cone": frozenset({"view"}),
+    "sphere": frozenset({"view"}),
     "prism": frozenset({"net"}),
-    "revolvePlan": frozenset({"gap"}),
+    "revolvePlan": frozenset({"gap", "view"}),
     "linearGraph": frozenset({"marks", "grid"}),
     # `lines` — 곡선과 겹쳐 그리는 직선(정비례·교점 유형). `linearGraph` 와 같은 문법이다.
     # `marks`·`grid` 도 같다 — 좌표평면 규칙은 **한 벌**이다.
     "curveGraph": frozenset({"lines", "marks", "grid"}),
     # `labels` — 무엇을 적을지. "slant"·"angle"·"radius" 의 부분집합이고 값은 **엔진이 쓴다**
     # (스펙이 글자를 실어 나르면 그림이 r·l 과 다른 말을 할 수 있다). 기본은 슬랜트+중심각.
-    "netCone": frozenset({"labels"}),
+    "netCone": frozenset({"labels", "arcEmphasis", "view"}),
     # `total` — 도수의 총합. 합과 다르면 **던진다**(그림이 곧 검산).
     # `hidden` — 찢어져 안 보이는 계급 번호. 쓰면 `total` 이 **있어야 한다**.
     # `series2`·`label` — 두 집단 비교. 둘 다 이름이 있어야 한다.
@@ -4935,12 +6677,12 @@ ADV_OPTIONAL: dict[str, frozenset[str]] = {
     "freqPolygon": frozenset(
         {"yMax", "yStep", "yLabel", "xLabel", "title", "total", "bars", "series2", "label"}
     ),
-    # `series2`·`label` — 상자그림 두 개를 겹쳐 그려 두 자료를 비교한다(유형05).
-    # 둘 다 이름이 있어야 한다(histogram 의 같은 규칙과 무늬가 같다).
-    "boxPlot": frozenset({"series2", "label", "xLabel"}),
+    "dotPlot": frozenset({"axisLabelStep"}),
+    "boxPlot": frozenset({"series2", "label", "xLabel", "axisLabelStep", "xLabelPosition", "maxWidth"}),
     "scatterPlot": frozenset({"xLabel", "yLabel", "title"}),
 }
 ADV_RENDER = {
+    "solidRow": _solid_row,
     "fracBars": _frac_bars,
     "groupDots": _group_dots,
     "barChart": _bar_chart,
@@ -4954,6 +6696,8 @@ ADV_RENDER = {
     "symmetry": _symmetry,
     "stackCubes": _stack_cubes,
     "cuboid": _cuboid,
+    "cuboidPair": _cuboid_pair,
+    "cuboidSurfacePath": _cuboid_surface_path,
     "prism": _prism,
     "pyramid": _pyramid,
     "cylinder": _cylinder,
@@ -4970,6 +6714,7 @@ ADV_RENDER = {
     "netCone": _net_cone,
     "histogram": _histogram,
     "freqPolygon": _freq_polygon,
+    "dotPlot": _dot_plot,
     "boxPlot": _box_plot,
     "scatterPlot": _scatter_plot,
 }

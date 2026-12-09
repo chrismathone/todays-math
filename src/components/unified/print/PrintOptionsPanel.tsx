@@ -35,6 +35,8 @@ export interface PrintOptionsSlots {
 
 export function PrintOptionsPanel({
   answersOnly = false,
+  noAnswerKey = false,
+  englishTextFlow = false,
   groupedArithmetic = false,
   title,
   setTitle,
@@ -50,6 +52,13 @@ export function PrintOptionsPanel({
    */
   slots?: PrintOptionsSlots;
   answersOnly?: boolean;
+  /** 정답이 없는 지면(오늘 영어 «문제 추출») — «정답 · 해설» 칸을 세우지 않는다. */
+  noAnswerKey?: boolean;
+  /**
+   * 영어 글 모드 문항이 있는 시험지 — «문제 이어 싣기» 칸을 «문제 배치» 에 세운다(2026-12-08).
+   * 영어는 지문이 단 · 쪽을 이어도 자연스러워 글줄 경계에서 잘라 잇는다. 수학 시험지에는 보이지 않는다.
+   */
+  englishTextFlow?: boolean;
   groupedArithmetic?: boolean;
   title: string;
   setTitle: (title: string) => void;
@@ -123,25 +132,35 @@ export function PrintOptionsPanel({
       | "showDifficulty"
       | "hideScores"
       | "columnDivider"
+      | "englishFlow"
       | "showAnswers"
       | "quickAnswerOnly",
     label: string,
-  ) => (
-    <label className={s.checkField} key={key}>
-      <input
-        type="checkbox"
-        checked={options[key]}
-        disabled={key === "showDate" && !printedFields.includes("examDate")}
-        aria-describedby={
-          key === "showDate" && !printedFields.includes("examDate")
-            ? `${fieldId}-date-note`
-            : undefined
-        }
-        onChange={(e) => onOptions({ [key]: e.target.checked })}
-      />
-      {label}
-    </label>
-  );
+  ) => {
+    // 칸이 없는 옛 저장본의 «문제 이어 싣기»는 켜짐이다. 문항 수 지정 배치는 문항을 통째로 균등 분배하므로 이어 싣지 않는다.
+    const flowOff = key === "englishFlow" && options.layoutMode === "count";
+    const dateOff = key === "showDate" && !printedFields.includes("examDate");
+    return (
+      <label className={s.checkField} key={key}>
+        <input
+          type="checkbox"
+          checked={
+            key === "englishFlow" ? options.englishFlow !== false : options[key]
+          }
+          disabled={dateOff || flowOff}
+          aria-describedby={
+            dateOff
+              ? `${fieldId}-date-note`
+              : flowOff
+                ? `${fieldId}-flow-note`
+                : undefined
+          }
+          onChange={(e) => onOptions({ [key]: e.target.checked })}
+        />
+        {label}
+      </label>
+    );
+  };
   return (
     <div
       className={`${s.settingsFields} ${panel.fields}`}
@@ -249,9 +268,7 @@ export function PrintOptionsPanel({
             </button>
           ))}
         </div>
-        {options.columns === 2 ? (
-          toggle("columnDivider", "단 사이 구분선")
-        ) : (
+        {options.columns === 1 && (
           <label className={s.field}>
             오른쪽 풀이 공간
             <select
@@ -269,6 +286,18 @@ export function PrintOptionsPanel({
               <option value="chalkboard">칠판</option>
             </select>
           </label>
+        )}
+        {(options.columns === 2 || englishTextFlow) && (
+          // 단 사이 구분선 오른쪽에 «문제 이어 싣기» — 폭이 모자라면 아래 줄로 내려간다.
+          <div className={panel.checkRow}>
+            {options.columns === 2 && toggle("columnDivider", "단 사이 구분선")}
+            {englishTextFlow && toggle("englishFlow", "문제 이어 싣기")}
+          </div>
+        )}
+        {englishTextFlow && options.layoutMode === "count" && (
+          <p className={s.subtle} id={`${fieldId}-flow-note`}>
+            문항 수 지정에서는 문항을 이어 싣지 않습니다.
+          </p>
         )}
       </fieldset>
       <label className={s.field}>
@@ -383,16 +412,18 @@ export function PrintOptionsPanel({
           <p className={s.subtle}>이미지에 포함된 배점은 그대로 남습니다.</p>
         )}
       </fieldset>
-      <fieldset className={s.optionGroup}>
-        <legend>{answersOnly ? "정답지" : "정답 · 해설"}</legend>
-        {toggle(
-          "showAnswers",
-          answersOnly ? "정답지 포함" : "정답 · 해설지 포함",
-        )}
-        {options.showAnswers &&
-          !answersOnly &&
-          toggle("quickAnswerOnly", "빠른 정답만 (해설 생략)")}
-      </fieldset>
+      {!noAnswerKey && (
+        <fieldset className={s.optionGroup}>
+          <legend>{answersOnly ? "정답지" : "정답 · 해설"}</legend>
+          {toggle(
+            "showAnswers",
+            answersOnly ? "정답지 포함" : "정답 · 해설지 포함",
+          )}
+          {options.showAnswers &&
+            !answersOnly &&
+            toggle("quickAnswerOnly", "빠른 정답만 (해설 생략)")}
+        </fieldset>
+      )}
       <button
         className={s.secondaryButton}
         onClick={() => onOptions({ ...DEFAULT_PRINT_OPTIONS })}

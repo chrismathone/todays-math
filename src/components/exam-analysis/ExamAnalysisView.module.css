@@ -1,0 +1,182 @@
+/* 기출분석 — 시안 `/dev/exam-analysis-hifi/ExamAnalysisHifi.module.css` 에서 실제 화면이 쓰는 규칙만 옮겼다.
+   색은 globals.css 의 --learn-* 만 쓴다(DESIGN.md §2.1). 머리 · 탭 · 거르기 줄 · 표 틀은 작업실 부품 그대로. */
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.backIcon {
+  display: inline-flex;
+  transform: rotate(180deg);
+}
+
+/* 작업 면 */
+.panel {
+  min-width: 0;
+  border: 1px solid var(--learn-track);
+  border-radius: 12px;
+  background: var(--learn-surface);
+}
+
+/* 쪽 넘김 */
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  color: var(--learn-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.pager > span:last-child {
+  display: flex;
+  gap: 6px;
+}
+.pageButton {
+  width: 44px;
+  padding: 0;
+}
+
+/* 상태 — 성적표 화면의 배지와 같은 값 */
+.badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--learn-neutral);
+  color: var(--learn-muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge[data-tone="ok"] {
+  background: var(--learn-done-bg);
+  color: var(--learn-done);
+}
+.badge[data-tone="run"] {
+  background: var(--learn-soft);
+  color: var(--learn-accent);
+}
+.badge[data-tone="warn"] {
+  background: var(--learn-warning-bg);
+  color: var(--learn-warning);
+}
+.badge[data-tone="err"] {
+  background: var(--learn-danger-bg);
+  color: var(--learn-danger);
+}
+
+/* 탭 — 수업 관리 탭을 그대로 쓰고 아래 여백만 */
+.subtabs[role="tablist"] {
+  margin: 0;
+}
+/* 오늘 영어 «기출분석»(2026-12-08) — 탭 줄 모양은 수업 관리(TeachingView .tabs)의 것인데 그 파랑은 글자로 적혀 있다.
+   영어 틀 안에서만 강조색 변수로 덮는다(수학 화면의 탭 색은 그대로). */
+:global([data-product="english"]) .subtabs button[aria-selected="true"],
+:global([data-product="english"]) .subtabs button:hover {
+  color: var(--learn-accent);
+}
+:global([data-product="english"]) .subtabs button[aria-selected="true"]::after {
+  background: var(--learn-accent);
+}
+.tabCount {
+  margin-left: 6px;
+  color: var(--learn-muted);
+}
+
+/* AI 코멘트 */
+.comments {
+  display: grid;
+  margin: 0;
+  padding: 4px 20px;
+  list-style: none;
+}
+.comments li {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--learn-track);
+  line-height: 1.65;
+  word-break: keep-all;
+}
+.comments li:last-child {
+  border-bottom: 0;
+}
+.comments small {
+  display: block;
+  color: var(--learn-muted);
+  font-size: 12px;
+}
+
+/* ── 목록 표의 기출분석 칸 — 표 틀은 «내 시험지»(PrivateLibrary .table) ── */
+.statusCell {
+  width: 100px;
+}
+.ownerCell {
+  width: 96px;
+}
+.openCell {
+  width: 160px;
+  text-align: right;
+}
+/* [열기] + 휴지통(«내 시험지» 행의 지우기 단추 — PrivateLibrary .actions) */
+.rowActions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+/* 거른 결과가 없을 때 · 아직 연 화면이 아닐 때 */
+.empty {
+  margin: 0;
+  padding: 32px 16px;
+  color: var(--learn-muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+/* ── 시안에 없던 자리 — mathlab 화면에서 옮긴 것(원장님 확인 대기) ── */
+
+/* 지점이 없는 계정: [시험지 올리기] 자리에 까닭 한 줄(누를 수 있는데 막히는 단추를 두지 않는다).
+   넓으면 한 줄, 좁으면 줄바꿈(D-07 합의 2026-12-07 — --learn-muted 는 흰 면 5.37:1 · 작업실 배경 4.96:1) */
+.uploadNote {
+  margin: 0;
+  color: var(--learn-muted);
+  font-size: 13px;
+  word-break: keep-all;
+}
+
+/* 알림 띠 — 모양 하나(여백 · 8px 모서리), 색 두 갈래(D-07 합의 2026-12-07).
+   실패는 위험색(role="alert"), 이전 판 · 문항 누락 · 배점 불일치 · 배점 인식 불안정 권유는 주의색(role="status"). */
+.alert {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--learn-track);
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+.alert[data-tone="danger"] {
+  background: var(--learn-danger-bg);
+  color: var(--learn-danger);
+}
+.alert[data-tone="warning"] {
+  background: var(--learn-warning-bg);
+  color: var(--learn-warning);
+}
+.alert strong {
+  font-size: 13px;
+}
+.alert > button {
+  align-self: flex-start;
+}

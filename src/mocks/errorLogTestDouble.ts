@@ -146,6 +146,16 @@ export const errorLogModels = {
       return { count: gone.length };
     },
   },
+  errorLogImage: {
+    async deleteMany({ where }: { where?: { errorLog?: Where } } = {}) {
+      const owners = new Set(
+        rows.filter((row) => matches(row, where?.errorLog)).map((r) => r.id),
+      );
+      const before = images.length;
+      images = images.filter((image) => !owners.has(image.errorLogId));
+      return { count: before - images.length };
+    },
+  },
   /** 시험용 — 줄을 직접 들여다본다(시각 옮기기 등). */
   __errorLogRows: () => rows,
   __errorLogImageRows: () => images,

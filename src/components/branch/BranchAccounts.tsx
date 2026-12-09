@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { StudentEntity } from "@/contracts/class.contract";
+import { STUDENT_DEFAULT_PASSWORD } from "@/contracts/studentAccount.contract";
 import BulkStudentAccountButton from "@/components/class/BulkStudentAccountButton";
 import s from "./BranchAccounts.module.css";
 
@@ -404,8 +405,9 @@ export default function BranchAccounts({
               </form>
             )}
             <p className="mt-2 text-xs text-slate-500">
-              로그인 아이디는 학생 이름, 초기 비밀번호는 등록된 전화번호 끝
-              4자리입니다.
+              로그인 아이디는 학생 이름, 초기 비밀번호는{" "}
+              {STUDENT_DEFAULT_PASSWORD}입니다. 첫 로그인에서 숫자 4자리로
+              바꿉니다.
             </p>
             {studentIssued && (
               <div

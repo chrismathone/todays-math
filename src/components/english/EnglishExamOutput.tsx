@@ -6,6 +6,7 @@ import { EnglishPrintRendererProvider } from "@/components/unified/print/English
 import { ENGLISH_PRINT_RENDERER } from "./print/englishPrintRenderer";
 import type { PrintMeta, PrintOptions } from "@/components/unified/print/types";
 import type { StudioProblem } from "@/components/unified/types";
+import { moveWorksheetItem } from "@/components/unified/worksheetOrder";
 import type { ExamBuilderOutputProps } from "@/components/exam-builder/types";
 import type { EnglishBankQuestion } from "@/contracts/englishQuestionBank.contract";
 import {
@@ -35,6 +36,8 @@ export default function EnglishExamOutput({
   saved,
   onSave,
   onRestore,
+  libraryLabel,
+  saveStatus,
 }: ExamBuilderOutputProps<EnglishBankQuestion> & {
   options: PrintOptions;
   meta: PrintMeta;
@@ -42,7 +45,12 @@ export default function EnglishExamOutput({
   setMeta: (patch: Partial<PrintMeta>) => void;
   saved: boolean;
   onSave: () => void;
-  onRestore: () => void;
+  /** 계정 저장이면 «저장한 작업 불러오기»(영어 내 시험지로), 아니면 이 화면에 임시 보관한 작업 복원 */
+  onRestore?: () => void;
+  /** 계정 저장소가 있으면 — 저장 단추가 «내 시험지에 저장»이 된다 */
+  libraryLabel?: string;
+  /** 계정 자동 저장의 상태 줄(수학 ④ 와 같은 글자 — `accountSaveStatusText`). 없으면 임시 보관 안내 */
+  saveStatus?: string;
 }) {
   const [sheetId, setSheetId] = useState("");
   const [acknowledgement, setAcknowledgement] = useState("");
@@ -72,14 +80,10 @@ export default function EnglishExamOutput({
       ),
     );
   }
+  /** ↑ ↓ 는 ±1, 끌어 놓기는 놓은 자리까지 — 사이 문항은 한 칸씩 밀린다(수학 ④ 와 같은 `moveWorksheetItem`). */
   function move(index: number, direction: number) {
-    const next = [...selected];
-    if (!next[index + direction]) return;
-    [next[index], next[index + direction]] = [
-      next[index + direction]!,
-      next[index]!,
-    ];
-    reorderVisible(next);
+    const next = moveWorksheetItem(selected, index, direction);
+    if (next !== selected) reorderVisible(next);
   }
   function download() {
     const work: EnglishExamWork = { questions, title, options, meta };
@@ -139,13 +143,15 @@ export default function EnglishExamOutput({
         setPrintMeta={setMeta}
         setColumns={(columns) => setOptions({ columns: columns === 1 ? 1 : 2 })}
         setAnswers={(showAnswers) => setOptions({ showAnswers })}
+        libraryLabel={libraryLabel}
         save={onSave}
         restore={onRestore}
         download={download}
         cloudSaveStatus={
-          saved
+          saveStatus ??
+          (saved
             ? "이 화면에 임시 보관했습니다. 화면을 닫기 전 작업 파일을 내려받으세요."
-            : "작업 저장은 이 화면에서만 임시 보관합니다. 원본 세트는 변경되지 않습니다."
+            : "작업 저장은 이 화면에서만 임시 보관합니다. 원본 세트는 변경되지 않습니다.")
         }
         toggle={(problem) =>
           onQuestionsChange(questions.filter((item) => item.key !== problem.id))

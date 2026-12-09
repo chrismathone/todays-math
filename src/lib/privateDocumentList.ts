@@ -8,13 +8,16 @@ import {
   privateHeaders,
   readableDocumentWhere,
   privateDocumentKinds,
+  englishDocumentKinds,
   privateError,
 } from "@/lib/privateWorkspace";
 import {
   documentKindSchema,
+  englishDocumentKindSchema,
+  ENGLISH_DOCUMENT_KINDS,
   LIBRARY_DOCUMENT_KINDS,
   libraryDocumentKindSchema,
-  type DocumentKind,
+  type StoredLibraryKind,
 } from "@/contracts/privateWorkspace.contract";
 import {
   listDocumentWorkflows,
@@ -26,17 +29,33 @@ export async function listDocuments(request: Request, owner?: string) {
   if (access.response) return access.response;
   const url = new URL(request.url),
     { page, pageSize } = pagination(url, 20);
-  const kind = libraryDocumentKindSchema.safeParse(
+  // 영어 «내 시험지»(2026-12-08) — 영어 자료 둘만 묻는다(`?product=english` 또는 영어 종류 하나). 수학 목록 · 수 · 관리자
+  // 자료 보기(owner)에는 영어 자료가 없다 — 아무 것도 안 물으면 지금처럼 수학 자료만.
+  const englishKind = englishDocumentKindSchema.safeParse(
     url.searchParams.get("kind"),
   );
+  const english =
+    !owner &&
+    (url.searchParams.get("product") === "english" || englishKind.success);
+  const kind = english
+    ? englishKind
+    : libraryDocumentKindSchema.safeParse(url.searchParams.get("kind"));
   // 출제 조건(W5) · 내 양식(W6)은 같은 표에 있지만 자료가 아니다 — 목록 · 수 어디에도 싣지 않는다(종류를 콕 집어 물어도).
   const requested = documentKindSchema.safeParse(url.searchParams.get("kind"));
-  const libraryKinds: DocumentKind[] =
-    requested.success && !kind.success ? [] : [...LIBRARY_DOCUMENT_KINDS];
-  const allowedKinds = owner
+  const libraryKinds: StoredLibraryKind[] = english
+    ? [...ENGLISH_DOCUMENT_KINDS]
+    : requested.success && !kind.success
+      ? []
+      : [...LIBRARY_DOCUMENT_KINDS];
+  const allowedKinds: StoredLibraryKind[] = owner
     ? [...LIBRARY_DOCUMENT_KINDS]
-    : privateDocumentKinds(access.account!);
-  if (kind.success && !allowedKinds.includes(kind.data))
+    : english
+      ? englishDocumentKinds(access.account!)
+      : privateDocumentKinds(access.account!);
+  if (
+    (kind.success && !allowedKinds.includes(kind.data)) ||
+    (english && !allowedKinds.length)
+  )
     return privateError("이 자료 목록을 볼 권한이 없습니다.", 403);
   const where = {
     ...(owner || url.searchParams.get("mine") === "true"

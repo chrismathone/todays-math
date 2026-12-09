@@ -1,0 +1,1924 @@
+/*
+ * mathlab 시험지 화면(기본 분석) 옮김 — 차례 · 문구 · 계산은 원본, 색 · 면 · 글자는 오늘의수학(DESIGN.md).
+ * 원장님 2026-12-07 «내부 스타일을 오늘 수학 스타일로»: 그라데이션 · 색 아이콘 · 카드 그림자 없음,
+ * 난이도는 코발트 밝기 계단(DIFF_COLORS), 분류(단원 · 능력 · 유형)는 색 없음, 신뢰도만 상태색.
+ * 작업실은 `.workspace button` 에 44px 높이 · 14px 글자를 준다. 표 안의 작은 단추는
+ * 원본 크기를 지키려고 `.root button.mini.mini[type]` 로 높이만 푼다(누르는 자리는 그대로 단추).
+ */
+
+.root {
+  --ba-faint: var(--learn-muted);
+  --ba-line: var(--learn-track);
+  color: var(--learn-ink);
+}
+.root button.mini.mini[type] {
+  min-height: 0;
+}
+.frame {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  /* 시험지 화면 폭 W3 «넓게» — 오늘의 작업 · 내 시험지처럼 1,500px 까지(원장님 2026-12-07) */
+  max-width: 1500px;
+}
+.basic {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.mutedText {
+  color: var(--learn-muted);
+}
+.warnText {
+  color: var(--learn-warning);
+}
+.accentText {
+  color: var(--learn-accent);
+  font-weight: 600;
+}
+.small {
+  margin: 0;
+  color: var(--learn-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.center {
+  text-align: center;
+}
+.rightAlign {
+  margin-top: 8px;
+  text-align: right;
+}
+
+/* 카드 — 원본 `bg-white border rounded-sm p-4` */
+.card {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--ba-line);
+  border-radius: 10px;
+  background: var(--learn-surface);
+}
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.cardHead h3,
+.chartHead h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+.cardSub {
+  color: var(--ba-faint);
+  font-size: 12px;
+}
+
+/* 작은 단추들 */
+.root .iconBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ba-faint);
+}
+.root .iconBtn:hover {
+  background: var(--learn-neutral);
+  color: var(--learn-ink);
+}
+.root .iconBtn[data-tone="ok"] {
+  color: var(--learn-done);
+}
+.root .textLink {
+  padding: 2px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--learn-accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+.root .textLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.root .help {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--learn-neutral);
+  color: var(--learn-muted);
+}
+.root .help:hover {
+  background: var(--learn-track);
+}
+
+/* 도움말 · 난이도 기준 창 */
+.dialog {
+  inset: 0;
+  width: min(440px, calc(100vw - 32px));
+  max-height: 82vh;
+  margin: auto;
+  overflow-y: auto;
+  padding: 0;
+  border: 1px solid var(--ba-line);
+  border-radius: 12px;
+  color: var(--learn-ink);
+  box-shadow: 0 20px 48px rgb(23 43 77 / 18%);
+}
+.dialog::backdrop {
+  background: rgb(23 43 77 / 40%);
+}
+.dialogHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--learn-neutral);
+  color: var(--learn-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.dialogTitle {
+  margin: 0;
+  color: var(--learn-ink);
+  font-size: 16px;
+}
+.dialogBody {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px 16px;
+  font-size: 14px;
+  line-height: 1.7;
+  word-break: keep-all;
+}
+.dialogBody p,
+.dialogBody ul {
+  margin: 0;
+}
+.dialogBody ul {
+  padding-left: 18px;
+}
+.dialogLine {
+  padding: 4px 12px 0;
+}
+.distList {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--learn-neutral);
+  border-radius: 6px;
+  list-style: none;
+}
+.distList li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+.distList li + li {
+  border-top: 1px solid var(--learn-bg);
+}
+.distList li > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--learn-muted);
+}
+.distList i {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 800;
+}
+.corrBox {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--learn-track);
+  border-radius: 6px;
+  background: var(--learn-soft);
+  font-size: 12px;
+}
+.corrBox p {
+  color: var(--learn-accent);
+  font-weight: 700;
+}
+.corrBox div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.corrBox div span {
+  padding: 1px 6px;
+  border: 1px solid var(--ba-line);
+  border-radius: 4px;
+  background: var(--learn-surface);
+}
+.corrBox s {
+  color: var(--ba-faint);
+}
+.corrBox small {
+  color: var(--ba-faint);
+  font-size: 12px;
+}
+.dialogFoot {
+  padding-top: 8px;
+  border-top: 1px solid var(--learn-neutral);
+  color: var(--learn-muted);
+  font-size: 12px;
+}
+.dialogActions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ───────── 시험지 머리 ───────── */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+.headCopy {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+.title {
+  margin: 0;
+  font-size: var(--text-title, 24px);
+  font-weight: 750;
+  line-height: 1.3;
+  letter-spacing: -0.035em;
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  color: var(--learn-muted);
+  font-size: 12px;
+}
+.tag {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+.tag[data-t="grade"],
+.tag[data-t="subject"] {
+  background: var(--learn-neutral);
+  color: var(--learn-ink);
+}
+.confTag {
+  padding: 2px 8px;
+  border: 1px solid;
+  border-radius: 4px;
+  font-weight: 600;
+}
+.confTag[data-tone="high"] {
+  border-color: transparent;
+  background: var(--learn-done-bg);
+  color: var(--learn-done);
+}
+.confTag[data-tone="mid"] {
+  border-color: transparent;
+  background: var(--learn-warning-bg);
+  color: var(--learn-warning);
+}
+.confTag[data-tone="low"] {
+  border-color: transparent;
+  background: var(--learn-danger-bg);
+  color: var(--learn-danger);
+}
+.version {
+  color: var(--ba-faint);
+  font-size: 12px;
+}
+.headSide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.root .diffCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--learn-control);
+  border-radius: 8px;
+  background: var(--learn-surface);
+  color: var(--learn-ink);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+}
+.root .diffCard:hover {
+  border-color: var(--learn-accent);
+  background: var(--learn-surface);
+}
+.diffLeft {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.diffLabel {
+  color: var(--learn-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.diffRight {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 12px;
+  border-left: 1px solid var(--learn-track);
+}
+.diffValue {
+  color: var(--learn-ink);
+  font-size: 18px;
+  font-weight: 750;
+}
+.diffNote {
+  color: var(--learn-muted);
+  font-size: 12px;
+}
+.diffEdited {
+  color: var(--learn-accent);
+  font-size: 12px;
+}
+
+/* 난이도 수직선 — 원본 DifficultyNumberLine */
+.line {
+  position: relative;
+  display: block;
+  width: 150px;
+}
+.line[data-wide] {
+  width: 100%;
+}
+.lineMarks {
+  position: relative;
+  display: block;
+  height: 18px;
+}
+.lineMark,
+.lineMarkAi {
+  position: absolute;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateX(-50%);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+.lineMark {
+  color: var(--learn-accent);
+}
+.lineMark svg {
+  margin-top: 2px;
+}
+.lineMarkAi {
+  color: var(--ba-faint);
+  font-weight: 500;
+}
+.lineMarkAi svg {
+  margin-bottom: 2px;
+}
+.lineTrack {
+  display: block;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--learn-track);
+}
+.lineTicks {
+  position: relative;
+  display: block;
+  height: 14px;
+  margin-top: 2px;
+}
+.line[data-wide] .lineTicks {
+  height: 32px;
+}
+.lineTicks span {
+  position: absolute;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateX(-50%);
+  color: var(--ba-faint);
+  font-size: 12px;
+  line-height: 1.2;
+}
+.lineTicks small {
+  margin-top: 3px;
+  color: var(--learn-muted);
+  font-size: 12px;
+}
+
+/* ───────── 학교 공지 지표 ───────── */
+.root .statsLink {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ba-faint);
+  font-size: 12px;
+  font-weight: 500;
+}
+.root .statsLink:hover {
+  color: var(--learn-accent);
+}
+.statsBox {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--ba-line);
+  border-radius: 10px;
+  background: var(--learn-surface);
+}
+.statsHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+}
+.statGrid3,
+.statGrid5 {
+  display: grid;
+  gap: 8px;
+}
+.statGrid3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.statGrid5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.statField,
+.statGrade {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--learn-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.statField > span:last-child {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.statField input,
+.statGrade input {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--learn-control);
+  border-radius: 8px;
+  color: var(--learn-ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+}
+.statGrade {
+  text-align: center;
+}
+.statGrade input {
+  text-align: center;
+}
+.statField small {
+  color: var(--ba-faint);
+  font-size: 12px;
+}
+.statActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.statActions > :last-child:not(:first-child):not(:nth-child(2)) {
+  margin-left: auto;
+}
+.statValues {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+}
+.statValues dt {
+  color: var(--ba-faint);
+  font-size: 12px;
+}
+.statValues dd {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.statValues dd small {
+  margin-left: 2px;
+  color: var(--ba-faint);
+  font-size: 12px;
+  font-weight: 400;
+}
+.achRow {
+  display: flex;
+  gap: 4px;
+}
+.achRow span {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px;
+  border: 1px solid var(--learn-neutral);
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.achRow small {
+  color: var(--ba-faint);
+  font-size: 12px;
+  font-weight: 400;
+}
+.attribution {
+  margin: 0;
+  padding-top: 6px;
+  border-top: 1px solid var(--learn-neutral);
+  color: var(--ba-faint);
+  font-size: 12px;
+}
+
+/* ───────── AI 시험 총평 띠 ───────── */
+.commentary {
+  padding: 10px 16px;
+  border: 1px solid var(--ba-line);
+  border-radius: 10px;
+  background: var(--learn-surface);
+}
+.commentary[data-open] {
+  padding: 18px 20px;
+}
+.commentaryHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.commentaryTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.commentaryTitle > span:last-child {
+  display: flex;
+  flex-direction: column;
+}
+.commentaryTitle strong {
+  font-size: 14px;
+}
+.commentaryTitle small {
+  color: var(--learn-muted);
+  font-size: 12px;
+}
+.commentaryControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.root .blogBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--learn-accent);
+  color: var(--learn-on-accent);
+  font-size: 12px;
+}
+.root .blogBtn:hover {
+  background: var(--learn-accent-hover);
+}
+.root .ghostBtn {
+  height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--learn-muted);
+  font-size: 12px;
+}
+.root .ghostBtn:hover {
+  background: var(--learn-neutral);
+  color: var(--learn-ink);
+}
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--learn-muted);
+  font-size: 12px;
+}
+.check input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--learn-accent);
+}
+.chev {
+  display: inline-flex;
+  transition: transform 0.15s;
+}
+.chev[data-open] {
+  transform: rotate(180deg);
+}
+
+/* ───────── ① 신뢰도 줄 · 구간 막대 ───────── */
+.confBox {
+  display: grid;
+  gap: 14px;
+  padding: 12px 14px 14px;
+  border: 1px solid var(--ba-line);
+  border-radius: 10px;
+  background: var(--learn-surface);
+}
+.confRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: 14px;
+}
+.confRow > span:first-child {
+  color: var(--learn-muted);
+}
+.confValue {
+  font-weight: 750;
+}
+.confValue[data-tone="high"] {
+  color: var(--learn-done);
+}
+.confValue[data-tone="mid"] {
+  color: var(--learn-warning);
+}
+.confValue[data-tone="low"] {
+  color: var(--learn-danger);
+}
+.confMsg {
+  color: var(--ba-faint);
+  font-size: 12px;
+}
+.confBands {
+  display: grid;
+  gap: 10px;
+}
+/* 같은 폭 세 칸 — 이 시험지 구간만 진하게, 나머지는 옅게 */
+.confBar {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  height: 10px;
+  margin-top: 40px;
+}
+.confBar > span[data-tone] {
+  border-radius: 3px;
+  opacity: 0.3;
+}
+.confBar > span[data-current] {
+  opacity: 1;
+}
+.confBar > span[data-tone="low"] {
+  background: var(--learn-danger);
+}
+.confBar > span[data-tone="mid"] {
+  background: var(--learn-warning);
+}
+.confBar > span[data-tone="high"] {
+  background: var(--learn-done);
+}
+/* 이 시험지 자리 — 막대 위 아래로 향한 화살표와 값(구간 색). 원장님 2026-12-08 «검은 줄 하나 말고 화살표» */
+.confMarker {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  width: 0;
+}
+.confMarker i {
+  position: absolute;
+  bottom: 0;
+  left: -7px;
+  width: 0;
+  height: 0;
+  border-top: 9px solid var(--conf-arrow);
+  border-right: 7px solid transparent;
+  border-left: 7px solid transparent;
+}
+.confMarker b {
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--conf-arrow);
+  color: #fff;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 750;
+}
+.confMarker[data-band="low"] {
+  --conf-arrow: var(--learn-danger);
+}
+.confMarker[data-band="mid"] {
+  --conf-arrow: var(--learn-warning);
+}
+.confMarker[data-band="high"] {
+  --conf-arrow: var(--learn-done);
+}
+.confMarker[data-band="low"] b {
+  transform: translateX(-12%);
+}
+.confMarker[data-band="high"] b {
+  transform: translateX(-88%);
+}
+/* «?» 창(폭 440) 안 — 구간 설명은 한 줄에 하나 */
+.confBandList {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.confBandList li {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--ba-line);
+  border-radius: 8px;
+  color: var(--ba-faint);
+  font-size: 12px;
+}
+.confBandList li[data-current] {
+  border-color: var(--learn-ink);
+  color: var(--learn-ink);
+}
+.confBandList strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.confBandList p {
+  margin: 0;
+  line-height: 1.5;
+}
+.confBandList small {
+  font-weight: 650;
+}
+.confBandList i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.confBandList i[data-tone="high"] {
+  background: var(--learn-done);
+}
+.confBandList i[data-tone="mid"] {
+  background: var(--learn-warning);
+}
+.confBandList i[data-tone="low"] {
+  background: var(--learn-danger);
+}
+@media (max-width: 720px) {
+  .confBandList {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ───────── ②③ 도넛 · 레이더 ───────── */
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.chartHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.headGap {
+  margin-left: auto;
+}
+.pill {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--learn-neutral);
+  color: var(--learn-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.seg {
+  display: flex;
+  padding: 2px;
+  border-radius: 6px;
+  background: var(--learn-neutral);
+}
+.root .segBtn {
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ba-faint);
+  font-size: 12px;
+  font-weight: 500;
+}
+.root .segBtn[aria-pressed="true"] {
+  background: var(--learn-surface);
+  color: var(--learn-accent);
+  font-weight: 700;
+}
+.root .segBtn:hover {
+  color: var(--learn-ink);
+}
+.chartBody {
+  display: flex;
+  gap: 16px;
+  margin-top: 8px;
+}
+.chartArea {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 220px;
+}
+.pie {
+  width: 220px;
+  height: 220px;
+}
+.radar {
+  width: 100%;
+  max-width: 260px;
+  height: 220px;
+  overflow: visible;
+}
+.radarLabel {
+  fill: var(--learn-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.legend {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  width: 168px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.legendWide {
+  width: 184px;
+}
+.legend li,
+.legendLine {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 6px;
+  font-size: 12px;
+}
+.legendLine {
+  padding: 0;
+}
+.legend li.legendTall {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+}
+.legend i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.legend li > span:not(.legendLine),
+.legendLine > span {
+  flex: 1;
+  overflow: hidden;
+  color: var(--learn-ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.legend b {
+  font-variant-numeric: tabular-nums;
+}
+.legend small {
+  width: 32px;
+  color: var(--ba-faint);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.legend small.legendSub {
+  width: auto;
+  margin-left: 18px;
+  text-align: left;
+}
+.typeBars {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  padding: 0 16px;
+}
+.typeBarHead {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  font-size: 12px;
+}
+.typeTrack {
+  display: block;
+  height: 24px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--learn-neutral);
+}
+.typeTrack i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+}
+
+/* ───────── ④ 단원별 출제현황 ───────── */
+.topics,
+.minors {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.topics {
+  display: grid;
+  gap: 4px;
+}
+.topicRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+}
+.root .topicToggle {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  width: 196px;
+  padding: 3px 4px 3px 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--learn-ink);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+}
+.root .topicToggle:hover {
+  background: var(--learn-bg);
+}
+.topicToggle i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.topicToggle > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chevRight {
+  display: inline-flex;
+  color: var(--ba-faint);
+  transition: transform 0.15s;
+}
+.chevRight[data-open] {
+  transform: rotate(90deg);
+}
+.topicTrack {
+  flex: 1;
+  height: 20px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--learn-neutral);
+}
+.topicTrack span {
+  /* 코발트 면 위 흰 글자 5.79:1 */
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  padding-right: 8px;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+/* 막대 절(BarSection) — 단원 줄과 같은 칸, 이름은 단추가 아니다 */
+.barLabel {
+  flex: none;
+  width: 196px;
+  overflow: hidden;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.barPts {
+  flex: none;
+  width: 96px;
+  color: var(--learn-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.barNote {
+  margin: 0 0 4px 204px;
+  color: var(--learn-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.formatLine {
+  margin: 4px 0 0;
+  color: var(--learn-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.topicPts {
+  flex: none;
+  width: 48px;
+  color: var(--learn-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.minors {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 6px 24px;
+  padding: 0 0 4px 16px;
+  border-left: 2px solid var(--ba-line);
+}
+.minors li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+  font-size: 12px;
+}
+.minors i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--learn-control);
+}
+.minors span {
+  flex: 1;
+  color: var(--learn-muted);
+}
+.minors small {
+  width: 48px;
+  color: var(--ba-faint);
+  font-size: 12px;
+  text-align: right;
+}
+.minors small:last-child {
+  width: 40px;
+}
+
+/* ───────── ⑤ 서술형 문항 집중 분석 ───────── */
+.essay {
+  padding: 20px;
+}
+.essayHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.essayTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.essayTitle h3 {
+  margin: 0;
+  color: var(--learn-ink);
+  font-size: 16px;
+  font-weight: 750;
+}
+.essayBadge {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--learn-neutral);
+  color: var(--learn-ink);
+  font-size: 12px;
+  font-weight: 750;
+}
+.essayStats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.essayStats div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 12px;
+  border: 1px solid var(--ba-line);
+  border-radius: 6px;
+}
+.essayStats small:first-child {
+  color: var(--learn-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.essayStats b {
+  font-size: 16px;
+}
+.essayStats small:last-child {
+  color: var(--ba-faint);
+  font-size: 12px;
+}
+.essayGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.essayBox {
+  padding: 16px;
+  border: 1px solid var(--ba-line);
+  border-radius: 6px;
+}
+.essayBox h4 {
+  margin: 0 0 12px;
+  color: var(--learn-ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+.essayBarRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.essayBarRow + .essayBarRow {
+  margin-top: 10px;
+}
+.essayBarRow > span:first-child {
+  flex: none;
+  width: 48px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.essayTrack {
+  flex: 1;
+  height: 20px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--learn-neutral);
+}
+.essayTrack i {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  padding-right: 8px;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 750;
+}
+.essayBarRow small {
+  width: 40px;
+  color: var(--learn-muted);
+  font-size: 12px;
+  text-align: right;
+}
+.essayTopics {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.essayTopics li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+.essayTopics i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--learn-neutral);
+  color: var(--learn-ink);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 750;
+}
+.essayTopics span {
+  flex: 1;
+}
+.essayTopics small {
+  color: var(--learn-muted);
+  font-size: 12px;
+}
+.essayTopics small:last-child {
+  width: 40px;
+  color: var(--ba-faint);
+  text-align: right;
+}
+.essayNote {
+  margin: 16px 0 0;
+  padding: 10px 14px;
+  border: 1px solid var(--ba-line);
+  border-radius: 6px;
+  background: var(--learn-bg);
+  color: var(--learn-ink);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* ───────── ⑥ 문항별 배점 ───────── */
+.pointsLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 12px 0;
+  color: var(--learn-muted);
+  font-size: 12px;
+}
+.pointsLegend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pointsLegend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+.pointsLegend i.lineKey {
+  width: 16px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--learn-ink);
+}
+.pointsSvg {
+  display: block;
+  max-width: 100%;
+}
+.axisText {
+  fill: var(--learn-muted);
+  font-size: 12px;
+}
+.axisTextSm {
+  fill: var(--learn-muted);
+  font-size: 12px;
+}
+.aiComment {
+  margin: 12px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--learn-neutral);
+  color: var(--learn-muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.aiComment b {
+  margin-right: 4px;
+  color: var(--learn-accent);
+}
+.gapBlock {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--learn-neutral);
+}
+.gapBlock h4 {
+  margin: 0 0 12px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.gapBlock h4 span {
+  margin-left: 4px;
+  color: var(--ba-faint);
+  font-weight: 400;
+}
+.twoCol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.twoCol > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.barTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.barTitle::before {
+  width: 4px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--learn-accent);
+  content: "";
+}
+.barTitle[data-tone="amber"]::before {
+  background: var(--learn-ink);
+}
+.barTitle[data-tone="green"]::before {
+  background: var(--learn-done);
+}
+.barTitle[data-tone="red"]::before {
+  background: var(--learn-warning);
+}
+.qCard {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--ba-line);
+  border-radius: 6px;
+  background: var(--learn-surface);
+}
+.qCardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.qCardTop b {
+  font-size: 14px;
+}
+.qCardTop > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--learn-muted);
+  font-size: 12px;
+}
+.qCardTop i {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--learn-soft);
+  color: var(--learn-accent);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 750;
+}
+.qCardTop i[data-tone="amber"] {
+  background: var(--learn-neutral);
+  color: var(--learn-ink);
+}
+.qCard small {
+  color: var(--learn-muted);
+  font-size: 12px;
+}
+
+/* ───────── ⑦ 변별력 분석 ───────── */
+.discHead {
+  margin-bottom: 16px;
+}
+.discHead > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.discHead h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 750;
+}
+.discBanner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid;
+  border-radius: 6px;
+  background: var(--learn-surface);
+}
+.discBanner > i {
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 750;
+}
+.discBanner > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.discBanner b {
+  font-size: 14px;
+}
+.discBanner small {
+  color: var(--learn-muted);
+  font-size: 12px;
+}
+.discGrades {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0;
+}
+.discGrades > div {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--ba-line);
+  border-radius: 6px;
+}
+.discGrades i {
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 750;
+}
+.discGrades b {
+  font-size: 14px;
+}
+.discGrades b small {
+  color: var(--learn-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.discGrades > div > small {
+  color: var(--ba-faint);
+  font-size: 12px;
+}
+
+/* ───────── ⑧ 문항별 분석 표 ───────── */
+.editedLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 12px;
+  color: var(--ba-faint);
+  font-size: 12px;
+}
+.editedLine > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--learn-accent);
+  font-weight: 600;
+}
+.tableScroll {
+  overflow-x: auto;
+}
+.qTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.qTable th {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--ba-line);
+  color: var(--learn-muted);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+}
+.qTable td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--learn-neutral);
+  vertical-align: middle;
+}
+.qTable [data-c] {
+  text-align: center;
+}
+.qTable tbody tr:last-child td {
+  border-bottom: 0;
+}
+.groupRow td {
+  padding: 6px 12px;
+  border-block: 1px solid;
+}
+.groupRow b {
+  font-size: 12px;
+}
+.groupRow small {
+  margin-left: 8px;
+  color: var(--ba-faint);
+  font-size: 12px;
+}
+/* 형식 묶음 줄 — 분류라 색 없이 중립 면 */
+.groupRow td {
+  border-color: var(--ba-line);
+  background: var(--learn-neutral);
+}
+.groupRow b {
+  color: var(--learn-ink);
+}
+.qNo {
+  font-weight: 650;
+  white-space: nowrap;
+}
+.editDot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: var(--learn-accent);
+  vertical-align: middle;
+}
+.topicCell {
+  color: var(--learn-muted);
+  font-size: 12px;
+}
+.ptsCell {
+  font-weight: 500;
+  white-space: nowrap;
+}
+.pop {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.popPanel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  z-index: 20;
+  border: 1px solid var(--ba-line);
+  border-radius: 8px;
+  background: var(--learn-surface);
+  box-shadow: 0 8px 32px #172b4d29;
+  transform: translateX(-50%);
+}
+.popPanel[data-row] {
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+}
+.popPanel[data-menu] {
+  display: flex;
+  flex-direction: column;
+  min-width: 120px;
+  padding: 4px 0;
+}
+.popPanel[data-end] {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+/* 난이도 칸 — 난이도에는 색을 쓰지 않는다(05 §2.2). 고칠 수 있는 칸이라 단추 경계 */
+.root .diffBadge {
+  min-width: 28px;
+  padding: 2px 8px;
+  border: 1px solid var(--learn-control);
+  border-radius: 6px;
+  background: var(--learn-surface);
+  color: var(--learn-ink);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.root .diffBadge:hover {
+  border-color: var(--learn-accent);
+  color: var(--learn-accent);
+}
+.root .diffPick {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--learn-control);
+  border-radius: 6px;
+  background: var(--learn-surface);
+  color: var(--learn-ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+.root .diffPick:hover {
+  border-color: var(--learn-accent);
+}
+.root .diffPick[aria-pressed="true"] {
+  border-color: var(--learn-accent);
+  background: var(--learn-accent);
+  color: var(--learn-on-accent);
+}
+.root .enumBtn {
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--learn-ink);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.root .enumBtn:hover {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.editedMark {
+  display: inline-flex;
+  color: var(--ba-faint);
+}
+.root .menuItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--learn-ink);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+}
+.root .menuItem:hover {
+  background: var(--learn-bg);
+}
+.root .menuItem[aria-pressed="true"] {
+  color: var(--learn-accent);
+  font-weight: 750;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.cellWithEdit {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.cellWithEdit[data-center] {
+  justify-content: center;
+}
+.clamp1 {
+  display: -webkit-box;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+.root .pencil {
+  display: inline-flex;
+  padding: 3px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--learn-muted);
+}
+/* 원본처럼 칸에 마우스가 올 때만 연필이 보인다 — 키보드 초점 · 터치 기기에서는 늘 보인다 */
+.cellWithEdit .pencil {
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.cellWithEdit:hover .pencil,
+.cellWithEdit .pencil:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .cellWithEdit .pencil {
+    opacity: 1;
+  }
+}
+.root .pencil:hover,
+.root .pencil:focus-visible {
+  background: var(--learn-neutral);
+  color: var(--learn-ink);
+}
+.editRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.editRow[data-center] {
+  justify-content: center;
+}
+.editRow select {
+  flex: 1;
+  min-width: 0;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--learn-control);
+  border-radius: 6px;
+  color: var(--learn-ink);
+  font: inherit;
+  font-size: 12px;
+}
+.ptsInput {
+  width: 56px;
+  min-height: 28px;
+  padding: 0 6px;
+  border: 1px solid var(--learn-control);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 12px;
+  text-align: center;
+}
+.confPill {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.confPill[data-tone="high"] {
+  background: var(--learn-done-bg);
+  color: var(--learn-done);
+}
+.confPill[data-tone="mid"] {
+  background: var(--learn-warning-bg);
+  color: var(--learn-warning);
+}
+.confPill[data-tone="low"] {
+  background: var(--learn-danger-bg);
+  color: var(--learn-danger);
+}
+.root .feedbackBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ba-faint);
+  font-size: 12px;
+  font-weight: 500;
+}
+.root .feedbackBtn:hover,
+.root .feedbackBtn[aria-expanded="true"] {
+  color: var(--learn-accent);
+}
+.feedbackForm {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 210px;
+  padding: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+}
+.feedbackForm textarea {
+  padding: 6px 8px;
+  border: 1px solid var(--learn-control);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  resize: none;
+}
+.root .submitBtn {
+  align-self: flex-end;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--learn-accent);
+  color: var(--learn-on-accent);
+  font-size: 12px;
+}
+/* 피드백이 거절됐을 때 — 서버 문장 한 줄(창 안) */
+.feedbackError {
+  margin: 0;
+  color: var(--learn-danger);
+  font-size: 12px;
+  font-weight: 400;
+  word-break: keep-all;
+}
+.sent {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--learn-done);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+@media (max-width: 1050px) {
+  .grid2,
+  .twoCol,
+  .essayGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .essayStats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .chartBody {
+    flex-direction: column;
+  }
+  .legend,
+  .legendWide {
+    width: 100%;
+  }
+  .discGrades {
+    flex-wrap: wrap;
+  }
+  .root .topicToggle,
+  .barLabel {
+    width: 132px;
+  }
+  .barNote {
+    margin-left: 140px;
+  }
+  .confLegend {
+    margin-left: 0;
+  }
+}
+
+/*
+ * «문항별 분석» 표의 덧붙임(영어 — 원장님 2026-12-08 근거 분석표 병합). 수학은 쓰지 않는다(넘기지 않으면 그리지 않는다).
+ * 행 hover · 손가락 커서는 두지 않는다(D-30).
+ */
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+/* 번호 · 배점 한 줄 — «서술형1 · 5점»처럼 길어도 줄을 바꾸지 않는다 */
+.noPoints {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.cellWithEdit[data-inline] {
+  display: inline-flex;
+  font-weight: 500;
+}
+.extraCell {
+  font-size: 13px;
+  word-break: keep-all;
+}
+.qTable tr[data-has-detail] td {
+  border-bottom: 0;
+}
+.detailRow td {
+  padding: 0 12px 10px;
+}

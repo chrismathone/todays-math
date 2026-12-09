@@ -1,0 +1,8 @@
+
+ RUN  v4.1.11 /Volumes/새 볼륨/today-worktrees/today_/textbook-t2-equation
+
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  21:33:14
+   Duration  1.72s (transform 927ms, setup 333ms, import 814ms, tests 318ms, environment 202ms)

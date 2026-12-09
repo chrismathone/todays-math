@@ -124,6 +124,13 @@
 - 목록은 이름 있는 초점 가능한 스크롤 영역이다. 기본 최대 `min(60vh,40rem)`, 좁은 화면 18rem이며 선택 자료에도 접근할 수 있어야 한다.
 - 출처·이용 조건·권리와 사용 이력은 필수 정보다. 권한 없는 듣기 탭을 숨기고 변경 중 이탈 보호를 유지한다.
 
+### 교재 만들기 (2026-12-09)
+
+- 완성 보기와 세부 편집 미리보기의 지면 선택은 학생용 · 교사용 · 정답과 해설이다. 처음에는 학생용을 연다. 정답과 해설은 저장된 원고를 H2 별책으로 조판한다. 학생용 쪽 참조가 준비되면 공용 지면 띠에 표시한다.
+- 발행된 판본에는 보관된 PDF만 내려받기로 표시한다. 새 계약은 학생용·교사용·정답과 해설, 기존 계약은 학생용·기존 답지다.
+- 완성 보기에서 구획은 공용 지면 띠로 넘겨 보고 확대한다. 세부 편집은 띠에서 보던 구획을 열며 저장하지 않은 원고의 이동 확인을 유지한다.
+- 교사용은 학생용 배치에 벽돌색 답을 더하고, 표지 제목과 권차 아래에 «교사용»을 표시한다. 구획 정답 메모의 편집은 교사 원고에서 한다. [교재 지면 협의안](../planning/tracks/reports/textbook-three-editions-20261209.md)
+
 ### 교재 과제 — `workbooks` (2026-10-24)
 
 구현: [CommercialWorkbookWorkspace](../../src/components/commercial-workbooks/CommercialWorkbookWorkspace.tsx), [WorkbookCatalog](../../src/components/commercial-workbooks/WorkbookCatalog.tsx), [공개 자료 목록](../../src/lib/commercialWorkbooks/publisherPacks.ts), [과제 배정](../../src/components/commercial-workbooks/WorkbookAssignmentForm.tsx).

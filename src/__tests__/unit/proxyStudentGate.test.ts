@@ -209,6 +209,8 @@ const SSO = [
 const SIGNED_RECEIVER = [
   // a42d51752: 지점 메뉴 연동도 처리기에서 서명·활성 연결·지점·쓰기 nonce를 검사한다.
   "/api/integrations/eywa/v2/branch-menus",
+  "/api/integrations/eywa/v2/concept-blank-records",
+  `/api/integrations/eywa/v2/concept-blank-records/${UUID}`,
   "/api/integrations/eywa/v2/events",
   `/api/integrations/eywa/v2/events/${UUID}`,
   "/api/integrations/eywa/v2/process",
@@ -379,6 +381,7 @@ describe("🔴 첫 비밀번호를 바꾼 학생 — 지나가는 것의 집합�
         `GET /api/concept-blank/scan/submissions/${UUID}/photos/${UUID}`,
         `POST /api/concept-blank/scan/submissions/${UUID}/answers`,
         `POST /api/concept-blank/scan/submissions/${UUID}/jobs`,
+        `GET /api/concept-blank/scan/submissions/${UUID}/markup`,
         `GET /api/learn/textbook/q/${UUID}/assets/${UUID}`,
         `HEAD /api/learn/textbook/q/${UUID}/assets/${UUID}`,
         `GET /api/learn/textbook/editions/${UUID}/concepts/${UUID}`,

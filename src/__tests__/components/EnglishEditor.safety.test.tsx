@@ -52,7 +52,7 @@ describe("English editor acknowledged draft safety", () => {
     fireEvent.click(screen.getByRole("button", { name: "목록" }));
     fireEvent.click(screen.getByRole("button", { name: "변경 사항 버리기" }));
     expect(
-      await screen.findByRole("heading", { name: "내 문제 세트" }),
+      await screen.findByRole("heading", { name: "내 시험지" }),
     ).toBeVisible();
     expect(unloadBlocked()).toBe(false);
   });

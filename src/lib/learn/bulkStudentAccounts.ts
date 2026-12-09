@@ -5,7 +5,10 @@ import type {
   BulkStudentAccountResult,
   BulkStudentAccountSummary,
 } from "@/contracts/bulkStudentAccount.contract";
-import { studentLoginIdSchema } from "@/contracts/studentAccount.contract";
+import {
+  STUDENT_DEFAULT_PASSWORD,
+  studentLoginIdSchema,
+} from "@/contracts/studentAccount.contract";
 import { db } from "@/lib/db";
 import { auditData } from "@/lib/audit";
 import { currentEnrollmentWhere } from "@/lib/classAccess";
@@ -62,21 +65,20 @@ export function planBulkStudentAccounts(
       (taken.has(loginId) && taken.get(loginId) !== student.id)
     )
       return { ...base, loginId, status: "duplicate_name" };
-    if (!student.phoneLast4 || !/^[0-9]{4}$/.test(student.phoneLast4))
-      return { ...base, loginId, status: "missing_phone" };
+    // D-165 — 비밀번호는 기본 비밀번호라 연락처가 없어도 만든다(그 전에는 «연락처 없음»으로 건너뛰었다).
     return { ...base, loginId, status: "ready" };
   });
 }
 
 async function loadClass(
   tx: Prisma.TransactionClient,
-  viewer: ScopeViewer,
+  viewer: ScopeViewer | null,
   classId: string,
   now: Date,
 ) {
   const cls = await tx.class.findUnique({ where: { id: classId } });
   if (!cls) throw new BulkStudentAccountError("not_found");
-  if (!studentAccountBranchAllowed(viewer, cls.branchId))
+  if (viewer && !studentAccountBranchAllowed(viewer, cls.branchId))
     throw new BulkStudentAccountError("forbidden");
   if (!cls.active || (cls.closedAt && cls.closedAt <= now))
     throw new BulkStudentAccountError("inactive");
@@ -99,20 +101,24 @@ async function loadClass(
   return cls;
 }
 
-/** Explicit branch administration authorizes the entire branch, independent of teacher-owned roster grants. */
+/**
+ * Explicit branch administration authorizes the entire branch, independent of teacher-owned roster grants.
+ * `viewer` 가 null 이면 에이와 동기화가 부른 자동 발급이다(원장님 2026-12-03) — 같은 규칙(실명 아이디 ·
+ * 기본 비밀번호 D-165 · 동명이인은 건너뜀)으로 만들고, 발급자 칸은 비우고 감사에 따로 적는다.
+ */
 export async function bulkStudentAccounts(
-  viewer: ScopeViewer,
+  viewer: ScopeViewer | null,
   classId: string,
   issue: boolean,
   onlyStudentIds?: readonly string[],
 ): Promise<BulkStudentAccountSummary> {
   const cls = await db.class.findUnique({ where: { id: classId } });
   if (!cls) throw new BulkStudentAccountError("not_found");
-  if (!studentAccountBranchAllowed(viewer, cls.branchId))
+  if (viewer && !studentAccountBranchAllowed(viewer, cls.branchId))
     throw new BulkStudentAccountError("forbidden");
   if (!cls.active || (cls.closedAt && cls.closedAt <= new Date()))
     throw new BulkStudentAccountError("inactive");
-  if (cls.eywaBindingId) {
+  if (cls.eywaBindingId && viewer) {
     try {
       await refreshManagedBinding(cls.eywaBindingId);
     } catch {
@@ -193,8 +199,7 @@ export async function bulkStudentAccounts(
         for (let index = 0; index < results.length; index++) {
           const result = results[index];
           if (result.status !== "ready") continue;
-          const student = students[index];
-          const passwordHash = await hashStudentPin(student.phoneLast4!);
+          const passwordHash = await hashStudentPin(STUDENT_DEFAULT_PASSWORD);
           // ON CONFLICT DO NOTHING handles simultaneous same-student / same-name requests without aborting the batch.
           const created = await tx.studentAccount.createMany({
             data: [
@@ -202,7 +207,7 @@ export async function bulkStudentAccounts(
                 studentId: result.studentId,
                 loginId: result.loginId!,
                 passwordHash,
-                issuedById: viewer.id,
+                issuedById: viewer?.id ?? null,
                 mustChangePassword: true,
               },
             ],
@@ -231,8 +236,10 @@ export async function bulkStudentAccounts(
       if (issued)
         await tx.accountAuditLog.create({
           data: auditData({
-            actorId: viewer.id,
-            action: "student_auth.bulk_issue",
+            actorId: viewer?.id ?? null,
+            action: viewer
+              ? "student_auth.bulk_issue"
+              : "student_auth.auto_issue",
             outcome: "success",
             details: {
               classId,
@@ -256,4 +263,43 @@ export async function bulkStudentAccounts(
     },
     { maxWait: 10_000, timeout: 60_000 },
   );
+}
+
+/**
+ * 에이와 동기화가 끝난 뒤 부른다 — 이 연결의 운영 중인 반마다, 지금 다니는데 계정이 없는 학생에게 계정을 만든다.
+ * 이미 있는 계정은 건드리지 않는다(비밀번호를 되돌리지 않는다). 한 반이 실패해도 다른 반은 계속한다.
+ */
+export async function autoIssueBindingStudentAccounts(bindingId: string) {
+  const now = new Date();
+  const classes = await db.class.findMany({
+    where: {
+      eywaBindingId: bindingId,
+      active: true,
+      OR: [{ closedAt: null }, { closedAt: { gt: now } }],
+      // 계정 없는 학생이 다니는 반만 — 동기화마다 모든 반을 열지 않게.
+      enrollments: {
+        some: {
+          bindingId,
+          ...currentEnrollmentWhere(kstRelationshipDay(now), false),
+          student: {
+            isTest: false,
+            eywaWithdrawnAt: null,
+            studentAccount: { is: null },
+          },
+        },
+      },
+    },
+    select: { id: true },
+    orderBy: { id: "asc" },
+  });
+  let issued = 0;
+  const failed: string[] = [];
+  for (const cls of classes) {
+    try {
+      issued += (await bulkStudentAccounts(null, cls.id, true)).issued;
+    } catch {
+      failed.push(cls.id);
+    }
+  }
+  return { classes: classes.length, issued, failed };
 }

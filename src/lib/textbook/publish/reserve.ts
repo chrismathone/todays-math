@@ -23,9 +23,15 @@ import {
 } from "../server/errors";
 import { orderedSectionIds } from "../server/exchange";
 import { type TextbookDb, type TextbookSql, SQL_NOW } from "../server/sql";
-import { PUBLISH_OPERATION, loadPublishRequest, publishJob } from "./job";
+import {
+  PUBLISH_OPERATION,
+  livePublishRequestSql,
+  loadPublishRequest,
+  publishJob,
+  type PublishStepView,
+} from "./job";
 import { collectPreflight } from "./preflight";
-import type { PublishDeps, PublishVariant } from "./rendererAdapter";
+import type { PublishDeps } from "./rendererAdapter";
 import { hasTextbookPageReferences } from "../render/pageReferences";
 
 /** 조판 걸음 하나에 넣는 구획 수 · 블록 수 — 조판기의 한도(8구획 · 600블록 · 32쪽)보다 넉넉히 작게 */
@@ -140,11 +146,19 @@ async function reserveQrTargets(
   );
 }
 
+const LIVE_ELSEWHERE =
+  "다른 창에서 이 교재의 PDF를 만들고 있습니다. 새로 고치면 그 조판이 이어집니다.";
+
 export async function reservePublish(
   db: TextbookDb,
   actor: TextbookActor,
   editionId: string,
-  input: { requestId: string; expectedRevision: number },
+  input: {
+    requestId: string;
+    expectedRevision: number;
+    /** 화면이 예약 직전 /publish/open 에서 본 열린 요청(없으면 null). 이 칸을 모르는 옛 화면은 undefined */
+    seenOpenRequestId?: string | null;
+  },
   bodyHash: string,
   deps: PublishDeps,
 ): Promise<TextbookPublishJob> {
@@ -181,8 +195,29 @@ export async function reservePublish(
     }
 
     const access = await requireOwnedDraft(tx, actor, editionId);
+    // 리비전보다 먼저 본다 — 앞 예약이 조판기의 판을 적으며 리비전을 올렸어도 «열린 요청»으로 알려야
+    // 화면이 그 요청을 이어 쓴다(codex 넷째 재검토 2)
+    // 살아 있는 남의 조판은 끊지 않는다(codex 셋째 재검토 1) — 판본 행을 잠근 채 보므로 두 예약이 엇갈리지 않는다.
+    // 화면이 본 바로 그 요청만 새 예약으로 바꿀 수 있다. 칸을 모르는 옛 화면(undefined)은 아무것도 못 끊는다.
+    const [live] = await tx.query<{ requestId: string }>(
+      `SELECT r."request_id" AS "requestId"
+         FROM "textbook_request" r JOIN "textbook_edition" d ON d."id" = r."edition_id"
+        WHERE r."edition_id" = $1::uuid AND ${livePublishRequestSql("r", "d")}
+        ORDER BY r."updated_at" DESC LIMIT 1`,
+      [editionId],
+    );
+    if (live && live.requestId !== input.seenOpenRequestId)
+      throw conflict(LIVE_ELSEWHERE, { openRequestId: live.requestId });
+
     if (access.revision !== input.expectedRevision)
       throw revisionMismatch("판본", access.revision);
+    const publicationContract = deps.publicationContract ?? 1;
+    if (publicationContract === 2 && !deps.renderer.renderSolutions)
+      throw new TextbookError(
+        503,
+        "INTERNAL_ERROR",
+        "정답과 해설 조판을 시작할 수 없습니다.",
+      );
 
     const exportedAt = deps.now().toISOString();
     const { issues, exchange } = await collectPreflight(
@@ -217,6 +252,26 @@ export async function reservePublish(
         "발행을 막는 사유가 있습니다.",
         { issues },
       );
+
+    // 그만두기 직전에 다시 본다 — 위의 판정과 여기 사이(사전 점검)에 앞 요청이 재개해 임대를 잡았거나 확정을
+    // 시작했을 수 있다. 열린 요청 행을 먼저 잠근다: 임대 잡기 · 확정 시작 · 걸음 저장은 같은 행을 잠그므로 줄을 서고,
+    // 잠근 뒤의 새 문장은 그들이 남긴 것을 본다(codex 다섯째 재검토 — 막는 것 1)
+    await tx.query(
+      `SELECT "request_id" FROM "textbook_request"
+        WHERE "edition_id" = $1::uuid AND "operation" = 'publish' AND "state" = 'open'
+        FOR UPDATE`,
+      [editionId],
+    );
+    const [stillLive] = await tx.query<{ requestId: string }>(
+      `SELECT r."request_id" AS "requestId"
+         FROM "textbook_request" r JOIN "textbook_edition" d ON d."id" = r."edition_id"
+        WHERE r."edition_id" = $1::uuid AND ${livePublishRequestSql("r", "d")}
+          AND r."request_id" IS DISTINCT FROM $2::uuid
+        ORDER BY r."updated_at" DESC LIMIT 1`,
+      [editionId, input.seenOpenRequestId ?? null],
+    );
+    if (stillLive)
+      throw conflict(LIVE_ELSEWHERE, { openRequestId: stillLive.requestId });
 
     // 열려 있던 발행 작업은 그만둔다 — 그 작업이 예약한 QR 은 남고, 이번 예약이 그대로 쓴다
     await tx.execute(
@@ -299,13 +354,14 @@ export async function reservePublish(
     const steps: Array<{
       idx: number;
       kind: string;
-      view: PublishVariant;
+      view: PublishStepView;
       sectionIds: string[];
       result?: { referencePhase: "reserve" | "final" };
     }> = [];
     const references = hasTextbookPageReferences(exchange);
-    for (const view of ["student", "answers"] as const) {
-      for (const phase of references
+    const companion = publicationContract === 2 ? "teacher" : "answers";
+    for (const view of ["student", companion] as const) {
+      for (const phase of references && view !== "teacher"
         ? (["reserve", "final"] as const)
         : [undefined]) {
         for (const chunk of chunks)
@@ -318,6 +374,20 @@ export async function reservePublish(
           });
       }
       steps.push({ idx: steps.length, kind: "merge", view, sectionIds: [] });
+    }
+    if (publicationContract === 2) {
+      steps.push({
+        idx: steps.length,
+        kind: "render",
+        view: "solutions",
+        sectionIds: [],
+      });
+      steps.push({
+        idx: steps.length,
+        kind: "merge",
+        view: "solutions",
+        sectionIds: [],
+      });
     }
     // 펼침면 · 단일 HTML 은 학생용에서 만든다 — 조판기가 할 줄 알 때만 걸음을 만든다(없는 산출물을 있다고 적지 않는다)
     if (deps.renderer.spread)
@@ -338,9 +408,16 @@ export async function reservePublish(
     // 굳히기 · 판 적기까지 끝난 뒤의 값이 «조판할 판본»이다
     const baseRevision = await aggregateRevision(tx, editionId);
     await tx.execute(
-      `INSERT INTO "textbook_request" ("user_id", "request_id", "operation", "edition_id", "state", "base_revision", "body_hash", "updated_at")
-       VALUES ($1::uuid, $2::uuid, 'publish', $3::uuid, 'open', $4::int, $5::text, ${SQL_NOW})`,
-      [actor.id, input.requestId, editionId, baseRevision, bodyHash],
+      `INSERT INTO "textbook_request" ("user_id", "request_id", "operation", "edition_id", "state", "base_revision", "body_hash", "publication_contract", "updated_at")
+       VALUES ($1::uuid, $2::uuid, 'publish', $3::uuid, 'open', $4::int, $5::text, $6::smallint, ${SQL_NOW})`,
+      [
+        actor.id,
+        input.requestId,
+        editionId,
+        baseRevision,
+        bodyHash,
+        publicationContract,
+      ],
     );
     await tx.execute(
       `INSERT INTO "textbook_publish_step" ("user_id", "request_id", "idx", "kind", "view", "section_ids", "result", "updated_at")

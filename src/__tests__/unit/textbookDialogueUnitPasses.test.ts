@@ -37,6 +37,7 @@ import {
 } from "@/lib/textbook/render/recoveryMeasurement";
 import { isDialoguePlacement } from "@/lib/textbook/render/blocks/dialogue";
 import { conceptScriptForCast } from "@/lib/textbook/conceptScripts";
+import { textbookDialogueSeat } from "@/lib/textbook/characters";
 import { sha256 } from "@/lib/textbook/hash.server";
 import { launchExportBrowser } from "@/lib/export/pdfServer";
 import { renderTextbookChunk } from "@/lib/textbook/render/server";
@@ -58,6 +59,9 @@ const key = (u: { grade: string; chapter: string; section: string }) =>
 let png: Buffer, portraitId: string;
 /** The bundled concept scripts, exactly as prepareQuickCreateVisuals casts them. */
 const deps: QuickCreateDependencies = {
+  // 이 시험은 내장 대화 대본(conceptScriptForCast)의 측정 한도를 잰다. 운영 data/ 의 세 형식
+  // 원고를 읽으면 중2 원고가 저장된 뒤로 대본 대신 원고를 쓰다 등장인물 그림을 요구하며 깨진다.
+  loadConceptFormat: async () => () => undefined,
   loadFigure: async () => png,
   prepareVisuals: async (tx, scope) => {
     await putAsset(
@@ -85,10 +89,8 @@ const deps: QuickCreateDependencies = {
                 ? scope.cast.student1Id
                 : scope.cast.student2Id,
           portraitAssetId: portraitId,
-          side:
-            turn.role === "teacher" ? ("left" as const) : ("right" as const),
+          ...textbookDialogueSeat(turn.role),
           expression: turn.expression,
-          mirrorPortrait: turn.role === "student2",
           markdown: turn.markdown,
           ...(turn.presentation ? { presentation: turn.presentation } : {}),
         })),

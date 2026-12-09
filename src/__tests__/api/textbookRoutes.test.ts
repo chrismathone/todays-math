@@ -53,7 +53,11 @@ import {
 } from "@/app/api/textbook/editions/[editionId]/route";
 import { GET as getAsset } from "@/app/api/textbook/editions/[editionId]/assets/[assetId]/route";
 import { POST as postItems } from "@/app/api/textbook/editions/[editionId]/items/route";
-import { POST as postFinalize } from "@/app/api/textbook/editions/[editionId]/publish/finalize/route";
+import {
+  POST as postFinalize,
+  maxDuration as finalizeMaxDuration,
+} from "@/app/api/textbook/editions/[editionId]/publish/finalize/route";
+import { PUBLISH_STALE_SECONDS } from "@/lib/textbook/publish/job";
 import { POST as postStep } from "@/app/api/textbook/editions/[editionId]/publish/steps/next/route";
 import { PUT as putSection } from "@/app/api/textbook/editions/[editionId]/sections/[sectionId]/route";
 import {
@@ -962,5 +966,11 @@ describe("등록 · 강의 목록 · 활동 증거 라우트", () => {
       attempts: [],
       references: [],
     });
+  });
+});
+
+describe("확정 라우트의 실행 한도 (codex 여섯째 재검토)", () => {
+  it("확정 한 번은 «살아 있음» 15분 기준보다 짧게 끝난다 — 길면 검증 중에 새 예약이 그 요청을 교체한다", () => {
+    expect(finalizeMaxDuration).toBeLessThan(PUBLISH_STALE_SECONDS);
   });
 });

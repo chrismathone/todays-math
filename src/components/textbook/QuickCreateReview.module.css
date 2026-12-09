@@ -1,0 +1,311 @@
+/* 교재 만들기 «2 구성 확인»(E안). 화면 색은 오늘의수학 토큰(--learn-*), 지면 색은 --qc-* 변수. */
+.review {
+  /* 오른쪽 크게 보기의 폭(E안 — 지면을 읽을 만큼). 옆 메뉴가 있는 1280 화면에서도 나란히 선다. */
+  --strip-aside: clamp(360px, 46%, 560px);
+  /* 구성 카드에는 지면 띠의 쪽 리본을 그리지 않는다(E안 카드에 없다 — 미니어처가 제 꼴을 보인다). */
+  --paper-strip-accent: transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.muted {
+  margin: 0;
+  color: var(--learn-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.topline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 12px 16px;
+  border: 1px solid var(--learn-track);
+  border-radius: 10px;
+  background: var(--learn-surface);
+}
+.topline strong {
+  font-size: 15px;
+}
+.end {
+  margin-left: auto;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 7px 12px;
+  border: 1px solid var(--learn-control);
+  border-radius: 8px;
+  background: var(--learn-surface);
+  color: var(--learn-ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.button[aria-pressed="true"] {
+  border-color: var(--learn-accent);
+  background: var(--learn-soft);
+  font-weight: 700;
+}
+.segments {
+  display: inline-flex;
+}
+.segments button {
+  min-height: 36px;
+  padding: 7px 14px;
+  border: 1px solid var(--learn-control);
+  background: var(--learn-surface);
+  color: var(--learn-ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.segments button + button {
+  border-left: 0;
+}
+.segments button:first-child {
+  border-radius: 8px 0 0 8px;
+}
+.segments button:last-child {
+  border-radius: 0 8px 8px 0;
+}
+.segments button[aria-checked="true"] {
+  border-color: var(--learn-accent);
+  background: var(--learn-soft);
+  color: var(--learn-accent);
+  font-weight: 700;
+}
+.segments button:disabled,
+.button:disabled,
+.startButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.cast {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--learn-muted);
+  font-size: 13px;
+}
+.note {
+  margin: -6px 0 0;
+  color: var(--learn-muted);
+  font-size: 12px;
+}
+.previewHead {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.headLine {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.headLine h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.notice {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--learn-soft);
+  color: var(--learn-ink);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.caption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: center;
+  word-break: keep-all;
+}
+.pages {
+  color: var(--learn-muted);
+  white-space: nowrap;
+}
+.tag {
+  color: var(--learn-muted);
+  font-size: 11px;
+}
+.colors {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--learn-track);
+}
+.colors h3 {
+  margin: 0;
+  font-size: 14px;
+}
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.swatch {
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--learn-control);
+  border-radius: 4px;
+}
+.slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: 8px 16px;
+}
+.slot label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.slot input[type="color"] {
+  width: 36px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--learn-control);
+  border-radius: 6px;
+  background: var(--learn-surface);
+  cursor: pointer;
+}
+.slot code {
+  margin-left: auto;
+  color: var(--learn-muted);
+  font-size: 12px;
+}
+.issue {
+  margin: 4px 0 0;
+  color: var(--learn-danger);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.asideHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.asideHead strong {
+  font-size: 14px;
+}
+/* 크게 보기는 제 안에서 넘긴다 — 오른쪽 칸(또는 좁은 화면의 아래)이 왼쪽보다 길어지지 않고, 단추 줄이 늘 보인다. */
+.large {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 160px;
+  max-height: 75dvh;
+  padding: 12px;
+  border: 1px solid var(--learn-control);
+  background: #fff;
+  overflow: hidden auto;
+  scrollbar-gutter: stable;
+}
+.paper {
+  width: max-content;
+}
+.placeholder {
+  margin: 24px 0;
+  color: var(--learn-muted);
+  font-size: 13px;
+  text-align: center;
+}
+.moves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border: 1px solid var(--learn-track);
+  border-radius: 10px;
+  background: var(--learn-surface);
+}
+.startButton {
+  min-height: 48px;
+  padding: 12px 22px;
+  border: 1px solid var(--learn-accent);
+  border-radius: 8px;
+  background: var(--learn-accent);
+  color: var(--learn-on-accent);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.error {
+  margin: 0;
+  color: var(--learn-danger);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.castGroup {
+  margin: 12px 0 0;
+  padding: 12px 0 0;
+  border: 0;
+  border-top: 1px solid var(--learn-track);
+}
+.castGroup legend {
+  font-weight: 700;
+  font-size: 14px;
+}
+.characters {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.characterButton {
+  padding: 8px 4px;
+  border: 1px solid var(--learn-track);
+  border-radius: 10px;
+  background: var(--learn-surface);
+  color: var(--learn-ink);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.characterButton[aria-pressed="true"] {
+  border-color: var(--learn-accent);
+  outline: 2px solid var(--learn-accent);
+  background: var(--learn-soft);
+}
+.face {
+  display: block;
+  width: 64px;
+  max-width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  margin: 0 auto 4px;
+}
+.face img {
+  display: block;
+  width: 200%;
+  height: 200%;
+  max-width: none;
+}
+@media (max-width: 640px) {
+  .characters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .end {
+    margin-left: 0;
+  }
+}

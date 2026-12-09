@@ -72,6 +72,11 @@ export type FrozenProblem = {
   figureDims: number[];
   figureSourceMm: number[];
   choiceFigureIndex: number[];
+  /**
+   * 소단원의 교육과정 차례(`unit.order_index`) — 낼 때 서버가 은행 문항의 단원에서 싣는다(2026-12-09 · 성적표 v2 단원 묶음).
+   * 이전에 낸 발행본에는 없다 — 읽는 쪽이 은행 문항의 단원으로 대신한다.
+   */
+  unitOrder?: number;
 };
 
 export type FrozenPayload = {

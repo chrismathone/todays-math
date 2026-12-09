@@ -38,16 +38,30 @@ export function worksheetRowLabel(problem: StudioProblem): {
   const source = problem.sourceLabel?.trim() || "";
   const fallback = problem.section || source || "가져온 문제";
   if (!place) return { text: fallback, title: fallback };
-  const text = place.number
-    ? `${place.page}쪽 ${place.number}번`
-    : `${place.page}쪽`;
+  // 오늘 영어 «문제 추출»은 인쇄된 이름을 묶기가 안다 — «3» · «서술형 1»(문자 인식의 번호가 없다)
+  const english = problem.englishExtract?.label.trim();
+  const text = english
+    ? `${place.page}쪽 ${/^\d+$/.test(english) ? `${english}번` : english}`
+    : place.number
+      ? `${place.page}쪽 ${place.number}번`
+      : `${place.page}쪽`;
   return { text, title: source || fallback };
+}
+
+/** 영어 «문제 추출» 이름의 차례 — 객관식 번호, 그 뒤에 서술형(시험지 차례 그대로). 모르면 0. */
+function englishLabelOrder(label: string) {
+  const plain = /^(\d+)$/.exec(label.trim());
+  if (plain) return Number(plain[1]);
+  const written = /^서술형\s*(\d+)$/.exec(label.trim());
+  return written ? 10_000 + Number(written[1]) : 0;
 }
 
 /** 정렬 열쇠 — 원본 자리를 모르면 맨 뒤(그런 문항은 혼자 한 묶음이라 실제로는 안 밀린다). */
 function placeKey(problem: StudioProblem): [number, number] {
   const place = sourcePlace(problem);
   if (!place) return [Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER];
+  if (problem.englishExtract)
+    return [place.page, englishLabelOrder(problem.englishExtract.label)];
   return [place.page, place.number ?? 0];
 }
 
@@ -86,3 +100,13 @@ export function isSourceOrdered(list: StudioProblem[]): boolean {
   const sorted = sortBySourceOrder(list);
   return sorted.every((problem, index) => problem === list[index]);
 }
+
+/**
+ * 「문제 순서」의 옮기기 · 끌어 놓은 자리의 칸 수 — 순서 바꾸기 공용 셈(`@/components/reorder/reorderMath`)을 그대로 쓴다.
+ * ↑ ↓ 단추는 ±1 을, 끌어 놓기(원장님 2026-12-08)는 놓은 자리까지의 칸 수를 넘긴다 — 사이 문항은 한 칸씩 밀린다.
+ * 끄는 자리마다 셈을 따로 두지 않는다(원장님 2026-12-08 «끌어 옮기기 방식이 두 가지 남았다 — 하나로 합쳐»).
+ */
+export {
+  moveItem as moveWorksheetItem,
+  dropOffset,
+} from "@/components/reorder/reorderMath";

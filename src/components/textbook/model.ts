@@ -26,7 +26,7 @@ export type RegisterFields = {
 };
 
 export type Audience = "teacher" | "student";
-export type PreviewMode = "draft" | "student" | "teacher";
+export type PreviewMode = "student" | "teacher" | "solutions";
 export type ZoomMode = "fit" | "wide";
 export type StudioPane = "manuscript" | "preview";
 export type SectionStatus = "draft" | "saved" | "needs-review" | "error";
@@ -196,6 +196,7 @@ export type EditionDetail = {
   structureRevision: number;
   /** 판본 행의 revision. 담기·다시 고정·발행 예약이 이 값을 보낸다. */
   aggregateRevision: number;
+  pdfKinds?: import("@/contracts/textbook.contract").TextbookEditionPdfKind[];
   config: EditionConfig;
   units: OutlineUnit[];
   /** 목차 PATCH에 그대로 되돌리는 서버 원고. 없으면 순서를 저장하지 않는다. */
@@ -208,6 +209,28 @@ export type BookSummary = {
   shared: boolean;
   archived: boolean;
   activeEditionId: string | null;
+  /** 목록 상태 열 — 초안 · 조판 중(끝나지 않은 PDF 조판) · 발행(2026-12-09). 모르면 없다 */
+  status?: "draft" | "publishing" | "published";
+  /** 목록 한 줄의 범위 · 분량 · 만든 때(2026-12-04 — 같은 제목의 교재를 가른다). 모르면 없다 */
+  overview?: BookOverview | null;
+  createdAt?: string;
+  /** 만든 사람 — 지점에 공유된 교재가 섞이므로 목록에 보인다(2026-12-09) */
+  ownerName?: string;
+  /** 지우기는 주인만 */
+  isOwner?: boolean;
+};
+
+export type BookOverview = {
+  schoolLevel: string | null;
+  grade: number | null;
+  semester: number | null;
+  firstSection: string | null;
+  lastSection: string | null;
+  sectionUnitCount: number;
+  problemCount: number;
+  sectionCount: number;
+  mode?: "integrated" | "concept" | "practice" | null;
+  pageTarget?: number | null;
 };
 
 export type StudioIssue = {
@@ -266,7 +289,7 @@ export type PaperPreviewInput = {
   blocks: SectionBlock[];
   portraits: Portrait[];
   answer: string | null;
-  answerPlacement: "manuscript" | "sheet" | "hidden";
+  answerPlacement: "sheet" | "hidden";
   parityMessage: string | null;
   pageLabel: string;
 };
@@ -329,11 +352,8 @@ export function orderBlankPicks(picks: readonly BlankPick[]): OrderResult {
 export function answerPlacement(
   audience: Audience,
   mode: PreviewMode,
-): "manuscript" | "sheet" | "hidden" {
-  if (audience !== "teacher") return "hidden";
-  if (mode === "student") return "hidden";
-  if (mode === "draft") return "manuscript";
-  return "sheet";
+): "sheet" | "hidden" {
+  return audience === "teacher" && mode === "teacher" ? "sheet" : "hidden";
 }
 
 /** 학생 세션에는 모드와 무관하게 정답을 넘기지 않는다. */

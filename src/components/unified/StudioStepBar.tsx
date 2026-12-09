@@ -45,6 +45,8 @@ export default function StudioStepBar({
   canExport = true,
   canCompose,
   canStudio = true,
+  showExport = true,
+  cropStepLabel = "문제&도형 잘라내기",
   onStep,
   barRef,
   children,
@@ -77,6 +79,13 @@ export default function StudioStepBar({
    * 왼쪽 메뉴가 못 쓰는 메뉴를 감추는 것과 같은 규칙이다(`WORKSPACE_MENUS`).
    */
   canStudio?: boolean;
+  /**
+   * «양식 구성·출력» 탭을 세우나. 오늘 영어 «문제 추출»(2026-12-07)은 시험지로 내보내는 길이 아직 없어
+   * 세우지 않는다 — 갈 수 없는 자리는 흐리게도 세우지 않는다(위 `canStudio` 와 같은 규칙).
+   */
+  showExport?: boolean;
+  /** 잘라내기 탭 이름 — 영어는 도형을 따로 자르지 않아 «문제 잘라내기». */
+  cropStepLabel?: string;
   onStep: (next: StudioStep) => void;
   barRef?: Ref<HTMLDivElement>;
   children?: ReactNode;
@@ -143,14 +152,16 @@ export default function StudioStepBar({
                 </button>
               </>
             )}
-            <button
-              type="button"
-              aria-pressed={step === "export"}
-              disabled={!canExport || !(canCompose ?? pickedCount > 0)}
-              onClick={() => onStep("export")}
-            >
-              3 양식 구성·출력 <b>{pickedCount}</b>
-            </button>
+            {showExport && (
+              <button
+                type="button"
+                aria-pressed={step === "export"}
+                disabled={!canExport || !(canCompose ?? pickedCount > 0)}
+                onClick={() => onStep("export")}
+              >
+                3 양식 구성·출력 <b>{pickedCount}</b>
+              </button>
+            )}
           </nav>
         )}
       </div>
@@ -171,7 +182,7 @@ export default function StudioStepBar({
               disabled={!canCrop}
               onClick={() => onStep("crop")}
             >
-              문제&amp;도형 잘라내기
+              {cropStepLabel}
             </button>
           </nav>
         )}

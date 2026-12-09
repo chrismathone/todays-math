@@ -4,7 +4,12 @@ import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 import { launchExportBrowser } from "@/lib/export/pdfServer";
-import { getTextbookCharacter } from "@/lib/textbook/characters";
+import {
+  getTextbookCharacter,
+  TEXTBOOK_DIALOGUE_SEATS,
+  textbookDialogueSeat,
+  textbookDialogueSeatOf,
+} from "@/lib/textbook/characters";
 import {
   conceptScriptFor,
   conceptScriptForCast,
@@ -68,16 +73,15 @@ const base = {
   kind: "dialogue" as const,
 };
 
-/** The route's own projection of a manuscript turn, with the chosen cast. */
+/** The route's own projection of a manuscript turn, with the chosen cast and its seat. */
 function blocksOf(script: ConceptTeachingScript, cast: Cast): DialogueBlock[] {
   return script.dialogue.map((turn, index) => ({
     ...base,
     id: `dialogue.turn-${index}`,
     speakerId: `tb-portrait-${cast[turn.role]}`,
     portraitAssetId: `asset-${cast[turn.role]}`,
-    side: turn.role === "teacher" ? "left" : "right",
+    ...textbookDialogueSeat(turn.role),
     expression: turn.expression,
-    mirrorPortrait: turn.role !== "teacher",
     markdown: turn.markdown,
     presentation: turn.presentation,
     castRole: turn.role,
@@ -128,7 +132,10 @@ describe("a speech turn", () => {
           `tb-portrait-frame tb-expression-${block.expression}`,
         );
         expect(html).toContain("data-textbook-portrait-atlas");
-        expect(html.includes("tb-frame-mirrored")).toBe(!teacher);
+        // Only the second student's portrait is turned, to face the first.
+        expect(html.includes("tb-frame-mirrored")).toBe(
+          block.castRole === "student2",
+        );
         expect(html).toContain(`/assets/asset-${cast[block.castRole!]}.png`);
       }
     }
@@ -206,7 +213,7 @@ describe("a speech turn", () => {
       resources,
     );
     expect(plain.slice(0, plain.indexOf(">") + 1)).toBe(
-      '<div class="tb-dialogue tb-dialogue-atlas tb-dialogue-left tb-speaker-teacher" data-expression="question" data-speaker-id="tb-portrait-teacher-f1" data-dialogue-role="teacher" data-dialogue-kind="speech">',
+      '<div class="tb-dialogue tb-dialogue-atlas tb-dialogue-left tb-speaker-teacher" data-expression="question" data-speaker-id="tb-portrait-teacher-f1" data-dialogue-role="teacher" data-dialogue-cast="teacher" data-dialogue-kind="speech">',
     );
     for (const size of [9.25, 10.6, 9.1, Number.NaN])
       expect(() =>
@@ -243,6 +250,70 @@ describe("a speech turn", () => {
         `<div class="tb-dialogue tb-dialogue-right" data-expression="aha"><div class="tb-portrait tb-mirrored"><img data-textbook-image src="/assets/legacy-portrait.png" alt="${speakerId}"></div><div class="tb-bubble"><strong>${speakerId}</strong>${renderTextbookMarkdown("분수 $\\frac12$")}</div></div>`,
       );
     }
+  });
+});
+
+describe("the second student's seat", () => {
+  it("is one table: a new book records the turned portrait, a saved book reads the seat back from it", () => {
+    expect(TEXTBOOK_DIALOGUE_SEATS).toEqual({
+      teacher: { side: "left", mirrorPortrait: false },
+      student1: { side: "right", mirrorPortrait: false },
+      student2: { side: "right", mirrorPortrait: true },
+    });
+    for (const role of ["teacher", "student1", "student2"] as const) {
+      const seat = textbookDialogueSeat(role);
+      expect(
+        textbookDialogueSeatOf({
+          role: role === "teacher" ? "teacher" : "student",
+          mirrorPortrait: seat.mirrorPortrait,
+        }),
+      ).toBe(role);
+    }
+    // A teacher is never read as a student, whatever the stored flag says.
+    expect(
+      textbookDialogueSeatOf({ role: "teacher", mirrorPortrait: true }),
+    ).toBe("teacher");
+  });
+
+  it("paints the second student's bubble from the same stored fact that turns the portrait", () => {
+    for (const cast of [DEFAULT_CAST, OTHER_CAST]) {
+      const speech = lessonOne(cast).filter(
+        (block) => block.presentation!.kind === "speech",
+      );
+      // The first lesson has both students speaking.
+      expect(new Set(speech.map((block) => block.castRole))).toEqual(
+        new Set(["teacher", "student1", "student2"]),
+      );
+      for (const block of speech) {
+        // A saved book has no cast role: the same seat comes from the stored turn.
+        const saved = renderDialogueHtml(
+          { ...block, castRole: undefined },
+          resources,
+        );
+        expect(saved).toBe(renderDialogueHtml(block, resources));
+        expect(attr(saved, "data-dialogue-cast")).toBe(block.castRole);
+        expect(saved.includes("tb-frame-mirrored")).toBe(
+          attr(saved, "data-dialogue-cast") === "student2",
+        );
+      }
+    }
+    // A cast role that disagrees with the stored portrait is refused, never painted.
+    const [student1] = lessonOne(DEFAULT_CAST).filter(
+      (block) => block.castRole === "student1",
+    );
+    expect(() =>
+      renderDialogueHtml({ ...student1!, mirrorPortrait: true }, resources),
+    ).toThrow(/자리/);
+    // A saved turn that only turns its portrait is the second student.
+    expect(
+      attr(
+        renderDialogueHtml(
+          { ...student1!, castRole: undefined, mirrorPortrait: true },
+          resources,
+        ),
+        "data-dialogue-cast",
+      ),
+    ).toBe("student2");
   });
 });
 
@@ -304,7 +375,7 @@ describe("a board", () => {
     );
     expect(html).not.toMatch(/tb-bubble|tb-portrait|<img|tb-speaker-/);
     expect(html).toContain(
-      '<small class="tb-board-title"><i aria-hidden="true"></i><span>같은 수를 다른 모습으로</span></small>',
+      '<small class="tb-board-title">같은 수를 다른 모습으로</small>',
     );
     expect(html).toContain(
       '<div class="tb-board-formula"><p><span data-textbook-math>',
@@ -337,7 +408,9 @@ describe("a board", () => {
       lessonTitle: "덧셈의 교환법칙",
     });
     const third = renderDialogueHtml(law, resources);
-    expect(third).toContain("<span>덧셈의 교환법칙</span>");
+    expect(third).toContain(
+      '<small class="tb-board-title">덧셈의 교환법칙</small>',
+    );
     expect(third).toContain('<div class="tb-board-text"><p>');
     expect(third).not.toMatch(/tb-board-formula|tb-board-note|tb-bubble/);
     expect(third).toContain(
@@ -405,7 +478,11 @@ describe("a board", () => {
     expect(html).toMatch(
       /^<div class="tb-dialogue-board" data-dialogue-role="board" data-dialogue-kind="board" data-lesson-key="U01" data-lesson-title="나눗셈이 끝나지 않는다면\?">/,
     );
-    expect(html).toContain("<span>끝나는 소수와 끝없이 이어지는 소수</span>");
+    expect(html).toContain(
+      '<small class="tb-board-title">끝나는 소수와 끝없이 이어지는 소수</small>',
+    );
+    // The chalkboard carries no marker before its title.
+    expect(html).not.toMatch(/<i[ >]/);
     expect(html).toContain(
       renderTextbookMarkdown(
         "$\\displaystyle \\frac38=0.375\\qquad \\frac13=0.333\\ldots$",
@@ -624,9 +701,46 @@ describe("lessons and the page's helpers", () => {
       ".tb-dialogue-backdrop",
       ".tb-dialogue.tb-dialogue-atlas .tb-bubble",
       ".tb-dialogue.tb-dialogue-atlas.tb-speaker-student .tb-bubble",
+      '.tb-dialogue.tb-dialogue-atlas.tb-speaker-student[data-dialogue-cast="student2"] .tb-bubble',
       ".tb-dialogue-board",
       ".tb-dialogue-continue>b",
     ]);
+    // The second student: sky bubble and edge; the tail inherits the bubble's colour.
+    expect(
+      rule(
+        '.tb-dialogue.tb-dialogue-atlas.tb-speaker-student[data-dialogue-cast="student2"]',
+      ),
+    ).toBe("--tb-dialogue-edge:var(--tb-student2-line,#bcd6e8)");
+    expect(
+      rule(
+        '.tb-dialogue.tb-dialogue-atlas.tb-speaker-student[data-dialogue-cast="student2"] .tb-bubble',
+      ),
+    ).toBe(
+      "background:var(--tb-student2-bubble,#dcedf8);border-color:var(--tb-dialogue-edge)",
+    );
+    expect(rule(".tb-dialogue.tb-dialogue-atlas .tb-bubble:before")).toContain(
+      "background:inherit",
+    );
+    // The board is a chalkboard in a wooden frame, printed with its colours.
+    const board = rule(".tb-dialogue-board")!;
+    for (const part of [
+      // Colours are theme variables (교재 만들기 «구성 확인»); the fallback is the chalkboard.
+      "background:var(--tb-board-bg,#2e4a3b)",
+      "border:0",
+      "box-shadow:inset 0 0 0 .25mm #00000040,0 0 0 3pt var(--tb-board-frame,#9a7550),0 .7mm 0 3pt var(--tb-board-ledge,#7d5c3c)",
+      "color:var(--tb-board-ink,#f4f2e8)",
+      "-webkit-print-color-adjust:exact",
+      "print-color-adjust:exact",
+    ])
+      expect(board).toContain(part);
+    expect(rule(".tb-dialogue-board>.tb-board-title")).toContain(
+      "font-size:8.5pt;font-weight:700",
+    );
+    expect(rule(".tb-dialogue-board>.tb-board-title")).toContain(
+      "color:var(--tb-board-title,#f3dd8a)",
+    );
+    expect(rule(".tb-dialogue-board strong")).toBe("color:#fff");
+    expect(DIALOGUE_CSS).not.toContain(".tb-board-title>i");
     expect(rule(".tb-dialogue.tb-dialogue-atlas .tb-bubble")).toContain(
       "font-size:var(--tb-dialogue-size,10.5pt)",
     );
@@ -637,10 +751,10 @@ describe("lessons and the page's helpers", () => {
       [
         "font-size:5.5pt",
         "font-size:var(--tb-dialogue-size,10.5pt)",
-        "font-size:7pt",
+        "font-size:8.5pt",
         "font-size:var(--tb-dialogue-size,10.5pt)",
         "font-size:var(--tb-dialogue-size,10.5pt)",
-        "font-size:8pt",
+        "font-size:8.5pt",
         "font-size:9.2pt",
         "font-size:7pt",
         "font-size:6pt",
@@ -659,6 +773,30 @@ describe.skipIf(process.env.TEXTBOOK_VISUAL_TEST !== "1")(
   () => {
     const WIDTH_MM = 176;
     const MM = 96 / 25.4;
+    const CHALK = "rgb(244, 242, 232)";
+    /** Colours as the page computes them, by seat: bubble and edge. */
+    const BUBBLE = {
+      teacher: ["rgb(255, 255, 255)", "rgb(223, 232, 225)"],
+      student1: ["rgb(255, 240, 184)", "rgb(234, 223, 175)"],
+      student2: ["rgb(220, 237, 248)", "rgb(188, 214, 232)"],
+    } as const;
+    /** A board with a fraction, a root, a key word and a note: every ink the chalk must carry. */
+    const chalkProbe: DialogueBlock = {
+      ...base,
+      id: "dialogue.chalk-probe",
+      speakerId: "tb-portrait-teacher-f1",
+      portraitAssetId: "asset-teacher-f1",
+      side: "left",
+      expression: "neutral",
+      mirrorPortrait: false,
+      markdown:
+        "**분수와 근호 ($n$은 자연수)**\n\n$\\frac{1}{2}=\\sqrt{\\frac{1}{4}}$\n\n**근호** 안의 수가 $\\frac14$이면 그 값은 $\\frac12$이다.",
+      presentation: {
+        kind: "board",
+        lessonKey: "v15:U01:1",
+        lessonTitle: "분수 모양이면 모두 같은 종류일까?",
+      },
+    };
 
     async function sample(cast: Cast, cssOrder: "after" | "before") {
       const bundle = await loadTextbookLocalBundle();
@@ -671,7 +809,7 @@ describe.skipIf(process.env.TEXTBOOK_VISUAL_TEST !== "1")(
         assetUrl: (id) => urls.get(id)!,
         qrDataUrl: () => "data:image/png;base64,AA==",
       };
-      const blocks = lessonOne(cast);
+      const blocks = [...lessonOne(cast), chalkProbe];
       const body = `<main class="tb-measure" style="position:relative;width:${WIDTH_MM}mm">${blocks
         .map(
           (block) =>
@@ -743,6 +881,8 @@ describe.skipIf(process.env.TEXTBOOK_VISUAL_TEST !== "1")(
                     turn.querySelector<HTMLElement>(".tb-portrait-name");
                   const formula =
                     turn.querySelector<HTMLElement>(".tb-board-formula");
+                  const title =
+                    turn.querySelector<HTMLElement>(".tb-board-title");
                   const inner = Array.from(
                     turn.querySelectorAll(
                       ".katex-html,.tb-portrait-frame,.tb-bubble,.tb-board-formula",
@@ -757,7 +897,41 @@ describe.skipIf(process.env.TEXTBOOK_VISUAL_TEST !== "1")(
                     wrapperBackground: css(wrapper).backgroundColor,
                     wrapperPadding: css(wrapper).padding,
                     turnBackground: css(turn).backgroundColor,
+                    turnColor: css(turn).color,
+                    turnBorderPx: parseFloat(css(turn).borderTopWidth),
+                    turnShadow: css(turn).boxShadow,
+                    turnMarginTopPx: parseFloat(css(turn).marginTop),
+                    turnMarginBottomPx: parseFloat(css(turn).marginBottom),
+                    turnPrintColor: css(turn).printColorAdjust,
+                    titleColor: title && css(title).color,
+                    titleWeight: title && css(title).fontWeight,
+                    titleFontPx: title && parseFloat(css(title).fontSize),
+                    // Each formula with its fraction bars and root signs, which are
+                    // drawn in the formula's own colour; a key word's formula is bold.
+                    formulas: Array.from(
+                      turn.querySelectorAll(
+                        ":is(.tb-board-formula,.tb-board-text,.tb-board-note) .katex",
+                      ),
+                    ).map((katex) => ({
+                      key: katex.closest("strong") !== null,
+                      color: css(katex).color,
+                      lines: Array.from(
+                        katex.querySelectorAll(".frac-line"),
+                      ).map((line) => css(line).borderBottomColor),
+                      roots: Array.from(katex.querySelectorAll("svg")).map(
+                        (svg) => css(svg).fill,
+                      ),
+                    })),
+                    titleFormulas: Array.from(
+                      turn.querySelectorAll(".tb-board-title .katex"),
+                    ).map((katex) => css(katex).color),
+                    strong: Array.from(turn.querySelectorAll("strong")).map(
+                      (element) => css(element).color,
+                    ),
                     bubbleBackground: bubble && css(bubble).backgroundColor,
+                    bubbleBorder: bubble && css(bubble).borderTopColor,
+                    tailBackground:
+                      bubble && css(bubble, "::before").backgroundColor,
                     bubbleFontPx: bubble && parseFloat(css(bubble).fontSize),
                     bubblePaddingTopPx:
                       bubble && parseFloat(css(bubble).paddingTop),
@@ -813,9 +987,61 @@ describe.skipIf(process.env.TEXTBOOK_VISUAL_TEST !== "1")(
               expect(row.role).toBe("board");
               expect(row.width / MM).toBeCloseTo(WIDTH_MM - 17, 1);
               expect(row.left / MM).toBeCloseTo(8.5, 1);
-              expect(row.turnBackground).toBe("rgb(237, 243, 231)");
-              expect(row.formulaFontPx! * 0.75).toBeCloseTo(10.5, 2);
-              expect(row.formulaAlign).toBe("center");
+              // A green chalkboard with chalk-coloured ink. Its 3pt wooden frame and the
+              // ledge under it are drawn outside the box and take no height; the ink stays
+              // inside the board's own margin plus the least gap, with air beyond it.
+              expect(row.turnBackground).toBe("rgb(46, 74, 59)");
+              expect(row.turnBorderPx).toBe(0);
+              const frame = 4; // 3pt
+              const ledge = 0.7 * MM;
+              expect(row.turnShadow).toContain(
+                `rgb(154, 117, 80) 0px 0px 0px ${frame}px`,
+              );
+              expect(row.turnShadow).toMatch(
+                /rgb\(125, 92, 60\) 0px 2\.6\d*px 0px 4px/,
+              );
+              // At least 2mm of clear paper on both sides at the least gap (원장님
+              // 2026-12-09 «칠판 위아래 여백이 전혀 없음» — 0.3mm read as touching); the
+              // margins are 2.6mm and 3.2mm, measured with the board.
+              const room = DIALOGUE_FIT.minGapMm * MM;
+              const clear = 2 * MM;
+              expect(row.turnMarginTopPx + room - frame).toBeGreaterThan(clear);
+              expect(
+                row.turnMarginBottomPx + room - frame - ledge,
+              ).toBeGreaterThan(clear);
+              expect(
+                (row.turnMarginTopPx + row.turnMarginBottomPx) / MM,
+              ).toBeCloseTo(5.8, 3);
+              expect(row.turnPrintColor).toBe("exact");
+              expect(row.turnColor).toBe(CHALK);
+              expect(row.titleColor).toBe("rgb(243, 221, 138)");
+              expect(row.titleWeight).toBe("700");
+              expect(row.titleFontPx! * 0.75).toBeCloseTo(8.5, 2);
+              expect(row.formulas.length).toBeGreaterThan(0);
+              for (const formula of row.formulas)
+                for (const ink of [
+                  formula.color,
+                  ...formula.lines,
+                  ...formula.roots,
+                ])
+                  expect(ink).toBe(formula.key ? "rgb(255, 255, 255)" : CHALK);
+              for (const ink of row.strong)
+                expect(ink).toBe("rgb(255, 255, 255)");
+              for (const ink of row.titleFormulas)
+                expect(ink).toBe(row.titleColor);
+              if (block === chalkProbe) {
+                expect(row.titleFormulas.length).toBe(1);
+                expect(
+                  row.formulas.flatMap((formula) => formula.lines).length,
+                ).toBeGreaterThanOrEqual(3);
+                expect(
+                  row.formulas.flatMap((formula) => formula.roots).length,
+                ).toBeGreaterThan(0);
+                expect(row.strong.length).toBeGreaterThan(0);
+              } else {
+                expect(row.formulaFontPx! * 0.75).toBeCloseTo(10.5, 2);
+                expect(row.formulaAlign).toBe("center");
+              }
               expect(row.bubbleFontPx).toBeNull();
               continue;
             }
@@ -828,9 +1054,11 @@ describe.skipIf(process.env.TEXTBOOK_VISUAL_TEST !== "1")(
             expect(row.width / MM).toBeLessThanOrEqual(
               (WIDTH_MM - 7) * (teacher ? 0.93 : 0.89) + 0.05,
             );
-            expect(row.bubbleBackground).toBe(
-              teacher ? "rgb(255, 255, 255)" : "rgb(255, 240, 184)",
-            );
+            // Teacher white, first student yellow, second student sky: the tail too.
+            const [fill, edge] = BUBBLE[block.castRole!];
+            expect(row.bubbleBackground).toBe(fill);
+            expect(row.bubbleBorder).toBe(edge);
+            expect(row.tailBackground).toBe(fill);
             expect(row.bubbleFontPx! * 0.75).toBeCloseTo(10.5, 2);
             expect(row.bubblePaddingTopPx! / MM).toBeCloseTo(1.799, 1);
             expect(row.bubbleOverflows).toBe(false);
@@ -842,7 +1070,7 @@ describe.skipIf(process.env.TEXTBOOK_VISUAL_TEST !== "1")(
             expect(row.frameHeight! / MM).toBeCloseTo(10.501, 1);
             expect(row.frameOverflow).toBe("hidden");
             expect(row.imageRatio).toBeCloseTo(2, 2);
-            expect(row.frameMirrored).toBe(!teacher);
+            expect(row.frameMirrored).toBe(block.castRole === "student2");
             expect(row.nameFontPx! * 0.75).toBeCloseTo(5.5, 2);
             // The name stays on one line under the face.
             expect(row.nameHeight! / MM).toBeLessThan(3);
@@ -907,6 +1135,11 @@ describe.skipIf(process.env.TEXTBOOK_VISUAL_TEST !== "1")(
               main.style.margin = "8mm";
               main.prepend(backdrop);
             }, DIALOGUE_BACKDROP.className);
+            await page.setViewport({
+              width: 900,
+              height: 1600,
+              deviceScaleFactor: 3,
+            });
             const element = await page.$("main");
             await writeFile(
               path.join(out, `dialogue-${cast.teacher}-${cssOrder}.png`),

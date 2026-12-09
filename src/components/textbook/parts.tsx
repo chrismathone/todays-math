@@ -34,8 +34,6 @@ import {
   type Audience,
   type BlankForm,
   type BlankPick,
-  type BookSummary,
-  type ImportMode,
   type NamedChoice,
   type OutlineUnit,
   type PaperPreviewInput,
@@ -49,291 +47,6 @@ import {
   type ZoomMode,
 } from "@/components/textbook/model";
 import styles from "@/components/textbook/textbook.module.css";
-
-export function BookList({
-  books,
-  emptyNote = true,
-  title,
-  volumeCode,
-  curriculumVersion,
-  pageTarget,
-  videoPolicy,
-  studentSolutionPolicy,
-  schoolLevel,
-  grade,
-  semester,
-  bookMode,
-  innerMarginMm,
-  outerMarginMm,
-  coverMode,
-  busy,
-  onTitle,
-  onVolume,
-  onCurriculum,
-  onPageTarget,
-  onVideoPolicy,
-  onSolutionPolicy,
-  onSchoolLevel,
-  onGrade,
-  onSemester,
-  onBookMode,
-  onInnerMargin,
-  onOuterMargin,
-  onCoverMode,
-  onCreate,
-  onOpen,
-  onImport,
-}: {
-  books: BookSummary[];
-  /** 목록 없이 생성 양식으로만 쓸 때 — 다른 자리에 목록이 있으면 «없습니다» 를 내지 않는다 */
-  emptyNote?: boolean;
-  title: string;
-  volumeCode: string;
-  curriculumVersion: string;
-  pageTarget: string;
-  videoPolicy: "required" | "optional";
-  studentSolutionPolicy: "never" | "assigned";
-  schoolLevel: "elementary" | "middle" | "high";
-  grade: string;
-  semester: "1" | "2";
-  bookMode: "integrated" | "concept" | "practice";
-  innerMarginMm: string;
-  outerMarginMm: string;
-  coverMode: "included" | "separate";
-  busy: boolean;
-  onTitle: (value: string) => void;
-  onVolume: (value: string) => void;
-  onCurriculum: (value: string) => void;
-  onPageTarget: (value: string) => void;
-  onVideoPolicy: (value: "required" | "optional") => void;
-  onSolutionPolicy: (value: "never" | "assigned") => void;
-  onSchoolLevel: (value: "elementary" | "middle" | "high") => void;
-  onGrade: (value: string) => void;
-  onSemester: (value: "1" | "2") => void;
-  onBookMode: (value: "integrated" | "concept" | "practice") => void;
-  onInnerMargin: (value: string) => void;
-  onOuterMargin: (value: string) => void;
-  onCoverMode: (value: "included" | "separate") => void;
-  onCreate: () => void;
-  onOpen: (book: BookSummary) => void;
-  onImport: () => void;
-}) {
-  const gradeMax = schoolLevel === "elementary" ? 6 : 3;
-  return (
-    <section className={styles.panel} aria-label="교재 목록">
-      <h2>교재</h2>
-      {books.length === 0 && emptyNote ? (
-        <p className={styles.muted}>만든 교재가 없습니다.</p>
-      ) : null}
-      <ul className={styles.list}>
-        {books.map((book) => (
-          <li key={book.bookId} className={styles.book}>
-            <span>
-              {book.title}
-              {book.archived ? " · 보관" : ""}
-            </span>
-            <button
-              type="button"
-              className={styles.button}
-              disabled={book.activeEditionId === null || busy}
-              onClick={() => onOpen(book)}
-            >
-              열기
-            </button>
-          </li>
-        ))}
-      </ul>
-      <div className={styles.bookForm}>
-        <div className={styles.bookDetails}>
-          <label className={styles.field}>
-            <span>제목</span>
-            <input
-              value={title}
-              onChange={(event) => onTitle(event.target.value)}
-            />
-          </label>
-          <label className={styles.field}>
-            <span>권 코드</span>
-            <input
-              value={volumeCode}
-              placeholder="2-1-1"
-              onChange={(event) => onVolume(event.target.value)}
-            />
-          </label>
-          <label className={styles.field}>
-            <span>교육과정</span>
-            <input
-              value={curriculumVersion}
-              onChange={(event) => onCurriculum(event.target.value)}
-            />
-          </label>
-          <label className={styles.field}>
-            <span>목표 쪽수</span>
-            <input
-              value={pageTarget}
-              inputMode="numeric"
-              onChange={(event) => onPageTarget(event.target.value)}
-            />
-          </label>
-        </div>
-        <div className={styles.bookOptions}>
-          <div className={styles.bookSettings}>
-            <label className={styles.field}>
-              <span>학교급</span>
-              <select
-                aria-label="학교급"
-                value={schoolLevel}
-                onChange={(event) => {
-                  const value = event.target.value;
-                  onSchoolLevel(
-                    value === "middle" || value === "high"
-                      ? value
-                      : "elementary",
-                  );
-                }}
-              >
-                <option value="elementary">초등</option>
-                <option value="middle">중등</option>
-                <option value="high">고등</option>
-              </select>
-            </label>
-            <label className={styles.field}>
-              <span>학년</span>
-              <select
-                aria-label="학년"
-                value={grade}
-                onChange={(event) => onGrade(event.target.value)}
-              >
-                {Array.from({ length: gradeMax }, (_, index) =>
-                  String(index + 1),
-                ).map((value) => (
-                  <option key={value} value={value}>
-                    {value}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className={styles.field}>
-              <span>학기</span>
-              <select
-                aria-label="학기"
-                value={semester}
-                onChange={(event) =>
-                  onSemester(event.target.value === "2" ? "2" : "1")
-                }
-              >
-                <option value="1">1학기</option>
-                <option value="2">2학기</option>
-              </select>
-            </label>
-            <label className={styles.field}>
-              <span>구성</span>
-              <select
-                aria-label="구성"
-                value={bookMode}
-                onChange={(event) => {
-                  const value = event.target.value;
-                  onBookMode(
-                    value === "concept" || value === "practice"
-                      ? value
-                      : "integrated",
-                  );
-                }}
-              >
-                <option value="integrated">통합</option>
-                <option value="concept">개념</option>
-                <option value="practice">연습</option>
-              </select>
-            </label>
-            <label className={styles.field}>
-              <span>안쪽 여백</span>
-              <input
-                aria-label="안쪽 여백"
-                value={innerMarginMm}
-                inputMode="numeric"
-                onChange={(event) => onInnerMargin(event.target.value)}
-              />
-            </label>
-            <label className={styles.field}>
-              <span>바깥 여백</span>
-              <input
-                aria-label="바깥 여백"
-                value={outerMarginMm}
-                inputMode="numeric"
-                onChange={(event) => onOuterMargin(event.target.value)}
-              />
-            </label>
-            <label className={styles.field}>
-              <span>표지</span>
-              <select
-                aria-label="표지"
-                value={coverMode}
-                onChange={(event) =>
-                  onCoverMode(
-                    event.target.value === "included" ? "included" : "separate",
-                  )
-                }
-              >
-                <option value="separate">별도</option>
-                <option value="included">포함</option>
-              </select>
-            </label>
-            <label className={styles.field}>
-              <span>영상</span>
-              <select
-                value={videoPolicy}
-                onChange={(event) =>
-                  onVideoPolicy(
-                    event.target.value === "required" ? "required" : "optional",
-                  )
-                }
-              >
-                <option value="optional">선택</option>
-                <option value="required">필수</option>
-              </select>
-            </label>
-            <label className={styles.field}>
-              <span>학생 글 해설</span>
-              <select
-                value={studentSolutionPolicy}
-                onChange={(event) =>
-                  onSolutionPolicy(
-                    event.target.value === "assigned" ? "assigned" : "never",
-                  )
-                }
-              >
-                <option value="never">열지 않음</option>
-                <option value="assigned">배정한 QR만</option>
-              </select>
-            </label>
-          </div>
-          <div className={styles.bookActions}>
-            <button
-              type="button"
-              className={styles.primary}
-              disabled={
-                busy ||
-                title.trim() === "" ||
-                volumeCode.trim() === "" ||
-                curriculumVersion.trim() === "" ||
-                pageTarget.trim() === ""
-              }
-              onClick={onCreate}
-            >
-              새 교재
-            </button>
-            <button type="button" className={styles.button} onClick={onImport}>
-              가져오기
-            </button>
-          </div>
-        </div>
-      </div>
-      <p className={styles.muted}>
-        주요 구획은 짝수 왼쪽에서 시작합니다. 여백은 8mm 이상 40mm 이하입니다.
-      </p>
-    </section>
-  );
-}
 
 export function Outline({
   units,
@@ -444,7 +157,6 @@ export function SectionEditor({
   draft,
   editionId,
   audience,
-  mode,
   locked,
   conflictMessage,
   serverText,
@@ -489,7 +201,6 @@ export function SectionEditor({
   draft: SectionDetail;
   editionId: string;
   audience: Audience;
-  mode: PreviewMode;
   locked: boolean;
   conflictMessage: string | null;
   serverText: string | null;
@@ -547,7 +258,6 @@ export function SectionEditor({
   lectureLink?: ReactNode;
 }) {
   const order = orderBlankPicks(draft.picks);
-  const placement = answerPlacement(audience, mode);
   const mirrorsOk = draft.portraits.every((portrait) =>
     portraitMirrorAllowed(portrait.side, portrait.mirror),
   );
@@ -1044,7 +754,7 @@ export function SectionEditor({
             </select>
           </label>
         ))}
-        {placement === "manuscript" ? (
+        {audience === "teacher" ? (
           <>
             <label className={styles.field}>
               <span>구획 정답 메모</span>
@@ -2523,7 +2233,6 @@ export function PreviewModeButtons({
 }) {
   return (
     <div className={styles.row} role="group" aria-label="지면 종류">
-      <ModeButton current={current} mode="draft" label="초안" onMode={onMode} />
       <ModeButton
         current={current}
         mode="student"
@@ -2534,6 +2243,12 @@ export function PreviewModeButtons({
         current={current}
         mode="teacher"
         label="교사용"
+        onMode={onMode}
+      />
+      <ModeButton
+        current={current}
+        mode="solutions"
+        label="정답과 해설"
         onMode={onMode}
       />
     </div>
@@ -3416,81 +3131,5 @@ export function ConfigPanel({
         </button>
       </fieldset>
     </form>
-  );
-}
-
-export function ImportPanel({
-  onSubmit,
-  busy = false,
-  note = null,
-  error = null,
-  issues = [],
-}: {
-  onSubmit: (mode: ImportMode, file: File) => void;
-  busy?: boolean;
-  note?: string | null;
-  error?: string | null;
-  /** 이 가져오기가 돌려준 항목 — 판본 검수 항목과 다른 것이다 */
-  issues?: readonly StudioIssue[];
-}) {
-  return (
-    <section
-      className={`${styles.panel} ${styles.importPanel}`}
-      aria-label="가져오기"
-    >
-      <h2>가져오기</h2>
-      <form
-        className={styles.importForm}
-        onSubmit={(event) => {
-          event.preventDefault();
-          const data = new FormData(event.currentTarget);
-          const picker = event.currentTarget.elements.namedItem("file");
-          const file =
-            picker instanceof HTMLInputElement ? picker.files?.[0] : undefined;
-          const mode = data.get("mode") === "copy" ? "copy" : "archive";
-          if (!file || file.size === 0) return;
-          onSubmit(mode, file);
-        }}
-      >
-        <label className={styles.field}>
-          <span>방식</span>
-          <select name="mode" defaultValue="archive">
-            <option value="archive">보관본</option>
-            <option value="copy">새 원고</option>
-          </select>
-        </label>
-        <label className={styles.field}>
-          <span>파일</span>
-          <input name="file" type="file" />
-        </label>
-        <button type="submit" className={styles.button} disabled={busy}>
-          {busy ? "올리는 중…" : "올리기"}
-        </button>
-      </form>
-      {note ? <p role="status">{note}</p> : null}
-      {error ? (
-        <p className={styles.alert} role="alert">
-          {error}
-        </p>
-      ) : null}
-      {issues.length > 0 ? (
-        <ul className={styles.list} aria-label="가져오기 확인 항목">
-          {issues.map((issue, index) => (
-            <li key={`${issue.path ?? ""}-${issue.message}-${index}`}>
-              {issue.severity === "error"
-                ? "오류"
-                : issue.severity === "warning"
-                  ? "경고"
-                  : "안내"}
-              {issue.path ? ` · ${issue.path}` : ""} · {issue.message}
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      <p className={styles.muted}>
-        보관본은 읽기 전용입니다. 새 원고는 새 ID를 받습니다. 오류가 있으면 열지
-        않습니다. 파일을 고친 뒤 다시 올릴 수 있습니다.
-      </p>
-    </section>
   );
 }

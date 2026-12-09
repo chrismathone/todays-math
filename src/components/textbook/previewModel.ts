@@ -297,7 +297,7 @@ function wireBlocks(
 export function buildSectionPreview(input: {
   edition: EditionDetail;
   section: SectionDetail;
-  variant: "student" | "answers";
+  variant: "student" | "teacher" | "answers";
   material?: PreviewMaterial | null;
   conceptSource?: TextbookConcept | null;
 }): SectionPreview {

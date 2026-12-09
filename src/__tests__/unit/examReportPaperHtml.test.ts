@@ -53,6 +53,7 @@ describe("성적표 서버 HTML", () => {
     expect(input.title).toContain("서하린");
     expect(input.cssText).toContain("NotoSerifKR-subset.woff2");
     expect(input.cssText).toContain("PretendardVariable.woff2");
+    expect(input.cssText).toContain("ReportSymbols-subset.woff2");
     expect(input.html).not.toMatch(/<(button|script|nav)|예시 자료|시안 인쇄/);
     const doc = pdfDocument(input, "https://math.example");
     expect(doc).not.toMatch(/fonts\.googleapis|fonts\.gstatic|cdn\.jsdelivr/);

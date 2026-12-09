@@ -1,0 +1,538 @@
+.ilearn {
+  --ilearn-midnight: #16211d;
+  --ilearn-ivory: #f5f2e9;
+  --ilearn-rust: #ab422c;
+  --ilearn-green: #405e4d;
+  --ilearn-serifs: "Story Serif", "Noto Serif KR", AppleMyungjo, Batang, serif;
+  --ilearn-gutter: var(--story-gutter, max(1.25rem, 6vw));
+  font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+.ilearn :where(h2, h3, p, figure, fieldset, ol) {
+  margin: 0;
+}
+
+.ilearn :where(fieldset, legend) {
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ilearn [hidden] {
+  display: none !important;
+}
+
+.ilearn .ilearn-wrap {
+  width: min(87.5rem, calc(100% - 2 * var(--ilearn-gutter)));
+  margin-inline: auto;
+}
+
+.ilearn .ilearn-sr,
+.ilearn :where(.ilab-options, .iexplore-options) input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.ilearn .ilearn-label {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.9rem;
+  color: var(--ilearn-label);
+  font-size: 0.84rem;
+  font-weight: 680;
+  letter-spacing: 0.025em;
+}
+
+.ilearn .ilearn-label::before {
+  inline-size: 1.35rem;
+  block-size: 1px;
+  flex: none;
+  background: currentColor;
+  content: "";
+}
+
+.ilearn .ilearn-title {
+  color: inherit;
+  font-family: var(--ilearn-serifs);
+  font-size: clamp(2.125rem, 4.6vw, 4.75rem);
+  font-weight: 530;
+  line-height: 1.23;
+  letter-spacing: -0.068em;
+}
+
+.ilearn .ilearn-lead {
+  max-inline-size: 25rem;
+  color: var(--ilearn-muted);
+  font-size: clamp(1rem, 1.32vw, 1.2rem);
+  font-weight: 460;
+  line-height: 1.72;
+}
+
+.ilearn .ilearn-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65em;
+  min-block-size: 2.75rem;
+  color: var(--ilearn-link);
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+.ilearn .ilearn-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+.ilearn :where(a, button, summary):focus-visible,
+.ilearn :where(.ilab-options, .iexplore-options) input:focus-visible + span {
+  outline: 2px solid var(--ilearn-focus);
+  outline-offset: 3px;
+}
+
+.ilab {
+  --ilearn-muted: #c6cec5;
+  --ilearn-label: #f6a88f;
+  --ilearn-link: #fce4d6;
+  --ilearn-focus: #f6a88f;
+  --ilab-rule: #46534a;
+  color: var(--ilearn-ivory);
+  background: var(--ilearn-midnight);
+}
+
+.ilab .ilab-pin {
+  display: grid;
+  align-items: center;
+  padding-block: clamp(3.25rem, 8vw, 7rem);
+  box-sizing: border-box;
+}
+
+.ilab .ilab-layout {
+  display: grid;
+  align-items: center;
+  gap: clamp(2.25rem, 5.2vw, 5.75rem);
+}
+
+.ilab .ilab-title-break {
+  display: none;
+}
+
+.ilab .ilab-intro .ilearn-lead {
+  margin-block: 1.4rem 0.8rem;
+}
+
+.ilab .ilab-station {
+  min-inline-size: 0;
+  border: 1px solid var(--ilab-rule);
+  border-radius: 0.45rem;
+  background: #202d26;
+}
+
+.ilab .ilab-specimen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 0.625rem;
+  padding: 0.9rem clamp(0.85rem, 2vw, 1.5rem);
+  border-block-end: 1px solid var(--ilab-rule);
+  color: var(--ilearn-muted);
+  font-size: clamp(0.75rem, 1vw, 0.9rem);
+  font-weight: 530;
+}
+
+.ilab .ilab-specimen span:first-child {
+  color: var(--ilearn-ivory);
+  font-weight: 660;
+}
+
+.ilab .ilab-example {
+  display: none;
+}
+
+.ilab .ilab-example[data-layer="1"],
+.ilab .ilab-station:has(#ilab-layer-2:checked) .ilab-example[data-layer="2"],
+.ilab .ilab-station:has(#ilab-layer-3:checked) .ilab-example[data-layer="3"],
+.ilab .ilab-station:has(#ilab-layer-4:checked) .ilab-example[data-layer="4"] {
+  display: block;
+}
+
+.ilab .ilab-station:has(.ilab-options input:checked:not(#ilab-layer-1)) .ilab-example[data-layer="1"] {
+  display: none;
+}
+
+.ilab .ilab-stage {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  block-size: clamp(12.25rem, 53vw, 22rem);
+  padding: 0 0.75rem 0.8rem;
+  box-sizing: border-box;
+  background:
+    radial-gradient(ellipse at 50% 88%, #3d4e41 0%, transparent 69%),
+    #23312a;
+}
+
+.ilab .ilab-stage::before {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, #bbcbb311 1px, transparent 1px),
+    linear-gradient(to bottom, #bbcbb311 1px, transparent 1px);
+  background-size: 2rem 2rem;
+  background-position: center bottom;
+  mask-image: linear-gradient(transparent 4%, #000 92%);
+  content: "";
+}
+
+.ilab .ilab-stage img {
+  position: relative;
+  display: block;
+  inline-size: auto;
+  block-size: 100%;
+  max-inline-size: 100%;
+  min-block-size: 0;
+  object-fit: contain;
+  object-position: center bottom;
+  mask-image:
+    linear-gradient(to right, transparent, #000 12%, #000 88%, transparent),
+    linear-gradient(to top, transparent, #000 8%);
+  mask-composite: intersect;
+}
+
+.ilab .ilab-reading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 1rem;
+  padding: 0.75rem clamp(0.85rem, 2vw, 1.5rem) 0.9rem;
+  border-block: 1px solid var(--ilab-rule);
+}
+
+.ilab .ilab-reading > span,
+.ilab .ilab-control-label {
+  color: var(--ilearn-muted);
+  font-size: 0.82rem;
+  font-weight: 550;
+}
+
+.ilab .ilab-reading p {
+  color: var(--ilearn-ivory);
+  font-size: clamp(1.35rem, 2.35vw, 2.05rem);
+  font-weight: 590;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.ilab .ilab-reading strong {
+  color: #ffbc9c;
+  font-weight: 730;
+}
+
+.ilab .ilab-reading small {
+  font-size: 0.72em;
+}
+
+.ilab .ilab-controls {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(0.65rem, 2vw, 1.3rem);
+  padding: 0.625rem clamp(0.85rem, 2vw, 1.5rem);
+}
+
+.ilab .ilab-options,
+.iexplore .iexplore-options {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.ilab .ilab-options {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.ilearn :where(.ilab-options, .iexplore-options) label {
+  display: block;
+  position: relative;
+}
+
+.ilearn :where(.ilab-options, .iexplore-options) label span {
+  display: grid;
+  min-block-size: 2.75rem;
+  place-items: center;
+  box-sizing: border-box;
+  border: 1px solid var(--ilearn-option-rule);
+  border-radius: 0.2rem;
+  background: var(--ilearn-option-surface, transparent);
+  font-size: 0.91rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.ilearn :where(.ilab-options, .iexplore-options) label:hover span {
+  border-color: var(--ilearn-option-active);
+}
+
+.ilearn :where(.ilab-options, .iexplore-options) input:checked + span {
+  border-color: var(--ilearn-option-active);
+  color: var(--ilearn-option-text);
+  background: var(--ilearn-option-active);
+}
+
+.ilab .ilab-options {
+  --ilearn-option-rule: #66736a;
+  --ilearn-option-active: #f3dfcf;
+  --ilearn-option-text: #2c2721;
+}
+
+.iexplore {
+  --ilearn-muted: #4d594e;
+  --ilearn-label: var(--ilearn-green);
+  --ilearn-link: var(--ilearn-rust);
+  --ilearn-focus: var(--ilearn-rust);
+  padding-block: clamp(3.75rem, 8.6vw, 8.25rem) clamp(2rem, 4.2vw, 4.5rem);
+  color: var(--ilearn-midnight);
+  background: var(--ilearn-ivory);
+}
+
+.iexplore .iexplore-intro {
+  display: grid;
+  align-items: end;
+  gap: clamp(1.125rem, 3vw, 2.25rem);
+  margin-block-end: clamp(1.75rem, 3.9vw, 3.5rem);
+}
+
+.iexplore .iexplore-atlas {
+  border: 1px solid #b4bbab;
+  border-radius: 0.35rem;
+  background: #e5ebdf;
+  overflow: hidden;
+}
+
+.iexplore .iexplore-atlas img {
+  display: block;
+  inline-size: 100%;
+  block-size: clamp(12.75rem, 32vw, 27rem);
+  object-fit: cover;
+  object-position: 52% center;
+}
+
+.iexplore .iexplore-route {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  column-gap: 1.5rem;
+  padding: 0.28rem clamp(0.8rem, 2.3vw, 2rem);
+  border-block-start: 1px solid #b4bbab;
+  color: #314c3b;
+}
+
+.iexplore .iexplore-route ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: clamp(0.4rem, 1.55vw, 1.4rem);
+  padding: 0;
+  list-style: none;
+}
+
+.iexplore .iexplore-route li {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.4rem, 1.55vw, 1.4rem);
+  font-size: clamp(0.78rem, 1.15vw, 0.93rem);
+  font-weight: 670;
+}
+
+.iexplore .iexplore-route li + li::before {
+  color: #566759;
+  content: "→" / "";
+}
+
+.iexplore .iexplore-route .ilearn-link {
+  color: #314c3b;
+}
+
+.iexplore .iexplore-recall {
+  display: grid;
+  margin-block-start: clamp(2.25rem, 5.7vw, 5.5rem);
+  border: 1px solid #c7c6b8;
+  border-block-start: 3px solid #536e5a;
+  background: #fbf8f0;
+  scroll-margin-top: 1.5rem;
+}
+
+.iexplore .iexplore-recall-intro,
+.iexplore .iexplore-exercise {
+  padding: clamp(1.15rem, 3vw, 2.75rem);
+}
+
+.iexplore .iexplore-recall-intro h3 {
+  margin-block-end: 0.5rem;
+  font-family: var(--ilearn-serifs);
+  font-size: clamp(1.75rem, 3.4vw, 2.85rem);
+  font-weight: 570;
+  line-height: 1.28;
+  letter-spacing: -0.058em;
+}
+
+.iexplore .iexplore-recall-intro p:not(.ilearn-label) {
+  max-inline-size: 23rem;
+  color: var(--ilearn-muted);
+}
+
+.iexplore .iexplore-recall-intro .ilearn-link {
+  margin-block-start: 0.45rem;
+}
+
+.iexplore .iexplore-exercise {
+  border-block-start: 1px solid #c7c6b8;
+  background: #f1f2e8;
+}
+
+.iexplore .iexplore-form legend,
+.iexplore .iexplore-fallback > p {
+  margin-block-end: 0.95rem;
+  font-size: clamp(1.2rem, 2.2vw, 1.6rem);
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: -0.035em;
+}
+
+.iexplore .iexplore-form legend strong,
+.iexplore .iexplore-fallback > p strong {
+  color: var(--ilearn-rust);
+}
+
+.iexplore .iexplore-options {
+  --ilearn-option-rule: #8c9988;
+  --ilearn-option-active: #405e4d;
+  --ilearn-option-text: #fffaf0;
+  --ilearn-option-surface: #fbf8f0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.iexplore .iexplore-options label span {
+  padding: 0.5rem;
+}
+
+.iexplore .iexplore-check {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.85rem;
+  align-items: start;
+  margin-block-start: 0.9rem;
+}
+
+.iexplore :where(.iexplore-check button, .iexplore-fallback summary) {
+  min-block-size: 2.75rem;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 680;
+  cursor: pointer;
+}
+
+.iexplore .iexplore-check button {
+  padding-inline: 0.95rem;
+  border: 1px solid transparent;
+  border-radius: 0.2rem;
+  color: #fffaf0;
+  background: var(--ilearn-rust);
+}
+
+.iexplore .iexplore-check button:hover {
+  background: #8e3523;
+}
+
+.iexplore .iexplore-feedback {
+  align-self: center;
+  color: var(--ilearn-midnight);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.iexplore .iexplore-fallback summary {
+  box-sizing: border-box;
+  width: fit-content;
+  padding-block: 0.6rem;
+  color: var(--ilearn-rust);
+}
+
+@media (min-width: 44rem) {
+  .iexplore .iexplore-intro {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  }
+
+  .iexplore .iexplore-recall {
+    grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  }
+
+  .iexplore .iexplore-exercise {
+    border-block-start: 0;
+    border-inline-start: 1px solid #c7c6b8;
+  }
+}
+
+@media (min-width: 58rem) {
+  .ilab .ilab-layout {
+    grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  }
+
+  .ilab .ilab-title-break {
+    display: inline;
+  }
+
+  .ilab .ilab-stage {
+    block-size: clamp(17rem, 48svh, 30rem);
+  }
+}
+
+/* The longer track is only present where the entire pinned station fits. */
+@media (min-width: 58rem) and (min-height: 36rem) and (prefers-reduced-motion: no-preference) {
+  .ilab .ilab-track[data-ilab-scroll] {
+    min-block-size: calc(100svh + clamp(35rem, 90svh, 62rem));
+  }
+
+  .ilab [data-ilab-scroll] .ilab-pin {
+    position: sticky;
+    inset-block-start: 0;
+    min-block-size: 100svh;
+    padding-block: 2rem;
+  }
+}
+
+@media (max-width: 31rem) {
+  .iexplore .iexplore-route {
+    padding-block-start: 0.65rem;
+  }
+
+  .iexplore .iexplore-check {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 0.6rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .ilearn :where(.ilab-options, .iexplore-options) input:checked + span {
+    outline: 1px solid Highlight;
+    outline-offset: -3px;
+    border-color: Highlight;
+    color: LinkText;
+  }
+}

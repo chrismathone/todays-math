@@ -1,5 +1,10 @@
 import { z } from "zod";
 import {
+  textbookBookBlockSchema,
+  textbookLectureBlockSchema,
+  textbookRenderedConceptFigureSchema,
+} from "./textbookConceptFormats.contract";
+import {
   textbookIdSchema,
   textbookKeySchema,
   textbookTextSchema,
@@ -174,6 +179,47 @@ export const textbookSourceFragmentSchema: z.ZodType<TextbookSourceFragment> =
       }),
   );
 export const textbookSemanticNodeSchema = z.discriminatedUnion("kind", [
+  z
+    .strictObject({
+      kind: z.literal("lecture"),
+      block: textbookLectureBlockSchema,
+      figure: textbookRenderedConceptFigureSchema.optional(),
+      lessonStart: z.boolean(),
+      speaker: z
+        .strictObject({
+          name: z.string().min(1).max(100),
+          speakerId: textbookIdSchema,
+          portraitAssetId: textbookIdSchema,
+          continued: z.boolean(),
+        })
+        .optional(),
+    })
+    .refine(({ block, speaker }) => (block.kind === "say") === !!speaker, {
+      path: ["speaker"],
+      message: "강의에서 말하는 블록에는 등장인물 자산이 필요합니다.",
+    })
+    .refine(
+      ({ block, figure }) =>
+        !figure || (block.kind === "board" && block.figure === figure.id),
+      {
+        path: ["figure"],
+        message: "강의 판서가 가리키는 그림을 넣으세요.",
+      },
+    ),
+  z
+    .strictObject({
+      kind: z.literal("conceptBook"),
+      block: textbookBookBlockSchema,
+      figure: textbookRenderedConceptFigureSchema.optional(),
+    })
+    .refine(
+      ({ block, figure }) =>
+        !figure || (block.kind === "figure" && block.ref === figure.id),
+      {
+        path: ["figure"],
+        message: "개념서 블록이 가리키는 그림을 넣으세요.",
+      },
+    ),
   z.strictObject({
     kind: z.literal("conceptQuestions"),
     version: z.literal(1),

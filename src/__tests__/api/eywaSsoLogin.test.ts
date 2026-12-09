@@ -140,7 +140,10 @@ vi.mock("@/lib/db", async () => {
 
 import { CredentialsSignin } from "next-auth";
 
-import { ALL_WORKSPACE_MENUS } from "@/contracts/accountAccess.contract";
+import {
+  ALL_WORKSPACE_MENUS,
+  workspacePreviewMenus,
+} from "@/contracts/accountAccess.contract";
 import { POST as linkPost } from "@/app/api/account/eywa-link/route";
 import { GET } from "@/app/api/sso/eywa/route";
 import { signIn } from "@/lib/auth";
@@ -252,7 +255,10 @@ const emailLookups = () =>
       ([args]) => (args as { where: Row }).where.email !== undefined,
     );
 
-const MENUS_WITHOUT_STUDIO = ALL_WORKSPACE_MENUS.filter((m) => m !== "studio");
+// 열기 전 메뉴(기출분석 — `EXAM_ANALYSIS_OPEN`)는 최고관리자가 아닌 원장의 토큰에 없다
+const MENUS_WITHOUT_STUDIO = ALL_WORKSPACE_MENUS.filter(
+  (m) => m !== "studio" && !workspacePreviewMenus().includes(m),
+);
 
 beforeAll(async () => {
   assertTestAuthEnv();
@@ -393,6 +399,18 @@ describe("⑵ GET /api/sso/eywa — 보냄", () => {
     expect(pendingOf(res)).toBeUndefined();
   });
 
+  it.each(["https://outside.example/studio", "//outside.example", "/studio"])(
+    "entry=%s 는 목적지로 받지 않는다",
+    async (entry) => {
+      const res = await get(
+        `?token=${ssoToken()}&entry=${encodeURIComponent(entry)}`,
+      );
+      expect(res.headers.get("location")).toBe(
+        `${TEST_ORIGIN}${LOGIN_LANDING}`,
+      );
+    },
+  );
+
   it("연결된 계정으로 들어오면 남아 있던 연결 대기 쿠키를 지운다 (path=/)", async () => {
     const res = await get(
       `?token=${ssoToken()}`,
@@ -472,14 +490,15 @@ describe("⑵ GET /api/sso/eywa — 보냄", () => {
         sessionVersion: 0,
       }),
     });
-    await get(`?token=${ssoToken()}`);
+    const res = await get(`?token=${ssoToken()}&entry=studio`);
+    expect(res.headers.get("location")).toBe(`${TEST_ORIGIN}/studio#studio`);
     const token = await decodeSessionToken(sessionCookieFromJar()!);
     expect(token?.id).toBe(DIRECTOR_ID);
   });
 
   it("🔴 연결은 됐는데 정지된 계정 → /login, 연결 대기 쿠키 없음 (연결 안내를 띄우지 않는다)", async () => {
     seed({ suspendedAt: new Date() });
-    const res = await get(`?token=${ssoToken()}`);
+    const res = await get(`?token=${ssoToken()}&entry=studio`);
     expect(res.headers.get("location")).toBe(`${TEST_ORIGIN}/login`);
     expect(pendingOf(res)).toBeUndefined();
   });
@@ -530,50 +549,67 @@ describe("⑶ 🔴 이메일/비밀번호 로그인은 연결을 만들지 않�
 });
 
 describe("⑷ 끝에서 끝 — 연결 안 된 SSO → 비밀번호 로그인 → [연결] → 다음 SSO 는 곧장", () => {
-  it("🔴 한 번 연결하면 다음 eywa 표가 곧장 그 계정으로 들인다", async () => {
-    seed({ eywaUserId: null, eywaLinkedAt: null });
+  it.each([
+    ["", undefined, LOGIN_LANDING],
+    ["&entry=studio", "studio", "/studio#studio"],
+    // 에이와 «AI 개념 백지 채점» 카드(2026-12-04)
+    [
+      "&entry=concept-blank-records",
+      "concept-blank-records",
+      "/concept-blank/records",
+    ],
+    // 에이와 «시험지 분석» 카드 = 기출분석 탭(2026-12-08)
+    ["&entry=exam-analysis", "exam-analysis", "/#examAnalysis"],
+  ])(
+    "연결 후 기존 로그인과 목적지 흐름이 이어진다 (%s)",
+    async (entryQuery, entry, landing) => {
+      seed({ eywaUserId: null, eywaLinkedAt: null });
 
-    // ① 연결 안 된 표 → 연결 대기 쿠키 + 로그인 화면
-    const first = await get(`?token=${ssoToken()}`);
-    expect(first.headers.get("location")).toContain("/login?callbackUrl=");
-    const pending = pendingOf(first)!.value;
+      // ① 연결 안 된 표 → 연결 대기 쿠키 + 로그인 화면
+      const first = await get(`?token=${ssoToken()}${entryQuery}`);
+      expect(first.headers.get("location")).toContain("/login?callbackUrl=");
+      const pending = pendingOf(first)!.value;
 
-    // ② 계정 주인이 비밀번호로 로그인
-    resetRequest({ cookie: `${EYWA_LINK_PENDING_COOKIE}=${pending}` });
-    await signIn("credentials", {
-      email: EMAIL,
-      password: PASSWORD,
-      redirect: false,
-    });
-    const session = sessionCookieFromJar();
-    expect(session).not.toBeNull();
-    carryJarToNextRequest();
+      // ② 계정 주인이 비밀번호로 로그인
+      resetRequest({ cookie: `${EYWA_LINK_PENDING_COOKIE}=${pending}` });
+      await signIn("credentials", {
+        email: EMAIL,
+        password: PASSWORD,
+        redirect: false,
+      });
+      const session = sessionCookieFromJar();
+      expect(session).not.toBeNull();
+      carryJarToNextRequest();
 
-    // ③ 확인 화면에서 [연결]
-    const linked = await (
-      linkPost as unknown as (r: NextRequest) => Promise<Response>
-    )(
-      new NextRequest(`${TEST_ORIGIN}/api/account/eywa-link`, {
-        method: "POST",
-        headers: {
-          origin: TEST_ORIGIN,
-          "content-type": "application/json",
-          cookie: `${SESSION_COOKIE}=${session}; ${EYWA_LINK_PENDING_COOKIE}=${pending}`,
-        },
-        body: JSON.stringify({ action: "link" }),
-      }),
-    );
-    expect(linked.status).toBe(200);
-    expect(director().eywaUserId).toBe(SUB);
-    expect(director().eywaLinkedAt).toBeInstanceOf(Date);
-    expect(pendingOf(linked)).toMatchObject({ value: "", maxAge: 0 });
+      // ③ 확인 화면에서 [연결]
+      const linked = await (
+        linkPost as unknown as (r: NextRequest) => Promise<Response>
+      )(
+        new NextRequest(`${TEST_ORIGIN}/api/account/eywa-link`, {
+          method: "POST",
+          headers: {
+            origin: TEST_ORIGIN,
+            "content-type": "application/json",
+            cookie: `${SESSION_COOKIE}=${session}; ${EYWA_LINK_PENDING_COOKIE}=${pending}`,
+          },
+          body: JSON.stringify({ action: "link" }),
+        }),
+      );
+      expect(linked.status).toBe(200);
+      expect(await linked.json()).toEqual({
+        data: entry ? { linked: true, entry } : { linked: true },
+      });
+      expect(director().eywaUserId).toBe(SUB);
+      expect(director().eywaLinkedAt).toBeInstanceOf(Date);
+      expect(pendingOf(linked)).toMatchObject({ value: "", maxAge: 0 });
 
-    // ④ 다른 브라우저(쿠키 없음)에서 다음 표 → 곧장 로그인
-    resetRequest();
-    const next = await get(`?token=${ssoToken()}`);
-    expect(next.headers.get("location")).toBe(`${TEST_ORIGIN}${LOGIN_LANDING}`);
-    const token = await decodeSessionToken(sessionCookieFromJar()!);
-    expect(token?.id).toBe(DIRECTOR_ID);
-    expect(emailLookups().length).toBe(1); // ② 비밀번호 로그인의 한 번뿐 — SSO 쪽은 0
-  });
+      // ④ 다른 브라우저(쿠키 없음)에서 다음 표 → 곧장 로그인
+      resetRequest();
+      const next = await get(`?token=${ssoToken()}${entryQuery}`);
+      expect(next.headers.get("location")).toBe(`${TEST_ORIGIN}${landing}`);
+      const token = await decodeSessionToken(sessionCookieFromJar()!);
+      expect(token?.id).toBe(DIRECTOR_ID);
+      expect(emailLookups().length).toBe(1); // ② 비밀번호 로그인의 한 번뿐 — SSO 쪽은 0
+    },
+  );
 });

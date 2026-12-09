@@ -35,14 +35,35 @@ const ontologyTraceExcludes = [
     ),
   ),
 ];
+// /dev 화면 가운데 운영에서 열지 않는 것은 `page.dev.tsx` · `route.dev.ts` 다 — 운영 빌드
+// (NODE_ENV=production)는 그 확장자를 모르므로 엔트리로 컴파일하지 않는다. 개발 서버 · 시험 ·
+// e2e(`next dev`)에서는 그대로 열린다. 검수용 운영 빌드에 넣으려면 INCLUDE_DEV_PAGES=1.
+// 운영에 남는 /dev 화면(`page.tsx`)은 원장에게 여는 것뿐이다 — `devPageGuardCoverage.test.ts`.
+// (2026-12-01, 빌드 메모리 P2 — `docs/planning/build-memory-plan-20261128.md`)
+const DEV_ONLY_PAGE_EXTENSIONS = ["dev.tsx", "dev.ts"];
+const includeDevOnlyPages =
+  process.env.NODE_ENV !== "production" ||
+  process.env.INCLUDE_DEV_PAGES === "1";
+
 const nextConfig: NextConfig = {
+  pageExtensions: [
+    ...(includeDevOnlyPages ? DEV_ONLY_PAGE_EXTENSIONS : []),
+    "tsx",
+    "ts",
+    "jsx",
+    "js",
+  ],
   // Type errors must fail every production build, including Vercel builds.
   // The build checks the shipped code only (tsconfig.build.json leaves out
   // src/__tests__ and scripts): the full project needed 6.5 GB and the Vercel
   // builds stalled or died in «Running TypeScript» (2026-10-19). The pre-push
   // hook still type-checks everything with tsconfig.json.
+  // `scripts/deploy/build-next.mjs` runs that same check in its own process
+  // first and sets NEXT_BUILD_TYPECHECKED=1 only after it passed: inside
+  // next build the checker sat next to Turbopack and the 8 GB Vercel builds
+  // OOM'd (2026-11-28). A plain `next build` still checks.
   typescript: {
-    ignoreBuildErrors: false,
+    ignoreBuildErrors: process.env.NEXT_BUILD_TYPECHECKED === "1",
     tsconfigPath: "tsconfig.build.json",
   },
   // Keep existing image URLs and same-origin PDF/canvas requests. Local public
@@ -66,13 +87,14 @@ const nextConfig: NextConfig = {
   /**
    * 성적표 PDF 의 자체 글꼴(OFL) — PDF 엔진은 빈 문서(about:blank)에 HTML 을 붓고 글꼴을 읽어
    * 다른 출처 요청이 된다. 허용 헤더가 없으면 Chromium 이 글꼴을 막는다(2026-10-18 실측).
-   * 쿠키 없는 공개 파일이라 `*` 로 연다. 출입 규칙은 `src/proxy.ts` 가 같은 두 이름으로 연다.
+   * 쿠키 없는 공개 파일이라 `*` 로 연다. 출입 규칙은 `src/proxy.ts` 가 같은 이름으로 연다.
    */
   headers() {
     return Promise.resolve(
       [
         "/fonts/NotoSerifKR-subset.woff2",
         "/fonts/PretendardVariable.woff2",
+        "/fonts/ReportSymbols-subset.woff2",
       ].map((source) => ({
         source,
         headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
@@ -142,6 +164,60 @@ const nextConfig: NextConfig = {
     "/api/students/*/math-ontology/**": ontologyTraceExcludes,
   },
   outputFileTracingIncludes: {
+    "/api/arithmetic/v2/packs": ["./src/lib/arithmetic-v2/presentation/*.json"],
+    "/dev/arithmetic/packs": ["./src/lib/arithmetic-v2/presentation/*.json"],
+    "/dev/arithmetic/grade-print": [
+      "./src/lib/arithmetic-v2/presentation/*.json",
+    ],
+    // Use App Router leaf names where a URL prefix would match unrelated routes.
+    "/concept-blank/print": ["./data/concept-blank/*.json"],
+    "/api/concept-blank/bank": ["./data/concept-blank/*.json"],
+    "/api/concept-blank/scan/issued/route": ["./data/concept-blank/*.json"],
+    "/api/integrations/eywa/v2/concept-blank-records": [
+      "./data/concept-blank/*.json",
+    ],
+    "/api/library/documents/\\[documentId\\]/route": [
+      "./data/concept-blank/*.json",
+    ],
+    "/api/admin/users/\\[id\\]/documents/\\[documentId\\]/route": [
+      "./data/concept-blank/*.json",
+    ],
+    "/api/learn/fading": ["./data/concept-blank/*.json"],
+    "/api/learn/fading/**": ["./data/concept-blank/*.json"],
+    "/api/math-srs/fading": ["./data/concept-blank/*.json"],
+    "/api/math-srs/fading/preview": ["./data/concept-blank/*.json"],
+    "/api/students/*/math-srs/fading": ["./data/concept-blank/*.json"],
+    "/api/math-ontology/assist": ["./data/concept-blank/*.json"],
+    "/api/textbook/concepts/catalog": ["./data/concept-blank/*.json"],
+    "/api/textbook/quick-create": [
+      "./data/concept-blank/*.json",
+      "./data/textbook/concept-formats/2026-12/*/*.json",
+      "./data/textbook/concept-formats/2026-12/*/voices/*.json",
+    ],
+    "/api/textbook/editions/*/concepts/route": ["./data/concept-blank/*.json"],
+    "/api/textbook/editions/*/concepts/\\[conceptKey\\]/route": [
+      "./data/concept-blank/*.json",
+    ],
+    "/api/textbook/editions/*/concepts/*/blank": [
+      "./data/concept-blank/*.json",
+    ],
+    "/api/textbook/editions/*/sections/*/preview": [
+      "./data/concept-blank/*.json",
+    ],
+    "/api/textbook/editions/*/publish/preflight": [
+      "./data/concept-blank/*.json",
+    ],
+    "/api/textbook/editions/*/publish/reserve": ["./data/concept-blank/*.json"],
+    "/dev/fading/page": ["./data/concept-blank/*.json"],
+    "/dev/fading-teacher-hifi": ["./data/concept-blank/*.json"],
+    "/dev/fading-teacher-wire": ["./data/concept-blank/*.json"],
+    "/dev/explorer-srs": ["./data/concept-blank/*.json"],
+    "/dev/concept-blank-scan-hifi": [
+      "./data/concept-blank/{manifest,e5,e5plus}.json",
+    ],
+    "/dev/concept-blank-scan-wire": [
+      "./data/concept-blank/{manifest,e5,e5plus}.json",
+    ],
     "/api/concept-blank/scan/**": [
       "./src/components/concept-blank/paper/paper.module.css",
       "./src/components/concept-blank/issuedPaper.module.css",
@@ -195,6 +271,16 @@ const nextConfig: NextConfig = {
   },
 
   experimental: {
+    // 🔴 소스맵을 만들지 않는다 (2026-11-28 — Vercel 빌드 기계 2코어 · 8GB 에서 운영 빌드가 4회 연속 OOM).
+    //    은행 · 연산 그림 자료처럼 «코드로 묶인 큰 데이터»마다 지도를 그려 서버 .map 만 326MB 였다.
+    //    로컬 깨끗한 빌드 최대 RSS 7.8 ~ 8.2GB → 5.9GB · 컴파일 33s → 12.6s.
+    //    잃는 것: 운영 서버 오류 스택이 압축된 코드 기준이다(`src/lib/errorLog` 는 소스맵을 안 쓴다).
+    //    다시 켜기 전에 데이터를 코드 밖으로 빼는 근본 해결(빌드 메모리 계획 P1)을 먼저 한다.
+    turbopackSourceMaps: false,
+    // 빌드 영구 캐시도 쓰지 않는다 (2026-11-28) — Vercel 이 받아 온 2.3GB 캐시로 시작한 빌드는
+    // 컴파일에서 12 ~ 20분을 끌다 OOM, 캐시 없이 시작한 빌드는 컴파일 114s 에 통과한 뒤
+    // «Finished writing to filesystem cache» 와 타입 검사가 겹친 자리에서 OOM 이었다.
+    turbopackFileSystemCacheForBuild: false,
     // 배럴(barrel) 재수출 패키지를 실제 참조하는 하위 모듈로 바꿔 준다.
     //
     // ⚠️ **실측하니 이 저장소에서는 효과가 0 이다** (2026-08-17, Next 16 + Turbopack).

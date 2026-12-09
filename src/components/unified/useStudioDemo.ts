@@ -89,13 +89,15 @@ export function useStudioDemo(
  * 서버에 둔 시연 시험지(원장님 2026-11-11 «어디서든 아이디로 접속해 시연할 수 있게») — 발표하는 PC 에 파일이 없어도
  * 시연 계정이면 받아 연다. 시연 계정이 아니거나 올려 둔 파일이 없으면 서버가 404 라 null(아무것도 안 보인다).
  * 받은 파일은 «내 컴퓨터에서 선택»과 같은 길로 연다 — 그 뒤는 위 `useStudioDemo` 가 지문으로 알아본다.
+ * 시연 시험지는 수학이다 — 오늘 영어 «문제 추출»은 `enabled = false` 로 묻지도 않는다(리드 검토 E).
  */
-export function useStudioDemoFile(): {
+export function useStudioDemoFile(enabled = true): {
   name: string;
   open: () => Promise<File>;
 } | null {
   const [name, setName] = useState<string | null>(null);
   useEffect(() => {
+    if (!enabled) return;
     let closed = false;
     void (async () => {
       const response = await fetch(`${getStudioEndpoints().demo}?file=info`, {
@@ -110,8 +112,8 @@ export function useStudioDemoFile(): {
     return () => {
       closed = true;
     };
-  }, []);
-  if (!name) return null;
+  }, [enabled]);
+  if (!enabled || !name) return null;
   return {
     name,
     open: async () => {

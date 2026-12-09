@@ -50,7 +50,7 @@
 }
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
+  grid-template-columns: minmax(0, 1fr) 340px;
   gap: 20px;
   align-items: start;
 }
@@ -196,13 +196,19 @@
 .settingsFooter {
   flex: none;
 }
+/* 패널은 왼쪽 카드 목록 높이까지 늘어난다(화면 높이는 넘지 않는다) — 늘어난 자리는
+   담은 유형 목록이 쓴다. 560px 상한이던 때는 카드가 6행인데 만들기 단추가 4행 높이에
+   있었다(원장님 2026-12-03). */
 .settings.gradeSettings {
-  max-height: min(
-    560px,
-    calc(100dvh - var(--workspace-sticky-inset, 16px) - 16px)
-  );
+  align-self: stretch;
+  /* 담은 유형이 많아도 줄 높이를 키우지 않는다 — 높이는 카드 목록이 정한다. */
+  contain: size;
+  /* 첫 화면(패널 위 끝이 머리 아래)에서도 만들기 단추가 보이게 */
+  max-height: calc(100dvh - 160px);
+  min-height: min(560px, calc(100dvh - 160px));
 }
 .gradeSettings .settingsContent {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -212,6 +218,7 @@
   flex: none;
 }
 .selectedTypes {
+  flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior-y: contain;
@@ -495,9 +502,12 @@
   .layout {
     grid-template-columns: minmax(0, 1fr);
   }
-  .settings {
+  .settings,
+  .settings.gradeSettings {
     position: static;
     max-height: none;
+    min-height: 0;
+    contain: none;
   }
   .settingsContent {
     overflow: visible;

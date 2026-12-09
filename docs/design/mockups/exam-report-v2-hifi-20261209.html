@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>월말평가 성적표 v2 — Hi-fi H1 견줌 3안 (2026-12-09)</title>
+<style>
+  @font-face{font-family:"Noto Serif KR";src:url("../../../public/fonts/NotoSerifKR-subset.woff2") format("woff2");font-weight:100 900}
+  @font-face{font-family:Pretendard;src:url("../../../public/fonts/PretendardVariable.woff2") format("woff2");font-weight:45 920}
+  @font-face{font-family:Gaegu;src:url("../../../public/fonts/Gaegu-Bold.woff2") format("woff2");font-weight:700}
+  :root{
+    /* 화면(시안 틀) — 오늘의수학 화면 색 */
+    --learn-ink:#172b4d; --learn-muted:#596c86; --learn-accent:#3b82f6; --learn-line:#dde3ec; --learn-bg:#f4f6fa;
+    /* 지면 — src/components/unified/print/tokens.ts PAPER_COLORS 그대로 */
+    --ink:#0E0E10; --ink70:#3A3A40; --ink50:#6B6B72; --ink30:#A0A0A8; --ink15:#D4D4D8; --ink08:#E8E8EB; --ink04:#F4F4F6;
+    --navy:#1B2A4E; --brick:#a62d1b;
+    --sans:Pretendard,"Apple SD Gothic Neo",sans-serif; --serif:"Noto Serif KR","AppleMyungjo",serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--learn-bg);color:var(--learn-ink);font-family:var(--sans)}
+  header.top{padding:28px 40px 6px}
+  header.top h1{margin:0 0 6px;font-size:22px}
+  header.top p{margin:2px 0;color:var(--learn-muted);font-size:13.5px;line-height:1.6}
+  .toolbar{margin:6px 40px 0;font-size:13px;color:var(--learn-muted);display:flex;gap:18px}
+  .toolbar label{cursor:pointer}
+  .opt{margin:18px 40px 34px;background:#fff;border:1px solid var(--learn-line);border-radius:14px;padding:20px 22px 24px}
+  .opt h2{margin:0;font-size:18px}
+  .opt h2 b{display:inline-block;min-width:34px;height:26px;line-height:26px;text-align:center;border-radius:8px;background:var(--learn-accent);color:#fff;margin-right:8px;font-size:14px}
+  .opt .why{color:var(--learn-muted);font-size:13px;margin:8px 0 4px;line-height:1.6}
+  .opt .why em{font-style:normal;color:var(--learn-ink);font-weight:600}
+  .pages{display:flex;gap:20px;overflow-x:auto;padding:14px 2px 6px}
+  .pagewrap{flex:none}
+  .pagecap{font-size:12px;color:var(--learn-muted);margin:0 0 6px}
+  .zoom{zoom:.6}
+  body.big .zoom{zoom:1}
+  body.gray .page{filter:grayscale(1)}
+
+  /* ── 지면: 실제 치수(mm · pt) — 운영 H1 paperStyles.ts 와 같은 틀 ── */
+  .page{width:210mm;height:297mm;background:#fff;box-shadow:0 1px 4px rgba(23,43,77,.2);padding:14mm 15mm 10mm;position:relative;overflow:hidden;
+    font-family:var(--sans);color:var(--ink);font-size:10pt;line-height:1.6;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;gap:4.2mm;
+    --tone:var(--ink)}
+  .page p,.page h3,.page h4,.page ul{margin:0}
+  .foot{position:absolute;left:15mm;right:15mm;bottom:7mm;border-top:1px solid var(--ink15);padding-top:1.6mm;color:var(--ink50);font-size:7.5pt;display:flex;justify-content:space-between}
+  .ph{border-top:2px solid var(--tone);padding-top:3.4mm}
+  .ph .brand{font-weight:700;font-size:10.5pt}
+  .ph .brand span{padding-left:3mm;font-size:8.5pt;font-weight:400;color:var(--ink50)}
+  .ph .row{display:flex;justify-content:space-between;align-items:flex-end;margin-top:3mm;gap:6mm}
+  .ph .name{font-family:var(--serif);font-size:22pt;font-weight:700;line-height:1.25}
+  .ph .sub{font-size:8.8pt;color:var(--ink70)}
+  .ph .exam{text-align:right}
+  .ph .exam b{display:block;font-size:12pt}
+  .ph.small .name{font-size:14pt}
+  .sh{font-size:10.5pt;font-weight:700;margin-bottom:1.8mm;display:flex;align-items:baseline;gap:2.4mm}
+  .sh small{font-size:7.8pt;font-weight:400;color:var(--ink50)}
+  .fact{font-size:10.5pt;line-height:1.75}
+  .fact b{font-weight:700}
+  .nums{display:flex;border-top:1px solid var(--ink15);border-bottom:1px solid var(--ink15);padding:3.6mm 0}
+  .nums>div{flex:1}
+  .nums .k{font-size:8.5pt;color:var(--ink70)}
+  .nums .v{font-size:24pt;font-weight:750;line-height:1.3}
+  .nums .v small{font-size:9pt;font-weight:400;color:var(--ink70);padding-left:1.4mm}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:8mm}
+  .bars .r{display:grid;grid-template-columns:24mm 1fr 13mm;gap:2.4mm;align-items:center;margin:1.4mm 0;font-size:9.2pt}
+  .bars .t{height:3.2mm;background:var(--ink08);position:relative}
+  .bars .f{position:absolute;inset:0 auto 0 0;background:var(--tone)}
+  .bars .n{text-align:right;font-weight:650}
+  .bars .n small{font-weight:400;color:var(--ink50)}
+  ul.next{padding-left:4.4mm;font-size:9.6pt;line-height:1.75}
+  .note{border:1px solid var(--ink15);padding:3mm 3.6mm;min-height:22mm;font-size:10pt;line-height:1.75}
+  table{border-collapse:collapse;width:100%;font-size:8.8pt}
+  th,td{border-bottom:1px solid var(--ink08);padding:1.25mm 1.6mm;text-align:left;line-height:1.45}
+  th{font-weight:600;color:var(--ink70);font-size:8pt;border-bottom:1px solid var(--tone)}
+  .c{text-align:center} .rt{text-align:right}
+  .ok{color:var(--ink)} .x{color:var(--brick);font-weight:750}
+  tr.w td{background:#fbf2f0}
+  .trend svg{width:100%;height:30mm;display:block}
+  .bars .t .avg{position:absolute;top:-.9mm;bottom:-.9mm;width:.5mm;background:var(--brick);transform:translateX(-50%)}
+  .lg{font-size:7.6pt;color:var(--ink50);margin-top:1mm}
+  .lg .avg{display:inline-block;width:.5mm;height:2.6mm;background:var(--brick);vertical-align:-.4mm;margin-right:1mm}
+  .lg .sw{display:inline-block;width:5mm;height:.6mm;vertical-align:.6mm;margin:0 1mm 0 0}
+  .lg .sw.dash{background:repeating-linear-gradient(90deg,#A0A0A8 0 1.4mm,transparent 1.4mm 2.4mm)}
+  svg.ch{width:100%;height:38mm;display:block}
+  .delta{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--ink15);border-bottom:1px solid var(--ink15)}
+  .delta>div{padding:2.4mm 2.6mm}
+  .delta>div+div{border-left:1px solid var(--ink08)}
+  .delta .k{font-size:8pt;color:var(--ink70)}
+  .delta .v{font-size:16pt;font-weight:750;line-height:1.3}
+  .delta .v small{font-size:8pt;font-weight:400;color:var(--ink50);padding-left:.8mm}
+  .delta .d{font-size:8.6pt;font-weight:650;color:var(--ink70)}
+  .delta .d span{font-weight:400;color:var(--ink50);padding-left:1mm}
+  .up{color:#1d7550} .dn{color:var(--brick)}
+  .delta .d.up{color:#1d7550} .delta .d.dn{color:var(--brick)}
+  .mini{display:grid;grid-template-columns:repeat(3,1fr);gap:5mm}
+  .mini svg{width:100%;height:24mm;display:block}
+  .mini .mk{font-size:8.8pt;font-weight:650}
+  .mini .mk b{font-size:12pt;padding-left:1mm}
+  .mini .mk span{font-weight:400;color:var(--ink50);font-size:7.8pt;padding-left:1.6mm}
+  .sem td{white-space:nowrap}
+  .sem .sb{display:inline-block;width:16mm;height:2.6mm;background:var(--ink08);vertical-align:-.3mm;margin-right:1.6mm;position:relative}
+  .sem .sb i{position:absolute;inset:0 auto 0 0;background:var(--tone)}
+  .na{color:var(--ink50);font-size:8pt}
+  .q{border-top:1px solid var(--ink15);padding-top:3mm}
+  .q .qh{display:flex;justify-content:space-between;font-size:8.6pt;color:var(--ink70);margin-bottom:1.6mm}
+  .q .qh b{color:var(--ink);font-size:10.5pt}
+  .q .qb{font-size:10pt;line-height:1.75}
+  .q .fig{height:34mm;border:1px dashed var(--ink15);margin:2.4mm 0;display:flex;align-items:center;justify-content:center;color:var(--ink50);font-size:8.5pt}
+  .q .ans{font-size:9.2pt;line-height:1.7;color:var(--ink70)}
+  .q .ans b{color:var(--brick)}
+
+  /* ── H2 남색 한 점 ── */
+  .t-h2 .page{--tone:var(--navy)}
+  .t-h2 .sh::before{content:"";width:2.2mm;height:2.2mm;background:var(--navy);display:inline-block;transform:translateY(-.3mm)}
+  .t-h2 .fact{background:var(--ink04);border-left:1mm solid var(--navy);padding:2.6mm 3.6mm}
+  .t-h2 .nums .v{color:var(--navy)}
+  .t-h2 .ph .brand{color:var(--navy)}
+
+  /* ── H3 원장 펜 ── */
+  .t-h3 .note{border:none;border-left:.6mm solid var(--brick);font-family:Gaegu,var(--sans);font-weight:700;color:var(--brick);font-size:13.5pt;line-height:1.5;padding:1mm 0 1mm 4mm}
+  .t-h3 .x{font-family:Gaegu,var(--sans);font-size:11pt;line-height:1}
+  .t-h3 tr.w td{background:none}
+  .t-h3 .fact b{box-shadow:inset 0 -1.6mm 0 #f4d9d3}
+  .t-h3 .nums .v.score{color:var(--brick);font-family:Gaegu,var(--sans);font-size:30pt}
+
+  /* ── H4 칸 장부 ── */
+  .t-h4 .blk{border:1px solid var(--ink30);position:relative;padding:4.6mm 3.6mm 3mm}
+  .t-h4 .blk>.tab{position:absolute;top:-.1mm;left:-.1mm;background:var(--ink);color:#fff;font-size:7.6pt;font-weight:700;padding:.3mm 2.2mm;letter-spacing:.04em}
+  .t-h4 .nums{border:none;padding:1mm 0}
+  .t-h4 .nums>div+div{border-left:1px solid var(--ink15);padding-left:4mm}
+  .t-h4 th,.t-h4 td{border:1px solid var(--ink15)}
+  .t-h4 th{background:var(--ink04);border-bottom:1px solid var(--ink30)}
+  .t-h4 .note{border:none;padding:0}
+  .t-h4 .sh{display:none}
+  .t-h4 .blk .sh.keep{display:flex}
+
+  /* ── H5 큰 숫자 옆 기둥 ── */
+  .t-h5 .side{display:grid;grid-template-columns:52mm 1fr;gap:7mm;flex:1;max-height:calc(297mm - 14mm - 10mm - 40mm)}
+  .t-h5 .col{background:var(--ink04);padding:5mm 4.4mm;display:flex;flex-direction:column;gap:4mm}
+  .t-h5 .big .k{font-size:8.5pt;color:var(--ink70)}
+  .t-h5 .big .v{font-size:38pt;font-weight:800;line-height:1.1;letter-spacing:-.02em}
+  .t-h5 .big .v small{font-size:11pt;font-weight:400;color:var(--ink70);padding-left:1mm}
+  .t-h5 .mid .v{font-size:18pt;font-weight:700;line-height:1.3}
+  .t-h5 .mid .v small{font-size:9pt;font-weight:400;color:var(--ink70);padding-left:1mm}
+  .t-h5 .col .bars .r{grid-template-columns:11mm 1fr 11mm}
+  .t-h5 .main{display:flex;flex-direction:column;gap:3.6mm}
+  .t-h5 .note{min-height:16mm}
+  .t-h5 .trend svg{height:24mm}
+
+  /* 성취 수준 · 견줌 칸 */
+  .lv{display:grid;grid-template-columns:repeat(5,1fr);gap:1.2mm}
+  .lv>div{border:1px solid var(--ink15);padding:1.6mm 2mm;display:flex;flex-direction:column;gap:.2mm}
+  .lv b{font-size:12pt;line-height:1.2;color:var(--ink50)}
+  .lv span{font-size:8.6pt;font-weight:650;color:var(--ink70)}
+  .lv small{font-size:7.2pt;color:var(--ink50)}
+  .lv .past{background:var(--ink04)}
+  .lv .on{border:1.6px solid var(--ink);background:var(--ink04)}
+  .lv .on b,.lv .on span{color:var(--ink)}
+  .lvnext{font-size:9.2pt;margin-top:1.6mm!important}
+  .band{position:relative;height:13mm;margin:1mm 3mm 0}
+  .band .axis{position:absolute;left:0;right:0;top:5mm;height:1px;background:var(--ink30)}
+  .band .mid{position:absolute;top:3.4mm;height:3.4mm;background:var(--ink15)}
+  .band .me{position:absolute;top:2.6mm;transform:translateX(-50%);text-align:center}
+  .band .me i{display:block;width:5mm;height:5mm;border-radius:50%;background:var(--ink);margin:0 auto;transform:translateY(-.8mm)}
+  .band .me span{font-size:8.4pt;font-weight:700;white-space:nowrap}
+  .band em{position:absolute;top:6.4mm;transform:translateX(-50%);font-style:normal;font-size:7.4pt;color:var(--ink50)}
+  .band em{top:auto;bottom:0}
+  .bandnote{font-size:8.8pt;color:var(--ink70);margin-top:1mm!important}
+  .gr{width:auto;min-width:100mm}
+  .dist{display:grid;grid-template-columns:repeat(5,16mm);gap:3mm;align-items:end}
+  .dist>div{text-align:center;font-size:8.4pt}
+  .dist .col{height:12mm;display:flex;align-items:flex-end;justify-content:center}
+  .dist .col i{display:block;width:9mm;background:var(--ink15)}
+  .dist .on .col i{background:var(--ink)}
+  .dist b{display:block;font-size:9pt}
+  .dist span{color:var(--ink50);font-size:7.6pt}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>월말평가 성적표 v2 — Hi-fi H1 · 성취 수준과 «돌려 보이는 견줌» 3안</h1>
+  <p>고르신 A 짜임(1쪽 요약(추이까지) · 2쪽 문항별 결과 · 3쪽~ 틀린 문항 다시 보기, 선택)을 실제 지면 치수(A4 · pt)와 지면 색(<code>PAPER_COLORS</code>) · 글꼴(Pretendard · Noto Serif KR · 원장 펜은 Gaegu)로 다섯 가지 결로 그렸습니다. 내용 · 숫자는 다섯 안 모두 같습니다(지어낸 예시).</p>
+  <p>H1 로 정하신 뒤 «예상 백분위 · 성취 수준»의 답: <b>예상 백분위는 뺀다</b>(견줄 전국 분포가 없다). <b>성취 수준 5단계는 난이도 도달 기준</b>으로 넣고, 남과 견주기는 1쪽에 한 칸만 — 세 가지로 돌려 보였습니다. 2 ~ 4쪽은 셋 모두 같습니다. 반 채점 5명 미만이면 견줌 칸은 숨깁니다. (H2 ~ H5 는 git 이력 <code>f17b17060</code>)</p>
+</header>
+<div class="toolbar">
+  <label><input type="checkbox" id="big"> 실제 크기로 보기</label>
+  <label><input type="checkbox" id="gray"> 흑백으로 보기 (배경 인쇄 끔 점검)</label>
+</div>
+<main id="root"></main>
+
+<script>
+const UNITS = { a: "꺾은선그래프 알아보기", b: "꺾은선그래프 내용 알아보기", c: "꺾은선그래프 그리기와 활용하기" };
+const SHORT = { a: "알아보기", b: "내용 알아보기", c: "그리기와 활용하기" };
+const TYPES = {
+  a: ["눈금 한 칸의 크기", "그래프 읽기", "물결선의 쓰임"],
+  b: ["변화가 가장 큰 때", "사이 값 어림하기", "두 그래프 견주기"],
+  c: ["표를 그래프로", "세로 눈금 정하기", "알맞은 그래프 고르기"],
+};
+const RAW = [
+  [1,"a",1,"기본",1,89],[2,"a",0,"기본",1,95],[3,"a",1,"기본",1,81],[4,"c",0,"기본",0,45],[5,"c",1,"기본",1,62],
+  [6,"c",0,"기본",1,79],[7,"a",2,"응용",1,90],[8,"b",0,"응용",0,44],[9,"b",0,"응용",1,96],[10,"b",1,"응용",1,57],
+  [11,"c",1,"응용",1,94],[12,"c",0,"응용",1,90],[13,"a",0,"기본",1,51],[14,"c",0,"기본",1,95],[15,"c",2,"응용",1,85],
+  [16,"b",2,"심화",0,44],[17,"a",1,"기본",1,69],[18,"b",1,"심화",1,45],[19,"b",1,"심화",0,36],[20,"b",2,"심화",0,41],
+  [21,"b",0,"심화",1,53],[22,"b",2,"심화",0,20],[23,"c",2,"심화",1,53],[24,"a",0,"기본",1,81],[25,"b",1,"응용",0,76],
+];
+const Q = RAW.map(([n,u,t,d,ok,rate]) => ({ n, u, type: TYPES[u][t], d, ok: !!ok, rate }));
+const right = Q.filter(q => q.ok).length, total = Q.length, score = Math.round(right / total * 100);
+const wrong = Q.filter(q => !q.ok);
+const priority = [...wrong].sort((a, b) => b.rate - a.rate);
+const byDiff = ["기본","응용","심화"].map(d => { const g = Q.filter(q => q.d === d); return { k: d, r: g.filter(q => q.ok).length, n: g.length }; });
+const byUnit = Object.keys(UNITS).map(u => { const g = Q.filter(q => q.u === u); return { k: SHORT[u], r: g.filter(q => q.ok).length, n: g.length }; });
+const wrongTypes = (() => { const m = new Map(); for (const q of wrong) m.set(q.type, (m.get(q.type) || 0) + 1); return [...m].sort((a,b)=>b[1]-a[1]); })();
+const CLASS_AVG = 68.4, GRADED = 14;
+// 추세 쪽 자료(지어낸 예시) — 지난 월말평가 · 재시험 기록이 있을 때만 그린다
+const MONTHS = ["7월","8월","9월","10월","11월","12월"];
+const ME = [58,64,61,70,76,score], CLS = [62,66,63,67,69,CLASS_AVG];
+const TREND = MONTHS.map((m, i) => [m, ME[i]]);
+const DIFF_HIST = { 기본:[80,85,78,88,92,90], 응용:[55,60,58,66,74,75], 심화:[20,30,28,38,45,43] };
+const DIFF_CLASS = { 기본:84, 응용:66, 심화:38 };
+const UNIT_CLASS = { "알아보기":88, "내용 알아보기":52, "그리기와 활용하기":73 };
+const SEM = [ // 이번 학기(초4-2) 단원 기록
+  ["1. 분수의 덧셈과 뺄셈","9월",82,95],["2. 삼각형","9월",70,88],["3. 소수의 덧셈과 뺄셈","10월",76,90],
+  ["4. 사각형","11월",80,null],["5. 꺾은선그래프","12월",72,null],["6. 다각형","—",null,null]];
+
+const B = {
+  head: (small) => `<div class="ph${small ? " small" : ""}"><div class="brand">가람수학학원<span>오늘의수학 · 월말평가 성적표</span></div>
+    <div class="row"><div><div class="name">김하늘</div><div class="sub">초4 가람반</div></div>
+    <div class="exam"><b>12월 월말평가</b><div class="sub">5. 꺾은선그래프 · 2026. 12. 2.</div></div></div></div>`,
+  fact: () => `<p class="fact">기본 10문항 중 <b>9문항</b>, 응용 8문항 중 <b>6문항</b>, 심화 7문항 중 <b>3문항</b>을 맞혔습니다.
+    틀린 7문항 가운데 6문항이 «${UNITS.b}» 단원입니다.</p>`,
+  nums: () => `<div class="nums"><div><p class="k">이번 시험</p><p class="v score">${score}<small>점</small></p></div>
+    <div><p class="k">맞힌 문항</p><p class="v">${right}<small>/ ${total}문항</small></p></div>
+    <div><p class="k">반 평균 · 채점 ${GRADED}명</p><p class="v">${CLASS_AVG}<small>점</small></p></div></div>`,
+  bars: (title, rows, note) => `<div class="bars"><h4 class="sh">${title}${note ? `<small>${note}</small>` : ""}</h4>
+    ${rows.map(r => `<div class="r"><span>${r.k}</span><div class="t"><div class="f" style="width:${r.r / r.n * 100}%"></div>${r.avg != null ? `<i class="avg" style="left:${r.avg}%"></i>` : ""}</div><span class="n">${r.r}<small> / ${r.n}</small></span></div>`).join("")}
+    ${rows.some(r => r.avg != null) ? `<p class="lg"><i class="avg"></i> 반 평균 정답률</p>` : ""}</div>`,
+  diff: () => B.bars("난이도별 맞힌 수", byDiff.map(d => ({ ...d, avg: DIFF_CLASS[d.k] }))),
+  unit: () => B.bars("단원별 맞힌 수", byUnit.map(u => ({ ...u, avg: UNIT_CLASS[u.k] }))),
+  next: () => `<div><h4 class="sh">다음 할 일</h4><ul class="next">
+    <li><b>12월 9일 재시험</b> — 틀린 7문항과 같은 유형의 새 문항</li>
+    <li>먼저 복습: ${priority.slice(0, 3).map(q => q.n + "번").join(" · ")} <span style="color:var(--ink50)">(반 정답률이 높은 순)</span></li>
+    <li>다시 볼 유형: ${wrongTypes.slice(0, 2).map(([t, c]) => `${t} ${c}문항`).join(" · ")}</li></ul></div>`,
+  note: () => `<div><h4 class="sh">원장님 한마디</h4><p class="note">그래프에서 두 때의 값을 읽어 차이를 구하는 문제를 세 번 놓쳤어요. 세로 눈금 한 칸이 얼마인지 먼저 적고 읽어 보세요.</p></div>`,
+  table: () => `<div><h4 class="sh">문항별 결과<small>반 정답률은 우리 반 채점 ${GRADED}명 기준 · 5명 미만이면 칸을 비웁니다</small></h4>
+    <table><tr><th class="c">번호</th><th>단원</th><th>유형</th><th class="c">난이도</th><th class="c">정오</th><th class="rt">반 정답률</th></tr>
+    ${Q.map(q => `<tr class="${q.ok ? "" : "w"}"><td class="c">${q.n}</td><td>${SHORT[q.u]}</td><td>${q.type}</td><td class="c">${q.d}</td>
+      <td class="c ${q.ok ? "ok" : "x"}">${q.ok ? "○" : "✕"}</td><td class="rt">${q.rate}%</td></tr>`).join("")}</table></div>`,
+  trend: (tone) => {
+    const W = 600, H = 110, x = i => 40 + i * (W - 80) / (TREND.length - 1), y = v => H - 22 - v / 100 * (H - 40);
+    return `<div class="trend"><h4 class="sh">월말평가 추이<small>최근 ${TREND.length}회 · 0 ~ 100점</small></h4>
+    <svg viewBox="0 0 ${W} ${H}"><line x1="20" x2="${W-20}" y1="${y(0)}" y2="${y(0)}" stroke="#D4D4D8"/>
+    <polyline fill="none" stroke="${tone}" stroke-width="2" points="${TREND.map((t,i)=>x(i)+","+y(t[1])).join(" ")}"/>
+    ${TREND.map((t,i)=>`<circle cx="${x(i)}" cy="${y(t[1])}" r="4" fill="${tone}"/><text x="${x(i)}" y="${y(t[1])-9}" font-size="14" font-weight="650" text-anchor="middle" fill="#0E0E10" font-family="Pretendard">${t[1]}</text><text x="${x(i)}" y="${H-4}" font-size="12.5" text-anchor="middle" fill="#6B6B72" font-family="Pretendard">${t[0]}</text>`).join("")}</svg></div>`;
+  },
+  replay: (q) => `<div class="q"><div class="qh"><span><b>${q.n}번</b> · ${q.type} · ${q.d}</span><span>반 정답률 ${q.rate}%</span></div>
+    <p class="qb">(문제 글 — 문제은행 원문 그대로) 어느 날 운동장의 기온을 두 시간마다 재어 꺾은선그래프로 나타냈습니다. 기온이 가장 많이 오른 때는 몇 시와 몇 시 사이입니까?</p>
+    <div class="fig">문제 그림 (은행 그림 그대로)</div>
+    <p class="ans"><b>정답</b> 오전 10시 ~ 낮 12시 · <b>풀이</b> 선분이 가장 많이 기울어진 곳을 찾고, 두 점의 세로 눈금 차를 셉니다.</p></div>`,
+  line2: (tone) => {
+    const W = 600, H = 150, x = i => 44 + i * (W - 88) / (MONTHS.length - 1), y = v => H - 26 - (v - 40) / 60 * (H - 52);
+    const path = a => a.map((v,i) => x(i) + "," + y(v)).join(" ");
+    return `<div><h4 class="sh">점수 추이 — 나와 반 평균<small>최근 ${MONTHS.length}회 월말평가 · 40 ~ 100점 구간</small></h4>
+    <svg class="ch" viewBox="0 0 ${W} ${H}">${[40,60,80,100].map(v => `<line x1="34" x2="${W-20}" y1="${y(v)}" y2="${y(v)}" stroke="#E8E8EB"/><text x="28" y="${y(v)+4}" font-size="11" text-anchor="end" fill="#6B6B72">${v}</text>`).join("")}
+    <polyline fill="none" stroke="#A0A0A8" stroke-width="1.6" stroke-dasharray="5 4" points="${path(CLS)}"/>
+    <polyline fill="none" stroke="${tone}" stroke-width="2.4" points="${path(ME)}"/>
+    ${ME.map((v,i) => `<circle cx="${x(i)}" cy="${y(v)}" r="4.2" fill="${tone}"/><text x="${x(i)}" y="${y(v)-10}" font-size="14" font-weight="700" text-anchor="middle" fill="#0E0E10">${v}</text><text x="${x(i)}" y="${H-6}" font-size="12.5" text-anchor="middle" fill="#6B6B72">${MONTHS[i]}</text>`).join("")}
+    <text x="${x(5)+10}" y="${y(CLS[5])+16}" font-size="11.5" fill="#6B6B72">반 평균 ${CLS[5]}</text></svg>
+    <p class="lg"><i class="sw" style="background:${tone}"></i> 나 &nbsp; <i class="sw dash"></i> 반 평균(그달 채점한 학생)</p></div>`;
+  },
+  delta: () => {
+    const cell = (k, now, before, unit = "점") => { const d = Math.round((parseFloat(now) - parseFloat(before)) * 10) / 10; const sign = d > 0 ? "▲" : d < 0 ? "▼" : "–";
+      return `<div><p class="k">${k}</p><p class="v">${now}<small>${unit}</small></p><p class="d ${d > 0 ? "up" : d < 0 ? "dn" : ""}">${sign} ${Math.abs(d)} <span>11월 ${before}</span></p></div>`; };
+    return `<div><h4 class="sh">지난달과 견주면<small>11월 월말평가 대비 · 난이도는 100점으로 환산</small></h4><div class="delta">
+      ${cell("총점", ME[5], ME[4])}${cell("기본", DIFF_HIST.기본[5], DIFF_HIST.기본[4])}${cell("응용", DIFF_HIST.응용[5], DIFF_HIST.응용[4])}${cell("심화", DIFF_HIST.심화[5], DIFF_HIST.심화[4])}${cell("반 평균보다", "+" + Math.round((ME[5]-CLS[5])*10)/10, "+" + Math.round((ME[4]-CLS[4])*10)/10)}</div></div>`;
+  },
+  diffTrend: (tone) => {
+    const W = 190, H = 92, x = i => 14 + i * (W - 28) / (MONTHS.length - 1), y = v => H - 18 - v / 100 * (H - 34);
+    return `<div><h4 class="sh">난이도별 점수 추이<small>100점 환산 · 7월 → 12월</small></h4><div class="mini">
+    ${Object.entries(DIFF_HIST).map(([k, a]) => `<div><p class="mk">${k} <b>${a[5]}</b><span>7월 ${a[0]}</span></p><svg viewBox="0 0 ${W} ${H}">
+      <line x1="6" x2="${W-6}" y1="${y(0)}" y2="${y(0)}" stroke="#D4D4D8"/><line x1="6" x2="${W-6}" y1="${y(DIFF_CLASS[k])}" y2="${y(DIFF_CLASS[k])}" stroke="#A0A0A8" stroke-dasharray="3 3"/>
+      <polyline fill="none" stroke="${tone}" stroke-width="2" points="${a.map((v,i)=>x(i)+","+y(v)).join(" ")}"/>
+      ${a.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="${i===5?3.6:2.2}" fill="${tone}"/>`).join("")}
+      <text x="${x(0)}" y="${H-3}" font-size="10" fill="#6B6B72" text-anchor="middle">7월</text><text x="${x(5)}" y="${H-3}" font-size="10" fill="#6B6B72" text-anchor="middle">12월</text></svg></div>`).join("")}
+    </div><p class="lg"><i class="sw dash"></i> 12월 반 평균</p></div>`;
+  },
+  semester: () => `<div><h4 class="sh">이번 학기 단원 기록<small>초4-2 · 처음 본 점수 → 재시험 뒤</small></h4>
+    <table class="sem"><tr><th>단원</th><th class="c">본 달</th><th>처음</th><th class="rt">재시험 뒤</th></tr>
+    ${SEM.map(([u, m, a, b]) => `<tr><td>${u}</td><td class="c">${m}</td><td>${a == null ? `<span class="na">아직 안 배움</span>` : `<span class="sb"><i style="width:${a}%"></i></span> ${a}`}</td>
+      <td class="rt">${b == null ? (a == null ? "" : `<span class="na">${m === "12월" ? "12월 9일 예정" : "재시험 없음"}</span>`) : `<b>${b}</b> <span class="up">▲${b - a}</span>`}</td></tr>`).join("")}</table></div>`,
+  repeat: () => `<div><h4 class="sh">되풀이된 실수<small>지난 시험에서도 틀린 유형</small></h4><ul class="next">
+    <li><b>사이 값 어림하기</b> — 12월 2문항 · 4-1 막대그래프(7월)에서도 1문항</li>
+    <li><b>두 그래프 견주기</b> — 12월 3문항 · 처음 나온 유형</li>
+    <li><b>표를 그래프로</b> — 12월 1문항 · 11월 재시험에서 맞혔던 유형</li></ul></div>`,
+  foot: (p, n) => `<div class="foot"><span>가람수학학원 · 문의 000-0000-0000</span><span>${p} / ${n}쪽</span></div>`,
+};
+const blk = (tab, html) => `<div class="blk"><span class="tab">${tab}</span>${html}</div>`;
+const page = (cap, html, p, n) => `<div class="pagewrap"><div class="pagecap">${cap}</div><div class="zoom"><div class="page">${html}${B.foot(p, n)}</div></div></div>`;
+
+const std = (tone) => [
+  page("1쪽 — 요약", B.head() + B.fact() + B.nums() + `<div class="two">${B.diff()}${B.unit()}</div>` + B.trend(tone) + B.next() + B.note(), 1, 4),
+  page("2쪽 — 추세 (학부모용 자세히)", B.head(true) + B.line2(tone) + B.delta() + B.diffTrend(tone) + `<div class="two">${B.semester()}${B.repeat()}</div>`, 2, 4),
+  page("3쪽 — 문항별 결과", B.head(true) + B.table(), 3, 4),
+  page("4쪽 — 틀린 문항 다시 보기 (선택 · 기본 끔)", B.head(true) + priority.slice(0, 3).map(B.replay).join(""), 4, 4),
+];
+
+// ── 남과 견주기를 돌려 보이는 칸 (원장님 12-09 «최대한 돌려서») ──
+const CLASS_SCORES = [48,55,58,61,63,66,68,70,72,74,76,80,82,84]; // 14명 · 평균 68.4
+const sorted = [...CLASS_SCORES].sort((a,b)=>a-b);
+const q1 = sorted[Math.floor(sorted.length*0.25)], q3 = sorted[Math.ceil(sorted.length*0.75)-1];
+// 성취 수준 — 난이도 도달 기준(남과 견주지 않음)
+const pct = Object.fromEntries(byDiff.map(d => [d.k, Math.round(d.r / d.n * 100)]));
+const LEVELS = [
+  { n:1, k:"기본 다지기", rule:"기본 80% 미만" },
+  { n:2, k:"기본 도달", rule:"기본 80% 이상" },
+  { n:3, k:"응용 도달", rule:"+ 응용 70% 이상" },
+  { n:4, k:"심화 도전", rule:"+ 심화 50% 이상" },
+  { n:5, k:"심화 도달", rule:"+ 심화 80% 이상" },
+];
+const myLevel = pct.기본 < 80 ? 1 : pct.응용 < 70 ? 2 : pct.심화 < 50 ? 3 : pct.심화 < 80 ? 4 : 5;
+const LEVEL_DIST = [2,4,5,2,1];
+const C = {
+  level: () => `<div><h4 class="sh">성취 수준<small>난이도별 정답률로 정합니다 — 다른 학생과 견주지 않습니다</small></h4>
+    <div class="lv">${LEVELS.map(l => `<div class="${l.n === myLevel ? "on" : l.n < myLevel ? "past" : ""}"><b>${l.n}</b><span>${l.k}</span><small>${l.rule}</small></div>`).join("")}</div>
+    <p class="lvnext">지금 <b>${myLevel}수준</b> · 심화 정답률이 ${pct.심화}% → <b>50%를 넘으면 ${myLevel + 1}수준</b>입니다 (심화 7문항 중 4문항).</p></div>`,
+  band: () => { const L = 40, R = 100, x = v => (v - L) / (R - L) * 100;
+    return `<div><h4 class="sh">반 안에서<small>우리 반 채점 ${GRADED}명 · 순위는 적지 않습니다</small></h4>
+    <div class="band"><div class="axis"></div><div class="mid" style="left:${x(q1)}%;width:${x(q3)-x(q1)}%"></div>
+      <div class="me" style="left:${x(score)}%"><i></i><span>나 ${score}</span></div>
+      ${[40,60,80,100].map(v => `<em style="left:${x(v)}%">${v}</em>`).join("")}</div>
+    <p class="bandnote">진한 띠는 <b>반 학생 가운데 절반</b>이 받은 점수 구간(${q1} ~ ${q3}점)입니다. ${score >= q1 && score <= q3 ? "이번에는 이 띠 안에 있습니다." : score > q3 ? "이번에는 띠보다 위에 있습니다." : "이번에는 띠보다 아래에 있습니다."}</p></div>`; },
+  growth: () => `<div><h4 class="sh">반과 함께 본 변화<small>점수 대신 «오른 폭»을 견줍니다</small></h4>
+    <table class="gr"><tr><th></th><th class="rt">11월 → 12월</th><th class="rt">7월 → 12월</th></tr>
+    <tr><td><b>나</b></td><td class="rt dn">${ME[5]-ME[4]}점</td><td class="rt up">+${ME[5]-ME[0]}점</td></tr>
+    <tr><td>반 평균</td><td class="rt">${(CLS[5]-CLS[4]).toFixed(1)}점</td><td class="rt">+${(CLS[5]-CLS[0]).toFixed(1)}점</td></tr></table>
+    <p class="bandnote">반년 동안 반 평균은 ${(CLS[5]-CLS[0]).toFixed(1)}점, 나는 ${ME[5]-ME[0]}점 올랐습니다.</p></div>`,
+  dist: () => `<div><h4 class="sh">우리 반의 수준<small>이번 시험 · 학생 수만, 이름 없이</small></h4>
+    <div class="dist">${LEVEL_DIST.map((c, i) => `<div class="${i + 1 === myLevel ? "on" : ""}"><div class="col"><i style="height:${c / 5 * 100}%"></i></div><b>${c}명</b><span>${i + 1}수준</span></div>`).join("")}</div>
+    <p class="bandnote">진한 칸이 나의 수준입니다.</p></div>`,
+};
+const p1 = (extra) => page("1쪽 — 요약", B.head() + B.fact() + B.nums() + C.level() + extra + `<div class="two">${B.diff()}${B.unit()}</div>` + B.next() + B.note(), 1, 4);
+const rest = std("#0E0E10").slice(1);
+const OPTIONS = [
+  { id: "H1-a", theme: "t-h1", name: "수준 + «가운데 절반» 띠",
+    why: `성취 수준은 <em>난이도 도달 기준</em>(남과 견주지 않음). 견줌은 숫자 없이 <em>반 학생 가운데 절반이 받은 점수 띠</em>와 내 점 하나 — «띠 안 / 위 / 아래» 세 갈래 말만. 순위 · 백분위는 어디에도 없다. 반 정답률 · 반 평균 눈금(막대 위 빨간 선)은 그대로.`,
+    pages: () => [p1(C.band()), ...rest] },
+  { id: "H1-b", theme: "t-h1", name: "수준 + «오른 폭» 견주기",
+    why: `점수 자체가 아니라 <em>지난달 · 반년 동안 오른 폭</em>을 반 평균과 나란히. «반보다 몇 점 높다»보다 «반보다 많이 올랐다»가 앞에 선다. 위치를 드러내는 칸이 가장 적은 안.`,
+    pages: () => [p1(C.growth()), ...rest] },
+  { id: "H1-c", theme: "t-h1", name: "수준 + 우리 반 수준 분포",
+    why: `같은 다섯 수준에 <em>반 학생이 몇 명씩</em> 있는지 막대로 — 내 칸만 진하게. 견줌이 «수준»의 말로 돌려진다. 다만 위아래가 가장 잘 보이는 안이라 셋 중 가장 직접적이다.`,
+    pages: () => [p1(C.dist()), ...rest] },
+];
+
+document.getElementById("root").innerHTML = OPTIONS.map(o => `
+  <section class="opt ${o.theme}" id="opt-${o.id}"><h2><b>${o.id}</b>${o.name}</h2><p class="why">${o.why}</p>
+  <div class="pages">${o.pages().join("")}</div></section>`).join("");
+document.getElementById("gray").addEventListener("change", e => document.body.classList.toggle("gray", e.target.checked));
+document.getElementById("big").addEventListener("change", e => document.body.classList.toggle("big", e.target.checked));
+</script>
+</body>
+</html>

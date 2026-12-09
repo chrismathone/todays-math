@@ -3,6 +3,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   useStudioAi,
+  type StudioAiCropReadMode,
   type StudioAiPage,
   type StudioAiPageTask,
 } from "@/components/unified/useStudioAi";
@@ -802,6 +803,55 @@ describe("Studio AI owner", () => {
       "page-ocr",
       "page-ocr",
     ]);
+  });
+});
+
+describe("Studio page detection box growth (원장님 2026-12-04 «16번»)", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("grows the last box of a column over the ink cut off below it before cropping", async () => {
+    const size = 1000;
+    const pixels = new Uint8ClampedArray(size * size * 4).fill(255);
+    for (let y = 795; y < 812; y++)
+      for (let x = 120; x < 300; x++)
+        pixels.fill(0, (y * size + x) * 4, (y * size + x) * 4 + 3);
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+      drawImage: vi.fn(),
+      fillRect: vi.fn(),
+      getImageData: () => ({ data: pixels, width: size, height: size }),
+    } as unknown as CanvasRenderingContext2D);
+    vi.spyOn(HTMLCanvasElement.prototype, "toDataURL").mockReturnValue(
+      "data:image/png;base64,real-crop",
+    );
+    const canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    const value = response("page-ocr");
+    value.result.problems = [
+      {
+        content: "16번",
+        answer: "",
+        bbox: { left: 105, top: 620, width: 400, height: 165 },
+      },
+    ];
+    bridge.run.mockResolvedValue(value);
+    const { result } = mount([]);
+    await act(async () => {
+      await result.current.recognizePage({
+        sourceId: "source",
+        sourceLabel: "sheet.png",
+        page: 1,
+        canvas,
+        imageDataUrl: "data:image/png;base64,page",
+        grade: "고1",
+        level: "secondary",
+      });
+    });
+    const rect = result.current.crops[0].rect;
+    expect(rect.y).toBeCloseTo(0.62);
+    expect(rect.x).toBeCloseTo(0.105);
+    expect(rect.y + rect.height).toBeGreaterThanOrEqual(0.812);
+    expect(rect.y + rect.height).toBeLessThan(0.83);
   });
 });
 
@@ -2571,5 +2621,623 @@ describe("편집기에서 직접 누른 요청은 대기열 맨 앞으로", () =
       await batch;
     });
     expect(peak).toBe(2);
+  });
+});
+
+describe("문항 읽기를 맡는 함수(오늘 영어 ③ · 2026-12-08)", () => {
+  function mountReader(
+    reader: (
+      crop: StudioCrop,
+      signal: AbortSignal,
+      mode: StudioAiCropReadMode,
+    ) => Promise<
+      | Partial<StudioCrop>
+      | ((current: StudioCrop) => Partial<StudioCrop> | null)
+    >,
+    initial = [crop("a"), crop("b")],
+  ) {
+    return renderHook(
+      () => {
+        const [crops, setCrops] = useState(initial);
+        const studio = useStudioAi({
+          crops,
+          setCrops,
+          contextKey: "source:1",
+          active: true,
+          onDetected: vi.fn(),
+          cropReader: reader,
+        });
+        return { ...studio, crops, setCrops };
+      },
+      { wrapper: StrictMode },
+    );
+  }
+
+  it("«문자 인식» 자리에 서고(개발용 AI 를 부르지 않는다) 돌려준 고침을 넣는다 — 바뀌면 검수를 풀고 판을 올린다 · 도형은 잇지 않는다", async () => {
+    bridge.enabled = false;
+    const reader = vi.fn(async (item: StudioCrop) => ({
+      content: `읽음 ${item.id}`,
+    }));
+    const { result } = mountReader(reader, [
+      { ...crop("a"), reviewed: true },
+      crop("b"),
+    ]);
+    expect(result.current.available).toBe(true);
+    await act(() => result.current.processCrops("ocr", ["a", "b"]));
+    expect(reader).toHaveBeenCalledTimes(2);
+    expect(bridge.run).not.toHaveBeenCalled();
+    expect(result.current.crops.map((item) => item.content)).toEqual([
+      "읽음 a",
+      "읽음 b",
+    ]);
+    expect(result.current.crops[0]).toMatchObject({
+      reviewed: false,
+      revision: 1,
+    });
+    expect(result.current.figureAi.jobs).toEqual([]);
+    expect(result.current.message).toContain("문자 인식 2문항 완료.");
+  });
+
+  it("빈 고침이면 검수 · 판을 그대로 두고, 읽는 동안 고친 문항은 덮지 않는다", async () => {
+    const gate = deferred<Partial<StudioCrop>>();
+    const reader = vi
+      .fn<(item: StudioCrop) => Promise<Partial<StudioCrop>>>()
+      .mockResolvedValueOnce({})
+      .mockReturnValueOnce(gate.promise);
+    const { result } = mountReader(reader, [
+      { ...crop("a"), reviewed: true },
+      crop("b"),
+    ]);
+    await act(() => result.current.processCrops("ocr", ["a"]));
+    expect(result.current.crops[0]).toMatchObject({ reviewed: true });
+    expect(result.current.crops[0].revision).toBeUndefined();
+    let pending!: Promise<void>;
+    act(() => {
+      pending = result.current.processCrops("ocr", ["b"]);
+    });
+    await waitFor(() => expect(reader).toHaveBeenCalledTimes(2));
+    act(() =>
+      result.current.setCrops((previous) =>
+        previous.map((item) =>
+          item.id === "b" ? { ...item, content: "손으로", revision: 1 } : item,
+        ),
+      ),
+    );
+    gate.resolve({ content: "읽음" });
+    await act(() => pending);
+    expect(result.current.crops[1].content).toBe("손으로");
+  });
+
+  it("실패는 문항마다 — 서버 문구 그대로 남고 다시 시도하면 다시 읽는다", async () => {
+    const reader = vi
+      .fn<(item: StudioCrop) => Promise<Partial<StudioCrop>>>()
+      .mockRejectedValueOnce(
+        new Error("글을 읽지 못했습니다. 다시 시도해 주세요."),
+      )
+      .mockResolvedValueOnce({ content: "읽음" });
+    const { result } = mountReader(reader, [crop("a")]);
+    await act(() => result.current.processCrops("ocr", ["a"]));
+    expect(result.current.cropJobs).toEqual([
+      expect.objectContaining({
+        cropId: "a",
+        state: "error",
+        error: "글을 읽지 못했습니다. 다시 시도해 주세요.",
+      }),
+    ]);
+    await act(() => result.current.retryCrop("a", "ocr"));
+    expect(result.current.crops[0].content).toBe("읽음");
+  });
+
+  it("읽기의 뜻은 그 작업에만 — 기본은 auto, 다시 시도는 실패한 작업의 뜻 그대로, 취소한 작업의 뜻은 다음 작업에 남지 않는다(리드 검토 1)", async () => {
+    const gate = deferred<Partial<StudioCrop>>();
+    const reader = vi
+      .fn<
+        (
+          item: StudioCrop,
+          signal: AbortSignal,
+          mode: StudioAiCropReadMode,
+        ) => Promise<Partial<StudioCrop>>
+      >()
+      .mockRejectedValueOnce(new Error("글을 읽지 못했습니다."))
+      .mockResolvedValueOnce({})
+      .mockReturnValueOnce(gate.promise)
+      .mockResolvedValue({});
+    const { result } = mountReader(reader, [crop("a")]);
+    await act(() => result.current.processCrops("ocr", ["a"], "force"));
+    expect(reader.mock.calls[0][2]).toBe("force");
+    await act(() => result.current.retryCrop("a", "ocr"));
+    expect(reader.mock.calls[1][2]).toBe("force");
+    // 처음부터 읽기를 누르고 곧 취소했다 — 다음 작업(자동)은 처음부터가 아니다
+    let pending!: Promise<void>;
+    act(() => {
+      pending = result.current.processCrops("ocr", ["a"], "force");
+    });
+    await waitFor(() => expect(reader).toHaveBeenCalledTimes(3));
+    act(() => result.current.cancelCropJob("a", "ocr"));
+    await act(() => pending);
+    await act(() => result.current.processCrops("ocr", ["a"]));
+    expect(reader.mock.calls.map((call) => call[2])).toEqual([
+      "force",
+      "force",
+      "force",
+      "auto",
+    ]);
+  });
+
+  it("고침 함수를 돌려주면 넣을 때의 문항에 맞춘다 — 읽는 동안 바뀐 이름은 되돌리지 않는다(리드 검토 6)", async () => {
+    const gate = deferred<(current: StudioCrop) => Partial<StudioCrop>>();
+    const reader = vi.fn(() => gate.promise);
+    const { result } = mountReader(reader, [crop("a")]);
+    let pending!: Promise<void>;
+    act(() => {
+      pending = result.current.processCrops("ocr", ["a"]);
+    });
+    await waitFor(() => expect(reader).toHaveBeenCalledTimes(1));
+    // 이름만 바뀌었다 — 판은 그대로라 읽은 결과는 버리지 않는다
+    act(() =>
+      result.current.setCrops((previous) =>
+        previous.map((item) => ({ ...item, sourceLabel: "새 이름" })),
+      ),
+    );
+    gate.resolve((current) => ({ content: `${current.sourceLabel} 읽음` }));
+    await act(() => pending);
+    expect(result.current.crops[0]).toMatchObject({
+      sourceLabel: "새 이름",
+      content: "새 이름 읽음",
+      reviewed: false,
+      revision: 1,
+    });
+  });
+
+  it("고침 함수를 돌려주면 판으로 버리지 않는다 — 읽는 사이 · 기다리는 사이 판만 오른 고침이 있어도 넣고, null 이면 버린다(리드 검토 ③ · 2026-12-08)", async () => {
+    const gates = [
+      deferred<(current: StudioCrop) => Partial<StudioCrop> | null>(),
+      deferred<(current: StudioCrop) => Partial<StudioCrop> | null>(),
+    ];
+    const reader = vi
+      .fn<
+        (
+          item: StudioCrop,
+        ) => Promise<(current: StudioCrop) => Partial<StudioCrop> | null>
+      >()
+      .mockReturnValueOnce(gates[0].promise)
+      .mockReturnValueOnce(gates[1].promise)
+      .mockResolvedValue((current) => ({ content: `읽음 ${current.id}` }));
+    const { result } = mountReader(reader, [crop("a"), crop("b"), crop("c")]);
+    let pending!: Promise<void>;
+    act(() => {
+      pending = result.current.processCrops("ocr", ["a", "b", "c"]);
+    });
+    await waitFor(() => expect(reader).toHaveBeenCalledTimes(2));
+    // 읽는 사이(a) · 기다리는 사이(c) 출력 방식을 바꿔 판이 올랐다
+    act(() =>
+      result.current.setCrops((previous) =>
+        previous.map((item) =>
+          item.id === "a" || item.id === "c"
+            ? { ...item, mode: "text", modeManual: true, revision: 1 }
+            : item,
+        ),
+      ),
+    );
+    gates[0].resolve((current) => ({ content: `읽음 ${current.id}` }));
+    gates[1].resolve(() => null);
+    await act(() => pending);
+    // c 는 버리지 않고 기다린 뒤의 크롭(바뀐 출력 방식)으로 읽는다
+    expect(reader.mock.calls[2][0]).toMatchObject({ id: "c", mode: "text" });
+    expect(result.current.crops).toEqual([
+      expect.objectContaining({
+        id: "a",
+        content: "읽음 a",
+        mode: "text",
+        reviewed: false,
+        revision: 2,
+      }),
+      expect.objectContaining({ id: "b", content: "" }),
+      expect.objectContaining({
+        id: "c",
+        content: "읽음 c",
+        mode: "text",
+        revision: 2,
+      }),
+    ]);
+    expect(
+      result.current.cropJobs.map((job) => [job.cropId, job.state]),
+    ).toEqual([
+      ["a", "complete"],
+      ["b", "cancelled"],
+      ["c", "complete"],
+    ]);
+  });
+
+  it("③ 을 떠나면 아직 시작 안 한 읽기만 대기열에서 뺀다 — 도는 것은 끝까지 받는다(리드 검토 4)", async () => {
+    const gates = [
+      deferred<Partial<StudioCrop>>(),
+      deferred<Partial<StudioCrop>>(),
+    ];
+    const reader = vi
+      .fn<(item: StudioCrop) => Promise<Partial<StudioCrop>>>()
+      .mockReturnValueOnce(gates[0].promise)
+      .mockReturnValueOnce(gates[1].promise)
+      .mockResolvedValue({ content: "늦게 읽음" });
+    const { result } = mountReader(reader, [crop("a"), crop("b"), crop("c")]);
+    let pending!: Promise<void>;
+    act(() => {
+      pending = result.current.processCrops("ocr", ["a", "b", "c"]);
+    });
+    await waitFor(() => expect(reader).toHaveBeenCalledTimes(2));
+    act(() => result.current.cancelQueuedCrops("ocr"));
+    expect(
+      result.current.cropJobs.map((job) => [job.cropId, job.state]),
+    ).toEqual([
+      ["a", "running"],
+      ["b", "running"],
+      ["c", "cancelled"],
+    ]);
+    gates[0].resolve({ content: "읽음 a" });
+    gates[1].resolve({ content: "읽음 b" });
+    await act(() => pending);
+    expect(reader).toHaveBeenCalledTimes(2);
+    expect(result.current.crops.map((item) => item.content)).toEqual([
+      "읽음 a",
+      "읽음 b",
+      "",
+    ]);
+  });
+});
+
+describe("해설을 맡는 함수(오늘 영어 ③ 해설 · 2026-12-08)", () => {
+  function mountSolver(
+    solver: (
+      crop: StudioCrop,
+      signal: AbortSignal,
+    ) => Promise<
+      | Partial<StudioCrop>
+      | ((current: StudioCrop) => Partial<StudioCrop> | null)
+    >,
+    initial = [crop("a"), crop("b"), crop("c")],
+  ) {
+    return renderHook(
+      () => {
+        const [crops, setCrops] = useState(initial);
+        const studio = useStudioAi({
+          crops,
+          setCrops,
+          contextKey: "source:1",
+          active: true,
+          onDetected: vi.fn(),
+          cropSolver: solver,
+        });
+        return { ...studio, crops, setCrops };
+      },
+      { wrapper: StrictMode },
+    );
+  }
+
+  it("«해설 생성» 자리에 서고(개발용 AI 를 부르지 않는다) 동시에 둘까지 — 넣으면 검수를 풀고 판을 올린다 · 완료 문구가 수학과 같다", async () => {
+    bridge.enabled = false;
+    const gates = [
+      deferred<Partial<StudioCrop>>(),
+      deferred<Partial<StudioCrop>>(),
+      deferred<Partial<StudioCrop>>(),
+    ];
+    let running = 0;
+    let peak = 0;
+    const solver = vi.fn(async (item: StudioCrop) => {
+      running += 1;
+      peak = Math.max(peak, running);
+      const result = await gates[["a", "b", "c"].indexOf(item.id)]!.promise;
+      running -= 1;
+      return result;
+    });
+    const { result } = mountSolver(solver, [
+      { ...crop("a"), reviewed: true },
+      crop("b"),
+      crop("c"),
+    ]);
+    expect(result.current.available).toBe(true);
+    let pending!: Promise<void>;
+    act(() => {
+      pending = result.current.processCrops("solution", ["a", "b", "c"]);
+    });
+    await waitFor(() => expect(solver).toHaveBeenCalledTimes(2));
+    expect(result.current.progress).toMatchObject({
+      action: "solution",
+      total: 3,
+    });
+    gates[0]!.resolve({ answer: "③" });
+    await waitFor(() => expect(solver).toHaveBeenCalledTimes(3));
+    gates[1]!.resolve({ answer: "①" });
+    gates[2]!.resolve({ answer: "②" });
+    await act(() => pending);
+    expect(peak).toBe(2);
+    expect(bridge.run).not.toHaveBeenCalled();
+    expect(result.current.crops.map((item) => item.answer)).toEqual([
+      "③",
+      "①",
+      "②",
+    ]);
+    expect(result.current.crops[0]).toMatchObject({
+      reviewed: false,
+      revision: 1,
+    });
+    expect(result.current.message).toContain("해설 생성 3문항 완료.");
+  });
+
+  it("실패는 문항마다 — 서버 문구(«그림이 필요한 문항») 그대로 남고 다시 시도하면 다시 만든다", async () => {
+    const solver = vi
+      .fn<(item: StudioCrop) => Promise<Partial<StudioCrop>>>()
+      .mockRejectedValueOnce(new Error("그림이 필요한 문항입니다."))
+      .mockResolvedValueOnce({ answer: "④" });
+    const { result } = mountSolver(solver, [crop("a")]);
+    await act(() => result.current.processCrops("solution", ["a"]));
+    expect(result.current.cropJobs).toEqual([
+      expect.objectContaining({
+        cropId: "a",
+        action: "solution",
+        state: "error",
+        error: "그림이 필요한 문항입니다.",
+      }),
+    ]);
+    await act(() => result.current.retryCrop("a", "solution"));
+    expect(result.current.crops[0].answer).toBe("④");
+  });
+});
+
+/*
+ * 쪽 인식을 맡는 함수(오늘 영어 «문제 추출» ②)의 뒤집힌 쪽과 글자층 — 2026-12-08 원장님 «수학 «문제 추출»에만 있는 두 기능을
+ * 영어에도». 수학의 재시도 길(`rotationAutoRetried` · `extraRotation` · `pendingRotations`)을 그대로 탄다 — 한 번만 · 이미
+ * 문항이 있는 쪽은 돌리지 않고 경고 · 같은 경고 문장. 영어는 쪽 인식 응답이 방향을 준다(수학은 문항 읽기의 과반).
+ */
+describe("쪽 인식을 맡는 함수 — 뒤집힌 쪽 · 글자층(오늘 영어 · 2026-12-08)", () => {
+  type Outcome = Awaited<
+    ReturnType<NonNullable<Parameters<typeof useStudioAi>[0]["pageRecognizer"]>>
+  >;
+  const outcome = (upsideDown: boolean, more: Partial<Outcome> = {}) => ({
+    empty: false,
+    warnings: ["모델 경고"],
+    commit: vi.fn(),
+    upsideDown,
+    ...more,
+  });
+  function pageTask(referenceText?: string) {
+    return {
+      sourceId: "source",
+      sourceLabel: "영어.pdf",
+      page: 1,
+      grade: "미지정",
+      level: "secondary" as const,
+      load: vi.fn<StudioAiPageTask["load"]>(async (_signal, extra = 0) => ({
+        canvas: document.createElement("canvas"),
+        imageDataUrl: `data:image/png;base64,turn${extra}`,
+        ...(referenceText ? { referenceText } : {}),
+      })),
+    };
+  }
+  function mountRecognizer(
+    recognizer: (page: StudioAiPage) => Promise<Outcome>,
+    onRotatePage?: (sourceId: string, page: number, delta: number) => void,
+  ) {
+    return renderHook(
+      () => {
+        const [crops, setCrops] = useState<StudioCrop[]>([]);
+        const studio = useStudioAi({
+          crops,
+          setCrops,
+          contextKey: "source:1",
+          active: true,
+          onDetected: vi.fn(),
+          onRotatePage,
+          pageRecognizer: recognizer,
+        });
+        return { ...studio, crops, setCrops };
+      },
+      { wrapper: StrictMode },
+    );
+  }
+  beforeEach(() => {
+    // 개발용 AI 연결은 꺼져 있다 — 맡긴 쪽 인식은 그것을 보지 않는다
+    bridge.enabled = false;
+  });
+
+  it("뒤집혔다고 오면 그 결과는 넣지 않고 180° 돌려 그 쪽만 한 번 더 인식한다 — 두 번째 결과를 넣는다", async () => {
+    const first = outcome(true);
+    const second = outcome(false);
+    const recognizer = vi
+      .fn<(page: StudioAiPage) => Promise<Outcome>>()
+      .mockResolvedValueOnce(first)
+      .mockResolvedValueOnce(second);
+    const rotate = vi.fn();
+    const input = pageTask();
+    const { result } = mountRecognizer(recognizer, rotate);
+    await act(async () => {
+      await result.current.recognizePages([input]);
+    });
+    await waitFor(() =>
+      expect(result.current.pageJobs[0]?.state).toBe("complete"),
+    );
+    expect(rotate).toHaveBeenCalledExactlyOnceWith("source", 1, 180);
+    expect(input.load).toHaveBeenCalledTimes(2);
+    expect(input.load.mock.calls[1]).toEqual([expect.any(AbortSignal), 180]);
+    expect(recognizer.mock.calls[1][0].imageDataUrl).toBe(
+      "data:image/png;base64,turn180",
+    );
+    expect(first.commit).not.toHaveBeenCalled();
+    expect(second.commit).toHaveBeenCalledOnce();
+    expect(result.current.pageJobs[0]).toMatchObject({
+      state: "complete",
+      rotationAutoRetried: true,
+      warnings: ["모델 경고"],
+    });
+    expect(bridge.run).not.toHaveBeenCalled();
+  });
+
+  it("돌린 뒤에도 뒤집혔다고 오면 더 돌리지 않고 넣는다 — 수학과 같은 경고 문장", async () => {
+    const second = outcome(true);
+    const recognizer = vi
+      .fn<(page: StudioAiPage) => Promise<Outcome>>()
+      .mockResolvedValueOnce(outcome(true))
+      .mockResolvedValueOnce(second);
+    const rotate = vi.fn();
+    const { result } = mountRecognizer(recognizer, rotate);
+    await act(async () => {
+      await result.current.recognizePages([pageTask()]);
+    });
+    await waitFor(() =>
+      expect(result.current.pageJobs[0]?.state).toBe("complete"),
+    );
+    expect(rotate).toHaveBeenCalledOnce();
+    expect(recognizer).toHaveBeenCalledTimes(2);
+    expect(second.commit).toHaveBeenCalledOnce();
+    expect(result.current.pageJobs[0].warnings).toEqual([
+      "모델 경고",
+      "자동 회전 후에도 원본 방향 확인이 필요합니다. 추가 자동 인식은 하지 않습니다.",
+    ]);
+  });
+
+  it("그 쪽에 이미 문항이 있으면(`keepOrientation`) 돌리지 않고 넣고 경고한다 — 수학과 같은 문장", async () => {
+    const only = outcome(true, { keepOrientation: true });
+    const rotate = vi.fn();
+    const input = pageTask();
+    const { result } = mountRecognizer(async () => only, rotate);
+    await act(async () => {
+      await result.current.recognizePages([input]);
+    });
+    await waitFor(() =>
+      expect(result.current.pageJobs[0]?.state).toBe("complete"),
+    );
+    expect(rotate).not.toHaveBeenCalled();
+    expect(input.load).toHaveBeenCalledOnce();
+    expect(only.commit).toHaveBeenCalledOnce();
+    expect(result.current.pageJobs[0].warnings).toEqual([
+      "모델 경고",
+      "수정한 문항을 보존하기 위해 자동 회전을 하지 않았습니다. 원본 방향을 확인해 주세요.",
+    ]);
+    expect(result.current.pageJobs[0].rotationAutoRetried).toBeUndefined();
+  });
+
+  it("돌릴 수 없는 화면(`onRotatePage` 없음)은 넣고 경고만 — 수학과 같은 문장", async () => {
+    const only = outcome(true);
+    const { result } = mountRecognizer(async () => only);
+    await act(async () => {
+      await result.current.recognizePages([pageTask()]);
+    });
+    await waitFor(() =>
+      expect(result.current.pageJobs[0]?.state).toBe("complete"),
+    );
+    expect(only.commit).toHaveBeenCalledOnce();
+    expect(result.current.pageJobs[0].warnings).toEqual([
+      "모델 경고",
+      "원본이 180도 뒤집혀 있습니다. 원본 방향을 확인해 주세요.",
+    ]);
+  });
+
+  it("뒤집히지 않은 쪽은 그대로 — 경고 · 다시 인식이 없다", async () => {
+    const only = outcome(false);
+    const rotate = vi.fn();
+    const { result } = mountRecognizer(async () => only, rotate);
+    await act(async () => {
+      await result.current.recognizePages([pageTask()]);
+    });
+    await waitFor(() =>
+      expect(result.current.pageJobs[0]?.state).toBe("complete"),
+    );
+    expect(rotate).not.toHaveBeenCalled();
+    expect(only.commit).toHaveBeenCalledOnce();
+    expect(result.current.pageJobs[0].warnings).toEqual(["모델 경고"]);
+  });
+
+  it("원본을 돌리지 못하면 받은 결과를 넣고 실패로 남긴다 — 수학 «회전 실패 시 받은 결과 복원»과 같다", async () => {
+    const only = outcome(true);
+    const input = pageTask();
+    const rotate = vi.fn(() => {
+      throw new Error("source rotation failed");
+    });
+    const { result } = mountRecognizer(async () => only, rotate);
+    await act(async () => {
+      await result.current.recognizePages([input]);
+    });
+    await waitFor(() =>
+      expect(result.current.pageJobs[0]?.state).toBe("error"),
+    );
+    expect(result.current.pageJobs[0].error).toBe("source rotation failed");
+    expect(only.commit).toHaveBeenCalledOnce();
+    expect(input.load).toHaveBeenCalledOnce();
+  });
+
+  it("글자층 — 끝난 쪽의 글자층과 화면이 모은 읽은 글을 견줘 그 쪽 작업에 단다 · 같은 글이면 다시 견주지 않는다", async () => {
+    const warning = {
+      rule: "text-layer-mismatch" as const,
+      summary:
+        "PDF 원문 낱말 중 40%만 인식 결과에 있음 (자른 영역 밖 머리글·문제 포함)",
+      detail: "자세히",
+      score: 0.4,
+      matched: 4,
+      total: 10,
+      missingSample: ["librarians"],
+    };
+    const check = vi.fn((text: string) =>
+      text === "모자란 글" ? warning : null,
+    );
+    const { result } = mountRecognizer(async () => outcome(false));
+    await act(async () => {
+      await result.current.recognizePages([pageTask("PDF 글자층")]);
+    });
+    await waitFor(() =>
+      expect(result.current.pageJobs[0]?.state).toBe("complete"),
+    );
+    expect(result.current.pageJobs[0].textLayerWarning).toBeUndefined();
+    act(() =>
+      result.current.settlePageTextLayer("source", 1, "모자란 글", check),
+    );
+    expect(check).toHaveBeenCalledExactlyOnceWith("모자란 글", "PDF 글자층");
+    expect(result.current.pageJobs[0].textLayerWarning).toEqual(warning);
+    act(() =>
+      result.current.settlePageTextLayer("source", 1, "모자란 글", check),
+    );
+    expect(check).toHaveBeenCalledOnce();
+    // 다시 읽어 글이 채워지면 경고가 걷힌다
+    act(() =>
+      result.current.settlePageTextLayer("source", 1, "다 읽은 글", check),
+    );
+    expect(result.current.pageJobs[0].textLayerWarning).toBeUndefined();
+  });
+
+  it("글자층이 없는 쪽(스캔) · 모르는 쪽 · 되살린 쪽은 견주지 않는다 — 되살린 쪽의 저장된 경고는 그대로", async () => {
+    const check = vi.fn(() => null);
+    const { result } = mountRecognizer(async () => outcome(false));
+    await act(async () => {
+      await result.current.recognizePages([pageTask()]);
+    });
+    await waitFor(() =>
+      expect(result.current.pageJobs[0]?.state).toBe("complete"),
+    );
+    act(() => result.current.settlePageTextLayer("source", 1, "글", check));
+    act(() => result.current.settlePageTextLayer("source", 2, "글", check));
+    expect(check).not.toHaveBeenCalled();
+    act(() =>
+      result.current.restorePageJobs([
+        {
+          key: "x",
+          sourceId: "other",
+          page: 1,
+          state: "complete",
+          textLayerWarning: {
+            rule: "text-layer-mismatch",
+            summary: "저장된 경고",
+            detail: "",
+            score: 0.1,
+            matched: 1,
+            total: 10,
+            missingSample: [],
+          },
+        },
+      ]),
+    );
+    act(() => result.current.settlePageTextLayer("other", 1, "글", check));
+    expect(check).not.toHaveBeenCalled();
+    expect(
+      result.current.pageJobs.find((job) => job.sourceId === "other")
+        ?.textLayerWarning?.summary,
+    ).toBe("저장된 경고");
   });
 });

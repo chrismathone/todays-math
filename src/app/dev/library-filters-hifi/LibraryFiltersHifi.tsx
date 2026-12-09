@@ -483,7 +483,8 @@ function ProductBar({ f }: { f: F }) {
     <div data-bar>
       <LibraryFilterBar
         kind={f.kind}
-        onKindChange={f.setKind}
+        // 시안의 종류는 수학 넷뿐이다 — 제품 칸이 영어 종류까지 받도록 넓어졌다(2026-12-08)
+        onKindChange={(kind) => f.setKind(kind as KindFilter)}
         allCount={f.allCount}
         kindCounts={f.kindCounts}
         tag={f.tag}

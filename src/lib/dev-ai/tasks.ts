@@ -4,6 +4,7 @@ import {
   MathgenProblemDataSchema,
   NativeOcrItemSchema,
   nativeFromMetadata,
+  legacyQuestionType,
   nativeQuestionType,
   normalizeNativeOcr,
 } from "@/lib/mathgen/ocr";
@@ -27,7 +28,10 @@ import { CLEANUP_SYSTEM } from "@/lib/mathgen/sourcePrompts";
 import { validateSolution } from "@/lib/mathgen/solutionValidator";
 import { resolveMCAnswer } from "@/lib/mathgen/answers";
 import { parseProblemContent } from "@/lib/problem/parseProblemContent";
-import { blocksToMarkdown } from "@/lib/mathgen/blocksToMarkdown";
+import {
+  blocksToMarkdown,
+  boxParagraphsToMarkdown,
+} from "@/lib/mathgen/blocksToMarkdown";
 import { DIFFICULTY_LADDER, type Difficulty } from "@/contracts/difficulty";
 import { repairJsonString } from "@/lib/ai/jsonRepair";
 import { textHead } from "@/lib/errorLog/describe";
@@ -193,7 +197,7 @@ ${buildMathgenDetectionPrompt()}
 원문에 정답이 인쇄된 경우에만 answer에 옮긴다. 그렇지 않으면 빈 문자열이다. solution은 항상 빈 문자열이다.
 ${FIGURES}
 figures의 bbox는 잘라낸 INPUT 이미지 전체의 왼쪽 위 (0,0), 오른쪽 아래 (1000,1000) 기준이다. 원본 페이지 좌표가 아니다.
-출력 형식: {"content":"문제와 보기","answer":"","solution":"","warnings":[],"figures":[]}
+출력 형식은 맨 끝 «최종 출력» 규칙의 {"items":[문항 객체 하나],"upsideDown":false} 하나다. 본문·보기를 {"content":"…"} 한 글로 이어 붙여 답하지 않는다 — 그러면 상자·보기·유형 구조가 사라진다.
 ${buildMathgenOcrPrompt(QUESTION_TYPE)}
 ${DIFFICULTY}`;
 }
@@ -339,6 +343,12 @@ export class DevAiParseError extends Error {
  */
 const RESULT_OPENING =
   /^\{\s*"(?:answer|solution|items|content|problems|detectedGrade|questionType|figures|warnings)"\s*:/;
+/**
+ * 배열의 원소(`[` · `,` 뒤)나 칸의 값(`"칸":` 뒤)으로 든 덩어리는 결과 객체가 아니라 그 안의 한 조각이다.
+ * 잘린 페이지 응답(`{"problems":[{"content":…},{"content":…` )에서 끝난 첫 문항 하나를 결과로 주워
+ * «JSON 이 잘렸다»(`DevAiParseError("json")` — 운영 길은 한 번 다시 묻는다)가 일반 오류로 바뀌었다.
+ */
+const NESTED_VALUE_BEFORE = /(?:[[,]|"\s*:)\s*$/;
 function embeddedResultObject(raw: string): unknown {
   // `lastIndexOf("{", -1)` 은 맨 앞 `{` 를 다시 돌려준다 — 0 에서 멈춰야 끝난다.
   for (
@@ -347,6 +357,8 @@ function embeddedResultObject(raw: string): unknown {
     start = start === 0 ? -1 : raw.lastIndexOf("{", start - 1)
   ) {
     if (!RESULT_OPENING.test(raw.slice(start, start + 40))) continue;
+    if (NESTED_VALUE_BEFORE.test(raw.slice(Math.max(0, start - 80), start)))
+      continue;
     let depth = 0;
     let inString = false;
     for (let at = start; at < raw.length; at++) {
@@ -474,9 +486,16 @@ export function parseDevAiResult(
       return undefined;
     return valid;
   };
+  // 블록 없는 인식 글(옛 봉투)의 상자 표기 줄은 블록 길과 같은 인용 상자로 — 원장님 2026-12-04 «13번».
+  const recognizedText = (content: string, structured: boolean) =>
+    normalizeMathgenText(
+      structured || (action !== "ocr" && action !== "page-ocr")
+        ? content
+        : boxParagraphsToMarkdown(content),
+    );
   const result: DevAiResult = {
     ...parsed,
-    content: normalizeMathgenText(parsed.content),
+    content: recognizedText(parsed.content, Boolean(parsed.ocr)),
     answer: normalizeMathgenAnswer(parsed.answer),
     solution: normalizeMathgenText(parsed.solution),
     ...(detectedGrade === undefined ? {} : { detectedGrade }),
@@ -486,7 +505,7 @@ export function parseDevAiResult(
         const type = action === "page-ocr" ? questionType(rawType) : undefined;
         return {
           ...problem,
-          content: normalizeMathgenText(problem.content),
+          content: recognizedText(problem.content, Boolean(problem.ocr)),
           answer: normalizeMathgenAnswer(problem.answer),
           ...(type === undefined ? {} : { questionType: type }),
           ...(rawFigures === undefined ? {} : { figures: figures(rawFigures) }),
@@ -551,7 +570,10 @@ export function parseDevAiResult(
       throw new Error(
         "문제 내용을 읽지 못했습니다. 잘라낸 영역을 확인해 주세요.",
       );
-    const type = questionType(rawQuestionType);
+    // 옛 봉투에는 유형이 없다 — 구조 길(`nativeQuestionType`)과 같은 규칙으로 끝의 보기 다섯만 본다.
+    const type =
+      questionType(rawQuestionType) ??
+      (result.ocr ? undefined : legacyQuestionType(result.content));
     // 난이도는 해설 모델을 고르는 데만 쓴다 — 사다리 밖 값은 조용히 버린다(경고 없음).
     const difficulty = (DIFFICULTY_LADDER as readonly unknown[]).includes(
       rawDifficulty,

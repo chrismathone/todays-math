@@ -6,6 +6,7 @@ import { keyOf, type QuickCreateAssembly } from "./context";
 import { DEFAULT_PROBLEM_POOL } from "@/lib/problemPool";
 import { MISSING_ANSWER } from "@/lib/missingAnswer";
 import { contentsEntries } from "./contents";
+import { orderSectionsOf, requestedComponentOrder } from "./componentOrder";
 
 type References = Extract<
   NonNullable<TextbookSemantic["node"]>,
@@ -106,6 +107,8 @@ export async function appendIndexes(ctx: QuickCreateAssembly): Promise<void> {
       referenceActivityBlocks("typeIndex", entries),
     );
   }
+  const order = requestedComponentOrder(ctx);
+  if (order) orderSectionsOf(sections, "indexes", order.back);
   if (components.tableOfContents) {
     // Include the independently selected index sections after they exist.
     const entries: References = contentsEntries(sections);

@@ -11,6 +11,7 @@ import {
   type StudioCartRemoval,
   type StudioCartState,
 } from "./studioCart";
+import { studioEnglishLabel } from "./studioEnglishExtract";
 import { worksheetRowLabel } from "./worksheetOrder";
 import studio from "./StudioView.module.css";
 import s from "./StudioCart.module.css";
@@ -61,6 +62,7 @@ export default function StudioCartPanel({
   onRestore,
   onClose,
   onExport,
+  stateOf,
 }: {
   id: string;
   crops: StudioCrop[];
@@ -75,6 +77,8 @@ export default function StudioCartPanel({
   /** `returnFocus` — 키보드로 닫으면 여는 단추로 초점을 돌린다. */
   onClose: (returnFocus: boolean) => void;
   onExport: () => void;
+  /** 이 원본 문항의 자리 — 영어판은 영어 칸까지 견준다(`studioEnglishCartState`). 없으면 수학 장부 그대로. */
+  stateOf?: (crop: StudioCrop) => StudioCartState;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const list = useRef<HTMLOListElement>(null);
@@ -143,9 +147,12 @@ export default function StudioCartPanel({
           );
           const crop = crops[cropIndex];
           const label = worksheetRowLabel(row.problem);
-          const name = crop
-            ? `문제 ${String(cropIndex + 1).padStart(2, "0")}`
-            : label.text;
+          // 영어판 문항은 인쇄된 이름(«3» · «서술형 1») — ② 목록 · ③ 카드와 같은 이름
+          const name = crop?.english
+            ? studioEnglishLabel(crop.english)
+            : crop
+              ? `문제 ${String(cropIndex + 1).padStart(2, "0")}`
+              : label.text;
           const source = crop
             ? "이 원본"
             : row.problem.studioCrop
@@ -158,7 +165,9 @@ export default function StudioCartPanel({
                 .filter(Boolean)
                 .join(" · ") || row.problem.problemCode;
           const stale =
-            crop && studioCartState(crop, picked, removed) === "stale";
+            crop &&
+            (stateOf?.(crop) ?? studioCartState(crop, picked, removed)) ===
+              "stale";
           return (
             <li
               key={row.problem.id}

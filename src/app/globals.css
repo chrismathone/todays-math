@@ -81,17 +81,23 @@
      Lab, student lectures and spaced review use the same source of values. */
   --learn-ink: #172b4d;
   --learn-muted: #596c86;
-  --learn-accent: #3159df;
-  --learn-accent-hover: #2448bd;
+  /* 기준색(원장님 2026-12-08 «수학 색상을 12시와 동일하게 · 기준색상으로») — 에이와 연결 탐색 도넛 12시 «수업»
+     조각(`TONE_FILL.blue`)과 같은 #3b82f6. 옅은 바탕 · 선 · 눌림은 같은 파랑 계열 단계에서 가져온다. */
+  --learn-accent: #3b82f6;
+  --learn-accent-hover: #2563eb;
   --learn-bg: #f4f6fa;
   --learn-surface: #ffffff;
   --learn-nav: #14243d;
-  --learn-soft: #edf2ff;
-  --learn-soft-hover: #e1e9ff;
+  --learn-soft: #eff6ff;
+  --learn-soft-hover: #dbeafe;
+  /* 강조색이 옅게 든 선 · 바탕 — 작업실 CSS 가 글자 그대로 적던 값(2026-12-08 영어에서 파랗게 보이던 것). */
+  --learn-line: #bfdbfe;
+  --learn-line-soft: #dbeafe;
+  --learn-wash: #f5f9ff;
   --learn-neutral: #edf0f6;
   --learn-track: #dde3ec;
   --learn-control: #b8c4d6;
-  --learn-focus: #82a1ff;
+  --learn-focus: #93c5fd;
   --learn-done: #1d7550;
   --learn-done-bg: #e9f5ee;
   --learn-warning: #8a5a06;
@@ -103,6 +109,31 @@
   --learn-on-nav-muted: #bdcbe3;
   --learn-radius: 14px;
   --learn-radius-sm: 10px;
+}
+
+/**
+ * 오늘 영어의 색(D-148) — 작업실 틀(`[data-product="english"]`)이나 문서 맨 위의 제품 표지
+ * (`html[data-workspace-product="english"]` — `workspaceProductBoot.ts`)가 영어일 때.
+ * 문서 맨 위에 두는 까닭(원장님 2026-12-08 «새로고침하면 잠깐 수학이 보였다가 영어로» · «간혹 파란색»):
+ * 영어인지는 주소의 `#english…` 로 정해지는데 서버는 그것을 못 본다. 그리기 전에 그 표지를 달아 첫 화면부터 영어 색이고,
+ * 작업실 밖으로 띄우는 창(그림 편집 등)도 같은 색을 받는다.
+ */
+html[data-workspace-product="english"],
+[data-product="english"] {
+  /* 기준색 — 도넛 7시 «특이사항» 조각(`TONE_FILL.rose`)과 같은 #f43f5e(원장님 2026-12-08). 단계는 같은 빨강 계열. */
+  --learn-accent: #f43f5e;
+  --learn-accent-hover: #e11d48;
+  --learn-soft: #fff1f2;
+  --learn-soft-hover: #ffe4e6;
+  --learn-line: #fecdd3;
+  --learn-line-soft: #ffe4e6;
+  --learn-wash: #fff8f9;
+  --learn-focus: #fda4af;
+  --learn-control: #d5bdc3;
+  --learn-track: #e8dce0;
+  --learn-bg: #f8f5f6;
+  --accent: var(--learn-accent);
+  --blue: var(--learn-accent);
 }
 
 /**

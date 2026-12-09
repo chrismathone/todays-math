@@ -1,0 +1,236 @@
+[
+  {
+    "index": 1,
+    "role": "teacher",
+    "expression": "question",
+    "purpose": "opening",
+    "kind": "speech",
+    "lessonTitle": "약수의 개수로 자연수를 나누어 보면?",
+    "markdown": "$1$부터 $10$까지 자연수의 약수를 떠올려 보자. 약수가 딱 $2$개인 수와 $3$개 이상인 수로 나누면 어떻게 갈릴까?"
+  },
+  {
+    "index": 2,
+    "role": "student1",
+    "expression": "thinking",
+    "purpose": "opening",
+    "kind": "speech",
+    "lessonTitle": "약수의 개수로 자연수를 나누어 보면?",
+    "markdown": "$2$, $3$, $5$, $7$은 약수가 $1$과 자기 자신뿐이라 $2$개고, $4$, $6$, $8$, $9$, $10$은 약수가 $3$개 이상이에요."
+  },
+  {
+    "index": 3,
+    "role": "teacher",
+    "expression": "aha",
+    "purpose": "explanation",
+    "kind": "speech",
+    "lessonTitle": "약수의 개수로 자연수를 나누어 보면?",
+    "markdown": "잘 찾았어. $1$보다 큰 자연수 가운데 약수가 $1$과 자기 자신 둘뿐인 수를 **소수**, 약수가 $3$개 이상인 자연수를 **합성수**라고 해. 방금 {s1|이/가} 고른 $2$, $3$, $5$, $7$이 바로 $10$보다 작은 소수야."
+  },
+  {
+    "index": 4,
+    "role": "student2",
+    "expression": "question",
+    "purpose": "misconception",
+    "kind": "speech",
+    "lessonTitle": "약수의 개수로 자연수를 나누어 보면?",
+    "markdown": "어, 그런데 $1$은 약수가 $1$과 자기 자신뿐인 거랑 비슷해 보이는데, 가장 작은 소수를 $1$이라고 해도 되지 않나요?"
+  },
+  {
+    "index": 5,
+    "role": "teacher",
+    "expression": "neutral",
+    "purpose": "correction",
+    "kind": "speech",
+    "lessonTitle": "약수의 개수로 자연수를 나누어 보면?",
+    "markdown": "그렇게 헷갈리기 쉬워. 하지만 소수는 $1$보다 큰 자연수여야 하고, $1$은 약수가 $1$ 한 개뿐이야. 그래서 $1$은 소수도 합성수도 아니고, 가장 작은 소수는 $2$야."
+  },
+  {
+    "index": 6,
+    "role": "student1",
+    "expression": "question",
+    "purpose": "misconception",
+    "kind": "speech",
+    "lessonTitle": "약수의 개수로 자연수를 나누어 보면?",
+    "markdown": "그럼 $2$ 다음부터는 짝수가 다 $2$를 약수로 가지니까, 소수는 모두 홀수라고 보면 되겠네요?"
+  },
+  {
+    "index": 7,
+    "role": "teacher",
+    "expression": "neutral",
+    "purpose": "correction",
+    "kind": "speech",
+    "lessonTitle": "약수의 개수로 자연수를 나누어 보면?",
+    "markdown": "방금 말한 $2$가 빠졌어. $2$는 짝수이면서 소수이기 때문에 소수가 모두 홀수라고 할 수는 없어. 소수 가운데 짝수는 $2$ 하나뿐이지."
+  },
+  {
+    "index": 8,
+    "role": "teacher",
+    "expression": "neutral",
+    "purpose": "explanation",
+    "kind": "board",
+    "lessonTitle": "약수의 개수로 자연수를 나누어 보면?",
+    "markdown": "**자연수의 갈래 ($1$ · 소수 · 합성수)**\n\n$1$ : 소수도 합성수도 아니다\n\n소수 : $1$보다 큰 자연수 중 약수가 $1$과 자기 자신뿐인 수 (짝수는 $2$뿐)\n\n합성수 : 약수가 $3$개 이상인 자연수 ($1$보다 크면서 소수가 아닌 자연수)"
+  },
+  {
+    "index": 9,
+    "role": "student1",
+    "expression": "question",
+    "purpose": "explanation",
+    "kind": "speech",
+    "lessonTitle": "약수의 개수로 자연수를 나누어 보면?",
+    "markdown": "$10$보다 작은 수는 금방 찾았는데, 수가 커져도 소수를 찾을 때마다 약수를 일일이 구해야 하나요?"
+  },
+  {
+    "index": 10,
+    "role": "teacher",
+    "expression": "neutral",
+    "purpose": "explanation",
+    "kind": "speech",
+    "lessonTitle": "약수의 개수로 자연수를 나누어 보면?",
+    "markdown": "$1$부터 $2$ 이상의 자연수 $N$까지 수를 쭉 적어 두고 먼저 $1$을 지워 봐. 그다음 남은 수 가운데 아직 고르지 않은 가장 작은 수를 남기고, 그 수 자신을 뺀 배수를 모두 지워. 이걸 되풀이하면 어떻게 될까?"
+  },
+  {
+    "index": 11,
+    "role": "student2",
+    "expression": "aha",
+    "purpose": "explanation",
+    "kind": "speech",
+    "lessonTitle": "약수의 개수로 자연수를 나누어 보면?",
+    "markdown": "$2$를 남기고 $2$의 배수를 지우면 다른 짝수가 한꺼번에 빠지고, 다음 남은 $3$의 배수를 지우는 식으로 계속 거르면 소수만 남겠네요."
+  },
+  {
+    "index": 12,
+    "role": "teacher",
+    "expression": "neutral",
+    "purpose": "explanation",
+    "kind": "speech",
+    "lessonTitle": "약수의 개수로 자연수를 나누어 보면?",
+    "markdown": "맞아. 이렇게 자기 자신을 제외한 배수를 지우는 일을 되풀이해 소수만 남기는 방법을 **에라토스테네스의 체**라고 해."
+  },
+  {
+    "index": 13,
+    "role": "teacher",
+    "expression": "question",
+    "purpose": "explanation",
+    "kind": "speech",
+    "lessonTitle": "같은 수를 거듭 곱하면 곱셈과 무엇이 다를까?",
+    "markdown": "이번에는 같은 수를 여러 번 곱할 때를 보자. $2\\times2\\times2$처럼 같은 수나 문자를 거듭 곱할 때 더 짧게 쓸 수 있을까?"
+  },
+  {
+    "index": 14,
+    "role": "student1",
+    "expression": "thinking",
+    "purpose": "example",
+    "kind": "speech",
+    "lessonTitle": "같은 수를 거듭 곱하면 곱셈과 무엇이 다를까?",
+    "markdown": "$2$를 세 번 곱했으니까 곱한 횟수 $3$을 오른쪽 위에 써서 $2^3$으로 줄여 쓰면 되겠네요."
+  },
+  {
+    "index": 15,
+    "role": "teacher",
+    "expression": "neutral",
+    "purpose": "explanation",
+    "kind": "speech",
+    "lessonTitle": "같은 수를 거듭 곱하면 곱셈과 무엇이 다를까?",
+    "markdown": "그래, 같은 수나 문자를 거듭 곱한 것을 곱한 횟수를 써서 짧게 나타낸 게 **거듭제곱**이야. $a^n$에서 거듭 곱한 수 $a$를 **밑**, 곱한 횟수 $n$을 **지수**라고 불러."
+  },
+  {
+    "index": 16,
+    "role": "student2",
+    "expression": "question",
+    "purpose": "example",
+    "kind": "speech",
+    "lessonTitle": "같은 수를 거듭 곱하면 곱셈과 무엇이 다를까?",
+    "markdown": "그럼 $5^3$에서는 밑이 $5$, 지수가 $3$이겠네요. 그런데 이런 거듭제곱은 어떻게 읽나요? 지수가 $1$일 때도 따로 쓰나요?"
+  },
+  {
+    "index": 17,
+    "role": "teacher",
+    "expression": "neutral",
+    "purpose": "explanation",
+    "kind": "speech",
+    "lessonTitle": "같은 수를 거듭 곱하면 곱셈과 무엇이 다를까?",
+    "markdown": "$a^2$은 $a$의 **제곱**, $a^3$은 $a$의 **세제곱**이라 읽으니 $5^3$은 '$5$의 세제곱'이야. 또 $a^1$은 간단히 $a$로 써."
+  },
+  {
+    "index": 18,
+    "role": "student1",
+    "expression": "question",
+    "purpose": "misconception",
+    "kind": "speech",
+    "lessonTitle": "같은 수를 거듭 곱하면 곱셈과 무엇이 다를까?",
+    "markdown": "밑과 지수가 하는 일이 다르니까, 밑과 지수를 서로 바꾼 두 거듭제곱은 값이 언제나 서로 다르지 않나요?"
+  },
+  {
+    "index": 19,
+    "role": "teacher",
+    "expression": "aha",
+    "purpose": "correction",
+    "kind": "speech",
+    "lessonTitle": "같은 수를 거듭 곱하면 곱셈과 무엇이 다를까?",
+    "markdown": "그럴 것 같지만 반례가 있어. $2^4$과 $4^2$은 밑과 지수를 서로 바꾼 사이인데 계산하면 둘 다 $16$으로 같아."
+  },
+  {
+    "index": 20,
+    "role": "student2",
+    "expression": "aha",
+    "purpose": "correction",
+    "kind": "speech",
+    "lessonTitle": "같은 수를 거듭 곱하면 곱셈과 무엇이 다를까?",
+    "markdown": "$2^4=16$이고 $4^2=16$이네요. 같은 경우가 하나라도 있으면 언제나 다르다고 말할 수 없겠어요."
+  },
+  {
+    "index": 21,
+    "role": "teacher",
+    "expression": "question",
+    "purpose": "example",
+    "kind": "speech",
+    "lessonTitle": "같은 수를 거듭 곱하면 곱셈과 무엇이 다를까?",
+    "markdown": "하나 더 조심할 게 있어. $2^3$을 $6$이라고 계산하는 실수가 많아. 왜 $6$이 나왔을까?"
+  },
+  {
+    "index": 22,
+    "role": "student1",
+    "expression": "thinking",
+    "purpose": "example",
+    "kind": "speech",
+    "lessonTitle": "같은 수를 거듭 곱하면 곱셈과 무엇이 다를까?",
+    "markdown": "$2$를 세 번 곱해야 하는데 $2\\times3$처럼 계산해서, 지수 $3$을 곱하는 수로 잘못 본 거예요."
+  },
+  {
+    "index": 23,
+    "role": "teacher",
+    "expression": "neutral",
+    "purpose": "explanation",
+    "kind": "speech",
+    "lessonTitle": "같은 수를 거듭 곱하면 곱셈과 무엇이 다를까?",
+    "markdown": "정확해. $n$이 자연수일 때 $a^n$은 $a$를 $n$번 곱한 것이고, $a\\times n$은 $a$를 $n$번 더한 것이라 완전히 달라."
+  },
+  {
+    "index": 24,
+    "role": "teacher",
+    "expression": "neutral",
+    "purpose": "explanation",
+    "kind": "board",
+    "lessonTitle": "같은 수를 거듭 곱하면 곱셈과 무엇이 다를까?",
+    "markdown": "**거듭제곱과 곱의 구별** ($n$은 자연수)\n\n$a^n$ : $a$를 $n$번 곱한 것 (밑 $a$, 지수 $n$, $a^1=a$)\n\n$a\\times n$ : $a$를 $n$번 더한 것"
+  },
+  {
+    "index": 25,
+    "role": "teacher",
+    "expression": "question",
+    "purpose": "check-question",
+    "kind": "speech",
+    "lessonTitle": "같은 수를 거듭 곱하면 곱셈과 무엇이 다를까?",
+    "markdown": "$1$과 $2$가 각각 소수인지 합성수인지 까닭과 함께 말하고, 자연수 $n$에 대하여 $a^n$과 $a\\times n$이 어떻게 다른지 밑과 지수를 써서 설명해 보자."
+  },
+  {
+    "index": 26,
+    "role": "student2",
+    "expression": "aha",
+    "purpose": "check-answer",
+    "kind": "speech",
+    "lessonTitle": "같은 수를 거듭 곱하면 곱셈과 무엇이 다를까?",
+    "markdown": "$1$은 약수가 하나뿐이라 소수도 합성수도 아니고, $2$는 약수가 $1$과 $2$뿐이라 소수예요. 짝수인 소수는 $2$ 하나뿐이고요. 또 $a^n$은 밑 $a$를 지수 $n$만큼 거듭 곱한 것이고 $a\\times n$은 $a$를 $n$번 더한 것이라 뜻이 달라요."
+  }
+]

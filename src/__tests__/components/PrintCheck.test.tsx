@@ -23,6 +23,17 @@ describe("실물 출력 검수 목록 — 데이터", () => {
    * 아무도 모른다. 항목을 늘리거나 줄이면 이 숫자도 같이 고쳐야 한다 — 그게 의도다.
    */
   it("항목 수가 바뀌면 알아차린다", () => {
+    // 185: 성적표 v2 한마디의 글 기호 · 기호 글꼴 Report Symbols(2026-12-09 — exam-report-v2-note-symbols-20261209).
+    // 184: 성적표 v2 1쪽 — 소단원이 많을 때(2026-12-09 — exam-report-v2-units-20261209 · 오른쪽 긴 열 · 차례대로 묶음).
+    // 183: 월말평가 성적표 v2 — 요약 한 장 + 뒷장(2026-12-09 — exam-report-v2-20261209 · Hi-fi H1-a).
+    // 164(지운 셋을 빼고 다시 센 수): 오늘 영어 «문제 추출» 서술형의 〈보기〉·〈조건〉 상자와 답 줄(2026-12-08 — english-extract-descriptive · 경명여고 1-1 기말).
+    // 161: «낡음» 셋을 지움(2026-12-08 원장님 «실물 검수 체크툴 정리») — print-info-color-20261019 ·
+    //     exam-report-styles · exam-report-hifi. 조건은 대체 항목의 triage `how` 에 «승계» 한 줄로 옮겼다.
+    // 164: 오늘 영어 «문제 추출» ④ 글 모드 문항의 다시 그린 도표 하나(2026-12-08 — english-extract-figures · 수학 도형 경로).
+    // 163: 영어 시험 도표 — 묶음 막대 · 여러 계열 꺾은선 · 라벨의 % 와 영어 글월 부호(2026-12-08 — english-chart-figures-20261208).
+    // 162: 오늘 영어 «문제 추출» ④ 지면 하나(2026-12-08 — english-extract-paper · 지어낸 견본 /dev/english-extract-paper).
+    // 161: 기출분석 «블로그용 총평지» 하나(2026-12-07 — 클라이언트 캡처 → 클립보드 HTML). 처음 더한 셋 가운데
+    //     서버에서 그리던 차트 PNG · 섹션 PNG 두 항목은 라우트째 걷어 뺐다(켜진 화면 길이 부르지 않는다 — 리드).
     // 120: 수학 보강 두 항목과 정답지 실측 분할 항목 추가(2026-10-18).
     //     Claude 승인 보강 묶음의 파일 검증과 실물 출력 대기를 구분해 남긴다.
     // 117: arithmetic-basic-preset-heading-20261016 추가 (2026-10-16 — 기초 연산
@@ -266,7 +277,27 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     // 156: 도형 빗금 채우기(2026-11-11 — 방향 셋 · 간격 셋이 종이에서 갈리는가).
     // 157: 개념 백지 H2 직접 선택 — 저장·재열기·학생지/채점표 실물 검수 대기.
     // 158: 개념 백지 P1 QR·네 모서리 표식의 실물 인쇄/폰 촬영 대기(2026-11-25).
-    expect(ITEMS.length).toBe(158);
+    // 159: condition-box-boundary-20261204 — (가)·(나) 조건 상자 경계 · (나) 앞 «•»(문제 추출 13번).
+    // 160: named-quantity-italic-20261205 — «넓이를 S라 할 때»의 S 기울임(문제 추출 16번).
+    // 2026-12-08 정리: 낡음 셋 삭제(print-info-color-20261019 · exam-report-styles · exam-report-hifi) — `triage.ts`.
+    // 162: english-extract-flow-20261208 — 영어 «문제 추출» ④ 문제 이어 싣기(글줄 경계로 잘라 다음 단 · 쪽으로 잇는다).
+    // 163: english-extract-answer-20261208 — 영어 «문제 추출» ④ 정답과 해설(해설 생성 · 영어 렌더러가 그리는 정답지).
+    // 165: prompt-negation-bold-20261208 — 발문 부정어 굵은 밑줄(수학 · 영어 한 규칙 `lib/promptNegation.ts`).
+    // 166: english-extract-choices-scores-20261208 — 영어 «문제 추출» ④ 보기 번호 배치 · 배점(수학과 같은 함수).
+    // 167: textbook-dialogue-chalkboard-sky-student — 교재 개념 대화의 칠판 판서 · 둘째 학생 하늘색 말풍선(2026-12-08).
+    // 168–170: textbook-concept-lecture/book/sieve — 새 개념 형식과 체 그림.
+    // 171: textbook-concept-figures-20261208 — 교재 개념 그림(개념서 · 칠판 · 사용자 색 · 흑백 인쇄).
+    // 172: elem-place-value-marks-20261209 — 초등 수 모형 자리 맞춤 · 세로셈 받아올림/받아내림(엔진 1차).
+    // 173: textbook-theme-user-colors-20261208 — 교재 «구성 확인»의 사용자 지면 색.
+    // 174: textbook-theme-mono-20261208 — «흑백 인쇄» 색 묶음.
+    // 175: textbook-component-order-20261208 — 구성 차례를 바꾼 교재.
+    // 176: elem-tape-frac-20261209 — 초등 띠 늘어놓기 · 반으로 나눈 분수 막대(엔진 2차).
+    // 177: elem-numberline-rows-20261209 — 초등 수직선 두 줄 · 칸 안 점선 · 낱개 동그라미(엔진 3차).
+    // 178: elem-solids-marks-20261209 — 초등 직육면체 꼭짓점 이름 · 직각 표시 · 전개도 면 이름과 칸 배치(엔진 4차).
+    // 179: textbook-three-editions-teacher-20261209 — 학생용·교사용 대응 지면.
+    // 180·181: elem-factor-figures · elem-division-frame (2026-12-09).
+    // 182: textbook-three-editions-solutions-20261209 — H2 별책.
+    expect(ITEMS.length).toBe(185);
     expect(ITEMS).toContainEqual(
       expect.objectContaining({
         id: "concept-blank-pick-20261112",
@@ -373,12 +404,16 @@ describe("실물 출력 검수 목록 — 화면", () => {
     window.localStorage.clear();
   });
 
-  it("항목을 전부 그린다", () => {
+  it("항목을 전부 그린다 — 접힌 곳 안까지", () => {
     render(<PrintCheckList items={ITEMS} />);
+    // `getByRole` 을 항목마다 부르면 접근성 트리를 항목 수만큼 다시 만든다 — 한 번에 모아 견준다.
+    const names = new Set(
+      screen
+        .getAllByRole("heading", { hidden: true })
+        .map((h) => h.textContent?.trim()),
+    );
     for (const item of ITEMS) {
-      expect(
-        screen.getByRole("heading", { name: item.title }),
-      ).toBeInTheDocument();
+      expect(names.has(item.title), item.title).toBe(true);
     }
   });
 

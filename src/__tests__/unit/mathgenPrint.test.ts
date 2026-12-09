@@ -21,6 +21,8 @@ describe("restored Mathgen options and measured pagination", () => {
       problemsPerColumn: 3,
       spacing: 18,
       smartSpacing: false,
+      // 영어 «문제 이어 싣기» — 칸이 없는 옛 저장본은 켜짐이다(수학에는 영향이 없다)
+      englishFlow: true,
       showAnswers: false,
       quickAnswerOnly: false,
       showDate: true,
@@ -36,6 +38,11 @@ describe("restored Mathgen options and measured pagination", () => {
     expect(
       parsePrintOptions({ spacing: 47 }, { columns: 2, answers: true }),
     ).toMatchObject({ spacing: 47, columns: 2, showAnswers: true });
+    // 저장된 «문제 이어 싣기» 끔은 그대로 읽고, 잘못된 값은 거절한다
+    expect(parsePrintOptions({ englishFlow: false }).englishFlow).toBe(false);
+    expect(() => parsePrintOptions({ englishFlow: "no" })).toThrow(
+      "Invalid print option: englishFlow",
+    );
   });
   it.each([
     { template: "fake" },

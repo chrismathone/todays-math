@@ -46,9 +46,9 @@
   align-items: center;
   gap: 8px;
   padding: 8px 8px 8px 16px;
-  border: 1px solid #c7d8f6;
+  border: 1px solid var(--learn-line);
   border-radius: 8px;
-  background: #eaf2ff;
+  background: var(--learn-soft);
   color: #335680;
   box-shadow: 0 6px 24px #243d6026;
   font-size: 13px;

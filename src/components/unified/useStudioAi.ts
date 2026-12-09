@@ -19,17 +19,34 @@ import {
   studioCropImage,
   studioFiguresEqual,
   studioImageCanvas,
+  studioInkProbe,
   studioRectsOverlap,
   studioRotateCanvas,
 } from "./studioAiHelpers";
 
 import { StudioAiQueue } from "./studioAiQueue";
+import { growPageBoxes } from "@/lib/mathgen/growPageBoxes";
 import type { DevAiDetectedGrade } from "@/lib/dev-ai/contracts";
 import {
   assembleOcrText,
   validateOcrAgainstTextLayer,
   type TextLayerWarning,
 } from "@/lib/mathgen/textLayerValidator";
+
+/**
+ * 작업 실패 글 — 요청이 서버에 닿지 못하면 브라우저가 «Failed to fetch»(Chrome) · «Load failed»(Safari) ·
+ * «NetworkError …»(Firefox) 같은 영어 문장을 준다. 그대로 띄우면 카드에 영어 오류가 선다
+ * (2026-12-08 아래 줄 정리 중 영어 ③ 읽기 카드에서 봤다) — 우리 말로 바꾼다. 다른 오류는 그 글 그대로.
+ */
+export function studioAiErrorMessage(cause: unknown, fallback: string) {
+  if (!(cause instanceof Error)) return fallback;
+  if (
+    cause instanceof TypeError &&
+    /^(Failed to fetch|Load failed|NetworkError\b)/.test(cause.message)
+  )
+    return "서버에 연결하지 못했습니다. 연결을 확인하고 다시 시도해 주세요.";
+  return cause.message;
+}
 
 export interface StudioAiPage {
   sourceId: string;
@@ -72,6 +89,66 @@ export interface StudioAiPageJob {
   warnings?: string[];
 }
 
+/**
+ * 쪽 인식을 맡는 함수 — 오늘 영어 «문제 추출»(2026-12-07)이 `POST /api/english/extract/page` 로 넘긴다.
+ * 대기열 · 진행 띠 · 다시 시도 · 취소는 수학 쪽 인식과 같고, 크롭은 만들지 않는다(화면이 시험지 전체를 묶어 만든다).
+ * 끝난 쪽을 화면에 넣는 일은 `commit` 이 한다 — 취소 · 지운 쪽의 결과가 늦게 와도 넣지 않도록 훅이 확인한 뒤 부른다.
+ * 뒤집힌 쪽(2026-12-08 · `upsideDown`)은 수학 쪽 인식과 같은 길(`pendingRotations`)로 한 번만 180° 돌려 그 쪽만 다시
+ * 인식한다 — 그 결과는 넣지 않는다(돌리지 못하면 넣는다). `keepOrientation` 이면(그 쪽에 이미 문항이 있다) 돌리지 않고 넣고
+ * 수학과 같은 문장으로 경고한다. 수학은 방향을 문항 읽기의 과반으로 정하고(`settlePageOcr`), 맡긴 쪽 인식은 응답이 준다.
+ */
+export type StudioAiPageRecognizer = (
+  page: StudioAiPage,
+  signal: AbortSignal,
+) => Promise<StudioAiRecognizedPage>;
+export interface StudioAiRecognizedPage {
+  empty: boolean;
+  warnings: string[];
+  detectedGrade?: DevAiDetectedGrade;
+  commit: () => void;
+  /** 쪽이 180도 뒤집혀 있다 — 한 번만 돌려 다시 인식한다. */
+  upsideDown?: boolean;
+  /** 그 쪽에 이미 문항이 있어 돌리면 안 된다(돌리면 좌표가 뒤집혀 고친 문항을 잃는다). */
+  keepOrientation?: boolean;
+}
+
+/**
+ * 뒤집힌 쪽을 돌리지 않고 넣을 때의 경고 — 수학(문항 읽기의 과반)과 맡긴 쪽 인식(응답)이 같은 문장을 쓴다.
+ * 이미 한 번 돌렸으면 더 돌리지 않는다 · 돌릴 수 있는 화면인데 안 돌렸으면 문항을 지키려고 · 돌릴 수 없는 화면이면 알리기만.
+ */
+function studioRotationWarning(retried: boolean, canRotate: boolean) {
+  return retried
+    ? "자동 회전 후에도 원본 방향 확인이 필요합니다. 추가 자동 인식은 하지 않습니다."
+    : canRotate
+      ? "수정한 문항을 보존하기 위해 자동 회전을 하지 않았습니다. 원본 방향을 확인해 주세요."
+      : "원본이 180도 뒤집혀 있습니다. 원본 방향을 확인해 주세요.";
+}
+const STUDIO_ROTATION_STOPPED =
+  "수정한 문항을 보존하기 위해 자동 회전을 중단했습니다. 원본 방향을 확인해 주세요.";
+
+/**
+ * 문항 읽기를 맡는 함수 — 오늘 영어 «문제 추출» ③(2026-12-08)이 `POST /api/english/extract/read` 로 넘긴다.
+ * 수학의 «문자 인식»(`ocr`) 자리에 선다: 대기열 · 진행 띠 · 다시 시도 · 취소 · «읽는 동안 고친 문항은 덮지 않는다»가 같다.
+ * 돌려준 고침을 크롭에 넣는다 — 바뀐 칸이 있으면 검수를 풀고 판을 올린다(수학 문자 인식과 같다). 빈 고침이면 그대로 둔다.
+ * 도형 인식 · 해설은 잇지 않는다.
+ */
+export type StudioAiCropReader = (
+  crop: StudioCrop,
+  signal: AbortSignal,
+  mode: StudioAiCropReadMode,
+) => Promise<
+  Partial<StudioCrop> | ((current: StudioCrop) => Partial<StudioCrop> | null)
+>;
+/**
+ * 읽기의 뜻 — `processCrops(…, mode)` 로 받아 그 작업 항목에만 붙여 읽기 함수에 넘긴다(기본 auto). 다시 시도는 실패한
+ * 작업의 뜻을 그대로 쓴다. 작업이 끝나면(성공 · 실패 · 취소 · 버림) 같이 사라져 다음 작업에 남지 않는다(리드 검토 2026-12-08).
+ * 고침 함수를 돌려주면 넣을 때의 크롭에 맞춰 부른다 — 읽는 사이 바뀐 칸을 시작 때의 복사본으로 되돌리지 않는다. 이때는
+ * 맞는지도 그 함수가 가린다(null 이면 버린다 · 영어 — 읽은 조각 지문): 판이 올랐다는 것만으로 버리지 않는다(리드 검토 ③).
+ * 고침 그대로를 돌려주면 수학 크롭과 같은 규칙이다(시작한 뒤 판이 바뀌었으면 버린다).
+ * 읽기는 시작할 때의 크롭을 읽는다 — 기다리는 사이 바뀐 크롭을 대기열에 넣을 때의 복사본으로 읽지 않는다.
+ */
+export type StudioAiCropReadMode = "auto" | "explicit" | "force";
+
 export interface StudioAiPageProgress {
   done: number;
   total: number;
@@ -93,6 +170,8 @@ interface CropEntry {
   job: StudioAiCropJob;
   controller: AbortController;
   promise: Promise<void>;
+  /** 읽기의 뜻(`cropReader` 에만 쓴다) */
+  mode?: StudioAiCropReadMode;
   skipped?: boolean;
   upsideDown?: boolean;
   expected?: StudioCrop;
@@ -130,7 +209,18 @@ interface PageEntry {
   promise: Promise<void>;
   extraRotation?: number;
   referenceText?: string;
+  /** 글자층과 마지막으로 견준 읽은 글(`settlePageTextLayer` — 맡긴 쪽 인식) — 같은 글이면 다시 견주지 않는다. */
+  textLayerText?: string;
   ocrWave?: Map<string, StudioCrop>;
+}
+/**
+ * 돌려서 다시 인식할 쪽 — 다음 그림 뒤(`useLayoutEffect`)에 돌린다. `owned` 는 수학 쪽 인식이 세웠다 걷은 문항(돌리지 못하면
+ * 되돌린다), `recognized` 는 맡긴 쪽 인식이 받았지만 넣지 않은 결과(돌리지 못하면 넣는다).
+ */
+interface PendingRotation {
+  entry: PageEntry;
+  owned: Map<string, StudioCrop>;
+  recognized?: StudioAiRecognizedPage;
 }
 const pageKey = (sourceId: string, page: number) => `${sourceId}:${page}`;
 const cropKey = (cropId: string, action: CropAction) =>
@@ -151,6 +241,9 @@ export function useStudioAi({
   figuresDeferred = false,
   onDetected,
   onRotatePage,
+  pageRecognizer,
+  cropReader,
+  cropSolver,
 }: {
   crops: StudioCrop[];
   setCrops: Dispatch<SetStateAction<StudioCrop[]>>;
@@ -166,6 +259,16 @@ export function useStudioAi({
   figuresDeferred?: boolean;
   onDetected: (id: string) => void;
   onRotatePage?: (sourceId: string, page: number, delta: number) => void;
+  /** 넘기면 쪽 인식을 이것이 맡고 개발용 AI 연결(`ai.status`)을 보지 않는다. 수학은 넘기지 않는다. */
+  pageRecognizer?: StudioAiPageRecognizer;
+  /** 넘기면 «문자 인식»(`ocr`)을 이것이 맡는다(`StudioAiCropReader`). 수학은 넘기지 않는다. */
+  cropReader?: StudioAiCropReader;
+  /**
+   * 넘기면 «해설 생성»(`solution`)을 이것이 맡는다 — 영어판(2026-12-08 «영어도 전체 해설 생성»). 꼴 · 규칙은 `cropReader` 와
+   * 같다(고침 함수면 넣을 때의 크롭에 맞춰 부르고, 바뀐 칸이 있으면 검수를 풀고 판을 올린다). 읽기의 뜻(`mode`)은 쓰지 않는다.
+   * 수학은 넘기지 않는다.
+   */
+  cropSolver?: StudioAiCropReader;
 }) {
   const ai = useDevAi();
   const [queue] = useState(() => new StudioAiQueue());
@@ -174,12 +277,28 @@ export function useStudioAi({
   const [pageJobs, setPageJobs] = useState<StudioAiPageJob[]>([]);
   const [message, setMessage] = useState("");
   const provider = ai.status?.providers.find((item) => item.id === ai.provider);
-  const available = Boolean(
+  /**
+   * 도형 다시 그리기 · 편집은 늘 이 AI 연결(`/api/studio/ai` · 개발은 구독 CLI)로 간다 — 쪽 인식 · 읽기를 따로 맡긴 영어판도
+   * 같다(2026-12-08 영어 «문제 추출»에 수학 도형 경로). 그래서 도형은 맡긴 쪽 인식이 있어도 이 연결이 준비됐는지를 본다.
+   * 수학은 맡긴 것이 없어 `available` 과 같다.
+   */
+  const figureAvailable = Boolean(
     ai.status?.enabled &&
     provider &&
     ["ready", "unverified"].includes(provider.status),
   );
-  const figureAi = useStudioFigureAi({ crops, setCrops, queue, ai, available });
+  const available =
+    Boolean(pageRecognizer) ||
+    Boolean(cropReader) ||
+    Boolean(cropSolver) ||
+    figureAvailable;
+  const figureAi = useStudioFigureAi({
+    crops,
+    setCrops,
+    queue,
+    ai,
+    available: figureAvailable,
+  });
   const cancelFigures = figureAi.cancel;
   const pages = useRef(new Map<string, PageEntry>());
   const cropEntries = useRef(new Map<string, CropEntry>());
@@ -193,9 +312,7 @@ export function useStudioAi({
   >([]);
   const pendingFigureCrops = useRef<string[]>([]);
   const pendingOcrCrops = useRef<{ id: string; signal: AbortSignal }[]>([]);
-  const pendingRotations = useRef<
-    { entry: PageEntry; owned: Map<string, StudioCrop> }[]
-  >([]);
+  const pendingRotations = useRef<PendingRotation[]>([]);
   const latest = useRef({
     crops,
     contextKey,
@@ -203,6 +320,9 @@ export function useStudioAi({
     activePages,
     onDetected,
     onRotatePage,
+    pageRecognizer,
+    cropReader,
+    cropSolver,
   });
   useLayoutEffect(() => {
     latest.current = {
@@ -212,8 +332,23 @@ export function useStudioAi({
       activePages,
       onDetected,
       onRotatePage,
+      pageRecognizer,
+      cropReader,
+      cropSolver,
     };
-    for (const { entry, owned } of pendingRotations.current.splice(0)) {
+    // 돌리지 못하면 받은 결과를 지킨다 — 수학은 걷은 문항을 되돌리고, 맡긴 쪽 인식은 넣지 않았던 결과를 넣는다
+    const restoreOwned = (owned: Map<string, StudioCrop>) => {
+      if (owned.size)
+        setCrops((previous) => [
+          ...previous,
+          ...[...owned.values()].filter(
+            (crop) => !previous.some((current) => current.id === crop.id),
+          ),
+        ]);
+    };
+    for (const { entry, owned, recognized } of pendingRotations.current.splice(
+      0,
+    )) {
       if (
         entry.controller.signal.aborted ||
         pages.current.get(entry.job.key) !== entry
@@ -227,18 +362,15 @@ export function useStudioAi({
               crop.page === entry.job.page),
         )
       ) {
-        setCrops((previous) => [
-          ...previous,
-          ...[...owned.values()].filter(
-            (crop) => !previous.some((current) => current.id === crop.id),
-          ),
-        ]);
+        restoreOwned(owned);
+        recognized?.commit();
         entry.job = {
           ...entry.job,
-          state: "complete",
+          state: recognized?.empty ? "empty" : "complete",
+          ...(recognized ? { detectedGrade: recognized.detectedGrade } : {}),
           warnings: [
-            ...(entry.job.warnings ?? []),
-            "수정한 문항을 보존하기 위해 자동 회전을 중단했습니다. 원본 방향을 확인해 주세요.",
+            ...((recognized ? recognized.warnings : entry.job.warnings) ?? []),
+            STUDIO_ROTATION_STOPPED,
           ],
         };
         entry.task = undefined;
@@ -248,6 +380,7 @@ export function useStudioAi({
       try {
         latest.current.onRotatePage?.(entry.job.sourceId, entry.job.page, 180);
         entry.extraRotation = (entry.extraRotation ?? 0) + 180;
+        entry.textLayerText = undefined;
         // The next pass uses a different source render. Keep original warnings
         // when rotation was declined, but do not carry them into a failed retry.
         entry.job = { ...entry.job, warnings: undefined };
@@ -256,19 +389,12 @@ export function useStudioAi({
             executePage(entry, entry.task!),
           );
       } catch (cause) {
-        setCrops((previous) => [
-          ...previous,
-          ...[...owned.values()].filter(
-            (crop) => !previous.some((current) => current.id === crop.id),
-          ),
-        ]);
+        restoreOwned(owned);
+        recognized?.commit();
         entry.job = {
           ...entry.job,
           state: "error",
-          error:
-            cause instanceof Error
-              ? cause.message
-              : "원본 회전에 실패했습니다.",
+          error: studioAiErrorMessage(cause, "원본 회전에 실패했습니다."),
         };
         publishPages();
       }
@@ -348,6 +474,22 @@ export function useStudioAi({
     [publishCrops],
   );
 
+  /** 아직 시작 안 한 작업만 뺀다 — 도는 것은 끝까지 받는다(오늘 영어 ③ 을 떠날 때 · 리드 검토 2026-12-08). */
+  const cancelQueuedCrops = useCallback(
+    (action: CropAction) => {
+      let cancelled = false;
+      for (const entry of cropEntries.current.values()) {
+        if (entry.job.action === action && entry.job.state === "queued") {
+          entry.job = { ...entry.job, state: "cancelled" };
+          entry.controller.abort();
+          cancelled = true;
+        }
+      }
+      if (cancelled) publishCrops();
+    },
+    [publishCrops],
+  );
+
   const cancelCrop = useCallback(
     (clear = false) => {
       let cancelled = false;
@@ -377,10 +519,12 @@ export function useStudioAi({
       cancelFigures(undefined, undefined, clear);
       pendingFigureCrops.current = [];
       pendingOcrCrops.current = [];
-      if (!clear && pendingRotations.current.length) {
-        const retained = pendingRotations.current.flatMap(({ owned }) => [
-          ...owned.values(),
-        ]);
+      // 수학이 돌리려고 걷어 둔 문항은 되돌린다. 맡긴 쪽 인식이 넣지 않은 뒤집힌 결과(`recognized`)는 버린다 — 넣으면
+      // 취소한 뒤에 그 쪽 문항 읽기(유료)가 저절로 시작된다. 그 쪽은 «취소»로 남아 다시 인식할 수 있다.
+      const retained = clear
+        ? []
+        : pendingRotations.current.flatMap(({ owned }) => [...owned.values()]);
+      if (retained.length) {
         setCrops((previous) => [
           ...previous,
           ...retained.filter(
@@ -607,11 +751,10 @@ export function useStudioAi({
           ? {
               warnings: [
                 ...(entry.job.warnings ?? []),
-                entry.job.rotationAutoRetried
-                  ? "자동 회전 후에도 원본 방향 확인이 필요합니다. 추가 자동 인식은 하지 않습니다."
-                  : latest.current.onRotatePage
-                    ? "수정한 문항을 보존하기 위해 자동 회전을 하지 않았습니다. 원본 방향을 확인해 주세요."
-                    : "원본이 180도 뒤집혀 있습니다. 원본 방향을 확인해 주세요.",
+                studioRotationWarning(
+                  Boolean(entry.job.rotationAutoRetried),
+                  Boolean(latest.current.onRotatePage),
+                ),
               ],
             }
           : {}),
@@ -649,6 +792,49 @@ export function useStudioAi({
       const page = { ...task, ...loaded };
       entry.referenceText = page.referenceText;
       update({ state: "running" });
+      const recognizer = latest.current.pageRecognizer;
+      if (recognizer) {
+        const outcome = await recognizer(page, controller.signal);
+        if (stale()) return;
+        // 뒤집힌 쪽 — 수학 쪽 인식과 같은 길(`pendingRotations`)로 한 번만 돌려 그 쪽만 다시 인식한다. 이 결과는 넣지 않는다.
+        if (
+          outcome.upsideDown &&
+          !entry.job.rotationAutoRetried &&
+          entry.task &&
+          latest.current.onRotatePage &&
+          !outcome.keepOrientation
+        ) {
+          entry.job = {
+            ...entry.job,
+            state: "queued",
+            rotationAutoRetried: true,
+            textLayerWarning: undefined,
+          };
+          pendingRotations.current.push({
+            entry,
+            owned: new Map(),
+            recognized: outcome,
+          });
+          publishPages();
+          return;
+        }
+        outcome.commit();
+        entry.task = undefined;
+        update({
+          state: outcome.empty ? "empty" : "complete",
+          detectedGrade: outcome.detectedGrade,
+          warnings: outcome.upsideDown
+            ? [
+                ...outcome.warnings,
+                studioRotationWarning(
+                  Boolean(entry.job.rotationAutoRetried),
+                  Boolean(latest.current.onRotatePage),
+                ),
+              ]
+            : outcome.warnings,
+        });
+        return;
+      }
       const response = await ai.run(
         {
           action: "page-ocr",
@@ -678,8 +864,22 @@ export function useStudioAi({
       );
       const detected: StudioCrop[] = [];
       let invalid = 0;
-      for (const item of recognized) {
-        const rect = studioAiRect(item.bbox);
+      // 크롭 전에 넓힌다 — 단의 마지막 문제는 아래로, 두 단 지면은 홈 쪽으로(원장님 2026-12-04 «16번»).
+      // 이미 있는 크롭(원장님이 고친 영역 포함)은 바꾸지 않고 장애물로만 쓴다.
+      const boxes = growPageBoxes(
+        recognized.map((item) => item.bbox),
+        {
+          ink: studioInkProbe(page.canvas),
+          fixed: existing.map(({ rect }) => ({
+            left: rect.x * 1000,
+            top: rect.y * 1000,
+            width: rect.width * 1000,
+            height: rect.height * 1000,
+          })),
+        },
+      );
+      for (const [index, item] of recognized.entries()) {
+        const rect = studioAiRect(boxes[index]);
         if (!rect) {
           invalid++;
           continue;
@@ -809,8 +1009,7 @@ export function useStudioAi({
       else
         update({
           state: "error",
-          error:
-            cause instanceof Error ? cause.message : "AI 처리에 실패했습니다.",
+          error: studioAiErrorMessage(cause, "AI 처리에 실패했습니다."),
         });
     }
   }
@@ -900,8 +1099,87 @@ export function useStudioAi({
       entry.skipped = true;
       update({ state: "cancelled" });
     };
+    // 바뀐 칸이 있으면 검수를 풀고 판을 올린다 — 넣을 때의 크롭에 맞춰 센다
+    const withReview = (
+      current: StudioCrop,
+      patch: Partial<StudioCrop>,
+    ): Partial<StudioCrop> =>
+      (Object.keys(patch) as (keyof StudioCrop)[]).some(
+        (key) => JSON.stringify(patch[key]) !== JSON.stringify(current[key]),
+      )
+        ? { ...patch, reviewed: false, revision: (current.revision ?? 0) + 1 }
+        : patch;
+    // 맡긴 길 — 영어판의 «문자 인식»은 `cropReader`, «해설 생성»은 `cropSolver`(수학은 둘 다 없다)
+    const reader =
+      job.action === "ocr"
+        ? latest.current.cropReader
+        : job.action === "solution"
+          ? latest.current.cropSolver
+          : undefined;
     try {
       if (stale()) return;
+      if (reader) {
+        const start = latest.current.crops.find(
+          (crop) => crop.id === snapshot.id,
+        );
+        if (!start) return skip();
+        update({ state: "running", startedAt: Date.now() });
+        const result = await reader(
+          start,
+          controller.signal,
+          entry.mode ?? "auto",
+        );
+        if (stale()) return;
+        if (typeof result === "function") {
+          // 읽기 함수가 맞는지를 가린다 — 판 · 출력 방식 · 검수 표시가 바뀐 것으로는 버리지 않는다
+          const patchFor = (current: StudioCrop) => {
+            const patch = result(current);
+            return patch && withReview(current, patch);
+          };
+          const now = latest.current.crops.find(
+            (crop) => crop.id === snapshot.id,
+          );
+          const applied = now && patchFor(now);
+          if (!now || !applied) return skip();
+          entry.expected = { ...now, ...applied };
+          setCrops((previous) =>
+            stale()
+              ? previous
+              : previous.map((crop) => {
+                  if (crop.id !== snapshot.id) return crop;
+                  const patch = patchFor(crop);
+                  return patch ? { ...crop, ...patch } : crop;
+                }),
+          );
+          update({ state: "complete" });
+          return;
+        }
+        // 고침 그대로 — 수학 크롭과 같은 규칙(시작한 뒤 판이 바뀌었으면 버린다)
+        if (
+          !cropSnapshotMatches(
+            latest.current.crops.find((crop) => crop.id === snapshot.id),
+            start,
+          )
+        )
+          return skip();
+        const appliedPatch = withReview(start, result);
+        pendingCropApplications.current.push({
+          entry,
+          expected: { ...start, ...appliedPatch },
+        });
+        entry.expected = { ...start, ...appliedPatch };
+        setCrops((previous) =>
+          stale()
+            ? previous
+            : previous.map((crop) =>
+                cropSnapshotMatches(crop, start)
+                  ? { ...crop, ...appliedPatch }
+                  : crop,
+              ),
+        );
+        update({ state: "complete" });
+        return;
+      }
       if (!matches()) return skip();
       if (job.action === "solution" && !snapshot.content.trim())
         throw new Error(
@@ -1086,13 +1364,17 @@ export function useStudioAi({
       else
         update({
           state: "error",
-          error:
-            cause instanceof Error ? cause.message : "AI 처리에 실패했습니다.",
+          error: studioAiErrorMessage(cause, "AI 처리에 실패했습니다."),
         });
     }
   }
 
-  function enqueueCrop(id: string, action: CropAction): CropEntry | undefined {
+  function enqueueCrop(
+    id: string,
+    action: CropAction,
+    mode?: StudioAiCropReadMode,
+    first = false,
+  ): CropEntry | undefined {
     if (!mounted.current || !available) return;
     const key = cropKey(id, action);
     const previous = cropEntries.current.get(key);
@@ -1114,17 +1396,30 @@ export function useStudioAi({
       job: { cropId: id, action, state: "queued" },
       controller: new AbortController(),
       promise: Promise.resolve(),
+      ...(mode ? { mode } : {}),
     };
     cropEntries.current.set(key, entry);
     cropWave.current.keys.add(key);
     publishCrops();
-    entry.promise = queue.enqueue(entry.controller.signal, () =>
-      executeCrop(entry, snapshot),
+    entry.promise = queue.enqueue(
+      entry.controller.signal,
+      () => executeCrop(entry, snapshot),
+      first,
     );
     return entry;
   }
 
-  async function processCrops(action: CropAction, ids: string[]) {
+  /**
+   * `first` — 원장님이 누른 읽기(«전체 디지털화» · 카드의 «문자 인식» · «다시 시도»)를 기다리는 일들의 앞에 세운다
+   * (2026-12-08 원장님 «전체 디지털화 — 눌러도 아무 일이 없다»: 해설 생성 중에 누르면 같은 대기열의 해설 스물여덟 개 뒤에
+   * 섰다). 읽기는 해설의 재료다. 도는 일은 안 밀어낸다 — 동시 요청 수는 그대로다(`StudioAiQueue`).
+   */
+  async function processCrops(
+    action: CropAction,
+    ids: string[],
+    mode?: StudioAiCropReadMode,
+    { first = false }: { first?: boolean } = {},
+  ) {
     if (
       !Array.from(cropEntries.current.values()).some((entry) =>
         cropBusy(entry.job),
@@ -1134,7 +1429,7 @@ export function useStudioAi({
       setMessage("");
     }
     const entries = [...new Set(ids)].flatMap((id) => {
-      const entry = enqueueCrop(id, action);
+      const entry = enqueueCrop(id, action, mode, first);
       return entry ? [entry] : [];
     });
     await Promise.all(entries.map((entry) => entry.promise));
@@ -1157,9 +1452,15 @@ export function useStudioAi({
     );
   }
 
-  async function retryCrop(id: string, action: CropAction) {
-    if (cropEntries.current.get(cropKey(id, action))?.job.state === "error")
-      await processCrops(action, [id]);
+  async function retryCrop(
+    id: string,
+    action: CropAction,
+    options: { first?: boolean } = {},
+  ) {
+    const failed = cropEntries.current.get(cropKey(id, action));
+    // 다시 시도는 실패한 작업과 같은 뜻으로(읽기 — «다시 인식»이 실패했으면 다시 처음부터)
+    if (failed?.job.state === "error")
+      await processCrops(action, [id], failed.mode, options);
   }
 
   async function retry() {
@@ -1201,6 +1502,40 @@ export function useStudioAi({
   );
 
   /**
+   * 맡긴 쪽 인식의 글자층 대조(오늘 영어 · 2026-12-08) — 영어는 쪽 인식이 글을 읽지 않고 문항 읽기가 나중에 따로 돈다. 그래서
+   * 수학처럼 쪽이 끝날 때가 아니라, 화면이 그 쪽 문항 읽기가 다 끝난 뒤 읽은 글을 넘기면 견준다. 끝난 쪽이고 그 쪽 그림을 그릴 때
+   * 받은 PDF 글자층이 있으면 `check(읽은 글, 글자층)` 의 경고를 그 쪽 작업의 `textLayerWarning` 에 단다 — 수학과 같은 자리에
+   * 보이고 같이 저장된다. 같은 글이면 다시 견주지 않는다. 되살린 쪽은 글자층을 몰라 저장해 둔 경고를 그대로 둔다.
+   */
+  const settlePageTextLayer = useCallback(
+    (
+      sourceId: string,
+      page: number,
+      text: string,
+      check: (text: string, referenceText: string) => TextLayerWarning | null,
+    ) => {
+      const entry = pages.current.get(pageKey(sourceId, page));
+      if (
+        !entry ||
+        entry.job.state !== "complete" ||
+        !entry.referenceText?.trim() ||
+        entry.textLayerText === text
+      )
+        return;
+      entry.textLayerText = text;
+      const textLayerWarning = check(text, entry.referenceText) ?? undefined;
+      if (
+        JSON.stringify(textLayerWarning) ===
+        JSON.stringify(entry.job.textLayerWarning)
+      )
+        return;
+      entry.job = { ...entry.job, textLayerWarning };
+      publishPages();
+    },
+    [publishPages],
+  );
+
+  /**
    * 편집기에서 직접 누른 요청(«다시 그리기»·«요청대로 고치기») — 같은 대기열의 **맨 앞**에 세워 보낸다.
    * 전에는 `ai.run` 으로 바로 나가, 일괄 생성이 서버의 계정당 두 자리를 쓰는 동안에는 세 번째 요청이 되어
    * 429 로 거절됐다(원장님 운영 콘솔 2026-09-21). 기다리다 취소되면 AbortError 로 끝난다.
@@ -1234,6 +1569,7 @@ export function useStudioAi({
     ai,
     runInteractive,
     available,
+    figureAvailable,
     unavailableReason,
     running,
     progress,
@@ -1249,12 +1585,14 @@ export function useStudioAi({
       return true;
     },
     restorePageJobs,
+    settlePageTextLayer,
     pageProgress,
     message,
     error,
     cancel,
     cancelCrop,
     cancelCropJob,
+    cancelQueuedCrops,
     retryCrop,
     isCropBusy: (id: string, action?: CropAction) =>
       cropJobs.some(

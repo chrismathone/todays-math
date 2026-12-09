@@ -93,6 +93,9 @@ describe("표시 폭 — 연산자 여백은 글리프 개수로 안 보인다",
     // 실측 `$0.\dot{5}=0.555555555$` 185px — 근사로는 97px 로 봤다.
     // 글리프 `0`,`.`,`\dot`→x,`5` = 4 + 점 표기 보정 6.
     expect(displayWidth("$0.\\dot{5}$")).toBe(4 + 6);
+    expect(displayWidth("$0.\\overline{5}$")).toBe(3 + 6);
+    expect(displayWidth("$0.2\u0304$")).toBe(4 + 6);
+    expect(displayWidth("$\\overline{AB}$")).toBe(2);
   });
 
   it("실측 회귀 케이스 — 예전 모델보다 훨씬 넓게 센다", () => {

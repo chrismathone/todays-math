@@ -1,9 +1,17 @@
+import { growPageBoxes, inkProbeFromGrey } from "./growPageBoxes";
+
 /** Pixel evidence is a warning, never evidence of semantic source completeness.
- * Do not grow a model box: unassigned ink may be a neighboring question/key.
+ * Grow a model box only where no neighbour can be swallowed (원장님 2026-12-04 «16번»,
+ * `growPageBoxes.ts`): the last box of a column grows down while its ink continues, never
+ * past the page footer band; on two-column pages the gutter-side edge grows over clipped
+ * ink, never past the gutter or the other column's boxes; a grown box that would overlap
+ * another box more than before is reverted. Every other edge stays as the model gave it —
+ * unassigned ink elsewhere may be a neighbouring question or an answer key.
+ * The studio applies the same rule before cropping, so warnings are judged on grown boxes.
  */
 export async function pageCropWarnings(
   imageDataUrl: string,
-  boxes: { left: number; top: number; width: number; height: number }[],
+  modelBoxes: { left: number; top: number; width: number; height: number }[],
 ): Promise<string[]> {
   const uncertain =
     "크롭의 원본 잉크 범위를 확인하지 못했습니다. 원본과 영역을 확인해 주세요.";
@@ -27,6 +35,9 @@ export async function pageCropWarnings(
       .greyscale()
       .raw()
       .toBuffer({ resolveWithObject: true });
+    const boxes = growPageBoxes(modelBoxes, {
+      ink: inkProbeFromGrey(data, info.width, info.height),
+    });
     const coverage = new Uint8Array(info.width * info.height);
     const ranges = boxes.map((box) => ({
       left: Math.floor((box.left * info.width) / 1000),
@@ -67,7 +78,7 @@ export async function pageCropWarnings(
         : []),
       ...(outside
         ? [
-            "크롭 밖에 원본 잉크가 남아 있습니다. 빠진 보기·인쇄된 답란인지 머리말·정답표인지 원본에서 확인해 주세요. 영역을 자동으로 넓히지 않았습니다.",
+            "크롭 밖에 원본 잉크가 남아 있습니다. 빠진 보기·인쇄된 답란인지 머리말·정답표인지 원본에서 확인해 주세요. 영역은 이웃 문항이 없는 쪽으로만 넓혔습니다.",
           ]
         : []),
       ...(overlap

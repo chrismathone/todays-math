@@ -5,8 +5,17 @@ import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
 import { cleanup, configure } from "@testing-library/react";
 
 import { server } from "@/mocks/server";
+import { installArithmeticPackReader } from "@/lib/arithmetic-v2/presentation/packAssets";
+import { readNodeArithmeticPack } from "@/lib/arithmetic-v2/presentation/packAssets.node";
+installArithmeticPackReader(readNodeArithmeticPack);
 // Route tests execute server modules directly; Next's build-time server boundary is not a Node runtime module.
 vi.mock("server-only", () => ({}));
+// `next/font/google` 도 Next 컴파일러가 빌드할 때 바꿔 끼우는 모듈이라 vitest 에서는 로더가 함수가 아니다.
+// 총평지 서체(`commentary/v3/sheetFonts.ts`)를 싣는 화면은 기출분석 화면을 거쳐 여러 시험이 적재한다 — 한 곳에서 대역.
+vi.mock(
+  "next/font/google",
+  async () => (await import("@/__tests__/helpers/nextFontGoogleMock")).default,
+);
 
 // findBy*/waitFor 의 기본 상한 1초를 올린다 (성능 수리 C-2).
 //

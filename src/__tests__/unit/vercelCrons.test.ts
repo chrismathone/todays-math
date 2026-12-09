@@ -34,6 +34,21 @@ describe("vercel.json cron", () => {
     expect(cronPaths).toContain("/api/tests/auto-draft/cron");
   });
 
+  it("기출분석 학교 경향 인사이트 배치는 5분마다 — 바뀐 지점만 돈다(검토서 §6 ①)", () => {
+    expect(config.crons).toContainEqual({
+      path: "/api/exam-analysis/trends/insights/cron",
+      schedule: "*/5 * * * *",
+    });
+    const route = fs.readFileSync(
+      path.join(
+        process.cwd(),
+        "src/app/api/exam-analysis/trends/insights/cron/route.ts",
+      ),
+      "utf8",
+    );
+    expect(route).toContain("export const maxDuration = 300;");
+  });
+
   it("cron 이 부르는 경로는 전부 실제 라우트가 있다", () => {
     for (const p of cronPaths)
       expect(

@@ -9,7 +9,8 @@ import type { Page, Route } from "@playwright/test";
 export const ORIGIN = "http://127.0.0.1:4322";
 export const HARNESS = "/e2e/textbook-admin/index.html";
 
-const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const id = (n: number) =>
+  `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 export const ids = {
   book: id(1),
   edition: id(2),
@@ -210,7 +211,8 @@ function exchangeOf(world: TextbookWorld) {
   const placed = new Map<string, string>();
   for (const state of world.sections.values())
     for (const block of state.blocks)
-      if (block.kind === "concept") placed.set(block.conceptKey, state.sectionKey);
+      if (block.kind === "concept")
+        placed.set(block.conceptKey, state.sectionKey);
   const concepts = [...world.concepts.values()].map((row) => ({
     ...row.concept,
     sectionKey: placed.get(String(row.concept.conceptKey)) ?? null,
@@ -264,7 +266,10 @@ const jobOf = (world: TextbookWorld, requestId: string, status: string) => ({
 });
 
 /** 가로채기를 건다. 다른 출처 · 모르는 API 는 실패로 적고 끊는다 */
-export async function installTextbookApi(page: Page, origin = ORIGIN): Promise<TextbookWorld> {
+export async function installTextbookApi(
+  page: Page,
+  origin = ORIGIN,
+): Promise<TextbookWorld> {
   const world = newWorld();
   const json = (route: Route, data: unknown, status = 200) =>
     route.fulfill({
@@ -272,8 +277,12 @@ export async function installTextbookApi(page: Page, origin = ORIGIN): Promise<T
       contentType: "application/json",
       body: JSON.stringify(data),
     });
-  const refuse = (route: Route, status: number, message: string, details = {}) =>
-    json(route, { error: { code: "ERROR", message, details } }, status);
+  const refuse = (
+    route: Route,
+    status: number,
+    message: string,
+    details = {},
+  ) => json(route, { error: { code: "ERROR", message, details } }, status);
 
   await page.route("**/*", async (route) => {
     const request = route.request();
@@ -292,6 +301,8 @@ export async function installTextbookApi(page: Page, origin = ORIGIN): Promise<T
 
     if (method === "GET" && path === "/api/textbook/books")
       return json(route, { data: [bookOf(world)] });
+    if (method === "GET" && path === "/api/textbook/books/publishing")
+      return json(route, { data: { bookIds: [] } });
     if (method === "GET" && path === "/api/textbook/quick-create")
       return json(route, { units: [] });
     if (method === "GET" && path === base) {

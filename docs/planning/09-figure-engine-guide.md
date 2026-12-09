@@ -97,6 +97,12 @@ spec = {
 svg = compile_figure_spec(spec).render_svg()
 ```
 
+점 레코드에 `"dot": true` 를 주면 선분 · 각 없이도 그 점을 찍는다(원의 중심 — 2026-12-09, 초3 2-3-3).
+`style.show_points` 와 상관없고, 그 점의 이름표는 점을 비켜 앉는다. 길이 0.2 선분으로 점을 찍던 우회는 쓰지 않는다.
+
+선분 레코드에 `"arrows": "both" | "start" | "end"` 를 주면 그 끝에 채운 화살촉을 단다(곧은 양쪽 화살표 — 겨냥도의 «높이», 2026-12-09 초6 1-2-2 f3).
+점선 치수 곡선(`dimensions`)과 다른 것이다 — 모서리 옆에 나란히 긋는 곧은 치수에 쓴다.
+
 **계층 B — 프리미티브 직접 조립**
 FigureSpec v2에 **없는 것**: 곡선(함수 그래프)·입체도형·통계 그래프.
 이때만 `figure_svg`/`figure_solid`로 f-string SVG를 조립한다.
@@ -128,6 +134,22 @@ FigureSpec v2 에 **없는 것**: 수 모형, 수 카드, 연산 상자, 곱셈�
 | 초등 위젯(수 모형·표·시계·분수 색칠·가/나 묶음) | **`elem-1`** |
 | 삽화·사진 | `figureUrls` 오림. SVG 로 만들지 않는다 |
 
+FigureSpec v2의 `segments` 객체에서 `emphasis:1`·`2`로 선분별 교재 색을 쓴다.
+`stroke_width`는 선분 하나의 굵기(0.6~5 SVG 단위)다. 실선 두 무리를 구별할 때는
+굵기도 달리 주고, 점선이 필요한 경우 `dash`와 함께 쓴다. 평행과 같은 길이 표시는 기본색을 쓴다.
+
+`graph-1`의 `grid`는 `xStep`·`yStep`을 따로 받아 옅은 실선을 축과 데이터 뒤에 놓는다.
+읽기 안내선은 `segments[].dashed`로 그린다. 사분면 이름처럼 옅게 표시할 글자는
+`labels[].muted:true`를 쓴다. `curves[]`의 `dashed`·`strokeWidth`는
+곡선마다 적용한다. `type:"sine"`은 `period`, `amplitude`, `phase`(x=0의 위상, 도),
+`yShift`(중심 높이), `domain`을 받는다. `axisBraces`의 `{from,to,label}`은 시간축
+아래에 범위 하나를 중괄호로 묶는다.
+`polygons[].hatch`는 다각형 내부에 옅은 빗금을 그린다. `"up"`은 왼쪽에서 오른쪽으로
+올라가고 `"down"`은 내려간다. `rightAngles:[{vertex,points,size?}]`는 꼭짓점과
+두 수직 방향의 점을 받아 직각 기호를 그린다. `size`는 화면 픽셀 단위다.
+
+**모눈 위 도형 옮기기(엔진 5차 (J) 2026-12-09, 초4 1-4)** — 한 모눈에 처음 · 옮긴 도형을 `polygons`(옅게 칠한 깃발 · 굵은 화살표 모양) · `segments` 로 놓는다. `segments[].strokeWidth`(0.8~5, 기본 1.7)로 깃대(3) · 접는 굵은 점선(2.6, `dashed`)을 긋고, 맨 위 `marginRight`(0~240 픽셀)로 모눈 오른쪽 밖에 글 자리를 연다(칸 크기는 그대로). 🔴 `grid` 는 0 의 선을 축 자리라 건너뛴다 — 모눈 테두리가 빠지지 않게 범위를 `[1, n+1]` 로 잡는다(1-4-1 과 같이).
+
 > ⚠️ **이 표는 「어느 엔진으로 그리나」를 말한다 — 「일감이 있나 없나」가 아니다.**
 > **엔진 A 로 «그릴 수 있다»는 것은 「kind 가 있다」가 아니다.** 되풀이되는 그림은
 > 불변식을 **kind 가** 지켜야 한다(D-61).
@@ -153,19 +175,30 @@ FigureSpec v2 에 **없는 것**: 수 모형, 수 카드, 연산 상자, 곱셈�
 
 | kind | 쓰는 곳 |
 |---|---|
-| `numberCards` | 숫자 카드 여러 장 |
+| `numberCards` | 숫자 카드 여러 장 **엔진 5차 2026-12-09(초3 2-6-2)** — `perRow`(한 줄 카드 수 1~12 — 넘치면 다음 줄) · `size`(글자 9~18, 카드 폭은 가장 긴 글에 맞춤) · `title`(카드 위 글 한 줄, `$` 없이) · `beside`(elem-1 표 하나 — 오른쪽) · `besideBelow:true`(표를 카드 아래 가운데로 — 폭 480 을 넘을 때). 넷 다 없으면 옛 바이트. |
 | `placeValue` | 100·10·1 카드 묶음 |
-| `base10` | 백·십·일 수 모형 |
+| `base10` | 백·십·일 수 모형. 키가 `rows`(+`equation`)뿐이면 옛 그림 그대로(문제은행 SVG — `test_elem_place_value.py` GOLDEN 이 바이트로 지킨다).<br>**`align:"place"`**(엔진 1차 2026-12-09, 초3 1-1): 줄 사이 천·백·십·일 **공통 열** · `heads:true` 자리 머리 · `rows[].label`(왼쪽)·`note`(오른쪽) · `rows[].thousands` 천 모형(정육면체, 앞면 = 백 모형) · 백 6개 이상은 «두 줄에 5개씩», 십은 10개 이상만 5개씩 두 줄, 낱개는 5개씩 세로 묶음(줄 테두리를 안 넘는다).<br>`exchange:{from,to,label?,rows?}` — 위로(낱개 10 → 윗자리 1)는 각 줄의 **끝에서부터** 10개를 강조색 고리로 묶고 첫 줄 `to` 칸에 점선 모형 1개, 아래로(윗자리 1 → 낱개 10)는 첫 줄의 마지막 모형에서 점선 상자 속 10개로. 화살표는 첫 줄 위로 굽고 라벨은 맨 위 줄 — 자리 머리가 있으면 머리와 한 줄 띄운다(붙으면 머리와 섞여 읽힌다). 천은 바꾸지 않는다(두 장면으로).<br>`title`·`caption`(배열 가능)·`then:{rows,title?,caption?}` — 같은 축척(칸 크기)의 오른쪽 장면과 가운데 화살표. `rows[].new:{…}` — 그 자리 마지막 n개만 옅은 채움 + **강조 테두리**(가는 막대는 채움만으로는 지면에서 안 보였다), 나머지는 흰 모형. `maxWidth`(160~480)로 원고 size 에 맞춰 칸을 2.4 → 1.6 까지 줄이고 못 담으면 던진다<br>**엔진 5차 (C) 자유 배치** `layout:"free"`: `rows:[[무리 \| {arrow:true}, …], …]`(줄마다 왼쪽부터) · 무리 `{model:thousand\|hundred\|ten\|one, count, perRow?, piles?(같은 수씩 무더기), loose?, fill?:light\|medium\|dark, split?:"columns"(판 세로 금 진하게)\|"cells"(막대를 작은 칸 열), boxEach?(모형마다 점선 묶음), ring?(무리 둘레), eachLabel?, label?:{text, side:above\|below\|right, at?}}` · `width` 240/340/480(칸 크기 자동, 최대 6) · `below:{boxes:n}\|{bottles:n}\|{table:[열 머리…]}` **엔진 5차 2026-12-09(초3 2-2)** — free 무리 `model:"plate"`(빈 접시 — perRow 로 접는다) · 무리 `zone`(옅은 점선 자리, ring 과 하나만) · 맨 위 `title`(수식 가능, 서버가 잰다). 위 · 아래 라벨이 무리보다 넓으면 양옆을 비운다(라벨 겹침 고침 — e6 1-3-3 f1 · 1-3-4 f1 이 조금 벌어진다). |
 | `opBox` | 위 수 → 연산 상자 → 빈칸. 숫자에 맞춘 폭 — 넓은 막대 금지 |
 | `sumBox` | 두 칸 + 아래 빈 합 칸 |
 | `opTree` | 가로 세 칸. 연산 타원이 칸과 칸 사이 위에 앉는다 |
 | `boxChain` | 엑셀처럼 열 맞춘 계단 (`219 → +462 ↑ □ → +138 ↑ □`) |
-| `columnOp` | 세로셈 (덧셈·곱셈). `highlight` 로 자릿값 칸 |
-| `numberLine` | 수직선. `min`/`step`/`tick`/`blanks` 소수 눈금 |
-| `clocks` | 아날로그 시계 한 개 이상 |
-| `table` | 머리+행 표. **viewBox 폭 ≤240**. 열 폭은 **내용에 비례** 배분 — 못 담으면 던진다.<br>`align`("center"/"left", 열별 배열 가능) — 줄기와 잎의 «잎»은 왼쪽 |
+| `columnOp` | 세로셈 (덧셈·곱셈). `highlight` 로 자릿값 칸.<br>`heads:n`(1~4) 오른쪽부터 일·십·백·천 머리 · `marks:[{place,text?,box?,strike?}]`(엔진 1차) — 윗수 위에 강조색(`data-figure-emphasis="1"`)으로 작은 받아올림 수 · 빈 네모 · 빗금. `text` 배열은 아래부터 쌓고 `strike` 면 마지막 것만 남기고 빗금(0 → 10 → 9). 두 글자 수는 한 단계 작게. `tone:"gain"` 은 받은 양(«+10», 세 글자까지)을 바뀐 숫자와 **다른 색(강조 2 → 지면 `--tb-figure-emphasis-2`) · 더 작은 글자**로. 답 칸은 그대로 **엔진 5차 (G) 2026-12-09(초4 1-3-2)** — `grid:{places:2~6, carry?, partials?:0~3, hatch?:[{partial, place}]}` 자리 칸 틀: 옅게 칠한 열 머리(오른쪽부터 일 · 십 · 백 · 천 · 만 · 십만) · 낮은 받아올림 빈 줄 · 두 수 · 굵은 가로줄 · 빈 부분 곱 줄 · 칸 빗금(place 0 = 일) · 굵은 가로줄 · 빈 곱 줄. 수는 비운다(답 자리). heads · marks · result · highlight 와 함께 못 쓴다. |
+| `longDivision` | 세로 나눗셈. `dividend`와 `quotient`는 소수 자릿수를 맞춘 수 문자열, `divisor`는 양의 정수다. `steps`는 `{subtract, remainder}`의 배열이며 `highlightRemainders`는 동그라미 칠 단계 번호(0부터)다. 소수 몫이 0으로 시작하면 뺄셈 단계는 소수 첫째 자리부터 준다. 자연수 몫과 나머지도 지원한다. 엔진은 단계마다 빼는 수와 나머지, 전체 몫을 검산하고 폭은 340 단위로 고정한다.<br>**엔진 5차 (A)(2026-12-09)**: 빈 틀 `frame:{boxes?, shadeBoxes?, rows?, arrow?}` — 이때 `quotient` · `steps` 는 **null**(답을 받지 않는다). boxes = 몫 줄 빈 네모(나뉠 수 숫자 자리, 소수점 빼고 왼쪽부터 0) · shadeBoxes 옅게 칠할 칸 · rows 빈 계산 줄 0/2/4/6(둘째 · 넷째 · 여섯째 줄 위 가로줄) · arrow {from, toRow} 내려 쓰기 점선 화살표. 몫 · 소수점 · 계산 값은 그리지 않는다 **칸 틀(엔진 5차 2026-12-09, 초3 2-2)** — frame 에 `stages:[{subtract:[자리], rest?:[칸]}]`(단마다 뺄 수 칸 · 짧은 가로줄 · 남은 수 칸 — rest 없으면 줄까지) · 칸은 자리 번호 또는 `{at, dashed?, note?}`(dashed = 다른 색 점선 칸, note = 칸 오른쪽 작은 글 «나머지») · `arrows:[{from, toStage}]`(나뉠 수 숫자 → 그 단의 남은 수 칸, 여럿) · `placeNames:{above?, below?}`(숫자마다 옅은 자리 이름 — 간격이 이름 폭만큼 넓어진다) · `digitRules`(나뉠 수 숫자 사이 옅은 짧은 금) · `quotientNote`(몫 칸 옆 «몫»). 이 키를 쓰면 칸 16×20 · 간격 24 이상, `rows`·`arrow` 와는 함께 못 쓴다. **소수 나눗셈(초6 2-2)** — 칸 틀에서는 `divisor` 가 소수 문자열(\"0.08\")이어도 되고, `shift:{places, newPoint?, oldPoint?:keep|faint}`(두 수 모두 옛 소수점에서 places 칸 오른쪽으로 숫자 아래 굽은 화살표 · newPoint 면 끝에 작은 점 · faint 면 옛 점을 흐리게 — places 는 나누는 수의 소수 자릿수) · `pad:{boxes:1~3, point?}`(나뉠 수 끝 빈 칸, point 면 4 → 4.□□). |
+| `numberLine` | 수직선 한 줄(`max` · `min` · `step` 숫자 눈금 · `tick` · `hops` · `blanks` · `barTo` · `ranges`).<br>**엔진 3차(2026-12-09, 초5 1-1)**: `lines:[{label?,arrows:[{from,to,label?,side?}],braces?:[{from,to,label?}]}]`(1~4줄, **같은 축척** — 왼쪽 식 라벨 · 화살촉 있는 활과 양 끝 점 · 활 위 라벨 · 활 위에 묶는 괄호, 라벨 생략 가능) · `numbers`(적을 눈금 값만, 예 `[47]`) · `major`(0 부터 그 배수마다 긴 눈금) · `width`(240~480). 라벨은 `tapeRows` 형식(글/수식 조각). 이 키들이 없으면 옛 그림 바이트 그대로<br>**2026-12-09**: `lines[].points`(화살표 없는 칠한 점) · `lines[].endDots:false`(활 끝 점 안 찍음) · `unit`(눈금 수 줄 오른쪽 끝 단위)<br>**엔진 5차 (B)**: 줄마다 `min`·`max`(전체 축척 안 — 같은 거리 같은 길이) · `fit:true`(그 범위를 폭 전체에 — 줄마다 다른 범위) · `tick`·`major`·`numbers` · `points` 항목 `{at, label}`(점 위 라벨, 위 활이 떠나는 점이면 왼쪽 위로 비킴) · `tickLabels:[{at,label}|{at,blank:true}]`(눈금 아래 글 · 빈 네모, 그 자리 수는 안 적음) · `bold:[{from,to}]`(굵은 구간) · `axisArrow`(줄 끝 화살촉) **엔진 5차 2026-12-09(초5 1-4-5)** — `links:[{from:[줄, 값], to:[줄+1, 값]}]`(줄 사이 대응 점선 — 확대 수직선, 위 줄 수 아래에서 아래 줄 눈금 위까지) · 줄의 `upperTick`(축 위쪽에만 다른 간격의 눈금 — 그때 tick 눈금은 아래쪽에만). |
+| `clocks` | 아날로그 시계 한 개 이상 **접시저울 눈금판(엔진 5차 2026-12-09, 초3 2-5-5)** — item 을 `{dial:{labels, minor?, needle?, sweep?}, caption?}` 로 주면 접시 · 받침 · 몸통 · 둥근 눈금판: 맨 위 0 에서 시계 방향으로 숫자 눈금 labels 를 같은 간격(기본 sweep = 360·(n−1)/n), 이웃 사이 minor 칸, needle 은 0 에서 센 작은 눈금 번호(끝은 강조색). 시계와 한 그림에 섞지 않는다. |
+| `balance` | 양팔저울(접시 위 상자 · 추). **엔진 5차(2026-12-09, 초3 2-5-4)** — `tilt`(내려간 접시 쪽 left · right — 막대가 받침 꼭지를 축으로 11° 돈다) · `caption`(받침 아래 글) · `beside:[{left,right,tilt?,caption?}]`(옆에 저울 1~2대 — 물체 라벨은 첫 저울에만). |
+| `table` | 머리+행 표. **viewBox 폭 ≤240**. 열 폭은 **내용에 비례** 배분 — 못 담으면 던진다.<br>`align`("center"/"left", 열별 배열 가능) — 줄기와 잎의 «잎»은 왼쪽<br>**2026-12-09**: `borders:"ladder"`(headers:null) — 거꾸로 나눗셈(공약수로 나누기) L자: 첫 열 = 나누는 수, 마지막 줄 = 남은 수(첫 칸 ""), 좁은 칸 · 보통 굵기. 🔴 일반 표의 빈 문자열 칸은 지면 조판에서 다른 라벨 하나를 못 바꾸게 한다 — 비분리 공백으로<br>**엔진 5차 (E)**: `rowArrowLane:"shared"`(이웃 행 화살표가 한 열을 같이 씀 · 여덟 개까지 · 행 구간 안 겹침) · `columnBraces:[{from,to,label?,side?}]`(열 묶음 괄호, 기본 아래) · `rowStartLabels`(본문 행마다 표 왼쪽 바깥 글, 오른쪽 맞춤). 빈 칸 `""` 은 조판 단계에서 옆 칸 라벨을 삼키지 않는다(2026-12-09 고침) |
+| `tableStack` | 두 표를 한 그림 안에 위아래로 배치한다. `tables`에 `version`·`kind`를 뺀 표 옵션을 각각 넣는다. `columnTitle`, `shadeColumns`, `hatchColumns`(옅은 빗금), `mutedColumns`(옅은 글자)는 표마다 지정한다. 열 번호는 첫 열부터 0으로 센다. 같은 색을 쓰려면 두 표에 같은 `shadeTone`을 준다. `hatchColumns`·`mutedColumns`는 단독 `table`에서도 쓴다.<br>**엔진 5차 (E)**: `layout:"row"` — 두 표를 나란히(위 맞춤 · 사이 16 · 합 480 이하). 이때 각 표 `maxWidth` 160부터 · 글자 12 로 재고 칸 안 여백 3 |
+| `table.columnTitleAlign` · `cellLines` · `rowHeight` | `columnTitleAlign:"left"`와 `"right"`는 표 바깥 위의 제목을 각각 표의 왼쪽과 오른쪽에 맞춘다. `cellLines:[{at:[행,열],lines}]`는 지정한 칸에 여러 줄을 놓는다. 한 줄 안의 한글과 수식은 `tapeRows`처럼 별도 문자열로 나눈다. `rowHeight`는 머리와 본문의 공통 칸 높이이고 안 주면 필요한 만큼 늘어난다. |
+| `table.footer` · `borders` · `rowRules` · `columnRules` | `footer`는 `tapeRows`와 같은 라벨 형식으로 표 바깥 아래 가운데에 붙는다. `borders:"columns"`는 내부 세로선만 남긴다. `rowRules`·`columnRules`의 `{before,style}`은 해당 행·열 바로 앞의 내부 경계에 적용된다. 머리 행을 포함하여 0부터 센다. `style`은 `"single"`, `"double"`, `"thick"` 중 하나다. |
+| `table.columnArrows` | `side:"above"`는 표 위, 기본값 `"below"`는 표 아래에 둔다. 한 열을 건너는 화살표는 인접 열 화살표보다 표에서 더 멀리 놓인다. 오른쪽 행 라벨은 필요할 때 `rowEndLabels`에 넣는다. |
+| `tieredCylinderGraph` | 위가 열린 두 단 원기둥과 독립 좌표계를 한 그림에 놓는다. `tiers:[{diameter,height},{diameter,height}]`는 아래부터 주며 같은 축척을 쓴다. 높이 치수는 입력값에 선택 `unit`을 붙여 적는다. `graph`에 폭 240~340의 `graph-1` 스펙을 넣는다. |
+| `graphRow` | `panels:[{title,graph}, …]`에 좌표평면 두세 개를 넣는다. 각 `graph`에는 독립적인 범위·축·모눈을 주고 `width`·`height`는 뺀다. 제목은 각 칸의 위에 둔다. |
+| `ballBag` | `whiteCount`·`blackCount`로 공의 개수를 지정한다. 합 1~24개이며 위가 묶인 주머니 안에 같은 크기의 공을 겹치지 않게 놓는다. 개념서와 칠판에 흰색·검은색으로 표시하고 글자를 붙이지 않는다. |
 | `tape` | 길이 막대. 치수는 엔진 A `measured()`(점선 `6 4` + halo 라벨) |
-| `dotGrid` | 점 배열 (묶음) |
+| `segmentLine` | 가로 선분 하나. `segments`의 `length`는 구간 폭의 비율을 정한다. 구간 사이에 세로 눈금을 긋고 `above`·`below` 라벨을 붙인다. `startLabel`·`endLabel`은 양 끝, `braceLabel`은 선분 전체를 묶는 아래 중괄호에 놓는다. 한글·수식 혼합 라벨은 `tapeRows`처럼 별도 문자열로 나눌 수 있다. |
+| `tapeRows` | 같은 왼쪽 끝 · 같은 축척의 띠 1~5줄. 칸은 이어 붙는다(`length` 비율 · `label` 칸 안 · `shade` · `dashed`), `braces`·`guides`·`shades`.<br>**엔진 2차(2026-12-09, 초6 1-1)**: 칸의 `gap`(2~40, 앞 칸과 띄움 — 통막대와 등분 막대를 **한 줄 · 한 축척**으로 늘어놓는다, 한 줄 칸 60개까지) · 칸 바깥 `above`·`below` 라벨(칸보다 넓으면 칸 가운데, 지면 안으로) · 줄 오른쪽 `endLabel` · `notes:[{row,side,from,to,label}]`(괄호 없이 범위 위/아래 라벨, `from = to` 면 한 점) · `braces` 는 한 쪽에 여럿(범위가 겹치지 않으면) · `label` 생략 가능(묶음만) · 바깥 라벨은 같은 쪽 괄호와 가로로 겹칠 때만 괄호 너머로 · `width`(240~480, 원고 size). **엔진 3차(초5 1-1)**: 칸 `divide`(2~12 — 칸 안의 금만 점선, 바깥선 · 큰 칸 경계는 실선) · `cellHeight`(26~80, 상자처럼 높은 칸) · 칸 `dots`(1~20, 5개씩 줄 — 낱개 동그라미) · 칸 `outline:false`(테두리 없이 동그라미 · 라벨만). 키가 없으면 옛 그림 바이트 그대로(`test_elem_tape_frac.py` GOLDEN)<br>**엔진 5차 (L)**: 칸 `hatch:true`(옅은 빗금 — 칠함 위에도) · 행 `bold:[길이 자리…]`(그 줄의 굵은 안쪽 경계 — 처음 등분을 남길 때) · `links:[{from:{row,cell,edge:start\|mid\|end}, to:{…}, arrow?, solid?}]`(두 줄 사이 점선 · 화살표 — 확대 표기는 칸 양 끝을 다음 줄 양 끝에, 그 틈은 34 로 넓힌다)<br>**엔진 5차 (F)**: 칸 `stack:n`(2~30 — 칸 안에 가는 막대 n장을 쌓고 칸 둘레를 둥근 묶음으로, 그 줄 키가 자람) · `stackLabel`(맨 위 막대 안 글 — 있으면 그림의 막대가 모두 글 높이). label · dots · divide · hatch 와 함께 쓰지 않는다 |
+| `dotGrid` | 점 배열 (묶음)<br>**2026-12-09(초5 1-2)**: 바둑돌 배열 — `ringRows`(줄마다 둥근 묶음) · `loose`(묶음 밖 남는 돌) · `top`/`left`(곧은 양끝 화살표 치수선 라벨 — `_straight_dim`, 전개도 `marks` 와 한 부품) · `caption` · `beside`(오른쪽 둘째 판, 같은 키). 이 키가 있으면 돌은 옅은 회색. 없으면 옛 그림 그대로(`test_elem_round5.py` GOLDEN)<br>**엔진 5차 (K)**: `stones:[[열,줄]…]`(판 안 그 칸에만 돌 — T 모양 · 계단) · `grid:true`(돌에 맞춘 옅은 모눈) · `beside` 를 배열로 주면 판 넷까지 나란히(아래 글 한 줄 맞춤, 폭 480 이하) |
 | `boxedList` | ①②③ 목록 상자 |
 | `pills` | 가로 알약 + 화살표 |
 | `geoLine` | 양끝 화살표 직선 |
@@ -177,17 +210,21 @@ FigureSpec v2 에 **없는 것**: 수 모형, 수 카드, 연산 상자, 곱셈�
 | `triRow` | 삼각형을 한 줄로. `filled` 로 색칠 |
 | `trapFour` | 이등변사다리꼴 = 합동인 직각삼각형 넷. 내부 점선 |
 | `namedShapes` | 이름 붙인 도형 묶음. 라벨은 항상 도형 아래, 같은 행은 같은 높이.<br>`items[].marks` 로 등변 tick·직각 기호를 켠다 — **기본은 끔** |
-| `fracBars` | 분수×자연수 막대격자 |
-| `barChart` | 막대그래프 |
+| `fracBars` | 분수×자연수 막대격자. **엔진 2차**: `boxWidth`·`boxHeight`(40~464, 정사각형은 같은 값) — 칸을 붙여 금 하나로, 빈 칸은 흰색 · `split:{cells,shade?}` 고른 칸만 가운데 가로 점선(조각선)으로 반을 나누고 `lower`(기본)/`upper` 반을 더 짙게(지면에서는 채움 둘째 단계) · `labels:[{cell,label,side?}]` 칸 위(첫 줄)/아래(끝 줄) 라벨. 키가 없으면 옛 그림 그대로<br>**엔진 5차 (M) 맞닿은 모눈**: `cell`(칸 한 변 8~40)이 있으면 — cols · rows 1~10(100칸 = 10×10) · filled(옅게) · `ranges:[{from,to,shade}]`(칸 번호 줄 차례 · 이어 칠하는 둘째 색) · `hatch:[{from,to}]` · `labels:[{cell,label,side above\|below\|left\|right}]` · `caption` · `brace:{label}`(왼쪽 세로 중괄호) · `legend:[{label,shade?\|hatch?}]`(오른쪽 견본) · `beside`(같은 칸 크기 둘째 모눈) |
+| `netCuboid` | 십자 배치 전개도(접는 선 점선). **엔진 4차**: `faceLabels`(top·left·front·right·bottom·back 면 안 이름) · `marks:[{face,side,label,place?}]`(기본 치수 셋 대신 고른 변만 — 바깥은 짧은 곧은 양끝 화살표 치수선, `place:"inside"` 는 면 안 변 바로 곁에 라벨만 · 겹치면 거절, 큰 호는 짧은 면 모퉁이에서 엇갈려 안 쓴다) · 이 둘이 있으면 전개도를 크게(300×330 안) · `cells:[[열,행,라벨?]]`(정육면체만, 같은 정사각형을 모눈에 — 변으로 이어져야, 접는 선은 맞닿은 변) · `cellSize`(20~60, 기본 40 — 여러 그림이 같은 칸 크기) |
+| `barChart` | 막대그래프<br>**엔진 5차 (I) 교과서 꼴**: `gridStep` · `tickLabels` · `cellHeight`(4~16) · `width` 240/340/480 · `valueLabels` · `guide:{value,label?}` · `blankBox` 가운데 하나라도 있으면 — `yMax` 필수 · 눈금선은 gridStep 마다(60칸까지) · 숫자는 tickLabels 에만 · 막대 한 색 · 값 숫자 없음 · unknown 은 «?» 없이 빈자리 · 이름은 칸보다 넓으면 띄어쓰기에서 접음. chartPair 안 둘 다 교과서 꼴이면 같은 cellHeight 로 «한 칸 같은 높이», 폭은 520 이하 |
 | `lineChart` | 꺾은선그래프 |
-| `pictograph` | 그림그래프. □ = N |
-| `stripChart` | 띠그래프. pct 합 100 |
-| `pieChart` | 원그래프. pct 합 100 |
-| `protractor` | 각도기 눈금 읽기. 「재어 보세요」는 그리지 않는다 |
+| `pictograph` | 그림그래프. □ = N **교과서 꼴(엔진 5차 2026-12-09, 초3 2-6)** — `icon`(에셋 slug)이 있으면: `unit`(작은 그림 값) · `bigUnit`(큰 그림 값) · `unitName` · `items:[{label, count?}]`(count 는 그 줄의 **값** — 엔진이 큰·작은 그림 수로 가름 · 없으면 빈 칸) · `columns:[왼, 오른]` · `title` 또는 `blankTitle` · `legend`(기본 true, 오른쪽 아래 설명 상자) · `legendText:{big?,small?}`(«□대») · `example:{caption?,label?,count}`(틀 아래 한 줄 예와 설명) · `beside`(왼쪽 elem-1 표 하나) · `width`. 새 에셋 `train-front`(기차 앞모습 — 옆모습은 길어 작게 못 쓴다). |
+| `assetScene` | 실물 에셋(`scripts/figure/assets/manifest*.json`)을 좌표에 놓고 선 · 치수 · 글을 얹는다(`figure_assets.py`). **엔진 5차(2026-12-09, 초3 2-3 · 2-4)** — `boxes:[{x,y,w,h,rx?,dash?(기본 true),fill?:none|light|medium}]`(둥근 묶음 상자 — 에셋 아래에 깐다) · `circles:[{cx,cy, r 또는 rx·ry, dash?, center?}]`(원 · 타원 · 중심 점 — 에셋 위) · items 의 `opacity`(0.15~1, 흐리게 깔기) · segments 다섯째 `"bold"` · `fontSize`(9~18, 기본 11 — 다른 elem-1 은 13) · labels 의 `size` · `anchor` · `rotate`(−90~90°, 글 자리를 축으로 — 선과 나란한 길이 글) · `halo`(글 둘레 종이색 테 — 지나가는 선을 끊는다). 라벨의 `$…$` 는 조판(add_mj_marks)에 실린다. |
+| `stripChart` | 띠그래프. pct 합 100<br>**엔진 5차 (M) 교과서 꼴**: `scale`(띠 아래 작은 눈금 100칸 · 10칸마다 수 · «(%)») · `title` · `width` · `label`(띠 왼쪽 이름) · `also:[{label,segments}]`(같은 길이 띠 1~2개 더) 가운데 하나라도 있으면. 조각 `{pct, label?, text?, open?}` — label 이면 «이름 pct%», text 면 그 글만, open 은 칠하지 않음. 조각 색은 지면 3단 밝기를 이웃끼리 다르게 |
+| `pieChart` | 원그래프. pct 합 100<br>**엔진 5차 (M) 교과서 꼴**: `scale`(둘레 100칸 눈금) · `tickLabels`(0~90) · `title` · `center`(중심 점) · `width`. 조각 `{pct, label?, text?, open?, outside?}` — outside 는 원 밖 글과 짧은 선. `{pct:100, open:true}` 하나면 빈 눈금 원 |
+| `protractor` | 각도기 눈금 읽기. 「재어 보세요」는 그리지 않는다 **엔진 5차 (D) 2026-12-09(초4 1-2-2)** — 교과서 꼴: `scales:single|double`(기본 double — 바깥쪽 줄 왼쪽 끝 0 · 안쪽 줄 오른쪽 끝 0, 1도 금 · 5도 중간 금 · 10도 수) · `base:right|left`(기준 변) · `extend`(기본 true — 두 변을 각도기 밖까지) · `labels:{center, base, inner, outer, angle}`(글 12자 이하, `$` 없이 — 눈금 이름표는 가로 금 + 두 수 사이 반지름 금) · `width:340|480`(기본 480). 이 키가 없으면 옛 220 그림 그대로. |
 | `rotateFlip` | 돌리기·뒤집기 전후 쌍 |
 | `symmetry` | 선대칭·점대칭 |
-| `stackCubes` | 쌓기나무. voxels [x,y,z], views iso·top·front·side |
-| `cuboid` | 직육면체 겨냥도. `View` 사방투영. 숨은 모서리 셋은 점선. `showDimensions:false`는 역산 문항의 치수선·치수 글자를 숨긴다(기본 `true`, 도형·숨은 모서리는 유지) |
+| `stackCubes` | 쌓기나무. voxels [x,y,z], views iso·top·front·side. **교과서 꼴 판 `panels`(1~4개, 같은 바닥 · 아래 `caption`) + `width`** — `{type:iso, heights?, arrows?:[front·top·side]}` 겨냥도와 보는 방향 화살표 · `{type:view, which, heights?, numbers?, frontArrow?}` 본 모양(위 모양 칸의 층수는 `numbers` 일 때만) · `{type:layer, cols, rows, filled}` 층별 모양(빈 자리 점선) · `{type:tiles, cols, rows, grid?, pieces:[{cells, fill?:none·light·medium, hatch?}], labels?}` 덩어리 조각(윤곽 실선 · 안 금 점선). `heights` 는 [[x,y,층수]] — 없으면 voxels. 겨냥도는(옛 views 포함) 면마다 종이색 바탕(`data-figure-tone="paper"`)을 깔아 지면 꼴의 반투명 칠에서 뒤 면이 비치지 않는다 (2026-12-09, 초6 2-3) |
+| `cuboid` | 직육면체 겨냥도. `View` 사방투영. 숨은 모서리 셋은 점선. `showDimensions:false`는 역산 문항의 치수선·치수 글자를 숨긴다(기본 `true`, 도형·숨은 모서리는 유지)<br>**엔진 4차(2026-12-09, 초5 2-5)**: `depthScale`(0.25~0.5 — 비스듬한 깊이를 더 줄여 «세로 6 cm 가 높이 3 cm 보다 짧아 보이게») · `vertexLabels:{A…H}`(A~D 아래 앞 왼쪽부터 · E~H 위, `cuboidSurfacePath` 와 같은 약속 — 꼭짓점마다 비어 있는 쪽 고정) · `shadeFaces`(top·bottom·front·right 중 고른 면만 한 색, 아랫면은 비쳐 보이게) · `faceLabels:{top?,bottom?}`(면 높이에 맞춰 오른쪽) · `rightAngle:{edge:[P,Q]}`(모서리 가운데에서 두 면으로 짧은 선 + 3D 직각 표시). 이 키들이 없으면 옛 그림 그대로(`test_elem_solids_round4.py` GOLDEN) |
+| `cuboidPair` | 두 직육면체나 정육면체를 같은 사방투영 방향·축척과 앞면 바닥 높이에 놓는다. `items:[{w,d,h,caption?,dimensions?}, …]`는 왼쪽부터 두 항목이다. 앞면만 같은 옅은 색이고 숨은 모서리는 점선이다. 치수 라벨에는 단위를 붙이지 않는다. `dimensions:["w"]`는 앞면 아래 모서리만 표시한다.<br>**엔진 4차**: 항목 `hidden:"none"` — 가려진 모서리를 아예 안 그린 비교용(기본 `"dashed"`) |
+| `cuboidSurfacePath` | `w,d,h`는 각각 AB·BC·AE 길이다. 왼쪽 겨냥도와 오른쪽의 앞면 ABFE·오른쪽 옆면 BCGF 펼침에 같은 경로를 긋는다. `path`는 `["A","G"]` 또는 `["E","C"]`다. `vertexLabels`로 꼭짓점 문자를 바꾸고 `dimensions`로 표시할 치수만 고를 수 있다. 펼침의 BF는 실선이며, 경로가 BF를 지나는 위치는 엔진이 구한다. |
 | `prism` / `pyramid` | 각기둥·각뿔. **숨은 모서리는 점선, 면 위에** 그린다 |
 | `cylinder` / `cone` / `sphere` | 원기둥·원뿔·구. 타원은 **축에 나란**하고 `ROUND_RATIO`=**0.15**.<br>원뿔은 꼭대기→밑면 접선 + 보이는 호. 삼각형+타원 금지 |
 | `netCuboid` / `netCylinder` | 전개도 읽기. 모눈에 그리기는 안 만든다. `netCylinder` 는 원이 직사각형 긴 변에 접한다 |
@@ -196,12 +233,44 @@ FigureSpec v2 에 **없는 것**: 수 모형, 수 카드, 연산 상자, 곱셈�
 | `hollowSolid` | 구멍 뚫린 기둥(RPM 유형07). outer(cuboid\|cylinder) ⊖ inner 관통.<br>숨은 윤곽은 **가림 판정**으로 토막별 점선(면-쌍 규칙은 볼록 전용). 벽 <0.3 이면 던진다 |
 | `cutCuboid` | 일부를 잘라 낸 직육면체(RPM 유형08). `cut` 의 뺀 키 = 그 방향 전체.<br>둘 이상 빼면 던진다. 받은 컷 치수만 적는다(§4-20) |
 | `revolvePlan` | 회전 전 반평면 도형 + 축(RPM 유형14·20). rect·rightTri·rightTrap·semicircle·quarter<br>+ 쌓기. 축은 **실선**(원본 지면이 실선) + ℓ + 회전 화살표. 직각 표시는 직각 모퉁이 자동 |
+| `solidRow` | `panels:[{title?,items:[{kind,…}]}]`의 1~4칸을 한 축척으로 그린다. 기본 `align:"floor"`로 바닥을 맞추고 `align:"center"`는 높이가 다른 전개도와 겨냥도를 가운데에 놓는다. `heightGuides:true`는 높이가 같은 입체의 윗면 중심 높이와 바닥 중심 높이를 점선으로 잇는다. `maxWidth`는 240~480이다. **엔진 5차(2026-12-09, 초6 2-6)**: 칸 `caption`(아래 이름) · 줄 `connector:"arrow"`(칸 사이 화살표) · 칸 `stack:true`(구 2~3개를 아래부터 한 점에 닿게 쌓음)와 `floorLine`·`centerLine`(두 중심 지나는 세로 점선 · 닿는 점)·`heightArrow:{side,label?}`. |
 | `linearGraph` | 교과 좌표평면 위 일차함수 1~3직선(중2). 축 화살촉·원점 O·정수 눈금 획<br>·직선은 범위 경계까지·두 직선 교점. **`marks` 가 그래프 위에 없으면 던진다**<br>(그림이 곧 검산). 등척(그린 기울기=적힌 기울기), 기울기 \|m\| 1/6~6 밖은 던짐.<br>**폭은 240 에 박혀 있다** — `curveGraph` 와 좌표평면 한 벌을 쓴다 |
 | `curveGraph` | 쌍곡선(반비례)·포물선(이차함수)·직선을 **한 kind** 로(중1 정비례와 반비례,<br>중3 이차함수). `curves`=[{type:"inverse",k}\|{type:"quadratic",a,p,q}] 1~3개<br>+ `lines`(`linearGraph` 와 같은 문법) + `xRange`·`yRange`·`marks`·`grid`.<br>축·눈금·화살촉·글자는 `linearGraph` 와 **같은 코드**다(`_cp_*`).<br>던짐: marks 가 그래프 위 아님 · 쌍곡선이 두 가지로 안 보임 · 좌표축에 붙음<br>· 가지·팔이 1.2칸 미만 · 꼭짓점이 범위 밖 · 포물선이 1칸 미만으로 휨 · 라벨 과대 |
 | `histogram` | 히스토그램(중1). `classes`=계급의 양 끝 값(등간격) · `values`=도수.<br>**틈 없음 · 한 색 · 값 숫자 안 적음 · 경계값이 눈금** — barChart 와 넷이 다르다.<br>`hidden`(찢긴 자국, `total` 필수) · `series2`+`label`(두 집단) · `total`(합 검산) |
 | `freqPolygon` | 도수분포다각형(중1). 양끝을 **계급 하나 바깥의 도수 0** 으로 내려 닫는다<br>(그래서 넓이가 히스토그램과 같다). `bars:true` 로 겹쳐 그리기 · `series2` 2계열 |
 | `boxPlot` | 상자그림(중3). `values`=[최솟값,Q1,중앙값,Q3,최댓값](**순서 아니면 던짐**) +<br>`axisMin`/`axisMax`/`axisStep`(축은 **부르는 쪽이 정한다** — histogram 의 `classes`<br>와 같은 무늬). `series2`+`label` 로 두 상자 비교(유형05). |
 | `scatterPlot` | 산점도(중3). `points`=[[x,y],…] 2~40개(**축 범위 밖이면 던짐** — 그림이 곧<br>검산) + `xMin`/`xMax`/`xStep`·`yMin`/`yMax`/`yStep`. 상관관계는 점 배치로 —<br>양·음·무상관 판정은 시험이 점을 세어서 한다(엔진은 좌표만 검산). |
+| `groupedBarChart` | **영어 시험 도표**(2026-12-08, 원장님 «필요한건 당겨써야지») — 한 항목에 계열 1~4개 막대 + 범례.<br>`series`=[{name, values, fill}] · `fill` 은 흑백에서 갈리는 다섯(white·gray·black·hatch·dots — **같은 채움 둘이면 던짐**) · `orient:"horizontal"` · `valueLabels`+`decimals`+`valueSuffix`.<br>**못 읽은 값은 `null`** — 막대 없이 «?» 를 남긴다(지어내지 않는다 · 재작도는 경고 줄도 붙인다 `chartGapWarnings`). 폭은 **360 에 박혀 있다**(넓은 등급).<br>긴 영어 항목 이름은 3줄까지 접고, 값 표시는 막대 · 글자를 피해 앉는다(못 앉으면 던짐). 축은 `_axis_top` **한 벌** — 눈금 상한만 11(`max_ticks`, 0~100 을 10 씩).<br>🔴 **`orient` 는 원본 방향 그대로** — 세로 배치의 항목 이름은 `_category_names`(꺾은선도 같이)가 띄어쓰기에서 접고, 접을 수 없는 한 낱말은 이웃과 4단위 틈이 남으면 칸을 넘고, 그래도 안 되면 12 → 9 단위로 줄인다. 거절 문구(`KEEP_ORIENT`)는 방향을 바꾸라고 하지 않는다(§4-29) |
+| `multiLineChart` | 영어 시험 도표의 여러 계열 꺾은선. `series`=[{name, values, marker, line}] · 표지 여덟(○●△▲□■◇◆) × 선 셋(실선·점선 `5 3`·잔점선) — **같은 짝 둘이면 던짐**.<br>`null` 은 그 점에서 선을 끊는다. `yMin`(아래가 0 이 아닌 축) · 나머지는 `groupedBarChart` 와 같다. 코드는 `scripts/figure/elem_charts.py`(새 모듈 · 같은 elem-1 길) |
+
+### 입체도형 합성
+
+`solidRow`의 각 칸에는 아래 객체 하나를 넣는다. 반지름과 높이가 맞는 구와 투명한
+원기둥을 같은 칸에 넣을 때에는 구를 먼저 적는다. `cylinder`, `cone`, `sphere`,
+`revolvePlan`, `netCylinder`, `netCone`을 단독으로 그릴 때는 같은 옵션을 `view`에
+넣는다. `fill`과 `topFill`의 색은 `none`·`blue`·`yellow`·`gray`·`orange` 중 고른다.
+
+| 입체도형 또는 전개도 | 합성에 쓰는 설정 |
+|---|---|
+| `cuboid` | `w,d,h`로 직사각형 밑면과 높이를 정한다. `topScale:1`이면 기둥, `0`이면 뿔, 사잇값이면 뿔대다. `removed:true`는 뿔대 위에 잘린 뿔의 보이는 모서리만 옅게 표시한다. |
+| `cylinder`, `cone` | `r,h`와 `axis`(회전축), `generator`(굵은 앞쪽 모선), `sections`(가로 단면), `axialFill`(회전축을 포함하는 단면의 채움), `center`, `dimensions:["radius","height"]`를 쓴다. 원뿔의 `rightAngle`과 `slant` 치수를 추가할 수 있다. 원뿔대는 `topRadius`로 자르고 `removed:true`에서 `topRadius`·`fullHeight`·`cutHeight`·`fullSlant`·`cutSlant` 치수를 선택한다. **엔진 5차(2026-12-09, 초6 2-6)**: `hatchFaces`(원기둥 top·bottom / 원뿔 bottom — 타원 빗금) · `faceLabels:{top,bottom,side}`(원뿔은 `{bottom,side,apex}`) 글 + 면을 가리키는 화살표 · 원기둥 `heightArrows:[{side,label?}]`(바닥선 · 직각 · 위 밑면 끝 보조 점선) · `dimensions:"diameter"`(위 밑면 지름 + 수) · `generator:{dash?,angle?,cutRims?}`(자르는 굵은 점선 모선 · 테두리 바깥 가는 점선, 붙어 남는 자리만 비움) · 원기둥 `bulge`(1.05~1.6 옆이 부푼 통) · 원뿔 `topRadius` > `r` 은 위가 넓은 컵(`removed` 와 함께 못 씀) · 원뿔 `surface:false`+`rulings`(옆면 없이 꼭짓점→둘레 선, 앞 실선 · 뒤 점선) · `points:{apex?,center?,rim?:[{angle,label}]}` · `generators:[각]`(굵은 모선) · `radiusTo:각`(점선 반지름, `rightAngle` 이 그쪽으로). 각은 밑면 둘레 Rim 각(0 오른쪽 · 90 앞). |
+| `sphere` | `r`, `fill`, `center`, `centerLabel`, `dimensions:["radius"]`, `sections`를 쓴다. `hemisphere:true`는 원형 단면을 위로 향하게 하고 `topFill`로 그 면을 채운다. **엔진 5차**: `rimPoints:[{angle,label}]`(구는 윤곽 원 위 0 오른쪽 · 90 위 / 반구는 자른 면 둘레 Rim 각) · `radii:"dashed"|"solid"`(중심에서 그 점까지, `center` 필요) · 반구 `hatchFaces:["top"]`. 반구의 둥근 윤곽은 열린 경로(닫는 Z 가 자른 면에 지름 선을 긋던 결함 고침). |
+| `circleRow` | `r`과 `gap`(원 사이 간격)은 다른 칸의 입체와 같은 축척을 쓴다. `coverage`에 `"nearFull"`·`"half"`·`"empty"`를 왼쪽부터 1~6개 넣는다. 채운 원에는 서로 겹치지 않는 둥근 다각형을 그린다. 조각의 `fill`은 `blue`·`yellow`·`gray`·`orange` 중 하나를 쓴다. |
+| `sections` | `{at,fill?,full?,radius?}`의 배열이다. `at`은 입체 바닥에서 잰 높이이고 반지름은 자동 계산한다. `radius`를 적으면 계산값과 일치해야 한다. 경계 뒤쪽은 점선이고 `full:true`는 경계 전체를 실선으로 긋는다. |
+| `netCylinder`, `netCone` | `fill`은 옆면, `topFill`은 밑면 채움이다. `center`와 `radii`로 중심점과 반지름 선분을 표시한다. `dimensions`에 `radius`·`height`(원기둥) 또는 `radius`·`slant`·`angle`(원뿔)을 고른다. `netCone.arcEmphasis:true`는 부채꼴 호만 굵게 그린다. **엔진 5차**: 원기둥 펼친 그림 `cutEdges:"dashed"`(왼쪽·오른쪽 변 굵은 점선) · `edgeLabels:{top?,left?}`(수 대신 기호 치수 — 위 변은 원이 붙어 변 안쪽에). |
+| `revolvePlan` | `pieces`에 `rect`, `rightTri`, `semicircle`, `rightTrap` 중 한 도형을 넣는다. 위에는 반평면 도형과 회전 화살표, 아래에는 그 도형에서 계산한 회전체를 놓는다. `generator:true`는 회전체의 앞쪽 모선 하나를 강조한다. |
+
+`vesselRow`는 `shape:"cylinder"`나 `"invertedCone"`과 `r,h,level`(수위 비율)을
+받는다. `divisions`로 높이 등분 눈금을 지정하고, `rimGuide:true`는 같은 높이의 입구를
+점선으로 잇는다. `connector:"pour"`는 붓는 방향의 굽은 화살표를 그린다. `sphere`는
+가라앉은 공의 반지름, `overflow:true`는 공이 완전히 잠긴 통의 주둥이와 받는 그릇이다.
+`comparisonSphere`의 옅은 점선 원은 원기둥과 같은 폭과 높이인지 검증한다.
+
+가까운 반지름 라벨은 `radiusLabel:"near"`로 고른다. 원뿔대의 `cutDimensions:"parallel"`은
+높이와 모선 치수선을 각각 잰 선분과 나란히 놓는다. `axialAngle`은 가로 단면의 반지름
+방향을 회전축 둘레로 돌려 축 단면을 입체 윤곽에서 구분한다. `equalPanels:true`는 칸 중심
+사이의 간격을 같게 하며, `revolvePlan.arrowPosition:"above"`는 화살표를 평면도형 위에
+둔다. `levelAtDivision`은 `level` 대신 등분 눈금의 번호를 받아 수면과 해당 눈금을 잇는다.
 
 ### 안 만든 kind — **왜 안 만들었는지**를 적어 둔다 (물결 5E, 2026-08-24)
 
@@ -1012,7 +1081,7 @@ barChart·lineChart 의 선택 필드  yStep: 양의 정수
 
 #### 4-23-c. 그래프 짝(`chartPair`) — **폭은 내용이 정하고, 못 담으면 던진다** (D-70 계열, 원장님 확정 2026-08-23)
 
-두 그래프에서 같은 항목의 값을 읽어 곱하는 유형. 계약은 `{kind:"chartPair", charts:[스펙, 스펙]}`
+두 그래프에서 같은 항목의 값을 읽어 곱하는 유형. 계약은 `{kind:"chartPair", charts:[스펙, 스펙]}`(엔진 5차 (M): 선택 `title` — 두 그래프 위 공통 제목 · 안쪽에 교과서 꼴 `stripChart` 도 된다)
 이고 **안쪽은 단독 스펙과 완전히 같은 모양**이다(`orient`·`title`·`yStep` 포함).
 
 - **합성은 좌표를 옮겨서** 한다 — `sanitize_svg` 가 `transform` 을 막으므로 **확대·축소로
@@ -1273,6 +1342,31 @@ ALLOW_SHARED_IMPORT=1 npx tsx scripts/qa/regen-engine-figures.ts --apply
 
 `externalId` 로 생성기를 되짚어 스펙을 다시 만들고, **되짚은 발문이 DB 와 다르면 그 행은
 건너뛴다**(생성기가 그 사이 바뀌었으면 그림만 새 문항 것으로 갈아 끼우는 셈이다).
+
+### 4-29. **엔진의 거절 문구가 원본을 바꾸라고 권했다** — 세로 막대가 가로로 나왔다 ❌ (2026-12-08 원장님)
+
+원장님 «세로막대그래프인데 가로막대그래프를 만들어버렷네? 그리고 아래쪽에 ( 괄호는 왜 생겼을까».
+영어 시험의 세로 묶음 막대(나라 이름 다섯 중 «United Kingdom» · «Netherlands»)를 ③ 다시 그리기에 넣었다.
+
+- **방향**: `groupedBarChart` 세로 배치는 항목 이름을 «칸 폭 - 4» 안에만 넣었고, 접을 수 없는 한 낱말
+  «Netherlands»(10단위 글자로 66.6)는 62단위 칸에 안 들어가 **던졌다** — 문구가 «이름을 줄이거나 orient 를
+  horizontal 로 쓰십시오» 였다. 재작도의 고침 고리(`figure-engine.ts` → `buildFigureSpecPrompt` 의
+  `engine-error-data`)는 그 문구를 모델에 그대로 넘기고, 지시문은 «이름을 줄이지 말라»고 한다 — 남는 길은
+  가로 막대다. 같은 사양을 엔진에 넣으면 세로는 반드시 거절, 가로는 통과한다(실측). 모델이 처음부터 가로를
+  골랐는지 이 문구를 따라 바꿨는지는 못 가렸다(성공한 재작도는 시도 기록 `figureTrail` 을 안 남긴다) —
+  그래서 지시문(첫 시도)과 거절 문구(고침) 둘 다 고쳤다.
+  → 세로 배치의 항목 이름을 한 함수(`_category_names`)로: 띄어쓰기에서 접고 · 한 낱말은 **이웃 이름과 틈이
+  남으면** 칸을 넘고 · 그래도 안 되면 9 단위까지 줄인다. 거절 문구 · 계약(docstring) · 지시문은 «원본 방향
+  그대로 · 그래도 안 되면 spec:null 로 원본을 남긴다».
+- **«(»**: 값 축 제목 «(%)» 의 `%` 가 TeX 주석으로 먹혔다. 같은 날 `src/lib/figure/mathjaxLabel.ts` 의
+  `toTex` 에서 고쳤는데, 작업실 재작도는 `typeset: false` 로 받은 엔진 SVG 를 **도형 편집기의
+  `mathjaxLabel.ts`** 로 조판한다 — 그 파일에 `toTex` 가 한 벌 더 있었다. 가로 배치에서 값 축 제목은 가로축 아래
+  가운데라 «(» 가 거기 찍혔다. → `toTex` 를 `src/lib/figure/labelTex.ts` 한 곳으로 모았다
+  (`figureEnglishChartsStudio.test.ts` 가 두 조판기의 글리프 · 폭을 견주고, ③ 의 길 그대로 «(%)» 를 잰다).
+
+교훈: **엔진의 거절 문구는 모델에게 주는 지시다** — 원본을 바꾸는 길(방향 · 이름 줄이기)을 권하면 고침 고리가
+그 길로 «통과»시킨다. 그리고 **고친 함수가 두 벌이면 고친 쪽만 시험이 잰다** — 화면 · 지면이 실제로 밟는 조판기를
+시험한다.
 
 ## 5. 작업 순서 (권장)
 

@@ -23,6 +23,7 @@ import {
   PILOT_TARGET_SECTION_IDS,
 } from "@/lib/math-prerequisite/mapping";
 import { getCourseSection } from "@/lib/math-srs/elementary/catalog";
+import { kstKoreanDateTime } from "@/lib/kstDate";
 import styles from "./curriculum-graph.module.css";
 
 const SCHOOL: Record<MathGraphUnit["schoolLevel"], string> = {
@@ -53,14 +54,6 @@ const OUTCOME_TEXT = {
 const FROZEN_MISSION =
   "같은 탐험 단원 안에서 시작 소단원을 바꾸거나, 관리자가 자동 선수 확인을 끄면 이후 계산만 바뀝니다. 이미 열린 탐험은 그대로 둡니다.";
 const OUTSIDE_PILOT = ["5-2-2-3", "5-2-2-4"] as const;
-const clock = new Intl.DateTimeFormat("ko-KR", {
-  timeZone: "Asia/Seoul",
-  year: "numeric",
-  month: "numeric",
-  day: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-});
 
 export type GraphStudentRef = { id: string; revision: number };
 
@@ -86,7 +79,8 @@ function sectionLine(sectionId: string): string {
 }
 
 function when(value: string | null): string {
-  return value ? clock.format(new Date(value)) : "기록 없음";
+  // Intl 의 ko-KR 글자는 ICU 판마다 갈린다 — 같은 모양(«2026. 9. 22. 오후 12:00»)을 손으로 짠다.
+  return value ? kstKoreanDateTime(value) : "기록 없음";
 }
 
 function RelatedJumps({

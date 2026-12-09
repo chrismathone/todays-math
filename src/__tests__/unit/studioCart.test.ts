@@ -450,6 +450,25 @@ describe("onlySolutionChanged — 해설 자동 반영의 문", () => {
       }),
     ).toBe(true);
   });
+  it("영어 «문제 추출»의 해설(`englishSolution`)만 바뀌어도 참 — 수학 해설과 같이 저절로 반영된다", () => {
+    expect(
+      onlySolutionChanged(base, {
+        ...base,
+        answer: "③",
+        englishSolution: {
+          kind: "",
+          translation: "해석",
+          explanation: "가장 적절한 것은 ③이다.",
+          evidence: [],
+          distractors: [],
+          vocabulary: [],
+          warnings: [],
+          basis: "",
+        },
+        revision: 1,
+      }),
+    ).toBe(true);
+  });
   it("본문이 바뀌었으면 거짓 — «반영»을 눌러야 한다", () => {
     expect(
       onlySolutionChanged(base, {

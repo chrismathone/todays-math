@@ -9,7 +9,7 @@ const { connection, notFound } = vi.hoisted(() => ({
 vi.mock("next/server", () => ({ connection }));
 vi.mock("next/navigation", () => ({ notFound }));
 vi.mock("./ExamBuilderOutput", () => ({ default: () => null }));
-import Page from "./page";
+import Page from "./page.dev";
 
 afterEach(() => {
   vi.unstubAllEnvs();

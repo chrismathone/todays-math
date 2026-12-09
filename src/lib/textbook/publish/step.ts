@@ -19,7 +19,8 @@ import {
 
 import { type TextbookActor, requireOwnedEdition } from "../access";
 import { BLOB_MAX_BYTES, putBlob, readBlobRange } from "../server/blobs";
-import { notFound } from "../server/errors";
+import { conflict, notFound } from "../server/errors";
+import { hasTextbookPageReferences } from "../render/pageReferences";
 import { assembleExchange, orderedSectionIds } from "../server/exchange";
 import { sha256 } from "../hash.server";
 import { type TextbookDb, type TextbookSql, SQL_NOW } from "../server/sql";
@@ -35,7 +36,11 @@ import {
   stepIssues,
   artifactRenderSteps,
 } from "./job";
-import type { PublishDeps, ReadEditionAsset } from "./rendererAdapter";
+import type {
+  PublishDeps,
+  ReadEditionAsset,
+  RenderedChunk,
+} from "./rendererAdapter";
 
 /** 판본의 색인에 있는 자산만 — 해시를 안다고 읽히지 않는다 */
 export function editionAssetReader(
@@ -81,7 +86,13 @@ export async function claimStep(
             "lease_until" = (now() AT TIME ZONE 'UTC') + make_interval(secs => $5::int), "updated_at" = ${SQL_NOW}
       WHERE "user_id" = $1::uuid AND "request_id" = $2::uuid AND "idx" = $3::int AND "attempts" < $6::int
         AND ("state" IN ('queued', 'failed')
-             OR ("state" = 'running' AND "lease_until" < (now() AT TIME ZONE 'UTC')))`,
+             OR ("state" = 'running' AND "lease_until" < (now() AT TIME ZONE 'UTC')))
+        -- 요청이 열려 있을 때만 · 요청 행을 나눠 잠근다 — 새 예약의 «그만두기»(요청 행을 잠근다)와 줄을 선다:
+        -- 그만두기가 먼저면 여기서 기다렸다가 열림이 아니어서 못 잡고, 임대가 먼저면 예약이 새 임대를 보고 409 다
+        -- (codex 다섯째 재검토 — 막는 것 1)
+        AND EXISTS (SELECT 1 FROM "textbook_request" r
+                     WHERE r."user_id" = $1::uuid AND r."request_id" = $2::uuid AND r."state" = 'open'
+                       FOR SHARE)`,
     [
       step.userId,
       step.requestId,
@@ -92,6 +103,23 @@ export async function claimStep(
     ],
   );
   return claimed === 1 ? token : null;
+}
+
+/**
+ * 걸음의 결과(성공 · 실패)를 적기 전에 — 요청 행을 나눠 잠그고 그만둔 요청이 아닌지 본다. 그만둔 요청의 늦은 결과는
+ * 버린다. 잠금이 새 예약의 그만두기와 줄을 세운다(codex 다섯째 재검토 — 고칠 것 · 여섯째 — 고칠 것 1)
+ */
+async function holdUnabandoned(
+  tx: TextbookSql,
+  request: PublishRequestRow,
+): Promise<boolean> {
+  const [held] = await tx.query<{ one: number }>(
+    `SELECT 1 AS "one" FROM "textbook_request"
+      WHERE "user_id" = $1::uuid AND "request_id" = $2::uuid AND "state" <> 'abandoned'
+      FOR SHARE`,
+    [request.userId, request.requestId],
+  );
+  return Boolean(held);
 }
 
 async function finish(
@@ -112,6 +140,7 @@ async function finish(
     );
   const hash = sha256(done.bytes);
   await db.transaction(async (tx) => {
+    if (!(await holdUnabandoned(tx, request))) return;
     await putBlob(tx, hash, done.bytes);
     // 임대 토큰이 맞을 때만 — 임대를 잃은 조판의 결과는 적히지 않는다
     await tx.execute(
@@ -157,7 +186,7 @@ export function manuscriptIssuesOf(error: unknown): TextbookIssue[] {
 }
 
 async function fail(
-  sql: TextbookSql,
+  db: TextbookDb,
   request: PublishRequestRow,
   step: StepRow,
   token: string,
@@ -167,24 +196,27 @@ async function fail(
     error instanceof Error ? error.message : String(error)
   ).slice(0, 2000);
   const issues = manuscriptIssuesOf(error);
-  await sql.execute(
-    `UPDATE "textbook_publish_step" SET "state" = 'failed', "result" = $5::jsonb, "updated_at" = ${SQL_NOW}
+  await db.transaction(async (sql) => {
+    if (!(await holdUnabandoned(sql, request))) return;
+    await sql.execute(
+      `UPDATE "textbook_publish_step" SET "state" = 'failed', "result" = $5::jsonb, "updated_at" = ${SQL_NOW}
       WHERE "user_id" = $1::uuid AND "request_id" = $2::uuid AND "idx" = $3::int
         AND "state" = 'running' AND "lease_token" = $4::uuid`,
-    [
-      request.userId,
-      request.requestId,
-      step.idx,
-      token,
-      JSON.stringify({
-        ...(step.result?.referencePhase
-          ? { referencePhase: step.result.referencePhase }
-          : {}),
-        error: message,
-        ...(issues.length ? { issues } : {}),
-      }),
-    ],
-  );
+      [
+        request.userId,
+        request.requestId,
+        step.idx,
+        token,
+        JSON.stringify({
+          ...(step.result?.referencePhase
+            ? { referencePhase: step.result.referencePhase }
+            : {}),
+          error: message,
+          ...(issues.length ? { issues } : {}),
+        }),
+      ],
+    );
+  });
 }
 
 export async function runNextStep(
@@ -203,7 +235,6 @@ export async function runNextStep(
       false,
     );
   if (request.state !== "open") return report();
-
   if (access.status !== "draft" || access.revision !== request.baseRevision) {
     await abandon(
       db,
@@ -223,6 +254,13 @@ export async function runNextStep(
     return report();
   const step = steps.find((entry) => entry.state !== "done");
   if (!step) return report();
+  if (
+    step.view !== "student" &&
+    (request.publicationContract === 1
+      ? step.view !== "answers"
+      : step.view === "answers")
+  )
+    throw conflict("이 조판 걸음은 예약한 발행 계약에서 처리할 수 없습니다.");
   if (step.state === "running" && !step.leaseExpired) return report();
   if (step.attempts >= STEP_MAX_ATTEMPTS) {
     await abandon(
@@ -252,6 +290,19 @@ export async function runNextStep(
     return bytes;
   };
   const rendersOf = (view: StepRow["view"]) => artifactRenderSteps(steps, view);
+  const finishRender = (rendered: RenderedChunk, firstPageIndex: number) =>
+    finish(db, request, step, token, {
+      bytes: rendered.pdf,
+      pageCount: rendered.pageCount,
+      firstPageIndex,
+      result: {
+        pageMap: rendered.pageMap,
+        issues: rendered.issues,
+        qrChecks: rendered.qrChecks,
+        nextPhysicalPageIndex: rendered.nextPhysicalPageIndex,
+        carry: rendered.carry,
+      },
+    });
 
   try {
     const sameView = rendersOf(step.view);
@@ -261,9 +312,33 @@ export async function runNextStep(
         qrStates: ["reserved", "active"],
       });
       const order = await orderedSectionIds(db, editionId);
-      const sectionIndices = step.sectionIds.map((id) => order.indexOf(id));
-      if (sectionIndices.some((index) => index < 0))
-        throw new Error("예약한 구획이 판본에 없습니다.");
+      const indicesFor = (part: StepRow) => {
+        const indices = part.sectionIds.map((id) => order.indexOf(id));
+        if (indices.some((index) => index < 0))
+          throw new Error("예약한 구획이 판본에 없습니다.");
+        return indices;
+      };
+      const student = rendersOf("student");
+      const readAsset = editionAssetReader(db, editionId);
+      if (step.view === "solutions") {
+        if (!deps.renderer.renderSolutions)
+          throw new Error("정답과 해설을 조판할 수 없습니다.");
+        if (!student.length || student.some((entry) => entry.state !== "done"))
+          throw new Error(
+            "학생용 전권을 조판한 뒤 정답과 해설을 만들 수 있습니다.",
+          );
+        const rendered = await deps.renderer.renderSolutions({
+          exchange,
+          readAsset,
+          studentChunks: student.map((part) => ({
+            sectionIndices: indicesFor(part),
+            carry: part.result?.carry,
+          })),
+        });
+        await finishRender(rendered, 1);
+        return report();
+      }
+      const sectionIndices = indicesFor(step);
       const phaseRenders = steps.filter(
         (entry) =>
           entry.view === step.view &&
@@ -276,16 +351,16 @@ export async function runNextStep(
       const firstPageIndex =
         previous?.result?.nextPhysicalPageIndex ??
         exchange.config.print.firstPhysicalPageIndex;
-      // 해설판은 같은 구획 묶음의 학생용 걸음이 남긴 쪽 자리를 그대로 쓴다
+      // 교사용과 기존 답지는 같은 구획 묶음의 검증된 학생용 조판을 받는다.
       const twin =
-        step.view === "answers"
-          ? rendersOf("student").find(
+        step.view !== "student"
+          ? student.find(
               (entry) =>
                 JSON.stringify(entry.sectionIds) ===
                 JSON.stringify(step.sectionIds),
             )
           : undefined;
-      if (step.view === "answers" && twin?.state !== "done")
+      if (step.view !== "student" && twin?.state !== "done")
         throw new Error(
           "학생용 조판이 끝나지 않아 해설판을 조판할 수 없습니다.",
         );
@@ -308,10 +383,11 @@ export async function runNextStep(
         throw new Error("이 조각의 예약 배치를 찾을 수 없습니다.");
       const rendered = await deps.renderer.renderChunk({
         exchange,
-        readAsset: editionAssetReader(db, editionId),
+        readAsset,
         officialOrigin: deps.officialOrigin!,
         sectionIndices,
-        firstPhysicalPageIndex: firstPageIndex,
+        firstPhysicalPageIndex:
+          step.view === "teacher" ? twin!.firstPageIndex! : firstPageIndex,
         variant: step.view,
         ...(twin ? { studentCarry: twin.result?.carry } : {}),
         ...(ownReserve
@@ -319,20 +395,14 @@ export async function runNextStep(
               referenceCarries: reserved.map((entry) => entry.result?.carry),
               reservedCarry: ownReserve.result?.carry,
             }
-          : {}),
+          : step.view === "teacher" && hasTextbookPageReferences(exchange)
+            ? { referenceCarries: student.map((entry) => entry.result?.carry) }
+            : {}),
       });
-      await finish(db, request, step, token, {
-        bytes: rendered.pdf,
-        pageCount: rendered.pageCount,
-        firstPageIndex,
-        result: {
-          pageMap: rendered.pageMap,
-          issues: rendered.issues,
-          qrChecks: rendered.qrChecks,
-          nextPhysicalPageIndex: rendered.nextPhysicalPageIndex,
-          carry: rendered.carry,
-        },
-      });
+      await finishRender(
+        rendered,
+        step.view === "teacher" ? twin!.firstPageIndex! : firstPageIndex,
+      );
     } else if (step.kind === "merge") {
       // 합치기 — 그 판의 조각들을 차례로. 조각 바이트는 서버가 넣어 둔 것만 읽는다
       const chunks = [];

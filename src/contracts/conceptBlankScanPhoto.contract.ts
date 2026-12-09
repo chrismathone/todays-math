@@ -26,4 +26,8 @@ export const scanRegistrationSchema = z.discriminatedUnion("status", [
       .max(8000),
   }),
 ]);
+/** 네 모서리 표식을 맞추지 못한 사진 — AI 에 보내기 전에 멈추고 다시 찍기를 묻는다(원장님 2026-12-02).
+ * 화면은 이 글자 그대로를 알아보고 «다시 찍기 · 이대로 진행»을 띄운다. */
+export const SCAN_CORNERS_MISSING =
+  "네 모서리 표식이 사진에 다 들어오지 않았습니다. 종이 둘레에 책상이 조금 보이게 조금 멀리서 다시 찍어 주세요.";
 export type ScanRegistration = z.infer<typeof scanRegistrationSchema>;

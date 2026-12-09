@@ -11,10 +11,7 @@ import type { EditionDetail, SectionDetail } from "@/components/textbook/model";
 import type { TextbookStudioApi } from "@/lib/textbook/client";
 import type { TextbookRenderModel } from "@/lib/textbook/render/model";
 import type { TextbookSemantic } from "@/contracts/textbookSemantic.contract";
-import {
-  contentOutline,
-  simpleSectionLabels,
-} from "@/components/textbook/simpleNavigation";
+import { simpleSectionLabels } from "@/components/textbook/simpleNavigation";
 import productionNavigation from "@/__tests__/fixtures/textbookProductionNavigation.json";
 import {
   alignTextbookSpreads,
@@ -50,6 +47,7 @@ vi.mock("@/lib/textbook/render/browser", () => ({
   }),
 }));
 
+import { scrollToTextbookSection } from "@/__tests__/helpers/textbookPreview";
 import { TextbookStudioView } from "@/components/textbook/TextbookStudioView";
 
 const editionId = "00000000-0000-4000-8000-000000000011";
@@ -199,6 +197,15 @@ function fixture() {
       qrTargets: [],
       conceptQrTargets: [],
     })),
+    readSolutionsPreview: vi.fn(async () => ({
+      pages: [
+        {
+          label: "",
+          title: "표지",
+          html: '<article class="tb-cover">별책 정답과 해설</article>',
+        },
+      ],
+    })),
   } as unknown as TextbookStudioApi;
   return { client, edition, sections };
 }
@@ -311,32 +318,75 @@ const strip = (preview: HTMLElement) =>
 const where = (preview: HTMLElement) =>
   preview.querySelector("[data-book-preview-where]")!.textContent;
 
-/** «내용 고르기» 창에서 대단원 → 소단원(→ 활동)을 고른다. */
-function pickContent(path: {
-  unit: string;
-  group: string | RegExp;
-  activity?: string;
-}) {
-  fireEvent.click(screen.getByRole("button", { name: "내용 고르기" }));
-  const dialog = screen.getByRole("dialog", { name: "내용 고르기" });
-  const column = (name: string) => within(dialog).getByRole("group", { name });
-  fireEvent.click(
-    within(column("대단원")).getByRole("button", { name: path.unit }),
-  );
-  fireEvent.click(
-    within(column("소단원")).getByRole("button", { name: path.group }),
-  );
-  if (path.activity)
-    fireEvent.click(
-      within(column("활동")).getByRole("button", { name: path.activity }),
-    );
-}
-
 describe("textbook preview page and section navigation", () => {
-  it("puts every captured production activity behind the content picker and keeps each destination", async () => {
+  it.each([
+    ["기존", ["student-pdf", "answer-pdf"], ["학생용", "기존 답지"]],
+    [
+      "신규",
+      ["student-pdf", "teacher-pdf", "solutions-pdf"],
+      ["학생용", "교사용", "정답과 해설"],
+    ],
+  ] as const)(
+    "%s 발행본에 보관된 지면만 내려받는다",
+    async (_label, kinds, names) => {
+      const { client, edition } = fixture();
+      edition.structureSource!.edition.status = "published";
+      edition.pdfKinds = [...kinds];
+      await openPreview(client);
+      expect(
+        screen
+          .getAllByRole("link", { name: /PDF 내려받기/ })
+          .map((link) => link.textContent),
+      ).toEqual(names.map((name) => `${name} PDF 내려받기`));
+    },
+  );
+
+  it("학생용으로 열고 교사용과 정답과 해설 별책을 오간다", async () => {
+    const { client } = fixture();
+    const preview = await openPreview(client);
+    const editions = within(preview).getByRole("group", { name: "지면 종류" });
+    expect(
+      within(editions)
+        .getAllByRole("button")
+        .map((button) => button.textContent),
+    ).toEqual(["학생용", "교사용", "정답과 해설"]);
+    expect(
+      within(editions).getByRole("button", { name: "학생용" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    expect(
+      within(preview).queryByRole("button", { name: "내용 고르기" }),
+    ).toBeNull();
+    fireEvent.click(
+      within(editions).getByRole("button", { name: "정답과 해설" }),
+    );
+    const booklet = await screen.findByRole("region", {
+      name: "정답과 해설 지면",
+    });
+    expect(booklet).toHaveTextContent("별책 정답과 해설");
+    expect(client.readSolutionsPreview).toHaveBeenCalledWith(
+      editionId,
+      1,
+      expect.any(AbortSignal),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "교사용" }));
+    await waitFor(() =>
+      expect(
+        screen
+          .getByRole("region", { name: "미리보기" })
+          .querySelector(".tb-cover"),
+      ).toHaveTextContent("교사용"),
+    );
+    expect(
+      screen
+        .getByRole("region", { name: "미리보기" })
+        .querySelector(".tb-cover"),
+    ).not.toHaveTextContent("정답과 해설");
+  });
+
+  it("keeps all captured production activities in the strip without a content picker", async () => {
     const { client, edition, sections } = capturedNavigationFixture();
     const preview = await openPreview(client);
-    // 화면에는 구획 단추 벽이 없다 — 지금 보는 자리 한 줄과 «내용 고르기» 단추 하나다.
+    // 띠 아래 구획 이름을 유지한다.
     expect(screen.queryByRole("navigation", { name: "교재 내용" })).toBeNull();
     const expected = [
       "표지 · 목차",
@@ -366,54 +416,12 @@ describe("textbook preview page and section navigation", () => {
       "개념 색인",
       "유형 색인",
     ];
-    // 세 단 목차(대단원 → 소단원 → 활동)는 이름표 전부를 차례대로, 하나씩만 담는다.
-    const outline = contentOutline(
-      edition,
-      simpleSectionLabels(edition, sections[0]!),
-    );
-    const names = outline.flatMap((unit) =>
-      unit.groups.flatMap((group) => group.entries.map((entry) => entry.label)),
-    );
-    expect(names).toEqual(expected);
-    expect(new Set(names).size).toBe(expected.length);
-    expect(outline.map((unit) => unit.title)).toEqual([
-      "교재 사용 안내",
-      "1. 수와 식",
-      "찾아보기",
-    ]);
-    expect(
-      outline[1]!.groups.map((group) => [group.title, group.entries.length]),
-    ).toEqual([
-      ["수와 식", 1],
-      ["유리수와 소수", 18],
-      ["쉬어가기 · 지도 위의 작은 걸음", 1],
-    ]);
-    expect(outline[1]!.groups[1]!.entries[9]).toMatchObject({
-      sectionId: sections[14]!.sectionId,
-      name: "자유 개념 백지",
-    });
+    const labels = simpleSectionLabels(edition, sections[0]!);
+    expect([...labels.values()]).toEqual(expected);
+    await wholeBook(preview);
     expect(where(preview)).toBe("교재 사용 안내 › 표지 · 목차");
-
-    pickContent({
-      unit: "1. 수와 식",
-      group: /^유리수와 소수/,
-      activity: "자유 개념 백지",
-    });
-    await waitFor(() =>
-      expect(where(preview)).toBe(
-        "1. 수와 식 › 유리수와 소수 · 자유 개념 백지",
-      ),
-    );
-    // 고르면 창이 닫히고, 다시 열면 지금 보는 구획에 표시가 있다.
-    expect(screen.queryByRole("dialog")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "내용 고르기" }));
-    const dialog = screen.getByRole("dialog", { name: "내용 고르기" });
-    expect(
-      within(dialog).getByRole("button", { name: "자유 개념 백지" }),
-    ).toHaveAttribute("aria-current", "true");
-    expect(
-      within(dialog).getByRole("button", { name: "1. 수와 식" }),
-    ).toHaveAttribute("aria-pressed", "true");
+    scrollToTextbookSection("유리수와 소수 · 자유 개념 백지");
+    expect(where(preview)).toBe("1. 수와 식 › 유리수와 소수 · 자유 개념 백지");
   });
 
   it("numbers repeated activity fragments in outline order without numbering different activities or changing input", () => {
@@ -569,47 +577,26 @@ describe("textbook preview page and section navigation", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("jumps the strip to a picked section and opens the editor on the section seen in the strip", async () => {
-    const { client, sections } = fixture();
+  it("opens the editor on the section seen in the strip", async () => {
+    const { client } = fixture();
     const preview = await openPreview(client);
     await wholeBook(preview);
     expect(where(preview)).toBe("덧셈과 뺄셈 › 학습 안내");
-    pickContent({ unit: "평면도형", group: "다음 단원" });
-    await waitFor(() => expect(where(preview)).toBe("평면도형 › 다음 단원"));
-
-    // 띠를 넘겨 «유형 연습» 이 맨 앞에 오게 한다 — jsdom 은 배치를 하지 않으니 자리를 정해 준다.
-    const original = HTMLElement.prototype.getBoundingClientRect;
-    const rect = (left: number) => ({
-      left,
-      right: left + 100,
-      top: 0,
-      bottom: 140,
-      width: 100,
-      height: 140,
-      x: left,
-      y: 0,
-      toJSON: () => ({}),
-    });
-    const spy = vi
-      .spyOn(HTMLElement.prototype, "getBoundingClientRect")
-      .mockImplementation(function (this: HTMLElement) {
-        const key = this.dataset.stripKey;
-        if (!key) return original.call(this);
-        return rect(key.startsWith(sections[1]!.sectionId) ? 10 : -500);
-      });
-    fireEvent.scroll(strip(preview));
-    spy.mockRestore();
+    scrollToTextbookSection("다음 단원");
+    expect(where(preview)).toBe("평면도형 › 다음 단원");
+    scrollToTextbookSection("유형 연습");
     expect(where(preview)).toBe("덧셈과 뺄셈 › 유형 연습");
     fireEvent.click(screen.getByRole("button", { name: "세부 편집" }));
     expect(await screen.findByDisplayValue("유형 연습 본문 1")).toBeVisible();
   });
 
-  it("switches the whole strip between the student paper and the answer paper", async () => {
+  it("switches the whole strip between student and teacher paper", async () => {
+    const { measureTextbookPreview } =
+      await import("@/lib/textbook/render/browser");
+    vi.mocked(measureTextbookPreview).mockClear();
     const { client } = fixture();
     const preview = await openPreview(client);
     await wholeBook(preview);
-    const { measureTextbookPreview } =
-      await import("@/lib/textbook/render/browser");
     const variants = () =>
       vi
         .mocked(measureTextbookPreview)
@@ -623,9 +610,9 @@ describe("textbook preview page and section navigation", () => {
     );
     await waitFor(() =>
       expect(variants().slice(before)).toEqual([
-        "answers",
-        "answers",
-        "answers",
+        "teacher",
+        "teacher",
+        "teacher",
       ]),
     );
     await wholeBook(preview);
@@ -635,9 +622,13 @@ describe("textbook preview page and section navigation", () => {
     const { client } = fixture();
     const preview = await openPreview(client);
     await wholeBook(preview);
-    pickContent({ unit: "덧셈과 뺄셈", group: "유형 연습" });
+    scrollToTextbookSection("유형 연습");
     await waitFor(() => expect(where(preview)).toBe("덧셈과 뺄셈 › 유형 연습"));
     fireEvent.click(screen.getByRole("button", { name: "세부 편집" }));
+    await screen.findByDisplayValue("유형 연습 본문 1");
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "이전 쪽" })).toBeEnabled(),
+    );
     fireEvent.change(screen.getAllByRole("textbox", { name: "본문" })[0]!, {
       target: { value: "수정한 유형 연습" },
     });
@@ -655,7 +646,7 @@ describe("textbook preview page and section navigation", () => {
     ).toBeVisible();
   });
 
-  it("draws unsaved edits in the strip and guards picking another section from the complete preview", async () => {
+  it("draws unsaved edits in the strip and guards opening the editor on another section from the complete preview", async () => {
     const { client } = fixture();
     await openPreview(client);
     fireEvent.click(screen.getByRole("button", { name: "세부 편집" }));
@@ -669,13 +660,15 @@ describe("textbook preview page and section navigation", () => {
     expect(
       within(strip(preview)).getByText("아직 저장하지 않은 본문"),
     ).toBeVisible();
-    pickContent({ unit: "덧셈과 뺄셈", group: "유형 연습" });
+    scrollToTextbookSection("유형 연습");
+    fireEvent.click(screen.getByRole("button", { name: "세부 편집" }));
     expect(
       await screen.findByText("저장하지 않은 수정이 있습니다."),
     ).toBeVisible();
-    expect(where(preview)).toBe("덧셈과 뺄셈 › 학습 안내");
     fireEvent.click(screen.getByRole("button", { name: "계속 편집" }));
-    expect(where(preview)).toBe("덧셈과 뺄셈 › 학습 안내");
+    expect(screen.getAllByRole("textbox", { name: "본문" })[0]).toHaveValue(
+      "아직 저장하지 않은 본문",
+    );
   });
 
   it("disables both turn controls in the editor while the next section loads, preventing duplicate requests", async () => {

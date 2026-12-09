@@ -339,12 +339,16 @@ describe("실제 성적표 H3 화면", () => {
     fireEvent.click(screen.getByRole("button", { name: "닫기" }));
     fireEvent.click(screen.getByRole("button", { name: "반 지면 설정" }));
     const dialog = screen.getByRole("dialog", { name: "반 지면 설정" });
-    expect(within(dialog).getAllByRole("radio")).toHaveLength(5);
+    expect(within(dialog).getAllByRole("radio")).toHaveLength(6);
     expect(
       within(dialog)
         .getByRole("group", { name: "학생 성적표 구성" })
         .querySelectorAll("input"),
-    ).toHaveLength(1);
+    ).toHaveLength(2);
+    // 다시 보기 칸은 v2 를 고를 때만 보인다.
+    expect(
+      within(dialog).queryByLabelText("틀린 문항 다시 보기 · 기본 꺼짐"),
+    ).toBeNull();
     expect(
       within(dialog)
         .getByRole("group", { name: "학생 성적표 양식" })
@@ -366,6 +370,71 @@ describe("실제 성적표 H3 화면", () => {
         expect.objectContaining({ format: "S1", wrongQuestions: false }),
       ),
     );
+  });
+  it("v2(요약 한 장 + 뒷장)를 고르면 다시 보기를 켤 수 있고 그대로 전송한다", async () => {
+    const { source } = fixture();
+    await ready(source);
+    fireEvent.click(screen.getByRole("button", { name: "반 지면 설정" }));
+    const dialog = screen.getByRole("dialog", { name: "반 지면 설정" });
+    fireEvent.click(within(dialog).getByLabelText("요약 한 장 + 뒷장"));
+    expect(
+      within(dialog).getByRole("group", { name: "학생 성적표 양식" }),
+    ).toBeDisabled();
+    const replay = within(dialog).getByLabelText(
+      "틀린 문항 다시 보기 · 기본 꺼짐",
+    );
+    expect(replay).not.toBeChecked();
+    fireEvent.click(replay);
+    fireEvent.click(within(dialog).getByRole("button", { name: "적용" }));
+    await waitFor(() =>
+      expect(source.settings).toHaveBeenCalledWith(
+        "fixture-test",
+        "a".repeat(64),
+        expect.objectContaining({ format: "V2", wrongReplay: true }),
+      ),
+    );
+  });
+  it("v2 에서는 한마디를 «4줄 중 N줄»로 세고, 5줄째부터 저장 · 확정을 막는다", async () => {
+    const { source, list, rows } = fixture();
+    list.options = { ...options, format: "V2" };
+    for (const row of rows) row.options = list.options;
+    await ready(source);
+    const input = screen.getByLabelText("원장님 문장");
+    fireEvent.change(input, { target: { value: "하나\n둘\n셋\n넷" } });
+    expect(screen.getByText("4줄 중 4줄")).toHaveAttribute(
+      "data-limit",
+      "true",
+    );
+    expect(screen.queryByText(/저장 상한 1000자/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("한마디를 4줄 안으로 줄여 주세요."),
+    ).not.toBeInTheDocument();
+    const confirm = screen.getByRole("button", {
+      name: /^(이 학생 확정|다시 확정)$/,
+    });
+    await waitFor(() => expect(confirm).toBeEnabled());
+    fireEvent.change(input, { target: { value: "하나\n둘\n셋\n넷\n다섯" } });
+    expect(screen.getByText("4줄 중 5줄")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "한마디를 4줄 안으로 줄여 주세요.",
+    );
+    expect(confirm).toBeDisabled();
+    expect(screen.getByRole("button", { name: "문장 저장" })).toBeDisabled();
+    fireEvent.click(confirm);
+    expect(source.confirm).not.toHaveBeenCalled();
+    fireEvent.change(input, { target: { value: "잘했어요 👍" } });
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "한마디에는 컬러 이모지를 쓸 수 없습니다: 👍",
+    );
+    fireEvent.change(input, { target: { value: "잘했어요 漢字" } });
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "한마디에 지면에 찍을 수 없는 글자가 있습니다: 漢 · 字",
+    );
+    fireEvent.change(input, { target: { value: "잘했어요 👍 漢" } });
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "한마디에 쓸 수 없는 글자가 있습니다 — 컬러 이모지: 👍 / 찍을 수 없는 글자: 漢",
+    );
+    expect(confirm).toBeDisabled();
   });
   it("기존 M1을 요약으로 열고 같은 설정 적용은 확정을 보존하며 변경할 때만 S1을 전송한다", async () => {
     const { source, list, rows } = fixture();

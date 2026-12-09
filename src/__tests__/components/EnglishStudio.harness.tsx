@@ -9,8 +9,9 @@ import { vi, type Mock } from "vitest";
 import type { WorkspaceMenu } from "@/contracts/accountAccess.contract";
 
 import EnglishStudio, {
-  type EnglishView,
+  type EnglishPanelView,
 } from "@/components/english/EnglishStudio";
+import { isEnglishPanelView } from "@/components/english/views";
 
 export type HarnessLog = {
   notices: { message: string; tone: "status" | "alert" }[];
@@ -49,13 +50,22 @@ export function Harness({
   openSetId,
   log,
   allowedMenus,
+  storageScope,
+  openSheetRequest,
 }: {
-  initialView?: EnglishView;
+  initialView?: EnglishPanelView;
   openSetId?: string;
   log: HarnessLog;
   allowedMenus?: WorkspaceMenu[];
+  /** «시험지 만들기»의 계정 저장소 — 없으면 그 화면에만 둔다(전과 같다) */
+  storageScope?: string;
+  openSheetRequest?: {
+    id: string;
+    version: number;
+    step?: "scope" | "review" | "output";
+  };
 }) {
-  const [view, setView] = useState<EnglishView>(initialView);
+  const [view, setView] = useState<EnglishPanelView>(initialView);
   const [newExamOpen, setNewExamOpen] = useState(false);
   const [openSetRequest] = useState(() =>
     openSetId ? { id: openSetId, version: 1 } : undefined,
@@ -77,7 +87,10 @@ export function Harness({
       <EnglishStudio
         view={view}
         allowedMenus={allowedMenus}
-        onNavigate={setView}
+        // 셸은 영어 «문제 추출»(english-studio)을 영어 패널이 아니라 작업실 영어판으로 띄운다
+        onNavigate={(next) => {
+          if (isEnglishPanelView(next)) setView(next);
+        }}
         newExamOpen={newExamOpen}
         onNewExam={() => setNewExamOpen(true)}
         onNewExamClose={() => setNewExamOpen(false)}
@@ -86,6 +99,8 @@ export function Harness({
         onNotice={(message, tone = "status") =>
           log.notices.push({ message, tone })
         }
+        storageScope={storageScope}
+        openSheetRequest={openSheetRequest}
       />
     </div>
   );

@@ -9,14 +9,19 @@
       "width": "optional 240..640 default 520",
       "height": "optional 200..640 default 460",
       "axes": "optional boolean default true; arrows + x,y labels only, NO automatic ticks or O label",
-      "curves": "list of {coefficients:[a,b,c,...],domain:[xmin,xmax]} for polynomial a*x^n+b*x^(n-1)+...; OR {type:\"inverse\",k:number,domain:[xmin,xmax]}; OR {type:\"exponential\"|\"logarithm\",base:number,domain:[xmin,xmax],amplitude?:1,xScale?:1,xShift?:0,yShift?:0}. Exponential: y=amplitude*base^(xScale*(x-xShift))+yShift. Logarithm: y=amplitude*log_base(xScale*(x-xShift))+yShift. Base must be positive and not 1; amplitude and xScale nonzero; every number finite with absolute value <=10000. Native exp/log domain is required, strictly increasing, wholly inside xRange, wholly valid (log argument >0), and its entire curve must fit yRange; choose visible endpoints explicitly, never cross an asymptote. No automatic clipping, expressions, eval, sampled point substitute or silent omission. Optional dashed:boolean for all curve types.",
+      "marginRight": "optional 0..240 pixels added to the right of the canvas for labels beside the plot; the plot scale is unchanged",
+      "curves": "list of {coefficients:[a,b,c,...],domain:[xmin,xmax]} for polynomial a*x^n+b*x^(n-1)+...; OR {type:\"inverse\",k:number,domain:[xmin,xmax]}; OR {type:\"exponential\"|\"logarithm\",base:number,domain:[xmin,xmax],amplitude?:1,xScale?:1,xShift?:0,yShift?:0}. Exponential: y=amplitude*base^(xScale*(x-xShift))+yShift. Logarithm: y=amplitude*log_base(xScale*(x-xShift))+yShift. Base must be positive and not 1; amplitude and xScale nonzero; every number finite with absolute value <=10000. Native exp/log domain is required, strictly increasing, wholly inside xRange, wholly valid (log argument >0), and its entire curve must fit yRange; choose visible endpoints explicitly, never cross an asymptote. No automatic clipping, expressions, eval, sampled point substitute or silent omission. Optional dashed:boolean for all curve types. Optional strokeWidth is 0.8–5 screen units (default 2) for any curve. Sine uses {type:\"sine\",period,amplitude,phase?:0,yShift?:0,domain}. y=yShift+amplitude*sin(2πx/period+phase in radians), with phase supplied in degrees at x=0. Period and amplitude are positive. Supply visible endpoints inside xRange, and the whole curve must fit yRange. At most 80 interior quarter-period divisions.",
       "horizontalBands": "list of {leftCurve:integer,rightCurve:integer,yRange:[ymin,ymax],fill?:\"#eeeeee\"}. Indexes reference two distinct exponential entries in curves, zero-based, in left-to-right order at every height. The engine analytically inverts their equations and fills the exact curve-bounded horizontal band, with horizontal end edges; no rectangle/polygon approximation supplied by the caller. Both heights must be inside graph yRange and both curve domains must cover the full band. Invalid, crossing, offscreen, degenerate or unsupported boundaries fail. Maximum 100 bands; deterministic bounded sampling is rendering only.",
-      "segments": "list of {from:[x,y],to:[x,y],dashed?:boolean,arrow?:boolean}; finite visible segments only",
-      "polygons": "list of {points:[[x,y],...],fill?:\"#eeeeee\",dashed?:boolean}; optional shading",
+      "segments": "list of {from:[x,y],to:[x,y],dashed?:boolean,arrow?:boolean,strokeWidth?:0.8–5 screen units default 1.7}; finite visible segments only",
+      "polygons": "list of {points:[[x,y],...],fill?:\"#eeeeee\",dashed?:boolean,hatch?:\"up\"|\"down\"}. Hatch is pale and clipped to the polygon. Up rises left to right, down falls; keep hatched vertices inside the graph ranges.",
       "circles": "list of {center:[x,y],radius:number,dashed?:boolean}; a geometric circle in DATA units (stretches to an ellipse when x/y scales differ) — never use it for printed dots; use points",
-      "points": "list of {at:[x,y],radius?:pixels 1..6 default 3,open?:boolean}; small printed dots at graph points (vertices, endpoints, intersections) in fixed screen pixels, filled black or open (white inside)",
-      "labels": "list of {at:[x,y],text:string,dx?:pixels,dy?:pixels,size?:pixels,anchor?:\"start\"|\"middle\"|\"end\"}; only printed labels; math can use $...$ LaTeX and is typeset as vector glyphs. Korean text cannot be typeset: write a label containing Korean as plain text without $ (e.g. \"x(초)\")",
-      "axisBreaks": "list of {at:[x,y],axis?:\"x\"|\"y\",size?:pixels 10..24 default 14}; the printed wavy ∿ axis-break mark (물결선) ON an axis line where the axis skips values (e.g. between O and the first tick of a scatter plot whose data start far from 0). at = centre of the mark placed ON that axis line (same y as the x-axis line, same x as the y-axis line); axis = which axis it cuts, default \"x\"; size = its length along the axis in fixed screen pixels. The engine draws a smooth wave and blanks the axis line under it — never imitate it with short segments or curves"
+      "points": "list of {at:[x,y],radius?:pixels 1..6 default 3,open?:boolean,stone?:boolean}; small printed dots at graph points (vertices, endpoints, intersections) in fixed screen pixels, filled black or open (white inside). stone: dark #333333 fill with ink rim that stays dark on the chalkboard (black go stones); not with open",
+      "labels": "list of {at:[x,y],text:string,dx?:pixels,dy?:pixels,size?:pixels,anchor?:\"start\"|\"middle\"|\"end\",muted?:boolean}; only printed labels; math can use $...$ LaTeX and is typeset as vector glyphs. Korean text cannot be typeset: write a label containing Korean as plain text without $ (e.g. \"x(초)\"). muted lightens secondary labels such as quadrant names in both textbook styles.",
+      "axisBreaks": "list of {at:[x,y],axis?:\"x\"|\"y\",size?:pixels 10..24 default 14}; the printed wavy ∿ axis-break mark (물결선) ON an axis line where the axis skips values (e.g. between O and the first tick of a scatter plot whose data start far from 0). at = centre of the mark placed ON that axis line (same y as the x-axis line, same x as the y-axis line); axis = which axis it cuts, default \"x\"; size = its length along the axis in fixed screen pixels. The engine draws a smooth wave and blanks the axis line under it — never imitate it with short segments or curves",
+      "grid": "optional {xStep?,yStep?}. Draws pale solid vertical lines at multiples of xStep and horizontal lines at multiples of yStep in graph units, behind all ink. Supply at least one positive step; at most 60 lines per axis. Zero is skipped for the axes. Use dashed segments for reading guides.",
+      "axisBraces": "optional list of at most one {from,to,label}. Draws a brace below the x-axis through y=0 from x=from to x=to (both inside xRange, from < to). Leave space for the brace above the label.",
+      "braces": "list of up to 8 {from:[x,y],to:[x,y],side:\"above\"|\"below\"|\"left\"|\"right\",offset?:pixels 2..60 default 6,label?:string}. A curly brace along a horizontal (above/below) or vertical (left/right) span in graph units, drawn offset pixels outside the span, with its label beyond the tip. Several braces may sit on one side at different offsets (e.g. part braces at 6, the whole at 30). Use for area models and part-whole spans; axisBraces stays for the one brace under the x-axis.",
+      "rightAngles": "list of {vertex:[x,y],points:[[x1,y1],[x2,y2]],size?:pixels 3..12 default 6}. The points indicate the two perpendicular rays from vertex in graph units. The mark follows their displayed directions and fits within the two sides. Give all three points inside the graph ranges."
     },
     "example": {
       "version": "graph-1",
@@ -188,7 +193,7 @@
     ]
   },
   "curveGraph_contract": "curves quadratic uses {type:\"quadratic\",a,p,q,label?} for y=a(x-p)^2+q, NEVER b/c; inverse uses {type:\"inverse\",k,label?}. lines uses slope/yIntercept/label and cannot be horizontal; marks is [[x,y],...] integers on graph. For annotated curves, horizontal segments, inscribed shapes or custom labels use graph-1 instead.",
-  "v2": "Compile a strict declarative v2 FigureSpec mapping.\n\nSupported construction objects are deliberately small and deterministic::\n\n    {\n      \"version\": 2,\n      \"theme\": \"exam-thin\",\n      \"points\": {\n        \"O\": {\"type\": \"raw\", \"x\": 94, \"y\": 78},\n        \"A\": {\"type\": \"on_circle\", \"circle\": \"omega\", \"angle\": 130},\n        \"P\": {\"type\": \"intersection\", \"segments\": [\"AC\", \"BD\"]}\n      },\n      \"circles\": {\"omega\": {\"center\": \"O\", \"radius\": 68}},\n      \"segments\": {\"AC\": [\"A\", \"C\"], \"BD\": [\"B\", \"D\"]},\n      \"angles\": {\"x\": {\"vertex\": \"P\", \"points\": [\"D\", \"C\"],\n                          \"label\": \"x°\"}},\n\nMark grammar (합동·평행·직각 표기)::\n\n    \"segments\": {\n      \"AB\": [\"A\", \"B\"],                              // 기존 배열형 그대로\n      \"AC\": {\"points\": [\"A\", \"C\"], \"ticks\": 2},      // 같음 표시 1~3\n      \"l1\": {\"points\": [\"P\", \"Q\"], \"parallel\": 1}    // 평행 » 1~2 (p1→p2 방향)\n    },\n    \"angles\": {\n      \"a\": {\"vertex\": \"C\", \"points\": [\"A\", \"D\"], \"arcs\": 2},   // 이중 호\n      \"r\": {\"vertex\": \"T\", \"points\": [\"O\", \"P\"], \"right\": true} // 직각기호\n    }\n\n``right: true`` replaces the arc with the small square (호와 함께 못 쓴다)\nand doubles as a check — the rays must actually be perpendicular.\n      \"dimensions\": {\"AC_len\": {\"points\": [\"A\", \"C\"],\n                                   \"label\": \"12 cm\", \"side\": \"auto\"}},\n      \"labels\": {\"A\": \"A\", \"B\": \"B\"}\n    }\n\nShaded-region figures add ``arcs`` (stroked arc pieces), ``regions``\n(light fills bounded by a closed seg/arc chain), and construction circles\nwith ``draw: false``::\n\n    {\n      \"circles\": {\"c\": {\"center\": \"O\", \"radius\": 60, \"draw\": false}},\n      \"arcs\": {\"arcAB\": {\"circle\": \"c\", \"from\": \"A\", \"to\": \"B\",\n                         \"dir\": \"ccw\"}},\n      \"regions\": {\"shade\": {\"boundary\": [\n          {\"seg\": [\"O\", \"A\"]},\n          {\"arc\": {\"circle\": \"c\", \"from\": \"A\", \"to\": \"B\", \"dir\": \"ccw\"}},\n          {\"seg\": [\"B\", \"O\"]}],\n        \"fill\": \"#f2d5c8\"}}\n    }\n\nRegion boundaries must connect end-to-start by point name and close; a\nbroken chain raises.  Fills must be light (:data:`REGION_MIN_LUMINANCE`).\nUnknown fields and references are errors; no placeholder geometry is made.",
+  "v2": "Compile a strict declarative v2 FigureSpec mapping.\n\nSupported construction objects are deliberately small and deterministic::\n\n    {\n      \"version\": 2,\n      \"theme\": \"exam-thin\",\n      \"points\": {\n        \"O\": {\"type\": \"raw\", \"x\": 94, \"y\": 78},\n        \"A\": {\"type\": \"on_circle\", \"circle\": \"omega\", \"angle\": 130},\n        \"P\": {\"type\": \"intersection\", \"segments\": [\"AC\", \"BD\"]}\n      },\n      \"circles\": {\"omega\": {\"center\": \"O\", \"radius\": 68}},\n      \"segments\": {\"AC\": [\"A\", \"C\"], \"BD\": [\"B\", \"D\"]},\n      \"angles\": {\"x\": {\"vertex\": \"P\", \"points\": [\"D\", \"C\"],\n                          \"label\": \"x°\"}},\n\nMark grammar (합동·평행·직각 표기)::\n\n    \"segments\": {\n      \"AB\": [\"A\", \"B\"],                              // 기존 배열형 그대로\n      \"AC\": {\"points\": [\"A\", \"C\"], \"ticks\": 2},      // 같음 표시 1~3\n      \"l1\": {\"points\": [\"P\", \"Q\"], \"parallel\": 1}    // 평행 » 1~2 (p1→p2 방향)\n    },\n    \"angles\": {\n      \"a\": {\"vertex\": \"C\", \"points\": [\"A\", \"D\"], \"arcs\": 2},   // 이중 호\n      \"r\": {\"vertex\": \"T\", \"points\": [\"O\", \"P\"], \"right\": true} // 직각기호\n    }\n\n``right: true`` replaces the arc with the small square (호와 함께 못 쓴다)\nand doubles as a check — the rays must actually be perpendicular.\n``emphasis: 1`` or ``emphasis: 2`` selects a matching ink color on individual\nobject-form segments, angle marks and point labels. Use the same number for a group.\nSegment emphasis colors the line itself, leaving any tick/parallel marks in ordinary ink.\nSegments can combine emphasis with ``dash`` (e.g. \"5 3\") or a local ``stroke_width``\n(0.6–5 SVG units) to distinguish groups in grayscale. Segment widths default to the style width.\nA dimension can use ``tick: true`` instead of ``label`` to mark equal lengths\nat the midpoint of the dashed measurement curve.\n      \"dimensions\": {\"AC_len\": {\"points\": [\"A\", \"C\"],\n                                   \"label\": \"12 cm\", \"side\": \"auto\"}},\n      \"labels\": {\"A\": \"A\", \"B\": \"B\"}\n    }\n\nShaded-region figures add ``arcs`` (stroked arc pieces), ``regions``\n(light fills bounded by a closed seg/arc chain), and construction circles\nwith ``draw: false``::\n\n    {\n      \"circles\": {\"c\": {\"center\": \"O\", \"radius\": 60, \"draw\": false}},\n      \"arcs\": {\"arcAB\": {\"circle\": \"c\", \"from\": \"A\", \"to\": \"B\",\n                         \"dir\": \"ccw\"}},\n      \"regions\": {\"shade\": {\"boundary\": [\n          {\"seg\": [\"O\", \"A\"]},\n          {\"arc\": {\"circle\": \"c\", \"from\": \"A\", \"to\": \"B\", \"dir\": \"ccw\"}},\n          {\"seg\": [\"B\", \"O\"]}],\n        \"fill\": \"#f2d5c8\"}}\n    }\n\nRegion boundaries must connect end-to-start by point name and close; a\nbroken chain raises.  Fills must be light (:data:`REGION_MIN_LUMINANCE`).\nUnknown fields and references are errors; no placeholder geometry is made.",
   "v2_fields": {
     "FigureSpec": [
       "angles",
@@ -208,6 +213,7 @@
     ],
     "angles": [
       "arcs",
+      "emphasis",
       "label",
       "label_distance",
       "p1",
@@ -243,11 +249,13 @@
       "p1",
       "p2",
       "points",
-      "side"
+      "side",
+      "tick"
     ],
     "labels": [
       "dx",
       "dy",
+      "emphasis",
       "font_size",
       "italic",
       "point",
@@ -287,10 +295,12 @@
     "segments": [
       "dash",
       "dashed",
+      "emphasis",
       "p1",
       "p2",
       "parallel",
       "points",
+      "stroke_width",
       "ticks"
     ],
     "style": [
@@ -380,7 +390,13 @@
       "required": [
         "cards"
       ],
-      "optional": [],
+      "optional": [
+        "beside",
+        "besideBelow",
+        "perRow",
+        "size",
+        "title"
+      ],
       "help": ""
     },
     "circleParts": {
@@ -444,9 +460,21 @@
         "rows"
       ],
       "optional": [
-        "equation"
+        "align",
+        "below",
+        "caption",
+        "emptyPlaces",
+        "equation",
+        "exchange",
+        "heads",
+        "label_metrics",
+        "layout",
+        "maxWidth",
+        "then",
+        "title",
+        "width"
       ],
-      "help": ""
+      "help": "수 모형. rows:[{hundreds,tens,ones}] — 키가 그뿐이면 옛 그림(문제은행) 그대로.\n\nalign:\"place\" 를 주면 자리 맞춤 그림이 된다:\n- 줄 사이 백 · 십 · 일(· 천)이 공통 열. heads:true 로 자리 머리. rows[].label(왼쪽) · note(오른쪽).\n- rows[].thousands 천 모형(정육면체, 앞면 = 백 모형). 백이 6개 이상이면 «두 줄에 5개씩».\n- rows[].new:{tens,ones,…} — 그 자리 마지막 n개는 새로 생긴 모형(옅은 채움 + 강조 테두리), 나머지는 흰 모형.\n- exchange:{from,to,label?,rows?} — 이웃 자리 바꾸기. 위로(ones→tens)는 rows 의 낱개 10개를 고리로 묶고\n  첫 줄 to 칸에 점선 모형 1개, 아래로(tens→ones)는 첫 줄의 마지막 from 모형에서 점선 상자 속 10개로 화살표.\n- title · caption(글자 또는 배열) · then:{rows,title?,caption?} — 같은 축척의 오른쪽 장면과 가운데 화살표.\n- maxWidth(160~480) — 원고 size(240 · 340 · 480)에 맞춰 칸을 줄이고, 못 담으면 던진다."
     },
     "opBox": {
       "required": [
@@ -489,10 +517,34 @@
         "top"
       ],
       "optional": [
+        "answer",
+        "boxes",
+        "decimals",
+        "grid",
+        "heads",
         "highlight",
-        "result"
+        "lines",
+        "marks",
+        "muted",
+        "notes",
+        "order",
+        "result",
+        "units"
       ],
-      "help": ""
+      "help": "세로셈. top · op · bottom(+ result · highlight) — 그뿐이면 옛 그림 그대로.\n\nheads:n(1~4) — 오른쪽부터 일 · 십 · 백 · 천 자리 머리.\nmarks:[{place, text?, box?, strike?, tone?}] — place 는 ones · tens · hundreds · thousands, 윗수 위에 강조색으로.\ntone:\"gain\" 은 받은 양(«+10»)을 바뀐 숫자와 다른 색(강조 2) · 더 작은 글자로:\ntext 는 작은 받아올림 · 받은 수(배열이면 아래부터 쌓고 strike 면 마지막 것만 남기고 빗금),\nbox:true 는 빈 네모, strike:true 는 그 자리 윗수에 빗금. 답 칸은 result 가 없으면 빈 칸.\nmarks[].dashed:true(box 와 함께) — 작은 점선 올림 · 내림 칸.\ndecimals:1|2 — 소수 세로셈(top · bottom 에 «5.7»). 점은 칸을 먹지 않고 세로 한 줄. marks.place 에 tenths · hundredths.\norder:n — 곱하는 차례 «①②…» 를 일의 자리부터 n 칸 위에(heads 가 있으면 그 위).\nlines:true — 윗수 · 아랫수 자리 사이 옅은 세로 금(답 줄에는 없음). answer:n — 답 줄을 오른쪽부터 n 칸으로.\nunits:[단위 2~3] — 단위 세로셈: top · bottom 은 칸마다 수 글 배열, boxes:[칸 번호] 위에 점선 받아올림 칸.\nnotes:[글 1~3줄] — 틀 오른쪽 차례 글(«① $8\\times7$» — 글과 수식은 조각으로). muted:[\"b1\"] — 옅게 쓸 숫자."
+    },
+    "longDivision": {
+      "required": [
+        "dividend",
+        "divisor",
+        "quotient",
+        "steps"
+      ],
+      "optional": [
+        "frame",
+        "highlightRemainders"
+      ],
+      "help": "세로 나눗셈. dividend/quotient 는 같은 소수 자릿수의 문자열, divisor 는 양의 정수.\n\nsteps: [{subtract, remainder}, ...]. 0.x 몫은 소수 첫째 자리부터 단계를 준다.\nhighlightRemainders: 동그라미 칠 단계 번호 배열(0부터)."
     },
     "numberLine": {
       "required": [
@@ -502,19 +554,30 @@
         "barTo",
         "blanks",
         "hops",
+        "label_metrics",
+        "lines",
+        "links",
+        "major",
         "min",
+        "numbers",
         "ranges",
         "step",
-        "tick"
+        "tick",
+        "unit",
+        "width"
       ],
-      "help": ""
+      "help": "Number line from min (default 0) to max. tick = minor tick step, step = numbered tick step.\n\nhops [[a,b]…] dashed arcs · blanks [v…] empty boxes · barTo · ranges [{from,to,fromIn,toIn,arrow?}] (arrow: open end gets an arrowhead).\nSeveral lines on one scale (any of these keys switches to it):\nlines: [{label?, arrows:[{from,to,label?,side?:\"above\"|\"below\"}], braces?:[{from,to,label?}]}]\n  — label sits left of the line; arrows are arcs with an arrowhead and a dot at both ends,\n  braces sit above the arrows. numbers: the only tick values printed (default every step).\nmajor: long tick every major units. width: 240–480 (default 480). The server supplies label_metrics."
     },
     "clocks": {
       "required": [
         "items"
       ],
-      "optional": [],
-      "help": ""
+      "optional": [
+        "arrow",
+        "band",
+        "bandSide"
+      ],
+      "help": "items: [{hour, minute, second?, label?, minuteTicks?, arcs?, shadeBetweenHands?, caption?, smooth?}].\n\ncaption: 1–2 lines under the clock. smooth:true moves the minute and hour hands with the seconds.\narrow:false drops the → between clocks. band: a time strip in minutes — {length, minor?, ends?:\"tick\"|\"dot\",\nmarks?:[{at, label?, side?:\"above\"|\"below\", arrow?, tall?}], shade?:{from,to}, brace?:{from,to,label?}, note?}.\nbandSide \"right\" (default, beside the clocks, width 480) or \"below\".\n\nminuteTicks:true draws 60 tick marks and keeps the 12 hour numbers.\narcs: up to two {hand:\"hour\"|\"minute\", radius:0.1..0.70, label?, labelAngle?, labelSide?}.\nEach arc sweeps clockwise from 12 to the indicated hand. Radius is a fraction\nof the dial radius. labelAngle positions the name clockwise from 12 in degrees.\nlabelSide can be inside or outside (default) of the arc.\nshadeBetweenHands:\"light\"|\"medium\"|\"dark\" fills the smaller sector between the hands."
     },
     "table": {
       "required": [
@@ -522,9 +585,100 @@
         "rows"
       ],
       "optional": [
-        "align"
+        "align",
+        "borders",
+        "cellArrows",
+        "cellLines",
+        "circleCells",
+        "columnArrows",
+        "columnBraces",
+        "columnRules",
+        "columnTitle",
+        "columnTitleAlign",
+        "equalDataColumns",
+        "footer",
+        "hatchColumns",
+        "headerColumn",
+        "headerFill",
+        "label_metrics",
+        "maxWidth",
+        "mutedColumns",
+        "points",
+        "rowArrowLane",
+        "rowArrows",
+        "rowEndLabels",
+        "rowHeight",
+        "rowRules",
+        "rowStartLabels",
+        "shadeCells",
+        "shadeColumns",
+        "shadeTone"
       ],
-      "help": ""
+      "help": "Cell marks use [row, column] indices in the rendered grid, starting at 0.\n\n    headers:null omits the top row; with headers, row 0 is the header.\n    shadeCells paints selected cells; shadeColumns takes zero-based column indices and paints\n    the entire columns, including headers. circleCells draws rounded rings around selected labels.\n    hatchColumns adds pale diagonal strokes; mutedColumns lightens the text. The two lists\n    are independent and use the same zero-based indices, including the row-head column.\n    shadeTone optionally selects light, medium or dark for the marked cells and columns.\n    headerFill:false removes the default header color; headerColumn:true bolds the first body column.\n    columnTitle (string) is centered above the data columns by default. columnTitleAlign:\"left\"\n    or \"right\" aligns it to that edge of the whole table. footer centers a tapeRows-style label\n    below the table and its arrows. rowEndLabels (one string per body row, or \"\" for no label)\n    places text outside the right edge.\n    borders:\"columns\" keeps only interior column dividers; \"grid\" is the default.\nborders:\"ladder\" (headers:null) draws the short-division ladder of elementary textbooks:\na vertical rule after the first column and a rule under each row but the last, both only\nbeside the value columns — first column = divisors, last row = what remains (\"\" in column 0).\n    rowRules and columnRules take [{before,style:\"single\"|\"double\"|\"thick\"}]. The index\n    before is zero-based in the rendered grid, including headers. Only interior boundaries\n    may be specified. A rule draws in place of the default boundary, even in columns mode.\n    maxWidth (integer 240–480, default 240) allows a wider table. equalDataColumns:true gives\n    the value columns equal widths, excluding the first column when headerColumn:true.\n    columnArrows takes [{from, to, label, dashed?, side?}], pointing rightward one or two\n    zero-based columns. side is above or below (default). Two-column arrows sit farther from\n    the table than adjacent-column arrows. Arrows in the same lane may not overlap.\n    rowArrows takes [{from, to, label}] with distinct zero-based rows in the rendered grid.\n    It connects the row centers on the right of the table and labels each arrow once.\n    cellLines takes [{at:[row,column],lines}] to replace a cell's rendered label. It uses\n    the tapeRows label syntax: a list of lines, each a string or a list of text/math runs.\n    points [[row, column]] puts a decimal point on the vertical line right of that cell (not the last column).\n    cellArrows [{from:[row,column], to:[row,column]}] draws a straight arrow between cell centers.\n    rowHeight (24–96) sets one common height for the grid, including its header. If unset,\n    the renderer grows all rows as needed. Explicit heights must fit every label.\n    The server supplies label_metrics for typeset labels in marked tables.\n    "
+    },
+    "tableStack": {
+      "required": [
+        "tables"
+      ],
+      "optional": [
+        "label_metrics",
+        "layout"
+      ],
+      "help": "Two vertically stacked tables, centered independently in one SVG.\n\ntables: exactly two table objects (headers, rows, and table options, without version or kind).\nA table's columnTitle, shadeColumns, hatchColumns and mutedColumns apply only to that table.\nUse the same shadeTone in both tables for a visual match. The server supplies label_metrics."
+    },
+    "vesselRow": {
+      "required": [
+        "items"
+      ],
+      "optional": [
+        "connector",
+        "label_metrics",
+        "rimGuide",
+        "symbols"
+      ],
+      "help": "Vessels or loose ingredients on a shared baseline, without inferring amounts.\n\nitems (1–5): {shape:\"beaker\"|\"cup\"|\"pile\", size?:[width,height], level?:0..1,\nshade?:\"clear\"|\"light\"|\"medium\"|\"dark\", topLabel?:string, labels?:line[]}.\nSize is in SVG units. Level is a fraction of the vessel height from bottom to rim;\n0 is empty. Liquid shade is independent of level. Omit level and shade for a pile.\nEach line below an item is a string or an array of up to four runs on one baseline,\nsuch as [\"Salt\", \"$99\\\\,\\\\mathrm{g}$\"]. Use separate runs for prose and LaTeX.\nsymbols is an optional string array with one entry per gap, e.g. [\"+\", \"→\"];\na blank entry leaves its gap empty. The server supplies label_metrics automatically.\n\nFor round vessels, give all items {shape:\"cylinder\"|\"invertedCone\",r,h,level?}.\nCylinder options include sphere (radius of the submerged ball), overflow:true (spout\nand receiving cup), comparisonSphere (a dashed adjacent circle matching the cylinder),\nand divisions (2–8 equal height intervals). levelAtDivision selects an interior division\ninstead of level and links the waterline to the selected tick. connector:\"pour\" draws a curved arrow;\nconnector:\"arrow\" draws a straight arrow. rimGuide uses matching vessel heights."
+    },
+    "ballBag": {
+      "required": [
+        "blackCount",
+        "whiteCount"
+      ],
+      "optional": [
+        "width"
+      ],
+      "help": "A tied bag with equal, separated white and black balls. No text.\n\nwhiteCount and blackCount are nonnegative integers with a sum of 1–24.\nwidth is optional (160–360, default 240). Both textbook surfaces preserve\nthe light and dark fills. The engine positions every ball completely inside the bag."
+    },
+    "graphRow": {
+      "required": [
+        "panels"
+      ],
+      "optional": [
+        "panelHeight"
+      ],
+      "help": "Two or three independent graph-1 plots in a horizontal row.\n\npanels: [{title, graph}, ...]. graph is a graph-1 spec with its own ranges,\naxes, grid and labels. Omit nested width and height. Plots fill equal-width\npanels in a 480-unit frame. panelHeight optionally sets the plot viewport\nheight (144–240); by default each viewport is square. dx, dy and size are\nmeasured in the individual panel's drawing units."
+    },
+    "tieredCylinderGraph": {
+      "required": [
+        "graph",
+        "tiers"
+      ],
+      "optional": [
+        "unit"
+      ],
+      "help": "An open two-tier cylinder at left and an independent graph-1 plot at right.\n\ntiers: two {diameter,height} objects, bottom then top, with the bottom wider.\nBoth tiers share one scale. Height dimension labels are generated from the numbers\nand optional unit (such as \"cm\"). The open rim, shoulder and walls have no fill.\ngraph: a complete graph-1 spec with its own axis ranges and labels.\nIts width can be 240–340 (default 340)."
+    },
+    "balance": {
+      "required": [
+        "left",
+        "right"
+      ],
+      "optional": [
+        "beside",
+        "caption",
+        "label_metrics",
+        "tilt"
+      ],
+      "help": "A level tabletop balance with two pans of equal width and height.\n\nleft and right: arrays (up to 8 objects each) of {shape:\"box\"|\"weight\", label?}.\nWeight shapes and sizes are identical across both pans. Box dimensions are\nlikewise shared by all boxes. Labels do not set a mass or tilt the beam."
     },
     "tape": {
       "required": [
@@ -537,12 +691,48 @@
       ],
       "help": ""
     },
+    "tapeRows": {
+      "required": [
+        "rows"
+      ],
+      "optional": [
+        "braces",
+        "cellHeight",
+        "guides",
+        "label_metrics",
+        "links",
+        "notes",
+        "width"
+      ],
+      "help": "Several tape bars with the same left edge and scale (rows 1–5).\n\nrows: [{label?, endLabel?, cells:[{length, label?, shade?, dashed?, gap?, above?, below?}], shades?:[{from,to,shade}]}].\nCells are contiguous unless a cell has gap (drawing units 2–40 before it) — whole bars and a\ndivided bar can stand apart on one line with one scale (up to 60 cells). label sits inside the\ncell; above/below sit outside it. endLabel sits right of the row. shades overlays a range\nmeasured from the row's left edge (gaps are not lengths).\nbraces: [{row, side:\"above\"|\"below\", from, to, label?, level?}] in the same length units — several per\nside if they do not overlap; label may be left out. level 0–2 (default 0, next to the bar) stacks\noverlapping braces farther out: braces overlap only across different levels. notes: [{row, side, from, to, label}] put\na label over a range (from = to for one point) without a brace.\nguides: [{at,fromRow,toRow}] mark a length in the gaps between rows. Rows are zero-based.\nwidth: 240–480 (default 480) — match the manuscript size.\nLabels are strings or arrays of lines. A line can be an array of text/math runs.\nshade is light, medium or dark. The server supplies label_metrics for typeset labels."
+    },
+    "segmentLine": {
+      "required": [
+        "segments"
+      ],
+      "optional": [
+        "braceLabel",
+        "endLabel",
+        "label_metrics",
+        "startLabel"
+      ],
+      "help": "One horizontal segment with vertical ticks at its endpoints and divisions.\n\nsegments: 1–10 {length, above?, below?} objects in left-to-right order. The positive\nlengths set relative widths and are never printed. Optional startLabel and endLabel sit\noutside the endpoints. Optional braceLabel draws a brace below the entire segment.\nLabels use tapeRows strings or arrays of lines, with each line either a string or a\nlist of text/math runs. The server supplies label_metrics."
+    },
     "dotGrid": {
       "required": [
         "cols",
         "rows"
       ],
-      "optional": [],
+      "optional": [
+        "beside",
+        "caption",
+        "grid",
+        "left",
+        "loose",
+        "ringRows",
+        "stones",
+        "top"
+      ],
       "help": ""
     },
     "boxedList": {
@@ -635,6 +825,19 @@
       "optional": [],
       "help": "도형 여러 개. 라벨은 항상 각 도형 아래 같은 높이.\n\nFigureSpec `labels` 는 점 옆에 붙어 y 가 제각각이다 — 쓰지 않는다 (09 §4-7)."
     },
+    "solidRow": {
+      "required": [
+        "panels"
+      ],
+      "optional": [
+        "align",
+        "connector",
+        "equalPanels",
+        "heightGuides",
+        "maxWidth"
+      ],
+      "help": "Shared-scale composition of 1–4 panels, each {title?,items:[{kind,...}]}.\n\nUse cylinder, cone, sphere, cuboid, netCylinder, netCone, revolvePlan or circleRow in items.\nA panel may overlay a sphere and a transparent cylinder with matching dimensions.\nSections, fills and selected dimensions belong to each item. heightGuides links the\ncenters of the top and bottom levels for equal-height solids. align is floor (default)\nor center, equalPanels spaces panel axes evenly, and maxWidth is 240–480.\ncircleRow takes {kind:\"circleRow\",r,gap,fill,coverage}, with 1–6 coverage entries\n\"nearFull\", \"half\" or \"empty\". r and gap share the solids' scale. Filled circles use\nrounded pieces with narrow gaps. fill can be blue, yellow, gray or orange.\nSee the figure-engine guide for the options accepted by each solid type."
+    },
     "fracBars": {
       "required": [
         "cols",
@@ -642,9 +845,20 @@
         "rows"
       ],
       "optional": [
-        "fill"
+        "beside",
+        "boxHeight",
+        "boxWidth",
+        "brace",
+        "caption",
+        "cell",
+        "fill",
+        "hatch",
+        "labels",
+        "legend",
+        "ranges",
+        "split"
       ],
-      "help": ""
+      "help": "Fraction grid: cols × rows equal cells, filled = count (from the first cell) or cell indices.\n\nfill: colour of filled cells. Optional (any one switches to the sized layout):\nboxWidth/boxHeight: outer size in drawing units (40–464; a square is boxWidth = boxHeight).\nsplit: {cells:[index…], shade?:\"lower\"|\"upper\"|\"none\"} — a dashed line across the middle of\n  the listed cells halves each of them; shade (default lower) fills that half darker.\nlabels: [{cell, label, side?:\"above\"|\"below\"}] — text/math outside one cell (above → first row,\n  below → last row)."
     },
     "groupDots": {
       "required": [
@@ -659,8 +873,15 @@
         "values"
       ],
       "optional": [
+        "blankBox",
+        "cellHeight",
+        "gridStep",
+        "guide",
         "orient",
+        "tickLabels",
         "title",
+        "valueLabels",
+        "width",
         "xLabel",
         "yLabel",
         "yMax",
@@ -672,7 +893,9 @@
       "required": [
         "charts"
       ],
-      "optional": [],
+      "optional": [
+        "title"
+      ],
       "help": "그래프 둘을 **옆으로 나란히** (D-70 계열, 원장님 확정 2026-08-23).\n\n두 그래프에서 같은 항목의 값을 읽어 곱하는 유형(「멜론이 팔린 수 × 멜론 한 개의 값」)\n에 쓴다. **안쪽 스펙은 단독으로 쓸 때와 완전히 같은 모양**이고, 여기서는 배치만 한다.\n\n## 규칙을 두 벌로 만들지 않는다\n\n안쪽은 `render_elementary` 로 **같은 검증·같은 렌더 함수**를 탄다. 좌표만 옮겨 붙이므로\n(`transform` 은 `sanitize_svg` 가 막는다) 축 규칙·겹침 가드가 그대로 적용된다.\n안쪽이 던지면 **그대로 올려 보낸다** — 삼키면 그 그래프만 조용히 빠진다.\n\n## 눈금 글자가 본문보다 작아지면 안 된다\n\n짝은 폭이 두 배라 화면에서 축소된다. 그 축소율이 눈금 글자를 본문(12.5px) 아래로\n끌어내리면 **던진다.** 실측으로 짝은 405단위 · 12.56px 이라 여유가 0.06px 뿐이고,\n그 값을 정하는 것이 `TICK_MIN_GAP` 이다 — 상수가 움직이면 이 가드가 빨개진다."
     },
     "lineChart": {
@@ -692,28 +915,59 @@
         "items",
         "unit"
       ],
-      "optional": [],
+      "optional": [
+        "beside",
+        "bigUnit",
+        "blankTitle",
+        "columns",
+        "example",
+        "hideUnit",
+        "icon",
+        "legend",
+        "legendText",
+        "title",
+        "unitName",
+        "width"
+      ],
       "help": ""
     },
     "stripChart": {
       "required": [
         "segments"
       ],
-      "optional": [],
+      "optional": [
+        "also",
+        "label",
+        "scale",
+        "title",
+        "width"
+      ],
       "help": ""
     },
     "pieChart": {
       "required": [
         "slices"
       ],
-      "optional": [],
+      "optional": [
+        "center",
+        "scale",
+        "tickLabels",
+        "title",
+        "width"
+      ],
       "help": ""
     },
     "protractor": {
       "required": [
         "deg"
       ],
-      "optional": [],
+      "optional": [
+        "base",
+        "extend",
+        "labels",
+        "scales",
+        "width"
+      ],
       "help": ""
     },
     "rotateFlip": {
@@ -722,7 +976,8 @@
         "op"
       ],
       "optional": [
-        "n"
+        "n",
+        "showAfter"
       ],
       "help": ""
     },
@@ -742,7 +997,10 @@
         "voxels"
       ],
       "optional": [
-        "views"
+        "floor",
+        "panels",
+        "views",
+        "width"
       ],
       "help": ""
     },
@@ -753,9 +1011,38 @@
         "w"
       ],
       "optional": [
-        "showDimensions"
+        "depthScale",
+        "dimensions",
+        "faceLabels",
+        "rightAngle",
+        "shadeFaces",
+        "showDimensions",
+        "vertexLabels"
       ],
-      "help": ""
+      "help": "Cabinet-projected cuboid: w front width, d receding depth, h height (dimensions in cm).\n\nshowDimensions (default true). Optional (any one switches to the marked layout):\ndepthScale 0.25–0.5 (default 0.5) — shorten the receding edges further.\nvertexLabels {A…H: name} — A–D bottom (A front left, B front right, C back right, D back left),\n  E–H above them. shadeFaces subset of top/bottom/front/right — only those faces get one light\n  fill (the bottom shows through). faceLabels {top?, bottom?} — a word right of that face.\nrightAngle {edge:[P,Q]} — from the middle of edge PQ a short line into each of its two faces and\n  a right-angle mark between them."
+    },
+    "cuboidPair": {
+      "required": [
+        "items"
+      ],
+      "optional": [
+        "unit",
+        "width"
+      ],
+      "help": "Two cabinet-projected cuboids or cubes with one scale and front baseline.\n\nitems: two {w,d,h,caption?,dimensions?,hidden?} objects from left to right.\nhidden: \"dashed\" (default) or \"none\" — leave the hidden edges out (엔진 4차, 겨냥도와 견주기).\nw is the front width, d is the receding depth and h is the front height.\nOnly the front faces are shaded. The engine draws hidden edges as dashed lines.\nDimensions are bare numbers. dimensions defaults to [\"w\",\"h\",\"d\"];\nspecify [\"w\"] to label only the front lower edge or [] to omit all dimensions."
+    },
+    "cuboidSurfacePath": {
+      "required": [
+        "d",
+        "h",
+        "path",
+        "w"
+      ],
+      "optional": [
+        "dimensions",
+        "vertexLabels"
+      ],
+      "help": "Cabinet cuboid and its unfolded front/right faces with the same surface route.\n\nw, d, h are the lengths of AB, BC and AE with A–D on the bottom and E–H above.\npath is [\"A\",\"G\"] or [\"E\",\"C\"] (either order), the opposite corners of the\nunfolded ABFE and BCGF faces. Their shared edge BF is solid in the unfolded view.\nThe path crosses BF at a height computed from the unfolded diagonal.\nvertexLabels optionally overrides A–H with short unique printed names.\ndimensions optionally selects keys w, d, h; all three are printed by default\nas bare numbers in both views. The engine does not label the route length."
     },
     "prism": {
       "required": [
@@ -780,23 +1067,29 @@
         "h",
         "r"
       ],
-      "optional": [],
-      "help": ""
+      "optional": [
+        "view"
+      ],
+      "help": "Cylinder. Optional view selects the shared solidRow rendering and its annotations."
     },
     "cone": {
       "required": [
         "h",
         "r"
       ],
-      "optional": [],
-      "help": ""
+      "optional": [
+        "view"
+      ],
+      "help": "Cone. Optional view supports topRadius, removed, sections and selective dimensions."
     },
     "sphere": {
       "required": [
         "r"
       ],
-      "optional": [],
-      "help": ""
+      "optional": [
+        "view"
+      ],
+      "help": "Sphere. Optional view supports sections, center, radius dimensions and a hemisphere."
     },
     "netCuboid": {
       "required": [
@@ -804,8 +1097,13 @@
         "h",
         "w"
       ],
-      "optional": [],
-      "help": ""
+      "optional": [
+        "cellSize",
+        "cells",
+        "faceLabels",
+        "marks"
+      ],
+      "help": "Cuboid net in the cross layout: [top] / [left][front][right] / [bottom] / [back].\n\nFolds are dashed, the outline solid. A non-cube prints w (back bottom), d (top left) and\nh (left-side left) in cm. Optional (엔진 4차):\nfaceLabels {top,left,front,right,bottom,back: text} — a name inside each face.\nmarks [{face, side:\"left\"|\"right\"|\"top\"|\"bottom\", label, place?}] — print exactly these edge labels\n  instead of the three defaults: outside (default) is a short straight dimension line with arrowheads\n  and extension lines; place \"inside\" puts only the label inside the face next to that edge. Labels\n  are plain text (\"□ cm\"); overlapping labels are refused.\ncells [[col,row,label?]…] with w = d = h — equal squares on a grid instead (1–12 squares, edge-\n  connected, (1,1) is top left); cellSize 20–60 (default 40)."
     },
     "netCylinder": {
       "required": [
@@ -814,9 +1112,10 @@
       ],
       "optional": [
         "layout",
-        "pi"
+        "pi",
+        "view"
       ],
-      "help": ""
+      "help": "Cylinder net. Optional view controls center points, radii, dimensions and face fills."
     },
     "areaPoly": {
       "required": [
@@ -853,9 +1152,10 @@
         "pieces"
       ],
       "optional": [
-        "gap"
+        "gap",
+        "view"
       ],
-      "help": ""
+      "help": "Plan of revolution. Optional view pairs a single profile with its resulting solid."
     },
     "linearGraph": {
       "required": [
@@ -888,9 +1188,11 @@
         "r"
       ],
       "optional": [
-        "labels"
+        "arcEmphasis",
+        "labels",
+        "view"
       ],
-      "help": ""
+      "help": "Cone net. arcEmphasis thickens the circular edge. Optional view controls faces and centers."
     },
     "histogram": {
       "required": [
@@ -928,6 +1230,18 @@
       ],
       "help": ""
     },
+    "dotPlot": {
+      "required": [
+        "axisMax",
+        "axisMin",
+        "axisStep",
+        "rows"
+      ],
+      "optional": [
+        "axisLabelStep"
+      ],
+      "help": "공통 축척의 가로 수직선 1~3줄. rows 는 [{label, values:[수, ...]}].\n\naxisMin~axisMax 를 axisStep 간격으로 긋고, axisMin 에서 시작해 axisLabelStep\n간격으로 숫자를 적는다. axisLabelStep 은 axisStep 의 양의 정수배(기본은 axisStep).\n같은 줄의 같은 값은 점을 위로 쌓는다. 점 위에는 숫자 라벨을 쓰지 않는다."
+    },
     "boxPlot": {
       "required": [
         "axisMax",
@@ -936,11 +1250,14 @@
         "values"
       ],
       "optional": [
+        "axisLabelStep",
         "label",
+        "maxWidth",
         "series2",
-        "xLabel"
+        "xLabel",
+        "xLabelPosition"
       ],
-      "help": ""
+      "help": "values 는 [최솟값, 제1사분위수, 중앙값, 제3사분위수, 최댓값].\n\nlabel 은 왼쪽 집단 이름이다. series2: {values, label} 을 쓰면 두 집단에 모두 이름이 필요하다.\naxisStep 은 눈금 간격이다. axisLabelStep 에 axisStep 의 양의 정수배를 주면 axisMin 부터\n그 간격에만 숫자를 붙인다. xLabelPosition: \"below\" 는 xLabel 을 축 아래에 놓는다(기본 \"right\").\nmaxWidth 는 그림 폭(240~480 정수, 기본 240)이다."
     },
     "scatterPlot": {
       "required": [
@@ -964,12 +1281,55 @@
         "items"
       ],
       "optional": [
+        "boxes",
         "canvas",
+        "circles",
         "dims",
+        "fontSize",
         "labels",
         "segments"
       ],
       "help": ""
+    },
+    "groupedBarChart": {
+      "required": [
+        "categories",
+        "series"
+      ],
+      "optional": [
+        "decimals",
+        "grid",
+        "legend",
+        "orient",
+        "title",
+        "valueLabels",
+        "valueSuffix",
+        "xLabel",
+        "yLabel",
+        "yMax",
+        "yStep"
+      ],
+      "help": "Grouped bar chart for exam chart items (도표), e.g. English-exam charts. Text may be English or Korean.\ncategories: 1..10 printed category names in printed order (left→right; top→bottom when horizontal). Copy verbatim, never translate.\nseries: 1..4 of {name, values, fill?}. name = legend text exactly as printed (required with 2+ series).\nvalues: one number per category (>= 0, up to 2 decimals) read from the figure; null = cannot be read\n(draws \"?\", NEVER invent a number). Within each category the bars stand in series order.\nfill: \"white\" | \"gray\" | \"black\" | \"hatch\" (diagonal lines) | \"dots\" — match each legend swatch.\nDefault white, hatch, black, dots (one series: gray). Two series may not share a fill.\norient: \"vertical\" (default) | \"horizontal\" (bars grow right; category names on the left).\norient copies the ORIGINAL bar direction - never change it to make text fit or to pass validation:\nlong category names under vertical bars wrap at spaces and shrink by themselves.\ntitle; yLabel = value-axis title or unit (e.g. \"(%)\", \"Percentage (%)\"); xLabel = category-axis title.\nyMax / yStep = printed value-axis top and tick step (at most 11 tick lines including 0; axis starts at 0).\nvalueLabels: true only when numbers are printed at the bars; decimals (0..2) = printed decimal places;\nvalueSuffix e.g. \"%\" only when printed after every number. legend: \"top\" (default) | \"bottom\".\ngrid: dashed gridlines, default true. Long names wrap onto up to 3 lines. Width is fixed (360)."
+    },
+    "multiLineChart": {
+      "required": [
+        "categories",
+        "series"
+      ],
+      "optional": [
+        "decimals",
+        "grid",
+        "legend",
+        "title",
+        "valueLabels",
+        "valueSuffix",
+        "xLabel",
+        "yLabel",
+        "yMax",
+        "yMin",
+        "yStep"
+      ],
+      "help": "Line chart with 1..4 series for exam chart items (도표), e.g. English-exam charts. Text may be English or Korean.\ncategories: 1..10 printed x-axis category names (e.g. years) in order; copy verbatim, never translate.\nseries: 1..4 of {name, values, marker?, line?}. name = legend text exactly as printed (required with 2+ series).\nvalues: one number per category (>= 0, up to 2 decimals) read from the figure; null = cannot be read\n(the line breaks there; NEVER invent a number).\nmarker: circle | circleOpen | triangle | triangleOpen | square | squareOpen | diamond | diamondOpen\n(filled = black, Open = white inside); line: \"solid\" | \"dashed\" | \"dotted\". Match the original legend;\ndefault markers circle, circleOpen, triangle, squareOpen and lines solid, dashed, dotted, solid.\nNo two series may share the same marker+line.\ntitle; yLabel = value-axis title or unit (e.g. \"(%)\"); xLabel = x-axis title.\nyMin = printed bottom of the value axis (default 0; must not exceed any value); yMax / yStep = printed\ntop and tick step (at most 11 tick lines). valueLabels: true only when numbers are printed at the points;\ndecimals (0..2); valueSuffix e.g. \"%\". legend: \"top\" (default) | \"bottom\". grid: default true.\nPoints sit at the centre of each category slot. Width is fixed (360)."
     }
   }
 }

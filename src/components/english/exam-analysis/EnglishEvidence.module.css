@@ -1,0 +1,226 @@
+/*
+ * 영어 기출분석의 더한 절 · 문항 근거 분석표 · 편집기(계획 §6.4) — 틀은 수학 «기출분석» 화면(BasicAnalysis.module.css)과
+ * 올리기 칸(UploadForm.module.css)의 값 그대로. 색은 작업실 틀의 변수(영어는 [data-product="english"] 의 장미색 강조).
+ * 칸 · 단추는 작업실이 주는 44px 높이를 따른다. 손가락 커서 · 행 hover 는 두지 않는다(D-30).
+ */
+
+.muted {
+  margin: 0;
+  color: var(--learn-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* ── 서술형 절 안 목록 ── */
+.essayList {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid var(--learn-track);
+  border-radius: 6px;
+}
+.essayList h4 {
+  margin: 0 0 8px;
+  color: var(--learn-ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ── AI 코멘트의 핵심 단어 · 구문 칩 ── */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border: 1px solid var(--learn-track);
+  border-radius: 4px;
+  background: var(--learn-neutral);
+  color: var(--learn-muted);
+  font-size: 12px;
+}
+.chip b {
+  color: var(--learn-ink);
+  font-weight: 600;
+}
+.chip[data-kind="structure"] {
+  background: var(--learn-surface);
+  border-color: var(--learn-accent);
+}
+.chip[data-kind="structure"] b {
+  color: var(--learn-accent);
+}
+
+/* ── «문항별 분석» 표에 합친 근거(원장님 2026-12-08) — 세부 유형 칸의 요구 사고 · 행 아래 한 줄 ── */
+.subLine {
+  display: block;
+  color: var(--learn-muted);
+  font-size: 12px;
+}
+.rowLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  color: var(--learn-muted);
+  font-size: 12px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+.rowItem b {
+  margin-right: 6px;
+  color: var(--learn-ink);
+  font-weight: 600;
+}
+.rowLine .chips {
+  margin-top: 0;
+}
+.rowLine [data-end] {
+  margin-left: auto;
+}
+.nowrap {
+  white-space: nowrap;
+}
+.smallButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid #d2ddeb;
+  border-radius: 6px;
+  background: #fff;
+  color: #486185;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.smallButton:hover {
+  border-color: var(--learn-focus);
+}
+.smallButton:disabled {
+  opacity: 0.5;
+}
+
+/* ── 편집기 ── */
+.editor {
+  display: grid;
+  gap: 16px;
+  margin-top: 12px;
+  padding: 16px;
+  border: 1px solid var(--learn-accent);
+  border-radius: 8px;
+  background: var(--learn-surface);
+}
+.editorTitle {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.fieldset {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 12px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.label {
+  color: var(--learn-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.hint {
+  color: var(--learn-muted);
+  font-size: 11px;
+}
+.control {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid var(--learn-control);
+  border-radius: 8px;
+  background: var(--learn-surface);
+  color: var(--learn-ink);
+  font: inherit;
+  font-size: 14px;
+}
+.control:focus {
+  border-color: var(--learn-accent);
+}
+textarea.control {
+  resize: vertical;
+}
+.block {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--learn-track);
+}
+.blockTitle {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+}
+.partRow {
+  display: grid;
+  grid-template-columns: 6rem 6rem minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+}
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.error {
+  margin: 0;
+  color: var(--learn-danger, #b42318);
+  font-size: 13px;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+@media (max-width: 760px) {
+  .partRow {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+/* 세부 유형별 출제 현황 · 어려운 문항 — 두 단(원장님 2026-12-08 «오른쪽 공간 낭비») */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+.pair > * {
+  min-width: 0;
+  margin: 0;
+}
+@media (max-width: 1050px) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

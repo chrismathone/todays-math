@@ -1,0 +1,1025 @@
+{
+  "runs": [
+    {
+      "label": "교과서엔진-T1-30유형",
+      "at": "2026-11-29T11:46:34.475Z",
+      "count": 169
+    }
+  ],
+  "rows": [
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C01|s20261129|v0|단답형",
+      "problemId": "a166d53d-61f8-47a7-8f75-ec993adb80a6",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C01 부호·소수·분수를 섞은 덧셈과 뺄셈",
+      "unitKey": "중1 / 유리수의 덧셈과 뺄셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C01|s20261129|v0|객관식",
+      "problemId": "b9d08966-c187-4b20-91a5-b1b0f333a0d5",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C01 부호·소수·분수를 섞은 덧셈과 뺄셈",
+      "unitKey": "중1 / 유리수의 덧셈과 뺄셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C01|s20261129|v1|단답형",
+      "problemId": "1dc4c378-1a4f-4180-9ac6-49bdb5a035d2",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C01 부호·소수·분수를 섞은 덧셈과 뺄셈",
+      "unitKey": "중1 / 유리수의 덧셈과 뺄셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C01|s20261129|v1|객관식",
+      "problemId": "2b749d85-a506-43a2-93e4-292319399eb6",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C01 부호·소수·분수를 섞은 덧셈과 뺄셈",
+      "unitKey": "중1 / 유리수의 덧셈과 뺄셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C01|s20261129|v2|단답형",
+      "problemId": "693159c6-157a-49f1-9cbb-82943dc28860",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C01 부호·소수·분수를 섞은 덧셈과 뺄셈",
+      "unitKey": "중1 / 유리수의 덧셈과 뺄셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C01|s20261129|v2|객관식",
+      "problemId": "79079334-b1ff-4ea0-b6b6-0fc0ad96f8d2",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C01 부호·소수·분수를 섞은 덧셈과 뺄셈",
+      "unitKey": "중1 / 유리수의 덧셈과 뺄셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C02|s20261129|v0|단답형",
+      "problemId": "49d56b06-cdc3-4de6-8235-087ccfbfc514",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C02 부호·소수·분수를 섞은 곱셈",
+      "unitKey": "중1 / 유리수의 곱셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C02|s20261129|v0|객관식",
+      "problemId": "f9650617-1932-4bf4-b286-ace538292beb",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C02 부호·소수·분수를 섞은 곱셈",
+      "unitKey": "중1 / 유리수의 곱셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C02|s20261129|v1|단답형",
+      "problemId": "2c26cb59-365a-4f27-a41a-337b613136a1",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C02 부호·소수·분수를 섞은 곱셈",
+      "unitKey": "중1 / 유리수의 곱셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C02|s20261129|v1|객관식",
+      "problemId": "96059785-0ee1-4439-8f01-5c6e5ad7413b",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C02 부호·소수·분수를 섞은 곱셈",
+      "unitKey": "중1 / 유리수의 곱셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C02|s20261129|v2|단답형",
+      "problemId": "6ea8fa30-ae0a-4fa6-9dce-ee9a01023e34",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C02 부호·소수·분수를 섞은 곱셈",
+      "unitKey": "중1 / 유리수의 곱셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C02|s20261129|v2|객관식",
+      "problemId": "3af28273-dffa-4143-9531-9ff6dabfd490",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C02 부호·소수·분수를 섞은 곱셈",
+      "unitKey": "중1 / 유리수의 곱셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C03|s20261129|v0|단답형",
+      "problemId": "e642246b-5af0-4878-8e9b-f67c5c8ff1ed",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C03 부호와 괄호를 구별하는 거듭제곱 계산",
+      "unitKey": "중1 / 유리수의 곱셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C03|s20261129|v0|객관식",
+      "problemId": "6e47d468-33c7-4a70-b874-66619a484e14",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C03 부호와 괄호를 구별하는 거듭제곱 계산",
+      "unitKey": "중1 / 유리수의 곱셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C03|s20261129|v1|단답형",
+      "problemId": "975580fb-d34b-4116-ba3e-dd4e8a6a00be",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C03 부호와 괄호를 구별하는 거듭제곱 계산",
+      "unitKey": "중1 / 유리수의 곱셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C03|s20261129|v1|객관식",
+      "problemId": "83c20145-219b-40fb-bd21-7b943bb07afa",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C03 부호와 괄호를 구별하는 거듭제곱 계산",
+      "unitKey": "중1 / 유리수의 곱셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C03|s20261129|v2|단답형",
+      "problemId": "7b8a616b-e56a-49c3-a965-050b120f9f1f",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C03 부호와 괄호를 구별하는 거듭제곱 계산",
+      "unitKey": "중1 / 유리수의 곱셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C03|s20261129|v2|객관식",
+      "problemId": "fa43c6ef-01bc-413d-b5e3-542e4f73a5a9",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C03 부호와 괄호를 구별하는 거듭제곱 계산",
+      "unitKey": "중1 / 유리수의 곱셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C04|s20261129|v0|단답형",
+      "problemId": "93c5d4c2-0089-41ac-9ce8-dbfab43035c5",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C04 분배법칙으로 묶거나 펼치는 유리수 계산",
+      "unitKey": "중1 / 유리수의 곱셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C04|s20261129|v0|객관식",
+      "problemId": "b23cfeb1-fd96-4be9-85fe-97b265d773fc",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C04 분배법칙으로 묶거나 펼치는 유리수 계산",
+      "unitKey": "중1 / 유리수의 곱셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C04|s20261129|v1|단답형",
+      "problemId": "37b2b217-bff6-4f8e-9807-bca7bdd0747c",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C04 분배법칙으로 묶거나 펼치는 유리수 계산",
+      "unitKey": "중1 / 유리수의 곱셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C04|s20261129|v1|객관식",
+      "problemId": "0e3a39ae-6d81-4609-93de-f844e3cbcc63",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C04 분배법칙으로 묶거나 펼치는 유리수 계산",
+      "unitKey": "중1 / 유리수의 곱셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C04|s20261129|v2|단답형",
+      "problemId": "762ee0c1-ebf5-4e40-b764-6c707916c1f8",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C04 분배법칙으로 묶거나 펼치는 유리수 계산",
+      "unitKey": "중1 / 유리수의 곱셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C04|s20261129|v2|객관식",
+      "problemId": "a44142cd-88b6-4349-8fc9-b2994702c5fb",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C04 분배법칙으로 묶거나 펼치는 유리수 계산",
+      "unitKey": "중1 / 유리수의 곱셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C08|s20261129|v0|단답형",
+      "problemId": "8fb8b743-b1aa-4dc3-ac21-3d69603975b1",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C08 음의 일의 거듭제곱을 포함한 합과 차",
+      "unitKey": "중1 / 유리수의 곱셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C08|s20261129|v0|객관식",
+      "problemId": "1bc88a3c-0bc2-42b1-98e5-b588fcabbeff",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C08 음의 일의 거듭제곱을 포함한 합과 차",
+      "unitKey": "중1 / 유리수의 곱셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C08|s20261129|v1|단답형",
+      "problemId": "f8545b7c-212f-456d-bf49-36219c9fdff4",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C08 음의 일의 거듭제곱을 포함한 합과 차",
+      "unitKey": "중1 / 유리수의 곱셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C08|s20261129|v1|객관식",
+      "problemId": "8862c8f3-7b69-42a4-b798-02e1f311b962",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C08 음의 일의 거듭제곱을 포함한 합과 차",
+      "unitKey": "중1 / 유리수의 곱셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C08|s20261129|v2|단답형",
+      "problemId": "3278942d-457f-47f4-8d67-6314c5768630",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C08 음의 일의 거듭제곱을 포함한 합과 차",
+      "unitKey": "중1 / 유리수의 곱셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C08|s20261129|v2|객관식",
+      "problemId": "90e93e46-2415-4245-9f5f-b2a4f36d432c",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C08 음의 일의 거듭제곱을 포함한 합과 차",
+      "unitKey": "중1 / 유리수의 곱셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C05|s20261129|v0|단답형",
+      "problemId": "841e5027-f738-426a-833e-4f68c9326daa",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C05 소수·분수의 나눗셈과 곱셈",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C05|s20261129|v0|객관식",
+      "problemId": "a68979f5-4e8e-4d51-be61-f24546003eef",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C05 소수·분수의 나눗셈과 곱셈",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C05|s20261129|v1|단답형",
+      "problemId": "bcb22373-cfa4-4a44-8083-ea18ac803a4a",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C05 소수·분수의 나눗셈과 곱셈",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C05|s20261129|v1|객관식",
+      "problemId": "595a43b8-10b7-415d-9a10-761f151dc326",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C05 소수·분수의 나눗셈과 곱셈",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C05|s20261129|v2|단답형",
+      "problemId": "211ab535-dc82-4244-94d0-c79d739599b7",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C05 소수·분수의 나눗셈과 곱셈",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C05|s20261129|v2|객관식",
+      "problemId": "70e12fa3-2f40-4373-b715-556899beaf5e",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C05 소수·분수의 나눗셈과 곱셈",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C06|s20261129|v0|단답형",
+      "problemId": "2b75b23f-aa95-4786-983c-58863d1a4576",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C06 거듭제곱을 포함한 곱셈과 나눗셈",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C06|s20261129|v0|객관식",
+      "problemId": "58bd95f5-9fa7-4151-92b1-0b8451bfb9b8",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C06 거듭제곱을 포함한 곱셈과 나눗셈",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C06|s20261129|v1|단답형",
+      "problemId": "3b283bb0-1ef3-4a51-9d25-e8e46b25f293",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C06 거듭제곱을 포함한 곱셈과 나눗셈",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C06|s20261129|v1|객관식",
+      "problemId": "6e2173bc-99e7-4805-a3b9-1fc090a342db",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C06 거듭제곱을 포함한 곱셈과 나눗셈",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C06|s20261129|v2|단답형",
+      "problemId": "47156f81-c9fa-4731-8d03-7bfc40fe0ee6",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C06 거듭제곱을 포함한 곱셈과 나눗셈",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C06|s20261129|v2|객관식",
+      "problemId": "1112a1dc-5491-4c33-82f1-13768513ee44",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C06 거듭제곱을 포함한 곱셈과 나눗셈",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C07|s20261129|v0|단답형",
+      "problemId": "102d999b-6861-4149-a21c-9a94b24b5995",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C07 괄호와 계산 순서를 따르는 유리수 혼합 계산",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C07|s20261129|v0|객관식",
+      "problemId": "8113bfaf-feff-43ea-9008-605472ee697a",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C07 괄호와 계산 순서를 따르는 유리수 혼합 계산",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C07|s20261129|v1|단답형",
+      "problemId": "f37faf25-893b-49a3-9083-5e311e4abca7",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C07 괄호와 계산 순서를 따르는 유리수 혼합 계산",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C07|s20261129|v1|객관식",
+      "problemId": "856f1a9e-60aa-4f5c-b027-4840c8dc94ab",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C07 괄호와 계산 순서를 따르는 유리수 혼합 계산",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C07|s20261129|v2|단답형",
+      "problemId": "bc1fd6f7-0382-4ab2-9726-36db0465f527",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C07 괄호와 계산 순서를 따르는 유리수 혼합 계산",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|C07|s20261129|v2|객관식",
+      "problemId": "9b964e41-b3ff-4d3b-8eec-25e927dc512d",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|C07 괄호와 계산 순서를 따르는 유리수 혼합 계산",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|O06|s20261129|v0|단답형",
+      "problemId": "1cd0157c-aeb7-4c01-84c4-3b5b51cd312d",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|O06 여러 유리수의 역수",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|O06|s20261129|v0|객관식",
+      "problemId": "dc322f7e-52e4-4df0-89bd-9dbde5651ed1",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|O06 여러 유리수의 역수",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|O06|s20261129|v1|단답형",
+      "problemId": "879a80bf-141a-414f-88be-a8d732a14ee3",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|O06 여러 유리수의 역수",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|O06|s20261129|v1|객관식",
+      "problemId": "5c8157ab-3ae5-4d66-9933-7231d045b4d7",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|O06 여러 유리수의 역수",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|O06|s20261129|v2|단답형",
+      "problemId": "2c18e6b4-6428-4097-bc06-86df699694e5",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|O06 여러 유리수의 역수",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|O06|s20261129|v2|객관식",
+      "problemId": "c613a576-2bda-4741-b6f5-9f2f22caceb1",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|O06 여러 유리수의 역수",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N01|s20261129|v0|단답형",
+      "problemId": "07e29f3d-4b97-41a0-8ef1-0d73e4ed5cd6",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N01 여러 묶음의 최대공약수",
+      "unitKey": "중1 / 공약수와 최대공약수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N01|s20261129|v0|객관식",
+      "problemId": "f54ca43c-f52b-43ed-b79d-b3d879b8799b",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N01 여러 묶음의 최대공약수",
+      "unitKey": "중1 / 공약수와 최대공약수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N01|s20261129|v1|단답형",
+      "problemId": "9018bc50-c4fb-4610-8d33-df36c91d7da4",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N01 여러 묶음의 최대공약수",
+      "unitKey": "중1 / 공약수와 최대공약수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N01|s20261129|v1|객관식",
+      "problemId": "566e7077-2b6f-4ad6-9742-21325ac975a0",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N01 여러 묶음의 최대공약수",
+      "unitKey": "중1 / 공약수와 최대공약수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N01|s20261129|v2|단답형",
+      "problemId": "d5e1fc17-774b-4723-a060-5aaba2c85548",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N01 여러 묶음의 최대공약수",
+      "unitKey": "중1 / 공약수와 최대공약수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N01|s20261129|v2|객관식",
+      "problemId": "293dd0d9-f47c-4324-b3f5-7389ec36e48d",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N01 여러 묶음의 최대공약수",
+      "unitKey": "중1 / 공약수와 최대공약수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N03|s20261129|v0|단답형",
+      "problemId": "e845ae2f-d070-4fcd-b6d1-f63b430c3ee8",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N03 최대공약수와 최소공배수 함께 구하기",
+      "unitKey": "중1 / 공약수와 최대공약수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N03|s20261129|v0|객관식",
+      "problemId": "f13d0f36-23cd-48ab-8833-235be3e46a91",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N03 최대공약수와 최소공배수 함께 구하기",
+      "unitKey": "중1 / 공약수와 최대공약수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N03|s20261129|v1|단답형",
+      "problemId": "372e4d9a-8c5b-4145-9195-132a7e98c1f3",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N03 최대공약수와 최소공배수 함께 구하기",
+      "unitKey": "중1 / 공약수와 최대공약수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N03|s20261129|v1|객관식",
+      "problemId": "a8e96e51-f858-45b6-ac9f-1811fc33fe68",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N03 최대공약수와 최소공배수 함께 구하기",
+      "unitKey": "중1 / 공약수와 최대공약수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N03|s20261129|v2|단답형",
+      "problemId": "bad12f65-5e34-4723-a04e-93b148325224",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N03 최대공약수와 최소공배수 함께 구하기",
+      "unitKey": "중1 / 공약수와 최대공약수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N03|s20261129|v2|객관식",
+      "problemId": "8ec3fbaa-e39e-4c5d-bdcc-bb938b85d2d2",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N03 최대공약수와 최소공배수 함께 구하기",
+      "unitKey": "중1 / 공약수와 최대공약수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N04|s20261129|v0|객관식",
+      "problemId": "895619ef-1e36-4a5a-9178-298517023964",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N04 후보에서 공약수 고르기",
+      "unitKey": "중1 / 공약수와 최대공약수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N04|s20261129|v1|객관식",
+      "problemId": "e267f1a1-93a7-4baa-9238-c17c2b668e8e",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N04 후보에서 공약수 고르기",
+      "unitKey": "중1 / 공약수와 최대공약수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N04|s20261129|v2|객관식",
+      "problemId": "710cfd18-decd-42d9-87cf-a1eecf62337c",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N04 후보에서 공약수 고르기",
+      "unitKey": "중1 / 공약수와 최대공약수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N07|s20261129|v0|객관식",
+      "problemId": "ea0a630b-a1c5-48cb-b12b-b1e9fe462155",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N07 서로소의 선택과 구간 개수",
+      "unitKey": "중1 / 공약수와 최대공약수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N07|s20261129|v1|객관식",
+      "problemId": "7c7b00bf-7915-4672-9529-e660a2de6d60",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N07 서로소의 선택과 구간 개수",
+      "unitKey": "중1 / 공약수와 최대공약수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N07|s20261129|v2|객관식",
+      "problemId": "ea8b2a59-84df-4ed2-a7fa-a6e9bb6adb73",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N07 서로소의 선택과 구간 개수",
+      "unitKey": "중1 / 공약수와 최대공약수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N08|s20261129|v0|단답형",
+      "problemId": "55f906f5-8e89-4d18-92a6-0923c69e3db2",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N08 공약수의 나열과 조건별 개수",
+      "unitKey": "중1 / 공약수와 최대공약수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N08|s20261129|v0|객관식",
+      "problemId": "6d19d8cc-93a8-482e-a832-10ff48009820",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N08 공약수의 나열과 조건별 개수",
+      "unitKey": "중1 / 공약수와 최대공약수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N08|s20261129|v1|단답형",
+      "problemId": "dd64e44f-d276-4dc0-bf96-fe026af73852",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N08 공약수의 나열과 조건별 개수",
+      "unitKey": "중1 / 공약수와 최대공약수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N08|s20261129|v1|객관식",
+      "problemId": "364a8611-08f1-4a8e-8755-ae187208f426",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N08 공약수의 나열과 조건별 개수",
+      "unitKey": "중1 / 공약수와 최대공약수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N08|s20261129|v2|단답형",
+      "problemId": "59db2183-a617-4ffe-b93a-ff19d1a5b444",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N08 공약수의 나열과 조건별 개수",
+      "unitKey": "중1 / 공약수와 최대공약수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N08|s20261129|v2|객관식",
+      "problemId": "be3d3563-74aa-4d8f-9178-ae16cde4beb0",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N08 공약수의 나열과 조건별 개수",
+      "unitKey": "중1 / 공약수와 최대공약수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N02|s20261129|v0|단답형",
+      "problemId": "8566da9d-412d-4969-b2c2-8bf441e8c0c4",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N02 최소공배수와 범위 공배수",
+      "unitKey": "중1 / 공배수와 최소공배수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N02|s20261129|v0|객관식",
+      "problemId": "5d7e72e0-479a-4f88-8334-877234b7fbe9",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N02 최소공배수와 범위 공배수",
+      "unitKey": "중1 / 공배수와 최소공배수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N02|s20261129|v1|단답형",
+      "problemId": "e660e6eb-271d-4b59-9fe3-b6020b180f98",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N02 최소공배수와 범위 공배수",
+      "unitKey": "중1 / 공배수와 최소공배수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N02|s20261129|v1|객관식",
+      "problemId": "a5cef44f-0925-4aee-b22e-54dd03eda23a",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N02 최소공배수와 범위 공배수",
+      "unitKey": "중1 / 공배수와 최소공배수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N02|s20261129|v2|단답형",
+      "problemId": "ba189d0d-5a07-41a5-b22e-ad0bd87fec34",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N02 최소공배수와 범위 공배수",
+      "unitKey": "중1 / 공배수와 최소공배수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N02|s20261129|v2|객관식",
+      "problemId": "8128af1d-911f-4d36-9bcc-cd4ffbe7e6fe",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N02 최소공배수와 범위 공배수",
+      "unitKey": "중1 / 공배수와 최소공배수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F05|s20261129|v0|단답형",
+      "problemId": "7cd5e76a-ac30-4946-9cdd-742b375a999d",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F05 최대공약수·최소공배수의 지수 조건",
+      "unitKey": "중1 / 공배수와 최소공배수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F05|s20261129|v0|객관식",
+      "problemId": "2dede47d-6c89-4ed0-b28d-0e6b94d51091",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F05 최대공약수·최소공배수의 지수 조건",
+      "unitKey": "중1 / 공배수와 최소공배수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F05|s20261129|v1|단답형",
+      "problemId": "38245c54-2005-48c1-90dc-5dfb1f4e8067",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F05 최대공약수·최소공배수의 지수 조건",
+      "unitKey": "중1 / 공배수와 최소공배수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F05|s20261129|v1|객관식",
+      "problemId": "6d4364a2-86e0-42be-b9ba-1b9b754a7d31",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F05 최대공약수·최소공배수의 지수 조건",
+      "unitKey": "중1 / 공배수와 최소공배수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F05|s20261129|v2|단답형",
+      "problemId": "3d5cf683-6b63-4cc3-84d8-2d56d128fb98",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F05 최대공약수·최소공배수의 지수 조건",
+      "unitKey": "중1 / 공배수와 최소공배수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F05|s20261129|v2|객관식",
+      "problemId": "292e3214-5427-49bc-86e7-9aee8a9c4864",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F05 최대공약수·최소공배수의 지수 조건",
+      "unitKey": "중1 / 공배수와 최소공배수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N05|s20261129|v0|단답형",
+      "problemId": "94936539-f481-4e9d-a9a8-b3ba31b0c31b",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N05 여러 곱을 거듭제곱으로 나타내기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N05|s20261129|v0|객관식",
+      "problemId": "c4de29d8-042b-4a2e-8a39-2ca28750a3df",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N05 여러 곱을 거듭제곱으로 나타내기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N05|s20261129|v1|단답형",
+      "problemId": "a76e8926-6424-459a-b432-8897ec50bda6",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N05 여러 곱을 거듭제곱으로 나타내기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N05|s20261129|v1|객관식",
+      "problemId": "3f5f60dd-34ba-4b6b-a5fb-ef08056f8ec1",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N05 여러 곱을 거듭제곱으로 나타내기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N05|s20261129|v2|단답형",
+      "problemId": "def9f3b5-b549-4ae1-ae67-e438af9d01be",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N05 여러 곱을 거듭제곱으로 나타내기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N05|s20261129|v2|객관식",
+      "problemId": "e2370e3f-bff1-49d8-b254-a4eb3faaffe2",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N05 여러 곱을 거듭제곱으로 나타내기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N06|s20261129|v0|객관식",
+      "problemId": "3f4dd75e-d907-47b3-93a7-7fd55dd47afd",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N06 소수와 합성수의 선택과 개수",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N06|s20261129|v1|단답형",
+      "problemId": "633c9401-3af2-49e6-a23e-ea76c6137a2a",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N06 소수와 합성수의 선택과 개수",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N06|s20261129|v1|객관식",
+      "problemId": "c5620121-ef2e-4747-8724-9beb9e3c2944",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N06 소수와 합성수의 선택과 개수",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N06|s20261129|v2|객관식",
+      "problemId": "c4e0489e-f4d9-4c2d-ada8-134fb63a3a75",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N06 소수와 합성수의 선택과 개수",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F02|s20261129|v0|단답형",
+      "problemId": "667b5ec8-b33f-42a4-8964-5d4df6242099",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F02 지정한 밑으로 거듭제곱 나타내기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F02|s20261129|v0|객관식",
+      "problemId": "ff7fc3c6-5173-445b-be60-9230d02acf33",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F02 지정한 밑으로 거듭제곱 나타내기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F02|s20261129|v1|단답형",
+      "problemId": "e064ec21-3202-4ced-aab8-fc135ac2a297",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F02 지정한 밑으로 거듭제곱 나타내기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F02|s20261129|v1|객관식",
+      "problemId": "a669782d-54f5-454b-8db9-57e3578c7411",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F02 지정한 밑으로 거듭제곱 나타내기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F02|s20261129|v2|단답형",
+      "problemId": "fd7e880e-c08e-4fcb-81c8-9169cb061465",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F02 지정한 밑으로 거듭제곱 나타내기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F02|s20261129|v2|객관식",
+      "problemId": "067ebe29-c635-4dd9-a57c-61a670a3bcca",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F02 지정한 밑으로 거듭제곱 나타내기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F06|s20261129|v0|단답형",
+      "problemId": "a15d9314-67f2-44a1-87bd-43d9512e2359",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F06 기준 수 양쪽의 소수·합성수",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F06|s20261129|v0|객관식",
+      "problemId": "6bf9462d-df44-4183-a2d4-d6616897aa7c",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F06 기준 수 양쪽의 소수·합성수",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F06|s20261129|v1|단답형",
+      "problemId": "ab500f48-da6a-427a-a72a-d40b075f3f26",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F06 기준 수 양쪽의 소수·합성수",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F06|s20261129|v1|객관식",
+      "problemId": "91182257-b4f0-431a-84b9-6bbf9e623414",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F06 기준 수 양쪽의 소수·합성수",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F06|s20261129|v2|단답형",
+      "problemId": "14144f6a-bb6b-4b89-b63d-bd0508d6677b",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F06 기준 수 양쪽의 소수·합성수",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F06|s20261129|v2|객관식",
+      "problemId": "e8fdfae4-4b5d-44ea-8025-4b0ab8e950a6",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F06 기준 수 양쪽의 소수·합성수",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N09|s20261129|v0|객관식",
+      "problemId": "d537f107-4a6f-4549-b008-65e86507b87c",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N09 후보에서 약수 고르기",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N09|s20261129|v1|객관식",
+      "problemId": "94ef552f-03b6-4c00-a390-e1fdb8e2d3ba",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N09 후보에서 약수 고르기",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|N09|s20261129|v2|객관식",
+      "problemId": "0a7feaab-2ce9-498c-bf2b-c6e1ac5d708e",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|N09 후보에서 약수 고르기",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F01|s20261129|v0|단답형",
+      "problemId": "6304eab5-e462-48da-97cd-62be976e87ac",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F01 여러 자연수의 소인수분해",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F01|s20261129|v0|객관식",
+      "problemId": "ed4a2adc-72d5-4d6e-a528-5bbe995ab0a4",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F01 여러 자연수의 소인수분해",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F01|s20261129|v1|단답형",
+      "problemId": "27376739-4c33-4022-a5de-415e563d3545",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F01 여러 자연수의 소인수분해",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F01|s20261129|v1|객관식",
+      "problemId": "a8533da1-3f93-4572-aaa8-04d1f68675bd",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F01 여러 자연수의 소인수분해",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F01|s20261129|v2|단답형",
+      "problemId": "48ae2eb7-f60b-4e7f-a690-1098bd1ab722",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F01 여러 자연수의 소인수분해",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F01|s20261129|v2|객관식",
+      "problemId": "bd5bb087-f813-4780-98a6-757c063e573d",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F01 여러 자연수의 소인수분해",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F03|s20261129|v0|단답형",
+      "problemId": "421d5765-9bde-4d60-adbb-81c56cfe91a7",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F03 소인수의 합·개수·지수의 합 비교",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F03|s20261129|v0|객관식",
+      "problemId": "24b3d5cf-10e5-45ae-b2ce-32e63fa4051e",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F03 소인수의 합·개수·지수의 합 비교",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F03|s20261129|v1|단답형",
+      "problemId": "8e3a7819-a028-4620-98f0-77f3c7d58366",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F03 소인수의 합·개수·지수의 합 비교",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F03|s20261129|v1|객관식",
+      "problemId": "e0c06fa1-e238-4535-9a08-3be2d64b3a0e",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F03 소인수의 합·개수·지수의 합 비교",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F03|s20261129|v2|단답형",
+      "problemId": "ee38439c-4740-406e-9867-d02fa450ec75",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F03 소인수의 합·개수·지수의 합 비교",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F03|s20261129|v2|객관식",
+      "problemId": "9c5b1ab1-2d75-46ca-85da-cff002ab080b",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F03 소인수의 합·개수·지수의 합 비교",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F04|s20261129|v0|단답형",
+      "problemId": "c674e7d0-e062-47b2-ab12-0ac16e8f504b",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F04 소인수 조건과 범위에서 자연수 찾기",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F04|s20261129|v0|객관식",
+      "problemId": "6654449b-38cf-490b-b5ad-8afd3331aa88",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F04 소인수 조건과 범위에서 자연수 찾기",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F04|s20261129|v1|단답형",
+      "problemId": "71b04c3f-f696-4b32-9cd3-294979f67be9",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F04 소인수 조건과 범위에서 자연수 찾기",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F04|s20261129|v1|객관식",
+      "problemId": "1afe1be1-6381-4233-a7d0-e10b88fabeab",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F04 소인수 조건과 범위에서 자연수 찾기",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F04|s20261129|v2|단답형",
+      "problemId": "955da015-5761-4b18-a87c-e5926c7513cd",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F04 소인수 조건과 범위에서 자연수 찾기",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F04|s20261129|v2|객관식",
+      "problemId": "b9ad9608-8f48-4e54-adc9-bbe10e061d0d",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F04 소인수 조건과 범위에서 자연수 찾기",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F07|s20261129|v0|단답형",
+      "problemId": "ed442a06-9a1e-4a34-a381-00bb1eff4c47",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F07 소인수 집합이 다른 수",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F07|s20261129|v0|객관식",
+      "problemId": "a086c450-4aea-4743-bd26-5630a6c312e0",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F07 소인수 집합이 다른 수",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F07|s20261129|v1|단답형",
+      "problemId": "1f9d20dd-cfbd-4f5c-8ac8-db01ae4191fa",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F07 소인수 집합이 다른 수",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F07|s20261129|v1|객관식",
+      "problemId": "8b4553b3-9faf-4ced-8f95-af2cf2a66e50",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F07 소인수 집합이 다른 수",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F07|s20261129|v2|단답형",
+      "problemId": "40f1e820-67fc-4e09-9a85-ba60856fb031",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F07 소인수 집합이 다른 수",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|F07|s20261129|v2|객관식",
+      "problemId": "6d5424d2-4860-4316-8cb4-b2142e7ef92b",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|F07 소인수 집합이 다른 수",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|O01|s20261129|v0|단답형",
+      "problemId": "be35052f-1d33-4e20-a9d9-0942238ef610",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|O01 유리수 목록의 분류와 선택",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|O01|s20261129|v0|객관식",
+      "problemId": "c9f42233-da52-42f8-a501-a6471cb920da",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|O01 유리수 목록의 분류와 선택",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|O01|s20261129|v1|단답형",
+      "problemId": "bb313d4c-c643-4afe-8209-3a360cca4f51",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|O01 유리수 목록의 분류와 선택",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|O01|s20261129|v1|객관식",
+      "problemId": "08c4449b-62fc-4142-9c5c-9da9388760b6",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|O01 유리수 목록의 분류와 선택",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|O01|s20261129|v2|단답형",
+      "problemId": "df172daf-3c03-43ba-9cbb-08bf8bcebfcd",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|O01 유리수 목록의 분류와 선택",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|O01|s20261129|v2|객관식",
+      "problemId": "b21ed412-1ee8-4f02-b3c9-eafa39bd94bd",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|O01 유리수 목록의 분류와 선택",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|O05|s20261129|v0|단답형",
+      "problemId": "9a023161-451c-4b38-825c-52f2acbeaaa3",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|O05 절댓값의 직접 계산과 수 찾기",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|O05|s20261129|v0|객관식",
+      "problemId": "dff13f89-bf09-498e-b875-c224da90dc55",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|O05 절댓값의 직접 계산과 수 찾기",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|O05|s20261129|v1|단답형",
+      "problemId": "3dacad00-2f3c-49ca-a45d-0f5bb22f325c",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|O05 절댓값의 직접 계산과 수 찾기",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|O05|s20261129|v1|객관식",
+      "problemId": "c1507658-d5e3-4c89-ad8c-d1267fc52e3c",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|O05 절댓값의 직접 계산과 수 찾기",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|O05|s20261129|v2|단답형",
+      "problemId": "831f635e-6c1d-40ea-bb26-aa4a9f4a6a58",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|O05 절댓값의 직접 계산과 수 찾기",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|O05|s20261129|v2|객관식",
+      "problemId": "bd917b01-c327-4031-9fd3-ebd5bb433048",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|O05 절댓값의 직접 계산과 수 찾기",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|O02|s20261129|v0|단답형",
+      "problemId": "a07cfeaa-eff1-4321-9e02-3a40c273b467",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|O02 유리수 범위의 부등호 표기",
+      "unitKey": "중1 / 수의 대소관계"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|O02|s20261129|v0|객관식",
+      "problemId": "f236c7cf-1a4e-466c-92c6-4df9c5c0abdb",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|O02 유리수 범위의 부등호 표기",
+      "unitKey": "중1 / 수의 대소관계"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|O02|s20261129|v1|단답형",
+      "problemId": "79584010-fa8f-4c12-aadf-ea4b295dd1bb",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|O02 유리수 범위의 부등호 표기",
+      "unitKey": "중1 / 수의 대소관계"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|O02|s20261129|v1|객관식",
+      "problemId": "93b2b2bc-0dd3-42d1-9487-ce9542b136bb",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|O02 유리수 범위의 부등호 표기",
+      "unitKey": "중1 / 수의 대소관계"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|O02|s20261129|v2|단답형",
+      "problemId": "29567c7b-492c-4758-a40c-cfc89d25aa22",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|O02 유리수 범위의 부등호 표기",
+      "unitKey": "중1 / 수의 대소관계"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|O02|s20261129|v2|객관식",
+      "problemId": "1359b96d-cbc2-4b55-b829-6f84b557a864",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|O02 유리수 범위의 부등호 표기",
+      "unitKey": "중1 / 수의 대소관계"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|O03|s20261129|v0|단답형",
+      "problemId": "15fb3cd4-b23f-49ed-8445-d055f5efb343",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|O03 유리수 목록의 정렬과 최대·최소",
+      "unitKey": "중1 / 수의 대소관계"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|O03|s20261129|v0|객관식",
+      "problemId": "7b7d5613-9d2a-4842-9549-8c81ddb0698a",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|O03 유리수 목록의 정렬과 최대·최소",
+      "unitKey": "중1 / 수의 대소관계"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|O03|s20261129|v1|단답형",
+      "problemId": "44359228-87b9-4818-b994-c08e1ea9ef8c",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|O03 유리수 목록의 정렬과 최대·최소",
+      "unitKey": "중1 / 수의 대소관계"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|O03|s20261129|v1|객관식",
+      "problemId": "ad52f50d-0556-4295-8506-5b3b07d825fd",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|O03 유리수 목록의 정렬과 최대·최소",
+      "unitKey": "중1 / 수의 대소관계"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|O03|s20261129|v2|단답형",
+      "problemId": "368e0eb2-689c-455d-a192-d17f16285ae5",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|O03 유리수 목록의 정렬과 최대·최소",
+      "unitKey": "중1 / 수의 대소관계"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|O03|s20261129|v2|객관식",
+      "problemId": "6707c18c-dcc1-4232-891a-e043a849eca2",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|O03 유리수 목록의 정렬과 최대·최소",
+      "unitKey": "중1 / 수의 대소관계"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|O04|s20261129|v0|단답형",
+      "problemId": "666e51f3-0c60-45db-a1a9-91f0915f2f80",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|O04 유리수 경계의 정수·절댓값 구간",
+      "unitKey": "중1 / 수의 대소관계"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|O04|s20261129|v0|객관식",
+      "problemId": "9bf3baaf-e255-472c-b26c-d3165bfcb725",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|O04 유리수 경계의 정수·절댓값 구간",
+      "unitKey": "중1 / 수의 대소관계"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|O04|s20261129|v1|단답형",
+      "problemId": "5820b83e-4b0c-44e5-be69-63ccae13e7f2",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|O04 유리수 경계의 정수·절댓값 구간",
+      "unitKey": "중1 / 수의 대소관계"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|O04|s20261129|v1|객관식",
+      "problemId": "1f2a2417-1af9-460f-b907-61564748e789",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|O04 유리수 경계의 정수·절댓값 구간",
+      "unitKey": "중1 / 수의 대소관계"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|O04|s20261129|v2|단답형",
+      "problemId": "611aefb8-e8f2-4048-a359-f33a11b2dd08",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|O04 유리수 경계의 정수·절댓값 구간",
+      "unitKey": "중1 / 수의 대소관계"
+    },
+    {
+      "externalId": "engine-mid:textbook-20261125|교과서 수와 연산|O04|s20261129|v2|객관식",
+      "problemId": "e75c2ec8-6ae2-4541-9fe2-378b75ffc1e3",
+      "origin": "중등 textbook-20261125|교과서 수와 연산|O04 유리수 경계의 정수·절댓값 구간",
+      "unitKey": "중1 / 수의 대소관계"
+    }
+  ]
+}

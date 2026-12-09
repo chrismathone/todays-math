@@ -51,6 +51,7 @@ import {
   textbookAssignmentSchema,
   textbookBindingWriteSchema,
   textbookBookListSchema,
+  textbookPublishingBooksSchema,
   textbookBookSummarySchema,
   textbookCaptureItemsSchema,
   textbookCaptureResultSchema,
@@ -60,6 +61,7 @@ import {
   textbookCreateBookSchema,
   textbookCreateEditionSchema,
   textbookEditionDetailSchema,
+  textbookEditionPdfDetailSchema,
   textbookExportResponseSchema,
   textbookImportResultSchema,
   textbookImportSchema,
@@ -116,6 +118,8 @@ import {
   textbookUploadCompleteResultSchema,
   textbookUploadCompleteSchema,
   textbookVideoListSchema,
+  textbookSolutionsPreviewSchema,
+  type TextbookSolutionsPreview,
 } from "@/contracts/textbookServer.contract";
 
 const BASE = "/api/textbook";
@@ -137,6 +141,8 @@ export class TextbookRequestError extends Error {
   readonly serverRevision: number | null;
   readonly serverSection: SectionDetail | null;
   readonly issues: StudioIssue[];
+  /** 예약 409 — 이 판본에 살아 있는 다른 발행 요청의 번호(화면은 그 요청을 이어 쓴다) */
+  readonly openRequestId: string | null;
 
   constructor(
     message: string,
@@ -145,6 +151,7 @@ export class TextbookRequestError extends Error {
       serverRevision?: number | null;
       serverSection?: SectionDetail | null;
       issues?: StudioIssue[];
+      openRequestId?: string | null;
     },
   ) {
     super(message);
@@ -153,6 +160,7 @@ export class TextbookRequestError extends Error {
     this.serverRevision = extras?.serverRevision ?? null;
     this.serverSection = extras?.serverSection ?? null;
     this.issues = extras?.issues ?? [];
+    this.openRequestId = extras?.openRequestId ?? null;
   }
 }
 
@@ -209,6 +217,8 @@ export type PreviewMaterial = {
 
 export interface TextbookStudioApi {
   listBooks(): Promise<BookSummary[]>;
+  /** 초안뿐인 교재 지우기 — 주인만(2026-12-09) */
+  deleteBook(bookId: string): Promise<void>;
   createBook(input: {
     title: string;
     volumeCode: string;
@@ -310,6 +320,11 @@ export interface TextbookStudioApi {
   listOwnedTests(classId: string, studentId?: string): Promise<NamedChoice[]>;
   listUnitProblems(unitId: string): Promise<NamedChoice[]>;
   readPreviewMaterial(editionId: string): Promise<PreviewMaterial>;
+  readSolutionsPreview?(
+    editionId: string,
+    revision: number,
+    signal: AbortSignal,
+  ): Promise<TextbookSolutionsPreview>;
   saveConcept(input: {
     editionId: string;
     conceptKey: string;
@@ -398,10 +413,14 @@ export interface TextbookStudioApi {
     editionId: string,
     requestId: string,
     expectedRevision: number,
+    /** 예약 직전 /publish/open 에서 본 열린 요청(없으면 null) — 서버가 다른 살아 있는 요청을 끊지 않고 409 로 알린다 */
+    seenOpenRequestId?: string | null,
   ): Promise<PublishJob>;
   stepPublish(editionId: string, requestId: string): Promise<PublishJob>;
   finalize(editionId: string, requestId: string): Promise<PublishJob>;
   readJob(editionId: string, jobId: string): Promise<PublishJob>;
+  /** 이 판본에 열려 있는 내 발행 작업 — 없으면 null(«이어서 만들기»가 새로 예약하지 않고 이어 쓴다) */
+  readOpenJob(editionId: string): Promise<PublishJob | null>;
   readExport(editionId: string): Promise<{ href: string; label: string }>;
   importPackage(input: {
     mode: ImportMode;
@@ -516,13 +535,25 @@ function linesOf(value: string): string[] {
     .filter((line) => line.length > 0);
 }
 
-function toBook(row: TextbookBookSummary): BookSummary {
+function toBook(row: TextbookBookSummary, publishing = false): BookSummary {
   return {
     bookId: row.id,
     title: row.title,
     shared: row.visibility === "branch",
     archived: row.archivedAt !== null,
-    activeEditionId: row.draftEditionId,
+    // 초안이 먼저 — 발행만 있는 교재는 발행본(잠긴 읽기 화면)으로 연다
+    activeEditionId: row.draftEditionId ?? row.latestPublishedEditionId,
+    status: row.draftEditionId
+      ? publishing
+        ? "publishing"
+        : "draft"
+      : row.latestPublishedEditionId
+        ? "published"
+        : undefined,
+    overview: row.overview ?? null,
+    createdAt: row.createdAt,
+    ownerName: row.ownerName,
+    isOwner: row.isOwner,
   };
 }
 
@@ -1058,10 +1089,15 @@ function errorMessage(body: unknown, status: number): TextbookRequestError {
     const parsed = z.array(textbookIssueSchema).safeParse(details.issues);
     if (parsed.success) issues = studioIssues(parsed.data);
   }
+  const openRequestId =
+    details && typeof details.openRequestId === "string"
+      ? details.openRequestId
+      : null;
   return new TextbookRequestError(message, status, {
     serverRevision,
     serverSection,
     issues,
+    openRequestId,
   });
 }
 
@@ -1152,10 +1188,25 @@ export function createTextbookApi(
 ): TextbookStudioApi {
   return {
     async listBooks() {
-      const body = await request(fetchImpl, `${BASE}/books`);
+      // 조판 중은 교재 행과 따로 읽는다 — 행에 칸을 더하면 옛 탭이 목록 전체를 거절한다(codex 재검토 2).
+      // 상태 표시일 뿐이라 이 읽기가 실패해도 목록은 보인다(«초안»으로).
+      const [body, publishing] = await Promise.all([
+        request(fetchImpl, `${BASE}/books`),
+        request(fetchImpl, `${BASE}/books/publishing`)
+          .then((raw) => {
+            const parsed = z
+              .strictObject({ data: textbookPublishingBooksSchema })
+              .safeParse(raw);
+            return new Set(parsed.success ? parsed.data.data.bookIds : []);
+          })
+          .catch(() => new Set<string>()),
+      ]);
       const parsed = textbookBookListSchema.safeParse(body);
       if (!parsed.success) fail(LOAD_ERROR);
-      return parsed.data.data.map(toBook);
+      return parsed.data.data.map((row) => toBook(row, publishing.has(row.id)));
+    },
+    async deleteBook(bookId) {
+      await request(fetchImpl, `${BASE}/books/${bookId}`, { method: "DELETE" });
     },
     async createBook(input) {
       const bookId = input.bookId ?? crypto.randomUUID();
@@ -1193,12 +1244,12 @@ export function createTextbookApi(
       );
     },
     async openEdition(editionId) {
-      return toEdition(
-        parseData(
-          textbookEditionDetailSchema,
-          await request(fetchImpl, `${BASE}/editions/${editionId}`),
-        ),
+      const detail = parseData(
+        textbookEditionPdfDetailSchema,
+        await request(fetchImpl, `${BASE}/editions/${editionId}?pdfKinds=1`),
       );
+      const { pdfKinds, ...structure } = detail;
+      return { ...toEdition(structure), pdfKinds };
     },
     async createEdition(bookId, sourceEditionId, requestId) {
       const payload = parseRequest(textbookCreateEditionSchema, {
@@ -1488,6 +1539,16 @@ export function createTextbookApi(
       );
       return rows.map((row) => ({ id: row.id, label: row.problemCode }));
     },
+    async readSolutionsPreview(editionId, revision, signal) {
+      return parseData(
+        textbookSolutionsPreviewSchema,
+        await request(
+          fetchImpl,
+          `${BASE}/editions/${editionId}/solutions-preview?revision=${revision}`,
+          { signal },
+        ),
+      );
+    },
     async readPreviewMaterial(editionId) {
       const parsed = parseWhole(
         textbookExportResponseSchema,
@@ -1733,10 +1794,11 @@ export function createTextbookApi(
       const issues = studioIssues(result.issues);
       return result.canPublish ? { ok: true, issues } : { ok: false, issues };
     },
-    async reserve(editionId, requestId, expectedRevision) {
+    async reserve(editionId, requestId, expectedRevision, seenOpenRequestId) {
       const payload = parseRequest(textbookPublishReserveSchema, {
         requestId,
         expectedRevision,
+        ...(seenOpenRequestId === undefined ? {} : { seenOpenRequestId }),
       });
       return toJob(
         parseData(
@@ -1785,6 +1847,13 @@ export function createTextbookApi(
           ),
         ),
       );
+    },
+    async readOpenJob(editionId) {
+      const job = parseData(
+        textbookPublishJobSchema.nullable(),
+        await request(fetchImpl, `${BASE}/editions/${editionId}/publish/open`),
+      );
+      return job ? toJob(job) : null;
     },
     async readExport(editionId) {
       const body = await request(
@@ -1859,7 +1928,7 @@ export function createTextbookApi(
       );
       if (!listed.success) fail(LOAD_ERROR);
       const book = listed.data.data
-        .map(toBook)
+        .map((row) => toBook(row))
         .find((item) => item.bookId === imported.bookId);
       if (!book) fail(LOAD_ERROR);
       return { mode: "copy", book, issues };

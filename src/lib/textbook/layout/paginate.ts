@@ -555,6 +555,7 @@ export function paginateTextbookSections(
       // Dialogue turns and recall rows use the reference's compact vertical rhythm.
       // Exercise and prose rows keep their measured four-millimetre spacing.
       const sourceKind = row[0].block.semantic?.source?.kind;
+      const formatKind = row[0].block.semantic?.node?.kind;
       const followingSourceBlock =
         section.blocks[section.blocks.indexOf(row[row.length - 1].block) + 1];
       const afterScriptCheckGrid =
@@ -614,13 +615,15 @@ export function paginateTextbookSections(
                   block.semantic?.node?.kind === "board",
               )
             ? (row[0].block.dialogueGapMm ?? 0.85)
-            : row[0].block.kind === "heading" && recovered
-              ? sourceKind === "drill"
-                ? 2
-                : row[0].block.editorialStage === "opening"
-                  ? 3.5
-                  : 4
-              : A4.gapMm);
+            : formatKind === "lecture" || formatKind === "conceptBook"
+              ? 2
+              : row[0].block.kind === "heading" && recovered
+                ? sourceKind === "drill"
+                  ? 2
+                  : row[0].block.editorialStage === "opening"
+                    ? 3.5
+                    : 4
+                : A4.gapMm);
       cursor += height + gap;
       kept =
         row.length === 1 && row[0].block.keepWithNext

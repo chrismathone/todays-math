@@ -15,7 +15,7 @@ import type {
 } from "@/contracts/textbookExchange.contract";
 import type { TextbookIssue } from "@/contracts/textbookPrimitives.contract";
 
-export type PublishVariant = "student" | "answers";
+export type PublishVariant = "student" | "answers" | "teacher";
 
 /** 판본의 색인에 있는 자산만 읽어 준다 — 없는 id 면 던진다 */
 export type ReadEditionAsset = (assetId: string) => Promise<Uint8Array>;
@@ -69,13 +69,18 @@ export interface TextbookRenderer {
     variant: PublishVariant;
     /**
      * 같은 구획 묶음의 검증한 학생용 `carry`는 원문 쪽 참조만 제공한다.
-     * 해설판은 실제 정답·해설 분량으로 독립 조판하고 자체 QR 위치를 검증한다.
+     * 기존 답지는 독립 조판하고, 교사용은 학생용과 같은 위치인지 검증한다.
      * 서버가 걸음 줄에서 읽어 준다 — 요청 본문에서 오지 않는다.
      */
     studentCarry?: unknown;
     /** All first-pass carries and this chunk's first-pass carry, server-owned only. */
     referenceCarries?: unknown[];
     reservedCarry?: unknown;
+  }): Promise<RenderedChunk>;
+  renderSolutions?(input: {
+    exchange: TextbookExchange;
+    readAsset: ReadEditionAsset;
+    studentChunks: Array<{ sectionIndices: number[]; carry: unknown }>;
   }): Promise<RenderedChunk>;
   mergeChunks(
     chunks: Array<{ pdf: Uint8Array; pageCount: number; carry: unknown }>,
@@ -131,6 +136,8 @@ export type ConceptFreezer = (concept: TextbookConcept) => TextbookConcept;
 
 export interface PublishDeps {
   renderer: TextbookRenderer;
+  /** 새 예약에서만 읽는다. 이미 예약된 작업은 저장된 계약을 따른다. */
+  publicationContract?: 1 | 2;
   validate: PublishValidator;
   freezeConcept: ConceptFreezer;
   /** 없으면 교환 패키지 산출물을 만들지 않는다(내보내기가 그때그때 만든다) */

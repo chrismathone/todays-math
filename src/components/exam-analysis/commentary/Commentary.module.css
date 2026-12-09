@@ -1,0 +1,166 @@
+/*
+ * AI 시험 총평 띠의 덧붙임 — 띠 자체(면 · 머리 · 단추 · 토글 · 꺾쇠)는 BasicAnalysis.module.css 의 시안 H1 틀을 쓴다.
+ * 여기는 mathlab 에만 있던 자리(진행 로그 · 알림 줄 · 사전 게이트 · 템플릿 서랍 · 총평지 자리)를 오늘의수학 틀로 둔다:
+ * 흰 면 · 1px 선 · 상태색은 배경 옅게 · 그림자와 그라데이션 없음.
+ */
+.progress {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.log {
+  padding: 10px 12px;
+  border: 1px solid var(--learn-track);
+  border-radius: 8px;
+  background: var(--learn-bg);
+  font-size: 12px;
+}
+.logHead {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  color: var(--learn-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+.log ol {
+  display: grid;
+  gap: 2px;
+  max-height: 160px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.log li {
+  display: flex;
+  gap: 8px;
+  line-height: 1.6;
+}
+.log time {
+  flex-shrink: 0;
+  color: var(--learn-muted);
+  font-variant-numeric: tabular-nums;
+}
+.notice {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border: 1px solid var(--learn-track);
+  border-radius: 8px;
+  background: var(--learn-bg);
+  font-size: 13px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+.notice[data-tone="done"] {
+  background: var(--learn-done-bg);
+}
+.notice[data-tone="warning"] {
+  background: var(--learn-warning-bg);
+}
+.notice[data-tone="error"] {
+  background: var(--learn-danger-bg);
+}
+.reasons {
+  display: grid;
+  gap: 4px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--learn-track);
+  border-radius: 8px;
+  background: var(--learn-warning-bg);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.reasons strong {
+  font-size: 13px;
+}
+.reasons ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.reasons > span {
+  color: var(--learn-muted);
+}
+button.templateBtn[aria-pressed="true"] {
+  background: var(--learn-soft);
+  color: var(--learn-accent);
+}
+.dirtyDot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: var(--learn-warning);
+  vertical-align: middle;
+}
+/* 총평지 자리 — 모양은 v3-sheet.css 가 `.v3` 뿌리 아래에서만 정한다 */
+.sheet {
+  margin-top: 14px;
+  overflow-x: auto;
+}
+.upgrade {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 24px;
+  border: 1px solid var(--learn-track);
+  border-radius: 8px;
+  background: var(--learn-bg);
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
+  word-break: keep-all;
+}
+.upgrade strong {
+  font-size: 14px;
+}
+.upgrade > span {
+  max-width: 440px;
+  color: var(--learn-muted);
+}
+/* 템플릿 서랍 — 떠 있다(블로그 캡처가 fixed 요소를 거른다) */
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  width: 360px;
+  max-width: 100vw;
+  height: 100dvh;
+  border-left: 1px solid var(--learn-track);
+  background: var(--learn-surface);
+  color: var(--learn-ink);
+}
+.drawerHead {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--learn-track);
+}
+.drawerHead h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+.drawerHead p {
+  margin: 0;
+  color: var(--learn-muted);
+  font-size: 11px;
+}
+.drawerBody {
+  flex: 1;
+  min-height: 0;
+  padding: 16px;
+  overflow-y: auto;
+}
+.drawerFoot {
+  flex-shrink: 0;
+  padding: 0 16px 12px;
+}

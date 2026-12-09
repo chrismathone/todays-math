@@ -3,6 +3,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import UnifiedWorkspace from "@/components/unified/UnifiedWorkspace";
 import { createWorkspaceDraftStore } from "@/components/unified/draftStore";
+import { box, drag } from "../helpers/reorderPointer";
 
 const router = vi.hoisted(() => ({ replace: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
@@ -123,5 +124,30 @@ describe("순서 초기화", () => {
     expect(screen.getByText("문제를 원본 차례로 되돌렸습니다.")).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "되돌리기" }));
     expect(orderNames()).toEqual(["3쪽 1번", "1쪽 2번", "1쪽 5번"]);
+  });
+});
+
+describe("끌어 옮기기", () => {
+  it("↑ ↓ 와 같은 길로 옮긴다 — 목록 · 순서 초기화가 따라오고 «원본 차례» 알림은 없다", async () => {
+    seed();
+    render(<UnifiedWorkspace initialData={initialData} />);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "저장한 작업 불러오기" }),
+    );
+    await screen.findByText("저장한 시험지를 불러왔습니다.");
+    fireEvent.click(screen.getByRole("button", { name: /편집 이어가기/ }));
+    fireEvent.click(await screen.findByRole("tab", { name: /문제 순서/ }));
+    expect(orderNames()).toEqual(["3쪽 1번", "1쪽 2번", "1쪽 5번"]);
+    const rows = within(
+      screen.getByRole("tabpanel", { name: /문제 순서/ }),
+    ).getAllByRole("listitem");
+    // 목록 0~300 × 0~200, 행은 34px 마다 30px 높이 — 1번 행을 3번 행(68~98)의 아래쪽 반으로(손잡이 없이 행째)
+    box(rows[0].parentElement!, 0, 0, 300, 200);
+    rows.forEach((row, index) => box(row, 0, index * 34, 300, index * 34 + 30));
+    drag(within(rows[0]).getByText("3쪽 1번"), [10, 15], [10, 90]);
+    // 3쪽 1번을 맨 뒤로 — 원본 차례가 되어 «순서 초기화»가 흐려진다
+    expect(orderNames()).toEqual(["1쪽 2번", "1쪽 5번", "3쪽 1번"]);
+    expect(screen.getByRole("button", { name: "순서 초기화" })).toBeDisabled();
+    expect(screen.queryByText("문제를 원본 차례로 되돌렸습니다.")).toBeNull();
   });
 });

@@ -7,13 +7,25 @@ import {
   scanPhotoInputSchema,
   scanStartInputSchema,
   scanSubmissionViewSchema,
+  type ScanSubmissionView,
   type ScanCorrectionInput,
   type ScanOverrideInput,
   type ScanPhotoInput,
   type ScanStartInput,
 } from "@/contracts/conceptBlankScanApi.contract";
-import type { ScanSubmissionState } from "@/contracts/conceptBlankScan.contract";
-import { scanRegistrationSchema } from "@/contracts/conceptBlankScanPhoto.contract";
+import {
+  SCAN_PUBLISHED_STATES,
+  scanReadTagsOf,
+  type ScanSubmissionState,
+} from "@/contracts/conceptBlankScan.contract";
+import {
+  scanSheetSpotPagesSchema,
+  type ScanIssuedLayout,
+} from "@/contracts/conceptBlankScanIssued.contract";
+import {
+  SCAN_CORNERS_MISSING,
+  scanRegistrationSchema,
+} from "@/contracts/conceptBlankScanPhoto.contract";
 import { scanDatabaseError, type ScanDatabase, type ScanSql } from "./database";
 import {
   ScanAccessError,
@@ -24,6 +36,11 @@ import { inspectScanPhoto } from "./photo.server";
 import { prepareScanPhoto } from "./flatten.server";
 import type { ScanPhotoStorage } from "./storage.server";
 import { toStudentScanSnapshot } from "./snapshot";
+import {
+  scanGradeUnit,
+  scanManualReviewReason,
+  scanModelRowMissing,
+} from "./reviewCause";
 
 export type ScanSubmissionRow = {
   id: string;
@@ -41,7 +58,7 @@ export type ScanSubmissionRow = {
   job_kind: "read" | "grade" | null;
   job_started_at: Date | null;
   job_waiting: boolean;
-  job_actor: ScanIdentity | null;
+  job_actor: (ScanIdentity & { markup?: boolean }) | null;
   last_error: string | null;
   graded_at: Date | null;
 };
@@ -70,6 +87,8 @@ export type ScanReadRow = {
   slot_id: string;
   status: "read" | "blank" | "uncertain" | "unreadable";
   text: string;
+  /** 읽는 모델이 본 표지 — NULL 은 2026-12-07 표지 칸이 서기 전의 읽기 */
+  tags: unknown;
 };
 export type ScanCorrectionRow = {
   id: string;
@@ -92,11 +111,13 @@ export type ScanGradeRow = {
   sequence: number;
   created_at: Date;
   evidence: { readIds: string[]; correctionIds: string[] };
+  /** 자동 채점이 판정을 돌려주지 않음 — NULL 은 2026-12-07 칸이 서기 전의 판정 */
+  model_row_missing: boolean | null;
 };
 export const SCAN_UNUSED_PHOTO_DAYS = 7;
 export const SCAN_USED_PHOTO_DAYS = 30;
-export const scanPublished = (row: ScanSubmissionRow) =>
-  row.state === "graded" || row.state === "teacher-corrected";
+export const scanPublished = (row: Pick<ScanSubmissionRow, "state">) =>
+  SCAN_PUBLISHED_STATES.includes(row.state);
 export const scanPhotoAvailable = (photo: ScanPhotoRow, now = new Date()) =>
   !photo.deleted_at && !photo.delete_requested_at && photo.expires_at > now;
 export function assertScanRevision(row: ScanSubmissionRow, revision: number) {
@@ -171,23 +192,44 @@ export async function beginScanSubmission(
   return db
     .transaction(async (tx) => {
       await scanSubmissionAccess(actor, parsed.printedSheetId, studentId, tx);
-      const id = randomUUID();
-      await tx.query(
-        `INSERT INTO concept_blank_scan_submission (id,printed_sheet_id,student_id,captured_student_id,captured_teacher_id,request_id) VALUES($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::uuid,$6::uuid) ON CONFLICT(request_id) DO NOTHING`,
-        [
-          id,
+      const byRequest = () =>
+        tx.query<ScanSubmissionRow>(
+          `SELECT * FROM concept_blank_scan_submission WHERE request_id=$1::uuid`,
+          [parsed.requestId],
+        );
+      let [row] = await byRequest();
+      if (!row) {
+        // 시험지 하나 · 학생 하나에 제출은 하나 — 다시 찍으면 처음 제출을 연다(채점 뒤에도).
+        const existing = await existingScanSubmission(
+          tx,
           parsed.printedSheetId,
           studentId,
-          actor.kind === "student" ? actor.id : null,
-          actor.kind === "teacher" ? actor.id : null,
-          parsed.requestId,
-        ],
-      );
-      const [row] = await tx.query<ScanSubmissionRow>(
-        `SELECT * FROM concept_blank_scan_submission WHERE request_id=$1::uuid`,
-        [parsed.requestId],
-      );
+        );
+        if (existing) return { id: existing };
+        await tx.query(
+          `INSERT INTO concept_blank_scan_submission (id,printed_sheet_id,student_id,captured_student_id,captured_teacher_id,request_id) VALUES($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::uuid,$6::uuid) ON CONFLICT DO NOTHING`,
+          [
+            randomUUID(),
+            parsed.printedSheetId,
+            studentId,
+            actor.kind === "student" ? actor.id : null,
+            actor.kind === "teacher" ? actor.id : null,
+            parsed.requestId,
+          ],
+        );
+        [row] = await byRequest();
+        if (!row) {
+          // 같은 순간 다른 요청이 먼저 만들었다 — 그 제출을 연다.
+          const raced = await existingScanSubmission(
+            tx,
+            parsed.printedSheetId,
+            studentId,
+          );
+          if (raced) return { id: raced };
+        }
+      }
       if (
+        !row ||
         row.printed_sheet_id !== parsed.printedSheetId ||
         row.student_id !== studentId ||
         (actor.kind === "student"
@@ -201,6 +243,82 @@ export async function beginScanSubmission(
       return { id: row.id };
     })
     .catch(scanDatabaseError);
+}
+
+/** 이 시험지 · 이 학생의 제출(하나뿐이다 — DB 유일 색인 `cb_scan_sheet_student`). */
+export async function existingScanSubmission(
+  sql: ScanSql,
+  printedSheetId: string,
+  studentId: string,
+  except?: string,
+) {
+  const [row] = await sql.query<{ id: string }>(
+    `SELECT id FROM concept_blank_scan_submission WHERE printed_sheet_id=$1::uuid AND student_id=$2::uuid${except ? " AND id<>$3::uuid" : ""}`,
+    except ? [printedSheetId, studentId, except] : [printedSheetId, studentId],
+  );
+  return row?.id;
+}
+
+export const SCAN_ALREADY_SUBMITTED =
+  "이 학생은 이 시험지를 이미 제출했습니다. 기존 답안에서 확인해 주세요.";
+
+/**
+ * 문항 번호를 인쇄한 자리 — 발행 때 잰 것, 없으면(2026-12-04 20:09 전 발행) 곁 표에 다시 재어 적은 것.
+ * 둘 다 없으면 빈 목록 — 사진 위 ○·△·× 는 첫 답 칸 곁에 쓴다.
+ */
+async function questionSpots(
+  sql: ScanSql,
+  printedSheetId: string,
+  layout: ScanIssuedLayout,
+) {
+  const students = layout.pages.filter((page) => page.part === "student");
+  const measuredLater = students.some((page) => !page.questions?.length)
+    ? await sql
+        .query<{ pages: unknown }>(
+          `SELECT pages FROM concept_blank_printed_sheet_spot WHERE printed_sheet_id=$1::uuid`,
+          [printedSheetId],
+        )
+        .then(([row]) => (row ? scanSheetSpotPagesSchema.parse(row.pages) : []))
+    : [];
+  return students.flatMap((page) =>
+    (page.questions?.length
+      ? page.questions
+      : (measuredLater.find((p) => p.number === page.number)?.questions ?? [])
+    ).flatMap((q) =>
+      q.number
+        ? [{ page: page.number, questionId: q.questionId, ...q.number }]
+        : [],
+    ),
+  );
+}
+
+/** 값의 칸 몇을 뺀 얕은 복사 — 새 칸을 모르는 옛 화면의 응답을 지을 때 쓴다. */
+export const scanWithoutKeys = <T extends object, K extends keyof T>(
+  value: T,
+  keys: readonly K[],
+) =>
+  Object.fromEntries(
+    Object.entries(value).filter(
+      ([key]) => !(keys as readonly PropertyKey[]).includes(key),
+    ),
+  ) as Omit<T, K>;
+
+/**
+ * 새 칸(읽기 표지 · 판정 응답 없음 · 교사 확인 문항)을 묻지 않은 화면에는 그 전 꼴 그대로 — 그 전 판 화면의 계약은 모르는 칸을
+ * 거절해서 배포 전에 열어 둔 탭이 «새로고침» 오류로 막힌다(Codex 검토 · `SCAN_REVIEW_BASIS_HEADER`).
+ */
+export function scanViewForClient(
+  view: ScanSubmissionView,
+  basis: boolean,
+): ScanSubmissionView {
+  if (basis) return view;
+  return {
+    ...view,
+    readings: view.readings.map((read) => scanWithoutKeys(read, ["tags"])),
+    grades: view.grades.map((grade) =>
+      scanWithoutKeys(grade, ["modelRowMissing", "manualReview"]),
+    ),
+  };
 }
 
 export async function getScanSubmission(
@@ -218,6 +336,7 @@ export async function getScanSubmission(
         true,
       );
       const evidence = await scanEvidence(tx, id);
+      const spots = await questionSpots(tx, issue.id, issue.layout);
       const targets = new Map(
         issue.snapshot.pages.flatMap((page) =>
           page.targets.map((target) => [target.id, { page, target }] as const),
@@ -259,6 +378,7 @@ export async function getScanSubmission(
           : null,
         lastError: row.last_error,
         snapshot: toStudentScanSnapshot(issue.snapshot),
+        questionSpots: spots,
         photos: evidence.photos.map((p) => ({
           id: p.id,
           page: p.page_number,
@@ -275,6 +395,7 @@ export async function getScanSubmission(
           slotId: r.slot_id,
           status: r.status,
           text: r.text,
+          tags: r.tags == null ? null : scanReadTagsOf(r.tags),
         })),
         corrections: evidence.corrections.map((c) => ({
           id: c.id,
@@ -293,19 +414,7 @@ export async function getScanSubmission(
               if (!found)
                 throw new Error("저장된 판정 대상을 확인해야 합니다.");
               const { page, target } = found;
-              const slots = page.slots.filter((s) =>
-                target.slotIds.includes(s.id),
-              );
-              const unit =
-                page.form === "recall"
-                  ? "개념"
-                  : target.kind === "cloze"
-                    ? "빈칸"
-                    : slots.every((s) => s.kind === "figure-tag")
-                      ? "이름표"
-                      : slots.every((s) => s.kind === "figure-line")
-                        ? "설명 칸"
-                        : "문항";
+              const unit = scanGradeUnit(page, target);
               return {
                 id: g.id,
                 targetId: g.target_id,
@@ -317,6 +426,9 @@ export async function getScanSubmission(
                 reason: g.reason,
                 directlyEntered: g.directly_entered,
                 origin: g.origin,
+                modelRowMissing: scanModelRowMissing(g),
+                manualReview:
+                  scanManualReviewReason(page, target) !== undefined,
                 sequence: g.sequence,
                 at: g.created_at.toISOString(),
               };
@@ -347,12 +459,16 @@ export async function addScanPhoto(
     printedSheetId: initial.issue.id,
     pageCount: initial.issue.snapshot.pageCount,
     origin: deps.origin,
+    layout: initial.issue.layout,
   });
   const page = initial.issue.layout.pages.find(
     (p) => p.part === "student" && p.number === inspected.qr.page,
   )!;
   const prepared = await prepareScanPhoto(inspected, page);
   const registration = prepared.registration;
+  // 네 모서리 표식이 다 찍힌 사진만 받는다 — 아니면 다시 찍게 한다(원장님 2026-12-03).
+  if (registration.status !== "matched")
+    throw new ScanAccessError(SCAN_CORNERS_MISSING, 400);
   const photoId = randomUUID(),
     objectKey = `${initial.issue.userId}/${id}/${photoId}`;
   // Stage metadata BEFORE uploading, so a crashed/failed upload still has a deletion candidate.

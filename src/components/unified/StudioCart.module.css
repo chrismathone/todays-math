@@ -177,7 +177,7 @@
   color: #172b4d;
 }
 .icon:hover:not(:disabled) {
-  background: #edf2ff;
+  background: var(--learn-soft);
 }
 .text {
   height: 28px;
@@ -191,7 +191,7 @@
   white-space: nowrap;
 }
 .text:hover:not(:disabled) {
-  background: #edf2ff;
+  background: var(--learn-soft);
 }
 .foot {
   display: flex;

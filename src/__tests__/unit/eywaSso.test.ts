@@ -176,6 +176,9 @@ const linkedRow = (over: Partial<NonNullable<Row>> = {}): Row => ({
   deletedAt: null,
   suspendedAt: null,
   sessionVersion: 3,
+  isSuperAdmin: false,
+  isAdmin: false,
+  branchRole: "teacher",
   ...over,
 });
 
@@ -248,5 +251,61 @@ describe("authorize — eywa 사용자 id(sub)로 연결된 계정만 (D-139 ⑹
       authorizeEywaSso(sign(claims()), { ...d, secret: undefined }),
     ).resolves.toBeNull();
     expect(d.findLinkedUser).not.toHaveBeenCalled();
+  });
+});
+
+/**
+ * 동기화로 관리되는 지점(에이와 v2)에서는 1판 표를 원래 받지 않는다 — 강사는 동기화 계정으로 들어온다.
+ * 예외는 «보호 계정»(원장 · 지점 관리자 · 최고관리자) 하나다(원장님 2026-12-04 — 원장 계정은 동기화가
+ * «강사»로 덮어쓰므로 동기화 목록에 넣지 않는다). 그 계정은 관리자가 eywa 사용자 id 를 박아 둔 것만 들인다.
+ */
+describe("authorize — 동기화 지점의 보호 계정 고정 연결 (2026-12-04)", () => {
+  const managed = { managedTenants: [TENANT] };
+
+  it.each([
+    ["지점 원장", { branchRole: "owner" as const, isAdmin: true }],
+    ["지점 관리자", { branchRole: "manager" as const, isAdmin: true }],
+    ["최고관리자", { isSuperAdmin: true }],
+  ])("%s 로 연결된 sub → 들인다", async (_label, over) => {
+    const d = { ...deps(linkedRow(over)), ...managed };
+    await expect(authorizeEywaSso(sign(claims()), d)).resolves.toMatchObject({
+      id: DIRECTOR_ID,
+    });
+    expect(d.audit).toHaveBeenCalledTimes(1);
+  });
+
+  it("자동 동기화가 켜진 서버에서도 보호 계정이면 들인다", async () => {
+    const d = {
+      ...deps(linkedRow({ branchRole: "owner", isAdmin: true })),
+      automaticManaged: true,
+    };
+    await expect(authorizeEywaSso(sign(claims()), d)).resolves.not.toBeNull();
+  });
+
+  it("🔴 강사 계정은 연결돼 있어도 동기화 지점의 1판 표로는 못 들어온다", async () => {
+    const d = { ...deps(linkedRow()), ...managed };
+    await expect(authorizeEywaSso(sign(claims()), d)).resolves.toBeNull();
+    expect(d.audit).not.toHaveBeenCalled();
+  });
+
+  it("🔴 보호 계정이어도 정지 · 삭제 · 비밀번호 없음이면 못 들어온다", async () => {
+    for (const extra of [
+      { suspendedAt: NOW },
+      { deletedAt: NOW },
+      { passwordHash: null },
+    ]) {
+      const d = {
+        ...deps(linkedRow({ branchRole: "owner", isAdmin: true, ...extra })),
+        ...managed,
+      };
+      await expect(authorizeEywaSso(sign(claims()), d)).resolves.toBeNull();
+    }
+  });
+
+  it("🔴 verifyEywaSsoToken 은 그대로 동기화 지점의 표를 거절한다 — 연결 안내(자가 연결)는 열리지 않는다", () => {
+    expect(verify(sign(claims()), managed)).toStrictEqual({
+      ok: false,
+      reason: "tenant",
+    });
   });
 });

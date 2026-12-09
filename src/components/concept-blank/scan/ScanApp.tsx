@@ -17,28 +17,39 @@ import {
   scanDestination,
   type ScanDestination,
 } from "@/lib/concept-blank/scan/navigation";
-import { ScanNameCapture } from "./ScanNameCapture";
+import { ScanNameCapture, type ScanNameBridge } from "./ScanNameCapture";
+import { ScanCamera, type ScanShotResult } from "./ScanCamera";
+import { scanCameraAvailable, type ScanCameraOpener } from "./cameraFeed";
 import { ScanWrittenName } from "./ScanWrittenName";
 import { scanSource, type ScanSource } from "./api";
 import { encodeScanPhoto, SCAN_PHOTO_ACCEPT } from "./image";
-import { scanIsPublished } from "./view";
+import { SCAN_STATE_NAMES, scanIsPublished } from "./view";
 import { ScanPhotoPreview } from "./ScanPhoto";
 import { ScanResults } from "./ScanResults";
+import { SCAN_JOB_DETAIL, ScanProgress, scanJobLabel } from "./ScanProgress";
 import s from "./scan.module.css";
+import {
+  ScanCornerGuide,
+  ScanCornerRetry,
+  scanPhotoRefusal,
+} from "./ScanCornerGuide";
+import { SCAN_CORNERS_MISSING } from "@/contracts/conceptBlankScanPhoto.contract";
 
-const stateName = {
-  capturing: "촬영 중",
-  read: "답 읽는 중",
-  checking: "읽은 답 확인",
-  graded: "결과 공개",
-  "teacher-corrected": "교사 수정",
-};
+const stateName = SCAN_STATE_NAMES;
 export default function ScanApp({
   destination,
   source = scanSource,
+  liveCamera,
 }: {
   destination: ScanDestination;
   source?: ScanSource;
+  /** 시험용 — 화면 안 카메라를 쓸지와 가짜 영상 */
+  liveCamera?: {
+    available: boolean;
+    open?: ScanCameraOpener;
+    read?: Parameters<typeof ScanCamera>[0]["read"];
+    interval?: number;
+  };
 }) {
   const [issue, setIssue] = useState<ScanIssueView>();
   const [view, setView] = useState<ScanSubmissionView>();
@@ -48,6 +59,7 @@ export default function ScanApp({
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState<{ label: string; at: number }>();
   const [deleting, setDeleting] = useState(false);
   const [loadVersion, setLoadVersion] = useState(0);
   const [observedAt, setObservedAt] = useState(0);
@@ -55,12 +67,26 @@ export default function ScanApp({
   const pickerButton = useRef<HTMLButtonElement>(null);
   const deleteButton = useRef<HTMLButtonElement>(null);
   const camera = useRef<HTMLInputElement>(null);
+  const [cornerFile, setCornerFile] = useState<File>();
+  const [refused, setRefused] = useState<string>();
   const upload = useRef<HTMLInputElement>(null);
+  // 화면 안 카메라(원장님 2026-12-04) — 1쪽 이름 읽기 동안 찍은 2쪽 이후는 학생이 정해질 때까지 담아 둔다.
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [retakePage, setRetakePage] = useState<number>();
+  const nameBridge = useRef<ScanNameBridge | null>(null);
+  const held = useRef<{ file: File; page: number }[]>([]);
+  const [nameSent, setNameSent] = useState(false);
+  const latest = useRef<ScanSubmissionView>(undefined);
+  const uploads = useRef<Promise<unknown>>(Promise.resolve());
   const startKey = useRef<{ studentId?: string; requestId: string }>(undefined);
+  // 원장님 2026-12-04 «전혀 이어서 찍기가 되지 않고 첫화면부터» — 2쪽 이후의 QR 로 열었고
+  // 찍다 만 답안이 하나뿐이면 그 답안을 바로 연다. 여럿이면 펼친 «이전에 찍은 답안»에서 고른다.
+  const resume = useRef(!destination.submission && destination.page > 1);
   const acceptView = useCallback(
     (next: ScanSubmissionView) => {
       if (next.printedSheetId !== destination.p)
         throw new Error("이 지면에 제출한 답안이 아닙니다.");
+      latest.current = next;
       setView(next);
       setObservedAt(Date.now());
     },
@@ -76,10 +102,27 @@ export default function ScanApp({
         if (controller.signal.aborted) return;
         setIssue(next);
         if (next.role === "student") setStudent(next.students[0]);
-        if (destination.submission)
-          acceptView(
-            await source.get(destination.submission, controller.signal),
-          );
+        const capturing =
+          resume.current && next.role === "teacher"
+            ? next.submissions.filter((entry) => entry.state === "capturing")
+            : [];
+        const resumeId = capturing.length === 1 ? capturing[0].id : undefined;
+        resume.current = false;
+        const opening = destination.submission ?? resumeId;
+        if (opening) {
+          acceptView(await source.get(opening, controller.signal));
+          if (resumeId)
+            window.history.replaceState(
+              null,
+              "",
+              scanDestination({
+                p: destination.p,
+                page: destination.page,
+                part: destination.part,
+                submission: resumeId,
+              }),
+            );
+        }
       } catch (cause) {
         if (!controller.signal.aborted)
           setError(
@@ -91,6 +134,7 @@ export default function ScanApp({
   }, [
     destination.p,
     destination.page,
+    destination.part,
     destination.submission,
     source,
     acceptView,
@@ -169,16 +213,39 @@ export default function ScanApp({
         requestId: startKey.current.requestId,
       });
       await open(result.id);
+      // 학생은 «답안 촬영 시작» 뒤 바로 카메라를 연다.
+      if (cameraReady) setCameraOpen(true);
     });
   const photoInput = (file?: File) => {
     if (!file || !view) return;
+    setCornerFile(undefined);
+    setRefused(undefined);
     void run(async () => {
+      setProgress({ label: "사진을 올리는 중", at: Date.now() });
       try {
-        const encoded = await encodeScanPhoto(file);
-        const result = await source.photo(view.id, {
-          revision: view.revision,
-          imageDataUrl: encoded.dataUrl,
+        const encoded = await encodeScanPhoto(file).catch((cause: unknown) => {
+          setRefused(scanPhotoRefusal(cause));
+          throw cause;
         });
+        const result = await source
+          .photo(view.id, {
+            revision: view.revision,
+            imageDataUrl: encoded.dataUrl,
+          })
+          .catch((cause: unknown) => {
+            // 모서리를 못 맞춘 사진 — 오류 줄 대신 다시 찍기 창을 띄운다.
+            if (
+              cause instanceof Error &&
+              cause.message === SCAN_CORNERS_MISSING
+            ) {
+              setCornerFile(file);
+              return null;
+            }
+            // 그 밖의 거절 — 까닭을 찍는 사람 눈앞에(이유 줄은 찍기 단추 위로 밀려 안 보인다).
+            setRefused(scanPhotoRefusal(cause));
+            throw cause;
+          });
+        if (!result) return;
         setPage(result.page);
         setNotice(
           [
@@ -191,16 +258,93 @@ export default function ScanApp({
         );
       } finally {
         await refresh();
+        setProgress(undefined);
       }
     });
+  };
+  /** 카메라가 찍은 한 장을 올린다 — 거절은 카메라의 상태 카드로 돌려준다(오류 줄 · 창을 띄우지 않는다). */
+  const uploadShot = useCallback(
+    async (file: File): Promise<ScanShotResult> => {
+      const target = latest.current;
+      if (!target)
+        return { status: "refused", reason: "답안을 아직 열지 못했습니다." };
+      try {
+        const encoded = await encodeScanPhoto(file);
+        const saved = await source.photo(target.id, {
+          revision: target.revision,
+          imageDataUrl: encoded.dataUrl,
+        });
+        const next = await source.get(target.id);
+        latest.current = next;
+        acceptView(next);
+        setPage(saved.page);
+        return { status: "saved", page: saved.page };
+      } catch (cause) {
+        return { status: "refused", reason: scanPhotoRefusal(cause) };
+      }
+    },
+    [source, acceptView],
+  );
+  // 올리기는 한 줄로 — 담아 둔 쪽과 새로 찍은 쪽이 같은 판(revision)을 들고 겹치지 않게.
+  const serialUpload = useCallback(
+    (file: File) => {
+      const task = uploads.current.then(() => uploadShot(file));
+      uploads.current = task;
+      return task;
+    },
+    [uploadShot],
+  );
+  const cameraShot = async (
+    file: File,
+    shotPage: number,
+  ): Promise<ScanShotResult> => {
+    if (latest.current) return serialUpload(file);
+    if (shotPage === 1 && !nameSent && nameBridge.current) {
+      const result = await nameBridge.current.send(file);
+      if (result.status !== "refused") setNameSent(true);
+      return result;
+    }
+    held.current = [
+      ...held.current.filter((shot) => shot.page !== shotPage),
+      { file, page: shotPage },
+    ];
+    return { status: "held", page: shotPage };
+  };
+  // 이름으로 학생이 정해지면 담아 둔 쪽을 차례로 올린다.
+  const heldFor = view?.id;
+  useEffect(() => {
+    if (!heldFor || !held.current.length) return;
+    const shots = held.current;
+    held.current = [];
+    setProgress({ label: "담아 둔 사진을 올리는 중", at: Date.now() });
+    void Promise.all(
+      shots.map((shot) =>
+        serialUpload(shot.file).then((result) => {
+          if (result.status === "refused")
+            setRefused(`${shot.page}쪽: ${result.reason}`);
+        }),
+      ),
+    ).finally(() => setProgress(undefined));
+  }, [heldFor, cameraOpen, serialUpload]);
+  const cameraReady =
+    (liveCamera?.available ?? scanCameraAvailable()) &&
+    !!issue?.capture?.length;
+  const openCamera = (fallback: () => void) => {
+    if (cameraReady) setCameraOpen(true);
+    else fallback();
   };
   const job = (kind: "read" | "grade") =>
     run(async () => {
       if (!view) return;
+      setProgress({
+        label: kind === "read" ? "사진에서 답을 읽는 중" : "답을 채점하는 중",
+        at: Date.now(),
+      });
       try {
         await source.job(view.id, { revision: view.revision, kind });
       } finally {
         await refresh();
+        setProgress(undefined);
       }
     });
   // 1쪽짜리 지면처럼 읽기가 촬영 때 끝난 답안도 바로 채점한다(운영 작업 줄은 읽기 뒤 채점을 스스로 잇는다).
@@ -240,15 +384,75 @@ export default function ScanApp({
     : view?.state === "checking"
       ? "읽은 답 확인"
       : "답안 촬영";
+  const jobStarted = view?.job ? Date.parse(view.job.startedAt) : undefined;
   return (
     <main className={s.app}>
+      {cameraOpen && issue?.capture?.length ? (
+        <ScanCamera
+          pages={issue.capture}
+          sheetId={issue.id}
+          saved={[
+            ...new Set(
+              view?.photos.filter((p) => p.available).map((p) => p.page) ?? [],
+            ),
+          ]}
+          needsFirst={!view && !nameSent}
+          retakePage={retakePage}
+          onShot={cameraShot}
+          onClose={() => {
+            setCameraOpen(false);
+            setRetakePage(undefined);
+          }}
+          onPickFile={() => {
+            setCameraOpen(false);
+            if (view) upload.current?.click();
+            else nameBridge.current?.pickFile();
+          }}
+          onNative={() => {
+            setCameraOpen(false);
+            if (view) camera.current?.click();
+            else nameBridge.current?.nativeCamera();
+          }}
+          open={liveCamera?.open}
+          read={liveCamera?.read}
+          interval={liveCamera?.interval}
+        />
+      ) : null}
+      {cornerFile || refused ? (
+        <ScanCornerRetry
+          reason={cornerFile ? undefined : refused}
+          onRetake={() => {
+            setCornerFile(undefined);
+            setRefused(undefined);
+            openCamera(() => camera.current?.click());
+          }}
+          onCancel={() => {
+            setCornerFile(undefined);
+            setRefused(undefined);
+          }}
+        />
+      ) : null}
+      {view?.job && !canReclaim ? (
+        <ScanProgress
+          label={scanJobLabel(view.job)}
+          detail={SCAN_JOB_DETAIL}
+          startedAt={jobStarted}
+        />
+      ) : progress ? (
+        <ScanProgress label={progress.label} startedAt={progress.at} />
+      ) : null}
       <section
         className={`${s.surface} ${view?.role === "teacher" && published ? s.teacher : ""}`}
       >
         <header className={s.head}>
           <p>오늘의수학 · 개념 백지</p>
           <h1>{stage}</h1>
-          <p>{issue?.title ?? "발행 지면 확인"}</p>
+          {/* 기본 제목은 위 줄의 «개념 백지»와 같다 — 고유한 지면 제목만 보인다(Codex 협의 B3). */}
+          {!issue ? (
+            <p>발행 지면 확인</p>
+          ) : issue.title !== "개념 백지" ? (
+            <p>{issue.title}</p>
+          ) : null}
         </header>
         <div className={s.body}>
           {error ? (
@@ -285,6 +489,16 @@ export default function ScanApp({
                   issueId={issue.id}
                   source={source}
                   onLinked={open}
+                  onCamera={
+                    cameraReady
+                      ? () => {
+                          setNameSent(false);
+                          held.current = [];
+                          setCameraOpen(true);
+                        }
+                      : undefined
+                  }
+                  bridgeRef={nameBridge}
                 />
               ) : (
                 <>
@@ -295,10 +509,8 @@ export default function ScanApp({
                         : "학생 정보를 불러오고 있습니다."}
                     </p>
                   </div>
-                  <p className={s.notice}>
-                    채점하기 전의 답안을 찍어 주세요. QR과 네 모서리 표식이 모두
-                    나오게 한 쪽 전체를 찍습니다.
-                  </p>
+                  <p className={s.notice}>채점하기 전의 답안을 찍어 주세요.</p>
+                  <ScanCornerGuide />
                   <button
                     type="button"
                     className={s.primary}
@@ -310,7 +522,11 @@ export default function ScanApp({
                 </>
               )}
               {issue.submissions.length ? (
-                <details>
+                <details
+                  open={issue.submissions.some(
+                    (entry) => entry.state === "capturing",
+                  )}
+                >
                   <summary>이전에 찍은 답안</summary>
                   <ul className={s.checklist}>
                     {issue.submissions.map((entry) => (
@@ -328,7 +544,9 @@ export default function ScanApp({
                           disabled={busy}
                           onClick={() => void run(() => open(entry.id))}
                         >
-                          답안 열기
+                          {entry.state === "capturing"
+                            ? "이어 찍기"
+                            : "답안 열기"}
                         </button>
                       </li>
                     ))}
@@ -375,7 +593,7 @@ export default function ScanApp({
                     disabled={busy}
                     onClick={() => void run(refresh)}
                   >
-                    다시 확인
+                    새로 불러오기
                   </button>
                   {canReclaim ? (
                     <button
@@ -438,19 +656,28 @@ export default function ScanApp({
                     </div>
                   ) : (
                     <div className={s.camera}>
-                      <h2>{page}쪽 찍기</h2>
-                      <p>
-                        QR과 네 모서리 표식이 모두 나오게 한 쪽 전체를 찍습니다.
-                        기울어져도 반듯하게 펴서 저장합니다.
-                      </p>
+                      {/* 다 찍으면 주 행동은 아래 «답 읽기» 하나(Codex 협의 B5). */}
+                      <h2>
+                        {missing.length
+                          ? `${missing[0]}쪽 찍기`
+                          : "모든 쪽을 찍었습니다"}
+                      </h2>
+                      {missing.length ? (
+                        <>
+                          <ScanCornerGuide />
+                          <p>기울어져도 반듯하게 펴서 저장합니다.</p>
+                        </>
+                      ) : null}
                       <div className={s.actions}>
                         <button
-                          className={s.primary}
+                          className={missing.length ? s.primary : undefined}
                           type="button"
                           disabled={locked}
-                          onClick={() => camera.current?.click()}
+                          onClick={() =>
+                            openCamera(() => camera.current?.click())
+                          }
                         >
-                          사진 찍기
+                          {missing.length ? "사진 찍기" : "다시 찍기"}
                         </button>
                         <button
                           type="button"
@@ -526,7 +753,13 @@ export default function ScanApp({
                           disabled={locked}
                           onClick={() => {
                             setPage(p.number);
-                            upload.current?.click();
+                            if (missing.includes(p.number))
+                              upload.current?.click();
+                            else {
+                              // «N쪽 다시 찍기»는 카메라로 — 그 쪽은 바로 다시 찍을 수 있게 연다.
+                              setRetakePage(p.number);
+                              openCamera(() => camera.current?.click());
+                            }
                           }}
                         >
                           {missing.includes(p.number)
@@ -542,26 +775,29 @@ export default function ScanApp({
                       답을 읽습니다.
                     </p>
                   ) : null}
-                  {view.state !== "checking" ? (
-                    <button
-                      type="button"
-                      className={s.primary}
-                      disabled={locked || !!missing.length}
-                      onClick={() => void job("read")}
-                    >
-                      {view.lastError ? "다시 읽기" : "답 읽기"}
-                    </button>
-                  ) : null}
                 </>
               )}
+              {/* 원장님 2026-12-04 — 폰에서 «답 읽기 · 다른 답안 보기 · 새로 불러오기»를 한 줄에. */}
               <div className={s.actions}>
+                {!published && view.state !== "checking" ? (
+                  <button
+                    type="button"
+                    className={s.primary}
+                    disabled={locked || !!missing.length}
+                    onClick={() => void job("read")}
+                  >
+                    {view.lastError ? "다시 읽기" : "답 읽기"}
+                  </button>
+                ) : null}
                 <button
                   type="button"
                   disabled={busy}
                   onClick={() =>
                     window.location.assign(
+                      // 1쪽으로 — 2쪽 QR 로 연 화면이 같은 답안을 다시 열지 않게(resume).
                       scanDestination({
                         ...destination,
+                        page: 1,
                         submission: undefined,
                       }),
                     )
@@ -715,7 +951,7 @@ function StudentPicker({
             </span>
             <button
               type="button"
-              aria-label={`${student.name} 고르기`}
+              aria-label={`${student.name} · ${student.className} 고르기`}
               onClick={() => choose(student)}
             >
               고르기

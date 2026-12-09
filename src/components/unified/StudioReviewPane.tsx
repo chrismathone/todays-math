@@ -7,7 +7,9 @@ import { SolutionText } from "@/components/math/MathText";
 import { fractionViewFor } from "./fractionDisplay";
 import {
   STUDIO_QUESTION_TYPES,
+  studioCropNumber,
   studioFigureLabel,
+  studioFigureOwner,
   visibleStudioWarnings,
   type StudioCrop,
   type StudioFigure,
@@ -27,14 +29,25 @@ import WorkProgress from "./WorkProgress";
 import { studioCropWorkKind, studioWorkName } from "./studioWorkNames";
 import { studioCartLabel, type StudioCartState } from "./studioCart";
 import { StudioCartChip } from "./StudioCartPanel";
+import StudioEnglishReviewCard, {
+  type StudioReviewEnglish,
+} from "./StudioEnglishReviewCard";
+import {
+  STUDIO_LOCKED_REASON,
+  STUDIO_NO_AI_REASON,
+  STUDIO_NO_CONTENT_REASON,
+  studioCardReason,
+  studioCardReviewReason,
+} from "./studioButtonReasons";
 import styles from "./StudioReviewPane.module.css";
 
 type Action = "ocr" | "figures" | "solution";
 /**
  * 원장님 2026-09-20 «검수 완료 버튼 누르면 모든 해당 문제 버튼 비활성화로 수정 불가능하게».
  * 잠긴 이유를 같은 말로 알린다 — 잠긴 단추의 `title` 과 카드 바닥 한 줄이 이 문구를 쓴다.
+ * 꺼진 단추의 다른 까닭(고치는 중 · 작업 중 · 본문 없음 · AI 연결 없음)도 `title` 로 — `studioButtonReasons.ts`.
  */
-const LOCKED_HINT = "수정하려면 검수 완료를 취소하세요.";
+const LOCKED_HINT = STUDIO_LOCKED_REASON;
 export interface ReviewCropJob {
   cropId: string;
   action: Action;
@@ -52,6 +65,8 @@ interface Props {
   jobs: ReviewCropJob[];
   figureJobs: StudioFigureJob[];
   available: boolean;
+  /** AI 연결이 없을 때 그 까닭(`useStudioAi().unavailableReason`) — 꺼진 카드 단추의 `title` */
+  unavailableReason?: string;
   onSelect: (id: string) => void;
   onUpdate: (id: string, patch: Partial<StudioCrop>) => void;
   onRun: (action: Action, ids: string[]) => void;
@@ -73,6 +88,11 @@ interface Props {
   cartState?: (crop: StudioCrop) => StudioCartState;
   /** «반영 전» 표시 옆의 «반영» — 고친 판을 시험지의 같은 자리에 갈아 넣는다. */
   onReflect?: (id: string) => void;
+  /**
+   * 오늘 영어 «문제 추출» ③(2026-12-08) — 넘기면 영어 문항(`crop.english`)은 영어 카드로 선다(같은 꼴 · 같은 클래스).
+   * 왼쪽 그림 자리는 수학과 같이 쪽 전체다(2026-12-08 — 크롭에는 같이 쓰는 머리가 없어 머리까지 보려면 쪽을 본다).
+   */
+  english?: StudioReviewEnglish;
 }
 
 export default function StudioReviewPane(props: Props) {
@@ -95,7 +115,7 @@ export default function StudioReviewPane(props: Props) {
     <div className={styles.comparison} aria-label="원본과 인식 결과 비교">
       <section className={styles.original} aria-label="검수 원본">
         <header>
-          <strong>원본 · {props.page}쪽</strong>
+          <strong>{`원본 · ${props.page}쪽`}</strong>
           <button type="button" onClick={() => props.onCrop()}>
             크롭 수정
           </button>
@@ -110,30 +130,64 @@ export default function StudioReviewPane(props: Props) {
       </section>
       <section className={styles.results} aria-label="문자·도형 인식 결과">
         <header>
-          <strong>디지털화 결과 · 수식·도형 검수</strong>
+          <strong>
+            {props.english
+              ? "디지털화 결과 · 지문·보기 검수"
+              : "디지털화 결과 · 수식·도형 검수"}
+          </strong>
           <span>
             {props.crops.length}문항 ·{" "}
             {props.crops.filter((c) => c.reviewed).length}문항 검수 완료
           </span>
-          <label className={styles.scoreToggle}>
-            <input
-              type="checkbox"
-              checked={showScores}
-              onChange={(event) => setShowScores(event.target.checked)}
-            />
-            배점 표시
-          </label>
+          {/* 영어 배점은 발문 끝에 따로 보인다 — 본문 속 배점을 옮기는 이 칸이 없다 */}
+          {!props.english && (
+            <label className={styles.scoreToggle}>
+              <input
+                type="checkbox"
+                checked={showScores}
+                onChange={(event) => setShowScores(event.target.checked)}
+              />
+              배점 표시
+            </label>
+          )}
         </header>
         <div ref={resultPane} className={styles.resultScroll}>
           {props.crops.length ? (
-            props.crops.map((crop) => (
-              <ReviewCard
-                key={crop.id}
-                {...props}
-                crop={crop}
-                showScores={showScores}
-              />
-            ))
+            props.crops.map((crop) =>
+              crop.english && props.english ? (
+                <StudioEnglishReviewCard
+                  key={crop.id}
+                  crop={crop}
+                  activeId={props.activeId}
+                  jobs={props.jobs}
+                  available={props.available}
+                  english={props.english}
+                  onSelect={props.onSelect}
+                  onUpdate={props.onUpdate}
+                  onRun={props.onRun}
+                  onCancel={props.onCancel}
+                  onRetry={props.onRetry}
+                  cartState={props.cartState}
+                  onReflect={props.onReflect}
+                  figureJobs={props.figureJobs}
+                  figureOwner={studioFigureOwner(
+                    props.allCrops,
+                    props.allCrops.findIndex((item) => item.id === crop.id),
+                  )}
+                  // 고치는 중이면 고친 도형을 돌려받는다(`onApply` — 수학 카드와 같다)
+                  onEditFigure={props.onEditFigure}
+                  onRenderFigure={props.onRenderFigure}
+                  onCancelFigure={props.onCancelFigure}
+                />
+              ) : (
+                <ReviewCard
+                  key={crop.id}
+                  {...props}
+                  crop={crop}
+                  showScores={showScores}
+                />
+              ),
+            )
           ) : (
             <StudioPageEmpty
               job={props.pageJob}
@@ -156,7 +210,7 @@ function ReviewCard({
 }: Props & { crop: StudioCrop; showScores: boolean }) {
   // 도형 번호는 문제 크롭 라벨과 같은 목록 차례를 쓴다 — 원본 인쇄 번호(ocr.number)와 다를 수 있다.
   const position = props.allCrops.findIndex((item) => item.id === crop.id) + 1;
-  const number = crop.ocr?.number ?? position;
+  const number = studioCropNumber(crop, position);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState({
     content: crop.content,
@@ -277,11 +331,26 @@ function ReviewCard({
     figureJobs.some((job) => ["queued", "running"].includes(job.state));
   /** 검수 완료 — 이 문항을 바꾸는 것은 전부 잠근다. 푸는 길은 카드 바닥의 «검수 완료 취소». */
   const locked = Boolean(crop.reviewed);
-  const lockTitle = locked ? LOCKED_HINT : undefined;
   const activeJob = jobs.find((job) =>
     ["queued", "running"].includes(job.state),
   );
   const failed = jobs.find((job) => job.state === "error");
+  // 꺼진 단추의 까닭 — 단추를 끄는 조건(AI 연결 · 잠금 · 고치는 중 · 이 문항 작업)과 같은 것을 본다
+  const busyWork = activeJob
+    ? studioWorkName(studioCropWorkKind(activeJob.action)).running
+    : busy
+      ? studioWorkName("svg").running
+      : null;
+  const card = {
+    noAi: props.available
+      ? null
+      : props.unavailableReason || STUDIO_NO_AI_REASON,
+    locked,
+    editing,
+    busyWork,
+  };
+  /** «문자 인식» · «다시 시도» · «그림 다시 찾기» · «SVG 생성» — `!available || busy || editing || locked` */
+  const actionTitle = studioCardReason(card) ?? undefined;
   const update = (patch: Partial<StudioCrop>) => {
     props.onSelect(crop.id);
     props.onUpdate(crop.id, patch);
@@ -361,7 +430,7 @@ function ReviewCard({
           <button
             type="button"
             disabled={!props.available || busy || editing || locked}
-            title={lockTitle}
+            title={actionTitle}
             onClick={() => props.onRun("ocr", [crop.id])}
           >
             {crop.content.trim() ? "다시 인식" : "문자 인식"}
@@ -385,7 +454,7 @@ function ReviewCard({
               type="button"
               aria-expanded={editing}
               disabled={busy || locked}
-              title={lockTitle}
+              title={studioCardReason({ ...card, noAi: null }) ?? undefined}
               onClick={startEdit}
             >
               내용 수정
@@ -408,7 +477,7 @@ function ReviewCard({
           <button
             type="button"
             disabled={!props.available || busy || editing || locked}
-            title={lockTitle}
+            title={actionTitle}
             onClick={() => props.onRetry(crop.id, failed.action)}
           >
             다시 시도
@@ -447,6 +516,7 @@ function ReviewCard({
         </div>
       ) : crop.content.trim() || crop.figures?.length ? (
         // 원본 문항 미리보기도 한글은 어절 단위로(D-164 ② — `mathTextWrap.ts`). 고치는 칸(`MathTextEditor`)은 그대로다.
+        // 발문 부정어는 지면과 같은 굵은 밑줄(원장님 2026-12-08 — `lib/promptNegation.ts`). 읽기 보기만 — 고치는 칸은 원문 그대로.
         <div className={`${styles.content} ${MATH_TEXT_WRAP}`}>
           <SourceEditorDisplay
             value={readContent}
@@ -454,6 +524,7 @@ function ReviewCard({
             choicesLayout={crop.ocr?.choicesLayout}
             onFigureClick={openFigure}
             isFigureEditable={canEditFigure}
+            emphasizeNegation
           />
         </div>
       ) : (
@@ -468,7 +539,7 @@ function ReviewCard({
           <button
             type="button"
             disabled={!props.available || busy || editing || locked}
-            title={lockTitle}
+            title={actionTitle}
             onClick={() => props.onRun("figures", [crop.id])}
           >
             그림 다시 찾기
@@ -517,7 +588,7 @@ function ReviewCard({
                     <button
                       type="button"
                       disabled={!props.available || busy || editing || locked}
-                      title={lockTitle}
+                      title={actionTitle}
                       onClick={() => props.onRenderFigure(crop.id, figure.id)}
                     >
                       {job?.state === "error" ? "SVG 다시 시도" : "SVG 생성"}
@@ -586,7 +657,11 @@ function ReviewCard({
       {!editing && crop.answer.trim() && (
         <div className={styles.answer}>
           <strong>정답</strong>
-          <ProblemContent content={preview(crop.answer)} />
+          {/* 정답은 발문이 아니다 — 부정어 굵은 밑줄은 끈다 */}
+          <ProblemContent
+            content={preview(crop.answer)}
+            emphasizeNegation={false}
+          />
         </div>
       )}
       {!editing && crop.solution.trim() && (
@@ -604,7 +679,10 @@ function ReviewCard({
             aria-label={`문제 ${number} 출력 방식`}
             value={crop.mode}
             disabled={editing || locked}
-            title={lockTitle}
+            title={
+              studioCardReason({ ...card, noAi: null, busyWork: null }) ??
+              undefined
+            }
             onChange={(event) =>
               update({ mode: event.target.value as StudioCrop["mode"] })
             }
@@ -624,7 +702,12 @@ function ReviewCard({
             locked ||
             !crop.content.trim()
           }
-          title={lockTitle}
+          title={
+            studioCardReason({
+              ...card,
+              missing: crop.content.trim() ? null : STUDIO_NO_CONTENT_REASON,
+            }) ?? undefined
+          }
           onClick={() => props.onRun("solution", [crop.id])}
         >
           {crop.solution.trim() ? "해설 다시 생성" : "해설 생성"}
@@ -634,6 +717,7 @@ function ReviewCard({
         <button
           type="button"
           disabled={busy || editing}
+          title={studioCardReviewReason(card) ?? undefined}
           onClick={() => props.onUpdate(crop.id, { reviewed: !locked })}
         >
           {locked ? "검수 완료 취소" : "이 문제 검수 완료"}

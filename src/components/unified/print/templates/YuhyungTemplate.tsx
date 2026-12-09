@@ -1,5 +1,6 @@
 import { PrintHeader } from "../PrintHeader";
 import { printPagePadding, scaledItemStyle } from "../geometry";
+import { clipToPiece } from "../PieceClip";
 // YuhyungTemplate.tsx (T6) — 유형 훈련지 (같은 유형 반복, 컴팩트)
 // design_handoff 카피 + import path 조정 + options.accentColor → options.color.
 
@@ -25,6 +26,7 @@ export function YuhyungTemplate({
   options,
   splitIndex,
   itemScales,
+  itemPieces,
   itemWhitespace,
   measure,
 }: PrintTemplateProps) {
@@ -57,6 +59,10 @@ export function YuhyungTemplate({
     );
   };
 
+  // 영어 «문제 이어 싣기» — 단 끝에서 잘려 이어지는 문항은 이 단의 몫만 보이게 감싼다(몫이 없으면 그대로).
+  const renderPiece = (p: ProblemReview, i: number) =>
+    clipToPiece(renderItem(p, i), itemPieces?.[i], `${p.id}:${i}`, options);
+
   // 측정 모드 — 본문만 1단 flow, 타겟 컬럼 폭.
   if (measure) {
     return (
@@ -69,7 +75,7 @@ export function YuhyungTemplate({
         }}
       >
         <BodyContainer columns={1} gap={gap}>
-          {problems.map(renderItem)}
+          {problems.map(renderPiece)}
         </BodyContainer>
       </div>
     );
@@ -115,7 +121,7 @@ export function YuhyungTemplate({
         distribute={options.layoutMode === "count"}
         style={{ fontSize: fs, lineHeight: 1.65 }}
       >
-        {problems.map(renderItem)}
+        {problems.map(renderPiece)}
       </BodyContainer>
 
       {/* 푸터 — 진도 바 */}

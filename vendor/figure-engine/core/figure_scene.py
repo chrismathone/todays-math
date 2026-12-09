@@ -337,6 +337,8 @@ class Segment:
     dashed: str | None = None
     ticks: int = 0
     parallel: int = 0
+    emphasis: int | None = None
+    stroke_width: float | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -358,6 +360,7 @@ class AngleMark:
     label_distance: float | None = None
     arcs: int = 1
     right: bool = False
+    emphasis: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -367,18 +370,20 @@ class DimensionMark:
     ``side`` is relative to the directed ``p1 -> p2`` segment in SVG
     coordinates.  ``left`` uses the positive cross-product normal and
     ``right`` the opposite normal; ``auto`` evaluates both sides.
+    A midpoint tick can replace the printed value for equal-length marks.
     """
 
     name: str
     p1: str
     p2: str
-    label: str
+    label: str | None
     side: str = "auto"
     offset: float | None = None
     # 인셋 기본 0 = 치수 양끝이 **잰 두 점에 정확히 닿는다**(figure_svg.meas 참고).
     # 3.0 은 짧은 구간에서 19% 를 깎아 '길이가 짧아 보인다' 지적을 받았다.
     inset: float = 0.0
     font_size: float | None = None
+    tick: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -391,12 +396,13 @@ class DimensionLayout:
     control: Point
     end: Point
     label_position: tuple[float, float]
-    label_box: Box
+    label_box: Box  # Collision bounds of the printed value or midpoint tick.
     path_samples: tuple[Point, ...]
     font_size: float
     # 값이 곡선 위 **어디에** 앉았나(0~1). 점선의 틈을 그 자리에 낸다 —
     # 종전에는 틈이 늘 한가운데라, 값을 옆으로 옮기면 틈과 값이 갈라졌다.
     label_t: float = 0.5
+    tick_line: tuple[tuple[float, float], tuple[float, float]] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -410,6 +416,7 @@ class PointLabel:
     dy: float | None = None
     font_size: float | None = None
     italic: bool = False
+    emphasis: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -470,6 +477,46 @@ def _mark_count(value: Any, maximum: int, what: str) -> int:
     if not 0 <= value <= maximum:
         raise GeometryValidationError(f"{what} must be between 0 and {maximum}")
     return value
+
+
+def _tick_endpoints(
+    x: float, y: float, nx: float, ny: float,
+) -> tuple[tuple[float, float], tuple[float, float]]:
+    return ((x - _TICK_HALF * nx, y - _TICK_HALF * ny),
+            (x + _TICK_HALF * nx, y + _TICK_HALF * ny))
+
+
+def _validate_dimension_annotation(label: str | None, tick: bool) -> None:
+    if not isinstance(tick, bool):
+        raise GeometryValidationError("dimension tick must be boolean")
+    if tick:
+        if label is not None:
+            raise GeometryValidationError("dimension accepts either a label or a tick")
+    elif not isinstance(label, str) or not label.strip():
+        raise GeometryValidationError("dimension label must be non-empty text")
+
+
+_EMPHASIS_PAINTS = {1: "#a4384b", 2: "#215e91"}
+
+
+def _checked_emphasis(value: Any, path: str) -> int | None:
+    if value is not None and (type(value) is not int or value not in _EMPHASIS_PAINTS):
+        raise GeometryValidationError(f"{path} must be an integer 1 or 2; omit it for ordinary ink")
+    return value
+
+
+def _emphasis_paint(level: int | None, ordinary: str) -> tuple[str, str]:
+    if level is None:
+        return escape(ordinary, quote=True), ""
+    return _EMPHASIS_PAINTS[level], f' data-figure-emphasis="{level}"'
+
+
+def _checked_segment_width(value: Any, path: str) -> float | None:
+    if value is None:
+        return None
+    if type(value) not in (int, float) or not 0.6 <= value <= 5:
+        raise GeometryValidationError(f"{path} must be a number between 0.6 and 5")
+    return float(value)
 
 
 def _safe_paint(value: Any, what: str) -> str:
@@ -830,7 +877,8 @@ def _dimension_gapped_path(layout: DimensionLayout, tx: float, ty: float) -> str
     the curve while preserving exact quadratic smoothness on both sides.
     """
 
-    if not _polyline_intersects_box(layout.path_samples, layout.label_box):
+    if layout.tick_line is not None or not _polyline_intersects_box(
+            layout.path_samples, layout.label_box):
         return (
             f"M {_fmt(layout.start.x + tx)} {_fmt(layout.start.y + ty)} "
             f"Q {_fmt(layout.control.x + tx)} {_fmt(layout.control.y + ty)} "
@@ -977,6 +1025,10 @@ class FigureScene:
     angles: dict[str, AngleMark] = field(default_factory=dict, init=False)
     dimensions: dict[str, DimensionMark] = field(default_factory=dict, init=False)
     labels: dict[str, PointLabel] = field(default_factory=dict, init=False)
+    # 홀로 찍는 점(점 레코드의 `dot: true` — 2026-12-09, 초3 2-3 원의 중심). show_points 와 상관없이 찍는다.
+    dot_points: set[str] = field(default_factory=set, init=False)
+    # 엔진 5차 (H) 2026-12-09(초6 1-2-2): 선분 끝 화살촉 — {선분 이름: "start"|"end"|"both"}.
+    segment_arrows: dict[str, str] = field(default_factory=dict, init=False)
     #: 라벨 → (폭em, 밑선 위em, 밑선 아래em).  **TS 가 MathJax 로 잰 값**이다.
     #: 비어 있으면 예전 어림으로 물러선다(파이썬만 직접 부르는 QA 도구용).
     label_metrics: dict[str, tuple[float, float, float]] = field(
@@ -1096,7 +1148,8 @@ class FigureScene:
 
     def add_segment(self, name: str, p1: str, p2: str | None = None,
                     *, dashed: str | None = None, ticks: int = 0,
-                    parallel: int = 0) -> "FigureScene":
+                    parallel: int = 0, emphasis: int | None = None,
+                    stroke_width: float | None = None) -> "FigureScene":
         """Add a named segment.
 
         Both ``add_segment('AC', 'A', 'C')`` and the compact
@@ -1116,7 +1169,9 @@ class FigureScene:
         self.segments[segment_name] = Segment(
             segment_name, endpoint1, endpoint2, dashed,
             _mark_count(ticks, 3, f"segment {segment_name!r} ticks"),
-            _mark_count(parallel, 2, f"segment {segment_name!r} parallel"))
+            _mark_count(parallel, 2, f"segment {segment_name!r} parallel"),
+            _checked_emphasis(emphasis, f"segments.{segment_name}.emphasis"),
+            _checked_segment_width(stroke_width, f"segments.{segment_name}.stroke_width"))
         return self
 
     def add_arc(self, name: str, circle: str, p1: str, p2: str,
@@ -1225,8 +1280,7 @@ class FigureScene:
             for index in range(segment.ticks):
                 offset = shift + (index - (segment.ticks - 1) / 2.0) * _MARK_GAP
                 cx_, cy_ = mid_x + offset * ux, mid_y + offset * uy
-                lines.append(((cx_ - _TICK_HALF * nx, cy_ - _TICK_HALF * ny),
-                              (cx_ + _TICK_HALF * nx, cy_ + _TICK_HALF * ny)))
+                lines.append(_tick_endpoints(cx_, cy_, nx, ny))
 
         if segment.parallel:
             half = math.radians(_CHEVRON_HALF_ANGLE_DEG)
@@ -1322,7 +1376,7 @@ class FigureScene:
     def add_angle(self, name: str, vertex: str, p1: str, p2: str,
                   *, radius: Number | None = None, label: str | None = None,
                   label_distance: Number | None = None, arcs: int = 1,
-                  right: bool = False) -> "FigureScene":
+                  right: bool = False, emphasis: int | None = None) -> "FigureScene":
         """Add a small-angle arc between rays ``vertex->p1`` and ``vertex->p2``.
 
         ``arcs=2`` draws a double arc; ``right=True`` draws the square
@@ -1346,13 +1400,13 @@ class FigureScene:
             name, _name(vertex, "angle vertex"), _name(p1, "angle ray ref"),
             _name(p2, "angle ray ref"), None if radius is None else float(radius),
             label, None if label_distance is None else float(label_distance),
-            arcs_value, right)
+            arcs_value, right, _checked_emphasis(emphasis, f"angles.{name}.emphasis"))
         return self
 
-    def add_dimension(self, name: str, p1: str, p2: str, label: str,
+    def add_dimension(self, name: str, p1: str, p2: str, label: str | None = None,
                       *, side: str = "auto", offset: Number | None = None,
                       curvature: Number | None = None, inset: Number = 0.0,
-                      font_size: Number | None = None) -> "FigureScene":
+                      font_size: Number | None = None, tick: bool = False) -> "FigureScene":
         """Attach a collision-aware curved dashed length mark.
 
         ``side='auto'`` evaluates both normals and several increasing offsets,
@@ -1363,8 +1417,7 @@ class FigureScene:
 
         dimension_name = _name(name, "dimension name")
         self._ensure_global_new(dimension_name, "dimension")
-        if not isinstance(label, str) or not label.strip():
-            raise GeometryValidationError("dimension label must be non-empty text")
+        _validate_dimension_annotation(label, tick)
         normalized_side = str(side).strip().lower()
         if normalized_side not in {"auto", "left", "right"}:
             raise GeometryValidationError(
@@ -1378,13 +1431,13 @@ class FigureScene:
             _name(p2, "dimension endpoint"), label,
             normalized_side,
             None if chosen_offset is None else float(chosen_offset),
-            float(inset), None if font_size is None else float(font_size))
+            float(inset), None if font_size is None else float(font_size), tick)
         return self
 
     def add_point_label(self, point: str, text: str | None = None,
                         *, position: str = "auto", dx: Number | None = None,
                         dy: Number | None = None, font_size: Number | None = None,
-                        italic: bool = False) -> "FigureScene":
+                        italic: bool = False, emphasis: int | None = None) -> "FigureScene":
         """Attach one explicit or automatically placed label to ``point``.
 
         ``position`` accepts ``auto``, ``radial``, and the eight compass names
@@ -1400,7 +1453,8 @@ class FigureScene:
         self.labels[point_name] = PointLabel(
             point_name, content, str(position), None if dx is None else float(dx),
             None if dy is None else float(dy),
-            None if font_size is None else float(font_size), bool(italic))
+            None if font_size is None else float(font_size), bool(italic),
+            _checked_emphasis(emphasis, f"labels.{point_name}.emphasis"))
         return self
 
     def validate(self) -> None:
@@ -1511,6 +1565,8 @@ class FigureScene:
             # 값이 add_segment 를 거치지 않고 들어와도 같은 규칙이 다시 돈다.
             _mark_count(segment.ticks, 3, f"segment {segment.name!r} ticks")
             _mark_count(segment.parallel, 2, f"segment {segment.name!r} parallel")
+            _checked_emphasis(segment.emphasis, f"segments.{segment.name}.emphasis")
+            _checked_segment_width(segment.stroke_width, f"segments.{segment.name}.stroke_width")
             # 마크가 선분 길이를 넘치면 여기서 던진다 (렌더와 같은 좌표 계산).
             self._segment_mark_lines(segment)
 
@@ -1687,9 +1743,7 @@ class FigureScene:
             if dimension.side not in {"auto", "left", "right"}:
                 raise GeometryValidationError(
                     f"dimension {dimension.name!r} has invalid side {dimension.side!r}")
-            if not isinstance(dimension.label, str) or not dimension.label.strip():
-                raise GeometryValidationError(
-                    f"dimension {dimension.name!r} label must be non-empty")
+            _validate_dimension_annotation(dimension.label, dimension.tick)
             first, second = self.points[dimension.p1], self.points[dimension.p2]
             length = math.hypot(second.x - first.x, second.y - first.y)
             if length <= _EPS:
@@ -2003,6 +2057,14 @@ class FigureScene:
             return best[1], best[2], None
         return best_out[1], best_out[2], best_out[3]
 
+    def _segment_width(self, segment: Segment) -> float:
+        return self.style.segment_width if segment.stroke_width is None else segment.stroke_width
+
+    def _segment_hits_label(self, segment: Segment, box: Box) -> bool:
+        extra = (self._segment_width(segment) - self.style.segment_width) / 2.0
+        return _segment_intersects_box(self.points[segment.p1], self.points[segment.p2],
+                                       _expand_box(box, extra) if extra > 0 else box)
+
     def _label_hits_geometry(self, box: Box) -> bool:
         """이 글자 상자가 **실선·꼭짓점을 밟는가.**
 
@@ -2014,8 +2076,7 @@ class FigureScene:
             if _point_in_box(point.x, point.y, box, 1.5):
                 return True
         for segment in self.segments.values():
-            if _segment_intersects_box(
-                    self.points[segment.p1], self.points[segment.p2], box):
+            if self._segment_hits_label(segment, box):
                 return True
             # 같음 표시·평행 표시도 잉크다 — `_candidate_cost` 와 **같은 것**을 본다.
             for (mx1, my1), (mx2, my2) in self._segment_mark_lines(segment):
@@ -2181,8 +2242,14 @@ class FigureScene:
             if name != point_name and _point_in_box(point.x, point.y, box, 1.5):
                 hard += 1
                 cost += 100.0
+        # 홀로 찍은 점(dot)은 제 이름도 비킨다 — 안 그러면 «가» 가 점에 붙었다(2026-12-09).
+        if point_name in self.dot_points:
+            own = self.points[point_name]
+            if _point_in_box(own.x, own.y, box, self.style.point_radius + 2.5):
+                hard += 1
+                cost += 100.0
         for segment in self.segments.values():
-            if _segment_intersects_box(self.points[segment.p1], self.points[segment.p2], box):
+            if self._segment_hits_label(segment, box):
                 hard += 1
                 cost += 20.0
             # 🔴 **같음 표시(tick)·평행 표시(»)도 잉크다.**
@@ -2289,7 +2356,10 @@ class FigureScene:
                     second.y - uy * dimension.inset)
         midpoint_x = (first.x + second.x) / 2.0
         midpoint_y = (first.y + second.y) / 2.0
-        if dimension.font_size is None:
+        if dimension.tick:
+            font_size = self.style.dimension_font_size
+            fonts = [font_size]
+        elif dimension.font_size is None:
             width_units = max(0.62, sum(
                 1.0 if ord(char) > 0x2FF else 0.61 for char in dimension.label))
             available = max(1.0, length - 2.0 * dimension.inset)
@@ -2370,45 +2440,55 @@ class FigureScene:
                         )
 
                     apex = samples[len(samples) // 2]
-                    label_position, label_box = anchor_at(0.5)
-                    projected_label_width = (
-                        abs(ux) * (label_box[2] - label_box[0])
-                        + abs(uy) * (label_box[3] - label_box[1])
-                    )
-                    visible_chord = math.hypot(end.x - start.x, end.y - start.y)
-                    if projected_label_width > 0.72 * visible_chord:
-                        # A long value on a short side cannot leave meaningful
-                        # curve fragments around an inline gap.  Move it just
-                        # beyond the apex and keep the complete dashed curve.
-                        for factor in (0.75, 1.0, 1.3, 1.65, 2.0,
-                                       2.5, 3.1, 3.8, 4.6):
-                            shift = factor * font_size + self.style.dimension_halo_width / 2.0
-                            moved = (
-                                apex.x + nx * sign * shift,
-                                apex.y + ny * sign * shift + 0.32 * font_size,
-                            )
-                            moved_box = _expand_box(
-                                _text_box(*moved, dimension.label, font_size, self.label_metrics),
-                                self.style.dimension_halo_width / 2.0 + 0.5,
-                            )
-                            label_position, label_box = moved, moved_box
-                            if not _polyline_intersects_box(samples, moved_box):
-                                break
-                        anchors = [(0.5, label_position, label_box)]
+                    tick_line = None
+                    if dimension.tick:
+                        # The tangent of this symmetric quadratic at t=0.5
+                        # is parallel to its chord. Reuse the segment tick.
+                        tick_line = _tick_endpoints(apex.x, apex.y, nx, ny)
+                        tick_box = _expand_box(_merge_bounds(
+                            (x, y, x, y) for x, y in tick_line
+                        ), self.style.mark_width / 2.0)
+                        anchors = [(0.5, (apex.x, apex.y), tick_box)]
                     else:
-                        # 🔴 **값은 제 곡선 위 아무 데나 앉을 수 있다.** 가운데가 첫째지만,
-                        #    좁은 자리(도형 «안»을 지나는 수선 등)에서는 가운데가 두 변
-                        #    사이에 안 들어간다 — 그때 옆으로 미끄러지면 들어간다.
-                        #    종전에는 가운데 하나뿐이라 그런 치수를 **통째로 던졌고**,
-                        #    부르는 쪽은 치수를 포기하고 날 `<text>` 를 얹었다.
-                        #    틈은 `label_t` 를 따라가므로 값 밑에 정확히 난다.
-                        anchors = [(0.5, label_position, label_box)]
-                        for slide in (0.35, 0.65, 0.25, 0.75):
-                            anchors.append((slide, *anchor_at(slide)))
+                        label_position, label_box = anchor_at(0.5)
+                        projected_label_width = (
+                            abs(ux) * (label_box[2] - label_box[0])
+                            + abs(uy) * (label_box[3] - label_box[1])
+                        )
+                        visible_chord = math.hypot(end.x - start.x, end.y - start.y)
+                        if projected_label_width > 0.72 * visible_chord:
+                            # A long value on a short side cannot leave meaningful
+                            # curve fragments around an inline gap.  Move it just
+                            # beyond the apex and keep the complete dashed curve.
+                            for factor in (0.75, 1.0, 1.3, 1.65, 2.0,
+                                           2.5, 3.1, 3.8, 4.6):
+                                shift = factor * font_size + self.style.dimension_halo_width / 2.0
+                                moved = (
+                                    apex.x + nx * sign * shift,
+                                    apex.y + ny * sign * shift + 0.32 * font_size,
+                                )
+                                moved_box = _expand_box(
+                                    _text_box(*moved, dimension.label, font_size, self.label_metrics),
+                                    self.style.dimension_halo_width / 2.0 + 0.5,
+                                )
+                                label_position, label_box = moved, moved_box
+                                if not _polyline_intersects_box(samples, moved_box):
+                                    break
+                            anchors = [(0.5, label_position, label_box)]
+                        else:
+                            # 🔴 **값은 제 곡선 위 아무 데나 앉을 수 있다.** 가운데가 첫째지만,
+                            #    좁은 자리(도형 «안»을 지나는 수선 등)에서는 가운데가 두 변
+                            #    사이에 안 들어간다 — 그때 옆으로 미끄러지면 들어간다.
+                            #    종전에는 가운데 하나뿐이라 그런 치수를 **통째로 던졌고**,
+                            #    부르는 쪽은 치수를 포기하고 날 `<text>` 를 얹었다.
+                            #    틈은 `label_t` 를 따라가므로 값 밑에 정확히 난다.
+                            anchors = [(0.5, label_position, label_box)]
+                            for slide in (0.35, 0.65, 0.25, 0.75):
+                                anchors.append((slide, *anchor_at(slide)))
                     for anchor_rank, (label_t, label_position, label_box) in enumerate(anchors):
                         layout = DimensionLayout(
                             dimension.name, side, start, control, end,
-                            label_position, label_box, samples, font_size, label_t,
+                            label_position, label_box, samples, font_size, label_t, tick_line,
                         )
 
                         curve_box = _expand_box(_merge_bounds(
@@ -2496,13 +2576,13 @@ class FigureScene:
                                 # value label itself still needs genuine clearance.
                                 label_clearance = _expand_box(
                                     label_box,
-                                    self.style.segment_width / 2.0 + 0.5,
+                                    self._segment_width(segment) / 2.0 + 0.5,
                                 )
                                 if _segment_intersects_box(a, b, label_clearance):
                                     geometry_crossings += 1
                                 continue
                             if (_polyline_intersects_segment(samples, a, b)
-                                    or _segment_intersects_box(a, b, label_box)):
+                                    or self._segment_hits_label(segment, label_box)):
                                 geometry_crossings += 1
                             else:
                                 clearance = min(
@@ -2665,9 +2745,10 @@ class FigureScene:
             layout = self._dimension_layout(
                 dimension, occupied, list(dimension_layouts.values()))
             dimension_layouts[dimension.name] = layout
-            key = f"dimension:{dimension.name}"
-            label_positions[key] = layout.label_position
-            label_boxes[key] = layout.label_box
+            if not dimension.tick:
+                key = f"dimension:{dimension.name}"
+                label_positions[key] = layout.label_position
+                label_boxes[key] = layout.label_box
             occupied.append(layout.label_box)
 
         dimension_curves = [layout.path_samples
@@ -2721,8 +2802,9 @@ class FigureScene:
         for segment_name in sorted(self.segments):
             segment = self.segments[segment_name]
             a, b = self.points[segment.p1], self.points[segment.p2]
-            bounds.append((min(a.x, b.x) - stroke_pad, min(a.y, b.y) - stroke_pad,
-                           max(a.x, b.x) + stroke_pad, max(a.y, b.y) + stroke_pad))
+            segment_pad = max(stroke_pad, self._segment_width(segment) / 2.0)
+            bounds.append((min(a.x, b.x) - segment_pad, min(a.y, b.y) - segment_pad,
+                           max(a.x, b.x) + segment_pad, max(a.y, b.y) + segment_pad))
             # tick/» 마크는 선분 밖(수직 방향)으로도 잉크가 나간다 — 렌더와
             # 같은 좌표를 경계에 넣는다.
             for (x1, y1), (x2, y2) in self._segment_mark_lines(segment):
@@ -2749,8 +2831,11 @@ class FigureScene:
             bounds.append(_expand_box(_merge_bounds(
                 (sample.x, sample.y, sample.x, sample.y)
                 for sample in layout.path_samples), dimension_pad))
+            if layout.tick_line is not None:
+                bounds.append(layout.label_box)
         for point in self.points.values():
-            r = self.style.point_radius if self.style.show_points else stroke_pad
+            r = (self.style.point_radius if self.style.show_points or point.name in self.dot_points
+                 else stroke_pad)
             bounds.append((point.x - r, point.y - r, point.x + r, point.y + r))
         for angle in self.angles.values():
             vertex = self.points[angle.vertex]
@@ -2842,11 +2927,24 @@ class FigureScene:
             a, b = self.points[segment.p1], self.points[segment.p2]
             dash = (f' stroke-dasharray="{escape(segment.dashed, quote=True)}"'
                     if segment.dashed else "")
+            paint, emphasis = _emphasis_paint(segment.emphasis, style.stroke)
             main.append(
                 f'<line x1="{_fmt(a.x + tx)}" y1="{_fmt(a.y + ty)}" '
                 f'x2="{_fmt(b.x + tx)}" y2="{_fmt(b.y + ty)}" '
-                f'stroke="{escape(style.stroke, quote=True)}" '
-                f'stroke-width="{_fmt(style.segment_width)}"{dash}/>' )
+                f'stroke="{paint}" '
+                f'stroke-width="{_fmt(self._segment_width(segment))}"{dash}{emphasis}/>')
+            arrow = self.segment_arrows.get(segment.name)
+            if arrow:
+                length = math.hypot(b.x - a.x, b.y - a.y)
+                ux, uy = (b.x - a.x) / length, (b.y - a.y) / length
+                ends = ([(a, -1.0)] if arrow in ("start", "both") else []) + \
+                       ([(b, 1.0)] if arrow in ("end", "both") else [])
+                for tip, sign in ends:
+                    bx, by = tip.x - sign * 8.0 * ux, tip.y - sign * 8.0 * uy
+                    main.append(
+                        f'<polygon points="{_fmt(tip.x + tx)},{_fmt(tip.y + ty)} '
+                        f'{_fmt(bx - 3.6 * uy + tx)},{_fmt(by + 3.6 * ux + ty)} '
+                        f'{_fmt(bx + 3.6 * uy + tx)},{_fmt(by - 3.6 * ux + ty)}" fill="{paint}"/>')
         for arc_name in sorted(self.arcs):
             arc = self.arcs[arc_name]
             start_point = self.points[arc.p1]
@@ -2872,6 +2970,7 @@ class FigureScene:
             vertex, p1, p2 = (self.points[angle.vertex], self.points[angle.p1],
                               self.points[angle.p2])
             radius = style.angle_radius if angle.radius is None else angle.radius
+            paint, emphasis = _emphasis_paint(angle.emphasis, style.stroke)
             if angle.right:
                 # 직각기호 — 호 대신, 두 변 방향으로 놓인 작은 사각형의 두 변.
                 # ⚠️ 좌표는 `_angle_mark_polylines` 가 정한다 — 충돌 판정과 **같은 값**을
@@ -2888,8 +2987,8 @@ class FigureScene:
                     f'{_fmt(corner_b.y + ty)} '
                     f'L {_fmt(corner_c.x + tx)} '
                     f'{_fmt(corner_c.y + ty)}" fill="none" '
-                    f'stroke="{escape(style.stroke, quote=True)}" '
-                    f'stroke-width="{_fmt(style.mark_width)}"/>')
+                    f'stroke="{paint}" '
+                    f'stroke-width="{_fmt(style.mark_width)}"{emphasis}/>')
                 continue
             for arc_index in range(angle.arcs):
                 path_data = angle_arc(
@@ -2898,8 +2997,8 @@ class FigureScene:
                     radius - arc_index * _MARK_GAP)
                 marks.append(
                     f'<path d="{path_data}" fill="none" '
-                    f'stroke="{escape(style.stroke, quote=True)}" '
-                    f'stroke-width="{_fmt(style.mark_width)}"/>')
+                    f'stroke="{paint}" '
+                    f'stroke-width="{_fmt(style.mark_width)}"{emphasis}/>')
         # ── 밖으로 끌어낸 각 라벨의 **지시선** ────────────────────────────────
         #
         # 원장님 지시 2026-08-27: 「화살표로 각을 도형 밖으로 끌어내서 표현해.」
@@ -2910,7 +3009,8 @@ class FigureScene:
         #    halo 가 그 선을 지워 «끊긴 선»으로 보인다(lint_svg 규칙 7 과 같은 자리).
         for angle_name in sorted(resolved.angle_leaders):
             (ax, ay), (lx, ly) = resolved.angle_leaders[angle_name]
-            label_text = self.angles[angle_name].label
+            angle = self.angles[angle_name]
+            label_text = angle.label
             # 고르는 쪽(`_angle_label_layout`)이 이미 같은 함수로 걸렀다. 여기서 또
             # 보는 것은 **두 벌이 갈라지지 않게** 하기 위해서다 — 규칙은 그 함수 하나다.
             if not _leader_is_drawable((ax, ay), (lx, ly), label_text,
@@ -2921,12 +3021,13 @@ class FigureScene:
                 (ax, ay), (lx, ly), label_text, style.angle_font_size, style.halo_width, self.label_metrics if self.style.clear_angle_labels else None)
             cx, cy = control.x, control.y
             ex, ey = end.x, end.y
+            paint, emphasis = _emphasis_paint(angle.emphasis, style.stroke)
             marks.append(
                 f'<path d="M {_fmt(ax + tx)} {_fmt(ay + ty)} '
                 f'Q {_fmt(cx + tx)} {_fmt(cy + ty)} '
                 f'{_fmt(ex + tx)} {_fmt(ey + ty)}" fill="none" '
-                f'stroke="{escape(style.stroke, quote=True)}" '
-                f'stroke-width="{_fmt(style.mark_width)}" stroke-linecap="round"/>')
+                f'stroke="{paint}" '
+                f'stroke-width="{_fmt(style.mark_width)}" stroke-linecap="round"{emphasis}/>')
         for dimension_name in sorted(self.dimensions):
             dimension = self.dimensions[dimension_name]
             layout = resolved.dimension_layouts[dimension.name]
@@ -2937,15 +3038,29 @@ class FigureScene:
                 f'stroke-width="{_fmt(style.dimension_width)}" '
                 f'stroke-dasharray="{escape(style.dimension_dash, quote=True)}" '
                 f'stroke-linecap="round"/>')
+            if layout.tick_line is not None:
+                (x1, y1), (x2, y2) = layout.tick_line
+                marks.append(
+                    f'<line x1="{_fmt(x1 + tx)}" y1="{_fmt(y1 + ty)}" '
+                    f'x2="{_fmt(x2 + tx)}" y2="{_fmt(y2 + ty)}" '
+                    f'stroke="{escape(style.stroke, quote=True)}" '
+                    f'stroke-width="{_fmt(style.mark_width)}" stroke-linecap="round"/>')
+        dot_names = set(self.dot_points)
         if style.show_points:
             referenced = {ref for segment in self.segments.values()
                           for ref in (segment.p1, segment.p2)}
             referenced.update(angle.vertex for angle in self.angles.values())
+            dot_names -= referenced
             for name in sorted(referenced):
                 point = self.points[name]
                 marks.append(
                     f'<circle cx="{_fmt(point.x + tx)}" cy="{_fmt(point.y + ty)}" '
                     f'r="{_fmt(style.point_radius)}" fill="{escape(style.stroke, quote=True)}"/>')
+        for name in sorted(dot_names):
+            point = self.points[name]
+            marks.append(
+                f'<circle cx="{_fmt(point.x + tx)}" cy="{_fmt(point.y + ty)}" '
+                f'r="{_fmt(style.point_radius)}" fill="{escape(style.stroke, quote=True)}"/>')
 
         font_family = escape(style.font_family, quote=True)
         for angle_name in sorted(self.angles):
@@ -2953,17 +3068,20 @@ class FigureScene:
             if not angle.label:
                 continue
             x, y = resolved.label_positions[f"angle:{angle.name}"]
+            paint, emphasis = _emphasis_paint(angle.emphasis, style.text_color)
             labels.append(
                 f'<text x="{_fmt(x + tx)}" y="{_fmt(y + ty)}" '
                 f'font-family="{font_family}" font-size="{_fmt(style.angle_font_size)}" '
                 f'font-style="italic" text-anchor="middle" '
-                f'fill="{escape(style.text_color, quote=True)}" paint-order="stroke" '
+                f'fill="{paint}" paint-order="stroke" '
                 f'stroke="{escape(style.halo_color, quote=True)}" '
                 f'stroke-width="{_fmt(style.halo_width)}" stroke-linejoin="round" '
-                f'{mj_attr(angle.label)}>'
+                f'{mj_attr(angle.label)}{emphasis}>'
                 f'{label_pieces_svg(angle.label, style.angle_font_size, style.font_family_italic)}</text>')
         for dimension_name in sorted(self.dimensions):
             dimension = self.dimensions[dimension_name]
+            if dimension.tick:
+                continue
             layout = resolved.dimension_layouts[dimension.name]
             x, y = layout.label_position
             fs = layout.font_size
@@ -2987,12 +3105,13 @@ class FigureScene:
             #    제 꼭짓점(25.3)보다 `F`(24.7)에 가까워, 멀쩡한 자리를 **178° 안쪽**
             #    으로 판정했다. 하마터면 맞는 자리를 고치러 갈 뻔했다.
             owner = self.points[label.point]
+            paint, emphasis = _emphasis_paint(label.emphasis, style.text_color)
             labels.append(
                 f'<text x="{_fmt(x + tx)}" y="{_fmt(y + ty)}" '
                 f'font-family="{font_family}" font-size="{_fmt(fs)}"{italic} '
-                f'text-anchor="middle" fill="{escape(style.text_color, quote=True)}" '
+                f'text-anchor="middle" fill="{paint}" '
                 f'data-px="{_fmt(owner.x + tx)}" data-py="{_fmt(owner.y + ty)}" '
-                f'{mj_attr(label.text)}>'
+                f'{mj_attr(label.text)}{emphasis}>'
                 f'{label_pieces_svg(label.text, fs, style.font_family_italic)}</text>')
 
         background = (f'\n  <rect width="{_fmt(width)}" height="{_fmt(height)}" fill="#ffffff"/>'
@@ -3163,6 +3282,13 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
 
     ``right: true`` replaces the arc with the small square (호와 함께 못 쓴다)
     and doubles as a check — the rays must actually be perpendicular.
+    ``emphasis: 1`` or ``emphasis: 2`` selects a matching ink color on individual
+    object-form segments, angle marks and point labels. Use the same number for a group.
+    Segment emphasis colors the line itself, leaving any tick/parallel marks in ordinary ink.
+    Segments can combine emphasis with ``dash`` (e.g. "5 3") or a local ``stroke_width``
+    (0.6–5 SVG units) to distinguish groups in grayscale. Segment widths default to the style width.
+    A dimension can use ``tick: true`` instead of ``label`` to mark equal lengths
+    at the midpoint of the dashed measurement curve.
           "dimensions": {"AC_len": {"points": ["A", "C"],
                                        "label": "12 cm", "side": "auto"}},
           "labels": {"A": "A", "B": "B"}
@@ -3254,6 +3380,18 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
 
     raw_points: list[tuple[str, Any]] = []
     constructed_points: list[tuple[str, Mapping[str, Any], str]] = []
+    dotted: list[str] = []
+    segment_arrows: dict[str, str] = {}
+    stripped = []
+    for name, item in point_records:
+        if isinstance(item, Mapping) and "dot" in item:
+            if not isinstance(item["dot"], bool):
+                raise FigureSpecError(f"points.{name}.dot must be boolean")
+            if item["dot"]:
+                dotted.append(name)
+            item = {k: v for k, v in item.items() if k != "dot"}
+        stripped.append((name, item))
+    point_records = stripped
     for name, item in point_records:
         if isinstance(item, Sequence) and not isinstance(item, (str, bytes)):
             if len(item) != 2:
@@ -3312,8 +3450,14 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
                 continue
             if not isinstance(item, Mapping):
                 raise FigureSpecError(f"segments.{name} must be an object or [p1, p2]")
+            if "arrows" in item:
+                arrow = item["arrows"]
+                if arrow not in ("start", "end", "both"):
+                    raise FigureSpecError(f"segments.{name}.arrows must be start, end or both")
+                segment_arrows[name] = arrow
+                item = {k: v for k, v in item.items() if k != "arrows"}
             _strict_keys(item, {"points", "p1", "p2", "dash", "dashed",
-                                "ticks", "parallel"}, f"segments.{name}")
+                                "ticks", "parallel", "emphasis", "stroke_width"}, f"segments.{name}")
             if "points" in item:
                 if "p1" in item or "p2" in item:
                     raise FigureSpecError(f"segments.{name}: use points or p1/p2, not both")
@@ -3325,7 +3469,8 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
             dash = item.get("dash", item.get("dashed"))
             scene.add_segment(name, p1, p2, dashed=None if dash is None else str(dash),
                               ticks=item.get("ticks", 0),
-                              parallel=item.get("parallel", 0))
+                              parallel=item.get("parallel", 0),
+                              emphasis=item.get("emphasis"), stroke_width=item.get("stroke_width"))
 
         for name, item, kind in constructed_points:
             if kind == "intersection":
@@ -3347,7 +3492,7 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
             if not isinstance(item, Mapping):
                 raise FigureSpecError(f"angles.{name} must be an object")
             _strict_keys(item, {"vertex", "points", "p1", "p2", "radius", "label",
-                                "label_distance", "arcs", "right"}, f"angles.{name}")
+                                "label_distance", "arcs", "right", "emphasis"}, f"angles.{name}")
             if "vertex" not in item:
                 raise FigureSpecError(f"angles.{name} requires vertex")
             if "points" in item:
@@ -3372,16 +3517,16 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
                 label_distance=None if item.get("label_distance") is None else _spec_number(
                     item["label_distance"], f"angles.{name}.label_distance"),
                 arcs=item.get("arcs", 1),
-                right=right_value)
+                right=right_value, emphasis=item.get("emphasis"))
 
         for name, item in dimension_records:
             if not isinstance(item, Mapping):
                 raise FigureSpecError(f"dimensions.{name} must be an object")
             _strict_keys(item, {"points", "p1", "p2", "label", "side",
-                                "offset", "curvature", "inset", "font_size"},
+                                "offset", "curvature", "inset", "font_size", "tick"},
                          f"dimensions.{name}")
-            if "label" not in item:
-                raise FigureSpecError(f"dimensions.{name} requires label")
+            if "label" not in item and "tick" not in item:
+                raise FigureSpecError(f"dimensions.{name} requires label or tick")
             if "points" in item:
                 if "p1" in item or "p2" in item:
                     raise FigureSpecError(
@@ -3398,14 +3543,15 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
                          _spec_number(item["curvature"],
                                       f"dimensions.{name}.curvature"))
             scene.add_dimension(
-                name, p1, p2, item["label"],
+                name, p1, p2, item.get("label"),
                 side=str(item.get("side", "auto")),
                 offset=offset,
                 curvature=curvature,
                 inset=_spec_number(item.get("inset", 3.0),
                                     f"dimensions.{name}.inset"),
                 font_size=None if item.get("font_size") is None else _spec_number(
-                    item["font_size"], f"dimensions.{name}.font_size"))
+                    item["font_size"], f"dimensions.{name}.font_size"),
+                tick=item.get("tick", False))
 
         for name, item in arc_records:
             if not isinstance(item, Mapping):
@@ -3483,7 +3629,7 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
                 if not isinstance(item, Mapping):
                     raise FigureSpecError(f"label {point_name!r} must be text or object")
                 _strict_keys(item, {"point", "text", "position", "dx", "dy",
-                                    "font_size", "italic"}, f"labels.{point_name}")
+                                    "font_size", "italic", "emphasis"}, f"labels.{point_name}")
                 if "point" in item and str(item["point"]) != point_name:
                     raise FigureSpecError(f"labels.{point_name}.point conflicts with its key")
                 italic = item.get("italic", False)
@@ -3497,7 +3643,9 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
                         item["dy"], f"labels.{point_name}.dy"),
                     font_size=None if item.get("font_size") is None else _spec_number(
                         item["font_size"], f"labels.{point_name}.font_size"),
-                    italic=italic)
+                    italic=italic, emphasis=item.get("emphasis"))
+        scene.dot_points = set(dotted)
+        scene.segment_arrows = dict(segment_arrows)
         scene.validate()
     except FigureSpecError:
         raise

@@ -1,0 +1,625 @@
+[
+  {
+    "groupId": "m1-b-linear-calc",
+    "name": "일차식의 연산 골격 확장",
+    "section": "일차식의 뜻Ⅱ",
+    "sourceRows": 131,
+    "acceptedRows": 131,
+    "deferredRows": 0,
+    "decision": "기존 11 재사용 및 새 키 L01–L03",
+    "reason": "단항식의 스칼라 연산, 분수로 나눈 일차식, 괄호 없는 동류항 정리와 분수 계수의 두 식을 각각 대조했다. 정수로 약분되는 기존 11 견본에 맞는 행은 그 키를 유지했다.",
+    "typeKeys": [
+      "1-1|문자의 사용과 식의 계산|11",
+      "textbook-20261125|교과서 문자와 식|L01",
+      "textbook-20261125|교과서 문자와 식|L02",
+      "textbook-20261125|교과서 문자와 식|L03"
+    ],
+    "reviewFile": "linear-review.json",
+    "censusDifficulty": "easy"
+  },
+  {
+    "groupId": "m1-b-substitution",
+    "name": "주어진 문자값을 식에 대입",
+    "section": "문자의 사용과 식의 값",
+    "sourceRows": 118,
+    "acceptedRows": 103,
+    "deferredRows": 15,
+    "decision": "기존 06 재사용·E01과 E06 확장",
+    "reason": "기존 06은 분수 대입 역수항에 맞는다. 단항식과 인수의 곱·몫·거듭제곱·복수 소문항의 정수와 분수 대입 및 여러 값의 비교·정렬은 새 키에서 생성한다.",
+    "typeKeys": [
+      "1-1|문자의 사용과 식의 계산|06",
+      "textbook-20261125|교과서 문자와 식|E01",
+      "textbook-20261125|교과서 문자와 식|E06"
+    ],
+    "reviewFile": "expression-review.json",
+    "censusDifficulty": "easy"
+  },
+  {
+    "groupId": "m1-b-poly-attributes",
+    "name": "다항식의 항·계수·차수·상수항",
+    "section": "일차식의 뜻Ⅰ",
+    "sourceRows": 52,
+    "acceptedRows": 49,
+    "deferredRows": 3,
+    "decision": "기존 22 재사용·E02 확장",
+    "reason": "정수 계수 고차 다항식의 차수 단독 질의에는 기존 22를 쓴다. 항 목록·분수 분배·두 변수 계수와 속성 여러 개의 결합은 E02로 확장한다.",
+    "typeKeys": [
+      "1-1|문자의 사용과 식의 계산|22",
+      "textbook-20261125|교과서 문자와 식|E02"
+    ],
+    "reviewFile": "expression-review.json",
+    "censusDifficulty": "easy"
+  },
+  {
+    "groupId": "m1-b-linear-batch",
+    "name": "여러 일차식 계산의 연습 묶음",
+    "section": "일차식의 뜻Ⅱ",
+    "sourceRows": 41,
+    "acceptedRows": 41,
+    "deferredRows": 0,
+    "decision": "새 키 L01–L03",
+    "reason": "단일 식을 내는 기존 키를 바꾸지 않고 소문항 수와 수식의 연산 순서를 보존할 수 있게 확장했다. 다른 구조를 섞은 행도 전체 소문항의 견본을 대조했다.",
+    "typeKeys": [
+      "textbook-20261125|교과서 문자와 식|L01",
+      "textbook-20261125|교과서 문자와 식|L02",
+      "textbook-20261125|교과서 문자와 식|L03"
+    ],
+    "reviewFile": "linear-review.json",
+    "censusDifficulty": "easy"
+  },
+  {
+    "groupId": "m1-b-symbols",
+    "name": "곱셈·나눗셈 기호 생략과 복원",
+    "section": "문자의 사용과 식의 값",
+    "sourceRows": 40,
+    "acceptedRows": 23,
+    "deferredRows": 17,
+    "decision": "기존 01 재사용·E03 확장",
+    "reason": "기존 01은 반복 곱을 한 문자로 나눈 몫이다. 숫자 인수·괄호·왼쪽부터 나눈 몫·연산 기호 복원·복수 문항에는 새로운 표기 쌍을 사용한다.",
+    "typeKeys": [
+      "1-1|문자의 사용과 식의 계산|01",
+      "textbook-20261125|교과서 문자와 식|E03"
+    ],
+    "reviewFile": "expression-review.json",
+    "censusDifficulty": "easy"
+  },
+  {
+    "groupId": "m1-b-identity-parameter",
+    "name": "항등식이 되는 계수·상수 찾기",
+    "section": "방정식과 그 해",
+    "sourceRows": 23,
+    "acceptedRows": 23,
+    "deferredRows": 0,
+    "decision": "기존 키 재사용·교과서 새 키",
+    "reason": "기존 05의 두 상수 합과 31의 단일 상수는 재사용한다. 두 상수를 각각 답하거나 부호·분모·괄호가 있는 식에서 곱이나 차를 묻는 경우 Q01이 해당 조건을 생성한다. 기존 91은 두 미지수가 함께 걸린 연립 조건이다.",
+    "typeKeys": [
+      "1-1|일차방정식의 풀이|05",
+      "1-1|일차방정식의 풀이|31",
+      "textbook-20261125|교과서 문자와 식|Q01"
+    ],
+    "reviewFile": "equation-review.json",
+    "censusDifficulty": "mid"
+  },
+  {
+    "groupId": "m1-b-equation-parameter",
+    "name": "해 조건으로 방정식의 상수 구하기",
+    "section": "일차방정식의 활용(해의 응용)",
+    "sourceRows": 19,
+    "acceptedRows": 19,
+    "deferredRows": 0,
+    "decision": "기존 키 재사용·교과서 새 키",
+    "reason": "기존 15·16·27로 재현되는 지정근·공통근 문제를 먼저 대응했다. 양변의 분모·매개변수, 해의 배수, 후속 방정식은 Q02, 해의 부호와 자연수 개수는 Q06이 생성한다. 기존 17의 자연근 갈래는 집합 자체를 묻는다.",
+    "typeKeys": [
+      "1-1|일차방정식의 풀이|15",
+      "1-1|일차방정식의 풀이|16",
+      "1-1|일차방정식의 풀이|27",
+      "textbook-20261125|교과서 문자와 식|Q02",
+      "textbook-20261125|교과서 문자와 식|Q06"
+    ],
+    "reviewFile": "equation-review.json",
+    "censusDifficulty": "mid"
+  },
+  {
+    "groupId": "m1-b-poly-classify",
+    "name": "다항식·일차식·동류항 선택",
+    "section": "일차식의 뜻Ⅰ",
+    "sourceRows": 10,
+    "acceptedRows": 10,
+    "deferredRows": 0,
+    "decision": "E04 확장",
+    "reason": "단항식·일차식·동류항 가운데 요구한 종류를 세거나 고른다. 특히 상수, 소거되는 일차항, 문자 분모를 보기에서 구별한다.",
+    "typeKeys": [
+      "textbook-20261125|교과서 문자와 식|E04"
+    ],
+    "reviewFile": "expression-review.json",
+    "censusDifficulty": "easy"
+  },
+  {
+    "groupId": "m1-b-identity",
+    "name": "다항식 등식의 항등식 판별",
+    "section": "방정식과 그 해",
+    "sourceRows": 7,
+    "acceptedRows": 7,
+    "deferredRows": 0,
+    "decision": "교과서 새 키",
+    "reason": "기존 04는 개수만 답한다. Q03은 두 항등식의 위치를 답하거나 다른 문자의 제곱항이 소거되는 후보까지 판별해 개수를 답한다.",
+    "typeKeys": [
+      "textbook-20261125|교과서 문자와 식|Q03"
+    ],
+    "reviewFile": "equation-review.json",
+    "censusDifficulty": "easy"
+  },
+  {
+    "groupId": "m1-b-linear-missing",
+    "name": "계산 결과에서 어떤 식·잘못 계산한 식 복원",
+    "section": "일차식의 뜻Ⅱ",
+    "sourceRows": 7,
+    "acceptedRows": 7,
+    "deferredRows": 0,
+    "decision": "기존 18 재사용 및 새 키 L04",
+    "reason": "실수로 더했을 때의 바른 차는 18에 있다. 반대 방향으로 실수로 뺐을 때의 바른 합은 L04로 분리했다.",
+    "typeKeys": [
+      "1-1|문자의 사용과 식의 계산|18",
+      "textbook-20261125|교과서 문자와 식|L04"
+    ],
+    "reviewFile": "linear-review.json",
+    "censusDifficulty": "mid"
+  },
+  {
+    "groupId": "m1-b-equation-candidate",
+    "name": "대입하여 방정식의 해 판별",
+    "section": "방정식과 그 해",
+    "sourceRows": 5,
+    "acceptedRows": 5,
+    "deferredRows": 0,
+    "decision": "교과서 새 키",
+    "reason": "Q04는 공통 후보 또는 보기별 후보와 각 식의 양변을 대조해 한 개·두 개·각 항목 판정으로 답한다. 기존 33은 개수만 묻는다. 항상 참인 등식을 묻는 한 행은 원문 기준으로 Q03에 대응한다.",
+    "typeKeys": [
+      "textbook-20261125|교과서 문자와 식|Q03",
+      "textbook-20261125|교과서 문자와 식|Q04"
+    ],
+    "reviewFile": "equation-review.json",
+    "censusDifficulty": "easy"
+  },
+  {
+    "groupId": "m1-b-linear-equation",
+    "name": "다양한 계수·괄호의 일차방정식 풀이",
+    "section": "일차방정식의 풀이",
+    "sourceRows": 4,
+    "acceptedRows": 4,
+    "deferredRows": 0,
+    "decision": "기존 키 재사용·교과서 새 키",
+    "reason": "정수 계수 양변의 괄호 풀이는 기존 10을 쓴다. 기존 14에는 미지수인 비의 후항·기약분수 후속 요구가 없고 11에는 소수 괄호 전개가 없어 Q07에서 다룬다.",
+    "typeKeys": [
+      "1-1|일차방정식의 풀이|10",
+      "textbook-20261125|교과서 문자와 식|Q07"
+    ],
+    "reviewFile": "equation-review.json",
+    "censusDifficulty": "easy"
+  },
+  {
+    "groupId": "v-m1-core-polynomial-attributes-04b6dd97",
+    "name": "다항식 속성 명제",
+    "section": "일차식의 뜻Ⅰ",
+    "sourceRows": 4,
+    "acceptedRows": 2,
+    "deferredRows": 2,
+    "decision": "E05 부분 대응",
+    "reason": "첨부 보기 4개를 재독했다. 한 이차식에 관한 속성 판별 두 행은 E05, 여러 식을 함께 조사하는 나머지 두 행은 보류한다.",
+    "typeKeys": [
+      "textbook-20261125|교과서 문자와 식|E05"
+    ],
+    "reviewFile": "expression-review.json",
+    "censusDifficulty": "easy"
+  },
+  {
+    "groupId": "v-m1-core-equality-transform-9aea8011",
+    "name": "등식의 동치 변환 판정",
+    "section": "등식의 성질",
+    "sourceRows": 3,
+    "acceptedRows": 3,
+    "deferredRows": 0,
+    "decision": "교과서 새 키",
+    "reason": "그림은 후보 식 목록이다. 두 문자의 배수 관계에서 출발해 후보 전체 중 그 관계가 보장하는 두 식을 고른다.",
+    "typeKeys": [
+      "textbook-20261125|교과서 문자와 식|Q05"
+    ],
+    "reviewFile": "equation-review.json",
+    "censusDifficulty": "mid"
+  },
+  {
+    "groupId": "v-m1-core-linear-equation-kind-eec1e7ef",
+    "name": "정리 후 일차방정식 판별",
+    "section": "방정식과 그 해",
+    "sourceRows": 3,
+    "acceptedRows": 3,
+    "deferredRows": 0,
+    "decision": "교과서 새 키",
+    "reason": "보기 그림에서 이차항이 양변에서 소거되는 후보와 이차항이 남는 후보를 확인했다. 각 식을 정리해 일차방정식 개수를 센다.",
+    "typeKeys": [
+      "textbook-20261125|교과서 문자와 식|Q03"
+    ],
+    "reviewFile": "equation-review.json",
+    "censusDifficulty": "mid"
+  },
+  {
+    "groupId": "m1-b-poly-truth",
+    "name": "주어진 일차식의 속성·대입 진술 OX",
+    "section": "일차식의 뜻Ⅰ",
+    "sourceRows": 2,
+    "acceptedRows": 2,
+    "deferredRows": 0,
+    "decision": "E05 신규",
+    "reason": "한 일차식의 속성과 지정 입력의 대입값 진술에 각각 OX를 답한다.",
+    "typeKeys": [
+      "textbook-20261125|교과서 문자와 식|E05"
+    ],
+    "reviewFile": "expression-review.json",
+    "censusDifficulty": "easy"
+  },
+  {
+    "groupId": "v-m1-core-area-change-linear-8d167eb1",
+    "name": "도형 넓이 변화 방정식",
+    "section": "일차방정식의 활용(도형, 농도, 일)",
+    "sourceRows": 2,
+    "acceptedRows": 0,
+    "deferredRows": 2,
+    "decision": "보류",
+    "reason": "시안 필요. 직각삼각형의 밑변 축소·높이 증가와 겹친 두 넓이의 차를 읽어야 한다. 활용 56의 한 삼각형 밑변 역산과 조건이 다르다. 시안 필요. 사다리꼴의 아랫변을 늘인 그림과 넓이 증가량으로 연장 길이를 찾는다. 활용 57은 기존 두 밑변의 차를 주므로 대신하지 않는다.",
+    "typeKeys": [],
+    "reviewFile": "equation-review.json",
+    "censusDifficulty": "mid"
+  },
+  {
+    "groupId": "v-m1-core-equality-kind-choice-eec1e7ef",
+    "name": "등식과 식의 구별",
+    "section": "방정식과 그 해",
+    "sourceRows": 2,
+    "acceptedRows": 2,
+    "deferredRows": 0,
+    "decision": "교과서 새 키",
+    "reason": "보기 그림은 등식·부등식·식의 목록이다. 등호 없는 식과 부등식을 구별하고 등식 두 개를 모두 표시한다.",
+    "typeKeys": [
+      "textbook-20261125|교과서 문자와 식|Q03"
+    ],
+    "reviewFile": "equation-review.json",
+    "censusDifficulty": "mid"
+  },
+  {
+    "groupId": "v-m1-core-linear-expression-choice-04b6dd97",
+    "name": "일차식 선택",
+    "section": "일차식의 뜻Ⅰ",
+    "sourceRows": 2,
+    "acceptedRows": 1,
+    "deferredRows": 1,
+    "decision": "E04 부분 대응",
+    "reason": "두 첨부 보기를 재독했다. 일차식을 둘 고르는 한 행을 E04에 대응한다. 여러 변수 곱과 세 정답이 있는 행은 보류한다.",
+    "typeKeys": [
+      "textbook-20261125|교과서 문자와 식|E04"
+    ],
+    "reviewFile": "expression-review.json",
+    "censusDifficulty": "mid"
+  },
+  {
+    "groupId": "v-m1-core-picture-balance-9aea8011",
+    "name": "그림 저울의 수량 비",
+    "section": "등식의 성질",
+    "sourceRows": 2,
+    "acceptedRows": 0,
+    "deferredRows": 2,
+    "decision": "보류",
+    "reason": "시안 필요. 두 구매 묶음에서 종류별 그림 개수를 세고 서로 다른 물건 사이의 교환비를 정해야 한다. 계수만 인쇄한 등식은 구성 읽기를 생략한다. 시안 필요. 접시저울의 양쪽 공·추 개수와 평형을 읽어 공 여러 개의 무게를 구해야 한다. 등식 변형 문항만으로는 저울을 해석할 수 없다.",
+    "typeKeys": [],
+    "reviewFile": "equation-review.json",
+    "censusDifficulty": "mid"
+  },
+  {
+    "groupId": "m1-b-discount-installments",
+    "name": "정액 선차감·비율 할인 뒤 균등 납부",
+    "section": "일차방정식의 활용(증가와 감소, 원가와 정가)",
+    "sourceRows": 1,
+    "acceptedRows": 1,
+    "deferredRows": 0,
+    "decision": "교과서 새 키",
+    "reason": "먼저 정액 적립금을 차감하고 남은 금액에 정률 할인을 적용한 뒤 같은 금액으로 나누어 한 달분을 구한다.",
+    "typeKeys": [
+      "textbook-20261125|교과서 문자와 식|Q08"
+    ],
+    "reviewFile": "equation-review.json",
+    "censusDifficulty": "mid"
+  },
+  {
+    "groupId": "v-m1-core-equal-equation-roots-3af2eda7",
+    "name": "같은 해의 일차방정식 쌍",
+    "section": "일차방정식의 풀이",
+    "sourceRows": 1,
+    "acceptedRows": 1,
+    "deferredRows": 0,
+    "decision": "교과서 새 키",
+    "reason": "그림 속 목록을 읽어 여러 방정식의 해를 각각 구하고, 같은 해가 나오는 두 식을 모두 고른다. 견본에도 정수·소수·분수 표현이 있다.",
+    "typeKeys": [
+      "textbook-20261125|교과서 문자와 식|Q04"
+    ],
+    "reviewFile": "equation-review.json",
+    "censusDifficulty": "mid"
+  },
+  {
+    "groupId": "v-m1-core-equal-side-sum-3af2eda7",
+    "name": "삼각형 가장자리 같은 합",
+    "section": "일차방정식의 풀이",
+    "sourceRows": 1,
+    "acceptedRows": 0,
+    "deferredRows": 1,
+    "decision": "보류",
+    "reason": "시안 필요. 삼각형의 꼭짓점이 이웃 변과 공유되는 배치에서 각 변의 네 수를 선별한 뒤 서로 다른 두 문자를 구해야 한다.",
+    "typeKeys": [],
+    "reviewFile": "equation-review.json",
+    "censusDifficulty": "mid"
+  },
+  {
+    "groupId": "v-m1-core-equation-first-wrong-step-3af2eda7",
+    "name": "방정식 풀이의 최초 오류",
+    "section": "일차방정식의 풀이",
+    "sourceRows": 1,
+    "acceptedRows": 1,
+    "deferredRows": 0,
+    "decision": "교과서 새 키",
+    "reason": "그림의 풀이 줄을 앞에서부터 검사해 처음 동치가 깨진 단계와 올바른 해를 함께 구한다. 견본은 소수 계수를 정수화할 때 한 상수에 배수를 빠뜨린 경우다.",
+    "typeKeys": [
+      "textbook-20261125|교과서 문자와 식|Q09"
+    ],
+    "reviewFile": "equation-review.json",
+    "censusDifficulty": "mid"
+  },
+  {
+    "groupId": "v-m1-core-equation-step-operation-9aea8011",
+    "name": "저울 조작과 방정식 단계",
+    "section": "등식의 성질",
+    "sourceRows": 1,
+    "acceptedRows": 0,
+    "deferredRows": 1,
+    "decision": "보류",
+    "reason": "시안 필요. 저울에서 실제로 같은 양을 덜어낸 장면과 식의 전개·이항·나눗셈 단계 중 어느 단계가 대응하는지 함께 제시해야 한다.",
+    "typeKeys": [],
+    "reviewFile": "equation-review.json",
+    "censusDifficulty": "mid"
+  },
+  {
+    "groupId": "v-m1-core-grid-poster-area-4e824157",
+    "name": "격자 부착 면적식",
+    "section": "일차식의 뜻Ⅱ",
+    "sourceRows": 1,
+    "acceptedRows": 0,
+    "deferredRows": 1,
+    "decision": "보류 · 시안 필요",
+    "reason": "시안 필요. 포스터가 네 열 두 줄로 나뉜 그림의 가로·세로 전체 치수와 가로 방향 틈 셋, 세로 방향 틈 하나를 구별해야 한다. 간격이 표시된 배열과 넓이의 대응을 보류한다.",
+    "typeKeys": [],
+    "reviewFile": "linear-review.json",
+    "censusDifficulty": "mid"
+  },
+  {
+    "groupId": "v-m1-core-growing-boundary-pattern-71d53f43",
+    "name": "테두리 점의 단계 규칙",
+    "section": "일차방정식의 활용(비율, 시계, 규칙)",
+    "sourceRows": 1,
+    "acceptedRows": 0,
+    "deferredRows": 1,
+    "decision": "보류",
+    "reason": "시안 필요. 정사각형 테두리 배열의 점과 표의 위치를 대응시키고 여러 빈칸의 값을 합산한다. 활용 28은 수열의 한 항만 구한다.",
+    "typeKeys": [],
+    "reviewFile": "equation-review.json",
+    "censusDifficulty": "hard"
+  },
+  {
+    "groupId": "v-m1-core-growing-cross-pattern-71d53f43",
+    "name": "십자 팔 배열과 단계",
+    "section": "일차방정식의 활용(비율, 시계, 규칙)",
+    "sourceRows": 1,
+    "acceptedRows": 0,
+    "deferredRows": 1,
+    "decision": "보류",
+    "reason": "시안 필요. X자 모양의 네 방향이 자라는 그림에서 단계별 일반식과 개수에서 단계를 되찾는 두 답이 필요하다. 활용 21·29는 한 줄 배열의 역산만 묻는다.",
+    "typeKeys": [],
+    "reviewFile": "equation-review.json",
+    "censusDifficulty": "hard"
+  },
+  {
+    "groupId": "v-m1-core-growing-grid-44e2a2a5",
+    "name": "정사각 격자 점 개수",
+    "section": "문자의 사용과 식의 값",
+    "sourceRows": 1,
+    "acceptedRows": 0,
+    "deferredRows": 1,
+    "decision": "시안 필요·보류",
+    "reason": "단계마다 가로와 세로 점 수가 함께 늘어나는 격자를 읽어 일반항을 써야 한다. 시안 필요.",
+    "typeKeys": [],
+    "reviewFile": "expression-review.json",
+    "censusDifficulty": "mid"
+  },
+  {
+    "groupId": "v-m1-core-growing-open-pattern-71d53f43",
+    "name": "열린 세 변 점의 단계 역산",
+    "section": "일차방정식의 활용(비율, 시계, 규칙)",
+    "sourceRows": 1,
+    "acceptedRows": 0,
+    "deferredRows": 1,
+    "decision": "보류",
+    "reason": "시안 필요. 위가 열린 모양에서 양 옆과 밑변에 겹치는 점을 읽고 역산해야 한다. 활용 21·29의 도형 연결 규칙과 다르다.",
+    "typeKeys": [],
+    "reviewFile": "equation-review.json",
+    "censusDifficulty": "hard"
+  },
+  {
+    "groupId": "v-m1-core-joined-block-pattern-71d53f43",
+    "name": "공유 블록의 반복 모형",
+    "section": "일차방정식의 활용(비율, 시계, 규칙)",
+    "sourceRows": 1,
+    "acceptedRows": 0,
+    "deferredRows": 1,
+    "decision": "보류",
+    "reason": "시안 필요. 처음 붙인 블록과 그 뒤로 반복되는 입체 모형을 구별해 총 블록 수를 세고 반복 횟수를 찾아야 한다.",
+    "typeKeys": [],
+    "reviewFile": "equation-review.json",
+    "censusDifficulty": "hard"
+  },
+  {
+    "groupId": "v-m1-core-like-terms-choice-4e824157",
+    "name": "동류항 쌍 선택",
+    "section": "일차식의 뜻Ⅱ",
+    "sourceRows": 1,
+    "acceptedRows": 1,
+    "deferredRows": 0,
+    "decision": "기존 보기 지면에 새 키 L05",
+    "reason": "그림을 직접 열어 두 항씩 묶인 보기임을 확인했다. 기존 12는 지정 항과 동류항인 항의 개수를 묻는다. L05는 여러 쌍에서 맞는 두 쌍을 고른다.",
+    "typeKeys": [
+      "textbook-20261125|교과서 문자와 식|L05"
+    ],
+    "reviewFile": "linear-review.json",
+    "censusDifficulty": "mid"
+  },
+  {
+    "groupId": "v-m1-core-overlap-strip-44e2a2a5",
+    "name": "반복 겹침 직사각형",
+    "section": "문자의 사용과 식의 값",
+    "sourceRows": 1,
+    "acceptedRows": 0,
+    "deferredRows": 1,
+    "decision": "시안 필요·보류",
+    "reason": "겹친 정사각형의 그림을 읽어 겹침 횟수에서 띠의 둘레와 넓이 두 식을 구성한다. 시안 필요.",
+    "typeKeys": [],
+    "reviewFile": "expression-review.json",
+    "censusDifficulty": "mid"
+  },
+  {
+    "groupId": "v-m1-core-overlap-triangle-perimeter-4e824157",
+    "name": "겹친 정삼각형 둘레식",
+    "section": "일차식의 뜻Ⅱ",
+    "sourceRows": 1,
+    "acceptedRows": 0,
+    "deferredRows": 1,
+    "decision": "보류 · 시안 필요",
+    "reason": "시안 필요. 연속해서 겹친 정삼각형의 외곽선, 내부로 들어간 선, 밑변에서 중복되는 구간을 구별해야 한다. 겹침 위치·노출 길이가 보이는 그림의 생성과 검산을 보류한다.",
+    "typeKeys": [],
+    "reviewFile": "linear-review.json",
+    "censusDifficulty": "mid"
+  },
+  {
+    "groupId": "v-m1-core-polynomial-magic-square-4e824157",
+    "name": "다항식 마방진 빈칸",
+    "section": "일차식의 뜻Ⅱ",
+    "sourceRows": 1,
+    "acceptedRows": 0,
+    "deferredRows": 1,
+    "decision": "보류 · 시안 필요",
+    "reason": "시안 필요. 가로·세로·대각선으로 같은 합이 되는 격자에서 주어진 칸과 미지의 두 칸의 위치를 읽어야 한다. 수식만 제시하는 키로는 마방진의 조건을 전달할 수 없다.",
+    "typeKeys": [],
+    "reviewFile": "linear-review.json",
+    "censusDifficulty": "hard"
+  },
+  {
+    "groupId": "v-m1-core-polynomial-sum-pyramid-4e824157",
+    "name": "다항식 합 피라미드",
+    "section": "일차식의 뜻Ⅱ",
+    "sourceRows": 1,
+    "acceptedRows": 0,
+    "deferredRows": 1,
+    "decision": "보류 · 시안 필요",
+    "reason": "시안 필요. 연이어 놓인 세 층에서 이웃한 두 칸과 윗칸을 잇는 선을 읽고, 아랫줄의 두 위치를 차례로 역산해야 한다. 계산식 하나를 주면 위치와 의존 관계를 읽는 단계가 사라진다.",
+    "typeKeys": [],
+    "reviewFile": "linear-review.json",
+    "censusDifficulty": "mid"
+  },
+  {
+    "groupId": "v-m1-core-rectilinear-perimeter-4e824157",
+    "name": "직각 꺾인 도형 둘레식",
+    "section": "일차식의 뜻Ⅱ",
+    "sourceRows": 1,
+    "acceptedRows": 0,
+    "deferredRows": 1,
+    "decision": "보류 · 시안 필요",
+    "reason": "시안 필요. 직각으로 꺾인 윤곽에서 오목한 부분과 양 끝의 두께를 읽고 전체 높이와 둘레를 복원해야 한다. 직사각형의 두 변을 직접 주는 기존 19는 이 추론을 요구하지 않는다.",
+    "typeKeys": [],
+    "reviewFile": "linear-review.json",
+    "censusDifficulty": "mid"
+  },
+  {
+    "groupId": "v-m1-core-segment-linear-equation-3af2eda7",
+    "name": "선분 합의 일차방정식",
+    "section": "일차방정식의 풀이",
+    "sourceRows": 1,
+    "acceptedRows": 0,
+    "deferredRows": 1,
+    "decision": "보류",
+    "reason": "시안 필요. 분할된 직사각형 두 부분의 긴 변과 전체 길이 표식을 읽어 방정식을 세워야 한다. 풀이 10은 완성된 일차방정식만 제공한다.",
+    "typeKeys": [],
+    "reviewFile": "equation-review.json",
+    "censusDifficulty": "mid"
+  },
+  {
+    "groupId": "v-m1-core-shared-matchstick-chain-44e2a2a5",
+    "name": "변 공유 도형의 성냥 개수",
+    "section": "문자의 사용과 식의 값",
+    "sourceRows": 1,
+    "acceptedRows": 0,
+    "deferredRows": 1,
+    "decision": "시안 필요·보류",
+    "reason": "그림에서 공유하는 변을 찾아 일반항을 쓰고 특정 단계의 값을 구해야 한다. 기존 성냥개비 역산 문제와 발문이 달라 시안 필요.",
+    "typeKeys": [],
+    "reviewFile": "expression-review.json",
+    "censusDifficulty": "mid"
+  },
+  {
+    "groupId": "v-m1-core-symbol-product-truth-44e2a2a5",
+    "name": "곱셈 기호 생략 표현의 동치",
+    "section": "문자의 사용과 식의 값",
+    "sourceRows": 1,
+    "acceptedRows": 1,
+    "deferredRows": 0,
+    "decision": "E03 기호 판별 대응",
+    "reason": "첨부의 반복 인수와 분수 꼴 등식 두 개를 확인했다. E03에서 기호를 생략한 두 결과가 맞는지 OX로 묻는다.",
+    "typeKeys": [
+      "textbook-20261125|교과서 문자와 식|E03"
+    ],
+    "reviewFile": "expression-review.json",
+    "censusDifficulty": "mid"
+  },
+  {
+    "groupId": "v-m1-core-symbolic-partition-area-44e2a2a5",
+    "name": "삼각형 분할 영역의 넓이식",
+    "section": "문자의 사용과 식의 값",
+    "sourceRows": 1,
+    "acceptedRows": 0,
+    "deferredRows": 1,
+    "decision": "시안 필요·보류",
+    "reason": "밑변과 높이를 나눈 삼각형의 두 음영 조각을 그림에서 읽어 넓이식을 세워야 한다. 시안 필요.",
+    "typeKeys": [],
+    "reviewFile": "expression-review.json",
+    "censusDifficulty": "mid"
+  },
+  {
+    "groupId": "v-m1-core-ticket-ratio-total-99edbb2e",
+    "name": "인원 비와 요금표 총액",
+    "section": "일차방정식의 활용(수)",
+    "sourceRows": 1,
+    "acceptedRows": 0,
+    "deferredRows": 1,
+    "decision": "보류",
+    "reason": "시안 필요. 요금표의 무료 대상, 두 유료 인원수의 배수 관계, 총인원을 함께 사용해 입장료 총합을 구한다. 활용 06의 주어진 총액에서 개수를 구하는 문제와 다르다.",
+    "typeKeys": [],
+    "reviewFile": "equation-review.json",
+    "censusDifficulty": "mid"
+  },
+  {
+    "groupId": "v-m1-core-trapezoid-area-inverse-8d167eb1",
+    "name": "사다리꼴 넓이의 역산",
+    "section": "일차방정식의 활용(도형, 농도, 일)",
+    "sourceRows": 1,
+    "acceptedRows": 0,
+    "deferredRows": 1,
+    "decision": "보류",
+    "reason": "시안 필요. 그림의 아랫변과 수직 높이가 고정된 사다리꼴에서 윗변을 역산한다. 활용 57은 아랫변의 수치 대신 두 밑변의 차를 주므로 그대로 대응하지 않는다.",
+    "typeKeys": [],
+    "reviewFile": "equation-review.json",
+    "censusDifficulty": "mid"
+  }
+]

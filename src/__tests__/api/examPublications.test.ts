@@ -342,6 +342,12 @@ describe("반에 내기", () => {
     expect(
       (publication.payload as { problems: unknown[] }).problems,
     ).toHaveLength(3);
+    // 소단원의 교육과정 차례를 고정본에 싣는다(성적표 v2 단원 묶음 차례).
+    expect(
+      (
+        publication.payload as { problems: { unitOrder?: number }[] }
+      ).problems.every((p) => typeof p.unitOrder === "number"),
+    ).toBe(true);
   });
 
   it("같은 요청 번호의 재전송은 같은 답이고 아무것도 더 만들지 않는다 · 다른 내용이면 409", async () => {

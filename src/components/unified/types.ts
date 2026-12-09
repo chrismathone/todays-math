@@ -5,8 +5,63 @@ import type { StudioCrop } from "./studioHelpers";
 import type { EnglishBankQuestion } from "@/contracts/englishQuestionBank.contract";
 import type { QuestionRepresentation } from "@/contracts/questionFormats.contract";
 import type { NativeDescriptivePrint } from "@/lib/print/descriptive";
+// 계약은 zod 만 부른다 — 영어 모듈이 아니다(영어 울타리 밖)
+import type {
+  EnglishExtractGroupFields,
+  EnglishExtractHeadSolution,
+  EnglishExtractQuestionFields,
+  EnglishExtractSolution,
+} from "@/contracts/englishExtract.contract";
 
 export type SchoolLevel = "elementary" | "secondary";
+
+/** 오늘 영어 «문제 추출»의 같이 쓰는 머리 — 열쇠는 묶기의 머리 열쇠. */
+/**
+ * 지면에 그리는 같이 쓰는 머리([n~m] 발문 · 공통 지문 · 각주). 문항 크롭에는 머리가 없다 — 머리는 묶음 위에 한 번 찍는다
+ * (원장님 2026-12-08 «[11~12] 같은 것 크롭하지 않게» → «문항 크롭에서 빼고 한 번만»).
+ * ③ 에서 지금 조각을 읽었으면 글(`fields`), 아니면 ② 의 머리 상자 그림 그대로(`images` — 위에서 아래로).
+ */
+export interface StudioEnglishExtractHead {
+  key: string;
+  fields: EnglishExtractGroupFields | null;
+  /** 읽은 칸이 없을 때 그리는 원본 머리 조각 그림. */
+  images?: string[];
+  /** 머리 조각 지문 — 담은 판과 견줄 때 그림 글자 대신 쓴다(`studioEnglishPartsSignature`). */
+  source?: string;
+  /**
+   * ③ 에서 만든 공통 지문의 해석 · 어휘(2026-12-08) — 정답지에서 묶음 첫 문항의 해설 앞에 한 번. 머리 글을 고친 뒤로
+   * 다시 만들지 않았어도 싣는다(수학 해설과 같다 — 카드가 «다시 생성 필요»를 알린다).
+   */
+  solution?: EnglishExtractHeadSolution;
+}
+
+/**
+ * 오늘 영어 «문제 추출» 문항(2026-12-08 «수학과 동일한 프로그래스»)의 지면 칸. 은행 문항(`english`)과 다른 칸이다.
+ * 글 모드는 영어 렌더러(`EnglishPrintRenderer` 의 `ExtractQuestion` · `ExtractHeads`)만 그린다 — 영어 글은
+ * `content` 에 넣지 않아 수학 파서 · KaTeX 를 타지 않는다. 그림 모드는 `croppedImage`(이어 붙인 한 장)다.
+ */
+export interface StudioEnglishExtract {
+  mode: "text" | "image";
+  /** 인쇄된 이름 — "5" · "서술형 1" · ""(모름). */
+  label: string;
+  /** 글 모드의 문항 칸 — 그림 모드는 null. 배점(`points`)은 수학처럼 발문 끝에 찍는다(2026-12-08 · «배점 숨기기»면 숨는다). */
+  question: EnglishExtractQuestionFields | null;
+  /** 이 문항에 붙는 머리(차례대로) — 글 · 그림 모드 둘 다(크롭 그림에는 머리가 없다). */
+  heads: StudioEnglishExtractHead[];
+  /** 지면에서 이 문항 앞에 그리는 머리 — ④ 가 지면 차례로 정한다(범위는 지면 번호). 없으면 안 그린다. */
+  drawHeads?: StudioEnglishExtractHead[];
+  /**
+   * 글 모드 문항의 도표 · 그림(2026-12-08 — 수학 도형 경로) — 도형 차례대로 ③ 에서 다시 그린 SVG, 아직 못 그렸으면 잘라 둔
+   * 원본(수학 `studioProblem` 의 `figureUrls` 와 같은 규칙). 지면은 주어진 문장 뒤 · 지문 앞에 그린다. 없으면 칸이 없다.
+   */
+  figures?: string[];
+  /**
+   * ③ 에서 만든 해설(2026-12-08 «영어도 전체 해설 생성») — 정답은 크롭의 정답 칸(`answer`) 그대로. 정답지는 «번호 · 정답 →
+   * [해석] → [해설] → [오답 풀이] → [어휘]» 차례로 영어 렌더러(`ExtractAnswer`)가 그린다. 유형명(`kind`)은 데이터에만 있다.
+   * 읽은 글을 고친 뒤로 다시 만들지 않았어도 싣는다(수학 해설과 같다 — 카드가 «다시 생성 필요»를 알린다). 그림 모드 문항도 싣는다.
+   */
+  solution?: EnglishExtractSolution;
+}
 
 export interface StudioProblem {
   /** Render-only r2 author payload; not part of saved worksheet schemas. */
@@ -29,6 +84,8 @@ export interface StudioProblem {
     displayNumber: number;
     includePassage: boolean;
   };
+  /** 오늘 영어 «문제 추출» 문항 — 위 은행 문항(`english`)과 따로다. */
+  englishExtract?: StudioEnglishExtract;
   ocr?: MathgenProblemData;
   /** Full, nonrecursive source/edit snapshot; printable URLs remain derived output. */
   studioCrop?: StudioCrop;

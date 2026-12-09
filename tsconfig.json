@@ -37,6 +37,7 @@
     "playwright.config.ts",
     "scratch/rescued",
     "docs/planning/tracks/reports/concept-student-clear-20261006",
+    "scripts/qa/mathlab-claude-bench",
     "output",
     "tmp"
   ]

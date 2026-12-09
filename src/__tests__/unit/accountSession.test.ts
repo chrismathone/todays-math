@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ALL_WORKSPACE_MENUS } from "@/contracts/accountAccess.contract";
+import {
+  ALL_WORKSPACE_MENUS,
+  workspacePreviewMenus,
+} from "@/contracts/accountAccess.contract";
 vi.mock("server-only", () => ({}));
 type Token = Record<string, unknown>;
 type AuthConfig = {
@@ -82,7 +85,11 @@ describe("existing session access refresh", () => {
       token: { sub: "u1" },
     });
     expect(blocked?.menus).toEqual(
-      ALL_WORKSPACE_MENUS.filter((menu) => !menu.startsWith("english")),
+      ALL_WORKSPACE_MENUS.filter(
+        (menu) =>
+          !menu.startsWith("english") &&
+          !workspacePreviewMenus().includes(menu),
+      ),
     );
     mocks.findUnique.mockResolvedValue({
       ...user,

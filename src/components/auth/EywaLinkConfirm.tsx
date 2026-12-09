@@ -9,6 +9,7 @@ import {
   EYWA_LINK_TITLE,
   type EywaLinkRequest,
 } from "@/contracts/eywaLink.contract";
+import { eywaSsoLanding, readEywaSsoEntry } from "@/lib/eywa/ssoEntry";
 import styles from "./auth.module.css";
 
 /** AuthForm 의 연결 실패 문구와 같다 */
@@ -18,7 +19,7 @@ const ACTIONS = ["link", "dismiss"] as const;
 /**
  * eywa 연결 확인 (D-139 ⑹) — 로그인 화면과 같은 틀·글꼴·버튼(`auth.module.css`)만 쓴다. 새 스타일 없음.
  * 문구(제목·본문·버튼)는 원장님 확정 — `src/contracts/eywaLink.contract.ts`.
- * 누르면 `POST /api/account/eywa-link` 하나 · 끝나면 첫 화면으로. 거절되면 서버 문구를 경고 줄에 보이고 머문다.
+ * 누르면 `POST /api/account/eywa-link` 하나. 거절되면 서버 문구를 경고 줄에 보이고 머문다.
  */
 export function EywaLinkConfirm({ body }: { body: string }) {
   const router = useRouter();
@@ -47,15 +48,18 @@ export function EywaLinkConfirm({ body }: { body: string }) {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ action } satisfies EywaLinkRequest),
       });
+      const payload = (await res.json().catch(() => null)) as {
+        data?: { entry?: unknown };
+        error?: { message?: unknown };
+      } | null;
       if (!res.ok) {
-        const payload = (await res.json().catch(() => null)) as {
-          error?: { message?: unknown };
-        } | null;
         const message = payload?.error?.message;
         setAlert(typeof message === "string" ? message : NETWORK_ERROR);
         return;
       }
-      router.push("/");
+      const entry =
+        action === "link" ? readEywaSsoEntry(payload?.data?.entry) : undefined;
+      router.push(entry ? eywaSsoLanding(entry) : "/");
       router.refresh();
       succeeded = true;
       setLeaving(true);

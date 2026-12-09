@@ -143,7 +143,8 @@ describe("작업실 — 이전 작업 되살리기 문구", () => {
     });
     const branchId = "30000000-0000-4000-8000-000000000003";
     renderStudio(branchId);
-    const button = screen.getByRole("button", {
+    // 저장 단추는 원본이 있어야 선다(2026-12-08 아래 줄 정리) — 되살리기가 끝나기를 기다린다
+    const button = await screen.findByRole("button", {
       name: "우리학원 시험지에 저장",
     });
     await waitFor(() => expect(button).toBeEnabled());

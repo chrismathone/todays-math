@@ -8,6 +8,7 @@ import { EnglishAnswerPage } from "./EnglishAnswerPage";
 import { useMeasuredAnswerPages } from "./useMeasuredAnswerPages";
 import { useDescriptivePageReadiness } from "./useDescriptivePageReadiness";
 import WorkProgress from "../WorkProgress";
+import { PreviewReorder } from "./PreviewReorder";
 import { TEMPLATE_COMPONENTS } from "./templateComponents";
 import { useMeasuredPages } from "./useMeasuredPages";
 import type { PrintMeta, PrintOptions, ProblemReview } from "./types";
@@ -29,12 +30,15 @@ export function WorksheetPrint({
   options,
   printMeta,
   onReady,
+  onMove,
 }: {
   selected: StudioProblem[];
   title: string;
   options: PrintOptions;
   printMeta: PrintMeta;
   onReady: (ready: boolean) => void;
+  /** «문제 순서» 탭이 열려 있을 때만 온다 — 미리보기의 문항을 끌어 옮긴다(왼쪽 목록과 같은 `move`). */
+  onMove?: (index: number, offset: number) => void;
 }) {
   const [dismissedNotice, setDismissedNotice] = useState("");
   const problems = useMemo(
@@ -79,10 +83,14 @@ export function WorksheetPrint({
       ]),
     ) as PrintMeta;
     const today = new Date();
+    // 영어 문항만 있는 지면(오늘 영어 «시험지 만들기» · «문제 추출» ④)은 빈 칸을 영어 기본값으로 채운다(2026-12-08).
+    const englishOnly =
+      selected.length > 0 &&
+      selected.every((problem) => problem.english || problem.englishExtract);
     return {
       ...result,
-      title: title || "오늘 수학 학습지",
-      subject: result.subject || "수학",
+      title: title || (englishOnly ? "영어 시험지" : "오늘 수학 학습지"),
+      subject: result.subject || (englishOnly ? "영어" : "수학"),
       grade:
         result.grade ||
         [...new Set(selected.map((p) => p.grade).filter(Boolean))].join(" · "),
@@ -92,15 +100,24 @@ export function WorksheetPrint({
   const Template = TEMPLATE_COMPONENTS[options.template];
   const questions = useMeasuredPages(Template, problems, options, meta);
   const hasEnglish = problems.some((problem) => problem.variant.english);
+  // 오늘 영어 «문제 추출» 문항 — 해설을 만든 문항이 하나도 없으면 정답 · 해설 쪽을 만들지 않는다(2026-12-08 · 해설 생성 전에는
+  // 정답이 없다). 하나라도 있으면 수학과 같은 정답지(빠른 채점표 + «정답과 해설»)를 만들고 해설 글만 영어 렌더러가 그린다.
+  const showAnswers =
+    options.showAnswers &&
+    !(
+      problems.length > 0 &&
+      problems.every((problem) => problem.variant.englishExtract) &&
+      !problems.some((problem) => problem.variant.englishExtract?.solution)
+    );
   const englishAnswers = useMeasuredPages(
     EnglishAnswerPage,
-    hasEnglish && options.showAnswers ? ordinaryProblems : EMPTY,
+    hasEnglish && showAnswers ? ordinaryProblems : EMPTY,
     options,
     meta,
     true,
   );
   const mathAnswers = useMeasuredAnswerPages(
-    !hasEnglish && options.showAnswers ? ordinaryProblems : EMPTY,
+    !hasEnglish && showAnswers ? ordinaryProblems : EMPTY,
     options,
     meta,
   );
@@ -118,8 +135,8 @@ export function WorksheetPrint({
       answers.pages.length,
     ]),
     descriptiveItems.length > 0 &&
-      (options.template === "pyeongga" || options.showAnswers),
-    questions.ready && (!options.showAnswers || answers.ready),
+      (options.template === "pyeongga" || showAnswers),
+    questions.ready && (!showAnswers || answers.ready),
   );
   const scaled =
     questions.pages.some((page) => page.scales.some((scale) => scale < 1)) ||
@@ -128,6 +145,14 @@ export function WorksheetPrint({
   // output instead of silently shrinking a complete passage into unreadable type.
   const oversizedEnglish =
     scaled && selected.some((problem) => problem.english);
+  // 영어 «문제 추출»도 같은 규칙 — 줄어든 것이 글 모드 문항일 때만 멈춘다. 그림 모드는 원본 한 장이라 수학처럼 줄여 싣는다.
+  const oversizedEnglishExtract = questions.pages.some((page) =>
+    page.indices.some(
+      (index, offset) =>
+        problems[index]?.variant.englishExtract?.mode === "text" &&
+        page.scales[offset] < 1,
+    ),
+  );
   const oversizedDescriptive =
     options.template !== "pyeongga" &&
     questions.pages.some((page) =>
@@ -140,18 +165,19 @@ export function WorksheetPrint({
   const ready =
     questions.ready &&
     !oversizedEnglish &&
+    !oversizedEnglishExtract &&
     !oversizedDescriptive &&
     descriptiveReady &&
     !descriptiveOverflow &&
     !questions.layoutError &&
-    (!options.showAnswers || (answers.ready && !answers.layoutError));
+    (!showAnswers || (answers.ready && !answers.layoutError));
   useEffect(() => {
     onReady(ready);
     return () => onReady(false);
   }, [ready, onReady]);
   const descriptiveAnswerItems =
     options.template === "pyeongga" ? descriptiveItems : [];
-  const rubricItems = options.showAnswers ? descriptiveItems : [];
+  const rubricItems = showAnswers ? descriptiveItems : [];
   const total =
     questions.pages.length +
     descriptiveAnswerItems.length +
@@ -184,12 +210,15 @@ export function WorksheetPrint({
           problems={page.indices.map((index) => problems[index])}
           startingNumber={page.indices[0] + 1}
           splitIndex={page.splitIndex}
+          // 이어 싣는 조각의 축소는 조각 감싸개(`PieceClip`)가 맡는다 — 문항 자체는 배율 1 로 그린다.
           itemScales={page.scales.map((scale, offset) =>
-            problems[page.indices[offset]].variant.nativeDescriptive &&
-            options.template !== "pyeongga"
+            page.pieces?.[offset] ||
+            (problems[page.indices[offset]].variant.nativeDescriptive &&
+              options.template !== "pyeongga")
               ? 1
               : scale,
           )}
+          itemPieces={page.pieces}
           itemWhitespace={page.whitespace}
         />
       ),
@@ -253,9 +282,11 @@ export function WorksheetPrint({
       : "",
     oversizedEnglish
       ? "한 쪽에 들어가지 않는 영어 지문 또는 문항이 있어 출력을 멈췄습니다. 1단·좁은 여백으로 바꾸거나 원본 세트의 분량을 조정해 주세요."
-      : scaled && !oversizedDescriptive
-        ? "한 쪽보다 긴 문제는 내용이 잘리지 않도록 해당 문제만 축소했습니다."
-        : "",
+      : oversizedEnglishExtract
+        ? "한 쪽에 들어가지 않는 영어 지문이 있어 출력을 멈췄습니다. 1단·좁은 여백으로 바꾸거나 그 문항을 원본 이미지로 출력해 주세요."
+        : scaled && !oversizedDescriptive
+          ? "한 쪽보다 긴 문제는 내용이 잘리지 않도록 해당 문제만 축소했습니다."
+          : "",
   ]
     .filter(Boolean)
     .join("\n");
@@ -305,13 +336,26 @@ export function WorksheetPrint({
           </button>
         </div>
       )}
-      <div className={`${s.screenPreview} ${editor.previewStrip}`}>
+      <PreviewReorder
+        className={`${s.screenPreview} ${editor.previewStrip}`}
+        onMove={onMove}
+        indexAt={(pageKey, local) => {
+          const match = /^question-(\d+)$/.exec(pageKey);
+          return match
+            ? (questions.pages[Number(match[1])]?.indices[local] ?? null)
+            : null;
+        }}
+      >
         <PaperStrip
           id="worksheet-preview"
           label="시험지 미리보기"
           fill
           busy={!ready}
-          hint="옆으로 넘겨 보고, 쪽을 누르면 크게 볼 수 있어요."
+          hint={
+            onMove
+              ? "문제를 끌어 순서를 바꾸고, 쪽을 누르면 크게 볼 수 있어요."
+              : "옆으로 넘겨 보고, 쪽을 누르면 크게 볼 수 있어요."
+          }
           pages={pages.map((page, index) => ({
             key: page.key,
             node: (
@@ -334,7 +378,7 @@ export function WorksheetPrint({
             ...(ready ? { enlargeLabel: `${index + 1}쪽 확대` } : {}),
           }))}
         />
-      </div>
+      </PreviewReorder>
       {/* Export clients clone only this unscaled document, never the overview or dialog. */}
       <div className={s.printDocument} aria-hidden="true" inert>
         <div
@@ -357,7 +401,7 @@ export function WorksheetPrint({
         </div>
       </div>
       {questions.measureNode}
-      {options.showAnswers && answers.measureNode}
+      {showAnswers && answers.measureNode}
     </div>
   );
 }

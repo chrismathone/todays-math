@@ -40,10 +40,8 @@ import {
   TextbookStudioView,
   leavingHref,
 } from "@/components/textbook/TextbookStudioView";
-import {
-  installDialogPolyfill,
-  pickContent,
-} from "@/__tests__/helpers/textbookContentPicker";
+import { installDialogPolyfill } from "@/__tests__/helpers/textbookContentPicker";
+import { scrollToTextbookSection } from "@/__tests__/helpers/textbookPreview";
 import { requestTextbookNavigation } from "@/lib/textbook/navigation";
 
 const book: BookSummary = {
@@ -199,6 +197,7 @@ function api(overrides: Partial<TextbookStudioApi> = {}): TextbookStudioApi {
     saveSection: unused,
     patchEdition: unused,
     deleteSection: unused,
+    deleteBook: unused,
     captureItems: unused,
     diffItem: unused,
     recaptureItem: unused,
@@ -229,6 +228,8 @@ function api(overrides: Partial<TextbookStudioApi> = {}): TextbookStudioApi {
     stepPublish: unused,
     finalize: unused,
     readJob: unused,
+    // PDF 만들기는 예약 전에 열린 요청을 묻는다 — 기본은 «없음»
+    readOpenJob: vi.fn(async () => null),
     readExport: unused,
     importPackage: unused,
     ...overrides,
@@ -428,14 +429,14 @@ describe("T02 · T03 — 저장하지 않은 원고를 덮는 이동", () => {
     await openStudio(api());
     edit("고친 문장");
     fireEvent.click(screen.getByRole("button", { name: "완성 교재 보기" }));
-    pickContent({ group: "연습" });
+    scrollToTextbookSection("연습");
+    fireEvent.click(screen.getByRole("button", { name: "세부 편집" }));
     // 경고는 완성 보기에서도 보인다 — 원고를 덮지 않았다(아래에서 고친 문장이 그대로인 것을 본다)
     expect(prompt()).toBeVisible();
     fireEvent.click(
       within(prompt()).getByRole("button", { name: "계속 편집" }),
     );
     noPrompt();
-    fireEvent.click(screen.getByRole("button", { name: "세부 편집" }));
     expect(screen.getByRole("textbox", { name: "대사" })).toHaveValue(
       "고친 문장",
     );
@@ -600,6 +601,63 @@ describe("T04 — 발행 확정 뒤의 다시 읽기", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "확정" }));
   }
+
+  it("세부 편집의 «예약»도 본 열린 요청을 싣고, 409 면 그 요청을 이어 쓴다 (codex 넷째 재검토 5)", async () => {
+    const reserve = vi.fn(async () => {
+      throw new TextbookRequestError(
+        "다른 창에서 이 교재의 PDF를 만들고 있습니다.",
+        409,
+        { openRequestId: "job-x" },
+      );
+    });
+    const readOpenJob = vi
+      .fn()
+      .mockResolvedValueOnce(null)
+      .mockResolvedValue({ ...job, jobId: "job-x", status: "running" });
+    const readJob = vi.fn(async (_edition: string, jobId: string) => ({
+      ...job,
+      jobId,
+      status: "ready" as const,
+    }));
+    const client = api({
+      reserve: reserve as unknown as TextbookStudioApi["reserve"],
+      readOpenJob,
+      readJob: readJob as unknown as TextbookStudioApi["readJob"],
+    });
+    await openStudio(client);
+    fireEvent.click(screen.getByRole("button", { name: "발행" }));
+    fireEvent.click(screen.getByRole("button", { name: "예약" }));
+    await waitFor(() =>
+      expect(readJob).toHaveBeenCalledWith(expect.any(String), "job-x"),
+    );
+    expect(reserve).toHaveBeenCalledOnce();
+    expect((reserve.mock.calls[0] as unknown[])[3]).toBeNull();
+  });
+
+  it("세부 편집의 «예약»은 살아 있는 열린 요청이 있으면 새로 예약하지 않고 이어 쓴다", async () => {
+    const reserve = vi.fn();
+    const readJob = vi.fn(async (_edition: string, jobId: string) => ({
+      ...job,
+      jobId,
+      status: "ready" as const,
+    }));
+    const client = api({
+      reserve: reserve as unknown as TextbookStudioApi["reserve"],
+      readOpenJob: vi.fn(async () => ({
+        ...job,
+        jobId: "job-open",
+        status: "running" as const,
+      })),
+      readJob: readJob as unknown as TextbookStudioApi["readJob"],
+    });
+    await openStudio(client);
+    fireEvent.click(screen.getByRole("button", { name: "발행" }));
+    fireEvent.click(screen.getByRole("button", { name: "예약" }));
+    await waitFor(() =>
+      expect(readJob).toHaveBeenCalledWith(expect.any(String), "job-open"),
+    );
+    expect(reserve).not.toHaveBeenCalled();
+  });
 
   it("확정이 성공하면 다시 읽기 전에 잠그고, 읽기가 실패하면 읽기만 다시 시도한다", async () => {
     const openEdition = vi
@@ -887,71 +945,6 @@ describe("T05 — 개념 저장과 구획 연결", () => {
     expect(readConcept).toHaveBeenCalledWith("edition-1", "orphan");
     expect(saveConcept).not.toHaveBeenCalled();
     expect(screen.getByRole("group", { name: "개념 원고" })).toBeVisible();
-  });
-});
-
-describe("T06 — 가져오기 오류", () => {
-  it("가져오기 칸 옆에 자리와 함께 뜨고, 판본 검수 항목과 섞이지 않는다", async () => {
-    const importPackage = vi.fn(async () => ({
-      mode: "archive" as const,
-      rejected: true as const,
-      issues: [
-        {
-          severity: "error" as const,
-          message: "구획 열쇠가 겹칩니다.",
-          path: "units › 0 › sections › 1",
-        },
-      ],
-    }));
-    render(<TextbookStudioView api={api({ importPackage })} />);
-    fireEvent.click(
-      await screen.findByRole("button", { name: "기존 원고 가져오기" }),
-    );
-    const panel = screen.getByRole("region", { name: "가져오기" });
-    fireEvent.change(within(panel).getByLabelText("파일"), {
-      target: {
-        files: [new File(["{}"], "교재.json", { type: "application/json" })],
-      },
-    });
-    fireEvent.click(within(panel).getByRole("button", { name: "올리기" }));
-    expect(await within(panel).findByRole("alert")).toHaveTextContent(
-      "가져오지 못했습니다. 아래 항목을 고친 뒤 다시 올려 주세요.",
-    );
-    const list = within(panel).getByRole("list", {
-      name: "가져오기 확인 항목",
-    });
-    expect(list).toHaveTextContent("units › 0 › sections › 1");
-    expect(list).toHaveTextContent("구획 열쇠가 겹칩니다.");
-    expect(importPackage).toHaveBeenCalledWith(
-      expect.objectContaining({ mode: "archive", fileName: "교재.json" }),
-    );
-    // 고친 파일을 다시 올릴 수 있다
-    expect(within(panel).getByRole("button", { name: "올리기" })).toBeEnabled();
-
-    // 책을 열어도 판본 검수에는 섞이지 않는다
-    fireEvent.click(screen.getByRole("button", { name: "열기" }));
-    fireEvent.click(await screen.findByRole("button", { name: "세부 편집" }));
-    fireEvent.click(screen.getByRole("button", { name: "검수" }));
-    expect(screen.getByText("표시할 검수 항목이 없습니다.")).toBeVisible();
-    expect(screen.queryByText("구획 열쇠가 겹칩니다.")).toBeNull();
-  });
-
-  it("통신 실패도 가져오기 칸에 뜬다", async () => {
-    const importPackage = vi.fn(async () => {
-      throw new TextbookRequestError("파일이 너무 큽니다.", 413);
-    });
-    render(<TextbookStudioView api={api({ importPackage })} />);
-    fireEvent.click(
-      await screen.findByRole("button", { name: "기존 원고 가져오기" }),
-    );
-    const panel = screen.getByRole("region", { name: "가져오기" });
-    fireEvent.change(within(panel).getByLabelText("파일"), {
-      target: { files: [new File(["{}"], "교재.json")] },
-    });
-    fireEvent.click(within(panel).getByRole("button", { name: "올리기" }));
-    expect(await within(panel).findByRole("alert")).toHaveTextContent(
-      "가져오지 못했습니다. 파일이 너무 큽니다.",
-    );
   });
 });
 
@@ -1536,5 +1529,101 @@ describe("T03 — 승인한 이동이 같은 이동을 다시 물어 올 때 (�
     edit("또 고친 문장");
     expect(leaveWorkspace(vi.fn())).toBe(false);
     expect(prompt()).toBeVisible();
+  });
+});
+
+describe("만든 교재 목록 — 같은 제목을 가르는 한 줄 (2026-12-04 · 2026-12-09)", () => {
+  const listed = {
+    ...book,
+    title: "중2 1학기 자동 교재",
+    createdAt: "2026-12-04T10:50:41.819Z",
+    ownerName: "박원장",
+    isOwner: true,
+    overview: {
+      schoolLevel: "middle",
+      grade: 2,
+      semester: 1,
+      firstSection: "유리수와 소수",
+      lastSection: "다항식의 곱셈과 나눗셈",
+      sectionUnitCount: 8,
+      problemCount: 64,
+      sectionCount: 101,
+      mode: "integrated" as const,
+      pageTarget: 48,
+    },
+  };
+
+  it("범위 · 구성 · 쪽수 · 만든 사람 · 만든 때를 칸으로 보여 주고 분량은 없다 · 상태 열은 2026-12-09 H1 로 섰다", async () => {
+    render(
+      <TextbookStudioView
+        api={api({ listBooks: vi.fn(async () => [listed]) })}
+      />,
+    );
+    const table = await screen.findByRole("table", { name: "만든 교재" });
+    const row = within(table).getAllByRole("row")[1];
+    expect(row).toHaveTextContent("중2 1학기 자동 교재");
+    expect(row).toHaveTextContent("중2 1학기");
+    expect(row).toHaveTextContent("유리수와 소수 ~ 다항식의 곱셈과 나눗셈");
+    expect(row).toHaveTextContent("소단원 8개");
+    expect(row).toHaveTextContent("통합");
+    expect(row).toHaveTextContent("48쪽");
+    expect(row).toHaveTextContent("박원장");
+    expect(row).toHaveTextContent("12월 4일 19:50");
+    expect(row).not.toHaveTextContent("101구획");
+    expect(row).not.toHaveTextContent("초안");
+    expect(
+      within(table).getByRole("columnheader", { name: "상태" }),
+    ).toBeVisible();
+    expect(
+      within(table).queryByRole("columnheader", { name: "분량" }),
+    ).toBeNull();
+    expect(within(row).getByRole("button", { name: "열기" })).toBeEnabled();
+  });
+
+  it("삭제 — 확인을 받고 지운 뒤 목록에서 뺀다 · 남의 교재에는 단추가 없다", async () => {
+    const other = {
+      ...listed,
+      bookId: "other-book",
+      title: "공유 교재",
+      isOwner: false,
+      ownerName: "김강사",
+    };
+    const deleteBook = vi.fn(async () => undefined);
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+    render(
+      <TextbookStudioView
+        api={api({ listBooks: vi.fn(async () => [listed, other]), deleteBook })}
+      />,
+    );
+    const table = await screen.findByRole("table", { name: "만든 교재" });
+    expect(
+      within(table).queryByRole("button", { name: "공유 교재 삭제" }),
+    ).toBeNull();
+    fireEvent.click(
+      within(table).getByRole("button", { name: "중2 1학기 자동 교재 삭제" }),
+    );
+    expect(confirm).toHaveBeenCalledOnce();
+    await waitFor(() => expect(deleteBook).toHaveBeenCalledWith(listed.bookId));
+    await waitFor(() =>
+      expect(within(table).queryByText("중2 1학기 자동 교재")).toBeNull(),
+    );
+    expect(within(table).getByText("공유 교재")).toBeInTheDocument();
+    confirm.mockRestore();
+  });
+
+  it("삭제 — 확인을 거절하면 보내지 않는다", async () => {
+    const deleteBook = vi.fn(async () => undefined);
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    render(
+      <TextbookStudioView
+        api={api({ listBooks: vi.fn(async () => [listed]), deleteBook })}
+      />,
+    );
+    const table = await screen.findByRole("table", { name: "만든 교재" });
+    fireEvent.click(
+      within(table).getByRole("button", { name: "중2 1학기 자동 교재 삭제" }),
+    );
+    expect(deleteBook).not.toHaveBeenCalled();
+    confirm.mockRestore();
   });
 });

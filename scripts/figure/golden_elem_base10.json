@@ -1,0 +1,178 @@
+[
+ [
+  {
+   "version": "elem-1",
+   "kind": "base10",
+   "align": "place",
+   "heads": true,
+   "maxWidth": 340,
+   "rows": [
+    {
+     "hundreds": 1,
+     "tens": 5,
+     "ones": 9,
+     "label": "159"
+    },
+    {
+     "hundreds": 2,
+     "tens": 1,
+     "ones": 6,
+     "label": "216"
+    }
+   ],
+   "exchange": {
+    "from": "ones",
+    "to": "tens",
+    "label": "일 모형 10개 → 십 모형 1개"
+   }
+  },
+  "8df207338f562f030c3b312393a0690f4a0d54b664f669287521e0d38fa2a1c3"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "base10",
+   "align": "place",
+   "heads": true,
+   "maxWidth": 340,
+   "rows": [
+    {
+     "hundreds": 3,
+     "tens": 4,
+     "ones": 6,
+     "label": "346"
+    },
+    {
+     "hundreds": 2,
+     "tens": 5,
+     "ones": 8,
+     "label": "258"
+    }
+   ]
+  },
+  "1abddfaa9c86eb4e2663adb931525bcd3722c813fa2eac1f0f2448a20bab5e36"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "base10",
+   "align": "place",
+   "maxWidth": 240,
+   "rows": [
+    {
+     "hundreds": 10
+    }
+   ],
+   "caption": [
+    "백 모형 10개"
+   ],
+   "then": {
+    "rows": [
+     {
+      "thousands": 1,
+      "note": "1000"
+     }
+    ],
+    "caption": [
+     "천 모형 1개"
+    ]
+   }
+  },
+  "fab4d7269a04b5cb34dd66ea2748f8d975abeda2fc435ab119e1bec812ea7b40"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "base10",
+   "align": "place",
+   "maxWidth": 340,
+   "title": "처음",
+   "rows": [
+    {
+     "hundreds": 8,
+     "tens": 2,
+     "ones": 4
+    }
+   ],
+   "caption": [
+    "백 8 · 십 2 · 일 4",
+    "824"
+   ],
+   "then": {
+    "title": "바꾼 뒤",
+    "rows": [
+     {
+      "hundreds": 7,
+      "tens": 11,
+      "ones": 14,
+      "new": {
+       "tens": 10,
+       "ones": 10
+      }
+     }
+    ],
+    "caption": [
+     "백 7 · 십 11 · 일 14"
+    ]
+   }
+  },
+  "16df4f8b141898a0a727e14e8e91c83b81c8a4214e559dbb53795ae337b000ac"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "base10",
+   "align": "place",
+   "maxWidth": 340,
+   "title": "761",
+   "caption": [
+    "덜어 낼 수 518"
+   ],
+   "rows": [
+    {
+     "hundreds": 7,
+     "tens": 6,
+     "ones": 1
+    }
+   ],
+   "exchange": {
+    "from": "tens",
+    "to": "ones",
+    "label": "십 모형 1개 → 일 모형 10개"
+   }
+  },
+  "43809c39eb92de81f42645224398dc169c37b9aa5be9ba0b513d7ce094a4bba7"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "base10",
+   "rows": [
+    {
+     "hundreds": 2,
+     "tens": 3,
+     "ones": 4
+    }
+   ]
+  },
+  "821511e2ac4523f4b21ae1125fa01f049ccb101a7633954de4cb93074521f58e"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "base10",
+   "rows": [
+    {
+     "hundreds": 1,
+     "tens": 0,
+     "ones": 7
+    },
+    {
+     "tens": 5
+    }
+   ],
+   "equation": "107+50"
+  },
+  "265ade6deb217baaf3783bf6479ee4087c07af336f9341acb4f4e2d2bd406ffa"
+ ]
+]

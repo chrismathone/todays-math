@@ -6,7 +6,7 @@
  * `/concept-blank/print?s=…&view=…&print=1` 이 지면을 그린 뒤 인쇄 창을 바로 띄운다 — 원장님 2026-10-01).
  *
  * 🔴 고정 문항 — 화면은 고르기(`ConceptBlankSelection`)만 만든다. 지면은 `composeSheets` 가 정하고, 같은 고르기면
- * 언제나 같은 지면이다. 은행은 props(기본 `CONCEPT_BLANK_BANK`) — 실제 은행이 비어 있는 동안 시험은 `FIXTURE_BANK`.
+ * 언제나 같은 지면이다. 작업실은 학년 은행을 API로 읽고, 검수 화면은 은행을 직접 넘길 수 있다.
  * 고르기는 주소 `?blank=` 에도 싣는다(이 뷰가 보일 때만) — 새로 고치거나 즐겨찾기로 열면 되살아난다(DB 저장은 26 §7 잔고).
  *
  * 모양은 작업실 토큰 그대로(05 §8.9) · 두 칸은 영어 화면 결(05 §8.23) · 스위치는 진도 계획 화면 것(05 §8.10).
@@ -1120,6 +1120,15 @@ export default function ConceptBlankView({
                   : `${workspaceLibraryLabel(branchId)}에 저장`}
             </button>
           )}
+          {/* 사진 채점 제출을 학생별 · 지면별로 모아 본다(원장님 2026-12-04 · W1). 새 탭 — 출제 중이던 고르기를 잃지 않게. */}
+          <a
+            className={s.secondaryButton}
+            href="/concept-blank/records"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            채점 기록
+          </a>
           {printHref ? (
             <a
               className={s.primaryButton}

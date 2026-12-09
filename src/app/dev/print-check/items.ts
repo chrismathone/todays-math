@@ -83,6 +83,151 @@ export const SPECIMEN_ITEM_IDS = [
 
 export const ITEMS: PrintCheckItem[] = [
   {
+    id: "elem-factor-figures-20261209",
+    title:
+      "초등 거꾸로 나눗셈 L자 · 바둑돌 묶음 배열 · 수직선 독립 점 (초5 1-2)",
+    changed:
+      'table borders:"ladder", dotGrid 의 ringRows · loose · top · left · caption · beside, numberLine lines[].points · endDots · unit 이 생겼다. 옛 spec 의 엔진 SVG 는 바이트가 같다.',
+    look: "초5 1-2 그림 11장(e5/1-2-*/figures)을 개념서 · 칠판 · 흑백으로 A4 100% 출력한다. 제안: L자 줄이 나누는 수와 몫 사이를 가르는지, 바둑돌 회색이 흑백에서 돌로 읽히는지, 둥근 묶음 테두리와 돌이 붙어 보이지 않는지, 치수선 화살촉이 뭉개지지 않는지, 전구 자리 점이 눈금과 갈리는지 본다.",
+    lookFromSource: false,
+    evidence: [
+      "scripts/figure/elementary.py",
+      "scripts/figure/test_elem_round5.py",
+    ],
+    needs: "초5 1-2 개념 원고의 교재 출력본",
+    status: "대기",
+    changedOn: "2026-12-09",
+  },
+  {
+    id: "elem-division-frame-20261209",
+    title:
+      "초등 빈 세로 나눗셈 틀 — 몫 칸 · 빈 계산 줄 · 내려 쓰기 점선 화살표 (엔진 5차 A)",
+    changed:
+      "longDivision 에 frame(빈 틀)이 생겼다 — quotient · steps 를 null 로 두고 몫 칸 · 옅게 칠한 칸 · 빈 계산 줄 · 가로줄 · 점선 화살표만 그린다. 옛 spec 의 엔진 SVG 는 바이트가 같다.",
+    look: "초4 1-3-4~7 f2 · 초6 1-3-1~3 f2 를 개념서 · 칠판 · 흑백으로 A4 100% 출력한다. 제안: 몫 칸이 손으로 쓸 만한 크기인지, 칠한 칸이 흑백에서 보이는지, 빈 줄 간격이 손글씨 숫자에 넉넉한지, 점선 화살표가 가로줄과 겹쳐도 읽히는지 본다.",
+    lookFromSource: false,
+    evidence: [
+      "scripts/figure/elementary.py",
+      "scripts/figure/test_elem_division_frame.py",
+    ],
+    needs: "초4 · 초6 1-3 원고의 교재 출력본",
+    status: "대기",
+    changedOn: "2026-12-09",
+  },
+  {
+    id: "textbook-three-editions-solutions-20261209",
+    title: "교재 정답과 해설 H2 별책",
+    changed:
+      "권두 빠른 정답표와 두 단 풀이 위에 서술형·그림의 전폭 풀이를 조판합니다.",
+    look: "중2-1 학생용과 별책을 A4 100% 양면과 흑백으로 출력한다. 학생용 쪽 참조를 같은 문항과 대조한다. 권두 표의 줄무늬와 세로 여백, 안쪽 17mm·바깥쪽 13mm, 보라색 정답 줄, 전폭 전환선, 수식과 그림의 재단 간격을 확인한다. 대표예제는 쪽 위치만 적혀 있고 별책에 QR이 없는지 살핀다.",
+    lookFromSource: true,
+    evidence: [
+      "docs/design/mockups/textbook-answers-hifi-20261209.html",
+      "src/__tests__/unit/textbookSolutions.integration.test.ts",
+    ],
+    status: "대기",
+    needs: "같은 실제 원고의 학생용·별책 PDF와 양면 프린터",
+    changedOn: "2026-12-09",
+  },
+  {
+    id: "elem-solids-marks-20261209",
+    title:
+      "초등 직육면체 꼭짓점 이름 · 직각 표시 · 전개도 면 이름과 칸 배치 (엔진 4차)",
+    changed:
+      "cuboid 에 depthScale · vertexLabels · shadeFaces · faceLabels · rightAngle, cuboidPair 항목 hidden, netCuboid 에 faceLabels · marks · cells · cellSize 가 생겼다. 교재 저장 단계가 직육면체 옆면 색(#d4c09e)을 채움 단계로 받는다 — 전에는 칠판 · 책에 엔진의 황갈색으로 남았다. 옛 spec 의 엔진 SVG 는 바이트가 같다.",
+    look: "초5 2-5 그림 8장(엔진 미리보기 e5/figures/engine-preview/2-5-*)을 개념서 · 칠판 · 흑백으로 A4 100% 출력한다. 제안: ㄱ~ㅇ 이 꼭짓점에 붙어 읽히는지(ㄴ · ㅇ 은 면 안쪽), 직각 표시가 작아 뭉개지지 않는지, 윗면 · 아랫면 칠이 흑백에서 보이는지, 직육면체 옆면이 다른 면과 갈리는지, 2-5-6 f2 의 «2 cm» · «□ cm» 가 제 변에 이어져 보이는지, 세로 6 cm 가 높이 3 cm 보다 짧아 보이는지 본다.",
+    lookFromSource: false,
+    evidence: [
+      "scripts/figure/elem_advanced.py",
+      "scripts/figure/test_elem_solids_round4.py",
+      "src/lib/textbook/conceptFigureSvg.ts",
+      "src/__tests__/unit/figureSolidsRound4.test.ts",
+    ],
+    needs: "초5 2-5 개념 원고에 spec 이 들어간 뒤의 교재 출력본",
+    status: "대기",
+    changedOn: "2026-12-09",
+  },
+  {
+    id: "elem-numberline-rows-20261209",
+    title: "초등 수직선 두 줄 · 칸 안 점선 · 낱개 동그라미 (엔진 3차)",
+    changed:
+      "numberLine 에 lines(같은 축척 여러 줄 · 왼쪽 식 · 화살촉 있는 활 · 끝점 · 활 위 괄호) · numbers · major · width, tapeRows 에 칸 divide(칸 안만 점선) · cellHeight · dots · outline 이 생겼다. 옛 spec 의 지면은 바이트가 같다.",
+    look: "초5 1-1 그림 5장(엔진 미리보기 e5/figures/engine-preview)을 개념서 · 칠판 · 흑백으로 A4 100% 출력한다. 제안: 1칸 눈금(약 3.5mm)과 긴 눈금이 갈리는지, 활의 화살촉과 끝점이 뭉개지지 않는지, 칸 안 점선이 실선 경계와 구별되는지, 낱개 동그라미 9개가 셀 수 있게 떨어져 보이는지 본다.",
+    lookFromSource: false,
+    evidence: [
+      "scripts/figure/elementary.py",
+      "scripts/figure/test_elem_tape_frac.py",
+      "src/__tests__/unit/figureTapeFracRound2.test.ts",
+    ],
+    needs: "초5 1-1 개념 원고에 spec 이 들어간 뒤의 교재 출력본",
+    status: "대기",
+    changedOn: "2026-12-09",
+  },
+  {
+    id: "textbook-three-editions-teacher-20261209",
+    title: "교재 학생용·교사용의 같은 쪽과 답 색",
+    changed:
+      "교사용 미리보기와 조판은 학생용 배치에 벽돌색 답과 교사용 표지를 얹습니다.",
+    look: "같은 교재를 컬러와 흑백 A4 100% 양면으로 출력한다. 제목·권차 아래 교사용 17pt가 읽히고, 표지 그림과 겹치지 않는지 확인한다. 두 책의 옆 탭·꼬리말·쪽 번호·문항·풀이선·QR 위치가 같아야 한다. 학생용이 비워 둔 빈칸과 쓰기 자리에서 긴 답·다층 수식이 선이나 다른 내용과 겹치지 않는지 보고, 두 책의 문제와 개념 QR을 실제 휴대폰으로 읽는다.",
+    lookFromSource: true,
+    evidence: [
+      "docs/planning/tracks/reports/textbook-three-editions-20261209.md",
+      "src/__tests__/unit/textbookThreeEditions.integration.test.ts",
+    ],
+    status: "대기",
+    needs:
+      "동일 실제 원고의 두 조판 PDF, 긴 제목·긴 개념 답·서술형·QR, 양면 프린터와 휴대폰",
+    changedOn: "2026-12-09",
+  },
+  {
+    id: "elem-tape-frac-20261209",
+    title: "초등 띠 늘어놓기 · 반으로 나눈 분수 막대 (엔진 2차)",
+    changed:
+      "tapeRows 에 칸 띄움 gap(통막대와 등분 막대를 한 줄 · 한 축척) · 칸 바깥 above/below · 줄 끝 endLabel · notes · 한 쪽 여러 괄호(라벨 없이도) · width, fracBars 에 boxWidth/boxHeight · split(고른 칸만 가로 점선 · 반 짙게) · labels 가 생겼다. 옛 spec 의 지면은 바이트가 같다.",
+    look: "초6 1-1 그림 6장(엔진 미리보기 e6/figures/engine-preview)을 개념서 · 칠판 · 흑백으로 A4 100% 출력한다. 제안: 11÷6 의 6등분 칸(약 2mm)이 뭉개지지 않는지, 막대 사이 띄움이 «떨어진 막대»로 읽히는지, 정사각형의 두 채움이 흑백에서 갈리는지, 가로 점선이 끊겨 보이는지, 칸 위 분수 라벨이 칸에 붙어 읽히는지 본다.",
+    lookFromSource: false,
+    evidence: [
+      "scripts/figure/elementary.py",
+      "scripts/figure/elem_advanced.py",
+      "scripts/figure/test_elem_tape_frac.py",
+      "src/__tests__/unit/figureTapeFracRound2.test.ts",
+    ],
+    needs: "초6 1-1 개념 원고에 spec 이 들어간 뒤의 교재 출력본",
+    status: "대기",
+    changedOn: "2026-12-09",
+  },
+  {
+    id: "elem-place-value-marks-20261209",
+    title: "초등 수 모형 자리 맞춤 · 세로셈 받아올림/받아내림 (엔진 1차)",
+    changed:
+      'base10 에 align:"place"(공통 열 · 자리 머리 · 천 모형 · 묶어 바꾸기 고리와 화살표 · 두 장면 · 새 모형 강조), columnOp 에 heads · marks(작은 수 · 빈 네모 · 빗금)가 생겼다. 옛 spec 의 지면은 바이트가 같다.',
+    look: "초3 1-1 그림 9장(엔진 미리보기 e3/figures/engine-preview)을 개념서 · 칠판 · 흑백으로 A4 100% 출력한다. 제안: 일 모형(약 0.5mm)이 뭉개지지 않는지, 고리 · 빗금 · 작은 받아올림 수가 강조색(흑백에서는 회색)으로 숫자와 구별되는지, 점선 모형 · 점선 상자의 점선이 끊겨 보이는지, 천 모형의 세 면이 갈리는지, 받아내림 «10» 두 개가 붙어 읽히지 않는지 본다.",
+    lookFromSource: false,
+    evidence: [
+      "scripts/figure/elementary.py",
+      "scripts/figure/test_elem_place_value.py",
+      "src/__tests__/unit/figurePlaceValueMarks.test.ts",
+    ],
+    needs: "초3 1-1 개념 원고에 spec 이 들어간 뒤의 교재 출력본",
+    status: "대기",
+    changedOn: "2026-12-09",
+  },
+  {
+    id: "textbook-concept-figures-20261208",
+    title: "교재 개념 그림 — 개념서 · 칠판 · 사용자 색 · 흑백 인쇄",
+    changed:
+      "개념서와 대화·강의의 칠판이 같은 엔진 그림을 지면 색에 맞추어 표시한다.",
+    look: "그림이 있는 세 형식을 기본색·사용자 색·흑백으로 A4 100% 출력한다. 선과 라벨, 옅은 채움과 바탕이 구별되는지, 개념서의 캡션이 그림과 같은 쪽에 놓이는지 확인한다.",
+    lookFromSource: true,
+    evidence: [
+      "src/lib/textbook/conceptFigureSvg.ts",
+      "src/lib/textbook/render/blocks/conceptFigure.ts",
+    ],
+    needs: "그림이 들어간 교재 원고와 기본색·사용자 색·흑백 출력본",
+    status: "대기",
+    changedOn: "2026-12-08",
+  },
+  {
     id: "concept-blank-scan-20261125",
     title: "개념 백지 사진 채점 — P1 QR·네 모서리 표식",
     changed:
@@ -274,24 +419,6 @@ export const ITEMS: PrintCheckItem[] = [
     changedOn: "2026-10-19",
   })),
   {
-    id: "print-info-color-20261019",
-    title: "시험지 정보줄 대비 · 지면 색상 비교 시안",
-    changed:
-      "선행 감사에서 기존 정보줄에 readablePaperColor를 적용하고 /dev/print-color-hifi에 비교 시안을 남겼다. 이후 확정 C2를 실제 여섯 양식에 적용했으며, 양식별 실물 검수는 별도 C2 항목 여섯 개에서 관리한다. C5는 적용 전 모습이다.",
-    look: "사이언·주황·노랑에서 정보줄의 제목·학교·날짜가 흐리지 않은지 확인한다. 날짜 표시를 끄면 정보줄에서도 시험일이 없어야 한다. 시안은 각 템플릿의 남색·사이언·주황 및 회색조를 비교하고, 선·머리 면·번호가 구별되는지 본다.",
-    lookFromSource: true,
-    evidence: [
-      "docs/planning/tracks/brief-print-info-color-codex.md",
-      "docs/planning/tracks/reports/print-info-color-codex-20261019.md",
-      "src/components/unified/print/ExamDetails.tsx",
-      "src/app/dev/print-color-hifi/",
-    ],
-    needs:
-      "실제 지면은 아래 양식별 C2 검수 항목을 따른다. /dev/print-color-hifi는 로컬 개발용 색상·회색조·이전 C5 비교 화면이다.",
-    status: "대기",
-    changedOn: "2026-10-19",
-  },
-  {
     id: "exam-study-original-graphs-20261018",
     title: "기출 대비 자작 그래프·복합 도형",
     changed:
@@ -324,6 +451,64 @@ export const ITEMS: PrintCheckItem[] = [
     changedOn: "2026-10-18",
   },
   {
+    id: "exam-report-v2-20261209",
+    title: "월말평가 성적표 v2 — 요약 한 장 + 뒷장(Hi-fi H1-a)",
+    changed:
+      "반 지면 설정의 «요약 한 장 + 뒷장»을 고르면 1쪽 요약(사실 한 줄 · 점수 · 성취 수준 · 반 안에서 가운데 절반 띠 · 난이도/소단원 막대 · 다음 할 일 · 원장님 한마디) · 2쪽 추세(지난 월말평가 2회 이상일 때만) · 3쪽 문항별 결과 · 4쪽 틀린 문항 다시 보기(선택 · 기본 끔)를 낸다. 화면과 서버 PDF 가 같은 CSS 문자열이다. 재시험 원천이 없어 «재시험 뒤» 열 · 재시험 날짜 줄은 숨는다. 원장님 한마디는 1쪽 맨 아래의 고정 칸(4줄 · 10pt · 줄간 1.75)이다 — 한마디가 없거나 꺼져도 자리는 같고(테두리 · 제목만 안 그림), 4줄을 넘는 글은 화면 · 서버가 저장 · 확정 · 인쇄를 막는다(원장님 2026-12-09). 넘치면 화면은 경고 · 서버는 PDF 를 거절한다.",
+    look: "흑백 · 배경 인쇄 끔에서 정오(○ · ✕) · 오르내림(▲ · ▼) · 띠 안/위/아래 문장 · 나/반 평균 선(실선 · 점선)이 구별되는가. 1쪽 블록이 겹치거나 쪽 밖으로 넘치지 않는가(긴 이름 · 4줄 꽉 찬 원장님 한마디 · 소단원 이름이 긴 시험). 4줄 꽉 찬 한마디가 칸 안에 들고, 한마디가 없을 때 그 자리가 비어 있는가. 문항표 30행 넘는 시험의 이어지는 쪽, 다시 보기 쪽의 수식 · 그림이 잘리지 않는가. 9pt 미만 글자(띠 눈금 7.4pt · 범례 7.6pt 는 시안 치수)가 읽히는가.",
+    lookFromSource: true,
+    evidence: [
+      "docs/design/mockups/exam-report-v2-hifi-20261209.html",
+      "docs/planning/monthly-exam-plan-20261017.md",
+      "src/components/exam-report/ExamReportV2Paper.tsx",
+      "src/components/exam-report/v2Css.ts",
+      "src/lib/examReport/v2/analysis.ts",
+      "src/lib/examReport/v2/overflowDom.ts",
+      "src/lib/examReport/v2Note.ts",
+    ],
+    needs:
+      "/dev/exam-report-v2 의 예시(지어낸 자료)를 A4 100% · 흑백으로 출력. 실제 반: 낸 월말평가의 성적표 → 반 지면 설정 «요약 한 장 + 뒷장» → 미리보기 · 반 인쇄 · 확정 PDF 를 출력해 같은지 본다.",
+    status: "대기",
+    changedOn: "2026-12-09",
+  },
+  {
+    id: "exam-report-v2-units-20261209",
+    title: "성적표 v2 1쪽 — 소단원이 많을 때(오른쪽 긴 열 · 차례대로 묶음)",
+    changed:
+      "1쪽 막대 자리를 (가) «오른쪽 긴 열»로 바꿨다(원장님 2026-12-09): 왼쪽 58mm 칸에 난이도 막대와 «반 안에서» 띠, 오른쪽 넓은 칸에 소단원 막대 — 이름은 한 줄(단원표에서 가장 긴 41자까지). 막대가 7개 · 11개를 넘거나 꺾이는 이름이 있으면 줄 사이만 두 단계로 좁힌다(글자 크기 그대로 · 높이는 그 단계 치수로 판정). 1쪽에 다 서지 않으면(19개 넘게) 소단원을 교육과정 차례대로 이어 묶어(묶음마다 10개 이하) «첫 소단원» 한 줄 + «~ 끝 소단원» 한 줄의 두 줄 고정 짜임으로 보이고(이름 칸 82mm — «~ » + 41자까지 한 줄 · 막대 17mm) 제목은 «단원별 맞힌 수», 소단원 하나하나는 뒷장 «소단원별 결과» 표에 싣는다(원장님 (B)). 판정은 `v2UnitBarsPlan` 한 곳이다. 차례는 새 발행본에 실은 교육과정 차례이고, 옛 발행본은 문항 번호 순(낸 그대로). 대단원이 여럿이면 묶음 글 · 뒷장 표도 «단원».",
+    look: "13개 · 19개(이름 41자) · 32개(묶음, 이름 41자 · 22자) 모두 1쪽이 꼬리말을 덮지 않는가 — 한마디 4줄 꽉 참 · 반 평균 칸 켬. 41자 이름이 한 줄인가. 묶음 이름이 «첫» / «~ 끝» 두 줄로만 서고 어느 줄도 꺾이지 않는가 · 막대 · 숫자가 두 줄 가운데에 서는가. 반 평균 눈금(벽돌색 세로 금)이 제 막대 위아래로만 조금 나오고 이웃 막대의 눈금과 이어져 보이지 않는가. 좁아진 «반 안에서» 띠의 눈금 숫자 · «나 72»가 겹치지 않는가. 뒷장 «소단원별 결과» 표가 30행에서 다음 쪽으로 이어지는가.",
+    lookFromSource: true,
+    evidence: [
+      "src/lib/examReport/v2/unitBars.ts",
+      "src/components/exam-report/ExamReportV2Paper.tsx",
+      "src/components/exam-report/v2Css.ts",
+      "e2e/exam-report-v2-note/units.spec.ts",
+    ],
+    needs:
+      "/dev/exam-report-v2 → 상황 «소단원 13개 · 이름 41자» · «소단원 19개 · 이름 41자» · «소단원 32개 · 이름 41자 — 묶음» · «소단원 32개 · 이름 22자 — 묶음», 원장님 한마디 «4줄 꽉 참», «반 평균 칸» 켬 → A4 100% · 흑백으로 출력.",
+    status: "대기",
+    changedOn: "2026-12-09",
+  },
+  {
+    id: "exam-report-v2-note-symbols-20261209",
+    title:
+      "성적표 v2 한마디의 글 기호(♥ ✔ ☺ ❤ ★ ∠ ∴ ㉠ ① ⑴) · 뒷장 ✕ — 실은 기호 글꼴",
+    changed:
+      "한마디에 글 기호를 받는다(원장님 2026-12-09). 운영 PDF 렌더러에는 대체 글꼴이 없어 Pretendard 에 없는 기호용 부분 집합 «Report Symbols»(Noto Sans KR 의 동그라미 · 괄호 글자 · Noto Sans Symbols 2 · Symbols · Math, OFL)를 실었다 — 한마디 칸과 v2 지면의 글꼴 차례에 들어간다. 받는 글자는 실은 글꼴에 글리프가 있는 것뿐이라 한자는 이제 거절된다(㉠ ① ⑴ ㈀ ⒜ ❶ 같은 동그라미 · 괄호 글자는 받는다 — 한자를 두른 ㈠ ㊀ 은 거절). 뒷장 문항표의 ✕ 도 Pretendard 에 없어 Mac 에서는 Zapf Dingbats 로 · 운영에서는 □ 로 찍힐 자리였는데 이제 이 글꼴로 찍힌다.",
+    look: "한마디의 ♥ ✔ ☺ ❤ ★ ∠ ∴ 가 □ 없이 검은 글자로 찍히고 줄 간격이 고른가. ∠ ∴ 처럼 수학 글꼴에서 오는 기호의 크기가 본문과 어울리는가. Pretendard 의 ① ② ③ 과 Noto Sans KR 의 ㉠ ⑴ ㈀ 의 크기 차이가 거슬리지 않는가. 뒷장 문항표의 ✕ 가 ○ 와 같은 무게로 보이는가.",
+    lookFromSource: true,
+    evidence: [
+      "e2e/exam-report-v2-note/pdf.spec.ts",
+      "public/fonts/ReportSymbols-subset.woff2",
+      "src/components/exam-report/v2Css.ts",
+      "src/lib/examReport/v2Note.ts",
+    ],
+    needs:
+      "운영(Vercel · Sparticuz Chromium)에서 한마디에 «♥ ✔ ☺ ❤ ★ ∠ ∴ ㉠ ① ⑴ ㈀ ⒜»를 넣은 학생의 확정 PDF 를 받아 1쪽 한마디 · 3쪽 ✕ 를 A4 100% 로 출력.",
+    status: "대기",
+    changedOn: "2026-12-09",
+  },
+  {
     id: "exam-report-confirmed-print",
     title: "실제 월말평가 성적표 — 확정 보관 PDF · 반 인쇄",
     changed:
@@ -337,41 +522,6 @@ export const ITEMS: PrintCheckItem[] = [
     ],
     needs:
       "낸 시험의 채점을 마친 반 → 성적표 → 요약 형식 확정 및 확정 전 포함 인쇄. 기존 M1 보관본은 원래 쪽이 유지되는지 확인. 문장 상한 실측 뒤 프린터 100% 배율로 확인.",
-    status: "대기",
-    changedOn: "2026-10-19",
-  },
-  {
-    id: "exam-report-styles",
-    title: "월말평가 성적표 — 합의한 네 양식 비교",
-    changed:
-      "H1·편지형·정오 격자형·장부형을 제품과 같은 CSS·조판으로 비교한다. 증서·신문·큰 숫자는 제외로 표시한다. 고정 기록의 첫 쪽 자리를 먼저 예약하고 넘친 오답 행만 잇는다.",
-    look: "A4 세로 · 9pt 이상 · 긴 문장과 오답 10·16·20개 · 재시험·문의 첫 쪽 유지 · 오답 행만 이어지는 쪽 · 전체 정오 번호·기호 · 결시 추이의 끊김 · 배경 인쇄 끔과 회색조 가독을 확인한다.",
-    lookFromSource: true,
-    evidence: [
-      "src/app/dev/exam-report-styles/page.tsx",
-      "docs/planning/tracks/brief-exam-report-styles-codex.md",
-    ],
-    scale:
-      "지어낸 학생·20문항·월말평가 이력. 네 양식 × 구성 두 가지 × 13상황 = 실제 Chromium PDF 104벌. 관련 자동 시험 26파일·528개 통과. 실물 검수 대기.",
-    status: "대기",
-    changedOn: "2026-10-19",
-  },
-  {
-    id: "exam-report-hifi",
-    title: "월말평가 성적표 — H1 선택 · 새 부품",
-    changed:
-      "H1 선택 · 새 부품으로 S1 요약 · C2 반 정오 격자를 그린다. 시안과 서버 HTML이 같은 지면을 쓴다.",
-    look: "선택된 H1을 실물에서 9pt 이상 글자 · 긴 이름과 원장님 문장의 잘림 · 긴 오답 표의 이어지는 쪽 · 풀이 미노출 · C2 가로 A4 · 배경 인쇄를 꺼도 정오와 수치가 남는지 확인한다.",
-    lookFromSource: true,
-    evidence: [
-      "src/app/dev/exam-report-hifi/page.tsx",
-      "docs/planning/tracks/brief-exam-report-eywa-codex.md §A",
-      "docs/planning/tracks/brief-exam-report-paper-codex.md",
-      "src/components/exam-report/ExamReportPaper.tsx",
-      "docs/planning/23-achievement-report.md §7.2",
-    ],
-    scale:
-      "지어낸 20문항 · 8명. 기본·많은 오답·0점·만점·결시·미채점·긴 이름과 문장 예시.",
     status: "대기",
     changedOn: "2026-10-19",
   },
@@ -4045,6 +4195,481 @@ export const ITEMS: PrintCheckItem[] = [
       "문제 추출에서 도형 하나에 빗금을 방향 셋 × 간격 셋으로 칠한 시험지(작은 도형 · 큰 도형 각각) — 인쇄 한 장 + HWPX 한 부",
     status: "대기",
     changedOn: "2026-11-11",
+  },
+  {
+    id: "condition-box-boundary-20261204",
+    title:
+      "(가)·(나) 조건 상자 — 발문이 상자 밖에 · 항목마다 한 줄 · (나) 앞 «•» 없음",
+    changed:
+      "원장님 2026-12-04 «문제 13번 추출 버그». ① 상자 마지막 항목이 마침표 없이 끝나면(«(나) f(0)=2») 뒤 발문이 상자 안으로 들어가던 것을 " +
+      "문단 경계로 끊는다(`keepMeaningfulParagraphs` · 인식 블록의 상자 경계 `rawBoxEnd`). ② 라벨이 있는 항목((나) · ㄴ. · 나.) 앞의 구분자 «•» 를 지운다 — " +
+      "〈보기〉 ㄱ·ㄴ·ㄷ 상자도 같다. 라벨 없는 불릿 항목(«• 첫째»)의 불릿은 그대로다. ③ 글로만 온 인식의 «<조건> (가) … • (나) …» 한 줄을 상자로 바꾼다.",
+    look:
+      "(시안) ① (가)·(나) 조건 상자 뒤의 발문(«f(2)의 값이 …»)이 상자 테두리 밖, 다음 문단으로 찍히는가. ② 항목이 줄마다 하나씩이고 (나) · ㄴ. 앞에 점(•)이 없는가. " +
+      "③ 〈보기〉 ㄱ·ㄴ·ㄷ 상자의 칸 배치(2열 · 3열)가 전과 같은가. ④ «• 첫째»처럼 불릿으로 시작하는 상자는 불릿이 남아 있는가. ⑤ HWPX 를 한글에서 열어도 같은가.",
+    lookFromSource: false,
+    evidence: [
+      "src/lib/problem/parseProblemContent.ts(keepMeaningfulParagraphs) · src/lib/mathgen/contentParser.ts(rawBoxEnd 자기완결 상자) · src/lib/mathgen/blocksToMarkdown.ts(boxToBlockquote · boxParagraphsToMarkdown)",
+      "src/__tests__/unit/devAiOcrConditionBox.test.ts",
+    ],
+    needs:
+      "문제 추출에서 (가)·(나) 조건 상자 문항(화원고 수2 기말 2쪽 13번을 다시 인식) · 〈보기〉 ㄱ·ㄴ·ㄷ 문항 · 불릿 상자 문항을 담은 시험지 한 장 + HWPX 한 부",
+    status: "대기",
+    changedOn: "2026-12-04",
+  },
+  {
+    id: "named-quantity-italic-20261205",
+    title: "«넓이를 S라 할 때»의 S — 점 이름이 아니라 양이면 기울인 글자",
+    changed:
+      "원장님 2026-12-04 «문제 16번» · 2026-12-05 «추천 방식으로». 홀로 쓰인 대문자는 점 · 도형 이름으로 보고 정자로 세우는데, " +
+      "같은 문장에서 가장 가까운 앞 명사가 넓이 · 부피 · 길이 · 개수 · 확률 · 값 · 합 같은 양이면 기울인다. 그 글자가 양으로 정해지면 같은 문항의 «S의 값»도 같이. " +
+      "같은 글자가 «점 S»로도 쓰인 문항은 전처럼 정자.",
+    look: "(시안) ① «넓이를 S라 할 때 · S의 값»의 S 가 둘 다 기울인 글자인가. ② «교점을 P라 할 때» · «점 A» · «원 O» 는 전처럼 정자인가. ③ «삼각형 ABC의 넓이를 S»에서 ABC 는 정자 · S 는 기울임인가. ④ HWPX 를 한글에서 열어도 같은가.",
+    lookFromSource: false,
+    evidence: [
+      "src/lib/math/textPreprocess.ts(italicizeNamedQuantities)",
+      "src/__tests__/unit/namedQuantityItalic.test.ts",
+    ],
+    needs:
+      "넓이 · 부피를 글자로 이름 붙인 문항(화원고 수2 기말 16번) · 점 이름 문항 · 삼각형 이름 문항을 담은 시험지 한 장 + HWPX 한 부",
+    status: "대기",
+    changedOn: "2026-12-05",
+  },
+  {
+    id: "exam-analysis-blog-html-20261207",
+    title:
+      "기출분석 «블로그용 총평지» — 총평지 블록 그림 + 클립보드 HTML, 네이버 편집기에 붙였을 때",
+    changed:
+      "mathlab 의 켜진 길(`AnalysisDetail.tsx` 598–739)을 옮겼다: 펼친 V3 총평지의 블록마다 modern-screenshot 으로 2배 PNG → " +
+      "`upload-section-image` 로 공개 주소 → 그림 + 캡션 HTML 을 클립보드에(같은 총평 · 같은 배치면 3일 동안 그림 재사용) → `article-copy` 한 번 셈. " +
+      "총평지의 모양 · 서체는 mathlab 그대로(`@scope (.v3)` 안), 띠만 오늘수학 틀이다. " +
+      "🔴 V2 블로그 글 편집기 · V4 네이버 복사는 mathlab 에서 꺼져 있어(`AnalysisDetail.tsx:46,50` · `CommentarySection.tsx:22`) 옮기지 않았다.",
+    look:
+      "(시안) ① [블로그용 총평지]를 눌러 «N개 섹션 이미지 + 요약이 복사되었습니다» 알림 뒤 네이버 블로그 임시 글에 붙여, 블록마다 그림 한 장 + 캡션이 차례대로 들어가는가. " +
+      "② 그림 속 명조 머리글 · Abril 숫자가 대체 서체(고딕 · 시스템 숫자)로 찍히지 않았는가 — 서체가 늦게 오면 그렇게 찍힌다. " +
+      "③ 어두운 테마(칠판 따위)에서 블록 바탕이 흰색으로 빠지지 않는가. ④ 그림 주소가 시크릿 창에서 열리는가(공개 버킷). " +
+      "⑤ 같은 총평을 한 번 더 누르면 «저장된 캡처 재사용»으로 바로 끝나는가.",
+    lookFromSource: false,
+    evidence: [
+      "src/components/exam-analysis/commentary/CommentarySection.tsx(copyBlog) · src/components/exam-analysis/commentary/blogSheet.ts(copyBlogSheet)",
+      "src/components/exam-analysis/commentary/v3/v3-sheet.css · src/components/exam-analysis/commentary/v3/sheetFonts.ts",
+      "src/__tests__/unit/examAnalysisBlogSheet.test.ts · src/__tests__/components/ExamAnalysisView.test.tsx(«[블로그용 총평지]») · src/__tests__/unit/examAnalysisV3Sheet.test.ts",
+    ],
+    needs:
+      "총평(V3)이 있는 수학 시험지 하나 — 네이버 블로그 임시 글 하나(발행하지 않는다) · 공개 그림 버킷이 설정된 배포본",
+    blockedBy:
+      "이 가지(ea-commentary)가 main 에 들어가 배포된 뒤 — 병합 · 배포는 리드.",
+    status: "대기",
+    changedOn: "2026-12-07",
+  },
+  {
+    id: "english-extract-paper",
+    title:
+      "오늘 영어 «문제 추출» ④ — 영어 문항 지면 (같이 쓰는 머리 한 번 · 밑줄 · 주어진 문장 상자 · 각주 · 표 보기 · 그림 문항)",
+    changed:
+      "영어 «문제 추출»에서 담은 문항을 수학 ④ 와 같은 화면(`WorksheetEditor` — 템플릿 여섯 · 1단/2단 · 인쇄 · PDF · HWPX)으로 낸다. " +
+      "지면에 그리는 것만 영어다: ③ 에서 읽은 칸을 글로(글 모드) 또는 본문 조각만의 원본 한 장으로(그림 모드 — 2026-12-08 부터 문항 크롭에 " +
+      "머리를 넣지 않는다 · 원장님 «문항 크롭에서 빼고 한 번만»). 같이 쓰는 머리([3~4] 발문 줄 · " +
+      "공통 지문 · 각주)는 글 · 그림 모드 가리지 않고 지면에서 잇달아 붙은 문항 묶음의 첫 문항 번호 위에 **한 번**, 발문 줄의 범위는 " +
+      "**지면 번호**로 고쳐 쓴다 — 읽지 않은 머리는 원본 머리 그림 그대로(범위도 원본 그대로)" +
+      "(원본 [3~4] → 지면 [1~2]). `<u>` 는 글자 밑줄(1px · 0.3em — 어법 밑줄과 같은 값), 주어진 문장 · 요약문은 1px 상자, 각주는 오른쪽, " +
+      "표 보기는 머리줄 (A)(B) + 칸. 정답 · 해설은 찍지 않는다. 한 쪽(단)에 안 들어가 줄어드는 글 모드 문항이 있으면 출력을 멈춘다. " +
+      "(2026-12-08 원장님 — 문제 추출 ④ 는 수학처럼 배점을 발문 끝에 찍는다 · D-148 «배점 없음»은 세트 지면의 것. 배점 · 보기 번호 배치는 " +
+      "`english-extract-choices-scores-20261208` 에서 본다.)",
+    look:
+      "(제안) /dev/english-extract-paper 를 1단 · 2단으로 출력한다. ① «[1~2] 다음 글을 읽고, 물음에 답하시오.»와 공통 지문(Lions kept away …) · " +
+      "각주 «*torch 횃불»이 **1번 위에 한 번만** 있고 2번 위에는 없는가 — «[3~4]» 가 보이면 불합격. ② 밑줄 would · NOT · moving 아래에 선이 있고 " +
+      "**꺾쇠 `<u>` 글자가 한 글자라도 보이면 불합격**, 번호 ①~⑤ 아래에 선이 없는가. ③ 2번의 주어진 문장 상자 · 3번의 주어진 글 상자 테두리가 " +
+      "종이에서 끊기지 않고 보이는가. ④ 2번 표 보기 — 머리줄 (A) · (B) 아래 칸이 줄 맞춰 서는가. ⑤ 3번 지문 — (A) 문단과 (B) 문단 사이에 " +
+      "빈 줄만큼 띄고, 대화 줄(W: · M:)이 줄마다 바뀌는가. «$15» · «_____» · «[were/was]» · «( ① )» 가 글자 그대로인가(수식 글꼴이면 불합격). " +
+      "⑥ 4번(그림 모드)의 원본 한 장이 잘리지 않는가 — 그 원본에 [n~m] 머리 글이 겹쳐 들어 있으면 불합격(머리는 위에 한 번만). ⑦ (2026-12-08 바뀜) «배점 숨기기»를 끄면 글 문항 발문 끝에 « [2.7점]» 이 수학 시험지와 같은 꼴로 서는가 — 그림 문항의 원본 속 배점은 원본 그대로다. " +
+      "⑧ HWPX 로 내보내 한글에서 열어 밑줄 · 상자 · 문단이 남는가.",
+    lookFromSource: false,
+    evidence: [
+      "src/components/english/print/EnglishExtractQuestion.tsx · src/lib/english/extract/sheet.ts(planEnglishExtractHeads)",
+      "src/components/unified/studioEnglishExtract.ts(studioEnglishImageParts — 크롭 그림은 본문 조각만) · studioEnglishOutput.ts(머리 글 · 그림)",
+      "src/components/unified/print/templates/ProblemBody.tsx · ProblemMeta.tsx(EnglishExtractHeadsSlot) · WorksheetPrint.tsx(oversizedEnglishExtract)",
+      "src/components/english/EnglishExtractOutput.tsx · src/app/dev/english-extract-paper/sample.ts",
+      "src/__tests__/components/EnglishExtractPaper.test.tsx · EnglishExtractOutput.test.tsx · EnglishExtractPrintGuard.test.tsx",
+    ],
+    scale:
+      "영어 «문제 추출»에서 담아 내는 모든 시험지(열기 전 — 지금은 최고관리자만)",
+    status: "대기",
+    needs:
+      "/dev/english-extract-paper — 지어낸 견본 4문항(머리 묶음 둘 · 상자 · 표 보기 · 그림 문항). 운영에서는 로그인한 원장만 연다.",
+    changedOn: "2026-12-08",
+  },
+  {
+    id: "english-chart-figures-20261208",
+    title:
+      "영어 시험 도표 — 묶음 막대 · 여러 계열 꺾은선이 흑백 종이에서 계열별로 갈리는가",
+    changed:
+      "도형 엔진에 elem-1 kind 둘을 더했다(원장님 2026-12-08 «필요한건 당겨써야지»): `groupedBarChart`(계열 1~4 · 채움 빈칸 · 회색 · 검정 · 빗금 · 점, 세로/가로) · " +
+      "`multiLineChart`(표지 ●○▲△■□◆◇ × 실선 · 점선 · 잔점선). 범례 · 값 표시 · 축 제목 · 보조선, 폭 360 고정(70mm 등급). 못 읽은 값은 «?»(막대) · 끊긴 선. " +
+      "라벨 조판도 바뀌었다 — `%` 가 TeX 주석이라 «(%)» 가 «(» 로 나가던 것을 고쳤고(한글 없이 `%` 가 든 수학 라벨도 이제 «%» 가 찍힌다), " +
+      "영어 글월 부호(’ ‐ – —)는 글 모드로 그린다(«Children’s» · «Ages 8-10» · «U.S.»). " +
+      "같은 날 고침(원장님 신고 «세로막대그래프인데 가로막대그래프를 만들어버렷네? 그리고 아래쪽에 ( 괄호는 왜 생겼을까»): " +
+      "⑴ 세로 묶음 막대 · 꺾은선의 긴 항목 이름은 띄어쓰기에서 접고(«United / Kingdom»), 접을 수 없는 한 낱말(«Netherlands»)은 이웃 이름과 4단위 틈이 남으면 칸을 넘어 서며, " +
+      "그래도 안 되면 12 → 11 → 10 → 9 단위로 줄인다(항목 이름은 모두 같은 크기). 종전에는 던지며 «orient 를 horizontal 로» 를 권해 재작도가 가로 막대로 바꿨다 — 엔진 문구 · 지시문 · 계약이 이제 «원본 방향 그대로»다. " +
+      "⑵ 작업실 ③ 다시 그리기 · ④ 지면의 조판(도형 편집기 `mathjaxLabel.ts`)이 `toTex` 의 다른 한 벌을 써서 «(%)» 가 «(» 로 나갔다 — 서버와 한 함수(`labelTex.ts`)로 모았다.",
+    look:
+      "(제안) A4 100% · 흑백으로 출력한다. ① 빈칸 · 빗금 · 검정 · 점 네 채움이 막대와 범례 견본에서 한눈에 갈리는가 — 빗금(간격 3.6 · 0.6 굵기)이 회색 면으로 뭉개지거나 " +
+      "점(반지름 0.75)이 안 보이면 불합격. 회색(#b4b4b4)이 흰 막대와 갈리는가. ② 꺾은선의 실선 · 점선 · 잔점선과 ● ○ ▲ 표지가 갈리는가(잔점선이 끊겨 안 보이면 불합격). " +
+      "③ 영어 글자 — 제목 · 범례 · 항목 이름(3줄로 접힌 것 포함)이 서로 · 막대 · 점에 닿지 않는가, «Children’s» 의 ’ 가 프라임(′)이 아니고 s 가 기울지 않는가, " +
+      "«8-10» 이 «8 − 10» 처럼 띄지 않는가, «(%)» 에 % 가 찍히는가. ④ 낱말 사이 띄어쓰기(수학 라벨과 같은 0.17em)가 좁아 낱말이 붙어 읽히면 알려 주십시오. " +
+      "⑤ 값 표시(«25.0%» 등)가 보조선 점선 위에 얹혀도 읽히는가. " +
+      "⑥ 세로 원본이 세로로 나왔는가 — 긴 나라 이름 다섯(«United Kingdom» · «Netherlands» …)의 세로 묶음 막대에서 «United / Kingdom» 이 두 줄, " +
+      "«Netherlands» 가 한 줄로 서고 이웃 이름과 붙어 읽히지 않는가, 9 ~ 10단위로 줄어든 항목 이름이 종이에서 읽히는가(너무 작으면 알려 주십시오). " +
+      "«(%)» 가 세로축 맨 위 눈금 위 왼쪽에 온전히 서는가(가로축 아래 «(» 하나면 불합격).",
+    lookFromSource: false,
+    evidence: [
+      "scripts/figure/elem_charts.py(_category_names · KEEP_ORIENT) · scripts/figure/elementary.py(등록 · _label_w_max) · scripts/figure/elem_advanced.py(_axis_top max_ticks)",
+      "src/lib/figure/labelTex.ts(toTex — % · PROSE_MARKS · 두 조판기가 같이 부른다) · src/lib/figure/mathjaxLabel.ts · src/components/unified/figure-editor/mathjaxLabel.ts · scripts/figure/label-widths.json",
+      "src/lib/dev-ai/figure-prompt.ts(원본 방향 그대로) · src/components/unified/studioEnglishFigures.ts(막대의 방향)",
+      "scripts/figure/test_elem_charts.py · src/__tests__/unit/figureEnglishCharts.test.ts · src/__tests__/unit/figureEnglishChartsStudio.test.ts",
+    ],
+    needs:
+      "작업실 «다시 그리기»로 영어 시험의 도표 그림(막대 2 · 3계열, 꺾은선 2계열, 긴 영어 항목 이름 — 세로 막대에 긴 나라 이름이 든 것 하나 포함)을 재작도한 시험지 한 장 — 영어 작업실 ② ~ ④ 배선(③ 갈래)이 들어가면 영어 시험지에서도.",
+    status: "대기",
+    changedOn: "2026-12-08",
+  },
+  {
+    id: "english-extract-figures",
+    title:
+      "오늘 영어 «문제 추출» ④ — 글 모드 문항의 다시 그린 도표 (수학 도형 경로 · 발문 → 주어진 문장 → 도표 → 지문 → 각주 → 보기)",
+    changed:
+      "영어 «문제 추출»에 수학 작업실의 도형 경로를 그대로 켰다(원장님 2026-12-08 «필요한건 당겨써야지. 따로 만들필요 전혀 없지»). " +
+      "② 쪽 인식이 문항 안의 도표 · 그림을 «내부 도형» 상자로 찾고(«도형 추가»로 더 긋는다), ③ 에서 수학과 같은 도형 엔진으로 SVG 를 " +
+      "다시 그린다. ④ «인식한 텍스트» 문항은 그 SVG(못 그렸으면 잘라 둔 원본 — 수학 규칙)를 수학 지면 그림과 같은 꼴 · 같은 폭 자" +
+      "(`parseFigureDimensions` · `figureWidthStyle`)로 싣는다. 자리는 리드 결정 «발문 → 주어진 문장 → 도표 → 지문 → 각주 → 보기» — " +
+      "요약문 상자는 지금처럼 지문 뒤. 도표를 잘라 둔 문항은 도표 설명이 있어도 글이 기본이고 «글로 출력하면 도표가 빠진다» 안내가 서지 않는다.",
+    look:
+      "(제안) /dev/english-extract-paper 를 1단 · 2단으로 출력한다 — 맨 끝 문항(견본 25번 · 지면 5번)이 도표 문항이다. " +
+      "① 발문 «다음 도표의 내용과 일치하지 않는 것은?» 아래에 막대 도표가 **지문(The above graph …) 위에** 서는가 — 지문 아래면 불합격. " +
+      "② 도표가 가운데 · 단 폭 안에 서고 잘리거나 번지지 않는가(제목 Weekly Reading Time · 연도 2019 · 2020 · 2021 · 눈금 100 · 130 이 읽히는가). " +
+      "③ 도표 폭이 수학 지면의 다시 그린 도형과 같은 자로 서는가(엔진 SVG 는 등급표 폭 · 70mm 를 넘지 않는다). " +
+      "④ 2단에서 도표 문항이 쪽 아래에서 넘칠 때 «출력을 멈춘다» 안내가 서는가(수학 · 영어 글 문항과 같은 문지기). " +
+      "⑤ HWPX 로 내보내 한글에서 열어 도표가 그림으로 남는가. ⑥ 운영 작업실에서 실제 도표 문항(수능 25번 꼴)을 ③ 에서 다시 그린 뒤 " +
+      "④ 로 담아 같은 차례 · 크기로 나오는가.",
+    lookFromSource: false,
+    evidence: [
+      "src/components/english/print/EnglishExtractQuestion.tsx(Figures — 주어진 문장 뒤 · 지문 앞)",
+      "src/components/unified/studioEnglishOutput.ts(studioEnglishExtractFields — figures · extractKey)",
+      "src/components/unified/studioEnglishFigures.ts · StudioView.tsx(② 도형 상자 · ③ 다시 그리기) · useStudioFigureAi.ts(영어 지시)",
+      "src/app/dev/english-extract-paper/sample.ts(englishExtractFigureSample)",
+      "src/__tests__/components/EnglishExtractQuestion.figures.test.tsx · EnglishExtractOutput.test.tsx · StudioView.englishFigures.test.tsx",
+    ],
+    scale:
+      "영어 «문제 추출»에서 도표 · 그림이 든 문항을 «인식한 텍스트»로 내는 모든 시험지(열기 전 — 지금은 최고관리자만)",
+    status: "대기",
+    needs:
+      "/dev/english-extract-paper — 견본 넷 뒤에 지어낸 도표 문항 하나(엔진 SVG 꼴의 막대 도표). 실제 도형 엔진의 출력은 ⑥ 에서 운영 작업실로 본다.",
+    changedOn: "2026-12-08",
+  },
+  {
+    id: "english-extract-descriptive",
+    title:
+      "오늘 영어 «문제 추출» ④ — 서술형의 〈보기〉·〈조건〉 상자와 답 줄 (수학 〈보기〉 상자와 같은 부품 · 빈칸은 줄 끝까지)",
+    changed:
+      "경명여고 1-1 기말 실물에서 원장님 2026-12-08 «보기가 제대로 구현 안됨. 수학의 보기 구현 참고» · «조건도 구현 안됨» · " +
+      "«You 뒤에 굉장히 밑줄이 길어야하는데 짧게 끝남. 시험지와 비슷한 길이로». ③ 읽기가 〈보기〉·〈조건〉 상자(`boxes`)와 서술형 답 줄" +
+      "(`answerLines` — «➡ You _____.» · «1) 물음 / ➡ _____»)을 지문과 따로 받는다. ④ 지면은 상자를 수학 〈보기〉 상자와 같은 부품" +
+      "(`StaticBoxQuoteCard` · `boxCardStyle.ts` — 위 가운데 «〈보기〉» · 칸은 줄마다 하나)으로, 답 줄의 빈칸은 남은 폭을 채우는 밑줄로 그린다. " +
+      "차례: 발문 → 지문 → 각주 → 상자 → 보기 ①~⑤ → 답 줄. 배점은 수학처럼 발문 끝에 찍는다(2026-12-08 원장님 — D-148 «배점 없음»은 세트 지면의 것 · «배점 숨기기»면 숨는다).",
+    look:
+      "(제안) /dev/english-extract-paper 를 1단 · 2단으로 출력한다 — 맨 끝 세 문항(견본 서술형 3 · 4 · 5)이 서술형이다. " +
+      "① 서술형 3: 지문 아래 «〈보기〉» 상자가 수학 시험지의 〈보기〉 상자와 같은 테두리 · 같은 머리 자리(위 가운데)로 서는가 · " +
+      "그 아래 «➡ You» 뒤 밑줄이 **단 오른쪽 끝까지** 이어지고 끝에 마침표가 서는가(짧게 끝나면 불합격). " +
+      "② 서술형 4: «〈조건〉» 상자 안 1. 2. 가 줄마다 서는가 · 답 줄 두 줄(«➡ In response, the teacher ____» · «____.»)이 둘 다 줄 끝까지인가. " +
+      "③ 서술형 5: 물음 줄(1) What do …)은 밑줄 없이 글 그대로, 그 아래 «➡ ____» 가 줄 끝까지인가. " +
+      "④ 밑줄 높이가 손으로 쓸 만한가(글줄 하나 남짓) — 너무 좁거나 넓으면 알린다. " +
+      "⑤ 2단에서 상자 · 답 줄이 단 끝에 걸리면 «문제 이어 싣기»가 상자째 · 답 줄 한 줄씩 넘기는가(상자 가운데서 잘리면 불합격). " +
+      "⑥ HWPX 로 내보내 한글에서 상자 테두리와 답 줄 밑줄이 남는가. ⑦ 운영 작업실에서 경명여고 서술형 쪽을 «이 쪽 다시 인식» 뒤 ③ 으로 읽어 같은 꼴로 나오는가.",
+    lookFromSource: false,
+    evidence: [
+      "src/components/english/print/EnglishExtractQuestion.tsx(EnglishExtractBoxes · EnglishExtractAnswerLines)",
+      "src/components/math/boxCardStyle.ts(수학 〈보기〉 상자 꼴 — MarkdownRenderer 와 함께 쓴다)",
+      "src/lib/english/extract/readPrompt.ts · readParse.ts · readSchema.ts(boxes · answerLines)",
+      "src/components/unified/print/flowMeasure.ts(이어 싣기 단위 — 상자 · 답 줄 한 줄)",
+      "src/app/dev/english-extract-paper/sample.ts(englishExtractDescriptiveSample)",
+      "src/__tests__/components/EnglishExtractQuestion.descriptive.test.tsx · EnglishExtractFlowCoverage.test.tsx",
+    ],
+    scale:
+      "영어 «문제 추출»에서 서술형(〈보기〉·〈조건〉 상자 · 답 줄)이 든 모든 시험지(열기 전 — 지금은 최고관리자만)",
+    status: "대기",
+    needs:
+      "/dev/english-extract-paper — 도표 문항 뒤에 지어낸 서술형 셋(〈보기〉 · 〈조건〉 · 물음+답 줄). 실제 시험지는 ⑦ 에서 운영 작업실로 본다.",
+    changedOn: "2026-12-08",
+  },
+  {
+    id: "english-extract-flow-20261208",
+    title:
+      "오늘 영어 «문제 추출» ④ — 문제 이어 싣기 (영어 글이 단 끝 · 쪽 끝에서 글줄 경계로 잘려 다음 단 · 쪽으로 이어진다)",
+    changed:
+      "영어는 수학과 달리 글이 1단 → 2단으로 이어져도 자연스럽다(원장님 2026-12-08 «한 문제 한 문제를 수학처럼 자르면 굉장한 공간 낭비»). " +
+      "«양식 구성 · 출력» 의 «문제 배치» 에 «문제 이어 싣기» 체크를 «단 사이 구분선» 오른쪽에 세웠다(영어 글 모드 문항이 있을 때만 · 기본 켜짐). " +
+      "켜면 단에 안 들어가는 영어 글 문항을 측정 때 잰 **글줄 사이**에서 잘라 남은 자리를 채우고 나머지를 다음 단(2단의 오른쪽 단 · 다음 쪽 첫 단)으로 잇는다 — " +
+      "한 쪽보다 긴 지문도 쪽을 넘어 잇는다. 같은 문항 블록을 앞 조각 · 뒷 조각으로 두 번 그려 한쪽은 아래를 자르고 한쪽은 끌어올린다(같은 단 폭이라 글이 똑같이 흐른다). " +
+      "자르지 않는 곳: 도표 · 그림 · 주어진 글 상자 · 번호 머리와 발문 바로 뒤 · 뒷 조각이 1줄뿐인 곳 · 보기 한 개의 줄 가운데(보기 ①~⑤ 사이는 자른다). " +
+      "조각에는 번호를 다시 찍지 않고 «계속» 표지도 없다. 끄면 지금까지처럼 문항을 통째로 싣고, 안 들어가면 «출력을 멈췄습니다» 로 알린다. 정답 쪽 · 그림 모드 · 수학은 그대로.",
+    look:
+      "(제안) /dev/english-extract-paper 의 견본보다 긴 지문(한 문항이 단 한 칸 이상)을 만들어 2단 · 1단으로 출력한다. " +
+      "① 단 끝에서 문항이 잘릴 때 글줄이 반쯤 잘리지 않고, 앞 단의 마지막 줄과 다음 단의 첫 줄이 문장 순서대로 이어지는가(줄이 겹치거나 빠지지 않는가). " +
+      "② 밑줄 친 어구(<u>)가 줄 끝에서 아래가 잘리지 않는가(밑줄은 글 상자 아래 0.3em 에 있다). " +
+      "③ 잘린 뒷 조각에 번호가 다시 찍히지 않고 단 맨 위에서 글이 바로 시작하는가 — 맨 위에 빈 줄 · 앞 조각의 아래 가장자리 흔적이 없는가. " +
+      "④ 한 쪽에 번호 + 발문만 덜렁 남은 문항, 한 줄만 다음 단으로 넘어온 문항이 없는가. 도표 · 그림 · 주어진 글 상자가 가운데서 잘리지 않는가. " +
+      "⑤ 1쪽 아래 절반이 비지 않는가(이어 싣기를 껐을 때와 쪽 수를 견준다). ⑥ 미리보기 · 인쇄 미리보기 · PDF 내려받기가 쪽마다 같은 자리에서 자르는가. " +
+      "⑦ 보기 ①~⑤ 가 단 사이에서 갈릴 때 보기 한 개의 줄은 갈리지 않는가. ⑧ 여섯 템플릿(평가원 · 정통 · 모던 · 워크북 · 자습 · 유형) 중 둘 이상에서 같은가. " +
+      "🔴 HWPX 내보내기는 이번 범위가 아니다 — 잘린 문항은 같은 글이 조각마다 한 번씩 그려져 있어 지금의 HWPX 변환(화면 상자를 읽는다)은 가려진 쪽의 글까지 담는다. 이어 싣기를 끄고 내보낸다.",
+    lookFromSource: false,
+    evidence: [
+      "src/components/unified/print/flowCuts.ts(자를 자리 후보 — 글줄 사이 · 최소 줄)",
+      "src/components/unified/print/flowMeasure.ts(측정 틀에서 글줄 · 쪼개지 않는 조각 읽기)",
+      "src/components/unified/print/flowPack.ts(쪽 나누기 계획 — 남은 자리의 가장 아래 자리에서 자름)",
+      "src/components/unified/print/PieceClip.tsx(앞 조각 클립 · 뒷 조각 끌어올리기)",
+      "src/components/unified/print/PrintOptionsPanel.tsx(문제 배치 칸의 «문제 이어 싣기»)",
+      "src/__tests__/unit/flowPack.test.ts · flowCuts.test.ts · flowMeasure.test.ts · src/__tests__/components/EnglishExtractPrintGuard.test.tsx",
+    ],
+    scale:
+      "영어 «문제 추출»에서 «인식한 텍스트» 글 모드 문항이 든 모든 시험지(열기 전 — 지금은 최고관리자만). 켜짐이 기본이라 새 시험지는 모두 해당",
+    status: "대기",
+    needs:
+      "/dev/english-extract-paper — 견본의 지문을 길게 늘린 문항 둘 이상(단 한 칸을 넘는 것 하나 · 쪽을 넘는 것 하나). 실물 프린터 한 장과 브라우저 PDF 한 장을 견준다.",
+    changedOn: "2026-12-08",
+  },
+  {
+    id: "english-extract-answer-20261208",
+    title:
+      "오늘 영어 «문제 추출» ④ — 정답과 해설 (빠른 채점표 · 공통 지문 해석 한 번 · [해석] → [해설] → [오답 풀이] → [어휘])",
+    changed:
+      "영어 «문제 추출»에 수학과 같은 «전체 해설 생성»을 들였다(원장님 2026-12-08). ③ 에서 해설을 만든 문항이 하나라도 있으면 ④ 에 " +
+      "수학과 같은 «정답 · 해설지 포함» · «빠른 정답만» 칸이 서고, 켜면 수학 정답지 그대로(빠른 채점표 다섯 칸 · «정답과 해설» · 단 · 쪽 나눔) " +
+      "정답 쪽이 붙는다. 다른 것은 글뿐이다 — 영어 렌더러가 글자 그대로 그린다(KaTeX 를 타지 않는다 · `<u>` 는 글자 밑줄). " +
+      "장문 묶음 [n~m] 은 그 묶음 첫 문항의 해설 앞에 «[n~m] 공통 지문» 의 [해석] · [어휘] 를 한 번, 문항마다 번호 · 정답 → [해석] → [해설] → " +
+      "[오답 풀이](보기마다 한 줄) → [어휘]. 유형명 · 근거 인용 · 경고는 지면에 내지 않는다. 해설이 없는 문항은 «정답 미입력». " +
+      "해설을 만든 문항이 하나도 없으면 칸도 정답 쪽도 없다(지금과 같다).",
+    look:
+      "(제안) /dev/english-extract-paper 에서 «정답 · 해설지 포함»을 켜고 1단 · 2단으로 출력한다(견본 다섯 문항에 지어낸 해설이 붙어 있다). " +
+      "① 빠른 채점표 다섯 칸에 ② · ② · ① · ③ · ⑤ 가 번호와 함께 서는가. " +
+      "② «정답과 해설» 의 1번 앞에 «[1~2] 공통 지문» [해석] · [어휘] 가 한 번만 서고 2번 앞에는 없는가. " +
+      "③ 문항마다 번호 · 정답 줄 다음에 [해석] → [해설] → [오답 풀이] → [어휘] 차례인가 — 1번 해설의 «NOT» 밑줄 · «$15» 가 글자 그대로인가(수식 글꼴이 아닌가). " +
+      "④ 오답 풀이가 보기마다 한 줄이고 해설 문단은 문장 가운데서 억지로 끊기지 않는가. " +
+      "⑤ 한글 해석 · 해설의 글자 크기 · 줄 간격이 수학 정답지 해설과 비슷하게 읽히는가. ⑥ «빠른 정답만»이면 채점표만 남는가. " +
+      "⑦ 단 · 쪽 끝에서 한 문항의 해설이 잘리지 않고 다음 단으로 넘어가는가. ⑧ HWPX 로 내보내 정답 쪽이 같은 차례로 남는가.",
+    lookFromSource: false,
+    evidence: [
+      "src/components/english/print/EnglishExtractAnswer.tsx(정답지의 영어 글 — value · heads · body)",
+      "src/components/unified/print/AnswerPage.tsx(AnswerValue · AnswerSolution 이 영어 추출 문항을 렌더러로)",
+      "src/components/unified/print/WorksheetPrint.tsx(해설이 하나도 없을 때만 정답 쪽을 안 만든다)",
+      "src/components/english/EnglishExtractOutput.tsx(noAnswerKey — 해설을 만든 문항이 있을 때 칸을 세운다)",
+      "src/app/dev/english-extract-paper/sample.ts(withEnglishExtractSolutions — 지어낸 해설)",
+      "src/__tests__/components/EnglishExtractPrintGuard.test.tsx · EnglishExtractAnswer.test.tsx",
+    ],
+    scale:
+      "영어 «문제 추출»에서 해설을 만든 문항을 담은 모든 시험지의 정답지(열기 전 — 지금은 최고관리자만)",
+    status: "대기",
+    needs:
+      "/dev/english-extract-paper — 견본 다섯 문항에 지어낸 정답 · 해석 · 해설 · 오답 풀이 · 어휘가 붙어 있다. «정답 · 해설지 포함»을 켠다.",
+    changedOn: "2026-12-08",
+  },
+  {
+    id: "prompt-negation-bold-20261208",
+    title:
+      "발문 부정어 굵은 밑줄 — «옳지 않은 것은?» · «일치하지 않는 것은?» (수학 · 영어 한 규칙)",
+    changed:
+      "원장님 2026-12-08 «수학이든, 영어든, 어떤 문제라도 부정적인, «않는» 같은 경우 볼드 밑줄을 같이 적용». " +
+      "발문에서 «… 것» 바로 앞의 않은 · 않는 · 아닌을 굵게 + 밑줄로 그린다 — 규칙은 `lib/promptNegation.ts` 한 함수. " +
+      "낱말은 원장님 «옳지 않은 이런 것만 하면 됨. 아닌 것은의 아닌 같음» — 자체 엔진 문항이 9월부터 굵게 하던 «틀린»도 뺐다. " +
+      "수학은 전에 자체 엔진 문항(`NativeProblem`)만 켜져 있었고 문제은행 · 시험지 지면 · 학생 연습은 밑줄도 굵기도 없었다 — 이제 발문 렌더러(`ProblemContent`)가 켠다(굵기 + Tailwind 밑줄). " +
+      "영어 «문제 추출»은 읽기가 감싼 `<u>않는</u>` 에 굵기를 더하고, `<u>` 가 없는 발문의 부정어도 굵은 밑줄(지면 밑줄 1px · 0.3em). 오늘의 영어 지면(`EnglishPaper`) 발문도 같다. " +
+      "켜지 않는 곳: 〈보기〉 · 〈조건〉 상자 안 · 보기 ①~⑤ · 정답 · 해설 · 영어 지문 · 주어진 문장 · 각주. «…않는 것으로 한다» · «…아닌 것이다» 같은 조건 · 서술 꼴도 그대로.",
+    look:
+      "(제안) ① 수학 시험지 — «옳지 않은 것은?» · «아닌 것은?» 의 «않은» · «아닌» 이 **굵고 밑줄이 있는가**(밑줄만 · 굵기만이면 불합격) · «될 수 없는 것은?» · «틀린 것은?» 은 보통 글자인가. " +
+      "② 같은 문항의 〈보기〉 상자 안 문장 · 보기 ①~⑤ · 정답지 해설에 나오는 «않은 것»은 보통 글자인가. " +
+      "③ 굵은 두 글자 때문에 발문 줄이 한 줄 더 내려가 문항 칸이 넘치거나 그림과 겹치지 않는가(넘침 자는 글자 폭만 센다 — 굵기는 안 센다). " +
+      "④ /dev/english-extract-paper 의 견본 25번(지면 5번) «다음 도표의 내용과 일치하지 않는 것은?» 의 «않는» 이 굵은 밑줄이고, 1번 지문의 밑줄 would · moving 과 발문의 NOT 은 **밑줄만**(굵지 않음)인가. " +
+      "⑤ 오늘의 영어 «내용과 일치하지 않는 것은?» 의 «않는» 이 굵은 밑줄이고 어법 문항 «어법상 틀린 것은?» 의 «틀린» · 지문의 ①~⑤ 밑줄은 굵지 않은가. " +
+      "⑥ 수학 밑줄(글꼴 기본 두께)과 영어 밑줄(1px · 기준선 아래 0.3em)이 종이에서 달라 보여 거슬리면 알려 주십시오. ⑦ HWPX 를 한글에서 열어 굵게 · 밑줄이 남는가.",
+    lookFromSource: false,
+    evidence: [
+      "src/lib/promptNegation.ts(negationSpans — 수학 · 영어 한 규칙) · src/components/math/remarkNativeContent.ts(remarkNegationEmphasis — 상자 · 보기 줄 건너뜀)",
+      "src/components/math/ProblemContent.tsx(emphasizeNegation 기본 켜짐) · MarkdownRenderer.tsx · PracticeProblemText.tsx · editor/SourceEditorDisplay.tsx · unified/StudioReviewPane.tsx",
+      "src/components/english/EnglishPromptText.tsx(EnglishUnderlineText emphasizeNegation · EnglishPromptText 늘 켜짐) · english/print/EnglishExtractQuestion.tsx · unified/StudioEnglishReviewCard.tsx",
+      "src/__tests__/unit/promptNegation.test.ts · src/__tests__/components/negationEmphasisMath.test.tsx · negationEmphasisEnglish.test.tsx · src/__tests__/unit/negationEmphasisHwpx.test.tsx",
+    ],
+    scale:
+      "«… 것» 앞에 부정어가 있는 발문의 모든 수학 문항(문제은행 · 시험지 · 학생 연습)과 영어 «문제 추출» · 오늘의 영어 문항",
+    needs:
+      "수학: «옳지 않은 것은?» · «아닌 것은?» · «없는 것은?»(굵지 않아야 한다) 발문 문항과 〈보기〉 상자 안에 «않은 것»이 든 문항을 담은 시험지 한 장(정답지 포함) + HWPX 한 부. " +
+      "영어: /dev/english-extract-paper 한 장 · 오늘의 영어 어법 문항이 든 세트 한 장.",
+    status: "대기",
+    changedOn: "2026-12-08",
+  },
+  {
+    id: "english-extract-choices-scores-20261208",
+    title:
+      "오늘 영어 «문제 추출» ④ — 보기 번호 배치(5행 · 3열 2행 · 2열 3행 · 자동)와 배점이 수학 시험지처럼 듣는가",
+    changed:
+      "원장님 2026-12-08 «수학의 기능 중에 가져오지 않은 기능이 여전히 있는지 … 전부 가져와서 써야지» · «문제 추출 ④ 시험지에 배점을 수학처럼». " +
+      "전에는 «양식 구성 · 출력»의 «보기 번호 배치»가 영어 «인식한 텍스트» 문항에 듣지 않아 늘 5행이었고, 배점은 D-148 을 들어 안 찍었다. " +
+      "이제 열 수는 수학과 같은 함수(`choiceColumnCount` — «자동»은 표시폭 24 이하면 2열, «3열 2행»은 긴 보기면 그 문항만 줄인다 · «2열 3행»은 고른 열 수를 지킨다)로 " +
+      "정하고, 여러 열은 행마다 같은 칸 틀(가로 간격 32px)로 그린다. 머리줄이 있는 표 보기((A)(B))와 번호뿐인 보기(글 속 ( ① ))는 그대로다. " +
+      "🔴 기본값 «자동»에서 짧은 보기((A) - (B) · 낱말 보기)는 이제 2열이다 — 지금까지 영어 지면은 늘 5행이었다. " +
+      "배점은 수학과 같은 함수(`repositionScore`)로 발문 끝에 « [N점]» — «배점 숨기기»(기본 켜짐)를 끄면 보인다. 그림 모드 문항은 크롭 안의 인쇄된 배점 그대로다(덧찍지 않는다). " +
+      "D-148 «배점 없음»은 외부지문 스튜디오(오늘의 영어 세트) 지면의 결정이라 그쪽은 그대로다.",
+    look:
+      "(제안) /dev/english-extract-paper 를 «보기 번호 배치» 넷으로 한 번씩, 1단 · 2단으로 출력한다. " +
+      "① «자동»: 1번(긴 영어 문장 보기)은 한 줄에 하나(5행), 3번(«(A) - (B)» · «(B) - (A)»)은 ① ② 가 한 줄에 나란한가. " +
+      "② «5행»: 3번도 한 줄에 하나인가. ③ «3열 2행»: 짧은 보기는 ①②③ / ④⑤, 긴 영어 문장 보기는 접히지 않게 그 문항만 열이 줄었는가(보기 안에서 두 줄이 되면 불합격). " +
+      "④ «2열 3행»: 긴 영어 문장 보기가 두 열 칸 안에서 두 줄이 되어도 ③ 이 ① 아래 같은 x 에서 시작하는가(행끼리 열이 어긋나면 불합격). " +
+      "⑤ 2번 표 보기 (A) · (B) 는 어느 배치에서도 표 그대로인가. ⑥ «배점 숨기기»를 끄면 글 문항 발문 끝에 « [2.7점]» 이 수학 시험지 배점과 같은 꼴 · 같은 자리로 서고, 켜면 사라지는가 — 4번(그림 모드)의 원본 속 배점은 켜고 끄는 것과 상관없이 원본 그대로다. " +
+      "⑦ 2단 · «문제 이어 싣기»에서 여러 열 보기의 한 행이 단 경계에서 반으로 갈리지 않는가(행 사이에서만 넘어간다). ⑧ HWPX 를 한글에서 열어 여러 열 보기가 한 행 한 문단(탭 자리)으로 · 배점이 발문 끝에 남는가.",
+    lookFromSource: false,
+    evidence: [
+      "src/components/english/print/EnglishExtractQuestion.tsx(Options · OptionGrid · repositionScore)",
+      "src/lib/math/choiceLayout.ts(choiceColumnCount — 수학과 같은 함수) · src/components/unified/nativeProblemLayout.ts(repositionScore)",
+      "src/components/unified/print/templates/ProblemBody.tsx(choiceLayout · hideScores 를 영어 렌더러로) · print/EnglishPrintRenderer.tsx",
+      "src/components/unified/print/flowMeasure.ts(이어 싣기 단위 — 여러 열 보기는 행 하나)",
+      "src/__tests__/components/EnglishExtractQuestion.choiceLayout.test.tsx · EnglishExtractFlowCoverage.test.tsx · EnglishExtractPaper.test.tsx · src/__tests__/unit/englishExtractHwpx.test.tsx",
+    ],
+    scale:
+      "영어 «문제 추출»에서 담아 내는 모든 시험지의 글 모드 문항(열기 전 — 지금은 최고관리자만). 기본값 «자동»에서 짧은 보기 문항은 5행 → 2열로 바뀐다.",
+    status: "대기",
+    needs:
+      "/dev/english-extract-paper — 지어낸 견본(긴 문장 보기 · 짧은 보기 · 표 보기 · 그림 문항). «보기 번호 배치» 넷 × «배점 숨기기» 켬/끔.",
+    changedOn: "2026-12-08",
+  },
+  {
+    id: "textbook-dialogue-chalkboard-sky-student",
+    title: "교재 제작 — 개념 대화의 칠판 판서 · 둘째 학생 하늘색 말풍선",
+    changed:
+      "개념 대화 안의 판서를 진초록 칠판(#2e4a3b)으로 바꿨다 — 바깥에 3pt 나무틀(#9a7550)과 그 아래 0.7mm 받침(#7d5c3c), " +
+      "분필 글자 #f4f2e8 · 제목은 분필 노랑 #f3dd8a 굵게 8.5pt(전에는 7pt 보통) · 굵은 용어는 흰색 · 제목 앞 마름모 표지는 뺐다. " +
+      "수식 · 분수선 · 근호는 분필 색을 따른다. 나무틀은 자리를 차지하지 않게 그려 판서 높이 · 쪽 나눔은 그대로다. " +
+      "둘째 학생(초상이 뒤집힌 학생)의 말풍선은 하늘 #dcedf8(테두리 #bcd6e8)이고 첫째 학생은 노랑, 선생님은 흰색 그대로다(원장님 확정 2026-12-08).",
+    look:
+      "지시서 그대로: ① 칠판의 글자와 수식이 컬러 인쇄 · 흑백 인쇄 모두에서 읽히는가 ② 나무틀 ③ 하늘색 말풍선과 노랑 말풍선이 구별되는가. " +
+      "(제안) 불합격: 칠판 제목 · 본문의 받침 · 획이 뭉개져 읽기 어렵다 · 분수선이나 근호가 안 보이거나 검게 찍혔다 · 굵은 용어가 흰색이 아니다 · " +
+      "나무틀이 빠지거나 끊겼다 · 받침이 다음 대사 말풍선에 닿는다 · 칠판 바탕이 줄무늬 · 얼룩으로 찍혔다 · 둘째 학생 말풍선이 노랑으로 나왔다 · " +
+      "뒤집힌 초상과 하늘색 말풍선이 다른 학생에게 붙었다. 흑백에서는 하늘(회색 약 91%)과 노랑(약 93%)이 거의 같게 찍힐 것으로 계산된다 — " +
+      "그때는 구별을 초상 방향 · 이름이 맡는다. 그것으로 충분한지는 원장님이 보신다.",
+    lookFromSource: true,
+    evidence: [
+      "지시서 lane-chalkboard.md · decisions.md «지면 모양»(저장소 밖 .qa-artifacts/dialogue — 원장님 확정 2026-12-08)",
+      'src/lib/textbook/render/blocks/dialogueCss.ts(.tb-dialogue-board · [data-dialogue-cast="student2"])',
+      "src/lib/textbook/characters.ts(TEXTBOOK_DIALOGUE_SEATS — 둘째 학생 = 뒤집힌 초상)",
+      "src/__tests__/unit/textbookRecoveryDialogueRender.test.ts(TEXTBOOK_VISUAL_TEST=1 — 계산된 색 · 틀의 여유)",
+      "촬영본 lane-chalkboard-shot.png(저장소 밖 .qa-artifacts/dialogue — 출간 PDF 1쪽을 200dpi 로 뜬 것)",
+    ],
+    scale:
+      "개념 대화를 켠 모든 교재(이미 만든 교재 포함 — 판서와 둘째 학생은 저장된 대사에서 읽는다)",
+    status: "대기",
+    needs:
+      "중2-1 «1. 수와 식» 을 대화 켬으로 간편 생성해 «유리수와 소수» 학생용 PDF 1쪽 — 판서 · 첫째 학생(노랑) · 둘째 학생(하늘)이 한 쪽에 다 나온다. 같은 쪽을 컬러 · 흑백으로 한 장씩.",
+    changedOn: "2026-12-08",
+  },
+  {
+    id: "textbook-concept-lecture",
+    title: "교재 강의형 지면",
+    changed:
+      "교사 설명, 학생 질문, 가운데 수식, 차례 목록과 칠판을 강의 대본으로 배치한다.",
+    look: "A4 100%에서 얼굴과 이름이 왼쪽에 읽히는가. 같은 화자의 이어지는 말에 얼굴이 반복되거나, 학생 말에 말풍선이 있으면 불합격이다. 첫째 노란 선과 둘째 하늘색 선이 구별되고, 가운데 수식과 칠판 제목·본문이 선명해야 한다.",
+    lookFromSource: true,
+    evidence: ["src/lib/textbook/render/blocks/lecture.ts"],
+    needs: "중1 소수와 거듭제곱 강의형 본문이 있는 A4 지면.",
+    status: "대기",
+    changedOn: "2026-12-08",
+  },
+  {
+    id: "textbook-concept-book",
+    title: "교재 개념서형 지면",
+    changed:
+      "번호 머리, 정의 상자, 참고, 보기, 예제와 풀이를 개념서 지면으로 배치한다.",
+    look: "A4 100%에서 번호와 제목이 한 줄에 서고, 정의 상자와 › 참고가 구별되는가. 보기 표시와 예제·풀이가 한눈에 구별되어야 한다. 번호 머리가 앞 쪽 끝에 홀로 남거나 예제 상자가 잘리면 불합격이다.",
+    lookFromSource: true,
+    evidence: ["src/lib/textbook/render/blocks/conceptBook.ts"],
+    needs: "중1 소수와 거듭제곱 개념서형 본문이 있는 A4 지면.",
+    status: "대기",
+    changedOn: "2026-12-08",
+  },
+  {
+    id: "textbook-concept-sieve",
+    title: "에라토스테네스의 체 그림",
+    changed:
+      "열 칸씩 숫자를 놓고 소수는 강조하며 1과 합성수는 지운 표기로 나타낸다.",
+    look: "A4 100%에서 1~30이 열 칸씩 세 줄에 놓이고 2·3·5·7·11·13·17·19·23·29가 남는가. 흑백에서도 지운 수와 남긴 수를 구별할 수 있어야 한다. 숫자나 캡션이 잘리면 불합격이다.",
+    lookFromSource: true,
+    evidence: ["src/lib/textbook/render/blocks/conceptBook.ts"],
+    needs: "30까지 들어 있는 체 그림과 캡션이 있는 중1 개념서형 지면.",
+    status: "대기",
+    changedOn: "2026-12-08",
+  },
+  {
+    id: "textbook-theme-user-colors-20261208",
+    title: "교재 제작 — 사용자 지면 색(«구성 확인»의 색 · 칸마다 고르기)",
+    changed:
+      "교재 만들기 «2 구성 확인»에서 고른 색을 교재에 저장하고(`config.theme`) 지면 CSS 변수로 덮는다 — 강조(번호 · 머리) · 첫째 학생 말풍선 · " +
+      "둘째 학생 말풍선 · 선생님 말풍선 · 칠판 · 개념 상자 여섯 칸. 박혀 있던 블록 색은 변수가 되었고 기본값은 지금 색이다(고르지 않은 교재는 바이트가 같다). " +
+      "글자와의 대비가 4.5:1 미만인 색은 화면과 서버가 둘 다 거절한다(칠판은 분필 글자 #f4f2e8 에 대어 잰다). 표지는 색을 따르지 않는다.",
+    look:
+      "(제안) «바다»와 «칸마다 고르기»로 여섯 칸을 다 바꾼 교재 한 권: ① 번호 · 머리 · 개념 상자 왼쪽 선이 고른 강조색인가 ② 세 말풍선이 고른 색으로 서로 구별되는가 " +
+      "③ 칠판 바탕이 고른 색이고 분필 글자 · 수식 · 분수선이 읽히는가 ④ 개념 상자 바탕이 고른 색인가 ⑤ 쪽 나눔이 같은 범위 기본색 교재와 같은가. " +
+      "불합격: 기본 초록이 섞여 남은 곳이 있다 · 연한 바탕이 종이에서 사라져 상자 경계가 안 보인다 · 칠판 글자가 뭉갠다.",
+    lookFromSource: false,
+    evidence: [
+      "src/lib/textbook/render/theme.ts(TEXTBOOK_THEME_CSS · textbookThemeVariables)",
+      "src/lib/textbook/render/blocks/dialogueCss.ts · contentCss.ts · html.ts(.tb-definition)",
+      "src/contracts/textbookQuickCreateLayout.contract.ts(TEXTBOOK_THEME_PRESETS · 대비 검사)",
+      "src/__tests__/unit/textbookThemeRender.test.ts(Chromium — 변수 판과 박힌 판의 자리 · 색이 같다)",
+      "화면 lane-create-ui-book-ocean.png(저장소 밖 .qa-artifacts/dialogue)",
+    ],
+    scale: "색을 바꿔 만든 교재만(기본색 교재는 그대로)",
+    status: "대기",
+    needs:
+      "중1 1학기 «1. 소인수분해»를 «바다» + 칸마다 하나씩 바꿔 간편 생성 — 개념 설명(말풍선 셋 · 칠판) · 개념 정리 · 유형 문제가 든 학생용 PDF 3쪽을 컬러로.",
+    changedOn: "2026-12-08",
+  },
+  {
+    id: "textbook-theme-mono-20261208",
+    title: "교재 제작 — «흑백 인쇄» 색 묶음",
+    changed:
+      "«구성 확인»의 색 묶음 «흑백 인쇄»: 강조 #333333 · 첫째 학생 #eeeeee · 둘째 학생 #d9d9d9 · 선생님 #ffffff · 칠판 #333333 · 개념 상자 #f0f0f0. " +
+      "흑백 프린터에서 컬러 교재를 뽑을 때 옅은 색이 사라지거나 비슷하게 찍히는 것을 먼저 회색 단계로 갈라 둔다.",
+    look:
+      "(제안) 흑백 레이저로: ① 첫째(#eeeeee) · 둘째(#d9d9d9) 학생 말풍선이 구별되는가 ② 선생님 흰 말풍선의 테두리가 보이는가 ③ 칠판(#333333)의 분필 글자 · 수식이 읽히는가 " +
+      "④ 개념 상자 바탕(#f0f0f0)이 종이와 구별되는가. 불합격: 두 학생 말풍선이 같아 보인다 · 칠판이 얼룩 · 줄무늬로 찍힌다 · 개념 상자가 안 보인다.",
+    lookFromSource: false,
+    evidence: [
+      "src/contracts/textbookQuickCreateLayout.contract.ts(TEXTBOOK_THEME_PRESETS.mono)",
+      "src/__tests__/unit/textbookThemeRender.test.ts(흑백 묶음 — 블록마다 자리 · 높이가 기본색과 같다)",
+    ],
+    scale: "«흑백 인쇄»로 만든 교재만",
+    status: "대기",
+    needs:
+      "위와 같은 범위를 «흑백 인쇄»로 간편 생성 — 같은 3쪽을 흑백 레이저로.",
+    changedOn: "2026-12-08",
+  },
+  {
+    id: "textbook-component-order-20261208",
+    title: "교재 제작 — 구성 차례를 바꾼 교재",
+    changed:
+      "«구성 확인»에서 카드를 끌어(또는 «앞으로 · 뒤로») 묶음 안의 차례를 바꾸면 모든 소단원이 같은 차례로 조립된다(`componentOrder` — 책 앞 · 소단원 · 단원 끝 · 책 뒤). " +
+      "표지 · 목차는 고정 · 맨 앞, 단원 도입은 단원 머리 고정. «대화 읽기 확인»은 «개념 설명» 앞으로 못 간다. 학습 안내 · 목차도 바꾼 차례를 따른다. 저장된 교재는 차례를 지닌다.",
+    look:
+      "(제안) «유형·실전 문제»를 «개념 설명» 앞으로 옮긴 교재: ① 소단원마다 유형 문제가 개념 설명보다 먼저 나오는가 ② 목차의 쪽 번호가 실제 쪽과 맞는가 " +
+      "③ 학습 안내의 활동 차례가 바꾼 차례인가 ④ 단원 도입이 단원 맨 앞에 그대로 있는가. 불합격: 소단원 하나라도 옛 차례 · 목차 쪽 번호가 어긋남 · 빈 쪽이 생김.",
+    lookFromSource: false,
+    evidence: [
+      "src/lib/textbook/server/quickCreate/componentOrder.ts",
+      "src/contracts/textbookQuickCreateLayout.contract.ts(QUICK_CREATE_ORDER_RULES · normalizeComponentOrder)",
+      "src/__tests__/unit/textbookQuickCreateOrder.test.ts",
+      "화면 lane-create-ui-dragging.png(저장소 밖 .qa-artifacts/dialogue)",
+    ],
+    scale: "차례를 바꿔 만든 교재만(보내지 않으면 지금 차례)",
+    status: "대기",
+    needs:
+      "중1 1학기 «1. 소인수분해» 다섯 소단원을 «유형·실전 문제»를 맨 앞으로 옮겨 간편 생성 — 목차 1쪽과 소단원 둘의 첫 쪽을 컬러로.",
+    changedOn: "2026-12-08",
   },
 ];
 

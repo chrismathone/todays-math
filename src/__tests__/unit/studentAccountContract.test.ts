@@ -14,6 +14,7 @@ import { authLoginRequestSchema } from "@/contracts/auth.contract";
 import {
   normalizeLoginId,
   STUDENT_ACCOUNT_WITHDRAWN_MESSAGES,
+  STUDENT_DEFAULT_PASSWORD,
   STUDENT_LOGIN_ID_RULE,
   STUDENT_LOGIN_LOCK,
   STUDENT_LOGIN_MESSAGES,
@@ -154,6 +155,27 @@ describe("🔴 비밀번호 숫자 4자리 (D-125 ⑶)", () => {
         email: "a@example.test",
         password: "5809",
       }).success,
+    ).toBe(false);
+  });
+});
+
+describe("기본 비밀번호 (D-165 — 원장님 2026-12-07 «q1w2e3r4»)", () => {
+  it("값은 q1w2e3r4 — 로그인 · 발급 응답 · 첫 로그인의 «받은 번호»를 지나고, 새 비밀번호로는 못 쓴다", () => {
+    expect(STUDENT_DEFAULT_PASSWORD).toBe("q1w2e3r4");
+    expect(
+      studentLoginRequestSchema.safeParse({
+        loginId: "김민서",
+        password: STUDENT_DEFAULT_PASSWORD,
+      }).success,
+    ).toBe(true);
+    expect(
+      studentPasswordChangeRequestSchema.safeParse({
+        currentPassword: STUDENT_DEFAULT_PASSWORD,
+        newPassword: "5809",
+      }).success,
+    ).toBe(true);
+    expect(
+      studentNewPinSchema.safeParse(STUDENT_DEFAULT_PASSWORD).success,
     ).toBe(false);
   });
 });

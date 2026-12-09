@@ -276,3 +276,80 @@ describe("Studio automatic SVG ownership", () => {
     );
   });
 });
+
+/**
+ * 오늘 영어 «문제 추출»의 도형(2026-12-08) — 같은 훅 · 같은 엔진 경로(`figure-redraw`)로 다시 그린다. 다른 것은 요청의
+ * 지시(`content`)뿐이다: 수학 지시 대신 도표 · 그림 지시와 읽은 칸의 도표 설명 · 발문. 보기 문장은 넣지 않는다.
+ */
+describe("오늘 영어 문항의 도형 다시 그리기", () => {
+  const englishCrop = (): StudioCrop => ({
+    ...crop("en"),
+    content: "",
+    mode: "image",
+    english: {
+      key: "k",
+      label: "25",
+      groupKeys: [],
+      parts: [
+        {
+          key: "p#1",
+          sourceId: "source",
+          page: 1,
+          rect: { x: 0, y: 0, width: 1, height: 1 },
+          role: "own",
+        },
+      ],
+      read: {
+        parts: "x",
+        fields: {
+          prompt: "다음 도표의 내용과 일치하지 않는 것은?",
+          points: null,
+          given: "",
+          passage: "",
+          notes: [],
+          options: ["The share of A was the highest."],
+          optionHeader: null,
+          figure: "Internet Use by Age Group (2020)",
+          warnings: [],
+        },
+      },
+    },
+    figures: [
+      {
+        id: "f-en",
+        part: "p#1",
+        rect: { x: 0.1, y: 0.2, width: 0.5, height: 0.5 },
+        image: "raster-en",
+      },
+    ],
+  });
+
+  it("같은 figure-redraw 로 보내고 지시만 도표 · 그림 — 도표 설명 · 발문을 참고로, 보기 문장 · 수학 지시는 없다", async () => {
+    const { result, run } = mount([englishCrop(), crop("math")]);
+    await act(async () => {
+      await result.current.run(["en", "math"]);
+    });
+    const requests = run.mock.calls.map(
+      ([request]) => request as { action: string; content: string },
+    );
+    expect(requests.map((request) => request.action)).toEqual([
+      "figure-redraw",
+      "figure-redraw",
+    ]);
+    const [english, math] = requests;
+    expect(english.content).toMatch(
+      /^인쇄된 도표 · 그래프 · 그림을 도형 엔진으로/,
+    );
+    expect(english.content).toContain("Internet Use by Age Group (2020)");
+    expect(english.content).toContain("다음 도표의 내용과 일치하지 않는 것은?");
+    expect(english.content).not.toContain("The share of A");
+    expect(english.content).not.toContain("수학");
+    expect(math.content).toMatch(/^인쇄된 수학 도형을 도형 엔진으로/);
+    expect(math.content).toContain("삼각형의 넓이를 구하시오.");
+    expect(result.current.crops[0].figures?.[0]).toMatchObject({
+      part: "p#1",
+      originalImage: "raster-en",
+    });
+    expect(result.current.crops[0].figures?.[0].svg).toContain("<path");
+  });
+});

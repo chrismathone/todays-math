@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { randomUUID } from "node:crypto";
 import QRCode from "qrcode";
 import { openScanTestDb } from "../helpers/conceptBlankScanDb";
-import { scanWorld } from "../helpers/conceptBlankScanFixture";
+import { nextScanSheet, scanWorld } from "../helpers/conceptBlankScanFixture";
 import {
   addScanPhoto,
   beginScanSubmission,
@@ -15,6 +15,11 @@ import {
   purgeScanPhotos,
 } from "@/lib/concept-blank/scan/retention";
 import type { ScanPhotoStorage } from "@/lib/concept-blank/scan/storage.server";
+vi.mock("@/lib/concept-blank/scan/flatten.server", async (original) =>
+  (await import("../helpers/scanMatchedPrepare")).matchedPrepare(
+    await original(),
+  ),
+);
 let local: Awaited<ReturnType<typeof openScanTestDb>>,
   world: Awaited<ReturnType<typeof scanWorld>>;
 const origin = "https://today.example.test";
@@ -33,6 +38,7 @@ afterAll(async () => {
   await local?.pg.close();
 });
 async function photo() {
+  await nextScanSheet(local, world);
   const { id } = await beginScanSubmission(
     world.student,
     { printedSheetId: world.issued.id, requestId: randomUUID() },

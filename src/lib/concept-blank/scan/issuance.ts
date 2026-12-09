@@ -14,6 +14,7 @@ import {
   type ScanPaperArtifact,
 } from "@/contracts/conceptBlankScanIssued.contract";
 import { withinOwnerScope, type ScopeViewer } from "@/lib/ownerScope";
+import { kstRelationshipDay } from "@/lib/eywa/relationPolicy";
 import { workspaceMenuPolicy } from "@/lib/workspaceMenuPolicy";
 import { scanDatabaseError, type ScanDatabase, type ScanSql } from "./database";
 import { matchScanLayout } from "./layout";
@@ -64,18 +65,12 @@ export type ScanStudent = {
 };
 export { scanIssueInputSchema } from "@/contracts/conceptBlankScanIssued.contract";
 
-/** Issuer eligibility uses today's account/menu/scope, not a claim in the QR. */
-export async function scanTeacher(
-  sql: ScanSql,
-  id: string,
-): Promise<ScopeViewer> {
-  const [row] = await sql.query<AccountRow>(
-    `SELECT u.id,u.role,u.approval_status AS "approvalStatus",u.deleted_at AS "deletedAt",u.suspended_at AS "suspendedAt",
+const SCAN_TEACHER_ROWS = `SELECT u.id,u.role,u.approval_status AS "approvalStatus",u.deleted_at AS "deletedAt",u.suspended_at AS "suspendedAt",
     u.is_admin AS "isAdmin",u.is_super_admin AS "isSuperAdmin",u.branch_id AS "branchId",u.branch_role AS "branchRole",u.disabled_menus AS "disabledMenus",
     b.disabled_menus AS "branchDisabled",b.owner_disabled_menus AS "ownerDisabled",b.menu_revision AS "branchMenuRevision"
-    FROM "user" u LEFT JOIN branch b ON b.id=u.branch_id WHERE u.id=$1::uuid`,
-    [z.uuid().parse(id)],
-  );
+    FROM "user" u LEFT JOIN branch b ON b.id=u.branch_id`;
+
+function requireScanTeacher(row?: AccountRow): ScopeViewer {
   if (
     !row ||
     row.role !== "director" ||
@@ -109,6 +104,38 @@ export async function scanTeacher(
         !!row.branchId &&
         (row.branchRole === "owner" || row.branchRole === "manager")),
   };
+}
+
+/** Issuer eligibility uses today's account/menu/scope, not a claim in the QR. */
+export async function scanTeacher(
+  sql: ScanSql,
+  id: string,
+): Promise<ScopeViewer> {
+  const [row] = await sql.query<AccountRow>(
+    `${SCAN_TEACHER_ROWS} WHERE u.id=$1::uuid`,
+    [z.uuid().parse(id)],
+  );
+  return requireScanTeacher(row);
+}
+
+/** Batch the same current-account check for the records query's candidate issuers. */
+export async function scanTeachers(
+  sql: ScanSql,
+  ids: string[],
+): Promise<ScopeViewer[]> {
+  if (!ids.length) return [];
+  const rows = await sql.query<AccountRow>(
+    `${SCAN_TEACHER_ROWS} WHERE u.id=ANY($1::uuid[])`,
+    [ids],
+  );
+  return rows.flatMap((row) => {
+    try {
+      return [requireScanTeacher(row)];
+    } catch (error) {
+      if (error instanceof ScanAccessError) return [];
+      throw error;
+    }
+  });
 }
 
 export async function loadScanIssue(
@@ -157,20 +184,26 @@ export async function scanSubmissionAccess(
   const issue = await loadScanIssue(issueId, sql);
   const issuer = await scanTeacher(sql, issue.userId);
   issueAllowed(issuer, issue);
-  const [student] = await sql.query<ScanStudent>(
-    `SELECT s.id,s.name,s.class_id AS "classId",c.name AS "className",c.user_id AS "ownerId",c.branch_id AS "branchId"
-    FROM student s JOIN "class" c ON c.id=s.class_id WHERE s.id=$1::uuid AND s.eywa_withdrawn_at IS NULL`,
-    [z.uuid().parse(studentId)],
+  const rows = await scanStudentClasses(sql, `s.id=$1::uuid`, [
+    z.uuid().parse(studentId),
+  ]);
+  const issuerRows = rows.filter((r) =>
+    withinOwnerScope(issuer, r.ownerId, r.branchId),
   );
-  if (!student || !withinOwnerScope(issuer, student.ownerId, student.branchId))
+  if (!issuerRows.length)
     throw new ScanAccessError(
       "발행 교사가 현재 맡은 학생의 답안만 제출할 권한이 있습니다.",
     );
+  let student = issuerRows[0];
   if (actor.kind === "teacher") {
     const viewer = await scanTeacher(sql, actor.id);
     issueAllowed(viewer, issue);
-    if (!withinOwnerScope(viewer, student.ownerId, student.branchId))
+    const both = issuerRows.find((r) =>
+      withinOwnerScope(viewer, r.ownerId, r.branchId),
+    );
+    if (!both)
       throw new ScanAccessError("이 학생의 답안을 볼 권한이 없습니다.");
+    student = both;
   }
   return { issue, student };
 }
@@ -205,13 +238,6 @@ export async function issueScanPaper(
       ]),
     )
     .digest("hex");
-  const samePaper = async (sql: ScanSql) => {
-    const [row] = await sql.query<{ id: string }>(
-      `SELECT id FROM concept_blank_printed_sheet WHERE user_id=$1::uuid AND branch_id IS NOT DISTINCT FROM $2::uuid AND render_artifact->>'publicationKey'=$3::text ORDER BY created_at,id LIMIT 1`,
-      [actor.id, viewer.branchId ?? null, publicationKey],
-    );
-    return row ?? null;
-  };
   const existing = async () => {
     const [row] = await deps.db
       .query<{ id: string }>(
@@ -232,7 +258,9 @@ export async function issueScanPaper(
       );
     return { id: issue.id };
   };
-  const prior = (await existing()) ?? (await samePaper(deps.db));
+  // 인쇄 한 번이 시험지 하나다(원장님 2026-12-02 «나»). 같은 고르기를 다시 인쇄한 재시험지는
+  // 새 번호를 받아 새로 채점된다 — 같은 요청(새로고침 · 재시도)만 같은 시험지로 돌아간다.
+  const prior = await existing();
   if (prior) return prior;
   const id = randomUUID();
   const rendered = await deps.render(id, parsed.selection);
@@ -256,7 +284,7 @@ export async function issueScanPaper(
   const hash = createHash("sha256")
     .update(JSON.stringify(artifact))
     .digest("hex");
-  const result = await deps.db
+  await deps.db
     .transaction(async (tx) => {
       const current = await scanTeacher(tx, actor.id);
       if (current.branchId !== viewer.branchId)
@@ -265,13 +293,11 @@ export async function issueScanPaper(
           409,
         );
       // A short transaction only: no database lock is held during Chromium rendering.
-      // Cross-process clicks for the same publication converge to one immutable row.
+      // Concurrent retries of one print request converge to one immutable row.
       await tx.query(
         `SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtextextended($1::text,0))`,
-        ["cb-scan-issue:" + actor.id + ":" + publicationKey],
+        ["cb-scan-issue:" + actor.id + ":" + parsed.requestId],
       );
-      const winner = await samePaper(tx);
-      if (winner) return winner;
       await tx.query(
         `INSERT INTO concept_blank_printed_sheet
       (id,user_id,created_by,branch_id,request_id,sheet_code,snapshot,layout,render_artifact,artifact_sha256)
@@ -288,10 +314,9 @@ export async function issueScanPaper(
           hash,
         ],
       );
-      return null;
     })
     .catch(scanDatabaseError);
-  return result ?? (await existing())!;
+  return (await existing())!;
 }
 
 export async function readIssuedScanArtifact(
@@ -368,6 +393,19 @@ export async function getScanIssueView(
     id: issue.id,
     title: issue.snapshot.selection.title || "개념 백지",
     pageCount: issue.snapshot.pageCount,
+    capture: issue.layout.pages.flatMap((page) =>
+      page.part === "student" && page.markers && page.qr
+        ? [
+            {
+              number: page.number,
+              width: page.width,
+              height: page.height,
+              markers: page.markers,
+              qr: page.qr,
+            },
+          ]
+        : [],
+    ),
     role: actor.kind,
     students: filtered
       .slice(0, 50)
@@ -381,6 +419,36 @@ export async function getScanIssueView(
       createdAt: s.created_at.toISOString(),
     })),
   });
+}
+
+/**
+ * 학생과 «지금 다니는 반»의 짝. 에이와 학생의 대표 반(`student.class_id`)은 권한의 근거가 아니다 —
+ * 오늘의 수강(`student_enrollment`, `currentEnrollmentWhere` 와 같은 규칙 · 휴원 포함)으로 정한다.
+ * 에이와가 아닌 학생은 대표 반 하나.
+ */
+export function scanStudentClassesSql(where: string, day: string): string {
+  return `SELECT s.id,s.name,c.id AS "classId",c.name AS "className",c.user_id AS "ownerId",c.branch_id AS "branchId"
+         FROM student s JOIN "class" c ON c.id=s.class_id
+        WHERE s.eywa_binding_id IS NULL AND s.eywa_withdrawn_at IS NULL AND ${where}
+       UNION
+       SELECT s.id,s.name,c.id,c.name,c.user_id,c.branch_id
+         FROM student s JOIN student_enrollment e ON e.student_id=s.id JOIN "class" c ON c.id=e.class_id
+        WHERE s.eywa_binding_id IS NOT NULL AND NOT s.is_test AND s.eywa_withdrawn_at IS NULL
+          AND e.ended_at IS NULL AND e.starts_on <= ${day}
+          AND (e.ends_on IS NULL OR (NOT e.is_transferred AND e.ends_on >= ${day}) OR (e.is_transferred AND e.ends_on > ${day}))
+          AND ${where}`;
+}
+
+async function scanStudentClasses(
+  sql: ScanSql,
+  where: string,
+  params: unknown[],
+): Promise<ScanStudent[]> {
+  const day = `$${params.length + 1}::date`;
+  return sql.query<ScanStudent>(
+    `${scanStudentClassesSql(where, day)} ORDER BY "className",name,id,"classId"`,
+    [...params, kstRelationshipDay()],
+  );
 }
 
 /** Full authorized roster; matching must not use the picker window. */
@@ -399,15 +467,23 @@ export async function scanIssueStudents(
     const viewer = await scanTeacher(sql, actor.id);
     issueAllowed(viewer, issue);
     // Coarse server-side selection first; withinOwnerScope is the sole final authorization predicate.
-    const candidates = await sql.query<ScanStudent>(
-      `SELECT s.id,s.name,s.class_id AS "classId",c.name AS "className",c.user_id AS "ownerId",c.branch_id AS "branchId" FROM student s JOIN "class" c ON c.id=s.class_id WHERE s.eywa_withdrawn_at IS NULL AND (c.user_id=$1::uuid OR c.branch_id=$2::uuid OR $3::boolean) ORDER BY c.name,s.name,s.id`,
+    const candidates = await scanStudentClasses(
+      sql,
+      `(c.user_id=$1::uuid OR c.branch_id=$2::uuid OR $3::boolean)`,
       [issuer.id, issuer.branchId ?? null, issuer.isSuperAdmin === true],
     );
-    students = candidates.filter(
-      (s) =>
-        withinOwnerScope(issuer, s.ownerId, s.branchId) &&
-        withinOwnerScope(viewer, s.ownerId, s.branchId),
-    );
+    // 한 학생이 여러 반에 다니면 두 사람의 범위에 함께 드는 첫 반 하나로 한 줄.
+    const seen = new Set<string>();
+    students = candidates.filter((s) => {
+      if (
+        seen.has(s.id) ||
+        !withinOwnerScope(issuer, s.ownerId, s.branchId) ||
+        !withinOwnerScope(viewer, s.ownerId, s.branchId)
+      )
+        return false;
+      seen.add(s.id);
+      return true;
+    });
   }
   return students;
 }
