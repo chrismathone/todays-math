@@ -98,7 +98,8 @@ OPTIONAL: dict[str, frozenset[str]] = {
     "circleParts": frozenset({"radius", "diameter", "center", "show"}),
     "opBox": frozenset({"output"}),
     # `heads`(자리 머리 칸 수) · `marks`(받아올림 · 빈 네모 · 받아내림 빗금) — 엔진 1차.
-    "columnOp": frozenset({"result", "highlight", "heads", "marks", "grid"}),
+    "columnOp": frozenset({"result", "highlight", "heads", "marks", "grid",
+                           "decimals", "lines", "notes", "answer", "muted"}),
     "longDivision": frozenset({"highlightRemainders", "frame"}),
     "vesselRow": frozenset({"symbols", "label_metrics", "connector", "rimGuide"}),
     "ballBag": frozenset({"width"}),
@@ -1759,6 +1760,9 @@ def _col_strike(cx: float, cy: float, half_w: float, half_h: float) -> str:
             f'y2="{_n(cy - half_h)}" stroke="{EMPH}" stroke-width="1.2" data-figure-emphasis="1"/>')
 
 
+COL_DECIMAL_PLACES = ("hundredths", "tenths")
+
+
 def _column_op_marked(spec: Mapping[str, Any]) -> str:
     top, bottom = str(spec["top"]), str(spec["bottom"])
     op = str(spec["op"])
@@ -1769,21 +1773,57 @@ def _column_op_marked(spec: Mapping[str, Any]) -> str:
     heads = spec.get("heads", 0)
     if isinstance(heads, bool) or not isinstance(heads, int) or not 0 <= heads <= slots:
         raise ValueError("heads 는 0~4 정수(오른쪽부터 일 · 십 · 백 · 천)여야 합니다")
+    # 엔진 6차 B5(2026-12-09, 초4 2-3-4~7): 소수 세로셈 — 점은 칸을 먹지 않고 일 · 소수 첫째 칸 사이 금에 선다.
+    decimals = spec.get("decimals", 0)
+    if type(decimals) is not int or not 0 <= decimals <= 2:
+        raise ValueError("decimals 는 소수 자리 수 1 · 2 입니다")
+    if decimals and heads:
+        raise ValueError("decimals 는 heads 와 함께 쓰지 않습니다(머리는 자연수 자리 이름)")
+    nums = [top, bottom] + ([result_s] if result_s else [])
+    for num in nums:
+        if decimals:
+            whole, dot, frac = num.partition(".")
+            if dot != "." or len(frac) != decimals or not (whole + frac).isdigit():
+                raise ValueError(f"{num} 은 소수 {decimals}자리 수여야 합니다(decimals)")
+        elif "." in num:
+            raise ValueError("소수점이 든 수는 decimals 를 함께 줍니다")
+    if decimals:
+        top, bottom = top.replace(".", ""), bottom.replace(".", "")
+        result_s = result_s.replace(".", "") if result_s else result_s
+    places = COL_DECIMAL_PLACES[2 - decimals:] + COL_PLACES
+    # 엔진 6차 B2 · B1(2026-12-09, 초3 1-4-4 · 1-4-5 · 2-1-2 · 2-1-3): 자리 금 · 오른쪽 차례 글 · 답 칸 나눔 · 옅은 숫자.
+    lines = spec.get("lines", False)
+    if not isinstance(lines, bool):
+        raise ValueError("lines 는 참 · 거짓(윗수 · 아랫수 자리 사이 옅은 세로 금)입니다")
+    notes = spec.get("notes", [])
+    if not isinstance(notes, list) or len(notes) > 3 or not all(isinstance(t, str) and t.strip() for t in notes):
+        raise ValueError("notes 는 오른쪽 차례 글 1~3줄입니다")
+    answer = spec.get("answer", 0)
+    if type(answer) is not int or not 0 <= answer <= slots:
+        raise ValueError("answer 는 답 칸 수 0~4(0 이면 나누지 않은 한 칸)입니다")
+    if answer and result_s:
+        raise ValueError("answer 는 result 가 없을 때(빈 답 칸)만 씁니다")
+    muted = spec.get("muted", [])
+    if not isinstance(muted, list) or not all(isinstance(m, str) and re.fullmatch(r"[tbr][0-3]", m) for m in muted):
+        raise ValueError("muted 는 옅게 쓸 숫자 열쇠(t · b · r + 왼쪽부터 0~3) 배열입니다")
     marks = spec.get("marks", [])
     if not isinstance(marks, list):
         raise ValueError("marks 는 배열이어야 합니다")
     parsed = []
     used = set()
     for m in marks:
-        if not isinstance(m, Mapping) or set(m) - {"place", "text", "box", "strike", "tone"}:
-            raise ValueError("marks 항목은 {place, text?, box?, strike?, tone?} 객체여야 합니다")
+        if not isinstance(m, Mapping) or set(m) - {"place", "text", "box", "strike", "tone", "dashed"}:
+            raise ValueError("marks 항목은 {place, text?, box?, dashed?, strike?, tone?} 객체여야 합니다")
+        dashed = m.get("dashed", False)
+        if not isinstance(dashed, bool) or (dashed and not m.get("box")):
+            raise ValueError("marks.dashed 는 box 와 함께만 씁니다(작은 점선 올림 칸)")
         tone = m.get("tone", "change")
         if tone not in COL_MARK_TONES:
             raise ValueError("marks.tone 은 change(바뀐 숫자) · gain(받은 양) 중 하나입니다")
         place = m.get("place")
-        if place not in COL_PLACES:
-            raise ValueError("marks.place 는 ones · tens · hundreds · thousands 여야 합니다")
-        idx = COL_PLACES.index(place)
+        if place not in places:
+            raise ValueError(f"marks.place 는 {' · '.join(places)} 여야 합니다")
+        idx = places.index(place)
         if place in used:
             raise ValueError(f"marks 에 {place} 가 두 번 나옵니다")
         used.add(place)
@@ -1804,8 +1844,8 @@ def _column_op_marked(spec: Mapping[str, Any]) -> str:
             raise ValueError(f"빗금 칠 윗수 숫자가 {place} 자리에 없습니다")
         if not has_digit and idx >= heads:
             raise ValueError(f"{place} 자리에 숫자도 머리도 없습니다")
-        parsed.append((idx, text, box, strike, tone))
-    levels = max([max(len(t), 1) for _i, t, _b, _s, _tn in parsed] or [0])
+        parsed.append((idx, text, box, strike, tone, dashed))
+    levels = max([max(len(t), 1) for _i, t, _b, _s, _tn, _d in parsed] or [0])
     dw, dh = 18.0, 22.0
     box_pad = 12.0
     x0 = box_pad + 22
@@ -1842,15 +1882,22 @@ def _column_op_marked(spec: Mapping[str, Any]) -> str:
                 parts.append(
                     _rect(cx - bs / 2, y - bs / 2, bs, bs, rx=1.5, sw=1.1, stroke="#b45a55")
                 )
+            paint = MUTED_TEXT_PAINT if f"{key}{i - shift}" in muted else f'fill="{INK}"'
             parts.append(
-                f'<text x="{_n(cx)}" y="{_n(y)}" fill="{INK}" font-size="15" '
+                f'<text x="{_n(cx)}" y="{_n(y)}" {paint} font-size="15" '
                 f'font-family="Batang, serif" font-weight="700" text-anchor="middle" '
                 f'dominant-baseline="central">{_esc(ch)}</text>'
+            )
+        if decimals:
+            parts.append(
+                f'<text x="{_n(x0 + (slots - decimals) * dw)}" y="{_n(y + 3)}" fill="{INK}" font-size="15" '
+                f'font-family="Batang, serif" font-weight="700" text-anchor="middle" '
+                f'dominant-baseline="central">.</text>'
             )
 
     y_digit = y_top + 8
     digits(top, y_digit, "t")
-    for idx, text, box, strike, tone in parsed:
+    for idx, text, box, strike, tone, dashed in parsed:
         cx = slot_x(idx)
         if strike:
             parts.append(_col_strike(cx, y_digit, 5.5, 6.5))
@@ -1859,7 +1906,8 @@ def _column_op_marked(spec: Mapping[str, Any]) -> str:
             parts.append(
                 f'<path d="M{_n(cx - s / 2)} {_n(by - s / 2)} L{_n(cx + s / 2)} {_n(by - s / 2)} '
                 f'L{_n(cx + s / 2)} {_n(by + s / 2)} L{_n(cx - s / 2)} {_n(by + s / 2)} Z" '
-                f'fill="none" stroke="{EMPH}" stroke-width="1.1" data-figure-emphasis="1"/>'
+                f'fill="none" stroke="{EMPH}" stroke-width="1.1" data-figure-emphasis="1"'
+                + (' stroke-dasharray="2 1.5"/>' if dashed else "/>")
             )
         for k, t in enumerate(text):
             ty = y_digit - 14 - 12 * k
@@ -1873,10 +1921,38 @@ def _column_op_marked(spec: Mapping[str, Any]) -> str:
         f'<line x1="{_n(x0 - 16)}" y1="{_n(y_line)}" x2="{_n(x0 + slots * dw)}" '
         f'y2="{_n(y_line)}" stroke="{INK}" stroke-width="1.3"/>'
     )
+    if lines:
+        cols = max(len(top), len(bottom))
+        for k in range(slots - cols + 1, slots):
+            parts.append(
+                f'<line x1="{_n(x0 + k * dw)}" y1="{_n(y_top - 4)}" x2="{_n(x0 + k * dw)}" y2="{_n(y_line)}" '
+                f'stroke="#646464" stroke-width="0.6"/>'
+            )
     if result_s:
         digits(result_s, y_line + 16, "r")
+    elif answer:
+        for idx in range(answer):
+            ax = x0 + (slots - 1 - idx) * dw
+            parts.append(
+                f'<rect x="{_n(ax + 1)}" y="{_n(y_line + 6)}" width="{_n(dw - 2)}" height="18" rx="2" '
+                f'fill="{PAPER}" stroke="{INK}" stroke-width="1.1"/>'
+            )
     else:
         parts.append(_rect(x0, y_line + 6, slots * dw, 18, rx=2, sw=1.1))
+    for k, t in enumerate(notes):
+        # 글과 수식이 섞인 줄(«① $8\times7$»)은 조각마다 따로 쓴다 — 한글이 든 라벨은 MathJax 가 조판하지 않는다.
+        nx = inner_w + 2
+        for seg in re.split(r"(\$[^$]+\$)", t):
+            if not seg.strip():
+                nx += 4 if seg else 0
+                continue
+            if seg[0] == " ":
+                nx += 4
+            word = seg.strip()
+            parts.append(_text(nx, y_top + 8 + 20 * k, word, size=13, anchor="start", weight="400"))
+            # 수식은 조판된 꼴로 잰다 — «\times» 는 한 글자 «×», «$» · 「\,」 · 중괄호는 폭이 없다.
+            shown = re.sub(r"\\[,;! ]|[${}]", "", word.replace("\\times", "×")) if word.startswith("$") else word
+            nx += _label_w_max(shown, 13.0) + (4 if seg.endswith(" ") else 1)
     return _svg(inner_w, inner_h, "".join(parts))
 
 
@@ -2125,10 +2201,14 @@ def _column_op(spec: Mapping[str, Any]) -> str:
     tone:"gain" 은 받은 양(«+10»)을 바뀐 숫자와 다른 색(강조 2) · 더 작은 글자로:
     text 는 작은 받아올림 · 받은 수(배열이면 아래부터 쌓고 strike 면 마지막 것만 남기고 빗금),
     box:true 는 빈 네모, strike:true 는 그 자리 윗수에 빗금. 답 칸은 result 가 없으면 빈 칸.
+    marks[].dashed:true(box 와 함께) — 작은 점선 올림 · 내림 칸.
+    decimals:1|2 — 소수 세로셈(top · bottom 에 «5.7»). 점은 칸을 먹지 않고 세로 한 줄. marks.place 에 tenths · hundredths.
+    lines:true — 윗수 · 아랫수 자리 사이 옅은 세로 금(답 줄에는 없음). answer:n — 답 줄을 오른쪽부터 n 칸으로.
+    notes:[글 1~3줄] — 틀 오른쪽 차례 글(«① $8\\times7$» — 글과 수식은 조각으로). muted:["b1"] — 옅게 쓸 숫자.
     """
     if "grid" in spec:
         return _column_op_grid(spec)
-    if "heads" in spec or "marks" in spec:
+    if {"heads", "marks", "decimals", "lines", "notes", "answer", "muted"} & set(spec):
         return _column_op_marked(spec)
     top, bottom = str(spec["top"]), str(spec["bottom"])
     op = str(spec["op"])
