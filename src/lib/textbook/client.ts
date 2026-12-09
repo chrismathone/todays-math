@@ -412,6 +412,8 @@ export interface TextbookStudioApi {
   stepPublish(editionId: string, requestId: string): Promise<PublishJob>;
   finalize(editionId: string, requestId: string): Promise<PublishJob>;
   readJob(editionId: string, jobId: string): Promise<PublishJob>;
+  /** 이 판본에 열려 있는 내 발행 작업 — 없으면 null(«이어서 만들기»가 새로 예약하지 않고 이어 쓴다) */
+  readOpenJob(editionId: string): Promise<PublishJob | null>;
   readExport(editionId: string): Promise<{ href: string; label: string }>;
   importPackage(input: {
     mode: ImportMode;
@@ -1820,6 +1822,13 @@ export function createTextbookApi(
           ),
         ),
       );
+    },
+    async readOpenJob(editionId) {
+      const job = parseData(
+        textbookPublishJobSchema.nullable(),
+        await request(fetchImpl, `${BASE}/editions/${editionId}/publish/open`),
+      );
+      return job ? toJob(job) : null;
     },
     async readExport(editionId) {
       const body = await request(

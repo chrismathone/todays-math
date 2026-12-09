@@ -9,6 +9,7 @@ import type {
 import type { PagePlacement } from "@/contracts/textbookExchange.contract";
 import type { TextbookIssue } from "@/contracts/textbookPrimitives.contract";
 
+import { type TextbookActor, requireOwnedEdition } from "../access";
 import { notFound } from "../server/errors";
 import type { TextbookSql } from "../server/sql";
 import type { QrReadback } from "./rendererAdapter";
@@ -203,4 +204,28 @@ export async function publishJob(
     manifestHash: request.result?.manifestHash ?? null,
     replayed,
   };
+}
+
+/**
+ * 이 판본에 열려 있는 주인의 발행 요청 — 없으면 null. 목록의 «이어서 만들기»가 읽는다:
+ * 새 예약은 열린 요청을 그만두게 하므로(다른 탭의 조판이 끊긴다) 번호 · 단계를 그대로 이어 쓴다(codex 검토 2026-12-09 막음 1).
+ */
+export async function readOpenPublishJob(
+  sql: TextbookSql,
+  actor: TextbookActor,
+  editionId: string,
+): Promise<TextbookPublishJob | null> {
+  await requireOwnedEdition(sql, actor, editionId);
+  const [open] = await sql.query<{ requestId: string }>(
+    `SELECT "request_id" AS "requestId" FROM "textbook_request"
+      WHERE "user_id" = $1::uuid AND "edition_id" = $2::uuid AND "operation" = 'publish' AND "state" = 'open'
+      ORDER BY "updated_at" DESC LIMIT 1`,
+    [actor.id, editionId],
+  );
+  if (!open) return null;
+  return publishJob(
+    sql,
+    await loadPublishRequest(sql, actor.id, editionId, open.requestId),
+    false,
+  );
 }

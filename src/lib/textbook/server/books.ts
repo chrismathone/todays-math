@@ -34,6 +34,8 @@ import {
   sqlState,
 } from "./sql";
 
+import { STEP_MAX_ATTEMPTS } from "../publish/job";
+
 /** 초안이 처음 갖는 렌더러 · 템플릿 판 — 발행 예약 때 실제 조판기의 판으로 다시 적는다 */
 export const DRAFT_RENDERER_VERSION = "injaewon.textbook.renderer.v1";
 export const DRAFT_TEMPLATE_VERSION = "injaewon.textbook.template.v1";
@@ -47,7 +49,16 @@ const BOOK_SUMMARY_SQL = `
            ORDER BY p."ordinal" DESC LIMIT 1) AS "latestPublishedEditionId",
          EXISTS (SELECT 1 FROM "textbook_edition" d JOIN "textbook_request" r ON r."edition_id" = d."id"
                   WHERE d."textbook_id" = t."id" AND d."status" = 'draft'
-                    AND r."operation" = 'publish' AND r."state" = 'open') AS "publishing",
+                    AND r."operation" = 'publish' AND r."state" = 'open'
+                    -- 원고가 바뀐 요청 · 실패한 요청은 «조판 중»이 아니다(jobStatus 의 failed 와 같은 조건)
+                    AND r."base_revision" = d."revision"
+                    AND NOT EXISTS (
+                      SELECT 1 FROM "textbook_publish_step" s
+                       WHERE s."user_id" = r."user_id" AND s."request_id" = r."request_id"
+                         AND (jsonb_path_exists(COALESCE(s."result", '{}'::jsonb), '$.issues[*] ? (@.severity == "error")')
+                              OR (s."state" = 'failed'
+                                  AND (s."attempts" >= ${STEP_MAX_ATTEMPTS}
+                                       OR jsonb_array_length(COALESCE(s."result"->'issues', '[]'::jsonb)) = 0))))) AS "publishing",
          t."school_level" AS "schoolLevel", t."grade" AS "grade", t."semester" AS "semester",
          ae."id" AS "overviewEditionId", ae."outline" AS "outline",
          ae."config"->>'mode' AS "mode",
@@ -119,13 +130,15 @@ function toSummary(
     problemCount: _problemCount,
     mode: _mode,
     pageTarget: _pageTarget,
+    publishing: _publishing,
     ...summary
   } = row;
   return {
     ...summary,
     isOwner,
     draftEditionId: isOwner ? row.draftEditionId : null,
-    publishing: isOwner && row.publishing === true,
+    // 값이 있을 때만 싣는다 — f1f06135e 이전 화면의 strictObject 는 이 칸을 모른다(작업 중인 주인 행만 낯설다)
+    ...(isOwner && row.publishing === true ? { publishing: true } : {}),
     overview: overviewOf(row),
   };
 }
