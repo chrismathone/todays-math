@@ -97,7 +97,7 @@ OPTIONAL: dict[str, frozenset[str]] = {
     "circleParts": frozenset({"radius", "diameter", "center", "show"}),
     "opBox": frozenset({"output"}),
     # `heads`(자리 머리 칸 수) · `marks`(받아올림 · 빈 네모 · 받아내림 빗금) — 엔진 1차.
-    "columnOp": frozenset({"result", "highlight", "heads", "marks"}),
+    "columnOp": frozenset({"result", "highlight", "heads", "marks", "grid"}),
     "longDivision": frozenset({"highlightRemainders", "frame"}),
     "vesselRow": frozenset({"symbols", "label_metrics", "connector", "rimGuide"}),
     "ballBag": frozenset({"width"}),
@@ -1879,6 +1879,91 @@ def _column_op_marked(spec: Mapping[str, Any]) -> str:
     return _svg(inner_w, inner_h, "".join(parts))
 
 
+# 엔진 5차 (G) 2026-12-09(초4 1-3-2): 세로셈 «자리 칸» — 열 머리(일 ~ 십만) · 낮은 받아올림 줄 ·
+# 빈 부분 곱 줄 · 칸 빗금 · 곱 줄. grid 가 없으면 옛 그림 그대로.
+GRID_HEAD = ("일", "십", "백", "천", "만", "십만")
+
+
+def _column_op_grid(spec: Mapping[str, Any]) -> str:
+    g = spec["grid"]
+    if not isinstance(g, Mapping) or set(g) - {"places", "carry", "partials", "hatch"}:
+        raise ValueError("grid 는 {places, carry?, partials?, hatch?} 입니다")
+    if set(spec) & {"heads", "marks", "result", "highlight"}:
+        raise ValueError("grid 는 heads · marks · result · highlight 와 함께 쓰지 않습니다")
+    n = g.get("places", 4)
+    carry = g.get("carry", False)
+    partials = g.get("partials", 0)
+    if type(n) is not int or not 2 <= n <= 6:
+        raise ValueError("grid.places 는 열 수 2~6(오른쪽부터 일 · 십 · 백 · 천 · 만 · 십만) 입니다")
+    if not isinstance(carry, bool) or type(partials) is not int or not 0 <= partials <= 3:
+        raise ValueError("grid.carry 는 true|false, grid.partials 는 빈 부분 곱 줄 수 0~3 입니다")
+    top, bottom, op = str(spec["top"]), str(spec["bottom"]), str(spec["op"])
+    if not (top.isdigit() and bottom.isdigit()) or max(len(top), len(bottom)) > n:
+        raise ValueError("top · bottom 은 grid.places 칸에 드는 자연수입니다")
+    hatch = set()
+    for i, h in enumerate(_tape_list(g.get("hatch", []), "grid.hatch", 0, 6)):
+        _tape_object(h, f"grid.hatch[{i}]", {"partial", "place"}, set())
+        if type(h["partial"]) is not int or not 1 <= h["partial"] <= partials or type(h["place"]) is not int \
+                or not 0 <= h["place"] < n:
+            raise ValueError(f"grid.hatch[{i}] 는 {{partial: 1~{partials}, place: 0(일)~{n - 1}}} 입니다")
+        hatch.add((h["partial"], h["place"]))
+    cw, rh, head_h, carry_h = 26.0, 26.0, 20.0, 13.0
+    pad, op_w = 6.0, 22.0
+    gx = pad + op_w
+    gw = n * cw
+    parts: list[str] = []
+    y = pad
+
+    def col_x(place: int) -> float:
+        return gx + (n - 1 - place) * cw
+
+    def row_cells(y0: float, h: float) -> None:
+        for k in range(n):
+            parts.append(_rect(gx + k * cw, y0, cw, h, sw=0.8))
+
+    # 열 머리 — 옅게 칠한 칸.
+    for k in range(n):
+        parts.append(_rect(gx + k * cw, y, cw, head_h, fill=FAINT, sw=0.8))
+        parts.append(_text(gx + k * cw + cw / 2, y + head_h / 2, GRID_HEAD[n - 1 - k], size=11, weight="400"))
+    y += head_h
+    if carry:
+        row_cells(y, carry_h)
+        y += carry_h
+
+    def number_row(num: str, y0: float) -> None:
+        row_cells(y0, rh)
+        for i, ch in enumerate(reversed(num)):
+            parts.append(_text(col_x(i) + cw / 2, y0 + rh / 2, ch, size=15, weight="400"))
+
+    number_row(top, y)
+    y += rh
+    number_row(bottom, y)
+    parts.append(_text(gx - op_w / 2, y + rh / 2, op, size=15, weight="400"))
+    y += rh
+
+    def rule(y0: float) -> None:
+        parts.append(_line_raw(gx - 4, y0, gx + gw, y0, 1.6))
+
+    rule(y)
+    if partials:
+        for p in range(1, partials + 1):
+            row_cells(y, rh)
+            for place in range(n):
+                if (p, place) in hatch:
+                    d = _diagonal_hatch(col_x(place) + 0.5, y + 0.5, cw - 1, rh - 1, 5.0)
+                    parts.append(f'<path d="{d}" fill="none" stroke="{INK}" stroke-width="0.8"/>')
+            y += rh
+        rule(y)
+    row_cells(y, rh)
+    y += rh
+    return _svg(gx + gw + pad, y + pad, "".join(parts))
+
+
+def _line_raw(x1: float, y1: float, x2: float, y2: float, sw: float) -> str:
+    return (f'<line x1="{_n(x1)}" y1="{_n(y1)}" x2="{_n(x2)}" y2="{_n(y2)}" stroke="{INK}" '
+            f'stroke-width="{_n(sw)}"/>')
+
+
 def _op_box(spec: Mapping[str, Any]) -> str:
     inp = spec["input"]
     op = spec["op"]
@@ -2040,6 +2125,8 @@ def _column_op(spec: Mapping[str, Any]) -> str:
     text 는 작은 받아올림 · 받은 수(배열이면 아래부터 쌓고 strike 면 마지막 것만 남기고 빗금),
     box:true 는 빈 네모, strike:true 는 그 자리 윗수에 빗금. 답 칸은 result 가 없으면 빈 칸.
     """
+    if "grid" in spec:
+        return _column_op_grid(spec)
     if "heads" in spec or "marks" in spec:
         return _column_op_marked(spec)
     top, bottom = str(spec["top"]), str(spec["bottom"])
