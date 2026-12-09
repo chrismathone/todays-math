@@ -22,7 +22,7 @@ def texts(svg):
 class Panels(unittest.TestCase):
     def test_old_spec_untouched(self):
         svg = elementary.render_elementary({"version": "elem-1", "kind": "stackCubes", "voxels": A, "views": ["iso", "top"]})
-        self.assertNotIn("paper", svg)
+        self.assertIn('data-figure-tone="paper"', svg)  # 옛 views 도 바탕을 깐다(리드 결정 2026-12-09)
         self.assertIn(">위<", svg)
 
     def test_iso_arrows_and_caption(self):
