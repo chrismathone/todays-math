@@ -20,9 +20,10 @@ CONTRACT = {
         'xRange': 'required [min,max]', 'yRange': 'required [min,max]',
         'width': 'optional 240..640 default 520', 'height': 'optional 200..640 default 460',
         'axes': 'optional boolean default true; arrows + x,y labels only, NO automatic ticks or O label',
+        'marginRight': 'optional 0..240 pixels added to the right of the canvas for labels beside the plot; the plot scale is unchanged',
         'curves': 'list of {coefficients:[a,b,c,...],domain:[xmin,xmax]} for polynomial a*x^n+b*x^(n-1)+...; OR {type:"inverse",k:number,domain:[xmin,xmax]}; OR {type:"exponential"|"logarithm",base:number,domain:[xmin,xmax],amplitude?:1,xScale?:1,xShift?:0,yShift?:0}. Exponential: y=amplitude*base^(xScale*(x-xShift))+yShift. Logarithm: y=amplitude*log_base(xScale*(x-xShift))+yShift. Base must be positive and not 1; amplitude and xScale nonzero; every number finite with absolute value <=10000. Native exp/log domain is required, strictly increasing, wholly inside xRange, wholly valid (log argument >0), and its entire curve must fit yRange; choose visible endpoints explicitly, never cross an asymptote. No automatic clipping, expressions, eval, sampled point substitute or silent omission. Optional dashed:boolean for all curve types.',
         'horizontalBands': 'list of {leftCurve:integer,rightCurve:integer,yRange:[ymin,ymax],fill?:"#eeeeee"}. Indexes reference two distinct exponential entries in curves, zero-based, in left-to-right order at every height. The engine analytically inverts their equations and fills the exact curve-bounded horizontal band, with horizontal end edges; no rectangle/polygon approximation supplied by the caller. Both heights must be inside graph yRange and both curve domains must cover the full band. Invalid, crossing, offscreen, degenerate or unsupported boundaries fail. Maximum 100 bands; deterministic bounded sampling is rendering only.',
-        'segments': 'list of {from:[x,y],to:[x,y],dashed?:boolean,arrow?:boolean}; finite visible segments only',
+        'segments': 'list of {from:[x,y],to:[x,y],dashed?:boolean,arrow?:boolean,strokeWidth?:0.8–5 screen units default 1.7}; finite visible segments only',
         'polygons': 'list of {points:[[x,y],...],fill?:"#eeeeee",dashed?:boolean,hatch?:"up"|"down"}. Hatch is pale and clipped to the polygon. Up rises left to right, down falls; keep hatched vertices inside the graph ranges.',
         'circles': 'list of {center:[x,y],radius:number,dashed?:boolean}; a geometric circle in DATA units (stretches to an ellipse when x/y scales differ) — never use it for printed dots; use points',
         'points': 'list of {at:[x,y],radius?:pixels 1..6 default 3,open?:boolean}; small printed dots at graph points (vertices, endpoints, intersections) in fixed screen pixels, filled black or open (white inside)',
@@ -64,7 +65,7 @@ FIELDS = {
     'curves': {'coefficients', 'domain', 'type', 'k', 'dashed', 'base', 'amplitude', 'xScale', 'xShift', 'yShift',
                'period', 'phase', 'strokeWidth'},
     'horizontalBands': {'leftCurve', 'rightCurve', 'yRange', 'fill'},
-    'segments': {'from', 'to', 'dashed', 'arrow'},
+    'segments': {'from', 'to', 'dashed', 'arrow', 'strokeWidth'},
     'polygons': {'points', 'fill', 'dashed', 'hatch'},
     'circles': {'center', 'radius', 'dashed'},
     'points': {'at', 'radius', 'open'},
@@ -222,7 +223,7 @@ def render_graph(spec, *, frame=None):
     fields = FIELDS
     if not isinstance(spec, dict) or spec.get('version') != 'graph-1':
         raise ValueError('graph-1 도형 스펙이 필요합니다.')
-    if set(spec) - {'version', 'xRange', 'yRange', 'width', 'height', 'axes', *fields}:
+    if set(spec) - {'version', 'xRange', 'yRange', 'width', 'height', 'axes', 'marginRight', *fields}:
         raise ValueError('지원하지 않는 그래프 필드가 있습니다.')
     if 'axes' in spec and not isinstance(spec['axes'], bool):
         raise ValueError('axes는 참/거짓이어야 합니다.')
@@ -258,7 +259,13 @@ def render_graph(spec, *, frame=None):
             for flag in ('dashed', 'arrow', 'open', 'muted'):
                 if flag in item and not isinstance(item[flag], bool): raise ValueError(f'{flag}는 참/거짓이어야 합니다.')
         return value
-    out=[f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:g} {h:g}" width="{w:g}" height="{h:g}">']
+    # marginRight(엔진 5차 (J) 2026-12-09, 초4 1-4): 모눈 오른쪽 밖 글 자리(픽셀) — 칸 크기는 그대로, 바탕만 넓힌다.
+    margin = spec.get('marginRight', 0)
+    if isinstance(margin, bool) or not isinstance(margin, (int, float)) or not 0 <= margin <= 240 \
+            or (margin and frame is not None):
+        raise ValueError('marginRight 는 0~240 픽셀입니다(홀로 선 그래프만).')
+    vw = w + margin
+    out=[f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {vw:g} {h:g}" width="{vw:g}" height="{h:g}">']
     if 'grid' in spec:
         out.extend(_graph_grid(spec['grid'], screen, (xlo, xhi), (ylo, yhi)))
     def line(a,b,obj=None,sw=1.7):
@@ -368,7 +375,12 @@ def render_graph(spec, *, frame=None):
             points.append(screen([x,y]))
         if len(points)>1:runs.append(points)
         for points in runs:out.append(curve_path(points,w=width,dash='6 4' if curve.get('dashed') else None))
-    for segment in items('segments'): line(segment.get('from'),segment.get('to'),segment)
+    for segment in items('segments'):
+        # strokeWidth(엔진 5차 (J) 2026-12-09, 초4 1-4): 깃대 · 접는 굵은 점선 — 없으면 옛 1.7 그대로.
+        sw = segment.get('strokeWidth', 1.7)
+        if isinstance(sw, bool) or not isinstance(sw, (int, float)) or not 0.8 <= sw <= 5:
+            raise ValueError('segment.strokeWidth must be 0.8–5 screen units.')
+        line(segment.get('from'),segment.get('to'),segment,sw=sw)
     for circle in items('circles'):
         cx,cy=screen(circle.get('center'));r=num(circle.get('radius'))
         if r<=0:raise ValueError('원의 반지름은 양수여야 합니다.')
