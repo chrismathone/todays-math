@@ -119,18 +119,27 @@ class NetCuboidMarks(unittest.TestCase):
         self.assertTrue(set(FACES.values()) <= set(t))
         self.assertTrue({"9 cm", "2 cm", "7 cm"} <= set(t))
 
-    def test_marks_replace_defaults_and_do_not_overlap(self):
+    def test_marks_replace_defaults_with_straight_lines_or_inside_labels(self):
         svg = draw("netCuboid", w=9, d=2, h=7, faceLabels=FACES, marks=[
-            {"face": "top", "side": "left", "label": "2 cm"}, {"face": "left", "side": "top", "label": "□ cm"}])
+            {"face": "top", "side": "left", "label": "2 cm"},
+            {"face": "left", "side": "top", "label": "□ cm", "place": "inside"}])
         t = {x.text: x for x in tags(svg, "text")}
         self.assertNotIn("9 cm", t)
         self.assertNotIn("7 cm", t)
-        boxes = []
-        for word in ("2 cm", "□ cm"):
-            x, y, half = num(t[word], "x"), num(t[word], "y"), _label_w_max(word, 11) / 2
-            boxes.append((x - half, y - 11, x + half, y + 4))
-        a, b = boxes
-        self.assertFalse(a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3])
+        self.assertNotIn("<path", svg)  # 큰 호(measured)가 아니다
+        self.assertNotIn("#333", svg)
+        self.assertEqual(len(tags(svg, "polygon")), 2)  # 곧은 치수선의 양끝 화살촉
+        heads = [tuple(map(float, p.get("points").split()[0].split(","))) for p in tags(svg, "polygon")]
+        self.assertEqual(heads[0][0], heads[1][0])  # 세로 치수선
+        label_2, label_box = num(t["2 cm"], "x"), num(t["□ cm"], "y")
+        self.assertLess(label_2, heads[0][0])  # «2 cm» 는 치수선 바깥 왼쪽
+        self.assertGreater(label_box, max(h[1] for h in heads))  # «□ cm» 는 나 윗변 아래(면 안)
+
+    def test_overlapping_outside_marks_are_refused(self):
+        with self.assertRaisesRegex(ValueError, r"marks\[1\].*겹칩니다.*inside"):
+            draw("netCuboid", w=9, d=2, h=7, marks=[
+                {"face": "top", "side": "left", "label": "2 cm"},
+                {"face": "left", "side": "top", "label": "□ cm"}])
 
     def test_cells_layout_with_folds(self):
         cells = [[2, 1, "가"], [1, 2, "나"], [2, 2, "다"], [3, 2, "라"], [4, 2, "마"], [3, 3, "바"]]
@@ -138,6 +147,10 @@ class NetCuboidMarks(unittest.TestCase):
         folds = [l for l in tags(svg, "line") if l.get("stroke-dasharray")]
         self.assertEqual(len(folds), 5)
         self.assertEqual(re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', svg).groups(), ("180", "140"))
+        # 윤곽은 모퉁이가 아니라 곧은 변 가운데에서 시작한다 — 모퉁이면 butt 마개가 꼬리를 남겼다.
+        ring = [tuple(map(float, p.split(","))) for p in tags(svg, "polyline")[0].get("points").split()]
+        (x0, y0), (x1, y1), (x2, y2) = ring[-2], ring[0], ring[1]
+        self.assertAlmostEqual((x1 - x0) * (y2 - y1) - (y1 - y0) * (x2 - x1), 0)
         strip = draw("netCuboid", w=1, d=1, h=1, cells=[[i, 1, "①②③④⑤⑥"[i - 1]] for i in range(1, 7)])
         self.assertEqual(len([l for l in tags(strip, "line") if l.get("stroke-dasharray")]), 5)
 
@@ -147,6 +160,8 @@ class NetCuboidMarks(unittest.TestCase):
             ({"w": 1, "d": 1, "h": 1, "cells": [[1, 1], [3, 1]]}, r"이어져"),
             ({"w": 1, "d": 1, "h": 1, "cells": [[1, 1], [1, 1]]}, r"두 번"),
             ({"w": 9, "d": 2, "h": 7, "marks": [{"face": "top", "side": "middle", "label": "x"}]}, r"marks\[0\]"),
+            ({"w": 9, "d": 2, "h": 7, "marks": [{"face": "top", "side": "left", "label": "x", "place": "far"}]},
+             r"marks\[0\]"),
             ({"w": 9, "d": 2, "h": 7, "faceLabels": {"lid": "x"}}, r"faceLabels"),
             ({"w": 9, "d": 2, "h": 7, "cellSize": 30}, r"cellSize"),
         ]:

@@ -69,12 +69,13 @@ describe("solids on the textbook page", () => {
       },
       marks: [
         { face: "top", side: "left", label: "2 cm" },
-        { face: "left", side: "top", label: "□ cm" },
+        { face: "left", side: "top", label: "□ cm", place: "inside" },
       ],
     });
     expect(marked).not.toMatch(ENGINE_FACES);
     expect(marked).toContain("□ cm");
     expect(marked).not.toContain("9 cm");
+    expect(marked).not.toMatch(/#333/);
     const cells = await styled({
       kind: "netCuboid",
       w: 1,
