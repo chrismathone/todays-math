@@ -37,6 +37,16 @@ class Marks(unittest.TestCase):
         svg = draw(labels=[{"x": 50, "y": 40, "text": "25 cm", "halo": True}])
         self.assertIn('<text paint-order="stroke" stroke="#ffffff"', svg)
 
+    def test_overlay_ink_follows_board(self):
+        """덧그림(상자 · 선 · 원 · 글)의 잉크는 지면이 currentColor 로 바꾸는 #111111 — #333 은 칠판에서 검게 남았다(e3 2-4-1)."""
+        svg = elementary.render_elementary({**BASE, "boxes": [{"x": 10, "y": 5, "w": 60, "h": 80}],
+                                            "circles": [{"cx": 100, "cy": 60, "r": 20, "center": True}],
+                                            "segments": [[100, 60, 120, 60]],
+                                            "labels": [{"x": 130, "y": 60, "text": "가"}]})
+        overlay = svg[:svg.index("<g transform")] + svg[svg.rindex("</g>"):]
+        self.assertNotIn("#333", overlay)
+        self.assertGreaterEqual(svg.count('"#111111"'), 5)
+
     def test_rejects(self):
         for kw in ({"boxes": [{"x": 0, "y": 0, "w": 10, "h": 10, "fill": "red"}]},
                    {"circles": [{"cx": 0, "cy": 0, "r": 3, "rx": 2}]},

@@ -30,6 +30,7 @@ GRID_SW = 0.7
 RANGE_INK = "#a8432f"
 RANGE_SW = 3.0
 RANGE_DOT = 3.6
+RANGE_HEAD = 8.0
 # 기존 문항 표의 viewBox 상한. 교재 표는 maxWidth 로 폭을 명시할 수 있다 (09 §4-8).
 TABLE_VIEWBOX_MAX = 240.0
 TABLE_WIDE_VIEWBOX_MAX = 480
@@ -2651,7 +2652,7 @@ NL_ROW_KEYS = frozenset({"lines", "numbers", "major", "width", "label_metrics", 
 def _number_line(spec: Mapping[str, Any]) -> str:
     """Number line from min (default 0) to max. tick = minor tick step, step = numbered tick step.
 
-    hops [[a,b]…] dashed arcs · blanks [v…] empty boxes · barTo · ranges [{from,to,fromIn,toIn}].
+    hops [[a,b]…] dashed arcs · blanks [v…] empty boxes · barTo · ranges [{from,to,fromIn,toIn,arrow?}] (arrow: open end gets an arrowhead).
     Several lines on one scale (any of these keys switches to it):
     lines: [{label?, arrows:[{from,to,label?,side?:"above"|"below"}], braces?:[{from,to,label?}]}]
       — label sits left of the line; arrows are arcs with an arrowhead and a dot at both ends,
@@ -2724,10 +2725,24 @@ def _number_line(spec: Mapping[str, Any]) -> str:
         x1 = xp(float(bar_to))
         parts.append(_rect(xp(lo), y - 28, x1 - xp(lo), 12, rx=2, fill="#e8d3a8", sw=1.1))
     for rng in _number_line_ranges(spec.get("ranges"), lo, hi):
-        start, end, start_in, end_in = rng
+        start, end, start_in, end_in, arrow = rng
         # 끝이 없는 쪽(이상 · 초과의 오른쪽, 이하 · 미만의 왼쪽)은 축 끝까지 긋는다.
         x1 = xp(lo) if start is None else xp(start)
         x2 = xp(hi) if end is None else xp(end)
+        if arrow:
+            # `arrow` — 끝이 없는 쪽을 축 끝 너머 화살촉으로 잇는다(«끝없이 이어진다»).
+            # 선은 화살촉 밑동까지만 그어 굵은 선 끝이 촉 밖으로 비죽 나오지 않게 한다.
+            sign = 1.0 if end is None else -1.0
+            base = (x2 if end is None else x1) + sign * 2.0
+            tip = base + sign * RANGE_HEAD
+            if end is None:
+                x2 = base
+            else:
+                x1 = base
+            parts.append(
+                f'<polygon points="{_n(tip)},{_n(y)} {_n(base)},{_n(y - RANGE_HEAD * 0.55)} '
+                f'{_n(base)},{_n(y + RANGE_HEAD * 0.55)}" fill="{RANGE_INK}" stroke="none"/>'
+            )
         parts.append(
             f'<line x1="{_n(x1)}" y1="{_n(y)}" x2="{_n(x2)}" y2="{_n(y)}" '
             f'stroke="{RANGE_INK}" stroke-width="{_n(RANGE_SW)}"/>'
@@ -3057,8 +3072,9 @@ def _number_line_rows(spec: Mapping[str, Any]) -> str:
 
 def _number_line_ranges(
     raw: Any, lo: float, hi: float
-) -> list[tuple[float | None, float | None, bool, bool]]:
-    """`ranges` — [{from, to, fromIn, toIn}]. from/to 가 null 이면 그 쪽 끝이 없다(축 끝까지).
+) -> list[tuple[float | None, float | None, bool, bool, bool]]:
+    """`ranges` — [{from, to, fromIn, toIn, arrow?}]. from/to 가 null 이면 그 쪽 끝이 없다(축 끝까지).
+    `arrow: true` 면 끝이 없는 쪽을 축 끝 너머 화살촉으로 잇는다(엔진 6차, 초5 2-1).
 
     끝은 축 안에 있어야 하고(밖이면 점이 안 보인다) 적어도 한 끝은 있어야 한다.
     포함 여부를 빠뜨리면 던진다 — ●/○ 가 곧 답이라 기본값으로 메우지 않는다.
@@ -3067,11 +3083,11 @@ def _number_line_ranges(
         return []
     if not isinstance(raw, list) or not raw:
         raise ValueError("ranges 는 비어 있지 않은 배열이어야 합니다")
-    out: list[tuple[float | None, float | None, bool, bool]] = []
+    out: list[tuple[float | None, float | None, bool, bool, bool]] = []
     for item in raw:
         if not isinstance(item, Mapping):
             raise ValueError("ranges 항목은 객체여야 합니다")
-        extra = set(item) - {"from", "to", "fromIn", "toIn"}
+        extra = set(item) - {"from", "to", "fromIn", "toIn", "arrow"}
         if extra:
             raise ValueError(f"ranges 에 모르는 키: {sorted(extra)}")
         ends: list[float | None] = []
@@ -3101,7 +3117,12 @@ def _number_line_ranges(
             if not isinstance(flag, bool):
                 raise ValueError(f"ranges.{key} 는 true/false 여야 합니다")
             flags.append(flag)
-        out.append((start, end, flags[0], flags[1]))
+        arrow = item.get("arrow", False)
+        if not isinstance(arrow, bool):
+            raise ValueError("ranges.arrow 는 true/false 여야 합니다")
+        if arrow and start is not None and end is not None:
+            raise ValueError("ranges.arrow 는 끝이 없는(null) 쪽이 있을 때만 씁니다")
+        out.append((start, end, flags[0], flags[1], arrow))
     return out
 
 

@@ -40,6 +40,8 @@ ASSET_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
 # 소유해 같은 파일을 만지지 않게. slug 가 조각끼리 겹치면 던진다.
 
 INK = "#333"
+# 덧그림(상자 · 선 · 원 · 글 · 치수) 잉크 — 지면이 currentColor 로 바꾸는 #111111. #333 은 칠판에서 검게 남았다(e3 2-4-1, 2026-12-09).
+MARK = "#111111"
 
 # 에셋 내용에서 허용하는 태그만 — 이 밖이 나오면 로더가 던진다.
 _ALLOWED_TAGS = frozenset(
@@ -142,7 +144,7 @@ def _dim_arrow(x1: float, y1: float, x2: float, y2: float, label: str) -> str:
     px, py = -uy, ux
     a = 4.5
     parts = [
-        f'<line x1="{_n(x1)}" y1="{_n(y1)}" x2="{_n(x2)}" y2="{_n(y2)}" stroke="{INK}" stroke-width="1.1"/>'
+        f'<line x1="{_n(x1)}" y1="{_n(y1)}" x2="{_n(x2)}" y2="{_n(y2)}" stroke="{MARK}" stroke-width="1.1"/>'
     ]
     for (bx, by), s in (((x1, y1), 1), ((x2, y2), -1)):
         tipx, tipy = bx, by
@@ -151,12 +153,12 @@ def _dim_arrow(x1: float, y1: float, x2: float, y2: float, label: str) -> str:
         b2x = bx + s * ux * a - px * a * 0.6
         b2y = by + s * uy * a - py * a * 0.6
         parts.append(
-            f'<polygon points="{_n(tipx)},{_n(tipy)} {_n(b1x)},{_n(b1y)} {_n(b2x)},{_n(b2y)}" fill="{INK}"/>'
+            f'<polygon points="{_n(tipx)},{_n(tipy)} {_n(b1x)},{_n(b1y)} {_n(b2x)},{_n(b2y)}" fill="{MARK}"/>'
         )
     mx, my = (x1 + x2) / 2, (y1 + y2) / 2
     if label:
         parts.append(
-            f'<text x="{_n(mx)}" y="{_n(my - 4)}" font-size="11" text-anchor="middle" fill="{INK}">{label}</text>'
+            f'<text x="{_n(mx)}" y="{_n(my - 4)}" font-size="11" text-anchor="middle" fill="{MARK}">{label}</text>'
         )
     return "".join(parts)
 
@@ -187,7 +189,7 @@ def render_asset_scene(spec: Mapping[str, Any]) -> str:
         dash = ' stroke-dasharray="4 3"' if box.get("dash", True) else ""
         parts.append(f'<rect x="{_n(_num(box.get("x"), "x"))}" y="{_n(_num(box.get("y"), "y"))}" '
                      f'width="{_n(w)}" height="{_n(h)}" rx="{_n(rx)}" fill="{_BOX_FILLS[fill]}" '
-                     f'stroke="{INK}" stroke-width="1.1"{dash}/>')
+                     f'stroke="{MARK}" stroke-width="1.1"{dash}/>')
     for i, it in enumerate(items):
         if not isinstance(it, Mapping):
             raise ValueError(f"items[{i}] 는 객체여야 합니다")
@@ -220,7 +222,7 @@ def render_asset_scene(spec: Mapping[str, Any]) -> str:
         parts.append(
             f'<line x1="{_n(_num(seg[0], "x1"))}" y1="{_n(_num(seg[1], "y1"))}" '
             f'x2="{_n(_num(seg[2], "x2"))}" y2="{_n(_num(seg[3], "y2"))}" '
-            f'stroke="{INK}" stroke-width="{sw}"{dash}/>'
+            f'stroke="{MARK}" stroke-width="{sw}"{dash}/>'
         )
     # 원 · 타원(엔진 5차) — 에셋 위에 얹는다. center 면 중심 점.
     for c, cir in enumerate(spec.get("circles") or []):
@@ -237,9 +239,9 @@ def render_asset_scene(spec: Mapping[str, Any]) -> str:
             raise ValueError(f"circles[{c}] 의 반지름은 양수입니다")
         dash = ' stroke-dasharray="5 4"' if cir.get("dash") else ""
         parts.append(f'<ellipse cx="{_n(cx_)}" cy="{_n(cy_)}" rx="{_n(rx_)}" ry="{_n(ry_)}" fill="none" '
-                     f'stroke="{INK}" stroke-width="1.3"{dash}/>')
+                     f'stroke="{MARK}" stroke-width="1.3"{dash}/>')
         if cir.get("center"):
-            parts.append(f'<circle cx="{_n(cx_)}" cy="{_n(cy_)}" r="2.2" fill="{INK}"/>')
+            parts.append(f'<circle cx="{_n(cx_)}" cy="{_n(cy_)}" r="2.2" fill="{MARK}"/>')
 
     for k, d in enumerate(spec.get("dims") or []):
         if not isinstance(d, Mapping):
@@ -270,7 +272,7 @@ def render_asset_scene(spec: Mapping[str, Any]) -> str:
         halo = ('paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" '
                 if lab.get("halo") else "")
         text = (f'<text {halo}x="{_n(_num(lab.get("x"), "x"))}" y="{_n(_num(lab.get("y"), "y"))}" '
-                f'font-size="{_n(fs)}" text-anchor="{anchor}" fill="{INK}">{lab["text"]}</text>')
+                f'font-size="{_n(fs)}" text-anchor="{anchor}" fill="{MARK}">{lab["text"]}</text>')
         if "rotate" in lab:
             # 선과 나란한 길이 글(엔진 5차 2026-12-09, 초3 2-3-2 — 굵은 반지름 옆 «25 cm»). 글 자리를 축으로 돈다.
             a = _num(lab["rotate"], f"labels[{m}].rotate")
