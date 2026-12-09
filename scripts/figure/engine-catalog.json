@@ -888,7 +888,18 @@
         "unit"
       ],
       "optional": [
-        "hideUnit"
+        "beside",
+        "bigUnit",
+        "blankTitle",
+        "columns",
+        "example",
+        "hideUnit",
+        "icon",
+        "legend",
+        "legendText",
+        "title",
+        "unitName",
+        "width"
       ],
       "help": ""
     },

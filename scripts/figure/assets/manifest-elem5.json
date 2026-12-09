@@ -1,0 +1,5 @@
+{
+  "assets": [
+    {"slug": "train-front", "label": "기차(앞모습)", "file": "train-front.svg", "viewBox": [70, 80], "tags": ["탈것", "그림그래프"]}
+  ]
+}

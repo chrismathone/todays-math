@@ -2098,7 +2098,171 @@ def _scatter_plot(spec: Mapping[str, Any]) -> str:
     return _stat_svg(bottom + 24.0, "".join(parts))
 
 
+PICTO_BOOK_KEYS = frozenset({"icon", "bigUnit", "unitName", "title", "blankTitle", "columns", "legend",
+                             "legendText", "example", "beside", "width"})
+
+
+def _picto_icon(slug: str, x: float, base: float, w: float) -> str:
+    """에셋 아이콘을 폭 w 로, 바닥 base 에 맞춰 놓는다."""
+    from figure_assets import _asset_body
+
+    vb_w, vb_h, body = _asset_body(slug)
+    s = w / vb_w
+    return f'<g transform="translate({_n(x)},{_n(base - vb_h * s)}) scale({_n(s)})">{body}</g>'
+
+
+def _pictograph_book(spec: Mapping[str, Any]) -> str:
+    """교과서 꼴 그림그래프(엔진 5차, 2026-12-09 — 초3 2-6).
+
+    icon: 에셋 slug(큰 · 작은 그림이 같은 모양 · 크기만 다르다). unit: 작은 그림 하나의 값 · bigUnit: 큰 그림 하나의 값.
+    items: [{label, count?}] — count 는 그 줄의 **값**(엔진이 큰 · 작은 그림 수로 가른다) · 없으면 빈 칸.
+    columns: [왼쪽 머리, 오른쪽 머리] · title(위 제목) 또는 blankTitle(글 없는 빈 제목 칸) · unitName(«대» …).
+    legend(기본 true): 오른쪽 아래 설명 상자 «큰 그림 10대 · 작은 그림 1대» — legendText {big?, small?} 로 글을 바꾼다(«□대»).
+    example: {caption, label, count} — 틀 아래 따로 한 줄 띠와 그 오른쪽 작은 설명.
+    beside: elem-1 표 하나를 왼쪽에. width 240 · 340 · 480.
+    """
+    icon = spec["icon"]
+    unit = _int(spec["unit"], "unit", 1, 100)
+    big = _int(spec.get("bigUnit", unit * 10), "bigUnit", unit + 1, 1000)
+    if big % unit:
+        raise ValueError("bigUnit 은 unit 의 배수입니다")
+    name = str(spec.get("unitName", ""))
+    items = spec["items"]
+    if not isinstance(items, list) or not 1 <= len(items) <= 6:
+        raise ValueError("items 는 1~6개여야 합니다")
+    rows = []
+    for i, item in enumerate(items):
+        if not isinstance(item, Mapping) or "label" not in item or set(item) - {"label", "count"}:
+            raise ValueError(f"items[{i}] 는 {{label, count?}} 입니다(count 는 그 줄의 값)")
+        if "count" in item:
+            v = _int(item["count"], f"items[{i}].count", 0, 9 * big + 9 * unit)
+            if v % unit:
+                raise ValueError(f"items[{i}].count 는 unit 의 배수입니다")
+            rows.append((str(item["label"]), v // big, (v % big) // unit))
+        else:
+            rows.append((str(item["label"]), None, None))
+    cols = spec.get("columns", ["", ""])
+    if not isinstance(cols, list) or len(cols) != 2:
+        raise ValueError("columns 는 [왼쪽 머리, 오른쪽 머리] 입니다")
+    if "title" in spec and spec.get("blankTitle"):
+        raise ValueError("title 과 blankTitle 은 함께 쓰지 않습니다")
+    legend = spec.get("legend", True)
+    texts = spec.get("legendText", {})
+    if not isinstance(legend, bool) or not isinstance(texts, Mapping) or set(texts) - {"big", "small"}:
+        raise ValueError("legend 는 true/false · legendText 는 {big?, small?} 입니다")
+    width = _num(spec.get("width", 340), "width", 240, TABLE_WIDE_VIEWBOX_MAX)
+    from figure_assets import _asset_body
+
+    vb_w, vb_h, _ = _asset_body(str(icon))
+    fs, pad = 13.0, 10.0
+    parts: list[str] = []
+    x0 = pad
+    beside_h = 0.0
+    if "beside" in spec:
+        import elementary
+
+        table = spec["beside"]
+        if not isinstance(table, Mapping) or table.get("kind") != "table":
+            raise ValueError("beside 는 elem-1 표(kind table) 하나입니다")
+        svg = elementary.render_elementary({"version": "elem-1", **table})
+        m = re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', svg)
+        tw, th = float(m.group(1)), float(m.group(2))
+        inner = re.sub(r"^<svg[^>]*>", "", svg)[: -len("</svg>")]
+        inner = re.sub(r'^<rect width="[\d.]+" height="[\d.]+" fill="#ffffff"/>', "", inner)
+        parts.append(f'<g transform="translate({_n(pad)},{_n(pad)})">{inner}</g>')
+        x0, beside_h = pad + tw + 16, th
+    W = width - x0 - pad
+    label_w = max([_label_w_max(str(cols[0]), fs)] + [_label_w_max(lab, fs) for lab, _, _ in rows]) + 16
+    icon_col = W - label_w
+    # 큰 그림 폭 — 가장 긴 줄이 칸에 들게(작은 그림은 큰 것의 0.6배 · 사이 2).
+    need = max([1.0] + [b * 1.0 + s * 0.6 + (0.5 if b and s else 0) for _, b, s in rows if b is not None])
+    ex = spec.get("example")
+    if ex is not None:
+        if not isinstance(ex, Mapping) or set(ex) - {"caption", "label", "count"} or "count" not in ex:
+            raise ValueError("example 은 {caption?, label?, count} 입니다")
+        ev = _int(ex["count"], "example.count", 0, 9 * big + 9 * unit)
+        eb, es = ev // big, (ev % big) // unit
+        need = max(need, eb + es * 0.6 + 0.5)
+    bw = min(22.0 if vb_w / vb_h > 1.2 else 17.0, (icon_col - 12) / need - 2.2)
+    if bw < 9:
+        raise ValueError(f"그림이 너무 작아집니다(큰 그림 폭 {bw:.1f}) — width 를 넓히거나 줄 값을 줄이십시오")
+    sw = bw * 0.6
+    bh = bw * vb_h / vb_w
+    row_h = max(24.0, bh + 10)
+    y = pad
+    title_h = 0.0
+    if spec.get("blankTitle"):
+        parts.append(_rect(x0 + W * 0.15, y, W * 0.7, 22, fill="none", sw=1.1))
+        title_h = 30.0
+    elif "title" in spec:
+        parts.append(_text(x0 + W / 2, y + 12, str(spec["title"]), size=fs, weight="400"))
+        title_h = 26.0
+    top = y + title_h
+    head_h = 24.0
+    n = len(rows)
+    tab_h = head_h + n * row_h
+    parts.append(_rect(x0, top, W, tab_h, fill="none", sw=1.3))
+    parts.append(_line((x0 + label_w, top), (x0 + label_w, top + tab_h), sw=1.0))
+    parts.append(_line((x0, top + head_h), (x0 + W, top + head_h), sw=1.0))
+    parts.append(_text(x0 + label_w / 2, top + head_h / 2 + 4.5, str(cols[0]), size=fs, weight="400"))
+    parts.append(_text(x0 + label_w + icon_col / 2, top + head_h / 2 + 4.5, str(cols[1]), size=fs, weight="400"))
+
+    def icons(xs: float, base: float, nb: int, ns: int) -> tuple[list[str], float]:
+        out, x = [], xs
+        for _ in range(nb):
+            out.append(_picto_icon(str(icon), x, base, bw)); x += bw + 2.2
+        if nb and ns:
+            x += bw * 0.5 - 2.2
+        for _ in range(ns):
+            out.append(_picto_icon(str(icon), x, base, sw)); x += sw + 2.2
+        return out, x
+
+    for k, (lab, b, s_) in enumerate(rows):
+        ry = top + head_h + k * row_h
+        if k:
+            parts.append(_line((x0, ry), (x0 + W, ry), sw=0.8))
+        parts.append(_text(x0 + label_w / 2, ry + row_h / 2 + 4.5, lab, size=fs, weight="400"))
+        if b is not None:
+            parts += icons(x0 + label_w + 8, ry + row_h - 5, b, s_)[0]
+    bottom = top + tab_h
+
+    def legend_box(right: float, ytop: float, big_t: str, small_t: str) -> tuple[str, float]:
+        tw = max(_label_w_max(big_t, 12), _label_w_max(small_t, 12))
+        bw_ = 8 + bw + 6 + tw + 8 + 10 + sw + 6 + tw + 8
+        lx = right - bw_
+        h = bh + 12
+        out = [_rect(lx, ytop, bw_, h, fill="none", sw=0.9),
+               _picto_icon(str(icon), lx + 8, ytop + h - 6, bw),
+               _text(lx + 8 + bw + 6, ytop + h / 2 + 4.5, big_t, size=12, anchor="start", weight="400"),
+               _picto_icon(str(icon), lx + 8 + bw + 6 + tw + 18, ytop + h - 6, sw),
+               _text(lx + 8 + bw + 6 + tw + 18 + sw + 6, ytop + h / 2 + 4.5, small_t, size=12, anchor="start", weight="400")]
+        return "".join(out), h
+
+    if legend:
+        box, h = legend_box(x0 + W, bottom + 6, str(texts.get("big", f"{big}{name}")), str(texts.get("small", f"{unit}{name}")))
+        parts.append(box)
+        bottom += 6 + h
+    if ex is not None:
+        ey = bottom + 14
+        if ex.get("caption"):
+            parts.append(_text(x0, ey + 9, str(ex["caption"]), size=12, anchor="start", weight="400"))
+            ey += 18
+        parts.append(_rect(x0, ey, W, row_h, fill="none", sw=1.1))
+        parts.append(_line((x0 + label_w, ey), (x0 + label_w, ey + row_h), sw=1.0))
+        parts.append(_text(x0 + label_w / 2, ey + row_h / 2 + 4.5, str(ex.get("label", "")), size=fs, weight="400"))
+        ic, _end = icons(x0 + label_w + 8, ey + row_h - 5, eb, es)
+        parts += ic
+        box, h = legend_box(x0 + W, ey + row_h + 6, f"{big}{name}", f"{unit}{name}")
+        parts.append(box)
+        bottom = ey + row_h + 6 + h
+    return _svg(width, max(bottom, pad + beside_h) + pad, "".join(parts))
+
+
 def _pictograph(spec: Mapping[str, Any]) -> str:
+    if PICTO_BOOK_KEYS & set(spec):
+        if "icon" not in spec:
+            raise ValueError("교과서 꼴 그림그래프는 icon(에셋 slug)이 필요합니다")
+        return _pictograph_book(spec)
     unit = _int(spec["unit"], "unit", 1, 100)
     items = spec["items"]
     if not isinstance(items, list) or not items or len(items) > 6:
@@ -6360,7 +6524,8 @@ ADV_OPTIONAL: dict[str, frozenset[str]] = {
     # 엔진 5차 (M) 교과서 꼴 띠 · 원그래프(2026-12-09, 초6 1-5) — 있으면 `_strip_chart_book` · `_pie_chart_book`.
     "stripChart": frozenset({"scale", "title", "width", "label", "also"}),
     "pieChart": frozenset({"scale", "tickLabels", "title", "center", "width"}),
-    "pictograph": frozenset({"hideUnit"}),
+    # 교과서 꼴(엔진 5차 2026-12-09, 초3 2-6) — icon 이 있으면 PICTO_BOOK_KEYS 로 그린다.
+    "pictograph": frozenset({"hideUnit"}) | PICTO_BOOK_KEYS,
     "rotateFlip": frozenset({"n", "showAfter"}),
     "symmetry": frozenset({"n", "cells", "motif"}),
     # `panels` · `width` — 엔진 5차 교과서 꼴 판(2026-12-09, 초6 2-3 gen/stack_2_3.py 를 엔진으로).
