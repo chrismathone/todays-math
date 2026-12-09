@@ -143,6 +143,19 @@ function gradeManifest(
   return [...bySection.values()];
 }
 
+/**
+ * 2022 개정 교육과정이 다루지 않는 은행 항목 — 교재 원고가 덮지 않는다.
+ * 은행(개념 백지)은 그대로 두고, 교재 원고의 필수 · 보강 목록에서만 뺀다.
+ * 근거: `.qa-artifacts/concept-checklist/gaps-초<N>.md` «2022 에서 빠진 내용».
+ */
+export const CURRICULUM_EXCLUDED: Readonly<Record<string, string>> = {
+  // 초3~4 도형과 측정: «여러 가지 사각형 사이의 관계는 다루지 않는다» (리드 12-09)
+  "e3-1-2-5-c2": "2022 — 사각형 사이의 관계는 다루지 않는다",
+  "e3-1-2-5-o1": "2022 — 사각형 사이의 관계는 다루지 않는다",
+  "e3-1-2-5-xc19": "2022 — 사각형 사이의 관계는 다루지 않는다",
+  "e3-1-2-4-xc21": "2022 — 사각형 사이의 관계는 다루지 않는다",
+};
+
 function addItems(
   bank: ConceptBlankBank,
   fromItem: (id: string, section: string) => SectionItems,
@@ -157,6 +170,7 @@ function addItems(
     bQuestion,
     clozeQuestion,
   } of bank.concepts) {
+    if (id in CURRICULUM_EXCLUDED) continue;
     fromItem(id, section).concepts.push({
       id,
       kind,
@@ -168,9 +182,11 @@ function addItems(
     });
   }
   for (const { section, ...ox } of bank.ox)
-    fromItem(ox.id, section).misconceptions.push(ox);
+    if (!(ox.id in CURRICULUM_EXCLUDED))
+      fromItem(ox.id, section).misconceptions.push(ox);
   for (const { section, ...apply } of bank.apply)
-    fromItem(apply.id, section).written.push(apply);
+    if (!(apply.id in CURRICULUM_EXCLUDED))
+      fromItem(apply.id, section).written.push(apply);
 }
 
 export function buildManifest(): ManifestSection[] {

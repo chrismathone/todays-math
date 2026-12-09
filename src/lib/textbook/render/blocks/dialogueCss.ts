@@ -13,8 +13,10 @@
  * The second student's bubble is sky, keyed on `data-dialogue-cast`, which the renderer reads
  * from the same stored fact that turns the portrait (`textbookDialogueSeatOf`). A board is a
  * chalkboard (원장님 2026-12-08): its 3pt wooden frame and the ledge under it are box shadows,
- * so they take no height and the board measures as the plain board did; its margins (2mm in
- * all, as before) plus the least gap between placements keep that ink off its neighbours.
+ * so they take no height. The frame reaches 3pt (1.06mm) out and the ledge 1.76mm below, so
+ * the margins carry them plus air (원장님 2026-12-09 «칠판 위아래 여백이 전혀 없음»): with the
+ * least gap between placements (0.85mm) about 2.4mm stays clear above the frame and 2.3mm
+ * below the ledge. The measuring block is flow-root, so the margins are measured.
  */
 export const DIALOGUE_CSS = `
 .tb-editorial.tb-editorial-dialogue,.tb-editorial.tb-editorial-dialogue.tb-stage-opening{padding:0;background:transparent;border-radius:0}
@@ -37,7 +39,7 @@ export const DIALOGUE_CSS = `
 .tb-dialogue.tb-dialogue-atlas.tb-dialogue-right .tb-bubble:before{left:auto;right:-1.8mm;clip-path:polygon(0 0,100% 0,0 100%);filter:drop-shadow(.2mm 0 .05mm var(--tb-dialogue-edge))}
 .tb-dialogue.tb-dialogue-atlas.tb-speaker-student .tb-bubble{background:#fff0b8}
 .tb-dialogue.tb-dialogue-atlas.tb-speaker-student[data-dialogue-cast="student2"] .tb-bubble{background:#dcedf8;border-color:var(--tb-dialogue-edge)}
-.tb-dialogue-board{width:calc(100% - 17mm);margin:.6mm 8.5mm 1.4mm;padding:2.3mm 4mm;background:#2e4a3b;border:0;border-radius:.3mm;box-shadow:inset 0 0 0 .25mm #00000040,0 0 0 3pt #9a7550,0 .7mm 0 3pt #7d5c3c;color:#f4f2e8;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.tb-dialogue-board{width:calc(100% - 17mm);margin:2.6mm 8.5mm 3.2mm;padding:2.3mm 4mm;background:#2e4a3b;border:0;border-radius:.3mm;box-shadow:inset 0 0 0 .25mm #00000040,0 0 0 3pt #9a7550,0 .7mm 0 3pt #7d5c3c;color:#f4f2e8;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .tb-dialogue-board>.tb-board-title{display:block;font-size:8.5pt;font-weight:700;line-height:1.4;letter-spacing:.02em;margin:0 0 1.3mm;color:#f3dd8a}
 .tb-dialogue-board strong{color:#fff}
 .tb-dialogue-board>.tb-board-formula{text-align:center;font-size:var(--tb-dialogue-size,10.5pt);line-height:1.77}

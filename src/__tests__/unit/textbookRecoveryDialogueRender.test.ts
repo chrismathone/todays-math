@@ -985,9 +985,8 @@ describe.skipIf(process.env.TEXTBOOK_VISUAL_TEST !== "1")(
               expect(row.width / MM).toBeCloseTo(WIDTH_MM - 17, 1);
               expect(row.left / MM).toBeCloseTo(8.5, 1);
               // A green chalkboard with chalk-coloured ink. Its 3pt wooden frame and the
-              // ledge under it are drawn outside the box and take no height: the board
-              // measures as the plain board did, and the ink stays inside the board's own
-              // margin plus the least gap, so it never reaches the next placement.
+              // ledge under it are drawn outside the box and take no height; the ink stays
+              // inside the board's own margin plus the least gap, with air beyond it.
               expect(row.turnBackground).toBe("rgb(46, 74, 59)");
               expect(row.turnBorderPx).toBe(0);
               const frame = 4; // 3pt
@@ -998,17 +997,18 @@ describe.skipIf(process.env.TEXTBOOK_VISUAL_TEST !== "1")(
               expect(row.turnShadow).toMatch(
                 /rgb\(125, 92, 60\) 0px 2\.6\d*px 0px 4px/,
               );
-              // At least 0.3mm of clear paper on both sides at the least gap; the two
-              // margins add up to the 2mm the plain board had, so heights do not change.
+              // At least 2mm of clear paper on both sides at the least gap (원장님
+              // 2026-12-09 «칠판 위아래 여백이 전혀 없음» — 0.3mm read as touching); the
+              // margins are 2.6mm and 3.2mm, measured with the board.
               const room = DIALOGUE_FIT.minGapMm * MM;
-              const clear = 0.3 * MM;
+              const clear = 2 * MM;
               expect(row.turnMarginTopPx + room - frame).toBeGreaterThan(clear);
               expect(
                 row.turnMarginBottomPx + room - frame - ledge,
               ).toBeGreaterThan(clear);
               expect(
                 (row.turnMarginTopPx + row.turnMarginBottomPx) / MM,
-              ).toBeCloseTo(2, 3);
+              ).toBeCloseTo(5.8, 3);
               expect(row.turnPrintColor).toBe("exact");
               expect(row.turnColor).toBe(CHALK);
               expect(row.titleColor).toBe("rgb(243, 221, 138)");
