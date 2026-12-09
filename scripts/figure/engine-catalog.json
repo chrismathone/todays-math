@@ -943,7 +943,13 @@
       "required": [
         "deg"
       ],
-      "optional": [],
+      "optional": [
+        "base",
+        "extend",
+        "labels",
+        "scales",
+        "width"
+      ],
       "help": ""
     },
     "rotateFlip": {
