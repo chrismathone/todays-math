@@ -3023,7 +3023,7 @@ def _stack_cubes(spec: Mapping[str, Any]) -> str:
         # 순서 규칙은 `paint_order` 한 곳에 있다 — 판정기가 그것을 그대로 부른다.
         ordered = paint_order(voxels)
         for vx, vy, vz in ordered:
-            parts.append(_iso_cube(view, vx, vy, vz, occ))
+            parts.append(_iso_cube(view, vx, vy, vz, occ, opaque=True))
         x_cursor += (maxx - minx) + gap
         height = max(height, (maxy - miny) + pad)
     for name in ("top", "front", "side"):
