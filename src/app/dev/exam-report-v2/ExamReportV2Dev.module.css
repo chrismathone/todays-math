@@ -28,3 +28,26 @@
   font-weight: 650;
   margin-bottom: 6px;
 }
+.noteEditor {
+  display: grid;
+  gap: 6px;
+  max-width: 640px;
+  margin: 0 0 16px;
+  font-size: 14px;
+}
+.noteEditor label {
+  font-weight: 650;
+}
+.noteEditor textarea {
+  font: inherit;
+  line-height: 1.6;
+  padding: 8px 10px;
+}
+.noteEditor .meta {
+  margin: 0;
+}
+.alert {
+  margin: 0;
+  color: var(--learn-danger, #a62d1b);
+  font-weight: 600;
+}

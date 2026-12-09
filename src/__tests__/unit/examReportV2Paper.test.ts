@@ -10,6 +10,16 @@ import {
   V2_FIXTURE_INPUT,
   v2FixtureReport,
 } from "@/lib/examReport/v2/fixtures";
+import {
+  V2_NOTE_MAX_LINES,
+  V2_NOTE_PER_LINE,
+  v2NoteFits,
+  v2NoteLines,
+} from "@/lib/examReport/v2Note";
+import {
+  V2_NOTE_BOX_MM,
+  v2SummaryHeightMm,
+} from "@/components/exam-report/ExamReportV2Paper";
 
 vi.mock("puppeteer-core", () => ({
   default: {
@@ -234,46 +244,83 @@ describe("성적표 v2 — 검토 반영", () => {
     expect(text).not.toContain("반 정답률이 높은 문항부터");
   });
 
-  it("짧은 한마디는 1쪽에 그대로 둔다", async () => {
+  it("짧은 한마디는 1쪽 고정 칸에 둔다", async () => {
     const { html } = await buildExamReportPaperHtml(report1(), {
       format: "V2",
     });
     expect(pagesOf(html)).toEqual(["요약", "추세", "문항별 결과"]);
     expect(blocks(html.split('data-v2-page="추세"')[0])).toContain("note");
   });
+});
 
-  it("1쪽에 안 들어가는 한마디(1,000자)는 문항별 결과 앞 쪽으로 흘려 보낸다 — 줄이지 않는다", async () => {
-    const long = LONG_NOTE;
-    expect(long.length).toBe(1000);
-    const { html } = await buildExamReportPaperHtml(report1(long), {
+describe("성적표 v2 — 한마디는 1쪽 고정 칸(원장님 2026-12-09)", () => {
+  /** 칸을 꼭 채우는 4줄 — 한 줄에 46자(판정의 한 줄)씩 낱말로 채운다. */
+  const FULL = Array.from({ length: V2_NOTE_MAX_LINES }, (_, i) =>
+    `${i + 1}줄 ${"눈금 한 칸 먼저 적기 ".repeat(8)}`
+      .slice(0, V2_NOTE_PER_LINE)
+      .trim(),
+  ).join("\n");
+  const first = (html: string) => html.split('data-v2-page="추세"')[0];
+
+  it("4줄 꽉 찬 한마디는 1쪽 칸에 그대로 든다 — 뒷장으로 옮기는 쪽이 없다", async () => {
+    expect(v2NoteLines(FULL)).toBe(V2_NOTE_MAX_LINES);
+    expect(v2NoteFits(FULL)).toBe(true);
+    const { html } = await buildExamReportPaperHtml(report1(FULL), {
       format: "V2",
     });
-    expect(pagesOf(html)).toEqual([
-      "요약",
-      "추세",
-      "원장님 한마디",
-      "문항별 결과",
-    ]);
-    const [first, rest] = html.split('data-v2-page="추세"');
-    expect(blocks(first)).not.toContain("note");
-    expect(blocks(first)).toContain("note-moved");
-    expect(first.replace(/<[^>]+>/g, "")).toContain("3쪽에 실었습니다");
-    const notePage = rest
-      .split('data-v2-page="원장님 한마디"')[1]
-      .split('data-v2-page="문항별 결과"')[0];
+    expect(pagesOf(html)).toEqual(["요약", "추세", "문항별 결과"]);
     const flat = (t: string) => t.replace(/<[^>]+>/g, "").replace(/\s+/g, "");
-    expect(flat(notePage)).toContain(flat(long));
+    expect(flat(first(html))).toContain(flat(FULL));
+    expect(html).not.toContain("실었습니다");
+    expect(html).not.toContain("note-moved");
   });
 
-  it("줄바꿈이 많은 한마디는 여러 쪽으로 나눠도 글자를 버리지 않는다", async () => {
-    const lines = Array.from({ length: 80 }, (_, i) => `${i + 1}번째 줄`);
-    const { html } = await buildExamReportPaperHtml(report1(lines.join("\n")), {
-      format: "V2",
-    });
-    const notePages = pagesOf(html).filter((p) => p === "원장님 한마디");
-    expect(notePages.length).toBeGreaterThan(1);
-    const text = html.replace(/<[^>]+>/g, "");
-    for (const line of lines) expect(text).toContain(line);
+  it("5줄째는 칸을 넘는다 — 줄바꿈으로도, 긴 한 문단으로도", () => {
+    expect(v2NoteFits(`${FULL}\n다섯째 줄`)).toBe(false);
+    expect(v2NoteFits("가".repeat(V2_NOTE_PER_LINE * 4))).toBe(true);
+    expect(v2NoteFits("가".repeat(V2_NOTE_PER_LINE * 4 + 1))).toBe(false);
+    expect(v2NoteFits("가\n\n\n\n나")).toBe(false);
+    // 끝의 빈 줄은 싣지 않으므로 세지 않는다 · 빈 글은 0줄.
+    expect(v2NoteLines(`${FULL}\n\n  \n`)).toBe(V2_NOTE_MAX_LINES);
+    expect(v2NoteLines("   ")).toBe(0);
+    expect(v2NoteFits(LONG_NOTE)).toBe(false);
+  });
+
+  it("한마디가 없거나 꺼져 있어도 1쪽 블록 차례 · 칸 자리는 같다 — 테두리 · 제목만 그리지 않는다", async () => {
+    const withNote = first(
+      (await buildExamReportPaperHtml(report1(FULL), { format: "V2" })).html,
+    );
+    const empty = first(
+      (await buildExamReportPaperHtml(report1(" "), { format: "V2" })).html,
+    );
+    const off = first(
+      (
+        await buildExamReportPaperHtml(report1(FULL), {
+          format: "V2",
+          note: false,
+        })
+      ).html,
+    );
+    const order = (t: string) =>
+      blocks(t).map((b) => (b === "note-space" ? "note" : b));
+    expect(order(empty)).toEqual(order(withNote));
+    expect(order(off)).toEqual(order(withNote));
+    for (const t of [empty, off]) {
+      expect(blocks(t)).toContain("note-space");
+      expect(t).toContain('class="v2-note-space"');
+      expect(t.replace(/<[^>]+>/g, "")).not.toContain("원장님 한마디");
+    }
+    // 칸 높이는 글과 상관없이 고정 — 최소 높이가 아니다.
+    expect(REPORT_V2_CSS).toMatch(
+      /\.v2-note \{[^}]*height: calc\(4 \* 1\.75 \* 10pt \+ 6mm \+ 2px\)/,
+    );
+    expect(REPORT_V2_CSS).not.toMatch(/\.v2-note \{[^}]*min-height/);
+    expect(REPORT_V2_CSS).toMatch(/\.v2-note-space \{ visibility: hidden; \}/);
+  });
+
+  it("1쪽 높이 어림은 한마디 칸을 늘 넣어 센다", () => {
+    expect(v2SummaryHeightMm(report1(FULL))).toBe(v2SummaryHeightMm(report1()));
+    expect(V2_NOTE_BOX_MM).toBeGreaterThan(30);
   });
 });
 

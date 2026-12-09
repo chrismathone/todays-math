@@ -394,6 +394,35 @@ describe("실제 성적표 H3 화면", () => {
       ),
     );
   });
+  it("v2 에서는 한마디를 «4줄 중 N줄»로 세고, 5줄째부터 저장 · 확정을 막는다", async () => {
+    const { source, list, rows } = fixture();
+    list.options = { ...options, format: "V2" };
+    for (const row of rows) row.options = list.options;
+    await ready(source);
+    const input = screen.getByLabelText("원장님 문장");
+    fireEvent.change(input, { target: { value: "하나\n둘\n셋\n넷" } });
+    expect(screen.getByText("4줄 중 4줄")).toHaveAttribute(
+      "data-limit",
+      "true",
+    );
+    expect(screen.queryByText(/저장 상한 1000자/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("한마디를 4줄 안으로 줄여 주세요."),
+    ).not.toBeInTheDocument();
+    const confirm = screen.getByRole("button", {
+      name: /^(이 학생 확정|다시 확정)$/,
+    });
+    await waitFor(() => expect(confirm).toBeEnabled());
+    fireEvent.change(input, { target: { value: "하나\n둘\n셋\n넷\n다섯" } });
+    expect(screen.getByText("4줄 중 5줄")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "한마디를 4줄 안으로 줄여 주세요.",
+    );
+    expect(confirm).toBeDisabled();
+    expect(screen.getByRole("button", { name: "문장 저장" })).toBeDisabled();
+    fireEvent.click(confirm);
+    expect(source.confirm).not.toHaveBeenCalled();
+  });
   it("기존 M1을 요약으로 열고 같은 설정 적용은 확정을 보존하며 변경할 때만 S1을 전송한다", async () => {
     const { source, list, rows } = fixture();
     list.options = { ...options, format: "M1" };

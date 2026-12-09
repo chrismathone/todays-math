@@ -83,7 +83,9 @@ ${P} .v2-lg .v2-sw { display: inline-block; width: 5mm; height: .6mm; vertical-a
 ${P} .v2-lg .v2-sw.v2-dash { background: repeating-linear-gradient(90deg, #A0A0A8 0 1.4mm, transparent 1.4mm 2.4mm); }
 ${P} ul.v2-next { padding-left: 4.4mm; font-size: 9.6pt; line-height: 1.75; }
 ${P} ul.v2-next .v2-muted { color: var(--v2-ink50); }
-${P} .v2-note { border: 1px solid var(--v2-ink15); padding: 3mm 3.6mm; min-height: 22mm; font-size: 10pt; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* 원장님 한마디는 고정 칸 — 4줄(10pt · 줄간 1.75) 높이, 글 길이와 상관없이 같다(원장님 2026-12-09). 넘친 글은 숨기지 않아 넘침 검사가 잡는다. */
+${P} .v2-note { border: 1px solid var(--v2-ink15); padding: 3mm 3.6mm; height: calc(4 * 1.75 * 10pt + 6mm + 2px); font-size: 10pt; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
+${P} .v2-note-space { visibility: hidden; }
 ${P} table.v2-table { border-collapse: collapse; width: 100%; font-size: 8.8pt; table-layout: fixed; }
 ${P} .v2-table :is(th, td) { border-bottom: 1px solid var(--v2-ink08); padding: 1.25mm 1.6mm; text-align: left; line-height: 1.45; overflow-wrap: anywhere; vertical-align: top; }
 ${P} .v2-table th { font-weight: 600; color: var(--v2-ink70); font-size: 8pt; border-bottom: 1px solid var(--v2-tone); }
