@@ -1,7 +1,7 @@
-"""띠 늘어놓기 · 분수 막대 (엔진 2차, 2026-12-09 — 초6 1-1 «분수의 나눗셈» 개념 원고).
+"""띠 늘어놓기 · 분수 막대 (엔진 2차, 2026-12-09 — 초6 1-1) · 칸 안 점선 · 낱개 · 수직선 여러 줄 (엔진 3차 — 초5 1-1).
 
 🔴 선택 키가 없으면 지금과 **바이트가 같다** — `golden_elem_tape_frac.json` 은 고치기 전에 뽑았다
-(운영 원고 spec 둘은 조판 치수 label_metrics 를 실은 그대로).
+(운영 원고 spec 둘은 조판 치수 label_metrics 를 실은 그대로). 3차 앞에 옛 numberLine 다섯을 더했다.
 """
 import hashlib
 import json
@@ -157,6 +157,88 @@ class FracBarsSized(unittest.TestCase):
         ]:
             with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, pattern):
                 draw("fracBars", **self.spec(**changes))
+
+
+class TapeRowsRound3(unittest.TestCase):
+    def test_divide_draws_dashed_inner_lines_only(self):
+        svg = draw("tapeRows", rows=[{"cells": [{"length": 16, "divide": 2} for _ in range(5)],
+                                      "shades": [{"from": 0, "to": 8, "shade": "medium"}]}])
+        self.assertEqual(len(borders(svg)), 5)
+        self.assertNotIn("stroke-dasharray", svg)
+        rects = borders(svg)
+        xs = {round(num(l, "x1"), 2) for l in tags(svg, "line")}
+        self.assertEqual(len(xs), 5)
+        for r in rects:
+            self.assertIn(round(num(r, "x") + num(r, "width") / 2, 2), xs)
+        shade = next(r for r in tags(svg, "rect") if r.get("fill") == "#ddd")
+        self.assertAlmostEqual(num(shade, "width") * 2, num(rects[0], "width"), places=1)
+
+    def test_loose_dots_without_outline_and_cell_height(self):
+        cells = [{"length": 1, "label": "15개", **({"gap": 6} if i else {})} for i in range(4)]
+        cells.append({"length": 1.1, "gap": 16, "dots": 9, "outline": False, "below": "낱개 9개"})
+        svg = draw("tapeRows", rows=[{"cells": cells}], width=340, cellHeight=40)
+        self.assertEqual(len(borders(svg)), 4)
+        self.assertEqual(num(borders(svg)[0], "height"), 40)
+        dots = tags(svg, "circle")
+        self.assertEqual(len(dots), 9)
+        self.assertEqual(sorted({num(d, "cy") for d in dots}).__len__(), 2)
+        self.assertEqual(sum(1 for d in dots if num(d, "cy") == num(dots[0], "cy")), 5)
+        self.assertGreater(min(num(d, "cx") for d in dots), num(borders(svg)[-1], "x") + num(borders(svg)[-1], "width"))
+
+    def test_rejects_bad_round3_keys(self):
+        base = {"version": "elem-1", "kind": "tapeRows"}
+        for spec, pattern in [
+            ({"rows": [{"cells": [{"length": 1, "divide": 1}]}]}, r"divide"),
+            ({"rows": [{"cells": [{"length": 1, "dots": 3, "label": "x"}]}]}, r"dots"),
+            ({"rows": [{"cells": [{"length": 1, "outline": "no"}]}]}, r"outline"),
+            ({"rows": [{"cells": [{"length": 1}]}], "cellHeight": 100}, r"cellHeight"),
+        ]:
+            with self.subTest(spec=spec), self.assertRaisesRegex(ValueError, pattern):
+                validate_elementary({**base, **spec})
+
+
+def two_lines(**changes):
+    return {"min": 15, "max": 50, "tick": 1, "major": 10, "numbers": [47], "lines": [
+        {"label": "47-19+6", "arrows": [{"from": 47, "to": 28, "label": "19 빼기"},
+                                        {"from": 28, "to": 34, "side": "below", "label": "6 더하기"}]},
+        {"label": "47-(19+6)", "arrows": [{"from": 47, "to": 28, "label": "19 빼기"},
+                                          {"from": 28, "to": 22, "label": "6 빼기"}],
+         "braces": [{"from": 22, "to": 47}]}], **changes}
+
+
+class NumberLineRows(unittest.TestCase):
+    def test_two_lines_share_scale_numbers_and_arrows(self):
+        svg = draw("numberLine", **two_lines())
+        t = [x.text for x in tags(svg, "text")]
+        self.assertEqual(t.count("47"), 2)
+        self.assertNotIn("15", t)
+        self.assertNotIn("20", t)
+        heads = tags(svg, "polygon")
+        self.assertEqual(len(heads), 4)
+        dots = tags(svg, "circle")
+        self.assertEqual(len(dots), 6)
+        xs = sorted({round(num(d, "cx"), 2) for d in dots})
+        self.assertEqual(len(xs), 4)  # 22 · 28 · 34 · 47 — 같은 축척이라 28 은 두 줄이 같은 x
+        self.assertEqual(len(tags(svg, "path")), 5)  # 활 넷 + 괄호 하나
+        axis = [l for l in tags(svg, "line") if num(l, "y1") == num(l, "y2") and num(l, "x2") - num(l, "x1") > 200]
+        self.assertEqual(len(axis), 2)
+        self.assertEqual(num(axis[0], "x1"), num(axis[1], "x1"))
+        ticks = [l for l in tags(svg, "line") if num(l, "x1") == num(l, "x2")]
+        long = [l for l in ticks if num(l, "y2") - num(l, "y1") > 10]
+        self.assertEqual(len(long), 8)  # 20 · 30 · 40 · 50 × 두 줄
+        self.assertNotIn("stroke-dasharray", svg)
+
+    def test_rejects_old_keys_and_outside_values(self):
+        for changes, pattern in [
+            ({"hops": [[20, 25]]}, r"hops"),
+            ({"numbers": [60]}, r"numbers\[0\]"),
+            ({"lines": [{"arrows": [{"from": 47, "to": 47}]}]}, r"arrows\[0\]"),
+            ({"lines": [{"braces": [{"from": 40, "to": 30}]}]}, r"braces\[0\]"),
+            ({"width": 100}, r"width"),
+            ({"lines": [{}] * 5}, r"lines"),
+        ]:
+            with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, pattern):
+                draw("numberLine", **two_lines(**changes))
 
 
 if __name__ == "__main__":

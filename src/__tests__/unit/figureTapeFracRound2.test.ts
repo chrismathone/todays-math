@@ -85,3 +85,63 @@ describe("fracBars sized square", () => {
     expect(svg).not.toMatch(/<text[^>]*>[^<]*frac/);
   });
 });
+
+describe("round 3 — number lines on one scale and inner dashes", () => {
+  const lines = {
+    version: "elem-1",
+    kind: "numberLine",
+    min: 15,
+    max: 50,
+    tick: 1,
+    major: 10,
+    numbers: [47],
+    lines: [
+      {
+        label: "$47-19+6$",
+        arrows: [
+          { from: 47, to: 28, label: [["$19$", "빼기"]] },
+          { from: 28, to: 34, side: "below", label: [["$6$", "더하기"]] },
+        ],
+      },
+      {
+        label: "$47-(19+6)$",
+        arrows: [
+          { from: 47, to: 28, label: [["$19$", "빼기"]] },
+          { from: 28, to: 22, label: [["$6$", "빼기"]] },
+        ],
+        braces: [{ from: 22, to: 47 }],
+      },
+    ],
+  };
+
+  it("measures the line labels and arrow labels", () => {
+    const measured = withLabelMetrics(lines) as {
+      label_metrics: Record<string, number[]>;
+    };
+    expect(Object.keys(measured.label_metrics)).toEqual(
+      expect.arrayContaining(["$47-19+6$", "$47-(19+6)$", "$19$", "$6$"]),
+    );
+  });
+
+  it("draws arrows and dots in the ink color on the page", async () => {
+    const svg = await styled(lines);
+    expect(svg).toContain("data-mml-node");
+    expect(svg).not.toMatch(/#111111/i);
+    expect(svg).not.toContain("stroke-dasharray");
+  });
+
+  it("keeps inner dashes and the shaded half in theme colors", async () => {
+    const svg = await styled({
+      kind: "tapeRows",
+      rows: [
+        {
+          cells: Array.from({ length: 5 }, () => ({ length: 16, divide: 2 })),
+          shades: [{ from: 0, to: 8, shade: "medium" }],
+        },
+      ],
+    });
+    expect(svg).toMatch(/var\(--tb-figure-fill\)/);
+    expect(svg).not.toMatch(/#111111|#ddd/i);
+    expect(svg).not.toContain("stroke-dasharray");
+  });
+});

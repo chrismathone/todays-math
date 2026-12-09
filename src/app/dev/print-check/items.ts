@@ -83,6 +83,22 @@ export const SPECIMEN_ITEM_IDS = [
 
 export const ITEMS: PrintCheckItem[] = [
   {
+    id: "elem-numberline-rows-20261209",
+    title: "초등 수직선 두 줄 · 칸 안 점선 · 낱개 동그라미 (엔진 3차)",
+    changed:
+      "numberLine 에 lines(같은 축척 여러 줄 · 왼쪽 식 · 화살촉 있는 활 · 끝점 · 활 위 괄호) · numbers · major · width, tapeRows 에 칸 divide(칸 안만 점선) · cellHeight · dots · outline 이 생겼다. 옛 spec 의 지면은 바이트가 같다.",
+    look: "초5 1-1 그림 5장(엔진 미리보기 e5/figures/engine-preview)을 개념서 · 칠판 · 흑백으로 A4 100% 출력한다. 제안: 1칸 눈금(약 3.5mm)과 긴 눈금이 갈리는지, 활의 화살촉과 끝점이 뭉개지지 않는지, 칸 안 점선이 실선 경계와 구별되는지, 낱개 동그라미 9개가 셀 수 있게 떨어져 보이는지 본다.",
+    lookFromSource: false,
+    evidence: [
+      "scripts/figure/elementary.py",
+      "scripts/figure/test_elem_tape_frac.py",
+      "src/__tests__/unit/figureTapeFracRound2.test.ts",
+    ],
+    needs: "초5 1-1 개념 원고에 spec 이 들어간 뒤의 교재 출력본",
+    status: "대기",
+    changedOn: "2026-12-09",
+  },
+  {
     id: "elem-tape-frac-20261209",
     title: "초등 띠 늘어놓기 · 반으로 나눈 분수 막대 (엔진 2차)",
     changed:
