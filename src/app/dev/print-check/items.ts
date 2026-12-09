@@ -83,6 +83,22 @@ export const SPECIMEN_ITEM_IDS = [
 
 export const ITEMS: PrintCheckItem[] = [
   {
+    id: "elem-place-value-marks-20261209",
+    title: "초등 수 모형 자리 맞춤 · 세로셈 받아올림/받아내림 (엔진 1차)",
+    changed:
+      'base10 에 align:"place"(공통 열 · 자리 머리 · 천 모형 · 묶어 바꾸기 고리와 화살표 · 두 장면 · 새 모형 강조), columnOp 에 heads · marks(작은 수 · 빈 네모 · 빗금)가 생겼다. 옛 spec 의 지면은 바이트가 같다.',
+    look: "초3 1-1 그림 9장(엔진 미리보기 e3/figures/engine-preview)을 개념서 · 칠판 · 흑백으로 A4 100% 출력한다. 제안: 일 모형(약 0.5mm)이 뭉개지지 않는지, 고리 · 빗금 · 작은 받아올림 수가 강조색(흑백에서는 회색)으로 숫자와 구별되는지, 점선 모형 · 점선 상자의 점선이 끊겨 보이는지, 천 모형의 세 면이 갈리는지, 받아내림 «10» 두 개가 붙어 읽히지 않는지 본다.",
+    lookFromSource: false,
+    evidence: [
+      "scripts/figure/elementary.py",
+      "scripts/figure/test_elem_place_value.py",
+      "src/__tests__/unit/figurePlaceValueMarks.test.ts",
+    ],
+    needs: "초3 1-1 개념 원고에 spec 이 들어간 뒤의 교재 출력본",
+    status: "대기",
+    changedOn: "2026-12-09",
+  },
+  {
     id: "textbook-concept-figures-20261208",
     title: "교재 개념 그림 — 개념서 · 칠판 · 사용자 색 · 흑백 인쇄",
     changed:

@@ -284,7 +284,8 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     // 167: textbook-dialogue-chalkboard-sky-student — 교재 개념 대화의 칠판 판서 · 둘째 학생 하늘색 말풍선(2026-12-08).
     // 168–170: textbook-concept-lecture/book/sieve — 새 개념 형식과 체 그림.
     // 171: textbook-concept-figures-20261208 — 교재 개념 그림(개념서 · 칠판 · 사용자 색 · 흑백 인쇄).
-    expect(ITEMS.length).toBe(171);
+    // 172: elem-place-value-marks-20261209 — 초등 수 모형 자리 맞춤 · 세로셈 받아올림/받아내림(엔진 1차).
+    expect(ITEMS.length).toBe(172);
     expect(ITEMS).toContainEqual(
       expect.objectContaining({
         id: "concept-blank-pick-20261112",
