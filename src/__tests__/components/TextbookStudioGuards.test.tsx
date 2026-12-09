@@ -2753,3 +2753,82 @@ describe("codex 셋째 재검토 — 화면", () => {
     expect(screen.queryByRole("heading", { name: "가 교재" })).toBeNull();
   });
 });
+
+describe("codex 넷째 재검토 — 화면", () => {
+  const finalized = (jobId: string): PublishJob => ({
+    jobId,
+    status: "finalized",
+    issues: [],
+    completedSteps: 5,
+    totalSteps: 5,
+  });
+
+  it("3) A 의 늦은 확정이 B 의 완료 표시를 지우지 않는다", async () => {
+    const finalizeA = deferred<PublishJob>();
+    let bReads = 0;
+    const openEdition = vi.fn(async (id: string) => {
+      if (id === E2) {
+        bReads += 1;
+        // B 를 연 뒤의 다시 읽기는 실패한다
+        if (bReads > 1) throw new Error("판본을 읽지 못했습니다.");
+        return editionB();
+      }
+      return editionA();
+    });
+    const client = api({
+      listBooks: vi.fn(async () => resumeRows),
+      openEdition,
+      readOpenJob: vi.fn(async (id: string) => ({
+        ...openJobA,
+        jobId: id === E2 ? "job-b" : "job-a",
+        status: "ready" as const,
+      })),
+      finalize: vi.fn((id: string) =>
+        id === E2 ? Promise.resolve(finalized("job-b")) : finalizeA.promise,
+      ) as unknown as TextbookStudioApi["finalize"],
+    });
+    const view = render(<TextbookStudioView api={client} />);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "이어서 만들기" }),
+    );
+    await waitFor(() =>
+      expect(client.finalize).toHaveBeenCalledWith(E1, "job-a"),
+    );
+    view.rerender(<TextbookStudioView api={client} initialEditionId={E2} />);
+    await screen.findByRole("heading", { name: "나 교재" });
+    fireEvent.click(screen.getByRole("button", { name: "PDF 만들기" }));
+    expect(await screen.findByText(/PDF가 완성되었습니다/)).toBeVisible();
+    await waitFor(() => expect(bReads).toBeGreaterThan(1));
+    await act(async () => {
+      finalizeA.resolve(finalized("job-a"));
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    // B 는 발행된 채다 — «PDF 만들기»가 다시 열리지 않는다
+    const again = screen.queryByRole("button", { name: "PDF 만들기" });
+    if (again) expect(again).toBeDisabled();
+  });
+
+  it("4) 확정을 보낸 적 없는 초안에는 «발행은 완료되었습니다»가 뜨지 않는다", async () => {
+    let aReads = 0;
+    const openEdition = vi.fn(async (id: string) => {
+      if (id === E2) throw new Error("판본을 읽지 못했습니다.");
+      aReads += 1;
+      if (aReads > 1) throw new Error("다시 읽지 못했습니다.");
+      return editionA();
+    });
+    const client = api({ listBooks: vi.fn(async () => uuidRows), openEdition });
+    const view = render(<TextbookStudioView api={client} />);
+    const table = await screen.findByRole("table", { name: "만든 교재" });
+    fireEvent.click(within(table).getAllByRole("button", { name: "열기" })[0]!);
+    await screen.findByRole("heading", { name: "가 교재" });
+    view.rerender(<TextbookStudioView api={client} initialEditionId={E2} />);
+    expect(await screen.findByText("판본을 읽지 못했습니다.")).toBeVisible();
+    await waitFor(() => expect(aReads).toBeGreaterThan(1));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(screen.queryByText(/발행은 완료되었습니다/)).toBeNull();
+  });
+});

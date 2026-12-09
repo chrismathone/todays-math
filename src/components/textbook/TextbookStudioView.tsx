@@ -329,10 +329,20 @@ export function TextbookStudioView({
   const [newTemplateKey, setNewTemplateKey] = useState("basic");
   /** 새 구획을 넣을 단원. 비어 있으면 지금 연 구획의 단원이다 */
   const [newSectionUnitKey, setNewSectionUnitKey] = useState("");
-  /** 발행 확정이 성공한 판본 — 판본을 다시 읽기 전에 먼저 잠근다 */
-  const [finalizedEditionId, setFinalizedEditionId] = useState<string | null>(
-    null,
-  );
+  /**
+   * 발행 확정이 성공한 판본들 — 판본을 다시 읽기 전에 먼저 잠근다. 판본별이다: 늦게 끝난 A 의 확정이
+   * B 의 완료 표시를 덮지 않는다(codex 넷째 재검토 3). ref 는 늦은 응답이 «이 판본을 확정했나»를 읽는 정본이다
+   */
+  const [finalizedEditions, setFinalizedEditions] = useState<
+    ReadonlySet<string>
+  >(() => new Set());
+  const finalizedRef = useRef<ReadonlySet<string>>(new Set());
+  const markFinalized = useCallback((editionId: string) => {
+    if (finalizedRef.current.has(editionId)) return;
+    const next = new Set(finalizedRef.current).add(editionId);
+    finalizedRef.current = next;
+    setFinalizedEditions(next);
+  }, []);
   /** 발행 뒤(또는 결과를 모르는 확정 뒤) 판본 다시 읽기가 실패한 상태 */
   const [publishRead, setPublishRead] = useState<{
     editionId: string;
@@ -767,7 +777,7 @@ export function TextbookStudioView({
     books?.find((row) => row.bookId === edition?.bookId)?.archived ?? false;
   /** 발행 확정이 성공했으면 판본을 다시 읽기 전에도 발행본으로 본다 */
   const finalizedHere =
-    edition !== null && finalizedEditionId === edition.editionId;
+    edition !== null && finalizedEditions.has(edition.editionId);
   const published =
     edition?.structureSource?.edition?.status === "published" || finalizedHere;
   const locked =
@@ -1381,12 +1391,15 @@ export function TextbookStudioView({
       setPublishRead(null);
       setEdition(next);
       if (next.structureSource?.edition?.status === "published") {
-        setFinalizedEditionId(editionId);
+        markFinalized(editionId);
         setPublishStatus("finalized");
       }
     } catch (reason) {
       if (turn !== publishReadTurn.current) return;
       if (editionRef.current?.editionId !== editionId) return;
+      // «발행은 완료되었습니다»는 이 화면이 확정한 판본에만 — 그냥 다시 읽기(열기 실패 뒤)가 실패한 초안에는
+      // 띄우지 않는다(codex 넷째 재검토 4). 결과를 모르는 확정 뒤에는 그대로 알린다
+      if (!unknown && !finalizedRef.current.has(editionId)) return;
       setPublishRead({ editionId, message: messageOf(reason), unknown });
     }
   }
@@ -1450,7 +1463,7 @@ export function TextbookStudioView({
     });
     if (result.status === "finalized") {
       // 발행은 끝났다 — 판본 번호로 잠근다(다른 판본 화면에는 영향이 없다). 알림 · 다시 읽기는 그 화면에서만
-      setFinalizedEditionId(id);
+      markFinalized(id);
       if (!live()) return;
       setNotice("PDF가 완성되었습니다. 필요한 지면을 내려받으세요.");
       await refreshPublished(id);
@@ -1489,6 +1502,63 @@ export function TextbookStudioView({
     if (seen && seen !== draft?.sectionId) selectSection(seen);
   }
 
+  /**
+   * 발행을 예약하거나, 이 판본에 살아 있는 요청이 있으면 그것을 이어 받는다 — «PDF 만들기»와 세부 편집의 «예약»이
+   * 같이 쓴다(codex 넷째 재검토 5). 예약 전에 열린 요청을 묻고, 예약에는 본 값을 실어 그사이 다른 창이 먼저 예약했으면
+   * 서버가 끊지 않고 409(그 번호)로 알린다 — 그때 다시 묻고 그 요청을 이어 받는다.
+   * `beforeReserve` 가 false 면 예약하지 않고 null(사전 점검이 막았다). 그 판본이 화면에서 내려가도 null.
+   */
+  async function reserveOrJoin(
+    id: string,
+    revision: number,
+    beforeReserve?: () => Promise<boolean>,
+  ): Promise<{ job: PublishJob; joined: boolean } | null> {
+    let open: PublishJob | null;
+    try {
+      open = await api.readOpenJob(id);
+    } catch (reason) {
+      throw new TextbookRequestError(
+        "조판 상태를 확인하지 못했습니다. 잠시 뒤 다시 눌러 주세요.",
+        reason instanceof TextbookRequestError && reason.status
+          ? reason.status
+          : 503,
+      );
+    }
+    if (!showing(id)) return null;
+    const join = (job: PublishJob) => {
+      pdfRequest.current = { editionId: id, revision, requestId: job.jobId };
+      return { job, joined: true };
+    };
+    if (open && open.status !== "failed") return join(open);
+    if (beforeReserve && !(await beforeReserve())) return null;
+    if (
+      pdfRequest.current?.editionId !== id ||
+      pdfRequest.current.revision !== revision ||
+      pdfJob?.status === "failed"
+    )
+      pdfRequest.current = {
+        editionId: id,
+        revision,
+        requestId: newRequestId(),
+      };
+    try {
+      const job = await api.reserve(
+        id,
+        pdfRequest.current.requestId,
+        revision,
+        open?.jobId ?? null,
+      );
+      return { job, joined: false };
+    } catch (reason) {
+      if (!(reason instanceof TextbookRequestError) || !reason.openRequestId)
+        throw reason;
+      const other = await api.readOpenJob(id);
+      if (!showing(id)) return null;
+      if (!other || other.status === "failed") throw reason;
+      return join(other);
+    }
+  }
+
   async function makeSimplePdf() {
     if (!edition || busy || publishUnknown || refuseLocked()) return;
     if (dirtyRef.current) {
@@ -1499,73 +1569,24 @@ export function TextbookStudioView({
     setPdfRun(id, true);
     setNotice("교재를 확인하고 PDF를 만들고 있습니다.");
     try {
-      // 예약 전에 이 판본의 열린 요청부터 묻는다 — 새 예약은 열린 요청을 그만두게 해 다른 탭의 조판을 끊는다.
-      // 목록의 «조판 중»을 못 읽었어도(초안으로 보여도) 여기서 막힌다(codex 둘째 재검토 1)
-      let open: PublishJob | null;
-      try {
-        open = await api.readOpenJob(id);
-      } catch {
-        if (showing(id))
-          setNotice(
-            "조판 상태를 확인하지 못했습니다. 잠시 뒤 «PDF 만들기»를 다시 눌러 주세요.",
-          );
-        return;
-      }
-      if (!showing(id)) return;
-      if (open && open.status !== "failed") {
-        pdfRequest.current = {
-          editionId: id,
-          revision: edition.aggregateRevision,
-          requestId: open.jobId,
-        };
+      const started = await reserveOrJoin(
+        id,
+        edition.aggregateRevision,
+        async () => {
+          const checked = await api.preflight(id, newRequestId());
+          // 그사이 다른 판본을 열었으면 이 점검 결과는 그 화면의 것이 아니다(codex 둘째 재검토 4)
+          if (!showing(id)) return false;
+          setIssues(checked.issues);
+          if (checked.ok) return true;
+          setPublishStatus("preflight-failed");
+          setNotice("PDF를 만들기 전에 아래 항목을 확인해 주세요.");
+          return false;
+        },
+      );
+      if (!started || !showing(id)) return;
+      if (started.joined)
         setNotice("앞서 시작한 PDF 조판을 이어서 만들고 있습니다.");
-        await followPdf(id, open);
-        return;
-      }
-      const checked = await api.preflight(id, newRequestId());
-      // 그사이 다른 판본을 열었으면 이 점검 결과는 그 화면의 것이 아니다(codex 둘째 재검토 4)
-      if (!showing(id)) return;
-      setIssues(checked.issues);
-      if (!checked.ok) {
-        setPublishStatus("preflight-failed");
-        setNotice("PDF를 만들기 전에 아래 항목을 확인해 주세요.");
-        return;
-      }
-      if (
-        pdfRequest.current?.editionId !== id ||
-        pdfRequest.current.revision !== edition.aggregateRevision ||
-        pdfJob?.status === "failed"
-      ) {
-        pdfRequest.current = {
-          editionId: id,
-          revision: edition.aggregateRevision,
-          requestId: newRequestId(),
-        };
-      }
-      let reserved: PublishJob;
-      try {
-        // 본 열린 요청을 싣는다 — 그사이 다른 탭이 예약했으면 서버가 끊지 않고 409(그 번호)로 알린다(codex 셋째 재검토 1)
-        reserved = await api.reserve(
-          id,
-          pdfRequest.current.requestId,
-          edition.aggregateRevision,
-          open?.jobId ?? null,
-        );
-      } catch (reason) {
-        if (!(reason instanceof TextbookRequestError) || !reason.openRequestId)
-          throw reason;
-        const other = await api.readOpenJob(id);
-        if (!showing(id)) return;
-        if (!other || other.status === "failed") throw reason;
-        pdfRequest.current = {
-          editionId: id,
-          revision: edition.aggregateRevision,
-          requestId: other.jobId,
-        };
-        setNotice("다른 화면에서 시작한 PDF 조판을 이어서 만들고 있습니다.");
-        reserved = other;
-      }
-      await followPdf(id, reserved);
+      await followPdf(id, started.job);
     } catch (reason) {
       if (!showing(id)) return;
       setNotice(messageOf(reason));
@@ -3332,14 +3353,17 @@ export function TextbookStudioView({
                       setNotice("수정한 원고를 저장한 뒤 발행해 주세요.");
                       return;
                     }
+                    // «PDF 만들기»와 같은 길 — 살아 있는 요청은 이어 받고, 409 면 그 요청을 잇는다
                     setBusy(true);
-                    api
-                      .reserve(
-                        edition.editionId,
-                        newRequestId(),
-                        edition.aggregateRevision,
-                      )
-                      .then((job) => followJob(job))
+                    reserveOrJoin(edition.editionId, edition.aggregateRevision)
+                      .then((started) => {
+                        if (!started) return;
+                        if (started.joined)
+                          setNotice(
+                            "앞서 시작한 발행 작업을 이어서 진행합니다.",
+                          );
+                        return followJob(started.job);
+                      })
                       .catch((reason: unknown) => setNotice(messageOf(reason)))
                       .finally(() => setBusy(false));
                   }}
@@ -3382,7 +3406,7 @@ export function TextbookStudioView({
                         setIssues(job.issues);
                         if (job.status !== "finalized") return;
                         // 발행은 끝났다 — 먼저 잠그고, 판본 다시 읽기는 따로 한다
-                        setFinalizedEditionId(id);
+                        markFinalized(id);
                         setNotice("발행했습니다.");
                         await refreshPublished(id);
                       })

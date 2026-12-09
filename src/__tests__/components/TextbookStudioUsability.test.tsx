@@ -602,6 +602,63 @@ describe("T04 — 발행 확정 뒤의 다시 읽기", () => {
     fireEvent.click(screen.getByRole("button", { name: "확정" }));
   }
 
+  it("세부 편집의 «예약»도 본 열린 요청을 싣고, 409 면 그 요청을 이어 쓴다 (codex 넷째 재검토 5)", async () => {
+    const reserve = vi.fn(async () => {
+      throw new TextbookRequestError(
+        "다른 창에서 이 교재의 PDF를 만들고 있습니다.",
+        409,
+        { openRequestId: "job-x" },
+      );
+    });
+    const readOpenJob = vi
+      .fn()
+      .mockResolvedValueOnce(null)
+      .mockResolvedValue({ ...job, jobId: "job-x", status: "running" });
+    const readJob = vi.fn(async (_edition: string, jobId: string) => ({
+      ...job,
+      jobId,
+      status: "ready" as const,
+    }));
+    const client = api({
+      reserve: reserve as unknown as TextbookStudioApi["reserve"],
+      readOpenJob,
+      readJob: readJob as unknown as TextbookStudioApi["readJob"],
+    });
+    await openStudio(client);
+    fireEvent.click(screen.getByRole("button", { name: "발행" }));
+    fireEvent.click(screen.getByRole("button", { name: "예약" }));
+    await waitFor(() =>
+      expect(readJob).toHaveBeenCalledWith(expect.any(String), "job-x"),
+    );
+    expect(reserve).toHaveBeenCalledOnce();
+    expect((reserve.mock.calls[0] as unknown[])[3]).toBeNull();
+  });
+
+  it("세부 편집의 «예약»은 살아 있는 열린 요청이 있으면 새로 예약하지 않고 이어 쓴다", async () => {
+    const reserve = vi.fn();
+    const readJob = vi.fn(async (_edition: string, jobId: string) => ({
+      ...job,
+      jobId,
+      status: "ready" as const,
+    }));
+    const client = api({
+      reserve: reserve as unknown as TextbookStudioApi["reserve"],
+      readOpenJob: vi.fn(async () => ({
+        ...job,
+        jobId: "job-open",
+        status: "running" as const,
+      })),
+      readJob: readJob as unknown as TextbookStudioApi["readJob"],
+    });
+    await openStudio(client);
+    fireEvent.click(screen.getByRole("button", { name: "발행" }));
+    fireEvent.click(screen.getByRole("button", { name: "예약" }));
+    await waitFor(() =>
+      expect(readJob).toHaveBeenCalledWith(expect.any(String), "job-open"),
+    );
+    expect(reserve).not.toHaveBeenCalled();
+  });
+
   it("확정이 성공하면 다시 읽기 전에 잠그고, 읽기가 실패하면 읽기만 다시 시도한다", async () => {
     const openEdition = vi
       .fn()
