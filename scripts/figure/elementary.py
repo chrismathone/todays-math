@@ -2383,6 +2383,12 @@ def _long_division_frame(spec: Mapping[str, Any]) -> str:
     return _svg(_DIVISION_WIDTH, height, "".join(parts))
 
 
+def _dec_point(x: float, num_y: float, faint: bool) -> str:
+    """소수 세로식의 소수점 — 숫자 바닥선에 앉은 작은 점(두 열 사이 가운데)."""
+    paint = 'fill="#646464"' if faint else f'fill="{INK}"'
+    return f'<circle cx="{_n(x)}" cy="{_n(num_y + 5.5)}" r="1.4" {paint}/>'
+
+
 def _long_division_grid(dividend: str, divisor: str, frame: Mapping[str, Any]) -> str:
     """칸 틀(엔진 5차 2026-12-09, 초3 2-2) — 교과서의 빈 나눗셈 칸.
 
@@ -2398,11 +2404,13 @@ def _long_division_grid(dividend: str, divisor: str, frame: Mapping[str, Any]) -
     names = frame.get("placeNames", {})
     name_fs = 9.0
     name_w = max([0.0] + [_label_w_max(t, name_fs) for v in names.values() for t in v if t])
-    step = max(20.0 if "shift" in frame and not names else 24.0, name_w + 6)
+    # 소수점을 칸 앞에 찍으면(4.□□) 점이 칸에 붙지 않게 열을 조금 넓힌다 — 열 간격은 그래도 모두 같다.
+    step = max((24.0 if pad_point else 20.0) if "shift" in frame and not names else 24.0, name_w + 6)
     bw, bh = 16.0, 20.0
     dec = "." in divisor
-    # 소수 나누는 수는 숫자 사이를 넓히고 괄호에서 더 띄운다 — 옮긴 소수점이 괄호 곡선에 닿지 않게.
-    d_step, d_point, d_gap = (11.0, 14.0, 22.0) if dec else (9.5, 13.0, 13.0)
+    # 소수 나누는 수는 숫자를 같은 간격의 열에 두고 점은 두 열 사이 가운데(교과서 세로식 — 리드 2026-12-09),
+    # 괄호에서 더 띄운다 — 옮긴 소수점이 괄호 곡선에 닿지 않게.
+    d_step, d_point, d_gap = (16.0, 16.0, 22.0) if dec else (9.5, 13.0, 13.0)
     # 나누는 수의 글자 자리 — 숫자 사이 9.5, 소수점을 낀 사이는 13(점이 그 가운데).
     div_pos: list[tuple[str, float]] = []
     off, prev, pending = 0.0, None, False
@@ -2413,7 +2421,7 @@ def _long_division_grid(dividend: str, divisor: str, frame: Mapping[str, Any]) -
         if prev is not None:
             off += d_point if pending else d_step
         if pending:
-            div_pos.append((".", prev + (5.5 if dec else (off - prev) / 2)))
+            div_pos.append((".", (prev + off) / 2))
             pending = False
         div_pos.append((ch, off))
         prev = off
@@ -2458,22 +2466,28 @@ def _long_division_grid(dividend: str, divisor: str, frame: Mapping[str, Any]) -
     faint_old = bool(shift) and shift.get("oldPoint") == "faint"
     div_x0 = bracket_x - d_gap - off
     for char, ox in div_pos:
-        parts.append(_text(div_x0 + ox, num_y, char, size=16.8, weight="400", muted=char == "." and faint_old))
+        if char == "." and dec:
+            parts.append(_dec_point(div_x0 + ox, num_y, faint_old))
+        else:
+            parts.append(_text(div_x0 + ox, num_y, char, size=16.8, weight="400", muted=char == "." and faint_old))
     x = first_x
-    # 소수점은 앞 숫자에 붙인다(교과서 — 리드 2026-12-09). 옛 칸 틀(소수 없는 나뉠 수)은 바이트 그대로.
-    pt_off = -step + 6.5 if "." in dividend or pad_point else -step / 2
+    # 소수점은 두 열(숫자 · 칸) 사이 가운데 — 열 간격은 모두 같다(교과서 세로식 — 리드 2026-12-09).
+    pt_off = -step / 2
+    # 소수 틀(나누는 수가 소수 · 점 옮기기 · 칸 앞 점)의 소수점은 글자가 아니라 점으로 — 글꼴의 «.» 잉크는
+    # 글자 칸 한쪽에 앉아 두 열 사이 가운데로 안 보였다(리드 2026-12-09). 옛 칸 틀은 글자 그대로.
+    dec_grid = dec or "shift" in frame or pad_point
     for char in dividend:
         if char == ".":
-            parts.append(_text(x + pt_off, num_y, char, size=16.8, weight="400", muted=faint_old))
+            parts.append(_dec_point(x + pt_off, num_y, faint_old) if dec_grid else
+                         _text(x + pt_off, num_y, char, size=16.8, weight="400", muted=faint_old))
         else:
             parts.append(_text(x, num_y, char, size=16.8, weight="400"))
             x += step
     int_digits = len(dividend.partition(".")[0])
-    # 끝 빈 칸은 숫자 높이(가로줄에서 띄운다) · 소수점은 앞 숫자 쪽으로 붙여 칸과 숫자 사이만큼 벌린다(리드 2026-12-09).
-    pw, ph = 13.0, 15.0
+    # 끝 빈 칸은 숫자 높이(가로줄에서 띄운다) · 소수점은 앞 숫자와 첫 칸 사이 가운데(리드 2026-12-09).
+    pw, ph = 12.0, 15.0
     if pad_point:
-        parts.append(_text(first_x + int_digits * step + pt_off, num_y, ".", size=16.8, weight="400",
-                           muted=faint_old))
+        parts.append(_dec_point(first_x + int_digits * step + pt_off, num_y, faint_old))
     for k in range(n - pad_n, n):
         parts.append(_rect(cx(k) - pw / 2, num_y - ph / 2 - 1.5, pw, ph, rx=1.5, sw=1.0))
     below = names.get("below")
@@ -2486,7 +2500,7 @@ def _long_division_grid(dividend: str, divisor: str, frame: Mapping[str, Any]) -
         old_d = div_x0 + div_pos[point_i][1]
         before = sum(1 for ch, _ in div_pos[:point_i] if ch != ".")
         tgt = before + places - 1
-        new_d = div_x0 + digit_x[tgt] + 5.5
+        new_d = div_x0 + digit_x[tgt] + d_step / 2
         old_n = first_x + int_digits * step + pt_off
         new_n = old_n + places * step
         for x0, x1 in ((old_d, new_d), (old_n, new_n)):

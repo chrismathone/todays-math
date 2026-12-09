@@ -19,7 +19,7 @@ class Decimal(unittest.TestCase):
         self.assertEqual(svg.count('r="1.7"'), 2)
         self.assertEqual(svg.count("<rect "), 2)
         svg = render("4.35", "0.6", {"shift": {"places": 1, "oldPoint": "faint"}})
-        self.assertEqual(svg.count('data-figure-tone="muted"'), 2)
+        self.assertEqual(svg.count('fill="#646464"'), 2)
 
     def test_shift_rejects(self):
         for dv, d, frame in (("0.72", "0.08", {"shift": {"places": 1}}),
@@ -47,7 +47,7 @@ class Grid(unittest.TestCase):
         self.assertIn(">몫<", svg)
         self.assertIn(">나머지<", svg)
         svg = render("44", 2, {"placeNames": {"below": ["십의 자리", "일의 자리"]}, "digitRules": True})
-        self.assertEqual(svg.count('data-figure-tone="muted"'), 2)
+        self.assertEqual(svg.count('fill="#646464"'), 2)
         self.assertEqual(svg.count('stroke="#aaaaaa"'), 1)
 
     def test_stage_without_rest(self):
