@@ -696,7 +696,7 @@ function Corner({ st }: { st: State }) {
       ? ` ${st.soloDone + 1}/${SOLO_COUNT}`
       : "";
   return (
-    <div className={s.corner} aria-label="오늘 할 것">
+    <div className={s.corner} role="group" aria-label="오늘 할 것">
       <span className={s.cornerTitle}>오늘 할 것</span>
       {SEGMENTS.map((seg, i) =>
         states[i] === "done" ? (
