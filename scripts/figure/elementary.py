@@ -2073,6 +2073,43 @@ def _nl_arc(xa: float, xb: float, y: float, sign: int, h: float) -> str:
     return path + head
 
 
+def _nl_line_scale(line, path, lo, hi, tick, major, numbers) -> dict:
+    """한 줄의 범위 · 눈금. 기본은 전체 축척 그대로. 줄의 min · max 는 전체 축척 안에서 그 구간만
+    긋는다(같은 거리 = 같은 길이 — 초6 1-4-4) · fit:true 면 그 구간을 폭 전체에 펴서 줄마다 다른 범위를
+    둔다(400~500 과 30~40 — 초4 1-3-3). tick · major · numbers 는 그 줄만."""
+    l_lo = _nl_num(line.get("min", lo), f"{path}.min")
+    l_hi = _nl_num(line.get("max", hi), f"{path}.max")
+    fit = line.get("fit", False)
+    if l_hi <= l_lo:
+        raise ValueError(f"{path}.max 는 {path}.min 보다 커야 합니다")
+    if not fit and (l_lo < lo - 1e-9 or l_hi > hi + 1e-9):
+        raise ValueError(f"{path} 의 min · max 는 전체 수직선({lo:g}~{hi:g}) 안이어야 합니다 — 따로 펴려면 fit:true")
+    l_tick = _nl_num(line.get("tick", tick), f"{path}.tick")
+    l_major = _nl_num(line.get("major", major), f"{path}.major")
+    if l_tick <= 0 or l_major <= 0 or (l_hi - l_lo) / l_tick > 100:
+        raise ValueError(f"{path}.tick · major 는 양수이고 눈금은 100개 이하여야 합니다")
+
+    def inside(v: float, spot: str) -> float:
+        if not l_lo - 1e-9 <= v <= l_hi + 1e-9:
+            raise ValueError(f"{spot}={v:g} 가 수직선({l_lo:g}~{l_hi:g}) 밖입니다")
+        return v
+
+    l_numbers = numbers
+    if "numbers" in line:
+        raw = line["numbers"]
+        if not isinstance(raw, list) or len(raw) > 40:
+            raise ValueError(f"{path}.numbers 는 적을 눈금 값 0~40개 배열이어야 합니다")
+        l_numbers = [inside(_nl_num(v, f"{path}.numbers[{i}]"), f"{path}.numbers[{i}]") for i, v in enumerate(raw)]
+
+    def xp_factory(left, right, xp_global):
+        if not fit:
+            return xp_global
+        return lambda v: left + (v - l_lo) * (right - left) / (l_hi - l_lo)
+
+    return {"lo": l_lo, "hi": l_hi, "tick": l_tick, "major": l_major, "numbers": l_numbers,
+            "inside": inside, "xp_factory": xp_factory}
+
+
 def _number_line_rows(spec: Mapping[str, Any]) -> str:
     lo = _nl_num(spec.get("min", 0), "min")
     hi = _nl_num(spec["max"], "max")
@@ -2115,11 +2152,41 @@ def _number_line_rows(spec: Mapping[str, Any]) -> str:
     rows = []
     for r, line in enumerate(lines):
         path = f"lines[{r}]"
-        _tape_object(line, path, set(), {"label", "arrows", "braces", "points", "endDots"})
-        if not isinstance(line.get("endDots", True), bool):
-            raise ValueError(f"{path}.endDots 는 true 또는 false 여야 합니다")
-        points = [inside(_nl_num(v, f"{path}.points[{i}]"), f"{path}.points[{i}]")
-                  for i, v in enumerate(_tape_list(line.get("points", []), f"{path}.points", 0, 40))]
+        _tape_object(line, path, set(), {"label", "arrows", "braces", "points", "endDots", "min", "max",
+                                         "tick", "major", "numbers", "fit", "tickLabels", "bold", "axisArrow"})
+        for key in ("endDots", "fit", "axisArrow"):
+            if not isinstance(line.get(key, key == "endDots"), bool):
+                raise ValueError(f"{path}.{key} 는 true 또는 false 여야 합니다")
+        own = _nl_line_scale(line, path, lo, hi, tick, major, numbers)
+        inside = own["inside"]
+        points = []
+        for i, v in enumerate(_tape_list(line.get("points", []), f"{path}.points", 0, 40)):
+            spot = f"{path}.points[{i}]"
+            if isinstance(v, Mapping):
+                _tape_object(v, spot, {"at"}, {"label"})
+                if "label" in v and not _vessel_label(v["label"]):
+                    raise ValueError(f"{spot}.label 에 라벨 문자열을 넣으십시오")
+                points.append((inside(_nl_num(v["at"], f"{spot}.at"), f"{spot}.at"), v.get("label")))
+            else:
+                points.append((inside(_nl_num(v, spot), spot), None))
+        tick_labels = []
+        for i, item in enumerate(_tape_list(line.get("tickLabels", []), f"{path}.tickLabels", 0, 40)):
+            spot = f"{path}.tickLabels[{i}]"
+            _tape_object(item, spot, {"at"}, {"label", "blank"})
+            if ("label" in item) == bool(item.get("blank")) or ("blank" in item and item["blank"] is not True):
+                raise ValueError(f"{spot} 에는 label 과 blank:true 가운데 하나만 넣으십시오")
+            if "label" in item and not _vessel_label(item["label"]):
+                raise ValueError(f"{spot}.label 에 라벨 문자열을 넣으십시오")
+            tick_labels.append((inside(_nl_num(item["at"], f"{spot}.at"), f"{spot}.at"), item.get("label")))
+        bold = []
+        for i, seg in enumerate(_tape_list(line.get("bold", []), f"{path}.bold", 0, 4)):
+            spot = f"{path}.bold[{i}]"
+            _tape_object(seg, spot, {"from", "to"}, set())
+            a = inside(_nl_num(seg["from"], f"{spot}.from"), f"{spot}.from")
+            b = inside(_nl_num(seg["to"], f"{spot}.to"), f"{spot}.to")
+            if a >= b:
+                raise ValueError(f"{spot} 의 from 을 to 보다 작게 쓰십시오")
+            bold.append((a, b))
         if "label" in line:
             _validate_tape_label(line["label"], f"{path}.label")
         arrows = []
@@ -2145,7 +2212,9 @@ def _number_line_rows(spec: Mapping[str, Any]) -> str:
             if "label" in brace:
                 _validate_tape_label(brace["label"], f"{spot}.label")
             braces.append((a, b, brace.get("label")))
-        rows.append((line.get("label"), arrows, braces, points, line.get("endDots", True)))
+        own.update(points=points, tick_labels=tick_labels, bold=bold, end_dots=line.get("endDots", True),
+                   axis_arrow=line.get("axisArrow", False))
+        rows.append((line.get("label"), arrows, braces, own))
 
     fs, pad, arc_h = 13.0, 10.0, 12.0
     def box(label: Any) -> tuple[float, float, list]:
@@ -2157,14 +2226,18 @@ def _number_line_rows(spec: Mapping[str, Any]) -> str:
     gutter = max([box(row[0])[0] for row in rows if row[0]] or [0])
     left = pad + (gutter + 12 if gutter else 0) + 6
     right = width - pad - 6 - (_label_w_max(unit, fs) + 10 if unit else 0)
+    # 줄 끝 눈금의 글 라벨(«400 km»)은 가운데 정렬이라 반이 오른쪽으로 나간다 — 그만큼 들인다.
+    end_half = max([_label_w_max(lab, fs) / 2 - 6 for row in rows for v, lab in row[3]["tick_labels"]
+                    if lab and abs(v - row[3]["hi"]) < 1e-9 and not row[3].get("fit")] + [0])
+    right -= end_half
     scale = (right - left) / (hi - lo)
 
-    def xp(v: float) -> float:
+    def xp_global(v: float) -> float:
         return left + (v - lo) * scale
 
     # 줄마다 위(활 · 활 라벨 · 괄호)와 아래(눈금 수 · 아래 활)의 높이를 잰다.
     plans, y = [], pad
-    for label, arrows, braces, points, end_dots in rows:
+    for label, arrows, braces, own in rows:
         above_arcs = [a for a in arrows if a[2] == "above"]
         below_arcs = [a for a in arrows if a[2] == "below"]
         lab_up = max([box(a[3])[1] for a in above_arcs] or [0])
@@ -2179,23 +2252,45 @@ def _number_line_rows(spec: Mapping[str, Any]) -> str:
         if below_arcs:
             lab_down = max([box(a[3])[1] for a in below_arcs] or [0])
             down = max(down, 3 + arc_h + (4 + lab_down if lab_down else 0) + 2)
+        if any(lab for _, lab in own["points"]):
+            up = max(up, 8 + fs + 6)
+            arc_top = max(arc_top, 8 + fs + 4) if not above_arcs else arc_top
         y += up
-        plans.append((y, arc_top, label, above_arcs, below_arcs, braces, points, end_dots))
+        plans.append((y, arc_top, label, above_arcs, below_arcs, braces, own))
         y += down + 14
     height = y - 14 + pad
 
     parts: list[str] = []
-    for axis_y, arc_top, label, above_arcs, below_arcs, braces, points, end_dots in plans:
-        parts.append(_seg((xp(lo), axis_y), (xp(hi), axis_y), sw=1.3))
-        count = int(round((hi - lo) / tick))
+    for axis_y, arc_top, label, above_arcs, below_arcs, braces, own in plans:
+        line_lo, line_hi, line_tick, line_major = own["lo"], own["hi"], own["tick"], own["major"]
+        xp = own["xp_factory"](left, right, xp_global)
+        end_dots, points = own["end_dots"], own["points"]
+        parts.append(_seg((xp(line_lo), axis_y), (xp(line_hi), axis_y), sw=1.3))
+        if own["axis_arrow"]:
+            tip = xp(line_hi) + 7
+            parts.append(f'<polygon points="{_n(tip)},{_n(axis_y)} {_n(tip - 7)},{_n(axis_y - 3.6)} '
+                         f'{_n(tip - 7)},{_n(axis_y + 3.6)}" fill="{INK}"/>')
+        for a, b in own["bold"]:
+            parts.append(_seg((xp(a), axis_y), (xp(b), axis_y), sw=3.4))
+        count = int(round((line_hi - line_lo) / line_tick))
         for k in range(count + 1):
-            v = lo + k * tick
-            long = abs(v / major - round(v / major)) < 1e-6  # 긴 눈금은 0 부터의 배수(10, 20, …)
+            v = line_lo + k * line_tick
+            long = abs(v / line_major - round(v / line_major)) < 1e-6  # 긴 눈금은 0 부터의 배수(10, 20, …)
             t = 6.0 if long else 3.5
             parts.append(_seg((xp(v), axis_y - t), (xp(v), axis_y + t), sw=1.1 if long else 0.8))
-        shown = numbers if numbers is not None else [lo + k * step for k in range(int((hi - lo) / step + 1e-9) + 1)]
+        line_numbers = own["numbers"]
+        shown = line_numbers if line_numbers is not None else [
+            line_lo + k * step for k in range(int((line_hi - line_lo) / step + 1e-9) + 1)]
+        labelled = {v for v, _ in own["tick_labels"]}
         for v in shown:
+            if v in labelled:
+                continue
             parts.append(_text(xp(v), axis_y + 8 + fs * 0.85, _fmt_tick(v), size=fs, weight="400", baseline="alphabetic"))
+        for v, lab in own["tick_labels"]:
+            if lab is None:
+                parts.append(_rect(xp(v) - 7, axis_y + 9, 14, 16, rx=1.5, sw=1.0))
+            else:
+                parts.append(_text(xp(v), axis_y + 8 + fs * 0.85, lab, size=fs, weight="400", baseline="alphabetic"))
         if label:
             block = box(label)
             parts.extend(_tape_text_block(pad + gutter / 2, axis_y - block[1] / 2, block, fs))
@@ -2213,11 +2308,19 @@ def _number_line_rows(spec: Mapping[str, Any]) -> str:
                 parts.extend(_tape_text_block(cx, top, block, fs))
         for v in sorted(dots):
             parts.append(f'<circle cx="{_n(xp(v))}" cy="{_n(axis_y)}" r="2.6" fill="{INK}" stroke="none"/>')
-        for v in points:
+        for v, lab in points:
             # 칠한 큰 점 — 옅은 채움은 칠판에서 비쳐 눈금이 점을 가로질렀다.
             parts.append(f'<circle cx="{_n(xp(v))}" cy="{_n(axis_y)}" r="4.2" fill="{INK}" stroke="none"/>')
+            if lab:
+                # 위 활이 이 점에서 떠나면 라벨은 점 왼쪽 위로 비킨다(활과 겹치지 않게).
+                starts_arc = any(abs(a - v) < 1e-9 or abs(b - v) < 1e-9 for a, b, _, _ in above_arcs)
+                if starts_arc:
+                    parts.append(_text(xp(v) - 5, axis_y - 9, lab, size=fs, weight="400", anchor="end",
+                                       baseline="alphabetic"))
+                else:
+                    parts.append(_text(xp(v), axis_y - 10, lab, size=fs, weight="400", baseline="alphabetic"))
         if unit:
-            parts.append(_text(xp(hi) + 10, axis_y + 8 + fs * 0.85, unit, size=fs, weight="400",
+            parts.append(_text(xp(line_hi) + 10, axis_y + 8 + fs * 0.85, unit, size=fs, weight="400",
                                anchor="start", baseline="alphabetic"))
         for a, b, lab in braces:
             edge = axis_y - arc_top - 2
