@@ -42,4 +42,19 @@ describe("withLabelMetrics — 표 왼쪽 라벨 · 열 묶음 라벨", () => {
     if (!result.ok) throw new Error(result.error);
     expect(result.svg).toContain("<svg");
   });
+
+  it("글과 수식 조각으로 쓴 columnBraces 라벨도 잰다(초3 1-5-2 f3 «km 부분»)", () => {
+    // 2026-12-09: 문자열만 모아서 [["$\\mathrm{km}$", "부분"]] 은 안 쟀다 — 엔진이 TeX 글자 그대로
+    // 재어(약 104단위) 조각이 괄호 밖으로 흩어졌다.
+    const measured = withLabelMetrics({
+      ...spec,
+      rowStartLabels: undefined,
+      columnBraces: [
+        { from: 1, to: 2, side: "above", label: [["$\\mathrm{km}$", "부분"]] },
+      ],
+    }) as { label_metrics?: Record<string, number[]> };
+    expect(Object.keys(measured.label_metrics ?? {})).toContain(
+      "$\\mathrm{km}$",
+    );
+  });
 });
