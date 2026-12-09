@@ -1,0 +1,4017 @@
+[
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "width": 340,
+   "rows": [
+    {
+     "label": "$\\frac{5}{6}$",
+     "cells": [
+      {
+       "length": 3,
+       "shade": "light"
+      },
+      {
+       "length": 3,
+       "shade": "light"
+      },
+      {
+       "length": 3,
+       "shade": "light"
+      },
+      {
+       "length": 3,
+       "shade": "light"
+      },
+      {
+       "length": 3,
+       "shade": "light"
+      },
+      {
+       "length": 3
+      }
+     ]
+    },
+    {
+     "label": "$\\frac{4}{9}$",
+     "cells": [
+      {
+       "length": 2,
+       "shade": "light"
+      },
+      {
+       "length": 2,
+       "shade": "light"
+      },
+      {
+       "length": 2,
+       "shade": "light"
+      },
+      {
+       "length": 2,
+       "shade": "light"
+      },
+      {
+       "length": 2
+      },
+      {
+       "length": 2
+      },
+      {
+       "length": 2
+      },
+      {
+       "length": 2
+      },
+      {
+       "length": 2
+      }
+     ]
+    }
+   ]
+  },
+  "f7cf58182020de993f4167df2c2473314d46db04ec380a6208be7c5ada6850f7"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "width": 340,
+   "rows": [
+    {
+     "label": "$\\frac{4}{7}$",
+     "cells": [
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      }
+     ]
+    },
+    {
+     "label": "$\\frac{6}{7}$",
+     "cells": [
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1
+      }
+     ]
+    }
+   ]
+  },
+  "18365517657fd72dba2ac4e5d5e3878b708a61e2dbc039606baa131e1361fd2c"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "width": 340,
+   "rows": [
+    {
+     "label": "$\\frac{4}{7}$",
+     "cells": [
+      {
+       "length": 9,
+       "shade": "light"
+      },
+      {
+       "length": 9,
+       "shade": "light"
+      },
+      {
+       "length": 9,
+       "shade": "light"
+      },
+      {
+       "length": 9,
+       "shade": "light"
+      },
+      {
+       "length": 9
+      },
+      {
+       "length": 9
+      },
+      {
+       "length": 9
+      }
+     ]
+    },
+    {
+     "label": "$\\frac{4}{9}$",
+     "cells": [
+      {
+       "length": 7,
+       "shade": "light"
+      },
+      {
+       "length": 7,
+       "shade": "light"
+      },
+      {
+       "length": 7,
+       "shade": "light"
+      },
+      {
+       "length": 7,
+       "shade": "light"
+      },
+      {
+       "length": 7
+      },
+      {
+       "length": 7
+      },
+      {
+       "length": 7
+      },
+      {
+       "length": 7
+      },
+      {
+       "length": 7
+      }
+     ]
+    }
+   ]
+  },
+  "fb74a0ec5c61f46cb17fcff1b71ac462c29d3d31dd648c8d626f40d79dfba992"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "width": 480,
+   "cellHeight": 26,
+   "rows": [
+    {
+     "label": "$1.7$",
+     "cells": [
+      {
+       "length": 10,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      }
+     ]
+    },
+    {
+     "label": "$1.7$",
+     "cells": [
+      {
+       "length": 10,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      }
+     ]
+    },
+    {
+     "label": "$1.7$",
+     "cells": [
+      {
+       "length": 10,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      }
+     ]
+    },
+    {
+     "label": "$1.7$",
+     "cells": [
+      {
+       "length": 10,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      }
+     ]
+    }
+   ],
+   "notes": [
+    {
+     "row": 0,
+     "side": "above",
+     "from": 0,
+     "to": 10,
+     "label": "$1$"
+    }
+   ],
+   "braces": [
+    {
+     "row": 0,
+     "side": "above",
+     "from": 10,
+     "to": 17,
+     "label": "$0.7$"
+    }
+   ]
+  },
+  "d5230f4faea6de6c6c48976b141f2b6cce90e80f50d0149e80b9e7677b1d6f21"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "dotGrid",
+   "rows": 5,
+   "cols": 4,
+   "ringRows": true,
+   "caption": "4개씩",
+   "beside": {
+    "rows": 2,
+    "cols": 7,
+    "ringRows": true,
+    "loose": 6,
+    "caption": "7개씩"
+   }
+  },
+  "112a1eff13ed522855f8ae83e9fd8acc0fd1a8c9575bb379a6c33a945314a8d2"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "width": 480,
+   "cellHeight": 26,
+   "rows": [
+    {
+     "cells": [
+      {
+       "length": 4,
+       "shade": "medium"
+      },
+      {
+       "length": 4,
+       "shade": "medium"
+      },
+      {
+       "length": 4,
+       "shade": "medium"
+      },
+      {
+       "length": 4
+      },
+      {
+       "length": 4
+      },
+      {
+       "length": 4
+      },
+      {
+       "length": 4
+      },
+      {
+       "length": 4
+      },
+      {
+       "length": 4
+      },
+      {
+       "length": 4
+      }
+     ]
+    }
+   ],
+   "braces": [
+    {
+     "row": 0,
+     "side": "above",
+     "from": 0,
+     "to": 40,
+     "label": "$40$"
+    }
+   ]
+  },
+  "4c9286a3704fefc2f23adee43c6e261712c7276f9bca25d8cfbdd0476fae4416"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "width": 480,
+   "cellHeight": 26,
+   "rows": [
+    {
+     "cells": [
+      {
+       "length": 4,
+       "shade": "medium"
+      },
+      {
+       "length": 4,
+       "shade": "medium"
+      },
+      {
+       "length": 4,
+       "shade": "medium"
+      },
+      {
+       "length": 4
+      },
+      {
+       "length": 4
+      },
+      {
+       "length": 4
+      },
+      {
+       "length": 4
+      },
+      {
+       "length": 4
+      },
+      {
+       "length": 4
+      },
+      {
+       "length": 4
+      }
+     ]
+    },
+    {
+     "cells": [
+      {
+       "length": 5,
+       "shade": "medium"
+      },
+      {
+       "length": 5,
+       "shade": "medium"
+      },
+      {
+       "length": 5,
+       "shade": "medium"
+      },
+      {
+       "length": 5
+      },
+      {
+       "length": 5
+      },
+      {
+       "length": 5
+      },
+      {
+       "length": 5
+      },
+      {
+       "length": 5
+      },
+      {
+       "length": 5
+      },
+      {
+       "length": 5
+      }
+     ]
+    }
+   ],
+   "braces": [
+    {
+     "row": 0,
+     "side": "above",
+     "from": 0,
+     "to": 40,
+     "label": "$40$"
+    },
+    {
+     "row": 1,
+     "side": "above",
+     "from": 0,
+     "to": 50,
+     "label": "$50$"
+    }
+   ]
+  },
+  "ebc18df5197718b259ccaa8deb8eee2104b6309f33d209fe194c118ec865555a"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "width": 480,
+   "cellHeight": 26,
+   "rows": [
+    {
+     "cells": [
+      {
+       "length": 10,
+       "shade": "medium"
+      },
+      {
+       "length": 10,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      }
+     ]
+    }
+   ],
+   "braces": [
+    {
+     "row": 0,
+     "side": "above",
+     "from": 0,
+     "to": 10,
+     "label": "$13$"
+    },
+    {
+     "row": 0,
+     "side": "above",
+     "from": 10,
+     "to": 20,
+     "label": "$13$"
+    },
+    {
+     "row": 0,
+     "side": "above",
+     "from": 20,
+     "to": 30,
+     "label": "$13$"
+    }
+   ]
+  },
+  "34c1e6a9e3db85ab888712a24509288889a49d75a87d687918378c0720a718c0"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "rows": [
+    {
+     "label": "$80\\div5\\times2$",
+     "cells": [
+      {
+       "length": 16,
+       "shade": "medium"
+      },
+      {
+       "length": 16,
+       "shade": "medium"
+      },
+      {
+       "length": 16
+      },
+      {
+       "length": 16
+      },
+      {
+       "length": 16
+      }
+     ]
+    },
+    {
+     "label": "$80\\div(5\\times2)$",
+     "cells": [
+      {
+       "length": 16,
+       "divide": 2
+      },
+      {
+       "length": 16,
+       "divide": 2
+      },
+      {
+       "length": 16,
+       "divide": 2
+      },
+      {
+       "length": 16,
+       "divide": 2
+      },
+      {
+       "length": 16,
+       "divide": 2
+      }
+     ],
+     "shades": [
+      {
+       "from": 0,
+       "to": 8,
+       "shade": "medium"
+      }
+     ]
+    }
+   ],
+   "braces": [
+    {
+     "row": 0,
+     "side": "above",
+     "from": 0,
+     "to": 80,
+     "label": [
+      [
+       "$80$",
+       "cm"
+      ]
+     ]
+    },
+    {
+     "row": 1,
+     "side": "above",
+     "from": 0,
+     "to": 80,
+     "label": [
+      [
+       "$80$",
+       "cm"
+      ]
+     ]
+    }
+   ]
+  },
+  "16e59558ed5eba380641a04051fcf9f02aea0b88ac1db43aca4044b00dde490d"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "dotGrid",
+   "rows": 4,
+   "cols": 8,
+   "top": "8개",
+   "left": "4줄"
+  },
+  "082b8da9d2450daafd0fe5f4370172ad1d35888c1058fb058afa6d7a71928729"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "dotGrid",
+   "rows": 7,
+   "cols": 7,
+   "top": "7개",
+   "left": "7줄"
+  },
+  "164ca2e3d9138c0e50f1e8df4372ffab78221f7d8b972f5f3a2f1f50d6a86082"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "width": 480,
+   "cellHeight": 26,
+   "rows": [
+    {
+     "label": "$0.9$",
+     "cells": [
+      {
+       "length": 1,
+       "shade": "medium",
+       "below": "$0.1$"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1
+      }
+     ]
+    },
+    {
+     "label": "$0.9$",
+     "cells": [
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1
+      }
+     ]
+    },
+    {
+     "label": "$0.9$",
+     "cells": [
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1
+      }
+     ]
+    }
+   ],
+   "notes": [
+    {
+     "row": 0,
+     "side": "above",
+     "from": 10,
+     "to": 10,
+     "label": "$1$"
+    }
+   ]
+  },
+  "7bf258ab3aa64fb191822c3effb3f5ea6324f165adabe9cceb3aa9af5ec9ecea"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "width": 340,
+   "rows": [
+    {
+     "label": "$\\frac{2}{7}$",
+     "cells": [
+      {
+       "length": 2,
+       "shade": "light"
+      },
+      {
+       "length": 2,
+       "shade": "light"
+      },
+      {
+       "length": 2
+      },
+      {
+       "length": 2
+      },
+      {
+       "length": 2
+      },
+      {
+       "length": 2
+      },
+      {
+       "length": 2
+      }
+     ]
+    },
+    {
+     "cells": [
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      }
+     ]
+    }
+   ]
+  },
+  "8d2db6ead57bb08d39a62b08fc871ebd2df8f036d55506895750511d13fa2dfd"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "width": 340,
+   "rows": [
+    {
+     "label": "$\\frac{6}{14}$",
+     "cells": [
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      }
+     ]
+    }
+   ],
+   "braces": [
+    {
+     "row": 0,
+     "side": "below",
+     "from": 0,
+     "to": 2
+    },
+    {
+     "row": 0,
+     "side": "below",
+     "from": 2,
+     "to": 4
+    },
+    {
+     "row": 0,
+     "side": "below",
+     "from": 4,
+     "to": 6
+    },
+    {
+     "row": 0,
+     "side": "below",
+     "from": 6,
+     "to": 8
+    },
+    {
+     "row": 0,
+     "side": "below",
+     "from": 8,
+     "to": 10
+    },
+    {
+     "row": 0,
+     "side": "below",
+     "from": 10,
+     "to": 12
+    },
+    {
+     "row": 0,
+     "side": "below",
+     "from": 12,
+     "to": 14
+    }
+   ]
+  },
+  "a0b3530fe5209a57ceacb474df3abbbe0450ff1d0b889225f8de61a835f01856"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "width": 480,
+   "rows": [
+    {
+     "label": "$4\\frac{5}{6}$",
+     "cells": [
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light",
+       "gap": 9
+      },
+      {
+       "length": 1,
+       "shade": "light",
+       "gap": 9
+      },
+      {
+       "length": 1,
+       "shade": "light",
+       "gap": 9
+      },
+      {
+       "length": 0.16666666666666666,
+       "shade": "light",
+       "gap": 9
+      },
+      {
+       "length": 0.16666666666666666,
+       "shade": "light"
+      },
+      {
+       "length": 0.16666666666666666,
+       "shade": "light"
+      },
+      {
+       "length": 0.16666666666666666,
+       "shade": "light"
+      },
+      {
+       "length": 0.16666666666666666,
+       "shade": "light"
+      },
+      {
+       "length": 0.16666666666666666
+      }
+     ]
+    },
+    {
+     "label": "$2\\frac{4}{9}$",
+     "cells": [
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light",
+       "gap": 9
+      },
+      {
+       "length": 2,
+       "gap": 9,
+       "outline": false
+      },
+      {
+       "length": 0.1111111111111111,
+       "shade": "light",
+       "gap": 18
+      },
+      {
+       "length": 0.1111111111111111,
+       "shade": "light"
+      },
+      {
+       "length": 0.1111111111111111,
+       "shade": "light"
+      },
+      {
+       "length": 0.1111111111111111,
+       "shade": "light"
+      },
+      {
+       "length": 0.1111111111111111
+      },
+      {
+       "length": 0.1111111111111111
+      },
+      {
+       "length": 0.1111111111111111
+      },
+      {
+       "length": 0.1111111111111111
+      },
+      {
+       "length": 0.1111111111111111
+      }
+     ]
+    }
+   ]
+  },
+  "f22530f263f93c4d53b7ae72d97994f6841e8c8c99336e07fd2655e8e0436678"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "width": 340,
+   "rows": [
+    {
+     "cells": [
+      {
+       "length": 14,
+       "above": [
+        [
+         "$14$",
+         "개"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "cells": [
+      {
+       "length": 8,
+       "shade": "medium"
+      },
+      {
+       "length": 8
+      },
+      {
+       "length": 8
+      },
+      {
+       "length": 8
+      },
+      {
+       "length": 8
+      }
+     ]
+    }
+   ],
+   "braces": [
+    {
+     "row": 1,
+     "side": "above",
+     "from": 0,
+     "to": 40,
+     "label": [
+      [
+       "$40$",
+       "개"
+      ]
+     ]
+    }
+   ]
+  },
+  "260bffce667e76033b113b136c285ee758f947d3aa82d67019438dfdba253038"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "width": 480,
+   "rows": [
+    {
+     "label": "$2\\frac{1}{4}$",
+     "cells": [
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light",
+       "gap": 9
+      },
+      {
+       "length": 0.25,
+       "shade": "light",
+       "gap": 9
+      },
+      {
+       "length": 0.25
+      },
+      {
+       "length": 0.25
+      },
+      {
+       "length": 0.25
+      }
+     ]
+    },
+    {
+     "label": "$1\\frac{3}{8}$",
+     "cells": [
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "gap": 9,
+       "outline": false
+      },
+      {
+       "length": 0.125,
+       "shade": "light",
+       "gap": 9
+      },
+      {
+       "length": 0.125,
+       "shade": "light"
+      },
+      {
+       "length": 0.125,
+       "shade": "light"
+      },
+      {
+       "length": 0.125
+      },
+      {
+       "length": 0.125
+      },
+      {
+       "length": 0.125
+      },
+      {
+       "length": 0.125
+      },
+      {
+       "length": 0.125
+      }
+     ]
+    }
+   ]
+  },
+  "3540552a16c7c68b16f577bc5dd35f524c0301adeb3d7973c9b3066768a11b75"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "width": 340,
+   "rows": [
+    {
+     "cells": [
+      {
+       "length": 7,
+       "shade": "medium"
+      },
+      {
+       "length": 7,
+       "shade": "medium"
+      },
+      {
+       "length": 7,
+       "shade": "medium"
+      },
+      {
+       "length": 7,
+       "shade": "medium"
+      },
+      {
+       "length": 7,
+       "shade": "medium"
+      },
+      {
+       "length": 7
+      }
+     ]
+    }
+   ],
+   "braces": [
+    {
+     "row": 0,
+     "side": "above",
+     "from": 0,
+     "to": 42,
+     "label": "$42$"
+    }
+   ]
+  },
+  "98cc61571ba0faf99a71b36873420b91b2ad9fb3fb38bbe339ea3bf08f16e883"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "width": 480,
+   "rows": [
+    {
+     "label": "(가)",
+     "cells": [
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium",
+       "gap": 14
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium",
+       "gap": 14
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      }
+     ]
+    },
+    {
+     "label": "(나)",
+     "cells": [
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium",
+       "gap": 14
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium",
+       "gap": 14
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium",
+       "gap": 14
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      }
+     ]
+    }
+   ]
+  },
+  "5e4a26d773e46220eb4398402dfbae74d9e628a7ba8ce1499c85ec58bc278c91"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "width": 480,
+   "rows": [
+    {
+     "label": "(가)",
+     "cells": [
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      }
+     ]
+    },
+    {
+     "label": "(나)",
+     "cells": [
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      }
+     ]
+    }
+   ]
+  },
+  "d8b12422df16d6c741ed635c7d40665a7e13125adb309d87779baf9f0be4aaaa"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "width": 340,
+   "rows": [
+    {
+     "label": "(가) 큰 띠",
+     "cells": [
+      {
+       "length": 2,
+       "shade": "medium"
+      },
+      {
+       "length": 2,
+       "shade": "medium"
+      },
+      {
+       "length": 2,
+       "shade": "medium"
+      },
+      {
+       "length": 2,
+       "shade": "medium"
+      },
+      {
+       "length": 2,
+       "shade": "medium"
+      },
+      {
+       "length": 2
+      },
+      {
+       "length": 2
+      },
+      {
+       "length": 2
+      },
+      {
+       "length": 2
+      },
+      {
+       "length": 2
+      },
+      {
+       "length": 2
+      },
+      {
+       "length": 2
+      }
+     ]
+    },
+    {
+     "label": "(나) 작은 띠",
+     "cells": [
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      }
+     ]
+    }
+   ],
+   "guides": [
+    {
+     "at": 10,
+     "fromRow": 0,
+     "toRow": 1
+    },
+    {
+     "at": 9,
+     "fromRow": 0,
+     "toRow": 1
+    }
+   ]
+  },
+  "52f62cb7553c89d42db92dc9484b3ed7dd01f672db01813858a7f7abc9e0e1e1"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "width": 340,
+   "rows": [
+    {
+     "label": "(가)",
+     "cells": [
+      {
+       "length": 3,
+       "shade": "medium"
+      },
+      {
+       "length": 3,
+       "shade": "medium"
+      },
+      {
+       "length": 3,
+       "shade": "medium"
+      }
+     ]
+    },
+    {
+     "label": "(나)",
+     "cells": [
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      }
+     ]
+    }
+   ],
+   "cellHeight": 40
+  },
+  "8f2cc03a121ecc406c3244365da0342f89384139d5d9221367149003f476b72b"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "width": 340,
+   "rows": [
+    {
+     "cells": [
+      {
+       "length": 9,
+       "shade": "medium"
+      },
+      {
+       "length": 3
+      },
+      {
+       "length": 5
+      },
+      {
+       "length": 7
+      },
+      {
+       "length": 8
+      }
+     ]
+    }
+   ],
+   "cellHeight": 72
+  },
+  "4376a5961eb60d7b79e7ff9b60371144f27094dc4e4d3034eb28202d258790f4"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "width": 480,
+   "rows": [
+    {
+     "label": "(가)",
+     "cells": [
+      {
+       "length": 28,
+       "shade": "medium"
+      },
+      {
+       "length": 28
+      },
+      {
+       "length": 28
+      },
+      {
+       "length": 28
+      },
+      {
+       "length": 28
+      },
+      {
+       "length": 28
+      },
+      {
+       "length": 28
+      },
+      {
+       "length": 28
+      },
+      {
+       "length": 28
+      }
+     ]
+    },
+    {
+     "label": "(나)",
+     "cells": [
+      {
+       "length": 18,
+       "shade": "medium"
+      },
+      {
+       "length": 18
+      },
+      {
+       "length": 18
+      },
+      {
+       "length": 18
+      },
+      {
+       "length": 18
+      },
+      {
+       "length": 18
+      },
+      {
+       "length": 18
+      },
+      {
+       "length": 18
+      },
+      {
+       "length": 18
+      },
+      {
+       "length": 18
+      },
+      {
+       "length": 18
+      },
+      {
+       "length": 18
+      },
+      {
+       "length": 18
+      },
+      {
+       "length": 18
+      }
+     ]
+    },
+    {
+     "label": "(다)",
+     "cells": [
+      {
+       "length": 14,
+       "shade": "medium"
+      },
+      {
+       "length": 14
+      },
+      {
+       "length": 14
+      },
+      {
+       "length": 14
+      },
+      {
+       "length": 14
+      },
+      {
+       "length": 14
+      },
+      {
+       "length": 14
+      },
+      {
+       "length": 14
+      },
+      {
+       "length": 14
+      },
+      {
+       "length": 14
+      },
+      {
+       "length": 14
+      },
+      {
+       "length": 14
+      },
+      {
+       "length": 14
+      },
+      {
+       "length": 14
+      },
+      {
+       "length": 14
+      },
+      {
+       "length": 14
+      },
+      {
+       "length": 14
+      },
+      {
+       "length": 14
+      }
+     ]
+    }
+   ]
+  },
+  "896d70acf668c89d9ff1cb5c86a312d34765c31035317aef8e9c60f987320374"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "width": 480,
+   "rows": [
+    {
+     "cells": [
+      {
+       "length": 60,
+       "label": [
+        [
+         "$60$",
+         "초"
+        ]
+       ],
+       "shade": "medium"
+      },
+      {
+       "length": 60,
+       "label": [
+        [
+         "$60$",
+         "초"
+        ]
+       ],
+       "shade": "medium"
+      },
+      {
+       "length": 50
+      }
+     ]
+    }
+   ],
+   "braces": [
+    {
+     "row": 0,
+     "side": "above",
+     "from": 0,
+     "to": 170,
+     "label": [
+      [
+       "$170$",
+       "초"
+      ]
+     ]
+    }
+   ]
+  },
+  "9615c95a8965896a5b22c462ff8b2cb1c7f6371c671cc7a3833e3a6235799d08"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "width": 340,
+   "rows": [
+    {
+     "label": "$1$",
+     "cells": [
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      }
+     ]
+    }
+   ],
+   "notes": [
+    {
+     "row": 0,
+     "side": "above",
+     "from": 0,
+     "to": 6,
+     "label": "$0.6$"
+    },
+    {
+     "row": 0,
+     "side": "above",
+     "from": 6,
+     "to": 8,
+     "label": "$0.2$"
+    }
+   ]
+  },
+  "e9fb8cf4d17e755c4000542a1da253957a037064a47226355ff749d18f4fcc45"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "width": 480,
+   "rows": [
+    {
+     "cells": [
+      {
+       "length": 1,
+       "shade": "light",
+       "below": "$\\frac{1}{5}$"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1
+      }
+     ]
+    }
+   ],
+   "braces": [
+    {
+     "row": 0,
+     "side": "below",
+     "from": 1,
+     "to": 4,
+     "label": "$\\frac{3}{5}$"
+    }
+   ]
+  },
+  "2954116f2e8983c91f556583db28fffb4b086d3da04157c69fbb474839d7b346"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "width": 340,
+   "rows": [
+    {
+     "cells": [
+      {
+       "length": 38,
+       "label": "$38$"
+      },
+      {
+       "length": 27,
+       "label": "$27$"
+      }
+     ]
+    },
+    {
+     "cells": [
+      {
+       "length": 40,
+       "label": "$40$"
+      },
+      {
+       "length": 25,
+       "label": "$\\square$"
+      }
+     ]
+    }
+   ]
+  },
+  "f6eedf703339d1862336c3c45d6cc5b3228ec8445d96745c9dcb7f77db1e4aa2"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "width": 480,
+   "rows": [
+    {
+     "label": "$3\\frac{1}{6}$",
+     "cells": [
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "gap": 9,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "gap": 9,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "gap": 9,
+       "shade": "medium"
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      }
+     ]
+    },
+    {
+     "label": "$1\\frac{4}{6}$",
+     "cells": [
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "gap": 9,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      }
+     ]
+    }
+   ]
+  },
+  "5621b861ede55fe5e9433350ae1beb5e703d4eeeeed7fec31690e90bac451164"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "width": 480,
+   "rows": [
+    {
+     "label": "$1\\frac{3}{5}$",
+     "cells": [
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "gap": 9,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      }
+     ]
+    },
+    {
+     "label": "$2\\frac{4}{5}$",
+     "cells": [
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "gap": 9,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "gap": 9,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1,
+       "shade": "light"
+      },
+      {
+       "length": 1
+      }
+     ]
+    }
+   ]
+  },
+  "dcb7617f28e55bc2c81dfd984c257fcde2a85a9e21184b04b0d2811631036afc"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "width": 480,
+   "rows": [
+    {
+     "cells": [
+      {
+       "length": 7,
+       "divide": 7,
+       "shade": "light",
+       "below": "언니"
+      },
+      {
+       "length": 8,
+       "divide": 8,
+       "below": "동생"
+      }
+     ]
+    }
+   ],
+   "braces": [
+    {
+     "row": 0,
+     "side": "above",
+     "from": 0,
+     "to": 15,
+     "label": [
+      [
+       "리본",
+       "$75\\,\\mathrm{cm}$"
+      ]
+     ]
+    }
+   ]
+  },
+  "632fe5b92b869f26ec7b1318293aa6a79d0130df08a1092df49bc9bc7bed68f7"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "width": 480,
+   "rows": [
+    {
+     "label": "$\\frac{3}{4}$",
+     "cells": [
+      {
+       "length": 3,
+       "divide": 3,
+       "shade": "light"
+      },
+      {
+       "length": 3,
+       "divide": 3,
+       "shade": "light"
+      },
+      {
+       "length": 3,
+       "divide": 3,
+       "shade": "light"
+      },
+      {
+       "length": 3,
+       "divide": 3
+      }
+     ]
+    },
+    {
+     "label": "$\\frac{5}{6}$",
+     "cells": [
+      {
+       "length": 2,
+       "divide": 2,
+       "shade": "medium"
+      },
+      {
+       "length": 2,
+       "divide": 2,
+       "shade": "medium"
+      },
+      {
+       "length": 2,
+       "divide": 2,
+       "shade": "medium"
+      },
+      {
+       "length": 2,
+       "divide": 2,
+       "shade": "medium"
+      },
+      {
+       "length": 2,
+       "divide": 2,
+       "shade": "medium"
+      },
+      {
+       "length": 2,
+       "divide": 2
+      }
+     ]
+    }
+   ],
+   "notes": [
+    {
+     "row": 0,
+     "side": "above",
+     "from": 12,
+     "to": 12,
+     "label": "$1$"
+    }
+   ]
+  },
+  "1ee1cf9920c3b541da13082678c41436259df57f977a9d5472153d73197b9ac8"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "width": 480,
+   "cellHeight": 34,
+   "rows": [
+    {
+     "cells": [
+      {
+       "length": 120,
+       "shade": "light",
+       "label": [
+        [
+         "좌석",
+         "$120$",
+         "석"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "cells": [
+      {
+       "length": 150,
+       "shade": "medium",
+       "label": [
+        [
+         "온 사람",
+         "$150$",
+         "명"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "guides": [
+    {
+     "at": 120,
+     "fromRow": 0,
+     "toRow": 1
+    }
+   ]
+  },
+  "3a59f8419a4241ded30fe84db9c552423998cf05a4506c3d1d69534a561ed297"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "width": 340,
+   "rows": [
+    {
+     "cells": [
+      {
+       "length": 1,
+       "shade": "medium",
+       "above": "$\\frac{1}{7}$"
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      }
+     ]
+    },
+    {
+     "cells": [
+      {
+       "length": 1,
+       "shade": "medium",
+       "above": "$\\frac{1}{7}$"
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      }
+     ]
+    }
+   ]
+  },
+  "1f16c3d45fef3d7cf71be3b349e34ca60f6155f48818d8392e18a18b6e44232a"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "rows": [
+    {
+     "cells": [
+      {
+       "length": 6,
+       "shade": "medium"
+      },
+      {
+       "length": 6,
+       "gap": 3
+      },
+      {
+       "length": 6,
+       "gap": 3
+      },
+      {
+       "length": 6,
+       "gap": 3
+      },
+      {
+       "length": 6,
+       "gap": 3
+      },
+      {
+       "length": 6,
+       "gap": 3
+      },
+      {
+       "length": 1,
+       "shade": "medium",
+       "gap": 14,
+       "above": "$\\frac{1}{6}$"
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1,
+       "shade": "medium",
+       "gap": 3
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1,
+       "shade": "medium",
+       "gap": 3
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1,
+       "shade": "medium",
+       "gap": 3
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1,
+       "shade": "medium",
+       "gap": 3
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      }
+     ]
+    }
+   ],
+   "notes": [
+    {
+     "row": 0,
+     "side": "below",
+     "from": 0,
+     "to": 36,
+     "label": [
+      [
+       "$6$",
+       "개"
+      ]
+     ]
+    },
+    {
+     "row": 0,
+     "side": "below",
+     "from": 36,
+     "to": 66,
+     "label": [
+      [
+       "$5$",
+       "개"
+      ]
+     ]
+    }
+   ]
+  },
+  "eb71a2d9f5d38ead7098c96aea483c28ca6ec80ef86fd0100e9b188c1a8b0505"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "width": 340,
+   "rows": [
+    {
+     "cells": [
+      {
+       "length": 1,
+       "shade": "medium",
+       "above": "$\\frac{1}{11}\\,\\mathrm{L}$"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1
+      }
+     ],
+     "endLabel": "$1\\,\\mathrm{L}$"
+    }
+   ],
+   "braces": [
+    {
+     "row": 0,
+     "side": "below",
+     "from": 0,
+     "to": 2
+    },
+    {
+     "row": 0,
+     "side": "below",
+     "from": 2,
+     "to": 4
+    },
+    {
+     "row": 0,
+     "side": "below",
+     "from": 4,
+     "to": 6
+    },
+    {
+     "row": 0,
+     "side": "below",
+     "from": 6,
+     "to": 8
+    },
+    {
+     "row": 0,
+     "side": "below",
+     "from": 8,
+     "to": 10
+    }
+   ]
+  },
+  "d562c7f9960a8272a6058aa5b635a8e4ad4121cffea95a152978810badec81ba"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "width": 340,
+   "rows": [
+    {
+     "cells": [
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      }
+     ],
+     "endLabel": "$\\frac{3}{7}$"
+    },
+    {
+     "cells": [
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      }
+     ],
+     "endLabel": "$1$"
+    }
+   ]
+  },
+  "fdba675bc708555b41b3dbaa9246a99bf1ad8102137c074e24f46c92fbc4e7ec"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "rows": [
+    {
+     "cells": [
+      {
+       "length": 1,
+       "shade": "medium",
+       "above": "$\\frac{1}{11}\\,\\mathrm{m}$"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      }
+     ]
+    }
+   ],
+   "braces": [
+    {
+     "row": 0,
+     "side": "below",
+     "from": 0,
+     "to": 2
+    },
+    {
+     "row": 0,
+     "side": "below",
+     "from": 2,
+     "to": 4
+    },
+    {
+     "row": 0,
+     "side": "below",
+     "from": 4,
+     "to": 6
+    },
+    {
+     "row": 0,
+     "side": "below",
+     "from": 6,
+     "to": 8
+    }
+   ],
+   "notes": [
+    {
+     "row": 0,
+     "side": "below",
+     "from": 11,
+     "to": 11,
+     "label": "$1\\,\\mathrm{m}$"
+    }
+   ]
+  },
+  "c16b822b4be2cf321d269cb3f6c45a194434e21a990a2602116e0232a4205be7"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "fracBars",
+   "cols": 5,
+   "rows": 1,
+   "filled": 3,
+   "fill": "#e6e6e6",
+   "boxWidth": 180,
+   "boxHeight": 180,
+   "split": {
+    "cells": [
+     0,
+     1,
+     2
+    ]
+   },
+   "labels": [
+    {
+     "cell": 0,
+     "label": "$\\frac{1}{5}$"
+    }
+   ]
+  },
+  "9df67ff6b580857a24f380489cc2f0bdfb507ffcce7c9ec8cf27fdda85c61402"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "rows": [
+    {
+     "cells": [
+      {
+       "length": 7,
+       "shade": "medium",
+       "below": "$1\\,\\mathrm{kg}$"
+      },
+      {
+       "length": 7,
+       "shade": "medium",
+       "gap": 8
+      },
+      {
+       "length": 7,
+       "shade": "medium",
+       "gap": 8
+      },
+      {
+       "length": 7,
+       "shade": "medium",
+       "gap": 8
+      },
+      {
+       "length": 1,
+       "shade": "medium",
+       "gap": 8,
+       "above": "$\\frac{1}{7}\\,\\mathrm{kg}$"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      }
+     ]
+    }
+   ]
+  },
+  "94a11a37c7f88bf03b9cd22fe56fb019bd4bcece0c548a17a67ad9141747812a"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "rows": [
+    {
+     "cells": [
+      {
+       "length": 3,
+       "shade": "medium",
+       "below": "$1$"
+      },
+      {
+       "length": 3,
+       "shade": "medium",
+       "gap": 8
+      },
+      {
+       "length": 3,
+       "shade": "medium",
+       "gap": 8
+      },
+      {
+       "length": 3,
+       "shade": "medium",
+       "gap": 8
+      },
+      {
+       "length": 3,
+       "shade": "medium",
+       "gap": 8
+      },
+      {
+       "length": 1,
+       "shade": "medium",
+       "gap": 8,
+       "above": "$\\frac{1}{3}$"
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      }
+     ]
+    }
+   ]
+  },
+  "10a015d70b1f89c8a45c502f151251164e66e65080a79d9449fadaa2ffe93606"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "width": 340,
+   "rows": [
+    {
+     "cells": [
+      {
+       "length": 1,
+       "shade": "medium",
+       "above": "$\\frac{1}{4}$"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      }
+     ],
+     "endLabel": "$1$"
+    },
+    {
+     "cells": [
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1
+      }
+     ]
+    }
+   ]
+  },
+  "47d9a3a110803be6eb618204f09c4ed0fdd0f21c390a2097466d20fa00c82988"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "width": 340,
+   "rows": [
+    {
+     "cells": [
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium",
+       "gap": 10
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium"
+      },
+      {
+       "length": 1,
+       "shade": "medium",
+       "gap": 10,
+       "above": "$\\frac{1}{3}$"
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1
+      }
+     ]
+    }
+   ],
+   "notes": [
+    {
+     "row": 0,
+     "side": "below",
+     "from": 0,
+     "to": 3,
+     "label": "$1$"
+    }
+   ]
+  },
+  "bcdc4774ba658923bec32a4942d58cee3a586c26c1192c17dd83a1ee5e1a565e"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "dotGrid",
+   "rows": 3,
+   "cols": 5
+  },
+  "17801543497dfe20b966e8318a100e60e7970e12c14dcb9fdb3173d964aaa53d"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "rows": [
+    {
+     "label": [
+      [
+       "$3$",
+       "자루씩"
+      ]
+     ],
+     "cells": [
+      {
+       "length": 48,
+       "label": "$3x$"
+      },
+      {
+       "length": 23,
+       "label": [
+        [
+         "$23$",
+         "자루 남음"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "label": [
+      [
+       "$5$",
+       "자루씩"
+      ]
+     ],
+     "cells": [
+      {
+       "length": 71
+      },
+      {
+       "length": 9,
+       "dashed": true,
+       "label": [
+        [
+         "$9$",
+         "자루"
+        ],
+        "모자람"
+       ]
+      }
+     ],
+     "shades": [
+      {
+       "from": 48,
+       "to": 80,
+       "shade": "light"
+      }
+     ]
+    }
+   ],
+   "guides": [
+    {
+     "at": 48,
+     "fromRow": 0,
+     "toRow": 1
+    },
+    {
+     "at": 71,
+     "fromRow": 0,
+     "toRow": 1
+    }
+   ],
+   "braces": [
+    {
+     "row": 0,
+     "side": "above",
+     "from": 0,
+     "to": 71,
+     "label": "연필 전체"
+    },
+    {
+     "row": 1,
+     "side": "below",
+     "from": 0,
+     "to": 80,
+     "label": "$5x$"
+    }
+   ],
+   "label_metrics": {
+    "$3$": [
+     0.5,
+     0.665,
+     0.022
+    ],
+    "$3x$": [
+     1.072,
+     0.665,
+     0.022
+    ],
+    "$23$": [
+     1,
+     0.666,
+     0.022
+    ],
+    "$5$": [
+     0.5,
+     0.666,
+     0.022
+    ],
+    "$9$": [
+     0.5,
+     0.666,
+     0.022
+    ],
+    "$5x$": [
+     1.072,
+     0.666,
+     0.022
+    ]
+   }
+  },
+  "2a7dab9416dce160d0304f4ef9218a010f2ca9b3228d094d0287f6805fca887b"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "rows": [
+    {
+     "cells": [
+      {
+       "length": 4400,
+       "label": [
+        [
+         "원가",
+         "$x$",
+         "원"
+        ]
+       ]
+      },
+      {
+       "length": 1980,
+       "label": [
+        [
+         "원가의",
+         "$45\\%$"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "cells": [
+      {
+       "length": 4400,
+       "label": [
+        [
+         "원가",
+         "$x$",
+         "원"
+        ]
+       ]
+      },
+      {
+       "length": 680,
+       "shade": "light",
+       "label": [
+        "이익",
+        [
+         "$680$",
+         "원"
+        ]
+       ]
+      },
+      {
+       "length": 1300,
+       "dashed": true,
+       "label": [
+        "할인",
+        [
+         "$1300$",
+         "원"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "guides": [
+    {
+     "at": 4400,
+     "fromRow": 0,
+     "toRow": 1
+    },
+    {
+     "at": 5080,
+     "fromRow": 0,
+     "toRow": 1
+    }
+   ],
+   "braces": [
+    {
+     "row": 0,
+     "side": "above",
+     "from": 0,
+     "to": 6380,
+     "label": "정가"
+    },
+    {
+     "row": 1,
+     "side": "below",
+     "from": 0,
+     "to": 5080,
+     "label": "판매 가격"
+    }
+   ],
+   "label_metrics": {
+    "$x$": [
+     0.572,
+     0.442,
+     0.011
+    ],
+    "$45\\%$": [
+     1.833,
+     0.75,
+     0.056
+    ],
+    "$680$": [
+     1.5,
+     0.666,
+     0.022
+    ],
+    "$1300$": [
+     2,
+     0.666,
+     0.022
+    ]
+   }
+  },
+  "5165bbb62eeab16645e11d44ba93b166c0bdf28d509f0d7e0ebc0438f3b17bc5"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "rows": [
+    {
+     "label": "3자루씩",
+     "cells": [
+      {
+       "length": 48,
+       "label": "3x"
+      },
+      {
+       "length": 23,
+       "label": "23자루 남음"
+      }
+     ]
+    },
+    {
+     "label": "5자루씩",
+     "cells": [
+      {
+       "length": 71
+      },
+      {
+       "length": 9,
+       "dashed": true,
+       "label": [
+        "9자루",
+        "모자람"
+       ]
+      }
+     ],
+     "shades": [
+      {
+       "from": 48,
+       "to": 80,
+       "shade": "light"
+      }
+     ]
+    }
+   ],
+   "guides": [
+    {
+     "at": 48,
+     "fromRow": 0,
+     "toRow": 1
+    },
+    {
+     "at": 71,
+     "fromRow": 0,
+     "toRow": 1
+    }
+   ],
+   "braces": [
+    {
+     "row": 0,
+     "side": "above",
+     "from": 0,
+     "to": 71,
+     "label": "연필 전체"
+    },
+    {
+     "row": 1,
+     "side": "below",
+     "from": 0,
+     "to": 80,
+     "label": "5x"
+    }
+   ]
+  },
+  "a9a6ed41f8a2825ebe82ccb3bbb0769fc88fd65000e6bdbc1d2ddb6aa708f091"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "rows": [
+    {
+     "cells": [
+      {
+       "length": 1,
+       "shade": "dark"
+      },
+      {
+       "length": 1
+      },
+      {
+       "length": 1,
+       "label": "A"
+      }
+     ]
+    }
+   ]
+  },
+  "c7d56f869bf8031dac6a57cf8da51340d5c4b389208f02341237b0773bb63cf0"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "tapeRows",
+   "rows": [
+    {
+     "cells": [
+      {
+       "length": 5
+      }
+     ]
+    },
+    {
+     "cells": [
+      {
+       "length": 2
+      },
+      {
+       "length": 3,
+       "dashed": true
+      }
+     ]
+    }
+   ],
+   "braces": [
+    {
+     "row": 1,
+     "side": "below",
+     "from": 0,
+     "to": 2,
+     "label": "B"
+    }
+   ]
+  },
+  "3ffc81b80e62e9ab060249d7a97849c2e0834f3ff0a7e2694687c816682a5490"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "fracBars",
+   "cols": 4,
+   "rows": 1,
+   "filled": 3
+  },
+  "bd18cb53e67b6d7c9014ee1e39d4307b8666471afda44c8dba4f7280700dbd11"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "fracBars",
+   "cols": 8,
+   "rows": 2,
+   "filled": [
+    0,
+    2,
+    5
+   ]
+  },
+  "0460de7da87157aae79f7007a590ba7b75564beae698cc0c25783f6cf5a5c6b1"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "fracBars",
+   "cols": 6,
+   "rows": 1,
+   "filled": 0
+  },
+  "2ccb6899300ab05ac6e59a4f1a3d4968272801237315248fbee098ac2bef3024"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "fracBars",
+   "cols": 5,
+   "rows": 3,
+   "filled": 15
+  },
+  "7c87998b3c12873e844393174467c01cb43b436449b4c21293af1d876a1bbb9f"
+ ],
+ [
+  {
+   "version": "elem-1",
+   "kind": "fracBars",
+   "cols": 3,
+   "rows": 1,
+   "filled": 2,
+   "fill": "#9ecae1"
+  },
+  "5fc5444095a79a4b0b9d03424d7b6259134f33b3e1b3d1add34e9e95019d57c9"
+ ]
+]
