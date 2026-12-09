@@ -1,6 +1,6 @@
 # 실물 에셋 목록
 
-`assetScene` kind(figure_assets.py) 가 합성에 쓰는 자작 SVG 78종.
+`assetScene` kind(figure_assets.py) 가 합성에 쓰는 자작 SVG 79종.
 규격·검증은 `figure_assets.py` 가 강제한다 (허용 태그만 · text/id/href/url 금지).
 
 **이 문서는 `python scripts/figure/build_asset_gallery.py` 가 생성한다 —
@@ -48,6 +48,7 @@
 | <img src="hand-open.png" width="90"> | `hand-open` | 편 손(한 뼘) | 100×70 | 사람 손 뼘 길이 PNG |
 | <img src="head-side.png" width="90"> | `head-side` | 옆모습 머리(눈높이) | 40×40 | 사람 얼굴 눈높이 들이 PNG |
 | <img src="ice-cream-cone.svg" width="90"> | `ice-cream-cone` | 아이스크림콘 | 90×120 | 음식 원뿔 반구 |
+| <img src="jelly.png" width="90"> | `jelly` | 젤리 | 40×37 | 사물 간식 곱셈 |
 | <img src="kettle.png" width="90"> | `kettle` | 주전자 | 120×110 | 사물 들이 PNG |
 | <img src="key.png" width="90"> | `key` | 열쇠(눕힘 · 두 끝 = 양 끝) | 170×44 | PNG |
 | <img src="library.png" width="90"> | `library` | 도서관 | 100×66 | PNG |
