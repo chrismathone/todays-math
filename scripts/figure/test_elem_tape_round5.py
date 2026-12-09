@@ -88,5 +88,28 @@ class Links(unittest.TestCase):
                 draw(rows=rows, links=[link])
 
 
+class Stack(unittest.TestCase):
+    """엔진 5차 (F) 칸 stack — 칸 안 막대 묶음(초4 1-3-1 «40장을 4장씩»)."""
+
+    def test_bundles_draw_bars_and_ring(self):
+        cells = [{"length": 1, "stack": 4, "shade": "light", **({"gap": 10} if i else {})} for i in range(5)]
+        cells[0]["stackLabel"] = "132"
+        svg = draw(rows=[{"label": "4개", "cells": cells}, {"cells": [{k: v for k, v in c.items() if k != "stackLabel"} for c in cells]}])
+        rects = tags(svg, "rect")
+        self.assertEqual(len([r for r in rects if r.get("rx") == "6"]), 10)
+        self.assertEqual(len([r for r in rects if r.get("height") == "13"]), 40)
+        self.assertEqual([t.text for t in tags(svg, "text")].count("132"), 1)
+
+    def test_row_grows_to_fit_stack(self):
+        svg = draw(rows=[{"cells": [{"length": 1, "stack": 20}]}])
+        self.assertGreater(float(ElementTree.fromstring(svg).get("viewBox").split()[3]), 20 * 7 + 19 * 3)
+
+    def test_rejects(self):
+        for cell in ({"length": 1, "stack": 1}, {"length": 1, "stack": 4, "label": "a"},
+                     {"length": 1, "stackLabel": "a"}):
+            with self.subTest(cell=cell), self.assertRaisesRegex(ValueError, "stack"):
+                draw(rows=[{"cells": [cell]}])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -5223,7 +5223,8 @@ def _validate_tape_rows(spec: Mapping[str, Any]) -> None:
         for i, cell in enumerate(cells):
             spot = f"{path}.cells[{i}]"
             _tape_object(cell, spot, {"length"},
-                         {"label", "shade", "dashed", "gap", "above", "below", "divide", "dots", "outline", "hatch"})
+                         {"label", "shade", "dashed", "gap", "above", "below", "divide", "dots", "outline", "hatch",
+                          "stack", "stackLabel"})
             length = cell["length"]
             if not _vessel_in_range(length, 0, 1e9) or length == 0:
                 raise ValueError(f"{spot}.length 에 0보다 크고 10억 이하인 길이를 넣으십시오")
@@ -5241,6 +5242,11 @@ def _validate_tape_rows(spec: Mapping[str, Any]) -> None:
                 raise ValueError(f"{spot}.dots 는 칸 안 동그라미 수 1~20 이고 label 과 함께 쓰지 않습니다")
             if not isinstance(cell.get("outline", True), bool):
                 raise ValueError(f"{spot}.outline 은 true 또는 false 로 쓰십시오")
+            if "stack" in cell and (type(cell["stack"]) is not int or not 2 <= cell["stack"] <= 30
+                                    or {"label", "dots", "divide", "hatch"} & set(cell)):
+                raise ValueError(f"{spot}.stack 은 칸 안에 쌓을 막대 수 2~30 이고 label · dots · divide · hatch 와 함께 쓰지 않습니다")
+            if "stackLabel" in cell and ("stack" not in cell or not _vessel_label(cell["stackLabel"])):
+                raise ValueError(f"{spot}.stackLabel 은 stack 칸의 맨 위 막대 안 글입니다")
             if not isinstance(cell.get("hatch", False), bool):
                 raise ValueError(f"{spot}.hatch 는 true 또는 false 로 쓰십시오")
             if "gap" in cell:
@@ -5390,6 +5396,12 @@ def _tape_rows(spec: Mapping[str, Any]) -> str:
     braces = {(b["row"], b["side"]): (b, blk) for b, blk in brace_list}
     height = max(spec.get("cellHeight", 26),
                  10 + max(block[1] for block in sides + ends + [b for line in cell_blocks for b in line]))
+    # 칸 `stack` — 칸 안에 가는 막대 n장을 쌓고 칸 둘레를 둥근 묶음으로(엔진 5차 (F)). 그 줄만 키를 키운다.
+    # 막대 안에 글(`stackLabel`)이 있으면 그 그림의 막대를 모두 글 높이로(묶음끼리 막대 굵기가 같게).
+    STACK_BAR = 13.0 if any("stackLabel" in c for row in rows for c in row["cells"]) else 7.0
+    STACK_GAP, STACK_PAD = 3.0, 5.0
+    hts = [max([height] + [cell["stack"] * STACK_BAR + (cell["stack"] - 1) * STACK_GAP + 2 * STACK_PAD
+                            for cell in row["cells"] if "stack" in cell]) for row in rows]
     gutter = max(block[0] for block in sides)
     end_gutter = max(block[0] for block in ends)
     left = pad + (gutter + 8 if gutter else 0)
@@ -5467,7 +5479,7 @@ def _tape_rows(spec: Mapping[str, Any]) -> str:
     for i in range(len(rows)):
         y += room[i, "above"]
         tops.append(y)
-        y += height
+        y += hts[i]
         y += room[i, "below"]
         y += (34 if i in linked else 18) if i + 1 < len(rows) else pad
 
@@ -5476,9 +5488,10 @@ def _tape_rows(spec: Mapping[str, Any]) -> str:
     for guide in spec.get("guides", []):
         for r in range(guide["fromRow"], guide["toRow"]):
             x = xpos(r, guide["at"], end=True)
-            parts.append(_seg((x, tops[r] + height), (x, tops[r + 1]), sw=0.9, dash="3 3"))
+            parts.append(_seg((x, tops[r] + hts[r]), (x, tops[r + 1]), sw=0.9, dash="3 3"))
 
     for r, (row, top) in enumerate(zip(rows, tops)):
+        height = hts[r]
         x = left
         borders = []
         labels = _tape_text_block(pad + gutter / 2, top + (height - sides[r][1]) / 2, sides[r])
@@ -5487,6 +5500,19 @@ def _tape_rows(spec: Mapping[str, Any]) -> str:
             span = cell["length"] * scale
             if span < 1 or (block[0] and block[0] > span - 4):
                 raise ValueError(f"rows[{r}].cells[{i}] 칸이 좁습니다. 값을 유지하고 라벨을 여러 줄로 나누거나 길이 범위를 확인하십시오")
+            if "stack" in cell:
+                n = cell["stack"]
+                bw = span - 2 * STACK_PAD
+                y0 = top + (height - (n * STACK_BAR + (n - 1) * STACK_GAP)) / 2
+                for k in range(n):
+                    borders.append(_rect(x + STACK_PAD, y0 + k * (STACK_BAR + STACK_GAP), bw, STACK_BAR, sw=0.9,
+                                         fill=_LIGHT_SHADES[cell["shade"]] if "shade" in cell else PAPER))
+                borders.append(_rect(x + 1, top, span - 2, height, rx=6, fill="none", sw=1.1))
+                if "stackLabel" in cell:
+                    labels.append(_text(x + span / 2, y0 + STACK_BAR / 2 + 0.5, str(cell["stackLabel"]), size=11,
+                                        weight="400"))
+                x += span
+                continue
             if "shade" in cell:
                 parts.append(_rect(x, top, span, height, fill=_LIGHT_SHADES[cell["shade"]], stroke="none", sw=0))
             if cell.get("hatch"):
@@ -5535,8 +5561,8 @@ def _tape_rows(spec: Mapping[str, Any]) -> str:
             x0, x1 = cell_x[end["row"]][end["cell"]]
             pts.append(({"start": x0, "mid": (x0 + x1) / 2, "end": x1}[end.get("edge", "mid")], end["row"]))
         (xa, ra), (xb, rb) = pts
-        ya = tops[ra] + height if ra < rb else tops[ra]
-        yb = tops[rb] if ra < rb else tops[rb] + height
+        ya = tops[ra] + hts[ra] if ra < rb else tops[ra]
+        yb = tops[rb] if ra < rb else tops[rb] + hts[rb]
         ya, yb = ya + (2 if ra < rb else -2), yb - (2 if ra < rb else -2)
         if link.get("arrow"):
             dx, dy = xb - xa, yb - ya
@@ -5553,7 +5579,7 @@ def _tape_rows(spec: Mapping[str, Any]) -> str:
 
     for (r, side), items in outside.items():
         sign = -1 if side == "above" else 1
-        edge = tops[r] if side == "above" else tops[r] + height
+        edge = tops[r] if side == "above" else tops[r] + hts[r]
         for x0, x1, block, push in items:
             # 칸보다 넓은 라벨(«1/7 kg» 이 7등분 칸 위)은 칸 가운데에 두되 지면 밖으로는 안 나간다.
             cx = min(max((x0 + x1) / 2, pad + block[0] / 2), width - pad - block[0] / 2)
@@ -5567,7 +5593,7 @@ def _tape_rows(spec: Mapping[str, Any]) -> str:
         if x1 - x0 < 3 or not pad <= cx - block[0] / 2 <= cx + block[0] / 2 <= width - pad:
             raise ValueError(f"braces 의 {r}행 {side} 라벨이나 범위가 지면을 넘습니다. 라벨의 줄 수와 범위를 확인하십시오")
         sign = -1 if side == "above" else 1
-        edge = tops[r] if side == "above" else tops[r] + height
+        edge = tops[r] if side == "above" else tops[r] + hts[r]
         parts.append(_tape_brace(x0, x1, edge + sign * 3, sign))
         if block[2]:
             label_top = edge - 18 - block[1] if side == "above" else edge + 18
