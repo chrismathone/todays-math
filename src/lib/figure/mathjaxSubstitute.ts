@@ -128,11 +128,18 @@ function collectTapeLabels(spec: Record<string, unknown>): Set<string> {
   const labels = new Set<string>();
   for (const row of boundedObjects(spec.rows, 5)) {
     addTapeLabel(labels, row.label);
-    for (const cell of boundedObjects(row.cells, 10))
+    addTapeLabel(labels, row.endLabel);
+    // 칸 60개 · 칸 바깥 라벨 above/below — 엔진 2차(초6 1-1 막대 늘어놓기).
+    for (const cell of boundedObjects(row.cells, 60)) {
       addTapeLabel(labels, cell.label);
+      addTapeLabel(labels, cell.above);
+      addTapeLabel(labels, cell.below);
+    }
   }
-  for (const brace of boundedObjects(spec.braces, 10))
+  for (const brace of boundedObjects(spec.braces, 20))
     addTapeLabel(labels, brace.label);
+  for (const note of boundedObjects(spec.notes, 12))
+    addTapeLabel(labels, note.label);
   return labels;
 }
 

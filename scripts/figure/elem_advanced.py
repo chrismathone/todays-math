@@ -182,7 +182,22 @@ def _polyline(
     )
 
 
+FRAC_SPLIT_FILL = "#c8c8c8"  # 반을 더 짙게 — 지면에서는 연한 채움 단계(--tb-figure-fill-*)로 바뀐다.
+FRAC_BAR_KEYS = frozenset({"boxWidth", "boxHeight", "split", "labels"})
+
+
 def _frac_bars(spec: Mapping[str, Any]) -> str:
+    """Fraction grid: cols × rows equal cells, filled = count (from the first cell) or cell indices.
+
+    fill: colour of filled cells. Optional (any one switches to the sized layout):
+    boxWidth/boxHeight: outer size in drawing units (40–464; a square is boxWidth = boxHeight).
+    split: {cells:[index…], shade?:"lower"|"upper"|"none"} — a dashed line across the middle of
+      the listed cells halves each of them; shade (default lower) fills that half darker.
+    labels: [{cell, label, side?:"above"|"below"}] — text/math outside one cell (above → first row,
+      below → last row).
+    """
+    if FRAC_BAR_KEYS & set(spec):
+        return _frac_bars_sized(spec)
     cols = _int(spec["cols"], "cols", 2, 16)
     rows = _int(spec["rows"], "rows", 1, 8)
     filled_raw = spec["filled"]
@@ -213,6 +228,87 @@ def _frac_bars(spec: Mapping[str, Any]) -> str:
     h = pad * 2 + rows * ch + (rows - 1) * gap
     return _svg(TABLE_VIEWBOX_MAX, h, "".join(parts))
 
+
+
+def _frac_cells(spec: Mapping[str, Any]) -> tuple[int, int, set[int]]:
+    cols = _int(spec["cols"], "cols", 2, 16)
+    rows = _int(spec["rows"], "rows", 1, 8)
+    total = cols * rows
+    filled_raw = spec["filled"]
+    if isinstance(filled_raw, (int, float)) and not isinstance(filled_raw, bool):
+        return cols, rows, set(range(_int(filled_raw, "filled", 0, total)))
+    if isinstance(filled_raw, list):
+        return cols, rows, {_int(item, "filled", 0, total - 1) for item in filled_raw}
+    raise ValueError("filled 는 개수 또는 칸 번호 배열이어야 합니다")
+
+
+def _frac_bars_sized(spec: Mapping[str, Any]) -> str:
+    cols, rows, filled = _frac_cells(spec)
+    total = cols * rows
+    fill_on = str(spec.get("fill") or FILL)
+    pad, gap = 8.0, 4.0
+    box_w = _num(spec.get("boxWidth", TABLE_VIEWBOX_MAX - pad * 2), "boxWidth", 40, 464)
+    box_h = _num(spec.get("boxHeight", rows * 22.0 + (rows - 1) * gap), "boxHeight", 20, 464)
+    cw = box_w / cols
+    ch = (box_h - (rows - 1) * gap) / rows
+    if ch < 14:
+        raise ValueError("boxHeight 가 행 수에 비해 낮습니다. 칸 높이가 14 이상이 되게 하십시오")
+
+    split = spec.get("split")
+    split_cells: set[int] = set()
+    shade = "lower"
+    if split is not None:
+        if not isinstance(split, Mapping) or not {"cells"} <= set(split) <= {"cells", "shade"}:
+            raise ValueError("split 은 {cells:[칸 번호…], shade?} 객체여야 합니다")
+        if not isinstance(split["cells"], list) or not split["cells"]:
+            raise ValueError("split.cells 에 반으로 나눌 칸 번호를 하나 이상 넣으십시오")
+        split_cells = {_int(c, "split.cells", 0, total - 1) for c in split["cells"]}
+        shade = split.get("shade", "lower")
+        if shade not in ("lower", "upper", "none"):
+            raise ValueError("split.shade 는 lower, upper, none 중 하나여야 합니다")
+
+    labels = spec.get("labels", [])
+    if not isinstance(labels, list) or len(labels) > total:
+        raise ValueError(f"labels 는 칸마다 하나까지(최대 {total}개) 배열로 넣으십시오")
+    places: list[tuple[int, str, str]] = []
+    for i, item in enumerate(labels):
+        if not isinstance(item, Mapping) or not {"cell", "label"} <= set(item) <= {"cell", "label", "side"}:
+            raise ValueError(f"labels[{i}] 는 {{cell, label, side?}} 객체여야 합니다")
+        cell = _int(item["cell"], f"labels[{i}].cell", 0, total - 1)
+        side = item.get("side", "above")
+        if side not in ("above", "below"):
+            raise ValueError(f"labels[{i}].side 는 above 또는 below 여야 합니다")
+        if (side == "above" and cell >= cols) or (side == "below" and cell < total - cols):
+            raise ValueError(f"labels[{i}]: above 는 첫 행, below 는 마지막 행의 칸에만 붙습니다")
+        if not isinstance(item["label"], str) or not item["label"].strip():
+            raise ValueError(f"labels[{i}].label 에 글을 넣으십시오")
+        places.append((cell, side, item["label"]))
+
+    top = pad + (22.0 if any(side == "above" for _, side, _ in places) else 0.0)
+    parts: list[str] = []
+    rules: list[str] = []
+    for r in range(rows):
+        for c in range(cols):
+            i = r * cols + c
+            x, y = pad + c * cw, top + r * (ch + gap)
+            # 빈 칸은 흰색 — FAINT 는 가장 연한 «채움»으로 읽혀 지면(칠판)에서 칠한 칸처럼 보였다.
+            parts.append(_rect(x, y, cw, ch, sw=1.05, fill=fill_on if i in filled else PAPER))
+            if i in split_cells:
+                mid = y + ch / 2
+                if shade != "none":
+                    hy = mid if shade == "lower" else y
+                    parts.append(_rect(x, hy, cw, ch / 2, fill=FRAC_SPLIT_FILL, stroke="none", sw=0))
+                    parts.append(_rect(x, y, cw, ch, sw=1.05, fill="none"))
+                rules.append(_dashed_polyline([(x, mid), (x + cw, mid)], "3 2.4", sw=0.9))
+    parts.extend(rules)
+    bottom = top + box_h
+    for cell, side, label in places:
+        cx = pad + (cell % cols + 0.5) * cw
+        y = top - 7 if side == "above" else bottom + 16
+        parts.append(_text(cx, y, label, size=13))
+    if any(side == "below" for _, side, _ in places):
+        bottom += 22.0
+    return _svg(box_w + pad * 2, bottom + pad, "".join(parts))
 
 # 항목의 허용 키. 오타가 조용히 무시되면 「지웠는데 왜 그대로냐」가 된다 (namedShapes 와 같다).
 _VALUE_ITEM_KEYS = frozenset({"label", "value", "unknown"})
@@ -5227,7 +5323,8 @@ ADV_FIELDS: dict[str, frozenset[str]] = {
 ADV_OPTIONAL: dict[str, frozenset[str]] = {
     "cuboid": frozenset({"showDimensions"}),
     "cuboidSurfacePath": frozenset({"dimensions", "vertexLabels"}),
-    "fracBars": frozenset({"fill"}),
+    # `boxWidth`·`boxHeight`·`split`·`labels` — 엔진 2차(2026-12-09, 초6 1-1-2 f2 «3/5 ÷ 2»).
+    "fracBars": frozenset({"fill", "boxWidth", "boxHeight", "split", "labels"}),
     # `yStep` — 「눈금 한 칸은 몇」 발문이 말하는 걸음. 있으면 **그대로 긋는다** (D-70).
     # `orient` — "vertical"(기본) / "horizontal". 값 축을 어느 화면 축에 눕히는가만 바꾼다.
     "barChart": frozenset({"yMax", "yStep", "yLabel", "xLabel", "orient", "title"}),

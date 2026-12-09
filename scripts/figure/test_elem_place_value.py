@@ -151,6 +151,10 @@ class Base10Place(unittest.TestCase):
         self.assertNotIn("stroke-dasharray", svg)  # 구조 점선은 조각선(치수 표식과 갈린다)
         self.assertIn("일 모형 10개 → 십 모형 1개", texts(svg))
         self.assertLessEqual(view_w(svg), 340)
+        # 화살표 라벨과 자리 머리는 한 줄(13) 이상 떨어진다 — 붙으면 머리와 섞여 읽힌다(리드 1차 덧 ②).
+        boxes = {b[4]: b for b in _text_bboxes(svg)}
+        label, head = boxes["일 모형 10개 → 십 모형 1개"], boxes["십"]
+        self.assertGreaterEqual(head[1] - label[3], 13)
 
     def test_decompose_dashed_box_beside_existing_ones(self):
         svg = render_elementary(b10(
@@ -228,6 +232,22 @@ class ColumnOpMarks(unittest.TestCase):
         nine = [v for k, v in ys.items() if k.startswith("9")][0]
         tens = sorted(v for k, v in ys.items() if k.startswith("10"))
         self.assertLess(nine, max(tens))
+
+    def test_gain_mark_has_its_own_tone(self):
+        svg = render_elementary(col(top="925", op="−", bottom="372", marks=[
+            {"place": "hundreds", "strike": True, "text": "8"},
+            {"place": "tens", "text": "+10", "tone": "gain"},
+        ]))
+        r = root(svg)
+        changed = [t for t in r.iter(f"{NS}text") if t.get("data-figure-emphasis") == "1"]
+        gained = [t for t in r.iter(f"{NS}text") if t.get("data-figure-emphasis") == "2"]
+        self.assertEqual([t.text for t in changed], ["8"])
+        self.assertEqual([t.text for t in gained], ["+10"])
+        self.assertNotEqual(changed[0].get("fill"), gained[0].get("fill"))
+        self.assertLess(float(gained[0].get("font-size")), float(changed[0].get("font-size")))
+        with self.assertRaises(ValueError):
+            render_elementary(col(top="925", op="−", bottom="372",
+                                  marks=[{"place": "tens", "text": "+10", "tone": "loud"}]))
 
     def test_marks_reject_bad_places(self):
         with self.assertRaises(ValueError):

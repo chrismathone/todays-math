@@ -83,6 +83,23 @@ export const SPECIMEN_ITEM_IDS = [
 
 export const ITEMS: PrintCheckItem[] = [
   {
+    id: "elem-tape-frac-20261209",
+    title: "초등 띠 늘어놓기 · 반으로 나눈 분수 막대 (엔진 2차)",
+    changed:
+      "tapeRows 에 칸 띄움 gap(통막대와 등분 막대를 한 줄 · 한 축척) · 칸 바깥 above/below · 줄 끝 endLabel · notes · 한 쪽 여러 괄호(라벨 없이도) · width, fracBars 에 boxWidth/boxHeight · split(고른 칸만 가로 점선 · 반 짙게) · labels 가 생겼다. 옛 spec 의 지면은 바이트가 같다.",
+    look: "초6 1-1 그림 6장(엔진 미리보기 e6/figures/engine-preview)을 개념서 · 칠판 · 흑백으로 A4 100% 출력한다. 제안: 11÷6 의 6등분 칸(약 2mm)이 뭉개지지 않는지, 막대 사이 띄움이 «떨어진 막대»로 읽히는지, 정사각형의 두 채움이 흑백에서 갈리는지, 가로 점선이 끊겨 보이는지, 칸 위 분수 라벨이 칸에 붙어 읽히는지 본다.",
+    lookFromSource: false,
+    evidence: [
+      "scripts/figure/elementary.py",
+      "scripts/figure/elem_advanced.py",
+      "scripts/figure/test_elem_tape_frac.py",
+      "src/__tests__/unit/figureTapeFracRound2.test.ts",
+    ],
+    needs: "초6 1-1 개념 원고에 spec 이 들어간 뒤의 교재 출력본",
+    status: "대기",
+    changedOn: "2026-12-09",
+  },
+  {
     id: "elem-place-value-marks-20261209",
     title: "초등 수 모형 자리 맞춤 · 세로셈 받아올림/받아내림 (엔진 1차)",
     changed:
