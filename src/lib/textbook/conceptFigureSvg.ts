@@ -142,7 +142,7 @@ export function styleConceptFigureSvg(svg: string): string {
           ?.slice(1, -1)
       : undefined;
     const tone =
-      /\sdata-figure-tone=["'](hatch|muted|ball-light|ball-dark)["']/.exec(
+      /\sdata-figure-tone=["'](hatch|muted|ball-light|ball-dark|paper)["']/.exec(
         tag,
       )?.[1];
     const solidFill = SOLID_FILL.exec(tag)?.[1];
@@ -168,6 +168,9 @@ export function styleConceptFigureSvg(svg: string): string {
         return ' stroke="var(--tb-figure-hatch)"';
       if (tone === "muted" && name === emphasizedPaint)
         return ` ${name}="var(--tb-figure-muted)"`;
+      // 겹쳐 그리는 입체의 면 바탕 — 칠이 반투명이라 종이색으로 가린다(쌓기나무 판, 2026-12-09).
+      if (tone === "paper" && name === "fill")
+        return ' fill="var(--tb-figure-halo)"';
       if ((tone === "ball-light" || tone === "ball-dark") && name === "fill")
         return ` fill="var(--tb-figure-${tone})"`;
       if (emphasis && name === emphasizedPaint)

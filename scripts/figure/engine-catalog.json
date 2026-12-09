@@ -951,7 +951,9 @@
         "voxels"
       ],
       "optional": [
-        "views"
+        "panels",
+        "views",
+        "width"
       ],
       "help": ""
     },

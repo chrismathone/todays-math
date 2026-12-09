@@ -202,6 +202,7 @@ export function assertSafeSvg(
         key === "data-figure-tone" &&
         !(value === "hatch" && name === "path") &&
         !(value === "muted" && (name === "text" || name === "g")) &&
+        !(value === "paper" && name === "path") &&
         !(
           (value === "ball-light" || value === "ball-dark") &&
           name === "circle"

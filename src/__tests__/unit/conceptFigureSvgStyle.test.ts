@@ -136,3 +136,33 @@ describe("styleConceptFigureSvg — 그림 글자 글꼴 대체 차례", () => {
     expect(out).toContain('font-family="sans-serif"');
   });
 });
+
+// 쌓기나무 판의 겨냥도는 면마다 종이색 바탕을 깐다 — 지면 꼴 칠이 반투명(color-mix … transparent)이라
+// 바탕이 없으면 뒤 쌓기나무의 면이 앞 쌓기나무 위로 비쳤다(초6 2-3, 2026-12-09).
+describe("styleConceptFigureSvg — 종이색 바탕", () => {
+  it("paper 바탕은 흰색 → none 이 아니라 지면 종이색(halo)이 된다", () => {
+    const out = styleConceptFigureSvg(
+      svg(
+        '<path d="M0 0 L10 0 L10 10 Z" fill="#ffffff" stroke="none" data-figure-tone="paper"/>' +
+          '<path d="M0 0 L10 0 L10 10 Z" fill="#ffffff"/>',
+      ),
+    );
+    expect(out).toContain(
+      'fill="var(--tb-figure-halo)" stroke="none" data-figure-tone="paper"',
+    );
+    expect(out).toMatch(/<path d="M0 0 L10 0 L10 10 Z" fill="none"\/>/);
+  });
+
+  it("paper 는 path 에만 허용한다", () => {
+    expect(
+      isSafeConceptFigureSvg(
+        svg('<path d="M0 0 L10 0 Z" fill="#fff" data-figure-tone="paper"/>'),
+      ),
+    ).toBe(true);
+    expect(
+      isSafeConceptFigureSvg(
+        svg('<text x="1" y="1" data-figure-tone="paper">가</text>'),
+      ),
+    ).toBe(false);
+  });
+});
