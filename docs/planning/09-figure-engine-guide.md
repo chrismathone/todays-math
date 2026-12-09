@@ -206,8 +206,8 @@ FigureSpec v2의 `segments` 객체에서 `emphasis:1`·`2`로 선분별 교재 �
 | `barChart` | 막대그래프<br>**엔진 5차 (I) 교과서 꼴**: `gridStep` · `tickLabels` · `cellHeight`(4~16) · `width` 240/340/480 · `valueLabels` · `guide:{value,label?}` · `blankBox` 가운데 하나라도 있으면 — `yMax` 필수 · 눈금선은 gridStep 마다(60칸까지) · 숫자는 tickLabels 에만 · 막대 한 색 · 값 숫자 없음 · unknown 은 «?» 없이 빈자리 · 이름은 칸보다 넓으면 띄어쓰기에서 접음. chartPair 안 둘 다 교과서 꼴이면 같은 cellHeight 로 «한 칸 같은 높이», 폭은 520 이하 |
 | `lineChart` | 꺾은선그래프 |
 | `pictograph` | 그림그래프. □ = N |
-| `stripChart` | 띠그래프. pct 합 100 |
-| `pieChart` | 원그래프. pct 합 100 |
+| `stripChart` | 띠그래프. pct 합 100<br>**엔진 5차 (M) 교과서 꼴**: `scale`(띠 아래 작은 눈금 100칸 · 10칸마다 수 · «(%)») · `title` · `width` · `label`(띠 왼쪽 이름) · `also:[{label,segments}]`(같은 길이 띠 1~2개 더) 가운데 하나라도 있으면. 조각 `{pct, label?, text?, open?}` — label 이면 «이름 pct%», text 면 그 글만, open 은 칠하지 않음. 조각 색은 지면 3단 밝기를 이웃끼리 다르게 |
+| `pieChart` | 원그래프. pct 합 100<br>**엔진 5차 (M) 교과서 꼴**: `scale`(둘레 100칸 눈금) · `tickLabels`(0~90) · `title` · `center`(중심 점) · `width`. 조각 `{pct, label?, text?, open?, outside?}` — outside 는 원 밖 글과 짧은 선. `{pct:100, open:true}` 하나면 빈 눈금 원 |
 | `protractor` | 각도기 눈금 읽기. 「재어 보세요」는 그리지 않는다 |
 | `rotateFlip` | 돌리기·뒤집기 전후 쌍 |
 | `symmetry` | 선대칭·점대칭 |
@@ -1071,7 +1071,7 @@ barChart·lineChart 의 선택 필드  yStep: 양의 정수
 
 #### 4-23-c. 그래프 짝(`chartPair`) — **폭은 내용이 정하고, 못 담으면 던진다** (D-70 계열, 원장님 확정 2026-08-23)
 
-두 그래프에서 같은 항목의 값을 읽어 곱하는 유형. 계약은 `{kind:"chartPair", charts:[스펙, 스펙]}`
+두 그래프에서 같은 항목의 값을 읽어 곱하는 유형. 계약은 `{kind:"chartPair", charts:[스펙, 스펙]}`(엔진 5차 (M): 선택 `title` — 두 그래프 위 공통 제목 · 안쪽에 교과서 꼴 `stripChart` 도 된다)
 이고 **안쪽은 단독 스펙과 완전히 같은 모양**이다(`orient`·`title`·`yStep` 포함).
 
 - **합성은 좌표를 옮겨서** 한다 — `sanitize_svg` 가 `transform` 을 막으므로 **확대·축소로
