@@ -18,6 +18,8 @@ import {
 } from "@/lib/textbook/server/http";
 
 export const runtime = "nodejs";
+// 🔴 «살아 있음» 15분 기준(PUBLISH_STALE_SECONDS)보다 짧아야 한다 — 확정은 시작할 때 한 번만 활동 시각을 적으므로
+// 한 번의 확정이 15분을 넘기면 검증 중에 새 예약이 그 요청을 교체한다(codex 여섯째 재검토 · textbookRoutes 시험이 지킨다)
 export const maxDuration = 300;
 
 type Context = { params: Promise<{ editionId: string }> };

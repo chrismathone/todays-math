@@ -718,6 +718,91 @@ describe("사전 검사 · 예약", () => {
       expect(rows[0]).toMatchObject({ state: "running", sha256: null });
     });
 
+    it("그만둔 요청의 늦은 실패도 적히지 않는다 (codex 여섯째 재검토 — 고칠 것 1)", async () => {
+      const target = await draft();
+      const h = harness();
+      const a = randomUUID();
+      await reserve(target, h, a);
+      const revision = (await editionRow(target.editionId)).revision;
+      const late = harness();
+      late.deps = {
+        ...h.deps,
+        renderer: {
+          ...h.deps.renderer,
+          renderChunk: async () => {
+            await reserve({ ...target, revision }, h, randomUUID(), owner, a);
+            throw new Error("브라우저가 멈췄습니다.");
+          },
+        },
+      };
+      await runNextStep(db, owner, target.editionId, a, late.deps);
+      expect(await stateOf(a)).toBe("abandoned");
+      const { rows } = await pg.query<{
+        state: string;
+        result: { error?: string } | null;
+      }>(
+        `SELECT "state", "result" FROM "textbook_publish_step" WHERE "request_id" = $1 ORDER BY "idx" LIMIT 1`,
+        [a],
+      );
+      expect(rows[0]!.state).toBe("running");
+      expect(rows[0]!.result?.error).toBeUndefined();
+    });
+
+    it("조판이 안 끝나 거절된 확정은 만료 요청을 되살리지 않는다 (codex 여섯째 재검토 — 고칠 것 2)", async () => {
+      const target = await draft();
+      const h = harness();
+      const a = randomUUID();
+      await reserve(target, h, a);
+      await age(a, PUBLISH_STALE_SECONDS + 60);
+      const error = await refusal(
+        finalizePublish(db, owner, target.editionId, a, h.deps),
+      );
+      expect(error.status).toBe(409);
+      expect(error.message).toContain("아직 끝나지");
+      expect(await readOpenPublishJob(db, owner, target.editionId)).toBeNull();
+    });
+
+    it("같은 요청을 두 창이 동시에 확정하면 늦은 쪽은 이미 발행된 결과를 replayed 로 받는다 (codex 여섯째 재검토 — 막는 것)", async () => {
+      const target = await draft();
+      const h = harness();
+      const a = randomUUID();
+      await reserve(target, h, a);
+      expect((await runAll(target.editionId, a, h)).status).toBe("ready");
+      // B 가 요청을 «열림»으로 읽은 뒤, 시각 갱신 직전에 A 가 확정을 끝낸다
+      let first: Awaited<ReturnType<typeof finalizePublish>> | null = null;
+      const racing: TextbookDb = {
+        ...db,
+        execute: async (text, params) => {
+          if (
+            !first &&
+            /SET "updated_at"/.test(text) &&
+            /"state" = 'open'/.test(text)
+          )
+            first = await finalizePublish(
+              db,
+              owner,
+              target.editionId,
+              a,
+              h.deps,
+            );
+          return db.execute(text, params);
+        },
+      };
+      const second = await finalizePublish(
+        racing,
+        owner,
+        target.editionId,
+        a,
+        h.deps,
+      );
+      expect(first).toMatchObject({ status: "published" });
+      expect(second).toMatchObject({
+        status: "published",
+        replayed: true,
+        manifestHash: first!.manifestHash,
+      });
+    });
+
     it("그만둔 요청의 걸음은 임대를 잡지 못한다 (codex 다섯째 재검토 — 막는 것 1)", async () => {
       const target = await draft();
       const h = harness();
