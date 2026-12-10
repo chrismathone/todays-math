@@ -40,6 +40,7 @@ import type {
 import { buildSectionPreview } from "@/components/textbook/previewModel";
 import { editStructure } from "@/components/textbook/structureFields";
 import { TextbookStudioView } from "@/components/textbook/TextbookStudioView";
+import { installDialogPolyfill } from "@/__tests__/helpers/textbookContentPicker";
 import {
   createTextbookApi,
   type TextbookStudioApi,
@@ -335,8 +336,8 @@ async function openStudio(
       })}
     />,
   );
+  // 초안은 곧장 3단계 세부 편집이다(2026-12-10)
   fireEvent.click(await screen.findByRole("button", { name: "열기" }));
-  fireEvent.click(await screen.findByRole("button", { name: "세부 편집" }));
   await screen.findByRole("button", { name: "내용 수정" });
   return save;
 }
@@ -349,6 +350,9 @@ const closing = () => {
 const save = () =>
   fireEvent.click(screen.getByRole("button", { name: "이 구획 저장" }));
 const plain = (value: unknown) => JSON.parse(JSON.stringify(value));
+
+// «구획 고르기» · «이 구획 빼기» 창은 <dialog> 다(2026-12-10)
+installDialogPolyfill();
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -698,12 +702,12 @@ describe("연 상태는 그 구획의 것이다", () => {
     fireEvent.click(screen.getByRole("button", { name: "내용 수정" }));
     expect(screen.getByRole("button", { name: "접기" })).toBeVisible();
 
-    // 세부 화면의 목차로 옮긴다 — 편집기는 화면에 그대로 남고 원고만 바뀐다
-    const outline = within(screen.getByRole("navigation", { name: "단원" }));
-    const sectionButton = (title: string) =>
-      outline
-        .getAllByRole("button", { name: new RegExp(title) })
-        .find((button) => !button.hasAttribute("aria-label"))!;
+    // «구획 고르기» 창으로 옮긴다(2026-12-10 — 왼쪽 목차 대신) — 편집기는 화면에 그대로 남고 원고만 바뀐다
+    const sectionButton = (title: string) => {
+      fireEvent.click(screen.getByRole("button", { name: "구획 고르기" }));
+      const dialog = screen.getByRole("dialog", { name: "구획 고르기" });
+      return within(dialog).getByRole("radio", { name: new RegExp(title) });
+    };
     fireEvent.click(sectionButton("둘째 쪽"));
     expect(await screen.findByRole("textbox", { name: "본문" })).toHaveValue(
       "둘째 쪽 본문",

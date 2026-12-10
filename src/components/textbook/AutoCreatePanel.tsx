@@ -15,20 +15,15 @@ import {
 } from "@/contracts/textbookQuickCreate.contract";
 import {
   DEFAULT_TEXTBOOK_THEME,
-  TEXTBOOK_THEME_PRESETS,
   defaultComponentOrder,
   type QuickCreateComponentOrder,
   type TextbookTheme,
 } from "@/contracts/textbookQuickCreateLayout.contract";
-import {
-  DEFAULT_TEXTBOOK_CAST,
-  TEXTBOOK_CHARACTERS,
-} from "@/lib/textbook/characters";
+import { DEFAULT_TEXTBOOK_CAST } from "@/lib/textbook/characters";
 import {
   QUICK_CREATE_COMPONENT_LIST,
   QUICK_CREATE_CONCEPT_FORMATS,
   TEXTBOOK_CONCEPT_FORMATS_OPEN,
-  reviewComponentName,
   type QuickCreateConceptFormat,
 } from "./quickCreateComponentList";
 import {
@@ -51,10 +46,14 @@ const DIFFICULTY_LABELS = {
   challenge: "심화",
 };
 const COMPONENTS = QUICK_CREATE_COMPONENT_LIST;
-/** 교재 만들기의 세 단계(2026-12-09 원장님 확정 Wire A · Hi-fi H1) — 무엇을 담나 · 어떻게 놓이나 · 확정하고 만든다 */
-export const CREATE_STEPS = ["범위와 구성", "구성 확인", "조판"] as const;
-type Step = "scope" | "review" | "confirm";
-const STEP_INDEX: Record<Step, 0 | 1 | 2> = { scope: 0, review: 1, confirm: 2 };
+/**
+ * 교재 만들기의 세 단계 — 무엇을 담나 · 어떻게 놓이나 · 고치고 PDF 로(2026-12-09 Wire A · Hi-fi H1,
+ * 3단계는 2026-12-10 원장님 «세부 편집»으로 — Wire B2). «조판»이라는 낱말은 PDF 에만 쓴다.
+ * 이 판은 1 · 2단계를 맡는다. 2단계의 «초안 담기»로 담으면 3단계(세부 편집)는 교재 화면이 `CreateFrame` 안에 그린다.
+ */
+export const CREATE_STEPS = ["범위와 구성", "구성 확인", "세부 편집"] as const;
+type Step = "scope" | "review";
+const STEP_INDEX: Record<Step, 0 | 1> = { scope: 0, review: 1 };
 const RECOMMENDED_COMPONENTS: QuickCreateComponents =
   RECOMMENDED_QUICK_CREATE_COMPONENTS;
 
@@ -64,7 +63,7 @@ const errorMessage = (error: unknown) =>
     : "교재를 만들지 못했습니다. 다시 시도해 주세요.";
 
 /**
- * 위 단계 띠 — 지금 단계는 강조, 지난 단계는 «끝». 3단계의 초안 담기 · PDF 진행 화면(교재 화면 쪽)도 같은 띠를 쓴다.
+ * 위 단계 띠 — 지금 단계는 강조, 지난 단계는 «끝». 3단계 세부 편집(교재 화면 쪽)도 같은 띠를 쓴다.
  */
 export function CreateSteps({ current }: { current: 0 | 1 | 2 }) {
   return (
@@ -91,17 +90,25 @@ export function CreateSteps({ current }: { current: 0 | 1 | 2 }) {
  */
 export function CreateBar({
   title,
+  titleAction,
   detail,
+  note,
   children,
 }: {
   title: ReactNode;
+  /** 바 위에 붙어 다니는 한 줄(2단계 «되돌릴 수 없음»). 바와 같이 아래에 고정된다. */
+  note?: ReactNode;
+  /** 제목 바로 옆의 작은 단추(3단계 «제목 바꾸기»). */
+  titleAction?: ReactNode;
   detail?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <div className={styles.bar} role="group" aria-label="교재 만들기 진행">
+      {note ? <div className={styles.barNote}>{note}</div> : null}
       <p className={styles.barSummary} aria-live="polite">
         <strong>{title}</strong>
+        {titleAction}
         {detail ? <span> · {detail}</span> : null}
       </p>
       <div className={styles.barActions}>{children}</div>
@@ -110,8 +117,8 @@ export function CreateBar({
 }
 
 /**
- * 3단계의 뒤쪽(초안 담은 뒤 · PDF 진행) 판 — 다른 단계와 같은 흰 카드 안에 위 단계 띠 · 한 줄 알림 띠 · 아래 고정 바를 둔다
- * (리드 2026-12-09 «머리가 거칠다»). 교재 화면이 그린다.
+ * 3단계 «세부 편집»의 판 — 다른 단계와 같은 흰 카드 안에 위 단계 띠 · 한 줄 알림 띠 · 아래 고정 바를 둔다
+ * (리드 2026-12-09 «머리가 거칠다» · 원장님 2026-12-10 Wire B2). 교재 화면이 그린다.
  */
 export function CreateFrame({
   notice,
@@ -156,7 +163,6 @@ export function AutoCreatePanel({
     "basic" | "standard" | "challenge"
   >("standard");
   const [count, setCount] = useState("8");
-  const [title, setTitle] = useState("");
   const [components, setComponents] = useState<QuickCreateComponents>(
     RECOMMENDED_COMPONENTS,
   );
@@ -288,7 +294,6 @@ export function AutoCreatePanel({
     difficulty,
     problemCountPerUnit: problemComponents ? problemCount : 8,
     ...quickCreateSelectionInput(components),
-    ...(title.trim() ? { title: title.trim() } : {}),
   };
   /**
    * The creation request: the plan, then what step 2 decided. An untouched order or colour sends
@@ -330,10 +335,6 @@ export function AutoCreatePanel({
     setStep(next);
     panelRef.current?.scrollIntoView?.({ block: "start" });
   };
-  const rangeText = selected.length
-    ? `${selected[0]?.section ?? ""}${selected.length > 1 ? ` ~ ${selected.at(-1)?.section}` : ""}`
-    : "";
-  const suggestedTitle = `${gradeLabel} ${semester}학기 · ${selected[0]?.section ?? "범위를 선택하세요"}${selected.length > 1 ? ` ~ ${selected.at(-1)?.section}` : ""}`;
   const formatLabel =
     QUICK_CREATE_CONCEPT_FORMATS.find((entry) => entry.key === format)?.label ??
     "대화형";
@@ -344,32 +345,6 @@ export function AutoCreatePanel({
     problemComponents && validCount
       ? ` · 최대 ${selected.length * problemCount}문제`
       : "";
-  const castNames = [cast.teacherId, cast.student1Id, cast.student2Id]
-    .map(
-      (id) =>
-        TEXTBOOK_CHARACTERS.find((character) => character.id === id)?.name,
-    )
-    .filter(Boolean)
-    .join(" · ");
-  const presetLabel =
-    Object.values(TEXTBOOK_THEME_PRESETS).find(
-      (preset) => JSON.stringify(preset.theme) === JSON.stringify(theme),
-    )?.label ?? "칸마다 고른 색";
-  const orderLabels = [
-    ...(["cover", "tableOfContents"] as const),
-    ...order.front,
-    "unitIntro" as const,
-    ...order.section,
-    ...order.unitEnd,
-    ...order.back,
-  ]
-    .filter((key) => components[key as keyof QuickCreateComponents])
-    .map((key) =>
-      key === "dialogue"
-        ? `개념 설명(${formatLabel})`
-        : reviewComponentName(key as keyof QuickCreateComponents),
-    );
-
   const rangePicker = rangeOpen ? (
     <PickerDialog
       title={rangeOpen === "start" ? "시작 범위 고르기" : "끝 범위 고르기"}
@@ -683,88 +658,6 @@ export function AutoCreatePanel({
     </>
   );
 
-  const confirmStep = (
-    <div className={styles.confirm}>
-      <section className={styles.card} aria-labelledby="quick-create-confirm">
-        <h3 id="quick-create-confirm">확정할 내용</h3>
-        <dl className={styles.facts}>
-          <dt>범위</dt>
-          <dd>
-            {gradeLabel} {semester}학기 · {rangeText} · 소단원 {selected.length}
-            개
-          </dd>
-          <dt>난이도 · 문제</dt>
-          <dd>
-            {DIFFICULTY_LABELS[difficulty]}
-            {problemComponents
-              ? ` · 소단원당 최대 ${problemCount}문제`
-              : " · 문제 구성 없음"}
-          </dd>
-          <dt>형태 · 구성</dt>
-          <dd>
-            {formatLabel} · {enabled}가지 구성
-          </dd>
-          <dt>순서</dt>
-          <dd>{orderLabels.join(" → ")}</dd>
-          <dt>색 · 등장인물</dt>
-          <dd>
-            {presetLabel}
-            {format === "book" ? "" : ` · ${castNames}`}
-          </dd>
-        </dl>
-      </section>
-      <div className={styles.confirmSide}>
-        <section className={styles.card}>
-          <label className={styles.titleField}>
-            교재 제목
-            <input
-              value={title}
-              maxLength={120}
-              placeholder={suggestedTitle}
-              disabled={busy}
-              onChange={(event) => setTitle(event.target.value)}
-            />
-          </label>
-          <p className={styles.muted}>
-            비워 두면 «{suggestedTitle}»으로 정합니다.
-          </p>
-        </section>
-        <section className={styles.card} aria-labelledby="quick-create-plan">
-          <h3 id="quick-create-plan">조판 순서</h3>
-          <ol className={styles.plan}>
-            <li data-state={busy ? "running" : undefined}>
-              <span>1</span>
-              <strong>초안 담기</strong>
-              <small>
-                {busy
-                  ? "문제와 개념을 담고 있습니다…"
-                  : "문제와 개념을 담습니다"}
-              </small>
-            </li>
-            <li>
-              <span>2</span>
-              <strong>초안 확인 · 세부 편집</strong>
-              <small>고칠 것이 있으면 고치고 넘어갑니다</small>
-            </li>
-            <li>
-              <span>3</span>
-              <strong>PDF 만들기 · 발행</strong>
-              <small>학생용 · 교사용 · 정답과 해설 · 발행 뒤 원고 잠김</small>
-            </li>
-          </ol>
-        </section>
-        <p className={styles.lock} role="note">
-          <strong>되돌릴 수 없음</strong>
-          <span>
-            조판을 시작하면 범위 · 구성 · 형태와 제작 단계의 구성 순서를 바꿀 수
-            없습니다. 바꾸려면 새 교재를 만듭니다. 목차와 원고는 세부 편집에서
-            고칠 수 있습니다.
-          </span>
-        </p>
-      </div>
-    </div>
-  );
-
   const bar =
     step === "scope" ? (
       <CreateBar
@@ -790,10 +683,19 @@ export function AutoCreatePanel({
           다음 — 구성 확인
         </button>
       </CreateBar>
-    ) : step === "review" ? (
+    ) : (
       <CreateBar
         title={scopeTitle}
         detail={`${DIFFICULTY_LABELS[difficulty]} · ${formatLabel} · ${enabled}가지 구성${problemText}`}
+        note={
+          <p className={styles.lock} role="note">
+            <strong>되돌릴 수 없음</strong>
+            <span>
+              초안을 담으면 범위 · 구성 · 형태 · 순서를 바꿀 수 없습니다. 원고는
+              다음 단계(세부 편집)에서 고칩니다.
+            </span>
+          </p>
+        }
       >
         <button
           type="button"
@@ -807,31 +709,9 @@ export function AutoCreatePanel({
           type="button"
           className={styles.barPrimary}
           disabled={!ready || busy}
-          onClick={() => showStep("confirm")}
-        >
-          다음 — 조판
-        </button>
-      </CreateBar>
-    ) : (
-      <CreateBar
-        title={title.trim() || suggestedTitle}
-        detail={`${enabled}가지 구성${problemText}`}
-      >
-        <button
-          type="button"
-          className={styles.barButton}
-          disabled={busy}
-          onClick={() => showStep("review")}
-        >
-          이전
-        </button>
-        <button
-          type="button"
-          className={styles.barPrimary}
-          disabled={!ready || busy}
           onClick={() => void start()}
         >
-          {busy ? "문제와 개념을 담고 있습니다…" : "조판 시작"}
+          {busy ? "문제와 개념을 담고 있습니다…" : "초안 담기"}
         </button>
       </CreateBar>
     );
@@ -859,7 +739,6 @@ export function AutoCreatePanel({
             busy={busy}
           />
         ) : null}
-        {step === "confirm" ? confirmStep : null}
         {error ? (
           <p role="alert" className={styles.error}>
             {error}

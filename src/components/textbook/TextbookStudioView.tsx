@@ -25,15 +25,9 @@ import {
   lectureRefsFor,
   manuscriptLocked,
   mergeCapturedSection,
-  moveOutlineSection,
-  moveOutlineUnit,
-  measuredSpreadAnchor,
-  nextMeasuredSpread,
   orderBlankPicks,
+  publishHeadline,
   sourceUnitIdsFor,
-  spreadStarts,
-  suggestSectionKey,
-  TEMPLATE_CHOICES,
   withConceptLecture,
   type AssignmentRow,
   type Audience,
@@ -41,8 +35,6 @@ import {
   type ConceptDraft,
   type EditionDetail,
   type NamedChoice,
-  type MeasuredPageRef,
-  type OutlineUnit,
   type PaperPreviewInput,
   type PreviewMode,
   type PublishJob,
@@ -52,7 +44,6 @@ import {
   type StudioIssue,
   type StudioPane,
   type VideoBinding,
-  type ZoomMode,
 } from "@/components/textbook/model";
 import type { TextbookConcept } from "@/contracts/textbookConcept.contract";
 import {
@@ -60,10 +51,8 @@ import {
   ConfigPanel,
   LectureLink,
   ObservationForm,
-  Outline,
   PreviewModeButtons,
   PreviewPane,
-  PublishPanel,
   ReissuePanel,
   ReviewTable,
   SectionEditor,
@@ -76,6 +65,7 @@ import {
   type BookPreviewCache,
 } from "@/components/textbook/bookPreview";
 import { SectionMeasure } from "@/components/textbook/measuredPreview";
+import { PickerDialog } from "@/components/picker-dialog/PickerDialog";
 import { SolutionsPreview } from "@/components/textbook/SolutionsPreview";
 import { buildSectionPreview } from "@/components/textbook/previewModel";
 import { simpleSectionLabels } from "@/components/textbook/simpleNavigation";
@@ -94,8 +84,40 @@ import {
 
 export type { PaperPreviewInput };
 
-type Panel =
-  "edit" | "review" | "publish" | "assign" | "reissue" | "video" | "import";
+/**
+ * 세부 편집 «더 보기»의 판 — 원고 곁의 일은 창으로 연다(2026-12-10 Wire B2). «발행»은 바의 «PDF 만들기»와 같은 일이라 없다.
+ * 배정 · 영상 · 다시 출제는 발행된 교재에서만 연다.
+ */
+type Sheet = "review" | "config" | "export" | "assign" | "video" | "reissue";
+const SHEET_TITLES: Record<Sheet, string> = {
+  review: "검수",
+  config: "교재 설정",
+  export: "내보내기",
+  assign: "배정",
+  video: "영상",
+  reissue: "다시 출제",
+};
+/** 앞붙이(표지 · 목차 · 학습 안내 …)의 단원 — 세부 편집은 그 뒤 첫 본문 구획에서 연다 */
+const FRONT_MATTER_UNIT = "front-matter";
+
+/** 고칠 수 있는 초안인가 — 초안은 열면 곧장 세부 편집(교재 만들기 3단계)이다. 발행 · 보관본은 완성 보기 */
+const draftViewOf = (next: EditionDetail, bookArchived: boolean) =>
+  !manuscriptLocked(
+    next.structureSource?.edition?.status,
+    bookArchived || Boolean(next.structureSource?.book?.archivedAt),
+  );
+
+/**
+ * 판본을 열 때 처음 읽을 구획 — 세부 편집은 앞붙이(표지 · 목차 · 학습 안내 …) 다음의 첫 본문 구획, 완성 보기는 맨 앞.
+ * `first` 는 구별 이름표를 짓는 목차(맨 앞 구획)다 — 본문 구획에서 열면 따로 읽는다.
+ */
+function openingSections(next: EditionDetail, draftView: boolean) {
+  const first = next.units.flatMap((unit) => unit.sections)[0] ?? null;
+  const body = next.units
+    .filter((unit) => unit.unitKey !== FRONT_MATTER_UNIT)
+    .flatMap((unit) => unit.sections)[0];
+  return { first, start: draftView ? (body ?? first) : first };
+}
 
 function messageOf(reason: unknown): string {
   return reason instanceof Error && reason.message
@@ -122,7 +144,7 @@ function sameDraft(
 }
 
 type PendingNav =
-  | { kind: "section"; sectionId: string; entry?: "first" | "last" }
+  | { kind: "section"; sectionId: string }
   | { kind: "list" }
   | { kind: "new-draft" }
   /** 작업실 밖으로 나가는 앱 안 링크 — 같은 출처의 경로만 담는다 */
@@ -202,9 +224,23 @@ export function TextbookStudioView({
   const [showServer, setShowServer] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [mode, setMode] = useState<PreviewMode>("student");
-  const [zoom, setZoom] = useState<ZoomMode>("fit");
   const [pane, setPane] = useState<StudioPane>("manuscript");
-  const [panel, setPanel] = useState<Panel>("edit");
+  /** 세부 편집 «더 보기»에서 연 판과 머리 · 바의 창들 — 열린 것만 그린다 */
+  const [sheet, setSheet] = useState<Sheet | null>(null);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [pickerQuery, setPickerQuery] = useState("");
+  const [removeOpen, setRemoveOpen] = useState(false);
+  const [bookOpen, setBookOpen] = useState(false);
+  /** «제목 바꾸기» 창의 입력 — null 이면 창이 닫혀 있다 */
+  const [renameDraft, setRenameDraft] = useState<string | null>(null);
+  const moreButton = useRef<HTMLButtonElement>(null);
+  const moreWrap = useRef<HTMLDivElement>(null);
+  const pickerButton = useRef<HTMLButtonElement>(null);
+  const removeButton = useRef<HTMLButtonElement>(null);
+  const bookButton = useRef<HTMLButtonElement>(null);
+  const renameButton = useRef<HTMLButtonElement>(null);
+  const moreMenuId = useId();
   const [publishStatus, setPublishStatus] = useState<PublishStatus>("idle");
   const [pdfJob, setPdfJob] = useState<PublishJob | null>(null);
   const pdfRequest = useRef<{
@@ -231,13 +267,6 @@ export function TextbookStudioView({
   );
   /** 완성 보기의 띠를 넘기다 맨 앞에 보이는 구획 — «세부 편집»이 그 구획에서 열린다 */
   const visibleSection = useRef<string | null>(null);
-  const [measuredPages, setMeasuredPages] = useState<MeasuredPageRef[]>([]);
-  const [spreadIndex, setSpreadIndex] = useState<number | null>(null);
-  const [seenMeasureKey, setSeenMeasureKey] = useState<string | null>(null);
-  const pendingSpreadEntry = useRef<{
-    key: string;
-    entry: "first" | "last";
-  } | null>(null);
   const [reissueClasses, setReissueClasses] = useState<NamedChoice[]>([]);
   const [reissueUnits, setReissueUnits] = useState<NamedChoice[]>([]);
   const [diffSummary, setDiffSummary] = useState<string | null>(null);
@@ -300,7 +329,6 @@ export function TextbookStudioView({
     creatingRef.current = creating;
   }, [creating]);
   const [simplePreview, setSimplePreview] = useState(true);
-  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   const [conceptSource, setConceptSource] = useState<TextbookConcept | null>(
     null,
   );
@@ -311,8 +339,6 @@ export function TextbookStudioView({
   const [savedLinks, setSavedLinks] = useState<TextbookConcept["links"]>([]);
   const [confirmLinkIds, setConfirmLinkIds] = useState<string[]>([]);
   const [confirmEntryIds, setConfirmEntryIds] = useState<string[]>([]);
-  const [newUnitKey, setNewUnitKey] = useState("");
-  const [newUnitTitle, setNewUnitTitle] = useState("");
   const [pendingNav, setPendingNav] = useState<PendingNav | null>(null);
   /** «저장 후 이동»이 도는 동안 — 같은 단추를 두 번 누르지 못하게 한다 */
   const [leaving, setLeaving] = useState(false);
@@ -324,11 +350,6 @@ export function TextbookStudioView({
     label: string;
   } | null>(null);
   const exportEpoch = useRef(0);
-  const [newSectionTitle, setNewSectionTitle] = useState("");
-  const [newSectionKey, setNewSectionKey] = useState("");
-  const [newTemplateKey, setNewTemplateKey] = useState("basic");
-  /** 새 구획을 넣을 단원. 비어 있으면 지금 연 구획의 단원이다 */
-  const [newSectionUnitKey, setNewSectionUnitKey] = useState("");
   /**
    * 발행 확정이 성공한 판본들 — 판본을 다시 읽기 전에 먼저 잠근다. 판본별이다: 늦게 끝난 A 의 확정이
    * B 의 완료 표시를 덮지 않는다(codex 넷째 재검토 3). ref 는 늦은 응답이 «이 판본을 확정했나»를 읽는 정본이다
@@ -417,11 +438,7 @@ export function TextbookStudioView({
   /** 구획 읽기의 차례 — 겹친 읽기 가운데 마지막 것만 화면에 올린다 */
   const loadTurn = useRef(0);
   const loadSection = useCallback(
-    async function loadSection(
-      nextEdition: EditionDetail,
-      sectionId: string,
-      entry: "first" | "last" = "first",
-    ) {
+    async function loadSection(nextEdition: EditionDetail, sectionId: string) {
       // 읽는 사이에 다른 구획 · 판본을 읽기 시작했으면(주소 동기화는 처리 중에도 판본을 연다) 이 읽기는 버린다 —
       // 늦게 온 앞 읽기가 뒤에 연 원고와 개념 상태를 덮지 않는다.
       const turn = ++loadTurn.current;
@@ -479,12 +496,6 @@ export function TextbookStudioView({
         setConfirmLinkIds([]);
         setConfirmEntryIds([]);
       }
-      pendingSpreadEntry.current = {
-        key: `${nextEdition.editionId}:${sectionId}`,
-        entry,
-      };
-      setMeasuredPages([]);
-      setSpreadIndex(null);
       setDraft(aligned);
       setSaved(structuredClone(aligned));
       setConflict(null);
@@ -505,6 +516,22 @@ export function TextbookStudioView({
       setPendingNav,
       setDiffSummary,
     ],
+  );
+  /**
+   * 목차(맨 앞 구획)만 따로 읽는다 — 세부 편집은 첫 본문 구획에서 열리지만 구획의 구별 이름표는 목차가 짓는다.
+   * 책 전체를 앞에서부터 읽지 않는다(«책 전체 보기» 창을 열 때만 읽는다).
+   */
+  const readContents = useCallback(
+    (editionId: string, sectionId: string) => {
+      api
+        .getSection(editionId, sectionId)
+        .then((section) => {
+          if (shownEdition.current === editionId)
+            setNavigationContents(section);
+        })
+        .catch(() => undefined);
+    },
+    [api, setNavigationContents],
   );
 
   /** 늦게 끝난 요청이 «지금 연 판본»의 것인지 견줄 때 본다 */
@@ -597,17 +624,24 @@ export function TextbookStudioView({
         setNotice(null);
         setPublishRead(null);
         setEdition(next);
-        setSimplePreview(true);
+        // 초안은 곧장 세부 편집(교재 만들기 3단계) — 발행 · 보관본은 완성 보기(원장님 2026-12-10 · 리드 기본값)
+        const draftView = draftViewOf(next, false);
+        setFlowStage(draftView ? { editionId: next.editionId } : null);
+        setSimplePreview(!draftView);
         setMode("student");
-        const first = next.units.flatMap((unit) => unit.sections)[0];
-        if (!first) {
+        setPane("manuscript");
+        setNavigationContents(null);
+        const { first, start } = openingSections(next, draftView);
+        if (!first || !start) {
           // 읽을 구획이 없어도 앞서 시작한 읽기는 무효다 — 늦게 와서 빈 판본에 옛 원고를 세우지 않게 한다
           loadTurn.current += 1;
           setDraft(null);
           setSaved(null);
           return;
         }
-        return loadSection(next, first.sectionId);
+        if (start.sectionId !== first.sectionId)
+          readContents(next.editionId, first.sectionId);
+        return loadSection(next, start.sectionId);
       })
       .catch((reason: unknown) => {
         if (cancel || openTurn.current !== turn) return;
@@ -620,7 +654,7 @@ export function TextbookStudioView({
       cancel = true;
       settle();
     };
-  }, [api, initialEditionId, loadSection]);
+  }, [api, initialEditionId, loadSection, readContents]);
 
   useEffect(() => {
     if (!edition) return;
@@ -746,17 +780,24 @@ export function TextbookStudioView({
       pdfRequest.current = null;
       setPublishStatus("idle");
       setIssues([]);
-      setPanel("edit");
-      setSimplePreview(true);
+      closeWindows();
+      // 초안은 곧장 세부 편집(교재 만들기 3단계) — 발행 · 보관본은 완성 보기(원장님 2026-12-10 · 리드 기본값)
+      const draftView = draftViewOf(next, book.archived);
+      if (draftView) setFlowStage({ editionId: next.editionId });
+      setSimplePreview(!draftView);
       setMode("student");
-      const first = next.units.flatMap((unit) => unit.sections)[0];
-      if (!first) {
+      setPane("manuscript");
+      setNavigationContents(null);
+      const { first, start } = openingSections(next, draftView);
+      if (!first || !start) {
         loadTurn.current += 1;
         setDraft(null);
         setSaved(null);
         return { editionId: next.editionId };
       }
-      await loadSection(next, first.sectionId);
+      if (start.sectionId !== first.sectionId)
+        readContents(next.editionId, first.sectionId);
+      await loadSection(next, start.sectionId);
       return openTurn.current === turn ? { editionId: next.editionId } : null;
     } catch (reason) {
       if (openTurn.current === turn) {
@@ -838,19 +879,26 @@ export function TextbookStudioView({
     return true;
   }
 
-  async function openSection(
-    sectionId: string,
-    entry: "first" | "last" = "first",
-  ) {
+  async function openSection(sectionId: string) {
     if (!edition) return;
     setBusy(true);
     try {
-      await loadSection(edition, sectionId, entry);
+      await loadSection(edition, sectionId);
     } catch (reason) {
       setNotice(messageOf(reason));
     } finally {
       setBusy(false);
     }
+  }
+
+  /** 세부 편집의 창 · 메뉴를 모두 닫는다 — 판본이 바뀌거나 목록으로 나갈 때 */
+  function closeWindows() {
+    setSheet(null);
+    setMoreOpen(false);
+    setPickerOpen(false);
+    setRemoveOpen(false);
+    setBookOpen(false);
+    setRenameDraft(null);
   }
 
   /** 내보낸 파일 링크를 치운다 — 진행 중인 내보내기의 결과도 받지 않는다. 주소 해제는 아래 효과가 한다 */
@@ -877,6 +925,7 @@ export function TextbookStudioView({
     setConceptLink(null);
     setPublishRead(null);
     setFlowStage(null);
+    closeWindows();
     setCreating(false);
     openTurn.current += 1;
     // 교재 화면의 알림(«…을 담았습니다» 등)은 목록에 따라오지 않는다
@@ -905,8 +954,14 @@ export function TextbookStudioView({
       shownEdition.current = next.editionId;
       setEdition(next);
       setNotice("새 초안을 만들었습니다.");
-      const first = next.units.flatMap((unit) => unit.sections)[0];
-      if (!first) {
+      // 새 초안도 곧장 세부 편집이다
+      closeWindows();
+      setFlowStage({ editionId: next.editionId });
+      setSimplePreview(false);
+      setPane("manuscript");
+      setNavigationContents(null);
+      const { first, start } = openingSections(next, true);
+      if (!first || !start) {
         loadTurn.current += 1;
         setDraft(null);
         setSaved(null);
@@ -916,7 +971,9 @@ export function TextbookStudioView({
         setConfirmEntryIds([]);
         return;
       }
-      await loadSection(next, first.sectionId);
+      if (start.sectionId !== first.sectionId)
+        readContents(next.editionId, first.sectionId);
+      await loadSection(next, start.sectionId);
     } catch (reason) {
       setNotice(messageOf(reason));
     } finally {
@@ -968,7 +1025,7 @@ export function TextbookStudioView({
       }
       return;
     }
-    await openSection(nav.sectionId, nav.entry);
+    await openSection(nav.sectionId);
   }
 
   function selectSection(sectionId: string) {
@@ -1404,51 +1461,6 @@ export function TextbookStudioView({
     }
   }
 
-  function movePage(direction: -1 | 1) {
-    if (busy || pendingNav) return;
-    const next = nextMeasuredSpread(measuredPages, spreadIndex, direction);
-    if (next !== null) {
-      setSpreadIndex(next);
-      return;
-    }
-    moveSpread(direction);
-  }
-
-  function moveSpread(direction: -1 | 1) {
-    if (!edition || !draft) return;
-    const starts = spreadStarts(edition.units);
-    const current = starts.indexOf(draft.sectionId);
-    if (current < 0) return;
-    const nextIndex = current + direction;
-    const sectionId = starts[nextIndex];
-    if (!sectionId) return;
-    requestNav({
-      kind: "section",
-      sectionId,
-      entry: direction === -1 ? "last" : "first",
-    });
-  }
-
-  async function followJob(job: PublishJob) {
-    if (!edition) return;
-    let current = job;
-    setPdfJob(current);
-    setPublishStatus(current.status);
-    setIssues(current.issues);
-    for (let attempt = 0; attempt < 5; attempt += 1) {
-      if (current.status !== "reserved" && current.status !== "running") return;
-      try {
-        current = await api.readJob(edition.editionId, current.jobId);
-      } catch (reason) {
-        setNotice(messageOf(reason));
-        return;
-      }
-      setPublishStatus(current.status);
-      setIssues(current.issues);
-      setPdfJob(current);
-    }
-  }
-
   /**
    * 예약한(또는 이어 받은) 발행 작업을 끝까지 조판하고 확정한다 — 바쁨 표시는 부르는 쪽이 진다.
    * 그사이 다른 판본을 열었으면(판본 열기 차례가 바뀌면) 진행 · 결과를 지금 화면에 올리지 않는다(codex 재검토 3).
@@ -1597,40 +1609,210 @@ export function TextbookStudioView({
     }
   }
 
-  async function persistOutline(units: OutlineUnit[]) {
+  /** 아래 바 «제목 바꾸기» — 판본 설정의 제목만 바꿔 저장한다(2단계에서 받던 제목 칸을 여기로 옮겼다 — 2026-12-10) */
+  async function renameEdition(title: string) {
     if (!edition) return;
     if (refuseLocked()) return;
     if (!edition.structureSource) {
-      setNotice("목차 원본이 없어 순서를 저장하지 않습니다.");
+      setNotice("설정 원본이 없어 제목을 저장하지 않습니다.");
       return;
     }
-    const edited = applyEditionEdits(edition.structureSource, { units });
+    const trimmed = title.trim();
+    if (!trimmed) {
+      setNotice("제목을 입력해 주세요.");
+      return;
+    }
+    const edited = applyEditionEdits(edition.structureSource, {
+      title: trimmed,
+    });
     if (!edited.ok) {
       setNotice(edited.message);
       return;
     }
-    // 목차 저장도 구조를 바꾸는 작업이다 — 도는 동안 이동 · 입력 · 다른 구조 변경을 막고, 응답은 그 판본에만 올린다
     if (!begin()) return;
-    const previous = edition;
-    setEdition({ ...edition, units });
+    const target = edition.editionId;
     try {
       const next = await api.patchEdition({
-        editionId: edition.editionId,
+        editionId: target,
         expectedRevision: edition.structureRevision,
         requestId: newRequestId(),
         source: edited.source,
       });
-      if (!editionOpen(previous.editionId)) return;
+      if (!editionOpen(target)) return;
       setEdition(next);
-      setNotice("목차를 저장했습니다.");
+      setRenameDraft(null);
+      booksTurn.current += 1;
+      setBooks((current) =>
+        current
+          ? current.map((row) =>
+              row.activeEditionId === target
+                ? { ...row, title: next.title }
+                : row,
+            )
+          : current,
+      );
+      setNotice("제목을 바꿨습니다.");
     } catch (reason) {
-      if (!editionOpen(previous.editionId)) return;
-      setEdition(previous);
-      setNotice(messageOf(reason));
+      if (editionOpen(target)) setNotice(messageOf(reason));
     } finally {
       setBusy(false);
     }
   }
+
+  /**
+   * «이 구획 빼기» — 확인 창에서 [빼기]를 눌렀다. 빼고 나면 판본을 다시 읽고 그 다음 구획(없으면 앞 구획)을 연다.
+   * 빼는 동안 다른 구획을 열어 고치면 늦은 응답이 그 원고를 비운다 — 이동과 입력을 막는다.
+   */
+  function removeSection() {
+    setRemoveOpen(false);
+    if (!edition || !draft) return;
+    if (refuseLocked()) return;
+    if (!begin()) return;
+    const target = edition.editionId;
+    const order = edition.units.flatMap((unit) =>
+      unit.sections.map((section) => section.sectionId),
+    );
+    const at = order.indexOf(draft.sectionId);
+    api
+      .deleteSection(target, draft.sectionId, draft.revision, newRequestId())
+      .then(() => api.openEdition(target))
+      .then(async (next) => {
+        if (!editionOpen(target)) return;
+        setEdition(next);
+        const left = new Set(
+          next.units.flatMap((unit) =>
+            unit.sections.map((section) => section.sectionId),
+          ),
+        );
+        const following =
+          order.slice(at + 1).find((id) => left.has(id)) ??
+          order
+            .slice(0, Math.max(0, at))
+            .reverse()
+            .find((id) => left.has(id));
+        if (following) await loadSection(next, following);
+        else {
+          loadTurn.current += 1;
+          setDraft(null);
+          setSaved(null);
+        }
+        // 그사이 다른 판본이 열렸으면 그 화면에 알리지 않는다
+        if (editionOpen(target)) setNotice("구획을 뺐습니다.");
+      })
+      .catch((reason: unknown) => setNotice(messageOf(reason)))
+      .finally(() => setBusy(false));
+  }
+
+  /** «더 보기 › 검수»의 사전 점검 — PDF 를 만들 때 막을 항목을 미리 본다 */
+  function runPreflight() {
+    if (!edition || refuseLocked()) return;
+    const target = edition.editionId;
+    setBusy(true);
+    api
+      .preflight(target, newRequestId())
+      .then((result) => {
+        if (!editionOpen(target)) return;
+        setIssues(result.issues);
+        setPublishStatus(result.ok ? "idle" : "preflight-failed");
+      })
+      .catch((reason: unknown) => setNotice(messageOf(reason)))
+      .finally(() => setBusy(false));
+  }
+
+  /** «더 보기 › 내보내기» — 교환 파일을 만들어 창 안에 내려받기 링크로 둔다 */
+  function startExport(): boolean {
+    if (!edition) return false;
+    if (workDirty) {
+      setNotice("수정한 원고를 저장한 뒤 내보내 주세요.");
+      return false;
+    }
+    const epoch = ++exportEpoch.current;
+    const asked = {
+      editionId: edition.editionId,
+      revision: edition.aggregateRevision,
+      title: edition.title,
+    };
+    setExportLink(null);
+    api
+      .readExport(asked.editionId)
+      .then((link) => {
+        const now = editionRef.current;
+        if (
+          epoch !== exportEpoch.current ||
+          now?.editionId !== asked.editionId ||
+          now.aggregateRevision !== asked.revision
+        ) {
+          // 그사이 다른 판본으로 옮겼거나 원고가 바뀌었다 — 지난 결과는 올리지 않는다
+          URL.revokeObjectURL(link.href);
+          return;
+        }
+        setExportLink({
+          editionId: asked.editionId,
+          revision: asked.revision,
+          href: link.href,
+          label: `${asked.title} 교환 파일`,
+        });
+      })
+      .catch((reason: unknown) => setNotice(messageOf(reason)));
+    return true;
+  }
+
+  /** «더 보기»의 한 줄을 눌렀다 — 메뉴를 닫고 그 판을 창으로 연다(필요한 목록은 그때 읽는다) */
+  function openSheet(next: Sheet) {
+    setMoreOpen(false);
+    if (!edition) return;
+    if (next === "export" && !startExport()) return;
+    if (next === "assign")
+      api
+        .listAssignments(edition.editionId)
+        .then(setAssignments)
+        .catch((reason: unknown) => setNotice(messageOf(reason)));
+    if (next === "reissue") {
+      void loadClasses().then(setReissueClasses);
+      void loadUnits().then(setReissueUnits);
+    }
+    if (next === "video") {
+      const policy = edition.config.videoPolicy;
+      api
+        .listVideos(edition.editionId)
+        .then((rows) => setVideos(rows.map((row) => ({ ...row, policy }))))
+        .catch((reason: unknown) => setNotice(messageOf(reason)));
+      api
+        .listVideoChoices()
+        .then(setVideoChoices)
+        .catch((reason: unknown) => setNotice(messageOf(reason)));
+    }
+    setSheet(next);
+  }
+
+  function closeSheet() {
+    if (sheet === "export") forgetExport();
+    setSheet(null);
+  }
+
+  // «더 보기» 메뉴 — 바깥을 누르거나 Esc 면 닫는다
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onDown = (event: PointerEvent) => {
+      if (
+        event.target instanceof Node &&
+        moreWrap.current?.contains(event.target)
+      )
+        return;
+      setMoreOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setMoreOpen(false);
+      moreButton.current?.focus();
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [moreOpen]);
 
   async function saveLecture(
     lectureId: string,
@@ -1777,16 +1959,6 @@ export function TextbookStudioView({
     return () => URL.revokeObjectURL(href);
   }, [exportLink, exportVisible]);
 
-  /** 새 구획이 들어갈 단원 — 고른 단원, 없으면 지금 연 구획의 단원, 그것도 없으면 첫 단원 */
-  const sectionUnitKey =
-    edition?.units.find((unit) => unit.unitKey === newSectionUnitKey)
-      ?.unitKey ??
-    edition?.units.find((unit) => unit.unitKey === draft?.unitKey)?.unitKey ??
-    edition?.units[0]?.unitKey ??
-    "";
-  const templateListed = TEMPLATE_CHOICES.some(
-    (choice) => choice.id === newTemplateKey,
-  );
   /** 이 판본에 저장돼 있지만 어느 구획에도 놓이지 않은 개념 */
   const unattachedConcepts: NamedChoice[] = (material?.concepts ?? [])
     .filter((concept) => concept.sectionKey === null)
@@ -1817,34 +1989,6 @@ export function TextbookStudioView({
     : { ok: true as const, groups: [] };
   const previewVariant =
     audience === "teacher" && mode === "teacher" ? "teacher" : "student";
-  const measureIdentity = `${edition?.editionId ?? ""}:${draft?.sectionId ?? ""}`;
-  const measureKey = `${measureIdentity}:${previewVariant}`;
-  if (seenMeasureKey !== measureKey) {
-    setSeenMeasureKey(measureKey);
-    if (seenMeasureKey !== null) {
-      setMeasuredPages([]);
-      setSpreadIndex(null);
-    }
-  }
-  const onMeasuredPages = useCallback(
-    (pages: MeasuredPageRef[]) => {
-      const pending = pendingSpreadEntry.current;
-      const entry = pending?.key === measureIdentity ? pending.entry : null;
-      if (entry) pendingSpreadEntry.current = null;
-      setMeasuredPages(pages);
-      setSpreadIndex((current) =>
-        measuredSpreadAnchor(
-          pages,
-          entry === "last"
-            ? Math.max(...pages.map((page) => page.physicalPageIndex))
-            : entry === "first"
-              ? null
-              : current,
-        ),
-      );
-    },
-    [measureIdentity],
-  );
   const preview = useMemo(() => {
     if (!edition || !draft) return null;
     return buildSectionPreview({
@@ -1867,45 +2011,6 @@ export function TextbookStudioView({
         : new Map<string, string>(),
     [edition, draft, navigationContents],
   );
-  const pageAnchor = measuredSpreadAnchor(measuredPages, spreadIndex);
-  const pageLabel = (() => {
-    if (pageAnchor !== null) {
-      const labels = measuredPages
-        .filter(
-          (page) =>
-            page.physicalPageIndex === pageAnchor ||
-            page.physicalPageIndex === pageAnchor + 1,
-        )
-        .map((page) => page.printedPageLabel)
-        .filter((label) => label.length > 0);
-      if (labels.length > 0) return `${draft?.title} · ${labels.join(" · ")}쪽`;
-      return "표지";
-    }
-    if (!draft) return "쪽 없음";
-    if (draft.parity === "even-left") return "짝수 왼쪽";
-    if (draft.parity === "continue") return "이어짐";
-    return "시작 면 미정";
-  })();
-  /** 미리보기는 구획 하나만 놓고 센다 — 쪽 번호가 보이면 그것이 전체 교재의 번호가 아님을 곁에 알린다 */
-  const pageNote =
-    pageAnchor !== null &&
-    measuredPages.some(
-      (page) =>
-        (page.physicalPageIndex === pageAnchor ||
-          page.physicalPageIndex === pageAnchor + 1) &&
-        page.printedPageLabel.length > 0,
-    )
-      ? "구획 미리보기의 임시 쪽 번호입니다. 전체 교재의 쪽 번호는 PDF에서 확인하세요."
-      : null;
-  const sectionOrder = edition ? spreadStarts(edition.units) : [];
-  const sectionIndex = draft ? sectionOrder.indexOf(draft.sectionId) : -1;
-  const canPrev =
-    nextMeasuredSpread(measuredPages, spreadIndex, -1) !== null ||
-    sectionIndex > 0;
-  const canNext =
-    nextMeasuredSpread(measuredPages, spreadIndex, 1) !== null ||
-    (sectionIndex >= 0 && sectionIndex < sectionOrder.length - 1);
-
   /** 완성 보기의 띠 아래에 두는 구획 정답 메모 — 지면 밖의 글이다(PDF 에 인쇄되지 않는다) */
   const simpleAnswerNote = (() => {
     if (!draft) return null;
@@ -1913,8 +2018,8 @@ export function TextbookStudioView({
       draft,
       audience,
       audience === "teacher" ? mode : "student",
-      zoom,
-      pageLabel,
+      "fit",
+      draft.title,
     );
     return input.answerPlacement === "sheet" && input.answer ? (
       <div className={styles.note} role="note" aria-label="구획 정답 메모">
@@ -1930,19 +2035,26 @@ export function TextbookStudioView({
     ) : null;
   const showSolutions =
     audience === "teacher" && mode === "solutions" && edition;
-  const solutions = showSolutions ? (
-    <SolutionsPreview
-      key={`${edition.editionId}:${edition.aggregateRevision}`}
-      api={api}
-      edition={edition}
-      dirty={workDirty}
-      panelId={!simplePreview ? `${editorTabsId}-preview-panel` : undefined}
-      tabLabelledBy={
-        narrow && !simplePreview ? `${editorTabsId}-preview-tab` : undefined
-      }
-      modes={modes}
-    />
-  ) : null;
+  /** 정답과 해설 별책 — 세부 편집의 지면 판(탭 패널)에도, «책 전체 보기» 창에도 그린다. 창 안의 것은 탭 패널이 아니다. */
+  const solutionsIn = (pane: boolean) =>
+    showSolutions ? (
+      <SolutionsPreview
+        key={`${edition.editionId}:${edition.aggregateRevision}`}
+        api={api}
+        edition={edition}
+        dirty={workDirty}
+        panelId={
+          pane && !simplePreview ? `${editorTabsId}-preview-panel` : undefined
+        }
+        tabLabelledBy={
+          pane && narrow && !simplePreview
+            ? `${editorTabsId}-preview-tab`
+            : undefined
+        }
+        modes={modes}
+      />
+    ) : null;
+  const solutions = solutionsIn(true);
   const downloadKinds = new Set(
     edition?.pdfKinds ??
       pdfJob?.artifacts?.map(({ kind }) => kind) ?? [
@@ -1952,13 +2064,13 @@ export function TextbookStudioView({
   );
   const sectionPreviewPanel = draft ? (
     <>
-      {audience === "teacher" &&
-        draft.templateKey.startsWith("auto-lesson") && (
-          <p className={styles.muted}>
-            개념 원고 준비됨 · 어휘와 수업 흐름은 전체 편집 검수 전
-          </p>
-        )}
       <PreviewPane
+        // 세부 편집은 원고 : 지면 두 칸이다 — 알림 줄도 지면 판 안에 둬야 둘째 칸 하나를 차지한다
+        notice={
+          audience === "teacher" && draft.templateKey.startsWith("auto-lesson")
+            ? "개념 원고 준비됨 · 어휘와 수업 흐름은 전체 편집 검수 전"
+            : null
+        }
         panelId={!simplePreview ? `${editorTabsId}-preview-panel` : undefined}
         tabLabelledBy={
           narrow && !simplePreview ? `${editorTabsId}-preview-tab` : undefined
@@ -1967,19 +2079,11 @@ export function TextbookStudioView({
           draft,
           audience,
           audience === "teacher" ? mode : "student",
-          zoom,
-          pageLabel,
+          "fit",
+          draft.title,
         )}
-        zoom={zoom}
-        pageLabel={pageLabel}
-        pageNote={pageNote}
         showModes={audience === "teacher"}
         onMode={setMode}
-        onZoom={setZoom}
-        onPrev={() => movePage(-1)}
-        onNext={() => movePage(1)}
-        prevDisabled={busy || pendingNav !== null || !canPrev}
-        nextDisabled={busy || pendingNav !== null || !canNext}
         renderPaper={renderPaper}
         measured={
           preview?.ok ? (
@@ -1989,10 +2093,8 @@ export function TextbookStudioView({
               recallMeasurementModel={preview.recallMeasurementModel}
               dialogueMeasurementModel={preview.dialogueMeasurementModel}
               resources={preview.resources}
-              zoom={zoom}
-              physicalPageIndex={spreadIndex}
+              label={sectionLabels.get(draft.sectionId) ?? draft.title}
               provisionalNotice={preview.provisionalNotice}
-              onPages={onMeasuredPages}
             />
           ) : null
         }
@@ -2002,7 +2104,12 @@ export function TextbookStudioView({
   ) : (
     <p className={styles.muted}>미리볼 구획이 없습니다.</p>
   );
-  const previewPanel = solutions ?? sectionPreviewPanel;
+  // «책 전체 보기» 창이 열려 있으면 별책은 창 안에 — 뒤의 판에는 이 구획 지면을 둔다(같은 별책을 둘 읽지 않는다)
+  const previewPanel = (bookOpen ? null : solutions) ?? sectionPreviewPanel;
+
+  /** 교재 만들기 흐름(1 · 2단계, 3단계 세부 편집)의 머리 — «← 교재 목록» + «교재 만들기» */
+  const flowEdit = edition !== null && inFlow && !simplePreview;
+  const flowHead = (creating && !edition) || flowEdit;
 
   return (
     <div
@@ -2010,42 +2117,135 @@ export function TextbookStudioView({
       className={styles.studio}
       data-narrow={narrow ? "true" : "false"}
     >
-      <header className={`${styles.row} ${styles.listHead}`}>
-        <h1>교재 제작</h1>
-        {!edition && !creating && books !== null ? (
+      <header className={styles.studioHead}>
+        {edition || creating ? (
+          // 교재 만들기 · 세부 편집 · 완성 보기의 머리 — 12-09 만들기 흐름 Hi-fi H1 의 머리 그대로(원장님 2026-12-10)
           <button
             type="button"
-            className={`${styles.primary} ${styles.end}`}
-            disabled={busy || addressReading > 0}
-            onClick={() => {
-              setNotice(null);
-              // 앞서 시작한 판본 열기(주소 · 목록)의 늦은 응답은 버린다
-              openTurn.current += 1;
-              creatingRef.current = true;
-              setCreating(true);
-            }}
+            className={styles.back}
+            // 저장 · PDF 조판이 도는 동안에는 떠나지 않는다 — 끝난 결과를 놓친다
+            disabled={edition !== null && busy}
+            onClick={() =>
+              edition ? requestNav({ kind: "list" }) : setCreating(false)
+            }
           >
-            교재 만들기
+            <span aria-hidden="true">←</span> 교재 목록
           </button>
         ) : null}
-        {edition && !(inFlow && simplePreview) ? (
-          <button
-            type="button"
-            className={styles.button}
-            onClick={() => requestNav({ kind: "list" })}
-          >
-            목록
-          </button>
-        ) : null}
-        {edition && locked && openedOwner ? (
-          <button
-            type="button"
-            className={styles.button}
-            onClick={() => requestNav({ kind: "new-draft" })}
-          >
-            새 초안
-          </button>
-        ) : null}
+        <div className={styles.headTitle}>
+          <h1 data-flow={flowHead ? "true" : undefined}>
+            {flowHead ? "교재 만들기" : "교재 제작"}
+          </h1>
+          {!edition && !creating ? (
+            <p>만든 교재를 열어 보거나 새 교재를 만듭니다.</p>
+          ) : null}
+        </div>
+        <div className={styles.end}>
+          {!edition && !creating && books !== null ? (
+            <button
+              type="button"
+              className={styles.primary}
+              disabled={busy || addressReading > 0}
+              onClick={() => {
+                setNotice(null);
+                // 앞서 시작한 판본 열기(주소 · 목록)의 늦은 응답은 버린다
+                openTurn.current += 1;
+                creatingRef.current = true;
+                setCreating(true);
+              }}
+            >
+              교재 만들기
+            </button>
+          ) : null}
+          {edition && !simplePreview && !inFlow ? (
+            <button
+              type="button"
+              className={styles.button}
+              onClick={() => {
+                closeWindows();
+                setSimplePreview(true);
+                setMode("student");
+              }}
+            >
+              완성 교재 보기
+            </button>
+          ) : null}
+          {edition && !simplePreview ? (
+            <>
+              <button
+                ref={bookButton}
+                type="button"
+                className={styles.button}
+                onClick={() => {
+                  setMoreOpen(false);
+                  setBookOpen(true);
+                }}
+              >
+                책 전체 보기
+              </button>
+              <div className={styles.moreWrap} ref={moreWrap}>
+                <button
+                  ref={moreButton}
+                  type="button"
+                  className={styles.button}
+                  aria-expanded={moreOpen}
+                  aria-controls={moreMenuId}
+                  onClick={() => setMoreOpen((open) => !open)}
+                >
+                  더 보기
+                  {issues.length ? (
+                    <span className={styles.count}>{issues.length}</span>
+                  ) : null}
+                  <span aria-hidden="true" className={styles.caret}>
+                    ▾
+                  </span>
+                </button>
+                {moreOpen ? (
+                  <div
+                    id={moreMenuId}
+                    role="group"
+                    aria-label="더 보기"
+                    className={styles.moreMenu}
+                  >
+                    {(
+                      [
+                        ["review", true],
+                        ["config", true],
+                        ["export", true],
+                        ["assign", published],
+                        ["video", published],
+                        ["reissue", published],
+                      ] as const
+                    ).map(([key, open]) => (
+                      <button
+                        key={key}
+                        type="button"
+                        className={styles.menuItem}
+                        disabled={!open}
+                        onClick={() => openSheet(key)}
+                      >
+                        {SHEET_TITLES[key]}
+                        {key === "review" && issues.length ? (
+                          <small>{issues.length}건</small>
+                        ) : null}
+                        {!open ? <small>발행 뒤</small> : null}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            </>
+          ) : null}
+          {edition && locked && openedOwner ? (
+            <button
+              type="button"
+              className={styles.button}
+              onClick={() => requestNav({ kind: "new-draft" })}
+            >
+              새 초안
+            </button>
+          ) : null}
+        </div>
       </header>
       {edition && locked ? (
         <p className={styles.muted}>
@@ -2064,9 +2264,7 @@ export function TextbookStudioView({
           </button>
         </p>
       ) : null}
-      {notice && !(edition && inFlow && simplePreview) ? (
-        <p role="status">{notice}</p>
-      ) : null}
+      {notice && !flowEdit ? <p role="status">{notice}</p> : null}
       {pendingNav ? (
         // 보기 분기 밖에 둔다 — 완성 보기에서도 세부 편집에서도 같은 자리에 뜬다
         <div
@@ -2167,9 +2365,8 @@ export function TextbookStudioView({
                   return;
                 }
                 setFlowStage({ editionId: opened.editionId });
-                setPane("preview");
                 setNotice(
-                  `${result.problemCount}문제와 ${result.conceptCount}개 개념을 담았습니다.${result.warnings.length ? ` ${result.warnings.join(" ")}` : ""}`,
+                  `${result.problemCount}문제와 ${result.conceptCount}개 개념을 담았습니다. 고칠 구획을 골라 고치고, 다 되면 아래 «PDF 만들기»를 누릅니다.${result.warnings.length ? ` ${result.warnings.join(" ")}` : ""}`,
                 );
               }}
             />
@@ -2221,7 +2418,6 @@ export function TextbookStudioView({
                 <button
                   type="button"
                   className={styles.button}
-                  disabled={inFlow && busy}
                   onClick={openDetailEdit}
                 >
                   세부 편집
@@ -2275,54 +2471,11 @@ export function TextbookStudioView({
                     수정하려면 새 초안을 만드세요.
                   </p>
                 ) : null}
-                {busy && pdfJob && !inFlow ? (
+                {busy && pdfJob ? (
                   <p role="status">
                     PDF 조판 {pdfJob.completedSteps ?? 0}/
                     {pdfJob.totalSteps ?? "…"}
                   </p>
-                ) : null}
-                {inFlow ? (
-                  <ol
-                    className={styles.pdfSteps}
-                    aria-label="조판 진행"
-                    aria-live="polite"
-                  >
-                    {(
-                      [
-                        ["초안 담기", "done"],
-                        [
-                          "PDF 조판",
-                          published
-                            ? "done"
-                            : busy && pdfJob
-                              ? "running"
-                              : "waiting",
-                        ],
-                        ["발행 · 내려받기", published ? "done" : "waiting"],
-                      ] as const
-                    ).map(([label, state]) => (
-                      <li key={label} data-state={state}>
-                        <span aria-hidden="true">
-                          {state === "done"
-                            ? "✓"
-                            : state === "running"
-                              ? "…"
-                              : "·"}
-                        </span>
-                        {label}
-                        {label === "PDF 조판" && state === "running" && pdfJob
-                          ? ` ${pdfJob.completedSteps ?? 0}/${pdfJob.totalSteps ?? "…"}`
-                          : ""}
-                        <span className={styles.visuallyHidden}>
-                          {state === "done"
-                            ? " · 끝"
-                            : state === "running"
-                              ? " · 진행 중"
-                              : " · 대기"}
-                        </span>
-                      </li>
-                    ))}
-                  </ol>
                 ) : null}
                 {issues.length ? <ReviewTable issues={issues} /> : null}
                 {draft &&
@@ -2364,35 +2517,7 @@ export function TextbookStudioView({
                 )}
               </>
             );
-            return inFlow ? (
-              <CreateFrame
-                notice={notice}
-                bar={
-                  <CreateBar
-                    title={edition.title}
-                    detail={
-                      published
-                        ? "PDF 완성"
-                        : busy && pdfJob
-                          ? `PDF 조판 ${pdfJob.completedSteps ?? 0}/${pdfJob.totalSteps ?? "…"}`
-                          : "초안 담음"
-                    }
-                  >
-                    <button
-                      type="button"
-                      className={styles.button}
-                      disabled={busy}
-                      onClick={() => requestNav({ kind: "list" })}
-                    >
-                      목록
-                    </button>
-                    {actions}
-                  </CreateBar>
-                }
-              >
-                {body}
-              </CreateFrame>
-            ) : (
+            return (
               <div className={styles.stack}>
                 <div className={styles.simpleHead}>
                   <h2>{edition.title}</h2>
@@ -2403,1030 +2528,357 @@ export function TextbookStudioView({
             );
           })()
         : null}
-      {edition && !simplePreview ? (
-        <div className={styles.stack}>
-          <button
-            type="button"
-            className={styles.button}
-            onClick={() => {
-              setSimplePreview(true);
-              setMode("student");
-            }}
-          >
-            완성 교재 보기
-          </button>
-          <div
-            className={styles.tabs}
-            role="tablist"
-            aria-label="편집 칸"
-            onKeyDown={(event) => {
-              if (
-                event.altKey ||
-                event.ctrlKey ||
-                event.metaKey ||
-                !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)
-              )
-                return;
-              event.preventDefault();
-              const next =
-                event.key === "Home"
-                  ? "manuscript"
-                  : event.key === "End"
-                    ? "preview"
-                    : pane === "manuscript"
-                      ? "preview"
-                      : "manuscript";
-              setPane(next);
-              event.currentTarget
-                .querySelector<HTMLButtonElement>(`[data-editor-tab="${next}"]`)
-                ?.focus();
-            }}
-          >
-            <button
-              type="button"
-              className={styles.tab}
-              role="tab"
-              id={`${editorTabsId}-manuscript-tab`}
-              data-editor-tab="manuscript"
-              aria-selected={pane === "manuscript"}
-              tabIndex={pane === "manuscript" ? 0 : -1}
-              aria-controls={`${editorTabsId}-manuscript-panel`}
-              onClick={() => setPane("manuscript")}
-            >
-              원고
-            </button>
-            <button
-              type="button"
-              className={styles.tab}
-              role="tab"
-              id={`${editorTabsId}-preview-tab`}
-              data-editor-tab="preview"
-              aria-selected={pane === "preview"}
-              tabIndex={pane === "preview" ? 0 : -1}
-              aria-controls={`${editorTabsId}-preview-panel`}
-              onClick={() => setPane("preview")}
-            >
-              미리보기
-            </button>
-          </div>
-          <div className={styles.row}>
-            <button
-              type="button"
-              className={styles.button}
-              aria-pressed={panel === "edit"}
-              onClick={() => setPanel("edit")}
-            >
-              원고
-            </button>
-            <button
-              type="button"
-              className={styles.button}
-              aria-pressed={panel === "review"}
-              onClick={() => setPanel("review")}
-            >
-              검수
-            </button>
-            <button
-              type="button"
-              className={styles.button}
-              aria-pressed={panel === "publish"}
-              onClick={() => setPanel("publish")}
-            >
-              발행
-            </button>
-            <button
-              type="button"
-              className={styles.button}
-              aria-pressed={panel === "assign"}
-              onClick={() => {
-                setPanel("assign");
-                api
-                  .listAssignments(edition.editionId)
-                  .then(setAssignments)
-                  .catch((reason: unknown) => setNotice(messageOf(reason)));
-              }}
-            >
-              배정
-            </button>
-            {published ? (
-              <button
-                type="button"
-                className={styles.button}
-                aria-pressed={panel === "reissue"}
-                onClick={() => {
-                  setPanel("reissue");
-                  void loadClasses().then(setReissueClasses);
-                  void loadUnits().then(setReissueUnits);
-                }}
+      {edition && !simplePreview
+        ? (() => {
+            // 3단계 «세부 편집»(원장님 2026-12-10 — Wire B2 · Hi-fi H1 + 대사 줄 색 띠): 위 «고치는 구획» 한 줄 +
+            // 원고 | 지면 두 칸. 순서는 2단계에서만 정한다 — 위로/아래로 · 끌기 · 새 구획 · 새 단원이 없다.
+            const all = edition.units.flatMap((unit) => unit.sections);
+            const position = draft
+              ? all.findIndex((row) => row.sectionId === draft.sectionId)
+              : -1;
+            const unitTitle = edition.units.find(
+              (unit) => unit.unitKey === draft?.unitKey,
+            )?.title;
+            const labelOf = (sectionId: string, title: string) =>
+              sectionLabels.get(sectionId) ?? title;
+            const currentLabel = draft
+              ? labelOf(draft.sectionId, draft.title)
+              : "";
+            const cur = (
+              <div
+                className={styles.curLine}
+                role="group"
+                aria-label="고치는 구획"
               >
-                다시 출제
-              </button>
-            ) : null}
-            <button
-              type="button"
-              className={styles.button}
-              aria-pressed={panel === "video"}
-              onClick={() => {
-                setPanel("video");
-                api
-                  .listVideos(edition.editionId)
-                  .then((rows) =>
-                    setVideos(
-                      rows.map((row) => ({
-                        ...row,
-                        policy: edition.config.videoPolicy,
-                      })),
-                    ),
-                  )
-                  .catch((reason: unknown) => setNotice(messageOf(reason)));
-                api
-                  .listVideoChoices()
-                  .then(setVideoChoices)
-                  .catch((reason: unknown) => setNotice(messageOf(reason)));
-              }}
-            >
-              영상
-            </button>
-            <button
-              type="button"
-              className={styles.button}
-              onClick={() => {
-                if (workDirty) {
-                  setNotice("수정한 원고를 저장한 뒤 내보내 주세요.");
-                  return;
+                <span className={styles.curKey}>고치는 구획</span>
+                {draft ? (
+                  <>
+                    {unitTitle ? (
+                      <span className={styles.curUnit}>{unitTitle} ›</span>
+                    ) : null}
+                    <span className={styles.curTitle}>
+                      <SectionName label={currentLabel} />
+                    </span>
+                    {position >= 0 ? (
+                      <span className={styles.curPos}>
+                        {all.length}구획 가운데 {position + 1}번째
+                      </span>
+                    ) : null}
+                    {workDirty ? (
+                      <span className={styles.dirtyTag}>저장 전</span>
+                    ) : null}
+                  </>
+                ) : (
+                  <span className={styles.muted}>구획이 없습니다.</span>
+                )}
+                <span className={styles.end}>
+                  {draft && !locked ? (
+                    <button
+                      ref={removeButton}
+                      type="button"
+                      className={styles.dangerText}
+                      disabled={frozen}
+                      onClick={() => setRemoveOpen(true)}
+                    >
+                      이 구획 빼기
+                    </button>
+                  ) : null}
+                  <button
+                    ref={pickerButton}
+                    type="button"
+                    className={styles.button}
+                    disabled={all.length === 0}
+                    onClick={() => {
+                      setPickerQuery("");
+                      setPickerOpen(true);
+                    }}
+                  >
+                    구획 고르기
+                  </button>
+                </span>
+              </div>
+            );
+            const query = pickerQuery.trim();
+            const pickerUnits = edition.units
+              .map((unit) => ({
+                unit,
+                rows: unit.sections.filter((section) =>
+                  labelOf(section.sectionId, section.title).includes(query),
+                ),
+              }))
+              .filter(({ rows }) => rows.length > 0);
+            const picker = pickerOpen ? (
+              <PickerDialog
+                title="구획 고르기"
+                titleAside={
+                  <span className={styles.muted}>{all.length}구획</span>
                 }
-                const epoch = ++exportEpoch.current;
-                const asked = {
-                  editionId: edition.editionId,
-                  revision: edition.aggregateRevision,
-                  title: edition.title,
-                };
-                setExportLink(null);
-                api
-                  .readExport(asked.editionId)
-                  .then((link) => {
-                    const now = editionRef.current;
+                onClose={() => setPickerOpen(false)}
+                returnFocus={pickerButton}
+                footer={
+                  <p className={styles.muted}>
+                    순서는 2단계(구성 확인)에서 정했습니다. 여기서는 고칠 구획만
+                    고릅니다.
+                  </p>
+                }
+              >
+                <div className={styles.pickerSearchRow}>
+                  <input
+                    type="search"
+                    className={styles.pickerSearch}
+                    aria-label="구획 이름으로 찾기"
+                    placeholder="구획 이름으로 찾기"
+                    value={pickerQuery}
+                    onChange={(event) => setPickerQuery(event.target.value)}
+                  />
+                </div>
+                <div
+                  role="radiogroup"
+                  aria-label="구획"
+                  className={styles.pickerList}
+                >
+                  {pickerUnits.map(({ unit, rows }) => (
+                    <div key={unit.unitKey}>
+                      <p className={styles.pickerChapter}>{unit.title}</p>
+                      {rows.map((section) => {
+                        const label = labelOf(section.sectionId, section.title);
+                        const current = section.sectionId === draft?.sectionId;
+                        const flag =
+                          current && workDirty
+                            ? "저장 전"
+                            : section.status === "needs-review"
+                              ? "검수 필요"
+                              : section.status === "error"
+                                ? "오류"
+                                : null;
+                        return (
+                          <label
+                            key={section.sectionId}
+                            className={styles.pickerOption}
+                          >
+                            <input
+                              type="radio"
+                              name="textbook-section-picker"
+                              aria-label={label}
+                              checked={current}
+                              onChange={() => {
+                                setPickerOpen(false);
+                                selectSection(section.sectionId);
+                              }}
+                            />
+                            <span>
+                              <SectionName label={label} />
+                            </span>
+                            {flag ? (
+                              <small className={styles.flag}>{flag}</small>
+                            ) : current ? (
+                              <small>지금 고치는 구획</small>
+                            ) : null}
+                          </label>
+                        );
+                      })}
+                    </div>
+                  ))}
+                  {pickerUnits.length === 0 ? (
+                    <p className={styles.muted}>찾는 구획이 없습니다.</p>
+                  ) : null}
+                </div>
+              </PickerDialog>
+            ) : null;
+            const remove =
+              removeOpen && draft ? (
+                <PickerDialog
+                  title="이 구획 빼기"
+                  size="fit"
+                  cancelLabel="취소"
+                  doneLabel="빼기"
+                  doneTone="danger"
+                  doneDisabled={frozen}
+                  onCancel={() => setRemoveOpen(false)}
+                  onClose={removeSection}
+                  returnFocus={removeButton}
+                >
+                  <div className={styles.dialogBody}>
+                    <p>
+                      <strong>{currentLabel}</strong> 구획을 이 교재에서 뺍니다.
+                      담긴 문제 배치도 함께 빠지며 되돌릴 수 없습니다.
+                    </p>
+                  </div>
+                </PickerDialog>
+              ) : null;
+            const wholeBook = bookOpen ? (
+              <PickerDialog
+                title="책 전체 보기"
+                width="wide"
+                onClose={() => setBookOpen(false)}
+                returnFocus={bookButton}
+              >
+                {/* 완성 보기와 같이 — 별책을 고르면 띠 대신 별책 */}
+                {solutionsIn(false) ?? (
+                  <BookPreview
+                    api={api}
+                    edition={edition}
+                    variant={previewVariant}
+                    material={material}
+                    materialReady={
+                      loadedMaterial?.editionId === edition.editionId
+                    }
+                    labels={sectionLabels}
+                    currentSectionId={draft?.sectionId ?? null}
+                    seed={
+                      draft
+                        ? {
+                            section: draft,
+                            conceptSource,
+                            conceptRevision,
+                            dirty: workDirty,
+                          }
+                        : null
+                    }
+                    cache={bookCache}
+                    modes={modes}
+                    bare
+                    onPickSection={(sectionId) => {
+                      setBookOpen(false);
+                      if (sectionId !== draft?.sectionId)
+                        selectSection(sectionId);
+                    }}
+                  />
+                )}
+              </PickerDialog>
+            ) : null;
+            const sheetBody =
+              sheet === "review" ? (
+                <div className={styles.stack}>
+                  <div className={styles.row}>
+                    <p className={styles.muted}>
+                      {publishHeadline(publishStatus)}
+                    </p>
+                    {!locked ? (
+                      <button
+                        type="button"
+                        className={`${styles.button} ${styles.end}`}
+                        disabled={busy || publishUnknown}
+                        onClick={runPreflight}
+                      >
+                        사전 점검
+                      </button>
+                    ) : null}
+                  </div>
+                  <ReviewTable issues={issues} />
+                </div>
+              ) : sheet === "config" ? (
+                <ConfigPanel
+                  frozen={frozen}
+                  title={edition.title}
+                  volumeCode={edition.config.volumeCode}
+                  pageTarget={String(
+                    edition.structureSource?.config.pageBudget.target ?? "",
+                  )}
+                  videoPolicy={edition.config.videoPolicy}
+                  studentSolutionPolicy={edition.config.studentSolutionPolicy}
+                  print={
+                    edition.structureSource?.config.print
+                      ? {
+                          coverMode:
+                            edition.structureSource.config.print.coverMode,
+                          firstPhysicalPageIndex:
+                            edition.structureSource.config.print
+                              .firstPhysicalPageIndex,
+                        }
+                      : undefined
+                  }
+                  locked={locked}
+                  busy={busy}
+                  onSave={(value) => {
+                    if (refuseLocked()) return;
+                    if (!edition.structureSource) {
+                      setNotice("설정 원본이 없어 저장하지 않습니다.");
+                      return;
+                    }
                     if (
-                      epoch !== exportEpoch.current ||
-                      now?.editionId !== asked.editionId ||
-                      now.aggregateRevision !== asked.revision
+                      value.title.trim() === "" ||
+                      value.volumeCode.trim() === ""
                     ) {
-                      // 그사이 다른 판본으로 옮겼거나 원고가 바뀌었다 — 지난 결과는 올리지 않는다
-                      URL.revokeObjectURL(link.href);
+                      setNotice("제목과 권 코드가 필요합니다.");
                       return;
                     }
-                    setExportLink({
-                      editionId: asked.editionId,
-                      revision: asked.revision,
-                      href: link.href,
-                      label: `${asked.title} 교환 파일`,
+                    const pages = Number(value.pageTarget);
+                    if (
+                      value.pageTarget.trim() !== "" &&
+                      (!Number.isSafeInteger(pages) || pages < 1)
+                    ) {
+                      setNotice("목표 쪽수는 1 이상의 정수입니다.");
+                      return;
+                    }
+                    let firstPhysicalPageIndex: number | undefined;
+                    if (value.firstPhysicalPageIndex !== undefined) {
+                      const page = Number(value.firstPhysicalPageIndex);
+                      if (!Number.isInteger(page) || page < 1 || page > 1000) {
+                        setNotice("첫 쪽은 1부터 1000까지입니다.");
+                        return;
+                      }
+                      firstPhysicalPageIndex = page;
+                    }
+                    const edited = applyEditionEdits(edition.structureSource, {
+                      title: value.title.trim(),
+                      volumeCode: value.volumeCode.trim(),
+                      videoPolicy: value.videoPolicy,
+                      studentSolutionPolicy: value.studentSolutionPolicy,
+                      ...(value.pageTarget.trim() === ""
+                        ? {}
+                        : { pageTarget: pages }),
+                      ...(value.coverMode
+                        ? { coverMode: value.coverMode }
+                        : {}),
+                      ...(firstPhysicalPageIndex !== undefined
+                        ? { firstPhysicalPageIndex }
+                        : {}),
                     });
-                  })
-                  .catch((reason: unknown) => setNotice(messageOf(reason)));
-              }}
-            >
-              내보내기
-            </button>
-          </div>
-          {exportVisible && exportLink ? (
-            <a
-              href={exportLink.href}
-              download={`textbook-${exportLink.editionId}-r${exportLink.revision}.json`}
-            >
-              {exportLink.label}
-            </a>
-          ) : null}
-          <div className={styles.workspace} data-pane={pane} data-zoom={zoom}>
-            <div className={styles.outline}>
-              <Outline
-                units={edition.units}
-                collapsed={collapsed}
-                currentId={draft?.sectionId ?? null}
-                pendingSectionId={workDirty ? (draft?.sectionId ?? null) : null}
-                movesDisabled={locked || frozen}
-                onToggle={(unitKey) => {
-                  const next = new Set(collapsed);
-                  if (next.has(unitKey)) next.delete(unitKey);
-                  else next.add(unitKey);
-                  setCollapsed(next);
-                }}
-                onSelect={(sectionId) => void selectSection(sectionId)}
-                onMoveUnit={(unitKey, direction) => {
-                  const next = moveOutlineUnit(
-                    edition.units,
-                    unitKey,
-                    direction,
-                  );
-                  if (next) void persistOutline(next);
-                }}
-                onMoveSection={(sectionId, direction) => {
-                  const next = moveOutlineSection(
-                    edition.units,
-                    sectionId,
-                    direction,
-                  );
-                  if (next) void persistOutline(next);
-                }}
-              />
-              {edition.units.every((unit) => unit.sections.length === 0) ? (
-                <p className={styles.muted}>구획이 없습니다.</p>
-              ) : null}
-              <fieldset className={styles.stack} disabled={locked || frozen}>
-                <form
-                  className={styles.stack}
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    if (workDirty && draft) {
-                      setPendingNav({
-                        kind: "section",
-                        sectionId: draft.sectionId,
-                      });
+                    if (!edited.ok) {
+                      setNotice(edited.message);
                       return;
                     }
-                    const unitKey = sectionUnitKey;
-                    if (!unitKey) {
-                      setNotice("단원이 없어 구획을 만들 수 없습니다.");
-                      return;
-                    }
-                    // 구획 키를 비워 두면 그 단원 안에서 겹치지 않는 키를 지어 준다
-                    const sectionKey =
-                      newSectionKey.trim() ||
-                      suggestSectionKey(
-                        (edition.structureSource?.outline ?? []).flatMap(
-                          (unit) =>
-                            unit.unitKey === unitKey
-                              ? unit.sections.map((row) => row.sectionKey)
-                              : [],
-                        ),
-                      );
-                    // 구획을 만들고 그 구획으로 옮긴다 — 다른 작업과 겹쳐 돌지 않고, 응답은 그 판본에만 올린다
+                    // 설정 저장도 판본을 바꾼다 — 다른 작업과 겹쳐 돌지 않고, 응답은 그 판본에만 올린다
                     if (!begin()) return;
                     const target = edition.editionId;
                     api
-                      .createSection({
+                      .patchEdition({
                         editionId: edition.editionId,
-                        unitKey,
-                        sectionKey,
-                        templateKey: newTemplateKey.trim(),
-                        title: newSectionTitle.trim(),
+                        expectedRevision: edition.structureRevision,
                         requestId: newRequestId(),
+                        source: edited.source,
                       })
-                      .then(async (created) => {
-                        const reopened = await api.openEdition(
-                          edition.editionId,
-                        );
+                      .then((next) => {
                         if (!editionOpen(target)) return;
-                        const nextEdition = {
-                          ...reopened,
-                          aggregateRevision: created.aggregateRevision,
-                        };
-                        setEdition(nextEdition);
-                        setNewSectionTitle("");
-                        setNewSectionKey("");
-                        await loadSection(nextEdition, created.sectionId);
+                        setEdition(next);
+                        setNotice("설정을 저장했습니다.");
                       })
                       .catch((reason: unknown) => {
                         if (editionOpen(target)) setNotice(messageOf(reason));
                       })
                       .finally(() => setBusy(false));
                   }}
-                >
-                  <label className={styles.field}>
-                    <span>새 구획 제목</span>
-                    <input
-                      value={newSectionTitle}
-                      onChange={(event) =>
-                        setNewSectionTitle(event.target.value)
-                      }
-                    />
-                  </label>
-                  <label className={styles.field}>
-                    <span>넣을 단원</span>
-                    <select
-                      value={sectionUnitKey}
-                      onChange={(event) =>
-                        setNewSectionUnitKey(event.target.value)
-                      }
-                    >
-                      {edition.units.length === 0 ? (
-                        <option value="">단원이 없습니다</option>
-                      ) : null}
-                      {edition.units.map((unit) => (
-                        <option key={unit.unitKey} value={unit.unitKey}>
-                          {unit.title}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className={styles.field}>
-                    <span>지면 틀</span>
-                    <select
-                      value={templateListed ? newTemplateKey : "custom"}
-                      onChange={(event) =>
-                        setNewTemplateKey(
-                          event.target.value === "custom"
-                            ? ""
-                            : event.target.value,
-                        )
-                      }
-                    >
-                      {TEMPLATE_CHOICES.map((choice) => (
-                        <option key={choice.id} value={choice.id}>
-                          {choice.label}
-                        </option>
-                      ))}
-                      <option value="custom">직접 입력</option>
-                    </select>
-                  </label>
-                  {templateListed ? null : (
-                    <label className={styles.field}>
-                      <span>지면 틀 직접 입력</span>
-                      <input
-                        value={newTemplateKey}
-                        onChange={(event) =>
-                          setNewTemplateKey(event.target.value)
-                        }
-                      />
-                    </label>
-                  )}
-                  <label className={styles.field}>
-                    <span>구획 키</span>
-                    <input
-                      value={newSectionKey}
-                      placeholder="비우면 자동으로 정합니다"
-                      onChange={(event) => setNewSectionKey(event.target.value)}
-                    />
-                  </label>
-                  <button
-                    type="submit"
-                    className={styles.button}
-                    disabled={
-                      busy ||
-                      newSectionTitle.trim() === "" ||
-                      newTemplateKey.trim() === "" ||
-                      edition.units.length === 0
-                    }
-                  >
-                    구획 추가
-                  </button>
-                </form>
-                <form
-                  className={styles.stack}
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    if (refuseLocked()) return;
-                    if (workDirty && draft) {
-                      setPendingNav({
-                        kind: "section",
-                        sectionId: draft.sectionId,
-                      });
-                      return;
-                    }
-                    if (!edition.structureSource) {
-                      setNotice("목차 원본이 없어 단원을 추가하지 않습니다.");
-                      return;
-                    }
-                    const units = [
-                      ...edition.units,
-                      {
-                        unitKey: newUnitKey.trim(),
-                        title: newUnitTitle.trim(),
-                        sections: [],
-                      },
-                    ];
-                    setNewUnitKey("");
-                    setNewUnitTitle("");
-                    void persistOutline(units);
-                  }}
-                >
-                  <label className={styles.field}>
-                    <span>새 단원 키</span>
-                    <input
-                      value={newUnitKey}
-                      onChange={(event) => setNewUnitKey(event.target.value)}
-                    />
-                  </label>
-                  <label className={styles.field}>
-                    <span>새 단원 제목</span>
-                    <input
-                      value={newUnitTitle}
-                      onChange={(event) => setNewUnitTitle(event.target.value)}
-                    />
-                  </label>
-                  <button
-                    type="submit"
-                    className={styles.button}
-                    disabled={
-                      busy ||
-                      newUnitKey.trim() === "" ||
-                      newUnitTitle.trim() === ""
-                    }
-                  >
-                    단원 추가
-                  </button>
-                </form>
-              </fieldset>
-              <ConfigPanel
-                frozen={frozen}
-                title={edition.title}
-                volumeCode={edition.config.volumeCode}
-                pageTarget={String(
-                  edition.structureSource?.config.pageBudget.target ?? "",
-                )}
-                videoPolicy={edition.config.videoPolicy}
-                studentSolutionPolicy={edition.config.studentSolutionPolicy}
-                print={
-                  edition.structureSource?.config.print
-                    ? {
-                        coverMode:
-                          edition.structureSource.config.print.coverMode,
-                        firstPhysicalPageIndex:
-                          edition.structureSource.config.print
-                            .firstPhysicalPageIndex,
-                      }
-                    : undefined
-                }
-                locked={locked}
-                busy={busy}
-                onSave={(value) => {
-                  if (refuseLocked()) return;
-                  if (!edition.structureSource) {
-                    setNotice("설정 원본이 없어 저장하지 않습니다.");
-                    return;
-                  }
-                  if (
-                    value.title.trim() === "" ||
-                    value.volumeCode.trim() === ""
-                  ) {
-                    setNotice("제목과 권 코드가 필요합니다.");
-                    return;
-                  }
-                  const pages = Number(value.pageTarget);
-                  if (
-                    value.pageTarget.trim() !== "" &&
-                    (!Number.isSafeInteger(pages) || pages < 1)
-                  ) {
-                    setNotice("목표 쪽수는 1 이상의 정수입니다.");
-                    return;
-                  }
-                  let firstPhysicalPageIndex: number | undefined;
-                  if (value.firstPhysicalPageIndex !== undefined) {
-                    const page = Number(value.firstPhysicalPageIndex);
-                    if (!Number.isInteger(page) || page < 1 || page > 1000) {
-                      setNotice("첫 쪽은 1부터 1000까지입니다.");
-                      return;
-                    }
-                    firstPhysicalPageIndex = page;
-                  }
-                  const edited = applyEditionEdits(edition.structureSource, {
-                    title: value.title.trim(),
-                    volumeCode: value.volumeCode.trim(),
-                    videoPolicy: value.videoPolicy,
-                    studentSolutionPolicy: value.studentSolutionPolicy,
-                    ...(value.pageTarget.trim() === ""
-                      ? {}
-                      : { pageTarget: pages }),
-                    ...(value.coverMode ? { coverMode: value.coverMode } : {}),
-                    ...(firstPhysicalPageIndex !== undefined
-                      ? { firstPhysicalPageIndex }
-                      : {}),
-                  });
-                  if (!edited.ok) {
-                    setNotice(edited.message);
-                    return;
-                  }
-                  // 설정 저장도 판본을 바꾼다 — 다른 작업과 겹쳐 돌지 않고, 응답은 그 판본에만 올린다
-                  if (!begin()) return;
-                  const target = edition.editionId;
-                  api
-                    .patchEdition({
-                      editionId: edition.editionId,
-                      expectedRevision: edition.structureRevision,
-                      requestId: newRequestId(),
-                      source: edited.source,
-                    })
-                    .then((next) => {
-                      if (!editionOpen(target)) return;
-                      setEdition(next);
-                      setNotice("설정을 저장했습니다.");
-                    })
-                    .catch((reason: unknown) => {
-                      if (editionOpen(target)) setNotice(messageOf(reason));
-                    })
-                    .finally(() => setBusy(false));
-                }}
-              />
-            </div>
-            <div
-              className={styles.manuscript}
-              id={`${editorTabsId}-manuscript-panel`}
-              role={narrow ? "tabpanel" : undefined}
-              aria-labelledby={
-                narrow ? `${editorTabsId}-manuscript-tab` : undefined
-              }
-            >
-              {panel === "edit" && draft ? (
-                <SectionEditor
-                  draft={draft}
-                  editionId={edition.editionId}
-                  audience={audience}
-                  locked={locked}
-                  existingBlankItems={conceptSource?.blankItems ?? []}
-                  confirmEntryIds={confirmEntryIds}
-                  onConfirmEntries={setConfirmEntryIds}
-                  conceptChanged={conceptManuscriptChanged(
-                    saved?.concept ?? null,
-                    draft.concept,
-                  )}
-                  conceptLinks={conceptLinks}
-                  confirmLinkIds={confirmLinkIds}
-                  onConceptLinks={(links, ids) => {
-                    setConceptLinks(links);
-                    setConfirmLinkIds(ids);
-                  }}
-                  conflictMessage={conflict?.message ?? null}
-                  serverText={conflict?.serverText ?? null}
-                  showServer={showServer}
-                  orderMessage={order.ok ? null : order.message}
-                  diffSummary={diffSummary}
-                  saving={busy}
-                  frozen={frozen}
-                  savedBlocks={saved?.blocks}
-                  onChange={(next) => {
-                    if (conceptManuscriptChanged(draft.concept, next.concept)) {
-                      setConfirmLinkIds([]);
-                      setConfirmEntryIds([]);
-                      setDraft({
-                        ...next,
-                        picks: next.picks.map((pick) => ({
-                          ...pick,
-                          confirmRequested: false,
-                        })),
-                      });
-                      return;
-                    }
-                    setDraft(next);
-                  }}
-                  onSave={() => void saveDraft()}
-                  onToggleServer={() => setShowServer((value) => !value)}
-                  onCopy={() => requestNav({ kind: "new-draft" })}
-                  onCapture={(testId, problemIds) => {
-                    if (refuseLocked()) return;
-                    // 가져오기는 구획을 바꾼다 — 도는 동안 이동 · 입력 · 다시 누르기를 막아, 늦은 응답이 덮을 것을 만들지 않는다
-                    if (!begin()) return;
-                    const currentDraft = draft;
-                    const currentSaved = saved;
-                    // 화면 안의 이동은 busy 가 막지만, 주소 동기화는 다른 판본을 열 수 있다 — 응답을 올리기 전에 다시 본다
-                    const here = () => sectionOpen(currentDraft);
-                    api
-                      .captureItems({
-                        editionId: edition.editionId,
-                        sectionId: draft.sectionId,
-                        expectedRevision: edition.aggregateRevision,
-                        requestId: newRequestId(),
-                        testId: testId || null,
-                        problemIds,
-                      })
-                      .then(async (result) => {
-                        setEdition((current) =>
-                          current && current.editionId === edition.editionId
-                            ? {
-                                ...current,
-                                aggregateRevision: result.aggregateRevision,
-                              }
-                            : current,
-                        );
-                        if (result.excluded.length > 0) {
-                          setNotice(
-                            result.excluded
-                              .map(
-                                (item) => `${item.problemId}: ${item.reason}`,
-                              )
-                              .join(" "),
-                          );
-                        }
-                        // 문항은 서버에 담겼다 — 지금 화면이 그 구획이 아니면 그 구획을 다시 열 때 보인다
-                        if (!here()) return;
-                        try {
-                          const fresh = await api.getSection(
-                            edition.editionId,
-                            currentDraft.sectionId,
-                          );
-                          if (!here()) return;
-                          // 다시 읽은 구획에는 개념 원고와 백지 선택이 없다(따로 저장한다) — 저장본의 것을 이어 둔다
-                          const aligned = {
-                            ...fresh,
-                            aggregateRevision: result.aggregateRevision,
-                            concept: currentSaved?.concept ?? null,
-                            picks: currentSaved?.picks ?? [],
-                          };
-                          setDraft(
-                            currentSaved
-                              ? mergeCapturedSection(
-                                  currentDraft,
-                                  currentSaved,
-                                  aligned,
-                                )
-                              : aligned,
-                          );
-                          setSaved(structuredClone(aligned));
-                        } catch (reason) {
-                          setNotice(
-                            `${messageOf(reason)} 문항은 담겼습니다. 구획을 다시 열면 붙은 블록이 보입니다.`,
-                          );
-                          // 서버는 이번에 담은 문항만 돌려준다 — 이미 있던 목록에 더한다
-                          setDraft((current) =>
-                            current &&
-                            current.editionId === currentDraft.editionId &&
-                            current.sectionId === currentDraft.sectionId
-                              ? {
-                                  ...current,
-                                  items: [
-                                    ...current.items.filter(
-                                      (old) =>
-                                        !result.items.some(
-                                          (item) => item.itemId === old.itemId,
-                                        ),
-                                    ),
-                                    ...result.items,
-                                  ],
-                                  aggregateRevision: result.aggregateRevision,
-                                }
-                              : current,
-                          );
-                        }
-                      })
-                      .catch((reason: unknown) => setNotice(messageOf(reason)))
-                      .finally(() => setBusy(false));
-                  }}
-                  onDiff={(itemId) => {
-                    api
-                      .diffItem(edition.editionId, itemId)
-                      .then((diff) => setDiffSummary(diff.summary))
-                      .catch((reason: unknown) => setNotice(messageOf(reason)));
-                  }}
-                  onRecapture={(itemId) => {
-                    if (refuseLocked()) return;
-                    // 문항 하나의 작업도 원고를 바꾼다 — 다른 작업과 겹쳐 돌지 않는다
-                    if (!begin()) return;
-                    const target = {
-                      editionId: edition.editionId,
-                      sectionId: draft.sectionId,
-                    };
-                    api
-                      .recaptureItem(
-                        edition.editionId,
-                        itemId,
-                        newRequestId(),
-                        edition.aggregateRevision,
-                      )
-                      .then((result) => rememberItem(result, target))
-                      .catch((reason: unknown) => setNotice(messageOf(reason)))
-                      .finally(() => setBusy(false));
-                  }}
-                  onLoadLinks={async (itemId) => {
-                    try {
-                      const detail = await api.readItemDetail(
-                        edition.editionId,
-                        itemId,
-                      );
-                      if (detail.candidates.length === 0) {
-                        setNotice("연결할 은행 문항이 없습니다.");
-                      }
-                      return detail.candidates;
-                    } catch (reason) {
-                      setNotice(messageOf(reason));
-                      return [];
-                    }
-                  }}
-                  onLink={(itemId, problemId) => {
-                    if (refuseLocked()) return;
-                    if (!problemId) {
-                      setNotice("연결할 은행 문항을 고르세요.");
-                      return;
-                    }
-                    if (!begin()) return;
-                    const target = {
-                      editionId: edition.editionId,
-                      sectionId: draft.sectionId,
-                    };
-                    api
-                      .linkItem(
-                        edition.editionId,
-                        itemId,
-                        newRequestId(),
-                        edition.aggregateRevision,
-                        problemId,
-                      )
-                      .then((result) => rememberItem(result, target))
-                      .catch((reason: unknown) => setNotice(messageOf(reason)))
-                      .finally(() => setBusy(false));
-                  }}
-                  onRegister={async (itemId, fields) => {
-                    if (refuseLocked()) return null;
-                    if (!begin()) return null;
-                    const target = {
-                      editionId: edition.editionId,
-                      sectionId: draft.sectionId,
-                    };
-                    try {
-                      const result = await api.registerItem(
-                        edition.editionId,
-                        itemId,
-                        newRequestId(),
-                        edition.aggregateRevision,
-                        fields,
-                      );
-                      rememberItem(result, target);
-                      setNotice(
-                        `검수 대기 문항 ${result.problem.problemCode}을 등록했습니다. 연결은 따로 고릅니다.`,
-                      );
-                      return result.candidates;
-                    } catch (reason) {
-                      setNotice(messageOf(reason));
-                      return null;
-                    } finally {
-                      setBusy(false);
-                    }
-                  }}
-                  onLoadUnits={loadUnits}
-                  onLoadProblems={loadProblems}
-                  onLoadClasses={loadClasses}
-                  onLoadStudents={loadStudents}
-                  onLoadTests={loadTests}
-                  onCreateConcept={(conceptKey, title) => {
-                    if (refuseLocked()) return;
-                    if (!conceptKey || !title) {
-                      setNotice("개념 키와 제목이 필요합니다.");
-                      return;
-                    }
-                    const concept: ConceptDraft = {
-                      conceptKey,
-                      title,
-                      kind: "정의",
-                      goal: "",
-                      prerequisites: "",
-                      definition: "",
-                      conditions: "",
-                      examples: "",
-                      counterexamples: "",
-                      misconceptions: "",
-                      explainPrompt: "",
-                      blankForms: ["term", "cloze"],
-                    };
-                    setConceptSource(null);
-                    setConceptRevision(0);
-                    setConceptLinks([]);
-                    setSavedLinks([]);
-                    setConfirmLinkIds([]);
-                    setConfirmEntryIds([]);
-                    setDraft({ ...draft, concept });
-                  }}
-                  onSaveConcept={() => {
-                    // 개념 저장도 원고를 덮는 응답이다 — 도는 동안 입력과 다시 누르기를 막는다
-                    if (!begin()) return;
-                    void persistConcept().finally(() => setBusy(false));
-                  }}
-                  unattachedConcepts={unattachedConcepts}
-                  onAttachConcept={(conceptKey) =>
-                    void attachExistingConcept(conceptKey)
-                  }
-                  conceptLinkFailure={
-                    conceptLink?.sectionId === draft.sectionId
-                      ? conceptLink.message
-                      : null
-                  }
-                  onRetryConceptLink={() => void retryConceptLink()}
-                  onSearchCatalog={(query) => {
-                    // 찾은 항목은 찾기를 누른 구획에만 더한다 — 그사이 연 다른 구획에 섞지 않는다.
-                    // 찾는 동안 다른 작업이 시작되면 늦게 온 항목이 그 작업의 결과에 섞인다 — 같이 줄을 세운다.
-                    if (!begin()) return;
-                    const target = {
-                      editionId: draft.editionId,
-                      sectionId: draft.sectionId,
-                    };
-                    api
-                      .searchCatalog(query)
-                      .then((picks) =>
-                        setDraft((current) =>
-                          current &&
-                          current.editionId === target.editionId &&
-                          current.sectionId === target.sectionId
-                            ? {
-                                ...current,
-                                picks: [...current.picks, ...picks],
-                              }
-                            : current,
-                        ),
-                      )
-                      .catch((reason: unknown) => setNotice(messageOf(reason)))
-                      .finally(() => setBusy(false));
-                  }}
-                  onDelete={() => {
-                    if (refuseLocked()) return;
-                    // 삭제가 도는 동안 다른 구획을 열어 고치면, 늦은 응답이 그 원고를 비운다 — 이동과 입력을 막는다
-                    if (!begin()) return;
-                    const target = edition.editionId;
-                    api
-                      .deleteSection(
-                        edition.editionId,
-                        draft.sectionId,
-                        draft.revision,
-                        newRequestId(),
-                      )
-                      .then(() => api.openEdition(edition.editionId))
-                      .then((next) => {
-                        if (!editionOpen(target)) return;
-                        setEdition(next);
-                        setDraft(null);
-                        setSaved(null);
-                        setNotice("구획을 삭제했습니다.");
-                      })
-                      .catch((reason: unknown) => setNotice(messageOf(reason)))
-                      .finally(() => setBusy(false));
-                  }}
-                  lectureLink={
-                    <>
-                      <LectureLink
-                        disabled={locked || frozen}
-                        conceptKey={draft.concept?.conceptKey ?? null}
-                        sourceUnitIds={sourceUnitIdsFor(
-                          edition.structureSource,
-                          draft.unitKey,
-                        )}
-                        refs={lectureRefsFor(
-                          edition.structureSource,
-                          draft.unitKey,
-                        )}
-                        onFind={async () => {
-                          const unitIds = sourceUnitIdsFor(
-                            edition.structureSource,
-                            draft.unitKey,
-                          );
-                          try {
-                            const rows = [];
-                            for (const unitId of unitIds) {
-                              rows.push(
-                                ...(await api.listUnitLectures(unitId)),
-                              );
-                            }
-                            return rows;
-                          } catch (reason) {
-                            setNotice(messageOf(reason));
-                            return [];
-                          }
-                        }}
-                        onLink={(lectureId) => {
-                          const conceptKey = draft.concept?.conceptKey;
-                          if (!conceptKey) return;
-                          void saveLecture(lectureId, conceptKey, true);
-                        }}
-                        onUnlink={(lectureId, conceptKey) => {
-                          void saveLecture(lectureId, conceptKey, false);
-                        }}
-                      />
-                      {edition.structureSource?.edition?.status ===
-                        "published" && draft.concept ? (
-                        <ObservationForm
-                          onLoadClasses={loadClasses}
-                          onLoadStudents={loadStudents}
-                          onSubmit={(studentId, form, observation) => {
-                            if (!studentId || !observation || !draft.concept) {
-                              setNotice("학생과 관찰 내용이 필요합니다.");
-                              return;
-                            }
-                            api
-                              .recordObservation({
-                                editionId: edition.editionId,
-                                conceptKey: draft.concept.conceptKey,
-                                requestId: newRequestId(),
-                                studentId,
-                                form,
-                                observation,
-                              })
-                              .then((saved) => {
-                                const state =
-                                  saved.reviewStatus === "checked"
-                                    ? "확인했습니다."
-                                    : saved.reviewStatus === "needs-review"
-                                      ? "다시 볼 기록입니다."
-                                      : "검수 전입니다.";
-                                setNotice(`종이 활동을 기록했습니다. ${state}`);
-                              })
-                              .catch((reason: unknown) =>
-                                setNotice(messageOf(reason)),
-                              );
-                          }}
-                        />
-                      ) : null}
-                    </>
-                  }
                 />
-              ) : null}
-              {panel === "edit" && !draft ? (
-                <p className={styles.muted}>구획이 없습니다.</p>
-              ) : null}
-              {panel === "review" ? <ReviewTable issues={issues} /> : null}
-              {panel === "publish" ? (
-                <PublishPanel
-                  status={publishStatus}
-                  issues={issues}
-                  busy={busy || publishUnknown}
-                  locked={locked}
-                  onPreflight={() => {
-                    if (refuseLocked()) return;
-                    setBusy(true);
-                    api
-                      .preflight(edition.editionId, newRequestId())
-                      .then((result) => {
-                        setIssues(result.issues);
-                        setPublishStatus(
-                          result.ok ? "idle" : "preflight-failed",
-                        );
-                      })
-                      .catch((reason: unknown) => setNotice(messageOf(reason)))
-                      .finally(() => setBusy(false));
-                  }}
-                  onReserve={() => {
-                    if (refuseLocked()) return;
-                    if (workDirty) {
-                      setNotice("수정한 원고를 저장한 뒤 발행해 주세요.");
-                      return;
-                    }
-                    // «PDF 만들기»와 같은 길 — 살아 있는 요청은 이어 받고, 409 면 그 요청을 잇는다
-                    setBusy(true);
-                    reserveOrJoin(edition.editionId, edition.aggregateRevision)
-                      .then((started) => {
-                        if (!started) return;
-                        if (started.joined)
-                          setNotice(
-                            "앞서 시작한 발행 작업을 이어서 진행합니다.",
-                          );
-                        return followJob(started.job);
-                      })
-                      .catch((reason: unknown) => setNotice(messageOf(reason)))
-                      .finally(() => setBusy(false));
-                  }}
-                  onStep={() => {
-                    if (refuseLocked()) return;
-                    setBusy(true);
-                    api
-                      .stepPublish(
-                        edition.editionId,
-                        pdfJob?.jobId ??
-                          pdfRequest.current?.requestId ??
-                          newRequestId(),
-                      )
-                      .then((job) => followJob(job))
-                      .catch((reason: unknown) => setNotice(messageOf(reason)))
-                      .finally(() => setBusy(false));
-                  }}
-                  onFinalize={() => {
-                    if (refuseLocked()) return;
-                    if (workDirty) {
-                      setNotice("수정한 원고를 저장한 뒤 발행해 주세요.");
-                      return;
-                    }
-                    // 확정은 예약한 작업의 것이다 — 작업이 없으면 새 요청을 지어 보내지 않는다
-                    const jobId =
-                      pdfJob?.jobId ?? pdfRequest.current?.requestId;
-                    if (!jobId) {
-                      setNotice(
-                        "예약한 발행 작업이 없습니다. 예약부터 해 주세요.",
-                      );
-                      return;
-                    }
-                    const id = edition.editionId;
-                    setBusy(true);
-                    api
-                      .finalize(id, jobId)
-                      .then(async (job) => {
-                        setPublishStatus(job.status);
-                        setPdfJob(job);
-                        setIssues(job.issues);
-                        if (job.status !== "finalized") return;
-                        // 발행은 끝났다 — 먼저 잠그고, 판본 다시 읽기는 따로 한다
-                        markFinalized(id);
-                        setNotice("발행했습니다.");
-                        await refreshPublished(id);
-                      })
-                      .catch(async (reason: unknown) => {
-                        setNotice(messageOf(reason));
-                        // 응답을 못 받았으면 발행됐는지 알 수 없다 — 다시 확정하기 전에 판본부터 읽는다
-                        if (outcomeUnknown(reason))
-                          await refreshPublished(id, true);
-                      })
-                      .finally(() => setBusy(false));
-                  }}
-                />
-              ) : null}
-              {panel === "assign" ? (
+              ) : sheet === "export" ? (
+                exportVisible && exportLink ? (
+                  <a
+                    className={styles.primary}
+                    href={exportLink.href}
+                    download={`textbook-${exportLink.editionId}-r${exportLink.revision}.json`}
+                  >
+                    {exportLink.label}
+                  </a>
+                ) : (
+                  <p className={styles.muted}>교환 파일을 만드는 중입니다.</p>
+                )
+              ) : sheet === "assign" ? (
                 <AssignmentPanel
                   rows={assignments}
                   unavailable={
                     published
                       ? null
-                      : "발행한 판본만 배정할 수 있습니다. 발행 탭에서 확정한 뒤 배정하세요."
+                      : "발행한 판본만 배정할 수 있습니다. «PDF 만들기»로 발행한 뒤 배정하세요."
                   }
                   onLoadClasses={loadClasses}
                   onLoadStudents={loadStudents}
@@ -3467,8 +2919,7 @@ export function TextbookStudioView({
                       .catch((reason: unknown) => setNotice(messageOf(reason)));
                   }}
                 />
-              ) : null}
-              {panel === "reissue" ? (
+              ) : sheet === "reissue" ? (
                 <ReissuePanel
                   items={(material?.items ?? []).map((item) => ({
                     itemId: item.itemId,
@@ -3507,8 +2958,7 @@ export function TextbookStudioView({
                       .catch((reason: unknown) => setNotice(messageOf(reason)));
                   }}
                 />
-              ) : null}
-              {panel === "video" ? (
+              ) : sheet === "video" ? (
                 <VideoPanel
                   rows={videos}
                   choices={videoChoices}
@@ -3594,12 +3044,679 @@ export function TextbookStudioView({
                       .catch((reason: unknown) => setNotice(messageOf(reason)));
                   }}
                 />
-              ) : null}
-            </div>
-            {previewPanel}
-          </div>
-        </div>
-      ) : null}
+              ) : null;
+            const sheetWindow = sheet ? (
+              <PickerDialog
+                title={SHEET_TITLES[sheet]}
+                size={sheet === "export" || sheet === "config" ? "fit" : "fill"}
+                onClose={closeSheet}
+                returnFocus={moreButton}
+              >
+                {sheet === "review" || sheet === "export" ? (
+                  // 검수 · 내보내기는 판(.panel)이 아니다 — 창 몸통의 여백을 준다
+                  <div className={styles.dialogBody}>{sheetBody}</div>
+                ) : (
+                  sheetBody
+                )}
+              </PickerDialog>
+            ) : null;
+            const rename =
+              renameDraft !== null ? (
+                <PickerDialog
+                  title="제목 바꾸기"
+                  size="fit"
+                  cancelLabel="취소"
+                  doneLabel="저장"
+                  doneDisabled={busy || renameDraft.trim() === ""}
+                  onCancel={() => setRenameDraft(null)}
+                  onClose={() => void renameEdition(renameDraft)}
+                  returnFocus={renameButton}
+                >
+                  <form
+                    className={styles.dialogBody}
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      void renameEdition(renameDraft);
+                    }}
+                  >
+                    <label className={styles.field}>
+                      <span>교재 제목</span>
+                      <input
+                        value={renameDraft}
+                        maxLength={120}
+                        onChange={(event) => setRenameDraft(event.target.value)}
+                      />
+                    </label>
+                  </form>
+                </PickerDialog>
+              ) : null;
+            const pdfStepsList =
+              pdfJob || published ? (
+                <ol
+                  className={styles.pdfSteps}
+                  aria-label="조판 진행"
+                  aria-live="polite"
+                >
+                  {(
+                    [
+                      ["초안 담기", "done"],
+                      [
+                        "PDF 조판",
+                        published
+                          ? "done"
+                          : busy && pdfJob
+                            ? "running"
+                            : "waiting",
+                      ],
+                      ["발행 · 내려받기", published ? "done" : "waiting"],
+                    ] as const
+                  ).map(([label, state]) => (
+                    <li key={label} data-state={state}>
+                      <span aria-hidden="true">
+                        {state === "done"
+                          ? "✓"
+                          : state === "running"
+                            ? "…"
+                            : "·"}
+                      </span>
+                      {label}
+                      {label === "PDF 조판" && state === "running" && pdfJob
+                        ? ` ${pdfJob.completedSteps ?? 0}/${pdfJob.totalSteps ?? "…"}`
+                        : ""}
+                      <span className={styles.visuallyHidden}>
+                        {state === "done"
+                          ? " · 끝"
+                          : state === "running"
+                            ? " · 진행 중"
+                            : " · 대기"}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              ) : null;
+            const body = (
+              <div className={styles.stack}>
+                {inFlow ? pdfStepsList : null}
+                {issues.length && publishStatus === "preflight-failed" ? (
+                  <ReviewTable issues={issues} />
+                ) : null}
+                {cur}
+                <div
+                  className={styles.tabs}
+                  role="tablist"
+                  aria-label="편집 칸"
+                  onKeyDown={(event) => {
+                    if (
+                      event.altKey ||
+                      event.ctrlKey ||
+                      event.metaKey ||
+                      !["ArrowLeft", "ArrowRight", "Home", "End"].includes(
+                        event.key,
+                      )
+                    )
+                      return;
+                    event.preventDefault();
+                    const next =
+                      event.key === "Home"
+                        ? "manuscript"
+                        : event.key === "End"
+                          ? "preview"
+                          : pane === "manuscript"
+                            ? "preview"
+                            : "manuscript";
+                    setPane(next);
+                    event.currentTarget
+                      .querySelector<HTMLButtonElement>(
+                        `[data-editor-tab="${next}"]`,
+                      )
+                      ?.focus();
+                  }}
+                >
+                  <button
+                    type="button"
+                    className={styles.tab}
+                    role="tab"
+                    id={`${editorTabsId}-manuscript-tab`}
+                    data-editor-tab="manuscript"
+                    aria-selected={pane === "manuscript"}
+                    tabIndex={pane === "manuscript" ? 0 : -1}
+                    aria-controls={`${editorTabsId}-manuscript-panel`}
+                    onClick={() => setPane("manuscript")}
+                  >
+                    원고
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.tab}
+                    role="tab"
+                    id={`${editorTabsId}-preview-tab`}
+                    data-editor-tab="preview"
+                    aria-selected={pane === "preview"}
+                    tabIndex={pane === "preview" ? 0 : -1}
+                    aria-controls={`${editorTabsId}-preview-panel`}
+                    onClick={() => setPane("preview")}
+                  >
+                    지면
+                  </button>
+                </div>
+                <div className={styles.workspace} data-pane={pane}>
+                  <div
+                    className={styles.manuscript}
+                    id={`${editorTabsId}-manuscript-panel`}
+                    role={narrow ? "tabpanel" : undefined}
+                    aria-labelledby={
+                      narrow ? `${editorTabsId}-manuscript-tab` : undefined
+                    }
+                  >
+                    {draft ? (
+                      <SectionEditor
+                        draft={draft}
+                        editionId={edition.editionId}
+                        audience={audience}
+                        locked={locked}
+                        existingBlankItems={conceptSource?.blankItems ?? []}
+                        confirmEntryIds={confirmEntryIds}
+                        onConfirmEntries={setConfirmEntryIds}
+                        conceptChanged={conceptManuscriptChanged(
+                          saved?.concept ?? null,
+                          draft.concept,
+                        )}
+                        conceptLinks={conceptLinks}
+                        confirmLinkIds={confirmLinkIds}
+                        onConceptLinks={(links, ids) => {
+                          setConceptLinks(links);
+                          setConfirmLinkIds(ids);
+                        }}
+                        conflictMessage={conflict?.message ?? null}
+                        serverText={conflict?.serverText ?? null}
+                        showServer={showServer}
+                        orderMessage={order.ok ? null : order.message}
+                        diffSummary={diffSummary}
+                        saving={busy}
+                        frozen={frozen}
+                        savedBlocks={saved?.blocks}
+                        onChange={(next) => {
+                          if (
+                            conceptManuscriptChanged(
+                              draft.concept,
+                              next.concept,
+                            )
+                          ) {
+                            setConfirmLinkIds([]);
+                            setConfirmEntryIds([]);
+                            setDraft({
+                              ...next,
+                              picks: next.picks.map((pick) => ({
+                                ...pick,
+                                confirmRequested: false,
+                              })),
+                            });
+                            return;
+                          }
+                          setDraft(next);
+                        }}
+                        onSave={() => void saveDraft()}
+                        onToggleServer={() => setShowServer((value) => !value)}
+                        onCopy={() => requestNav({ kind: "new-draft" })}
+                        onCapture={(testId, problemIds) => {
+                          if (refuseLocked()) return;
+                          // 가져오기는 구획을 바꾼다 — 도는 동안 이동 · 입력 · 다시 누르기를 막아, 늦은 응답이 덮을 것을 만들지 않는다
+                          if (!begin()) return;
+                          const currentDraft = draft;
+                          const currentSaved = saved;
+                          // 화면 안의 이동은 busy 가 막지만, 주소 동기화는 다른 판본을 열 수 있다 — 응답을 올리기 전에 다시 본다
+                          const here = () => sectionOpen(currentDraft);
+                          api
+                            .captureItems({
+                              editionId: edition.editionId,
+                              sectionId: draft.sectionId,
+                              expectedRevision: edition.aggregateRevision,
+                              requestId: newRequestId(),
+                              testId: testId || null,
+                              problemIds,
+                            })
+                            .then(async (result) => {
+                              setEdition((current) =>
+                                current &&
+                                current.editionId === edition.editionId
+                                  ? {
+                                      ...current,
+                                      aggregateRevision:
+                                        result.aggregateRevision,
+                                    }
+                                  : current,
+                              );
+                              if (result.excluded.length > 0) {
+                                setNotice(
+                                  result.excluded
+                                    .map(
+                                      (item) =>
+                                        `${item.problemId}: ${item.reason}`,
+                                    )
+                                    .join(" "),
+                                );
+                              }
+                              // 문항은 서버에 담겼다 — 지금 화면이 그 구획이 아니면 그 구획을 다시 열 때 보인다
+                              if (!here()) return;
+                              try {
+                                const fresh = await api.getSection(
+                                  edition.editionId,
+                                  currentDraft.sectionId,
+                                );
+                                if (!here()) return;
+                                // 다시 읽은 구획에는 개념 원고와 백지 선택이 없다(따로 저장한다) — 저장본의 것을 이어 둔다
+                                const aligned = {
+                                  ...fresh,
+                                  aggregateRevision: result.aggregateRevision,
+                                  concept: currentSaved?.concept ?? null,
+                                  picks: currentSaved?.picks ?? [],
+                                };
+                                setDraft(
+                                  currentSaved
+                                    ? mergeCapturedSection(
+                                        currentDraft,
+                                        currentSaved,
+                                        aligned,
+                                      )
+                                    : aligned,
+                                );
+                                setSaved(structuredClone(aligned));
+                              } catch (reason) {
+                                setNotice(
+                                  `${messageOf(reason)} 문항은 담겼습니다. 구획을 다시 열면 붙은 블록이 보입니다.`,
+                                );
+                                // 서버는 이번에 담은 문항만 돌려준다 — 이미 있던 목록에 더한다
+                                setDraft((current) =>
+                                  current &&
+                                  current.editionId ===
+                                    currentDraft.editionId &&
+                                  current.sectionId === currentDraft.sectionId
+                                    ? {
+                                        ...current,
+                                        items: [
+                                          ...current.items.filter(
+                                            (old) =>
+                                              !result.items.some(
+                                                (item) =>
+                                                  item.itemId === old.itemId,
+                                              ),
+                                          ),
+                                          ...result.items,
+                                        ],
+                                        aggregateRevision:
+                                          result.aggregateRevision,
+                                      }
+                                    : current,
+                                );
+                              }
+                            })
+                            .catch((reason: unknown) =>
+                              setNotice(messageOf(reason)),
+                            )
+                            .finally(() => setBusy(false));
+                        }}
+                        onDiff={(itemId) => {
+                          api
+                            .diffItem(edition.editionId, itemId)
+                            .then((diff) => setDiffSummary(diff.summary))
+                            .catch((reason: unknown) =>
+                              setNotice(messageOf(reason)),
+                            );
+                        }}
+                        onRecapture={(itemId) => {
+                          if (refuseLocked()) return;
+                          // 문항 하나의 작업도 원고를 바꾼다 — 다른 작업과 겹쳐 돌지 않는다
+                          if (!begin()) return;
+                          const target = {
+                            editionId: edition.editionId,
+                            sectionId: draft.sectionId,
+                          };
+                          api
+                            .recaptureItem(
+                              edition.editionId,
+                              itemId,
+                              newRequestId(),
+                              edition.aggregateRevision,
+                            )
+                            .then((result) => rememberItem(result, target))
+                            .catch((reason: unknown) =>
+                              setNotice(messageOf(reason)),
+                            )
+                            .finally(() => setBusy(false));
+                        }}
+                        onLoadLinks={async (itemId) => {
+                          try {
+                            const detail = await api.readItemDetail(
+                              edition.editionId,
+                              itemId,
+                            );
+                            if (detail.candidates.length === 0) {
+                              setNotice("연결할 은행 문항이 없습니다.");
+                            }
+                            return detail.candidates;
+                          } catch (reason) {
+                            setNotice(messageOf(reason));
+                            return [];
+                          }
+                        }}
+                        onLink={(itemId, problemId) => {
+                          if (refuseLocked()) return;
+                          if (!problemId) {
+                            setNotice("연결할 은행 문항을 고르세요.");
+                            return;
+                          }
+                          if (!begin()) return;
+                          const target = {
+                            editionId: edition.editionId,
+                            sectionId: draft.sectionId,
+                          };
+                          api
+                            .linkItem(
+                              edition.editionId,
+                              itemId,
+                              newRequestId(),
+                              edition.aggregateRevision,
+                              problemId,
+                            )
+                            .then((result) => rememberItem(result, target))
+                            .catch((reason: unknown) =>
+                              setNotice(messageOf(reason)),
+                            )
+                            .finally(() => setBusy(false));
+                        }}
+                        onRegister={async (itemId, fields) => {
+                          if (refuseLocked()) return null;
+                          if (!begin()) return null;
+                          const target = {
+                            editionId: edition.editionId,
+                            sectionId: draft.sectionId,
+                          };
+                          try {
+                            const result = await api.registerItem(
+                              edition.editionId,
+                              itemId,
+                              newRequestId(),
+                              edition.aggregateRevision,
+                              fields,
+                            );
+                            rememberItem(result, target);
+                            setNotice(
+                              `검수 대기 문항 ${result.problem.problemCode}을 등록했습니다. 연결은 따로 고릅니다.`,
+                            );
+                            return result.candidates;
+                          } catch (reason) {
+                            setNotice(messageOf(reason));
+                            return null;
+                          } finally {
+                            setBusy(false);
+                          }
+                        }}
+                        onLoadUnits={loadUnits}
+                        onLoadProblems={loadProblems}
+                        onLoadClasses={loadClasses}
+                        onLoadStudents={loadStudents}
+                        onLoadTests={loadTests}
+                        onCreateConcept={(conceptKey, title) => {
+                          if (refuseLocked()) return;
+                          if (!conceptKey || !title) {
+                            setNotice("개념 키와 제목이 필요합니다.");
+                            return;
+                          }
+                          const concept: ConceptDraft = {
+                            conceptKey,
+                            title,
+                            kind: "정의",
+                            goal: "",
+                            prerequisites: "",
+                            definition: "",
+                            conditions: "",
+                            examples: "",
+                            counterexamples: "",
+                            misconceptions: "",
+                            explainPrompt: "",
+                            blankForms: ["term", "cloze"],
+                          };
+                          setConceptSource(null);
+                          setConceptRevision(0);
+                          setConceptLinks([]);
+                          setSavedLinks([]);
+                          setConfirmLinkIds([]);
+                          setConfirmEntryIds([]);
+                          setDraft({ ...draft, concept });
+                        }}
+                        onSaveConcept={() => {
+                          // 개념 저장도 원고를 덮는 응답이다 — 도는 동안 입력과 다시 누르기를 막는다
+                          if (!begin()) return;
+                          void persistConcept().finally(() => setBusy(false));
+                        }}
+                        unattachedConcepts={unattachedConcepts}
+                        onAttachConcept={(conceptKey) =>
+                          void attachExistingConcept(conceptKey)
+                        }
+                        conceptLinkFailure={
+                          conceptLink?.sectionId === draft.sectionId
+                            ? conceptLink.message
+                            : null
+                        }
+                        onRetryConceptLink={() => void retryConceptLink()}
+                        onSearchCatalog={(query) => {
+                          // 찾은 항목은 찾기를 누른 구획에만 더한다 — 그사이 연 다른 구획에 섞지 않는다.
+                          // 찾는 동안 다른 작업이 시작되면 늦게 온 항목이 그 작업의 결과에 섞인다 — 같이 줄을 세운다.
+                          if (!begin()) return;
+                          const target = {
+                            editionId: draft.editionId,
+                            sectionId: draft.sectionId,
+                          };
+                          api
+                            .searchCatalog(query)
+                            .then((picks) =>
+                              setDraft((current) =>
+                                current &&
+                                current.editionId === target.editionId &&
+                                current.sectionId === target.sectionId
+                                  ? {
+                                      ...current,
+                                      picks: [...current.picks, ...picks],
+                                    }
+                                  : current,
+                              ),
+                            )
+                            .catch((reason: unknown) =>
+                              setNotice(messageOf(reason)),
+                            )
+                            .finally(() => setBusy(false));
+                        }}
+                        dirty={workDirty}
+                        lectureLink={
+                          <>
+                            <LectureLink
+                              disabled={locked || frozen}
+                              conceptKey={draft.concept?.conceptKey ?? null}
+                              sourceUnitIds={sourceUnitIdsFor(
+                                edition.structureSource,
+                                draft.unitKey,
+                              )}
+                              refs={lectureRefsFor(
+                                edition.structureSource,
+                                draft.unitKey,
+                              )}
+                              onFind={async () => {
+                                const unitIds = sourceUnitIdsFor(
+                                  edition.structureSource,
+                                  draft.unitKey,
+                                );
+                                try {
+                                  const rows = [];
+                                  for (const unitId of unitIds) {
+                                    rows.push(
+                                      ...(await api.listUnitLectures(unitId)),
+                                    );
+                                  }
+                                  return rows;
+                                } catch (reason) {
+                                  setNotice(messageOf(reason));
+                                  return [];
+                                }
+                              }}
+                              onLink={(lectureId) => {
+                                const conceptKey = draft.concept?.conceptKey;
+                                if (!conceptKey) return;
+                                void saveLecture(lectureId, conceptKey, true);
+                              }}
+                              onUnlink={(lectureId, conceptKey) => {
+                                void saveLecture(lectureId, conceptKey, false);
+                              }}
+                            />
+                            {edition.structureSource?.edition?.status ===
+                              "published" && draft.concept ? (
+                              <ObservationForm
+                                onLoadClasses={loadClasses}
+                                onLoadStudents={loadStudents}
+                                onSubmit={(studentId, form, observation) => {
+                                  if (
+                                    !studentId ||
+                                    !observation ||
+                                    !draft.concept
+                                  ) {
+                                    setNotice("학생과 관찰 내용이 필요합니다.");
+                                    return;
+                                  }
+                                  api
+                                    .recordObservation({
+                                      editionId: edition.editionId,
+                                      conceptKey: draft.concept.conceptKey,
+                                      requestId: newRequestId(),
+                                      studentId,
+                                      form,
+                                      observation,
+                                    })
+                                    .then((saved) => {
+                                      const state =
+                                        saved.reviewStatus === "checked"
+                                          ? "확인했습니다."
+                                          : saved.reviewStatus ===
+                                              "needs-review"
+                                            ? "다시 볼 기록입니다."
+                                            : "검수 전입니다.";
+                                      setNotice(
+                                        `종이 활동을 기록했습니다. ${state}`,
+                                      );
+                                    })
+                                    .catch((reason: unknown) =>
+                                      setNotice(messageOf(reason)),
+                                    );
+                                }}
+                              />
+                            ) : null}
+                          </>
+                        }
+                      />
+                    ) : (
+                      <p className={styles.muted}>구획이 없습니다.</p>
+                    )}
+                  </div>
+                  {previewPanel}
+                </div>
+                {picker}
+                {remove}
+                {wholeBook}
+                {sheetWindow}
+                {rename}
+              </div>
+            );
+            if (!inFlow) return body;
+            const pdfNoteId = `pdf-publish-note-${edition.editionId}`;
+            return (
+              <CreateFrame
+                notice={notice}
+                bar={
+                  <CreateBar
+                    title={edition.title}
+                    titleAction={
+                      !locked ? (
+                        <button
+                          ref={renameButton}
+                          type="button"
+                          className={styles.textButton}
+                          disabled={busy}
+                          onClick={() => setRenameDraft(edition.title)}
+                        >
+                          제목 바꾸기
+                        </button>
+                      ) : null
+                    }
+                    detail={
+                      published
+                        ? "PDF 완성"
+                        : busy && pdfJob
+                          ? `PDF 조판 ${pdfJob.completedSteps ?? 0}/${pdfJob.totalSteps ?? "…"}`
+                          : `초안 · ${all.length}구획`
+                    }
+                  >
+                    {!locked ? (
+                      <>
+                        <span className={styles.barNote} id={pdfNoteId}>
+                          PDF가 완성되면 이 판본이 발행되어 원고가 잠깁니다.
+                          수정하려면 새 초안을 만드세요.
+                        </span>
+                        <button
+                          type="button"
+                          className={styles.primary}
+                          disabled={busy || publishUnknown}
+                          aria-describedby={pdfNoteId}
+                          onClick={() => void makeSimplePdf()}
+                        >
+                          {pdfRuns[edition.editionId]
+                            ? "PDF를 만들고 있습니다…"
+                            : "PDF 만들기"}
+                        </button>
+                      </>
+                    ) : null}
+                    {published
+                      ? (
+                          [
+                            ["student-pdf", "student", "학생용"],
+                            ["teacher-pdf", "teacher", "교사용"],
+                            ["solutions-pdf", "solutions", "정답과 해설"],
+                            ["answer-pdf", "answers", "기존 답지"],
+                          ] as const
+                        )
+                          .filter(([kind]) => downloadKinds.has(kind))
+                          .map(([kind, view, label]) => (
+                            <a
+                              key={kind}
+                              className={
+                                view === "student"
+                                  ? styles.primary
+                                  : styles.button
+                              }
+                              href={`/api/textbook/editions/${edition.editionId}/pdf?kind=${view}`}
+                              download
+                            >
+                              {label} PDF 내려받기
+                            </a>
+                          ))
+                      : null}
+                  </CreateBar>
+                }
+              >
+                {body}
+              </CreateFrame>
+            );
+          })()
+        : null}
     </div>
+  );
+}
+
+/** 구획의 구별 이름 — «소단원 · 갈래» 의 갈래는 옅게(Hi-fi H1 고치는 구획 줄 · 고르기 창) */
+function SectionName({ label }: { label: string }) {
+  const at = label.indexOf(" · ");
+  if (at < 0) return <>{label}</>;
+  return (
+    <>
+      {label.slice(0, at)}
+      <i> · {label.slice(at + 3)}</i>
+    </>
   );
 }

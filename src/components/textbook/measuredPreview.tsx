@@ -1,16 +1,21 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
+import {
+  PaperStrip,
+  type PaperStripPage,
+} from "@/components/paper-strip/PaperStrip";
 import { TextbookLayoutError } from "@/lib/textbook/layout/paginate";
 import { measureTextbookPreview } from "@/lib/textbook/render/browser";
 import type { TextbookRenderModel } from "@/lib/textbook/render/model";
-import { TextbookSpread } from "@/components/textbook/paper/TextbookPaper";
+import {
+  TextbookPageHost,
+  TextbookPaperStyle,
+} from "@/components/textbook/paper/TextbookPaper";
 
 import { withBrowserQrImages } from "./browserQr";
-import type { ZoomMode } from "./model";
 import type { PreviewResources } from "./previewModel";
-import { measuredSpreadAnchor } from "./model";
 import styles from "./textbook.module.css";
 
 type MeasureState =
@@ -33,104 +38,26 @@ export function messageOf(reason: unknown): string {
   return "지면을 측정하지 못했습니다.";
 }
 
-/** Fit the actual visible pages, including a single cover, to the available width. */
-function FittedSpread({
-  pages,
-  model,
-  resources,
-  anchor,
-  zoom,
-}: {
-  pages: Awaited<ReturnType<typeof measureTextbookPreview>>["pages"];
-  model: TextbookRenderModel;
-  resources: PreviewResources;
-  anchor: number;
-  zoom: ZoomMode;
-}) {
-  const viewport = useRef<HTMLDivElement>(null);
-  const surface = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({ width: 0, height: 0, scale: 1 });
-
-  useLayoutEffect(() => {
-    const outer = viewport.current;
-    const paper = surface.current;
-    if (!outer || !paper) return;
-    const update = () => {
-      const width = paper.offsetWidth;
-      const height = paper.offsetHeight;
-      if (!width || !height) return;
-      const available = Math.max(1, outer.clientWidth - 12);
-      const scale = zoom === "fit" ? Math.min(1, available / width) : 1;
-      setSize((current) =>
-        current.width === width &&
-        current.height === height &&
-        current.scale === scale
-          ? current
-          : { width, height, scale },
-      );
-    };
-    update();
-    const observer =
-      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
-    observer?.observe(outer);
-    observer?.observe(paper);
-    window.addEventListener("resize", update);
-    return () => {
-      observer?.disconnect();
-      window.removeEventListener("resize", update);
-    };
-  }, [anchor, pages, zoom]);
-
-  return (
-    <div
-      ref={viewport}
-      className={styles.paperViewport}
-      data-textbook-preview-viewport
-    >
-      <div
-        className={styles.paperFrame}
-        style={{
-          width: size.width * size.scale,
-          height: size.height * size.scale,
-        }}
-      >
-        <div
-          ref={surface}
-          className={styles.paperSurface}
-          style={{ transform: `scale(${size.scale})` }}
-        >
-          <TextbookSpread
-            pages={pages}
-            model={model}
-            resources={resources}
-            currentPhysicalPageIndex={anchor}
-          />
-        </div>
-      </div>
-    </div>
-  );
-}
-
+/**
+ * 세부 편집의 지면 — 지금 고치는 구획의 쪽만 재서 공용 지면 띠(`PaperStrip`)로 옆으로 넘겨 본다(2026-12-10 Wire B2).
+ * 이전 · 다음 쪽 단추와 배율 단추는 없다(규칙 11). 쪽을 누르면 띠가 크게 보여 준다.
+ * 쪽 아래에는 구획 이름과 그 구획 안의 차례만 적는다 — 책 전체의 쪽 번호는 PDF 를 만들 때 정해진다.
+ */
 export function SectionMeasure({
   model,
   recallMeasurementModel,
   dialogueMeasurementModel,
   resources,
-  zoom,
-  physicalPageIndex,
+  label,
   provisionalNotice,
-  onPages,
 }: {
   model: TextbookRenderModel;
   recallMeasurementModel?: TextbookRenderModel;
   dialogueMeasurementModel?: TextbookRenderModel;
   resources: PreviewResources;
-  zoom: ZoomMode;
-  physicalPageIndex: number | null;
+  /** 쪽 아래에 적는 구획 이름(구별 이름). */
+  label: string;
   provisionalNotice: string | null;
-  onPages: (
-    pages: { physicalPageIndex: number; printedPageLabel: string }[],
-  ) => void;
 }) {
   const [state, setState] = useState<MeasureState>({ status: "pending" });
 
@@ -152,11 +79,6 @@ export function SectionMeasure({
           setState({ status: "empty" });
           return;
         }
-        const pages = result.layout.pages.map((page) => ({
-          physicalPageIndex: page.physicalPageIndex,
-          printedPageLabel: page.printedPageLabel,
-        }));
-        onPages(pages);
         setState({
           status: "ready",
           pages: result.layout.pages,
@@ -175,33 +97,53 @@ export function SectionMeasure({
       cancel = true;
       controller.abort();
     };
-  }, [
-    model,
-    onPages,
-    resources,
-    recallMeasurementModel,
-    dialogueMeasurementModel,
-  ]);
+  }, [model, resources, recallMeasurementModel, dialogueMeasurementModel]);
 
-  if (state.status === "pending") return <p>지면을 측정하는 중입니다.</p>;
-  if (state.status === "empty") return <p>측정된 쪽이 없습니다.</p>;
+  const ready = state.status === "ready" ? state : null;
+  const pages = useMemo<PaperStripPage[]>(
+    () =>
+      ready
+        ? ready.pages.map((page, index) => ({
+            key: String(page.physicalPageIndex),
+            node: (
+              <div className={styles.stripPage}>
+                <TextbookPageHost
+                  page={page}
+                  pages={ready.pages}
+                  model={model}
+                  resources={ready.resources}
+                />
+              </div>
+            ),
+            caption: (
+              <>
+                <strong>{label}</strong>
+                {ready.pages.length > 1 ? (
+                  <span>
+                    {index + 1}/{ready.pages.length}
+                  </span>
+                ) : null}
+              </>
+            ),
+            enlargeLabel: `${label} ${index + 1}쪽 확대`,
+          }))
+        : [],
+    [label, model, ready],
+  );
+
+  if (state.status === "pending") return <p>지면을 그리는 중입니다.</p>;
+  if (state.status === "empty") return <p>그린 쪽이 없습니다.</p>;
   if (state.status === "error") return <p>{state.message}</p>;
-  const first = state.pages[0];
-  if (!first) return <p>측정된 쪽이 없습니다.</p>;
-  const anchor =
-    measuredSpreadAnchor(state.pages, physicalPageIndex) ??
-    first.physicalPageIndex;
   return (
-    <div className={styles.measureHost} data-zoom={zoom}>
+    <div className={styles.measureHost}>
+      <TextbookPaperStyle />
       {provisionalNotice ? (
         <p className={styles.muted}>{provisionalNotice}</p>
       ) : null}
-      <FittedSpread
-        pages={state.pages}
-        model={model}
-        resources={state.resources}
-        anchor={anchor}
-        zoom={zoom}
+      <PaperStrip
+        label="이 구획 지면"
+        pages={pages}
+        hint="옆으로 넘겨 보고, 쪽을 누르면 크게 볼 수 있습니다."
       />
       {state.issues.length > 0 ? (
         <ul>

@@ -597,8 +597,8 @@ export function QuickCreateReview({
               {preview ? (
                 <p className={styles.muted}>
                   {gradeLabel} · {chapterLabel(preview.lesson.unitTitle)} ·{" "}
-                  {preview.lesson.sectionTitle} — 첫 소단원. 쪽 나눔은 조판할 때
-                  정해집니다.
+                  {preview.lesson.sectionTitle} — 첫 소단원. 쪽 나눔은 PDF를
+                  만들 때 정해집니다.
                 </p>
               ) : null}
               {selected === "dialogue" &&

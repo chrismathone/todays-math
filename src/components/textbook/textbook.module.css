@@ -368,10 +368,11 @@
   }
 }
 
+/* 세부 편집 — 원고 : 지면 1 : 1(2026-12-10 Hi-fi H1). 구획 목록 칸은 없다(«구획 고르기» 창). */
 .workspace {
   display: grid;
-  grid-template-columns: 220px minmax(280px, 1fr) minmax(320px, 1fr);
-  gap: 12px;
+  grid-template-columns: minmax(320px, 1fr) minmax(320px, 1fr);
+  gap: 16px;
   align-items: start;
 }
 .workspace[data-pane="manuscript"] .preview,
@@ -566,16 +567,391 @@
   background: var(--learn-done-bg);
   color: var(--learn-done);
 }
-.listHead {
+/* 화면 머리 — 목록은 «교재 제작» + 한 줄 안내, 만들기 흐름은 «← 교재 목록» + «교재 만들기»(12-09 Hi-fi H1 · 2026-12-10) */
+.studioHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-bottom: 12px;
+}
+.headTitle {
+  min-width: 0;
+}
+.headTitle h1 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.3;
+}
+.headTitle h1[data-flow="true"] {
+  font-size: 22px;
+}
+.headTitle p {
+  margin: 4px 0 0;
+  color: var(--learn-muted);
+}
+.end {
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.studio button.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--learn-accent);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+/* «더 보기» — 머리 오른쪽의 펼침 메뉴. 고르면 그 판이 창으로 열린다 */
+.moreWrap {
+  position: relative;
+}
+.count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--learn-warning-bg);
+  color: var(--learn-warning);
+  font-size: 12px;
+  font-weight: 700;
+}
+.caret {
+  margin-left: 6px;
+  color: var(--learn-muted);
+  font-size: 11px;
+}
+.moreMenu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+  padding: 6px;
+  border: 1px solid var(--learn-track);
+  border-radius: 10px;
+  background: var(--learn-surface);
+  box-shadow: 0 10px 30px #14243d1f;
+}
+.studio button.menuItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.studio button.menuItem:hover:not(:disabled) {
+  background: var(--learn-soft);
+}
+.studio button.menuItem:disabled {
+  color: var(--learn-muted);
+  cursor: not-allowed;
+}
+.menuItem small {
+  margin-left: auto;
+  color: var(--learn-muted);
+  font-size: 12px;
+}
+/* 고치는 구획 한 줄 — 흰 상자(H1) */
+.curLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-height: 62px;
+  padding: 8px 9px 8px 16px;
+  border: 1px solid var(--learn-track);
+  border-radius: 10px;
+  background: var(--learn-surface);
+  min-width: 0;
+}
+.curKey {
+  color: var(--learn-muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.curUnit {
+  color: var(--learn-muted);
+  white-space: nowrap;
+}
+.curTitle {
+  font-size: 16px;
+  font-weight: 700;
+  min-width: 0;
+}
+.curTitle i,
+.pickerOption i {
+  font-style: normal;
+  font-weight: 500;
+  color: var(--learn-muted);
+}
+.curPos {
+  color: var(--learn-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.dirtyTag,
+.saveState[data-dirty="true"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--learn-warning);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.dirtyTag::before,
+.saveState[data-dirty="true"]::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.saveState {
+  color: var(--learn-muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.studio button.dangerText,
+.studio button.textButton {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 13px;
+  cursor: pointer;
+}
+.studio button.dangerText {
+  color: var(--learn-danger);
+}
+.studio button.textButton {
+  color: var(--learn-accent);
+}
+.studio button.dangerText:disabled,
+.studio button.textButton:disabled {
+  color: var(--learn-muted);
+  cursor: not-allowed;
+}
+/* 구획 고르기 창 — 단원 머리 아래 구획마다 한 줄, 상태는 예외만 */
+/* 공용 고르기 창의 몸통은 여백이 없다(목록이 끝까지 닿게) — 글 · 칸만 든 창은 이 여백을 준다 */
+.dialogBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 20px 20px;
+}
+.dialogBody p {
+  margin: 0;
+  line-height: 1.6;
+}
+/* 찾기 칸은 창 몸통 가장자리에서 띄운다 — 아래 목록만 끝까지 닿는다 */
+.pickerSearchRow {
+  padding: 12px 20px 10px;
+}
+.pickerSearch {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--learn-control);
+  border-radius: 8px;
+  background: var(--learn-surface);
+}
+.pickerList {
+  display: flex;
+  flex-direction: column;
+}
+.pickerChapter {
+  margin: 0;
+  padding: 8px 12px;
+  background: var(--learn-bg);
+  color: var(--learn-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.pickerOption {
   display: flex;
   align-items: center;
   gap: 12px;
+  min-height: 48px;
+  padding: 0 12px;
+  border-top: 1px solid var(--learn-track);
 }
-.listHead h1 {
+.pickerOption:has(input:checked) {
+  background: var(--learn-soft);
+  font-weight: 700;
+}
+/* 만들기 판(.creator) 안에서도 글 칸 꼴을 받지 않는다 — 판의 입력 규칙보다 앞서게 둘을 겹쳐 쓴다 */
+.pickerList .pickerOption input {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
   margin: 0;
+  padding: 0;
+  flex: none;
+  accent-color: var(--learn-accent);
+  cursor: pointer;
 }
-.listHead .end {
+.pickerOption small {
   margin-left: auto;
+  color: var(--learn-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.pickerOption small.flag {
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: var(--learn-warning-bg);
+  color: var(--learn-warning);
+  font-weight: 700;
+}
+/* 원고 칸의 덩이 — 카드(H1). 개념 대화의 대사 줄과 판서만 지면 말풍선 색 띠(H4) */
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--learn-track);
+  border-radius: 10px;
+  background: var(--learn-surface);
+  min-width: 0;
+}
+.blockHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  font-weight: 700;
+}
+.summaryRow {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.toned {
+  border: 1px solid var(--learn-track);
+  border-left: 4px solid var(--tone-line);
+  background: var(--tone-fill);
+}
+.toned[data-tone="board"] {
+  border-left-color: var(--tone-fill);
+  background: #f7f4ee;
+}
+.utterance {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: start;
+  padding: 8px 8px 8px 10px;
+  border-radius: 8px;
+}
+.speaker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 600;
+  /* «서연 선생님»은 낱말에서 꺾는다 — 글자 가운데서 «선생 / 님»으로 끊지 않는다 */
+  word-break: keep-all;
+}
+.face {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--learn-neutral);
+}
+.face img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 200%;
+  height: 200%;
+  max-width: none;
+}
+.line span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.line textarea {
+  min-height: 44px;
+  background: var(--learn-surface);
+}
+.studio button.quiet {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--learn-muted);
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.studio button.quiet[aria-expanded="true"] {
+  color: var(--learn-accent);
+}
+.turnSettings {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--learn-track);
+}
+/* 원고 · 지면 칸 머리 — 제목 · 상태 · 오른쪽 단추 */
+.paneHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.paneHead h2 {
+  margin: 0;
+  font-size: 16px;
+}
+/* 책 전체 보기 창의 쪽 아래 구획 이름 — 누르면 그 구획을 고친다 */
+.studio button.stripName,
+button.stripName {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--learn-accent);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.barNote {
+  color: var(--learn-muted);
+  font-size: 13px;
 }
 .pdfSteps {
   margin: 0;
