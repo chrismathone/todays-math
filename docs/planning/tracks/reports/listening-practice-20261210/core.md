@@ -359,3 +359,19 @@ AI 를 쓰지 않는 결정적 함수다. 같은 입력이면 늘 같은 출력�
 **S4**(`.env` 절대 경로)는 지시대로 그대로 두었다.
 
 **남은 것**: §9 의 1 · 3 · 9(권리 근거 · 등록 화면 문구 · 스위치를 켜는 때)는 원장님께 여쭐 일이다.
+
+## 11. 3차 반영 — 원본 세트 3차 검토 (6차 · 2026-12-11)
+
+검토: 가지 `chrismathone/listen-core-rev2` `9f7f8c393` 의 `original-sets-review.md` «3차»(B 0 · F 1 · S 2)와 열린 2차 S 일곱.
+자세한 것은 `original-sets.md` §13. 이 보고서가 다루는 맞춤 · 다시 전사 · 도구 쪽만 적는다. 유료 호출 0.
+
+- **다시 전사 조각 머리**(`asrRepair.ts` `restorePieceEdges` · `mergeRepairedWords`) — 다시 전사 구간이 앞 맞은 문장 안 1.5초에서
+  시작해 whisper 가 조각 머리 낱말 몇 개를 10초 남짓 뒤에 찍었다. 머리 낱말이 처음 전사와 같은 글로 이어지고 1초 넘게 옮겨졌으면
+  처음 시각으로 되돌린다(꼬리는 되돌리지 않는다 — 두 회차의 맞춤을 망쳤다). 받아 둔 전사는 `restore-piece-edges.mts --write` 로 고쳤다
+  (15회차 · 낱말 138).
+- **맞춤**(`sentenceAlign.ts`) — «다름 짝 넓히기»에 절대 상한 1.5초(`WIDEN_MISMATCH_MAX_MS` — 한국어 번호 낱말을 첫 낱말로 받던 것) ·
+  문장마다 이웃 짝 전사 낱말 사이의 가장 긴 틈 `wordGapMs`(3초 넘으면 다리가 `word_gap`). 문장 안 3초 넘는 틈 26 → 8.
+- 맞춤 코드를 바꾸면 24회차를 모두 다시 맞춘다 — 명령은 도구 README.
+- **도구 인자** — `scripts/listening-practice/cliArgs.mts`(`parseArgs` · `parseCap`). 값 없는 `--cap` 을 거절한다(2S6).
+- **`review.json` 의 `files`** — 싣기가 세트 폴더에서 읽는 파일의 지문. 열쇠 `audio.mp3` 는 «이 세트를 실을 때 싣기가 읽는 음원» —
+  원본 세트는 `listening-originals/{학년}/{해-회}/audio.mp3` 의 지문이다(리드 결정).

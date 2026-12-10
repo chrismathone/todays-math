@@ -51,8 +51,13 @@ export interface OriginalAlignedSentence {
   /** 문장 첫 · 끝 낱말 자체의 전사 시각(`sentenceAlign.ts`) — 문항 가장자리 자르기 · 가드(`originalEdges.ts`). */
   firstWordMs?: number;
   lastWordMs?: number;
-  /** 고침을 먹은 문장(`applySentenceOverrides`) — 세트로는 나가지 않는다. */
-  override?: { by: string; at: string };
+  /** 문장 안 이웃 짝 전사 낱말 사이의 가장 긴 틈(`sentenceAlign.ts`) — 3초 넘으면 `word_gap`. */
+  wordGapMs?: number;
+  /**
+   * 고침을 먹은 문장(`applySentenceOverrides`) — 세트로는 나가지 않는다. `timed` 는 시각을 준 고침(사람 · 새 근거가 자리를
+   * 정했다 — 시각 확인 까닭을 닫고 시각 가드를 끈다). 화자만 고친 것은 `false`(2차 검토 2S1).
+   */
+  override?: { by: string; at: string; timed: boolean };
 }
 export interface OriginalAlignedQuestion {
   number: number;
@@ -127,6 +132,11 @@ export interface OriginalRoundInput {
   overrides?: OriginalOverrides;
   /** 회차 음원의 쉼(`silencedetect`) — 있으면 문항 가장자리 문장을 그 문장 소리에 맞춰 자른다(`originalEdges.ts`). */
   quiet?: QuietSpan[];
+  /**
+   * 맞춤이 쓴 전사 낱말 — 있으면 쉼 없는 가장자리의 작은 여유를 이웃 전사 낱말까지로 묶고(3차 검토 3S1), 문항 음원 안의
+   * 한글 전사 낱말을 찾는다(`audio_korean`).
+   */
+  words?: ReadonlyArray<{ text: string; startMs: number; endMs: number }>;
 }
 export type OriginalReviewReason =
   | "sentence_review"
@@ -147,6 +157,11 @@ export type OriginalReviewReason =
   | "edge_lead_in"
   | "edge_tail_out"
   | "edge_word_missing"
+  | "word_gap"
+  | "span_quiet"
+  | "audio_korean"
+  | "audio_overlap"
+  | "choice_order"
   | OriginalPaperNote;
 export interface OriginalReviewEntry {
   number: number;
@@ -156,8 +171,15 @@ export interface OriginalReviewEntry {
   endMs?: number;
   matchedTokens?: number;
   totalTokens?: number;
-  /** `long_gap` — 앞 문장 끝에서 이 문장 시작까지. */
+  /** `long_gap` — 앞 문장 끝에서 이 문장 시작까지 · `word_gap` — 문장 안 이웃 짝 낱말 사이의 가장 긴 틈. */
   gapMs?: number;
+  /** `span_quiet` — 문장 구간 가운데 쉼의 몫(소수 셋째 자리). */
+  quietShare?: number;
+  /** `audio_korean` — 문항 음원 안 한글 전사 낱말 수(`startMs` ~ `endMs` 는 첫 · 끝 한글 낱말). */
+  koreanWords?: number;
+  /** `audio_overlap` — 겹친 앞 문항 번호와 겹친 길이. */
+  withNumber?: number;
+  overlapMs?: number;
   /** `edge_lead_in` · `edge_tail_out` — 첫 낱말 소리 시작 · 끝 낱말 소리 끝. */
   wordMs?: number;
   /** `edge_word_missing` — 문항 첫 문장의 시작 쪽 · 끝 문장의 끝 쪽. */
@@ -272,8 +294,8 @@ export function sentenceAlignFlags(
       gapMs?: number;
     }> = [];
     const gapMs = index > 0 ? sentence.startMs - sentences[index - 1].endMs : 0;
-    // 고친 문장은 긴 틈을 다시 내지 않는다 — 사람 · 새 근거가 그 자리를 정했다.
-    if (gapMs > LONG_GAP_MS && !sentence.override)
+    // 시각을 고친 문장은 긴 틈을 다시 내지 않는다 — 사람 · 새 근거가 그 자리를 정했다.
+    if (gapMs > LONG_GAP_MS && !sentence.override?.timed)
       flags.push({ index, reason: "long_gap", gapMs });
     if (sentence.status !== "aligned")
       flags.push({
@@ -288,8 +310,10 @@ export function sentenceAlignFlags(
 }
 
 /**
- * 문장 고침을 맞춤 결과에 먹인다(입력은 바꾸지 않는다). 영어 sha256 이 같은 고침만 먹고, 먹은 문장은 `aligned` · 쓸 수
- * 있는 구간 · `override` 표지를 단다. 고치기 전 그 문장의 확인 까닭은 `closed`, 못 먹은 고침은 `override_unmatched`.
+ * 문장 고침을 맞춤 결과에 먹인다(입력은 바꾸지 않는다). 영어 sha256 이 같은 고침만 먹는다. 못 먹은 고침은 `override_unmatched`.
+ * - 시각을 준 고침: 그 문장을 `aligned` · 쓸 수 있는 구간으로 올리고, 고치기 전 그 문장의 확인 까닭은 `closed`.
+ * - 화자만 준 고침: 화자만 바꾼다 — 맞춤 상태 · 시각 · 낱말 시각은 그대로, 확인 까닭도 그대로 연다(2차 검토 2S1 — 남은 문장을
+ *   귀로 고칠 때 화자만 고친 줄 하나가 그 문장의 시각 검수를 지우던 것).
  */
 export function applySentenceOverrides<Q extends OriginalAlignedQuestion>(
   questions: readonly Q[],
@@ -314,6 +338,13 @@ export function applySentenceOverrides<Q extends OriginalAlignedQuestion>(
         );
         if (!o) return sentence;
         used.add(o);
+        const timed = o.startMs !== undefined || o.endMs !== undefined;
+        if (!timed)
+          return {
+            ...sentence,
+            speaker: o.speaker ?? sentence.speaker,
+            override: { by: o.by, at: o.at, timed: false },
+          };
         for (const flag of before.filter((f) => f.index === index))
           closed.push({
             number: question.number,
@@ -322,26 +353,23 @@ export function applySentenceOverrides<Q extends OriginalAlignedQuestion>(
             by: o.by,
             at: o.at,
           });
-        // 시각을 바꾼 고침이면 맞춤의 낱말 시각은 옛 자리의 것이다 — 고침이 준 것만 쓴다.
-        const moved = o.startMs !== undefined || o.endMs !== undefined;
-        const { firstWordMs, lastWordMs, ...rest } = sentence;
-        const words = moved
-          ? { firstWordMs: o.firstWordMs, lastWordMs: o.lastWordMs }
-          : { firstWordMs, lastWordMs };
+        // 시각을 바꾼 고침이면 맞춤의 낱말 시각 · 낱말 틈은 옛 자리의 것이다 — 고침이 준 낱말 시각만 쓴다.
+        const { firstWordMs, lastWordMs, wordGapMs, ...rest } = sentence;
+        void firstWordMs;
+        void lastWordMs;
+        void wordGapMs;
         return {
           ...rest,
-          ...(words.firstWordMs !== undefined
-            ? { firstWordMs: words.firstWordMs }
+          ...(o.firstWordMs !== undefined
+            ? { firstWordMs: o.firstWordMs }
             : {}),
-          ...(words.lastWordMs !== undefined
-            ? { lastWordMs: words.lastWordMs }
-            : {}),
+          ...(o.lastWordMs !== undefined ? { lastWordMs: o.lastWordMs } : {}),
           startMs: o.startMs ?? sentence.startMs,
           endMs: o.endMs ?? sentence.endMs,
           speaker: o.speaker ?? sentence.speaker,
           status: "aligned" as const,
           usableSpan: true,
-          override: { by: o.by, at: o.at },
+          override: { by: o.by, at: o.at, timed: true },
         };
       }),
     };
@@ -390,6 +418,35 @@ function paperStemText(
 
 /** 발문 끝 — 대본의 마지막 문항 발문에는 맺음 안내(«… 마치겠습니다.»)가 붙어 온다. */
 const PROMPT_END = "시오.";
+/** 문장 안 이웃 짝 전사 낱말 사이가 이만큼 벌어지면 짝 하나가 엉뚱한 자리에 붙었다(3차 검토 3F1 — 24회차 26곳 모두 결함). */
+export const WORD_GAP_MS = 3_000;
+/**
+ * 문장 구간 가운데 쉼이 이만큼이면 문장 다시 듣기가 쉼만 튼다(3차 검토 3F1). 검토는 0.9 를 냈는데, 쉼 없는 가장자리의 작은
+ * 여유(3S1 · 0.12초)가 한 낱말 문장(고3 2026-1 19 · 20번 첫 문장)에 앞 소리를 조금 품게 해 0.896 이 됐다. 24회차 세트 구간
+ * 6,090 을 재면 1.000 · 1.000 · 0.896 다음이 0.727 이라 0.85 에 둔다(2026-12-11). 전사 낱말 자리로 재 보니 자르기가 이미 쉼 뒤
+ * 소리 머리로 옮긴 문장 다섯이 거짓으로 울어 버렸다.
+ */
+export const SPAN_QUIET_SHARE = 0.85;
+const HANGUL = /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF]/;
+
+/** 구간 가운데 쉼과 겹치는 몫. */
+function quietShareOf(
+  span: { startMs: number; endMs: number },
+  quiet: readonly QuietSpan[],
+): number {
+  const length = span.endMs - span.startMs;
+  if (length <= 0) return 0;
+  const covered = quiet.reduce(
+    (sum, q) =>
+      sum +
+      Math.max(
+        0,
+        Math.min(q.endMs, span.endMs) - Math.max(q.startMs, span.startMs),
+      ),
+    0,
+  );
+  return covered / length;
+}
 const NARRATOR = /^Number (?:One|Two|Three|Four|Five)\.?$/i;
 const LABELS = ["①", "②", "③", "④", "⑤"];
 const compact = (value: string) => value.replace(/\s+/g, "");
@@ -407,6 +464,19 @@ export function buildOriginalPracticeSet(
   );
   const closed = [...overridden.closed];
   review.push(...overridden.unmatched);
+  const asr = input.words ?? [];
+  // 쉼 없는 가장자리의 작은 여유를 묶는 이웃 전사 낱말 — 첫 낱말 앞(끝 낱말 뒤)에서 시작한 낱말 가운데 가장 늦게 끝나는
+  // (가장 일찍 시작하는) 것. 전사 낱말을 모르면 묶지 않는다.
+  const outsideBefore = (firstWordMs: number) => {
+    const ends = asr.filter((w) => w.startMs < firstWordMs).map((w) => w.endMs);
+    return ends.length ? Math.max(...ends) : undefined;
+  };
+  const outsideAfter = (lastWordMs: number) => {
+    const starts = asr
+      .filter((w) => w.endMs > lastWordMs)
+      .map((w) => w.startMs);
+    return starts.length ? Math.min(...starts) : undefined;
+  };
   const usedKeys = new Set<string>();
   const usedStems = new Set<OriginalStemOverride>();
 
@@ -435,6 +505,7 @@ export function buildOriginalPracticeSet(
           first.endMs,
           first.firstWordMs,
           input.quiet,
+          outsideBefore(first.firstWordMs),
         );
         if (startMs !== first.startMs) {
           first.startMs = startMs;
@@ -451,6 +522,7 @@ export function buildOriginalPracticeSet(
           last.endMs,
           last.lastWordMs,
           input.quiet,
+          outsideAfter(last.lastWordMs),
         );
         if (endMs !== last.endMs) {
           last.endMs = endMs;
@@ -556,6 +628,35 @@ export function buildOriginalPracticeSet(
           en: sentence.en,
         });
       }
+      // 낱말 시각 자체가 틀린 것 — 자르기와 가장자리 가드는 같은 전사 시각을 써서 함께 속는다(3차 검토 3F1).
+      sentences.forEach((sentence, index) => {
+        if (sentence.status === "unaligned") return;
+        const where = {
+          startMs: sentence.startMs,
+          endMs: sentence.endMs,
+          en: sentence.en,
+        };
+        // 시각을 고친 문장은 `applySentenceOverrides` 가 낱말 틈을 버렸다(옛 자리의 것).
+        if ((sentence.wordGapMs ?? 0) >= WORD_GAP_MS)
+          review.push({
+            number,
+            index,
+            reason: "word_gap",
+            gapMs: sentence.wordGapMs,
+            ...where,
+          });
+        if (input.quiet) {
+          const share = quietShareOf(sentence, input.quiet);
+          if (share >= SPAN_QUIET_SHARE)
+            review.push({
+              number,
+              index,
+              reason: "span_quiet",
+              quietShare: Math.round(share * 1000) / 1000,
+              ...where,
+            });
+        }
+      });
       const ko = sentences.map((sentence, index) => {
         const key = `${keyNumber}:${index}`;
         usedKeys.add(key);
@@ -596,6 +697,15 @@ export function buildOriginalPracticeSet(
         review.push({ number, reason: note });
       const choices: ListeningPracticeChoice[] =
         paper?.choices ?? LABELS.map((text) => ({ kind: "text", text }));
+      // 그림 보기 k 의 그림은 `…-c{k+1}.png` 다 — 도구 줄에서 차례가 뒤집히면 여기서 운다(2차 검토 2S3).
+      if (
+        choices.some(
+          (choice, k) =>
+            choice.kind === "image" &&
+            !choice.image.key.endsWith(`-c${k + 1}.png`),
+        )
+      )
+        review.push({ number, reason: "choice_order" });
 
       const type = classifyNationalListeningType(question.promptKo, {
         pictureChoices: paper?.pictureChoices,
@@ -637,6 +747,35 @@ export function buildOriginalPracticeSet(
       )
         review.push({ number, reason: "figure_missing" });
 
+      const audio = {
+        assetId,
+        startMs: Math.min(
+          hull?.startMs ?? Infinity,
+          ...sentences.map((s) => s.startMs),
+        ),
+        endMs: Math.max(
+          hull?.endMs ?? -Infinity,
+          ...sentences.map((s) => s.endMs),
+        ),
+      };
+      // 문항 음원 안의 한글 전사 낱말 — 한국어 번호 · 발문 읽기가 문항 음원에 들었다(3차 검토 3F1 b).
+      const korean = asr.filter((w) => {
+        const middle = (w.startMs + w.endMs) / 2;
+        return (
+          HANGUL.test(w.text) &&
+          middle >= audio.startMs &&
+          middle <= audio.endMs
+        );
+      });
+      if (korean.length)
+        review.push({
+          number,
+          reason: "audio_korean",
+          koreanWords: korean.length,
+          startMs: Math.min(...korean.map((w) => w.startMs)),
+          endMs: Math.max(...korean.map((w) => w.endMs)),
+        });
+
       return {
         itemId: originalPracticeUuid(`${base}:item:${number}`),
         number,
@@ -645,17 +784,7 @@ export function buildOriginalPracticeSet(
         ...(paper?.stemImage ? { stemImage: paper.stemImage } : {}),
         choices,
         ...(answer !== undefined ? { answer } : {}),
-        audio: {
-          assetId,
-          startMs: Math.min(
-            hull?.startMs ?? Infinity,
-            ...sentences.map((s) => s.startMs),
-          ),
-          endMs: Math.max(
-            hull?.endMs ?? -Infinity,
-            ...sentences.map((s) => s.endMs),
-          ),
-        },
+        audio,
         sentences: sentences.map((sentence, index) => ({
           index,
           speaker: sentence.speaker,
@@ -667,6 +796,26 @@ export function buildOriginalPracticeSet(
       };
     },
   );
+
+  // 문항 음원이 다른 문항과 겹친다 — 계약은 문항 안 차례만 본다. 사람 고침이 낼 수 있다(2차 검토 2S2). 묶음 지문의 두 문항은
+  // 같은 음원이라 뺀다.
+  const spans = items
+    .map((item, k) => ({
+      ...item.audio,
+      number: item.number,
+      key: prepared[k].key,
+    }))
+    .toSorted((a, b) => a.startMs - b.startMs || a.number - b.number);
+  spans.forEach((span, k) => {
+    for (const earlier of spans.slice(0, k))
+      if (earlier.key !== span.key && earlier.endMs > span.startMs)
+        review.push({
+          number: span.number,
+          reason: "audio_overlap",
+          withNumber: earlier.number,
+          overlapMs: Math.min(earlier.endMs, span.endMs) - span.startMs,
+        });
+  });
 
   for (const key of Object.keys(input.translations).filter(
     (k) => !usedKeys.has(k),

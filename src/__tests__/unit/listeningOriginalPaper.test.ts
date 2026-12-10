@@ -5,6 +5,8 @@
  */
 import { describe, expect, it } from "vitest";
 import {
+  answersFromKey,
+  answersFromPdf,
   findPictureCuts,
   inkBox,
   nonTextInkBox,
@@ -13,6 +15,9 @@ import {
   planPaperQuestion,
   type PaperText,
   labelChoiceTexts,
+  paperTextChoices,
+  pictureChoiceList,
+  pictureSliceNames,
 } from "@/lib/english/listening/originalPaper";
 
 const text = (str: string, x: number, y: number, width = str.length * 5) => ({
@@ -288,6 +293,85 @@ describe("그림 보기 붙이기", () => {
     expect(
       orderPictureSlices(slices.slice(0, 4), [30, 90, 150, 210, 270]),
     ).toBeNull();
+  });
+});
+
+describe("도구 줄에서 뺀 것 — 보기 · 정답 차례(2차 검토 2S3)", () => {
+  it("그림 칸은 칸 차례 그대로 이름 짓는다 — 보기 k 의 그림은 cK", () => {
+    expect(pictureSliceNames(["왼", "가운데", "오른"], "q07")).toEqual([
+      { name: "q07-c1.png", slice: "왼" },
+      { name: "q07-c2.png", slice: "가운데" },
+      { name: "q07-c3.png", slice: "오른" },
+    ]);
+  });
+  it("그림 보기 k 는 자른 그림 k · 대체 글 «보기 ⓚ 그림»", () => {
+    expect(
+      pictureChoiceList(
+        [
+          { name: "q07-c1.png", width: 100, height: 80 },
+          { name: "q07-c2.png", width: 110, height: 81 },
+        ],
+        "listening-original/middle1/2025-1",
+      ),
+    ).toEqual([
+      {
+        kind: "image",
+        image: {
+          key: "listening-original/middle1/2025-1/q07-c1.png",
+          width: 100,
+          height: 80,
+          alt: "보기 ① 그림",
+        },
+      },
+      {
+        kind: "image",
+        image: {
+          key: "listening-original/middle1/2025-1/q07-c2.png",
+          width: 110,
+          height: 81,
+          alt: "보기 ② 그림",
+        },
+      },
+    ]);
+  });
+  it("글 보기는 문제지 글 그대로 · 소리 보기는 «첫째 대화» … · 표 안의 번호는 번호 글자", () => {
+    expect(
+      paperTextChoices({ kind: "text", texts: ["가", "나", "다", "라", "마"] }),
+    ).toEqual(
+      ["가", "나", "다", "라", "마"].map((text) => ({ kind: "text", text })),
+    );
+    expect(
+      paperTextChoices({ kind: "labels", why: "spoken" }).map((c) =>
+        c.kind === "text" ? c.text : "",
+      ),
+    ).toEqual([
+      "첫째 대화",
+      "둘째 대화",
+      "셋째 대화",
+      "넷째 대화",
+      "다섯째 대화",
+    ]);
+    expect(
+      paperTextChoices({ kind: "labels", why: "table" }).map((c) =>
+        c.kind === "text" ? c.text : "",
+      ),
+    ).toEqual(["①", "②", "③", "④", "⑤"]);
+  });
+  it("정답은 문항 번호 그대로 1부터 — answer.pdf(0부터)도 정답 표(보기 글자)도", () => {
+    expect(
+      answersFromPdf(
+        new Map([
+          [1, 0],
+          [2, 4],
+          [3, 2],
+        ]),
+      ),
+    ).toEqual({ 1: 1, 2: 5, 3: 3 });
+    expect(answersFromKey({ "1": "①", "2": "⑤", "3": "③" })).toEqual({
+      1: 1,
+      2: 5,
+      3: 3,
+    });
   });
 });
 

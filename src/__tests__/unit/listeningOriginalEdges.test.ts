@@ -7,6 +7,8 @@
 import { describe, expect, it } from "vitest";
 import {
   EDGE_LEAD_MS,
+  EDGE_LOOSE_LEAD_MS,
+  EDGE_LOOSE_TAIL_MS,
   EDGE_TAIL_MS,
   edgeFlags,
   trimEdgeEnd,
@@ -39,6 +41,18 @@ describe("낱말 소리의 시작 · 끝", () => {
     expect(wordOnset(12_500, quiet)).toEqual({
       soundMs: 12_500,
       quietFromMs: null,
+    });
+  });
+  it("앞에 쉼이 여럿이면 낱말에 가장 가까운(마지막) 쉼으로 잰다(3차 검토 3S2 · E16)", () => {
+    // 앞 쉼 둘 — 10.0 ~ 11.5초(3초 앞) · 14.0 ~ 14.3초(0.2초 앞). 덩이 머리는 14.3초다.
+    expect(wordOnset(14_500, quiet)).toEqual({
+      soundMs: 14_300,
+      quietFromMs: 14_000,
+    });
+    // 끝도 — 뒤 쉼 둘 가운데 가장 가까운(첫) 쉼.
+    expect(wordOffset(13_800, quiet)).toEqual({
+      soundMs: 14_000,
+      quietToMs: 14_300,
     });
   });
   it("쉼 끝이 낱말 시각에서 2초 넘게 뒤면 쉼 끝을 믿지 않는다", () => {
@@ -75,8 +89,25 @@ describe("가장자리 자르기", () => {
     expect(trimEdgeStart(9_000, 13_000, 11_450, short)).toBe(11_400);
     expect(trimEdgeStart(11_450, 13_000, 11_700, quiet)).toBe(11_450);
   });
-  it("앞소리와 쉼 없이 이어지면 낱말 시각에서 시작한다(여유 없음)", () => {
-    expect(trimEdgeStart(12_000, 13_500, 12_500, quiet)).toBe(12_500);
+  it("앞소리와 쉼 없이 이어지면 낱말 시각 0.12초 앞에서 — 앞 전사 낱말 끝을 넘지 않는다(3차 검토 3S1)", () => {
+    expect(trimEdgeStart(12_000, 13_500, 12_500, quiet)).toBe(
+      12_500 - EDGE_LOOSE_LEAD_MS,
+    );
+    // 앞 전사 낱말(이웃 문장 · 안내)이 12.45초에 끝났다 — 거기까지만.
+    expect(trimEdgeStart(12_000, 13_500, 12_500, quiet, 12_450)).toBe(12_450);
+    // 앞 낱말이 첫 낱말과 겹쳐 찍혔으면 여유 없음.
+    expect(trimEdgeStart(12_000, 13_500, 12_500, quiet, 12_600)).toBe(12_500);
+    // 앞 낱말이 여유보다 멀면 여유 그대로.
+    expect(trimEdgeStart(12_000, 13_500, 12_500, quiet, 12_100)).toBe(12_380);
+  });
+  it("뒷소리와 쉼 없이 이어지면 낱말 시각 0.13초 뒤에서 — 뒤 전사 낱말 시작을 넘지 않는다(3차 검토 3S1)", () => {
+    expect(trimEdgeEnd(12_000, 19_000, 17_000, quiet)).toBe(
+      17_000 + EDGE_LOOSE_TAIL_MS,
+    );
+    expect(trimEdgeEnd(12_000, 19_000, 17_000, quiet, 17_050)).toBe(17_050);
+    expect(trimEdgeEnd(12_000, 19_000, 17_000, quiet, 16_900)).toBe(17_000);
+    // 늘리지 않는다.
+    expect(trimEdgeEnd(12_000, 17_100, 17_000, quiet)).toBe(17_100);
   });
   it("문항 끝 문장 — 답 쓰는 쉼 · 다음 소리로 넘어간 끝을 끝 낱말 소리 뒤 여유까지 당긴다", () => {
     expect(trimEdgeEnd(15_000, 21_500, 20_400, quiet)).toBe(
@@ -101,7 +132,7 @@ describe("가장자리 가드", () => {
     words: { firstWordMs?: number; lastWordMs?: number } = {},
     extra: {
       status?: "aligned" | "review" | "unaligned";
-      override?: { by: string; at: string };
+      override?: { by: string; at: string; timed: boolean };
     } = {},
   ) => ({ startMs, endMs, status: "aligned" as const, ...words, ...extra });
   it("첫 낱말 소리보다 0.3초 넘게 앞에서 시작하면 · 끝 낱말 소리보다 0.4초 넘게 뒤에서 끝나면 운다", () => {
@@ -165,12 +196,32 @@ describe("가장자리 가드", () => {
       edgeFlags(
         [
           sentence(12_000, 15_000, {}, { status: "unaligned" }),
-          sentence(15_000, 18_000, {}, { override: { by: "t", at: "d" } }),
+          sentence(
+            15_000,
+            18_000,
+            {},
+            { override: { by: "t", at: "d", timed: true } },
+          ),
         ],
         quiet,
       ),
     ).toEqual([]);
     expect(edgeFlags([sentence(12_000, 15_000)], undefined)).toEqual([]);
+  });
+  it("시각을 안 바꾼 고침(화자만)은 가드를 끄지 않는다(2차 검토 2S1)", () => {
+    expect(
+      edgeFlags(
+        [
+          sentence(
+            9_000,
+            15_000,
+            { firstWordMs: 9_500, lastWordMs: 14_800 },
+            { override: { by: "t", at: "d", timed: false } },
+          ),
+        ],
+        quiet,
+      ).map((f) => f.reason),
+    ).toEqual(["edge_lead_in"]);
   });
   it("문장 하나뿐인 문항은 처음과 끝을 다 본다", () => {
     expect(

@@ -43,7 +43,7 @@ export interface RelocationOutcome {
   number: number;
   index: number;
   reasons: SentenceAlignFlag[];
-  /** 옮김 · 제자리에서 맞음(상태만 올림) · 그대로 둠. */
+  /** 옮김 · 제자리에서 맞음(0.5초 안에서 구간을 다듬고 상태를 올림 — 2차 검토 2S7) · 그대로 둠. */
   outcome: "moved" | "confirmed" | "kept";
   why?:
     | "anchor_not_aligned"

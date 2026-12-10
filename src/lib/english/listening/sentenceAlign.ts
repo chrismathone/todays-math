@@ -42,6 +42,11 @@ export interface AlignedListeningSentence extends ListeningScriptSentence {
    */
   firstWordMs?: number;
   lastWordMs?: number;
+  /**
+   * 문장 안 이웃 짝(첫 ~ 끝 짝 사이) 전사 낱말 사이의 가장 긴 틈(ms) — 한 문장 안에서 몇 초씩 비면 짝 하나가 엉뚱한 자리
+   * (다시 전사 조각 경계에서 10초 남짓 밀린 낱말 · 3차 검토 3F1)에 붙은 것이다. 짝이 없는 문장은 없다.
+   */
+  wordGapMs?: number;
 }
 export interface ListeningAlignment {
   sentences: AlignedListeningSentence[];
@@ -86,6 +91,12 @@ const BLURRED_END_MS = 300;
  * 길어도 반대쪽이 비어 있다(중2 2026-2 실측: 이름 뒤 0.66초 · 앞은 22초 빔). 문턱만 두면 그 이름을 잘랐다.
  */
 const WIDEN_MISMATCH_GAP_MS = 600;
+/**
+ * 위의 «반대쪽 이웃보다 가까우면»에도 넘지 않는 거리 — 첫 낱말(호칭)을 흘린 문장이 8.2초 앞의 한국어 번호 읽기(숫자로
+ * 전사됨)를 제 낱말로 삼아 문항 음원과 첫 문장이 한국어로 시작했다(중2 2026-1 11번 · 3차 검토 3F1 b). 반대쪽(앞 문항 끝)이
+ * 더 멀었기 때문이다. 24회차에서 이 길로 넓힌 것은 그것(8.17초)과 0.62 · 0.66 · 0.66초(부르는 이름 뒤 쉼)뿐이었다.
+ */
+const WIDEN_MISMATCH_MAX_MS = 1_500;
 
 // ─────────────────────────────────────────────
 // 대본 글 → 문장
@@ -466,6 +477,7 @@ export function alignScriptToWords(
       ? wordAt(inner).startMs - word.endMs
       : word.startMs - wordAt(inner).endMs;
     if (toSentence <= WIDEN_MISMATCH_GAP_MS) return true;
+    if (toSentence > WIDEN_MISMATCH_MAX_MS) return false;
     const neighbour = used[before ? at - 1 : at + 1];
     const away = !neighbour
       ? Number.POSITIVE_INFINITY
@@ -531,6 +543,13 @@ export function alignScriptToWords(
           : 0),
     };
     const edgesCovered = firstToken <= 1 && lastToken >= count - 2;
+    // 같은 전사 낱말에 두 대본 낱말이 짝지어진 자리는 «시작 − 끝»이 음수라 0 을 넘지 않는다.
+    let wordGapMs = 0;
+    for (let position = span.first + 1; position <= span.last; position += 1)
+      wordGapMs = Math.max(
+        wordGapMs,
+        wordOf(position).startMs - wordOf(position - 1).endMs,
+      );
     return {
       index,
       speaker: sentence.speaker,
@@ -544,6 +563,7 @@ export function alignScriptToWords(
       usableSpan: false,
       ...(firstToken === 0 ? { firstWordMs: rawStart } : {}),
       ...(lastToken === count - 1 ? { lastWordMs: rawEnd } : {}),
+      wordGapMs,
     };
   });
 

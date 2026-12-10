@@ -9,6 +9,7 @@ import {
   looksLooped,
   mergeRepairedWords,
   repairSpans,
+  restorePieceEdges,
   splitAtSilences,
 } from "@/lib/english/listening/asrRepair";
 
@@ -136,6 +137,107 @@ describe("낱말 바꿔 끼우기", () => {
       "salt",
       "bye",
     ]);
+  });
+});
+
+describe("조각 머리 낱말의 옛 시각 지키기(3차 검토 3F1)", () => {
+  const word = (text: string, startMs: number, endMs = startMs + 300) => ({
+    text,
+    startMs,
+    endMs,
+  });
+  const piece = { startMs: 10_000, endMs: 40_000 };
+  const texts = (list: Array<{ text: string; startMs: number }>) =>
+    list.map((w) => `${w.text}@${w.startMs}`);
+
+  it("말 한가운데서 잘린 조각의 머리 낱말이 10초 뒤에 찍혔으면 옛 시각으로 되돌린다", () => {
+    const old = [
+      word("Please", 9_500),
+      word("come", 10_200),
+      word("home,", 10_600),
+      word("again", 25_000),
+      word("again", 26_000),
+    ];
+    const now = [
+      word("Please", 9_500),
+      word("come", 21_000),
+      word("home", 21_400),
+      word("Sure.", 30_000),
+    ];
+    expect(texts(restorePieceEdges(now, old, [piece]))).toEqual([
+      "Please@9500",
+      "come@10200",
+      "home,@10600",
+      "Sure.@30000",
+    ]);
+  });
+  it("잘린 반쪽 낱말을 새 전사가 흘렸으면 옛 쪽 첫 낱말 하나를 건너뛰어 맞추고 그 낱말도 되살린다", () => {
+    const old = [word("go", 10_050), word("home", 10_500), word("now", 10_900)];
+    const now = [
+      word("home", 22_000),
+      word("now", 22_400),
+      word("Sure", 30_000),
+    ];
+    expect(texts(restorePieceEdges(now, old, [piece]))).toEqual([
+      "go@10050",
+      "home@10500",
+      "now@10900",
+      "Sure@30000",
+    ]);
+  });
+  it("꼬리는 되돌리지 않는다 — 옛 전사가 조각 끝에 몰아 찍은 낱말이 맞다고 볼 근거가 없다", () => {
+    const old = [word("see", 39_200), word("you", 39_600)];
+    const now = [
+      word("Sure", 20_000),
+      word("see", 27_000),
+      word("you", 27_400),
+    ];
+    expect(restorePieceEdges(now, old, [piece])).toEqual(now);
+  });
+  it("1초 안의 차이 · 다른 글 · 머리 폭 밖의 옛 낱말은 건드리지 않는다", () => {
+    const near = [word("come", 10_900), word("home", 11_300)];
+    expect(
+      restorePieceEdges(
+        near,
+        [word("come", 10_200), word("home", 10_600)],
+        [piece],
+      ),
+    ).toEqual(near);
+    const other = [word("Thank", 21_000), word("you", 21_400)];
+    expect(
+      restorePieceEdges(
+        other,
+        [word("again", 10_200), word("again", 10_600)],
+        [piece],
+      ),
+    ).toEqual(other);
+    const far = [word("come", 21_000)];
+    expect(restorePieceEdges(far, [word("come", 13_500)], [piece])).toEqual(
+      far,
+    );
+  });
+  it("뒤 조각이 덮은 머리는 이제 머리가 아니라 건너뛴다", () => {
+    const old = [word("come", 10_200), word("home", 10_600)];
+    const now = [word("come", 21_000), word("home", 21_400)];
+    expect(
+      restorePieceEdges(now, old, [piece, { startMs: 5_000, endMs: 15_000 }]),
+    ).toEqual(now);
+  });
+  it("끼우기가 조각 머리를 지킨다", () => {
+    const merged = mergeRepairedWords(
+      [word("come", 10_200), word("home", 10_600), word("again", 20_000)],
+      [
+        {
+          ...piece,
+          words: [
+            word("come", 21_000),
+            word("home", 21_400),
+            word("Sure", 30_000),
+          ],
+        },
+      ],
+    );
+    expect(texts(merged)).toEqual(["come@10200", "home@10600", "Sure@30000"]);
   });
 });
 

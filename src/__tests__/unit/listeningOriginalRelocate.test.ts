@@ -63,8 +63,17 @@ describe("문장 확인 까닭 — 다리와 옮기기가 같은 판정", () => 
 });
 
 describe("고친 문장", () => {
-  it("긴 틈이 그대로여도 다시 내지 않는다 — 상태 까닭은 그대로 본다", () => {
-    const override = { by: "relocate-flagged", at: "2026-12-11" };
+  it("시각을 고친 문장은 긴 틈이 그대로여도 다시 내지 않는다 — 상태 까닭은 그대로 본다 · 화자만 고친 문장은 긴 틈도 낸다(2차 검토 2S1)", () => {
+    const override = { by: "relocate-flagged", at: "2026-12-11", timed: true };
+    expect(
+      sentenceAlignFlags([
+        sentence(0, "a b c", 0, 1000),
+        {
+          ...sentence(1, "a b c", 9_000, 10_000),
+          override: { ...override, timed: false },
+        },
+      ]),
+    ).toEqual([{ index: 1, reason: "long_gap", gapMs: 8_000 }]);
     expect(
       sentenceAlignFlags([
         sentence(0, "a b c", 0, 1000),
@@ -142,6 +151,23 @@ describe("옮길 묶음 고르기", () => {
       },
     ]);
   });
+  it("묶음 지문은 앞 문항 한 벌만 시간줄에 둔다 — 둘째 문항의 같은 확인 문장으로 묶음을 또 만들지 않는다(2차 검토 2S4)", () => {
+    const shared = (number: number) => ({
+      number,
+      promptKo: "",
+      shared: { from: 19, to: 20 },
+      sentences: [
+        sentence(0, "Hello and welcome, everyone.", 900_000, 902_000),
+        sentence(1, "Today we talk about rain.", 902_100, 904_000, "review"),
+        sentence(2, "Thank you for listening.", 904_100, 906_000),
+      ],
+    });
+    const runs = relocationRuns([shared(19), shared(20)], 1_000_000);
+    expect(
+      runs.map((run) => run.flagged.map((f) => [f.number, f.index])),
+    ).toEqual([[[19, 1]]]);
+    expect(runs[0].next).toMatchObject({ number: 19, index: 2 });
+  });
 });
 
 describe("말소리 구간", () => {
@@ -217,6 +243,69 @@ describe("새 낱말로 다시 맞추기", () => {
     });
   });
 
+  it("앞 닻 끝 바로 뒤에서 말이 시작해도 옮긴 시작은 앞 닻 끝 앞으로 가지 않는다(2차 검토 2S4)", () => {
+    const [outcome] = relocateRun(
+      run,
+      oldWords,
+      spoken("Hold on I will ask Ben", 536_950),
+    );
+    expect(outcome.outcome).toBe("moved");
+    // 맞춤은 앞 여유 0.25초를 붙여 536,700 에서 시작하려 한다 — 앞 닻(문항 8 첫 문장) 안이다.
+    expect(outcome.after!.startMs).toBe(536_900);
+  });
+  it("뒤 닻 시작 바로 앞에서 말이 끝나도 옮긴 끝은 뒤 닻 시작 뒤로 가지 않는다(2차 검토 2S4)", () => {
+    const words = spoken("Hold on I will ask Ben", 573_500);
+    expect(words.at(-1)!.endMs).toBe(574_980);
+    const [outcome] = relocateRun(run, oldWords, words);
+    expect(outcome.outcome).toBe("moved");
+    expect(outcome.after!.endMs).toBe(575_000);
+  });
+  it("문장 낱말이 하나도 같은 글로 없으면(비슷한 글로만 맞으면) 옮기지 않는다(2차 검토 2S4)", () => {
+    const [outcome] = relocateRun(
+      {
+        ...run,
+        flagged: [
+          {
+            number: 8,
+            ...sentence(1, "Please bring those books.", 562_450, 563_380),
+            reasons: ["long_gap"],
+          },
+        ],
+      },
+      oldWords,
+      spoken("Pleas brings these book", 537_300),
+    );
+    expect(outcome).toMatchObject({ outcome: "kept", why: "stretched" });
+  });
+  it("닻 사이로 묶은 구간이 200ms 아래면 옮기지 않는다(2차 검토 2S4)", () => {
+    const [outcome] = relocateRun(
+      {
+        previous: {
+          number: 3,
+          ...sentence(0, "Good morning to you all.", 8_000, 9_800),
+        },
+        next: {
+          number: 3,
+          ...sentence(2, "See you later then, okay.", 9_950, 11_500),
+        },
+        flagged: [
+          {
+            number: 3,
+            ...sentence(1, "Yes.", 9_800, 9_950, "unaligned"),
+            reasons: ["sentence_unaligned"],
+          },
+        ],
+        gap: { startMs: 9_800, endMs: 9_950 },
+      },
+      [
+        ...spoken("Good morning to you all", 8_250),
+        ...spoken("See you later then okay", 10_200),
+      ],
+      [{ text: "yes", startMs: 9_810, endMs: 9_940 }],
+    );
+    expect(outcome).toMatchObject({ outcome: "kept", why: "too_short" });
+  });
+
   it("새 전사가 대본과 안 맞으면 옮기지 않는다", () => {
     const [outcome] = relocateRun(
       run,
@@ -279,6 +368,29 @@ describe("새 낱말로 다시 맞추기", () => {
       expect(outcome.after!.endMs).toBeLessThan(540_000);
     });
 
+    it("앞 닻 경계의 길이 0 옛 낱말도 닻 낱말로 쓰지 않는다(2차 검토 2S4)", () => {
+      const [outcome] = relocateRun(
+        {
+          ...short,
+          gap: { startMs: 536_900, endMs: 575_000 },
+        },
+        [
+          ...spoken("We should leave right now", 534_250),
+          // 옮기려는 문장의 옛 찌꺼기가 앞 닻 끝(틈 시작)에 길이 0 으로 붙어 있다.
+          zero("Hold", 536_900),
+          zero("on", 536_900),
+          zero("Ben", 536_900),
+          ...spoken("Dad where is the blue van", 575_250),
+        ],
+        [
+          ...spoken("Hold on Benny", 537_300),
+          ...spoken("Thanks for watching", 570_000),
+        ],
+      );
+      expect(outcome.outcome).toBe("moved");
+      expect(outcome.after!.startMs).toBe(537_050);
+    });
+
     it("닻 안의 옛 낱말이 문장 끝을 끌어 늘리면 옮기지 않는다", () => {
       const [outcome] = relocateRun(
         {
@@ -309,7 +421,7 @@ describe("새 낱말로 다시 맞추기", () => {
     });
   });
 
-  it("제자리에서 맞으면 «자리 확인» — 상태만 aligned 로", () => {
+  it("제자리에서 맞으면 «자리 확인» — 0.5초 안에서 구간을 다듬고 aligned 로", () => {
     const inPlace: RelocationRun = {
       ...run,
       flagged: [
