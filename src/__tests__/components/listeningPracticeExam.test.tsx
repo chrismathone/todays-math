@@ -17,6 +17,7 @@ import { ListeningPracticeApp } from "@/components/learn/english-listening/pract
 import {
   ASSET,
   fakePlayer,
+  practiceSet,
   practiceSource,
   SET_ID,
   testClock,
@@ -178,19 +179,8 @@ describe("실전처럼", () => {
     expect(
       await screen.findByText("틀린 문항", { selector: "span" }),
     ).toBeTruthy();
-    // 지금 서버는 듣기부터 · 고친 서버(4차)는 다시 듣기 첫 라운드부터 연다 — 둘 다 받는다
-    const listening = await screen
-      .findByText("대화를 한 번 들려줍니다.", undefined, { timeout: 300 })
-      .catch(() => null);
-    if (listening) {
-      await waitFor(() => expect(audio.plays.at(-1)?.settled).toBe(false));
-      await act(async () => audio.last().finish());
-      fireEvent.click(await screen.findByRole("radio", { name: /숙제하기/ }));
-      fireEvent.click(screen.getByRole("button", { name: "확인" }));
-      fireEvent.click(
-        await screen.findByRole("button", { name: "다시 듣기 시작" }),
-      );
-    }
+    // 연습 서버 4차 — «틀린 문항 연습»의 판은 듣기 없이 다시 듣기 첫 라운드부터 열린다
+    expect(screen.queryByText("대화를 한 번 들려줍니다.")).toBeNull();
     expect(await screen.findByText(/1번 · 다시 듣기 · 1 \/ 3/)).toBeTruthy();
     expect(view.container.querySelector('[data-tone="navy"]')).not.toBeNull();
     expect(
@@ -203,8 +193,88 @@ describe("실전처럼", () => {
       expect(audio.last()).toMatchObject({ startMs: 0, endMs: 2000 }),
     );
     // 실전의 틀림이 첫 번째 — 해석은 연습에서 또 틀린 뒤(두 번째 틀림)부터
-    expect(screen.queryByRole("checkbox", { name: "해석 보기" }) !== null).toBe(
-      listening !== null,
+    expect(screen.queryByRole("checkbox", { name: "해석 보기" })).toBeNull();
+  });
+});
+
+/** 한 담화 두 물음(고2 · 고3 19 · 20번 꼴) — 1 · 2번이 같은 음원 구간이면 실전의 한 걸음이다(연습 서버 5차 `examSteps`) */
+function pairedSet() {
+  const set = practiceSet();
+  set.items[1]!.audio = { ...set.items[0]!.audio };
+  // 한 담화라 문장도 같다
+  set.items[1]!.sentences = set.items[0]!.sentences.map((x) => ({ ...x }));
+  return set;
+}
+
+async function startPairedExam() {
+  const t = testClock();
+  const audio = fakePlayer(t);
+  const view = render(
+    <ListeningPracticeApp
+      source={practiceSource(t, [pairedSet()])}
+      player={audio.player}
+      clock={t.clock}
+    />,
+  );
+  const card = (
+    await screen.findByRole("heading", { name: "실전처럼" })
+  ).closest("div")!.parentElement!;
+  fireEvent.click(within(card).getByRole("button", { name: "열기" }));
+  const dialog = await screen.findByRole("dialog", { name: "실전처럼" });
+  fireEvent.click(within(dialog).getByRole("radio", { name: /2026 봄/ }));
+  fireEvent.click(within(dialog).getByRole("radio", { name: /실제 기출/ }));
+  fireEvent.click(within(dialog).getByRole("button", { name: "다음" }));
+  fireEvent.click(await screen.findByRole("button", { name: "시작" }));
+  await screen.findByText("1. 대화를 듣고, 남자가 주말에 할 일을 고르시오.");
+  await waitFor(() => expect(audio.plays.at(-1)?.settled).toBe(false));
+  return { t, audio, view };
+}
+
+const question = (stem: string) => screen.getByText(stem).parentElement!;
+const STEM2 = "2. 표를 보면서 대화를 듣고, 고른 수업을 고르시오.";
+
+describe("실전처럼 — 한 담화 두 물음(원장님 2026-12-11)", () => {
+  it("한 화면에 두 물음을 위아래로 · 소리는 한 번 · 둘 다 골라야 «다음 문항»이 풀린다", async () => {
+    const { audio } = await startPairedExam();
+    expect(screen.getByText(STEM2)).toBeTruthy();
+    expect(audio.plays).toHaveLength(1);
+    expect(audio.last()).toMatchObject({ startMs: 0, endMs: 6000 });
+    expect(nextButton().disabled).toBe(true);
+    expect(
+      screen.getByText("두 물음의 답을 다 고르면 넘길 수 있습니다."),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole("radio", { name: /자전거 고치기/ }));
+    await waitFor(() =>
+      expect(
+        (
+          within(
+            question("1. 대화를 듣고, 남자가 주말에 할 일을 고르시오."),
+          ).getByRole("radio", { name: /자전거 고치기/ }) as HTMLInputElement
+        ).checked,
+      ).toBe(true),
     );
+    expect(nextButton().disabled).toBe(true);
+    fireEvent.click(within(question(STEM2)).getAllByRole("radio")[2]!);
+    await waitFor(() => expect(nextButton().disabled).toBe(false));
+    expect(
+      screen.queryByText("두 물음의 답을 다 고르면 넘길 수 있습니다."),
+    ).toBeNull();
+    fireEvent.click(nextButton());
+    expect(await screen.findByText("맞힌 문항")).toBeTruthy();
+    expect(audio.plays).toHaveLength(1);
+  });
+
+  it("하나만 고르면 음성 끝 10초 뒤 저절로 넘어가고 안 고른 물음은 틀림", async () => {
+    const { t, audio } = await startPairedExam();
+    fireEvent.click(screen.getByRole("radio", { name: /자전거 고치기/ }));
+    await act(async () => audio.last().finish());
+    await waitFor(() => expect(nextButton().textContent).toContain("10초"));
+    expect(nextButton().disabled).toBe(true);
+    await act(async () => t.tick(10500));
+    expect(await screen.findByText("맞힌 문항")).toBeTruthy();
+    expect(screen.getByText("2번")).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "틀린 1문항 연습하기" }),
+    ).toBeTruthy();
   });
 });

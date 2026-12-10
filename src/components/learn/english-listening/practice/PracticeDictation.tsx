@@ -4,9 +4,10 @@
  * 받아쓰기(D-166 · Hi-fi H1 final-4 · 5 · 6) — 대화 꼴. 지금 문장을 틀고, 맞는 글자만 앞으로 간다.
  *  - 틀린 글자는 그 칸에 빨간 글자로 남고 커서는 그 칸에 머문다 — 맞는 글자를 치면 파랑으로 바뀌어 다음 칸으로,
  *    Backspace 는 빨간 글자를 지운다(원장님 2026-12-11 — 0.4초 깜빡임은 못 알아채셨다).
- *  - 글자 칸은 같은 폭의 격자다(원장님 2026-12-11 · 기준 그림) — 글자 · 문장 부호 · 아포스트로피가 다 한 칸,
- *    낱말 사이는 빈 칸 하나. 지금 칸만 옅은 판 · 진한 밑줄 · 깜빡이는 커서. 쓰기 전 · 쓰는 중 · 다 쓴 뒤 · 지난 카드가
- *    같은 격자라 카드 폭 · 높이 · 줄바꿈이 바뀌지 않는다. 쓰기 전 칸에는 글자를 싣지 않는다.
+ *  - 칠 자리는 같은 폭의 글자 칸이다(원장님 2026-12-11 · 기준 그림) — 지금 칸만 옅은 판 · 진한 밑줄 · 깜빡이는 커서.
+ *    기본형의 미리 찍힌 낱말 · 문장 부호는 보통 글(본문 글꼴 · 보통 자간), 심화형은 문장 전체가 칠 자리라 부호까지 칸.
+ *    쓰기 전 · 쓰는 중 · 다 쓴 뒤 · 지난 카드가 같은 꼴이라 카드 폭 · 높이 · 줄바꿈이 바뀌지 않는다.
+ *    쓰기 전 칸에는 글자를 싣지 않는다.
  *  - Space 는 다시 재생(심화형도 낱말 사이는 저절로 건너간다).
  *  - Enter 는 두 번에 넘긴다 — 첫 Enter 는 문장 칸 안에 «한 번 더 누르면 넘깁니다», 글자를 치면 그 줄이 사라진다.
  *    [넘기기] 단추는 한 번에 넘긴다(폰).
@@ -99,11 +100,21 @@ function Line({
     )
     .join("");
   return (
-    <div className={`${s.dl} ${typed && advanced ? s.dlTyped : ""}`} lang="en">
+    <div
+      className={`${s.dl} ${advanced ? s.deep : ""} ${typed && advanced ? s.dlTyped : ""}`}
+      lang="en"
+    >
       <span className={s.sr}>{spoken}</span>
       {words.map((word, w) => (
         <span key={w} className={s.word} aria-hidden="true">
           {word.map((part, p) => {
+            // 기본형의 미리 찍힌 글은 보통 글 — 심화형은 부호까지 칸(원장님 2026-12-11)
+            if (part.kind === "text" && !advanced)
+              return (
+                <span key={p} className={s.plain}>
+                  {part.text}
+                </span>
+              );
             if (part.kind === "text")
               return Array.from(part.text, (ch, j) => (
                 <span

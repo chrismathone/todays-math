@@ -1,21 +1,20 @@
 /**
  * 듣기평가 연습 — 운영 원천. 학생 API `/api/english/learn/listening/practice/…`(`feature.md` §1.1 · §8)를 부른다.
- * 거절은 `{ error: { code, message }, exam? }` — 409 `MOVED_ON` · `FINISHED` 는 새 실전 상태(`exam`)를 같이 싣는다.
+ * 거절은 `{ error: { code, message }, exam?, remainingMs? }` — 409 `MOVED_ON` · `FINISHED` 는 새 실전 상태(`exam`)를,
+ * `NOT_YET` 은 새 상태와 안 고른 «다음»을 받기까지 남은 ms 를 같이 싣는다(연습 서버 5차 §0-22).
  *
- * 서버에 아직 없는 길(연습 서버 갈래에 전함 — 보고서 «남은 일»):
- *  - `GET sets/{setId}` → `{ items: [{ itemId, number, type }] }` — 없으면(404) null(화면은 «이 회차의 문항을 읽지 못했습니다»).
- *  - `GET me` → `{ grade }` — 없으면 null(화면은 마지막에 고른 학년 → 첫 회차의 학년).
- *  - `GET records` — 4차에서 선다. 없으면 회차 목록의 기록 없이(«–»).
+ * `GET sets/{setId}`(회차의 문항 차례 · 실전 걸음) · `GET me`(연습 학년) · `GET records`(회차 기록)는 5차에 섰다 —
+ * 404 면 null(엉뚱한 회차 · 서버 스위치 꺼짐): 화면은 «이 회차의 문항을 읽지 못했습니다» · 학년은 마지막에 고른 학년 →
+ * 첫 회차의 학년 · 기록은 «–».
  */
-import type { ListeningPracticeGrade } from "@/contracts/listeningPractice.contract";
+import type {
+  PracticeMe,
+  PracticeSetOutline,
+  PracticeStudentRecords,
+} from "@/contracts/listeningPracticeHttp.contract";
 import { practiceMediaPaths } from "./practiceMedia";
 import { PracticeSourceError, type PracticeSource } from "./source";
-import type {
-  PracticeExamView,
-  PracticeSetItem,
-  PracticeSetSummary,
-  PracticeStudentRecords,
-} from "./types";
+import type { PracticeExamView, PracticeSetSummary } from "./types";
 
 const BASE = "/api/english/learn/listening/practice";
 
@@ -35,12 +34,14 @@ async function call<T>(
   const body = (data ?? {}) as {
     error?: { code?: string; message?: string };
     exam?: PracticeExamView;
+    remainingMs?: number;
   };
   throw new PracticeSourceError(
     response.status,
     body.error?.code ?? "UNAVAILABLE",
     body.error?.message ?? "요청을 처리하지 못했습니다.",
     body.exam,
+    typeof body.remainingMs === "number" ? body.remainingMs : undefined,
   );
 }
 
@@ -81,16 +82,14 @@ export function createHttpPracticeSource(): PracticeSource {
       });
     },
     async setItems(setId) {
-      const set = await optional<{ items?: PracticeSetItem[] }>(
+      const set = await optional<Partial<PracticeSetOutline>>(
         `sets/${encodeURIComponent(setId)}`,
       );
       return Array.isArray(set?.items) ? set.items : null;
     },
     today: () => call("today"),
     async studentGrade() {
-      const me = await optional<{ grade?: ListeningPracticeGrade | null }>(
-        "me",
-      ).catch(() => null);
+      const me = await optional<Partial<PracticeMe>>("me").catch(() => null);
       return me?.grade ?? null;
     },
     startRun: (input) => call("runs", { method: "POST", body: input }),
@@ -110,13 +109,13 @@ export function createHttpPracticeSource(): PracticeSource {
     setAudioUrl: (setId, assetId) =>
       practiceMediaPaths.setAudio(setId, assetId),
     imageUrl: (setId, key) => practiceMediaPaths.image(setId, key),
-    // 운영 실전 음원은 그 문항만 든 파일 — `played` 를 보낸 뒤에 열리고, 처음부터 끝까지 튼다
+    // 운영 실전 음원은 그 걸음만 든 파일(묶음은 두 물음이 같이 쓰는 한 구간) — `played` 를 보낸 뒤에 열리고, 처음부터 끝까지 튼다
     examClip(exam) {
-      if (exam.finished || !exam.item) return null;
+      if (exam.finished || !exam.step) return null;
       return {
         url: practiceMediaPaths.examAudio(exam.examId, exam.current),
         startMs: 0,
-        endMs: exam.item.audio.endMs - exam.item.audio.startMs,
+        endMs: exam.step.audio.endMs - exam.step.audio.startMs,
       };
     },
   };

@@ -26,6 +26,7 @@ import {
 import type { SegmentPlayer } from "./segmentPlayer";
 import type {
   PracticeExamEvent,
+  PracticeExamQuestion,
   PracticeExamView,
   PracticeSetSummary,
 } from "./types";
@@ -35,8 +36,9 @@ import { ResultTop, Tiles, TypeBars } from "./PracticeResult";
 import s from "./practice.module.css";
 
 export const EXAM_WINDOW_MS = 10_000;
-/** 서버가 마감 뒤 이만큼 기다렸다 넘긴다(망 여유) — 저절로 넘기기가 거절되면 그 뒤에 다시 읽는다 */
+/** 저절로 넘기기가 «이르다» 말고 다른 까닭(망)으로 거절되면 이만큼 뒤에 다시 보낸다 */
 const EXAM_GRACE_MS = 2_500;
+const AUTO_NEXT_TRIES = 6;
 
 export interface ExamRound {
   key: string;
@@ -212,9 +214,10 @@ export function ExamRun({
     null,
   );
   const [blocked, setBlocked] = useState<number | null>(null);
+  // 막 고른 답(서버 응답 전) — 걸음마다 · 물음마다
   const [pending, setPending] = useState<{
     index: number;
-    choice: number;
+    choices: Record<string, number>;
   } | null>(null);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   const alive = useRef(true);
@@ -243,8 +246,12 @@ export function ExamRun({
           return view;
         } catch (reason) {
           if (alive.current && reason instanceof PracticeSourceError) {
-            if (reason.exam) {
-              apply(reason.exam);
+            if (reason.exam) apply(reason.exam);
+            // 시간이 지나 넘어갔거나 끝났다 — 새 상태로 갈아 끼우고 이어 간다(«이르다»는 부른 쪽이 기다려 다시)
+            if (
+              reason.exam &&
+              (reason.code === "MOVED_ON" || reason.code === "FINISHED")
+            ) {
               if (!quiet) setError(practiceErrorLine(reason));
               return reason.exam;
             }
@@ -309,10 +316,10 @@ export function ExamRun({
     [playClip, send],
   );
 
-  // 문항이 뜨면 한 번 튼다(이미 튼 문항은 다시 틀지 않는다 — 새로 고친 화면)
+  // 걸음이 뜨면 한 번 튼다(이미 튼 걸음은 다시 틀지 않는다 — 새로 고친 화면)
   const startedFor = useRef(-1);
   const shown = exam.current;
-  const unplayed = !exam.finished && !!exam.item && !exam.item.played;
+  const unplayed = !exam.finished && !!exam.step && !exam.step.played;
   useEffect(() => {
     if (!unplayed || startedFor.current === shown) return;
     startedFor.current = shown;
@@ -327,11 +334,19 @@ export function ExamRun({
   }, [exam, clock, onFinished, player]);
 
   const index = exam.current;
-  const item = exam.item;
-  const choice =
-    pending?.index === index ? pending.choice : (item?.choice ?? null);
+  const step = exam.step;
+  // 걸음의 물음 — 하나, 또는 한 담화를 같이 쓰는 둘(고2 · 고3 19 · 20번 — 한 화면에 위아래로 · 원장님 2026-12-11)
+  const questions = useMemo(() => step?.items ?? [], [step]);
+  const choiceOf = useCallback(
+    (q: PracticeExamQuestion) =>
+      (pending?.index === index ? pending.choices[q.itemId] : undefined) ??
+      q.choice,
+    [index, pending],
+  );
+  const allChosen =
+    questions.length > 0 && questions.every((q) => choiceOf(q) !== null);
   const localEnd = ended?.index === index ? ended.at : null;
-  const audioDone = localEnd !== null || item?.audioEnded === true;
+  const audioDone = localEnd !== null || step?.audioEnded === true;
   const target =
     localEnd !== null
       ? localEnd + EXAM_WINDOW_MS
@@ -340,28 +355,29 @@ export function ExamRun({
         : null;
   const remaining = target === null ? null : Math.max(0, target - now);
 
-  // 마감이 지나면 저절로 넘긴다 — 서버가 아직이면(시계 차) 잠시 뒤 다시 읽는다
+  // 마감이 지나면 저절로 넘긴다 — 서버가 아직이면(시계 차 · 409 «이르다») 서버가 말한 남은 시간 뒤에 다시 보낸다.
+  // 서버가 시각으로 이미 넘긴 걸음의 «다음»은 200 · 상태 그대로라 몇 번 보내도 한 번만 넘어간다(연습 서버 5차 §0-22).
   const autoFor = useRef(-1);
   const autoNext = useCallback(
-    async (at: number) => {
+    async function go(at: number, tries = 0): Promise<void> {
       try {
         await send({ type: "next", index: at }, true);
-      } catch {
-        clock.after(EXAM_GRACE_MS, () => {
-          void source
-            .getExam(examRef.current.examId)
-            .then((view) => {
-              if (!alive.current) return;
-              apply(view);
-              if (view.current === at && !view.finished) autoFor.current = -1;
-            })
-            .catch(() => {
-              autoFor.current = -1;
-            });
+      } catch (reason) {
+        if (!alive.current || tries >= AUTO_NEXT_TRIES) return;
+        const wait =
+          reason instanceof PracticeSourceError &&
+          reason.code === "NOT_YET" &&
+          typeof reason.remainingMs === "number"
+            ? reason.remainingMs + 100
+            : EXAM_GRACE_MS;
+        clock.after(wait, () => {
+          const now = examRef.current;
+          if (!alive.current || now.finished || now.current !== at) return;
+          void go(at, tries + 1);
         });
       }
     },
-    [apply, clock, send, source],
+    [clock, send],
   );
   useEffect(() => {
     if (exam.finished || remaining === null || remaining > 0) return;
@@ -371,13 +387,24 @@ export function ExamRun({
   }, [exam.finished, remaining, index, autoNext]);
 
   const choose = useCallback(
-    (n: number) => {
-      if (exam.finished || !item || n < 1 || n > item.choices.length) return;
+    (question: PracticeExamQuestion, n: number) => {
+      if (exam.finished || n < 1 || n > question.choices.length) return;
       setError("");
-      setPending({ index, choice: n });
-      void send({ type: "answer", index, choice: n }).catch(() => {});
+      setPending((before) => ({
+        index,
+        choices: {
+          ...(before?.index === index ? before.choices : {}),
+          [question.itemId]: n,
+        },
+      }));
+      void send({
+        type: "answer",
+        index,
+        itemId: question.itemId,
+        choice: n,
+      }).catch(() => {});
     },
-    [exam.finished, index, item, send],
+    [exam.finished, index, send],
   );
 
   useEffect(() => {
@@ -388,14 +415,18 @@ export function ExamRun({
         event.target.closest("input[type=text], textarea")
       )
         return;
-      choose(Number(event.key));
+      // 숫자 키는 아직 안 고른 첫 물음에 — 물음이 하나면 그 물음(고친 답도)
+      const question =
+        questions.find((q) => choiceOf(q) === null) ??
+        (questions.length === 1 ? questions[0] : undefined);
+      if (question) choose(question, Number(event.key));
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [choose]);
+  }, [choose, choiceOf, questions]);
 
   function next() {
-    if (choice === null) return;
+    if (!allChosen) return;
     setError("");
     autoFor.current = index;
     player.stop();
@@ -425,33 +456,40 @@ export function ExamRun({
       aria-label="실전처럼"
     >
       <SolveHeader
-        no={Math.min(index + 1, exam.total)}
+        no={questions.at(-1)?.number ?? Math.min(index + 1, exam.total)}
         of={exam.total}
         tag="실전처럼"
         right={<span className={s.elapsed}>경과 {clockText(elapsed)}</span>}
       />
-      {item ? (
+      {questions.length ? (
         <div className={s.grow}>
-          <p className={s.legend}>
-            {item.number}. {item.stemKo}
-          </p>
-          {item.stemImage ? (
-            // eslint-disable-next-line @next/next/no-img-element -- 회차 그림은 원천의 주소 그대로
-            <img
-              className={s.stemImage}
-              src={source.imageUrl(exam.setId, item.stemImage.key)}
-              alt={item.stemImage.alt ?? `${item.number}번 그림`}
-              width={item.stemImage.width}
-              height={item.stemImage.height}
-            />
-          ) : null}
-          <Choices
-            name={name}
-            choices={item.choices}
-            value={choice}
-            onChange={choose}
-            imageUrl={(key) => source.imageUrl(exam.setId, key)}
-          />
+          {questions.map((question, q) => (
+            <div
+              key={question.itemId}
+              className={q > 0 ? s.nextQuestion : undefined}
+            >
+              <p className={s.legend}>
+                {question.number}. {question.stemKo}
+              </p>
+              {question.stemImage ? (
+                // eslint-disable-next-line @next/next/no-img-element -- 회차 그림은 원천의 주소 그대로
+                <img
+                  className={s.stemImage}
+                  src={source.imageUrl(exam.setId, question.stemImage.key)}
+                  alt={question.stemImage.alt ?? `${question.number}번 그림`}
+                  width={question.stemImage.width}
+                  height={question.stemImage.height}
+                />
+              ) : null}
+              <Choices
+                name={`${name}-${question.itemId}`}
+                choices={question.choices}
+                value={choiceOf(question)}
+                onChange={(n) => choose(question, n)}
+                imageUrl={(key) => source.imageUrl(exam.setId, key)}
+              />
+            </div>
+          ))}
         </div>
       ) : (
         <div className={s.grow} />
@@ -474,16 +512,20 @@ export function ExamRun({
           듣기 시작
         </button>
       ) : null}
-      {choice === null ? (
-        <p className={s.lockline}>답을 고르면 넘길 수 있습니다.</p>
+      {!allChosen ? (
+        <p className={s.lockline}>
+          {questions.length > 1
+            ? "두 물음의 답을 다 고르면 넘길 수 있습니다."
+            : "답을 고르면 넘길 수 있습니다."}
+        </p>
       ) : null}
       <button
         type="button"
         className={`${s.btn} ${s.pri} ${s.wide} ${s.big} ${s.fillbtn} ${s.bottom}`}
-        disabled={choice === null}
+        disabled={!allChosen}
         onClick={next}
       >
-        {seconds !== null && choice !== null ? (
+        {seconds !== null && allChosen ? (
           <i
             className={s.fill}
             data-fill="true"

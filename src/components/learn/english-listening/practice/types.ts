@@ -124,25 +124,37 @@ export interface PracticeTally {
   correct: number;
 }
 
+/** 실전 걸음의 물음 하나 — 걸음은 문항 하나 또는 한 담화를 같이 쓰는 묶음(고2 · 고3 19 · 20번 · 원장님 2026-12-11) */
+export interface PracticeExamQuestion extends PracticeQuestion {
+  itemId: string;
+  choice: number | null;
+}
+
+export interface PracticeExamStep {
+  /** 걸음의 음원은 한 구간 · 한 번 */
+  audio: PracticeAudio;
+  played: boolean;
+  audioEnded: boolean;
+  /** 물음 하나 또는 둘(한 화면에 위아래로) */
+  items: PracticeExamQuestion[];
+}
+
 export interface PracticeExamView {
   examId: string;
   revision: number;
   setId: string;
   startedAt: string;
   finished: boolean;
+  /** 서버의 시각으로 끝났다(마지막 «다음»을 누르지 않았다) */
+  timeUp: boolean;
+  /** 문항 수(채점의 분모) */
   total: number;
+  /** 걸음 수 */
+  steps: number;
+  /** 지금 걸음(사건의 `index`) */
   current: number;
   deadline: string | null;
-  /** 서버의 시각으로 끝났다(마지막 «다음»을 누르지 않았다) — 4차(§0-7)부터. 합치기 전 서버에는 없다 */
-  timeUp?: boolean;
-  item:
-    | (PracticeQuestion & {
-        audio: PracticeAudio;
-        choice: number | null;
-        played: boolean;
-        audioEnded: boolean;
-      })
-    | null;
+  step: PracticeExamStep | null;
   grade: {
     total: number;
     correct: number;
@@ -235,7 +247,7 @@ export type PracticeRunEvent =
 export type PracticeExamEvent =
   | { type: "played"; index: number }
   | { type: "audioEnded"; index: number }
-  | { type: "answer"; index: number; choice: number }
+  | { type: "answer"; index: number; itemId: string; choice: number }
   | { type: "next"; index: number };
 
 export interface PracticeRunStart {
@@ -245,27 +257,4 @@ export interface PracticeRunStart {
   homeworkDate?: string;
   dictationForm?: PracticeDictationForm;
   fromExamId?: string;
-}
-
-/**
- * 학생 회차 기록 — `GET records[?setId=]`(연습 서버 4차 · 계약 `PracticeStudentRecords`). 회차 목록의
- * «한 번에 맞힌 수»와 이어 하기가 이것을 읽는다. 판이나 실전이 하나라도 있는 회차만 온다.
- */
-export interface PracticeStudentRecords {
-  rounds: {
-    setId: string;
-    grade: string;
-    year: number;
-    round: number;
-    kind: string;
-    total: number;
-    done: number;
-    firstTryCorrect: number;
-    dictationAverage: number | null;
-    sentencePlays: number;
-    byType: Record<
-      string,
-      { total: number; done: number; firstTryCorrect: number }
-    >;
-  }[];
 }

@@ -60,6 +60,8 @@ export class PracticeSourceError extends Error {
     readonly code: string,
     message: string,
     readonly exam?: PracticeExamView,
+    /** `NOT_YET` 만 — 안 고른 «다음»을 받기까지 남은 ms(서버 5차 §0-22) */
+    readonly remainingMs?: number,
   ) {
     super(message);
     this.name = "PracticeSourceError";

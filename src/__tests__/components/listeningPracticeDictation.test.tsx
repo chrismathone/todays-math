@@ -137,6 +137,20 @@ describe("받아쓰기", () => {
     expect(now()).toBe(1);
   });
 
+  it("기본형 — 칠 자리만 글자 칸 · 미리 찍힌 낱말과 부호는 보통 글(원장님 2026-12-11)", async () => {
+    await toDictation();
+    const a = answers("basic");
+    expect(current().querySelectorAll('[data-cell="fixed"]')).toHaveLength(0);
+    expect(
+      current().querySelectorAll('[data-cell]:not([data-cell="fixed"])'),
+    ).toHaveLength(a[0]!.join("").length);
+    // 미리 찍힌 낱말은 한 덩이 글 — 글자마다 갈라 놓지 않는다
+    const plain = [...current().querySelectorAll("[aria-hidden] span")]
+      .filter((x) => !x.hasAttribute("data-cell") && !x.querySelector("*"))
+      .map((x) => x.textContent);
+    expect(plain).toContain("What");
+  });
+
   it("한 문장을 다 채우면 다음 문장 · 채운 말은 밑줄 친 파랑으로 남는다", async () => {
     const { audio } = await toDictation();
     const a = answers("basic");

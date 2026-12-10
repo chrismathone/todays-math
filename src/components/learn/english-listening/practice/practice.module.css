@@ -834,23 +834,33 @@ button.play {
   opacity: 0;
   font-size: 16px;
 }
-/* 받아쓰기 글자 칸 — 같은 폭의 격자(원장님 2026-12-11 · 기준 그림). 글자 · 문장 부호 · 아포스트로피가 다 한 칸,
-   낱말 사이는 빈 칸 하나(줄은 낱말 경계에서만 바뀐다). 쓰기 전 · 쓰는 중 · 다 쓴 뒤 · 지난 카드가 같은 격자라
-   카드 폭 · 높이 · 줄바꿈이 바뀌지 않는다 — 색만 바뀐다. 글꼴은 화면 글꼴 그대로, 칸 폭을 CSS 로 고정해 가운데 놓는다. */
+/* 받아쓰기 — 칠 자리는 같은 폭의 글자 칸(원장님 2026-12-11 · 기준 그림). 기본형의 미리 찍힌 낱말 · 부호는 보통 글,
+   심화형은 부호 · 아포스트로피까지 한 칸 · 낱말 사이는 빈 칸 하나. 줄은 낱말 경계에서만 바뀐다. 쓰기 전 · 쓰는 중 ·
+   다 쓴 뒤 · 지난 카드가 같은 꼴이라 카드 폭 · 높이 · 줄바꿈이 바뀌지 않는다 — 색만 바뀐다.
+   글꼴은 화면 글꼴 그대로, 칸 폭을 CSS 로 고정해 가운데 놓는다. */
 .dl {
   --slot: 0.82em;
   position: relative;
   display: flex;
   flex-wrap: wrap;
-  column-gap: var(--slot);
+  column-gap: 0.3em;
   row-gap: 4px;
   margin-top: 4px;
   font-size: 16px;
   user-select: none;
 }
+.deep {
+  column-gap: var(--slot);
+}
 .word,
 .blank {
   display: flex;
+}
+/* 미리 찍힌 글(기본형) — 칸과 같은 줄 높이에 보통 글 */
+.plain {
+  height: 1.7em;
+  line-height: 1.6em;
+  white-space: pre;
 }
 .cell {
   position: relative;
@@ -1109,6 +1119,10 @@ button.play {
 }
 
 /* ── 실전처럼 · 결과(final-7 · 8 · 9) ─────────────── */
+/* 한 담화 두 물음(고2 · 고3 19 · 20번) — 둘째 물음은 첫 물음 아래에 한 칸 띄워 */
+.nextQuestion {
+  margin-top: 28px;
+}
 .rules {
   margin-top: 14px;
   padding: 14px 16px;

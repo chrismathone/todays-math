@@ -26,6 +26,7 @@ import {
 } from "./practice/dictation";
 import {
   advanceExam,
+  examSteps,
   gradeExam,
   settleExam,
   startExam,
@@ -182,13 +183,13 @@ export function createLocalPracticeSource(input: {
   return {
     setAudioUrl: input.setAudioUrl,
     imageUrl: input.imageUrl,
-    // 메모리 원천에는 «문항만 든 음원»이 없다 — 회차 음원에서 지금 문항 구간을 튼다
+    // 메모리 원천에는 «걸음만 든 음원»이 없다 — 회차 음원에서 지금 걸음의 구간을 튼다
     examClip: (exam) =>
-      exam.item && !exam.finished
+      exam.step && !exam.finished
         ? {
-            url: input.setAudioUrl(exam.setId, exam.item.audio.assetId),
-            startMs: exam.item.audio.startMs,
-            endMs: exam.item.audio.endMs,
+            url: input.setAudioUrl(exam.setId, exam.step.audio.assetId),
+            startMs: exam.step.audio.startMs,
+            endMs: exam.step.audio.endMs,
           }
         : null,
     async studentGrade() {
@@ -426,6 +427,7 @@ export function createLocalPracticeSource(input: {
             choiceCount: i.choices.length,
             durationMs: i.audio.endMs - i.audio.startMs,
           })),
+          examSteps(set),
           at,
         ),
       };
@@ -466,12 +468,15 @@ export function createLocalPracticeSource(input: {
       const saved = persistExam(row, result.ok ? result.state : settled);
       const v = await examView(saved);
       if (!result.ok) {
+        // 서버와 같다 — 넘어갔거나 끝났으면 새 상태, 안 고른 «다음»이 이르면 새 상태와 남은 ms
         const moved = result.code === "MOVED_ON" || result.code === "FINISHED";
+        const early = result.code === "NOT_YET";
         throw new PracticeSourceError(
           result.code === "INVALID" ? 400 : 409,
           result.code,
           result.message,
-          moved ? v : undefined,
+          moved || early ? v : undefined,
+          early ? (result.waitMs ?? 0) : undefined,
         );
       }
       return v;

@@ -142,13 +142,39 @@ describe("운영 원천", () => {
     }));
     const source = createHttpPracticeSource();
     const error = await source
-      .examEvent(EXAM, 4, { type: "answer", index: 0, choice: 2 })
+      .examEvent(EXAM, 4, {
+        type: "answer",
+        index: 0,
+        itemId: "7a1d0f3c-2b4e-4c5d-8e6f-0a1b2c3d4e11",
+        choice: 2,
+      })
       .catch((e: unknown) => e);
     expect(error).toBeInstanceOf(PracticeSourceError);
     expect(error).toMatchObject({ status: 409, code: "MOVED_ON", exam: moved });
   });
 
-  it("음원 · 그림 주소는 세트 저장소 갈래의 practiceMediaPaths 와 같다 · 실전 소리는 문항만 든 음원(0 ~ 길이)", () => {
+  it("409 NOT_YET — 새 상태와 안 고른 «다음»을 받기까지 남은 ms 를 싣는다(연습 서버 5차 §0-22)", async () => {
+    const view = { examId: EXAM, revision: 6, current: 2 };
+    stub(() => ({
+      status: 409,
+      body: {
+        exam: view,
+        remainingMs: 1_250,
+        error: { code: "NOT_YET", message: "아직입니다." },
+      },
+    }));
+    const error = await createHttpPracticeSource()
+      .examEvent(EXAM, 6, { type: "next", index: 2 })
+      .catch((e: unknown) => e);
+    expect(error).toMatchObject({
+      status: 409,
+      code: "NOT_YET",
+      exam: view,
+      remainingMs: 1_250,
+    });
+  });
+
+  it("음원 · 그림 주소는 세트 저장소 갈래의 practiceMediaPaths 와 같다 · 실전 소리는 걸음만 든 음원(0 ~ 길이) · 번호는 걸음 번호", () => {
     const source = createHttpPracticeSource();
     // 세트 저장소 갈래(4d77db730 mediaPaths.ts)의 길 그대로 — 합친 뒤에는 두 함수를 짝 시험으로 묶는다
     expect(source.setAudioUrl(SET, "asset-1")).toBe(
@@ -162,7 +188,7 @@ describe("운영 원천", () => {
         examId: EXAM,
         current: 3,
         finished: false,
-        item: { audio: { assetId: "x", startMs: 20_000, endMs: 26_500 } },
+        step: { audio: { assetId: "x", startMs: 20_000, endMs: 26_500 } },
       } as never),
     ).toEqual({
       url: `${BASE}/media/exams/${EXAM}/items/3/audio`,
@@ -174,7 +200,7 @@ describe("운영 원천", () => {
         examId: EXAM,
         current: 3,
         finished: true,
-        item: null,
+        step: null,
       } as never),
     ).toBeNull();
   });

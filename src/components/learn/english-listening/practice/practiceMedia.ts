@@ -4,7 +4,9 @@
  * 그 파일을 부를 수 없어 여기 다시 적었다. 두 가지가 합쳐지면 `listeningPracticeMediaPaths.test.ts` 로 두 벌이 같은지 묶는다(보고서 §남은 일).
  *
  *  - `setAudio`  회차 음원 전체(혼자 연습 · 숙제) — 문항 · 문장 구간은 화면이 시각으로 고른다.
- *  - `examAudio` 실전의 지금 문항 구간 — `played` 를 보낸 **뒤에** 연다 · 그 문항만 든 음원이라 처음부터 끝까지 튼다.
+ *  - `examAudio` 실전의 지금 걸음 구간 — `played` 를 보낸 **뒤에** 연다 · 그 걸음만 든 음원이라 처음부터 끝까지 튼다.
+ *    번호는 **걸음 번호**(실전 응답의 `current` · 사건의 `index`) — 주소의 `items` 는 옛 이름이다(고2 · 고3 19 · 20번 묶음은 한 걸음 ·
+ *    세트 저장소 store.md §13). 묶음의 둘째 물음 자리로 다시 받으면 409.
  *  - `image`     세트의 그림.
  */
 export const PRACTICE_MEDIA_BASE =
@@ -13,8 +15,9 @@ export const PRACTICE_MEDIA_BASE =
 export const practiceMediaPaths = {
   setAudio: (setId: string, assetId: string) =>
     `${PRACTICE_MEDIA_BASE}/sets/${setId}/audio/${assetId}`,
-  examAudio: (examId: string, index: number) =>
-    `${PRACTICE_MEDIA_BASE}/exams/${examId}/items/${index}/audio`,
+  /** `step` = 걸음 번호 */
+  examAudio: (examId: string, step: number) =>
+    `${PRACTICE_MEDIA_BASE}/exams/${examId}/items/${step}/audio`,
   image: (setId: string, key: string) =>
     `${PRACTICE_MEDIA_BASE}/sets/${setId}/images/${key
       .split("/")
