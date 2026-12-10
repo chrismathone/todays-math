@@ -7,8 +7,10 @@
  *   npx tsx scripts/listening-practice/variants/review-set.ts --all [--write]                                 # 판 폴더 전부
  *
  * README 9단계 끝에 돌린다. 여러 번 돌려도 같다(`builtAt` 만 바뀐다).
- * `setSha256` 은 표지를 쓸 때의 `set.json` 바이트의 sha256 — 싣기는 지금 `set.json` 과 맞지 않으면 «낡은 표지»로 거절한다
- * (그림을 붙이거나 다시 합성했으면 표지를 다시 쓴다).
+ * `files` 는 싣는 바이트 전부의 지문 — 세트 폴더 기준 POSIX 경로 → 소문자 hex sha256, `set.json` · `audio.mp3` ·
+ * `images/` 아래 파일 전부 — 숨김(«.» 로 시작)은 뺀다(작업 파일 — cost.json · transcripts · clip-* · timeline · solve-*.md … — 은 넣지 않는다).
+ * 세트 저장소의 싣기는 지금 바이트가 이것과 하나라도 다르면 `REVIEW_STALE` 로 거절한다 — 그림을 붙인 뒤 · 다시 합성한 뒤
+ * 표지를 다시 쓴다. `setSha256`(set.json 만)은 옛 읽기용으로 남긴다.
  */
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
@@ -55,6 +57,46 @@ const readJson = <T>(file: string): T | null => {
   }
 };
 
+const sha256 = (file: string) =>
+  createHash("sha256").update(readFileSync(file)).digest("hex");
+
+/** 표지의 `files` — 싣는 바이트 전부(`set.json` · `audio.mp3` · `images/` 아래 전부 · 숨김 제외)의 지문. 열쇠는 정렬한다. */
+export function reviewFiles(dir: string): Record<string, string> {
+  const out: [string, string][] = [];
+  for (const name of ["set.json", "audio.mp3"]) {
+    const file = path.join(dir, name);
+    if (existsSync(file) && statSync(file).isFile())
+      out.push([name, sha256(file)]);
+  }
+  const walk = (rel: string) => {
+    const abs = path.join(dir, ...rel.split("/"));
+    for (const entry of readdirSync(abs)) {
+      // 숨김(«.» 로 시작 — Finder 의 .DS_Store · ._* 등)은 싣는 그림이 아니다 — 그 하나로 표지가 낡지 않게 뺀다.
+      if (entry.startsWith(".")) continue;
+      const childRel = `${rel}/${entry}`;
+      const child = path.join(abs, entry);
+      const stat = statSync(child);
+      if (stat.isDirectory()) walk(childRel);
+      else if (stat.isFile()) out.push([childRel, sha256(child)]);
+    }
+  };
+  const images = path.join(dir, "images");
+  if (existsSync(images) && statSync(images).isDirectory()) walk("images");
+  out.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  return Object.fromEntries(out);
+}
+
+/** 지문을 판정 앞뒤로 두 번 센다 — 그 사이에 바뀌었으면(`stable: false`) 판정과 지문이 다른 바이트를 본 것이다. */
+export async function judgeWithFiles<T>(
+  dir: string,
+  judge: () => Promise<T> | T,
+): Promise<{ result: T; files: Record<string, string>; stable: boolean }> {
+  const files = reviewFiles(dir);
+  const result = await judge();
+  const stable = JSON.stringify(reviewFiles(dir)) === JSON.stringify(files);
+  return { result, files, stable };
+}
+
 function solveFiles(ref: RoundRef, level: VariantLevel): SolveFile[] {
   const dir = path.join(variantRoot(ref), "blind-solve");
   if (!existsSync(dir)) return [];
@@ -76,11 +118,16 @@ function solveFiles(ref: RoundRef, level: VariantLevel): SolveFile[] {
 
 export async function reviewLevel(ref: RoundRef, level: VariantLevel) {
   const dir = levelDir(ref, level);
+  // 지문은 판정 앞뒤로 두 번 — 그 사이에 다른 프로세스(다시 합성 · 그림 붙이기)가 바꿨으면 판정과 지문이 다른 바이트를 본 것이다.
+  const { result, files, stable } = await judgeWithFiles(dir, () =>
+    judgeLevel(ref, level, dir),
+  );
+  return { ...result, setSha256: files["set.json"] ?? null, files, stable };
+}
+
+async function judgeLevel(ref: RoundRef, level: VariantLevel, dir: string) {
   const { source, steps, requests } = speechRequests(ref, level);
   const setFile = path.join(dir, "set.json");
-  const setSha256 = existsSync(setFile)
-    ? createHash("sha256").update(readFileSync(setFile)).digest("hex")
-    : null;
   const setRaw = readJson<unknown>(setFile);
   let set: ReviewInput["set"] = null;
   let setError: string | undefined;
@@ -115,7 +162,7 @@ export async function reviewLevel(ref: RoundRef, level: VariantLevel) {
     clipQa: readJson(path.join(dir, "clip-qa.json")),
     transcriptCheck: readJson(path.join(dir, "transcript-check.json")),
   });
-  return { ...result, setSha256 };
+  return result;
 }
 
 function targets(): { ref: RoundRef; level: VariantLevel }[] {
@@ -147,11 +194,20 @@ async function main() {
   const write = process.argv.includes("--write");
   let done = 0;
   let open = 0;
+  const busy: string[] = [];
   const reasons = new Map<string, number>();
   for (const { ref, level } of targets()) {
     if (!existsSync(path.join(levelDir(ref, level), "source.json"))) continue;
     const result = await reviewLevel(ref, level);
     const label = `${roundLabel(ref)} ${LEVEL_LABELS[level]}`;
+    if (!result.stable) {
+      // 판정하는 동안 싣는 바이트가 바뀌었다 — 다른 프로세스가 쓰는 중. 표지를 쓰지 않는다(옛 표지는 지문이 안 맞아 거절된다).
+      busy.push(label);
+      console.log(
+        `${label}: 판정하는 동안 set.json · audio.mp3 · images/ 가 바뀜 — 쓰는 중으로 보고 건너뜀. 끝난 뒤 다시 돌리세요`,
+      );
+      continue;
+    }
     if (result.review.length) open++;
     else done++;
     for (const r of result.review)
@@ -173,6 +229,7 @@ async function main() {
             level,
             builtAt: new Date().toISOString(),
             setSha256: result.setSha256,
+            files: result.files,
             issues: [],
             review: result.review,
             humanListen: result.humanListen,
@@ -185,10 +242,12 @@ async function main() {
   }
   console.log(
     `\n끝 ${done}판 · 남음 ${open}판${reasons.size ? ` (까닭: ${[...reasons].map(([r, n]) => `${r} ${n}`).join(" · ")})` : ""}` +
+      (busy.length ? ` · 건너뜀 ${busy.length}판(쓰는 중)` : "") +
       (write
         ? " — review.json 을 썼습니다."
         : " — 판정만 찍었습니다. 쓰려면 --write."),
   );
+  if (busy.length) process.exitCode = 1;
 }
 
 if (process.argv[1]?.endsWith("review-set.ts"))
