@@ -141,47 +141,11 @@ export const PRACTICE_CLIP_TRAIL_FRAMES = 4;
  */
 export const PRACTICE_CLIP_RULE = 1;
 
-/** 같은 음원 구간을 쓰는 이웃 문항 사이의 «쉼»이 이보다 짧으면 싣기가 경고한다 — 구간 앞뒤 여유(약 0.1초)에 이웃 소리가 든다(검토 S1) */
-export const PRACTICE_CLIP_GAP_WARN_MS = 300;
-
 /**
- * 실전의 «걸음» — 같은 음원 구간(자산 · 시작 · 끝이 모두 같은)을 쓰는 **이웃한** 문항은 한 걸음이다(고2 · 고3 19 · 20번 같은 장문 하나에
- * 물음 둘). 원장님 결정(검토 F1): 실전에서 한 걸음은 한 화면 · 한 번 듣기다. 실전 서버의 꼴(걸음 단위 상태)이 서면 실전 구간 길(`media.ts`
- * `examAudio`)이 걸음마다 구간을 한 번 내 주게 이 함수를 쓴다 — 지금은 자리만 맞춰 둔 것이고 실전은 아직 문항 단위다.
- * 떨어져 있는 같은 구간은 묶지 않는다(한 화면에 둘 수 없다).
+ * 실전 걸음 사이의 «쉼»이 이보다 짧으면 싣기가 경고한다 — 구간 앞뒤 여유(약 0.1초)에 이웃 소리가 든다(검토 S1).
+ * 걸음(같은 음원 구간을 쓰는 이웃 문항은 한 걸음 — 검토 F1)의 정의는 실전의 `exam.ts` `examSteps` 한 곳이다.
  */
-export interface PracticeExamStep {
-  /** 세트 안 문항 차례(0부터) — 걸음 안에서 차례대로 */
-  items: number[];
-  audio: { assetId: string; startMs: number; endMs: number };
-}
-export function practiceExamSteps(
-  items: readonly {
-    audio: { assetId: string; startMs: number; endMs: number };
-  }[],
-): PracticeExamStep[] {
-  const steps: PracticeExamStep[] = [];
-  items.forEach((item, index) => {
-    const last = steps.at(-1);
-    if (
-      last &&
-      last.audio.assetId === item.audio.assetId &&
-      last.audio.startMs === item.audio.startMs &&
-      last.audio.endMs === item.audio.endMs
-    )
-      last.items.push(index);
-    else
-      steps.push({
-        items: [index],
-        audio: {
-          assetId: item.audio.assetId,
-          startMs: item.audio.startMs,
-          endMs: item.audio.endMs,
-        },
-      });
-  });
-  return steps;
-}
+export const PRACTICE_CLIP_GAP_WARN_MS = 300;
 
 export interface PracticeClipRange {
   itemId: string;

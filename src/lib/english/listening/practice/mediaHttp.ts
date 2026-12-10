@@ -3,7 +3,7 @@
  *
  * 학생 `/api/english/learn/listening/practice/media/…` (GET · HEAD 만)
  *   sets/{setId}/audio/{assetId}          회차 음원 전체 — 범위 요청(Range)
- *   exams/{examId}/items/{index}/audio    실전 지금 문항 구간 — 재생 사건 뒤 한 번의 창 안에서만
+ *   exams/{examId}/items/{걸음}/audio     실전 지금 걸음 구간 — 재생 사건 뒤 한 번의 창 안에서만(번호는 사건의 `index` 와 같은 걸음 번호)
  *   sets/{setId}/images/{열쇠…}            그림(열쇠는 `/` 가 든 그대로)
  *
  * 교사 미리 듣기 `/api/english/listening/practice/preview/…` (GET · HEAD 만 — 영어듣기 메뉴)

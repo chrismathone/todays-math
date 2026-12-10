@@ -112,6 +112,15 @@ export async function handlePracticeHttp(
       if (rest.length || d !== undefined) return notFound();
       if (method === "GET" && a === "sets" && b === undefined)
         return ok(await service.sets(s));
+      if (
+        method === "GET" &&
+        a === "sets" &&
+        b !== undefined &&
+        c === undefined
+      )
+        return ok(await service.setOutline(s, id(b)));
+      if (method === "GET" && a === "me" && b === undefined)
+        return ok(await service.me(s));
       if (method === "GET" && a === "today" && b === undefined)
         return ok(await service.today(s));
       if (method === "GET" && a === "records" && b === undefined)

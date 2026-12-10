@@ -10,11 +10,13 @@
  *
  *  - 회차 음원 전체(`setAudio`): 혼자 연습 · 숙제 — 범위 요청(Range)을 받고, 문항 · 문장 구간 재생은 화면이 한다.
  *    🔴 열린 실전이 있으면 그 회차의 음원은 거절한다(`EXAM_OPEN`) — 실전 중 다른 탭에서 통째로 다시 듣지 못하게.
- *  - 실전 문항 구간(`examAudio`): 🔴 «지금 문항 구간만 · 한 번». 실전 상태와 맞대어
- *      지금 문항일 때만(`MOVED_ON`) · 재생 사건(`played`)을 적은 뒤에만(`NOT_PLAYED`) · 음성 끝 알림 전 · 재생 + 문항 길이 +
- *      여유 안에서만(`ALREADY_PLAYED`) 그 문항의 바이트 구간(들일 때 프레임 경계로 재 둔 것 — `mediaMap.ts`)을 내 준다.
+ *  - 실전 구간(`examAudio`): 🔴 «지금 걸음의 구간만 · 한 번». 실전은 걸음 단위다(`exam.ts` — 문항 하나, 또는 한 담화를
+ *      같이 쓰는 묶음 · 고2 · 고3 19 · 20번). 주소의 번호는 실전 사건의 `index` 와 같은 **걸음 번호**다. 실전 상태와 맞대어
+ *      지금 걸음일 때만(`MOVED_ON`) · 재생 사건(`played`)을 적은 뒤에만(`NOT_PLAYED`) · 음성 끝 알림 전 · 재생 + 걸음 길이 +
+ *      여유 안에서만(`ALREADY_PLAYED`) 그 걸음의 바이트 구간(들일 때 프레임 경계로 재 둔 것 — `mediaMap.ts`)을 내 준다.
+ *      묶음은 물음들이 한 구간을 쓰므로 구간은 하나다 — 둘째 물음으로 다시 내 주는 길이 없다(걸음의 재생 기록은 하나).
  *    회차 음원을 풀지 않는다 — 저장된 재생 표현의 바이트를 잘라 낼 뿐이다(기존 음원 길 `serve` 의 범위 읽기).
- *  - 그림(`image`): 세트가 쓰는 열쇠만. 열린 실전의 회차면 지금 문항의 그림만.
+ *  - 그림(`image`): 세트가 쓰는 열쇠만. 열린 실전의 회차면 지금 걸음의 물음들 그림만.
  *
  * 교사 미리 듣기(`preview*` — 원장님 위임 결정 2026-12-11 · 교사 Hi-fi 최종의 «회차» 탭): 영어듣기 메뉴 교사(`teacher()` — 기존
  * 교사 듣기 판정)가 보이는 세트의 목록 · 세트(문항 · 대본 · 해석 · 정답) · 회차 음원(범위 요청) · 그림을 읽는다. 실전 제한은 없다.
@@ -44,7 +46,7 @@ import {
  */
 export const practiceId = (value: string) => value.toLowerCase();
 
-/** 실전 문항 구간을 받는 창 — 재생 사건 + 문항 길이 + 이만큼(망 · 재생기 시작 지연). 그 뒤로는 같은 문항도 거절한다 */
+/** 실전 걸음 구간을 받는 창 — 재생 사건 + 걸음 길이 + 이만큼(망 · 재생기 시작 지연). 그 뒤로는 같은 걸음도 거절한다 */
 export const EXAM_MEDIA_WINDOW_MS = 5_000;
 
 /** 기존 음원 길에 넘기는 허락 — 운반 세트의 이 자산 하나만 */
@@ -266,24 +268,25 @@ export function createPracticeMedia(deps: PracticeMediaDeps) {
       const state = settleExam(row.state, at.toISOString());
       if (state.finishedAt)
         throw examClosed("FINISHED", "이미 끝난 시험입니다.");
-      if (index !== state.current)
-        throw examClosed("MOVED_ON", "지금 문항의 음원만 들을 수 있습니다.");
-      const entry = state.entries[index]!;
-      const item = state.items[index]!;
-      if (!entry.playedAt)
+      // 번호는 걸음 번호 — 묶음의 둘째 물음 자리(옛 문항 번호)로 물어도 지금 걸음이 아니면 거절
+      const step = state.steps[index];
+      if (index !== state.current || !step)
+        throw examClosed("MOVED_ON", "지금 문제의 음원만 들을 수 있습니다.");
+      if (!step.playedAt)
         throw examClosed("NOT_PLAYED", "음성을 먼저 재생해 주세요.");
       if (
-        entry.audioEndedAt ||
+        step.audioEndedAt ||
         at.getTime() >
-          Date.parse(entry.playedAt) + item.durationMs + EXAM_MEDIA_WINDOW_MS
+          Date.parse(step.playedAt) + step.durationMs + EXAM_MEDIA_WINDOW_MS
       )
         throw examClosed(
           "ALREADY_PLAYED",
-          "실전에서는 문항마다 한 번만 들을 수 있습니다.",
+          "실전에서는 한 번만 들을 수 있습니다.",
         );
-      // 실전이 시작한 판의 구간 — 판이 오른 뒤에도 실전 화면(그 판의 문항)과 같은 소리
+      // 실전이 시작한 판의 구간 — 판이 오른 뒤에도 실전 화면(그 판의 문항)과 같은 소리.
+      // 걸음의 구간 하나 = 첫 물음의 구간(묶음의 물음들은 같은 음원 구간이라 같은 바이트 구간이다 — `examSteps`)
       const stored = await setAt(row.set_id, row.set_version);
-      const clip = stored.media.clips[item.itemId];
+      const clip = stored.media.clips[state.items[step.items[0]!]!.itemId];
       const audio = stored.media.audio.find((a) => a.assetId === clip?.assetId);
       if (!clip || !audio) throw practiceNotFound();
       return clipResponse(
@@ -314,15 +317,24 @@ export function createPracticeMedia(deps: PracticeMediaDeps) {
       const me = await deps.student(session);
       const exam = await liveExam(me.studentId);
       if (exam && exam.row.set_id === setId) {
-        // 실전 중인 회차 — 그 실전의 판에서, 지금 문항의 그림만
+        // 실전 중인 회차 — 그 실전의 판에서, 지금 걸음의 물음들(묶음은 둘) 그림만
         const stored = await setAt(setId, exam.row.set_version);
-        const itemId = exam.state.items[exam.state.current]?.itemId;
-        const item = stored.set.items.find((i) => i.itemId === itemId);
+        const itemIds = new Set(
+          (exam.state.steps[exam.state.current]?.items ?? []).map(
+            (i) => exam.state.items[i]!.itemId,
+          ),
+        );
         if (!stored.media.images[key]) throw practiceNotFound();
-        if (!item || !practiceItemImageKeys(item).includes(key))
+        if (
+          !stored.set.items.some(
+            (item) =>
+              itemIds.has(item.itemId) &&
+              practiceItemImageKeys(item).includes(key),
+          )
+        )
           throw examClosed(
             "EXAM_OPEN",
-            "실전 중인 회차의 그림은 지금 문항의 것만 볼 수 있습니다.",
+            "실전 중인 회차의 그림은 지금 문제의 것만 볼 수 있습니다.",
           );
         return imageResponse(stored, key, request);
       }

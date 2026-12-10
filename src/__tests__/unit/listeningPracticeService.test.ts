@@ -541,7 +541,7 @@ describe("실전 — 한 번에 · 취소 없음 · 시각으로 닫힘 · 채�
     );
     e = await service.examCommand(session(S2), e.examId, {
       revision: e.revision,
-      event: { type: "answer", index: 0, choice: 2 },
+      event: { type: "answer", index: 0, itemId: SET_ITEMS[0]!, choice: 2 },
     });
     tick(30);
     e = await service.examCommand(session(S2), e.examId, {
@@ -566,7 +566,7 @@ describe("실전 — 한 번에 · 취소 없음 · 시각으로 닫힘 · 채�
     await rejects(
       service.examCommand(session(S2), e.examId, {
         revision: e.revision,
-        event: { type: "answer", index: 1, choice: 1 },
+        event: { type: "answer", index: 1, itemId: SET_ITEMS[1]!, choice: 1 },
       }),
       409,
       "FINISHED",

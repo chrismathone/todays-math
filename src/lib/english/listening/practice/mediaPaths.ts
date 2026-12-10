@@ -4,9 +4,10 @@
  *
  *  - `setAudio`  회차 음원 전체(혼자 연습 · 숙제) — `<audio>` 의 범위 요청을 그대로 받는다. 문항 · 문장 구간은 화면이 시각으로 고른다.
  *    실전 중인 회차면 409 `EXAM_OPEN`.
- *  - `examAudio` 실전의 지금 문항 구간 — 재생 사건(`played`)을 적은 **뒤에** 연다. 그 문항만 든 MP3 라 처음부터 끝까지 튼다.
- *    재생 + 문항 길이 + 5초가 지나거나 «음성 끝»을 알리면 409 `ALREADY_PLAYED`.
- *  - `image`     세트의 그림 — 실전 중인 회차면 지금 문항의 것만(아니면 409 `EXAM_OPEN`).
+ *  - `examAudio` 실전의 지금 걸음 구간 — 재생 사건(`played`)을 적은 **뒤에** 연다. 그 걸음만 든 MP3 라 처음부터 끝까지 튼다.
+ *    번호는 실전 사건의 `index` 와 같은 **걸음 번호**다(주소의 `items` 는 옛 이름 — 고2 · 고3 19 · 20번 묶음은 한 걸음 · 한 구간).
+ *    재생 + 걸음 길이 + 5초가 지나거나 «음성 끝»을 알리면 409 `ALREADY_PLAYED`.
+ *  - `image`     세트의 그림 — 실전 중인 회차면 지금 걸음의 물음들 것만(아니면 409 `EXAM_OPEN`).
  */
 export const PRACTICE_MEDIA_BASE =
   "/api/english/learn/listening/practice/media";
@@ -35,8 +36,9 @@ export const practicePreviewPaths = {
 export const practiceMediaPaths = {
   setAudio: (setId: string, assetId: string) =>
     `${PRACTICE_MEDIA_BASE}/sets/${setId}/audio/${assetId}`,
-  examAudio: (examId: string, index: number) =>
-    `${PRACTICE_MEDIA_BASE}/exams/${examId}/items/${index}/audio`,
+  /** `step` = 걸음 번호(실전 응답의 `current` · 사건의 `index`) */
+  examAudio: (examId: string, step: number) =>
+    `${PRACTICE_MEDIA_BASE}/exams/${examId}/items/${step}/audio`,
   image: (setId: string, key: string) =>
     `${PRACTICE_MEDIA_BASE}/sets/${setId}/images/${key
       .split("/")
