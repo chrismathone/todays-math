@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>교재 «세부 편집» 다시 짜기 · Wire 시안 A~E (2026-12-10)</title>
+<style>
+/* 값은 지금 작업실 것 — src/app/globals.css :root (2026-12-08 기준색 #3b82f6) · textbook.module.css · DESIGN.md */
+:root{
+  --ink:#172b4d; --muted:#596c86; --accent:#3b82f6; --accent-hover:#2563eb;
+  --bg:#f4f6fa; --surface:#fff; --nav:#14243d; --soft:#eff6ff; --line:#bfdbfe; --wash:#f5f9ff;
+  --neutral:#edf0f6; --track:#dde3ec; --control:#b8c4d6;
+  --done:#1d7550; --done-bg:#e9f5ee; --warn:#8a5a06; --warn-bg:#fff4df; --danger:#b42318; --danger-bg:#fff0ee;
+  --on-nav-muted:#bdcbe3; --r:8px;
+  --tb:#086c61; --tb-soft:#edf5f0; --tb-board:#2e4a3b; --bub1:#fff0b8; --bub2:#dcedf8;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#e6e9ef;color:var(--ink);font:14px/1.55 "Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+.doc{padding:32px 40px 80px;width:1440px}
+.doc>h1{font-size:24px;margin:0 0 6px}
+.doc>p{margin:4px 0;color:var(--muted);max-width:1300px}
+.card{background:#fff;border:1px solid var(--track);border-radius:10px;padding:18px 20px}
+.card h2{font-size:18px;margin:0 0 10px}
+.card h3{font-size:15px;margin:16px 0 6px}
+.card p{margin:4px 0}
+table.plain{border-collapse:collapse;width:100%;font-size:13px}
+table.plain th,table.plain td{border-bottom:1px solid var(--track);padding:7px 8px;text-align:left;vertical-align:top}
+table.plain th{background:var(--bg);color:var(--muted);font-weight:600;font-size:12px}
+table.plain code{font-size:12px;background:var(--neutral);border-radius:4px;padding:0 4px}
+.tag{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:600;white-space:nowrap}
+.tag.bad{background:var(--danger-bg);color:var(--danger)}
+.tag.warn{background:var(--warn-bg);color:var(--warn)}
+.tag.ok{background:var(--done-bg);color:var(--done)}
+.tag.nt{background:var(--neutral);color:var(--muted)}
+.mk{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--danger);color:#fff;font-size:11px;font-weight:700;flex:none}
+
+/* 안 */
+.option{margin:0 0 56px;padding:24px 0 0}
+.option>header{display:flex;align-items:baseline;gap:14px;margin-bottom:4px}
+.option>header h2{font-size:22px;margin:0}
+.option>header .one{color:var(--muted);font-size:15px}
+.option>.how{margin:0 0 14px;color:var(--muted);max-width:1340px}
+.option>.how b{color:var(--ink)}
+.scene{width:1360px;margin-bottom:22px}
+.scene>.cap{font-size:13px;font-weight:700;color:var(--muted);margin:0 0 6px}
+
+/* 화면 틀 */
+.app{display:flex;height:860px;border-radius:10px;overflow:hidden;box-shadow:0 8px 32px #172b4d29;background:var(--bg);position:relative}
+.app.short{height:640px}
+.side{width:196px;flex:none;background:var(--nav);color:#fff;padding:18px 12px;display:flex;flex-direction:column;gap:2px}
+.side .brand{display:flex;align-items:center;justify-content:space-between;border:1px solid #2b3d5c;border-radius:8px;padding:8px 10px;margin-bottom:14px;font-weight:700}
+.side .brand small{color:var(--on-nav-muted);font-weight:500}
+.side .m{padding:8px 10px;border-radius:8px;color:var(--on-nav-muted);font-size:14px}
+.side .m.on{background:#24375a;color:#fff;font-weight:600}
+.side hr{border:0;border-top:1px solid #2b3d5c;margin:8px 4px}
+.main{flex:1;min-width:0;padding:18px 24px;overflow:hidden;display:flex;flex-direction:column;position:relative;gap:12px}
+.example{position:absolute;right:14px;bottom:8px;font-size:11px;color:var(--muted);background:#fff;border:1px solid var(--track);border-radius:6px;padding:1px 7px;z-index:5}
+
+/* 공용 조작 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:var(--r);border:1px solid var(--control);background:#fff;color:var(--ink);font:inherit;font-weight:600;white-space:nowrap}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sm{min-height:36px;padding:0 12px;font-size:13px}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--accent)}
+.btn.quiet{border-color:transparent;background:transparent;color:var(--muted)}
+.btn.danger{color:var(--danger)}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.surface{background:#fff;border:1px solid var(--track);border-radius:10px}
+.lbl{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:4px}
+.input{min-height:44px;border:1px solid var(--control);border-radius:8px;display:flex;align-items:center;padding:0 12px;background:#fff}
+.sel{min-height:40px;border:1px solid var(--control);border-radius:8px;display:inline-flex;align-items:center;padding:0 12px;background:#fff;gap:8px;white-space:nowrap}
+.sel::after{content:"▾";color:var(--muted);font-size:11px}
+.seg{display:inline-flex;border:1px solid var(--control);border-radius:8px;overflow:hidden;flex:none}
+.seg span{white-space:nowrap;min-height:36px;display:flex;align-items:center;padding:0 12px;border-right:1px solid var(--control);font-weight:600;font-size:13px;background:#fff}
+.seg span:last-child{border-right:0}
+.seg span.on{background:var(--soft);color:var(--accent)}
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;background:var(--neutral);color:var(--muted);padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.chip{display:inline-flex;align-items:center;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:700;white-space:nowrap;background:var(--tb-soft);color:var(--tb)}
+.chip.c2{background:#eef1fb;color:#3a4f9c}
+.chip.c3{background:#fdf3e2;color:#8a5a06}
+.chip.c4{background:#f1eefa;color:#5b3f9a}
+.dirty{display:inline-flex;align-items:center;gap:5px;color:var(--warn);font-size:12px;font-weight:700;white-space:nowrap}
+.dirty::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--warn)}
+
+/* 머리 */
+.ph{display:flex;align-items:center;gap:12px}
+.ph .crumb{font-size:13px;color:var(--muted);font-weight:600}
+.ph .crumb a{color:var(--accent);text-decoration:none}
+.ph h1{font-size:22px;margin:0;line-height:1.3}
+.ph .end{margin-left:auto;display:flex;gap:8px;align-items:center}
+.utabs{display:flex;gap:4px;border-bottom:1px solid var(--track);align-items:flex-end}
+.utabs span{padding:10px 14px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.utabs span.on{color:var(--accent);border-bottom-color:var(--accent)}
+.utabs span em{font-style:normal;font-size:11px;background:var(--warn-bg);color:var(--warn);border-radius:9px;padding:0 6px;margin-left:4px}
+.utabs .end{margin-left:auto;display:flex;gap:4px;padding-bottom:4px}
+
+/* 차례 */
+.toc{display:flex;flex-direction:column;gap:2px;font-size:13px}
+.toc .uh{font-size:12px;font-weight:700;color:var(--muted);padding:10px 10px 4px;display:flex;align-items:center;gap:6px}
+.toc .uh:first-child{padding-top:2px}
+.toc .sec{display:flex;flex-direction:column;justify-content:center;min-height:42px;padding:5px 10px;border-radius:8px;border:1px solid transparent;position:relative}
+.toc .sec b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toc .sec i{font-style:normal;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toc .sec.cur{background:var(--soft);border-color:var(--line)}
+.toc .sec.cur b{color:var(--accent)}
+.toc .sec .dirty{position:absolute;right:8px;top:7px}
+.toc .sec.drag{opacity:.35}
+.toc .drop{height:4px;border-radius:2px;background:var(--accent);box-shadow:0 0 0 3px var(--soft);margin:1px 6px}
+.toc .more{color:var(--muted);font-size:12px;padding:4px 10px}
+.toc-foot{border-top:1px solid var(--track);padding:10px 10px 0;margin-top:auto;display:flex;flex-direction:column;gap:6px;flex:none;background:#fff}
+.tocscroll{flex:1;min-height:0;overflow:hidden;position:relative}
+.tocscroll::after{content:"";position:absolute;left:0;right:0;bottom:0;height:36px;background:linear-gradient(#fff0,#fff)}
+.app.mid{height:760px}
+.bigstrip{display:flex;gap:16px;overflow:hidden;padding:16px;background:var(--neutral);border-radius:10px;flex:1;min-height:0}
+.bigstrip .paper{width:214px;height:303px;padding:14px;gap:5px}
+.bigstrip .paper .bub,.bigstrip .paper .box,.bigstrip .paper .q{font-size:9.5px}
+.bigstrip .paper.cur{outline:2px solid var(--accent);outline-offset:3px}
+
+/* 판 */
+.pane{background:#fff;border:1px solid var(--track);border-radius:10px;padding:14px 16px;min-width:0;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.pane>h2{font-size:15px;margin:0;display:flex;align-items:center;gap:10px}
+.pane>h2 .end{margin-left:auto;display:flex;gap:6px;align-items:center}
+
+/* 저장 줄 */
+.savebar{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:10px;background:var(--warn-bg);border:1px solid #f0d9a8}
+.savebar.clean{background:var(--wash);border-color:var(--line)}
+.savebar b{font-size:15px}
+.savebar .end{margin-left:auto;display:flex;gap:6px}
+
+/* 구획 머리 · 블록 카드 */
+.sechead{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
+.blk{border:1px solid var(--track);border-radius:10px;background:#fff}
+.blk>.bh{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;min-height:48px}
+.blk>.bh .t{font-weight:600;white-space:nowrap}
+.blk>.bh .s{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.blk>.bh .end{margin-left:auto;display:flex;gap:6px;align-items:center;flex:none}
+.blk>.bb{padding:0 14px 12px;display:flex;flex-direction:column;gap:6px}
+.blk.open{border-color:var(--line);box-shadow:0 0 0 3px var(--wash)}
+.blk.drag{opacity:.35}
+.dropbar{height:4px;border-radius:2px;background:var(--accent);box-shadow:0 0 0 3px var(--soft);margin:-2px 4px}
+.turn{display:grid;grid-template-columns:112px 1fr;gap:8px;align-items:center}
+.turn .who{display:flex;align-items:center;gap:6px;min-height:40px;border:1px solid var(--control);border-radius:8px;padding:0 8px;font-size:13px;font-weight:600;background:#fff}
+.turn .who::before{content:"";width:18px;height:18px;border-radius:50%;background:var(--bub1);border:1px solid #e9d27a;flex:none}
+.turn .who.s2::before{background:var(--bub2);border-color:#a9cbe6}
+.turn .who.s3::before{background:#e5f3e0;border-color:#a8cf9c}
+.turn .say{min-height:40px;border:1px solid var(--control);border-radius:8px;padding:8px 12px;font-size:13px;line-height:1.45;background:#fff}
+.turn .say.edit{border-color:var(--accent);box-shadow:0 0 0 3px var(--soft)}
+.addrow{display:flex;gap:8px;align-items:center}
+.line1{display:flex;align-items:center;gap:10px;min-height:48px;border:1px solid var(--track);border-radius:8px;padding:0 6px 0 12px;background:#fff}
+.line1 .k{font-size:12px;color:var(--muted);font-weight:600;width:84px;flex:none}
+.line1 b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.line1 .end{margin-left:auto;flex:none;display:flex;gap:6px}
+.fold{border-top:1px solid var(--track);padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.fold>.fh{font-size:12px;font-weight:700;color:var(--muted)}
+
+/* 지면 */
+.strip{display:flex;gap:14px;overflow:hidden;padding:12px;background:var(--neutral);border-radius:10px;align-items:flex-start}
+.pg{flex:none;width:92px}
+.pg .pp{height:130px;border-radius:3px;background:#fff;box-shadow:0 1px 3px #172b4d26;padding:8px 7px;display:flex;flex-direction:column;gap:4px;overflow:hidden}
+.pg .pp i{display:block;height:3px;background:var(--track);border-radius:2px;flex:none}
+.pg .pp i.h{height:8px;background:var(--tb);width:68%}
+.pg .pp i.s{width:60%}
+.pg .pp i.b{height:22px;background:var(--tb-soft)}
+.pg .pp i.bd{height:26px;background:var(--tb-board);border-radius:2px}
+.pg .pp i.u1{height:11px;width:66%;background:var(--bub1);border-radius:6px}
+.pg .pp i.u2{height:11px;width:62%;background:var(--bub2);border-radius:6px;margin-left:auto}
+.pg .pp i.q{height:14px;background:#fff;border:1px solid var(--track);border-radius:2px}
+.pg .pp.cover{background:var(--tb)} .pg .pp.cover i{background:#ffffff66}
+.pg .pn{font-size:11px;color:var(--muted);text-align:center;margin-top:3px}
+.pg.cur .pp{outline:2px solid var(--accent);outline-offset:2px}
+.pg.drag{opacity:.35}
+.grp{flex:none;display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:8px}
+.grp .gp{display:flex;gap:8px}
+.grp .gl{font-size:12px;font-weight:600;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grp .gl i{font-style:normal;color:var(--muted);font-weight:500}
+.grp.cur{background:var(--soft);box-shadow:inset 0 0 0 2px var(--accent)}
+.grp.cur .gl{color:var(--accent)}
+.grp.drag{opacity:.35}
+.sbar{flex:none;width:4px;align-self:stretch;border-radius:2px;background:var(--accent);box-shadow:0 0 0 3px var(--soft)}
+.chap{flex:none;align-self:stretch;display:flex;align-items:flex-start;padding-top:4px;border-left:1px solid var(--control);padding-left:10px;font-size:11px;font-weight:700;color:var(--muted);writing-mode:vertical-rl}
+.hint{font-size:13px;color:var(--muted);margin:0}
+.where{display:flex;align-items:center;gap:8px;font-size:13px;min-width:0}
+.where b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 큰 지면(E) */
+.desk{background:var(--neutral);border-radius:10px;padding:18px;display:flex;gap:16px;justify-content:center;align-items:flex-start;overflow:hidden;position:relative}
+.paper{width:262px;height:371px;background:#fff;box-shadow:0 2px 10px #172b4d24;padding:18px 18px;display:flex;flex-direction:column;gap:7px;position:relative;flex:none}
+.paper .rh{display:flex;justify-content:space-between;font-size:9px;color:var(--tb);font-weight:700;border-bottom:1.5px solid var(--tb);padding-bottom:3px;margin-bottom:4px}
+.paper .ttl{font-size:15px;font-weight:800;color:var(--tb)}
+.paper .bub{font-size:9.5px;line-height:1.45;padding:6px 9px;border-radius:9px;max-width:78%;background:var(--bub1)}
+.paper .bub.r{margin-left:auto;background:var(--bub2)}
+.paper .box{border:1.5px solid var(--tb);border-radius:6px;padding:7px 9px;font-size:9.5px;line-height:1.5;background:var(--tb-soft)}
+.paper .box b{color:var(--tb)}
+.paper .q{font-size:9.5px;line-height:1.5}
+.paper .q b{color:var(--tb)}
+.paper .blank{display:inline-block;width:46px;border-bottom:1px solid #555;height:11px;vertical-align:baseline}
+.paper .pno{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:9px;color:var(--muted)}
+.hot{position:relative;border-radius:6px;outline:2px solid var(--accent);outline-offset:3px;box-shadow:0 0 0 7px #3b82f61f}
+.hot-tag{position:absolute;top:-24px;left:-4px;background:var(--accent);color:#fff;font-size:11px;font-weight:700;border-radius:5px;padding:2px 7px;white-space:nowrap}
+.ghosthot{border-radius:6px;outline:1px dashed var(--control);outline-offset:3px}
+
+/* 창(고르기 창 꼴) */
+.scrim{position:absolute;inset:0;background:#14243d73;display:flex;align-items:flex-start;justify-content:center;padding-top:56px;z-index:4}
+.dlg{width:620px;background:#fff;border-radius:14px;box-shadow:0 20px 48px #0f1b3044;display:flex;flex-direction:column;max-height:740px;overflow:hidden}
+.dlg>.dh{display:flex;align-items:center;gap:10px;padding:14px 16px 12px 20px;border-bottom:1px solid var(--track)}
+.dlg>.dh h3{margin:0;font-size:17px}
+.dlg>.dh .end{margin-left:auto;display:flex;gap:6px}
+.dlg>.db{padding:10px 14px;overflow:hidden;display:flex;flex-direction:column;gap:2px}
+.dlg>.df{border-top:1px solid var(--track);padding:10px 16px;display:flex;gap:8px;align-items:center}
+
+/* 카드 판(D) */
+.board{display:flex;flex-direction:column;gap:12px}
+.brow{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.bunit{font-size:12px;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:8px}
+.bunit::after{content:"";flex:1;height:1px;background:var(--track)}
+.bc{width:100px;flex:none;border:1px solid var(--track);border-radius:10px;background:#fff;padding:8px;display:flex;flex-direction:column;gap:6px}
+.bc .mini{height:66px;border-radius:4px;background:var(--neutral);display:flex;gap:4px;padding:6px;justify-content:center}
+.bc .mini .pp{width:34px;height:54px;background:#fff;border-radius:2px;box-shadow:0 1px 2px #172b4d26;padding:4px;display:flex;flex-direction:column;gap:3px}
+.bc .mini .pp i{display:block;height:2px;background:var(--track);border-radius:1px}
+.bc .mini .pp i.h{height:5px;background:var(--tb);width:70%}
+.bc .mini .pp i.u1{height:7px;width:66%;background:var(--bub1);border-radius:4px}
+.bc .mini .pp i.u2{height:7px;width:62%;background:var(--bub2);border-radius:4px;margin-left:auto}
+.bc .mini .pp i.b{height:12px;background:var(--tb-soft)}
+.bc .nm{font-size:12px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.bc .nm i{display:block;font-style:normal;color:var(--muted);font-weight:500}
+.bc .pgc{font-size:11px;color:var(--muted)}
+.bc.cur{border-color:var(--accent);box-shadow:0 0 0 3px var(--soft)}
+.bc.drag{opacity:.35}
+.bc.add{border-style:dashed;align-items:center;justify-content:center;color:var(--accent);font-weight:600;min-height:136px;background:transparent}
+.bc.fixed .nm::after{content:"고정";margin-left:6px;font-size:10px;background:var(--neutral);color:var(--muted);border-radius:4px;padding:0 4px;font-weight:600}
+.vbar{width:4px;align-self:stretch;border-radius:2px;background:var(--accent);box-shadow:0 0 0 3px var(--soft);flex:none}
+
+/* 지금 화면(되그림) */
+.now .btn{min-height:40px}
+.now .wrapcol{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.now .fld{display:flex;flex-direction:column;gap:3px}
+.now .fld span{font-size:12px;color:var(--muted)}
+.now .fld div{min-height:38px;border:1px solid var(--control);border-radius:8px;padding:6px 10px;background:#fff;font-size:13px}
+.mkpos{position:absolute;z-index:6}
+.notes2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:20px 0 10px}
+.cmp td:first-child{white-space:nowrap;font-weight:700}
+</style>
+</head>
+<body>
+<div class="doc">
+<h1>교재 «세부 편집» 다시 짜기 · Wire 시안 A~E</h1>
+<p>원장님 지적(2026-12-10): 교재 제작 → 완성 보기 → «세부 편집»으로 들어간 화면이 «너무 이상하다». 이 문서는 지금 화면의 원인을 짚고, 짜임이 다른 다섯 안을 실제 색·부품으로 그린 것이다.</p>
+<p>색·부품은 지금 작업실 값(남색 옆 메뉴 #14243D · 바탕 #F4F6FA · 강조 #3B82F6 — 2026-12-08 기준색 · 조작 44px · 모서리 8px · 글자 14px). 지면의 초록은 지금 교재 기본 색이다. 고르기는 공용 «고르기 창»(PickerDialog), 여러 쪽 보기는 공용 «지면 띠»(PaperStrip), 순서는 줄째 끌기(손잡이 표지 없음 · Alt+↑↓)로 그렸다.</p>
+<p><b>예시</b> — 교재 이름 · 대사 · 쪽 번호는 지어낸 값이다. 단원 «2. 부등식»과 소단원 이름은 중2 1학기 실제 차례다.</p>
+
+<!-- ───────── 지금 화면 ───────── -->
+<section class="option" id="now">
+  <header><h2>지금 화면</h2><span class="one">스크린샷을 코드에서 되그린 것 — 빨간 번호가 아래 원인 표의 번호다</span></header>
+  <p class="how">들어오는 길: 교재 제작 목록 → 교재 열기(또는 교재 만들기 3단계 끝) → <b>완성 보기</b>(교재 전체 지면 띠 · PDF 만들기) → «세부 편집». 코드는 <code>src/components/textbook/TextbookStudioView.tsx</code> 2406~3600행(완성 보기가 아닐 때의 분기)과 <code>parts.tsx</code> 의 <code>Outline</code> · <code>SectionEditor</code> · <code>PreviewPane</code> · <code>ConfigPanel</code>. 2026-10-03 교재 편집기(P2-C)로 시작해 38번의 커밋 동안 칸이 덧붙었고, 12-09 새 흐름(목록 → 세 단계 → 완성 보기, Wire A · Hi-fi H1)은 이 화면을 «출구»로만 이었다.</p>
+  <div class="scene now"><div id="nowScene"></div></div>
+</section>
+
+<div class="notes2">
+  <div class="card">
+    <h2>무엇이 이상한가 — 원인</h2>
+    <table class="plain">
+      <thead><tr><th style="width:26px"></th><th>보이는 것</th><th>원인(코드)</th></tr></thead>
+      <tbody>
+        <tr><td><span class="mk">1</span></td><td>«완성 교재 보기»가 화면 폭 전체의 가장 큰 단추</td><td>세로 flex 칸(<code>.stack</code>, 늘이기 기본) 안의 단추라 폭이 늘어난다 — <code>TextbookStudioView.tsx:2407</code></td></tr>
+        <tr><td><span class="mk">2</span></td><td>«원고 · 검수 · 발행 · 배정 · 영상 · 내보내기»가 탭이 아니라 단추 줄</td><td>눌림 표시 단추(<code>aria-pressed</code>)를 늘어놓았다. «내보내기»는 화면이 아니라 JSON 교환 파일 내려받기 동작인데 같은 줄에 섞였다. «발행»은 완성 보기의 «PDF 만들기»와 같은 일 — <code>:2470~2588</code></td></tr>
+        <tr><td><span class="mk">3</span></td><td>목차 줄마다 «위로 · 아래로»가 위에 붙은 단추 벽</td><td>220px 열에서 줄(<code>.row</code> 는 줄바꿈 허용)의 이름 단추가 <code>width:100%</code> 라 «위로 · 아래로»가 다음 줄로 밀린다 → 다음 구획 이름 바로 위에 붙어 보인다. 단원 줄도 같다 — <code>parts.tsx:76~143</code>, <code>textbook.module.css .row · .sectionButton · .workspace</code>. 끌어 옮기기 공용 부품(<code>useReorder</code>)을 안 쓴다</td></tr>
+        <tr><td><span class="mk">4</span></td><td>«부등식»이 여러 줄 반복</td><td><b>데이터 중복이 아니다.</b> 서로 다른 구획 셋 이상이 같은 이름이다 — ① 단원 도입 제목이 «부등식»(<code>unit-openings.json</code> 중2 «2. 부등식»의 title) ② 첫 소단원 이름도 «부등식» ③ 소단원 원고가 낱개 48을 넘으면 활동 경계로 나누면서 제목을 그대로 물려준다(<code>lessonSections.ts:40 splitLargeAutomaticLesson</code>). 완성 보기는 <code>simpleSectionLabels</code>(목차 참조를 읽어 «부등식 · 개념 대화 (1/2)»)로 갈라 부르는데, 세부 편집 목차는 <code>section.title</code> 을 그대로 쓴다 — <code>parts.tsx:117</code></td></tr>
+        <tr><td><span class="mk">5</span></td><td>줄마다 «저장됨»</td><td>상태를 늘 찍는다(<code>sectionStatusLabel</code>). 거의 전부 «저장됨»이라 정보가 없고 «저장 전 · 검수 필요»가 묻힌다</td></tr>
+        <tr><td><span class="mk">6</span></td><td>왼쪽 좁은 열에 목차 + 새 구획(5칸) + 새 단원(2칸) + 교재 설정(6칸)이 늘 펼쳐짐</td><td>구획 키 · 지면 틀 직접 입력 · 단원 키 · 권 코드 같은 내부 값이 원장님 화면에 나온다 — <code>TextbookStudioView.tsx:2627~2900</code></td></tr>
+        <tr><td><span class="mk">7</span></td><td>가운데 열이 한 구획의 모든 도구를 세로로 쌓음</td><td>제목 · 시작 면 → 블록마다 «위로 · 아래로» → 정답 메모 → 개념 백지(은행 검색 + 항목 ID 손 입력) → 개념 원고 → 개념 연결 → 강의 → 문항 가져오기 → 글/회상/대화 추가 · 구획 삭제 → 맨 아래 «이 구획 저장». 저장 단추가 화면 밖이다. 옆에 늘 «기록 없음» 고정 글(<code>parts.tsx:936</code>)</td></tr>
+        <tr><td><span class="mk">8</span></td><td>미리보기가 «맞춤 · 넓게» · «이전 쪽 · 다음 쪽» 단추</td><td>절대 규칙 11 — 여러 쪽 보기는 공용 지면 띠(<code>PaperStrip</code>)로. 완성 보기는 이미 띠를 쓴다(<code>bookPreview.tsx</code>) — 같은 교재를 두 방식으로 보여 준다</td></tr>
+        <tr><td><span class="mk">9</span></td><td>머리에 «교재 제작»만, 지금 고치는 교재 이름이 없다</td><td>완성 보기에는 교재 제목(h2)이 있는데 세부 편집 분기에는 없다</td></tr>
+        <tr><td><span class="mk">10</span></td><td>모든 조작이 같은 흰 단추 · 판 구분 없음</td><td>색은 <code>--learn-*</code> 를 쓰지만 단추 한 종류(<code>.button</code>)뿐이고, 판(<code>.panel</code>)은 미리보기 · 설정에만 있어 위계가 없다. 주 단추는 «이 구획 저장» 하나인데 맨 아래</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h2>다섯 안 모두에 들어가는 것</h2>
+    <table class="plain">
+      <thead><tr><th>고칠 점</th><th>다섯 안 공통</th></tr></thead>
+      <tbody>
+        <tr><td>머리</td><td>«교재 제작 › 교재 이름» + 상태(초안) · 오른쪽 «완성 보기» · «PDF 만들기». 폭 전체 단추 없음</td></tr>
+        <tr><td>같은 이름</td><td>완성 보기와 같은 구별 이름 — 굵게 소단원 이름, 아래 줄에 활동(«개념 대화» · «유형 연습»)</td></tr>
+        <tr><td>상태</td><td>예외만 — «저장 전» 점 · «검수 필요». «저장됨»은 안 찍는다</td></tr>
+        <tr><td>순서</td><td>줄 · 카드째 끈다(손잡이 표지 없음, 놓을 자리는 강조색 막대 · 끄는 것은 흐리게, 키보드 Alt+↑↓). «위로 · 아래로» 단추 없음</td></tr>
+        <tr><td>저장</td><td>구획 원고 위에 저장 줄 하나 — «저장 전 수정 n곳 · 되돌리기 · 이 구획 저장». «기록 없음» 고정 글 없앰</td></tr>
+        <tr><td>블록</td><td>블록은 접힌 카드(종류 칩 + 한 줄 요약 + «고치기»). 연 카드 하나만 입력 칸</td></tr>
+        <tr><td>내부 값</td><td>구획 키 · 단원 키 · 권 코드 · 지면 틀 직접 입력 · 항목 ID 는 «교재 설정» 창의 «고급»으로 접는다</td></tr>
+        <tr><td>개념 백지 · 문항</td><td>화면에는 «빈칸 8개 · 고르기» 한 줄 — 은행 검색과 항목 고르기는 고르기 창 안</td></tr>
+        <tr><td>미리보기</td><td>공용 지면 띠 — 넘겨 보고 쪽을 누르면 크게. «맞춤 · 넓게 · 이전 쪽 · 다음 쪽» 단추 없음</td></tr>
+      </tbody>
+    </table>
+    <h3>안끼리 다르게 푼 것</h3>
+    <p class="muted">구획을 고르는 자리(왼쪽 차례 열 · 고르기 창 한 줄 · 교재 전체 지면 띠 · 카드 판 · 지면 위 직접) · 원고와 미리보기의 넓이 · 검수 · 배정 · 영상 · 설정을 어디에 두나.</p>
+    <h3>원인 4 — 형태와 무관한 고침(리드 확인 뒤)</h3>
+    <p class="muted">세부 편집 목차에 완성 보기의 <code>simpleSectionLabels</code> 를 그대로 넘기면 화면 짜임은 그대로 두고 «부등식» 반복만 풀린다. 구획 제목(지면 · 목차에 찍히는 값)은 안 바꾼다. 아직 고치지 않았다.</p>
+  </div>
+</div>
+
+<div id="options"></div>
+
+<section class="option" id="compare">
+  <header><h2>다섯 안 견주기</h2></header>
+  <div class="card" style="width:1360px">
+    <table class="plain cmp">
+      <thead><tr><th>안</th><th>구획 고르기</th><th>순서 바꾸기</th><th>원고 넓이</th><th>미리보기</th><th>검수 · 배정 · 영상 · 설정</th><th>품</th><th>걸리는 점</th></tr></thead>
+      <tbody>
+        <tr><td>A 세 칸 다듬기</td><td>왼쪽 차례 열(늘 보임)</td><td>차례 줄째 끌기</td><td>가운데 · 중간</td><td>오른쪽 좁은 띠</td><td>머리 밑줄 탭 + «교재 설정» 창</td><td><span class="tag ok">작음</span></td><td>세 칸이라 원고 · 지면이 둘 다 좁다</td></tr>
+        <tr><td>B 고르기 한 줄</td><td>«지금 고치는 구획» 한 줄 + 고르기 창</td><td>고르기 창 안에서 줄째 끌기</td><td>넓음</td><td>오른쪽 넓은 띠</td><td>머리 밑줄 탭 + «교재 설정» 창</td><td><span class="tag ok">작음</span></td><td>다른 구획으로 가려면 창을 한 번 연다</td></tr>
+        <tr><td>C 띠가 차례</td><td>위의 교재 전체 지면 띠에서 쪽 누르기</td><td>띠에서 구획 묶음째 끌기</td><td>넓음(아래)</td><td>위 띠 = 완성 보기와 같은 것</td><td>머리 «더 보기» 메뉴</td><td><span class="tag warn">중간</span></td><td>띠가 한 줄 높이를 늘 차지한다 · 모든 구획을 조판해야 띠가 찬다</td></tr>
+        <tr><td>D 일마다 탭</td><td>«구성과 순서» 탭의 카드 판 / «내용 고치기» 탭의 고르기 한 줄</td><td>카드째 끌기(교재 만들기 2단계와 같은 판)</td><td>넓음</td><td>«내용 고치기» 탭 오른쪽 띠</td><td>탭 하나씩</td><td><span class="tag warn">중간</span></td><td>탭이 일곱 — 오가는 일이 탭 넘기기가 된다</td></tr>
+        <tr><td>E 지면 위 고치기</td><td>왼쪽 좁은 차례</td><td>차례 줄째 끌기</td><td>오른쪽 판(그 칸만)</td><td>가운데 큰 지면 = 편집 면</td><td>머리 밑줄 탭</td><td><span class="tag bad">큼</span></td><td>지면의 글덩이 ↔ 원고 블록 자리 짝짓기가 새로 필요(측정 지면에 블록 표지)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="option" id="questions">
+  <header><h2>여쭐 것</h2></header>
+  <div class="card" style="width:1360px">
+    <ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">
+      <li><b>짜임</b> — A ~ E 가운데 어느 안으로 Hi-fi 를 그릴까요? 섞을 것이 있으면 말씀해 주세요(예: B 의 고르기 한 줄 + C 의 띠).</li>
+      <li><b>이 화면에 남길 일</b> — 지금 세부 편집에 있는 «검수 · 발행 · 배정 · 영상 · 다시 출제 · 내보내기(JSON 교환 파일) · 새 단원 만들기 · 교재 설정» 가운데 원장님이 실제로 여기서 쓰시는 것은 무엇인가요? 안 쓰시는 것은 «더 보기»로 접거나 목록 화면으로 옮깁니다.</li>
+      <li><b>PDF 만들기</b> — 세부 편집 머리에도 «PDF 만들기»를 둘까요, «완성 보기»로 돌아가서만 만들까요? (시안은 머리에 둘 다 그렸다)</li>
+      <li><b>같은 이름</b> — 화면 이름만 «부등식 · 개념 대화»로 가르는 고침(형태 무관, 원인 4)을 시안 선택과 상관없이 먼저 넣어도 될까요? 지면 · 목차에 찍히는 구획 제목은 안 바꿉니다.</li>
+      <li><b>«기록 없음»</b> — 저장 단추 옆에 늘 찍히는 고정 글(<code>parts.tsx:936</code>)을 지금 걷어도 될까요?</li>
+    </ol>
+  </div>
+</section>
+</div>
+
+<script>
+/* ───── 공통 부품 ───── */
+const SIDE = `<nav class="side"><div class="brand">오늘의 수학 <small>바꾸기</small></div>
+<div class="m">오늘의 작업</div><div class="m">시험지 만들기</div><div class="m">문제 추출</div><div class="m">기출분석</div><div class="m">내 시험지</div>
+<hr><div class="m">연산대장</div><div class="m on">교재 제작</div><div class="m">수업 · 학생 관리</div><div class="m">오늘의 개념</div><div class="m">개념 백지</div><div class="m">오늘의 기억 · SRS</div></nav>`;
+const EX = `<span class="example">예시 자료 · 지어낸 이름</span>`;
+const app = (inner, cls="") => `<div class="app ${cls}">${SIDE}<div class="main">${inner}</div>${EX}</div>`;
+const scene = (cap, inner, cls="") => `<div class="scene"><p class="cap">${cap}</p>${app(inner, cls)}</div>`;
+
+const BOOK = "중2 1학기 부등식 개념 교재";
+const head = (extra="") => `<div class="ph"><div><div class="crumb"><a>교재 제작</a> › 세부 편집</div><div style="display:flex;align-items:center;gap:10px"><h1>${BOOK}</h1><span class="badge">초안</span></div></div><div class="end">${extra}<span class="btn">완성 보기</span><span class="btn pri">PDF 만들기</span></div></div>`;
+
+/* 차례 자료 — [이름, 활동, 표지] · cur 지금 · dirty 저장 전 */
+const TOC = [
+  ["교재 사용 안내", [["목차",""],["학습 안내",""]]],
+  ["2. 부등식", [
+    ["부등식","단원 도입"],
+    ["부등식","개념 대화 (1/2)"],
+    ["부등식","개념 대화 (2/2)"],
+    ["부등식","개념 이해"],
+    ["부등식","유형 연습"],
+    ["일차부등식의 풀이","개념 대화 · 개념 이해 · 유형 연습","cur dirty"],
+    ["일차부등식의 응용","개념 대화 · 개념 이해 · 유형 연습"],
+    ["일차부등식의 활용(수, 평균, 정가)","개념 이해 · 유형 연습"],
+    ["일차부등식의 활용(개수, 예금액, 유리한 방법)","개념 이해 · 유형 연습"],
+    ["일차부등식의 활용(속력, 도형, 기타)","개념 이해 · 유형 연습"],
+    ["일차부등식의 활용(농도)","개념 이해 · 유형 연습"],
+    ["쉬어가기","나무의 나이테"],
+  ]],
+  ["책 뒤", [["개념 색인",""]]],
+];
+function toc(opt={}){
+  let out = "";
+  for (const [u, secs] of TOC){
+    out += `<div class="uh">${u}</div>`;
+    secs.forEach(([n,a,f="",],i)=>{
+      if (opt.limit && u==="2. 부등식" && i>=opt.limit){ if(i===opt.limit) out += `<div class="more">소단원 ${secs.length-opt.limit}개 더</div>`; return; }
+      if (opt.drag && u==="2. 부등식" && i===2) out += `<div class="drop"></div>`;
+      const cls = [f.includes("cur")?"cur":"", opt.drag && u==="2. 부등식" && i===4 ? "drag":""].join(" ");
+      out += `<div class="sec ${cls}"><b>${n}</b>${a?`<i>${a}</i>`:""}${f.includes("dirty")?`<span class="dirty"></span>`:""}</div>`;
+    });
+  }
+  return `<div class="toc">${out}</div>`;
+}
+
+/* 구획 원고 — 블록 카드 */
+const TURNS = [
+  ["한결 선생님","","x에 대한 부등식 2x − 3 &lt; 5 를 풀어 볼까? 방정식을 풀 때처럼 해 보자."],
+  ["서아","s2","−3 을 우변으로 이항하면 2x &lt; 8 이 돼요."],
+  ["지호","s3","그다음 양변을 2로 나누면 x &lt; 4 네요. 부등호 방향은 그대로예요?", true],
+];
+const turnsHtml = (n=3)=>TURNS.slice(0,n).map(([w,c,t,e])=>`<div class="turn"><span class="who ${c}">${w}</span><div class="say ${e?"edit":""}">${t}</div></div>`).join("");
+const savebar = (title="일차부등식의 풀이") => `<div class="savebar"><b>${title}</b><span class="dirty">저장 전 수정 1곳</span><div class="end"><span class="btn sm quiet">되돌리기</span><span class="btn sm pri">이 구획 저장</span></div></div>`;
+const sechead = `<div class="sechead"><div><div class="lbl">구획 제목</div><div class="input">일차부등식의 풀이</div></div><div><div class="lbl">시작 면</div><div class="seg"><span class="on">앞 구획에 이어서</span><span>새 펼침면(짝수 왼쪽)</span></div></div></div>`;
+function blocks(opt={}){
+  const open = opt.open ?? true;
+  const dlg = `<div class="blk ${open?"open":""}"><div class="bh"><span class="chip">개념 대화</span><span class="t">대사 6줄</span><span class="s">한결 선생님 · 서아 · 지호</span><div class="end">${open?`<span class="btn sm quiet">접기</span>`:`<span class="btn sm">고치기</span>`}</div></div>${open?`<div class="bb">${turnsHtml(opt.turns??3)}<div class="addrow"><span class="btn sm quiet">대사 3줄 더 보기</span><span class="btn sm ghost">+ 대사</span></div></div>`:""}</div>`;
+  const con = `<div class="blk ${opt.drag?"drag":""}"><div class="bh"><span class="chip c2">개념 이해</span><span class="t">일차부등식의 풀이 순서</span><span class="s">① x 가 있는 항은 좌변, 상수항은 우변으로 이항 …</span><div class="end"><span class="btn sm">고치기</span></div></div></div>`;
+  const cloze = `<div class="blk"><div class="bh"><span class="chip c3">핵심어 빈칸</span><span class="t">빈칸 8개</span><span class="s">개념 백지 은행 · 중2 일차부등식</span><div class="end"><span class="btn sm">고르기</span></div></div></div>`;
+  const prac = `<div class="blk"><div class="bh"><span class="chip c4">유형 연습</span><span class="t">문항 6개</span><span class="s">표준 · 서술형 1</span><div class="end"><span class="btn sm">문항 바꾸기</span></div></div></div>`;
+  const order = opt.drag ? [dlg, `<div class="dropbar"></div>`, con, cloze, prac] : [dlg, con, cloze, prac];
+  if (opt.only) return dlg;
+  return `<div style="display:flex;flex-direction:column;gap:8px">${order.join("")}</div>`;
+}
+const addBlock = `<div class="addrow"><span class="btn sm">+ 블록 추가</span><span class="muted small">글 · 대화 · 개념 회상 · 그림</span></div>`;
+const extras = `<div class="fold"><div class="fh">이 구획의 자료</div>
+<div class="line1"><span class="k">교사 메모</span><b class="muted" style="font-weight:500">PDF에 인쇄되지 않습니다 · 비어 있음</b><div class="end"><span class="btn sm quiet">쓰기</span></div></div>
+<div class="line1"><span class="k">개념 강의</span><b>일차부등식의 풀이 · 4분 12초</b><div class="end"><span class="btn sm">바꾸기</span></div></div>
+<div class="line1"><span class="k">구획 삭제</span><b class="muted" style="font-weight:500">구획과 문항 배치가 함께 지워집니다</b><div class="end"><span class="btn sm danger">삭제</span></div></div></div>`;
+
+/* 지면 띠 */
+const P = {
+  dlg:`<i class="h"></i><i class="u1"></i><i class="u2"></i><i class="u1"></i><i class="u2"></i><i class="u1"></i><i></i>`,
+  con:`<i class="h"></i><i></i><i class="s"></i><i class="b"></i><i></i><i class="s"></i><i class="bd"></i>`,
+  prob:`<i class="h"></i><i></i><i class="q"></i><i class="s"></i><i class="q"></i><i></i><i class="q"></i>`,
+  intro:`<i class="h"></i><i class="bd"></i><i></i><i class="s"></i><i class="b"></i><i></i>`,
+  toc:`<i class="h"></i><i></i><i></i><i class="s"></i><i></i><i></i><i class="s"></i><i></i>`,
+  cover:``,
+};
+const pg = (k,n,cls="") => `<div class="pg ${cls}"><div class="pp ${k==="cover"?"cover":""}">${P[k]}</div><div class="pn">${n}</div></div>`;
+function sectionStrip(){
+  return `<div class="strip">${pg("dlg","12쪽","cur")}${pg("dlg","13쪽","cur")}${pg("con","14쪽")}${pg("prob","15쪽")}${pg("prob","16쪽")}</div>`;
+}
+const modes = `<div class="seg"><span class="on">학생용</span><span>교사용</span><span>정답과 해설</span></div>`;
+
+/* ═════════ 지금 화면(되그림) ═════════ */
+function nowScene(){
+  const B = (t)=>`<span class="btn">${t}</span>`;
+  const updown = `<div style="display:flex;gap:6px">${B("위로")}${B("아래로")}</div>`;
+  const rowS = (n,st="저장됨",cur)=>`<div style="padding:4px 8px;border-radius:8px;${cur?"background:var(--soft);border:1px solid var(--accent)":""}">${n}<div class="muted small">${st}</div></div>${updown}`;
+  const left = `<div class="wrapcol" style="width:220px;flex:none;position:relative">
+    <b style="padding:6px 8px">교재 사용 안내</b>${updown}
+    ${rowS("목차")}${rowS("학습 안내")}
+    <b style="padding:6px 8px">2. 부등식</b>${updown}
+    ${rowS("부등식","저장됨",true)}${rowS("부등식")}${rowS("부등식")}
+    <div style="padding:4px 8px">부등식<div class="muted small">저장됨</div></div>
+  </div>`;
+  const F = (l,v)=>`<div class="fld"><span>${l}</span><div>${v}</div></div>`;
+  const mid = `<div class="wrapcol" style="flex:1;min-width:0">
+    ${F("구획 제목","부등식")}${F("시작 면","이어짐 ▾")}
+    <div style="display:flex;align-items:center;gap:8px"><span>단원 도입 · 부등식</span>${B("내용 수정")}</div>
+    <p style="margin:0"><span class="muted">질문 </span>온도가 '영하 3도보다 높다'를 식으로 쓸 수 있을까?</p>
+    <p style="margin:0"><span class="muted">설명 </span>두 수나 식의 크기를 부등호로 나타낸 식 …</p>
+    <p style="margin:0"><span class="muted">핵심 문구 </span>크기 비교를 식으로</p>
+    <p style="margin:0">학습 목표 7 · 학습 순서 7 · 출발점 2</p>
+    ${updown}
+    ${F("구획 정답 메모","")}
+    <p class="muted small" style="margin:0">PDF에 인쇄되지 않습니다. 교사 원고와 교환 파일에만 저장하고 …</p>
+    <b>개념 백지</b>
+    <div style="display:flex;gap:8px;align-items:flex-end">${F("은행 검색","")}${B("검색")}</div>
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">${F("소단원","")}${F("항목 ID","")}${F("종류","▾")}${F("형식","▾")}${F("난이도","▾")}</div>
+    <div>${B("항목 추가")}</div>
+  </div>`;
+  const right = `<div class="pane" style="width:380px;flex:none;gap:8px"><h2>미리보기</h2>
+    <div style="display:flex;gap:6px">${B("학생용")}${B("교사용")}${B("정답과 해설")}</div>
+    <div style="display:flex;gap:6px">${B("맞춤")}${B("넓게")}</div>
+    <div style="display:flex;gap:6px;align-items:center">${B("이전 쪽")}<span class="small">부등식 · 3 · 4쪽</span>${B("다음 쪽")}</div>
+    <div style="display:flex;gap:6px">${pg("intro","")}${pg("con","")}</div></div>`;
+  const mk = (n,top,left)=>`<span class="mk mkpos" style="top:${top}px;left:${left}px">${n}</span>`;
+  const inner = `
+    <div style="display:flex;align-items:center;gap:12px"><h1 style="margin:0;font-size:22px">교재 제작</h1>${B("목록")}</div>
+    <span class="btn" style="width:100%">완성 교재 보기</span>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${["원고","검수","발행","배정","영상","내보내기"].map((t,i)=>`<span class="btn" style="${i===0?"background:var(--soft);border-color:var(--accent);color:var(--accent)":""}">${t}</span>`).join("")}</div>
+    <div style="display:flex;gap:12px;align-items:flex-start;min-height:0;flex:1;overflow:hidden">${left}${mid}${right}</div>
+    ${mk(1,62,14)}${mk(2,126,640)}${mk(3,222,160)}${mk(4,560,120)}${mk(5,282,72)}${mk(9,14,108)}${mk(7,430,560)}${mk(8,326,1110)}${mk(10,312,446)}
+    <span class="mkpos small" style="bottom:30px;left:24px;color:var(--muted);background:#fff;border:1px solid var(--track);border-radius:6px;padding:2px 8px">왼쪽 열 아래로 «새 구획 제목 · 넣을 단원 · 지면 틀 · 구획 키 · 구획 추가 · 새 단원 키 · 새 단원 제목 · 단원 추가 · 설정(제목 · 권 코드 · 목표 쪽수 · 영상 · 학생 글 해설 · 첫 인쇄 쪽)»이 이어진다 <span class="mk" style="display:inline-flex;vertical-align:middle">6</span></span>`;
+  return app(inner);
+}
+document.getElementById("nowScene").innerHTML = nowScene();
+
+/* ═════════ 안 ═════════ */
+const OPTIONS = [];
+
+/* A — 세 칸 다듬기 */
+OPTIONS.push({
+  id:"A", name:"A안 · 세 칸 다듬기",
+  one:"지금 짜임(차례 | 원고 | 미리보기)을 두고 단추 벽 · 내부 칸만 걷는다 — 가장 적게 바뀐다",
+  how:`<b>왼쪽 차례</b>는 구별 이름 두 줄(소단원 · 활동) · 예외 상태만 · 줄째 끌기. 새 구획 · 새 단원 · 교재 설정은 차례 아래 단추 둘(«구획 추가» · «교재 설정» — 각각 창). <b>가운데</b>는 위에 저장 줄, 그 밑에 구획 제목 · 시작 면, 블록 카드(하나만 펼침), 아래 «이 구획의 자료» 접힌 줄. <b>오른쪽</b>은 이 구획의 지면 띠. 머리 밑줄 탭 «원고 · 검수 · 배정 · 영상», 끝에 «내보내기».`,
+  scenes:[
+    ["① 원고 탭 — «일차부등식의 풀이»를 고치는 중 · 차례에서 «부등식 · 유형 연습»을 끌어 옮기는 순간", ()=>`
+      ${head()}
+      <div class="utabs"><span class="on">원고</span><span>검수<em>3</em></span><span>배정</span><span>영상</span><div class="end"><span class="btn sm quiet">내보내기</span></div></div>
+      <div style="display:grid;grid-template-columns:250px minmax(0,1fr) 330px;gap:12px;flex:1;min-height:0">
+        <div class="pane" style="padding:10px 8px;gap:6px"><div class="tocscroll">${toc({drag:true})}</div><div class="toc-foot"><span class="btn sm">+ 구획 추가</span><span class="btn sm quiet">교재 설정</span><span class="muted small">줄을 끌어 순서를 바꿉니다 · Alt+↑↓</span></div></div>
+        <div class="pane">${savebar()}${sechead}${blocks()}${addBlock}${extras}</div>
+        <div class="pane"><h2>미리보기</h2>${modes}<div class="where"><span class="muted">지금</span><b>2. 부등식 › 일차부등식의 풀이 · 12~16쪽</b></div>
+          <div class="strip" style="flex-wrap:wrap;justify-content:center;gap:12px">${pg("dlg","12쪽","cur")}${pg("dlg","13쪽","cur")}${pg("con","14쪽")}${pg("prob","15쪽")}${pg("prob","16쪽")}${pg("prob","17쪽")}</div>
+          <p class="hint">쪽을 누르면 크게 봅니다. 저장 전 수정도 바로 그립니다.</p></div>
+      </div>`],
+  ]});
+
+/* B — 고르기 한 줄 */
+OPTIONS.push({
+  id:"B", name:"B안 · 고르기 한 줄",
+  one:"왼쪽 차례 열을 없애고 «지금 고치는 구획» 한 줄 + 고르기 창 — 원고와 지면이 넓어진다",
+  how:`절대 규칙 11 그대로 — 화면에는 지금 고른 구획 한 줄과 «구획 고르기» 단추 하나. <b>고르기 창</b> 안에서 구획을 고르고, 줄째 끌어 순서를 바꾸고, 구획을 더한다. 화면은 <b>원고(왼쪽 넓게) | 지면 띠(오른쪽 넓게)</b> 두 칸. 지면 띠의 쪽을 누르면 크게 본다(공용 띠).`,
+  scenes:[
+    ["① 원고 탭 — 두 칸", ()=>`
+      ${head()}
+      <div class="utabs"><span class="on">원고</span><span>검수<em>3</em></span><span>배정</span><span>영상</span><div class="end"><span class="btn sm quiet">교재 설정</span><span class="btn sm quiet">내보내기</span></div></div>
+      <div class="line1" style="min-height:56px;padding-left:16px"><span class="k">고치는 구획</span><b style="font-size:15px">2. 부등식 › 일차부등식의 풀이</b><span class="muted small">개념 대화 · 개념 이해 · 유형 연습 · 19구획 가운데 9번째</span><span class="dirty">저장 전</span><div class="end"><span class="btn">구획 고르기</span></div></div>
+      <div style="display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;flex:1;min-height:0">
+        <div class="pane">${savebar()}${sechead}${blocks()}${addBlock}${extras}</div>
+        <div class="pane"><h2>미리보기<span class="end">${modes}</span></h2>
+          <div class="where"><span class="muted">지금</span><b>2. 부등식 › 일차부등식의 풀이 · 12~16쪽</b></div>
+          <div class="bigstrip">
+            <div class="paper cur"><div class="rh"><span>2. 부등식</span><span>일차부등식의 풀이</span></div><div class="ttl" style="font-size:13px">일차부등식의 풀이</div><div class="bub">x에 대한 부등식 2x − 3 &lt; 5 를 풀어 볼까? 방정식을 풀 때처럼 해 보자.</div><div class="bub r">−3 을 우변으로 이항하면 2x &lt; 8 이 돼요.</div><div class="bub" style="background:#e5f3e0">그다음 양변을 2로 나누면 x &lt; 4 네요. 부등호 방향은 그대로예요?</div><div class="bub">맞아. 양수로 나눌 때는 그대로야.</div><div class="pno">12</div></div>
+            <div class="paper cur"><div class="rh"><span>일차부등식의 풀이</span><span>2. 부등식</span></div><div class="bub r">음수로 나누면요?</div><div class="bub">그때는 부등호 방향이 바뀐단다.</div><div class="box" style="margin-top:8px"><b>일차부등식의 풀이 순서</b><br>① x 가 있는 항은 좌변, 상수항은 우변으로 이항한다.<br>② ax &lt; b 꼴로 정리한다.<br>③ 양변을 x 의 계수로 나눈다.</div><div class="pno">13</div></div>
+            <div class="paper"><div class="rh"><span>2. 부등식</span><span>일차부등식의 풀이</span></div><div class="q"><b>핵심어</b> 음수로 나누면 <span class="blank"></span> 의 방향이 바뀐다.</div><div class="q"><b>01</b> 다음 일차부등식을 풀어라.</div><div class="pno">14</div></div>
+          </div>
+          <p class="hint">옆으로 넘겨 보고, 쪽을 누르면 크게 볼 수 있습니다. · 이 구획 5쪽 · 저장 전 수정도 바로 그립니다.</p>
+        </div>
+      </div>`],
+    ["② «구획 고르기» 창 — 고르기 · 줄째 끌어 순서 바꾸기 · 구획 추가가 한 창에", ()=>`
+      ${head()}
+      <div class="utabs"><span class="on">원고</span><span>검수<em>3</em></span><span>배정</span><span>영상</span></div>
+      <div class="line1" style="min-height:56px;padding-left:16px"><span class="k">고치는 구획</span><b style="font-size:15px">2. 부등식 › 일차부등식의 풀이</b><div class="end"><span class="btn">구획 고르기</span></div></div>
+      <div class="scrim"><div class="dlg" style="height:620px"><div class="dh"><h3>구획 고르기</h3><span class="muted small">19구획 · 64쪽</span><div class="end"><span class="btn sm pri">닫기</span></div></div>
+        <div class="db" style="flex:1;min-height:0"><div class="tocscroll">${toc({drag:true})}</div></div>
+        <div class="df"><span class="btn sm">+ 구획 추가</span><span class="btn sm quiet">+ 단원 추가</span><span class="muted small" style="margin-left:auto">줄을 누르면 엽니다 · 끌면 순서가 바뀝니다(Alt+↑↓)</span></div></div></div>`, "mid"],
+  ]});
+
+/* C — 띠가 차례 */
+const grp = (label, act, pages, cls="") => `<div class="grp ${cls}"><div class="gp">${pages.map(([k,n])=>pg(k,n)).join("")}</div><div class="gl">${label}${act?` <i>· ${act}</i>`:""}</div></div>`;
+OPTIONS.push({
+  id:"C", name:"C안 · 띠가 차례",
+  one:"완성 보기의 교재 전체 지면 띠를 위에 그대로 두고, 쪽을 누르면 아래에서 그 구획을 고친다 — 순서는 띠에서 끈다",
+  how:`위 <b>지면 띠</b>는 완성 보기의 것과 같은 띠(구획마다 묶음 · 단원 금). 구획 묶음을 누르면 아래 <b>원고</b>에 열리고, 묶음째 끌면 순서가 바뀐다(교재 만들기 2단계 E안 «구성 미리보기 그 자체에서 바로 끌기»와 같은 생각). 아래는 <b>원고 | 이 구획의 자료</b>. 검수 · 배정 · 영상 · 설정 · 내보내기는 머리 «더 보기» 메뉴.`,
+  scenes:[
+    ["① 띠에서 «일차부등식의 풀이»를 고른 상태 · «부등식 · 유형 연습» 묶음을 끄는 순간", ()=>`
+      ${head(`<span class="btn quiet">더 보기 ▾</span>`)}
+      <div class="pane" style="padding:12px 14px;gap:8px"><h2>교재 지면 <span class="muted small" style="font-weight:500">구획 19 · 64쪽</span><span class="end">${modes}</span></h2>
+        <div class="strip" style="gap:10px;padding:10px">
+          <div class="chap">2. 부등식</div>
+          ${grp("부등식","개념 이해",[["con","8"]])}
+          <div class="sbar"></div>
+          ${grp("부등식","개념 대화 (2/2)",[["dlg","9"],["dlg","10"]])}
+          ${grp("부등식","유형 연습",[["prob","11"]],"drag")}
+          ${grp("일차부등식의 풀이","",[["dlg","12"],["dlg","13"],["con","14"],["prob","15"]],"cur")}
+          ${grp("일차부등식의 응용","",[["dlg","17"],["con","18"]])}
+        </div>
+        <p class="hint">구획 묶음을 누르면 아래에서 고칩니다. 묶음째 끌면 순서가 바뀝니다. 쪽을 두 번 누르면 크게 봅니다.</p></div>
+      <div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;flex:1;min-height:0">
+        <div class="pane">${savebar()}<div><div class="lbl">구획 제목</div><div class="input">일차부등식의 풀이</div></div>${blocks({turns:2})}</div>
+        <div class="pane"><h2>이 구획</h2>
+          <div><div class="lbl">시작 면</div><div class="seg"><span class="on">앞 구획에 이어서</span><span>새 펼침면(짝수 왼쪽)</span></div></div>
+          <div class="line1"><span class="k">개념 강의</span><b>일차부등식의 풀이 · 4분 12초</b><div class="end"><span class="btn sm">바꾸기</span></div></div>
+          <div class="line1"><span class="k">교사 메모</span><b class="muted" style="font-weight:500">비어 있음</b><div class="end"><span class="btn sm quiet">쓰기</span></div></div>
+          ${addBlock}
+          <div class="line1"><span class="k">구획 삭제</span><b class="muted" style="font-weight:500">문항 배치도 함께</b><div class="end"><span class="btn sm danger">삭제</span></div></div>
+        </div>
+      </div>`],
+  ]});
+
+/* D — 일마다 탭 */
+const BC = (nm, act, kind, pages, cls="") => `<div class="bc ${cls}"><div class="mini">${Array.from({length:Math.min(pages,2)},(_,i)=>`<div class="pp">${{dlg:`<i class="h"></i><i class="u1"></i><i class="u2"></i><i class="u1"></i><i></i>`,con:`<i class="h"></i><i></i><i class="b"></i><i></i><i class="s"></i>`,prob:`<i class="h"></i><i></i><i></i><i class="s"></i><i></i><i></i>`}[kind]}</div>`).join("")}</div><div class="nm">${nm}${act?`<i>${act}</i>`:""}</div><div class="pgc">${pages}쪽</div></div>`;
+OPTIONS.push({
+  id:"D", name:"D안 · 일마다 탭",
+  one:"탭 하나에 일 하나 — «구성과 순서»는 교재 만들기 2단계의 카드 판을 다시 쓰고, «내용 고치기»는 고르기 한 줄 + 두 칸",
+  how:`머리 밑줄 탭 <b>«구성과 순서 · 내용 고치기 · 검수 · 배정 · 영상 · 설정»</b>. «구성과 순서»는 구획을 카드로 늘어놓은 판(단원 금 · 카드째 끌기 · 누르면 오른쪽에 그 구획 요약 · «내용 고치기»로 바로 감 · «구획 추가» 카드). «내용 고치기»는 B안의 두 칸과 같다. 한 화면에 한 가지 일만 보인다.`,
+  scenes:[
+    ["① «구성과 순서» 탭 — 카드 판에서 «부등식 · 유형 연습» 카드를 끄는 순간", ()=>`
+      ${head()}
+      <div class="utabs"><span class="on">구성과 순서</span><span>내용 고치기</span><span>검수<em>3</em></span><span>배정</span><span>영상</span><span>설정</span></div>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;flex:1;min-height:0">
+        <div class="pane board">
+          <div class="bunit">교재 사용 안내</div>
+          <div class="brow" style="gap:8px">${BC("목차","","con",1,"fixed")}${BC("학습 안내","","con",2)}</div>
+          <div class="bunit">2. 부등식</div>
+          <div class="brow" style="gap:8px">${BC("부등식","단원 도입","con",2)}<div class="vbar"></div>${BC("부등식","개념 대화 (1/2)","dlg",2)}${BC("부등식","개념 대화 (2/2)","dlg",2)}${BC("부등식","개념 이해","con",1)}${BC("부등식","유형 연습","prob",2,"drag")}${BC("일차부등식의 풀이","개념 대화 · 개념 이해 · 유형 연습","dlg",5,"cur")}${BC("일차부등식의 응용","개념 대화 · 개념 이해 · 유형 연습","dlg",4)}${BC("일차부등식의 활용(수, 평균, 정가)","개념 이해 · 유형 연습","con",3)}${BC("일차부등식의 활용(개수, 예금액, 유리한 방법)","개념 이해 · 유형 연습","con",3)}${BC("일차부등식의 활용(속력, 도형, 기타)","개념 이해 · 유형 연습","con",3)}${BC("일차부등식의 활용(농도)","개념 이해 · 유형 연습","con",2)}${BC("쉬어가기","나무의 나이테","con",1)}<div class="bc add">+ 구획 추가</div></div>
+          <div class="bunit">책 뒤</div>
+          <div class="brow">${BC("개념 색인","","con",2)}</div>
+          <p class="hint" style="margin-top:auto">카드를 누르면 오른쪽에 요약이 나옵니다. 카드째 끌면 순서가 바뀝니다(Alt+←→). 목차는 앞에 고정입니다.</p>
+        </div>
+        <div class="pane"><h2>일차부등식의 풀이</h2>
+          <p class="muted small" style="margin:-6px 0 0">2. 부등식 · 12~16쪽 · 5쪽</p>
+          <div class="desk" style="padding:10px"><div class="paper" style="width:180px;height:255px;padding:12px;gap:4px"><div class="rh"><span>2. 부등식</span><span></span></div><div class="ttl" style="font-size:11px">일차부등식의 풀이</div><div class="bub" style="font-size:8px">2x − 3 &lt; 5 를 풀어 볼까?</div><div class="bub r" style="font-size:8px">이항하면 2x &lt; 8</div><div class="bub" style="font-size:8px;background:#e5f3e0">x &lt; 4 네요.</div><div class="pno">12</div></div></div>
+          <table class="plain"><tr><td class="muted">담긴 것</td><td>대사 6줄 · 개념 1 · 빈칸 8 · 문항 6</td></tr><tr><td class="muted">시작 면</td><td>앞 구획에 이어서</td></tr><tr><td class="muted">상태</td><td><span class="dirty">저장 전 수정 1곳</span></td></tr></table>
+          <span class="btn pri">내용 고치기</span><span class="btn sm danger" style="align-self:flex-start">구획 삭제</span>
+        </div>
+      </div>`],
+    ["② «내용 고치기» 탭 — 고르기 한 줄 + 원고 | 지면 띠", ()=>`
+      ${head()}
+      <div class="utabs"><span>구성과 순서</span><span class="on">내용 고치기</span><span>검수<em>3</em></span><span>배정</span><span>영상</span><span>설정</span></div>
+      <div class="line1" style="min-height:52px;padding-left:16px"><span class="k">고치는 구획</span><b>2. 부등식 › 일차부등식의 풀이</b><span class="dirty">저장 전</span><div class="end"><span class="btn sm">구획 고르기</span></div></div>
+      <div style="display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;flex:1;min-height:0">
+        <div class="pane">${savebar()}${blocks({turns:2})}</div>
+        <div class="pane"><h2>미리보기<span class="end">${modes}</span></h2>${sectionStrip()}<p class="hint">쪽을 누르면 크게 봅니다.</p></div>
+      </div>`, "short"],
+  ]});
+
+/* E — 지면 위 고치기 */
+OPTIONS.push({
+  id:"E", name:"E안 · 지면 위 고치기",
+  one:"가운데 큰 지면에서 글덩이를 누르면 오른쪽 판에 그 칸만 열린다 — 원고 양식 대신 종이를 보며 고친다",
+  how:`왼쪽 <b>좁은 차례</b>(구별 이름 · 줄째 끌기). 가운데 <b>펼침면 두 쪽</b>이 편집 면 — 대화 · 개념 상자 · 빈칸 · 문항 같은 글덩이에 마우스를 올리면 점선, 누르면 강조 테두리와 함께 오른쪽 <b>«고칠 칸»</b> 판에 그 블록의 입력만 나온다. 고치면 지면이 바로 다시 그려진다. 블록 순서는 지면의 글덩이를 끌어 바꾼다. 넘기기는 공용 띠의 크게 보기와 같은 꼴(아래 쪽 번호 띠).`,
+  scenes:[
+    ["① 12쪽의 대화를 눌러 오른쪽에서 고치는 중", ()=>`
+      ${head()}
+      <div class="utabs"><span class="on">원고</span><span>검수<em>3</em></span><span>배정</span><span>영상</span><div class="end"><span class="btn sm quiet">교재 설정</span><span class="btn sm quiet">내보내기</span></div></div>
+      <div style="display:grid;grid-template-columns:200px minmax(0,1fr) 330px;gap:12px;flex:1;min-height:0">
+        <div class="pane" style="padding:10px 8px;gap:6px"><div class="tocscroll">${toc({limit:7})}</div><div class="toc-foot"><span class="btn sm">+ 구획 추가</span></div></div>
+        <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
+          ${savebar()}
+          <div class="desk" style="flex:1;padding:14px 10px;gap:12px">
+            <div class="paper"><div class="rh"><span>2. 부등식</span><span>일차부등식의 풀이</span></div>
+              <div class="ttl">일차부등식의 풀이</div>
+              <div class="hot" style="display:flex;flex-direction:column;gap:6px;margin-top:22px"><span class="hot-tag">개념 대화 · 고치는 중</span>
+                <div class="bub">x에 대한 부등식 2x − 3 &lt; 5 를 풀어 볼까? 방정식을 풀 때처럼 해 보자.</div>
+                <div class="bub r">−3 을 우변으로 이항하면 2x &lt; 8 이 돼요.</div>
+                <div class="bub" style="background:#e5f3e0">그다음 양변을 2로 나누면 x &lt; 4 네요. 부등호 방향은 그대로예요?</div>
+                <div class="bub">맞아. 양수로 나눌 때는 그대로야.</div></div>
+              <div class="pno">12</div></div>
+            <div class="paper"><div class="rh"><span>일차부등식의 풀이</span><span>2. 부등식</span></div>
+              <div class="ghosthot" style="display:flex;flex-direction:column;gap:6px"><div class="bub r">음수로 나누면요?</div><div class="bub">그때는 부등호 방향이 바뀐단다.</div></div>
+              <div class="box" style="margin-top:10px"><b>일차부등식의 풀이 순서</b><br>① x 가 있는 항은 좌변, 상수항은 우변으로 이항한다.<br>② 양변을 정리하여 ax &lt; b 꼴로 만든다.<br>③ 양변을 x 의 계수로 나눈다. 음수로 나누면 부등호 방향이 바뀐다.</div>
+              <div class="q" style="margin-top:6px"><b>핵심어</b> 음수로 나누면 <span class="blank"></span> 의 방향이 바뀐다.</div>
+              <div class="pno">13</div></div>
+          </div>
+          <div class="strip" style="padding:8px;gap:8px;justify-content:center">${["11","12·13","14·15","16"].map((n,i)=>`<div class="pg ${i===1?"cur":""}" style="width:${i===1?84:44}px"><div class="pp" style="height:58px;padding:4px;gap:2px">${i===1?"<i class='h'></i><i class='u1'></i><i class='u2'></i><i class='u1'></i>":"<i class='h'></i><i></i><i></i>"}</div><div class="pn">${n}</div></div>`).join("")}</div>
+        </div>
+        <div class="pane"><h2>고칠 칸 <span class="chip">개념 대화</span><span class="end"><span class="btn sm quiet">닫기</span></span></h2>
+          ${turnsHtml(3)}
+          <div class="turn"><span class="who">한결 선생님</span><div class="say">맞아. 양수로 나눌 때는 그대로야.</div></div>
+          <div class="addrow"><span class="btn sm ghost">+ 대사</span><span class="muted small">대사 6줄 · 13쪽으로 이어짐</span></div>
+          <div class="fold"><div class="fh">이 구획</div>
+            <div><div class="lbl">시작 면</div><div class="seg"><span class="on">앞 구획에 이어서</span><span>새 펼침면</span></div></div>
+            <div class="line1"><span class="k">교사 메모</span><b class="muted" style="font-weight:500">비어 있음</b><div class="end"><span class="btn sm quiet">쓰기</span></div></div>
+            <div class="line1"><span class="k">블록</span><b>4개</b><div class="end"><span class="btn sm">+ 추가</span></div></div>
+          </div>
+        </div>
+      </div>`],
+  ]});
+
+/* 그리기 */
+document.getElementById("options").innerHTML = OPTIONS.map(o=>`
+<section class="option" id="opt-${o.id}">
+  <header><h2>${o.name}</h2><span class="one">${o.one}</span></header>
+  <p class="how">${o.how}</p>
+  ${o.scenes.map(([cap, fn, cls])=>scene(cap, fn(), cls||"")).join("")}
+</section>`).join("");
+</script>
+</body>
+</html>

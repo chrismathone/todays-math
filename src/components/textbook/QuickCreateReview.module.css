@@ -175,6 +175,8 @@
 .slot input[type="color"] {
   width: 36px;
   height: 28px;
+  /* 만들기 판의 글 칸 최소 높이(48)를 받지 않는다 — 의도는 36 × 28(검토 2026-12-10 F5) */
+  min-height: 0;
   padding: 0;
   border: 1px solid var(--learn-control);
   border-radius: 6px;
@@ -255,6 +257,12 @@
   color: var(--learn-danger);
   font-size: 14px;
   line-height: 1.6;
+}
+.castBody {
+  padding: 12px 20px 20px;
+}
+.castBody > p {
+  margin: 0;
 }
 .castGroup {
   margin: 12px 0 0;

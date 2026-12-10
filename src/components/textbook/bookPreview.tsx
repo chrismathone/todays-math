@@ -33,7 +33,8 @@ import styles from "./textbook.module.css";
  * 완성 보기의 미리보기 — 교재 전체를 한 띠로 옆으로 넘겨 본다(원장님 2026-10-07 «전 페이지를 우스크롤로 · 개념 백지의 쪽 목록처럼»).
  *
  * 띠와 크게 보기는 공용 부품(`PaperStrip`)을 사용한다. 이전 · 다음 단추와 배율 단추는 없다.
- * 조판은 지금처럼 **구획마다 따로** 한다 — 앞에서부터 차례로 불러와 측정해 띠에 이어 붙이고, 고른 구획은 차례를 앞당긴다.
+ * 그리기는 **구획마다 따로** 한다 — 앞에서부터 차례로 불러와 측정해 띠에 이어 붙이고, 고른 구획은 차례를 앞당긴다.
+ * 세부 편집(교재 만들기 3단계)에서는 머리의 «책 전체 보기» 창 안에서만 그린다 — 창을 열 때부터(2026-12-10 Wire B2).
  * 그래서 쪽 번호와 «앞 구획에 이어 붙는 자리»는 여기서 정해지지 않는다(PDF 에서 정해진다) — 쪽 아래에는 구획 이름과 그 구획 안의 차례만 적는다.
  * 원고를 고치지 않는다. 이동(저장 안 한 수정의 가드 포함)은 부르는 쪽이 한다.
  */
@@ -259,7 +260,9 @@ export function BookPreview({
   cache,
   modes = null,
   footer = null,
+  bare = false,
   onVisibleSection,
+  onPickSection,
 }: {
   api: TextbookStudioApi;
   edition: EditionDetail;
@@ -276,8 +279,12 @@ export function BookPreview({
   /** 지면 종류 단추(교사 화면). */
   modes?: ReactNode;
   footer?: ReactNode;
+  /** 창 안에 그릴 때 — 창의 제목이 이름을 대신하므로 «미리보기» 머리를 두지 않는다. */
+  bare?: boolean;
   /** 넘기다가 맨 앞에 보이는 구획이 바뀌었다. */
   onVisibleSection?: (sectionId: string) => void;
+  /** 주면 쪽 아래 구획 이름이 단추가 된다 — 누르면 그 구획을 고친다(세부 편집의 «책 전체 보기» 창). */
+  onPickSection?: (sectionId: string) => void;
 }) {
   const { order, entries } = useBookEntries({
     api,
@@ -309,10 +316,26 @@ export function BookPreview({
     if (shown) report.current?.(shown);
   }, [shown]);
 
+  const pick = useRef(onPickSection);
+  useEffect(() => {
+    pick.current = onPickSection;
+  });
+  const pickable = onPickSection !== undefined;
   const pages = useMemo<PaperStripPage[]>(
     () =>
       order.flatMap((sectionId): PaperStripPage[] => {
         const label = labels.get(sectionId) ?? "";
+        const name = pickable ? (
+          <button
+            type="button"
+            className={styles.stripName}
+            onClick={() => pick.current?.(sectionId)}
+          >
+            <strong>{label}</strong>
+          </button>
+        ) : (
+          <strong>{label}</strong>
+        );
         const entry = entries[sectionId];
         if (!entry || entry.status === "skipped")
           return [
@@ -320,10 +343,10 @@ export function BookPreview({
               key: firstKey(sectionId),
               node: (
                 <div className={`${styles.stripPage} ${styles.stripWaiting}`}>
-                  <p>{entry ? entry.message : "조판하는 중입니다."}</p>
+                  <p>{entry ? entry.message : "그리는 중입니다."}</p>
                 </div>
               ),
-              caption: <strong>{label}</strong>,
+              caption: name,
             },
           ];
         return entry.pages.map((page, index) => ({
@@ -331,7 +354,7 @@ export function BookPreview({
           node: <BookPage page={page} entry={entry} />,
           caption: (
             <>
-              <strong>{label}</strong>
+              {name}
               {entry.pages.length > 1 ? (
                 <span>
                   {index + 1}/{entry.pages.length}
@@ -342,7 +365,7 @@ export function BookPreview({
           enlargeLabel: `${label} ${index + 1}쪽 확대`,
         }));
       }),
-    [entries, labels, order],
+    [entries, labels, order, pickable],
   );
   const measured = order.filter((id) => entries[id]).length;
   const pageCount = order.reduce((sum, id) => {
@@ -363,10 +386,16 @@ export function BookPreview({
       aria-label="미리보기"
     >
       <TextbookPaperStyle />
-      <div className={styles.previewHead}>
-        <h2>미리보기</h2>
-        {modes}
-      </div>
+      {bare ? (
+        modes ? (
+          <div className={styles.previewHead}>{modes}</div>
+        ) : null
+      ) : (
+        <div className={styles.previewHead}>
+          <h2>미리보기</h2>
+          {modes}
+        </div>
+      )}
       <div className={styles.previewWhere}>
         <p>
           <span className={styles.muted}>지금</span>{" "}
@@ -386,13 +415,13 @@ export function BookPreview({
           <>
             옆으로 넘겨 보고, 쪽을 누르면 크게 볼 수 있습니다. ·{" "}
             {measured < order.length
-              ? `조판 ${measured}/${order.length} 구획`
+              ? `그리는 중 ${measured}/${order.length} 구획`
               : `${pageCount}쪽`}
           </>
         }
       />
       <p className={styles.muted}>
-        구획마다 따로 조판한 미리보기입니다. 전체 교재의 쪽 번호와 이어 붙는
+        구획마다 따로 그린 미리보기입니다. 전체 교재의 쪽 번호와 이어 붙는
         자리는 PDF에서 확인하세요.
       </p>
       {footer}

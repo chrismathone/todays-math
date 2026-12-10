@@ -597,8 +597,8 @@ export function QuickCreateReview({
               {preview ? (
                 <p className={styles.muted}>
                   {gradeLabel} · {chapterLabel(preview.lesson.unitTitle)} ·{" "}
-                  {preview.lesson.sectionTitle} — 첫 소단원. 쪽 나눔은 조판할 때
-                  정해집니다.
+                  {preview.lesson.sectionTitle} — 첫 소단원. 쪽 나눔은 PDF를
+                  만들 때 정해집니다.
                 </p>
               ) : null}
               {selected === "dialogue" &&
@@ -661,48 +661,51 @@ export function QuickCreateReview({
           size="fit"
           width="wide"
         >
-          <p className={styles.muted}>
-            선생님 10종·학생 10종 중 고르세요. 각 인물에는 4가지 표정이 준비되어
-            있습니다.
-          </p>
-          {(
-            [
-              ["teacherId", "선생님", "teacher"],
-              ["student1Id", "첫 번째 학생", "student"],
-              ["student2Id", "두 번째 학생", "student"],
-            ] as const
-          ).map(([key, label, role]) => (
-            <fieldset className={styles.castGroup} key={key}>
-              <legend>{label}</legend>
-              <div className={styles.characters}>
-                {TEXTBOOK_CHARACTERS.filter(
-                  (character) => character.role === role,
-                ).map((character) => (
-                  <button
-                    type="button"
-                    className={styles.characterButton}
-                    key={character.id}
-                    aria-label={`${label} ${character.name}`}
-                    aria-pressed={cast[key] === character.id}
-                    onClick={() =>
-                      onCastChange({ ...cast, [key]: character.id })
-                    }
-                  >
-                    <span className={styles.face}>
-                      <Image
-                        src={character.src}
-                        width={128}
-                        height={128}
-                        alt=""
-                        unoptimized
-                      />
-                    </span>
-                    <span>{character.name}</span>
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-          ))}
+          {/* 몸통은 다른 창과 같은 여백 — 글과 카드가 창 가장자리에 붙지 않는다(2차 검토 PNG 에서 보임 · F8 과 같은 고침) */}
+          <div className={styles.castBody}>
+            <p className={styles.muted}>
+              선생님 10종·학생 10종 중 고르세요. 각 인물에는 4가지 표정이
+              준비되어 있습니다.
+            </p>
+            {(
+              [
+                ["teacherId", "선생님", "teacher"],
+                ["student1Id", "첫 번째 학생", "student"],
+                ["student2Id", "두 번째 학생", "student"],
+              ] as const
+            ).map(([key, label, role]) => (
+              <fieldset className={styles.castGroup} key={key}>
+                <legend>{label}</legend>
+                <div className={styles.characters}>
+                  {TEXTBOOK_CHARACTERS.filter(
+                    (character) => character.role === role,
+                  ).map((character) => (
+                    <button
+                      type="button"
+                      className={styles.characterButton}
+                      key={character.id}
+                      aria-label={`${label} ${character.name}`}
+                      aria-pressed={cast[key] === character.id}
+                      onClick={() =>
+                        onCastChange({ ...cast, [key]: character.id })
+                      }
+                    >
+                      <span className={styles.face}>
+                        <Image
+                          src={character.src}
+                          width={128}
+                          height={128}
+                          alt=""
+                          unoptimized
+                        />
+                      </span>
+                      <span>{character.name}</span>
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+            ))}
+          </div>
         </PickerDialog>
       ) : null}
     </div>

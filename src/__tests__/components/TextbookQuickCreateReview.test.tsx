@@ -92,7 +92,7 @@ async function open(client = api(), switches: string[] = []) {
   for (const name of switches)
     fireEvent.click(screen.getByRole("switch", { name: new RegExp(name) }));
   fireEvent.click(screen.getByRole("button", { name: "다음 — 구성 확인" }));
-  await screen.findByRole("button", { name: "다음 — 조판" });
+  await screen.findByRole("button", { name: "초안 담기" });
   return client;
 }
 const grid = () => screen.getByRole("region", { name: "구성 미리보기" });
@@ -121,8 +121,7 @@ function layout() {
 const left = (index: number) => index * 110 + 20;
 const right = (index: number) => index * 110 + 80;
 async function start(client: ReturnType<typeof api>) {
-  fireEvent.click(screen.getByRole("button", { name: "다음 — 조판" }));
-  fireEvent.click(screen.getByRole("button", { name: "조판 시작" }));
+  fireEvent.click(screen.getByRole("button", { name: "초안 담기" }));
   await waitFor(() => expect(client.create).toHaveBeenCalled());
   return client.create.mock.calls.at(-1)![0];
 }
@@ -149,7 +148,7 @@ describe("구성 확인", () => {
       within(steps)
         .getAllByRole("listitem")
         .map((li) => li.textContent),
-    ).toEqual(["✓범위와 구성 · 끝", "2구성 확인", "3조판"]);
+    ).toEqual(["✓범위와 구성 · 끝", "2구성 확인", "3세부 편집"]);
     expect(within(steps).getByText("구성 확인").closest("li")).toHaveAttribute(
       "aria-current",
       "step",
@@ -270,7 +269,7 @@ describe("구성 확인", () => {
     await within(aside).findByText("dialogue 원고");
     expect(within(aside).getByText("개념 설명 · 대화형")).toBeVisible();
     expect(
-      within(aside).getByText(/쪽 나눔은 조판할 때 정해집니다/),
+      within(aside).getByText(/쪽 나눔은 PDF를 만들 때 정해집니다/),
     ).toBeVisible();
     fireEvent.click(card("유형·실전 문제"));
     expect(await within(aside).findByText("practice 원고")).toBeVisible();
@@ -439,7 +438,7 @@ describe("구성 확인", () => {
     fireEvent.click(screen.getByRole("button", { name: "이전" }));
     fireEvent.click(screen.getByRole("switch", { name: /개념 학습/ }));
     fireEvent.click(screen.getByRole("button", { name: "다음 — 구성 확인" }));
-    await screen.findByRole("button", { name: "다음 — 조판" });
+    await screen.findByRole("button", { name: "초안 담기" });
     expect(screen.getByRole("button", { name: /흑백 인쇄/ })).toHaveAttribute(
       "aria-pressed",
       "true",

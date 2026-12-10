@@ -1,11 +1,24 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import Image from "next/image";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { PickerDialog } from "@/components/picker-dialog/PickerDialog";
 import { DIFFICULTY_LADDER } from "@/contracts/difficulty";
 import type { TextbookConcept } from "@/contracts/textbookConcept.contract";
 import type { ProblemType } from "@/contracts/problem.contract";
 import { TextbookConceptLinkEditor } from "@/components/textbook/TextbookConceptLinkEditor";
 import { getTextbookCharacter } from "@/lib/textbook/characters";
+import { MathText } from "@/components/math/MathText";
+import { dialogueToneOf, toneStyle } from "./dialogueTones";
+import type { TextbookTheme } from "@/contracts/textbookQuickCreateLayout.contract";
 import { textPrintsFromStructure } from "@/lib/textbook/render/blocks/semantic";
 import {
   editStructure,
@@ -20,12 +33,8 @@ import {
   SPEAKER_IDS,
   SPEAKERS,
   answerPlacement,
-  canFinalize,
-  moveBlock,
   orderBlankPicks,
   portraitMirrorAllowed,
-  publishHeadline,
-  sectionStatusLabel,
   toggleBlankForm,
   videoStatusLabel,
   visibleAnswer,
@@ -35,10 +44,8 @@ import {
   type BlankForm,
   type BlankPick,
   type NamedChoice,
-  type OutlineUnit,
   type PaperPreviewInput,
   type PreviewMode,
-  type PublishStatus,
   type RegisterFields,
   type SectionBlock,
   type SectionDetail,
@@ -47,107 +54,6 @@ import {
   type ZoomMode,
 } from "@/components/textbook/model";
 import styles from "@/components/textbook/textbook.module.css";
-
-export function Outline({
-  units,
-  collapsed,
-  currentId,
-  pendingSectionId,
-  movesDisabled,
-  onToggle,
-  onSelect,
-  onMoveUnit,
-  onMoveSection,
-}: {
-  units: OutlineUnit[];
-  collapsed: ReadonlySet<string>;
-  currentId: string | null;
-  pendingSectionId: string | null;
-  movesDisabled: boolean;
-  onToggle: (unitKey: string) => void;
-  onSelect: (sectionId: string) => void;
-  onMoveUnit: (unitKey: string, direction: -1 | 1) => void;
-  onMoveSection: (sectionId: string, direction: -1 | 1) => void;
-}) {
-  return (
-    <nav className={styles.outline} aria-label="단원">
-      {units.map((unit) => {
-        const open = !collapsed.has(unit.unitKey);
-        return (
-          <div key={unit.unitKey}>
-            <div className={styles.row}>
-              <button
-                type="button"
-                className={styles.unitButton}
-                aria-expanded={open}
-                onClick={() => onToggle(unit.unitKey)}
-              >
-                {unit.title}
-              </button>
-              <button
-                type="button"
-                className={styles.button}
-                aria-label={`${unit.title} 위로`}
-                disabled={movesDisabled}
-                onClick={() => onMoveUnit(unit.unitKey, -1)}
-              >
-                위로
-              </button>
-              <button
-                type="button"
-                className={styles.button}
-                aria-label={`${unit.title} 아래로`}
-                disabled={movesDisabled}
-                onClick={() => onMoveUnit(unit.unitKey, 1)}
-              >
-                아래로
-              </button>
-            </div>
-            {open
-              ? unit.sections.map((section) => (
-                  <div key={section.sectionId} className={styles.row}>
-                    <button
-                      type="button"
-                      className={styles.sectionButton}
-                      aria-current={
-                        section.sectionId === currentId ? "true" : undefined
-                      }
-                      onClick={() => onSelect(section.sectionId)}
-                    >
-                      {section.title}
-                      <span className={styles.status}>
-                        {section.sectionId === pendingSectionId
-                          ? "저장 전"
-                          : sectionStatusLabel(section.status)}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.button}
-                      aria-label={`${section.title} 위로`}
-                      disabled={movesDisabled}
-                      onClick={() => onMoveSection(section.sectionId, -1)}
-                    >
-                      위로
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.button}
-                      aria-label={`${section.title} 아래로`}
-                      disabled={movesDisabled}
-                      onClick={() => onMoveSection(section.sectionId, 1)}
-                    >
-                      아래로
-                    </button>
-                  </div>
-                ))
-              : null}
-          </div>
-        );
-      })}
-    </nav>
-  );
-}
 
 function turnLabel(index: number, total: number): string {
   return total === 1 ? "대사" : `대사 ${index + 1}`;
@@ -195,8 +101,12 @@ export function SectionEditor({
   conceptLinkFailure = null,
   onRetryConceptLink,
   onSearchCatalog,
-  onDelete,
   lectureLink,
+  lectureSummary,
+  observation,
+  dirty = false,
+  dirtyPlaces = 0,
+  theme,
 }: {
   draft: SectionDetail;
   editionId: string;
@@ -254,8 +164,17 @@ export function SectionEditor({
   conceptLinkFailure?: string | null;
   onRetryConceptLink?: () => void;
   onSearchCatalog: (query: string) => void;
-  onDelete: () => void;
   lectureLink?: ReactNode;
+  /** «개념 준비 강의» 줄의 지금 상태(«연결 1개» · «없음» …) — 개념 원고가 있을 때만 쓴다 */
+  lectureSummary?: string;
+  /** 발행한 교재의 «종이 활동 기록» 창 — 없으면 그 줄을 두지 않는다 */
+  observation?: ReactNode;
+  /** 저장하지 않은 수정이 있다 — 원고 머리의 상태 글(«저장 전 · N곳» · «바뀐 것 없음»)과 «이 구획 저장»의 잠금. */
+  dirty?: boolean;
+  /** 저장본과 다른 곳의 수(블록 하나 · 제목 · 시작 면 …를 한 곳으로) — 0 이면 «저장 전»만 */
+  dirtyPlaces?: number;
+  /** 교재에 고른 색 — 대사 띠가 지면 말풍선과 같은 색을 쓴다 */
+  theme?: TextbookTheme;
 }) {
   const order = orderBlankPicks(draft.picks);
   const mirrorsOk = draft.portraits.every((portrait) =>
@@ -276,42 +195,101 @@ export function SectionEditor({
   const openStructure: ReadonlySet<string> =
     openState.scope === structureScope ? openState.ids : NO_OPEN_STRUCTURE;
   const structureIssue = sectionStructureProblem(draft);
+  const lastDialogue = draft.blocks.findLastIndex(
+    (block) => block.kind === "dialogue",
+  );
+  /** 대사 한 줄을 더한다 — 마지막 대사의 화자 · 자리 · 초상을 이어 받은 빈 줄(블록 추가는 없다 — 2026-12-10) */
+  const addTurn = () => {
+    const last = draft.blocks[lastDialogue];
+    if (!last || last.kind !== "dialogue") return;
+    const previous = last.turns.at(-1);
+    if (!previous) return;
+    const next: SectionBlock = {
+      id: crypto.randomUUID(),
+      kind: "dialogue",
+      turns: [{ ...previous, id: crypto.randomUUID(), text: "" }],
+    };
+    onChange({
+      ...draft,
+      blocks: [
+        ...draft.blocks.slice(0, lastDialogue + 1),
+        next,
+        ...draft.blocks.slice(lastDialogue + 1),
+      ],
+    });
+  };
   return (
     <div className={styles.stack}>
+      <div className={styles.paneHead}>
+        <h2>원고</h2>
+        <span
+          className={styles.saveState}
+          data-dirty={dirty ? "true" : undefined}
+        >
+          {dirty
+            ? `저장 전${dirtyPlaces > 0 ? ` · ${dirtyPlaces}곳` : ""}`
+            : "바뀐 것 없음"}
+        </span>
+        <button
+          type="button"
+          className={`${styles.primary} ${styles.end}`}
+          // 바뀐 것이 없으면 잠근다 — 시안 H1 의 흐린 단추(검토 2026-12-10 S2)
+          disabled={
+            !dirty ||
+            locked ||
+            frozen ||
+            saving ||
+            !order.ok ||
+            !mirrorsOk ||
+            structureIssue !== null
+          }
+          onClick={onSave}
+        >
+          이 구획 저장
+        </button>
+      </div>
       <fieldset className={styles.stack} disabled={locked || frozen}>
-        <label className={styles.field}>
-          <span>구획 제목</span>
-          <input
-            value={draft.title}
-            onChange={(event) =>
-              onChange({ ...draft, title: event.target.value })
-            }
-          />
-        </label>
-        <label className={styles.field}>
-          <span>시작 면</span>
-          <select
-            value={draft.parity}
-            onChange={(event) => {
-              const parity =
-                event.target.value === "even-left" ||
-                event.target.value === "continue"
-                  ? event.target.value
-                  : "unconfirmed";
-              onChange({ ...draft, parity });
-            }}
-          >
-            <option value="unconfirmed">시작 면 미정</option>
-            <option value="continue">이어짐</option>
-            <option value="even-left">짝수 왼쪽</option>
-          </select>
-        </label>
+        {/* 구획 제목 · 시작 면은 한 줄(Hi-fi H1-3) */}
+        <div className={styles.fieldPair}>
+          <label className={styles.field}>
+            <span>
+              구획 제목
+              {/* 이름은 «구획 제목» — 덧붙인 설명은 설명(aria-describedby)으로 읽힌다 */}
+              <span className={styles.labelHint} aria-hidden="true">
+                {" — "}
+                <span id={`section-title-hint-${draft.sectionId}`}>
+                  지면 머리에 찍힙니다
+                </span>
+              </span>
+            </span>
+            <input
+              value={draft.title}
+              aria-describedby={`section-title-hint-${draft.sectionId}`}
+              onChange={(event) =>
+                onChange({ ...draft, title: event.target.value })
+              }
+            />
+          </label>
+          <label className={styles.field}>
+            <span>시작 면</span>
+            <select
+              value={draft.parity}
+              onChange={(event) => {
+                const parity =
+                  event.target.value === "even-left" ||
+                  event.target.value === "continue"
+                    ? event.target.value
+                    : "unconfirmed";
+                onChange({ ...draft, parity });
+              }}
+            >
+              <option value="unconfirmed">시작 면 미정</option>
+              <option value="continue">앞 구획에 이어서</option>
+              <option value="even-left">짝수 쪽(왼쪽)에서</option>
+            </select>
+          </label>
+        </div>
         {draft.blocks.map((block) => {
-          const move = (direction: -1 | 1) =>
-            onChange({
-              ...draft,
-              blocks: moveBlock(draft.blocks, block.id, direction),
-            });
           const replace = (next: SectionDetail["blocks"][number]) =>
             onChange({
               ...draft,
@@ -327,9 +305,15 @@ export function SectionEditor({
               const stored = savedBlocks?.find((row) => row.id === block.id);
               const open = openStructure.has(block.id);
               const panelId = `structure-${block.id}`;
+              const board = semantic.node?.kind === "board";
               return (
-                <div key={block.id} className={styles.stack}>
-                  <div className={styles.row}>
+                <div
+                  key={block.id}
+                  className={`${styles.block} ${board ? styles.toned : ""}`}
+                  data-tone={board ? "board" : undefined}
+                  style={board ? toneStyle("board", theme) : undefined}
+                >
+                  <div className={styles.blockHead}>
                     <span>
                       {view.head}
                       {
@@ -342,7 +326,7 @@ export function SectionEditor({
                     </span>
                     <button
                       type="button"
-                      className={styles.button}
+                      className={`${styles.button} ${styles.end}`}
                       aria-expanded={open}
                       aria-controls={panelId}
                       onClick={() =>
@@ -377,30 +361,18 @@ export function SectionEditor({
                       />
                     ) : (
                       view.summary.map((row, index) => (
-                        <p key={index}>
+                        // 문단(p)이 아니다 — 조판한 식(KaTeX)은 블록 요소라 p 안에 둘 수 없다
+                        <div key={index} className={styles.summaryRow}>
                           {row.label ? (
                             <span className={styles.muted}>{row.label} </span>
                           ) : null}
-                          {row.text}
-                        </p>
+                          <ReadOnlyMath
+                            text={row.text}
+                            tex={board && row.label === "수식"}
+                          />
+                        </div>
                       ))
                     )}
-                  </div>
-                  <div className={styles.row}>
-                    <button
-                      type="button"
-                      className={styles.button}
-                      onClick={() => move(-1)}
-                    >
-                      위로
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.button}
-                      onClick={() => move(1)}
-                    >
-                      아래로
-                    </button>
                   </div>
                 </div>
               );
@@ -412,7 +384,7 @@ export function SectionEditor({
             );
             const noteId = `text-structure-note-${block.id}`;
             return (
-              <div key={block.id} className={styles.stack}>
+              <div key={block.id} className={styles.block}>
                 <label className={styles.field}>
                   <span>본문</span>
                   <textarea
@@ -431,28 +403,12 @@ export function SectionEditor({
                     수정할 수 없습니다.
                   </p>
                 ) : null}
-                <div className={styles.row}>
-                  <button
-                    type="button"
-                    className={styles.button}
-                    onClick={() => move(-1)}
-                  >
-                    위로
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.button}
-                    onClick={() => move(1)}
-                  >
-                    아래로
-                  </button>
-                </div>
               </div>
             );
           }
           if (block.kind === "concept-recall") {
             return (
-              <div key={block.id} className={styles.stack}>
+              <div key={block.id} className={styles.block}>
                 <label className={styles.field}>
                   <span>회상 단계</span>
                   <select
@@ -495,57 +451,57 @@ export function SectionEditor({
                     직접 편집할 수 없습니다.
                   </p>
                 ) : null}
-                <div className={styles.row}>
-                  <button
-                    type="button"
-                    className={styles.button}
-                    onClick={() => move(-1)}
-                  >
-                    위로
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.button}
-                    onClick={() => move(1)}
-                  >
-                    아래로
-                  </button>
-                </div>
               </div>
             );
           }
           if (block.kind === "problems") {
             return (
-              <div key={block.id} className={styles.row}>
+              <div key={block.id} className={styles.block}>
                 <span>문항 블록</span>
-                <button
-                  type="button"
-                  className={styles.button}
-                  onClick={() => move(-1)}
-                >
-                  위로
-                </button>
-                <button
-                  type="button"
-                  className={styles.button}
-                  onClick={() => move(1)}
-                >
-                  아래로
-                </button>
               </div>
             );
           }
           if (block.kind === "concept") {
+            // 개념 칸 — 개념 키는 손으로 칠 일이 드문 내부 값이라 «고급» 안에 둔다(검토 2026-12-10)
+            const advancedId = `concept-block-${block.id}`;
+            const advanced = openStructure.has(advancedId);
             return (
-              <label key={block.id} className={styles.field}>
-                <span>개념 키</span>
-                <input
-                  value={block.conceptKey}
-                  onChange={(event) =>
-                    replace({ ...block, conceptKey: event.target.value })
-                  }
-                />
-              </label>
+              <div key={block.id} className={styles.block}>
+                <div className={styles.blockHead}>
+                  <span>개념 칸</span>
+                  <span className={styles.muted}>
+                    개념 원고가 이 자리에 들어갑니다.
+                  </span>
+                  <button
+                    type="button"
+                    className={`${styles.quiet} ${styles.end}`}
+                    aria-expanded={advanced}
+                    aria-controls={advancedId}
+                    onClick={() =>
+                      setOpenState((current) => {
+                        const next = new Set(
+                          current.scope === structureScope ? current.ids : [],
+                        );
+                        if (!next.delete(advancedId)) next.add(advancedId);
+                        return { scope: structureScope, ids: next };
+                      })
+                    }
+                  >
+                    고급
+                  </button>
+                </div>
+                {advanced ? (
+                  <label id={advancedId} className={styles.field}>
+                    <span>개념 키</span>
+                    <input
+                      value={block.conceptKey}
+                      onChange={(event) =>
+                        replace({ ...block, conceptKey: event.target.value })
+                      }
+                    />
+                  </label>
+                ) : null}
+              </div>
             );
           }
           if (block.kind === "image") {
@@ -566,146 +522,33 @@ export function SectionEditor({
             const character = getTextbookCharacter(
               turn.speakerId.replace(/^tb-portrait-/, ""),
             );
+            const tone = dialogueToneOf(turn);
+            const settingsId = `turn-settings-${turn.id}`;
+            const settingsOpen = openStructure.has(turn.id);
             return (
-              <div key={turn.id} className={styles.stack}>
-                <label className={styles.field}>
-                  <span>화자</span>
-                  <select
-                    value={turn.speaker}
-                    disabled={!!character}
-                    onChange={(event) => {
-                      const speaker =
-                        SPEAKERS.find((item) => item === event.target.value) ??
-                        turn.speaker;
-                      const turns = block.turns.map((item) =>
-                        item.id === turn.id
-                          ? {
-                              ...item,
-                              speaker,
-                              speakerId: SPEAKER_IDS[speaker],
-                            }
-                          : item,
-                      );
-                      onChange({
-                        ...draft,
-                        blocks: draft.blocks.map((item) =>
-                          item.id === block.id && item.kind === "dialogue"
-                            ? { ...item, turns }
-                            : item,
-                        ),
-                      });
-                    }}
-                  >
-                    {character ? (
-                      <option value={turn.speaker}>{character.name}</option>
-                    ) : (
-                      SPEAKERS.map((speaker) => (
-                        <option key={speaker}>{speaker}</option>
-                      ))
-                    )}
-                  </select>
-                </label>
-                <label className={styles.field}>
-                  <span>자리</span>
-                  <select
-                    value={turn.side}
-                    onChange={(event) => {
-                      const side =
-                        SIDES.find((item) => item === event.target.value) ??
-                        turn.side;
-                      const turns = block.turns.map((item) =>
-                        item.id === turn.id ? { ...item, side } : item,
-                      );
-                      onChange({
-                        ...draft,
-                        blocks: draft.blocks.map((item) =>
-                          item.id === block.id && item.kind === "dialogue"
-                            ? { ...item, turns }
-                            : item,
-                        ),
-                      });
-                    }}
-                  >
-                    {SIDES.map((side) => (
-                      <option key={side}>{side}</option>
-                    ))}
-                  </select>
-                </label>
-                <label className={styles.field}>
-                  <span>표정</span>
-                  <select
-                    value={turn.expression}
-                    onChange={(event) => {
-                      const expression =
-                        EXPRESSIONS.find(
-                          (item) => item === event.target.value,
-                        ) ?? turn.expression;
-                      const turns = block.turns.map((item) =>
-                        item.id === turn.id ? { ...item, expression } : item,
-                      );
-                      onChange({
-                        ...draft,
-                        blocks: draft.blocks.map((item) =>
-                          item.id === block.id && item.kind === "dialogue"
-                            ? { ...item, turns }
-                            : item,
-                        ),
-                      });
-                    }}
-                  >
-                    {EXPRESSIONS.map((expression) => (
-                      <option key={expression}>{expression}</option>
-                    ))}
-                  </select>
-                </label>
-                <label className={styles.field}>
-                  <span>초상 자료</span>
-                  <input
-                    value={turn.portraitAssetId}
-                    onChange={(event) => {
-                      const turns = block.turns.map((item) =>
-                        item.id === turn.id
-                          ? { ...item, portraitAssetId: event.target.value }
-                          : item,
-                      );
-                      onChange({
-                        ...draft,
-                        blocks: draft.blocks.map((item) =>
-                          item.id === block.id && item.kind === "dialogue"
-                            ? { ...item, turns }
-                            : item,
-                        ),
-                      });
-                    }}
-                  />
-                </label>
-                <label className={styles.field}>
-                  <span>초상 뒤집기</span>
-                  <select
-                    value={
-                      turn.side === "오른쪽" && turn.mirror ? "right" : "none"
-                    }
-                    disabled={turn.side !== "오른쪽"}
-                    onChange={(event) => {
-                      const mirror = event.target.value === "right";
-                      const turns = block.turns.map((item) =>
-                        item.id === turn.id ? { ...item, mirror } : item,
-                      );
-                      onChange({
-                        ...draft,
-                        blocks: draft.blocks.map((item) =>
-                          item.id === block.id && item.kind === "dialogue"
-                            ? { ...item, turns }
-                            : item,
-                        ),
-                      });
-                    }}
-                  >
-                    <option value="none">뒤집지 않음</option>
-                    <option value="right">오른쪽만 뒤집기</option>
-                  </select>
-                </label>
-                <label className={styles.field}>
+              <div
+                key={turn.id}
+                className={`${styles.utterance} ${styles.toned}`}
+                data-tone={tone}
+                style={toneStyle(tone, theme)}
+              >
+                <div className={styles.speaker}>
+                  {character ? (
+                    <span className={styles.face}>
+                      <Image
+                        src={character.src}
+                        width={64}
+                        height={64}
+                        alt=""
+                        unoptimized
+                      />
+                    </span>
+                  ) : null}
+                  <span className={styles.speakerName}>
+                    {character?.name ?? turn.speaker}
+                  </span>
+                </div>
+                <label className={`${styles.field} ${styles.line}`}>
                   <span>{turnLabel(index, block.turns.length)}</span>
                   <textarea
                     value={turn.text}
@@ -726,10 +569,182 @@ export function SectionEditor({
                     }}
                   />
                 </label>
+                <button
+                  type="button"
+                  // H1 의 «⋯» — 이름은 «자리 · 표정»
+                  className={`${styles.quiet} ${styles.dots}`}
+                  aria-label="자리 · 표정"
+                  aria-expanded={settingsOpen}
+                  aria-controls={settingsId}
+                  onClick={() =>
+                    setOpenState((current) => {
+                      const next = new Set(
+                        current.scope === structureScope ? current.ids : [],
+                      );
+                      if (!next.delete(turn.id)) next.add(turn.id);
+                      return { scope: structureScope, ids: next };
+                    })
+                  }
+                >
+                  <span aria-hidden="true">⋯</span>
+                </button>
+                {settingsOpen ? (
+                  <div id={settingsId} className={styles.turnSettings}>
+                    <label className={styles.field}>
+                      <span>화자</span>
+                      <select
+                        value={turn.speaker}
+                        disabled={!!character}
+                        onChange={(event) => {
+                          const speaker =
+                            SPEAKERS.find(
+                              (item) => item === event.target.value,
+                            ) ?? turn.speaker;
+                          const turns = block.turns.map((item) =>
+                            item.id === turn.id
+                              ? {
+                                  ...item,
+                                  speaker,
+                                  speakerId: SPEAKER_IDS[speaker],
+                                }
+                              : item,
+                          );
+                          onChange({
+                            ...draft,
+                            blocks: draft.blocks.map((item) =>
+                              item.id === block.id && item.kind === "dialogue"
+                                ? { ...item, turns }
+                                : item,
+                            ),
+                          });
+                        }}
+                      >
+                        {character ? (
+                          <option value={turn.speaker}>{character.name}</option>
+                        ) : (
+                          SPEAKERS.map((speaker) => (
+                            <option key={speaker}>{speaker}</option>
+                          ))
+                        )}
+                      </select>
+                    </label>
+                    <label className={styles.field}>
+                      <span>자리</span>
+                      <select
+                        value={turn.side}
+                        onChange={(event) => {
+                          const side =
+                            SIDES.find((item) => item === event.target.value) ??
+                            turn.side;
+                          const turns = block.turns.map((item) =>
+                            item.id === turn.id ? { ...item, side } : item,
+                          );
+                          onChange({
+                            ...draft,
+                            blocks: draft.blocks.map((item) =>
+                              item.id === block.id && item.kind === "dialogue"
+                                ? { ...item, turns }
+                                : item,
+                            ),
+                          });
+                        }}
+                      >
+                        {SIDES.map((side) => (
+                          <option key={side}>{side}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className={styles.field}>
+                      <span>표정</span>
+                      <select
+                        value={turn.expression}
+                        onChange={(event) => {
+                          const expression =
+                            EXPRESSIONS.find(
+                              (item) => item === event.target.value,
+                            ) ?? turn.expression;
+                          const turns = block.turns.map((item) =>
+                            item.id === turn.id
+                              ? { ...item, expression }
+                              : item,
+                          );
+                          onChange({
+                            ...draft,
+                            blocks: draft.blocks.map((item) =>
+                              item.id === block.id && item.kind === "dialogue"
+                                ? { ...item, turns }
+                                : item,
+                            ),
+                          });
+                        }}
+                      >
+                        {EXPRESSIONS.map((expression) => (
+                          <option key={expression}>{expression}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className={styles.field}>
+                      <span>초상 자료</span>
+                      <input
+                        value={turn.portraitAssetId}
+                        onChange={(event) => {
+                          const turns = block.turns.map((item) =>
+                            item.id === turn.id
+                              ? { ...item, portraitAssetId: event.target.value }
+                              : item,
+                          );
+                          onChange({
+                            ...draft,
+                            blocks: draft.blocks.map((item) =>
+                              item.id === block.id && item.kind === "dialogue"
+                                ? { ...item, turns }
+                                : item,
+                            ),
+                          });
+                        }}
+                      />
+                    </label>
+                    <label className={styles.field}>
+                      <span>초상 뒤집기</span>
+                      <select
+                        value={
+                          turn.side === "오른쪽" && turn.mirror
+                            ? "right"
+                            : "none"
+                        }
+                        disabled={turn.side !== "오른쪽"}
+                        onChange={(event) => {
+                          const mirror = event.target.value === "right";
+                          const turns = block.turns.map((item) =>
+                            item.id === turn.id ? { ...item, mirror } : item,
+                          );
+                          onChange({
+                            ...draft,
+                            blocks: draft.blocks.map((item) =>
+                              item.id === block.id && item.kind === "dialogue"
+                                ? { ...item, turns }
+                                : item,
+                            ),
+                          });
+                        }}
+                      >
+                        <option value="none">뒤집지 않음</option>
+                        <option value="right">오른쪽만 뒤집기</option>
+                      </select>
+                    </label>
+                  </div>
+                ) : null}
               </div>
             );
           });
         })}
+        {lastDialogue >= 0 ? (
+          <div className={styles.row}>
+            <button type="button" className={styles.button} onClick={addTurn}>
+              + 대사
+            </button>
+          </div>
+        ) : null}
         {draft.portraits.map((portrait) => (
           <label key={portrait.id} className={styles.field}>
             <span>{portrait.character} 초상</span>
@@ -767,7 +782,7 @@ export function SectionEditor({
               />
             </label>
             <p
-              className={styles.muted}
+              className={`${styles.muted} ${styles.keepWords}`}
               id={`section-answer-note-${draft.sectionId}`}
             >
               PDF에 인쇄되지 않습니다. 교사 원고와 교환 파일에만 저장하고 학생
@@ -775,15 +790,6 @@ export function SectionEditor({
             </p>
           </>
         ) : null}
-        <PickEditor
-          picks={draft.picks}
-          existing={existingBlankItems}
-          confirmEntryIds={confirmEntryIds}
-          onConfirmEntries={onConfirmEntries}
-          conceptChanged={conceptChanged}
-          onChange={(picks) => onChange({ ...draft, picks })}
-          onSearch={onSearchCatalog}
-        />
         {orderMessage ? (
           <p className={styles.alert} role="alert">
             {orderMessage}
@@ -794,117 +800,121 @@ export function SectionEditor({
             {structureIssue}
           </p>
         ) : null}
-        <ConceptFields
-          draft={draft}
-          onChange={onChange}
-          onCreate={onCreateConcept}
-          onSave={onSaveConcept}
-          unattached={unattachedConcepts}
-          onAttach={onAttachConcept}
-          linkFailure={conceptLinkFailure}
-          onRetryLink={onRetryConceptLink}
-          saving={saving}
-        />
       </fieldset>
-      {draft.concept ? (
-        <TextbookConceptLinkEditor
-          key={`${editionId}:${draft.concept.conceptKey}`}
-          links={conceptLinks}
-          confirmLinkIds={confirmLinkIds}
-          disabled={locked || frozen}
-          onChange={onConceptLinks}
-        />
-      ) : null}
-      {lectureLink}
-      <fieldset className={styles.stack} disabled={locked || frozen}>
-        <ItemCapture
-          items={draft.items}
-          diffSummary={diffSummary}
-          onCapture={onCapture}
-          onDiff={onDiff}
-          onRecapture={onRecapture}
-          onLoadLinks={onLoadLinks}
-          onLink={onLink}
-          onRegister={onRegister}
-          onLoadUnits={onLoadUnits}
-          onLoadProblems={onLoadProblems}
-          onLoadClasses={onLoadClasses}
-          onLoadStudents={onLoadStudents}
-          onLoadTests={onLoadTests}
-        />
-        <div className={styles.row}>
-          <button
-            type="button"
-            className={styles.button}
-            onClick={() =>
-              onChange({
-                ...draft,
-                blocks: [
-                  ...draft.blocks,
-                  { id: crypto.randomUUID(), kind: "text", text: "" },
-                ],
-              })
-            }
+      {/*
+       * 원고 열의 도구 — 도구마다 한 줄(이름 · 지금 상태 · 단추 하나), 누르면 공용 고르기 창 안에서 지금의 기능을
+       * 그대로 한다(검토 2026-12-10 · Wire 공통 «개념 백지 · 문항은 한 줄 + 고르기 창»). 구획을 옮기면 창은 닫힌다.
+       * 발행 잠금 · 처리 중에도 창은 열어 볼 수 있다 — 창 안의 입력만 잠긴다.
+       */}
+      <div className={styles.tools} key={structureScope}>
+        <ToolRow
+          name="개념 백지"
+          title="개념 백지 고르기"
+          state={countLabel(
+            draft.picks.length +
+              existingBlankItems.filter(
+                (entry) =>
+                  !draft.picks.some(
+                    (pick) =>
+                      pick.entryId === entry.entryId &&
+                      pick.entryKind === entry.entryKind,
+                  ),
+              ).length,
+            "항목",
+          )}
+        >
+          <ToolLock disabled={locked || frozen}>
+            <PickEditor
+              picks={draft.picks}
+              existing={existingBlankItems}
+              confirmEntryIds={confirmEntryIds}
+              onConfirmEntries={onConfirmEntries}
+              conceptChanged={conceptChanged}
+              onChange={(picks) => onChange({ ...draft, picks })}
+              onSearch={onSearchCatalog}
+            />
+          </ToolLock>
+        </ToolRow>
+        <ToolRow
+          name="개념 원고"
+          state={
+            draft.concept
+              ? draft.concept.title || draft.concept.conceptKey
+              : "없음"
+          }
+          flag={conceptLinkFailure ? "구획 연결 실패" : null}
+        >
+          <ToolLock disabled={locked || frozen}>
+            <ConceptFields
+              draft={draft}
+              onChange={onChange}
+              onCreate={onCreateConcept}
+              onSave={onSaveConcept}
+              unattached={unattachedConcepts}
+              onAttach={onAttachConcept}
+              linkFailure={conceptLinkFailure}
+              onRetryLink={onRetryConceptLink}
+              saving={saving}
+            />
+          </ToolLock>
+          {draft.concept ? (
+            // 개념 연결은 자기 잠금을 받는다 — «정의 불러오기»는 발행본에서도 눌린다
+            <TextbookConceptLinkEditor
+              key={`${editionId}:${draft.concept.conceptKey}`}
+              links={conceptLinks}
+              confirmLinkIds={confirmLinkIds}
+              disabled={locked || frozen}
+              onChange={onConceptLinks}
+            />
+          ) : null}
+        </ToolRow>
+        {lectureLink ? (
+          // 강의 연결은 자기 잠금을 따로 받는다
+          <ToolRow
+            name="개념 준비 강의"
+            state={draft.concept ? (lectureSummary ?? "") : "개념 원고 먼저"}
           >
-            글 추가
-          </button>
-          <button
-            type="button"
-            className={styles.button}
-            onClick={() =>
-              onChange({
-                ...draft,
-                blocks: [
-                  ...draft.blocks,
-                  {
-                    id: crypto.randomUUID(),
-                    kind: "concept-recall",
-                    conceptKey: "",
-                    phase: "study",
-                    text: "",
-                    showRepetitionChecks: true,
-                  },
-                ],
-              })
-            }
-          >
-            회상 추가
-          </button>
-          <button
-            type="button"
-            className={styles.button}
-            onClick={() =>
-              onChange({
-                ...draft,
-                blocks: [
-                  ...draft.blocks,
-                  {
-                    id: crypto.randomUUID(),
-                    kind: "dialogue",
-                    turns: [
-                      {
-                        id: crypto.randomUUID(),
-                        speaker: "선생님",
-                        speakerId: SPEAKER_IDS.선생님,
-                        expression: "평온",
-                        side: "왼쪽",
-                        text: "",
-                        portraitAssetId: "",
-                        mirror: false,
-                      },
-                    ],
-                  },
-                ],
-              })
-            }
-          >
-            대화 추가
-          </button>
-          <button type="button" className={styles.button} onClick={onDelete}>
-            구획 삭제
-          </button>
-        </div>
-        {conflictMessage ? (
+            {lectureLink}
+          </ToolRow>
+        ) : null}
+        {observation ? (
+          // 발행한 교재에 기록한다 — 발행 잠금을 받지 않는다
+          <ToolRow name="종이 활동 기록" state="학생 관찰">
+            {observation}
+          </ToolRow>
+        ) : null}
+        <ToolRow
+          name="문항"
+          title="문항 가져오기"
+          state={countLabel(draft.items.length, "개")}
+          flag={(() => {
+            const changed = draft.items.filter(
+              (item) => item.state === "changed",
+            ).length;
+            return changed > 0 ? `달라짐 ${changed}` : null;
+          })()}
+        >
+          <ToolLock disabled={locked || frozen}>
+            <ItemCapture
+              items={draft.items}
+              diffSummary={diffSummary}
+              onCapture={onCapture}
+              onDiff={onDiff}
+              onRecapture={onRecapture}
+              onLoadLinks={onLoadLinks}
+              onLink={onLink}
+              onRegister={onRegister}
+              onLoadUnits={onLoadUnits}
+              onLoadProblems={onLoadProblems}
+              onLoadClasses={onLoadClasses}
+              onLoadStudents={onLoadStudents}
+              onLoadTests={onLoadTests}
+            />
+          </ToolLock>
+        </ToolRow>
+      </div>
+      {conflictMessage ? (
+        <fieldset className={styles.stack} disabled={locked || frozen}>
           <div className={styles.note} role="alert">
             <p>{conflictMessage}</p>
             <div className={styles.row}>
@@ -921,21 +931,129 @@ export function SectionEditor({
             </div>
             {showServer && serverText ? <p>{serverText}</p> : null}
           </div>
-        ) : null}
-        <div className={styles.row}>
-          <button
-            type="button"
-            className={styles.primary}
-            disabled={
-              saving || !order.ok || !mirrorsOk || structureIssue !== null
-            }
-            onClick={onSave}
-          >
-            이 구획 저장
-          </button>
-          <p className={styles.muted}>기록 없음</p>
-        </div>
-      </fieldset>
+        </fieldset>
+      ) : null}
+    </div>
+  );
+}
+
+/** 도구 줄의 상태 글 — 0 이면 «없음» */
+function countLabel(count: number, unit: string): string {
+  return count > 0 ? `${count}${unit}` : "없음";
+}
+
+/** 창에 찍을 알림 한 줄 — `PickerDialog` 의 `notice` · `noticeTone` */
+export type DialogNotice = { text: string; tone: "done" | "warn" } | null;
+
+/**
+ * 교재 화면의 알림을 창으로 — 창이 열려 있으면 창 밖은 흐린 바탕 뒤라, 창 안에서 한 일의 결과는 그 창 머리 아래에 찍는다
+ * (검토 2026-12-10 F1). `opened()` 는 창을 열 때 부른다: 앞일의 알림을 걷고(창에 따라 들어오지 않게) 화면 머리의 알림을
+ * 창이 닫힐 때까지 숨긴다. 돌려주는 함수로 닫는다. 교재 화면(`TextbookStudioView`)이 준다 — 없으면 알림 없이 돈다.
+ */
+export const StudioNoticeContext = createContext<{
+  notice: DialogNotice;
+  host: { opened: () => () => void };
+} | null>(null);
+
+/**
+ * 원고 열의 도구 한 줄 — 이름 · 지금 상태 · 단추 하나(H1 카드의 결). 단추를 누르면 공용 고르기 창(`PickerDialog`)
+ * 안에서 그 도구를 그대로 쓴다. 창은 잠겨 있어도 열린다(보는 것은 된다) — 잠금은 도구마다 고치는 칸에만 건다
+ * (`ToolLock`). 개념 연결의 «정의 불러오기»처럼 읽기만 하는 단추는 발행본에서도 눌린다.
+ */
+function ToolRow({
+  name,
+  title = name,
+  state,
+  flag = null,
+  children,
+}: {
+  name: string;
+  title?: string;
+  state: string;
+  /** 예외 상태만(«구획 연결 실패» · «달라짐 2» …) */
+  flag?: string | null;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const opener = useRef<HTMLButtonElement>(null);
+  const studio = useContext(StudioNoticeContext);
+  const host = studio?.host;
+  // 열려 있는 동안 화면 머리의 알림은 숨고, 창 안에서 생긴 알림은 이 창에 찍힌다 — 구획을 바꿔 줄이 새로 서도 닫힌다
+  useEffect(() => (open && host ? host.opened() : undefined), [open, host]);
+  return (
+    <div className={styles.toolRow} data-tool={name}>
+      <strong>{name}</strong>
+      <span className={styles.toolState}>{state}</span>
+      {flag ? <small className={styles.toolFlag}>{flag}</small> : null}
+      <button
+        ref={opener}
+        type="button"
+        className={`${styles.button} ${styles.end}`}
+        aria-label={`${name} 열기`}
+        aria-haspopup="dialog"
+        onClick={() => setOpen(true)}
+      >
+        열기
+      </button>
+      {open ? (
+        <PickerDialog
+          title={title}
+          size="fit"
+          returnFocus={opener}
+          notice={studio?.notice?.text}
+          noticeTone={studio?.notice?.tone}
+          onClose={() => setOpen(false)}
+        >
+          <div className={styles.toolBody}>{children}</div>
+        </PickerDialog>
+      ) : null}
+    </div>
+  );
+}
+
+/** 도구 창 안의 고치는 칸 — 발행 잠금 · 처리 중이면 잠근다(원고 열에 있던 때와 같은 잠금) */
+function ToolLock({
+  disabled,
+  children,
+}: {
+  disabled: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <fieldset className={styles.toolLock} disabled={disabled}>
+      {children}
+    </fieldset>
+  );
+}
+
+/** 창 안의 «고급» — 사람이 손으로 칠 일이 드문 내부 값(항목 ID · 개념 키)을 접어 둔다 */
+function AdvancedToggle({
+  open,
+  controls,
+  hint,
+  onToggle,
+}: {
+  open: boolean;
+  controls: string;
+  hint: string;
+  onToggle: () => void;
+}) {
+  return (
+    <div className={styles.advancedRow}>
+      <button
+        type="button"
+        className={styles.quiet}
+        aria-expanded={open}
+        aria-controls={controls}
+        onClick={onToggle}
+      >
+        {/* 펼침 표시 — 이름(«고급»)에는 들지 않는다(검토 2026-12-10 S10) */}
+        <span className={styles.disclosure} aria-hidden="true">
+          {open ? "▾" : "▸"}
+        </span>
+        고급
+      </button>
+      <span className={styles.muted}>{hint}</span>
     </div>
   );
 }
@@ -957,6 +1075,8 @@ function PickEditor({
   onChange: (picks: BlankPick[]) => void;
   onSearch: (query: string) => void;
 }) {
+  const [advanced, setAdvanced] = useState(false);
+  const advancedId = useId();
   return (
     <fieldset className={styles.stack}>
       <legend>개념 백지</legend>
@@ -1007,7 +1127,7 @@ function PickEditor({
         </ul>
       ) : null}
       <form
-        className={styles.row}
+        className={`${styles.row} ${styles.fieldRow}`}
         onSubmit={(event) => {
           event.preventDefault();
           const data = new FormData(event.currentTarget);
@@ -1078,7 +1198,17 @@ function PickEditor({
           </li>
         ))}
       </ul>
-      <PickAdd onAdd={(pick) => onChange([...picks, pick])} />
+      <AdvancedToggle
+        open={advanced}
+        controls={advancedId}
+        hint="항목 ID로 직접 더합니다."
+        onToggle={() => setAdvanced((current) => !current)}
+      />
+      {advanced ? (
+        <div id={advancedId}>
+          <PickAdd onAdd={(pick) => onChange([...picks, pick])} />
+        </div>
+      ) : null}
     </fieldset>
   );
 }
@@ -1086,7 +1216,7 @@ function PickEditor({
 function PickAdd({ onAdd }: { onAdd: (pick: BlankPick) => void }) {
   return (
     <form
-      className={styles.row}
+      className={`${styles.row} ${styles.fieldRow}`}
       onSubmit={(event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
@@ -1192,6 +1322,12 @@ function ConceptFields({
   saving: boolean;
 }) {
   const concept = draft.concept;
+  const [newTitle, setNewTitle] = useState("");
+  const [newKey, setNewKey] = useState(() =>
+    suggestedConceptKey(draft.sectionKey),
+  );
+  const [advanced, setAdvanced] = useState(false);
+  const advancedId = useId();
   if (!concept) {
     return (
       <div className={styles.stack}>
@@ -1225,21 +1361,36 @@ function ConceptFields({
           className={styles.stack}
           onSubmit={(event) => {
             event.preventDefault();
-            const data = new FormData(event.currentTarget);
-            onCreate(
-              String(data.get("conceptKey") ?? "").trim(),
-              String(data.get("title") ?? "").trim(),
-            );
+            // 개념 키가 비었으면 «개념 키와 제목이 필요합니다» 가 가리키는 칸이 보이게 «고급»을 편다(검토 2026-12-10 F1)
+            if (!newKey.trim()) setAdvanced(true);
+            onCreate(newKey.trim(), newTitle.trim());
           }}
         >
           <label className={styles.field}>
-            <span>개념 키</span>
-            <input name="conceptKey" />
-          </label>
-          <label className={styles.field}>
             <span>개념 제목</span>
-            <input name="title" />
+            <input
+              name="title"
+              value={newTitle}
+              onChange={(event) => setNewTitle(event.target.value)}
+            />
           </label>
+          {/* 개념 키는 구획에서 지어 둔다 — 바꿀 일이 드물어 «고급» 안에 둔다 */}
+          <AdvancedToggle
+            open={advanced}
+            controls={advancedId}
+            hint="개념 키는 구획에서 지어 둡니다."
+            onToggle={() => setAdvanced((current) => !current)}
+          />
+          {advanced ? (
+            <label id={advancedId} className={styles.field}>
+              <span>개념 키</span>
+              <input
+                name="conceptKey"
+                value={newKey}
+                onChange={(event) => setNewKey(event.target.value)}
+              />
+            </label>
+          ) : null}
           <button type="submit" className={styles.button}>
             개념 원고 만들기
           </button>
@@ -1341,6 +1492,13 @@ function ConceptFields({
       </button>
     </fieldset>
   );
+}
+
+/** 새 개념 원고의 키 — 구획 열쇠에서 짓는다(한 구획에 개념 원고 하나). 키 규칙에 맞지 않으면 비워 둔다 */
+function suggestedConceptKey(sectionKey: string): string {
+  if (!sectionKey) return "";
+  const key = `concept-${sectionKey}`.slice(0, 80);
+  return /^[A-Za-z0-9가-힣][A-Za-z0-9가-힣_.:-]*$/.test(key) ? key : "";
 }
 
 function conceptLabel(
@@ -1715,9 +1873,12 @@ function ItemCapture({
         <button
           type="submit"
           className={styles.button}
+          // 출처와 대상(시험지 · 고른 문제)이 서기 전에는 잠근다 — 눌러도 아무 일이 없는 단추를 두지 않는다(검토 2026-12-10 F6)
           disabled={
-            (sourceMode === "test" && !testsReady) ||
-            (sourceMode === "problems" && !problemsReady)
+            sourceMode === null ||
+            (sourceMode === "test" && (!testsReady || !testId)) ||
+            (sourceMode === "problems" &&
+              (!problemsReady || problemIds.length === 0))
           }
         >
           문항 가져오기
@@ -2104,43 +2265,33 @@ export function ObservationForm({
   );
 }
 
+/**
+ * 세부 편집의 지면 칸 — 지금 고치는 구획 하나만 그린다(2026-12-10 Wire B2). 쪽은 공용 지면 띠가 옆으로 넘기고,
+ * 쪽을 누르면 크게 본다 — 이전 · 다음 쪽 단추와 배율 단추는 두지 않는다(규칙 11). 책 전체는 머리의 «책 전체 보기» 창에서.
+ */
 export function PreviewPane({
   panelId,
   tabLabelledBy,
   input,
-  zoom,
-  pageLabel,
-  pageNote = null,
   onMode,
-  onZoom,
-  onPrev,
-  onNext,
-  prevDisabled = false,
-  nextDisabled = false,
   showModes,
   renderPaper,
   measured,
   unavailable,
+  pageCount = null,
 }: {
   panelId?: string;
   tabLabelledBy?: string;
   input: PaperPreviewInput;
-  zoom: ZoomMode;
-  pageLabel: string;
-  /** 쪽 번호 곁의 안내 — 번호가 보일 때만 넘긴다 */
-  pageNote?: string | null;
   onMode: (mode: PreviewMode) => void;
-  onZoom: (zoom: ZoomMode) => void;
-  onPrev: () => void;
-  onNext: () => void;
-  prevDisabled?: boolean;
-  nextDisabled?: boolean;
   showModes: boolean;
   renderPaper?: (input: PaperPreviewInput) => ReactNode;
   /** 측정이 되면 대기 문장과 대사 덤프 대신 이 노드를 보여 준다. */
   measured?: ReactNode;
   /** 측정하지 않는 사유. 없으면 기존 대기 지면을 그대로 둔다. */
   unavailable?: string | null;
+  /** 이 구획의 쪽 수 — 판 머리 «이 구획만 · N쪽»(Hi-fi H1). 그리기 전이면 없다. */
+  pageCount?: number | null;
 }) {
   return (
     <section
@@ -2148,56 +2299,21 @@ export function PreviewPane({
       role={tabLabelledBy ? "tabpanel" : undefined}
       aria-labelledby={tabLabelledBy}
       className={`${styles.panel} ${styles.preview}`}
-      aria-label={tabLabelledBy ? undefined : "미리보기"}
+      // «책 전체 보기» 창의 «미리보기»와 갈라 부른다 — 이 판은 지금 구획만 그린다
+      aria-label={tabLabelledBy ? undefined : "이 구획 미리보기"}
     >
-      <h2>미리보기</h2>
-      {showModes ? (
-        <PreviewModeButtons current={input.mode} onMode={onMode} />
-      ) : null}
-      <div className={styles.row} role="group" aria-label="배율">
-        <button
-          type="button"
-          className={styles.button}
-          aria-pressed={zoom === "fit"}
-          onClick={() => onZoom("fit")}
-        >
-          맞춤
-        </button>
-        <button
-          type="button"
-          className={styles.button}
-          aria-pressed={zoom === "wide"}
-          onClick={() => onZoom("wide")}
-        >
-          넓게
-        </button>
+      <div className={styles.paneHead}>
+        <h2>지면</h2>
+        <span className={styles.muted}>
+          이 구획만{pageCount ? ` · ${pageCount}쪽` : ""}
+        </span>
+        {showModes ? (
+          <div className={styles.end}>
+            <PreviewModeButtons current={input.mode} onMode={onMode} />
+          </div>
+        ) : null}
       </div>
-      <div className={styles.pageNav}>
-        <button
-          type="button"
-          className={styles.button}
-          onClick={onPrev}
-          disabled={prevDisabled}
-        >
-          이전 쪽
-        </button>
-        <span>{pageLabel}</span>
-        <button
-          type="button"
-          className={styles.button}
-          onClick={onNext}
-          disabled={nextDisabled}
-        >
-          다음 쪽
-        </button>
-      </div>
-      {pageNote ? <p className={styles.muted}>{pageNote}</p> : null}
-      <div
-        className={styles.spread}
-        role="region"
-        aria-label="지면"
-        data-zoom={zoom}
-      >
+      <div className={styles.spread} role="region" aria-label="지면">
         {renderPaper ? (
           renderPaper(input)
         ) : measured ? (
@@ -2212,6 +2328,9 @@ export function PreviewPane({
           </article>
         )}
       </div>
+      <p className={styles.muted}>
+        저장 전 수정도 바로 그립니다. 쪽 번호는 PDF를 만들 때 정해집니다.
+      </p>
       {input.answerPlacement === "sheet" && input.answer ? (
         // 지면 밖에 둔다 — 조판하지 않는 글이다
         <div className={styles.note} role="note" aria-label="구획 정답 메모">
@@ -2221,6 +2340,22 @@ export function PreviewPane({
       ) : null}
     </section>
   );
+}
+
+/**
+ * 읽기만 하는 자리의 글 — 접힌 요약처럼 고치지 않는 곳에 식이 나오면 KaTeX 로 조판해 보인다(원장님 2026-12-10
+ * «\le 같은 날글자가 화면에 드러나지 않게»). 입력 칸은 저장된 글 그대로(`$…$`) 둔다.
+ * `tex` 는 글 전체가 식인 칸(판서의 수식 — `$` 없이 저장된다).
+ */
+export function ReadOnlyMath({
+  text,
+  tex = false,
+}: {
+  text: string;
+  tex?: boolean;
+}) {
+  if (tex) return text.trim() ? <MathText text={`$${text}$`} /> : null;
+  return text.includes("$") ? <MathText text={text} /> : <>{text}</>;
 }
 
 /** 지면 종류 단추 셋 — 세부 편집의 미리보기와 완성 보기가 같이 쓴다. */
@@ -2299,10 +2434,17 @@ export function paperInput(
   };
 }
 
-export function ReviewTable({ issues }: { issues: StudioIssue[] }) {
+export function ReviewTable({
+  issues,
+  titled = true,
+}: {
+  issues: StudioIssue[];
+  /** 창(«더 보기 › 검수») 안에서는 창 제목이 이름이다 — 몸통에 «검수»를 또 찍지 않는다(검토 2026-12-10 S14) */
+  titled?: boolean;
+}) {
   return (
     <section className={styles.panel} aria-label="검수">
-      <h2>검수</h2>
+      {titled ? <h2>검수</h2> : null}
       {issues.length === 0 ? (
         <p className={styles.muted}>표시할 검수 항목이 없습니다.</p>
       ) : null}
@@ -2329,77 +2471,6 @@ export function ReviewTable({ issues }: { issues: StudioIssue[] }) {
             ))}
           </tbody>
         </table>
-      </div>
-    </section>
-  );
-}
-
-export function PublishPanel({
-  status,
-  issues,
-  busy,
-  locked,
-  onPreflight,
-  onReserve,
-  onStep,
-  onFinalize,
-}: {
-  status: PublishStatus;
-  issues: StudioIssue[];
-  busy: boolean;
-  locked: boolean;
-  onPreflight: () => void;
-  onReserve: () => void;
-  onStep: () => void;
-  onFinalize: () => void;
-}) {
-  const failed = status === "failed" || status === "preflight-failed";
-  return (
-    <section className={styles.panel} aria-label="발행">
-      <h2>발행</h2>
-      <p className={failed ? styles.alert : styles.muted} role="status">
-        {publishHeadline(status)}
-      </p>
-      <ReviewTable issues={issues} />
-      <div className={styles.row}>
-        <button
-          type="button"
-          className={styles.button}
-          disabled={busy || locked}
-          onClick={onPreflight}
-        >
-          발행 전 확인
-        </button>
-        <button
-          type="button"
-          className={styles.button}
-          disabled={
-            busy ||
-            locked ||
-            (status !== "idle" && status !== "preflight-failed")
-          }
-          onClick={onReserve}
-        >
-          예약
-        </button>
-        <button
-          type="button"
-          className={styles.button}
-          disabled={
-            busy || locked || (status !== "reserved" && status !== "running")
-          }
-          onClick={onStep}
-        >
-          조판 단계
-        </button>
-        <button
-          type="button"
-          className={styles.primary}
-          disabled={busy || locked || !canFinalize(status)}
-          onClick={onFinalize}
-        >
-          확정
-        </button>
       </div>
     </section>
   );
@@ -2456,7 +2527,6 @@ export function AssignmentPanel({
   }, [classId, kind, onLoadStudents]);
   return (
     <section className={styles.panel} aria-label="배정">
-      <h2>배정</h2>
       <p className={styles.muted}>
         판본 전체에 배정합니다. 반과 학생은 함께 고르지 않습니다.
       </p>
@@ -2584,7 +2654,6 @@ export function ReissuePanel({
   }
   return (
     <section className={styles.panel} aria-label="다시 출제">
-      <h2>다시 출제</h2>
       <p className={styles.muted}>
         발행본의 배치를 고른 차례대로 이 반의 시험지로 만듭니다. 제목은 시험지에
         저장되지 않습니다.
@@ -2756,7 +2825,6 @@ export function VideoPanel({
     : (choices[0]?.id ?? "");
   return (
     <section className={styles.panel} aria-label="영상">
-      <h2>영상</h2>
       <form
         className={styles.row}
         onSubmit={(event) => {
@@ -3009,7 +3077,8 @@ export function ConfigPanel({
   print,
   locked,
   frozen = false,
-  busy,
+  formId,
+  onEdit,
   onSave,
 }: {
   volumeCode: string;
@@ -3024,7 +3093,10 @@ export function ConfigPanel({
   locked: boolean;
   /** 처리 중 — 끝날 때까지 설정 입력을 잠근다 */
   frozen?: boolean;
-  busy: boolean;
+  /** 폼 id — 창 머리의 «저장»이 이 폼을 보낸다(검토 2026-12-10 F2) */
+  formId: string;
+  /** 칸을 하나라도 고쳤다 — 창이 닫기 전에 묻는다 */
+  onEdit: () => void;
   onSave: (value: {
     volumeCode: string;
     title: string;
@@ -3037,8 +3109,10 @@ export function ConfigPanel({
 }) {
   return (
     <form
+      id={formId}
       className={styles.stack}
       aria-label="교재 설정"
+      onChange={onEdit}
       onSubmit={(event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
@@ -3065,7 +3139,7 @@ export function ConfigPanel({
         });
       }}
     >
-      <h2>설정</h2>
+      {/* 제목은 창 머리(«교재 설정»)가 · 저장은 창 머리의 [저장]이 한다(검토 2026-12-10 F2 · F8) */}
       <fieldset className={styles.stack} disabled={locked || frozen}>
         <label className={styles.field}>
           <span>제목</span>
@@ -3126,9 +3200,6 @@ export function ConfigPanel({
             </p>
           </>
         ) : null}
-        <button type="submit" className={styles.primary} disabled={busy}>
-          설정 저장
-        </button>
       </fieldset>
     </form>
   );
