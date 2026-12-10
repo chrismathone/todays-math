@@ -3,10 +3,16 @@
  * 🔴 글은 모두 지어낸 것이다(기출 대본 · 발문 · 보기를 옮기지 않는다).
  */
 import { LISTENING_SOURCE_APPROVAL_D166 } from "@/contracts/englishListeningSource.contract";
-import type {
-  SegmentPlayback,
-  SegmentPlayer,
+import {
+  SegmentPlayError,
+  type SegmentFailure,
+  type SegmentPlayback,
+  type SegmentPlayer,
 } from "@/components/learn/english-listening/practice/segmentPlayer";
+import {
+  PracticeSourceError,
+  type PracticeSource,
+} from "@/components/learn/english-listening/practice/source";
 import type { PracticeClock } from "@/components/learn/english-listening/practice/clock";
 import {
   createLocalPracticeSource,
@@ -149,6 +155,8 @@ export interface FakePlay {
   finish(): void;
   settled: boolean;
   cancel(): void;
+  /** 틀 수 없다 — 누름 밖(blocked) · 음원 오류(error) · 받기 끊김(stalled) */
+  fail(kind: SegmentFailure): void;
 }
 
 export function fakePlayer(clock: ReturnType<typeof testClock>) {
@@ -164,7 +172,11 @@ export function fakePlayer(clock: ReturnType<typeof testClock>) {
     play(url, startMs, endMs): SegmentPlayback {
       for (const p of plays) if (!p.settled) p.cancel();
       let resolve!: (v: boolean) => void;
-      const done = new Promise<boolean>((r) => (resolve = r));
+      let reject!: (e: unknown) => void;
+      const done = new Promise<boolean>((r, j) => {
+        resolve = r;
+        reject = j;
+      });
       const play: FakePlay = {
         url,
         startMs,
@@ -178,6 +190,10 @@ export function fakePlayer(clock: ReturnType<typeof testClock>) {
         cancel() {
           play.settled = true;
           resolve(false);
+        },
+        fail(kind) {
+          play.settled = true;
+          reject(new SegmentPlayError(kind, url));
         },
       };
       plays.push(play);
@@ -203,7 +219,8 @@ export function practiceSource(
     grade: "middle2",
     homework,
     setAudioUrl: (setId, id) => `/media/${setId}/audio/${id}`,
-    imageUrl: (setId, key) => `/media/${setId}/image/${key}`,
+    imageUrl: (setId, version, key) =>
+      `/media/${setId}/image/${key}?v=${version ?? 1}`,
     now: clock.now,
     newId: () => `9b0e3f7a-1c2d-4e5f-8a9b-${String(++n).padStart(12, "0")}`,
   });
@@ -222,6 +239,79 @@ export function practiceHomework(date = "2026-12-11"): LocalPracticeHomework {
       dictationForm: "advanced",
       passMark: 70,
       retryBelowPass: true,
+    },
+  };
+}
+
+/** 망 오류(`fetch` 의 TypeError) · 서버 오류(500) · 들어갔는데 응답만 잃음 · 다른 화면과 엇갈림(409 CONFLICT, 적지 않음) */
+export type SendFailure = "network" | "server" | "lost" | "conflict";
+
+/**
+ * 원천의 사건 전송을 일부러 실패시키는 껍질 — `fail(어느 사건, 몇 번, 어떻게)`. 사건마다 보낸 횟수를 센다.
+ * «lost» 는 원천이 실제로 적은 뒤 응답만 잃는다(같은 판 번호로 다시 보내면 CONFLICT — 화면이 다시 읽어 들어갔는지 본다).
+ */
+export function flaky(inner: PracticeSource) {
+  const rules: {
+    match: (event: { type: string }) => boolean;
+    left: number;
+    how: SendFailure | PracticeSourceError;
+  }[] = [];
+  const sent: { type: string; revision: number; id: string }[] = [];
+  async function pass<T>(
+    id: string,
+    event: { type: string },
+    revision: number,
+    real: () => Promise<T>,
+  ): Promise<T> {
+    sent.push({ type: event.type, revision, id });
+    const rule = rules.find((r) => r.left > 0 && r.match(event));
+    if (!rule) return real();
+    rule.left--;
+    if (rule.how instanceof PracticeSourceError) throw rule.how;
+    if (rule.how === "lost") {
+      await real();
+      throw new TypeError("Failed to fetch");
+    }
+    if (rule.how === "network") throw new TypeError("Failed to fetch");
+    if (rule.how === "conflict")
+      throw new PracticeSourceError(409, "CONFLICT", "엇갈림");
+    throw new PracticeSourceError(500, "INTERNAL", "서버 오류");
+  }
+  const source: PracticeSource = {
+    ...inner,
+    runEvent: (runId, revision, event) =>
+      pass(runId, event, revision, () =>
+        inner.runEvent(runId, revision, event),
+      ),
+    examEvent: (examId, revision, event) =>
+      pass(examId, event, revision, () =>
+        inner.examEvent(examId, revision, event),
+      ),
+  };
+  return {
+    source,
+    sent,
+    /** 그 꼴의 사건을 `times` 번 실패시킨다 */
+    fail(
+      type: string,
+      times: number,
+      how: SendFailure | PracticeSourceError,
+      when: (event: Record<string, unknown>) => boolean = () => true,
+    ) {
+      rules.push({
+        match: (event) =>
+          event.type === type && when(event as Record<string, unknown>),
+        left: times,
+        how,
+      });
+    },
+    count: (type: string) => sent.filter((x) => x.type === type).length,
+    /** 원천에 실제로 저장된 «들은 문장» — 화면의 점은 지금 문장을 «지금»으로 그려 들음을 가린다 */
+    heard: async () => {
+      const id = sent.find((x) => x.type === "heard")?.id;
+      if (!id) return [];
+      const run = await inner.getRun(id);
+      return [...(run?.practice?.heard ?? [])];
     },
   };
 }

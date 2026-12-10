@@ -7,6 +7,11 @@
  *
  * 서버와 다른 것: 표가 메모리다(새로 고침하면 처음부터) · 숙제는 부르는 쪽이 준 «오늘 몫» 하나만 ·
  * 잠금(`EXAM_OPEN` · `HOMEWORK_FIRST`)은 서버만 본다. 시각은 기기의 시계다(서버처럼 «듣기 끝»의 이른 한계를 잰다).
+ *
+ * 서버와 같게 맞춘 것(검토 S6): 사건은 판 번호를 **마지막 기다림 뒤에** 견주고 바로 적는다 — 같은 번호로 동시에 온 사건
+ * 둘 가운데 하나는 `CONFLICT`(서버의 트랜잭션과 같다). 회차 기록의 «한 번에»는 서버의 셈 그대로 — 문항마다 첫 답
+ * (혼자 연습 · 실전 · 숙제 가운데 답한 시각이 가장 이른 것 · `firstAnswers` · `examAttempts`)과 `roundReport`.
+ * «이어 할 번호»는 서버에 묻는 중인 칸이라(검토 F7) 여기서 짓는다 — 혼자 연습에서 끝낸 문항 다음의 첫 번호.
  */
 import type { ListeningPracticeGrade } from "@/contracts/listeningPractice.contract";
 import type { PracticeSource } from "@/components/learn/english-listening/practice/source";
@@ -14,6 +19,7 @@ import { PracticeSourceError } from "@/components/learn/english-listening/practi
 import type {
   PracticeDictationForm,
   PracticeExamView,
+  PracticeRoundRecord,
   PracticeRunView,
   PracticeSetProgress,
   PracticeTodayHomework,
@@ -41,6 +47,12 @@ import {
   type ItemFlowPolicy,
   type ItemFlowState,
 } from "./practice/flow";
+import {
+  examAttempts,
+  firstAnswers,
+  roundReport,
+  type AnswerAttempt,
+} from "./practice/report";
 import { projectExam, projectRun } from "./practice/view";
 
 interface RunRow {
@@ -84,9 +96,15 @@ export function createLocalPracticeSource(input: {
   homework?: LocalPracticeHomework | null;
   /** 회차 음원 · 그림 주소 — 시연은 `/dev/listening-practice/media/…` · 시험은 아무 글 */
   setAudioUrl: (setId: string, assetId: string) => string;
-  imageUrl: (setId: string, key: string) => string;
+  imageUrl: (
+    setId: string,
+    setVersion: number | undefined,
+    key: string,
+  ) => string;
   now?: () => Date;
   newId?: () => string;
+  /** 음원을 못 틀었을 때의 까닭 — 시연은 음원 길에 첫 바이트를 묻는다 · 없으면 «까닭 모름»(null) */
+  mediaProblem?: (url: string) => Promise<PracticeSourceError | null>;
 }): PracticeSource {
   const catalog = memoryPracticeCatalog(input.sets);
   const now = input.now ?? (() => new Date());
@@ -144,39 +162,80 @@ export function createLocalPracticeSource(input: {
     exams.set(row.id, next);
     return next;
   }
-  /** 혼자 연습의 끝난 판 — 문항마다 처음 끝낸 판(서버의 회차 리포트 «한 번에»와 같은 셈) */
-  function progressOf(
-    setId: string,
-    numbers: Map<string, number>,
-  ): PracticeSetProgress | null {
-    const first = new Map<string, RunRow>();
+  const kstDate = (iso: string) =>
+    new Date(Date.parse(iso) + 9 * 3_600_000).toISOString().slice(0, 10);
+  /** 문항마다 첫 답 — 서버 `firstTryFrom` 과 같은 셈(실전에서 잇는 판은 빼고, 답한 시각이 가장 이른 것) */
+  function firstTry() {
+    const at = now().toISOString();
+    const attempts: AnswerAttempt[] = [];
     for (const run of runs.values())
-      if (
-        run.set_id === setId &&
-        run.homework_id === null &&
-        run.state.phase === "done" &&
-        !first.has(run.item_id)
-      )
-        first.set(run.item_id, run);
-    const open = [...runs.values()].filter(
-      (r) => r.set_id === setId && r.homework_id === null,
+      if (!run.state.fromExam && run.state.firstTryCorrect !== null) {
+        const answeredAt = run.state.firstAnsweredAt ?? run.state.startedAt;
+        attempts.push({
+          itemId: run.item_id,
+          kind: run.homework_id ? "homework" : "self",
+          sourceId: run.id,
+          answeredAt,
+          date: kstDate(answeredAt),
+          correct: run.state.firstTryCorrect,
+        });
+      }
+    for (const exam of exams.values())
+      attempts.push(
+        ...examAttempts(exam.id, settleExam(exam.state, at), kstDate),
+      );
+    return firstAnswers(attempts);
+  }
+  /** 회차 하나의 기록 — 서버 `studentRecords` 의 회차 줄과 같은 셈. 판도 실전도 없으면 null */
+  function roundOf(set: {
+    setId: string;
+    items: readonly { itemId: string; number: number; type: string }[];
+  }) {
+    const mine = [...runs.values()].filter((r) => r.set_id === set.setId);
+    const touched =
+      mine.length > 0 ||
+      [...exams.values()].some((e) => e.set_id === set.setId);
+    if (!touched) return null;
+    const first = firstTry();
+    const report = roundReport(
+      set,
+      mine.map((r) => ({
+        itemId: r.item_id,
+        record: itemRecord(r.state),
+        startedAt: r.state.startedAt,
+      })),
+      (itemId) => first.get(itemId) ?? null,
     );
-    if (!open.length) return null;
-    const records = [...first.values()].map((r) => itemRecord(r.state));
-    const scores = records
-      .map((r) => r.dictationFirstScore)
-      .filter((s): s is number => s !== null);
-    const remaining = [...numbers.entries()]
-      .filter(([itemId]) => !first.has(itemId))
-      .map(([, n]) => n)
+    return { report, runs: mine };
+  }
+  /** 이어 할 번호 — 혼자 연습에서 끝낸 문항이 있고 남은 문항이 있으면 남은 것 가운데 첫 번호 */
+  function resumeOf(
+    set: { items: readonly { itemId: string; number: number }[] },
+    mine: readonly RunRow[],
+  ): number | null {
+    const finished = new Set(
+      mine
+        .filter((r) => r.homework_id === null && r.state.phase === "done")
+        .map((r) => r.item_id),
+    );
+    if (!finished.size) return null;
+    const left = set.items
+      .filter((i) => !finished.has(i.itemId))
+      .map((i) => i.number)
       .sort((a, b) => a - b);
+    return left[0] ?? null;
+  }
+  function progressOf(set: {
+    setId: string;
+    items: readonly { itemId: string; number: number; type: string }[];
+  }): PracticeSetProgress | null {
+    const round = roundOf(set);
+    if (!round) return null;
     return {
-      firstTry: records.filter((r) => r.firstTryCorrect === true).length,
-      done: records.length,
-      dictationAverage: scores.length
-        ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length)
-        : null,
-      resumeNumber: records.length && remaining.length ? remaining[0]! : null,
+      firstTry: round.report.firstTryCorrect,
+      done: round.report.done,
+      dictationAverage: round.report.averageScore,
+      resumeNumber: resumeOf(set, round.runs),
     };
   }
 
@@ -203,22 +262,43 @@ export function createLocalPracticeSource(input: {
         round: s.round,
         kind: s.kind,
         items: s.items.length,
-        progress: progressOf(
-          s.setId,
-          new Map(s.items.map((i) => [i.itemId, i.number])),
-        ),
+        progress: progressOf(s),
       }));
     },
     async setItems(setId) {
       const set = await catalog.get(setId);
-      return set
-        ? set.items.map((i) => ({
-            itemId: i.itemId,
-            number: i.number,
-            type: i.type,
-          }))
-        : null;
+      if (!set) return null;
+      return {
+        items: set.items.map((i) => ({
+          itemId: i.itemId,
+          number: i.number,
+          type: i.type,
+        })),
+        resumeNumber: resumeOf(
+          set,
+          [...runs.values()].filter((r) => r.set_id === setId),
+        ),
+      };
     },
+    async roundRecord(setId) {
+      const set = await catalog.get(setId);
+      const round = set ? roundOf(set) : null;
+      if (!set || !round) return null;
+      const record: PracticeRoundRecord = {
+        setId,
+        total: set.items.length,
+        done: round.report.done,
+        firstTryCorrect: round.report.firstTryCorrect,
+        dictationAverage: round.report.averageScore,
+        sentencePlays: round.report.items.reduce(
+          (n, i) => n + (i.record?.sentencePlays ?? 0),
+          0,
+        ),
+        byType: round.report.byType,
+      };
+      return record;
+    },
+    mediaProblem: input.mediaProblem ?? (async () => null),
     async today() {
       const hw = input.homework;
       const date =
@@ -352,8 +432,12 @@ export function createLocalPracticeSource(input: {
     },
 
     async runEvent(runId, revision, event) {
+      const { item } = await setItem(
+        ownRun(runId).set_id,
+        ownRun(runId).item_id,
+      );
+      // 판 번호는 마지막 기다림 뒤에 견주고, 그 사이 기다림 없이 적는다 — 같은 번호로 동시에 온 둘 가운데 하나는 CONFLICT(검토 S6)
       const run = ownRun(runId);
-      const { item } = await setItem(run.set_id, run.item_id);
       if (run.revision !== revision)
         throw new PracticeSourceError(
           409,

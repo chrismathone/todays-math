@@ -41,8 +41,37 @@ export function SolveHeader({
   );
 }
 
+/** 단계 줄 — 단계가 바뀌어 누른 단추가 사라지면 초점이 여기로 온다(`data-focus-head` · 검토 S7) */
 export function Step({ children }: { children: React.ReactNode }) {
-  return <p className={s.stp}>{children}</p>;
+  return (
+    <p className={s.stp} tabIndex={-1} data-focus-head="true">
+      {children}
+    </p>
+  );
+}
+
+/** 알림 한 줄 — 다시 해 볼 일이 있으면 그 단추를 줄 안에(«다시 보내기» — 검토 F1 ~ F5) */
+export function AlertLine({
+  line,
+  action,
+}: {
+  line: string;
+  action?: { label: string; onClick: () => void };
+}) {
+  return (
+    <div className={`${s.alert} ${action ? s.alertRow : ""}`} role="alert">
+      <span>{line}</span>
+      {action ? (
+        <button
+          type="button"
+          className={`${s.btn} ${s.sm}`}
+          onClick={action.onClick}
+        >
+          {action.label}
+        </button>
+      ) : null}
+    </div>
+  );
 }
 
 export function ListenRing({
@@ -76,6 +105,7 @@ export function Choices({
   onChange,
   imageUrl,
   disabled,
+  labelledBy,
 }: {
   name: string;
   choices: readonly ListeningPracticeChoice[];
@@ -83,11 +113,16 @@ export function Choices({
   onChange: (choice: number) => void;
   imageUrl: (key: string) => string;
   disabled?: boolean;
+  /** 묶음의 이름이 될 발문의 id — 19 · 20 한 화면에서도 «보기» 둘이 갈린다(검토 S7) */
+  labelledBy?: string;
 }) {
   const pictures = choices.every((c) => c.kind === "image");
   return (
-    <fieldset className={pictures ? s.pics : s.choices}>
-      <legend className="sr-only">보기</legend>
+    <fieldset
+      className={pictures ? s.pics : s.choices}
+      aria-labelledby={labelledBy}
+    >
+      {labelledBy ? null : <legend className="sr-only">보기</legend>}
       {choices.map((choice, i) => {
         const n = i + 1;
         const input = (

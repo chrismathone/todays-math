@@ -11,18 +11,22 @@
  *  - Space 는 다시 재생(심화형도 낱말 사이는 저절로 건너간다).
  *  - Enter 는 두 번에 넘긴다 — 첫 Enter 는 문장 칸 안에 «한 번 더 누르면 넘깁니다», 글자를 치면 그 줄이 사라진다.
  *    [넘기기] 단추는 한 번에 넘긴다(폰).
- *  - 다 채우거나 넘기면 다음 문장 · 마지막이면 한 번에 보낸다(채점은 서버).
+ *  - 다 채우거나 넘기면 다음 문장 · 마지막이면 한 번에 보낸다(채점은 서버). 보내는 중에는 다시 보내지 않고, 끝내 못 보내면
+ *    친 것을 붙든 채 알림 + [다시 보내기](검토 F3).
+ *  - 한 사건에 여러 글자(붙여넣기 · 자판 추천어 · 음성 입력 · 조합 확정)가 와도 한 글자씩 친 것과 같다(검토 F6).
+ *  - 영문 밖 글자(한글 자판)는 칸에 남기지 않고 알림 한 줄(검토 F9 — 문구는 원장님께 묻는 중).
+ *  - 입력 칸은 하나다 — 문장이 바뀌면 자리만 옮긴다(폰 자판이 내려갔다 올라오지 않게 · 검토 S8).
  * 빈칸 · 답은 서버가 준 지면(`run.dictation.sheet`) 그대로다 — 화면이 빈칸을 고르지 않는다.
  */
-import { useCallback, useEffect, useRef, useState } from "react";
-import type { PracticeSource } from "./source";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { sendFailure, type PracticeSource } from "./source";
 import type { SegmentPlayer } from "./segmentPlayer";
 import type {
   PracticeDictationPart,
   PracticeDictationResult,
-  PracticeRunEvent,
   PracticeRunView,
 } from "./types";
+import type { SendRun } from "./PracticeItemFlow";
 import { sameLetter } from "./dictationInput";
 import { showSpeakers, speakerName } from "./labels";
 import { Step } from "./parts";
@@ -30,6 +34,43 @@ import s from "./practice.module.css";
 
 type Sheet = NonNullable<PracticeRunView["dictation"]>["sheet"][number];
 type Submission = { index: number; answers?: string[]; skipped?: boolean };
+
+/** 영문 자판으로 칠 수 있는 글자 — 라틴 글자 · 숫자 · 부호. 그 밖(한글 등)은 칸에 넣지 않고 알린다(검토 F9) */
+const TYPABLE = /^[\p{Script=Latin}\p{N}\p{P}\p{S}]$/u;
+/** 원장님께 묻는 중인 문구(검토 F9) — 답이 오면 여기만 바꾼다 */
+export const KEYBOARD_NOTICE = "영문 자판으로 바꿔 주세요.";
+const DICTATION_FAILED = "받아쓰기를 보내지 못했습니다.";
+
+/** 지금 문장의 자리 — 빈칸 · 빈칸마다 맞게 친 글자 수 · 그 칸의 빨간 글자 */
+interface Cursor {
+  slot: number;
+  filled: number[];
+  wrong: string | null;
+}
+const START: Cursor = { slot: 0, filled: [], wrong: null };
+
+/** 글자 하나를 친다 — 맞는 글자만 앞으로, 틀린 글자는 그 칸에 남는다. 문장을 다 채웠으면 `complete` */
+function typeLetter(
+  answers: readonly string[],
+  cursor: Cursor,
+  ch: string,
+): { cursor: Cursor; complete: boolean } {
+  const answer = answers[cursor.slot] ?? "";
+  const at = cursor.filled[cursor.slot] ?? 0;
+  const expected = answer[at];
+  if (expected === undefined || !sameLetter(expected, ch))
+    return { cursor: { ...cursor, wrong: ch }, complete: false };
+  const filled = [...cursor.filled];
+  filled[cursor.slot] = at + 1;
+  if (at + 1 < answer.length)
+    return { cursor: { ...cursor, filled, wrong: null }, complete: false };
+  if (cursor.slot + 1 < answers.length)
+    return {
+      cursor: { slot: cursor.slot + 1, filled, wrong: null },
+      complete: false,
+    };
+  return { cursor: { ...cursor, filled, wrong: null }, complete: true };
+}
 
 /** 말풍선의 자리 — «M» 은 오른쪽(시안). M 이 없는 대화는 두 번째로 나온 화자를 오른쪽에. */
 export function sideOf(speakers: readonly string[]) {
@@ -179,13 +220,19 @@ export function PracticeDictation({
   source,
   send,
   alert,
+  onAudioFail,
+  onFailed,
 }: {
   header: React.ReactNode;
   run: PracticeRunView;
   source: PracticeSource;
   player: SegmentPlayer;
-  send: (event: PracticeRunEvent) => Promise<PracticeRunView | null>;
+  send: SendRun;
   alert: React.ReactNode;
+  /** 문장을 못 틀었다 — 흐름이 까닭 한 줄을 낸다 */
+  onAudioFail?: (reason: unknown) => void;
+  /** 끝내 못 보냈다 — 흐름의 알림 줄(+ [다시 보내기]) · null 은 걷기 */
+  onFailed?: (failed: { line: string; again?: () => void } | null) => void;
 }) {
   const dictation = run.dictation!;
   const sheet = dictation.sheet;
@@ -195,13 +242,26 @@ export function PracticeDictation({
   const named = showSpeakers(sheet.map((x) => x.speaker));
   const [retry, setRetry] = useState(dictation.attempts > 0);
   const [cur, setCur] = useState<number | null>(scored[0] ?? null);
-  const [filled, setFilled] = useState<number[]>([]);
-  const [slot, setSlot] = useState(0);
-  const [wrong, setWrong] = useState<string | null>(null);
+  // 지금 문장의 자리 — 한 사건 안의 여러 글자는 이어서 판정한다(그 렌더의 값을 쥔 채 견주지 않게 ref 를 같이 둔다)
+  const [cursor, setCursorState] = useState<Cursor>(START);
+  const cursorRef = useRef<Cursor>(START);
+  const setCursor = (next: Cursor) => {
+    cursorRef.current = next;
+    setCursorState(next);
+  };
+  const { slot, filled, wrong } = cursor;
+  const [foreign, setForeign] = useState(false);
   const [armed, setArmed] = useState(false);
   const [sent, setSent] = useState<Submission[]>([]);
+  const sentRef = useRef<Submission[]>([]);
+  const curRef = useRef<number | null>(cur);
+  curRef.current = cur;
+  // 보내는 중(마지막 문장을 보낸 뒤) — 겹친 사건이 두 번 보내지 않게(검토 F6)
+  const submitting = useRef(false);
   const [busy, setBusy] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const inputId = useId();
+  const chatRef = useRef<HTMLDivElement>(null);
   const currentRef = useRef<HTMLDivElement>(null);
 
   const play = useCallback(
@@ -214,94 +274,122 @@ export function PracticeDictation({
           time.startMs,
           time.endMs,
         )
-        .done.catch(() => {});
+        .done.catch((reason: unknown) => onAudioFail?.(reason));
     },
-    [player, run.audio.assetId, run.sentenceTimes, run.setId, source],
+    [
+      onAudioFail,
+      player,
+      run.audio.assetId,
+      run.sentenceTimes,
+      run.setId,
+      source,
+    ],
   );
 
-  // 문장이 지금이 되면 그 문장을 튼다 · 입력 칸에 초점
+  // 문장이 지금이 되면 그 문장을 튼다 · 하나뿐인 입력 칸을 그 말풍선 자리로 옮기고 초점(폰 자판이 그대로 남는다)
   useEffect(() => {
-    if (retry || cur === null) return;
+    if (retry) return;
+    const box = inputRef.current;
+    if (cur === null) {
+      box?.blur();
+      return;
+    }
     play(cur);
-    inputRef.current?.focus({ preventScroll: true });
     const bubble = currentRef.current;
+    if (box && bubble) box.style.top = `${bubble.offsetTop}px`;
+    if (box && document.activeElement !== box)
+      box.focus({ preventScroll: true });
     if (bubble && typeof bubble.scrollIntoView === "function")
       bubble.scrollIntoView({ block: "nearest" });
   }, [cur, retry, play]);
 
+  // 보낸 묶음은 붙든다 — 끝내 못 보내면 [다시 보내기]가 같은 묶음을 다시 보낸다(검토 F3)
   const submit = useCallback(
-    async (all: Submission[]) => {
+    async function deliver(all: Submission[]): Promise<void> {
+      submitting.current = true;
       setBusy(true);
+      onFailed?.(null);
       player.stop();
+      const attempts = dictation.attempts;
       try {
-        await send({
-          type: "dictation",
-          form: dictation.form,
-          sentences: all,
-        });
-      } catch {
-        // 까닭은 알림 줄
+        await send(
+          { type: "dictation", form: dictation.form, sentences: all },
+          {
+            quiet: true,
+            retryConflict: true,
+            landed: (view) =>
+              view.phase !== "dictation" ||
+              (view.dictation?.attempts ?? 0) > attempts,
+          },
+        );
+      } catch (reason) {
+        onFailed?.(
+          sendFailure(reason, DICTATION_FAILED, () => void deliver(all)),
+        );
       } finally {
+        submitting.current = false;
         setBusy(false);
       }
     },
-    [dictation.form, player, send],
+    [dictation.attempts, dictation.form, onFailed, player, send],
   );
 
   const advance = useCallback(
     (entry: Submission) => {
-      const all = [...sent, entry];
+      if (submitting.current || curRef.current !== entry.index) return;
+      const all = [...sentRef.current, entry];
+      sentRef.current = all;
       setSent(all);
-      setFilled([]);
-      setSlot(0);
+      setCursor(START);
       setArmed(false);
-      setWrong(null);
+      setForeign(false);
       const next = scored.find((i) => i > entry.index);
+      curRef.current = next ?? null;
       if (next === undefined) {
         setCur(null);
         void submit(all);
       } else setCur(next);
     },
-    [scored, sent, submit],
+    [scored, submit],
   );
 
   const current = cur === null ? null : sheet.find((x) => x.index === cur)!;
 
-  function letter(ch: string) {
-    if (!current || busy) return;
-    setArmed(false);
-    const answer = current.answers[slot] ?? "";
-    const at = filled[slot] ?? 0;
-    const expected = answer[at];
-    if (expected === undefined || !sameLetter(expected, ch)) {
-      // 틀린 글자는 그 칸에 남는다 — 커서는 그대로
-      setWrong(ch);
-      return;
+  /** 한 사건에 든 글자들 — 한 글자씩 친 것과 같게 이어서 판정한다 · 문장을 다 채우면 남은 글자는 버린다 */
+  function letters(text: string) {
+    if (!current || busy || submitting.current) return;
+    let next = cursorRef.current;
+    let foreignSeen = false;
+    let typed = false;
+    for (const ch of Array.from(text)) {
+      if (/\s/.test(ch)) continue;
+      if (!TYPABLE.test(ch)) {
+        foreignSeen = true;
+        continue;
+      }
+      typed = true;
+      const step = typeLetter(current.answers, next, ch);
+      next = step.cursor;
+      if (step.complete) {
+        advance({ index: current.index, answers: [...current.answers] });
+        return;
+      }
     }
-    setWrong(null);
-    const nextFilled = [...filled];
-    nextFilled[slot] = at + 1;
-    if (at + 1 < answer.length) {
-      setFilled(nextFilled);
-      return;
-    }
-    if (slot + 1 < current.answers.length) {
-      setFilled(nextFilled);
-      setSlot(slot + 1);
-      return;
-    }
-    advance({ index: current.index, answers: [...current.answers] });
+    if (typed || foreignSeen) setArmed(false);
+    setCursor(next);
+    if (foreignSeen) setForeign(true);
+    else if (typed) setForeign(false);
   }
 
   function skip() {
-    if (!current || busy) return;
+    if (!current || busy || submitting.current) return;
     advance({ index: current.index, skipped: true });
   }
 
   function onKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
     if (event.key === "Backspace") {
       event.preventDefault();
-      setWrong(null);
+      setCursor({ ...cursorRef.current, wrong: null });
     } else if (event.key === " " || event.key === "Spacebar") {
       event.preventDefault();
       if (!event.repeat && cur !== null) play(cur);
@@ -315,8 +403,7 @@ export function PracticeDictation({
 
   function onChange(event: React.ChangeEvent<HTMLInputElement>) {
     // 폰 자판은 keydown 이 «Unidentified» 라 글자는 여기서 받는다 · 칸은 늘 비워 둔다
-    for (const ch of Array.from(event.target.value))
-      if (!/\s/.test(ch)) letter(ch);
+    letters(event.target.value);
   }
 
   if (retry)
@@ -352,7 +439,23 @@ export function PracticeDictation({
     <>
       {header}
       <Step>받아쓰기 · {advanced ? "심화형" : "기본형"}</Step>
-      <div className={`${s.grow} ${s.chat}`}>
+      <div ref={chatRef} className={`${s.grow} ${s.chat}`}>
+        {/* 입력 칸은 하나 — 지금 말풍선의 자리로 옮겨 다닌다(말풍선의 글줄은 label 로 이 칸을 가리킨다) */}
+        <input
+          ref={inputRef}
+          id={inputId}
+          className={s.typeIn}
+          aria-label="받아쓰기 입력"
+          value=""
+          onChange={onChange}
+          onKeyDown={onKeyDown}
+          readOnly={cur === null}
+          autoComplete="off"
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
+          enterKeyHint="next"
+        />
         {sheet.map((x) => {
           const isCurrent = x.index === cur;
           const finished = done.get(x.index);
@@ -388,20 +491,7 @@ export function PracticeDictation({
                 </span>
               ) : null}
               {isCurrent ? (
-                <label className={s.typeLine}>
-                  <input
-                    ref={inputRef}
-                    className={s.typeIn}
-                    aria-label="받아쓰기 입력"
-                    value=""
-                    onChange={onChange}
-                    onKeyDown={onKeyDown}
-                    autoComplete="off"
-                    autoCapitalize="off"
-                    autoCorrect="off"
-                    spellCheck={false}
-                    enterKeyHint="next"
-                  />
+                <label className={s.typeLine} htmlFor={inputId}>
                   <Line sheet={x} advanced={advanced} mode={mode} />
                 </label>
               ) : (
@@ -409,7 +499,11 @@ export function PracticeDictation({
               )}
               {isCurrent ? (
                 <>
-                  {armed ? (
+                  {foreign ? (
+                    <p className={s.confirm} role="status">
+                      {KEYBOARD_NOTICE}
+                    </p>
+                  ) : armed ? (
                     <p className={s.confirm} role="status">
                       한 번 더 누르면 넘깁니다
                     </p>

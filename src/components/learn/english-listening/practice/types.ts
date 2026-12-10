@@ -72,21 +72,22 @@ export interface PracticeRunView {
   runId: string;
   revision: number;
   setId: string;
+  /**
+   * 이 판이 연 세트의 판 — 그림 주소에 싣는다(세트 저장소 2차 b9f542cb7 · store.md §14.1). 그 갈래를 합치면 늘 온다 —
+   * 그때 필수로 바꾼다(보고서 «합칠 때»). 없으면 주소는 판 1.
+   */
+  setVersion?: number;
   itemId: string;
   homeworkId: string | null;
   homeworkDate: string | null;
   phase: PracticePhase;
-  /**
-   * 이 판의 받아쓰기 형 — 연습 서버 4차(547c73a84 · feature.md §0-2)부터 늘 있다. 열린 판을 다른 형으로
-   * 다시 열면 열린 판의 형이 온다. 합치기 전 서버에는 없어 선택 칸으로 둔다.
-   */
-  dictationForm?: PracticeDictationForm;
+  /** 이 판의 받아쓰기 형 — 열린 판을 다른 형으로 다시 열면 열린 판의 형이 온다(연습 서버 4차 · feature.md §0-2) */
+  dictationForm: PracticeDictationForm;
   /**
    * 문장 다시 듣기의 넘어가기 — 판을 시작할 때 적힌 값(숙제 판은 숙제를 만들 때 고른 값 · 혼자 연습은 시험 종류의 기본값,
-   * 원장님 2026-12-11). `manual` = 한 문장이 끝나면 멈춤 · `auto` = 0.8초 쉬고 다음 문장. 없으면 `manual`.
-   * 연습 서버가 판 응답에 싣는 중이라 이름은 합친 뒤 맞춘다(보고서).
+   * 원장님 2026-12-11). `manual` = 한 문장이 끝나면 멈춤 · `auto` = 0.8초 쉬고 다음 문장. 서버가 늘 싣는다(`view.ts`).
    */
-  relistenAdvance?: "manual" | "auto";
+  relistenAdvance: "manual" | "auto";
   audio: PracticeAudio;
   sentenceTimes: { index: number; startMs: number; endMs: number }[];
   question: PracticeQuestion | null;
@@ -141,8 +142,15 @@ export interface PracticeExamStep {
 
 export interface PracticeExamView {
   examId: string;
+  /**
+   * 응답을 지은 서버 시각 — 연습 서버에 묻는 중인 칸(검토 S2). 오면 기기 시계와의 차를 재 서버 마감 · 경과를
+   * 서버 시각으로 견준다. 없으면 기기 시계 그대로.
+   */
+  serverNow?: string;
   revision: number;
   setId: string;
+  /** 이 실전이 연 세트의 판 — 그림 주소에 싣는다(세트 저장소 2차 · 합치면 필수) */
+  setVersion?: number;
   startedAt: string;
   finished: boolean;
   /** 서버의 시각으로 끝났다(마지막 «다음»을 누르지 않았다) */
@@ -200,6 +208,30 @@ export interface PracticeSetItem {
   itemId: string;
   number: number;
   type: string;
+}
+
+/** 회차의 차례 · 이어 할 번호(`GET sets/{id}` — 이어 할 번호는 연습 서버가 싣는 칸 · 검토 F7) */
+export interface PracticeSetPlan {
+  items: PracticeSetItem[];
+  /** 이어 할 문항 번호 — 다 끝냈거나 시작 전이면 null */
+  resumeNumber: number | null;
+}
+
+/**
+ * 회차 하나의 서버 기록(`GET records?setId=` 의 회차 줄 — 계약 `PracticeStudentRecords`) — 회차 끝의 숫자(검토 F8).
+ * «한 번에»는 서버가 센 첫 실행의 첫 답(답한 시각 — 혼자 연습 · 실전 · 숙제 가운데 처음). 화면은 다시 세지 않는다.
+ */
+export interface PracticeRoundRecord {
+  setId: string;
+  total: number;
+  done: number;
+  firstTryCorrect: number;
+  dictationAverage: number | null;
+  sentencePlays: number;
+  byType: Record<
+    string,
+    { total: number; done: number; firstTryCorrect: number }
+  >;
 }
 
 export interface PracticeTodayItem {

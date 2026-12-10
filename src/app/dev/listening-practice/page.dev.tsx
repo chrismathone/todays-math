@@ -54,6 +54,7 @@ export default async function ListeningPracticeDevPage({
       skipped={library.skipped.map((s) => `${s.file} — ${s.reason}`)}
       startSetId={jumpSet?.setId ?? null}
       startNo={jumpSet?.items.some((i) => i.number === jumpNo) ? jumpNo : null}
+      fake={params.fake === "1"}
     />
   );
 }

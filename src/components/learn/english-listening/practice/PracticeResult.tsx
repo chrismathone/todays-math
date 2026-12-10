@@ -3,7 +3,7 @@
  * 큰 숫자 하나(«한 번에 맞힌 문항» · «맞힌 문항») · 칸 둘 · 유형별 막대.
  */
 import { typeLabel } from "./labels";
-import type { PracticeItemRecord } from "./types";
+import type { PracticeItemRecord, PracticeRoundRecord } from "./types";
 import s from "./practice.module.css";
 
 export function ResultTop({
@@ -143,6 +143,30 @@ export function summarizeRound(
   };
 }
 
+/**
+ * 서버 회차 기록(`GET records?setId=`)으로 회차 끝의 숫자를 짓는다(검토 F8) — 큰 숫자 · 유형별 · 받아쓰기 평균 · 다시 들은
+ * 횟수는 서버의 셈 그대로(«한 번에» = 첫 실행의 첫 답 · 답한 시각). 서버 기록에 없는 아랫줄(받아쓰기 미달 문항 · 다시 들은
+ * 문항 · 걸린 분)만 이번에 푼 판의 기록으로 — 연습 서버에 문항별 칸을 묻는 중(보고서).
+ */
+export function roundSummaryFrom(
+  record: PracticeRoundRecord,
+  entries: readonly RoundEntry[],
+): RoundSummary {
+  const local = summarizeRound(entries, record.total);
+  return {
+    ...local,
+    firstTry: record.firstTryCorrect,
+    total: record.total,
+    dictationAverage: record.dictationAverage,
+    sentencePlays: record.sentencePlays,
+    byType: Object.entries(record.byType).map(([type, tally]) => ({
+      type,
+      correct: tally.firstTryCorrect,
+      total: tally.total,
+    })),
+  };
+}
+
 /** 회차 끝(final-7 의 13) — 밝은 판 · 한 번에 맞힌 문항 · 받아쓰기 평균 · 다시 들은 횟수 · 유형별 */
 export function RoundEnd({
   title,
@@ -150,9 +174,19 @@ export function RoundEnd({
   onList,
 }: {
   title: string;
-  summary: RoundSummary;
+  /** null — 서버 기록을 받는 중 */
+  summary: RoundSummary | null;
   onList: () => void;
 }) {
+  if (!summary)
+    return (
+      <main className={s.app} aria-label="회차 끝">
+        <p className={s.eyebrow}>{title}</p>
+        <p className={s.listenNote} role="status">
+          기록을 불러오는 중입니다.
+        </p>
+      </main>
+    );
   return (
     <main className={s.app} aria-label="회차 끝">
       <ResultTop
