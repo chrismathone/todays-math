@@ -32,30 +32,34 @@ const ok = (r: ReturnType<typeof advanceExam>): ExamState => {
 describe("실전 모드 — 한 번 듣기 · 10초 · 취소 없음", () => {
   it("음성이 끝나기 전의 «끝났다»는 안 받는다 — 듣기를 건너뛰지 못한다", () => {
     const s = startExam(items, at(0));
-    expect(advanceExam(s, { type: "audioEnded" }, at(5))).toMatchObject({
+    expect(
+      advanceExam(s, { type: "audioEnded", index: 0 }, at(5)),
+    ).toMatchObject({
       ok: false,
       code: "TOO_EARLY",
     });
-    expect(advanceExam(s, { type: "next" }, at(5))).toMatchObject({
+    expect(advanceExam(s, { type: "next", index: 0 }, at(5))).toMatchObject({
       ok: false,
       code: "OUT_OF_ORDER",
     });
     // 재생기 반올림 1초까지는 받는다
-    expect(advanceExam(s, { type: "audioEnded" }, at(19.5)).ok).toBe(true);
+    expect(advanceExam(s, { type: "audioEnded", index: 0 }, at(19.5)).ok).toBe(
+      true,
+    );
   });
 
   it("고르고 다음 — 다음 문항은 그때 나온다", () => {
     let s = startExam(items, at(0));
-    s = ok(advanceExam(s, { type: "answer", choice: 2 }, at(10)));
-    s = ok(advanceExam(s, { type: "audioEnded" }, at(20)));
-    s = ok(advanceExam(s, { type: "next" }, at(22)));
+    s = ok(advanceExam(s, { type: "answer", index: 0, choice: 2 }, at(10)));
+    s = ok(advanceExam(s, { type: "audioEnded", index: 0 }, at(20)));
+    s = ok(advanceExam(s, { type: "next", index: 0 }, at(22)));
     expect(s.current).toBe(1);
     expect(s.entries[1]!.shownAt).toBe(at(22));
   });
 
   it("음성 끝나고 10초면 저절로 다음 — 창을 닫아도 서버가 시각으로 닫는다", () => {
     let s = startExam(items, at(0));
-    s = ok(advanceExam(s, { type: "audioEnded" }, at(20)));
+    s = ok(advanceExam(s, { type: "audioEnded", index: 0 }, at(20)));
     // 30초 마감 + 여유 2초 안은 아직 그 문항
     expect(settleExam(s, at(31)).current).toBe(0);
     const later = settleExam(s, at(33));
@@ -67,26 +71,48 @@ describe("실전 모드 — 한 번 듣기 · 10초 · 취소 없음", () => {
     const end = settleExam(s, at(200));
     expect(end.finishedAt).toBe(at(105));
     expect(
-      advanceExam(end, { type: "answer", choice: 1 }, at(200)),
+      advanceExam(end, { type: "answer", index: 2, choice: 1 }, at(200)),
     ).toMatchObject({ ok: false, code: "FINISHED" });
   });
 
-  it("마감 뒤의 답은 그 문항이 아니라 다음 문항에 간다", () => {
+  it("마감 뒤에 온 답은 다음 문항에 안 들어간다 — 화면이 보던 문항이 넘어갔으면 MOVED_ON", () => {
     let s = startExam(items, at(0));
-    s = ok(advanceExam(s, { type: "audioEnded" }, at(20)));
-    s = ok(advanceExam(s, { type: "answer", choice: 3 }, at(40)));
-    expect(s.current).toBe(1);
-    expect(s.entries[0]!.choice).toBeNull();
+    s = ok(advanceExam(s, { type: "audioEnded", index: 0 }, at(20)));
+    // 화면은 아직 1번(index 0)을 보인다. 서버는 32초에 1번을 닫았다.
+    for (const event of [
+      { type: "answer", index: 0, choice: 3 },
+      { type: "audioEnded", index: 0 },
+      { type: "next", index: 0 },
+    ] as const)
+      expect(advanceExam(s, event, at(40)), event.type).toMatchObject({
+        ok: false,
+        code: "MOVED_ON",
+      });
+    const moved = settleExam(s, at(40));
+    expect(moved.current).toBe(1);
+    expect(moved.entries[0]!.choice).toBeNull();
+    expect(moved.entries[1]!.choice).toBeNull();
+    expect(moved.entries[1]!.audioEndedAt).toBeNull();
+    // 새 문항 번호로 보내면 그 문항에 들어간다
+    s = ok(advanceExam(s, { type: "answer", index: 1, choice: 3 }, at(41)));
     expect(s.entries[1]!.choice).toBe(3);
+    // 아직 안 온 문항 번호도 받지 않는다
+    expect(
+      advanceExam(startExam(items, at(0)), { type: "next", index: 2 }, at(1)),
+    ).toMatchObject({ ok: false, code: "MOVED_ON" });
   });
 
   it("없는 보기는 잘못된 요청 · 취소 사건은 없다", () => {
     const s = startExam(items, at(0));
-    expect(advanceExam(s, { type: "answer", choice: 6 }, at(1))).toMatchObject({
+    expect(
+      advanceExam(s, { type: "answer", index: 0, choice: 6 }, at(1)),
+    ).toMatchObject({
       ok: false,
       code: "INVALID",
     });
-    expect(advanceExam(s, { type: "cancel" } as never, at(1))).toMatchObject({
+    expect(
+      advanceExam(s, { type: "cancel", index: 0 } as never, at(1)),
+    ).toMatchObject({
       ok: false,
       code: "INVALID",
     });
@@ -94,10 +120,10 @@ describe("실전 모드 — 한 번 듣기 · 10초 · 취소 없음", () => {
 
   it("채점 — 유형별 · 묶음별 맞힌 수 · 100점 환산 · 띠", () => {
     let s = startExam(items, at(0));
-    s = ok(advanceExam(s, { type: "answer", choice: 2 }, at(5)));
-    s = ok(advanceExam(s, { type: "audioEnded" }, at(20)));
-    s = ok(advanceExam(s, { type: "next" }, at(21)));
-    s = ok(advanceExam(s, { type: "answer", choice: 1 }, at(30)));
+    s = ok(advanceExam(s, { type: "answer", index: 0, choice: 2 }, at(5)));
+    s = ok(advanceExam(s, { type: "audioEnded", index: 0 }, at(20)));
+    s = ok(advanceExam(s, { type: "next", index: 0 }, at(21)));
+    s = ok(advanceExam(s, { type: "answer", index: 1, choice: 1 }, at(30)));
     s = settleExam(s, at(500));
     const g = gradeExam(s);
     expect(g).toMatchObject({

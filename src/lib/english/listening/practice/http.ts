@@ -41,8 +41,16 @@ const HEADERS = {
 };
 const ok = (data: unknown, status = 200) =>
   Response.json(data, { status, headers: HEADERS });
-const fail = (status: number, code: string, message: string) =>
-  Response.json({ error: { code, message } }, { status, headers: HEADERS });
+const fail = (
+  status: number,
+  code: string,
+  message: string,
+  detail?: Record<string, unknown>,
+) =>
+  Response.json(
+    { ...detail, error: { code, message } },
+    { status, headers: HEADERS },
+  );
 const notFound = () =>
   fail(404, "NOT_FOUND", "듣기평가 연습을 찾을 수 없습니다.");
 
@@ -208,7 +216,7 @@ export async function handlePracticeHttp(
         { status: 400, headers: HEADERS },
       );
     if (error instanceof PracticeError)
-      return fail(error.status, error.code, error.message);
+      return fail(error.status, error.code, error.message, error.detail);
     throw error;
   }
 }

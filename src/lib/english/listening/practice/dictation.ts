@@ -102,14 +102,19 @@ const UNITS: Record<string, number> = {
   ninety: 90,
 };
 
-/** 숫자 낱말(«twenty-five» · «one hundred») 또는 숫자(«25»)의 값. 시각 · 소수는 null. */
+/**
+ * 숫자 낱말(«twenty-five» · «one hundred») 또는 숫자(«25» · 천 단위 쉼표 «1,500»)의 값. 시각 · 소수는 null.
+ * «and» 는 숫자 낱말 사이에서만 넘긴다 — 숫자 낱말이 하나도 없으면 null(«and» 가 0 이 되던 구멍).
+ */
 export function numberValue(text: string): number | null {
   const value = normalizeTyped(text);
   if (/^\d+$/.test(value)) return Number(value);
+  if (/^\d{1,3}(?:,\d{3})+$/.test(value))
+    return Number(value.replace(/,/g, ""));
   const parts = value.split(/[-\s]+/).filter(Boolean);
-  if (!parts.length) return null;
   let total = 0;
   let current = 0;
+  let seen = false;
   for (const part of parts) {
     if (part in UNITS) current += UNITS[part]!;
     else if (part === "hundred") current = (current || 1) * 100;
@@ -118,8 +123,9 @@ export function numberValue(text: string): number | null {
       current = 0;
     } else if (part === "and") continue;
     else return null;
+    seen = true;
   }
-  return total + current;
+  return seen ? total + current : null;
 }
 
 const isNumberWord = (text: string) =>

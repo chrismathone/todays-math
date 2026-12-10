@@ -7,8 +7,14 @@ import { readFileSync, readdirSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { bindPrismaPglite } from "../helpers/prismaPglite";
-import { LISTENING_SOURCE_APPROVAL_D166 } from "@/contracts/englishListeningSource.contract";
-import type { ListeningPracticeSet } from "@/contracts/listeningPractice.contract";
+import {
+  practicePglite,
+  rejects,
+  SET,
+  SET_ITEMS,
+  studentSession as session,
+  uuid,
+} from "../helpers/listeningPracticeFixture";
 import { memoryPracticeCatalog } from "@/lib/english/listening/practice/catalog";
 import {
   createPracticeService,
@@ -16,13 +22,11 @@ import {
 } from "@/lib/english/listening/practice/service";
 import {
   practiceDatabaseError,
-  PracticeError,
   PracticeUnavailableError,
+  PracticeError,
   type PracticeDatabase,
 } from "@/lib/english/listening/practice/store";
 
-const uuid = (n: number) =>
-  `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const TEACHER = uuid(1);
 const OTHER_TEACHER = uuid(2);
 const BRANCH = uuid(3);
@@ -30,75 +34,11 @@ const CLASS = uuid(4);
 const S1 = uuid(11);
 const S2 = uuid(12);
 const STRANGER = uuid(13);
-const ASSET = uuid(20);
 
-function item(n: number, type: string, answer: number) {
-  const base = n * 60_000;
-  return {
-    itemId: uuid(100 + n),
-    number: n,
-    type,
-    stemKo: `${n}번 발문`,
-    choices: ["one", "two", "three", "four", "five"].map((text) => ({
-      kind: "text" as const,
-      text: `${text} choice`,
-    })),
-    answer,
-    audio: { assetId: ASSET, startMs: base, endMs: base + 30_000 },
-    sentences: [
-      {
-        index: 0,
-        speaker: "M",
-        en: "Do you like apples?",
-        ko: "사과 좋아해?",
-        startMs: base + 1_000,
-        endMs: base + 3_000,
-      },
-      {
-        index: 1,
-        speaker: "W",
-        en: "I bought a new backpack yesterday.",
-        ko: "어제 새 가방을 샀어.",
-        startMs: base + 3_000,
-        endMs: base + 6_000,
-      },
-      {
-        index: 2,
-        speaker: "M",
-        en: "Yes, it is.",
-        ko: "응, 그래.",
-        startMs: base + 6_000,
-        endMs: base + 8_000,
-      },
-    ],
-  };
-}
-const SET: ListeningPracticeSet = {
-  setId: uuid(50),
-  grade: "middle2",
-  year: 2026,
-  round: 2,
-  kind: "original",
-  approval: { ...LISTENING_SOURCE_APPROVAL_D166 },
-  items: [
-    item(1, "reply", 2),
-    item(2, "number", 3),
-    item(3, "gist", 1),
-  ] as ListeningPracticeSet["items"],
-};
-const SET_ITEMS = SET.items.map((i) => i.itemId);
-
-const pg = new PGlite();
+let pg: PGlite;
+let db: PracticeDatabase;
 let clock = Date.parse("2026-12-14T01:00:00.000Z"); // 학원 날짜 2026-12-14(월) 10시
 let ids = 1000;
-const db: PracticeDatabase = {
-  query: <T extends object>(sql: string, values?: readonly unknown[]) =>
-    bindPrismaPglite(pg).query<T>(sql, values).catch(practiceDatabaseError),
-  transaction: (run) =>
-    pg
-      .transaction((tx) => run(bindPrismaPglite(tx)))
-      .catch(practiceDatabaseError),
-};
 const access: PracticeAccess = {
   teacher: async (userId) => {
     if (userId !== TEACHER && userId !== OTHER_TEACHER)
@@ -123,51 +63,28 @@ const access: PracticeAccess = {
   }),
 };
 const service = createPracticeService({
-  db,
+  db: {
+    query: (sql, values) => db.query(sql, values),
+    transaction: (run) => db.transaction(run),
+  },
   access,
   catalog: memoryPracticeCatalog([SET]),
   now: () => new Date(clock),
   newId: () => uuid(ids++),
-});
-const session = (studentId: string) => ({
-  studentId,
-  accountId: uuid(900),
-  name: "학생",
-  mustChangePassword: false,
 });
 const tick = (seconds: number) => {
   clock += seconds * 1000;
 };
 
 beforeAll(async () => {
-  await pg.exec(`
-    CREATE TABLE "user"(id uuid PRIMARY KEY);
-    CREATE TABLE branch(id uuid PRIMARY KEY);
-    CREATE TABLE class(id uuid PRIMARY KEY);
-    CREATE TABLE student(id uuid PRIMARY KEY);
-    INSERT INTO "user" VALUES ('${TEACHER}'), ('${OTHER_TEACHER}');
-    INSERT INTO branch VALUES ('${BRANCH}');
-    INSERT INTO class VALUES ('${CLASS}');
-    INSERT INTO student VALUES ('${S1}'), ('${S2}'), ('${STRANGER}');
-  `);
-  await pg.exec(
-    readFileSync("prisma/drafts/listening-practice-tables.sql", "utf8"),
-  );
+  ({ pg, db } = await practicePglite({
+    users: [TEACHER, OTHER_TEACHER],
+    branches: [BRANCH],
+    classes: [CLASS],
+    students: [S1, S2, STRANGER],
+  }));
 });
 afterAll(() => pg.close());
-
-async function rejects(
-  promise: Promise<unknown>,
-  status: number,
-  code: string,
-) {
-  const error = await promise.then(
-    () => null,
-    (e: unknown) => e,
-  );
-  expect(error).toBeInstanceOf(PracticeError);
-  expect(error).toMatchObject({ status, code });
-}
 
 describe("혼자 연습 — 한 문항의 흐름이 저장 · 투영된다", () => {
   it("차례마다 보이는 것만 보인다 · 기록 칸이 상태와 같다", async () => {
@@ -225,11 +142,13 @@ describe("혼자 연습 — 한 문항의 흐름이 저장 · 투영된다", () 
       409,
       "TRANSLATION_LOCKED",
     );
-    for (const sentence of [0, 1])
+    for (const sentence of [0, 1]) {
+      tick(3);
       v = await service.runCommand(s, v.runId, {
         revision: v.revision,
         event: { type: "heard", sentence },
       });
+    }
     await rejects(
       service.runCommand(s, v.runId, {
         revision: v.revision,
@@ -238,6 +157,7 @@ describe("혼자 연습 — 한 문항의 흐름이 저장 · 투영된다", () 
       409,
       "NOT_ALL_HEARD",
     );
+    tick(3);
     v = await service.runCommand(s, v.runId, {
       revision: v.revision,
       event: { type: "heard", sentence: 2 },
@@ -255,11 +175,13 @@ describe("혼자 연습 — 한 문항의 흐름이 저장 · 투영된다", () 
       event: { type: "translation", on: true },
     });
     expect(v.practice?.sentences[0]?.ko).toBe("사과 좋아해?");
-    for (const sentence of [0, 1, 2])
+    for (const sentence of [0, 1, 2]) {
+      tick(3);
       v = await service.runCommand(s, v.runId, {
         revision: v.revision,
         event: { type: "heard", sentence },
       });
+    }
     v = await service.runCommand(s, v.runId, {
       revision: v.revision,
       event: { type: "retry" },
@@ -308,7 +230,7 @@ describe("혼자 연습 — 한 문항의 흐름이 저장 · 투영된다", () 
         dictationForm: "basic",
         dictationScore: 100,
         dictationPassed: true,
-        elapsedMs: 90_000,
+        elapsedMs: 108_000,
       },
     });
     expect(v.result?.dictation?.sentences[1]?.answers).toEqual(["yesterday"]);
@@ -334,7 +256,7 @@ describe("혼자 연습 — 한 문항의 흐름이 저장 · 투영된다", () 
       dictation_form: "basic",
       dictation_score: 100,
       dictation_passed: true,
-      elapsed_ms: 90_000,
+      elapsed_ms: 108_000,
       finished: true,
     });
     // 끝난 뒤 같은 문항은 새 판
@@ -381,6 +303,7 @@ describe("숙제 — 교사가 걸고 학생이 오늘 몫을 하고 검사표�
   it("반으로 건다 — 남의 반 · 맞는 문항이 없는 조건은 거절", async () => {
     await rejects(
       service.createHomework(OTHER_TEACHER, {
+        requestId: uuid(700),
         classIds: [CLASS],
         studentIds: [],
         settings,
@@ -390,6 +313,7 @@ describe("숙제 — 교사가 걸고 학생이 오늘 몫을 하고 검사표�
     );
     await rejects(
       service.createHomework(TEACHER, {
+        requestId: uuid(701),
         classIds: [CLASS],
         studentIds: [],
         settings: { ...settings, kind: "high" },
@@ -398,6 +322,7 @@ describe("숙제 — 교사가 걸고 학생이 오늘 몫을 하고 검사표�
       "VALIDATION_ERROR",
     );
     const created = await service.createHomework(TEACHER, {
+      requestId: uuid(702),
       classIds: [CLASS],
       studentIds: [S1],
       settings,
@@ -451,6 +376,7 @@ describe("숙제 — 교사가 걸고 학생이 오늘 몫을 하고 검사표�
       itemId: SET_ITEMS[0]!,
       homeworkId,
     });
+    tick(30);
     v = await service.runCommand(session(S1), v.runId, {
       revision: v.revision,
       event: { type: "listened" },
@@ -466,6 +392,7 @@ describe("숙제 — 교사가 걸고 학생이 오늘 몫을 하고 검사표�
       itemId: SET_ITEMS[1]!,
       homeworkId,
     });
+    tick(30);
     v = await service.runCommand(session(S1), v.runId, {
       revision: v.revision,
       event: { type: "listened" },
@@ -474,11 +401,13 @@ describe("숙제 — 교사가 걸고 학생이 오늘 몫을 하고 검사표�
       revision: v.revision,
       event: { type: "answer", choice: 1 },
     });
-    for (const sentence of [0, 1, 2])
+    for (const sentence of [0, 1, 2]) {
+      tick(3);
       v = await service.runCommand(session(S1), v.runId, {
         revision: v.revision,
         event: { type: "heard", sentence },
       });
+    }
     v = await service.runCommand(session(S1), v.runId, {
       revision: v.revision,
       event: { type: "retry" },
@@ -509,6 +438,7 @@ describe("숙제 — 교사가 걸고 학생이 오늘 몫을 하고 검사표�
       itemId: SET_ITEMS[0]!,
       homeworkId,
     });
+    tick(30);
     w = await service.runCommand(session(S2), w.runId, {
       revision: w.revision,
       event: { type: "listened" },
@@ -580,23 +510,23 @@ describe("실전 — 한 번에 · 취소 없음 · 시각으로 닫힘 · 채�
     await rejects(
       service.examCommand(session(S2), e.examId, {
         revision: e.revision,
-        event: { type: "audioEnded" },
+        event: { type: "audioEnded", index: 0 },
       }),
       409,
       "TOO_EARLY",
     );
     e = await service.examCommand(session(S2), e.examId, {
       revision: e.revision,
-      event: { type: "answer", choice: 2 },
+      event: { type: "answer", index: 0, choice: 2 },
     });
     tick(30);
     e = await service.examCommand(session(S2), e.examId, {
       revision: e.revision,
-      event: { type: "audioEnded" },
+      event: { type: "audioEnded", index: 0 },
     });
     e = await service.examCommand(session(S2), e.examId, {
       revision: e.revision,
-      event: { type: "next" },
+      event: { type: "next", index: 0 },
     });
     expect(e.current).toBe(1);
     tick(600);
@@ -612,7 +542,7 @@ describe("실전 — 한 번에 · 취소 없음 · 시각으로 닫힘 · 채�
     await rejects(
       service.examCommand(session(S2), e.examId, {
         revision: e.revision,
-        event: { type: "answer", choice: 1 },
+        event: { type: "answer", index: 1, choice: 1 },
       }),
       409,
       "FINISHED",

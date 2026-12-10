@@ -12,6 +12,8 @@
  *  - 받아쓰기 형: 숙제가 정했으면 그 형, 안 정했으면 학생이 먼저 고른다.
  *  - 합격선 미달이면 다시(숙제 설정이 켰을 때만).
  * 🔴 차례에 맞지 않는 요청은 `OUT_OF_ORDER` 로 거절한다(건너뛰기 금지). 시각은 서버가 넣는다.
+ * 🔴 «듣기 끝»은 판 시작 + 음원 길이, «들음»은 앞 표시(틀린 때 · 앞 «들음») + 그 문장 길이보다 일찍 오면
+ *    `TOO_EARLY` — 재생기 반올림 1초까지 받는다(실전과 같은 결). 기록 «다시 들은 문장 · 걸린 시간»을 지킨다.
  */
 import type { DictationForm } from "./dictation";
 
@@ -32,7 +34,15 @@ export interface ItemShape {
   sentenceCount: number;
   choiceCount: number;
   answer: number;
+  /** 문항 음원 길이 */
+  audioMs: number;
+  /** 문장마다의 길이(문장 차례) */
+  sentenceMs: number[];
 }
+
+/** 재생기 반올림 · 요청 지연을 받아 주는 너비(실전 `EXAM_AUDIO_TOLERANCE_MS` 와 같은 값) */
+export const PRACTICE_AUDIO_TOLERANCE_MS = 1_000;
+const ms = (iso: string) => Date.parse(iso);
 
 export interface DictationAttempt {
   form: DictationForm;
@@ -52,7 +62,13 @@ export interface ItemFlowState {
   answers: number[];
   wrongCount: number;
   firstTryCorrect: boolean | null;
-  practice: { round: number; heard: number[]; translationOn: boolean } | null;
+  /** `since` = 이 라운드에서 마지막으로 표시한 때(틀린 때 · 앞 «들음») — 다음 «들음»은 여기서 센다 */
+  practice: {
+    round: number;
+    heard: number[];
+    translationOn: boolean;
+    since: string;
+  } | null;
   /** 다시 듣기에서 문장을 튼 횟수의 합 */
   sentencePlays: number;
   translationUsed: boolean;
@@ -69,7 +85,11 @@ export type ItemFlowEvent =
   | { type: "dictated"; form: DictationForm; score: number };
 
 export type ItemFlowRejection =
-  "OUT_OF_ORDER" | "INVALID" | "NOT_ALL_HEARD" | "TRANSLATION_LOCKED";
+  | "OUT_OF_ORDER"
+  | "INVALID"
+  | "NOT_ALL_HEARD"
+  | "TRANSLATION_LOCKED"
+  | "TOO_EARLY";
 
 export type ItemFlowResult =
   | { ok: true; state: ItemFlowState }
@@ -80,6 +100,7 @@ const MESSAGES: Record<ItemFlowRejection, string> = {
   INVALID: "요청 값을 확인해 주세요.",
   NOT_ALL_HEARD: "모든 문장을 다 들어야 문제로 돌아갈 수 있습니다.",
   TRANSLATION_LOCKED: "해석은 두 번째로 틀린 뒤부터 볼 수 있습니다.",
+  TOO_EARLY: "음성이 끝난 뒤에 알려 주세요.",
 };
 const reject = (code: ItemFlowRejection): ItemFlowResult => ({
   ok: false,
@@ -132,6 +153,11 @@ export function advanceItem(
   switch (event.type) {
     case "listened":
       if (state.phase !== "listen") return reject("OUT_OF_ORDER");
+      if (
+        ms(now) <
+        ms(state.startedAt) + state.item.audioMs - PRACTICE_AUDIO_TOLERANCE_MS
+      )
+        return reject("TOO_EARLY");
       return { ok: true, state: { ...state, phase: "question" } };
 
     case "answer": {
@@ -155,7 +181,12 @@ export function advanceItem(
             firstTryCorrect,
             wrongCount,
             phase: "practice",
-            practice: { round: wrongCount, heard: [], translationOn: false },
+            practice: {
+              round: wrongCount,
+              heard: [],
+              translationOn: false,
+              since: now,
+            },
           },
         };
       }
@@ -184,6 +215,13 @@ export function advanceItem(
         event.sentence >= state.item.sentenceCount
       )
         return reject("INVALID");
+      if (
+        ms(now) <
+        ms(state.practice.since) +
+          (state.item.sentenceMs[event.sentence] ?? 0) -
+          PRACTICE_AUDIO_TOLERANCE_MS
+      )
+        return reject("TOO_EARLY");
       const heard = state.practice.heard.includes(event.sentence)
         ? state.practice.heard
         : [...state.practice.heard, event.sentence].sort((a, b) => a - b);
@@ -192,7 +230,7 @@ export function advanceItem(
         state: {
           ...state,
           sentencePlays: state.sentencePlays + 1,
-          practice: { ...state.practice, heard },
+          practice: { ...state.practice, heard, since: now },
         },
       };
     }

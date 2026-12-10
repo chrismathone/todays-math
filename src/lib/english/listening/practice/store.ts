@@ -23,10 +23,12 @@ export interface PracticeDatabase extends PracticeSql {
 }
 
 export class PracticeError extends Error {
+  /** `detail` 은 응답 본문에 `error` 옆으로 붙는다(예: 409 `MOVED_ON` 의 새 실전 상태 `exam`) */
   constructor(
     readonly status: number,
     readonly code: string,
     message: string,
+    readonly detail?: Record<string, unknown>,
   ) {
     super(message);
     this.name = "PracticeError";
@@ -99,27 +101,36 @@ function homeworkScope(viewer: HomeworkScope, first: number) {
   };
 }
 
+/**
+ * 숙제 한 벌과 받는 학생을 넣는다. 같은 교사 · 같은 멱등 열쇠(`request_id`)가 이미 있으면 아무것도 넣지 않고 false
+ * — 두 번 누름 · 재시도 · 동시 두 요청이 한 벌이 된다(서비스가 있는 것을 돌려준다).
+ * 대상 행은 한 번에(`unnest`) — 반 30 · 학생 300 이어도 왕복 한 번. 🔴 배열은 글자 배열로 보낸다:
+ * Prisma 6 은 null 만 든 배열을 int4 배열로 보내 `uuid[]` 로 못 바꾼다(반 없이 학생만 고른 숙제). 반 없음 = 빈 글자.
+ */
 export async function insertHomework(
   tx: PracticeSql,
   row: {
     id: string;
     ownerId: string;
     branchId: string | null;
+    requestId: string;
     settings: ListeningPracticeHomeworkSettings;
     sequence: PlannedItem[];
     now: string;
     targets: { studentId: string; classId: string | null }[];
   },
-) {
-  await tx.query(
+): Promise<boolean> {
+  const inserted = await tx.query<{ id: string }>(
     `INSERT INTO english_listening_practice_homework
-       (id, owner_id, branch_id, settings, sequence, start_date, end_date, created_at)
-     VALUES ($1::uuid, $2::uuid, $3::uuid, $4::jsonb, $5::jsonb, $6::date, $7::date, $8::timestamptz)
+       (id, owner_id, branch_id, request_id, settings, sequence, start_date, end_date, created_at)
+     VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::jsonb, $6::jsonb, $7::date, $8::date, $9::timestamptz)
+     ON CONFLICT (owner_id, request_id) DO NOTHING
      RETURNING id::text AS id`,
     [
       row.id,
       row.ownerId,
       row.branchId,
+      row.requestId,
       JSON.stringify(row.settings),
       JSON.stringify(row.sequence),
       row.settings.startDate,
@@ -127,12 +138,36 @@ export async function insertHomework(
       row.now,
     ],
   );
-  for (const t of row.targets)
-    await tx.query(
-      `INSERT INTO english_listening_practice_homework_target (homework_id, student_id, class_id)
-       VALUES ($1::uuid, $2::uuid, $3::uuid) RETURNING student_id::text AS student_id`,
-      [row.id, t.studentId, t.classId],
-    );
+  if (!inserted.length) return false;
+  await tx.query(
+    `INSERT INTO english_listening_practice_homework_target (homework_id, student_id, class_id)
+     SELECT $1::uuid, t.student_id::uuid, NULLIF(t.class_id, '')::uuid
+     FROM unnest($2::text[], $3::text[]) AS t(student_id, class_id)
+     RETURNING student_id::text AS student_id`,
+    [
+      row.id,
+      row.targets.map((t) => t.studentId),
+      row.targets.map((t) => t.classId ?? ""),
+    ],
+  );
+  return true;
+}
+
+/** 멱등 열쇠로 찾은 숙제와 받는 학생 수 */
+export async function findHomeworkByRequest(
+  tx: PracticeSql,
+  ownerId: string,
+  requestId: string,
+): Promise<(HomeworkRow & { students: number }) | null> {
+  const rows = await tx.query<HomeworkRow & { students: number }>(
+    `SELECT ${HOMEWORK_COLUMNS},
+       (SELECT count(*)::int FROM english_listening_practice_homework_target t
+        WHERE t.homework_id = h.id AND t.revoked_at IS NULL) AS students
+     FROM english_listening_practice_homework h
+     WHERE h.owner_id = $1::uuid AND h.request_id = $2::uuid`,
+    [ownerId, requestId],
+  );
+  return rows[0] ?? null;
 }
 
 export async function listHomeworks(
@@ -336,7 +371,12 @@ export async function findRunByKey(
   return rows[0] ?? null;
 }
 
-/** 판 하나를 고쳐 쓴다 — 판 번호가 다르면 false(다른 요청이 먼저 바꿨다) */
+/**
+ * 판 하나를 고쳐 쓴다 — 판 번호가 다르면 null(다른 요청이 먼저 바꿨다).
+ * 🔴 `r.revision = $2::int` 는 운영 경주의 마지막 그물이다. 서비스가 먼저 판 번호를 견주지만, 두 요청이 같은 판 번호를
+ *    함께 읽고 들어오면 그 견줌은 둘 다 지난다 — 여기서 하나만 산다. PGlite 시험은 거래를 차례로 돌려 이 경주를
+ *    못 만든다(지워도 시험이 초록이다 — 검토 변이 M28). 지우지 않는다.
+ */
 export async function updateRun(
   tx: PracticeSql,
   id: string,
@@ -511,6 +551,7 @@ export async function openExam(
   return rows[0] ?? null;
 }
 
+/** 🔴 `e.revision = $2::int` 는 `updateRun` 과 같은 마지막 그물 — 지우지 않는다 */
 export async function updateExam(
   tx: PracticeSql,
   id: string,

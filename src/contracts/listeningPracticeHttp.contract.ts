@@ -84,6 +84,8 @@ export type ListeningPracticeHomeworkSettings = z.infer<
 
 export const practiceHomeworkCreateSchema = z
   .strictObject({
+    /** 멱등 열쇠 — 화면이 숙제 만들기 창을 열 때 하나 짓는다. 같은 교사가 같은 열쇠로 두 번 보내면 처음 것 하나 */
+    requestId: z.uuid(),
     classIds: z.array(z.uuid()).max(30).default([]),
     studentIds: z.array(z.uuid()).max(300).default([]),
     settings: listeningPracticeHomeworkSettingsSchema,
@@ -145,13 +147,16 @@ export const practiceRunCommandSchema = z.strictObject({
 });
 
 export const practiceExamStartSchema = z.strictObject({ setId: z.uuid() });
+/** 화면이 보이던 문항(`current`) — 서버가 시각으로 넘겼으면 409 `MOVED_ON` 과 새 상태 */
+const examIndex = z.number().int().min(0).max(199);
 export const practiceExamEventSchema = z.discriminatedUnion("type", [
-  z.strictObject({ type: z.literal("audioEnded") }),
+  z.strictObject({ type: z.literal("audioEnded"), index: examIndex }),
   z.strictObject({
     type: z.literal("answer"),
+    index: examIndex,
     choice: z.number().int().min(1).max(5),
   }),
-  z.strictObject({ type: z.literal("next") }),
+  z.strictObject({ type: z.literal("next"), index: examIndex }),
 ]);
 export const practiceExamCommandSchema = z.strictObject({
   revision: z.number().int().min(1),

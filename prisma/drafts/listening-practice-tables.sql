@@ -2,7 +2,11 @@
 --
 -- 적용하지 않았다. `schema.prisma` 에 모델을 넣지 않았다(코드는 원시 SQL 로만 읽고 쓴다 — 표가 없으면 503).
 -- 순서는 DB 먼저 · 코드 나중: 이 SQL 을 공유 DB 에 적용한 뒤에 연습 API 를 연다. 적용은 리드가 원장님께 여쭌 뒤.
--- 시험: src/__tests__/unit/listeningPracticeStore.test.ts 가 PGlite 에 이 파일을 그대로 적용해 본다.
+-- 시험: src/__tests__/helpers/listeningPracticeFixture.ts 가 PGlite 에 이 파일을 그대로 적용한다
+--       (listeningPracticeService · listeningPracticeGuards · listeningPracticeRuntimeAccess 시험이 그 위에서 돈다).
+-- 🔴 적용할 때는 이 저장소의 관례대로 `schema.prisma` 의 `@@map` 모델과 `prisma/migrations/` 폴더를 같이 만든다
+--    (모델 없이 공유 DB 에만 넣으면 `prisma migrate dev` 가 표류를 본다). 지금은 만들지 않았다 — 배포가 마이그레이션을
+--    돌리면 공유 DB 에 붙기 때문이다. 원장님 승인 뒤 리드가 DB 먼저.
 --
 -- 소유 범위: 숙제는 만든 교사(owner_id) · 그때 지점(branch_id) — 읽기 · 쓰기는 `withinOwnerScope` / 목록은
 -- `ownedRowsWhere` 와 같은 조건(코드 `store.ts` 의 homeworkScope). 학생 행(run · exam)은 학생 id 가 열쇠이고,
@@ -13,6 +17,8 @@ CREATE TABLE IF NOT EXISTS english_listening_practice_homework (
   id uuid PRIMARY KEY,
   owner_id uuid NOT NULL REFERENCES "user"(id) ON DELETE RESTRICT,
   branch_id uuid NULL REFERENCES branch(id) ON DELETE RESTRICT,
+  -- 멱등 열쇠(화면이 만들기 창마다 하나) — 같은 교사 · 같은 열쇠의 두 번째 요청은 처음 것을 돌려받는다
+  request_id uuid NOT NULL,
   revision integer NOT NULL DEFAULT 1 CHECK (revision >= 1),
   -- 숙제 설정(계약 `listeningPracticeHomeworkSettingsSchema`)
   settings jsonb NOT NULL CHECK (jsonb_typeof(settings) = 'object'),
@@ -24,6 +30,8 @@ CREATE TABLE IF NOT EXISTS english_listening_practice_homework (
   cancelled_at timestamptz NULL,
   CHECK (start_date <= end_date AND end_date - start_date <= 366)
 );
+CREATE UNIQUE INDEX IF NOT EXISTS english_listening_practice_homework_request_key
+  ON english_listening_practice_homework(owner_id, request_id);
 CREATE INDEX IF NOT EXISTS english_listening_practice_homework_owner_idx
   ON english_listening_practice_homework(owner_id, created_at);
 CREATE INDEX IF NOT EXISTS english_listening_practice_homework_branch_idx
@@ -100,7 +108,8 @@ CREATE TABLE IF NOT EXISTS english_listening_practice_exam (
   started_at timestamptz NOT NULL,
   finished_at timestamptz NULL,
   CHECK ((finished_at IS NULL) = (score IS NULL)),
-  CHECK ((finished_at IS NULL) = (grade IS NULL))
+  CHECK ((finished_at IS NULL) = (grade IS NULL)),
+  CHECK (correct IS NULL OR total IS NULL OR correct <= total)
 );
 CREATE UNIQUE INDEX IF NOT EXISTS english_listening_practice_exam_open_key
   ON english_listening_practice_exam(student_id) WHERE finished_at IS NULL;

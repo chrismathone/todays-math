@@ -6,6 +6,7 @@ import {
   itemNames,
   judgeSlot,
   normalizeTyped,
+  numberValue,
   scoreDictation,
   tokenize,
   DICTATION_DEFAULT_PASS_MARK,
@@ -104,6 +105,22 @@ describe("글자 판정", () => {
     expect(judgeSlot("twenty-five", "25", "basic")).toBe(true);
     expect(judgeSlot("twenty-five", "twenty five", "basic")).toBe(true);
     expect(judgeSlot("15", "50", "basic")).toBe(false);
+  });
+  it("숫자 표기의 구멍 — «and» 만으로는 숫자가 아니다 · 천 단위 쉼표는 걷는다", () => {
+    expect(numberValue("and")).toBeNull();
+    expect(numberValue("and and")).toBeNull();
+    expect(judgeSlot("0", "and", "basic")).toBe(false);
+    expect(judgeSlot("zero", "and", "basic")).toBe(false);
+    expect(numberValue("one hundred and five")).toBe(105);
+    expect(numberValue("1,500")).toBe(1500);
+    expect(numberValue("12,000,000")).toBe(12_000_000);
+    expect(judgeSlot("1,500", "1500", "basic")).toBe(true);
+    expect(judgeSlot("1,500", "one thousand five hundred", "basic")).toBe(true);
+    expect(judgeSlot("1500", "1,500", "basic")).toBe(true);
+    // 쉼표 자리가 천 단위가 아니면 숫자로 읽지 않는다 · 시각 · 소수도
+    expect(numberValue("1,50")).toBeNull();
+    expect(numberValue("10:30")).toBeNull();
+    expect(numberValue("1.5")).toBeNull();
   });
   it("심화형은 글자 칸이 정해져 있어 글자 그대로만", () => {
     expect(judgeSlot("15", "fifteen", "advanced")).toBe(false);

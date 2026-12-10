@@ -41,13 +41,17 @@ export interface ExamState {
   entries: ExamEntry[];
 }
 
+/**
+ * 사건마다 화면이 보이던 문항 번호(`index` = 그때의 `current`)를 싣는다. 서버가 시각으로 문항을 넘긴 뒤에
+ * 늦게 온 사건이 아직 안 본 다음 문항에 적히지 않게 — 다르면 `MOVED_ON`(넘긴 상태는 서비스가 저장한다).
+ */
 export type ExamEvent =
-  | { type: "audioEnded" }
-  | { type: "answer"; choice: number }
-  | { type: "next" };
+  | { type: "audioEnded"; index: number }
+  | { type: "answer"; index: number; choice: number }
+  | { type: "next"; index: number };
 
 export type ExamRejection =
-  "FINISHED" | "TOO_EARLY" | "INVALID" | "OUT_OF_ORDER";
+  "FINISHED" | "TOO_EARLY" | "INVALID" | "OUT_OF_ORDER" | "MOVED_ON";
 export type ExamResult =
   | { ok: true; state: ExamState }
   | { ok: false; code: ExamRejection; message: string };
@@ -57,6 +61,7 @@ const MESSAGES: Record<ExamRejection, string> = {
   TOO_EARLY: "음성이 끝난 뒤에 알려 주세요.",
   INVALID: "요청 값을 확인해 주세요.",
   OUT_OF_ORDER: "음성이 끝난 뒤에 다음 문제로 넘어갈 수 있습니다.",
+  MOVED_ON: "시간이 지나 다음 문제로 넘어갔습니다.",
 };
 const reject = (code: ExamRejection): ExamResult => ({
   ok: false,
@@ -122,6 +127,7 @@ export function advanceExam(
 ): ExamResult {
   const settled = settleExam(state, now);
   if (settled.finishedAt) return reject("FINISHED");
+  if (event.index !== settled.current) return reject("MOVED_ON");
   const item = settled.items[settled.current]!;
   const entry = settled.entries[settled.current]!;
   const replace = (patch: Partial<ExamEntry>): ExamState => ({

@@ -18,8 +18,15 @@ const policy = (over: Partial<ItemFlowPolicy> = {}): ItemFlowPolicy => ({
 });
 const T0 = "2026-12-10T10:00:00.000Z";
 const at = (s: number) => new Date(Date.parse(T0) + s * 1000).toISOString();
-const start = (p = policy()) =>
-  startItem({ sentenceCount: 3, choiceCount: 5, answer: 2 }, p, T0);
+// 음원 20초 · 문장 1 ~ 1.5초 — 아래 시험의 시각(듣기 30초 · 문장 1초 간격)이 모두 음원보다 늦다
+const SHAPE = {
+  sentenceCount: 3,
+  choiceCount: 5,
+  answer: 2,
+  audioMs: 20_000,
+  sentenceMs: [1_000, 1_500, 1_000],
+};
+const start = (p = policy()) => startItem(SHAPE, p, T0);
 
 function run(state: ItemFlowState, events: [ItemFlowEvent, number][]) {
   for (const [event, s] of events) {
@@ -117,6 +124,45 @@ describe("한 문항의 흐름 — 서버가 차례를 지킨다", () => {
     ]);
     expect(s.phase).toBe("question");
     expect(s.sentencePlays).toBe(4);
+  });
+
+  it("«듣기 끝» · «들음»은 음원이 실제로 끝날 만큼 지나야 받는다 — 재생기 반올림 1초까지", () => {
+    const slow = startItem(
+      { ...SHAPE, audioMs: 30_000, sentenceMs: [4_000, 6_000, 3_000] },
+      policy(),
+      T0,
+    );
+    expect(advanceItem(slow, { type: "listened" }, at(28.9))).toMatchObject({
+      ok: false,
+      code: "TOO_EARLY",
+    });
+    let s = run(slow, [
+      [{ type: "listened" }, 29],
+      [{ type: "answer", choice: 1 }, 40],
+    ]);
+    // 4초 문장을 1초 만에 «들었다»는 안 받는다 — 들은 횟수도 안 는다
+    const early = advanceItem(s, { type: "heard", sentence: 0 }, at(41));
+    expect(early).toMatchObject({ ok: false, code: "TOO_EARLY" });
+    s = run(s, [[{ type: "heard", sentence: 0 }, 43]]);
+    // 다음 문장은 앞 문장을 들은 때부터 센다(43 + 6 − 1 = 48)
+    expect(
+      advanceItem(s, { type: "heard", sentence: 1 }, at(47.9)),
+    ).toMatchObject({ ok: false, code: "TOO_EARLY" });
+    s = run(s, [
+      [{ type: "heard", sentence: 1 }, 48],
+      [{ type: "heard", sentence: 2 }, 50],
+      [{ type: "retry" }, 50],
+    ]);
+    expect(s.phase).toBe("question");
+    expect(s.sentencePlays).toBe(3);
+    // 두 번째로 틀리면 다시 그때부터 센다
+    s = run(s, [[{ type: "answer", choice: 3 }, 60]]);
+    expect(
+      advanceItem(s, { type: "heard", sentence: 2 }, at(61.9)),
+    ).toMatchObject({ ok: false, code: "TOO_EARLY" });
+    expect(advanceItem(s, { type: "heard", sentence: 2 }, at(62)).ok).toBe(
+      true,
+    );
   });
 
   it("첫 다시 듣기는 영문만 — 두 번째로 틀려야 해석을 켤 수 있다", () => {

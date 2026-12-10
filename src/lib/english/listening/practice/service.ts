@@ -8,6 +8,10 @@
  * 🔴 학생은 세션의 studentId 만 쓴다(요청의 학생 id 를 믿지 않는다). 남의 판은 404.
  * 🔴 교사의 숙제는 `withinOwnerScope` · 목록은 `ownedRowsWhere` 와 같은 조건. 학생은 학생 접근으로 거른다.
  * 🔴 숙제의 판은 «오늘(학원 날짜)»의 계획에 있는 문항만 연다.
+ * 🔴 연습 판으로 정답을 미리 얻는 길을 닫는다(검토 1-1) — 판 시작 · 읽기 · 사건 모두에서 본다.
+ *    ① 열린 실전이 있으면 그 회차 문항의 판은 409 `EXAM_OPEN`(숙제 판도).
+ *    ② 그날 숙제에 든 문항은 그 숙제 문항을 끝내기 전까지 혼자 연습 판이 409 `HOMEWORK_FIRST`(임시 기본값 —
+ *       «한 번에 맞힘을 그 문항의 첫 판으로 셀지»와 함께 원장님께 여쭐 것).
  */
 import { kstDateOf } from "@/lib/kstDate";
 import { withinOwnerScope, type ScopeViewer } from "@/lib/ownerScope";
@@ -46,6 +50,7 @@ import {
   cancelHomework,
   findExam,
   findHomework,
+  findHomeworkByRequest,
   findRun,
   findRunByKey,
   homeworkRunRecords,
@@ -115,6 +120,7 @@ const FLOW_STATUS: Record<ItemFlowRejection, number> = {
   OUT_OF_ORDER: 409,
   NOT_ALL_HEARD: 409,
   TRANSLATION_LOCKED: 409,
+  TOO_EARLY: 409,
   INVALID: 400,
 };
 
@@ -181,6 +187,51 @@ export function createPracticeService(deps: {
         type: item?.type ?? null,
       };
     });
+
+  /**
+   * 연습 판의 잠금 둘(검토 1-1). 실전은 시각으로 닫아 본다(저장은 실전 쪽 요청이 한다) — 이미 끝났어야 할 실전은
+   * 잠그지 않는다. 숙제 판(`homeworkRun`)은 ①만 본다.
+   */
+  async function assertPracticeOpen(
+    tx: PracticeSql,
+    studentId: string,
+    itemId: string,
+    homeworkRun: boolean,
+    at: Date,
+  ) {
+    const exam = await openExam(tx, studentId);
+    if (exam) {
+      const settled = settleExam(exam.state, at.toISOString());
+      if (!settled.finishedAt && settled.items.some((i) => i.itemId === itemId))
+        throw new PracticeError(
+          409,
+          "EXAM_OPEN",
+          "실전 중인 회차의 문항은 실전이 끝난 뒤에 연습할 수 있습니다.",
+        );
+    }
+    if (homeworkRun) return;
+    const date = kstDateOf(at);
+    for (const hw of await studentHomeworks(tx, studentId, date)) {
+      if (
+        !planForDate(hw.settings, hw.sequence, date).some(
+          (p) => p.itemId === itemId,
+        )
+      )
+        continue;
+      const run = await findRunByKey(tx, {
+        studentId,
+        itemId,
+        homeworkId: hw.id,
+        homeworkDate: date,
+      });
+      if (run?.state.phase !== "done")
+        throw new PracticeError(
+          409,
+          "HOMEWORK_FIRST",
+          "오늘 숙제에 든 문항입니다. 숙제에서 먼저 풀어 주세요.",
+        );
+    }
+  }
 
   // ── 실전: 지난 문항을 시각으로 닫고, 끝났으면 채점까지 적는다 ──
   async function persistExam(
@@ -256,12 +307,20 @@ export function createPracticeService(deps: {
     ) {
       const me = await access.student(session);
       const { item } = await setItem(input.setId, input.itemId);
-      const date = kstDateOf(now());
-      const at = now().toISOString();
+      const clock = now();
+      const date = kstDateOf(clock);
+      const at = clock.toISOString();
       const row = await db.transaction(async (tx): Promise<RunRow> => {
         let policy = SELF_PRACTICE_POLICY;
         const homeworkId = input.homeworkId ?? null;
         const homeworkDate = homeworkId ? date : null;
+        await assertPracticeOpen(
+          tx,
+          me.studentId,
+          input.itemId,
+          homeworkId !== null,
+          clock,
+        );
         if (homeworkId) {
           const hw = await findHomework(tx, homeworkId);
           if (
@@ -305,6 +364,8 @@ export function createPracticeService(deps: {
               sentenceCount: item.sentences.length,
               choiceCount: item.choices.length,
               answer: item.answer,
+              audioMs: item.audio.endMs - item.audio.startMs,
+              sentenceMs: item.sentences.map((x) => x.endMs - x.startMs),
             },
             policy,
             at,
@@ -320,6 +381,14 @@ export function createPracticeService(deps: {
     async getRun(session: PracticeStudentSession, runId: string) {
       const me = await access.student(session);
       const run = await ownRun(db, me.studentId, runId);
+      // 끝난 판의 결과에는 정답이 있다 — 잠긴 동안은 읽기도 닫는다
+      await assertPracticeOpen(
+        db,
+        me.studentId,
+        run.item_id,
+        run.homework_id !== null,
+        now(),
+      );
       const { item } = await setItem(run.set_id, run.item_id);
       return projectRun(run, item);
     },
@@ -332,9 +401,17 @@ export function createPracticeService(deps: {
       const me = await access.student(session);
       const first = await ownRun(db, me.studentId, runId);
       const { item } = await setItem(first.set_id, first.item_id);
-      const at = now().toISOString();
+      const clock = now();
+      const at = clock.toISOString();
       const row = await db.transaction(async (tx) => {
         const run = await ownRun(tx, me.studentId, runId);
+        await assertPracticeOpen(
+          tx,
+          me.studentId,
+          run.item_id,
+          run.homework_id !== null,
+          clock,
+        );
         if (run.revision !== command.revision) throw practiceConflict();
         const event = command.event;
         let flowEvent: ItemFlowEvent;
@@ -414,8 +491,15 @@ export function createPracticeService(deps: {
             at.toISOString(),
           ),
         });
-        if (!inserted) throw practiceConflict();
-        return inserted;
+        if (inserted) return inserted;
+        // 같은 학생의 시작 둘이 함께 오면 둘째는 열린 판 유일 색인에 걸린다 — 먼저 선 판을 돌려준다(검토 §2-6 ②)
+        const raced = await openExam(tx, me.studentId);
+        if (!raced) throw practiceConflict();
+        return persistExam(
+          tx,
+          raced,
+          settleExam(raced.state, at.toISOString()),
+        );
       });
       return projectExam(
         row,
@@ -462,19 +546,27 @@ export function createPracticeService(deps: {
         );
         return { row, rejection: result.ok ? null : result };
       });
-      if (outcome.rejection)
+      const view = projectExam(outcome.row, await examSet(outcome.row.set_id));
+      if (outcome.rejection) {
+        const { code, message } = outcome.rejection;
+        // 서버가 시각으로 넘겼거나 끝냈으면 화면이 새 상태로 갈아 끼우게 같이 준다
+        const moved = code === "MOVED_ON" || code === "FINISHED";
         throw new PracticeError(
-          outcome.rejection.code === "INVALID" ? 400 : 409,
-          outcome.rejection.code,
-          outcome.rejection.message,
+          code === "INVALID" ? 400 : 409,
+          code,
+          message,
+          moved ? { exam: view } : undefined,
         );
-      return projectExam(outcome.row, await examSet(outcome.row.set_id));
+      }
+      return view;
     },
 
     // ═══ 교사 ═══
     async createHomework(
       userId: string,
       input: {
+        /** 멱등 열쇠 — 같은 교사가 같은 열쇠로 다시 보내면 처음 것을 돌려준다 */
+        requestId: string;
         classIds: string[];
         studentIds: string[];
         settings: ListeningPracticeHomeworkSettings;
@@ -505,11 +597,12 @@ export function createPracticeService(deps: {
         throw practiceInvalid("고른 조건에 맞는 문항이 없습니다.");
       const id = newId();
       const at = now().toISOString();
-      await db.transaction((tx) =>
-        insertHomework(tx, {
+      return db.transaction(async (tx) => {
+        const created = await insertHomework(tx, {
           id,
           ownerId: teacher.viewer.id,
           branchId: teacher.viewer.branchId ?? null,
+          requestId: input.requestId,
           settings: input.settings,
           sequence,
           now: at,
@@ -517,14 +610,27 @@ export function createPracticeService(deps: {
             studentId,
             classId,
           })),
-        }),
-      );
-      return {
-        homeworkId: id,
-        revision: 1,
-        students: targets.size,
-        sequenceLength: sequence.length,
-      };
+        });
+        if (created)
+          return {
+            homeworkId: id,
+            revision: 1,
+            students: targets.size,
+            sequenceLength: sequence.length,
+          };
+        const first = await findHomeworkByRequest(
+          tx,
+          teacher.viewer.id,
+          input.requestId,
+        );
+        if (!first) throw practiceConflict();
+        return {
+          homeworkId: first.id,
+          revision: first.revision,
+          students: first.students,
+          sequenceLength: first.sequence.length,
+        };
+      });
     },
 
     async listHomeworks(userId: string) {

@@ -61,7 +61,7 @@ describe("듣기평가 연습 API", () => {
       [
         "POST",
         ["exams", ID, "events"],
-        { revision: 2, event: { type: "next" } },
+        { revision: 2, event: { type: "next", index: 0 } },
         "examCommand",
       ],
     ];
@@ -149,6 +149,55 @@ describe("듣기평가 연습 API", () => {
     expect(d.service.runCommand).not.toHaveBeenCalled();
   });
 
+  it("실전 사건은 화면이 보던 문항 번호를 싣는다 — 없으면 400", async () => {
+    const d = deps();
+    for (const event of [
+      { type: "answer", choice: 2 },
+      { type: "audioEnded" },
+      { type: "next" },
+      { type: "next", index: -1 },
+    ]) {
+      const res = await handlePracticeHttp(
+        req("POST", `${BASE}/x`, { revision: 1, event }),
+        ["exams", ID, "events"],
+        student,
+        d,
+      );
+      expect(res.status, JSON.stringify(event)).toBe(400);
+    }
+    expect(d.service.examCommand).not.toHaveBeenCalled();
+  });
+
+  it("넘어간 실전 · 끝난 실전의 409 는 새 상태를 같이 준다", async () => {
+    const d = deps();
+    const exam = { examId: ID, revision: 3, current: 1, finished: false };
+    d.service.examCommand = vi.fn(async () => {
+      throw new PracticeError(
+        409,
+        "MOVED_ON",
+        "시간이 지나 다음 문제로 넘어갔습니다.",
+        { exam },
+      );
+    });
+    const res = await handlePracticeHttp(
+      req("POST", `${BASE}/x`, {
+        revision: 2,
+        event: { type: "answer", index: 0, choice: 2 },
+      }),
+      ["exams", ID, "events"],
+      student,
+      d,
+    );
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({
+      error: {
+        code: "MOVED_ON",
+        message: "시간이 지나 다음 문제로 넘어갔습니다.",
+      },
+      exam,
+    });
+  });
+
   it("숙제 설정 — 합격선 50~100 · 하루 1~20문항 · 기간 1년 안", async () => {
     const d = deps();
     const settings = {
@@ -161,15 +210,21 @@ describe("듣기평가 연습 API", () => {
       dictationScope: "all",
       dictationForm: null,
     };
-    const send = (s: unknown) =>
+    const REQUEST = "4b1f2c0e-8a7d-4c3b-9e2f-1a2b3c4d5e6f";
+    const send = (s: unknown, requestId: unknown = REQUEST) =>
       handlePracticeHttp(
-        req("POST", `${BASE}/x`, { classIds: [ID], settings: s }),
+        req("POST", `${BASE}/x`, {
+          ...(requestId === "omit" ? {} : { requestId }),
+          classIds: [ID],
+          settings: s,
+        }),
         ["homeworks"],
         teacher,
         d,
       );
     expect((await send(settings)).status).toBe(201);
     expect(d.service.createHomework).toHaveBeenLastCalledWith(ID, {
+      requestId: REQUEST,
       classIds: [ID],
       studentIds: [],
       settings: { ...settings, passMark: 70, retryBelowPass: false },
@@ -181,6 +236,9 @@ describe("듣기평가 연습 API", () => {
       { ...settings, weekdays: [1, 1] },
     ])
       expect((await send(bad)).status).toBe(400);
+    // 두 번 눌러도 한 벌 — 멱등 열쇠가 없으면 받지 않는다
+    expect((await send(settings, "omit")).status).toBe(400);
+    expect((await send(settings, "again")).status).toBe(400);
   });
 
   it("서비스 스위치가 꺼지면 404 · 다른 사이트의 쓰기는 403 · 서비스 오류는 그 꼴 그대로", async () => {
