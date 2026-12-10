@@ -19,6 +19,7 @@ import { BranchPickerField, type BranchPickerProps } from "./BranchPicker";
 import { useExamSubject } from "../examSubject";
 import { useLevelColors } from "./levelColors";
 import t from "./SchoolTrends.module.css";
+import { KST_OFFSET_MS } from "@/lib/kstDate";
 
 /**
  * 기출분석 «학교 경향» 탭의 화면 — 시안 H1 `/dev/exam-analysis-hifi` «학교 경향»을 그대로 옮겼다
@@ -46,7 +47,7 @@ const SCHOOL_LEVEL_STEP: Record<string, number> = {
 export function formatInsightTime(iso: string): string | null {
   const ms = Date.parse(iso);
   if (Number.isNaN(ms)) return null;
-  const k = new Date(ms + 9 * 60 * 60 * 1000);
+  const k = new Date(ms + KST_OFFSET_MS);
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${k.getUTCMonth() + 1}월 ${k.getUTCDate()}일 ${pad(k.getUTCHours())}:${pad(k.getUTCMinutes())}`;
 }
