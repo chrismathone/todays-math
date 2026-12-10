@@ -5,7 +5,13 @@
  * 원본 글은 쓰지 않는다(지어낸 글 · 가짜 소리만). 값이 드는 호출은 없다.
  */
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -31,7 +37,10 @@ import {
   START_CHIME_SAMPLES,
   startChimePcm,
 } from "../../../scripts/listening-practice/variants/lib/chime";
-import { checkCap } from "../../../scripts/listening-practice/variants/lib/cost";
+import {
+  checkCap,
+  transcribeSpend,
+} from "../../../scripts/listening-practice/variants/lib/cost";
 import {
   NoRetryError,
   mapLimit,
@@ -88,6 +97,7 @@ import {
 import { dialogueTimingFromOriginalSet } from "../../../scripts/listening-practice/variants/lib/originalSetTiming";
 import {
   bestCorrelation,
+  migratedCopyJson,
   segmentCorrelation,
 } from "../../../scripts/listening-practice/variants/migrate-transcript-keys";
 import {
@@ -102,6 +112,10 @@ import {
   solveSheetDigests,
   stampSolveJson,
 } from "../../../scripts/listening-practice/variants/solve-sheet";
+import {
+  judgeWithFiles,
+  reviewFiles,
+} from "../../../scripts/listening-practice/variants/review-set";
 import { listeningPracticeSetSchema } from "@/contracts/listeningPractice.contract";
 
 /* ───────────── 지어낸 원고 · 가짜 소리 ───────────── */
@@ -532,6 +546,70 @@ describe("compareItems — 한 담화 두 문항", () => {
 });
 
 /* ───────────── B1 — 예산 문 ───────────── */
+
+describe("값 셈 — 옮김 사본은 값 0", () => {
+  it("옮김이 만든 사본(migratedFrom)이 있어도 회차의 전사 값은 옮기기 전과 같다", () => {
+    const root = mkdtempSync(path.join(tmpdir(), "variants-cost-"));
+    try {
+      const originals: [string, string, Record<string, unknown>][] = [
+        [
+          "low/transcripts",
+          "q01-dialogue-aaaaaaaaaaaaaaaaaaaaaaaa.json",
+          {
+            model: "gpt-4o-transcribe",
+            language: "en",
+            seconds: 24.78,
+            text: "Hello there.",
+          },
+        ],
+        [
+          "low/transcripts",
+          "q01-prompt-bbbbbbbbbbbbbbbbbbbbbbbb.json",
+          {
+            model: "gpt-4o-transcribe",
+            language: "ko",
+            text: "알맞은 것을 고르시오.",
+          },
+        ],
+        [
+          "mid/clip-transcripts",
+          "q2-l0-t0-cccccccccccccccccccccccc.json",
+          {
+            model: "gpt-4o-mini-transcribe",
+            language: "en",
+            seconds: 3.1,
+            text: "See you.",
+          },
+        ],
+      ];
+      for (const [folder, name, record] of originals) {
+        mkdirSync(path.join(root, folder), { recursive: true });
+        writeFileSync(path.join(root, folder, name), JSON.stringify(record));
+      }
+      const before = transcribeSpend(REF, root);
+      expect(before.calls).toBe(3);
+      expect(before.usd).toBeGreaterThan(0);
+      // 옮김 도구가 쓰는 그대로 새 이름의 사본을 둔다(옛 파일은 남는다).
+      originals.forEach(([folder, name, record], index) =>
+        writeFileSync(
+          path.join(
+            root,
+            folder,
+            `copy-${index}-dddddddddddddddddddddddd.json`,
+          ),
+          migratedCopyJson(record as never, name),
+        ),
+      );
+      const after = transcribeSpend(REF, root);
+      expect(after.usd).toBe(before.usd);
+      expect(after.calls).toBe(before.calls);
+      expect(after.minutes).toBe(before.minutes);
+      expect(after.migratedCopies).toBe(3);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
 
 describe("예산 문", () => {
   let dir: string;
@@ -996,6 +1074,97 @@ describe("옮김 도구 — 조각마다 상관", () => {
 });
 
 /* ───────────── 검수 끝 표지 — review.json ───────────── */
+
+describe("검수 끝 표지 — 싣는 바이트 전부의 지문(files)", () => {
+  let dir: string;
+  beforeEach(() => {
+    dir = mkdtempSync(path.join(tmpdir(), "variants-review-files-"));
+    mkdirSync(path.join(dir, "images"));
+    mkdirSync(path.join(dir, "transcripts"));
+    writeFileSync(path.join(dir, "set.json"), '{"items":[]}');
+    writeFileSync(path.join(dir, "audio.mp3"), Buffer.from([1, 2, 3]));
+    writeFileSync(
+      path.join(dir, "images", "q01-stem.png"),
+      Buffer.from([9, 9]),
+    );
+    // 작업 파일 — 표지에 들지 않는다.
+    for (const name of [
+      "cost.json",
+      "timeline.json",
+      "clip-qa.json",
+      "solve-low.md",
+      "review.json",
+      "source.json",
+    ])
+      writeFileSync(path.join(dir, name), "{}");
+    writeFileSync(path.join(dir, "transcripts", "q01-dialogue-x.json"), "{}");
+  });
+  afterEach(() => rmSync(dir, { recursive: true, force: true }));
+  it("set.json · audio.mp3 · images/ 아래만 — 세트 폴더 기준 POSIX 경로 · 소문자 hex sha256", () => {
+    const files = reviewFiles(dir);
+    expect(Object.keys(files)).toEqual([
+      "audio.mp3",
+      "images/q01-stem.png",
+      "set.json",
+    ]);
+    expect(files["audio.mp3"]).toBe(
+      "039058c6f2c0cb492c533b0a4d14ef77cc0f78abccced5287d84a1a2011cfb81",
+    );
+    for (const value of Object.values(files))
+      expect(value).toMatch(/^[0-9a-f]{64}$/);
+  });
+  it("음원만 · 그림만 바꾸거나 그림을 더하면 files 가 달라진다", () => {
+    const before = reviewFiles(dir);
+    writeFileSync(path.join(dir, "audio.mp3"), Buffer.from([1, 2, 4]));
+    const audio = reviewFiles(dir);
+    expect(audio["audio.mp3"]).not.toBe(before["audio.mp3"]);
+    expect(audio["set.json"]).toBe(before["set.json"]);
+    writeFileSync(
+      path.join(dir, "images", "q01-stem.png"),
+      Buffer.from([9, 8]),
+    );
+    const image = reviewFiles(dir);
+    expect(image["images/q01-stem.png"]).not.toBe(audio["images/q01-stem.png"]);
+    mkdirSync(path.join(dir, "images", "sub"));
+    writeFileSync(
+      path.join(dir, "images", "sub", "q02-c1.png"),
+      Buffer.from([7]),
+    );
+    const added = reviewFiles(dir);
+    expect(Object.keys(added)).toEqual([
+      "audio.mp3",
+      "images/q01-stem.png",
+      "images/sub/q02-c1.png",
+      "set.json",
+    ]);
+    // 작업 파일을 바꿔도 그대로.
+    writeFileSync(path.join(dir, "cost.json"), '{"x":1}');
+    writeFileSync(path.join(dir, "timeline.json"), '{"x":1}');
+    expect(reviewFiles(dir)).toEqual(added);
+  });
+  it("판정하는 동안 바이트가 바뀌면 stable 이 거짓 — 표지를 쓰지 않는다", async () => {
+    const calm = await judgeWithFiles(dir, () => "판정");
+    expect(calm).toMatchObject({ result: "판정", stable: true });
+    expect(calm.files).toEqual(reviewFiles(dir));
+    const raced = await judgeWithFiles(dir, () => {
+      writeFileSync(path.join(dir, "audio.mp3"), Buffer.from([5]));
+      return "판정";
+    });
+    expect(raced.stable).toBe(false);
+    const work = await judgeWithFiles(dir, () => {
+      writeFileSync(path.join(dir, "timeline.json"), '{"y":2}');
+      return "판정";
+    });
+    expect(work.stable).toBe(true);
+  });
+  it("없는 것은 빠진다 — 합성 전 판은 빈 꼴", () => {
+    rmSync(path.join(dir, "audio.mp3"));
+    rmSync(path.join(dir, "images"), { recursive: true });
+    expect(Object.keys(reviewFiles(dir))).toEqual(["set.json"]);
+    rmSync(path.join(dir, "set.json"));
+    expect(reviewFiles(dir)).toEqual({});
+  });
+});
 
 describe("검수 끝 표지", () => {
   const source = makeSource();
