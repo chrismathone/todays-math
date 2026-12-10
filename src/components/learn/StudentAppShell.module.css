@@ -47,4 +47,8 @@
   .content {
     padding: 16px 12px calc(96px + env(safe-area-inset-bottom, 0px));
   }
+  /* 듣기평가 연습을 푸는 동안은 아래 메뉴가 숨으니 그 자리도 비우지 않는다(D-166 Hi-fi H1) */
+  .shell:has([data-listening-practice="solving"]) .content {
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
 }

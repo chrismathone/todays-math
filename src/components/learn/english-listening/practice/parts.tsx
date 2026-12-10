@@ -1,0 +1,157 @@
+"use client";
+
+/** 듣기평가 연습 — 여러 장면이 같이 쓰는 부품(머리 · 듣기 원 · 보기 · 점). 시안 H1 의 부품 그대로. */
+import type { ListeningPracticeChoice } from "@/contracts/listeningPractice.contract";
+import { CIRCLED, clock, isNumberOnly } from "./labels";
+import s from "./practice.module.css";
+
+export function SolveHeader({
+  no,
+  of,
+  tag,
+  right,
+  onExit,
+}: {
+  no: number;
+  of: number;
+  tag?: string;
+  /** 나가기 대신 놓을 것(실전처럼의 경과 시간) */
+  right?: React.ReactNode;
+  onExit?: () => void;
+}) {
+  return (
+    <div className={s.hd}>
+      {tag ? <span className={s.tag}>{tag}</span> : null}
+      <span className={s.no}>
+        <b>{no}</b>
+        <small>/ {of}</small>
+      </span>
+      <span className={s.prog} aria-hidden="true">
+        {Array.from({ length: of }, (_, i) => (
+          <i key={i} data-on={i < no ? "true" : undefined} />
+        ))}
+      </span>
+      {right ??
+        (onExit ? (
+          <button type="button" className={`${s.btn} ${s.sm}`} onClick={onExit}>
+            나가기
+          </button>
+        ) : null)}
+    </div>
+  );
+}
+
+export function Step({ children }: { children: React.ReactNode }) {
+  return <p className={s.stp}>{children}</p>;
+}
+
+export function ListenRing({
+  remainingMs,
+  totalMs,
+}: {
+  remainingMs: number;
+  totalMs: number;
+}) {
+  const fraction = totalMs > 0 ? Math.max(0, remainingMs) / totalMs : 0;
+  return (
+    <div className={s.ringw}>
+      <div
+        className={s.ring}
+        style={{ ["--p" as string]: `${Math.round(fraction * 1000) / 10}%` }}
+        aria-hidden="true"
+      />
+      <div className={s.ringText} role="timer" aria-label="남은 시간">
+        <b>{clock(remainingMs)}</b>
+        <span>남은 시간</span>
+      </div>
+    </div>
+  );
+}
+
+/** 보기 — 글은 한 줄씩, 그림은 두 줄 칸(2 · 2 · 1). 번호뿐인 보기는 번호를 한 번만. */
+export function Choices({
+  name,
+  choices,
+  value,
+  onChange,
+  imageUrl,
+  disabled,
+}: {
+  name: string;
+  choices: readonly ListeningPracticeChoice[];
+  value: number | null;
+  onChange: (choice: number) => void;
+  imageUrl: (key: string) => string;
+  disabled?: boolean;
+}) {
+  const pictures = choices.every((c) => c.kind === "image");
+  return (
+    <fieldset className={pictures ? s.pics : s.choices}>
+      <legend className="sr-only">보기</legend>
+      {choices.map((choice, i) => {
+        const n = i + 1;
+        const input = (
+          <input
+            type="radio"
+            name={name}
+            checked={value === n}
+            disabled={disabled}
+            onChange={() => onChange(n)}
+            aria-label={
+              choice.kind === "image"
+                ? `${CIRCLED[i]} ${choice.image.alt ?? `${n}번 그림`}`
+                : undefined
+            }
+          />
+        );
+        if (choice.kind === "image")
+          return (
+            <label key={n}>
+              <span className={s.cn} aria-hidden="true">
+                {CIRCLED[i]}
+              </span>
+              {input}
+              {/* eslint-disable-next-line @next/next/no-img-element -- 회차 그림은 원천의 주소 그대로(최적화 길을 타지 않는다) */}
+              <img
+                className={s.pic}
+                src={imageUrl(choice.image.key)}
+                alt=""
+                width={choice.image.width}
+                height={choice.image.height}
+              />
+            </label>
+          );
+        return (
+          <label key={n} className={s.choice}>
+            {input}
+            <span className={s.cn}>{CIRCLED[i]}</span>
+            {isNumberOnly(choice.text) ? null : <span>{choice.text}</span>}
+          </label>
+        );
+      })}
+    </fieldset>
+  );
+}
+
+export function Dots({
+  count,
+  current,
+  heard,
+}: {
+  count: number;
+  current: number;
+  heard: readonly number[];
+}) {
+  return (
+    <div className={s.dots} aria-hidden="true" data-testid="relisten-dots">
+      {Array.from({ length: count }, (_, i) => (
+        <i
+          key={i}
+          data-state={
+            i === current ? "current" : heard.includes(i) ? "heard" : "todo"
+          }
+        />
+      ))}
+    </div>
+  );
+}

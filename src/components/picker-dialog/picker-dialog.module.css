@@ -176,4 +176,10 @@
   .footer {
     padding: 10px 16px;
   }
+  /* 폰에서도 내용만큼 뜬 창(`phone="fit"` — 듣기평가 연습 고르기 창, 시안 H1 2026-12-11) */
+  .dialog[data-size="fit"][data-phone="fit"] {
+    width: calc(100vw - 32px);
+    height: fit-content;
+    max-height: calc(100dvh - 32px);
+  }
 }
