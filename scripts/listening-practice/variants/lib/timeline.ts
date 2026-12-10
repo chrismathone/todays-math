@@ -93,7 +93,8 @@ export function passageNumbers(source: VariantSource): Set<number> {
 }
 
 /**
- * 묶음 안내를 받은 문항과 그 묶음의 나머지(같은 발문)를 가린다 — 이 문항들은 번호만 읽는다.
+ * 묶음 안내를 받은 문항과 그 묶음의 나머지를 가린다 — 이 문항들은 번호만 읽는다. 묶음의 크기는 원고의 `groupSize`
+ * (기본 2)로 정한다 — 발문 글이 우연히 같은 다음 문항까지 번호만 읽히지 않게(검토 S6). 원고 꼴이 «뒤 문항은 같은 발문»을 지킨다.
  * 한 담화 두 문항은 문항마다 발문이 달라 담화 뒤에 발문을 다 읽는다(여기에 넣지 않는다).
  */
 export function sharedStemNumbers(source: VariantSource): Set<number> {
@@ -101,11 +102,11 @@ export function sharedStemNumbers(source: VariantSource): Set<number> {
   const passages = passageNumbers(source);
   source.items.forEach((item, position) => {
     if (!item.groupIntroKo || passages.has(item.number)) return;
-    shared.add(item.number);
-    for (const next of source.items.slice(position + 1)) {
-      if (next.groupIntroKo || next.stemKo !== item.stemKo) break;
-      shared.add(next.number);
-    }
+    for (const member of source.items.slice(
+      position,
+      position + (item.groupSize ?? 2),
+    ))
+      shared.add(member.number);
   });
   return shared;
 }

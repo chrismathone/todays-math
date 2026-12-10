@@ -6,8 +6,14 @@
  *   · `longestInnerSilenceMs` — 조각 안의 긴 쉼(앞뒤를 자른 뒤). 낱말 오류율이 못 보는 «말 사이 멈춤».
  *   · `koreanCer` — 한국어 발문의 글자 오류율(띄어쓰기 · 문장 부호는 안 센다 · 숫자는 한자어 읽기로).
  */
-import { alignWords, werTokens, type WerResult } from "./textMetrics";
+import {
+  alignWords,
+  werTokens,
+  type WerResult,
+  type WordList,
+} from "./textMetrics";
 import { sinoKorean } from "./korean";
+import { nameTokens } from "./metrics";
 
 export interface LineErrors {
   index: number;
@@ -17,8 +23,133 @@ export interface LineErrors {
   insertions: string[];
 }
 
+/** 원고의 이름을 전사기가 다른 철자로 적은 곳(«Ann» → «Anne» · «Yujin» → «Eugene») — 흠이 아니라 따로 센다. */
+export interface SpellingVariant {
+  name: string;
+  heard: string;
+}
+
 export interface ItemTranscriptCheck extends WerResult {
   lines: LineErrors[];
+  /** 이름 표기 차이 — 다시 녹음을 부르지 않는다(사람이 듣는다). */
+  spellingVariants: SpellingVariant[];
+}
+
+/** 대문자로 시작해도 이름이 아닌 말 — 이음말(«Hmm» 이 빠지면 «이름 놓침»으로 다시 녹음했다). */
+const INTERJECTIONS = new Set([
+  "hmm",
+  "hm",
+  "um",
+  "umm",
+  "uh",
+  "uhh",
+  "oh",
+  "ah",
+  "aha",
+  "ahh",
+  "wow",
+  "oops",
+  "huh",
+  "hey",
+  "whoa",
+  "yay",
+  "ouch",
+  "ugh",
+  "er",
+  "erm",
+  "mm",
+  "mmm",
+]);
+
+/** 견줄 때 «반드시 맞아야 할» 이름 낱말(`werTokens` 꼴) — 원고의 이름 목록에서 이음말을 뺀다. */
+export function criticalNames(lines: string[], list: WordList): string[] {
+  return [...nameTokens(lines, list)]
+    .flatMap((name) => werTokens(name))
+    .filter((token) => !INTERJECTIONS.has(token));
+}
+
+const VOWEL_GROUPS: [RegExp, string][] = [
+  [/^(oo|ou|eu|u)/, "u"],
+  [/^(ee|ea|ie|i|y)/, "i"],
+  [/^(ae|ai|ay|ei|ey|e)/, "e"],
+  [/^(oa|o)/, "o"],
+  [/^a/, "a"],
+];
+
+/**
+ * 이름의 첫 홀소리 무리(«Soomi» → u · «Tim» → i). 끝 e 로 길어진 a · i · o(«Jake» · «Mike» · «Rose»)는 따로 —
+ * «Jake» 와 «Jack» 은 다른 이름이다. u 는 길어져도 같은 소리로 둔다(«Jun» · «June»).
+ */
+function firstVowel(word: string): string | null {
+  const at = word.search(/[aeiouy]/);
+  if (at < 0) return null;
+  const rest = word.slice(at);
+  const long = /^([aio])[^aeiouy]e$/.exec(rest);
+  if (long) return `${long[1]}:`;
+  for (const [pattern, group] of VOWEL_GROUPS)
+    if (pattern.test(rest)) return group;
+  return null;
+}
+
+/**
+ * 이름의 닿소리 뼈대 — 한국 이름 로마자의 흔한 갈래(b/p · d/t · g/k · r/l · 연음 g → j)와 홀소리 · h · w · y 를 덮는다.
+ * «Yujin» · «Eugene» → JN, «Jina» · «Gina» → JN, «Gangneung» → KNKNK.
+ * `softG` 가 거짓이면 e · i · y 앞의 g 도 K 로 읽는다(«Gengnong» → KNKNK — 영어 철자의 g 는 둘 다 된다).
+ */
+export function nameSkeleton(word: string, softG = true): string {
+  const letters = word
+    .toLowerCase()
+    .replace(/[^a-z]/g, "")
+    .replace(/ph/g, "f")
+    .replace(/ck/g, "k")
+    .replace(/q/g, "k")
+    .replace(/x/g, "ks")
+    .replace(/c(?=[eiy])/g, "s")
+    .replace(/c/g, "k")
+    .replace(/dg/g, "j")
+    .replace(/g(?=[eiy])/g, softG ? "j" : "g")
+    .replace(/z/g, "s")
+    .replace(/v/g, "b");
+  const classes: Record<string, string> = {
+    b: "B",
+    p: "B",
+    d: "T",
+    t: "T",
+    k: "K",
+    g: "K",
+    j: "J",
+    s: "S",
+    l: "L",
+    r: "L",
+    m: "M",
+    n: "N",
+    f: "F",
+  };
+  let out = "";
+  for (const letter of letters) {
+    const mark = classes[letter];
+    if (mark && !out.endsWith(mark)) out += mark;
+  }
+  return out;
+}
+
+/**
+ * 받아 적은 낱말이 원고 이름의 다른 철자인가 — 닿소리 뼈대가 같고, 짧은 이름(4글자 이하)은 첫 홀소리도 같아야 한다
+ * («Tom» · «Tim» 은 다른 이름). 수 · 다른 낱말로 바뀐 것은 아니다.
+ */
+export function isNameSpelling(name: string, heard: string): boolean {
+  if (!/^[a-z]+$/.test(name) || !/^[a-z]+$/.test(heard)) return false;
+  if (name === heard) return true;
+  const skeletons = new Set([nameSkeleton(name), nameSkeleton(name, false)]);
+  if (
+    !nameSkeleton(name) ||
+    ![nameSkeleton(heard), nameSkeleton(heard, false)].some((k) =>
+      skeletons.has(k),
+    )
+  )
+    return false;
+  if (name.length <= 4 && firstVowel(name) !== firstVowel(heard)) return false;
+  return true;
 }
 
 /**
@@ -76,6 +207,7 @@ export function lineErrors(
       .filter((word) => /^[a-z]{3,}$/.test(word))
       .map((word) => [nameKey(word), word]),
   );
+  const spellingVariants: SpellingVariant[] = [];
   const rawHyp = werTokens(joinSplitNames(hypothesis, critical));
   const hyp: string[] = [];
   for (let i = 0; i < rawHyp.length; i++) {
@@ -92,12 +224,16 @@ export function lineErrors(
         : undefined;
     if (joined && !nameByKey.has(nameKey(token))) {
       hyp.push(joined);
+      spellingVariants.push({ name: joined, heard: `${token} ${next}` });
       i++;
       continue;
     }
-    hyp.push(
-      /^[a-z]+$/.test(token) ? (nameByKey.get(nameKey(token)) ?? token) : token,
-    );
+    const mapped = /^[a-z]+$/.test(token)
+      ? nameByKey.get(nameKey(token))
+      : undefined;
+    if (mapped && mapped !== token)
+      spellingVariants.push({ name: mapped, heard: token });
+    hyp.push(mapped ?? token);
   }
   const ops = alignWords(refTokens, hyp);
   const perLine: LineErrors[] = lines.map((_, index) => ({
@@ -115,12 +251,23 @@ export function lineErrors(
     wer: 0,
     criticalMisses: [],
     lines: perLine,
+    spellingVariants,
   };
   let refPos = 0;
   const isCritical = (token: string) =>
     critical.has(token) || /^\d/.test(token);
   for (const op of ops) {
     if (op.op === "equal") {
+      refPos++;
+      continue;
+    }
+    // 원고 이름을 다른 철자로 적은 것 — 틀림으로 세지 않고 표기 차이로 따로 둔다.
+    if (
+      op.op === "sub" &&
+      critical.has(op.ref) &&
+      isNameSpelling(op.ref, op.hyp)
+    ) {
+      spellingVariants.push({ name: op.ref, heard: op.hyp });
       refPos++;
       continue;
     }
@@ -222,10 +369,36 @@ export function longestInnerSilenceMs(
   return longest * frameMs;
 }
 
-/** 견줄 한국어 글자 — 숫자는 한자어 읽기로, 띄어쓰기 · 문장 부호 · 따옴표는 지운다. 영어 낱말은 소문자로 둔다. */
+/** 한자 수(전사기가 «십구 번»을 «十九번» · «20番» 으로 적는다) → 한자어 읽기. */
+const HANJA_NUMERALS: Record<string, string> = {
+  零: "영",
+  〇: "영",
+  一: "일",
+  二: "이",
+  三: "삼",
+  四: "사",
+  五: "오",
+  六: "육",
+  七: "칠",
+  八: "팔",
+  九: "구",
+  十: "십",
+  百: "백",
+  千: "천",
+};
+const HANJA_NUMBER = /[零〇一二三四五六七八九十百千]+/g;
+
+/**
+ * 견줄 한국어 글자 — 숫자는 한자어 읽기로(아라비아 숫자 · 전각 숫자 · 한자 수 모두), 수 뒤의 «番 · 本 · 號»는 «번»으로,
+ * 띄어쓰기 · 문장 부호 · 따옴표는 지운다. 영어 낱말은 소문자로 둔다.
+ */
 export function koreanCompareChars(text: string): string[] {
   const spelled = text
-    .normalize("NFC")
+    .normalize("NFKC")
+    .replace(/([\d零〇一二三四五六七八九十百千])\s*[番本號号]/g, "$1번")
+    .replace(HANJA_NUMBER, (hanja) =>
+      [...hanja].map((c) => HANJA_NUMERALS[c]).join(""),
+    )
     .replace(/\d+/g, (digits) => sinoKorean(Number(digits)));
   return [...spelled.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "")];
 }
@@ -312,9 +485,15 @@ export interface ClipPace {
 export function clipVerdict(input: ClipVerdictInput): {
   defects: string[];
   score: number;
+  /** 흠이 «이름이 다르게 들림» 하나뿐인가 — 그러면 이름을 알려 주고 한 번 더 받아 적어 본다(다시 녹음 전에 — 검토 S1). */
+  nameOnly: boolean;
+  /** 이름 표기 차이(흠 아님 — 따로 센다). */
+  spellingVariants: SpellingVariant[];
 } {
   const defects: string[] = [];
   let score = 0;
+  let nameOnly = false;
+  let spellingVariants: SpellingVariant[] = [];
   // 느리게 읽힌 조각은 문장 사이 쉼도 길다 — 멈춤 상한을 빠르기로 나눈다.
   const stretch = 1 / (input.speed ?? 1);
   if (input.kind === "en") {
@@ -339,6 +518,14 @@ export function clipVerdict(input: ClipVerdictInput): {
       defects.push(`멈춤 ${input.innerSilenceMs}ms`);
     score = addDrop * 2 + check.substitutions + check.criticalMisses.length * 3;
     if (input.innerSilenceMs > silenceLimit) score += 5;
+    spellingVariants = check.spellingVariants ?? [];
+    nameOnly =
+      defects.length === 1 &&
+      check.criticalMisses.length > 0 &&
+      check.criticalMisses.every(
+        (m) =>
+          /^[a-z]+$/.test(m.ref) && (m.hyp === null || /^[a-z']+$/.test(m.hyp)),
+      );
   } else {
     if (input.cer.cer > CLIP_LIMITS.koCer)
       defects.push(`글자 오류 ${(input.cer.cer * 100).toFixed(0)}%`);
@@ -359,7 +546,12 @@ export function clipVerdict(input: ClipVerdictInput): {
       score += 4;
     }
   }
-  return { defects, score };
+  return {
+    defects,
+    score,
+    nameOnly: nameOnly && defects.length === 1,
+    spellingVariants,
+  };
 }
 
 /**
