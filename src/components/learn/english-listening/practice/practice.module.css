@@ -784,3 +784,287 @@ button.play {
 .app[data-tone="navy"] .pics label:has(input:checked) .cn {
   background: var(--lp-navy-on);
 }
+
+/* ── 받아쓰기 — 대화 꼴(final-4 · 5 · 6) ─────────────── */
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  padding-bottom: 8px;
+}
+.bub {
+  align-self: flex-start;
+  max-width: 90%;
+  padding: 8px 12px 9px;
+  border-radius: 12px;
+  background: var(--learn-surface);
+  border: 1px solid var(--learn-track);
+}
+.bubM {
+  align-self: flex-end;
+  background: var(--learn-wash);
+  border-color: var(--learn-line);
+}
+.bubCur {
+  outline: 2px solid var(--learn-accent);
+  outline-offset: -1px;
+}
+.bubTodo {
+  opacity: 0.5;
+}
+.who {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--learn-muted);
+}
+.bact {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+.typeLine {
+  position: relative;
+  display: block;
+  cursor: text;
+}
+.typeIn {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  font-size: 16px;
+}
+.dl {
+  font-size: 16px;
+  line-height: 2;
+  overflow-wrap: normal;
+}
+.deep {
+  word-spacing: 0.32em;
+}
+.word {
+  white-space: nowrap;
+}
+.cell {
+  display: inline-block;
+  width: 0.66em;
+  height: 1.3em;
+  margin: 0 1px;
+  border-bottom: 2px solid var(--learn-control);
+  text-align: center;
+  line-height: 1.3;
+  vertical-align: -0.28em;
+  word-spacing: normal;
+}
+.cellOn {
+  color: var(--learn-accent);
+  border-bottom-color: var(--learn-accent);
+  font-weight: 700;
+}
+.cellBad {
+  background: var(--learn-danger-bg);
+  border-bottom: 3px solid var(--learn-danger);
+  border-radius: 3px 3px 0 0;
+  box-shadow: inset 0 0 0 1.5px var(--learn-danger);
+}
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.25em;
+  margin: 0 0 0 1px;
+  background: var(--learn-accent);
+  vertical-align: -0.25em;
+}
+.pn {
+  font-weight: 700;
+}
+.typed {
+  color: var(--learn-accent);
+  font-weight: 600;
+  word-spacing: normal;
+}
+.typedU {
+  border-bottom: 2px solid var(--learn-accent);
+}
+.missed {
+  color: var(--learn-muted);
+  border-bottom: 2px dashed var(--learn-control);
+}
+.confirm {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--learn-warning-bg);
+  color: var(--learn-warning);
+  font-size: 13px;
+  font-weight: 700;
+}
+.armed {
+  border-color: var(--learn-warning);
+  background: var(--learn-warning-bg);
+  color: var(--learn-warning);
+}
+.armed:not(:disabled):hover {
+  background: var(--learn-warning-bg);
+}
+.kbd,
+.keys kbd {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  font: 700 11px/1.5 inherit;
+  opacity: 0.85;
+}
+.keys {
+  position: sticky;
+  bottom: 0;
+  display: none;
+  justify-content: center;
+  gap: 22px;
+  margin: 12px -24px -48px;
+  padding: 12px;
+  background: var(--learn-surface);
+  border-top: 1px solid var(--learn-track);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--learn-muted);
+}
+.keys kbd {
+  margin: 0 6px 0 0;
+  border-color: var(--learn-control);
+  background: var(--learn-neutral);
+  color: var(--learn-ink);
+  font-size: 12px;
+  padding: 1px 8px;
+  opacity: 1;
+}
+.kbd {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .kbd {
+    display: inline-block;
+  }
+  .keys {
+    display: flex;
+  }
+}
+@media (min-width: 768px) {
+  .dl {
+    font-size: 18px;
+  }
+}
+
+/* 받아쓰기 끝 */
+.score {
+  padding: 18px 16px;
+  background: var(--learn-surface);
+  border: 1px solid var(--learn-track);
+  border-radius: var(--learn-radius-sm);
+}
+.scoreBig {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.scoreBig b {
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.pass,
+.fail {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.pass {
+  background: var(--learn-done-bg);
+  color: var(--learn-done);
+}
+.fail {
+  background: var(--learn-warning-bg);
+  color: var(--learn-warning);
+}
+.sbar {
+  position: relative;
+  height: 10px;
+  margin: 18px 0 6px;
+  border-radius: 5px;
+  background: var(--learn-track);
+}
+.sbar > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 5px;
+  background: var(--learn-accent);
+}
+.sbar > em {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  width: 2px;
+  background: var(--learn-ink);
+}
+.sleg {
+  position: relative;
+  height: 18px;
+  font-size: 11.5px;
+  color: var(--learn-muted);
+}
+.sleg span {
+  position: absolute;
+  top: 0;
+}
+.scoreLine {
+  margin-top: 8px !important;
+  font-size: 12px;
+  color: var(--learn-muted);
+}
+.byline {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0 !important;
+  padding: 0;
+  list-style: none;
+}
+.byline li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--learn-surface);
+  border: 1px solid var(--learn-track);
+  border-radius: var(--learn-radius-sm);
+  font-size: 14px;
+}
+.byline li > span[lang] {
+  flex: 1;
+}
+.markOk,
+.markNo,
+.markSkip {
+  flex: none;
+  font-size: 12px;
+}
+.markOk {
+  color: var(--learn-done);
+}
+.markNo {
+  color: var(--learn-danger);
+}
+.markSkip {
+  color: var(--learn-muted);
+}

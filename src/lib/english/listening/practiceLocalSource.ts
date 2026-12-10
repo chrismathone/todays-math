@@ -81,8 +81,9 @@ export function createLocalPracticeSource(input: {
   sets: readonly unknown[];
   grade?: ListeningPracticeGrade | null;
   homework?: LocalPracticeHomework | null;
-  audioUrl: (assetId: string) => string;
-  imageUrl: (key: string) => string;
+  /** 회차 음원 · 그림 주소 — 시연은 `/dev/listening-practice/media/…` · 시험은 아무 글 */
+  setAudioUrl: (setId: string, assetId: string) => string;
+  imageUrl: (setId: string, key: string) => string;
   now?: () => Date;
   newId?: () => string;
 }): PracticeSource {
@@ -179,8 +180,17 @@ export function createLocalPracticeSource(input: {
   }
 
   return {
-    audioUrl: input.audioUrl,
+    setAudioUrl: input.setAudioUrl,
     imageUrl: input.imageUrl,
+    // 메모리 원천에는 «문항만 든 음원»이 없다 — 회차 음원에서 지금 문항 구간을 튼다
+    examClip: (exam) =>
+      exam.item && !exam.finished
+        ? {
+            url: input.setAudioUrl(exam.setId, exam.item.audio.assetId),
+            startMs: exam.item.audio.startMs,
+            endMs: exam.item.audio.endMs,
+          }
+        : null,
     async studentGrade() {
       return input.grade ?? null;
     },

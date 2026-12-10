@@ -19,6 +19,7 @@ import {
   practiceSet,
   practiceSource,
   SET_HIGH,
+  SET_ID,
   testClock,
 } from "../helpers/listeningPracticeScreen";
 import { installDialogPolyfill } from "../helpers/textbookContentPicker";
@@ -147,7 +148,7 @@ describe("한 문항 — 듣기 · 문제", () => {
     expect(screen.queryByText(/남자가 주말에 할 일/)).toBeNull();
     expect(screen.getByText("0:06")).toBeTruthy();
     expect(audio.last()).toMatchObject({
-      url: `/media/audio/${ASSET}`,
+      url: `/media/${SET_ID}/audio/${ASSET}`,
       startMs: 0,
       endMs: 6000,
     });
@@ -186,12 +187,63 @@ describe("한 문항 — 듣기 · 문제", () => {
     fireEvent.click(screen.getByRole("radio", { name: /자전거 고치기/ }));
     fireEvent.click(screen.getByRole("button", { name: "확인" }));
     await screen.findByText(/받아쓰기 · 기본형/);
-    fireEvent.click(screen.getByRole("button", { name: "다음 문항" }));
+    for (let i = 0; i < 3; i++)
+      fireEvent.click(await screen.findByRole("button", { name: /넘기기/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "다음 문항" }));
     await finishListening(audio);
     const choice = screen.getByRole("radio", { name: "③" }).closest("label")!;
     expect(choice.textContent).toBe("③");
     const stem = screen.getByRole("img", { name: "2번 표" });
-    expect(stem.getAttribute("src")).toBe("/media/image/dev/test/q2-stem.png");
+    expect(stem.getAttribute("src")).toBe(
+      `/media/${SET_ID}/image/dev/test/q2-stem.png`,
+    );
+  });
+});
+
+describe("시연의 «문항 바로 열기»", () => {
+  it("주소의 번호는 처음 열 때만 — 1번을 끝내면 2번 · 옮길 때마다 지금 자리를 알린다 · 다시 그려도 지금 문항에서", async () => {
+    const clock = testClock();
+    const audio = fakePlayer(clock);
+    const source = practiceSource(clock);
+    const moves: ({ setId: string; number: number } | null)[] = [];
+    const view = render(
+      <ListeningPracticeApp
+        source={source}
+        player={audio.player}
+        startAt={{ setId: SET_ID, number: 1 }}
+        onPosition={(at) => moves.push(at)}
+      />,
+    );
+    await finishListening(audio);
+    fireEvent.click(screen.getByRole("radio", { name: /자전거 고치기/ }));
+    fireEvent.click(screen.getByRole("button", { name: "확인" }));
+    for (let i = 0; i < 3; i++)
+      fireEvent.click(await screen.findByRole("button", { name: /넘기기/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "다음 문항" }));
+    await finishListening(audio);
+    expect(screen.getByRole("radio", { name: "③" })).toBeTruthy();
+    expect(moves).toEqual([
+      { setId: SET_ID, number: 1 },
+      { setId: SET_ID, number: 2 },
+    ]);
+    // 개발 서버가 화면을 다시 그리면(빠른 새로 고침) 시연은 알린 자리로 다시 연다 — 1번으로 돌아가지 않는다
+    view.unmount();
+    render(
+      <ListeningPracticeApp
+        source={source}
+        player={audio.player}
+        startAt={moves.at(-1)!}
+        onPosition={(at) => moves.push(at)}
+      />,
+    );
+    // 2번은 이미 들었다 — 연 판을 이어 받아 문제에서 연다
+    expect(
+      await screen.findByRole("region", { name: "2번 문항" }),
+    ).toBeTruthy();
+    expect(await screen.findByRole("radio", { name: "③" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "나가기" }));
+    await screen.findByRole("listitem", { name: "2026 봄" });
+    expect(moves.at(-1)).toBeNull();
   });
 });
 

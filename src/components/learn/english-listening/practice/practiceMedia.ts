@@ -1,0 +1,23 @@
+/**
+ * 듣기평가 연습 — 학생 음원 · 그림 주소(운영). 🔴 세트 저장소 갈래(`listen-store` · 4d77db730)의
+ * `src/lib/english/listening/practice/mediaPaths.ts` 와 **이름 · 주소가 같다** — 학생 화면은 영어 울타리의 금지 뿌리라
+ * 그 파일을 부를 수 없어 여기 다시 적었다. 두 가지가 합쳐지면 `listeningPracticeMediaPaths.test.ts` 로 두 벌이 같은지 묶는다(보고서 §남은 일).
+ *
+ *  - `setAudio`  회차 음원 전체(혼자 연습 · 숙제) — 문항 · 문장 구간은 화면이 시각으로 고른다.
+ *  - `examAudio` 실전의 지금 문항 구간 — `played` 를 보낸 **뒤에** 연다 · 그 문항만 든 음원이라 처음부터 끝까지 튼다.
+ *  - `image`     세트의 그림.
+ */
+export const PRACTICE_MEDIA_BASE =
+  "/api/english/learn/listening/practice/media";
+
+export const practiceMediaPaths = {
+  setAudio: (setId: string, assetId: string) =>
+    `${PRACTICE_MEDIA_BASE}/sets/${setId}/audio/${assetId}`,
+  examAudio: (examId: string, index: number) =>
+    `${PRACTICE_MEDIA_BASE}/exams/${examId}/items/${index}/audio`,
+  image: (setId: string, key: string) =>
+    `${PRACTICE_MEDIA_BASE}/sets/${setId}/images/${key
+      .split("/")
+      .map(encodeURIComponent)
+      .join("/")}`,
+};

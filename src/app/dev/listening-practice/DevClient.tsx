@@ -1,7 +1,7 @@
 "use client";
 
 /** `/dev/listening-practice` 의 손 — 메모리 원천을 짓고 학생 화면을 띄운다(학생 앱의 판 · 토큰 안에서). */
-import { useMemo } from "react";
+import { useCallback, useState } from "react";
 import type {
   ListeningPracticeGrade,
   ListeningPracticeSet,
@@ -32,22 +32,40 @@ export function ListeningPracticeDevClient({
   startSetId: string | null;
   startNo: number | null;
 }) {
-  const startAt = useMemo(
-    () =>
-      startSetId && startNo
-        ? { setId: startSetId, number: startNo }
-        : undefined,
-    [startSetId, startNo],
+  // 바로 열 자리는 처음 그릴 때 «지금 주소»에서 읽는다 — 문항을 옮길 때마다 주소를 갱신하니,
+  // 개발 서버가 화면을 다시 그려도(빠른 새로 고침) 주소의 첫 번호(1번)로 돌아가지 않고 지금 문항에서 연다.
+  const [startAt] = useState(() => {
+    const query =
+      typeof window === "undefined"
+        ? null
+        : new URLSearchParams(window.location.search);
+    const setId = query ? query.get("set") : startSetId;
+    const no = query ? Number(query.get("no")) : startNo;
+    return setId && no ? { setId, number: no } : undefined;
+  });
+  const onPosition = useCallback(
+    (at: { setId: string; number: number } | null) => {
+      const url = new URL(window.location.href);
+      if (at) {
+        url.searchParams.set("set", at.setId);
+        url.searchParams.set("no", String(at.number));
+      } else {
+        url.searchParams.delete("set");
+        url.searchParams.delete("no");
+      }
+      window.history.replaceState(window.history.state, "", url);
+    },
+    [],
   );
-  const source = useMemo(
-    () =>
-      createLocalPracticeSource({
-        sets,
-        grade,
-        audioUrl: (assetId) => `${MEDIA}/audio/${encodeURIComponent(assetId)}`,
-        imageUrl: (key) => `${MEDIA}/image/${encodeKey(key)}`,
-      }),
-    [sets, grade],
+  // 원천은 한 번만 짓는다 — 서버가 세트를 다시 읽어 배열이 새로 와도 푸는 중인 기록(메모리)을 잃지 않는다
+  const [source] = useState(() =>
+    createLocalPracticeSource({
+      sets,
+      grade,
+      setAudioUrl: (_setId, assetId) =>
+        `${MEDIA}/audio/${encodeURIComponent(assetId)}`,
+      imageUrl: (_setId, key) => `${MEDIA}/image/${encodeKey(key)}`,
+    }),
   );
   return (
     <div className={learn.page} data-dev-listening-practice="true">
@@ -61,6 +79,7 @@ export function ListeningPracticeDevClient({
           source={source}
           originNote={originNote}
           startAt={startAt}
+          onPosition={onPosition}
         />
       </StudentAppShell>
       <DevJump

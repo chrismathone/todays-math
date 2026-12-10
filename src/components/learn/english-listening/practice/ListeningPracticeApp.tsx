@@ -78,6 +78,7 @@ export function ListeningPracticeApp({
   player: injected,
   originNote,
   startAt,
+  onPosition,
 }: {
   source: PracticeSource;
   player?: SegmentPlayer;
@@ -85,6 +86,11 @@ export function ListeningPracticeApp({
   originNote?: string;
   /** 시연 화면 전용 — 이 세트의 이 번호부터 바로 연다(원장님이 문항을 차례 없이 보신다) */
   startAt?: { setId: string; number: number };
+  /**
+   * 시연 화면 전용 — 문항을 옮길 때마다 지금 자리(회차를 나가면 null). 시연은 주소 꼬리를 이것으로 갱신해
+   * 개발 서버가 화면을 다시 그려도(빠른 새로 고침) 1번으로 돌아가지 않는다.
+   */
+  onPosition?: (at: { setId: string; number: number } | null) => void;
 }) {
   const player = useMemo(
     () => injected ?? createAudioSegmentPlayer(),
@@ -134,6 +140,8 @@ export function ListeningPracticeApp({
           0,
           resume === null ? 0 : ordered.findIndex((i) => i.number === resume),
         );
+        const first = ordered[index]!;
+        onPosition?.({ setId: set.setId, number: first.number });
         setSession({
           spec: {
             mode: "self",
@@ -152,7 +160,7 @@ export function ListeningPracticeApp({
         setError(practiceErrorLine(reason));
       }
     },
-    [player, source],
+    [player, source, onPosition],
   );
 
   const jumped = useRef(false);
@@ -201,6 +209,7 @@ export function ListeningPracticeApp({
         spec={session.spec}
         index={session.index}
         onExit={() => {
+          onPosition?.(null);
           setSession(null);
           setReload((n) => n + 1);
         }}
@@ -208,9 +217,12 @@ export function ListeningPracticeApp({
           const records = record
             ? [...session.records, record]
             : session.records;
-          if (session.index + 1 < session.spec.items.length)
+          const next = session.spec.items[session.index + 1];
+          if (next) {
+            onPosition?.({ setId: next.setId, number: next.number });
             setSession({ ...session, index: session.index + 1, records });
-          else {
+          } else {
+            onPosition?.(null);
             setSession(null);
             setReload((n) => n + 1);
           }

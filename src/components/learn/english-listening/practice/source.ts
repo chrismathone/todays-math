@@ -4,8 +4,8 @@
  *  - 운영: `createHttpPracticeSource()` — 학생 API `/api/english/learn/listening/practice/…`.
  *  - 서버 없이: `/dev/listening-practice` 의 메모리 원천(서버와 같은 순수 함수 · 같은 꼴).
  *
- * 음원 · 그림의 주소도 원천이 만든다(`audioUrl` · `imageUrl`) — 운영의 길은 다른 갈래(`listen-store`)가 정하면
- * `practiceMedia.ts` 한 곳을 바꾼다.
+ * 음원 · 그림의 주소도 원천이 만든다 — 운영은 `practiceMedia.ts`(세트 저장소 갈래의 `practiceMediaPaths` 와 같은 이름),
+ * 시연은 `/dev/listening-practice/media/…`.
  */
 import type {
   PracticeExamEvent,
@@ -40,8 +40,17 @@ export interface PracticeSource {
     revision: number,
     event: PracticeExamEvent,
   ): Promise<PracticeExamView>;
-  audioUrl(assetId: string): string;
-  imageUrl(key: string): string;
+  /** 회차 음원 전체의 주소 — 문항 · 문장 구간은 시각으로 고른다 */
+  setAudioUrl(setId: string, assetId: string): string;
+  imageUrl(setId: string, key: string): string;
+  /** 실전 지금 문항의 소리 — 주소와 그 안의 구간(운영은 문항만 든 음원이라 0 ~ 길이) */
+  examClip(exam: PracticeExamView): PracticeAudioClip | null;
+}
+
+export interface PracticeAudioClip {
+  url: string;
+  startMs: number;
+  endMs: number;
 }
 
 /** 서버의 거절 — 상태 · 까닭 코드 · 문장. 실전이 시각으로 넘어갔으면 새 상태(`exam`)를 같이 싣는다. */

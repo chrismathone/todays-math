@@ -19,7 +19,7 @@ import type {
 } from "./types";
 import { Choices, Dots, ListenRing, SolveHeader, Step } from "./parts";
 import { nativeCount } from "./labels";
-import { PracticeDictation } from "./PracticeDictation";
+import { DictationEnd, PracticeDictation } from "./PracticeDictation";
 import s from "./practice.module.css";
 
 export interface SessionItem {
@@ -55,7 +55,7 @@ export function PracticeItemFlow({
   spec: SessionSpec;
   index: number;
   onExit: () => void;
-  /** 문항을 끝냈다(기록) — 받아쓰기를 건너뛰고 넘기면 null */
+  /** 문항을 끝냈다(그 판의 기록 — 판을 열지 못해 넘기면 null) */
   onDone: (record: PracticeItemRecord | null) => void;
 }) {
   const item = spec.items[index]!;
@@ -168,7 +168,7 @@ export function PracticeItemFlow({
     setRemaining(total);
     setBlocked(false);
     const playback = player.play(
-      source.audioUrl(view.audio.assetId),
+      source.setAudioUrl(view.setId, view.audio.assetId),
       view.audio.startMs,
       view.audio.endMs,
       (elapsed) => setRemaining(total - elapsed),
@@ -209,7 +209,11 @@ export function PracticeItemFlow({
       const time = view?.sentenceTimes[at];
       if (!view || !time) return;
       player
-        .play(source.audioUrl(view.audio.assetId), time.startMs, time.endMs)
+        .play(
+          source.setAudioUrl(view.setId, view.audio.assetId),
+          time.startMs,
+          time.endMs,
+        )
         .done.then(
           (ended) => {
             if (ended && alive.current)
@@ -370,7 +374,7 @@ export function PracticeItemFlow({
             // eslint-disable-next-line @next/next/no-img-element -- 회차 그림은 원천의 주소 그대로
             <img
               className={s.stemImage}
-              src={source.imageUrl(q.stemImage.key)}
+              src={source.imageUrl(run.setId, q.stemImage.key)}
               alt={q.stemImage.alt ?? `${q.number}번 그림`}
               width={q.stemImage.width}
               height={q.stemImage.height}
@@ -381,7 +385,7 @@ export function PracticeItemFlow({
             choices={q.choices}
             value={selected}
             onChange={setSelected}
-            imageUrl={source.imageUrl}
+            imageUrl={(key) => source.imageUrl(run.setId, key)}
           />
         </div>
         {alert}
@@ -511,14 +515,23 @@ export function PracticeItemFlow({
   } else if (run.phase === "dictation" && run.dictation) {
     body = (
       <PracticeDictation
+        key={run.dictation.attempts}
         header={header}
         run={run}
         source={source}
         player={player}
         send={send}
         alert={alert}
-        onNext={() => onDone(null)}
-        onDone={onDone}
+      />
+    );
+  } else if (run.phase === "done" && run.result?.dictation) {
+    body = (
+      <DictationEnd
+        header={header}
+        result={run.result.dictation}
+        script={run.result.script}
+        alert={alert}
+        onNext={() => onDone(run.result?.record ?? null)}
       />
     );
   } else {

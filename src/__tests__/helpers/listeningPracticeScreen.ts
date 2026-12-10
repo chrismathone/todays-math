@@ -7,6 +7,7 @@ import type {
   SegmentPlayback,
   SegmentPlayer,
 } from "@/components/learn/english-listening/practice/segmentPlayer";
+import type { PracticeClock } from "@/components/learn/english-listening/practice/clock";
 import { createLocalPracticeSource } from "@/lib/english/listening/practiceLocalSource";
 
 export const SET_ID = "7a1d0f3c-2b4e-4c5d-8e6f-0a1b2c3d4e01";
@@ -87,14 +88,54 @@ export function practiceSet(setId = SET_ID, kind = "original") {
   };
 }
 
-/** 기기 시계 — 재생기가 구간을 끝낼 때 그 길이만큼 간다(서버처럼 «듣기 끝»의 이른 한계를 잰다) */
+/**
+ * 기기 시계 — 재생기가 구간을 끝낼 때 그 길이만큼 간다(서버처럼 «듣기 끝»의 이른 한계를 잰다).
+ * `clock` 은 화면의 시계(`PracticeClock`) — `tick` 이 시각을 밀며 그 사이의 타이머를 차례로 부른다.
+ */
 export function testClock(start = Date.parse("2026-12-11T01:00:00.000Z")) {
   let at = start;
+  let seq = 0;
+  const timers = new Map<
+    number,
+    { due: number; every: number | null; fn: () => void }
+  >();
+  const add = (ms: number, every: number | null, fn: () => void) => {
+    const id = ++seq;
+    timers.set(id, { due: at + ms, every, fn });
+    return () => {
+      timers.delete(id);
+    };
+  };
+  const clock: PracticeClock = {
+    now: () => at,
+    every: (ms, fn) => add(ms, ms, fn),
+    after: (ms, fn) => add(ms, null, fn),
+  };
   return {
     now: () => new Date(at),
+    /** 시각만 민다(타이머는 부르지 않는다) — 화면이 모르는 사이에 지난 시간 */
     advance: (ms: number) => {
       at += ms;
     },
+    tick(ms: number) {
+      const target = at + ms;
+      for (;;) {
+        let next:
+          | [number, { due: number; every: number | null; fn: () => void }]
+          | null = null;
+        for (const entry of timers)
+          if (entry[1].due <= target && (!next || entry[1].due < next[1].due))
+            next = entry;
+        if (!next) break;
+        const [id, timer] = next;
+        at = Math.max(at, timer.due);
+        if (timer.every === null) timers.delete(id);
+        else timer.due += timer.every;
+        timer.fn();
+      }
+      at = target;
+    },
+    clock,
   };
 }
 
@@ -156,8 +197,8 @@ export function practiceSource(
   return createLocalPracticeSource({
     sets,
     grade: "middle2",
-    audioUrl: (id) => `/media/audio/${id}`,
-    imageUrl: (key) => `/media/image/${key}`,
+    setAudioUrl: (setId, id) => `/media/${setId}/audio/${id}`,
+    imageUrl: (setId, key) => `/media/${setId}/image/${key}`,
     now: clock.now,
     newId: () => `9b0e3f7a-1c2d-4e5f-8a9b-${String(++n).padStart(12, "0")}`,
   });
