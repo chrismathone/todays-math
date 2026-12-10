@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>학생 듣기평가 연습 — Wire 5안 (2026-12-10)</title>
+<style>
+@font-face{font-family:Pretendard;src:url('../../../public/fonts/PretendardVariable.woff2') format('woff2');font-weight:100 900;font-display:swap}
+/* 학생 앱의 실제 토큰 — src/app/globals.css :root 의 --learn-* (학생 틀에는 영어 색이 없다 → 파랑) · 바탕은 StudentAppShell 의 #f7f5f0 */
+:root{
+  --ink:#172b4d; --muted:#596c86; --accent:#3b82f6; --accent-hover:#2563eb;
+  --soft:#eff6ff; --soft-hover:#dbeafe; --line:#bfdbfe; --wash:#f5f9ff;
+  --neutral:#edf0f6; --track:#dde3ec; --control:#b8c4d6; --focus:#93c5fd;
+  --done:#1d7550; --done-bg:#e9f5ee; --warn:#8a5a06; --warn-bg:#fff4df;
+  --danger:#b42318; --danger-bg:#fff0ee; --nav:#14243d; --shell:#f7f5f0;
+  --r:14px; --r-sm:10px; --cr:8px;
+  --font: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#e3e7ee;color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.6}
+h1,h2,h3,p,ol,ul{margin:0}
+button{font:inherit;color:inherit}
+button:not(:disabled){cursor:pointer}
+label.tap:has(input:enabled){cursor:pointer}
+
+/* ── 문서 틀 ───────────────────────────────── */
+.doc{padding:30px 40px 6px}
+.doc h1{font-size:24px;line-height:1.35}
+.doc .sub{color:var(--muted);margin-top:4px}
+.exmark{display:inline-block;padding:1px 8px;border-radius:6px;background:var(--warn-bg);color:var(--warn);font-size:12px;font-weight:700;vertical-align:2px}
+.block{word-break:keep-all;background:#fff;border:1px solid var(--track);border-radius:14px;margin:18px 40px;padding:24px 28px;width:1240px}
+.block h2{font-size:19px;margin-bottom:10px}
+.block h3{font-size:15px;margin:18px 0 6px}
+.block p,.block li{font-size:14px}
+.block ul,.block ol{padding-left:20px}
+.block li{margin:3px 0}
+.block .muted{color:var(--muted)}
+.tbl{border-collapse:collapse;width:100%;font-size:13.5px}
+.tbl th,.tbl td{border-bottom:1px solid var(--track);padding:7px 9px;text-align:left;vertical-align:top}
+.tbl thead th{color:var(--muted);font-weight:700;background:#fafbfd}
+.tbl td b{color:var(--ink)}
+.vtag{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--accent);color:#fff;font-weight:800;font-size:14px;margin-right:8px;vertical-align:-1px}
+.ask li{margin:6px 0}
+.ask b{color:var(--ink)}
+
+.variant{background:#fff;border:1px solid var(--track);border-radius:14px;margin:26px 40px;padding:24px 28px;width:max-content;min-width:1240px}
+.variant > header h2{font-size:20px}
+.variant > header .why{color:var(--muted);margin-top:6px;max-width:1180px}
+.variant > header .why b{color:var(--ink)}
+.scene{margin-top:26px;padding:18px 18px 22px;border:1px dashed var(--track);border-radius:12px;width:max-content;background:#fff}
+.scene > h3{font-size:16px;margin-bottom:14px}
+.scene > h3 small{font-weight:400;color:var(--muted);font-size:13px;margin-left:8px}
+.row{display:flex;gap:30px;align-items:flex-start}
+.row + .row{margin-top:30px}
+figure.shot{margin:0;width:max-content}
+figure.shot figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13.5px;font-weight:700;margin-bottom:8px}
+figure.shot figcaption small{font-weight:600;font-size:11px;color:var(--warn);background:var(--warn-bg);padding:1px 6px;border-radius:5px;white-space:nowrap}
+.ann{width:390px;margin:10px 0 0;padding-left:18px;color:var(--muted);font-size:12.5px;line-height:1.55}
+.ann li{margin:2px 0}
+.ann b{color:var(--ink)}
+.pcshot .ann{width:900px}
+
+/* ── 폰 틀: 학생 앱 실제 폭 390 × 844 ──────────── */
+.phone{word-break:keep-all;box-sizing:content-box;width:390px;height:844px;border:1px solid #aab4c3;border-radius:24px;overflow:hidden;background:var(--shell);display:flex;flex-direction:column;box-shadow:0 3px 14px rgba(20,36,61,.14);font-size:13px;line-height:1.55}
+.vp{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;overflow:hidden}
+.ct{flex:1;min-height:0;padding:16px 12px;overflow:hidden;position:relative}
+.ct.withnav{padding-bottom:96px}
+.ct.withdock{padding-bottom:0}
+/* LearnTopBar (learn.module.css .top · ≤480) */
+.tb{flex:none;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:68px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--track)}
+.tb > b{font-size:17px;font-weight:800;letter-spacing:-.4px}
+.tb .who{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.tbtn{min-height:44px;min-width:88px;padding:10px 14px;border:1px solid var(--track);border-radius:12px;background:var(--soft);color:var(--ink);font-weight:700}
+.tbtn:hover{text-decoration:underline}
+.pc .tb{padding:10px 24px}
+.pc .tb > b{font-size:20px}
+.pc .tb .who{font-size:14px}
+/* StudentMobileNav (≤767) */
+.bnav{position:absolute;left:0;right:0;bottom:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:7px 8px;border-top:1px solid var(--track);background:#fff;box-shadow:0 -8px 28px rgb(20 36 61 / 7%)}
+.bnav a{display:grid;justify-items:center;align-content:center;gap:2px;min-height:54px;border-radius:10px;color:var(--muted);font-size:11px;font-weight:700;text-decoration:none}
+.bnav a[aria-current]{color:var(--accent);background:var(--soft)}
+.bnav svg{width:23px;height:23px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+/* 폰 자판 (기기 화면 — 우리 화면이 아니다) */
+.kb{flex:none;height:291px;background:#d2d5db;padding:9px 3px 0;display:flex;flex-direction:column;gap:11px;position:relative;font-family:-apple-system,"Apple SD Gothic Neo",sans-serif}
+.kb .kr{display:flex;justify-content:center;gap:6px}
+.kb i{font-style:normal;width:33px;height:42px;background:#fff;border-radius:5px;display:grid;place-items:center;font-size:19px;color:#111;box-shadow:0 1px 0 #8f9196}
+.kb i.w{width:44px;background:#abb1ba;font-size:13px}
+.kb i.sp{width:170px;font-size:13px}
+.kb i.rt{width:88px;background:#abb1ba;font-size:13px}
+.kb .klbl{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:10.5px;color:#4b5563}
+
+/* PC 틀 1280 × 800 */
+.pc{word-break:keep-all;box-sizing:content-box;width:1280px;height:800px;border:1px solid #aab4c3;border-radius:10px;overflow:hidden;background:var(--shell);display:flex;flex-direction:column;box-shadow:0 3px 14px rgba(20,36,61,.14)}
+.pc .ct{padding:24px}
+
+/* ── 공용 부품 (지금 학생 듣기 화면의 값) ───────── */
+.btn{min-height:44px;padding:9px 14px;border:1px solid var(--control);border-radius:var(--cr);background:#fff;color:var(--ink);font-weight:700;font-size:14px;line-height:1.3}
+.btn:not(:disabled):hover{background:var(--neutral)}
+.btn.pri{border-color:var(--accent);background:var(--accent);color:#fff}
+.btn.pri:not(:disabled):hover{background:var(--accent-hover)}
+.btn.line{color:var(--accent);border-color:var(--accent)}
+.btn:disabled{background:var(--neutral);border-color:var(--track);color:var(--muted)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:13px}
+.btn.wide{width:100%}
+.btn.big{min-height:52px;font-size:16px}
+.muted{color:var(--muted)}
+.s12{font-size:12px}
+.eyebrow{color:var(--muted);font-size:12px;font-weight:700}
+.view{background:#fff;border:1px solid var(--track);padding:22px 18px}
+.vhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--track)}
+.vhead h1{font-size:23px;line-height:1.3;margin-top:4px}
+.steps{display:flex;gap:16px;padding:0;list-style:none;border-bottom:1px solid var(--track);font-size:12px;color:var(--muted)}
+.steps li{padding-bottom:12px}
+.steps li.cur{margin-bottom:-1px;border-bottom:3px solid var(--accent);color:var(--accent);font-weight:700}
+.steps li.done{color:var(--ink)}
+.steps li small{font-size:10.5px;font-weight:400;color:var(--muted)}
+.player{margin:18px 0 12px;padding:14px;background:var(--soft);border:1px solid var(--control);border-radius:4px}
+.pbar{height:5px;background:var(--track);border-radius:3px;overflow:hidden}
+.pbar > i{display:block;height:100%;background:var(--accent)}
+.legend{font-size:16px;font-weight:700;line-height:1.5;margin-bottom:12px;overflow-wrap:anywhere}
+.choices{display:grid;gap:8px}
+.choice{display:flex;align-items:center;gap:12px;min-height:48px;padding:11px 14px;border:1px solid var(--control);border-radius:4px;background:#fff;font-size:14px}
+.choice input{width:17px;height:17px;flex:none;accent-color:var(--accent);margin:0}
+.choice.on{outline:2px solid var(--accent);outline-offset:-2px;background:var(--soft)}
+.choice.dim{opacity:.45}
+.choice:has(input:enabled):hover{background:var(--soft-hover)}
+.cn{color:var(--muted);font-weight:700;font-size:16px;line-height:1}
+.pic{flex:none;display:grid;place-items:center;width:96px;height:62px;border:1px solid var(--track);border-radius:6px;background:var(--wash);color:var(--muted);font-size:10.5px;text-align:center;line-height:1.3;padding:3px;word-break:keep-all}
+.notice-bad{background:var(--danger-bg);color:var(--danger);padding:11px 14px;font-size:13px;font-weight:600;border-radius:4px}
+.notice-warn{background:var(--warn-bg);color:var(--warn);padding:11px 14px;font-size:13px;font-weight:600;border-radius:4px}
+.segs{display:flex;gap:4px}
+.segs i{flex:1;height:6px;border-radius:3px;background:var(--track)}
+.segs i.h{background:var(--accent)}
+.segs i.ok{background:var(--done)}
+.segs i.sk{background:var(--control)}
+.spk{display:inline-grid;place-items:center;min-width:26px;height:22px;padding:0 6px;border-radius:5px;background:var(--neutral);color:var(--muted);font-size:12px;font-weight:800}
+.en{font-size:17px;font-weight:600;line-height:1.5}
+.ko{font-size:14px;color:var(--muted);margin-top:4px}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+.sw .t{position:relative;width:38px;height:22px;border-radius:11px;background:var(--track);flex:none}
+.sw .t::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.sw.on .t{background:var(--accent)}
+.sw.on .t::after{left:19px}
+.sw.off{color:var(--muted)}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.seg2{display:inline-flex;border:1px solid var(--control);border-radius:var(--cr);overflow:hidden}
+.seg2 button{min-height:36px;padding:6px 14px;border:0;background:#fff;font-weight:700;font-size:13px;color:var(--muted)}
+.seg2 button + button{border-left:1px solid var(--control)}
+.seg2 button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.seg2 button[aria-pressed="false"]:hover{background:var(--neutral)}
+
+/* 받아쓰기 글자 칸 */
+.dl{font-size:17px;line-height:2.05;overflow-wrap:normal}
+.dl.deep{word-spacing:.32em}
+.word{white-space:nowrap}
+.cell{display:inline-block;width:.66em;height:1.3em;border-bottom:2px solid var(--control);text-align:center;margin:0 1px;line-height:1.3;vertical-align:-.28em}
+.cell.f{color:var(--accent);border-bottom-color:var(--accent);font-weight:700}
+.pn{font-weight:700}
+.caret{display:inline-block;width:2px;height:1.25em;background:var(--accent);vertical-align:-.25em;margin:0 0 0 1px}
+.typed{color:var(--accent);font-weight:600}
+.typed.u{border-bottom:2px solid var(--accent)}
+.dl.deep .typed{word-spacing:normal}
+.okmark{color:var(--done);font-size:12px;font-weight:700;white-space:nowrap}
+.skmark{color:var(--muted);font-size:12px;font-weight:700;white-space:nowrap}
+.score{padding:16px;background:#fff;border:1px solid var(--track);border-radius:var(--r-sm)}
+.score .big{display:flex;align-items:baseline;gap:8px}
+.score .big b{font-size:40px;line-height:1;font-variant-numeric:tabular-nums}
+.pass{display:inline-block;padding:2px 9px;border-radius:6px;background:var(--done-bg);color:var(--done);font-size:12px;font-weight:800}
+.fail{display:inline-block;padding:2px 9px;border-radius:6px;background:var(--warn-bg);color:var(--warn);font-size:12px;font-weight:800}
+.sbar{position:relative;height:10px;border-radius:5px;background:var(--track);margin:16px 0 6px}
+.sbar > i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--accent)}
+.sbar > em{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink)}
+.sleg{position:relative;height:18px;font-size:11.5px;color:var(--muted)}
+.sleg span{position:absolute;top:0}
+.ringwrap{display:grid;place-items:center;margin:30px 0 10px}
+.ringwrap .rt{position:absolute;text-align:center}
+.ring{width:200px;height:200px;border-radius:50%;background:conic-gradient(var(--accent) var(--p),var(--track) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 12px),#000 calc(100% - 12px));mask:radial-gradient(farthest-side,transparent calc(100% - 12px),#000 calc(100% - 12px))}
+.ringwrap .rt b{display:block;font-size:38px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.ringwrap .rt span{font-size:12px;color:var(--muted);font-weight:700}
+.pickline{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--track);border-radius:var(--r-sm);padding:8px 8px 8px 14px}
+.pickline .muted{font-size:12px;font-weight:700}
+.pickline b{flex:1;font-size:15px}
+.pagehead h1{font-size:22px;line-height:1.35}
+.pagehead p{color:var(--muted);font-size:13px;margin-top:2px}
+.tile4{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile4 > div{background:#fff;border:1px solid var(--track);border-radius:var(--r-sm);padding:12px}
+.tile4 small{display:block;color:var(--muted);font-size:12px;font-weight:700}
+.tile4 b{font-size:24px;font-variant-numeric:tabular-nums}
+.tile4 b em{font-style:normal;font-size:14px;color:var(--muted);font-weight:600}
+.typetbl{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
+.typetbl th,.typetbl td{padding:7px 10px;border-bottom:1px solid var(--track);text-align:left}
+.typetbl td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.typetbl thead th{font-size:12px;color:var(--muted)}
+.mini{display:flex;align-items:center;gap:8px}
+.mini .bar{flex:1;height:8px;border-radius:4px;background:var(--track);position:relative;overflow:hidden}
+.mini .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--accent)}
+
+/* ── A안 ── */
+.a-rcard{background:#fff;border:1px solid var(--track);border-radius:var(--r-sm);padding:12px 12px 12px}
+.a-rcard + .a-rcard{margin-top:8px}
+.a-rhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.a-rhead b{font-size:15px}
+.a-four{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.a-four button{display:grid;gap:0;justify-items:start;text-align:left;min-height:64px;padding:7px 8px;border:1px solid var(--control);border-radius:var(--cr);background:#fff;font-size:12px;line-height:1.35}
+.a-four button:hover{background:var(--neutral)}
+.a-four button b{font-size:12px}
+.a-four button span{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+.a-four button small{font-size:11px;color:var(--muted)}
+.a-four button.cont{border-color:var(--accent);background:var(--soft)}
+.a-four button.cont span{color:var(--accent)}
+.a-four button.none span{color:var(--muted);font-weight:600;font-size:12.5px}
+.yr{font-size:13px;font-weight:800;color:var(--muted);margin:16px 2px 8px}
+.a-rl{margin-top:14px;padding:14px;border:1px solid var(--control);border-radius:4px;background:var(--wash)}
+.a-rl .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.a-rl .sent{margin:14px 0;padding:14px;background:#fff;border:1px solid var(--track);border-radius:4px;min-height:96px}
+.a-rl .ctl{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px}
+.a-dlist{list-style:none;padding:0;display:grid;gap:6px;margin-top:12px}
+.a-dlist li{display:grid;grid-template-columns:22px 1fr;gap:6px;padding:8px 10px;border:1px solid transparent;border-radius:6px}
+.a-dlist li .no{font-size:12px;font-weight:800;color:var(--muted);padding-top:7px}
+.a-dlist li.cur{background:var(--wash);border-color:var(--line)}
+.a-dlist li.todo{opacity:.5}
+.a-dlist .dact{display:flex;gap:8px;margin-top:4px}
+
+/* ── B안 ── */
+.b-head{display:flex;align-items:center;gap:12px}
+.b-no{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.b-no small{font-size:13px;color:var(--muted);font-weight:700}
+.b-prog{flex:1;height:6px;border-radius:3px;background:var(--track);overflow:hidden}
+.b-prog i{display:block;height:100%;background:var(--accent)}
+.b-step{text-align:center;font-size:13px;font-weight:800;color:var(--accent);margin-top:18px;letter-spacing:.02em}
+.b-full{display:flex;flex-direction:column;height:100%}
+.b-full .grow{flex:1;min-height:0}
+.b-card{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--track);border-radius:var(--r-sm);padding:12px 12px 12px 14px}
+.b-card + .b-card{margin-top:8px}
+.b-card > div{flex:1;min-width:0}
+.b-card b{font-size:15px}
+.b-card p{font-size:12.5px;color:var(--muted)}
+.b-card.exam{border-style:dashed;background:#fbfcfe}
+.backdrop{position:absolute;inset:0;background:#10213fb3}
+.pdlg{position:absolute;left:16px;right:16px;top:150px;background:#fff;border:1px solid var(--track);border-radius:14px;box-shadow:0 18px 60px #14243d26;overflow:hidden}
+.pdlg header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--track)}
+.pdlg header h2{font-size:16px}
+.pdlg header .hb{min-height:40px;padding:8px 16px;border:0;border-radius:8px;background:var(--accent);color:#fff;font-weight:700}
+.pdlg header .hx{min-height:40px;padding:8px 12px;border:1px solid var(--control);border-radius:8px;background:#fff;font-weight:700}
+.pdlg .body{padding:12px 14px 14px;display:grid;gap:8px}
+.pdlg .sub{font-size:12px;font-weight:800;color:var(--muted);margin:6px 0 0}
+.opt{display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 12px;border:1px solid var(--control);border-radius:6px;background:#fff}
+.opt input{accent-color:var(--accent);width:17px;height:17px;margin:0}
+.opt.on{outline:2px solid var(--accent);outline-offset:-2px;background:var(--soft)}
+.opt:has(input:enabled):hover{background:var(--soft-hover)}
+.opt > span{flex:1}
+.opt small{color:var(--muted);font-size:12px}
+.b-sent{text-align:center;padding:0 8px}
+.b-sent .en{font-size:20px;line-height:1.5}
+.b-sent .ko{font-size:15px}
+.b-ctl{display:flex;justify-content:center;align-items:center;gap:18px;margin:26px 0 10px}
+.b-play{width:76px;height:76px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-weight:800;font-size:14px}
+.b-play:not(:disabled):hover{background:var(--accent-hover)}
+.b-pic{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.b-pic label{display:grid;gap:6px;padding:8px;border:1px solid var(--control);border-radius:6px;background:#fff;position:relative}
+.b-pic label .pic{width:100%;height:96px}
+.b-pic label .cn{position:absolute;left:12px;top:10px;background:#fff;border-radius:4px;padding:0 4px}
+.b-pic label input{position:absolute;right:10px;top:12px;accent-color:var(--accent);width:17px;height:17px;margin:0}
+.b-pic label.on{outline:2px solid var(--accent);outline-offset:-2px;background:var(--soft)}
+.b-pic label:has(input:enabled):hover{background:var(--soft-hover)}
+.b-chat{display:flex;flex-direction:column;gap:8px}
+.b-msg{max-width:88%;padding:8px 12px;border-radius:12px;background:#fff;border:1px solid var(--track)}
+.b-msg.m{align-self:flex-end;background:var(--wash);border-color:var(--line)}
+.b-msg .who{font-size:11px;font-weight:800;color:var(--muted);display:block;margin-bottom:-2px}
+.b-msg.cur{outline:2px solid var(--accent);outline-offset:-1px}
+.b-msg.todo{opacity:.5}
+.b-msg .dl{font-size:16px;line-height:1.95}
+.b-dock{display:flex;gap:8px;margin-top:8px}
+.b-dots{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.b-dots i{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--control);background:#fff}
+.b-dots i.a{background:var(--control);border-color:var(--control)}
+.b-dots i.c{background:var(--accent);border-color:var(--accent)}
+.b-next{position:relative;overflow:hidden}
+.b-next > i{position:absolute;left:0;top:0;bottom:0;background:rgba(255,255,255,.28)}
+.b-next > span{position:relative}
+
+/* ── C안 ── */
+.c-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.c-nums{display:flex;gap:6px;overflow:hidden;padding:0;list-style:none;margin:0 0 12px}
+.c-nums li{flex:none;display:grid;place-items:center;width:32px;height:32px;border:1px solid var(--track);background:#fff;font-size:13px;font-variant-numeric:tabular-nums}
+.c-nums li.sv{border-bottom:3px solid var(--done)}
+.c-nums li.cur{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+.c-board{background:#fff;border:1px solid var(--track);border-radius:var(--r-sm);padding:16px 14px}
+.c-part + .c-part{margin-top:14px;padding-top:14px;border-top:1px solid var(--track)}
+.c-part > h4{margin:0 0 8px;font-size:12px;font-weight:800;color:var(--muted);display:flex;justify-content:space-between}
+.c-fold{padding:12px;border:1px dashed var(--control);border-radius:6px;color:var(--muted);font-size:13px;text-align:center}
+.c-done{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;background:var(--done-bg);border-radius:6px;font-size:13px}
+.c-done b{color:var(--done)}
+.c-sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--track);border-radius:16px 16px 0 0;box-shadow:0 -14px 40px rgba(20,36,61,.18);padding:10px 14px 16px}
+.c-sheet .grip{display:none}
+.c-sheet .top{display:flex;justify-content:space-between;align-items:baseline;margin:4px 0 8px}
+.c-sheet .sent{margin:12px 0;padding:12px;border:1px solid var(--track);border-radius:6px;background:var(--wash);min-height:84px}
+.c-sheet .ctl{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px}
+.c-shade{position:absolute;inset:0;background:rgba(20,36,61,.28)}
+.c-grid{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:4px;font-size:12px}
+.c-grid thead th:first-child{width:52px}
+.c-grid th{font-size:12px;color:var(--muted);text-align:center;font-weight:800}
+.c-grid tbody th{text-align:left;color:var(--ink);font-size:13px;white-space:nowrap;padding-right:2px}
+.c-grid td{padding:0}
+.c-grid td button{width:100%;min-height:52px;padding:4px 2px;border:1px solid var(--control);border-radius:6px;background:#fff;font-weight:800;font-size:13px;font-variant-numeric:tabular-nums;line-height:1.25}
+.c-grid td button:hover{background:var(--neutral)}
+.c-grid td button small{display:block;font-size:10.5px;color:var(--muted);font-weight:600}
+.c-grid td button.cont{border-color:var(--accent);background:var(--soft);color:var(--accent)}
+.c-grid td button.none{color:var(--control);font-weight:600}
+.c-grid td button.low small{color:var(--warn)}
+.c-pic{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.c-pic label{display:grid;gap:4px;justify-items:center;padding:6px 4px;border:1px solid var(--control);border-radius:6px;background:#fff;font-size:12px}
+.c-pic label .pic{width:100%;height:64px}
+.c-pic label input{accent-color:var(--accent);margin:0}
+.c-pic label.on{outline:2px solid var(--accent);outline-offset:-2px;background:var(--soft)}
+.c-pic label:has(input:enabled):hover{background:var(--soft-hover)}
+.c-rows{list-style:none;padding:0;margin:0;background:#fff;border:1px solid var(--track);border-radius:var(--r-sm)}
+.c-rows li{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;padding:7px 12px;border-bottom:1px solid var(--track);font-size:12.5px}
+.c-rows li:last-child{border-bottom:0}
+.c-rows li .n{font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+.c-rows li .r{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* ── D안 ── */
+.d-tabs{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--control);border-radius:var(--cr);overflow:hidden;background:#fff}
+.d-tabs button{min-height:44px;border:0;background:#fff;font-weight:700;font-size:13px;color:var(--muted)}
+.d-tabs button + button{border-left:1px solid var(--control)}
+.d-tabs button[aria-selected="true"]{background:var(--accent);color:#fff}
+.d-tabs button[aria-selected="false"]:hover{background:var(--neutral)}
+.d-list{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.d-list li{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--track);border-radius:var(--r-sm);padding:12px 12px 12px 14px}
+.d-list li > div{flex:1;min-width:0}
+.d-list li b{font-size:15px}
+.d-list li p{font-size:12.5px;color:var(--muted)}
+.d-chips{display:flex;gap:5px;justify-content:center;margin:4px 0 10px}
+.d-chips i{width:26px;height:30px;border-radius:5px;border:1.5px solid var(--control);background:#fff;font-style:normal;font-size:11px;font-weight:800;color:var(--muted);display:grid;place-items:center}
+.d-chips i.h{border-color:var(--accent);color:var(--accent);background:var(--soft)}
+.d-chips i.cur{border-color:var(--accent);background:var(--accent);color:#fff}
+.d-chips i.ok{border-color:var(--done);background:var(--done-bg);color:var(--done)}
+.d-chips i.sk{border-color:var(--control);background:var(--neutral);color:var(--muted)}
+.d-strip{position:relative;height:250px;margin:0 -12px;overflow:hidden}
+.d-card{position:absolute;top:8px;bottom:8px;width:300px;left:45px;background:#fff;border:1px solid var(--track);border-radius:16px;box-shadow:0 6px 20px rgba(20,36,61,.10);padding:16px;display:flex;flex-direction:column}
+.d-card.prev{left:-268px;opacity:.6}
+.d-card.next{left:358px;opacity:.6}
+.d-card .ix{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;color:var(--muted)}
+.d-card .body{flex:1;display:flex;flex-direction:column;justify-content:center}
+.d-card .dl{font-size:17px}
+.d-back{position:relative;margin:26px auto 12px;width:250px;height:250px;border-radius:18px;background:var(--nav);color:#fff;display:grid;place-items:center;text-align:center;box-shadow:0 10px 26px rgba(20,36,61,.22)}
+.d-back b{display:block;font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.d-back span{font-size:12px;color:#bdcbe3;font-weight:700}
+.d-backs{display:flex;gap:6px;justify-content:center}
+.d-backs i{width:24px;height:30px;border-radius:5px;background:var(--nav);opacity:.85}
+.d-ctl{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px}
+.d-pic{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.d-pic label{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--control);border-radius:6px;background:#fff;font-size:13px}
+.d-pic label .pic{width:100%;height:70px;flex:1}
+.d-pic label input{accent-color:var(--accent);margin:0}
+.d-pic label.on{outline:2px solid var(--accent);outline-offset:-2px;background:var(--soft)}
+.d-pic label:has(input:enabled):hover{background:var(--soft-hover)}
+
+/* ── E안 ── */
+.e-head{flex:none;display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 12px;background:#fff;border-bottom:1px solid var(--track)}
+.e-head b{font-size:16px;font-variant-numeric:tabular-nums}
+.e-head .muted{font-size:12px;flex:1;text-align:right}
+.dock{flex:none;background:#fff;border-top:1px solid var(--track);padding:10px 12px 12px;box-shadow:0 -8px 28px rgb(20 36 61 / 7%)}
+.dock .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dock .row3{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px}
+.e-cont{background:var(--nav);color:#fff;border-radius:var(--r);padding:16px}
+.e-cont small{color:#bdcbe3;font-weight:700;font-size:12px}
+.e-cont b{display:block;font-size:18px;margin:2px 0 2px}
+.e-cont p{font-size:12.5px;color:#bdcbe3;margin-bottom:12px}
+.e-list{list-style:none;padding:0;margin:8px 0 0;background:#fff;border:1px solid var(--track);border-radius:var(--r-sm)}
+.e-list li{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 14px;border-bottom:1px solid var(--track)}
+.e-list li:last-child{border-bottom:0}
+.e-list li > div{flex:1;min-width:0}
+.e-list li b{font-size:14px}
+.e-list li p{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.e-pic{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.e-pic label{display:grid;gap:4px;padding:8px;border:1px solid var(--control);border-radius:6px;background:#fff;position:relative}
+.e-pic label .pic{width:100%;height:84px}
+.e-pic label .cn{font-size:13px}
+.e-pic label input{position:absolute;right:10px;bottom:10px;accent-color:var(--accent);width:17px;height:17px;margin:0}
+.e-pic label.on{outline:2px solid var(--accent);outline-offset:-2px;background:var(--soft)}
+.e-pic label:has(input:enabled):hover{background:var(--soft-hover)}
+.e-past{display:grid;gap:6px}
+.e-past p{font-size:14px;color:var(--muted)}
+.e-past p .spk{margin-right:6px}
+.e-input{border:2px solid var(--accent);border-radius:8px;padding:6px 10px;background:#fff}
+.e-input .dl{font-size:17px;line-height:1.95}
+
+/* 비교 */
+.cmp-row{display:flex;gap:18px;align-items:flex-start;margin-top:12px}
+.cmp-cell{width:max-content}
+.cmp-cell h4{margin:0 0 6px;font-size:14px}
+.cmp-cell .clones{display:flex;gap:10px;zoom:.5}
+.cmp-cell .clones figcaption{display:none}
+.cmp-cell .clones .ann{display:none}
+</style>
+</head>
+<body>
+
+<div class="doc">
+  <h1>학생 듣기평가 연습 — Wire 5안 <span class="exmark">예시 자료 · 지어낸 이름</span></h1>
+  <p class="sub">오늘의 영어 · 학생 앱 · 2026-12-10 · D-07 첫 단계(짜임 고르기). 이 문서의 대화 · 이름 · 점수는 모두 지어낸 것이다. 실제 기출 문장은 옮기지 않았다.</p>
+</div>
+
+<section class="block" id="notes">
+  <h2>무엇을 그렸나</h2>
+  <p>중1 ~ 고3 학생이 <b>2025 · 2026 전국 영어듣기능력평가(봄 · 가을)</b>를 연습한다. 회차마다 <b>실제 기출</b>과 <b>변형 하 · 중 · 상</b>. 한 문항의 흐름은 서일 Power Listening 을 직접 풀어 본 것과 같다(분석 문서 §2).</p>
+  <table class="tbl" style="margin-top:12px">
+    <thead><tr><th style="width:150px">단계</th><th>다섯 안이 모두 지키는 규칙</th></tr></thead>
+    <tbody>
+      <tr><td><b>듣기</b></td><td>대화를 한 번 듣는다. 글자는 하나도 없다 — 남은 시간만.</td></tr>
+      <tr><td><b>문제</b></td><td>발문 + 보기 다섯(글 보기 · 그림 보기). 고르고 확인. <b>맞으면 결과 표시 없이</b> 받아쓰기로 간다.</td></tr>
+      <tr><td><b>다시 듣기</b> (틀렸을 때만)</td><td>문장을 하나씩(이전 · 재생 · 다음, n/m). <b>모든 문장을 다 들어야</b> «문제로 돌아가기»가 켜진다. 첫 번째는 영문만, <b>두 번째로 틀리면 한글 해석</b>을 켤 수 있다. 맞힐 때까지.</td></tr>
+      <tr><td><b>받아쓰기</b></td><td>기본형(문장마다 핵심어 빈칸) / 심화형(문장 전체가 빈칸 · 글자 수만큼 밑줄 · 문장 부호와 ' 는 미리). 글자를 칠 때마다 바로 맞춘다 — <b>맞는 글자만 들어간다</b>. 끝나면 점수와 합격선 70.</td></tr>
+      <tr><td><b>회차를 마친 뒤</b></td><td>맞힌 수 · 한 번에 맞힌 수 · 다시 들은 횟수 · 받아쓰기 점수 · 유형별(ELTO 리포트를 가볍게).</td></tr>
+    </tbody>
+  </table>
+  <h3>틀과 색</h3>
+  <ul>
+    <li>폰은 학생 앱의 실제 폭 <b>390 × 844</b>. 윗줄(«오늘 수학» · 이름 · 로그아웃 68px)과 아래 메뉴(탐험 · 도감 · 강의 · 영어 듣기)는 지금 제품 그대로. <b>문항을 푸는 동안 아래 메뉴는 숨긴다</b> — 지금 제품의 규칙(data-student-practice)과 같다.</li>
+    <li>받아쓰기는 폰 자판이 올라온 모습으로 그렸다(자판 291px — 기기 화면, 우리 것이 아니다). 받아쓰기만 PC 1280 폭도 한 장씩.</li>
+    <li>색은 학생 앱 토큰 그대로 — 학생 틀에는 아직 영어 색이 없어 <b>파랑(#3b82f6)</b>이다. 글꼴은 Pretendard 하나. 학년 고르기는 공용 «고르기 창»(지금 고른 것 한 줄 + 바꾸기).</li>
+    <li>그림은 <b>그리지 않았다</b> — 실제 크기의 빈 틀에 «그림 자리 · Codex 생성 예정»만(원장님 2026-12-10 21시 지시: SVG · CSS 도형 · 이모지로 그림을 그리지 않는다). 실제 기출의 그림은 원본 PDF 에서 잘라 낸 것, 변형본의 그림은 Codex 가 만든다. 화면 기호는 제품에 이미 있는 아이콘(아래 메뉴)만 썼다.</li>
+  </ul>
+  <h3>안끼리 다른 것</h3>
+  <table class="tbl">
+    <tbody>
+      <tr><td style="width:250px"><span class="vtag">A</span><b>단계 띠 한 화면</b></td><td>화면 위 단계 띠(듣기 · 문제 · 다시 듣기 · 받아쓰기) 아래에서 판만 바뀐다. 지금 학생 듣기 화면의 단계 띠 · 재생 판 · 보기 칸을 그대로 넓힌 것 — 새 부품이 가장 적다.</td></tr>
+      <tr><td><span class="vtag">B</span><b>단계마다 새 화면</b></td><td>한 화면에 한 가지 일만. 듣기는 큰 원 하나, 다시 듣기는 문장 하나만 크게. Power Listening 과 가장 가깝다. 받아쓰기는 말한 사람 쪽으로 붙는 대화 꼴. <b>«실전처럼»은 이 안에만</b> 그렸다.</td></tr>
+      <tr><td><span class="vtag">C</span><b>한 문항 = 한 판 · 겹치기</b></td><td>문제를 둔 채 다시 듣기 판이 아래에서 올라와 보기를 덮는다. 맞히면 문제가 한 줄로 접히고 그 아래에 받아쓰기가 이어진다. 회차 고르기는 연도 × 네 판의 격자.</td></tr>
+      <tr><td><span class="vtag">D</span><b>문장 카드</b></td><td>대화를 문장 카드 한 묶음으로 본다. 다시 듣기도 받아쓰기도 같은 카드를 한 장씩 넘긴다. 카드 위 칸 줄이 «몇 장 들었나 · 몇 장 채웠나». 회차 고르기는 판(기출 · 하 · 중 · 상)을 먼저.</td></tr>
+      <tr><td><span class="vtag">E</span><b>폰 자판 먼저</b></td><td>누르는 것을 모두 화면 아래 고정 띠(엄지 자리)에 모았다. 받아쓰기에서는 «지금 문장 + 재생» 띠가 자판 바로 위에 붙는다. 문항 화면에서는 윗줄을 접는다. 회차 고르기는 «이어 하기»를 맨 위에.</td></tr>
+    </tbody>
+  </table>
+  <h3>여쭐 것</h3>
+  <ol class="ask">
+    <li><b>짜임</b> — 다섯 안 가운데 하나(또는 안끼리 섞기). 고르시면 그 짜임으로 Hi-fi 4 ~ 5안.</li>
+    <li><b>«실전처럼»</b>(20문항을 시험처럼 한 번에 · 문항마다 한 번 듣기 · 음성 끝나고 10초면 다음)을 넣을지. 넣으면 끝난 뒤 틀린 문항을 연습 흐름(다시 듣기 · 받아쓰기)으로 이어 할지. — B안에만 그렸다.</li>
+    <li><b>받아쓰기 기본형 / 심화형을 누가 · 언제 고르나</b> — 학생이 문항마다(A · B · C · D) / 학생이 회차를 시작할 때 한 번(E) / 선생님이 정함(Power Listening 은 숙제 설정에서 교사가 정한다).</li>
+    <li><b>받아쓰기 범위</b> — 모든 문항 / 틀린 문항만(Power Listening 의 «틀린 것만» 설정). 그림은 모든 문항.</li>
+    <li><b>대표 숫자</b> — 맞힐 때까지 다시 푸므로 «맞힌 수»는 늘 20이 된다. 회차 목록 · 결과의 대표 숫자를 «한 번에 맞힌 수»로 볼지. 지금 그림은 «한 번에 맞힌 수 / 20» + 받아쓰기 평균.</li>
+    <li><b>받아쓰기 70 미만일 때</b> — 그대로 다음 문항 / 그 문항 받아쓰기를 다시(Power Listening «쓰기 반복 훈련»). 지금 그림은 «미달» 표시만 하고 넘어간다.</li>
+    <li><b>틀린 글자를 쳤을 때</b> — 아무 표시 없이 안 들어감(Power Listening) / 칸이 잠깐 빨갛게. 지금 그림은 표시 없음.</li>
+    <li><b>학년</b> — 자기 학년만 / 다른 학년도(지금 그림은 «바꾸기»로 다른 학년도 고를 수 있다).</li>
+    <li><b>색</b> — 학생 앱 파랑 그대로 / 오늘 영어 장미색(#f43f5e)으로 갈아입히기(학생 틀에 영어 색을 새로 들이는 일).</li>
+    <li><b>PC 단축키</b> — 재생 Space · 넘기기 Enter(Power Listening 과 같게)를 넣을지.</li>
+  </ol>
+  <h3>그림 자리 목록 — 내일(12-11 14시 뒤) Codex 로 한꺼번에</h3>
+  <p class="muted">아래 크기는 이 문서를 그린 뒤 빈 틀을 직접 잰 값(px, CSS 픽셀)이다. 다섯 장은 한 벌(같은 화풍 · 흰 바탕 · 글자 없음)로 만들고, 안마다 크기만 다르다 — 가장 큰 칸(가로 × 세로)에 맞춰 한 번 만들고 줄여 쓴다.</p>
+  <table class="tbl" id="figList" style="margin-top:8px"><thead><tr><th style="width:240px">장면</th><th style="width:120px">크기(px)</th><th style="width:70px">개수</th><th>무엇을 그릴지</th></tr></thead><tbody></tbody></table>
+</section>
+
+<section class="block" id="compare" style="width:max-content">
+  <h2>다섯 안 한눈에 — 다시 듣기 첫 번째 · 받아쓰기 기본형(자판이 올라온 모습)</h2>
+  <p class="muted">같은 문항 · 같은 순간을 반 크기로 나란히. 아래 표는 장면마다 무엇이 다른가.</p>
+  <div class="cmp-row" id="cmpRow"></div>
+  <table class="tbl" style="margin-top:18px;width:1640px">
+    <thead><tr><th style="width:120px"></th><th>A 단계 띠 한 화면</th><th>B 단계마다 새 화면</th><th>C 한 문항 = 한 판</th><th>D 문장 카드</th><th>E 폰 자판 먼저</th></tr></thead>
+    <tbody>
+      <tr><th>회차 고르기</th><td>연도별 회차 카드 · 카드마다 네 판 단추</td><td>회차 목록 → 고르기 창에서 판 하나</td><td>연도 × 판 격자(칸마다 점수)</td><td>판 탭을 먼저 → 회차 목록</td><td>«이어 하기» 맨 위 · 아래 전체 목록</td></tr>
+      <tr><th>듣기</th><td>재생 판 + 남은 시간</td><td>큰 원 하나</td><td>판의 첫 칸 · 아래 칸은 접힘</td><td>뒤집힌 큰 카드 + 문장 수만큼 작은 카드</td><td>가운데 시간 · 아래 띠에 진행</td></tr>
+      <tr><th>문제</th><td>보기 칸(지금 제품) · 확인은 보기 밑</td><td>화면 가득 · 그림은 두 줄 큰 칸</td><td>그림은 세 줄 작은 칸</td><td>그림은 두 줄</td><td>확인은 아래 띠</td></tr>
+      <tr><th>다시 듣기</th><td>같은 화면 아래 판</td><td>«틀렸습니다» 한 장 → 문장 하나 크게 · 둥근 재생</td><td>문제 위로 판이 올라와 겹친다</td><td>문장 카드를 옆으로 넘긴다</td><td>이전 · 재생 · 다음이 아래 띠</td></tr>
+      <tr><th>받아쓰기</th><td>문장 목록 · 지금 줄만 열림</td><td>말한 사람 쪽 대화 꼴</td><td>문제 줄 아래로 이어짐</td><td>같은 카드를 한 장씩 채움</td><td>자판 위에 지금 문장 · 지난 줄은 위로</td></tr>
+      <tr><th>마친 뒤</th><td>숫자 네 칸 + 유형 표</td><td>큰 숫자 하나 + 유형 막대</td><td>문항 20줄</td><td>카드 칸 + 유형 표</td><td>요약 + 아래 띠 단추</td></tr>
+      <tr><th>새로 짓는 것</th><td>가장 적다</td><td>원 · 둥근 재생 · 대화 꼴</td><td>아래 판(겹침)</td><td>카드 띠</td><td>고정 띠 · 윗줄 접기(학생 틀을 고침)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<div id="variants"></div>
+
+<script>
+/* ── 지어낸 예시 자료 ─────────────────────────── */
+const S = [
+  ['W', "Leo, what are you going to do this weekend?", "레오, 이번 주말에 뭐 할 거야?"],
+  ['M', "I was going to go camping with my family.", "가족이랑 캠핑을 가려고 했어."],
+  ['W', "Sounds fun. Where are you going?", "재밌겠다. 어디로 가?"],
+  ['M', "Well, we canceled it because of the rain.", "음, 비 때문에 취소했어."],
+  ['W', "That's too bad. Then what will you do?", "아쉽다. 그럼 뭐 할 거야?"],
+  ['M', "I'll fix my bike. The chain is broken.", "자전거를 고칠 거야. 체인이 끊어졌거든."],
+  ['W', "Can you do it by yourself?", "혼자 할 수 있어?"],
+  ['M', "Sure. My uncle showed me how last month.", "그럼. 지난달에 삼촌이 방법을 알려 주셨어."],
+];
+const BL = [['weekend'],['camping'],['Where'],['canceled','rain'],['bad'],['fix','bike','broken'],['yourself'],['uncle','month']];
+const Q3 = '대화를 듣고, 남자가 이번 주말에 할 일로 가장 적절한 것을 고르시오.';
+const TC = ['캠핑 가기','도서관 가기','자전거 고치기','할머니 댁 방문하기','축구 연습하기'];
+const Q7 = '대화를 듣고, 여자가 고른 필통으로 가장 적절한 것을 고르시오.';
+const PC_ = ['별 무늬','줄무늬','곰 얼굴','지퍼 둘','둥근 통'];
+const CIRC = '①②③④⑤';
+const TYPES = [['그림 묘사',3,2],['목적 · 의도',2,2],['장소 · 관계',2,2],['심정 · 태도',2,1],['할 일 · 부탁',3,2],['액수 · 시간',3,1],['내용 일치',2,2],['적절한 응답',3,2]];
+const ROUNDS = [
+  {y:2026,s:'가을',c:[{k:'실제 기출',cont:true,v:'7 / 20'},{k:'변형 하'},{k:'변형 중'},{k:'변형 상'}]},
+  {y:2026,s:'봄',c:[{k:'실제 기출',v:'14 / 20',d:82},{k:'변형 하',v:'18 / 20',d:90},{k:'변형 중'},{k:'변형 상'}]},
+  {y:2025,s:'가을',c:[{k:'실제 기출',v:'16 / 20',d:77},{k:'변형 하'},{k:'변형 중'},{k:'변형 상'}]},
+  {y:2025,s:'봄',c:[{k:'실제 기출',v:'12 / 20',d:64},{k:'변형 하',v:'17 / 20',d:85},{k:'변형 중',v:'15 / 20',d:79},{k:'변형 상'}]},
+];
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+
+/* ── 틀 ───────────────────────────────────────── */
+const ICON = {
+  compass:'<circle cx="12" cy="12" r="8.5"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5L16 8Z"/>',
+  book:'<path d="M12 6.5c-2.5-1.7-5.1-1.8-8-1v12c2.9-.8 5.5-.7 8 1 2.5-1.7 5.1-1.8 8-1v-12c-2.9-.8-5.5-.7-8 1Z"/><path d="M12 6.5v12"/>',
+  play:'<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="m10 9 5 3-5 3V9Z"/>',
+  headphones:'<path d="M4 14v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="12" width="4" height="8" rx="2"/><rect x="17" y="12" width="4" height="8" rx="2"/>',
+};
+const topbar = () => `<header class="tb"><b>오늘 수학</b><span class="who"><span>김하늘 · 중2 A반</span><span aria-hidden="true">·</span><button type="button" class="tbtn">로그아웃</button></span></header>`;
+const bnav = () => `<nav class="bnav" aria-label="학생 학습 메뉴">${[['탐험','compass'],['도감','book'],['강의','play'],['영어 듣기','headphones']].map(([l,i])=>`<a href="#" ${l==='영어 듣기'?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[i]}</svg><span>${l}</span></a>`).join('')}</nav>`;
+const kb = () => `<div class="kb" aria-hidden="true"><div class="kr">${'qwertyuiop'.split('').map(c=>`<i>${c}</i>`).join('')}</div><div class="kr">${'asdfghjkl'.split('').map(c=>`<i>${c}</i>`).join('')}</div><div class="kr"><i class="w">⇧</i>${'zxcvbnm'.split('').map(c=>`<i>${c}</i>`).join('')}<i class="w">⌫</i></div><div class="kr"><i class="w">123</i><i class="w">한/영</i><i class="sp">space</i><i class="rt">return</i></div><div class="klbl">폰 자판 — 기기 화면</div></div>`;
+function phone(o, body){
+  const ann = o.ann ? `<ul class="ann">${o.ann.map(a=>`<li>${a}</li>`).join('')}</ul>` : '';
+  return `<figure class="shot"${o.cmp?` data-cmp="${o.cmp}"`:''}><figcaption>${o.cap}<small>예시 자료 · 지어낸 이름</small></figcaption>
+  <div class="phone"><div class="vp">${o.top===false?'':topbar()}${o.head||''}<div class="ct${o.nav?' withnav':''}${o.dock?' withdock':''}" style="${o.ctStyle||''}">${body}</div>${o.dock?`<div class="dock">${o.dock}</div>`:''}${o.nav?bnav():''}${o.overlay||''}</div>${o.kb?kb():''}</div>${ann}</figure>`;
+}
+function pcf(o, body){
+  const ann = o.ann ? `<ul class="ann">${o.ann.map(a=>`<li>${a}</li>`).join('')}</ul>` : '';
+  return `<figure class="shot pcshot"><figcaption>${o.cap}<small>예시 자료 · 지어낸 이름</small></figcaption><div class="pc"><div class="vp">${topbar()}<div class="ct" style="${o.ctStyle||''}">${body}</div></div></div>${ann}</figure>`;
+}
+const scene = (id, title, sub, rows) => `<div class="scene" id="${id}" data-png="${id}"><h3>${title}<small>${sub}</small></h3>${rows.map(r=>`<div class="row">${r.join('')}</div>`).join('')}</div>`;
+
+/* ── 부품 ─────────────────────────────────────── */
+const choicesText = (o={}) => `<div class="choices">${TC.map((t,i)=>`<label class="choice tap${o.on===i?' on':''}${o.dim?' dim':''}"><input type="radio" name="q${o.n||3}${o.k||''}" ${o.on===i?'checked':''} ${o.dim?'disabled':''}><span class="cn">${CIRC[i]}</span><span>${t}</span></label>`).join('')}</div>`;
+const pic = i => `<span class="pic" data-fig="7번 보기 ${CIRC[i]} — ${PC_[i]} 필통">그림 자리 · Codex 생성 예정</span>`;
+const segs = (n, heard, cls='h') => `<div class="segs" aria-hidden="true">${S.map((_,i)=>`<i class="${i<heard?cls:''}"></i>`).join('')}</div>`;
+const sw = (on, dis, txt) => `<label class="sw tap ${on?'on':'off'}"><input type="checkbox" ${on?'checked':''} ${dis?'disabled':''}><span class="t"></span>${txt}</label>`;
+function splitWord(t){ const m = t.match(/^([A-Za-z']+)([^A-Za-z']*)$/); return m ? [m[1], m[2]] : ['', t]; }
+function basic(i, mode, typed=0){
+  let count=0, caret=false;
+  return S[i][1].split(' ').map(t=>{
+    const [w,p] = splitWord(t);
+    if (BL[i].includes(w)) {
+      if (mode==='done') return `<span class="word"><span class="typed u">${w}</span>${esc(p)}</span>`;
+      let h='';
+      for (const ch of w) {
+        if (mode==='cur' && count<typed) h += `<span class="cell f">${ch}</span>`;
+        else { if (mode==='cur' && count===typed && !caret) { h+='<span class="caret"></span>'; caret=true; } h += '<span class="cell"></span>'; }
+        count++;
+      }
+      return `<span class="word">${h}${esc(p)}</span>`;
+    }
+    return `<span class="word">${esc(t)}</span>`;
+  }).join(' ');
+}
+function deep(i, mode, typed=0){
+  if (mode==='done') return `<span class="typed">${esc(S[i][1])}</span>`;
+  let count=0, caret=false;
+  return S[i][1].split(' ').map(t=>{
+    let h='';
+    for (const ch of t) {
+      if (/[A-Za-z]/.test(ch)) {
+        if (mode==='cur' && count<typed) h += `<span class="cell f">${ch}</span>`;
+        else { if (mode==='cur' && count===typed && !caret) { h+='<span class="caret"></span>'; caret=true; } h += '<span class="cell"></span>'; }
+        count++;
+      } else h += `<span class="pn">${esc(ch)}</span>`;
+    }
+    return `<span class="word">${h}</span>`;
+  }).join(' ');
+}
+const dline = (form, i, mode, typed) => `<div class="dl${form==='deep'?' deep':''}">${form==='deep'?deep(i,mode,typed):basic(i,mode,typed)}</div>`;
+function score(o={}){
+  const v = o.v ?? 88;
+  return `<div class="score"><div class="big"><b>${v}</b><span>점</span>${v>=70?'<span class="pass">합격</span>':'<span class="fail">미달</span>'}</div>
+  <div class="sbar"><i style="width:${v}%"></i><em style="left:70%"></em></div>
+  <div class="sleg"><span style="left:0">0</span><span style="left:calc(70% - 26px)">합격선 70</span><span style="right:0">100</span></div>
+  <p class="muted s12" style="margin-top:6px">8문장 가운데 7문장 · 넘긴 문장 1 (4번)</p></div>`;
+}
+const typeTable = () => `<table class="typetbl"><thead><tr><th>유형</th><th style="text-align:right">한 번에 / 문항</th></tr></thead><tbody>${TYPES.map(([t,n,k])=>`<tr><td>${t}</td><td class="n">${k} / ${n}</td></tr>`).join('')}</tbody></table>`;
+const typeBars = () => `<div style="display:grid;gap:8px">${TYPES.map(([t,n,k])=>`<div class="mini"><span style="width:84px;font-size:12.5px">${t}</span><span class="bar"><i style="width:${k/n*100}%"></i></span><span style="width:40px;text-align:right;font-size:12.5px;font-variant-numeric:tabular-nums">${k} / ${n}</span></div>`).join('')}</div>`;
+const ring = (frac, label, big='0:24') => `<div class="ringwrap" style="position:relative"><div class="ring" style="--p:${Math.round(frac*100)}%" aria-hidden="true"></div><div class="rt"><b>${big}</b><span>${label}</span></div></div>`;
+const pickline = () => `<div class="pickline"><span class="muted">학년</span><b>중2</b><button type="button" class="btn sm">바꾸기</button></div>`;
+const vhead = (label, no='3') => `<div class="vhead"><div><span class="eyebrow">${label}</span><h1>${no} / 20</h1></div><button type="button" class="btn sm">나가기</button></div>`;
+const steps = (cur, done=[]) => `<ol class="steps">${['듣기','문제','다시 듣기','받아쓰기'].map(s=>`<li class="${s===cur?'cur':''} ${done.includes(s)?'done':''}">${s}${s==='다시 듣기'&&cur!=='다시 듣기'?' <small>틀리면</small>':''}</li>`).join('')}</ol>`;
+const tile4 = () => `<div class="tile4"><div><small>맞힌 문항</small><b>20 <em>/ 20</em></b></div><div><small>한 번에 맞힘</small><b>14 <em>/ 20</em></b></div><div><small>다시 들은 횟수</small><b>9 <em>번 · 6문항</em></b></div><div><small>받아쓰기 평균</small><b>82 <em>점 · 합격 17</em></b></div></div>`;
+
+const V = [];
+
+/* ══ A안 — 단계 띠 한 화면 ══════════════════════ */
+(() => {
+  const L = '2026 봄 · 중2 · 실제 기출';
+  const roundsA = ROUNDS.map((r,ri)=>`${ri===0||ROUNDS[ri-1].y!==r.y?`<h2 class="yr">${r.y}</h2>`:''}<div class="a-rcard"><div class="a-rhead"><b>${r.s}</b><span class="muted s12">20문항</span></div><div class="a-four">${r.c.map(c=>c.cont?`<button type="button" class="cont"><b>${c.k}</b><span>이어 하기</span><small>${c.v}까지</small></button>`:c.v?`<button type="button"><b>${c.k}</b><span>${c.v}</span><small${c.d<70?' style="color:var(--warn)"':''}>받아쓰기 ${c.d}</small></button>`:`<button type="button" class="none"><b>${c.k}</b><span>안 함</span></button>`).join('')}</div></div>`).join('');
+  const pick = phone({cap:'1 · 회차 고르기', nav:true, ann:['학년은 고르기 창 한 줄(지금 학년 + 바꾸기).','연도마다 봄 · 가을 카드, 카드 안에 <b>네 판 단추</b>(실제 기출 · 변형 하 · 중 · 상). 단추가 곧 시작.','숫자는 <b>한 번에 맞힌 문항 / 20</b>, 아래는 받아쓰기 평균(70 미만은 갈색).']},
+    `<div class="pagehead"><h1>듣기평가 연습</h1><p>전국 영어듣기능력평가 · 회차마다 실제 기출과 변형 하 · 중 · 상</p></div><div style="margin-top:12px">${pickline()}</div>${roundsA}`);
+  const listen = phone({cap:'2 · 듣기', ann:['단계 띠의 «다시 듣기»에는 작게 «틀리면» — 맞히면 건너뛴다.','재생 판은 지금 제품의 판. 단추는 없고 <b>남은 시간</b>과 진행 막대만.']},
+    `<div class="view">${vhead(L)}${steps('듣기')}<div class="player"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="s12 muted" style="font-weight:700">남은 시간</span><b style="font-size:26px;font-variant-numeric:tabular-nums">0:24</b></div><div class="pbar" style="margin-top:8px"><i style="width:38%"></i></div><p class="muted s12" style="margin-top:10px">재생 중 · 대화는 한 번만 들려줍니다.</p></div><p class="muted s12">글자는 나오지 않습니다. 대화가 끝나면 문제가 열립니다.</p></div>`);
+  const qText = phone({cap:'3 · 문제 — 글 보기', ann:['보기 칸 · 확인 단추는 지금 제품의 것.','맞으면 결과 표시 없이 받아쓰기로 간다.']},
+    `<div class="view">${vhead(L)}${steps('문제',['듣기'])}<div style="margin-top:16px"><p class="legend">3. ${Q3}</p>${choicesText({on:0})}<div style="display:flex;align-items:center;gap:12px;margin-top:16px"><button type="button" class="btn pri" style="min-width:120px">확인</button></div></div></div>`);
+  const qPic = phone({cap:'4 · 문제 — 그림 보기', ann:['그림 보기도 같은 칸 — 칸 안 왼쪽에 그림.','다른 문항(7번)의 예.']},
+    `<div class="view">${vhead(L,'7')}${steps('문제',['듣기'])}<div style="margin-top:16px"><p class="legend">7. ${Q7}</p><div class="choices">${PC_.map((_,i)=>`<label class="choice tap${i===3?' on':''}" style="padding:6px 12px"><input type="radio" name="a7" ${i===3?'checked':''}><span class="cn">${CIRC[i]}</span>${pic(i)}</label>`).join('')}</div><div style="margin-top:14px"><button type="button" class="btn pri" style="min-width:120px">확인</button></div></div></div>`);
+  const rl1 = phone({cap:'5 · 틀림 → 다시 듣기 (첫 번째)', cmp:'A-1', ann:['같은 화면, 띠가 «다시 듣기»로. 위에 틀렸다는 한 줄.','문장 하나씩 — 이전 · 다시 재생 · 다음, 3 / 8. 들은 문장은 막대가 찬다.','첫 번째는 <b>영문만</b>. 해석 스위치는 잠겨 있다.','«문제로 돌아가기»는 8문장을 다 들어야 켜진다.']},
+    `<div class="view">${vhead(L)}${steps('다시 듣기',['듣기','문제'])}<div class="a-rl"><p class="notice-bad" style="margin:-2px 0 12px">틀렸습니다. 문장을 하나씩 다시 듣고 다시 풉니다.</p><div class="top"><b>문장 3 / 8</b><span class="muted s12">들은 문장 3</span></div>${segs(8,3)}<div class="sent"><span class="spk">W</span><p class="en" style="margin-top:6px">${esc(S[2][1])}</p></div><div class="ctl"><button type="button" class="btn">이전</button><button type="button" class="btn line">다시 재생</button><button type="button" class="btn">다음</button></div><div style="margin-top:12px">${sw(false,true,'해석 보기')} <span class="muted s12" style="display:block;margin-top:2px">두 번째로 틀리면 켤 수 있습니다.</span></div></div><button type="button" class="btn pri wide" disabled style="margin-top:12px">문제로 돌아가기</button><p class="muted s12" style="margin-top:6px">8문장을 다 들으면 켜집니다.</p></div>`);
+  const rl2 = phone({cap:'6 · 두 번째로 틀림 → 해석을 켤 수 있다', ann:['해석 스위치가 풀린다(켠 모습).','8 / 8 다 들었다 → «문제로 돌아가기» 켜짐. 맞힐 때까지 되풀이.']},
+    `<div class="view">${vhead(L)}${steps('다시 듣기',['듣기','문제'])}<div class="a-rl"><p class="notice-bad" style="margin:-2px 0 12px">두 번째로 틀렸습니다. 이번에는 해석을 켤 수 있습니다.</p><div class="top"><b>문장 8 / 8</b><span class="muted s12">다 들었습니다</span></div>${segs(8,8)}<div class="sent"><span class="spk">M</span><p class="en" style="margin-top:6px">${esc(S[7][1])}</p><p class="ko">${S[7][2]}</p></div><div class="ctl"><button type="button" class="btn">이전</button><button type="button" class="btn line">다시 재생</button><button type="button" class="btn" disabled>다음</button></div><div style="margin-top:12px">${sw(true,false,'해석 보기')}</div></div><button type="button" class="btn pri wide" style="margin-top:12px">문제로 돌아가기</button></div>`);
+  const dlistItems = (form, from, to) => S.map((s,i)=>i<from||i>to?'':`<li class="${i<5?'':i===5?'cur':'todo'}"><span class="no">${i+1}</span><div>${dline(form,i,i<5?'done':i===5?'cur':'todo',form==='deep'?10:4)}${i===5?`<div class="dact"><button type="button" class="btn sm line">다시 재생</button><button type="button" class="btn sm">넘기기</button></div>`:''}</div></li>`).join('');
+  const dBasic = phone({cap:'7 · 받아쓰기 기본형 (자판 올라옴)', kb:true, cmp:'A-2', ann:['띠 아래에 <b>기본형 · 심화형</b> 바꾸기(문항마다).','문장 목록에서 <b>지금 줄만</b> 열린다. 맞는 글자만 파랗게 들어가고, 칸을 다 채우면 다음 줄로.','자판이 올라오면 지금 줄이 자판 바로 위까지 밀린다 — 단계 띠 · 윗줄이 자리를 먹는다.']},
+    `<div class="view" style="padding-top:12px">${steps('받아쓰기',['듣기','문제'])}<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><div class="seg2"><button type="button" aria-pressed="true">기본형</button><button type="button" aria-pressed="false">심화형</button></div><span class="muted s12">6 / 8</span></div><ol class="a-dlist">${dlistItems('basic',3,6)}</ol></div>`);
+  const dDeep = phone({cap:'8 · 받아쓰기 심화형 (자판 올라옴)', kb:true, ann:['문장 전체가 빈칸. 글자 수만큼 밑줄, 문장 부호와 \' 는 미리 찍혀 있다.','«넘기기» = 이 문장은 0점으로 두고 다음 문장.']},
+    `<div class="view" style="padding-top:12px">${steps('받아쓰기',['듣기','문제'])}<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><div class="seg2"><button type="button" aria-pressed="false">기본형</button><button type="button" aria-pressed="true">심화형</button></div><span class="muted s12">6 / 8</span></div><ol class="a-dlist">${dlistItems('deep',4,6)}</ol></div>`);
+  const dEnd = phone({cap:'9 · 받아쓰기 끝 — 점수와 합격선', ann:['점수 막대 위에 합격선 70 금.','문장마다 맞음 · 넘김, 해석은 스위치로.']},
+    `<div class="view">${vhead(L)}${steps('받아쓰기',['듣기','문제'])}<div style="margin-top:14px">${score()}</div><div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px"><b style="font-size:14px">문장별</b>${sw(false,false,'해석')}</div><ol class="a-dlist" style="margin-top:0">${S.slice(0,5).map((s,i)=>`<li style="padding:4px 6px"><span class="no">${i+1}</span><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><span style="font-size:13.5px">${esc(s[1])}</span>${i===3?'<span class="skmark">넘김</span>':'<span class="okmark">맞음</span>'}</div></li>`).join('')}</ol><button type="button" class="btn pri wide" style="margin-top:10px">다음 문항</button></div>`);
+  const dPC = pcf({cap:'10 · 받아쓰기 심화형 — PC', ann:['지금 제품의 판(가장 넓게 1040)을 그대로. 목록은 가운데 760 폭.','PC 에서는 자판이 화면을 가리지 않아 여덟 문장이 한눈에.']},
+    `<div class="view" style="max-width:1040px;margin:0 auto;padding:28px 40px">${vhead(L)}${steps('받아쓰기',['듣기','문제'])}<div style="max-width:760px;margin:0 auto"><div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><div class="seg2"><button type="button" aria-pressed="false">기본형</button><button type="button" aria-pressed="true">심화형</button></div><span class="muted s12">6 / 8</span></div><ol class="a-dlist">${S.map((s,i)=>`<li class="${i<5?'':i===5?'cur':'todo'}" style="padding:4px 10px"><span class="no">${i+1}</span><div>${dline('deep',i,i<5?'done':i===5?'cur':'todo',10)}${i===5?`<div class="dact"><button type="button" class="btn sm line">다시 재생</button><button type="button" class="btn sm">넘기기</button></div>`:''}</div></li>`).join('')}</ol></div></div>`);
+  const result = phone({cap:'11 · 회차를 마친 뒤', nav:true, ann:['숫자 네 칸 — 맞힌 문항 · 한 번에 맞힘 · 다시 들은 횟수 · 받아쓰기 평균.','유형별은 표 한 장(ELTO 리포트의 유형별 결과를 가볍게).']},
+    `<div class="view"><span class="eyebrow">${L}</span><h1 style="font-size:22px;margin:4px 0 14px">회차를 마쳤습니다</h1>${tile4()}<p class="muted s12" style="margin:10px 0 8px">걸린 시간 26분</p>${typeTable()}<button type="button" class="btn pri wide" style="margin-top:12px">회차 목록으로</button></div>`);
+  V.push({k:'A', title:'단계 띠 한 화면', why:'<b>무엇이 다른가</b> — 화면 위에 단계 띠(듣기 · 문제 · 다시 듣기 · 받아쓰기)를 두고 아래 판만 바뀐다. 지금 학생 듣기 화면의 단계 띠 · 재생 판 · 보기 칸 · 단추를 그대로 넓힌 것이라 새 부품이 가장 적다. 대신 자판이 올라오면 띠와 윗줄이 자리를 먹는다.',
+    scenes:[scene('a-1-pick','A안 · 1. 회차 고르기','학년 → 연도 · 봄/가을 → 네 판',[[pick]]), scene('a-2-question','A안 · 2. 한 문항의 흐름','듣기 → 문제 → 틀리면 다시 듣기',[[listen,qText,qPic,rl1,rl2]]), scene('a-3-dictation','A안 · 3. 받아쓰기','기본형 · 심화형 · 끝 · PC',[[dBasic,dDeep,dEnd],[dPC]]), scene('a-4-result','A안 · 4. 회차를 마친 뒤','',[[result]])]});
+})();
+
+/* ══ B안 — 단계마다 새 화면 ══════════════════════ */
+(() => {
+  const bhead = (no, pct) => `<div class="b-head"><span class="b-no">${no} <small>/ 20</small></span><span class="b-prog"><i style="width:${pct}%"></i></span><button type="button" class="btn sm">나가기</button></div>`;
+  const list = (dim) => `<div class="pagehead"><h1>듣기평가 연습</h1><p>회차를 고르면 실제 기출 · 변형 하 · 중 · 상 가운데 하나를 고릅니다.</p></div><div style="margin:12px 0">${pickline()}</div>${ROUNDS.map(r=>{const done=r.c.filter(c=>c.v&&!c.cont);return `<div class="b-card"><div><b>${r.y} ${r.s}</b><p>${r.c[0].cont?'실제 기출 이어 하기 · '+r.c[0].v+'까지':done.length?done.map(c=>c.k.replace('실제 ','')+' '+c.v).join(' · '):'아직 안 함'}</p></div><button type="button" class="btn${r.c[0].cont?' pri':''}">${r.c[0].cont?'이어 하기':'열기'}</button></div>`}).join('')}<div class="b-card exam" style="margin-top:14px"><div><b>실전처럼</b><p>20문항을 시험처럼 한 번에 · 한 번씩만 듣기</p></div><button type="button" class="btn">열기</button></div>`;
+  const pick1 = phone({cap:'1 · 회차 목록', nav:true, ann:['회차 한 줄에 한 카드. 단추만 누른다(카드는 안 눌림).','맨 아래 <b>«실전처럼»</b> — 여쭐 거리라 점선.']}, list());
+  const pick2 = phone({cap:'2 · 판 고르기 — 고르기 창', nav:true, ann:['공용 «고르기 창» 꼴. 네 판 중 하나 + 시작.','판마다 지난 점수가 옆에.'], overlay:`<div class="backdrop"></div><div class="pdlg" role="dialog"><header><h2>2026 봄</h2><span style="display:flex;gap:6px"><button type="button" class="hx">닫기</button><button type="button" class="hb">시작</button></span></header><div class="body">${ROUNDS[1].c.map((c,i)=>`<label class="opt tap${i===2?' on':''}"><input type="radio" name="bpick" ${i===2?'checked':''}><span><b>${c.k}</b><br><small>${c.v?'한 번에 '+c.v+' · 받아쓰기 '+c.d:'안 함'}</small></span></label>`).join('')}</div></div>`}, list());
+  const listen = phone({cap:'3 · 듣기', ann:['위에는 문항 번호 · 진행 막대 · 나가기뿐.','<b>큰 원 하나</b> — 남은 시간. 글자 없음.']},
+    `<div class="b-full">${bhead(3,15)}<p class="b-step">듣기</p>${ring(.62,'남은 시간')}<p class="muted" style="text-align:center">대화를 한 번 들려줍니다.</p></div>`);
+  const qText = phone({cap:'4 · 문제 — 글 보기', ann:['화면 가득 발문과 보기. 확인은 맨 아래.']},
+    `<div class="b-full">${bhead(3,15)}<p class="b-step">문제</p><div class="grow" style="margin-top:14px"><p class="legend" style="font-size:17px">3. ${Q3}</p>${choicesText({on:0,k:'b'})}</div><button type="button" class="btn pri wide big">확인</button></div>`);
+  const qPic = phone({cap:'5 · 문제 — 그림 보기', ann:['그림은 두 줄 큰 칸(2 · 2 · 1).']},
+    `<div class="b-full">${bhead(7,35)}<p class="b-step">문제</p><div class="grow" style="margin-top:12px"><p class="legend">7. ${Q7}</p><div class="b-pic">${PC_.map((_,i)=>`<label class="tap${i===3?' on':''}"><span class="cn">${CIRC[i]}</span><input type="radio" name="b7" ${i===3?'checked':''}>${pic(i)}</label>`).join('')}</div></div><button type="button" class="btn pri wide big" style="margin-top:10px">확인</button></div>`);
+  const wrong = phone({cap:'6 · 틀렸을 때 한 장', ann:['정답은 안 알려 준다. «틀렸다»와 다음 할 일만.']},
+    `<div class="b-full">${bhead(3,15)}<div class="grow" style="display:grid;place-items:center;text-align:center"><div><p style="font-size:20px;font-weight:800">틀렸습니다</p><p class="muted" style="margin-top:6px">문장을 하나씩 다시 듣습니다.<br>모든 문장을 들으면 다시 풉니다.</p></div></div><button type="button" class="btn pri wide big">다시 듣기 시작</button></div>`);
+  const rl1 = phone({cap:'7 · 다시 듣기 (첫 번째)', cmp:'B-1', ann:['<b>문장 하나만 크게</b>. 가운데 둥근 재생, 양옆 이전 · 다음.','첫 번째는 영문만. 아래 점 여덟 = 들은 문장.']},
+    `<div class="b-full">${bhead(3,15)}<p class="b-step">다시 듣기 · 3 / 8</p><div class="grow" style="display:grid;align-content:center"><div class="b-sent"><span class="spk">W</span><p class="en" style="margin-top:10px">${esc(S[2][1])}</p></div><div class="b-ctl"><button type="button" class="btn">이전</button><button type="button" class="b-play">다시<br>재생</button><button type="button" class="btn">다음</button></div><div class="b-dots">${S.map((_,i)=>`<i class="${i<2?'a':i===2?'c':''}"></i>`).join('')}</div><p class="muted s12" style="text-align:center;margin-top:16px">해석은 두 번째로 틀리면 켤 수 있습니다.</p></div><button type="button" class="btn pri wide big" disabled>문제로 돌아가기</button></div>`);
+  const rl2 = phone({cap:'8 · 두 번째 — 해석 켬', ann:['해석 스위치가 위에 생긴다.','다 들으면 아래 단추가 켜진다.']},
+    `<div class="b-full">${bhead(3,15)}<p class="b-step">다시 듣기 · 6 / 8</p><div style="text-align:center;margin-top:8px">${sw(true,false,'해석 보기')}</div><div class="grow" style="display:grid;align-content:center"><div class="b-sent"><span class="spk">M</span><p class="en" style="margin-top:10px">${esc(S[5][1])}</p><p class="ko">${S[5][2]}</p></div><div class="b-ctl"><button type="button" class="btn">이전</button><button type="button" class="b-play">다시<br>재생</button><button type="button" class="btn">다음</button></div><div class="b-dots">${S.map((_,i)=>`<i class="${i===5?'c':'a'}"></i>`).join('')}</div></div><button type="button" class="btn pri wide big">문제로 돌아가기</button></div>`);
+  const dChoose = phone({cap:'9 · 받아쓰기 — 형 고르기', ann:['맞히면 결과 표시 없이 이 화면.','기본형 · 심화형을 <b>한 장에서</b> 고른다.']},
+    `<div class="b-full">${bhead(3,15)}<p class="b-step">받아쓰기</p><div class="grow" style="display:grid;align-content:center;gap:10px"><button type="button" class="btn wide" style="min-height:96px;text-align:left;padding:14px 16px"><b style="font-size:17px">기본형</b><br><span class="muted" style="font-weight:500">문장마다 핵심어 몇 개만 빈칸</span></button><button type="button" class="btn wide" style="min-height:96px;text-align:left;padding:14px 16px"><b style="font-size:17px">심화형</b><br><span class="muted" style="font-weight:500">문장 전체가 빈칸 · 글자 수만큼 밑줄</span></button></div></div>`);
+  const chat = (form, from, to=7) => S.map((s,i)=>i<from||i>to?'':`<div class="b-msg ${s[0]==='M'?'m':''} ${i===5?'cur':i>5?'todo':''}"><span class="who">${s[0]}${i===5?' · 6 / 8':''}</span>${dline(form,i,i<5?'done':i===5?'cur':'todo',form==='deep'?10:4)}${i===5?`<div class="b-dock"><button type="button" class="btn sm line">다시 재생</button><button type="button" class="btn sm">넘기기</button></div>`:''}</div>`).join('');
+  const dBasic = phone({cap:'10 · 받아쓰기 기본형 (자판 올라옴)', kb:true, cmp:'B-2', ann:['<b>대화 꼴</b> — W 는 왼쪽, M 은 오른쪽. 지금 말에 파란 테.','재생 · 넘기기는 지금 말 안에.']},
+    `${bhead(3,15)}<div class="b-chat" style="margin-top:10px">${chat('basic',3,6)}</div>`);
+  const dDeep = phone({cap:'11 · 받아쓰기 심화형 (자판 올라옴)', kb:true, ann:['같은 대화 꼴, 말 전체가 밑줄.']},
+    `${bhead(3,15)}<div class="b-chat" style="margin-top:10px">${chat('deep',4,6)}</div>`);
+  const dEnd = phone({cap:'12 · 받아쓰기 끝', ann:['점수 한 장. 문장별은 아래로 펼친다.']},
+    `<div class="b-full">${bhead(3,15)}<p class="b-step">받아쓰기 끝</p><div class="grow" style="margin-top:20px">${score()}<button type="button" class="btn wide" style="margin-top:10px">문장별 보기</button></div><button type="button" class="btn pri wide big">다음 문항</button></div>`);
+  const dPC = pcf({cap:'13 · 받아쓰기 심화형 — PC', ann:['대화 꼴을 가운데 720 폭에. 위는 문항 번호 · 진행 막대만.']},
+    `<div style="max-width:720px;margin:0 auto">${bhead(3,15)}<div class="b-chat" style="margin-top:16px">${chat('deep',0)}</div></div>`);
+  const result = phone({cap:'14 · 회차를 마친 뒤', nav:true, ann:['큰 숫자 하나 = 한 번에 맞힌 문항.','유형은 막대.']},
+    `<span class="eyebrow">2026 봄 · 중2 · 실제 기출</span><div style="text-align:center;margin:14px 0 12px"><p class="muted s12" style="font-weight:700">한 번에 맞힌 문항</p><p style="font-size:52px;font-weight:800;line-height:1.1">14 <span style="font-size:22px;color:var(--muted)">/ 20</span></p><p class="muted s12">끝까지 맞힘 20 · 다시 들은 횟수 9 · 받아쓰기 평균 82(합격 17) · 26분</p></div><div style="background:#fff;border:1px solid var(--track);border-radius:10px;padding:12px">${typeBars()}</div><button type="button" class="btn pri wide" style="margin-top:12px">회차 목록으로</button>`);
+  const ex1 = phone({cap:'15 · 실전처럼 — 안내', nav:true, ann:['ELTO 안내 여섯 장을 한 장으로.','<b>넣을지는 여쭐 거리</b>.']},
+    `<div class="pagehead"><h1>실전처럼</h1><p>2026 봄 · 중2 · 실제 기출</p></div><div style="background:#fff;border:1px solid var(--track);border-radius:10px;padding:16px;margin-top:14px"><ul style="padding-left:18px;display:grid;gap:6px"><li>20문항을 한 번에 풉니다.</li><li>문항마다 대화는 <b>한 번만</b> 들려줍니다.</li><li>음성이 끝나고 <b>10초</b>가 지나면 다음 문항으로 넘어갑니다.</li><li>보기 번호를 누르거나 숫자 키로 답합니다.</li><li>시작하면 멈출 수 없습니다.</li></ul></div><button type="button" class="btn pri wide big" style="margin-top:14px">시작</button>`);
+  const ex2 = phone({cap:'16 · 실전처럼 — 문항', ann:['«다음 문항» 단추에 남은 10초가 차오른다(답을 고른 표시가 아니다).','맨 밑 점 스무 개 = 진행.']},
+    `<div class="b-full"><div class="b-head"><span class="b-no">7 <small>/ 20</small></span><span class="muted s12" style="flex:1">경과 3:40</span></div><div class="grow" style="margin-top:16px"><p class="legend">7. ${Q7}</p><div class="b-pic">${PC_.map((_,i)=>`<label class="tap${i===1?' on':''}"><span class="cn">${CIRC[i]}</span><input type="radio" name="bx" ${i===1?'checked':''}>${pic(i)}</label>`).join('')}</div></div><button type="button" class="btn pri wide big b-next" style="margin-top:10px"><i style="width:40%"></i><span>다음 문항 · 6초</span></button><div class="b-dots" style="margin-top:12px">${Array.from({length:20},(_,i)=>`<i class="${i<6?'a':i===6?'c':''}"></i>`).join('')}</div></div>`);
+  const ex3 = phone({cap:'17 · 실전처럼 — 끝', nav:true, ann:['점수와 유형만. 틀린 문항을 연습 흐름으로 이어 할지는 여쭐 거리.']},
+    `<span class="eyebrow">실전처럼 · 2026 봄 · 실제 기출</span><div style="text-align:center;margin:18px 0"><p style="font-size:52px;font-weight:800;line-height:1.1">13 <span style="font-size:22px;color:var(--muted)">/ 20</span></p><p class="muted s12">걸린 시간 14분</p></div><div style="background:#fff;border:1px solid var(--track);border-radius:10px;padding:12px">${typeBars()}</div><button type="button" class="btn pri wide" style="margin-top:12px">틀린 7문항 연습하기</button><button type="button" class="btn wide" style="margin-top:8px">회차 목록으로</button>`);
+  V.push({k:'B', title:'단계마다 새 화면', why:'<b>무엇이 다른가</b> — 한 화면에 한 가지 일만. 위에는 문항 번호 · 진행 막대 · 나가기뿐이고, 듣기는 큰 원 하나, 다시 듣기는 문장 하나만 크게 보인다. Power Listening 과 가장 가깝다. 받아쓰기는 말한 사람 쪽으로 붙는 대화 꼴. «실전처럼»은 이 안에만 그렸다.',
+    scenes:[scene('b-1-pick','B안 · 1. 회차 고르기','회차 목록 → 고르기 창',[[pick1,pick2]]), scene('b-2-question','B안 · 2. 한 문항의 흐름','화면이 단계마다 바뀐다',[[listen,qText,qPic,wrong,rl1,rl2]]), scene('b-3-dictation','B안 · 3. 받아쓰기','형 고르기 · 기본형 · 심화형 · 끝 · PC',[[dChoose,dBasic,dDeep,dEnd],[dPC]]), scene('b-4-result','B안 · 4. 회차를 마친 뒤','',[[result]]), scene('b-5-exam','B안 · 5. 실전처럼 (여쭐 거리)','20문항을 시험처럼 · 한 번씩만 · 음성 끝나고 10초',[[ex1,ex2,ex3]])]});
+})();
+
+/* ══ C안 — 한 문항 = 한 판 · 겹치기 ══════════════ */
+(() => {
+  const chead = (cur=3) => `<div class="c-head"><span class="eyebrow">2026 봄 · 중2 · 실제 기출</span><button type="button" class="btn sm">나가기</button></div><ol class="c-nums">${Array.from({length:20},(_,i)=>`<li class="${i+1===cur?'cur':i+1<cur?'sv':''}">${i+1}</li>`).join('')}</ol>`;
+  const grid = `<table class="c-grid"><thead><tr><th></th><th>기출</th><th>하</th><th>중</th><th>상</th></tr></thead><tbody>${ROUNDS.map(r=>`<tr><th>${r.y}<br>${r.s}</th>${r.c.map(c=>`<td><button type="button" class="${c.cont?'cont':c.v?(c.d<70?'low':''):'none'}">${c.cont?`${c.v}<small>이어 하기</small>`:c.v?`${c.v.replace(' / 20','')}<small>받아 ${c.d}</small>`:'—'}</button></td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const pick = phone({cap:'1 · 회차 고르기 — 격자', nav:true, ann:['<b>연도 · 봄가을 × 네 판</b> 격자. 칸마다 한 번에 맞힌 수와 받아쓰기.','빈 칸(—)은 안 한 것. 칸이 곧 시작 단추.']},
+    `<div class="pagehead"><h1>듣기평가 연습</h1><p>칸 숫자 = 한 번에 맞힌 문항 / 20</p></div><div style="margin:12px 0">${pickline()}</div><div style="background:#fff;border:1px solid var(--track);border-radius:10px;padding:8px 6px">${grid}</div>`);
+  const listen = phone({cap:'2 · 듣기 — 판의 첫 칸', ann:['위 숫자 줄 = 문항 1 ~ 20(지금 제품의 진행 칸).','판의 첫 칸만 열려 있다. 문제 칸은 접혀 있다(글자 없음).']},
+    `${chead()}<div class="c-board"><div class="c-part"><h4><span>듣기</span><span>한 번만</span></h4><div style="display:flex;align-items:baseline;justify-content:space-between"><span class="muted s12" style="font-weight:700">남은 시간</span><b style="font-size:28px;font-variant-numeric:tabular-nums">0:24</b></div><div class="pbar" style="margin-top:8px"><i style="width:38%"></i></div></div><div class="c-part"><h4><span>문제</span></h4><div class="c-fold">대화가 끝나면 열립니다</div></div><div class="c-part"><h4><span>받아쓰기</span></h4><div class="c-fold">맞히면 열립니다</div></div></div>`);
+  const qText = phone({cap:'3 · 문제 — 글 보기', ann:['듣기 칸은 한 줄로 접히고 문제 칸이 열린다.']},
+    `${chead()}<div class="c-board"><div class="c-part" style="padding-bottom:0"><h4><span>듣기</span><span>들었음</span></h4></div><div class="c-part"><p class="legend">3. ${Q3}</p>${choicesText({on:0,k:'c'})}<button type="button" class="btn pri" style="margin-top:12px;min-width:120px">확인</button></div></div>`);
+  const qPic = phone({cap:'4 · 문제 — 그림 보기', ann:['그림은 세 줄 작은 칸(3 · 2) — 한 화면에 다 들어간다.']},
+    `${chead(7)}<div class="c-board"><div class="c-part" style="padding-bottom:0"><h4><span>듣기</span><span>들었음</span></h4></div><div class="c-part"><p class="legend">7. ${Q7}</p><div class="c-pic">${PC_.map((_,i)=>`<label class="tap${i===3?' on':''}">${pic(i)}<span><input type="radio" name="c7" ${i===3?'checked':''}> ${CIRC[i]}</span></label>`).join('')}</div><button type="button" class="btn pri" style="margin-top:12px;min-width:120px">확인</button></div></div>`);
+  const board3 = (on) => `${chead()}<div class="c-board"><div class="c-part"><p class="legend" style="margin-bottom:8px">3. ${Q3}</p>${choicesText({on,dim:true,k:'c2'})}</div></div>`;
+  const rl1 = phone({cap:'5 · 틀림 → 다시 듣기 판이 올라온다', cmp:'C-1', ann:['문제를 그대로 둔 채 <b>아래에서 판이 올라와</b> 보기를 덮는다 — 발문은 위에 보인다.','다 들으면 판이 내려가고 같은 보기에서 다시 고른다.'],
+    overlay:`<div class="c-shade"></div><div class="c-sheet"><p class="notice-bad">틀렸습니다. 문장을 하나씩 다시 듣고 다시 고릅니다.</p><div class="top"><b>다시 듣기 · 문장 3 / 8</b><span class="muted s12">영문만</span></div>${segs(8,3)}<div class="sent"><span class="spk">W</span><p class="en" style="margin-top:6px">${esc(S[2][1])}</p></div><div class="ctl"><button type="button" class="btn">이전</button><button type="button" class="btn line">다시 재생</button><button type="button" class="btn">다음</button></div><button type="button" class="btn pri wide" disabled style="margin-top:10px">다시 고르기</button><p class="muted s12" style="margin-top:4px">8문장을 다 들으면 켜집니다.</p></div>`}, board3(0));
+  const rl2 = phone({cap:'6 · 두 번째 — 해석 켬 · 다 들음', ann:['판 머리에 해석 스위치.','«다시 고르기»를 누르면 판이 내려간다.'],
+    overlay:`<div class="c-shade"></div><div class="c-sheet"><p class="notice-bad">두 번째로 틀렸습니다. 해석을 켤 수 있습니다.</p><div class="top"><b>다시 듣기 · 문장 8 / 8</b>${sw(true,false,'해석')}</div>${segs(8,8)}<div class="sent"><span class="spk">M</span><p class="en" style="margin-top:6px">${esc(S[7][1])}</p><p class="ko">${S[7][2]}</p></div><div class="ctl"><button type="button" class="btn">이전</button><button type="button" class="btn line">다시 재생</button><button type="button" class="btn" disabled>다음</button></div><button type="button" class="btn pri wide" style="margin-top:10px">다시 고르기</button></div>`}, board3(3));
+  const dl = (form, from) => `<ol class="a-dlist" style="margin-top:6px">${S.map((s,i)=>i<from||i>6?'':`<li class="${i<5?'':i===5?'cur':'todo'}" style="padding:4px 8px"><span class="no">${i+1}</span><div>${dline(form,i,i<5?'done':i===5?'cur':'todo',form==='deep'?10:4)}${i===5?`<div class="dact"><button type="button" class="btn sm line">다시 재생</button><button type="button" class="btn sm">넘기기</button></div>`:''}</div></li>`).join('')}</ol>`;
+  const doneLine = `<div class="c-done"><div><b>3번 맞힘</b> · 두 번째에 · ③ 자전거 고치기</div></div>`;
+  const dBasic = phone({cap:'7 · 받아쓰기 기본형 (자판 올라옴)', kb:true, cmp:'C-2', ann:['맞히면 문제가 <b>한 줄로 접히고</b> 그 아래에 받아쓰기가 이어진다 — 한 문항이 한 장의 긴 판.','기본형 · 심화형은 판 머리에서 바꾼다.']},
+    `<div class="c-board" style="padding-top:10px">${doneLine}<div class="c-part"><h4><span>받아쓰기 · 6 / 8</span><span class="seg2" style="margin-top:-6px"><button type="button" aria-pressed="true">기본형</button><button type="button" aria-pressed="false">심화형</button></span></h4>${dl('basic',3)}</div></div>`);
+  const dDeep = phone({cap:'8 · 받아쓰기 심화형 (자판 올라옴)', kb:true, ann:['같은 판, 문장 전체가 밑줄.']},
+    `<div class="c-board" style="padding-top:10px">${doneLine}<div class="c-part"><h4><span>받아쓰기 · 6 / 8</span><span class="seg2" style="margin-top:-6px"><button type="button" aria-pressed="false">기본형</button><button type="button" aria-pressed="true">심화형</button></span></h4>${dl('deep',4)}</div></div>`);
+  const dEnd = phone({cap:'9 · 받아쓰기 끝 — 판의 맨 아래', ann:['점수가 판 맨 아래에 붙고 «4번으로».','위 숫자 줄의 3번 칸에 초록 밑줄(저장됨).']},
+    `${chead(3)}<div class="c-board">${doneLine}<div class="c-part"><h4><span>받아쓰기</span><span>심화형</span></h4>${score()}</div><button type="button" class="btn pri wide" style="margin-top:12px">4번으로</button></div>`);
+  const dPC = pcf({cap:'10 · 받아쓰기 심화형 — PC', ann:['PC 에서는 한 판이 <b>두 칸</b> — 왼쪽 문제(맞힌 답 표시), 오른쪽 받아쓰기.']},
+    `<div style="max-width:1100px;margin:0 auto"><div class="c-head"><span class="eyebrow">2026 봄 · 중2 · 실제 기출</span><button type="button" class="btn sm">나가기</button></div><ol class="c-nums">${Array.from({length:20},(_,i)=>`<li class="${i+1===3?'cur':i+1<3?'sv':''}">${i+1}</li>`).join('')}</ol><div class="c-board" style="display:grid;grid-template-columns:380px 1fr;gap:24px;padding:20px 22px"><div><p class="legend">3. ${Q3}</p>${choicesText({on:2,dim:false,k:'cp'}).replace(/<input /g,'<input disabled ')}<div class="c-done" style="margin-top:10px"><div><b>맞힘</b> · 두 번째에</div></div></div><div style="border-left:1px solid var(--track);padding-left:24px"><h4 style="margin:0 0 6px;font-size:12px;color:var(--muted);display:flex;justify-content:space-between"><span>받아쓰기 · 6 / 8</span><span class="seg2"><button type="button" aria-pressed="false">기본형</button><button type="button" aria-pressed="true">심화형</button></span></h4><ol class="a-dlist">${S.map((s,i)=>`<li class="${i<5?'':i===5?'cur':'todo'}" style="padding:3px 8px"><span class="no">${i+1}</span><div>${dline('deep',i,i<5?'done':i===5?'cur':'todo',10)}${i===5?`<div class="dact"><button type="button" class="btn sm line">다시 재생</button><button type="button" class="btn sm">넘기기</button></div>`:''}</div></li>`).join('')}</ol></div></div></div>`);
+  const rows = [[1,'한 번에',90],[2,'한 번에',85],[3,'두 번째',88],[4,'한 번에',100],[5,'세 번째',64],[6,'한 번에',80],[7,'두 번째',75],[8,'한 번에',92],[9,'한 번에',70],[10,'두 번째',86],[11,'한 번에',78],[12,'한 번에',95]];
+  const result = phone({cap:'11 · 회차를 마친 뒤 — 문항 20줄', nav:true, ann:['위에 요약 한 줄, 아래 <b>문항마다 한 줄</b>(몇 번째에 맞혔나 · 받아쓰기).','유형별은 아래로 이어진다(잘림).']},
+    `<span class="eyebrow">2026 봄 · 중2 · 실제 기출</span><h1 style="font-size:21px;margin:2px 0 8px">한 번에 14 / 20 · 받아쓰기 82</h1><p class="muted s12" style="margin-bottom:8px">다시 들은 횟수 9 · 26분</p><ul class="c-rows">${rows.map(([n,t,d])=>`<li><span class="n">${n}</span><span>${t==='한 번에'?'한 번에 맞힘':t+'에 맞힘'}</span><span class="r">받아쓰기 ${d}${d<70?' <span class="fail" style="padding:0 5px">미달</span>':''}</span></li>`).join('')}</ul>`);
+  V.push({k:'C', title:'한 문항 = 한 판 · 겹치기', why:'<b>무엇이 다른가</b> — 한 문항이 위에서 아래로 자라는 한 장의 판이다. 틀리면 문제를 둔 채 다시 듣기 판이 아래에서 올라와 보기를 덮고(발문은 보인다), 다 들으면 내려가 같은 보기에서 다시 고른다. 맞히면 문제가 한 줄로 접히고 그 아래에 받아쓰기가 이어진다. 회차 고르기는 연도 × 네 판 격자, 결과는 문항 20줄.',
+    scenes:[scene('c-1-pick','C안 · 1. 회차 고르기','연도 · 봄가을 × 네 판 격자',[[pick]]), scene('c-2-question','C안 · 2. 한 문항의 흐름','다시 듣기 판이 문제 위로 겹친다',[[listen,qText,qPic,rl1,rl2]]), scene('c-3-dictation','C안 · 3. 받아쓰기','문제 줄 아래로 이어짐 · PC 는 두 칸',[[dBasic,dDeep,dEnd],[dPC]]), scene('c-4-result','C안 · 4. 회차를 마친 뒤','',[[result]])]});
+})();
+
+/* ══ D안 — 문장 카드 ═══════════════════════════ */
+(() => {
+  const dhead = (no=3) => `<div class="c-head"><span><b style="font-size:17px">${no} / 20</b> <span class="eyebrow" style="margin-left:6px">2026 봄 · 실제 기출</span></span><button type="button" class="btn sm">나가기</button></div>`;
+  const chips = (st) => `<div class="d-chips">${S.map((_,i)=>`<i class="${st(i)}">${i+1}</i>`).join('')}</div>`;
+  const pick = phone({cap:'1 · 회차 고르기 — 판 먼저', nav:true, ann:['맨 위 <b>판 탭</b>(실제 기출 · 변형 하 · 중 · 상)을 먼저 고르면 그 판의 회차 목록.','회차마다 단추 하나(이어 하기 · 시작 · 다시 하기).']},
+    `<div class="pagehead"><h1>듣기평가 연습</h1><p>판을 고르고 회차를 고릅니다.</p></div><div style="margin:12px 0">${pickline()}</div><div class="d-tabs" role="tablist"><button type="button" role="tab" aria-selected="true">실제 기출</button><button type="button" role="tab" aria-selected="false">변형 하</button><button type="button" role="tab" aria-selected="false">변형 중</button><button type="button" role="tab" aria-selected="false">변형 상</button></div><ul class="d-list">${ROUNDS.map(r=>{const c=r.c[0];return `<li><div><b>${r.y} ${r.s}</b><p>${c.cont?c.v+'까지 했음':'한 번에 '+c.v+' · 받아쓰기 '+c.d}</p></div><button type="button" class="btn${c.cont?' pri':''}">${c.cont?'이어 하기':'다시 하기'}</button></li>`}).join('')}</ul>`);
+  const listen = phone({cap:'2 · 듣기 — 뒤집힌 카드', ann:['큰 카드의 뒷면에 남은 시간. 글자 없음.','아래 작은 카드 = 이 대화의 문장 수(8장).']},
+    `${dhead()}<div class="d-back"><div><span>남은 시간</span><b>0:24</b><span>대화를 한 번 듣습니다</span></div></div><div class="d-backs">${S.map(()=>'<i></i>').join('')}</div><p class="muted s12" style="text-align:center;margin-top:8px">문장 8장</p>`);
+  const qText = phone({cap:'3 · 문제 — 글 보기', ann:['문제 화면은 A안과 같다(지금 제품의 보기 칸).']},
+    `${dhead()}<div style="background:#fff;border:1px solid var(--track);border-radius:12px;padding:16px 14px"><p class="legend">3. ${Q3}</p>${choicesText({on:0,k:'d'})}<button type="button" class="btn pri" style="margin-top:12px;min-width:120px">확인</button></div>`);
+  const qPic = phone({cap:'4 · 문제 — 그림 보기', ann:['그림은 두 줄(2 · 2 · 1), 번호는 그림 왼쪽.']},
+    `${dhead(7)}<div style="background:#fff;border:1px solid var(--track);border-radius:12px;padding:16px 14px"><p class="legend">7. ${Q7}</p><div class="d-pic">${PC_.map((_,i)=>`<label class="tap${i===3?' on':''}"><input type="radio" name="d7" ${i===3?'checked':''}><span class="cn">${CIRC[i]}</span>${pic(i)}</label>`).join('')}</div><button type="button" class="btn pri" style="margin-top:12px;min-width:120px">확인</button></div>`);
+  const card = (i, inner, cls='') => `<div class="d-card ${cls}"><div class="ix"><span class="spk">${S[i][0]}</span><span>${i+1} / 8</span></div><div class="body">${inner}</div></div>`;
+  const rl1 = phone({cap:'5 · 틀림 → 문장 카드를 넘기며 듣기', cmp:'D-1', ann:['대화가 <b>문장 카드 여덟 장</b>으로 펼쳐진다. 옆 카드 끝이 보인다 — 밀어서도 넘긴다.','위 칸 줄 = 들은 카드(파랑). 첫 번째는 영문만.']},
+    `${dhead()}<p class="notice-bad">틀렸습니다. 카드를 한 장씩 다시 듣고 다시 풉니다.</p><div style="margin-top:12px">${chips(i=>i<2?'h':i===2?'cur':'')}</div><div class="d-strip">${card(1,`<p class="en">${esc(S[1][1])}</p>`,'prev')}${card(2,`<p class="en" style="font-size:19px">${esc(S[2][1])}</p>`)}${card(3,`<p class="en">${esc(S[3][1])}</p>`,'next')}</div><div class="d-ctl"><button type="button" class="btn">이전</button><button type="button" class="btn line">다시 재생</button><button type="button" class="btn">다음</button></div><button type="button" class="btn pri wide" disabled style="margin-top:12px">문제로 돌아가기</button><p class="muted s12" style="margin-top:4px">8장을 다 들으면 켜집니다. 해석은 두 번째로 틀리면.</p>`);
+  const rl2 = phone({cap:'6 · 두 번째 — 카드 아래쪽에 해석', ann:['해석을 켜면 카드 아래쪽에 한글이 붙는다.','8장 다 들음 → 돌아가기 켜짐.']},
+    `${dhead()}<div style="display:flex;justify-content:space-between;align-items:center"><span class="notice-bad" style="padding:6px 10px">두 번째로 틀렸습니다</span>${sw(true,false,'해석')}</div><div style="margin-top:12px">${chips(i=>i===5?'cur':'h')}</div><div class="d-strip">${card(4,`<p class="en">${esc(S[4][1])}</p>`,'prev')}${card(5,`<p class="en" style="font-size:19px">${esc(S[5][1])}</p><p class="ko" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--track)">${S[5][2]}</p>`)}${card(6,`<p class="en">${esc(S[6][1])}</p>`,'next')}</div><div class="d-ctl"><button type="button" class="btn">이전</button><button type="button" class="btn line">다시 재생</button><button type="button" class="btn">다음</button></div><button type="button" class="btn pri wide" style="margin-top:12px">문제로 돌아가기</button>`);
+  const dCard = (form) => `${dhead()}<div style="display:flex;justify-content:space-between;align-items:center"><div class="seg2"><button type="button" aria-pressed="${form==='basic'}">기본형</button><button type="button" aria-pressed="${form==='deep'}">심화형</button></div><span class="muted s12">채운 카드 5</span></div><div style="margin-top:10px">${chips(i=>i<5?(i===3?'sk':'ok'):i===5?'cur':'')}</div><div class="d-strip" style="height:210px">${card(4,`<p class="typed">${esc(S[4][1])}</p>`,'prev')}${card(5,dline(form,5,'cur',form==='deep'?10:4))}${card(6,dline(form,6,'todo'),'next')}</div><div class="d-ctl" style="grid-template-columns:1.3fr 1fr"><button type="button" class="btn line">다시 재생</button><button type="button" class="btn">넘기기</button></div>`;
+  const dBasic = phone({cap:'7 · 받아쓰기 기본형 (자판 올라옴)', kb:true, cmp:'D-2', ann:['다시 들을 때 본 <b>같은 카드</b>를 이번에는 채운다. 다 채우면 카드가 옆으로 넘어간다.','칸 줄: 초록 = 맞음, 회색 = 넘김, 파랑 = 지금.']}, dCard('basic'));
+  const dDeep = phone({cap:'8 · 받아쓰기 심화형 (자판 올라옴)', kb:true, ann:['카드 한 장에 문장 전체 밑줄.']}, dCard('deep'));
+  const dEnd = phone({cap:'9 · 받아쓰기 끝', ann:['칸 줄이 그대로 문장별 결과.','칸을 누르면 그 카드(영문 · 해석)를 본다.']},
+    `${dhead()}<p class="b-step" style="margin-top:6px">받아쓰기 끝</p><div style="margin:12px 0">${chips(i=>i===3?'sk':'ok')}</div>${score()}<button type="button" class="btn pri wide" style="margin-top:12px">다음 문항</button>`);
+  const pcCard = (i, inner, w, op=1) => `<div style="flex:none;width:${w}px;opacity:${op};background:#fff;border:1px solid var(--track);border-radius:16px;box-shadow:0 6px 20px rgba(20,36,61,.10);padding:20px;min-height:220px;display:flex;flex-direction:column"><div class="ix" style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:var(--muted)"><span class="spk">${S[i][0]}</span><span>${i+1} / 8</span></div><div style="flex:1;display:flex;flex-direction:column;justify-content:center">${inner}</div></div>`;
+  const dPC = pcf({cap:'10 · 받아쓰기 심화형 — PC', ann:['PC 에서는 앞뒤 카드가 크게 보인다. 지금 카드만 채운다.']},
+    `<div style="max-width:1100px;margin:0 auto">${dhead()}<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><div class="seg2"><button type="button" aria-pressed="false">기본형</button><button type="button" aria-pressed="true">심화형</button></div><span class="muted s12">채운 카드 5</span></div><div style="margin-top:14px">${chips(i=>i<5?(i===3?'sk':'ok'):i===5?'cur':'')}</div><div style="display:flex;gap:20px;justify-content:center;align-items:center;margin-top:22px;overflow:hidden">${pcCard(4,`<p class="typed" style="font-size:16px">${esc(S[4][1])}</p>`,260,.55)}${pcCard(5,dline('deep',5,'cur',10),460)}${pcCard(6,dline('deep',6,'todo'),260,.55)}</div><div style="display:flex;gap:10px;justify-content:center;margin-top:20px"><button type="button" class="btn line" style="min-width:150px">다시 재생</button><button type="button" class="btn" style="min-width:110px">넘기기</button></div></div>`);
+  const result = phone({cap:'11 · 회차를 마친 뒤', nav:true, ann:['문항 스무 칸(한 번에 맞힘 = 초록, 다시 들은 문항 = 갈색 테).','숫자 네 칸 + 유형 표.']},
+    `<span class="eyebrow">2026 봄 · 중2 · 실제 기출</span><h1 style="font-size:21px;margin:2px 0 10px">회차를 마쳤습니다</h1><div class="d-chips" style="flex-wrap:wrap;justify-content:flex-start;gap:4px;margin:0 0 10px">${Array.from({length:20},(_,i)=>`<i class="${[2,4,6,9,13,17].includes(i)?'':'ok'}" style="${[2,4,6,9,13,17].includes(i)?'border-color:var(--warn);color:var(--warn)':''};width:30px">${i+1}</i>`).join('')}</div>${tile4()}<div style="margin-top:10px">${typeTable()}</div>`);
+  V.push({k:'D', title:'문장 카드', why:'<b>무엇이 다른가</b> — 대화를 문장 카드 한 묶음으로 본다. 듣기는 뒤집힌 카드, 다시 듣기는 카드를 한 장씩 넘기며 듣고, 받아쓰기는 <b>같은 카드</b>를 한 장씩 채운다. 카드 위 칸 줄이 «몇 장 들었나 · 몇 장 채웠나»를 늘 보인다. 회차 고르기는 판(기출 · 하 · 중 · 상)을 먼저 고른다.',
+    scenes:[scene('d-1-pick','D안 · 1. 회차 고르기','판 탭 먼저 → 회차 목록',[[pick]]), scene('d-2-question','D안 · 2. 한 문항의 흐름','문장 카드를 넘기며 다시 듣기',[[listen,qText,qPic,rl1,rl2]]), scene('d-3-dictation','D안 · 3. 받아쓰기','같은 카드를 채운다 · PC',[[dBasic,dDeep,dEnd],[dPC]]), scene('d-4-result','D안 · 4. 회차를 마친 뒤','',[[result]])]});
+})();
+
+/* ══ E안 — 폰 자판 먼저 ═════════════════════════ */
+(() => {
+  const ehead = (no=3, step='') => `<div class="e-head"><button type="button" class="btn sm">나가기</button><b>${no} / 20</b><span class="muted">${step}</span></div>`;
+  const pick1 = phone({cap:'1 · 회차 고르기 — 이어 하기 먼저', nav:true, ann:['하던 회차가 있으면 <b>맨 위 한 장</b>. 엄지 한 번에 이어 한다.','아래 전체 목록은 한 줄에 판 넷의 점수, «고르기»는 고르기 창.']},
+    `<div class="e-cont"><small>이어 하기</small><b>2026 가을 · 실제 기출</b><p>7 / 20 문항까지 · 받아쓰기 기본형</p><button type="button" class="btn pri wide big">이어 하기</button></div><div style="margin:14px 0 8px;display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">모든 회차</b><span class="muted s12">학년 중2 · <button type="button" class="btn sm" style="min-height:30px;padding:2px 8px">바꾸기</button></span></div><ul class="e-list">${ROUNDS.map(r=>`<li><div><b>${r.y} ${r.s}</b><p>${r.c.map(c=>c.k.replace('실제 ','').replace('변형 ','')+' '+(c.cont?'진행':c.v?c.v.replace(' / 20',''):'—')).join(' · ')}</p></div><button type="button" class="btn sm">고르기</button></li>`).join('')}</ul>`);
+  const pick2 = phone({cap:'2 · 고르기 창 — 판과 받아쓰기 형', nav:true, ann:['판 하나 + <b>받아쓰기 형</b>을 회차를 시작할 때 한 번에 정한다.'], overlay:`<div class="backdrop"></div><div class="pdlg" role="dialog" style="top:96px"><header><h2>2026 봄</h2><span style="display:flex;gap:6px"><button type="button" class="hx">닫기</button><button type="button" class="hb">시작</button></span></header><div class="body"><p class="sub">판</p>${ROUNDS[1].c.map((c,i)=>`<label class="opt tap${i===2?' on':''}" style="min-height:46px"><input type="radio" name="epick" ${i===2?'checked':''}><span><b>${c.k}</b> <small>${c.v?'· 한 번에 '+c.v+' · 받아쓰기 '+c.d:'· 안 함'}</small></span></label>`).join('')}<p class="sub">받아쓰기</p><div class="seg2" style="width:100%"><button type="button" aria-pressed="true" style="flex:1">기본형</button><button type="button" aria-pressed="false" style="flex:1">심화형</button></div></div></div>`},
+    `<div class="e-cont" style="opacity:.9"><small>이어 하기</small><b>2026 가을 · 실제 기출</b></div>`);
+  const listen = phone({cap:'3 · 듣기', top:false, head:ehead(3,'듣기'), dock:`<div style="display:flex;justify-content:space-between;align-items:baseline"><span class="muted s12" style="font-weight:700">재생 중 · 한 번만</span><span class="muted s12">0:24 남음</span></div><div class="pbar" style="margin-top:6px"><i style="width:38%"></i></div>`, ann:['문항 화면에서는 <b>윗줄(오늘 수학 · 이름)을 접는다</b> — 나가기 · 번호만 남는 얇은 줄.','진행은 아래 띠.']},
+    `<div style="display:grid;place-items:center;height:100%;text-align:center"><div><p class="muted s12" style="font-weight:700">남은 시간</p><p style="font-size:56px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1">0:24</p><p class="muted">대화를 한 번 들려줍니다.</p></div></div>`);
+  const qText = phone({cap:'4 · 문제 — 글 보기', top:false, head:ehead(3,'문제'), dock:`<button type="button" class="btn pri wide big">확인</button>`, ann:['확인은 <b>아래 띠</b>(엄지 자리). 보기가 길어도 단추는 늘 같은 자리.']},
+    `<p class="legend">3. ${Q3}</p>${choicesText({on:0,k:'e'})}`);
+  const qPic = phone({cap:'5 · 문제 — 그림 보기', top:false, head:ehead(7,'문제'), dock:`<button type="button" class="btn pri wide big">확인</button>`, ann:['그림은 두 줄. 고르는 칸이 넓다.']},
+    `<p class="legend">7. ${Q7}</p><div class="e-pic">${PC_.map((_,i)=>`<label class="tap${i===3?' on':''}"><span class="cn">${CIRC[i]}</span>${pic(i)}<input type="radio" name="e7" ${i===3?'checked':''}></label>`).join('')}</div>`);
+  const rlDock = (n, all, tr) => `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:13px">문장 ${n} / 8</b>${sw(tr,!tr,'해석')}</div>${segs(8, all?8:n)}<div class="row3" style="margin-top:10px"><button type="button" class="btn big">이전</button><button type="button" class="btn line big">다시 재생</button><button type="button" class="btn big"${all?' disabled':''}>다음</button></div><button type="button" class="btn pri wide big" style="margin-top:8px"${all?'':' disabled'}>문제로 돌아가기</button>`;
+  const rl1 = phone({cap:'6 · 틀림 → 다시 듣기', top:false, head:ehead(3,'다시 듣기'), cmp:'E-1', dock:rlDock(3,false,false), ann:['문장은 위, <b>이전 · 재생 · 다음은 아래 띠</b>(엄지 자리).','첫 번째는 해석 스위치가 잠겨 있다.']},
+    `<p class="notice-bad">틀렸습니다. 문장을 하나씩 다시 듣고 다시 풉니다.</p><div style="margin-top:28px"><span class="spk">W</span><p class="en" style="font-size:20px;margin-top:10px">${esc(S[2][1])}</p></div>`);
+  const rl2 = phone({cap:'7 · 두 번째 — 해석 켬 · 다 들음', top:false, head:ehead(3,'다시 듣기'), dock:rlDock(8,true,true), ann:['해석은 영문 바로 밑.']},
+    `<p class="notice-bad">두 번째로 틀렸습니다. 해석을 켤 수 있습니다.</p><div style="margin-top:28px"><span class="spk">M</span><p class="en" style="font-size:20px;margin-top:10px">${esc(S[7][1])}</p><p class="ko" style="font-size:15px">${S[7][2]}</p></div>`);
+  const past = (from) => `<div class="e-past">${S.slice(from,5).map(s=>`<p><span class="spk">${s[0]}</span>${esc(s[1])}</p>`).join('')}</div>`;
+  const eDock = (form) => `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span class="spk">M</span><span class="muted s12">${form==='deep'?'심화형':'기본형'} · 6 / 8</span></div><div class="e-input">${dline(form,5,'cur',form==='deep'?10:4)}</div><div class="row2" style="margin-top:8px"><button type="button" class="btn line">다시 재생</button><button type="button" class="btn">넘기기</button></div>`;
+  const dBasic = phone({cap:'8 · 받아쓰기 기본형 (자판 올라옴)', kb:true, top:false, head:ehead(3,'받아쓰기'), cmp:'E-2', dock:eDock('basic'), ann:['<b>지금 문장 + 재생 · 넘기기</b>가 자판 바로 위 띠에 붙는다 — 자판이 올라와도 가려지지 않는다.','지난 문장은 위로 흐리게 쌓인다.']},
+    `<div style="display:flex;flex-direction:column;justify-content:flex-end;height:100%">${past(2)}</div>`);
+  const dDeep = phone({cap:'9 · 받아쓰기 심화형 (자판 올라옴)', kb:true, top:false, head:ehead(3,'받아쓰기'), dock:eDock('deep'), ann:['형은 회차를 시작할 때 정했다(2번 그림) — 문항마다 바꾸지 않는다.']},
+    `<div style="display:flex;flex-direction:column;justify-content:flex-end;height:100%">${past(3)}</div>`);
+  const dEnd = phone({cap:'10 · 받아쓰기 끝', top:false, head:ehead(3,'받아쓰기 끝'), dock:`<button type="button" class="btn pri wide big">다음 문항</button>`, ann:['다음 문항 단추도 아래 띠.']},
+    `${score()}<div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">문장별</b>${sw(false,false,'해석')}</div><div class="e-past" style="margin-top:6px">${S.slice(0,6).map((s,i)=>`<p style="display:flex;justify-content:space-between;gap:8px"><span>${esc(s[1])}</span>${i===3?'<span class="skmark">넘김</span>':'<span class="okmark">맞음</span>'}</p>`).join('')}</div>`);
+  const dPC = pcf({cap:'11 · 받아쓰기 심화형 — PC', ann:['PC 도 같은 짜임 — 지난 문장은 위, <b>입력 띠는 판 아래</b>에 붙는다. Space 재생 · Enter 넘기기를 단추 옆에 적었다(여쭐 거리).']},
+    `<div class="view" style="max-width:1040px;margin:0 auto;padding:0;display:flex;flex-direction:column;height:100%"><div class="e-head" style="padding:10px 24px"><button type="button" class="btn sm">나가기</button><b>3 / 20</b><span class="muted">2026 봄 · 실제 기출 · 받아쓰기 · 심화형</span></div><div style="flex:1;padding:22px 40px;display:flex;flex-direction:column;justify-content:flex-end"><div class="e-past">${S.slice(0,5).map(s=>`<p style="font-size:16px"><span class="spk">${s[0]}</span>${esc(s[1])}</p>`).join('')}</div></div><div class="dock" style="padding:14px 40px 18px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span class="spk">M</span><span class="muted s12">6 / 8</span></div><div class="e-input">${dline('deep',5,'cur',10)}</div><div style="display:flex;gap:10px;margin-top:10px;align-items:center"><button type="button" class="btn line" style="min-width:150px">다시 재생</button><span class="muted s12">Space</span><button type="button" class="btn" style="min-width:110px;margin-left:12px">넘기기</button><span class="muted s12">Enter</span></div></div></div>`);
+  const result = phone({cap:'12 · 회차를 마친 뒤', nav:true, ann:['요약 + 유형 표. 다음 할 일 단추는 아래.']},
+    `<span class="eyebrow">2026 봄 · 중2 · 실제 기출</span><h1 style="font-size:21px;margin:2px 0 10px">회차를 마쳤습니다</h1>${tile4()}<div style="margin-top:10px">${typeTable()}</div><div class="row2" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button type="button" class="btn">회차 목록</button><button type="button" class="btn pri">다음 회차</button></div>`);
+  V.push({k:'E', title:'폰 자판 먼저', why:'<b>무엇이 다른가</b> — 누르는 것(확인 · 이전 · 재생 · 다음 · 넘기기)을 모두 화면 아래 고정 띠, 엄지 자리에 모았다. 받아쓰기에서는 «지금 문장 + 재생 · 넘기기» 띠가 자판 바로 위에 붙어 자판이 올라와도 가려지지 않는다. 문항 화면에서는 윗줄(오늘 수학 · 이름)을 접는다 — 학생 앱 틀을 고치는 일이다. 받아쓰기 형은 회차를 시작할 때 한 번 정한다.',
+    scenes:[scene('e-1-pick','E안 · 1. 회차 고르기','이어 하기 먼저 · 고르기 창에서 판과 받아쓰기 형',[[pick1,pick2]]), scene('e-2-question','E안 · 2. 한 문항의 흐름','누르는 것은 아래 띠',[[listen,qText,qPic,rl1,rl2]]), scene('e-3-dictation','E안 · 3. 받아쓰기','자판 바로 위 입력 띠 · PC',[[dBasic,dDeep,dEnd],[dPC]]), scene('e-4-result','E안 · 4. 회차를 마친 뒤','',[[result]])]});
+})();
+
+/* ── 그리기 ── */
+document.getElementById('variants').innerHTML = V.map(v=>`<section class="variant" id="v-${v.k}"><header><h2><span class="vtag">${v.k}</span>${v.k}안 — ${v.title}</h2><p class="why">${v.why}</p></header>${v.scenes.join('')}</section>`).join('');
+/* 그림 자리 목록 — 장면마다 빈 틀을 재어 표로 */
+{
+  const rows = new Map();
+  document.querySelectorAll('.scene').forEach(sc => {
+    sc.querySelectorAll('figure.shot').forEach(fig => {
+      const pics = fig.querySelectorAll('.pic');
+      if (!pics.length) return;
+      const r = pics[0].getBoundingClientRect();
+      const cap = fig.querySelector('figcaption').firstChild.textContent.trim();
+      const key = `${sc.querySelector('h3').firstChild.textContent.trim()} · ${cap}`;
+      rows.set(key, {size:`${Math.round(r.width)} × ${Math.round(r.height)}`, n:pics.length});
+    });
+  });
+  document.querySelector('#figList tbody').innerHTML = [...rows].map(([k,v])=>`<tr><td>${k}</td><td style="font-variant-numeric:tabular-nums">${v.size}</td><td>${v.n}</td><td>7번 그림 보기 — 필통 다섯(지어낸 예시: ① 별 무늬 · ② 줄무늬 · ③ 곰 얼굴 · ④ 지퍼 둘 · ⑤ 둥근 통). 한 벌 · 같은 화풍 · 흰 바탕 · 글자 없음</td></tr>`).join('');
+}
+/* 비교 — 각 안의 «다시 듣기 첫 번째 · 받아쓰기 기본형» 두 장을 반 크기로 복제 */
+const cmp = document.getElementById('cmpRow');
+for (const v of V) {
+  const cell = document.createElement('div');
+  cell.className = 'cmp-cell';
+  cell.innerHTML = `<h4><span class="vtag">${v.k}</span>${v.title}</h4><div class="clones"></div>`;
+  const box = cell.querySelector('.clones');
+  for (const n of [1,2]) {
+    const f = document.querySelector(`[data-cmp="${v.k}-${n}"]`);
+    if (f) { const c = f.cloneNode(true); c.removeAttribute('data-cmp'); c.querySelectorAll('input').forEach(x=>x.name = x.name + '-cmp'); box.appendChild(c); }
+  }
+  cmp.appendChild(cell);
+}
+</script>
+</body>
+</html>
