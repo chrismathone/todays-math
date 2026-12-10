@@ -18,10 +18,14 @@ import {
 import {
   checkSheet,
   studentReport,
+  type FirstAnswer,
+  type FirstTryOf,
   type HomeworkItemRecord,
 } from "@/lib/english/listening/practice/report";
 import {
   DEMO_ACADEMY,
+  DEMO_BIG_CLASSES,
+  DEMO_BIG_HOMEWORKS,
   DEMO_CLASSES,
   DEMO_HOMEWORKS,
   DEMO_TODAY,
@@ -37,6 +41,7 @@ import {
 import { DEFAULT_RELISTEN } from "./model";
 import {
   PracticeRequestError,
+  kstToday,
   type CheckSheet,
   type DayRecord,
   type FirstTryMark,
@@ -63,6 +68,8 @@ export interface LocalSourceOptions {
   today?: string;
   /** 응답을 늦춘다(ms) — 시연에서 읽는 중 모습을 보려면 */
   delay?: number;
+  /** 장면 — `big` 은 30명 매일 숙제 · 숙제 둘(인쇄 잘림을 재는 자리 · 검토 F3 · F4) */
+  scene?: "default" | "big";
 }
 
 interface StoredHomework extends DemoHomework {
@@ -103,14 +110,40 @@ export function createLocalTeacherSource(
       ),
     ),
   );
-  const { records, exams } = demoRecords(catalog);
+  const big = options.scene === "big";
+  const classes = big ? DEMO_BIG_CLASSES : DEMO_CLASSES;
+  const demoHomeworks = big ? DEMO_BIG_HOMEWORKS : DEMO_HOMEWORKS;
+  const { records, exams } = demoRecords(catalog, demoHomeworks);
   const studentName = new Map(
-    DEMO_CLASSES.flatMap((c) => c.students.map((s) => [s.id, s.name] as const)),
+    classes.flatMap((c) => c.students.map((s) => [s.id, s.name] as const)),
   );
   const classOf = new Map(
-    DEMO_CLASSES.flatMap((c) => c.students.map((s) => [s.id, c.id] as const)),
+    classes.flatMap((c) => c.students.map((s) => [s.id, c.id] as const)),
   );
-  const homeworks: StoredHomework[] = DEMO_HOMEWORKS.map((h) => ({
+  /** 학원 날짜(KST) — 취소 시각은 UTC 로 오니 서버처럼 KST 날로 바꾼다(검토 S6) */
+  const kstDay = (iso: string) => kstToday(new Date(iso));
+  /**
+   * 학생 · 문항의 첫 답(서버 `firstTryOf` 와 같은 자리) — 그 문항의 가장 이른 기록의 첫 답.
+   * 검사표 · A4 의 «한 번에 맞힘»을 서버처럼 이것으로 센다(검토 S6).
+   */
+  const firstAnswer = new Map<string, FirstAnswer>();
+  for (const r of [...records].sort(
+    (a, b) =>
+      a.firstTry.date.localeCompare(b.firstTry.date) ||
+      a.date.localeCompare(b.date),
+  )) {
+    const key = `${r.studentId}|${r.itemId}`;
+    if (!firstAnswer.has(key))
+      firstAnswer.set(key, {
+        correct: r.firstTry.correct,
+        kind: r.firstTry.kind,
+        date: r.firstTry.date,
+        sourceId: r.firstTry.earlier ? `self:${r.itemId}` : r.homeworkId,
+      });
+  }
+  const firstTryOf: FirstTryOf = (studentId, itemId) =>
+    firstAnswer.get(`${studentId}|${itemId}`) ?? null;
+  const homeworks: StoredHomework[] = demoHomeworks.map((h) => ({
     ...h,
     students: homeworkStudents(h),
     sequence: homeworkSequence(h.settings, summaries),
@@ -198,11 +231,12 @@ export function createLocalTeacherSource(
       to: query.to,
       today,
       items: itemIndex,
+      firstTry: firstTryOf,
       homeworks: mine.map((h) => ({
         homeworkId: h.homeworkId,
         settings: h.settings,
         sequence: h.sequence,
-        cancelledDate: h.cancelledAt ? h.cancelledAt.slice(0, 10) : null,
+        cancelledDate: h.cancelledAt ? kstDay(h.cancelledAt) : null,
         records: records
           .filter(
             (r) => r.homeworkId === h.homeworkId && r.studentId === studentId,
@@ -304,7 +338,7 @@ export function createLocalTeacherSource(
     created,
     today: () => today,
     academy: DEMO_ACADEMY,
-    classes: (signal) => wait(DEMO_CLASSES, signal),
+    classes: (signal) => wait(classes, signal),
     homeworks: (signal) =>
       wait(
         [...homeworks]
@@ -342,8 +376,7 @@ export function createLocalTeacherSource(
         );
       const ids = new Set(parsed.data.studentIds);
       for (const classId of parsed.data.classIds)
-        for (const s of DEMO_CLASSES.find((c) => c.id === classId)?.students ??
-          [])
+        for (const s of classes.find((c) => c.id === classId)?.students ?? [])
           ids.add(s.id);
       const sequence = homeworkSequence(settings, summaries);
       const homeworkId = demoUuid(`homework:new:${parsed.data.requestId}`);
@@ -386,7 +419,8 @@ export function createLocalTeacherSource(
           .map(toItemRecord),
         month: shown,
         today,
-        cancelledDate: h.cancelledAt ? h.cancelledAt.slice(0, 10) : null,
+        cancelledDate: h.cancelledAt ? kstDay(h.cancelledAt) : null,
+        firstTry: firstTryOf,
       });
       const result: CheckSheet = {
         homeworkId,
@@ -416,16 +450,34 @@ export function createLocalTeacherSource(
         values.length
           ? Math.round(values.reduce((a, b) => a + b, 0) / values.length)
           : null;
-      const firstScore = avg(
+      // 그날 점수 · 판정은 서버 셈(A4 의 하루) 그대로 — 서버가 아직 싣지 않는 오늘만 같은 규칙(날 점수 ≥ 합격선 · 리드 2026-12-11)으로
+      const ownFirst = avg(
         dictated.map((r) => r.record.dictationFirstScore ?? 0),
       );
+      const firstScore = day ? day.dictationScore : ownFirst;
+      const pass: "first" | "retry" | null = day
+        ? day.pass
+        : ownFirst !== null && ownFirst >= h.settings.passMark
+          ? "first"
+          : null;
       const lastScore = avg(dictated.map((r) => r.record.dictationScore ?? 0));
+      // 오늘(서버가 아직 날 셈에 싣지 않는 날)은 칸과 같은 셈 — 다 했으면 ○ · 몇 개면 △ · 아직이면 «·»(검토 B2 · S6)
+      const doneToday = plan.filter((p) =>
+        mine.some((r) => r.itemId === p.itemId),
+      ).length;
       const result: DayRecord = {
         studentId,
         date,
         mark:
           day?.mark ??
-          (date === today ? (mine.length ? "partial" : "open") : null),
+          (date === today
+            ? doneToday === 0
+              ? "open"
+              : doneToday >= plan.length
+                ? "done"
+                : "partial"
+            : null),
+        late: day?.late ?? false,
         lateOn: mine.find((r) => r.lateOn)?.lateOn ?? null,
         setId: plan[0]?.setId ?? null,
         items: plan.map((p) => {
@@ -452,8 +504,7 @@ export function createLocalTeacherSource(
               wrong: mine.filter((r) => !r.firstTry.correct).length,
               form: dictated[0]!.record.dictationForm,
               firstScore,
-              firstPassed:
-                firstScore === null ? null : firstScore >= h.settings.passMark,
+              pass,
               lastScore,
             }
           : null,

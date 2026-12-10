@@ -8,7 +8,14 @@
 import { useEffect, useRef } from "react";
 import { addDays } from "@/lib/english/listening/practice/homework";
 import { KIND_REPORT, mdw, roundLabel, typeLabel } from "./model";
-import { GLYPH, Icon, MARK_TEXT, circled, glyphOf } from "./parts";
+import {
+  GLYPH,
+  Icon,
+  MARK_TEXT,
+  circled,
+  glyphOf,
+  type GlyphMark,
+} from "./parts";
 import type { DayRecord, PreviewSetSummary } from "./source";
 import s from "./practiceTeacher.module.css";
 
@@ -25,7 +32,7 @@ export function DayPopover({
   loading,
   error,
   sets,
-  passMark,
+  cellGlyph,
   today,
   position,
   onClose,
@@ -36,7 +43,8 @@ export function DayPopover({
   loading: boolean;
   error: string;
   sets: readonly PreviewSetSummary[];
-  passMark: number;
+  /** 검사표 칸의 기호 — 날 기록이 그날을 싣지 않을 때 */
+  cellGlyph: GlyphMark | null;
   today: string;
   position: { left: number; top: number };
   onClose: () => void;
@@ -77,10 +85,11 @@ export function DayPopover({
       : roundOf(groups[0]!.setId)
         ? `${roundOf(groups[0]!.setId)} ${span(groups[0]!.items)}`
         : null;
+  // 기호는 날 기록의 것 — 날 기록이 그날을 아직 싣지 않으면(운영의 오늘 · 검토 B2) 검사표 칸의 기호를 그대로
   const mark = record?.mark ?? null;
   const glyph = mark
-    ? glyphOf(mark, record?.lateOn !== null && record?.lateOn !== undefined)
-    : null;
+    ? glyphOf(mark, !!record?.late || !!record?.lateOn)
+    : cellGlyph;
   const doneCount = record?.items.filter((i) => i.done).length ?? 0;
   const lead = (() => {
     if (!record || !glyph) return null;
@@ -110,11 +119,15 @@ export function DayPopover({
           : "";
     const head = `받아쓰기 틀린 ${dict.wrong}문항${form ? ` · ${form}` : ""}`;
     if (dict.firstScore === null) return head;
-    if (dict.firstPassed) return `${head} — 첫 번 ${dict.firstScore}점 합격`;
+    // 합격 · 미달은 서버의 그날 판정 그대로(검토 F2) — 화면이 점수와 합격선으로 다시 가르지 않는다
+    if (dict.pass === "first")
+      return `${head} — 첫 번 ${dict.firstScore}점 합격`;
     const retry =
       dict.lastScore !== null && dict.lastScore !== dict.firstScore
-        ? ` → 다시 해서 ${dict.lastScore}점 ${dict.lastScore >= passMark ? "합격" : "미달"}`
-        : "";
+        ? ` → 다시 해서 ${dict.lastScore}점 ${dict.pass === "retry" ? "합격" : "미달"}`
+        : dict.pass === "retry"
+          ? " → 다시 해서 합격"
+          : "";
     return `${head} — 첫 번 ${dict.firstScore}점 미달${retry}`;
   })();
 

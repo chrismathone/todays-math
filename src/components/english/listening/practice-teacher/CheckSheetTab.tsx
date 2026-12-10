@@ -322,7 +322,13 @@ export function CheckSheetTab({
               loading={day.loading}
               error={day.error}
               sets={sets}
-              passMark={homework.settings.passMark}
+              cellGlyph={(() => {
+                const row = sheet.rows.find(
+                  (r) => r.studentId === open.studentId,
+                );
+                const mark = row?.marks[open.date] ?? null;
+                return mark ? glyphOf(mark, !!row?.late[open.date]) : null;
+              })()}
               today={today}
               position={open.position}
               onClose={closePop}

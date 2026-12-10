@@ -181,7 +181,9 @@ export interface DayRecord {
   studentId: string;
   date: string;
   mark: DayMark | null;
-  /** 늦게 냈으면 낸 날(학원 날짜) */
+  /** 기한 뒤 7일 안에 냈다(서버 `days[].late`) */
+  late: boolean;
+  /** 늦게 냈으면 낸 날(학원 날짜) — 서버가 아직 주지 않는다(teacher-ui.md §6.1) */
   lateOn: string | null;
   setId: string | null;
   items: {
@@ -201,8 +203,11 @@ export interface DayRecord {
   dictation: {
     wrong: number;
     form: "basic" | "advanced" | null;
+    /** 그날 점수(서버 `days[].dictationScore`) */
     firstScore: number | null;
-    firstPassed: boolean | null;
+    /** 서버의 그날 판정 — first = 첫 번 합격 · retry = 다시 해서 합격 · null = 미달 */
+    pass: "first" | "retry" | null;
+    /** 다시 한 점수 — 서버가 아직 주지 않는다(시연만) */
     lastScore: number | null;
   } | null;
 }
@@ -410,6 +415,7 @@ export function dayFromReport(
     studentId,
     date,
     mark: day?.mark ?? null,
+    late: day?.late ?? false,
     lateOn: null,
     setId: items.map((i) => typeOf.get(i.itemId)?.setId).find(Boolean) ?? null,
     items,
@@ -419,7 +425,7 @@ export function dayFromReport(
             wrong: items.filter((i) => i.correct === false).length,
             form: null,
             firstScore: day.dictationScore,
-            firstPassed: day.dictationScore >= day.passMark,
+            pass: day.pass,
             lastScore: null,
           }
         : null,

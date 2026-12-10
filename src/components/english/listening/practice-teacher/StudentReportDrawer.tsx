@@ -341,16 +341,17 @@ export function StudentReportDrawer({
                     />
                     {report.days.map((d) =>
                       d.dictationScore === null ? (
-                        <i key={`${d.homeworkId}-${d.date}`} />
-                      ) : (
                         <i
                           key={`${d.homeworkId}-${d.date}`}
-                          data-ok={
-                            d.dictationScore >= d.passMark ? "" : undefined
-                          }
-                          data-no={
-                            d.dictationScore < d.passMark ? "" : undefined
-                          }
+                          data-dict-day={d.date}
+                        />
+                      ) : (
+                        // 합격 색은 서버의 그날 판정(first)만 — 점수로 다시 판정하지 않는다(검토 F2)
+                        <i
+                          key={`${d.homeworkId}-${d.date}`}
+                          data-dict-day={d.date}
+                          data-ok={d.pass === "first" ? "" : undefined}
+                          data-no={d.pass === "first" ? undefined : ""}
                           style={{ height: (d.dictationScore * 64) / 100 }}
                           title={`${md(d.date)} ${d.dictationScore}점`}
                         />

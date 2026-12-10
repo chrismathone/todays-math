@@ -124,9 +124,9 @@ export function reportNumbers(report: StudentReport) {
     {
       label: "받아쓰기 합격률",
       value: !withDictation || h.passRate === null ? "—" : `${h.passRate}%`,
-      sub: withDictation
-        ? `받아쓰기 ${h.dictationDays}번 중 첫 번에 ${h.passFirstDays}번`
-        : "받아쓰기 없는 숙제",
+      // 🔴 «받아쓰기 N번 중 첫 번에 M번»은 서버 셈이 원장님 규칙(받아쓰기 한 날만 분모)으로 고쳐질 때까지 숨긴다 —
+      // 지금 분모는 모든 숙제 날이라 같은 장의 점 수 · 풀이 글과 어긋난다(검토 B3 · 리드 2026-12-11)
+      sub: withDictation ? "첫 번에 합격선을 넘은 날" : "받아쓰기 없는 숙제",
     },
     {
       label: "받아쓰기 평균",
@@ -328,10 +328,11 @@ export function ReportPaper({
           <div className={p.adict} style={{ height: dotH }}>
             <span className={p.cut} style={{ bottom: y(passMark) }} />
             {days.map((d) => (
-              <i key={`${d.homeworkId}-${d.date}`}>
+              <i key={`${d.homeworkId}-${d.date}`} data-dict-day={d.date}>
                 {d.dictationScore === null ? null : (
+                  // 찬 점 = 서버가 «첫 번 합격»으로 센 날만(화면이 점수로 다시 판정하지 않는다 — 검토 F2)
                   <b
-                    data-no={d.dictationScore < d.passMark ? "" : undefined}
+                    data-no={d.pass === "first" ? undefined : ""}
                     style={{ bottom: y(d.dictationScore) }}
                   />
                 )}

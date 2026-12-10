@@ -126,36 +126,80 @@ const NAMES = {
     "변우진",
   ],
 } as const;
-const CLASS_NAMES: Record<keyof typeof NAMES, string> = {
+/**
+ * 큰 반 장면(`?scene=big` — 검토 F3 · F4): 30명 · 매일 숙제 + 몇 명은 월 ~ 토 숙제를 하나 더(합격선이 다른 숙제 둘).
+ * 인쇄가 «한 달 31칸 · 숙제 둘 · 30명»에서 잘리지 않는지 재는 자리다. 이름은 지어낸 것.
+ */
+const BIG_NAMES = [
+  "강다온",
+  "강해솔",
+  "곽지안",
+  "길서후",
+  "김가람",
+  "김로운",
+  "나윤슬",
+  "남도하",
+  "모하린",
+  "민채운",
+  "박누리",
+  "방시안",
+  "백이든",
+  "서다솜",
+  "석지율",
+  "성하랑",
+  "손예솔",
+  "신라온",
+  "안채비",
+  "어진솔",
+  "연서율",
+  "오나래",
+  "용하진",
+  "우소담",
+  "위주안",
+  "윤다올",
+  "이새벽",
+  "장리아",
+  "정온유",
+  "추아람",
+] as const;
+const ALL_NAMES = { ...NAMES, big: BIG_NAMES };
+export type DemoClassKey = keyof typeof ALL_NAMES;
+const CLASS_NAMES: Record<DemoClassKey, string> = {
   mid2: "중2 화목반",
   mid1: "중1 월수금반",
   mid3: "중3 화목반",
   high1: "고1 토요반",
+  big: "고1 매일반",
 };
-export const DEMO_CLASSES: ClassOption[] = (
-  Object.keys(NAMES) as (keyof typeof NAMES)[]
-).map((key) => ({
+const classOption = (key: DemoClassKey): ClassOption => ({
   id: demoUuid(`class:${key}`),
   name: CLASS_NAMES[key],
-  students: NAMES[key].map((name) => ({
+  students: ALL_NAMES[key].map((name) => ({
     id: demoUuid(`student:${name}`),
     name,
   })),
-}));
-export const demoClass = (key: keyof typeof NAMES) =>
-  DEMO_CLASSES.find((c) => c.name === CLASS_NAMES[key])!;
+});
+export const DEMO_CLASSES: ClassOption[] = (
+  Object.keys(NAMES) as (keyof typeof NAMES)[]
+).map(classOption);
+/** 큰 반 장면의 반 — 기본 넷 + 큰 반 */
+export const DEMO_BIG_CLASSES: ClassOption[] = [
+  ...DEMO_CLASSES,
+  classOption("big"),
+];
+export const demoClass = (key: DemoClassKey) => classOption(key);
 export const demoStudentId = (name: string) => demoUuid(`student:${name}`);
-/** 숙제의 대상 — 반 학생(그 반 id) + 따로 넣은 학생(반 없음) */
+/** 숙제의 대상 — 반 학생(그 반 id) + 따로 넣은 학생(반 없음). 반이 없으면(`null`) 따로 넣은 학생만 */
 export function homeworkStudents(h: {
-  classKey: keyof typeof NAMES;
-  extra?: string[];
+  classKey: DemoClassKey | null;
+  extra?: readonly string[];
 }): { studentId: string; name: string; classId: string | null }[] {
-  const cls = demoClass(h.classKey);
+  const cls = h.classKey ? demoClass(h.classKey) : null;
   return [
-    ...cls.students.map((s) => ({
+    ...(cls?.students ?? []).map((s) => ({
       studentId: s.id,
       name: s.name,
-      classId: cls.id,
+      classId: cls!.id,
     })),
     ...(h.extra ?? []).map((name) => ({
       studentId: demoStudentId(name),
@@ -385,9 +429,10 @@ export interface DemoHomework {
   createdAt: string;
   cancelledAt: string | null;
   settings: HomeworkSettings;
-  classKey: keyof typeof NAMES;
+  /** 반 — `null` 이면 따로 넣은 학생만 */
+  classKey: DemoClassKey | null;
   /** 반 밖에서 따로 넣은 학생(이름) */
-  extra?: string[];
+  extra?: readonly string[];
 }
 const base = {
   dictationForm: "basic" as const,
@@ -449,6 +494,47 @@ export const DEMO_HOMEWORKS: DemoHomework[] = [
       endDate: "2026-12-26",
       dictationScope: "none",
       passMark: 70,
+    },
+  },
+];
+/** 큰 반 장면의 숙제 — 기본 셋 + 매일 숙제(30명) + 월 ~ 토 숙제(그중 여섯 명 · 합격선 80) */
+export const DEMO_BIG_HOMEWORKS: DemoHomework[] = [
+  ...DEMO_HOMEWORKS,
+  {
+    homeworkId: demoUuid("homework:big"),
+    revision: 1,
+    createdAt: "2026-10-30T05:00:00.000Z",
+    cancelledAt: null,
+    classKey: "big",
+    settings: {
+      ...base,
+      start: { mode: "round", grade: "high1", year: 2025, round: 1 },
+      kind: "original",
+      weekdays: [1, 2, 3, 4, 5, 6, 7],
+      itemsPerDay: 3,
+      startDate: "2026-11-01",
+      endDate: "2026-12-31",
+      dictationScope: "wrongOnly",
+      passMark: 70,
+    },
+  },
+  {
+    homeworkId: demoUuid("homework:big-extra"),
+    revision: 1,
+    createdAt: "2026-10-31T05:00:00.000Z",
+    cancelledAt: null,
+    classKey: null,
+    extra: BIG_NAMES.slice(0, 6),
+    settings: {
+      ...base,
+      start: { mode: "type", type: "detail", grades: ["high1"] },
+      kind: "low",
+      weekdays: [1, 2, 3, 4, 5, 6],
+      itemsPerDay: 2,
+      startDate: "2026-11-02",
+      endDate: "2026-12-26",
+      dictationScope: "all",
+      passMark: 80,
     },
   },
 ];
@@ -591,7 +677,10 @@ function plannedMark(
   return "o";
 }
 
-export function demoRecords(catalog: readonly DemoSet[]): {
+export function demoRecords(
+  catalog: readonly DemoSet[],
+  homeworks: readonly DemoHomework[] = DEMO_HOMEWORKS,
+): {
   records: DemoRecord[];
   exams: DemoExam[];
 } {
@@ -614,7 +703,7 @@ export function demoRecords(catalog: readonly DemoSet[]): {
   );
   const records: DemoRecord[] = [];
   const exams: DemoExam[] = [];
-  for (const homework of DEMO_HOMEWORKS) {
+  for (const homework of homeworks) {
     const sequence: PlannedItem[] = homeworkSequence(homework.settings, sets);
     const dates = homeworkDates(
       homework.settings,

@@ -423,14 +423,15 @@
   flex: none;
 }
 
-/* ── 인쇄 — 화면에는 없고, 인쇄할 때만 이 뿌리만 남긴다 ── */
+/* ── 인쇄 — 화면에는 없고, 이 화면이 인쇄할 때만 이 뿌리만 남긴다 ──
+   가림은 몸의 표지(`print.tsx` PRINTING_FLAG) 아래에서만 — 표지 없이 걸면 작업실의 다른 인쇄가 빈 종이가 된다(검토 B1) */
 @media screen {
   .printRoot {
     display: none;
   }
 }
 @media print {
-  :global(body) > :not(.printRoot) {
+  :global(body[data-practice-printing]) > :not(.printRoot) {
     display: none !important;
   }
   .printRoot {

@@ -359,6 +359,125 @@ describe("그날 기록 — 하루가 여러 회차에 걸칠 때", () => {
   });
 });
 
+describe("서버 값만 — 날 합격 · 늦은 날 · 오늘 칸(검토 B2 · B3 · F1 · F2)", () => {
+  /** 점수와 서버 판정이 어긋나게 지은 두 날 — 화면이 점수로 다시 판정하면 갈린다 */
+  async function skewedReport() {
+    const source = createLocalTeacherSource();
+    const report = await source.report(demoStudentId("김도현"), {
+      from: "2026-11-01",
+      to: "2026-11-30",
+    });
+    const scored = report.days.filter((d) => d.dictationScore !== null);
+    expect(scored.length).toBeGreaterThanOrEqual(2);
+    const [high, low] = [scored[0]!, scored[1]!];
+    const days = report.days.map((d) =>
+      d === high
+        ? { ...d, dictationScore: 90, passMark: 70, pass: "retry" as const }
+        : d === low
+          ? { ...d, dictationScore: 60, passMark: 70, pass: "first" as const }
+          : d,
+    );
+    return { source, report: { ...report, days }, high, low };
+  }
+
+  it("A4 점의 합격은 서버의 그날 판정(first)만 따른다 · «N번 중» 글은 숨긴다", async () => {
+    const { source, report, high, low } = await skewedReport();
+    const { container } = render(
+      <ReportPaper
+        report={report}
+        sets={await source.previewSets()}
+        homeworks={await source.homeworks()}
+        className="중2 화목반"
+        academy={null}
+        note=""
+        printedOn="2026-12-10"
+      />,
+    );
+    const dot = (date: string) =>
+      container.querySelector(`[data-dict-day="${date}"] b`)!;
+    expect(dot(high.date)).toHaveAttribute("data-no");
+    expect(dot(low.date)).not.toHaveAttribute("data-no");
+    expect(container).not.toHaveTextContent(/받아쓰기 \d+번 중/);
+  });
+
+  it("옆 창 막대도 서버 판정을 따르고 «N번 중» 글이 없다", async () => {
+    const { source, report, high, low } = await skewedReport();
+    const wrapped = { ...source, report: async () => report };
+    render(<PracticeTeacher source={wrapped} />);
+    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    await openCheck();
+    fireEvent.click(screen.getByRole("button", { name: "김도현" }));
+    const drawer = await screen.findByRole("dialog", { name: "김도현 리포트" });
+    const bars = await within(drawer).findByLabelText("받아쓰기 점수 막대");
+    const bar = (date: string) =>
+      bars.querySelector(`[data-dict-day="${date}"]`)!;
+    expect(bar(high.date)).toHaveAttribute("data-no");
+    expect(bar(high.date)).not.toHaveAttribute("data-ok");
+    expect(bar(low.date)).toHaveAttribute("data-ok");
+    expect(drawer).not.toHaveTextContent(/받아쓰기 \d+번 중/);
+  });
+
+  it("운영 길 그날 기록 — 늦게 한 날은 «늦» · 받아쓰기 합격은 서버 판정", async () => {
+    const source = createLocalTeacherSource();
+    const studentId = demoStudentId("김도현");
+    const report = await source.report(studentId, {
+      from: "2026-11-01",
+      to: "2026-11-30",
+    });
+    const late = report.days.find((d) => d.late)!;
+    expect(late).toBeTruthy();
+    const one = await source.report(studentId, {
+      from: late.date,
+      to: late.date,
+      homeworkId: late.homeworkId,
+    });
+    const record = dayFromReport(
+      one,
+      await source.previewSets(),
+      studentId,
+      late.date,
+    );
+    expect(record.late).toBe(true);
+    if (record.dictation) expect(record.dictation.pass).toBe(one.days[0]!.pass);
+  });
+
+  it("운영 길 — 오늘 칸을 눌러 날 기록이 비어도 칸의 기호를 보인다", async () => {
+    const local = createLocalTeacherSource();
+    const prod = {
+      ...local,
+      day: async (homeworkId: string, studentId: string, date: string) =>
+        dayFromReport(
+          await local.report(studentId, { from: date, to: date, homeworkId }),
+          await local.previewSets(),
+          studentId,
+          date,
+        ),
+    };
+    render(<PracticeTeacher source={prod} />);
+    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    await openCheck();
+    const today = local.today();
+    const cell = screen
+      .getAllByRole("button")
+      .find((b) =>
+        (b.getAttribute("aria-label") ?? "").startsWith(
+          `윤채원 ${today.slice(5)}(`,
+        ),
+      )!;
+    expect(cell).toBeTruthy();
+    const mark = cell.getAttribute("aria-label")!.split(" ").slice(2).join(" ");
+    fireEvent.click(cell);
+    const pop = await screen.findByRole("dialog", { name: /^윤채원 · / });
+    await waitFor(() =>
+      expect(pop).not.toHaveTextContent("그날 기록을 읽는 중입니다."),
+    );
+    expect(pop.querySelector("[data-mark]")).not.toBeNull();
+    expect(pop).toHaveTextContent(
+      mark === "다 함" ? "다 함" : mark.split(" ")[0]!,
+    );
+  });
+});
+
 describe("학생 리포트 옆 창 · A4", () => {
   it("이름을 누르면 기본 지난달 · 숫자 넷 · 낮음 문턱 · 한마디를 A4 로", async () => {
     const source = setup();
