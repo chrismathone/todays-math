@@ -120,9 +120,14 @@ export function examAttempts(
 }
 
 /**
- * 판이 오른 뒤의 첫 답 판정(검토 2차 S9 — 리드 결정 · 원장님 위임). 그 문항의 **정답만** 고쳐졌으면(발문 · 발문 그림 ·
- * 보기가 같으면) 고른 답을 지금 판의 정답으로 다시 본다 — 맞게 고른 학생이 틀림으로 남지 않게. 발문이나 보기가 바뀌었으면
- * 그 판의 판정 그대로. 어느 판인지 모르거나(옛 판이 없다) 고른 답이 없으면 그대로.
+ * 판이 오른 뒤의 첫 답 판정(검토 2차 S9 — 리드 결정 · 원장님 위임 · 3차 B6). 그 문항의 **정답만** 고쳐졌으면 고른 답을
+ * 지금 판의 정답으로 다시 본다 — 맞게 고른 학생이 틀림으로 남지 않게. «정답만»은 학생이 본 것 · 들은 것이 다 같다는 뜻이다:
+ *  - 본 것 — 발문 · 발문 그림 · 보기(글 · 그림 · 차례)
+ *  - 들은 것 — 음원(자산 id · 구간)과 대본(문장마다 화자 · 영어 글). 음원 자산 id 는 음원 파일의 sha256 에서 정해진다
+ *    (세트 싣기 `setImport.ts`) — 다시 만든 음원은 새 id 라 자산 id 가 곧 음원의 지문이다.
+ * 하나라도 바뀌었으면 고른 때의 판정 그대로다(검토 3차 B6 — 변형은 다시 만들어도 `itemId` 가 같아(UUID v5 · 이름에서 만든 값)
+ * 대화를 새로 쓴 판도 같은 문항으로 닿는다). 문장의 구간 · 해석은 보지 않는다(같은 음원 안의 맞춤 · 우리 말 고침은 학생이
+ * 고른 답의 근거를 바꾸지 않는다). 어느 판인지 모르거나(옛 판이 없다) 고른 답이 없으면 그대로.
  */
 export function rejudgeFirstAnswer(
   stored: boolean,
@@ -132,16 +137,25 @@ export function rejudgeFirstAnswer(
 ): boolean {
   if (choice === null || !answeredOn || !current) return stored;
   if (answeredOn.answer === current.answer) return stored;
-  const face = (q: QuestionFace) =>
-    JSON.stringify([q.stemKo, q.stemImage ?? null, q.choices]);
-  if (face(answeredOn) !== face(current)) return stored;
+  if (faceOf(answeredOn) !== faceOf(current)) return stored;
   return choice === current.answer;
 }
-/** 판정에 쓰는 문항의 겉 — 발문 · 발문 그림 · 보기 · 정답 */
+/** 정답을 뺀 문항의 겉 — 학생이 본 것 · 들은 것 */
+const faceOf = (q: QuestionFace) =>
+  JSON.stringify([
+    q.stemKo,
+    q.stemImage ?? null,
+    q.choices,
+    [q.audio.assetId, q.audio.startMs, q.audio.endMs],
+    q.sentences.map((x) => [x.speaker, x.en]),
+  ]);
+/** 판정에 쓰는 문항의 겉 — 발문 · 발문 그림 · 보기 · 음원 · 대본 · 정답 */
 export interface QuestionFace {
   stemKo: string;
   stemImage?: unknown;
   choices: unknown;
+  audio: { assetId: string; startMs: number; endMs: number };
+  sentences: readonly { speaker: string; en: string }[];
   answer: number;
 }
 

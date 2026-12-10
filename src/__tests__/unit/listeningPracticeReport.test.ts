@@ -548,10 +548,21 @@ describe("«한 번에 맞힘»은 그 문항을 처음 푼 판으로(원장님 
   });
 });
 
-describe("판이 오르며 정답만 고쳐졌으면 첫 답을 지금 정답으로 다시 본다(검토 2차 S9 — 리드 결정)", () => {
+describe("판이 오르며 정답만 고쳐졌으면 첫 답을 지금 정답으로 다시 본다(검토 2차 S9 — 리드 결정 · 3차 B6)", () => {
+  const AUDIO = {
+    assetId: "7e36a1bb-9672-5cb3-93b5-047b309df0bf",
+    startMs: 19_040,
+    endMs: 55_942,
+  };
+  const SENTENCES = [
+    { speaker: "M", en: "Where is the station?" },
+    { speaker: "W", en: "Turn left at the bakery." },
+  ];
   const face = (answer: number, over: object = {}) => ({
     stemKo: "1번 발문",
     choices: [{ kind: "text", text: "one" }],
+    audio: AUDIO,
+    sentences: SENTENCES,
     answer,
     ...over,
   });
@@ -586,5 +597,49 @@ describe("판이 오르며 정답만 고쳐졌으면 첫 답을 지금 정답으
     expect(rejudgeFirstAnswer(false, null, face(3), face(4))).toBe(false);
     expect(rejudgeFirstAnswer(false, 4, undefined, face(4))).toBe(false);
     expect(rejudgeFirstAnswer(false, 4, face(3), undefined)).toBe(false);
+  });
+
+  it("B6 — 들은 것이 바뀐 판도 그대로: 음원 자산(= 음원 sha256) · 구간 · 문장 글 · 화자 · 문장 수. 문장의 구간 · 해석만 바뀐 판은 다시 본다", () => {
+    for (const [what, over] of [
+      [
+        "음원 자산",
+        {
+          audio: { ...AUDIO, assetId: "1c0e4a2b-5d6f-5a7b-8c9d-0e1f2a3b4c5d" },
+        },
+      ],
+      ["음원 시작", { audio: { ...AUDIO, startMs: 19_041 } }],
+      ["음원 끝", { audio: { ...AUDIO, endMs: 55_000 } }],
+      [
+        "문장 글",
+        {
+          sentences: [
+            SENTENCES[0],
+            { speaker: "W", en: "Turn right at the bakery." },
+          ],
+        },
+      ],
+      [
+        "화자",
+        { sentences: [SENTENCES[0], { speaker: "M", en: SENTENCES[1]!.en }] },
+      ],
+      ["문장 수", { sentences: SENTENCES.slice(0, 1) }],
+    ] as const) {
+      expect(rejudgeFirstAnswer(false, 4, face(3), face(4, over)), what).toBe(
+        false,
+      );
+      expect(rejudgeFirstAnswer(true, 3, face(3), face(4, over)), what).toBe(
+        true,
+      );
+    }
+    // 대본의 구간 · 해석은 겉이 아니다 — 같은 음원 안의 맞춤 · 우리 말 고침
+    const timed = SENTENCES.map((x, i) => ({
+      ...x,
+      ko: `${i}번 해석 고침`,
+      startMs: 20_000 + i * 3_000,
+      endMs: 22_000 + i * 3_000,
+    }));
+    expect(
+      rejudgeFirstAnswer(false, 4, face(3), face(4, { sentences: timed })),
+    ).toBe(true);
   });
 });
