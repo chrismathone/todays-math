@@ -33,6 +33,7 @@ import {
   whisper,
   WHISPER_USD_PER_MINUTE,
 } from "./common.mts";
+import { checkedOutPath } from "./outPath.mts";
 
 // tsx 는 .ts 를 cjs 로 옮겨 이름 내보내기가 default 아래에 있을 수 있다(markup-bench.mts 와 같은 처리).
 type ScriptModule = typeof import("@/lib/english/listening/nationalScript");
@@ -57,11 +58,12 @@ const normalizeListeningTokens =
 const options = args();
 const round = String(options.round ?? "");
 const asrPath = String(options.asr ?? "");
-const out = String(options.out ?? "");
-if (!round || !asrPath || !out) {
+if (!round || !asrPath || !options.out) {
   console.error("--round · --asr · --out 이 필요합니다.");
   process.exit(2);
 }
+// 저장소 안 · 원본 폴더 안이면 쓰기 전에 거절한다(검토 R3).
+const out = checkedOutPath(String(options.out));
 mkdirSync(out, { recursive: true });
 const manifest = JSON.parse(
   readFileSync(path.join(round, "manifest.json"), "utf8"),
@@ -171,6 +173,34 @@ function compare(script: string[], heard: string[]) {
 
 if (typeof options.verify === "string") {
   const numbers = options.verify.split(",").map(Number);
+  // 부르기 전에 호출 수 · 길이 · 값 어림을 먼저 찍는다(검토 S5) — 문장 하나가 호출 하나다.
+  const targets = numbers.flatMap((number) => {
+    const question = byQuestion.find((item) => item.number === number);
+    return !question || (question.shared && question.shared.from !== number)
+      ? []
+      : question.sentences;
+  });
+  const plannedSeconds =
+    targets.reduce((sum, s) => sum + (s.endMs - s.startMs), 0) / 1000;
+  console.log(
+    JSON.stringify(
+      {
+        verifyPlan: {
+          questions: numbers,
+          calls: targets.length,
+          seconds: Number(plannedSeconds.toFixed(1)),
+          costUsdEstimate: Number(
+            ((plannedSeconds / 60) * WHISPER_USD_PER_MINUTE).toFixed(4),
+          ),
+          call: options.call === true,
+        },
+      },
+      null,
+      2,
+    ),
+  );
+  if (options.call !== true)
+    console.log("--call 이 없어 다시 전사는 부르지 않습니다(자르기까지만).");
   const scratch = mkdtempSync(path.join(os.tmpdir(), "listening-verify-"));
   const key =
     options.call === true

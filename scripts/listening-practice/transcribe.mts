@@ -28,14 +28,16 @@ import {
   whisper,
   WHISPER_USD_PER_MINUTE,
 } from "./common.mts";
+import { checkedOutPath } from "./outPath.mts";
 
 const options = args();
 const audio = String(options.audio ?? "");
-const out = String(options.out ?? "");
-if (!audio || !out) {
+if (!audio || !options.out) {
   console.error("--audio 와 --out 이 필요합니다.");
   process.exit(2);
 }
+// 저장소 안 · 원본 폴더 안이면 쓰기 전에 거절한다(검토 R3).
+const out = checkedOutPath(String(options.out));
 const seconds = audioSeconds(audio);
 const plan = {
   audio,
