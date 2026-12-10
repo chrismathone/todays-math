@@ -80,6 +80,15 @@ export const listeningPracticeImageRefSchema = z.strictObject({
   height: z.number().int().min(1).max(4000),
   /** 화면 읽기용 짧은 한국어 설명. */
   alt: z.string().trim().max(200).optional(),
+  /**
+   * 그림 파일의 sha256(소문자 hex 64자) — 세트 저장소가 싣기 때 채운다(세트 저장소 3차 검토 3F1 · 리드 결정).
+   * 열쇠는 이름이라 같은 열쇠의 다른 그림이 있다 — «정답만 고친 문항» 다시 판정(`rejudgeFirstAnswer`)이 이 값으로 그림 바이트를
+   * 견준다. 없으면 그 판의 그림은 «바뀐 것»으로 본다(다시 판정하지 않는다).
+   */
+  sha256: z
+    .string()
+    .regex(/^[0-9a-f]{64}$/)
+    .optional(),
 });
 export type ListeningPracticeImageRef = z.infer<
   typeof listeningPracticeImageRefSchema

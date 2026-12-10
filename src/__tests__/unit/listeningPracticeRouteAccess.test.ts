@@ -3,11 +3,13 @@
  * 듣기평가 연습(D-166)의 경로가 **실제 관문**에 적혀 있는가 — 라우트 시험만으로는 관문의 빠진 줄을 못 본다
  * (교훈 2026-10-20 «학생의 알겠어요가 운영에서 403»). 학생 · 교사 · 메뉴 세 관문을 같이 잰다.
  *
- * 🔴 손 목록이 아니다(학생 — 검토 3차 F9 · 교사 — 그 뒤). 모집단을 스스로 뽑는다 — `src/app/**` 의 `route.ts` 가운데
- * 연습 라우터에 학생 · 교사를 싣는 파일을 **파일 시스템에서 전부** 세고, 묶음 경로(`[[...path]]`)는 라우터가 실제로 나누는 표
- * (`PRACTICE_STUDENT_ROUTES` · `PRACTICE_TEACHER_ROUTES`)로 편다. 그 하나하나를 관문에 묻고(빠진 줄이면 운다), 거꾸로 관문이
- * 연 연습 경로(학생 `STUDENT_CAPABILITIES` · 교사 `LISTENING_PRACTICE_TEACHER_RULES`)가 라우터 표에 다 있는지(남는 줄이면
- * 운다) 본다. 표에 줄을 더하거나 이름을 바꾸고 관문을 잊으면 여기서 빨개진다.
+ * 🔴 손 목록이 아니다(검토 3차 F9 · 4차 F12). 모집단을 스스로 뽑는다 — 연습 뿌리 **폴더** 아래의 `route.ts` 를 파일
+ * 시스템에서 **전부** 센다(학생 `src/app/api/english/learn/listening/practice/**` · 교사 `src/app/api/english/listening/practice/**`
+ * — 연습 라우터를 부르든 안 부르든). 그 파일마다 경로 표(`PRACTICE_STUDENT_ROUTES` · `PRACTICE_TEACHER_ROUTES`)에 받는 줄이
+ * 있어야 한다: 라우터 파일은 표의 `run` 줄로 펴고, 다른 파일(세트 저장소의 음원 · 그림 · 신호 읽기 …)은 표의 `file` 줄로 편다.
+ * 표의 줄 하나하나를 관문에 묻고(빠진 줄이면 운다), 거꾸로 관문이 그 뿌리 아래에 연 줄(학생 `STUDENT_CAPABILITIES` · 교사
+ * `LISTENING_PRACTICE_TEACHER_RULES`)이 표에 다 있는지(남는 줄이면 운다) 본다. 라우터는 표 앞에서 경로를 따로 받지 않는다
+ * (검토 4차 S13 — 글로 잠근다).
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
@@ -36,7 +38,26 @@ import {
 } from "@/lib/learn/studentLearningMenuPolicy";
 
 const ID = "eb4a3b82-1de6-4e2c-96a1-3d8830226ef9";
+/** `{date}` 자리(학원 날짜) */
+const DATE = "2027-01-04";
+/** 표의 경로 → 실제 조각(`{id}` 는 uuid · `{date}` 는 날짜 · 끝의 `**` 는 두 조각) */
+const fill = (path: string) =>
+  path
+    .replaceAll("{id}", ID)
+    .replaceAll("{date}", DATE)
+    .replace(/\*\*$/, "a/b.png");
 const APP = path.join(process.cwd(), "src", "app");
+const STUDENT_ROOT = "/api/english/learn/listening/practice";
+const TEACHER_ROOT = LISTENING_PRACTICE_TEACHER_BASE;
+/** 연습 라우터를 싣는 묶음 경로 폴더(뿌리 뒤) — 표의 `run` 줄을 받는 파일 */
+const ROUTER_DIR = "[[...path]]";
+
+type Table = readonly {
+  method: string;
+  path: string;
+  file?: string;
+  run?: unknown;
+}[];
 
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -44,25 +65,25 @@ function walk(dir: string): string[] {
     return statSync(full).isDirectory() ? walk(full) : [full];
   });
 }
-/** 연습 라우터(`handlePracticeHttp`)에 그 사람(학생 · 교사)을 싣는 라우트 파일 — 그 주소의 뿌리 · 내보낸 방법 · 묶음 경로인가 */
-function routeFiles(kind: "student" | "teacher") {
+/**
+ * 연습 뿌리 폴더 아래의 `route.ts` 전부 — `dir` 는 뿌리 뒤의 폴더(경로 묶음 `(…)` 은 뺀다), `router` 는 그 사람을 연습 라우터에
+ * 싣는 파일인가, `methods` 는 내보낸 방법
+ */
+function routeFiles(root: string, kind: "student" | "teacher") {
+  const folder = path.join(APP, ...root.split("/").filter(Boolean));
   const actor = new RegExp(`kind:\\s*"${kind}"`);
-  return walk(APP)
+  return walk(folder)
     .filter((file) => /[\\/]route\.ts$/.test(file))
-    .map((file) => ({ file, text: readFileSync(file, "utf8") }))
-    .filter(
-      ({ text }) => text.includes("handlePracticeHttp") && actor.test(text),
-    )
-    .map(({ file, text }) => {
-      const segments = path
-        .relative(APP, path.dirname(file))
-        .split(path.sep)
-        .filter((s) => s !== "" && !/^\(.*\)$/.test(s));
-      const catchAll = /^\[\[?\.\.\./.test(segments.at(-1) ?? "");
+    .map((file) => {
+      const text = readFileSync(file, "utf8");
       return {
         file: path.relative(process.cwd(), file),
-        base: `/${(catchAll ? segments.slice(0, -1) : segments).join("/")}`,
-        catchAll,
+        dir: path
+          .relative(folder, path.dirname(file))
+          .split(path.sep)
+          .filter((s) => s !== "" && !/^\(.*\)$/.test(s))
+          .join("/"),
+        router: text.includes("handlePracticeHttp") && actor.test(text),
         methods: [
           ...text.matchAll(
             /export\s+(?:const|async\s+function|function)\s+(GET|HEAD|POST|PUT|PATCH|DELETE)\b/g,
@@ -72,52 +93,61 @@ function routeFiles(kind: "student" | "teacher") {
     });
 }
 type RouteFile = ReturnType<typeof routeFiles>[number];
-/** 부를 수 있는 연습 요청 전부 — 파일마다 라우터 표를 편다(`{id}` 는 uuid 하나로) */
-function requestsOf(
-  files: RouteFile[],
-  table: readonly { method: string; path: string }[],
-) {
-  return files.flatMap((route) =>
-    route.catchAll
-      ? table.map((r) => ({
-          route,
-          method: r.method,
-          pattern: `${route.base}/${r.path}`,
-          url: `${route.base}/${r.path.replaceAll("{id}", ID)}`,
-        }))
-      : route.methods.map((method) => ({
-          route,
-          method,
-          pattern: route.base,
-          url: route.base.replace(/\[[^\]]+\]/g, ID),
-        })),
-  );
+/** 묶음 경로가 아닌 파일의 경로(`[x]` → `{id}`) — 묶음 경로 파일은 null(표가 편다) */
+const fixedPath = (dir: string) =>
+  /(^|\/)\[\[?\.\.\./.test(dir) ? null : dir.replace(/\[[^\]]+\]/g, "{id}");
+const ownerDir = (row: Table[number]) => row.file ?? ROUTER_DIR;
+
+/** 모집단(파일) ↔ 표 — 파일마다 표에 받는 줄이 있고, 표의 줄은 있는 파일을 가리키고, 그 파일이 그 방법을 내보낸다 */
+function fileProblems(files: RouteFile[], table: Table): string[] {
+  const problems: string[] = [];
+  const byDir = new Map(files.map((f) => [f.dir, f]));
+  for (const f of files) {
+    const mine = table.filter((r) => ownerDir(r) === f.dir);
+    if (!mine.length)
+      problems.push(`${f.file} — 경로 표에 이 파일이 받는 줄이 없다`);
+    if (f.dir === ROUTER_DIR && !f.router)
+      problems.push(`${f.file} — 연습 라우터에 그 사람을 싣지 않는다`);
+    for (const r of mine)
+      if (!f.methods.includes(r.method))
+        problems.push(
+          `${r.method} ${r.path} — ${f.file} 가 ${r.method} 를 내보내지 않는다`,
+        );
+    const fixed = fixedPath(f.dir);
+    if (fixed === null) continue;
+    for (const method of f.methods)
+      if (!mine.some((r) => r.method === method && r.path === fixed))
+        problems.push(`${method} ${fixed} — ${f.file} 가 받는데 표에 없다`);
+    for (const r of mine)
+      if (r.path !== fixed)
+        problems.push(
+          `${r.method} ${r.path} — ${f.file} 의 경로(${fixed})가 아니다`,
+        );
+  }
+  for (const r of table) {
+    if ((r.run === undefined) === (r.file === undefined))
+      problems.push(`${r.method} ${r.path} — run 과 file 가운데 하나만`);
+    if (!byDir.has(ownerDir(r)))
+      problems.push(`${r.method} ${r.path} — 받는 파일 ${ownerDir(r)} 가 없다`);
+  }
+  return problems;
 }
-const STUDENT_ROUTE_FILES = routeFiles("student");
-const STUDENT_REQUESTS = requestsOf(
-  STUDENT_ROUTE_FILES,
-  PRACTICE_STUDENT_ROUTES,
-);
-const TEACHER_ROUTE_FILES = routeFiles("teacher");
-const TEACHER_REQUESTS = requestsOf(
-  TEACHER_ROUTE_FILES,
-  PRACTICE_TEACHER_ROUTES,
-);
-const practiceFile = (...dirs: string[]) =>
-  path.join(
-    "src",
-    "app",
-    "api",
-    "english",
-    ...dirs,
-    "listening",
-    "practice",
-    "[[...path]]",
-    "route.ts",
-  );
-/** 표의 줄 하나하나를 라우터에 실제로 보낸다(서비스는 무엇이든 받는 대역) — 404 가 아니어야 하고, 한 조각 더 붙이면 404 */
+/** 표의 줄 → 요청(`fill`) */
+const requestsOf = (root: string, table: Table) =>
+  table.map((r) => ({
+    method: r.method,
+    pattern: `${root}/${r.path}`,
+    url: `${root}/${fill(r.path)}`,
+  }));
+
+const STUDENT_FILES = routeFiles(STUDENT_ROOT, "student");
+const TEACHER_FILES = routeFiles(TEACHER_ROOT, "teacher");
+const STUDENT_REQUESTS = requestsOf(STUDENT_ROOT, PRACTICE_STUDENT_ROUTES);
+const TEACHER_REQUESTS = requestsOf(TEACHER_ROOT, PRACTICE_TEACHER_ROUTES);
+
+/** 표의 줄을 라우터에 실제로 보낸다(서비스는 무엇이든 받는 대역) — 라우터 줄은 404 가 아니고 한 조각 더 붙이면 404, 다른 파일의 줄은 404 */
 async function expectRouted(
-  table: readonly { method: string; path: string }[],
+  table: Table,
   actor: Parameters<typeof handlePracticeHttp>[2],
 ) {
   const service = new Proxy(
@@ -129,19 +159,36 @@ async function expectRouted(
     handlePracticeHttp(
       new Request(`https://app.test/x/${segments.join("/")}`, {
         method,
-        ...(method === "POST" ? { body: "{}" } : {}),
+        ...(method === "POST" || method === "PUT" ? { body: "{}" } : {}),
       }),
       segments,
       actor,
       deps,
     );
   for (const r of table) {
-    const segments = r.path.replaceAll("{id}", ID).split("/");
-    expect((await send(r.method, segments)).status, r.path).not.toBe(404);
+    const segments = fill(r.path).split("/");
+    const status = (await send(r.method, segments)).status;
+    if (r.run === undefined) {
+      expect(status, `${r.path} — 다른 파일이 받는 줄`).toBe(404);
+      continue;
+    }
+    expect(status, r.path).not.toBe(404);
     expect(
       (await send(r.method, [...segments, "x"])).status,
       `${r.path}/x`,
     ).toBe(404);
+    // `{date}` 자리는 학원 날짜만 — 없는 날 · 날짜 아닌 조각은 404
+    if (r.path.includes("{date}"))
+      for (const bad of ["2027-02-30", "x"])
+        expect(
+          (
+            await send(
+              r.method,
+              fill(r.path.replaceAll("{date}", bad)).split("/"),
+            )
+          ).status,
+          `${r.path} — ${bad}`,
+        ).toBe(404);
   }
 }
 const ENGLISH_MENUS = ALL_WORKSPACE_MENUS.filter((m) =>
@@ -158,22 +205,13 @@ const teacher = (menus: WorkspaceMenu[]): AccountAccess => ({
 });
 
 describe("듣기평가 연습의 관문", () => {
-  it("학생 라우트 파일을 파일 시스템에서 센다 — 비어 있지 않게 · 라우터 표의 방법은 그 파일이 내보낸다", () => {
-    expect(STUDENT_ROUTE_FILES.map((r) => r.file)).toContain(
-      practiceFile("learn"),
-    );
-    // 학생 연습 경로가 하나도 없게 되면 아래 전수는 헛돈다 — 지금 표의 줄 수를 손으로 박지는 않는다
-    expect(STUDENT_REQUESTS.length).toBeGreaterThanOrEqual(
-      STUDENT_ROUTE_FILES.length,
-    );
+  it("학생 — 연습 뿌리 폴더의 route.ts 를 전부 센다 · 파일마다 표에 받는 줄이 있고 표의 줄은 있는 파일 · 내보낸 방법을 가리킨다", () => {
+    expect(STUDENT_FILES.map((r) => r.dir)).toContain(ROUTER_DIR);
     expect(PRACTICE_STUDENT_ROUTES.length).toBeGreaterThan(0);
-    for (const { route, method, pattern } of STUDENT_REQUESTS)
-      expect(route.methods, `${method} ${pattern} — ${route.file}`).toContain(
-        method,
-      );
+    expect(fileProblems(STUDENT_FILES, PRACTICE_STUDENT_ROUTES)).toEqual([]);
   });
 
-  it("학생 — 라우터가 받는 연습 요청 하나하나를 관문이 연다(첫 비밀번호를 바꾼 학생) · 영어듣기 메뉴를 따른다", () => {
+  it("학생 — 표의 줄 하나하나를 관문이 연다(첫 비밀번호를 바꾼 학생) · 영어듣기 메뉴를 따른다", () => {
     for (const { method, url, pattern } of STUDENT_REQUESTS) {
       const what = `${method} ${pattern}`;
       expect(studentGateFor(false, method, url).kind, what).toBe("allow");
@@ -183,32 +221,25 @@ describe("듣기평가 연습의 관문", () => {
     }
     // 적지 않은 방법은 닫힌다
     expect(
-      studentGateFor(
-        false,
-        "DELETE",
-        `/api/english/learn/listening/practice/runs/${ID}`,
-      ).kind,
+      studentGateFor(false, "DELETE", `${STUDENT_ROOT}/runs/${ID}`).kind,
     ).toBe("forbidden");
   });
 
-  it("학생 — 관문이 연 연습 경로는 라우터 표에 다 있다(남는 줄 없음)", () => {
-    const routed = new Set(
+  it("학생 — 관문이 연습 뿌리 아래에 연 줄은 표에 다 있다(남는 줄 없음)", () => {
+    const tabled = new Set(
       STUDENT_REQUESTS.map(({ method, pattern }) => `${method} ${pattern}`),
     );
-    const bases = STUDENT_ROUTE_FILES.map((r) => r.base);
     const opened = STUDENT_CAPABILITIES.flatMap((line) => {
       const [methods, pattern] = line.split(" ") as [string, string];
-      return bases.some(
-        (base) => pattern === base || pattern.startsWith(`${base}/`),
-      )
+      return pattern === STUDENT_ROOT || pattern.startsWith(`${STUDENT_ROOT}/`)
         ? methods.split("|").map((method) => `${method} ${pattern}`)
         : [];
     });
     expect(opened.length).toBeGreaterThan(0);
-    for (const line of opened) expect(routed, line).toContain(line);
+    for (const line of opened) expect(tabled, line).toContain(line);
   });
 
-  it("학생 — 라우터 표의 줄은 실제로 라우터를 지난다(404 가 아니다) · 표 밖 경로는 404", async () => {
+  it("학생 — 표의 라우터 줄은 실제로 라우터를 지난다(404 가 아니다) · 표 밖 경로는 404", async () => {
     await expectRouted(PRACTICE_STUDENT_ROUTES, {
       kind: "student",
       session: {
@@ -220,22 +251,13 @@ describe("듣기평가 연습의 관문", () => {
     });
   });
 
-  it("교사 라우트 파일을 파일 시스템에서 센다 — 비어 있지 않게 · 라우터 표의 방법은 그 파일이 내보낸다", () => {
-    expect(TEACHER_ROUTE_FILES.map((r) => r.file)).toContain(practiceFile());
-    expect(TEACHER_ROUTE_FILES.map((r) => r.base)).toContain(
-      LISTENING_PRACTICE_TEACHER_BASE,
-    );
-    expect(TEACHER_REQUESTS.length).toBeGreaterThanOrEqual(
-      TEACHER_ROUTE_FILES.length,
-    );
+  it("교사 — 연습 뿌리 폴더의 route.ts 를 전부 센다 · 파일마다 표에 받는 줄이 있고 표의 줄은 있는 파일 · 내보낸 방법을 가리킨다", () => {
+    expect(TEACHER_FILES.map((r) => r.dir)).toContain(ROUTER_DIR);
     expect(PRACTICE_TEACHER_ROUTES.length).toBeGreaterThan(0);
-    for (const { route, method, pattern } of TEACHER_REQUESTS)
-      expect(route.methods, `${method} ${pattern} — ${route.file}`).toContain(
-        method,
-      );
+    expect(fileProblems(TEACHER_FILES, PRACTICE_TEACHER_ROUTES)).toEqual([]);
   });
 
-  it("교사 — 라우터가 받는 연습 요청 하나하나를 관문이 영어듣기 메뉴에만 연다 · 학생에게는 닫힘", () => {
+  it("교사 — 표의 줄 하나하나를 관문이 영어듣기 메뉴에만 연다 · 학생에게는 닫힘", () => {
     const others = ENGLISH_MENUS.filter((m) => m !== "english-listening");
     expect(others.length).toBeGreaterThan(0);
     for (const { method, url, pattern } of TEACHER_REQUESTS) {
@@ -257,48 +279,74 @@ describe("듣기평가 연습의 관문", () => {
     }
   });
 
-  it("교사 — 관문이 연 연습 경로는 라우터 표에 다 있다(남는 줄 없음) · 그 뿌리 아래 표 밖 경로는 닫힘", () => {
-    const routed = new Set(
+  it("교사 — 관문이 연 연습 경로는 표에 다 있다(남는 줄 없음) · 그 뿌리 아래 표 밖 경로는 닫힘", () => {
+    const tabled = new Set(
       TEACHER_REQUESTS.map(({ method, pattern }) => `${method} ${pattern}`),
     );
     expect(LISTENING_PRACTICE_TEACHER_RULES.length).toBeGreaterThan(0);
     for (const rule of LISTENING_PRACTICE_TEACHER_RULES) {
-      const line = `${rule.method} ${LISTENING_PRACTICE_TEACHER_BASE}/${rule.path}`;
-      expect(routed, line).toContain(line);
+      const line = `${rule.method} ${TEACHER_ROOT}/${rule.path}`;
+      expect(tabled, line).toContain(line);
     }
-    // 뿌리 아래는 표만 본다 — 표의 줄에 한 조각 더(그것이 표의 다른 줄이 아니면) · 다른 방법 · 모르는 이름은 메뉴가 다 켜져 있어도 닫힘
+    // 뿌리 아래는 표만 본다 — 표의 줄에 한 조각 더(그것이 표의 다른 줄이 아니면) · 빈 `{id}` · 다른 방법 · 모르는 이름은 닫힘
     const all = [...ENGLISH_MENUS];
     for (const { method, url, pattern } of TEACHER_REQUESTS) {
-      if (!routed.has(`${method} ${pattern}/{id}`))
+      if (!pattern.endsWith("/**") && !tabled.has(`${method} ${pattern}/{id}`))
         expect(englishRouteAllowed(all, method, `${url}/x`), `${url}/x`).toBe(
           false,
         );
-      // `{id}` 자리가 빈 조각이면 닫힘(`homeworks//plan`)
       if (pattern.includes("{id}"))
         expect(
           englishRouteAllowed(all, method, url.replaceAll(ID, "")),
           `${method} ${url.replaceAll(ID, "")}`,
         ).toBe(false);
-      // HEAD 도 — 라우터가 HEAD 를 404 로 돌리므로 관문도 열지 않는다
+      if (pattern.includes("{date}"))
+        expect(
+          englishRouteAllowed(all, method, url.replaceAll(DATE, "")),
+          `${method} ${url.replaceAll(DATE, "")}`,
+        ).toBe(false);
       for (const other of ["HEAD", "PUT", "PATCH", "DELETE"])
-        expect(englishRouteAllowed(all, other, url), `${other} ${url}`).toBe(
-          false,
-        );
+        if (!tabled.has(`${other} ${pattern}`))
+          expect(englishRouteAllowed(all, other, url), `${other} ${url}`).toBe(
+            false,
+          );
     }
-    for (const url of [
-      LISTENING_PRACTICE_TEACHER_BASE,
-      `${LISTENING_PRACTICE_TEACHER_BASE}/admin`,
-    ])
+    for (const url of [TEACHER_ROOT, `${TEACHER_ROOT}/admin`])
       for (const method of ["GET", "POST"])
         expect(englishRouteAllowed(all, method, url), `${method} ${url}`).toBe(
           false,
         );
   });
 
-  it("교사 — 라우터 표의 줄은 실제로 라우터를 지난다(404 가 아니다) · 표 밖 경로는 404", async () => {
+  it("교사 — 표의 라우터 줄은 실제로 라우터를 지난다(404 가 아니다) · 표 밖 경로는 404", async () => {
     await expectRouted(PRACTICE_TEACHER_ROUTES, {
       kind: "teacher",
       userId: ID,
     });
+  });
+
+  it("라우터는 경로를 표 나누기(dispatch)에만 넘긴다 — 표 앞에서 따로 받는 경로가 없다(검토 4차 S13)", () => {
+    const source = readFileSync(
+      "src/lib/english/listening/practice/http.ts",
+      "utf8",
+    );
+    const start = source.indexOf("export async function handlePracticeHttp(");
+    expect(start).toBeGreaterThan(-1);
+    // 머리(서명)부터 오류 갈래(catch) 앞까지 — 오류 갈래는 응답을 짓지 않는다
+    const head = source.indexOf("): Promise<Response> {", start);
+    const end = source.indexOf("} catch (error) {", head);
+    expect(end).toBeGreaterThan(head);
+    const body = source.slice(head, end);
+    // `path` 는 dispatch 의 셋째 인자로만
+    const uses = [...body.matchAll(/\bpath\b/g)].map((m) =>
+      body.slice(Math.max(0, m.index! - 80), m.index!),
+    );
+    expect(uses.length).toBeGreaterThan(0);
+    for (const before of uses)
+      expect(before).toMatch(
+        /dispatch\(\s*PRACTICE_(STUDENT|TEACHER)_ROUTES,\s*method,\s*$/,
+      );
+    // 경로를 다른 길로 읽거나, 서비스를 표 밖에서 부르거나, 표 밖에서 성공 응답을 짓지 않는다
+    expect(body).not.toMatch(/pathname|\bservice\.|\bok\(/);
   });
 });

@@ -482,8 +482,8 @@ describe("숙제 — 교사가 걸고 학생이 오늘 몫을 하고 검사표�
       performanceRate: 50,
       firstTryCorrect: 1,
       dictated: 1,
-      // 합격률의 분모는 받아쓰기가 있는 숙제의 숙제 날(안 한 날도 불합격으로 든다)
-      dictationDays: 2,
+      // 합격률의 분모는 받아쓰기 한 날(원장님 규칙 — 안 한 날 12-09 는 빠진다) · 12-07 날 점수 50 < 70
+      dictationDays: 1,
       passFirstDays: 0,
       passRetryDays: 0,
       passRate: 0,
