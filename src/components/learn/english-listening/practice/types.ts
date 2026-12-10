@@ -70,6 +70,8 @@ export interface PracticeQuestion {
 
 export interface PracticeRunView {
   runId: string;
+  /** 응답을 지은 서버 시각(연습 서버 §0 48) — 판 화면은 마감이 없어 쓰지 않는다 */
+  serverNow: string;
   revision: number;
   setId: string;
   /**
@@ -143,10 +145,10 @@ export interface PracticeExamStep {
 export interface PracticeExamView {
   examId: string;
   /**
-   * 응답을 지은 서버 시각 — 연습 서버에 묻는 중인 칸(검토 S2). 오면 기기 시계와의 차를 재 서버 마감 · 경과를
-   * 서버 시각으로 견준다. 없으면 기기 시계 그대로.
+   * 응답을 지은 서버 시각(연습 서버 §0 48 — 마감을 셈한 시각과 같다 · 409 의 `exam` 에도). 받은 때 기기 시계와의 차를 재
+   * 서버 마감 · 경과를 서버 시각으로 견준다(검토 S2).
    */
-  serverNow?: string;
+  serverNow: string;
   revision: number;
   setId: string;
   /** 이 실전이 연 세트의 판 — 그림 주소에 싣는다(세트 저장소 2차 · 합치면 필수) */
@@ -232,6 +234,24 @@ export interface PracticeRoundRecord {
     string,
     { total: number; done: number; firstTryCorrect: number }
   >;
+  /** 문항 칸(번호 차례 · 연습 서버 feature.md §0 52) — 회차 끝의 아랫줄 · 숙제 회차 끝은 이것으로 */
+  items: PracticeRoundItem[];
+}
+
+/**
+ * 회차 줄의 문항 칸 — `firstTryCorrect` 는 그 문항의 첫 답(아직 없으면 null), 나머지는 그 문항을 마지막으로 끝낸 판(끝낸 판이
+ * 없으면 마지막 판)의 것. `elapsedMs` 는 끝나지 않았으면 null.
+ */
+export interface PracticeRoundItem {
+  itemId: string;
+  number: number;
+  type: string;
+  done: boolean;
+  firstTryCorrect: boolean | null;
+  dictationFirstScore: number | null;
+  dictationFirstPassed: boolean | null;
+  sentencePlays: number;
+  elapsedMs: number | null;
 }
 
 export interface PracticeTodayItem {

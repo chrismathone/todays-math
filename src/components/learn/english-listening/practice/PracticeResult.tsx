@@ -3,7 +3,11 @@
  * 큰 숫자 하나(«한 번에 맞힌 문항» · «맞힌 문항») · 칸 둘 · 유형별 막대.
  */
 import { typeLabel } from "./labels";
-import type { PracticeItemRecord, PracticeRoundRecord } from "./types";
+import type {
+  PracticeItemRecord,
+  PracticeRoundItem,
+  PracticeRoundRecord,
+} from "./types";
 import s from "./practice.module.css";
 
 export function ResultTop({
@@ -148,16 +152,52 @@ export function summarizeRound(
  * 횟수는 서버의 셈 그대로(«한 번에» = 첫 실행의 첫 답 · 답한 시각). 서버 기록에 없는 아랫줄(받아쓰기 미달 문항 · 다시 들은
  * 문항 · 걸린 분)만 이번에 푼 판의 기록으로 — 연습 서버에 문항별 칸을 묻는 중(보고서).
  */
-export function roundSummaryFrom(
-  record: PracticeRoundRecord,
-  entries: readonly RoundEntry[],
+export function roundSummaryOfItems(
+  items: readonly PracticeRoundItem[],
 ): RoundSummary {
-  const local = summarizeRound(entries, record.total);
+  const scores = items
+    .map((i) => i.dictationFirstScore)
+    .filter((x): x is number => x !== null);
+  const byType = new Map<string, { correct: number; total: number }>();
+  for (const i of items) {
+    const tally = byType.get(i.type) ?? { correct: 0, total: 0 };
+    tally.total++;
+    if (i.firstTryCorrect) tally.correct++;
+    byType.set(i.type, tally);
+  }
   return {
-    ...local,
+    firstTry: items.filter((i) => i.firstTryCorrect).length,
+    total: items.length,
+    dictationAverage: scores.length
+      ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length)
+      : null,
+    ...underLine(items),
+    sentencePlays: items.reduce((n, i) => n + i.sentencePlays, 0),
+    byType: [...byType].map(([type, t]) => ({ type, ...t })),
+  };
+}
+
+/** 회차 끝의 아랫줄 — 받아쓰기 미달 · 다시 들은 문항 · 걸린 분(문항 칸 그대로) */
+function underLine(items: readonly PracticeRoundItem[]) {
+  return {
+    belowPass: items.filter((i) => i.dictationFirstPassed === false).length,
+    relistened: items.filter((i) => i.sentencePlays > 0).length,
+    minutes: Math.round(
+      items.reduce((n, i) => n + (i.elapsedMs ?? 0), 0) / 60_000,
+    ),
+  };
+}
+
+/**
+ * 혼자 연습의 회차 끝 — 서버 회차 줄(`GET records?setId=`)의 숫자 그대로(«한 번에»는 첫 실행의 첫 답 · 검토 F8).
+ * 큰 숫자 · 유형별 · 받아쓰기 평균 · 다시 들은 횟수는 줄의 값, 아랫줄은 문항 칸. 화면이 판 응답을 모아 다시 세지 않는다.
+ */
+export function roundSummaryFrom(record: PracticeRoundRecord): RoundSummary {
+  return {
     firstTry: record.firstTryCorrect,
     total: record.total,
     dictationAverage: record.dictationAverage,
+    ...underLine(record.items),
     sentencePlays: record.sentencePlays,
     byType: Object.entries(record.byType).map(([type, tally]) => ({
       type,
@@ -165,6 +205,24 @@ export function roundSummaryFrom(
       total: tally.total,
     })),
   };
+}
+
+/**
+ * 숙제의 회차 끝 — 숙제는 세트의 일부(하루가 회차 여럿에 걸칠 수 있다)라 그 문항의 서버 칸만 모아 같은 셈(§10.8 학생 3).
+ * 칸을 다 찾지 못하면 null(부르는 쪽이 이번 판의 기록으로).
+ */
+export function homeworkSummaryFrom(
+  records: readonly PracticeRoundRecord[],
+  items: readonly { setId: string; itemId: string }[],
+): RoundSummary | null {
+  const found = items.map((want) =>
+    records
+      .find((r) => r.setId === want.setId)
+      ?.items.find((i) => i.itemId === want.itemId),
+  );
+  return found.every((x): x is PracticeRoundItem => !!x)
+    ? roundSummaryOfItems(found)
+    : null;
 }
 
 /** 회차 끝(final-7 의 13) — 밝은 판 · 한 번에 맞힌 문항 · 받아쓰기 평균 · 다시 들은 횟수 · 유형별 */

@@ -207,6 +207,11 @@ const FAKE_ITEMS: {
   choices: string[] | "pictures" | "numbers";
   answer: number;
   stemImage?: boolean;
+  /**
+   * 앞 문항과 한 담화(고2 · 고3 19 · 20 의 꼴) — 소리 · 문장을 앞 문항 것 그대로 쓴다. 실전에서 한 걸음이 되어 걸음 번호와
+   * 문항 번호가 갈린다(실전 음원 주소는 걸음 번호 — 시험이 이 세트로 잰다).
+   */
+  sameTalk?: true;
 }[] = [
   {
     type: "detail",
@@ -247,6 +252,54 @@ const FAKE_ITEMS: {
       "축구 연습하기",
     ],
     answer: 3,
+  },
+  {
+    type: "gist",
+    stem: "대화를 듣고, 두 사람이 하는 말의 주제로 가장 적절한 것을 고르시오.",
+    lines: [
+      [
+        "W",
+        "Jun, are you ready for the science fair tomorrow?",
+        "준, 내일 과학 박람회 준비됐어?",
+      ],
+      [
+        "M",
+        "Almost. I still need to print my poster.",
+        "거의. 아직 포스터를 뽑아야 해.",
+      ],
+      [
+        "W",
+        "The printer in the library is broken today.",
+        "오늘 도서관 프린터가 고장 났어.",
+      ],
+      [
+        "M",
+        "Then I'll ask my teacher to print it after class.",
+        "그럼 수업 끝나고 선생님께 뽑아 달라고 할게.",
+      ],
+    ],
+    choices: [
+      "과학 박람회 준비",
+      "도서관 이용 시간",
+      "새 프린터 구입",
+      "숙제 마감일",
+      "동아리 회원 모집",
+    ],
+    answer: 1,
+  },
+  {
+    type: "detail",
+    stem: "위 대화를 듣고, 남자가 수업이 끝난 뒤에 할 일로 가장 적절한 것을 고르시오.",
+    lines: [],
+    choices: [
+      "포스터 그리기",
+      "도서관 가기",
+      "선생님께 부탁하기",
+      "프린터 고치기",
+      "발표 연습하기",
+    ],
+    answer: 3,
+    sameTalk: true,
   },
   {
     type: "visual",
@@ -293,15 +346,26 @@ const FAKE_ITEMS: {
 
 function fakeSet(): ListeningPracticeSet {
   let at = 0;
+  let talk: {
+    start: number;
+    end: number;
+    sentences: ListeningPracticeSet["items"][number]["sentences"];
+  } | null = null;
   const items = FAKE_ITEMS.map((spec, k) => {
-    const start = at;
-    const sentences = spec.lines.map(([speaker, en, ko], index) => {
-      const s = at;
-      at += TONE_MS;
-      const sentence = { index, speaker, en, ko, startMs: s, endMs: at };
-      at += GAP_MS;
-      return sentence;
-    });
+    // 앞 문항과 한 담화면 그 소리 · 문장 그대로
+    const start = spec.sameTalk && talk ? talk.start : at;
+    const sentences =
+      spec.sameTalk && talk
+        ? talk.sentences
+        : spec.lines.map(([speaker, en, ko], index) => {
+            const s = at;
+            at += TONE_MS;
+            const sentence = { index, speaker, en, ko, startMs: s, endMs: at };
+            at += GAP_MS;
+            return sentence;
+          });
+    const end = spec.sameTalk && talk ? talk.end : at;
+    talk = { start, end, sentences };
     const number = k + 1;
     const choices =
       spec.choices === "pictures"
@@ -337,7 +401,7 @@ function fakeSet(): ListeningPracticeSet {
         : {}),
       choices,
       answer: spec.answer,
-      audio: { assetId: FAKE_ASSET_ID, startMs: start, endMs: at },
+      audio: { assetId: FAKE_ASSET_ID, startMs: start, endMs: end },
       sentences,
     };
   });

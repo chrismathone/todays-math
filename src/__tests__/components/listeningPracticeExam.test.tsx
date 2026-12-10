@@ -455,6 +455,8 @@ describe("실전처럼 — 보내기 실패 · 음원 실패(검토 F4 · F5 · 
     await waitFor(() => expect(nextButton().disabled).toBe(false));
     fireEvent.click(nextButton());
     fireEvent.keyDown(window, { key: "3" });
+    fireEvent.click(radio(/숙제하기/));
+    expect(radio(/숙제하기/).checked).toBe(false);
     expect(await screen.findByText(STEP2)).toBeTruthy();
     expect(net.count("answer")).toBe(1);
     expect(screen.queryByRole("alert")).toBeNull();
@@ -463,20 +465,81 @@ describe("실전처럼 — 보내기 실패 · 음원 실패(검토 F4 · F5 · 
 
 describe("실전처럼 — 서버 시각 · 다시 열기(검토 S2 · S1)", () => {
   it("응답에 서버 시각이 실리면 경과는 서버 시각으로 잰다(기기 시계가 5초 늦어도)", async () => {
+    // 서버 시계가 기기보다 5초 앞선다 — 모든 실전 응답의 serverNow 가 같은 차(운영과 같다)
     const shift = (view: Awaited<ReturnType<PracticeSource["getExam"]>>) => ({
       ...view,
-      serverNow: new Date(Date.parse(view.startedAt) + 5000).toISOString(),
+      serverNow: new Date(Date.parse(view.serverNow) + 5000).toISOString(),
     });
-    await startFlakyExam(undefined, (source) => ({
+    const { audio } = await startFlakyExam(undefined, (source) => ({
       ...source,
       startExam: async (setId) => shift(await source.startExam(setId)),
+      getExam: async (id) => shift(await source.getExam(id)),
+      examEvent: async (...a) => shift(await source.examEvent(...a)),
     }));
+    expect(screen.getByText("경과 0:05")).toBeTruthy();
+    // «재생함» 응답이 온 뒤에도 같은 차
+    await waitFor(() => expect(audio.plays).toHaveLength(1));
     expect(screen.getByText("경과 0:05")).toBeTruthy();
   });
 
-  it("다른 기기에서 열린 실전을 다시 시작하면(서버가 열린 판을 돌려준다) 이미 튼 걸음은 다시 틀지 않는다(M9)", async () => {
+  it("음성 끝을 모르는 화면(다시 연 실전)은 서버 마감을 «서버의 지금»과 견준다 — 서버 시계가 4초 늦어도 10초", async () => {
     const t = testClock();
-    const source = practiceSource(t);
+    const base = practiceSource(t);
+    const back = (iso: string | null) =>
+      iso && new Date(Date.parse(iso) - 4000).toISOString();
+    type Exam = Awaited<ReturnType<PracticeSource["getExam"]>>;
+    const shift = (v: Exam): Exam => ({
+      ...v,
+      serverNow: back(v.serverNow)!,
+      startedAt: back(v.startedAt)!,
+      deadline: back(v.deadline),
+    });
+    const source: PracticeSource = {
+      ...base,
+      startExam: async (id) => shift(await base.startExam(id)),
+      getExam: async (id) => shift(await base.getExam(id)),
+      examEvent: async (...a) => shift(await base.examEvent(...a)),
+    };
+    const first = fakePlayer(t);
+    const view = render(
+      <ListeningPracticeApp
+        source={source}
+        player={first.player}
+        clock={t.clock}
+      />,
+    );
+    const card = async () =>
+      (await screen.findByRole("heading", { name: "실전처럼" })).closest("div")!
+        .parentElement!;
+    fireEvent.click(within(await card()).getByRole("button", { name: "열기" }));
+    const dialog = await screen.findByRole("dialog", { name: "실전처럼" });
+    fireEvent.click(within(dialog).getByRole("radio", { name: /2026 봄/ }));
+    fireEvent.click(within(dialog).getByRole("radio", { name: /실제 기출/ }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "다음" }));
+    fireEvent.click(await screen.findByRole("button", { name: "시작" }));
+    await waitFor(() => expect(first.plays.at(-1)?.settled).toBe(false));
+    await act(async () => first.last().finish());
+    await later(t, 0);
+    view.unmount();
+    const second = fakePlayer(t);
+    render(
+      <ListeningPracticeApp
+        source={source}
+        player={second.player}
+        clock={t.clock}
+      />,
+    );
+    fireEvent.click(
+      await within(await card()).findByRole("button", { name: "이어 하기" }),
+    );
+    await screen.findByText("1. 대화를 듣고, 남자가 주말에 할 일을 고르시오.");
+    expect(nextButton().textContent).toContain("10초");
+  });
+
+  it("다른 기기에서 열린 실전을 다시 시작하면(서버가 열린 판을 돌려준다) 이미 튼 걸음은 다시 틀지 않는다 · «재생함»도 다시 안 보낸다(M9)", async () => {
+    const t = testClock();
+    const net = flaky(practiceSource(t));
+    const source = net.source;
     const first = fakePlayer(t);
     const open = async (player: ReturnType<typeof fakePlayer>) => {
       const view = render(
@@ -509,6 +572,8 @@ describe("실전처럼 — 서버 시각 · 다시 열기(검토 S2 · S1)", () 
     await open(second);
     await later(t, 1000);
     expect(second.plays).toHaveLength(0);
+    // 서버가 둘째 «재생함»을 막아 주더라도 화면이 보내지 않는다(검토 M9 — 서버 덕에 안 보이던 것)
+    expect(net.count("played")).toBe(1);
   });
 });
 

@@ -328,6 +328,8 @@ describe("받아쓰기 — 검토 반영(F3 · F6 · F9 · S8)", () => {
     await waitFor(() => expect(net.count("dictation")).toBe(1));
     await later(clock, 1000);
     expect(await screen.findByText("받아쓰기 끝")).toBeTruthy();
+    // 들어간 것을 봤으니 더 보내지 않는다 — 시간이 더 가도 셋째 전송 · 알림 없음
+    await later(clock, 5000);
     expect(net.count("dictation")).toBe(2);
     expect(screen.queryByRole("alert")).toBeNull();
   });

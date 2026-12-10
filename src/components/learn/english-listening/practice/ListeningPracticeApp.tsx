@@ -20,6 +20,7 @@ import { realClock, type PracticeClock } from "./clock";
 import { ExamEnd, ExamIntro, ExamPicker, ExamRun } from "./PracticeExam";
 import {
   RoundEnd,
+  homeworkSummaryFrom,
   roundSummaryFrom,
   summarizeRound,
   type RoundEntry,
@@ -29,6 +30,7 @@ import { createAudioSegmentPlayer, type SegmentPlayer } from "./segmentPlayer";
 import type {
   PracticeDictationForm,
   PracticeExamView,
+  PracticeRoundRecord,
   PracticeSetSummary,
   PracticeToday,
   PracticeTodayHomework,
@@ -80,8 +82,14 @@ function groupRounds(
   );
 }
 
+/**
+ * 이어 할 번호가 «이어 하기»인가 — 서버는 하나도 안 했으면 첫 번호(1), 한 회독을 다 했으면 null 을 준다(연습 서버 §0 47).
+ * 1번이면 처음부터라 «열기»로 둔다(«0번까지»가 아니게).
+ */
+const resumable = (n: number | null | undefined): n is number =>
+  typeof n === "number" && n > 1;
 const resumeKind = (group: RoundGroup) =>
-  KINDS.find((k) => group.kinds[k]?.progress?.resumeNumber != null) ?? null;
+  KINDS.find((k) => resumable(group.kinds[k]?.progress?.resumeNumber)) ?? null;
 
 /** 숙제 한 몫 — 오늘 몫 또는 받는 기한(7일) 안의 지난 몫 */
 interface HomeworkPortion {
@@ -446,19 +454,26 @@ export function ListeningPracticeApp({
    */
   async function showRoundEnd(spec: SessionSpec, records: RoundEntry[]) {
     const local = summarizeRound(records, spec.items.length);
-    const setId = spec.items[0]?.setId;
-    if (spec.mode !== "self" || !setId) {
+    const setIds = [...new Set(spec.items.map((i) => i.setId))];
+    // 실전 뒤 «틀린 문항 연습하기»는 이번 판의 기록으로(서버의 «한 번에»는 실전의 첫 답이라 늘 0 — 보고서)
+    if (spec.mode === "wrong" || !setIds.length) {
       setRoundEnd({ title: spec.title, summary: local });
       return;
     }
     setRoundEnd({ title: spec.title, summary: null });
-    const record = await source.roundRecord(setId).catch(() => null);
+    const found = await Promise.all(
+      setIds.map((id) => source.roundRecord(id).catch(() => null)),
+    );
+    const known = found.filter((r): r is PracticeRoundRecord => !!r);
+    const summary =
+      spec.mode === "self"
+        ? known[0]
+          ? roundSummaryFrom(known[0])
+          : null
+        : homeworkSummaryFrom(known, spec.items);
     setRoundEnd((now) =>
       now && now.title === spec.title && now.summary === null
-        ? {
-            title: spec.title,
-            summary: record ? roundSummaryFrom(record, records) : local,
-          }
+        ? { title: spec.title, summary: summary ?? local }
         : now,
     );
   }
@@ -647,7 +662,10 @@ export function ListeningPracticeApp({
                       <span className={s.pans}>
                         {KINDS.map((kind) => {
                           const progress = group.kinds[kind]?.progress;
-                          if (kind === going && progress?.resumeNumber != null)
+                          if (
+                            kind === going &&
+                            resumable(progress?.resumeNumber)
+                          )
                             return (
                               <span key={kind} className={s.cont}>
                                 {KIND_SHORT[kind]}

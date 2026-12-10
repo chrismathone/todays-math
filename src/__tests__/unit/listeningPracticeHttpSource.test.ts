@@ -71,7 +71,8 @@ describe("운영 원천", () => {
                     dictationAverage: 82,
                     sentencePlays: 9,
                     byType: {},
-                    // 연습 서버가 싣는 중인 칸(검토 F7) — 오면 «이어 하기 · N번까지»
+                    items: [],
+                    // 이어 할 번호(검토 F7 · 연습 서버 §0 47) — «이어 하기 · 7번까지»
                     resumeNumber: 8,
                   },
                 ],
@@ -107,7 +108,7 @@ describe("운영 원천", () => {
     expect(await createHttpPracticeSource().sets()).toEqual([]);
   });
 
-  it("회차의 문항 차례 — GET sets/{id} 의 items · 이어 할 번호(오면 · 검토 F7) · 길이 없으면(404) null", async () => {
+  it("회차의 문항 차례 — GET sets/{id} 의 items · 이어 할 번호(검토 F7 · 연습 서버 §0 47) · 길이 없으면(404) null", async () => {
     const OTHER = "7a1d0f3c-2b4e-4c5d-8e6f-0a1b2c3d4e03";
     stub((call) =>
       call.url === `${BASE}/sets/${SET}`
@@ -115,6 +116,9 @@ describe("운영 원천", () => {
             body: {
               setId: SET,
               items: [{ itemId: "a", number: 1, type: "detail" }],
+              steps: [{ itemIds: ["a"] }],
+              // 한 회독을 다 했다
+              resumeNumber: null,
             },
           }
         : call.url === `${BASE}/sets/${OTHER}`
@@ -122,6 +126,7 @@ describe("운영 원천", () => {
               body: {
                 setId: OTHER,
                 items: [{ itemId: "b", number: 1, type: "detail" }],
+                steps: [{ itemIds: ["b"] }],
                 resumeNumber: 6,
               },
             }
@@ -141,7 +146,20 @@ describe("운영 원천", () => {
     ).toBeNull();
   });
 
-  it("회차 기록 하나 — GET records?setId= 의 회차 줄 · 없으면(404 · 줄 없음) null(검토 F8)", async () => {
+  it("회차 기록 하나 — GET records?setId= 의 회차 줄 · 문항 칸 그대로 · 없으면(404 · 줄 없음) null(검토 F8)", async () => {
+    const items = [
+      {
+        itemId: "a",
+        number: 1,
+        type: "detail",
+        done: true,
+        firstTryCorrect: false,
+        dictationFirstScore: 64,
+        dictationFirstPassed: false,
+        sentencePlays: 3,
+        elapsedMs: 95_000,
+      },
+    ];
     const calls = stub((call) =>
       call.url === `${BASE}/records?setId=${SET}`
         ? {
@@ -158,6 +176,8 @@ describe("운영 원천", () => {
                   firstTryCorrect: 14,
                   dictationAverage: 81,
                   sentencePlays: 9,
+                  resumeNumber: null,
+                  items,
                   byType: {
                     detail: { total: 5, done: 5, firstTryCorrect: 4 },
                   },
@@ -176,6 +196,7 @@ describe("운영 원천", () => {
       dictationAverage: 81,
       sentencePlays: 9,
       byType: { detail: { total: 5, done: 5, firstTryCorrect: 4 } },
+      items,
     });
     expect(calls[0]!.url).toBe(`${BASE}/records?setId=${SET}`);
     expect(

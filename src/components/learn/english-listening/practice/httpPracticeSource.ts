@@ -24,9 +24,6 @@ import type {
 } from "./types";
 
 /** 이어 할 번호 — 서버가 싣기 전에는 없는 칸(검토 F7) */
-type WithResume = { resumeNumber?: number | null };
-const resumeOf = (value: WithResume | null | undefined) =>
-  typeof value?.resumeNumber === "number" ? value.resumeNumber : null;
 
 /** 거절의 본문 `{ error: { code, message }, exam?, remainingMs? }` */
 function rejection(status: number, data: unknown): PracticeSourceError {
@@ -78,9 +75,7 @@ export function createHttpPracticeSource(): PracticeSource {
     async sets() {
       const [sets, records] = await Promise.all([
         call<Omit<PracticeSetSummary, "progress">[]>("sets"),
-        optional<{
-          rounds: (PracticeStudentRecords["rounds"][number] & WithResume)[];
-        }>("records").catch(() => null),
+        optional<PracticeStudentRecords>("records").catch(() => null),
       ]);
       const bySet = new Map(
         (records?.rounds ?? []).map((round) => [round.setId, round]),
@@ -94,19 +89,17 @@ export function createHttpPracticeSource(): PracticeSource {
                 firstTry: round.firstTryCorrect,
                 done: round.done,
                 dictationAverage: round.dictationAverage,
-                resumeNumber: resumeOf(round),
+                resumeNumber: round.resumeNumber,
               }
             : null,
         };
       });
     },
     async setItems(setId) {
-      const set = await optional<Partial<PracticeSetOutline> & WithResume>(
+      const set = await optional<PracticeSetOutline>(
         `sets/${encodeURIComponent(setId)}`,
       );
-      return Array.isArray(set?.items)
-        ? { items: set.items, resumeNumber: resumeOf(set) }
-        : null;
+      return set ? { items: set.items, resumeNumber: set.resumeNumber } : null;
     },
     async roundRecord(setId) {
       const records = await optional<PracticeStudentRecords>(
@@ -122,6 +115,7 @@ export function createHttpPracticeSource(): PracticeSource {
         dictationAverage: round.dictationAverage,
         sentencePlays: round.sentencePlays,
         byType: round.byType,
+        items: round.items,
       };
       return record;
     },

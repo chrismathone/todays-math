@@ -50,6 +50,7 @@ import {
 import {
   examAttempts,
   firstAnswers,
+  resumeNumber,
   roundReport,
   type AnswerAttempt,
 } from "./practice/report";
@@ -140,7 +141,11 @@ export function createLocalPracticeSource(input: {
     return run;
   }
   const view = async (run: RunRow): Promise<PracticeRunView> =>
-    projectRun(run, (await setItem(run.set_id, run.item_id)).item);
+    projectRun(
+      run,
+      (await setItem(run.set_id, run.item_id)).item,
+      now().toISOString(),
+    );
   async function examView(row: ExamRow): Promise<PracticeExamView> {
     const set = await catalog.get(row.set_id);
     if (!set)
@@ -149,7 +154,7 @@ export function createLocalPracticeSource(input: {
         "NOT_FOUND",
         "듣기평가 연습을 찾을 수 없습니다.",
       );
-    return projectExam(row, set);
+    return projectExam(row, set, now().toISOString());
   }
   function persistExam(row: ExamRow, state: ExamState): ExamRow {
     if (state === row.state) return row;
@@ -208,22 +213,19 @@ export function createLocalPracticeSource(input: {
     );
     return { report, runs: mine };
   }
-  /** 이어 할 번호 — 혼자 연습에서 끝낸 문항이 있고 남은 문항이 있으면 남은 것 가운데 첫 번호 */
+  /** 이어 할 번호 — 서버와 같은 함수(`resumeNumber` — 혼자 연습 판의 회독 · 숙제 판은 세지 않는다 · 연습 서버 §0 47) */
   function resumeOf(
     set: { items: readonly { itemId: string; number: number }[] },
     mine: readonly RunRow[],
   ): number | null {
-    const finished = new Set(
-      mine
-        .filter((r) => r.homework_id === null && r.state.phase === "done")
-        .map((r) => r.item_id),
+    return resumeNumber(
+      set.items,
+      mine.map((r) => ({
+        itemId: r.item_id,
+        done: itemRecord(r.state).done,
+        homework: r.homework_id !== null,
+      })),
     );
-    if (!finished.size) return null;
-    const left = set.items
-      .filter((i) => !finished.has(i.itemId))
-      .map((i) => i.number)
-      .sort((a, b) => a - b);
-    return left[0] ?? null;
   }
   function progressOf(set: {
     setId: string;
@@ -295,6 +297,18 @@ export function createLocalPracticeSource(input: {
           0,
         ),
         byType: round.report.byType,
+        // 문항 칸 — 서버 `studentRecords` 와 같은 꼴(연습 서버 §0 52)
+        items: round.report.items.map((i) => ({
+          itemId: i.itemId,
+          number: i.number,
+          type: i.type,
+          done: i.record?.done === true,
+          firstTryCorrect: i.firstTry,
+          dictationFirstScore: i.record?.dictationFirstScore ?? null,
+          dictationFirstPassed: i.record?.dictationFirstPassed ?? null,
+          sentencePlays: i.record?.sentencePlays ?? 0,
+          elapsedMs: i.record?.elapsedMs ?? null,
+        })),
       };
       return record;
     },

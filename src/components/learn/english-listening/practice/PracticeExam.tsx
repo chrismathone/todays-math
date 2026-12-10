@@ -518,7 +518,6 @@ export function ExamRun({
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (!/^[1-5]$/.test(event.key) || event.repeat) return;
-      if (leaving.current === index) return;
       if (
         event.target instanceof Element &&
         event.target.closest("input[type=text], textarea")
