@@ -44,7 +44,11 @@ import type {
 import type { TextbookConcept } from "@/contracts/textbookConcept.contract";
 import { textbookSemanticSchema } from "@/contracts/textbookSemantic.contract";
 import { TextbookStudioView } from "@/components/textbook/TextbookStudioView";
-import { installDialogPolyfill } from "@/__tests__/helpers/textbookContentPicker";
+import {
+  installDialogPolyfill,
+  openAdvanced,
+  openTextbookTool,
+} from "@/__tests__/helpers/textbookContentPicker";
 
 const book: BookSummary = {
   bookId: "book-1",
@@ -403,6 +407,7 @@ describe("B02 — 문항 가져오기 · 개념 저장이 도는 사이", () => 
         ]),
       }),
     );
+    await openTextbookTool("문항");
     fireEvent.click(screen.getByRole("button", { name: "문제에서 가져오기" }));
     fireEvent.click(
       await screen.findByRole("checkbox", { name: "E51402-K7M2" }),
@@ -482,6 +487,7 @@ describe("B02 — 문항 가져오기 · 개념 저장이 도는 사이", () => 
         saveSection: saveSection as unknown as TextbookStudioApi["saveSection"],
       }),
     );
+    openAdvanced(await openTextbookTool("개념 원고"));
     fireEvent.change(screen.getByRole("textbox", { name: "개념 키" }), {
       target: { value: "common-denominator" },
     });
@@ -489,10 +495,12 @@ describe("B02 — 문항 가져오기 · 개념 저장이 도는 사이", () => 
       target: { value: "통분" },
     });
     fireEvent.click(screen.getByRole("button", { name: "개념 원고 만들기" }));
+    await openTextbookTool("개념 원고");
     fireEvent.click(screen.getByRole("button", { name: "개념 저장" }));
     await waitFor(() => expect(saveConcept).toHaveBeenCalledOnce());
 
     expect(line()).toBeDisabled();
+    await openTextbookTool("개념 원고");
     fireEvent.click(screen.getByRole("button", { name: "개념 저장" }));
     expect(saveConcept).toHaveBeenCalledOnce();
 
@@ -756,6 +764,7 @@ describe("B06 — 단원 · 반을 바꾸는 사이의 선택", () => {
         listUnitProblems,
       }),
     );
+    await openTextbookTool("문항");
     fireEvent.click(screen.getByRole("button", { name: "문제에서 가져오기" }));
     fireEvent.click(await screen.findByRole("checkbox", { name: "문제 A" }));
     fireEvent.change(screen.getByRole("combobox", { name: "단원" }), {
@@ -799,6 +808,7 @@ describe("B06 — 단원 · 반을 바꾸는 사이의 선택", () => {
         listOwnedTests,
       }),
     );
+    await openTextbookTool("문항");
     fireEvent.click(
       screen.getByRole("button", { name: "시험지에서 가져오기" }),
     );
@@ -944,6 +954,7 @@ describe("늦은 응답 — 그사이 다른 판본이 열렸을 때", () => {
       ]),
     });
     const view = await openStudio(client);
+    await openTextbookTool("문항");
     fireEvent.click(screen.getByRole("button", { name: "문제에서 가져오기" }));
     fireEvent.click(
       await screen.findByRole("checkbox", { name: "E51402-K7M2" }),
@@ -1022,6 +1033,7 @@ describe("늦은 응답 — 그사이 다른 판본이 열렸을 때", () => {
       saveConcept: saveConcept as unknown as TextbookStudioApi["saveConcept"],
     });
     const view = await openStudio(client);
+    await openTextbookTool("개념 원고");
     expect(screen.getByRole("group", { name: "개념 원고" })).toBeVisible();
     // 고친 것이 없어도 저장은 누를 수 있다 — 이때는 «미저장» 이 아니라서 주소 동기화가 판본을 바꿀 수 있다
     fireEvent.click(screen.getByRole("button", { name: "개념 저장" }));
@@ -1037,6 +1049,13 @@ describe("늦은 응답 — 그사이 다른 판본이 열렸을 때", () => {
     });
     await waitFor(() => expect(line()).toBeEnabled());
     expect(line()).toHaveValue("다른 판본 문장");
+    // 다른 판본의 구획에는 개념 원고가 없다 — 늦은 저장 응답이 그 자리를 덮지 않는다(줄 · 창 둘 다)
+    expect(
+      screen
+        .getByRole("button", { name: "개념 원고 열기" })
+        .closest("[data-tool]"),
+    ).toHaveTextContent(/개념 원고\s*없음/);
+    await openTextbookTool("개념 원고");
     expect(
       screen.queryByRole("group", { name: "개념 원고" }),
     ).not.toBeInTheDocument();
@@ -1096,7 +1115,9 @@ describe("늦은 응답 — 그사이 다른 판본이 열렸을 때", () => {
       readConcept: readConcept as unknown as TextbookStudioApi["readConcept"],
     });
     const view = await openStudio(client);
+    await openTextbookTool("개념 원고");
     await screen.findByRole("combobox", { name: "저장된 개념" });
+    await openTextbookTool("개념 원고");
     fireEvent.click(screen.getByRole("button", { name: "이 구획에 연결" }));
     await waitFor(() => expect(readConcept).toHaveBeenCalledOnce());
     await switchEdition(view, client);
@@ -1277,6 +1298,7 @@ describe("늦은 응답 — 그사이 다른 판본이 열렸을 때", () => {
         recaptureItem as unknown as TextbookStudioApi["recaptureItem"],
     });
     const view = await openStudio(client);
+    await openTextbookTool("문항");
     fireEvent.click(screen.getByRole("button", { name: "다시 고정" }));
     await waitFor(() => expect(recaptureItem).toHaveBeenCalledOnce());
     await switchEdition(view, client);
@@ -1339,6 +1361,7 @@ describe("늦은 응답 — 그사이 다른 판본이 열렸을 때", () => {
     await waitFor(() => expect(line()).toBeEnabled());
 
     // 이 판본의 다음 요청은 이 판본의 revision 으로 나간다 — 앞 판본의 저장이 남긴 값이 아니다
+    await openTextbookTool("문항");
     fireEvent.click(screen.getByRole("button", { name: "문제에서 가져오기" }));
     fireEvent.click(
       await screen.findByRole("checkbox", { name: "E51402-K7M2" }),
@@ -1454,6 +1477,7 @@ describe("B01 · B02 보완 — 저장 후 이동 · 가져오기가 남기는 �
         ]),
       }),
     );
+    openAdvanced(await openTextbookTool("개념 원고"));
     fireEvent.change(screen.getByRole("textbox", { name: "개념 키" }), {
       target: { value: "common-denominator" },
     });
@@ -1461,10 +1485,13 @@ describe("B01 · B02 보완 — 저장 후 이동 · 가져오기가 남기는 �
       target: { value: "통분" },
     });
     fireEvent.click(screen.getByRole("button", { name: "개념 원고 만들기" }));
+    await openTextbookTool("개념 원고");
     fireEvent.click(screen.getByRole("button", { name: "개념 저장" }));
     expect(await screen.findByText("개념을 저장했습니다.")).toBeVisible();
+    await openTextbookTool("개념 원고");
     expect(screen.getByRole("group", { name: "개념 원고" })).toBeVisible();
 
+    await openTextbookTool("문항");
     fireEvent.click(screen.getByRole("button", { name: "문제에서 가져오기" }));
     fireEvent.click(
       await screen.findByRole("checkbox", { name: "E51402-K7M2" }),
@@ -1472,6 +1499,7 @@ describe("B01 · B02 보완 — 저장 후 이동 · 가져오기가 남기는 �
     fireEvent.click(screen.getByRole("button", { name: "문항 가져오기" }));
     expect(await screen.findByText("문항 블록")).toBeVisible();
     // 서버에서 다시 읽은 구획에는 개념 원고가 없다 — 그것으로 편집 중이던 개념을 지우지 않는다
+    await openTextbookTool("개념 원고");
     expect(screen.getByRole("group", { name: "개념 원고" })).toBeVisible();
     expect(closing()).toBe(false);
   });
@@ -1513,6 +1541,7 @@ describe("B01 · B02 보완 — 저장 후 이동 · 가져오기가 남기는 �
         ]),
       }),
     );
+    await openTextbookTool("문항");
     fireEvent.click(screen.getByRole("button", { name: "문제에서 가져오기" }));
     fireEvent.click(
       await screen.findByRole("checkbox", { name: "E51402-K7M2" }),
@@ -1553,6 +1582,7 @@ describe("B02 인접 — 문항 하나의 작업 · 삭제 · 검색이 도는 �
           recaptureItem as unknown as TextbookStudioApi["recaptureItem"],
       }),
     );
+    await openTextbookTool("문항");
     fireEvent.click(screen.getByRole("button", { name: "다시 고정" }));
     await waitFor(() => expect(recaptureItem).toHaveBeenCalledOnce());
     expect(line()).toBeDisabled();
@@ -1594,6 +1624,7 @@ describe("B02 인접 — 문항 하나의 작업 · 삭제 · 검색이 도는 �
           recaptureItem as unknown as TextbookStudioApi["recaptureItem"],
       }),
     );
+    await openTextbookTool("문항");
     fireEvent.click(screen.getByRole("button", { name: "등록" }));
     const submit = await screen.findByRole("button", {
       name: "검수 대기로 등록",
@@ -1603,6 +1634,7 @@ describe("B02 인접 — 문항 하나의 작업 · 삭제 · 검색이 도는 �
     expect(await screen.findByText("등록하지 못했습니다.")).toBeVisible();
     expect(line()).toBeEnabled();
 
+    await openTextbookTool("문항");
     fireEvent.click(screen.getByRole("button", { name: "다시 고정" }));
     await waitFor(() => expect(recaptureItem).toHaveBeenCalledOnce());
     expect(await screen.findByText(/다시 고정한 문항/)).toBeVisible();
@@ -1650,12 +1682,15 @@ describe("B02 인접 — 문항 하나의 작업 · 삭제 · 검색이 도는 �
           searchCatalog as unknown as TextbookStudioApi["searchCatalog"],
       }),
     );
+    await openTextbookTool("개념 백지");
     fireEvent.change(screen.getByRole("textbox", { name: "은행 검색" }), {
       target: { value: "통분" },
     });
     fireEvent.click(screen.getByRole("button", { name: "검색" }));
     await waitFor(() => expect(searchCatalog).toHaveBeenCalledOnce());
     expect(line()).toBeDisabled();
+    // 찾는 동안 다른 도구 창을 열어도 그 안의 시작 단추는 잠겨 있다
+    await openTextbookTool("문항");
     expect(
       screen.getByRole("button", { name: "문항 가져오기" }),
     ).toBeDisabled();
@@ -1756,11 +1791,14 @@ describe("B06 보완 — 목록을 읽지 못했을 때", () => {
         listUnits: vi.fn(async () => []),
       }),
     );
+    await openTextbookTool("문항");
     fireEvent.click(
       screen.getByRole("button", { name: "시험지에서 가져오기" }),
     );
     await screen.findByRole("option", { name: "A반 시험지" });
+    await openTextbookTool("문항");
     fireEvent.click(screen.getByRole("button", { name: "문제에서 가져오기" }));
+    await openTextbookTool("문항");
     fireEvent.click(
       screen.getByRole("button", { name: "시험지에서 가져오기" }),
     );
@@ -1792,6 +1830,7 @@ describe("B06 보완 — 목록을 읽지 못했을 때", () => {
         }),
       }),
     );
+    await openTextbookTool("문항");
     fireEvent.click(screen.getByRole("button", { name: "문제에서 가져오기" }));
     expect(
       await screen.findByText("문제 목록을 읽지 못했습니다."),

@@ -567,6 +567,12 @@ button.barButton {
   font-size: 14px;
   font-weight: 600;
 }
+/* 막힘 · 실패 — 주의 색(.lock 의 «되돌릴 수 없음»과 같은 토큰) */
+.notice[data-kind="warn"] {
+  border-color: #f0d9a8;
+  background: var(--learn-warning-bg);
+  color: var(--learn-warning);
+}
 .frameStage {
   padding-bottom: 72px;
 }

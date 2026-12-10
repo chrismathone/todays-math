@@ -40,7 +40,11 @@ import {
   TextbookStudioView,
   leavingHref,
 } from "@/components/textbook/TextbookStudioView";
-import { installDialogPolyfill } from "@/__tests__/helpers/textbookContentPicker";
+import {
+  installDialogPolyfill,
+  openAdvanced,
+  openTextbookTool,
+} from "@/__tests__/helpers/textbookContentPicker";
 import { scrollToTextbookSection } from "@/__tests__/helpers/textbookPreview";
 import { requestTextbookNavigation } from "@/lib/textbook/navigation";
 
@@ -842,6 +846,7 @@ describe("T05 — 개념 저장과 구획 연결", () => {
   });
 
   async function createConcept() {
+    openAdvanced(await openTextbookTool("개념 원고"));
     fireEvent.change(screen.getByRole("textbox", { name: "개념 키" }), {
       target: { value: "common-denominator" },
     });
@@ -849,6 +854,7 @@ describe("T05 — 개념 저장과 구획 연결", () => {
       target: { value: "통분" },
     });
     fireEvent.click(screen.getByRole("button", { name: "개념 원고 만들기" }));
+    await openTextbookTool("개념 원고");
     fireEvent.click(screen.getByRole("button", { name: "개념 저장" }));
   }
 
@@ -890,6 +896,7 @@ describe("T05 — 개념 저장과 구획 연결", () => {
     expect(screen.getByRole("textbox", { name: "대사" })).toHaveValue(
       "고친 문장",
     );
+    await openTextbookTool("개념 원고");
     expect(screen.getByRole("group", { name: "개념 원고" })).toBeVisible();
 
     fireEvent.click(
@@ -970,12 +977,14 @@ describe("T05 — 개념 저장과 구획 연결", () => {
         readConcept,
       }),
     );
+    await openTextbookTool("개념 원고");
     const choice = await screen.findByRole("combobox", { name: "저장된 개념" });
     expect(
       within(choice).getByRole("option", { name: "통분 · orphan" }),
     ).toBeInTheDocument();
     // 이미 어느 구획에 놓인 개념은 고르기에 없다
     expect(within(choice).queryByRole("option", { name: /placed/ })).toBeNull();
+    await openTextbookTool("개념 원고");
     fireEvent.click(screen.getByRole("button", { name: "이 구획에 연결" }));
     expect(
       await screen.findByText("구획에 개념을 연결했습니다."),
@@ -993,6 +1002,7 @@ describe("T05 — 개념 저장과 구획 연결", () => {
     );
     expect(readConcept).toHaveBeenCalledWith("edition-1", "orphan");
     expect(saveConcept).not.toHaveBeenCalled();
+    await openTextbookTool("개념 원고");
     expect(screen.getByRole("group", { name: "개념 원고" })).toBeVisible();
   });
 });

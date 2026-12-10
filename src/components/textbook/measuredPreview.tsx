@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
   PaperStrip,
@@ -50,6 +50,7 @@ export function SectionMeasure({
   resources,
   label,
   provisionalNotice,
+  onPageCount,
 }: {
   model: TextbookRenderModel;
   recallMeasurementModel?: TextbookRenderModel;
@@ -58,8 +59,24 @@ export function SectionMeasure({
   /** 쪽 아래에 적는 구획 이름(구별 이름). */
   label: string;
   provisionalNotice: string | null;
+  /** 쪽 수를 잰 뒤 알린다 — 판 머리 «이 구획만 · N쪽» */
+  onPageCount?: (count: number) => void;
 }) {
   const [state, setState] = useState<MeasureState>({ status: "pending" });
+  const pageCount =
+    state.status === "ready"
+      ? state.pages.length
+      : state.status === "empty"
+        ? 0
+        : null;
+  // 알리는 함수는 그릴 때마다 새로 온다 — 쪽 수가 바뀔 때만 알린다
+  const reportPages = useRef(onPageCount);
+  useEffect(() => {
+    reportPages.current = onPageCount;
+  });
+  useEffect(() => {
+    if (pageCount !== null) reportPages.current?.(pageCount);
+  }, [pageCount]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -115,14 +132,10 @@ export function SectionMeasure({
                 />
               </div>
             ),
+            // 쪽 아래는 «1 / 2» — 구획 이름은 «고치는 구획» 줄에 있다(Hi-fi H1-3)
             caption: (
               <>
-                <strong>{label}</strong>
-                {ready.pages.length > 1 ? (
-                  <span>
-                    {index + 1}/{ready.pages.length}
-                  </span>
-                ) : null}
+                <strong>{index + 1}</strong> / {ready.pages.length}
               </>
             ),
             enlargeLabel: `${label} ${index + 1}쪽 확대`,

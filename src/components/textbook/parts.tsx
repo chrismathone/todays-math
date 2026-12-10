@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { PickerDialog } from "@/components/picker-dialog/PickerDialog";
 import { DIFFICULTY_LADDER } from "@/contracts/difficulty";
 import type { TextbookConcept } from "@/contracts/textbookConcept.contract";
 import type { ProblemType } from "@/contracts/problem.contract";
@@ -92,6 +93,8 @@ export function SectionEditor({
   onRetryConceptLink,
   onSearchCatalog,
   lectureLink,
+  lectureSummary,
+  observation,
   dirty = false,
 }: {
   draft: SectionDetail;
@@ -151,6 +154,10 @@ export function SectionEditor({
   onRetryConceptLink?: () => void;
   onSearchCatalog: (query: string) => void;
   lectureLink?: ReactNode;
+  /** «개념 준비 강의» 줄의 지금 상태(«연결 1개» · «없음» …) — 개념 원고가 있을 때만 쓴다 */
+  lectureSummary?: string;
+  /** 발행한 교재의 «종이 활동 기록» 창 — 없으면 그 줄을 두지 않는다 */
+  observation?: ReactNode;
   /** 저장하지 않은 수정이 있다 — 원고 머리의 상태 글(«저장 전 · 저장됨»). */
   dirty?: boolean;
 }) {
@@ -223,33 +230,46 @@ export function SectionEditor({
         </button>
       </div>
       <fieldset className={styles.stack} disabled={locked || frozen}>
-        <label className={styles.field}>
-          <span>구획 제목</span>
-          <input
-            value={draft.title}
-            onChange={(event) =>
-              onChange({ ...draft, title: event.target.value })
-            }
-          />
-        </label>
-        <label className={styles.field}>
-          <span>시작 면</span>
-          <select
-            value={draft.parity}
-            onChange={(event) => {
-              const parity =
-                event.target.value === "even-left" ||
-                event.target.value === "continue"
-                  ? event.target.value
-                  : "unconfirmed";
-              onChange({ ...draft, parity });
-            }}
-          >
-            <option value="unconfirmed">시작 면 미정</option>
-            <option value="continue">이어짐</option>
-            <option value="even-left">짝수 왼쪽</option>
-          </select>
-        </label>
+        {/* 구획 제목 · 시작 면은 한 줄(Hi-fi H1-3) */}
+        <div className={styles.fieldPair}>
+          <label className={styles.field}>
+            <span>
+              구획 제목
+              {/* 이름은 «구획 제목» — 덧붙인 설명은 설명(aria-describedby)으로 읽힌다 */}
+              <span className={styles.labelHint} aria-hidden="true">
+                {" — "}
+                <span id={`section-title-hint-${draft.sectionId}`}>
+                  지면 머리에 찍힙니다
+                </span>
+              </span>
+            </span>
+            <input
+              value={draft.title}
+              aria-describedby={`section-title-hint-${draft.sectionId}`}
+              onChange={(event) =>
+                onChange({ ...draft, title: event.target.value })
+              }
+            />
+          </label>
+          <label className={styles.field}>
+            <span>시작 면</span>
+            <select
+              value={draft.parity}
+              onChange={(event) => {
+                const parity =
+                  event.target.value === "even-left" ||
+                  event.target.value === "continue"
+                    ? event.target.value
+                    : "unconfirmed";
+                onChange({ ...draft, parity });
+              }}
+            >
+              <option value="unconfirmed">시작 면 미정</option>
+              <option value="continue">앞 구획에 이어서</option>
+              <option value="even-left">짝수 쪽(왼쪽)에서</option>
+            </select>
+          </label>
+        </div>
         {draft.blocks.map((block) => {
           const replace = (next: SectionDetail["blocks"][number]) =>
             onChange({
@@ -423,16 +443,46 @@ export function SectionEditor({
             );
           }
           if (block.kind === "concept") {
+            // 개념 칸 — 개념 키는 손으로 칠 일이 드문 내부 값이라 «고급» 안에 둔다(검토 2026-12-10)
+            const advancedId = `concept-block-${block.id}`;
+            const advanced = openStructure.has(advancedId);
             return (
-              <label key={block.id} className={styles.field}>
-                <span>개념 키</span>
-                <input
-                  value={block.conceptKey}
-                  onChange={(event) =>
-                    replace({ ...block, conceptKey: event.target.value })
-                  }
-                />
-              </label>
+              <div key={block.id} className={styles.block}>
+                <div className={styles.blockHead}>
+                  <span>개념 칸</span>
+                  <span className={styles.muted}>
+                    개념 원고가 이 자리에 들어갑니다.
+                  </span>
+                  <button
+                    type="button"
+                    className={`${styles.quiet} ${styles.end}`}
+                    aria-expanded={advanced}
+                    aria-controls={advancedId}
+                    onClick={() =>
+                      setOpenState((current) => {
+                        const next = new Set(
+                          current.scope === structureScope ? current.ids : [],
+                        );
+                        if (!next.delete(advancedId)) next.add(advancedId);
+                        return { scope: structureScope, ids: next };
+                      })
+                    }
+                  >
+                    고급
+                  </button>
+                </div>
+                {advanced ? (
+                  <label id={advancedId} className={styles.field}>
+                    <span>개념 키</span>
+                    <input
+                      value={block.conceptKey}
+                      onChange={(event) =>
+                        replace({ ...block, conceptKey: event.target.value })
+                      }
+                    />
+                  </label>
+                ) : null}
+              </div>
             );
           }
           if (block.kind === "image") {
@@ -500,7 +550,9 @@ export function SectionEditor({
                 </label>
                 <button
                   type="button"
-                  className={styles.quiet}
+                  // H1 의 «⋯» — 이름은 «자리 · 표정»
+                  className={`${styles.quiet} ${styles.dots}`}
+                  aria-label="자리 · 표정"
                   aria-expanded={settingsOpen}
                   aria-controls={settingsId}
                   onClick={() =>
@@ -513,7 +565,7 @@ export function SectionEditor({
                     })
                   }
                 >
-                  자리 · 표정
+                  <span aria-hidden="true">⋯</span>
                 </button>
                 {settingsOpen ? (
                   <div id={settingsId} className={styles.turnSettings}>
@@ -717,15 +769,6 @@ export function SectionEditor({
             </p>
           </>
         ) : null}
-        <PickEditor
-          picks={draft.picks}
-          existing={existingBlankItems}
-          confirmEntryIds={confirmEntryIds}
-          onConfirmEntries={onConfirmEntries}
-          conceptChanged={conceptChanged}
-          onChange={(picks) => onChange({ ...draft, picks })}
-          onSearch={onSearchCatalog}
-        />
         {orderMessage ? (
           <p className={styles.alert} role="alert">
             {orderMessage}
@@ -736,45 +779,121 @@ export function SectionEditor({
             {structureIssue}
           </p>
         ) : null}
-        <ConceptFields
-          draft={draft}
-          onChange={onChange}
-          onCreate={onCreateConcept}
-          onSave={onSaveConcept}
-          unattached={unattachedConcepts}
-          onAttach={onAttachConcept}
-          linkFailure={conceptLinkFailure}
-          onRetryLink={onRetryConceptLink}
-          saving={saving}
-        />
       </fieldset>
-      {draft.concept ? (
-        <TextbookConceptLinkEditor
-          key={`${editionId}:${draft.concept.conceptKey}`}
-          links={conceptLinks}
-          confirmLinkIds={confirmLinkIds}
-          disabled={locked || frozen}
-          onChange={onConceptLinks}
-        />
-      ) : null}
-      {lectureLink}
-      <fieldset className={styles.stack} disabled={locked || frozen}>
-        <ItemCapture
-          items={draft.items}
-          diffSummary={diffSummary}
-          onCapture={onCapture}
-          onDiff={onDiff}
-          onRecapture={onRecapture}
-          onLoadLinks={onLoadLinks}
-          onLink={onLink}
-          onRegister={onRegister}
-          onLoadUnits={onLoadUnits}
-          onLoadProblems={onLoadProblems}
-          onLoadClasses={onLoadClasses}
-          onLoadStudents={onLoadStudents}
-          onLoadTests={onLoadTests}
-        />
-        {conflictMessage ? (
+      {/*
+       * 원고 열의 도구 — 도구마다 한 줄(이름 · 지금 상태 · 단추 하나), 누르면 공용 고르기 창 안에서 지금의 기능을
+       * 그대로 한다(검토 2026-12-10 · Wire 공통 «개념 백지 · 문항은 한 줄 + 고르기 창»). 구획을 옮기면 창은 닫힌다.
+       * 발행 잠금 · 처리 중에도 창은 열어 볼 수 있다 — 창 안의 입력만 잠긴다.
+       */}
+      <div className={styles.tools} key={structureScope}>
+        <ToolRow
+          name="개념 백지"
+          title="개념 백지 고르기"
+          state={countLabel(
+            draft.picks.length +
+              existingBlankItems.filter(
+                (entry) =>
+                  !draft.picks.some(
+                    (pick) =>
+                      pick.entryId === entry.entryId &&
+                      pick.entryKind === entry.entryKind,
+                  ),
+              ).length,
+            "항목",
+          )}
+        >
+          <ToolLock disabled={locked || frozen}>
+            <PickEditor
+              picks={draft.picks}
+              existing={existingBlankItems}
+              confirmEntryIds={confirmEntryIds}
+              onConfirmEntries={onConfirmEntries}
+              conceptChanged={conceptChanged}
+              onChange={(picks) => onChange({ ...draft, picks })}
+              onSearch={onSearchCatalog}
+            />
+          </ToolLock>
+        </ToolRow>
+        <ToolRow
+          name="개념 원고"
+          state={
+            draft.concept
+              ? draft.concept.title || draft.concept.conceptKey
+              : "없음"
+          }
+          flag={conceptLinkFailure ? "구획 연결 실패" : null}
+        >
+          <ToolLock disabled={locked || frozen}>
+            <ConceptFields
+              draft={draft}
+              onChange={onChange}
+              onCreate={onCreateConcept}
+              onSave={onSaveConcept}
+              unattached={unattachedConcepts}
+              onAttach={onAttachConcept}
+              linkFailure={conceptLinkFailure}
+              onRetryLink={onRetryConceptLink}
+              saving={saving}
+            />
+          </ToolLock>
+          {draft.concept ? (
+            // 개념 연결은 자기 잠금을 받는다 — «정의 불러오기»는 발행본에서도 눌린다
+            <TextbookConceptLinkEditor
+              key={`${editionId}:${draft.concept.conceptKey}`}
+              links={conceptLinks}
+              confirmLinkIds={confirmLinkIds}
+              disabled={locked || frozen}
+              onChange={onConceptLinks}
+            />
+          ) : null}
+        </ToolRow>
+        {lectureLink ? (
+          // 강의 연결은 자기 잠금을 따로 받는다
+          <ToolRow
+            name="개념 준비 강의"
+            state={draft.concept ? (lectureSummary ?? "") : "개념 원고 먼저"}
+          >
+            {lectureLink}
+          </ToolRow>
+        ) : null}
+        {observation ? (
+          // 발행한 교재에 기록한다 — 발행 잠금을 받지 않는다
+          <ToolRow name="종이 활동 기록" state="학생 관찰">
+            {observation}
+          </ToolRow>
+        ) : null}
+        <ToolRow
+          name="문항"
+          title="문항 가져오기"
+          state={countLabel(draft.items.length, "개")}
+          flag={(() => {
+            const changed = draft.items.filter(
+              (item) => item.state === "changed",
+            ).length;
+            return changed > 0 ? `달라짐 ${changed}` : null;
+          })()}
+        >
+          <ToolLock disabled={locked || frozen}>
+            <ItemCapture
+              items={draft.items}
+              diffSummary={diffSummary}
+              onCapture={onCapture}
+              onDiff={onDiff}
+              onRecapture={onRecapture}
+              onLoadLinks={onLoadLinks}
+              onLink={onLink}
+              onRegister={onRegister}
+              onLoadUnits={onLoadUnits}
+              onLoadProblems={onLoadProblems}
+              onLoadClasses={onLoadClasses}
+              onLoadStudents={onLoadStudents}
+              onLoadTests={onLoadTests}
+            />
+          </ToolLock>
+        </ToolRow>
+      </div>
+      {conflictMessage ? (
+        <fieldset className={styles.stack} disabled={locked || frozen}>
           <div className={styles.note} role="alert">
             <p>{conflictMessage}</p>
             <div className={styles.row}>
@@ -791,8 +910,106 @@ export function SectionEditor({
             </div>
             {showServer && serverText ? <p>{serverText}</p> : null}
           </div>
-        ) : null}
-      </fieldset>
+        </fieldset>
+      ) : null}
+    </div>
+  );
+}
+
+/** 도구 줄의 상태 글 — 0 이면 «없음» */
+function countLabel(count: number, unit: string): string {
+  return count > 0 ? `${count}${unit}` : "없음";
+}
+
+/**
+ * 원고 열의 도구 한 줄 — 이름 · 지금 상태 · 단추 하나(H1 카드의 결). 단추를 누르면 공용 고르기 창(`PickerDialog`)
+ * 안에서 그 도구를 그대로 쓴다. 창은 잠겨 있어도 열린다(보는 것은 된다) — 잠금은 도구마다 고치는 칸에만 건다
+ * (`ToolLock`). 개념 연결의 «정의 불러오기»처럼 읽기만 하는 단추는 발행본에서도 눌린다.
+ */
+function ToolRow({
+  name,
+  title = name,
+  state,
+  flag = null,
+  children,
+}: {
+  name: string;
+  title?: string;
+  state: string;
+  /** 예외 상태만(«구획 연결 실패» · «달라짐 2» …) */
+  flag?: string | null;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const opener = useRef<HTMLButtonElement>(null);
+  return (
+    <div className={styles.toolRow} data-tool={name}>
+      <strong>{name}</strong>
+      <span className={styles.toolState}>{state}</span>
+      {flag ? <small className={styles.toolFlag}>{flag}</small> : null}
+      <button
+        ref={opener}
+        type="button"
+        className={`${styles.button} ${styles.end}`}
+        aria-label={`${name} 열기`}
+        aria-haspopup="dialog"
+        onClick={() => setOpen(true)}
+      >
+        열기
+      </button>
+      {open ? (
+        <PickerDialog
+          title={title}
+          size="fit"
+          returnFocus={opener}
+          onClose={() => setOpen(false)}
+        >
+          <div className={styles.toolBody}>{children}</div>
+        </PickerDialog>
+      ) : null}
+    </div>
+  );
+}
+
+/** 도구 창 안의 고치는 칸 — 발행 잠금 · 처리 중이면 잠근다(원고 열에 있던 때와 같은 잠금) */
+function ToolLock({
+  disabled,
+  children,
+}: {
+  disabled: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <fieldset className={styles.toolLock} disabled={disabled}>
+      {children}
+    </fieldset>
+  );
+}
+
+/** 창 안의 «고급» — 사람이 손으로 칠 일이 드문 내부 값(항목 ID · 개념 키)을 접어 둔다 */
+function AdvancedToggle({
+  open,
+  controls,
+  hint,
+  onToggle,
+}: {
+  open: boolean;
+  controls: string;
+  hint: string;
+  onToggle: () => void;
+}) {
+  return (
+    <div className={styles.advancedRow}>
+      <button
+        type="button"
+        className={styles.quiet}
+        aria-expanded={open}
+        aria-controls={controls}
+        onClick={onToggle}
+      >
+        고급
+      </button>
+      <span className={styles.muted}>{hint}</span>
     </div>
   );
 }
@@ -814,6 +1031,8 @@ function PickEditor({
   onChange: (picks: BlankPick[]) => void;
   onSearch: (query: string) => void;
 }) {
+  const [advanced, setAdvanced] = useState(false);
+  const advancedId = useId();
   return (
     <fieldset className={styles.stack}>
       <legend>개념 백지</legend>
@@ -935,7 +1154,17 @@ function PickEditor({
           </li>
         ))}
       </ul>
-      <PickAdd onAdd={(pick) => onChange([...picks, pick])} />
+      <AdvancedToggle
+        open={advanced}
+        controls={advancedId}
+        hint="항목 ID로 직접 더합니다."
+        onToggle={() => setAdvanced((current) => !current)}
+      />
+      {advanced ? (
+        <div id={advancedId}>
+          <PickAdd onAdd={(pick) => onChange([...picks, pick])} />
+        </div>
+      ) : null}
     </fieldset>
   );
 }
@@ -1049,6 +1278,12 @@ function ConceptFields({
   saving: boolean;
 }) {
   const concept = draft.concept;
+  const [newTitle, setNewTitle] = useState("");
+  const [newKey, setNewKey] = useState(() =>
+    suggestedConceptKey(draft.sectionKey),
+  );
+  const [advanced, setAdvanced] = useState(false);
+  const advancedId = useId();
   if (!concept) {
     return (
       <div className={styles.stack}>
@@ -1082,21 +1317,34 @@ function ConceptFields({
           className={styles.stack}
           onSubmit={(event) => {
             event.preventDefault();
-            const data = new FormData(event.currentTarget);
-            onCreate(
-              String(data.get("conceptKey") ?? "").trim(),
-              String(data.get("title") ?? "").trim(),
-            );
+            onCreate(newKey.trim(), newTitle.trim());
           }}
         >
           <label className={styles.field}>
-            <span>개념 키</span>
-            <input name="conceptKey" />
-          </label>
-          <label className={styles.field}>
             <span>개념 제목</span>
-            <input name="title" />
+            <input
+              name="title"
+              value={newTitle}
+              onChange={(event) => setNewTitle(event.target.value)}
+            />
           </label>
+          {/* 개념 키는 구획에서 지어 둔다 — 바꿀 일이 드물어 «고급» 안에 둔다 */}
+          <AdvancedToggle
+            open={advanced}
+            controls={advancedId}
+            hint="개념 키는 구획에서 지어 둡니다."
+            onToggle={() => setAdvanced((current) => !current)}
+          />
+          {advanced ? (
+            <label id={advancedId} className={styles.field}>
+              <span>개념 키</span>
+              <input
+                name="conceptKey"
+                value={newKey}
+                onChange={(event) => setNewKey(event.target.value)}
+              />
+            </label>
+          ) : null}
           <button type="submit" className={styles.button}>
             개념 원고 만들기
           </button>
@@ -1198,6 +1446,13 @@ function ConceptFields({
       </button>
     </fieldset>
   );
+}
+
+/** 새 개념 원고의 키 — 구획 열쇠에서 짓는다(한 구획에 개념 원고 하나). 키 규칙에 맞지 않으면 비워 둔다 */
+function suggestedConceptKey(sectionKey: string): string {
+  if (!sectionKey) return "";
+  const key = `concept-${sectionKey}`.slice(0, 80);
+  return /^[A-Za-z0-9가-힣][A-Za-z0-9가-힣_.:-]*$/.test(key) ? key : "";
 }
 
 function conceptLabel(
@@ -1974,7 +2229,7 @@ export function PreviewPane({
   renderPaper,
   measured,
   unavailable,
-  notice = null,
+  pageCount = null,
 }: {
   panelId?: string;
   tabLabelledBy?: string;
@@ -1986,8 +2241,8 @@ export function PreviewPane({
   measured?: ReactNode;
   /** 측정하지 않는 사유. 없으면 기존 대기 지면을 그대로 둔다. */
   unavailable?: string | null;
-  /** 판 머리 아래 한 줄 알림(자동 수업 원고의 검수 상태 등) — 지면 밖, 인쇄되지 않는다. */
-  notice?: string | null;
+  /** 이 구획의 쪽 수 — 판 머리 «이 구획만 · N쪽»(Hi-fi H1). 그리기 전이면 없다. */
+  pageCount?: number | null;
 }) {
   return (
     <section
@@ -2000,14 +2255,15 @@ export function PreviewPane({
     >
       <div className={styles.paneHead}>
         <h2>지면</h2>
-        <span className={styles.muted}>이 구획만</span>
+        <span className={styles.muted}>
+          이 구획만{pageCount ? ` · ${pageCount}쪽` : ""}
+        </span>
         {showModes ? (
           <div className={styles.end}>
             <PreviewModeButtons current={input.mode} onMode={onMode} />
           </div>
         ) : null}
       </div>
-      {notice ? <p className={styles.muted}>{notice}</p> : null}
       <div className={styles.spread} role="region" aria-label="지면">
         {renderPaper ? (
           renderPaper(input)
@@ -2024,8 +2280,7 @@ export function PreviewPane({
         )}
       </div>
       <p className={styles.muted}>
-        쪽 아래 번호는 이 구획 안의 차례입니다. 책 전체의 쪽 번호는 PDF를 만들
-        때 정해집니다.
+        저장 전 수정도 바로 그립니다. 쪽 번호는 PDF를 만들 때 정해집니다.
       </p>
       {input.answerPlacement === "sheet" && input.answer ? (
         // 지면 밖에 둔다 — 조판하지 않는 글이다

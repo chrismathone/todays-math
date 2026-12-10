@@ -725,20 +725,27 @@ describe("3단계 세부 편집", () => {
     expect(measured.every((titles) => titles.join() === "수와 식")).toBe(true);
   });
 
-  it("원고 : 지면은 두 칸 — 자동 수업 원고의 알림 줄도 지면 판 안에 있어 판이 아래로 밀리지 않는다", async () => {
+  it("원고 : 지면은 두 칸 — 자동 수업 원고의 검수 상태 줄은 지면 판에 없고 «더 보기 › 검수»에 있다", async () => {
     await openDraft(api());
     await pickSection("유리수와 소수 · 개념 대화");
     await screen.findAllByRole("textbox", { name: "대사" });
     const pane = screen.getByRole("region", { name: "이 구획 미리보기" });
-    expect(
-      within(pane).getByText(
-        "개념 원고 준비됨 · 어휘와 수업 흐름은 전체 편집 검수 전",
-      ),
-    ).toBeVisible();
+    const note = "개념 원고 준비됨 · 어휘와 수업 흐름은 전체 편집 검수 전";
+    // 늘 같은 내부 상태 줄 — 지면 판에는 예외만 둔다(검토 2026-12-10)
+    expect(within(pane).queryByText(note)).toBeNull();
     // 두 칸 판의 자식은 원고 · 지면 둘뿐이다
     const workspace = pane.parentElement!;
     expect(workspace.children).toHaveLength(2);
     expect(workspace.children[1]).toBe(pane);
+    fireEvent.click(screen.getByRole("button", { name: /^더 보기/ }));
+    fireEvent.click(
+      within(screen.getByRole("group", { name: "더 보기" })).getByRole(
+        "button",
+        { name: /^검수/ },
+      ),
+    );
+    const review = await screen.findByRole("dialog", { name: "검수" });
+    expect(within(review).getByText(note)).toBeVisible();
   });
 
   it("«책 전체 보기»는 누를 때부터 그린다 — 쪽 아래 구획 이름을 누르면 창이 닫히고 그 구획을 고친다", async () => {
@@ -816,9 +823,12 @@ describe("3단계 세부 편집", () => {
     const first = (await screen.findAllByRole("textbox", { name: /대사/ }))[0]!;
     fireEvent.change(first, { target: { value: "고친 문장" } });
     fireEvent.click(screen.getByRole("button", { name: "PDF 만들기" }));
-    expect(
-      await screen.findByText("수정한 원고를 저장한 뒤 PDF를 만들어 주세요."),
-    ).toBeVisible();
+    const notice = await screen.findByText(
+      "수정한 원고를 저장한 뒤 PDF를 만들어 주세요.",
+    );
+    expect(notice).toBeVisible();
+    // 막힘은 주의 색(2단계 «되돌릴 수 없음»과 같은 노랑) — 성공의 초록이 아니다
+    expect(notice).toHaveAttribute("data-kind", "warn");
     expect(client.readOpenJob).not.toHaveBeenCalled();
     expect(preflight).not.toHaveBeenCalled();
     expect(reserve).not.toHaveBeenCalled();
@@ -914,5 +924,166 @@ describe("3단계 세부 편집", () => {
     expect(within(board).getByRole("textbox", { name: "수식" })).toHaveValue(
       "x \\le 3",
     );
+  });
+});
+
+describe("원고 열의 도구 — 한 줄 + 고르기 창(검토 2026-12-10)", () => {
+  const manuscript = () =>
+    document.querySelector<HTMLElement>('[data-pane="manuscript"]')!;
+  const toolRow = (name: string) =>
+    screen
+      .getByRole("button", { name: `${name} 열기` })
+      .closest("[data-tool]")!;
+
+  it("도구마다 한 줄 — 이름 · 지금 상태 · 단추 하나, 날입력 칸은 원고 열에 없다", async () => {
+    await openDraft(api());
+    await screen.findByRole("textbox", { name: "구획 제목" });
+    const column = manuscript();
+    for (const name of [
+      "은행 검색",
+      "소단원",
+      "항목 ID",
+      "개념 키",
+      "개념 제목",
+    ])
+      expect(within(column).queryByRole("textbox", { name })).toBeNull();
+    for (const name of [
+      "검색",
+      "항목 추가",
+      "개념 원고 만들기",
+      "시험지에서 가져오기",
+      "문제에서 가져오기",
+      "문항 가져오기",
+      "강의 찾기",
+    ])
+      expect(within(column).queryByRole("button", { name })).toBeNull();
+    for (const group of ["개념 백지", "문항", "개념 준비 강의"])
+      expect(within(column).queryByRole("group", { name: group })).toBeNull();
+    expect(toolRow("개념 백지")).toHaveTextContent(/개념 백지\s*없음/);
+    expect(toolRow("개념 원고")).toHaveTextContent(/개념 원고\s*없음/);
+    expect(toolRow("개념 준비 강의")).toHaveTextContent(/개념 원고 먼저/);
+    expect(toolRow("문항")).toHaveTextContent(/문항\s*없음/);
+    // 한 줄에 단추는 하나
+    for (const name of ["개념 백지", "개념 원고", "개념 준비 강의", "문항"])
+      expect(
+        within(toolRow(name) as HTMLElement).getAllByRole("button"),
+      ).toHaveLength(1);
+  });
+
+  it("«개념 백지» 창 — 은행 검색은 창 안, 항목 ID 로 더하기는 «고급» 안 · 닫으면 줄에 항목 수", async () => {
+    await openDraft(api());
+    fireEvent.click(
+      await screen.findByRole("button", { name: "개념 백지 열기" }),
+    );
+    const dialog = await screen.findByRole("dialog", {
+      name: "개념 백지 고르기",
+    });
+    expect(
+      within(dialog).getByRole("textbox", { name: "은행 검색" }),
+    ).toBeVisible();
+    expect(
+      within(dialog).queryByRole("textbox", { name: "항목 ID" }),
+    ).toBeNull();
+    const advanced = within(dialog).getByRole("button", { name: "고급" });
+    expect(advanced).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(advanced);
+    expect(advanced).toHaveAttribute("aria-expanded", "true");
+    fireEvent.change(within(dialog).getByRole("textbox", { name: "소단원" }), {
+      target: { value: "m2-01" },
+    });
+    fireEvent.change(within(dialog).getByRole("textbox", { name: "항목 ID" }), {
+      target: { value: "e5-1" },
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: "항목 추가" }));
+    expect(within(dialog).getByText(/e5-1/)).toBeVisible();
+    fireEvent.click(within(dialog).getByRole("button", { name: "닫기" }));
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("dialog", { name: "개념 백지 고르기" }),
+      ).toBeNull(),
+    );
+    expect(toolRow("개념 백지")).toHaveTextContent(/1항목/);
+    expect(
+      screen.getByRole("group", { name: "고치는 구획" }),
+    ).toHaveTextContent("저장 전");
+  });
+
+  it("«개념 원고» 창 — 제목만 쓰면 만든다 · 개념 키는 «고급»에 구획에서 지은 값", async () => {
+    await openDraft(api());
+    fireEvent.click(
+      await screen.findByRole("button", { name: "개념 원고 열기" }),
+    );
+    const dialog = await screen.findByRole("dialog", { name: "개념 원고" });
+    expect(
+      within(dialog).queryByRole("textbox", { name: "개념 키" }),
+    ).toBeNull();
+    fireEvent.click(within(dialog).getByRole("button", { name: "고급" }));
+    const intro = productionNavigation.units[1]!.sections[0]!;
+    expect(
+      within(dialog).getByRole("textbox", { name: "개념 키" }),
+    ).toHaveValue(`concept-${intro.sectionKey}`);
+    fireEvent.click(within(dialog).getByRole("button", { name: "고급" }));
+    fireEvent.change(
+      within(dialog).getByRole("textbox", { name: "개념 제목" }),
+      {
+        target: { value: "유리수" },
+      },
+    );
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "개념 원고 만들기" }),
+    );
+    expect(
+      within(dialog).getByRole("group", { name: "개념 원고" }),
+    ).toBeVisible();
+    fireEvent.click(within(dialog).getByRole("button", { name: "닫기" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog", { name: "개념 원고" })).toBeNull(),
+    );
+    expect(toolRow("개념 원고")).toHaveTextContent(/유리수/);
+    expect(toolRow("개념 준비 강의")).not.toHaveTextContent(/개념 원고 먼저/);
+  });
+
+  it("«문항» 창 — 시험지에서 · 문제에서 가져오기와 «문항 가져오기»는 창 안", async () => {
+    await openDraft(api());
+    fireEvent.click(await screen.findByRole("button", { name: "문항 열기" }));
+    const dialog = await screen.findByRole("dialog", { name: "문항 가져오기" });
+    for (const name of [
+      "시험지에서 가져오기",
+      "문제에서 가져오기",
+      "문항 가져오기",
+    ])
+      expect(within(dialog).getByRole("button", { name })).toBeVisible();
+  });
+
+  it("H1 — 구획 제목 · 시작 면은 한 줄, 제목 칸의 설명 · «앞 구획에 이어서»", async () => {
+    await openDraft(api());
+    const title = await screen.findByRole("textbox", { name: "구획 제목" });
+    const parity = screen.getByRole("combobox", { name: "시작 면" });
+    const pair = title.closest("label")!.parentElement!;
+    expect(parity.closest("label")!.parentElement).toBe(pair);
+    expect(pair.children).toHaveLength(2);
+    expect(title).toHaveAccessibleDescription("지면 머리에 찍힙니다");
+    expect(
+      within(parity).getByRole("option", { name: "앞 구획에 이어서" }),
+    ).toHaveValue("continue");
+  });
+
+  it("H1 — 대사 줄 오른쪽은 «⋯» 단추(자리 · 표정) · 지면 머리 «이 구획만 · N쪽» · 쪽 아래 «1 / N»", async () => {
+    await openDraft(api());
+    await pickSection("유리수와 소수 · 개념 대화");
+    await screen.findAllByRole("textbox", { name: "대사" });
+    const more = screen.getAllByRole("button", { name: "자리 · 표정" })[0]!;
+    expect(more).toHaveTextContent("⋯");
+    expect(more).not.toHaveTextContent("자리");
+    const strip = await screen.findByRole("region", { name: "이 구획 지면" });
+    const captions = [...strip.querySelectorAll("figcaption")].map((caption) =>
+      caption.textContent?.replace(/\s+/g, " ").trim(),
+    );
+    expect(captions.length).toBeGreaterThan(0);
+    expect(captions).toEqual(
+      captions.map((_, index) => `${index + 1} / ${captions.length}`),
+    );
+    const pane = screen.getByRole("region", { name: "이 구획 미리보기" });
+    expect(pane).toHaveTextContent(`이 구획만 · ${captions.length}쪽`);
   });
 });

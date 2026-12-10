@@ -40,7 +40,11 @@ import type {
 import { buildSectionPreview } from "@/components/textbook/previewModel";
 import { editStructure } from "@/components/textbook/structureFields";
 import { TextbookStudioView } from "@/components/textbook/TextbookStudioView";
-import { installDialogPolyfill } from "@/__tests__/helpers/textbookContentPicker";
+import {
+  installDialogPolyfill,
+  openAdvanced,
+  openTextbookTool,
+} from "@/__tests__/helpers/textbookContentPicker";
 import {
   createTextbookApi,
   type TextbookStudioApi,
@@ -653,6 +657,7 @@ describe("저장을 막는 구조 — 단추만 막은 것이 아니다", () => 
     const { puts } = await openStudio(sectionWith("auto-lesson", invalid()), {
       saveConcept: saveConcept as unknown as TextbookStudioApi["saveConcept"],
     });
+    openAdvanced(await openTextbookTool("개념 원고"));
     fireEvent.change(screen.getByRole("textbox", { name: "개념 키" }), {
       target: { value: "common-denominator" },
     });
@@ -660,6 +665,7 @@ describe("저장을 막는 구조 — 단추만 막은 것이 아니다", () => 
       target: { value: "통분" },
     });
     fireEvent.click(screen.getByRole("button", { name: "개념 원고 만들기" }));
+    await openTextbookTool("개념 원고");
     fireEvent.click(screen.getByRole("button", { name: "개념 저장" }));
     await waitFor(() => expect(saveConcept).toHaveBeenCalledOnce());
     expect(

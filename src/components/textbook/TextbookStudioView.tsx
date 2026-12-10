@@ -89,6 +89,18 @@ export type { PaperPreviewInput };
  * 배정 · 영상 · 다시 출제는 발행된 교재에서만 연다.
  */
 type Sheet = "review" | "config" | "export" | "assign" | "video" | "reissue";
+
+/**
+ * 알림 한 줄. 글만이면 끝난 일 · 진행(초록), `warning(…)` 이면 막힘 · 실패(주의 노랑 — 2단계 «되돌릴 수 없음»과 같은
+ * 색, 검토 2026-12-10). 상태 setter 를 그대로 쓰므로 훅 의존이 늘지 않는다.
+ */
+type Notice = string | { text: string; kind: "warn" };
+function warning(text: string): Notice {
+  return { text, kind: "warn" };
+}
+function noticeText(notice: Notice | null): string | null {
+  return notice === null || typeof notice === "string" ? notice : notice.text;
+}
 const SHEET_TITLES: Record<Sheet, string> = {
   review: "검수",
   config: "교재 설정",
@@ -222,7 +234,12 @@ export function TextbookStudioView({
     serverText: string | null;
   } | null>(null);
   const [showServer, setShowServer] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  /** 지금 구획 지면의 쪽 수 — 판 머리 «이 구획만 · N쪽». 잰 지면(열쇠)이 지금 것일 때만 쓴다 */
+  const [sectionPages, setSectionPages] = useState<{
+    key: string;
+    count: number;
+  } | null>(null);
   const [mode, setMode] = useState<PreviewMode>("student");
   const [pane, setPane] = useState<StudioPane>("manuscript");
   /** 세부 편집 «더 보기»에서 연 판과 머리 · 바의 창들 — 열린 것만 그린다 */
@@ -486,7 +503,7 @@ export function TextbookStudioView({
           setSavedLinks([]);
           setConfirmLinkIds([]);
           setConfirmEntryIds([]);
-          setNotice(messageOf(reason));
+          setNotice(warning(messageOf(reason)));
         }
       } else {
         setConceptSource(null);
@@ -572,7 +589,9 @@ export function TextbookStudioView({
           return await quickApi.create(input);
         } catch (reason) {
           if (listEpoch.current !== epoch)
-            setNotice(`교재를 만들지 못했습니다. ${messageOf(reason)}`);
+            setNotice(
+              warning(`교재를 만들지 못했습니다. ${messageOf(reason)}`),
+            );
           throw reason;
         }
       },
@@ -645,7 +664,7 @@ export function TextbookStudioView({
       })
       .catch((reason: unknown) => {
         if (cancel || openTurn.current !== turn) return;
-        if (!creatingRef.current) setNotice(messageOf(reason));
+        if (!creatingRef.current) setNotice(warning(messageOf(reason)));
         // 열지 못했다 — 화면에 남은 판본을 다시 읽는다(그사이 끝난 발행 결과 · PDF 링크를 놓치지 않게)
         if (shownEdition.current) void refreshPublished(shownEdition.current);
       })
@@ -676,7 +695,7 @@ export function TextbookStudioView({
   const loadUnits = useCallback(
     () =>
       api.listUnits().catch((reason: unknown) => {
-        setNotice(messageOf(reason));
+        setNotice(warning(messageOf(reason)));
         return [];
       }),
     [api],
@@ -685,7 +704,7 @@ export function TextbookStudioView({
   const loadProblems = useCallback(
     (unitId: string): Promise<NamedChoice[] | null> =>
       api.listUnitProblems(unitId).catch((reason: unknown) => {
-        setNotice(messageOf(reason));
+        setNotice(warning(messageOf(reason)));
         return null;
       }),
     [api],
@@ -693,7 +712,7 @@ export function TextbookStudioView({
   const loadClasses = useCallback(
     () =>
       api.listClasses().catch((reason: unknown) => {
-        setNotice(messageOf(reason));
+        setNotice(warning(messageOf(reason)));
         return [];
       }),
     [api],
@@ -701,7 +720,7 @@ export function TextbookStudioView({
   const loadStudents = useCallback(
     (classId: string) =>
       api.listStudents(classId).catch((reason: unknown) => {
-        setNotice(messageOf(reason));
+        setNotice(warning(messageOf(reason)));
         return [];
       }),
     [api],
@@ -709,7 +728,7 @@ export function TextbookStudioView({
   const loadTests = useCallback(
     (classId: string, studentId?: string): Promise<NamedChoice[] | null> =>
       api.listOwnedTests(classId, studentId).catch((reason: unknown) => {
-        setNotice(messageOf(reason));
+        setNotice(warning(messageOf(reason)));
         return null;
       }),
     [api],
@@ -733,7 +752,7 @@ export function TextbookStudioView({
       try {
         job = await api.readOpenJob(openedId);
       } catch (reason) {
-        if (showing(openedId)) setNotice(messageOf(reason));
+        if (showing(openedId)) setNotice(warning(messageOf(reason)));
         return;
       }
       if (!showing(openedId)) return;
@@ -749,7 +768,9 @@ export function TextbookStudioView({
             : current,
         );
         setNotice(
-          "이어 갈 조판이 없습니다. «PDF 만들기»를 눌러 새로 시작하세요.",
+          warning(
+            "이어 갈 조판이 없습니다. «PDF 만들기»를 눌러 새로 시작하세요.",
+          ),
         );
         return;
       }
@@ -801,7 +822,7 @@ export function TextbookStudioView({
       return openTurn.current === turn ? { editionId: next.editionId } : null;
     } catch (reason) {
       if (openTurn.current === turn) {
-        setNotice(messageOf(reason));
+        setNotice(warning(messageOf(reason)));
         // 열지 못했다 — 화면에 남은 판본을 다시 읽는다(codex 셋째 재검토 2)
         if (shownEdition.current) void refreshPublished(shownEdition.current);
       }
@@ -851,12 +872,14 @@ export function TextbookStudioView({
   function begin(): boolean {
     if (publishUnknown) {
       setNotice(
-        "발행 결과를 확인하지 못했습니다. 판본 상태를 다시 불러와 확인해 주세요.",
+        warning(
+          "발행 결과를 확인하지 못했습니다. 판본 상태를 다시 불러와 확인해 주세요.",
+        ),
       );
       return false;
     }
     if (busy || busyOps.current > 0) {
-      setNotice("처리 중입니다. 끝난 뒤 다시 눌러 주세요.");
+      setNotice(warning("처리 중입니다. 끝난 뒤 다시 눌러 주세요."));
       return false;
     }
     setBusy(true);
@@ -874,7 +897,9 @@ export function TextbookStudioView({
   function refuseLocked(): boolean {
     if (!locked) return false;
     setNotice(
-      "발행되었거나 보관된 교재입니다. 원고를 고치려면 새 초안을 만드세요.",
+      warning(
+        "발행되었거나 보관된 교재입니다. 원고를 고치려면 새 초안을 만드세요.",
+      ),
     );
     return true;
   }
@@ -885,7 +910,7 @@ export function TextbookStudioView({
     try {
       await loadSection(edition, sectionId);
     } catch (reason) {
-      setNotice(messageOf(reason));
+      setNotice(warning(messageOf(reason)));
     } finally {
       setBusy(false);
     }
@@ -975,7 +1000,7 @@ export function TextbookStudioView({
         readContents(next.editionId, first.sectionId);
       await loadSection(next, start.sectionId);
     } catch (reason) {
-      setNotice(messageOf(reason));
+      setNotice(warning(messageOf(reason)));
     } finally {
       setBusy(false);
     }
@@ -987,7 +1012,7 @@ export function TextbookStudioView({
    */
   function requestNav(nav: PendingNav) {
     if (busy || leaving) {
-      setNotice("처리 중입니다. 끝난 뒤 다시 눌러 주세요.");
+      setNotice(warning("처리 중입니다. 끝난 뒤 다시 눌러 주세요."));
       return;
     }
     if (workDirty) {
@@ -1047,7 +1072,7 @@ export function TextbookStudioView({
     // 조판이 거절하는 구조(판서 수식의 $ · 줄바꿈)는 저장하지 않는다 — 저장 후 이동도 이 길을 지난다
     const structureIssue = sectionStructureProblem(target);
     if (structureIssue) {
-      setNotice(structureIssue);
+      setNotice(warning(structureIssue));
       return false;
     }
     const conceptStill =
@@ -1141,7 +1166,7 @@ export function TextbookStudioView({
         setNotice(null);
         return false;
       }
-      setNotice(messageOf(reason));
+      setNotice(warning(messageOf(reason)));
       return false;
     } finally {
       setBusy(false);
@@ -1254,7 +1279,7 @@ export function TextbookStudioView({
         confirmLinkIds,
       });
     } catch (reason) {
-      setNotice(messageOf(reason));
+      setNotice(warning(messageOf(reason)));
       return { ok: false };
     }
     // 개념은 서버에 저장됐다 — 그사이 다른 판본이 열렸으면 그 화면의 개념 상태 · revision · 원고는 건드리지 않는다
@@ -1317,7 +1342,7 @@ export function TextbookStudioView({
           conceptKey: concept.conceptKey,
           message: linked.message,
         });
-        setNotice("개념 저장 완료 · 구획 연결 실패");
+        setNotice(warning("개념 저장 완료 · 구획 연결 실패"));
         return { ok: false };
       }
       nextDraft = linked.draft;
@@ -1344,7 +1369,7 @@ export function TextbookStudioView({
     if (!sectionOpen(draft)) return;
     if (!linked.ok) {
       setConceptLink({ ...conceptLink, message: linked.message });
-      setNotice("개념 저장 완료 · 구획 연결 실패");
+      setNotice(warning("개념 저장 완료 · 구획 연결 실패"));
       return;
     }
     setConceptLink(null);
@@ -1358,7 +1383,7 @@ export function TextbookStudioView({
     if (!edition || !draft || !saved || busy) return;
     if (refuseLocked()) return;
     if (!conceptKey) {
-      setNotice("연결할 개념을 고르세요.");
+      setNotice(warning("연결할 개념을 고르세요."));
       return;
     }
     setBusy(true);
@@ -1366,7 +1391,7 @@ export function TextbookStudioView({
       const linked = await attachConcept(conceptKey, { draft, saved }, true);
       if (!sectionOpen(draft)) return;
       if (!linked.ok) {
-        setNotice(`구획에 연결하지 못했습니다. ${linked.message}`);
+        setNotice(warning(`구획에 연결하지 못했습니다. ${linked.message}`));
         return;
       }
       let nextDraft = linked.draft;
@@ -1386,7 +1411,9 @@ export function TextbookStudioView({
       } catch (reason) {
         if (!sectionOpen(draft)) return;
         setNotice(
-          `구획에 개념을 연결했습니다. 개념 원고는 불러오지 못했습니다. ${messageOf(reason)}`,
+          warning(
+            `구획에 개념을 연결했습니다. 개념 원고는 불러오지 못했습니다. ${messageOf(reason)}`,
+          ),
         );
       }
       if (!sectionOpen(draft)) return;
@@ -1480,7 +1507,7 @@ export function TextbookStudioView({
       setNotice("PDF가 완성되었습니다. 필요한 지면을 내려받으세요.");
       await refreshPublished(id);
     } else if (live())
-      setNotice("PDF를 만들지 못했습니다. 아래 항목을 확인해 주세요.");
+      setNotice(warning("PDF를 만들지 못했습니다. 아래 항목을 확인해 주세요."));
   }
 
   /** «이어서 만들기» — 열린 요청을 새로 예약하지 않고 그 번호로 이어 간다 */
@@ -1496,7 +1523,7 @@ export function TextbookStudioView({
       await followPdf(id, job);
     } catch (reason) {
       if (!showing(id)) return;
-      setNotice(messageOf(reason));
+      setNotice(warning(messageOf(reason)));
       if (outcomeUnknown(reason)) await refreshPublished(id, true);
     } finally {
       setPdfRun(id, false);
@@ -1574,7 +1601,7 @@ export function TextbookStudioView({
   async function makeSimplePdf() {
     if (!edition || busy || publishUnknown || refuseLocked()) return;
     if (dirtyRef.current) {
-      setNotice("수정한 원고를 저장한 뒤 PDF를 만들어 주세요.");
+      setNotice(warning("수정한 원고를 저장한 뒤 PDF를 만들어 주세요."));
       return;
     }
     const id = edition.editionId;
@@ -1591,7 +1618,7 @@ export function TextbookStudioView({
           setIssues(checked.issues);
           if (checked.ok) return true;
           setPublishStatus("preflight-failed");
-          setNotice("PDF를 만들기 전에 아래 항목을 확인해 주세요.");
+          setNotice(warning("PDF를 만들기 전에 아래 항목을 확인해 주세요."));
           return false;
         },
       );
@@ -1601,7 +1628,7 @@ export function TextbookStudioView({
       await followPdf(id, started.job);
     } catch (reason) {
       if (!showing(id)) return;
-      setNotice(messageOf(reason));
+      setNotice(warning(messageOf(reason)));
       // 응답을 못 받았으면 발행됐는지 알 수 없다 — 다시 만들기 전에 판본 상태부터 읽는다
       if (outcomeUnknown(reason)) await refreshPublished(id, true);
     } finally {
@@ -1614,19 +1641,19 @@ export function TextbookStudioView({
     if (!edition) return;
     if (refuseLocked()) return;
     if (!edition.structureSource) {
-      setNotice("설정 원본이 없어 제목을 저장하지 않습니다.");
+      setNotice(warning("설정 원본이 없어 제목을 저장하지 않습니다."));
       return;
     }
     const trimmed = title.trim();
     if (!trimmed) {
-      setNotice("제목을 입력해 주세요.");
+      setNotice(warning("제목을 입력해 주세요."));
       return;
     }
     const edited = applyEditionEdits(edition.structureSource, {
       title: trimmed,
     });
     if (!edited.ok) {
-      setNotice(edited.message);
+      setNotice(warning(edited.message));
       return;
     }
     if (!begin()) return;
@@ -1653,7 +1680,7 @@ export function TextbookStudioView({
       );
       setNotice("제목을 바꿨습니다.");
     } catch (reason) {
-      if (editionOpen(target)) setNotice(messageOf(reason));
+      if (editionOpen(target)) setNotice(warning(messageOf(reason)));
     } finally {
       setBusy(false);
     }
@@ -1699,7 +1726,7 @@ export function TextbookStudioView({
         // 그사이 다른 판본이 열렸으면 그 화면에 알리지 않는다
         if (editionOpen(target)) setNotice("구획을 뺐습니다.");
       })
-      .catch((reason: unknown) => setNotice(messageOf(reason)))
+      .catch((reason: unknown) => setNotice(warning(messageOf(reason))))
       .finally(() => setBusy(false));
   }
 
@@ -1715,7 +1742,7 @@ export function TextbookStudioView({
         setIssues(result.issues);
         setPublishStatus(result.ok ? "idle" : "preflight-failed");
       })
-      .catch((reason: unknown) => setNotice(messageOf(reason)))
+      .catch((reason: unknown) => setNotice(warning(messageOf(reason))))
       .finally(() => setBusy(false));
   }
 
@@ -1723,7 +1750,7 @@ export function TextbookStudioView({
   function startExport(): boolean {
     if (!edition) return false;
     if (workDirty) {
-      setNotice("수정한 원고를 저장한 뒤 내보내 주세요.");
+      setNotice(warning("수정한 원고를 저장한 뒤 내보내 주세요."));
       return false;
     }
     const epoch = ++exportEpoch.current;
@@ -1753,7 +1780,7 @@ export function TextbookStudioView({
           label: `${asked.title} 교환 파일`,
         });
       })
-      .catch((reason: unknown) => setNotice(messageOf(reason)));
+      .catch((reason: unknown) => setNotice(warning(messageOf(reason))));
     return true;
   }
 
@@ -1766,7 +1793,7 @@ export function TextbookStudioView({
       api
         .listAssignments(edition.editionId)
         .then(setAssignments)
-        .catch((reason: unknown) => setNotice(messageOf(reason)));
+        .catch((reason: unknown) => setNotice(warning(messageOf(reason))));
     if (next === "reissue") {
       void loadClasses().then(setReissueClasses);
       void loadUnits().then(setReissueUnits);
@@ -1776,11 +1803,11 @@ export function TextbookStudioView({
       api
         .listVideos(edition.editionId)
         .then((rows) => setVideos(rows.map((row) => ({ ...row, policy }))))
-        .catch((reason: unknown) => setNotice(messageOf(reason)));
+        .catch((reason: unknown) => setNotice(warning(messageOf(reason))));
       api
         .listVideoChoices()
         .then(setVideoChoices)
-        .catch((reason: unknown) => setNotice(messageOf(reason)));
+        .catch((reason: unknown) => setNotice(warning(messageOf(reason))));
     }
     setSheet(next);
   }
@@ -1829,7 +1856,7 @@ export function TextbookStudioView({
       linked,
     );
     if (!edited.ok) {
-      setNotice(edited.message);
+      setNotice(warning(edited.message));
       return;
     }
     if (!begin()) return;
@@ -1847,7 +1874,7 @@ export function TextbookStudioView({
     } catch (reason) {
       if (!editionOpen(previous.editionId)) return;
       setEdition(previous);
-      setNotice(messageOf(reason));
+      setNotice(warning(messageOf(reason)));
     } finally {
       setBusy(false);
     }
@@ -1911,14 +1938,16 @@ export function TextbookStudioView({
       if (!root || root.closest("[hidden]")) return;
       event.preventDefault();
       if (busy || leaving) {
-        setNotice("처리 중입니다. 끝난 뒤 다시 눌러 주세요.");
+        setNotice(warning("처리 중입니다. 끝난 뒤 다시 눌러 주세요."));
         return;
       }
       const proceed = (event as CustomEvent<Partial<TextbookLeaveDetail>>)
         .detail?.proceed;
       // 떠날 길을 받지 못했으면 붙잡기만 한다 — 저장한 뒤에도 갈 곳을 모른다
       if (typeof proceed !== "function") {
-        setNotice("저장하지 않은 수정이 있습니다. 저장한 뒤 이동해 주세요.");
+        setNotice(
+          warning("저장하지 않은 수정이 있습니다. 저장한 뒤 이동해 주세요."),
+        );
         return;
       }
       setPendingNav({ kind: "workspace", proceed });
@@ -2062,14 +2091,14 @@ export function TextbookStudioView({
         "answer-pdf",
       ],
   );
+  const sectionMeasureKey = draft
+    ? `${draft.sectionId}:${previewVariant}:${draft.revision}:${draft.parity}:${draft.title}`
+    : "";
   const sectionPreviewPanel = draft ? (
     <>
       <PreviewPane
-        // 세부 편집은 원고 : 지면 두 칸이다 — 알림 줄도 지면 판 안에 둬야 둘째 칸 하나를 차지한다
-        notice={
-          audience === "teacher" && draft.templateKey.startsWith("auto-lesson")
-            ? "개념 원고 준비됨 · 어휘와 수업 흐름은 전체 편집 검수 전"
-            : null
+        pageCount={
+          sectionPages?.key === sectionMeasureKey ? sectionPages.count : null
         }
         panelId={!simplePreview ? `${editorTabsId}-preview-panel` : undefined}
         tabLabelledBy={
@@ -2088,7 +2117,14 @@ export function TextbookStudioView({
         measured={
           preview?.ok ? (
             <SectionMeasure
-              key={`${draft.sectionId}:${previewVariant}:${draft.revision}:${draft.parity}:${draft.title}`}
+              key={sectionMeasureKey}
+              onPageCount={(count) =>
+                setSectionPages((current) =>
+                  current?.key === sectionMeasureKey && current.count === count
+                    ? current
+                    : { key: sectionMeasureKey, count },
+                )
+              }
               model={preview.model}
               recallMeasurementModel={preview.recallMeasurementModel}
               dialogueMeasurementModel={preview.dialogueMeasurementModel}
@@ -2264,7 +2300,7 @@ export function TextbookStudioView({
           </button>
         </p>
       ) : null}
-      {notice && !flowEdit ? <p role="status">{notice}</p> : null}
+      {notice && !flowEdit ? <p role="status">{noticeText(notice)}</p> : null}
       {pendingNav ? (
         // 보기 분기 밖에 둔다 — 완성 보기에서도 세부 편집에서도 같은 자리에 뜬다
         <div
@@ -2358,10 +2394,12 @@ export function TextbookStudioView({
                 const opened = await openBook(book);
                 if (opened === null) {
                   // 만들기는 됐다 — 열기만 실패했다. «안 만들어졌다»로 읽혀 또 만들지 않게 알린다
-                  setNotice(
-                    (reason) =>
+                  setNotice((previous) => {
+                    const reason = noticeText(previous);
+                    return warning(
                       `${book.title} 교재를 만들었지만 열지 못했습니다. 목록에서 다시 여세요.${reason ? ` ${reason}` : ""}`,
-                  );
+                    );
+                  });
                   return;
                 }
                 setFlowStage({ editionId: opened.editionId });
@@ -2398,7 +2436,9 @@ export function TextbookStudioView({
                       );
                       setNotice("교재를 지웠습니다.");
                     })
-                    .catch((reason: unknown) => setNotice(messageOf(reason)))
+                    .catch((reason: unknown) =>
+                      setNotice(warning(messageOf(reason))),
+                    )
                     .finally(() => setBusy(false));
                 }}
               />
@@ -2766,6 +2806,14 @@ export function TextbookStudioView({
                     ) : null}
                   </div>
                   <ReviewTable issues={issues} />
+                  {draft &&
+                  audience === "teacher" &&
+                  draft.templateKey.startsWith("auto-lesson") ? (
+                    // 자동 수업 원고의 검수 상태 — 늘 같은 내부 상태라 지면 판이 아니라 검수에 둔다(검토 2026-12-10)
+                    <p className={styles.muted}>
+                      개념 원고 준비됨 · 어휘와 수업 흐름은 전체 편집 검수 전
+                    </p>
+                  ) : null}
                 </div>
               ) : sheet === "config" ? (
                 <ConfigPanel
@@ -2793,14 +2841,14 @@ export function TextbookStudioView({
                   onSave={(value) => {
                     if (refuseLocked()) return;
                     if (!edition.structureSource) {
-                      setNotice("설정 원본이 없어 저장하지 않습니다.");
+                      setNotice(warning("설정 원본이 없어 저장하지 않습니다."));
                       return;
                     }
                     if (
                       value.title.trim() === "" ||
                       value.volumeCode.trim() === ""
                     ) {
-                      setNotice("제목과 권 코드가 필요합니다.");
+                      setNotice(warning("제목과 권 코드가 필요합니다."));
                       return;
                     }
                     const pages = Number(value.pageTarget);
@@ -2808,14 +2856,14 @@ export function TextbookStudioView({
                       value.pageTarget.trim() !== "" &&
                       (!Number.isSafeInteger(pages) || pages < 1)
                     ) {
-                      setNotice("목표 쪽수는 1 이상의 정수입니다.");
+                      setNotice(warning("목표 쪽수는 1 이상의 정수입니다."));
                       return;
                     }
                     let firstPhysicalPageIndex: number | undefined;
                     if (value.firstPhysicalPageIndex !== undefined) {
                       const page = Number(value.firstPhysicalPageIndex);
                       if (!Number.isInteger(page) || page < 1 || page > 1000) {
-                        setNotice("첫 쪽은 1부터 1000까지입니다.");
+                        setNotice(warning("첫 쪽은 1부터 1000까지입니다."));
                         return;
                       }
                       firstPhysicalPageIndex = page;
@@ -2836,7 +2884,7 @@ export function TextbookStudioView({
                         : {}),
                     });
                     if (!edited.ok) {
-                      setNotice(edited.message);
+                      setNotice(warning(edited.message));
                       return;
                     }
                     // 설정 저장도 판본을 바꾼다 — 다른 작업과 겹쳐 돌지 않고, 응답은 그 판본에만 올린다
@@ -2855,7 +2903,8 @@ export function TextbookStudioView({
                         setNotice("설정을 저장했습니다.");
                       })
                       .catch((reason: unknown) => {
-                        if (editionOpen(target)) setNotice(messageOf(reason));
+                        if (editionOpen(target))
+                          setNotice(warning(messageOf(reason)));
                       })
                       .finally(() => setBusy(false));
                   }}
@@ -2898,7 +2947,9 @@ export function TextbookStudioView({
                       .then((row) =>
                         setAssignments((current) => [...current, row]),
                       )
-                      .catch((reason: unknown) => setNotice(messageOf(reason)));
+                      .catch((reason: unknown) =>
+                        setNotice(warning(messageOf(reason))),
+                      );
                   }}
                   onRevoke={(assignmentId) => {
                     api
@@ -2916,7 +2967,9 @@ export function TextbookStudioView({
                           ),
                         ),
                       )
-                      .catch((reason: unknown) => setNotice(messageOf(reason)));
+                      .catch((reason: unknown) =>
+                        setNotice(warning(messageOf(reason))),
+                      );
                   }}
                 />
               ) : sheet === "reissue" ? (
@@ -2929,7 +2982,7 @@ export function TextbookStudioView({
                   units={reissueUnits}
                   onSubmit={(input) => {
                     if (input.itemIds.length === 0) {
-                      setNotice("문항을 고르세요.");
+                      setNotice(warning("문항을 고르세요."));
                       return;
                     }
                     api
@@ -2955,7 +3008,9 @@ export function TextbookStudioView({
                           router.push(href);
                         }
                       })
-                      .catch((reason: unknown) => setNotice(messageOf(reason)));
+                      .catch((reason: unknown) =>
+                        setNotice(warning(messageOf(reason))),
+                      );
                   }}
                 />
               ) : sheet === "video" ? (
@@ -2966,7 +3021,9 @@ export function TextbookStudioView({
                   onCreate={(title, providerVideoId) => {
                     if (!title || !providerVideoId) {
                       setNotice(
-                        "영상 제목과 유튜브 주소(또는 영상 ID)가 필요합니다.",
+                        warning(
+                          "영상 제목과 유튜브 주소(또는 영상 ID)가 필요합니다.",
+                        ),
                       );
                       return;
                     }
@@ -2990,12 +3047,16 @@ export function TextbookStudioView({
                           "영상을 등록했습니다. 문항을 골라 연결하세요.",
                         );
                       })
-                      .catch((reason: unknown) => setNotice(messageOf(reason)));
+                      .catch((reason: unknown) =>
+                        setNotice(warning(messageOf(reason))),
+                      );
                   }}
                   onBind={(snapshotId, videoId, contentHash) => {
                     if (!snapshotId || !videoId || !contentHash) {
                       setNotice(
-                        "문항과 영상을 고르고 문항 내용을 확인해 주세요.",
+                        warning(
+                          "문항과 영상을 고르고 문항 내용을 확인해 주세요.",
+                        ),
                       );
                       return;
                     }
@@ -3015,7 +3076,9 @@ export function TextbookStudioView({
                           { ...row, policy: edition.config.videoPolicy },
                         ]),
                       )
-                      .catch((reason: unknown) => setNotice(messageOf(reason)));
+                      .catch((reason: unknown) =>
+                        setNotice(warning(messageOf(reason))),
+                      );
                   }}
                   onUpdate={(bindingId, status, policy, contentHash) => {
                     const current = videos.find(
@@ -3041,7 +3104,9 @@ export function TextbookStudioView({
                           ),
                         ),
                       )
-                      .catch((reason: unknown) => setNotice(messageOf(reason)));
+                      .catch((reason: unknown) =>
+                        setNotice(warning(messageOf(reason))),
+                      );
                   }}
                 />
               ) : null;
@@ -3288,12 +3353,14 @@ export function TextbookStudioView({
                               );
                               if (result.excluded.length > 0) {
                                 setNotice(
-                                  result.excluded
-                                    .map(
-                                      (item) =>
-                                        `${item.problemId}: ${item.reason}`,
-                                    )
-                                    .join(" "),
+                                  warning(
+                                    result.excluded
+                                      .map(
+                                        (item) =>
+                                          `${item.problemId}: ${item.reason}`,
+                                      )
+                                      .join(" "),
+                                  ),
                                 );
                               }
                               // 문항은 서버에 담겼다 — 지금 화면이 그 구획이 아니면 그 구획을 다시 열 때 보인다
@@ -3323,7 +3390,9 @@ export function TextbookStudioView({
                                 setSaved(structuredClone(aligned));
                               } catch (reason) {
                                 setNotice(
-                                  `${messageOf(reason)} 문항은 담겼습니다. 구획을 다시 열면 붙은 블록이 보입니다.`,
+                                  warning(
+                                    `${messageOf(reason)} 문항은 담겼습니다. 구획을 다시 열면 붙은 블록이 보입니다.`,
+                                  ),
                                 );
                                 // 서버는 이번에 담은 문항만 돌려준다 — 이미 있던 목록에 더한다
                                 setDraft((current) =>
@@ -3351,7 +3420,7 @@ export function TextbookStudioView({
                               }
                             })
                             .catch((reason: unknown) =>
-                              setNotice(messageOf(reason)),
+                              setNotice(warning(messageOf(reason))),
                             )
                             .finally(() => setBusy(false));
                         }}
@@ -3360,7 +3429,7 @@ export function TextbookStudioView({
                             .diffItem(edition.editionId, itemId)
                             .then((diff) => setDiffSummary(diff.summary))
                             .catch((reason: unknown) =>
-                              setNotice(messageOf(reason)),
+                              setNotice(warning(messageOf(reason))),
                             );
                         }}
                         onRecapture={(itemId) => {
@@ -3380,7 +3449,7 @@ export function TextbookStudioView({
                             )
                             .then((result) => rememberItem(result, target))
                             .catch((reason: unknown) =>
-                              setNotice(messageOf(reason)),
+                              setNotice(warning(messageOf(reason))),
                             )
                             .finally(() => setBusy(false));
                         }}
@@ -3391,18 +3460,20 @@ export function TextbookStudioView({
                               itemId,
                             );
                             if (detail.candidates.length === 0) {
-                              setNotice("연결할 은행 문항이 없습니다.");
+                              setNotice(
+                                warning("연결할 은행 문항이 없습니다."),
+                              );
                             }
                             return detail.candidates;
                           } catch (reason) {
-                            setNotice(messageOf(reason));
+                            setNotice(warning(messageOf(reason)));
                             return [];
                           }
                         }}
                         onLink={(itemId, problemId) => {
                           if (refuseLocked()) return;
                           if (!problemId) {
-                            setNotice("연결할 은행 문항을 고르세요.");
+                            setNotice(warning("연결할 은행 문항을 고르세요."));
                             return;
                           }
                           if (!begin()) return;
@@ -3420,7 +3491,7 @@ export function TextbookStudioView({
                             )
                             .then((result) => rememberItem(result, target))
                             .catch((reason: unknown) =>
-                              setNotice(messageOf(reason)),
+                              setNotice(warning(messageOf(reason))),
                             )
                             .finally(() => setBusy(false));
                         }}
@@ -3445,7 +3516,7 @@ export function TextbookStudioView({
                             );
                             return result.candidates;
                           } catch (reason) {
-                            setNotice(messageOf(reason));
+                            setNotice(warning(messageOf(reason)));
                             return null;
                           } finally {
                             setBusy(false);
@@ -3459,7 +3530,7 @@ export function TextbookStudioView({
                         onCreateConcept={(conceptKey, title) => {
                           if (refuseLocked()) return;
                           if (!conceptKey || !title) {
-                            setNotice("개념 키와 제목이 필요합니다.");
+                            setNotice(warning("개념 키와 제목이 필요합니다."));
                             return;
                           }
                           const concept: ConceptDraft = {
@@ -3522,93 +3593,112 @@ export function TextbookStudioView({
                               ),
                             )
                             .catch((reason: unknown) =>
-                              setNotice(messageOf(reason)),
+                              setNotice(warning(messageOf(reason))),
                             )
                             .finally(() => setBusy(false));
                         }}
                         dirty={workDirty}
                         lectureLink={
-                          <>
-                            <LectureLink
-                              disabled={locked || frozen}
-                              conceptKey={draft.concept?.conceptKey ?? null}
-                              sourceUnitIds={sourceUnitIdsFor(
+                          <LectureLink
+                            disabled={locked || frozen}
+                            conceptKey={draft.concept?.conceptKey ?? null}
+                            sourceUnitIds={sourceUnitIdsFor(
+                              edition.structureSource,
+                              draft.unitKey,
+                            )}
+                            refs={lectureRefsFor(
+                              edition.structureSource,
+                              draft.unitKey,
+                            )}
+                            onFind={async () => {
+                              const unitIds = sourceUnitIdsFor(
                                 edition.structureSource,
                                 draft.unitKey,
-                              )}
-                              refs={lectureRefsFor(
-                                edition.structureSource,
-                                draft.unitKey,
-                              )}
-                              onFind={async () => {
-                                const unitIds = sourceUnitIdsFor(
-                                  edition.structureSource,
-                                  draft.unitKey,
-                                );
-                                try {
-                                  const rows = [];
-                                  for (const unitId of unitIds) {
-                                    rows.push(
-                                      ...(await api.listUnitLectures(unitId)),
-                                    );
-                                  }
-                                  return rows;
-                                } catch (reason) {
-                                  setNotice(messageOf(reason));
-                                  return [];
+                              );
+                              try {
+                                const rows = [];
+                                for (const unitId of unitIds) {
+                                  rows.push(
+                                    ...(await api.listUnitLectures(unitId)),
+                                  );
                                 }
-                              }}
-                              onLink={(lectureId) => {
-                                const conceptKey = draft.concept?.conceptKey;
-                                if (!conceptKey) return;
-                                void saveLecture(lectureId, conceptKey, true);
-                              }}
-                              onUnlink={(lectureId, conceptKey) => {
-                                void saveLecture(lectureId, conceptKey, false);
+                                return rows;
+                              } catch (reason) {
+                                setNotice(warning(messageOf(reason)));
+                                return [];
+                              }
+                            }}
+                            onLink={(lectureId) => {
+                              const conceptKey = draft.concept?.conceptKey;
+                              if (!conceptKey) return;
+                              void saveLecture(lectureId, conceptKey, true);
+                            }}
+                            onUnlink={(lectureId, conceptKey) => {
+                              void saveLecture(lectureId, conceptKey, false);
+                            }}
+                          />
+                        }
+                        lectureSummary={(() => {
+                          const conceptKey = draft.concept?.conceptKey;
+                          if (!conceptKey) return undefined;
+                          if (
+                            sourceUnitIdsFor(
+                              edition.structureSource,
+                              draft.unitKey,
+                            ).length === 0
+                          )
+                            return "연결할 차시 없음";
+                          const count = lectureRefsFor(
+                            edition.structureSource,
+                            draft.unitKey,
+                          ).filter(
+                            (ref) => ref.conceptKey === conceptKey,
+                          ).length;
+                          return count > 0 ? `연결 ${count}개` : "없음";
+                        })()}
+                        observation={
+                          edition.structureSource?.edition?.status ===
+                            "published" && draft.concept ? (
+                            <ObservationForm
+                              onLoadClasses={loadClasses}
+                              onLoadStudents={loadStudents}
+                              onSubmit={(studentId, form, observation) => {
+                                if (
+                                  !studentId ||
+                                  !observation ||
+                                  !draft.concept
+                                ) {
+                                  setNotice(
+                                    warning("학생과 관찰 내용이 필요합니다."),
+                                  );
+                                  return;
+                                }
+                                api
+                                  .recordObservation({
+                                    editionId: edition.editionId,
+                                    conceptKey: draft.concept.conceptKey,
+                                    requestId: newRequestId(),
+                                    studentId,
+                                    form,
+                                    observation,
+                                  })
+                                  .then((saved) => {
+                                    const state =
+                                      saved.reviewStatus === "checked"
+                                        ? "확인했습니다."
+                                        : saved.reviewStatus === "needs-review"
+                                          ? "다시 볼 기록입니다."
+                                          : "검수 전입니다.";
+                                    setNotice(
+                                      `종이 활동을 기록했습니다. ${state}`,
+                                    );
+                                  })
+                                  .catch((reason: unknown) =>
+                                    setNotice(warning(messageOf(reason))),
+                                  );
                               }}
                             />
-                            {edition.structureSource?.edition?.status ===
-                              "published" && draft.concept ? (
-                              <ObservationForm
-                                onLoadClasses={loadClasses}
-                                onLoadStudents={loadStudents}
-                                onSubmit={(studentId, form, observation) => {
-                                  if (
-                                    !studentId ||
-                                    !observation ||
-                                    !draft.concept
-                                  ) {
-                                    setNotice("학생과 관찰 내용이 필요합니다.");
-                                    return;
-                                  }
-                                  api
-                                    .recordObservation({
-                                      editionId: edition.editionId,
-                                      conceptKey: draft.concept.conceptKey,
-                                      requestId: newRequestId(),
-                                      studentId,
-                                      form,
-                                      observation,
-                                    })
-                                    .then((saved) => {
-                                      const state =
-                                        saved.reviewStatus === "checked"
-                                          ? "확인했습니다."
-                                          : saved.reviewStatus ===
-                                              "needs-review"
-                                            ? "다시 볼 기록입니다."
-                                            : "검수 전입니다.";
-                                      setNotice(
-                                        `종이 활동을 기록했습니다. ${state}`,
-                                      );
-                                    })
-                                    .catch((reason: unknown) =>
-                                      setNotice(messageOf(reason)),
-                                    );
-                                }}
-                              />
-                            ) : null}
-                          </>
+                          ) : null
                         }
                       />
                     ) : (
@@ -3628,7 +3718,12 @@ export function TextbookStudioView({
             const pdfNoteId = `pdf-publish-note-${edition.editionId}`;
             return (
               <CreateFrame
-                notice={notice}
+                notice={noticeText(notice)}
+                noticeKind={
+                  notice !== null && typeof notice !== "string"
+                    ? notice.kind
+                    : undefined
+                }
                 bar={
                   <CreateBar
                     title={edition.title}

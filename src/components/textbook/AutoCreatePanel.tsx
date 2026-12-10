@@ -122,10 +122,13 @@ export function CreateBar({
  */
 export function CreateFrame({
   notice,
+  noticeKind,
   bar,
   children,
 }: {
   notice?: ReactNode;
+  /** «warn» — 막힘 · 실패는 주의 색(2단계 «되돌릴 수 없음»과 같은 노랑). 없으면 끝난 일의 초록 */
+  noticeKind?: "warn";
   bar: ReactNode;
   children: ReactNode;
 }) {
@@ -133,7 +136,7 @@ export function CreateFrame({
     <section className={styles.creator} aria-label="교재 만들기">
       <CreateSteps current={2} />
       {notice ? (
-        <p role="status" className={styles.notice}>
+        <p role="status" className={styles.notice} data-kind={noticeKind}>
           {notice}
         </p>
       ) : null}

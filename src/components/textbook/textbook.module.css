@@ -825,6 +825,98 @@
   color: var(--learn-warning);
   font-weight: 700;
 }
+/* 구획 제목 · 시작 면을 한 줄에(H1-3) — 좁으면 두 줄 */
+.fieldPair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 210px);
+  gap: 12px;
+  align-items: end;
+}
+.studio[data-narrow="true"] .fieldPair {
+  grid-template-columns: minmax(0, 1fr);
+}
+.field span.labelHint,
+.labelHint span {
+  font-size: inherit;
+}
+/* 원고 열의 도구 — 도구마다 한 줄 흰 카드(이름 · 지금 상태 · 단추 하나 — 검토 2026-12-10) */
+.tools {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.toolRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  padding: 8px 8px 8px 14px;
+  border: 1px solid var(--learn-track);
+  border-radius: 10px;
+  background: var(--learn-surface);
+  min-width: 0;
+}
+.toolRow > strong {
+  font-size: 14px;
+  white-space: nowrap;
+}
+.toolState {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--learn-muted);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.toolFlag {
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: var(--learn-warning-bg);
+  color: var(--learn-warning);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+/* 도구 창의 몸통 — 창은 여백이 없다(목록이 끝까지 닿게) */
+.toolBody {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 16px 20px 20px;
+}
+.toolLock {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+/* 창 제목이 이름을 말한다 — 안쪽 묶음의 이름은 화면 읽기에만 */
+.toolBody > fieldset > legend,
+.toolLock > fieldset > legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.advancedRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+/* 대사 줄의 «⋯»(자리 · 표정) */
+.studio button.dots {
+  min-width: 36px;
+  font-size: 18px;
+  line-height: 1;
+}
 /* 원고 칸의 덩이 — 카드(H1). 개념 대화의 대사 줄과 판서만 지면 말풍선 색 띠(H4) */
 .block {
   display: flex;
