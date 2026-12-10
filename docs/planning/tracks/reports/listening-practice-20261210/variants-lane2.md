@@ -1,0 +1,232 @@
+# 듣기평가 변형본 하 · 중 · 상 — 갈래 2 (D-166)
+
+- 맡은 회차: 중2 2026-1 · 중3 2025-1 · 중3 2025-2 · 중3 2026-1 · 중3 2026-2 · 고1 2025-1.
+- 원고 · 음원 · 전사 · 풀이지 · 검산 결과는 저장소 밖(`/Users/bagsoseon/todays-math-data/listening-variants/{학년}/{해-회}/`)에 있다.
+- 🔴 이 문서에는 원본 대본 · 발문 글을 옮기지 않는다. 번호 · 유형 · 수치만 적는다. 아래 그림 자리 표의 글은 우리가 새로 쓴 변형본의 것이다.
+- 도구는 `chrismathone/listen-var` 의 `16b39b7e4`(학년 · 회차 인자)를 합쳐 썼다. 도구 코드는 고치지 않았다.
+
+## 0. 공통
+
+### 0.1 원고 꼴
+
+- 번호마다 원본과 같은 유형 · 기능으로 대본을 새로 썼다(생성 API 없음).
+- 정답 자리는 세트마다 ①~⑤ 4개씩이다. 원본과 같은 자리의 정답은 0이 되게 골랐다(세 세트끼리 같은 번호의 같은 자리도 적게).
+- 리드가 정한 꼴:
+  - 짧은 대화 다섯을 번호로 부르는 문항은 보기 «첫째 대화»~«다섯째 대화»로 쓴다. 번호 읽는 이는 원본과 같은 성별의 인물이 «Number one.» 을 읽는다. 그림 상황 문항만 발문 그림(pending)을 둔다.
+  - 표 문항은 그림으로 만들지 않는다. 보기 글은 표의 한 줄을 « · »로 잇고, 칸 이름은 발문 끝 «(표: …)»에 둔다.
+  - 한 담화 두 문항은 `sharedWith`. 이 갈래 회차에는 아직 없다(18 · 19번처럼 묶음 안내만 같은 것은 담화가 따로다).
+
+### 0.2 차례 — 12-11 리드 지시로 바꿈
+
+- 중2 2026-1 은 README 차례대로 합성(3) 뒤 정답 없는 검산을 했다. 검산 반영으로 다시 사서 회차 상한 $1.5 를 $0.082 넘었다(리드가 이 회차만 $1.7 까지 허용).
+- 중3 2025-1 부터는 «원고 → metrics → 풀이지(`solve-sheet.ts` 는 source.json 만 읽는다) → 정답 없는 검산 → 고침 → 한 번만 합성» 순서다.
+
+### 0.3 원본 대화 속도 — 원본 세트의 문장 시각으로(중3 회차)
+
+- 중3 2025-1 의 0단계(whisper-1 `language=en`)는 원본의 대화 줄을 많이 빠뜨려 대화 구간을 4문항에서만 찾았다(기준 10). 그때 값 126 wpm.
+- 리드 지시: whisper 로 다시 재지 말고 listen-core 가 맞춘 원본 세트(`listening-original-sets/{학년}/{해-회}/set.json` 의 문장 시각)로 잰다. 도구에 갈래를 넣지 않고 일회용 스크립트로.
+- 정의(도구의 «대화 구간» = 첫 말 시작 → 마지막 말 끝, 말 사이 쉼 포함)에 맞춘 방법:
+  - 원본 세트의 문장은 붙어 있다(문장 끝 = 다음 문장 시작). 그래서 말 사이 쉼이 이미 들어 있다.
+  - 문항의 마지막 문장은 뒤 침묵까지 늘어나 있다(예: 한 문장 낱말 1개가 8.3초). 그래서 마지막 문장을 뺀다.
+  - 구간 = 첫 문장 시작 → 마지막 문장 시작. 낱말 = 마지막 문장을 뺀 문장들의 낱말(도구의 `englishTokens`).
+  - `review.json` 의 long_gap · sentence_unaligned 문항은 뺀다. 초당 1 ~ 4.5 낱말 밖도 뺀다(도구와 같은 거름).
+- 값은 `_original-structure/structure.json` 의 `dialogue` 에 썼다(whisper 판은 `structure.whisper.json` 으로 남김). metrics 는 이 값을 읽는다.
+
+| 회차 | 쓴 문항 | 낱말 / 초 | 원본 대화 속도 | (참고) whisper-1 0단계 |
+|---|---:|---|---:|---|
+| 중2 2026-1 | 20 | 1120 / 592.3 | 113.5 wpm | 12문항 · 104 wpm — 이 회차는 whisper 값으로 통과시켰다 |
+| 중3 2025-1 | 18(4 · 16 뺌) | 1256 / 615.4 | 122.5 wpm | 4문항 · 126 wpm(기준 미달) |
+
+<details><summary>일회용 스크립트 <code>orig-speed.ts</code>(저장소에 넣지 않았다 — 여기 그대로 남긴다)</summary>
+
+```ts
+// 원본 세트(listen-core 가 맞춘 문장 시각)로 원본 대화 속도를 잰다 — 갈래 2 일회용(리드 지시 2026-12-11).
+// 사용: npx tsx orig-speed.ts <학년> <해-회> [--write]
+// 정의(도구의 «대화 구간» = 첫 말 시작 → 마지막 말 끝, 말 사이 쉼 포함)에 맞춘다:
+//   문장 끝 = 다음 문장 시작(붙어 있음)이라 말 사이 쉼은 이미 들어 있다. 문항의 마지막 문장은 뒤 침묵까지
+//   늘어나 있어 뺀다 → 구간 = 첫 문장 시작 → 마지막 문장 시작, 낱말 = 마지막 문장을 뺀 문장들.
+//   review.json 의 long_gap · sentence_unaligned 문항은 뺀다. 초당 1 ~ 4.5 낱말 밖도 뺀다(도구와 같은 거름).
+import { readFileSync, writeFileSync, existsSync, copyFileSync } from "node:fs";
+import path from "node:path";
+import { englishTokens } from "/Users/bagsoseon/orca/workspaces/todays-math/listen-prod-2/scripts/listening-practice/variants/lib/textMetrics";
+const [grade, round] = process.argv.slice(2);
+const write = process.argv.includes("--write");
+const DATA = "/Users/bagsoseon/todays-math-data";
+const base = path.join(DATA, "listening-original-sets", grade, round);
+const set = JSON.parse(readFileSync(path.join(base, "set.json"), "utf8"));
+const review = JSON.parse(readFileSync(path.join(base, "review.json"), "utf8"));
+const flagged = new Set<number>(
+  [...(review.issues ?? []), ...(review.review ?? [])]
+    .filter((r: any) => r.reason === "long_gap" || r.reason === "sentence_unaligned")
+    .map((r: any) => r.number),
+);
+let seconds = 0, words = 0; const used: number[] = []; const rows: any[] = [];
+for (const it of set.items) {
+  const ss = it.sentences as { en: string; startMs: number; endMs: number }[];
+  if (ss.length < 2) { rows.push({ n: it.number, skip: "문장 1개" }); continue; }
+  if (flagged.has(it.number)) { rows.push({ n: it.number, skip: "review" }); continue; }
+  const sec = (ss[ss.length - 1].startMs - ss[0].startMs) / 1000;
+  const w = ss.slice(0, -1).reduce((n, s) => n + englishTokens(s.en).length, 0);
+  const ps = w / sec;
+  if (ps < 1 || ps > 4.5) { rows.push({ n: it.number, skip: `초당 ${ps.toFixed(2)}` }); continue; }
+  seconds += sec; words += w; used.push(it.number);
+  rows.push({ n: it.number, sec: +sec.toFixed(2), w, wpm: Math.round(w / (sec / 60)) });
+}
+const wpm = words / (seconds / 60);
+for (const r of rows) console.log(r.skip ? `${r.n}: 뺌(${r.skip})` : `${r.n}: ${r.w}낱말 / ${r.sec}초 = ${r.wpm} wpm`);
+console.log(`[${grade} ${round}] 원본 세트 문장 시각 · 쓴 문항 ${used.length}(${used.join(",")}) · ${words}낱말 / ${seconds.toFixed(1)}초 = ${wpm.toFixed(1)} wpm`);
+if (write) {
+  const dir = path.join(DATA, "listening-variants", grade, round, "_original-structure");
+  const file = path.join(dir, "structure.json");
+  if (existsSync(file) && !existsSync(path.join(dir, "structure.whisper.json"))) copyFileSync(file, path.join(dir, "structure.whisper.json"));
+  const prev = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
+  writeFileSync(file, JSON.stringify({ ...prev, round: `${grade} ${round}`, dialogue: { method: "listening-original-sets 문장 시각 · 첫 문장 시작 → 마지막 문장 시작(갈래2 일회용)", wpm, used, seconds: Math.round(seconds * 100) / 100, words } }, null, 2));
+  console.log(`썼습니다: ${file}`);
+}
+```
+
+</details>
+
+## 1. 중2 2026-1
+
+| 항목 | 하 | 중 | 상 |
+|---|---|---|---|
+| 겹침 최대(같은 번호 / 원본 전체) | 2.6% / 2.6% | 3.4% / 5.1% | 2.6% / 2.6% |
+| 길이(원본 1225낱말 대비) | 963 · 78.6% | 1282 · 104.7% | 1581 · 129.1% |
+| 빠르기 · 말 사이 쉼 | 0.75 · 1100ms | 0.8 · 1550ms | 0.9 · 1350ms |
+| 대화 속도(원본 104 wpm 대비) | 100 wpm · 96.2% | 108 · 104.2% | 129 · 124.2% |
+| (참고) 원본 세트 113.5 wpm 대비 | 88% | 95% | 114% |
+| 정답 분포 · 원본 같은 자리 | 4/4/4/4/4 · 0 | 4/4/4/4/4 · 0 | 4/4/4/4/4 · 0 |
+| 세트 WER | 0.1% | 0.2% | 0.3% |
+| 틀리게 들린 수 | 0 | 0 | 0 |
+| 이름 놓침(표기 차이 — 사람이 들을 것) | 0 | 9번 Sumi(«Sue me») | 19번 Seojun(«Sojun») |
+| 정답 없는 풀이 검산 | 20/20 · 애매 0 | 20/20 · 애매 0 | 20/20 · 애매 0 |
+| 고친 것 → 다시 풀기(round2) | 7 · 9 · 11 · 20 → 4/4 | 5 · 16 → 2/2 | 15 · 20 → 2/2 |
+| 그림 자리 | 11 | 11 | 11 |
+| 든 값(세트) | $0.318 | $0.364 | $0.376 |
+
+- 0단계: whisper-1 로 대화 구간 12문항 · 원본 104 wpm($0.115).
+- 처음 합성(쉼 1100 / 1050 / 850ms)은 대화 속도가 중 113% · 상 135% 로 넘었다. 다시 사지 않고 쉼만 늘렸다(쉼은 이어 붙일 때만 들어가 캐시를 그대로 쓴다).
+- 조각 검수(4): 첫 녹음 흠 15 / 12 / 9 → 끝까지 흠 0. 남은 것은 중 9번 «20 percent» 를 받아 적기가 «20%» 로 쓴 표기 차이뿐이다(음원 흠 아님 — 리드가 도구에서 고친다).
+- 회차 든 값 **$1.582**(0단계 $0.115 포함). 회차 상한 $1.5 를 넘었다 — 검산 반영 뒤 받아 적기가 음원이 바뀐 세트를 통째로 다시 샀다. 리드 승인으로 $1.7 까지.
+
+### 1.1 정답 없는 풀이 검산에서 고친 것
+
+| 세트 · 번호 | 짚인 흠 | 고친 것 |
+|---|---|---|
+| 하 7 | 필통에 고양이 그림이 있다는 말이 없어 «동생이 고양이를 좋아한다»가 끊김 | 고양이가 그려진 필통이라고 말하게 |
+| 하 9 | 날짜가 «이번 주 금요일»로만 나와 «날짜 언급»이 애매 | «this Friday, May 15th» |
+| 하 11 | 발문의 «과학관 견학»이 오답 «미술관»을 듣기 전에 지움 · 같은 화자 연속 | 발문 «다음 주 견학» · 두 줄을 한 줄로 |
+| 하 20 · 중 5 | 같은 화자 연속 | 한 줄로 |
+| 중 16 | 대본은 «다리미가 꺼졌는지 확인», 보기는 «다리미를 끄려고» | 보기 «다리미가 꺼졌는지 확인하려고» |
+| 상 15 | 노트북을 여자가 먼저 권함 — «남자가 부탁한 일»로 약함 | 남자가 «Could I borrow your laptop …?» 로 부탁 |
+| 상 20 | 포장을 부탁했는데 정답 글이 포장을 받지 않음 | 정답 «… I'll have it packed for you …» |
+
+- 다시 풀기(round2)에서 8/8 일치 · 애매 0. 남은 가벼운 흠(고치지 않음 — 다시 사면 회차 상한을 넘는다):
+  - 하 9: 발문의 «Green Park 소풍»으로 «장소 언급»이 듣기 전에 보인다.
+  - 하 11: 발문 «다음 주 견학»이 ① «다음 주 월요일»의 «다음 주»를 알려 준다(요일은 들어야 안다) · 마지막 줄의 «2시에 돌아온다»가 묻지 않은 말이다.
+  - 상 15: 편지 부탁을 거둔 뒤 여자가 «다른 도와줄 일이 있냐»고 먼저 묻는 흐름이 조금 억지스럽다.
+- 번호별 어휘 사다리: «중 > 상» 0. «하 > 중»은 1 · 7 · 17번(알리기만).
+
+### 1.2 그림 자리 — Codex 가 그릴 것(33자리)
+
+- 세트마다 1번(보기 그림 다섯) · 2번(보기 그림 다섯) · 17번(발문 그림 하나)이다.
+- 17번 안내문 그림에는 영어 글자가 들어간다. 받은 뒤 글자를 한 자씩 대조하고, (A) · (B) 자리에 답이 그려지지 않았는지 본다.
+- 보기 그림 다섯은 «가르는 것» 말고는 같아야 한다(색 · 화풍 · 구도). 한 번에 다섯 장을 같은 지시로 뽑기를 권한다.
+
+#### 하 1번 — 정답 ①
+
+- 맞는 그림과 틀린 그림을 가르는 것: 다섯 그림은 날씨 하나씩(비 · 맑음 · 흐림 · 눈 · 바람)으로만 갈린다. 정답 ① 비는 «먹구름 + 빗줄기 + 우산»이 또렷해야 하고, ③ 흐림에는 빗방울이 하나도 없어야 한다. 다섯 장은 같은 화풍 · 같은 크기 · 같은 구도로 한 번에 그린다.
+
+| 자리 | 크기(px) | 열쇠 | 그림 내용 | Codex 지시문(영어) |
+|---|---|---|---|---|
+| ① | 300×300 | `pending/middle2-2026-1/low/q01-c1.png` | 비가 내리는 날씨 | A simple flat illustration of rain falling from a dark gray cloud onto an open umbrella, used as a weather icon. No sun, no snow. No text. |
+| ② | 300×300 | `pending/middle2-2026-1/low/q01-c2.png` | 해가 쨍쨍한 맑은 날씨 | A simple flat illustration of a bright sun in a clear blue sky with no clouds, used as a weather icon. No text. |
+| ③ | 300×300 | `pending/middle2-2026-1/low/q01-c3.png` | 구름이 낀 흐린 날씨 | A simple flat illustration of thick gray clouds covering the sky, used as a weather icon. No sun, no rain drops, no snow. No text. |
+| ④ | 300×300 | `pending/middle2-2026-1/low/q01-c4.png` | 눈이 내리는 날씨 | A simple flat illustration of snowflakes falling from a gray cloud onto a small snowman, used as a weather icon. No rain. No text. |
+| ⑤ | 300×300 | `pending/middle2-2026-1/low/q01-c5.png` | 바람이 센 날씨 | A simple flat illustration of strong wind: a tree bending and leaves blowing through the air under a pale sky, used as a weather icon. No rain, no snow. No text. |
+
+#### 하 2번 — 정답 ④
+
+- 맞는 그림과 틀린 그림을 가르는 것: 깃발 다섯 개는 모양(삼각형 · 직사각형)과 그림(별과 하트 · 별만 · 하트만) 두 가지로만 갈린다. 색(연한 파랑 바탕 · 노란 별 · 빨간 하트)과 깃대는 다섯 장 모두 같게 해 색으로 갈리지 않게 한다. 정답 ④ 는 «별 아래 하트»가 또렷해야 한다.
+
+| 자리 | 크기(px) | 열쇠 | 그림 내용 | Codex 지시문(영어) |
+|---|---|---|---|---|
+| ① | 300×300 | `pending/middle2-2026-1/low/q02-c1.png` | 직사각형 깃발, 큰 별 아래에 하트 | A light blue rectangular flag on a short pole, with one big yellow star in the middle and a small red heart under the star. Plain white background, no text. |
+| ② | 300×300 | `pending/middle2-2026-1/low/q02-c2.png` | 삼각형 깃발, 큰 별 하나만 | A light blue triangular pennant flag on a short pole, with only one big yellow star in the middle and nothing else. Plain white background, no text. |
+| ③ | 300×300 | `pending/middle2-2026-1/low/q02-c3.png` | 삼각형 깃발, 하트 하나만 | A light blue triangular pennant flag on a short pole, with only one small red heart in the middle and nothing else. Plain white background, no text. |
+| ④ | 300×300 | `pending/middle2-2026-1/low/q02-c4.png` | 삼각형 깃발, 큰 별 아래에 하트 | A light blue triangular pennant flag on a short pole, with one big yellow star in the middle and a small red heart under the star. Plain white background, no text. |
+| ⑤ | 300×300 | `pending/middle2-2026-1/low/q02-c5.png` | 직사각형 깃발, 큰 별 하나만 | A light blue rectangular flag on a short pole, with only one big yellow star in the middle and nothing else. Plain white background, no text. |
+
+#### 하 17번 — 정답 ③
+
+- 맞는 그림과 틀린 그림을 가르는 것: 보기는 글이다. 포스터 그림에는 시간(3:30 p.m.)만 적고 (A) 요일 · (B) 장소 자리는 비워야 한다 — 그림에 답이 들어가면 안 된다. 글자는 받은 뒤 한 자씩 대조한다.
+
+| 자리 | 크기(px) | 열쇠 | 그림 내용 | Codex 지시문(영어) |
+|---|---|---|---|---|
+| 발문 | 720×360 | `pending/middle2-2026-1/low/q17-stem.png` | 미술 동아리 모집 포스터 — 모이는 요일 (A), 시간 3:30 p.m., 모이는 곳 (B) | A clean school club poster titled "Art Club: New Members Wanted" with three rows: "Day: (A)", "Time: 3:30 p.m.", "Place: (B)"; (A) and (B) are blank underlined spaces, with a small paintbrush and palette in the corner. English text exactly as given, no other text. |
+
+#### 중 1번 — 정답 ④
+
+- 맞는 그림과 틀린 그림을 가르는 것: 다섯 그림은 날씨 하나씩(맑음 · 비 · 흐림 · 바람 · 눈)으로만 갈린다. 정답 ④ 바람과 오답 ③ 흐림이 헷갈리지 않게, 바람은 «크게 휜 나무 + 날리는 잎 · 모자 + 바람 줄», 흐림은 «구름 + 움직이지 않는 나무»로 그린다. 다섯 장은 같은 화풍 · 같은 구도로 한 번에.
+
+| 자리 | 크기(px) | 열쇠 | 그림 내용 | Codex 지시문(영어) |
+|---|---|---|---|---|
+| ① | 300×300 | `pending/middle2-2026-1/mid/q01-c1.png` | 해가 쨍쨍한 맑은 날씨 | A simple flat illustration of a bright sun in a clear blue sky with no clouds, used as a weather icon. No text. |
+| ② | 300×300 | `pending/middle2-2026-1/mid/q01-c2.png` | 비가 내리는 날씨 | A simple flat illustration of rain falling from a dark gray cloud, with puddles on the ground, used as a weather icon. No wind lines, no snow. No text. |
+| ③ | 300×300 | `pending/middle2-2026-1/mid/q01-c3.png` | 구름이 낀 흐린 날씨 | A simple flat illustration of thick gray clouds covering the sky, with a still tree below whose leaves do not move, used as a weather icon. No sun, no rain, no snow. No text. |
+| ④ | 300×300 | `pending/middle2-2026-1/mid/q01-c4.png` | 바람이 센 날씨 | A simple flat illustration of strong wind: a tree bending hard to one side, leaves and a hat blowing through the air, with curved wind lines, used as a weather icon. No rain, no snow. No text. |
+| ⑤ | 300×300 | `pending/middle2-2026-1/mid/q01-c5.png` | 눈이 내리는 날씨 | A simple flat illustration of snowflakes falling on snowy rooftops, used as a weather icon. No rain. No text. |
+
+#### 중 2번 — 정답 ②
+
+- 맞는 그림과 틀린 그림을 가르는 것: 배지 다섯 개는 모양(별 · 정사각형 · 동그라미)과 안의 그림(로켓 + 작은 별들 · 로켓 + 달 · 달 + 작은 별들) 두 가지로만 갈린다. 색(남색 바탕 · 흰 로켓 · 노란 별과 달)은 다섯 장 모두 같게. 정답 ② 와 ③ 은 «작은 별들인가 달인가»로, ② 와 ⑤ 는 «로켓이 있나»로 갈리니 그 점이 또렷해야 한다.
+
+| 자리 | 크기(px) | 열쇠 | 그림 내용 | Codex 지시문(영어) |
+|---|---|---|---|---|
+| ① | 300×300 | `pending/middle2-2026-1/mid/q02-c1.png` | 별 모양 배지, 가운데 로켓과 둘레의 작은 별들 | A star-shaped navy blue pin badge with a white rocket in the middle and a few small yellow stars around it. Plain white background, no text. |
+| ② | 300×300 | `pending/middle2-2026-1/mid/q02-c2.png` | 정사각형 배지, 가운데 로켓과 둘레의 작은 별들 | A square navy blue pin badge with a white rocket in the middle and a few small yellow stars around it. Plain white background, no text. |
+| ③ | 300×300 | `pending/middle2-2026-1/mid/q02-c3.png` | 정사각형 배지, 로켓과 달 | A square navy blue pin badge with a white rocket in the middle and a yellow crescent moon next to it, no small stars. Plain white background, no text. |
+| ④ | 300×300 | `pending/middle2-2026-1/mid/q02-c4.png` | 동그란 배지, 가운데 로켓과 둘레의 작은 별들 | A round navy blue pin badge with a white rocket in the middle and a few small yellow stars around it. Plain white background, no text. |
+| ⑤ | 300×300 | `pending/middle2-2026-1/mid/q02-c5.png` | 정사각형 배지, 달과 작은 별들(로켓 없음) | A square navy blue pin badge with a yellow crescent moon in the middle and a few small yellow stars around it, no rocket. Plain white background, no text. |
+
+#### 중 17번 — 정답 ⑤
+
+- 맞는 그림과 틀린 그림을 가르는 것: 보기는 글이다. 안내문 그림에는 제목과 장소(Hangang Park)만 적고 (A) 날짜 · (B) 수업 값 자리는 비워야 한다 — 그림에 답이 들어가면 안 된다. 글자는 받은 뒤 한 자씩 대조한다.
+
+| 자리 | 크기(px) | 열쇠 | 그림 내용 | Codex 지시문(영어) |
+|---|---|---|---|---|
+| 발문 | 720×360 | `pending/middle2-2026-1/mid/q17-stem.png` | 연날리기 축제 안내문 — 날짜 (A), 장소 Hangang Park, 연 만들기 수업 (B) | A cheerful event flyer titled "Spring Kite Festival" with three rows: "Date: (A)", "Place: Hangang Park", "Kite-Making Class: (B)"; (A) and (B) are blank underlined spaces, with a small colorful kite in the corner. English text exactly as given, no other text. |
+
+#### 상 1번 — 정답 ⑤
+
+- 맞는 그림과 틀린 그림을 가르는 것: 다섯 그림은 날씨 하나씩(맑음 · 흐림 · 비 · 눈 · 천둥 번개)으로만 갈린다. 정답 ⑤ 와 오답 ③ 비는 «번개가 있나»로만 갈리니, ⑤ 에는 노란 번개 두 줄기가 크게, ③ 에는 번개가 하나도 없어야 한다. 다섯 장은 같은 화풍 · 같은 구도로 한 번에.
+
+| 자리 | 크기(px) | 열쇠 | 그림 내용 | Codex 지시문(영어) |
+|---|---|---|---|---|
+| ① | 300×300 | `pending/middle2-2026-1/high/q01-c1.png` | 해가 쨍쨍한 맑은 날씨 | A simple flat illustration of a bright sun in a clear blue sky with no clouds, used as a weather icon. No text. |
+| ② | 300×300 | `pending/middle2-2026-1/high/q01-c2.png` | 구름이 낀 흐린 날씨 | A simple flat illustration of thick gray clouds covering the sky, used as a weather icon. No sun, no rain, no lightning, no snow. No text. |
+| ③ | 300×300 | `pending/middle2-2026-1/high/q01-c3.png` | 비가 내리는 날씨 | A simple flat illustration of steady rain falling from a gray cloud onto puddles, used as a weather icon. No lightning bolt anywhere. No text. |
+| ④ | 300×300 | `pending/middle2-2026-1/high/q01-c4.png` | 눈이 내리는 날씨 | A simple flat illustration of snowflakes falling on snowy rooftops, used as a weather icon. No rain, no lightning. No text. |
+| ⑤ | 300×300 | `pending/middle2-2026-1/high/q01-c5.png` | 천둥 번개가 치는 날씨 | A simple flat illustration of a dark storm cloud at night with two bright yellow lightning bolts and rain falling, used as a weather icon. No text. |
+
+#### 상 2번 — 정답 ①
+
+- 맞는 그림과 틀린 그림을 가르는 것: 쿠키 다섯 개는 모양(하트 · 별 · 동그라미)과 위의 장식(초콜릿 칩만 · 웃는 얼굴 · 칩 + 스프링클) 두 가지로만 갈린다. 쿠키 색 · 크기 · 각도는 다섯 장 모두 같게. 정답 ① 과 ⑤ 는 «스프링클이 있나»로 갈리니 ⑤ 의 스프링클은 많고 또렷하게, ① 에는 하나도 없게 그린다.
+
+| 자리 | 크기(px) | 열쇠 | 그림 내용 | Codex 지시문(영어) |
+|---|---|---|---|---|
+| ① | 300×300 | `pending/middle2-2026-1/high/q02-c1.png` | 하트 모양 쿠키, 위에 초콜릿 칩 | A heart-shaped golden butter cookie with several chocolate chips pressed on top, nothing else on it. Plain white background, no text. |
+| ② | 300×300 | `pending/middle2-2026-1/high/q02-c2.png` | 별 모양 쿠키, 위에 초콜릿 칩 | A star-shaped golden butter cookie with several chocolate chips pressed on top, nothing else on it. Plain white background, no text. |
+| ③ | 300×300 | `pending/middle2-2026-1/high/q02-c3.png` | 하트 모양 쿠키, 위에 아이싱으로 그린 웃는 얼굴 | A heart-shaped golden butter cookie with a smiley face drawn on it in white icing, no chocolate chips. Plain white background, no text. |
+| ④ | 300×300 | `pending/middle2-2026-1/high/q02-c4.png` | 동그란 쿠키, 위에 초콜릿 칩 | A round golden butter cookie with several chocolate chips pressed on top, nothing else on it. Plain white background, no text. |
+| ⑤ | 300×300 | `pending/middle2-2026-1/high/q02-c5.png` | 하트 모양 쿠키, 초콜릿 칩과 알록달록한 스프링클 | A heart-shaped golden butter cookie with several chocolate chips and many tiny colorful sprinkles on top. Plain white background, no text. |
+
+#### 상 17번 — 정답 ①
+
+- 맞는 그림과 틀린 그림을 가르는 것: 보기는 글이다. 안내문 그림에는 제목과 날짜(June 7)만 적고 (A) 출발 시각 · (B) 모이는 곳 자리는 비워야 한다 — 그림에 답이 들어가면 안 된다. 글자는 받은 뒤 한 자씩 대조한다.
+
+| 자리 | 크기(px) | 열쇠 | 그림 내용 | Codex 지시문(영어) |
+|---|---|---|---|---|
+| 발문 | 720×360 | `pending/middle2-2026-1/high/q17-stem.png` | Moonlight Bike Ride 안내문 — 날짜 June 7, 출발 시각 (A), 모이는 곳 (B) | A neat event flyer titled "Moonlight Bike Ride" with three rows: "Date: June 7", "Start Time: (A)", "Meeting Place: (B)"; (A) and (B) are blank underlined spaces, with a small bicycle and a crescent moon in the corner. English text exactly as given, no other text. |
+
