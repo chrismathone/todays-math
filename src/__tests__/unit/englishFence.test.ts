@@ -114,6 +114,9 @@ const NEVER_FORBIDDEN = [
   // 사슬 검사(아래 «폴더 예외는 여기서 재지 않는다»)가 그 길을 지킨다.
   "scripts/qa/english-bench/",
   "scripts/qa/english-listening/",
+  // 듣기평가 연습(D-166 · 2026-12-10) 수동 도구 — 회차 음원 전사 · 문장 구간 맞춤 드라이런. 영어 쪽 도구 폴더로
+  // 대본 읽기 · 맞춤 함수(`src/lib/english/listening/`)를 부르고 어디서도 import 되지 않는다(리드 · 사람만 실행 — 유료 전사 API).
+  "scripts/listening-practice/",
   // 오늘 영어 «문제 추출» 실물 점검(2026-12-07) — 영어 쪽 도구 폴더. 라우트와 같은 서버 함수를 부르고 어디서도 import 되지 않는다
   // (리드 · 사람만 실행 — 실제 모델을 부른다).
   "scripts/qa/english-extract/",
