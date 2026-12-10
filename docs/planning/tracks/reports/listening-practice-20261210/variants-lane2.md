@@ -568,8 +568,8 @@ if (write) {
 | 든 값(세트) | $0.355 | $0.409 | $0.459 |
 
 - 원본 대화 속도: 원본 세트가 아직 승인 전이라 `set.json` 이 없다. 그래서 `set.pending.json` 의 문장 시각으로 쟀다(§0.3 — 19문항 · 11번은 원본 review 의 long_gap 이라 뺌 · 120.7 wpm). 0단계 whisper 는 돌리지 않았다.
-- 든 값: 합성 $0.784(녹음 602개 · 50.7분) + 전사 $0.556 = **회차 든 값 $1.340**(회차 상한 $2).
-  - `cost-report` 의 전사 줄은 «1297번 · $0.769» 로 찍힌다. 이 가운데 524개는 04:38 ~ 04:39 에 생긴 캐시 열쇠 옮김 사본(`key: pcm1` · `migratedFrom`)이다. 글 · 길이가 옛 파일과 똑같아 새 호출이 아니다. 사본을 빼면 773번 · $0.556 이다. 합계 줄은 이 회차도 `US$NaN`(whisper 값이 없는 회차 — 도구 쪽 표시)이다.
+- 든 값: 합성 $0.784(녹음 602개 · 50.7분) + 전사 $0.548 = **회차 든 값 $1.332**(회차 상한 $2 — 도구 고침의 cost-report 로 다시 센 값. 처음에 손으로 센 $1.340 은 전사 값을 모델과 상관없이 분당 $0.006 으로 어림한 것이다. 도구 고침 뒤 더 든 값은 §7).
+  - `cost-report` 의 전사 줄은 «1297번 · $0.769» 로 찍힌다. 이 가운데 524개는 04:38 ~ 04:39 에 생긴 캐시 열쇠 옮김 사본(`key: pcm1` · `migratedFrom`)이다. 글 · 길이가 옛 파일과 똑같아 새 호출이 아니다. 사본을 빼면 773번 · $0.548 이다(고친 cost-report 도 사본을 값 0 으로 센다 — §7). 합계 줄은 이 회차도 `US$NaN`(whisper 값이 없는 회차 — 도구 쪽 표시)이다.
   - 같은 사본이 앞 회차 넷(중2 2026-1 · 중3 2025-1 · 2025-2 · 2026-1)의 `clip-transcripts` 에도 04:34 ~ 04:38 에 생겼다. 지금 `cost-report` 를 다시 돌리면 그 회차들의 전사 값도 부풀어 찍힌다. 위 §1 ~ §4 의 든 값은 사본이 생기기 전에 잰 값이다.
 - 조각 검수(4): 첫 녹음 흠 25 / 22 / 19 → 끝까지 흠은 상 16번 «10 percent» ↔ «10%» 하나(표기 차이). 되먹임 0 — 4 → 5 → 6 을 다시 돈 것은 없다.
 - 번호별 어휘 사다리: «중 > 상» 0 · «하 > 중» 4문항(2 · 10 · 11 · 15 — 알리기만). 원고 때 길이가 거꾸로였던 중 6 · 14 · 18 은 낱말을 더하거나 덜어 맞췄다.
@@ -664,3 +664,226 @@ if (write) {
 |---|---|---|---|---|
 | 발문 | 640×400 | `pending/middle3-2026-2/high/q06-stem.png` | 공항 탑승 수속대에서 저울 위 여행 가방에 빨간 경고등이 켜져 있고, 남자 직원이 저울을 가리키며, 여자 손님이 곤란한 얼굴로 가방을 여는 그림 | A simple flat illustration of an airport check-in counter: a large suitcase sits on the baggage scale and a small red warning light is on, a male airline staff member behind the counter points at the scale, and a woman passenger with a worried face is unzipping her suitcase beside a small carry-on bag. No text, no numbers, no airplanes in the cabin. |
 
+
+## 6. 고1 2025-1
+
+| 항목 | 하 | 중 | 상 |
+|---|---|---|---|
+| 겹침 최대(같은 번호 / 원본 전체) | 4.9% / 8.2% | 3.9% / 5.7% | 2.7% / 3.1% |
+| 길이(원본 1774낱말 대비) | 1398 · 78.8% | 1739 · 98.0% | 2271 · 128.0% |
+| 빠르기 · 말 사이 쉼 | 0.85 · 1100ms | 0.85 · 800ms | 0.95 · 900ms |
+| 대화 속도(원본 127.8 wpm 대비) | 122 wpm · 95.8% | 128 · 100.3% | 148 · 116.0% |
+| 정답 분포 · 원본 같은 자리 | 4/4/4/4/4 · 0 | 4/4/4/4/4 · 0 | 4/4/4/4/4 · 0 |
+| 세트 WER(도구 고침 뒤 마지막 값) | 0.7% | 0.2% | 0.4% |
+| 틀리게 들린 수 | 0 | 0 | 0 |
+| 이름 · 수 표기 차이(사람이 들을 것) | 6번 Sena → «Sina» · 20번 Mina → «Nina» | 5번 Jaemin → «Jamin» · 16번 Taeho → «Tejo» | 5번 Steven → «Stephen» · 주문 번호 «4-7-2-1» ↔ «4721» · 7번 «10 percent» ↔ «10%» · 18번 «12th» ↔ «twelfth» · 20번 Sophia → «Sofia» · 4번 Jun → «June» |
+| 발문 CER 10% 넘음 | 12번 11.5% — 세트 전사가 앞머리 «십이 번»을 잘랐다. 조각 전사는 그 자리를 «CD번»으로 받아 적었다(사람이 들을 곳) | 없음 | 없음 |
+| 정답 없는 풀이 검산(합성 전) | 20/20 · 애매 0 | 20/20 · 애매 0 | 20/20 · 애매 0 |
+| 고친 것 → 다시 풀기 | 10문항 → 10/10 · 2 · 20 → 2/2(셋째) | 6문항 → 6/6 · 3 · 5 · 10 · 20 → 4/4(셋째) | 6문항 → 6/6 · 5 · 15 → 2/2(셋째) |
+| 합성 뒤 마지막 풀이(60문항 · §7) | 20/20 · 애매 0 | 20/20 · 애매 0 | 20/20 · 애매 0 |
+| 그림 자리 | 6 | 6 | 6 |
+| 든 값(세트) | $0.374 | $0.452 | $0.482 |
+
+- 원본 대화 속도: 0단계 whisper 가 이미 있었다(02:30 ~ 02:41 · whisper-1 ×2 · $0.263 — 이 갈래가 산 것이 아니다). 그 값(18문항 · 127.8 wpm)을 그대로 썼다.
+- 든 값: `cost-report` 합계 **$1.769**(회차 상한 $2)다. 이 가운데 이 갈래가 산 것은 합성 $0.863 + 전사 $0.644 = **$1.507** 이고, 나머지 $0.263 은 원본 짜임 재기다.
+  - 도구 고침 전에 이미 산 값은 $1.456(합성 $0.859 + 전사 $0.597)이다.
+  - 도구 고침 뒤에 조각 다시 녹음과 바뀐 문항 전사로 $0.050 이 더 들었다(§7).
+- 조각 검수(4): 첫 녹음 흠 23 / 23 / 20 → 끝까지 흠은 상의 둘뿐이고 둘 다 표기 차이다.
+  - 상 7번 «10 percent» ↔ «10%»
+  - 상 18번 «12th» ↔ «twelfth» — 다섯 번 받아 적은 글이 다 원고와 같다.
+  - 도구 고침 뒤 `--strict` 는 하 · 중이 통과했고, 상은 이 18번 하나로 못 넘는다(§7).
+- 번호별 어휘 사다리: «중 > 상» 0 · «하 > 중» 4문항(3 · 5 · 6 · 12 — 알리기만). 같은 화자 연속 0.
+- 15번 «번호 읽는 이 M 바로 뒤에 M»: 번호 읽는 이(man)와 화자(boy)의 목소리가 갈린다(하 · 중 cedar / echo · 상 cedar / onyx) — 해당 없음.
+
+### 6.1 정답 없는 풀이 검산에서 고친 것(합성 전)
+
+짚인 흠과 **세 세트끼리 겹치는 줄거리**를 블록째 바꿨다.
+
+| 세트 · 번호 | 짚인 흠 | 고친 것 |
+|---|---|---|
+| 하 2 | 휴대전화 오답이 대본에 없음 · (round2) 잊는 까닭의 앞뒤가 흐림 | 휴대전화를 잊는 까닭으로 넣음 · «I keep looking at my phone, and then I forget what to do» |
+| 하 3 | 오답 시각이 대본에 없음 | 과학관에서 나와야 하는 시각 · 피아노 수업 시각을 넣음 |
+| 하 5 | 줄거리가 상 같은 번호(배달 조건 바꾸기)와 겹침 | 식당에 케이크를 가져가도 되는지 묻는 전화 |
+| 하 7 · 중 7 | 세 세트 모두 «10% 할인» · 중 · 상의 짜임이 거의 같음 | 하는 3달러 쿠폰 · 중은 회원 5달러 할인 |
+| 하 12 | 상 같은 번호와 «밤 행사 · 요금 오답»이 겹침 · 11번과 연달아 입장료 | 주말 장터 안내 · 비 오는 날이 틀린 보기 |
+| 하 14 | 오답이 대본에 안 나와 너무 쉬움 | 꽃 색 · 벌의 몸을 대본에 넣음 |
+| 하 18 · 19 · 중 18 | 정답만 김 · «animal doctor» 가 어색 | 보기 길이 고르게 · «the vet» |
+| 하 20 · 중 20 · 상 20 | 상황 설명이 답을 거의 그대로 말함 · 세 세트 모두 «how about ~ing» 꼴 · (round2 · 셋째) 정답만 김 · 상황 설명과 정답이 같은 말 | 상황 설명을 덜 드러내게 · 정답 꼴을 세트마다 다르게 · 보기 길이 고르게 |
+| 중 3 | 자기 일정을 두 번 잊음 · (round2) ⑤ 3:00 이 대본에 없음 · (셋째) 1시를 먼저 제안함 | 3시를 제안했다가 가게 닫는 시각으로 마다함 · «I just remembered» |
+| 중 5 | «next Friday» 로 옮긴 날과 앞뒤가 안 맞음 · (round2) 대사가 답을 말함 · (셋째) 매주 수업과 옮긴 날의 관계가 흐림 | «this Friday» · 다음 주 화요일에 보충 · 보기 «수업을 다음 주로 옮기려고» |
+| 중 10 | 바퀴 조건이 거르는 보기가 없음 · (round2) 가격 조건이 놀고 «말씀하신 100달러»의 근거가 없음 | 표를 다시 짬 — 높이 → 팔걸이 → 바퀴 → 예산 100달러가 한 줄씩 거름 · 첫 말에 예산 |
+| 상 5 | 정답 보기만 김 · (round2) 목적이 바로 드러남 · (셋째) «a whole week» 가 날짜와 어긋남 | 보기 길이 고르게 · «something could be done about the date» · «five days» |
+| 상 12 | 틀린 보기가 «무료 ↔ 10달러»로 바로 드러남 | 어른 · 어린이 요금으로 갈라 «어른 5달러»가 틀린 보기 |
+| 상 15 | 정답 대화가 그림 속 행동을 그대로 말함 · (round2) «step four» 가 «Number four» 와 겹침 | «Keep it straight while I figure out this part» · 그림 설명은 «설명서를 살피는» 여자 |
+| 상 17 | 정답의 단서가 대화에 없음 | 결정이 안 생기는 까닭을 «병을 한 시간마다 들어 봄»으로 — 정답 «병을 자주 드는 것이 문제» |
+
+- 다시 풀기: round2(22문항) 22/22 · 애매 0 → 셋째(8문항) 8/8 · 애매 0 → 남은 가벼운 흠(하 20 · 중 3 · 중 5 · 상 5 · 상 15)을 다듬고 **합성 뒤 60문항을 마지막으로 다시 풀었다**(§7 — 60/60 · 애매 0).
+- 15번 «번호 읽는 이 M 바로 뒤에 M»: 번호 읽는 이(man)와 화자(boy · 상은 다른 목소리)의 목소리가 갈린다 — 하 · 중 cedar / echo · 상 cedar / onyx.
+
+### 6.2 그림 자리 — Codex 가 그릴 것(18자리)
+
+- 세트마다 1번(보기 그림 다섯) · 15번(그림 상황 발문 그림 하나)이다. 10번 표는 글 보기라 그림이 없다.
+
+#### 하 1번 — 정답 ②
+
+- 맞는 그림과 틀린 그림을 가르는 것: 물병 다섯 개는 뚜껑(빨대 뚜껑 · 돌려 여는 뚜껑), 옆 손잡이(있음 · 없음), 별 그림(있음 · 없음) 세 가지로만 갈린다. 크기 · 모양 · 색 · 각도는 다섯 장 모두 같게. 정답 ② 와 ④ 는 별 그림으로만 갈리니 별은 또렷하게.
+
+| 자리 | 크기(px) | 열쇠 | 그림 내용 | Codex 지시문(영어) |
+|---|---|---|---|---|
+| ① | 300×300 | `pending/high1-2025-1/low/q01-c1.png` | 빨대 뚜껑, 손잡이 있음, 별 그림 | A plastic water bottle with a flip-up straw lid, a small carrying handle on the side, and a few small stars printed on it. Plain white background, no text, no logos. |
+| ② | 300×300 | `pending/high1-2025-1/low/q01-c2.png` | 빨대 뚜껑, 손잡이 없음, 그림 없음 | A plastic water bottle with a flip-up straw lid, no handle, and plain sides with no pictures. Plain white background, no text, no logos. |
+| ③ | 300×300 | `pending/high1-2025-1/low/q01-c3.png` | 돌려 여는 뚜껑, 손잡이 없음, 그림 없음 | A plastic water bottle with a simple screw cap, no handle, and plain sides with no pictures. Plain white background, no text, no logos. |
+| ④ | 300×300 | `pending/high1-2025-1/low/q01-c4.png` | 빨대 뚜껑, 손잡이 없음, 별 그림 | A plastic water bottle with a flip-up straw lid, no handle, and a few small stars printed on it. Plain white background, no text, no logos. |
+| ⑤ | 300×300 | `pending/high1-2025-1/low/q01-c5.png` | 돌려 여는 뚜껑, 손잡이 있음, 그림 없음 | A plastic water bottle with a simple screw cap, a small carrying handle on the side, and plain sides with no pictures. Plain white background, no text, no logos. |
+
+#### 하 15번 — 정답 ①
+
+- 맞는 그림과 틀린 그림을 가르는 것: 보기는 소리(짧은 대화 다섯)다. «휴대전화로 크게 통화하는 남학생 + 입에 손가락을 댄 여자 사서»가 또렷해야 한다. 책을 건네거나 빈자리를 가리키는 모습은 그리지 않는다. 글자 없는 그림으로.
+
+| 자리 | 크기(px) | 열쇠 | 그림 내용 | Codex 지시문(영어) |
+|---|---|---|---|---|
+| 발문 | 640×400 | `pending/high1-2025-1/low/q15-stem.png` | 도서관에서 남학생이 휴대전화로 크게 통화하고, 여자 사서가 입에 손가락을 대고 조용히 하라고 하는 그림 | A simple flat illustration of a quiet library: a boy standing between bookshelves is talking loudly on his phone, and a woman librarian nearby is holding a finger to her lips to ask him to be quiet. Other students are reading at tables. No text, no signs with words. |
+
+#### 중 1번 — 정답 ④
+
+- 맞는 그림과 틀린 그림을 가르는 것: 손목시계 다섯 개는 판 모양(둥긂 · 네모), 줄(가죽 · 금속), 판의 숫자(1 ~ 12 숫자 · 숫자 없이 짧은 선) 세 가지로만 갈린다. 크기 · 바늘 · 색 · 각도(정면)는 다섯 장 모두 같게. 정답 ④ 와 ⑤ 는 숫자로만 갈리니 숫자는 또렷하게. 상표 글자는 넣지 않는다.
+
+| 자리 | 크기(px) | 열쇠 | 그림 내용 | Codex 지시문(영어) |
+|---|---|---|---|---|
+| ① | 300×300 | `pending/high1-2025-1/mid/q01-c1.png` | 둥근 판, 가죽 줄, 숫자 있음 | A wristwatch with a round face, a leather strap and numbers 1 to 12 on the dial, seen from the front. Plain white background, no brand names, no other text. |
+| ② | 300×300 | `pending/high1-2025-1/mid/q01-c2.png` | 네모난 판, 금속 줄, 숫자 있음 | A wristwatch with a square face, a metal link band and numbers 1 to 12 on the dial, seen from the front. Plain white background, no brand names, no other text. |
+| ③ | 300×300 | `pending/high1-2025-1/mid/q01-c3.png` | 둥근 판, 금속 줄, 숫자 없음 | A wristwatch with a round face, a metal link band and simple short lines instead of numbers on the dial, seen from the front. Plain white background, no text. |
+| ④ | 300×300 | `pending/high1-2025-1/mid/q01-c4.png` | 네모난 판, 가죽 줄, 숫자 없음 | A wristwatch with a square face, a leather strap and simple short lines instead of numbers on the dial, seen from the front. Plain white background, no text. |
+| ⑤ | 300×300 | `pending/high1-2025-1/mid/q01-c5.png` | 네모난 판, 가죽 줄, 숫자 있음 | A wristwatch with a square face, a leather strap and numbers 1 to 12 on the dial, seen from the front. Plain white background, no brand names, no other text. |
+
+#### 중 15번 — 정답 ⑤
+
+- 맞는 그림과 틀린 그림을 가르는 것: 보기는 소리(짧은 대화 다섯)다. «자리에서 일어나 손으로 자리를 가리키는 남학생 + 지팡이를 짚은 할머니»가 또렷해야 한다. 하차 단추를 누르는 손 · 우산 · 요금 단말기 · 노선 번호는 두드러지지 않게. 글자 없는 그림으로.
+
+| 자리 | 크기(px) | 열쇠 | 그림 내용 | Codex 지시문(영어) |
+|---|---|---|---|---|
+| 발문 | 640×400 | `pending/high1-2025-1/mid/q15-stem.png` | 버스 안에서 앉아 있던 남학생이 일어나며 지팡이를 짚은 할머니에게 자리를 권하는 그림 | A simple flat illustration inside a city bus: a high school boy is standing up from his seat and gesturing politely toward it, offering it to an elderly woman holding a walking cane. Other passengers are holding the straps. No text, no route numbers. |
+
+#### 상 1번 — 정답 ②
+
+- 맞는 그림과 틀린 그림을 가르는 것: 러그 다섯 장은 모양(둥긂 · 네모), 무늬(줄무늬 · 체크무늬), 가장자리 술 장식(있음 · 없음)으로만 갈린다. 색 · 크기 · 보는 각도(위에서 본 모습)는 다섯 장 모두 같게. 정답 ② 와 ⑤ 는 술 장식으로만 갈리니 술은 또렷하게.
+
+| 자리 | 크기(px) | 열쇠 | 그림 내용 | Codex 지시문(영어) |
+|---|---|---|---|---|
+| ① | 300×300 | `pending/high1-2025-1/high/q01-c1.png` | 둥근 러그, 줄무늬, 가장자리 술 장식 있음 | A round rug with a striped pattern and short fringe tassels around the edge, seen from above. Plain white background, no text. |
+| ② | 300×300 | `pending/high1-2025-1/high/q01-c2.png` | 네모난 러그, 체크무늬, 술 장식 없음 | A rectangular rug with a checked pattern and clean plain edges with no fringe, seen from above. Plain white background, no text. |
+| ③ | 300×300 | `pending/high1-2025-1/high/q01-c3.png` | 네모난 러그, 줄무늬, 술 장식 없음 | A rectangular rug with a striped pattern and clean plain edges with no fringe, seen from above. Plain white background, no text. |
+| ④ | 300×300 | `pending/high1-2025-1/high/q01-c4.png` | 둥근 러그, 체크무늬, 술 장식 없음 | A round rug with a checked pattern and clean plain edges with no fringe, seen from above. Plain white background, no text. |
+| ⑤ | 300×300 | `pending/high1-2025-1/high/q01-c5.png` | 네모난 러그, 체크무늬, 술 장식 있음 | A rectangular rug with a checked pattern and short fringe tassels on the two short ends, seen from above. Plain white background, no text. |
+
+#### 상 15번 — 정답 ④
+
+- 맞는 그림과 틀린 그림을 가르는 것: 보기는 소리(짧은 대화 다섯)다. «텐트 기둥을 두 손으로 잡은 남자 + 설명서를 읽으며 가리키는 여자 + 반쯤 세운 텐트»가 또렷해야 한다. 모닥불 · 장작 · 침낭 · 낚싯대 · 호수 · 벌레 퇴치제는 그리지 않는다. 설명서에 글자를 넣지 않는다.
+
+| 자리 | 크기(px) | 열쇠 | 그림 내용 | Codex 지시문(영어) |
+|---|---|---|---|---|
+| 발문 | 640×400 | `pending/high1-2025-1/high/q15-stem.png` | 캠핑장에서 남자가 텐트 기둥을 잡고 서 있고, 여자가 설명서를 들여다보며 살피는 그림 | A simple flat illustration of a campsite: a man is holding a tall tent pole upright with both hands while a half-built tent lies on the grass, and a woman beside him is reading an instruction sheet and pointing at it. Trees in the background. No campfire, no fishing rods, no text on the sheet. |
+
+
+## 7. 도구 고침 뒤(리드 지시 msg_60f74e088bc4 · msg_5b0762f556aa · msg_213a1eb47541)
+
+### 7.1 받은 시점
+
+- 05:04 — 고1 2025-1 의 세트 전사 검사(6)를 옛 도구로 끝낸 뒤 `chrismathone/listen-var-fix` 를 합쳤다(ca0086535 · ea7da1e44 — 전사 열쇠 PCM · 예산 문 · 검수 끝 표지 · cost-report 사본 값 0). 하던 명령 중간에는 합치지 않았다.
+- 05:20 — 전사 열쇠 옮김(`--apply`)이 끝난 뒤 한 번 더 합쳤다(8c87ed671 · f8d9be34f — 표지의 `files` 칸).
+- 도구 시험 `listeningPracticeVariantsTools.test.ts`(`--maxWorkers=2`): 50/50 → 54/54.
+
+### 7.2 전사 열쇠 옮김(값 0)
+
+| 회차 | 문항 전사 옮김 · 이미 | 조각 전사 옮김 · 이미 | 맞댄 상관 최소 |
+|---|---|---|---:|
+| 중2 2026-1 | 0 · 126 | 0 · 534 | 0.985 |
+| 중3 2025-1 | 0 · 125 | 0 · 635 | 0.981 |
+| 중3 2025-2 | 0 · 125 | 0 · 636 | 0.982 |
+| 중3 2026-1 | 0 · 123 | 0 · 632 | 0.984 |
+| 중3 2026-2 | **127** · 0 | **121** · 524 | 0.977 |
+| 고1 2025-1 | **127** · 0 | **671** · 0 | 0.983 |
+
+- 앞 넷은 이 갈래가 받기 전에 이미 옮겨져 있었다(04:34 ~ 04:39 의 사본 — §5 에 적은 것). 옮긴 것은 이 갈래가 옛 도구로 받아 둔 두 회차뿐이다.
+- 중2 2026-1 의 «지금 소리와 다름(그대로)» 문항 전사 145 · 조각 14 는 시범 때 버린 옛 판의 것이다.
+- 여섯 회차 모두 `cost-report.ts $R` 로 `cost.json` 을 새 셈으로 다시 썼다. 앞 네 회차의 값은 §1 ~ §4 와 같다(중3 2025-2 만 반올림 $0.001 차이).
+
+### 7.3 새 도구로 다시 한 것
+
+1. **전사 검사(`--yes` 없이)** 18판 — 받아 둔 전사로 모두 됐다(값 0).
+2. **조각 검수 `qa-clips --yes --strict`** 18판 — 16판 통과.
+   - 새 도구는 이름을 알려 주고 받아 적기 · 다시 고르기를 하는데, 그 몫으로 6판에서 $0.016 이 들었다.
+   - 못 넘은 둘은 숫자 표기 거짓 경보다.
+     - 중3 2026-1 중 q4-l2: 원고 «two thirty, three, and three thirty» ↔ 전사 «2:30, 3, and 3:30». 도구가 «33 → 3» 으로 센다.
+     - 고1 2025-1 상 q18-l3: 원고 «The 12th» ↔ 전사 «The twelfth». 도구가 «빠짐 1» 로 센다.
+   - 두 곳 모두 받아 적은 글은 온전하다. 리드 지시대로 원고는 비틀지 않았다.
+3. **다시 이어 붙이기** — 조각 검수가 `retakes.json` 을 새 꼴로 다시 쓰며 몇 조각의 녹음을 다시 골랐다. 그래서 16판의 음원 바이트가 바뀌었다(중3 2025-1 하 · 중3 2025-2 중만 그대로).
+4. **바뀐 문항만 다시 전사(`check-transcripts --yes`)** — 16판 · 문항 1 ~ 5개씩 · ≈ $0.146.
+5. **`metrics --strict`** 여섯 회차 모두 통과(속도는 바뀐 음원으로 다시 쟀다 — 모두 기준 안).
+6. **합성 뒤 마지막 정답 없이 풀기** — 다섯 회차는 마지막 다듬기(답이 바뀌지 않는 고침)가 마지막 풀이보다 뒤였다.
+   - 옛 풀이 파일에 지금 풀이지의 지문을 찍으면, 다듬기 전에 푼 것을 지금 글로 푼 것으로 적게 된다. 그래서 찍지 않았다.
+   - 대신 회차마다 새 에이전트가 지금 풀이지 세 개만 읽고 60문항을 다시 풀었다.
+   - 결과: **300/300 일치 · 애매 0**. 그 파일만 `solve-sheet.ts $R --stamp` 했다.
+
+   | 회차 | 마지막 풀이 파일 |
+   |---|---|
+   | 중3 2025-1 | `round3.json` |
+   | 중3 2025-2 · 2026-1 · 2026-2 · 고1 2025-1 | `round4.json` |
+
+   - 중2 2026-1 은 원고가 마지막 풀이(round2)보다 앞서 다시 풀지 않았다.
+   - 이 풀이에서 짚인 흠은 답과 상관없는 표현 몇 곳뿐이다(중3 2025-1 중 2 · 상 13 의 날짜와 요일 — 대본에 연도가 없음 · 중3 2026-1 상 9 단수 · 복수 · 중3 2026-2 하 18 · 하 20 표현). 고치지 않았다 — 고치면 다시 합성해야 한다.
+7. **고1 2025-1 하 5번 인물 라벨** «피자 가게 직원» → «식당 직원»(검산 반영 때 식당 문항으로 바뀐 것을 놓쳤다). `source.json` 에만 있는 칸이라 세트 · 음원 · 풀이지는 그대로다.
+
+도구 고침 뒤 더 든 값은 **≈ $0.166** 이다.
+
+| 회차 | 더 든 값 |
+|---|---:|
+| 중2 2026-1 | $0.013 |
+| 중3 2025-1 | $0.016 |
+| 중3 2025-2 | $0.018 |
+| 중3 2026-1 | $0.038 |
+| 중3 2026-2 | $0.031 |
+| 고1 2025-1 | $0.050 |
+
+### 7.4 검수 끝 표지 — 18판을 새 꼴(`setSha256` · `files`)로 썼다
+
+모든 판에서 지금 `set.json` · `audio.mp3` 의 sha256 과 맞는다(18/18). **끝 0판** — 그림이 아직 없어 모두 «그림 대기 6»(중2 2026-1 은 11)이다.
+
+| 남은 까닭 | 판 |
+|---|---|
+| 그림만 | 중2 2026-1 상 · 중3 2025-1 하 · 상 · 중3 2026-2 하 · 중 — 5판 |
+| 그림 + 문항 전사 기준 밖(아래 표기 차이) | 11판 |
+| 그림 + 문항 전사 기준 밖 + 조각 남은 흠(위 숫자 표기 거짓 경보) | 중3 2026-1 중 · 고1 2025-1 상 — 2판 |
+
+- «다시 풀이 대기»는 0이다(§7.3 의 6).
+- «문항 전사 기준 밖»은 모두 이름 · 숫자를 받아 적은 꼴의 차이다. 새 도구도 이것들을 표기 차이로 거르지 못한다 — 사람이 들을 곳이다.
+
+| 회차 · 판 · 번호 | 원고 → 전사 |
+|---|---|
+| 중2 2026-1 하 19 · 중 9 | Junho → «Juho» · Sumi → «me» |
+| 중3 2025-1 중 17 · 중3 2025-2 하 19 | Sora → «sure» |
+| 중3 2025-2 중 2 | «twelve thirty» ↔ «12.30» |
+| 중3 2025-2 상 19 | Jiyu → «woo» · Ms → «Miss» |
+| 중3 2026-1 하 17 · 중 4 · 상 3 | Mina → «Jimena» · «three thirty» ↔ «3:30» · Ms → «Miss» |
+| 중3 2026-2 상 1 | Lena → «Wina» |
+| 고1 2025-1 하 6 · 하 20 · 중 16 | Sena → «Sina» · Mina → «Nina» · Taeho → «Tejo» |
+| 고1 2025-1 상 5 | Steven → «Stephen» · «4-7-2-1» ↔ «4721» |
+
+- 발문 CER 10% 넘음: 중2 2026-1 중 1 · 중3 2025-1 중 4 · 중3 2025-2 중 4 · 상 13 · 중3 2026-1 하 14 · 15 · 20 · 고1 2025-1 하 12.
+  - 모두 세트 전사가 발문 앞머리(«○번.»)를 자르거나 바꿔 적은 것이다.
+  - 조각 전사로는 온전하다. 다만 고1 하 12 는 «십이 번»을 «CD번»으로 받아 적어, 사람이 들어 볼 곳이다.
+
+### 7.5 갈래 2 든 값 — 고친 cost-report 의 셈
+
+| 회차 | 합계 | 이 갈래가 산 것 |
+|---|---:|---:|
+| 중2 2026-1 | $1.595 | $1.595 |
+| 중3 2025-1 | $1.452 | $1.452 |
+| 중3 2025-2 | $1.295 | $1.295 |
+| 중3 2026-1 | $1.322 | $1.322 |
+| 중3 2026-2 | $1.363 | $1.363 |
+| 고1 2025-1 | $1.769 | $1.507(원본 짜임 재기 $0.263 은 이미 있던 것) |
+| **합** | **$8.796** | **$8.533** |
+
+- 회차 상한 $2 · 갈래 상한 $10 안이다.
+- 429 · insufficient_quota 는 한 번도 나지 않았다.
