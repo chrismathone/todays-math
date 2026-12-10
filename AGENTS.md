@@ -329,6 +329,10 @@ audio; retired originals and transcripts are not generation inputs.
 그래야 은행 · 시험지 구성 · 발행 · 학생 접근 · 음원 권한을 지난다. 판정은 `externalSourcePolicy.ts` 와 SQL 이 똑같이 한다.
 그 밖의 것은 지금처럼 막힌다: 10-06 에 지운 옛 출처 ID · 모의고사 · EBS 표기 · 승인 기록이 없는 외부 자료.
 등록할 때는 `d166Source.ts` 가 출처와 문항 메타에 승인 기록을 붙인다.
+🔴 승인 기록은 화면이 붙이는 범위 표지이지 인가 절차가 아니다. 들이는 길은 서버 스위치
+`ENGLISH_LISTENING_NATIONAL_IMPORT=on` 일 때만 열린다(값이 없으면 꺼짐 — 등록 화면에 전국 선택지가 없고,
+서버도 전국 원본 세트의 만들기 · 고치기 · 발행을 403 으로 거절한다 · `nationalImport.ts`).
+원장님이 권리를 확인하신 뒤에 켠다 — 스위치를 켜는 일은 리드 · 원장님 몫이다.
 이 원본은 D-166 연습 세트의 재료다(원본 + 변형 하 · 중 · 상, 72세트 · `src/contracts/listeningPractice.contract.ts`).
 위 패턴 문서의 «retired originals are not generation inputs» 는 10-06 에 지운 원본에 대한 말이라 그대로 둔다.
 기록은 [`docs/planning/tracks/reports/listening-practice-20261210/core.md`](docs/planning/tracks/reports/listening-practice-20261210/core.md).

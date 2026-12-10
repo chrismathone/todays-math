@@ -25,6 +25,12 @@ This records removal from the current service and audited work folders. Git hist
 - 문서 안에 승인 기록(결정 D-166 · 2026-12-10 · 범위 `national_listening:2025-2026:middle1-high3`)이 있다.
 - 출처 칸이 그 범위에 맞는다.
 
+🔴 승인 기록은 **등록 화면이 붙이는 범위 표지이지 인가 절차가 아니다.** 누가 들였는지 · 권리를 확인했는지는 말하지 않는다. 그래서 들이는 길은 서버 스위치 하나로 따로 닫아 둔다.
+
+- `ENGLISH_LISTENING_NATIONAL_IMPORT=on` 일 때만 열린다. 값이 없거나 다른 값이면 꺼짐이다.
+- 꺼져 있으면 등록 화면에 «전국 영어듣기능력평가» 선택지가 없다. 서버도 전국 원본 세트의 만들기 · 고치기 · 발행을 403 으로 거절한다(`src/lib/english/listening/nationalImport.ts` · `runtime/sets.ts`).
+- 원장님이 원본의 권리 · 이용 범위를 확인하신 뒤에 켠다. main 에 합쳐져 있어도 켜기 전에는 아무도 들이지 못한다.
+
 그 밖의 것은 지금처럼 막힌다(`src/lib/english/listening/externalSourcePolicy.ts` · `availableListeningDocument`).
 
 - 10-06 에 지운 옛 출처 ID(`ebs-middle-…` · `ebsi-high-…`)
