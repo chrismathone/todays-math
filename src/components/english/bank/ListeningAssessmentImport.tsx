@@ -2,7 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ENGLISH_GRADES } from "@/contracts/english.contract";
-import { LISTENING_MAX_DURATION_MS } from "@/contracts/englishListeningSource.contract";
+import {
+  LISTENING_D166_PROVIDER,
+  LISTENING_MAX_DURATION_MS,
+} from "@/contracts/englishListeningSource.contract";
 import type { ListeningSetDetail } from "@/contracts/englishListeningHttp.contract";
 import type { ListeningAudioRef } from "@/contracts/englishListening.contract";
 import type { ListeningEditQuestion } from "../listening/listeningDraft";
@@ -15,6 +18,11 @@ import { uploadListeningAudio } from "../listening/listeningUpload";
 import { ListeningTeacherAudio } from "../listening/ListeningTeacherAudio";
 import { usesWholeSourceAssessmentAudio } from "@/lib/english/listening/wholeSource";
 import {
+  d166NationalSource,
+  d166QuestionMetadata,
+  isD166Round,
+} from "@/lib/english/listening/d166Source";
+import {
   listeningPdfAnswers,
   readListeningPdfText,
   readListeningQuestionPdf,
@@ -25,16 +33,23 @@ import b from "./ListeningAssessmentImport.module.css";
 
 export function ListeningAssessmentImport({
   active = true,
+  nationalImport = false,
   onImported,
   onState,
 }: {
   active?: boolean;
+  /** 서버 스위치 `ENGLISH_LISTENING_NATIONAL_IMPORT=on`(은행 응답 `meta.nationalImport`) — 꺼져 있으면 «시험 종류» 칸이 없다. */
+  nationalImport?: boolean;
   onImported: (id: string) => void;
   onState?: (dirty: boolean, busy: boolean) => void;
 }) {
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [level, setLevel] = useState("중1");
+  // D-166(2026-12-10): 10-04 의 «시험 종류»를 되살린다 — 전국 영어듣기능력평가만, 승인 범위 안에서. 모의고사는 되살리지 않는다.
+  // 서버 스위치가 꺼져 있으면 칸 자체가 없다(main 화면 그대로) — 서버도 전국 원본의 등록 · 발행을 거절한다.
+  const [kind, setKind] = useState<"other" | "national_listening">("other");
+  const national = nationalImport && kind === "national_listening";
   const [year, setYear] = useState(new Date().getFullYear());
   const [round, setRound] = useState(2);
   const [provider, setProvider] = useState("직접 제작");
@@ -60,7 +75,7 @@ export function ListeningAssessmentImport({
   const uploaded = useRef<ListeningAudioRef | null>(null);
   const groupId = useRef("");
   const wholeSourceAudio = usesWholeSourceAssessmentAudio({
-    source: { kind: "other" },
+    source: { kind },
     groups: [{ questions }],
   });
   useEffect(() => {
@@ -145,6 +160,13 @@ export function ListeningAssessmentImport({
       );
       return;
     }
+    if (national && !isD166Round(level, year, round)) {
+      setError(
+        "전국 영어듣기능력평가는 2025 · 2026년 1 · 2회만 등록할 수 있습니다.",
+      );
+      return;
+    }
+    const d166 = { level, year, round, month: null };
     const request = new AbortController();
     controller.current = request;
     setBusy(true);
@@ -170,14 +192,19 @@ export function ListeningAssessmentImport({
             examId: null,
             basis: basis.trim(),
             rights,
-            source: {
-              kind: "other",
-              provider: provider.trim(),
-              year,
-              round,
-              month: null,
-              originalFilename: questionFile.name,
-            },
+            source: national
+              ? d166NationalSource({
+                  ...d166,
+                  originalFilename: questionFile.name,
+                })
+              : {
+                  kind: "other",
+                  provider: provider.trim(),
+                  year,
+                  round,
+                  month: null,
+                  originalFilename: questionFile.name,
+                },
           },
         );
         groupId.current = crypto.randomUUID();
@@ -237,7 +264,16 @@ export function ListeningAssessmentImport({
                 spokenText: transcript,
                 translation: null,
               },
-              questions,
+              // 승인 기록은 문항마다 붙인다 — 묶은 시험지로 옮겨 가도 따라간다.
+              questions: national
+                ? questions.map((question) => ({
+                    ...question,
+                    metadata: d166QuestionMetadata({
+                      ...d166,
+                      sourceNumber: question.sourceNumber!,
+                    }),
+                  }))
+                : questions,
             },
           ],
         },
@@ -283,7 +319,11 @@ export function ListeningAssessmentImport({
             void register();
           }}
         >
-          <h2>직접 제작한 듣기 자료 등록</h2>
+          <h2>
+            {national
+              ? "전국 영어듣기능력평가 등록"
+              : "직접 제작한 듣기 자료 등록"}
+          </h2>
           <fieldset disabled={busy || hasSaved} className={b.fields}>
             <label className={s.field}>
               제목
@@ -304,11 +344,29 @@ export function ListeningAssessmentImport({
                 ))}
               </select>
             </label>
+            {nationalImport ? (
+              <label className={s.field}>
+                시험 종류
+                <select
+                  value={kind}
+                  onChange={(event) => {
+                    setKind(event.target.value as typeof kind);
+                    setQuestions([]);
+                  }}
+                >
+                  <option value="other">직접 제작한 듣기 자료</option>
+                  <option value="national_listening">
+                    전국 영어듣기능력평가
+                  </option>
+                </select>
+              </label>
+            ) : null}
             <label className={s.field}>
               출제 기관
               <input
                 maxLength={200}
-                value={provider}
+                readOnly={national}
+                value={national ? LISTENING_D166_PROVIDER : provider}
                 onChange={(event) => setProvider(event.target.value)}
               />
             </label>
@@ -316,8 +374,8 @@ export function ListeningAssessmentImport({
               연도
               <input
                 type="number"
-                min={1900}
-                max={2200}
+                min={national ? 2025 : 1900}
+                max={national ? 2026 : 2200}
                 value={year}
                 onChange={(event) => setYear(Number(event.target.value))}
               />
@@ -327,7 +385,7 @@ export function ListeningAssessmentImport({
               <input
                 type="number"
                 min={1}
-                max={10}
+                max={national ? 2 : 10}
                 value={round}
                 onChange={(event) => setRound(Number(event.target.value))}
               />
@@ -383,9 +441,11 @@ export function ListeningAssessmentImport({
             </label>
           </fieldset>
           <p>
-            직접 작성·녹음하거나 직접 작성한 대본으로 만든 TTS 음원과 문제지를
-            등록하세요. 음원 최대 64MB·30분. 그림·표를 보존하며 정답이 없는
-            문항은 미정으로 남깁니다.
+            {national
+              ? "2025 · 2026년 중1~고3 전국 영어듣기능력평가만 등록합니다. 회차 전체 음원과 문제지를 그대로 보관합니다."
+              : "직접 작성·녹음하거나 직접 작성한 대본으로 만든 TTS 음원과 문제지를 등록하세요."}{" "}
+            음원 최대 64MB·30분. 그림·표를 보존하며 정답이 없는 문항은 미정으로
+            남깁니다.
           </p>
           {previewUrl && active && (
             <>
