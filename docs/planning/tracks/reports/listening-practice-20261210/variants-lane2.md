@@ -230,3 +230,103 @@ if (write) {
 |---|---|---|---|---|
 | 발문 | 720×360 | `pending/middle2-2026-1/high/q17-stem.png` | Moonlight Bike Ride 안내문 — 날짜 June 7, 출발 시각 (A), 모이는 곳 (B) | A neat event flyer titled "Moonlight Bike Ride" with three rows: "Date: June 7", "Start Time: (A)", "Meeting Place: (B)"; (A) and (B) are blank underlined spaces, with a small bicycle and a crescent moon in the corner. English text exactly as given, no other text. |
 
+
+## 2. 중3 2025-1
+
+| 항목 | 하 | 중 | 상 |
+|---|---|---|---|
+| 겹침 최대(같은 번호 / 원본 전체) | 5.9% / 5.9% | 4.9% / 4.9% | 3.4% / 3.4% |
+| 길이(원본 1521낱말 대비) | 1141 · 75.0% | 1472 · 96.8% | 1865 · 122.6% |
+| 빠르기 · 말 사이 쉼 | 0.75 · 800ms | 0.8 · 900ms | 0.9 · 850ms |
+| 대화 속도(원본 세트 122.5 wpm 대비) | 106 wpm · 86.8% | 117 · 95.8% | 140 · 114.2% |
+| 정답 분포 · 원본 같은 자리 | 4/4/4/4/4 · 0 | 4/4/4/4/4 · 0 | 4/4/4/4/4 · 0 |
+| 세트 WER | 0.1% | 0.3% | 0.1% |
+| 틀리게 들린 수 | 0 | 0 | 0 |
+| 이름 · 수 표기 차이(사람이 들을 것) | 17번 Jina(«Gina») · 12번 «500»↔«five hundred» | 15번 Han(«Hahn») · 17번 Sora(«Sara») · 13번 «16th»↔«sixteenth» | 0 |
+| 정답 없는 풀이 검산(합성 전) | 20/20 · 애매 0 | 20/20 · 애매 0 | 20/20 · 애매 0 |
+| 고친 것 → 다시 풀기(round2) | 6 · 8 · 12 · 20 → 4/4 | 13 → 1/1 | 20 → 1/1 |
+| 그림 자리 | 6 | 6 | 6 |
+| 든 값(세트) | $0.362 | $0.411 | $0.422 |
+
+- 0단계: whisper-1 은 대화 구간 4문항($0.126)이라 기준 미달 — 원본 세트의 문장 시각으로 잰 122.5 wpm(§0.3)을 썼다.
+- 차례: 원고 → metrics → 풀이지 → 정답 없는 검산 → 고침 → 다시 풀기 → 한 번만 합성(3 → 4 → 5 → 6). 피드백으로 다시 돈 것은 없다.
+- 조각 검수(4): 첫 녹음 흠 17 / 16 / 14 → 끝까지 흠은 위의 수 표기 차이뿐(리드가 도구에서 고친다).
+- 번호별 어휘 사다리: «중 > 상» 0 · «하 > 중» 0.
+- 회차 든 값 **$1.436**(0단계 $0.126 포함 · 회차 상한 $2).
+
+### 2.1 정답 없는 풀이 검산에서 고친 것(합성 전)
+
+| 세트 · 번호 | 짚인 흠 | 고친 것 |
+|---|---|---|
+| 하 6 | 셋째 대화 «thank you for your seat» 가 어색하고 고맙다는 말이 권하는 말보다 먼저 | «are you giving me your seat?» → «Please sit down here.» |
+| 하 8 | «펭귄은 대부분 남극점 같은 추운 곳에 산다» — 사실과 다름 | «지구 남쪽에 살고 많은 수가 남극처럼 추운 곳에» · 끝줄의 «can't fly» 되풀이도 바꿈(round2) |
+| 하 12 | 500 mL 가 셋인데 «these two» | «these two blue ones» |
+| 하 20 | 상황 설명이 «share his umbrella» 로 답을 그대로 말함 | «Jiho doesn't want Minsu to get wet.» |
+| 중 13 | 오답 날짜에 대본 근거가 없음 | 11일(토 · 붐빔) · 10일(발표회) · 15~17일(수학여행)을 넣어 날짜마다 빠지는 까닭을 줌 |
+| 상 20 | 상황 설명이 «suggest working on that part together» 로 답을 알려 줌 · (round2) 오답이 뚜렷이 어긋나 변별이 약함 | «문제를 고치도록 돕고 싶다»로 바꿈 · 오답을 «모두가 봤다»(무안) · «곡을 빼자»(피함) 꼴로 |
+
+### 2.2 그림 자리 — Codex 가 그릴 것(18자리)
+
+- 세트마다 1번(보기 그림 다섯) · 6번(그림 상황 발문 그림 하나)이다. 12번 표는 글 보기라 그림이 없다.
+- 6번 발문 그림은 짧은 대화 다섯 가운데 정답 장면 하나만 또렷해야 한다 — 다른 대화의 단서는 그리지 않는다.
+
+#### 하 1번 — 정답 ②
+
+- 맞는 그림과 틀린 그림을 가르는 것: 케이크 다섯 개는 모양(하트 · 동그라미 · 네모), 위 장식(딸기 · 초콜릿), 초(있음 · 없음) 세 가지로만 갈린다. 크림 색 · 크기 · 각도는 다섯 장 모두 같게. 정답 ② 와 ④ 는 «초가 있나»로만 갈리니 ④ 의 초는 또렷하게, ② 에는 초가 하나도 없게.
+
+| 자리 | 크기(px) | 열쇠 | 그림 내용 | Codex 지시문(영어) |
+|---|---|---|---|---|
+| ① | 300×300 | `pending/middle3-2025-1/low/q01-c1.png` | 하트 모양 케이크, 위에 딸기 | A heart-shaped white cream cake with fresh strawberries on top and no candles. Plain white background, no text. |
+| ② | 300×300 | `pending/middle3-2025-1/low/q01-c2.png` | 동그란 케이크, 위에 딸기, 초 없음 | A round white cream cake with fresh strawberries on top and no candles. Plain white background, no text. |
+| ③ | 300×300 | `pending/middle3-2025-1/low/q01-c3.png` | 동그란 케이크, 위에 초콜릿 | A round white cream cake with chocolate pieces on top and no strawberries, no candles. Plain white background, no text. |
+| ④ | 300×300 | `pending/middle3-2025-1/low/q01-c4.png` | 동그란 케이크, 위에 딸기와 초 | A round white cream cake with fresh strawberries on top and five lit candles. Plain white background, no text. |
+| ⑤ | 300×300 | `pending/middle3-2025-1/low/q01-c5.png` | 네모난 케이크, 위에 딸기 | A square white cream cake with fresh strawberries on top and no candles. Plain white background, no text. |
+
+#### 하 6번 — 정답 ③
+
+- 맞는 그림과 틀린 그림을 가르는 것: 보기는 소리(짧은 대화 다섯)다. 그림 한 장에는 «남학생이 일어나 지팡이를 든 할머니께 자리를 권하는» 장면만 또렷하면 된다. 시계 · 펜 · 정류장 표지 · 음악 같은 다른 대화의 단서는 그리지 않는다. 글자 없는 그림으로.
+
+| 자리 | 크기(px) | 열쇠 | 그림 내용 | Codex 지시문(영어) |
+|---|---|---|---|---|
+| 발문 | 640×400 | `pending/middle3-2025-1/low/q06-stem.png` | 버스 안에서 남학생이 자리에서 일어나 할머니께 자리를 내어 드리는 그림 | A simple flat illustration inside a city bus: a teenage boy is standing up from his seat and offering it to an elderly woman holding a cane, who is smiling at him. Other passengers sit in the background. No text, no signs with words. |
+
+#### 중 1번 — 정답 ⑤
+
+- 맞는 그림과 틀린 그림을 가르는 것: 책장 다섯 개는 칸 수(셋 · 넷), 아래 문(있음 · 없음), 바퀴(있음 · 없음) 세 가지로만 갈린다. 나무 색 · 크기 · 각도는 다섯 장 모두 같게. 정답 ⑤ 와 ③ 은 «바퀴가 있나»로만 갈리니 ③ 의 바퀴는 또렷하게, ⑤ 는 바퀴 없이 다리로 서게. 칸 수는 세기 쉽게 비워 둔다(책을 꽂지 않는다).
+
+| 자리 | 크기(px) | 열쇠 | 그림 내용 | Codex 지시문(영어) |
+|---|---|---|---|---|
+| ① | 300×300 | `pending/middle3-2025-1/mid/q01-c1.png` | 3칸 책장, 아래에 문, 바퀴 없음 | A simple wooden bookshelf with three open shelves and two small cabinet doors at the bottom, standing on plain legs with no wheels. Plain white background, no text. |
+| ② | 300×300 | `pending/middle3-2025-1/mid/q01-c2.png` | 4칸 책장, 아래 문 없음, 바퀴 없음 | A simple wooden bookshelf with four open shelves and no cabinet doors, standing on plain legs with no wheels. Plain white background, no text. |
+| ③ | 300×300 | `pending/middle3-2025-1/mid/q01-c3.png` | 4칸 책장, 아래에 문, 바퀴 있음 | A simple wooden bookshelf with four open shelves and two small cabinet doors at the bottom, standing on four small wheels. Plain white background, no text. |
+| ④ | 300×300 | `pending/middle3-2025-1/mid/q01-c4.png` | 3칸 책장, 아래 문 없음, 바퀴 있음 | A simple wooden bookshelf with three open shelves and no cabinet doors, standing on four small wheels. Plain white background, no text. |
+| ⑤ | 300×300 | `pending/middle3-2025-1/mid/q01-c5.png` | 4칸 책장, 아래에 문, 바퀴 없음 | A simple wooden bookshelf with four open shelves and two small cabinet doors at the bottom, standing on plain legs with no wheels. Plain white background, no text. |
+
+#### 중 6번 — 정답 ②
+
+- 맞는 그림과 틀린 그림을 가르는 것: 보기는 소리(짧은 대화 다섯)다. 그림 한 장에 «작은 신발을 든 손님 + 신발 상자를 들고 오는 점원»이 또렷해야 한다. 거울 · 탈의실 · 셔츠 · 영수증처럼 다른 대화의 단서는 그리지 않는다. 가격표 숫자나 글자는 넣지 않는다.
+
+| 자리 | 크기(px) | 열쇠 | 그림 내용 | Codex 지시문(영어) |
+|---|---|---|---|---|
+| 발문 | 640×400 | `pending/middle3-2025-1/mid/q06-stem.png` | 신발 가게에서 작은 신발을 들고 있는 여자 손님과 신발 상자를 들고 다가오는 남자 점원 그림 | A simple flat illustration inside a shoe store: a woman sits on a bench holding up one sneaker that is clearly too small for her foot, with a slightly troubled face, while a male clerk walks toward her carrying a shoe box. Shelves of shoes in the background. No text, no price tags with numbers. |
+
+#### 상 1번 — 정답 ①
+
+- 맞는 그림과 틀린 그림을 가르는 것: 배낭 다섯 개는 앞주머니(큰 것 하나 · 작은 것 둘), 옆 물병 주머니(있음 · 없음), 반사 띠(있음 · 없음) 세 가지로만 갈린다. 색 · 각도 · 크기는 다섯 장 모두 같게. 정답 ① 과 ③ 은 «반사 띠»로만 갈리니 ③ 의 은빛 띠는 굵고 또렷하게. 글자 · 머리글자는 어느 그림에도 넣지 않는다.
+
+| 자리 | 크기(px) | 열쇠 | 그림 내용 | Codex 지시문(영어) |
+|---|---|---|---|---|
+| ① | 300×300 | `pending/middle3-2025-1/high/q01-c1.png` | 앞주머니 하나(큼), 양옆 물병 주머니, 반사 띠 없음 | A hiking backpack shown from the front at a slight angle, with one large front pocket and a mesh water-bottle pocket on each side, no reflective strip. Plain white background, no text, no logos. |
+| ② | 300×300 | `pending/middle3-2025-1/high/q01-c2.png` | 앞주머니 둘, 양옆 물병 주머니, 반사 띠 없음 | A hiking backpack shown from the front at a slight angle, with two small front pockets stacked one above the other and a mesh water-bottle pocket on each side, no reflective strip. Plain white background, no text, no logos. |
+| ③ | 300×300 | `pending/middle3-2025-1/high/q01-c3.png` | 앞주머니 하나(큼), 양옆 물병 주머니, 반사 띠 있음 | A hiking backpack shown from the front at a slight angle, with one large front pocket, a mesh water-bottle pocket on each side, and a bright silver reflective strip across the front. Plain white background, no text, no logos. |
+| ④ | 300×300 | `pending/middle3-2025-1/high/q01-c4.png` | 앞주머니 하나(큼), 옆주머니 없음, 반사 띠 없음 | A hiking backpack shown from the front at a slight angle, with one large front pocket and smooth sides with no side pockets, no reflective strip. Plain white background, no text, no logos. |
+| ⑤ | 300×300 | `pending/middle3-2025-1/high/q01-c5.png` | 앞주머니 둘, 옆주머니 없음, 반사 띠 있음 | A hiking backpack shown from the front at a slight angle, with two small front pockets stacked one above the other, smooth sides with no side pockets, and a bright silver reflective strip across the front. Plain white background, no text, no logos. |
+
+#### 상 6번 — 정답 ⑤
+
+- 맞는 그림과 틀린 그림을 가르는 것: 보기는 소리(짧은 대화 다섯)다. 그림 한 장에 «열람실에서 휴대전화로 크게 통화하는 남자 + 출입문을 가리키는 여자 + 고개를 든 다른 학생들»이 또렷해야 한다. 휴대전화는 귀에 대고 말하는 모습으로(울리기만 하는 전화가 아니게). 책꽂이 표지 · 창밖 날씨처럼 다른 대화의 단서는 두드러지지 않게. 글자는 넣지 않는다.
+
+| 자리 | 크기(px) | 열쇠 | 그림 내용 | Codex 지시문(영어) |
+|---|---|---|---|---|
+| 발문 | 640×400 | `pending/middle3-2025-1/high/q06-stem.png` | 도서관 열람실에서 큰 소리로 통화하는 남자에게 여자가 다가가 손으로 출입문 쪽을 가리키는 그림 | A simple flat illustration of a quiet library reading room: a man at a table is talking loudly on his phone with an open mouth, while a woman standing beside him politely points toward the door. Other students at nearby tables are looking up, annoyed, from their books. A sign on the wall shows only a finger-on-lips icon, with no words. No text anywhere. |
+
