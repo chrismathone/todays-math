@@ -5,7 +5,7 @@
  * 묶음 «【19-20】 …» 은 두 꼴이다 — 묶음 발문만 있고 문항마다 대화가 따로 오거나(중학 응답 고르기),
  * 묶음 머리 바로 뒤에 지문 하나가 오고 문항에는 발문만 있다(고등 «다음을 듣고, 물음에 답하시오.»). 뒤의 꼴은
  * 묶인 문항마다 같은 문장을 쓰고 `shared` 에 범위를 적는다(맞춤은 한 번만 한다).
- * 무대 지시(`[Pause]`)와 빈칸 답 줄(`W: ____` · `Kevin: Heather, ____`)은 소리가 없어 뺀다.
+ * 무대 지시(`[Pause]`)와 답 줄(`W: ____` · `Dorian: Selin, ____` · 밑줄이 글에 없는 `Dorian: Selin,`)은 소리가 없어 뺀다.
  * 쪽 바닥(쪽 번호 · ⓒ 줄) · 안내(ANN) · 신호 줄은 어느 문항에도 넣지 않는다.
  * 🔴 결정적 · 순수 함수다. 파일을 읽거나 저장하지 않는다(호출은 `scripts/listening-practice/`).
  */
@@ -28,6 +28,15 @@ const GROUP_HEAD = /^\s*【\s*(\d{1,2})\s*[-~–]\s*(\d{1,2})\s*】\s*(.*)$/;
 const SPEAKER_LINE = /^\s*(?:Man|Woman|Boy|Girl|M|W|B|G)\s*:/;
 const STAGE = /\[[^\]]*\]/g;
 const BLANK_LINE = /_{3,}/;
+/**
+ * 상황 설명 문항의 답 줄 «이름: 상대 이름,» · «호칭. 이름: 상대 이름,» — 밑줄이 선으로 그려진 대본에서는 글에 밑줄이
+ * 없어 `BLANK_LINE` 이 못 거른다(고1 네 회차 20번, 검토 R2). 화자 표지(`M:` …)가 아닌 이름 표지 뒤에 이름 하나와
+ * 쉼표만 있는 줄이다 — 음원에는 이 말이 없다.
+ */
+const ANSWER_LINE =
+  /^\s*(?:(?:Mr|Mrs|Ms|Miss|Dr)\.\s*)?[A-Z][A-Za-z'-]*(?:\s+[A-Z][A-Za-z'-]*)?\s*:\s*(?:[A-Z][A-Za-z'-]*(?:\s+[A-Z][A-Za-z'-]*)?\s*,?)?\s*$/;
+const silentLine = (line: string) =>
+  BLANK_LINE.test(line) || (!SPEAKER_LINE.test(line) && ANSWER_LINE.test(line));
 const squeeze = (value: string) => value.replace(/\s+/g, " ").trim();
 const skipped = (line: string) =>
   line.includes("ⓒ") ||
@@ -51,7 +60,7 @@ export function parseNationalListeningScript(
   let mode: "outside" | "group" | "groupBody" | "prompt" | "body" = "outside";
   for (const line of text.split(/\r?\n/)) {
     // 안내(ANN)의 이어진 한국어 줄은 아래 «한글 줄은 본문에 넣지 않는다»가 버린다.
-    if (skipped(line) || BLANK_LINE.test(line)) continue;
+    if (skipped(line) || silentLine(line)) continue;
     const groupHead = line.match(GROUP_HEAD);
     if (groupHead) {
       group = {
