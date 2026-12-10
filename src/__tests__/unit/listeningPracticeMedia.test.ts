@@ -3,8 +3,9 @@
  * 듣기평가 연습 — 학생 음원 · 그림 길(D-166). 싣기 도구로 지어낸 세트 둘(원본 · 변형 low)을 PGlite 표에 넣고,
  * 실제 연습 서비스(실전 시작 · 재생 사건)와 실제 기존 음원 길(`createListeningMediaService` + 비공개 Storage API · 가짜 fetch)을 잇는다.
  *
- * 지키는 것: 보이는 세트의 것만 · 실전 중인 회차의 음원 전체는 거절 · 실전은 지금 문항 구간만 · 재생 사건 뒤 한 번의 창 안에서만 ·
- * 남의 실전은 없는 것 · 범위 요청은 구간 안의 자리로 · 그림은 세트의 열쇠만(실전 중이면 지금 문항의 것만).
+ * 지키는 것: 보이는 세트의 것만 · 실전 중인 회차의 음원 전체는 거절 · 실전은 지금 걸음 구간만(묶음은 한 구간 · 한 번) · 재생 사건 뒤
+ * 한 번의 창 안에서만 · 남의 실전은 없는 것 · 범위 요청은 구간 안의 자리로 · 그림은 세트의 열쇠만(실전 중이면 지금 걸음의 물음들 것만).
+ * 판이 오른 뒤: 판 · 실전은 연 판(`set_version`)의 채점 · 음원 · 구간 · 그림 — 저장소의 `version()` 으로 · 남이 연 옛 판은 404.
  * 교사 미리 듣기: 영어듣기 교사만 · 보이는 세트만(원본은 스위치) · 대본 · 해석 · 정답 · 음원(범위 요청) · 그림 · 실전 제한 없음.
  */
 import { mkdtempSync, rmSync } from "node:fs";
@@ -27,9 +28,12 @@ import {
 } from "../helpers/listeningPracticeFixture";
 import {
   memoryPracticeAudio,
+  shareSegment,
+  toneAudio,
   writeOriginalFolder,
   writeVariantFolder,
 } from "../helpers/listeningPracticeSetFolder";
+import { setAtVersion } from "@/lib/english/listening/practice/catalog";
 import { decodeMp3 } from "@/lib/english/listening/media/mp3";
 import { createListeningMediaService } from "@/lib/english/listening/media/service";
 import type { ListeningMediaStore } from "@/lib/english/listening/media/store";
@@ -74,6 +78,11 @@ const TEACHER = uuid(2);
 const STRANGER = uuid(3);
 const S1 = uuid(11);
 const S2 = uuid(12);
+/** 판이 오른 뒤의 시험 — 1 판에서 판 · 실전을 연 학생 */
+const S3 = uuid(13);
+const S4 = uuid(14);
+/** 실전 걸음(묶음)의 시험 — 아무 실전도 안 연 학생 */
+const S5 = uuid(15);
 let root: string;
 let db: PracticeDatabase;
 let clock = Date.parse("2026-12-14T01:00:00.000Z");
@@ -123,6 +132,7 @@ const deps = (): PracticeMediaDeps => ({
       throw new PracticeError(403, "FORBIDDEN", "영어듣기 메뉴가 없습니다.");
   },
   current: (setId) => catalog.current(setId),
+  version: (setId, version) => catalog.version(setId, version),
   list: () => catalog.list(),
   serveAudio: (grant, request, signal) =>
     media.serve(
@@ -148,7 +158,7 @@ beforeAll(async () => {
     users: [OWNER],
     branches: [],
     classes: [],
-    students: [S1, S2],
+    students: [S1, S2, S3, S4, S5],
   }));
   for (const folder of [
     writeOriginalFolder(root).folder,
@@ -365,8 +375,13 @@ describe("실전 — 지금 문항 구간만 · 한 번", () => {
         .status,
     ).toBe(200);
 
+    // 창은 «재생 + 문항 길이 + 5초» — 5초가 지나도 문항 길이 안이면 아직 받는다(긴 문항의 범위 재요청 · 검토 S9 M2)
+    tick(EXAM_MEDIA_WINDOW_MS + 500);
+    expect(
+      (await practice.examAudio(session(S2), exam.examId, 0, GET)).status,
+    ).toBe(200);
     // 재생 + 문항 길이 + 창이 지나면 같은 문항도 거절
-    tick(7_000 + EXAM_MEDIA_WINDOW_MS + 1);
+    tick(7_000 - 500 + 1);
     await rejects(
       practice.examAudio(session(S2), exam.examId, 0, GET),
       409,
@@ -391,6 +406,16 @@ describe("실전 — 지금 문항 구간만 · 한 번", () => {
       409,
       "ALREADY_PLAYED",
     );
+    // 답을 고르면 바로 다음(안 고르면 마감 전 «다음»은 409 NOT_YET — listen-feature 4차)
+    exam = await service.examCommand(session(S1), exam.examId, {
+      revision: exam.revision,
+      event: {
+        type: "answer",
+        index: 0,
+        itemId: variant.set.items[0]!.itemId,
+        choice: 1,
+      },
+    });
     exam = await service.examCommand(session(S1), exam.examId, {
       revision: exam.revision,
       event: { type: "next", index: 0 },
@@ -743,5 +768,338 @@ describe("교사 미리 듣기 — «회차» 탭", () => {
       `/api/english/listening/practice/preview/sets/${variant.set.setId}/images/a/../b.png`,
     ])
       expect((await http("GET", bad)).status, bad).toBe(404);
+  });
+});
+
+describe("판이 오른 뒤 — 연 판의 채점 · 음원 · 구간 · 그림(저장소의 version())", () => {
+  it("1 판에서 연 판 · 실전은 1 판을 읽고, 지금 학생은 2 판을 받는다", async () => {
+    clock = Date.parse("2026-12-18T01:00:00.000Z");
+    const setId = original.set.setId;
+    const first = original.set.items[0]!;
+    const stem = first.stemImage!.key;
+    // 1 판에서 혼자 연습 판(S3)과 실전(S4)을 연다
+    let run = await service.startRun(session(S3), {
+      setId,
+      itemId: first.itemId,
+      dictationForm: "basic",
+    });
+    expect(run.audio.assetId).toBe(audioId(original));
+    let exam = await service.startExam(session(S4), setId);
+
+    // 2 판 — 음원 · 그림 · 1번 정답 · 문장 글이 바뀐다(지어낸 글)
+    const plan = await planPracticeSetFolder({
+      folder: writeOriginalFolder(root, {
+        audio: toneAudio(32),
+        shade: 40,
+        edit: (set) => ({
+          ...set,
+          items: set.items.map((it, i) =>
+            i === 0
+              ? {
+                  ...it,
+                  answer: 4,
+                  sentences: it.sentences.map((x) => ({
+                    ...x,
+                    en: `Changed ${x.en}`,
+                  })),
+                }
+              : it,
+          ),
+        }),
+      }).folder,
+      nationalImport: true,
+    });
+    expect(
+      await applyPracticeImportPlan(
+        plan,
+        { ownerId: OWNER },
+        { db, audio: audioStore.audio },
+      ),
+    ).toMatchObject({ outcome: "new_version", version: 2 });
+    const second = (await catalog.current(setId))!;
+    expect(second.version).toBe(2);
+    expect(audioId(second)).not.toBe(audioId(original));
+    expect(second.media.images[stem]!.sha256).not.toBe(
+      original.media.images[stem]!.sha256,
+    );
+
+    // 리포트 · 채점이 쓰는 setAtVersion 이 저장소의 옛 판을 읽는다
+    expect(
+      (await setAtVersion(catalog, setId, 1))!.items[0]!.sentences[0]!.en,
+    ).toBe("This is a made-up line.");
+    expect(
+      (await setAtVersion(catalog, setId, 2))!.items[0]!.sentences[0]!.en,
+    ).toBe("Changed This is a made-up line.");
+
+    // 채점 — 1 판의 정답(2)으로 맞힌다(2 판의 정답은 4)
+    tick(8_000);
+    run = await service.runCommand(session(S3), run.runId, {
+      revision: run.revision,
+      event: { type: "listened" },
+    });
+    run = await service.runCommand(session(S3), run.runId, {
+      revision: run.revision,
+      event: { type: "answer", choice: 2 },
+    });
+    expect([run.phase, run.wrongCount]).toEqual(["dictation", 0]);
+    expect(run.audio.assetId).toBe(audioId(original));
+
+    // 회차 음원 — 1 판의 자산은 1 판을 연 학생에게만, 2 판의 자산은 모두에게
+    const oldAudio = await practice.setAudio(
+      session(S3),
+      setId,
+      audioId(original),
+      GET,
+    );
+    expect((await bytes(oldAudio)).equals(originalAudio)).toBe(true);
+    expect(
+      (await practice.setAudio(session(S3), setId, audioId(second), GET))
+        .status,
+    ).toBe(200);
+    await rejects(
+      practice.setAudio(session(S1), setId, audioId(original), GET),
+      404,
+      "NOT_FOUND",
+    );
+    expect(
+      (await practice.setAudio(session(S1), setId, audioId(second), GET))
+        .status,
+    ).toBe(200);
+
+    // 실전 구간 — 실전이 시작한 1 판의 구간
+    exam = await service.examCommand(session(S4), exam.examId, {
+      revision: exam.revision,
+      event: { type: "played", index: 0 },
+    });
+    // (두 판의 음원은 같은 소리 조각을 이은 것이라 구간 바이트가 같을 수 있다 — 판은 ETag 의 재생 음원 지문으로 가른다)
+    const clip = original.media.clips[first.itemId]!;
+    const examClip = await practice.examAudio(session(S4), exam.examId, 0, GET);
+    expect(examClip.headers.get("etag")).toBe(
+      `"${original.media.audio[0]!.playbackSha256}:${clip.start}-${clip.endExclusive}"`,
+    );
+    expect(original.media.audio[0]!.playbackSha256).not.toBe(
+      second.media.audio[0]!.playbackSha256,
+    );
+    expect(
+      (await bytes(examClip)).equals(
+        originalAudio.subarray(clip.start, clip.endExclusive),
+      ),
+    ).toBe(true);
+
+    // 그림 — 실전 중이면 그 실전의 판, 아니면 지금 판(옛 판을 연 학생은 옛 그림도)
+    const etag = async (studentId: string) =>
+      (await practice.image(session(studentId), setId, stem, GET)).headers.get(
+        "etag",
+      );
+    expect(await etag(S4)).toBe(`"${original.media.images[stem]!.sha256}"`);
+    expect(await etag(S1)).toBe(`"${second.media.images[stem]!.sha256}"`);
+    expect(await etag(S3)).toBe(`"${second.media.images[stem]!.sha256}"`);
+
+    // 원본 스위치를 끄면 판과 상관없이 없는 것
+    originals = false;
+    await rejects(
+      practice.setAudio(session(S3), setId, audioId(original), GET),
+      404,
+      "NOT_FOUND",
+    );
+    await rejects(
+      practice.examAudio(session(S4), exam.examId, 0, GET),
+      404,
+      "NOT_FOUND",
+    );
+  });
+});
+
+describe("id 는 한 꼴로 견준다(검토 B1)", () => {
+  it("대문자 setId 로도 실전 중 제한이 풀리지 않는다 · 같은 음원을 쓰는 다른 세트의 음원도 실전 중에는 닫힌다", async () => {
+    clock = Date.parse("2026-12-19T01:00:00.000Z");
+    originals = true;
+    const setId = variant.set.setId;
+    const upper = setId.toUpperCase();
+    const choice = (
+      variant.set.items[2]!.choices[0] as { image: { key: string } }
+    ).image.key;
+    await service.startExam(session(S1), setId);
+    await rejects(
+      practice.image(session(S1), upper, choice, GET),
+      409,
+      "EXAM_OPEN",
+    );
+    await rejects(
+      practice.setAudio(
+        session(S1),
+        upper,
+        audioId(variant).toUpperCase(),
+        GET,
+      ),
+      409,
+      "EXAM_OPEN",
+    );
+    // 주소로도 — 경로의 uuid 는 대문자도 지나지만 한 꼴로 넘긴다
+    const http = (url: string) =>
+      handlePracticeMediaHttp(
+        new Request(`http://x${url}`),
+        url
+          .slice("/api/english/learn/listening/practice/media/".length)
+          .split("/")
+          .map(decodeURIComponent),
+        session(S1),
+        { media: practice, enabled: () => true },
+      );
+    expect((await http(practiceMediaPaths.image(upper, choice))).status).toBe(
+      409,
+    );
+    expect((await http(practiceMediaPaths.image(setId, choice))).status).toBe(
+      409,
+    );
+
+    // 같은 음원 파일을 쓰는 다른 세트(변형 mid) — 자산이 같다. 실전 중인 판의 자산이면 다른 세트로 물어도 닫힌다
+    const mid = writeVariantFolder(root, "mid", {
+      audio: writeVariantFolder(root, "low").audio,
+    });
+    expect(
+      await applyPracticeImportPlan(
+        await planPracticeSetFolder({
+          folder: mid.folder,
+          nationalImport: true,
+        }),
+        { ownerId: OWNER },
+        { db, audio: audioStore.audio },
+      ),
+    ).toMatchObject({ outcome: "created", audio: "reused" });
+    const midSet = (await catalog.current(mid.set.setId))!;
+    expect(audioId(midSet)).toBe(audioId(variant));
+    await rejects(
+      practice.setAudio(session(S1), midSet.set.setId, audioId(midSet), GET),
+      409,
+      "EXAM_OPEN",
+    );
+    // 실전이 없는 학생은 받는다
+    expect(
+      (
+        await practice.setAudio(
+          session(S3),
+          midSet.set.setId.toUpperCase(),
+          audioId(midSet),
+          GET,
+        )
+      ).status,
+    ).toBe(200);
+  });
+});
+
+describe("실전 걸음 — 한 담화 두 물음은 한 구간 · 한 번(고2 · 고3 19 · 20번)", () => {
+  it("묶음 걸음은 구간 하나를 한 번의 창에서만 · 둘째 물음 자리로 다시 받지 못한다 · 그림은 두 물음 것 · 다음 걸음은 제 구간", async () => {
+    clock = Date.parse("2026-12-20T01:00:00.000Z");
+    // 1 · 2번이 한 걸음, 3번이 다음 걸음 — 걸음 번호와 문항 번호가 어긋나게(걸음 1 = 3번). 2번에도 발문 그림
+    const { folder } = writeVariantFolder(root, "high", {
+      edit: (set) => {
+        const shared = shareSegment(set, 0);
+        return {
+          ...shared,
+          items: shared.items.map((item, i) =>
+            i === 1
+              ? {
+                  ...item,
+                  stemImage: {
+                    key: "listening-variant/middle2/2026-2/high/q02-stem.png",
+                    width: 30,
+                    height: 20,
+                  },
+                }
+              : item,
+          ),
+        };
+      },
+    });
+    await applyPracticeImportPlan(
+      await planPracticeSetFolder({ folder, nationalImport: false }),
+      { ownerId: OWNER },
+      { db, audio: audioStore.audio },
+    );
+    const high = (await catalog.current(
+      (await catalog.summaries()).find((s) => s.kind === "high")!.setId,
+    ))!;
+    const [one, two, three] = high.set.items;
+    const clipOf = (itemId: string) => high.media.clips[itemId]!;
+    const etag = (itemId: string) =>
+      `"${high.media.audio[0]!.playbackSha256}:${clipOf(itemId).start}-${clipOf(itemId).endExclusive}"`;
+    // 묶음의 물음들은 같은 바이트 구간이다(같은 음원 구간 → 같은 프레임 경계) · 다음 걸음은 다른 구간
+    expect(clipOf(two!.itemId)).toEqual(clipOf(one!.itemId));
+    expect(etag(three!.itemId)).not.toBe(etag(two!.itemId));
+    const send = async (
+      exam: { examId: string; revision: number },
+      event: Parameters<typeof service.examCommand>[2]["event"],
+    ) =>
+      service.examCommand(session(S5), exam.examId, {
+        revision: exam.revision,
+        event,
+      });
+    const answer = (index: number, itemId: string, choice: number) =>
+      ({ type: "answer", index, itemId, choice }) as const;
+
+    let exam = await service.startExam(session(S5), high.set.setId);
+    expect(exam.steps).toBe(2);
+    exam = await send(exam, { type: "played", index: 0 });
+    const served = await practice.examAudio(session(S5), exam.examId, 0, GET);
+    expect(served.status).toBe(200);
+    expect(served.headers.get("etag")).toBe(etag(one!.itemId));
+    // 둘째 물음 자리(옛 문항 번호 1)로는 받지 못한다 — 번호 1 은 다음 걸음(3번)이다
+    await rejects(
+      practice.examAudio(session(S5), exam.examId, 1, GET),
+      409,
+      "MOVED_ON",
+    );
+    // 그림은 걸음의 두 물음 것 — 1번 · 2번 발문 그림은 보이고, 다음 걸음(3번) 보기는 닫힘
+    const choice = (three!.choices[0] as { image: { key: string } }).image.key;
+    for (const key of [one!.stemImage!.key, two!.stemImage!.key])
+      expect(
+        (await practice.image(session(S5), high.set.setId, key, GET)).status,
+      ).toBe(200);
+    await rejects(
+      practice.image(session(S5), high.set.setId, choice, GET),
+      409,
+      "EXAM_OPEN",
+    );
+    // 첫 물음을 골라도 같은 걸음 — 창 안의 범위 재요청은 받지만, 창은 걸음 길이 하나로 잰다(물음 수만큼 늘지 않는다)
+    exam = await send(exam, answer(0, one!.itemId, 1));
+    expect(exam.current).toBe(0);
+    tick(7_000 + EXAM_MEDIA_WINDOW_MS);
+    expect(
+      (await practice.examAudio(session(S5), exam.examId, 0, GET)).status,
+    ).toBe(200);
+    tick(1);
+    await rejects(
+      practice.examAudio(session(S5), exam.examId, 0, GET),
+      409,
+      "ALREADY_PLAYED",
+    );
+    // 둘째 물음을 고르고 다음 걸음 — 그 걸음의 구간(3번)
+    exam = await send(exam, answer(0, two!.itemId, 2));
+    exam = await send(exam, { type: "next", index: 0 });
+    await rejects(
+      practice.examAudio(session(S5), exam.examId, 1, GET),
+      409,
+      "NOT_PLAYED",
+    );
+    exam = await send(exam, { type: "played", index: 1 });
+    const next = await practice.examAudio(session(S5), exam.examId, 1, GET);
+    expect(next.status).toBe(200);
+    expect(next.headers.get("etag")).toBe(etag(three!.itemId));
+    expect(
+      (await practice.image(session(S5), high.set.setId, choice, GET)).status,
+    ).toBe(200);
+    await rejects(
+      practice.examAudio(session(S5), exam.examId, 2, GET),
+      409,
+      "MOVED_ON",
+    );
+    exam = await send(exam, answer(1, three!.itemId, 3));
+    exam = await send(exam, { type: "next", index: 1 });
+    await rejects(
+      practice.examAudio(session(S5), exam.examId, 1, GET),
+      409,
+      "FINISHED",
+    );
   });
 });

@@ -43,6 +43,7 @@ export const practiceMedia = createPracticeMedia({
   // 교사 미리 듣기 — 기존 교사 듣기 판정(영어듣기 메뉴 · 계정 상태)을 그대로 지난다
   teacher: (userId) => prismaPracticeAccess.teacher(userId),
   current: (setId) => practiceCatalog.current(setId),
+  version: (setId, version) => practiceCatalog.version(setId, version),
   list: () => practiceCatalog.list(),
   serveAudio: audio
     ? (grant, request, signal) =>

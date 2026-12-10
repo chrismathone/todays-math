@@ -4,7 +4,13 @@
  * 폴더는 임시 자리에 지어낸 세트로 만든다(원본 글 없음). 음원은 실제 비공개 Storage API(가짜 fetch) 로 올린다.
  */
 import { createHash } from "node:crypto";
-import { mkdtempSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
+import {
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  unlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -27,6 +33,11 @@ import {
   readPracticeSetState,
 } from "@/lib/english/listening/practice/setStore";
 import { decodeMp3 } from "@/lib/english/listening/media/mp3";
+import {
+  PRACTICE_CLIP_LEAD_FRAMES,
+  PRACTICE_CLIP_TRAIL_FRAMES,
+} from "@/lib/english/listening/practice/mediaMap";
+import { examSteps } from "@/lib/english/listening/practice/exam";
 
 vi.mock("server-only", () => ({}));
 
@@ -93,7 +104,12 @@ describe("계획 — 아무것도 쓰지 않는다", () => {
       expect(decoded.durationMs).toBeLessThan(
         item.audio.endMs - item.audio.startMs + 1_000,
       );
+      // 앞뒤 여유 4프레임씩(검토 S9 — M5 · M6): 시험 소리는 44.1kHz MPEG-1 이라 한 프레임 1152표본 ≈ 26.1ms
+      expect(decoded.durationMs).toBeGreaterThanOrEqual(
+        item.audio.endMs - item.audio.startMs + (8 * 1152 * 1000) / 44_100,
+      );
     }
+    expect(PRACTICE_CLIP_LEAD_FRAMES + PRACTICE_CLIP_TRAIL_FRAMES).toBe(8);
     // 이웃 문항과 겹치지 않는다
     expect(plan.clips[0]!.endExclusive).toBeLessThanOrEqual(
       plan.clips[1]!.start,
@@ -412,5 +428,274 @@ describe("싣기 — 자리표를 실제 자산으로 · 다시 돌려도 하나
         { db, audio: media.audio },
       ),
     ).rejects.toThrow("같은 ID 의 음원 자산");
+
+    // 크기 · 자리가 같고 재생 음원 지문만 다른 자산도 멈춘다(검토 S9 — M17)
+    const twin = memoryPracticeAudio();
+    const twinCarrier = await twin.audio.ensureCarrier(OWNER, new Date());
+    await twin.audio.putAsset({
+      assetId: practiceAudioAssetId(twinCarrier, plan.audio!.originalSha256),
+      carrierSetId: twinCarrier,
+      ownerId: OWNER,
+      bytes: plan.audio!.bytes,
+      playback: {
+        start: plan.audio!.start,
+        endExclusive: plan.audio!.endExclusive,
+        sha256: "f".repeat(64),
+        durationMs: plan.audio!.durationMs,
+      },
+      now: new Date(),
+    });
+    await expect(
+      applyPracticeImportPlan(
+        plan,
+        { ownerId: OWNER },
+        { db, audio: twin.audio },
+      ),
+    ).rejects.toThrow("같은 ID 의 음원 자산");
+  });
+
+  it("있던 자산을 다시 쓸 때 저장소의 객체가 없으면 멈춘다(검토 S2)", async () => {
+    const { db } = await bench();
+    const media = memoryPracticeAudio();
+    const deps = { db, audio: media.audio };
+    const first = writeOriginalFolder(root);
+    const created = await applyPracticeImportPlan(
+      await planPracticeSetFolder({
+        folder: first.folder,
+        nationalImport: true,
+      }),
+      { ownerId: OWNER },
+      deps,
+    );
+    writeOriginalFolder(root, { firstStem: "고친 지어낸 발문" });
+    const edited = await planPracticeSetFolder({
+      folder: first.folder,
+      nationalImport: true,
+    });
+    await media.storage.remove(media.records.get(created.assetId!)!.storage!);
+    await expect(
+      applyPracticeImportPlan(edited, { ownerId: OWNER }, deps),
+    ).rejects.toThrow("저장소의 객체가 없습니다");
+    expect(await readPracticeSetState(db, first.set.setId)).toMatchObject({
+      currentVersion: 1,
+    });
+  });
+
+  it("그림만 · 음원만 바뀐 폴더도 새 판이다(검토 S9 — M9 · M10)", async () => {
+    const { db } = await bench();
+    const media = memoryPracticeAudio();
+    const deps = { db, audio: media.audio };
+    const put = async (folder: string, nationalImport: boolean) =>
+      applyPracticeImportPlan(
+        await planPracticeSetFolder({ folder, nationalImport }),
+        { ownerId: OWNER },
+        deps,
+      );
+    const original = writeOriginalFolder(root);
+    expect(await put(original.folder, true)).toMatchObject({ version: 1 });
+    writeOriginalFolder(root, { shade: 40 });
+    expect(await put(original.folder, true)).toMatchObject({
+      outcome: "new_version",
+      version: 2,
+      audio: "reused",
+    });
+    // 변형은 자리표가 음원과 묶이지 않아 세트 글은 그대로 · 음원만 바뀐다
+    const low = writeVariantFolder(root, "low");
+    expect(await put(low.folder, false)).toMatchObject({ version: 1 });
+    writeVariantFolder(root, "low", { audio: toneAudio(28, { id3: true }) });
+    expect(await put(low.folder, false)).toMatchObject({
+      outcome: "new_version",
+      version: 2,
+      audio: "uploaded",
+    });
+  });
+});
+
+describe("확인 표지 · 원본 견주기 · 걸음(검토 F2 · F4 · F1 · S1)", () => {
+  it("review.json 이 없거나 확인 목록이 배열이 아니면 거절 — 원본도 변형도(닫힌 쪽으로)", async () => {
+    const { db } = await bench();
+    const media = memoryPracticeAudio();
+    const { folder } = writeOriginalFolder(root, { review: null });
+    const missing = await planPracticeSetFolder({
+      folder,
+      nationalImport: true,
+    });
+    expect(codes(missing)).toEqual(["REVIEW_MISSING"]);
+    await expect(
+      applyPracticeImportPlan(
+        missing,
+        { ownerId: OWNER },
+        { db, audio: media.audio },
+      ),
+    ).rejects.toThrow("REVIEW_MISSING");
+    writeFileSync(
+      path.join(folder, "review.json"),
+      JSON.stringify({ review: "none" }),
+    );
+    expect(
+      codes(await planPracticeSetFolder({ folder, nationalImport: true })),
+    ).toEqual(["REVIEW_UNREADABLE"]);
+    writeFileSync(path.join(folder, "review.json"), "{");
+    expect(
+      codes(await planPracticeSetFolder({ folder, nationalImport: true })),
+    ).toEqual(["REVIEW_UNREADABLE"]);
+
+    const low = writeVariantFolder(root, "low", { review: null });
+    expect(
+      codes(
+        await planPracticeSetFolder({
+          folder: low.folder,
+          nationalImport: false,
+        }),
+      ),
+    ).toEqual(["REVIEW_MISSING"]);
+    writeVariantFolder(root, "low", { review: 1 });
+    expect(
+      codes(
+        await planPracticeSetFolder({
+          folder: low.folder,
+          nationalImport: false,
+        }),
+      ),
+    ).toEqual(["REVIEW_LEFT"]);
+
+    // 낡은 검수 표지 — 검수 뒤에 set.json 을 고치면 거절 · 변형 표지에 지문이 없어도 거절(검토 F2 · 리드 2026-12-11)
+    const setFile = path.join(low.folder, "set.json");
+    const reviewFile = path.join(low.folder, "review.json");
+    writeVariantFolder(root, "low");
+    writeFileSync(setFile, `${readFileSync(setFile, "utf8")}\n`);
+    const stale = await planPracticeSetFolder({
+      folder: low.folder,
+      nationalImport: false,
+    });
+    expect(codes(stale)).toEqual(["REVIEW_STALE"]);
+    expect(stale.refusals[0]!.message).toContain("낡은 검수 표지");
+    writeVariantFolder(root, "low");
+    writeFileSync(reviewFile, JSON.stringify({ review: [] }));
+    expect(
+      codes(
+        await planPracticeSetFolder({
+          folder: low.folder,
+          nationalImport: false,
+        }),
+      ),
+    ).toEqual(["REVIEW_STALE"]);
+    // 원본은 칸이 있을 때만 잰다
+    const originalSet = path.join(folder, "set.json");
+    writeFileSync(
+      path.join(folder, "review.json"),
+      JSON.stringify({ review: [], setSha256: "0".repeat(64) }),
+    );
+    expect(
+      codes(await planPracticeSetFolder({ folder, nationalImport: true })),
+    ).toEqual(["REVIEW_STALE"]);
+    writeFileSync(
+      path.join(folder, "review.json"),
+      JSON.stringify({
+        review: [],
+        setSha256: createHash("sha256")
+          .update(readFileSync(originalSet))
+          .digest("hex"),
+      }),
+    );
+    expect(
+      (await planPracticeSetFolder({ folder, nationalImport: true })).refusals,
+    ).toEqual([]);
+
+    // 손으로 표지를 지운 계획도 쓰기가 한 번 더 막는다
+    writeVariantFolder(root, "low");
+    const ok = await planPracticeSetFolder({
+      folder: low.folder,
+      nationalImport: false,
+    });
+    expect(ok.refusals).toEqual([]);
+    await expect(
+      applyPracticeImportPlan(
+        { ...ok, review: null },
+        { ownerId: OWNER },
+        { db, audio: media.audio },
+      ),
+    ).rejects.toThrow("확인을 마친 표지");
+    expect(media.calls).toEqual({ ensureCarrier: 0, putAsset: 0 });
+  });
+
+  it("변형 음원이 원본 음원과 같으면 거절 — 그대로 복사 · 꼬리표만 바꾼 복사 · 원본 폴더 없음", async () => {
+    const original = writeOriginalFolder(root);
+    const plan = async (audio?: Buffer, originalsRoot?: string) =>
+      planPracticeSetFolder({
+        folder: writeVariantFolder(root, "low", audio ? { audio } : {}).folder,
+        nationalImport: false,
+        originalsRoot,
+      });
+    const copied = await plan(original.audio);
+    expect(codes(copied)).toEqual(["ORIGINAL_AUDIO"]);
+    expect(copied.refusals[0]!.message).toContain(
+      path.join("중2", "2026-2", "audio.mp3"),
+    );
+    // ID3 머리만 붙인 복사 — 재생 표현이 같다
+    expect(codes(await plan(toneAudio(30, { id3: true })))).toEqual([
+      "ORIGINAL_AUDIO",
+    ]);
+    expect((await plan()).refusals).toEqual([]);
+    // 원본 폴더가 없으면 견줄 수 없어 거절 — 다른 자리를 주면 그것과 견준다
+    rmSync(path.join(root, "listening-originals"), {
+      recursive: true,
+      force: true,
+    });
+    const elsewhere = path.join(root, "elsewhere");
+    expect(
+      codes(
+        await planPracticeSetFolder({
+          folder: path.join(root, "listening-variants", "중2", "2026-2", "low"),
+          nationalImport: false,
+        }),
+      ),
+    ).toEqual(["ORIGINALS_MISSING"]);
+    const { mkdirSync } = await import("node:fs");
+    mkdirSync(path.join(elsewhere, "a"), { recursive: true });
+    writeFileSync(path.join(elsewhere, "a", "x.mp3"), original.audio);
+    expect(codes(await plan(original.audio, elsewhere))).toEqual([
+      "ORIGINAL_AUDIO",
+    ]);
+  });
+
+  it("같은 음원 구간을 쓰는 이웃 문항은 한 걸음 · 걸음 사이 쉼이 짧으면 경고", async () => {
+    const { folder } = writeOriginalFolder(root, {
+      edit: (set) => {
+        const second = {
+          ...set.items[1]!,
+          audio: { ...set.items[1]!.audio, startMs: 8_100 },
+        };
+        return {
+          ...set,
+          items: [
+            set.items[0]!,
+            second,
+            {
+              ...set.items[2]!,
+              audio: second.audio,
+              sentences: second.sentences,
+            },
+          ],
+        };
+      },
+    });
+    const plan = await planPracticeSetFolder({ folder, nationalImport: true });
+    expect(plan.refusals).toEqual([]);
+    expect(plan.steps).toEqual([[2, 3]]);
+    expect(plan.warnings).toEqual([
+      "문항 사이 쉼이 100ms 입니다(1 · 2번) — 실전 구간 앞뒤 여유(약 0.1초)에 이웃 소리가 섞일 수 있습니다.",
+    ]);
+    const text = describePracticeImportPlan(plan).join("\n");
+    expect(text).toContain("같은 구간 묶음(실전 한 걸음): 2 · 3번");
+    expect(text).toContain("⚠ 문항 사이 쉼이 100ms");
+    // 떨어져 있는 같은 구간은 묶지 않는다(한 화면에 둘 수 없다)
+    const a = { assetId: "a", startMs: 0, endMs: 5_000 };
+    const b = { assetId: "a", startMs: 6_000, endMs: 9_000 };
+    expect(
+      examSteps({ items: [{ audio: a }, { audio: b }, { audio: a }] }).map(
+        (step) => step.items,
+      ),
+    ).toEqual([[0], [1], [2]]);
   });
 });

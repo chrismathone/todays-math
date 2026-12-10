@@ -190,3 +190,9 @@ export function monthRange(month: string): { from: string; to: string } {
     to: `${month}-${String(last).padStart(2, "0")}`,
   };
 }
+
+/** 지난달(YYYY-MM) — 1월이면 전해 12월 */
+export function previousMonth(month: string): string {
+  const [y, m] = month.split("-").map(Number) as [number, number];
+  return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, "0")}`;
+}

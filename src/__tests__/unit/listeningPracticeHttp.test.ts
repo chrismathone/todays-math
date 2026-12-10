@@ -47,7 +47,10 @@ describe("듣기평가 연습 API", () => {
     const d = deps();
     const cases: [string, string[], unknown, string][] = [
       ["GET", ["sets"], undefined, "sets"],
+      ["GET", ["sets", ID], undefined, "setOutline"],
+      ["GET", ["me"], undefined, "me"],
       ["GET", ["today"], undefined, "today"],
+      ["GET", ["records"], undefined, "studentRecords"],
       [
         "POST",
         ["runs"],
@@ -83,6 +86,47 @@ describe("듣기평가 연습 API", () => {
       revision: 1,
       event: { type: "listened" },
     });
+    expect(d.service.setOutline).toHaveBeenCalledWith(student.session, ID);
+    // 회차 차례 — 엉뚱한 id · 더 깊은 경로는 404 · 쓰기는 없다
+    for (const [method, path] of [
+      ["GET", ["sets", "q19"]],
+      ["GET", ["sets", ID, "items"]],
+      ["POST", ["sets", ID]],
+      ["GET", ["me", ID]],
+    ] as const) {
+      const res = await handlePracticeHttp(
+        req(method, `${BASE}/learn/listening/practice/${path.join("/")}`),
+        [...path],
+        student,
+        d,
+      );
+      expect(res.status, `${method} ${path.join("/")}`).toBe(404);
+    }
+    expect(d.service.setOutline).toHaveBeenCalledTimes(1);
+  });
+
+  it("학생 회차 기록 — 회차 하나만 고를 수 있다 · 모르는 쿼리 · 엉뚱한 id 는 400 · 교사에게는 없다", async () => {
+    const d = deps();
+    const get = (query: string, actor: PracticeActor = student) =>
+      handlePracticeHttp(
+        req("GET", `${BASE}/learn/listening/practice/records${query}`),
+        ["records"],
+        actor,
+        d,
+      );
+    expect((await get(`?setId=${ID}`)).status).toBe(200);
+    expect(d.service.studentRecords).toHaveBeenLastCalledWith(student.session, {
+      setId: ID,
+    });
+    expect((await get("")).status).toBe(200);
+    expect(d.service.studentRecords).toHaveBeenLastCalledWith(
+      student.session,
+      {},
+    );
+    for (const bad of ["?setId=x", "?studentId=" + ID])
+      expect((await get(bad)).status, bad).toBe(400);
+    expect(d.service.studentRecords).toHaveBeenCalledTimes(2);
+    expect((await get("", teacher)).status).toBe(404);
   });
 
   it("교사 경로 — 쿼리 값을 계약으로 거른다", async () => {
@@ -141,12 +185,16 @@ describe("듣기평가 연습 API", () => {
       to: "2026-12-31",
       homeworkId: ID,
     });
+    // 기간을 빼면 서비스가 지난달(학원 날짜)로
     expect((await get("")).status).toBe(200);
     expect(d.service.studentReport).toHaveBeenLastCalledWith(ID, ID, {});
     for (const bad of [
       "?from=2026-12-31&to=2026-12-01",
       "?from=2025-01-01&to=2026-12-31",
       "?from=2026-02-30",
+      // 한쪽만은 400(검토 S6 — «끝날만 주면 이번 달 1일부터»로 읽혀 400 이 나던 것을 계약이 먼저 막는다)
+      "?from=2026-12-01",
+      "?to=2026-12-31",
       "?homeworkId=x",
       "?month=2026-12",
     ])
@@ -241,10 +289,13 @@ describe("듣기평가 연습 API", () => {
     expect(d.service.runCommand).not.toHaveBeenCalled();
   });
 
-  it("실전 사건은 화면이 보던 문항 번호를 싣는다 — 없으면 400", async () => {
+  it("실전 사건은 화면이 보던 걸음 번호를 싣고, 답은 어느 물음인지(itemId)를 싣는다 — 없으면 400", async () => {
     const d = deps();
     for (const event of [
       { type: "answer", choice: 2 },
+      // 걸음에 물음이 둘일 수 있다(19 · 20) — 답에는 그 문항 id 가 있어야 한다
+      { type: "answer", index: 0, choice: 2 },
+      { type: "answer", index: 0, itemId: "q19", choice: 2 },
       { type: "played" },
       { type: "audioEnded" },
       { type: "next" },
@@ -275,7 +326,7 @@ describe("듣기평가 연습 API", () => {
     const res = await handlePracticeHttp(
       req("POST", `${BASE}/x`, {
         revision: 2,
-        event: { type: "answer", index: 0, choice: 2 },
+        event: { type: "answer", index: 0, itemId: ID, choice: 2 },
       }),
       ["exams", ID, "events"],
       student,
@@ -328,7 +379,19 @@ describe("듣기평가 연습 API", () => {
         afterRounds: "nextLevel",
       },
     });
+    // 다시 듣기 넘어가기 — 시험을 만들 때 고르는 옵션(원장님 2026-12-11). 안 주면 계약은 채우지 않는다(서버가 종류 기본값을 적는다)
+    expect((await send({ ...settings, relistenAdvance: "auto" })).status).toBe(
+      201,
+    );
+    expect(d.service.createHomework).toHaveBeenLastCalledWith(
+      ID,
+      expect.objectContaining({
+        settings: expect.objectContaining({ relistenAdvance: "auto" }),
+      }),
+    );
     for (const bad of [
+      { ...settings, relistenAdvance: "fast" },
+      { ...settings, relistenAdvance: null },
       { ...settings, dictationForm: null },
       { ...settings, afterRounds: "forever" },
       { ...settings, passMark: 40 },

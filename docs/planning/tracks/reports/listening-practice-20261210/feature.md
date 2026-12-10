@@ -4,6 +4,65 @@
 근거는 `seoil-power-listening-analysis-20261210.md` §2 · §3 · §4.1 · §4.2 · §4.4 · §5 · §6 이다.
 화면의 모양은 Wire 를 원장님이 고르신 뒤(D-07)라 **화면은 짓지 않았다.** 화면이 그대로 얹힐 속(계약 · 순수 함수 · API · 기록)을 지었다.
 
+> **5차(2026-12-11 밤 둘째) — 원장님 결정 둘(고2 · 고3 19 · 20번은 «실전처럼»에서 한 걸음 · 다시 듣기 넘어가기는 시험을 만들 때 고르는 옵션)과 4차의 2차 검토(`feature-wire-review.md` «2차» · 커밋 `46b9488fd` — B5 · F7 · F8 · S9 ~ S12), 학생 화면 갈래가 찾은 빈 자리 셋을 반영했다 — §10. 바뀐 꼴은 §0 맨 앞 «5차».**
+
+> **4차(2026-12-11 밤) — 3차의 다른 에이전트 검토(`feature-wire-review.md` · 커밋 `c0a26f0b4`)와 원장님 F1 · F6 답(«한 번에 맞힘»은 처음 푼 때로), listen-store 보고 둘(판 번호 · RLS)을 반영했다 — §9. 계약 · 응답 꼴이 바뀐 것은 바로 아래 §0 에 모았다.**
+
+## 0. 바뀐 꼴 (4차 · 5차 · 2026-12-11 — listen-store · listen-ui-s · 교사 화면 갈래에 전할 것)
+
+### 5차 (§10)
+
+**학생 API — 실전 걸음(고2 · 고3 19 · 20번 한 담화 두 물음)**
+20. 실전 응답(`PracticeExamView`)의 문항 하나 `item` 이 **걸음 `step`** 으로 바뀌었다 — `step: { audio, played, audioEnded, items: [{ itemId, number, type, stemKo, stemImage?, choices, choice }] }`. `steps`(걸음 수) · `total`(문항 수) · `current`(걸음 번호). 한 담화 두 물음의 걸음은 `items` 가 둘이고 음원은 하나(같은 구간)다 — 한 화면에 두 물음.
+21. 실전 사건의 `index` 는 **걸음 번호**다. `played` 는 걸음마다 한 번(둘째는 409 `ALREADY_PLAYED`) · **`answer` 에 `itemId`(필수 · uuid)** — 그 걸음의 문항이 아니면 400 `INVALID` · `next` 는 걸음의 물음을 다 골랐으면 언제든.
+22. 안 고른 `next`(검토 2차 F7) — 서버는 **«마감 − 1초»부터** 받는다. 마감 = (음성 끝 알림 · 서버 시각 «재생 + 담화 길이» 가운데 이른 것) + 10초 — 음성 끝 알림이 늦거나 빠져도 서버 시각으로 열린다. 그 전이면 409 `NOT_YET` 에 **`detail: { remainingMs, exam }`** — 남은 ms 뒤 다시 보내면 된다. **이미 시각으로 넘어간 걸음의 `next` 는 200 · 상태 그대로**(위 끝 없음 · 시간 끝 처리와 겹치지 않는다 — 전에는 409 `MOVED_ON`). 앞 걸음 번호의 `answer` · 아직 안 온 걸음 번호는 전처럼 409 `MOVED_ON` + `detail.exam`.
+23. 🔴 재생이 늦어도 걸음은 «보인 때 + 10초 + 담화 길이 + 10초»에 닫힌다(검토 2차 S11 — S5 상한의 곁효과). 보이고 10초 넘게 재생이 늦으면 답할 10초가 줄고, **20초 넘게 늦으면(버퍼링) 소리가 아직 나는 중에 닫힌다** — 화면은 재생이 늦으면 알리고, 음원을 미리 받아 두는 편이 낫다.
+24. 새 **`GET sets/{setId}`** → `PracticeSetOutline = { setId, grade, year, round, kind, items: [{ itemId, number, type }], steps: [{ itemIds }] }` — 학생이 회차의 문항 차례와 실전 걸음(19 · 20 묶음)을 안다. 정답 · 대본 · 발문은 없다. 카탈로그에 없는 회차(열리지 않은 세트 · 원본 스위치 꺼짐)는 404 · 엉뚱한 id 404. 관문 허용 목록에 넣었다.
+25. 새 **`GET me`** → `PracticeMe = { grade: "middle1" ~ "high3" | null }` — 학생 표의 `schoolLevel`(«중» · «고») · `schoolGrade`(1 ~ 3)에서(`practiceGradeOf`). 초등 · 범위 밖 · 빈 칸은 null. 관문 허용 목록에 넣었다.
+26. 판 응답(`PracticeRunView`) 최상위에 **`relistenAdvance: "manual" | "auto"`** — 판을 열 때 정해져 판 동안 바뀌지 않는다(숙제 판은 숙제의 값 · 혼자 연습 · «틀린 문항 연습»은 종류 기본값). 이 값이 없던 옛 판은 `manual`. `manual` = 한 문장 끝나면 멈춤 · [다시 재생] · [다음] · `auto` = 0.8초 쉬고 다음 문장, 끝까지(멈춤 · 이전 · 다시 재생 그대로). 0.8초는 화면의 것이다(서버는 «들음» 사건의 문장 길이만 본다).
+
+**교사 API**
+27. 숙제 설정(`listeningPracticeHomeworkSettingsSchema`)에 **`relistenAdvance?: "manual" | "auto"`** — 시험(숙제)을 만들 때 고르는 옵션(세트 계약에는 칸이 없다). **안 주면 서버가 시험 종류의 기본값을 채워 저장한다**(`playback.ts` `RELISTEN_ADVANCE_DEFAULTS` — 전국 영어듣기능력평가 = `manual`). 숙제 읽기는 저장된 값 그대로 · 이 칸이 없는 옛 숙제는 판을 열 때 기본값. 교사 폼 «받아쓰기 · 합격» 칸 안 한 줄 «다시 듣기 넘어가기 [누를 때만 | 저절로]»(기본은 종류 값) · «이렇게 나갑니다»에 한 항 — 화면 갈래.
+28. A4(`GET students/{id}/report`) — **기간 없이 `homeworkId` 만 주면 그 숙제의 기간**(시작날 ~ 끝날 · 검토 2차 S12). 위 9번의 «지난달이라 404»를 고쳤다. 남의 숙제 · 없는 숙제는 404 · 기간을 주면 그 기간.
+29. «한 번에 맞힘»의 **«처음»은 답을 고른 때**다(검토 2차 B5 — 판을 연 차례가 아니다). 연습 판은 처음 답을 고른 서버 시각(판 상태 `firstAnsweredAt`), 실전은 그 걸음이 넘어간 때(다음 걸음이 보인 때 · 끝난 때). 먼저 열어만 둔 판에서 나중에 고른 답이 첫 답이 되지 않고, 지난 숙제 날의 검사표 · A4 표지가 뒤늦게 바뀌지 않는다. 칸 이름 · 꼴은 그대로 — `firstTry.date` 가 «답을 고른 날»이 된다.
+30. 판이 오르며 **정답만** 고쳐진 문항(발문 · 발문 그림 · 보기가 같다)은 첫 답을 **지금 판의 정답으로 다시 본다**(검토 2차 S9 — 리드 결정 · 원장님 위임). 발문이나 보기가 바뀌었으면 고른 때의 판정 그대로. 판 한 줄의 기록(`result.record.firstTryCorrect`)과 실전의 `grade` 는 적은 때의 것 그대로다 — 다시 보는 것은 «한 번에 맞힘» 셈(검사표 · A4 · 회차 리포트 · 학생 기록)뿐이다.
+
+**저장 · 세트 · 시험 바탕**
+31. 표 초안 SQL **무변경** — 새 값은 모두 JSON 칸 안이다(판 `state.firstAnsweredAt` · `state.policy.relistenAdvance` · 숙제 `settings.relistenAdvance` · 실전 `state` 꼴 v2).
+32. 실전 상태가 **v2(걸음)** 다 — `{ v: 2, current(걸음), items, steps: [{ items, durationMs, shownAt, playedAt, audioEndedAt }], entries(문항마다 { choice, answeredAt, timedOut }) }`. v1(문항마다) 상태는 읽지 않는다 — 표가 공유 DB 에 아직 없어 행이 없다. 🔴 표를 적용한 뒤 상태 꼴을 또 바꾸면 옮기는 길이 필요하다.
+33. 걸음은 **세트에서 읽어 낸다**(`exam.ts` `examSteps(set)` 한 곳) — 같은 회차에서 이웃한 문항의 `audio`(assetId · startMs · endMs)가 똑같으면 한 걸음. 세트 계약 · 변형 원고는 그대로. 실전 시간 합계에서 묶음 구간은 한 번만 센다(걸음의 `durationMs`).
+34. 🔴 세트 저장소 갈래의 학생 음원 길(`media.ts`)은 실전에서 **걸음의 음원 하나**(묶음은 첫 물음의 구간 = 둘째 물음의 구간)를 내면 된다. §0 의 19(판 번호로 읽기)와 같이 고칠 자리.
+35. 시험 바탕 `bindPrismaPglite(client, { int8AsBigInt: true })` — 운영 Prisma 6 처럼 int8 결과를 BigInt 로 준다(검토 2차 F8 N11). 듣기 연습 바탕(`listeningPracticeFixture.ts`)만 켰다 — 같은 도우미를 쓰는 다른 시험은 그대로(기본 꺼짐).
+
+### 4차 (§9)
+
+4차(§9 — Wire 반영의 다른 에이전트 검토 `feature-wire-review.md` · 원장님 F1 · F6 답 · listen-store 보고 둘)에서 **계약 · 응답 꼴이 바뀐 것**만 모았다. 까닭은 §9.
+
+**학생 API**
+1. `POST runs` 에 `fromExamId`(«틀린 문항 연습하기») — 연 판이 **`phase: "practice"`** 로 온다. `practice: { round: 1, heard: [], translationOn: false, translationAllowed: false, sentences }` · `question` 이 있다 · `wrongCount: 1`. 듣기 단계가 없어 `listened` 는 `409 OUT_OF_ORDER`. 화면은 학생 Hi-fi 최종 17(«4번 · 다시 듣기 · 1 / 8»)로 바로 연다.
+2. 판 투영(`PracticeRunView`)에 **`dictationForm: "basic" | "advanced"`** 이 늘 있다(단계와 상관없이). 열린 혼자 연습 판을 다른 형으로 다시 열면 **열린 판의 형**이 온다 — 화면이 이 값을 보이면 된다(S2).
+3. `POST exams` — 아직 받는 숙제 몫(오늘 · 기한 뒤 7일 안)에서 안 끝낸 문항이 든 회차는 **`409 HOMEWORK_FIRST`**. 이미 시작한 실전이 있으면 전처럼 그 판을 돌려준다(잠금보다 먼저).
+4. 실전 사건 `next` — 답을 안 골랐으면 **마감(음성 끝 + 10초) 전에는 `409 NOT_YET`**. 실전은 `OUT_OF_ORDER` 를 더 쓰지 않는다(거절 코드: `FINISHED` · `TOO_EARLY` · `INVALID` · `NOT_YET` · `MOVED_ON` · `ALREADY_PLAYED` · `NOT_PLAYED`). 마감에 안 고른 «다음»을 보내면 받고 그 문항은 «시간 끝»(틀림).
+5. 실전 마감에 **상한** — 음성 끝은 «보인 때 + 10초 + 음원 길이»를 넘지 않는다(재생을 늦춰 문제를 오래 읽지 못하게 · S5). 응답의 `deadline` 이 이미 그 값이다. 보이고 10초 안에 재생해야 음성 끝 + 10초를 다 받는다 — 화면이 바로 재생하면 된다.
+6. **`GET exams/{id}` 는 저장하지 않는다** — 시각으로 닫힌 상태 · `grade` · `wrong` 을 메모리에서 지어 준다. `revision` 은 그대로라 화면의 다음 사건이 같은 번호로 맞는다(F2).
+7. 실전 투영에 **`timeUp: boolean`** — 서버의 시각으로 끝났다(마지막 «다음»을 누르지 않았다).
+8. 새 **`GET records[?setId=]`** — 학생 회차 기록(학생 Hi-fi 대표 숫자 «한 번에 맞힌 수 / 문항 수 · 받아쓰기 평균» · 회차 목록 · 회차 끝). 응답 꼴은 계약 `PracticeStudentRecords`(`listeningPracticeHttp.contract.ts`): `{ rounds: [{ setId, grade, year, round, kind, total, done, firstTryCorrect, dictationAverage, sentencePlays, byType }] }` — 판이나 실전이 하나라도 있는 회차만 · `setId` 를 주면 그 회차만(안 푼 회차는 빈 목록 · 없는 회차 404). 관문 허용 목록에 넣었다.
+
+**교사 API**
+9. `GET students/{id}/report`(A4) — 기간을 빼면 **지난달**(학원 날짜 — KST 1일 0시 경계 · 1월이면 전해 12월). **`from` · `to` 는 둘 다 주거나 둘 다 뺀다**(한쪽만 400). `homeworkId` 만 주면 기간은 지난달이라 이번 달 숙제는 404 — 화면은 기간을 같이 보낸다.
+10. A4 의 `exams[]` — **`grade`(학년) 칸이 없다** · **`timeUp`** 이 있다 · 시각으로 끝났지만 아직 안 적힌 실전도 든다.
+11. A4 의 `days[]` 에 **`items: [{ itemId, number, done, firstTry }]`**(그날 계획 차례). `firstTry = { correct, kind: "self" | "exam" | "homework", date, earlier } | null` — 그 문항의 첫 답이 난 판. `earlier: true` 면 이 숙제 판보다 앞선 판(혼자 연습 · 실전 · 다른 숙제 날)에서 났다 — 화면이 «먼저 혼자 연습 · 03-02» 같은 작은 글씨로 보일 자리(꼴은 화면 갈래).
+12. **«한 번에 맞힘»의 셈이 바뀌었다**(원장님 2026-12-11 — §9.1) — 검사표 `firstTryCorrect` · `firstTryRate` · `totals.firstTryRate`, A4 `homework` · `days[].firstTryCorrect` · `rounds[].firstTryCorrect` · `byType`, 회차 리포트 `report.items[].firstTry` · `firstTryCorrect` · `byType`, 학생 회차 기록이 모두 «그 문항을 처음 푼 판의 첫 답» 하나로 센다. 칸 이름 · 꼴은 그대로다. 판 하나의 기록(`result.record.firstTryCorrect`)은 그 판의 것 그대로.
+13. 회차 리포트 `exams[]` 에 **`timeUp`** · 시각으로 끝났지만 안 적힌 실전도 든다.
+14. `POST homeworks` — **`startDate` 가 오늘(학원 날짜)보다 앞이면 400**(같은 `requestId` 의 재시도는 처음 것을 돌려준다).
+15. 숙제 읽기(`GET homeworks` · `GET homeworks/{id}` · 검사표 · 학생 쪽)는 저장된 설정을 지금 계약으로 다시 읽는다 — 옛 숙제도 새 칸의 기본값을 받는다(S7).
+16. 교사 관문(`accountRouteAccess.ts`)에 **`GET students/{id}/report`(A4) 경로가 빠져 있었다** — 3차에 경로를 열고 관문에 안 적어 운영에서는 403 이었을 것이다. 4차에 넣었다(관문 시험이 잰다).
+
+**저장 · 세트(listen-store 갈래)**
+17. 초안 SQL: `english_listening_practice_run.elapsed_ms` **`bigint`**(B4) · run · exam 에 **`set_version integer NOT NULL DEFAULT 1`** · 네 표에 **RLS DO 블록**(세트 표 초안과 같은 꼴).
+18. `PracticeCatalog` 에 선택 자리 **`current(setId)`** · **`version(setId, n)`** — 세트 저장소 갈래의 `StoredPracticeCatalog` 와 같은 이름 · 꼴(`{ set, version, … }`)이라 그 가지가 합쳐지면 그대로 꽂힌다. 판 · 실전은 연 때의 판 번호를 적고 문항 화면 · 받아쓰기 채점 · 실전 화면 · A4 의 «다시 들은 문장» 글을 그 판에서 읽는다. 판을 모르는 목록 · 그 판이 없어진 목록은 지금 판. `memoryPracticeCatalog` 에 시험용 `publish(set)`.
+19. ✅ **listen-store 에 합쳤다(2026-12-11 · store.md §11).** 학생 음원 · 그림 길(`media.ts`)은 판 · 실전에 적힌 판을 읽는다 — 실전 구간 · 실전 중 그림은 `exam.set_version` 의 판, 회차 음원 · 그림은 지금 판에 없으면 이 학생이 연 판(판 · 실전의 `set_version`). 운영 목록(`createStoredPracticeCatalog`)이 `current` · `version` 을 채워 문항 화면 · 채점 · 리포트의 `setAtVersion` 도 저장소의 옛 판을 읽는다. 대역 `unavailablePracticeCatalog` 는 걷었다.
+
 > **3차(2026-12-11) — 원장님이 Wire 를 추천대로 고르셨다(학생 B · 교사 A + D 의 A4) · 학생 Hi-fi 세부(실전 넘기기 · 해석 시점).** 그 답을 속(서버 · 계약)에 맞췄다 — §8. 화면은 Hi-fi 뒤라 짓지 않았다. 아래 §1 ~ §4 와 §6 의 해결 표시는 3차 기준으로 고쳐 적었다.
 
 > **2차(같은 날 저녁) — 다른 세션의 검토(`feature-review.md`, 커밋 `abb5cb9a8` 을 이 가지에 cherry-pick)를 반영했다.** 고쳐야 함 1-1 ~ 1-4 와 작은 것 일부를 고쳤고, 1-5 와 나머지는 원장님 답을 기다린다(§6). 무엇을 고쳤고 변이가 어떻게 됐는지는 §7. 아래 §1 ~ §4 는 2차 기준으로 고쳐 적었다.
@@ -39,21 +98,26 @@
 - `POST runs`: 한 문항 시작(`{ setId, itemId, dictationForm?, homeworkId?, homeworkDate?, fromExamId? }`). 열린 판이 있으면 그 판을 돌려준다.
   - 혼자 연습은 `dictationForm`(기본형 · 심화형)이 있어야 한다(없으면 400) — 학생이 회차를 시작할 때 한 번 고른다.
   - 숙제 판은 `homeworkDate`(없으면 오늘)의 계획에 있는 문항만 — 앞날 · 그날 계획에 없는 문항은 `409 NOT_TODAY`, 그날 + 7일이 지났으면 `409 LATE_CLOSED`. 형은 숙제의 것을 쓴다(학생이 보낸 형은 안 본다).
-  - `fromExamId`: «틀린 문항 연습하기» — 그 실전에서 틀린(안 고른 것 포함) 문항이면 틀림을 이어받는다. 맞힌 문항은 `409 NOT_WRONG` · 남의 실전은 404 · 숙제 판과 같이 못 쓴다(400).
+  - `fromExamId`: «틀린 문항 연습하기» — 그 실전에서 틀린(안 고른 것 포함) 문항이면 틀림을 이어받고 **다시 듣기 1라운드에서 연다**(4차 · 학생 Hi-fi 17). 맞힌 문항은 `409 NOT_WRONG` · 남의 실전은 404 · 숙제 판과 같이 못 쓴다(400). 시각으로 끝났지만 아직 안 적힌 실전도 이을 수 있다.
+  - 판 투영에는 형 `dictationForm` 이 늘 있다(4차 — 열린 판을 다른 형으로 다시 열면 열린 판의 형).
 - `GET runs/{id}` · `POST runs/{id}/events`: `{ revision, event }`
   - 사건: `listened` · `answer` · `heard` · `translation` · `retry` · `dictation`(문장마다 빈칸 답 또는 넘김). 형을 고르는 사건(`chooseDictation`)은 없앴다.
   - 판 시작 · 읽기 · 사건 모두 `409 EXAM_OPEN`(열린 실전의 회차 문항) · `409 HOMEWORK_FIRST`(아직 받는 숙제 몫 — 오늘 · 늦은 7일 — 에서 안 끝낸 문항의 혼자 연습) · `409 LATE_CLOSED`(숙제 판, 기한 + 7일 뒤)로 닫힐 수 있다.
+- `GET records[?setId=]`(4차): 학생 회차 기록 — 회차마다 «한 번에 맞힌 수 / 문항 수 · 받아쓰기 평균» · 푼 문항 · 다시 들은 문장 · 유형별(계약 `PracticeStudentRecords`). 판이나 실전이 있는 회차만.
 - `POST exams` · `GET exams/{id}` · `POST exams/{id}/events`: 사건은 `played` · `audioEnded` · `answer` · `next` 이고, **사건마다 화면이 보이던 문항 `index`** 를 싣는다. 취소 사건은 없다.
+  - `POST exams` 는 아직 받는 숙제 몫(오늘 · 늦은 7일)에서 안 끝낸 문항이 든 회차면 `409 HOMEWORK_FIRST`(4차). 이미 연 실전은 그대로 돌려준다.
+  - `next` 는 답을 골랐으면 바로 · 안 골랐으면 마감(음성 끝 + 10초)부터 받는다 — 그 전은 `409 NOT_YET`(4차).
+  - `GET exams/{id}` 는 저장하지 않는다 — 시각으로 닫힌 상태를 메모리에서 지어 준다(4차). 투영의 `timeUp` 은 «서버가 시각으로 끝냈다».
   - `played` 는 문항마다 한 번 — 두 번째는 `409 ALREADY_PLAYED`, 재생 없이 `audioEnded` 는 `409 NOT_PLAYED`.
   - 서버가 시각으로 넘긴 뒤라 `index` 가 지금 문항과 다르면 넘긴 상태를 저장하고 `409 MOVED_ON` 을 준다. 본문에 `error` 와 함께 새 상태 `exam` 이 온다(끝났으면 `409 FINISHED` 와 `exam`).
   - 끝난 실전은 `grade`(점수 · 유형별 · 묶음별 — 등급 · 학년 이름 없음)와 `wrong`(틀린 문항 `{ itemId, number, type }`)을 준다. 몇 번이든 다시 읽을 수 있다.
 
 교사 `/api/english/listening/practice/…` — 영어듣기 메뉴.
-- `GET homeworks` · `POST homeworks`: 반 · 학생 · 설정 · **멱등 열쇠 `requestId`**(화면이 만들기 창마다 하나 — 같은 교사가 같은 열쇠로 두 번 보내면 처음 것 하나)
+- `GET homeworks` · `POST homeworks`: 반 · 학생 · 설정 · **멱등 열쇠 `requestId`**(화면이 만들기 창마다 하나 — 같은 교사가 같은 열쇠로 두 번 보내면 처음 것 하나). 시작일이 오늘(학원 날짜)보다 앞이면 400(4차).
 - `GET homeworks/{id}` · `POST homeworks/{id}/cancel`: `{ revision }`
 - `GET homeworks/{id}/plan?date=`: 그날 할 문항 미리 보기
 - `GET homeworks/{id}/check[?month=]`: 검사표 — 달을 안 주면 이번 달(학원 날짜). `dictationScope` · `passMark` 를 같이 준다(받아쓰기 없음이면 화면이 합격률 대신 «한 번에 맞힘»을 보인다)
-- `GET students/{id}/report[?from=&to=&homeworkId=]`: **학생 리포트(A4 — 교사 Wire D)** 자료. 기간을 안 주면 이번 달 · 1년까지. 화면과 인쇄가 이 응답 하나를 쓴다(인쇄 지면은 Hi-fi 뒤)
+- `GET students/{id}/report[?from=&to=&homeworkId=]`: **학생 리포트(A4 — 교사 Wire D)** 자료. 기간을 안 주면 **지난달**(4차 — 학원 날짜 · 1월이면 전해 12월) · `from` · `to` 는 둘 다 주거나 둘 다 뺀다 · 1년까지. 화면과 인쇄가 이 응답 하나를 쓴다(인쇄 지면은 Hi-fi 뒤). 날마다 그날 문항의 첫 답 표지 `days[].items[].firstTry`(4차)
 - `GET students/{id}/sets/{setId}/report`: 학생 한 명의 회차 리포트 + 실전 결과
 
 서비스 스위치 `ENGLISH_LISTENING_ENABLED=false` 면 전부 404 다. 쓰기는 같은 사이트 요청만 받는다. 판 번호(revision)가 다르면 409 다.
@@ -63,6 +127,7 @@
 **한 문항의 흐름** — 서버가 차례를 지킨다. 차례에 맞지 않는 요청은 `409 OUT_OF_ORDER` 다.
 - 다시 듣기는 그 라운드에서 모든 문장을 한 번씩 들어야 문제로 돌아간다(`NOT_ALL_HEARD`).
 - 첫 다시 듣기는 영문만 보인다. 두 번째로 틀린 뒤부터 해석을 켤 수 있다(`TRANSLATION_LOCKED`).
+- 실전에서 «틀린 문항 연습»으로 연 판은 **다시 듣기 1라운드**에서 시작한다(4차 · B1) — 실전의 틀림이 첫 번째 틀림이라 여기서 또 틀리면 해석을 켤 수 있다.
 - 받아쓰기 범위: 없음 · 전부 · 틀린 것만(한 번이라도 틀린 문항만).
 - 받아쓰기 형: 숙제는 교사가 정한 형(기본은 기본형) · 혼자 연습은 학생이 회차를 시작할 때 고른 형(3차 — §8).
 - 합격선 미달이면 다시: 숙제 설정이 켰을 때만(3차부터 기본은 켬). 혼자 연습은 다시 없이 끝나고 기록에 «미달»만.
@@ -90,7 +155,9 @@
 
 **실전**
 - 음성 끝 알림이 그 문항 음원 길이보다 이르면 거절한다(재생기 반올림 1초는 받아 준다).
-- 마감은 음성 끝 + 10초다(망 여유 2초).
+- 마감은 음성 끝 + 10초다(망 여유 2초). 음성 끝은 «보인 때 + 10초 + 음원 길이»를 넘지 않는다(4차 · S5 — 재생을 늦춰 문제를 오래 읽지 못하게).
+- 답을 골랐으면 «다음»을 바로 받고, 안 골랐으면 마감 전 «다음»은 `409 NOT_YET` 이다(4차 · F3 — Hi-fi 의 «고르기 전에는 단추가 잠겨 10초를 기다린다»). 안 고른 채 넘어간 문항은 틀림이다.
+- 실전 읽기(`GET`)는 저장하지 않는다(4차 · F2). 시각으로 끝났어야 할 실전은 읽을 때마다 메모리에서 닫아 채점하고, A4 · 회차 리포트 · 이어받기 · 첫 답 셈도 같은 길로 본다 — 다음 쓰기(사건 · 새 실전)가 그 상태를 적는다.
 - 창을 닫아도 다음 요청 때 서버가 시각으로 남은 문항을 닫는다. 다음 문항은 앞 문항의 마감 시각에 나온 것으로 본다.
 - 끝나지 않은 판이 있으면 새 실전을 시작하지 않고 그 판을 돌려준다. 시작 둘이 함께 와 둘째가 열린 판 유일 색인에 걸려도 409 가 아니라 먼저 선 판을 돌려준다.
 - 사건마다 화면이 보이던 문항 번호를 견준다 — 마감 뒤 늦게 온 답이 아직 안 본 다음 문항에 적히지 않는다(`MOVED_ON`, 검토 1-2).
@@ -110,7 +177,7 @@
 - 3차부터 **오늘은 셈에서 뺀다**(교사 Wire 의 주석 — «오늘 제외»).
   - 수행률 = ○ 날 ÷ 숙제 날.
   - 합격률 = 받아쓰기 첫 번에 합격한 날 ÷ 받아쓰기가 있는 숙제의 숙제 날(다시 해서 합격한 날은 따로 센다). 받아쓰기 없음이면 null — 화면이 «한 번에 맞힘»을 보인다.
-  - «한 번에 맞힘» = 처음 고른 답이 맞은 문항 ÷ 푼 문항 · 평균 = 처음 받아쓰기 점수의 평균.
+  - «한 번에 맞힘» = **그 문항을 처음 푼 판의 첫 답**이 맞은 문항 ÷ 푼 문항(4차 · 원장님 2026-12-11 — §9.1) · 평균 = 처음 받아쓰기 점수의 평균.
 - 기본 기간은 한 달(이번 달). 그날 계획에 없는 문항의 기록은 세지 않는다. 취소한 숙제는 취소한 날부터 세지 않는다.
 
 **기록**: 문항 한 판(run) 행에 다음을 칸으로 둔다(상태 JSON 과 언제나 같다 — 같은 함수 `itemRecord` 로 적는다).
@@ -138,49 +205,51 @@
 |---|---|
 | `english_listening_practice_homework` | 숙제 — 만든 교사 · 지점 · 멱등 열쇠(`request_id`, 교사마다 유일) · 설정 · 얼린 문항 차례 · 기간 · 취소 |
 | `english_listening_practice_homework_target` | 숙제를 받는 학생(반으로 걸었으면 그 반) |
-| `english_listening_practice_run` | 문항 한 판 — 혼자 연습 또는 숙제의 그날 한 문항. 상태 · 받아쓰기 채점 · 기록 칸(3차: `dictation_first_score` · `dictation_first_passed` 와 CHECK 둘 — 둘이 함께 null · 받아쓰기를 했을 때만) |
-| `english_listening_practice_exam` | 실전 한 판 — 상태 · 채점 · 점수(`correct <= total`). 학생마다 열린 판 하나 |
+| `english_listening_practice_run` | 문항 한 판 — 혼자 연습 또는 숙제의 그날 한 문항. 상태 · 받아쓰기 채점 · 기록 칸(3차: `dictation_first_score` · `dictation_first_passed` 와 CHECK 둘 — 둘이 함께 null · 받아쓰기를 했을 때만). 4차: `set_version`(연 때의 세트 판) · `elapsed_ms` 는 `bigint` |
+| `english_listening_practice_exam` | 실전 한 판 — 상태 · 채점 · 점수(`correct <= total`). 학생마다 열린 판 하나. 4차: `set_version` |
 
 - 순서는 **DB 먼저 · 코드 나중**이다. 표가 없으면 연습 API 가 503 으로 답한다(500 이 아니다).
 - 시험이 PGlite 에 이 파일을 그대로 적용해 흐름 전부를 돌린다.
+- 4차: 끝에 기존 듣기 표 · 세트 표 초안과 같은 **RLS DO 블록**(네 표 RLS 켬 · PUBLIC 회수 · `anon` · `authenticated` 가 있으면 회수). 앱은 Prisma 의 소유자 역할로 붙으므로 정책은 두지 않는다. 시험이 네 표의 `relrowsecurity` 와 PUBLIC 권한을 잰다.
 - 세트 · 문항 id 에는 FK 를 걸지 않았다. listen-core 의 세트 저장소가 아직 없어서다.
 - 🔴 적용할 때는 이 저장소의 관례대로 `schema.prisma` 의 `@@map` 모델과 `prisma/migrations/` 폴더를 같이 만든다(모델 없이 공유 DB 에만 넣으면 `prisma migrate dev` 가 표류를 본다). **지금은 만들지 않았다** — 배포가 마이그레이션을 돌리면 공유 DB 에 붙기 때문이다. 원장님 승인 뒤 리드가 DB 먼저.
 - 503 판정은 운영 Prisma 의 오류 모양(`P2010` + `meta.code 42P01`)을 코드가 읽지만, 시험은 PGlite 의 `42P01` 만 잰다(검토 §2-8 — 읽기로는 맞다).
 
 ## 4. 시험
 
-모두 `--maxWorkers=2`, 관련 파일만 돌렸다(2차 기준).
+모두 `--maxWorkers=2`, 관련 파일만 돌렸다(4차 기준).
 
 | 시험 | 수 | 무엇 |
 |---|---|---|
 | `listeningPracticeDictation.test.ts` | 20 | 빈칸 규칙 · 판정 · 숫자 표기의 구멍(and · 천 단위 쉼표) |
 | `listeningPracticeFlow.test.ts` | 11 | 흐름 · «듣기 끝» · «들음»의 시각 조건 · 3차: 형은 판을 열 때 · 처음 받아쓰기 · 문장마다 들은 횟수 · 실전 틀림 이어받기 |
-| `listeningPracticeExam.test.ts` | 10 | 실전 · 늦은 답 `MOVED_ON` · 3차: 한 번 듣기(`played`) · 답을 고르면 바로 다음 · 안 고른 문항 = 틀림 · 점수에 등급 없음 |
-| `listeningPracticeHomework.test.ts` | 13 | 숙제 차례 · 날 · 3차: 네 회차 뒤(같은 학년 한 단계 위 · 다음 학년 · 멈춤) · 늦은 날 셈 |
-| `listeningPracticeReport.test.ts` | 11 | 검사표 · 회차 리포트 · 3차: 오늘 제외 · 늦음 · 첫 번 / 다시 합격 · 학생 리포트 순수 함수 |
+| `listeningPracticeExam.test.ts` | 12 | 실전 · 늦은 답 `MOVED_ON` · 3차: 한 번 듣기(`played`) · 답을 고르면 바로 다음 · 안 고른 문항 = 틀림 · 점수에 등급 없음 · 4차: 안 고르면 마감까지 `NOT_YET` · 재생 늦춤 상한 · `timeUp` |
+| `listeningPracticeHomework.test.ts` | 14 | 숙제 차례 · 날 · 3차: 네 회차 뒤(같은 학년 한 단계 위 · 다음 학년 · 멈춤) · 늦은 날 셈 · 4차: 지난달(1월 → 전해 12월) |
+| `listeningPracticeReport.test.ts` | 13 | 검사표 · 회차 리포트 · 3차: 오늘 제외 · 늦음 · 첫 번 / 다시 합격 · 학생 리포트 순수 함수 · 4차: 첫 답(`firstAnswers` · `examAttempts`) |
 | `listeningPracticeService.test.ts` | 9 | 학생 · 교사 흐름 전부(PGlite) · 503 · SQL 형 자 |
 | `listeningPracticeGuards.test.ts` | 12 | **2차 새로** — 연습으로 정답 얻기 닫기 · 늦은 답 · 가드 일곱(M05 · M06 · M08 · M09 · M16 · M29 · M36) · 학원 날짜 경계 · 멱등 · 실전 시작 경주 |
 | `listeningPracticeWire.test.ts` | 10 | **3차 새로** — Wire 결정 여덟을 서비스(PGlite)로: 받아쓰기 답은 받아쓰기 단계에서 그 문항 것만 · 형 · 미달 · 늦은 숙제 · 검사표 · 실전 · 학생 리포트 |
+| `listeningPracticeWireFix.test.ts` | 20 | **4차 새로** — 검토 B · F · S 와 첫 답 셈 · 판 번호 · RLS 를 서비스(PGlite)로(§9) |
 | `listeningPracticeRuntimeAccess.test.ts` | 6 | **2차 새로** — 진짜 `prismaPracticeAccess`(관계 대역 + PGlite) |
-| `listeningPracticeHttp.test.ts` | 10 | 경로 · 계약 · 409 본문의 새 상태 · 멱등 열쇠 · 3차: 학생 리포트 경로 · 판 시작 계약 · 숙제 설정 기본값 |
-| `listeningPracticeRouteAccess.test.ts` | 2 | 학생 · 교사 관문 |
+| `listeningPracticeHttp.test.ts` | 11 | 경로 · 계약 · 409 본문의 새 상태 · 멱등 열쇠 · 3차: 학생 리포트 경로 · 판 시작 계약 · 숙제 설정 기본값 · 4차: 학생 회차 기록 · 한쪽 기간 400 |
+| `listeningPracticeRouteAccess.test.ts` | 2 | 학생 · 교사 관문(4차: 학생 회차 기록 · 교사 A4 경로) |
 
 - 서비스 · 가드 · 운영 배선 시험은 공용 바탕 `src/__tests__/helpers/listeningPracticeFixture.ts` 에서 PGlite + 초안 SQL + Prisma 6 매개변수 형 흉내로 돈다(교훈 2026-11-25).
 - 서비스 시험은 연습 코드의 SQL 매개변수가 모두 형을 적었는지도 센다. 그 자가 눈멀지 않았는지 먼저 잰다.
 - 함께 돌린 가드: `studentRouteAccess` · `englishListeningRouteAccess` · `englishFence` · `errorLogRouteCoverage` · `listeningPracticeContract`(listen-core) — 통과.
-- 합계 **17파일 205개 통과**(3차 — `listeningPractice*` 13파일 + 함께 돌린 가드 넷) · `npm run type-check` 통과 · 바뀐 파일 ESLint 깨끗.
-- ⚠️ `kstDate.test.ts` 는 main 에서 이미 빨갛다. exam-analysis 셋 · `src/lib/stepwise/flow.ts` 가 «+9시간»을 다시 적었다. 이 가지의 파일은 아니다(검토가 main 워크트리에서 따로 확인).
+- 합계 **20파일 271개 통과**(4차 — `listeningPractice*` 15파일(listen-core 의 `Contract` · `OutPath` 포함) + `studentRouteAccess` · `englishListeningRouteAccess` · `englishFence` · `errorLogRouteCoverage` · `kstDate` · `accountRouteAccess`) · `npm run type-check` 통과 · 바뀐 파일 ESLint 깨끗.
+- `kstDate.test.ts` 는 이 가지에서 통과한다(4차에 `kstMidnight` 를 옮기며 같이 돌렸다 — 7개). 3차에 적은 «main 에서 빨강»은 main 쪽 일이다.
 - 못 잰 것
   - 개발 서버로 두 라우트(기존 catch-all 옆의 `practice/[[...path]]`)가 실제로 갈리는지는 띄워 보지 않았다(갈래 메모리 규칙). 검토가 Next 의 경로 정렬 함수로 «충돌 없이 갈린다»까지는 쟀다.
   - 운영 Prisma 로 SQL 을 돌린 적이 없다. 표가 적용되지 않았기 때문이다. 운영 경주(같은 판 번호의 두 요청 · 실전 시작 둘)는 PGlite 가 거래를 차례로 돌려 못 만든다 — 실전 시작 경주는 «열린 판 찾기를 한 번 비우는» 갈고리로 흉내 냈다.
 
 ## 5. 이어서 할 것
 
-- **세트 연결(listen-core)**: 운영의 `catalog` 는 지금 503 이다. listen-core 가 세트 저장소를 세우면 `PracticeCatalog`(`get` · `summaries`) 둘을 그 저장소로 채운다.
+- **세트 연결(listen-core · listen-store)**: 운영의 `catalog` 는 지금 503 이다. 세트 저장소가 서면 `PracticeCatalog`(`get` · `summaries` · 4차의 선택 자리 `current` · `version`)를 그 저장소로 채운다. `current` · `version` 이 없으면 판 번호는 1 로 적고 지금 판으로 읽는다.
 - **연습 음원 재생**: 지금 음원 접근(`mediaAccess`)은 발행 · 배정을 거쳐서만 학생에게 열린다. 연습 세트의 `audio.assetId` 를 학생에게 여는 길이 따로 있어야 한다. listen-core 와 함께 정할 일이다.
 - 화면: 학생 한 문항 · 받아쓰기 · 실전 · 교사 숙제 설정 · 검사표 · 학생 리포트 A4 — Wire 는 골랐고(2026-12-11) **Hi-fi 를 고르신 뒤에** 짓는다.
 - 검토에서 나온 것 중 이번에 안 한 것(작은 것)
-  - `GET exams/{id}` 가 시각으로 넘긴 것을 저장하므로, 같은 때의 `POST events` 와 부딪히면 GET 이 409 를 낸다(검토 §2-6 ③ — 읽기만). 화면은 409 면 다시 읽으면 된다. 읽기에서 저장하지 않는 길로 바꿀지는 화면을 지을 때 본다.
+  - ✅ 4차에 닫힘 — `GET exams/{id}` 는 저장하지 않는다(§9 F2). 같은 때의 `POST events` 와 부딪혀 GET 이 409 를 내는 일이 없다.
   - `listHomeworks` 는 200개에서 자르고 넘김이 없다(검토 §2-9).
   - 503 판정을 운영 Prisma 의 오류 모양(`P2010` + `meta.code`)으로 재는 시험은 없다(검토 §2-8 — 코드는 읽기로 맞다).
 
@@ -204,7 +273,7 @@
 
 **2차에 더한 것(검토에서 나온 결정 대기)**
 
-11. ✅ **3차에 닫힘 — 임시 기본 그대로(숙제를 끝내면 열린다) · «한 번에 맞힘» = 처음 고른 답이 맞은 문항.** 늦은 7일 동안도 닫힌다(§8). «내일 숙제가 될 문항» 구멍은 그대로 남는다. — **오늘 숙제 문항의 혼자 연습을 닫을지 · «한 번에 맞힘»을 어떻게 셀지.** 지금은 임시로 «그날 숙제에 든 문항은 숙제에서 끝내기 전까지 혼자 연습을 닫는다»이다(`HOMEWORK_FIRST`).
+11. ✅ **3차에 닫힘 — 임시 기본 그대로(숙제를 끝내면 열린다) · «한 번에 맞힘» = 처음 고른 답이 맞은 문항.** 늦은 7일 동안도 닫힌다(§8). «내일 숙제가 될 문항» 구멍은 **4차에 셈으로 닫았다 — «한 번에 맞힘»은 그 문항을 처음 푼 판의 첫 답(원장님 2026-12-11 · §9.1).** 잠금은 넓히지 않았다. — **오늘 숙제 문항의 혼자 연습을 닫을지 · «한 번에 맞힘»을 어떻게 셀지.** 지금은 임시로 «그날 숙제에 든 문항은 숙제에서 끝내기 전까지 혼자 연습을 닫는다»이다(`HOMEWORK_FIRST`).
     - 이것으로도 못 막는 길이 있다 — **내일 숙제가 될 문항**을 오늘 혼자 연습으로 풀어 정답을 보면, 내일 숙제 판에서 한 번에 맞힌다. 숙제 차례는 만든 때 얼려서 학생도 차례를 짐작할 수 있다.
     - 다른 길: 검사표의 «한 번에 맞힘»을 **그 문항의 첫 판**(혼자 연습이든 숙제든, 가장 먼저 시작한 판)의 첫 답으로 센다. 그러면 혼자 연습을 닫지 않아도 된다. 어느 쪽으로 할지 여쭌다.
 12. ✅ **3차에 닫힘 — (나) 서일처럼 글자마다.** 받아쓰기 단계에서만 그 문항의 답을 보낸다(§8). — **받아쓰기를 서일처럼 «맞는 글자만 들어가게» 할지**(검토 1-5 — 학생 Wire 세부 질문에 «틀린 글자를 쳤을 때 서일처럼 안 들어가고 칸이 잠깐 빨갛게»가 추천으로 올라가 있다). 길은 셋이다. **지금은 (가)이고, 고르신 뒤에 바꾼다.**
@@ -325,3 +394,167 @@
 | W23 | 처음 받아쓰기 점수를 안 적는다 | 잡힘 |
 
 - W06 이 처음 살아남은 까닭: 앞날을 재던 줄(02-04)은 그날 계획이 비어 있어 «계획에 없음»으로도 `NOT_TODAY` 가 났다. 그날 계획에 실제로 든 문항(계획을 먼저 확인)으로 재는 줄을 더하자 잡혔다.
+
+## 9. 검토 반영(4차 · 2026-12-11 밤)
+
+3차의 다른 에이전트 검토 `feature-wire-review.md`(커밋 `c0a26f0b4` · 가지 `chrismathone/listen-feature-rev2` — B 넷 · F 여섯 · S 여덟 · 변이 20 중 생존 5)와, 리드가 전한 원장님 답(F1 · F6 — «한 번에 맞힘»은 처음 푼 때로), 세트 저장소 갈래의 보고(`4d77db730` · store.md §8 — 판 번호 · RLS)를 반영했다.
+먼저 빨간 시험(`listeningPracticeWireFix.test.ts` 새로 · 순수 함수 시험들)을 쓰고 고쳤다. 🔴 `schema.prisma` 모델 · `prisma/migrations` 는 만들지 않았다 — 초안 SQL 만 고쳤다. 계약 · 응답 꼴이 바뀐 것은 §0 에 모았다.
+
+### 9.1 «한 번에 맞힘»은 그 문항을 처음 푼 때로 센다 (D-166 · 2026-12-11 원장님)
+
+- **정의.** 한 학생 · 한 문항(`itemId`)의 **가장 먼저 시작한 판**(혼자 연습 · 실전처럼 · 숙제 어느 것이든)의 **처음 고른 답**이 맞았으면 «한 번에 맞힘»이다. → 🔴 **5차에 고쳤다 — «가장 먼저 고른 답»**(판을 연 차례가 아니라 답을 고른 때 · 검토 2차 B5 · §10.3). 그 뒤의 판(숙제 포함)은 이 셈을 바꾸지 않는다.
+- **실전처럼.** 실전에서 고른 답이 그 문항의 첫 답이면 그것으로 센다 — 실전에서 맞힌 문항도 «한 번에 맞힘», 안 고른 문항은 틀림. 실전 뒤 «틀린 문항 연습»으로 이어받은 판은 새 첫 답을 만들지 않는다(실전의 것이 첫 답). 해석 열림 셈(«실전의 틀림 = 첫 번째 틀림»)은 그대로다.
+- **잠금은 넓히지 않는다.** 미리 풀기는 막지 않고, 검토 F1(«내일 이후 숙제 몫은 오늘 혼자 연습으로 열린다»)은 이 셈으로 닫는다 — 미리 풀어 본 문항은 숙제에서 맞혀도 «한 번에»가 아니다. 이미 정한 잠금(오늘 · 늦은 7일 몫의 혼자 연습 `HOMEWORK_FIRST` · 4차에 더한 실전 시작 잠금)은 그대로다.
+- **한 원천.** `report.ts` 의 `firstAnswers`(답을 고른 판만 · 시작 시각 → 판 id 차례로 문항마다 첫 것) · `examAttempts`(실전은 넘어간 문항만 답이 정해진다 — 안 고름 = 틀림 · 지금 문항과 남은 문항은 아직) · 서비스의 `firstTryOf`(그 학생들의 모든 판 · 실전 — 이어받은 판은 빼고, 시각으로 끝났어야 할 실전은 메모리에서 닫아). 검사표 · A4 · 회차 리포트 · 학생 회차 기록(F5)이 다 이것을 쓴다.
+- **옆 창 표지.** A4 의 `days[].items[].firstTry = { correct, kind, date, earlier }` — `earlier: true` 면 그 문항의 첫 답이 이 숙제 판보다 앞선 판(혼자 연습 · 실전 · 다른 숙제 날)에서 났다. 화면이 «먼저 혼자 연습 · 03-02» 같은 작은 글씨로 보일 자리다(꼴은 화면 갈래).
+- 적어 둘 사실
+  - 답을 고르기 전의 판(열어만 둔 판)은 첫 답이 아니다 — «처음 고른 답»이라서다. 혼자 연습을 열어 듣기만 하고 닫은 뒤 숙제에서 맞히면 숙제의 답이 첫 답이다.
+  - 검사표 «한 번에 맞힘»의 분모는 그대로 «그날 숙제에서 끝낸 문항»이다. 분자만 그 문항의 첫 답을 본다.
+  - 판 한 줄의 기록 칸 `first_try_correct` 의 뜻은 그대로(그 판의 처음 고른 답)다. 셈만 판들을 가로질러 본다.
+  - 검사표 · A4 가 그 학생들의 판(답을 고른 것) · 실전을 한 번 더 읽는다 — 반 30명이면 한 번의 질의 둘이다.
+- 시험(서비스 · PGlite): 혼자 연습 먼저 틀림 → 다음 날 숙제 맞힘 = 한 번에 아님(`earlier` · `kind: "self"` 표지) · 실전 맞힘 → 숙제 맞힘 = 한 번에(`kind: "exam"`) · 실전 안 고름 → 틀린 문항 연습 맞힘 = 한 번에 아님 · 숙제만 = 지금과 같음(`earlier: false`) · 다른 학생의 판은 섞이지 않음. 순수 함수: 입력 차례 · 같은 시각의 차례 · 안 고른 판 건너뛰기 · 실전의 넘어간 문항만.
+
+### 9.2 고친 것
+
+| 항목 | 고친 것 | 시험 |
+|---|---|---|
+| B1 틀린 문항 연습이 다시 듣기부터가 아님 | `flow.ts` `startItem` — 이어받은 판은 `phase: "practice"` · 다시 듣기 1라운드 · 해석 잠김(학생 Hi-fi 17) | Flow · Wire 7 · WireFix |
+| B2 숙제 문항이 남은 회차를 실전으로 열어 답을 봄 | `POST exams` 가 혼자 연습 잠금과 **같은 함수**(`pendingHomeworkItems` — 오늘 · 늦은 7일 몫에서 안 끝낸 문항)로 `409 HOMEWORK_FIRST`. 숙제를 끝내면 열린다. 이미 연 실전은 그대로 돌려준다 | WireFix 둘 |
+| B3 A4 기본 기간이 이번 달 | 기본 **지난달** — `homework.ts` `previousMonth`(1월 → 전해 12월) · 학원 날짜. 계약 · `http.ts` 주석 · §1.1. 검사표 기본은 이번 달 그대로 | Homework · Wire 8 · WireFix |
+| B4 `elapsed_ms` integer 넘침 | 초안 `bigint` · 갱신 매개변수 `$16::bigint` · 읽을 때 `Number`(pg 는 bigint 를 글로 준다) | WireFix(26일 걸린 판) |
+| F1 내일 몫을 오늘 혼자 연습으로 | 잠금을 넓히지 않고 셈으로 닫음 — §9.1 | §9.1 |
+| F2 시간으로 끝난 실전이 리포트에 없음 | **한 길: 읽기는 저장하지 않는다.** `settledExam` 하나로 실전 읽기 · A4 · 회차 리포트 · 이어받기 · 첫 답 셈이 메모리에서 닫아 본다. 응답에 `timeUp`(«시간 끝»). 버린 길은 «리포트가 읽을 때 저장» — 교사의 읽기가 학생 행을 쓰고, 3차의 «GET 이 저장해 같은 때의 사건과 부딪혀 409»(§5 에 적혀 있던 것)가 리포트에도 번진다 | WireFix · Wire 8 |
+| F3 안 고르고 음성 끝이면 «다음»을 받음 | 안 골랐으면 마감(음성 끝 + 10초)까지 `409 NOT_YET`(실전의 `OUT_OF_ORDER` 를 걷었다). 이 너그러움을 정답으로 잠그던 옛 시험(`listeningPracticeExam` «안 고르고 넘긴»)을 고쳐 썼다 | Exam · WireFix |
+| F4 변이 다섯 생존(R09 · R10 · R11 · R12 · R16) | 경계 시험 셋 — 7일째 KST 23:30 · 늦음은 KST 00:00 ~ 09:00 사이(UTC 날짜로는 전날) · 혼자 연습 합격선 69 / 70 | WireFix — 아래 X05 · X44 ~ X47 |
+| F5 학생 대표 숫자 API 없음 | `GET records[?setId=]` · 계약 `PracticeStudentRecords` · 관문 허용 목록 | Http · RouteAccess · WireFix |
+| F6 실전 이어받기의 «처음 고른 답은 틀림»이 회차 셈에 · 실전에서 맞힌 문항이 셈에 없음 | §9.1 의 셈으로 — 회차 리포트 · A4 · 학생 기록 · 검사표가 실전의 첫 답을 센다. 회차 리포트 실전 줄에 `timeUp` | WireFix |
+| S1 | `dictation.ts` 주석 — «받아쓰기 단계의 그 문항에만 보낸다» | — |
+| S2 | 판 투영에 `dictationForm` 을 늘 싣는다 | WireFix |
+| S3 | `kstMidnight` 를 `src/lib/kstDate.ts` 로(셈은 `KST_OFFSET_MS`) | kstDate |
+| S4 | A4 실전 줄의 `grade`(학년) 칸을 걷었다 | Wire 8 · WireFix |
+| S5 | 마감 상한 — 음성 끝은 «보인 때 + 10초 + 음원 길이»를 넘지 않는다(`EXAM_PLAY_SLACK_MS`) | Exam |
+| S6 | 기간은 둘 다 주거나 둘 다 뺀다 — 계약 `refine` + 서비스 400 | Http · WireFix |
+| S7 | 숙제 읽기 네 곳이 저장된 설정을 지금 계약으로 다시 읽는다(실패하면 그대로) | WireFix |
+| S8 | 시작일이 오늘(학원 날짜)보다 앞이면 400 · 같은 `requestId` 재시도는 처음 것 | WireFix |
+| (덤) 교사 관문 | A4 경로 `students/{id}/report` 가 `accountRouteAccess.ts` 허용 목록에 없었다 — 3차에 경로를 열고 관문을 안 적어 운영에서는 403 이었을 것. 관문 시험에 줄을 더하다 드러났다 | RouteAccess |
+
+### 9.3 판 번호 · RLS (store.md §8)
+
+- **판 번호.** run · exam 에 `set_version`(초안 · 기본 1 · `>= 1`). 판 · 실전을 열 때 `currentSet`(저장소의 `current(setId)` — 없으면 `get` 을 판 1 로) 의 판을 적는다.
+  - 그 판으로 읽는 것: 문항 화면 · 사건 채점(정답 · 받아쓰기 대본) · 실전 화면 · 실전 채점 · 이어받기의 문항 · A4 «다시 들은 문장»의 글 — `setAtVersion`(저장소의 `version(setId, n)` — 없거나 그 판이 없으면 지금 판).
+  - 지금 판으로 읽는 것: 회차 목록 · 검사표 · 회차 리포트 · 학생 회차 기록의 문항 번호 · 유형. 숙제 차례는 `itemId` 로 얼려 있어 판이 올라도 같은 문항을 가리킨다.
+  - 이미 적은 채점(`grade` · `dictation_result`)은 적은 때의 것 그대로다.
+  - 이름 · 꼴은 세트 저장소 갈래의 `StoredPracticeCatalog`(`current` · `version` → `{ set, version }`)에 맞췄다 — 그 가지가 합쳐지기 전에는 선택 자리다. 시험은 `memoryPracticeCatalog().publish(set)` 로 판을 올려 «연 판은 옛 판의 정답 · 발문으로 · 새 판은 새 것으로»를 잰다.
+  - 🔴 세트 저장소 갈래의 학생 음원 · 그림 길(`media.ts`)은 지금 판을 읽는다 — 합칠 때 `set_version` 으로 읽게 바꿀 자리(§0 의 19).
+- **RLS.** 초안 끝에 세트 표 초안과 같은 DO 블록 — 네 표 RLS 켬 · PUBLIC 회수 · `anon` · `authenticated` 역할이 있으면 회수. 시험이 PGlite 에서 네 표의 `relrowsecurity` 와 PUBLIC 권한을 잰다.
+
+### 9.4 옛 시험을 고친 까닭
+
+- 서비스 · 가드 · 운영 배선 시험의 숙제 시작일 · 시계: S8(지난 시작일 400) 때문에 숙제를 만드는 날을 시작일 앞으로 옮겼다. 가드 M06 · M09 는 S3 대신 S4 로 — S3 의 안 끝낸 숙제가 B2 잠금으로 실전을 막는다.
+- 가드 1-1 둘째: «숙제 판의 `EXAM_OPEN`»을 재려면 숙제 몫이 없는 때 실전을 열어야 한다(B2) — 학원 0시 직전에 실전을 열고 0시 뒤 숙제 판을 연다.
+- Wire 7: 이어받은 판은 다시 듣기에서 연다(B1) · «남의 실전»은 실전이 없는 학생(STRANGER)으로 — 앞 절에서 연 S3 의 실전을 GET 이 더는 닫아 적지 않아(F2), 시계가 그보다 앞선 7절에서 그 실전이 «열림»으로 읽혀 `EXAM_OPEN` 이 404 보다 먼저 났다.
+- Wire 8: 실전 줄에 학년 없음 · `timeUp` · 기본 기간 지난달.
+- Exam: «안 고르고 넘긴»을 마감 뒤 `settle` 로 · «한 번 듣기»는 답을 고른 뒤 «다음».
+
+### 9.5 시험 · 변이
+
+- 시험: §4 표(4차). 관련 **20파일 271개 통과** · `npm run type-check` 통과 · 바꾼 파일 ESLint 깨끗.
+- 변이 48개 — 바꿀 글이 정확히 한 곳인지 먼저 보고(마른 실행), 관련 16파일(연습 15 · `studentRouteAccess` · `englishListeningRouteAccess` · `kstDate`)을 돌린 뒤 되돌렸다. 돌린 뒤 작업본의 diff 지문이 돌리기 전과 같다.
+
+| 변이 | 무엇 | 결과 |
+|---|---|---|
+| X01 · X02 | B1 이어받은 판을 듣기부터 · 다시 듣기를 2라운드로 | 잡힘 |
+| X03 · X04 · X06 | B2 실전 시작 잠금 없앰 · 잠금을 오늘 몫만 · 내일 몫까지 | 잡힘 |
+| X05 | (R11) 잠금이 늦은 7일째를 놓친다 | 잡힘 |
+| X07 · X08 · X09 | B3 기본 기간을 이번 달로 · UTC 날짜로 · 1월의 지난달을 그해 12월로 | 잡힘 |
+| X10 | B4 넣을 때의 걸린 시간을 `int` 로 | **살아남음 — 같은 뜻의 변이.** 판을 넣을 때 그 값은 늘 null(끝나지 않은 판)이라 형이 갈리지 않는다. 넘침은 갱신(X11)에서 난다 |
+| X11 | B4 갱신의 걸린 시간을 `int` 로 | 잡힘 |
+| X12 · X14 · X15 | F2 리포트가 시간 끝 실전을 뺌 · 이어받기가 적힌 채점만 봄 · GET 이 저장 | 잡힘 |
+| X13 | F2 화면이 메모리 채점을 안 함(`exam.grade ?? gradeExam(state)` → `exam.grade`) | **살아남음 — 죽은 갈래였다.** 화면에 오는 실전은 언제나 `persistExam` 이나 `settledExam` 이 채점을 채운다. 갈래를 걷어 채점을 한 곳으로 했다(변이가 곧 고친 코드) |
+| X16 · X17 | F2 시간 끝 표지를 늘 참 · 늘 거짓 | 잡힘 |
+| X18 · X19 | F3 안 고른 «다음» 잠금 없앰 · 음성 끝이면 바로 받음(옛 셈) | 잡힘 |
+| X20 | S5 재생 늦춤 상한 없앰 | 잡힘 |
+| X21 · X22 · X23 | F1 · F6 검사표 · A4 · 회차 리포트가 판 자신의 첫 답으로 | 잡힘 |
+| X24 · X25 · X26 · X27 | 첫 답에서 실전을 뺌 · 안 고른 실전 문항을 «아직»으로 · 늦게 시작한 판을 첫 판으로 · 앞선 판 표지를 늘 거짓 | 잡힘 |
+| X28 · X29 | F5 회차 고르기 없앰 · 안 푼 회차도 실음 | 잡힘 |
+| X30 | S2 판 형을 늘 기본형으로 | 잡힘 |
+| X31 · X32 | S6 서비스 · 계약이 한쪽 기간을 받음 | 잡힘 |
+| X33 | S7 설정을 다시 읽지 않음 | 잡힘 |
+| X34 · X35 | S8 지난 시작일 허용 · 시작일을 UTC 날짜로 | 잡힘 |
+| X36 | S4 실전 줄에 학년을 다시 | 잡힘 |
+| X37 ~ X41 | 판 번호 — 판에 늘 1 · 판 읽기가 지금 판 · 사건이 지금 판으로 채점 · 실전에 늘 1 · 실전 화면이 지금 판 | 잡힘 |
+| X42 | RLS 를 안 켬 | 잡힘 |
+| X43 | 학원 0시(`kstMidnight`)를 반대로 | 잡힘 |
+| X44 · X45 · X46 · X47 | (R10 · R09 · R12 · R16) 7일째 사건을 닫음 · 늦음을 UTC 날짜로 · 오늘 목록의 늦은 몫 6일 · 혼자 연습 합격선 60 | 잡힘 — 검토의 생존 다섯(X05 포함)이 다 잡힌다 |
+| X48 | 교사 관문이 A4 리포트를 막음 | 잡힘 |
+
+- F5 시험은 처음에 회차가 하나뿐이라 «안 푼 회차도 싣는다»를 못 볼 자리였다 — 아무도 안 푼 둘째 회차(중3)를 넣어 변이 전에 막았다(X29).
+
+## 10. 원장님 결정 둘 · 2차 검토 반영(5차 · 2026-12-11 밤 둘째)
+
+원장님 결정 둘(고2 · 고3 19 · 20번은 «실전처럼»에서 한 화면에 두 물음 · 다시 듣기 넘어가기는 시험을 만들 때 고르는 옵션)과 4차(`547c73a84`)의 2차 검토(`feature-wire-review.md` «2차» · 커밋 `46b9488fd` · 가지 `chrismathone/listen-feature-rev2`), 학생 화면 갈래가 운영 원천을 짓다 찾은 빈 자리 셋을 반영했다. 바뀐 꼴은 §0 «5차»(20 ~ 35)에 모았다. 🔴 `schema.prisma` 모델 · `prisma/migrations` 는 만들지 않았고, 표 초안 SQL 도 이번에는 고칠 것이 없었다(새 값은 모두 JSON 칸 안).
+
+### 10.1 한 담화 두 물음은 «실전처럼»에서 한 걸음 (원장님 2026-12-11)
+
+- **묶음.** 같은 회차에서 이웃한 문항의 `audio`(assetId · startMs · endMs)가 똑같으면 한 걸음 — `exam.ts` `examSteps(set)` 한 곳. 세트 계약 · 변형 원고는 바꾸지 않았다(세트에서 읽어 낸다).
+- **실제 세트에 대어 봤다.** `scripts/qa/listening-exam-steps/build-fixture.mjs` 가 저장소 밖 세트(`~/todays-math-data` — 읽기만)에서 문항 번호 · 음원 · 구간과 변형 원고의 `sharedWith` 만 뽑아 `src/__tests__/fixtures/listeningExamSteps.json` 을 만든다(세트 85 — 원본 24 · 변형 61). 시험이 이 고정본으로:
+  - 변형 원고에 `sharedWith` 가 있는 58벌 — `examSteps` 의 묶음이 원고와 **글자 그대로 같다**(다름 0). 묶음이 있는 원고는 18벌(고2 · 고3 의 하 · 중 · 상).
+  - 원본 24회차 — 고2 · 고3 8회차는 `[[19, 20]]` · 나머지 학년은 묶음 없음.
+  - 시험은 «비어 있지 않게»를 같이 잰다(원고 50벌 이상 · 묶음 원고 18벌 이상 · 고2 · 고3 원본 8회차 이상).
+- **실전 상태는 걸음 단위**(v2) — `current` 는 걸음 번호 · 재생 · 음성 끝 · 마감 · 시간 끝 · «다음»은 걸음마다 · 답은 문항마다(`entries`). 한 걸음의 물음을 다 골랐으면 «다음», 아니면 음성 끝 + 10초에 넘어간다(안 고른 물음은 틀림). 실전 시간 합계에서 묶음 구간은 한 번만 센다(걸음의 `durationMs`).
+- **문항 단위 그대로인 것.** 채점(`gradeExam` — 유형 · 묶음별) · 결과 · `wrong` · «틀린 문항 연습»(묶음의 물음도 문항 하나로 잇는다) · «한 번에 맞힘» · 학생 회차 기록 · A4 · 회차 리포트.
+- 혼자 연습 · 숙제는 지금처럼 문항마다 따로다(걸음은 실전만).
+
+### 10.2 다시 듣기 넘어가기 — 시험(숙제)을 만들 때 고르는 옵션 (원장님 2026-12-11)
+
+- 세트에 박지 않는다(앞 메시지의 «세트 옵션»은 걷혔다 — 세트 계약에 칸을 더하지 않았다). 숙제 설정에 `relistenAdvance?: "manual" | "auto"` — 안 주면 `playback.ts` 의 시험 종류 기본값 표(`national_listening: "manual"`)에서 채워 **저장**한다. 모의고사 · 수능 듣기 같은 종류가 생기면 그 표에 한 줄.
+- 판을 열 때 그 값을 판 상태(`policy.relistenAdvance`)에 적는다 — 숙제 판은 숙제의 값, 혼자 연습 · «틀린 문항 연습»은 종류 기본값. 판 동안 바뀌지 않는다(숙제 설정이 바뀌어도 열린 판은 그대로 — 시험이 잰다). 학생 판 응답 최상위 `relistenAdvance`(학생 화면 갈래가 이미 그 이름을 따랐다).
+- 서버는 넘어가기 방식으로 막는 것이 없다 — «들음» 사건의 «문장 길이만큼 들었나»는 두 방식 모두 같다. 0.8초 쉼 · 멈춤 · 이전 · 다시 재생은 화면의 것.
+
+### 10.3 2차 검토 반영
+
+| 항목 | 고친 것 | 시험 |
+|---|---|---|
+| B5 «처음»이 판을 연 차례 | 판 상태 `firstAnsweredAt`(첫 `answer` 사건의 서버 시각 · 옛 상태는 판을 연 때로) · `AnswerAttempt.startedAt` → **`answeredAt`** · 실전은 그 걸음이 넘어간 때(다음 걸음이 보인 때 · 끝난 때 — 그때까지 답을 바꿀 수 있다). 표에서는 `state->>'firstAnsweredAt'` 를 읽는다 | ExamSteps Q1(먼저 연 혼자 연습 → 실전 틀림 → 그 판에서 맞힘 = 0) · Q2(지난 숙제 날의 검사표 · A4 표지가 늦은 답에 안 바뀜) · Q3(한 판의 첫 답 때는 그 판의 첫 답 — 틀림 → 실전 맞힘 → 그 판에서 맞힘 = 0) · Report |
+| F7 안 고른 «다음»의 틈 | ⓐ «마감 − 1초»부터 받는다(`examNextOpensAt` — 마감과 서버 시각 «재생 + 길이 + 10초» 가운데 이른 것) · 이미 시각으로 넘어간 걸음의 `next` 는 200 상태 그대로(위 끝 없음) ⓑ NOT_YET 에 `remainingMs` · `exam` ⓒ 계약 주석(화면 갈래가 보낼 때) | Exam «안 고른 «다음»의 틈» · 경계 44.9 / 45 · ExamSteps(남은 ms = 34초) |
+| F8 N06 | 다른 숙제(앞 숙제 날)에서 난 첫 답 — `earlier: true` · 그 판의 판정 · 검사표도 그 셈 | ExamSteps N06 |
+| F8 N09 | 기간 밖(다음 달 KST 0시 넘어)에서 시간으로 끝난 열린 실전은 그 달 A4 에 없다 · 끝난 달의 A4 에 있다 | ExamSteps N09 |
+| F8 N10 | 실전만 친 회차도 학생 기록에 한 줄 | ExamSteps N10 |
+| F8 N11 | 시험 바탕이 운영 Prisma 6 처럼 int8 → BigInt(`int8AsBigInt`) · 끝낸 판의 걸린 시간이 기록에 수로 | ExamSteps N11 · 연습 시험 전부가 이 바탕 |
+| S9 판이 오르며 정답만 고침(리드 결정) | `report.ts` `rejudgeFirstAnswer` — 고른 때의 판과 지금 판의 문항 겉(발문 · 발문 그림 · 보기)이 같고 정답만 다르면 고른 답을 지금 정답으로. 판 · 실전이 쓴 판 번호마다 그 판과 지금 판을 읽는다(`firstTryFrom`). 고른 답은 판 `state.answers[0]` · 실전 `entries[i].choice` | Report(순수) · ExamSteps S9(연습 판 · 실전 · 정답만 → 맞음 · 발문까지 → 그대로) |
+| S10 같은 ms 의 두 판 | B5 로 사라졌다(판을 연 때가 아니라 답을 고른 때 — 같은 ms 에 두 판에서 답을 고를 수는 있어도 판 id 차례로 결정적) | — |
+| S11 S5 상한의 곁효과 | 막지 않았다 — 계약 주석 · §0 의 23 으로 화면 갈래에 알린다(버퍼링 20초 넘으면 소리 중에 닫힘) | — |
+| S12 A4 에 숙제만 주면 404 | 그 숙제의 기간(시작날 ~ 끝날). 남의 숙제 · 없는 숙제 404 | ExamSteps Q2 · S12 |
+| N12 | 할 것 없음(그 경로에 POST 가 없다) | — |
+
+### 10.4 학생 화면 갈래가 찾은 빈 자리 셋
+
+- `GET sets/{setId}` — 회차의 문항 차례 · 실전 걸음(`PracticeSetOutline`). 정답 · 대본 · 발문 없음(시험이 글자로 잰다) · 열리지 않은 세트 404.
+- `GET me` — 연습 학년(`practiceGradeOf` — 학생 표 `schoolLevel` «중» · «고» + `schoolGrade` 1 ~ 3). 운영 학생 접근(`runtime.server.ts`)이 학생 행에서 읽는다.
+- 판 응답 최상위 `relistenAdvance`(없으면 `manual`).
+
+### 10.5 시험 · 변이
+
+- 새 시험 파일 `listeningPracticeExamSteps.test.ts`(PGlite · 18개) — 걸음 · 실제 세트 고정본 · 다시 듣기 · B5 · S12 · S9 · F8 · `GET me`. 고친 시험: Exam(걸음 · F7 경계) · Report(답한 때 · S9) · Http(경로 둘 · 다시 듣기 계약) · Guards(M16 — 늦은 «다음»이 이제 받아지므로 늦은 답으로 MOVED_ON) · RouteAccess 둘 · RuntimeAccess(학년) · Service · Wire · WireFix(`answer` 에 `itemId`).
+- 관련 **21파일 297개 통과**(연습 15 · `studentRouteAccess` · `englishListeningRouteAccess` · `englishFence` · `errorLogRouteCoverage` · `kstDate` · `accountRouteAccess`) · `npm run type-check` 통과 · 바꾼 파일 ESLint 깨끗. 시험 바탕 도우미(`prismaPglite.ts`)를 쓰는 다른 시험 16파일 131개도 통과.
+- 변이 39개 — 마른 실행으로 자리를 하나씩 확인하고, 관련 19파일(연습 15 · `studentRouteAccess` · `englishListeningRouteAccess` · `accountRouteAccess` · `kstDate`)을 돌린 뒤 되돌렸다. 돌리는 동안 이 보고서를 고쳐 작업본 지문은 달라졌다 — 소스가 돌아왔는지는 마른 실행을 다시 돌려(바꿀 글 39곳이 다 한 번씩 그대로 있다) 확인했다.
+
+| 변이 | 무엇 | 결과 |
+|---|---|---|
+| Y01 · Y02 | 묶음을 startMs 로만 · endMs 를 안 봄 | 잡힘 — 실제 세트 고정본(변형은 문항마다 음원 · 구간이 0 부터)이 문다 |
+| Y03 | 실전이 문항마다 한 걸음(`examSteps` 안 씀) | 잡힘 |
+| Y04 | 묶음 구간을 두 번 센다 | 잡힘 |
+| Y05 | 한 걸음 두 번 재생 | 잡힘 |
+| Y06 · Y07 | 다른 걸음의 물음에도 답 · 첫 물음만 고르면 «다음» | 잡힘 |
+| Y08 · Y09 · Y10 | F7 반올림 여유 없음 · 서버 시각을 안 봄 · 늦은 «다음»을 MOVED_ON | 잡힘 |
+| Y11 · Y12 | NOT_YET 에 남은 ms · 새 상태 없음 | 잡힘 |
+| Y13 · Y14 · Y16 · Y17 | B5 연습 판의 첫 답 때를 판 연 때로 · 실전을 실전 시작으로 · 표가 상태 칸을 안 읽음 · 차례가 시각을 안 봄 | 잡힘 |
+| Y15 | B5 판의 처음 답한 때를 마지막 답으로 덮음 | **처음에 살아남음** — 판 안에서 답을 두 번 고르고 그 사이에 다른 판이 낀 시험이 없었다. Q3(틀림 → 실전 맞힘 → 그 판에서 맞힘)을 더해 잡힘 |
+| Y18 · Y19 · Y20 · Y21 | S9 다시 보지 않음 · 발문이 바뀌어도 다시 봄 · 연습 판 · 실전의 고른 답을 안 넘김 | 잡힘 |
+| Y22 | N11 걸린 시간을 수로 안 바꿈 | 잡힘 — BigInt 바탕이 생겨서다(전에는 이 변이를 pg 의 글 꼴이 가렸다) |
+| Y23 · Y24 · Y25 · Y26 | 다시 듣기 기본값 auto · 숙제 판이 숙제의 값을 안 씀 · 만들 때 안 적음 · 판 응답이 판의 값을 안 씀 | 잡힘 |
+| Y27 | S12 숙제만 주면 지난달 | 잡힘 |
+| Y28 | S12 숙제 범위 검사 없앰 | **살아남음 — 같은 뜻의 변이.** 검사가 없어도 뒤의 «이 교사 범위의 숙제만 → 그 숙제만» 거름이 404 를 낸다. 남의 숙제 설정으로 기간을 정하지 않으려고 둔 겹막이다 |
+| Y29 · Y30 | N09 기간 끝을 안 봄 · N10 실전만 친 회차를 뺌 | 잡힘 |
+| Y31 ~ Y38 | 회차 차례 걸음 · 나의 학년 · «고» · 학년 위 끝 · 두 경로 · 관문 · 운영 학생 접근의 학년 | 잡힘 |
+| Y39 | 시간 끝 표지가 걸음의 첫 물음만 | 잡힘 |

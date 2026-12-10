@@ -316,6 +316,8 @@ describe("숙제 — 교사가 걸고 학생이 오늘 몫을 하고 검사표�
   };
 
   it("반으로 건다 — 남의 반 · 맞는 문항이 없는 조건은 거절", async () => {
+    // 숙제 시작일은 오늘부터(검토 S8) — 시작일 전날 건다
+    clock = Date.parse("2026-12-06T01:00:00.000Z");
     await rejects(
       service.createHomework(OTHER_TEACHER, {
         requestId: uuid(700),
@@ -539,7 +541,7 @@ describe("실전 — 한 번에 · 취소 없음 · 시각으로 닫힘 · 채�
     );
     e = await service.examCommand(session(S2), e.examId, {
       revision: e.revision,
-      event: { type: "answer", index: 0, choice: 2 },
+      event: { type: "answer", index: 0, itemId: SET_ITEMS[0]!, choice: 2 },
     });
     tick(30);
     e = await service.examCommand(session(S2), e.examId, {
@@ -564,7 +566,7 @@ describe("실전 — 한 번에 · 취소 없음 · 시각으로 닫힘 · 채�
     await rejects(
       service.examCommand(session(S2), e.examId, {
         revision: e.revision,
-        event: { type: "answer", index: 1, choice: 1 },
+        event: { type: "answer", index: 1, itemId: SET_ITEMS[1]!, choice: 1 },
       }),
       409,
       "FINISHED",

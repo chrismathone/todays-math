@@ -182,7 +182,8 @@ export function writeOriginalFolder(
   root: string,
   options: {
     audio?: Buffer;
-    review?: number;
+    /** review.json 의 확인 목록 수 — 기본 0(확인 끝) · null 이면 review.json 을 쓰지 않는다 */
+    review?: number | null;
     /** 원본 다리처럼 확인이 남은 회차를 `set.pending.json` 으로만 쓴다 */
     pending?: boolean;
     firstStem?: string;
@@ -206,7 +207,7 @@ export function writeOriginalFolder(
     folder,
     set,
     setImages(set, options.shade),
-    options.review,
+    options.review === undefined ? 0 : options.review,
     options.pending ? "set.pending.json" : "set.json",
   );
   mkdirSync(audioFolder, { recursive: true });
@@ -214,7 +215,10 @@ export function writeOriginalFolder(
   return { folder, set, audio, placeholder };
 }
 
-/** 변형 세트 폴더 — `{root}/listening-variants/중2/2026-2/{low|mid|high}/` 에 set.json · audio.mp3 · images/ */
+/**
+ * 변형 세트 폴더 — `{root}/listening-variants/중2/2026-2/{low|mid|high}/` 에 set.json · review.json(검수 끝 표지) · audio.mp3 · images/.
+ * 변형 음원은 원본과 견주므로(`listening-originals`) 그 폴더를 만들어 둔다. 기본 음원(29초 · ID3)은 원본 기본(30초)과 재생 표현이 다르다.
+ */
 export function writeVariantFolder(
   root: string,
   level: "low" | "mid" | "high",
@@ -222,21 +226,28 @@ export function writeVariantFolder(
     audio?: Buffer;
     imagePrefix?: string;
     images?: boolean;
+    /** review.json 의 확인 목록 수 — 기본 0 · null 이면 쓰지 않는다 */
+    review?: number | null;
+    edit?: (set: ListeningPracticeSet) => ListeningPracticeSet;
   } = {},
 ) {
-  const audio = options.audio ?? toneAudio(30, { id3: true });
-  const set = makeSet({
+  const audio = options.audio ?? toneAudio(29, { id3: true });
+  mkdirSync(path.join(root, "listening-originals"), { recursive: true });
+  let set = makeSet({
     kind: level,
     placeholder: id(`variant:${level}:audio`),
     imagePrefix:
       options.imagePrefix ?? `listening-variant/middle2/2026-2/${level}`,
   });
+  if (options.edit) set = options.edit(set);
   const folder = path.join(root, "listening-variants", "중2", "2026-2", level);
   writeFolder(
     folder,
     set,
     options.images === false ? new Map() : setImages(set),
-    undefined,
+    options.review === undefined ? 0 : options.review,
+    "set.json",
+    true,
   );
   writeFileSync(path.join(folder, "audio.mp3"), audio);
   return { folder, set, audio };
@@ -246,16 +257,24 @@ function writeFolder(
   folder: string,
   set: ListeningPracticeSet,
   images: Map<string, Buffer>,
-  review: number | undefined,
+  review: number | null,
   setFile = "set.json",
+  /** 변형 도구처럼 검수한 set.json 의 sha256(`setSha256`)을 표지에 적는다 */
+  stamp = false,
 ) {
   mkdirSync(path.join(folder, "images"), { recursive: true });
-  writeFileSync(path.join(folder, setFile), JSON.stringify(set, null, 2));
-  if (review !== undefined)
+  const setBytes = Buffer.from(JSON.stringify(set, null, 2));
+  writeFileSync(path.join(folder, setFile), setBytes);
+  if (review !== null)
     writeFileSync(
       path.join(folder, "review.json"),
       JSON.stringify({
         review: Array.from({ length: review }, (_, i) => ({ number: i + 1 })),
+        ...(stamp
+          ? {
+              setSha256: createHash("sha256").update(setBytes).digest("hex"),
+            }
+          : {}),
       }),
     );
   for (const [name, bytes] of images)
@@ -291,6 +310,11 @@ export function memoryPracticeAudio() {
           }
         : null;
     },
+    async checkAsset(assetId) {
+      const record = records.get(assetId);
+      if (!record?.storage) throw new Error("자산 없음");
+      await storage.check(record.storage);
+    },
     async putAsset(input) {
       calls.putAsset++;
       const ref = await storage.upload({
@@ -323,4 +347,20 @@ export function memoryPracticeAudio() {
     },
   };
   return { fake, storage, records, carriers, calls, audio };
+}
+
+/** `first` 번째와 그 다음 문항이 한 담화(같은 음원 구간 · 같은 문장)를 쓰게 — 실전에서 한 걸음(고2 · 고3 19 · 20번 꼴) */
+export function shareSegment(set: ListeningPracticeSet, first = 0) {
+  return {
+    ...set,
+    items: set.items.map((item, i) =>
+      i === first + 1
+        ? {
+            ...item,
+            audio: set.items[first]!.audio,
+            sentences: set.items[first]!.sentences,
+          }
+        : item,
+    ),
+  };
 }

@@ -82,7 +82,15 @@ export function prismaPgParameter(value: unknown): {
   return { oid: 3802, value: json, kind: "json" };
 }
 
-export function bindPrismaPglite(client: Pick<PGlite, "query">): ScanSql {
+/**
+ * `int8AsBigInt` — 운영 Prisma 6 의 `$queryRawUnsafe` 는 int8(bigint · count(*)) 결과를 JS `BigInt` 로 준다. PGlite 는
+ * `number` 를 줘서, 읽는 쪽이 수로 바꾸는 줄이 빠져도 시험이 모른다(듣기 연습 검토 2차 F8 N11). 켠 바탕만 결과의 int8 을
+ * `BigInt` 로 바꾼다 — 기존 시험의 바탕은 그대로 둔다.
+ */
+export function bindPrismaPglite(
+  client: Pick<PGlite, "query">,
+  options: { int8AsBigInt?: boolean } = {},
+): ScanSql {
   return {
     async query<T extends object>(
       sql: string,
@@ -96,7 +104,19 @@ export function bindPrismaPglite(client: Pick<PGlite, "query">): ScanSql {
       );
       if (result.fields.some((field) => field.dataTypeID === 2278))
         throw new Error("Failed to deserialize column of type 'void'");
-      return result.rows;
+      const int8 = options.int8AsBigInt
+        ? result.fields.filter((field) => field.dataTypeID === 20)
+        : [];
+      if (!int8.length) return result.rows;
+      return result.rows.map((row) => {
+        const copy = { ...row } as Record<string, unknown>;
+        for (const { name } of int8) {
+          const value = copy[name];
+          if (typeof value === "number" || typeof value === "string")
+            copy[name] = BigInt(value);
+        }
+        return copy as T;
+      });
     },
   };
 }

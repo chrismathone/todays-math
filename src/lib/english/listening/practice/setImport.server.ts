@@ -20,7 +20,10 @@ import {
   insertStorageAsset,
   storageReadyRecord,
 } from "../runtime/storageAssets";
-import { writeStorageChunkAsset } from "../runtime/storageChunkAssets";
+import {
+  storageChunkReferences,
+  writeStorageChunkAsset,
+} from "../runtime/storageChunkAssets";
 import type { PracticeAudioStore } from "./setImport";
 import { practiceStoreUuid } from "./setStore";
 import {
@@ -108,6 +111,20 @@ export function prismaPracticeAudioStore(
             playbackBytes: record.playback?.totalBytes ?? null,
           }
         : null;
+    },
+    async checkAsset(assetId) {
+      const rows = await db.$queryRaw<{ record: ListeningMediaRecord }[]>(
+        Prisma.sql`SELECT record FROM english_listening_media_asset WHERE "assetId" = ${assetId}::uuid`,
+      );
+      const record = rows[0]?.record;
+      if (!record) throw new Error("음원 자산이 없습니다.");
+      // 기존 신뢰 등록 길(`registerStorageListeningAsset`)이 있던 자산을 다시 쓸 때와 같은 확인
+      if (record.storage) await storage.check(record.storage);
+      else
+        await db.$transaction(
+          (tx) => storageChunkReferences(tx, record, storage),
+          { maxWait: 10_000, timeout: 60_000 },
+        );
     },
     async putAsset(input) {
       const bytes = input.bytes;

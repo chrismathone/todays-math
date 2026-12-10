@@ -607,7 +607,7 @@ describe("7 실전처럼", () => {
       revision: e.revision,
       event: { type: "played", index: 0 },
     });
-    expect(e.item).toMatchObject({ played: true, audioEnded: false });
+    expect(e.step).toMatchObject({ played: true, audioEnded: false });
     await rejects(
       service.examCommand(s, e.examId, {
         revision: e.revision,
@@ -627,7 +627,7 @@ describe("7 실전처럼", () => {
         });
       e = await service.examCommand(s, e.examId, {
         revision: e.revision,
-        event: { type: "answer", index, choice },
+        event: { type: "answer", index, itemId: ITEMS[index]!, choice },
       });
       tick(30);
       e = await service.examCommand(s, e.examId, {
@@ -665,14 +665,26 @@ describe("7 실전처럼", () => {
         dictationForm: "basic",
         fromExamId: e.examId,
       });
-      expect(v).toMatchObject({ phase: "listen", wrongCount: 1 });
+      // 다시 듣기부터(학생 Hi-fi 최종 17 · 검토 B1)
+      expect(v).toMatchObject({
+        phase: "practice",
+        wrongCount: 1,
+        practice: { round: 1, heard: [], translationAllowed: false },
+      });
       runs.push(v);
     }
-    // 연습에서 한 번 더 틀리면 해석을 켤 수 있다
-    tick(30);
-    let v = await service.runCommand(s, runs[0]!.runId, {
-      revision: runs[0]!.revision,
-      event: { type: "listened" },
+    // 문장을 다 듣고 문제로 — 연습에서 한 번 더 틀리면 해석을 켤 수 있다
+    let v = runs[0]!;
+    for (const sentence of [0, 1, 2]) {
+      tick(3);
+      v = await service.runCommand(s, v.runId, {
+        revision: v.revision,
+        event: { type: "heard", sentence },
+      });
+    }
+    v = await service.runCommand(s, v.runId, {
+      revision: v.revision,
+      event: { type: "retry" },
     });
     v = await service.runCommand(s, v.runId, {
       revision: v.revision,
@@ -695,8 +707,9 @@ describe("7 실전처럼", () => {
       409,
       "NOT_WRONG",
     );
+    // 남의 실전 — 판도 실전도 없는 학생으로(S3 는 1절의 실전이 읽기만 받아 «열린» 채로 남아 있고, 이 시험의 시계가 그보다 이르다)
     await rejects(
-      service.startRun(session(S3), {
+      service.startRun(session(STRANGER), {
         setId: WIRE.setId,
         itemId: ITEMS[0]!,
         dictationForm: "basic",
@@ -767,6 +780,7 @@ describe("8 학생 리포트(A4) — 화면과 같은 원천", () => {
       speaker: "M",
       en: "The concert starts at seven.",
     });
+    // 창을 닫고 떠난 실전 — 읽기가 저장하지 않아도 «시간 끝»으로 든다(검토 F2) · 학년은 싣지 않는다(검토 S4)
     expect(report.exams).toEqual([
       expect.objectContaining({
         examId: e.examId,
@@ -774,13 +788,15 @@ describe("8 학생 리포트(A4) — 화면과 같은 원천", () => {
         score: 0,
         correct: 0,
         total: 3,
+        timeUp: true,
       }),
     ]);
-    expect(JSON.stringify(report.exams)).not.toContain("band");
-    // 기간을 안 주면 이번 달
+    expect(report.exams[0]).not.toHaveProperty("grade");
+    expect(JSON.stringify(report.exams)).not.toMatch(/band|middle2/);
+    // 기간을 안 주면 지난달(학원 날짜 — 검토 B3 · 월 1회 인쇄)
     expect((await service.studentReport(TEACHER, S1, {})).period).toEqual({
-      from: "2027-02-01",
-      to: "2027-02-28",
+      from: "2027-01-01",
+      to: "2027-01-31",
     });
   });
 
