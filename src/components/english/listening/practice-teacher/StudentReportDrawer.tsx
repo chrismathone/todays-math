@@ -3,9 +3,11 @@
 /**
  * 학생 리포트 옆 창(final-4 · 620px). 기본 기간은 지난달(원장님 2026-12-11) — 기간 칸을 바꾸면 A4 도 그 기간.
  * 숫자 넷(첫 칸 «한 번에 맞힘»이 대표) · 회차별 · 유형별(낮음 = 전체보다 10 이상 낮음, 적힌 숫자끼리) · 받아쓰기 점수 ·
- * 실전 모드 · 가장 많이 다시 들은 문장(그 문장만 재생) · A4 에 넣을 한마디(저장하지 않는다 — 이 화면을 닫으면 사라진다).
+ * 실전 모드 · 가장 많이 다시 들은 문장(그 문장만 재생) · A4 에 넣을 한마디(학생 · 기간마다 서버에 한 글 — 칸을 떠나면 저장).
+ * 창은 모달이다 — 초점은 창 안에서만 돌고, Esc 는 어디서든 닫고, 닫으면 연 단추(이름 · 띠의 이름)로 초점이 돌아간다(검토 F6).
  */
 import { useEffect, useRef, useState } from "react";
+import { PracticeRequestError } from "./source";
 import type { CatalogSetSummary } from "@/lib/english/listening/practice/homework";
 import {
   KIND_LONG,
@@ -17,9 +19,14 @@ import {
   typeLines,
 } from "./model";
 import { Icon, useLoaded } from "./parts";
-import { ReportPaper, reportNumbers, reportRounds } from "./ReportPaper";
 import {
-  type HomeworkSummary,
+  ReportPaper,
+  passMarks,
+  reportNumbers,
+  reportRounds,
+} from "./ReportPaper";
+import {
+  practiceErrorText,
   type PreviewSet,
   type StudentReport,
   type TeacherPracticeSource,
@@ -30,11 +37,10 @@ export function StudentReportDrawer({
   source,
   student,
   className,
-  homeworks,
   sets,
   today,
   earliest,
-  note,
+  notes,
   onNote,
   onPrint,
   onClose,
@@ -42,13 +48,13 @@ export function StudentReportDrawer({
   source: TeacherPracticeSource;
   student: { id: string; name: string };
   className: string;
-  homeworks: readonly HomeworkSummary[];
   sets: readonly CatalogSetSummary[];
   today: string;
   /** 가장 이른 숙제 시작일 — 기간 고르기의 끝 */
   earliest: string | null;
-  note: string;
-  onNote: (note: string) => void;
+  /** 이 화면에서 쓴 한마디(학생 · 기간 열쇠 `noteKey`) — 서버 글보다 앞선다(저장이 안 됐어도 A4 에는 나간다) */
+  notes: Readonly<Record<string, string>>;
+  onNote: (key: string, note: string) => void;
   onPrint: (paper: React.ReactNode) => void;
   onClose: () => void;
 }) {
@@ -64,13 +70,132 @@ export function StudentReportDrawer({
   const [playError, setPlayError] = useState("");
   const error = reportQ.error || playError;
   const closeRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLElement>(null);
   const audio = useRef<HTMLAudioElement>(null);
   const full = useRef(new Map<string, Promise<PreviewSet>>());
   const [playing, setPlaying] = useState<string | null>(null);
 
+  // 한마디 — 서버 글(판 번호와 함께)을 받아 두고, 이 화면에서 고친 글은 `notes` 에 둔다
+  const key = noteKey(student.id, period);
+  const [saved, setSaved] = useState<{
+    key: string;
+    text: string;
+    revision: number;
+  } | null>(null);
+  const server =
+    saved?.key === key
+      ? saved
+      : report
+        ? {
+            key,
+            text: report.note?.text ?? "",
+            revision: report.note?.revision ?? 0,
+          }
+        : null;
+  const note = notes[key] ?? server?.text ?? "";
+  const [noteState, setNoteState] = useState<{
+    key: string;
+    status: "saving" | "saved" | "failed";
+    message: string;
+  } | null>(null);
+  const noteStatus = noteState?.key === key ? noteState : null;
+
+  async function saveNote() {
+    if (!server || note === server.text) return;
+    const body = {
+      from: period.from,
+      to: period.to,
+      note,
+      revision: server.revision,
+    };
+    setNoteState({ key, status: "saving", message: "저장하는 중" });
+    try {
+      const done = await source.saveNote(student.id, body);
+      setSaved({ key, text: done.note, revision: done.revision });
+      setNoteState({ key, status: "saved", message: "저장함" });
+    } catch (e) {
+      if (e instanceof PracticeRequestError && e.status === 409) {
+        // 남이 먼저 고쳤다 — 그 글을 다시 읽어 보인다(내 글은 버린다)
+        try {
+          const fresh = await source.report(student.id, {
+            from: period.from,
+            to: period.to,
+          });
+          const text = fresh.note?.text ?? "";
+          setSaved({ key, text, revision: fresh.note?.revision ?? 0 });
+          onNote(key, text);
+        } catch {
+          // 다시 읽기도 안 되면 내 글을 둔다
+        }
+        setNoteState({
+          key,
+          status: "failed",
+          message: "다른 사람이 먼저 고쳐 그 글을 불러왔습니다",
+        });
+        return;
+      }
+      setNoteState({
+        key,
+        status: "failed",
+        message:
+          e instanceof PracticeRequestError && e.status === 503
+            ? "저장 안 됨 — 아직 저장할 수 없습니다. 인쇄에는 나갑니다"
+            : `저장 안 됨 — ${practiceErrorText(e)}`,
+      });
+    }
+  }
+
+  // 연 단추를 기억해 닫을 때 돌려준다 · 처음 초점은 닫기
+  const [opener] = useState(() =>
+    typeof document === "undefined"
+      ? null
+      : (document.activeElement as HTMLElement | null),
+  );
   useEffect(() => {
     closeRef.current?.focus({ preventScroll: true });
+    return () => {
+      if (opener && opener !== document.body && opener.isConnected)
+        opener.focus({ preventScroll: true });
+    };
+  }, [opener]);
+  // Esc 는 창 밖(초점이 바탕으로 빠졌을 때)에서도 닫는다
+  const closeRefFn = useRef(onClose);
+  useEffect(() => {
+    closeRefFn.current = onClose;
+  });
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !e.defaultPrevented) {
+        e.preventDefault();
+        closeRefFn.current();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
   }, []);
+  /** 초점 가두기 — 창의 처음 · 끝에서 Tab 을 넘기면 반대쪽 끝으로 */
+  function trap(e: React.KeyboardEvent) {
+    if (e.key !== "Tab" || !dialogRef.current) return;
+    const items = [
+      ...dialogRef.current.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), select:not([disabled]), textarea:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+      ),
+    ];
+    if (!items.length) return;
+    const first = items[0]!;
+    const last = items.at(-1)!;
+    const at = document.activeElement;
+    if (e.shiftKey && (at === first || !dialogRef.current.contains(at))) {
+      e.preventDefault();
+      last.focus();
+    } else if (
+      !e.shiftKey &&
+      (at === last || !dialogRef.current.contains(at))
+    ) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
   async function play(r: StudentReport["replayed"][number]) {
     const el = audio.current;
     const key = `${r.itemId}:${r.sentence}`;
@@ -91,6 +216,13 @@ export function StudentReportDrawer({
         setPlayError("이 문장의 음원이 없습니다.");
         return;
       }
+      // 학생이 들은 글(그 판)과 지금 판의 글이 다르면 지금 판의 시각으로 다른 문장이 나온다 — 틀지 않는다(검토 S2)
+      if (r.en !== null && sentence.en !== r.en) {
+        setPlayError(
+          "이 문장은 학생이 들은 뒤 고쳐져 지금 음원과 맞지 않습니다.",
+        );
+        return;
+      }
       if (el.getAttribute("src") !== url) el.src = url;
       el.currentTime = sentence.startMs / 1000;
       el.dataset.end = String(sentence.endMs / 1000);
@@ -105,8 +237,9 @@ export function StudentReportDrawer({
   const nums = report ? reportNumbers(report) : [];
   const rounds = report ? reportRounds(report, sets) : [];
   const types = report ? typeLines(report) : null;
-  const passMark =
-    report?.homeworks.find((h) => h.dictationScope !== "none")?.passMark ?? 70;
+  const marks = report ? passMarks(report) : [];
+  // 막대는 셈에 든 날만(오늘은 내일부터 — feature.md §0 51)
+  const barDays = report ? report.days.filter((d) => d.counted) : [];
   const exams = report
     ? [...report.exams].sort((a, b) => a.finishedAt.localeCompare(b.finishedAt))
     : [];
@@ -120,10 +253,9 @@ export function StudentReportDrawer({
         role="dialog"
         aria-modal="true"
         aria-label={`${student.name} 리포트`}
+        ref={dialogRef}
         className={s.drawer}
-        onKeyDown={(e) => {
-          if (e.key === "Escape") onClose();
-        }}
+        onKeyDown={trap}
       >
         <header>
           <h2>
@@ -153,7 +285,6 @@ export function StudentReportDrawer({
                   <ReportPaper
                     report={report}
                     sets={sets}
-                    homeworks={homeworks}
                     className={className}
                     academy={source.academy}
                     note={note}
@@ -332,14 +463,20 @@ export function StudentReportDrawer({
                 <div>
                   <p className={s.secH}>
                     받아쓰기 점수{" "}
-                    <small>숙제 날마다 · 점선 = 합격선 {passMark}</small>
+                    <small>
+                      숙제 날마다 · 점선 = 합격선{" "}
+                      {(marks.length ? marks : [70]).join(" · ")}
+                    </small>
                   </p>
                   <div className={s.dict} aria-label="받아쓰기 점수 막대">
-                    <span
-                      className={s.cut}
-                      style={{ bottom: (passMark * 64) / 100 }}
-                    />
-                    {report.days.map((d) =>
+                    {(marks.length ? marks : [70]).map((m) => (
+                      <span
+                        key={m}
+                        className={s.cut}
+                        style={{ bottom: (m * 64) / 100 }}
+                      />
+                    ))}
+                    {barDays.map((d) =>
                       d.dictationScore === null ? (
                         <i
                           key={`${d.homeworkId}-${d.date}`}
@@ -359,10 +496,10 @@ export function StudentReportDrawer({
                     )}
                   </div>
                   <div className={s.dx}>
-                    <span>{report.days[0] ? md(report.days[0].date) : ""}</span>
+                    <span>{barDays[0] ? md(barDays[0].date) : ""}</span>
                     <span>빈 자리 = 받아쓰기 없음</span>
                     <span>
-                      {report.days.at(-1) ? md(report.days.at(-1)!.date) : ""}
+                      {barDays.at(-1) ? md(barDays.at(-1)!.date) : ""}
                     </span>
                   </div>
                 </div>
@@ -459,8 +596,19 @@ export function StudentReportDrawer({
               className={s.textarea}
               value={note}
               maxLength={400}
-              onChange={(e) => onNote(e.target.value)}
+              disabled={!server}
+              onChange={(e) => onNote(key, e.target.value)}
+              onBlur={() => void saveNote()}
             />
+            {noteStatus ? (
+              <p
+                className={s.noteStatus}
+                role={noteStatus.status === "failed" ? "alert" : "status"}
+                data-failed={noteStatus.status === "failed" ? "" : undefined}
+              >
+                {noteStatus.message}
+              </p>
+            ) : null}
           </div>
         </div>
         <audio
@@ -480,3 +628,9 @@ export function StudentReportDrawer({
     </>
   );
 }
+
+/** 한마디의 열쇠 — 학생 · 기간(서버도 학생 · 기간마다 한 글) */
+export const noteKey = (
+  studentId: string,
+  period: { from: string; to: string },
+) => `${studentId}|${period.from}|${period.to}`;

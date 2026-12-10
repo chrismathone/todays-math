@@ -11,11 +11,8 @@ import type { CatalogSetSummary } from "@/lib/english/listening/practice/homewor
 import { defaultPeriod, periodLong, periodOptions } from "./model";
 import { Icon, useLoaded } from "./parts";
 import { ReportPaper } from "./ReportPaper";
-import {
-  type HomeworkSummary,
-  type StudentReport,
-  type TeacherPracticeSource,
-} from "./source";
+import { noteKey } from "./StudentReportDrawer";
+import { type StudentReport, type TeacherPracticeSource } from "./source";
 import s from "./practiceTeacher.module.css";
 
 export function ClassA4Dialog({
@@ -23,7 +20,6 @@ export function ClassA4Dialog({
   className,
   students,
   notes,
-  homeworks,
   sets,
   today,
   earliest,
@@ -34,8 +30,8 @@ export function ClassA4Dialog({
   source: TeacherPracticeSource;
   className: string;
   students: readonly { id: string; name: string }[];
+  /** 이 화면에서 쓴 한마디(학생 · 기간 열쇠) — 없으면 A4 응답의 서버 글 */
   notes: Readonly<Record<string, string>>;
-  homeworks: readonly HomeworkSummary[];
   sets: readonly CatalogSetSummary[];
   today: string;
   earliest: string | null;
@@ -58,16 +54,20 @@ export function ClassA4Dialog({
   const reports: StudentReport[] | null = reportsQ.value;
   const error = reportsQ.error;
 
-  const blank = students.filter((st) => !notes[st.id]?.trim()).length;
+  const noteOf = (r: StudentReport) =>
+    notes[noteKey(r.student.id, r.period)] ?? r.note?.text ?? "";
+  // 한마디 있음 = 공백만이 아닌 글(공백뿐이면 A4 는 줄 친 빈 칸으로 나간다)
+  const blank = reports
+    ? reports.filter((r) => !noteOf(r).trim()).length
+    : null;
   const papers = (reports ?? []).map((r) => (
     <ReportPaper
       key={r.student.id}
       report={r}
       sets={sets}
-      homeworks={homeworks}
       className={className}
       academy={source.academy}
-      note={notes[r.student.id] ?? ""}
+      note={noteOf(r)}
       printedOn={today}
     />
   ));
@@ -109,8 +109,10 @@ export function ClassA4Dialog({
         returnFocus={returnFocus}
         footer={
           <span className={s.pickerFoot}>
-            {students.length}장 · A4 세로 · 기간 {periodLong(period)} · 한마디
-            있음 {students.length - blank}명 · 빈 칸 {blank}명
+            {students.length}장 · A4 세로 · 기간 {periodLong(period)}
+            {blank === null
+              ? ""
+              : ` · 한마디 있음 ${students.length - blank}명 · 빈 칸 ${blank}명`}
           </span>
         }
       >
@@ -127,7 +129,11 @@ export function ClassA4Dialog({
             label="반 전체 A4 지면"
             maxScale={0.26}
             busy={!reports}
-            hint={`한마디를 쓰지 않은 ${blank}명은 줄 친 빈 칸으로 나갑니다. 쪽을 누르면 크게 봅니다.`}
+            hint={`${
+              blank
+                ? `한마디를 쓰지 않은 ${blank}명은 줄 친 빈 칸으로 나갑니다. `
+                : ""
+            }쪽을 누르면 크게 봅니다.`}
             pages={(reports ?? []).map((r, i) => ({
               key: r.student.id,
               node: <div className={s.thumb}>{papers[i]}</div>,
@@ -136,9 +142,7 @@ export function ClassA4Dialog({
                   <b>{i + 1}</b>
                   {r.student.name}{" "}
                   <span>
-                    {notes[r.student.id]?.trim()
-                      ? "한마디 있음"
-                      : "한마디 빈 칸"}
+                    {noteOf(r).trim() ? "한마디 있음" : "한마디 빈 칸"}
                   </span>
                 </span>
               ),

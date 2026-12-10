@@ -1201,6 +1201,15 @@
   line-height: 1.6;
   resize: vertical;
 }
+/* 한마디 저장 — 칸을 떠나면 저장 · 결과 한 줄 */
+.root .noteStatus {
+  margin: 6px 0 0;
+  color: var(--pt-muted);
+  font-size: 12px;
+}
+.root .noteStatus[data-failed] {
+  color: var(--pt-danger);
+}
 
 /* ── 회차 ── */
 .root .legendDots {

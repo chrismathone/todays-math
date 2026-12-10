@@ -4,11 +4,11 @@
  * 화면은 이 `TeacherPracticeSource` 하나만 안다. 운영은 `createHttpTeacherSource`(교사 API · 미리 듣기 · 반 목록),
  * 서버 없이 도는 시연(`/dev/listening-practice-teacher`)은 메모리 원천(`practiceTeacherLocalSource.ts`)이다.
  *
- * 🔴 응답 꼴은 **여기서만** 맞춘다. 서버 갈래의 4차(`chrismathone/listen-feature` 547c73a84 · feature.md §0)가 바꾼 꼴로
- *    적었다 — A4 의 기간을 빼면 지난달 · `from` · `to` 는 함께 · `days[].items[].firstTry` · 실전 줄에 학년 없음 · `timeUp`.
- *    이 가지의 서비스는 아직 3차라 타입을 서비스 반환형에서 끌어오지 않고 손으로 적었다 — 합칠 때 이 파일만 견준다.
- * 숫자는 서버가 센 것을 그대로 보인다(검사표 · 옆 창 · A4 가 한 원천). 화면이 다시 세는 것은 «낮음» 문턱(적힌 숫자끼리)과
- * «반 · 한 학생» 줄의 칸별 다 한 학생 수뿐이다.
+ * 🔴 응답 꼴은 **여기서만** 맞춘다. 서버 7차(`chrismathone/listen-feature` 0e1adcf8f · feature.md §0 43 ~ 52 · §10.8)의 꼴 —
+ *    그날 기록 경로(`GET homeworks/{id}/students/{id}/days/{date}`) · 선생님 한마디(`PUT students/{id}/report-note`) · A4 의
+ *    `homeworks[]` 설정 칸 · `setIds` · 날마다 `counted` · `lateOn`.
+ * 숫자는 서버가 센 것을 그대로 보인다(검사표 · 옆 창 · A4 · 그날 기록이 한 원천 — 받아쓰기 합격률 · 날 합격은 원장님 규칙의
+ * 서버 셈). 화면이 다시 세는 것은 «낮음» 문턱(적힌 숫자끼리)과 «반 · 한 학생» 줄의 칸별 다 한 학생 수뿐이다.
  */
 import type { z } from "zod";
 import type {
@@ -18,7 +18,11 @@ import type {
 } from "@/contracts/listeningPractice.contract";
 import type {
   ListeningPracticeHomeworkSettings,
+  PracticeHomeworkDay,
   PracticeRelistenAdvance,
+  PracticeReportNote,
+  PracticeReportNoteInput,
+  PracticeReportNoteSaved,
   practiceHomeworkCreateSchema,
 } from "@/contracts/listeningPracticeHttp.contract";
 import type { ListeningClassOption } from "@/contracts/englishListeningHttp.contract";
@@ -36,6 +40,8 @@ export interface HomeworkSummary {
   revision: number;
   settings: HomeworkSettings;
   sequenceLength: number;
+  /** 숙제가 실제로 쓰는 세트(처음 나온 차례 · 취소한 날부터는 안 셈 — 서버 `homeworkSetIds`) */
+  setIds: string[];
   createdAt: string;
   cancelledAt: string | null;
 }
@@ -103,8 +109,12 @@ export interface FirstTryMark {
 export interface ReportDay {
   date: string;
   homeworkId: string;
+  /** 셈에 든 날 — 오늘(학원 날짜)은 false(수치 · 점 그래프에는 내일부터 든다 · «오늘 · 아직 셈 전») */
+  counted: boolean;
   mark: DayMark | null;
   late: boolean;
+  /** 늦게 끝낸 문항 가운데 가장 늦게 끝낸 학원 날짜(모르면 null) */
+  lateOn: string | null;
   planned: number;
   done: number;
   firstTryCorrect: number;
@@ -157,14 +167,25 @@ export interface StudentReport {
   student: { id: string; name: string };
   period: { from: string; to: string };
   today: string;
-  homeworks: {
+  /** 숙제 설정 계약의 칸 그대로(서버 7차 45 · 46) — 머리의 «숙제» 줄은 이것으로 쓴다(숙제 목록에서 따로 찾지 않는다) */
+  homeworks: (Pick<
+    HomeworkSettings,
+    | "startDate"
+    | "endDate"
+    | "weekdays"
+    | "itemsPerDay"
+    | "start"
+    | "kind"
+    | "afterRounds"
+    | "dictationScope"
+    | "passMark"
+  > & {
     homeworkId: string;
-    startDate: string;
-    endDate: string;
-    dictationScope: HomeworkSettings["dictationScope"];
-    passMark: number;
+    setIds: string[];
     cancelledAt: string | null;
-  }[];
+  })[];
+  /** 이 기간의 선생님 한마디(학생 · 기간마다 한 글) — 없으면 null */
+  note: PracticeReportNote | null;
   homework: HomeworkNumbers;
   days: ReportDay[];
   rounds: ReportRound[];
@@ -174,43 +195,13 @@ export interface StudentReport {
 }
 
 /**
- * 검사표 칸을 누른 그날 기록(final-3). 🔴 서버에 이 꼴의 길이 아직 없다 — 운영은 A4 의 `days[].items` 로 문항 · 맞음만
- * 채우고 «처음 답 · 다시 들음 · 받아쓰기 다시»는 비운다(`null`). 시연은 다 채운다. 리드에게 물은 것: teacher-ui.md §5.
+ * 검사표 칸을 누른 그날 기록(final-3) — 서버 `GET homeworks/{id}/students/{id}/days/{date}`(계약 `PracticeHomeworkDay`).
+ * `dictation.firstPassed` = 날 합격(날 점수 ≥ 합격선 — 검사표 · A4 의 합격과 같은 값) · `firstScore` = 날 점수 ·
+ * `wrong` = 이 숙제 판에서 처음 고른 답이 틀린 문항 수(«틀린 문항만» 받아쓰기의 대상).
  */
-export interface DayRecord {
-  studentId: string;
-  date: string;
-  mark: DayMark | null;
-  /** 기한 뒤 7일 안에 냈다(서버 `days[].late`) */
-  late: boolean;
-  /** 늦게 냈으면 낸 날(학원 날짜) — 서버가 아직 주지 않는다(teacher-ui.md §6.1) */
-  lateOn: string | null;
-  setId: string | null;
-  items: {
-    itemId: string;
-    /** 문항의 회차(세트) — «유형만» 숙제의 하루는 회차 여럿에 걸친다 */
-    setId: string | null;
-    number: number | null;
-    type: string | null;
-    done: boolean;
-    firstChoice: number | null;
-    correct: boolean | null;
-    answer: number | null;
-    replays: number | null;
-    /** 첫 답이 이 숙제 판보다 앞선 판에서 났다 */
-    earlier: FirstTryMark | null;
-  }[];
-  dictation: {
-    wrong: number;
-    form: "basic" | "advanced" | null;
-    /** 그날 점수(서버 `days[].dictationScore`) */
-    firstScore: number | null;
-    /** 서버의 그날 판정 — first = 첫 번 합격 · retry = 다시 해서 합격 · null = 미달 */
-    pass: "first" | "retry" | null;
-    /** 다시 한 점수 — 서버가 아직 주지 않는다(시연만) */
-    lastScore: number | null;
-  } | null;
-}
+export type DayRecord = PracticeHomeworkDay;
+export type ReportNoteInput = PracticeReportNoteInput;
+export type ReportNoteSaved = PracticeReportNoteSaved;
 
 /** 교사 미리 듣기 — `GET preview/sets` 의 한 줄 */
 export interface PreviewSetSummary {
@@ -260,6 +251,12 @@ export interface TeacherPracticeSource {
     query: { from: string; to: string; homeworkId?: string },
     signal?: AbortSignal,
   ): Promise<StudentReport>;
+  /** 선생님 한마디 저장 — 409 = 남이 먼저 고쳤다 · 503 = 표가 아직 없다 */
+  saveNote(
+    studentId: string,
+    input: ReportNoteInput,
+    signal?: AbortSignal,
+  ): Promise<ReportNoteSaved>;
   previewSets(signal?: AbortSignal): Promise<PreviewSetSummary[]>;
   previewSet(setId: string, signal?: AbortSignal): Promise<PreviewSet>;
   audioUrl(setId: string, assetId: string): string;
@@ -326,9 +323,7 @@ export function kstToday(now = new Date()): string {
   return new Date(now.getTime() + 9 * 3_600_000).toISOString().slice(0, 10);
 }
 
-/**
- * 운영 원천. 그날 기록(`day`)은 서버에 길이 없어 A4 의 그날 하루(`from = to = 그날`)로 문항 · 맞음만 채운다.
- */
+/** 운영 원천 — 교사 연습 API · 미리 듣기 · 반 목록 */
 export function createHttpTeacherSource(
   options: { academy?: string | null } = {},
 ): TeacherPracticeSource {
@@ -363,13 +358,20 @@ export function createHttpTeacherSource(
         signal,
       );
     },
-    day: async (homeworkId, studentId, date, signal) => {
-      const [report, sets] = await Promise.all([
-        source.report(studentId, { from: date, to: date, homeworkId }, signal),
-        source.previewSets(signal).catch(() => [] as PreviewSetSummary[]),
-      ]);
-      return dayFromReport(report, sets, studentId, date);
-    },
+    day: (homeworkId, studentId, date, signal) =>
+      request(
+        `${api}/homeworks/${encodeURIComponent(homeworkId)}/students/${encodeURIComponent(
+          studentId,
+        )}/days/${encodeURIComponent(date)}`,
+        signal,
+      ),
+    saveNote: (studentId, input, signal) =>
+      request(
+        `${api}/students/${encodeURIComponent(studentId)}/report-note`,
+        signal,
+        "PUT",
+        input,
+      ),
     previewSets: async (signal) =>
       (
         await request<{ sets: PreviewSetSummary[] }>(
@@ -383,51 +385,4 @@ export function createHttpTeacherSource(
     imageUrl: (setId, key) => practicePreviewPaths.image(setId, key),
   };
   return source;
-}
-
-/** A4 의 하루로 그날 기록을 채운다(운영) — 문항 번호 · 유형 · 맞음 · 앞선 판. 처음 답 · 다시 들음은 서버에 없다 */
-export function dayFromReport(
-  report: StudentReport,
-  sets: readonly PreviewSetSummary[],
-  studentId: string,
-  date: string,
-): DayRecord {
-  const day = report.days.find((d) => d.date === date) ?? null;
-  const typeOf = new Map(
-    sets.flatMap((s) =>
-      s.items.map((i) => [i.itemId, { type: i.type, setId: s.setId }] as const),
-    ),
-  );
-  // A4 의 날 문항에는 세트 id 가 없다 — 문항 id 가 세트마다 달라 미리 듣기 목록에서 회차를 찾는다
-  const items = (day?.items ?? []).map((x) => ({
-    itemId: x.itemId,
-    setId: typeOf.get(x.itemId)?.setId ?? null,
-    number: x.number,
-    type: typeOf.get(x.itemId)?.type ?? null,
-    done: x.done,
-    firstChoice: null,
-    correct: x.firstTry ? x.firstTry.correct : null,
-    answer: null,
-    replays: null,
-    earlier: x.firstTry?.earlier ? x.firstTry : null,
-  }));
-  return {
-    studentId,
-    date,
-    mark: day?.mark ?? null,
-    late: day?.late ?? false,
-    lateOn: null,
-    setId: items.map((i) => typeOf.get(i.itemId)?.setId).find(Boolean) ?? null,
-    items,
-    dictation:
-      day && day.dictationScore !== null
-        ? {
-            wrong: items.filter((i) => i.correct === false).length,
-            form: null,
-            firstScore: day.dictationScore,
-            pass: day.pass,
-            lastScore: null,
-          }
-        : null,
-  };
 }

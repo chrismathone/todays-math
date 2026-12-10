@@ -177,9 +177,7 @@ export function HomeworkForm({
   );
   const existingNote = (() => {
     if (!existing) return null;
-    const kinds = kindsFlow(
-      homeworkKinds(existing.settings, sets, existing.settings.endDate),
-    );
+    const kinds = kindsFlow(homeworkKinds(existing, sets));
     const head = `지금 숙제(${md(existing.settings.startDate)} ~ ${md(
       existing.settings.endDate,
     )} · ${kinds})`;

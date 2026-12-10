@@ -33,6 +33,8 @@ export function DayPopover({
   error,
   sets,
   cellGlyph,
+  passMark,
+  dictationScope,
   today,
   position,
   onClose,
@@ -43,8 +45,10 @@ export function DayPopover({
   loading: boolean;
   error: string;
   sets: readonly PreviewSetSummary[];
-  /** 검사표 칸의 기호 — 날 기록이 그날을 싣지 않을 때 */
+  /** 검사표 칸의 기호 — 누른 칸 그대로(늦게 한 날의 «늦»은 검사표의 `late` 가 가른다) */
   cellGlyph: GlyphMark | null;
+  passMark: number;
+  dictationScope: "none" | "wrongOnly" | "all";
   today: string;
   position: { left: number; top: number };
   onClose: () => void;
@@ -85,11 +89,10 @@ export function DayPopover({
       : roundOf(groups[0]!.setId)
         ? `${roundOf(groups[0]!.setId)} ${span(groups[0]!.items)}`
         : null;
-  // 기호는 날 기록의 것 — 날 기록이 그날을 아직 싣지 않으면(운영의 오늘 · 검토 B2) 검사표 칸의 기호를 그대로
+  // 기호는 누른 칸의 것(검사표와 같은 셈) — 칸이 없으면 그날 기록의 표지와 낸 날로
   const mark = record?.mark ?? null;
-  const glyph = mark
-    ? glyphOf(mark, !!record?.late || !!record?.lateOn)
-    : cellGlyph;
+  const glyph =
+    cellGlyph ?? (mark ? glyphOf(mark, record?.lateOn != null) : null);
   const doneCount = record?.items.filter((i) => i.done).length ?? 0;
   const lead = (() => {
     if (!record || !glyph) return null;
@@ -117,17 +120,20 @@ export function DayPopover({
         : dict.form === "basic"
           ? "기본형"
           : "";
-    const head = `받아쓰기 틀린 ${dict.wrong}문항${form ? ` · ${form}` : ""}`;
+    // 대상 — «틀린 문항만»은 이 숙제에서 처음 고른 답이 틀린 문항(서버 `wrong`) · «전부»는 끝낸 문항 전부(§10.8 2)
+    const target =
+      dictationScope === "all"
+        ? `받아쓰기 ${doneCount}문항`
+        : `받아쓰기 대상 ${dict.wrong}문항`;
+    const head = `${target}${form ? ` · ${form}` : ""}`;
     if (dict.firstScore === null) return head;
-    // 합격 · 미달은 서버의 그날 판정 그대로(검토 F2) — 화면이 점수와 합격선으로 다시 가르지 않는다
-    if (dict.pass === "first")
-      return `${head} — 첫 번 ${dict.firstScore}점 합격`;
+    // 날 합격은 서버 판정(`firstPassed` = 날 점수 ≥ 합격선 — 검사표 · A4 와 같은 값 · 검토 F2)
+    if (dict.firstPassed) return `${head} — 첫 번 ${dict.firstScore}점 합격`;
+    // 다시 해서 합격 = 서버 규칙 그대로(마지막 점수 평균 ≥ 합격선 · feature.md §0 50) — 그날 기록에는 이 판정 칸이 없다
     const retry =
       dict.lastScore !== null && dict.lastScore !== dict.firstScore
-        ? ` → 다시 해서 ${dict.lastScore}점 ${dict.pass === "retry" ? "합격" : "미달"}`
-        : dict.pass === "retry"
-          ? " → 다시 해서 합격"
-          : "";
+        ? ` → 다시 해서 ${dict.lastScore}점 ${dict.lastScore >= passMark ? "합격" : "미달"}`
+        : "";
     return `${head} — 첫 번 ${dict.firstScore}점 미달${retry}`;
   })();
 

@@ -202,57 +202,39 @@ export const roundRowLabel = (r: {
 export const kindsFlow = (kinds: readonly ListeningPracticeSetKind[]) =>
   [...new Set(kinds)].map((k) => KIND_LONG[k]).join(" → ");
 
-/** 숙제가 실제로 지나는 난이도들(기간 안 계획에 든 세트 차례) */
+/**
+ * 숙제가 실제로 지나는 난이도들 — 서버가 준 «쓰는 세트»(`setIds` · 처음 나온 차례)의 난이도 차례.
+ * 화면이 숙제 차례를 다시 짜지 않는다(feature.md §10.8 4).
+ */
 export function homeworkKinds(
-  settings: HomeworkSettings,
-  sets: readonly CatalogSetSummary[],
-  until?: string,
+  homework: {
+    settings: Pick<HomeworkSettings, "kind">;
+    setIds: readonly string[];
+  },
+  sets: readonly Pick<CatalogSetSummary, "setId" | "kind">[],
 ): ListeningPracticeSetKind[] {
-  const sequence = homeworkSequence(settings, sets);
   const byId = new Map(sets.map((s) => [s.setId, s]));
-  const end = until && until < settings.endDate ? until : settings.endDate;
-  const used = new Set(
-    homeworkDates(settings, sequence, settings.startDate, end).flatMap((d) =>
-      planForDate(settings, sequence, d).map((p) => p.setId),
-    ),
-  );
   const kinds: ListeningPracticeSetKind[] = [];
-  for (const p of sequence)
-    if (used.has(p.setId)) {
-      const k = byId.get(p.setId)?.kind;
-      if (k && !kinds.includes(k)) kinds.push(k);
-    }
-  return kinds.length ? kinds : [settings.kind];
+  for (const id of homework.setIds) {
+    const k = byId.get(id)?.kind;
+    if (k && !kinds.includes(k)) kinds.push(k);
+  }
+  return kinds.length ? kinds : [homework.settings.kind];
 }
 
 /** «2025 1회부터 실제 기출 → 변형 하 · 월 ~ 금 5문항» — 검사표 도구 줄 */
 export function homeworkHeadline(
-  settings: HomeworkSettings,
-  sets: readonly CatalogSetSummary[],
+  homework: { settings: HomeworkSettings; setIds: readonly string[] },
+  sets: readonly Pick<CatalogSetSummary, "setId" | "kind">[],
 ): string {
+  const settings = homework.settings;
   const start =
     settings.start.mode === "round"
       ? `${roundLabel(settings.start.year, settings.start.round)}부터`
       : `${typeLabel(settings.start.type)}만`;
-  return `${start} ${kindsFlow(homeworkKinds(settings, sets))} · ${weekdaysLabel(
+  return `${start} ${kindsFlow(homeworkKinds(homework, sets))} · ${weekdaysLabel(
     settings.weekdays,
   )} ${settings.itemsPerDay}문항`;
-}
-
-/** 숙제가 쓰는 세트(«회차» 탭의 «쓰는 숙제» 칸) — 서버의 얼린 차례가 아니라 지금 목록으로 다시 짠 것 */
-export function homeworkSetIds(
-  settings: HomeworkSettings,
-  sets: readonly CatalogSetSummary[],
-): Set<string> {
-  const sequence = homeworkSequence(settings, sets);
-  return new Set(
-    homeworkDates(
-      settings,
-      sequence,
-      settings.startDate,
-      settings.endDate,
-    ).flatMap((d) => planForDate(settings, sequence, d).map((p) => p.setId)),
-  );
 }
 
 /** «이렇게 나갑니다» — 첫 주 일정 · 숙제 수 · 문항 구성 */

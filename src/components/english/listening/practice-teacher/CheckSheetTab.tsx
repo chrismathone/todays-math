@@ -164,7 +164,7 @@ export function CheckSheetTab({
     : null;
   const lateRows = new Set(missed.map((r) => r.studentId));
   const withPass = homework.settings.dictationScope !== "none";
-  const headline = homeworkHeadline(homework.settings, catalog);
+  const headline = homeworkHeadline(homework, catalog);
 
   function openCell(row: CheckRow, date: string, el: HTMLButtonElement) {
     if (open && open.studentId === row.studentId && open.date === date) {
@@ -329,6 +329,8 @@ export function CheckSheetTab({
                 const mark = row?.marks[open.date] ?? null;
                 return mark ? glyphOf(mark, !!row?.late[open.date]) : null;
               })()}
+              passMark={homework.settings.passMark}
+              dictationScope={homework.settings.dictationScope}
               today={today}
               position={open.position}
               onClose={closePop}
@@ -375,8 +377,8 @@ export function CheckSheetTab({
                 >
                   {t.name} · {t.count}명
                   <span>
-                    {homeworkHeadline(h.settings, catalog)} ·{" "}
-                    {md(h.settings.startDate)} ~ {md(h.settings.endDate)}
+                    {homeworkHeadline(h, catalog)} · {md(h.settings.startDate)}{" "}
+                    ~ {md(h.settings.endDate)}
                     {h.cancelledAt
                       ? " · 취소함"
                       : h.settings.endDate < today

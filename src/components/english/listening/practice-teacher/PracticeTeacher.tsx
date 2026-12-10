@@ -64,6 +64,7 @@ export function PracticeTeacher({
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   const [checkId, setCheckId] = useState<string | null>(null);
+  /** 이 화면에서 쓴 한마디(학생 · 기간 열쇠) — 서버 글보다 앞선다(저장이 안 됐어도 A4 에 나간다) */
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [drawer, setDrawer] = useState<{
     student: { id: string; name: string };
@@ -278,14 +279,11 @@ export function PracticeTeacher({
           source={source}
           student={drawer.student}
           className={classOf(drawer.homeworkId)}
-          homeworks={homeworks ?? []}
           sets={catalog}
           today={today}
           earliest={earliest}
-          note={notes[drawer.student.id] ?? ""}
-          onNote={(note) =>
-            setNotes((all) => ({ ...all, [drawer.student.id]: note }))
-          }
+          notes={notes}
+          onNote={(key, note) => setNotes((all) => ({ ...all, [key]: note }))}
           onPrint={(node) => print([node])}
           onClose={() => setDrawer(null)}
         />
@@ -296,7 +294,6 @@ export function PracticeTeacher({
           className={classOf(classA4.homeworkId)}
           students={classA4.students}
           notes={notes}
-          homeworks={homeworks ?? []}
           sets={catalog}
           today={today}
           earliest={earliest}
@@ -379,9 +376,7 @@ function HomeworkList({
                         {t.count}명{state ? ` · ${state}` : ""}
                       </span>
                     </td>
-                    <td>
-                      {homeworkHeadline(h.settings, catalog).split(" · ")[0]}
-                    </td>
+                    <td>{homeworkHeadline(h, catalog).split(" · ")[0]}</td>
                     <td>
                       {homeworkLine(h.settings)}
                       <span className={s.sub} style={{ display: "block" }}>

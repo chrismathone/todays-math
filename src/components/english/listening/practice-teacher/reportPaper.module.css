@@ -128,18 +128,36 @@
   border-collapse: collapse;
 }
 .cal th {
-  width: 34px;
+  width: 38px;
   padding: 0 4px 0 0;
   font-size: 11.5px;
   font-weight: 700;
   text-align: left;
   vertical-align: top;
 }
+/* 한 줄은 많아야 24칸(넘으면 두 줄로 접는다 — 검토 F3). 칸 26px × 24 + 달 38px = 662px < 본문 680px */
 .cal td {
-  min-width: 22px;
-  padding: 0 4px;
+  box-sizing: border-box;
+  width: 26px;
+  min-width: 0;
+  padding: 0 2px 3px;
   text-align: center;
   vertical-align: top;
+}
+.cal td[data-today] .s {
+  outline: 1px dashed var(--aink);
+  outline-offset: -1px;
+}
+/* 숙제가 둘이면 줄 앞에 숙제 이름(검토 S5) */
+.calHw th {
+  width: auto;
+  padding: 4px 0 2px;
+  color: var(--amut);
+  font-size: 10.5px;
+  font-weight: 650;
+}
+.calHw:first-child th {
+  padding-top: 0;
 }
 .cal i {
   display: block;

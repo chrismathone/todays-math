@@ -23,14 +23,16 @@ import { createLocalTeacherSource } from "@/components/english/listening/practic
 import {
   DEMO_CLASSES,
   demoStudentId,
-  demoUuid,
 } from "@/components/english/listening/practice-teacher/demoData";
 import {
   periodOptions,
   typeLines,
 } from "@/components/english/listening/practice-teacher/model";
+import { DayPopover } from "@/components/english/listening/practice-teacher/DayPopover";
+import { calendarRows } from "@/components/english/listening/practice-teacher/ReportPaper";
 import {
-  dayFromReport,
+  createHttpTeacherSource,
+  type DayRecord,
   type StudentReport,
 } from "@/components/english/listening/practice-teacher/source";
 
@@ -341,21 +343,36 @@ describe("그날 기록 — 하루가 여러 회차에 걸칠 때", () => {
     expect(lead).toMatch(/회차 \d+개 · 10문항/);
   });
 
-  it("운영 길(A4 의 날 문항 — 세트 id 없음)도 문항 id 로 회차를 찾아 같은 묶음이 된다", async () => {
-    const source = createLocalTeacherSource();
-    const studentId = demoStudentId("노하람");
-    const homeworkId = demoUuid("homework:high1");
-    const date = "2026-12-05";
-    const [report, sets, local] = await Promise.all([
-      source.report(studentId, { from: date, to: date, homeworkId }),
-      source.previewSets(),
-      source.day(homeworkId, studentId, date),
-    ]);
-    const viaReport = dayFromReport(report, sets, studentId, date);
-    expect(new Set(viaReport.items.map((i) => i.setId)).size).toBe(2);
-    expect(viaReport.items.map((i) => [i.itemId, i.setId])).toEqual(
-      local.items.map((i) => [i.itemId, i.setId]),
+  it("운영 원천 — 그날 기록은 그날 경로 한 번 · 한마디는 PUT(서버 7차 §10.8 1 · 3)", async () => {
+    const day = { homeworkId: "h1", studentId: "s1", date: "2026-12-05" };
+    const fetch = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementation(async () =>
+        Response.json({ ...day, mark: "done", items: [], dictation: null }),
+      );
+    const source = createHttpTeacherSource();
+    const got = await source.day("h1", "s1", "2026-12-05");
+    expect(got).toMatchObject(day);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch.mock.calls[0]![0]).toBe(
+      "/api/english/listening/practice/homeworks/h1/students/s1/days/2026-12-05",
     );
+    fetch.mockImplementation(async () =>
+      Response.json({ note: "잘함", revision: 1, updatedAt: "2026-12-10" }),
+    );
+    const input = {
+      from: "2026-11-01",
+      to: "2026-11-30",
+      note: "잘함",
+      revision: 0,
+    };
+    await source.saveNote("s1", input);
+    expect(fetch.mock.calls[1]![0]).toBe(
+      "/api/english/listening/practice/students/s1/report-note",
+    );
+    expect(fetch.mock.calls[1]![1]).toMatchObject({ method: "PUT" });
+    expect(JSON.parse(String(fetch.mock.calls[1]![1]!.body))).toEqual(input);
+    fetch.mockRestore();
   });
 });
 
@@ -379,28 +396,73 @@ describe("서버 값만 — 날 합격 · 늦은 날 · 오늘 칸(검토 B2 · 
     );
     return { source, report: { ...report, days }, high, low };
   }
-
-  it("A4 점의 합격은 서버의 그날 판정(first)만 따른다 · «N번 중» 글은 숨긴다", async () => {
-    const { source, report, high, low } = await skewedReport();
-    const { container } = render(
+  const paper = (report: StudentReport, sets: never[] = []) =>
+    render(
       <ReportPaper
         report={report}
-        sets={await source.previewSets()}
-        homeworks={await source.homeworks()}
+        sets={sets}
         className="중2 화목반"
         academy={null}
         note=""
         printedOn="2026-12-10"
       />,
     );
+
+  it("A4 점의 합격은 서버의 그날 판정(first)만 따른다", async () => {
+    const { report, high, low } = await skewedReport();
+    const { container } = paper(report);
     const dot = (date: string) =>
       container.querySelector(`[data-dict-day="${date}"] b`)!;
     expect(dot(high.date)).toHaveAttribute("data-no");
     expect(dot(low.date)).not.toHaveAttribute("data-no");
+  });
+
+  it("A4 «받아쓰기 N번 중 첫 번에 M번» — N = 점의 수 · M = 찬 점의 수(분모는 받아쓰기 한 날 — 원장님 규칙)", async () => {
+    const source = createLocalTeacherSource();
+    for (const name of ["김도현", "오태민", "윤채원"]) {
+      const report = await source.report(demoStudentId(name), {
+        from: "2026-11-01",
+        to: "2026-11-30",
+      });
+      const { container, unmount } = paper(report);
+      const dots = container.querySelectorAll("[data-dict-day] b");
+      const filled = [...dots].filter((b) => !b.hasAttribute("data-no"));
+      expect(dots.length).toBeGreaterThan(0);
+      expect(container).toHaveTextContent(
+        `받아쓰기 ${dots.length}번 중 첫 번에 ${filled.length}번`,
+      );
+      expect(report.homework.dictationDays).toBe(dots.length);
+      unmount();
+    }
+  });
+
+  it("A4 — 받아쓰기 한 날이 없으면 «받아쓰기 한 날 없음»(0% 가 아니다)", async () => {
+    const source = createLocalTeacherSource();
+    const report = await source.report(demoStudentId("김도현"), {
+      from: "2026-11-01",
+      to: "2026-11-30",
+    });
+    const none = {
+      ...report,
+      homework: {
+        ...report.homework,
+        dictationDays: 0,
+        passFirstDays: 0,
+        passRate: null,
+        averageScore: null,
+      },
+      days: report.days.map((d) => ({
+        ...d,
+        dictationScore: null,
+        pass: null,
+      })),
+    };
+    const { container } = paper(none);
+    expect(container).toHaveTextContent("받아쓰기 한 날 없음");
     expect(container).not.toHaveTextContent(/받아쓰기 \d+번 중/);
   });
 
-  it("옆 창 막대도 서버 판정을 따르고 «N번 중» 글이 없다", async () => {
+  it("옆 창 막대도 서버 판정을 따른다 · 숫자 칸의 «N번 중»은 막대 수와 같다", async () => {
     const { source, report, high, low } = await skewedReport();
     const wrapped = { ...source, report: async () => report };
     render(<PracticeTeacher source={wrapped} />);
@@ -414,49 +476,39 @@ describe("서버 값만 — 날 합격 · 늦은 날 · 오늘 칸(검토 B2 · 
     expect(bar(high.date)).toHaveAttribute("data-no");
     expect(bar(high.date)).not.toHaveAttribute("data-ok");
     expect(bar(low.date)).toHaveAttribute("data-ok");
-    expect(drawer).not.toHaveTextContent(/받아쓰기 \d+번 중/);
+    const scored = bars.querySelectorAll("[data-dict-day][style]");
+    expect(
+      within(drawer).getByRole("group", { name: "받아쓰기 합격률" }),
+    ).toHaveTextContent(`받아쓰기 ${scored.length}번 중`);
   });
 
-  it("운영 길 그날 기록 — 늦게 한 날은 «늦» · 받아쓰기 합격은 서버 판정", async () => {
+  it("오늘 칸 — A4 는 점선 칸(아직 셈 전) · 점 그래프 · 막대에는 안 든다", async () => {
     const source = createLocalTeacherSource();
-    const studentId = demoStudentId("김도현");
-    const report = await source.report(studentId, {
-      from: "2026-11-01",
-      to: "2026-11-30",
+    const today = source.today();
+    const report = await source.report(demoStudentId("윤채원"), {
+      from: "2026-12-01",
+      to: today,
     });
-    const late = report.days.find((d) => d.late)!;
-    expect(late).toBeTruthy();
-    const one = await source.report(studentId, {
-      from: late.date,
-      to: late.date,
-      homeworkId: late.homeworkId,
-    });
-    const record = dayFromReport(
-      one,
-      await source.previewSets(),
-      studentId,
-      late.date,
+    const todays = report.days.filter((d) => d.date === today);
+    expect(todays.length).toBeGreaterThan(0);
+    expect(todays.every((d) => !d.counted)).toBe(true);
+    const { container } = paper(report);
+    expect(
+      container.querySelector(`[data-cal-day="${today}"]`),
+    ).toHaveAttribute("data-today");
+    expect(container.querySelector(`[data-dict-day="${today}"]`)).toBeNull();
+    expect(container).toHaveTextContent("점선 칸 = 오늘(아직 셈 전)");
+    // 지난 날 칸에는 점선이 없다
+    expect(container.querySelectorAll("[data-today]")).toHaveLength(
+      todays.length,
     );
-    expect(record.late).toBe(true);
-    if (record.dictation) expect(record.dictation.pass).toBe(one.days[0]!.pass);
   });
 
-  it("운영 길 — 오늘 칸을 눌러 날 기록이 비어도 칸의 기호를 보인다", async () => {
-    const local = createLocalTeacherSource();
-    const prod = {
-      ...local,
-      day: async (homeworkId: string, studentId: string, date: string) =>
-        dayFromReport(
-          await local.report(studentId, { from: date, to: date, homeworkId }),
-          await local.previewSets(),
-          studentId,
-          date,
-        ),
-    };
-    render(<PracticeTeacher source={prod} />);
+  it("검사표의 늦은 칸 — 그날 기록은 «늦게 함 — 낸 날» · 오늘 칸도 그날 기록이 기호를 보인다", async () => {
+    setup();
     await screen.findByRole("heading", { name: "걸린 숙제 3개" });
     await openCheck();
-    const today = local.today();
+    const today = createLocalTeacherSource().today();
     const cell = screen
       .getAllByRole("button")
       .find((b) =>
@@ -465,16 +517,162 @@ describe("서버 값만 — 날 합격 · 늦은 날 · 오늘 칸(검토 B2 · 
         ),
       )!;
     expect(cell).toBeTruthy();
-    const mark = cell.getAttribute("aria-label")!.split(" ").slice(2).join(" ");
     fireEvent.click(cell);
     const pop = await screen.findByRole("dialog", { name: /^윤채원 · / });
     await waitFor(() =>
       expect(pop).not.toHaveTextContent("그날 기록을 읽는 중입니다."),
     );
     expect(pop.querySelector("[data-mark]")).not.toBeNull();
-    expect(pop).toHaveTextContent(
-      mark === "다 함" ? "다 함" : mark.split(" ")[0]!,
+  });
+});
+
+describe("A4 숙제한 날 — 한 달 31칸 · 숙제 둘(검토 F3 · S5 · 큰 반 장면)", () => {
+  it("한 줄은 24칸까지 — 넘으면 두 줄로 접고, 숙제가 둘이면 줄 앞에 숙제 이름 · 합격선 둘", async () => {
+    const source = createLocalTeacherSource({ scene: "big" });
+    const report = await source.report(demoStudentId("강다온"), {
+      from: "2026-11-01",
+      to: "2026-11-30",
+    });
+    expect(report.homeworks).toHaveLength(2);
+    const rows = calendarRows(report);
+    expect(rows.every((r) => r.days.length <= 24)).toBe(true);
+    // 매일 숙제 한 달(30칸)은 두 줄 · 월 ~ 토(25칸)도 두 줄
+    for (const hw of report.homeworks) {
+      const mine = rows.filter((r) => r.days[0]?.homeworkId === hw.homeworkId);
+      const total = report.days.filter((d) => d.homeworkId === hw.homeworkId);
+      expect(mine.flatMap((r) => r.days)).toEqual(total);
+      expect(mine.length).toBe(total.length > 24 ? 2 : 1);
+    }
+    expect(rows.filter((r) => r.label).map((r) => r.label)).toEqual([
+      expect.stringMatching(/^숙제 ① /),
+      expect.stringMatching(/^숙제 ② /),
+    ]);
+    const { container } = render(
+      <ReportPaper
+        report={report}
+        sets={[]}
+        className="고1 매일반"
+        academy={null}
+        note=""
+        printedOn="2026-12-10"
+      />,
     );
+    expect(container.querySelectorAll("[data-cal-row]")).toHaveLength(
+      rows.length,
+    );
+    expect(
+      [...container.querySelectorAll("[data-pass-mark]")].map((e) =>
+        e.getAttribute("data-pass-mark"),
+      ),
+    ).toEqual(["70", "80"]);
+    expect(container).toHaveTextContent("합격선 70 · 80");
+  });
+
+  it("숙제 하나 · 24칸 이하면 한 줄 · 숙제 이름을 달지 않는다", async () => {
+    const source = createLocalTeacherSource();
+    const report = await source.report(demoStudentId("김도현"), {
+      from: "2026-11-01",
+      to: "2026-11-30",
+    });
+    const rows = calendarRows(report);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.label).toBeNull();
+    expect(rows[0]!.days).toEqual(report.days);
+  });
+});
+
+describe("그날 기록 작은 창 — 글(DayPopover)", () => {
+  const base: DayRecord = {
+    homeworkId: "h",
+    studentId: "s",
+    date: "2026-12-03",
+    mark: "done",
+    lateOn: null,
+    setId: null,
+    items: [
+      {
+        itemId: "i1",
+        setId: "x",
+        number: 3,
+        type: "purpose",
+        done: true,
+        firstChoice: 2,
+        laterChoices: [4],
+        correct: false,
+        answer: 4,
+        replays: 2,
+        earlier: null,
+      },
+    ],
+    dictation: {
+      wrong: 1,
+      form: "basic",
+      firstScore: 60,
+      firstPassed: false,
+      lastScore: 80,
+    },
+  };
+  const pop = (
+    record: DayRecord,
+    over: Partial<Parameters<typeof DayPopover>[0]> = {},
+  ) =>
+    render(
+      <DayPopover
+        name="김도현"
+        date={record.date}
+        record={record}
+        loading={false}
+        error=""
+        sets={[]}
+        cellGlyph={null}
+        passMark={70}
+        dictationScope="wrongOnly"
+        today="2026-12-10"
+        position={{ left: 0, top: 0 }}
+        onClose={() => {}}
+        {...over}
+      />,
+    );
+
+  it("다시 해서 합격 — 마지막 점수가 합격선 이상이면 «합격»(첫 점수가 아니라)", () => {
+    const { container } = pop(base);
+    expect(container).toHaveTextContent(
+      "대상 1문항 · 기본형 — 첫 번 60점 미달 → 다시 해서 80점 합격",
+    );
+  });
+  it("다시 해도 미달이면 «미달»", () => {
+    const { container } = pop({
+      ...base,
+      dictation: { ...base.dictation!, lastScore: 65 },
+    });
+    expect(container).toHaveTextContent("→ 다시 해서 65점 미달");
+  });
+  it("날 합격은 서버 판정(firstPassed) — 점수가 합격선 아래여도 그대로", () => {
+    const { container } = pop({
+      ...base,
+      dictation: { ...base.dictation!, firstScore: 60, firstPassed: true },
+    });
+    expect(container).toHaveTextContent("첫 번 60점 합격");
+  });
+  it("«전부» 받아쓰기는 끝낸 문항 수를 대상으로 적는다", () => {
+    const { container } = pop(base, { dictationScope: "all" });
+    expect(container.querySelector("p:last-of-type")).toHaveTextContent(
+      /^받아쓰기1문항 · 기본형/,
+    );
+  });
+  it("늦은 칸 — 낸 날이 있으면 그날, 모르면 «기한 뒤에 냄»", () => {
+    const { container, unmount } = pop(
+      { ...base, lateOn: "2026-12-05" },
+      { cellGlyph: "late" },
+    );
+    expect(container).toHaveTextContent(/늦게 함 — 12-05\(.\)에 냄/);
+    unmount();
+    const other = pop(base, { cellGlyph: "late" });
+    expect(other.container).toHaveTextContent("늦게 함 — 기한 뒤에 냄");
+  });
+  it("칸의 기호가 없으면 그날 기록의 표지와 낸 날로 — 낸 날이 있으면 «늦»", () => {
+    const { container } = pop({ ...base, lateOn: "2026-12-04" });
+    expect(container.querySelector('[data-mark="late"]')).not.toBeNull();
   });
 });
 
@@ -550,12 +748,10 @@ describe("학생 리포트 옆 창 · A4", () => {
       to: "2026-11-30",
     });
     const sets = await source.previewSets();
-    const homeworks = await source.homeworks();
     const { container, rerender } = render(
       <ReportPaper
         report={report}
         sets={sets}
-        homeworks={homeworks}
         className="중2 화목반"
         academy="지어낸 영어학원"
         note=""
@@ -569,7 +765,6 @@ describe("학생 리포트 옆 창 · A4", () => {
       <ReportPaper
         report={report}
         sets={sets}
-        homeworks={homeworks}
         className="중2 화목반"
         academy="지어낸 영어학원"
         note="받아쓰기 다시 하기를 잘 지켰습니다."
@@ -607,7 +802,6 @@ describe("학생 리포트 옆 창 · A4", () => {
       <ReportPaper
         report={report}
         sets={sets}
-        homeworks={await source.homeworks()}
         className="중2 화목반"
         academy={null}
         note=""

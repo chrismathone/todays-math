@@ -9,7 +9,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PickerDialog } from "@/components/picker-dialog/PickerDialog";
 import type { ListeningPracticeGrade } from "@/contracts/listeningPractice.contract";
-import type { CatalogSetSummary } from "@/lib/english/listening/practice/homework";
 import {
   GRADES,
   KIND_LONG,
@@ -17,7 +16,6 @@ import {
   ROUNDS,
   gradeLabel,
   homeworkLive,
-  homeworkSetIds,
   roundLabel,
   roundWhen,
   typeLabel,
@@ -77,22 +75,14 @@ export function RoundsTab({
   /** 세트마다 쓰는 숙제의 대상 이름 */
   const uses = useMemo(() => {
     const out = new Map<string, string[]>();
-    const catalog: CatalogSetSummary[] = sets.map((x) => ({
-      setId: x.setId,
-      grade: x.grade,
-      year: x.year,
-      round: x.round,
-      kind: x.kind,
-      items: x.items,
-    }));
     for (const h of homeworks) {
       if (!homeworkLive(h, today)) continue;
       const name = homeworkTarget(details.get(h.homeworkId), classes).name;
-      for (const id of homeworkSetIds(h.settings, catalog))
-        out.set(id, [...(out.get(id) ?? []), name]);
+      // 서버가 준 «쓰는 세트» 그대로(화면이 차례를 다시 짜지 않는다 — feature.md §10.8 4)
+      for (const id of h.setIds) out.set(id, [...(out.get(id) ?? []), name]);
     }
     return out;
-  }, [sets, homeworks, details, classes, today]);
+  }, [homeworks, details, classes, today]);
 
   const item = full?.set.items[itemIndex] ?? null;
   const url =
