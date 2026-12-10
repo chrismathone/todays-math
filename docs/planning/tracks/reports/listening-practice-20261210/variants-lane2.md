@@ -36,6 +36,9 @@
 |---|---:|---|---:|---|
 | 중2 2026-1 | 20 | 1120 / 592.3 | 113.5 wpm | 12문항 · 104 wpm — 이 회차는 whisper 값으로 통과시켰다 |
 | 중3 2025-1 | 18(4 · 16 뺌) | 1256 / 615.4 | 122.5 wpm | 4문항 · 126 wpm(기준 미달) |
+| 중3 2025-2 | 20 | 1454 / 698.8 | 124.8 wpm | 돌리지 않음 |
+| 중3 2026-1 | 20 | 1487 / 716.3 | 124.6 wpm | 돌리지 않음 |
+| 중3 2026-2 | 19(11 뺌) | 1399 / 695.6 | 120.7 wpm | 돌리지 않음 — 원본 세트가 아직 승인 전이라 `set.pending.json` 의 문장 시각으로 쟀다 |
 
 <details><summary>일회용 스크립트 <code>orig-speed.ts</code>(저장소에 넣지 않았다 — 여기 그대로 남긴다)</summary>
 
@@ -53,7 +56,10 @@ const [grade, round] = process.argv.slice(2);
 const write = process.argv.includes("--write");
 const DATA = "/Users/bagsoseon/todays-math-data";
 const base = path.join(DATA, "listening-original-sets", grade, round);
-const set = JSON.parse(readFileSync(path.join(base, "set.json"), "utf8"));
+// 원본 세트가 승인 전이면 set.json 이 없고 set.pending.json 만 있다(중3 2026-2).
+const setFile = existsSync(path.join(base, "set.json")) ? "set.json" : "set.pending.json";
+console.log(`원본 세트 파일: ${setFile}`);
+const set = JSON.parse(readFileSync(path.join(base, setFile), "utf8"));
 const review = JSON.parse(readFileSync(path.join(base, "review.json"), "utf8"));
 const flagged = new Set<number>(
   [...(review.issues ?? []), ...(review.review ?? [])]
@@ -541,4 +547,120 @@ if (write) {
 |---|---|---|---|---|
 | 발문 | 640×400 | `pending/middle3-2026-1/high/q06-stem.png` | 바닷가에서 남자 안전요원이 호루라기를 물고, 부표 줄 밖까지 헤엄쳐 나간 여자에게 손짓으로 돌아오라고 하는 그림 | A simple flat illustration of a beach: a male lifeguard standing at the water's edge with a whistle in his mouth is waving his arm toward a woman swimmer who has gone beyond a line of floating buoys, where the waves are getting high. No text, no parasols, no sunscreen bottles. |
 
+
+
+## 5. 중3 2026-2
+
+| 항목 | 하 | 중 | 상 |
+|---|---|---|---|
+| 겹침 최대(같은 번호 / 원본 전체) | 5.1% / 5.1% | 3.9% / 4.8% | 3.3% / 3.6% |
+| 길이(원본 1600낱말 대비) | 1206 · 75.4% | 1579 · 98.7% | 2027 · 126.7% |
+| 빠르기 · 말 사이 쉼 | 0.85 · 1100ms | 0.85 · 800ms | 0.95 · 900ms |
+| 대화 속도(원본 세트 120.7 wpm 대비) | 113 wpm · 94.0% | 127 · 104.9% | 144 · 119.2% |
+| 정답 분포 · 원본 같은 자리 | 4/4/4/4/4 · 0 | 4/4/4/4/4 · 0 | 4/4/4/4/4 · 0 |
+| 세트 WER | 0.1% | 0.2% | 0.2% |
+| 틀리게 들린 수 | 0 | 0 | 0 |
+| 이름 · 수 표기 차이(사람이 들을 것) | 1번 Jina → «Gina» | Yerin → «Yeren» | Lena → «Lina» · 16번 «10 percent» ↔ «10%» |
+| 발문 CER 10% 넘음 | 없음(가장 큰 값 0.4%) | 없음(1.7%) | 없음(0.4%) |
+| 정답 없는 풀이 검산(합성 전) | 20/20 · 애매 0 | 20/20 · 애매 0 | 20/20 · 애매 0 |
+| 고친 것 → 다시 풀기 | 8문항 → 8/8 · 4 · 7 → 2/2(셋째) | 7문항 → 7/7 · 14 · 19 → 2/2(셋째) | 7문항 → 7/7 · 3 · 6 · 13 · 14 → 4/4(셋째) |
+| 그림 자리 | 6 | 6 | 6 |
+| 든 값(세트) | $0.355 | $0.409 | $0.459 |
+
+- 원본 대화 속도: 원본 세트가 아직 승인 전이라 `set.json` 이 없다. 그래서 `set.pending.json` 의 문장 시각으로 쟀다(§0.3 — 19문항 · 11번은 원본 review 의 long_gap 이라 뺌 · 120.7 wpm). 0단계 whisper 는 돌리지 않았다.
+- 든 값: 합성 $0.784(녹음 602개 · 50.7분) + 전사 $0.556 = **회차 든 값 $1.340**(회차 상한 $2).
+  - `cost-report` 의 전사 줄은 «1297번 · $0.769» 로 찍힌다. 이 가운데 524개는 04:38 ~ 04:39 에 생긴 캐시 열쇠 옮김 사본(`key: pcm1` · `migratedFrom`)이다. 글 · 길이가 옛 파일과 똑같아 새 호출이 아니다. 사본을 빼면 773번 · $0.556 이다. 합계 줄은 이 회차도 `US$NaN`(whisper 값이 없는 회차 — 도구 쪽 표시)이다.
+  - 같은 사본이 앞 회차 넷(중2 2026-1 · 중3 2025-1 · 2025-2 · 2026-1)의 `clip-transcripts` 에도 04:34 ~ 04:38 에 생겼다. 지금 `cost-report` 를 다시 돌리면 그 회차들의 전사 값도 부풀어 찍힌다. 위 §1 ~ §4 의 든 값은 사본이 생기기 전에 잰 값이다.
+- 조각 검수(4): 첫 녹음 흠 25 / 22 / 19 → 끝까지 흠은 상 16번 «10 percent» ↔ «10%» 하나(표기 차이). 되먹임 0 — 4 → 5 → 6 을 다시 돈 것은 없다.
+- 번호별 어휘 사다리: «중 > 상» 0 · «하 > 중» 4문항(2 · 10 · 11 · 15 — 알리기만). 원고 때 길이가 거꾸로였던 중 6 · 14 · 18 은 낱말을 더하거나 덜어 맞췄다.
+- 6번 «번호 읽는 이 M 바로 뒤에 M 이 말함»은 검산 에이전트가 세 번 짚었다. 합성 도구가 같은 role 의 둘째 인물에게 다른 목소리를 준다(`lib/voices.ts` `assignVoices`). 그래서 번호 읽는 이와 화자의 목소리는 갈린다 — 해당 없음.
+
+### 5.1 정답 없는 풀이 검산에서 고친 것(합성 전)
+
+짚인 흠과 **세 세트끼리 겹치는 줄거리**를 블록째 바꿨다.
+
+| 세트 · 번호 | 짚인 흠 | 고친 것 |
+|---|---|---|
+| 하 1 | «plain» 이 그림까지 없는 민무늬로도 읽힘 · (round2) «the dog» 이 어색 | «I don't like stripes» · «the dog one» |
+| 하 4 | 줄거리가 중 같은 번호와 겹침 · (round2) 남자가 답을 그대로 말함 · 대본에 없는 시각 오답 · (셋째) 두 시간 이용이 이미 찬 시각과 겹쳐 보임 | 방문 예약 · 남동생 축구 응원으로 바꿈 · «The other times are already taken» |
+| 하 6 · 중 6 · 상 6 | 정답 대화만 남자가 먼저 말해 말 순서가 단서 | 정답 대화도 여자가 먼저 말하게(중은 «Bless you» 로 시작) |
+| 하 7 | 오답 넷이 대본에 안 나옴 · 대사가 답을 그대로 말함 · 발문의 손위 단서 없음 · (round2 · 셋째) 어색한 표현 | 방 청소 · 숙제 · 개 밥이 대본에 나오게 · 발문은 «Mina» · «take my photo with it» · «club ID card» |
+| 하 8 | «also» 가 연달아 나옴 | 문장을 고쳐 씀 |
+| 하 14 | 소재가 중 같은 번호와 겹침 | 사촌 결혼식 |
+| 하 17 | 정답만 김 · 오답이 대화와 무관 · 줄거리가 중 같은 번호와 겹침 | 입원한 친구 · 보기 길이 고르게 |
+| 하 19 · 중 3 · 18 · 20 · 상 15 · 19 | 정답 보기가 가장 김 | 보기 길이 고르게(중 3 은 첫 말이 답을 그대로 말하지 않게도) · (round2) 중 20 은 상황 설명의 낱말을 정답이 되풀이하지 않게 |
+| 중 13 | 수요일이 안 되는 까닭이 어색 · (round2) 어색한 낱말 · 마지막 말이 답을 말함 | 다리 X-ray 검사 날 · 마지막 말 바꿈 |
+| 중 14 | 정답이 대사를 그대로 옮기고 가장 김 · 소재가 하 같은 번호와 겹침 · (round2) 첫 말이 답을 말함 | 보기를 고쳐 씀 · 답을 늦게 드러냄 · 줄 정리 |
+| 중 19 | 정답만 김 · 뼈대가 상 같은 번호와 겹침 · (round2) 오답이 동떨어짐 | 치수가 잘못 온 물건 · 사과 · 교환을 다루는 오답 |
+| 상 3 | 직원이 목적을 대신 말함 · 정답만 김 · 뼈대가 하 같은 번호와 겹침 | 휠체어 대여 문의 · 직원이 먼저 제안하지 않음 · (round2) 보기 길이 |
+| 상 4 | 직원이 답을 말해 계산이 필요 없음 | «the tour in between» — 계산해야 답이 나오게 |
+| 상 13 | 대사가 답을 그대로 말함 · 주말을 따지지 않음 · (round2) 발문이 «전화하는 날»로도 읽힘 | 주말은 값이 두 배 · «that leaves just one day» · 발문 «두 사람이 이사할 요일» |
+| 상 14 | 정답이 대사를 그대로 옮기고 가장 김 · (round2) «limping» 이 과함 · (셋째) «all day» 와 시각이 어긋남 | 보기를 고쳐 씀 · «exhausted» · «for hours» |
+
+- 다시 풀기: round2(22문항) 22/22 · 애매 0 → 셋째(8문항) 8/8 · 애매 0.
+- 다시 풀리지 않은 다듬기: round2 뒤 하 1 · 중 20(낱말만), 셋째 뒤 하 4 · 하 7 · 상 6 · 상 14(답이 바뀌는 고침이 아님). 상 6 은 그림(가방을 여는 손님)과 맞게 «짐을 빼야 한다»로 끝맺었다.
+
+### 5.2 그림 자리 — Codex 가 그릴 것(18자리)
+
+- 세트마다 1번(보기 그림 다섯) · 6번(그림 상황 발문 그림 하나)이다. 표 문항(색연필 세트 고르기)은 글 보기라 그림이 없다.
+
+#### 하 1번 — 정답 ②
+
+- 맞는 그림과 틀린 그림을 가르는 것: 티셔츠 다섯 장은 무늬(가로 줄무늬 · 없음), 그림(강아지 · 고양이 얼굴), 소매(반팔 · 긴팔) 세 가지로만 갈린다. 색 · 크기 · 놓인 모양은 다섯 장 모두 같게. 강아지와 고양이 얼굴은 귀 모양으로 또렷이 갈리게.
+
+| 자리 | 크기(px) | 열쇠 | 그림 내용 | Codex 지시문(영어) |
+|---|---|---|---|---|
+| ① | 300×300 | `pending/middle3-2026-2/low/q01-c1.png` | 줄무늬, 강아지 그림, 반팔 | A child's short-sleeved T-shirt with horizontal stripes and a simple dog face printed on the front. Plain white background, no text. |
+| ② | 300×300 | `pending/middle3-2026-2/low/q01-c2.png` | 무늬 없음, 강아지 그림, 반팔 | A plain child's short-sleeved T-shirt with no stripes and a simple dog face printed on the front. Plain white background, no text. |
+| ③ | 300×300 | `pending/middle3-2026-2/low/q01-c3.png` | 무늬 없음, 고양이 그림, 반팔 | A plain child's short-sleeved T-shirt with no stripes and a simple cat face printed on the front. Plain white background, no text. |
+| ④ | 300×300 | `pending/middle3-2026-2/low/q01-c4.png` | 무늬 없음, 강아지 그림, 긴팔 | A plain child's long-sleeved T-shirt with no stripes and a simple dog face printed on the front. Plain white background, no text. |
+| ⑤ | 300×300 | `pending/middle3-2026-2/low/q01-c5.png` | 줄무늬, 고양이 그림, 긴팔 | A child's long-sleeved T-shirt with horizontal stripes and a simple cat face printed on the front. Plain white background, no text. |
+
+#### 하 6번 — 정답 ①
+
+- 맞는 그림과 틀린 그림을 가르는 것: 보기는 소리(짧은 대화 다섯)다. «문을 잡아 주는 여자 + 큰 상자 둘을 들고 들어가는 남자»가 또렷해야 한다. 시계 · 신발 · 옷걸이 · 우산 · 비는 그리지 않는다. 글자 없는 그림으로.
+
+| 자리 | 크기(px) | 열쇠 | 그림 내용 | Codex 지시문(영어) |
+|---|---|---|---|---|
+| 발문 | 640×400 | `pending/middle3-2026-2/low/q06-stem.png` | 가게 문 앞에서 여자가 문을 잡아 주고, 큰 상자 두 개를 든 남자가 들어가는 그림 | A simple flat illustration of a shop entrance: a woman is holding the glass door open, and a man carrying two big cardboard boxes is walking through the door and smiling at her. No text, no signs, no shoes on display. |
+
+#### 중 1번 — 정답 ③
+
+- 맞는 그림과 틀린 그림을 가르는 것: 케이크 다섯 개는 모양(둥긂 · 네모), 위 과일(딸기 · 블루베리), 옆면의 크림 꽃 장식(있음 · 없음) 세 가지로만 갈린다. 크기 · 색 · 놓인 각도는 다섯 장 모두 같게. 촛불 · 글자판은 그리지 않는다.
+
+| 자리 | 크기(px) | 열쇠 | 그림 내용 | Codex 지시문(영어) |
+|---|---|---|---|---|
+| ① | 300×300 | `pending/middle3-2026-2/mid/q01-c1.png` | 둥근 케이크, 딸기, 크림 꽃 장식 있음 | A round cake with fresh strawberries on top and small piped cream flowers around the sides. Plain white background, no text, no candles. |
+| ② | 300×300 | `pending/middle3-2026-2/mid/q01-c2.png` | 네모난 케이크, 블루베리, 크림 꽃 장식 없음 | A square cake with fresh blueberries on top and plain smooth sides with no decorations. Plain white background, no text, no candles. |
+| ③ | 300×300 | `pending/middle3-2026-2/mid/q01-c3.png` | 네모난 케이크, 딸기, 크림 꽃 장식 없음 | A square cake with fresh strawberries on top and plain smooth sides with no decorations. Plain white background, no text, no candles. |
+| ④ | 300×300 | `pending/middle3-2026-2/mid/q01-c4.png` | 둥근 케이크, 딸기, 크림 꽃 장식 없음 | A round cake with fresh strawberries on top and plain smooth sides with no decorations. Plain white background, no text, no candles. |
+| ⑤ | 300×300 | `pending/middle3-2026-2/mid/q01-c5.png` | 네모난 케이크, 딸기, 크림 꽃 장식 있음 | A square cake with fresh strawberries on top and small piped cream flowers around the sides. Plain white background, no text, no candles. |
+
+#### 중 6번 — 정답 ②
+
+- 맞는 그림과 틀린 그림을 가르는 것: 보기는 소리(짧은 대화 다섯)다. «재채기하는 남학생 + 휴지를 건네는 옆자리 여학생»이 또렷해야 한다. 지우개 · 열린 창문 · 시계 · 공책 숙제는 두드러지지 않게. 글자 없는 그림으로.
+
+| 자리 | 크기(px) | 열쇠 | 그림 내용 | Codex 지시문(영어) |
+|---|---|---|---|---|
+| 발문 | 640×400 | `pending/middle3-2026-2/mid/q06-stem.png` | 교실에서 남학생이 재채기를 하고, 옆자리 여학생이 휴지를 건네는 그림 | A simple flat illustration of a classroom: a boy sitting at his desk is sneezing into his elbow, and the girl at the next desk is handing him a tissue from a small tissue pack. No text, no clock, no open windows. |
+
+#### 상 1번 — 정답 ①
+
+- 맞는 그림과 틀린 그림을 가르는 것: 선글라스 다섯 개는 렌즈 모양(둥긂 · 네모), 테(얇은 금속 · 두꺼운 검은 플라스틱), 렌즈(어두운 색 · 빛을 비추는 거울)로만 갈린다. 크기 · 다리 모양 · 보는 각도(정면)는 다섯 장 모두 같게. 정답 ① 과 ④ 는 렌즈 색으로만 갈리니 거울 렌즈의 반사는 또렷하게.
+
+| 자리 | 크기(px) | 열쇠 | 그림 내용 | Codex 지시문(영어) |
+|---|---|---|---|---|
+| ① | 300×300 | `pending/middle3-2026-2/high/q01-c1.png` | 둥근 렌즈, 얇은 금속테, 어두운 렌즈 | A pair of sunglasses with round lenses, a thin metal frame and plain dark tinted lenses, seen from the front. Plain white background, no text, no logos. |
+| ② | 300×300 | `pending/middle3-2026-2/high/q01-c2.png` | 네모난 렌즈, 얇은 금속테, 어두운 렌즈 | A pair of sunglasses with square lenses, a thin metal frame and plain dark tinted lenses, seen from the front. Plain white background, no text, no logos. |
+| ③ | 300×300 | `pending/middle3-2026-2/high/q01-c3.png` | 둥근 렌즈, 두꺼운 플라스틱테, 어두운 렌즈 | A pair of sunglasses with round lenses, a thick black plastic frame and plain dark tinted lenses, seen from the front. Plain white background, no text, no logos. |
+| ④ | 300×300 | `pending/middle3-2026-2/high/q01-c4.png` | 둥근 렌즈, 얇은 금속테, 거울 렌즈 | A pair of sunglasses with round lenses, a thin metal frame and shiny mirrored lenses that reflect light, seen from the front. Plain white background, no text, no logos. |
+| ⑤ | 300×300 | `pending/middle3-2026-2/high/q01-c5.png` | 네모난 렌즈, 두꺼운 플라스틱테, 거울 렌즈 | A pair of sunglasses with square lenses, a thick black plastic frame and shiny mirrored lenses that reflect light, seen from the front. Plain white background, no text, no logos. |
+
+#### 상 6번 — 정답 ④
+
+- 맞는 그림과 틀린 그림을 가르는 것: 보기는 소리(짧은 대화 다섯)다. «저울 위 여행 가방 + 빨간 경고등 + 저울을 가리키는 직원 + 가방을 여는 손님»이 또렷해야 한다. 숫자 · 글자 · 탑승구 표지 · 비행기 안 짐칸 · 은행은 그리지 않는다.
+
+| 자리 | 크기(px) | 열쇠 | 그림 내용 | Codex 지시문(영어) |
+|---|---|---|---|---|
+| 발문 | 640×400 | `pending/middle3-2026-2/high/q06-stem.png` | 공항 탑승 수속대에서 저울 위 여행 가방에 빨간 경고등이 켜져 있고, 남자 직원이 저울을 가리키며, 여자 손님이 곤란한 얼굴로 가방을 여는 그림 | A simple flat illustration of an airport check-in counter: a large suitcase sits on the baggage scale and a small red warning light is on, a male airline staff member behind the counter points at the scale, and a woman passenger with a worried face is unzipping her suitcase beside a small carry-on bag. No text, no numbers, no airplanes in the cabin. |
 
