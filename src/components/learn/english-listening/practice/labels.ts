@@ -95,3 +95,16 @@ export function remember(key: string, value: string) {
     // 개인 정보 보호 창 — 기억하지 못해도 화면은 돈다
   }
 }
+
+/**
+ * 말하는 사람 — 한글 글자만(원장님 2026-12-11: «W» 를 단추로 알고 누르셨다). 모르는 값은 그대로.
+ * 한 문항의 화자가 하나뿐이면(안내 방송 · 일기 예보) 어디에도 표시하지 않는다 — `showSpeakers`.
+ */
+const SPEAKER_NAMES: Record<string, string> = {
+  W: "여자",
+  M: "남자",
+  N: "설명",
+};
+export const speakerName = (code: string) => SPEAKER_NAMES[code] ?? code;
+export const showSpeakers = (speakers: readonly string[]) =>
+  new Set(speakers).size > 1;

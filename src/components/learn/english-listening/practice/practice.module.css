@@ -615,17 +615,12 @@ label.sw {
   padding: 0 8px;
   text-align: center;
 }
+/* 말하는 사람 — 한글 글자만(원장님 2026-12-11: 바탕 있는 «W» 를 단추로 알고 누르셨다) */
 .spk {
-  display: inline-grid;
-  place-items: center;
-  min-width: 28px;
-  height: 24px;
-  padding: 0 7px;
-  border-radius: 6px;
-  background: var(--learn-neutral);
+  display: block;
   color: var(--learn-muted);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
 }
 .en {
   margin-top: 12px;
@@ -736,8 +731,7 @@ button.play {
   color: #7f93b3;
 }
 .app[data-tone="navy"] .spk {
-  background: #22375a;
-  color: var(--learn-focus);
+  color: var(--lp-navy-muted);
 }
 .app[data-tone="navy"] .en {
   font-size: 22px;
@@ -840,61 +834,102 @@ button.play {
   opacity: 0;
   font-size: 16px;
 }
+/* 받아쓰기 글자 칸 — 같은 폭의 격자(원장님 2026-12-11 · 기준 그림). 글자 · 문장 부호 · 아포스트로피가 다 한 칸,
+   낱말 사이는 빈 칸 하나(줄은 낱말 경계에서만 바뀐다). 쓰기 전 · 쓰는 중 · 다 쓴 뒤 · 지난 카드가 같은 격자라
+   카드 폭 · 높이 · 줄바꿈이 바뀌지 않는다 — 색만 바뀐다. 글꼴은 화면 글꼴 그대로, 칸 폭을 CSS 로 고정해 가운데 놓는다. */
 .dl {
+  --slot: 0.82em;
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--slot);
+  row-gap: 4px;
+  margin-top: 4px;
   font-size: 16px;
-  line-height: 2;
-  overflow-wrap: normal;
+  user-select: none;
 }
-.deep {
-  word-spacing: 0.32em;
-}
-.word {
-  white-space: nowrap;
+.word,
+.blank {
+  display: flex;
 }
 .cell {
-  display: inline-block;
-  width: 0.66em;
-  height: 1.3em;
-  margin: 0 1px;
-  border-bottom: 2px solid var(--learn-control);
+  position: relative;
+  flex: none;
+  width: var(--slot);
+  height: 1.7em;
+  line-height: 1.6em;
   text-align: center;
-  line-height: 1.3;
-  vertical-align: -0.28em;
-  word-spacing: normal;
+  font-weight: 700;
+}
+.cellBlank::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--learn-control);
+}
+/* 지금 칸 하나만 — 옅은 판 · 진한 밑줄 · 깜빡이는 커서 */
+.cellCaret,
+.cellBad {
+  background: var(--learn-soft-hover);
+  border-radius: 3px 3px 0 0;
+}
+.cellCaret::after,
+.cellBad::after {
+  height: 3px;
+  background: var(--learn-accent);
+}
+.cellCaret::before,
+.cellBad::before {
+  content: "";
+  position: absolute;
+  left: 1px;
+  top: 0.2em;
+  bottom: 0.3em;
+  width: 2px;
+  background: var(--learn-accent);
+  animation: caretBlink 1s steps(1) infinite;
+}
+@keyframes caretBlink {
+  50% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cellCaret::before,
+  .cellBad::before {
+    animation: none;
+  }
+}
+/* 틀린 글자 — 그 칸에 빨갛게 남고 밑줄도 빨갛다. 맞는 글자를 치면 파랑으로 바뀌어 다음 칸으로 */
+.cellBad {
+  color: var(--learn-danger);
+}
+.cellBad::after {
+  background: var(--learn-danger);
 }
 .cellOn {
   color: var(--learn-accent);
-  border-bottom-color: var(--learn-accent);
-  font-weight: 700;
 }
-.cellBad {
-  background: var(--learn-danger-bg);
-  border-bottom: 3px solid var(--learn-danger);
-  border-radius: 3px 3px 0 0;
-  box-shadow: inset 0 0 0 1.5px var(--learn-danger);
-}
-.caret {
-  display: inline-block;
-  width: 2px;
-  height: 1.25em;
-  margin: 0 0 0 1px;
+.cellOn::after {
   background: var(--learn-accent);
-  vertical-align: -0.25em;
 }
-.pn {
-  font-weight: 700;
-}
-.typed {
-  color: var(--learn-accent);
-  font-weight: 600;
-  word-spacing: normal;
-}
-.typedU {
-  border-bottom: 2px solid var(--learn-accent);
-}
-.missed {
+.cellMissed {
   color: var(--learn-muted);
-  border-bottom: 2px dashed var(--learn-control);
+}
+.dlTyped .cellFixed {
+  color: var(--learn-accent);
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .confirm {
   display: inline-block;
@@ -921,7 +956,11 @@ button.play {
   padding: 0 6px;
   border: 1px solid currentColor;
   border-radius: 5px;
-  font: 700 11px/1.5 inherit;
+  /* «font: … inherit» 줄임은 무효라 통째로 버려져 브라우저의 고정폭 글꼴이 나왔다 — 낱낱이 쓴다 */
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
   opacity: 0.85;
 }
 .keys {
@@ -1067,4 +1106,167 @@ button.play {
 }
 .markSkip {
   color: var(--learn-muted);
+}
+
+/* ── 실전처럼 · 결과(final-7 · 8 · 9) ─────────────── */
+.rules {
+  margin-top: 14px;
+  padding: 14px 16px;
+  background: var(--learn-surface);
+  border: 1px solid var(--learn-track);
+  border-radius: var(--learn-radius-sm);
+}
+.rules ol {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding-left: 20px;
+  list-style: decimal;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.lockline {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--learn-muted);
+}
+.app[data-tone="navy"] .lockline {
+  color: var(--lp-navy-muted);
+}
+.fillbtn {
+  position: relative;
+  overflow: hidden;
+}
+.fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: rgb(255 255 255 / 0.26);
+  transition: width 0.25s linear;
+}
+.fillLabel {
+  position: relative;
+}
+.eyebrow {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--learn-muted);
+}
+.rtop {
+  margin: 10px 0 12px;
+  text-align: center;
+}
+.rlab {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--learn-muted);
+}
+.rnum {
+  font-size: 56px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+}
+.rnum small {
+  margin-left: 4px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--learn-muted);
+}
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.tiles > div {
+  padding: 10px 12px;
+  background: var(--learn-surface);
+  border: 1px solid var(--learn-track);
+  border-radius: var(--learn-radius-sm);
+}
+.tiles small {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--learn-muted);
+}
+.tiles b {
+  font-size: 24px;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.tiles b em {
+  margin-left: 2px;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 600;
+  color: var(--learn-muted);
+}
+.tiles span {
+  display: block;
+  font-size: 12px;
+  color: var(--learn-muted);
+}
+.tiles .lowmark {
+  font-weight: 700;
+  color: var(--learn-warning);
+}
+.tcard {
+  padding: 12px;
+  background: var(--learn-surface);
+  border: 1px solid var(--learn-track);
+  border-radius: var(--learn-radius-sm);
+}
+.tcardHead {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--learn-muted);
+}
+.tbars {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mini {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+}
+.mini > span:first-child {
+  flex: none;
+  width: 78px;
+}
+.bar {
+  position: relative;
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--learn-track);
+  overflow: hidden;
+}
+.bar > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 4px;
+  background: var(--learn-accent);
+}
+.v {
+  width: 38px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.btns {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
 }

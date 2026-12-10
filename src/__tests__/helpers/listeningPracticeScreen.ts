@@ -8,7 +8,10 @@ import type {
   SegmentPlayer,
 } from "@/components/learn/english-listening/practice/segmentPlayer";
 import type { PracticeClock } from "@/components/learn/english-listening/practice/clock";
-import { createLocalPracticeSource } from "@/lib/english/listening/practiceLocalSource";
+import {
+  createLocalPracticeSource,
+  type LocalPracticeHomework,
+} from "@/lib/english/listening/practiceLocalSource";
 
 export const SET_ID = "7a1d0f3c-2b4e-4c5d-8e6f-0a1b2c3d4e01";
 export const SET_HIGH = "7a1d0f3c-2b4e-4c5d-8e6f-0a1b2c3d4e02";
@@ -192,14 +195,33 @@ export function fakePlayer(clock: ReturnType<typeof testClock>) {
 export function practiceSource(
   clock: ReturnType<typeof testClock>,
   sets: unknown[] = [practiceSet()],
+  homework: LocalPracticeHomework | null = null,
 ) {
   let n = 0;
   return createLocalPracticeSource({
     sets,
     grade: "middle2",
+    homework,
     setAudioUrl: (setId, id) => `/media/${setId}/audio/${id}`,
     imageUrl: (setId, key) => `/media/${setId}/image/${key}`,
     now: clock.now,
     newId: () => `9b0e3f7a-1c2d-4e5f-8a9b-${String(++n).padStart(12, "0")}`,
   });
+}
+
+/** 지어낸 숙제 — 오늘 몫으로 1 · 2번 · 받아쓰기 심화형 · 틀린 문항만 · 70 미만 다시 */
+export const HOMEWORK_ID = "3c9d1e2f-4a5b-4c6d-8e7f-0a1b2c3d4e5f";
+export function practiceHomework(date = "2026-12-11"): LocalPracticeHomework {
+  return {
+    homeworkId: HOMEWORK_ID,
+    date,
+    setId: SET_ID,
+    itemIds: [ITEM(1), ITEM(2)],
+    policy: {
+      dictationScope: "wrongOnly",
+      dictationForm: "advanced",
+      passMark: 70,
+      retryBelowPass: true,
+    },
+  };
 }

@@ -69,11 +69,13 @@ export class PracticeSourceError extends Error {
 /** 까닭마다 사무적인 한 줄(D-08). 모르는 까닭은 서버의 문장을 그대로. */
 const LINES: Record<string, string> = {
   EXAM_OPEN: "실전 중인 회차입니다. 실전이 끝난 뒤에 연습할 수 있습니다.",
-  HOMEWORK_FIRST: "숙제에 든 문항입니다. 숙제에서 먼저 풀어 주세요.",
+  HOMEWORK_FIRST:
+    "숙제로 받은 문항이 있는 회차입니다. 숙제에서 먼저 풀어 주세요.",
   LATE_CLOSED: "기한이 지난 숙제입니다. 숙제는 그날부터 7일까지 받습니다.",
   NOT_TODAY: "오늘 숙제에 없는 문항입니다.",
   MOVED_ON: "시간이 지나 다음 문항으로 넘어갔습니다.",
   FINISHED: "끝난 실전입니다.",
+  NOT_YET: "답을 고르거나 음성이 끝나고 10초가 지나야 넘어갑니다.",
   CONFLICT: "다른 화면에서 바뀌었습니다. 다시 불러왔습니다.",
   NOT_ALL_HEARD: "모든 문장을 다 들어야 문제로 돌아갈 수 있습니다.",
   UNAVAILABLE: "듣기평가 연습을 아직 쓸 수 없습니다.",

@@ -1,5 +1,6 @@
 /**
- * 듣기평가 연습 — 받아쓰기(D-166 · Hi-fi H1 final-4 · 5 · 6). 맞는 글자만 들어가고, 틀린 글자는 칸만 0.4초 빨갛다.
+ * 듣기평가 연습 — 받아쓰기(D-166 · Hi-fi H1 final-4 · 5 · 6). 맞는 글자만 앞으로 간다 — 틀린 글자는 그 칸에 빨간 글자로
+ * 남고(원장님 2026-12-11 · 0.4초 깜빡임은 못 알아채셨다) 맞는 글자를 치면 파랑으로 바뀌어 다음 칸으로 간다.
  * PC 의 Enter 는 두 번에 넘기고(첫 Enter 는 문장 칸 안 한 줄), 폰의 [넘기기] 는 한 번에 넘긴다. Space 는 다시 재생.
  * 빈칸의 답은 서버의 규칙(`buildDictation`)으로 구해 친다 — 화면이 답을 따로 고르지 않는다는 것도 같이 본다.
  */
@@ -66,26 +67,74 @@ const cells = (el: HTMLElement, state: string) =>
   el.querySelectorAll(`[data-cell="${state}"]`).length;
 
 describe("받아쓰기", () => {
-  it("지금 문장부터 튼다 · 대화 꼴(M 은 오른쪽) · 지금 말에 «W · 1 / 3»", async () => {
+  it("지금 문장부터 튼다 · 대화 꼴(M 은 오른쪽) · 지금 말에 «여자 · 1 / 3»", async () => {
     const { audio } = await toDictation();
     expect(audio.last()).toMatchObject({ startMs: 0, endMs: 2000 });
-    expect(within(current()).getByText("W · 1 / 3")).toBeTruthy();
+    expect(within(current()).getByText("여자 · 1 / 3")).toBeTruthy();
     const bubbles = screen.getAllByTestId(/^dictation-/);
     expect(bubbles.map((b) => b.dataset.side)).toEqual(["a", "m", "a"]);
   });
 
-  it("맞는 글자만 들어간다 — 틀린 글자는 안 들어가고 그 칸만 0.4초 빨갛다", async () => {
-    await toDictation();
+  it("맞는 글자만 앞으로 — 틀린 글자는 그 칸에 빨갛게 남고 커서는 그 칸에 머문다 · 맞는 글자로 바뀐다 · Backspace 는 빨간 글자를 지운다", async () => {
+    const { clock } = await toDictation();
     const [first] = answers("basic")[0]!;
+    const wrongLetter = () =>
+      current().querySelector("[data-wrong-letter]")?.textContent ?? null;
     type(first![0]!.toUpperCase());
     expect(cells(current(), "filled")).toBe(1);
     type("#");
     expect(cells(current(), "filled")).toBe(1);
     expect(cells(current(), "bad")).toBe(1);
-    await waitFor(() => expect(cells(current(), "bad")).toBe(0), {
-      timeout: 1000,
+    expect(wrongLetter()).toBe("#");
+    // 빨간 글자는 시간이 지나도 남는다 — 커서는 그 칸(두 번째 글자)에 그대로
+    await act(async () => {
+      clock.advance(3000);
+      await new Promise((r) => setTimeout(r, 500));
     });
+    expect(cells(current(), "bad")).toBe(1);
+    const blank = current().querySelector('[data-cell="bad"]')!;
+    expect([...blank.parentElement!.children].indexOf(blank)).toBe(1);
+    // 다른 틀린 글자는 그 자리를 갈아 쓴다
+    type("%");
+    expect(wrongLetter()).toBe("%");
+    expect(cells(current(), "bad")).toBe(1);
+    // Backspace 는 빨간 글자만 지운다(맞게 친 글자는 그대로)
+    fireEvent.keyDown(input(), { key: "Backspace" });
+    expect(cells(current(), "bad")).toBe(0);
+    expect(cells(current(), "caret")).toBe(1);
     expect(cells(current(), "filled")).toBe(1);
+    // 틀린 채로 맞는 글자를 치면 파랑으로 바뀌어 다음 칸으로
+    type("#");
+    expect(cells(current(), "bad")).toBe(1);
+    type(first![1]!);
+    expect(cells(current(), "bad")).toBe(0);
+    expect(wrongLetter()).toBeNull();
+    expect(cells(current(), "filled")).toBe(2);
+  });
+
+  it("글자 칸 격자 — 답 글자마다 칸 하나 · 문장 부호도 한 칸 · 쓰기 전 칸은 비어 있다 · 지금 칸은 화면에 하나뿐", async () => {
+    await toDictation("심화형");
+    const a = answers("advanced");
+    const blanks = [
+      ...current().querySelectorAll('[data-cell]:not([data-cell="fixed"])'),
+    ];
+    expect(blanks).toHaveLength(a[0]!.join("").length);
+    // 쓰기 전 칸에는 답 글자를 싣지 않는다
+    expect(blanks.every((x) => x.textContent === "")).toBe(true);
+    expect(
+      [...current().querySelectorAll('[data-cell="fixed"]')].map(
+        (x) => x.textContent,
+      ),
+    ).toContain("?");
+    // 지금 칸은 화면 전체에 하나 — 다음 문장 카드는 같은 격자의 빈 칸뿐
+    const now = () =>
+      document.querySelectorAll('[data-cell="caret"], [data-cell="bad"]')
+        .length;
+    expect(now()).toBe(1);
+    type(a[0]![0]![0]!);
+    expect(now()).toBe(1);
+    type("#");
+    expect(now()).toBe(1);
   });
 
   it("한 문장을 다 채우면 다음 문장 · 채운 말은 밑줄 친 파랑으로 남는다", async () => {
@@ -93,7 +142,7 @@ describe("받아쓰기", () => {
     const a = answers("basic");
     type(a[0]!.join(""));
     await waitFor(() =>
-      expect(within(current()).getByText("M · 2 / 3")).toBeTruthy(),
+      expect(within(current()).getByText("남자 · 2 / 3")).toBeTruthy(),
     );
     expect(audio.last()).toMatchObject({ startMs: 2000, endMs: 4000 });
     const done = screen.getByTestId("dictation-0");
@@ -113,10 +162,10 @@ describe("받아쓰기", () => {
       within(current()).queryByText("한 번 더 누르면 넘깁니다"),
     ).toBeNull();
     fireEvent.keyDown(input(), { key: "Enter" });
-    expect(within(current()).getByText("W · 1 / 3")).toBeTruthy();
+    expect(within(current()).getByText("여자 · 1 / 3")).toBeTruthy();
     fireEvent.keyDown(input(), { key: "Enter" });
     await waitFor(() =>
-      expect(within(current()).getByText("M · 2 / 3")).toBeTruthy(),
+      expect(within(current()).getByText("남자 · 2 / 3")).toBeTruthy(),
     );
   });
 
@@ -124,7 +173,7 @@ describe("받아쓰기", () => {
     const { audio } = await toDictation();
     fireEvent.click(within(current()).getByRole("button", { name: /넘기기/ }));
     await waitFor(() =>
-      expect(within(current()).getByText("M · 2 / 3")).toBeTruthy(),
+      expect(within(current()).getByText("남자 · 2 / 3")).toBeTruthy(),
     );
     const plays = audio.plays.length;
     fireEvent.keyDown(input(), { key: " " });
@@ -135,9 +184,9 @@ describe("받아쓰기", () => {
   it("끝 — 점수 · 미달 · 몇 문장 가운데 몇 · 넘긴 문장 번호 · 문장별 보기 · 다음 문항", async () => {
     await toDictation();
     type(answers("basic")[0]!.join(""));
-    await screen.findByText("M · 2 / 3");
+    await screen.findByText("남자 · 2 / 3");
     fireEvent.click(within(current()).getByRole("button", { name: /넘기기/ }));
-    await screen.findByText("W · 3 / 3");
+    await screen.findByText("여자 · 3 / 3");
     fireEvent.click(within(current()).getByRole("button", { name: /넘기기/ }));
     expect(await screen.findByText("받아쓰기 끝")).toBeTruthy();
     expect(screen.getByText("33")).toBeTruthy();
@@ -164,7 +213,7 @@ describe("받아쓰기", () => {
     expect(current().textContent).toContain("?");
     type(a[0]!.join("").toLowerCase());
     await waitFor(() =>
-      expect(within(current()).getByText("M · 2 / 3")).toBeTruthy(),
+      expect(within(current()).getByText("남자 · 2 / 3")).toBeTruthy(),
     );
   });
 });

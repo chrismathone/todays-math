@@ -14,6 +14,7 @@ import { withErrorLog } from "@/lib/errorLog/withErrorLog";
 import {
   FAKE_ASSET_ID,
   fakePracticeWav,
+  isFakePracticeImageKey,
   fileSize,
   insideRoot,
   placeholderSvg,
@@ -86,7 +87,8 @@ export const GET = withErrorLog(
     const lib = practiceDevLibrary();
     if (kind === "audio" && rest.length === 1) {
       const assetId = rest[0]!;
-      if (lib.origin === "fake" && assetId === FAKE_ASSET_ID)
+      // 지어낸 세트의 소리는 늘 낸다(`?fake=1` 은 뿌리가 있어도 지어낸 세트로 연다)
+      if (assetId === FAKE_ASSET_ID)
         return serveBytes(request, fakePracticeWav(), "audio/wav");
       const file = lib.audio.get(assetId);
       if (!file || !insideRoot(file, lib.root)) return NOT_FOUND();
@@ -108,7 +110,7 @@ export const GET = withErrorLog(
             i.choices.some((c) => c.kind === "image" && c.image.key === key),
         ),
       );
-      if (!known) return NOT_FOUND();
+      if (!known && !isFakePracticeImageKey(key)) return NOT_FOUND();
       return new Response(placeholderSvg(key.split("/").pop() ?? ""), {
         headers: { "Content-Type": "image/svg+xml; charset=utf-8" },
       });

@@ -62,6 +62,7 @@ export function ListeningPracticeDevClient({
     createLocalPracticeSource({
       sets,
       grade,
+      homework: demoHomework(sets, grade),
       setAudioUrl: (_setId, assetId) =>
         `${MEDIA}/audio/${encodeURIComponent(assetId)}`,
       imageUrl: (_setId, key) => `${MEDIA}/image/${encodeKey(key)}`,
@@ -160,4 +161,32 @@ function DevJump({
       ) : null}
     </form>
   );
+}
+
+/**
+ * 시연의 «오늘 숙제» 하나 — 그 학년의 첫 변형(없으면 첫 세트) 앞 다섯 문항 · 받아쓰기 심화형 · 틀린 문항만 · 70 미만 다시.
+ * 숙제 칸(final-1)을 보이려는 것이다 — 교사가 낸 숙제가 아니다.
+ */
+function demoHomework(
+  sets: ListeningPracticeSet[],
+  grade: ListeningPracticeGrade,
+) {
+  const own = sets.filter((s) => s.grade === grade);
+  const set = own.find((s) => s.kind !== "original") ?? own[0];
+  if (!set) return null;
+  return {
+    homeworkId: "6e2d9c1b-0a3f-4b5e-8d7c-1f2e3a4b5c6d",
+    date: new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10),
+    setId: set.setId,
+    itemIds: [...set.items]
+      .sort((a, b) => a.number - b.number)
+      .slice(0, 5)
+      .map((i) => i.itemId),
+    policy: {
+      dictationScope: "wrongOnly" as const,
+      dictationForm: "advanced" as const,
+      passMark: 70,
+      retryBelowPass: true,
+    },
+  };
 }

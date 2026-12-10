@@ -11,6 +11,7 @@ import {
   type PracticeSource,
 } from "./source";
 import type { SegmentPlayer } from "./segmentPlayer";
+import { realClock, type PracticeClock } from "./clock";
 import type {
   PracticeDictationForm,
   PracticeItemRecord,
@@ -18,7 +19,7 @@ import type {
   PracticeRunView,
 } from "./types";
 import { Choices, Dots, ListenRing, SolveHeader, Step } from "./parts";
-import { nativeCount } from "./labels";
+import { nativeCount, showSpeakers, speakerName } from "./labels";
 import { DictationEnd, PracticeDictation } from "./PracticeDictation";
 import s from "./practice.module.css";
 
@@ -26,6 +27,8 @@ export interface SessionItem {
   setId: string;
   itemId: string;
   number: number;
+  /** 유형(회차 끝의 «유형별») — 모르면 «unknown» */
+  type?: string;
 }
 
 export interface SessionSpec {
@@ -40,7 +43,11 @@ export interface SessionSpec {
 }
 
 const LISTENED_RETRIES = 5;
+/** «저절로» 넘어갈 때 문장 사이 쉼(원장님 2026-12-11) */
+export const RELISTEN_GAP_MS = 800;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const HEARD_FAILED =
+  "들은 문장을 저장하지 못했습니다. 그 문장을 다시 들어 주세요.";
 
 export function PracticeItemFlow({
   source,
@@ -49,9 +56,11 @@ export function PracticeItemFlow({
   index,
   onExit,
   onDone,
+  clock = realClock,
 }: {
   source: PracticeSource;
   player: SegmentPlayer;
+  clock?: PracticeClock;
   spec: SessionSpec;
   index: number;
   onExit: () => void;
@@ -65,6 +74,9 @@ export function PracticeItemFlow({
   const [selected, setSelected] = useState<number | null>(null);
   const [wrongIntro, setWrongIntro] = useState(false);
   const [cursor, setCursor] = useState(0);
+  // 다시 듣기에서 지금 틀고 있는 문장(끝나거나 다른 문장으로 옮기면 null) — 안내 줄이 «끝났는가»를 본다
+  const [playingAt, setPlayingAt] = useState<number | null>(null);
+  const playToken = useRef(0);
   const [remaining, setRemaining] = useState<number | null>(null);
   const [blocked, setBlocked] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -75,13 +87,22 @@ export function PracticeItemFlow({
     setRun(view);
   }, []);
   const alive = useRef(true);
+  // 실전에서 틀린 문항의 판은 다시 듣기부터 열린다(연습 서버 4차 · 최종 17) — 그때는 «틀렸습니다» 없이 첫 문장을 튼다
+  const openAtRelisten = useRef(false);
+  // «저절로»(판의 relistenAdvance — 시험 · 숙제를 만들 때 고른 값)일 때 다음 문장으로 넘길 기다림 — 손으로 옮기면 걷는다
+  const chain = useRef<(() => void) | null>(null);
+  const dropChain = useCallback(() => {
+    chain.current?.();
+    chain.current = null;
+  }, []);
   useEffect(() => {
     alive.current = true;
     return () => {
       alive.current = false;
+      dropChain();
       player.stop();
     };
-  }, [player]);
+  }, [player, dropChain]);
 
   // 판을 연다 — 열린 판이 있으면 서버가 그 판을 돌려준다
   useEffect(() => {
@@ -100,10 +121,13 @@ export function PracticeItemFlow({
         (view) => {
           if (cancelled) return;
           apply(view);
-          setWrongIntro(
+          const fresh =
             view.phase === "practice" &&
-              (view.practice?.heard.length ?? 0) === 0,
-          );
+            (view.practice?.heard.length ?? 0) === 0;
+          const direct =
+            fresh && spec.mode === "wrong" && view.answers.length === 0;
+          openAtRelisten.current = direct;
+          setWrongIntro(fresh && !direct);
         },
         (reason: unknown) => {
           if (!cancelled) setError(practiceErrorLine(reason));
@@ -121,6 +145,7 @@ export function PracticeItemFlow({
     spec.homeworkDate,
     spec.form,
     spec.fromExamId,
+    spec.mode,
   ]);
 
   const send = useCallback(
@@ -203,11 +228,42 @@ export function PracticeItemFlow({
   }, [listenKey, listen]);
 
   // ── 다시 듣기: 문장 하나를 튼다. 끝까지 들으면 «들음» ──
+  // 들음을 못 보내면 점이 빈 채 남는다 — 이르면(TOO_EARLY) · 판이 엇갈렸으면 1초 뒤 다시, 끝내 안 되면 알림 줄
+  const markHeard = useCallback(
+    async (at: number) => {
+      for (let attempt = 0; attempt < LISTENED_RETRIES; attempt++) {
+        try {
+          await send({ type: "heard", sentence: at }, [
+            "TOO_EARLY",
+            "CONFLICT",
+          ]);
+          return;
+        } catch (reason) {
+          if (!(
+            reason instanceof PracticeSourceError &&
+            (reason.code === "TOO_EARLY" || reason.code === "CONFLICT")
+          ))
+            return;
+          if (!alive.current) return;
+          await wait(1000);
+        }
+      }
+      if (alive.current) setError(HEARD_FAILED);
+    },
+    [send],
+  );
+
   const playSentence = useCallback(
-    (at: number) => {
+    function play(at: number) {
+      dropChain();
       const view = runRef.current;
       const time = view?.sentenceTimes[at];
       if (!view || !time) return;
+      const token = ++playToken.current;
+      setPlayingAt(at);
+      const settle = () => {
+        if (alive.current && playToken.current === token) setPlayingAt(null);
+      };
       player
         .play(
           source.setAudioUrl(view.setId, view.audio.assetId),
@@ -216,20 +272,35 @@ export function PracticeItemFlow({
         )
         .done.then(
           (ended) => {
-            if (ended && alive.current)
-              void send({ type: "heard", sentence: at }, ["TOO_EARLY"]).catch(
-                () => {},
-              );
+            settle();
+            if (!ended || !alive.current) return;
+            void markHeard(at);
+            const now = runRef.current;
+            const count = now?.practice?.sentences.length ?? 0;
+            if (now?.relistenAdvance === "auto" && at + 1 < count)
+              chain.current = clock.after(RELISTEN_GAP_MS, () => {
+                chain.current = null;
+                if (!alive.current || runRef.current?.phase !== "practice")
+                  return;
+                setCursor(at + 1);
+                play(at + 1);
+              });
           },
           () => {
+            settle();
             if (alive.current) setBlocked(true);
           },
         );
     },
-    [player, send, source],
+    [clock, dropChain, markHeard, player, source],
   );
 
   const relistening = run?.phase === "practice" && !wrongIntro;
+  useEffect(() => {
+    if (!relistening || !openAtRelisten.current) return;
+    openAtRelisten.current = false;
+    playSentence(0);
+  }, [relistening, playSentence]);
   useEffect(() => {
     if (!relistening) return;
     // Space 는 «다시 재생» — 초점이 단추에 있어도 그 단추를 누르지 않는다(단추는 keyup 에서 눌리니 그것도 막는다).
@@ -289,6 +360,7 @@ export function PracticeItemFlow({
   async function backToQuestion() {
     if (busy) return;
     setBusy(true);
+    dropChain();
     player.stop();
     try {
       await send({ type: "retry" });
@@ -309,7 +381,13 @@ export function PracticeItemFlow({
     <SolveHeader
       no={index + 1}
       of={spec.items.length}
-      tag={spec.mode === "wrong" ? "틀린 문항" : undefined}
+      tag={
+        spec.mode === "wrong"
+          ? "틀린 문항"
+          : spec.mode === "homework"
+            ? "숙제"
+            : undefined
+      }
       onExit={exit}
     />
   );
@@ -429,13 +507,21 @@ export function PracticeItemFlow({
     const at = Math.min(cursor, count - 1);
     const sentence = p.sentences[at]!;
     const all = p.heard.length >= count;
+    const unheard = p.sentences
+      .map((_, i) => i)
+      .filter((i) => !p.heard.includes(i));
+    // 지금 문장이 끝났는데 앞에 끝까지 안 들은 문장이 있으면 그 번호를 말한다(원장님 2026-12-11)
+    const missed = playingAt === null ? unheard.filter((i) => i < at) : [];
+    const named = showSpeakers(p.sentences.map((x) => x.speaker));
     const note = all
       ? "다 들었습니다."
-      : spec.mode === "wrong"
-        ? "실전에서 틀린 문항입니다. 문장을 하나씩 듣고 다시 풉니다."
-        : p.translationAllowed
-          ? `${nativeCount(count)} 문장을 다 들으면 문제로 돌아갑니다.`
-          : `해석은 두 번째로 틀리면 켤 수 있습니다.\n${nativeCount(count)} 문장을 다 들으면 문제로 돌아갑니다.`;
+      : missed.length
+        ? `${missed.map((i) => i + 1).join(" · ")}번 문장을 끝까지 듣지 않았습니다.`
+        : spec.mode === "wrong"
+          ? "실전에서 틀린 문항입니다. 문장을 하나씩 듣고 다시 풉니다."
+          : p.translationAllowed
+            ? `${nativeCount(count)} 문장을 다 들으면 문제로 돌아갑니다.`
+            : `해석은 두 번째로 틀리면 켤 수 있습니다.\n${nativeCount(count)} 문장을 다 들으면 문제로 돌아갑니다.`;
     body = (
       <>
         {header}
@@ -463,7 +549,9 @@ export function PracticeItemFlow({
         ) : null}
         <div className={`${s.grow} ${s.middle}`}>
           <div className={s.sent}>
-            <span className={s.spk}>{sentence.speaker}</span>
+            {named ? (
+              <span className={s.spk}>{speakerName(sentence.speaker)}</span>
+            ) : null}
             <p className={s.en} lang="en">
               {sentence.en}
             </p>
@@ -492,8 +580,11 @@ export function PracticeItemFlow({
             <button
               type="button"
               className={s.btn}
-              disabled={at >= count - 1}
-              onClick={() => move(at + 1)}
+              disabled={at >= count - 1 && all}
+              onClick={() =>
+                // 마지막 문장에서는 처음 안 들은 문장으로 가서 튼다
+                move(at < count - 1 ? at + 1 : (unheard[0] ?? at))
+              }
             >
               다음
             </button>

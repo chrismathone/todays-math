@@ -78,6 +78,7 @@ describe("🔴 학생이 할 수 있는 것 전부 — 늘거나 넓어지면 �
       "GET|POST /api/learn/textbook/editions/{id}/concepts/{id}/attempts",
       "POST /api/learn/textbook/editions/{id}/concepts/{id}/review",
       "GET|HEAD /learn/english-listening",
+      "GET|HEAD /learn/english-listening/practice",
       "GET|HEAD /learn/english-listening/{id}",
       "GET /api/english/learn/listening",
       "GET /api/english/learn/listening/{id}",

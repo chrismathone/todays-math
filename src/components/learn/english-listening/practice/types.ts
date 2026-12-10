@@ -76,6 +76,17 @@ export interface PracticeRunView {
   homeworkId: string | null;
   homeworkDate: string | null;
   phase: PracticePhase;
+  /**
+   * 이 판의 받아쓰기 형 — 연습 서버 4차(547c73a84 · feature.md §0-2)부터 늘 있다. 열린 판을 다른 형으로
+   * 다시 열면 열린 판의 형이 온다. 합치기 전 서버에는 없어 선택 칸으로 둔다.
+   */
+  dictationForm?: PracticeDictationForm;
+  /**
+   * 문장 다시 듣기의 넘어가기 — 판을 시작할 때 적힌 값(숙제 판은 숙제를 만들 때 고른 값 · 혼자 연습은 시험 종류의 기본값,
+   * 원장님 2026-12-11). `manual` = 한 문장이 끝나면 멈춤 · `auto` = 0.8초 쉬고 다음 문장. 없으면 `manual`.
+   * 연습 서버가 판 응답에 싣는 중이라 이름은 합친 뒤 맞춘다(보고서).
+   */
+  relistenAdvance?: "manual" | "auto";
   audio: PracticeAudio;
   sentenceTimes: { index: number; startMs: number; endMs: number }[];
   question: PracticeQuestion | null;
@@ -122,6 +133,8 @@ export interface PracticeExamView {
   total: number;
   current: number;
   deadline: string | null;
+  /** 서버의 시각으로 끝났다(마지막 «다음»을 누르지 않았다) — 4차(§0-7)부터. 합치기 전 서버에는 없다 */
+  timeUp?: boolean;
   item:
     | (PracticeQuestion & {
         audio: PracticeAudio;
@@ -232,4 +245,27 @@ export interface PracticeRunStart {
   homeworkDate?: string;
   dictationForm?: PracticeDictationForm;
   fromExamId?: string;
+}
+
+/**
+ * 학생 회차 기록 — `GET records[?setId=]`(연습 서버 4차 · 계약 `PracticeStudentRecords`). 회차 목록의
+ * «한 번에 맞힌 수»와 이어 하기가 이것을 읽는다. 판이나 실전이 하나라도 있는 회차만 온다.
+ */
+export interface PracticeStudentRecords {
+  rounds: {
+    setId: string;
+    grade: string;
+    year: number;
+    round: number;
+    kind: string;
+    total: number;
+    done: number;
+    firstTryCorrect: number;
+    dictationAverage: number | null;
+    sentencePlays: number;
+    byType: Record<
+      string,
+      { total: number; done: number; firstTryCorrect: number }
+    >;
+  }[];
 }

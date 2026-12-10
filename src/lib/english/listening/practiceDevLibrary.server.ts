@@ -352,6 +352,20 @@ function fakeSet(): ListeningPracticeSet {
   });
 }
 
+/** 지어낸 세트만 — 시연의 `?fake=1`(뿌리가 있어도 지어낸 글로 화면을 재고 찍는다 · 짧은 소리라 실전 · 회차 끝까지 금방 간다) */
+export function fakePracticeDevLibrary(): PracticeDevLibrary {
+  return fakeLibrary();
+}
+
+/** 지어낸 세트의 그림 열쇠인가 — 뿌리가 있어도 자리 그림을 내 준다 */
+export function isFakePracticeImageKey(key: string): boolean {
+  return fakeSet().items.some(
+    (i) =>
+      i.stemImage?.key === key ||
+      i.choices.some((c) => c.kind === "image" && c.image.key === key),
+  );
+}
+
 function fakeLibrary(): PracticeDevLibrary {
   const set = fakeSet();
   return {

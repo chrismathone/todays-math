@@ -1,8 +1,12 @@
 "use client";
 
 /**
- * 받아쓰기(D-166 · Hi-fi H1 final-4 · 5 · 6) — 대화 꼴. 지금 문장을 틀고, 맞는 글자만 칸에 들어간다.
- *  - 틀린 글자는 들어가지 않고 그 칸만 0.4초 빨갛다.
+ * 받아쓰기(D-166 · Hi-fi H1 final-4 · 5 · 6) — 대화 꼴. 지금 문장을 틀고, 맞는 글자만 앞으로 간다.
+ *  - 틀린 글자는 그 칸에 빨간 글자로 남고 커서는 그 칸에 머문다 — 맞는 글자를 치면 파랑으로 바뀌어 다음 칸으로,
+ *    Backspace 는 빨간 글자를 지운다(원장님 2026-12-11 — 0.4초 깜빡임은 못 알아채셨다).
+ *  - 글자 칸은 같은 폭의 격자다(원장님 2026-12-11 · 기준 그림) — 글자 · 문장 부호 · 아포스트로피가 다 한 칸,
+ *    낱말 사이는 빈 칸 하나. 지금 칸만 옅은 판 · 진한 밑줄 · 깜빡이는 커서. 쓰기 전 · 쓰는 중 · 다 쓴 뒤 · 지난 카드가
+ *    같은 격자라 카드 폭 · 높이 · 줄바꿈이 바뀌지 않는다. 쓰기 전 칸에는 글자를 싣지 않는다.
  *  - Space 는 다시 재생(심화형도 낱말 사이는 저절로 건너간다).
  *  - Enter 는 두 번에 넘긴다 — 첫 Enter 는 문장 칸 안에 «한 번 더 누르면 넘깁니다», 글자를 치면 그 줄이 사라진다.
  *    [넘기기] 단추는 한 번에 넘긴다(폰).
@@ -19,13 +23,12 @@ import type {
   PracticeRunView,
 } from "./types";
 import { sameLetter } from "./dictationInput";
+import { showSpeakers, speakerName } from "./labels";
 import { Step } from "./parts";
 import s from "./practice.module.css";
 
 type Sheet = NonNullable<PracticeRunView["dictation"]>["sheet"][number];
 type Submission = { index: number; answers?: string[]; skipped?: boolean };
-
-const FLASH_MS = 400;
 
 /** 말풍선의 자리 — «M» 은 오른쪽(시안). M 이 없는 대화는 두 번째로 나온 화자를 오른쪽에. */
 export function sideOf(speakers: readonly string[]) {
@@ -60,8 +63,19 @@ function wordsOf(parts: readonly PracticeDictationPart[]) {
 
 type Mode =
   | { kind: "done"; skipped: boolean }
-  | { kind: "current"; filled: number[]; slot: number; bad: boolean }
+  | { kind: "current"; filled: number[]; slot: number; wrong: string | null }
   | { kind: "todo" };
+
+type Cell = "fixed" | "empty" | "caret" | "bad" | "filled" | "typed" | "missed";
+const CELL: Record<Cell, string> = {
+  fixed: s.cellFixed!,
+  empty: s.cellBlank!,
+  caret: `${s.cellBlank} ${s.cellCaret}`,
+  bad: `${s.cellBlank} ${s.cellBad}`,
+  filled: `${s.cellBlank} ${s.cellOn}`,
+  typed: `${s.cellBlank} ${s.cellOn}`,
+  missed: `${s.cellBlank} ${s.cellMissed}`,
+};
 
 function Line({
   sheet,
@@ -73,74 +87,74 @@ function Line({
   mode: Mode;
 }) {
   const words = wordsOf(sheet.parts);
-  const doneAdvanced = mode.kind === "done" && !mode.skipped && advanced;
+  const typed = mode.kind === "done" && !mode.skipped;
+  // 칸 격자는 글자마다 따로라 화면 낭독기에는 한 줄로 따로 준다
+  const spoken = sheet.parts
+    .map((part) =>
+      part.kind === "text"
+        ? part.text
+        : mode.kind === "done"
+          ? (sheet.answers[part.slot] ?? "")
+          : "빈칸",
+    )
+    .join("");
   return (
-    <div
-      className={`${s.dl} ${advanced ? s.deep : ""} ${doneAdvanced ? s.typed : ""}`}
-      lang="en"
-    >
+    <div className={`${s.dl} ${typed && advanced ? s.dlTyped : ""}`} lang="en">
+      <span className={s.sr}>{spoken}</span>
       {words.map((word, w) => (
-        <span key={w}>
-          {w > 0 ? " " : null}
-          <span className={s.word}>
-            {word.map((part, p) => {
-              if (part.kind === "text")
-                return (
-                  <span key={p} className={advanced ? s.pn : undefined}>
-                    {part.text}
-                  </span>
-                );
-              const answer = sheet.answers[part.slot] ?? "";
-              if (mode.kind === "done")
-                return (
-                  <span
-                    key={p}
-                    data-typed={mode.skipped ? undefined : "true"}
-                    className={
-                      mode.skipped
-                        ? s.missed
-                        : advanced
-                          ? s.typed
-                          : `${s.typed} ${s.typedU}`
-                    }
-                  >
-                    {answer}
-                  </span>
-                );
-              return (
-                <span key={p} aria-hidden="true">
-                  {Array.from(answer, (letter, j) => {
-                    if (mode.kind === "current") {
-                      const filled = mode.filled[part.slot] ?? 0;
-                      if (j < filled)
-                        return (
-                          <span
-                            key={j}
-                            className={`${s.cell} ${s.cellOn}`}
-                            data-cell="filled"
-                          >
-                            {letter}
-                          </span>
-                        );
-                      if (part.slot === mode.slot && j === filled)
-                        return (
-                          <span key={j}>
-                            <span className={s.caret} />
-                            <span
-                              className={`${s.cell} ${mode.bad ? s.cellBad : ""}`}
-                              data-cell={mode.bad ? "bad" : "caret"}
-                            />
-                          </span>
-                        );
-                    }
-                    return (
-                      <span key={j} className={s.cell} data-cell="empty" />
-                    );
-                  })}
+        <span key={w} className={s.word} aria-hidden="true">
+          {word.map((part, p) => {
+            if (part.kind === "text")
+              return Array.from(part.text, (ch, j) => (
+                <span
+                  key={`${p}-${j}`}
+                  className={`${s.cell} ${CELL.fixed}`}
+                  data-cell="fixed"
+                >
+                  {ch}
                 </span>
-              );
-            })}
-          </span>
+              ));
+            const answer = sheet.answers[part.slot] ?? "";
+            const filled =
+              mode.kind === "current" ? (mode.filled[part.slot] ?? 0) : 0;
+            return (
+              <span
+                key={p}
+                className={s.blank}
+                data-typed={typed ? "true" : undefined}
+              >
+                {Array.from(answer, (letter, j) => {
+                  const cell: Cell =
+                    mode.kind === "done"
+                      ? mode.skipped
+                        ? "missed"
+                        : "typed"
+                      : mode.kind === "current" && j < filled
+                        ? "filled"
+                        : mode.kind === "current" &&
+                            part.slot === mode.slot &&
+                            j === filled
+                          ? mode.wrong
+                            ? "bad"
+                            : "caret"
+                          : "empty";
+                  return (
+                    <span
+                      key={j}
+                      className={`${s.cell} ${CELL[cell]}`}
+                      data-cell={cell}
+                    >
+                      {cell === "bad" && mode.kind === "current" ? (
+                        <span data-wrong-letter="true">{mode.wrong}</span>
+                      ) : cell === "empty" || cell === "caret" ? null : (
+                        letter
+                      )}
+                    </span>
+                  );
+                })}
+              </span>
+            );
+          })}
         </span>
       ))}
     </div>
@@ -167,23 +181,17 @@ export function PracticeDictation({
   const advanced = dictation.form === "advanced";
   const scored = sheet.filter((x) => x.answers.length > 0).map((x) => x.index);
   const side = sideOf(sheet.map((x) => x.speaker));
+  const named = showSpeakers(sheet.map((x) => x.speaker));
   const [retry, setRetry] = useState(dictation.attempts > 0);
   const [cur, setCur] = useState<number | null>(scored[0] ?? null);
   const [filled, setFilled] = useState<number[]>([]);
   const [slot, setSlot] = useState(0);
-  const [bad, setBad] = useState(false);
+  const [wrong, setWrong] = useState<string | null>(null);
   const [armed, setArmed] = useState(false);
   const [sent, setSent] = useState<Submission[]>([]);
   const [busy, setBusy] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const currentRef = useRef<HTMLDivElement>(null);
-  const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(
-    () => () => {
-      if (flashTimer.current) clearTimeout(flashTimer.current);
-    },
-    [],
-  );
 
   const play = useCallback(
     (index: number) => {
@@ -236,7 +244,7 @@ export function PracticeDictation({
       setFilled([]);
       setSlot(0);
       setArmed(false);
-      setBad(false);
+      setWrong(null);
       const next = scored.find((i) => i > entry.index);
       if (next === undefined) {
         setCur(null);
@@ -255,12 +263,11 @@ export function PracticeDictation({
     const at = filled[slot] ?? 0;
     const expected = answer[at];
     if (expected === undefined || !sameLetter(expected, ch)) {
-      setBad(true);
-      if (flashTimer.current) clearTimeout(flashTimer.current);
-      flashTimer.current = setTimeout(() => setBad(false), FLASH_MS);
+      // 틀린 글자는 그 칸에 남는다 — 커서는 그대로
+      setWrong(ch);
       return;
     }
-    setBad(false);
+    setWrong(null);
     const nextFilled = [...filled];
     nextFilled[slot] = at + 1;
     if (at + 1 < answer.length) {
@@ -281,7 +288,10 @@ export function PracticeDictation({
   }
 
   function onKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
-    if (event.key === " " || event.key === "Spacebar") {
+    if (event.key === "Backspace") {
+      event.preventDefault();
+      setWrong(null);
+    } else if (event.key === " " || event.key === "Spacebar") {
       event.preventDefault();
       if (!event.repeat && cur !== null) play(cur);
     } else if (event.key === "Enter") {
@@ -336,7 +346,7 @@ export function PracticeDictation({
           const isCurrent = x.index === cur;
           const finished = done.get(x.index);
           const mode: Mode = isCurrent
-            ? { kind: "current", filled, slot, bad }
+            ? { kind: "current", filled, slot, wrong }
             : finished ||
                 x.answers.length === 0 ||
                 cur === null ||
@@ -356,11 +366,16 @@ export function PracticeDictation({
                 isCurrent ? "dictation-current" : `dictation-${x.index}`
               }
             >
-              <span className={s.who}>
-                {isCurrent
-                  ? `${x.speaker} · ${x.index + 1} / ${sheet.length}`
-                  : x.speaker}
-              </span>
+              {named || isCurrent ? (
+                <span className={s.who}>
+                  {[
+                    named ? speakerName(x.speaker) : null,
+                    isCurrent ? `${x.index + 1} / ${sheet.length}` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
+              ) : null}
               {isCurrent ? (
                 <label className={s.typeLine}>
                   <input
@@ -482,6 +497,7 @@ export function DictationEnd({
   onNext: () => void;
 }) {
   const [open, setOpen] = useState(false);
+  const named = showSpeakers(script.map((x) => x.speaker));
   const scored = result.sentences.filter((x) => x.scored);
   const skipped = scored.filter((x) => x.skipped).map((x) => x.index + 1);
   const line =
@@ -514,7 +530,11 @@ export function DictationEnd({
               const sentence = script.find((y) => y.index === x.index);
               return (
                 <li key={x.index}>
-                  <span className={s.spk}>{sentence?.speaker}</span>
+                  {named && sentence ? (
+                    <span className={s.spk}>
+                      {speakerName(sentence.speaker)}
+                    </span>
+                  ) : null}
                   <span lang="en">{sentence?.en}</span>
                   <b
                     className={
