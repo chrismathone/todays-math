@@ -245,7 +245,7 @@ const OLD_ITEM =
   /^(q\d{2}-(?:dialogue|prompt|group))(?:-(gpt-4o-mini-transcribe))?-([0-9a-f]{24})\.json$/;
 const OLD_CLIP = /^(.+)-t(\d+)(-hint)?-([0-9a-f]{24})\.json$/;
 
-interface Record_ {
+export interface Record_ {
   model: string;
   language: string;
   prompt?: string;
@@ -253,6 +253,15 @@ interface Record_ {
   text: string;
   key?: string;
   migratedFrom?: string;
+}
+
+/** 옮긴 사본의 글 — 새 열쇠 표지와 원래 파일 이름(`migratedFrom`). 값 셈(`lib/cost.ts`)은 이 표지가 있는 파일을 세지 않는다. */
+export function migratedCopyJson(record: Record_, oldName: string): string {
+  return JSON.stringify(
+    { ...record, key: TRANSCRIPT_KEY_VERSION, migratedFrom: oldName },
+    null,
+    2,
+  );
 }
 
 function readRecord(file: string): Record_ | null {
@@ -296,11 +305,7 @@ async function migrateLevel(
     if (apply)
       writeFileAtomic(
         path.join(folder, newName),
-        JSON.stringify(
-          { ...record, key: TRANSCRIPT_KEY_VERSION, migratedFrom: oldName },
-          null,
-          2,
-        ),
+        migratedCopyJson(record, oldName),
       );
   };
 

@@ -144,7 +144,12 @@ export function transcriptUsd(entry: TranscriptRecord): {
   return { seconds, estimated, usd: (seconds / 60) * rate };
 }
 
-export function transcribeSpend(ref: RoundRef) {
+/**
+ * 회차의 전사 값 — `cost-report` 와 예산 문(`lib/budget.ts` → `roundCost` · `allRoundCosts`)이 같은 이 합을 쓴다.
+ * 옮김(`migrate-transcript-keys.ts`)이 만든 사본(`migratedFrom`)은 값 0 — 산 것은 원래 파일 하나다.
+ * `roundDir` 은 시험용(기본은 그 회차의 폴더).
+ */
+export function transcribeSpend(ref: RoundRef, roundDir = variantRoot(ref)) {
   let calls = 0;
   let estimated = 0;
   let usd = 0;
@@ -152,7 +157,7 @@ export function transcribeSpend(ref: RoundRef) {
   let migratedCopies = 0;
   for (const level of LEVELS) {
     for (const sub of ["transcripts", "clip-transcripts"]) {
-      const dir = path.join(levelDir(ref, level), sub);
+      const dir = path.join(roundDir, level, sub);
       if (!existsSync(dir)) continue;
       for (const name of readdirSync(dir)) {
         if (!name.endsWith(".json")) continue;
