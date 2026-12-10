@@ -228,16 +228,18 @@ export function writeVariantFolder(
     images?: boolean;
     /** review.json 의 확인 목록 수 — 기본 0 · null 이면 쓰지 않는다 */
     review?: number | null;
+    edit?: (set: ListeningPracticeSet) => ListeningPracticeSet;
   } = {},
 ) {
   const audio = options.audio ?? toneAudio(29, { id3: true });
   mkdirSync(path.join(root, "listening-originals"), { recursive: true });
-  const set = makeSet({
+  let set = makeSet({
     kind: level,
     placeholder: id(`variant:${level}:audio`),
     imagePrefix:
       options.imagePrefix ?? `listening-variant/middle2/2026-2/${level}`,
   });
+  if (options.edit) set = options.edit(set);
   const folder = path.join(root, "listening-variants", "중2", "2026-2", level);
   writeFolder(
     folder,
@@ -345,4 +347,20 @@ export function memoryPracticeAudio() {
     },
   };
   return { fake, storage, records, carriers, calls, audio };
+}
+
+/** `first` 번째와 그 다음 문항이 한 담화(같은 음원 구간 · 같은 문장)를 쓰게 — 실전에서 한 걸음(고2 · 고3 19 · 20번 꼴) */
+export function shareSegment(set: ListeningPracticeSet, first = 0) {
+  return {
+    ...set,
+    items: set.items.map((item, i) =>
+      i === first + 1
+        ? {
+            ...item,
+            audio: set.items[first]!.audio,
+            sentences: set.items[first]!.sentences,
+          }
+        : item,
+    ),
+  };
 }

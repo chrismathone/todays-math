@@ -26,10 +26,15 @@ import { kstDateOf, kstMidnight } from "@/lib/kstDate";
 import { withinOwnerScope, type ScopeViewer } from "@/lib/ownerScope";
 import type {
   ListeningPracticeHomeworkSettings,
+  PracticeMe,
   PracticeRunEvent,
+  PracticeSetOutline,
   PracticeStudentRecords,
 } from "@/contracts/listeningPracticeHttp.contract";
-import type { ListeningPracticeSet } from "@/contracts/listeningPractice.contract";
+import type {
+  ListeningPracticeGrade,
+  ListeningPracticeSet,
+} from "@/contracts/listeningPractice.contract";
 import type { StudentSession } from "@/contracts/studentAccount.contract";
 import {
   currentSet,
@@ -38,8 +43,10 @@ import {
   type PracticeCatalog,
 } from "./catalog";
 import { itemNames, scoreDictation, type DictationResult } from "./dictation";
+import { defaultRelistenAdvance } from "./playback";
 import {
   advanceExam,
+  examSteps,
   gradeExam,
   settleExam,
   startExam,
@@ -67,12 +74,14 @@ import {
   checkSheet,
   examAttempts,
   firstAnswers,
+  rejudgeFirstAnswer,
   roundReport,
   studentReport,
   type AnswerAttempt,
   type FirstAnswer,
   type FirstTryOf,
   type HomeworkItemRecord,
+  type QuestionFace,
 } from "./report";
 import {
   cancelHomework,
@@ -128,6 +137,22 @@ export interface PracticeStudentAccess {
   /** 학생 반의 주인 · 지점(기록 행에 남긴다) */
   ownerId: string;
   branchId: string | null;
+  /** 학생 표의 학교급 · 학년을 연습 학년으로(`practiceGradeOf` — 중1 ~ 고3 밖이거나 비었으면 null) */
+  grade?: ListeningPracticeGrade | null;
+}
+/**
+ * 학생 표의 학교급(«중» · «고») · 학년 → 연습 학년(학생 화면 갈래 2026-12-11). 연습 범위(중1 ~ 고3) 밖이거나 비었으면 null.
+ */
+export function practiceGradeOf(
+  schoolLevel: string | null | undefined,
+  schoolGrade: number | null | undefined,
+): ListeningPracticeGrade | null {
+  if (!schoolGrade || !Number.isInteger(schoolGrade)) return null;
+  if (schoolGrade < 1 || schoolGrade > 3) return null;
+  const level = schoolLevel?.trim();
+  if (level === "중") return `middle${schoolGrade}` as ListeningPracticeGrade;
+  if (level === "고") return `high${schoolGrade}` as ListeningPracticeGrade;
+  return null;
 }
 /** 학생 세션 그대로 — 서비스는 그 안의 studentId 만 믿는다 */
 export type PracticeStudentSession = StudentSession;
@@ -144,6 +169,8 @@ export const SELF_PRACTICE_POLICY: Omit<ItemFlowPolicy, "dictationForm"> = {
   dictationScope: "all",
   passMark: 70,
   retryBelowPass: false,
+  // 혼자 연습의 다시 듣기 넘어가기는 시험 종류의 기본값(원장님 2026-12-11)
+  relistenAdvance: defaultRelistenAdvance(),
 };
 const LATE_CLOSED = () =>
   new PracticeError(
@@ -164,6 +191,8 @@ const policyOf = (s: ListeningPracticeHomeworkSettings): ItemFlowPolicy => ({
   dictationForm: s.dictationForm,
   passMark: s.passMark,
   retryBelowPass: s.retryBelowPass,
+  // 숙제의 값 — 이 칸이 없는 옛 숙제는 종류 기본값
+  relistenAdvance: s.relistenAdvance ?? defaultRelistenAdvance(),
 });
 
 const FLOW_STATUS: Record<ItemFlowRejection, number> = {
@@ -185,34 +214,72 @@ const toHomeworkRecord = (r: RunRecordRow): HomeworkItemRecord => ({
 });
 
 /**
- * 학생들의 판 · 실전에서 문항마다 첫 답(원장님 2026-12-11 «한 번에 맞힘은 처음 푼 때로»). 실전은 시각으로 닫아
- * 본다(메모리에서만). 실전에서 이어받은 판은 빼다 — 그 문항의 첫 답은 실전의 것이다.
+ * 학생들의 판 · 실전에서 문항마다 첫 답(원장님 2026-12-11 «한 번에 맞힘은 처음 푼 때로»). «처음»은 답을 고른 때다
+ * (검토 2차 B5 — 연습 판은 처음 고른 때, 실전은 그 걸음이 넘어간 때). 실전은 시각으로 닫아 본다(메모리에서만).
+ * 실전에서 이어받은 판은 빼다 — 그 문항의 첫 답은 실전의 것이다. 판이 오르며 정답만 고쳐진 문항은 지금 판의 정답으로
+ * 다시 본다(검토 2차 S9 — `rejudgeFirstAnswer`).
  */
 function buildFirstTry(
   runs: readonly AnswerRunRow[],
   exams: readonly ExamRow[],
   at: string,
+  faces: QuestionFaces,
 ): FirstTryOf {
   const attempts = new Map<string, AnswerAttempt[]>();
   const push = (studentId: string, list: AnswerAttempt[]) =>
     attempts.set(studentId, [...(attempts.get(studentId) ?? []), ...list]);
+  const judge = (
+    stored: boolean,
+    choice: number | null,
+    setId: string,
+    version: number,
+    itemId: string,
+  ) =>
+    rejudgeFirstAnswer(
+      stored,
+      choice,
+      faces.answeredOn(setId, version, itemId),
+      faces.current(setId, itemId),
+    );
   for (const r of runs)
-    if (!r.from_exam && r.first_try_correct !== null)
+    if (!r.from_exam && r.first_try_correct !== null) {
+      const answeredAt = r.first_answered_at ?? r.started_at;
       push(r.student_id, [
         {
           itemId: r.item_id,
           kind: r.homework_id ? "homework" : "self",
           sourceId: r.id,
-          startedAt: r.started_at,
-          date: kstDateOf(new Date(r.started_at)),
-          correct: r.first_try_correct,
+          answeredAt,
+          date: kstDateOf(new Date(answeredAt)),
+          correct: judge(
+            r.first_try_correct,
+            r.first_choice,
+            r.set_id,
+            r.set_version,
+            r.item_id,
+          ),
         },
       ]);
+    }
   for (const e of exams) {
     const state = settleExam(e.state, at);
     push(
       e.student_id,
-      examAttempts(e.id, state, kstDateOf(new Date(state.startedAt))),
+      examAttempts(e.id, state, (iso) => kstDateOf(new Date(iso))).map(
+        (a, i) =>
+          a.correct === null
+            ? a
+            : {
+                ...a,
+                correct: judge(
+                  a.correct,
+                  state.entries[i]!.choice,
+                  e.set_id,
+                  e.set_version,
+                  a.itemId,
+                ),
+              },
+      ),
     );
   }
   const maps = new Map<string, Map<string, FirstAnswer>>(
@@ -220,13 +287,26 @@ function buildFirstTry(
   );
   return (studentId, itemId) => maps.get(studentId)?.get(itemId) ?? null;
 }
+/** 첫 답을 다시 볼 때 쓰는 문항의 겉 — 답을 고른 판의 것 · 지금 판의 것 */
+interface QuestionFaces {
+  answeredOn(
+    setId: string,
+    version: number,
+    itemId: string,
+  ): QuestionFace | undefined;
+  current(setId: string, itemId: string): QuestionFace | undefined;
+}
 const answerRun = (r: RunRecordRow): AnswerRunRow => ({
   id: r.id,
   student_id: r.student_id,
+  set_id: r.set_id,
+  set_version: r.set_version,
   item_id: r.item_id,
   homework_id: r.homework_id,
   from_exam: r.from_exam,
   started_at: r.started_at,
+  first_answered_at: r.first_answered_at,
+  first_choice: r.first_choice,
   first_try_correct: r.record.firstTryCorrect,
 });
 /** 실전 한 판을 시각으로 닫아 본 것(저장하지 않는다) — 끝났으면 채점 */
@@ -368,11 +448,39 @@ export function createPracticeService(deps: {
     studentIds: readonly string[],
     at: Date,
   ): Promise<FirstTryOf> {
-    return buildFirstTry(
+    return firstTryFrom(
       await studentsAnswerRuns(tx, studentIds),
       await studentsExams(tx, studentIds),
-      at.toISOString(),
+      at,
     );
+  }
+  /** 판 · 실전이 쓴 판 번호마다 그 판과 지금 판을 읽어 첫 답을 짓는다(정답 고침 다시 보기 — 검토 2차 S9) */
+  async function firstTryFrom(
+    runs: readonly AnswerRunRow[],
+    exams: readonly ExamRow[],
+    at: Date,
+  ): Promise<FirstTryOf> {
+    const versions = new Map<string, ListeningPracticeSet | null>();
+    const currents = new Map<string, ListeningPracticeSet | null>();
+    for (const { setId, version } of [
+      ...runs.map((r) => ({ setId: r.set_id, version: r.set_version })),
+      ...exams.map((e) => ({ setId: e.set_id, version: e.set_version })),
+    ]) {
+      const key = `${setId}@${version}`;
+      if (!versions.has(key))
+        versions.set(key, await setAtVersion(catalog, setId, version));
+      if (!currents.has(setId))
+        currents.set(setId, (await currentSet(catalog, setId))?.set ?? null);
+    }
+    const find = (
+      set: ListeningPracticeSet | null | undefined,
+      itemId: string,
+    ) => set?.items.find((i) => i.itemId === itemId);
+    return buildFirstTry(runs, exams, at.toISOString(), {
+      answeredOn: (setId, version, itemId) =>
+        find(versions.get(`${setId}@${version}`), itemId),
+      current: (setId, itemId) => find(currents.get(setId), itemId),
+    });
   }
 
   // ── 실전: 지난 문항을 시각으로 닫고, 끝났으면 채점까지 적는다 ──
@@ -399,6 +507,41 @@ export function createPracticeService(deps: {
 
   return {
     // ═══ 학생 ═══
+    /** 학생 — 나(학생 화면 갈래 2026-12-11). 연습 학년은 학생 표의 학교급 · 학년에서(없으면 null) */
+    async me(session: PracticeStudentSession): Promise<PracticeMe> {
+      const me = await access.student(session);
+      return { grade: me.grade ?? null };
+    },
+
+    /**
+     * 학생 — 회차 하나의 문항 차례와 실전 걸음(학생 화면 갈래 2026-12-11). 정답 · 대본 · 발문은 싣지 않는다. 카탈로그에
+     * 없는 회차(열리지 않은 세트)는 404 — 지금 판.
+     */
+    async setOutline(
+      session: PracticeStudentSession,
+      setId: string,
+    ): Promise<PracticeSetOutline> {
+      await access.student(session);
+      const found = await currentSet(catalog, setId);
+      if (!found) throw practiceNotFound();
+      const { set } = found;
+      return {
+        setId: set.setId,
+        grade: set.grade,
+        year: set.year,
+        round: set.round,
+        kind: set.kind,
+        items: set.items.map((i) => ({
+          itemId: i.itemId,
+          number: i.number,
+          type: i.type,
+        })),
+        steps: examSteps(set).map((step) => ({
+          itemIds: step.items.map((i) => set.items[i]!.itemId),
+        })),
+      };
+    },
+
     async sets(session: PracticeStudentSession) {
       await access.student(session);
       return (await catalog.summaries()).map((s) => ({
@@ -709,14 +852,15 @@ export function createPracticeService(deps: {
           branchId: me.branchId,
           setId,
           setVersion: version,
+          // 걸음은 세트에서 읽어 낸다(한 담화 두 물음은 한 걸음 — 담화 구간을 한 번만 센다 · `examSteps`)
           state: startExam(
             set.items.map((i) => ({
               itemId: i.itemId,
               type: i.type,
               answer: i.answer,
               choiceCount: i.choices.length,
-              durationMs: i.audio.endMs - i.audio.startMs,
             })),
+            examSteps(set),
             at.toISOString(),
           ),
         });
@@ -782,14 +926,19 @@ export function createPracticeService(deps: {
         await examSet(outcome.row.set_id, outcome.row.set_version),
       );
       if (outcome.rejection) {
-        const { code, message } = outcome.rejection;
-        // 서버가 시각으로 넘겼거나 끝냈으면 화면이 새 상태로 갈아 끼우게 같이 준다
+        const { code, message, waitMs } = outcome.rejection;
+        // 서버가 시각으로 넘겼거나 끝냈으면 화면이 새 상태로 갈아 끼우게 같이 준다. 안 고른 «다음»이 이르면(NOT_YET)
+        // 남은 ms 와 지금 상태를 같이 준다(검토 2차 F7) — 화면이 그만큼 기다려 다시 보낸다
         const moved = code === "MOVED_ON" || code === "FINISHED";
         throw new PracticeError(
           code === "INVALID" ? 400 : 409,
           code,
           message,
-          moved ? { exam: view } : undefined,
+          moved
+            ? { exam: view }
+            : code === "NOT_YET"
+              ? { exam: view, remainingMs: waitMs ?? 0 }
+              : undefined,
         );
       }
       return view;
@@ -810,11 +959,7 @@ export function createPracticeService(deps: {
       const clock = now();
       const runs = await studentRunRecords(db, me.studentId);
       const exams = await studentsExams(db, [me.studentId]);
-      const firstTry = buildFirstTry(
-        runs.map(answerRun),
-        exams,
-        clock.toISOString(),
-      );
+      const firstTry = await firstTryFrom(runs.map(answerRun), exams, clock);
       const touched = new Set([
         ...runs.map((r) => r.set_id),
         ...exams.map((e) => e.set_id),
@@ -883,10 +1028,13 @@ export function createPracticeService(deps: {
           if (!targets.has(s.id)) targets.set(s.id, null);
       }
       if (!targets.size) throw practiceInvalid("숙제를 받을 학생이 없습니다.");
-      const sequence = homeworkSequence(
-        input.settings,
-        await catalog.summaries(),
-      );
+      // 다시 듣기 넘어가기를 안 골랐으면 종류 기본값을 적어 둔다(만든 때의 뜻이 남게 — 원장님 2026-12-11)
+      const settings: ListeningPracticeHomeworkSettings = {
+        ...input.settings,
+        relistenAdvance:
+          input.settings.relistenAdvance ?? defaultRelistenAdvance(),
+      };
+      const sequence = homeworkSequence(settings, await catalog.summaries());
       if (!sequence.length)
         throw practiceInvalid("고른 조건에 맞는 문항이 없습니다.");
       const id = newId();
@@ -914,7 +1062,7 @@ export function createPracticeService(deps: {
           ownerId: teacher.viewer.id,
           branchId: teacher.viewer.branchId ?? null,
           requestId: input.requestId,
-          settings: input.settings,
+          settings,
           sequence,
           now: at,
           targets: [...targets].map(([studentId, classId]) => ({
@@ -1060,7 +1208,20 @@ export function createPracticeService(deps: {
       const today = kstDateOf(clock);
       if ((query.from === undefined) !== (query.to === undefined))
         throw practiceInvalid("기간은 시작날과 끝날을 함께 주세요.");
-      const lastMonth = monthRange(previousMonth(today.slice(0, 7)));
+      // 기간 없이 숙제만 주면 그 숙제의 기간(검토 2차 S12 — 지난달로 잡아 이번 달 숙제가 404 이던 것) · 둘 다 없으면 지난달
+      const own =
+        query.homeworkId && query.from === undefined
+          ? await findHomework(db, query.homeworkId)
+          : null;
+      if (
+        query.homeworkId &&
+        query.from === undefined &&
+        (!own || !withinOwnerScope(teacher.viewer, own.owner_id, own.branch_id))
+      )
+        throw practiceNotFound();
+      const lastMonth = own
+        ? { from: own.settings.startDate, to: own.settings.endDate }
+        : monthRange(previousMonth(today.slice(0, 7)));
       const from = query.from ?? lastMonth.from;
       const to = query.to ?? lastMonth.to;
       if (from > to || daysBetween(from, to) > 366)

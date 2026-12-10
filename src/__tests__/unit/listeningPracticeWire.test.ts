@@ -607,7 +607,7 @@ describe("7 실전처럼", () => {
       revision: e.revision,
       event: { type: "played", index: 0 },
     });
-    expect(e.item).toMatchObject({ played: true, audioEnded: false });
+    expect(e.step).toMatchObject({ played: true, audioEnded: false });
     await rejects(
       service.examCommand(s, e.examId, {
         revision: e.revision,
@@ -627,7 +627,7 @@ describe("7 실전처럼", () => {
         });
       e = await service.examCommand(s, e.examId, {
         revision: e.revision,
-        event: { type: "answer", index, choice },
+        event: { type: "answer", index, itemId: ITEMS[index]!, choice },
       });
       tick(30);
       e = await service.examCommand(s, e.examId, {

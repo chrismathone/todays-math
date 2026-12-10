@@ -38,11 +38,11 @@ import {
   MAX_PLAYBACK_BYTES,
 } from "../media/mp3";
 import { validateListeningDriveMp3 } from "../runtime/driveAssets";
+import { examSteps } from "./exam";
 import {
   PRACTICE_CLIP_GAP_WARN_MS,
   PRACTICE_CLIP_RULE,
   practiceClipRanges,
-  practiceExamSteps,
   practiceImageRefs,
   pngSize,
   type PracticeSetMedia,
@@ -274,13 +274,15 @@ export async function planPracticeSetFolder(input: {
       );
   }
   plan.sentences = set.items.reduce((n, i) => n + i.sentences.length, 0);
-  // 실전 걸음(같은 구간을 쓰는 이웃 문항 — 검토 F1)과 걸음 사이의 쉼(검토 S1)
-  const steps = practiceExamSteps(set.items);
+  // 실전 걸음(같은 구간을 쓰는 이웃 문항 — 검토 F1 · 묶음의 정의는 실전의 `examSteps` 한 곳)과 걸음 사이의 쉼(검토 S1)
+  const steps = examSteps(set);
   const numbers = (step: (typeof steps)[number]) =>
     step.items.map((i) => set.items[i]!.number);
+  const segment = (step: (typeof steps)[number]) =>
+    set.items[step.items[0]!]!.audio;
   plan.steps = steps.filter((s) => s.items.length > 1).map(numbers);
   for (let i = 1; i < steps.length; i++) {
-    const gap = steps[i]!.audio.startMs - steps[i - 1]!.audio.endMs;
+    const gap = segment(steps[i]!).startMs - segment(steps[i - 1]!).endMs;
     if (gap < PRACTICE_CLIP_GAP_WARN_MS)
       plan.warnings.push(
         `문항 사이 쉼이 ${gap}ms 입니다(${numbers(steps[i - 1]!).at(-1)} · ${numbers(steps[i]!)[0]}번) — 실전 구간 앞뒤 여유(약 0.1초)에 이웃 소리가 섞일 수 있습니다.`,

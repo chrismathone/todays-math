@@ -24,7 +24,11 @@ import {
   student as listeningStudent,
   teacher as listeningTeacher,
 } from "../runtime/database";
-import { createPracticeService, type PracticeAccess } from "./service";
+import {
+  createPracticeService,
+  practiceGradeOf,
+  type PracticeAccess,
+} from "./service";
 import { createStoredPracticeCatalog } from "./setStore";
 import {
   practiceDatabaseError,
@@ -110,6 +114,10 @@ export const prismaPracticeAccess: PracticeAccess = {
       ownerId: account.student.class.userId,
       branchId:
         account.student.branchId ?? account.student.class.branchId ?? null,
+      grade: practiceGradeOf(
+        account.student.schoolLevel,
+        account.student.schoolGrade,
+      ),
     };
   },
 };

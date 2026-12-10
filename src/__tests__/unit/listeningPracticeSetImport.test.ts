@@ -36,8 +36,8 @@ import { decodeMp3 } from "@/lib/english/listening/media/mp3";
 import {
   PRACTICE_CLIP_LEAD_FRAMES,
   PRACTICE_CLIP_TRAIL_FRAMES,
-  practiceExamSteps,
 } from "@/lib/english/listening/practice/mediaMap";
+import { examSteps } from "@/lib/english/listening/practice/exam";
 
 vi.mock("server-only", () => ({}));
 
@@ -693,7 +693,7 @@ describe("확인 표지 · 원본 견주기 · 걸음(검토 F2 · F4 · F1 · S
     const a = { assetId: "a", startMs: 0, endMs: 5_000 };
     const b = { assetId: "a", startMs: 6_000, endMs: 9_000 };
     expect(
-      practiceExamSteps([{ audio: a }, { audio: b }, { audio: a }]).map(
+      examSteps({ items: [{ audio: a }, { audio: b }, { audio: a }] }).map(
         (step) => step.items,
       ),
     ).toEqual([[0], [1], [2]]);

@@ -306,7 +306,7 @@ describe("1-2 실전 늦은 답 — 넘긴 상태는 저장하고 409 MOVED_ON �
     const error = await rejects(
       service.examCommand(session(S4), e.examId, {
         revision: e.revision,
-        event: { type: "answer", index: 0, choice: 4 },
+        event: { type: "answer", index: 0, itemId: SET_ITEMS[0]!, choice: 4 },
       }),
       409,
       "MOVED_ON",
@@ -318,17 +318,17 @@ describe("1-2 실전 늦은 답 — 넘긴 상태는 저장하고 409 MOVED_ON �
       revision: e.revision + 1,
       finished: false,
     });
-    expect(moved.item).toMatchObject({ number: 2, choice: null });
+    expect(moved.step?.items).toMatchObject([{ number: 2, choice: null }]);
     // 저장됐다 — 다시 읽어도 2번이고 비어 있다
     const read = await service.getExam(session(S4), e.examId);
     expect(read).toMatchObject({ current: 1, revision: e.revision + 1 });
-    expect(read.item?.choice).toBeNull();
+    expect(read.step?.items[0]?.choice).toBeNull();
     // 새 상태로 보내면 받는다
     const next = await service.examCommand(session(S4), e.examId, {
       revision: moved.revision,
-      event: { type: "answer", index: 1, choice: 4 },
+      event: { type: "answer", index: 1, itemId: SET_ITEMS[1]!, choice: 4 },
     });
-    expect(next.item?.choice).toBe(4);
+    expect(next.step?.items[0]?.choice).toBe(4);
   });
 });
 
@@ -366,31 +366,31 @@ describe("1-4 가드 — 그 줄만 막는 입력", () => {
     await rejects(
       service.examCommand(session(S2), mine.examId, {
         revision: mine.revision,
-        event: { type: "answer", index: 0, choice: 5 },
+        event: { type: "answer", index: 0, itemId: SET_ITEMS[0]!, choice: 5 },
       }),
       404,
       "NOT_FOUND",
     );
     expect(
-      (await service.getExam(session(S4), mine.examId)).item?.choice,
+      (await service.getExam(session(S4), mine.examId)).step?.items[0]?.choice,
     ).toBeNull();
     // M09 — 한 번 받은 판 번호로 또 보내면 CONFLICT, 먼저 것이 남는다
     const first = await service.examCommand(session(S4), mine.examId, {
       revision: mine.revision,
-      event: { type: "answer", index: 0, choice: 2 },
+      event: { type: "answer", index: 0, itemId: SET_ITEMS[0]!, choice: 2 },
     });
-    expect(first.item?.choice).toBe(2);
+    expect(first.step?.items[0]?.choice).toBe(2);
     await rejects(
       service.examCommand(session(S4), mine.examId, {
         revision: mine.revision,
-        event: { type: "answer", index: 0, choice: 3 },
+        event: { type: "answer", index: 0, itemId: SET_ITEMS[0]!, choice: 3 },
       }),
       409,
       "CONFLICT",
     );
-    expect((await service.getExam(session(S4), mine.examId)).item?.choice).toBe(
-      2,
-    );
+    expect(
+      (await service.getExam(session(S4), mine.examId)).step?.items[0]?.choice,
+    ).toBe(2);
     tick(600);
   });
 
@@ -407,11 +407,17 @@ describe("1-4 가드 — 그 줄만 막는 입력", () => {
       event: { type: "audioEnded", index: 0 },
     });
     tick(13);
+    // 늦은 «다음»은 이제 받는다(검토 2차 F7) — 늦은 답으로 MOVED_ON 의 새 상태를 받는다
     const moved = (
       await rejects(
         service.examCommand(session(S2), e.examId, {
           revision: e.revision,
-          event: { type: "next", index: 0 },
+          event: {
+            type: "answer",
+            index: 0,
+            itemId: SET_ITEMS[0]!,
+            choice: 1,
+          },
         }),
         409,
         "MOVED_ON",
