@@ -29,6 +29,12 @@ export interface AlignedListeningSentence extends ListeningScriptSentence {
   /** 믿는 짝(같거나 한 글자 다른 낱말)의 수 / 문장의 낱말 수. */
   matchedTokens: number;
   totalTokens: number;
+  /**
+   * 구간의 길이가 `LISTENING_MIN_SENTENCE_MS` 이상인가. 🔴 `false` 면 이 문장은 **세트로 옮길 수 없다** — 이웃의 여유에
+   * 먹혀 길이가 0 이거나 몇 ms 뿐이다(계약의 `startMs < endMs` 를 못 지나거나 들을 수 없다). 사람이 구간을 정한다.
+   * `true` 는 길이만 말한다 — 세트로 옮기려면 `status` 도 `aligned` 이거나 사람이 확인해야 한다.
+   */
+  usableSpan: boolean;
 }
 export interface ListeningAlignment {
   sentences: AlignedListeningSentence[];
@@ -37,6 +43,8 @@ export interface ListeningAlignment {
     aligned: number;
     review: number;
     unaligned: number;
+    /** `usableSpan` 이 `false` 인 문장 수. */
+    unusableSpans: number;
     scriptTokens: number;
     matchedTokens: number;
     asrWords: number;
@@ -51,17 +59,25 @@ export interface ListeningAlignOptions {
   tailMs?: number;
 }
 
+/** 이보다 짧은 구간은 쓸 수 없다고 본다 — `usableSpan: false`(검토 S2). */
+export const LISTENING_MIN_SENTENCE_MS = 200;
 /** 정렬표의 칸 수 상한 — 넘으면 문항마다 나눠 맞춘다(회차 전체 한 번은 이 안에 든다). */
 export const LISTENING_ALIGN_MAX_CELLS = 25_000_000;
 /**
  * 전사가 문장 앞뒤 낱말을 흘렸을 때 낱말 하나에 주는 몫, 길이가 이보다 짧은 낱말은 시각이 뭉개진 것으로 본다.
- * 2026-12-10 중2 2026-2 실측: whisper-1 이 «Seoul» · «do» 를 길이 0 으로 찍고 «first» 를 안 적어 문장 끝이 잘렸다
+ * 2026-12-10 중2 2026-2 실측: whisper-1 이 문장 첫 · 끝 낱말을 길이 0 으로 찍거나 끝 낱말을 안 적어 문장 끝이 잘렸다
  * (`docs/planning/tracks/reports/listening-practice-20261210/core.md`).
  */
 const MISSING_WORD_MS = 350;
 const BLURRED_WORD_MS = 60;
 const BLURRED_START_MS = 250;
 const BLURRED_END_MS = 300;
+/**
+ * 문장 가장자리의 «다름» 짝으로 넓힐 때, 그 전사 낱말과 안쪽 짝 낱말 사이가 이보다 멀면 넓히지 않는다 — 첫(끝) 낱말을
+ * 흘린 문장이 앞(뒤)의 문항 사이 안내 · 잡음 낱말을 제 낱말로 삼아 몇 초씩 늘어나던 것을 막는다(검토 R1).
+ * 잘못 알아들은 가장자리 낱말은 보통 안쪽 낱말에 붙어 있다(낱말 사이 0.1 ~ 0.3초).
+ */
+const WIDEN_MISMATCH_GAP_MS = 600;
 
 // ─────────────────────────────────────────────
 // 대본 글 → 문장
@@ -240,7 +256,7 @@ export function normalizeListeningTokens(text: string): string[] {
     .replace(/&/g, " and ")
     .replace(/(\d)(am|pm)\b/g, "$1 $2")
     .replace(/(\d):(\d)/g, "$1 $2")
-    // 전사는 시각을 «1.40 p.m.» 로도 적는다 — 소수가 아니라 시각이다.
+    // 전사는 시각을 «7.25 p.m.» 로도 적는다 — 소수가 아니라 시각이다.
     .replace(/\b(\d{1,2})\.(\d{2})(?=\s*[ap]\.?\s?m\b)/g, "$1 $2")
     .replace(/(\d)\.(\d)/g, "$1 point $2")
     .replace(/\b([a-z])\.(?=[a-z]\.)/g, "$1")
@@ -432,18 +448,34 @@ export function alignScriptToWords(
     b.i === a.i + 1 &&
     b.j === a.j + 1 &&
     tokens[a.i].sentence === tokens[b.i].sentence;
+  const wordAt = (pair: Pair) => used[asrTokens[pair.j].word];
+  /** «다름» 짝은 안쪽 짝 낱말과 붙어 있을 때만 문장의 낱말로 삼는다. */
+  const close = (outer: Pair, inner: Pair, before: boolean) =>
+    outer.kind !== "mismatch" ||
+    (before
+      ? wordAt(inner).startMs - wordAt(outer).endMs
+      : wordAt(outer).startMs - wordAt(inner).endMs) <= WIDEN_MISMATCH_GAP_MS;
   for (const span of spans) {
     if (span.first < 0) continue;
     for (let step = 0; step < 2; step += 1) {
       const previous = pairs[span.first - 1];
-      if (previous && sameSentenceDiagonal(previous, pairs[span.first]))
+      if (
+        previous &&
+        sameSentenceDiagonal(previous, pairs[span.first]) &&
+        close(previous, pairs[span.first], true)
+      )
         span.first -= 1;
       const next = pairs[span.last + 1];
-      if (next && sameSentenceDiagonal(pairs[span.last], next)) span.last += 1;
+      if (
+        next &&
+        sameSentenceDiagonal(pairs[span.last], next) &&
+        close(next, pairs[span.last], false)
+      )
+        span.last += 1;
     }
   }
 
-  const wordOf = (position: number) => used[asrTokens[pairs[position].j].word];
+  const wordOf = (position: number) => wordAt(pairs[position]);
   const extend = script.map(() => ({ start: 0, end: 0 }));
   const result: AlignedListeningSentence[] = script.map((sentence, index) => {
     const span = spans[index];
@@ -458,6 +490,7 @@ export function alignScriptToWords(
         status: "unaligned",
         matchedTokens: 0,
         totalTokens: count,
+        usableSpan: false,
       };
     const firstWord = wordOf(span.first);
     const lastWord = wordOf(span.last);
@@ -489,6 +522,7 @@ export function alignScriptToWords(
         span.matched / count >= 0.6 && edgesCovered ? "aligned" : "review",
       matchedTokens: span.matched,
       totalTokens: count,
+      usableSpan: false,
     };
   });
 
@@ -547,14 +581,16 @@ export function alignScriptToWords(
     index = stop;
   }
 
-  // 마지막 손질 — 앞 문장 뒤에서 시작하고, 길이가 0 이하면 다시 볼 것으로 둔다.
+  // 마지막 손질 — 앞 문장 뒤에서 시작한다. 구간이 너무 짧으면 쓸 수 없다는 표지를 달고 «맞춤»에서 내린다.
   result.forEach((sentence, index) => {
     const previousEnd = index > 0 ? result[index - 1].endMs : low;
     if (sentence.startMs < previousEnd) sentence.startMs = previousEnd;
-    if (sentence.endMs <= sentence.startMs) {
+    if (sentence.endMs <= sentence.startMs)
       sentence.endMs = Math.min(sentence.startMs + 1, high);
-      if (sentence.status === "aligned") sentence.status = "review";
-    }
+    sentence.usableSpan =
+      sentence.endMs - sentence.startMs >= LISTENING_MIN_SENTENCE_MS;
+    if (!sentence.usableSpan && sentence.status === "aligned")
+      sentence.status = "review";
   });
 
   const count = (status: ListeningSentenceAlignStatus) =>
@@ -566,6 +602,7 @@ export function alignScriptToWords(
       aligned: count("aligned"),
       review: count("review"),
       unaligned: count("unaligned"),
+      unusableSpans: result.filter((sentence) => !sentence.usableSpan).length,
       scriptTokens: tokens.length,
       matchedTokens: result.reduce(
         (sum, sentence) => sum + sentence.matchedTokens,

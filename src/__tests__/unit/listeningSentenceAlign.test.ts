@@ -5,13 +5,17 @@
  */
 import { describe, expect, it } from "vitest";
 import {
+  LISTENING_MIN_SENTENCE_MS,
   alignScriptToWords,
   normalizeListeningTokens,
   parseListeningScript,
   type ListeningAsrWord,
   type ListeningScriptSentence,
 } from "@/lib/english/listening/sentenceAlign";
-import { listeningPracticeItemSchema } from "@/contracts/listeningPractice.contract";
+import {
+  listeningPracticeItemSchema,
+  listeningPracticeSentenceSchema,
+} from "@/contracts/listeningPractice.contract";
 
 /** 대본 글을 그대로 읽은 합성 전사 — 단어 하나 400ms, 단어 사이 100ms, 문장 사이 `pauseMs`. */
 function speak(
@@ -85,7 +89,7 @@ describe("낱말 고르기", () => {
       ],
     );
     expect(
-      normalizeListeningTokens("OK, o.k. Okay. Pen & Paper at 1.40 p.m."),
+      normalizeListeningTokens("OK, o.k. Okay. Pen & Paper at 7.25 p.m."),
     ).toEqual([
       "okay",
       "okay",
@@ -94,8 +98,9 @@ describe("낱말 고르기", () => {
       "and",
       "paper",
       "at",
-      "one",
-      "forty",
+      "seven",
+      "twenty",
+      "five",
       "pm",
     ]);
     expect(normalizeListeningTokens("from 8am to 8 p.m.")).toEqual([
@@ -168,19 +173,19 @@ describe("문장 구간 맞춤", () => {
     expect(second.startMs).toBe(5000);
   });
   it("전사가 문장 끝 낱말을 흘리면 흘린 낱말 수만큼 끝을 늘리되 다음 문장 앞에서 멈춘다", () => {
-    // «What should I do first?» 의 «first» 를 전사가 안 적었다.
+    // «Where can we buy bread?» 의 «bread» 를 전사가 안 적었다.
     const lines: ListeningScriptSentence[] = [
-      { speaker: "M", en: "What should I do first?" },
-      { speaker: "W", en: "Please put on these shoes." },
+      { speaker: "M", en: "Where can we buy bread?" },
+      { speaker: "W", en: "Try the shop on the corner." },
     ];
-    const words = speak(["What should I do", "Please put on these shoes."], {
+    const words = speak(["Where can we buy", "Try the shop on the corner."], {
       startMs: 0,
       pauseMs: 2_000,
     });
     const result = alignScriptToWords(lines, words, { leadMs: 0, tailMs: 0 });
-    // 끝 낱말 «do» 는 1500 ~ 1900ms. 흘린 한 낱말만큼(350ms) 늘린다.
+    // 끝 낱말 «buy» 는 1500 ~ 1900ms. 흘린 한 낱말만큼(350ms) 늘린다.
     expect(result.sentences[0].endMs).toBe(2_250);
-    const tight = speak(["What should I do", "Please put on these shoes."], {
+    const tight = speak(["Where can we buy", "Try the shop on the corner."], {
       startMs: 0,
       pauseMs: 100,
     });
@@ -285,6 +290,123 @@ describe("문장 구간 맞춤", () => {
     });
     expect(result.sentences[0].startMs).toBeGreaterThanOrEqual(10_000);
     expect(result.sentences[0].startMs).toBeLessThanOrEqual(10_500);
+  });
+  it("잘못 알아들은 첫 낱말이 바로 뒤 짝과 붙어 있으면 그 낱말까지 넓힌다(두 걸음까지)", () => {
+    const head = speak(["Number three, listen and choose."], { startMs: 0 });
+    const once = alignScriptToWords(
+      [{ speaker: "W", en: "The bus is here." }],
+      [...head, ...speak(["A bus is here."], { startMs: 10_000 })],
+      { leadMs: 0, tailMs: 0 },
+    );
+    // «A»(10,000 ~ 10,400ms)와 «bus»(10,500ms) 사이는 100ms — 흘린 낱말 몫(10,150ms)이 아니라 «A» 에서 시작한다.
+    expect(once.sentences[0].startMs).toBe(10_000);
+    const twice = alignScriptToWords(
+      [{ speaker: "W", en: "Okay, the bus is here." }],
+      [...head, ...speak(["Oh a bus is here."], { startMs: 10_000 })],
+      { leadMs: 0, tailMs: 0 },
+    );
+    expect(twice.sentences[0].startMs).toBe(10_000);
+  });
+  it("잘못 알아들은 끝 낱말이 바로 앞 짝과 붙어 있으면 그 낱말까지 늘린다", () => {
+    const result = alignScriptToWords(
+      [
+        { speaker: "W", en: "I like this cake." },
+        { speaker: "M", en: "Me too." },
+      ],
+      // «cake» 를 «rope» 로 잘못 알아들었다(1,500 ~ 1,900ms).
+      speak(["I like this rope.", "Me too."], { startMs: 0, pauseMs: 2_000 }),
+      { leadMs: 0, tailMs: 0 },
+    );
+    // 흘린 낱말 몫(«this» 끝 1,400 + 350)이 아니라 «rope» 의 끝까지.
+    expect(result.sentences[0].endMs).toBe(1_900);
+  });
+  it("첫 낱말을 흘린 문장 앞에 떨어진 잡음 낱말이 있어도 시작을 잡음까지 당기지 않는다", () => {
+    const lines: ListeningScriptSentence[] = [
+      { speaker: "W", en: "Okay, see you then." },
+      { speaker: "M", en: "Brenda, can you lend me a pencil?" },
+    ];
+    // 문항 사이 안내를 전사가 영어 낱말로 옮겨 적었고, 끝 낱말이 길게 늘어졌다.
+    const noise: ListeningAsrWord[] = [
+      { text: "number", startMs: 3_000, endMs: 3_400 },
+      { text: "two", startMs: 3_500, endMs: 3_900 },
+      { text: "listen", startMs: 4_000, endMs: 4_400 },
+      { text: "carefully", startMs: 4_600, endMs: 6_800 },
+    ];
+    // «Brenda»(7,000ms)를 전사가 흘렸다 — 둘째 낱말이 7,500ms.
+    const words = [
+      ...speak(["Okay, see you then."], { startMs: 0 }),
+      ...noise,
+      ...speak(["can you lend me a pencil?"], { startMs: 7_500 }),
+    ];
+    const result = alignScriptToWords(lines, words, { leadMs: 0, tailMs: 0 });
+    // 흘린 한 낱말만큼(350ms)만 당긴다 — 잡음 낱말(4,600ms)까지 가지 않는다.
+    expect(result.sentences[1]).toMatchObject({
+      startMs: 7_150,
+      status: "aligned",
+    });
+  });
+  it("끝 낱말을 흘린 문장 뒤에 떨어진 잡음 낱말이 있어도 끝을 잡음까지 늘리지 않는다", () => {
+    const lines: ListeningScriptSentence[] = [
+      { speaker: "M", en: "Can you lend me a pencil?" },
+      { speaker: "W", en: "Sure, here you are." },
+    ];
+    // «pencil» 을 흘렸고, 1.6초 뒤에 잡음 낱말 하나가 찍혔다.
+    const words = [
+      ...speak(["Can you lend me a"], { startMs: 0 }),
+      { text: "um", startMs: 4_000, endMs: 4_300 },
+      ...speak(["Sure, here you are."], { startMs: 6_000 }),
+    ];
+    const result = alignScriptToWords(lines, words, { leadMs: 0, tailMs: 0 });
+    // 끝 짝 «a» 는 2,000 ~ 2,400ms — 흘린 한 낱말만큼(350ms)만 늘린다.
+    expect(result.sentences[0]).toMatchObject({
+      endMs: 2_750,
+      status: "aligned",
+    });
+  });
+  it("흘린 첫 낱말만큼 당기더라도 앞 문장의 짝 낱말 끝을 넘지 않는다", () => {
+    const lines: ListeningScriptSentence[] = [
+      { speaker: "W", en: "Thank you so much." },
+      { speaker: "M", en: "Well, I can help you." },
+    ];
+    // «Well» 을 흘렸고, 앞 문장 끝 낱말(1,500 ~ 1,900ms)과 200ms 떨어져 있다.
+    const words = speak(["Thank you so much.", "I can help you."], {
+      startMs: 0,
+      pauseMs: 100,
+    });
+    const result = alignScriptToWords(lines, words, { leadMs: 0, tailMs: 0 });
+    expect(result.sentences[0].endMs).toBe(1_900);
+    expect(result.sentences[1].startMs).toBe(1_900);
+  });
+  it("같은 점수의 길이 둘이면 정해진 차례로 고른다(대각 → 대본 낱말 건너뜀 → 전사 낱말 건너뜀)", () => {
+    // 전사의 «yes» 하나를 두 문장이 다툰다 — 대각이 먼저라 뒤 문장의 첫 낱말이 된다.
+    const repeated = alignScriptToWords(
+      [
+        { speaker: "M", en: "Yes." },
+        { speaker: "W", en: "Yes, I do." },
+      ],
+      speak(["Yes I do"]),
+      { leadMs: 0, tailMs: 0 },
+    );
+    expect(repeated.sentences[1]).toMatchObject({
+      status: "aligned",
+      matchedTokens: 3,
+      startMs: 1_000,
+    });
+    // 두 문장이 뒤바뀌어 찍혔다 — 대본 낱말을 먼저 건너뛰므로 앞 문장이 짝을 얻는다.
+    const swapped = alignScriptToWords(
+      [
+        { speaker: "M", en: "Red blue." },
+        { speaker: "W", en: "Green yellow." },
+      ],
+      speak(["green yellow", "red blue"]),
+      { leadMs: 0, tailMs: 0 },
+    );
+    expect(swapped.sentences[0]).toMatchObject({
+      status: "aligned",
+      matchedTokens: 2,
+      startMs: 2_600,
+    });
+    expect(swapped.sentences[1].status).toBe("unaligned");
   });
   it("반쯤만 알아들은 문장은 «다시 볼 것»이다", () => {
     const words = speak([plain[0], plain[1], "Can I joy new", plain[3]]);
@@ -405,6 +527,105 @@ describe("문장 구간 맞춤", () => {
       ),
     };
     expect(listeningPracticeItemSchema.safeParse(item).success).toBe(true);
+  });
+  it("구간을 얻지 못한 문장(길이 0 · 아주 짧음)에는 세트로 옮길 수 없다는 표지를 단다", () => {
+    // 끝 문장을 아무도 말하지 않았다 — 앞 문장의 꼬리 여유가 끝까지 닿아 남은 자리가 없다.
+    const ending = alignScriptToWords(
+      [
+        { speaker: "M", en: "Red blue." },
+        { speaker: "W", en: "Green yellow." },
+      ],
+      speak(["red blue"]),
+    );
+    expect(ending.sentences[0]).toMatchObject({
+      status: "aligned",
+      usableSpan: true,
+    });
+    expect(ending.sentences[1]).toMatchObject({
+      status: "unaligned",
+      usableSpan: false,
+    });
+    // 가운데 한 낱말 문장을 잘못 알아들었고, 이웃의 여유가 사이를 다 먹었다.
+    const squeezed = alignScriptToWords(
+      [
+        { speaker: "M", en: "Can you come?" },
+        { speaker: "W", en: "Yes." },
+        { speaker: "M", en: "Great, see you." },
+      ],
+      speak(["Can you come", "yeah", "great see you"], { pauseMs: 0 }),
+      { leadMs: 400, tailMs: 400 },
+    );
+    const middle = squeezed.sentences[1];
+    expect(middle.endMs - middle.startMs).toBeLessThan(
+      LISTENING_MIN_SENTENCE_MS,
+    );
+    expect(middle).toMatchObject({ status: "unaligned", usableSpan: false });
+    expect(squeezed.summary.unusableSpans).toBe(1);
+    expect(ending.summary.unusableSpans).toBe(1);
+  });
+  it("표지가 없는 문장의 구간은 언제나 계약의 문장 꼴을 지나고, «맞춤»은 언제나 표지가 없다", () => {
+    // 결정적 의사 난수 — 흘림 · 바꿈 · 덧붙임 · 길이 0 시각을 섞는다.
+    let seed = 20261210;
+    const next = () => (seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31;
+    const pool = [
+      "red",
+      "blue",
+      "green",
+      "yes",
+      "no",
+      "map",
+      "bus",
+      "cake",
+      "rain",
+    ];
+    for (let round = 0; round < 300; round += 1) {
+      const lines: ListeningScriptSentence[] = Array.from(
+        { length: 1 + Math.floor(next() * 6) },
+        (_, k) => ({
+          speaker: k % 2 ? "W" : "M",
+          en: Array.from(
+            { length: 1 + Math.floor(next() * 4) },
+            () => pool[Math.floor(next() * pool.length)],
+          ).join(" "),
+        }),
+      );
+      const words: ListeningAsrWord[] = [];
+      let at = Math.floor(next() * 2_000);
+      for (const line of lines)
+        for (const text of line.en.split(" ")) {
+          const roll = next();
+          if (roll < 0.1) continue;
+          const spoken = roll < 0.18 ? "uh" : text;
+          const long = next() < 0.1 ? 0 : 300;
+          words.push({ text: spoken, startMs: at, endMs: at + long });
+          if (next() < 0.06)
+            words.push({ text: "um", startMs: at + 320, endMs: at + 400 });
+          at += 300 + Math.floor(next() * 500);
+        }
+      if (!words.length) continue;
+      const result = alignScriptToWords(lines, words, {
+        leadMs: Math.floor(next() * 500),
+        tailMs: Math.floor(next() * 500),
+      });
+      for (const sentence of result.sentences) {
+        if (sentence.status === "aligned")
+          expect(sentence.usableSpan).toBe(true);
+        if (!sentence.usableSpan) continue;
+        expect(
+          listeningPracticeSentenceSchema.safeParse({
+            index: sentence.index,
+            speaker: sentence.speaker,
+            en: sentence.en,
+            ko: "(해석)",
+            startMs: sentence.startMs,
+            endMs: sentence.endMs,
+          }).success,
+        ).toBe(true);
+        expect(sentence.endMs - sentence.startMs).toBeGreaterThanOrEqual(
+          LISTENING_MIN_SENTENCE_MS,
+        );
+      }
+    }
   });
   it("빈 대본 · 빈 전사 · 너무 큰 입력을 가른다", () => {
     expect(() => alignScriptToWords([], speak(plain))).toThrow();
