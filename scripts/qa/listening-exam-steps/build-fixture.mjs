@@ -7,7 +7,8 @@
  * 읽는 것: `listening-variants/{학년}/{해-회}/{low,mid,high}/set.json` + 같은 폴더의 `source.json`(원고 — `sharedWith`),
  *          `listening-original-sets/{학년}/{해-회}/set.json` · `set.pending.json`(원본 — 원고 없음).
  * 쓰는 것: `src/__tests__/fixtures/listeningExamSteps.json` — 세트마다 `[번호, 음원 차례, 시작 ms, 끝 ms]` 줄과
- *          원고의 묶음(`[[담화 문항, 같이 쓰는 문항]]` · 원고가 없으면 null). 글 · 정답 · 음원 id 는 싣지 않는다
+ *          원고의 묶음(`[[담화 문항, 같이 쓰는 문항]]` · 원고가 없으면 null), 문항 id 의 UUID 판 번호(`idVersions` —
+ *          변형은 이름에서 만든 v5 라 다시 만들어도 같은 id · 검토 3차 B6). 글 · 정답 · 음원 id · 문항 id 는 싣지 않는다
  *          (음원은 세트 안의 차례 번호로 — 같은 음원인지만 본다).
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -58,6 +59,7 @@ const sets = found.map((file) => {
     grade: set.grade,
     items,
     sharedWith,
+    idVersions: [...new Set(set.items.map((item) => item.itemId[14]))].sort(),
   };
 });
 
