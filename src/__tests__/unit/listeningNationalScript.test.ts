@@ -11,13 +11,13 @@ const FOOTER = "- 1 -   ⓒ저작권자는 어느 교육청 및 어느 기관입
 const text = `  2099학년도 제9회 어느 영어듣기능력평가 대본(중2)
 
 시그널 IN
- ANN : 여러분 안녕하십니까? 지금부터 시험을 시작
-       하겠습니다.
+ ANN : 이 연습은 모두 열 문항이며 지금부터
+       시작합니다.
 시그널 OUT
  ANN : 이제 시작하겠습니다.
 
 ${FOOTER}
-1번 다음을 듣고, 내일 날씨로 가장 적절한 것을 고르시오.
+1번 다음을 듣고, 모레 하늘의 모습으로 맞는 것을 고르시오.
 M: Hello. Here is the weather for tomorrow. It will be cloudy in the
    morning, but it will clear up by evening.
 
@@ -26,7 +26,7 @@ M: Hello. Here is the weather for tomorrow. It will be cloudy in the
 W: Hi, Bram. Are you near the bakery?
 M: Not yet. [Pause] Let's meet at the gate.
 
-3번 대화를 듣고, 여자가 할 일로 가장 적절한 것을
+3번 대화를 듣고, 여자가 곧 하려는 일로 맞는 것을
     고르시오.
 
 B: Mom, could you check my bag?
@@ -34,7 +34,7 @@ G: Sure, Mr. Lee asked me first, though.
 
 
 ${FOOTER.replace("1", "2")}
-【4-5】대화를 듣고, 남자의 마지막 말에 이어질 여자의 말로 가장 적절한 것을
+【4-5】대화를 듣고, 남자의 끝말 뒤에 올 여자의 응답으로 맞는 것을
   고르시오.
 
 4번
@@ -51,27 +51,27 @@ ${FOOTER.replace("1", "3")}
 W: Good afternoon. Today I will talk about three old bridges. The first one
    is made of stone.
 
-6번 여자가 하는 말의 주제로 가장 적절한 것을 고르시오.
+6번 여자가 하는 이야기의 중심 생각으로 맞는 것을 고르시오.
 
 
 7번 언급된 재료가 아닌 것을 고르시오.
 
 8번 다음 상황 설명을 듣고, Dorian이 Selin에게 할 말로 가장 적절한 것을
     고르시오.
-M: Dorian and Selin are in the same club. In this situation, what would Dorian
-   most likely say to Selin?
+M: Dorian and Selin are in the same club. So what should Dorian
+   tell Selin?
 Dorian: Selin, ______________________________________________
 
 9번 다음 상황 설명을 듣고, Bram이 Selin에게 할 말로 가장 적절한 것을
     고르시오.
-W: Bram lends Selin a map. In this situation, what would Bram most likely
-   say to Selin?
+W: Bram lends Selin a map. So what should Bram
+   tell Selin?
 Bram: Selin,
 
 10번 다음 상황 설명을 듣고, Ms. Kwan이 Dorian에게 할 말로 가장 적절한 것을
     고르시오.
-M: Ms. Kwan sees Dorian at the gate. In this situation, what would Ms.
-   Kwan most likely say to Dorian?
+M: Ms. Kwan sees Dorian at the gate. So what should Ms.
+   Kwan tell Dorian?
 Ms. Kwan: Dorian,
 
 ${FOOTER.replace("1", "4")}
@@ -88,7 +88,7 @@ describe("전국 듣기평가 대본 읽기", () => {
     ]);
     expect(questions[0]).toEqual({
       number: 1,
-      promptKo: "다음을 듣고, 내일 날씨로 가장 적절한 것을 고르시오.",
+      promptKo: "다음을 듣고, 모레 하늘의 모습으로 맞는 것을 고르시오.",
       sentences: [
         { speaker: "M", en: "Hello." },
         { speaker: "M", en: "Here is the weather for tomorrow." },
@@ -107,13 +107,13 @@ describe("전국 듣기평가 대본 읽기", () => {
       { speaker: "M", en: "Let's meet at the gate." },
     ]);
     expect(questions[2].promptKo).toBe(
-      "대화를 듣고, 여자가 할 일로 가장 적절한 것을 고르시오.",
+      "대화를 듣고, 여자가 곧 하려는 일로 맞는 것을 고르시오.",
     );
     expect(questions[2].sentences.map((s) => s.speaker)).toEqual(["B", "G"]);
   });
   it("묶음 발문은 묶인 문항마다 쓰고, 빈칸 답 줄은 소리가 없으니 뺀다", () => {
     const prompt =
-      "대화를 듣고, 남자의 마지막 말에 이어질 여자의 말로 가장 적절한 것을 고르시오.";
+      "대화를 듣고, 남자의 끝말 뒤에 올 여자의 응답으로 맞는 것을 고르시오.";
     expect(questions[3]).toEqual({
       number: 4,
       promptKo: prompt,
@@ -130,7 +130,7 @@ describe("전국 듣기평가 대본 읽기", () => {
     ];
     expect(questions[5]).toEqual({
       number: 6,
-      promptKo: "여자가 하는 말의 주제로 가장 적절한 것을 고르시오.",
+      promptKo: "여자가 하는 이야기의 중심 생각으로 맞는 것을 고르시오.",
       sentences: shared,
       shared: { from: 6, to: 7 },
     });
@@ -146,7 +146,7 @@ describe("전국 듣기평가 대본 읽기", () => {
       { speaker: "M", en: "Dorian and Selin are in the same club." },
       {
         speaker: "M",
-        en: "In this situation, what would Dorian most likely say to Selin?",
+        en: "So what should Dorian tell Selin?",
       },
     ]);
   });
@@ -155,14 +155,14 @@ describe("전국 듣기평가 대본 읽기", () => {
       { speaker: "W", en: "Bram lends Selin a map." },
       {
         speaker: "W",
-        en: "In this situation, what would Bram most likely say to Selin?",
+        en: "So what should Bram tell Selin?",
       },
     ]);
     expect(questions[9].sentences).toEqual([
       { speaker: "M", en: "Ms. Kwan sees Dorian at the gate." },
       {
         speaker: "M",
-        en: "In this situation, what would Ms. Kwan most likely say to Dorian?",
+        en: "So what should Ms. Kwan tell Dorian?",
       },
     ]);
     // 어느 문장에도 «대문자 낱말:» 이 남지 않는다.

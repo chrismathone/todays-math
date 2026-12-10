@@ -37,10 +37,10 @@ function speak(
   return words;
 }
 const script: ListeningScriptSentence[] = [
-  { speaker: "M", en: "Hi, Jane. What are you doing this Saturday?" },
-  { speaker: "W", en: "I'm going to the library at 9 a.m." },
-  { speaker: "M", en: "Can I join you?" },
-  { speaker: "W", en: "Sure. Let's meet at the main gate." },
+  { speaker: "M", en: "Hi, Jane. Where will you be this Saturday?" },
+  { speaker: "W", en: "I'm going to the library at 5 a.m." },
+  { speaker: "M", en: "May I come too?" },
+  { speaker: "W", en: "Sure. Let's meet by the red door." },
 ];
 const plain = script.map((sentence) => sentence.en);
 
@@ -48,13 +48,13 @@ describe("대본 글을 문장으로 나누기", () => {
   it("화자 표지 · 줄바꿈 · 약어를 가른다", () => {
     expect(
       parseListeningScript(
-        "M: Hi, Mr. Kim. Is the store open\nat 9 a.m. tomorrow?\nW: Yes! It opens at 9:30. Why?\nB: I need 2.5 kg of rice.\n",
+        "M: Hi, Mr. Kim. Is the store open\nat 5 a.m. tomorrow?\nW: Yes! It opens at 6:40. Why?\nB: I need 2.5 kg of rice.\n",
       ),
     ).toEqual([
       { speaker: "M", en: "Hi, Mr. Kim." },
-      { speaker: "M", en: "Is the store open at 9 a.m. tomorrow?" },
+      { speaker: "M", en: "Is the store open at 5 a.m. tomorrow?" },
       { speaker: "W", en: "Yes!" },
-      { speaker: "W", en: "It opens at 9:30." },
+      { speaker: "W", en: "It opens at 6:40." },
       { speaker: "W", en: "Why?" },
       { speaker: "B", en: "I need 2.5 kg of rice." },
     ]);
@@ -74,14 +74,14 @@ describe("대본 글을 문장으로 나누기", () => {
 
 describe("낱말 고르기", () => {
   it("숫자 · 기호 · 약어 · 따옴표를 소리 나는 낱말로 맞춘다", () => {
-    expect(normalizeListeningTokens("It's $15 at 9:30 a.m., 20% off!")).toEqual(
+    expect(normalizeListeningTokens("It's $15 at 6:40 a.m., 20% off!")).toEqual(
       [
         "it's",
         "fifteen",
         "dollars",
         "at",
-        "nine",
-        "thirty",
+        "six",
+        "forty",
         "am",
         "twenty",
         "percent",
@@ -103,12 +103,12 @@ describe("낱말 고르기", () => {
       "five",
       "pm",
     ]);
-    expect(normalizeListeningTokens("from 8am to 8 p.m.")).toEqual([
+    expect(normalizeListeningTokens("from 8am to 11 p.m.")).toEqual([
       "from",
       "eight",
       "am",
       "to",
-      "eight",
+      "eleven",
       "pm",
     ]);
     expect(normalizeListeningTokens("It costs 2.5 dollars.")).toEqual([
@@ -198,11 +198,11 @@ describe("문장 구간 맞춤", () => {
   });
   it("전사가 문장 첫 낱말을 흘리면 흘린 낱말 수만큼 시작을 당긴다", () => {
     const lines: ListeningScriptSentence[] = [
-      { speaker: "W", en: "Thank you so much." },
-      { speaker: "M", en: "Well, I can help you." },
+      { speaker: "W", en: "Thanks for the tea." },
+      { speaker: "M", en: "Well, I can fix it." },
     ];
     // «Well» 을 전사가 안 적었다.
-    const words = speak(["Thank you so much.", "I can help you."], {
+    const words = speak(["Thanks for the tea.", "I can fix it."], {
       startMs: 0,
       pauseMs: 2_000,
     });
@@ -247,10 +247,10 @@ describe("문장 구간 맞춤", () => {
   });
   it("숫자를 글자로 쓴 전사 · 축약을 푼 전사도 맞춘다", () => {
     const words = speak([
-      "Hi Jane what are you doing this Saturday",
-      "I am going to the library at nine am",
-      "Can I join you",
-      "Sure let us meet at the main gate",
+      "Hi Jane where will you be this Saturday",
+      "I am going to the library at five am",
+      "May I come too",
+      "Sure let us meet by the red door",
     ]);
     const result = alignScriptToWords(script, words);
     expect(result.sentences.map((s) => s.status)).toEqual([
@@ -259,7 +259,7 @@ describe("문장 구간 맞춤", () => {
       "aligned",
       "aligned",
     ]);
-    // «I'm» ↔ «I am» · «9 a.m.» ↔ «nine am» · «Let's» ↔ «let us» 가 낱말 하나도 안 흘린다.
+    // «I'm» ↔ «I am» · «5 a.m.» ↔ «five am» · «Let's» ↔ «let us» 가 낱말 하나도 안 흘린다.
     expect(result.sentences[1]).toMatchObject({
       matchedTokens: 9,
       totalTokens: 9,
@@ -405,11 +405,11 @@ describe("문장 구간 맞춤", () => {
   });
   it("흘린 첫 낱말만큼 당기더라도 앞 문장의 짝 낱말 끝을 넘지 않는다", () => {
     const lines: ListeningScriptSentence[] = [
-      { speaker: "W", en: "Thank you so much." },
-      { speaker: "M", en: "Well, I can help you." },
+      { speaker: "W", en: "Thanks for the tea." },
+      { speaker: "M", en: "Well, I can fix it." },
     ];
     // «Well» 을 흘렸고, 앞 문장 끝 낱말(1,500 ~ 1,900ms)과 200ms 떨어져 있다.
-    const words = speak(["Thank you so much.", "I can help you."], {
+    const words = speak(["Thanks for the tea.", "I can fix it."], {
       startMs: 0,
       pauseMs: 100,
     });
@@ -449,7 +449,7 @@ describe("문장 구간 맞춤", () => {
     expect(swapped.sentences[1].status).toBe("unaligned");
   });
   it("반쯤만 알아들은 문장은 «다시 볼 것»이다", () => {
-    const words = speak([plain[0], plain[1], "Can I joy new", plain[3]]);
+    const words = speak([plain[0], plain[1], "May I cold new", plain[3]]);
     const result = alignScriptToWords(script, words);
     expect(result.sentences[2]).toMatchObject({
       status: "review",
