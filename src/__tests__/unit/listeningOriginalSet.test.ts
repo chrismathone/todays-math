@@ -1,0 +1,377 @@
+// @vitest-environment node
+/**
+ * 원본 연습 세트(D-166) 다리 — 맞춤 결과(`align-round.mts` 의 questions.json) · 정답 · 문제지 보기 · 번역을
+ * 계약(`listeningPracticeSetSchema`) 세트로 옮기고, 사람이 볼 것을 목록으로 낸다.
+ * 🔴 글은 모두 지어낸 것이다 — 원본 대본 · 발문 · 번역을 시험에 넣지 않는다.
+ */
+import { describe, expect, it } from "vitest";
+import { listeningPracticeSetSchema } from "@/contracts/listeningPractice.contract";
+import { LISTENING_SOURCE_APPROVAL_D166 } from "@/contracts/englishListeningSource.contract";
+import {
+  buildOriginalPracticeSet,
+  classifyNationalListeningType,
+  originalPracticeUuid,
+  type OriginalRoundInput,
+} from "@/lib/english/listening/originalSet";
+
+const line = (
+  index: number,
+  speaker: string,
+  en: string,
+  startMs: number,
+  endMs: number,
+  status: "aligned" | "review" | "unaligned" = "aligned",
+) => ({
+  index,
+  speaker,
+  en,
+  startMs,
+  endMs,
+  status,
+  usableSpan: endMs - startMs >= 200,
+  matchedTokens: 3,
+  totalTokens: 3,
+});
+const textChoices = (...texts: string[]) =>
+  texts.map((text) => ({ kind: "text" as const, text }));
+const image = (key: string) => ({ key, width: 120, height: 90 });
+
+function round(
+  overrides: Partial<OriginalRoundInput> = {},
+): OriginalRoundInput {
+  return {
+    grade: "middle2",
+    year: 2026,
+    round: 2,
+    audioSha256: "a".repeat(64),
+    durationMs: 600_000,
+    questions: [
+      {
+        number: 1,
+        promptKo: "짧은 대화 뒤 두 사람이 구입할 물건을 고르시오.",
+        shared: null,
+        sentences: [
+          line(0, "W", "Which color do you want?", 10_000, 11_500),
+          line(1, "M", "The green one, please.", 12_000, 13_400),
+        ],
+      },
+      {
+        number: 2,
+        promptKo: "들은 뒤 모레 하늘 그림을 고르시오.",
+        shared: null,
+        sentences: [
+          line(0, "M", "Number One.", 40_000, 40_900),
+          line(
+            1,
+            "M",
+            "Clouds will roll in after lunch.",
+            41_000,
+            43_000,
+            "review",
+          ),
+          line(2, "M", "Bring a light coat.", 43_200, 44_300, "unaligned"),
+        ],
+      },
+      {
+        number: 19,
+        promptKo: "이어서 두 물음에 답하시오.",
+        shared: { from: 19, to: 20 },
+        sentences: [
+          line(0, "W", "Welcome to the river walk.", 500_000, 502_000),
+          line(1, "W", "Stay on the path.", 502_100, 502_200),
+        ],
+      },
+      {
+        number: 20,
+        promptKo: "이어서 두 물음에 답하시오. 방송을 모두 마치겠습니다.",
+        shared: { from: 19, to: 20 },
+        sentences: [
+          line(0, "W", "Welcome to the river walk.", 500_000, 502_000),
+          line(1, "W", "Stay on the path.", 502_100, 502_200),
+        ],
+      },
+    ],
+    answers: { 1: 2, 2: 5, 19: 1, 20: 3 },
+    paper: {
+      1: {
+        choices: textChoices("빨강", "초록", "노랑", "파랑", "보라"),
+        notes: [],
+      },
+      2: {
+        choices: [1, 2, 3, 4, 5].map((k) => ({
+          kind: "image" as const,
+          image: image(`2026-2/middle2/q02-c${k}.png`),
+        })),
+        pictureChoices: true,
+        notes: [],
+      },
+      19: { choices: textChoices("강", "산", "들", "바다", "숲"), notes: [] },
+      20: { choices: textChoices("가", "나", "다", "라", "마"), notes: [] },
+    },
+    translations: {
+      "1:0": "어느 색을 원하니?",
+      "1:1": "초록색으로 줄래.",
+      "2:0": "1번.",
+      "2:1": "점심 뒤에 구름이 몰려옵니다.",
+      "2:2": "얇은 겉옷을 챙기세요.",
+      "19:0": "강변 산책길에 오신 것을 환영합니다.",
+      "19:1": "길을 벗어나지 마세요.",
+    },
+    ...overrides,
+  };
+}
+
+describe("원본 연습 세트 다리", () => {
+  it("계약을 지나는 원본 세트를 만든다 — 원본 · D-166 승인 · 학년 · 연도 · 회 · 정답 · 번역", () => {
+    const result = buildOriginalPracticeSet(round());
+    expect(result.issues).toEqual([]);
+    expect(result.parsed).toBe(true);
+    const set = listeningPracticeSetSchema.parse(result.set);
+    expect(set).toMatchObject({
+      grade: "middle2",
+      year: 2026,
+      round: 2,
+      kind: "original",
+      approval: LISTENING_SOURCE_APPROVAL_D166,
+    });
+    expect(set.items.map((i) => [i.number, i.answer, i.type])).toEqual([
+      [1, 2, "detail"],
+      [2, 5, "visual"],
+      [19, 1, "unknown"],
+      [20, 3, "unknown"],
+    ]);
+    expect(set.items[0]).toMatchObject({
+      stemKo: "짧은 대화 뒤 두 사람이 구입할 물건을 고르시오.",
+      audio: { startMs: 10_000, endMs: 13_400 },
+      sentences: [
+        {
+          index: 0,
+          speaker: "W",
+          ko: "어느 색을 원하니?",
+          startMs: 10_000,
+          endMs: 11_500,
+        },
+        {
+          index: 1,
+          speaker: "M",
+          ko: "초록색으로 줄래.",
+          startMs: 12_000,
+          endMs: 13_400,
+        },
+      ],
+    });
+  });
+
+  it("ID 는 회차 · 문항으로 정해지고(다시 만들어도 같다) 음원 ID 는 음원 지문으로 정해진다", () => {
+    const a = listeningPracticeSetSchema.parse(
+      buildOriginalPracticeSet(round()).set,
+    );
+    const b = listeningPracticeSetSchema.parse(
+      buildOriginalPracticeSet(round()).set,
+    );
+    expect(a.setId).toBe(b.setId);
+    expect(a.items.map((i) => i.itemId)).toEqual(b.items.map((i) => i.itemId));
+    expect(new Set(a.items.map((i) => i.itemId)).size).toBe(4);
+    expect(a.items[0].audio.assetId).toBe(
+      originalPracticeUuid(`audio:${"a".repeat(64)}`),
+    );
+    const other = listeningPracticeSetSchema.parse(
+      buildOriginalPracticeSet(round({ round: 1 })).set,
+    );
+    expect(other.setId).not.toBe(a.setId);
+  });
+
+  it("묶음 지문은 두 문항이 같은 문장 · 앞 문항 번호의 번역을 쓴다", () => {
+    const set = listeningPracticeSetSchema.parse(
+      buildOriginalPracticeSet(round()).set,
+    );
+    const [nineteen, twenty] = set.items.slice(2);
+    expect(twenty.sentences.map((s) => s.ko)).toEqual(
+      nineteen.sentences.map((s) => s.ko),
+    );
+    expect(twenty.audio).toEqual(nineteen.audio);
+  });
+
+  it("자동으로 고치는 것: 번호 안내 화자를 N 으로 · 짧은 구간을 이웃과 안 겹치게 200ms 로 넓힌다", () => {
+    const result = buildOriginalPracticeSet(round());
+    const set = listeningPracticeSetSchema.parse(result.set);
+    expect(set.items[1].sentences[0].speaker).toBe("N");
+    // 19번 문장 1 은 100ms — 뒤가 비어 있어 끝을 늘린다.
+    expect(set.items[2].sentences[1]).toMatchObject({
+      startMs: 502_100,
+      endMs: 502_300,
+    });
+    expect(result.fixes).toEqual([
+      { number: 2, index: 0, fix: "narrator_label" },
+      { number: 19, index: 1, fix: "widened_span" },
+      { number: 20, index: 1, fix: "widened_span" },
+      { number: 20, fix: "trimmed_prompt" },
+    ]);
+  });
+
+  it("발문은 마지막 «시오.» 까지만 — 뒤에 붙은 맺음 안내를 잘라 낸다", () => {
+    const set = listeningPracticeSetSchema.parse(
+      buildOriginalPracticeSet(round()).set,
+    );
+    expect(set.items[3].stemKo).toBe("이어서 두 물음에 답하시오.");
+  });
+
+  it("넓힐 자리가 없는 짧은 구간 · review · unaligned 문장은 사람 확인 목록에 낸다(세트에는 둔다)", () => {
+    const base = round();
+    base.questions[0].sentences[1] = line(
+      1,
+      "M",
+      "The green one, please.",
+      11_500,
+      11_600,
+    );
+    base.questions[0].sentences.push(line(2, "W", "Got it.", 11_650, 12_000));
+    base.translations["1:2"] = "알았어.";
+    const result = buildOriginalPracticeSet(base);
+    expect(result.parsed).toBe(true);
+    expect(result.review).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ number: 1, index: 1, reason: "short_span" }),
+        expect.objectContaining({
+          number: 2,
+          index: 1,
+          reason: "sentence_review",
+        }),
+        expect.objectContaining({
+          number: 2,
+          index: 2,
+          reason: "sentence_unaligned",
+        }),
+      ]),
+    );
+    expect(result.review.filter((r) => r.reason === "short_span")).toHaveLength(
+      1,
+    );
+  });
+
+  it("문항 안에서 앞 문장과 6초 넘게 떨어진 문장은 사람 확인 목록에 낸다(옮기지 않는다)", () => {
+    const base = round();
+    base.questions[0].sentences[1] = line(
+      1,
+      "M",
+      "The green one, please.",
+      18_000,
+      19_400,
+    );
+    const result = buildOriginalPracticeSet(base);
+    expect(result.parsed).toBe(true);
+    expect(result.review.filter((r) => r.number <= 2)).toEqual([
+      expect.objectContaining({
+        number: 1,
+        index: 1,
+        reason: "long_gap",
+        gapMs: 6_500,
+      }),
+      expect.objectContaining({
+        number: 2,
+        index: 1,
+        reason: "sentence_review",
+      }),
+      expect.objectContaining({
+        number: 2,
+        index: 2,
+        reason: "sentence_unaligned",
+      }),
+    ]);
+    const set = listeningPracticeSetSchema.parse(result.set);
+    expect(set.items[0].sentences[1]).toMatchObject({
+      startMs: 18_000,
+      endMs: 19_400,
+    });
+    // 6초 딱이면 내지 않는다.
+    base.questions[0].sentences[1] = line(
+      1,
+      "M",
+      "The green one, please.",
+      17_500,
+      19_400,
+    );
+    expect(
+      buildOriginalPracticeSet(base).review.filter(
+        (r) => r.reason === "long_gap",
+      ),
+    ).toEqual([]);
+  });
+
+  it("빠진 번역 · 정답은 세트가 계약을 못 지나고 목록에 낸다 · 정답 표끼리 다르면 목록에 낸다", () => {
+    const missing = round();
+    delete missing.translations["1:1"];
+    delete missing.answers[2];
+    const result = buildOriginalPracticeSet(missing);
+    expect(result.parsed).toBe(false);
+    expect(result.issues.length).toBeGreaterThan(0);
+    expect(result.review).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          number: 1,
+          index: 1,
+          reason: "missing_translation",
+        }),
+        expect.objectContaining({ number: 2, reason: "missing_answer" }),
+      ]),
+    );
+    const mismatch = buildOriginalPracticeSet(round({ answerKey: { 1: 3 } }));
+    expect(mismatch.review).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ number: 1, reason: "answer_mismatch" }),
+      ]),
+    );
+  });
+
+  it("문제지에서 못 읽은 보기는 번호 보기로 두고, 문제지가 낸 까닭을 목록에 옮긴다", () => {
+    const base = round();
+    base.paper[1] = {
+      choices: textChoices("①", "②", "③", "④", "⑤"),
+      notes: ["choices_unreadable"],
+    };
+    delete base.paper[2];
+    const result = buildOriginalPracticeSet(base);
+    expect(result.parsed).toBe(true);
+    const set = listeningPracticeSetSchema.parse(result.set);
+    expect(set.items[1].choices).toEqual(textChoices("①", "②", "③", "④", "⑤"));
+    expect(result.review).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ number: 1, reason: "choices_unreadable" }),
+        expect.objectContaining({ number: 2, reason: "missing_paper" }),
+      ]),
+    );
+  });
+});
+
+describe("문항 유형 가리기", () => {
+  it.each([
+    ["끝 대사를 들은 뒤 남자의 응답으로 맞는 것", "reply"],
+    ["상황을 들은 뒤 민수가 할 말로 맞는 것", "reply"],
+    ["짝지은 다섯 대화 가운데 어색한 것", "reply"],
+    ["남자 대사에 담긴 의도로 맞는 것", "inference"],
+    ["안내 방송의 목적으로 맞는 것", "purpose"],
+    ["강연이 다룬 주제로 맞는 것", "gist"],
+    ["남자가 밝힌 의견으로 맞는 것", "opinion"],
+    ["두 화자의 관계로 맞는 것", "relationship"],
+    ["대화가 오가는 장소로 맞는 곳", "location"],
+    ["여자가 느낀 심정으로 맞는 것", "emotion"],
+    ["여자가 낼 금액으로 맞는 것", "number"],
+    ["두 사람이 만날 시각으로 맞는 것", "number"],
+    ["여자가 남자에게 부탁한 것", "detail"],
+    ["축제 안내에서 언급되지 않은 것", "detail"],
+    ["표를 보면서 들은 뒤 고를 의자", "visual"],
+    ["그림의 상황에 맞는 짧은 대화", "visual"],
+  ])("%s → %s", (prompt, type) => {
+    expect(classifyNationalListeningType(prompt, {})).toBe(type);
+  });
+  it("그림 보기면 발문과 상관없이 visual · 어디에도 안 맞으면 unknown", () => {
+    expect(
+      classifyNationalListeningType("들은 뒤 모레 하늘 그림을 고르시오.", {
+        pictureChoices: true,
+      }),
+    ).toBe("visual");
+    expect(
+      classifyNationalListeningType("이어서 두 물음에 답하시오.", {}),
+    ).toBe("unknown");
+  });
+});
