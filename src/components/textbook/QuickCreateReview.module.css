@@ -258,6 +258,12 @@
   font-size: 14px;
   line-height: 1.6;
 }
+.castBody {
+  padding: 12px 20px 20px;
+}
+.castBody > p {
+  margin: 0;
+}
 .castGroup {
   margin: 12px 0 0;
   padding: 12px 0 0;

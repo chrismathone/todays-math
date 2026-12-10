@@ -1537,8 +1537,10 @@ describe("TextbookStudioView", () => {
     expect(screen.queryByRole("button", { name: /위로|아래로/ })).toBeNull();
     expect(screen.queryByRole("button", { name: "이 구획 빼기" })).toBeNull();
     // 개념 원고 창은 발행본에서도 열린다 — 고치는 칸은 잠기고, 정의 불러오기는 눌린다
-    await openTextbookTool("개념 원고");
+    const conceptTool = await openTextbookTool("개념 원고");
     expect(screen.getByRole("button", { name: "정의 불러오기" })).toBeEnabled();
+    // 창은 모달이다 — 실제 화면처럼 닫은 뒤에 다른 단추를 누른다(창 안에서 본 알림은 닫을 때 걷힌다 · 2차 검토 N1)
+    fireEvent.click(within(conceptTool).getByRole("button", { name: "닫기" }));
     // «더 보기» — 내보내기 · 다시 출제는 열리고, 설정 저장 · 사전 점검은 잠긴다
     fireEvent.click(screen.getByRole("button", { name: /^더 보기/ }));
     const menu = screen.getByRole("group", { name: "더 보기" });

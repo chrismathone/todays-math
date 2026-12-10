@@ -68,6 +68,7 @@ import {
 } from "@/components/textbook/bookPreview";
 import { SectionMeasure } from "@/components/textbook/measuredPreview";
 import { PickerDialog } from "@/components/picker-dialog/PickerDialog";
+import Icon from "@/components/unified/WorkspaceIcon";
 import { SolutionsPreview } from "@/components/textbook/SolutionsPreview";
 import { buildSectionPreview } from "@/components/textbook/previewModel";
 import { simpleSectionLabels } from "@/components/textbook/simpleNavigation";
@@ -270,6 +271,8 @@ export function TextbookStudioView({
   } | null>(null);
   const [showServer, setShowServer] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
+  /** 창이 열려 있는 동안 그 창 머리 아래에 찍힌 알림 — 창이 닫힐 때 걷는다(2차 검토 N1) */
+  const [noticeInDialog, setNoticeInDialog] = useState<Notice | null>(null);
   /** 지금 구획 지면의 쪽 수 — 판 머리 «이 구획만 · N쪽». 잰 지면(열쇠)이 지금 것일 때만 쓴다 */
   const [sectionPages, setSectionPages] = useState<{
     key: string;
@@ -2213,7 +2216,7 @@ export function TextbookStudioView({
   const flowHead = (creating && !edition) || flowEdit;
   /**
    * 창이 열려 있으면 알림은 그 창 머리 아래에 찍히고 화면 머리에서는 숨는다 — 창 밖은 흐린 바탕 뒤라 보이지 않는다
-   * (검토 2026-12-10 F1). 창을 열 때 앞일의 알림은 걷으므로, 창 안의 알림은 그 창에서 생긴 것뿐이다.
+   * (검토 2026-12-10 F1). 창을 열 때 앞일의 알림은 걷으므로, 창 안의 알림은 그 창에서 생긴 것뿐이고, 닫을 때 걷는다(N1).
    */
   const dialogOpen =
     pickerOpen ||
@@ -2222,6 +2225,15 @@ export function TextbookStudioView({
     sheet !== null ||
     renameDraft !== null ||
     toolDialogs > 0;
+  // 창 안에서 이미 본 알림은 창을 닫을 때 화면 머리에 다시 세우지 않는다 — 다시 세우면 «새 알림»으로 읽혀 알림 줄로
+  // 스크롤하고, 도구 줄에서 일하던 화면이 위로 튄다(2차 검토 N1 — 570 → 139). 렌더 중에 걷어 그 알림이 머리에 한 번도
+  // 그려지지 않게 한다. 창이 닫히며 새로 생긴 알림(«설정을 저장했습니다.»)은 다른 값이라 그대로 선다.
+  if (dialogOpen && notice !== null && notice !== noticeInDialog)
+    setNoticeInDialog(notice);
+  if (!dialogOpen && noticeInDialog !== null) {
+    setNoticeInDialog(null);
+    if (notice === noticeInDialog) setNotice(null);
+  }
   const headNotice = dialogOpen ? null : notice;
   const noticeContext = useMemo(
     () => ({
@@ -2758,6 +2770,10 @@ export function TextbookStudioView({
                 }
               >
                 <div className={styles.pickerSearchRow}>
+                  {/* 돋보기는 제품의 공용 아이콘(문제은행 · 영어 문제 찾기와 같은 것 — 2차 검토 S5) */}
+                  <span className={styles.pickerSearchIcon} aria-hidden="true">
+                    <Icon name="search" size={18} />
+                  </span>
                   <input
                     type="search"
                     className={styles.pickerSearch}
@@ -2918,7 +2934,7 @@ export function TextbookStudioView({
                 <>
                   {configAsk ? (
                     <div
-                      className={styles.note}
+                      className={`${styles.note} ${styles.askRow}`}
                       role="group"
                       aria-label="저장하지 않은 설정"
                     >

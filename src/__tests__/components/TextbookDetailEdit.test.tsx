@@ -1138,12 +1138,71 @@ describe("다른 에이전트 검토 반영(2026-12-10 — F1 ~ F8 · 작은 것
     expect(
       within(dialog).getByRole("textbox", { name: "개념 키" }),
     ).toBeVisible();
-    // 창을 닫으면 그 결과는 화면 머리에 남는다
+    // 창 안에서 이미 본 알림은 창을 닫을 때 화면 머리에 다시 세우지 않는다(2차 검토 N1)
     fireEvent.click(within(dialog).getByRole("button", { name: "닫기" }));
     await waitFor(() =>
       expect(screen.queryByRole("dialog", { name: "개념 원고" })).toBeNull(),
     );
-    expect(screen.getByText("개념 키와 제목이 필요합니다.")).toBeVisible();
+    expect(screen.queryByText("개념 키와 제목이 필요합니다.")).toBeNull();
+  });
+
+  it("N1 — 창 안 알림 → 닫기: 화면 머리에 다시 서지 않고 스크롤하지 않는다", async () => {
+    const scrolled: Element[] = [];
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (this: Element) {
+      scrolled.push(this);
+    };
+    try {
+      await openDraft(api());
+      // 도구 창(원고 열 맨 아래) — 창 안에서 알림이 난다
+      fireEvent.click(
+        await screen.findByRole("button", { name: "개념 원고 열기" }),
+      );
+      const tool = await screen.findByRole("dialog", { name: "개념 원고" });
+      fireEvent.change(
+        within(tool).getByRole("textbox", { name: "개념 제목" }),
+        { target: { value: "" } },
+      );
+      fireEvent.click(
+        within(tool).getByRole("button", { name: "개념 원고 만들기" }),
+      );
+      expect(await within(tool).findByRole("status")).toHaveTextContent(
+        "개념 키와 제목이 필요합니다.",
+      );
+      scrolled.length = 0;
+      fireEvent.click(within(tool).getByRole("button", { name: "닫기" }));
+      await waitFor(() =>
+        expect(screen.queryByRole("dialog", { name: "개념 원고" })).toBeNull(),
+      );
+      expect(screen.queryByText("개념 키와 제목이 필요합니다.")).toBeNull();
+      expect(scrolled).toEqual([]);
+
+      // 화면이 연 창(교재 설정)도 같다 — 막힘 알림을 본 뒤 버리고 닫으면 머리는 비어 있다
+      const config = await openMoreSheet("교재 설정");
+      fireEvent.change(
+        within(config).getByRole("textbox", { name: "권 코드" }),
+        { target: { value: "" } },
+      );
+      fireEvent.click(within(config).getByRole("button", { name: "저장" }));
+      expect(await within(config).findByRole("status")).toHaveTextContent(
+        "제목과 권 코드가 필요합니다.",
+      );
+      scrolled.length = 0;
+      fireEvent.click(within(config).getByRole("button", { name: "취소" }));
+      fireEvent.click(
+        within(
+          within(config).getByRole("group", { name: "저장하지 않은 설정" }),
+        ).getByRole("button", { name: "버리고 닫기" }),
+      );
+      await waitFor(() =>
+        expect(screen.queryByRole("dialog", { name: "교재 설정" })).toBeNull(),
+      );
+      expect(screen.queryByText("제목과 권 코드가 필요합니다.")).toBeNull();
+      expect(scrolled).toEqual([]);
+      // 창이 없을 때 새로 난 알림의 스크롤은 위 «F1 — 창이 없을 때 …» 시험이 지킨다
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
   });
 
   it("F1 — 창이 없을 때 알림이 바뀌면 그 줄로 스크롤한다(아래 바의 «PDF 만들기» → 위의 막힘 알림)", async () => {

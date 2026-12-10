@@ -255,6 +255,17 @@
   background: var(--learn-warning-bg);
   color: var(--learn-warning);
 }
+/* 묻는 줄 — 글 + 단추 둘. 단추 사이는 창 머리 단추와 같은 8px(2차 검토) */
+.askRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.askRow p {
+  flex: 1 1 auto;
+  margin: 0;
+}
 .ok {
   margin: 0;
   padding: 10px 12px;
@@ -767,12 +778,25 @@
 }
 /* 찾기 칸은 창 몸통 가장자리에서 띄운다 — 아래 목록만 끝까지 닿는다 */
 .pickerSearchRow {
+  position: relative;
   padding: 12px 20px 10px;
 }
-.pickerSearch {
+/* 돋보기는 칸 왼쪽 안 — 칸(위 12 · 높이 44)의 가운데에 */
+.pickerSearchIcon {
+  position: absolute;
+  top: 12px;
+  left: 32px;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  color: var(--learn-muted);
+  pointer-events: none;
+}
+/* 만들기 판(.creator)의 글 칸 규칙(0,1,1)보다 앞서게 둘을 겹쳐 쓴다 — 돋보기 자리만큼 왼쪽을 띄운다 */
+.pickerSearchRow .pickerSearch {
   width: 100%;
   min-height: 44px;
-  padding: 8px 12px;
+  padding: 8px 12px 8px 40px;
   border: 1px solid var(--learn-control);
   border-radius: 8px;
   background: var(--learn-surface);
@@ -781,9 +805,10 @@
   display: flex;
   flex-direction: column;
 }
+/* 줄의 왼쪽은 찾기 칸의 왼쪽(창 가장자리에서 20)에 맞춘다 — 12 였을 때 8px 바깥에서 시작했다(2차 검토 S5) */
 .pickerChapter {
   margin: 0;
-  padding: 8px 12px;
+  padding: 8px 20px;
   background: var(--learn-bg);
   color: var(--learn-muted);
   font-size: 12px;
@@ -794,7 +819,7 @@
   align-items: center;
   gap: 12px;
   min-height: 48px;
-  padding: 0 12px;
+  padding: 0 20px;
   border-top: 1px solid var(--learn-track);
 }
 .pickerOption:has(input:checked) {
