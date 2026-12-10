@@ -6,11 +6,13 @@
  *   POST runs · GET runs/{id} · POST runs/{id}/events
  *   POST exams(숙제 몫에 든 문항이 있는 회차는 409 HOMEWORK_FIRST) · GET exams/{id}(저장하지 않는다) · POST exams/{id}/events
  *   POST runs/{id}/signals · POST exams/{id}/signals(학습 신호 꾸러미 — `deps.signals` 가 받는다)
- * 교사 `/api/english/listening/practice/…`
+ * 교사 `/api/english/listening/practice/…` — 경로 표 `PRACTICE_TEACHER_ROUTES` 하나로 나눈다(아래)
  *   GET homeworks · POST homeworks · GET homeworks/{id} · POST homeworks/{id}/cancel
  *   GET homeworks/{id}/plan?date= · GET homeworks/{id}/check[?month=](없으면 이번 달)
  *   GET students/{id}/report[?from=&to=&homeworkId=](학생 리포트 A4 — 기간은 둘 다 또는 둘 다 빼기 · 빼면 지난달)
  *   GET students/{id}/sets/{setId}/report
+ *   GET students/{id}/signals[?from=&to=] · GET students/{id}/sets/{setId}/signals · GET classes/{id}/signals[?from=&to=]
+ *   (학습 신호 지표 — `deps.signals` 가 읽는다)
  * 서비스 스위치 `ENGLISH_LISTENING_ENABLED=false` 면 전부 404. 쓰기는 같은 사이트 요청만.
  */
 import { z, ZodError } from "zod";
@@ -34,22 +36,28 @@ export type PracticeActor =
   | { kind: "teacher"; userId: string }
   | { kind: "student"; session: StudentSession };
 
+/** 학습 신호(listen-signals)의 경로 하나 — 학생 받기 · 교사 읽기 셋(`./signals/http.ts` 의 `SignalRoute` 와 같은 꼴) */
+export type PracticeSignalRoute =
+  | { kind: "receive"; target: "run" | "exam"; id: string }
+  | { kind: "student"; studentId: string }
+  | { kind: "class"; classId: string }
+  | { kind: "round"; studentId: string; setId: string };
 /**
- * 학습 신호 꾸러미 받기(listen-signals — `./signals/http.ts`). 라우터는 표의 줄로 나누기만 하고 본문(상한 60 KiB)은 받는 쪽이 읽는다.
+ * 학습 신호 손잡이(`./signals/http.ts` `signalHandler`). 라우터는 표의 줄로 나누기만 하고, 본문(상한 60 KiB) · 쿼리 · 권한은
+ * 신호 쪽이 본다.
  */
-export type PracticeSignalReceiver = (
+export type PracticeSignalHandler = (
   request: Request,
-  target: "run" | "exam",
-  id: string,
-  session: StudentSession,
+  route: PracticeSignalRoute,
+  actor: PracticeActor,
 ) => Promise<Response>;
 
 export interface PracticeHttpDeps {
   service: PracticeService;
   enabled: () => boolean;
   sameOrigin: (request: Request) => boolean;
-  /** 없으면 신호 받기는 503 */
-  signals?: PracticeSignalReceiver;
+  /** 없으면 신호 경로는 503 */
+  signals?: PracticeSignalHandler;
 }
 
 const MAX_BODY_BYTES = 256 * 1024;
@@ -107,36 +115,43 @@ const id = (value: string | undefined) => {
   return parsed.data;
 };
 
-interface StudentRouteContext {
+interface RouteContext {
   service: PracticeService;
-  session: StudentSession;
   request: Request;
   url: URL;
   /** 경로의 `{id}` 자리 값(차례대로 · uuid 로 거른 것) */
   ids: string[];
-  signals?: PracticeSignalReceiver;
+  signals?: PracticeSignalHandler;
 }
-const receiveSignals = (c: StudentRouteContext, target: "run" | "exam") => {
+/** 신호 경로 표의 줄을 신호 쪽에 넘긴다 — 손잡이가 없으면 503 */
+const toSignals = (
+  c: RouteContext,
+  route: PracticeSignalRoute,
+  actor: PracticeActor,
+) => {
   if (!c.signals)
     throw new PracticeError(
       503,
       "UNAVAILABLE",
-      "학습 기록을 받을 수 없습니다.",
+      "학습 기록을 읽거나 받을 수 없습니다.",
     );
-  return c.signals(c.request, target, c.ids[0]!, c.session);
+  return c.signals(c.request, route, actor);
 };
-export interface PracticeStudentRoute {
+/** 경로 표의 한 줄 — `Who` 는 부르는 사람(학생 `{ session }` · 교사 `{ userId }`) */
+export interface PracticeRoute<Who> {
   method: "GET" | "POST";
   /** `…/practice/` 뒤의 경로 — `{id}` 는 uuid 자리(아니면 404) */
   path: string;
-  run: (c: StudentRouteContext) => Promise<Response>;
+  run: (c: RouteContext & Who) => Promise<Response>;
 }
 /**
  * 학생 경로 표 — **라우터는 이 표 하나로 나눈다**(표에 없으면 404). 관문(`studentRouteAccess.ts` 허용 목록)과는 시험이
  * 짝짓는다: `listeningPracticeRouteAccess.test.ts` 가 학생 라우트 파일을 파일 시스템에서 세어 이 표를 펴고 관문에 하나하나
  * 묻는다 — 표에 줄을 더하거나 이름을 바꾸고 관문을 잊으면 운다(검토 3차 F9 · 교훈 2026-10-20 «학생의 알겠어요가 운영에서 403»).
  */
-export const PRACTICE_STUDENT_ROUTES: readonly PracticeStudentRoute[] = [
+export const PRACTICE_STUDENT_ROUTES: readonly PracticeRoute<{
+  session: StudentSession;
+}>[] = [
   {
     method: "GET",
     path: "sets",
@@ -203,7 +218,12 @@ export const PRACTICE_STUDENT_ROUTES: readonly PracticeStudentRoute[] = [
     // 학습 신호 꾸러미(listen-signals) — 판 주인만 · 끝난 판도 5분 · 같은 꾸러미는 한 번
     method: "POST",
     path: "runs/{id}/signals",
-    run: (c) => receiveSignals(c, "run"),
+    run: (c) =>
+      toSignals(
+        c,
+        { kind: "receive", target: "run", id: c.ids[0]! },
+        { kind: "student", session: c.session },
+      ),
   },
   {
     method: "POST",
@@ -237,13 +257,143 @@ export const PRACTICE_STUDENT_ROUTES: readonly PracticeStudentRoute[] = [
   {
     method: "POST",
     path: "exams/{id}/signals",
-    run: (c) => receiveSignals(c, "exam"),
+    run: (c) =>
+      toSignals(
+        c,
+        { kind: "receive", target: "exam", id: c.ids[0]! },
+        { kind: "student", session: c.session },
+      ),
+  },
+];
+
+/**
+ * 교사 경로 표 — **라우터는 이 표 하나로 나눈다**(표에 없으면 404). 관문은 `accountRouteAccess.ts` 의
+ * `LISTENING_PRACTICE_TEACHER_RULES`(영어듣기 메뉴) — 둘은 `listeningPracticeRouteAccess.test.ts` 가 짝짓는다(교사 라우트 파일을
+ * 파일 시스템에서 세어 이 표를 펴고 관문에 묻고, 관문의 줄이 이 표에 다 있는지 본다). 학생 표와 같은 꼴이다.
+ */
+export const PRACTICE_TEACHER_ROUTES: readonly PracticeRoute<{
+  userId: string;
+}>[] = [
+  {
+    method: "GET",
+    path: "homeworks",
+    run: async (c) => ok(await c.service.listHomeworks(c.userId)),
+  },
+  {
+    method: "POST",
+    path: "homeworks",
+    run: async (c) =>
+      ok(
+        await c.service.createHomework(
+          c.userId,
+          practiceHomeworkCreateSchema.parse(await body(c.request)),
+        ),
+        201,
+      ),
+  },
+  {
+    method: "GET",
+    path: "homeworks/{id}",
+    run: async (c) => ok(await c.service.getHomework(c.userId, c.ids[0]!)),
+  },
+  {
+    method: "POST",
+    path: "homeworks/{id}/cancel",
+    run: async (c) =>
+      ok(
+        await c.service.cancelHomework(
+          c.userId,
+          c.ids[0]!,
+          practiceRevisionSchema.parse(await body(c.request)).revision,
+        ),
+      ),
+  },
+  {
+    method: "GET",
+    path: "homeworks/{id}/plan",
+    run: async (c) =>
+      ok(
+        await c.service.homeworkPlan(
+          c.userId,
+          c.ids[0]!,
+          practiceDateSchema.parse(c.url.searchParams.get("date")),
+        ),
+      ),
+  },
+  {
+    method: "GET",
+    path: "homeworks/{id}/check",
+    run: async (c) => {
+      const month = c.url.searchParams.get("month");
+      return ok(
+        await c.service.homeworkCheck(
+          c.userId,
+          c.ids[0]!,
+          month === null ? undefined : practiceMonthSchema.parse(month),
+        ),
+      );
+    },
+  },
+  {
+    method: "GET",
+    path: "students/{id}/report",
+    run: async (c) =>
+      ok(
+        await c.service.studentReport(
+          c.userId,
+          c.ids[0]!,
+          practiceStudentReportQuerySchema.parse(
+            Object.fromEntries(c.url.searchParams),
+          ),
+        ),
+      ),
+  },
+  {
+    method: "GET",
+    path: "students/{id}/sets/{id}/report",
+    run: async (c) =>
+      ok(await c.service.studentRoundReport(c.userId, c.ids[0]!, c.ids[1]!)),
+  },
+  // 학습 신호 지표(listen-signals) — 학생 기간[?from=&to=] · 학생 한 회차 · 반[?from=&to=]. 읽기만
+  {
+    method: "GET",
+    path: "students/{id}/signals",
+    run: (c) =>
+      toSignals(
+        c,
+        { kind: "student", studentId: c.ids[0]! },
+        { kind: "teacher", userId: c.userId },
+      ),
+  },
+  {
+    method: "GET",
+    path: "students/{id}/sets/{id}/signals",
+    run: (c) =>
+      toSignals(
+        c,
+        { kind: "round", studentId: c.ids[0]!, setId: c.ids[1]! },
+        { kind: "teacher", userId: c.userId },
+      ),
+  },
+  {
+    method: "GET",
+    path: "classes/{id}/signals",
+    run: (c) =>
+      toSignals(
+        c,
+        { kind: "class", classId: c.ids[0]! },
+        { kind: "teacher", userId: c.userId },
+      ),
   },
 ];
 
 /** 표에서 방법 · 경로가 맞는 줄 — `{id}` 자리는 uuid 로 거른다(아니면 404 를 던진다) */
-function studentRoute(method: string, path: readonly string[]) {
-  for (const route of PRACTICE_STUDENT_ROUTES) {
+function matchRoute<R extends { method: string; path: string }>(
+  routes: readonly R[],
+  method: string,
+  path: readonly string[],
+) {
+  for (const route of routes) {
     if (route.method !== method) continue;
     const parts = route.path.split("/");
     if (
@@ -271,85 +421,29 @@ export async function handlePracticeHttp(
     return fail(403, "FORBIDDEN", "같은 사이트에서 요청해 주세요.");
   const { service } = deps;
   const url = new URL(request.url);
-  const [a, b, c, d, e, ...rest] = path;
   try {
     if (actor.kind === "student") {
-      const found = studentRoute(method, path);
+      const found = matchRoute(PRACTICE_STUDENT_ROUTES, method, path);
       if (!found) return notFound();
       return await found.route.run({
         service,
-        session: actor.session,
         request,
         url,
         ids: found.ids,
+        session: actor.session,
         signals: deps.signals,
       });
     }
-    const u = actor.userId;
-    if (a === "homeworks" && d === undefined) {
-      if (method === "GET" && b === undefined)
-        return ok(await service.listHomeworks(u));
-      if (method === "POST" && b === undefined)
-        return ok(
-          await service.createHomework(
-            u,
-            practiceHomeworkCreateSchema.parse(await body(request)),
-          ),
-          201,
-        );
-      if (method === "GET" && b && c === undefined)
-        return ok(await service.getHomework(u, id(b)));
-      if (method === "POST" && b && c === "cancel")
-        return ok(
-          await service.cancelHomework(
-            u,
-            id(b),
-            practiceRevisionSchema.parse(await body(request)).revision,
-          ),
-        );
-      if (method === "GET" && b && c === "plan")
-        return ok(
-          await service.homeworkPlan(
-            u,
-            id(b),
-            practiceDateSchema.parse(url.searchParams.get("date")),
-          ),
-        );
-      if (method === "GET" && b && c === "check") {
-        const month = url.searchParams.get("month");
-        return ok(
-          await service.homeworkCheck(
-            u,
-            id(b),
-            month === null ? undefined : practiceMonthSchema.parse(month),
-          ),
-        );
-      }
-    }
-    if (
-      method === "GET" &&
-      a === "students" &&
-      c === "report" &&
-      d === undefined
-    )
-      return ok(
-        await service.studentReport(
-          u,
-          id(b),
-          practiceStudentReportQuerySchema.parse(
-            Object.fromEntries(url.searchParams),
-          ),
-        ),
-      );
-    if (
-      method === "GET" &&
-      a === "students" &&
-      c === "sets" &&
-      e === "report" &&
-      !rest.length
-    )
-      return ok(await service.studentRoundReport(u, id(b), id(d)));
-    return notFound();
+    const found = matchRoute(PRACTICE_TEACHER_ROUTES, method, path);
+    if (!found) return notFound();
+    return await found.route.run({
+      service,
+      request,
+      url,
+      ids: found.ids,
+      userId: actor.userId,
+      signals: deps.signals,
+    });
   } catch (error) {
     if (error instanceof ZodError)
       return Response.json(
