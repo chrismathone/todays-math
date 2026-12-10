@@ -10,6 +10,7 @@
 import {
   CONFUSION_LIMIT,
   HESITATION_MS,
+  SPEED_MIN_LETTERS,
   WEAK_WORD_HESITATION_SATURATION,
   WEAK_WORD_LIMIT,
   WEAK_WORD_PRIOR,
@@ -29,7 +30,10 @@ const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 
 // ── 취약 낱말 ────────────────────────────────────────────────────
 
-/** 학생이 그 빈칸을 만난 한 번 — 글자를 쳤거나, 다 못 치고 넘겼다 */
+/**
+ * 학생이 그 빈칸을 만난 한 번 — 글자를 쳤거나, 넘긴 문장에서 커서가 거기 멈췄다(친 글자가 0 이어도). 멈춘 낱말 뒤의 낱말은
+ * 만나지 않았다(`unreached` — 검토 F5 · 따로 센다).
+ */
 const encountered = (w: DictationWordSignal) => w.keys > 0 || w.skipped;
 
 /** 한 번 나온 낱말의 차례 값(0 ~ 1) — 성분과 무게는 `constants.ts` */
@@ -63,15 +67,17 @@ export interface WeakWord {
   hesitations: number;
   hesitationMs: number;
   erases: number;
-  /** 다 못 치고 넘긴 수 */
+  /** 넘긴 문장에서 커서가 거기 멈춘 수 */
   skipped: number;
+  /** 넘긴 문장에서 거기까지 닿지 않은 수(만남이 아니다 — 차례 값에 들지 않는다) */
+  unreached: number;
   /** 그 낱말 안의 속도(맞은 글자/분) 중앙값 */
   lpm: MedianOf;
   /** 🔴 차례 값(학생 점수 아님) — 응답에 싣지 않는다 */
   priority: number;
 }
 
-interface WordTotals {
+export interface WordTotals {
   occurrences: number;
   letters: number;
   wrongLetters: number;
@@ -79,28 +85,40 @@ interface WordTotals {
   hesitationMs: number;
   erases: number;
   skipped: number;
+  unreached: number;
   lpm: number[];
   sum: number;
 }
-function totalsByWord(
+/** 한 학생의 낱말마다 모은 값(만남 · 근거 수 · 나온 번마다의 값의 합) — 반 읽기는 학생마다 이것만 남겨 모은다 */
+export function wordTotals(
   words: readonly DictationWordSignal[],
   ownLpm: number | null,
   hesitationMs?: number,
 ): Map<string, WordTotals> {
   const out = new Map<string, WordTotals>();
+  const at = (text: string) => {
+    let t = out.get(text);
+    if (!t) {
+      t = {
+        occurrences: 0,
+        letters: 0,
+        wrongLetters: 0,
+        hesitations: 0,
+        hesitationMs: 0,
+        erases: 0,
+        skipped: 0,
+        unreached: 0,
+        lpm: [],
+        sum: 0,
+      };
+      out.set(text, t);
+    }
+    return t;
+  };
   for (const w of words) {
+    if (w.unreached) at(w.text).unreached++;
     if (!encountered(w)) continue;
-    const t = out.get(w.text) ?? {
-      occurrences: 0,
-      letters: 0,
-      wrongLetters: 0,
-      hesitations: 0,
-      hesitationMs: 0,
-      erases: 0,
-      skipped: 0,
-      lpm: [],
-      sum: 0,
-    };
+    const t = at(w.text);
     t.occurrences++;
     t.letters += w.letters;
     t.wrongLetters += w.wrong;
@@ -110,7 +128,6 @@ function totalsByWord(
     if (w.skipped) t.skipped++;
     if (w.lpm !== null) t.lpm.push(w.lpm);
     t.sum += wordPriority(w, ownLpm, hesitationMs);
-    out.set(w.text, t);
   }
   return out;
 }
@@ -127,14 +144,15 @@ const byPriority = <T extends { priority: number; word: string }>(
         (a.word < b.word ? -1 : a.word > b.word ? 1 : 0),
     );
 
-/** 한 학생의 취약 낱말 차례 — `ownLpm` 은 그 학생 받아쓰기 속도(머뭇거림 뺀 값)의 중앙값 */
+/** 한 학생의 취약 낱말 차례 — `ownLpm` 은 그 학생의 «낱말 안» 속도(`ownWordLpm`) */
 export function weakWordRanking(
   words: readonly DictationWordSignal[],
   ownLpm: number | null,
   options: { limit?: number; hesitationMs?: number } = {},
 ): WeakWord[] {
-  const rows = [...totalsByWord(words, ownLpm, options.hesitationMs)].map(
-    ([word, t]) => ({
+  const rows = [...wordTotals(words, ownLpm, options.hesitationMs)]
+    .filter(([, t]) => t.occurrences > 0)
+    .map(([word, t]) => ({
       rank: 0,
       word,
       occurrences: t.occurrences,
@@ -144,10 +162,10 @@ export function weakWordRanking(
       hesitationMs: t.hesitationMs,
       erases: t.erases,
       skipped: t.skipped,
+      unreached: t.unreached,
       lpm: medianOf(t.lpm),
       priority: t.sum / (t.occurrences + WEAK_WORD_PRIOR),
-    }),
-  );
+    }));
   return byPriority(rows, (r) => r.occurrences)
     .slice(0, options.limit ?? WEAK_WORD_LIMIT)
     .map((r, i) => ({ ...r, rank: i + 1 }));
@@ -180,16 +198,24 @@ export function classWeakWordRanking(
   }[],
   options: { limit?: number; hesitationMs?: number } = {},
 ): ClassWeakWord[] {
+  return mergeClassWords(
+    students.map((s) => wordTotals(s.words, s.ownLpm, options.hesitationMs)),
+    options,
+  );
+}
+
+/** 학생마다의 낱말 값(`wordTotals`)을 반으로 모은다 — 반 읽기는 학생을 하나씩 계산해 이것만 남긴다(검토 F6) */
+export function mergeClassWords(
+  perStudent: readonly ReadonlyMap<string, WordTotals>[],
+  options: { limit?: number } = {},
+): ClassWeakWord[] {
   const merged = new Map<
     string,
     Omit<ClassWeakWord, "rank" | "word" | "priority"> & { sum: number }
   >();
-  for (const student of students) {
-    for (const [word, t] of totalsByWord(
-      student.words,
-      student.ownLpm,
-      options.hesitationMs,
-    )) {
+  for (const totals of perStudent) {
+    for (const [word, t] of totals) {
+      if (!t.occurrences) continue;
       const value = t.sum / (t.occurrences + WEAK_WORD_PRIOR);
       const m = merged.get(word) ?? {
         students: 0,
@@ -224,6 +250,10 @@ export function classWeakWordRanking(
 }
 
 // ── 취약 유형 ────────────────────────────────────────────────────
+
+/** 판의 첫 답 — 풀기 1 이 서버 판 상태에 답과 함께 있을 때만(꾸러미만 있는 풀기 · 실전에서 이은 판은 없다) */
+export const firstTry = (run: RunSignals) =>
+  run.tries.find((x) => x.try === 1 && x.correct !== null) ?? null;
 
 export interface WeakType {
   type: string;
@@ -280,8 +310,9 @@ export function weakTypes(
       (sum, r) => sum + r.sentences.reduce((s, x) => s + x.plays, 0),
       0,
     );
-    const first = run.tries[0];
-    if (!first || first.correct === null) continue;
+    // 🔴 첫 답은 풀기 1 의 서버 답뿐(실전에서 이은 판 · 서버가 답을 안 받은 판은 없다 — 검토 F2)
+    const first = firstTry(run);
+    if (!first) continue;
     entry.answered++;
     if (first.correct) entry.correct++;
     if (first.reaction.early) entry.early++;
@@ -291,7 +322,7 @@ export function weakTypes(
   for (const exam of exams)
     for (const step of exam.steps)
       for (const item of step.items) {
-        if (!item.type || item.correct === null || item.choice === null)
+        if (!item.type || item.choice === null || item.correct === null)
           continue;
         const entry = at(item.type);
         entry.answered++;
@@ -319,10 +350,91 @@ export function weakTypes(
     );
 }
 
+export interface ClassWeakType {
+  type: string;
+  /** 그 유형을 처음 답한 학생 */
+  students: number;
+  answered: number;
+  firstCorrect: number;
+  /** 학생마다의 첫 답 정답률의 평균 — 🔴 학생마다 같은 무게(많이 푼 학생 하나가 반을 덮지 않는다 · 검토 S5) */
+  firstRate: number | null;
+  /** 학생마다의 첫 반응 중앙값의 중앙값 · 그 학생 수 */
+  reaction: MedianOf;
+  early: number;
+  /** 학생마다의 «문항 판 하나에 다시 들은 수»의 평균 */
+  relistenPerRun: number | null;
+}
+
+/** 반 취약 유형 — 학생마다 `weakTypes` 를 내고 학생끼리 같은 무게로 모은다(반 취약 낱말과 같은 결) */
+export function classWeakTypes(
+  perStudent: readonly (readonly WeakType[])[],
+): ClassWeakType[] {
+  const by = new Map<
+    string,
+    {
+      students: number;
+      answered: number;
+      correct: number;
+      rates: number[];
+      reactions: number[];
+      early: number;
+      relisten: number[];
+    }
+  >();
+  for (const types of perStudent)
+    for (const t of types) {
+      const entry = by.get(t.type) ?? {
+        students: 0,
+        answered: 0,
+        correct: 0,
+        rates: [],
+        reactions: [],
+        early: 0,
+        relisten: [],
+      };
+      if (t.firstRate !== null) {
+        entry.students++;
+        entry.rates.push(t.firstRate);
+      }
+      entry.answered += t.answered;
+      entry.correct += t.firstCorrect;
+      entry.early += t.early;
+      if (t.reaction.median !== null) entry.reactions.push(t.reaction.median);
+      if (t.relistenPerRun !== null) entry.relisten.push(t.relistenPerRun);
+      by.set(t.type, entry);
+    }
+  const mean = (list: number[]) =>
+    list.length ? list.reduce((a, b) => a + b, 0) / list.length : null;
+  return [...by]
+    .map(([type, e]) => {
+      const rate = mean(e.rates);
+      const relisten = mean(e.relisten);
+      return {
+        type,
+        students: e.students,
+        answered: e.answered,
+        firstCorrect: e.correct,
+        firstRate: rate === null ? null : Math.round(rate),
+        reaction: medianOf(e.reactions),
+        early: e.early,
+        relistenPerRun:
+          relisten === null ? null : Math.round(10 * relisten) / 10,
+      };
+    })
+    .sort(
+      (a, b) =>
+        (a.firstRate ?? 101) - (b.firstRate ?? 101) ||
+        (b.reaction.median ?? 0) - (a.reaction.median ?? 0) ||
+        (a.type < b.type ? -1 : 1),
+    );
+}
+
 // ── 학생 기간 지표 ───────────────────────────────────────────────
 
 export interface StudentSignalSummary {
   runs: { opened: number; finished: number; completion: number | null };
+  /** 세트 판을 못 읽어 유형 · 받아쓰기 낱말 없이 낸 판(검토 S2 — «잘 쳐서 0»과 가른다) */
+  contextMissing: number;
   exams: {
     opened: number;
     finished: number;
@@ -352,6 +464,10 @@ export interface StudentSignalSummary {
     firstKey: MedianOf & { early: number; excluded: number };
     netLpm: MedianOf;
     grossLpm: MedianOf;
+    /** 그 학생의 «낱말 안» 속도 — 낱말 느림 성분의 기준(검토 F4) */
+    wordLpm: number | null;
+    /** 넘긴 문장에서 닿지 않은 낱말(만남이 아니다) */
+    unreachedWords: number;
     letters: number;
     wrongLetters: number;
     erases: number;
@@ -385,11 +501,23 @@ export interface StudentSignalSummary {
   weakTypes: WeakType[];
 }
 
-/** 학생 한 명의 받아쓰기 속도(머뭇거림 뺀 값) 중앙값 — 낱말 느림 성분의 기준 */
-export function ownNetLpm(
+/**
+ * 학생 한 명의 «낱말 안» 속도 — 낱말 느림 성분의 기준. 🔴 낱말 속도와 같은 자로 잰다(검토 F4): 모든 낱말 안 간격의
+ * Σ 맞은 글자 / Σ 시간. 문장 속도(낱말 사이로 넘어가는 간격이 든다)와 견주면 낱말이 늘 «빠르게» 나와 느림이 0 이었다.
+ */
+export function ownWordLpm(
   sentences: readonly DictationSentenceSignal[],
 ): number | null {
-  return medianOf(sentences.map((s) => s.speed.netLpm)).median;
+  let letters = 0;
+  let ms = 0;
+  for (const s of sentences)
+    for (const w of s.words) {
+      letters += w.speedLetters;
+      ms += w.activeMs;
+    }
+  return letters >= SPEED_MIN_LETTERS && ms > 0
+    ? Math.round((letters * 60_000) / ms)
+    : null;
 }
 
 export function studentSignalSummary(
@@ -397,25 +525,27 @@ export function studentSignalSummary(
   exams: readonly ExamSignals[],
   options: { hesitationMs?: number; limit?: number } = {},
 ): StudentSignalSummary {
-  const firstTries = runs.flatMap((r) => (r.tries[0] ? [r.tries[0]] : []));
+  // 🔴 첫 답 · 맞음은 서버 판 상태(풀기 1 · 실전 물음의 고름) — 신호는 반응 시간만 보탠다(검토 F1 ~ F3)
+  const firstTries = runs.flatMap((r) => {
+    const first = firstTry(r);
+    return first ? [first] : [];
+  });
   const examItems = exams.flatMap((e) =>
-    e.steps.flatMap((s) => (s.session ? s.items : [])),
+    e.steps.flatMap((s) => s.items.filter((x) => x.choice !== null)),
   );
   const reactions = [
     ...firstTries.map((x) => x.reaction),
-    ...examItems.filter((x) => x.choice !== null).map((x) => x.reaction),
+    ...examItems.map((x) => x.reaction),
   ];
   const answered = [
-    ...firstTries.filter((x) => x.correct !== null).map((x) => x.correct),
-    ...examItems
-      .filter((x) => x.correct !== null && x.choice !== null)
-      .map((x) => x.correct),
+    ...firstTries.map((x) => x.correct),
+    ...examItems.map((x) => x.correct),
   ];
   const allTries = runs.flatMap((r) => r.tries);
   const rounds = runs.flatMap((r) => r.practice);
   const sentences = runs.flatMap((r) => r.dictation);
   const words = sentences.flatMap((s) => s.words);
-  const own = ownNetLpm(sentences);
+  const own = ownWordLpm(sentences);
   const confusions = new Map<
     string,
     { want: string; typed: string; n: number }
@@ -447,6 +577,7 @@ export function studentSignalSummary(
       finished: runs.filter((r) => r.finished).length,
       completion: rate(runs.filter((r) => r.finished).length, runs.length),
     },
+    contextMissing: runs.filter((r) => r.context === "missing").length,
     exams: {
       opened: exams.length,
       finished: exams.filter((e) => e.finished).length,
@@ -503,6 +634,8 @@ export function studentSignalSummary(
       },
       netLpm: medianOf(sentences.map((s) => s.speed.netLpm)),
       grossLpm: medianOf(sentences.map((s) => s.speed.grossLpm)),
+      wordLpm: own,
+      unreachedWords: words.filter((w) => w.unreached).length,
       letters: okLetters,
       wrongLetters,
       erases,

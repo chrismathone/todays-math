@@ -8,6 +8,12 @@
  *  - 머뭇거림: 키 간격 > `HESITATION_MS`. 그 뒤 입력이 낱말의 첫 칸 첫 글자면 «낱말 앞», 아니면 «낱말 안».
  *  - 첫 키 반응: 첫 글자 키 − 그 문장 소리가 끝난 때. 소리가 끝나기 전에 쳤으면 음수 · `early`.
  *  - 속도: 맞은 글자 / 분 — 앞 간격이 든 맞은 글자만 센다(첫 글자는 원점). «뺀 값»은 문턱 넘는 간격을 빼고, «넣은 값»은 넣는다.
+ *    낱말 속도는 낱말 **안** 간격만(낱말 앞 간격은 낱말 사이 넘어가기) — 학생의 기준도 같은 자로 잰다(`speedLetters` · `activeMs`).
+ *  - 🔴 한 문장이 화면 여럿에 걸치면(새로 고침 — 받아쓰기 칸은 서버에 남지 않아 처음부터 다시 친다) 조각(`parts`)으로 받아
+ *    하나로 묶는다(검토 F1). 키 · 틀림 · 지움 · 머뭇거림은 더하고, 간격은 조각(화면) 안에서만 잰다. 끝남 · 넘김 · 걸린 시간은
+ *    마지막으로 끝낸 조각의 것.
+ *  - 🔴 넘긴 문장(검토 F5): 끝낸 조각에서 커서가 멈춘 낱말(처음으로 다 못 친 낱말)만 `skipped`(오답 1) — 친 글자가 0 이어도
+ *    커서는 거기 닿았다. 그 뒤 낱말 가운데 친 글자가 없는 것은 `unreached`(안 침 — 만나지 않았다 · 오답에 넣지 않는다).
  */
 import { HESITATION_MS, SPEED_MIN_LETTERS } from "./constants";
 import {
@@ -43,16 +49,21 @@ export interface DictationWordSignal {
   hesitationMs: number;
   /** 낱말 안 키 간격의 합(머뭇거림 · 이탈 · 다시 들음 뺀 값) */
   activeMs: number;
-  /** 맞은 글자/분(낱말 안) — 글자가 모자라면 null */
+  /** 그 간격이 든 맞은 글자 수 — 속도의 분자(학생 기준 «낱말 안» 속도를 같은 자로 모은다) */
+  speedLetters: number;
+  /** 맞은 글자/분(낱말 안) — 글자가 모자라면 null(네 글자 이상 낱말만 — `SPEED_MIN_LETTERS`) */
   lpm: number | null;
-  /** 다 치지 못하고 문장을 넘겼다 */
+  /** 넘긴 문장에서 커서가 멈춘 낱말 — 오답 1 */
   skipped: boolean;
+  /** 넘긴 문장에서 멈춘 낱말 뒤 · 친 글자 없음 — 학생이 닿지 않았다(만남이 아니다) */
+  unreached: boolean;
 }
 
 export interface DictationSentenceSignal {
   attempt: number;
   sentence: number;
-  session: string;
+  /** 이 문장을 친 화면(차례대로) */
+  sessions: string[];
   form: DictationFormName | null;
   firstKey: { ms: number | null; early: boolean; excluded: boolean };
   keys: number;
@@ -62,7 +73,7 @@ export interface DictationSentenceSignal {
   wrong: { slot: number; pos: number; want: string | null; typed: string }[];
   /** 지움(Backspace) = 수정 */
   erases: number;
-  /** 다시 재생 — 처음 저절로 튼 것을 뺀 재생 · 각 때(문장 칸이 열린 때부터 ms) */
+  /** 다시 재생 — 화면마다 처음 저절로 튼 것을 뺀 재생 · 각 때(그 화면에서 문장 칸이 열린 때부터 ms) */
   replays: number;
   replayAt: number[];
   skipped: boolean;
@@ -70,7 +81,7 @@ export interface DictationSentenceSignal {
   /** 첫 Enter 만 누르고 넘기지 않음(글자를 더 치거나 멈춤) */
   enterStops: number;
   done: boolean;
-  /** 문장 칸이 열린 때 → 다 채움 · 넘김 */
+  /** 문장 칸이 열린 때 → 다 채움 · 넘김(끝낸 화면 안에서) */
   duration: Measured | null;
   speed: { netLpm: number | null; grossLpm: number | null };
   hesitations: DictationHesitation[];
@@ -88,56 +99,33 @@ const lpmOf = (letters: number, ms: number) =>
     ? Math.round((letters * 60_000) / ms)
     : null;
 
+/** 받아쓰기 한 문장의 한 화면 조각 — 그 화면의 받아쓰기 사건 가운데 이 문장(`s`)의 것(시각 차례) */
+export interface DictationPart {
+  session: Pick<SignalSession, "id" | "away">;
+  events: readonly TimedEvent[];
+}
+
 /**
- * 한 화면 · 한 번(attempt) · 한 문장의 신호. `events` 는 그 화면의 받아쓰기 사건 가운데 이 문장(`s`)의 것(시각 차례).
- * `map` 은 그 판 · 그 형의 낱말 지도(없으면 낱말 묶음 없이 칸으로만).
+ * 한 번(attempt) · 한 문장의 신호. `parts` 는 그 문장을 친 화면마다의 조각(화면 차례). `map` 은 그 판 · 그 형의 낱말 지도
+ * (없으면 낱말 묶음 없이 칸으로만).
  */
 export function dictationSentenceSignal(input: {
-  session: Pick<SignalSession, "id" | "away">;
+  parts: readonly DictationPart[];
   attempt: number;
   sentence: number;
-  events: readonly TimedEvent[];
   map: DictationWordMap | null;
   form: DictationFormName | null;
   hesitationMs?: number;
 }): DictationSentenceSignal {
-  const { session, events, map } = input;
+  const { parts, map } = input;
   const threshold = input.hesitationMs ?? HESITATION_MS;
-  const start = events.find((x) => x.e.type === "dictStart") ?? null;
+  const all = parts.flatMap((p) => p.events);
+  const firstStart = all.find((x) => x.e.type === "dictStart") ?? null;
   const form =
-    (start?.e.type === "dictStart" ? start.e.form : null) ?? input.form;
-  const plays = events.filter((x) => x.e.type === "play");
-  const ends = events.filter((x) => x.e.type === "end");
-  const inputs = events.filter(
-    (x): x is Input => x.e.type === "key" || x.e.type === "erase",
-  );
-  const keys = inputs.filter((x) => x.e.type === "key");
-  const finish =
-    events.find((x) => x.e.type === "skip" || x.e.type === "done") ?? null;
-  const skipEvent = events.find((x) => x.e.type === "skip");
+    (firstStart?.e.type === "dictStart" ? firstStart.e.form : null) ??
+    input.form;
 
-  // 첫 키 반응
-  let firstKey: DictationSentenceSignal["firstKey"] = {
-    ms: null,
-    early: false,
-    excluded: false,
-  };
-  const k0 = keys[0];
-  if (k0) {
-    const before = ends.filter((x) => x.t <= k0.t).at(-1);
-    const after = ends.find((x) => x.t > k0.t);
-    const anchor = before ?? after;
-    if (anchor) {
-      const m = measure(session, anchor.t, k0.t);
-      firstKey = {
-        ms: m.ms === null ? null : k0.t - anchor.t,
-        early: !before,
-        excluded: m.excluded,
-      };
-    }
-  }
-
-  // 키 간격 · 머뭇거림 · 속도
+  // 낱말 묶기
   const wordOf = (slot: number) =>
     map ? (map.wordOfSlot[slot] ?? null) : null;
   const whereOf = (slot: number, pos: number): "before" | "inside" => {
@@ -145,11 +133,6 @@ export function dictationSentenceSignal(input: {
     if (w === null || !map) return pos === 0 ? "before" : "inside";
     return map.words[w]!.slots[0] === slot && pos === 0 ? "before" : "inside";
   };
-  const hesitations: DictationHesitation[] = [];
-  let excludedGaps = 0;
-  let replayedGaps = 0;
-  let net = { letters: 0, ms: 0 };
-  let gross = { letters: 0, ms: 0 };
   const perWord = new Map<
     number,
     {
@@ -180,125 +163,205 @@ export function dictationSentenceSignal(input: {
     }
     return entry;
   };
-  inputs.forEach((x, i) => {
-    const { slot, pos } = x.e;
-    const w = wordOf(slot);
-    const isOk = x.e.type === "key" && x.e.ok;
-    if (w !== null) {
-      const entry = word(w);
-      if (x.e.type === "key") {
-        entry.keys++;
-        if (x.e.ok) entry.ok++;
-        else entry.wrong++;
-      } else entry.erases++;
+
+  let firstKey: DictationSentenceSignal["firstKey"] = {
+    ms: null,
+    early: false,
+    excluded: false,
+  };
+  const hesitations: DictationHesitation[] = [];
+  const wrong: DictationSentenceSignal["wrong"] = [];
+  const replayAt: number[] = [];
+  let keys = 0;
+  let okLetters = 0;
+  let erases = 0;
+  let enterStops = 0;
+  let excludedGaps = 0;
+  let replayedGaps = 0;
+  let net = { letters: 0, ms: 0 };
+  let gross = { letters: 0, ms: 0 };
+  /** 끝낸 조각(넘김 · 채움이 든 마지막 화면) */
+  let final: {
+    part: DictationPart;
+    finish: TimedEvent;
+    okByWord: Map<number, number>;
+  } | null = null;
+
+  for (const part of parts) {
+    const { session, events } = part;
+    const start = events.find((x) => x.e.type === "dictStart") ?? null;
+    const plays = events.filter((x) => x.e.type === "play");
+    const ends = events.filter((x) => x.e.type === "end");
+    const inputs = events.filter(
+      (x): x is Input => x.e.type === "key" || x.e.type === "erase",
+    );
+    const partKeys = inputs.filter((x) => x.e.type === "key");
+    const okByWord = new Map<number, number>();
+
+    // 첫 키 반응 — 처음으로 키를 친 화면에서
+    const k0 = partKeys[0];
+    if (k0 && keys === 0) {
+      const before = ends.filter((x) => x.t <= k0.t).at(-1);
+      const after = ends.find((x) => x.t > k0.t);
+      const anchor = before ?? after;
+      if (anchor) {
+        const m = measure(session, anchor.t, k0.t);
+        firstKey = {
+          ms: m.ms === null ? null : k0.t - anchor.t,
+          early: !before,
+          excluded: m.excluded,
+        };
+      }
     }
-    if (i === 0) return;
-    const prev = inputs[i - 1]!;
-    const gap = x.t - prev.t;
-    const m = measure(session, prev.t, x.t);
-    if (m.excluded) {
-      excludedGaps++;
-      return;
-    }
-    if (plays.some((p) => p.t > prev.t && p.t < x.t)) {
-      replayedGaps++;
-      return;
-    }
-    const where = whereOf(slot, pos);
-    gross = {
-      letters: gross.letters + (isOk ? 1 : 0),
-      ms: gross.ms + gap,
-    };
-    if (gap > threshold) {
-      hesitations.push({
-        slot,
-        pos,
-        ms: gap,
-        where,
-        word: w !== null && map ? map.words[w]!.text : null,
-      });
+    keys += partKeys.length;
+
+    // 키 간격 · 머뭇거림 · 속도(이 화면 안에서만)
+    inputs.forEach((x, i) => {
+      const { slot, pos } = x.e;
+      const w = wordOf(slot);
+      const isOk = x.e.type === "key" && x.e.ok;
+      if (isOk) okLetters++;
+      if (x.e.type === "erase") erases++;
       if (w !== null) {
         const entry = word(w);
-        entry.hes++;
-        entry.hesMs += gap;
+        if (x.e.type === "key") {
+          entry.keys++;
+          if (x.e.ok) {
+            entry.ok++;
+            okByWord.set(w, (okByWord.get(w) ?? 0) + 1);
+          } else entry.wrong++;
+        } else entry.erases++;
       }
-      return;
-    }
-    net = { letters: net.letters + (isOk ? 1 : 0), ms: net.ms + gap };
-    // 낱말 속도는 낱말 안의 간격만(낱말 앞 간격은 낱말 사이 넘어가기)
-    if (w !== null && where === "inside") {
-      const entry = word(w);
-      entry.activeMs += gap;
-      if (isOk) entry.counted++;
-    }
-  });
-
-  // Enter 한 번만 — 그 뒤 첫 입력 · 넘김 · 채움 가운데 넘김이 아니면
-  let enterStops = 0;
-  events.forEach((x, i) => {
-    if (x.e.type !== "enter") return;
-    const next = events
-      .slice(i + 1)
-      .find((y) =>
-        ["key", "erase", "skip", "done", "enter"].includes(y.e.type),
-      );
-    if (!next || next.e.type !== "skip") enterStops++;
-  });
-
-  const wrong = keys
-    .filter((x) => x.e.type === "key" && !x.e.ok)
-    .map((x) => {
-      const e = x.e as Extract<TimedEvent["e"], { type: "key" }>;
-      return {
-        slot: e.slot,
-        pos: e.pos,
-        want: map?.answers[e.slot]?.[e.pos] ?? e.want ?? null,
-        typed: e.ch,
+      if (x.e.type === "key" && !x.e.ok)
+        wrong.push({
+          slot,
+          pos,
+          want: map?.answers[slot]?.[pos] ?? x.e.want ?? null,
+          typed: x.e.ch,
+        });
+      if (i === 0) return;
+      const prev = inputs[i - 1]!;
+      const gap = x.t - prev.t;
+      const m = measure(session, prev.t, x.t);
+      if (m.excluded) {
+        excludedGaps++;
+        return;
+      }
+      if (plays.some((p) => p.t > prev.t && p.t < x.t)) {
+        replayedGaps++;
+        return;
+      }
+      const where = whereOf(slot, pos);
+      gross = {
+        letters: gross.letters + (isOk ? 1 : 0),
+        ms: gross.ms + gap,
       };
+      if (gap > threshold) {
+        hesitations.push({
+          slot,
+          pos,
+          ms: gap,
+          where,
+          word: w !== null && map ? map.words[w]!.text : null,
+        });
+        if (w !== null) {
+          const entry = word(w);
+          entry.hes++;
+          entry.hesMs += gap;
+        }
+        return;
+      }
+      net = { letters: net.letters + (isOk ? 1 : 0), ms: net.ms + gap };
+      // 낱말 속도는 낱말 안의 간격만(낱말 앞 간격은 낱말 사이 넘어가기)
+      if (w !== null && where === "inside") {
+        const entry = word(w);
+        entry.activeMs += gap;
+        if (isOk) entry.counted++;
+      }
     });
-  const skipped = skipEvent !== undefined;
+
+    // Enter 한 번만 — 그 뒤 첫 입력 · 넘김 · 채움 가운데 넘김이 아니면
+    events.forEach((x, i) => {
+      if (x.e.type !== "enter") return;
+      const next = events
+        .slice(i + 1)
+        .find((y) =>
+          ["key", "erase", "skip", "done", "enter"].includes(y.e.type),
+        );
+      if (!next || next.e.type !== "skip") enterStops++;
+    });
+
+    // 다시 재생 — 이 화면에서 처음 저절로 튼 것을 뺀 재생
+    const origin = start?.t ?? plays[0]?.t ?? 0;
+    for (const p of plays.slice(1)) replayAt.push(p.t - origin);
+
+    const finish =
+      events.find((x) => x.e.type === "skip" || x.e.type === "done") ?? null;
+    if (finish) final = { part, finish, okByWord };
+  }
+
+  const skipEvent =
+    final?.finish.e.type === "skip"
+      ? (final.finish as TimedEvent & {
+          e: Extract<TimedEvent["e"], { type: "skip" }>;
+        })
+      : null;
+  const skipped = skipEvent !== null;
+  const lettersOf = (w: { slots: number[] }) =>
+    w.slots.reduce((sum, slot) => sum + (map!.answers[slot]?.length ?? 0), 0);
+  // 넘긴 문장 — 끝낸 화면에서 커서가 멈춘 낱말(처음으로 다 못 친 낱말)
+  const stop =
+    skipped && map
+      ? map.words.findIndex(
+          (w, index) => (final!.okByWord.get(index) ?? 0) < lettersOf(w),
+        )
+      : -1;
   const words: DictationWordSignal[] = map
     ? map.words.map((w, index) => {
         const entry = perWord.get(index);
-        const letters = w.slots.reduce(
-          (sum, slot) => sum + (map.answers[slot]?.length ?? 0),
-          0,
-        );
+        const keysOf = entry?.keys ?? 0;
         return {
           word: index,
           text: w.text,
-          letters,
-          keys: entry?.keys ?? 0,
+          letters: lettersOf(w),
+          keys: keysOf,
           okLetters: entry?.ok ?? 0,
           wrong: entry?.wrong ?? 0,
           erases: entry?.erases ?? 0,
           hesitations: entry?.hes ?? 0,
           hesitationMs: entry?.hesMs ?? 0,
           activeMs: entry?.activeMs ?? 0,
+          speedLetters: entry?.counted ?? 0,
           lpm: lpmOf(entry?.counted ?? 0, entry?.activeMs ?? 0),
-          skipped: skipped && (entry?.ok ?? 0) < letters,
+          skipped: index === stop,
+          unreached: stop >= 0 && index > stop && keysOf === 0,
         };
       })
     : [];
-  const replayList = plays.slice(1);
+  let duration: Measured | null = null;
+  if (final) {
+    const start =
+      final.part.events.find((x) => x.e.type === "dictStart") ?? null;
+    if (start) duration = measure(final.part.session, start.t, final.finish.t);
+  }
   return {
     attempt: input.attempt,
     sentence: input.sentence,
-    session: session.id,
+    sessions: parts.map((p) => p.session.id),
     form,
     firstKey,
-    keys: keys.length,
-    okLetters: keys.filter((x) => x.e.type === "key" && x.e.ok).length,
+    keys,
+    okLetters,
     wrongLetters: wrong.length,
     wrong,
-    erases: inputs.filter((x) => x.e.type === "erase").length,
-    replays: replayList.length,
-    replayAt: replayList.map((p) => p.t - (start?.t ?? plays[0]!.t)),
+    erases,
+    replays: replayAt.length,
+    replayAt,
     skipped,
-    skipVia: skipEvent?.e.type === "skip" ? skipEvent.e.via : null,
+    skipVia: skipEvent?.e.via ?? null,
     enterStops,
-    done: events.some((x) => x.e.type === "done"),
-    duration: start && finish ? measure(session, start.t, finish.t) : null,
+    done: final?.finish.e.type === "done",
+    duration,
     speed: {
       netLpm: lpmOf(net.letters, net.ms),
       grossLpm: lpmOf(gross.letters, gross.ms),

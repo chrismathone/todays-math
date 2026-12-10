@@ -4,6 +4,8 @@
  * 🔴 연습 저장소(`../store.ts`)와 같은 규칙 — 모든 매개변수에 형을 적고(Prisma 6 은 문자열을 text 로 보낸다 · 교훈 2026-11-25),
  *    시각은 글자로 꺼내고, 표가 없으면 503(`practiceDatabaseError` 는 운영 연결 · 시험 바탕이 감싼다).
  * 판 · 실전 표는 연습 표 초안의 것을 **읽기만** 한다(머리 칸 · 기간 안의 판).
+ * 판마다의 계산 결과 표(`english_listening_practice_signal_result`)는 캐시다 — 원 기록(꾸러미)이 정본이고, 규칙 판 · 판 상태의
+ * 판 번호 · 꾸러미 수 · 바이트 합이 하나라도 다르면 버리고 다시 계산한다(검토 F6).
  */
 import type { PracticeSignalPacket } from "@/contracts/listeningPracticeSignals.contract";
 import type { ExamState } from "../exam";
@@ -54,16 +56,39 @@ export async function findSignalTarget(
   return rows[0] ?? null;
 }
 
+/** 판 · 실전 하나의 꾸러미 수 · 바이트 합 — 받기의 두 상한(검토 F7). 판 색인이 `bytes` 를 품어 색인만 읽는다 */
 export async function countSignals(
   tx: PracticeSql,
   target: Pick<SignalTargetHead, "kind" | "id">,
-): Promise<number> {
+): Promise<{ packets: number; bytes: number }> {
   const column = target.kind === "run" ? "run_id" : "exam_id";
-  const rows = await tx.query<{ n: number }>(
-    `SELECT count(*)::int AS n FROM english_listening_practice_signal WHERE ${column} = $1::uuid`,
+  const rows = await tx.query<{ n: number; bytes: number }>(
+    `SELECT count(*)::int AS n, COALESCE(sum(s.bytes), 0)::int AS bytes FROM english_listening_practice_signal s
+     WHERE s.${column} = $1::uuid`,
     [target.id],
   );
-  return Number(rows[0]?.n ?? 0);
+  return {
+    packets: Number(rows[0]?.n ?? 0),
+    bytes: Number(rows[0]?.bytes ?? 0),
+  };
+}
+
+/**
+ * 이 판에 같은 꾸러미 id 가 이미 들었나 — 닫힘 · 상한 앞에 본다(검토 S3 — 상한에 닿은 판의 재시도 · beacon 도 duplicate).
+ * 같은 학생의 다른 판에 든 id 는 여기서 «아니다» — 그 요청은 닫힘 · 상한을 그대로 지나고, 넣기의 유일 열쇠가 막는다.
+ */
+export async function signalStored(
+  tx: PracticeSql,
+  target: Pick<SignalTargetHead, "kind" | "id" | "student_id">,
+  packetId: string,
+): Promise<boolean> {
+  const column = target.kind === "run" ? "run_id" : "exam_id";
+  const rows = await tx.query<{ one: number }>(
+    `SELECT 1 AS one FROM english_listening_practice_signal s
+     WHERE s.student_id = $1::uuid AND s.packet_id = $2::uuid AND s.${column} = $3::uuid`,
+    [target.student_id, packetId, target.id],
+  );
+  return rows.length > 0;
 }
 
 /** 꾸러미 한 개를 넣는다 — 같은 학생 · 같은 꾸러미 id 가 이미 있으면 넣지 않고 false */
@@ -119,6 +144,103 @@ export interface StoredSignalRow {
 }
 
 const CHUNK = 200;
+
+/** 판 · 실전 여럿의 꾸러미 수 · 바이트 합 — 저장된 결과가 아직 맞는가 · 다시 계산하면 몇 바이트를 펴나 */
+export async function signalTotalsOf(
+  tx: PracticeSql,
+  kind: "run" | "exam",
+  ids: readonly string[],
+): Promise<Map<string, { packets: number; bytes: number }>> {
+  const column = kind === "run" ? "run_id" : "exam_id";
+  const out = new Map<string, { packets: number; bytes: number }>();
+  for (let i = 0; i < ids.length; i += CHUNK) {
+    const rows = await tx.query<{ id: string; n: number; bytes: number }>(
+      `SELECT s.${column}::text AS id, count(*)::int AS n, COALESCE(sum(s.bytes), 0)::int AS bytes
+       FROM english_listening_practice_signal s
+       WHERE s.${column} = ANY($1::text[]::uuid[])
+       GROUP BY s.${column}`,
+      [ids.slice(i, i + CHUNK)],
+    );
+    for (const r of rows)
+      out.set(r.id, { packets: Number(r.n), bytes: Number(r.bytes) });
+  }
+  return out;
+}
+
+/** 저장된 판마다의 계산 결과 — 규칙 판이 같은 것만(다른 판은 없는 것과 같다) */
+export interface StoredSignalResult {
+  revision: number;
+  packets: number;
+  bytes: number;
+  result: unknown;
+}
+export async function signalResultsOf(
+  tx: PracticeSql,
+  ids: readonly string[],
+  rulesVersion: number,
+): Promise<Map<string, StoredSignalResult>> {
+  const out = new Map<string, StoredSignalResult>();
+  for (let i = 0; i < ids.length; i += CHUNK) {
+    const rows = await tx.query<StoredSignalResult & { id: string }>(
+      `SELECT r.target_id::text AS id, r.revision::int AS revision, r.packets::int AS packets, r.bytes::int AS bytes, r.result
+       FROM english_listening_practice_signal_result r
+       WHERE r.target_id = ANY($1::text[]::uuid[]) AND r.rules_version = $2::int`,
+      [ids.slice(i, i + CHUNK), rulesVersion],
+    );
+    for (const r of rows)
+      out.set(r.id, {
+        revision: Number(r.revision),
+        packets: Number(r.packets),
+        bytes: Number(r.bytes),
+        result: r.result,
+      });
+  }
+  return out;
+}
+
+/** 판마다의 계산 결과를 넣거나 갈아 끼운다(판 · 실전마다 한 줄 — 규칙 판이 바뀌면 그 줄을 새 결과로) */
+export async function saveSignalResults(
+  tx: PracticeSql,
+  kind: "run" | "exam",
+  rows: readonly {
+    targetId: string;
+    studentId: string;
+    setId: string;
+    revision: number;
+    packets: number;
+    bytes: number;
+    result: object;
+  }[],
+  rulesVersion: number,
+  computedAt: string,
+): Promise<void> {
+  if (!rows.length) return;
+  const column = kind === "run" ? "run_id" : "exam_id";
+  await tx.query(
+    `INSERT INTO english_listening_practice_signal_result
+       (target_id, ${column}, student_id, set_id, rules_version, revision, packets, bytes, result, computed_at)
+     SELECT x.target_id, x.target_id, x.student_id, x.set_id, $2::int, x.revision, x.packets, x.bytes, x.result, $3::timestamptz
+     FROM jsonb_to_recordset($1::jsonb) AS x(target_id uuid, student_id uuid, set_id uuid, revision int, packets int, bytes int, result jsonb)
+     ON CONFLICT (target_id) DO UPDATE SET
+       rules_version = EXCLUDED.rules_version, revision = EXCLUDED.revision, packets = EXCLUDED.packets,
+       bytes = EXCLUDED.bytes, result = EXCLUDED.result, computed_at = EXCLUDED.computed_at`,
+    [
+      JSON.stringify(
+        rows.map((r) => ({
+          target_id: r.targetId,
+          student_id: r.studentId,
+          set_id: r.setId,
+          revision: r.revision,
+          packets: r.packets,
+          bytes: r.bytes,
+          result: r.result,
+        })),
+      ),
+      rulesVersion,
+      computedAt,
+    ],
+  );
+}
 /** 판 · 실전 여럿의 꾸러미(받은 차례) — 묶음마다 한 번씩 읽는다 */
 export async function signalRowsOf(
   tx: PracticeSql,
@@ -140,13 +262,20 @@ export async function signalRowsOf(
   return out;
 }
 
-/** 기간 안에 연 문항 판 — 신호 계산에 쓰는 칸만 */
+/** 기간 안에 연 문항 판 — 신호 계산에 쓰는 칸만(🔴 답 · 정답은 판 상태에서 — 검토 F1 · F2) */
 export interface SignalRunRow {
   id: string;
   student_id: string;
   set_id: string;
   item_id: string;
   set_version: number;
+  revision: number;
+  /** `state.answers` — 고른 답을 고른 차례대로 */
+  answers: number[] | null;
+  /** `state.item.answer` — 판을 연 때의 정답 */
+  answer_key: number | null;
+  /** 실전에서 틀린 문항을 이은 판 */
+  carried: boolean;
   dictation_form: "basic" | "advanced" | null;
   homework_id: string | null;
   started_at: string;
@@ -173,7 +302,9 @@ export async function signalRunsOf(
   }
   return tx.query<SignalRunRow>(
     `SELECT r.id::text AS id, r.student_id::text AS student_id, r.set_id::text AS set_id, r.item_id::text AS item_id,
-       r.set_version::int AS set_version, r.state->'dictation'->>'form' AS dictation_form,
+       r.set_version::int AS set_version, r.revision::int AS revision, r.state->'answers' AS answers,
+       (r.state->'item'->>'answer')::int AS answer_key, (r.state->>'fromExam') IS NOT NULL AS carried,
+       r.state->'dictation'->>'form' AS dictation_form,
        r.homework_id::text AS homework_id, ${TS("r.started_at")} AS started_at, ${TS("r.finished_at")} AS finished_at
      FROM english_listening_practice_run r
      WHERE ${where.join(" AND ")}
@@ -187,6 +318,7 @@ export interface SignalExamRow {
   student_id: string;
   set_id: string;
   set_version: number;
+  revision: number;
   state: ExamState;
   started_at: string;
   finished_at: string | null;
@@ -212,7 +344,8 @@ export async function signalExamsOf(
   }
   return tx.query<SignalExamRow>(
     `SELECT e.id::text AS id, e.student_id::text AS student_id, e.set_id::text AS set_id,
-       e.set_version::int AS set_version, e.state, ${TS("e.started_at")} AS started_at, ${TS("e.finished_at")} AS finished_at
+       e.set_version::int AS set_version, e.revision::int AS revision, e.state, ${TS("e.started_at")} AS started_at,
+       ${TS("e.finished_at")} AS finished_at
      FROM english_listening_practice_exam e
      WHERE ${where.join(" AND ")}
      ORDER BY e.started_at, e.id`,
