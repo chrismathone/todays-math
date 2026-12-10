@@ -1,0 +1,978 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>교사 듣기평가 연습 — Wire 다섯 안 (2026-12-10)</title>
+<style>
+/*
+  D-07 Wire — 오늘의 영어 «영어듣기»의 교사 쪽 듣기평가 연습(전국 영어듣기능력평가 24회차 + 변형 하 · 중 · 상).
+  안마다 짜임만 다르고 색 · 부품은 지금 작업실 그대로(메모리 «시안은 실제 색으로»).
+  값의 출처(2026-12-10 · main 5e4061021):
+  · 셸 — Workroom.module.css: 옆 메뉴 240px · padding 18 · 메뉴 줄 44px · gap 5 · 금 margin-top 16 / padding-top 12 ·
+         .main margin-left 240 · 상단 줄 없음(2026-10-17 걷음) · 작업 영역 안쪽 16px 20px → 1440 폭에서 화면 1160
+  · 오늘 영어 색 — globals.css `[data-product="english"]`(accent #f43f5e · soft #fff1f2 · track #e8dce0 · control #d5bdc3 · bg #f8f5f6)
+                 + Workroom.module.css 옆 메뉴(#38242c · 글 #d9c2ca · 그림 #b594a2 · 고른 줄 #63414f · 금 #583b48)
+  · 머리 — WorkspacePageHeader(h1 24px 750 · 설명 14px #52617a · 최소 높이 60 · 아래 16)
+  · 영역 단추 — EnglishTabs.module.css(44px · 테두리 control · 고른 것 soft 바탕 + accent) · 듣기 .areaTabs(아래 금 · 24)
+  · 표 — PrivateLibrary.module.css .table(머리 12px 600 · 바탕 bg) · 카드 모서리 12 · 조작 44px · 모서리 8 · 글자 14
+  · 고르기 창 — picker-dialog.module.css(880 · 넓은 창 1200 · 모서리 14 · 머리 16/20 · 뒷막 #10213fb3)
+  화면은 1440 폭으로 그리고, 문서 폭이 좁으면 통째로 줄인다.
+*/
+@font-face{font-family:Pretendard;src:url('../../../public/fonts/PretendardVariable.woff2') format('woff2');font-weight:100 900;font-display:block}
+:root{
+  --sans:Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  --ink:#172b4d; --muted:#596c86; --sub:#52617a;
+  --accent:#f43f5e; --accent-h:#e11d48; --soft:#fff1f2; --soft-h:#ffe4e6; --line:#fecdd3; --line-soft:#ffe4e6; --wash:#fff8f9; --focus:#fda4af;
+  --control:#d5bdc3; --track:#e8dce0; --bg:#f8f5f6; --neutral:#edf0f6; --surface:#fff;
+  --done:#1d7550; --done-bg:#e9f5ee; --warn:#8a5a06; --warn-bg:#fff4df; --danger:#b42318; --danger-bg:#fff0ee;
+  --nav:#38242c; --nav-border:#49323c; --nav-line:#583b48; --nav-text:#d9c2ca; --nav-icon:#b594a2; --nav-active:#63414f; --nav-active-icon:#edbac7;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#e9ebef;color:var(--ink);font:14px/1.5 var(--sans)}
+.doc{width:1520px;margin:0 auto;padding:28px 40px 96px;zoom:var(--z,1)}
+.doc>.eyebrow{margin:0;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--muted)}
+.doc>h1{margin:4px 0 8px;font-size:30px;letter-spacing:-.03em;font-weight:800}
+.lede{margin:0 0 6px;max-width:1100px;color:#33465f;font-size:16px}
+.jump{position:sticky;top:0;z-index:20;display:flex;gap:6px;flex-wrap:wrap;padding:10px 0;margin:18px 0 0;background:#e9ebef;border-bottom:1px solid #d6dae2}
+.jump a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:8px;color:var(--ink);font-weight:650;text-decoration:none;border:1px solid transparent}
+.jump a:hover{background:#fff;border-color:#cfd5df}
+.jump a b{margin-right:6px}
+
+/* 문서 쪽 상자(노트 · 비교) — 화면 폭 1440 으로 맞춰 PNG 로 찍는다 */
+.sheet{width:1440px;background:#fff;border:1px solid #d9dfe8;border-radius:12px;padding:28px 32px 32px;margin:22px 0}
+.sheet h2{margin:0 0 6px;font-size:22px;letter-spacing:-.02em}
+.sheet h3{margin:20px 0 8px;font-size:16px}
+.sheet p{margin:4px 0;color:#33465f}
+.sheet ul,.sheet ol{margin:6px 0;padding-left:22px;display:grid;gap:5px;color:#33465f}
+.sheet li b{color:var(--ink)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.cols3{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:24px}
+table.dt{width:100%;border-collapse:collapse;font-size:13.5px}
+table.dt th,table.dt td{border:1px solid #dde3ec;padding:8px 10px;text-align:left;vertical-align:top}
+table.dt th{background:#f4f6fa;font-weight:700;color:#33465f}
+table.dt td.k{font-weight:700;background:#fafbfc;white-space:nowrap}
+.ask li{padding-left:2px}
+.ask li b{display:inline}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+
+/* 안 */
+.opt{margin:40px 0 0}
+.opt>h2{margin:0;font-size:26px;letter-spacing:-.02em}
+.opt>h2 b{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:8px;background:var(--ink);color:#fff;margin-right:10px;font-size:20px;vertical-align:2px}
+.opt>.one{margin:6px 0 4px;font-size:16px;color:#33465f;max-width:1300px}
+.opt>.how{margin:0 0 6px;font-size:13.5px;color:var(--muted);max-width:1300px}
+.cap{margin:22px 0 8px;font-size:15px;font-weight:700}
+.cap small{margin-left:10px;font-weight:500;color:var(--muted);font-size:13px}
+
+/* ───────── 화면(1440) ───────── */
+.frame{position:relative;width:1440px;border-radius:10px;overflow:hidden;box-shadow:0 1px 0 #cfd5df,0 8px 28px #172b4d1f;background:var(--bg)}
+.scr{position:relative;display:grid;grid-template-columns:240px minmax(0,1fr);width:1440px;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;overflow:hidden}
+.scr svg.i{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tagex{position:absolute;right:12px;bottom:10px;z-index:60;padding:2px 8px;border:1px solid var(--track);border-radius:6px;background:#fff;color:var(--muted);font-size:12px;font-weight:600}
+
+/* 옆 메뉴 */
+.sb{display:flex;flex-direction:column;padding:18px;background:var(--nav);color:var(--nav-text);border-right:1px solid var(--nav-border);min-height:0}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:44px;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:8px;color:#fff;font-size:22px;font-weight:780;letter-spacing:-.8px;white-space:nowrap}
+.brand svg{width:36px;height:36px}
+.brand .chev{color:#b594a2;display:inline-flex}
+.tog{display:grid;place-items:center;width:36px;height:44px;color:#b594a2;border-radius:8px}
+.nav{display:flex;flex-direction:column;gap:5px}
+.nav .it{position:relative;display:flex;align-items:center;gap:11px;min-height:44px;padding:0 12px;border-radius:8px;color:var(--nav-text);font-weight:600}
+.nav .it svg{color:var(--nav-icon)}
+.nav .it.on{background:var(--nav-active);color:#fff}
+.nav .it.on svg{color:var(--nav-active-icon)}
+.nav .it .new{margin-left:auto;padding:0 6px;border:1px dashed #edbac7;border-radius:5px;color:#edbac7;font-size:11px;font-weight:700}
+.nav .grp{margin-top:11px;padding-top:0;border-top:1px solid var(--nav-line);height:1px;margin-bottom:6px}
+.acct{margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px 7px 0;border-top:1px solid var(--nav-line)}
+.acct .av{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#63414f;color:#f7e6eb;font-size:12px;font-weight:700}
+.acct strong{display:block;color:#ead5de;font-size:12px}
+.acct small{display:block;color:#bea0ac;font-size:12px;margin-top:2px}
+
+/* 작업 영역 */
+.mn{min-width:0;min-height:0;position:relative}
+.ct{padding:16px 20px;display:flex;flex-direction:column;min-height:100%}
+.ph{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:16px;min-height:60px;margin:0 0 16px}
+.ph h1{margin:0;font-size:24px;font-weight:750;letter-spacing:-.035em;line-height:1.3}
+.ph p{margin:4px 0 0;color:var(--sub)}
+.ph .act{display:flex;gap:8px;align-items:center;min-height:44px}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:32px;color:var(--accent);font-weight:650;font-size:13px;margin:0 0 2px}
+.back svg{transform:rotate(180deg)}
+.pt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--track)}
+.pt .tab{min-height:44px;padding:10px 14px;border:1px solid var(--control);border-radius:8px;background:#fff;font-weight:600;white-space:nowrap}
+.pt .tab.on{border-color:var(--accent);background:var(--soft);color:var(--accent)}
+.pt .tab .nw{margin-left:6px;font-size:11px;font-weight:700;color:var(--accent)}
+.ut{display:flex;gap:8px;margin:-4px 0 16px;border-bottom:1px solid var(--track)}
+.ut span{position:relative;display:inline-flex;align-items:center;height:44px;padding:0 20px;color:var(--sub);font-weight:600;white-space:nowrap}
+.ut span.on{color:var(--accent)}
+.ut span.on::after{content:"";position:absolute;left:16px;right:16px;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--accent)}
+
+/* 부품 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--control);border-radius:8px;background:#fff;color:var(--ink);font-weight:600;white-space:nowrap}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sm{min-height:36px;padding:0 11px;font-size:13px}
+.btn.xs{min-height:30px;padding:0 9px;font-size:12px;border-radius:6px}
+.btn.quiet{border-color:transparent;background:transparent;color:var(--accent)}
+.btn.dis{opacity:.45}
+.card{background:#fff;border:1px solid var(--track);border-radius:12px}
+.card.pad{padding:20px 24px}
+.card>header{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 20px;border-bottom:1px solid var(--track)}
+.card>header h2,.card>header h3{margin:0;font-size:18px;font-weight:700}
+.card>header h3{font-size:15px}
+.card>header .m{color:var(--muted);font-size:13px}
+.card>header .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.secH{margin:0 0 10px;font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+.secH small{font-weight:500;color:var(--muted);font-size:12px}
+.f{display:flex;flex-direction:column;gap:6px;min-width:0}
+.f>label,.lbl{font-size:12px;font-weight:600;color:var(--muted)}
+.f .hint{font-size:12px;color:var(--muted)}
+.f>.seg,.f>.days,.f>.stepper,.f>.sw{align-self:flex-start}
+.f>.seg.full{align-self:stretch}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 20px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 18px}
+.span2{grid-column:span 2}.span3{grid-column:span 3}.span4{grid-column:1/-1}
+.sep{height:1px;background:var(--track);margin:18px 0}
+.seg{display:inline-flex;border:1px solid var(--control);border-radius:8px;overflow:hidden;background:#fff;max-width:100%}
+.seg span{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 14px;border-right:1px solid var(--control);font-weight:600;white-space:nowrap}
+.seg span:last-child{border-right:0}
+.seg span.on{background:var(--soft);color:var(--accent)}
+.seg.sm span{min-height:34px;padding:0 10px;font-size:13px}
+.seg.full{display:flex}.seg.full span{flex:1}
+.days{display:flex;gap:6px}
+.days span{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--control);border-radius:8px;background:#fff;font-weight:600}
+.days span.on{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+.days.sm{gap:4px}.days.sm span{width:34px;height:36px;font-size:13px}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--control);border-radius:8px;background:#fff;overflow:hidden}
+.stepper b{min-width:64px;text-align:center;font-size:15px;font-variant-numeric:tabular-nums}
+.stepper span{display:grid;place-items:center;width:44px;height:42px;color:var(--ink);font-size:18px;font-weight:600}
+.stepper span:first-child{border-right:1px solid var(--control)}.stepper span:last-child{border-left:1px solid var(--control)}
+.stepper.sm span{width:36px;height:34px}.stepper.sm b{min-width:52px;font-size:14px}
+.sel,.inp{display:flex;align-items:center;justify-content:flex-start;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--control);border-radius:8px;background:#fff;white-space:nowrap;min-width:0}
+.sel::after{content:"";width:8px;height:8px;border-right:1.6px solid var(--muted);border-bottom:1.6px solid var(--muted);transform:rotate(45deg) translateY(-3px);flex:none;margin-left:auto}
+.sel.sm,.inp.sm{min-height:36px;font-size:13px}
+.inp svg{margin-left:auto}
+.sel em,.inp em{font-style:normal;color:var(--muted)}
+.pick{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 4px 0 12px;border:1px solid var(--track);border-radius:8px;background:#fff}
+.pick b{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pick em{font-style:normal;color:var(--muted);white-space:nowrap}
+.pick .btn{margin-left:auto;min-height:36px}
+.sw{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:600}
+.sw i{position:relative;width:40px;height:24px;border-radius:12px;background:#cfd6e1;flex:none}
+.sw i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0003}
+.sw.on i{background:var(--accent)}.sw.on i::after{left:19px}
+.sw em{font-style:normal;color:var(--muted);font-weight:500;font-size:13px}
+.note{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:8px;background:var(--neutral);color:#33465f;font-size:13px}
+.note.warn{background:var(--warn-bg);color:var(--warn)}
+.note.bad{background:var(--danger-bg);color:var(--danger)}
+.pill{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:6px;font-size:12px;font-weight:650;white-space:nowrap;background:var(--neutral);color:var(--muted)}
+.pill.ok{background:var(--done-bg);color:var(--done)}
+.pill.wait{background:var(--warn-bg);color:var(--warn)}
+.pill.bad{background:var(--danger-bg);color:var(--danger)}
+.pill.acc{background:var(--soft);color:var(--accent)}
+.pill.line{background:#fff;border:1px solid var(--track)}
+.mut{color:var(--muted)}.sm12{font-size:12px}.sm13{font-size:13px}.num{font-variant-numeric:tabular-nums}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--control);border-radius:18px;background:#fff;font-weight:600;font-size:13px;white-space:nowrap}
+.chip.bad{border-color:#f3c3bd;background:var(--danger-bg);color:var(--danger)}
+
+/* 표 */
+table.tb{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}
+table.tb th{padding:10px 12px;background:var(--bg);color:var(--muted);font-size:12px;font-weight:600;text-align:left;white-space:nowrap;border-bottom:1px solid var(--track)}
+table.tb td{padding:11px 12px;border-bottom:1px solid var(--track);vertical-align:middle}
+table.tb tr:last-child td{border-bottom:0}
+table.tb.cmp td{padding:8px 12px}
+table.tb td.r,table.tb th.r{text-align:right}
+table.tb td.c,table.tb th.c{text-align:center}
+.nm{font-weight:650}
+.nmb{display:inline-flex;align-items:center;min-height:32px;padding:0 4px;margin:0 -4px;border-radius:6px;color:var(--ink);font-weight:650;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.bar{position:relative;height:8px;border-radius:4px;background:var(--neutral);overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--done)}
+.bar.acc i{background:var(--accent)}.bar.ink i{background:#7a8aa3}.bar.warn i{background:#d1a847}
+.pct{display:flex;align-items:center;gap:8px}.pct .bar{flex:1}.pct b{min-width:38px;text-align:right;font-weight:650;font-variant-numeric:tabular-nums}
+
+/* 검사표 기호 */
+.s{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:5px;font-size:13px;font-weight:800;line-height:1}
+.s.o{color:var(--done)}
+.s.p{color:var(--warn)}
+.s.x{color:var(--danger);background:var(--danger-bg)}
+.s.t{color:#9aa6b8}
+.s.f{color:transparent}
+button.s{border:0;background:transparent;padding:0;font-family:inherit}
+button.s.x{background:var(--danger-bg)}
+.grid{border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:13px}
+.grid th,.grid td{padding:0;text-align:center;border-bottom:1px solid var(--track);height:38px}
+.grid thead th{height:46px;background:var(--bg);color:var(--muted);font-size:11.5px;font-weight:600;line-height:1.2}
+.grid thead th b{display:block;font-size:12.5px;color:var(--ink);font-weight:650}
+.grid thead th.we b{color:#a7b0be}
+.grid th.nm,.grid td.nm{text-align:left;padding-left:16px}
+.grid td.we,.grid th.we{background:#f2eef0}
+.grid td.today,.grid th.today{box-shadow:inset 2px 0 0 var(--accent),inset -2px 0 0 var(--accent)}
+.grid th.today b{color:var(--accent)}
+.grid td.m,.grid th.m{text-align:right;padding-right:14px;font-variant-numeric:tabular-nums;border-left:1px solid var(--track)}
+.grid td.m+td.m,.grid th.m+th.m{border-left:0}
+.grid tr.sum td{background:var(--bg);font-size:12px;color:var(--muted);font-weight:600}
+.grid tr.late td.nm{box-shadow:inset 3px 0 0 var(--danger)}
+
+/* 덮개 */
+.veil{position:absolute;inset:0;z-index:40;background:#10213fb3}
+.veil.lite{background:#10213f59}
+.dlg{position:absolute;z-index:50;background:#fff;border:1px solid var(--track);border-radius:14px;box-shadow:0 18px 60px #14243d40;display:flex;flex-direction:column;overflow:hidden}
+.dlg>header{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--track)}
+.dlg>header h2{margin:0;font-size:17px;font-weight:700}
+.dlg>header .r{margin-left:auto;display:flex;gap:8px}
+.dlg>header .btn{min-height:40px}
+.dlg>.body{flex:1;min-height:0;overflow:hidden;padding:18px 20px}
+.dlg>footer{display:flex;align-items:center;gap:10px;padding:12px 20px;border-top:1px solid var(--track);background:#fcfbfb;font-size:13px;color:var(--muted)}
+.drawer{position:absolute;z-index:50;top:0;right:0;bottom:0;background:#fff;border-left:1px solid var(--track);box-shadow:-16px 0 40px #14243d33;display:flex;flex-direction:column}
+.drawer>header{display:flex;align-items:center;gap:12px;min-height:72px;padding:12px 20px;border-bottom:1px solid var(--track)}
+.drawer>header h2{margin:0;font-size:18px}
+.drawer>header .r{margin-left:auto;display:flex;gap:8px}
+.drawer>.body{flex:1;min-height:0;overflow:hidden;padding:16px 20px;display:flex;flex-direction:column;gap:16px}
+
+/* 리포트 조각 */
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tile{border:1px solid var(--track);border-radius:10px;padding:12px 14px;background:#fff}
+.tile .lbl{display:block}
+.tile b{display:block;margin-top:2px;font-size:22px;font-weight:750;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tile b small{font-size:13px;font-weight:600;color:var(--muted);margin-left:4px}
+.tile span{font-size:12px;color:var(--muted)}
+.types{display:grid;gap:6px}
+.types .ty{display:grid;grid-template-columns:118px 1fr 58px;gap:10px;align-items:center;font-size:13px}
+.types .ty .bar{height:10px}
+.types .ty b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.types .ty.weak span{color:var(--danger);font-weight:650}
+.types .ty.weak .bar i{background:#d96447}
+.band{position:relative;height:30px;margin:6px 0 20px}
+.bandl{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted)}
+.bandl b{color:var(--ink);font-weight:650}
+.band .trk{position:absolute;left:0;right:0;top:12px;height:8px;border-radius:4px;background:linear-gradient(90deg,#eef1f5 0 70%,var(--done-bg) 70%)}
+.band .cut{position:absolute;top:4px;width:2px;height:24px;background:var(--ink)}
+.band .cut::after{content:attr(data-l);position:absolute;top:26px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--muted);white-space:nowrap}
+.band .dot{position:absolute;top:6px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#fff;border:3px solid var(--accent)}
+.band .dot.last{background:var(--accent)}
+.band .tk{position:absolute;top:26px;font-size:11px;color:var(--muted);transform:translateX(-50%)}
+.sent{display:grid;gap:0}
+.sent>div{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--track)}
+.sent>div:last-child{border-bottom:0}
+.sent .play{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 10px;border:1px solid var(--control);border-radius:8px;background:#fff;color:var(--ink);font-size:13px;font-weight:600}
+.sent p{margin:0;font-size:13.5px;line-height:1.4}
+.sent p small{display:block;color:var(--muted);font-size:12px}
+.sent em{font-style:normal;font-size:12px;color:var(--muted);white-space:nowrap}
+.dict{display:flex;align-items:flex-end;gap:3px;height:64px;padding-bottom:2px;border-bottom:1px solid var(--track);position:relative}
+.dict i{flex:1;background:#c9d3e1;border-radius:2px 2px 0 0}
+.dict i.ok{background:#8cc2a6}.dict i.no{background:#e8a598}.dict i.x{background:transparent;border-bottom:2px dotted var(--danger)}
+.dict .line70{position:absolute;left:0;right:0;border-top:1px dashed var(--ink)}
+.dict .line70::after{content:"70";position:absolute;right:0;top:-15px;font-size:10px;color:var(--muted)}
+
+/* 회차 */
+.lvl{display:inline-flex;align-items:center;gap:6px}
+.dotst{width:8px;height:8px;border-radius:50%;background:#c3cad6;flex:none}
+.dotst.ok{background:var(--done)}.dotst.wait{background:#d1a847}.dotst.make{background:#c3cad6}
+.player{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid var(--control);border-radius:4px;background:var(--soft)}
+.player .pb{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:1px solid var(--accent);border-radius:8px;background:#fff;color:var(--accent);font-weight:600;white-space:nowrap}
+.player .tr{flex:1;min-width:80px;height:42px;margin:0;accent-color:var(--accent)}
+.player .tm{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* 쪽(A4) */
+.paper{background:#fff;box-shadow:0 0 0 1px #c9ced6,0 6px 18px #0000001c;position:relative}
+</style>
+</head>
+<body>
+<div class="doc" id="doc">
+  <p class="eyebrow">D-07 WIRE · 2026-12-10 · 오늘의 영어 · 영어듣기 · 교사 쪽</p>
+  <h1>듣기평가 연습 — 교사 화면 Wire 다섯 안</h1>
+  <p class="lede">중1 ~ 고3 <b>2025 · 2026 전국 영어듣기능력평가 24회차</b>와 회차마다 변형 하 · 중 · 상을 숙제로 걸고, 검사하고, 학생 한 명을 보고, 회차를 고르는 네 장면을 안 다섯으로 그렸습니다. 안끼리는 <b>짜임</b>만 다르고, 색 · 부품은 지금 오늘의 영어 작업실 그대로입니다. 학생 화면은 다른 갈래가 그립니다.</p>
+  <p class="lede" style="font-size:14px;color:var(--muted)">모든 학생 이름 · 학원 이름 · 수치 · 영어 문장은 지어낸 예시입니다. 서일 관리 페이지에서 본 학생 정보는 쓰지 않았습니다. 화면은 1440 폭(옆 메뉴 240 · 작업 영역 1200 · 안쪽 20 → 화면 1160)으로 그렸습니다.</p>
+  <nav class="jump" aria-label="바로 가기">
+    <a href="#notes"><b>노트</b>읽는 법 · 여쭐 것</a>
+    <a href="#opt-A"><b>A</b>기능별 탭</a>
+    <a href="#opt-B"><b>B</b>단계와 펼치기</a>
+    <a href="#opt-C"><b>C</b>반 화면 안</a>
+    <a href="#opt-D"><b>D</b>오늘 먼저</a>
+    <a href="#opt-E"><b>E</b>학생 표 하나</a>
+    <a href="#compare"><b>비교</b>안끼리</a>
+  </nav>
+
+  <section class="sheet" id="notes"></section>
+  <div id="common"></div>
+  <div id="opts"></div>
+  <section class="sheet" id="compare"></section>
+</div>
+
+<script>
+/* ───────── 아이콘 — 제품에 있는 것만(WorkspaceIcon.tsx 의 선 · 옆 메뉴 접기 단추의 선). 재생은 제품처럼 글 단추 «재생 · 일시정지» ───────── */
+const IC = {
+  home:'<path d="m3 10 9-7 9 7v10H3Z"/><path d="M9 20v-7h6v7"/>',
+  bank:'<rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="16" rx="1"/><path d="m18 4 3 15M4 8h3m4 0h3"/>',
+  crop:'<path d="M7 3v14h14M3 7h14v14M11 3v4m10 4h-4"/><path d="m11 13 10-10"/>',
+  exam:'<path d="M6 3h8l4 4v14H6ZM14 3v5h4"/><path d="M9 17v-3m3 3v-6m3 6v-4"/>',
+  folder:'<path d="M3 7V4h7l3 3h8v13H3Zm0 3h18"/>',
+  spark:'<path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z"/>',
+  headphones:'<path d="M4 14v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="12" width="4" height="8" rx="2"/><rect x="17" y="12" width="4" height="8" rx="2"/>',
+  paper:'<path d="M5 3h10l4 4v14H5Z"/><path d="M14 3v5h5M9 12h6m-6 4h6"/>',
+  down:'<path d="m6 9 6 6 6-6"/>',
+  print:'<path d="M7 8V3h10v5M7 17H3V8h18v9h-4M7 14h10v7H7Z"/>',
+  close:'<path d="m6 6 12 12M6 18 18 6"/>',
+  chev:'<path d="m9 5 7 7-7 7"/>',
+  plus:'<path d="M12 4v16M4 12h16"/>',
+  check:'<path d="m5 12 4 4L19 6"/>',
+  collapse:'<path d="m19 6-6 6 6 6m-7-12-6 6 6 6"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
+  search:'<circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/>',
+};
+const ic = (n, s = 18) => `<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+const MARK = '<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#fff" d="M6 10L23 14Q27 15 30 18V54L23 50L6 46Q4 45.5 4 43.5V12Q4 9.5 6 10Z"/><path fill="#fff" fill-rule="evenodd" d="M34 18Q37 15 41 14L58 10Q60 9.5 60 12V43.5Q60 45.5 58 46L41 50L34 54Z M44 22H50V28H56V34H50V40H44V34H38V28H44Z"/></svg>';
+
+/* ───────── 옆 메뉴(UnifiedWorkspace.tsx englishNav 차례 그대로) ───────── */
+const NAV = [
+  ['english', '오늘의 작업', 'home', 'c'], ['english-questions', '시험지 만들기', 'bank', 'c'],
+  ['english-studio', '문제 추출', 'crop', 'c'], ['english-exam-analysis', '기출분석', 'exam', 'c'],
+  ['english-library', '내 시험지', 'folder', 'c'],
+  ['english-maker', 'AI 문제 제작', 'spark', 'o'], ['english-listening', '영어듣기', 'headphones', 'o'],
+  ['english-bank', '자료은행', 'paper', 'o'],
+];
+function sidebar(active, withHomework) {
+  const items = [];
+  NAV.forEach(([id, label, icon, g], i) => {
+    if (g === 'o' && NAV[i - 1][3] === 'c') items.push('<div class="grp"></div>');
+    items.push(`<span class="it${id === active ? ' on' : ''}">${ic(icon, 20)}${label}</span>`);
+    if (withHomework && id === 'english-listening')
+      items.push(`<span class="it${active === 'hw' ? ' on' : ''}">${ic('clock', 20)}듣기 숙제<span class="new">새 메뉴</span></span>`);
+  });
+  return `<aside class="sb"><div class="sh"><span class="brand">${MARK}오늘의 영어<span class="chev">${ic('down', 16)}</span></span><span class="tog">${ic('collapse', 19)}</span></div>
+  <nav class="nav">${items.join('')}</nav>
+  <div class="acct"><span class="av">원장</span><span><strong>예시 원장</strong><small>지어낸 영어학원</small></span></div></aside>`;
+}
+function screen(id, o) {
+  return `<div class="frame" id="${id}"><div class="scr" style="height:${o.h || 900}px">${sidebar(o.nav || 'english-listening', o.hwMenu)}<main class="mn"><div class="ct">${o.body}</div></main>${o.over || ''}</div><span class="tagex">예시 자료 · 지어낸 이름</span></div>`;
+}
+const header = (title, desc, act = '') => `<header class="ph"><div><h1>${title}</h1><p>${desc}</p></div><div class="act">${act}</div></header>`;
+const LISTEN_DESC = '듣기 자료를 준비하고 수업·학습·짧은 연습평가에 사용합니다.';
+function pills(list, on) {
+  return `<nav class="pt">${list.map((t) => `<span class="tab${t === on ? ' on' : ''}">${t}${/듣기평가|반별|학생별/.test(t) ? '<span class="nw">새</span>' : ''}</span>`).join('')}</nav>`;
+}
+const PILLS = ['듣기 자료', '만들기', '과제와 결과'];
+const ut = (list, on) => `<div class="ut">${list.map((t) => `<span class="${t === on ? 'on' : ''}">${t}</span>`).join('')}</div>`;
+const seg = (list, on, cls = '') => `<span class="seg ${cls}">${list.map((t) => `<span class="${t === on || (Array.isArray(on) && on.includes(t)) ? 'on' : ''}">${t}</span>`).join('')}</span>`;
+const days = (on = ['월', '화', '수', '목', '금'], cls = '') => `<span class="days ${cls}">${['월', '화', '수', '목', '금', '토', '일'].map((d) => `<span class="${on.includes(d) ? 'on' : ''}">${d}</span>`).join('')}</span>`;
+const stepper = (v, cls = '') => `<span class="stepper ${cls}"><span>−</span><b>${v}</b><span>+</span></span>`;
+const sw = (on, label, em = '') => `<span class="sw${on ? ' on' : ''}"><i></i>${label}${em ? ` <em>${em}</em>` : ''}</span>`;
+const pct = (v, cls = '') => `<span class="pct"><span class="bar ${cls}"><i style="width:${v}%"></i></span><b>${v}%</b></span>`;
+
+/* ───────── 예시 자료(지어낸 것) ───────── */
+const GRADES = ['중1', '중2', '중3', '고1', '고2', '고3'];
+const ROUNDS = [
+  { k: '2025-1', t: '2025 1회', when: '2025-04 시행' }, { k: '2025-2', t: '2025 2회', when: '2025-09 시행' },
+  { k: '2026-1', t: '2026 1회', when: '2026-04 시행' }, { k: '2026-2', t: '2026 2회', when: '2026-09 시행' },
+];
+const LEVELS = ['실제 기출', '변형 하', '변형 중', '변형 상'];
+// 회차 × 난이도 준비 상태(지어낸 것 — 변형은 만드는 중)
+function readiness(gi, ri, li) {
+  if (li === 0) return gi <= 3 || ri < 3 ? 'ok' : 'wait';
+  if (gi === 1) return li === 3 && ri === 3 ? 'wait' : 'ok';
+  if (gi === 0 || gi === 2) return ri < 2 ? 'ok' : (li === 1 ? 'wait' : 'make');
+  return ri === 0 && li < 3 ? 'wait' : 'make';
+}
+const RD = { ok: ['준비됨', 'ok'], wait: ['검수 대기', 'wait'], make: ['만드는 중', ''] };
+const TYPES = ['그림 정보', '목적 · 의도', '심정 · 태도', '장소 · 관계', '할 일 · 부탁', '숫자(시각 · 금액)', '언급하지 않은 것', '내용 일치', '주제 · 요지', '도표', '적절한 응답'];
+
+const CLASSES = [
+  { n: '중2 화목반', g: '중2', c: 12, hw: '진행 중', today: '7/12', late: 3 },
+  { n: '중1 월수금반', g: '중1', c: 10, hw: '진행 중', today: '8/10', late: 1 },
+  { n: '중3 화목반', g: '중3', c: 9, hw: '진행 중', today: '5/9', late: 2 },
+  { n: '고1 토요반', g: '고1', c: 8, hw: '12-14 시작', today: '—', late: 0 },
+];
+// 중2 화목반 — 이름 · 성실도(완료 확률) · 일부 확률 · 한 번에 확률
+const STU = [
+  ['윤채원', .99, .01, .82], ['강서윤', .93, .05, .78], ['신유나', .92, .05, .76], ['정하율', .9, .06, .74],
+  ['서예준', .88, .07, .71], ['김도현', .86, .08, .72], ['장민서', .84, .1, .69], ['박지후', .82, .1, .66],
+  ['최준호', .77, .12, .63], ['남궁하린', .76, .12, .67], ['이건우', .62, .2, .58], ['오태민', .52, .18, .55],
+];
+function hash(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rnd(key) { let x = hash(key) || 1; x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return ((x >>> 0) % 10000) / 10000; }
+// 날짜: 2026-11-01 은 일요일 · 2026-12-01 은 화요일 · 오늘 2026-12-10(목)
+const dow = (m, d) => (m === 11 ? (d - 1) % 7 : (d + 1) % 7); // 0=일
+const DOWS = ['일', '월', '화', '수', '목', '금', '토'];
+const isWd = (m, d) => { const w = dow(m, d); return w >= 1 && w <= 5; };
+const FORCE = {
+  '오태민': { '12-9': 'x', '12-8': 'x', '12-4': 'p', '11-24': 'x', '12-10': 't' },
+  '이건우': { '12-9': 'x', '12-8': 'p', '12-3': 'x', '12-10': 't' },
+  '남궁하린': { '12-9': 'x', '12-10': 't' },
+  '하은솔': { '12-9': 'x', '12-10': 't' }, '류시온': { '12-9': 'x', '12-10': 't' }, '문가람': { '12-9': 'x', '12-8': 'p', '12-10': 't' },
+  '김도현': { '11-24': 'x', '11-13': 'p', '12-8': 'p', '12-10': 'o' },
+  '윤채원': { '12-10': 'o' }, '강서윤': { '12-10': 'o' }, '신유나': { '12-10': 'o' }, '정하율': { '12-10': 'o' },
+  '서예준': { '12-10': 'o' }, '장민서': { '12-10': 'o' },
+  '박지후': { '12-10': 't' }, '최준호': { '12-10': 't' },
+};
+function st(s, m, d) {
+  const [name, pd, pp] = s;
+  if (m === 12 && d > 10) return 'f';
+  if (!isWd(m, d)) return 'n';
+  if (m === 11 && d < 2) return 'n';
+  const f = FORCE[name] && FORCE[name][`${m}-${d}`]; if (f) return f;
+  const r = rnd(`${name}|${m}|${d}`);
+  if (name === '윤채원' || name === '김도현') return 'o';
+  return r < pd ? 'o' : r < pd + pp ? 'p' : 'x';
+}
+function rec(s, m, d) {
+  const [name, , , p1] = s; const k = st(s, m, d);
+  const q = k === 'o' ? 5 : k === 'p' ? 2 + Math.floor(rnd(`q${name}${m}${d}`) * 3) : 0;
+  let first = 0; for (let i = 0; i < q; i++) if (rnd(`f${name}${m}${d}${i}`) < p1) first++;
+  const dict = name === '김도현' ? Math.round(62 + rnd(`d${name}${m}${d}`) * 36) : Math.round(58 + rnd(`d${name}${m}${d}`) * 40 + (p1 - .65) * 30);
+  const pass = k === 'o' && dict >= 70;
+  return { k, q, first, dict: Math.min(100, dict), pass, rep: q ? Math.round((q - first) * 1.6 + rnd(`r${name}${m}${d}`) * 2) : 0, min: q ? 6 + Math.round(rnd(`m${name}${m}${d}`) * 8) : 0 };
+}
+function metrics(s, list) { // list: [[m,d],...] 지난 숙제 날만(오늘 제외)
+  let hw = 0, done = 0, pass = 0, q = 0, first = 0, dsum = 0, dn = 0, x = 0;
+  list.forEach(([m, d]) => { const r = rec(s, m, d); if (r.k === 'n' || r.k === 'f' || r.k === 't') return; hw++; if (r.k === 'o') done++; if (r.k === 'x') x++; if (r.pass) pass++; q += r.q; first += r.first; if (r.q) { dsum += r.dict; dn++; } });
+  return { hw, done, pass, q, first, x, perf: Math.round(done / hw * 100), passR: Math.round(pass / hw * 100), dict: dn ? Math.round(dsum / dn) : 0 };
+}
+const NOV = Array.from({ length: 30 }, (_, i) => [11, i + 1]);
+const DEC = Array.from({ length: 31 }, (_, i) => [12, i + 1]);
+const PAST = [...NOV, ...DEC].filter(([m, d]) => isWd(m, d) && !(m === 11 && d < 2) && !(m === 12 && d >= 10));
+const last4w = PAST.filter(([m, d]) => (m === 11 && d >= 16) || m === 12);
+const sym = { o: '○', p: '△', x: 'X', t: '·', f: '', n: '' };
+const cell = (k, btn = true) => k === 'n' || k === 'f' ? '' : btn && k !== 't' ? `<button class="s ${k}">${sym[k]}</button>` : `<span class="s ${k}">${sym[k]}</span>`;
+const LATE = ['오태민', '이건우', '남궁하린'];
+
+// 리포트 학생: 김도현(숙제 시작 11-02 ~ 12-10 · 29번)
+const RPT = {
+  name: '김도현', cls: '중2 화목반', period: '11-02 ~ 12-10',
+  tiles: [['수행률', '90%', '29번 중 26번 ○ · △ 2 · X 1'], ['받아쓰기 합격률', '76%', '첫 번에 22번 · 다시 해서 4번'], ['한 번에 맞힘', '98', '푼 137문항 중 72%'], ['받아쓰기 평균', '79점', '합격선 70']],
+  rounds: [
+    ['2025 1회', '실제 기출', 20, 20, 15, 9, 82], ['2025 2회', '실제 기출', 20, 19, 14, 11, 78], ['2026 1회', '실제 기출', 19, 19, 13, 12, 76],
+    ['2026 2회', '실제 기출', 20, 19, 12, 15, 72], ['2025 1회', '변형 중', 15, 15, 11, 8, 80], ['2025 2회', '변형 중', 20, 20, 15, 7, 84],
+    ['2026 1회', '변형 중', 18, 17, 14, 10, 79], ['2026 2회', '변형 중', 5, 5, 4, 2, 85],
+  ],
+  types: [[13, 12], [14, 11], [13, 8], [14, 11], [14, 12], [14, 6], [13, 8], [14, 10], [7, 5], [6, 3], [15, 12]],
+  sents: [
+    ['Could you tell me how to get to the city library?', '장소 · 관계 · 2026 1회 7번', 4],
+    ['The tickets are fifteen dollars each, but kids get two dollars off.', '숫자 · 2026 2회 12번', 4],
+    ['I was going to join the club, but I changed my mind.', '심정 · 태도 · 2025 2회 5번', 3],
+    ['Let\'s meet at a quarter to six in front of the bakery.', '숫자 · 2025 1회 변형 중 9번', 3],
+    ['Actually, I\'d prefer the one with the striped pattern.', '그림 정보 · 2026 1회 변형 중 1번', 2],
+  ],
+  real: [['11-20', 75, '2026 1회 실제'], ['12-04', 85, '2025 2회 변형 중']],
+};
+const rpTypes = (cls = '') => `<div class="types ${cls}">${TYPES.map((t, i) => { const [n, f] = RPT.types[i]; const p = Math.round(f / n * 100); return `<div class="ty${p < 62 ? ' weak' : ''}"><span>${t}</span><span class="bar ink"><i style="width:${p}%"></i></span><b>${f}/${n}</b></div>`; }).join('')}</div>`;
+const rpRounds = (cmp = false) => `<table class="tb ${cmp ? 'cmp' : ''}"><colgroup><col style="width:30%"><col><col><col><col><col></colgroup><thead><tr><th>회차</th><th class="r">푼 문항</th><th class="r">맞힘</th><th class="r">한 번에</th><th class="r">다시 들음</th><th class="r">받아쓰기</th></tr></thead><tbody>${RPT.rounds.map((r) => `<tr><td><b>${r[0]}</b> <span class="mut sm12">${r[1].replace('실제 기출', '실제')}</span></td><td class="r num">${r[2]}${r[2] < 20 && r[0] !== '2026 2회' ? '' : ''}</td><td class="r num">${r[3]}</td><td class="r num"><b>${r[4]}</b></td><td class="r num">${r[5]}</td><td class="r num">${r[6]}점</td></tr>`).join('')}</tbody></table>`;
+const rpSents = (n = 5) => `<div class="sent">${RPT.sents.slice(0, n).map((s) => `<div><span class="play">재생</span><p>${s[0]}<small>${s[1]}</small></p><em>${s[2]}번 다시</em></div>`).join('')}</div>`;
+const rpBand = () => `<div class="band"><div class="trk"></div><span class="cut" style="left:70%" data-l="합격선 70"></span>${RPT.real.map((r, i) => `<span class="dot${i === RPT.real.length - 1 ? ' last' : ''}" style="left:${r[1]}%"></span>`).join('')}<span class="tk" style="left:0;transform:none">0</span><span class="tk" style="left:100%;transform:translateX(-100%)">100</span></div><div class="bandl">${RPT.real.map((r, i) => `<span>${i === RPT.real.length - 1 ? '●' : '○'} ${r[0]} <b>${r[1]}점</b> · ${r[2]}</span>`).join('')}</div>`;
+const KIM = STU.find((s) => s[0] === '김도현');
+function dictBars(list = PAST) {
+  return `<div class="dict"><span class="line70" style="bottom:${2 + 62 * .7}px"></span>${list.map(([m, d]) => { const r = rec(KIM, m, d); if (r.k === 'x') return '<i class="x" style="height:2px"></i>'; const h = Math.max(6, r.dict * .62); return `<i class="${r.dict >= 70 ? 'ok' : 'no'}" style="height:${h}px"></i>`; }).join('')}</div>`;
+}
+</script>
+
+<script>
+/* ═════════ 공통 — 대상 고르기 창(PickerDialog) ═════════ */
+function pickerScreen() {
+  const body = header('영어듣기', LISTEN_DESC, '<span class="btn">새 자료 만들기</span>') + pills([...PILLS, '듣기평가 연습'], '듣기평가 연습') + ut(['숙제', '검사표', '회차'], '숙제') + '<div class="card" style="height:520px"></div>';
+  const list = STU.map((s, i) => `<label style="display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-bottom:1px solid var(--track)"><span style="width:20px;height:20px;border-radius:5px;border:1.5px solid ${i < 12 ? 'var(--accent)' : 'var(--control)'};background:${i < 12 ? 'var(--accent)' : '#fff'};display:grid;place-items:center;color:#fff">${i < 12 ? ic('check', 14) : ''}</span><b style="font-weight:600">${s[0]}</b><span class="mut sm12" style="margin-left:auto">${i === 4 ? '다른 듣기 숙제 1개 진행 중' : ''}</span></label>`).join('');
+  const over = `<div class="veil"></div><div class="dlg" style="left:${240 + (1200 - 880) / 2}px;top:60px;width:880px;height:780px">
+    <header><h2>대상 고르기</h2><span class="r"><span class="btn">취소</span><span class="btn pri">적용</span></span></header>
+    <div class="body" style="display:grid;grid-template-columns:280px 1fr;gap:20px;padding:0">
+      <div style="border-right:1px solid var(--track);padding:16px">
+        <div class="inp sm" style="margin-bottom:12px"><em>반 이름 찾기</em>${ic('search', 16)}</div>
+        <div class="lbl" style="margin:0 0 6px">반 · 4</div>
+        ${CLASSES.map((c, i) => `<div style="display:flex;align-items:center;gap:10px;min-height:52px;padding:0 12px;border-radius:8px;${i === 0 ? 'background:var(--soft);color:var(--accent);border:1px solid var(--accent)' : 'border:1px solid transparent'}"><span><b style="display:block;font-weight:650">${c.n}</b><span class="sm12 ${i === 0 ? '' : 'mut'}">${c.c}명 · 듣기 숙제 ${c.hw}</span></span></div>`).join('')}
+      </div>
+      <div style="padding:16px 20px 16px 0;display:flex;flex-direction:column;gap:10px;min-height:0">
+        <div class="row" style="justify-content:space-between"><b>중2 화목반 · 12명</b>${sw(true, '반 전원', '새로 들어오는 학생도 받음')}</div>
+        <div style="border:1px solid var(--track);border-radius:10px;overflow:hidden">${list}</div>
+      </div>
+    </div>
+    <footer>고른 대상 · 중2 화목반 12명 전원</footer></div>`;
+  return screen('P', { body, over });
+}
+
+/* ═════════ A — 기능별 탭 ═════════ */
+function A1() {
+  const form = `<div class="card pad" style="display:flex;flex-direction:column;gap:0">
+    <p class="secH">대상</p>
+    <div class="f"><div class="pick"><b>중2 화목반</b><em>12명 전원</em><span class="btn sm">대상 고르기</span></div></div>
+    <div class="sep"></div>
+    <p class="secH">무엇을 <small>학년의 네 회차 · 회차마다 20문항</small></p>
+    <div class="g2">
+      <div class="f span4"><label>학년</label>${seg(GRADES, '중2', 'full')}</div>
+      <div class="f"><label>범위</label>${seg(['회차 차례로', '유형만'], '회차 차례로', 'full')}</div>
+      <div class="f"><label>시작 회차</label><span class="sel">2025 1회 <em>· 2025-04 시행</em></span></div>
+      <div class="f"><label>난이도</label>${seg(LEVELS.map((l) => l.replace('변형 ', '')), '상', 'full')}</div>
+      <div class="f"><label>네 회차를 다 돌면</label><span class="sel">다음 학년(중3) 실제 기출로</span></div>
+    </div>
+    <div class="sep"></div>
+    <p class="secH">언제</p>
+    <div class="g2">
+      <div class="f"><label>숙제 요일</label>${days()}</div>
+      <div class="f"><label>하루 문항 수</label><span class="row">${stepper('5문항')}<span class="hint">1 ~ 20</span></span></div>
+      <div class="f span4"><label>기간</label><span class="row"><span class="inp" style="width:220px">2026-12-14 (월)</span><span class="mut">~</span><span class="inp" style="width:220px">2027-01-08 (금)</span><span class="hint">4주 · 숙제 20번</span></span></div>
+    </div>
+    <div class="sep"></div>
+    <p class="secH">받아쓰기 · 합격</p>
+    <div class="g2">
+      <div class="f"><label>받아쓰기</label>${seg(['없음', '전부', '틀린 것만'], '틀린 것만', 'full')}</div>
+      <div class="f"><label>합격선(받아쓰기 점수)</label><span class="row">${stepper('70점')}<span class="hint">50 ~ 100</span></span></div>
+      <div class="f span4">${sw(true, '합격선 미달이면 다시', '받아쓰기를 합격할 때까지 다시 합니다')}</div>
+    </div>
+  </div>`;
+  const plan = [['12-14', '월', '2025 1회 상', '1 ~ 5번'], ['12-15', '화', '2025 1회 상', '6 ~ 10번'], ['12-16', '수', '2025 1회 상', '11 ~ 15번'], ['12-17', '목', '2025 1회 상', '16 ~ 20번'], ['12-18', '금', '2025 2회 상', '1 ~ 5번']];
+  const side = `<div class="card" style="position:sticky;top:0">
+    <header><h3>이렇게 나갑니다</h3></header>
+    <div style="padding:16px 20px;display:flex;flex-direction:column;gap:14px">
+      <ul style="margin:0;padding-left:18px;display:grid;gap:6px;color:#33465f">
+        <li>중2 화목반 <b>12명</b></li>
+        <li>2025 1회부터 · <b>변형 상</b> · 다 돌면 중3 실제 기출</li>
+        <li>월 ~ 금 · 하루 <b>5문항</b> · 12-14 ~ 01-08</li>
+        <li>틀린 문항만 받아쓰기 · <b>70점</b> 미달이면 다시</li>
+      </ul>
+      <div><div class="lbl" style="margin-bottom:6px">첫 주</div>
+      <table class="tb cmp"><colgroup><col style="width:30%"><col><col style="width:34%"></colgroup><tbody>${plan.map((p) => `<tr><td class="num">${p[0]} <span class="mut">${p[1]}</span></td><td>${p[2]}</td><td class="num">${p[3]}</td></tr>`).join('')}</tbody></table></div>
+      <div class="note">숙제 20번 · 100문항 · 중2 네 회차(변형 상) 80문항 다음 중3 2025 1회 실제 20문항</div>
+      <div class="note">이 반의 지금 숙제(11-02 ~ 12-11 · 실제 → 변형 중)가 끝난 다음 월요일부터 이어집니다.</div>
+      <div class="row" style="justify-content:flex-end"><span class="btn">취소</span><span class="btn pri">숙제 걸기</span></div>
+    </div></div>`;
+  const body = header('영어듣기', LISTEN_DESC, '<span class="btn">새 자료 만들기</span>') + pills([...PILLS, '듣기평가 연습'], '듣기평가 연습') + ut(['숙제', '검사표', '회차'], '숙제')
+    + `<div class="row" style="margin:-4px 0 12px"><span class="back">${ic('chev', 14)}걸린 숙제 3개</span><b style="font-size:18px;margin-left:8px">새 숙제</b></div>`
+    + `<div style="display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start">${form}${side}</div>`;
+  return screen('A1', { h: 1150, body });
+}
+function gridMonth(list, { we = true, metricsList = NOV, today = false, cw = 30, sum = true, nameW = 132, mcols = ['수행률', '합격률', '한 번에'] } = {}) {
+  const cols = list.map(([m, d]) => { const w = !isWd(m, d); return { m, d, w, today: m === 12 && d === 10 }; }).filter((c) => we || !c.w);
+  const head = `<tr><th class="nm" style="width:${nameW}px">학생 · ${STU.length}</th>${cols.map((c) => `<th class="${c.w ? 'we' : ''}${c.today ? ' today' : ''}" style="width:${c.w ? 16 : cw}px">${c.w ? '' : `<b>${c.d}</b>${DOWS[dow(c.m, c.d)]}`}</th>`).join('')}${mcols.map((t) => `<th class="m" style="width:${t === '한 번에' ? 92 : 74}px">${t}</th>`).join('')}</tr>`;
+  const rows = STU.map((s) => {
+    const mt = metrics(s, metricsList.filter(([m, d]) => isWd(m, d) && !(m === 11 && d < 2) && !(m === 12 && d >= 10)));
+    const late = LATE.includes(s[0]);
+    return `<tr class="${late ? 'late' : ''}"><td class="nm"><span class="nmb">${s[0]}</span></td>${cols.map((c) => `<td class="${c.w ? 'we' : ''}${c.today ? ' today' : ''}">${c.w ? '' : cell(st(s, c.m, c.d))}</td>`).join('')}<td class="m">${mt.perf}%</td><td class="m">${mt.passR}%</td><td class="m">${mt.first}<span class="mut">/${mt.q}</span></td></tr>`;
+  }).join('');
+  const sums = sum ? `<tr class="sum"><td class="nm">반 · ○ 수</td>${cols.map((c) => { if (c.w) return '<td class="we"></td>'; const n = STU.filter((s) => st(s, c.m, c.d) === 'o').length; return `<td class="${c.today ? 'today' : ''}">${c.m === 12 && c.d > 10 ? '' : n}</td>`; }).join('')}<td class="m" colspan="3" style="text-align:right">반 평균 ${Math.round(STU.reduce((a, s) => a + metrics(s, metricsList.filter(([m, d]) => isWd(m, d) && !(m === 11 && d < 2) && !(m === 12 && d >= 10))).perf, 0) / STU.length)}%</td></tr>` : '';
+  return `<table class="grid" style="width:100%"><thead>${head}</thead><tbody>${rows}${sums}</tbody></table>`;
+}
+function A2(withDrawer) {
+  const body = header('영어듣기', LISTEN_DESC, '<span class="btn">새 자료 만들기</span>') + pills([...PILLS, '듣기평가 연습'], '듣기평가 연습') + ut(['숙제', '검사표', '회차'], '검사표')
+    + `<div class="row" style="margin-bottom:12px"><div class="pick" style="width:300px"><b>중2 화목반</b><em>12명</em><span class="btn sm">반 바꾸기</span></div>${seg(['9월', '10월', '11월', '12월'], '11월')}<span class="mut sm13">숙제 · 2025 1회부터 실제 기출 · 월 ~ 금 5문항</span><span style="margin-left:auto" class="row"><span class="btn">${ic('print', 16)}인쇄하기</span></span></div>`
+    + `<div class="note bad" style="align-items:center;margin-bottom:12px"><b>지난 숙제(12-09 수)를 안 한 학생 3명</b><span class="row" style="gap:6px;margin-left:6px">${LATE.map((n) => `<span class="chip bad">${n}</span>`).join('')}</span><span style="margin-left:auto">오늘(12-10) 아직 안 한 학생 5명</span></div>`
+    + `<div class="card" style="overflow:hidden">${gridMonth(NOV)}</div>`
+    + `<div class="legend" style="margin-top:10px"><span><span class="s o">○</span>다 함</span><span><span class="s p">△</span>일부</span><span><span class="s x">X</span>안 함</span><span><span style="display:inline-block;width:16px;height:16px;background:#f2eef0;border:1px solid var(--track)"></span>숙제 없는 날</span><span>칸을 누르면 그날 기록 · 이름을 누르면 학생 리포트</span><span style="margin-left:auto">수행률 = ○ 날 ÷ 숙제 날 · 합격률 = 받아쓰기 합격 날 ÷ 숙제 날 · 한 번에 = 처음 고른 답이 맞은 문항 ÷ 푼 문항</span></div>`;
+  let over = '';
+  if (withDrawer) {
+    over = `<div class="veil lite"></div><div class="drawer" style="width:600px">
+      <header><div><h2>${RPT.name} <span class="mut" style="font-size:14px;font-weight:500">${RPT.cls}</span></h2></div><span class="r"><span class="sel sm" style="width:190px">${RPT.period}</span><span class="btn sm">${ic('print', 15)}인쇄</span><span class="btn sm" aria-label="닫기">${ic('close', 16)}</span></span></header>
+      <div class="body">
+        <div class="tiles" style="grid-template-columns:repeat(2,1fr)">${RPT.tiles.map((t) => `<div class="tile"><span class="lbl">${t[0]}</span><b>${t[1]}</b><span>${t[2]}</span></div>`).join('')}</div>
+        <div><p class="secH">회차별</p>${rpRounds(true)}</div>
+        <div><p class="secH">유형별 한 번에 맞힘 <small>62% 아래는 붉게</small></p>${rpTypes()}</div>
+        <div><p class="secH">실전 모드 <small>20문항 한 번에 듣기 · 2번 침</small></p>${rpBand()}</div>
+        <div><p class="secH">가장 많이 다시 들은 문장</p>${rpSents(3)}</div>
+      </div></div>`;
+  }
+  return screen(withDrawer ? 'A3' : 'A2', { h: withDrawer ? 1280 : 960, body, over });
+}
+function A4() {
+  let rows = '';
+  GRADES.forEach((g, gi) => {
+    rows += `<tr><td colspan="6" style="background:var(--wash);font-weight:700;padding:8px 14px">${g} <span class="mut sm12" style="font-weight:500">· 네 회차 · 세트 16</span></td></tr>`;
+    ROUNDS.forEach((r, ri) => {
+      rows += `<tr><td><b>${r.t}</b> <span class="mut sm12">${r.when}</span></td>${LEVELS.map((l, li) => { const s = readiness(gi, ri, li); const on = gi === 1 && ri === 0 && li === 2; return `<td><span class="row" style="gap:8px;flex-wrap:nowrap"><span class="btn xs${s === 'make' ? ' dis' : ''}" style="${on ? 'border-color:var(--accent);color:var(--accent);background:var(--soft)' : ''}">${on ? '일시정지' : '재생'}</span><span class="lvl sm12"><span class="dotst ${s}"></span>${RD[s][0]}</span></span></td>`; }).join('')}<td class="sm12 mut">${gi === 1 ? (ri < 2 ? '중2 화목반' : '—') : gi === 0 && ri === 0 ? '중1 월수금반' : gi === 2 && ri === 1 ? '중3 화목반' : '—'}</td></tr>`;
+    });
+  });
+  const body = header('영어듣기', LISTEN_DESC, '<span class="btn">새 자료 만들기</span>') + pills([...PILLS, '듣기평가 연습'], '듣기평가 연습') + ut(['숙제', '검사표', '회차'], '회차')
+    + `<div class="row" style="margin-bottom:12px">${seg(['전체', ...GRADES], '전체')}<span class="mut sm13">24회차 · 세트 96(실제 24 · 변형 72)</span><span class="legend" style="margin-left:auto"><span><span class="dotst ok"></span>준비됨</span><span><span class="dotst wait"></span>검수 대기</span><span><span class="dotst make"></span>만드는 중</span></span></div>`
+    + `<div class="card" style="overflow:hidden"><table class="tb cmp"><colgroup><col style="width:190px"><col><col><col><col><col style="width:130px"></colgroup><thead><tr><th>회차</th>${LEVELS.map((l) => `<th>${l}</th>`).join('')}<th>쓰는 숙제</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  const over = `<div style="position:absolute;left:260px;right:20px;bottom:16px;z-index:30"><div class="player" style="background:#fff;box-shadow:0 8px 24px #14243d26"><span class="pb">일시정지</span><div style="min-width:250px"><b>중2 · 2025 1회 · 변형 중</b><div class="sm12 mut">3번 · 숫자(시각 · 금액) · 문장 7개</div></div><span class="sel sm" style="width:130px">3 / 20번</span><input class="tr" type="range" value="34" aria-label="재생 위치"><span class="tm">0:14 / 0:41</span><span class="btn sm">대본 보기</span><span class="btn sm">숙제에 쓰기</span></div></div>`;
+  return screen('A4', { h: 1420, body, over });
+}
+
+/* ═════════ B — 메뉴 하나 · 단계 · 펼치기 · 한 화면 ═════════ */
+const hwHead = (title, desc, act = '') => header(title, desc, act);
+function B1() {
+  const done = (n, t, v) => `<div style="display:grid;grid-template-columns:36px 1fr auto;gap:14px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--track)"><span style="display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--done-bg);color:var(--done)">${ic('check', 16)}</span><span><b>${n}. ${t}</b><span class="mut" style="display:block;font-size:13px">${v}</span></span><span class="btn sm">고치기</span></div>`;
+  const later = (n, t) => `<div style="display:grid;grid-template-columns:36px 1fr;gap:14px;align-items:center;padding:14px 20px;color:var(--muted)"><span style="display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--control);font-weight:700">${n}</span><b style="font-weight:600">${t}</b></div>`;
+  const steps = `<div class="card" style="overflow:hidden">
+    ${done(1, '대상', '중2 화목반 · 12명 전원')}
+    ${done(2, '무엇을', '중2 · 2025 1회부터 회차 차례로 · 변형 상 · 다 돌면 중3 실제 기출')}
+    ${done(3, '언제', '월 ~ 금 · 하루 5문항 · 2026-12-14 ~ 2027-01-08')}
+    <div style="padding:16px 20px 20px;background:var(--wash);border-bottom:1px solid var(--track)">
+      <div style="display:grid;grid-template-columns:36px 1fr;gap:14px;align-items:center;margin-bottom:14px"><span style="display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700">4</span><b style="font-size:16px">받아쓰기 · 합격</b></div>
+      <div style="margin-left:50px;display:flex;flex-direction:column;gap:18px">
+        <div class="f"><label>받아쓰기</label>${seg(['없음', '전부', '틀린 것만'], '틀린 것만')}<span class="hint">틀린 것만 — 처음 답이 틀린 문항만 받아쓰기를 합니다.</span></div>
+        <div class="f"><label>합격선(받아쓰기 점수)</label><span class="row">${stepper('70점')}<span class="hint">50 ~ 100</span></span></div>
+        <div class="f">${sw(true, '합격선 미달이면 다시', '합격할 때까지 받아쓰기를 다시 합니다')}</div>
+        <div><span class="btn pri">다음</span></div>
+      </div>
+    </div>
+    ${later(5, '확인')}
+  </div>`;
+  const side = `<div class="card"><header><h3>지금까지 고른 것</h3></header><div style="padding:16px 20px;display:grid;gap:10px">
+    ${[['대상', '중2 화목반 12명'], ['학년', '중2'], ['범위', '2025 1회부터 회차 차례로'], ['난이도', '변형 상 → 중3 실제 기출'], ['요일', '월 ~ 금'], ['하루', '5문항'], ['기간', '12-14 ~ 01-08 · 20번']].map(([k, v]) => `<div style="display:grid;grid-template-columns:72px 1fr;gap:10px"><span class="mut">${k}</span><b style="font-weight:600">${v}</b></div>`).join('')}
+    <div style="display:grid;grid-template-columns:72px 1fr;gap:10px;color:var(--muted)"><span>받아쓰기</span><span>고르는 중</span></div>
+  </div></div>`;
+  const body = `<span class="back">${ic('chev', 14)}듣기 숙제</span>` + hwHead('새 듣기 숙제', '다섯 단계로 겁니다. 지난 단계는 «고치기»로 돌아갑니다.')
+    + `<div style="display:grid;grid-template-columns:minmax(0,760px) 1fr;gap:20px;align-items:start">${steps}${side}</div>`;
+  return screen('B1', { body, nav: 'hw', hwMenu: true });
+}
+function B2() {
+  const week = DEC.filter(([m, d]) => d >= 7 && d <= 11);
+  const order = [...STU].sort((a, b) => (LATE.includes(b[0]) - LATE.includes(a[0])) || (metrics(a, PAST.filter(([m]) => m === 12)).perf - metrics(b, PAST.filter(([m]) => m === 12)).perf));
+  const rows = order.map((s) => {
+    const mt = metrics(s, PAST.filter(([m]) => m === 12)); const late = LATE.includes(s[0]); const open = s[0] === '이건우';
+    const lastDone = [...PAST].reverse().find(([m, d]) => st(s, m, d) === 'o');
+    let tr = `<tr style="${open ? 'background:var(--wash)' : ''}"><td><span class="nmb">${s[0]}</span>${late ? ' <span class="pill bad">어제 안 함</span>' : ''}</td><td><span class="row" style="gap:4px;flex-wrap:nowrap">${week.map(([m, d]) => cell(st(s, m, d), false) || '<span class="s f"></span>').join('')}</span></td><td>${pct(mt.perf, mt.perf < 70 ? 'warn' : '')}</td><td class="r num">${mt.passR}%</td><td class="r num">${mt.first}<span class="mut">/${mt.q}</span></td><td class="r num">${mt.dict}점</td><td class="num">${lastDone ? `${lastDone[0]}-${String(lastDone[1]).padStart(2, '0')}` : '—'}</td><td class="r"><span class="btn sm">${open ? '접기' : '펼치기'}</span></td></tr>`;
+    if (open) {
+      const dl = PAST.filter(([m]) => m === 12).concat([[12, 10]]).reverse();
+      tr += `<tr style="background:var(--wash)"><td colspan="8" style="padding:0 16px 16px"><div class="card" style="overflow:hidden"><table class="tb cmp"><colgroup><col style="width:120px"><col style="width:70px"><col><col style="width:96px"><col style="width:96px"><col style="width:130px"><col style="width:110px"><col style="width:100px"></colgroup><thead><tr><th>날짜</th><th>결과</th><th>회차 · 문항</th><th class="r">맞힘</th><th class="r">한 번에</th><th class="r">다시 들은 문장</th><th class="r">받아쓰기</th><th class="r">걸린 시간</th></tr></thead><tbody>${dl.map(([m, d]) => { const r = rec(s, m, d); const idx = PAST.findIndex(([a, b]) => a === m && b === d); const ri = Math.floor((idx < 0 ? 28 : idx) / 4); const rn = ['2025 1회', '2025 2회', '2026 1회', '2026 2회'][ri % 4] + (ri >= 4 ? ' 변형 중' : ''); const qn = ((idx < 0 ? 28 : idx) % 4) * 5 + 1; return `<tr><td class="num">12-${String(d).padStart(2, '0')} <span class="mut">${DOWS[dow(m, d)]}</span></td><td>${r.k === 't' ? '<span class="pill">아직</span>' : cell(r.k, false)}</td><td>${rn} · ${qn} ~ ${qn + 4}번</td><td class="r num">${r.q ? `${r.q}/5` : '—'}</td><td class="r num">${r.q ? r.first : '—'}</td><td class="r num">${r.q ? r.rep : '—'}</td><td class="r num">${r.q ? `${r.dict}점${r.dict < 70 ? ' <span class="pill wait">다시 1</span>' : ''}` : '—'}</td><td class="r num">${r.q ? `${r.min}분` : '—'}</td></tr>`; }).join('')}</tbody></table><div class="row" style="padding:10px 14px;border-top:1px solid var(--track)"><span class="mut sm13">12월 · 숙제 7번 중 ○ 4 · △ 1 · X 2</span><span class="btn sm" style="margin-left:auto">학생 리포트 ${ic('chev', 14)}</span></div></div></td></tr>`;
+    }
+    return tr;
+  }).join('');
+  const body = `<span class="back">${ic('chev', 14)}듣기 숙제</span>` + hwHead('중2 화목반 · 검사표', '2025 1회부터 실제 기출 · 월 ~ 금 하루 5문항 · 틀린 것만 받아쓰기 · 합격선 70', `<span class="btn">숙제 고치기</span><span class="btn">${ic('print', 16)}인쇄하기</span>`)
+    + `<div class="row" style="margin-bottom:12px">${seg(['이번 주', '12월', '11월'], '12월')}<span class="sel" style="width:200px">안 한 날 많은 순</span><span style="margin-left:auto" class="row"><span class="pill acc">오늘 한 학생 7/12</span><span class="pill bad">어제 안 한 학생 3</span><span class="pill">12월 반 평균 수행률 ${Math.round(STU.reduce((a, s) => a + metrics(s, PAST.filter(([m]) => m === 12)).perf, 0) / 12)}%</span></span></div>`
+    + `<div class="card" style="overflow:hidden"><table class="tb"><colgroup><col style="width:190px"><col style="width:170px"><col style="width:190px"><col><col><col><col style="width:110px"><col style="width:108px"></colgroup><thead><tr><th>학생 · 12</th><th>이번 주 월 ~ 금</th><th>12월 수행률</th><th class="r">합격률</th><th class="r">한 번에</th><th class="r">받아쓰기 평균</th><th>마지막으로 한 날</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  return screen('B2', { h: 1420, body, nav: 'hw', hwMenu: true });
+}
+function B3() {
+  const body = `<span class="back">${ic('chev', 14)}중2 화목반 · 검사표</span>` + hwHead(`${RPT.name} · 듣기 숙제 리포트`, `${RPT.cls} · 숙제 시작 11-02부터`, `<span class="btn">${ic('print', 16)}인쇄하기</span>`)
+    + `<div class="row" style="margin-bottom:14px">${seg(['12월', '11월', '숙제 시작부터'], '숙제 시작부터')}<span class="mut sm13">11-02 ~ 12-10 · 숙제 29번 · 145문항</span></div>`
+    + `<div class="tiles" style="margin-bottom:16px">${RPT.tiles.map((t) => `<div class="tile"><span class="lbl">${t[0]}</span><b>${t[1]}</b><span>${t[2]}</span></div>`).join('')}</div>`
+    + `<div style="display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start">
+        <div class="card"><header><h3>회차별</h3><span class="m">회차마다 20문항 · 맞힘은 다시 듣고 맞힌 것까지</span></header>${rpRounds()}</div>
+        <div class="card"><header><h3>유형별 한 번에 맞힘</h3><span class="m">62% 아래 붉게</span></header><div style="padding:14px 20px">${rpTypes()}</div></div>
+        <div class="card"><header><h3>가장 많이 다시 들은 문장</h3><span class="m">«재생»으로 그 문장만 듣기</span></header><div style="padding:4px 20px 8px">${rpSents(5)}</div></div>
+        <div style="display:grid;gap:16px">
+          <div class="card"><header><h3>받아쓰기 점수</h3><span class="m">숙제 날마다 · 점선 합격선</span></header><div style="padding:16px 20px">${dictBars()}<div class="row sm12 mut" style="justify-content:space-between;margin-top:4px"><span>11-02</span><span>12-09</span></div></div></div>
+          <div class="card"><header><h3>실전 모드</h3><span class="m">20문항 한 번에 듣기 · 2번 침</span></header><div style="padding:24px 24px 6px">${rpBand()}</div></div>
+        </div>
+      </div>`;
+  return screen('B3', { h: 1140, body, nav: 'hw', hwMenu: true });
+}
+function B4() {
+  const card = (r, ri) => `<div class="card" style="${ri === 0 ? 'border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)' : ''}"><header><h3>${r.t}</h3><span class="m">${r.when} · 20문항</span><span class="r"><span class="pill line">쓰는 숙제 ${ri < 2 ? 1 : 0}</span></span></header><div style="padding:6px 16px 10px">${LEVELS.map((l, li) => { const s = readiness(1, ri, li); const on = ri === 0 && li === 2; return `<div style="display:grid;grid-template-columns:90px 1fr auto;gap:10px;align-items:center;min-height:48px;border-bottom:${li < 3 ? '1px solid var(--track)' : '0'}"><b style="font-weight:650">${l}</b><span class="lvl sm13 mut"><span class="dotst ${s}"></span>${RD[s][0]}</span><span class="btn sm${s === 'make' ? ' dis' : ''}" style="${on ? 'border-color:var(--accent);color:var(--accent);background:var(--soft)' : ''}">${on ? '보는 중' : '미리 듣기'}</span></div>`; }).join('')}</div></div>`;
+  const qs = Array.from({ length: 20 }, (_, i) => [i + 1, TYPES[[0, 1, 2, 3, 4, 5, 6, 7, 0, 5, 10, 10, 3, 2, 4, 6, 7, 8, 9, 1][i]], [6, 7, 5, 8, 6, 7, 9, 6, 5, 7, 4, 3, 6, 8, 7, 9, 10, 11, 10, 8][i]]);
+  const side = `<div class="card" style="display:flex;flex-direction:column;overflow:hidden"><header><h3>2025 1회 · 변형 중</h3><span class="r"><span class="btn sm">숙제에 쓰기</span></span></header>
+    <div style="padding:14px 16px"><div class="player"><span class="pb">재생</span><div><b>3번</b> <span class="mut sm12">문장 7개</span></div><input class="tr" type="range" value="34" aria-label="재생 위치"><span class="tm">0:14 / 0:41</span></div></div>
+    <table class="tb cmp"><colgroup><col style="width:56px"><col><col style="width:70px"><col style="width:92px"></colgroup><thead><tr><th>번호</th><th>유형</th><th class="r">문장</th><th></th></tr></thead><tbody>${qs.slice(0, 14).map((q) => `<tr style="${q[0] === 3 ? 'background:var(--wash)' : ''}"><td class="num">${q[0]}</td><td>${q[1]}</td><td class="r num">${q[2]}</td><td class="r"><span class="btn xs">${q[0] === 3 ? '일시정지' : '재생'}</span></td></tr>`).join('')}<tr><td colspan="4" class="mut sm12">15 ~ 20번 — 아래로 넘겨 봅니다</td></tr></tbody></table></div>`;
+  const body = `<span class="back">${ic('chev', 14)}듣기 숙제</span>` + hwHead('회차 보기', '전국 영어듣기능력평가 2025 · 2026 — 학년마다 네 회차, 회차마다 실제 기출과 변형 하 · 중 · 상')
+    + `<div class="row" style="margin-bottom:14px">${seg(GRADES, '중2')}<span class="legend" style="margin-left:auto"><span><span class="dotst ok"></span>준비됨</span><span><span class="dotst wait"></span>검수 대기</span><span><span class="dotst make"></span>만드는 중</span></span></div>`
+    + `<div style="display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:20px;align-items:start"><div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">${ROUNDS.map(card).join('')}</div>${side}</div>`;
+  return screen('B4', { h: 1100, body, nav: 'hw', hwMenu: true });
+}
+
+/* ═════════ C — 반 화면 안의 칸 ═════════ */
+function classList(on = 0) {
+  return `<aside class="card" style="overflow:hidden"><header style="min-height:52px"><h3>반 · 4</h3><span class="r"><span class="btn xs">${ic('search', 13)}찾기</span></span></header>${CLASSES.map((c, i) => `<div style="padding:12px 16px;border-bottom:1px solid var(--track);${i === on ? 'background:var(--soft);box-shadow:inset 3px 0 0 var(--accent)' : ''}"><b style="display:block;${i === on ? 'color:var(--accent)' : ''}">${c.n}</b><span class="sm12 mut">${c.c}명 · ${c.hw}${c.today !== '—' ? ` · 오늘 ${c.today}` : ''}</span>${c.late ? `<span class="pill bad" style="margin-top:6px">어제 안 함 ${c.late}</span>` : ''}</div>`).join('')}<div style="padding:12px 16px"><span class="mut sm12">반은 «수업 · 학생 관리»의 반을 같이 씁니다.</span></div></aside>`;
+}
+const cHead = (act = '<span class="btn">학생 12명</span>') => `<div class="row" style="margin-bottom:12px"><h2 style="margin:0;font-size:20px">중2 화목반</h2><span class="mut">화 · 목 수업 · 학생 12명</span><span style="margin-left:auto" class="row">${act}</span></div>`;
+function weekGrid({ compact = false, openName = '' } = {}) {
+  const weeks = [[[11, 16], [11, 17], [11, 18], [11, 19], [11, 20]], [[11, 23], [11, 24], [11, 25], [11, 26], [11, 27]], [[11, 30], [12, 1], [12, 2], [12, 3], [12, 4]], [[12, 7], [12, 8], [12, 9], [12, 10], [12, 11]]];
+  let wl = ['11-16 주', '11-23 주', '11-30 주', '12-07 주 · 이번 주'];
+  const wk = compact ? weeks.slice(2) : weeks; if (compact) wl = wl.slice(2);
+  const rows = STU.map((s) => {
+    const mt = metrics(s, last4w); const on = s[0] === openName;
+    return `<tr style="${on ? 'background:var(--soft)' : ''}"><td style="padding-left:16px;${on ? 'box-shadow:inset 3px 0 0 var(--accent)' : ''}"><span class="nmb">${s[0]}</span>${LATE.includes(s[0]) && !compact ? ' <span class="pill bad">어제</span>' : ''}</td>${wk.map((w) => `<td><span class="row" style="gap:2px;flex-wrap:nowrap">${w.map(([m, d]) => cell(st(s, m, d), false) || '<span class="s f"></span>').join('')}</span></td>`).join('')}${compact ? `<td class="r num">${mt.perf}%</td>` : `<td class="r num">${mt.perf}%</td><td class="r num">${mt.passR}%</td><td class="r num">${mt.first}<span class="mut">/${mt.q}</span></td>`}</tr>`;
+  }).join('');
+  return `<table class="tb cmp"><colgroup><col style="width:${compact ? 104 : 170}px">${wk.map(() => '<col>').join('')}${compact ? '<col style="width:62px">' : '<col style="width:84px"><col style="width:84px"><col style="width:96px">'}</colgroup><thead><tr><th>학생</th>${wl.map((w, i) => `<th>${compact ? w.replace(' · 이번 주', '') : w}</th>`).join('')}${compact ? '<th class="r">수행률</th>' : '<th class="r">수행률</th><th class="r">합격률</th><th class="r">한 번에</th>'}</tr></thead><tbody>${rows}</tbody></table>`;
+}
+function C1() {
+  const form = `<div class="card" style="border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)"><header><h3>다음 듣기 숙제</h3><span class="pill acc">새로 거는 중</span><span class="m">지금 숙제 11-02 ~ 12-11</span><span class="r"><span class="btn sm">취소</span><span class="btn sm pri">저장</span></span></header>
+    <div style="padding:18px 20px" class="g3">
+      <div class="f"><label>대상</label><div class="pick"><b>반 전원</b><em>12명</em><span class="btn sm">학생 고르기</span></div></div>
+      <div class="f"><label>학년</label><span class="sel">중2</span></div>
+      <div class="f"><label>범위</label>${seg(['회차 차례로', '유형만'], '회차 차례로', 'full')}</div>
+      <div class="f"><label>시작 회차</label><div class="pick"><b>2025 1회 · 변형 상</b><span class="btn sm">회차 고르기</span></div></div>
+      <div class="f"><label>난이도</label>${seg(['실제 기출', '하', '중', '상'], '상', 'full')}</div>
+      <div class="f"><label>네 회차를 다 돌면</label><span class="sel">다음 학년(중3) 실제 기출로</span></div>
+      <div class="f"><label>숙제 요일</label>${days(undefined, 'sm')}</div>
+      <div class="f"><label>하루 문항 수</label><span class="row">${stepper('5문항', 'sm')}<span class="hint">1 ~ 20</span></span></div>
+      <div class="f"><label>기간</label><span class="row" style="flex-wrap:nowrap"><span class="inp sm">12-14</span><span class="mut">~</span><span class="inp sm">01-08</span></span></div>
+      <div class="f"><label>받아쓰기</label>${seg(['없음', '전부', '틀린 것만'], '틀린 것만', 'full')}</div>
+      <div class="f"><label>합격선</label><span class="row">${stepper('70점', 'sm')}<span class="hint">50 ~ 100</span></span></div>
+      <div class="f"><label>미달이면</label>${sw(true, '받아쓰기 다시')}</div>
+    </div>
+    <div class="note" style="margin:0 20px 18px">12-14 월 2025 1회 변형 상 1 ~ 5번부터 · 숙제 20번 · 100문항 · 지금 숙제가 끝난 다음 날부터 12명에게 나갑니다.</div></div>`;
+  const body = header('영어듣기', LISTEN_DESC, '<span class="btn">새 자료 만들기</span>') + pills([...PILLS, '반별 숙제'], '반별 숙제')
+    + `<div style="display:grid;grid-template-columns:248px minmax(0,1fr);gap:20px;align-items:start">${classList(0)}<div>${cHead()}${form}
+      <div class="card" style="margin-top:16px;opacity:.55"><header><h3>검사표 · 최근 4주</h3><span class="m">숙제를 저장하면 보입니다</span></header><div style="height:160px"></div></div></div></div>`;
+  return screen('C1', { h: 960, body });
+}
+function C2() {
+  const body = header('영어듣기', LISTEN_DESC, '<span class="btn">새 자료 만들기</span>') + pills([...PILLS, '반별 숙제'], '반별 숙제')
+    + `<div style="display:grid;grid-template-columns:248px minmax(0,1fr);gap:20px;align-items:start">${classList(0)}<div>${cHead(`<span class="btn">${ic('print', 16)}인쇄하기</span>`)}
+      <div class="card" style="margin-bottom:16px"><div class="row" style="padding:12px 20px"><b>듣기 숙제</b><span class="mut sm13">2025 1회부터 · 실제 기출 → 변형 중 · 월 ~ 금 5문항 · 틀린 것만 받아쓰기 · 70점 미달이면 다시 · 11-02 ~ 12-11</span><span class="btn sm" style="margin-left:auto">고치기</span></div></div>
+      <div class="note bad" style="align-items:center;margin-bottom:12px"><b>어제(12-09) 안 한 학생</b><span class="row" style="gap:6px">${LATE.map((n) => `<span class="chip bad">${n}</span>`).join('')}</span><span style="margin-left:auto">오늘 아직 5명</span></div>
+      <div class="card" style="overflow:hidden"><header><h3>검사표 · 최근 4주</h3><span class="m">한 칸 = 하루 · 주마다 월 ~ 금</span><span class="r">${seg(['최근 4주', '12월', '11월'], '최근 4주', 'sm')}</span></header>${weekGrid()}</div>
+      <div class="legend" style="margin-top:10px"><span><span class="s o">○</span>다 함</span><span><span class="s p">△</span>일부</span><span><span class="s x">X</span>안 함</span><span><span class="s t">·</span>오늘 아직</span><span>이름을 누르면 오른쪽에 학생 리포트</span></div>
+    </div></div>`;
+  return screen('C2', { h: 1130, body });
+}
+function C3() {
+  const body = header('영어듣기', LISTEN_DESC, '<span class="btn">새 자료 만들기</span>') + pills([...PILLS, '반별 숙제'], '반별 숙제')
+    + `<div style="display:grid;grid-template-columns:248px minmax(0,1fr);gap:20px;align-items:start">${classList(0)}<div>${cHead(`<span class="btn">${ic('print', 16)}인쇄하기</span>`)}
+      <div style="display:grid;grid-template-columns:410px minmax(0,1fr);gap:16px;align-items:start">
+        <div class="card" style="overflow:hidden"><header><h3>검사표 · 최근 2주</h3><span class="m">리포트를 열면 좁아진다</span></header>${weekGrid({ compact: true, openName: '김도현' })}</div>
+        <div class="card"><header><h3>${RPT.name}</h3><span class="m">${RPT.period}</span><span class="r"><span class="btn sm">${ic('print', 15)}인쇄</span><span class="btn sm" aria-label="닫기">${ic('close', 15)}</span></span></header>
+          <div style="padding:14px 18px;display:grid;gap:16px">
+            <div class="tiles" style="grid-template-columns:repeat(2,1fr)">${RPT.tiles.map((t) => `<div class="tile"><span class="lbl">${t[0]}</span><b>${t[1]}</b><span>${t[2]}</span></div>`).join('')}</div>
+            <div><p class="secH">회차별</p>${rpRounds(true)}</div>
+            <div><p class="secH">유형별 한 번에 맞힘</p>${rpTypes()}</div>
+            <div><p class="secH">다시 들은 문장 <small>많은 순</small></p>${rpSents(3)}</div>
+            <div><p class="secH">실전 모드</p>${rpBand()}</div>
+          </div></div>
+      </div></div></div>`;
+  return screen('C3', { h: 1620, body });
+}
+function C4() {
+  const base = C1().replace(/^<div class="frame" id="C1">/, '');
+  const qs = [[1, '그림 정보', 6], [2, '목적 · 의도', 7], [3, '숫자(시각 · 금액)', 7], [4, '장소 · 관계', 8], [5, '할 일 · 부탁', 6], [6, '언급하지 않은 것', 9], [7, '심정 · 태도', 5], [8, '내용 일치', 6], [9, '그림 정보', 5], [10, '숫자(시각 · 금액)', 7]];
+  const col = (title, inner, w) => `<div style="${w ? `width:${w}px;` : 'flex:1;'}border-right:1px solid var(--track);display:flex;flex-direction:column;min-height:0"><div class="lbl" style="padding:12px 16px 8px">${title}</div>${inner}</div>`;
+  const item = (t, sub, on, st) => `<div style="display:flex;align-items:center;gap:10px;min-height:56px;padding:0 16px;border-bottom:1px solid var(--track);${on ? 'background:var(--soft);box-shadow:inset 3px 0 0 var(--accent)' : ''}"><span><b style="display:block;${on ? 'color:var(--accent)' : ''}">${t}</b><span class="sm12 mut">${sub}</span></span>${st ? `<span class="lvl sm12" style="margin-left:auto"><span class="dotst ${st}"></span>${RD[st][0]}</span>` : `<span style="margin-left:auto;color:var(--muted)">${ic('chev', 14)}</span>`}</div>`;
+  const over = `<div class="veil"></div><div class="dlg" style="left:${240 + (1200 - 1160) / 2}px;top:40px;width:1160px;height:880px">
+    <header><h2>시작 회차 고르기</h2><span class="mut sm13">학년 → 회차 → 난이도 · 오른쪽에서 미리 듣기</span><span class="r"><span class="btn">취소</span><span class="btn pri">적용</span></span></header>
+    <div class="body" style="display:flex;padding:0">
+      ${col('학년', GRADES.map((g, i) => item(g, `네 회차 · ${i === 1 ? '쓰는 반 1' : '쓰는 반 0'}`, i === 1)).join(''), 200)}
+      ${col('회차', ROUNDS.map((r, i) => item(r.t, `${r.when} · 20문항`, i === 0)).join(''), 250)}
+      ${col('난이도', LEVELS.map((l, i) => item(l, i === 0 ? '원본 음원 · 문장 구간' : `회차를 바꿔 쓴 것 · ${['', '쉽게', '비슷하게', '어렵게'][i]}`, i === 3, readiness(1, 0, i))).join(''), 250)}
+      <div style="flex:1;display:flex;flex-direction:column;min-height:0;padding:12px 16px;gap:10px"><div class="lbl">미리 듣기 · 중2 2025 1회 변형 상</div>
+        <div class="player"><span class="pb">재생</span><div><b>3번</b> <span class="mut sm12">숫자(시각 · 금액)</span></div><input class="tr" type="range" value="34" aria-label="재생 위치"><span class="tm">0:14 / 0:38</span></div>
+        <div class="card" style="overflow:hidden"><table class="tb cmp"><colgroup><col style="width:58px"><col><col style="width:64px"><col style="width:92px"></colgroup><tbody>${qs.map((q) => `<tr style="${q[0] === 3 ? 'background:var(--wash)' : ''}"><td class="num">${q[0]}번</td><td>${q[1]}</td><td class="r num mut sm12">문장 ${q[2]}</td><td class="r"><span class="btn xs">${q[0] === 3 ? '일시정지' : '재생'}</span></td></tr>`).join('')}<tr><td colspan="4" class="mut sm12">11 ~ 20번 · 아래로</td></tr></tbody></table></div>
+      </div>
+    </div>
+    <footer>고른 것 · 중2 2025 1회 변형 상 — 적용하면 숙제의 «시작 회차»와 «난이도»가 같이 바뀝니다.</footer></div>`;
+  return `<div class="frame" id="C4">` + base.replace(/<\/div><span class="tagex">/, `${over}</div><span class="tagex">`);
+}
+
+/* ═════════ D — 오늘 먼저 ═════════ */
+function todayBoard() {
+  return `<div class="row" style="margin-bottom:12px"><h2 style="margin:0;font-size:20px">오늘 · 12월 10일 (목)</h2><span class="mut">숙제가 걸린 반 3 · 학생 31명</span><span style="margin-left:auto" class="row"><span class="btn">회차 보기</span><span class="btn pri">${ic('plus', 16)}새 숙제</span></span></div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px">${CLASSES.map((c, i) => `<div class="card" style="padding:14px 16px;${i === 0 ? 'border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)' : ''}"><div class="row" style="justify-content:space-between"><b style="font-size:15px">${c.n}</b><span class="mut sm12">${c.c}명</span></div>${c.today === '—' ? '<div class="mut sm13" style="margin-top:10px">숙제 12-14 시작</div>' : `<div class="sm12 mut" style="margin:8px 0 4px">오늘 한 학생 ${c.today}</div><span class="bar acc"><i style="width:${Math.round(eval(c.today) * 100)}%"></i></span><div class="sm12" style="margin-top:10px;color:${c.late ? 'var(--danger)' : 'var(--muted)'}">${c.late ? `어제 안 함 ${c.late} · ${i === 0 ? LATE.join(' · ') : i === 1 ? '하은솔' : '류시온 · 문가람'}` : '어제 모두 함'}</div>`}</div>`).join('')}</div>`;
+}
+function D2() {
+  const days2 = [[11, 30], [12, 1], [12, 2], [12, 3], [12, 4], [12, 7], [12, 8], [12, 9], [12, 10], [12, 11]];
+  const rows = STU.map((s) => {
+    const mt = metrics(s, PAST.filter(([m, d]) => (m === 11 && d === 30) || m === 12));
+    return `<tr class="${LATE.includes(s[0]) ? 'late' : ''}"><td class="nm"><span class="nmb">${s[0]}</span></td>${days2.map(([m, d]) => { const r = rec(s, m, d); const today = m === 12 && d === 10; if (r.k === 'f') return `<td style="${'border-left:1px solid var(--track)'}"></td>`; if (r.k === 't') return `<td class="today" style="border-left:1px solid var(--track)"><span class="mut sm12">아직</span></td>`; return `<td class="${today ? 'today' : ''}" style="border-left:1px solid var(--track)"><button class="s ${r.k}" style="width:auto;padding:0 6px;gap:4px;display:inline-flex;height:26px">${sym[r.k]}${r.q ? `<span style="font-size:11px;font-weight:600;color:var(--muted)">${r.first}/${r.q} · ${r.dict}</span>` : ''}</button></td>`; }).join('')}<td class="m">${mt.perf}%</td><td class="m">${mt.passR}%</td></tr>`;
+  }).join('');
+  const body = header('영어듣기', LISTEN_DESC, '<span class="btn">새 자료 만들기</span>') + pills(['듣기평가 숙제', ...PILLS], '듣기평가 숙제') + todayBoard()
+    + `<div class="card" style="overflow:hidden"><header><h3>중2 화목반 · 2주</h3><span class="m">칸 = ○△X · 한 번에 맞힘/푼 문항 · 받아쓰기 점수</span><span class="r">${seg(['2주', '한 달'], '2주', 'sm')}<span class="btn sm">${ic('print', 15)}인쇄</span></span></header>
+      <table class="grid" style="width:100%"><thead><tr><th class="nm" style="width:130px">학생</th>${days2.map(([m, d]) => `<th class="${m === 12 && d === 10 ? 'today' : ''}" style="border-left:1px solid var(--track)"><b>${m}-${String(d).padStart(2, '0')}</b>${DOWS[dow(m, d)]}${m === 12 && d === 10 ? ' · 오늘' : ''}</th>`).join('')}<th class="m" style="width:78px">수행률</th><th class="m" style="width:78px">합격률</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  return screen('D2', { h: 1000, body });
+}
+function D1() {
+  const base = header('영어듣기', LISTEN_DESC, '<span class="btn">새 자료 만들기</span>') + pills(['듣기평가 숙제', ...PILLS], '듣기평가 숙제') + todayBoard() + '<div class="card" style="height:430px"></div>';
+  const over = `<div class="veil"></div><div class="dlg" style="left:${240 + (1200 - 880) / 2}px;top:60px;width:880px">
+    <header><h2>새 듣기 숙제</h2><span class="r"><span class="btn">취소</span><span class="btn pri">숙제 걸기</span></span></header>
+    <div class="body" style="display:grid;grid-template-columns:1fr 1fr;gap:0 28px">
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="f"><label>대상</label><div class="pick"><b>중2 화목반</b><em>12명 전원</em><span class="btn sm">대상 고르기</span></div></div>
+        <div class="f"><label>학년</label>${seg(GRADES, '중2', 'full sm')}</div>
+        <div class="f"><label>범위</label>${seg(['회차 차례로', '유형만'], '회차 차례로', 'full')}</div>
+        <div class="f"><label>시작 회차</label><span class="sel">2025 1회 <em>· 2025-04 시행</em></span></div>
+        <div class="f"><label>난이도</label>${seg(['실제 기출', '하', '중', '상'], '상', 'full')}</div>
+        <div class="f"><label>네 회차를 다 돌면</label><span class="sel">다음 학년(중3) 실제 기출로</span></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px;border-left:1px solid var(--track);padding-left:28px">
+        <div class="f"><label>숙제 요일</label>${days(undefined, 'sm')}</div>
+        <div class="f"><label>하루 문항 수</label><span class="row">${stepper('5문항')}<span class="hint">1 ~ 20</span></span></div>
+        <div class="f"><label>기간</label><span class="row" style="flex-wrap:nowrap"><span class="inp" style="flex:1">2026-12-14</span><span class="mut">~</span><span class="inp" style="flex:1">2027-01-08</span></span></div>
+        <div class="f"><label>받아쓰기</label>${seg(['없음', '전부', '틀린 것만'], '틀린 것만', 'full')}</div>
+        <div class="f"><label>합격선</label><span class="row">${stepper('70점')}<span class="hint">50 ~ 100</span></span></div>
+        <div class="f">${sw(true, '합격선 미달이면 다시')}</div>
+      </div>
+    </div>
+    <footer>12-14 월부터 01-08 금까지 숙제 20번 · 100문항 · 2025 1회 → 2026 2회(변형 상) → 중3 2025 1회 실제</footer></div>`;
+  return screen('D1', { body: base, over });
+}
+function D3() {
+  const W = 600, H = Math.round(600 * 297 / 210);
+  const paper = `<div class="paper" style="width:${W}px;height:${H}px;padding:34px 38px;font-size:10.5px;line-height:1.45;color:#1f2a3a;display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;align-items:flex-end;border-bottom:2px solid #1f2a3a;padding-bottom:8px"><div><div style="font-size:9px;letter-spacing:.06em;color:#6b7688">영어 듣기 숙제 리포트</div><div style="font-size:19px;font-weight:800;letter-spacing:-.02em">${RPT.name} <span style="font-size:12px;font-weight:600;color:#6b7688">${RPT.cls}</span></div></div><div style="margin-left:auto;text-align:right;color:#6b7688">2026-11-02 ~ 12-10<br>지어낸 영어학원</div></div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${RPT.tiles.map((t) => `<div style="border:1px solid #d5dbe4;border-radius:4px;padding:6px 8px"><div style="color:#6b7688;font-size:9px">${t[0]}</div><div style="font-size:16px;font-weight:800">${t[1]}</div><div style="color:#6b7688;font-size:8.5px">${t[2]}</div></div>`).join('')}</div>
+    <div style="display:grid;grid-template-columns:1.15fr 1fr;gap:14px">
+      <div><div style="font-weight:800;margin-bottom:4px">회차별</div><table style="width:100%;border-collapse:collapse;font-size:9.5px">${'<tr style="color:#6b7688"><td>회차</td><td style="text-align:right">푼</td><td style="text-align:right">한 번에</td><td style="text-align:right">받아쓰기</td></tr>'}${RPT.rounds.map((r) => `<tr style="border-top:1px solid #e3e7ee"><td style="padding:2px 0">${r[0]} <span style="color:#6b7688">${r[1].replace('실제 기출', '실제')}</span></td><td style="text-align:right">${r[2]}</td><td style="text-align:right;font-weight:700">${r[4]}</td><td style="text-align:right">${r[6]}</td></tr>`).join('')}</table></div>
+      <div><div style="font-weight:800;margin-bottom:4px">유형별 한 번에 맞힘</div>${TYPES.map((t, i) => { const [n, f] = RPT.types[i]; const p = Math.round(f / n * 100); return `<div style="display:grid;grid-template-columns:78px 1fr 30px;gap:5px;align-items:center;margin:2px 0"><span style="${p < 62 ? 'color:#b42318;font-weight:700' : ''}">${t}</span><span style="height:6px;background:#eef1f5;border-radius:3px;position:relative"><i style="position:absolute;left:0;top:0;bottom:0;width:${p}%;background:${p < 62 ? '#d96447' : '#7a8aa3'};border-radius:3px"></i></span><span style="text-align:right">${f}/${n}</span></div>`; }).join('')}</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div><div style="font-weight:800;margin-bottom:4px">받아쓰기 점수 <span style="font-weight:500;color:#6b7688">숙제 날마다 · 점선 70</span></div><div style="height:48px;display:flex;align-items:flex-end;gap:2px;border-bottom:1px solid #d5dbe4;position:relative"><span style="position:absolute;left:0;right:0;bottom:${48 * .7}px;border-top:1px dashed #1f2a3a"></span>${PAST.map(([m, d]) => { const r = rec(KIM, m, d); if (r.k === 'x') return '<i style="flex:1;border-bottom:2px dotted #b42318"></i>'; return `<i style="flex:1;height:${r.dict * .46}px;background:${r.dict >= 70 ? '#8cc2a6' : '#e8a598'}"></i>`; }).join('')}</div></div>
+      <div><div style="font-weight:800;margin-bottom:4px">실전 모드 <span style="font-weight:500;color:#6b7688">20문항 한 번에</span></div><div style="position:relative;height:40px"><div style="position:absolute;left:0;right:0;top:16px;height:6px;border-radius:3px;background:linear-gradient(90deg,#eef1f5 0 70%,#e9f5ee 70%)"></div><span style="position:absolute;left:70%;top:10px;width:1.5px;height:18px;background:#1f2a3a"></span><span style="position:absolute;left:70%;top:28px;transform:translateX(-50%);font-size:8.5px;color:#6b7688">70</span>${RPT.real.map((r, i) => `<span style="position:absolute;left:${r[1]}%;top:12px;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;border:2.5px solid #f43f5e;background:${i ? '#f43f5e' : '#fff'}"></span>`).join('')}</div><div style="color:#6b7688;font-size:9px">${RPT.real.map((r, i) => `${i ? '●' : '○'} ${r[0]} <b style="color:#1f2a3a">${r[1]}점</b>`).join(' · ')}</div></div>
+    </div>
+    <div><div style="font-weight:800;margin-bottom:4px">가장 많이 다시 들은 문장</div>${RPT.sents.slice(0, 4).map((s) => `<div style="display:grid;grid-template-columns:1fr auto;gap:8px;border-top:1px solid #e3e7ee;padding:3px 0"><span>${s[0]} <span style="color:#6b7688">· ${s[1].split(' · ')[0]}</span></span><span style="color:#6b7688">${s[2]}번</span></div>`).join('')}</div>
+    <div style="border:1px solid #d5dbe4;border-radius:4px;padding:8px 10px;flex:1;min-height:70px"><div style="font-weight:800;margin-bottom:3px">선생님 한마디</div><div style="color:#33465f">숫자(시각 · 금액)를 묻는 문항에서 처음 답이 자주 틀렸습니다. 다음 달은 숫자가 나오는 문장을 받아쓰기로 한 번 더 확인합니다.</div></div>
+    <div style="display:flex;color:#8a94a6;font-size:8.5px"><span>한 번에 맞힘 = 처음 고른 답이 맞은 문항 · 받아쓰기 합격선 70</span><span style="margin-left:auto">1 / 1</span></div>
+  </div>`;
+  const ctl = `<div class="card" style="padding:18px 20px;display:flex;flex-direction:column;gap:16px">
+    <div class="f"><label>학생</label><div class="pick"><b>${RPT.name}</b><em>${RPT.cls}</em><span class="btn sm">바꾸기</span></div></div>
+    <div class="f"><label>기간</label>${seg(['12월', '11월', '숙제 시작부터'], '숙제 시작부터', 'full')}</div>
+    <div class="f"><label>넣을 것</label><div style="display:grid;gap:2px">${['회차별', '유형별', '받아쓰기 점수', '실전 모드', '다시 들은 문장', '선생님 한마디'].map((t) => sw(true, t)).join('')}</div></div>
+    <div class="f"><label>선생님 한마디</label><div class="inp" style="min-height:88px;align-items:flex-start;padding:10px 12px;white-space:normal;line-height:1.5;font-size:13px">숫자(시각 · 금액)를 묻는 문항에서 처음 답이 자주 틀렸습니다. 다음 달은 …</div></div>
+    <div class="row"><span class="btn">반 전체 인쇄</span><span class="btn pri" style="margin-left:auto">${ic('print', 16)}인쇄하기</span></div>
+  </div>`;
+  const body = header('영어듣기', LISTEN_DESC, '<span class="btn">새 자료 만들기</span>') + pills(['듣기평가 숙제', ...PILLS], '듣기평가 숙제')
+    + `<span class="back">${ic('chev', 14)}오늘 · 중2 화목반</span><h2 style="margin:2px 0 12px;font-size:20px">학생 리포트 · A4 한 장</h2>`
+    + `<div style="display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;align-items:start"><div style="background:#eceef2;border:1px solid var(--track);border-radius:12px;padding:22px;display:flex;justify-content:center">${paper}</div>${ctl}</div>`;
+  return screen('D3', { h: 1180, body });
+}
+function D4() {
+  const list = ROUNDS.map((r, i) => `<div style="padding:12px 14px;border-bottom:1px solid var(--track);${i === 0 ? 'background:var(--soft);box-shadow:inset 3px 0 0 var(--accent)' : ''}"><b style="display:block;${i === 0 ? 'color:var(--accent)' : ''}">중2 · ${r.t} 전국 영어듣기능력평가</b><span class="sm12 mut">${r.when} · 20문항 · 실제 + 변형 3</span><div class="row" style="gap:6px;margin-top:6px">${LEVELS.map((l, li) => `<span class="lvl sm12 mut"><span class="dotst ${readiness(1, i, li)}"></span>${l.replace('변형 ', '')}</span>`).join('')}</div></div>`).join('');
+  const qrows = Array.from({ length: 12 }, (_, i) => [i + 1, TYPES[[0, 1, 5, 3, 4, 6, 2, 7, 0, 5, 10, 10][i]], [6, 7, 7, 8, 6, 9, 5, 6, 5, 7, 4, 3][i], ['0:38', '0:41', '0:44', '0:52', '0:39', '0:57', '0:35', '0:46', '0:33', '0:49', '0:21', '0:19'][i]]);
+  const body = header('자료은행', '원문을 보관하고, 필요한 자료로 다시 만듭니다.')
+    + `<nav class="pt"><span class="tab">지문은행</span><span class="tab on">듣기은행</span></nav>`
+    + `<div style="display:grid;grid-template-columns:330px minmax(0,1fr);gap:24px;align-items:start">
+      <div class="card" style="overflow:hidden"><div style="padding:14px 14px 10px;display:grid;gap:8px"><div class="inp sm"><em>듣기 찾기</em>${ic('search', 15)}</div><div class="row" style="gap:6px"><span class="sel sm" style="flex:1">중2</span><span class="sel sm" style="flex:1.4">전국 듣기평가</span></div></div><div class="lbl" style="padding:0 14px 6px">4개</div>${list}</div>
+      <div class="card" style="padding:20px 24px"><div class="row" style="align-items:flex-start"><div><h2 style="margin:0;font-size:18px">중2 · 2025 1회 전국 영어듣기능력평가</h2><p class="mut" style="margin:4px 0 0">2025-04 시행 · 20문항 · 원본 음원과 문장 구간 · 승인 기록 있음</p></div><span class="row" style="margin-left:auto"><span class="btn">시험지에 담기</span><span class="btn pri">숙제에 쓰기</span></span></div>
+        <div class="row" style="margin:16px 0 12px">${seg(LEVELS, '실제 기출')}<span class="lvl sm13 mut" style="margin-left:6px"><span class="dotst ok"></span>준비됨</span></div>
+        <div class="player" style="margin-bottom:12px"><span class="pb">재생</span><div style="min-width:180px"><b>3번</b> <span class="mut sm12">숫자(시각 · 금액) · 문장 7개</span></div><input class="tr" type="range" value="34" aria-label="재생 위치"><span class="tm">0:14 / 0:44</span><span class="btn sm">대본</span></div>
+        <div class="card" style="overflow:hidden"><table class="tb cmp"><colgroup><col style="width:64px"><col><col style="width:90px"><col style="width:90px"><col style="width:150px"><col style="width:92px"></colgroup><thead><tr><th>번호</th><th>유형</th><th class="r">문장</th><th class="r">길이</th><th>숙제에 쓰인 반</th><th></th></tr></thead><tbody>${qrows.map((q) => `<tr style="${q[0] === 3 ? 'background:var(--wash)' : ''}"><td class="num">${q[0]}</td><td>${q[1]}</td><td class="r num">${q[2]}</td><td class="r num">${q[3]}</td><td class="sm13 mut">중2 화목반</td><td class="r"><span class="btn xs">${q[0] === 3 ? '일시정지' : '재생'}</span></td></tr>`).join('')}<tr><td colspan="6" class="mut sm12">13 ~ 20번 · 아래로</td></tr></tbody></table></div>
+      </div></div>`;
+  return screen('D4', { h: 1090, body, nav: 'english-bank' });
+}
+
+/* ═════════ E — 학생 표 하나 ═════════ */
+const EXTRA = [['하은솔', '중1 월수금반', .7, .15, .6], ['도윤재', '중1 월수금반', .9, .05, .7], ['류시온', '중3 화목반', .66, .16, .6], ['문가람', '중3 화목반', .7, .12, .62]];
+function eRows({ checked = [], openName = '' } = {}) {
+  const pool = [...STU.map((s) => [s[0], '중2 화목반', s[1], s[2], s[3]]), ...EXTRA];
+  const list = pool.map((p) => ({ p, s: [p[0], p[2], p[3], p[4]] }));
+  list.forEach((o) => { o.mt = metrics(o.s, last4w); });
+  list.sort((a, b) => (LATE.includes(b.p[0]) || ['하은솔', '류시온', '문가람'].includes(b.p[0])) - (LATE.includes(a.p[0]) || ['하은솔', '류시온', '문가람'].includes(a.p[0])) || a.mt.perf - b.mt.perf);
+  return list.slice(0, 16).map(({ p, s, mt }) => {
+    const ck = checked.includes(p[1]) || checked.includes(p[0]);
+    const strip = last4w.concat([[12, 10]]).map(([m, d]) => { const k = st(s, m, d); const c = { o: '#4f9a77', p: '#d1a847', x: '#d96447', t: '#d5dbe4' }[k] || 'transparent'; return `<i style="display:inline-block;width:9px;height:16px;border-radius:2px;background:${c};${k === 'x' ? 'outline:1.5px solid #b42318;outline-offset:-1.5px' : ''}"></i>`; });
+    const wk = []; for (let i = 0; i < strip.length; i += 5) wk.push(strip.slice(i, i + 5).join(''));
+    const late = LATE.includes(p[0]) || ['하은솔', '류시온', '문가람'].includes(p[0]);
+    return `<tr style="${ck ? 'background:var(--wash)' : ''}${p[0] === openName ? ';background:var(--soft)' : ''}"><td class="c"><span style="display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;border:1.5px solid ${ck ? 'var(--accent)' : 'var(--control)'};background:${ck ? 'var(--accent)' : '#fff'};color:#fff">${ck ? ic('check', 13) : ''}</span></td><td><span class="nmb">${p[0]}</span>${late ? ' <span class="pill bad">어제</span>' : ''}</td><td class="sm13">${p[1]}</td><td><span style="display:inline-flex;gap:6px">${wk.map((w) => `<span style="display:inline-flex;gap:2px">${w}</span>`).join('')}</span></td><td>${pct(mt.perf, mt.perf < 70 ? 'warn' : '')}</td><td class="r num">${mt.passR}%</td><td class="r num">${mt.first}<span class="mut">/${mt.q}</span></td><td class="r num">${mt.dict}점</td></tr>`;
+  }).join('');
+}
+const eTable = (opt) => `<div class="card" style="overflow:hidden"><table class="tb cmp"><colgroup><col style="width:48px"><col style="width:170px"><col style="width:120px"><col style="width:230px"><col style="width:170px"><col><col><col></colgroup><thead><tr><th></th><th>학생 · 31</th><th>반</th><th>최근 4주 · 한 칸 = 하루</th><th>수행률</th><th class="r">합격률</th><th class="r">한 번에</th><th class="r">받아쓰기</th></tr></thead><tbody>${eRows(opt)}</tbody></table><div class="row" style="padding:10px 14px;border-top:1px solid var(--track)"><span class="mut sm13">16명 보임 · 아래로 15명 더</span></div></div>`;
+const eFilters = () => `<div class="row" style="margin-bottom:12px"><div class="pick" style="width:280px"><b>모든 반</b><em>31명</em><span class="btn sm">반 고르기</span></div><span class="sel" style="width:170px">최근 4주</span><span class="sel" style="width:190px">안 한 날 많은 순</span><span class="legend" style="margin-left:auto"><span><i style="display:inline-block;width:9px;height:16px;border-radius:2px;background:#4f9a77"></i>다 함</span><span><i style="display:inline-block;width:9px;height:16px;border-radius:2px;background:#d1a847"></i>일부</span><span><i style="display:inline-block;width:9px;height:16px;border-radius:2px;background:#d96447;outline:1.5px solid #b42318;outline-offset:-1.5px"></i>안 함</span><span><i style="display:inline-block;width:9px;height:16px;border-radius:2px;background:#d5dbe4"></i>오늘 아직</span></span></div>`;
+const ePills = (on) => pills([...PILLS, '학생별 듣기 숙제', '회차'], on).replace('회차</span>', '회차<span class="nw">새</span></span>');
+function E2() {
+  const body = header('영어듣기', LISTEN_DESC, '<span class="btn">새 자료 만들기</span>') + ePills('학생별 듣기 숙제') + eFilters()
+    + `<div class="note bad" style="align-items:center;margin-bottom:12px"><b>어제(12-09) 안 한 학생 6명</b><span class="mut" style="color:inherit">— 표 맨 위에 모았습니다</span><span style="margin-left:auto">오늘 아직 11명</span></div>` + eTable({})
+    + `<div class="legend" style="margin-top:10px"><span>학생을 고르면 아래에 «숙제 걸기 · 리포트 인쇄»가 붙습니다 · 이름을 누르면 리포트</span></div>`;
+  return screen('E2', { h: 1200, body });
+}
+function E1() {
+  const body = header('영어듣기', LISTEN_DESC, '<span class="btn">새 자료 만들기</span>') + ePills('학생별 듣기 숙제') + eFilters() + eTable({ checked: ['중2 화목반'] });
+  const bar = `<div style="position:absolute;left:260px;right:520px;bottom:16px;z-index:45"><div class="row" style="padding:10px 14px;background:#fff;border:1px solid var(--track);border-radius:12px;box-shadow:0 8px 24px #14243d26"><b>12명 고름</b><span class="mut sm13">중2 화목반 전원</span><span style="margin-left:auto" class="row"><span class="btn sm">고르기 풀기</span><span class="btn sm">리포트 인쇄</span><span class="btn sm pri">숙제 걸기</span></span></div></div>`;
+  const over = bar + `<div class="drawer" style="width:500px"><header><h2>고른 12명에게 숙제</h2><span class="r"><span class="btn sm">취소</span><span class="btn sm pri">숙제 걸기</span></span></header>
+    <div class="body" style="gap:14px">
+      <div class="note">중2 화목반 12명 · 다른 듣기 숙제가 걸린 학생 1명(서예준)은 이어서 나갑니다.</div>
+      <div class="f"><label>학년</label>${seg(GRADES, '중2', 'full sm')}</div>
+      <div class="g2" style="gap:14px"><div class="f"><label>범위</label>${seg(['회차 차례로', '유형만'], '회차 차례로', 'full sm')}</div><div class="f"><label>시작 회차</label><span class="sel sm">2025 1회</span></div></div>
+      <div class="f"><label>난이도</label>${seg(['실제 기출', '하', '중', '상'], '상', 'full sm')}</div>
+      <div class="f"><label>숙제 요일</label>${days(undefined, 'sm')}</div>
+      <div class="g2" style="gap:14px"><div class="f"><label>하루 문항 수</label>${stepper('5문항', 'sm')}</div><div class="f"><label>기간</label><span class="row" style="flex-wrap:nowrap;gap:6px"><span class="inp sm">12-14</span>~<span class="inp sm">01-08</span></span></div></div>
+      <div class="f"><label>받아쓰기</label>${seg(['없음', '전부', '틀린 것만'], '틀린 것만', 'full sm')}</div>
+      <div class="g2" style="gap:14px"><div class="f"><label>합격선</label>${stepper('70점', 'sm')}</div><div class="f"><label>미달이면</label>${sw(true, '다시')}</div></div>
+      <div class="note" style="margin-top:auto">숙제 20번 · 100문항 · 2025 1회 → 2026 2회(변형 상) → 중3 2025 1회 실제</div>
+    </div></div>`;
+  return screen('E1', { h: 1200, body, over });
+}
+function E3() {
+  const body = header('영어듣기', LISTEN_DESC, '<span class="btn">새 자료 만들기</span>') + ePills('학생별 듣기 숙제') + eFilters() + eTable({ openName: '김도현' });
+  const over = `<div class="veil"></div><div class="dlg" style="left:${240 + 20}px;top:36px;width:1160px;height:${1200 - 72}px">
+    <header><h2>${RPT.name} <span class="mut" style="font-weight:500;font-size:14px">${RPT.cls}</span></h2>${seg(['12월', '11월', '숙제 시작부터'], '숙제 시작부터', 'sm')}<span class="r"><span class="btn">${ic('print', 16)}인쇄하기</span><span class="btn">닫기</span></span></header>
+    <div class="body" style="display:grid;grid-template-columns:300px minmax(0,1fr) 340px;gap:20px;align-items:start;overflow:hidden">
+      <div style="display:grid;gap:12px">${RPT.tiles.map((t) => `<div class="tile"><span class="lbl">${t[0]}</span><b>${t[1]}</b><span>${t[2]}</span></div>`).join('')}<div><p class="secH">실전 모드</p>${rpBand()}</div></div>
+      <div style="display:grid;gap:16px"><div><p class="secH">회차별 <small>맞힘은 다시 듣고 맞힌 것까지</small></p><div class="card" style="overflow:hidden">${rpRounds(true)}</div></div><div><p class="secH">가장 많이 다시 들은 문장</p>${rpSents(4)}</div></div>
+      <div style="display:grid;gap:16px"><div><p class="secH">유형별 한 번에 맞힘</p>${rpTypes()}</div><div><p class="secH">받아쓰기 점수</p>${dictBars()}</div></div>
+    </div></div>`;
+  return screen('E3', { h: 1200, body, over });
+}
+function E4() {
+  const cellE = (gi, ri) => `<td style="padding:10px 12px"><div class="row" style="gap:6px;flex-wrap:nowrap">${LEVELS.map((l, li) => { const s = readiness(gi, ri, li); const on = gi === 1 && ri === 0 && li === 2; const bg = { ok: 'var(--done-bg)', wait: 'var(--warn-bg)', make: 'var(--neutral)' }[s]; const fg = { ok: 'var(--done)', wait: 'var(--warn)', make: 'var(--muted)' }[s]; return `<span style="display:inline-grid;place-items:center;min-width:52px;height:40px;padding:0 6px;border-radius:8px;border:1.5px solid ${on ? 'var(--accent)' : 'transparent'};background:${on ? 'var(--soft)' : bg};color:${on ? 'var(--accent)' : fg};font-weight:700;font-size:13px">${['실제', '하', '중', '상'][li]}</span>`; }).join('')}</div></td>`;
+  const body = header('영어듣기', LISTEN_DESC, '<span class="btn">새 자료 만들기</span>') + ePills('회차')
+    + `<div class="row" style="margin-bottom:12px"><span class="mut">학년 6 × 회차 4 · 칸마다 실제 · 하 · 중 · 상 — 누르면 아래에서 미리 듣기</span><span class="legend" style="margin-left:auto"><span><i style="display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--done-bg);border:1px solid var(--done)"></i>준비됨</span><span><i style="display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--warn-bg);border:1px solid #d1a847"></i>검수 대기</span><span><i style="display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--neutral);border:1px solid #c3cad6"></i>만드는 중</span></span></div>`
+    + `<div class="card" style="overflow:hidden;margin-bottom:16px"><table class="tb"><colgroup><col style="width:110px">${ROUNDS.map(() => '<col>').join('')}</colgroup><thead><tr><th>학년</th>${ROUNDS.map((r) => `<th>${r.t} <span style="font-weight:500">· ${r.when}</span></th>`).join('')}</tr></thead><tbody>${GRADES.map((g, gi) => `<tr><td><b>${g}</b><div class="sm12 mut">${['쓰는 반 1', '쓰는 반 1', '쓰는 반 1', '쓰는 반 0', '쓰는 반 0', '쓰는 반 0'][gi]}</div></td>${ROUNDS.map((r, ri) => cellE(gi, ri)).join('')}</tr>`).join('')}</tbody></table></div>`
+    + `<div class="card"><header><h3>중2 · 2025 1회 · 변형 중</h3><span class="lvl sm13 mut"><span class="dotst ok"></span>준비됨 · 20문항</span><span class="r"><span class="btn sm">대본 보기</span><span class="btn sm pri">숙제에 쓰기</span></span></header>
+      <div style="padding:14px 20px;display:grid;grid-template-columns:420px 1fr;gap:20px;align-items:center"><div class="player"><span class="pb">일시정지</span><div><b>3번</b> <span class="mut sm12">숫자(시각 · 금액)</span></div><input class="tr" type="range" value="34" aria-label="재생 위치"><span class="tm">0:14 / 0:41</span></div>
+      <div class="row" style="gap:16px"><div class="f" style="width:180px"><label>문항</label><span class="sel">3 / 20번</span></div><div class="f"><label>이 문항</label><span class="mut">숫자(시각 · 금액) · 문장 7개 · 0:41 · 쓰는 반 중2 화목반</span></div></div></div></div>`;
+  return screen('E4', { h: 900, body });
+}
+
+/* ═════════ 노트 · 비교 ═════════ */
+const OPTS = [
+  { k: 'A', name: '기능별 탭', one: '«영어듣기» 안에 «듣기평가 연습» 영역 하나 — 숙제 · 검사표 · 회차를 밑줄 탭으로 가른다.', how: '숙제 걸기는 한 쪽 폼 + 오른쪽 «이렇게 나갑니다»(첫 주 차례) · 검사표는 달력 한 달(학생 줄 × 날짜 칸, 서일 관리 페이지와 같은 결) · 리포트는 검사표 위 옆 창 · 회차는 96세트를 한 표로.', fns: [A1, () => A2(false), () => A2(true), A4], caps: ['숙제 걸기 — 한 쪽 폼', '검사표 — 달력 한 달(11월을 고른 모습)', '학생 리포트 — 옆 창', '회차 — 한 표 + 아래 재생 줄'] },
+  { k: 'B', name: '단계와 펼치기', one: '옆 메뉴에 «듣기 숙제»를 새로 두고, 숙제 하나를 한 쪽씩 따라간다.', how: '숙제 걸기는 다섯 단계(지난 단계는 한 줄 요약 + «고치기») · 검사표는 학생 줄 목록, 줄을 펼치면 그 학생의 날짜별 기록 · 리포트는 한 화면 · 회차는 학년 단추 + 회차 카드 넷 + 오른쪽 미리 듣기.', fns: [B1, B2, B3, B4], caps: ['숙제 걸기 — 단계(④를 여는 중)', '검사표 — 학생 줄 + 펼치기(이건우를 펼친 모습)', '학생 리포트 — 한 화면', '회차 — 학년 단추 + 회차 카드'] },
+  { k: 'C', name: '반 화면 안', one: '왼쪽에 반 목록, 오른쪽은 그 반의 화면 — 숙제 · 검사표 · 리포트가 반 화면 안의 칸이다.', how: '숙제 걸기는 반 화면의 «듣기 숙제» 칸을 그 자리에서 고친다 · 검사표는 최근 4주를 주 묶음으로 · 리포트는 검사표 옆 반쪽 · 회차는 넓은 고르기 창(PickerDialog 세 칸 + 미리 듣기).', fns: [C1, C2, C3, C4], caps: ['숙제 걸기 — 반 화면 안의 칸', '검사표 — 최근 4주, 주 묶음', '학생 리포트 — 검사표 옆 반쪽', '회차 — 고르기 창(학년 → 회차 → 난이도)'] },
+  { k: 'D', name: '오늘 먼저', one: '첫 화면이 «오늘» — 반마다 오늘 한 학생과 어제 안 한 학생부터 보인다.', how: '숙제 걸기는 창 하나(두 단) · 검사표는 2주 격자, 칸 안에 한 번에 맞힘 · 받아쓰기 점수까지(한 달은 전환) · 리포트는 A4 한 장 미리보기가 곧 화면 · 회차는 자료은행 «듣기은행» 짜임 그대로.', fns: [D1, D2, D3, D4], caps: ['숙제 걸기 — 창(두 단)', '검사표 — 오늘 + 2주 격자', '학생 리포트 — A4 한 장', '회차 — 자료은행 «듣기은행»'] },
+  { k: 'E', name: '학생 표 하나', one: '모든 반의 학생을 한 표에 — 고르고, 걸고, 본다.', how: '검사표는 학생 줄마다 최근 4주 색 띠(안 한 날 많은 순) · 숙제 걸기는 표에서 학생을 고른 뒤 옆 창 · 리포트는 가운데 큰 창 · 회차는 학년 × 회차 행렬(칸마다 실제 · 하 · 중 · 상)로 96세트의 준비 상태를 한눈에.', fns: [E1, E2, E3, E4], caps: ['숙제 걸기 — 표에서 고르고 옆 창', '검사표 — 학생 표 + 4주 색 띠', '학생 리포트 — 가운데 큰 창', '회차 — 학년 × 회차 행렬'] },
+];
+function notes() {
+  return `<h2>읽는 법 · 공통 · 여쭐 것</h2>
+  <p>원장님(2026-12-10) «서일영어처럼» — 서일 관리 페이지의 숙제 출제 설정 · 숙제 검사 달력 · 평가분석 리포트(분석 보고서 §4.1 · §4.2 · §4.4)를 기능으로만 배우고, 화면은 오늘의 영어 부품으로 그렸습니다.</p>
+  <div class="cols3" style="margin-top:14px">
+    <div><h3>그린 장면(안마다 같은 넷)</h3><ol>
+      <li><b>숙제 걸기</b> — 반 · 학생(고르기 창) · 학년 · 시작 회차 또는 유형만 · 난이도(실제 기출 · 하 · 중 · 상) · 요일 · 하루 문항 수 · 기간 · 받아쓰기(없음 · 전부 · 틀린 것만) · 합격선 · 미달이면 다시</li>
+      <li><b>검사표</b> — 학생 줄 × 날짜 칸 ○ · △ · X, 옆에 수행률 · 합격률 · 한 번에 맞힘, «안 한 학생»이 맨 위</li>
+      <li><b>학생 리포트</b> — 회차별 맞힘 · 한 번에 · 다시 들은 문장 · 받아쓰기, 유형별, 실전 모드 점수 띠</li>
+      <li><b>회차</b> — 학년 6 × 회차 4 × (실제 · 하 · 중 · 상) = 96세트를 고르고 미리 듣기</li></ol>
+      <h3>안 다섯 — 무엇이 다른가</h3><ul>${OPTS.map((o) => `<li><b>${o.k} ${o.name}</b> — ${o.one}</li>`).join('')}</ul>
+    </div>
+    <div><h3>모든 안이 지킨 것</h3><ul>
+      <li>색 · 틀은 지금 작업실 — 오늘 영어 강조색 #f43f5e · 옆 메뉴 #38242c · 바탕 #f8f5f6 · 옆 메뉴 240 · 작업 영역 안쪽 16/20 · 1440 폭에서 화면 1160</li>
+      <li>글꼴 하나(Pretendard) · 조작 44px · 모서리 8 · 글자 14 · 머리 24</li>
+      <li>손가락 커서와 바탕 바뀜은 누르는 단추에만 — 표 줄 · 카드에는 없음. 검사표의 기호 칸과 학생 이름은 단추다</li>
+      <li>끌기 손잡이 없음 · 이전/다음 · 배율 단추 벽 없음 — 20문항 번호는 단추로 늘어놓지 않고 고르기 칸 하나나 목록으로</li>
+      <li>긴 목록 고르기는 <b>고르기 창(PickerDialog)</b> — 대상 고르기는 아래 «공통»에 따로 그렸다</li>
+      <li>문구 간결 · 느낌표 · 이모지 없음</li></ul>
+      <h3>기호와 수치(제안)</h3>
+      <div class="legend" style="margin:4px 0 8px"><span><span class="s o">○</span>다 함</span><span><span class="s p">△</span>일부</span><span><span class="s x">X</span>안 함</span><span><span class="s t">·</span>오늘 아직</span></div>
+      <ul><li><b>수행률</b> = ○ 날 ÷ 숙제 날(오늘은 빼고 셈)</li><li><b>합격률</b> = 받아쓰기 첫 번에 합격한 날 ÷ 숙제 날</li><li><b>한 번에 맞힘</b> = 처음 고른 답이 맞은 문항 ÷ 푼 문항</li><li><b>맞힘</b> = 다시 듣고 맞힌 것까지</li></ul>
+    </div>
+    <div><h3>예시 자료</h3><ul>
+      <li>학생 · 반 · 학원 이름, 날짜별 기록, 영어 문장은 <b>모두 지어낸 것</b>. 서일에서 본 학생 정보는 쓰지 않았다</li>
+      <li>오늘은 2026-12-10(목). 중2 화목반 숙제는 11-02부터 월 ~ 금 5문항</li>
+      <li>회차 준비 상태(준비됨 · 검수 대기 · 만드는 중)도 예시 — 변형 72세트는 아직 없다</li>
+      <li>지금 숙제(11-02 ~ 12-11)는 실제 기출 → 변형 중. «숙제 걸기» 예시는 그다음 숙제(12-14부터 변형 상)</li></ul>
+      <h3>그림 자리</h3><ul>
+      <li><b>없음</b> — 교사 화면 넷에는 삽화 · 지도 · 문항 그림이 들어갈 자리가 없다. 막대 · 점 띠는 기록 수치를 보이는 화면 부품이다</li>
+      <li>재생은 제품처럼 글 단추 «재생 · 일시정지»와 재생 위치 막대 — 새 아이콘을 그리지 않았다. 메뉴 그림은 제품 WorkspaceIcon 의 것만</li>
+      <li>문항 미리보기의 «그림 정보» 보기 그림은 이 시안에 그리지 않았다(기출 원본은 원본 그림, 변형은 그때 Codex)</li></ul>
+      <h3>값을 가져온 곳</h3><ul class="sm13">
+      <li>Workroom.module.css · globals.css(영어 색) · WorkspacePageHeader · EnglishTabs.module.css · ListeningTeacherWorkspace.module.css · PrivateLibrary.module.css(표) · picker-dialog.module.css</li></ul>
+    </div>
+  </div>
+  <h3 style="margin-top:22px">여쭐 것</h3>
+  <ol class="ask" style="columns:2;column-gap:36px;display:block">
+    <li><b>안 고르기</b> — A ~ E 가운데 하나. 장면마다 다른 안을 섞어도 됩니다(예: A 의 숙제 폼 + D 의 A4 리포트).</li>
+    <li><b>자리</b> — «영어듣기» 안의 영역(A · C · D · E)인가, 옆 메뉴 «듣기 숙제»를 새로 두는가(B — 메뉴 권한 표를 넓히는 DB 변경이 먼저 따릅니다).</li>
+    <li><b>지금의 «과제와 결과»</b>(3 ~ 5문항 연습평가 배정)와 새 숙제를 한 곳으로 합칠지, 따로 둘지.</li>
+    <li><b>네 회차를 다 돌면</b> — 같은 학년 변형(하 → 중 → 상)으로 / 다음 학년으로 / 멈춤.</li>
+    <li><b>합격의 기준</b> — 받아쓰기 점수 ≥ 합격선이 맞는지. 받아쓰기 «없음»이면 합격률을 빼는지, 한 번에 맞힌 비율로 대신하는지.</li>
+    <li><b>«맞힌 수»</b> — 맞힐 때까지 다시 푸는 흐름이면 거의 다 맞음이 됩니다. 리포트의 주 숫자를 «한 번에 맞힘»으로 둘지.</li>
+    <li><b>학생 리포트 인쇄</b> — A4 한 장 모양을 따로 둘지(D 는 A4 가 곧 화면) · 성취 리포트(23번 문서 «A4 한 장 · 월 1회»)에 듣기 한 칸으로 넣을지.</li>
+    <li><b>검사표 기간</b> — 달력 한 달(A · B) · 최근 4주(C · E) · 2주(D) 가운데 처음 보이는 것.</li>
+    <li><b>받아쓰기 꼴</b> — 핵심어 빈칸 / 문장 전체를 교사가 숙제에서 정할지, 학생이 고를지(학생 Wire 갈래와 맞춤).</li>
+    <li><b>지난 숙제를 늦게 하면</b> — ○ 로 칠지, «늦게 함»을 따로 표시할지. 숙제 유효 기간(서일은 1 ~ 30일)을 둘지.</li>
+    <li><b>실전 모드 점수 띠</b> — 등급 이름(서일 ELTO 처럼)을 붙일지, 점수와 합격선만 둘지.</li>
+  </ol>`;
+}
+function compareSheet() {
+  const rows = [
+    ['자리', '«영어듣기» 영역 하나 + 밑줄 탭 셋', '옆 메뉴 «듣기 숙제» 새로(DB 메뉴 권한 먼저)', '«영어듣기» 영역 — 반 목록 + 반 화면', '«영어듣기» 첫 영역 «듣기평가 숙제» · 회차는 자료은행', '«영어듣기» 영역 둘 — 학생별 · 회차'],
+    ['숙제 걸기', '한 쪽 폼 + 첫 주 차례', '다섯 단계 · 요약이 옆에 쌓임', '반 화면 칸을 그 자리에서 고침', '창 하나(두 단)', '표에서 학생을 고른 뒤 옆 창'],
+    ['검사표', '달력 한 달(날짜 30칸)', '학생 줄 + 펼치면 날짜별 기록', '최근 4주 · 주 묶음', '오늘 반 카드 + 2주 격자(칸 안에 수치)', '모든 반 학생 표 + 4주 색 띠'],
+    ['학생 리포트', '옆 창(검사표 위)', '한 화면', '검사표 옆 반쪽', 'A4 한 장 미리보기 = 화면', '가운데 큰 창'],
+    ['회차', '96세트 한 표 + 재생 줄', '학년 단추 + 회차 카드 + 미리 듣기', '고르기 창 세 칸 + 미리 듣기', '듣기은행 목록 + 상세', '학년 × 회차 행렬 + 아래 미리 듣기'],
+    ['«안 한 학생»', '검사표 위 빨간 줄', '목록 맨 위 · «어제 안 함» 표', '반 목록의 수 + 검사표 위', '첫 화면 반 카드마다', '표 맨 위에 모음(모든 반)'],
+    ['잘 맞는 쓰임', '서일 관리 페이지에 익숙한 손 · 한 달을 한 번에', '숙제를 가끔 걸고, 한 학생을 깊게 볼 때', '반 단위로 수업하는 학원 · 반을 오가며 볼 때', '매일 아침 «누가 안 했나»부터 볼 때 · 학부모 인쇄', '반을 넘나들며 학생을 묶어 걸 때 · 변형 제작 현황'],
+    ['걸리는 것', '달력 30칸은 좁다(칸 30px) · 리포트 옆 창은 길면 스크롤', '단계가 길어 고칠 때 손이 많다 · 새 메뉴는 DB 먼저', '반이 아닌 «몇 명만» 걸 때가 어색 · 리포트가 반쪽이라 좁다', '한 달 흐름은 전환해야 보인다 · 회차가 다른 메뉴에 있다', '학생 수가 늘면 표가 길다 · 반 단위 한 달 달력이 없다'],
+  ];
+  return `<h2>안끼리 비교</h2><p>같은 장면을 안마다 어떻게 풀었는가. 리드 추천은 표 아래.</p>
+  <table class="dt" style="margin-top:12px"><colgroup><col style="width:120px"><col><col><col><col><col></colgroup><thead><tr><th></th>${OPTS.map((o) => `<th>${o.k} ${o.name}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr><td class="k">${r[0]}</td>${r.slice(1).map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>
+  <h3>리드 추천</h3>
+  <p><b>A 를 바탕으로, 학생 리포트만 D 의 A4 한 장.</b> 숙제 걸기는 한 쪽 폼이 고칠 때도 손이 적고, 오른쪽 «첫 주 차례»가 «회차 차례로»가 실제로 어떻게 나가는지를 바로 보여 줍니다. 검사표 달력 한 달은 서일 관리 페이지와 같은 결이라 익숙합니다. 리포트는 성취 리포트에서 이미 정하신 «A4 한 장 · 월 1회»와 맞추면 화면과 인쇄가 한 원천이 됩니다. 매일 «누가 안 했나»를 첫 화면에서 보고 싶으시면 D 의 «오늘» 카드를 A 의 검사표 위에 얹을 수 있습니다.</p>`;
+}
+</script>
+
+<script>
+/* ───────── 그리기 ───────── */
+document.getElementById('notes').innerHTML = notes();
+document.getElementById('common').innerHTML = `<section class="opt" id="common-picker"><h2><b>공</b>공통 — 대상 고르기 창</h2><p class="one">모든 안의 «대상 고르기» · «학생 고르기»는 같은 고르기 창(PickerDialog, 880)을 연다 — 왼쪽 반, 오른쪽 학생. 화면에는 고른 것 한 줄과 단추 하나만 남는다.</p>${pickerScreen()}</section>`;
+document.getElementById('opts').innerHTML = OPTS.map((o) => `<section class="opt" id="opt-${o.k}"><h2><b>${o.k}</b>${o.name}</h2><p class="one">${o.one}</p><p class="how">${o.how}</p>${o.fns.map((fn, i) => `<p class="cap">${o.k}-${i + 1} · ${o.caps[i]}</p>${fn()}`).join('')}</section>`).join('');
+document.getElementById('compare').innerHTML = compareSheet();
+function fit() { const z = Math.min(1, (document.documentElement.clientWidth - 8) / 1520); document.getElementById('doc').style.setProperty('--z', z); }
+addEventListener('resize', fit); fit();
+</script>
+</body>
+</html>
