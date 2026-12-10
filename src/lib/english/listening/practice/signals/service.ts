@@ -31,8 +31,9 @@ import {
   type PracticeSignalPacket,
   type PracticeSignalReceipt,
 } from "@/contracts/listeningPracticeSignals.contract";
+import type { ListeningPracticeSet } from "@/contracts/listeningPractice.contract";
 import type { StudentSession } from "@/contracts/studentAccount.contract";
-import { setAtVersion, type PracticeCatalog } from "../catalog";
+import { currentSet, setAtVersion, type PracticeCatalog } from "../catalog";
 import { settleExam } from "../exam";
 import { addDays, daysBetween } from "../homework";
 import type { PracticeAccess } from "../service";
@@ -51,6 +52,7 @@ import {
   SIGNAL_STUDENT_PERIOD_DAYS,
 } from "./constants";
 import { examSignals, type ExamSignals } from "./examSignals";
+import { rejudgeExam, rejudgeRun, type AnswerFaces } from "./rejudge";
 import {
   runSignals,
   type RunSignals,
@@ -174,35 +176,63 @@ export function createSignalService(deps: SignalServiceDeps) {
     };
   }
 
-  /** 세트 판 → 문항 문맥(유형 · 번호 · 문장). 판마다 한 번 읽는다 */
+  /**
+   * 요청 하나의 세트 읽기 — 판 · 실전을 연 세트 판과 지금 판을 세트마다 한 번씩 읽는다(리포트의 `firstTryFrom` 과 같은 두 판).
+   * `context` = 계산에 쓰는 문항 문맥(유형 · 번호 · 문장) · `faces` = 다시 판정에 쓰는 문항의 겉 둘(`rejudge.ts`).
+   */
   function contexts() {
-    const cache = new Map<string, Promise<Map<string, SignalItemContext>>>();
-    return (setId: string, version: number) => {
+    const versions = new Map<string, Promise<ListeningPracticeSet | null>>();
+    const currents = new Map<string, Promise<ListeningPracticeSet | null>>();
+    const setAt = (setId: string, version: number) => {
       const key = `${setId}:${version}`;
-      let found = cache.get(key);
+      let found = versions.get(key);
       if (!found) {
-        found = setAtVersion(catalog, setId, version).then(
-          (set) =>
-            new Map(
-              (set?.items ?? []).map((i) => [
-                i.itemId,
-                {
-                  itemId: i.itemId,
-                  number: i.number,
-                  type: i.type,
-                  answer: i.answer,
-                  sentences: i.sentences.map((s) => ({
-                    index: s.index,
-                    speaker: s.speaker,
-                    en: s.en,
-                  })),
-                },
-              ]),
-            ),
-        );
-        cache.set(key, found);
+        found = setAtVersion(catalog, setId, version);
+        versions.set(key, found);
       }
       return found;
+    };
+    const current = (setId: string) => {
+      let found = currents.get(setId);
+      if (!found) {
+        found = currentSet(catalog, setId).then((c) => c?.set ?? null);
+        currents.set(setId, found);
+      }
+      return found;
+    };
+    const itemOf = (set: ListeningPracticeSet | null, itemId: string) =>
+      set?.items.find((i) => i.itemId === itemId);
+    return {
+      async context(
+        setId: string,
+        version: number,
+        itemId: string,
+      ): Promise<SignalItemContext | null> {
+        const i = itemOf(await setAt(setId, version), itemId);
+        return i
+          ? {
+              itemId: i.itemId,
+              number: i.number,
+              type: i.type,
+              answer: i.answer,
+              sentences: i.sentences.map((s) => ({
+                index: s.index,
+                speaker: s.speaker,
+                en: s.en,
+              })),
+            }
+          : null;
+      },
+      async faces(
+        setId: string,
+        version: number,
+        itemId: string,
+      ): Promise<AnswerFaces> {
+        return {
+          answeredOn: itemOf(await setAt(setId, version), itemId),
+          current: itemOf(await current(setId), itemId),
+        };
+      },
     };
   }
   type Contexts = ReturnType<typeof contexts>;
@@ -327,8 +357,7 @@ export function createSignalService(deps: SignalServiceDeps) {
       "run",
       heads,
       async (r, rows) => {
-        const item =
-          (await context(r.set_id, r.set_version)).get(r.item_id) ?? null;
+        const item = await context.context(r.set_id, r.set_version, r.item_id);
         return {
           result: runSignals({
             runId: r.id,
@@ -393,10 +422,37 @@ export function createSignalService(deps: SignalServiceDeps) {
     const examHeads = await signalExamsOf(db, [studentId], range, setId);
     const runs = await runResults(runHeads, context, budget);
     const exams = await examResults(examHeads, budget);
+    // 🔴 맞음은 리포트와 같은 판정으로 — 정답만 고친 판은 지금 정답으로(연습 갈래 B6 · `rejudge.ts`). 저장된 결과 위에 덧씌운다
+    const runVersion = new Map(runHeads.map((h) => [h.id, h.set_version]));
+    const examVersion = new Map(examHeads.map((h) => [h.id, h.set_version]));
+    const rejudgedRuns = await Promise.all(
+      runs.results.map(async (r) =>
+        rejudgeRun(
+          r,
+          await context.faces(r.setId, runVersion.get(r.runId)!, r.itemId),
+        ),
+      ),
+    );
+    const rejudgedExams = await Promise.all(
+      exams.results.map(async (e) => {
+        const faces = new Map<string, AnswerFaces>();
+        for (const step of e.steps)
+          for (const item of step.items)
+            faces.set(
+              item.itemId,
+              await context.faces(
+                e.setId,
+                examVersion.get(e.examId)!,
+                item.itemId,
+              ),
+            );
+        return rejudgeExam(e, (itemId) => faces.get(itemId)!);
+      }),
+    );
     return {
       heads: runHeads.length + examHeads.length,
-      runs: runs.results,
-      exams: exams.results,
+      runs: rejudgedRuns,
+      exams: rejudgedExams,
       pending: { runs: runs.pending, exams: exams.pending },
     };
   }
