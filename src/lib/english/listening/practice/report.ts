@@ -128,6 +128,8 @@ export function examAttempts(
  * 하나라도 바뀌었으면 고른 때의 판정 그대로다(검토 3차 B6 — 변형은 다시 만들어도 `itemId` 가 같아(UUID v5 · 이름에서 만든 값)
  * 대화를 새로 쓴 판도 같은 문항으로 닿는다). 문장의 구간 · 해석은 보지 않는다(같은 음원 안의 맞춤 · 우리 말 고침은 학생이
  * 고른 답의 근거를 바꾸지 않는다). 어느 판인지 모르거나(옛 판이 없다) 고른 답이 없으면 그대로.
+ * 그림(발문 그림 · 그림 보기)은 열쇠 · 크기 · 설명에 **그림 바이트의 sha256** 까지 같아야 같다(세트 저장소 3차 3F1 — 열쇠는 이름이라
+ * 같은 열쇠의 다른 그림이 있다). 두 판 가운데 어느 한쪽이라도 그림에 sha256 이 없으면 «바뀜»이다(다시 판정하지 않는다).
  */
 export function rejudgeFirstAnswer(
   stored: boolean,
@@ -137,15 +139,55 @@ export function rejudgeFirstAnswer(
 ): boolean {
   if (choice === null || !answeredOn || !current) return stored;
   if (answeredOn.answer === current.answer) return stored;
+  // 그림 바이트를 모르는 판은 «같다»고 말할 수 없다
+  if (!imagesPinned(answeredOn) || !imagesPinned(current)) return stored;
   if (faceOf(answeredOn) !== faceOf(current)) return stored;
   return choice === current.answer;
 }
+/** 그림 자리 하나의 겉 — 칸 차례와 무관하게 열쇠 · 크기 · 설명 · 바이트 지문 */
+interface ImageFace {
+  key?: unknown;
+  width?: unknown;
+  height?: unknown;
+  alt?: unknown;
+  sha256?: unknown;
+}
+const imageFace = (img: ImageFace) => [
+  img.key ?? null,
+  img.width ?? null,
+  img.height ?? null,
+  img.alt ?? null,
+  img.sha256 ?? null,
+];
+const isImageChoice = (c: unknown): c is { kind: "image"; image: ImageFace } =>
+  typeof c === "object" &&
+  c !== null &&
+  (c as { kind?: unknown }).kind === "image" &&
+  typeof (c as { image?: unknown }).image === "object" &&
+  (c as { image?: unknown }).image !== null;
+/** 문항에 든 그림 — 발문 그림 · 그림 보기 */
+const imagesOf = (q: QuestionFace): ImageFace[] => [
+  ...(q.stemImage ? [q.stemImage as ImageFace] : []),
+  ...(Array.isArray(q.choices) ? q.choices : [])
+    .filter(isImageChoice)
+    .map((c) => c.image),
+];
+const SHA256 = /^[0-9a-f]{64}$/;
+/** 그림마다 바이트 지문이 있다(그림이 없는 문항은 참) */
+const imagesPinned = (q: QuestionFace) =>
+  imagesOf(q).every(
+    (img) => typeof img.sha256 === "string" && SHA256.test(img.sha256),
+  );
 /** 정답을 뺀 문항의 겉 — 학생이 본 것 · 들은 것 */
 const faceOf = (q: QuestionFace) =>
   JSON.stringify([
     q.stemKo,
-    q.stemImage ?? null,
-    q.choices,
+    q.stemImage ? imageFace(q.stemImage as ImageFace) : null,
+    Array.isArray(q.choices)
+      ? q.choices.map((c) =>
+          isImageChoice(c) ? ["image", imageFace(c.image)] : c,
+        )
+      : q.choices,
     [q.audio.assetId, q.audio.startMs, q.audio.endMs],
     q.sentences.map((x) => [x.speaker, x.en]),
   ]);
