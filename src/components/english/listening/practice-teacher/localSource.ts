@@ -436,6 +436,7 @@ export function createLocalTeacherSource(
               ?.answer ?? null;
           return {
             itemId: p.itemId,
+            setId: p.setId,
             number: item?.number ?? null,
             type: item?.type ?? null,
             done: !!r,

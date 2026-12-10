@@ -874,6 +874,15 @@
   padding: 7px 8px;
   font-size: 12px;
 }
+/* 하루가 회차 여럿에 걸칠 때 회차마다 머리 한 줄 */
+.root .dayt th.dayGrp {
+  padding: 7px 8px 5px;
+  border-top: 1px solid var(--pt-track);
+  background: var(--pt-wash);
+  color: var(--pt-ink);
+  font-size: 12px;
+  font-weight: 700;
+}
 .root .dayt td {
   padding: 6px 8px;
   font-size: 13px;

@@ -435,7 +435,7 @@ export function StudentReportDrawer({
                                 : ""}
                             </small>
                           </p>
-                          <em>{r.plays}번 다시</em>
+                          <em>{r.plays}회 다시</em>
                         </li>
                       );
                     })}

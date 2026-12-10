@@ -23,6 +23,7 @@ describe("실물 출력 검수 목록 — 데이터", () => {
    * 아무도 모른다. 항목을 늘리거나 줄이면 이 숫자도 같이 고쳐야 한다 — 그게 의도다.
    */
   it("항목 수가 바뀌면 알아차린다", () => {
+    // 188: 듣기평가 연습 교사 화면 — 학생 A4(H4) · 반 전체 A4 · 검사표 가로 인쇄(2026-12-11 — listening-practice-*).
     // 185: 성적표 v2 한마디의 글 기호 · 기호 글꼴 Report Symbols(2026-12-09 — exam-report-v2-note-symbols-20261209).
     // 184: 성적표 v2 1쪽 — 소단원이 많을 때(2026-12-09 — exam-report-v2-units-20261209 · 오른쪽 긴 열 · 차례대로 묶음).
     // 183: 월말평가 성적표 v2 — 요약 한 장 + 뒷장(2026-12-09 — exam-report-v2-20261209 · Hi-fi H1-a).
@@ -297,7 +298,7 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     // 179: textbook-three-editions-teacher-20261209 — 학생용·교사용 대응 지면.
     // 180·181: elem-factor-figures · elem-division-frame (2026-12-09).
     // 182: textbook-three-editions-solutions-20261209 — H2 별책.
-    expect(ITEMS.length).toBe(185);
+    expect(ITEMS.length).toBe(188);
     expect(ITEMS).toContainEqual(
       expect.objectContaining({
         id: "concept-blank-pick-20261112",

@@ -396,7 +396,7 @@ export function ReportPaper({
                       ? ` · ${set.year} ${set.round}회 ${set.kind === "original" ? "실제" : KIND_LONG[set.kind]} ${r.number ?? ""}번`
                       : ""}
                   </span>
-                  <b>{r.plays}번</b>
+                  <b>{r.plays}회</b>
                 </div>
               );
             })}

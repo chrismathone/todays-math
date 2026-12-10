@@ -186,6 +186,8 @@ export interface DayRecord {
   setId: string | null;
   items: {
     itemId: string;
+    /** 문항의 회차(세트) — «유형만» 숙제의 하루는 회차 여럿에 걸친다 */
+    setId: string | null;
     number: number | null;
     type: string | null;
     done: boolean;
@@ -391,8 +393,10 @@ export function dayFromReport(
       s.items.map((i) => [i.itemId, { type: i.type, setId: s.setId }] as const),
     ),
   );
+  // A4 의 날 문항에는 세트 id 가 없다 — 문항 id 가 세트마다 달라 미리 듣기 목록에서 회차를 찾는다
   const items = (day?.items ?? []).map((x) => ({
     itemId: x.itemId,
+    setId: typeOf.get(x.itemId)?.setId ?? null,
     number: x.number,
     type: typeOf.get(x.itemId)?.type ?? null,
     done: x.done,

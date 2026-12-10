@@ -23,12 +23,16 @@ import { createLocalTeacherSource } from "@/components/english/listening/practic
 import {
   DEMO_CLASSES,
   demoStudentId,
+  demoUuid,
 } from "@/components/english/listening/practice-teacher/demoData";
 import {
   periodOptions,
   typeLines,
 } from "@/components/english/listening/practice-teacher/model";
-import type { StudentReport } from "@/components/english/listening/practice-teacher/source";
+import {
+  dayFromReport,
+  type StudentReport,
+} from "@/components/english/listening/practice-teacher/source";
 
 beforeAll(() => {
   const proto = HTMLDialogElement.prototype as unknown as Record<
@@ -288,11 +292,70 @@ describe("검사표", () => {
         .map((h) => h.textContent),
     ).toEqual(["문항", "유형", "처음 답", "맞음", "다시 들음"]);
     expect(within(table).getAllByRole("row")).toHaveLength(6);
+    // 다시 들은 수는 «N회» — 옆 «문항» 칸의 «10번»과 헷갈리지 않게(리드 2026-12-11)
+    for (const row of within(table).getAllByRole("row").slice(1)) {
+      const cells = within(row).getAllByRole("cell");
+      const plays = cells[cells.length - 1]!.textContent ?? "";
+      if (cells.length === 5) expect(plays).toMatch(/^(\d+회|—)$/);
+    }
     fireEvent.click(within(pop).getByRole("button", { name: "닫기" }));
     expect(
       screen.queryByRole("dialog", { name: "김도현 · 11-24(화)" }),
     ).toBeNull();
     expect(cell).toHaveAttribute("aria-expanded", "false");
+  });
+});
+
+describe("그날 기록 — 하루가 여러 회차에 걸칠 때", () => {
+  it("«유형만» 하루 10문항이 회차 둘에 걸치면 회차마다 묶고, 머리도 회차 둘을 말한다", async () => {
+    setup();
+    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    const row = screen.getByRole("cell", { name: /고1 토요반/ }).closest("tr")!;
+    fireEvent.click(within(row).getByRole("button", { name: "검사표" }));
+    await screen.findByRole("table", { name: "검사표" });
+    const cell = screen.getByRole("button", { name: /^노하람 12-05\(토\) / });
+    fireEvent.click(cell);
+    const pop = await screen.findByRole("dialog", {
+      name: "노하람 · 12-05(토)",
+    });
+    const table = within(pop).getByRole("table");
+    // 회차마다 묶음 머리 한 줄 — «2025 1회 실제 · 10 ~ 20번» 꼴
+    const groups = within(table)
+      .getAllByRole("rowheader")
+      .map((h) => h.textContent ?? "");
+    expect(groups.length).toBeGreaterThanOrEqual(2);
+    for (const g of groups)
+      expect(g).toMatch(/^\d{4} \d회 실제 · \d+( ~ \d+)?번$/);
+    expect(new Set(groups).size).toBe(groups.length);
+    // 한 묶음 안에서는 문항 번호가 겹치지 않는다
+    for (const body of within(table).getAllByRole("rowgroup").slice(1)) {
+      const numbers = within(body)
+        .queryAllByRole("row")
+        .flatMap((r) => within(r).queryAllByRole("cell").slice(0, 1))
+        .map((c) => c.textContent);
+      expect(new Set(numbers).size).toBe(numbers.length);
+    }
+    // 머리 줄은 회차 하나의 번호 범위를 말하지 않는다
+    const lead = pop.querySelector("p")!.textContent ?? "";
+    expect(lead).not.toMatch(/\d+ ~ \d+번/);
+    expect(lead).toMatch(/회차 \d+개 · 10문항/);
+  });
+
+  it("운영 길(A4 의 날 문항 — 세트 id 없음)도 문항 id 로 회차를 찾아 같은 묶음이 된다", async () => {
+    const source = createLocalTeacherSource();
+    const studentId = demoStudentId("노하람");
+    const homeworkId = demoUuid("homework:high1");
+    const date = "2026-12-05";
+    const [report, sets, local] = await Promise.all([
+      source.report(studentId, { from: date, to: date, homeworkId }),
+      source.previewSets(),
+      source.day(homeworkId, studentId, date),
+    ]);
+    const viaReport = dayFromReport(report, sets, studentId, date);
+    expect(new Set(viaReport.items.map((i) => i.setId)).size).toBe(2);
+    expect(viaReport.items.map((i) => [i.itemId, i.setId])).toEqual(
+      local.items.map((i) => [i.itemId, i.setId]),
+    );
   });
 });
 
@@ -329,6 +392,16 @@ describe("학생 리포트 옆 창 · A4", () => {
           .hasAttribute("data-weak"),
       ).toBe(line.weak);
 
+    // 다시 들은 수는 «N회 다시»(문항 번호 «N번»과 가른다)
+    expect(report.replayed.length).toBeGreaterThan(0);
+    await waitFor(() =>
+      expect(
+        within(drawer).getAllByText(`${report.replayed[0]!.plays}회 다시`)
+          .length,
+      ).toBeGreaterThan(0),
+    );
+    expect(within(drawer).queryByText(/^\d+번 다시$/)).toBeNull();
+
     fireEvent.change(
       within(drawer).getByRole("textbox", { name: "A4 에 넣을 한마디" }),
       { target: { value: "듣기 숙제를 꾸준히 했습니다." } },
@@ -339,6 +412,11 @@ describe("학생 리포트 옆 창 · A4", () => {
     const sheet = document.querySelector("[data-print-root]")!;
     expect(sheet).toHaveTextContent("영어 듣기 숙제 리포트");
     expect(sheet).toHaveTextContent("듣기 숙제를 꾸준히 했습니다.");
+    const plays = [...sheet.querySelectorAll("b")]
+      .map((b) => b.textContent ?? "")
+      .filter((t) => /^\d+(번|회)$/.test(t));
+    expect(plays.length).toBeGreaterThan(0);
+    for (const t of plays) expect(t).toMatch(/^\d+회$/);
     act(() => {
       window.dispatchEvent(new Event("afterprint"));
     });

@@ -46,17 +46,37 @@ export function DayPopover({
     closeRef.current?.focus({ preventScroll: true });
   }, []);
   const title = `${name} · ${mdw(date)}`;
-  const set = sets.find((x) => x.setId === record?.setId) ?? null;
-  const numbers = (record?.items ?? [])
-    .map((i) => i.number)
-    .filter((n): n is number => n !== null);
-  const where = set
-    ? `${roundLabel(set.year, set.round)} ${KIND_REPORT[set.kind]} ${
-        numbers.length > 1
-          ? `${Math.min(...numbers)} ~ ${Math.max(...numbers)}번`
-          : `${numbers[0] ?? ""}번`
-      }`
-    : null;
+  // 문항을 회차(세트)마다 묶는다 — «유형만» 숙제의 하루는 회차 여럿에 걸친다(리드 2026-12-11 · 고1 토요반 12-05)
+  type DayItem = DayRecord["items"][number];
+  const groups: { setId: string | null; items: DayItem[] }[] = [];
+  for (const item of record?.items ?? []) {
+    const key = item.setId ?? record?.setId ?? null;
+    const found = groups.find((g) => g.setId === key);
+    if (found) found.items.push(item);
+    else groups.push({ setId: key, items: [item] });
+  }
+  const span = (items: readonly DayItem[]) => {
+    const numbers = items
+      .map((i) => i.number)
+      .filter((n): n is number => n !== null);
+    return numbers.length > 1
+      ? `${Math.min(...numbers)} ~ ${Math.max(...numbers)}번`
+      : `${numbers[0] ?? ""}번`;
+  };
+  const roundOf = (setId: string | null) => {
+    const set = sets.find((x) => x.setId === setId);
+    return set
+      ? `${roundLabel(set.year, set.round)} ${KIND_REPORT[set.kind]}`
+      : null;
+  };
+  const multi = groups.length > 1;
+  const where = !record?.items.length
+    ? null
+    : multi
+      ? `회차 ${groups.length}개 · ${record.items.length}문항`
+      : roundOf(groups[0]!.setId)
+        ? `${roundOf(groups[0]!.setId)} ${span(groups[0]!.items)}`
+        : null;
   const mark = record?.mark ?? null;
   const glyph = mark
     ? glyphOf(mark, record?.lateOn !== null && record?.lateOn !== undefined)
@@ -160,50 +180,59 @@ export function DayPopover({
                   <th className={s.r}>다시 들음</th>
                 </tr>
               </thead>
-              <tbody>
-                {record.items.map((item) => (
-                  <tr key={item.itemId} className={item.done ? "" : s.un}>
-                    <td className={s.num}>{item.number ?? "—"}번</td>
-                    <td>{typeLabel(item.type)}</td>
-                    {item.done ? (
-                      <>
-                        <td className={s.c}>
-                          <span className={s.cn}>
-                            {circled(item.firstChoice)}
-                          </span>
-                          {item.earlier ? (
-                            <small>
-                              먼저 {FIRST_KIND[item.earlier.kind]} ·{" "}
-                              {mdw(item.earlier.date)}
-                            </small>
-                          ) : null}
+              {groups.map((g) => (
+                <tbody key={g.setId ?? "none"}>
+                  {multi ? (
+                    <tr>
+                      <th scope="rowgroup" colSpan={5} className={s.dayGrp}>
+                        {roundOf(g.setId) ?? "회차 모름"} · {span(g.items)}
+                      </th>
+                    </tr>
+                  ) : null}
+                  {g.items.map((item) => (
+                    <tr key={item.itemId} className={item.done ? "" : s.un}>
+                      <td className={s.num}>{item.number ?? "—"}번</td>
+                      <td>{typeLabel(item.type)}</td>
+                      {item.done ? (
+                        <>
+                          <td className={s.c}>
+                            <span className={s.cn}>
+                              {circled(item.firstChoice)}
+                            </span>
+                            {item.earlier ? (
+                              <small>
+                                먼저 {FIRST_KIND[item.earlier.kind]} ·{" "}
+                                {mdw(item.earlier.date)}
+                              </small>
+                            ) : null}
+                          </td>
+                          <td className={s.c}>
+                            {item.correct === null ? (
+                              "—"
+                            ) : item.correct ? (
+                              "○"
+                            ) : (
+                              <>
+                                <span className={s.no}>X</span>
+                                {item.answer ? (
+                                  <small>정답 {circled(item.answer)}</small>
+                                ) : null}
+                              </>
+                            )}
+                          </td>
+                          <td className={`${s.r} ${s.num}`}>
+                            {item.replays === null ? "—" : `${item.replays}회`}
+                          </td>
+                        </>
+                      ) : (
+                        <td colSpan={3}>
+                          {MARK_TEXT[mark === "open" ? "open" : "missed"]}
                         </td>
-                        <td className={s.c}>
-                          {item.correct === null ? (
-                            "—"
-                          ) : item.correct ? (
-                            "○"
-                          ) : (
-                            <>
-                              <span className={s.no}>X</span>
-                              {item.answer ? (
-                                <small>정답 {circled(item.answer)}</small>
-                              ) : null}
-                            </>
-                          )}
-                        </td>
-                        <td className={`${s.r} ${s.num}`}>
-                          {item.replays === null ? "—" : `${item.replays}번`}
-                        </td>
-                      </>
-                    ) : (
-                      <td colSpan={3}>
-                        {MARK_TEXT[mark === "open" ? "open" : "missed"]}
-                      </td>
-                    )}
-                  </tr>
-                ))}
-              </tbody>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              ))}
             </table>
             {dictText ? (
               <p className={s.popFoot}>
