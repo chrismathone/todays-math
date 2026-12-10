@@ -143,7 +143,7 @@ describe("검사표 — Wire A(원장님 2026-12-11)", () => {
     expect(d!.late).toMatchObject({ "2026-12-07": true, "2026-12-09": false });
     expect(a!.late["2026-12-07"]).toBe(false);
   });
-  it("수행률 = ○ 날 ÷ 숙제 날(오늘은 빼고) · 합격률 = 받아쓰기 첫 번에 합격한 날 ÷ 숙제 날 · 한 번에 = 처음 고른 답이 맞은 문항 ÷ 푼 문항", () => {
+  it("수행률 = ○ 날 ÷ 숙제 날(오늘은 빼고) · 합격률 = 날 점수가 합격선 이상인 날 ÷ 받아쓰기 한 날(원장님 규칙) · 한 번에 = 처음 고른 답이 맞은 문항 ÷ 푼 문항", () => {
     expect(a).toMatchObject({
       dueDays: 2,
       doneDays: 2,
@@ -157,10 +157,11 @@ describe("검사표 — Wire A(원장님 2026-12-11)", () => {
       firstTryRate: 75,
       dictated: 4,
       dictationDays: 2,
-      passFirstDays: 1,
-      passRetryDays: 1,
-      passRate: 50,
-      // 평균은 처음 점수로 — 80 · 60 · 80 · 80
+      // 12-07 은 처음 80 · 60 → 날 점수 70 ≥ 70 — 문항 하나가 미달이어도 날은 첫 번에 합격(날 단위 · 리드 결정)
+      passFirstDays: 2,
+      passRetryDays: 0,
+      passRate: 100,
+      // 평균은 날 점수(70 · 80)의 평균
       averageScore: 75,
     });
     expect(b).toMatchObject({
@@ -170,15 +171,19 @@ describe("검사표 — Wire A(원장님 2026-12-11)", () => {
       performanceRate: 0,
       itemsDone: 1,
       firstTryRate: 100,
-      passFirstDays: 0,
-      passRate: 0,
+      // 일부 한 날(12-07)도 받아쓰기를 했으면 받아쓰기 한 날 · 안 한 날(12-09)은 분모에서 빠진다
+      dictationDays: 1,
+      passFirstDays: 1,
+      passRate: 100,
     });
     expect(c).toMatchObject({
       dueDays: 2,
       missedDays: 2,
       itemsDone: 0,
       firstTryRate: null,
-      passRate: 0,
+      // 받아쓰기 한 날이 없다 — 0 % 가 아니라 없음
+      dictationDays: 0,
+      passRate: null,
       averageScore: null,
     });
     expect(d).toMatchObject({
@@ -187,7 +192,8 @@ describe("검사표 — Wire A(원장님 2026-12-11)", () => {
       lateDays: 1,
       performanceRate: 50,
       passFirstDays: 1,
-      passRate: 50,
+      dictationDays: 1,
+      passRate: 100,
     });
   });
   it("지난 숙제 안 한 학생 · 반 합계", () => {
@@ -198,7 +204,8 @@ describe("검사표 — Wire A(원장님 2026-12-11)", () => {
     expect(sheet.totals).toEqual({
       students: 4,
       performanceRate: 38,
-      passRate: 25,
+      // 받아쓰기 한 날이 없는 학생(c)은 반 합계에서 빠진다
+      passRate: 100,
       firstTryRate: 92,
       averageScore: 78,
     });
@@ -333,9 +340,13 @@ describe("학생 리포트(A4) — 검사표와 같은 날 셈에서", () => {
     ).toEqual(summary);
   });
   it("숙제 날마다 · 회차별 · 유형별 · 가장 많이 다시 들은 문장", () => {
-    expect(report.days.map((d) => [d.date, d.mark, d.dictationScore])).toEqual([
-      ["2026-12-07", "done", 70],
-      ["2026-12-09", "done", 80],
+    // 날은 오늘(12-11)까지 — 오늘은 셈에 안 든다(counted: false · 회차별 · 유형별에도 없다)
+    expect(
+      report.days.map((d) => [d.date, d.mark, d.dictationScore, d.counted]),
+    ).toEqual([
+      ["2026-12-07", "done", 70, true],
+      ["2026-12-09", "done", 80, true],
+      ["2026-12-11", "partial", 80, false],
     ]);
     expect(report.rounds).toEqual([
       {
@@ -641,5 +652,100 @@ describe("판이 오르며 정답만 고쳐졌으면 첫 답을 지금 정답으
     expect(
       rejudgeFirstAnswer(false, 4, face(3), face(4, { sentences: timed })),
     ).toBe(true);
+  });
+});
+
+describe("그림이 든 문항의 다시 판정 — 그림 바이트(sha256)까지 같아야 «정답만 고침»(세트 저장소 3차 3F1 · 리드 결정)", () => {
+  const AUDIO = {
+    assetId: "7e36a1bb-9672-5cb3-93b5-047b309df0bf",
+    startMs: 19_040,
+    endMs: 55_942,
+  };
+  const A = "a".repeat(64);
+  const B = "b".repeat(64);
+  const image = (n: number, sha256?: string) => ({
+    key: `2026-2/middle2/q03-choice${n}.png`,
+    width: 320,
+    height: 200,
+    ...(sha256 === undefined ? {} : { sha256 }),
+  });
+  /** 그림 보기 다섯 — `third` 는 3번 보기 그림의 sha256 */
+  const pictured = (
+    answer: number,
+    third: string | undefined,
+    others: string | undefined = A,
+  ) => ({
+    stemKo: "3번 발문",
+    choices: [1, 2, 3, 4, 5].map((n) => ({
+      kind: "image",
+      image: image(n, n === 3 ? third : others),
+    })),
+    audio: AUDIO,
+    sentences: [{ speaker: "M", en: "Look at the pictures." }],
+    answer,
+  });
+  it("같은 열쇠 · 다른 그림(sha256) · 정답도 바뀜 → 옛 판정 그대로(맞힌 학생이 틀림이 되지 않는다)", () => {
+    // 검토 3F1 의 장면 — 1판 정답 3, 2판은 3번 보기 그림 바이트와 정답(4)을 같이 고쳤다
+    expect(rejudgeFirstAnswer(true, 3, pictured(3, A), pictured(4, B))).toBe(
+      true,
+    );
+    expect(rejudgeFirstAnswer(false, 4, pictured(3, A), pictured(4, B))).toBe(
+      false,
+    );
+  });
+  it("그림 바이트까지 같고 정답만 바뀜 → 지금 정답으로 다시 판정(칸 차례가 달라도 같은 그림)", () => {
+    expect(rejudgeFirstAnswer(false, 4, pictured(3, A), pictured(4, A))).toBe(
+      true,
+    );
+    expect(rejudgeFirstAnswer(true, 3, pictured(3, A), pictured(4, A))).toBe(
+      false,
+    );
+    // 그림 자리의 칸 차례는 겉이 아니다(같은 그림을 다른 차례로 적은 판)
+    const reordered = pictured(4, A);
+    reordered.choices = reordered.choices.map((c) => ({
+      kind: c.kind,
+      image: Object.fromEntries(
+        Object.entries(c.image).reverse(),
+      ) as typeof c.image,
+    }));
+    expect(rejudgeFirstAnswer(false, 4, pictured(3, A), reordered)).toBe(true);
+  });
+  it("어느 한쪽이라도 그림의 sha256 이 없으면 «바뀜» — 옛 판정 그대로", () => {
+    // 양쪽 다 없음(sha256 을 싣기 전의 판) · 옛 판만 없음 · 지금 판만 없음 · 그림 하나만 없음
+    for (const [what, before, after] of [
+      [
+        "둘 다 없음",
+        pictured(3, undefined, undefined),
+        pictured(4, undefined, undefined),
+      ],
+      ["옛 판 없음", pictured(3, undefined, undefined), pictured(4, A)],
+      ["지금 판 없음", pictured(3, A), pictured(4, undefined, undefined)],
+      ["그림 하나 없음", pictured(3, undefined), pictured(4, undefined)],
+    ] as const) {
+      expect(rejudgeFirstAnswer(false, 4, before, after), what).toBe(false);
+      expect(rejudgeFirstAnswer(true, 3, before, after), what).toBe(true);
+    }
+  });
+  it("발문 그림도 같다 — 바이트가 다르거나 sha256 이 없으면 그대로 · 같으면 다시 판정", () => {
+    const stem = (answer: number, sha256?: string) => ({
+      stemKo: "1번 발문",
+      stemImage: {
+        key: "2026-2/middle2/q01.png",
+        width: 800,
+        height: 400,
+        ...(sha256 === undefined ? {} : { sha256 }),
+      },
+      choices: [
+        { kind: "text", text: "one" },
+        { kind: "text", text: "two" },
+      ],
+      audio: AUDIO,
+      sentences: [{ speaker: "W", en: "Which room is hers?" }],
+      answer,
+    });
+    expect(rejudgeFirstAnswer(false, 2, stem(1, A), stem(2, A))).toBe(true);
+    expect(rejudgeFirstAnswer(false, 2, stem(1, A), stem(2, B))).toBe(false);
+    expect(rejudgeFirstAnswer(false, 2, stem(1), stem(2, A))).toBe(false);
+    expect(rejudgeFirstAnswer(false, 2, stem(1, A), stem(2))).toBe(false);
   });
 });

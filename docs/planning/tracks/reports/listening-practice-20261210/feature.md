@@ -10,6 +10,30 @@
 
 ## 0. 바뀐 꼴 (4차 · 5차 · 2026-12-11 — listen-store · listen-ui-s · 교사 화면 갈래에 전할 것)
 
+### 7차 뒤 — 세트 저장소 3차 3F1(그림 바이트)
+
+54. **그림 자리에 `sha256` · 다시 판정은 그림 바이트까지**(세트 저장소 3차 검토 `store-review.md` «3차» 3F1 · 리드 결정). 계약의 그림 꼴은 `{ key, width, height, alt?, sha256? }` — `sha256` 은 그림 파일의 sha256(소문자 hex 64자, 그 밖은 계약이 거절)이고 세트 저장소가 싣기 때 채운다(`listen-store` 도 같은 글자로 계약 줄을 더한다). «정답만 고친 문항» 다시 판정(`rejudgeFirstAnswer`)의 «같음»에 발문 그림 · 보기 그림의 `sha256` 이 들고(칸 차례와 무관하게 견준다), **두 판 가운데 어느 한쪽이라도 그림에 `sha256` 이 없으면 «바뀜»**이라 옛 판정 그대로다(그림 없는 문항은 전과 같다). 그래서 sha256 을 싣기 전의 판끼리는 그림 문항을 다시 판정하지 않는다 — 같은 열쇠의 그림과 정답이 같이 바뀐 판에서 맞힌 학생이 틀림이 되던 것(교사 «한 번에 맞힘»)이 닫힌다. 시험은 빨강 셋을 먼저 봤고(sha256 없음 · 칸 차례 · 계약), 관련 68파일 886개가 통과했다(91개 건너뜀 · 6파일 건너뜀 — 기존 그대로). 변이 다섯 가운데 넷이 잡혔고, H02(옛 판 쪽만 봄)는 같은 뜻이라 살아남았다 — 한쪽만 sha256 이 있으면 겉이 이미 달라 결과가 같다.
+
+### 7차 — 교사 빈 자리 · 학생 화면의 둘 (§10.8)
+
+43. **그날 기록**(교사 화면 갈래 §6.1 · 리드 결정 «(나) 따로 경로») — `GET homeworks/{id}/students/{id}/days/{date}` → 계약 `PracticeHomeworkDay`(화면 `source.ts` 의 `DayRecord` 에 `homeworkId` · `laterChoices` 를 더한 꼴). 하루가 회차 여럿에 걸치므로 **문항마다 `setId`**(계획에서 — 늘 있다). 머리의 `setId` 는 첫 문항의 것(옛 화면 호환 — 화면은 문항의 것을 쓴다). `correct` · `earlier` 는 A4 의 그날 `firstTry` 와 같은 값이다(같은 날 사실 `homeworkDays` 에서 짓는다 — 시험이 둘을 견준다). 범위 밖 숙제 · 숙제를 받지 않은(걷힌) 학생 · 이 교사가 볼 수 없는 학생 · 숙제 날이 아닌 날(취소한 날부터 포함) · 날짜가 아닌 조각은 404.
+44. **선생님 한마디**(§6.2) — `PUT students/{id}/report-note` `{ from, to, note(≤ 400자), revision }` → `{ note, revision, updatedAt }`. 처음 쓰면 `revision: 0` → 1, 고칠 때는 받은 판 번호 → +1. 어긋나면(이미 있는데 0 · 낡은 번호) 409 `CONFLICT`. 쓰기는 숙제를 걸 수 있는 학생만(`test:write` — 볼 수만 있으면 404). `GET students/{id}/report` 에 `note: { text, revision, updatedAt } | null` — 그 A4 의 기간 그대로(기간이 다르면 다른 글). 학생 · 기간마다 한 글이다(교사마다가 아니다 — 학생을 볼 수 있는 교사가 같은 글을 본다). 빈 글은 지운 것. 🔴 새 표 `english_listening_practice_report_note` 는 **초안 SQL 에만** 넣었다(`prisma/drafts/listening-practice-tables.sql` — 학생 · 기간 유일 · 글 400자 CHECK · RLS 묶음). 표가 없으면 쓰기와 **A4 읽기 둘 다** 503 `UNAVAILABLE` — DB 먼저 · 코드 나중.
+45. **A4 의 숙제 줄**(§6.3) — `homeworks[]` 에 `weekdays`(ISO 1 ~ 7) · `itemsPerDay` · `start` · `kind` · `afterRounds` — 숙제 설정 계약의 칸 그대로.
+46. **숙제가 쓰는 세트**(§6.4) — `setIds` 를 `GET homeworks` 의 줄 · `GET homeworks/{id}` · A4 의 `homeworks[]` 에 싣는다. 기간 안 숙제 날의 계획에 든 세트를 처음 나온 차례로 센다(취소한 날부터는 안 센다 · 기간이 차례보다 짧으면 앞쪽 세트만). 합격률 · 평균 · ○ 의 서버 정의는 아래 50(원장님 규칙으로 고친 것 — 화면 문구가 이것에 맞춘다).
+47. **이어 할 번호**(학생 화면 검토 F7) — `GET records` 의 회차 줄 · `GET sets/{id}` 에 `resumeNumber: number | null`. 이 회차의 **혼자 연습** 판으로 센다. 문항마다 끝낸 판의 수를 세어 가장 적은 수의 몫이 이번 회독이고, 그 수인 문항 가운데 가장 앞 번호를 준다. 다 같은 수(1 이상)면 한 회독이 끝난 것이라 null, 하나도 안 했으면 첫 번호다. 열어 둔 판은 끝낸 것이 아니다 — 그 번호로 판을 열면 열린 판이 이어진다(혼자 연습은 같은 문항에 열린 판이 하나). **숙제 판 · 실전 자체는 세지 않는다.** 실전에서 이은 «틀린 문항 연습하기» 판은 혼자 연습이라 센다. 판을 하나도 안 연 회차는 `records` 에 줄이 없다 — `sets/{id}` 가 1 을 준다.
+48. **서버 지금 시각**(학생 화면 검토 S2) — 판 응답(열기 · 읽기 · 사건)과 실전 응답(시작 · 읽기 · 사건 · 409 의 `detail.exam`)에 `serverNow`(ISO). 그 요청이 쓴 서버 시각이며, 마감을 셈한 시각과 같다.
+49. **경로 표 · 관문** — 교사 경로 표와 교사 관문 표에 두 줄(`PUT students/{id}/report-note` · `GET homeworks/{id}/students/{id}/days/{date}`)을 더했고, 교사 라우트 파일이 `PUT` 을 내보낸다. 라우터의 경로 문법에 `{date}` 가 생겼다(학원 날짜만 받고 아니면 404). 관문은 `{date}` 를 `{id}` 처럼 한 조각으로 열고, 값은 라우터가 거른다. 전수 시험이 날짜 자리 · `PUT` 까지 펴서 본다(없는 날 · 날짜가 아닌 조각 → 라우터 404 · 빈 날짜 자리 → 관문 닫힘).
+50. **받아쓰기 합격률 — 원장님 규칙 · 서버 셈 한 곳**(교사 화면 검토 B3 · F2 · 리드 결정). **받아쓰기 한 날** = 셈에 드는 숙제 날 가운데 그날 받아쓰기를 한 문항(끝낸 문항)이 하나라도 있는 날이다. 처음에 다 맞힌 날(«틀린 문항만»)과 안 한 날은 받아쓰기가 없는 날이라 분모에서 빠진다. 일부 한 날도 받아쓰기를 했으면 든다. **날 점수** = 그날 받아쓴 문항의 처음 점수 평균(반올림 — A4 점 그래프의 점 하나 · A4 `days[].dictationScore`). **합격** = 날 점수 ≥ 합격선(문항마다가 아니다 — 미달 문항이 있어도 평균이 넘으면 합격). **다시 해서 합격** = 날 점수는 미달이고 그 문항들의 마지막 점수 평균 ≥ 합격선. **합격률** = 첫 번에 합격한 날 ÷ 받아쓰기 한 날(없으면 null — 0 % 가 아니다). **평균** = 받아쓰기 한 날의 날 점수 평균(날 단위 — 전에는 문항 단위였다). **수행률** = ○ 날 ÷ 셈에 드는 숙제 날(○ = 그날 계획 문항을 다 끝낸 날 «다 한 날» — 맞힘과 무관 · 그대로). 받아쓰기 없음 숙제는 받아쓰기 한 날이 없다. 검사표 · A4 · 그날 기록(`dictation.firstPassed` = 날 합격 · `firstScore` = 날 점수)이 모두 이 셈(`report.ts` `dayFact` · `summarizeDays`) 하나를 쓴다. 바뀐 값: 검사표 줄 · A4 `homework` 의 `dictationDays` · `passFirstDays` · `passRetryDays` · `passRate` · `averageScore` · 반 합계.
+51. **오늘 날 기록**(교사 화면 검토 B2 · F1) — A4 의 `days` 를 **오늘(학원 날짜)까지** 낸다. 날마다 `counted`(오늘이면 false — 수치 · 회차별 · 유형별 · 다시 들은 문장에는 내일부터 든다)와 `lateOn`(늦게 끝낸 문항 가운데 가장 늦게 끝낸 학원 날짜 · 없으면 null)이 더 있다. 그날 기록(43)도 오늘 · `lateOn` 을 낸다.
+52. **records 회차 줄의 문항 칸**(학생 화면 검토 F8) — `items: [{ itemId, number, type, done, firstTryCorrect, dictationFirstScore, dictationFirstPassed, sentencePlays, elapsedMs }]`(번호 차례). 줄의 `done` · `firstTryCorrect` 와 같은 원천(`roundReport`)이다. `firstTryCorrect` = 그 문항의 첫 답이고, 나머지는 그 문항을 마지막으로 끝낸 판(끝낸 판이 없으면 마지막 판)의 것이다.
+53. **F13**(4차 검토 §4-6) — 교사 전수 시험의 모집단은 40(F12 · `388ac7403`)에서 이미 교사 연습 뿌리 **폴더**다. `listen-store`(`b9f542cb7`)의 교사 `preview/[...path]/route.ts` 를 얹으면 «표에 받는 줄이 없다»로 운다 — 이 커밋 위에서 다시 보였다(§10.8). 넣을 줄과 HEAD 는 §10.7.
+
+### 6차 뒤 — 4차 검토 반영 (§10.7)
+
+40. **F12** 관문 전수 시험의 모집단을 **폴더**로 바꿨다 — 학생 `src/app/api/english/learn/listening/practice/**/route.ts` · 교사 `src/app/api/english/listening/practice/**/route.ts` **전부**(연습 라우터를 부르든 안 부르든). 파일마다 경로 표에 받는 줄이 있어야 한다: 경로 표의 줄은 이제 둘 중 하나 — 라우터가 받는 줄(`run`) · **다른 라우트 파일이 받는 줄**(`file: "media/[...path]"` 처럼 뿌리 뒤의 폴더 · 방법은 `GET | HEAD | POST` · 끝의 `/**` 는 그 아래 전부). 🔴 세트 저장소의 음원 · 그림 · 미리 듣기처럼 라우터 밖 라우트를 더할 때도 **경로 표와 관문에 같이** 쓴다 — 합칠 때 넣을 줄은 §10.7. 교사 관문 표(`LISTENING_PRACTICE_TEACHER_RULES`)는 `compileRoutePattern` 문법(`{id}` · 끝의 `/**`)이 됐고 방법에 HEAD 를 쓸 수 있다. 경로 · 응답은 그대로.
+41. **S13** 라우터는 경로를 표 나누기(`dispatch`) 하나에만 넘긴다 — `handlePracticeHttp` 에서 학생 · 교사 갈래가 따로 경로를 읽던 몸통을 걷었고, 시험이 그 함수 몸통을 글로 잠근다(`path` 는 `dispatch(PRACTICE_…_ROUTES, method, path` 로만 · `pathname` · `service.` · `ok(` 없음). 검토의 (나)+(가).
+42. **S14** 변형 id 규칙을 한 벌로 — `scripts/listening-practice/variants/lib/variantIds.mjs`(`nameUuid` · `variantSetId` · `variantItemId` · `variantAudioPlaceholderId` — 변형 도구 `listen-var-fix` `build.ts` 와 글자까지 같은 규칙). 고정본 만드는 스크립트가 이 규칙으로 세트 id · 문항 id · 음원 자리표를 다시 만들어 맞는지를 `idsFromName` 으로 싣고(변형 75벌 전부 true · 원본 24벌 false), 시험이 잠근다. 규칙 자체는 실제 세트 하나(중2 2026-2 중)의 id 셋으로 잠근다. 시험 도우미도 이 함수를 쓴다(음원 자산 id 만 sha256 흉내). 🔴 `listen-var-fix` 를 합칠 때 `build.ts` 가 이 파일을 불러 쓰게 한다(§10.7).
+
 ### 6차 — 3차 검토 반영 (§10.6)
 
 36. «한 번에 맞힘»을 판이 오른 뒤 다시 보는 조건(S9)이 좁아졌다(검토 3차 B6) — **본 것**(발문 · 발문 그림 · 보기)과 **들은 것**(음원 자산 id · 구간, 대본의 문장마다 화자 · 영어 글)이 다 같고 정답만 바뀐 문항만 다시 본다. 음원 자산 id 는 음원 sha256 에서 정해지므로(세트 싣기) 다시 만든 음원은 다른 판으로 읽힌다. 문장의 구간 · 해석만 바뀐 판은 다시 본다. 응답 꼴은 그대로.
@@ -183,7 +207,7 @@
 - ○ = 그날 문항을 모두 끝냄 · △ = 일부 · X = 하나도 안 함이다. 오늘 아직 안 한 날은 `open`(·) 이고, 앞날은 비운다. 늦게 한 날은 ○ 이고 따로 늦음 표시(`late`)가 붙는다.
 - 3차부터 **오늘은 셈에서 뺀다**(교사 Wire 의 주석 — «오늘 제외»).
   - 수행률 = ○ 날 ÷ 숙제 날.
-  - 합격률 = 받아쓰기 첫 번에 합격한 날 ÷ 받아쓰기가 있는 숙제의 숙제 날(다시 해서 합격한 날은 따로 센다). 받아쓰기 없음이면 null — 화면이 «한 번에 맞힘»을 보인다.
+  - (🔴 7차에 바뀜 — §0 50: 받아쓰기 한 날만 · 날 점수 ≥ 합격선) 합격률 = 받아쓰기 첫 번에 합격한 날 ÷ 받아쓰기가 있는 숙제의 숙제 날(다시 해서 합격한 날은 따로 센다). 받아쓰기 없음이면 null — 화면이 «한 번에 맞힘»을 보인다.
   - «한 번에 맞힘» = **그 문항을 처음 푼 판의 첫 답**이 맞은 문항 ÷ 푼 문항(4차 · 원장님 2026-12-11 — §9.1) · 평균 = 처음 받아쓰기 점수의 평균.
 - 기본 기간은 한 달(이번 달). 그날 계획에 없는 문항의 기록은 세지 않는다. 취소한 숙제는 취소한 날부터 세지 않는다.
 
@@ -349,7 +373,7 @@
 | 3 70 미만 | 숙제: `retryBelowPass`(Wire A1 처럼 기본 켬) — 켜면 받아쓰기 단계에 남고, 끄면 «미달»로 끝. 혼자 연습: 다시 없이 끝 · 기록에 «미달»(`dictationPassed false`) | Wire 3 · Flow |
 | 4 «한 번에 맞힘» | 처음 고른 답이 맞은 문항(`firstTryCorrect`). 회차 리포트는 그 문항의 **첫 판**의 것을 센다(`firstTry` — 전에는 고른 판의 것). 숙제 문항의 혼자 연습 잠금(`HOMEWORK_FIRST`)은 «그대로» — 숙제를 끝내면 열린다. 늦은 7일 동안도 숙제라 닫힌다 | Report · Wire 5 |
 | 5 숙제 규칙 | 설정: 요일 · 하루 문항 수 · 기간 · 난이도(실제 · 하 · 중 · 상) · 받아쓰기(없음 · 전부 · 틀린 것만)와 형 · 합격선(기본 70) · 미달이면 다시 · **네 회차를 다 돌면 `afterRounds`**(기본 `nextLevel` = 같은 학년 실제 → 하 → 중 → 상 · `nextGrade` · `stop` — `homework.ts` `homeworkSequence`). **늦은 숙제**: `POST runs` 의 `homeworkDate`(기한 날) — 기한 뒤 7일까지 받고 8일째부터 시작 · 사건 모두 `409 LATE_CLOSED` · 앞날은 `409 NOT_TODAY` · `GET today` 의 `late`. 늦음은 판이 끝난 학원 날짜가 그날보다 뒤인지로 가른다(칸을 따로 두지 않았다). 쉬는 날 달력은 없다 | Homework · Wire 5 · Guards |
-| 6 검사표 | 기본 기간은 이번 달(`month` 생략 가능). 표시 ○ 다 함 · △ 일부 · X 안 함 · `open`(·) 오늘 아직 · 늦음(`late` — 날짜 목록). 수치: 수행률 · 합격률(첫 번에 합격 ÷ 받아쓰기 숙제 날 · 다시 해서 합격은 `passRetryDays`) · «한 번에 맞힘» · 처음 받아쓰기 평균. 받아쓰기 없음이면 합격률 null — 응답의 `dictationScope` 로 화면이 «한 번에 맞힘»을 보인다. 오늘은 셈에서 뺀다 | Report · Wire 6 · Service |
+| 6 검사표 | (🔴 합격률 · 평균은 7차에 바뀜 — §0 50) 기본 기간은 이번 달(`month` 생략 가능). 표시 ○ 다 함 · △ 일부 · X 안 함 · `open`(·) 오늘 아직 · 늦음(`late` — 날짜 목록). 수치: 수행률 · 합격률(첫 번에 합격 ÷ 받아쓰기 숙제 날 · 다시 해서 합격은 `passRetryDays`) · «한 번에 맞힘» · 처음 받아쓰기 평균. 받아쓰기 없음이면 합격률 null — 응답의 `dictationScope` 로 화면이 «한 번에 맞힘»을 보인다. 오늘은 셈에서 뺀다 | Report · Wire 6 · Service |
 | 7 실전처럼 | 문항마다 한 번 듣기 — 사건 `played`(두 번째 `409 ALREADY_PLAYED` · 재생 없이 `audioEnded` 는 `409 NOT_PLAYED` · «듣기 끝»의 이른 한계는 재생 시각부터). 음성 끝 + 10초면 다음. **Hi-fi 세부**: 답을 고르면 바로 «다음»(음성이 끝나기 전이어도) · 안 고르면 음성 끝 + 10초 뒤 넘어가고 **안 고른 문항은 틀림**(빈 답 = 틀림). 끝난 뒤 결과 다시 보기는 제한 없음. 점수에 등급 · 학년 이름 없음(점수 띠 `examBand` 를 지웠다). «틀린 문항 연습하기»: 응답의 `wrong`(틀린 · 안 고른 문항) → `POST runs` 의 `fromExamId` — **실전의 틀림을 «첫 번째 틀림»으로 이어받아**(틀린 횟수 1 · 처음 고른 답은 틀림) 연습에서 한 번 더 틀리면 해석을 켤 수 있다. 맞힌 문항은 `409 NOT_WRONG` · 남의 실전은 404 | Exam · Flow · Wire 7 · Http |
 | 8 학생 리포트(A4) | `GET students/{id}/report[?from=&to=&homeworkId=]` — 화면과 인쇄가 쓸 한 응답. 숙제 칸은 검사표와 같은 셈(`report.ts` `homeworkDays` → `summarizeDays` — 시험이 그 학생의 검사표 줄과 같음을 잰다). 날마다(표시 · 늦음 · 한 번에 · 받아쓰기 점수 · 합격선 · 합격) · 회차마다(학년 · 해 · 회 · 난이도 · 푼 문항 · 한 번에 · 다시 들은 문장 · 받아쓰기 평균) · 유형마다 한 번에 · 가장 많이 다시 들은 문장 다섯(문장 글 · 화자) · 실전 점수. 숙제는 이 교사의 범위 안(`withinOwnerScope`)의 것만 · 볼 수 없는 학생 · 범위 밖 숙제는 404 | Report · Wire 8 · Http |
 
@@ -593,3 +617,111 @@
 | W10 | F9 관문에 라우터가 모르는 연습 경로가 남음 | 잡힘 |
 | W11 | F9 라우트 파일이 POST 를 안 내보냄 | 잡힘 |
 | W12 · W13 | F9 라우터가 `{id}` 를 uuid 로 안 거름 · 경로 길이를 안 봄 | 잡힘 |
+
+### 10.7 4차 검토 반영(6차 뒤 · 2026-12-11 밤 넷째)
+
+검토 4차(`feature-wire-review.md` «4차» · 커밋 `8b02aab10` — F12 · S13 · S14)를 반영했다. 바뀐 꼴은 §0 40 ~ 42.
+
+**빨강 → 초록을 보였다**(임시로 얹고 되돌림 — `git status` 깨끗):
+
+| 단계 | 0d3ae91d1 꼴 시험 | 새 시험 |
+|---|---|---|
+| ① X05b — 학생 연습 폴더에 라우터 밖 `hint/route.ts`(`withErrorLog` · GET) · 표 · 관문 없음 | **8 통과(놓침)** | **1 실패**(«표에 이 파일이 받는 줄이 없다») |
+| ② 표에 `{ GET, "hint", file: "hint" }` 만 더함(관문 잊음) | — | **1 실패**(관문이 안 연다) |
+| ③ 관문 줄도 더함 | — | 9 통과 |
+| ④ P1 — `listen-store` 의 `media/[...path]/route.ts` 와 학생 관문 줄 셋을 얹음 | — | **2 실패**(표에 없는 파일 · 관문의 남는 줄) |
+| ④ 이어 아래 «학생 표에 넣을 줄» 여섯을 더함 | — | 9 통과 |
+| ⑤ `listen-store` 의 교사 `preview/[...path]/route.ts` 를 얹음 → 아래 «교사 줄» 여덟을 표와 교사 관문 표에 더함 | — | 1 실패 → 9 통과 |
+| ⑥ X03 — 표 앞에서 `GET me2` 를 따로 받음 | — | **1 실패**(S13 글 잠금) |
+
+**합칠 때 넣을 줄**(리드가 합칠 때 쓴다 — 실제 넣기는 그때):
+
+- `listen-store`(세트 저장소 · `76ad7a487` → 지금 `b9f542cb7` — 미리 듣기 라우트의 꼴은 같다 · 4차 검토 F13):
+  - 학생 경로 표 `PRACTICE_STUDENT_ROUTES` 에 여섯 — `media/sets/{id}/audio/{id}` · `media/exams/{id}/items/{id}/audio` · `media/sets/{id}/images/**` 를 각각 `GET` · `HEAD` 로, 모두 `file: "media/[...path]"`. 학생 관문의 그 가지 줄 셋(`PAGE` = GET · HEAD)은 그대로 둔다.
+  - 교사 경로 표 `PRACTICE_TEACHER_ROUTES` 에 여덟 — `preview/sets` · `preview/sets/{id}` · `preview/sets/{id}/audio/{id}` · `preview/sets/{id}/images/**` 를 각각 `GET` · `HEAD` 로, 모두 `file: "preview/[...path]"`.
+  - HEAD: 그 두 라우트 파일이 `HEAD` 를 내보내므로 표 · 관문에 HEAD 줄을 둔다(라우터가 받는 줄에는 HEAD 를 열지 않는다 — 라우터는 HEAD 를 404 로 돌린다). 전수 시험이 «파일이 내보낸 방법 = 표의 방법»을 본다.
+  - 🔴 교사 관문: 그 가지가 `englishRouteAllowed` 에 더한 미리 듣기 정규식 줄은 **연습 뿌리 아래라 이제 닿지 않는다**(뿌리 아래는 표만 본다 — 그대로 합치면 미리 듣기가 403). 같은 여덟 줄을 `LISTENING_PRACTICE_TEACHER_RULES` 에 넣고 그 정규식 줄은 지운다.
+- `listen-signals`(`471655355` — 이미 `987f0743c` 를 합쳐 신호 받기 둘 · 교사 읽기 셋을 라우터 표의 `run` 줄로 옮겼다 · 라우트 파일 셋은 걷었다): 표 · 관문 줄은 그대로 맞는다. 다만 그 가지의 `handlePracticeHttp` 는 학생 · 교사 갈래가 `matchRoute` 를 따로 부르던 꼴이라, 이 커밋의 `dispatch(routes, method, path, context)` 로 맞춘다 — 신호 손잡이는 `context` 의 칸(`signals: deps.signals`)으로 넘긴다(S13 글 잠금은 `path` 를 `dispatch` 셋째 인자로만 쓰고 `service.` · `ok(` · `pathname` 이 없으면 지난다).
+- `listen-var-fix`(변형 도구 · `8c87ed671`): `scripts/listening-practice/variants/lib/build.ts` 의 `nameUuid` · `setIdFor` · `audioAssetIdFor` · 문항 id 를 `./variantIds.mjs` 의 함수로 바꾼다(`nameUuid` 그대로 · `setIdFor(ref, level)` = `variantSetId({ grade: gradeCode(ref), year, round, kind: level })` …). 규칙은 글자까지 같으니 id 는 하나도 안 바뀐다(실제 세트 하나로 잠근 시험이 지킨다).
+
+**변이**(관련 19파일 — 연습 15 · `studentRouteAccess` · `englishListeningRouteAccess` · `accountRouteAccess` · `kstDate`):
+
+| 변이 | 무엇 | 결과 |
+|---|---|---|
+| U01 | S14 변형 id 규칙의 머리 글자를 바꿈 | 잡힘(실제 id 로 잠근 시험) |
+| U02 | S14 변형 id 이름에서 학년을 뺌 | 잡힘 |
+| U03 | F12 라우터가 다른 파일의 줄(`run` 없음)도 받으려 함 | 살아남음 — **지금은 같은 뜻**(표에 `file` 줄이 없다). 합친 뒤에는 «다른 파일의 줄은 라우터에서 404» 단정이 문다(④ 에서 그 줄이 지나는 것을 봤다) |
+| U04 | 교사 관문 표가 방법을 안 봄 | 잡힘 |
+
+- 시험: 관련 **23파일 350개 통과** · `npm run type-check` · 바꾼 파일 ESLint 깨끗.
+
+### 10.8 교사 화면의 빈 자리 · 학생 화면의 둘(7차 · 2026-12-11 밤 다섯째)
+
+교사 화면 갈래(`chrismathone/listen-ui-t` `25436438c` — `teacher-ui.md` §6.1 ~ 6.4 · `source.ts` · `localSource.ts` 는 읽기만 했고 합치지 않았다)가 넘긴 서버 빈 자리 넷과, 학생 화면 검토(`student-ui-review.md` F7 · S2)의 서버 몫 둘을 채웠다. 바뀐 꼴은 §0 43 ~ 49 에 있다.
+
+**화면 갈래와 맞출 꼴로 고른 것**(리드 결정 밖의 세부):
+
+- 머리의 `setId` 는 없애지 않고 **첫 문항의 것**으로 남겼다. 화면의 `DayPopover` 가 `item.setId ?? record.setId` 로 쓰므로 해가 없다.
+- `dictation.wrong` = 그날 끝낸 문항 가운데 **이 숙제 판에서** 처음 고른 답이 틀린 수 — 받아쓰기 «틀린 문항만»의 대상이다. 화면의 데모 원천은 첫 답 표지(`firstTry.correct`)로 셌다. 첫 답이 앞선 판(혼자 연습 · 실전)에서 났으면 문항의 ✗ 와 이 수가 다를 수 있다. `form` = 그날 처음 받아쓰기를 한 문항의 형. `firstScore` · `lastScore` = 받아쓰기한 문항의 처음 · 마지막 점수 평균(반올림). `firstPassed` = 받아쓰기한 문항이 다 처음에 합격.
+- `answer` = 그 숙제 판이 연 세트 판의 정답(판이 없으면 지금 판). `replays` = 이 판에서 문장을 다시 튼 수(판이 없으면 null). `lateOn` = 늦게 끝낸 문항 가운데 가장 늦게 끝낸 학원 날짜.
+- 한마디는 학생 · 기간마다 한 글이다(교사마다가 아니다). 판 번호로 겹쳐 쓰기를 막는다. 빈 글은 지운 것이고 행은 남는다(판 번호가 이어진다).
+- 이어 할 번호는 «회독»으로 셈한다(§0 47). 1 ~ N 을 다 끝낸 뒤 다시 1번을 끝내면 2번을 준다 — 두 회독째에도 판이 쌓이지 않고 이어진다.
+
+**화면이 바꿀 것**(리드가 화면 갈래에 전한다):
+
+교사 화면(`listen-ui-t`):
+
+1. `source.day(homeworkId, studentId, date)` — A4 와 미리 듣기 목록으로 짓던 것을 `GET homeworks/{homeworkId}/students/{studentId}/days/{date}` 한 번으로 바꾼다. `items[].setId` 는 늘 있다. 응답에 `homeworkId` · `laterChoices`(이 판에서 첫 답 뒤에 고른 보기, 차례대로)가 더 있다. 404 는 숙제 날이 아니거나 볼 수 없는 학생이다.
+2. «받아쓰기 틀린 N문항»의 N 은 위 `dictation.wrong` 의 뜻이다. 문구를 «받아쓰기 대상 N문항»처럼 바꿀지는 화면 갈래 · 리드가 정한다.
+3. A4 한마디는 `report.note` 를 읽는다(없으면 null). 저장은 `PUT students/{id}/report-note` `{ from: period.from, to: period.to, note, revision: note?.revision ?? 0 }` 이다. 409 면 A4 를 다시 읽어 남이 고친 글을 보이고, 503 이면 표가 아직 없다는 뜻이다.
+4. `homeworks[]` 의 `weekdays` · `itemsPerDay` · `start` · `kind` · `afterRounds` · `setIds` 를 쓴다. 숙제 목록에서 따로 찾거나 차례를 다시 셈하던 것은 걷는다. 숙제 목록(`GET homeworks`)과 숙제 하나(`GET homeworks/{id}`)에도 `setIds` 가 있다.
+5. 합격률 · 평균은 §0 50 의 서버 셈(원장님 규칙 — Hi-fi 주석과 같다)을 그대로 보인다. 화면이 날마다 다시 셈하지 않는다(교사 화면 검토 B3 · F2). 합격률 · 평균이 null 이면 «받아쓰기 한 날 없음»이다. 점 그래프의 점은 A4 `days[].dictationScore`(날 점수)이고, 합격선과 견주어 합격을 칠한다(`pass` 와 같은 값).
+6. 그날 기록의 `dictation.firstPassed` 는 **날 합격**(날 점수 ≥ 합격선)이다 — 문항이 다 처음에 합격했나가 아니다.
+7. A4 `days` 는 오늘까지 온다(§0 51). 오늘 칸은 `counted: false`(수치에는 아직 안 듦)라 «오늘 · 아직 셈 전»으로 보인다. 늦게 한 날은 `lateOn`(낸 날)으로 «늦게 함 — ○월 ○일에 냄»을 보인다(○ 만으로 보이지 않게 — F1).
+
+학생 화면(`listen-ui-s`):
+
+1. `resumeNumber` — `GET records` 의 회차 줄과 `GET sets/{id}` 의 값을 쓴다(지금의 `resumeNumber: null` 고정을 걷는다). null 이면 한 회독이 끝난 것이다(«처음부터 다시» · 1번).
+3. `records` 회차 줄의 `items`(§0 52)로 회차 끝의 문항별 칸(끝냈나 · 한 번에 맞힘 · 받아쓰기 처음 점수 · 합격 · 다시 들은 수 · 걸린 시간)을 그린다 — 화면이 판 응답을 모아 다시 셈하지 않는다.
+2. `serverNow` — 판 · 실전 응답을 받은 때 `offset = Date.parse(serverNow) − Date.now()` 를 잰다. 마감(`exam.deadline`)까지 남은 시간은 `Date.parse(deadline) − (Date.now() + offset)` 으로 센다. 409 `NOT_YET` · `MOVED_ON` 의 `detail.exam` 에도 있다.
+
+**합칠 때 · 운영**:
+
+- 🔴 DB 먼저: 한마디 표를 공유 DB 에 적용하기 전에 이 코드가 운영에 나가면 **A4 가 503** 이다. 표는 연습 표 넷과 같은 초안 파일에 있으니 한 번에 적용한다(원장님 승인 뒤 리드).
+- 교사 관문 표에 두 줄이 늘었다. `listen-store` · `listen-signals` 를 합칠 때(§10.7) 같은 표에 더한다.
+- 판 기록 질의(`RECORD_COLUMNS`)에 고른 보기 칸(`state->'answers'`)이 하나 늘었다 — 표 변경은 없다.
+
+**시험**: `listeningPracticeTeacherGaps.test.ts`(새 파일 — PGlite 위의 서비스 · 순수 함수 · 계약). 먼저 빨강을 봤다(16개 전부 — 서비스 · 함수가 없어서). 고친 옛 시험은 둘이다(회차 차례 · 학생 회차 기록의 정확한 꼴에 `resumeNumber` 가 들었다).
+
+**추가분(리드 메시지 — F13 · 합격률 셈 · 오늘 날 · records 문항 칸)**: 새 시험 셋(합격률 규칙 순수 · 오늘 날 · records 문항 칸)과 단정 셋(A4 의 `lateOn` · 그날 기록의 날 합격 · S4 의 문항 칸)을 먼저 써서 빨강 6 을 봤다. 옛 시험 셋은 **기대값만** 고쳤다(자료는 그대로 — 셈이 바뀐 것): `listeningPracticeReport`(검사표 줄 · 반 합계 · A4 날이 오늘까지), `listeningPracticeService`(검사표의 받아쓰기 한 날 2 → 1), `listeningPracticeWireFix`(records 줄에 문항 칸). F13 은 `listen-store` `b9f542cb7` 의 교사 미리 듣기 라우트 파일을 얹어 전수 시험이 1 실패 → 줄 여덟(표 · 관문 HEAD 포함)을 넣어 9 통과 → 되돌림. 전수 시험은 날짜 자리 · `PUT` 을 편다. 관련 시험은 **24파일 369개** 통과했고, `npm run type-check` 와 바꾼 파일 ESLint 도 깨끗하다.
+
+**변이**(새 시험 · 전수 시험 · `WireFix` · `ExamSteps` · `accountRouteAccess` 다섯 파일):
+
+| 변이 | 무엇 | 결과 |
+|---|---|---|
+| G01 | 그날 기록 — 숙제 대상인지 안 봄 | 잡힘 |
+| G02 | 그날 기록 — 교사가 볼 수 있는 학생인지 안 봄 | 잡힘 |
+| G03 | 그날 기록 — 취소한 날을 안 넘김 | 잡힘 |
+| G04 | 그날 기록 — 숙제 날이 아닌 날을 null 로 안 돌림 | 잡힘 |
+| G05 | 그날 기록 — 제때 끝낸 판도 `lateOn` 에 | 잡힘 |
+| G06 | 그날 기록 — 처음 합격을 «하나라도»로 | 잡힘 |
+| G07 | 그날 기록 — 받아쓰기 `wrong` 을 끝낸 문항 전부로 | 잡힘 |
+| G08 | 한마디 — 쓰기 권한(test:write) 대신 읽기 | 잡힘 |
+| G09 | 한마디 — 고칠 때 판 번호를 안 봄 | 잡힘 |
+| G10 | 한마디 — 새로 쓸 때 이미 있으면 덮음 | 잡힘 |
+| G11 | 이어 하기 — 숙제 판도 셈 | 잡힘 |
+| G12 | 이어 하기 — 열어 둔 판도 끝낸 것으로 | 잡힘 |
+| G13 | 이어 하기 — 하나도 안 했을 때 null | 잡힘 |
+| G14 | 쓰는 세트 — 취소한 날부터도 셈(`>=` → `>`) | 처음에 **살아남음** — 시험의 취소한 날 몫이 앞날과 같은 세트라 갈리지 않았다. 그날 몫이 다른 세트인 날로 단정을 고친 뒤 잡힘 |
+| G15 | 라우터 — `{date}` 자리를 거르지 않음 | 잡힘 |
+| G16 | 관문 — `{date}` 를 한 조각으로 컴파일 안 함 | 잡힘 |
+| P01 | 날 합격의 경계 `≥` → `>` | 잡힘 |
+| P02 | 다시 해서 합격을 안 셈 | 잡힘 |
+| P03 | 합격률 분모를 받아쓰기 숙제의 모든 날로(옛 셈) | 잡힘 |
+| P04 | 받아쓰기 없음 숙제도 받아쓰기 한 날로 | 잡힘 |
+| P05 | 평균을 문항 단위로(옛 셈) | 잡힘 |
+| P06 | A4 날을 오늘 전만(옛 셈) | 잡힘 |
+| P07 | `lateOn` 에 제때 끝낸 판도 | 잡힘 |
+| P08 | records 문항 칸의 한 번에 맞힘을 그 판의 첫 답으로 | 잡힘 |
+
+(P01 ~ P08 은 추가분 — 새 시험 · `Report` · `Service` · `WireFix` 네 파일로 돌렸다.)
