@@ -1,0 +1,1040 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>교사 듣기평가 연습 — Hi-fi 다섯 안 (2026-12-11)</title>
+<style>
+/*
+  D-07 Hi-fi — 오늘의 영어 «영어듣기» 안의 «듣기평가 연습»(교사 쪽).
+  원장님 선택(2026-12-11 «추천으로»): Wire A 짜임 + D 의 A4 학생 리포트. 안끼리는 시각 결만 다르다.
+  값의 출처(main 5e4061021):
+  · 셸 — Workroom.module.css: 옆 메뉴 240 · padding 18 · 메뉴 줄 44 · gap 5 · .main margin-left 240 · 상단 줄 없음 · 작업 영역 안쪽 16px 20px → 1440 폭에서 1160
+  · 오늘 영어 색 — globals.css [data-product="english"] (accent #f43f5e · hover #e11d48 · soft #fff1f2 · line #fecdd3 · wash #fff8f9 · control #d5bdc3 · track #e8dce0 · bg #f8f5f6)
+                 + 옆 메뉴(#38242c · 글 #d9c2ca · 그림 #b594a2 · 고른 줄 #63414f · 금 #583b48)
+  · 머리 — WorkspacePageHeader(24/750 · 설명 14 #52617a) · 영역 단추 EnglishTabs(44 · 고른 것 soft + accent)
+  · 표 — PrivateLibrary .table(머리 12/600 · 바탕 bg) · 카드 모서리 12 · 조작 44 · 모서리 8 · 글자 14
+  · 고르기 창 — picker-dialog.module.css(880 · 모서리 14 · 머리 16/20 · 머리 단추 44 · 뒷막 #10213fb3)
+  · 재생 — ListeningTeacherAudio(글 단추 «재생 · 일시정지» + 재생 위치 막대 · accent-color)
+  · A4 — exam-report/paperStyles.ts(210 × 297mm · 안쪽 14/15/10mm · 10pt · 이름 23pt 명조 · 숫자 26pt · 위 2px 줄)
+*/
+@font-face{font-family:Pretendard;src:url('../../../public/fonts/PretendardVariable.woff2') format('woff2');font-weight:100 900;font-display:block}
+@font-face{font-family:"Noto Serif KR";src:url('../../../public/fonts/NotoSerifKR-subset.woff2') format('woff2');font-weight:100 900;font-display:block}
+:root{
+  --sans:Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  --serif:"Noto Serif KR",serif;
+  --ink:#172b4d; --muted:#596c86; --sub:#52617a;
+  --accent:#f43f5e; --accent-h:#e11d48; --soft:#fff1f2; --soft-h:#ffe4e6; --line:#fecdd3; --wash:#fff8f9; --focus:#fda4af;
+  --control:#d5bdc3; --track:#e8dce0; --bg:#f8f5f6; --neutral:#edf0f6;
+  --done:#1d7550; --done-bg:#e9f5ee; --warn:#8a5a06; --warn-bg:#fff4df; --danger:#b42318; --danger-bg:#fff0ee;
+  --nav:#38242c; --nav-border:#49323c; --nav-line:#583b48; --nav-text:#d9c2ca; --nav-icon:#b594a2; --nav-active:#63414f; --nav-active-icon:#edbac7;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#e9ebef;color:var(--ink);font:14px/1.5 var(--sans)}
+.doc{width:1520px;margin:0 auto;padding:28px 40px 96px;zoom:var(--z,1)}
+.doc>.eyebrow{margin:0;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--muted)}
+.doc>h1{margin:4px 0 8px;font-size:30px;letter-spacing:-.03em;font-weight:800}
+.lede{margin:0 0 6px;max-width:1150px;color:#33465f;font-size:16px}
+.jump{position:sticky;top:0;z-index:20;display:flex;gap:6px;flex-wrap:wrap;padding:10px 0;margin:18px 0 0;background:#e9ebef;border-bottom:1px solid #d6dae2}
+.jump a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:8px;color:var(--ink);font-weight:650;text-decoration:none;border:1px solid transparent}
+.jump a:hover{background:#fff;border-color:#cfd5df}
+.jump a b{margin-right:6px}
+
+/* 문서 쪽 상자(노트 · 비교) */
+.sheet{width:1440px;background:#fff;border:1px solid #d9dfe8;border-radius:12px;padding:28px 32px 32px;margin:22px 0}
+.sheet h2{margin:0 0 6px;font-size:22px;letter-spacing:-.02em}
+.sheet h3{margin:20px 0 8px;font-size:16px}
+.sheet p{margin:4px 0;color:#33465f}
+.sheet ul,.sheet ol{margin:6px 0;padding-left:22px;display:grid;gap:5px;color:#33465f}
+.sheet li b{color:var(--ink)}
+.cols3{display:grid;grid-template-columns:1.05fr 1fr 1fr;gap:26px}
+table.dt{width:100%;border-collapse:collapse;font-size:13.5px}
+table.dt th,table.dt td{border:1px solid #dde3ec;padding:8px 10px;text-align:left;vertical-align:top}
+table.dt th{background:#f4f6fa;font-weight:700;color:#33465f}
+table.dt td.k{font-weight:700;background:#fafbfc;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:13px;color:var(--muted)}
+.legend>span{display:inline-flex;align-items:center;gap:6px}
+
+/* 안 */
+.opt{margin:44px 0 0}
+.opt>h2{margin:0;font-size:26px;letter-spacing:-.02em}
+.opt>h2 b{display:inline-grid;place-items:center;min-width:44px;height:36px;padding:0 8px;border-radius:8px;background:var(--ink);color:#fff;margin-right:10px;font-size:18px;vertical-align:2px}
+.opt>.one{margin:6px 0 4px;font-size:16px;color:#33465f;max-width:1300px}
+.opt>.how{margin:0 0 6px;font-size:13.5px;color:var(--muted);max-width:1300px}
+.cap{margin:24px 0 8px;font-size:15px;font-weight:700}
+.cap small{margin-left:10px;font-weight:500;color:var(--muted);font-size:13px}
+
+/* ───────── 화면(1440) ───────── */
+.frame{position:relative;width:1440px;border-radius:10px;overflow:hidden;box-shadow:0 1px 0 #cfd5df,0 8px 28px #172b4d1f;background:var(--bg)}
+.scr{position:relative;display:grid;grid-template-columns:240px minmax(0,1fr);width:1440px;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;overflow:hidden}
+.scr svg.i{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tagex{position:absolute;right:12px;bottom:10px;z-index:60;padding:2px 8px;border:1px solid var(--track);border-radius:6px;background:#fff;color:var(--muted);font-size:12px;font-weight:600}
+
+/* 옆 메뉴 */
+.sb{display:flex;flex-direction:column;padding:18px;background:var(--nav);color:var(--nav-text);border-right:1px solid var(--nav-border);min-height:0}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:44px;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:8px;color:#fff;font-size:22px;font-weight:780;letter-spacing:-.8px;white-space:nowrap}
+.brand svg{width:36px;height:36px}
+.brand .chev{color:#b594a2;display:inline-flex}
+.tog{display:grid;place-items:center;width:36px;height:44px;color:#b594a2;border-radius:8px}
+.nav{display:flex;flex-direction:column;gap:5px}
+.nav .it{display:flex;align-items:center;gap:11px;min-height:44px;padding:0 12px;border-radius:8px;color:var(--nav-text);font-weight:600}
+.nav .it svg{color:var(--nav-icon)}
+.nav .it.on{background:var(--nav-active);color:#fff}
+.nav .it.on svg{color:var(--nav-active-icon)}
+.nav .grp{margin:11px 0 6px;border-top:1px solid var(--nav-line);height:1px}
+.acct{margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px 7px 0;border-top:1px solid var(--nav-line)}
+.acct .av{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#63414f;color:#f7e6eb;font-size:12px;font-weight:700}
+.acct strong{display:block;color:#ead5de;font-size:12px}
+.acct small{display:block;color:#bea0ac;font-size:12px;margin-top:2px}
+
+/* 작업 영역 */
+.mn{min-width:0;min-height:0;position:relative}
+.ct{padding:16px 20px 56px;display:flex;flex-direction:column}
+.ph{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:16px;min-height:60px;margin:0 0 16px}
+.ph h1{margin:0;font-size:24px;font-weight:750;letter-spacing:-.035em;line-height:1.3}
+.ph p{margin:4px 0 0;color:var(--sub)}
+.ph .act{display:flex;gap:8px;align-items:center;min-height:44px}
+.pt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--track)}
+.pt .tab{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--control);border-radius:8px;background:#fff;font-weight:600;white-space:nowrap}
+.pt .tab.on{border-color:var(--accent);background:var(--soft);color:var(--accent)}
+.ut{display:flex;gap:8px;margin:-4px 0 16px;border-bottom:1px solid var(--track)}
+.ut span{position:relative;display:inline-flex;align-items:center;height:44px;padding:0 20px;color:var(--sub);font-weight:600;white-space:nowrap}
+.ut span.on{color:var(--accent)}
+.ut span.on::after{content:"";position:absolute;left:16px;right:16px;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--accent)}
+.crumb{display:flex;align-items:center;gap:10px;margin:-4px 0 14px}
+.crumb b{font-size:18px;font-weight:700}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:32px;color:var(--accent);font-weight:650;font-size:13px}
+.back svg{transform:rotate(180deg)}
+
+/* 부품 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--control);border-radius:8px;background:#fff;color:var(--ink);font-weight:600;white-space:nowrap}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sm{min-height:36px;padding:0 11px;font-size:13px}
+.btn.xs{min-height:30px;padding:0 9px;font-size:12px;border-radius:6px}
+.btn.ico{width:36px;padding:0}
+.btn.dis{opacity:.42}
+.btn.on{border-color:var(--accent);color:var(--accent);background:var(--soft)}
+.card{background:#fff;border:1px solid var(--track);border-radius:12px}
+.card.pad{padding:20px 24px}
+.card>header{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 20px;border-bottom:1px solid var(--track)}
+.card>header h3{margin:0;font-size:15px;font-weight:700}
+.card>header .m{color:var(--muted);font-size:13px}
+.card>header .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.secH{margin:0 0 10px;font-size:15px;font-weight:700;display:flex;align-items:baseline;gap:8px}
+.secH small{font-weight:500;color:var(--muted);font-size:12px}
+.f{display:flex;flex-direction:column;gap:6px;min-width:0}
+.f>label,.lbl{font-size:12px;font-weight:600;color:var(--muted)}
+.hint{font-size:12px;color:var(--muted)}
+.f>.seg,.f>.days,.f>.stepper,.f>.sw{align-self:flex-start}
+.f>.seg.full{align-self:stretch}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row.nowrap{flex-wrap:nowrap}
+.row.end{justify-content:flex-end}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px}
+.span4{grid-column:1/-1}
+.sep{height:1px;background:var(--track);margin:20px 0}
+.seg{display:inline-flex;border:1px solid var(--control);border-radius:8px;overflow:hidden;background:#fff;max-width:100%}
+.seg span{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 14px;border-right:1px solid var(--control);font-weight:600;white-space:nowrap}
+.seg span:last-child{border-right:0}
+.seg span.on{background:var(--soft);color:var(--accent)}
+.seg.full{display:flex}.seg.full span{flex:1}
+.days{display:flex;gap:6px}
+.days span{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--control);border-radius:8px;background:#fff;font-weight:600}
+.days span.on{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--control);border-radius:8px;background:#fff;overflow:hidden}
+.stepper b{min-width:68px;text-align:center;font-size:15px;font-variant-numeric:tabular-nums}
+.stepper span{display:grid;place-items:center;width:44px;height:42px;font-size:18px;font-weight:600}
+.stepper span:first-child{border-right:1px solid var(--control)}.stepper span:last-child{border-left:1px solid var(--control)}
+.sel,.inp{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--control);border-radius:8px;background:#fff;white-space:nowrap;min-width:0}
+.sel::after{content:"";width:8px;height:8px;border-right:1.6px solid var(--muted);border-bottom:1.6px solid var(--muted);transform:rotate(45deg) translateY(-3px);flex:none;margin-left:auto}
+.sel.sm,.inp.sm{min-height:36px;font-size:13px}
+.sel em,.inp em{font-style:normal;color:var(--muted)}
+.inp svg{margin-left:auto;color:var(--muted)}
+.ta{min-height:84px;padding:10px 12px;border:1px solid var(--control);border-radius:8px;background:#fff;font-size:13.5px;line-height:1.55}
+.fixed{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;background:var(--bg);color:#33465f;font-size:13.5px}
+.pick{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 4px 0 12px;border:1px solid var(--track);border-radius:8px;background:#fff}
+.pick b{font-weight:650;white-space:nowrap}
+.pick em{font-style:normal;color:var(--muted);white-space:nowrap}
+.pick .btn{margin-left:auto}
+.sw{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:600}
+.sw i{position:relative;width:40px;height:24px;border-radius:12px;background:#cfd6e1;flex:none}
+.sw i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0003}
+.sw.on i{background:var(--accent)}.sw.on i::after{left:19px}
+.sw em{font-style:normal;color:var(--muted);font-weight:500;font-size:13px}
+.note{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:8px;background:var(--neutral);color:#33465f;font-size:13px}
+.pill{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:6px;font-size:12px;font-weight:650;white-space:nowrap;background:var(--neutral);color:var(--muted)}
+.pill.ok{background:var(--done-bg);color:var(--done)}
+.pill.wait{background:var(--warn-bg);color:var(--warn)}
+.pill.acc{background:var(--soft);color:var(--accent-h)}
+.mut{color:var(--muted)}.sm12{font-size:12px}.sm13{font-size:13px}.num{font-variant-numeric:tabular-nums}
+.chip{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border:1px solid #f3c3bd;border-radius:16px;background:#fff;color:var(--danger);font-weight:650;font-size:13px;white-space:nowrap}
+.tool{margin-bottom:12px}
+
+/* 표 */
+table.tb{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}
+table.tb th{padding:10px 12px;background:var(--bg);color:var(--muted);font-size:12px;font-weight:600;text-align:left;white-space:nowrap;border-bottom:1px solid var(--track)}
+table.tb td{padding:9px 12px;border-bottom:1px solid var(--track);vertical-align:middle}
+table.tb tr:last-child td{border-bottom:0}
+table.tb td.r,table.tb th.r{text-align:right}
+.nmb{display:inline-flex;align-items:center;min-height:30px;padding:0 4px;margin:0 -4px;border:0;border-radius:6px;background:transparent;color:var(--ink);font:inherit;font-weight:650;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.bar{position:relative;display:block;height:8px;border-radius:4px;background:var(--neutral);overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--done)}
+.pct{display:flex;align-items:center;gap:8px}.pct .bar{flex:1}.pct b{min-width:40px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+
+/* 기호 칸 — 결마다 */
+.s{display:inline-grid;place-items:center;width:22px;height:22px;border:0;border-radius:5px;background:transparent;padding:0;color:inherit;font:800 13px/1 var(--sans)}
+.s.t{color:#9aa6b8}
+.sy-glyph .s.o{color:var(--done)} .sy-glyph .s.p{color:var(--warn)}
+.sy-glyph .s.x{color:var(--danger);background:var(--danger-bg)}
+.sy-glyph .s.l{color:var(--warn);background:var(--warn-bg);font-size:12px;font-weight:750}
+.sy-tint .s.o{color:var(--done);background:var(--done-bg)} .sy-tint .s.p{color:var(--warn);background:var(--warn-bg)}
+.sy-tint .s.x{color:var(--danger);background:#fde0db}
+.sy-tint .s.l{color:var(--warn);background:#fff0c9;box-shadow:inset 0 0 0 1.5px #e0b44c;font-size:12px;font-weight:750}
+.sy-ink .s.o,.sy-ink .s.p{color:var(--ink)} .sy-ink .s.x{color:var(--danger);font-weight:900}
+.sy-ink .s.l{color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-size:12px;font-weight:750}
+.sy-dot .s.o,.sy-dot .s.p{font-size:0}
+.sy-dot .s.o::before,.sy-dot .s.p::before{content:"";width:12px;height:12px;border-radius:50%}
+.sy-dot .s.o::before{background:#2f8f62}
+.sy-dot .s.p::before{background:linear-gradient(90deg,#d1a847 50%,#fff 50%);box-shadow:inset 0 0 0 2px #d1a847}
+.sy-dot .s.x{width:21px;height:21px;border-radius:50%;background:var(--danger);color:#fff;font-size:10.5px}
+.sy-dot .s.l{width:22px;height:22px;border-radius:50%;background:#c98f12;color:#fff;font-size:11px;font-weight:750}
+
+/* 검사표(달력 한 달) */
+.grid{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:13px}
+.grid th,.grid td{padding:0;text-align:center;border-bottom:1px solid var(--track);height:40px}
+.grid thead th{height:46px;background:var(--bg);color:var(--muted);font-size:11.5px;font-weight:600;line-height:1.2}
+.grid thead th b{display:block;font-size:12.5px;color:var(--ink);font-weight:650}
+.grid th.nm,.grid td.nm{text-align:left;padding-left:16px}
+.grid td.we,.grid th.we{background:#f4f0f2}
+.grid td.m,.grid th.m{text-align:right;padding-right:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.grid th.m1,.grid td.m1{border-left:1px solid var(--track)}
+.grid td.m small{color:var(--muted);font-size:12px;margin-left:4px}
+.grid tr.sum td{background:var(--bg);font-size:12px;color:var(--muted);font-weight:600}
+.grid tr.late td.nm{box-shadow:inset 3px 0 0 var(--danger)}
+.banner{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;padding:8px 12px;border-radius:8px;background:var(--danger-bg);color:var(--danger);font-size:13.5px}
+.banner b{font-weight:700}
+.banner .r{margin-left:auto;color:#7a3a30}
+
+/* 덮개 · 창 */
+.veil{position:absolute;inset:0;z-index:40;background:#10213fb3}
+.veil.lite{background:#10213f59}
+.dlg{position:absolute;z-index:50;background:#fff;border:1px solid var(--track);border-radius:14px;box-shadow:0 18px 60px #14243d40;display:flex;flex-direction:column;overflow:hidden}
+.dlg>header{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--track)}
+.dlg>header h2{margin:0;font-size:17px;font-weight:700}
+.dlg>header .r{margin-left:auto;display:flex;gap:8px}
+.dlg>footer{display:flex;align-items:center;gap:10px;padding:12px 20px;border-top:1px solid var(--track);background:#fcfbfb;font-size:13px;color:var(--muted)}
+.drawer{position:absolute;z-index:50;top:0;right:0;bottom:0;background:#fff;border-left:1px solid var(--track);box-shadow:-16px 0 40px #14243d33;display:flex;flex-direction:column}
+.drawer>header{display:flex;align-items:center;gap:12px;min-height:72px;padding:12px 20px;border-bottom:1px solid var(--track)}
+.drawer>header h2{margin:0;font-size:19px;font-weight:750}
+.drawer>header h2 span{margin-left:6px;font-size:14px;font-weight:500;color:var(--muted)}
+.drawer>header .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.drawer>.body{flex:1;min-height:0;overflow:hidden;padding:18px 20px 52px;display:flex;flex-direction:column;gap:20px}
+
+/* 리포트 조각(화면) */
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.tile{min-width:0;border:1px solid var(--track);border-radius:10px;padding:10px 12px;background:#fff}
+.tile .lbl{display:block}
+.tile b{display:block;margin-top:2px;font-size:24px;font-weight:750;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.25}
+.tile span{display:block;font-size:12px;color:var(--muted);line-height:1.35}
+.types{display:grid;gap:5px}
+.types .ty{display:grid;grid-template-columns:120px 1fr 48px;gap:10px;align-items:center;font-size:13px}
+.types .ty .bar{height:10px}
+.types .ty .bar i{background:#7a8aa3}
+.types .ty b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.types .ty.weak span{color:var(--danger);font-weight:700}
+.types .ty.weak .bar i{background:#d96447}
+.two-c{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.dict{display:flex;align-items:flex-end;gap:2px;height:64px;border-bottom:1px solid var(--track);position:relative}
+.dict i{flex:1;border-radius:2px 2px 0 0}
+.dict i.ok{background:#8cc2a6}.dict i.no{background:#e8a598}.dict i.x{height:2px;border-bottom:2px dotted var(--danger);border-radius:0}
+.dict .cut{position:absolute;left:0;right:0;border-top:1px dashed var(--ink);z-index:1}
+.dict.dots i{position:relative;background:none;height:100%}
+.dict.dots i b{position:absolute;left:50%;width:7px;height:7px;margin:0 0 -3.5px -3.5px;border-radius:50%}
+.dict.dots i.ok b{background:var(--ink)}
+.dict.dots i.no b{background:#fff;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.dx{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:3px}
+.band{position:relative;height:30px;margin:6px 0 18px}
+.band .trk{position:absolute;left:0;right:0;top:12px;height:8px;border-radius:4px;background:linear-gradient(90deg,#eef1f5 0 70%,var(--done-bg) 70%)}
+.band .cut{position:absolute;top:4px;left:70%;width:2px;height:24px;background:var(--ink)}
+.band .cut::after{content:"합격선 70";position:absolute;top:25px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--muted);white-space:nowrap}
+.band .dot{position:absolute;top:6px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#fff;border:3px solid var(--accent)}
+.band .dot.last{background:var(--accent)}
+.bandl{display:grid;gap:2px;font-size:12px;color:var(--muted)}
+.bandl b{color:var(--ink);font-weight:650}
+.sent{display:grid}
+.sent>div{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--track)}
+.sent>div:last-child{border-bottom:0}
+.sent p{margin:0;font-size:13.5px;line-height:1.4}
+.sent p small{display:block;color:var(--muted);font-size:12px}
+.sent em{font-style:normal;font-size:12px;color:var(--muted);white-space:nowrap}
+
+/* 회차 */
+.rt td.lv{padding:7px 10px}
+.rt td.lv.cur{background:var(--wash);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.lvc{display:flex;align-items:center;gap:10px;flex-wrap:nowrap}
+.lvl{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);white-space:nowrap}
+.dotst{width:8px;height:8px;border-radius:50%;background:#c3cad6;flex:none}
+.dotst.ok{background:var(--done)}.dotst.wait{background:#d1a847}
+.rt tr.gr td{padding:8px 14px;background:var(--wash);font-weight:700}
+.rt tr.gr td span{margin-left:6px;font-size:12px;font-weight:500;color:var(--muted)}
+.player{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid var(--control);border-radius:8px;background:#fff;box-shadow:0 8px 24px #14243d26}
+.player .pb{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1px solid var(--accent);border-radius:8px;background:#fff;color:var(--accent);font-weight:650;white-space:nowrap}
+.player .tr{flex:1;min-width:80px;height:42px;margin:0;accent-color:var(--accent)}
+.player .tm{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* 숙제 걸기 */
+.assign{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start}
+.side>header{min-height:56px}
+.side .bd{padding:16px 20px 20px;display:flex;flex-direction:column;gap:14px}
+.side ul{margin:0;padding-left:18px;display:grid;gap:6px;color:#33465f}
+.plan td{padding:7px 10px!important;font-size:13.5px}
+.kv{display:grid;grid-template-columns:96px 1fr;margin:0;font-size:13.5px}
+.kv dt,.kv dd{margin:0;padding:7px 0;border-bottom:1px solid var(--track)}
+.kv dt{color:var(--muted)}.kv dd{font-weight:600}
+.bigs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bigs div{padding:10px 12px;border-radius:10px;background:var(--bg)}
+.bigs b small{font-size:14px;font-weight:650;color:var(--muted);margin-left:1px}
+.bigs b{display:block;font-size:26px;font-weight:780;letter-spacing:-.02em;line-height:1.2;font-variant-numeric:tabular-nums}
+.bigs span{font-size:12px;color:var(--muted)}
+
+/* ───────── 결 H2 — 촘촘한 관리표 ───────── */
+.v-h2 .grid th,.v-h2 .grid td{height:32px}
+.v-h2 .grid thead th{height:40px}
+.v-h2 .grid th.wk,.v-h2 .grid td.wk{border-left:1px solid var(--control)}
+.v-h2 .grid .s{width:19px;height:19px;font-size:12px;border-radius:4px}
+.v-h2 .grid .s.l{font-size:11px}
+.v-h2 .grid td.m{padding-right:10px}
+.v-h2 table.tb td{padding:7px 12px}
+.v-h2 table.tb th{padding:8px 12px}
+.v-h2 .rt td.lv{padding:5px 10px}
+.v-h2 .card{border-radius:8px}
+.v-h2 .banner{margin:0;border-radius:0;background:#fff;padding:0 16px;min-height:44px;border-bottom:1px solid var(--track)}
+.form2 .fh{display:flex;align-items:baseline;gap:8px;padding:10px 20px;background:var(--bg);border-bottom:1px solid var(--track);font-size:13px;font-weight:700;color:#33465f}
+.form2 .fh:not(:first-child){border-top:1px solid var(--track)}
+.form2 .fh small{font-weight:500;color:var(--muted);font-size:12px}
+.form2 .fr{display:grid;grid-template-columns:168px minmax(0,1fr);align-items:center;gap:16px;min-height:60px;padding:8px 20px;border-bottom:1px solid #f1ebed}
+.form2 .fr>label{font-size:13.5px;font-weight:600;color:#33465f}
+.form2 .fr>div{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.form2 .fr>div>.seg.full,.form2 .fr>div>.pick{align-self:stretch}
+.v-h2 .tiles.tbl{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:0;border:1px solid var(--track);border-radius:8px}
+.v-h2 .tiles.tbl .tile{border:0;border-radius:0;border-left:1px solid var(--track);padding:8px 12px}
+.v-h2 .tiles.tbl .tile:first-child{border-left:0}
+.v-h2 .tiles.tbl .tile b{font-size:20px}
+.v-h2 .types .ty .bar{height:6px}
+.v-h2 .types{gap:3px}
+
+/* ───────── 결 H3 — 큰 숫자 ───────── */
+.v-h3 .grid td{height:44px}
+.v-h3 .grid td:not(.nm):not(.m){padding:0 1px}
+.v-h3 .grid .s{width:100%;max-width:28px;height:32px;border-radius:6px}
+.v-h3 .grid td.we{background:#f6f2f4}
+.v-h3 .pct .bar{height:10px}
+.v-h3 .pct .bar i{background:var(--ink)}
+.v-h3 .pct b{font-size:15px}
+.stats{display:grid;grid-template-columns:1.25fr 1fr 1fr 1.6fr;gap:12px;margin-bottom:12px}
+.stat{padding:12px 16px;border:1px solid var(--track);border-radius:12px;background:#fff}
+.stat .lbl{display:block}
+.stat b{display:block;font-size:30px;font-weight:780;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums}
+.stat b small{font-size:15px;font-weight:650;color:var(--muted);margin-left:1px;letter-spacing:0}
+.stat em{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-top:2px}
+.stat.bad{border-color:#f3c3bd;background:var(--danger-bg)}
+.stat.bad .lbl,.stat.bad b{color:var(--danger)}
+.stat .row{gap:6px;margin-top:6px}
+.form3{display:flex;flex-direction:column;gap:12px}
+.form3 .card>header{gap:12px}
+.form3 .no{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:700}
+.form3 .card>header .m{margin-left:auto;font-weight:600;color:#33465f}
+.form3 .pad{padding:18px 20px 20px}
+.form3 .fnote{margin:-6px 20px 16px;font-size:12px;color:var(--muted)}
+.v-h3 .tile.hero{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 24px;padding:14px 18px;border-color:var(--ink)}
+.v-h3 .tile.hero b{font-size:44px;line-height:1.1;margin:0}
+.v-h3 .tile.hero .bar{height:12px}
+.v-h3 .tile.hero .bar i{background:var(--ink)}
+.v-h3 .types .ty .bar{height:12px}
+.v-h3 .types .ty .bar i{background:#3b4a63}
+.v-h3 .types .ty.weak .bar i{background:#c2412d}
+
+/* ───────── 결 H4 — 종이 같은 선 ───────── */
+.v-h4 .card{border-radius:6px;border-color:#e3d8dc}
+.v-h4 .grid thead th,.v-h4 table.tb th{background:#fff;border-bottom:1.5px solid var(--ink);color:#33465f}
+.v-h4 .grid td,.v-h4 table.tb td{border-bottom-color:#f0e9ec}
+.v-h4 .grid th.wk,.v-h4 .grid td.wk{border-left:1px solid #e3d8dc}
+.v-h4 .grid td.we,.v-h4 .grid th.we{background:#fff}
+.v-h4 .grid tr.sum td{background:#fff;border-top:1px solid var(--ink)}
+.v-h4 .grid th.m1,.v-h4 .grid td.m1{border-left:1px solid #e3d8dc}
+.v-h4 .banner{background:#fff;border:1px solid #e3d8dc;box-shadow:inset 3px 0 0 var(--danger);border-radius:6px}
+.v-h4 .rt tr.gr td{background:#fff;border-bottom:1.5px solid var(--ink)}
+.v-h4 .dotst.ok{background:var(--ink)}.v-h4 .dotst.wait{background:#fff;box-shadow:inset 0 0 0 1.5px var(--ink)}.v-h4 .dotst{background:#fff;box-shadow:inset 0 0 0 1px #b8c0cc}
+.form4 .fs{display:grid;grid-template-columns:132px minmax(0,1fr);gap:20px;padding:20px 24px;border-top:1px solid #efe7ea}
+.form4 .fs:first-child{border-top:0}
+.form4 .ft b{display:block;font-size:15px}
+.form4 .ft small{display:block;margin-top:4px;font-size:12px;color:var(--muted);line-height:1.45}
+.v-h4 .tiles.line{display:flex;gap:0;border-top:1.5px solid var(--ink);border-bottom:1px solid #e3d8dc;padding:10px 0}
+.v-h4 .tiles.line .tile{flex:1;border:0;border-left:1px solid #efe7ea;border-radius:0;padding:2px 14px}
+.v-h4 .tiles.line .tile:first-child{border-left:0;padding-left:2px}
+.v-h4 .types .ty .bar{background:#f1eef0}
+.v-h4 .types .ty .bar i{background:#4a4a4a}
+.v-h4 .types .ty.weak span{color:var(--ink);font-weight:800}
+.v-h4 .types .ty.weak .bar i{background:#fff;box-shadow:inset 0 0 0 1.2px #333}
+.v-h4 .band .trk{background:linear-gradient(90deg,#f1eef0 0 70%,#e0dcdd 70%)}
+.v-h4 .band .dot{border-color:var(--ink)}.v-h4 .band .dot.last{background:var(--ink)}
+.v-h4 .player{box-shadow:0 4px 14px #14243d1f}
+
+/* ───────── 결 H5 — 장미색 점 ───────── */
+.v-h5 .grid thead th{background:var(--wash)}
+.v-h5 .grid td.we,.v-h5 .grid th.we{background:#fbf5f7}
+.v-h5 .banner{background:var(--soft);color:var(--accent-h);border:1px solid var(--line)}
+.v-h5 .banner .chip{border-color:var(--line);color:var(--accent-h)}
+.v-h5 .banner .r{color:var(--accent-h)}
+.mpill{display:inline-flex;align-items:center;justify-content:center;min-width:52px;height:26px;padding:0 8px;border-radius:13px;background:var(--soft);color:var(--accent-h);font-weight:750;font-size:13px}
+.mpill.lo{background:#fff;box-shadow:inset 0 0 0 1px var(--line);color:var(--muted)}
+.form5 .fb{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 20px;background:var(--wash);border-top:1px solid var(--line-soft,#ffe4e6);border-bottom:1px solid #ffe4e6;box-shadow:inset 4px 0 0 var(--accent)}
+.form5 .fb:first-child{border-top:0;border-radius:12px 12px 0 0}
+.form5 .fb b{color:var(--accent-h);font-size:15px}
+.form5 .fb span{margin-left:auto;font-size:13px;color:#7a4a56;font-weight:600}
+.form5 .pad{padding:18px 20px 20px}
+.v-h5 .side>header{background:var(--wash);box-shadow:inset 4px 0 0 var(--accent);border-radius:12px 12px 0 0}
+.v-h5 .tile.pri{background:var(--soft);border-color:var(--line)}
+.v-h5 .tile.pri b{color:var(--accent-h)}
+.v-h5 .types .ty .bar i{background:#fda4af}
+.v-h5 .types .ty.weak span{color:#be123c}
+.v-h5 .types .ty.weak .bar i{background:#be123c}
+.v-h5 .dict i.ok{background:#fb7185}.v-h5 .dict i.no{background:#fecdd3}
+.v-h5 .lvp.ok{background:var(--done-bg);color:var(--done)}
+.v-h1 .tile.pri{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+
+/* 고르기 창(PickerDialog) 안 */
+.pk-list label{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-bottom:1px solid var(--track)}
+.pk-list label:last-child{border-bottom:0}
+.cbx{display:grid;place-items:center;width:20px;height:20px;border-radius:5px;border:1.5px solid var(--accent);background:var(--accent);color:#fff;flex:none}
+.cbx svg.i{stroke-width:2.4}
+.v-h2 .pk-list{display:grid;grid-template-columns:1fr 1fr}
+.v-h2 .pk-list label{min-height:40px}
+.v-h2 .pk-list label:nth-child(odd){border-right:1px solid var(--track)}
+.v-h4 .pk-list label{border-bottom-color:#f0e9ec}
+.v-h5 .pk-cls.on{background:var(--soft);box-shadow:inset 4px 0 0 var(--accent)}
+
+/* ───────── A4 학생 리포트(210 × 297mm = 794 × 1123px @96dpi — 지면 글자 크기는 실제 크기) ───────── */
+.desk{width:1440px;padding:32px 0;background:#d6d9df;border-radius:10px;display:flex;justify-content:center}
+.a4{--abar:#7a8aa3;--aweak:#d96447;--aok:#8cc2a6;--ano:#e8a598;--adot:#f43f5e;--atrk:#eef1f5;--apass:#e9f5ee;--ahair:#e3e7ee;--aline:#cfd6e0;--aink:#1f2a3a;--amut:#6b7688;
+  width:794px;height:1123px;padding:53px 57px 38px;background:#fff;color:var(--aink);font:13px/1.55 var(--sans);display:flex;flex-direction:column;gap:17px;box-shadow:0 0 0 1px #c3c8d0,0 10px 26px #0000002a;overflow:hidden;font-variant-numeric:tabular-nums}
+.a4 h2,.a4 h3,.a4 p{margin:0}
+.a4 section>h3{display:flex;align-items:baseline;gap:8px;margin-bottom:6px;font-size:13px;font-weight:750}
+.a4 section>h3 small{font-size:10.5px;font-weight:400;color:var(--amut)}
+.a4 .two{display:grid;grid-template-columns:1.08fr 1fr;gap:24px}
+.a4 .two>*{min-width:0}
+.a4 .s{width:17px;height:17px;font-size:11px;border-radius:4px}
+.a4.sy-dot .s.o::before,.a4.sy-dot .s.p::before{width:10px;height:10px}
+.a4.sy-dot .s.x,.a4.sy-dot .s.l{width:17px;height:17px;font-size:9.5px}
+.a4 .s.l{font-size:10px}
+.cal{border-collapse:collapse;table-layout:fixed;width:100%}
+.cal th{width:34px;font-size:10.5px;font-weight:700;color:var(--amut);text-align:left;vertical-align:top;padding-top:1px}
+.cal td{text-align:center;padding:0;vertical-align:top}
+.cal td i{display:block;font-style:normal;font-size:8.5px;color:var(--amut);line-height:1.2;margin-top:1px}
+.art{width:100%;border-collapse:collapse;font-size:11.5px}
+.art th{font-size:10px;font-weight:600;color:var(--amut);text-align:right;padding:0 0 3px;border-bottom:1px solid var(--aline)}
+.art th:first-child,.art td:first-child{text-align:left}
+.art td{text-align:right;padding:3px 0;border-bottom:1px solid var(--ahair)}
+.art td span{font-size:10px;color:var(--amut)}
+.art td em{font-style:normal;font-size:9.5px;color:var(--adot);margin-left:3px}
+.aty>div{display:grid;grid-template-columns:104px 1fr 34px;gap:8px;align-items:center;height:19.5px;font-size:11.5px}
+.aty .b{position:relative;height:7px;border-radius:3px;background:var(--atrk)}
+.aty .b i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--abar)}
+.aty b{text-align:right;font-weight:600}
+.aty .w span{color:var(--aweak);font-weight:700}
+.aty .w .b i{background:var(--aweak)}
+.adict{position:relative;display:flex;align-items:flex-end;gap:2px;height:62px;border-bottom:1px solid var(--aline)}
+.adict i{flex:1;font-style:normal;background:var(--aok);border-radius:1px 1px 0 0}
+.adict i.no{background:var(--ano)}
+.adict i.x{height:2px;background:none;border-bottom:1.5px dotted var(--aweak)}
+.adict .cut{position:absolute;left:0;right:0;border-top:1px dashed var(--aink)}
+.adict.vals i{position:relative}
+.adict.vals i u{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);font-size:7.5px;text-decoration:none;color:var(--amut);margin-bottom:1px}
+.adict.dots i{position:relative;background:none;height:100%}
+.adict.dots i b{position:absolute;left:50%;width:7px;height:7px;margin:0 0 -3.5px -3.5px;border-radius:50%;background:var(--aink)}
+.adict.dots i.no b{background:#fff;box-shadow:inset 0 0 0 1.4px var(--aink)}
+.adx{display:flex;justify-content:space-between;font-size:9.5px;color:var(--amut);margin-top:2px}
+.aband{position:relative;height:26px;margin-top:6px}
+.aband .trk{position:absolute;left:0;right:0;top:10px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--atrk) 0 70%,var(--apass) 70%)}
+.aband .cut{position:absolute;left:70%;top:4px;width:1.5px;height:18px;background:var(--aink)}
+.aband .dot{position:absolute;top:6px;width:14px;height:14px;margin-left:-7px;border-radius:50%;border:2.5px solid var(--adot);background:#fff}
+.aband .dot.last{background:var(--adot)}
+.abl{position:relative;height:14px;font-size:9.5px;color:var(--amut)}
+.abl span{position:absolute;top:0;transform:translateX(-50%)}
+.abl span:first-child{transform:none}.abl span:last-child{transform:translateX(-100%)}
+.abt{font-size:10.5px;color:var(--amut);margin-top:4px!important;display:grid;gap:1px}
+.abt b{color:var(--aink)}
+.asent>div{display:grid;grid-template-columns:1fr auto 34px;gap:12px;align-items:baseline;padding:4px 0;border-top:1px solid var(--ahair);font-size:12px}
+.asent>div:last-child{border-bottom:1px solid var(--ahair)}
+.asent .en{font-size:12.5px}
+.asent .ty{font-size:10px;color:var(--amut)}
+.asent b{text-align:right;font-weight:600}
+.anote{flex:1 1 auto;display:flex;flex-direction:column;border:1px solid var(--aline);border-radius:4px;padding:10px 12px;min-height:88px}
+.anote p{font-size:12.5px;color:#2f3b4f}
+.afoot{display:flex;gap:12px;font-size:9.5px;color:#8a94a6;border-top:1px solid var(--ahair);padding-top:6px}
+.afoot span:last-child{margin-left:auto;white-space:nowrap}
+
+/* A4 H1 — 성적표 v2 결 */
+.a-h1 .ah{border-top:2px solid var(--aink);padding-top:14px}
+.a-h1 .brand4{font-size:14.5px;font-weight:700}
+.a-h1 .brand4 span{padding-left:14px;font-size:12px;font-weight:400;color:var(--amut)}
+.a-h1 .ttl{display:flex;justify-content:space-between;align-items:flex-end;margin-top:12px}
+.a-h1 .ttl h2{font:600 30px/1.3 var(--serif);letter-spacing:-.01em}
+.a-h1 .ttl h2 small{font:400 14px var(--sans);color:var(--amut);margin-left:10px}
+.a-h1 .ttl p{text-align:right;font-size:12px;color:var(--amut)}
+.anums{display:flex;gap:16px;border-top:1px solid var(--aline);border-bottom:1px solid var(--aline);padding:14px 0}
+.anums>div{flex:1}
+.anums p{font-size:12px;color:var(--amut)}
+.anums strong{display:block;font-size:30px;font-weight:750;line-height:1.3}
+.anums span{display:block;font-size:10.5px;color:var(--amut)}
+.anums>div:first-child{flex:1.25}
+.anums>div:first-child p{color:var(--aink);font-weight:700}
+.anums>div:first-child strong{font-size:36px}
+.a-h1 .asent .en,.a-h4 .asent .en{font-family:var(--serif)}
+
+/* A4 H2 — 칸 친 표 결 */
+.a-h2{gap:14px}
+.a-h2 .ah{display:flex;flex-direction:column;gap:8px}
+.a-h2 .ah .t{display:flex;align-items:baseline;justify-content:space-between}
+.a-h2 .ah h2{font-size:19px;font-weight:800}
+.a-h2 .ah .t span{font-size:12px;color:var(--amut)}
+.info4,.ntab{width:100%;border-collapse:collapse;table-layout:fixed}
+.info4 th,.info4 td,.ntab th,.ntab td{border:1px solid var(--aline);padding:5px 9px;font-size:12px;text-align:left}
+.info4 th,.ntab th{width:62px;background:#f3f5f8;font-weight:600;color:#3b4658}
+.info4 td{font-weight:600}
+.ntab th{width:auto;font-size:11px}
+.ntab td strong{display:block;font-size:22px;font-weight:750;line-height:1.25}
+.ntab td span{display:block;font-size:10px;color:var(--amut)}
+.ntab td:first-child strong{font-size:26px}
+.a-h2 section>h3{padding:3px 10px;background:#f3f5f8;border:1px solid var(--aline);border-bottom:0;margin:0;font-size:12px}
+.a-h2 .asent>div:first-child{border-top:0}.a-h2 .asent>div:last-child{border-bottom:0}
+.a-h2 section>.sbd{border:1px solid var(--aline);padding:6px 10px 8px}
+.a-h2 .anote{border:0;padding:0;border-radius:0}
+.a-h2 .anote>p{flex:1;border:1px solid var(--aline);padding:8px 10px}
+.a-h2 .anote>h3{margin:0}
+.adv{display:flex;gap:2px;margin-top:2px}
+.adv span{flex:1;min-width:0;text-align:center;font-size:7.5px;letter-spacing:-.3px;color:var(--amut)}
+.adv span.no{color:var(--aweak);font-weight:700}
+.a-h2 .aty>div{height:18px}
+.a-h2 .aty .b{height:5px}
+.a-h2 .anote{border-radius:0}
+
+/* A4 H3 — 큰 숫자 */
+.a-h3 .ah{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:end;padding-bottom:16px;border-bottom:2px solid var(--aink)}
+.a-h3 .ah .k{font-size:11.5px;font-weight:700;color:var(--amut);letter-spacing:.02em}
+.a-h3 .ah h2{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.25;margin-top:4px}
+.a-h3 .ah p.m{font-size:12.5px;color:var(--amut)}
+.a-h3 .hero{text-align:right}
+.a-h3 .hero span{display:block;font-size:12px;font-weight:700}
+.a-h3 .hero b{display:block;font-size:64px;font-weight:800;line-height:1;letter-spacing:-.03em;color:var(--accent-h)}
+.a-h3 .hero b small{font-size:28px}
+.a-h3 .hero em{display:block;font-style:normal;font-size:11px;color:var(--amut);margin-top:4px}
+.a-h3 .n3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.a-h3 .n3 p{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--amut)}
+.a-h3 .n3 p b{font-size:24px;font-weight:780;color:var(--aink)}
+.a-h3 .n3 .b{height:8px;border-radius:4px;background:var(--atrk);position:relative;margin-top:3px}
+.a-h3 .n3 .b i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--aink)}
+.a-h3 .n3 span{display:block;font-size:10px;color:var(--amut);margin-top:3px}
+.a-h3 .aty .b{height:10px}
+.a-h3 section>h3{font-size:14px}
+
+/* A4 H4 — 먹 한 색 */
+.a-h4{--abar:#4a4a4a;--aweak:#1f1f1f;--aok:#3a3a3a;--ano:#fff;--adot:#1f1f1f;--atrk:#eeeeee;--apass:#d9d9d9;--ahair:#e4e4e4;--aline:#bdbdbd;--aink:#1a1a1a;--amut:#666}
+.a-h4 .ah{border-top:4px double var(--aink);border-bottom:1px solid var(--aink);padding:14px 0 10px;text-align:center}
+.a-h4 .ah .k{font-size:11.5px;color:var(--amut);letter-spacing:.08em}
+.a-h4 .ah h2{font:600 24px/1.35 var(--serif);margin-top:2px}
+.a-h4 .ah .meta{display:flex;justify-content:center;gap:18px;margin-top:8px;font-size:12px}
+.a-h4 .ah .meta b{font-weight:700;margin-right:4px}
+.a-h4 .anums{border-top:0;border-bottom:1px solid var(--aline);padding:4px 0 12px;gap:0}
+.a-h4 .anums>div{text-align:center;border-left:1px solid var(--ahair)}
+.a-h4 .anums>div:first-child{border-left:0}
+.a-h4 .aty .w span{color:var(--aink);font-weight:800}
+.a-h4 .aty .w .b i{background:#fff;box-shadow:inset 0 0 0 1.2px var(--aink)}
+.a-h4 .aty .w b::after{content:" 낮음";font-size:9px;font-weight:700}
+.a-h4 .aty>div{grid-template-columns:104px 1fr 56px}
+.a-h4 .anote{border-radius:0;border-color:var(--aink)}
+.a-h4 .afoot{color:#777}
+
+/* A4 H5 — 장미 머리띠 */
+.a-h5{--abar:#fda4af;--aweak:#be123c;--aok:#fb7185;--ano:#fecdd3;--adot:#e11d48;--atrk:#f8eef1;--apass:#ffe4e6;--ahair:#f3e3e7;--aline:#f1c9d1}
+.a-h5 .ah{display:flex;align-items:flex-end;gap:16px;padding:16px 20px;background:var(--soft);border-radius:6px;box-shadow:inset 6px 0 0 var(--accent)}
+.a-h5 .ah .k{font-size:11.5px;font-weight:750;color:var(--accent-h)}
+.a-h5 .ah h2{font-size:28px;font-weight:800;line-height:1.25;margin-top:2px}
+.a-h5 .ah h2 small{font-size:14px;font-weight:500;color:#7a4a56;margin-left:8px}
+.a-h5 .ah p.m{margin-left:auto;text-align:right;font-size:12px;color:#7a4a56}
+.a-h5 .t4{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:10px}
+.a-h5 .t4>div{border:1px solid var(--aline);border-radius:6px;padding:8px 12px}
+.a-h5 .t4>div:first-child{background:var(--soft);border-color:var(--line)}
+.a-h5 .t4 p{font-size:11.5px;color:var(--amut)}
+.a-h5 .t4 strong{display:block;font-size:26px;font-weight:780;line-height:1.3}
+.a-h5 .t4>div:first-child strong{color:var(--accent-h);font-size:30px}
+.a-h5 .t4 span{display:block;font-size:10px;color:var(--amut)}
+.a-h5 section>h3{color:var(--accent-h)}
+.a-h5 .anote{border-color:var(--line);background:var(--wash)}
+</style>
+</head>
+<body>
+<div class="doc" id="doc">
+  <p class="eyebrow">D-07 HI-FI · 2026-12-11 · 오늘의 영어 · 영어듣기 · 듣기평가 연습(교사 쪽)</p>
+  <h1>듣기평가 연습 — 교사 화면 Hi-fi 다섯 안</h1>
+  <p class="lede">원장님이 고르신 <b>Wire A(기능별 탭) + D 의 A4 학생 리포트</b>를 부품 단위로 따르고, 여쭐 것의 답 아홉을 넣었습니다. 안끼리는 <b>시각 결</b>(표의 밀도 · 기호 칸 · 수치 강조 · 숙제 폼의 묶음 · A4 머리와 그래프)만 다릅니다.</p>
+  <p class="lede" style="font-size:14px;color:var(--muted)">장면은 안마다 같은 여섯 — 숙제 걸기 · 검사표(한 달) · 학생 리포트 화면 · 학생 리포트 A4 · 회차 고르기와 미리 듣기 · 대상 고르기 창. 화면은 1440 폭(옆 메뉴 240 · 작업 영역 안쪽 20 → 1160), A4 는 실제 크기(210 × 297mm = 794 × 1123px)입니다. 학생 이름 · 학원 이름 · 수치 · 영어 문장은 모두 지어낸 예시입니다.</p>
+  <nav class="jump" aria-label="바로 가기">
+    <a href="#notes"><b>노트</b>정한 것 · 남은 질문</a>
+    <a href="#opt-h1"><b>H1</b>작업실 그대로</a>
+    <a href="#opt-h2"><b>H2</b>촘촘한 관리표</a>
+    <a href="#opt-h3"><b>H3</b>큰 숫자</a>
+    <a href="#opt-h4"><b>H4</b>종이 같은 선</a>
+    <a href="#opt-h5"><b>H5</b>장미색 점</a>
+    <a href="#compare"><b>비교</b>무엇이 다른가</a>
+  </nav>
+
+  <section class="sheet" id="notes"></section>
+  <div id="opts"></div>
+  <section class="sheet" id="compare"></section>
+</div>
+
+<script>
+/* ───────── 아이콘 — 제품에 있는 것만(WorkspaceIcon.tsx 의 선 · 옆 메뉴 접기 단추의 선) ───────── */
+const IC = {
+  home:'<path d="m3 10 9-7 9 7v10H3Z"/><path d="M9 20v-7h6v7"/>',
+  bank:'<rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="16" rx="1"/><path d="m18 4 3 15M4 8h3m4 0h3"/>',
+  crop:'<path d="M7 3v14h14M3 7h14v14M11 3v4m10 4h-4"/><path d="m11 13 10-10"/>',
+  exam:'<path d="M6 3h8l4 4v14H6ZM14 3v5h4"/><path d="M9 17v-3m3 3v-6m3 6v-4"/>',
+  folder:'<path d="M3 7V4h7l3 3h8v13H3Zm0 3h18"/>',
+  spark:'<path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z"/>',
+  headphones:'<path d="M4 14v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="12" width="4" height="8" rx="2"/><rect x="17" y="12" width="4" height="8" rx="2"/>',
+  paper:'<path d="M5 3h10l4 4v14H5Z"/><path d="M14 3v5h5M9 12h6m-6 4h6"/>',
+  down:'<path d="m6 9 6 6 6-6"/>',
+  print:'<path d="M7 8V3h10v5M7 17H3V8h18v9h-4M7 14h10v7H7Z"/>',
+  close:'<path d="m6 6 12 12M6 18 18 6"/>',
+  chev:'<path d="m9 5 7 7-7 7"/>',
+  check:'<path d="m5 12 4 4L19 6"/>',
+  collapse:'<path d="m19 6-6 6 6 6m-7-12-6 6 6 6"/>',
+  search:'<circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/>',
+};
+const ic = (n, s = 18) => `<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+const MARK = '<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#fff" d="M6 10L23 14Q27 15 30 18V54L23 50L6 46Q4 45.5 4 43.5V12Q4 9.5 6 10Z"/><path fill="#fff" fill-rule="evenodd" d="M34 18Q37 15 41 14L58 10Q60 9.5 60 12V43.5Q60 45.5 58 46L41 50L34 54Z M44 22H50V28H56V34H50V40H44V34H38V28H44Z"/></svg>';
+
+/* ───────── 옆 메뉴(UnifiedWorkspace.tsx englishNav 차례 그대로 — 새 메뉴 없음) ───────── */
+const NAV = [
+  ['오늘의 작업', 'home', 'c'], ['시험지 만들기', 'bank', 'c'], ['문제 추출', 'crop', 'c'], ['기출분석', 'exam', 'c'], ['내 시험지', 'folder', 'c'],
+  ['AI 문제 제작', 'spark', 'o'], ['영어듣기', 'headphones', 'o'], ['자료은행', 'paper', 'o'],
+];
+function sidebar() {
+  const items = [];
+  NAV.forEach(([label, icon, g], i) => {
+    if (g === 'o' && NAV[i - 1][2] === 'c') items.push('<div class="grp"></div>');
+    items.push(`<span class="it${label === '영어듣기' ? ' on' : ''}">${ic(icon, 20)}${label}</span>`);
+  });
+  return `<aside class="sb"><div class="sh"><span class="brand">${MARK}오늘의 영어<span class="chev">${ic('down', 16)}</span></span><span class="tog">${ic('collapse', 19)}</span></div>
+  <nav class="nav">${items.join('')}</nav>
+  <div class="acct"><span class="av">원장</span><span><strong>예시 원장</strong><small>지어낸 영어학원</small></span></div></aside>`;
+}
+
+/* ───────── 결(안) ───────── */
+let V = 'h1';
+const SY = { h1: 'sy-glyph', h2: 'sy-glyph', h3: 'sy-tint', h4: 'sy-ink', h5: 'sy-dot' };
+function screen(id, o) {
+  return `<div class="frame v-${V} ${SY[V]}" id="${id}"><div class="scr" style="${o.h ? `height:${o.h}px` : 'min-height:900px'}">${sidebar()}<main class="mn"><div class="ct">${o.body}</div></main>${o.over || ''}</div><span class="tagex">예시 자료 · 지어낸 이름</span></div>`;
+}
+const header = () => `<header class="ph"><div><h1>영어듣기</h1><p>듣기 자료를 준비하고 수업·학습·짧은 연습평가에 사용합니다.</p></div><div class="act"><span class="btn">새 자료 만들기</span></div></header>`;
+const pills = () => `<nav class="pt">${['듣기 자료', '만들기', '과제와 결과', '듣기평가 연습'].map((t) => `<span class="tab${t === '듣기평가 연습' ? ' on' : ''}">${t}</span>`).join('')}</nav>`;
+const ut = (on) => `<div class="ut">${['숙제', '검사표', '회차'].map((t) => `<span class="${t === on ? 'on' : ''}">${t}</span>`).join('')}</div>`;
+const shell = (tab) => header() + pills() + ut(tab);
+const seg = (list, on, cls = '') => `<span class="seg ${cls}">${list.map((t) => `<span class="${t === on ? 'on' : ''}">${t}</span>`).join('')}</span>`;
+const days = (on = ['월', '화', '수', '목', '금']) => `<span class="days">${['월', '화', '수', '목', '금', '토', '일'].map((d) => `<span class="${on.includes(d) ? 'on' : ''}">${d}</span>`).join('')}</span>`;
+const stepper = (v) => `<span class="stepper"><span>−</span><b>${v}</b><span>+</span></span>`;
+const sw = (on, label, em = '') => `<span class="sw${on ? ' on' : ''}"><i></i>${label}${em ? ` <em>${em}</em>` : ''}</span>`;
+const pct = (v) => `<span class="pct"><span class="bar"><i style="width:${v}%"></i></span><b>${v}%</b></span>`;
+
+/* ───────── 예시 자료(지어낸 것) ───────── */
+const GRADES = ['중1', '중2', '중3', '고1', '고2', '고3'];
+const ROUNDS = [
+  { t: '2025 1회', when: '2025-04 시행' }, { t: '2025 2회', when: '2025-09 시행' },
+  { t: '2026 1회', when: '2026-04 시행' }, { t: '2026 2회', when: '2026-09 시행' },
+];
+const LEVELS = ['실제 기출', '변형 하', '변형 중', '변형 상'];
+function readiness(gi, ri, li) {
+  if (li === 0) return gi <= 3 || ri < 3 ? 'ok' : 'wait';
+  if (gi === 1) return li === 3 && ri === 3 ? 'wait' : 'ok';
+  if (gi === 0 || gi === 2) return ri < 2 ? 'ok' : (li === 1 ? 'wait' : 'make');
+  return ri === 0 && li < 3 ? 'wait' : 'make';
+}
+const RD = { ok: '준비됨', wait: '검수 대기', make: '만드는 중' };
+const TYPES = ['그림 정보', '목적 · 의도', '심정 · 태도', '장소 · 관계', '할 일 · 부탁', '숫자(시각 · 금액)', '언급하지 않은 것', '내용 일치', '주제 · 요지', '도표', '적절한 응답'];
+const CLASSES = [
+  { n: '중2 화목반', c: 12, hw: '듣기 숙제 진행 중' }, { n: '중1 월수금반', c: 10, hw: '듣기 숙제 진행 중' },
+  { n: '중3 화목반', c: 9, hw: '듣기 숙제 진행 중' }, { n: '고1 토요반', c: 8, hw: '듣기 숙제 12-14 시작' },
+];
+// 중2 화목반 — 이름 · 다 할 확률 · 일부 확률 · 한 번에 맞힐 확률
+const STU = [
+  ['윤채원', .99, .01, .82], ['강서윤', .93, .05, .78], ['신유나', .92, .05, .76], ['정하율', .9, .06, .74],
+  ['서예준', .88, .07, .71], ['김도현', .86, .08, .72], ['장민서', .84, .1, .69], ['박지후', .82, .1, .66],
+  ['최준호', .77, .12, .63], ['남궁하린', .76, .12, .67], ['이건우', .62, .2, .58], ['오태민', .52, .18, .55],
+];
+function hash(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rnd(key) { let x = hash(key) || 1; x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return ((x >>> 0) % 10000) / 10000; }
+// 2026-11-01 은 일요일 · 2026-12-01 은 화요일 · 오늘 2026-12-10(목)
+const dow = (m, d) => (m === 11 ? (d - 1) % 7 : (d + 1) % 7);
+const DOWS = ['일', '월', '화', '수', '목', '금', '토'];
+const isWd = (m, d) => { const w = dow(m, d); return w >= 1 && w <= 5; };
+// l = 늦게 함(기한 뒤 7일 안)
+const FORCE = {
+  '오태민': { '12-9': 'x', '12-8': 'x', '12-4': 'p', '11-24': 'x', '11-5': 'l', '12-10': 't' },
+  '이건우': { '12-9': 'x', '12-8': 'p', '12-3': 'x', '11-10': 'l', '11-25': 'l', '12-10': 't' },
+  '남궁하린': { '12-9': 'x', '11-26': 'l', '12-10': 't' },
+  '김도현': { '11-24': 'l', '11-13': 'p', '12-8': 'p', '12-10': 'o' },
+  '박지후': { '11-12': 'l', '12-10': 't' }, '최준호': { '11-19': 'l', '12-10': 't' }, '서예준': { '11-17': 'l', '12-10': 'o' },
+  '윤채원': { '12-10': 'o' }, '강서윤': { '12-10': 'o' }, '신유나': { '12-10': 'o' }, '정하율': { '12-10': 'o' }, '장민서': { '12-10': 'o' },
+};
+function st(s, m, d) {
+  const [name, pd, pp] = s;
+  if (m === 12 && d > 10) return 'f';
+  if (!isWd(m, d) || (m === 11 && d < 2)) return 'n';
+  const f = FORCE[name] && FORCE[name][`${m}-${d}`]; if (f) return f;
+  if (name === '윤채원' || name === '김도현') return 'o';
+  const r = rnd(`${name}|${m}|${d}`);
+  return r < pd ? 'o' : r < pd + pp ? 'p' : 'x';
+}
+function rec(s, m, d) {
+  const [name, , , p1] = s; const k = st(s, m, d);
+  const q = k === 'o' || k === 'l' ? 5 : k === 'p' ? 2 + Math.floor(rnd(`q${name}${m}${d}`) * 3) : 0;
+  let first = 0; for (let i = 0; i < q; i++) if (rnd(`f${name}${m}${d}${i}`) < p1) first++;
+  const dict = Math.min(100, name === '김도현' ? Math.round(62 + rnd(`d${name}${m}${d}`) * 36) : Math.round(58 + rnd(`d${name}${m}${d}`) * 40 + (p1 - .65) * 30));
+  return { k, q, first, dict, pass: (k === 'o' || k === 'l') && dict >= 70 };
+}
+function metrics(s, list) {
+  let hw = 0, done = 0, pass = 0, q = 0, first = 0;
+  list.forEach(([m, d]) => { const r = rec(s, m, d); if ('nft'.includes(r.k)) return; hw++; if (r.k === 'o' || r.k === 'l') done++; if (r.pass) pass++; q += r.q; first += r.first; });
+  return { hw, q, first, perf: Math.round(done / hw * 100), passR: Math.round(pass / hw * 100), fr: Math.round(first / q * 100) };
+}
+const NOV = Array.from({ length: 30 }, (_, i) => [11, i + 1]);
+const DEC = Array.from({ length: 31 }, (_, i) => [12, i + 1]);
+const PAST = [...NOV, ...DEC].filter(([m, d]) => isWd(m, d) && !(m === 11 && d < 2) && !(m === 12 && d >= 10));
+const KIM_DAYS = [...PAST, [12, 10]];
+const NOVHW = NOV.filter(([m, d]) => isWd(m, d) && d >= 2);
+const sym = { o: '○', p: '△', x: 'X', l: '늦', t: '·', f: '', n: '' };
+const cell = (k) => k === 'n' || k === 'f' ? '' : k === 't' ? '<span class="s t">·</span>' : `<button class="s ${k}" aria-label="${{ o: '다 함', p: '일부', x: '안 함', l: '늦게 함' }[k]}">${sym[k]}</button>`;
+const LATE = ['오태민', '이건우', '남궁하린'];
+const KIM = STU.find((s) => s[0] === '김도현');
+
+// 리포트 학생 김도현(11-02 ~ 12-10 · 숙제 29번 · 실제 기출 네 회차 → 변형 하)
+const RPT = {
+  nums: [['한 번에 맞힘', '72%', '푼 137문항 중 98문항'], ['수행률', '93%', '29번 중 27번 · 늦게 1 · △ 2'], ['받아쓰기 합격률', '76%', '첫 번에 22번 · 다시 해서 4번'], ['받아쓰기 평균', '79점', '합격선 70']],
+  rounds: [
+    ['2025 1회', '실제 기출', 20, 15, 9, 82], ['2025 2회', '실제 기출', 20, 14, 11, 78], ['2026 1회', '실제 기출', 20, 13, 12, 76],
+    ['2026 2회', '실제 기출', 20, 12, 15, 72], ['2025 1회', '변형 하', 20, 15, 8, 80], ['2025 2회', '변형 하', 20, 15, 7, 84],
+    ['2026 1회', '변형 하', 17, 14, 10, 79],
+  ],
+  types: [[13, 12], [14, 11], [13, 8], [14, 11], [14, 12], [14, 6], [13, 8], [14, 10], [7, 5], [6, 3], [15, 12]],
+  sents: [
+    ['Could you tell me how to get to the city library?', '장소 · 관계 · 2026 1회 실제 7번', 4],
+    ['The tickets are fifteen dollars each, but kids get two dollars off.', '숫자 · 2026 2회 실제 12번', 4],
+    ['I was going to join the club, but I changed my mind.', '심정 · 태도 · 2025 2회 실제 5번', 3],
+    ['Let\'s meet at a quarter to six in front of the bakery.', '숫자 · 2025 1회 변형 하 9번', 3],
+  ],
+  real: [['11-20', 75, '2026 1회 실제 기출'], ['12-04', 85, '2025 2회 변형 하']],
+};
+const NOTE = '숫자(시각 · 금액)를 묻는 문항에서 처음 고른 답이 자주 틀렸습니다. 다음 숙제에서는 숫자가 나오는 문장을 받아쓰기로 한 번 더 확인합니다.';
+const lvShort = (l) => l === '실제 기출' ? '실제' : l;
+</script>
+
+<script>
+/* ═════════ 1 · 숙제 걸기 ═════════ */
+const FIELD = {
+  target: () => `<div class="pick"><b>중2 화목반</b><em>12명 전원</em><span class="btn sm">대상 고르기</span></div>`,
+  grade: () => seg(GRADES, '중2', 'full'),
+  scope: () => seg(['회차 차례로', '유형만'], '회차 차례로', 'full'),
+  start: () => `<span class="sel">2025 1회<em>· 2025-04 시행</em></span>`,
+  level: () => seg(['실제 기출', '하', '중', '상'], '중', 'full'),
+  after: () => `<span class="sel">같은 학년 한 단계 올림<em>· 변형 상으로</em></span>`,
+  days: () => days(),
+  perDay: () => `<span class="row nowrap">${stepper('5문항')}<span class="hint">1 ~ 20</span></span>`,
+  period: () => `<span class="row nowrap"><span class="inp" style="width:184px">2026-12-14 (월)</span><span class="mut">~</span><span class="inp" style="width:184px">2027-01-08 (금)</span><span class="hint">4주 · 숙제 20번</span></span>`,
+  late: () => `<span class="fixed">기한 뒤 7일까지 받고, 검사표에 «늦»으로 따로 표시합니다</span>`,
+  dict: () => seg(['없음', '전부', '틀린 것만'], '틀린 것만', 'full'),
+  cut: () => `<span class="row nowrap">${stepper('70점')}<span class="hint">50 ~ 100</span></span>`,
+  dform: () => seg(['기본형 · 핵심어 빈칸', '심화형 · 문장 전체'], '기본형 · 핵심어 빈칸', 'full'),
+  retry: () => sw(true, '합격선 미달이면 다시', '합격할 때까지 받아쓰기를 다시 합니다'),
+};
+const SECT = [
+  { t: '대상', sum: '중2 화목반 12명', f: [['반 · 학생', 'target', 1]] },
+  { t: '무엇을', note: '학년의 네 회차 · 회차마다 20문항', sum: '중2 · 2025 1회부터 · 변형 중', f: [['학년', 'grade', 1], ['범위', 'scope'], ['시작 회차', 'start'], ['난이도', 'level'], ['네 회차를 다 돌면', 'after']] },
+  { t: '언제', sum: '월 ~ 금 · 하루 5문항 · 4주', f: [['숙제 요일', 'days'], ['하루 문항 수', 'perDay'], ['기간', 'period', 1], ['늦게 한 숙제', 'late', 1]] },
+  { t: '받아쓰기 · 합격', note: '«없음»이면 검사표에 합격률 칸이 빠지고 한 번에 맞힘만 보입니다', sum: '틀린 것만 · 기본형 · 70점', f: [['받아쓰기', 'dict'], ['합격선(받아쓰기 점수)', 'cut'], ['받아쓰기 꼴', 'dform', 1], ['', 'retry', 1]] },
+];
+const fieldHtml = ([label, key, span]) => `<div class="f${span || (V === 'h4' && key === 'days') ? ' span4' : ''}">${label ? `<label>${label}</label>` : ''}${FIELD[key]()}</div>`;
+function assignForm() {
+  if (V === 'h2') return `<div class="card form2">${SECT.map((s) => `<div class="fh">${s.t}${s.note ? `<small>${s.note}</small>` : ''}</div>${s.f.map(([l, k]) => `<div class="fr"><label>${l}</label><div>${FIELD[k]()}</div></div>`).join('')}`).join('')}</div>`;
+  if (V === 'h3') return `<div class="form3">${SECT.map((s, i) => `<div class="card"><header><span class="no">${i + 1}</span><h3>${s.t}</h3><span class="m">${s.sum}</span></header><div class="pad g2">${s.f.map(fieldHtml).join('')}</div>${s.note ? `<p class="fnote">${s.note}</p>` : ''}</div>`).join('')}</div>`;
+  if (V === 'h4') return `<div class="card form4">${SECT.map((s) => `<div class="fs"><div class="ft"><b>${s.t}</b>${s.note ? `<small>${s.note}</small>` : ''}</div><div class="g2">${s.f.map(fieldHtml).join('')}</div></div>`).join('')}</div>`;
+  if (V === 'h5') return `<div class="card form5">${SECT.map((s) => `<div class="fb"><b>${s.t}</b><span>${s.sum}</span></div><div class="pad g2">${s.f.map(fieldHtml).join('')}${s.note ? `<p class="hint span4" style="margin:0">${s.note}</p>` : ''}</div>`).join('')}</div>`;
+  return `<div class="card pad">${SECT.map((s, i) => `${i ? '<div class="sep"></div>' : ''}<p class="secH">${s.t}${s.note ? ` <small>${s.note}</small>` : ''}</p><div class="g2">${s.f.map(fieldHtml).join('')}</div>`).join('')}</div>`;
+}
+const PLAN = [['12-14', '월', '2025 1회 중', '1 ~ 5번'], ['12-15', '화', '2025 1회 중', '6 ~ 10번'], ['12-16', '수', '2025 1회 중', '11 ~ 15번'], ['12-17', '목', '2025 1회 중', '16 ~ 20번'], ['12-18', '금', '2025 2회 중', '1 ~ 5번']];
+function assignSide() {
+  const plan = `<div><div class="lbl" style="margin-bottom:6px">첫 주</div><table class="tb plan"><colgroup><col style="width:34%"><col><col style="width:30%"></colgroup><tbody>${PLAN.map((p) => `<tr><td class="num">${p[0]} <span class="mut">${p[1]}</span></td><td>${p[2]}</td><td class="num r">${p[3]}</td></tr>`).join('')}</tbody></table></div>`;
+  const flow = `<div class="note">숙제 20번 · 100문항 — 중2 네 회차 변형 중 80문항, 이어서 2025 1회 변형 상 20문항</div><div class="note">지금 숙제(11-02 ~ 12-11 · 실제 기출 → 변형 하)가 끝난 다음 월요일부터 이어집니다.</div>`;
+  const btns = `<div class="row end"><span class="btn">취소</span><span class="btn pri">숙제 걸기</span></div>`;
+  let top;
+  if (V === 'h2') top = `<dl class="kv"><dt>대상</dt><dd>중2 화목반 12명</dd><dt>회차</dt><dd>2025 1회부터 · 변형 중</dd><dt>다 돌면</dt><dd>변형 상으로</dd><dt>언제</dt><dd>월 ~ 금 · 하루 5문항</dd><dt>기간</dt><dd>12-14 ~ 01-08 · 20번</dd><dt>받아쓰기</dt><dd>틀린 것만 · 기본형 · 70점</dd></dl>`;
+  else if (V === 'h3') top = `<div class="bigs"><div><span>숙제</span><b>20<small>번</small></b></div><div><span>문항</span><b>100</b></div><div><span>기간</span><b>4<small>주</small></b></div></div><ul><li>중2 화목반 <b>12명</b> · 2025 1회부터 <b>변형 중</b></li><li>틀린 문항만 받아쓰기(기본형) · <b>70점</b> 미달이면 다시</li></ul>`;
+  else top = `<ul><li>중2 화목반 <b>12명</b></li><li>2025 1회부터 <b>변형 중</b> · 다 돌면 변형 상</li><li>월 ~ 금 · 하루 <b>5문항</b> · 12-14 ~ 01-08</li><li>틀린 문항만 받아쓰기(기본형) · <b>70점</b> 미달이면 다시</li></ul>`;
+  return `<div class="card side"><header><h3>이렇게 나갑니다</h3></header><div class="bd">${top}${plan}${flow}${btns}</div></div>`;
+}
+const assignBody = () => shell('숙제') + `<div class="crumb"><span class="back">${ic('chev', 14)}걸린 숙제 3개</span><b>새 숙제</b></div><div class="assign">${assignForm()}${assignSide()}</div>`;
+const S1 = () => screen(`${V}-1`, { body: assignBody() });
+
+/* ═════════ 2 · 검사표(달력 한 달) ═════════ */
+const MCOL = {
+  h1: [['한 번에 맞힘', 132], ['수행률', 70], ['합격률', 70]],
+  h2: [['한 번에', 64], ['맞힌 / 푼', 78], ['수행률', 62], ['합격률', 62]],
+  h3: [['한 번에 맞힘', 168], ['수행률', 70], ['합격률', 70]],
+  h4: [['한 번에 맞힘', 108], ['수행률', 70], ['합격률', 70]],
+  h5: [['한 번에 맞힘', 112], ['수행률', 70], ['합격률', 70]],
+};
+function mcells(mt) {
+  if (V === 'h2') return `<td class="m m1"><b>${mt.fr}%</b></td><td class="m">${mt.first}<span class="mut">/${mt.q}</span></td><td class="m">${mt.perf}%</td><td class="m">${mt.passR}%</td>`;
+  if (V === 'h3') return `<td class="m m1" style="padding-left:14px">${pct(mt.fr)}</td><td class="m">${mt.perf}%</td><td class="m">${mt.passR}%</td>`;
+  if (V === 'h5') return `<td class="m m1"><span class="mpill${mt.fr < 60 ? ' lo' : ''}">${mt.fr}%</span></td><td class="m">${mt.perf}%</td><td class="m">${mt.passR}%</td>`;
+  if (V === 'h4') return `<td class="m m1"><b>${mt.fr}%</b></td><td class="m">${mt.perf}%</td><td class="m">${mt.passR}%</td>`;
+  return `<td class="m m1"><b>${mt.fr}%</b><small>${mt.first}/${mt.q}</small></td><td class="m">${mt.perf}%</td><td class="m">${mt.passR}%</td>`;
+}
+function gridMonth() {
+  const showWe = V !== 'h2';
+  const cols = NOV.map(([m, d]) => ({ m, d, w: !isWd(m, d) })).filter((c) => showWe || !c.w);
+  const wk = (c) => (V === 'h2' || V === 'h4') && dow(c.m, c.d) === 1 ? ' wk' : '';
+  const mc = MCOL[V];
+  const cw = V === 'h2' ? 34 : 30, ww = V === 'h3' ? 12 : 14;
+  const colg = `<colgroup><col style="width:${V === 'h2' ? 112 : 118}px">${cols.map((c) => `<col style="width:${c.w ? ww : cw}px">`).join('')}${mc.map(([, w]) => `<col style="width:${w}px">`).join('')}</colgroup>`;
+  const head = `<tr><th class="nm">학생 · 12</th>${cols.map((c) => `<th class="${c.w ? 'we' : ''}${wk(c)}">${c.w ? '' : `<b>${c.d}</b>${DOWS[dow(c.m, c.d)]}`}</th>`).join('')}${mc.map(([t], i) => `<th class="m${i ? '' : ' m1'}">${t}</th>`).join('')}</tr>`;
+  const all = STU.map((s) => metrics(s, NOVHW));
+  const rows = STU.map((s, si) => `<tr class="${LATE.includes(s[0]) ? 'late' : ''}"><td class="nm"><button class="nmb">${s[0]}</button></td>${cols.map((c) => `<td class="${c.w ? 'we' : ''}${wk(c)}">${c.w ? '' : cell(st(s, c.m, c.d))}</td>`).join('')}${mcells(all[si])}</tr>`).join('');
+  const avg = (k) => Math.round(all.reduce((a, m) => a + m[k], 0) / all.length);
+  const sums = `<tr class="sum"><td class="nm">반 · 한 학생</td>${cols.map((c) => c.w ? '<td class="we"></td>' : `<td class="${wk(c).trim()}">${STU.filter((s) => 'ol'.includes(st(s, c.m, c.d))).length}</td>`).join('')}<td class="m m1">평균 ${avg('fr')}%</td>${V === 'h2' ? '<td class="m"></td>' : ''}<td class="m">${avg('perf')}%</td><td class="m">${avg('passR')}%</td></tr>`;
+  return `<table class="grid">${colg}<thead>${head}</thead><tbody>${rows}${sums}</tbody></table>`;
+}
+const symLegend = () => `<span><span class="s o">○</span>다 함</span><span><span class="s p">△</span>일부</span><span><span class="s l">늦</span>늦게 함(기한 뒤 7일 안)</span><span><span class="s x">X</span>안 함</span>`;
+function checkBody() {
+  const all = STU.map((s) => metrics(s, NOVHW)); const avg = (k) => Math.round(all.reduce((a, m) => a + m[k], 0) / all.length);
+  const tool = `<div class="row tool"><div class="pick" style="width:280px"><b>중2 화목반</b><em>12명</em><span class="btn sm">반 바꾸기</span></div>${seg(['10월', '11월', '12월'], '11월')}<span class="mut sm13">2025 1회부터 실제 기출 → 변형 하 · 월 ~ 금 5문항</span><span class="row" style="margin-left:auto"><span class="btn">${ic('print', 16)}인쇄하기</span></span></div>`;
+  const chips = LATE.map((n) => `<span class="chip">${n}</span>`).join('');
+  const banner = `<div class="banner"><b>지난 숙제(12-09 수)를 안 한 학생 3명</b>${chips}<span class="r">12-16 까지 늦게 낼 수 있음 · 오늘(12-10) 아직 5명</span></div>`;
+  const legend = `<div class="legend" style="margin-top:10px">${symLegend()}<span>칸을 누르면 그날 기록 · 이름을 누르면 학생 리포트</span><span style="margin-left:auto">한 번에 맞힘 = 처음 고른 답이 맞은 문항 ÷ 푼 문항 · 수행률 = 한 날(늦게 포함) ÷ 숙제 날 · 합격률 = 받아쓰기 첫 번에 합격한 날 ÷ 숙제 날</span></div>`;
+  const title = `<header><h3>11월</h3><span class="m">숙제 21번 · 11-02 ~ 11-30</span></header>`;
+  if (V === 'h3') {
+    const stats = `<div class="stats"><div class="stat"><span class="lbl">반 평균 한 번에 맞힘</span><b>${avg('fr')}<small>%</small></b><span class="bar" style="margin-top:8px;height:10px"><i style="width:${avg('fr')}%;background:var(--ink)"></i></span><em>10월 68% · 가장 낮은 유형 숫자(시각 · 금액)</em></div><div class="stat"><span class="lbl">반 평균 수행률</span><b>${avg('perf')}<small>%</small></b><em>숙제 21번 · 늦게 한 날 8</em></div><div class="stat"><span class="lbl">반 평균 합격률</span><b>${avg('passR')}<small>%</small></b><em>받아쓰기 틀린 것만 · 70점</em></div><div class="stat bad"><span class="lbl">지난 숙제(12-09) 안 한 학생 · 12-16 까지 받음</span><b>3<small>명</small></b><div class="row">${chips}</div></div></div>`;
+    return shell('검사표') + tool + stats + `<div class="card" style="overflow:hidden">${title}${gridMonth()}</div>` + legend;
+  }
+  if (V === 'h2') return shell('검사표') + tool + `<div class="card" style="overflow:hidden">${banner}${gridMonth()}</div>` + legend;
+  return shell('검사표') + tool + banner + `<div class="card" style="overflow:hidden">${gridMonth()}</div>` + legend;
+}
+const S2 = () => screen(`${V}-2`, { body: checkBody() });
+
+/* ═════════ 3 · 학생 리포트 화면(검사표 위 옆 창) ═════════ */
+function rTiles() {
+  const [a, ...r] = RPT.nums;
+  const t = (n, cls = '') => `<div class="tile ${cls}"><span class="lbl">${n[0]}</span><b>${n[1]}</b><span>${n[2]}</span></div>`;
+  if (V === 'h2') return `<div class="tiles tbl">${RPT.nums.map((n, i) => t(n)).join('')}</div>`;
+  if (V === 'h3') return `<div class="tiles" style="grid-template-columns:repeat(3,1fr)"><div class="tile hero"><span class="lbl" style="grid-column:1/-1">한 번에 맞힘 · 처음 고른 답이 맞은 문항</span><b>72%</b><span><span class="bar"><i style="width:72%"></i></span><span style="margin-top:6px">푼 137문항 중 98문항 · 반 평균 71%</span></span></div>${r.map((n) => t(n)).join('')}</div>`;
+  if (V === 'h4') return `<div class="tiles line">${RPT.nums.map((n) => t(n)).join('')}</div>`;
+  return `<div class="tiles">${t(a, 'pri')}${r.map((n) => t(n)).join('')}</div>`;
+}
+const rRounds = () => `<table class="tb"><colgroup><col style="width:34%"><col><col><col><col></colgroup><thead><tr><th>회차</th><th class="r">푼 문항</th><th class="r">한 번에</th><th class="r">다시 들음</th><th class="r">받아쓰기</th></tr></thead><tbody>${RPT.rounds.map((r, i) => `<tr><td><b>${r[0]}</b> <span class="mut sm12">${lvShort(r[1])}</span>${i === RPT.rounds.length - 1 ? ' <span class="pill acc">진행 중</span>' : ''}</td><td class="r num">${r[2]}</td><td class="r num"><b>${r[3]}</b></td><td class="r num">${r[4]}</td><td class="r num">${r[5]}점</td></tr>`).join('')}</tbody></table>`;
+const rTypes = () => `<div class="types">${TYPES.map((t, i) => { const [n, f] = RPT.types[i]; const p = Math.round(f / n * 100); return `<div class="ty${p < 62 ? ' weak' : ''}"><span>${t}</span><span class="bar"><i style="width:${p}%"></i></span><b>${V === 'h2' ? `${p}%` : `${f}/${n}`}</b></div>`; }).join('')}</div>`;
+function rDict() {
+  const H = 60;
+  const items = KIM_DAYS.map(([m, d]) => { const r = rec(KIM, m, d); if (V === 'h4') return `<i class="${r.dict >= 70 ? 'ok' : 'no'}"><b style="bottom:${Math.max(0, r.dict - 50) * H / 50}px"></b></i>`; return `<i class="${r.dict >= 70 ? 'ok' : 'no'}" style="height:${r.dict * H / 100}px"></i>`; }).join('');
+  return `<div class="dict${V === 'h4' ? ' dots' : ''}"><span class="cut" style="bottom:${H * (V === 'h4' ? .4 : .7)}px"></span>${items}</div><div class="dx"><span>11-02</span><span>12-10</span></div>`;
+}
+const rBand = () => `<div class="band"><div class="trk"></div><span class="cut"></span>${RPT.real.map((r, i) => `<span class="dot${i === RPT.real.length - 1 ? ' last' : ''}" style="left:${r[1]}%"></span>`).join('')}</div><div class="bandl">${RPT.real.map((r, i) => `<span>${i === RPT.real.length - 1 ? '●' : '○'} ${r[0]} <b>${r[1]}점</b> · ${r[2]}</span>`).join('')}</div>`;
+const rSents = () => `<div class="sent">${RPT.sents.slice(0, 3).map((s) => `<div><span class="btn sm">재생</span><p>${s[0]}<small>${s[1]}</small></p><em>${s[2]}번 다시</em></div>`).join('')}</div>`;
+function reportOver() {
+  return `<div class="veil lite"></div><div class="drawer" style="width:620px">
+    <header><h2>김도현<span>중2 화목반</span></h2><span class="r"><span class="sel sm" style="width:150px">11-02 ~ 12-10</span><span class="btn sm">${ic('print', 15)}A4 인쇄</span><span class="btn sm ico" aria-label="닫기">${ic('close', 16)}</span></span></header>
+    <div class="body">
+      ${rTiles()}
+      <div><p class="secH">회차별 <small>실제 기출 네 회차 → 변형 하</small></p>${rRounds()}</div>
+      <div><p class="secH">유형별 한 번에 맞힘 <small>${V === 'h4' ? '빈 막대는 62% 아래' : '붉은 것은 62% 아래'}</small></p>${rTypes()}</div>
+      <div class="two-c"><div><p class="secH">받아쓰기 점수 <small>숙제 날마다 · 점선 70${V === 'h4' ? ' · 세로 50 ~ 100' : ''}</small></p>${rDict()}</div><div><p class="secH">실전 모드 <small>20문항 한 번에</small></p>${rBand()}</div></div>
+      <div><p class="secH">가장 많이 다시 들은 문장</p>${rSents()}</div>
+      <div class="f"><label>A4 에 넣을 한마디</label><div class="ta">${NOTE}</div></div>
+    </div></div>`;
+}
+const S3 = () => screen(`${V}-3`, { h: V === 'h3' ? 1530 : V === 'h2' ? 1380 : 1440, body: checkBody(), over: reportOver() });
+
+/* ═════════ 4 · 학생 리포트 A4(D 의 A4 꼴 · 실제 크기) ═════════ */
+function a4Head() {
+  const [a, ...r] = RPT.nums;
+  if (V === 'h2') return `<header class="ah"><div class="t"><h2>영어 듣기 숙제 리포트</h2><span>지어낸 영어학원</span></div><table class="info4"><tr><th>학생</th><td>김도현</td><th>반</th><td>중2 화목반</td></tr><tr><th>기간</th><td>2026-11-02 ~ 12-10</td><th>숙제</th><td>29번 · 월 ~ 금 하루 5문항</td></tr></table></header>
+    <table class="ntab"><tr>${RPT.nums.map((n) => `<th>${n[0]}</th>`).join('')}</tr><tr>${RPT.nums.map((n) => `<td><strong>${n[1]}</strong><span>${n[2]}</span></td>`).join('')}</tr></table>`;
+  if (V === 'h3') return `<header class="ah"><div><p class="k">영어 듣기 숙제 리포트 · 지어낸 영어학원</p><h2>김도현</h2><p class="m">중2 화목반 · 2026-11-02 ~ 12-10 · 숙제 29번</p></div><div class="hero"><span>한 번에 맞힘</span><b>72<small>%</small></b><em>푼 137문항 중 98문항</em></div></header>
+    <div class="n3">${r.map((n) => { const v = parseInt(n[1], 10); return `<div><p>${n[0]}<b>${n[1]}</b></p><div class="b"><i style="width:${v}%"></i></div><span>${n[2]}</span></div>`; }).join('')}</div>`;
+  if (V === 'h4') return `<header class="ah"><p class="k">지어낸 영어학원</p><h2>영어 듣기 숙제 리포트</h2><div class="meta"><span><b>학생</b>김도현</span><span><b>반</b>중2 화목반</span><span><b>기간</b>2026-11-02 ~ 12-10</span><span><b>숙제</b>29번</span></div></header>
+    <div class="anums">${RPT.nums.map((n) => `<div><p>${n[0]}</p><strong>${n[1]}</strong><span>${n[2]}</span></div>`).join('')}</div>`;
+  if (V === 'h5') return `<header class="ah"><div><p class="k">영어 듣기 숙제 리포트</p><h2>김도현<small>중2 화목반</small></h2></div><p class="m">2026-11-02 ~ 12-10 · 숙제 29번<br>지어낸 영어학원</p></header>
+    <div class="t4">${RPT.nums.map((n) => `<div><p>${n[0]}</p><strong>${n[1]}</strong><span>${n[2]}</span></div>`).join('')}</div>`;
+  return `<header class="ah"><p class="brand4">지어낸 영어학원<span>영어 듣기 숙제 리포트</span></p><div class="ttl"><h2>김도현<small>중2 화목반</small></h2><p>2026-11-02 ~ 12-10<br>숙제 29번 · 월 ~ 금 하루 5문항</p></div></header>
+    <div class="anums">${RPT.nums.map((n) => `<div><p>${n[0]}</p><strong>${n[1]}</strong><span>${n[2]}</span></div>`).join('')}</div>`;
+}
+function a4Cal() {
+  const c = ([m, d]) => { const k = rec(KIM, m, d).k; return `<td><span class="s ${k}">${sym[k]}</span><i>${d}</i></td>`; };
+  const nov = KIM_DAYS.filter(([m]) => m === 11), dec = KIM_DAYS.filter(([m]) => m === 12);
+  return `<section><h3>숙제한 날 <small>○ 다 함 · △ 일부 · 늦 기한 뒤 7일 안에 함 · X 안 함</small></h3><div class="sbd"><table class="cal"><tr><th>11월</th>${nov.map(c).join('')}<th style="padding-left:6px">12월</th>${dec.map(c).join('')}</tr></table></div></section>`;
+}
+const a4Rounds = () => `<section><h3>회차별 <small>실제 기출 → 변형 하</small></h3><div class="sbd"><table class="art"><thead><tr><th>회차</th><th>푼 문항</th><th>한 번에</th><th>다시 들음</th><th>받아쓰기</th></tr></thead><tbody>${RPT.rounds.map((r, i) => `<tr><td>${r[0]} <span>${lvShort(r[1])}</span>${i === RPT.rounds.length - 1 ? '<em>진행 중</em>' : ''}</td><td>${r[2]}</td><td><b>${r[3]}</b></td><td>${r[4]}</td><td>${r[5]}</td></tr>`).join('')}</tbody></table></div></section>`;
+const a4Types = () => `<section><h3>유형별 한 번에 맞힘 <small>${V === 'h4' ? '빈 막대 = 낮음' : '붉은 것 = 낮음'}(62% 아래)</small></h3><div class="sbd aty">${TYPES.map((t, i) => { const [n, f] = RPT.types[i]; const p = Math.round(f / n * 100); return `<div class="${p < 62 ? 'w' : ''}"><span>${t}</span><span class="b"><i style="width:${p}%"></i></span><b>${V === 'h2' ? `${p}%` : `${f}/${n}`}</b></div>`; }).join('')}</div></section>`;
+function a4Dict() {
+  const H = V === 'h2' ? 48 : 62;
+  const items = KIM_DAYS.map(([m, d]) => { const r = rec(KIM, m, d); const ok = r.dict >= 70 ? '' : 'no'; if (V === 'h4') return `<i class="${ok}"><b style="bottom:${Math.max(0, r.dict - 50) * H / 50}px"></b></i>`; return `<i class="${ok}" style="height:${r.dict * H / 100}px"></i>`; }).join('');
+  const vals = V === 'h2' ? `<div class="adv">${KIM_DAYS.map(([m, d]) => { const r = rec(KIM, m, d); return `<span class="${r.dict >= 70 ? '' : 'no'}">${r.dict}</span>`; }).join('')}</div>` : '';
+  const cut = V === 'h4' ? (70 - 50) / 50 : .7;
+  return `<section><h3>받아쓰기 점수 <small>숙제 날마다 · 점선 = 합격선 70${V === 'h4' ? ' · 세로 50 ~ 100' : ''}</small></h3><div class="sbd"><div class="adict${V === 'h4' ? ' dots' : ''}" style="height:${H}px"><span class="cut" style="bottom:${H * cut}px"></span>${items}</div>${vals}<div class="adx"><span>11-02</span><span>12-10</span></div></div></section>`;
+}
+const a4Band = () => `<section><h3>실전 모드 <small>20문항을 한 번에 · 100점</small></h3><div class="sbd"><div class="aband"><div class="trk"></div><span class="cut"></span>${RPT.real.map((r, i) => `<span class="dot${i === RPT.real.length - 1 ? ' last' : ''}" style="left:${r[1]}%"></span>`).join('')}</div><div class="abl"><span style="left:0">0</span><span style="left:70%">합격선 70</span><span style="left:100%">100</span></div><p class="abt">${RPT.real.map((r, i) => `<span>${i === RPT.real.length - 1 ? '●' : '○'} ${r[0]} <b>${r[1]}점</b> · ${r[2]}</span>`).join('')}</p></div></section>`;
+const a4Sents = () => `<section><h3>가장 많이 다시 들은 문장</h3><div class="sbd asent">${RPT.sents.map((s) => `<div><span class="en">${s[0]}</span><span class="ty">${s[1]}</span><b>${s[2]}번</b></div>`).join('')}</div></section>`;
+function A4() {
+  return `<div class="a4 a-${V} ${SY[V]}" id="${V}-4">${a4Head()}${a4Cal()}<div class="two">${a4Rounds()}${a4Types()}</div><div class="two">${a4Dict()}${a4Band()}</div>${a4Sents()}<section class="anote"><h3>선생님 한마디</h3><p>${NOTE}</p></section><footer class="afoot"><span>한 번에 맞힘 = 처음 고른 답이 맞은 문항 ÷ 푼 문항 · 수행률은 늦게 한 날을 넣어 셈 · 받아쓰기 합격선 70</span><span>2026-12-10 · 1 / 1</span></footer></div>`;
+}
+
+/* ═════════ 5 · 회차 고르기와 미리 듣기 ═════════ */
+function stBadge(s) {
+  if (V === 'h3' || V === 'h5') return `<span class="pill ${s === 'ok' ? 'ok' : s === 'wait' ? 'wait' : ''}">${RD[s]}</span>`;
+  return `<span class="lvl"><span class="dotst ${s}"></span>${RD[s]}</span>`;
+}
+function uses(gi, ri) { return gi === 1 && ri < 2 ? '중2 화목반' : gi === 0 && ri === 0 ? '중1 월수금반' : gi === 2 && ri === 1 ? '중3 화목반' : '—'; }
+function roundsBody() {
+  let rows = '';
+  GRADES.forEach((g, gi) => {
+    rows += `<tr class="gr"><td colspan="6">${g}<span>네 회차 · 16세트</span></td></tr>`;
+    ROUNDS.forEach((r, ri) => {
+      rows += `<tr><td><b>${r.t}</b> <span class="mut sm12">${r.when}</span></td>${LEVELS.map((l, li) => { const s = readiness(gi, ri, li); const on = gi === 1 && ri === 0 && li === 2; return `<td class="lv${on ? ' cur' : ''}"><span class="lvc"><span class="btn xs${s === 'make' ? ' dis' : ''}${on ? ' on' : ''}">${on ? '일시정지' : '재생'}</span>${stBadge(s)}</span></td>`; }).join('')}<td class="sm12 mut">${uses(gi, ri)}</td></tr>`;
+    });
+  });
+  const tool = `<div class="row tool">${seg(['전체', ...GRADES], '전체')}<span class="mut sm13">24회차 · 96세트(실제 24 · 변형 72)</span><span class="legend" style="margin-left:auto">${['ok', 'wait', 'make'].map((s) => `<span>${stBadge(s)}</span>`).join('')}</span></div>`;
+  return shell('회차') + tool + `<div class="card" style="overflow:hidden"><table class="tb rt"><colgroup><col style="width:196px"><col><col><col><col><col style="width:124px"></colgroup><thead><tr><th>회차</th>${LEVELS.map((l) => `<th>${l}</th>`).join('')}<th>쓰는 숙제</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function playerOver() {
+  return `<div style="position:absolute;left:260px;right:20px;bottom:46px;z-index:30"><div class="player"><span class="pb">일시정지</span><div style="min-width:230px"><b>중2 · 2025 1회 · 변형 중</b><div class="sm12 mut">3번 · 숫자(시각 · 금액) · 문장 7개</div></div><span class="sel sm" style="width:120px">3 / 20번</span><input class="tr" type="range" value="34" aria-label="재생 위치"><span class="tm">0:14 / 0:41</span><span class="btn sm">대본 보기</span><span class="btn sm pri">숙제에 쓰기</span></div></div>`;
+}
+const S5 = () => screen(`${V}-5`, { h: 1000, body: roundsBody(), over: playerOver() });
+
+/* ═════════ 6 · 대상 고르기 창(PickerDialog 880) ═════════ */
+function pickerOver() {
+  const list = STU.map((s, i) => { const mt = metrics(s, NOVHW); return `<label><span class="cbx">${ic('check', 14)}</span><b style="font-weight:600">${s[0]}</b><span class="mut sm12" style="margin-left:auto">${V === 'h3' ? `11월 한 번에 ${mt.fr}%` : ''}${i === 4 && V !== 'h3' ? '다른 듣기 숙제 1개 진행 중' : ''}${i === 4 && V === 'h3' ? ' · 다른 숙제 1개' : ''}</span></label>`; }).join('');
+  return `<div class="veil"></div><div class="dlg" style="left:400px;top:48px;width:880px">
+    <header><h2>대상 고르기</h2><span class="r"><span class="btn">취소</span><span class="btn pri">적용</span></span></header>
+    <div style="flex:1;min-height:0;display:grid;grid-template-columns:280px 1fr">
+      <div style="border-right:1px solid var(--track);padding:16px">
+        <div class="inp sm" style="margin-bottom:12px"><em>반 이름 찾기</em>${ic('search', 16)}</div>
+        <div class="lbl" style="margin:0 0 6px">반 · 4</div>
+        ${CLASSES.map((c, i) => `<div class="pk-cls${i === 0 ? ' on' : ''}" style="display:flex;align-items:center;min-height:52px;padding:0 12px;border-radius:8px;${i === 0 && V !== 'h5' ? 'background:var(--soft);color:var(--accent-h);border:1px solid var(--accent)' : 'border:1px solid transparent'}"><span><b style="display:block;font-weight:650">${c.n}</b><span class="sm12 ${i === 0 ? '' : 'mut'}">${c.c}명 · ${c.hw}</span></span></div>`).join('')}
+      </div>
+      <div style="padding:16px 20px;display:flex;flex-direction:column;gap:10px;min-height:0">
+        <div class="row" style="justify-content:space-between"><b>중2 화목반 · 12명</b>${sw(true, '반 전원', '새로 들어오는 학생도 받음')}</div>
+        <div class="pk-list" style="border:1px solid var(--track);border-radius:${V === 'h4' ? 4 : 10}px;overflow:hidden">${list}</div>
+      </div>
+    </div>
+    <footer>고른 대상 · 중2 화목반 12명 전원</footer></div>`;
+}
+const S6 = () => screen(`${V}-6`, { h: 900, body: assignBody(), over: pickerOver() });
+</script>
+
+<script>
+/* ═════════ 안 · 노트 · 비교 ═════════ */
+const HI = [
+  { k: 'h1', K: 'H1', name: '작업실 그대로', one: '지금 오늘 영어 화면과 같은 카드 · 글자 기호 ○ △ X. A4 는 성적표 v2 와 같은 결(위 2px 줄 · 명조 이름 · 숫자 줄).', how: '검사표 줄 40 · 대표 숫자 «한 번에 맞힘»을 첫 수치 칸에 굵게(옆에 맞힌/푼 수) · 숙제 폼은 카드 하나에 네 묶음 · 리포트 옆 창의 대표 칸은 장미 테 · 회차 칸은 «재생» 단추 + 상태 점.' },
+  { k: 'h2', K: 'H2', name: '촘촘한 관리표', one: '한 화면에 더 많이 — 주말 칸을 빼고 줄을 낮춰 한 반 한 달이 스크롤 없이 들어온다. A4 는 칸을 친 표 결.', how: '검사표 줄 32 · 주마다 세로 금 · 수치 칸 넷(한 번에 % · 맞힌/푼 · 수행률 · 합격률) · 숙제 폼은 왼쪽 이름 + 오른쪽 조작의 설정 목록 · 리포트 숫자는 한 줄 표 · A4 받아쓰기 막대 위에 날마다 점수.' },
+  { k: 'h3', K: 'H3', name: '큰 숫자', one: '대표 숫자 «한 번에 맞힘»을 가장 크게 — 검사표 위 반 요약 칸, 리포트 첫 칸의 큰 수, A4 머리 오른쪽의 큰 수. 기호 칸은 색으로 칠한다.', how: '검사표 줄 44 · 칠한 칸 ○ △ X · 한 번에 맞힘에 막대 · 숙제 폼은 묶음마다 번호 카드(머리에 고른 것 요약) · 굵은 먹 막대 그래프.' },
+  { k: 'h4', K: 'H4', name: '종이 같은 선', one: '선 위주 · 먹색 기호 — 화면도 지면도 인쇄물처럼. A4 는 흑백 프린터에서도 그대로 읽힌다(색으로만 가르는 것이 없다).', how: '표 머리 아래 굵은 먹선 · 주마다 가는 세로 금 · 기호는 먹색(안 함만 빨강) · 숙제 폼은 왼쪽 묶음 제목 + 오른쪽 칸 · A4 는 겹줄 머리 · 받아쓰기는 점 그래프(속 빈 점 = 미달) · 낮은 유형은 빈 막대.' },
+  { k: 'h5', K: 'H5', name: '장미색 점', one: '오늘 영어 장미색을 띠로 — 숙제 폼 묶음 머리 · 대표 숫자 · A4 머리에 장미 띠. 기호는 색 점.', how: '기호는 점(다 함 초록 · 일부 반쪽 · 안 함 빨강 원 · 늦 노랑 원) · 한 번에 맞힘은 장미 알약 · 숙제 폼 묶음 머리에 장미 띠 + 고른 것 요약 · A4 는 장미 머리띠 · 장미 막대(낮음은 짙은 장미).' },
+];
+const CAPS = ['숙제 걸기 — 새 숙제', '검사표 — 달력 한 달(11월을 고른 모습 · 처음 열면 이번 달)', '학생 리포트 화면 — 검사표 위 옆 창(옆 창은 스크롤 · 여기서는 다 펼쳐 보임)', '학생 리포트 A4 — 인쇄 지면', '회차 고르기와 미리 듣기 — 96세트 한 표 + 아래 재생 줄', '대상 고르기 창 — PickerDialog 880'];
+const SMALL = ['', '', '', '210 × 297mm · 실제 크기(96dpi 794 × 1123) · 글자 크기는 지면 그대로', '', ''];
+
+function notes() {
+  return `<h2>정한 것 · 읽는 법 · 남은 질문</h2>
+  <p>원장님(2026-12-11 «추천으로») — 교사 Wire <b>A안 + D안의 A4 학생 리포트</b>. 여쭐 것의 답을 화면에 이렇게 넣었습니다.</p>
+  <div class="cols3" style="margin-top:12px">
+    <div><h3>원장님 답 → 화면</h3><ol>
+      <li><b>자리</b> — «영어듣기» 안의 영역 «듣기평가 연습» · 밑줄 탭 숙제 · 검사표 · 회차. 옆 메뉴는 그대로(새 메뉴 · DB 변경 없음)</li>
+      <li><b>«과제와 결과»와 따로</b> — 영역 단추 넷째 칸</li>
+      <li><b>네 회차를 다 돌면</b> — 기본 «같은 학년 한 단계 올림»(실제 → 하 → 중 → 상) · 숙제 폼에서 바꿈</li>
+      <li><b>합격</b> — 받아쓰기 점수 ≥ 합격선(기본 70). 받아쓰기 «없음»이면 합격률 칸을 빼고 한 번에 맞힘만(폼에 적어 둠)</li>
+      <li><b>대표 숫자 «한 번에 맞힘»</b> — 검사표 첫 수치 칸 · 리포트 첫 칸 · A4 첫 숫자</li>
+      <li><b>A4 한 장 따로</b> — 리포트 옆 창의 «A4 인쇄» → D 의 A4 꼴(성취 리포트 합치기는 나중)</li>
+      <li><b>검사표 첫 기간</b> — 달력 한 달(10월 · 11월 · 12월)</li>
+      <li><b>받아쓰기 꼴</b> — 숙제 폼에서 선생님이 «기본형 · 핵심어 빈칸 / 심화형 · 문장 전체»를 고른다</li>
+      <li><b>늦게 한 숙제</b> — 기한 뒤 7일까지 받고 «늦»으로 따로 표시. 실전 점수에는 학년 이름을 붙이지 않는다</li></ol>
+    </div>
+    <div><h3>안 다섯 — 결만 다르다</h3><ul>${HI.map((o) => `<li><b>${o.K} ${o.name}</b> — ${o.one}</li>`).join('')}</ul>
+      <h3>기호와 수치</h3>
+      <div class="legend sy-glyph" style="margin:4px 0 8px">${symLegend()}<span><span class="s t">·</span>오늘 아직</span></div>
+      <ul><li><b>한 번에 맞힘</b>(대표) = 처음 고른 답이 맞은 문항 ÷ 푼 문항</li><li><b>수행률</b> = 한 날(늦게 한 날 포함) ÷ 숙제 날 — 오늘은 빼고 셈</li><li><b>합격률</b> = 받아쓰기 첫 번에 합격한 날 ÷ 숙제 날</li><li>맞힐 때까지 다시 푸는 흐름이라 «맞힌 수»는 쓰지 않았다</li></ul>
+    </div>
+    <div><h3>모든 안이 지킨 것</h3><ul>
+      <li>오늘 영어 실제 색 · 부품 — 장미 #f43f5e · 옆 메뉴 #38242c · 바탕 #f8f5f6 · 조작 44 · 모서리 8 · 글자 14 · 머리 24 · 1440 폭에서 화면 1160</li>
+      <li>화면 글꼴 하나(Pretendard). 명조는 A4 지면에만(H1 이름 · H4 제목 · 영어 문장)</li>
+      <li>손가락 커서 · 바탕 바뀜은 누르는 것에만 — 기호 칸 · 학생 이름 · 단추. 표 줄 · 카드에는 없다</li>
+      <li>끌기 손잡이 없음 · 번호 단추 벽 없음(20문항은 고르기 칸 하나) · 긴 목록은 고르기 창</li>
+      <li>재생은 제품처럼 글 단추 «재생 · 일시정지» + 재생 위치 막대. 아이콘은 제품 WorkspaceIcon 것만</li></ul>
+      <h3>그림 자리</h3><ul><li><b>없음</b> — 여섯 장면 어디에도 삽화 · 지도 · 문항 그림 자리가 없다. 막대 · 점 · 띠는 기록 수치를 보이는 부품이다</li></ul>
+      <h3>인쇄 — 실물 출력 검수가 남는다</h3><ul>
+      <li>A4 는 210 × 297mm 를 96dpi(794 × 1123px)로 그렸다 — 글자 크기가 지면 크기(본문 10pt · 작은 글 7 ~ 8pt)</li>
+      <li>구현 뒤 <b>실물 프린터 출력 검수</b>까지가 완료(규칙 6) — <code>/dev/print-check</code> 에 항목을 더한다. 흑백 출력도 같이 본다</li></ul>
+      <h3>예시 자료</h3><ul>
+      <li>학생 · 반 · 학원 이름, 날짜별 기록, 영어 문장은 <b>모두 지어낸 것</b>(서일 학생 정보 없음)</li>
+      <li>오늘 2026-12-10(목). 중2 화목반 지금 숙제 11-02 ~ 12-11(실제 기출 → 변형 하) · 새 숙제 예시는 12-14 부터 변형 중</li></ul>
+    </div>
+  </div>
+  <h3 style="margin-top:22px">남은 세부 질문</h3>
+  <ol style="columns:2;column-gap:36px;display:block">
+    <li><b>안 고르기</b> — H1 ~ H5 가운데 하나. 장면마다 섞어도 됩니다(예: 화면은 H1, A4 는 H4).</li>
+    <li><b>A4 색</b> — 학원 프린터가 흑백이면 H4(먹 한 색)가 안전합니다. 컬러로 뽑으시는지.</li>
+    <li><b>늦게 한 날을 수행률에 넣을지</b> — 시안은 넣고 «늦»으로만 따로 보였습니다.</li>
+    <li><b>«7일»을 숙제마다 바꿀지</b> — 시안은 고정 문구입니다.</li>
+    <li><b>공휴일</b>(12-25 · 01-01) — 숙제를 건너뛰고 뒤로 미룰지, 그대로 걸지.</li>
+    <li><b>선생님 한마디</b> — 화면에서 쳐 넣어 A4 에 찍을지(시안), 빈 칸으로 뽑아 손으로 쓸지.</li>
+    <li><b>A4 기간</b> — 기본을 «숙제 시작부터» / «지난달» / «이번 달» 가운데 무엇으로.</li>
+    <li><b>반 전체 A4</b> — 반 12명을 한 번에 뽑는 단추가 필요한지.</li>
+    <li><b>검사표 칸을 누르면</b> — 그날 기록(문항별 처음 답 · 받아쓰기 글)을 작은 창으로 보일지.</li>
+    <li><b>«숙제에 쓰기»</b>(회차 표) — 새 숙제 폼에 시작 회차 · 난이도를 채워 여는 것으로 되는지.</li>
+  </ol>`;
+}
+function compareSheet() {
+  const rows = [
+    ['한 줄 결', ...HI.map((o) => o.one.split(' — ')[0].split('. ')[0])],
+    ['검사표 줄 · 주말', '40 · 주말 좁은 칸', '32 · 주말 칸 없음 · 주마다 세로 금', '44 · 주말 좁은 칸', '40 · 주말 흰 칸 · 주마다 가는 금', '40 · 주말 좁은 칸'],
+    ['기호 칸', '글자 ○ △ X · X 는 붉은 바탕', '작은 글자(같은 색)', '칸을 칠함(초록 · 노랑 · 붉음)', '먹색 글자 · X 만 빨강', '색 점 · 일부는 반쪽 점'],
+    ['늦게 한 날', '«늦» 노란 바탕', '«늦» 작게', '«늦» 노란 칸 + 테', '«늦» 먹 테', '«늦» 노랑 원'],
+    ['대표 숫자(한 번에 맞힘)', '첫 칸 굵게 + 맞힌/푼', '% 와 맞힌/푼 두 칸', '반 요약 칸 + 줄마다 막대', '굵게만', '장미 알약'],
+    ['숙제 폼 묶음', '카드 하나 · 묶음 사이 금', '설정 목록(왼쪽 이름 · 오른쪽 조작)', '묶음마다 번호 카드 + 머리 요약', '왼쪽 묶음 제목 · 가는 선', '장미 띠 머리 + 고른 것 요약'],
+    ['리포트 화면 숫자', '네 칸 · 대표 칸 장미 테', '한 줄 표', '큰 수 한 칸(막대) + 작은 셋', '숫자 줄(위 먹선)', '대표 칸 장미 바탕'],
+    ['A4 머리', '성적표 v2 — 위 2px 줄 · 명조 이름', '칸 친 정보 표', '이름 + 오른쪽 큰 수 72%', '겹줄 · 가운데 명조 제목', '장미 머리띠'],
+    ['A4 그래프', '회청 막대 · 받아쓰기 초록/분홍', '칸 친 상자 · 가는 막대 + 아래 날마다 점수', '굵은 먹 막대', '점 그래프 · 빈 막대(낮음)', '장미 막대 · 짙은 장미(낮음)'],
+    ['흑백으로 뽑으면', '초록/분홍 구분이 흐려짐(점선 70 은 남음)', '대체로 읽힘 — 숫자가 적혀 있음', '칠한 색이 회색으로 — 기호는 남음', '그대로', '장미가 옅은 회색 — 낮음 구분이 약함'],
+    ['잘 맞는 쓰임', '다른 오늘 영어 화면 · 성적표와 한 식구로', '서일 관리 페이지처럼 한눈에 많이', '«얼마나 잘하나»를 먼저 볼 때 · 학부모 면담', '흑백 프린터 · 종이 검사표에 익숙한 손', '학원 색을 앞에 세울 때'],
+    ['걸리는 것', '숫자가 커 보이지 않는다', '글자가 작아 멀리서 읽기 어렵다', '칸 색이 많아 화면이 무겁다', '화면이 심심해 보인다', '점 모양을 처음엔 익혀야 한다 · 흑백에 약함'],
+  ];
+  return `<h2>안 다섯 — 무엇이 다른가</h2><p>짜임(A 의 탭 · 폼 · 달력 · 옆 창 · 한 표 + D 의 A4)은 같고, 결만 다르다.</p>
+  <table class="dt" style="margin-top:12px"><colgroup><col style="width:150px"><col><col><col><col><col></colgroup><thead><tr><th></th>${HI.map((o) => `<th>${o.K} ${o.name}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr><td class="k">${r[0]}</td>${r.slice(1).map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>
+  <h3>리드 추천</h3><p><b>H1 작업실 그대로.</b> 지금 오늘 영어 화면 · 성적표 v2 와 한 식구라 새로 익힐 것이 없고, 대표 숫자 «한 번에 맞힘»을 검사표 첫 칸 · 리포트 첫 칸 · A4 첫 숫자에 굵게 둬 먼저 읽힙니다. 검사표 위에서 반 평균을 크게 보고 싶으시면 H3 의 요약 칸 한 줄만 얹을 수 있습니다. 학원 프린터가 흑백이면 <b>A4 만 H4(먹 한 색)</b>로 하는 것을 권합니다 — 색으로만 가르는 곳이 없습니다.</p>`;
+}
+</script>
+
+<script>
+/* ───────── 그리기 ───────── */
+document.getElementById('notes').innerHTML = notes();
+document.getElementById('opts').innerHTML = HI.map((o) => {
+  V = o.k;
+  const scenes = [S1, S2, S3, () => `<div class="desk">${A4()}</div>`, S5, S6];
+  return `<section class="opt" id="opt-${o.k}"><h2><b>${o.K}</b>${o.name}</h2><p class="one">${o.one}</p><p class="how">${o.how}</p>${scenes.map((fn, i) => `<p class="cap">${o.K}-${i + 1} · ${CAPS[i]}${SMALL[i] ? `<small>${SMALL[i]}</small>` : ''}</p>${fn()}`).join('')}</section>`;
+}).join('');
+document.getElementById('compare').innerHTML = compareSheet();
+function fit() { const z = Math.min(1, (document.documentElement.clientWidth - 8) / 1520); document.getElementById('doc').style.setProperty('--z', z); }
+addEventListener('resize', fit); fit();
+</script>
+</body>
+</html>
