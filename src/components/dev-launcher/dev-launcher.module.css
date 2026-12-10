@@ -1,0 +1,218 @@
+/*
+ * 개발 화면 바로가기 — 최고관리자에게만 서는 떠 있는 단추와 그 목록(2026-12-11).
+ * 색은 옆 메뉴의 남색(#14243D)과 작업실의 --learn-* — 없는 자리에서는 같은 값으로 선다.
+ */
+.button {
+  /* 아래 clamp 가 단추 크기를 알아야 해서 크기를 박아 둔다 */
+  --dev-launcher-w: 92px;
+  --dev-launcher-h: 40px;
+  position: fixed;
+  /* 화면의 고정 줄(100 ~ 200)보다 위, 수식 입력 판(1200)보다 아래. 고르기 창은 맨 위 층이라 이 위에 선다. */
+  z-index: 900;
+  box-sizing: border-box;
+  width: var(--dev-launcher-w);
+  height: var(--dev-launcher-h);
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid #ffffff3d;
+  border-radius: 8px;
+  background: #14243d;
+  color: #fff;
+  font:
+    600 13px/1 var(--font-pretendard),
+    "Malgun Gothic",
+    system-ui,
+    sans-serif;
+  letter-spacing: 0;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px #14243d47;
+  cursor: pointer;
+  /* 손가락으로 끌 때 화면이 같이 밀리지 않게 · 길게 눌러도 글자 고르기 · 메뉴가 뜨지 않게 */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+/*
+ * 놓은 자리 = 가까운 모서리에서의 거리. 창이 그보다 좁아지면 화면 안으로 당긴다(가장자리 8px).
+ * dvh 를 모르는 브라우저는 앞 줄(vh)로 선다.
+ */
+.button[data-h="right"] {
+  right: clamp(
+    8px,
+    var(--dev-launcher-dx, 24px),
+    calc(100vw - var(--dev-launcher-w) - 8px)
+  );
+}
+.button[data-h="left"] {
+  left: clamp(
+    8px,
+    var(--dev-launcher-dx, 24px),
+    calc(100vw - var(--dev-launcher-w) - 8px)
+  );
+}
+.button[data-v="bottom"] {
+  bottom: clamp(
+    8px,
+    var(--dev-launcher-dy, 88px),
+    calc(100vh - var(--dev-launcher-h) - 8px)
+  );
+  bottom: clamp(
+    8px,
+    var(--dev-launcher-dy, 88px),
+    calc(100dvh - var(--dev-launcher-h) - 8px)
+  );
+}
+.button[data-v="top"] {
+  top: clamp(
+    8px,
+    var(--dev-launcher-dy, 88px),
+    calc(100vh - var(--dev-launcher-h) - 8px)
+  );
+  top: clamp(
+    8px,
+    var(--dev-launcher-dy, 88px),
+    calc(100dvh - var(--dev-launcher-h) - 8px)
+  );
+}
+.button:hover {
+  background: #1d3357;
+}
+.button:focus-visible {
+  outline: 2px solid var(--learn-accent, #3b82f6);
+  outline-offset: 3px;
+}
+/* 끄는 동안 — 왼쪽 · 위 좌표는 인라인으로 온다 */
+.button[data-dragging] {
+  background: #1d3357;
+  box-shadow: 0 12px 30px #14243d66;
+  cursor: grabbing;
+}
+@media print {
+  .button {
+    display: none;
+  }
+}
+
+/* ── 목록(공용 고르기 창 안) ── */
+.count {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--learn-muted, #596c86);
+}
+.find {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--learn-track, #dde3ec);
+  background: #fff;
+}
+.findInput {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--learn-control, #c7d0dd);
+  border-radius: 8px;
+  background: var(--learn-surface, #fff);
+  color: var(--learn-ink, #172b4d);
+  font: inherit;
+  font-size: 14px;
+}
+.findInput:focus-visible {
+  outline: 2px solid var(--learn-accent, #3b82f6);
+  outline-offset: 1px;
+}
+.list {
+  padding-bottom: 12px;
+}
+.groupHead {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  padding: 18px 20px 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--learn-muted, #596c86);
+}
+.groupCount {
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  min-height: 44px;
+  padding: 8px 20px;
+  border-top: 1px solid var(--learn-track, #dde3ec);
+  color: var(--learn-ink, #172b4d);
+  text-decoration: none;
+}
+.rows li:last-child .row {
+  border-bottom: 1px solid var(--learn-track, #dde3ec);
+}
+.row:hover {
+  background: var(--learn-soft, #eff6ff);
+}
+.row:focus-visible {
+  outline: 2px solid var(--learn-accent, #3b82f6);
+  outline-offset: -2px;
+}
+.row[aria-current="page"] {
+  background: var(--learn-soft, #eff6ff);
+}
+.row[aria-current="page"] .rowTitle {
+  color: var(--learn-accent, #3b82f6);
+}
+.rowTitle {
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.rowPath {
+  flex-shrink: 0;
+  max-width: 55%;
+  font-family: ui-monospace, "D2Coding", monospace;
+  font-size: 12px;
+  color: var(--learn-muted, #596c86);
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+.none {
+  margin: 0;
+  padding: 40px 20px;
+  font-size: 14px;
+  color: var(--learn-muted, #596c86);
+  text-align: center;
+}
+@media (max-width: 520px) {
+  .find {
+    padding: 10px 16px;
+  }
+  .groupHead {
+    padding: 16px 16px 8px;
+  }
+  /* 좁은 화면 — 이름 아래에 주소 */
+  .row {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 8px 16px;
+  }
+  .rowPath {
+    max-width: 100%;
+    text-align: left;
+  }
+}
