@@ -1,0 +1,309 @@
+/**
+ * 세 세트의 결정적 검사 — 원본과의 겹침 · 난이도 사다리 · 정답 분포 · 원고 꼴.
+ *
+ *   npx tsx scripts/listening-practice/variants/metrics.ts            # 표를 찍고 `metrics.json` 을 쓴다
+ *   npx tsx scripts/listening-practice/variants/metrics.ts --strict   # 기준을 넘으면 실패(종료 코드 1)
+ *
+ * 원본 대본은 PDF 에서 그 자리에서 읽는다(파일로 남기지 않는다). 겹친 4-gram 글은 저장소 밖
+ * `metrics.json` 에만 두고, 화면 · 보고서에는 수치만 낸다.
+ */
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import {
+  LEVELS,
+  LEVEL_LABELS,
+  NGSL_FORMS_CSV,
+  NGSL_STATS_CSV,
+  KR_VOCAB_PDF,
+  ORIGINAL_DIR,
+  ORIGINAL_STRUCTURE_DIR,
+  VARIANT_ROOT,
+  levelDir,
+  type VariantLevel,
+} from "./lib/paths";
+import { readOriginalScriptPdf } from "./lib/originalScript";
+import { parseKrVocabList } from "./lib/krVocab";
+import { parseNgsl, englishTokens } from "./lib/textMetrics";
+import {
+  ladderRow,
+  overlapByItem,
+  pct,
+  type ItemText,
+  type LadderRow,
+} from "./lib/metrics";
+import { variantSourceSchema, type VariantSource } from "./lib/source";
+import {
+  answerDistribution,
+  isAnswerBalanced,
+  sameAnswerPositions,
+} from "./lib/build";
+
+/** 기준(보고서와 같은 값). */
+export const THRESHOLDS = {
+  /** 문항별 원본(같은 번호)과의 4-gram 겹침 상한. */
+  sameNumber4gramMax: 0.1,
+  /** 문항별 원본 전체와의 4-gram 겹침 상한. */
+  wholeScript4gramMax: 0.15,
+  lengthRatio: { low: [0.7, 0.8], mid: [0.9, 1.1], high: [1.2, 1.3] } as Record<
+    VariantLevel,
+    [number, number]
+  >,
+  /**
+   * 대화 구간 속도(쉼 포함 wpm)의 원본 대비 비. 하는 «조금 느리게», 중은 «원본과 같게», 상은 «보통 이상».
+   * 원본은 whisper 낱말 시각이 믿을 만한 문항만으로 잰 값이다(`originalTiming`).
+   */
+  dialogueWpmRatio: {
+    low: [0.8, 0.97],
+    mid: [0.93, 1.07],
+    high: [1.05, 1.3],
+  } as Record<VariantLevel, [number, number]>,
+};
+
+/** 원본 정답 차례 — 정답 PDF 에서 읽는다. */
+function originalAnswers(): number[] {
+  const text = execFileSync("pdftotext", [
+    "-layout",
+    path.join(ORIGINAL_DIR, "answer.pdf"),
+    "-",
+  ]).toString("utf8");
+  const circled = "①②③④⑤";
+  const answers = new Map<number, number>();
+  for (const match of text.matchAll(/(\d{1,2})\s+([①②③④⑤])/g))
+    answers.set(Number(match[1]), circled.indexOf(match[2]) + 1);
+  return Array.from({ length: 20 }, (_, i) => answers.get(i + 1) ?? 0);
+}
+
+function loadSource(level: VariantLevel): VariantSource | null {
+  const file = path.join(levelDir(level), "source.json");
+  if (!existsSync(file)) return null;
+  return variantSourceSchema.parse(JSON.parse(readFileSync(file, "utf8")));
+}
+
+interface TimelineFile {
+  clips: {
+    role: string;
+    itemNumber: number | null;
+    startMs: number;
+    endMs: number;
+  }[];
+  spans: { number: number; dialogueStartMs: number; dialogueEndMs: number }[];
+}
+
+function timingFor(level: VariantLevel, source: VariantSource) {
+  const file = path.join(levelDir(level), "timeline.json");
+  if (!existsSync(file)) return undefined;
+  const timeline = JSON.parse(readFileSync(file, "utf8")) as TimelineFile;
+  const speechMs = timeline.clips
+    .filter((clip) => clip.role === "line")
+    .reduce((n, clip) => n + clip.endMs - clip.startMs, 0);
+  const dialogueMs = timeline.spans.reduce(
+    (n, s) => n + s.dialogueEndMs - s.dialogueStartMs,
+    0,
+  );
+  const words = source.items.reduce(
+    (n, item) =>
+      n + item.lines.reduce((m, line) => m + englishTokens(line.en).length, 0),
+    0,
+  );
+  return {
+    speechSeconds: speechMs / 1000,
+    dialogueSeconds: dialogueMs / 1000,
+    timedWords: words,
+  };
+}
+
+/** 원본의 말 속도 — whisper 낱말 시각이 믿을 만한 문항(발문 끝 → 대화 시작 ≤ 4초)만. */
+function originalTiming(original: ReturnType<typeof readOriginalScriptPdf>) {
+  const file = path.join(ORIGINAL_STRUCTURE_DIR, "structure.json");
+  if (!existsSync(file)) return undefined;
+  const structure = JSON.parse(readFileSync(file, "utf8")) as {
+    items: {
+      number: number;
+      promptStart: number;
+      promptEnd: number | null;
+      promptToNextWord: number | null;
+      answerGap: number | null;
+    }[];
+    medians: { answerGap: number };
+  };
+  let seconds = 0;
+  let words = 0;
+  const used: number[] = [];
+  structure.items.forEach((item, index) => {
+    const next = structure.items[index + 1];
+    if (
+      !next ||
+      item.promptEnd === null ||
+      item.promptToNextWord === null ||
+      item.promptToNextWord > 4
+    )
+      return;
+    if (
+      item.answerGap === null ||
+      Math.abs(item.answerGap - structure.medians.answerGap) > 1.5
+    )
+      return;
+    const start = item.promptEnd + item.promptToNextWord;
+    const end = next.promptStart - item.answerGap;
+    const script = original.find((o) => o.number === item.number);
+    if (!script || end <= start) return;
+    seconds += end - start;
+    words += script.lines.reduce(
+      (n, line) => n + englishTokens(line.en).length,
+      0,
+    );
+    used.push(item.number);
+  });
+  return { dialogueSeconds: seconds, words, used };
+}
+
+function main() {
+  const strict = process.argv.includes("--strict");
+  const list = parseNgsl(
+    readFileSync(NGSL_FORMS_CSV, "utf8"),
+    readFileSync(NGSL_STATS_CSV, "utf8"),
+  );
+  const kr = parseKrVocabList(
+    execFileSync("pdftotext", ["-layout", KR_VOCAB_PDF, "-"], {
+      stdio: ["ignore", "pipe", "ignore"],
+    }).toString("utf8"),
+  );
+  const original = readOriginalScriptPdf(path.join(ORIGINAL_DIR, "script.pdf"));
+  const originalItems: ItemText[] = original.map((item) => ({
+    number: item.number,
+    lines: item.lines.map((line) => line.en),
+  }));
+  const origTiming = originalTiming(original);
+  const rows: LadderRow[] = [
+    {
+      ...ladderRow("원본", originalItems, list, kr),
+      dialogueWpm: origTiming
+        ? origTiming.words / (origTiming.dialogueSeconds / 60)
+        : null,
+    },
+  ];
+  const answersOriginal = originalAnswers();
+  const failures: string[] = [];
+  const result: Record<string, unknown> = {
+    thresholds: THRESHOLDS,
+    originalDialogueWpmItems: origTiming?.used ?? [],
+  };
+  for (const level of LEVELS) {
+    const source = loadSource(level);
+    if (!source) continue;
+    const items: ItemText[] = source.items.map((item) => ({
+      number: item.number,
+      lines: item.lines.map((line) => line.en),
+    }));
+    const overlap = overlapByItem(items, original);
+    const timing = timingFor(level, source);
+    rows.push(
+      ladderRow(`${LEVEL_LABELS[level]}(${level})`, items, list, kr, timing),
+    );
+    const answers = source.items.map((item) => item.answer);
+    const distribution = answerDistribution(answers);
+    const balanced = isAnswerBalanced(answers);
+    const sameAsOriginal = sameAnswerPositions(answers, answersOriginal);
+    const [minRatio, maxRatio] = THRESHOLDS.lengthRatio[level];
+    console.log(`\n### ${LEVEL_LABELS[level]}(${level}) — 문항별`);
+    console.log(
+      "| 번호 | 유형 | 낱말 | 원본 대비 길이 | 같은 번호 4-gram | 원본 전체 4-gram |",
+    );
+    console.log("|---:|---|---:|---:|---:|---:|");
+    overlap.forEach((row) => {
+      const item = source.items[row.number - 1];
+      console.log(
+        `| ${row.number} | ${item.type} | ${row.words} | ${pct(row.lengthRatio, 0)} | ${pct(row.sameNumber4gram)} | ${pct(row.wholeScript4gram)} |`,
+      );
+      if (row.sameNumber4gram > THRESHOLDS.sameNumber4gramMax)
+        failures.push(
+          `${level} ${row.number}번 같은 번호 4-gram ${pct(row.sameNumber4gram)}`,
+        );
+      if (row.wholeScript4gram > THRESHOLDS.wholeScript4gramMax)
+        failures.push(
+          `${level} ${row.number}번 원본 전체 4-gram ${pct(row.wholeScript4gram)}`,
+        );
+    });
+    const totalWords = overlap.reduce((n, row) => n + row.words, 0);
+    const originalWords = originalItems.reduce(
+      (n, item) =>
+        n + item.lines.reduce((m, l) => m + englishTokens(l).length, 0),
+      0,
+    );
+    const setRatio = totalWords / originalWords;
+    if (setRatio < minRatio - 0.005 || setRatio > maxRatio + 0.005)
+      failures.push(
+        `${level} 세트 길이 비 ${pct(setRatio)} (기준 ${pct(minRatio, 0)}~${pct(maxRatio, 0)})`,
+      );
+    if (!balanced)
+      failures.push(`${level} 정답 분포 쏠림 ${distribution.join("/")}`);
+    console.log(
+      `세트 길이 ${totalWords}낱말 · 원본 대비 ${pct(setRatio)} · 정답 분포 ①~⑤ ${distribution.join(" / ")} · 원본과 같은 자리의 정답 ${sameAsOriginal}/20`,
+    );
+    result[level] = {
+      overlap,
+      totalWords,
+      setLengthRatio: setRatio,
+      answerDistribution: distribution,
+      answerBalanced: balanced,
+      sameAnswerPositionsAsOriginal: sameAsOriginal,
+    };
+  }
+  console.log("\n### 난이도 사다리");
+  console.log(
+    "| 세트 | 낱말(합) | 문항당 낱말 | 문장당 낱말 | 교육과정 초등 800 밖 | 교육과정 중고 공통까지 밖 | NGSL 1000위 밖 | NGSL 2000위 밖 | 8글자 이상 | 말소리 속도(wpm) | 대화 구간 속도(wpm) |",
+  );
+  console.log("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|");
+  for (const row of rows)
+    console.log(
+      `| ${row.label} | ${row.totalWords} | ${row.wordsPerItem.toFixed(1)} | ${row.wordsPerSentence.toFixed(2)} | ${pct(row.krBeyondElementary)} | ${pct(row.krBeyondMiddle)} | ${pct(row.beyond1000)} | ${pct(row.beyond2000)} | ${pct(row.longWordShare)} | ${row.speechWpm === null ? "—" : row.speechWpm.toFixed(0)} | ${row.dialogueWpm === null ? "—" : row.dialogueWpm.toFixed(0)} |`,
+    );
+  result.ladder = rows;
+  // 사다리가 오르는가 — 하 < 중 < 상 (문장 길이 · 교육과정 초등 800 밖 비율 · 대화 속도).
+  const byLevel = new Map(
+    LEVELS.map((level) => [
+      level,
+      rows.find((r) => r.label.endsWith(`(${level})`)),
+    ]),
+  );
+  const originalRow = rows[0];
+  const climbs: [string, (row: LadderRow) => number | null][] = [
+    ["문장당 낱말", (row) => row.wordsPerSentence],
+    ["교육과정 초등 800 밖", (row) => row.krBeyondElementary],
+    ["대화 구간 속도", (row) => row.dialogueWpm],
+  ];
+  for (const [label, value] of climbs) {
+    const values = LEVELS.map((level) =>
+      byLevel.get(level) ? value(byLevel.get(level)!) : null,
+    );
+    if (values.some((v) => v === null)) continue;
+    if (!(values[0]! < values[1]! && values[1]! < values[2]!))
+      failures.push(
+        `사다리 ${label}: 하 ${values[0]!.toFixed(3)} · 중 ${values[1]!.toFixed(3)} · 상 ${values[2]!.toFixed(3)} — 오르지 않음`,
+      );
+  }
+  if (originalRow.dialogueWpm)
+    for (const level of LEVELS) {
+      const row = byLevel.get(level);
+      if (!row?.dialogueWpm) continue;
+      const ratio = row.dialogueWpm / originalRow.dialogueWpm;
+      const [lo, hi] = THRESHOLDS.dialogueWpmRatio[level];
+      console.log(
+        `${LEVEL_LABELS[level]} 대화 구간 속도 원본 대비 ${pct(ratio)} (기준 ${pct(lo, 0)}~${pct(hi, 0)})`,
+      );
+      if (ratio < lo || ratio > hi)
+        failures.push(`${level} 대화 구간 속도 원본 대비 ${pct(ratio)}`);
+    }
+  writeFileSync(
+    path.join(VARIANT_ROOT, "metrics.json"),
+    `${JSON.stringify(result, null, 2)}\n`,
+  );
+  if (failures.length) {
+    console.log(`\n기준을 넘은 것 ${failures.length}:`);
+    for (const failure of failures) console.log(`- ${failure}`);
+    if (strict) process.exit(1);
+  } else console.log("\n기준을 넘은 것 없음.");
+}
+
+main();
