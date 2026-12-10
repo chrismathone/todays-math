@@ -15,6 +15,7 @@ import {
   ontologyOperationRoute,
   ontologyPublisherRoute,
 } from "./math-ontology/access/readPolicy";
+import { compileRoutePattern } from "./routeAccess";
 
 /** 오늘 영어 «문제 추출»의 API 셋 — ② 쪽 잘라내기 · ③ 읽기 · ③ 해설 */
 export const isEnglishExtractApiPath = (path: string) =>
@@ -60,11 +61,12 @@ export const LISTENING_PRACTICE_TEACHER_BASE =
  * 🔴 이 뿌리 아래는 **이 표만** 본다(없으면 닫힘). 라우터는 `practice/http.ts` 의 `PRACTICE_TEACHER_ROUTES` 로 나눈다 —
  * 둘은 `listeningPracticeRouteAccess.test.ts` 가 짝짓는다(교사 라우트 파일을 파일 시스템에서 세어 라우터 표를 펴고 이 관문에
  * 묻고 · 이 표의 줄이 라우터 표에 다 있는지 본다). 경로를 더하거나 바꾸면 두 표를 같이 고친다.
- * 방법은 라우터가 받는 그대로다(읽기에 HEAD 를 따로 열지 않는다 — 라우터가 HEAD 를 404 로 돌린다).
+ * 방법은 라우터가 받는 그대로다(읽기에 HEAD 를 따로 열지 않는다 — 라우터가 HEAD 를 404 로 돌린다). 다른 라우트 파일이 받는
+ * 경로(미리 듣기 · 신호 읽기 — 합칠 때)도 이 표에 쓴다 — 그 파일이 HEAD 를 내보내면 HEAD 줄도.
  */
 export const LISTENING_PRACTICE_TEACHER_RULES: readonly {
-  method: "GET" | "POST";
-  /** 뿌리 뒤의 경로 — `{id}` 는 빈칸이 아닌 한 조각 */
+  method: "GET" | "HEAD" | "POST";
+  /** 뿌리 뒤의 경로 — `{id}` 는 빈칸이 아닌 한 조각 · 끝의 `/**` 는 그 아래 전부(`compileRoutePattern` 과 같은 문법) */
   path: string;
 }[] = [
   { method: "GET", path: "homeworks" },
@@ -76,21 +78,15 @@ export const LISTENING_PRACTICE_TEACHER_RULES: readonly {
   { method: "GET", path: "students/{id}/report" },
   { method: "GET", path: "students/{id}/sets/{id}/report" },
 ];
-function listeningPracticeTeacherRule(method: string, path: string) {
-  const rest = path
-    .slice(LISTENING_PRACTICE_TEACHER_BASE.length + 1)
-    .split("/");
-  return LISTENING_PRACTICE_TEACHER_RULES.some((rule) => {
-    const parts = rule.path.split("/");
-    return (
-      rule.method === method &&
-      parts.length === rest.length &&
-      parts.every((part, i) =>
-        part === "{id}" ? rest[i] !== "" : part === rest[i],
-      )
-    );
-  });
-}
+const LISTENING_PRACTICE_TEACHER_COMPILED =
+  LISTENING_PRACTICE_TEACHER_RULES.map((rule) => ({
+    method: rule.method,
+    re: compileRoutePattern(`${LISTENING_PRACTICE_TEACHER_BASE}/${rule.path}`),
+  }));
+const listeningPracticeTeacherRule = (method: string, path: string) =>
+  LISTENING_PRACTICE_TEACHER_COMPILED.some(
+    (rule) => rule.method === method && rule.re.test(path),
+  );
 
 /** 공통 목록 읽기와 각 메뉴의 전용 쓰기를 구분한다. 알 수 없는 영어 경로는 거절한다. */
 export function englishRouteAllowed(

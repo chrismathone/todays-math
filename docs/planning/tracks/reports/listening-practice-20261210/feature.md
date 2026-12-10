@@ -10,6 +10,12 @@
 
 ## 0. 바뀐 꼴 (4차 · 5차 · 2026-12-11 — listen-store · listen-ui-s · 교사 화면 갈래에 전할 것)
 
+### 6차 뒤 — 4차 검토 반영 (§10.7)
+
+40. **F12** 관문 전수 시험의 모집단을 **폴더**로 바꿨다 — 학생 `src/app/api/english/learn/listening/practice/**/route.ts` · 교사 `src/app/api/english/listening/practice/**/route.ts` **전부**(연습 라우터를 부르든 안 부르든). 파일마다 경로 표에 받는 줄이 있어야 한다: 경로 표의 줄은 이제 둘 중 하나 — 라우터가 받는 줄(`run`) · **다른 라우트 파일이 받는 줄**(`file: "media/[...path]"` 처럼 뿌리 뒤의 폴더 · 방법은 `GET | HEAD | POST` · 끝의 `/**` 는 그 아래 전부). 🔴 세트 저장소의 음원 · 그림 · 미리 듣기처럼 라우터 밖 라우트를 더할 때도 **경로 표와 관문에 같이** 쓴다 — 합칠 때 넣을 줄은 §10.7. 교사 관문 표(`LISTENING_PRACTICE_TEACHER_RULES`)는 `compileRoutePattern` 문법(`{id}` · 끝의 `/**`)이 됐고 방법에 HEAD 를 쓸 수 있다. 경로 · 응답은 그대로.
+41. **S13** 라우터는 경로를 표 나누기(`dispatch`) 하나에만 넘긴다 — `handlePracticeHttp` 에서 학생 · 교사 갈래가 따로 경로를 읽던 몸통을 걷었고, 시험이 그 함수 몸통을 글로 잠근다(`path` 는 `dispatch(PRACTICE_…_ROUTES, method, path` 로만 · `pathname` · `service.` · `ok(` 없음). 검토의 (나)+(가).
+42. **S14** 변형 id 규칙을 한 벌로 — `scripts/listening-practice/variants/lib/variantIds.mjs`(`nameUuid` · `variantSetId` · `variantItemId` · `variantAudioPlaceholderId` — 변형 도구 `listen-var-fix` `build.ts` 와 글자까지 같은 규칙). 고정본 만드는 스크립트가 이 규칙으로 세트 id · 문항 id · 음원 자리표를 다시 만들어 맞는지를 `idsFromName` 으로 싣고(변형 75벌 전부 true · 원본 24벌 false), 시험이 잠근다. 규칙 자체는 실제 세트 하나(중2 2026-2 중)의 id 셋으로 잠근다. 시험 도우미도 이 함수를 쓴다(음원 자산 id 만 sha256 흉내). 🔴 `listen-var-fix` 를 합칠 때 `build.ts` 가 이 파일을 불러 쓰게 한다(§10.7).
+
 ### 6차 — 3차 검토 반영 (§10.6)
 
 36. «한 번에 맞힘»을 판이 오른 뒤 다시 보는 조건(S9)이 좁아졌다(검토 3차 B6) — **본 것**(발문 · 발문 그림 · 보기)과 **들은 것**(음원 자산 id · 구간, 대본의 문장마다 화자 · 영어 글)이 다 같고 정답만 바뀐 문항만 다시 본다. 음원 자산 id 는 음원 sha256 에서 정해지므로(세트 싣기) 다시 만든 음원은 다른 판으로 읽힌다. 문장의 구간 · 해석만 바뀐 판은 다시 본다. 응답 꼴은 그대로.
@@ -593,3 +599,39 @@
 | W10 | F9 관문에 라우터가 모르는 연습 경로가 남음 | 잡힘 |
 | W11 | F9 라우트 파일이 POST 를 안 내보냄 | 잡힘 |
 | W12 · W13 | F9 라우터가 `{id}` 를 uuid 로 안 거름 · 경로 길이를 안 봄 | 잡힘 |
+
+### 10.7 4차 검토 반영(6차 뒤 · 2026-12-11 밤 넷째)
+
+검토 4차(`feature-wire-review.md` «4차» · 커밋 `8b02aab10` — F12 · S13 · S14)를 반영했다. 바뀐 꼴은 §0 40 ~ 42.
+
+**빨강 → 초록을 보였다**(임시로 얹고 되돌림 — `git status` 깨끗):
+
+| 단계 | 0d3ae91d1 꼴 시험 | 새 시험 |
+|---|---|---|
+| ① X05b — 학생 연습 폴더에 라우터 밖 `hint/route.ts`(`withErrorLog` · GET) · 표 · 관문 없음 | **8 통과(놓침)** | **1 실패**(«표에 이 파일이 받는 줄이 없다») |
+| ② 표에 `{ GET, "hint", file: "hint" }` 만 더함(관문 잊음) | — | **1 실패**(관문이 안 연다) |
+| ③ 관문 줄도 더함 | — | 9 통과 |
+| ④ P1 — `listen-store` 의 `media/[...path]/route.ts` 와 학생 관문 줄 셋을 얹음 | — | **2 실패**(표에 없는 파일 · 관문의 남는 줄) |
+| ④ 이어 아래 «학생 표에 넣을 줄» 여섯을 더함 | — | 9 통과 |
+| ⑤ `listen-store` 의 교사 `preview/[...path]/route.ts` 를 얹음 → 아래 «교사 줄» 여덟을 표와 교사 관문 표에 더함 | — | 1 실패 → 9 통과 |
+| ⑥ X03 — 표 앞에서 `GET me2` 를 따로 받음 | — | **1 실패**(S13 글 잠금) |
+
+**합칠 때 넣을 줄**(리드가 합칠 때 쓴다 — 실제 넣기는 그때):
+
+- `listen-store`(세트 저장소 · `76ad7a487`):
+  - 학생 경로 표 `PRACTICE_STUDENT_ROUTES` 에 여섯 — `media/sets/{id}/audio/{id}` · `media/exams/{id}/items/{id}/audio` · `media/sets/{id}/images/**` 를 각각 `GET` · `HEAD` 로, 모두 `file: "media/[...path]"`. 학생 관문의 그 가지 줄 셋(`PAGE` = GET · HEAD)은 그대로 둔다.
+  - 교사 경로 표 `PRACTICE_TEACHER_ROUTES` 에 여덟 — `preview/sets` · `preview/sets/{id}` · `preview/sets/{id}/audio/{id}` · `preview/sets/{id}/images/**` 를 각각 `GET` · `HEAD` 로, 모두 `file: "preview/[...path]"`.
+  - 🔴 교사 관문: 그 가지가 `englishRouteAllowed` 에 더한 미리 듣기 정규식 줄은 **연습 뿌리 아래라 이제 닿지 않는다**(뿌리 아래는 표만 본다 — 그대로 합치면 미리 듣기가 403). 같은 여덟 줄을 `LISTENING_PRACTICE_TEACHER_RULES` 에 넣고 그 정규식 줄은 지운다.
+- `listen-signals`(`471655355` — 이미 `987f0743c` 를 합쳐 신호 받기 둘 · 교사 읽기 셋을 라우터 표의 `run` 줄로 옮겼다 · 라우트 파일 셋은 걷었다): 표 · 관문 줄은 그대로 맞는다. 다만 그 가지의 `handlePracticeHttp` 는 학생 · 교사 갈래가 `matchRoute` 를 따로 부르던 꼴이라, 이 커밋의 `dispatch(routes, method, path, context)` 로 맞춘다 — 신호 손잡이는 `context` 의 칸(`signals: deps.signals`)으로 넘긴다(S13 글 잠금은 `path` 를 `dispatch` 셋째 인자로만 쓰고 `service.` · `ok(` · `pathname` 이 없으면 지난다).
+- `listen-var-fix`(변형 도구 · `8c87ed671`): `scripts/listening-practice/variants/lib/build.ts` 의 `nameUuid` · `setIdFor` · `audioAssetIdFor` · 문항 id 를 `./variantIds.mjs` 의 함수로 바꾼다(`nameUuid` 그대로 · `setIdFor(ref, level)` = `variantSetId({ grade: gradeCode(ref), year, round, kind: level })` …). 규칙은 글자까지 같으니 id 는 하나도 안 바뀐다(실제 세트 하나로 잠근 시험이 지킨다).
+
+**변이**(관련 19파일 — 연습 15 · `studentRouteAccess` · `englishListeningRouteAccess` · `accountRouteAccess` · `kstDate`):
+
+| 변이 | 무엇 | 결과 |
+|---|---|---|
+| U01 | S14 변형 id 규칙의 머리 글자를 바꿈 | 잡힘(실제 id 로 잠근 시험) |
+| U02 | S14 변형 id 이름에서 학년을 뺌 | 잡힘 |
+| U03 | F12 라우터가 다른 파일의 줄(`run` 없음)도 받으려 함 | 살아남음 — **지금은 같은 뜻**(표에 `file` 줄이 없다). 합친 뒤에는 «다른 파일의 줄은 라우터에서 404» 단정이 문다(④ 에서 그 줄이 지나는 것을 봤다) |
+| U04 | 교사 관문 표가 방법을 안 봄 | 잡힘 |
+
+- 시험: 관련 **23파일 350개 통과** · `npm run type-check` · 바꾼 파일 ESLint 깨끗.

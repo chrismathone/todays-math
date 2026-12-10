@@ -101,13 +101,21 @@ interface RouteContext {
   /** 경로의 `{id}` 자리 값(차례대로 · uuid 로 거른 것) */
   ids: string[];
 }
-/** 경로 표의 한 줄 — `Who` 는 부르는 사람(학생 `{ session }` · 교사 `{ userId }`) */
-export interface PracticeRoute<Who> {
-  method: "GET" | "POST";
-  /** `…/practice/` 뒤의 경로 — `{id}` 는 uuid 자리(아니면 404) */
+/**
+ * 경로 표의 한 줄 — `Who` 는 부르는 사람(학생 `{ session }` · 교사 `{ userId }`).
+ * 줄은 둘 중 하나다: 이 라우터가 받는 줄(`run`) · 같은 연습 뿌리 아래의 **다른 라우트 파일**이 받는 줄(`file` — 뿌리 뒤의 폴더,
+ * 예 `media/[...path]`. Next 는 더 구체적인 폴더를 먼저 고르므로 그 경로는 이 라우터에 오지 않는다 · 와도 404).
+ * 다른 파일이 받는 경로도 이 표에 적는다 — 관문과의 전수 시험이 연습 뿌리 폴더의 `route.ts` 를 **전부** 세어 이 표에 맞대기
+ * 때문이다(검토 4차 F12 — 표에 없는 라우트 파일은 운다).
+ */
+export type PracticeRoute<Who> = {
+  method: "GET" | "HEAD" | "POST";
+  /** `…/practice/` 뒤의 경로 — `{id}` 는 uuid 자리(아니면 404). 끝의 `/**` 는 그 아래 전부(다른 파일이 받는 줄만) */
   path: string;
-  run: (c: RouteContext & Who) => Promise<Response>;
-}
+} & (
+  | { run: (c: RouteContext & Who) => Promise<Response>; file?: undefined }
+  | { file: string; run?: undefined }
+);
 /**
  * 학생 경로 표 — **라우터는 이 표 하나로 나눈다**(표에 없으면 404). 관문(`studentRouteAccess.ts` 허용 목록)과는 시험이
  * 짝짓는다: `listeningPracticeRouteAccess.test.ts` 가 학생 라우트 파일을 파일 시스템에서 세어 이 표를 펴고 관문에 하나하나
@@ -299,26 +307,30 @@ export const PRACTICE_TEACHER_ROUTES: readonly PracticeRoute<{
   },
 ];
 
-/** 표에서 방법 · 경로가 맞는 줄 — `{id}` 자리는 uuid 로 거른다(아니면 404 를 던진다) */
-function matchRoute<R extends { method: string; path: string }>(
-  routes: readonly R[],
+/**
+ * 표 하나로 나눈다 — 방법 · 경로가 맞는 이 라우터의 줄(`run`)을 부르고, 없으면 404. `{id}` 자리는 uuid 로 거른다(아니면 404).
+ * 🔴 `handlePracticeHttp` 는 경로를 이 함수에만 넘긴다 — 표 앞에서 경로를 따로 받지 않는다(검토 4차 S13 · 시험이 글로 잠근다).
+ */
+async function dispatch<Who>(
+  routes: readonly PracticeRoute<Who>[],
   method: string,
   path: readonly string[],
-) {
+  context: Omit<RouteContext, "ids"> & Who,
+): Promise<Response> {
   for (const route of routes) {
-    if (route.method !== method) continue;
+    if (!route.run || route.method !== method) continue;
     const parts = route.path.split("/");
     if (
       parts.length !== path.length ||
       !parts.every((part, i) => part === "{id}" || part === path[i])
     )
       continue;
-    return {
-      route,
+    return route.run({
+      ...context,
       ids: parts.flatMap((part, i) => (part === "{id}" ? [id(path[i])] : [])),
-    };
+    });
   }
-  return null;
+  return notFound();
 }
 
 export async function handlePracticeHttp(
@@ -334,24 +346,17 @@ export async function handlePracticeHttp(
   const { service } = deps;
   const url = new URL(request.url);
   try {
-    if (actor.kind === "student") {
-      const found = matchRoute(PRACTICE_STUDENT_ROUTES, method, path);
-      if (!found) return notFound();
-      return await found.route.run({
+    if (actor.kind === "student")
+      return await dispatch(PRACTICE_STUDENT_ROUTES, method, path, {
         service,
         request,
         url,
-        ids: found.ids,
         session: actor.session,
       });
-    }
-    const found = matchRoute(PRACTICE_TEACHER_ROUTES, method, path);
-    if (!found) return notFound();
-    return await found.route.run({
+    return await dispatch(PRACTICE_TEACHER_ROUTES, method, path, {
       service,
       request,
       url,
-      ids: found.ids,
       userId: actor.userId,
     });
   } catch (error) {
