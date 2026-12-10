@@ -8,6 +8,7 @@ import type { AccountAccess } from "@/contracts/accountAccess.contract";
 import type { EnglishListeningDocument } from "@/contracts/englishListening.contract";
 import { englishListeningFixture } from "@/mocks/englishListeningFixture";
 import { isKnownExternalListeningDocument } from "@/lib/english/listening/externalSourcePolicy";
+import { LISTENING_SOURCE_APPROVAL_D166 } from "@/contracts/englishListeningSource.contract";
 import {
   availableListeningDocument,
   ownedSet,
@@ -27,7 +28,11 @@ import {
 } from "@/lib/english/listening/runtime/compose";
 import { publicationRow } from "@/lib/english/listening/runtime/assignments";
 import { createListeningMediaAccess } from "@/lib/english/listening/runtime/mediaAccess";
-import { listeningValueHash } from "@/lib/english/listening/publication";
+import {
+  listeningContentHash,
+  listeningValueHash,
+  publishListeningDocument,
+} from "@/lib/english/listening/publication";
 vi.mock("server-only", () => ({}));
 
 const source = (kind = "other", provider = "직접 제작") => ({
@@ -171,6 +176,154 @@ const cases: [string, unknown, boolean][] = [
   ],
   ["no provenance", {}, false],
 ];
+/**
+ * D-166(원장님 2026-12-10): 2025 · 2026 중1 ~ 고3 전국 영어듣기능력평가만, 승인 기록이 문서 안에 있을 때 통과.
+ * 아래 «하나씩 어긴 기록»은 판정의 조건 하나하나를 지운 변이를 문다 — 조건을 빼면 그 줄이 빨개진다.
+ */
+const approval = () => ({ ...LISTENING_SOURCE_APPROVAL_D166 });
+const approvedSource = (patch: Record<string, unknown> = {}) => ({
+  kind: "national_listening",
+  provider: "시·도교육청",
+  year: 2026,
+  round: 2,
+  month: 9,
+  originalFilename: "2026-2-중2-문제지.pdf",
+  approval: approval(),
+  ...patch,
+});
+const approvedMetadata = (patch: Record<string, unknown> = {}) => ({
+  schemaVersion: 1,
+  origin: "official_original",
+  sourceRecordId: "d166-2026-middle2-2",
+  assessmentKind: "national_listening",
+  provider: "시·도교육청",
+  year: 2026,
+  round: 2,
+  month: 9,
+  level: "중2",
+  sourceNumber: 1,
+  sourceAudioSha256: null,
+  sourceQuestionSha256: null,
+  questionType: "reply",
+  topics: [],
+  keywords: [],
+  classification: { method: "source_label", model: null, confidence: null },
+  approval: approval(),
+  reconstruction: null,
+  ...patch,
+});
+const approvedWhole = (
+  patch: Record<string, unknown> = {},
+  level: unknown = "중2",
+) => ({ level, source: approvedSource(patch) });
+const approvedAssembled = (patch: Record<string, unknown> = {}) => ({
+  provenance: { kind: "assembled" },
+  groups: [
+    { questions: [{}] },
+    { questions: [{ metadata: approvedMetadata(patch) }] },
+  ],
+});
+const d166Cases: [string, unknown, boolean][] = [
+  ["D-166 whole round (중2 2026 가을)", approvedWhole(), false],
+  [
+    "D-166 whole round (고1 2025 봄 3월)",
+    approvedWhole({ year: 2025, round: 1, month: 3 }, "고1"),
+    false,
+  ],
+  [
+    "D-166 whole round (중3 2026 봄 4월)",
+    approvedWhole({ round: 1, month: 4 }, "중3"),
+    false,
+  ],
+  ["D-166 whole round without month", approvedWhole({ month: null }), false],
+  ["D-166 assembled question", approvedAssembled(), false],
+  [
+    "D-166 assembled question without source ID",
+    approvedAssembled({ sourceRecordId: null }),
+    false,
+  ],
+  ...(
+    [
+      ["no approval", { approval: undefined }],
+      ["other decision", { approval: { ...approval(), decision: "D-165" } }],
+      ["other date", { approval: { ...approval(), approvedOn: "2026-10-06" } }],
+      [
+        "wider scope",
+        {
+          approval: {
+            ...approval(),
+            scope: "national_listening:2020-2026:middle1-high3",
+          },
+        },
+      ],
+      ["extra approval field", { approval: { ...approval(), by: "교사" } }],
+      ["approval as text", { approval: "D-166" }],
+      ["mock exam", { kind: "mock_exam" }],
+      ["no kind", { kind: undefined }],
+      ["a second, mock kind", { assessmentKind: "mock_exam" }],
+      ["EBS provider", { provider: "EBS" }],
+      ["EBSi provider", { provider: "EBSi" }],
+      ["untrimmed provider", { provider: " 시·도교육청" }],
+      ["year 2024", { year: 2024 }],
+      ["year 2027", { year: 2027 }],
+      ["year as text", { year: "2026" }],
+      ["round 3", { round: 3 }],
+      ["no round", { round: null }],
+      ["spring round in September", { round: 1, month: 9 }],
+      ["autumn round in April", { round: 2, month: 4 }],
+    ] as [string, Record<string, unknown>][]
+  ).map(([label, patch]): [string, unknown, boolean] => [
+    `D-166 whole round with ${label}`,
+    approvedWhole(patch),
+    true,
+  ]),
+  ["D-166 whole round for grade 초6", approvedWhole({}, "초6"), true],
+  ["D-166 whole round without grade", approvedWhole({}, null), true],
+  ...(
+    [
+      ["no approval", { approval: undefined }],
+      ["mock exam", { assessmentKind: "mock_exam" }],
+      ["no kind", { assessmentKind: null }],
+      ["a second, mock kind", { kind: "mock_exam" }],
+      ["no provider", { provider: null }],
+      ["EBS provider", { provider: "EBS 중학" }],
+      ["year 2024", { year: 2024 }],
+      ["round null", { round: null }],
+      ["grade 초6", { level: "초6" }],
+      ["no grade", { level: null }],
+      ["retired 10-06 ID", { sourceRecordId: "ebs-middle-2-2026-2" }],
+      ["retired mock ID", { sourceRecordId: "ebsi-high-1-2026-09-mock" }],
+      ["unknown source ID", { sourceRecordId: "national-2026-2" }],
+    ] as [string, Record<string, unknown>][]
+  ).map(([label, patch]): [string, unknown, boolean] => [
+    `D-166 assembled question with ${label}`,
+    approvedAssembled(patch),
+    true,
+  ]),
+  [
+    "approved question mixed with an unapproved national question",
+    {
+      groups: [
+        {
+          questions: [
+            { metadata: approvedMetadata() },
+            { metadata: approvedMetadata({ approval: undefined }) },
+          ],
+        },
+      ],
+    },
+    true,
+  ],
+  [
+    "approved source with an unapproved assembled question",
+    {
+      ...approvedWhole(),
+      groups: [{ questions: [{ metadata: approvedMetadata({ year: 2024 }) }] }],
+    },
+    true,
+  ],
+];
+cases.push(...d166Cases);
 const memory = new PGlite();
 const own = englishListeningFixture();
 own.title = "자체 녹음 TTS 자료";
@@ -421,5 +574,142 @@ describe("known external listening policy", () => {
       ),
     ).rejects.toMatchObject({ status: 404 });
     expect((await setDetail(tx, account, own.id)).document).toEqual(own);
+  });
+  it("D-166 승인 원본은 은행 · 상세 · 구성 · 음원 · 발행 · 등록을 지난다", async () => {
+    const approved = englishListeningFixture();
+    approved.id = randomUUID();
+    approved.title = "2026 2회 중2 전국 영어듣기능력평가";
+    approved.level = "중2";
+    approved.source = approvedSource() as EnglishListeningDocument["source"];
+    approved.groups[0].questions[0].metadata = approvedMetadata() as never;
+    const contentHash = listeningContentHash(approved);
+    for (const group of approved.groups) {
+      const review = {
+        ...group.reviews.content!,
+        contentHash,
+      };
+      group.reviews = {
+        content: review,
+        audio: { ...group.reviews.audio!, contentHash },
+        alignment: { ...group.reviews.alignment!, contentHash },
+      };
+    }
+    await memory.query(
+      "INSERT INTO english_listening_set(id,owner_id,branch_id,revision,document,updated_at) VALUES($1,$2,$3,1,$4,$5)",
+      [
+        approved.id,
+        approved.ownerId,
+        approved.branchId,
+        JSON.stringify(approved),
+        new Date(Date.UTC(2026, 11, 10)),
+      ],
+    );
+    expect(
+      (await searchListeningBank(tx, account, {})).data.map((row) => row.id),
+    ).toContain(approved.id);
+    expect((await listSets(tx, account)).map((row) => row.id)).toContain(
+      approved.id,
+    );
+    expect((await setDetail(tx, account, approved.id)).document).toEqual(
+      approved,
+    );
+    expect(
+      (await composeSource(tx, account, approved.id)).detail.document,
+    ).toEqual(approved);
+    expect(
+      await media.authorize(
+        { actor: { kind: "teacher", userId: account.id } },
+        {
+          action: "playback",
+          setId: approved.id,
+          assetId: approved.groups[0].audio.assetId,
+        },
+      ),
+    ).toBe(true);
+    const publicationId = randomUUID();
+    await memory.query(
+      "INSERT INTO english_listening_publication(id,set_id,snapshot) VALUES($1,$2,$3)",
+      [
+        publicationId,
+        approved.id,
+        JSON.stringify(
+          publishListeningDocument(approved, {
+            id: publicationId,
+            publishedAt: "2026-12-10T00:00:00.000Z",
+            verifiedMedia: approved.groups.map((group) => ({
+              ...group.audio,
+              readiness: "ready" as const,
+              ownerId: approved.ownerId,
+              branchId: approved.branchId,
+              verifiedAt: "2026-12-10T00:00:00.000Z",
+            })),
+          }),
+        ),
+      ],
+    );
+    expect((await publicationRow(tx, publicationId)).id).toBe(publicationId);
+    const created = await createSet(
+      tx,
+      account,
+      {
+        title: "2025 1회 고1 전국 영어듣기능력평가",
+        level: "고1",
+        source: approvedSource({ year: 2025, round: 1, month: 3 }),
+        rights: own.rights,
+        basis: "D-166 원장님 승인(2026-12-10)",
+      },
+      new Date().toISOString(),
+    );
+    expect(created.document.source?.approval).toEqual(
+      LISTENING_SOURCE_APPROVAL_D166,
+    );
+    // 같은 원본이라도 승인 기록이 없거나 범위 밖이면 등록 전에 막는다.
+    for (const [level, source] of [
+      ["고1", approvedSource({ approval: undefined })],
+      ["초6", approvedSource()],
+      ["고1", approvedSource({ year: 2024 })],
+    ] as const) {
+      execute.mockClear();
+      await expect(
+        createSet(
+          tx,
+          account,
+          {
+            title: "범위 밖",
+            level,
+            source: JSON.parse(JSON.stringify(source)),
+            rights: own.rights,
+            basis: "synthetic metadata",
+          },
+          new Date().toISOString(),
+        ),
+      ).rejects.toMatchObject({ status: 404 });
+      expect(execute).not.toHaveBeenCalled();
+    }
+    // 승인 원본을 고쳐 범위 밖(초6)으로 옮기면 그 저장도 막힌다.
+    await expect(
+      updateSet(
+        tx,
+        account,
+        approved.id,
+        {
+          expectedRevision: 1,
+          title: approved.title,
+          level: "초6",
+          examId: null,
+          rights: approved.rights,
+          basis: approved.provenance.basis,
+          groups: approved.groups.map(
+            ({ id, audio, transcript, questions }) => ({
+              id,
+              audio,
+              transcript,
+              questions,
+            }),
+          ),
+        },
+        new Date().toISOString(),
+      ),
+    ).rejects.toMatchObject({ status: 404 });
   });
 });

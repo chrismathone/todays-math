@@ -107,7 +107,14 @@ export async function createSet(
   now: string,
 ) {
   const data = listeningCreateSetSchema.parse(input);
-  if (isKnownExternalListeningDocument({ source: data.source })) throw denied();
+  // D-166 승인 범위의 학년은 문서의 level 이다 — 출처와 같이 넘긴다.
+  if (
+    isKnownExternalListeningDocument({
+      source: data.source,
+      level: data.level ?? null,
+    })
+  )
+    throw denied();
   await checkExam(tx, account, data.examId ?? null);
   const id = randomUUID();
   const document = listeningDraftSchema.parse({
