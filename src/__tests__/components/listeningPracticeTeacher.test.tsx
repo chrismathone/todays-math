@@ -1,0 +1,636 @@
+/**
+ * 듣기평가 연습 — 교사 화면 · 학생 A4(D-166 · 교사 Hi-fi H1 + A4 H4). 서버 없는 원천(`localSource.ts`)으로 돈다.
+ * 원천의 숫자는 서버와 같은 순수 함수가 센 것이라, 기대값은 원천에 다시 물어 맞춘다(손으로 적은 숫자를 두지 않는다).
+ */
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { PracticeTeacher } from "@/components/english/listening/practice-teacher/PracticeTeacher";
+import {
+  ReportPaper,
+  paperRounds,
+  paperTypes,
+  reportRounds,
+} from "@/components/english/listening/practice-teacher/ReportPaper";
+import { createLocalTeacherSource } from "@/components/english/listening/practice-teacher/localSource";
+import {
+  DEMO_CLASSES,
+  demoStudentId,
+  demoUuid,
+} from "@/components/english/listening/practice-teacher/demoData";
+import {
+  periodOptions,
+  typeLines,
+} from "@/components/english/listening/practice-teacher/model";
+import {
+  dayFromReport,
+  type StudentReport,
+} from "@/components/english/listening/practice-teacher/source";
+
+beforeAll(() => {
+  const proto = HTMLDialogElement.prototype as unknown as Record<
+    string,
+    unknown
+  >;
+  proto.showModal = function (this: HTMLDialogElement) {
+    this.setAttribute("open", "");
+  };
+  proto.close = function (this: HTMLDialogElement) {
+    this.removeAttribute("open");
+  };
+  Object.defineProperty(HTMLMediaElement.prototype, "play", {
+    configurable: true,
+    value: vi.fn().mockResolvedValue(undefined),
+  });
+  Object.defineProperty(HTMLMediaElement.prototype, "pause", {
+    configurable: true,
+    value: vi.fn(),
+  });
+  Object.defineProperty(HTMLMediaElement.prototype, "load", {
+    configurable: true,
+    value: vi.fn(),
+  });
+});
+afterEach(() => cleanup());
+
+const mid2 = DEMO_CLASSES.find((c) => c.name === "중2 화목반")!;
+
+function setup() {
+  const source = createLocalTeacherSource();
+  render(<PracticeTeacher source={source} />);
+  return source;
+}
+const group = (name: string) => screen.getByRole("group", { name });
+const pressed = (name: string) =>
+  within(group(name))
+    .getAllByRole("button")
+    .filter((b) => b.getAttribute("aria-pressed") === "true")
+    .map((b) => b.textContent);
+
+async function openCheck(month?: string) {
+  fireEvent.click(screen.getByRole("tab", { name: "검사표" }));
+  await screen.findByRole("table", { name: "검사표" });
+  if (month) {
+    fireEvent.click(within(group("달")).getByRole("button", { name: month }));
+    await waitFor(() => expect(pressed("달")).toEqual([month]));
+    await screen.findByRole("table", { name: "검사표" });
+  }
+}
+
+describe("숙제 — 새 숙제 폼", () => {
+  it("대상 · 요일을 고르면 첫 주가 나오고, «숙제 걸기»는 계약 꼴로 보낸다", async () => {
+    const source = setup();
+    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    fireEvent.click(screen.getByRole("button", { name: "새 숙제" }));
+
+    const submit = screen.getByRole("button", { name: "숙제 걸기" });
+    expect(submit).toBeDisabled();
+    expect(
+      screen.getByText("대상과 요일을 고르면 첫 주 일정이 여기에 나옵니다."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "기한 뒤 7일까지 받고, 검사표에 «늦»으로 따로 표시합니다",
+      ),
+    ).toBeInTheDocument();
+
+    // 대상 — 공용 고르기 창
+    fireEvent.click(screen.getByRole("button", { name: "대상 고르기" }));
+    const picker = await screen.findByRole("dialog", { name: "대상 고르기" });
+    fireEvent.click(
+      within(picker).getByRole("button", { name: /^중2 화목반/ }),
+    );
+    expect(
+      within(picker).getByRole("switch", { name: /반 전원/ }),
+    ).toBeChecked();
+    expect(within(picker).getAllByRole("checkbox")).toHaveLength(12);
+    expect(
+      within(picker).getByText("다른 듣기 숙제 1개 진행 중"),
+    ).toBeInTheDocument();
+    fireEvent.click(within(picker).getByRole("button", { name: "적용" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog", { name: "대상 고르기" })).toBeNull(),
+    );
+    expect(screen.getByText("12명 전원")).toBeInTheDocument();
+
+    fireEvent.click(within(group("학년")).getByRole("button", { name: "중2" }));
+    fireEvent.click(
+      within(group("난이도")).getByRole("button", { name: "중" }),
+    );
+    for (const day of ["월", "화", "수", "목", "금"])
+      fireEvent.click(
+        within(group("숙제 요일")).getByRole("button", { name: day }),
+      );
+
+    const side = screen.getByRole("region", { name: "이렇게 나갑니다" });
+    const rows = within(
+      within(side).getByRole("table", { name: "첫 주" }),
+    ).getAllByRole("row");
+    expect(rows).toHaveLength(5);
+    expect(rows[0]).toHaveTextContent(/12-14\s*월\s*2025 1회 중\s*1 ~ 5번/);
+    expect(rows[4]).toHaveTextContent(/12-18\s*금\s*2025 2회 중\s*1 ~ 5번/);
+    expect(side).toHaveTextContent(
+      "숙제 20번 · 100문항 — 중2 네 회차 변형 중 80문항, 이어서 2025 1회 변형 상 20문항",
+    );
+    expect(side).toHaveTextContent(
+      "지금 숙제(11-02 ~ 12-11 · 실제 기출 → 변형 하)가 끝난 다음 월요일부터 이어집니다.",
+    );
+    expect(screen.getByText("4주 · 숙제 20번")).toBeInTheDocument();
+
+    expect(submit).toBeEnabled();
+    fireEvent.click(submit);
+    await waitFor(() => expect(source.created).toHaveLength(1));
+    const sent = source.created[0]!;
+    expect(sent.requestId).toMatch(/^[0-9a-f-]{36}$/);
+    expect(sent).toMatchObject({
+      classIds: [mid2.id],
+      studentIds: [],
+      settings: {
+        start: { mode: "round", grade: "middle2", year: 2025, round: 1 },
+        kind: "mid",
+        weekdays: [1, 2, 3, 4, 5],
+        itemsPerDay: 5,
+        startDate: "2026-12-14",
+        endDate: "2027-01-08",
+        dictationScope: "wrongOnly",
+        dictationForm: "basic",
+        passMark: 70,
+        retryBelowPass: true,
+        afterRounds: "nextLevel",
+      },
+    });
+    await screen.findByRole("heading", { name: "걸린 숙제 4개" });
+    expect(screen.getByRole("status")).toHaveTextContent("숙제를 걸었습니다.");
+  });
+
+  it("반 전원을 끄고 학생을 고르면 학생 id 로 보낸다 · «유형만»은 유형 꼴", async () => {
+    const source = setup();
+    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    fireEvent.click(screen.getByRole("button", { name: "새 숙제" }));
+    fireEvent.click(screen.getByRole("button", { name: "대상 고르기" }));
+    const picker = await screen.findByRole("dialog", { name: "대상 고르기" });
+    fireEvent.click(
+      within(picker).getByRole("button", { name: /^중2 화목반/ }),
+    );
+    fireEvent.click(within(picker).getByRole("switch", { name: /반 전원/ }));
+    const boxes = within(picker).getAllByRole("checkbox");
+    boxes.slice(2).forEach((box) => fireEvent.click(box));
+    expect(
+      within(picker).getByText("고른 대상 · 중2 화목반 2명"),
+    ).toBeInTheDocument();
+    fireEvent.click(within(picker).getByRole("button", { name: "적용" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog", { name: "대상 고르기" })).toBeNull(),
+    );
+
+    fireEvent.click(
+      within(group("범위")).getByRole("button", { name: "유형만" }),
+    );
+    fireEvent.change(screen.getByRole("combobox", { name: "유형" }), {
+      target: { value: "detail" },
+    });
+    fireEvent.click(
+      within(group("받아쓰기")).getByRole("button", { name: "없음" }),
+    );
+    expect(screen.queryByRole("group", { name: "받아쓰기 꼴" })).toBeNull();
+    for (const day of ["월", "수"])
+      fireEvent.click(
+        within(group("숙제 요일")).getByRole("button", { name: day }),
+      );
+    fireEvent.click(screen.getByRole("button", { name: "숙제 걸기" }));
+    await waitFor(() => expect(source.created).toHaveLength(1));
+    expect(source.created[0]).toMatchObject({
+      classIds: [],
+      studentIds: mid2.students.slice(0, 2).map((s) => s.id),
+      settings: {
+        start: { mode: "type", type: "detail", grades: ["middle1"] },
+        weekdays: [1, 3],
+        dictationScope: "none",
+      },
+    });
+  });
+});
+
+describe("검사표", () => {
+  it("11월 칸 · 한 번에 맞힘 · 반 합계 · 지난 숙제를 안 한 학생 띠", async () => {
+    const source = setup();
+    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    await openCheck("11월");
+    const homeworkId = (await source.homeworks()).find(
+      (h) => h.settings.startDate === "2026-11-02",
+    )!.homeworkId;
+    const sheet = await source.check(homeworkId, "2026-11");
+    const table = screen.getByRole("table", { name: "검사표" });
+    expect(
+      within(table).getAllByRole("button", { name: /^김도현 / }),
+    ).toHaveLength(21);
+    expect(
+      within(table).getByRole("button", { name: "김도현 11-24(화) 늦게 함" }),
+    ).toBeInTheDocument();
+    expect(
+      within(table).getByRole("button", { name: "박지후 11-11(수) 안 함" }),
+    ).toBeInTheDocument();
+
+    const kim = sheet.rows.find((r) => r.name === "김도현")!;
+    const kimRow = within(table)
+      .getByRole("button", { name: "김도현" })
+      .closest("tr")!;
+    expect(kimRow).toHaveTextContent(
+      `${kim.firstTryRate}%${kim.firstTryCorrect}/${kim.itemsDone}`,
+    );
+    expect(kimRow).toHaveTextContent(`${kim.performanceRate}%`);
+
+    const sum = within(table).getByText("반 · 한 학생").closest("tr")!;
+    const doneOn = (date: string) =>
+      sheet.rows.filter((r) => r.marks[date] === "done").length;
+    expect(within(sum).getAllByRole("cell")[1]).toHaveTextContent(
+      String(doneOn("2026-11-02")),
+    );
+    expect(sum).toHaveTextContent(`평균 ${sheet.totals.firstTryRate}%`);
+
+    const banner = screen.getByRole("region", { name: "지난 숙제" });
+    expect(banner).toHaveTextContent("지난 숙제(12-09 수)를 안 한 학생 3명");
+    expect(
+      within(banner)
+        .getAllByRole("button")
+        .map((b) => b.textContent),
+    ).toEqual(["남궁하린", "이건우", "오태민"]);
+    expect(banner).toHaveTextContent(
+      "12-16 까지 늦게 낼 수 있음 · 오늘(12-10) 아직 5명",
+    );
+    expect(
+      screen.getByText(
+        "한 번에 맞힘 = 처음 고른 답이 맞은 문항 ÷ 푼 문항 · 수행률 = 한 날(늦게 포함) ÷ 숙제 날 · 합격률 = 받아쓰기 첫 번에 합격한 날 ÷ 받아쓰기 한 날",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("칸을 누르면 그날 기록 작은 창 — 처음 답 · 맞음 · 다시 들음 · 받아쓰기", async () => {
+    setup();
+    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    await openCheck("11월");
+    const cell = screen.getByRole("button", {
+      name: "김도현 11-24(화) 늦게 함",
+    });
+    fireEvent.click(cell);
+    const pop = await screen.findByRole("dialog", {
+      name: "김도현 · 11-24(화)",
+    });
+    expect(cell).toHaveAttribute("aria-expanded", "true");
+    expect(pop).toHaveTextContent(/늦게 함 — 11-2\d\(.\)에 냄/);
+    const table = within(pop).getByRole("table");
+    expect(
+      within(table)
+        .getAllByRole("columnheader")
+        .map((h) => h.textContent),
+    ).toEqual(["문항", "유형", "처음 답", "맞음", "다시 들음"]);
+    expect(within(table).getAllByRole("row")).toHaveLength(6);
+    // 다시 들은 수는 «N회» — 옆 «문항» 칸의 «10번»과 헷갈리지 않게(리드 2026-12-11)
+    for (const row of within(table).getAllByRole("row").slice(1)) {
+      const cells = within(row).getAllByRole("cell");
+      const plays = cells[cells.length - 1]!.textContent ?? "";
+      if (cells.length === 5) expect(plays).toMatch(/^(\d+회|—)$/);
+    }
+    fireEvent.click(within(pop).getByRole("button", { name: "닫기" }));
+    expect(
+      screen.queryByRole("dialog", { name: "김도현 · 11-24(화)" }),
+    ).toBeNull();
+    expect(cell).toHaveAttribute("aria-expanded", "false");
+  });
+});
+
+describe("그날 기록 — 하루가 여러 회차에 걸칠 때", () => {
+  it("«유형만» 하루 10문항이 회차 둘에 걸치면 회차마다 묶고, 머리도 회차 둘을 말한다", async () => {
+    setup();
+    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    const row = screen.getByRole("cell", { name: /고1 토요반/ }).closest("tr")!;
+    fireEvent.click(within(row).getByRole("button", { name: "검사표" }));
+    await screen.findByRole("table", { name: "검사표" });
+    const cell = screen.getByRole("button", { name: /^노하람 12-05\(토\) / });
+    fireEvent.click(cell);
+    const pop = await screen.findByRole("dialog", {
+      name: "노하람 · 12-05(토)",
+    });
+    const table = within(pop).getByRole("table");
+    // 회차마다 묶음 머리 한 줄 — «2025 1회 실제 · 10 ~ 20번» 꼴
+    const groups = within(table)
+      .getAllByRole("rowheader")
+      .map((h) => h.textContent ?? "");
+    expect(groups.length).toBeGreaterThanOrEqual(2);
+    for (const g of groups)
+      expect(g).toMatch(/^\d{4} \d회 실제 · \d+( ~ \d+)?번$/);
+    expect(new Set(groups).size).toBe(groups.length);
+    // 한 묶음 안에서는 문항 번호가 겹치지 않는다
+    for (const body of within(table).getAllByRole("rowgroup").slice(1)) {
+      const numbers = within(body)
+        .queryAllByRole("row")
+        .flatMap((r) => within(r).queryAllByRole("cell").slice(0, 1))
+        .map((c) => c.textContent);
+      expect(new Set(numbers).size).toBe(numbers.length);
+    }
+    // 머리 줄은 회차 하나의 번호 범위를 말하지 않는다
+    const lead = pop.querySelector("p")!.textContent ?? "";
+    expect(lead).not.toMatch(/\d+ ~ \d+번/);
+    expect(lead).toMatch(/회차 \d+개 · 10문항/);
+  });
+
+  it("운영 길(A4 의 날 문항 — 세트 id 없음)도 문항 id 로 회차를 찾아 같은 묶음이 된다", async () => {
+    const source = createLocalTeacherSource();
+    const studentId = demoStudentId("노하람");
+    const homeworkId = demoUuid("homework:high1");
+    const date = "2026-12-05";
+    const [report, sets, local] = await Promise.all([
+      source.report(studentId, { from: date, to: date, homeworkId }),
+      source.previewSets(),
+      source.day(homeworkId, studentId, date),
+    ]);
+    const viaReport = dayFromReport(report, sets, studentId, date);
+    expect(new Set(viaReport.items.map((i) => i.setId)).size).toBe(2);
+    expect(viaReport.items.map((i) => [i.itemId, i.setId])).toEqual(
+      local.items.map((i) => [i.itemId, i.setId]),
+    );
+  });
+});
+
+describe("학생 리포트 옆 창 · A4", () => {
+  it("이름을 누르면 기본 지난달 · 숫자 넷 · 낮음 문턱 · 한마디를 A4 로", async () => {
+    const source = setup();
+    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    await openCheck();
+    fireEvent.click(screen.getByRole("button", { name: "김도현" }));
+    const drawer = await screen.findByRole("dialog", { name: "김도현 리포트" });
+    const period = within(drawer).getByRole("combobox", { name: "기간" });
+    expect(period).toHaveValue("2026-11");
+    expect(
+      within(period).getByRole("option", { name: "11월 · 지난달" }),
+    ).toBeInTheDocument();
+
+    const report = await source.report(demoStudentId("김도현"), {
+      from: "2026-11-01",
+      to: "2026-11-30",
+    });
+    await waitFor(() =>
+      expect(
+        within(drawer).getByRole("group", { name: "한 번에 맞힘" }),
+      ).toHaveTextContent(`${report.homework.firstTryRate}%`),
+    );
+    const { cut, lines } = typeLines(report);
+    const types = within(drawer).getByRole("list", { name: /유형별/ });
+    expect(types).toHaveAccessibleName(`유형별 — 낮음은 ${cut}% 이하`);
+    for (const line of lines)
+      expect(
+        within(types)
+          .getByText(line.label)
+          .closest("li")!
+          .hasAttribute("data-weak"),
+      ).toBe(line.weak);
+
+    // 다시 들은 수는 «N회 다시»(문항 번호 «N번»과 가른다)
+    expect(report.replayed.length).toBeGreaterThan(0);
+    await waitFor(() =>
+      expect(
+        within(drawer).getAllByText(`${report.replayed[0]!.plays}회 다시`)
+          .length,
+      ).toBeGreaterThan(0),
+    );
+    expect(within(drawer).queryByText(/^\d+번 다시$/)).toBeNull();
+
+    fireEvent.change(
+      within(drawer).getByRole("textbox", { name: "A4 에 넣을 한마디" }),
+      { target: { value: "듣기 숙제를 꾸준히 했습니다." } },
+    );
+    const print = vi.spyOn(window, "print").mockImplementation(() => {});
+    fireEvent.click(within(drawer).getByRole("button", { name: "A4 인쇄" }));
+    await waitFor(() => expect(print).toHaveBeenCalledTimes(1));
+    const sheet = document.querySelector("[data-print-root]")!;
+    expect(sheet).toHaveTextContent("영어 듣기 숙제 리포트");
+    expect(sheet).toHaveTextContent("듣기 숙제를 꾸준히 했습니다.");
+    const plays = [...sheet.querySelectorAll("b")]
+      .map((b) => b.textContent ?? "")
+      .filter((t) => /^\d+(번|회)$/.test(t));
+    expect(plays.length).toBeGreaterThan(0);
+    for (const t of plays) expect(t).toMatch(/^\d+회$/);
+    act(() => {
+      window.dispatchEvent(new Event("afterprint"));
+    });
+    expect(document.querySelector("[data-print-root]")).toBeNull();
+    print.mockRestore();
+  });
+
+  it("A4 — 한마디가 비면 줄 친 빈 칸 넷, 쓰면 그 글", async () => {
+    const source = createLocalTeacherSource();
+    const report = await source.report(demoStudentId("김도현"), {
+      from: "2026-11-01",
+      to: "2026-11-30",
+    });
+    const sets = await source.previewSets();
+    const homeworks = await source.homeworks();
+    const { container, rerender } = render(
+      <ReportPaper
+        report={report}
+        sets={sets}
+        homeworks={homeworks}
+        className="중2 화목반"
+        academy="지어낸 영어학원"
+        note=""
+        printedOn="2026-12-10"
+      />,
+    );
+    expect(container.querySelectorAll("[data-rule]")).toHaveLength(4);
+    expect(container).toHaveTextContent("영어 듣기 숙제 리포트");
+    expect(container).toHaveTextContent("21번 · 월 ~ 금 하루 5문항");
+    rerender(
+      <ReportPaper
+        report={report}
+        sets={sets}
+        homeworks={homeworks}
+        className="중2 화목반"
+        academy="지어낸 영어학원"
+        note="받아쓰기 다시 하기를 잘 지켰습니다."
+        printedOn="2026-12-10"
+      />,
+    );
+    expect(container.querySelectorAll("[data-rule]")).toHaveLength(0);
+    expect(container).toHaveTextContent("받아쓰기 다시 하기를 잘 지켰습니다.");
+  });
+
+  it("A4 — 숙제 둘(반 숙제 + 따로 받은 숙제)이면 회차에 학년을 붙이고, 여섯 줄을 넘는 앞 회차는 한 줄로 묶는다", async () => {
+    const source = createLocalTeacherSource();
+    const report = await source.report(demoStudentId("서예준"), {
+      from: "2026-11-01",
+      to: "2026-11-30",
+    });
+    const sets = await source.previewSets();
+    const rows = reportRounds(report, sets);
+    expect(rows.length).toBeGreaterThan(6);
+    expect(rows.some((r) => r.title.startsWith("고1 "))).toBe(true);
+    expect(rows.some((r) => r.title.startsWith("중2 "))).toBe(true);
+
+    const folded = paperRounds(rows);
+    expect(folded).toHaveLength(6);
+    expect(folded[0]!.title).toBe(`그 앞 ${rows.length - 5}회차`);
+    const sum = (
+      xs: typeof rows,
+      k: "done" | "firstTryCorrect" | "sentencePlays",
+    ) => xs.reduce((n, r) => n + r[k], 0);
+    expect(sum(folded, "done")).toBe(sum(rows, "done"));
+    expect(sum(folded, "firstTryCorrect")).toBe(sum(rows, "firstTryCorrect"));
+    expect(folded.slice(1)).toEqual(rows.slice(-5));
+
+    const { container } = render(
+      <ReportPaper
+        report={report}
+        sets={sets}
+        homeworks={await source.homeworks()}
+        className="중2 화목반"
+        academy={null}
+        note=""
+        printedOn="2026-12-10"
+      />,
+    );
+    // 회차 표: 머리 + 여섯 줄 + 합계
+    expect(
+      container.querySelectorAll("table")[1]!.querySelectorAll("tr"),
+    ).toHaveLength(8);
+  });
+
+  it("A4 유형 줄은 열둘까지 — 낮음과 많이 푼 유형을 남긴다", () => {
+    const lines = Array.from({ length: 15 }, (_, i) => ({
+      type: `t${i}`,
+      weak: i === 14,
+      done: i,
+    }));
+    const { shown, rest } = paperTypes(lines);
+    expect(shown).toHaveLength(11);
+    expect(rest).toBe(4);
+    expect(shown.map((l) => l.type)).toContain("t14");
+    expect(shown.map((l) => l.type)).not.toContain("t0");
+    expect(paperTypes(lines.slice(0, 12)).rest).toBe(0);
+  });
+});
+
+describe("낮음 문턱 — 적힌(반올림한) 숫자끼리", () => {
+  const base = (
+    rate: number | null,
+    byType: StudentReport["byType"],
+  ): Pick<StudentReport, "byType" | "homework"> => ({
+    byType,
+    homework: { firstTryRate: rate } as StudentReport["homework"],
+  });
+  it("전체 74% → 64% 이하만 낮음", () => {
+    const { cut, lines } = typeLines(
+      base(74, {
+        detail: { done: 14, firstTryCorrect: 9 }, // 64.29 → 64
+        gist: { done: 20, firstTryCorrect: 13 }, // 65
+        number: { done: 31, firstTryCorrect: 20 }, // 64.52 → 65
+        reply: { done: 0, firstTryCorrect: 0 },
+      }),
+    );
+    expect(cut).toBe(64);
+    expect(lines.map((l) => [l.type, l.rate, l.weak])).toEqual([
+      ["gist", 65, false],
+      ["detail", 64, true],
+      ["number", 65, false],
+    ]);
+  });
+  it("전체가 없으면 낮음도 없다", () => {
+    expect(typeLines(base(null, {})).cut).toBeNull();
+  });
+  it("기간 고르기 — 기본은 지난달", () => {
+    const options = periodOptions("2026-12-10", "2026-11-02");
+    expect(options.map((o) => o.label).slice(0, 2)).toEqual([
+      "12월 · 이번 달",
+      "11월 · 지난달",
+    ]);
+    expect(periodOptions("2027-01-05", null)[1]).toMatchObject({
+      month: "2026-12",
+      from: "2026-12-01",
+      to: "2026-12-31",
+    });
+  });
+});
+
+describe("회차 · 반 전체 A4", () => {
+  it("«숙제에 쓰기»는 학년 · 시작 회차 · 난이도만 채워 새 숙제를 연다", async () => {
+    setup();
+    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    fireEvent.click(screen.getByRole("tab", { name: "회차" }));
+    const table = await screen.findByRole("table", { name: "회차" });
+    expect(table).toHaveTextContent("준비 중");
+    fireEvent.click(
+      within(table).getByRole("button", { name: "중1 2025 2회 변형 하 재생" }),
+    );
+    const bar = await screen.findByRole("region", { name: "재생 줄" });
+    await waitFor(() =>
+      expect(bar).toHaveTextContent("중1 · 2025 2회 · 변형 하"),
+    );
+    fireEvent.click(within(bar).getByRole("button", { name: "숙제에 쓰기" }));
+
+    expect(
+      await screen.findByText(/회차 표의 «숙제에 쓰기»로 채웠습니다/),
+    ).toHaveTextContent(
+      "회차 표의 «숙제에 쓰기»로 채웠습니다 — 중1 · 2025 2회 · 변형 하. 대상과 요일을 고르세요.",
+    );
+    expect(screen.getByRole("tab", { name: "숙제" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(pressed("학년")).toEqual(["중1"]);
+    expect(pressed("난이도")).toEqual(["하"]);
+    expect(pressed("숙제 요일")).toEqual([]);
+    expect(screen.getByRole("combobox", { name: "시작 회차" })).toHaveValue(
+      "2025-2",
+    );
+    expect(
+      screen.getByRole("button", { name: "대상 고르기" }).parentElement,
+    ).toHaveTextContent("아직 고르지 않음");
+    expect(
+      screen.getByText("요일을 고르면 숙제 수가 나옵니다"),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "숙제 걸기" })).toBeDisabled();
+  });
+
+  it("반 전체 A4 — 한 학생에 한 장 · 빈 칸 수", async () => {
+    setup();
+    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    await openCheck("11월");
+    fireEvent.click(screen.getByRole("button", { name: "반 전체 A4" }));
+    const dialog = await screen.findByRole("dialog", { name: "반 전체 A4" });
+    await within(dialog).findByRole("button", { name: "12장 인쇄하기" });
+    const strip = within(dialog).getByRole("region", {
+      name: "반 전체 A4 지면",
+    });
+    await waitFor(() =>
+      expect(strip.querySelectorAll("figure")).toHaveLength(12),
+    );
+    expect(dialog).toHaveTextContent(
+      "한마디를 쓰지 않은 12명은 줄 친 빈 칸으로 나갑니다. 쪽을 누르면 크게 봅니다.",
+    );
+    expect(dialog).toHaveTextContent(
+      "12장 · A4 세로 · 기간 2026년 11월 · 한마디 있음 0명 · 빈 칸 12명",
+    );
+
+    // 찍으면 창을 닫고, 인쇄 뿌리에 열두 장이 선다
+    const print = vi.spyOn(window, "print").mockImplementation(() => {});
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "12장 인쇄하기" }),
+    );
+    await waitFor(() => expect(print).toHaveBeenCalled());
+    expect(screen.queryByRole("dialog", { name: "반 전체 A4" })).toBeNull();
+    expect(document.querySelectorAll("[data-print-root] article")).toHaveLength(
+      12,
+    );
+    act(() => {
+      window.dispatchEvent(new Event("afterprint"));
+    });
+    expect(document.querySelector("[data-print-root]")).toBeNull();
+    print.mockRestore();
+  });
+});

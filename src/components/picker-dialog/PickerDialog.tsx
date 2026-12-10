@@ -37,8 +37,8 @@ export function PickerDialog({
   children,
 }: {
   title: string;
-  /** 머리의 닫기 단추 글. */
-  doneLabel?: string;
+  /** 머리의 닫기 단추 글(아이콘을 앞에 둘 수 있다 — 아이콘은 aria-hidden). */
+  doneLabel?: ReactNode;
   /** 머리 단추를 끈다 — 적용을 막는 까닭이 창 안에 있을 때(W4 «구성 조건»). */
   doneDisabled?: boolean;
   /**

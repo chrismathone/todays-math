@@ -1,0 +1,510 @@
+/**
+ * 서버 없이 도는 교사 원천 — `/dev/listening-practice-teacher` 시연과 화면 시험이 쓴다(D-166).
+ *
+ * 숫자는 서버와 **같은 순수 함수**(`report.ts` checkSheet · studentReport, `homework.ts`)로 센다 — 시연의 숫자가 운영의 셈과
+ * 같다. 응답 꼴은 `source.ts` 의 4차 꼴(서버 갈래 547c73a84)로 맞춘다(그날 문항 `days[].items` · 실전 `timeUp` 등).
+ * 그날 기록 창의 «처음 고른 답 · 다시 들음»은 서버에 아직 없는 칸이라 시연만 채운다(teacher-ui.md §5).
+ */
+import { practiceHomeworkCreateSchema } from "@/contracts/listeningPracticeHttp.contract";
+import type { ListeningPracticeSet } from "@/contracts/listeningPractice.contract";
+import {
+  daysBetween,
+  homeworkSequence,
+  monthRange,
+  planForDate,
+  type CatalogSetSummary,
+  type PlannedItem,
+} from "@/lib/english/listening/practice/homework";
+import {
+  checkSheet,
+  studentReport,
+  type HomeworkItemRecord,
+} from "@/lib/english/listening/practice/report";
+import {
+  DEMO_ACADEMY,
+  DEMO_CLASSES,
+  DEMO_HOMEWORKS,
+  DEMO_TODAY,
+  demoCatalog,
+  demoRecords,
+  homeworkStudents,
+  demoUuid,
+  fabricatedPracticeSet,
+  type DemoHomework,
+  type DemoRecord,
+  type DemoSet,
+} from "./demoData";
+import { DEFAULT_RELISTEN } from "./model";
+import {
+  PracticeRequestError,
+  type CheckSheet,
+  type DayRecord,
+  type FirstTryMark,
+  type HomeworkCreateInput,
+  type HomeworkCreated,
+  type HomeworkDetail,
+  type HomeworkSummary,
+  type PreviewSet,
+  type PreviewSetSummary,
+  type StudentReport,
+  type TeacherPracticeSource,
+} from "./source";
+
+export interface LocalSourceOptions {
+  /** 저장소 밖 자료에서 읽은 세트 요약(없으면 지어낸 세트만) */
+  real?: readonly DemoSet[];
+  /** 저장소 밖 세트의 계약 꼴(미리 듣기 · 대본) — 개발 경로로 읽는다 */
+  fetchReal?: (
+    setId: string,
+    signal?: AbortSignal,
+  ) => Promise<ListeningPracticeSet>;
+  audioUrl?: (setId: string, assetId: string) => string;
+  imageUrl?: (setId: string, key: string) => string;
+  today?: string;
+  /** 응답을 늦춘다(ms) — 시연에서 읽는 중 모습을 보려면 */
+  delay?: number;
+}
+
+interface StoredHomework extends DemoHomework {
+  students: { studentId: string; name: string; classId: string | null }[];
+  sequence: PlannedItem[];
+}
+
+export function createLocalTeacherSource(
+  options: LocalSourceOptions = {},
+): TeacherPracticeSource & {
+  /** 시험이 본다 — 받은 만들기 요청 */
+  created: HomeworkCreateInput[];
+} {
+  const today = options.today ?? DEMO_TODAY;
+  const real = options.real ?? [];
+  const catalog = demoCatalog(real);
+  const byId = new Map(catalog.map((s) => [s.setId, s]));
+  const summaries: CatalogSetSummary[] = catalog.map((s) => ({
+    setId: s.setId,
+    grade: s.grade,
+    year: s.year,
+    round: s.round,
+    kind: s.kind,
+    items: s.items.map(({ itemId, number, type }) => ({
+      itemId,
+      number,
+      type,
+    })),
+  }));
+  const itemIndex = new Map(
+    catalog.flatMap((s) =>
+      s.items.map(
+        (i) =>
+          [
+            i.itemId,
+            { setId: s.setId, number: i.number, type: i.type },
+          ] as const,
+      ),
+    ),
+  );
+  const { records, exams } = demoRecords(catalog);
+  const studentName = new Map(
+    DEMO_CLASSES.flatMap((c) => c.students.map((s) => [s.id, s.name] as const)),
+  );
+  const classOf = new Map(
+    DEMO_CLASSES.flatMap((c) => c.students.map((s) => [s.id, c.id] as const)),
+  );
+  const homeworks: StoredHomework[] = DEMO_HOMEWORKS.map((h) => ({
+    ...h,
+    students: homeworkStudents(h),
+    sequence: homeworkSequence(h.settings, summaries),
+  }));
+  const requests = new Map<string, HomeworkCreated>();
+  const created: HomeworkCreateInput[] = [];
+
+  const wait = async <T>(value: T, signal?: AbortSignal): Promise<T> => {
+    if (options.delay) await new Promise((r) => setTimeout(r, options.delay));
+    if (signal?.aborted) throw new DOMException("aborted", "AbortError");
+    return value;
+  };
+  const notFound = () =>
+    new PracticeRequestError("찾을 수 없습니다.", 404, "NOT_FOUND");
+  const find = (id: string) => {
+    const hw = homeworks.find((h) => h.homeworkId === id);
+    if (!hw) throw notFound();
+    return hw;
+  };
+  const summary = (h: StoredHomework): HomeworkSummary => ({
+    homeworkId: h.homeworkId,
+    revision: h.revision,
+    settings: h.settings,
+    sequenceLength: h.sequence.length,
+    createdAt: h.createdAt,
+    cancelledAt: h.cancelledAt,
+  });
+  const toItemRecord = (r: DemoRecord): HomeworkItemRecord => ({
+    studentId: r.studentId,
+    date: r.date,
+    itemId: r.itemId,
+    record: r.record,
+    late: r.late,
+  });
+  const preview = (set: DemoSet): PreviewSetSummary => ({
+    setId: set.setId,
+    grade: set.grade,
+    year: set.year,
+    round: set.round,
+    kind: set.kind,
+    items: set.items.map(({ itemId, number, type }) => ({
+      itemId,
+      number,
+      type,
+    })),
+    version: 1,
+    origin: set.kind === "original" ? "original" : "variant",
+    durationMs: set.durationMs,
+  });
+  const fullSet = async (setId: string, signal?: AbortSignal) => {
+    const set = byId.get(setId);
+    if (!set) throw notFound();
+    if (set.fabricated) return fabricatedPracticeSet(set);
+    if (!options.fetchReal) throw notFound();
+    return options.fetchReal(setId, signal);
+  };
+
+  function report(
+    studentId: string,
+    query: { from: string; to: string; homeworkId?: string },
+  ): Omit<StudentReport, "replayed"> & {
+    replayed: (StudentReport["replayed"][number] & { sentenceIndex: number })[];
+  } {
+    if (!studentName.has(studentId)) throw notFound();
+    let mine = homeworks.filter(
+      (h) =>
+        h.students.some((s) => s.studentId === studentId) &&
+        h.settings.startDate <= query.to &&
+        h.settings.endDate >= query.from,
+    );
+    if (query.homeworkId) {
+      mine = mine.filter((h) => h.homeworkId === query.homeworkId);
+      if (!mine.length) throw notFound();
+    }
+    const firstTry = new Map<string, FirstTryMark | null>(
+      records
+        .filter((r) => r.studentId === studentId)
+        .map(
+          (r) => [`${r.homeworkId}|${r.date}|${r.itemId}`, r.firstTry] as const,
+        ),
+    );
+    const result = studentReport({
+      studentId,
+      from: query.from,
+      to: query.to,
+      today,
+      items: itemIndex,
+      homeworks: mine.map((h) => ({
+        homeworkId: h.homeworkId,
+        settings: h.settings,
+        sequence: h.sequence,
+        cancelledDate: h.cancelledAt ? h.cancelledAt.slice(0, 10) : null,
+        records: records
+          .filter(
+            (r) => r.homeworkId === h.homeworkId && r.studentId === studentId,
+          )
+          .map(toItemRecord),
+      })),
+    });
+    const label = (setId: string) => {
+      const set = byId.get(setId);
+      return {
+        grade: set?.grade ?? null,
+        year: set?.year ?? null,
+        round: set?.round ?? null,
+        kind: set?.kind ?? null,
+      };
+    };
+    const done = new Set<string>(
+      records
+        .filter((r) => r.studentId === studentId && r.record.done)
+        .map((r) => `${r.homeworkId}|${r.date}|${r.itemId}`),
+    );
+    const start = `${query.from}T00:00:00+09:00`;
+    const end = `${query.to}T23:59:59+09:00`;
+    return {
+      student: { id: studentId, name: studentName.get(studentId)! },
+      period: { from: query.from, to: query.to },
+      today,
+      homeworks: mine.map((h) => ({
+        homeworkId: h.homeworkId,
+        startDate: h.settings.startDate,
+        endDate: h.settings.endDate,
+        dictationScope: h.settings.dictationScope,
+        passMark: h.settings.passMark,
+        cancelledAt: h.cancelledAt,
+      })),
+      homework: result.homework,
+      days: result.days.map((d) => {
+        const hw = mine.find((h) => h.homeworkId === d.homeworkId)!;
+        return {
+          ...d,
+          items: planForDate(hw.settings, hw.sequence, d.date).map((p) => {
+            const key = `${d.homeworkId}|${d.date}|${p.itemId}`;
+            return {
+              itemId: p.itemId,
+              number: itemIndex.get(p.itemId)?.number ?? null,
+              done: done.has(key),
+              firstTry: done.has(key) ? (firstTry.get(key) ?? null) : null,
+            };
+          }),
+        };
+      }),
+      rounds: result.rounds.map(({ setId, ...r }) => ({
+        setId,
+        ...label(setId),
+        ...r,
+      })),
+      byType: result.byType,
+      replayed: result.replayed.map((r) => {
+        const item = itemIndex.get(r.itemId);
+        return {
+          itemId: r.itemId,
+          date: r.date,
+          sentence: r.sentence,
+          sentenceIndex: r.sentence,
+          plays: r.plays,
+          setId: item?.setId ?? null,
+          number: item?.number ?? null,
+          type: item?.type ?? null,
+          speaker: null,
+          en: null,
+        };
+      }),
+      exams: exams
+        .filter(
+          (e) =>
+            e.studentId === studentId &&
+            Date.parse(e.finishedAt) >= Date.parse(start) &&
+            Date.parse(e.finishedAt) <= Date.parse(end),
+        )
+        .map((e, k) => {
+          const set = byId.get(e.setId);
+          return {
+            examId: demoUuid(`exam:${studentId}:${k}`),
+            setId: e.setId,
+            year: set?.year ?? null,
+            round: set?.round ?? null,
+            kind: set?.kind ?? null,
+            finishedAt: e.finishedAt,
+            score: Math.round((100 * e.correct) / e.total),
+            correct: e.correct,
+            total: e.total,
+            timeUp: e.timeUp,
+          };
+        }),
+    };
+  }
+
+  const source: TeacherPracticeSource & { created: HomeworkCreateInput[] } = {
+    created,
+    today: () => today,
+    academy: DEMO_ACADEMY,
+    classes: (signal) => wait(DEMO_CLASSES, signal),
+    homeworks: (signal) =>
+      wait(
+        [...homeworks]
+          .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+          .map(summary),
+        signal,
+      ),
+    homework: async (id, signal) => {
+      const h = find(id);
+      const detail: HomeworkDetail = { ...summary(h), students: h.students };
+      return wait(detail, signal);
+    },
+    createHomework: async (input, signal) => {
+      created.push(input);
+      const parsed = practiceHomeworkCreateSchema.safeParse(input);
+      if (!parsed.success)
+        throw new PracticeRequestError(
+          parsed.error.issues[0]?.message ?? "요청을 확인해 주세요.",
+          400,
+          "INVALID",
+        );
+      const prior = requests.get(parsed.data.requestId);
+      if (prior) return wait(prior, signal);
+      // 안 주면 서버처럼 종류 기본값을 적어 둔다(계약 5차 27)
+      const settings = {
+        ...parsed.data.settings,
+        relistenAdvance:
+          parsed.data.settings.relistenAdvance ?? DEFAULT_RELISTEN,
+      };
+      if (settings.startDate < today)
+        throw new PracticeRequestError(
+          "시작일은 오늘부터 고를 수 있습니다.",
+          400,
+          "INVALID",
+        );
+      const ids = new Set(parsed.data.studentIds);
+      for (const classId of parsed.data.classIds)
+        for (const s of DEMO_CLASSES.find((c) => c.id === classId)?.students ??
+          [])
+          ids.add(s.id);
+      const sequence = homeworkSequence(settings, summaries);
+      const homeworkId = demoUuid(`homework:new:${parsed.data.requestId}`);
+      homeworks.push({
+        homeworkId,
+        revision: 1,
+        createdAt: `${today}T03:00:00.000Z`,
+        cancelledAt: null,
+        classKey: "mid2",
+        settings,
+        students: [...ids].map((id) => ({
+          studentId: id,
+          name: studentName.get(id) ?? "",
+          classId: classOf.get(id) ?? null,
+        })),
+        sequence,
+      });
+      const result: HomeworkCreated = {
+        homeworkId,
+        revision: 1,
+        students: ids.size,
+        sequenceLength: sequence.length,
+      };
+      requests.set(parsed.data.requestId, result);
+      return wait(result, signal);
+    },
+    check: async (homeworkId, month, signal) => {
+      const h = find(homeworkId);
+      const shown = month ?? today.slice(0, 7);
+      const { from, to } = monthRange(shown);
+      const sheet = checkSheet({
+        settings: h.settings,
+        sequence: h.sequence,
+        studentIds: h.students.map((s) => s.studentId),
+        records: records
+          .filter(
+            (r) =>
+              r.homeworkId === homeworkId && r.date >= from && r.date <= to,
+          )
+          .map(toItemRecord),
+        month: shown,
+        today,
+        cancelledDate: h.cancelledAt ? h.cancelledAt.slice(0, 10) : null,
+      });
+      const result: CheckSheet = {
+        homeworkId,
+        dictationScope: h.settings.dictationScope,
+        passMark: h.settings.passMark,
+        ...sheet,
+        rows: sheet.rows.map((r) => ({
+          ...r,
+          name: studentName.get(r.studentId) ?? "",
+        })),
+      };
+      return wait(result, signal);
+    },
+    day: async (homeworkId, studentId, date, signal) => {
+      const h = find(homeworkId);
+      const one = report(studentId, { from: date, to: date, homeworkId });
+      const day = one.days.find((d) => d.date === date) ?? null;
+      const mine = records.filter(
+        (r) =>
+          r.homeworkId === homeworkId &&
+          r.studentId === studentId &&
+          r.date === date,
+      );
+      const plan = planForDate(h.settings, h.sequence, date);
+      const dictated = mine.filter((r) => r.record.dictationAttempts > 0);
+      const avg = (values: number[]) =>
+        values.length
+          ? Math.round(values.reduce((a, b) => a + b, 0) / values.length)
+          : null;
+      const firstScore = avg(
+        dictated.map((r) => r.record.dictationFirstScore ?? 0),
+      );
+      const lastScore = avg(dictated.map((r) => r.record.dictationScore ?? 0));
+      const result: DayRecord = {
+        studentId,
+        date,
+        mark:
+          day?.mark ??
+          (date === today ? (mine.length ? "partial" : "open") : null),
+        lateOn: mine.find((r) => r.lateOn)?.lateOn ?? null,
+        setId: plan[0]?.setId ?? null,
+        items: plan.map((p) => {
+          const r = mine.find((x) => x.itemId === p.itemId);
+          const item = itemIndex.get(p.itemId);
+          const answer =
+            byId.get(p.setId)?.items.find((i) => i.itemId === p.itemId)
+              ?.answer ?? null;
+          return {
+            itemId: p.itemId,
+            setId: p.setId,
+            number: item?.number ?? null,
+            type: item?.type ?? null,
+            done: !!r,
+            firstChoice: r ? r.firstChoice : null,
+            correct: r ? r.firstTry.correct : null,
+            answer,
+            replays: r ? r.record.sentencePlays : null,
+            earlier: r?.firstTry.earlier ? r.firstTry : null,
+          };
+        }),
+        dictation: dictated.length
+          ? {
+              wrong: mine.filter((r) => !r.firstTry.correct).length,
+              form: dictated[0]!.record.dictationForm,
+              firstScore,
+              firstPassed:
+                firstScore === null ? null : firstScore >= h.settings.passMark,
+              lastScore,
+            }
+          : null,
+      };
+      return wait(result, signal);
+    },
+    report: async (studentId, query, signal) => {
+      if (daysBetween(query.from, query.to) > 366 || query.from > query.to)
+        throw new PracticeRequestError("기간을 확인해 주세요.", 400, "INVALID");
+      const result = report(studentId, query);
+      // 다시 들은 문장의 글 — 그 세트에서(지어낸 세트는 지어낸 글 · 저장소 밖 세트는 그 자리에서 읽는다)
+      const replayed = await Promise.all(
+        result.replayed.map(async ({ sentenceIndex, ...r }) => {
+          if (!r.setId) return r;
+          const set = await fullSet(r.setId, signal).catch(() => null);
+          const sentence =
+            set?.items
+              .find((i) => i.itemId === r.itemId)
+              ?.sentences.find((s) => s.index === sentenceIndex) ?? null;
+          return {
+            ...r,
+            speaker: sentence?.speaker ?? null,
+            en: sentence?.en ?? null,
+          };
+        }),
+      );
+      return wait({ ...result, replayed }, signal);
+    },
+    previewSets: (signal) => wait(catalog.map(preview), signal),
+    previewSet: async (setId, signal) => {
+      const set = byId.get(setId);
+      if (!set) throw notFound();
+      const full = await fullSet(setId, signal);
+      const audio = [
+        ...new Map(
+          full.items.map((i) => [i.audio.assetId, i.audio.endMs] as const),
+        ),
+      ].map(([assetId]) => ({ assetId, durationMs: set.durationMs }));
+      const result: PreviewSet = {
+        version: 1,
+        origin: set.kind === "original" ? "original" : "variant",
+        audio,
+        set: full,
+      };
+      return wait(result, signal);
+    },
+    audioUrl: (setId, assetId) =>
+      byId.get(setId)?.fabricated
+        ? ""
+        : (options.audioUrl?.(setId, assetId) ?? ""),
+    imageUrl: (setId, key) => options.imageUrl?.(setId, key) ?? "",
+  };
+  return source;
+}
