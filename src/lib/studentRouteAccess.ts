@@ -209,6 +209,46 @@ const ACTIVE_RULES: readonly Rule[] = [
     why: "시험 시작 전 기기 소리 확인",
   },
   {
+    methods: ["GET"],
+    path: "/api/english/learn/listening/practice/sets",
+    why: "듣기평가 연습 회차 목록(D-166)",
+  },
+  {
+    methods: ["GET"],
+    path: "/api/english/learn/listening/practice/today",
+    why: "본인의 오늘 듣기 숙제",
+  },
+  {
+    methods: ["POST"],
+    path: "/api/english/learn/listening/practice/runs",
+    why: "본인의 듣기 연습 한 문항 시작",
+  },
+  {
+    methods: ["GET"],
+    path: "/api/english/learn/listening/practice/runs/{id}",
+    why: "본인의 듣기 연습 한 문항 상태",
+  },
+  {
+    methods: ["POST"],
+    path: "/api/english/learn/listening/practice/runs/{id}/events",
+    why: "본인의 듣기 연습 차례 넘기기 · 받아쓰기 제출",
+  },
+  {
+    methods: ["POST"],
+    path: "/api/english/learn/listening/practice/exams",
+    why: "본인의 듣기 실전 시작 — 취소 없음",
+  },
+  {
+    methods: ["GET"],
+    path: "/api/english/learn/listening/practice/exams/{id}",
+    why: "본인의 듣기 실전 상태 · 채점",
+  },
+  {
+    methods: ["POST"],
+    path: "/api/english/learn/listening/practice/exams/{id}/events",
+    why: "본인의 듣기 실전 답 · 다음 문항",
+  },
+  {
     methods: PAGE,
     path: "/learn/math-explorers",
     why: "학생별 개념 탐험과 기억 복습",
