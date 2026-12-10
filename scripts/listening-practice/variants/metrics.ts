@@ -3,6 +3,10 @@
  *
  *   npx tsx scripts/listening-practice/variants/metrics.ts --grade 고1 --round 2025-1            # 표를 찍고 `metrics.json` 을 쓴다
  *   npx tsx scripts/listening-practice/variants/metrics.ts --grade 고1 --round 2025-1 --strict   # 기준을 넘으면 실패(종료 코드 1)
+ *   npx tsx scripts/listening-practice/variants/metrics.ts --grade 고1 --round 2025-1 --strict --before-synthesis   # 2단계(합성 전)
+ *
+ * `--strict` 는 «잴 것이 없음»도 실패로 낸다(검토 F6): 세 단계 원고 · 사다리 · 원본 대화 속도 · 단계마다 대화 속도.
+ * 합성 전(2단계)에는 `--before-synthesis` 로 속도 기준(원본 대비 · 속도 사다리)만 뺀다.
  *
  * 한 담화 두 문항(`sharedWith`)은 담화를 한 번만 센다(원본도 담화를 앞 번호에 둔다 — `parseOriginalScript`).
  *
@@ -225,6 +229,9 @@ export function numberLadder(
 function main() {
   const ref = roundFromArgs();
   const strict = process.argv.includes("--strict");
+  const beforeSynthesis = process.argv.includes("--before-synthesis");
+  /** 잴 것이 없어 건너뛴 기준 — `--strict` 면 실패다. */
+  const unmeasured: string[] = [];
   const list = parseNgsl(
     readFileSync(NGSL_FORMS_CSV, "utf8"),
     readFileSync(NGSL_STATS_CSV, "utf8"),
@@ -260,7 +267,10 @@ function main() {
   };
   for (const level of LEVELS) {
     const source = loadSource(ref, level);
-    if (!source) continue;
+    if (!source) {
+      unmeasured.push(`${level} 원고(source.json)가 없음`);
+      continue;
+    }
     const items: ItemText[] = spokenItemTexts(source);
     itemsByLevel.set(level, items);
     const overlap = overlapByItem(items, original);
@@ -354,23 +364,35 @@ function main() {
     ["대화 구간 속도", (row) => row.dialogueWpm],
   ];
   for (const [label, value] of climbs) {
+    if (beforeSynthesis && label === "대화 구간 속도") continue;
     const values = LEVELS.map((level) =>
       byLevel.get(level) ? value(byLevel.get(level)!) : null,
     );
-    if (values.some((v) => v === null)) continue;
+    if (values.some((v) => v === null)) {
+      unmeasured.push(`사다리 ${label}: 세 단계 값이 다 있지 않음`);
+      continue;
+    }
     if (!(values[0]! < values[1]! && values[1]! < values[2]!))
       failures.push(
         `사다리 ${label}: 하 ${values[0]!.toFixed(3)} · 중 ${values[1]!.toFixed(3)} · 상 ${values[2]!.toFixed(3)} — 오르지 않음`,
       );
   }
-  if (!originalRow.dialogueWpm)
+  if (!beforeSynthesis && !originalRow.dialogueWpm) {
     console.log(
-      "\n원본 대화 속도가 없습니다 — measure-original.ts --yes · --analyze 를 먼저(속도 «원본 대비» 기준을 건너뜀).",
+      "\n원본 대화 속도가 없습니다 — measure-original.ts 를 먼저(속도 «원본 대비» 기준을 건너뜀).",
     );
-  if (originalRow.dialogueWpm)
+    unmeasured.push("원본 대화 속도(structure.json)가 없음");
+  }
+  if (!beforeSynthesis && originalRow.dialogueWpm)
     for (const level of LEVELS) {
       const row = byLevel.get(level);
-      if (!row?.dialogueWpm) continue;
+      if (!row?.dialogueWpm) {
+        if (byLevel.get(level))
+          unmeasured.push(
+            `${level} 대화 속도가 없음(timeline.json — 합성 전?)`,
+          );
+        continue;
+      }
       const ratio = row.dialogueWpm / originalRow.dialogueWpm;
       const [lo, hi] = THRESHOLDS.dialogueWpmRatio[level];
       console.log(
@@ -383,16 +405,22 @@ function main() {
     path.join(variantRoot(ref), "metrics.json"),
     `${JSON.stringify(result, null, 2)}\n`,
   );
+  if (unmeasured.length) {
+    console.log(`\n잴 것이 없어 건너뛴 기준 ${unmeasured.length}:`);
+    for (const line of unmeasured) console.log(`- ${line}`);
+  }
   if (failures.length) {
     console.log(`\n기준을 넘은 것 ${failures.length}:`);
     for (const failure of failures) console.log(`- ${failure}`);
-    if (strict) process.exit(1);
   } else console.log("\n기준을 넘은 것 없음.");
+  if (strict && (failures.length || unmeasured.length)) process.exit(1);
 }
 
-try {
-  main();
-} catch (error) {
-  console.error(error instanceof Error ? error.message : error);
-  process.exit(1);
-}
+// import 만으로는 돌지 않는다(시험이 `numberLadder` 를 부른다 — 검토 S8).
+if (process.argv[1]?.endsWith("metrics.ts"))
+  try {
+    main();
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : error);
+    process.exit(1);
+  }

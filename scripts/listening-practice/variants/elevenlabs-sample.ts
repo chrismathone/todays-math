@@ -2,8 +2,10 @@
  * ElevenLabs 견줌 — **같은 두 문항만**(중 세트 10번 독백 · 13번 대화) 같은 방식(문장 하나씩 합성 → 같은 쉼으로 잇기)으로
  * 만들어 OpenAI 판과 나란히 둔다. 두 판 모두 같은 전사 모델로 받아 적어 낱말 오류율을 견준다.
  *
- *   npx tsx scripts/listening-practice/variants/elevenlabs-sample.ts --grade 중2 --round 2026-2            # 계획(글자 수 · 값)
- *   npx tsx scripts/listening-practice/variants/elevenlabs-sample.ts --grade 중2 --round 2026-2 --yes      # 합성 + 전사(값 듦)
+ *   npx tsx scripts/listening-practice/variants/elevenlabs-sample.ts --grade 중2 --round 2026-2 --pilot            # 계획(글자 수 · 값)
+ *   npx tsx scripts/listening-practice/variants/elevenlabs-sample.ts --grade 중2 --round 2026-2 --pilot --yes      # 합성 + 전사(값 듦)
+ *
+ * 시범 회차에 쓰므로 `--pilot` 이 있어야 돈다(검토 F5). 예산 문(`lib/budget.ts`)은 OpenAI 몫만 세므로 이 도구에는 없다.
  *
  * 엔진은 OpenAI 로 정해졌다(원장님 2026-12-11) — 이 도구는 시범의 견줌 기록을 다시 낼 때만 쓴다.
  *
@@ -23,6 +25,7 @@ import {
   levelDir,
   readKeyFromFile,
   roundFromArgs,
+  guardPilotRound,
   variantRoot,
   type RoundRef,
 } from "./lib/paths";
@@ -215,6 +218,7 @@ async function elevenSpeech(
 
 async function main() {
   const ref = roundFromArgs();
+  guardPilotRound(ref);
   const COMPARE_DIR = compareDir(ref);
   const yes = hasYes();
   const { source } = speechRequests(ref, COMPARE_LEVEL);
