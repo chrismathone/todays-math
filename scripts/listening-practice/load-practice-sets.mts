@@ -76,7 +76,8 @@ if (flags.has("help") || !folders.length) {
 if ((values.audio?.length ?? 0) > 1 || (values.audio && folders.length > 1))
   throw new Error("--audio 는 폴더 하나와만 씁니다.");
 const apply = flags.has("apply");
-const owner = values.owner?.[0];
+// 사용자 id 는 소문자 한 꼴로(2차 2S2 — 운반 세트 ID 가 이 글자에서 정해진다. 싣기 속도 한 번 더 소문자로 만든다)
+const owner = values.owner?.[0]?.toLowerCase();
 if (apply) {
   if (process.env.VITEST || process.env.CI)
     throw new Error("시험 · CI 에서는 싣지 않습니다.");

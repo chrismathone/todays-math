@@ -13,6 +13,15 @@ import {
 } from "./listeningPractice.contract";
 import { listeningQuestionTypeSchema } from "./englishListeningMetadata.contract";
 
+/**
+ * 연습 id(uuid)의 한 꼴 — 소문자(세트 저장소 2차 검토 2S1). uuid 검사는 대문자도 지나고 SQL `::uuid` 는 대소문자를 가리지 않지만,
+ * 판정은 DB 가 돌려준 소문자 값과 글자로 견준다(대문자 setId 로 실전 중 «지금 문항의 그림만»이 풀렸다 — 1차 B1). 그래서 들어오는
+ * uuid 는 이 계약의 `practiceUuidSchema` 한 곳에서 소문자가 된다 — 학생 · 교사 JSON API 의 본문 · 질의 · 경로, 매체 길의 경로(`mediaHttp.ts`)
+ * 와 그 판정(`media.ts`)이 모두 이 함수를 쓴다.
+ */
+export const practiceId = (value: string) => value.toLowerCase();
+export const practiceUuidSchema = z.uuid().transform(practiceId);
+
 const DATE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 export const practiceDateSchema = z
   .string()
@@ -111,9 +120,9 @@ export type ListeningPracticeHomeworkSettings = z.infer<
 export const practiceHomeworkCreateSchema = z
   .strictObject({
     /** 멱등 열쇠 — 화면이 숙제 만들기 창을 열 때 하나 짓는다. 같은 교사가 같은 열쇠로 두 번 보내면 처음 것 하나 */
-    requestId: z.uuid(),
-    classIds: z.array(z.uuid()).max(30).default([]),
-    studentIds: z.array(z.uuid()).max(300).default([]),
+    requestId: practiceUuidSchema,
+    classIds: z.array(practiceUuidSchema).max(30).default([]),
+    studentIds: z.array(practiceUuidSchema).max(300).default([]),
     settings: listeningPracticeHomeworkSettingsSchema,
   })
   .refine((v) => v.classIds.length + v.studentIds.length > 0, {
@@ -126,16 +135,16 @@ export const practiceRevisionSchema = z.strictObject({
 
 export const practiceRunStartSchema = z
   .strictObject({
-    setId: z.uuid(),
-    itemId: z.uuid(),
+    setId: practiceUuidSchema,
+    itemId: practiceUuidSchema,
     /** 숙제로 푸는 판이면 그 숙제 */
-    homeworkId: z.uuid().optional(),
+    homeworkId: practiceUuidSchema.optional(),
     /** 숙제의 그날 — 없으면 오늘(학원 날짜). 늦은 숙제는 기한 뒤 7일까지 */
     homeworkDate: practiceDateSchema.optional(),
     /** 혼자 연습의 받아쓰기 형 — 학생이 회차를 시작할 때 한 번 고른다(숙제 판은 교사의 형을 쓰고 이 값은 안 본다) */
     dictationForm: practiceDictationFormSchema.optional(),
     /** «틀린 문항 연습하기» — 이 실전에서 틀린 문항이면 그 틀림을 «첫 번째 틀림»으로 이어받는다(혼자 연습만) */
-    fromExamId: z.uuid().optional(),
+    fromExamId: practiceUuidSchema.optional(),
   })
   .refine((v) => v.homeworkId !== undefined || v.dictationForm !== undefined, {
     path: ["dictationForm"],
@@ -187,7 +196,9 @@ export const practiceRunCommandSchema = z.strictObject({
   event: practiceRunEventSchema,
 });
 
-export const practiceExamStartSchema = z.strictObject({ setId: z.uuid() });
+export const practiceExamStartSchema = z.strictObject({
+  setId: practiceUuidSchema,
+});
 /**
  * 화면이 보이던 **걸음**(`current`) — 서버가 시각으로 넘겼으면 409 `MOVED_ON` 과 새 상태. 걸음은 문항 하나 또는
  * 한 담화를 같이 쓰는 묶음(고2 · 고3 19 · 20번 — 한 화면에 물음 둘 · 원장님 2026-12-11)
@@ -201,7 +212,7 @@ export const practiceExamEventSchema = z.discriminatedUnion("type", [
   z.strictObject({
     type: z.literal("answer"),
     index: examIndex,
-    itemId: z.uuid(),
+    itemId: practiceUuidSchema,
     choice: z.number().int().min(1).max(5),
   }),
   /**
@@ -228,7 +239,7 @@ export const practiceStudentReportQuerySchema = z
   .strictObject({
     from: practiceDateSchema.optional(),
     to: practiceDateSchema.optional(),
-    homeworkId: z.uuid().optional(),
+    homeworkId: practiceUuidSchema.optional(),
   })
   .refine((q) => (q.from === undefined) === (q.to === undefined), {
     path: ["to"],
@@ -253,7 +264,7 @@ export type PracticeStudentReportQuery = z.infer<
 
 /** 학생 회차 기록(학생 Hi-fi 대표 숫자 «한 번에 맞힌 수 / 문항 수 · 받아쓰기 평균») — `setId` 를 주면 그 회차만 */
 export const practiceRecordsQuerySchema = z.strictObject({
-  setId: z.uuid().optional(),
+  setId: practiceUuidSchema.optional(),
 });
 export type PracticeRecordsQuery = z.infer<typeof practiceRecordsQuerySchema>;
 

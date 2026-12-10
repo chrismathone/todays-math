@@ -28,6 +28,11 @@ export interface PracticeRunView {
   runId: string;
   revision: number;
   setId: string;
+  /**
+   * 이 판이 연 세트 판(문항 · 보기 · 정답 · 문장을 이 판에서 읽는다) — 그림 주소의 판(`practiceMediaPaths.image(setId, setVersion, 열쇠)`).
+   * 세트가 고쳐져 판이 올라도 연 판 그대로다(세트 저장소 2차 검토 2B1)
+   */
+  setVersion: number;
   itemId: string;
   homeworkId: string | null;
   homeworkDate: string | null;
@@ -89,6 +94,7 @@ export function projectRun(
     id: string;
     revision: number;
     set_id: string;
+    set_version: number;
     item_id: string;
     homework_id: string | null;
     homework_date: string | null;
@@ -104,6 +110,7 @@ export function projectRun(
     runId: run.id,
     revision: run.revision,
     setId: run.set_id,
+    setVersion: run.set_version,
     itemId: run.item_id,
     homeworkId: run.homework_id,
     homeworkDate: run.homework_date,
@@ -194,6 +201,8 @@ export interface PracticeExamView {
   examId: string;
   revision: number;
   setId: string;
+  /** 실전을 시작한 세트 판 — 그림 주소의 판(`practiceMediaPaths.image(setId, setVersion, 열쇠)` · 2차 2B1) */
+  setVersion: number;
   startedAt: string;
   finished: boolean;
   /** 서버의 시각으로 끝났다(마지막 «다음»을 누르지 않았다) — 결과 화면 · 리포트의 «시간 끝» */
@@ -233,6 +242,7 @@ export function projectExam(
     id: string;
     revision: number;
     set_id: string;
+    set_version: number;
     state: ExamState;
     grade: ExamGrade | null;
   },
@@ -256,6 +266,7 @@ export function projectExam(
     examId: exam.id,
     revision: exam.revision,
     setId: exam.set_id,
+    setVersion: exam.set_version,
     startedAt: state.startedAt,
     finished,
     timeUp: finished && state.timeUp === true,

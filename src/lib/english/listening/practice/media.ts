@@ -5,8 +5,9 @@
  * (원본은 서버 스위치가 켜져 있을 때만 — `setStore.ts`). 숙제는 목록의 세트로만 짜이므로 숙제가 따로 여는 세트는 없다.
  *
  * 판(version): 판 · 실전은 연 때의 판 번호(`set_version`)를 적고 문항 화면 · 채점이 그 판을 읽는다(`catalog.ts` `setAtVersion`).
- * 음원 · 그림도 같다 — 실전 구간 · 실전 중 그림은 **그 실전의 판**에서, 회차 음원 · 그림은 지금 판에 없으면 **이 학생이 연 판**
- * (판 · 실전에 적힌 판)에서 찾는다. 남이 연 판 · 아무도 안 연 옛 판의 자산은 404. 세트가 목록에서 빠졌으면(원본 스위치) 판과 상관없이 404.
+ * 음원 · 그림도 같다 — 실전 구간 · 실전 중 그림은 **그 실전의 판**에서, 회차 음원은 지금 판에 없으면 **이 학생이 연 판**
+ * (판 · 실전에 적힌 판)에서 찾고(자산 ID 가 내용에서 나와 «같은 ID = 같은 바이트»), 그림은 **물은 판**(지금 판 · 이 학생이 연 판만)에서 낸다.
+ * 남이 연 판 · 아무도 안 연 옛 판은 404. 세트가 목록에서 빠졌으면(원본 스위치) 판과 상관없이 404.
  *
  *  - 회차 음원 전체(`setAudio`): 혼자 연습 · 숙제 — 범위 요청(Range)을 받고, 문항 · 문장 구간 재생은 화면이 한다.
  *    🔴 열린 실전이 있으면 그 회차의 음원은 거절한다(`EXAM_OPEN`) — 실전 중 다른 탭에서 통째로 다시 듣지 못하게.
@@ -16,7 +17,8 @@
  *      여유 안에서만(`ALREADY_PLAYED`) 그 걸음의 바이트 구간(들일 때 프레임 경계로 재 둔 것 — `mediaMap.ts`)을 내 준다.
  *      묶음은 물음들이 한 구간을 쓰므로 구간은 하나다 — 둘째 물음으로 다시 내 주는 길이 없다(걸음의 재생 기록은 하나).
  *    회차 음원을 풀지 않는다 — 저장된 재생 표현의 바이트를 잘라 낼 뿐이다(기존 음원 길 `serve` 의 범위 읽기).
- *  - 그림(`image`): 세트가 쓰는 열쇠만. 열린 실전의 회차면 지금 걸음의 물음들 그림만.
+ *  - 그림(`image`): 🔴 물은 판(`?v=`)의 열쇠만 — 지금 판 · 이 학생이 연 판만(2차 2B1: 열쇠가 이름이라 같은 열쇠의 다른 그림이
+ *    있다 — 옛 판으로 연 판 · 숙제는 그 판의 정답으로 채점하니 그림도 그 판). 열린 실전의 회차면 그 실전의 판 · 지금 걸음의 물음들 그림만.
  *
  * 교사 미리 듣기(`preview*` — 원장님 위임 결정 2026-12-11 · 교사 Hi-fi 최종의 «회차» 탭): 영어듣기 메뉴 교사(`teacher()` — 기존
  * 교사 듣기 판정)가 보이는 세트의 목록 · 세트(문항 · 대본 · 해석 · 정답) · 회차 음원(범위 요청) · 그림을 읽는다. 실전 제한은 없다.
@@ -24,6 +26,7 @@
  * 오류는 `PracticeError`(본문은 다른 연습 API 와 같은 꼴). 성공 응답은 `private, no-store`(그림은 지문 ETag 로 다시 확인).
  */
 import type { ListeningPracticeSet } from "@/contracts/listeningPractice.contract";
+import { practiceId } from "@/contracts/listeningPracticeHttp.contract";
 import type { StudentSession } from "@/contracts/studentAccount.contract";
 import { summarizeSet } from "./catalog";
 import type { CatalogSetSummary } from "./homework";
@@ -38,13 +41,6 @@ import {
   PracticeError,
   type PracticeSql,
 } from "./store";
-
-/**
- * 연습 id(uuid)의 한 꼴 — 소문자. 경로의 uuid 검사는 대문자도 지나고 SQL `::uuid` 는 대소문자를 가리지 않지만, 판정은 DB 가 돌려준
- * 소문자 값과 글자로 견준다. 그래서 들어오는 id(세트 · 자산 · 실전)는 모두 이 함수를 거친다(검토 B1 — 대문자 setId 로 실전 중
- * «지금 문항의 그림만»이 풀렸다). 그림 열쇠는 거치지 않는다 — 판의 열쇠와 글자 그대로 같아야 하고, 다르면 없는 그림(404)이다.
- */
-export const practiceId = (value: string) => value.toLowerCase();
 
 /** 실전 걸음 구간을 받는 창 — 재생 사건 + 걸음 길이 + 이만큼(망 · 재생기 시작 지연). 그 뒤로는 같은 걸음도 거절한다 */
 export const EXAM_MEDIA_WINDOW_MS = 5_000;
@@ -148,17 +144,8 @@ export function createPracticeMedia(deps: PracticeMediaDeps) {
     return (await deps.version(setId, version)) ?? current;
   }
 
-  /**
-   * 학생이 받을 수 있는 판 가운데 `has` 를 만족하는 것 — 지금 판 먼저, 없으면 이 학생이 이 회차에서 연 판 · 실전에 적힌 판
-   * (새 판부터). 어느 판에도 없으면 404.
-   */
-  async function studentSetWith(
-    studentId: string,
-    setId: string,
-    has: (stored: StoredPracticeSet) => boolean,
-  ) {
-    const current = await visibleSet(setId);
-    if (has(current)) return current;
+  /** 이 학생이 이 회차에서 연 판 · 실전에 적힌 판 번호(새 판부터) */
+  async function openedVersions(studentId: string, setId: string) {
     const rows = await deps.db.query<{ version: number }>(
       `SELECT DISTINCT v.version FROM (
          SELECT r.set_version AS version FROM english_listening_practice_run r
@@ -169,12 +156,43 @@ export function createPracticeMedia(deps: PracticeMediaDeps) {
        ) v ORDER BY v.version DESC`,
       [studentId, setId],
     );
-    for (const { version } of rows) {
-      if (Number(version) === current.version) continue;
-      const stored = await deps.version(setId, Number(version));
+    return rows.map((r) => Number(r.version));
+  }
+
+  /**
+   * 학생이 받을 수 있는 판 가운데 `has` 를 만족하는 것 — 지금 판 먼저, 없으면 이 학생이 이 회차에서 연 판 · 실전에 적힌 판
+   * (새 판부터). 어느 판에도 없으면 404. 회차 음원이 쓴다 — 자산 ID 가 내용에서 나와 «같은 ID = 같은 바이트»라 판을 묻지 않아도 된다.
+   * 그림은 열쇠가 이름이라(같은 열쇠의 다른 그림) 판을 묻는다(`studentSetAt`).
+   */
+  async function studentSetWith(
+    studentId: string,
+    setId: string,
+    has: (stored: StoredPracticeSet) => boolean,
+  ) {
+    const current = await visibleSet(setId);
+    if (has(current)) return current;
+    for (const version of await openedVersions(studentId, setId)) {
+      if (version === current.version) continue;
+      const stored = await deps.version(setId, version);
       if (stored && has(stored)) return stored;
     }
     throw practiceNotFound();
+  }
+
+  /**
+   * 학생이 물은 판 — 지금 판이거나 이 학생이 연 판(판 · 실전에 적힌 판)일 때만(세트 저장소 2차 검토 2B1). 그 판이 저장소에 없으면
+   * 지금 판(`setAt` · 서비스의 `setAtVersion` 과 같은 물러섬 — 문항 화면이 보인 판과 같게). 다른 판 · 남이 연 판은 404.
+   */
+  async function studentSetAt(
+    studentId: string,
+    setId: string,
+    version: number,
+  ) {
+    const current = await visibleSet(setId);
+    if (version === current.version) return current;
+    if (!(await openedVersions(studentId, setId)).includes(version))
+      throw practiceNotFound();
+    return (await deps.version(setId, version)) ?? current;
   }
 
   /** 세트의 회차 음원 전체 — 자산이 그 판의 것일 때만, 범위 요청은 기존 음원 길이 그대로 */
@@ -306,10 +324,14 @@ export function createPracticeMedia(deps: PracticeMediaDeps) {
       );
     },
 
-    /** 그림 — 세트가 쓰는 열쇠만. 열린 실전의 회차면 지금 문항의 그림만 */
+    /**
+     * 그림 — 물은 판(`version` — 판 · 실전 응답의 `setVersion`)의 열쇠만. 판은 지금 판이거나 이 학생이 연 판만(2차 2B1 — 옛 판으로
+     * 연 판 · 숙제는 그 판의 정답으로 채점하니 그림도 그 판). 열린 실전의 회차면 그 실전의 판 · 지금 걸음의 물음들 그림만.
+     */
     async image(
       session: StudentSession,
       setId: string,
+      version: number,
       key: string,
       request: PracticeMediaRequest & { ifNoneMatch?: string | null },
     ): Promise<Response> {
@@ -318,6 +340,11 @@ export function createPracticeMedia(deps: PracticeMediaDeps) {
       const exam = await liveExam(me.studentId);
       if (exam && exam.row.set_id === setId) {
         // 실전 중인 회차 — 그 실전의 판에서, 지금 걸음의 물음들(묶음은 둘) 그림만
+        if (version !== exam.row.set_version)
+          throw examClosed(
+            "EXAM_OPEN",
+            "실전 중인 회차의 그림은 지금 문제의 것만 볼 수 있습니다.",
+          );
         const stored = await setAt(setId, exam.row.set_version);
         const itemIds = new Set(
           (exam.state.steps[exam.state.current]?.items ?? []).map(
@@ -338,11 +365,8 @@ export function createPracticeMedia(deps: PracticeMediaDeps) {
           );
         return imageResponse(stored, key, request);
       }
-      const stored = await studentSetWith(
-        me.studentId,
-        setId,
-        (s) => !!s.media.images[key],
-      );
+      const stored = await studentSetAt(me.studentId, setId, version);
+      if (!stored.media.images[key]) throw practiceNotFound();
       return imageResponse(stored, key, request);
     },
 

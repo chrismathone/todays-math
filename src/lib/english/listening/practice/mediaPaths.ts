@@ -7,7 +7,9 @@
  *  - `examAudio` 실전의 지금 걸음 구간 — 재생 사건(`played`)을 적은 **뒤에** 연다. 그 걸음만 든 MP3 라 처음부터 끝까지 튼다.
  *    번호는 실전 사건의 `index` 와 같은 **걸음 번호**다(주소의 `items` 는 옛 이름 — 고2 · 고3 19 · 20번 묶음은 한 걸음 · 한 구간).
  *    재생 + 걸음 길이 + 5초가 지나거나 «음성 끝»을 알리면 409 `ALREADY_PLAYED`.
- *  - `image`     세트의 그림 — 실전 중인 회차면 지금 걸음의 물음들 것만(아니면 409 `EXAM_OPEN`).
+ *  - `image`     세트의 그림 — 🔴 판을 싣는다(`?v=` — 판 · 실전 응답의 `setVersion`). 옛 판으로 연 판 · 숙제는 그 판의 그림이다(그 판의
+ *    정답으로 채점하니까 — 세트 저장소 2차 검토 2B1). 받는 판은 지금 판과 이 학생이 연 판뿐(다른 판 404). 실전 중인 회차면 그 실전의
+ *    판 · 지금 걸음의 물음들 것만(아니면 409 `EXAM_OPEN`).
  */
 export const PRACTICE_MEDIA_BASE =
   "/api/english/learn/listening/practice/media";
@@ -39,9 +41,10 @@ export const practiceMediaPaths = {
   /** `step` = 걸음 번호(실전 응답의 `current` · 사건의 `index`) */
   examAudio: (examId: string, step: number) =>
     `${PRACTICE_MEDIA_BASE}/exams/${examId}/items/${step}/audio`,
-  image: (setId: string, key: string) =>
+  /** `version` = 판 · 실전 응답의 `setVersion`(그 화면의 문항 · 보기를 낸 판) */
+  image: (setId: string, version: number, key: string) =>
     `${PRACTICE_MEDIA_BASE}/sets/${setId}/images/${key
       .split("/")
       .map(encodeURIComponent)
-      .join("/")}`,
+      .join("/")}?v=${version}`,
 };
