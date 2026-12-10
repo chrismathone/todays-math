@@ -375,15 +375,13 @@ function dayFact(
         .filter((v): v is number => v !== null),
     );
   const dictationScore = scoreOf((r) => r.dictationFirstScore);
-  const lastScore = scoreOf((r) => r.dictationScore);
-  const pass: DayFact["pass"] =
-    dictationScore === null
-      ? null
-      : dictationScore >= settings.passMark
-        ? "first"
-        : lastScore !== null && lastScore >= settings.passMark
-          ? "retry"
-          : null;
+  const pass = dictationDayPass(
+    dictated.map((r) => ({
+      first: r.record.dictationFirstScore,
+      last: r.record.dictationScore,
+    })),
+    settings.passMark,
+  );
   const late = done.filter((r) => r.late);
   return {
     date,
@@ -443,6 +441,42 @@ const average = (values: number[]) =>
   values.length
     ? Math.round(values.reduce((a, b) => a + b, 0) / values.length)
     : null;
+
+/**
+ * 받아쓰기 날 합격의 기준 — **바꾸려면 이 값 하나만**(5차 검토 S16 · 원장님께 확인 중). 원장님 글(«첫 번에 합격선 이상인 날
+ * ÷ 받아쓰기 한 날»)은 두 읽기를 다 받는다.
+ *  - `dayAverage`(지금 · 리드 결정): 날 점수(그날 받아쓴 문항의 처음 점수 평균 · 반올림) ≥ 합격선. 다시 해서 합격 = 마지막 점수
+ *    평균 ≥ 합격선. 미달 문항이 있어도 평균이 넘으면 합격이다.
+ *  - `everyItem`: 그날 받아쓴 문항이 다 처음 점수 ≥ 합격선. 다시 해서 합격 = 다 마지막 점수 ≥ 합격선.
+ * 날 점수(A4 점 그래프의 점 · 평균)는 어느 쪽이든 처음 점수 평균이다. 검사표 · A4 · 그날 기록(`firstPassed`)이 다 이 함수를 거친다.
+ */
+export type DictationDayPassRule = "dayAverage" | "everyItem";
+export const DICTATION_DAY_PASS_RULE: DictationDayPassRule = "dayAverage";
+
+/** 받아쓰기 한 날의 합격 — 받아쓴 문항마다 처음 · 마지막 점수. 받아쓴 문항이 없으면 null */
+export function dictationDayPass(
+  scores: readonly { first: number | null; last: number | null }[],
+  passMark: number,
+  rule: DictationDayPassRule = DICTATION_DAY_PASS_RULE,
+): "first" | "retry" | null {
+  const firsts = scores
+    .map((x) => x.first)
+    .filter((v): v is number => v !== null);
+  if (!firsts.length) return null;
+  const lasts = scores
+    .map((x) => x.last)
+    .filter((v): v is number => v !== null);
+  if (rule === "everyItem") {
+    if (scores.every((x) => x.first !== null && x.first >= passMark))
+      return "first";
+    return scores.every((x) => x.last !== null && x.last >= passMark)
+      ? "retry"
+      : null;
+  }
+  if (average(firsts)! >= passMark) return "first";
+  const last = average(lasts);
+  return last !== null && last >= passMark ? "retry" : null;
+}
 
 export interface HomeworkSummary {
   /** 숙제 날(오늘 전) */
