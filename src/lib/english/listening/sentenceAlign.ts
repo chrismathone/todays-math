@@ -35,6 +35,13 @@ export interface AlignedListeningSentence extends ListeningScriptSentence {
    * `true` 는 길이만 말한다 — 세트로 옮기려면 `status` 도 `aligned` 이거나 사람이 확인해야 한다.
    */
   usableSpan: boolean;
+  /**
+   * 문장 **첫 낱말**의 짝 전사 낱말 시작 · **끝 낱말**의 짝 전사 낱말 끝(ms) — 여유 · 흘린 낱말 넓히기 · 이웃과 자르기 **전**의
+   * 소리 자리. 그 낱말 자체에 짝이 없으면(전사가 흘림 · `unaligned`) 그쪽은 없다 — 맞은 둘째 낱말은 첫 낱말 소리가 아니다.
+   * 문항 가장자리 문장의 구간이 문장 밖 소리(한국어 번호 · 발문 읽기 · 답 쓰는 쉼)를 품지 않게 자르는 데 쓴다(`originalEdges.ts`).
+   */
+  firstWordMs?: number;
+  lastWordMs?: number;
 }
 export interface ListeningAlignment {
   sentences: AlignedListeningSentence[];
@@ -535,6 +542,8 @@ export function alignScriptToWords(
       matchedTokens: span.matched,
       totalTokens: count,
       usableSpan: false,
+      ...(firstToken === 0 ? { firstWordMs: rawStart } : {}),
+      ...(lastToken === count - 1 ? { lastWordMs: rawEnd } : {}),
     };
   });
 

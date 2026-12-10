@@ -161,6 +161,43 @@ describe("문장 구간 맞춤", () => {
         result.sentences[i - 1].endMs,
       );
   });
+  it("문장의 첫 · 끝 맞은 낱말 시각을 여유 · 넓히기 전 그대로 같이 낸다 — 짝이 없는 문장은 내지 않는다", () => {
+    const words = speak(plain).filter(
+      (word) => !["May", "I", "come", "too?"].includes(word.text),
+    );
+    const result = alignScriptToWords(script, words, {
+      leadMs: 150,
+      tailMs: 250,
+    });
+    // 첫 문장: 첫 낱말 1000ms, 끝 낱말 4500 ~ 4900ms — 구간(850 ~ 5150)과 따로.
+    expect(result.sentences[0]).toMatchObject({
+      startMs: 850,
+      endMs: 5150,
+      firstWordMs: 1_000,
+      lastWordMs: 4_900,
+    });
+    expect(result.sentences[2].status).toBe("unaligned");
+    expect(result.sentences[2]).not.toHaveProperty("firstWordMs");
+    expect(result.sentences[2]).not.toHaveProperty("lastWordMs");
+  });
+  it("문장의 첫 낱말 · 끝 낱말 자체에 짝이 없으면 그쪽 시각은 내지 않는다 — 맞은 둘째 낱말은 첫 낱말 소리가 아니다", () => {
+    const four: ListeningScriptSentence[] = [
+      {
+        speaker: "M",
+        en: "Well, Jane, where will you be on Saturday morning?",
+      },
+      { speaker: "W", en: "I will be at the big library downtown, Tom." },
+    ];
+    const words = speak(four.map((s) => s.en)).filter(
+      (word) => word.text !== "Well," && word.text !== "Tom.",
+    );
+    const [first, second] = alignScriptToWords(four, words).sentences;
+    expect(first).not.toHaveProperty("firstWordMs");
+    // «Well,» 을 뺀 첫 문장은 8낱말(0 ~ 7) — 둘째 문장은 8번 낱말부터.
+    expect(first.lastWordMs).toBe(words[7].endMs);
+    expect(second.firstWordMs).toBe(words[8].startMs);
+    expect(second).not.toHaveProperty("lastWordMs");
+  });
   it("여유가 이웃 문장과 겹치면 사이의 가운데에서 자른다", () => {
     const words = speak(plain, { pauseMs: 100 });
     const result = alignScriptToWords(script, words, {

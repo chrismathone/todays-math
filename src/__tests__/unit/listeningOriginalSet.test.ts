@@ -698,6 +698,135 @@ describe("원본 연습 세트 다리", () => {
       ]),
     );
   });
+  /** 1번 첫 문장이 앞소리(8.0 ~ 9.0초)까지 잡혔다 · 끝 문장이 답 쓰는 쉼으로 1.2초 나갔다(지어낸 시각). */
+  const edgeRound = () => {
+    const base = round();
+    base.questions[0].sentences = [
+      {
+        ...line(0, "W", "Which color do you want?", 8_000, 11_500),
+        firstWordMs: 9_400,
+      },
+      {
+        ...line(1, "M", "The green one, please.", 12_000, 15_000),
+        lastWordMs: 13_500,
+      },
+    ];
+    return base;
+  };
+  const quiet = [
+    { startMs: 9_000, endMs: 9_600 },
+    { startMs: 13_450, endMs: 16_000 },
+    { startMs: 39_000, endMs: 40_000 },
+    { startMs: 44_300, endMs: 60_000 },
+    { startMs: 499_000, endMs: 500_000 },
+    { startMs: 502_200, endMs: 510_000 },
+  ];
+  it("문항 가장자리 문장은 그 문장 소리에 맞춰 자른다 — 문항 음원 구간은 그대로", () => {
+    const result = buildOriginalPracticeSet({ ...edgeRound(), quiet });
+    expect(result.parsed).toBe(true);
+    const set = listeningPracticeSetSchema.parse(result.set);
+    const item = set.items[0];
+    // 첫 낱말 9.4초가 쉼(9.0 ~ 9.6초) 안 → 소리는 9.6초부터 · 앞 여유 0.25초. 끝 낱말 13.5초가 쉼 안 → 소리 끝 13.45초 + 0.35초.
+    expect(item.sentences.map((s) => [s.startMs, s.endMs])).toEqual([
+      [9_350, 11_500],
+      [12_000, 13_800],
+    ]);
+    expect(item.audio).toMatchObject({ startMs: 8_000, endMs: 15_000 });
+    expect(result.fixes).toEqual(
+      expect.arrayContaining([
+        { number: 1, index: 0, fix: "trimmed_start" },
+        { number: 1, index: 1, fix: "trimmed_end" },
+      ]),
+    );
+    expect(
+      result.review.filter(
+        (r) => r.number === 1 && r.reason.startsWith("edge_"),
+      ),
+    ).toEqual([]);
+  });
+  it("쉼을 모르면 자르지 않고 가드가 운다 — 첫 낱말 소리 앞 0.3초 · 끝 낱말 소리 뒤 0.4초 넘게 밖", () => {
+    const result = buildOriginalPracticeSet(edgeRound());
+    expect(result.set.items).toBeDefined();
+    expect(result.review.filter((r) => r.reason.startsWith("edge_"))).toEqual([
+      expect.objectContaining({
+        number: 1,
+        index: 0,
+        reason: "edge_lead_in",
+        wordMs: 9_400,
+        startMs: 8_000,
+      }),
+      expect.objectContaining({
+        number: 1,
+        index: 1,
+        reason: "edge_tail_out",
+        wordMs: 13_500,
+        endMs: 15_000,
+      }),
+    ]);
+    expect(
+      result.fixes.some(
+        (f) => f.fix === "trimmed_start" || f.fix === "trimmed_end",
+      ),
+    ).toBe(false);
+  });
+  it("가장자리 낱말 시각이 없고 구간 끝이 소리 한가운데면 edge_word_missing — 짝 없는 문장은 이미 목록이라 빼고", () => {
+    const result = buildOriginalPracticeSet({
+      ...edgeRound(),
+      quiet: quiet.filter((q) => q.startMs !== 39_000),
+    });
+    expect(
+      result.review.filter((r) => r.reason === "edge_word_missing"),
+    ).toEqual([
+      expect.objectContaining({
+        number: 2,
+        index: 0,
+        side: "start",
+        startMs: 40_000,
+      }),
+    ]);
+  });
+  it("시각을 바꾼 고침은 맞춤의 낱말 시각을 버린다 — 도구 고침은 제 낱말 시각으로 자르고, 사람 고침은 그대로 둔다", () => {
+    const base = edgeRound();
+    const en0 = base.questions[0].sentences[0].en;
+    const en1 = base.questions[0].sentences[1].en;
+    const result = buildOriginalPracticeSet({
+      ...base,
+      quiet,
+      overrides: {
+        sentences: [
+          {
+            number: 1,
+            index: 0,
+            enSha256: textSha256(en0),
+            startMs: 8_200,
+            endMs: 11_500,
+            by: "사람",
+            at: "2026-12-11",
+          },
+          {
+            number: 1,
+            index: 1,
+            enSha256: textSha256(en1),
+            startMs: 12_000,
+            endMs: 14_900,
+            lastWordMs: 13_000,
+            by: "relocate-flagged",
+            at: "2026-12-11",
+          },
+        ],
+      },
+    });
+    const item = listeningPracticeSetSchema.parse(result.set).items[0];
+    // 사람 고침: 맞춤의 첫 낱말 9.4초를 버려 자르지 않는다. 도구 고침: 끝 낱말 13.0초 — 쉼(13.45초)까지 0.45초 소리가
+    // 이어져(배경음 · 다음 소리) 낱말 끝에서 끊는다.
+    expect(item.sentences.map((s) => [s.startMs, s.endMs])).toEqual([
+      [8_200, 11_500],
+      [12_000, 13_000],
+    ]);
+    expect(result.review.filter((r) => r.reason.startsWith("edge_"))).toEqual(
+      [],
+    );
+  });
 });
 
 describe("문항 유형 가리기", () => {

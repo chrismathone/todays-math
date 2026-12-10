@@ -210,6 +210,11 @@ describe("새 낱말로 다시 맞추기", () => {
     expect(outcome.after!.endMs).toBeGreaterThanOrEqual(538_730);
     expect(outcome.after!.endMs).toBeLessThan(540_000);
     expect(outcome.after!.matchedTokens).toBe(6);
+    // 새 전사의 첫 · 끝 낱말 시각 — 다리가 문항 가장자리를 자를 때 쓴다.
+    expect(outcome.after).toMatchObject({
+      firstWordMs: 537_300,
+      lastWordMs: 537_300 + 5 * 250 + 230,
+    });
   });
 
   it("새 전사가 대본과 안 맞으면 옮기지 않는다", () => {
@@ -390,6 +395,8 @@ describe("옮긴 것을 고침으로", () => {
             endMs: 903_400,
             matchedTokens: 4,
             totalTokens: 4,
+            firstWordMs: 902_350,
+            lastWordMs: 903_050,
           },
         },
         {
@@ -414,6 +421,8 @@ describe("옮긴 것을 고침으로", () => {
         at: "2026-12-11",
         note: "moved",
         from: { startMs: 930_000, endMs: 931_000 },
+        firstWordMs: 902_350,
+        lastWordMs: 903_050,
       },
     ]);
     const applied = applySentenceOverrides(questions, overrides);
@@ -422,6 +431,8 @@ describe("옮긴 것을 고침으로", () => {
         startMs: 902_100,
         endMs: 903_400,
         status: "aligned",
+        firstWordMs: 902_350,
+        lastWordMs: 903_050,
       });
     expect(questions[1].sentences[1].startMs).toBe(930_000);
     expect(applied.closed.map((c) => [c.number, c.index, c.reason])).toEqual([

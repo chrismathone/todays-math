@@ -204,8 +204,12 @@ export async function whisper(
   }
 }
 
-/** ffmpeg silencedetect — 0.35초 넘게 -35dB 아래인 자리(기록은 stderr 로 나온다). */
-export function silenceSpans(audio: string) {
+/**
+ * ffmpeg silencedetect — `minSeconds`(기본 0.35초) 넘게 -35dB 아래인 자리(기록은 stderr 로 나온다).
+ * 다시 전사할 조각 나누기는 0.35초, 문항 가장자리 자르기(`originalEdges.ts`)는 0.2초 — 번호 · 발문 읽기와 대화 사이의
+ * 짧은 쉼까지 본다.
+ */
+export function silenceSpans(audio: string, minSeconds = 0.35) {
   const log = spawnSync(
     "ffmpeg",
     [
@@ -213,7 +217,7 @@ export function silenceSpans(audio: string) {
       "-i",
       audio,
       "-af",
-      "silencedetect=noise=-35dB:d=0.35",
+      `silencedetect=noise=-35dB:d=${minSeconds}`,
       "-f",
       "null",
       "-",

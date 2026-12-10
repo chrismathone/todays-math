@@ -10,6 +10,8 @@
  *   그려 **잘라 낸다**(그리는 것이 아니다). 그림 보기는 보기마다 나눠 자르고, 못 나누면 묶음 그림을 발문 그림으로 +
  *   번호 보기 + 사람 확인.
  * - 번역 `{work}/ko/{stem}.json`(`translation-input.mts` 의 열쇠 · `seal-translations.mts` 가 붙인 영어 sha256)
+ * - 회차 음원의 쉼(`silencedetect` 0.2초) — 문항 가장자리 문장을 그 문장 소리에 맞춰 자른다(`originalEdges.ts` ·
+ *   문장 다시 듣기에 한국어 번호 · 발문 읽기 · 답 쓰는 쉼이 들지 않게). 문항 음원 구간은 그대로다.
  * 쓰는 것(저장소 밖 `--out` — 회차 폴더는 통째로 다시 쓴다): `{학년}/{연도-회}/set.json`(확인 목록이 빌 때만 —
  * 확인 대기는 `set.pending.json`, 계약 실패는 `set.invalid.json`) · `images/` · `review.json`(사람 확인 목록 · 고침으로
  * 닫힌 것 · 자동 고침 · 문제지 꼴). 맨 위 `summary.json` 은 번호 · 수치만.
@@ -35,7 +37,7 @@ import path from "node:path";
 import sharp from "sharp";
 import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
 import type { ListeningPracticeGrade } from "@/contracts/listeningPractice.contract";
-import { args, pdfText } from "./common.mts";
+import { args, pdfText, silenceSpans } from "./common.mts";
 import { checkedOutPath } from "./outPath.mts";
 
 type PdfModule = typeof import("@/components/english/bank/listeningPdfImport");
@@ -349,6 +351,8 @@ const rounds = Object.keys(GRADES)
   )
   .filter((round) => !only || only.has(round.id));
 
+/** 문항 가장자리 자르기에 쓰는 쉼의 최소 길이(초) — 번호 · 발문 읽기와 대화 사이의 짧은 쉼까지. */
+const EDGE_QUIET_SECONDS = 0.2;
 const summary: Array<Record<string, unknown>> = [];
 for (const round of rounds) {
   const manifest = JSON.parse(
@@ -525,6 +529,7 @@ for (const round of rounds) {
     paper,
     translations,
     overrides,
+    quiet: silenceSpans(path.join(round.dir, "audio.mp3"), EDGE_QUIET_SECONDS),
   });
   const setFile = originalSetFileName(result);
   writeFileSync(
