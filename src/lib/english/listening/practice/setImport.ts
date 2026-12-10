@@ -13,18 +13,22 @@
  * 🔴 사람 확인을 마친 회차만 싣는다 — `set.json` 만 읽고, `set.pending.json` 뿐인 폴더는 «확인 대기 N건»으로 거절한다.
  *    `set.json` 인데 review.json 의 확인 목록이 남아 있어도 거절한다(넘기는 손잡이는 없다 — 원장님 위임 결정 2026-12-11).
  *    🔴 닫힌 쪽으로(검토 F2): review.json 이 **있고** 확인 목록(`review`)이 빈 배열일 때만 싣는다 — 파일이 없거나 배열이 아니면 거절.
- *    표지의 `setSha256`(검수한 set.json 파일의 sha256)이 지금 set.json 과 다르면 «낡은 검수 표지»로 거절 — 변형은 이 칸이 있어야 하고,
- *    원본은 칸이 있을 때만 잰다.
+ *    🔴 표지는 싣는 바이트 전부에 묶인다(2차 2F2): `files` = { 세트 폴더 기준 POSIX 경로 → 소문자 hex sha256 }. 싣기는 **자기가 읽는
+ *    파일마다**(`set.json` · `audio.mp3` — 싣기가 읽는 음원, 원본은 폴더 밖 `listening-originals/…/audio.mp3` · set.json 이 가리키는
+ *    그림 `images/{이름}`) `files[경로]` 가 있고 같아야 한다 — 없거나 다르면 «낡은 검수 표지»(`REVIEW_STALE`). `files` 의 나머지 열쇠
+ *    (안 쓰는 그림 · manifest.json · 작업 파일)는 보지 않는다(통째 견주기 아님). 변형은 `files` 가 있어야 하고, 원본은 칸이 있을 때만
+ *    잰다(원본 다리가 쓰기 시작하면 걷는다 — store.md §14). 옛 칸 `setSha256`(set.json 만)도 있으면 견준다.
  *    원본은 원본 다리가, 변형은 변형 도구가 «검수 끝»(정답 대조 · 구간 흠 0 · 대본 대조 · 그림 열쇠)을 같은 꼴로 쓴다.
- * 🔴 변형 음원이 원본 음원(`listening-originals` 의 MP3 — 파일 sha256 또는 재생 표현 sha256)과 같으면 거절한다(검토 F4 — 원본을
- *    변형 표지로 싣지 않게).
+ * 🔴 변형 음원이 **그 회차의** 원본 음원(`listening-originals/{학년}/{해-회}/audio.mp3` — 파일 sha256 또는 재생 표현 sha256)과
+ *    같으면 거절한다(검토 F4 — 원본을 변형 표지로 싣지 않게). 그 회차의 원본 음원이 없으면 견줄 수 없어 거절한다(2차 2F1 — 닫힌 쪽).
  * 🔴 같은 폴더를 두 번 돌려도 하나다 — 내용 지문이 지금 판과 같으면 아무것도 쓰지 않고, 음원 자산 ID 는 운반 세트 · 원본 음원
  *    sha256 에서 정해져(다시 올리지 않는다) 중간에 끊긴 뒤 다시 돌려도 자산이 둘이 되지 않는다.
  * 계획은 글(대본 · 발문 · 보기)을 찍지 않는다 — 번호 · 수 · 크기 · 지문만.
  */
 import { createHash } from "node:crypto";
-import { readdir, readFile, stat } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
+import { practiceId } from "@/contracts/listeningPracticeHttp.contract";
 import {
   LISTENING_PRACTICE_GRADE_LABELS,
   listeningPracticeSetSchema,
@@ -200,15 +204,18 @@ export async function planPracticeSetFolder(input: {
   // 원본 다리(listen-core)는 확인 목록이 빈 회차만 set.json 으로, 남은 회차는 set.pending.json 으로 쓴다(검토 F1).
   const reviewFile = path.join(folder, "review.json");
   const reviewFound = await exists(reviewFile);
-  /** 검수 표지가 가리키는 set.json 의 sha256(파일 바이트) — 변형 도구가 쓴다 */
+  /** 검수 표지가 가리키는 set.json 의 sha256(옛 칸) · 싣는 파일마다의 sha256(`files` — 2차 2F2) */
   let reviewedSetSha256: unknown;
+  let reviewedFiles: unknown;
   if (reviewFound) {
     try {
       const review = JSON.parse(await readFile(reviewFile, "utf8")) as {
         review?: unknown;
         setSha256?: unknown;
+        files?: unknown;
       };
       reviewedSetSha256 = review.setSha256;
+      reviewedFiles = review.files;
       if (Array.isArray(review.review)) plan.review = review.review.length;
       else
         refuse(
@@ -223,9 +230,12 @@ export async function planPracticeSetFolder(input: {
   // ── 세트 ──
   let raw: unknown;
   let setFileSha256 = "";
+  /** 싣기가 읽은 파일 — 표지의 `files` 와 견준다(열쇠는 표지의 열쇠 · 값은 읽은 바이트의 sha256) */
+  const reads = new Map<string, string>();
   try {
     const setFile = await readFile(path.join(folder, "set.json"));
     setFileSha256 = sha256(setFile);
+    reads.set("set.json", setFileSha256);
     raw = JSON.parse(setFile.toString("utf8"));
   } catch {
     if (await exists(path.join(folder, "set.pending.json")))
@@ -256,23 +266,6 @@ export async function planPracticeSetFolder(input: {
   const set = parsed.data;
   plan.set = set;
   plan.origin = set.kind === "original" ? "original" : "variant";
-  // 낡은 검수 표지 — 표지가 가리키는 set.json 이 지금 것과 다르면(검수 뒤에 세트를 고쳤다) 거절. 변형은 이 칸이 있어야 하고,
-  // 원본은 칸이 있을 때만 잰다(원본 다리가 아직 안 쓴다 — 리드 2026-12-11)
-  if (reviewFound && plan.review === 0) {
-    if (reviewedSetSha256 === undefined && plan.origin === "variant")
-      refuse(
-        "REVIEW_STALE",
-        "검수 표지(review.json)에 set.json 지문(setSha256)이 없습니다 — 검수를 다시 돌리세요.",
-      );
-    else if (
-      reviewedSetSha256 !== undefined &&
-      reviewedSetSha256 !== setFileSha256
-    )
-      refuse(
-        "REVIEW_STALE",
-        "낡은 검수 표지 — review.json 이 가리키는 set.json 이 지금 것과 다릅니다. 검수를 다시 돌리세요.",
-      );
-  }
   plan.sentences = set.items.reduce((n, i) => n + i.sentences.length, 0);
   // 실전 걸음(같은 구간을 쓰는 이웃 문항 — 검토 F1 · 묶음의 정의는 실전의 `examSteps` 한 곳)과 걸음 사이의 쉼(검토 S1)
   const steps = examSteps(set);
@@ -324,6 +317,7 @@ export async function planPracticeSetFolder(input: {
   let audioBytes: Buffer | null = null;
   try {
     audioBytes = await readFile(audioPath);
+    reads.set("audio.mp3", sha256(audioBytes));
   } catch {
     refuse("AUDIO_MISSING", "음원 파일을 찾지 못했습니다.");
   }
@@ -362,19 +356,30 @@ export async function planPracticeSetFolder(input: {
         "원본 세트의 음원 자리표가 이 음원의 것이 아닙니다 — 다른 회차의 음원일 수 있습니다.",
       );
     if (set.kind !== "original") {
-      const same = await sameAsOriginal(
-        audio,
-        input.originalsRoot ?? originalsRootFor(folder),
-      );
+      // 그 회차의 원본 음원 하나와 견준다(2차 2F1) — 없으면 «같지 않음»이 아니라 «견주지 못함»(닫힌 쪽)
+      const root = input.originalsRoot ?? originalsRootFor(folder);
+      const round = identity
+        ? path.join(
+            LISTENING_PRACTICE_GRADE_LABELS[identity.grade],
+            `${identity.year}-${identity.round}`,
+            "audio.mp3",
+          )
+        : null;
+      const same =
+        root && round
+          ? await sameAsOriginal(audio, path.join(root, round))
+          : null;
       if (same === null)
         refuse(
           "ORIGINALS_MISSING",
-          "원본 음원 폴더(listening-originals)를 찾지 못했습니다 — 변형 음원이 원본과 같은지 견줘야 싣습니다(--originals).",
+          round
+            ? `그 회차의 원본 음원(listening-originals/${round.split(path.sep).join("/")})을 찾지 못했습니다 — 변형 음원이 원본과 같은지 견줘야 싣습니다(--originals).`
+            : "폴더 이름에서 학년 · 회차를 읽지 못해 그 회차의 원본 음원과 견주지 못했습니다.",
         );
       else if (same)
         refuse(
           "ORIGINAL_AUDIO",
-          `변형 음원이 원본 음원과 같습니다(${same}) — 원본을 변형으로 싣지 않습니다.`,
+          `변형 음원이 그 회차의 원본 음원과 같습니다(${round!.split(path.sep).join("/")}) — 원본을 변형으로 싣지 않습니다.`,
         );
     }
     const late = set.items.filter((i) => i.audio.endMs > audio.durationMs);
@@ -444,6 +449,7 @@ export async function planPracticeSetFolder(input: {
       refuse("IMAGE_MISSING", `그림 파일이 없습니다: images/${name}`);
       continue;
     }
+    reads.set(`images/${name}`, sha256(bytes));
     if (bytes.length > PRACTICE_IMAGE_MAX_BYTES) {
       refuse("IMAGE_TOO_LARGE", `그림이 2MB 를 넘습니다: images/${name}`);
       continue;
@@ -469,6 +475,48 @@ export async function planPracticeSetFolder(input: {
     });
   }
 
+  // ── 검수 표지 — 싣는 바이트 전부(2차 2F2) ──
+  if (reviewFound && plan.review === 0) {
+    const files = reviewedFiles;
+    const readable =
+      files === undefined ||
+      (typeof files === "object" &&
+        files !== null &&
+        !Array.isArray(files) &&
+        Object.values(files).every(
+          (v) => typeof v === "string" && /^[0-9a-f]{64}$/.test(v),
+        ));
+    if (!readable)
+      refuse(
+        "REVIEW_UNREADABLE",
+        "review.json 의 파일 지문(files)이 «경로: 소문자 sha256» 꼴이 아닙니다.",
+      );
+    else if (files === undefined && plan.origin === "variant")
+      refuse(
+        "REVIEW_STALE",
+        "검수 표지(review.json)에 파일 지문(files)이 없습니다 — 검수를 다시 돌리세요.",
+      );
+    else {
+      // 원본은 `files` 가 있을 때만(원본 다리가 쓰기 시작하면 이 예외를 걷는다 — store.md §14)
+      const stamped = files as Record<string, string> | undefined;
+      const stale = stamped
+        ? [...reads].filter(([key, value]) => stamped[key] !== value)
+        : [];
+      const names = stale.map(([key]) => key);
+      if (
+        reviewedSetSha256 !== undefined &&
+        reviewedSetSha256 !== setFileSha256 &&
+        !names.includes("set.json")
+      )
+        names.unshift("set.json");
+      if (names.length)
+        refuse(
+          "REVIEW_STALE",
+          `낡은 검수 표지 — 검수한 바이트와 다르거나 표지에 없는 파일: ${names.slice(0, 5).join(", ")}${names.length > 5 ? ` 외 ${names.length - 5}개` : ""}. 검수를 다시 돌리세요.`,
+        );
+    }
+  }
+
   if (plan.audio && !plan.refusals.length)
     plan.contentSha256 = practiceContentSha256({
       set,
@@ -492,56 +540,41 @@ export function originalsRootFor(folder: string): string | null {
   return [...parts.slice(0, at), "listening-originals"].join(path.sep);
 }
 
-/** 폴더 아래의 MP3 전부(깊이 무관). 폴더가 없으면 null */
-async function mp3FilesUnder(root: string): Promise<string[] | null> {
-  try {
-    if (!(await stat(root)).isDirectory()) return null;
-  } catch {
-    return null;
-  }
-  const entries = await readdir(root, { recursive: true, withFileTypes: true });
-  return entries
-    .filter((e) => e.isFile() && e.name.toLowerCase().endsWith(".mp3"))
-    .map((e) => path.join(e.parentPath, e.name))
-    .sort();
-}
-
-/** 원본 MP3 의 ID3 같은 머리 · 꼬리로 붙을 수 있는 크기 — 재생 표현이 같은지 풀어 볼 후보를 이 폭 안으로 줄인다 */
+/** 원본 MP3 의 ID3 같은 머리 · 꼬리로 붙을 수 있는 크기 — 재생 표현이 같은지 풀어 볼지를 이 폭으로 거른다 */
 const ORIGINAL_TAG_SLACK_BYTES = 4 * 1024 * 1024;
 
 /**
- * 변형 음원이 원본 음원 가운데 하나와 같은가(검토 F4). 같으면 원본 폴더 안의 상대 경로, 다르면 "", 원본 폴더가 없으면 null.
+ * 변형 음원이 그 회차의 원본 음원(`file`)과 같은가(검토 F4 · 2차 2F1). 같으면 true, 다르면 false, 원본 파일이 없으면 null(견주지 못함).
  * 파일 sha256 이 같거나(그대로 복사), 재생 표현(ID3 를 걷은 프레임 열) sha256 이 같으면(꼬리표만 바꾼 복사) 같다고 본다.
- * 크기로 먼저 거른다 — 크기가 맞는 원본만 읽는다.
+ * 다시 인코딩한 복사는 못 잡는다(설계의 한계 — store.md §12 F4).
  */
 async function sameAsOriginal(
   audio: NonNullable<PracticeImportPlan["audio"]>,
-  root: string | null,
-): Promise<string | "" | null> {
-  const files = root ? await mp3FilesUnder(root) : null;
-  if (!files) return null;
-  const playbackBytes = audio.endExclusive - audio.start;
-  for (const file of files) {
-    const { size } = await stat(file);
-    const sameFile = size === audio.bytes.length;
-    const mayHold =
-      size >= playbackBytes &&
-      size - playbackBytes <= ORIGINAL_TAG_SLACK_BYTES &&
-      size <= PRACTICE_AUDIO_MAX_BYTES;
-    if (!sameFile && !mayHold) continue;
-    const bytes = await readFile(file);
-    if (sameFile && sha256(bytes) === audio.originalSha256)
-      return path.relative(root!, file);
-    if (mayHold)
-      try {
-        const validated = await validateListeningDriveMp3(bytes);
-        if (validated.sha256 === audio.playbackSha256)
-          return path.relative(root!, file);
-      } catch {
-        // 풀리지 않는 원본 파일은 견줄 것이 없다
-      }
+  file: string,
+): Promise<boolean | null> {
+  let bytes: Buffer;
+  try {
+    if (!(await stat(file)).isFile()) return null;
+    bytes = await readFile(file);
+  } catch {
+    return null;
   }
-  return "";
+  if (sha256(bytes) === audio.originalSha256) return true;
+  const playbackBytes = audio.endExclusive - audio.start;
+  if (
+    bytes.length < playbackBytes ||
+    bytes.length - playbackBytes > ORIGINAL_TAG_SLACK_BYTES ||
+    bytes.length > PRACTICE_AUDIO_MAX_BYTES
+  )
+    return false;
+  try {
+    return (
+      (await validateListeningDriveMp3(bytes)).sha256 === audio.playbackSha256
+    );
+  } catch {
+    // 풀리지 않는 원본 파일은 견줄 것이 없다
+    return false;
+  }
 }
 
 /** 계획을 사람이 읽을 줄로 — 글(대본 · 발문 · 보기)은 찍지 않는다 */
@@ -655,6 +688,8 @@ export async function applyPracticeImportPlan(
         ? "확인을 마친 표지(review.json)가 없습니다 — 싣지 않습니다."
         : `확인 대기 ${plan.review}건 — 확인을 마친 뒤에 싣습니다.`,
     );
+  // 사용자 id 는 한 꼴(소문자)로 — 운반 세트 ID 가 이 글자에서 정해진다(2차 2S2: 대문자면 다른 운반 세트를 지어 멈췄다)
+  const ownerId = practiceId(options.ownerId);
   const now = (deps.now ?? (() => new Date()))();
   const set = plan.set;
   const audio = plan.audio;
@@ -668,7 +703,7 @@ export async function applyPracticeImportPlan(
       images: { inserted: 0, existing: 0 },
     };
 
-  const carrierSetId = await deps.audio.ensureCarrier(options.ownerId, now);
+  const carrierSetId = await deps.audio.ensureCarrier(ownerId, now);
   const assetId = practiceAudioAssetId(carrierSetId, audio.originalSha256);
   const playbackBytes = audio.endExclusive - audio.start;
   const found = await deps.audio.findAsset(assetId);
@@ -676,7 +711,7 @@ export async function applyPracticeImportPlan(
   if (found) {
     if (
       found.setId !== carrierSetId ||
-      found.ownerId !== options.ownerId ||
+      found.ownerId !== ownerId ||
       found.state !== "ready" ||
       found.playbackSha256 !== audio.playbackSha256 ||
       found.playbackBytes !== playbackBytes
@@ -693,7 +728,7 @@ export async function applyPracticeImportPlan(
     await deps.audio.putAsset({
       assetId,
       carrierSetId,
-      ownerId: options.ownerId,
+      ownerId,
       bytes: audio.bytes,
       playback: {
         start: audio.start,
@@ -716,7 +751,7 @@ export async function applyPracticeImportPlan(
   const media: PracticeSetMedia = {
     v: 1,
     carrierSetId,
-    ownerId: options.ownerId,
+    ownerId,
     audio: [
       {
         placeholder: audio.placeholder,
@@ -778,7 +813,7 @@ export async function applyPracticeImportPlan(
         clipRule: PRACTICE_CLIP_RULE,
       },
       importedAt: at,
-      importedBy: options.ownerId,
+      importedBy: ownerId,
     });
     return {
       ...put,

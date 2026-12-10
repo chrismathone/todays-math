@@ -9,6 +9,7 @@
  *  - 연습 표의 원시 SQL 은 `practiceSqlOf`(운영 `runtime.server.ts` 와 같은 결 — 모든 매개변수에 형).
  */
 import "server-only";
+import { practiceId } from "@/contracts/listeningPracticeHttp.contract";
 import { createHash } from "node:crypto";
 import { Prisma, type PrismaClient } from "@prisma/client";
 import type {
@@ -44,9 +45,9 @@ type Client = Pick<
 /** 이보다 크면 조각으로 올린다 — 기존 신뢰 등록 길(`registerStorageListeningAsset`)과 같은 문턱 */
 const WHOLE_OBJECT_MAX_BYTES = 32 * 1024 * 1024;
 
-/** 들인 사람의 운반 세트 ID — 이름에서 정해진다 */
+/** 들인 사람의 운반 세트 ID — 이름에서 정해진다(사용자 id 는 소문자 한 꼴로 — 2차 2S2) */
 export const practiceCarrierSetId = (ownerId: string) =>
-  practiceStoreUuid(`media-carrier:${ownerId}`);
+  practiceStoreUuid(`media-carrier:${practiceId(ownerId)}`);
 
 export function practiceSqlOf(client: Client): PracticeDatabase {
   const bind = (c: Pick<RawClient, "$queryRawUnsafe">): PracticeSql => ({

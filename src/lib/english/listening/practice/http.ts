@@ -11,7 +11,7 @@
  *   GET students/{id}/sets/{setId}/report
  * 서비스 스위치 `ENGLISH_LISTENING_ENABLED=false` 면 전부 404. 쓰기는 같은 사이트 요청만.
  */
-import { z, ZodError } from "zod";
+import { ZodError } from "zod";
 import type { StudentSession } from "@/contracts/studentAccount.contract";
 import {
   practiceDateSchema,
@@ -24,6 +24,7 @@ import {
   practiceRunCommandSchema,
   practiceRunStartSchema,
   practiceStudentReportQuerySchema,
+  practiceUuidSchema,
 } from "@/contracts/listeningPracticeHttp.contract";
 import type { PracticeService } from "./service";
 import { PracticeError } from "./store";
@@ -83,7 +84,7 @@ async function body(request: Request): Promise<unknown> {
   }
 }
 const id = (value: string | undefined) => {
-  const parsed = z.uuid().safeParse(value);
+  const parsed = practiceUuidSchema.safeParse(value);
   if (!parsed.success)
     throw new PracticeError(
       404,

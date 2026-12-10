@@ -4,7 +4,7 @@
  * 학생 `/api/english/learn/listening/practice/media/…` (GET · HEAD 만)
  *   sets/{setId}/audio/{assetId}          회차 음원 전체 — 범위 요청(Range)
  *   exams/{examId}/items/{걸음}/audio     실전 지금 걸음 구간 — 재생 사건 뒤 한 번의 창 안에서만(번호는 사건의 `index` 와 같은 걸음 번호)
- *   sets/{setId}/images/{열쇠…}            그림(열쇠는 `/` 가 든 그대로)
+ *   sets/{setId}/images/{열쇠…}?v={판}     그림(열쇠는 `/` 가 든 그대로) — 판은 판 · 실전 응답의 `setVersion`(2차 2B1 · 없으면 404)
  *
  * 교사 미리 듣기 `/api/english/listening/practice/preview/…` (GET · HEAD 만 — 영어듣기 메뉴)
  *   sets                                  보이는 세트 요약(«회차» 탭)
@@ -15,11 +15,8 @@
  */
 import { z } from "zod";
 import type { StudentSession } from "@/contracts/studentAccount.contract";
-import {
-  practiceId,
-  type PracticeMedia,
-  type PracticeMediaRequest,
-} from "./media";
+import { practiceId } from "@/contracts/listeningPracticeHttp.contract";
+import { type PracticeMedia, type PracticeMediaRequest } from "./media";
 import { PracticeError } from "./store";
 
 const HEADERS = {
@@ -39,7 +36,7 @@ const fail = (
 const notFound = () =>
   fail(404, "NOT_FOUND", "듣기평가 연습을 찾을 수 없습니다.");
 const uuid = (value: string | undefined) => z.uuid().safeParse(value).success;
-/** 경로의 uuid 는 한 꼴(소문자)로 넘긴다 — 판정 쪽도 같은 `practiceId` 를 거친다(검토 B1) */
+/** 경로의 uuid 는 한 꼴(소문자)로 넘긴다 — 계약의 `practiceId` 한 곳(2차 2S1). 판정 쪽(`media.ts`)도 같은 함수를 거친다 */
 const id = (value: string | undefined) => practiceId(value!);
 const IMAGE_KEY = /^[A-Za-z0-9][A-Za-z0-9/_.-]*\.(?:png|webp)$/;
 
@@ -95,8 +92,9 @@ export async function handlePracticeMediaHttp(
       return deps.media.examAudio(session, id(b), Number(d), media);
     if (a === "sets" && uuid(b) && c === "images" && d !== undefined) {
       const key = imageKey([d, e, ...rest]);
-      if (!key) return notFound();
-      return deps.media.image(session, id(b), key, {
+      const version = new URL(request.url).searchParams.get("v");
+      if (!key || !/^[1-9]\d{0,5}$/.test(version ?? "")) return notFound();
+      return deps.media.image(session, id(b), Number(version), key, {
         ...media,
         ifNoneMatch: request.headers.get("if-none-match"),
       });
