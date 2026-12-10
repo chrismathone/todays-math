@@ -56,7 +56,7 @@ import {
   longestInnerSilenceMs,
   type SpellingVariant,
 } from "./lib/transcriptCheck";
-import { parseNgsl } from "./lib/textMetrics";
+import { parseNgsl, werTokens } from "./lib/textMetrics";
 import {
   TRANSCRIPT_KEY_VERSION,
   pcmToMp3,
@@ -78,6 +78,37 @@ export function parseMaxTakes(text: string | null): number {
 /** 계획 어림에 넣는 «아직 모르는 다시 녹음» 몫 — 처음 보는 조각의 이만큼이 한 번 더 산다(시범 · 갈래 11벌: 약 11%). */
 export const RETAKE_PLAN_SHARE = 0.15;
 
+/**
+ * 녹음 하나를 본 뒤 — 다음 녹음을 그냥 볼지(`look` — 세트에 쓴 녹음 `kept` 앞), 멈출지(`stop` — 이 녹음이 흠 없음,
+ * 또는 세트에 쓴 녹음이 이제 흠인데 앞에 흠 없는 녹음이 있음), 이름 알려 주기 · 다시 녹음으로 갈지(`retry`).
+ */
+export function afterTake(
+  take: number,
+  kept: number,
+  takes: { defects: string[] }[],
+): "look" | "stop" | "retry" {
+  if (take < kept) return "look";
+  if (!takes[takes.length - 1]?.defects.length) return "stop";
+  if (takes.some((t) => !t.defects.length)) return "stop";
+  return "retry";
+}
+
+/**
+ * 고를 녹음 — 이름을 알려 주면 맞던 녹음 → 세트에 쓴 녹음(흠 없으면 — 바꾸면 다시 잇고 문항 전사를 다시 산다)
+ * → 앞의 흠 없는 녹음 → 점수가 가장 낮은 녹음.
+ */
+export function chooseTake<
+  T extends { take: number; defects: string[]; score: number },
+>(takes: T[], kept: number, resolvedTake: number | null): T {
+  if (resolvedTake !== null) return takes.find((t) => t.take === resolvedTake)!;
+  const clean = takes.filter((t) => !t.defects.length);
+  return (
+    clean.find((t) => t.take === kept) ??
+    clean[0] ??
+    [...takes].sort((a, b) => a.score - b.score || a.take - b.take)[0]
+  );
+}
+
 /** 조각 전사 파일 이름 — `{clipId}-t{take}[-hint]-{열쇠}.json`. */
 export const clipTranscriptName = (
   clipId: string,
@@ -95,6 +126,19 @@ export const hintPrompt = (names: string[]) =>
  * (다시 녹음한 뒤에도 «그 녹음은 흠이었다»를 잊지 않게).
  */
 type FeedbackEntry = { take: number; reason: string; request: string };
+
+/**
+ * 쌓아 둔 되먹임이 지금 견줌 규칙으로도 그 조각의 일인가 — «빠짐 …» · «되풀이 …» 가 짚은 낱말이 지금 그 조각 글의
+ * 견줌용 낱말(`werTokens`)에 없으면 옛 규칙이 지어낸 것이다(«되풀이 dollars» — 이제 수 뒤 «dollars» 는 지운다 ·
+ * «빠짐 number» — 수 앞 «number» 도). 그런 기록이 세트에 쓴 녹음을 흠으로 만들어 다시 녹음을 사게 하지 않게
+ * 버린다(표기 정규화 2026-12-11). 낱말을 짚지 않는 까닭(«덧붙음 3낱말» · «되풀이? …» · «다음 말 …»)은 그대로 둔다.
+ */
+export function feedbackStillApplies(reason: string, text: string): boolean {
+  const words = /^(?:빠짐|되풀이) (.+)$/.exec(reason);
+  if (!words) return true;
+  const own = new Set(werTokens(text));
+  return words[1].split(" ").every((word) => own.has(word));
+}
 function loadFeedbackLedger(dir: string): Map<string, FeedbackEntry[]> {
   const file = path.join(dir, "clip-feedback.json");
   if (!existsSync(file)) return new Map();
@@ -181,6 +225,18 @@ async function main() {
   }
   for (const [clipId, list] of loadFeedbackLedger(dir))
     feedback.set(clipId, [...(feedback.get(clipId) ?? []), ...list]);
+  // 옛 규칙이 지어낸 되먹임은 버린다(장부에서도 — 아래 `keepFeedback` 이 다시 쓴다).
+  const textById = new Map(
+    requests.map((r) => [r.clip.clipId, r.request.input]),
+  );
+  for (const [clipId, list] of feedback) {
+    const text = textById.get(clipId);
+    if (text === undefined) continue;
+    feedback.set(
+      clipId,
+      list.filter((f) => feedbackStillApplies(f.reason, text)),
+    );
+  }
   // 이름 알려 주기에 쓸 이름 — 원고의 표기 그대로(대문자 첫 글자).
   const hintNames = [
     ...new Set(
@@ -280,10 +336,12 @@ async function main() {
   /**
    * 조각 하나 — 첫 녹음부터 흠이 없을 때까지. `key` 가 없으면 사지 않고, 사야 할 첫 자리에서 멈춰 계획에 더한다.
    * 늘 첫 녹음부터 다시 본다 — 받아 둔 녹음 · 전사는 캐시에서 나오므로 값이 들지 않고, 판정 규칙을 고친 뒤에도 고른
-   * 녹음이 맞게 바뀐다.
+   * 녹음이 맞게 바뀐다. 다만 **세트에 쓴 녹음**(`retakes.json` — `kept`)이 지금 규칙으로도 흠이 없으면 그것을 그대로
+   * 고른다 — 규칙이 느슨해져 앞 녹음이 흠 없게 되었다고 바꾸면 세트를 다시 잇고 문항 전사를 다시 사야 한다
+   * (표기 정규화 2026-12-11). 세트에 쓴 녹음이 이제 흠이면 앞의 흠 없는 녹음으로 돌아가고, 없으면 예전처럼 더 본다.
    */
   const runClip = async (
-    { clip, request, requestKey }: SpeechEntry,
+    { clip, request, requestKey, take: kept }: SpeechEntry,
     key: string | null,
     plan: Plan | null,
   ) => {
@@ -388,7 +446,9 @@ async function main() {
           verdict.nameOnly = false;
         }
       takes.push({ take, ms, innerSilenceMs, hypothesis, ...verdict });
-      if (!verdict.defects.length) break;
+      const next = afterTake(take, kept, takes);
+      if (next === "look") continue;
+      if (next === "stop") break;
       // 흠이 «이름이 다르게 들림» 하나뿐이면 — 다시 녹음을 사기 전에 이름을 알려 주고 한 번 더 받아 적는다.
       if (verdict.nameOnly && !clip.narrator) {
         const prompt = hintPrompt(hintNames);
@@ -419,11 +479,11 @@ async function main() {
         nameHint = { take, hypothesis: text, resolved };
       }
     }
-    const resolvedTake = nameHint?.resolved ? nameHint.take : null;
-    const best =
-      resolvedTake !== null
-        ? takes.find((t) => t.take === resolvedTake)!
-        : [...takes].sort((a, b) => a.score - b.score || a.take - b.take)[0];
+    const best = chooseTake(
+      takes,
+      kept,
+      nameHint?.resolved ? nameHint.take : null,
+    );
     return {
       clipId: clip.clipId,
       text: request.input,
@@ -514,8 +574,11 @@ async function main() {
     retakenClips: Object.keys(retakes).length,
     /** 이름의 다른 철자 — 흠 아님(사람이 듣는다). */
     spellingVariants,
+    // `take` · `request` — 문항 전사 검사가 «세트에 쓴 그 녹음»일 때만 이 판정을 따른다(⑤).
     nameSpellingOnly: spellingOnly.map((r) => ({
       clipId: r.clipId,
+      take: r.chosen.take,
+      request: requestKeyById.get(r.clipId)!,
       text: r.text,
       plain: r.chosen.hypothesis,
       withNames: r.nameHint!.hypothesis,

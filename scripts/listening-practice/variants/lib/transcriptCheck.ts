@@ -23,10 +23,15 @@ export interface LineErrors {
   insertions: string[];
 }
 
-/** 원고의 이름을 전사기가 다른 철자로 적은 곳(«Ann» → «Anne» · «Yujin» → «Eugene») — 흠이 아니라 따로 센다. */
+/**
+ * 원고의 이름 자리를 전사기가 다르게 적은 곳(«Ann» → «Anne» · «Yujin» → «Eugene» · «Ms.» → «Miss» · «Ha» → «huh»)
+ * — 흠이 아니라 따로 센다(사람이 듣는다). `heard` 가 «∅» 면 이름을 알려 준 조각 전사로 풀린 빠짐(⑤).
+ */
 export interface SpellingVariant {
   name: string;
   heard: string;
+  /** 이름 · 호칭(Ms. · Mr. · Mrs.) · 감탄사. 옛 결과 파일에는 없다(이름). */
+  kind?: "name" | "title" | "interjection";
 }
 
 export interface ItemTranscriptCheck extends WerResult {
@@ -60,6 +65,42 @@ const INTERJECTIONS = new Set([
   "mm",
   "mmm",
 ]);
+
+/** 호칭 — «Ms.» 는 «Miss» 로 들린다. */
+const TITLES = new Set(["ms", "mrs", "mr"]);
+/** 이름 목록에 남아 있지만 감탄사인 소리(«Ha,» — 목록에서 빼면 이름 알려 주기의 요청문이 바뀌어 받아 둔 전사를 못 쓴다). */
+const INTERJECTION_SOUNDS = new Set([
+  ...INTERJECTIONS,
+  "ha",
+  "hah",
+  "haha",
+  "heh",
+]);
+
+/**
+ * 원고의 이름 자리(`ref`)를 전사기가 `heard` 로 적은 것이 표기 차이인가 — 그러면 그 갈래, 아니면 null.
+ * 이름 자리의 **그 낱말 하나**만 본다(옆 낱말의 바뀜 · 빠짐 · 더함은 그대로 센다). 표기 차이로 보지 않는 것:
+ * 수(원고가 숫자) · 숫자나 다른 글자로 들림 · 원고의 **다른 이름**으로 들림(다른 사람이다 — 철자 차이면 표기 차이).
+ * `resolvedLine` — 같은 녹음을 이름을 알려 주고 받아 적었더니 맞았던 문장(⑤): 소리는 그 이름이다.
+ */
+function spellingKind(
+  ref: string,
+  heard: string | null,
+  critical: ReadonlySet<string>,
+  resolvedLine: boolean,
+): SpellingVariant["kind"] | null {
+  if (!/^[a-z]+$/.test(ref)) return null;
+  const kind = TITLES.has(ref)
+    ? "title"
+    : INTERJECTION_SOUNDS.has(ref)
+      ? "interjection"
+      : "name";
+  if (resolvedLine) return kind;
+  if (heard === null || !/^[a-z']+$/.test(heard)) return null;
+  if (isNameSpelling(ref, heard)) return kind;
+  if (critical.has(heard)) return null;
+  return kind;
+}
 
 /** 견줄 때 «반드시 맞아야 할» 이름 낱말(`werTokens` 꼴) — 원고의 이름 목록에서 이음말을 뺀다. */
 export function criticalNames(lines: string[], list: WordList): string[] {
@@ -187,11 +228,14 @@ export function nameKey(name: string): string {
 /**
  * 문장들(`lines`)과 받아 적은 글(`hypothesis`)을 낱말로 정렬한다. 더해진 낱말은 바로 앞 원고 낱말의
  * 문장에 단다(맨 앞이면 첫 문장). `criticalWords` 와 수는 `criticalMisses` 로 따로 모은다.
+ * 이름 자리의 표기 차이는 `spellingVariants` 로(`spellingKind`). `resolvedLines` — 조각 검사가 같은 녹음을
+ * 이름을 알려 주고 받아 적어 풀었던 문장 번호(⑤): 그 문장의 이름 놓침은 빠짐까지 표기 차이로 센다.
  */
 export function lineErrors(
   lines: string[],
   hypothesis: string,
   criticalWords: Iterable<string> = [],
+  options: { resolvedLines?: ReadonlySet<number> } = {},
 ): ItemTranscriptCheck {
   const critical = new Set(criticalWords);
   const refTokens: string[] = [];
@@ -207,6 +251,13 @@ export function lineErrors(
       .filter((word) => /^[a-z]{3,}$/.test(word))
       .map((word) => [nameKey(word), word]),
   );
+  // 원고에 그대로 있는 낱말 · 낱말 짝은 이름으로 붙이지 않는다 — «free day» 를 원고의 다른 이름 «Friday» 로,
+  // «am I» 를 «Amy» 로 붙여 «빠짐»을 지어냈다(2026-12-11 · 고3 2025-2 상 q7-l0 · 중1 2025-1 하 q1-l5).
+  const refWords = new Set(refTokens);
+  const refPairs = new Set(
+    refTokens.slice(1).map((token, i) => `${refTokens[i]} ${token}`),
+  );
+  const resolvedLines = options.resolvedLines ?? new Set<number>();
   const spellingVariants: SpellingVariant[] = [];
   const rawHyp = werTokens(joinSplitNames(hypothesis, critical));
   const hyp: string[] = [];
@@ -222,17 +273,26 @@ export function lineErrors(
       next !== undefined && /^[a-z]+$/.test(token) && /^[a-z]+$/.test(next)
         ? nameByKey.get(nameKey(token + next))
         : undefined;
-    if (joined && !nameByKey.has(nameKey(token))) {
+    if (
+      joined &&
+      !nameByKey.has(nameKey(token)) &&
+      !refPairs.has(`${token} ${next}`)
+    ) {
       hyp.push(joined);
-      spellingVariants.push({ name: joined, heard: `${token} ${next}` });
+      spellingVariants.push({
+        name: joined,
+        heard: `${token} ${next}`,
+        kind: "name",
+      });
       i++;
       continue;
     }
-    const mapped = /^[a-z]+$/.test(token)
-      ? nameByKey.get(nameKey(token))
-      : undefined;
+    const mapped =
+      /^[a-z]+$/.test(token) && !refWords.has(token)
+        ? nameByKey.get(nameKey(token))
+        : undefined;
     if (mapped && mapped !== token)
-      spellingVariants.push({ name: mapped, heard: token });
+      spellingVariants.push({ name: mapped, heard: token, kind: "name" });
     hyp.push(mapped ?? token);
   }
   const ops = alignWords(refTokens, hyp);
@@ -256,20 +316,40 @@ export function lineErrors(
   let refPos = 0;
   const isCritical = (token: string) =>
     critical.has(token) || /^\d/.test(token);
-  for (const op of ops) {
+  // 바뀜 하나가 옆의 빠짐 · 더함과 한 낱말을 이루는가(«Ha ha» ↔ «Haha») — 그러면 아래 붙여 쓴 합성어 규칙이 지운다.
+  const joinsNeighbour = (k: number) => {
+    const op = ops[k];
+    if (op.op !== "sub") return false;
+    return [ops[k - 1], ops[k + 1]].some(
+      (side) =>
+        (side?.op === "del" &&
+          (op.hyp === side.ref + op.ref || op.hyp === op.ref + side.ref)) ||
+        (side?.op === "ins" &&
+          (op.ref === op.hyp + side.hyp || op.ref === side.hyp + op.hyp)),
+    );
+  };
+  for (const [k, op] of ops.entries()) {
     if (op.op === "equal") {
       refPos++;
       continue;
     }
-    // 원고 이름을 다른 철자로 적은 것 — 틀림으로 세지 않고 표기 차이로 따로 둔다.
-    if (
-      op.op === "sub" &&
-      critical.has(op.ref) &&
-      isNameSpelling(op.ref, op.hyp)
-    ) {
-      spellingVariants.push({ name: op.ref, heard: op.hyp });
-      refPos++;
-      continue;
+    // 원고 이름 자리를 다르게 적은 것 — 틀림으로 세지 않고 표기 차이로 따로 둔다(사람이 듣는다).
+    if (op.op !== "ins" && critical.has(op.ref) && !joinsNeighbour(k)) {
+      const kind = spellingKind(
+        op.ref,
+        op.op === "sub" ? op.hyp : null,
+        critical,
+        resolvedLines.has(refLine[refPos]),
+      );
+      if (kind) {
+        spellingVariants.push({
+          name: op.ref,
+          heard: op.op === "sub" ? op.hyp : "∅",
+          kind,
+        });
+        refPos++;
+        continue;
+      }
     }
     if (op.op === "ins") {
       const line = perLine[refLine[Math.max(refPos - 1, 0)] ?? 0];

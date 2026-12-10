@@ -150,7 +150,12 @@ export interface ReviewInput {
     transcriptKey?: string;
     stillDefective?: { clipId: string; defects: string[] }[];
     nameSpellingOnly?: { clipId: string }[];
-    spellingVariants?: { clipId: string; name: string; heard: string }[];
+    spellingVariants?: {
+      clipId: string;
+      name: string;
+      heard: string;
+      kind?: string;
+    }[];
     results?: { clipId: string; text: string }[];
   } | null;
   transcriptCheck: {
@@ -161,9 +166,18 @@ export interface ReviewInput {
     items?: {
       number: number;
       feedback?: unknown[];
-      spellingVariants?: { name: string; heard: string }[];
+      spellingVariants?: { name: string; heard: string; kind?: string }[];
     }[];
   } | null;
+}
+
+/** 사람이 들을 표기 차이 한 줄 — 이름 · 호칭(Ms. ≈ Miss) · 감탄사, «∅» 는 이름을 알려 주면 맞던 빠짐. */
+function spellingLabel(v: { name: string; heard: string; kind?: string }) {
+  const label =
+    v.kind === "title" ? "호칭" : v.kind === "interjection" ? "감탄사" : "이름";
+  return v.heard === "∅"
+    ? `${label} ${v.name} 빠짐(같은 녹음을 이름을 알려 주고 받아 적으면 맞음)`
+    : `${label} ${v.name} ≈ ${v.heard}`;
 }
 
 export function reviewSet(input: ReviewInput): {
@@ -310,7 +324,7 @@ export function reviewSet(input: ReviewInput): {
         clipId: v.clipId,
         name: v.name,
         heard: v.heard,
-        note: `조각 ${v.clipId} 이름 ${v.name} ≈ ${v.heard}`,
+        note: `조각 ${v.clipId} ${spellingLabel(v)}`,
       });
     checks.clipQa = {
       format: qa.transcriptKey ?? "옛 도구",
@@ -369,7 +383,7 @@ export function reviewSet(input: ReviewInput): {
           number: item.number,
           name: v.name,
           heard: v.heard,
-          note: `${item.number}번 이름 ${v.name} ≈ ${v.heard}`,
+          note: `${item.number}번 ${spellingLabel(v)}`,
         });
     checks.transcriptCheck = {
       format: tc.transcriptKey ?? "옛 도구",

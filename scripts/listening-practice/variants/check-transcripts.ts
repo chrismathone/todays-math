@@ -182,6 +182,11 @@ export function compareItems(options: {
   /** 발문 조각 id → 원고(읽은 글). */
   promptReference: (clipId: string) => string;
   list: WordList;
+  /**
+   * 문항의 문장 가운데 조각 검사가 **세트에 쓴 그 녹음**을 이름을 알려 주고 받아 적어 풀었던 문장 번호(⑤ —
+   * `resolvedNameLines`). 그 문장의 이름 놓침은 표기 차이로 센다.
+   */
+  resolvedLines?: (itemNumber: number) => ReadonlySet<number>;
 }): ItemCheckRow[] {
   const { source, units } = options;
   return source.items.map((item) => {
@@ -210,15 +215,16 @@ export function compareItems(options: {
       };
     const lines = item.lines.map((line) => line.en);
     const names = criticalNames(lines, options.list);
+    const resolved = { resolvedLines: options.resolvedLines?.(item.number) };
     const primaryText = options.primary(dialogueUnit);
-    const primary = lineErrors(lines, primaryText, names);
+    const primary = lineErrors(lines, primaryText, names, resolved);
     let hypothesis = primaryText;
     let check = primary;
     let transcribedWith = OPENAI_TRANSCRIBE_MODEL;
     if (needsFallback(primary)) {
       const second = options.fallback(dialogueUnit);
       if (second !== null) {
-        const secondCheck = lineErrors(lines, second, names);
+        const secondCheck = lineErrors(lines, second, names, resolved);
         if (secondCheck.wer < primary.wer) {
           hypothesis = second;
           check = secondCheck;
@@ -248,6 +254,30 @@ export function compareItems(options: {
       feedback: itemFeedback(lines, check),
     };
   });
+}
+
+/**
+ * 조각 검사(`clip-qa.json` 의 `nameSpellingOnly`)가 이름을 알려 주고 받아 적어 풀었던 문장 — 문항 번호 → 문장 번호(⑤).
+ * 그 조각이 **세트에 쓴 녹음 · 같은 원고**일 때만(`take` · `request` 가 맞을 때 — 옛 결과 파일에는 둘이 없어 안 쓴다).
+ * 조각 id 는 `q{번호}-l{문장}`(발문 조각은 문장이 아니라 빠진다).
+ */
+export function resolvedNameLines(
+  clipQa: {
+    nameSpellingOnly?: { clipId: string; take?: number; request?: string }[];
+  } | null,
+  inSet: (clipId: string) => { take: number; requestKey: string } | undefined,
+): Map<number, Set<number>> {
+  const out = new Map<number, Set<number>>();
+  for (const entry of clipQa?.nameSpellingOnly ?? []) {
+    const at = /^q(\d+)-l(\d+)$/.exec(entry.clipId);
+    const used = inSet(entry.clipId);
+    if (!at || !used || entry.take === undefined || entry.request === undefined)
+      continue;
+    if (used.take !== entry.take || used.requestKey !== entry.request) continue;
+    const number = Number(at[1]);
+    out.set(number, (out.get(number) ?? new Set()).add(Number(at[2])));
+  }
+  return out;
 }
 
 /** 세트 합계와 `--strict` 판정(순수). */
@@ -388,10 +418,24 @@ async function main() {
       readFileSync(NGSL_FORMS_CSV, "utf8"),
       readFileSync(NGSL_STATS_CSV, "utf8"),
     ));
+  // 조각 검사가 이름을 알려 주고 풀었던 문장(⑤) — 세트에 쓴 녹음일 때만.
+  const clipQaFile = path.join(dir, "clip-qa.json");
+  const resolvedByItem = resolvedNameLines(
+    existsSync(clipQaFile)
+      ? (JSON.parse(readFileSync(clipQaFile, "utf8")) as Parameters<
+          typeof resolvedNameLines
+        >[0])
+      : null,
+    (clipId) => requestById.get(clipId),
+  );
+  const resolvedLines = (itemNumber: number) =>
+    resolvedByItem.get(itemNumber) ?? new Set<number>();
   const dialogueCheck = (entry: (typeof units)[number], hypothesis: string) => {
     const item = source.items.find((i) => i.number === entry.unit.itemNumber)!;
     const lines = item.lines.map((line) => line.en);
-    return lineErrors(lines, hypothesis, criticalNames(lines, words()));
+    return lineErrors(lines, hypothesis, criticalNames(lines, words()), {
+      resolvedLines: resolvedLines(item.number),
+    });
   };
   const plan = transcriptPlan(
     units.map((entry) => ({
@@ -491,6 +535,7 @@ async function main() {
     fallback: (unit) => fallbackByLabel.get(unit.label) ?? null,
     promptReference: (clipId) => requestById.get(clipId)!.request.input,
     list,
+    resolvedLines,
   });
   const totals = summarize(rows);
   const fallbackItems = rows

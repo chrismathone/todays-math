@@ -76,11 +76,17 @@ import {
   withRetry,
   type SpeechRequest,
 } from "../../../scripts/listening-practice/variants/lib/openai";
-import { parseMaxTakes } from "../../../scripts/listening-practice/variants/qa-clips";
+import {
+  afterTake,
+  chooseTake,
+  feedbackStillApplies,
+  parseMaxTakes,
+} from "../../../scripts/listening-practice/variants/qa-clips";
 import {
   FALLBACK_PLAN_SHARE,
   FALLBACK_TRANSCRIBE_USD_PER_MINUTE,
   compareItems,
+  resolvedNameLines,
   summarize,
   transcriptFileName,
   transcriptPlan,
@@ -120,6 +126,7 @@ import {
   clipVerdict,
   criticalNames,
   isNameSpelling,
+  itemFeedback,
   koreanCer,
   lineErrors,
 } from "../../../scripts/listening-practice/variants/lib/transcriptCheck";
@@ -1238,7 +1245,7 @@ describe("이름 표기 차이는 흠이 아니라 따로", () => {
     ])
       expect(isNameSpelling(name, heard), `${name}/${heard}`).toBe(false);
   });
-  it("lineErrors — 표기 차이는 spellingVariants 로 · 다른 이름은 criticalMisses 로", () => {
+  it("lineErrors — 표기 차이는 spellingVariants 로 · 원고의 다른 이름으로 들리면 criticalMisses 로", () => {
     const spelled = lineErrors(
       ["Yujin, are you ready?"],
       "Eugene, are you ready?",
@@ -1246,10 +1253,22 @@ describe("이름 표기 차이는 흠이 아니라 따로", () => {
     );
     expect(spelled.criticalMisses).toEqual([]);
     expect(spelled.spellingVariants).toEqual([
-      { name: "yujin", heard: "eugene" },
+      { name: "yujin", heard: "eugene", kind: "name" },
     ]);
+    // 이름 자리의 낱말 하나가 다르면 표기 차이(사람이 듣는다 — 표기 정규화 ②).
+    const elsewhere = lineErrors(
+      ["Emma, are you ready?"],
+      "Anna, are you ready?",
+      ["emma"],
+    );
+    expect(elsewhere.criticalMisses).toEqual([]);
+    expect(elsewhere.spellingVariants).toEqual([
+      { name: "emma", heard: "anna", kind: "name" },
+    ]);
+    // 원고에 Anna 가 따로 있으면 다른 사람이다 — 흠.
     const wrong = lineErrors(["Emma, are you ready?"], "Anna, are you ready?", [
       "emma",
+      "anna",
     ]);
     expect(wrong.criticalMisses.map((m) => m.ref)).toEqual(["emma"]);
   });
@@ -1263,6 +1282,7 @@ describe("이름 표기 차이는 흠이 아니라 따로", () => {
       kind: "en",
       check: lineErrors(["Emma, are you ready?"], "Anna, are you ready?", [
         "emma",
+        "anna",
       ]),
       innerSilenceMs: 0,
     });
@@ -1272,10 +1292,271 @@ describe("이름 표기 차이는 흠이 아니라 따로", () => {
       kind: "en",
       check: lineErrors(["Emma, are you ready?"], "Anna, are you ready?", [
         "emma",
+        "anna",
       ]),
       innerSilenceMs: 5000,
     });
     expect(more.nameOnly).toBe(false);
+    // 이름이 빠진 것도 이름 하나뿐인 흠이다(짧은 이름 · 긴 문장 — 짧은 문장은 빠짐도 흠).
+    const dropped = clipVerdict({
+      kind: "en",
+      check: lineErrors(
+        ["Ken, are you ready for the trip today?"],
+        "Are you ready for the trip today?",
+        ["ken"],
+      ),
+      innerSilenceMs: 0,
+    });
+    expect(dropped.nameOnly).toBe(true);
+  });
+});
+
+/* ───────────── 표기 정규화(2026-12-11) — 갈래 1 ~ 4 의 «표지 끝»을 막던 전사기 표기 ───────────── */
+
+describe("표기 정규화 — 수 · 호칭 · 이름 자리 · 감탄사 · 조각 판정 따르기", () => {
+  const same = (a: string, b: string) =>
+    expect(werTokens(b), `${a} / ${b}`).toEqual(werTokens(a));
+  it("④ 수의 표기 — 쉼표에서 끊어 읽기 · 수 둘 · number · dollars · 점 시각 · 낱자리 수", () => {
+    same(
+      "We have openings at one, two thirty, three, and three thirty.",
+      "We have openings at 1, 2:30, 3, and 3:30.",
+    );
+    expect(werTokens("one, two thirty, three")).toEqual(["1", "2", "30", "3"]);
+    same(
+      "Essays should be between three hundred and five hundred words long.",
+      "Essays should be between 300 and 500 words long.",
+    );
+    expect(werTokens("three hundred and five hundred")).toEqual([
+      "300",
+      "and",
+      "500",
+    ]);
+    expect(werTokens("two thousand and twenty")).toEqual(["2020"]);
+    same("Number one.", "1.");
+    same("Number one.", "#1");
+    same("I wrote 50 dollars instead of 15.", "I wrote $50 instead of $15.");
+    same(
+      "It's twelve dollars. If you add cleaning, it's eighteen.",
+      "It's $12. If you add cleaning, it's $18.",
+    );
+    same("It runs from ten to twelve thirty.", "It runs from 10 to 12.30.");
+    same("The 12th, please.", "The twelfth, please.");
+    same("It's 4-7-2-1.", "It's 4721.");
+    // 바꾸지 않는 것 — 낱말로서의 number · dollars, 한 자리 소수.
+    expect(werTokens("the number of people")).toEqual([
+      "the",
+      "number",
+      "of",
+      "people",
+    ]);
+    expect(werTokens("a few dollars")).toEqual(["a", "few", "dollars"]);
+    expect(werTokens("2.5 km")).toEqual(["2.5", "km"]);
+    // 다른 수는 계속 다르다.
+    expect(werTokens("2:13")).not.toEqual(werTokens("two thirty"));
+    const check = lineErrors(["It's 4-7-2-1."], "It's 4712.", []);
+    expect(check.criticalMisses).toEqual([{ ref: "4721", hyp: "4712" }]);
+  });
+
+  it("① 호칭 · ③ 감탄사 · ② 이름 자리의 한 낱말 — 표기 차이(사람이 듣는다) · 옆 낱말은 그대로 센다", () => {
+    const title = lineErrors(
+      ["Ms. Rivera, could you look at this?"],
+      "Miss Rivera, could you look at this?",
+      ["ms", "rivera"],
+    );
+    expect(title.criticalMisses).toEqual([]);
+    expect(title.spellingVariants).toEqual([
+      { name: "ms", heard: "miss", kind: "title" },
+    ]);
+    const ha = lineErrors(["Ha, I get that a lot."], "Huh, I get that a lot.", [
+      "ha",
+    ]);
+    expect(ha.criticalMisses).toEqual([]);
+    expect(ha.spellingVariants).toEqual([
+      { name: "ha", heard: "huh", kind: "interjection" },
+    ]);
+    const ben = lineErrors(
+      ["Ben, where are you going?"],
+      "Then where are you going?",
+      ["ben"],
+    );
+    expect(ben.criticalMisses).toEqual([]);
+    expect(ben.spellingVariants).toEqual([
+      { name: "ben", heard: "then", kind: "name" },
+    ]);
+    // 이름 자리 하나만 — 옆 낱말의 바뀜은 그대로 바뀜이다.
+    const mina = lineErrors(
+      ["Mina plays the main character."],
+      "Nina plays the name character.",
+      ["mina"],
+    );
+    expect(mina.criticalMisses).toEqual([]);
+    expect(mina.spellingVariants.map((v) => v.name)).toEqual(["mina"]);
+    expect(mina.substitutions).toBe(1);
+    expect(mina.lines[0].substitutions).toEqual([{ ref: "main", hyp: "name" }]);
+    // 이름이 두 낱말로 들려도 이름 자리는 한 낱말 — 더해진 낱말은 더함으로 센다.
+    const sumi = lineErrors(
+      ["Sumi, are you going to the fair?"],
+      "Sue me, are you going to the fair?",
+      ["sumi"],
+    );
+    expect(sumi.criticalMisses).toEqual([]);
+    expect(sumi.insertions).toBe(1);
+    // 표기 차이로 보지 않는 것 — 원고의 다른 이름 · 수 · 빠짐.
+    expect(
+      lineErrors(["Mina, where is Jun?"], "Jun, where is Jun?", ["mina", "jun"])
+        .criticalMisses,
+    ).toEqual([{ ref: "mina", hyp: "jun" }]);
+    expect(
+      lineErrors(["Ken, you look happy."], "You look happy.", ["ken"])
+        .criticalMisses,
+    ).toEqual([{ ref: "ken", hyp: null }]);
+    // «Ha ha» ↔ «Haha» 는 붙여 쓴 한 낱말 — 흠도 표기 차이도 아니다.
+    const haha = lineErrors(
+      ["Ha ha. No, I found it."],
+      "Haha, no, I found it.",
+      ["ha"],
+    );
+    expect(haha.criticalMisses).toEqual([]);
+    expect(haha.substitutions + haha.deletions + haha.insertions).toBe(0);
+  });
+
+  it("원고에 그대로 있는 낱말 짝은 이름으로 붙이지 않는다 — «free day» ≠ Friday · «am I» ≠ Amy (반례는 계속 잡힌다)", () => {
+    const names = ["mia", "friday", "amy"];
+    const line = "That's the only free day she has left.";
+    const heardRight = lineErrors([line], line, names);
+    expect(heardRight.spellingVariants).toEqual([]);
+    expect(heardRight.wer).toBe(0);
+    expect(
+      clipVerdict({ kind: "en", check: heardRight, innerSilenceMs: 0 }).defects,
+    ).toEqual([]);
+    const amI = lineErrors(["What am I?"], "What am I?", names);
+    expect(amI.wer).toBe(0);
+    expect(
+      clipVerdict({ kind: "en", check: amI, innerSilenceMs: 0 }).defects,
+    ).toEqual([]);
+    // 원고의 낱말 하나도 이름으로 바꾸지 않는다 — «free» 를 성 «Fry» 로.
+    expect(
+      lineErrors(["Mr. Fry, the tour is free."], "Mr. Fry, the tour is free.", [
+        "mr",
+        "fry",
+      ]).wer,
+    ).toBe(0);
+    // 반례 — 전사가 정말 «Friday» 면 다른 낱말이다: 조각 흠 · 문항 전사 feedback 으로 잡힌다.
+    const heardFriday = lineErrors(
+      [line],
+      "That's the only Friday she has left.",
+      names,
+    );
+    expect(heardFriday.spellingVariants).toEqual([]);
+    expect(heardFriday.wer).toBeGreaterThan(0);
+    expect(
+      clipVerdict({ kind: "en", check: heardFriday, innerSilenceMs: 0 }).defects
+        .length,
+    ).toBeGreaterThan(0);
+    expect(itemFeedback([line], heardFriday).length).toBeGreaterThan(0);
+    // 이름 쪽은 그대로 — 원고에 없는 짝 «Ji hun» 은 Jihoon 으로 붙인다.
+    expect(
+      lineErrors(["Jihoon, look!"], "Ji hun, look!", ["jihoon"])
+        .spellingVariants,
+    ).toEqual([{ name: "jihoon", heard: "ji hun", kind: "name" }]);
+  });
+
+  it("⑤ 조각 검사가 이름을 알려 주고 풀었던 문장 — 세트에 쓴 그 녹음일 때만 문항 전사의 이름 놓침을 표기 차이로", () => {
+    const inSet = (clipId: string) =>
+      ({
+        "q3-l0": { take: 1, requestKey: "r-a" },
+        "q3-l2": { take: 0, requestKey: "r-b" },
+        "q4-l1": { take: 0, requestKey: "r-c" },
+      })[clipId];
+    const resolved = resolvedNameLines(
+      {
+        nameSpellingOnly: [
+          { clipId: "q3-l0", take: 1, request: "r-a" },
+          { clipId: "q3-l2", take: 1, request: "r-b" },
+          { clipId: "q4-l1", take: 0, request: "r-old" },
+          { clipId: "q5-l0" },
+          { clipId: "q3-prompt", take: 0, request: "r-a" },
+        ],
+      },
+      inSet,
+    );
+    expect([...resolved]).toEqual([[3, new Set([0])]]);
+    expect(resolvedNameLines(null, inSet).size).toBe(0);
+    // 그 문장의 이름이 빠져도 표기 차이 · 다른 문장 · 수는 그대로 흠.
+    const lines = ["Ken, you look happy.", "Ken, it's 4-7-2-1."];
+    const check = lineErrors(lines, "You look happy. It's 4712.", ["ken"], {
+      resolvedLines: new Set([0]),
+    });
+    expect(check.spellingVariants).toEqual([
+      { name: "ken", heard: "∅", kind: "name" },
+    ]);
+    expect(check.criticalMisses).toEqual([
+      { ref: "ken", hyp: null },
+      { ref: "4721", hyp: "4712" },
+    ]);
+    // compareItems 가 문항마다 넘긴다.
+    const source = JSON.parse(JSON.stringify(makePassageSource()));
+    source.items[0].lines[0].en = "Mina, are you ready?";
+    const { timeline } = assemble(makePassageSource());
+    const units = transcriptUnits(makePassageSource(), timeline);
+    const rows = (resolvedLines?: (n: number) => ReadonlySet<number>) =>
+      compareItems({
+        source,
+        units,
+        primary: (unit) =>
+          unit.kind === "dialogue"
+            ? source.items[unit.itemNumber - 1].lines
+                .map((l: { en: string }) => l.en)
+                .join(" ")
+                .replace("Mina, ", "")
+            : "",
+        fallback: () => null,
+        promptReference: () => "",
+        list: LIST,
+        resolvedLines,
+      });
+    expect(rows()[0].dialogue?.criticalMisses).toEqual([
+      { ref: "mina", hyp: null },
+    ]);
+    const after = rows((n) => (n === 1 ? new Set([0]) : new Set()));
+    expect(after[0].dialogue?.criticalMisses).toEqual([]);
+    expect(after[0].dialogue?.spellingVariants).toEqual([
+      { name: "mina", heard: "∅", kind: "name" },
+    ]);
+  });
+
+  it("쌓아 둔 되먹임 — 짚은 낱말이 지금 규칙의 낱말이 아니면 옛 규칙의 거짓 경보로 버린다", () => {
+    const dollars = "It's twelve dollars. If you add cleaning, it's eighteen.";
+    expect(feedbackStillApplies("되풀이 dollars", dollars)).toBe(false);
+    expect(feedbackStillApplies("빠짐 number", "Number one.")).toBe(false);
+    // 지금도 그 조각의 낱말이면 남긴다 · 낱말을 짚지 않는 까닭도 남긴다.
+    expect(feedbackStillApplies("빠짐 want", "I want to go home.")).toBe(true);
+    expect(feedbackStillApplies("되풀이 hello", "Hello? Hello?")).toBe(true);
+    expect(feedbackStillApplies("덧붙음 3낱말", "Okay.")).toBe(true);
+    expect(feedbackStillApplies("되풀이? yes", "Sure.")).toBe(true);
+    expect(feedbackStillApplies("다음 말 덧붙음? yes", "Sure.")).toBe(true);
+  });
+  it("조각 검사 — 세트에 쓴 녹음이 지금 규칙으로도 흠이 없으면 그대로 고른다(앞 녹음이 흠 없게 되어도)", () => {
+    const t = (take: number, defects: string[] = [], score = 0) => ({
+      take,
+      defects,
+      score,
+    });
+    // 세트에 쓴 녹음(1) 앞은 이름 알려 주기 · 다시 녹음 없이 그냥 본다.
+    expect(afterTake(0, 1, [t(0)])).toBe("look");
+    expect(afterTake(1, 1, [t(0), t(1)])).toBe("stop");
+    expect(chooseTake([t(0), t(1, [], 2)], 1, null).take).toBe(1);
+    // 세트에 쓴 녹음이 이제 흠이면 앞의 흠 없는 녹음으로 — 새로 사지 않는다.
+    expect(afterTake(1, 1, [t(0), t(1, ["멈춤"])])).toBe("stop");
+    expect(chooseTake([t(0), t(1, ["멈춤"])], 1, null).take).toBe(0);
+    // 흠 없는 녹음이 없으면 예전처럼 — 이름 알려 주기 · 다시 녹음.
+    expect(afterTake(1, 1, [t(0, ["x"]), t(1, ["y"])])).toBe("retry");
+    expect(afterTake(0, 0, [t(0, ["x"])])).toBe("retry");
+    expect(chooseTake([t(0, ["x"], 5), t(1, ["y"], 2)], 1, null).take).toBe(1);
+    // 이름을 알려 주면 맞던 녹음이 먼저.
+    expect(chooseTake([t(0, ["x"], 1), t(1, ["y"], 5)], 0, 1).take).toBe(1);
+    // 세트에 쓴 기록이 없으면(0) 첫 흠 없는 녹음.
+    expect(chooseTake([t(0, ["x"]), t(1), t(2)], 0, null).take).toBe(1);
   });
 });
 

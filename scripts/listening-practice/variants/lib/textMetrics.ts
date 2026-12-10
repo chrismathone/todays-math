@@ -154,6 +154,8 @@ function readNumber(
     const andAt = raw[at] === "and" ? at + 1 : at;
     const rest = readUnder100(raw, andAt);
     if (!rest || raw[andAt] === "a") break;
+    // «three hundred and five hundred» — «and» 뒤의 수가 곱하는 말을 달고 오면 수 둘이다(305 가 아니다).
+    if (andAt > at && MULTIPLIERS[raw[rest.next] ?? ""] !== undefined) break;
     current += rest.value;
     at = rest.next;
   }
@@ -163,31 +165,63 @@ function readNumber(
 /**
  * 전사 견줌용 낱말 — 수 낱말을 숫자로(«twenty five» → «25» · «three hundred» → «300»), «o'clock» 은 지운다,
  * 서수(«17th» · «twenty-first»)는 숫자만, «ok/okay» 같은 철자 차이는 하나로, «%» 는 «percent».
+ *
+ * 수의 표기 차이(표기 정규화 — 2026-12-11 · 갈래 1 ~ 4 의 «표지 끝»을 막던 것):
+ *   · 쉼표 · 마침표 · 물음표에서 끊어 읽는다 — «two thirty, three» 를 «2 33» 으로 읽지 않는다.
+ *   · «three hundred and five hundred» 는 300 · and · 500(305 가 아니다 — `readNumber`).
+ *   · 수 뒤의 «dollar(s)» · 수 앞의 «number» 는 지운다 — 전사기는 «$18» · «#1» · «1.» 로 적는다.
+ *   · 점으로 적은 시각(«12.30»)은 «12 30». 한 자리 소수(«2.5»)는 그대로.
+ *   · 낱자리 수가 둘 이상 이어지면(«4-7-2-1» · «four seven two one») 한 수 «4721».
+ * 원고와 전사에 똑같이 적용한다 — 한쪽만 바꾸지 않는다.
  */
 export function werTokens(text: string): string[] {
-  const raw = englishTokens(
+  const prepared = normalizeEnglish(
     text
       .replace(/(\d+)(st|nd|rd|th)\b/gi, "$1")
       .replace(/-/g, " ")
       .replace(/\balright\b/gi, "all right"),
-  )
+  ).replace(/\b(\d{1,2})\.(\d{2})(?!\d)/g, "$1 $2");
+  return prepared.split(/[,;!?]+|\.(?=\s|$)/).flatMap(segmentTokens);
+}
+
+/** 문장 부호 사이 한 토막의 견줌용 낱말 — 수는 토막 안에서만 읽는다. */
+function segmentTokens(segment: string): string[] {
+  const raw = englishTokens(segment)
     .filter((token) => token !== "o'clock")
     .map((token) => (token === "ok" ? "okay" : token))
     .map((token) => (/^h+m+$/.test(token) ? "hmm" : token))
     .map((token) => ORDINALS[token] ?? token)
     .map((token) => token.replace(/(\d+)(st|nd|rd|th)$/, "$1"));
-  const out: string[] = [];
+  const read: string[] = [];
   for (let i = 0; i < raw.length;) {
     const number = readNumber(raw, i);
     if (number) {
-      out.push(String(number.value));
+      read.push(String(number.value));
       i = number.next;
       continue;
     }
-    out.push(raw[i]);
+    read.push(raw[i]);
     i++;
   }
-  return out;
+  const out: string[] = [];
+  for (let i = 0; i < read.length;) {
+    let end = i;
+    while (end < read.length && /^\d$/.test(read[end])) end++;
+    if (end - i >= 2) {
+      out.push(read.slice(i, end).join(""));
+      i = end;
+      continue;
+    }
+    out.push(read[i]);
+    i++;
+  }
+  const isNumber = (token: string | undefined) =>
+    token !== undefined && /^\d/.test(token);
+  return out.filter(
+    (token, i) =>
+      !(token === "number" && isNumber(out[i + 1])) &&
+      !((token === "dollar" || token === "dollars") && isNumber(out[i - 1])),
+  );
 }
 
 export type AlignmentOp =
